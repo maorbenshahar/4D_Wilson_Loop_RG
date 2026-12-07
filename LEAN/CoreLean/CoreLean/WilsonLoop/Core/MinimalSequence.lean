@@ -320,6 +320,12 @@ theorem mem_bondsWithin {j : ℕ} {hj : j ≤ S.k} {Λ : Finset (Site S.size)}
       (S.cells j hj).centre b.2 ∈ Λ ∧ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ Λ := by
   simp [bondsWithin]
 
+/-- **All the bonds lie within the whole torus.** -/
+@[simp]
+theorem bondsWithin_univ (j : ℕ) (hj : j ≤ S.k) : S.bondsWithin j hj univ = univ := by
+  ext
+  simp [mem_bondsWithin]
+
 theorem bondsWithin_mono {j : ℕ} {hj : j ≤ S.k} {Λ Λ' : Finset (Site S.size)} (h : Λ ⊆ Λ') :
     S.bondsWithin j hj Λ ⊆ S.bondsWithin j hj Λ' := fun _ hb ↦
   mem_bondsWithin.2 ((mem_bondsWithin.1 hb).imp (@h _) (@h _))

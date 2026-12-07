@@ -52,6 +52,8 @@ filters on the points of a step of the steps with small data.
   `CoreLean.WilsonLoop.StepPoint.eventually_smallRegularSteps_iff`,
   `CoreLean.WilsonLoop.StepPoint.eventually_blockSmallSteps_iff`: what `∀ᶠ p in F, P p` says,
   with the numbers.
+* `CoreLean.WilsonLoop.StepPoint.blockSize_mul_le_of_le_div`: `M max(B₃, 0) ε₁ ≤ a` where
+  `M ε₁ ≤ a / max(B₃, 1)`: the constant of the background on the scale of the blocks.
 * `CoreLean.WilsonLoop.StepPoint.smallSteps_le_smallRegularSteps`: a property which holds at the
   steps with small regular data holds at the steps with small data.
 * `CoreLean.WilsonLoop.StepPoint.exists_eventually_blockSmallSteps_of_smallSteps`: a property
@@ -299,6 +301,21 @@ variable {G : GaugeGroup N} (p : StepPoint G)
 
 /-- The block size `M = L^e` of the sequence of the point `p` (Core, `def:sequence`). -/
 abbrev blockSize : ℕ := p.S.L ^ p.e
+
+/-- **The background on the scale of the blocks**: the background of a step lies in `𝔘(α)` with
+`α = max(B₃, 0) ε₁` (`DomainSeq.IsStepSetting.mem_regularFields_max_stepBackgroundField`), and
+`M α ≤ a` as soon as `M ε₁ ≤ a / max(B₃, 1)`, `0 ≤ ε₁`: the bound of the steps with data small on
+the scale of the blocks (`blockSmallSteps`) for every `B₃`. -/
+theorem blockSize_mul_le_of_le_div (hε : 0 ≤ p.ε₁) {a : ℝ}
+    (h : (p.blockSize : ℝ) * p.ε₁ ≤ a / max p.B₃ 1) :
+    (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ a := by
+  have hb : (0 : ℝ) < max p.B₃ 1 := lt_max_of_lt_right one_pos
+  calc (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ max p.B₃ 1 * ((p.blockSize : ℝ) * p.ε₁) := by
+        rw [mul_left_comm]
+        exact mul_le_mul_of_nonneg_right (max_le_max le_rfl zero_le_one)
+          (mul_nonneg (by positivity) hε)
+    _ ≤ max p.B₃ 1 * (a / max p.B₃ 1) := mul_le_mul_of_nonneg_left h hb.le
+    _ = a := mul_div_cancel₀ _ hb.ne'
 
 /-- The sequence of domains of the point `p` in upstream's coordinates (`DomainSeq.toSeqDom`). -/
 abbrev seqDom : Lattices.SeqDom := p.D.toSeqDom

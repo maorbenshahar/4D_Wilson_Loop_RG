@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitFormCovariance
+import CoreLean.WilsonLoop.Core.UnitLatticeDecay
 import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 
 /-!
@@ -30,7 +31,14 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef`: the form of `def:unit-form`(iii) is positive
   definite on the functions on every `T ⊆ 𝖻^*(𝒪)`, in particular on `𝖻^*(Λ)`, so that `C^{(n)}(Λ)`
   and `μ_{C^{(n)}(Λ)}` are defined; proved from (i).
-* `CoreLean.WilsonLoop.DomainSeq.unitLattice_decay`: `thm:unit-lattice`(ii).
+* `CoreLean.WilsonLoop.DomainSeq.exists_blockKernel_decay_stepData_of_mem_regularFields`: the
+  bounds of (ii) on the kernels of `Γ` and `C^{(n)}` on `𝖻^*(Λ)`, for every `Λ`, at every pair
+  `(U, J(U))`, `U ∈ 𝔘(α)`, `M α ≤ a₉`; proved from upstream's decay of `Γ_R` and `Γ_R⁻¹` at the
+  setting of the step (`RetainedUnit.exists_GamR_decay_of_isStepAt`,
+  `Core/UnitLatticeDecay.lean`).
+* `CoreLean.WilsonLoop.DomainSeq.unitLattice_decay`: `thm:unit-lattice`(ii), proved from the
+  statement above, the background lying in `𝔘(max(B₃, 0) ε₁)`; `δ₃, B₇` depend on `L` and `G`
+  only, and the bound of the covariance holds on every `Λ`.
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance`: `thm:unit-lattice`(iv), the gauge
   transformations, at every pair at which the transports read by the form are means
   (`UnitFormData.HasMeanTransports`); proved from the covariance of the form of any data
@@ -47,8 +55,9 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   of `def:minimal-sequence` (`eq:layer-condition`), with the condition `M_* ≥ L² M_c` of
   `def:block-size` under which the step is taken, is not formalised and is quantified with them.
   The parts of the theorem are stated separately, each with its own numbers: a smaller `a₉` and a
-  larger `M_c` serve all of them.  In (i) the number `γ₀` is independent of `a^v_0, a^v_1, B_3`,
-  and `a₉` depends on `B_3` only, for all values of these numbers.
+  larger `M_c` serve all of them.  In (i) the number `γ₀`, and in (ii) the numbers `δ₃, B₇`, are
+  independent of `a^v_0, a^v_1, B_3`, and `a₉` depends on `B_3` only, for all values of these
+  numbers.
 * **The proof of (i).**  The Core proves `⟨B, Δ^{(n)} B⟩ ≥ (γ'/32) ‖B‖²` for the functions `B`
   on `𝖻(𝒪)` with `Q̃ B = 0` at the background, and concludes with `B = C B̃`.  The first part is
   `exists_le_unitForm_stepData_of_mem_regularFields`, stated at every field of `𝔘(α)` with
@@ -67,8 +76,19 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   `B₃ < 0` or `a^v_1 < ε₁`, which the Core's numbers do not take, the background lies in
   `𝔘(max(B₃, 0) ε₁)` too (`IsStepSetting.mem_regularFields_max_stepBackgroundField`), so that no
   hypothesis on the numbers is needed.
-* **The domains `Λ`** are the subsets of `𝒪` which are unions of cubes of `π_{n+1}`, the cubes of
-  the grid of the order `e + n + 1` (`M = L^e`), as in `DomainSeq.isUnion`.
+* **The proof of (ii).**  The Core bounds the kernels at the background from the decay of the
+  walk expansions of `Γ` and its inverse.  Upstream proves the bounds for the entries of its
+  matrices `Γ_R` and `Γ_R⁻¹` in its orthonormal coordinates (`unit_lattice_ii_final`), at the
+  Dirichlet domain the torus; `RetainedUnit.exists_GamR_decay_of_isStepAt` takes them at a setting
+  of the step of a fixed radius, which is real there
+  (`RetainedUnit.exists_isReal_of_isStepAt`).  The entries are the entries of our kernels
+  (`IsStepAt.GamR_eq_toMatrix'_unitGamma`, `IsStepAt.toMatrix'_unitCovariance_eq_inv_GamR`,
+  `RetainedUnit.toMatrix'_unitCoords_conj_apply`), and the norm of a kernel is at most `dim 𝔤`
+  times its largest entry (`RetainedUnit.norm_blockKernel_le_of_abs_toMatrix'_unitCoords_le`).
+  The bounds hold on every `Λ`, not only the unions of cubes of `π_{n+1}` in `𝒪`.
+* **The domains `Λ`** of the Core are the subsets of `𝒪` which are unions of cubes of `π_{n+1}`,
+  the cubes of the grid of the order `e + n + 1` (`M = L^e`), as in `DomainSeq.isUnion`; (ii) is
+  stated for every set `Λ` of fine sites.
 * **The distance** of the kernels is the supremum distance of the torus `T^{(n)}`, in the unit
   `a_n`; the Core's `|b_- - b'_-| / a_n` is equivalent to it up to a factor `2`, absorbed into
   `δ₃`.
@@ -151,7 +171,8 @@ in `RetainedUnit.unit_lattice_i_bg`.
 
 The proof: at every field of `𝔘(α)`, `α` small, our form and our `Q̃` are upstream's
 `RetainedUnit.unitForm` and `σ.Qt` at the setting `σ` of the step at the field
-(`exists_coordSetting_of_mem_regularFields`, `CoordSetting.IsStepAt.unitForm_stepData_eq_unitForm`,
+(`exists_coordSetting_of_mem_regularFields_of_mul_le`,
+`CoordSetting.IsStepAt.unitForm_stepData_eq_unitForm`,
 `IsStepAt.unitQ_stepData_eq_Qt`), at the forms `lieForm B` of the functions `B` on `𝖻(𝒪)`
 (`exists_lieForm_fine_stepCoordinateSets_eq_cast`), and our norm is upstream's `Σ_b hs2 (B b)`
 (`fluctPairing_self_eq_sum_hs2_lieForm`); the real part is bounded by
@@ -194,22 +215,15 @@ theorem exists_le_unitForm_stepData_of_mem_regularFields
     RetainedUnit.exists_le_re_unitForm_of_isStepAt G.isClosed_mats hconn hG L
   obtain ⟨a₂, ha₂, M₂, -, him⟩ :=
     RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt G.isClosed_mats hconn hG L
-  obtain ⟨a₃, ha₃, hset⟩ := exists_coordSetting_of_mem_regularFields hr hG L
+  obtain ⟨a₃, ha₃, hset⟩ := exists_coordSetting_of_mem_regularFields_of_mul_le hr hG L
   refine ⟨γ₀, hγ₀, min (min a₁ a₂) a₃, lt_min (lt_min ha₁ ha₂) ha₃, max M₁ M₂,
     hLM₁.trans (le_max_left _ _), fun {S} hSL e he R _ D n hn hR hMc hΩ α hα hMα U hU B hQ ↦ ?_⟩
   subst hSL
-  obtain ⟨hac, hset⟩ := hset rfl
-  -- the numbers: `L ≤ M`, `α ≤ M α`
-  have hLe : S.L ≤ S.L ^ e := hLM₁.trans ((le_max_left _ _).trans hMc)
-  have hαM : α ≤ ((S.L ^ e : ℕ) : ℝ) * α :=
-    le_mul_of_one_le_left hα (by exact_mod_cast Nat.one_le_pow _ _ S.L_pos)
-  have hαa₃ : α ≤ a₃ := hαM.trans (hMα.trans (min_le_right _ _))
-  have hc : α ≤ regAvgSmallConst G r S.L := hαa₃.trans hac
-  have hRM := S.two_mul_L_le_mul_pow (R := R) (by omega) hLe
   -- the setting of the step at `U`, and `B` as a form of upstream's `T^{(n)}`
-  obtain ⟨σ, hσ⟩ := hset D hn hR hLe hΩ hα hαa₃ U hU
-  have hplaq : ∀ i ≤ n, D.HasSmallPlaquettes i U α := fun _ hi ↦
-    .of_restrict_mem_regularFields_univ hG hα hU (by omega)
+  have hLe : S.L ≤ S.L ^ e := hLM₁.trans ((le_max_left _ _).trans hMc)
+  have hRM := S.two_mul_L_le_mul_pow (R := R) (by omega) hLe
+  obtain ⟨hc, hplaq, σ, hσ⟩ :=
+    hset rfl D hn hR hLe hΩ hα (hMα.trans (min_le_right _ _)) U hU
   obtain ⟨X, hX0, hBX⟩ := D.exists_lieForm_fine_stepCoordinateSets_eq_cast hG B
   have hXlie : ∀ μ x, X μ x ∈ G.lie := fun μ x ↦ by
     rw [← Form1.cast_apply_cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X, ← hBX]
@@ -222,17 +236,14 @@ theorem exists_le_unitForm_stepData_of_mem_regularFields
     exact hQ _ hcO
   -- upstream's statements at `D.toSeqDom`, the field `U` and the setting `σ`
   have hreg := (restrict_univ_mem_regularFields_iff hG hα U).1 hU
-  have hJ : Form1.cast (D.size_eq_N0_oldSeq n) (current (S.spacing 0 : ℂ) hG U.toConfig) =
-      current (PairConcrete.aC D.toSeqDom) hG (U.toConfig.cast D.size_eq_N0) := by
-    rw [Form1.cast_current, PairConcrete.aC, D.a0_toSeqDom]
-    rfl
   have hre' := hre D.toSeqDom rfl
     (D.isStepSequence_toSeqDom hn hΩ ((le_max_left _ _).trans hMc) hR) _ hα
     (hMα.trans ((min_le_left _ _).trans (min_le_left _ _))) hreg σ hσ X hXlie hX0 hQt
   have him' := him D.toSeqDom rfl
     (D.isStepSequence_toSeqDom hn hΩ ((le_max_right _ _).trans hMc) hR) _ hα
     (hMα.trans ((min_le_left _ _).trans (min_le_right _ _))) hreg σ hσ X hXlie
-  rw [hBX, hσ.unitForm_stepData_eq_unitForm hr hG hRM hα hc hplaq hn _ hX0, hJ,
+  rw [hBX, hσ.unitForm_stepData_eq_unitForm hr hG hRM hα hc hplaq hn _ hX0,
+    D.cast_current_spacing_zero,
     fluctPairing_self_eq_sum_hs2_lieForm, hBX, Form1.sum_cast_apply]
   refine Complex.le_def.2 ⟨?_, ?_⟩
   · rw [Complex.ofReal_re]
@@ -270,14 +281,7 @@ theorem unitLattice_positivity
   set α := max p.B₃ 0 * p.ε₁
   have hα₀ : 0 ≤ α := mul_nonneg (le_max_right _ _) hset.nonneg
   have hM : (1 : ℝ) ≤ (p.blockSize : ℝ) := by exact_mod_cast Nat.one_le_pow _ _ p.S.L_pos
-  have hb : (0 : ℝ) < max p.B₃ 1 := lt_max_of_lt_right one_pos
-  have hαM : (p.blockSize : ℝ) * α ≤ min a₉ β := by
-    calc (p.blockSize : ℝ) * α ≤ max p.B₃ 1 * ((p.blockSize : ℝ) * p.ε₁) := by
-          rw [mul_left_comm]
-          exact mul_le_mul_of_nonneg_right (max_le_max le_rfl zero_le_one)
-            (mul_nonneg (by positivity) hset.nonneg)
-      _ ≤ max p.B₃ 1 * (min a₉ β / max p.B₃ 1) := mul_le_mul_of_nonneg_left hε₁ hb.le
-      _ = min a₉ β := mul_div_cancel₀ _ hb.ne'
+  have hαM : (p.blockSize : ℝ) * α ≤ min a₉ β := p.blockSize_mul_le_of_le_div hset.nonneg hε₁
   have hαβ : α ≤ β := (le_mul_of_one_le_left hα₀ hM).trans (hαM.trans (min_le_right _ _))
   have hU := hset.mem_regularFields_max_stepBackgroundField hconn hLMc' p.𝔱
   -- the average `V^{(n)}` is real and invertible on `𝖼(𝒪)`
@@ -324,30 +328,131 @@ theorem unitLattice_posDef_starBonds
   (unitLattice_posDef hconn hr hG L B₃).mono fun p h h₃ ↦
     h h₃ _ (p.D.starBonds_stepCoordinateSets p.n p.succ_le_k).subset
 
-/-- **`thm:unit-lattice`(ii), decay**: there are numbers `δ₃ > 0`, `B₇` and `a₉ > 0` (and the
-block size `M_c ≥ L`), depending on `L` and `G` only, such that in the setting of a step with data
-regular with a constant `ε₁`, `M ε₁ ≤ a₉` (`StepPoint.blockSmallSteps`), at the background, the
-kernels of `C^* Δ^{(n)} C` on `𝖻^*(𝒪)` and of the covariance `C^{(n)}(Λ)` on `𝖻^*(Λ)`, for every
-`Λ ⊆ 𝒪` which is a union of cubes of `π_{n+1}`, satisfy
-`‖𝒦(b, b')‖ ≤ B₇ e^{-δ₃ |b_- - b'_-| / a_n}`, the distance taken in the supremum norm of
-`T^{(n)}`. -/
+/-- **`thm:unit-lattice`(ii) at the fields of `𝔘(α)`** (Core, `thm:unit-lattice`(ii) and its proof,
+with `lem:kernel-inverse`): for a connected `G` there are numbers `δ₃ > 0`, `B₇ ≥ 0`, `a₉ > 0` and
+`M_c ≥ L`, depending on `L` and `G` (and `r`) only, such that for every sequence of domains of a
+step (the scale factor `L`, `R ≥ 27`, the block size `M = L^e ≥ M_c`, `Ω_j = ∅` for `j > n + 1`),
+every gauge field `U ∈ 𝔘(α)` of the torus with `0 ≤ α`, `M α ≤ a₉`, and every set `Λ` of fine
+sites, the kernels of `Γ = C^* Δ^{(n)} C` and of its inverse `C^{(n)}` on the functions on
+`𝖻^*(𝒪) ∩ Λ^{(n)}_b` (`Scales.unitStarBondsIn`), at the pair `(U, J(U))`, satisfy
+`‖𝒦(b, b')‖ ≤ B₇ e^{-δ₃ |b - b'|_∞}`, the distance on `T^{(n)}`.
+
+The Core proves the bounds at the background, which lies in `𝔘(B₃ ε₁)`, and uses of it only that,
+as in (i).  The proof: at a setting `σ` of the step at `U` of the radius `r₀(r_M)`,
+`r_M = r_G/(16L)` (`exists_coordSetting_of_mem_regularFields_of_mul_le`), our bonds are
+upstream's `𝖻^*(Λ)` for the image of `Λ` in the torus (`map_unitStarBondsIn_eq_bStarLUnit`), and
+the kernels are invariant under the transport to upstream's lattice (`blockKernel_unitGamma_cast`,
+`blockKernel_unitCovariance_cast`).  The matrices of `Γ` and `C^{(n)}` in upstream's coordinates
+are upstream's `Γ_R` and `Γ_R⁻¹` (`IsStepAt.GamR_eq_toMatrix'_unitGamma`,
+`IsStepAt.toMatrix'_unitCovariance_eq_inv_GamR`), whose entries are at most
+`κ e^{-θ |b_i - b_j|_∞}` (`RetainedUnit.exists_GamR_decay_of_isStepAt`, upstream's
+`unit_lattice_ii_final`).  The norm of a kernel is at most `dim 𝔤` times the largest of these
+entries (`RetainedUnit.norm_blockKernel_le_of_abs_toMatrix'_unitCoords_le`), so `B₇ = κ dim 𝔤`,
+`δ₃ = θ`. -/
+theorem exists_blockKernel_decay_stepData_of_mem_regularFields
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ δ₃ > (0 : ℝ), ∃ B₇ ≥ (0 : ℝ), ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ {S : Scales}, S.L = L →
+      ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R) {n : ℕ}
+        (hn : n + 1 ≤ S.k), 27 ≤ R → Mc ≤ S.L ^ e → D.Ω (n + 2) = ∅ →
+      ∀ {α : ℝ}, 0 ≤ α → ((S.L ^ e : ℕ) : ℝ) * α ≤ a₉ →
+      ∀ U : GField G S.size, SupportField.restrict univ U ∈ regularFields D univ hG α →
+      ∀ (Λ : Finset (Site S.size)) (b b' : S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ),
+        ‖(blockKernel (unitGamma hG
+            (D.stepData r n hn U.toConfig (current (S.spacing 0 : ℂ) hG U.toConfig))
+            (S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ)) b b').toContinuousLinearMap‖ ≤
+          B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2) ∧
+        ‖(blockKernel (unitCovariance hG
+            (D.stepData r n hn U.toConfig (current (S.spacing 0 : ℂ) hG U.toConfig))
+            (S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ)) b b').toContinuousLinearMap‖ ≤
+          B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2) := by
+  -- without a positive scale factor the statement is empty
+  rcases Nat.eq_zero_or_pos L with rfl | hL
+  · exact ⟨1, one_pos, 0, le_rfl, 1, one_pos, 0, le_rfl, fun {S} hSL ↦ absurd hSL S.L_pos.ne'⟩
+  obtain ⟨κ, hκ, θ, hθ, a₁, ha₁, Mc, hLMc, H⟩ := RetainedUnit.exists_GamR_decay_of_isStepAt
+    G.isClosed_mats hconn hG L (rM := avgHoloRadius r L) (div_pos hr.pos (by positivity))
+  obtain ⟨a₂, ha₂, hset⟩ := exists_coordSetting_of_mem_regularFields_of_mul_le hr hG L
+  refine ⟨θ, hθ, Module.finrank ℝ (LieSpace hG) * κ, by positivity, min a₁ a₂, lt_min ha₁ ha₂,
+    Mc, hLMc, fun {S} hSL e he R _ D n hn hR hMc hΩ α hα hMα U hU Λ b b' ↦ ?_⟩
+  subst hSL
+  have hLe : S.L ≤ S.L ^ e := hLMc.trans hMc
+  have hRM := S.two_mul_L_le_mul_pow (R := R) (by omega) hLe
+  obtain ⟨hc, hplaq, σ, hσ⟩ := hset rfl D hn hR hLe hΩ hα (hMα.trans (min_le_right _ _)) U hU
+  -- upstream's bounds of the entries of `Γ_R` and `Γ_R⁻¹` at `σ`, on `𝖻^*` of the image of `Λ`
+  have Hent := H D.toSeqDom rfl (D.isStepSequence_toSeqDom hn hΩ hMc hR) _ hα
+    (hMα.trans (min_le_left _ _)) ((restrict_univ_mem_regularFields_iff hG hα U).1 hU) hr.pos
+    (fun W hW hWr ↦ hr.smul_logM_mem_lie hW hWr)
+    (le_of_eq (by rw [RetainedUnit.Lr, ← SequenceAverages.L_eq, D.toSeqDom_L]; rfl)) σ hσ
+    (S.emb '' (Λ : Set (Site S.size)))
+  -- they are the matrices of our operators in upstream's coordinates
+  have hΓ := hσ.GamR_eq_toMatrix'_unitGamma hG hr hRM hα hc hplaq hn
+    (current (S.spacing 0 : ℂ) hG U.toConfig) (Λ := S.emb '' (Λ : Set (Site S.size)))
+  have hC := hσ.toMatrix'_unitCovariance_eq_inv_GamR hG hr hRM hα hc hplaq hn
+    (current (S.spacing 0 : ℂ) hG U.toConfig) (Λ := S.emb '' (Λ : Set (Site S.size)))
+  rw [D.cast_current_spacing_zero] at hΓ hC
+  -- our bonds and kernels are upstream's, transported
+  have h := congrArg₂ (· * ·) D.toSeqDom_L.symm (D.cellNum_eq_nn hn)
+  have hT := (D.map_unitStarBondsIn_eq_bStarLUnit hn hσ.mem_cset_iff hσ.mem_bset_iff Λ h).symm
+  set c : RetainedUnit.bStarLUnit D.toSeqDom n hn σ (S.emb '' (Λ : Set (Site S.size))) :=
+    ⟨Site.bondCastEquiv h b.1, hT ▸ Finset.mem_map_of_mem _ b.2⟩
+  set c' : RetainedUnit.bStarLUnit D.toSeqDom n hn σ (S.emb '' (Λ : Set (Site S.size))) :=
+    ⟨Site.bondCastEquiv h b'.1, hT ▸ Finset.mem_map_of_mem _ b'.2⟩
+  rw [mul_assoc, neg_mul,
+    ← blockKernel_unitGamma_cast hG _ D.toSeqDom_L.symm (D.cellNum_eq_nn hn) h hT
+      (c := c) (c' := c') rfl rfl,
+    ← blockKernel_unitCovariance_cast hG _ D.toSeqDom_L.symm (D.cellNum_eq_nn hn) h hT
+      (c := c) (c' := c') rfl rfl]
+  -- a bound on the entries at `c, c'` bounds the kernels there
+  have hd : Blocks.dinf ((RetainedUnit.bStarLEquiv D.toSeqDom n hn σ _).symm c).1.2
+      ((RetainedUnit.bStarLEquiv D.toSeqDom n hn σ _).symm c').1.2 = Blocks.dinf b.1.2 b'.1.2 :=
+    (RetainedUnit.dinf_bStarLEquiv_symm c c').trans (Blocks.dinf_cast h _ _)
+  refine ⟨RetainedUnit.norm_blockKernel_le_of_abs_toMatrix'_unitCoords_le _ c c' fun a a' ↦ ?_,
+    RetainedUnit.norm_blockKernel_le_of_abs_toMatrix'_unitCoords_le _ c c' fun a a' ↦ ?_⟩
+  · rw [← hΓ]
+    exact hd ▸ (Hent _ _).1
+  · rw [hC]
+    exact hd ▸ (Hent _ _).2
+
+/-- **`thm:unit-lattice`(ii), decay** (Core, `thm:unit-lattice`(ii)): for a connected `G` there are
+numbers `δ₃ > 0` and `B₇ ≥ 0`, depending on `L` and `G` (and `r`) only, such that for every number
+`B₃` of `thm:minimiser`, in the setting of a step with data regular with a constant `ε₁` and
+`M ε₁` small, depending on `B₃` (`StepPoint.blockSmallSteps`), at the background, the kernels of
+`C^* Δ^{(n)} C` on `𝖻^*(𝒪)` and of the covariance `C^{(n)}(Λ)` on `𝖻^*(Λ)`, for every set `Λ` of
+fine sites, satisfy `‖𝒦(b, b')‖ ≤ B₇ e^{-δ₃ |b_- - b'_-| / a_n}`, the distance taken in the
+supremum norm of `T^{(n)}`.
+
+The Core takes `Λ ⊆ 𝒪` a union of cubes of `π_{n+1}`; the bound holds for every `Λ`.  The numbers
+`δ₃, B₇` do not depend on `a^v_0, a^v_1, B₃`; the smallness of `M ε₁` depends on `B₃` only.  The
+background lies in `𝔘(max(B₃, 0) ε₁)`, and the statement is that of
+`exists_blockKernel_decay_stepData_of_mem_regularFields` there, `𝖻^*(𝒪)` being `𝖻^*` of the
+whole torus (`Scales.unitStarBondsIn_univ`). -/
 theorem unitLattice_decay
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∃ δ₃ > (0 : ℝ), ∃ B₇ : ℝ, ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
-      p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ δ₃ > (0 : ℝ), ∃ B₇ ≥ (0 : ℝ), ∀ B₃ : ℝ,
+      ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L, p.B₃ = B₃ →
       (∀ b b' : p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)),
         ‖(blockKernel (unitGamma hG (p.backgroundData hr hG)
             (p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)))) b b').toContinuousLinearMap‖ ≤
           B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2)) ∧
-      ∀ Λ : Finset (Site p.S.size), Λ ⊆ p.D.Ω (p.n + 1) →
-        (p.S.grid (p.e + (p.n + 1)) p.e_add_succ_le).IsUnion Λ →
-        ∀ b b' : p.S.unitStarBondsIn p.n p.succ_le_k (p.D.Ω (p.n + 1)) Λ,
-          ‖(blockKernel (unitCovariance hG (p.backgroundData hr hG)
-              (p.S.unitStarBondsIn p.n p.succ_le_k (p.D.Ω (p.n + 1)) Λ))
-              b b').toContinuousLinearMap‖ ≤
-            B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2) := by
-  sorry
+      ∀ (Λ : Finset (Site p.S.size))
+        (b b' : p.S.unitStarBondsIn p.n p.succ_le_k (p.D.Ω (p.n + 1)) Λ),
+        ‖(blockKernel (unitCovariance hG (p.backgroundData hr hG)
+            (p.S.unitStarBondsIn p.n p.succ_le_k (p.D.Ω (p.n + 1)) Λ))
+            b b').toContinuousLinearMap‖ ≤
+          B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2) := by
+  obtain ⟨δ₃, hδ₃, B₇, hB₇, a₉, ha₉, Mc, hLMc, hdec⟩ :=
+    exists_blockKernel_decay_stepData_of_mem_regularFields hconn hr hG L
+  refine ⟨δ₃, hδ₃, B₇, hB₇, fun B₃ ↦ StepPoint.eventually_blockSmallSteps_iff.2
+    ⟨a₉ / max B₃ 1, by positivity, Mc, hLMc, fun p hS hset hε₁ h₃ ↦ ?_⟩⟩
+  subst h₃
+  -- the background lies in `𝔘(α)`, `α = max(B₃, 0) ε₁`, with `M α ≤ a₉`
+  have hα₀ : 0 ≤ max p.B₃ 0 * p.ε₁ := mul_nonneg (le_max_right _ _) hset.nonneg
+  have hU := hset.mem_regularFields_max_stepBackgroundField hconn (hS ▸ hLMc) p.𝔱
+  have hK := hdec hS p.D p.succ_le_k hset.twentySeven_le_R hset.blockSize_le hset.Ω_eq_empty hα₀
+    (p.blockSize_mul_le_of_le_div hset.nonneg hε₁) _ hU
+  rw [StepPoint.backgroundData_eq, ← p.S.unitStarBondsIn_univ]
+  exact ⟨fun b b' ↦ (hK univ b b').1, fun Λ b b' ↦ (hK Λ b b').2⟩
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The data of a step at the transformed pair** are the transformed data, `u` read on upstream's

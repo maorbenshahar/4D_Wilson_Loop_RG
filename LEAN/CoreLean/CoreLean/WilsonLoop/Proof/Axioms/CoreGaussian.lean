@@ -208,6 +208,12 @@ info: 'CoreLean.WilsonLoop.formCovariance_map' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.formCovariance_map
 
+/--
+info: 'CoreLean.WilsonLoop.norm_blockKernel_le_of_inner_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_blockKernel_le_of_inner_le
+
 /-! ### `Core.GaussianFormBridge` -/
 
 /--

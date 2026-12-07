@@ -9,6 +9,8 @@ import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitForm
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 import CoreLean.WilsonLoop.Core.UnitLattice
+import CoreLean.WilsonLoop.Core.UnitLatticeConditions
+import CoreLean.WilsonLoop.Core.UnitLatticeDecay
 import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 
 /-!
@@ -496,6 +498,24 @@ info: 'CoreLean.WilsonLoop.fluctPairing_lieAd' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.fluctPairing_lieAd
 
+/--
+info: 'CoreLean.WilsonLoop.blockKernel_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockKernel_cast
+
+/--
+info: 'CoreLean.WilsonLoop.blockKernel_unitGamma_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockKernel_unitGamma_cast
+
+/--
+info: 'CoreLean.WilsonLoop.blockKernel_unitCovariance_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockKernel_unitCovariance_cast
+
 /-! ### `Core.UnitForm` -/
 
 /--
@@ -671,7 +691,7 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_decay' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_decay
@@ -715,6 +735,50 @@ info: 'CoreLean.WilsonLoop.DomainSeq.siteGauge_stepData' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.siteGauge_stepData
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_blockKernel_decay_stepData_of_mem_regularFields' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_blockKernel_decay_stepData_of_mem_regularFields
+
+/-! ### `Core.UnitLatticeConditions` -/
+
+/--
+info: 'CoreLean.RetainedUnit.exists_isReal_of_isStepAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.exists_isReal_of_isStepAt
+
+/--
+info: 'CoreLean.RetainedUnit.exists_pos_regularField_of_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.exists_pos_regularField_of_mul_le
+
+/--
+info: 'CoreLean.RetainedUnit.IsStepSequence.unitLatticeBlockSize_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.IsStepSequence.unitLatticeBlockSize_le
+
+/--
+info: 'CoreLean.RetainedUnit.le_unitLatticeBlockSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.le_unitLatticeBlockSize
+
+/-! ### `Core.UnitLatticeDecay` -/
+
+/--
+info: 'CoreLean.RetainedUnit.exists_GamR_decay_of_isStepAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.exists_GamR_decay_of_isStepAt
 
 /-! ### `Core.UnitLatticeKernel` -/
 

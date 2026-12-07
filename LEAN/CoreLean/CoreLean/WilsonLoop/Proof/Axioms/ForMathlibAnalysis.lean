@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -330,6 +331,26 @@ info: 'Convex.setOf_add_smul_mem' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Convex.setOf_add_smul_mem
+
+/-! ### `ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt` -/
+
+/--
+info: 'OrthonormalBasis.opNorm_le_sqrt_sum_norm_apply_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms OrthonormalBasis.opNorm_le_sqrt_sum_norm_apply_sq
+
+/--
+info: 'OrthonormalBasis.opNorm_le_sqrt_sum_norm_inner_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms OrthonormalBasis.opNorm_le_sqrt_sum_norm_inner_sq
+
+/--
+info: 'OrthonormalBasis.opNorm_le_of_norm_inner_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms OrthonormalBasis.opNorm_le_of_norm_inner_le
 
 /-! ### `ForMathlib.Analysis.InnerProductSpace.NormDet` -/
 

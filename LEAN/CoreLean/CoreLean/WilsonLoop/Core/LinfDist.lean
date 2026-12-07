@@ -1,5 +1,6 @@
 import CoreLean.BlockPartition
 import CoreLean.Lattice
+import CoreLean.WilsonLoop.Lattice.ConfigCast
 
 /-!
 # The `ℓ^∞`-distance of the discrete torus and its balls
@@ -25,7 +26,8 @@ which are the cubes of the grids of the Core and their enlargements.
 * `CoreLean.Blocks.dinf_le_iff`: `|x - y|_∞ ≤ d` iff `cd (x μ - y μ) ≤ d` for every `μ`.
 * `CoreLean.Blocks.dinf_eq_zero`: `dinf` separates points; with `dinf_comm` and `dinf_triangle`
   this makes `dinf` a metric (with values in `ℕ`).
-* `CoreLean.Blocks.dinf_add_right`, `CoreLean.Blocks.dinf_add_left`: translation invariance.
+* `CoreLean.Blocks.dinf_add_right`, `CoreLean.Blocks.dinf_add_left`: translation invariance;
+  `CoreLean.Blocks.dinf_cast`: invariance under the transport along an equality of sizes.
 * `CoreLean.Blocks.dinf_le_half`: the diameter of the torus is at most `N / 2`.
 
 ## Implementation notes
@@ -57,6 +59,13 @@ theorem dinf_add_right (x y z : Pt N) : dinf (x + z) (y + z) = dinf x y := by
 @[simp]
 theorem dinf_add_left (x y z : Pt N) : dinf (z + x) (z + y) = dinf x y := by
   simp [dinf]
+
+/-- The distance is invariant under the transport of the sites along an equality of sizes. -/
+@[simp]
+theorem dinf_cast {n n' : ℕ} (h : n = n') (x y : Site n) :
+    dinf (x.cast h) (y.cast h) = dinf x y := by
+  subst h
+  rfl
 
 /-- The distance of a point to itself vanishes. -/
 @[simp]

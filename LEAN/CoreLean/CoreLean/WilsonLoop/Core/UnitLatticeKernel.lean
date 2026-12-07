@@ -2,6 +2,7 @@ import CoreLean.RetainedFluctuationPropagatorRealCurrent
 import CoreLean.RetainedMinimalOrbitCover
 import CoreLean.RetainedSupportNearbyData
 import CoreLean.RetainedUnitLatticeFinal
+import CoreLean.WilsonLoop.Core.UnitLatticeConditions
 import CoreLean.WilsonLoop.Core.UnitFormLie
 import CoreLean.WilsonLoop.Core.UnitFormLieLayer
 
@@ -100,7 +101,8 @@ Together they give the positivity in the order of `ℂ`, our
   `retained_support_layerData_mem` on the support `univ`), with the same form and `Q̃`
   (`IsStepAt.unitForm_eq`, `IsStepAt.Qt_eq`).  Its regularity constant must be positive: it is
   `max(α, a₉/M)`.  Its block size and separation conditions follow from `M ≥ M_c` with
-  `M_c = max(L², M₁, 6LR₁M₁, ⌈ϱ⌉)`, and `Ω_D = 𝕋` is wide and contains every neighbourhood.
+  `M_c = max(L², M₁, 6LR₁M₁, ⌈ϱ⌉)` (`unitLatticeBlockSize`, `Core/UnitLatticeConditions.lean`),
+  and `Ω_D = 𝕋` is wide and contains every neighbourhood.
 
 ## References
 
@@ -221,9 +223,9 @@ theorem UnitFormPreservesLie.im_unitForm_eq_zero {S : SeqDom} {n : ℕ}
 
 end Real
 
-/-! ### The form of the unit lattice of a step on the kernel of `σ.Qt` -/
-
 variable [NeZero N] {G : GaugeGroup N}
+
+/-! ### The form of the unit lattice of a step on the kernel of `σ.Qt` -/
 
 /-- **`thm:unit-lattice`(i) on the kernel of `Q̃`, the real part, in upstream's terms** (Core, the
 proof of `thm:unit-lattice`(i) up to its last sentence): for a closed connected `G` there are
@@ -272,24 +274,18 @@ theorem exists_le_re_unitForm_of_isStepAt (hGc : IsClosed G.mats)
   obtain ⟨cV, hcV, HV⟩ :=
     RetainedVariational.retained_support_layerData_mem hG hGc R₀.L R₀.three_le_L
   obtain ⟨r, hr, -, hlog⟩ := RelativeAverage.log_mem_lie G hGc
-  set Mc := max (R₀.L ^ 2) (max M₁ (max (6 * R₀.L * R₁ * M₁) ⌈ϱ⌉₊))
-  have hLMc : R₀.L ≤ Mc := le_max_of_le_left (Nat.le_self_pow two_ne_zero _)
   have hL0 : (0 : ℝ) < (R₀.L : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 R₀.Lpos) 2
   refine ⟨γ₁, hγ₁, min a₉ (min (αul / 2) (cV / (R₀.L : ℝ) ^ 2)),
-    lt_min ha₉ (lt_min (half_pos hαul) (div_pos hcV hL0)), Mc, hLMc, ?_⟩
+    lt_min ha₉ (lt_min (half_pos hαul) (div_pos hcV hL0)), unitLatticeBlockSize R₀.L M₁ R₁ ϱ,
+    le_unitLatticeBlockSize _ _ _ _, ?_⟩
   intro S hSL n hstep U α hα hMα hU rM σ hσ X hX hX0 hQX
   -- the numbers of the step
-  have hM : Mc ≤ S.L ^ S.mM := hstep.block
-  have hMRM : S.L ^ S.mM ≤ S.R * S.L ^ S.mM := Nat.le_mul_of_pos_left _ S.one_le_R
-  have hMpos : (0 : ℝ) < ((S.L ^ S.mM : ℕ) : ℝ) := by
-    have := S.Lpos
-    positivity
+  rw [← hSL] at hstep
+  obtain ⟨hL2, hM₁, hRM6, hϱ⟩ := hstep.unitLatticeBlockSize_le
   have hαa : α ≤ min a₉ (min (αul / 2) (cV / (R₀.L : ℝ) ^ 2)) :=
     (le_mul_of_one_le_left hα (Nat.one_le_cast.2 (Nat.one_le_pow _ _ S.Lpos))).trans hMα
-  have hL2 : R₀.L ^ 2 ≤ S.L ^ S.mM := (le_max_left _ _).trans hM
-  rw [← hSL] at hL2
   have hm2 : 2 ≤ S.mM := S.le_mM_of_pow_le hL2
-  have hLM : S.L ≤ Mc := hSL ▸ hLMc
+  have hLM : S.L ≤ unitLatticeBlockSize S.L M₁ R₁ ϱ := le_unitLatticeBlockSize _ _ _ _
   have hRM : 4 * S.L ≤ S.R * S.L ^ S.mM := hstep.four_mul_L_le hLM
   -- the setting of the step at `U` of the radius `1`
   have hLα : (S.L : ℝ) ^ 2 * α ≤ cV := by
@@ -301,23 +297,12 @@ theorem exists_le_re_unitForm_of_isStepAt (hGc : IsClosed G.mats)
       (RetainedVariational.retained_base_bounds_of_regular hG S U hα hU)
   obtain ⟨σ', hσ'⟩ := Hσ S (hS_eq_of_L hSL) hstep hLM U hU hα
     (by linarith [hαa.trans ((min_le_right _ _).trans (min_le_left _ _))]) hdata
-  -- the regularity constant of upstream's theorem: `α₀ = max(α, a₉/M) > 0`, `Mα₀ ≤ a₉`
-  have hα₀ : 0 < max α (a₉ / ((S.L ^ S.mM : ℕ) : ℝ)) :=
-    lt_max_of_lt_right (div_pos ha₉ hMpos)
-  have hMα₀ : ((S.L ^ S.mM : ℕ) : ℝ) * max α (a₉ / ((S.L ^ S.mM : ℕ) : ℝ)) ≤ a₉ := by
-    rw [mul_max_of_nonneg _ _ hMpos.le, mul_div_cancel₀ _ hMpos.ne']
-    exact max_le (hMα.trans (min_le_left _ _)) le_rfl
-  have hRM6 : 6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM :=
-    calc 6 * S.L * R₁ * M₁ = 6 * R₀.L * R₁ * M₁ := by rw [hSL]
-      _ ≤ Mc := (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
-      _ ≤ _ := hM.trans hMRM
-  have hϱ : ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := (Nat.le_ceil ϱ).trans <| Nat.cast_le.2 <|
-    ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans (hM.trans hMRM)
-  have H := Hpos S n hSL hstep.lt_k ((le_max_left _ _).trans ((le_max_right _ _).trans hM)) hRM6
-    hϱ (hstep.empty (n + 2) (by omega)) Set.univ (Or.inl rfl) (Or.inl rfl)
-    (fun _ _ ↦ Set.mem_univ _) U _ hα₀
-    (RetainedVariational.retained_regularField_mono hG S U (le_max_left _ _) hU)
-    hMα₀ hr (fun W hW hWr ↦ (hlog W hW r hWr le_rfl).1) σ' hσ'.Vref_eq X hX
+  -- the regularity constant of upstream's theorem: `α₀ > 0`, `Mα₀ ≤ a₉`
+  obtain ⟨α₀, hα₀, hMα₀, hU₀⟩ :=
+    exists_pos_regularField_of_mul_le hG hU (hMα.trans (min_le_left _ _)) ha₉
+  have H := Hpos S n hSL hstep.lt_k hM₁ hRM6 hϱ (hstep.empty (n + 2) (by omega)) Set.univ
+    (Or.inl rfl) (Or.inl rfl) (fun _ _ ↦ Set.mem_univ _) U α₀ hα₀ hU₀ hMα₀ hr
+    (fun W hW hWr ↦ (hlog W hW r hWr le_rfl).1) σ' hσ'.Vref_eq X hX
     (fun ν z hz ↦ hX0 (ν, z) hz) (fun c hc ↦ hσ.Qt_eq hσ' ▸ hQX c hc)
   -- the sum over all the bonds is the sum over `𝖻(𝒪)`, and the form is that at `σ'`
   rw [hσ.unitForm_eq hG Set.univ U _ hσ', ← Finset.sum_filter_of_ne (p := (· ∈ bO S n))

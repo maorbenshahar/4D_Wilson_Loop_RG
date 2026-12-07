@@ -329,6 +329,12 @@ theorem unitStarBondsIn_subset (n : ℕ) (hn : n + 1 ≤ S.k) (Ω Λ : Finset (S
     S.unitStarBondsIn n hn Ω Λ ⊆ S.unitStarBonds n hn Ω :=
   map_subset_map.2 inter_subset_left
 
+/-- **`𝖻^*(Λ) = 𝖻^*(𝒪)` for `Λ` the whole torus.** -/
+@[simp]
+theorem unitStarBondsIn_univ (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) :
+    S.unitStarBondsIn n hn Ω univ = S.unitStarBonds n hn Ω := by
+  rw [unitStarBondsIn, bondsWithin_univ, inter_univ, unitStarBonds]
+
 variable (S) in
 /-- **The values of a gauge transformation of `T^{(0)}` at the sites of `T^{(n)}`**, as a function
 on the unit lattice of `T^{(n+1)}`: the value at the fine point (the centre of the cell) of a

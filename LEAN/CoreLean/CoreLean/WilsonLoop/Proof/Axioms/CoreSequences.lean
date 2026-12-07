@@ -232,6 +232,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_mem_layerPlaquettes' depends on axio
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_mem_layerPlaquettes
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.bondsWithin_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.bondsWithin_univ
+
 /-! ### `Core.MinimalSequenceDepth` -/
 
 /--

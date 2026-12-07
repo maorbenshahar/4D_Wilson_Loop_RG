@@ -260,6 +260,12 @@ info: 'CoreLean.WilsonLoop.StepPoint.eventually_mem_regularFields_stepBackground
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StepPoint.eventually_mem_regularFields_stepBackgroundField
 
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.blockSize_mul_le_of_le_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.blockSize_mul_le_of_le_div
+
 /-! ### `Core.StepPointNeBot` -/
 
 /--

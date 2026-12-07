@@ -237,6 +237,20 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_of_mem_regularFields' d
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_of_mem_regularFields
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.cast_current_spacing_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.cast_current_spacing_zero
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_of_mem_regularFields_of_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_of_mem_regularFields_of_mul_le
+
 /-! ### `Core.StepUnitFormBridge` -/
 
 /--
@@ -348,6 +362,14 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_lieForm_fine_stepCoordinateSets_eq_c
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_lieForm_fine_stepCoordinateSets_eq_cast
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.map_unitStarBondsIn_eq_bStarLUnit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.map_unitStarBondsIn_eq_bStarLUnit
 
 /-! ### `Core.StepUnitFormSetting` -/
 
@@ -498,6 +520,22 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitForm_of_hasSm
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.GamR_eq_toMatrix'_unitGamma' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.GamR_eq_toMatrix'_unitGamma
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.toMatrix'_unitCovariance_eq_inv_GamR' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.toMatrix'_unitCovariance_eq_inv_GamR
 
 /-! ### `Core.UnitFormLie` -/
 

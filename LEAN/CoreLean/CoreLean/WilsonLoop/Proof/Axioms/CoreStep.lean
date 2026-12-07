@@ -164,6 +164,12 @@ info: 'CoreLean.WilsonLoop.Scales.unitGauge_apply' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.unitGauge_apply
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.unitStarBondsIn_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.unitStarBondsIn_univ
+
 /-! ### `Core.UnitAverage` -/
 
 /--

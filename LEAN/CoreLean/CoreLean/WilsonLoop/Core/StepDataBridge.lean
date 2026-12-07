@@ -58,6 +58,11 @@ at that setting (`CoordSetting.IsStepAt.unitForm_stepData_eq_unitForm`,
   coordinates of radius `r₀(r_G/(16L))` which is the setting of the step at `U`
   (`RetainedUnit.CoordSetting.IsStepAt`: the sets `𝖼(𝒪)`, `𝖻(𝒪)`, the data of `U` on `Γ_n`,
   `σ.Vref = M^n(U)` and `u_c(z_c) = V^{(n)}(γ_c)`).
+* `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_of_mem_regularFields_of_mul_le`: the same
+  at `U ∈ 𝔘(α)` with `M α` small, with `α ≤ c₂` and the small plaquettes of `U`: the set-up of
+  the proofs of `thm:unit-lattice`(i), (ii).
+* `CoreLean.WilsonLoop.DomainSeq.cast_current_spacing_zero`: the current of the pair of a step is
+  upstream's current.
 * `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground_of_le`,
   `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground`: `prop:unit-linearising`(iv)
   at the background of our step, for every transport rule: a setting of the coordinates of radius
@@ -350,6 +355,18 @@ theorem eventually_exists_stepData_stepBackground
   have h2 : p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L := by nlinarith [hset.nonneg]
   exact ⟨hset.toStepData hconn hLMc hB₃ h2 ha₀ hc₀ hεBF, rfl, rfl, rfl⟩
 
+omit [NeZero N] [CompactSpace G.carrier] in
+variable (D) in
+/-- **The current of the pair of a step is upstream's current** (Core, `def:step-setting`,
+`def:unit-form`): the current `J(U)` at the spacing `a₀` of the fine lattice, transported to the
+fine lattice of the old sequence of `D.toSeqDom`, is upstream's current `J(U)` at its spacing
+`PairConcrete.aC`, at the transported field. -/
+theorem cast_current_spacing_zero (hG : G.LieInput) (n : ℕ) (U : Config N S.size) :
+    Form1.cast (D.size_eq_N0_oldSeq n) (current (S.spacing 0 : ℂ) hG U) =
+      current (PairConcrete.aC D.toSeqDom) hG (U.cast D.size_eq_N0) := by
+  rw [Form1.cast_current, PairConcrete.aC, D.a0_toSeqDom]
+  rfl
+
 /-! ### The setting of the coordinates at a field of `𝔘(α)` -/
 
 /-- **`prop:unit-linearising`(iv) at the fields of `𝔘(α)`** (Core, `def:coordinate-setting`,
@@ -404,6 +421,34 @@ theorem exists_coordSetting_of_mem_regularFields (hr : G.IsLogRadius r) (hG : G.
   exact hstep D.toSeqDom rfl (D.isStepSequence_toSeqDom hn hΩ le_rfl hR) hLe _
     ((restrict_univ_mem_regularFields_iff hG hα U).1 hU) hα
     (by linarith [hαa.trans (min_le_left _ _)]) hV
+
+/-- **The setting of the step at a field of `𝔘(α)` with `M α` small** (Core, `def:step-setting`,
+`prop:unit-linearising`(iv)): the form of `exists_coordSetting_of_mem_regularFields` in which the
+statements of `thm:unit-lattice` take it.  There is a number `a > 0`, depending on `L`, `G` and
+`r` only, such that for every sequence of domains of a step (the scale factor `L`, `R ≥ 27`,
+`M = L^e ≥ L`, `Ω_{n+2} = ∅`, `n < k`) and every gauge field `U ∈ 𝔘(α)` of the torus with
+`0 ≤ α` and `M α ≤ a`: `α ≤ c₂`, the plaquettes of `U` on every `Ω_i`, `i ≤ n`, are at most
+`α (a₀/a_i)²` (`HasSmallPlaquettes`), and there is a setting `σ` of the coordinates of radius
+`r₀(r_G/(16L))` which is the setting of the step at `U`. -/
+theorem exists_coordSetting_of_mem_regularFields_of_mul_le (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∃ a > (0 : ℝ), ∀ {S : Scales}, S.L = L →
+      ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      (D : DomainSeq S e he R) {n : ℕ}, n + 1 ≤ S.k → 27 ≤ R → S.L ≤ S.L ^ e →
+      D.Ω (n + 2) = ∅ → ∀ {α : ℝ}, 0 ≤ α → ((S.L ^ e : ℕ) : ℝ) * α ≤ a → ∀ U : GField G S.size,
+      SupportField.restrict Finset.univ U ∈ regularFields D Finset.univ hG α →
+      α ≤ regAvgSmallConst G r S.L ∧ (∀ i ≤ n, D.HasSmallPlaquettes i U α) ∧
+      ∃ σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L))
+          (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n,
+        σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0) := by
+  obtain ⟨a, ha, hset⟩ := exists_coordSetting_of_mem_regularFields hr hG L
+  refine ⟨a, ha, fun {S} hSL e he R _ D n hn hR hLe hΩ α hα hMα U hU ↦ ?_⟩
+  obtain ⟨hac, hset⟩ := hset hSL
+  have hαa : α ≤ a := (le_mul_of_one_le_left hα
+    (by exact_mod_cast Nat.one_le_pow _ _ S.L_pos)).trans hMα
+  exact ⟨hαa.trans (hSL ▸ hac),
+    fun _ hi ↦ .of_restrict_mem_regularFields_univ hG hα hU (by omega),
+    hset D hn hR hLe hΩ hα hαa U hU⟩
 
 /-! ### The setting of the coordinates at the background -/
 

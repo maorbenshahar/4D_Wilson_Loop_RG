@@ -224,6 +224,38 @@ info: 'CoreLean.RetainedUnit.CoordSetting.IsUnitFormSetting.unitQ_config_apply_e
 #guard_msgs in
 #print axioms CoreLean.RetainedUnit.CoordSetting.IsUnitFormSetting.unitQ_config_apply_eq_Qt
 
+/--
+info: 'CoreLean.RetainedUnit.toMatrix'_unitCoords_conj_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.toMatrix'_unitCoords_conj_apply
+
+/--
+info: 'CoreLean.RetainedUnit.coe_bStarLEquiv_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.coe_bStarLEquiv_symm_apply
+
+/--
+info: 'CoreLean.RetainedUnit.norm_blockKernel_le_of_abs_toMatrix'_unitCoords_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.norm_blockKernel_le_of_abs_toMatrix'_unitCoords_le
+
+/--
+info: 'CoreLean.RetainedUnit.toMatrix'_unitCovariance_eq_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.toMatrix'_unitCovariance_eq_inv
+
+/--
+info: 'CoreLean.RetainedUnit.dinf_bStarLEquiv_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.dinf_bStarLEquiv_symm
+
 /-! ### `Core.UnitFormBridge` -/
 
 /--

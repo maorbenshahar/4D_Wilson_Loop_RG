@@ -57,6 +57,10 @@ functions on `𝖻(𝒪)`, the background of a step being a case.
   `IsStepAt.unitQ_stepData_eq_Qt`, `IsStepAt.unitForm_stepData_eq_unitBil`,
   `IsStepAt.unitForm_stepData_eq_unitForm`: the statements above at the setting of the step at a
   field (`CoordSetting.IsStepAt`, `Core/CoordSettingStepAt.lean`).
+* `CoreLean.RetainedUnit.CoordSetting.IsStepAt.GamR_eq_toMatrix'_unitGamma`,
+  `IsStepAt.toMatrix'_unitCovariance_eq_inv_GamR`: at that setting, upstream's `GamR` and
+  `GamR⁻¹` are the matrices of our `Γ` and `C^{(n)}` of the step in upstream's coordinates of
+  `𝖻^*(Λ)`, for every `Λ`.
 
 ## Implementation notes
 
@@ -616,6 +620,48 @@ theorem unitForm_stepData_eq_unitForm (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.
         (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X :=
   D.unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes hr hG hRM hα hc hU hn
     hσ.mem_cset_iff hσ.Vref_eq J hX
+
+variable (hG : G.LieInput) {Λ : Set (Tor (Lattices.ellT D.toSeqDom.L D.toSeqDom.mT))}
+
+/-- **Upstream's `Γ_R` at the setting of the step at a field is the matrix of our `Γ`** (Core,
+`def:unit-form`(ii)-(iii)): at a field with small plaquettes on every `Ω_i`, `i ≤ n`, at every
+current `𝐉` and on every `Λ`, upstream's real matrix `GamR` of the step is the matrix, in
+upstream's orthonormal coordinates of `𝖻^*(Λ)`, of `Γ_T = C^* Δ^{(n)} C` of our data of the step,
+transported to upstream's lattice, on `T = 𝖻^*(Λ)` (`PairConcrete.Data.AgreesWithHolomorphic`: the
+averages of the pair are the holomorphic ones). -/
+theorem GamR_eq_toMatrix'_unitGamma
+    (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0)) (hr : G.IsLogRadius r)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    (hU : ∀ i ≤ n, D.HasSmallPlaquettes i U α) (hn : n + 1 ≤ S.k) (J : Form1 N S.size) :
+    GamR hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+        (Form1.cast (D.size_eq_N0_oldSeq n) J) σ Λ =
+      LinearMap.toMatrix' ((unitCoords hG D.toSeqDom n hn σ Λ).toLinearMap ∘ₗ
+        unitGamma hG ((D.stepData r n hn U.toConfig J).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn))
+          (bStarLUnit D.toSeqDom n hn σ Λ) ∘ₗ
+          (unitCoords hG D.toSeqDom n hn σ Λ).symm.toLinearMap) := by
+  have hagree := D.stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes hr hRM hα hc hU hn J
+  rw [D.stepData_cast]
+  exact RetainedUnit.GamR_eq_toMatrix'_unitGamma (hagree.blockOperator_torus hG rfl rfl).symm
+    (hagree.H1_torus hG rfl rfl).symm (hσ.isUnitFormSetting hr hRM hα hc (hU n le_rfl) hn)
+    (mem_bO_of_mem_bStarL_of_bset fun b hb ↦ (hσ.mem_bset_iff b).1 hb)
+
+/-- **The inverse of upstream's `Γ_R` at the setting of the step at a field is the matrix of our
+covariance** (Core, `def:unit-form`(iii), `lem:kernel-inverse`): under the hypotheses of
+`GamR_eq_toMatrix'_unitGamma`, `GamR⁻¹` is the matrix of `C^{(n)} = Γ_T⁻¹` of our data of the
+step, transported (`RetainedUnit.toMatrix'_unitCovariance_eq_inv`). -/
+theorem toMatrix'_unitCovariance_eq_inv_GamR
+    (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0)) (hr : G.IsLogRadius r)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    (hU : ∀ i ≤ n, D.HasSmallPlaquettes i U α) (hn : n + 1 ≤ S.k) (J : Form1 N S.size) :
+    LinearMap.toMatrix' ((unitCoords hG D.toSeqDom n hn σ Λ).toLinearMap ∘ₗ
+        unitCovariance hG
+          ((D.stepData r n hn U.toConfig J).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn))
+          (bStarLUnit D.toSeqDom n hn σ Λ) ∘ₗ
+          (unitCoords hG D.toSeqDom n hn σ Λ).symm.toLinearMap) =
+      (GamR hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+        (Form1.cast (D.size_eq_N0_oldSeq n) J) σ Λ)⁻¹ := by
+  exact (toMatrix'_unitCovariance_eq_inv _).trans
+    (congrArg (·⁻¹) (hσ.GamR_eq_toMatrix'_unitGamma hG hr hRM hα hc hU hn J).symm)
 
 end RetainedUnit.CoordSetting.IsStepAt
 
