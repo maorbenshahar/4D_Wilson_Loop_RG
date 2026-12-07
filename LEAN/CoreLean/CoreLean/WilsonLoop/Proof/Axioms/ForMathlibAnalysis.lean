@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
@@ -215,6 +216,20 @@ info: 'Unitary.instPathConnectedSpaceOfFiniteDimensional' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Unitary.instPathConnectedSpaceOfFiniteDimensional
+
+/-! ### `ForMathlib.Analysis.Calculus.ContDiff.Differentiable` -/
+
+/--
+info: 'ContDiffAt.eventually_differentiableAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContDiffAt.eventually_differentiableAt
+
+/--
+info: 'ContDiffAt.differentiableAt_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContDiffAt.differentiableAt_fderiv
 
 /-! ### `ForMathlib.Analysis.Calculus.Deriv.Slope` -/
 

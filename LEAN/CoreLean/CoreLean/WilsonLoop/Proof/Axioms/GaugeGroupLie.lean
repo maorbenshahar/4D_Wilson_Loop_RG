@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
@@ -7,11 +8,53 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 
 `#guard_msgs` checks of `#print axioms` for the Lie algebra `𝔤` of the gauge group: `𝔤` as a
 Euclidean space (the scalar product of `def:group`(ii), the exponential chart, the projection onto
-`𝔤`), its real Lie subspaces, and `𝔤` as a real Lie algebra with its Killing form, the number `κ`
-and the one-loop coefficient `c`.  Split from `Proof/Axioms/GaugeGroup.lean`.  The guards are
-grouped by the module which declares the result; each fails the build if the list of axioms of the
-declaration changes.  No guard of this file records `sorryAx`.
+`𝔤`), its real Lie subspaces, `𝔤` as a real Lie algebra with its Killing form, the number `κ`
+and the one-loop coefficient `c`, and the `Ad(G)`-invariant bilinear forms on `𝔤` ([WL]
+`lem:invariant-forms`, `GaugeGroup/InvariantForms`).  Split from `Proof/Axioms/GaugeGroup.lean`.
+The guards are grouped by the module which declares the result; each fails the build if the list
+of axioms of the declaration changes.  No guard of this file records `sorryAx`.
 -/
+
+/-! ### `GaugeGroup.InvariantForms` -/
+
+/--
+info: 'CoreLean.GaugeGroup.hasDerivAt_Ad_expU_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.hasDerivAt_Ad_expU_smul
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.coe_expChart_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.coe_expChart_smul
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.hasDerivAt_adHom_expChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.hasDerivAt_adHom_expChart
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.lieInvariant_of_adInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.lieInvariant_of_adInvariant
+
+/--
+info: 'CoreLean.GaugeGroup.IsSimple.exists_eq_mul_inner_of_adInvariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsSimple.exists_eq_mul_inner_of_adInvariant
+
+/--
+info: 'CoreLean.GaugeGroup.IsSimple.eq_inner_smul_of_adInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsSimple.eq_inner_smul_of_adInvariant
+
 /-! ### `GaugeGroup.Killing` -/
 
 /--
