@@ -15,8 +15,10 @@ running couplings and the step coefficients depend neither on the torus nor on t
 `ExistentialBoundAndLimit`.
 
 The construction and its estimates remain to be formalised in
-`CoreLean.WilsonLoop.exists_flowData_stepCoefficients`; the coupling flow is proved from the
-properties of its coefficients in `CoreLean.WilsonLoop.FlowData.couplingFlow`.
+`CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window`, and the one-loop window of the
+coefficients at zero coupling in `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le`;
+the coupling flow is proved from the properties of its coefficients in
+`CoreLean.WilsonLoop.FlowData.couplingFlow`.
 -/
 
 noncomputable section

@@ -53,10 +53,12 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreZeroCoupling
 /-!
 # Axioms used by the proof files
 
-The statements which remain to be proved are `CoreLean.WilsonLoop.exists_flowData_stepCoefficients`
-and, off the path of the roots of the minimiser branch,
-`CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance of
-criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
+The statements which remain to be proved are
+`CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window`, the results of [WL] about the
+coefficients at zero coupling (`Core/ZeroCoupling.lean`, among them the one-loop window
+`CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le`) and, off the path of the roots of
+the minimiser branch, `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance
+of criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
 (Core, `thm:minimiser` with `thm:support`), `CoreLean.WilsonLoop.exists_isCriticalOrbit` and
 `CoreLean.WilsonLoop.exists_isMinimalOrbit`, the minimiser in the axial gauge, and the covariance of
 the boundary field of a step (Core, `lem:boundary-covariance`(i),

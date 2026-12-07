@@ -37,10 +37,11 @@ and the test functions.  The guards are grouped by the module which declares the
 fails the build if the list of axioms of the declaration changes.
 
 The guards which record `sorryAx` are those of
-`CoreLean.WilsonLoop.exists_flowData_stepCoefficients`, a statement which remains to be proved,
-of `CoreLean.WilsonLoop.exists_rgConstruction`, which rests on it, and of the bounds of
-`Proof/FlatHolonomy.lean` in terms of `c_π`, which rest on the two statements of Lie theory
-guarded in `Proof/Axioms/GaugeGroup.lean`.
+`CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window`, a statement which remains to be
+proved, of `CoreLean.WilsonLoop.exists_flowData_stepCoefficients` and
+`CoreLean.WilsonLoop.exists_rgConstruction`, which rest on it and on the one-loop window, and of
+the bounds of `Proof/FlatHolonomy.lean` in terms of `c_π`, which rest on the two statements of
+Lie theory guarded in `Proof/Axioms/GaugeGroup.lean`.
 -/
 
 /-! ### `Proof.BlockAverage` -/
@@ -175,6 +176,15 @@ info: 'CoreLean.WilsonLoop.exists_flowData_stepCoefficients' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_flowData_stepCoefficients
+
+/--
+info: 'CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window
 
 /-! ### `Proof.ConstructionConstants` -/
 

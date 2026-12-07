@@ -120,6 +120,14 @@ def GaugeGroup.IsSimple (G : GaugeGroup N) : Prop :=
   ∀ J : Submodule ℝ Mat, (J : Set Mat) ⊆ G.lie →
     (∀ A ∈ G.lie, ∀ B ∈ J, I • (A * B - B * A) ∈ J) → J = ⊥ ∨ (J : Set Mat) = G.lie
 
+/-- A group with a simple Lie algebra is a group of matrices of a positive size: the matrices of
+size `0` commute. -/
+theorem GaugeGroup.IsSimple.neZero {G : GaugeGroup N} (h : G.IsSimple) : NeZero N := by
+  refine ⟨fun hN ↦ ?_⟩
+  subst hN
+  obtain ⟨A, -, B, -, hAB⟩ := h.1
+  exact hAB (Subsingleton.elim _ _)
+
 /-! ### The adjoint action of the group on `𝔤^c` -/
 
 /-- `Ad_W` maps `𝔤^c = 𝔤 + i𝔤` into itself for `W ∈ G` (`lem:norms`(iii), complexified).

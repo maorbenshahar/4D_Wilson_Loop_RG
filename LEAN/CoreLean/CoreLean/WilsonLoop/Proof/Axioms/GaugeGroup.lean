@@ -62,6 +62,12 @@ info: 'CoreLean.GaugeGroup.Ad_mem_lieC_of_mem_carrier' depends on axioms: [prope
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.Ad_mem_lieC_of_mem_carrier
 
+/--
+info: 'CoreLean.GaugeGroup.IsSimple.neZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsSimple.neZero
+
 /-! ### `GaugeGroup.Adjoint` -/
 
 /--
