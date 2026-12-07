@@ -23,11 +23,11 @@ and their proof for the pairs of regular fields (`Core/PairMeanTransports.lean`)
 the blocks and the gauge-fixing form `𝐆^{(2)}`
 (`Core/UnitGaugeFixing.lean`); the form `Δ^{(n)}` (`Core/UnitForm.lean`); the truncation of a
 sequence (`Core/SequenceTruncate.lean`); `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
-(`Core/UnitCovariance.lean`); and `thm:unit-lattice`(i), (ii), (iv), stated with a `sorry`, whose
-guards record `sorryAx` (directly or through (i), for the positive definiteness)
-(`Core/UnitLattice.lean`).  The guards of the data, the setting and the points of a step are in
-`CoreStepPoints.lean`.  The guards are grouped by the module which declares the result; each fails
-the build if the list of axioms of the declaration changes.
+(`Core/UnitCovariance.lean`); and `thm:unit-lattice`(i), (ii), (iv) (`Core/UnitLattice.lean`),
+whose guards record `sorryAx` for (i) and (ii), stated with a `sorry`, and not for (iv), proved.
+The guards of the data, the setting and the points of a step are in `CoreStepPoints.lean`.  The
+guards are grouped by the module which declares the result; each fails the build if the list of
+axioms of the declaration changes.
 -/
 
 /-! ### `Core.BlockMeanTransports` -/
@@ -680,10 +680,7 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_decay' depends on axioms: [prop
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_decay
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance

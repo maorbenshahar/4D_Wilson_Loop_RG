@@ -235,30 +235,6 @@ info: 'CoreLean.RelativeAverage.Qpl_cast' depends on axioms: [propext, Classical
 /-! ### `Core.UnitFormCovariance` -/
 
 /--
-info: 'CoreLean.MultiscaleAverages.Mpow_inBall_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.MultiscaleAverages.Mpow_inBall_gauge
-
-/--
-info: 'CoreLean.PairConcrete.Data.gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.PairConcrete.Data.gauge
-
-/--
-info: 'CoreLean.PairConcrete.Data.H1_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.PairConcrete.Data.H1_gauge
-
-/--
-info: 'CoreLean.PairConcrete.Data.blockOperator_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.PairConcrete.Data.blockOperator_gauge
-
-/--
 info: 'CoreLean.SequenceIndex.pairLB_Ad' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -313,13 +289,13 @@ info: 'CoreLean.WilsonLoop.UnitFormData.embed_siteGauge' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.UnitFormData.embed_siteGauge
 
 /--
-info: 'CoreLean.WilsonLoop.unitFormBlock_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.unitFormBlock_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitFormBlock_gauge
 
 /--
-info: 'CoreLean.WilsonLoop.unitFormCurrent_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.unitFormCurrent_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitFormCurrent_gauge
@@ -331,7 +307,7 @@ info: 'CoreLean.WilsonLoop.unitGaugeForm_config_gauge' depends on axioms: [prope
 #print axioms CoreLean.WilsonLoop.unitGaugeForm_config_gauge
 
 /--
-info: 'CoreLean.WilsonLoop.unitForm_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.unitForm_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitForm_gauge
@@ -343,28 +319,22 @@ info: 'CoreLean.WilsonLoop.UnitFormData.proj_gauge' depends on axioms: [propext,
 #print axioms CoreLean.WilsonLoop.UnitFormData.proj_gauge
 
 /--
-info: 'CoreLean.WilsonLoop.unitRealForm_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.unitRealForm_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitRealForm_gauge
 
 /--
-info: 'CoreLean.WilsonLoop.unitGamma_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.unitGamma_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitGamma_gauge
 
 /--
-info: 'CoreLean.WilsonLoop.unitCovariance_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.unitCovariance_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitCovariance_gauge
-
-/--
-info: 'CoreLean.MultiscaleAverages.Mpow_gauge_of_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.MultiscaleAverages.Mpow_gauge_of_conj
 
 /-! ### `Core.UnitMapsCovariance` -/
 

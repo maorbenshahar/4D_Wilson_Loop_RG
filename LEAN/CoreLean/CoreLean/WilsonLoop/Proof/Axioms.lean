@@ -45,6 +45,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CorePairCongr
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitCovariance
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStepLandauOperators
 import CoreLean.WilsonLoop.Proof.Axioms.UpstreamGaugeCovariance
+import CoreLean.WilsonLoop.Proof.Axioms.CoreOperatorCovariance
 
 /-!
 # Axioms used by the proof files
@@ -127,6 +128,9 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/UpstreamGaugeCovariance.lean`: upstream's covariance of the operators of a sequence
   (`thm:propagators`(iii), `lem:average`(iii)), generalised to any averages and to the stabiliser
   of `𝔤^c`;
+* `Proof/Axioms/CoreOperatorCovariance.lean`: the covariance of the averages `M^j`, `Q'`, `Q`,
+  `𝖢^{(2)}` and of the operators of a pair (`thm:propagators`(iii), `def:landau-operators`), up to
+  `H_1` and `(Q G_1 Q^*)^{-1} - 𝖺`;
 * `Proof/Axioms/Cluster.lean`: hard-core gases, clusters, the cluster expansion and the densities
   of gases of weighted clusters (`Cluster/`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).

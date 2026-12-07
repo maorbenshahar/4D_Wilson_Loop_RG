@@ -1,5 +1,4 @@
-import CoreLean.RetainedVariationalProblem
-import CoreLean.SFCovariance
+import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
 import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 
@@ -19,19 +18,12 @@ covariance `C^{(n)}` on the functions on every set of bonds.
 
 ## Main definitions
 
-* `CoreLean.PairConcrete.Data.gauge d u`: the pair `(U^u, Ad_u J)` of a pair `d = (U, J)`.
 * `CoreLean.WilsonLoop.UnitFormData.gauge d u`: the data at the transformed pair.
 * `CoreLean.WilsonLoop.UnitFormData.siteGauge d u`: the values of `u` at the sites of `T^{(n)}`,
   a gauge transformation of the unit lattice.
 
 ## Main statements
 
-* `CoreLean.MultiscaleAverages.Mpow_gauge_of_conj`, `Mpow_inBall_gauge`: `lem:average`(iii) for
-  the iterated averages, `M^j(U^u) = M^j(U)^{u ∘ L^j}`, for any domain and logarithm invariant,
-  respectively covariant, under the conjugations by the values of `u`, and for those of the Core.
-* `CoreLean.PairConcrete.Data.H1_gauge`, `Data.blockOperator_gauge`: `H_1` and
-  `(Q G_1 Q^*)^{-1} - 𝖺` at the transformed pair are the conjugates of those at the pair
-  (`sorry`).
 * `CoreLean.WilsonLoop.UnitFormData.config_gauge`, `UnitFormData.embed_siteGauge`: the average and
   the functions on the layers are covariant.
 * `CoreLean.WilsonLoop.unitForm_gauge`: `Δ^{(n)}` at `(U^u, Ad_u J)` and `(Ad_v B, Ad_v B')` is
@@ -47,15 +39,10 @@ covariance `C^{(n)}` on the functions on every set of bonds.
   the transports being conjugated at their two ends; this is not proved here.)  It is the Core's
   "pair at which the operators [...] exist" of `def:unit-form`: the transports are the only objects
   of the form whose total definitions involve a choice depending on the pair.
-* **What is open.**  The covariance of the operators of the pair, `H_1` and `(Q G_1 Q^*)^{-1} - 𝖺`
-  (`Data.H1_gauge`, `Data.blockOperator_gauge`), is stated and not proved.  Upstream proves the
-  covariance of `Q`, `Q^*`, `Q'`, `G'`, `R`, `Δ_𝖺`, `G` (`SFCov.Qseq_gauge_loc`,
-  `SFCov.Gs_gauge_loc`, Core `thm:propagators`(iii)) for the averages with the domain `True` and
-  the logarithm `LogM`, under the cone conditions and on lattices with `4h + 4 ≤ nn l`; the last
-  condition holds at every level `l < k` of a sequence.  What remains is to generalise those
-  statements to a domain and a logarithm invariant, respectively covariant, under the
-  conjugations (as `Mpow_gauge_of_conj` does for the averages), and to prove the covariance of
-  `Δ'_π`, `𝖢^{(2)}`, `Δ^{(2)}`, `G_1`, `H_1` and `(Q G_1 Q^*)^{-1}` from them.
+* **The operators of the pair.**  The covariance of `H_1` and `(Q G_1 Q^*)^{-1} - 𝖺`
+  (`PairConcrete.Data.H1_gauge`, `PairConcrete.Data.blockOperator_gauge`) is
+  `Core/PairOperatorsCovariance.lean`, from that of the averages,
+  `Core/SequenceAveragesCovariance.lean`.
 * **Unfolding.**  The operators `H_1` and `(Q G_1 Q^*)^{-1} - 𝖺` are made locally irreducible in
   the proofs of the covariance of the first two terms of the form: the unifier otherwise unfolds
   them when it compares the data at the transformed pair with the transformed pair of the data.
@@ -82,86 +69,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open Lattices SequenceIndex SequenceAverages
-
-/-! ### The iterated averages of the Core -/
-
-namespace MultiscaleAverages
-
-variable {h m k j : ℕ} {r : ℝ} {G : GaugeGroup N}
-
-/-- **`lem:average`(iii) for upstream's iterated averages, for any domain and logarithm** which
-are invariant, respectively covariant, under the conjugations by a subgroup `S`:
-`M^j(U^u) = M^j(U)^{u ∘ L^j}` for `j ≤ k`, `u ∘ L^j` the restriction of `u` to the sites of
-`T^{(j)}` (upstream's `SFCov.ups`), for a gauge transformation with values in `S`
-(`Mcfg_gauge_of_conj`).  Upstream's `SFCov.Mpow_gauge` is the case `S = ⊤`, `inN = True`,
-`log = LogM`. -/
-theorem Mpow_gauge_of_conj {S : Subgroup GLN} {inN : GLN → Prop} {log : GLN → Mat}
-    (hN : ∀ g ∈ S, ∀ W, inN (g * W * g⁻¹) ↔ inN W)
-    (hlog : ∀ g ∈ S, ∀ W, inN W → log (g * W * g⁻¹) = Ad g (log W))
-    (U : Config N (nn h m k 0)) {u : Site (nn h m k 0) → GLN} (hu : ∀ x, u x ∈ S) :
-    ∀ j, j ≤ k → Mpow h m k inN log (U.gauge u) j =
-      (Mpow h m k inN log U j).gauge (u ∘ SFCov.ups h m k j)
-  | 0, _ => rfl
-  | j + 1, hj => by
-    rw [Mpow, Mpow, Mpow_gauge_of_conj hN hlog U hu j (by omega),
-      Mcfg_gauge_of_conj hN hlog (u := u ∘ SFCov.ups h m k j) (by omega) _ fun _ ↦ hu _]
-    rfl
-
-/-- **`lem:average`(iii) for the iterated averages of the Core** (the ball of radius `r`, the
-logarithm `logU`): `M^j(U^u) = M^j(U)^{u ∘ L^j}` for `j ≤ k`, for a gauge transformation with
-values in `G`. -/
-theorem Mpow_inBall_gauge (U : Config N (nn h m k 0)) {u : Site (nn h m k 0) → GLN}
-    (hu : ∀ x, u x ∈ G.carrier) (j : ℕ) (hj : j ≤ k) :
-    Mpow h m k (Average.InBall r) Average.logU (U.gauge u) j =
-      (Mpow h m k (Average.InBall r) Average.logU U j).gauge (u ∘ SFCov.ups h m k j) :=
-  Mpow_gauge_of_conj Average.inBall_conj_of_mem (fun g _ W _ ↦ Average.logU_conj g W) U hu j hj
-
-end MultiscaleAverages
-
-/-! ### The pair at a gauge transform and the operators of `def:landau-operators` -/
-
-namespace PairConcrete
-
-variable {S : SeqDom}
-
-/-- **The transformed pair** (Core, `thm:unit-lattice`(iv): "a gauge transformation `u` of
-`T^{(0)}` [...] applied to the pair"): `(U^u, Ad_u J)`, with the same averages, constant `𝖺` and
-Dirichlet domain. -/
-@[simps -fullyApplied]
-def Data.gauge (d : Data S N) (u : Site (SequenceAverages.N0 S) → GLN) : Data S N :=
-  { d with U := d.U.gauge u, J := AdF1 u d.J }
-
-variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {d : Data S N}
-
-/-- **Covariance of `H_1`** (Core, `def:landau-operators`, `thm:propagators`(iii) and the proof of
-`thm:unit-lattice`(iv): "by `thm:propagators`(iii) and the definitions, the operators [...] `G_1`,
-`H_1` and `(Q G_1 Q^*)^{-1}` at the transformed pair are the conjugates of those at the pair by the
-adjoint action of `u`, at the sites of `T^{(0)}` and at the points of the layers"): at a pair
-whose transports read by the operators are means (`Data.HasMeanTransports`), for averages whose
-domain and logarithm are invariant, respectively covariant, under the conjugations by `G` (those
-of the Core, `Average.inBall_conj_of_mem`, `Average.logU_conj`), and a gauge transformation `u`
-with values in `G`, `H_1(U^u, Ad_u J) Ad_{u_c} = Ad_u H_1(U, J)`, `u_c = u(L^{j(c)} c_-)` at the
-bonds `c` of the layers (`SFCov.uC`). -/
-theorem Data.H1_gauge (hd : d.HasMeanTransports)
-    (hN : ∀ g ∈ G.carrier, ∀ W, d.inN (g * W * g⁻¹) ↔ d.inN W)
-    (hlog : ∀ g ∈ G.carrier, ∀ W, d.inN W → d.log (g * W * g⁻¹) = Ad g (d.log W))
-    {u : Site (SequenceAverages.N0 S) → GLN} (hu : ∀ x, u x ∈ G.carrier) (μ : LBond S → Mat) :
-    H1 S hG (d.gauge u) (fun c ↦ Ad (SFCov.uC S u c) (μ c)) = AdF1 u (H1 S hG d μ) := by
-  sorry
-
-/-- **Covariance of `(Q G_1 Q^*)^{-1} - 𝖺`** (Core, `def:landau-operators`,
-`thm:propagators`(iii) and the proof of `thm:unit-lattice`(iv), as for `Data.H1_gauge`): under
-the same hypotheses, the operator of the first term of `eq:unit-form` at the transformed pair is
-the conjugate of that at the pair by `Ad_{u_c}` at the bonds `c` of the layers. -/
-theorem Data.blockOperator_gauge (hd : d.HasMeanTransports)
-    (hN : ∀ g ∈ G.carrier, ∀ W, d.inN (g * W * g⁻¹) ↔ d.inN W)
-    (hlog : ∀ g ∈ G.carrier, ∀ W, d.inN W → d.log (g * W * g⁻¹) = Ad g (d.log W))
-    {u : Site (SequenceAverages.N0 S) → GLN} (hu : ∀ x, u x ∈ G.carrier) (μ : LBond S → Mat) :
-    blockOperator hG S (d.gauge u) (fun c ↦ Ad (SFCov.uC S u c) (μ c)) =
-      fun c ↦ Ad (SFCov.uC S u c) (blockOperator hG S d μ c) := by
-  sorry
-
-end PairConcrete
 
 /-- **The pairing of the functions on the bonds of the layers is invariant** under the
 conjugation by the values of a gauge transformation at the bonds (`SFCov.wpair_Ad`). -/

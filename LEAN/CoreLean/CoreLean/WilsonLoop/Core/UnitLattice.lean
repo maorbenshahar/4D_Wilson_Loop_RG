@@ -80,7 +80,7 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   transports are the only objects of the form whose total definitions are not covariant
   otherwise; this is the Core's "pair at which the operators [...] exist" of `def:unit-form`.  The
   proof rests on the covariance of the operators `H_1` and `(Q G_1 Q^*)^{-1} - 𝖺` of the pair
-  (`PairConcrete.Data.H1_gauge`, `PairConcrete.Data.blockOperator_gauge`, with `sorry`).  The
+  (`PairConcrete.Data.H1_gauge`, `PairConcrete.Data.blockOperator_gauge`).  The
   covariance under the isometries of the torus is not stated: there is no API of the isometries of
   the torus.
 
