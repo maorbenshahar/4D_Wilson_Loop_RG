@@ -1,0 +1,535 @@
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Data.ZMod.ValMinAbs
+import CoreLean.PolarisationWard
+import CoreLean.WilsonLoop.Core.LieForm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
+
+/-!
+# The polarisation of a function of the unit fields, and its coefficient
+
+Core `def:polarisation` attaches to a family of regular terms the second derivative at `B = 0` of
+the sum of its terms at the minimal configurations `U_j(e^{iB})`, as a function of the unit field
+`B` on the positive bonds of the torus with values in `𝔤`.  The construction only uses that
+function, and [WL] (`eq:polarisation-coefficient`, `lem:zero-coupling-family`) applies it to other
+functions, such as `B ↦ log Z^{(k)}(U_{k+1}(e^{iB}))`.  This file therefore defines the
+polarisation and the coefficient of an arbitrary function `F` of the unit fields:
+
+* the **polarisation** `Π(B₁, B₂) = ∂_s∂_t F(sB₁ + tB₂)|_{s=t=0}` (`eq:polarisation`), the second
+  Fréchet derivative of `F` at `0`;
+* the **trace-form coefficients** `Π(b, b')`, with `Π(X 𝟙_b, Y 𝟙_{b'}) = Π(b, b') tr XY` when `F` is
+  invariant under the constant gauge transformations and `𝔤` is simple (`def:polarisation`(ii));
+* the **kernel** `Π_{μν}(x) = Π(⟨0, e_μ⟩, ⟨x, x + e_ν⟩)` on the torus `(ℤ/n)^d`;
+* the **coefficient** `β(F) = Σ_x Π_{12}(x) x₁x₂` with the coordinates of `x` in `(-n/2, n/2]`
+  (`eq:coefficient`, `eq:polarisation-coefficient`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.polarisation F`: `Π = D²F(0)`, a continuous bilinear map.
+* `CoreLean.WilsonLoop.polarisationCoeff F b b'`: `Π(b, b')`, defined for every `F` as the
+  normalised trace `(dim 𝔤)⁻¹ Σ_a Π(T_a 𝟙_b, T_a 𝟙_{b'})` over an orthonormal basis `T_a`.
+* `CoreLean.WilsonLoop.polarisationKernel F μ ν x`: `Π_{μν}(x)`.
+* `CoreLean.WilsonLoop.polarisationMoment F μ ν κ λ`: the second moment
+  `Σ_x Π_{μν}(x) x_κ x_λ` (`eq:polarisation-moments`, left side).
+* `CoreLean.WilsonLoop.polarisationBeta F`: the coefficient `β(F)`, the moment with
+  `μ = κ = 1`, `ν = λ = 2`.
+* `CoreLean.WilsonLoop.permField E σ ε`, `CoreLean.WilsonLoop.adField hG β w`,
+  `CoreLean.WilsonLoop.translateBond a`: the weighted permutations `B ↦ ε · B ∘ σ⁻¹` of the fields
+  (the isometries of the torus), the constant gauge transformations `B ↦ Ad_w ∘ B`, and the
+  translations of the positive bonds of the torus; `adField_eq_lieAd`: the constant case of the
+  gauge transformations `lieAd` of `Core/LieForm.lean`.
+* `CoreLean.WilsonLoop.fundamentalBox d n`, `CoreLean.WilsonLoop.liftKernel F`: the integer points
+  of `(-n/2, n/2]^d` and the kernel read on them, extended by `0`, for upstream's moment algebra
+  `CoreLean.Polarisation` (`PolarisationWard.lean`, `PolarisationSym.lean`).
+
+## Main statements
+
+* `polarisation_eq_deriv_deriv`: `Π(B₁, B₂)` is the mixed partial derivative of
+  `eq:polarisation`, for `F` of class `C²` at `0`.
+* `polarisation_congr`: `Π` depends only on `F` near `0`.
+* `polarisation_comm`, `polarisationCoeff_comm`: the symmetry `Π(b, b') = Π(b', b)`
+  (`prop:polarisation`(ii), second part).
+* `polarisation_comp_continuousLinearEquiv`, `polarisationCoeff_perm`: the transport of the
+  polarisation along a linear symmetry of the fields, and the invariance
+  `Π(σb, σb') = ε ε' Π(b, b')` under a signed permutation of the bonds which preserves `F`
+  (`prop:polarisation`(ii), first part, with the extension `Π(b⁻¹, b') = -Π(b, b')`);
+  `polarisationCoeff_translate`: for a translation invariant `F`,
+  `Π(⟨y, y + e_μ⟩, ⟨y + x, y + x + e_ν⟩) = Π_{μν}(x)`.
+* `polarisation_add`, `polarisation_add_const`, `polarisationBeta_add`,
+  `polarisationBeta_add_const`: the polarisation and the coefficient are additive on the
+  functions of class `C²`, and blind to constants ([WL] `eq:beta-split`,
+  `lem:zero-coupling-family`).
+* `polarisation_single_single`, `polarisation_eq_sum`: **`def:polarisation`(ii)**:
+  for a simple group and `F` invariant under the constant gauge transformations,
+  `Π(B₁, B₂) = Σ_{b, b'} ⟨B₁(b), B₂(b')⟩ Π(b, b')`, with values in any real normed space.
+* `polarisationMoment_eq_m2`, `polarisationBeta_eq_m2`: the moments are upstream's
+  `Polarisation.m2` of the lifted kernel, so that upstream's moment algebra
+  (`Polarisation.polarisation_moments`, `Polarisation.second_moments_approx`) applies to them.
+
+## Implementation notes
+
+* **Units.** The torus is `(ℤ/n)^d`, in the units of the lattice `T^{(j)}` (`a_j = 1`): the
+  points `x/a_j` of `eq:coefficient` are the sites themselves, with the representatives
+  `ZMod.valMinAbs` in `(-n/2, n/2]`.  A positive bond `⟨x, x + e_μ⟩` is the pair `(μ, x)`, as in
+  `CoreLean.WilsonLoop.CoordinateSets`; the unit fields are the functions on the positive bonds.
+* **Values.** `F` takes values in any real normed space `W`, and so do `Π(b, b')` and `β`; the
+  Core's `Π(b, b')` are complex numbers (`W = ℂ`), real when `F` is real up to a constant, and the
+  coefficient which changes the coupling is real.  The trace-form decomposition
+  (`def:polarisation`(ii)) holds for every `W`: it is [WL] `lem:invariant-forms` with values in
+  `W` (`GaugeGroup.IsSimple.eq_inner_smul_of_adInvariant`).
+* **Invariance near `0`.** The source's functions, such as `B ↦ log Z^{(k)}(U_{k+1}(e^{iB}))`, are
+  defined for small `B` only; the invariance hypotheses are therefore `F ∘ A =ᶠ[𝓝 0] F`, and the
+  polarisation depends only on `F` near `0` (`polarisation_congr`).
+* **Junk values.** `polarisation F` is the second Fréchet derivative, `0` where `F` is not
+  differentiable; the statements which identify it with the mixed partial derivatives or use its
+  symmetry assume `ContDiffAt ℝ 2 F 0`.  `polarisationCoeff` is defined for every `F` by the
+  normalised trace, which is the number of `def:polarisation`(ii) when that number exists.
+* **Not here.** The decay `prop:polarisation`(i), the Ward identity (iii) and the moments (iv)
+  are properties of the families of regular terms; the torus chain `𝔗_∞` and the limit of the
+  coefficients along it ([WL] `eq:beta-definition`) come with the functions of the construction.
+
+## References
+
+* Core, `def:polarisation`, `eq:polarisation`, `eq:coefficient`, `prop:polarisation`.
+* [WL] `eq:polarisation-coefficient`, `lem:invariant-forms`, `lem:zero-coupling-family`.
+-/
+
+open Filter Module
+open scoped Topology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-! ### The polarisation of a function -/
+
+section Polarisation
+
+variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W]
+  [NormedSpace ℝ W] (F : V → W)
+
+/-- **The polarisation of `F`** (Core `def:polarisation`(i), `eq:polarisation`): the bilinear form
+`Π(B₁, B₂) = ∂_s∂_t F(sB₁ + tB₂)|_{s=t=0}`, defined as the second Fréchet derivative `D²F(0)`
+(`polarisation_eq_deriv_deriv`). -/
+def polarisation : V →L[ℝ] V →L[ℝ] W :=
+  fderiv ℝ (fderiv ℝ F) 0
+
+/-- `Π(B₁, B₂) = D²F(0)(B₁, B₂)`. -/
+theorem polarisation_apply (B₁ B₂ : V) :
+    polarisation F B₁ B₂ = fderiv ℝ (fderiv ℝ F) 0 B₁ B₂ :=
+  rfl
+
+/-- `Π(B₁, B₂)` is the iterated derivative `D²F(0)` applied to `(B₁, B₂)`. -/
+theorem polarisation_eq_iteratedFDeriv (B₁ B₂ : V) :
+    polarisation F B₁ B₂ = iteratedFDeriv ℝ 2 F 0 ![B₁, B₂] := by
+  rw [iteratedFDeriv_two_apply]
+  rfl
+
+variable {F}
+
+/-- **The polarisation is the mixed partial derivative of `eq:polarisation`**:
+`Π(B₁, B₂) = ∂_s∂_t F(sB₁ + tB₂)|_{s=t=0}` for `F` of class `C²` at `0`. -/
+theorem polarisation_eq_deriv_deriv (hF : ContDiffAt ℝ 2 F 0) (B₁ B₂ : V) :
+    polarisation F B₁ B₂ = deriv (fun s : ℝ ↦ deriv (fun t : ℝ ↦ F (s • B₁ + t • B₂)) 0) 0 := by
+  have hline : Tendsto (fun s : ℝ ↦ s • B₁) (𝓝 0) (𝓝 0) := by
+    simpa using (tendsto_id (x := 𝓝 (0 : ℝ))).smul_const B₁
+  -- the inner derivative is `DF(sB₁)[B₂]` for `s` near `0`
+  have hinner : (fun s : ℝ ↦ deriv (fun t : ℝ ↦ F (s • B₁ + t • B₂)) 0) =ᶠ[𝓝 0]
+      fun s ↦ fderiv ℝ F (s • B₁) B₂ := by
+    refine (hline.eventually (hF.eventually_differentiableAt (by norm_num))).mono fun s hs ↦ ?_
+    have hl : HasDerivAt (fun t : ℝ ↦ s • B₁ + t • B₂) B₂ 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const B₂).const_add (s • B₁)
+    exact (hs.hasFDerivAt.comp_hasDerivAt_of_eq 0 hl (by simp)).deriv
+  rw [hinner.deriv_eq]
+  have hl : HasDerivAt (fun s : ℝ ↦ s • B₁) B₁ 0 := by
+    simpa using (hasDerivAt_id (0 : ℝ)).smul_const B₁
+  have h := ((hF.differentiableAt_fderiv le_rfl).hasFDerivAt.comp_hasDerivAt_of_eq (0 : ℝ) hl
+    (by simp)).clm_apply (hasDerivAt_const (0 : ℝ) B₂)
+  simp only [Function.comp_apply, map_zero, add_zero] at h
+  rw [h.deriv, polarisation_apply]
+
+/-- **The polarisation is symmetric** for `F` of class `C²` at `0` (the symmetry of the second
+derivative; Core, proof of `prop:polarisation`(ii)). -/
+theorem polarisation_comm (hF : ContDiffAt ℝ 2 F 0) (B₁ B₂ : V) :
+    polarisation F B₁ B₂ = polarisation F B₂ B₁ :=
+  (hF.isSymmSndFDerivAt (by simp)) B₁ B₂
+
+/-- **The polarisation along a linear change of the fields**: `Π_{F ∘ A}(B₁, B₂) =
+Π_F(A B₁, A B₂)` for a continuous linear equivalence `A`. -/
+theorem polarisation_comp_continuousLinearEquiv (F : V → W) (A : V ≃L[ℝ] V) (B₁ B₂ : V) :
+    polarisation (F ∘ A) B₁ B₂ = polarisation F (A B₁) (A B₂) := by
+  simpa [polarisation] using
+    A.symm.fderiv_fderiv_comp_comp_symm_apply (ContinuousLinearEquiv.refl ℝ W) F 0 B₁ B₂
+
+/-- **The polarisation depends only on `F` near `0`.** -/
+theorem polarisation_congr {G : V → W} (h : F =ᶠ[𝓝 0] G) : polarisation F = polarisation G :=
+  h.fderiv.fderiv_eq
+
+/-- **A linear symmetry of `F` is a symmetry of its polarisation**: if `F ∘ A = F` near `0`, then
+`Π(A B₁, A B₂) = Π(B₁, B₂)`. -/
+theorem polarisation_map_of_comp_eq {A : V ≃L[ℝ] V} (hA : F ∘ A =ᶠ[𝓝 0] F) (B₁ B₂ : V) :
+    polarisation F (A B₁) (A B₂) = polarisation F B₁ B₂ := by
+  rw [← polarisation_comp_continuousLinearEquiv, polarisation_congr hA]
+
+variable (F) in
+/-- A constant does not change the polarisation. -/
+@[simp]
+theorem polarisation_add_const (c : W) : polarisation (fun B ↦ F B + c) = polarisation F := by
+  have h : fderiv ℝ (fun B ↦ F B + c) = fderiv ℝ F := funext fun _ ↦ fderiv_add_const c
+  rw [polarisation, h, polarisation]
+
+/-- **The polarisation is additive** on the functions of class `C²` at `0`. -/
+theorem polarisation_add {F G : V → W} (hF : ContDiffAt ℝ 2 F 0) (hG : ContDiffAt ℝ 2 G 0) :
+    polarisation (F + G) = polarisation F + polarisation G := by
+  have h : fderiv ℝ (F + G) =ᶠ[𝓝 0] fderiv ℝ F + fderiv ℝ G :=
+    ((hF.eventually_differentiableAt (by norm_num)).and
+      (hG.eventually_differentiableAt (by norm_num))).mono fun y hy ↦ fderiv_add hy.1 hy.2
+  rw [polarisation, h.fderiv_eq,
+    fderiv_add (hF.differentiableAt_fderiv le_rfl) (hG.differentiableAt_fderiv le_rfl)]
+  rfl
+
+end Polarisation
+
+/-! ### Weighted permutations of the bonds -/
+
+section PermField
+
+variable {β : Type*} (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- **The weighted permutation of the fields** along a permutation `σ` of the bonds with weights
+`ε`: `(A B)(b) = ε(b) B(σ⁻¹ b)`.  The isometries of the torus which preserve the lattice act on the
+fields on the positive bonds in this way, with the signs `ε(b) = -1` where the image of a positive
+bond is negative (`B(b⁻¹) = -B(b)`).  The bridge to the symmetries `LatticeSymm` of
+`Core/LatticeTransport.lean` (their `imageBond`, `preBond` and signs `eps`) is to come. -/
+def permField (σ : Equiv.Perm β) (ε : β → ℝˣ) : (β → E) ≃L[ℝ] (β → E) :=
+  (ContinuousLinearEquiv.piCongrLeft ℝ (fun _ ↦ E) σ).trans
+    (ContinuousLinearEquiv.piCongrRight fun b ↦ ContinuousLinearEquiv.smulLeft (ε b))
+
+variable {E}
+
+@[simp]
+theorem permField_apply (σ : Equiv.Perm β) (ε : β → ℝˣ) (B : β → E) (b : β) :
+    permField E σ ε B b = (ε b : ℝ) • B (σ.symm b) := by
+  simp [permField, ContinuousLinearEquiv.piCongrLeft, Equiv.piCongrLeft_apply_eq_cast,
+    Units.smul_def]
+
+/-- The trivial weighted permutation is the identity. -/
+@[simp]
+theorem permField_one : permField E (1 : Equiv.Perm β) 1 = ContinuousLinearEquiv.refl ℝ _ := by
+  ext B b
+  simp [Equiv.Perm.one_def]
+
+/-- The composition of two weighted permutations of the fields. -/
+theorem permField_trans (σ τ : Equiv.Perm β) (ε δ : β → ℝˣ) :
+    (permField E σ ε).trans (permField E τ δ) = permField E (σ.trans τ) (δ * (ε ∘ τ.symm)) := by
+  ext B b
+  simp [mul_smul]
+
+@[simp]
+theorem permField_single [DecidableEq β] (σ : Equiv.Perm β) (ε : β → ℝˣ) (b : β) (X : E) :
+    permField E σ ε (Pi.single b X) = Pi.single (σ b) ((ε (σ b) : ℝ) • X) := by
+  funext c
+  rw [permField_apply]
+  rcases eq_or_ne c (σ b) with rfl | hc
+  · simp
+  · rw [Pi.single_eq_of_ne hc, Pi.single_eq_of_ne (fun h ↦ hc (by rw [← h]; simp)), smul_zero]
+
+end PermField
+
+/-! ### The coefficients of the bonds -/
+
+section Coefficients
+
+variable {β E W : Type*} [Fintype β] [DecidableEq β] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NormedAddCommGroup W] [NormedSpace ℝ W]
+
+variable (F : (β → E) → W)
+
+/-- **The coefficient `Π(b, b')` of two bonds** (Core `def:polarisation`(ii)): the normalised trace
+`(dim E)⁻¹ Σ_a Π(T_a 𝟙_b, T_a 𝟙_{b'})` of the bilinear form `(X, Y) ↦ Π(X 𝟙_b, Y 𝟙_{b'})` over an
+orthonormal basis `T_a` of `E`.  When that form is `c ⟨X, Y⟩`, as it is for a simple group and a
+function invariant under the constant gauge transformations (`polarisation_single_single`), this
+is `c` (`polarisationCoeff_eq_of_forall`). -/
+def polarisationCoeff (b b' : β) : W :=
+  (finrank ℝ E : ℝ)⁻¹ • ∑ i, polarisation F (Pi.single b (stdOrthonormalBasis ℝ E i))
+    (Pi.single b' (stdOrthonormalBasis ℝ E i))
+
+variable {F}
+
+/-- If `Π(X 𝟙_b, Y 𝟙_{b'}) = ⟨X, Y⟩ c` for all `X, Y`, then `Π(b, b') = c`. -/
+theorem polarisationCoeff_eq_of_forall [Nontrivial E] {b b' : β} {c : W}
+    (h : ∀ X Y : E, polarisation F (Pi.single b X) (Pi.single b' Y) = inner ℝ X Y • c) :
+    polarisationCoeff F b b' = c := by
+  have hpos : (finrank ℝ E : ℝ) ≠ 0 := Nat.cast_ne_zero.2 finrank_pos.ne'
+  simp only [polarisationCoeff, h, real_inner_self_eq_norm_sq,
+    (stdOrthonormalBasis ℝ E).orthonormal.1, one_pow, one_smul, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, inv_mul_cancel₀ hpos]
+
+/-- **`Π(b, b') = Π(b', b)`** for `F` of class `C²` at `0` (Core `prop:polarisation`(ii)). -/
+theorem polarisationCoeff_comm (hF : ContDiffAt ℝ 2 F 0) (b b' : β) :
+    polarisationCoeff F b b' = polarisationCoeff F b' b := by
+  simp only [polarisationCoeff, polarisation_comm hF (Pi.single b _)]
+
+variable (F) in
+@[simp]
+theorem polarisationCoeff_add_const (c : W) :
+    polarisationCoeff (fun B ↦ F B + c) = polarisationCoeff F := by
+  funext b b'
+  simp [polarisationCoeff]
+
+/-- `Π(b, b')` is additive on the functions of class `C²` at `0`. -/
+theorem polarisationCoeff_add {F G : (β → E) → W} (hF : ContDiffAt ℝ 2 F 0)
+    (hG : ContDiffAt ℝ 2 G 0) (b b' : β) :
+    polarisationCoeff (F + G) b b' = polarisationCoeff F b b' + polarisationCoeff G b b' := by
+  simp only [polarisationCoeff, polarisation_add hF hG, add_apply,
+    Finset.sum_add_distrib, smul_add]
+
+/-- **The coefficients along a symmetry of the bonds** (Core `prop:polarisation`(ii)): if `F` is
+invariant near `0` under the weighted permutation `(A B)(b) = ε(b) B(σ⁻¹ b)` of the fields, then
+`Π(σb, σb') = ε(σb)⁻¹ ε(σb')⁻¹ Π(b, b')`.  For signs `ε = ±1` this is `Π(σb, σb') = ε ε' Π(b, b')`,
+the invariance of (ii) with the extension `Π(b⁻¹, b') = -Π(b, b')` to the negative bonds. -/
+theorem polarisationCoeff_perm {σ : Equiv.Perm β} {ε : β → ℝˣ}
+    (hF : F ∘ permField E σ ε =ᶠ[𝓝 0] F) (b b' : β) :
+    polarisationCoeff F (σ b) (σ b') =
+      ((ε (σ b) : ℝ)⁻¹ * (ε (σ b') : ℝ)⁻¹) • polarisationCoeff F b b' := by
+  have h (X Y : E) : polarisation F (Pi.single (σ b) X) (Pi.single (σ b') Y) =
+      ((ε (σ b) : ℝ)⁻¹ * (ε (σ b') : ℝ)⁻¹) • polarisation F (Pi.single b X) (Pi.single b' Y) := by
+    have key := polarisation_map_of_comp_eq hF (Pi.single b ((ε (σ b) : ℝ)⁻¹ • X))
+      (Pi.single b' ((ε (σ b') : ℝ)⁻¹ • Y))
+    simp only [permField_single, smul_smul, mul_inv_cancel₀ (ε _).ne_zero, one_smul] at key
+    rw [key, Pi.single_smul', Pi.single_smul', map_smul, map_smul, smul_apply,
+      smul_smul, mul_comm]
+  simp only [polarisationCoeff, h, ← Finset.smul_sum, smul_comm _ ((finrank ℝ E : ℝ)⁻¹)]
+
+end Coefficients
+
+/-! ### The coefficients of a gauge invariant function: `def:polarisation`(ii) -/
+
+section Gauge
+
+open GaugeGroup
+
+variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type*} [Fintype β] [DecidableEq β]
+  {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {F : (β → LieSpace hG) → W}
+
+/-- `Ad_w` applied to the values of a field, `B ↦ Ad_w ∘ B`: the constant gauge transformation by
+`w` of the unit fields. -/
+def adField (hG : G.LieInput) (β : Type*) (w : G.carrier) :
+    (β → LieSpace hG) ≃L[ℝ] (β → LieSpace hG) :=
+  ContinuousLinearEquiv.piCongrRight fun _ ↦ (LieSpace.adHom hG w).toContinuousLinearEquiv
+
+omit [Fintype β] [DecidableEq β] in
+@[simp]
+theorem adField_apply (w : G.carrier) (B : β → LieSpace hG) (b : β) :
+    adField hG β w B b = LieSpace.adHom hG w (B b) :=
+  rfl
+
+omit [Fintype β] [DecidableEq β] in
+@[simp]
+theorem adField_one : adField hG β 1 = ContinuousLinearEquiv.refl ℝ _ := by
+  ext B b
+  simp
+
+omit [Fintype β] [DecidableEq β] in
+theorem adField_mul (w w' : G.carrier) (B : β → LieSpace hG) :
+    adField hG β (w * w') B = adField hG β w (adField hG β w' B) := by
+  funext b
+  simp [map_mul]
+
+omit [Fintype β] in
+@[simp]
+theorem adField_single (w : G.carrier) (b : β) (X : LieSpace hG) :
+    adField hG β w (Pi.single b X) = Pi.single b (LieSpace.adHom hG w X) := by
+  funext c
+  rcases eq_or_ne c b with rfl | hc
+  · simp
+  · simp [Pi.single_eq_of_ne hc]
+
+omit [Fintype β] [DecidableEq β] in
+/-- On the fields of a set of bonds of the lattice, `adField` is the gauge transformation `lieAd`
+by the constant function `w`. -/
+theorem adField_eq_lieAd {n : ℕ} (T : Finset (Fin 4 × Site n)) (w : G.carrier)
+    (B : T → LieSpace hG) :
+    adField hG T w B =
+      lieAd hG T (v := fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (fun _ ↦ w.2) B :=
+  rfl
+
+/-- **Core `def:polarisation`(ii)** for the fields of two bonds: if `𝔤` is simple and `F` is
+invariant near `0` under the constant gauge transformations, `F(Ad_w ∘ B) = F(B)` for `w ∈ G` and
+`B` near `0`, then `Π(X 𝟙_b, Y 𝟙_{b'}) = ⟨X, Y⟩ Π(b, b')`, with `⟨X, Y⟩ = tr XY` on `𝔤`.  The
+bilinear map `(X, Y) ↦ Π(X 𝟙_b, Y 𝟙_{b'})` is `Ad(G)`-invariant, hence `⟨X, Y⟩` times its
+normalised trace `Π(b, b')` ([WL] `lem:invariant-forms`,
+`GaugeGroup.IsSimple.eq_inner_smul_of_adInvariant`).  The values are in any real normed space `W`,
+for instance `ℂ`, where the source's `Π(b, b')` are complex numbers. -/
+theorem polarisation_single_single (hsimple : G.IsSimple)
+    (hF : ∀ w : G.carrier, F ∘ adField hG β w =ᶠ[𝓝 0] F) (b b' : β) (X Y : LieSpace hG) :
+    polarisation F (Pi.single b X) (Pi.single b' Y) = inner ℝ X Y • polarisationCoeff F b b' := by
+  let Φ : LieSpace hG →ₗ[ℝ] LieSpace hG →ₗ[ℝ] W :=
+    LinearMap.mk₂ ℝ (fun X Y ↦ polarisation F (Pi.single b X) (Pi.single b' Y))
+      (fun X X' Y ↦ by simp [Pi.single_add]) (fun c X Y ↦ by simp [Pi.single_smul'])
+      (fun X Y Y' ↦ by simp [Pi.single_add]) (fun c X Y ↦ by simp [Pi.single_smul'])
+  have hΦ (w : G.carrier) (X Y : LieSpace hG) :
+      Φ (LieSpace.adHom hG w X) (LieSpace.adHom hG w Y) = Φ X Y := by
+    simp only [Φ, LinearMap.mk₂_apply, ← adField_single]
+    exact polarisation_map_of_comp_eq (hF w) _ _
+  exact hsimple.eq_inner_smul_of_adInvariant Φ hΦ X Y
+
+/-- **Core `def:polarisation`(ii)**: if `𝔤` is simple and `F` is invariant near `0` under the
+constant gauge transformations, `Π(B₁, B₂) = Σ_{b, b'} tr B₁(b) B₂(b') Π(b, b')`. -/
+theorem polarisation_eq_sum (hsimple : G.IsSimple)
+    (hF : ∀ w : G.carrier, F ∘ adField hG β w =ᶠ[𝓝 0] F) (B₁ B₂ : β → LieSpace hG) :
+    polarisation F B₁ B₂ = ∑ b, ∑ b', inner ℝ (B₁ b) (B₂ b') • polarisationCoeff F b b' := by
+  conv_lhs => rw [← Finset.univ_sum_single B₁, ← Finset.univ_sum_single B₂]
+  simp only [map_sum, sum_apply, polarisation_single_single hsimple hF]
+  exact Finset.sum_comm
+
+end Gauge
+
+/-! ### The kernel and the coefficient on the torus -/
+
+section Torus
+
+variable {d n : ℕ} [NeZero n] {E W : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NormedAddCommGroup W] [NormedSpace ℝ W]
+
+/-- **The kernel `Π_{μν}(x) = Π(⟨0, e_μ⟩, ⟨x, x + e_ν⟩)`** of a function of the fields on the
+positive bonds `(μ, x)` of the torus `(ℤ/n)^d` (Core `def:polarisation`(ii)). -/
+def polarisationKernel (F : (Fin d × (Fin d → ZMod n) → E) → W) (μ ν : Fin d)
+    (x : Fin d → ZMod n) : W :=
+  polarisationCoeff F (μ, 0) (ν, x)
+
+/-- **The second moments `Σ_x Π_{μν}(x) x_κ x_λ`** of the kernel (Core `eq:polarisation-moments`,
+left side), with the coordinates of `x` in `(-n/2, n/2]` (`ZMod.valMinAbs`). -/
+def polarisationMoment (F : (Fin d × (Fin d → ZMod n) → E) → W) (μ ν κ l : Fin d) : W :=
+  ∑ x : Fin d → ZMod n, (((x κ).valMinAbs : ℝ) * (x l).valMinAbs) • polarisationKernel F μ ν x
+
+/-- **The coefficient `β(F) = Σ_x Π_{12}(x) x₁x₂`** of a function of the fields of the torus
+(Core `eq:coefficient`, [WL] `eq:polarisation-coefficient`), the coordinates of `x` being taken in
+`(-n/2, n/2]`; the directions `1, 2` are `0, 1 : Fin (d + 2)`. -/
+def polarisationBeta (F : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → W) : W :=
+  polarisationMoment F 0 1 0 1
+
+omit [NeZero n] in
+/-- The translation `(μ, y) ↦ (μ, a + y)` of the positive bonds of the torus.  With the weights
+`1` it acts on the fields by `permField`; it is the translation `LatticeSymm.translation a` of
+`Core/LatticeTransport.lean` read on the positive bonds (the bridge is to come). -/
+def translateBond (a : Fin d → ZMod n) : Equiv.Perm (Fin d × (Fin d → ZMod n)) :=
+  Equiv.prodCongr (Equiv.refl _) (Equiv.addLeft a)
+
+omit [NeZero n] in
+@[simp]
+theorem translateBond_apply (a : Fin d → ZMod n) (b : Fin d × (Fin d → ZMod n)) :
+    translateBond a b = (b.1, a + b.2) :=
+  rfl
+
+/-- **The kernel determines the coefficients** of a function invariant under the translations of
+the torus near `0` (Core `prop:polarisation`(ii) for the translations):
+`Π(⟨y, y + e_μ⟩, ⟨y + x, y + x + e_ν⟩) = Π_{μν}(x)`. -/
+theorem polarisationCoeff_translate {F : (Fin d × (Fin d → ZMod n) → E) → W}
+    (hF : ∀ a, F ∘ permField E (translateBond a) 1 =ᶠ[𝓝 0] F) (μ ν : Fin d)
+    (y x : Fin d → ZMod n) :
+    polarisationCoeff F (μ, y) (ν, y + x) = polarisationKernel F μ ν x := by
+  have h := polarisationCoeff_perm (hF y) (μ, 0) (ν, x)
+  simp only [translateBond_apply, add_zero, Pi.one_apply, Units.val_one, inv_one, mul_one,
+    one_smul] at h
+  exact h
+
+@[simp]
+theorem polarisationKernel_add_const (F : (Fin d × (Fin d → ZMod n) → E) → W) (c : W) :
+    polarisationKernel (fun B ↦ F B + c) = polarisationKernel F := by
+  funext μ ν x
+  simp [polarisationKernel]
+
+@[simp]
+theorem polarisationMoment_add_const (F : (Fin d × (Fin d → ZMod n) → E) → W) (c : W) :
+    polarisationMoment (fun B ↦ F B + c) = polarisationMoment F := by
+  funext μ ν κ l
+  simp [polarisationMoment]
+
+/-- A constant does not change the coefficient. -/
+@[simp]
+theorem polarisationBeta_add_const (F : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → W)
+    (c : W) : polarisationBeta (fun B ↦ F B + c) = polarisationBeta F := by
+  simp [polarisationBeta]
+
+/-- **The coefficient is additive** on the functions of class `C²` at `0` ([WL], before
+`eq:beta-split`: "the moment is linear in the family"). -/
+theorem polarisationBeta_add {F G : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → W}
+    (hF : ContDiffAt ℝ 2 F 0) (hG : ContDiffAt ℝ 2 G 0) :
+    polarisationBeta (F + G) = polarisationBeta F + polarisationBeta G := by
+  simp only [polarisationBeta, polarisationMoment, polarisationKernel,
+    polarisationCoeff_add hF hG, smul_add, Finset.sum_add_distrib]
+
+/-! #### Upstream's moment algebra -/
+
+variable (d n) in
+/-- **The integer points of `(-n/2, n/2]^d`**, the coordinates `ZMod.valMinAbs` of the sites of the
+torus `(ℤ/n)^d`. -/
+def fundamentalBox : Finset (Fin d → ℤ) :=
+  Finset.univ.map ⟨fun (x : Fin d → ZMod n) i ↦ (x i).valMinAbs,
+    fun _ _ h ↦ funext fun i ↦ ZMod.valMinAbs_inj.1 (congrFun h i)⟩
+
+/-- The fundamental box is the set of the `v` with `-n < 2 v_i ≤ n`. -/
+theorem mem_fundamentalBox {v : Fin d → ℤ} :
+    v ∈ fundamentalBox d n ↔ ∀ i, v i * 2 ∈ Set.Ioc (-(n : ℤ)) n := by
+  simp only [fundamentalBox, Finset.mem_map, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨x, rfl⟩ i
+    exact ZMod.valMinAbs_mem_Ioc (x i)
+  · intro h
+    exact ⟨fun i ↦ v i, funext fun i ↦ (ZMod.valMinAbs_spec _ _).2 ⟨rfl, h i⟩⟩
+
+/-- **The kernel on `ℤ^d`**: `Π_{μν}` read at the integer points of `(-n/2, n/2]^d` and extended by
+`0`, the kernel of upstream's moment algebra `CoreLean.Polarisation`. -/
+def liftKernel (F : (Fin d × (Fin d → ZMod n) → E) → ℝ) (μ ν : Fin d) : (Fin d → ℤ) → ℝ :=
+  (fundamentalBox d n : Set (Fin d → ℤ)).indicator fun v ↦ polarisationKernel F μ ν fun i ↦ v i
+
+theorem liftKernel_eq_zero_of_notMem (F : (Fin d × (Fin d → ZMod n) → E) → ℝ) (μ ν : Fin d)
+    {v : Fin d → ℤ} (hv : v ∉ fundamentalBox d n) : liftKernel F μ ν v = 0 :=
+  Set.indicator_of_notMem hv _
+
+/-- The sums over the fundamental box against the lifted kernel are the sums over the torus. -/
+theorem sum_fundamentalBox_liftKernel_mul (F : (Fin d × (Fin d → ZMod n) → E) → ℝ) (μ ν : Fin d)
+    (g : (Fin d → ℤ) → ℝ) :
+    ∑ v ∈ fundamentalBox d n, liftKernel F μ ν v * g v =
+      ∑ x : Fin d → ZMod n, polarisationKernel F μ ν x * g fun i ↦ (x i).valMinAbs := by
+  rw [fundamentalBox, Finset.sum_map]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  have hmem : (fun i ↦ (x i).valMinAbs) ∈ fundamentalBox d n :=
+    Finset.mem_map_of_mem _ (Finset.mem_univ x)
+  change liftKernel F μ ν (fun i ↦ (x i).valMinAbs) * g (fun i ↦ (x i).valMinAbs) = _
+  rw [liftKernel, Set.indicator_of_mem (Finset.mem_coe.2 hmem)]
+  simp only [ZMod.coe_valMinAbs]
+
+/-- **The second moments are upstream's `Polarisation.m2`** of the lifted kernel, so that
+upstream's moment algebra of `prop:polarisation`(iv) (`Polarisation.polarisation_moments`,
+`Polarisation.second_moments_approx`) applies to them. -/
+theorem polarisationMoment_eq_m2 (F : (Fin 4 × (Fin 4 → ZMod n) → E) → ℝ) (μ ν κ l : Fin 4) :
+    polarisationMoment F μ ν κ l = Polarisation.m2 (fundamentalBox 4 n) (liftKernel F) μ ν κ l := by
+  rw [Polarisation.m2, sum_fundamentalBox_liftKernel_mul]
+  simp only [polarisationMoment, smul_eq_mul, mul_comm]
+
+/-- The first moments of the kernel are upstream's `Polarisation.m1`. -/
+theorem sum_polarisationKernel_mul_eq_m1 (F : (Fin 4 × (Fin 4 → ZMod n) → E) → ℝ)
+    (μ ν κ : Fin 4) :
+    ∑ x : Fin 4 → ZMod n, polarisationKernel F μ ν x * (x κ).valMinAbs =
+      Polarisation.m1 (fundamentalBox 4 n) (liftKernel F) μ ν κ := by
+  rw [Polarisation.m1, sum_fundamentalBox_liftKernel_mul]
+
+/-- The zeroth moments of the kernel are upstream's `Polarisation.m0`. -/
+theorem sum_polarisationKernel_eq_m0 (F : (Fin 4 × (Fin 4 → ZMod n) → E) → ℝ) (μ ν : Fin 4) :
+    ∑ x : Fin 4 → ZMod n, polarisationKernel F μ ν x =
+      Polarisation.m0 (fundamentalBox 4 n) (liftKernel F) μ ν := by
+  simpa [Polarisation.m0] using (sum_fundamentalBox_liftKernel_mul F μ ν fun _ ↦ 1).symm
+
+/-- **The coefficient is upstream's `m²_{12;12}`** of the lifted kernel. -/
+theorem polarisationBeta_eq_m2 (F : (Fin 4 × (Fin 4 → ZMod n) → E) → ℝ) :
+    polarisationBeta F = Polarisation.m2 (fundamentalBox 4 n) (liftKernel F) 0 1 0 1 :=
+  polarisationMoment_eq_m2 F 0 1 0 1
+
+end Torus
+
+end CoreLean.WilsonLoop
