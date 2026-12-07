@@ -263,11 +263,3 @@ info: 'CoreLean.RetainedVariational.mem_supportedDataFibre_layerData' depends on
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedVariational.mem_supportedDataFibre_layerData
-
-/--
-info: 'CoreLean.WilsonLoop.exists_supportedCriticalField_gaugeSupportedConfig' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.exists_supportedCriticalField_gaugeSupportedConfig

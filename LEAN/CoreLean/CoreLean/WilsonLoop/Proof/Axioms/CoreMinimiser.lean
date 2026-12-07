@@ -13,17 +13,13 @@ Guards for `thm:minimiser` and `thm:support` of the Core, the nodes of their pro
 (`Core/FittingSequences.lean`, `Core/ConstraintLocality.lean`, `Core/CriticalCovariance.lean`,
 `Core/CriticalRegular.lean`, `Core/CriticalExistence.lean`, `Core/CriticalMinimality.lean`) and
 their consequences.  The two roots `CoreLean.WilsonLoop.exists_isCriticalOrbit` and
-`CoreLean.WilsonLoop.exists_isMinimalOrbit` are proved from the nodes and from the three standard
-axioms only.  The one open statement of the branch,
-`CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance of criticality of
-`lem:problem-covariance` in the Core's form: `2L ≤ RM`, below a threshold standing for the
-unformalised `L⁻² c'₄`), is off the path of the roots, which use the covariance for `4L ≤ RM`
-below upstream's threshold
-(`CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant_of_four_mul_le`).  It and its two
-consequences in the Core's form, `CoreLean.WilsonLoop.exists_isCritical_gauge_iff` and
-`CoreLean.WilsonLoop.exists_criticalFieldsOrbitClosed`, record `sorryAx`; the other results are
-proved from the three standard axioms.  Each guard fails the build if the list of axioms of the
-declaration changes.
+`CoreLean.WilsonLoop.exists_isMinimalOrbit` are proved from the nodes, and every result guarded
+here is proved from the three standard axioms only; among them is the covariance of criticality
+of `lem:problem-covariance` in the Core's form (`2L ≤ RM`, below a threshold standing for the
+unformalised `L⁻² c'₄`), `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant`, with its
+form in upstream's terms
+`CoreLean.RetainedVariational.exists_supportedCriticalField_gaugeSupportedConfig`.  Each guard
+fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.ConstraintLocality` -/
@@ -109,21 +105,41 @@ info: 'CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges' depends on axi
 /-! ### `Core.CriticalCovariance` -/
 
 /--
-info: 'CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant' depends on axioms: [propext,
- sorryAx,
+info: 'CoreLean.RetainedVariational.variationalRowCharts_of_rowPlaquettes' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.variationalRowCharts_of_rowPlaquettes
+
+/--
+info: 'CoreLean.RetainedVariational.CriticalField.gauge_of_qGood1' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.CriticalField.gauge_of_qGood1
+
+/--
+info: 'CoreLean.RetainedVariational.SupportedCriticalField.gauge_of_qGood1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.SupportedCriticalField.gauge_of_qGood1
+
+/--
+info: 'CoreLean.RetainedVariational.exists_supportedCriticalField_gaugeSupportedConfig' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.exists_supportedCriticalField_gaugeSupportedConfig
+
+/--
+info: 'CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant
 
-/--
-info: 'CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant_of_four_mul_le' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant_of_four_mul_le
 
 /--
 info: 'CoreLean.WilsonLoop.isCritical_gauge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -172,35 +188,18 @@ info: 'CoreLean.WilsonLoop.HoldsOnCollaredAt.criticalFieldsOrbitClosed' depends 
 #print axioms CoreLean.WilsonLoop.HoldsOnCollaredAt.criticalFieldsOrbitClosed
 
 /--
-info: 'CoreLean.WilsonLoop.exists_isCritical_gauge_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.exists_isCritical_gauge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_isCritical_gauge_iff
 
-/--
-info: 'CoreLean.WilsonLoop.exists_isCritical_gauge_iff_of_four_mul_le' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.exists_isCritical_gauge_iff_of_four_mul_le
 
 /--
-info: 'CoreLean.WilsonLoop.exists_criticalFieldsOrbitClosed' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.exists_criticalFieldsOrbitClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_criticalFieldsOrbitClosed
 
-/--
-info: 'CoreLean.WilsonLoop.exists_criticalFieldsOrbitClosed_of_four_mul_le' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.exists_criticalFieldsOrbitClosed_of_four_mul_le
 
 /-! ### `Core.CriticalExistence` -/
 

@@ -427,10 +427,9 @@ of `lem:admissible-explicit`(iii), through `CriticalIsStrictMin`, which gives (i
   `CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider`
   (`exists_supportedOrbitComparison`);
 * `exists_criticalFieldsOrbitClosed` (`Core/CriticalCovariance.lean`): `lem:problem-covariance`
-  for the critical fields and `𝒢_𝐁`, for `4L ≤ RM` and below upstream's threshold
-  `δ = min {ε_b, ε/L²}` of its `lem:critical`, from
-  `CoreLean.RetainedVariational.retained_support_problem_covariance` and
-  `fieldsWithData_gauge_of_mem_detGauges`.
+  for the critical fields and `𝒢_𝐁`, for `2L ≤ RM`, below its threshold `δ = δ_rows / L²`
+  standing for `L⁻² c'₄`, by the Core's proof (`Q(U^u) Ad_u = Ad_u Q(U)`,
+  `J(U^u) = Ad_u J(U)`), and `fieldsWithData_gauge_of_mem_detGauges`.
 The numbers: `M₁` and `R₂` are the largest of the nodes' and the floors (with `M₁ ≥ L³ ≥ 10`,
 `R₂ ≥ 21 L`), `a^v_0 = min {a₀, c_lc, c₂, δ, ā₀(eM₁, R₂)}`, `B₃ = B` of the induction, and
 `a^v_1` is small enough for `B₃ a^v_1 ≤ c`, `2 B₃ a^v_1 ≤ a^v_0`, `B_lc a^v_1 ≤ min {c_lc, c}`,
@@ -444,12 +443,11 @@ ceiling (#93).  `M₁` is one of the chosen numbers rather than the number of `t
 (#94).  The Core's `a^v_0 ≤ L⁻² c'₄` and `B₃ a^v_1 ≤ c_b` appear as `a^v_0 ≤ c₂`, implied by
 `L⁻² c'₄ ≤ c₂`, and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of upstream's
 `lem:critical`, a consequence of the Core's statement for a smaller `a^v_1` (#65; see the
-implementation notes of the file).  The proof uses
-`lem:problem-covariance` for the critical fields in upstream's form, for `4L ≤ RM` and below
-upstream's threshold `δ = min {ε_b, ε/L²}`, the threshold of upstream's `lem:critical` (the part
-of `min {c_b, L⁻² c'₄}`), so that `a^v_0 ≤ δ` is one more upper bound on the chosen number
-`a^v_0` (#143).  The condition `20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` is part of
-`MinimiserConstants.Fits` (#95). -/
+implementation notes of the file).  The proof uses `lem:problem-covariance` for the critical
+fields in the Core's form, for `2L ≤ RM` and below its threshold `δ = δ_rows / L²`, which stands
+for the unformalised `L⁻² c'₄` (#162), so that `a^v_0 ≤ δ` is one more upper bound on the chosen
+number `a^v_0` (#164).  The condition `20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` is part
+of `MinimiserConstants.Fits` (#95). -/
 theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
     (ā₀ : ℕ → ℕ → ℝ) (hā₀ : ∀ e R, 0 < ā₀ e R) :
@@ -458,7 +456,7 @@ theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain ⟨eE, RE, a₁E, BE, ha₁E, hBE, hE⟩ := exists_hasCriticalFields hr hG hconn hL
   obtain ⟨eC, RC, cC, BC, hcC, hBC, hC⟩ := exists_criticalRegularBound hr hG hconn hL
   obtain ⟨eM, RM, a₀M, cM, ha₀M, hcM, hM⟩ := exists_criticalIsStrictMin hr hG hconn hL
-  obtain ⟨δ, hδ, hcov⟩ := exists_criticalFieldsOrbitClosed_of_four_mul_le hr hconn hG hL
+  obtain ⟨δ, hδ, hcov⟩ := exists_criticalFieldsOrbitClosed hr hconn hG hL
   generalize heM₁ : max (max eE eC) (max eM (max 3 e₀)) = eM₁
   generalize hR₂ : max (max RE RC) (max RM (max (21 * L) R₀)) = R₂
   have hc₂ := regAvgSmallConst_pos G hr.pos (by omega : 0 < L)
@@ -511,7 +509,8 @@ theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hC D (DomainSeq.FitsBlock.mono hK heC hRC) (heC.trans heK) (W.mono heC hRC))
     ((hM D (DomainSeq.FitsBlock.mono hK heM hRM) (heM.trans heK) (W.mono heM hRM)).mono
       ha₀le.1.1 le_rfl)
-    (hcov D W.sites hK.L_eq (MinimiserConstants.Fits.four_mul_L_le hK) hcol ha₀.le ha₀le.2.1.2)
+    (hcov D W.sites hK.L_eq ((Nat.mul_le_mul_right _ (by norm_num : 2 ≤ 4)).trans
+      (MinimiserConstants.Fits.four_mul_L_le hK)) hcol ha₀.le ha₀le.2.1.2)
     hBE₀.le hcM hBC₀.le h₂ (by nlinarith) ha₀le.1.2 h₄ h₅
 
 /-- **The minimal orbit** (Core, `thm:minimiser`(i), (ii) and its proof, on a support by
