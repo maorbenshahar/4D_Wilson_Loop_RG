@@ -659,16 +659,13 @@ info: 'CoreLean.RelativeAverage.trans_eq_of_holG_eq' depends on axioms: [propext
 /-! ### `Core.UnitLattice` -/
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef
@@ -686,10 +683,7 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance' depends on axioms: 
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef_starBonds' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef_starBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef_starBonds
@@ -704,7 +698,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_isRealUnitAverage_stepData' depends 
 
 /--
 info: 'CoreLean.WilsonLoop.DomainSeq.exists_le_unitForm_stepData_of_mem_regularFields' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -740,10 +733,7 @@ info: 'CoreLean.RetainedUnit.UnitFormPreservesLie.im_unitForm_eq_zero' depends o
 #print axioms CoreLean.RetainedUnit.UnitFormPreservesLie.im_unitForm_eq_zero
 
 /--
-info: 'CoreLean.RetainedUnit.exists_le_re_unitForm_of_isStepAt' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.RetainedUnit.exists_le_re_unitForm_of_isStepAt' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedUnit.exists_le_re_unitForm_of_isStepAt

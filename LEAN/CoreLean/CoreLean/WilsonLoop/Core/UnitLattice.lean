@@ -23,7 +23,7 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   (i) up to its conclusion: `⟨B, Δ^{(n)} B⟩ ≥ γ₀ Σ_b tr B(b)²` for the functions `B` on `𝖻(𝒪)` with
   `Q̃ B = 0`, at every pair `(U, J(U))`, `U ∈ 𝔘(α)`, `M α ≤ a₉`; proved from the bound of the
   real part and the realness of upstream's form at the setting of the step
-  (`Core/UnitLatticeKernel.lean`, named theorems with `sorry`).
+  (`Core/UnitLatticeKernel.lean`).
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity`: `thm:unit-lattice`(i), proved from the
   two statements above and `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`
   (`Core/UnitCovariance.lean`), the background lying in `𝔘(max(B₃, 0) ε₁)`.
@@ -55,16 +55,15 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   `M α ≤ a₉` (the background lies in `𝔘(B₃ ε₁)`).  It is proved from two statements in upstream's
   terms, at the setting of the step at the field (`Core/UnitLatticeKernel.lean`, which imports
   upstream's library only), neither using the other: the bound of the real part of upstream's
-  form (`RetainedUnit.exists_le_re_unitForm_of_isStepAt`, `sorry`), whose proof needs the steps
-  of the Core's proof, which upstream has in its own terms, not assembled
-  (`RetainedUnitLatticeFirst.lean`, `RetainedUnitPoincare.lean`, `RetainedUnitCircInput.lean`,
-  `RetainedUnitPairSum.lean`, `RetainedUnitVertexL2.lean`, `RetainedUnitCurrent.lean`,
-  `RetainedUnitLatticePositivity.lean`), and the realness of the form on `𝔤`
-  (`RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt`), proved from the statement that the
-  operators of the form preserve `𝔤` (`RetainedUnit.exists_unitFormPreservesLie_of_isStepAt`,
-  which rests on `RetainedUnit.exists_Qseq_oldSeq_mem_lie_of_regularField` and
-  `RetainedUnit.exists_dirichletG1_oldSeq_mem_real_of_regularField`).  The conclusion
-  is `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`.  For the numbers
+  form (`RetainedUnit.exists_le_re_unitForm_of_isStepAt`), which is upstream's assembled proof
+  of the Core's steps (`RetainedUnit.unit_lattice_i_bg`, `RetainedUnitLatticeFinal.lean`) at the
+  Dirichlet domain the torus and a setting of the step of a fixed radius, and the realness of the
+  form on `𝔤` (`RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt`), proved from the statement
+  that the operators of the form preserve `𝔤`
+  (`RetainedUnit.exists_unitFormPreservesLie_of_isStepAt`, which rests on
+  `RetainedUnit.exists_Qseq_oldSeq_mem_lie_of_regularField` and
+  `RetainedUnit.exists_dirichletG1_oldSeq_mem_real_of_regularField`).  The conclusion is
+  `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`.  For the numbers
   `B₃ < 0` or `a^v_1 < ε₁`, which the Core's numbers do not take, the background lies in
   `𝔘(max(B₃, 0) ε₁)` too (`IsStepSetting.mem_regularFields_max_stepBackgroundField`), so that no
   hypothesis on the numbers is needed.
@@ -145,11 +144,10 @@ derives for every `B` with `Q̃ B = 0` from `U ∈ 𝔘(ε)`, `ε = B₃ ε₁` 
 `thm:propagators`, `thm:landau-operators` for the old sequence regarded with the block size
 `M₁`), the axial gauge of the mean transports, and the steps `eq:unit-poincare`,
 `eq:unit-circulations`, `eq:unit-pairs`, the first term as a minimum and the bound of the term of
-the current.  Upstream proves these steps in its own terms, with the analytic inputs as
-hypotheses, and does not assemble them: `RetainedUnit.first_bound_at`,
+the current.  Upstream proves these steps in its own terms (`RetainedUnit.first_bound_at`,
 `RetainedUnit.landau_first_identity`, `RetainedUnit.Pcirc_wnorm`, `RetainedUnit.vertex_l2_le`,
-`RetainedUnit.unit_current_le` (with `RetainedUnit.current_term_le` as its core),
-`UnitLatticeArith.unit_positivity_conclusion`.
+`RetainedUnit.unit_current_le`, `UnitLatticeArith.unit_positivity_conclusion`) and assembles them
+in `RetainedUnit.unit_lattice_i_bg`.
 
 The proof: at every field of `𝔘(α)`, `α` small, our form and our `Q̃` are upstream's
 `RetainedUnit.unitForm` and `σ.Qt` at the setting `σ` of the step at the field
@@ -159,7 +157,7 @@ The proof: at every field of `𝔘(α)`, `α` small, our form and our `Q̃` are 
 (`fluctPairing_self_eq_sum_hs2_lieForm`); the real part is bounded by
 `RetainedUnit.exists_le_re_unitForm_of_isStepAt` and the imaginary part vanishes by
 `RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt`, statements in upstream's terms
-(`Core/UnitLatticeKernel.lean`) whose remaining `sorry` is the bound of the real part (the
+(`Core/UnitLatticeKernel.lean`; the real part is upstream's `RetainedUnit.unit_lattice_i_bg`, the
 imaginary part rests on `RetainedUnit.exists_Qseq_oldSeq_mem_lie_of_regularField`,
 `RetainedUnit.exists_dirichletG1_oldSeq_mem_real_of_regularField`: `Q(U)` and `G₁` of the old
 sequence are real, from which the operators of the form preserve `𝔤`).

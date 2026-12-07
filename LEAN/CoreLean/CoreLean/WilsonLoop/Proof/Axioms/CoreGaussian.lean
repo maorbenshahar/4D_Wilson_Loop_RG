@@ -422,7 +422,6 @@ info: 'CoreLean.WilsonLoop.gaussianNormalisation_pos_of_posDef' depends on axiom
 
 /--
 info: 'CoreLean.WilsonLoop.gaussianNormalisation_stepBackground_pos' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
