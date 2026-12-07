@@ -107,20 +107,41 @@ theorem background_apply (V : Data G S) (μ : Fin 4) (x : Site S.size) :
     V.background μ x = V 0 μ (x.cast S.cellNum_zero.symm) := by
   rw [background, GField.cast_apply, Site.cast_eq_natCast_val]
 
+/-- The data whose datum of the layer `j` is `V` and whose other data are trivial, such as the
+data `e^{iB}` of the layer `Γ_j = T^{(j)}` of the torus sequence `Ω_1 = ⋯ = Ω_j = 𝕋` (Core,
+`def:polarisation`, `eq:moved-minimiser` at the trivial base). -/
+def ofLayer (j : ℕ) (V : GField G (S.cellNum j)) : Data G S :=
+  Pi.mulSingle (M := fun j ↦ GField G (S.cellNum j)) j V
+
+/-- The datum of the layer `j` of `ofLayer j V` is `V`. -/
+@[simp]
+theorem ofLayer_same (j : ℕ) (V : GField G (S.cellNum j)) : ofLayer j V j = V :=
+  Pi.mulSingle_eq_same _ _
+
+/-- The data of the other layers of `ofLayer j V` are trivial. -/
+@[simp]
+theorem ofLayer_of_ne {j i : ℕ} (V : GField G (S.cellNum j)) (hi : i ≠ j) : ofLayer j V i = 1 :=
+  Pi.mulSingle_eq_of_ne hi _
+
+/-- The trivial datum on a layer gives the trivial data. -/
+@[simp]
+theorem ofLayer_one (j : ℕ) : ofLayer j (1 : GField G (S.cellNum j)) = (1 : Data G S) :=
+  Pi.mulSingle_one _
+
 /-- The data whose datum of the layer `0` is `V` and whose other data are trivial: the data of a
 label of the order `0` (Core, the proof of `thm:inductive`), which reads the layer `0` only. -/
 def ofZero (V : GField G (S.cellNum 0)) : Data G S :=
-  Pi.mulSingle (M := fun j ↦ GField G (S.cellNum j)) 0 V
+  ofLayer 0 V
 
 /-- The datum of the layer `0` of `ofZero V` is `V`. -/
 @[simp]
 theorem ofZero_zero (V : GField G (S.cellNum 0)) : ofZero V 0 = V :=
-  Pi.mulSingle_eq_same _ _
+  ofLayer_same _ _
 
 /-- The data of the other layers of `ofZero V` are trivial. -/
 @[simp]
 theorem ofZero_of_ne_zero (V : GField G (S.cellNum 0)) {j : ℕ} (hj : j ≠ 0) : ofZero V j = 1 :=
-  Pi.mulSingle_eq_of_ne hj _
+  ofLayer_of_ne _ hj
 
 /-- The data form a Borel space: a countable product of second countable Borel spaces. -/
 instance instBorelSpace : BorelSpace (Data G S) :=

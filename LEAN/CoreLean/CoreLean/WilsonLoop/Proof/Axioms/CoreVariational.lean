@@ -451,6 +451,30 @@ info: 'CoreLean.WilsonLoop.isRegularData_one' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isRegularData_one
 
+/--
+info: 'CoreLean.WilsonLoop.Data.ofLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.ofLayer
+
+/--
+info: 'CoreLean.WilsonLoop.Data.ofLayer_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.ofLayer_same
+
+/--
+info: 'CoreLean.WilsonLoop.Data.ofLayer_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.ofLayer_of_ne
+
+/--
+info: 'CoreLean.WilsonLoop.Data.ofLayer_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.ofLayer_one
+
 /-! ### `Core.VariationalCovariance` -/
 
 /--

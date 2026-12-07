@@ -48,6 +48,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreStepLandauOperators
 import CoreLean.WilsonLoop.Proof.Axioms.UpstreamGaugeCovariance
 import CoreLean.WilsonLoop.Proof.Axioms.CoreOperatorCovariance
 import CoreLean.WilsonLoop.Proof.Axioms.CorePolarisation
+import CoreLean.WilsonLoop.Proof.Axioms.CoreZeroCoupling
 
 /-!
 # Axioms used by the proof files
