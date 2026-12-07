@@ -9,7 +9,6 @@ import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.PairFamilies
 import CoreLean.WilsonLoop.Core.Pairs
 import CoreLean.WilsonLoop.Core.TermExpansion
-import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 
 /-!
 # Axiom guards: CoreDensities
@@ -21,8 +20,7 @@ The guards of the densities of the Core (`def:density`):
 * the labelled terms of a density with the local form of their measures
   (`Core/DensityExpansion.lean`);
 * the pairs at which the terms of an effective action are read, with their translations and their
-  holomorphic families (`Core/Pairs.lean`, `Core/PairFamilies.lean`, and the translations of the
-  lattice in `Proof/LatticeSymmetry.lean`);
+  holomorphic families (`Core/Pairs.lean`, `Core/PairFamilies.lean`);
 * the families of terms of an effective action (`Core/EffectiveTerms.lean`), and the effective
   action of a term with its integrand (`Core/EffectiveAction.lean`);
 * the terms of a density with their data, the density predicate and the density `ϱ₀`
@@ -747,41 +745,3 @@ info: 'CoreLean.proj_mem_lie' depends on axioms: [propext, Classical.choice, Quo
 -/
 #guard_msgs in
 #print axioms CoreLean.proj_mem_lie
-
-/-! ### `Proof.LatticeSymmetry` -/
-
-/--
-info: 'CoreLean.WilsonLoop.LatticeSymm.image_translation_site' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.image_translation_site
-
-/--
-info: 'CoreLean.WilsonLoop.LatticeSymm.site_invSite' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.site_invSite
-
-/--
-info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_site' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.invSite_site
-
-/--
-info: 'CoreLean.WilsonLoop.LatticeSymm.mem_image_site' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.mem_image_site
-
-/--
-info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_injective' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.invSite_injective
-
-/--
-info: 'CoreLean.WilsonLoop.LatticeSymm.site_mem_image_site' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.site_mem_image_site

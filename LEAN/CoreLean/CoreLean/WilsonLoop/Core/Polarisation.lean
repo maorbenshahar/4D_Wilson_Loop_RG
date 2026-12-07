@@ -202,8 +202,8 @@ variable {β : Type*} (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- **The weighted permutation of the fields** along a permutation `σ` of the bonds with weights
 `ε`: `(A B)(b) = ε(b) B(σ⁻¹ b)`.  The isometries of the torus which preserve the lattice act on the
 fields on the positive bonds in this way, with the signs `ε(b) = -1` where the image of a positive
-bond is negative (`B(b⁻¹) = -B(b)`).  The bridge to the symmetries `LatticeSymm` of
-`Core/LatticeTransport.lean` (their `imageBond`, `preBond` and signs `eps`) is to come. -/
+bond is negative (`B(b⁻¹) = -B(b)`); these are `LatticeSymm.fieldEquiv`
+(`Core/PolarisationSymmetry.lean`). -/
 def permField (σ : Equiv.Perm β) (ε : β → ℝˣ) : (β → E) ≃L[ℝ] (β → E) :=
   (ContinuousLinearEquiv.piCongrLeft ℝ (fun _ ↦ E) σ).trans
     (ContinuousLinearEquiv.piCongrRight fun b ↦ ContinuousLinearEquiv.smulLeft (ε b))
@@ -415,7 +415,8 @@ def polarisationBeta (F : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → W)
 omit [NeZero n] in
 /-- The translation `(μ, y) ↦ (μ, a + y)` of the positive bonds of the torus.  With the weights
 `1` it acts on the fields by `permField`; it is the translation `LatticeSymm.translation a` of
-`Core/LatticeTransport.lean` read on the positive bonds (the bridge is to come). -/
+`Core/LatticeTransport.lean` read on the positive bonds (`LatticeSymm.bondPerm_translation`,
+`LatticeSymm.fieldEquiv_translation` in `Core/PolarisationSymmetry.lean`). -/
 def translateBond (a : Fin d → ZMod n) : Equiv.Perm (Fin d × (Fin d → ZMod n)) :=
   Equiv.prodCongr (Equiv.refl _) (Equiv.addLeft a)
 

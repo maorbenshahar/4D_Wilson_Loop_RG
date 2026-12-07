@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.Polarisation
+import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 
 /-!
 # Axiom guards: the polarisation and its coefficient
@@ -8,8 +9,10 @@ import CoreLean.WilsonLoop.Core.Polarisation
 their decomposition along the trace form for a gauge invariant function, the kernel `Π_{μν}(x)`
 and the coefficient `β` of the torus (`eq:coefficient`, [WL] `eq:polarisation-coefficient`), their
 symmetries (`prop:polarisation`(ii)), and the bridge to upstream's moment algebra
-(`Core/Polarisation.lean`).  The guards are grouped by the module which declares the result; each
-fails the build if the list of axioms of the declaration changes.
+(`Core/Polarisation.lean`); the action of the symmetries of the lattice on the unit fields and
+the invariance `Π(hb, hb') = Π(b, b')` (`Core/PolarisationSymmetry.lean`).  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of
+the declaration changes.
 -/
 
 /-! ### `Core.Polarisation` -/
@@ -301,3 +304,203 @@ info: 'CoreLean.WilsonLoop.adField_mul' depends on axioms: [propext, Classical.c
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.adField_mul
+
+/-! ### `Core.PolarisationSymmetry` -/
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_mk_true' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_mk_true
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_rev' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_rev
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_congr' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_congr
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_smul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.orientedVal_bond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.orientedVal_bond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.fieldEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.fieldEquiv
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_apply
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_apply_imageBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_apply_imageBond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.orientedVal_fieldEquiv_bond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.orientedVal_fieldEquiv_bond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_mul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_one
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_translation
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.transport_ofConfig_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.transport_ofConfig_one
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.transport_ofConfig_one_lieSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.transport_ofConfig_one_lieSpace
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationCoeff_latticeSymm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationCoeff_latticeSymm
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationCoeffBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationCoeffBond
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationCoeffBond_mk_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationCoeffBond_mk_true
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationCoeffBond_rev_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationCoeffBond_rev_left
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationCoeffBond_rev_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationCoeffBond_rev_right
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationCoeffBond_latticeSymm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationCoeffBond_latticeSymm
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondPerm_translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondPerm_translation
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_mk_false' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_mk_false
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_zero' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_zero
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_add' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_add
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_neg' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_neg
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_const_smul' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_const_smul
+
+/--
+info: 'CoreLean.WilsonLoop.orientedValL' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedValL
+
+/--
+info: 'CoreLean.WilsonLoop.orientedValL_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedValL_apply
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.fieldEquivHom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.fieldEquivHom
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.fieldEquivHom_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.fieldEquivHom_apply
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.fieldEquiv_inv
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationCoeffBond_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationCoeffBond_comm

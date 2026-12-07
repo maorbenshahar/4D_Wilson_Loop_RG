@@ -202,18 +202,6 @@ info: 'CoreLean.WilsonLoop.LatticeSymm.preBond_mem_bondsIn' depends on axioms: [
 #print axioms CoreLean.WilsonLoop.LatticeSymm.preBond_mem_bondsIn
 
 /--
-info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_add_unit' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.invSite_add_unit
-
-/--
-info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_snd' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.invSite_snd
-
-/--
 info: 'CoreLean.WilsonLoop.PairOn.transport_trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -286,12 +274,6 @@ info: 'CoreLean.WilsonLoop.Cubes.enlargeIter_image_site' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.Cubes.enlargeIter_image_site
 
 /--
-info: 'CoreLean.WilsonLoop.LatticeSymm.preBond_imageBond' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.preBond_imageBond
-
-/--
 info: 'CoreLean.WilsonLoop.LatticeSymm.imageBond_mem_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -316,18 +298,6 @@ info: 'CoreLean.WilsonLoop.PairOn.translate_injective' depends on axioms: [prope
 #print axioms CoreLean.WilsonLoop.PairOn.translate_injective
 
 /--
-info: 'CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_sign' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_sign
-
-/--
-info: 'CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_not_sign' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_not_sign
-
-/--
 info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_translation' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
@@ -344,6 +314,222 @@ info: 'CoreLean.WilsonLoop.Cubes.enlarge_image_site' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Cubes.enlarge_image_site
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.posCoord_bond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.posCoord_bond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.imageBond_eq_posCoord_bond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.imageBond_eq_posCoord_bond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.imageBond_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.imageBond_mul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.imageBond_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.imageBond_one
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondPerm_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondPerm_mul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondPerm_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondPerm_one
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.preBond_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.preBond_mul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.preBond_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.preBond_one
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.imageBond_translation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.imageBond_translation
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.dirSign' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.dirSign
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.coe_dirSign_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.coe_dirSign_mul_self
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.dirSign_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.dirSign_mul_self
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.dirSign_inv_eq_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.dirSign_inv_eq_self
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.dirSign_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.dirSign_mul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.dirSign_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.dirSign_one
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.dirSign_translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.dirSign_translation
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondSign' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondSign
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondSign_imageBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondSign_imageBond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondSign_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondSign_mul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondSign_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondSign_one
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondSign_translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondSign_translation
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_add_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.invSite_add_unit
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.invSite_snd
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.preBond_imageBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.preBond_imageBond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_sign
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_not_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_not_sign
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.imageBond_preBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.imageBond_preBond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondPerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondPerm
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondPerm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondPerm_apply
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondPerm_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondPerm_symm_apply
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondPermHom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondPermHom
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondPermHom_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondPermHom_apply
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondPerm_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondPerm_inv
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.coe_dirSign' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.coe_dirSign
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.dirSign_of_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.dirSign_of_sign
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.dirSign_of_not_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.dirSign_of_not_sign
 
 /-! ### `Core.VanishingTerms` -/
 

@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.MeanChainsRegular
 import CoreLean.WilsonLoop.Core.MeanTransportBridge
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
+import CoreLean.WilsonLoop.Core.OrientedValBridge
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 
@@ -579,6 +580,14 @@ info: 'CoreLean.MultiscaleAverages.Mcfg_inBall_gauge' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.MultiscaleAverages.Mcfg_inBall_gauge
+
+/-! ### `Core.OrientedValBridge` -/
+
+/--
+info: 'CoreLean.WilsonLoop.orientedVal_uncurry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.orientedVal_uncurry
 
 /-! ### `Core.SeqDomBridge` -/
 

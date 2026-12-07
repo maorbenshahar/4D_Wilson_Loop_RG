@@ -21,6 +21,11 @@ on the pairs.
   coordinates.
 * `CoreLean.WilsonLoop.LatticeSymm.preBond`: the bond of `X` which a symmetry maps onto a positive
   bond of the image of `X`, up to orientation.
+* `CoreLean.WilsonLoop.LatticeSymm.imageBond`, `CoreLean.WilsonLoop.LatticeSymm.bondPerm`: the
+  positive bond onto which a symmetry maps a positive bond, up to orientation, and the permutation
+  of the positive bonds which it defines.
+* `CoreLean.WilsonLoop.LatticeSymm.dirSign`, `CoreLean.WilsonLoop.LatticeSymm.bondSign`: the signs
+  `ε_μ = ±1` as real units, and the sign `ε(b)` with which `h` maps `h.preBond b` onto `b`.
 * `CoreLean.WilsonLoop.PairOn.transport`: **the transport `r_* q` of a pair along a symmetry**
   (Core, `def:grid-maps`(iii)): `(r_* 𝐔)(r b) = 𝐔(b)` on the oriented bonds, and the `1`-form is
   carried by `(r_* 𝐉)(r b) = 𝐉(b)` if `r b` is positive and
@@ -31,6 +36,9 @@ on the pairs.
 
 ## Main results
 
+* `CoreLean.WilsonLoop.LatticeSymm.posCoord_bond`: `imageBond` is the action `LatticeSymm.bond` on
+  the oriented bonds, read on the positive bonds which carry them;
+  `LatticeSymm.bondPerm_mul`, `LatticeSymm.bondPerm_one`: it is a group homomorphism.
 * `CoreLean.WilsonLoop.PairOn.transport_translation`: along a translation the transport is the
   transport `PairOn.translate` of `def:regular-terms`(v) (Core: "for `ε_μ = 1` for all `μ` these
   are the transports of (ii)").
@@ -192,6 +200,144 @@ theorem imageBond_mem_bondsIn [NeZero n] {X : Finset (Site n)} {b : Fin 4 × Sit
     rw [show h.site (b.2 + unit n b.1) + unit n (h.perm b.1) = h.site b.2 by
       simp [site_add_unit, eps, hs]]
     exact ⟨h.site_mem_image_site.2 hb.2, h.site_mem_image_site.2 hb.1⟩
+
+/-- `imageBond` undoes `preBond`. -/
+@[simp]
+theorem imageBond_preBond (b : Fin 4 × Site n) : h.imageBond (h.preBond b) = b := by
+  by_cases hs : h.sign (h.perm.symm b.1)
+  · simp [imageBond, preBond, hs]
+  · simp [imageBond, preBond, hs]
+
+/-- **The action of `h` on the positive bonds, up to orientation**: the permutation `imageBond`,
+with the inverse `preBond`. -/
+def bondPerm : Equiv.Perm (Fin 4 × Site n) :=
+  ⟨h.imageBond, h.preBond, h.preBond_imageBond, h.imageBond_preBond⟩
+
+@[simp] theorem bondPerm_apply (b : Fin 4 × Site n) : h.bondPerm b = h.imageBond b := rfl
+
+@[simp] theorem bondPerm_symm_apply (b : Fin 4 × Site n) : h.bondPerm.symm b = h.preBond b := rfl
+
+/-- **`imageBond` is the action on the oriented bonds, read on the positive bonds which carry
+them**: `h` maps a bond carried by the positive bond `c` onto a bond carried by
+`h.imageBond c`. -/
+theorem posCoord_bond (b : Bond n) : (h.bond b).posCoord = h.imageBond b.posCoord := by
+  obtain ⟨x, μ, s⟩ := b
+  cases s <;> cases hs : h.sign μ
+  · simp [bond, imageBond, hs]
+  · simp [bond, imageBond, hs, site_sub_unit, eps]
+  · simp [bond, imageBond, hs, site_add_unit, eps, sub_eq_add_neg]
+  · simp [bond, imageBond, hs]
+
+/-- `imageBond` is the action on the positive bonds `⟨x, μ, true⟩`, up to orientation. -/
+theorem imageBond_eq_posCoord_bond (b : Fin 4 × Site n) :
+    h.imageBond b = (h.bond ⟨b.2, b.1, true⟩).posCoord := by
+  rw [posCoord_bond, Bond.posCoord_mk_true]
+
+/-- The positive bonds of the composition: `(h * k)(b) = h(k(b))` up to orientation. -/
+theorem imageBond_mul (k : LatticeSymm n) (b : Fin 4 × Site n) :
+    (h * k).imageBond b = h.imageBond (k.imageBond b) := by
+  rw [imageBond_eq_posCoord_bond, mul_bond, posCoord_bond, ← imageBond_eq_posCoord_bond]
+
+@[simp]
+theorem imageBond_one (b : Fin 4 × Site n) : (1 : LatticeSymm n).imageBond b = b := by
+  rw [imageBond_eq_posCoord_bond, one_bond, Bond.posCoord_mk_true]
+
+/-- The action on the positive bonds is a group homomorphism: `(h * k)_* = h_* k_*`. -/
+theorem bondPerm_mul (k : LatticeSymm n) : (h * k).bondPerm = h.bondPerm * k.bondPerm :=
+  Equiv.ext (h.imageBond_mul k)
+
+@[simp]
+theorem bondPerm_one : (1 : LatticeSymm n).bondPerm = 1 :=
+  Equiv.ext imageBond_one
+
+variable (n) in
+/-- **The action on the positive bonds, up to orientation, as a group homomorphism**
+`h ↦ h_*`. -/
+def bondPermHom : LatticeSymm n →* Equiv.Perm (Fin 4 × Site n) :=
+  MonoidHom.mk' bondPerm bondPerm_mul
+
+@[simp] theorem bondPermHom_apply : bondPermHom n h = h.bondPerm := rfl
+
+theorem bondPerm_inv : h⁻¹.bondPerm = h.bondPerm⁻¹ :=
+  map_inv (bondPermHom n) h
+
+/-- The preimages under a composition: `(h * k)⁻¹_* = k⁻¹_* h⁻¹_*`. -/
+theorem preBond_mul (k : LatticeSymm n) (b : Fin 4 × Site n) :
+    (h * k).preBond b = k.preBond (h.preBond b) := by
+  rw [← bondPerm_symm_apply, bondPerm_mul, Equiv.Perm.mul_def, Equiv.symm_trans_apply]
+  rfl
+
+@[simp]
+theorem preBond_one (b : Fin 4 × Site n) : (1 : LatticeSymm n).preBond b = b := by
+  rw [← bondPerm_symm_apply, bondPerm_one]
+  rfl
+
+/-- The translation by `t` moves the positive bonds by `t`. -/
+@[simp]
+theorem imageBond_translation (t : Site n) (b : Fin 4 × Site n) :
+    (translation t).imageBond b = (b.1, b.2 + t) :=
+  Prod.ext rfl (translation_site t b.2)
+
+/-! ### The signs -/
+
+/-- **The sign `ε_μ = ±1` as a real number**, a unit of `ℝ`: `h e_μ = ε_μ e_{σ μ}`; the image
+of `signUnit μ ∈ ℤˣ`. -/
+def dirSign (μ : Fin 4) : ℝˣ := Units.map (Int.castRingHom ℝ : ℤ →* ℝ) (h.signUnit μ)
+
+theorem coe_dirSign (μ : Fin 4) : (h.dirSign μ : ℝ) = ((h.signUnit μ : ℤ) : ℝ) := rfl
+
+@[simp]
+theorem dirSign_of_sign {μ : Fin 4} (hs : h.sign μ = true) : h.dirSign μ = 1 := by
+  ext; simp [coe_dirSign, signUnit, hs]
+
+@[simp]
+theorem dirSign_of_not_sign {μ : Fin 4} (hs : h.sign μ = false) : h.dirSign μ = -1 := by
+  ext; simp [coe_dirSign, signUnit, hs]
+
+/-- `ε_μ² = 1`. -/
+@[simp]
+theorem dirSign_mul_self (μ : Fin 4) : h.dirSign μ * h.dirSign μ = 1 := by
+  rw [dirSign, ← map_mul, signUnit_mul_self, map_one]
+
+/-- `ε_μ² = 1`, in `ℝ`. -/
+@[simp]
+theorem coe_dirSign_mul_self (μ : Fin 4) : (h.dirSign μ : ℝ) * h.dirSign μ = 1 := by
+  rw [← Units.val_mul, dirSign_mul_self, Units.val_one]
+
+@[simp]
+theorem dirSign_inv_eq_self (μ : Fin 4) : (h.dirSign μ)⁻¹ = h.dirSign μ :=
+  inv_eq_of_mul_eq_one_right (h.dirSign_mul_self μ)
+
+/-- The signs of a composition: `ε^{hk}_μ = ε^h_{σ_k μ} ε^k_μ`. -/
+theorem dirSign_mul (k : LatticeSymm n) (μ : Fin 4) :
+    (h * k).dirSign μ = h.dirSign (k.perm μ) * k.dirSign μ := by
+  rw [dirSign, signUnit_mul, map_mul, dirSign, dirSign]
+
+@[simp] theorem dirSign_one (μ : Fin 4) : (1 : LatticeSymm n).dirSign μ = 1 := by
+  rw [dirSign, signUnit_one, map_one]
+
+@[simp] theorem dirSign_translation (t : Site n) (μ : Fin 4) : (translation t).dirSign μ = 1 :=
+  dirSign_one (n := n) μ
+
+/-- **The sign of the positive bond `b` under `h`**: `ε_μ` for the direction `μ = σ⁻¹ ν` of the
+bond `h.preBond b`, which `h` maps onto `b` if `ε_μ = 1` and onto the reverse of `b` if
+`ε_μ = -1`. -/
+def bondSign (b : Fin 4 × Site n) : ℝˣ := h.dirSign (h.perm.symm b.1)
+
+@[simp]
+theorem bondSign_imageBond (b : Fin 4 × Site n) : h.bondSign (h.imageBond b) = h.dirSign b.1 := by
+  simp [bondSign]
+
+/-- The signs of the bonds under a composition: `ε^{hk}(b) = ε^h(b) ε^k(h⁻¹ b)`. -/
+theorem bondSign_mul (k : LatticeSymm n) (b : Fin 4 × Site n) :
+    (h * k).bondSign b = h.bondSign b * k.bondSign (h.preBond b) := by
+  simp [bondSign, dirSign_mul, Equiv.Perm.mul_def]
+
+@[simp] theorem bondSign_one : (1 : LatticeSymm n).bondSign = 1 :=
+  funext fun _ ↦ dirSign_one _
+
+@[simp] theorem bondSign_translation (t : Site n) : (translation t).bondSign = 1 :=
+  bondSign_one
 
 end LatticeSymm
 

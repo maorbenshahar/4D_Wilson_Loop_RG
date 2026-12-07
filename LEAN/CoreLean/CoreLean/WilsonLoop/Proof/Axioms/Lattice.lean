@@ -32,6 +32,36 @@ info: 'CoreLean.WilsonLoop.GField.isGaugeField_toConfig' depends on axioms: [pro
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.isGaugeField_toConfig
 
+/--
+info: 'CoreLean.Bond.posCoord' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Bond.posCoord
+
+/--
+info: 'CoreLean.Bond.posCoord_fst' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Bond.posCoord_fst
+
+/--
+info: 'CoreLean.Bond.posCoord_mk_true' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Bond.posCoord_mk_true
+
+/--
+info: 'CoreLean.Bond.posCoord_mk_false' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Bond.posCoord_mk_false
+
+/--
+info: 'CoreLean.Bond.posCoord_rev' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Bond.posCoord_rev
+
 /-! ### `Lattice.AxialGauge` -/
 
 /--
