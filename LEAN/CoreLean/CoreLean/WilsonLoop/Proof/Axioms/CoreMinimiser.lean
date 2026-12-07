@@ -102,7 +102,10 @@ info: 'CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges' depends on axi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges
 
-/-! ### `Core.CriticalCovariance` -/
+/-! ### Upstream's `RetainedVariationalAveraging` and `RetainedSupportCriticalCovariance`
+
+The critical clause of `lem:problem-covariance`, on the torus and on a support, in upstream's
+terms (also in upstream's `CoreLean/Audit/Core.lean`). -/
 
 /--
 info: 'CoreLean.RetainedVariational.variationalRowCharts_of_rowPlaquettes' depends on axioms: [propext,
@@ -134,12 +137,13 @@ info: 'CoreLean.RetainedVariational.exists_supportedCriticalField_gaugeSupported
 #guard_msgs in
 #print axioms CoreLean.RetainedVariational.exists_supportedCriticalField_gaugeSupportedConfig
 
+/-! ### `Core.CriticalCovariance` -/
+
 /--
 info: 'CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant
-
 
 /--
 info: 'CoreLean.WilsonLoop.isCritical_gauge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
