@@ -39,6 +39,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitBondBridge
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundary
 import CoreLean.WilsonLoop.Proof.Axioms.CoreFluctuation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreGaussian
+import CoreLean.WilsonLoop.Proof.Axioms.CoreComplexGaussian
 import CoreLean.WilsonLoop.Proof.Axioms.CorePolymers
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitForm
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStepPoints
@@ -157,6 +158,8 @@ The guards are split by layer, each file grouping them by the module which decla
   unit lattice on the torus in the concrete operators (`def:unit-form`);
 * `Proof/Axioms/CoreUnitCovariance.lean`: our covariance of the unit lattice and its Gaussian
   measure as upstream's matrices `GamC`, `GamR`, `covU` and measure `gaussU` (`def:unit-form`(iii));
+* `Proof/Axioms/CoreComplexGaussian.lean`: the Gaussian measures with a complex form
+  (`lem:complex-gaussian`) and the conditioning of a Gaussian measure (`lem:gaussian-conditioning`);
 * `Proof/Axioms/CoreStepLandauOperators.lean`: upstream's `thm:landau-operators` at the fields of
   `𝔘(α)` of a step, on the old sequence regarded with the block size `M₁` (the proof of
   `thm:unit-lattice`), and the invariance of upstream's Landau-gauge operators and of the
