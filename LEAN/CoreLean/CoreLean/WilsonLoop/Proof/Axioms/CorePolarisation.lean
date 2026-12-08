@@ -305,6 +305,78 @@ info: 'CoreLean.WilsonLoop.adField_mul' depends on axioms: [propext, Classical.c
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.adField_mul
 
+/--
+info: 'CoreLean.WilsonLoop.planeWave' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.planeWave
+
+/--
+info: 'CoreLean.WilsonLoop.planeWave_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.planeWave_apply
+
+/--
+info: 'CoreLean.WilsonLoop.planeWave_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.planeWave_zero
+
+/--
+info: 'CoreLean.WilsonLoop.momentum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentum
+
+/--
+info: 'CoreLean.WilsonLoop.abs_momentum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.abs_momentum_le
+
+/--
+info: 'CoreLean.WilsonLoop.momentum_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentum_eq_zero_iff
+
+/--
+info: 'CoreLean.WilsonLoop.planeWave_apply_eq_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.planeWave_apply_eq_exp
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationSymbol' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationSymbol
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationSymbol_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationSymbol_apply
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationSymbol_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationSymbol_one
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationSymbol_add_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationSymbol_add_const
+
+/--
+info: 'CoreLean.WilsonLoop.polarisationSymbol_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.polarisationSymbol_add
+
 /-! ### `Core.PolarisationSymmetry` -/
 
 /--

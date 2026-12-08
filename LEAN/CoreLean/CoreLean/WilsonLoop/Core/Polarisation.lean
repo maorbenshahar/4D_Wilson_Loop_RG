@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.Data.ZMod.ValMinAbs
 import CoreLean.PolarisationWard
 import CoreLean.WilsonLoop.Core.LieForm
@@ -36,6 +37,11 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
   `Σ_x Π_{μν}(x) x_κ x_λ` (`eq:polarisation-moments`, left side).
 * `CoreLean.WilsonLoop.polarisationBeta F`: the coefficient `β(F)`, the moment with
   `μ = κ = 1`, `ν = λ = 2`.
+* `CoreLean.WilsonLoop.momentum q`, `CoreLean.WilsonLoop.planeWave q`: the momentum
+  `p = 2πq̃/n` of a label `q ∈ (ℤ/n)^d` and its plane wave `x ↦ e^{ip·x}`, a character of the torus
+  (Core `def:symbols`(i)).
+* `CoreLean.WilsonLoop.polarisationSymbol F ψ`: the symbol `Π̂_{μν}(ψ) = Σ_x Π_{μν}(x) ψ(x)` of
+  the kernel at a character `ψ` (Supplement `S-sec:k-step-total`, `S-eq:symbol-plane-wave`).
 * `CoreLean.WilsonLoop.permField E σ ε`, `CoreLean.WilsonLoop.adField hG β w`,
   `CoreLean.WilsonLoop.translateBond a`: the weighted permutations `B ↦ ε · B ∘ σ⁻¹` of the fields
   (the isometries of the torus), the constant gauge transformations `B ↦ Ad_w ∘ B`, and the
@@ -65,6 +71,7 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
 * `polarisation_single_single`, `polarisation_eq_sum`: **`def:polarisation`(ii)**:
   for a simple group and `F` invariant under the constant gauge transformations,
   `Π(B₁, B₂) = Σ_{b, b'} ⟨B₁(b), B₂(b')⟩ Π(b, b')`, with values in any real normed space.
+* `planeWave_apply_eq_exp`: the plane wave of `q` is `x ↦ e^{ip·x}` with `p = momentum q`.
 * `polarisationMoment_eq_m2`, `polarisationBeta_eq_m2`: the moments are upstream's
   `Polarisation.m2` of the lifted kernel, so that upstream's moment algebra
   (`Polarisation.polarisation_moments`, `Polarisation.second_moments_approx`) applies to them.
@@ -463,6 +470,101 @@ theorem polarisationBeta_add {F G : (Fin (d + 2) × (Fin (d + 2) → ZMod n) →
     polarisationBeta (F + G) = polarisationBeta F + polarisationBeta G := by
   simp only [polarisationBeta, polarisationMoment, polarisationKernel,
     polarisationCoeff_add hF hG, smul_add, Finset.sum_add_distrib]
+
+/-! #### Momenta, plane waves and symbols -/
+
+/-- **The plane wave of the momentum label `q`**: the character `x ↦ e^{2πi q·x/n}` of the torus
+`(ℤ/n)^d` (`ZMod.stdAddChar` of the dot product), the function `x ↦ e^{ip·x}` of the momentum
+`p = 2πq/n` (`planeWave_apply_eq_exp`; Core `def:symbols`(i)). -/
+def planeWave (q : Fin d → ZMod n) : AddChar (Fin d → ZMod n) ℂ where
+  toFun x := ZMod.stdAddChar (q ⬝ᵥ x)
+  map_zero_eq_one' := by simp
+  map_add_eq_mul' x y := by rw [dotProduct_add, AddChar.map_add_eq_mul]
+
+@[simp]
+theorem planeWave_apply (q x : Fin d → ZMod n) : planeWave q x = ZMod.stdAddChar (q ⬝ᵥ x) :=
+  rfl
+
+/-- The plane wave of the momentum `0` is the trivial character. -/
+@[simp]
+theorem planeWave_zero : planeWave (0 : Fin d → ZMod n) = 1 := by
+  ext x
+  simp
+
+/-- **The momentum `p = 2πq̃/n` of a label `q`** of the torus `(ℤ/n)^d`, with the representatives
+`q̃ = ZMod.valMinAbs q` in `(-n/2, n/2]`, so that `|p_i| ≤ π` (`abs_momentum_le`; in fact
+`p ∈ (-π, π]^d`): the momenta `T̃` of Core `def:symbols`(i), in the units of the lattice, with the
+representatives in `(-π, π]` where the Core takes `[-π, π)`. -/
+def momentum (q : Fin d → ZMod n) : Fin d → ℝ :=
+  fun i ↦ 2 * Real.pi * (q i).valMinAbs / n
+
+/-- The momenta lie in `[-π, π]^d`. -/
+theorem abs_momentum_le (q : Fin d → ZMod n) (i : Fin d) : |momentum q i| ≤ Real.pi := by
+  have hn : (0 : ℝ) < n := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne n))
+  have h := (q i).valMinAbs_mem_Ioc
+  have h₁ : -(n : ℝ) < (q i).valMinAbs * 2 := by exact_mod_cast h.1
+  have h₂ : ((q i).valMinAbs : ℝ) * 2 ≤ n := by exact_mod_cast h.2
+  rw [momentum, abs_le, le_div_iff₀ hn, div_le_iff₀ hn]
+  constructor <;> nlinarith [Real.pi_pos]
+
+/-- The momentum vanishes exactly at the label `0`. -/
+@[simp]
+theorem momentum_eq_zero_iff {q : Fin d → ZMod n} : momentum q = 0 ↔ q = 0 := by
+  have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne n)
+  simp only [funext_iff, momentum, Pi.zero_apply, div_eq_zero_iff, mul_eq_zero, hn, or_false,
+    Real.pi_ne_zero, OfNat.ofNat_ne_zero, false_or, Int.cast_eq_zero, ZMod.valMinAbs_eq_zero]
+
+/-- **The plane wave is `x ↦ e^{ip·x}`** with the momentum `p` of the label (`momentum`) and the
+representatives `x̃ = ZMod.valMinAbs x` of the sites. -/
+theorem planeWave_apply_eq_exp (q x : Fin d → ZMod n) :
+    planeWave q x = Complex.exp (Complex.I * ∑ i, (momentum q i * (x i).valMinAbs : ℝ)) := by
+  have hdot : q ⬝ᵥ x = ((∑ i, (q i).valMinAbs * (x i).valMinAbs : ℤ) : ZMod n) := by
+    simp only [dotProduct, Int.cast_sum, Int.cast_mul, ZMod.coe_valMinAbs]
+  rw [planeWave_apply, hdot, ZMod.stdAddChar_coe]
+  congr 1
+  simp only [momentum, Int.cast_sum, Int.cast_mul, Complex.ofReal_sum, Complex.ofReal_mul,
+    Complex.ofReal_div, Complex.ofReal_intCast, Complex.ofReal_natCast, Complex.ofReal_ofNat,
+    Finset.mul_sum, Finset.sum_div]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  ring
+
+/-- **The symbol of the polarisation** at a character `ψ` of the torus (Supplement
+`S-sec:k-step-total`, before `S-eq:symbol-plane-wave`): the matrix
+`Π̂_{μν}(ψ) = Σ_x Π_{μν}(x) ψ(x)` of the kernel `Π_{μν}` (`polarisationKernel`); at the plane wave
+`ψ = planeWave q` of the momentum `p` it is `Σ_x Π_{μν}(x) e^{ip·x}`.  For a function which is
+invariant under the translations and the constant gauge transformations, the polarisation at the
+plane wave `B = b e^{ip·y}` should be `Π(B^*, B) = |T| Σ_{μν} tr(b_μ^* b_ν) Π̂_{μν}(p)`
+(`S-eq:symbol-plane-wave`); that identity is owed (from `polarisation_eq_sum` and
+`polarisationCoeff_translate`). -/
+def polarisationSymbol (F : (Fin d × (Fin d → ZMod n) → E) → ℝ)
+    (ψ : AddChar (Fin d → ZMod n) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
+  Matrix.of fun μ ν ↦ ∑ x, ((polarisationKernel F μ ν x : ℝ) : ℂ) * ψ x
+
+theorem polarisationSymbol_apply (F : (Fin d × (Fin d → ZMod n) → E) → ℝ)
+    (ψ : AddChar (Fin d → ZMod n) ℂ) (μ ν : Fin d) :
+    polarisationSymbol F ψ μ ν = ∑ x, ((polarisationKernel F μ ν x : ℝ) : ℂ) * ψ x :=
+  rfl
+
+/-- At the trivial character the symbol is the sum of the kernel, its zeroth moment. -/
+@[simp]
+theorem polarisationSymbol_one (F : (Fin d × (Fin d → ZMod n) → E) → ℝ) (μ ν : Fin d) :
+    polarisationSymbol F 1 μ ν = ∑ x, ((polarisationKernel F μ ν x : ℝ) : ℂ) := by
+  simp [polarisationSymbol_apply]
+
+/-- A constant does not change the symbol. -/
+@[simp]
+theorem polarisationSymbol_add_const (F : (Fin d × (Fin d → ZMod n) → E) → ℝ) (c : ℝ) :
+    polarisationSymbol (fun B ↦ F B + c) = polarisationSymbol F := by
+  funext ψ
+  simp [polarisationSymbol]
+
+/-- **The symbol is additive** on the functions of class `C²` at `0`. -/
+theorem polarisationSymbol_add {F G : (Fin d × (Fin d → ZMod n) → E) → ℝ}
+    (hF : ContDiffAt ℝ 2 F 0) (hG : ContDiffAt ℝ 2 G 0) (ψ : AddChar (Fin d → ZMod n) ℂ) :
+    polarisationSymbol (F + G) ψ = polarisationSymbol F ψ + polarisationSymbol G ψ := by
+  ext μ ν
+  simp only [polarisationSymbol_apply, Matrix.add_apply, polarisationKernel,
+    polarisationCoeff_add hF hG, Complex.ofReal_add, add_mul, Finset.sum_add_distrib]
 
 /-! #### Upstream's moment algebra -/
 
