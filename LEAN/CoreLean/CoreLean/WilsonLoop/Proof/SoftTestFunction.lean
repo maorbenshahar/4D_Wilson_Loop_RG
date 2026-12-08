@@ -28,6 +28,8 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
   `1_{f_□ < t}` (`softTerm_eq_powersetWeight`, `sharpTerm_eq_powersetWeight`).
 * `CoreLean.WilsonLoop.softProduct`: the product `χ(D; f, t) = ∏_{□ ⊂ D} χ̄(f_□ / t)` of the
   soft test functions (Core, `def:soft-test`), the term `P = ∅` of the soft decomposition.
+* `CoreLean.WilsonLoop.sharpProduct`, `CoreLean.WilsonLoop.sharpFailProduct`: the two factors
+  `∏ 1_{f_□ < t}` and `∏ 1_{f_□ ≥ t}` of the sharp term (`sharpTerm_eq_sharpProduct_mul`).
 
 ## Main results
 
@@ -338,6 +340,38 @@ in `X` and `t = ε_j` it is the test function `χ_j(X)` of the step `j`
 ([WL] `eq:test-function`; `CoreLean.WilsonLoop.cubeTestProduct`). -/
 def softProduct (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) : ℝ :=
   ∏ i ∈ s, softChi κ (f i / t)
+
+omit [DecidableEq ι] in
+/-- **The product of the sharp test functions** `∏_{□ ∈ s} 1_{f_□ < t}` of the cubes of `s`: the
+first factor of the sharp term ([WL] `eq:sharp-decomposition`; Core `def:step-weights`(ii), the
+function `χ^{(n)}`). -/
+def sharpProduct (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) : ℝ :=
+  ∏ i ∈ s, if f i < t then 1 else 0
+
+omit [DecidableEq ι] in
+/-- **The product of the complementary sharp test functions** `∏_{□ ∈ s} 1_{f_□ ≥ t}` of the cubes
+of `s`: the second factor of the sharp term (Core `def:step-weights`(ii), the function
+`χ^{(n)c}`). -/
+def sharpFailProduct (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) : ℝ :=
+  ∏ i ∈ s, if t ≤ f i then 1 else 0
+
+/-- The sharp term is the product of the sharp test functions of the cubes outside `P` and of
+the complementary ones of the cubes of `P`. -/
+theorem sharpTerm_eq_sharpProduct_mul (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s P : Finset ι) :
+    sharpTerm t f s P = sharpProduct t f (s \ P) * sharpFailProduct t f P :=
+  rfl
+
+omit [DecidableEq ι] in
+theorem sharpProduct_mem_Icc (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) :
+    sharpProduct t f s ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨Finset.prod_nonneg fun _ _ ↦ by split_ifs <;> norm_num,
+    Finset.prod_le_one₀ (fun _ _ ↦ by split_ifs <;> norm_num) fun _ _ ↦ by split_ifs <;> norm_num⟩
+
+omit [DecidableEq ι] in
+theorem sharpFailProduct_mem_Icc (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) :
+    sharpFailProduct t f s ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨Finset.prod_nonneg fun _ _ ↦ by split_ifs <;> norm_num,
+    Finset.prod_le_one₀ (fun _ _ ↦ by split_ifs <;> norm_num) fun _ _ ↦ by split_ifs <;> norm_num⟩
 
 /-- The term `P = ∅` of the soft decomposition is the product of the soft test functions. -/
 @[simp]

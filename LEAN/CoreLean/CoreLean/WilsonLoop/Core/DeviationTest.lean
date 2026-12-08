@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepSetting
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 
 /-!
 # The deviation test of a step
@@ -34,6 +35,10 @@ of the cube, on the support `□'^{∼4}` and in the axial gauge (`def:cube-mini
   are `Scales.starBonds (n + 1)` of `□'^{∼2}`.
 * `CoreLean.WilsonLoop.CubeTestParams.le_of_deviationTest_le`: a finite bound on the test bounds
   the deviation on every bond of `(□'^{∼2})^*`.
+* `CoreLean.WilsonLoop.continuous_bondDeviation`,
+  `CoreLean.WilsonLoop.CubeTestParams.measurable_deviationTest`: the deviation is continuous in the
+  two fields, and the test is a Borel function of `V_n` where the minimiser of the cube is
+  (`measurable_axialMinimiser`).
 
 ## Implementation notes
 
@@ -80,6 +85,15 @@ omit [CompactSpace G.carrier] in
 theorem bondDeviation_self {m : ℕ} (V : GField G m) (b : Fin 4 × Site m) :
     bondDeviation V V b = 0 := by
   simp [bondDeviation]
+
+omit [CompactSpace G.carrier] in
+/-- The deviation at a bond is a continuous function of the two fields. -/
+theorem continuous_bondDeviation {m : ℕ} (b : Fin 4 × Site m) :
+    Continuous fun p : GField G m × GField G m ↦ bondDeviation p.1 p.2 b := by
+  have h : Continuous fun p : GField G m × GField G m ↦ p.1 b.1 b.2 * (p.2 b.1 b.2)⁻¹ := by
+    fun_prop
+  exact ENNReal.continuous_coe.comp (continuous_nnNorm.comp
+    ((Units.continuous_val.comp (continuous_subtype_val.comp h)).sub continuous_const))
 
 /-- The bonds `(□'^{∼2})^*` of the deviation test of a cube `□'` of `𝗌_{n+1}` (Core,
 `def:step-regions`(iii)): the bonds `𝖻^*(□'^{∼2})` of `T^{(n)}` of the step of the order `n`
@@ -165,6 +179,32 @@ theorem le_of_deviationTest_le {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Id
     ht (top_le_iff.1 ((deviationTest_of_test_eq_top htop).symm.trans_le h))
   refine ⟨hne, fun b hb ↦ le_trans ?_ ((deviationTest_of_test_ne_top hne).symm.trans_le h)⟩
   exact Finset.le_sup hb
+
+/-- **The deviation test is a Borel function of the field** `V_n`, where the minimiser
+`U_{n+1,□'}` of the cube is a Borel function of its data (`measurable_axialMinimiser`, under the
+hypotheses of `thm:minimiser`). -/
+theorem measurable_deviationTest {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Idx}
+    (hU : Measurable (axialMinimiser P.hr (cubeSeq C P.eMc P.M₁ P.heMc (n + 1) hk c)
+      (cubeSupport C (n + 1) hk c 4) P.hG 𝔱 P.a₀v P.a₁v)) :
+    Measurable (P.deviationTest 𝔱 n hk c) := by
+  have hM := measurable_stepAverage (G := G) C.toScales P.hr n hk
+  have hW : Measurable fun V ↦ P.cubeReferenceField 𝔱 n hk c (stepAverage C.toScales P.hr n hk V) :=
+    (measurable_evaluationField n hk hU).comp
+      ((Measurable.of_eval (measurable_cubeData C P.hr (n + 1) hk)).comp hM)
+  have hT : MeasurableSet {V | P.test (n + 1) hk c (stepAverage C.toScales P.hr n hk V) = ⊤} :=
+    (P.measurable_test (n + 1) hk c).comp hM (measurableSet_singleton ⊤)
+  have hb : ∀ R : GField G (C.cellNum n) → GField G (C.cellNum n), Measurable R →
+      ∀ b : Fin 4 × Site (C.cellNum n), Measurable fun V ↦ bondDeviation V (R V) b := by
+    intro R hR b
+    -- elaborated without the expected type: unifying the composition with it unfolds the norm
+    have h := (continuous_bondDeviation (G := G) b).measurable.comp (measurable_id.prodMk hR)
+    exact h
+  have hS : ∀ R : GField G (C.cellNum n) → GField G (C.cellNum n), Measurable R →
+      Measurable fun V ↦ (deviationBonds n hk c).sup (bondDeviation V (R V)) := by
+    intro R hR
+    exact Finset.measurable_sup_apply fun b _ ↦ hb R hR b
+  unfold deviationTest
+  exact Measurable.ite hT measurable_const (hS _ hW)
 
 end CubeTestParams
 

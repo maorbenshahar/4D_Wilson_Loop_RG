@@ -1,0 +1,375 @@
+import CoreLean.WilsonLoop.Core.History
+import CoreLean.WilsonLoop.Core.StepCascade
+import CoreLean.WilsonLoop.Core.StepWeights
+
+/-!
+# The tests of the fluctuation field and the weights of a step
+
+This file defines the functions of the fluctuation field `A` which a step of the Core
+(`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:step-regions`(v), (vi), `def:step-weights`,
+`def:step-operation`) inserts into its integrand, and the weight `ζ(Ω^c_{n+1})` of the cubes
+outside the new region.
+
+## The definitions of the Core
+
+* `def:step-regions`(v): for a cube `□'` of `𝗌_{n+1}` in `Ω_{n+1}^{∼-1}`,
+  `f''_{□'}(A) = sup_{b ∈ (□'^{∼2})^*} g_n ‖A(b)‖`, with the threshold `ϑ_n` and the
+  characteristic functions of `{f'' < ϑ_n}` and of its complement; `def:step-weights`(ii):
+  `χ^{(n)}(X)`, `χ^{(n)c}(X)` are their products over the cubes of `X`.
+* `def:step-operation`: `𝟏_{Λ_{n+1}}(A')` is one if the region of `def:step-regions`(vi) formed
+  with `A'` is `Λ_{n+1}`; `z^{(n)}_out` is the product of the factors of `z^{(n)}` of the bonds `c`
+  with an end outside `Λ_{n+1}`, and `z^{(n)}_in` (`def:inner-integral`) that of the bonds of
+  `(Λ_{n+1})^{(n+1)}_b`.  The outer bonds `𝖡^out` are `Scales.unitStarBondsOut`.
+* `def:step-weights`(i): `ζ(Ω^c_{n+1})` is the sum, over the pairs `(𝖯, 𝖰)` for which
+  `eq:new-omega` is `Ω_{n+1}`, of the product of the factors of
+  `χ(D₁ \ 𝖯; f, ε_{n+1}) χ^c(𝖯; f, ε_{n+1}) χ(D₃ \ 𝖰; f', 2ϑ_n) χ^c(𝖰; f', 2ϑ_n)` which belong to
+  cubes not contained in `Ω_{n+1}`, and of
+  `z_n^{-(L⁴-1)#(𝖯¹ \ Ω_{n+1})} χ_Ax(𝖯¹ \ Ω_{n+1}, V_n) exp(-g_n^{-2} 𝐆(𝖯¹ \ Ω_{n+1}, V_n))`.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.Scales.fluctOnBonds`: a function on a set of bonds of the unit lattice of
+  `T^{(n+1)}` (a fluctuation field on `𝖻^*(Ω_{n+1})`) read on the bonds of `T^{(n)}`, extended by
+  zero (`Scales.fluctOnBonds_eq_extend`).
+* `CoreLean.WilsonLoop.fluctMagnitude g A`: the magnitudes `g ‖A(b)‖`, in the operator norm.
+* `CoreLean.WilsonLoop.fluctuationTest`: `f''_{□'}`, for the magnitudes `a b = g_n ‖A(b)‖`.
+* `CoreLean.WilsonLoop.fluctPassProduct`, `fluctFailProduct`: `χ^{(n)}(X)`, `χ^{(n)c}(X)`, the
+  sharp products (`sharpProduct`, `sharpFailProduct`) of the tests of the fluctuation.
+* `CoreLean.WilsonLoop.CubeSystem.regionIndicator`: `𝟏_{Λ_{n+1}}`, for a region `Ω_{n+1}`.
+* `CoreLean.WilsonLoop.Scales.centralFactorIn`, `Scales.centralFactorOut`: `z^{(n)}_in`,
+  `z^{(n)}_out`.
+* `CoreLean.WilsonLoop.HistoryTests.zetaTerm`, `HistoryTests.stepZeta`: the term of a pair
+  `(𝖯, 𝖰)` and `ζ(Ω^c_{n+1})`.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.measurable_fluctuationTest`, `measurable_fluctPassProduct`,
+  `measurable_fluctFailProduct`, `CubeSystem.measurable_regionIndicator`,
+  `measurable_fluctMagnitude_fluctOnBonds`, `CubeSystem.measurable_regionIndicator_fluctOnBonds`:
+  the functions are Borel functions of the field.
+* `CoreLean.WilsonLoop.sum_powerset_fluctPassProduct_mul_fluctFailProduct`: the decomposition of
+  unity of `def:step-regions`(v); `CubeSystem.sum_regionIndicator`: `1 = Σ_Λ 𝟏_Λ`.
+* `CoreLean.WilsonLoop.Scales.centralFactorIn_mul_centralFactorOut`:
+  `z^{(n)} = z^{(n)}_in z^{(n)}_out`.
+* `CoreLean.WilsonLoop.HistoryTests.measurable_stepZeta`: `ζ` is a Borel function of
+  `(V_n, V_{n+1})` where the minimisers of the cubes are Borel functions of their data.
+
+## Implementation notes
+
+* **The field.**  The tests read the field only through the magnitudes `a b = g_n ‖A(b)‖ ∈ [0, ∞]`
+  at the bonds of `T^{(n)}`, and are defined for any such `a`.  The step's fluctuation field is a
+  function on the set `𝖻^*(Ω_{n+1})` of bonds of the unit lattice of `T^{(n+1)}`; at a bond of
+  `T^{(n)}` outside it, it is read as `0` (`Scales.fluctOnBonds`), the convention of the Core in the
+  proof of `prop:boundary-change`(iii).  The convention is never used by the tests of the cubes of
+  `Ω_{n+1}^{∼-1}`: the bonds which they read lie in `𝖻^*(Ω_{n+1})`
+  (`CubeSystem.fluctTestBonds_subset_stepStarBonds`; Core, the text after `def:step-operation`).
+* **The norm** of `A(b) ∈ 𝔤` is the operator norm of the matrix (`Matrix.Norms.L2Operator`), not
+  the Hilbert–Schmidt norm of the Euclidean space `𝔤`.
+* **Sets of cubes.**  `χ^{(n)}` and `χ^{(n)c}` are products over a `Finset` of cubes of `𝗌_{n+1}`;
+  the Core's `χ^{(n)}((Ω^{∼-1}_{n+1} \ 𝖱) \ Λ_{n+1})` is the product over
+  `refine (shrink 1 Ω_{n+1}) \ 𝖱 \ refine Λ_{n+1}`.
+* **`ζ`.**  The numbers are those of `HistoryTests` (`κ_s`, `ε_j`, `ϑ_j`, the plaquette tests and
+  the transport rule `𝔱` of the transports `V_n(y, x)`), and the coupling `g = g_n`; the radius of
+  the gauge fixing is `ε_n` (`z_n = z(g_n, ε_n)`, the real number `(ε_n).toReal`).  `ζ` is a
+  function of the two fields `V_n` and `V_{n+1}`: the plaquette tests read `V_{n+1}`, the
+  deviation tests read `V_n` (with their reference fields formed at `M(V_n)`,
+  `CubeTestParams.deviationTest`).  It is the Core's `ζ` at `V_{n+1} = M(V_n)`, the setting of
+  `sec:step-regions`; off this diagonal it is not.  The cubes not contained in `Ω_{n+1}` are the
+  cubes of `𝗌_{n+1}` not in `refine Ω_{n+1}`, and `𝖯¹ \ Ω_{n+1}` is `Label.gaugePointsOff`.
+
+## References
+
+* Core, `def:step-regions`(v), (vi), `def:step-weights`, `def:step-operation` and the text after
+  it, `def:inner-integral`, `prop:boundary-change`.
+-/
+
+open Finset MeasureTheory
+
+open scoped ENNReal Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+open Cubes CubeGrid GaugeGroup
+
+variable {N : ℕ}
+
+/-! ### The fluctuation field on the bonds of `T^{(n)}` -/
+
+namespace Scales
+
+variable (S : Scales) (n : ℕ) (hn : n + 1 ≤ S.k) {E : Type*} [Zero E]
+
+/-- **A fluctuation field read on the bonds of `T^{(n)}`**: a function `A` on a set `T` of bonds
+of the unit lattice of `T^{(n+1)}` (for a step, `T = 𝖻^*(Ω_{n+1})`, `Scales.unitStarBonds`), at a
+bond `b` of `T^{(n)}`: `A(b)` if `b ∈ T` and `0` otherwise, the extension by zero
+(`fluctOnBonds_eq_extend`). -/
+def fluctOnBonds (T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))) (A : T → E)
+    (b : Fin 4 × Site (S.cellNum n)) : E :=
+  if h : S.unitBond n hn b ∈ T then A ⟨_, h⟩ else 0
+
+variable {S n hn} {T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))}
+
+@[simp]
+theorem fluctOnBonds_of_mem (A : T → E) {b : Fin 4 × Site (S.cellNum n)}
+    (h : S.unitBond n hn b ∈ T) : S.fluctOnBonds n hn T A b = A ⟨_, h⟩ := by
+  unfold fluctOnBonds
+  split_ifs
+  rfl
+
+@[simp]
+theorem fluctOnBonds_of_notMem (A : T → E) {b : Fin 4 × Site (S.cellNum n)}
+    (h : S.unitBond n hn b ∉ T) : S.fluctOnBonds n hn T A b = 0 := by
+  unfold fluctOnBonds
+  split_ifs
+  rfl
+
+/-- **The field read on the bonds of `T^{(n)}` is its extension by zero** along the inclusion of
+`T` in the bonds of `T^{(n)}` (`Function.extend`). -/
+theorem fluctOnBonds_eq_extend (A : T → E) :
+    S.fluctOnBonds n hn T A = Function.extend (fun t : T ↦ (S.unitBond n hn).symm t) A 0 := by
+  have hinj : Function.Injective fun t : T ↦ (S.unitBond n hn).symm t :=
+    fun t t' h ↦ Subtype.ext ((S.unitBond n hn).symm.injective h)
+  funext b
+  by_cases h : S.unitBond n hn b ∈ T
+  · rw [fluctOnBonds_of_mem A h]
+    have := hinj.extend_apply A 0 ⟨_, h⟩
+    simp only [Equiv.symm_apply_apply] at this
+    exact this.symm
+  · have hne : ¬∃ t : T, (S.unitBond n hn).symm t = b := fun ⟨t, ht⟩ ↦
+      h (by rw [← ht, Equiv.apply_symm_apply]; exact t.2)
+    rw [fluctOnBonds_of_notMem A h, Function.extend_apply' _ _ _ hne, Pi.zero_apply]
+
+/-- The value at a bond is a continuous function of the field. -/
+theorem continuous_fluctOnBonds_apply [TopologicalSpace E] (b : Fin 4 × Site (S.cellNum n)) :
+    Continuous fun A : T → E ↦ S.fluctOnBonds n hn T A b := by
+  unfold fluctOnBonds
+  split_ifs
+  exacts [continuous_apply _, continuous_const]
+
+end Scales
+
+/-! ### The magnitudes and the tests of the fluctuation field -/
+
+section Tests
+
+variable {G : GaugeGroup N} {hG : G.LieInput} {β : Type*}
+
+/-- **The magnitudes `g ‖A(b)‖` of a field `A` with values in `𝔤`** (Core,
+`def:step-regions`(v), (vi)), in `[0, ∞]`, with the operator norm of the matrix `A(b)`. -/
+def fluctMagnitude (g : ℝ) (A : β → LieSpace hG) (b : β) : ℝ≥0∞ :=
+  ENNReal.ofReal (g * ‖LieSpace.val (A b)‖)
+
+/-- The magnitude is a continuous function of the value of the field. -/
+theorem continuous_fluctMagnitude_apply (g : ℝ) (b : β) :
+    Continuous fun A : β → LieSpace hG ↦ fluctMagnitude g A b :=
+  ENNReal.continuous_ofReal.comp
+    (continuous_const.mul (LieSpace.continuous_val.comp (continuous_apply b)).norm)
+
+/-- **The magnitudes of a fluctuation field of a step are Borel functions of the field.** -/
+theorem measurable_fluctMagnitude_fluctOnBonds {S : Scales} {n : ℕ} {hn : n + 1 ≤ S.k}
+    {T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))} (g : ℝ)
+    (b : Fin 4 × Site (S.cellNum n)) :
+    Measurable fun A : T → LieSpace hG ↦ fluctMagnitude g (S.fluctOnBonds n hn T A) b :=
+  ((continuous_fluctMagnitude_apply g b).comp
+    (continuous_pi fun b' ↦ Scales.continuous_fluctOnBonds_apply b')).measurable
+
+variable {C : CubeSystem} {n : ℕ} {hk : n < C.k}
+
+variable (hk) in
+/-- **The test `f''_{□'}` of the fluctuation** (Core, `def:step-regions`(v)):
+`sup_{b ∈ (□'^{∼2})^*} a b` for the magnitudes `a b = g_n ‖A(b)‖` (`fluctMagnitude`) of the
+field, over the bonds `(□'^{∼2})^*` of the cube `□'` of `𝗌_{n+1}` (`deviationBonds`). -/
+def fluctuationTest (a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞) (c : (C.s (n + 1) hk).Idx) : ℝ≥0∞ :=
+  (deviationBonds n hk c).sup a
+
+theorem fluctuationTest_lt_iff {a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞}
+    {c : (C.s (n + 1) hk).Idx} {t : ℝ≥0∞} (ht : ⊥ < t) :
+    fluctuationTest hk a c < t ↔ ∀ b ∈ deviationBonds n hk c, a b < t :=
+  Finset.sup_lt_iff ht
+
+/-- The test of the fluctuation is a Borel function of the point, for magnitudes which are. -/
+theorem measurable_fluctuationTest {α : Type*} [MeasurableSpace α]
+    {a : α → Fin 4 × Site (C.cellNum n) → ℝ≥0∞} (ha : ∀ b, Measurable fun x ↦ a x b)
+    (c : (C.s (n + 1) hk).Idx) : Measurable fun x ↦ fluctuationTest hk (a x) c :=
+  Finset.measurable_sup_apply fun b _ ↦ ha b
+
+variable (hk) in
+/-- **`χ^{(n)}(X)`** (Core, `def:step-weights`(ii)): the product over the cubes `□'` of `X` of the
+characteristic functions of `{f''_{□'} < t}` (`sharpProduct`); the Core's threshold is
+`t = ϑ_n`. -/
+def fluctPassProduct (t : ℝ≥0∞) (a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞)
+    (X : Finset (C.s (n + 1) hk).Idx) : ℝ :=
+  sharpProduct t (fluctuationTest hk a) X
+
+variable (hk) in
+/-- **`χ^{(n)c}(X)`** (Core, `def:step-weights`(ii)): the product over the cubes `□'` of `X` of the
+characteristic functions of `{f''_{□'} ≥ t}` (`sharpFailProduct`). -/
+def fluctFailProduct (t : ℝ≥0∞) (a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞)
+    (X : Finset (C.s (n + 1) hk).Idx) : ℝ :=
+  sharpFailProduct t (fluctuationTest hk a) X
+
+/-- **The decomposition of unity by the tests of the fluctuation** (Core, `def:step-regions`(v),
+the proof of `thm:step-identity`): `Σ_{𝖱 ⊆ s} χ^{(n)}(s \ 𝖱) χ^{(n)c}(𝖱) = 1`, the sharp
+decomposition `sum_powerset_sharpTerm`. -/
+theorem sum_powerset_fluctPassProduct_mul_fluctFailProduct (t : ℝ≥0∞)
+    (a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞) (s : Finset (C.s (n + 1) hk).Idx) :
+    ∑ R ∈ s.powerset, fluctPassProduct hk t a (s \ R) * fluctFailProduct hk t a R = 1 :=
+  sum_powerset_sharpTerm t _ s
+
+variable {α : Type*} [MeasurableSpace α] {a : α → Fin 4 × Site (C.cellNum n) → ℝ≥0∞}
+
+/-- `χ^{(n)}(X)` is a Borel function of the point, for magnitudes which are. -/
+theorem measurable_fluctPassProduct (ha : ∀ b, Measurable fun x ↦ a x b) (t : ℝ≥0∞)
+    (X : Finset (C.s (n + 1) hk).Idx) : Measurable fun x ↦ fluctPassProduct hk t (a x) X :=
+  measurable_sharpProduct (f := fun c x ↦ fluctuationTest hk (a x) c)
+    (fun c ↦ measurable_fluctuationTest ha c) t X
+
+/-- `χ^{(n)c}(X)` is a Borel function of the point, for magnitudes which are. -/
+theorem measurable_fluctFailProduct (ha : ∀ b, Measurable fun x ↦ a x b) (t : ℝ≥0∞)
+    (X : Finset (C.s (n + 1) hk).Idx) : Measurable fun x ↦ fluctFailProduct hk t (a x) X :=
+  measurable_sharpFailProduct (f := fun c x ↦ fluctuationTest hk (a x) c)
+    (fun c ↦ measurable_fluctuationTest ha c) t X
+
+end Tests
+
+/-! ### The indicator of the region `Λ_{n+1}` -/
+
+namespace CubeSystem
+
+variable (C : CubeSystem) {ord : ℕ} (hk : ord < C.k) (Ω : Finset (C.r (ord + 1) hk).Idx)
+  (R : Finset (C.s (ord + 1) hk).Idx)
+
+/-- **`𝟏_{Λ}`** (Core, `def:step-operation`): for the region `Ω = Ω_{n+1}` and `𝖱`, one if the
+region `Λ_{n+1}` of `def:step-regions`(vi) formed with the magnitudes `a b = g_n ‖A(b)‖` of the
+field, at the threshold `t = ϑ_n / K_m` of the second test, is `Λ`, and zero otherwise. -/
+def regionIndicator (t : ℝ≥0∞) (Λ : Finset (C.r (ord + 1) hk).Idx)
+    (a : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞) : ℝ :=
+  if C.cascadeRegion hk Ω R (failingBonds a t) = Λ then 1 else 0
+
+/-- **`1 = Σ_Λ 𝟏_Λ`** (Core, after `def:step-operation`), the sum over the unions of cubes of
+`𝗋_{n+1}`. -/
+theorem sum_regionIndicator (t : ℝ≥0∞) (a : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞) :
+    ∑ Λ : Finset (C.r (ord + 1) hk).Idx, C.regionIndicator hk Ω R t Λ a = 1 := by
+  simp [regionIndicator]
+
+variable {C hk}
+
+/-- `𝟏_Λ` is a Borel function of the point, for magnitudes which are (`lem:region-cascade`(iii)). -/
+theorem measurable_regionIndicator {α : Type*} [MeasurableSpace α]
+    {a : α → Fin 4 × Site (C.cellNum ord) → ℝ≥0∞} (ha : ∀ b, Measurable fun x ↦ a x b)
+    (t : ℝ≥0∞) (Λ : Finset (C.r (ord + 1) hk).Idx) :
+    Measurable fun x ↦ C.regionIndicator hk Ω R t Λ (a x) :=
+  Measurable.ite (measurableSet_cascadeRegion_eq ha t Λ) measurable_const measurable_const
+
+/-- **`𝟏_Λ` is a Borel function of the fluctuation field** `A` on a set `T` of bonds of the unit
+lattice (for a step, `T = 𝖻^*(Ω_{n+1})`), through its magnitudes `g ‖A(b)‖`. -/
+theorem measurable_regionIndicator_fluctOnBonds {G : GaugeGroup N} {hG : G.LieInput}
+    {T : Finset (Fin 4 × Site (C.L * C.cellNum (ord + 1)))} (g : ℝ) (t : ℝ≥0∞)
+    (Λ : Finset (C.r (ord + 1) hk).Idx) :
+    Measurable fun A : T → LieSpace hG ↦
+      C.regionIndicator hk Ω R t Λ (fluctMagnitude g (C.fluctOnBonds ord hk T A)) :=
+  measurable_regionIndicator Ω R (fun b ↦ measurable_fluctMagnitude_fluctOnBonds g b) t Λ
+
+end CubeSystem
+
+/-! ### The factors of the central bonds -/
+
+namespace Scales
+
+variable {S : Scales} {n : ℕ} {hn : n + 1 ≤ S.k}
+
+variable {G : GaugeGroup N} (hG : G.LieInput) (r : ℝ) [NeZero (S.L * S.cellNum (n + 1))]
+
+variable (n hn) in
+/-- **`z^{(n)}_in`** (Core, `def:inner-integral`): the product of the factors `|det(L q_c)|⁻¹` of
+`z^{(n)}` (`centralFactor`) of the bonds `c` of `𝖼(Ω_{n+1})` with both ends in `Λ_{n+1}`. -/
+def centralFactorIn (V : Config N (S.L * S.cellNum (n + 1))) (Ω Λ : Finset (Site S.size)) : ℝ :=
+  centralFactor hG r S.L V (S.bondsMeeting (n + 1) hn Ω ∩ S.bondsWithin (n + 1) hn Λ)
+
+variable (n hn) in
+/-- **`z^{(n)}_out`** (Core, `def:step-operation`): the product of the factors of `z^{(n)}` of the
+bonds `c` of `𝖼(Ω_{n+1})` with an end outside `Λ_{n+1}`. -/
+def centralFactorOut (V : Config N (S.L * S.cellNum (n + 1))) (Ω Λ : Finset (Site S.size)) : ℝ :=
+  centralFactor hG r S.L V (S.bondsMeeting (n + 1) hn Ω \ S.bondsWithin (n + 1) hn Λ)
+
+/-- **`z^{(n)} = z^{(n)}_in z^{(n)}_out`.** -/
+theorem centralFactorIn_mul_centralFactorOut (V : Config N (S.L * S.cellNum (n + 1)))
+    (Ω Λ : Finset (Site S.size)) :
+    S.centralFactorIn n hn hG r V Ω Λ * S.centralFactorOut n hn hG r V Ω Λ =
+      centralFactor hG r S.L V (S.bondsMeeting (n + 1) hn Ω) :=
+  prod_inter_mul_prod_sdiff _ _ _
+
+end Scales
+
+/-! ### The weight `ζ(Ω^c_{n+1})` -/
+
+namespace HistoryTests
+
+variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] (H : HistoryTests C G)
+  {n : ℕ} (ℓ : Label C n) (hk : n < C.k) (g : ℝ) (Ω : Finset (C.r (n + 1) hk).Idx)
+
+/-- **The term of a pair `(𝖯, 𝖰)` in `ζ(Ω^c_{n+1})`** (Core, `def:step-weights`(i)): the factors
+of `χ(D₁ \ 𝖯; f, ε_{n+1}) χ^c(𝖯; f, ε_{n+1})` and of `χ(D₃ \ 𝖰; f', 2ϑ_n) χ^c(𝖰; f', 2ϑ_n)` which
+belong to cubes of `𝗌_{n+1}` not contained in `Ω_{n+1}`, the plaquette tests `f` at `V_{n+1}` and
+the deviation tests `f'` at `V_n`, times
+`z_n^{-(L⁴-1)#(𝖯¹ \ Ω_{n+1})} χ_Ax(𝖯¹ \ Ω_{n+1}, V_n) exp(-g_n^{-2} 𝐆(𝖯¹ \ Ω_{n+1}, V_n))` with
+`z_n = z(g_n, ε_n)`.
+
+It is meant at `V_{n+1} = M(V_n)`, the setting of `sec:step-regions`, where the reference fields
+of the deviation tests are formed at `V_{n+1}`; off this diagonal it is not the Core's term.  The
+radius of the gauge fixing is the real number `(ε_n).toReal`, so `ε_n = ⊤` gives the radius `0`;
+the coupling enters through `g²`, so that its sign does not matter. -/
+def zetaTerm (P Q : Finset (C.s (n + 1) hk).Idx) (V : GField G (C.cellNum n))
+    (W : GField G (C.cellNum (n + 1))) : ℝ :=
+  let rf := refine (C.s (n + 1) hk) (C.r (n + 1) hk)
+  softTerm H.κs (H.ε (n + 1)) (fun c ↦ H.cubeTest.test (n + 1) hk c W)
+      (rf (ℓ.D₁ hk) \ rf Ω) (P \ rf Ω) *
+    softTerm H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V) (rf (ℓ.D₃ hk P) \ rf Ω)
+      (Q \ rf Ω) *
+    (gaugeNormalisation G g (H.ε n).toReal ^
+      ((C.L ^ 4 - 1) * #(ℓ.gaugePointsOff hk P Ω)))⁻¹ *
+    H.𝔱.axialCutoff n hk (H.ε n).toReal (ℓ.gaugePointsOff hk P Ω) V *
+    Real.exp (-(1 / g ^ 2) * H.𝔱.gaugeFixingFunction n hk (ℓ.gaugePointsOff hk P Ω) V)
+
+/-- **The weight `ζ(Ω^c_{n+1})` of a step** (Core, `def:step-weights`(i)): the sum of the terms
+`zetaTerm` over the pairs `(𝖯, 𝖰)`, `𝖯` a union of cubes of `𝗌_{n+1}` in `D₁` and `𝖰` one in
+`D₃`, for which `eq:new-omega` is `Ω_{n+1}`.  It is meant at `V_{n+1} = M(V_n)` (see
+`zetaTerm`). -/
+def stepZeta (V : GField G (C.cellNum n)) (W : GField G (C.cellNum (n + 1))) : ℝ :=
+  ∑ P ∈ (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk)).powerset,
+    ∑ Q ∈ (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P)).powerset.filter
+      (fun Q ↦ ℓ.newΩ hk P Q = Ω), H.zetaTerm ℓ hk g Ω P Q V W
+
+/-- **`ζ(Ω^c_{n+1})` is a Borel function of `(V_n, V_{n+1})`**, for a positive softness, where the
+minimisers of the cubes of the deviation tests are Borel functions of their data
+(`measurable_axialMinimiser`). -/
+theorem measurable_stepZeta (hκ : 0 < H.κs)
+    (hU : ∀ c : (C.s (n + 1) hk).Idx, Measurable (axialMinimiser H.cubeTest.hr
+      (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc (n + 1) hk c)
+      (cubeSupport C (n + 1) hk c 4) H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v)) :
+    Measurable fun p : GField G (C.cellNum n) × GField G (C.cellNum (n + 1)) ↦
+      H.stepZeta ℓ hk g Ω p.1 p.2 := by
+  have hf : ∀ c, Measurable fun p : GField G (C.cellNum n) × GField G (C.cellNum (n + 1)) ↦
+      H.cubeTest.test (n + 1) hk c p.2 := fun c ↦
+    (H.cubeTest.measurable_test (n + 1) hk c).comp measurable_snd
+  have hf' : ∀ c, Measurable fun p : GField G (C.cellNum n) × GField G (C.cellNum (n + 1)) ↦
+      H.deviation n hk c p.1 := fun c ↦
+    (CubeTestParams.measurable_deviationTest (hU c)).comp measurable_fst
+  refine Finset.measurable_sum _ fun P _ ↦ Finset.measurable_sum _ fun Q _ ↦ ?_
+  refine ((((measurable_softTerm hκ (fun c ↦ hf c) _ _).mul
+    (measurable_softTerm hκ (fun c ↦ hf' c) _ _)).mul measurable_const).mul
+    ((H.𝔱.measurable_axialCutoff n hk _ _).comp measurable_fst)).mul ?_
+  exact Real.measurable_exp.comp (measurable_const.mul
+    ((H.𝔱.measurable_gaugeFixingFunction n hk _).comp measurable_fst))
+
+end HistoryTests
+
+end WilsonLoop
+
+end CoreLean
+
+end

@@ -1,6 +1,10 @@
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepSetting
+import CoreLean.WilsonLoop.Core.StepTests
 import CoreLean.WilsonLoop.Core.UnitAverage
+import CoreLean.WilsonLoop.Proof.Haar
+import CoreLean.WilsonLoop.Proof.PlaquetteTest
+import CoreLean.WilsonLoop.Proof.SoftTestFunction
 
 /-!
 # Axiom guards: CoreStep
@@ -8,10 +12,15 @@ import CoreLean.WilsonLoop.Core.UnitAverage
 The guards of the setting of a step of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 `def:step-setting`): the central bonds and the bonds `𝖻^*(𝒪)` (`Core/StepSetting.lean`), the
 average on the unit lattice `Q̃`, `C̃`, `q_c`, `h`, `C` with their algebraic identities
-(`Core/UnitAverage.lean`), and the field `V^{(n)}` about which a step expands
-(`Core/StepBackground.lean`).  The estimates of the average on the unit lattice at one bond are
-guarded in `CoreUnitAverage.lean`.  The guards are grouped by the module which declares the
-result; each fails the build if the list of axioms of the declaration changes.
+(`Core/UnitAverage.lean`), the field `V^{(n)}` about which a step expands
+(`Core/StepBackground.lean`), the tests of the fluctuation, the indicator `𝟏_{Λ_{n+1}}`, the
+factors `z^{(n)}_in`, `z^{(n)}_out` and the weight `ζ(Ω^c_{n+1})` (`Core/StepTests.lean`,
+`def:step-regions`(v), `def:step-weights`), with the sharp products of the tests
+(`Proof/SoftTestFunction.lean`, `Proof/PlaquetteTest.lean`) and the Borel structure of the gauge
+fields (`Proof/Haar.lean`).  The regions of a step are guarded in `CoreStepCascade.lean`, the
+estimates of the average on the unit lattice at one bond in `CoreUnitAverage.lean`.  The guards
+are grouped by the module which declares the result; each fails the build if the list of axioms
+of the declaration changes.
 -/
 
 /-! ### `Core.StepBackground` -/
@@ -176,6 +185,192 @@ info: 'CoreLean.WilsonLoop.Scales.unitStarBondsIn_univ' depends on axioms: [prop
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.unitStarBondsIn_univ
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.unitStarBondsOut' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.unitStarBondsOut
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.disjoint_unitStarBondsIn_unitStarBondsOut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.disjoint_unitStarBondsIn_unitStarBondsOut
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.unitStarBondsIn_union_unitStarBondsOut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.unitStarBondsIn_union_unitStarBondsOut
+
+/-! ### `Core.StepTests` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.fluctOnBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.fluctOnBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.fluctOnBonds_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.fluctOnBonds_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.fluctOnBonds_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.fluctOnBonds_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.fluctOnBonds_eq_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.fluctOnBonds_eq_extend
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.continuous_fluctOnBonds_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.continuous_fluctOnBonds_apply
+
+/--
+info: 'CoreLean.WilsonLoop.fluctMagnitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctMagnitude
+
+/--
+info: 'CoreLean.WilsonLoop.continuous_fluctMagnitude_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuous_fluctMagnitude_apply
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_fluctMagnitude_fluctOnBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_fluctMagnitude_fluctOnBonds
+
+/--
+info: 'CoreLean.WilsonLoop.fluctuationTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctuationTest
+
+/--
+info: 'CoreLean.WilsonLoop.fluctuationTest_lt_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctuationTest_lt_iff
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_fluctuationTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_fluctuationTest
+
+/--
+info: 'CoreLean.WilsonLoop.fluctPassProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctPassProduct
+
+/--
+info: 'CoreLean.WilsonLoop.fluctFailProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctFailProduct
+
+/--
+info: 'CoreLean.WilsonLoop.sum_powerset_fluctPassProduct_mul_fluctFailProduct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_powerset_fluctPassProduct_mul_fluctFailProduct
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_fluctPassProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_fluctPassProduct
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_fluctFailProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_fluctFailProduct
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.regionIndicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.regionIndicator
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.sum_regionIndicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.sum_regionIndicator
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.measurable_regionIndicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.measurable_regionIndicator
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.measurable_regionIndicator_fluctOnBonds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.measurable_regionIndicator_fluctOnBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centralFactorIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centralFactorIn
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centralFactorOut' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centralFactorOut
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centralFactorIn_mul_centralFactorOut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centralFactorIn_mul_centralFactorOut
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.zetaTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.zetaTerm
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.stepZeta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.stepZeta
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.measurable_stepZeta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.measurable_stepZeta
+
 /-! ### `Core.UnitAverage` -/
 
 /--
@@ -327,3 +522,63 @@ info: 'CoreLean.WilsonLoop.unitC2_apply' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitC2_apply
+
+/-! ### `Proof.Haar` -/
+
+/--
+info: 'CoreLean.WilsonLoop.GField.instBorelSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.instBorelSpace
+
+/-! ### `Proof.PlaquetteTest` -/
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_sharpProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_sharpProduct
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_sharpFailProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_sharpFailProduct
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_sharpTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_sharpTerm
+
+/-! ### `Proof.SoftTestFunction` -/
+
+/--
+info: 'CoreLean.WilsonLoop.sharpProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sharpProduct
+
+/--
+info: 'CoreLean.WilsonLoop.sharpFailProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sharpFailProduct
+
+/--
+info: 'CoreLean.WilsonLoop.sharpTerm_eq_sharpProduct_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sharpTerm_eq_sharpProduct_mul
+
+/--
+info: 'CoreLean.WilsonLoop.sharpProduct_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sharpProduct_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.sharpFailProduct_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sharpFailProduct_mem_Icc

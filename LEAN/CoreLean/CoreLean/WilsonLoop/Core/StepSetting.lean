@@ -30,8 +30,9 @@ of `T^{(n+1)}`, along `cellNum n = L * cellNum (n + 1)`.
   `T^{(n+1)}`, a bond of `T^{(n)}`.
 * `CoreLean.WilsonLoop.Scales.stepStarBonds n hn 𝒪`: the bonds `𝖻^*(𝒪)` of `T^{(n)}`.
 * `CoreLean.WilsonLoop.Scales.unitBond`, `Scales.unitStarBonds`, `Scales.unitStarBondsIn`,
-  `Scales.unitGauge`: the bonds of `T^{(n)}`, of `𝖻^*(𝒪)` and of `𝖻^*(Λ)` as bonds of the unit
-  lattice of `T^{(n+1)}`, and the values of a gauge transformation at the sites of `T^{(n)}`.
+  `Scales.unitStarBondsOut`, `Scales.unitGauge`: the bonds of `T^{(n)}`, of `𝖻^*(𝒪)`, of
+  `𝖻^*(Λ)` and of `𝖻^*(𝒪) \ 𝖻^*(Λ)` as bonds of the unit lattice of `T^{(n+1)}`, and the values
+  of a gauge transformation at the sites of `T^{(n)}`.
 * `CoreLean.WilsonLoop.Scales.fineBond`, `Scales.centralBond`, `Scales.starBonds`: the same objects
   given by their *records* `(μ, x)`, the direction and the fine site of the first end, as the
   fields of the scale `n + 1` (`ScaleForms`) are recorded.
@@ -334,6 +335,25 @@ theorem unitStarBondsIn_subset (n : ℕ) (hn : n + 1 ≤ S.k) (Ω Λ : Finset (S
 theorem unitStarBondsIn_univ (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) :
     S.unitStarBondsIn n hn Ω univ = S.unitStarBonds n hn Ω := by
   rw [unitStarBondsIn, bondsWithin_univ, inter_univ, unitStarBonds]
+
+variable (S) in
+/-- **The outer bonds `𝖡^out = 𝖻^*(Ω_{n+1}) \ 𝖻^*(Λ_{n+1})`** (Core, `def:step-operation`,
+`def:component-weight`), as bonds of the unit lattice of `T^{(n+1)}`; the inner bonds
+`𝖡^in = 𝖻^*(Λ_{n+1})` are `Scales.unitStarBondsIn`. -/
+def unitStarBondsOut (n : ℕ) (hn : n + 1 ≤ S.k) (Ω Λ : Finset (Site S.size)) :
+    Finset (Fin 4 × Site (S.L * S.cellNum (n + 1))) :=
+  S.unitStarBonds n hn Ω \ S.unitStarBondsIn n hn Ω Λ
+
+theorem disjoint_unitStarBondsIn_unitStarBondsOut (n : ℕ) (hn : n + 1 ≤ S.k)
+    (Ω Λ : Finset (Site S.size)) :
+    Disjoint (S.unitStarBondsIn n hn Ω Λ) (S.unitStarBondsOut n hn Ω Λ) :=
+  disjoint_sdiff
+
+/-- **`𝖻^*(Ω_{n+1}) = 𝖡^in ⊔ 𝖡^out`.** -/
+theorem unitStarBondsIn_union_unitStarBondsOut (n : ℕ) (hn : n + 1 ≤ S.k)
+    (Ω Λ : Finset (Site S.size)) :
+    S.unitStarBondsIn n hn Ω Λ ∪ S.unitStarBondsOut n hn Ω Λ = S.unitStarBonds n hn Ω :=
+  union_sdiff_of_subset (S.unitStarBondsIn_subset n hn Ω Λ)
 
 variable (S) in
 /-- **The values of a gauge transformation of `T^{(0)}` at the sites of `T^{(n)}`**, as a function

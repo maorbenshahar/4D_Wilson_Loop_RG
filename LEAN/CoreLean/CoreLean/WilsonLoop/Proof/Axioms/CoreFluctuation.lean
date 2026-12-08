@@ -822,3 +822,17 @@ info: 'CoreLean.WilsonLoop.TransportRule.integral_axialCutoff_mul_exp' depends o
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.TransportRule.integral_axialCutoff_mul_exp
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.measurable_gaugeFixingFunction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.measurable_gaugeFixingFunction
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.measurable_axialCutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.measurable_axialCutoff

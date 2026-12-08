@@ -191,6 +191,23 @@ def axialCutoff (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx) (V : GField G (
     Set.indicator {v : G.carrier | ‖((v : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ < ε} 1
       (𝔱.transport n hn V z)
 
+/-- The gauge-fixing function is a Borel function of the field. -/
+theorem measurable_gaugeFixingFunction (P : Finset (S.cells (n + 1) hn).Idx) :
+    Measurable (𝔱.gaugeFixingFunction n hn P) := by
+  refine Finset.measurable_sum _ fun z _ ↦ measurable_const.sub ?_
+  have hc : Continuous fun v : G.carrier ↦
+      (ntr (((v : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat))).re := by
+    unfold ntr
+    fun_prop
+  exact hc.measurable.comp (𝔱.measurable_transport n hn z)
+
+/-- The cutoff of the axial gauge is a Borel function of the field. -/
+theorem measurable_axialCutoff (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx) :
+    Measurable (𝔱.axialCutoff n hn ε P) := by
+  refine Finset.measurable_prod _ fun z _ ↦ (measurable_const.indicator ?_).comp
+    (𝔱.measurable_transport n hn z)
+  exact (isOpen_lt (by fun_prop) continuous_const).measurableSet
+
 variable {n hn}
 
 /-- After a gauge transformation which is `id` outside `𝖯'` (`Scales.extendOne`) the transport

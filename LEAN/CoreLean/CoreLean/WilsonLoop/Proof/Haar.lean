@@ -19,7 +19,9 @@ instances which the later files use about these measures.
 * `CoreLean.WilsonLoop.measurePreserving_smul`: the measure `dU` is invariant under the gauge
   transformations (also the instance `SMulInvariantMeasure`).
 * The gauge group has a countable basis (from `Subtype.instSecondCountableTopology`,
-  `Units.instSecondCountableTopology` and `Matrix.instSecondCountableTopology`).
+  `Units.instSecondCountableTopology` and `Matrix.instSecondCountableTopology`), so that the gauge
+  fields form a Borel space (`CoreLean.WilsonLoop.GField.instBorelSpace`): continuous functions of
+  several gauge fields are measurable.
 -/
 
 open MeasureTheory
@@ -29,6 +31,12 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
+
+/-- The gauge fields form a Borel space: a countable product of second countable Borel spaces
+(the pattern of `CoreLean.WilsonLoop.Data.instBorelSpace`). -/
+instance GField.instBorelSpace {N : ℕ} {G : GaugeGroup N} {n : ℕ} [NeZero n] :
+    BorelSpace (GField G n) :=
+  Pi.borelSpace
 
 variable {N : ℕ} (G : GaugeGroup N) [CompactSpace G.carrier]
 

@@ -325,6 +325,28 @@ theorem measurable_softProduct (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (s 
     Measurable fun a ↦ softProduct κ t (fun i ↦ f i a) s :=
   Finset.measurable_prod s fun i _ ↦ measurable_softChi_div hκ hf i
 
+omit [DecidableEq ι] in
+/-- The product of the sharp test functions, as a function of the point, is measurable when the
+tests are. -/
+theorem measurable_sharpProduct (hf : ∀ i, Measurable (f i)) (t : ℝ≥0∞) (s : Finset ι) :
+    Measurable fun a ↦ sharpProduct t (fun i ↦ f i a) s :=
+  Finset.measurable_prod s fun i _ ↦
+    Measurable.ite (measurableSet_lt (hf i) measurable_const) measurable_const measurable_const
+
+omit [DecidableEq ι] in
+/-- The product of the complementary sharp test functions, as a function of the point, is
+measurable when the tests are. -/
+theorem measurable_sharpFailProduct (hf : ∀ i, Measurable (f i)) (t : ℝ≥0∞) (s : Finset ι) :
+    Measurable fun a ↦ sharpFailProduct t (fun i ↦ f i a) s :=
+  Finset.measurable_prod s fun i _ ↦
+    Measurable.ite (measurableSet_le measurable_const (hf i)) measurable_const measurable_const
+
+/-- The term `P` of the sharp decomposition, as a function of the point, is measurable when the
+tests are. -/
+theorem measurable_sharpTerm (hf : ∀ i, Measurable (f i)) (t : ℝ≥0∞) (s P : Finset ι) :
+    Measurable fun a ↦ sharpTerm t (fun i ↦ f i a) s P :=
+  (measurable_sharpProduct hf t _).mul (measurable_sharpFailProduct hf t P)
+
 /-- The term `Π_P ϱ` of the soft decomposition of the measure `ϱ` by the tests `f_□`, `□ ∈ s`,
 at the threshold `t`: `ϱ` with the density `χ(s \ P; f, t) χ^c(P; f, t)`
 (Core, `def:soft-test`, `eq:soft-term`; [WL] `eq:soft-decomposition`).  It is the term `P` of

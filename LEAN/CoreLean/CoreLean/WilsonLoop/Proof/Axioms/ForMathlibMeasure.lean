@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpa
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
@@ -582,6 +583,20 @@ info: 'MeasureTheory.Measure.tilted_eq_withDensity_div_lintegral' depends on axi
 -/
 #guard_msgs in
 #print axioms MeasureTheory.Measure.tilted_eq_withDensity_div_lintegral
+
+/-! ### `ForMathlib.MeasureTheory.Order.Lattice` -/
+
+/--
+info: 'Finset.measurable_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.measurable_sup
+
+/--
+info: 'Finset.measurable_sup_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.measurable_sup_apply
 
 /-! ### `ForMathlib.MeasureTheory.PiSumSplit` -/
 
