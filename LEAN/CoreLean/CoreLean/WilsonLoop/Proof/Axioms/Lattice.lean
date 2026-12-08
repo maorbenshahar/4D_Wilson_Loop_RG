@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Lattice.CurrentLie
+import CoreLean.WilsonLoop.Lattice.FieldVariation
 import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
@@ -420,6 +421,56 @@ info: 'CoreLean.WilsonLoop.current_mem_lie_of_isGField' depends on axioms: [prop
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.current_mem_lie_of_isGField
 
+/-! ### `Lattice.FieldVariation` -/
+
+/--
+info: 'CoreLean.WilsonLoop.GField.vary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.vary
+
+/--
+info: 'CoreLean.WilsonLoop.GField.IsCriticalOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.IsCriticalOn
+
+/--
+info: 'CoreLean.WilsonLoop.GField.vary_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.vary_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.GField.vary_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.vary_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.GField.vary_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.vary_zero
+
+/--
+info: 'CoreLean.WilsonLoop.GField.vary_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.vary_add
+
+/--
+info: 'CoreLean.WilsonLoop.GField.vary_mem_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.vary_mem_extensions
+
+/--
+info: 'CoreLean.WilsonLoop.GField.continuous_vary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.continuous_vary
+
 /-! ### `Lattice.GField` -/
 
 /--
@@ -650,6 +701,30 @@ info: 'CoreLean.WilsonLoop.GaugeTransform.equivFun_apply' depends on axioms: [Qu
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GaugeTransform.equivFun_apply
 
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.trivialOff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.trivialOff
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.mem_trivialOff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.mem_trivialOff
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.trivialOff_mono' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.trivialOff_mono
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.smul_apply_of_mem_trivialOff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.smul_apply_of_mem_trivialOff
+
 /-! ### `Lattice.Glue` -/
 
 /--
@@ -693,6 +768,68 @@ info: 'CoreLean.WilsonLoop.GField.continuous_restrict' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.continuous_restrict
+
+/--
+info: 'CoreLean.WilsonLoop.GField.extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.extensions
+
+/--
+info: 'CoreLean.WilsonLoop.GField.mem_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.mem_extensions
+
+/--
+info: 'CoreLean.WilsonLoop.GField.self_mem_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.self_mem_extensions
+
+/--
+info: 'CoreLean.WilsonLoop.GField.mem_extensions_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.mem_extensions_comm
+
+/--
+info: 'CoreLean.WilsonLoop.GField.extensions_eq_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.extensions_eq_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.GField.extensions_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.extensions_mono
+
+/--
+info: 'CoreLean.WilsonLoop.GField.glue_mem_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.glue_mem_extensions
+
+/--
+info: 'CoreLean.WilsonLoop.GField.isClosed_setOf_mem_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.isClosed_setOf_mem_extensions
+
+/--
+info: 'CoreLean.WilsonLoop.GField.isClosed_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.isClosed_extensions
+
+/--
+info: 'CoreLean.WilsonLoop.GField.smul_mem_extensions_of_mem_trivialOff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.smul_mem_extensions_of_mem_trivialOff
 
 /-! ### `Lattice.PlaqIn` -/
 

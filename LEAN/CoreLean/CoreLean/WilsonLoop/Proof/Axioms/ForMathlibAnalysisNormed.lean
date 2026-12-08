@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constra
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -606,6 +607,44 @@ info: 'Complex.setIntegral_pi_Icc_exp_sum_mul_prod' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Complex.setIntegral_pi_Icc_exp_sum_mul_prod
+
+/-! ### `ForMathlib.Analysis.SpecialFunctions.MeanExp` -/
+
+/--
+info: 'Complex.exp_neg_div_two_le_re_mean_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.exp_neg_div_two_le_re_mean_exp
+
+/--
+info: 'Complex.norm_mean_exp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.norm_mean_exp_le
+
+/--
+info: 'Complex.norm_log_mean_exp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.norm_log_mean_exp_le
+
+/--
+info: 'Complex.re_mean_exp_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.re_mean_exp_pos
+
+/--
+info: 'Complex.im_mean_exp_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.im_mean_exp_eq_zero
+
+/--
+info: 'Complex.differentiableOn_log_mean_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.differentiableOn_log_mean_exp
 
 /-! ### `ForMathlib.Analysis.SpecificLimits.Normed` -/
 

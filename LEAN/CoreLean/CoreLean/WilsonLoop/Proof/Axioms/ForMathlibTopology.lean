@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
+import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 
 /-!
 # Axiom guards: general lemmas, topology
@@ -307,3 +308,11 @@ info: 'Subtype.instSecondCountableTopology' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms Subtype.instSecondCountableTopology
+
+/-! ### `ForMathlib.Topology.SemicontinuousIte` -/
+
+/--
+info: 'LowerSemicontinuousOn.lowerSemicontinuous_ite_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LowerSemicontinuousOn.lowerSemicontinuous_ite_top

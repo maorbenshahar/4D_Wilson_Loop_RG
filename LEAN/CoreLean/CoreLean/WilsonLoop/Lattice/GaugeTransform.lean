@@ -25,6 +25,9 @@ action is upstream's `CoreLean.Config.gauge` and `CoreLean.WilsonLoop.GField.gau
 * `CoreLean.WilsonLoop.GaugeTransform.map`: the gauge transformations with values in `K'` induced
   by a homomorphism `K →* K'`; `CoreLean.WilsonLoop.GaugeTransform.equivFun`, the isomorphism
   with `Site n → K`.
+* `CoreLean.WilsonLoop.GaugeTransform.trivialOff A`: the subgroup of the gauge transformations
+  which are `1` off a set `A` of sites (the transformations of the points of a box, Core
+  `prop:free-data`).
 
 ## Main statements
 
@@ -35,6 +38,8 @@ action is upstream's `CoreLean.Config.gauge` and `CoreLean.WilsonLoop.GField.gau
   `CoreLean.Config.gauge`, and `(u • U)(b) = u(b₋) U(b) u(b₊)⁻¹` on every bond.
 * The instances `ContinuousSMul`, `MeasurableConstSMul` and `MeasurableSMul` of the action, and
   the topological, compact and measurable structures of the gauge group.
+* `CoreLean.WilsonLoop.GaugeTransform.smul_apply_of_mem_trivialOff`: a transformation which is
+  `1` off `A` does not change a field on the bonds with no end in `A`.
 
 ## Implementation notes
 
@@ -214,6 +219,46 @@ theorem comp_smul (f : K →* K') (u : GaugeTransform K n) (U : Fin 4 → Site n
   simp
 
 end Action
+
+/-! ### The gauge transformations which are trivial off a set -/
+
+section TrivialOff
+
+variable [Group K]
+
+/-- **The gauge transformations of the points of `A`**: those which equal `1` at every site
+outside `A` (Core, `prop:free-data`(i), `def:box-background`: the gauge transformations of the
+points of a box).  It is the subgroup `Subgroup.pi Aᶜ ⊥` of the functions `Site n → K`. -/
+def trivialOff (A : Set (Site n)) : Subgroup (GaugeTransform K n) :=
+  (Subgroup.pi Aᶜ fun _ ↦ (⊥ : Subgroup K)).comap coeHom
+
+/-- A gauge transformation is trivial off `A` when it is `1` at every site outside `A`. -/
+@[simp]
+theorem mem_trivialOff {A : Set (Site n)} {u : GaugeTransform K n} :
+    u ∈ trivialOff A ↔ ∀ x ∉ A, u x = 1 := by
+  simp only [trivialOff, Subgroup.mem_comap, Subgroup.mem_pi, Set.mem_compl_iff,
+    Subgroup.mem_bot, coeHom_apply]
+  rfl
+
+/-- A gauge transformation is trivial off `A` when its multiplicative support lies in `A`. -/
+theorem mem_trivialOff_iff_mulSupport_subset {A : Set (Site n)} {u : GaugeTransform K n} :
+    u ∈ trivialOff A ↔ Function.mulSupport ⇑u ⊆ A :=
+  mem_trivialOff.trans Function.mulSupport_subset_iff'.symm
+
+/-- The gauge transformations trivial off a set increase with the set. -/
+@[gcongr]
+theorem trivialOff_mono {A B : Set (Site n)} (h : A ⊆ B) :
+    trivialOff (K := K) A ≤ trivialOff B := fun _ hu ↦
+  mem_trivialOff.2 fun x hx ↦ mem_trivialOff.1 hu x fun hA ↦ hx (h hA)
+
+/-- A gauge transformation of the points of `A` does not change a field on a bond with no end
+in `A`. -/
+theorem smul_apply_of_mem_trivialOff {A : Set (Site n)} {u : GaugeTransform K n}
+    (hu : u ∈ trivialOff A) (U : Fin 4 → Site n → K) {μ : Fin 4} {x : Site n} (hx : x ∉ A)
+    (hx' : x + unit n μ ∉ A) : (u • U) μ x = U μ x := by
+  rw [smul_apply, mem_trivialOff.1 hu x hx, mem_trivialOff.1 hu _ hx', one_mul, inv_one, mul_one]
+
+end TrivialOff
 
 /-! ### Topology and measurability -/
 

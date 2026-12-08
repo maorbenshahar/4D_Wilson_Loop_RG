@@ -23,6 +23,8 @@ of the terms of a density, which act as the identity on the block field near the
 * `CoreLean.WilsonLoop.GField.splitEquiv B`: the measurable equivalence between the gauge fields
   and the pairs (field on `B`, field on the complement of `B`), Mathlib's
   `MeasurableEquiv.piEquivPiSubtypeProd` after uncurrying.
+* `CoreLean.WilsonLoop.GField.extensions B V`: the fields which agree with `V` off `B`, the
+  extensions of the outer field `V` into `B` (Core, `prop:free-data`).
 
 ## Main results
 
@@ -30,6 +32,10 @@ of the terms of a density, which act as the identity on the block field near the
 * `GField.glue_eq_splitEquiv_symm`: gluing is the inverse of the splitting.
 * `GField.measurable_glue`, `GField.measurable_restrict`, `GField.continuous_glue`,
   `GField.continuous_restrict`.
+* `GField.glue_mem_extensions`, `GField.isClosed_setOf_mem_extensions`,
+  `GField.smul_mem_extensions_of_mem_trivialOff`: gluing along `B` gives an extension, being an
+  extension is a closed relation, and a gauge transformation which is `1` at the ends of the bonds
+  off `B` preserves the extensions.
 * `GField.measurePreserving_splitEquiv`: the product `dU` of the Haar measures is the product of
   the products over `B` and over its complement.
 -/
@@ -85,6 +91,68 @@ theorem glue_congr_right (v : B → G.carrier) {w w' : GField G m}
   by_cases hb : (μ, x) ∈ B
   · rw [glue_of_mem hb, glue_of_mem hb]
   · rw [glue_of_notMem hb, glue_of_notMem hb, h μ x hb]
+
+/-! ### The extensions of a field off a set of bonds -/
+
+variable (B) in
+/-- **The extensions of `V` into `B`**: the gauge fields which agree with `V` on the bonds which
+are not in `B` (Core, `prop:free-data`, `def:box-background`(i): the extensions of the outer field
+to the bonds with an end in a box). -/
+def extensions (V : GField G m) : Set (GField G m) :=
+  {W | ∀ b ∉ B, W b.1 b.2 = V b.1 b.2}
+
+/-- An extension of `V` into `B` agrees with `V` on every bond off `B`. -/
+theorem mem_extensions {V W : GField G m} :
+    W ∈ extensions B V ↔ ∀ b ∉ B, W b.1 b.2 = V b.1 b.2 :=
+  Iff.rfl
+
+variable (B) in
+@[simp]
+theorem self_mem_extensions (V : GField G m) : V ∈ extensions B V := fun _ _ ↦ rfl
+
+theorem mem_extensions_comm {V W : GField G m} : W ∈ extensions B V ↔ V ∈ extensions B W :=
+  ⟨fun h b hb ↦ (h b hb).symm, fun h b hb ↦ (h b hb).symm⟩
+
+/-- Two fields which are extensions of each other have the same extensions. -/
+theorem extensions_eq_of_mem {V W : GField G m} (h : W ∈ extensions B V) :
+    extensions B W = extensions B V :=
+  Set.ext fun _ ↦ ⟨fun h' b hb ↦ (h' b hb).trans (h b hb), fun h' b hb ↦ (h' b hb).trans
+    (h b hb).symm⟩
+
+/-- The extensions grow with the set of bonds. -/
+theorem extensions_mono {B' : Finset (Fin 4 × Site m)} (hBB' : B ⊆ B') (V : GField G m) :
+    extensions B V ⊆ extensions B' V := fun _ hW b hb ↦ hW b fun h ↦ hb (hBB' h)
+
+variable (B) in
+/-- The glued field is an extension of the second field. -/
+theorem glue_mem_extensions (v : B → G.carrier) (V : GField G m) :
+    glue B v V ∈ extensions B V := fun _ hb ↦ glue_of_notMem hb
+
+variable (B) in
+/-- **The pairs (field, extension) form a closed set.** -/
+theorem isClosed_setOf_mem_extensions :
+    IsClosed {p : GField G m × GField G m | p.2 ∈ extensions B p.1} := by
+  have e : {p : GField G m × GField G m | p.2 ∈ extensions B p.1} =
+      ⋂ b : Fin 4 × Site m, ⋂ (_ : b ∉ B), {p | p.2 b.1 b.2 = p.1 b.1 b.2} := by
+    ext p
+    simp [extensions]
+  rw [e]
+  exact isClosed_iInter fun b ↦ isClosed_iInter fun _ ↦ isClosed_eq (by fun_prop) (by fun_prop)
+
+variable (B) in
+/-- The extensions of a field into `B` form a closed set. -/
+theorem isClosed_extensions (V : GField G m) : IsClosed (extensions B V) :=
+  (isClosed_setOf_mem_extensions B).preimage (Continuous.prodMk_right V)
+
+/-- A gauge transformation of the points of a set `A` maps an extension of `V` into `B` to an
+extension of `V` into `B`, if no bond off `B` has an end in `A`. -/
+theorem smul_mem_extensions_of_mem_trivialOff {A : Set (Site m)}
+    {u : GaugeTransform G.carrier m} (hu : u ∈ GaugeTransform.trivialOff A)
+    (hB : ∀ b ∉ B, b.2 ∉ A ∧ b.2 + unit m b.1 ∉ A) {V W : GField G m}
+    (hW : W ∈ extensions B V) : u • W ∈ extensions B V := fun b hb ↦
+  (GaugeTransform.smul_apply_of_mem_trivialOff hu W (hB b hb).1 (hB b hb).2).trans (hW b hb)
+
+/-! ### The splitting of a field and of the Haar measure -/
 
 variable (B) in
 /-- **The splitting of a gauge field along `B`**: its values on the bonds of `B` and on the
