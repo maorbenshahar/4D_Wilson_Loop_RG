@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
@@ -94,6 +95,72 @@ info: 'LinearMap.compress_eq_restrict' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms LinearMap.compress_eq_restrict
 
+/--
+info: 'LinearMap.compress_adjoint_comp_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.compress_adjoint_comp_self
+
+/--
+info: 'Submodule.adjoint_subtype_comp_subtype' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Submodule.adjoint_subtype_comp_subtype
+
+/--
+info: 'Submodule.ker_adjoint_subtype' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Submodule.ker_adjoint_subtype
+
+/--
+info: 'Submodule.adjoint_subtype_apply_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Submodule.adjoint_subtype_apply_coe
+
+/--
+info: 'LinearMap.compress_map_subtype' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.compress_map_subtype
+
+/--
+info: 'LinearMap.det_compress_compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_compress_compress
+
+/--
+info: 'LinearMap.IsSymmetric.inner_apply_eq_zero_of_forall_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsSymmetric.inner_apply_eq_zero_of_forall_le
+
+/--
+info: 'LinearMap.IsSymmetric.det_compress_add_comp_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsSymmetric.det_compress_add_comp_adjoint
+
+/--
+info: 'Submodule.adjoint_subtype' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Submodule.adjoint_subtype
+
+/--
+info: 'LinearMap.IsSymmetric.inner_add_apply_add_of_apply_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsSymmetric.inner_add_apply_add_of_apply_eq_zero
+
+/--
+info: 'LinearMap.IsPositive.exists_linear_forall_le_of_sub_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsPositive.exists_linear_forall_le_of_sub_mem
+
 /-! ### `ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt` -/
 
 /--
@@ -123,34 +190,80 @@ info: 'LinearMap.apply_norm_sq_eq_inner_adjoint_right' depends on axioms: [prope
 #print axioms LinearMap.apply_norm_sq_eq_inner_adjoint_right
 
 /--
-info: 'LinearMap.det_comp_adjoint_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms LinearMap.det_comp_adjoint_pos
-
-/--
-info: 'LinearMap.inner_comp_adjoint_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms LinearMap.inner_comp_adjoint_pos
-
-/--
-info: 'LinearMap.isUnit_comp_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms LinearMap.isUnit_comp_adjoint
-
-/--
 info: 'LinearMap.sqrt_det_comp_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms LinearMap.sqrt_det_comp_adjoint
 
 /--
-info: 'LinearMap.det_adjoint_comp_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'LinearMap.det_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms LinearMap.det_adjoint_comp_pos
+#print axioms LinearMap.det_adjoint
+
+/--
+info: 'LinearMap.det_adjoint_comp_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_adjoint_comp_comp
+
+/--
+info: 'LinearMap.exists_adjoint_apply_add_apply_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.exists_adjoint_apply_add_apply_eq_zero
+
+/--
+info: 'LinearMap.inner_self_comp_adjoint_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.inner_self_comp_adjoint_pos
+
+/--
+info: 'LinearMap.isUnit_self_comp_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.isUnit_self_comp_adjoint
+
+/--
+info: 'LinearMap.det_self_comp_adjoint_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_self_comp_adjoint_pos
+
+/--
+info: 'LinearMap.isUnit_adjoint_comp_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.isUnit_adjoint_comp_self
+
+/--
+info: 'LinearMap.det_adjoint_comp_self_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_adjoint_comp_self_pos
+
+/-! ### `ForMathlib.Analysis.InnerProductSpace.SchurDeterminant` -/
+
+/--
+info: 'LinearMap.IsSymmetric.det_eq_det_compress_ker_mul_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsSymmetric.det_eq_det_compress_ker_mul_det
+
+/--
+info: 'LinearMap.IsPositive.exists_rightInverse_forall_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsPositive.exists_rightInverse_forall_le
+
+/--
+info: 'LinearMap.IsPositive.det_eq_det_compress_ker_mul_det_of_isLeast' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsPositive.det_eq_det_compress_ker_mul_det_of_isLeast
 
 /-! ### `ForMathlib.Analysis.InnerProductSpace.Spectrum` -/
 

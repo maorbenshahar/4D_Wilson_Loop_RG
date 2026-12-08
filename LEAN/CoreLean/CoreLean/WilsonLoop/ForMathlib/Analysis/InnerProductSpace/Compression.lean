@@ -25,15 +25,30 @@ minima, such as the forms of the levels of the Balaban Supplement (`S-def:level-
 * `LinearMap.coe_compress_apply`: `A.compress K x = P_K (A x)`;
   `LinearMap.compress_eq_restrict`: the compression of an operator preserving `K` is its
   restriction.
-* `LinearMap.IsSymmetric.compress`, `LinearMap.IsPositive.compress`.
+* `LinearMap.IsSymmetric.compress`, `LinearMap.IsPositive.compress`;
+  `LinearMap.compress_adjoint_comp_self`: the compression of `B^* B` is the Gram operator of the
+  restriction of `B`.
+* `Submodule.adjoint_subtype`: `ι_K^*` is the orthogonal projection onto `K`;
+  `Submodule.adjoint_subtype_comp_subtype`, `Submodule.ker_adjoint_subtype`: `ι_K^* ι_K = 1` and
+  `ker ι_K^* = Kᗮ`.
+* `LinearMap.compress_map_subtype`, `LinearMap.det_compress_compress`: the compression of a
+  compression is the compression to the image subspace.
+* `LinearMap.IsSymmetric.inner_add_apply_add_of_apply_eq_zero`: the form of a symmetric operator
+  is invariant along its kernel.
+* `LinearMap.IsSymmetric.inner_apply_eq_zero_of_forall_le`: **the first-order condition** at a
+  minimum of a form along a line.
 * `LinearMap.IsPositive.apply_eq_zero_of_inner_self_eq_zero`: `⟪x, h x⟫ = 0` forces `h x = 0` for
   a positive operator `h`.
 * `LinearMap.IsPositive.exists_linear_forall_le`: **the minimum of a positive form on the cosets
-  of a subspace** is attained at a point which depends linearly on the coset representative.
+  of a subspace** is attained at a point which depends linearly on the coset representative;
+  `LinearMap.IsPositive.exists_linear_forall_le_of_sub_mem`: the same on the cosets `s z + K` of a
+  linear family `s`.
 * `LinearMap.IsSymmetric.det_add_comp_adjoint`: **the determinant of a form completed on the
   range of an injective map**, `det (Δ + B Bᵀ) = det (Bᵀ B) det (Δ|_{(ran B)^⊥})` for symmetric `Δ`
   with `Δ B = 0`.  With `Δ = h` and `B = D` it is `det Δ_F = det(Dᵀ D) det_⊥ h`, Supplement
-  `S-eq:feynman-determinant` (`BALABAN_SUPPLEMENT.tex`) in general form.
+  `S-eq:feynman-determinant` (`BALABAN_SUPPLEMENT.tex`) in general form;
+  `LinearMap.IsSymmetric.det_compress_add_comp_adjoint`: the same on a subspace containing the
+  range, `det ((Δ + B Bᵀ)|_K) = det (Bᵀ B) det (Δ|_{K ⊖ ran B})`.
 
 ## Implementation notes
 
@@ -96,35 +111,114 @@ theorem IsPositive.compress {A : E →ₗ[𝕜] E} (hA : A.IsPositive) (K : Subm
     (A.compress K).IsPositive :=
   hA.adjoint_conj K.subtype
 
+/-- The compression of the Gram operator `B^* B` to a subspace `K` is the Gram operator of the
+restriction of `B` to `K`. -/
+theorem compress_adjoint_comp_self {F : Type*} [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
+    [FiniteDimensional 𝕜 F] (B : E →ₗ[𝕜] F) (K : Submodule 𝕜 E) :
+    (B.adjoint ∘ₗ B).compress K = (B ∘ₗ K.subtype).adjoint ∘ₗ (B ∘ₗ K.subtype) := by
+  rw [adjoint_comp]
+  rfl
+
+/-- **The adjoint of the inclusion of a subspace is the orthogonal projection onto it**: the
+version for linear maps of `Submodule.adjoint_subtypeL`. -/
+theorem _root_.Submodule.adjoint_subtype (K : Submodule 𝕜 E) :
+    K.subtype.adjoint = (K.orthogonalProjectionOnto : E →ₗ[𝕜] K) := by
+  have := FiniteDimensional.completeSpace 𝕜 E
+  change (K.subtypeL : K →ₗ[𝕜] E).adjoint = _
+  rw [ContinuousLinearMap.adjoint_toLinearMap, K.adjoint_subtypeL]
+
+/-- The orthogonal projection `ι_K^*` onto `K` fixes `K` (`Submodule.adjoint_subtype`,
+`Submodule.orthogonalProjectionOnto_mem_subspace_eq_self`). -/
+@[simp]
+theorem _root_.Submodule.adjoint_subtype_apply_coe (K : Submodule 𝕜 E) (x : K) :
+    K.subtype.adjoint (x : E) = x := by
+  rw [K.adjoint_subtype, ContinuousLinearMap.coe_coe,
+    K.orthogonalProjectionOnto_mem_subspace_eq_self]
+
+/-- The inclusion of a subspace is an isometry: `ι_K^* ι_K = 1`. -/
+@[simp]
+theorem _root_.Submodule.adjoint_subtype_comp_subtype (K : Submodule 𝕜 E) :
+    K.subtype.adjoint ∘ₗ K.subtype = LinearMap.id :=
+  LinearMap.ext K.adjoint_subtype_apply_coe
+
+/-- The kernel of the orthogonal projection `ι_K^*` onto `K` is `Kᗮ` (`Submodule.adjoint_subtype`,
+`Submodule.ker_orthogonalProjectionOnto`). -/
+@[simp]
+theorem _root_.Submodule.ker_adjoint_subtype (K : Submodule 𝕜 E) : ker K.subtype.adjoint = Kᗮ := by
+  rw [K.adjoint_subtype]
+  exact K.ker_orthogonalProjectionOnto
+
+/-- **The compression of a compression** is the compression to the image subspace, read through the
+isomorphism `S ≃ ι_K(S)`; in particular they have the same determinant
+(`det_compress_compress`). -/
+theorem compress_map_subtype (A : E →ₗ[𝕜] E) (K : Submodule 𝕜 E) (S : Submodule 𝕜 K) :
+    A.compress (S.map K.subtype) =
+      ((S.equivMapOfInjective _ K.injective_subtype : S ≃ₗ[𝕜] S.map K.subtype) :
+          S →ₗ[𝕜] S.map K.subtype) ∘ₗ (A.compress K).compress S ∘ₗ
+        ((S.equivMapOfInjective _ K.injective_subtype).symm : S.map K.subtype →ₗ[𝕜] S) := by
+  set e := S.equivMapOfInjective _ K.injective_subtype
+  have he (x : S.map K.subtype) : ((e.symm x : K) : E) = x := by
+    conv_rhs => rw [← e.apply_symm_apply x]
+    rfl
+  refine LinearMap.ext fun x ↦ ext_inner_left 𝕜 fun y ↦ ?_
+  rw [inner_compress, comp_apply, comp_apply]
+  conv_lhs => rw [← he x, ← he y]
+  rw [← inner_compress, ← inner_compress]
+  conv_rhs => rw [← e.apply_symm_apply y]
+  rfl
+
+/-- **The determinant of a compression of a compression** is that of the compression to the
+image subspace. -/
+theorem det_compress_compress (A : E →ₗ[𝕜] E) (K : Submodule 𝕜 E) (S : Submodule 𝕜 K) :
+    LinearMap.det ((A.compress K).compress S) = LinearMap.det (A.compress (S.map K.subtype)) := by
+  rw [compress_map_subtype, det_conj]
+
 end Compress
 
 section Minimum
 
+/-- **A symmetric operator's form is invariant along its kernel**: `⟪x + v, h (x + v)⟫ = ⟪x, h x⟫`
+for `h v = 0`. -/
+theorem IsSymmetric.inner_add_apply_add_of_apply_eq_zero {𝕜 E : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] {h : E →ₗ[𝕜] E} (hh : h.IsSymmetric) {v : E}
+    (hv : h v = 0) (x : E) : ⟪x + v, h (x + v)⟫_𝕜 = ⟪x, h x⟫_𝕜 := by
+  rw [map_add, hv, add_zero, inner_add_left, ← hh v x, hv, inner_zero_left, add_zero]
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {h : E →ₗ[ℝ] E}
 
-/-- **A positive operator vanishes where its form vanishes**: `⟪x, h x⟫ = 0` forces `h x = 0`.
-The form `t ↦ ⟪x + t y, h (x + t y)⟫ = 2t ⟪y, h x⟫ + t² ⟪y, h y⟫` is nonnegative for every `t`, so
-`⟪y, h x⟫ = 0` for every `y`. -/
-theorem IsPositive.apply_eq_zero_of_inner_self_eq_zero (hh : h.IsPositive) {x : E}
-    (hx : ⟪x, h x⟫ = 0) : h x = 0 := by
-  have key (t : ℝ) (y : E) : 0 ≤ 2 * t * ⟪h x, y⟫ + t ^ 2 * ⟪y, h y⟫ := by
-    have := hh.inner_nonneg_right (x + t • y)
+/-- **The first-order condition at a minimum of a form along a line**: if `x` minimises
+`⟪·, h ·⟫` on the line `x + ℝ y`, for a symmetric `h`, then `⟪y, h x⟫ = 0`.  The form
+`t ↦ ⟪x + t y, h (x + t y)⟫ - ⟪x, h x⟫ = 2t ⟪y, h x⟫ + t² ⟪y, h y⟫` is nonnegative for every `t`. -/
+theorem IsSymmetric.inner_apply_eq_zero_of_forall_le (hh : h.IsSymmetric) {x y : E}
+    (hmin : ∀ t : ℝ, ⟪x, h x⟫ ≤ ⟪x + t • y, h (x + t • y)⟫) : ⟪y, h x⟫ = 0 := by
+  set b := ⟪y, h x⟫
+  set c := ⟪y, h y⟫
+  have key (t : ℝ) : 0 ≤ 2 * t * b + t ^ 2 * c := by
+    have := hmin t
     rw [map_add, map_smul, inner_add_left, inner_add_right, inner_add_right, inner_smul_left,
-      inner_smul_right, inner_smul_left, inner_smul_right, ← hh.isSymmetric x y, hx,
-      real_inner_comm (h x) y] at this
+      inner_smul_right, inner_smul_left, inner_smul_right, ← hh x y, real_inner_comm y (h x)]
+      at this
     simp only [conj_trivial] at this
     nlinarith
-  set a := ⟪h x, h x⟫ with ha
-  set b := ⟪h x, h (h x)⟫
-  have hb : 0 ≤ b := hh.inner_nonneg_right _
-  set t := -a / (b + 1)
-  have ht : t * (b + 1) = -a := by simp only [t]; field_simp
-  have h₁ : (b + 1) ^ 2 * (2 * t * a + t ^ 2 * b) = -a ^ 2 * (b + 2) := by
-    linear_combination (b * t * (b + 1) + a * b + 2 * a) * ht
-  have h₂ := mul_nonneg (sq_nonneg (b + 1)) (key t (h x))
+  have hd : 0 < |c| + 1 := by positivity
+  set t := -b / (|c| + 1)
+  have ht : t * (|c| + 1) = -b := by simp only [t]; field_simp
+  have h₁ : (|c| + 1) ^ 2 * (2 * t * b + t ^ 2 * c) = -2 * b ^ 2 * (|c| + 1) + b ^ 2 * c := by
+    linear_combination (2 * b * (|c| + 1) + c * (t * (|c| + 1) - b)) * ht
+  have h₂ := mul_nonneg (sq_nonneg (|c| + 1)) (key t)
   rw [h₁] at h₂
-  have ha0 : a = 0 := by nlinarith [sq_nonneg a]
-  exact inner_self_eq_zero.1 ha0
+  have hb : b ^ 2 ≤ 0 := by
+    nlinarith [mul_nonneg (sq_nonneg b) (sub_nonneg.2 (le_abs_self c)),
+      mul_nonneg (sq_nonneg b) (abs_nonneg c)]
+  exact pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm hb (sq_nonneg b))
+
+/-- **A positive operator vanishes where its form vanishes**: `⟪x, h x⟫ = 0` forces `h x = 0`,
+since `x` minimises the form, so that `⟪y, h x⟫ = 0` for every `y`
+(`IsSymmetric.inner_apply_eq_zero_of_forall_le`). -/
+theorem IsPositive.apply_eq_zero_of_inner_self_eq_zero (hh : h.IsPositive) {x : E}
+    (hx : ⟪x, h x⟫ = 0) : h x = 0 :=
+  inner_self_eq_zero.1 (hh.isSymmetric.inner_apply_eq_zero_of_forall_le fun t ↦ by
+    rw [hx]; exact hh.inner_nonneg_right _)
 
 variable [FiniteDimensional ℝ E]
 
@@ -179,6 +273,20 @@ theorem IsPositive.exists_linear_forall_le (hh : h.IsPositive) (K : Submodule �
     ← hh.isSymmetric y d, real_inner_comm d (h y), hdy]
   linarith [hh.inner_nonneg_right d]
 
+/-- **The minimum of a positive form on a linear family of cosets**: for a positive operator `h`,
+a subspace `K` and a linear map `s : F → E`, there is a linear map `a` with `a z ∈ s z + K` which
+minimises `⟪·, h ·⟫` on the coset `s z + K`, for every `z`: `a = (1 + m) s`, with `m` the linear
+minimiser of `exists_linear_forall_le`.  With `s` a right inverse of a surjection `q` and
+`K = ker q`, `a` is the minimiser on the fibres of `q`
+(`IsPositive.exists_rightInverse_forall_le`). -/
+theorem IsPositive.exists_linear_forall_le_of_sub_mem {F : Type*} [AddCommGroup F] [Module ℝ F]
+    (hh : h.IsPositive) (K : Submodule ℝ E) (s : F →ₗ[ℝ] E) :
+    ∃ a : F →ₗ[ℝ] E, (∀ z, a z - s z ∈ K) ∧
+      ∀ z x, x - s z ∈ K → ⟪a z, h (a z)⟫ ≤ ⟪x, h x⟫ := by
+  obtain ⟨m, hmK, hm⟩ := hh.exists_linear_forall_le K
+  refine ⟨s + m ∘ₗ s, fun z ↦ by simpa using hmK (s z), fun z x hx ↦ ?_⟩
+  simpa using hm (s z) (x - s z) hx
+
 end Minimum
 
 section Determinant
@@ -229,6 +337,46 @@ theorem IsSymmetric.det_add_comp_adjoint {Δ : E →ₗ[ℝ] E} (hΔ : Δ.IsSymm
     obtain ⟨p, rfl⟩ := Φ.surjective z
     simpa using LinearMap.congr_fun hTΦ p
   rw [hconj, det_conj, det_prodMap]
+
+/-- **The determinant of a compression of a form completed on the range of an injective map**: if
+a symmetric `Δ` vanishes on the range of an injective `B` with values in a subspace `K`, then
+`det ((Δ + B Bᵀ)|_K) = det (Bᵀ B) det (Δ|_{K ⊖ ran B})`.  It is `det_add_comp_adjoint` on `K`, for
+the compression of `Δ` and the corestriction of `B`. -/
+theorem IsSymmetric.det_compress_add_comp_adjoint {Δ : E →ₗ[ℝ] E} (hΔ : Δ.IsSymmetric)
+    {B : V →ₗ[ℝ] E} (hB : Function.Injective B) (hΔB : Δ ∘ₗ B = 0) {K : Submodule ℝ E}
+    (hBK : range B ≤ K) :
+    LinearMap.det ((Δ + B ∘ₗ B.adjoint).compress K) =
+      LinearMap.det (B.adjoint ∘ₗ B) * LinearMap.det (Δ.compress (K ⊓ (range B)ᗮ)) := by
+  set B' := B.codRestrict K fun v ↦ hBK (mem_range_self B v)
+  have hBB' : K.subtype ∘ₗ B' = B := rfl
+  have hadj (x : K) : B'.adjoint x = B.adjoint x := by
+    rw [← hBB', adjoint_comp, comp_apply, K.adjoint_subtype_apply_coe]
+  have hsplit : (Δ + B ∘ₗ B.adjoint).compress K = Δ.compress K + B' ∘ₗ B'.adjoint := by
+    refine LinearMap.ext fun x ↦ ext_inner_left ℝ fun y ↦ ?_
+    have h₁ : ⟪(y : E), B (B.adjoint x)⟫ = ⟪B.adjoint y, B.adjoint x⟫ :=
+      (adjoint_inner_left B _ _).symm
+    have h₂ : ⟪y, B' (B'.adjoint x)⟫ = ⟪B'.adjoint y, B'.adjoint x⟫ :=
+      (adjoint_inner_left B' _ _).symm
+    simp only [LinearMap.add_apply, inner_add_right, inner_compress, comp_apply]
+    rw [h₁, h₂, hadj, hadj]
+  have hmap : (range B')ᗮ.map K.subtype = K ⊓ (range B)ᗮ := by
+    ext x
+    simp only [Submodule.mem_map, Submodule.mem_inf, Submodule.mem_orthogonal,
+      LinearMap.mem_range, forall_exists_index, forall_apply_eq_imp_iff, Submodule.subtype_apply]
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      exact ⟨y.2, fun v ↦ hy v⟩
+    · rintro ⟨hx, hBx⟩
+      exact ⟨⟨x, hx⟩, fun v ↦ hBx v, rfl⟩
+  have hBB : B'.adjoint ∘ₗ B' = B.adjoint ∘ₗ B := by
+    ext v
+    rw [comp_apply, comp_apply, hadj]
+    rfl
+  have hΔB' : Δ.compress K ∘ₗ B' = 0 := by
+    ext v
+    simp [compress_apply, B', show Δ (B v) = 0 from LinearMap.congr_fun hΔB v]
+  rw [hsplit, (hΔ.compress K).det_add_comp_adjoint
+      (fun _ _ h ↦ hB (congrArg Subtype.val h)) hΔB', det_compress_compress, hmap, hBB]
 
 end Determinant
 

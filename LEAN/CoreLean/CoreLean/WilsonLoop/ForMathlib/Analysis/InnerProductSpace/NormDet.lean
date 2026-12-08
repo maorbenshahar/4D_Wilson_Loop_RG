@@ -2,7 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 
 /-!
-# The Gram operator `T T^*` of a surjection
+# Determinants of adjoints, and the Gram operators `T T^*` and `T^* T`
 
 For a linear map `T : E →ₗ[ℝ] F` of finite-dimensional real inner product spaces, `T T^*` is a
 positive operator on `F` with `⟪y, T T^* y⟫ = ‖T^* y‖²`; it is invertible, with `det(T T^*) > 0`,
@@ -11,12 +11,23 @@ exactly when `T` is surjective.  Its determinant is the square of Mathlib's norm
 normalisation of the δ-function `δ(Tx − y)` on inner product spaces
 (`LinearMap.fiberIntegral_eq_inv_sqrt_det_smul_integral`).
 
+The determinant of the adjoint of an operator is the conjugate of its determinant, and a
+congruence `Φ^* A Φ` by an isomorphism multiplies the determinant by that of the Gram operator
+`Φ^* Φ`.
+
 ## Main statements
 
+* `LinearMap.det_adjoint`: `det A^* = conj (det A)`.
+* `LinearMap.det_adjoint_comp_comp`: the determinant of a congruence `Φ^* A Φ` by an isomorphism
+  `Φ` of inner product spaces is `det (Φ^* Φ) det A`.
+* `LinearMap.exists_adjoint_apply_add_apply_eq_zero`: the normal equations `B^* (x + B v) = 0` of
+  the projection of `-x` onto `ran B` are solvable.
 * `LinearMap.apply_norm_sq_eq_inner_adjoint_right`: `‖A x‖² = re ⟪x, A^* A x⟫`.
-* `LinearMap.inner_comp_adjoint_pos`, `LinearMap.isUnit_comp_adjoint`,
-  `LinearMap.det_comp_adjoint_pos`: for `T` surjective, `T T^*` is positive definite, invertible,
-  and has positive determinant.
+* `LinearMap.inner_self_comp_adjoint_pos`, `LinearMap.isUnit_self_comp_adjoint`,
+  `LinearMap.det_self_comp_adjoint_pos`: for `T` surjective, `T T^*` is positive definite,
+  invertible, and has positive determinant; `LinearMap.isUnit_adjoint_comp_self`,
+  `LinearMap.det_adjoint_comp_self_pos`: for `T` injective, `T^* T` is invertible and has positive
+  determinant.
 * `LinearMap.sqrt_det_comp_adjoint`: `√det(T T^*) = T^*.normDet`.
 
 ## Implementation notes
@@ -24,9 +35,46 @@ normalisation of the δ-function `δ(Tx − y)` on inner product spaces
 A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/NormDet.lean`.
 -/
 
-open scoped RealInnerProductSpace
+open scoped InnerProductSpace RealInnerProductSpace ComplexConjugate
 
 namespace LinearMap
+
+section RCLike
+
+variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]
+
+/-- **The determinant of the adjoint** is the conjugate of the determinant. -/
+@[simp]
+theorem det_adjoint (A : E →ₗ[𝕜] E) : LinearMap.det A.adjoint = conj (LinearMap.det A) := by
+  let b := stdOrthonormalBasis 𝕜 E
+  rw [← det_toMatrix b.toBasis, ← det_toMatrix b.toBasis, toMatrix_adjoint,
+    Matrix.det_conjTranspose]
+  rfl
+
+/-- **The determinant of a congruence**: for an isomorphism `Φ : E ≃ F` of inner product spaces
+and an operator `A` of `F`, `det (Φ^* A Φ) = det (Φ^* Φ) det A`. -/
+theorem det_adjoint_comp_comp (Φ : E ≃ₗ[𝕜] F) (A : F →ₗ[𝕜] F) :
+    LinearMap.det ((Φ : E →ₗ[𝕜] F).adjoint ∘ₗ A ∘ₗ Φ) =
+      LinearMap.det ((Φ : E →ₗ[𝕜] F).adjoint ∘ₗ Φ) * LinearMap.det A := by
+  have : (Φ : E →ₗ[𝕜] F).adjoint ∘ₗ A ∘ₗ Φ = ((Φ : E →ₗ[𝕜] F).adjoint ∘ₗ Φ) ∘ₗ
+      ((Φ.symm : F →ₗ[𝕜] E) ∘ₗ A ∘ₗ (Φ.symm.symm : E →ₗ[𝕜] F)) := by
+    ext x
+    simp
+  rw [this, det_comp, det_conj]
+
+/-- **The normal equations are solvable**: for every `x` there is a `v` with `B^* (x + B v) = 0`,
+that is, `x + B v ⊥ ran B`, since `-B^* x ∈ ran B^* = ran (B^* B)`
+(`LinearMap.range_adjoint_comp_self`).  No injectivity of `B` is needed. -/
+theorem exists_adjoint_apply_add_apply_eq_zero (B : E →ₗ[𝕜] F) (x : F) :
+    ∃ v, B.adjoint (x + B v) = 0 := by
+  obtain ⟨v, hv⟩ : -B.adjoint x ∈ range (B.adjoint ∘ₗ B) := by
+    rw [range_adjoint_comp_self]
+    exact neg_mem (mem_range_self _ x)
+  refine ⟨v, ?_⟩
+  rw [map_add, ← comp_apply B.adjoint B, hv, add_neg_cancel]
+
+end RCLike
 
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] {T : E →ₗ[ℝ] F}
@@ -40,7 +88,7 @@ theorem apply_norm_sq_eq_inner_adjoint_right {𝕜 E F : Type*} [RCLike 𝕜] [N
   rw [comp_apply, adjoint_inner_right, inner_self_eq_norm_sq]
 
 /-- **For `T` surjective, `T T^*` is positive definite.** -/
-theorem inner_comp_adjoint_pos (hT : Function.Surjective T) {y : F} (hy : y ≠ 0) :
+theorem inner_self_comp_adjoint_pos (hT : Function.Surjective T) {y : F} (hy : y ≠ 0) :
     0 < ⟪y, (T ∘ₗ T.adjoint) y⟫ := by
   rw [show ⟪y, (T ∘ₗ T.adjoint) y⟫ = ‖T.adjoint y‖ ^ 2 by
     simpa [adjoint_adjoint] using (T.adjoint.apply_norm_sq_eq_inner_adjoint_right y).symm]
@@ -49,18 +97,24 @@ theorem inner_comp_adjoint_pos (hT : Function.Surjective T) {y : F} (hy : y ≠ 
   rw [← inner_self_eq_zero (𝕜 := ℝ), ← adjoint_inner_left, h, inner_zero_left]
 
 /-- **For `T` surjective, `T T^*` is invertible.** -/
-theorem isUnit_comp_adjoint (hT : Function.Surjective T) : IsUnit (T ∘ₗ T.adjoint) :=
-  isUnit_of_forall_inner_self_pos fun _ ↦ inner_comp_adjoint_pos hT
+theorem isUnit_self_comp_adjoint (hT : Function.Surjective T) : IsUnit (T ∘ₗ T.adjoint) :=
+  isUnit_of_forall_inner_self_pos fun _ ↦ inner_self_comp_adjoint_pos hT
 
 /-- **`det(T T^*) > 0`** for `T` surjective. -/
-theorem det_comp_adjoint_pos (hT : Function.Surjective T) : 0 < LinearMap.det (T ∘ₗ T.adjoint) :=
-  (isPositive_self_comp_adjoint T).det_pos (isUnit_comp_adjoint hT)
+theorem det_self_comp_adjoint_pos (hT : Function.Surjective T) :
+    0 < LinearMap.det (T ∘ₗ T.adjoint) :=
+  (isPositive_self_comp_adjoint T).det_pos (isUnit_self_comp_adjoint hT)
+
+/-- **For `T` injective, `T^* T` is invertible.** -/
+theorem isUnit_adjoint_comp_self (hT : Function.Injective T) : IsUnit (T.adjoint ∘ₗ T) :=
+  isUnit_of_forall_inner_self_pos fun x hx ↦ by
+    rw [comp_apply, adjoint_inner_right]
+    exact real_inner_self_pos.2 ((hT.ne_iff' (map_zero T)).2 hx)
 
 /-- **`det(T^* T) > 0`** for `T` injective. -/
-theorem det_adjoint_comp_pos (hT : Function.Injective T) : 0 < LinearMap.det (T.adjoint ∘ₗ T) :=
-  (isPositive_adjoint_comp_self T).det_pos (isUnit_of_forall_inner_self_pos fun x hx ↦ by
-    rw [comp_apply, adjoint_inner_right]
-    exact real_inner_self_pos.2 ((hT.ne_iff' (map_zero T)).2 hx))
+theorem det_adjoint_comp_self_pos (hT : Function.Injective T) :
+    0 < LinearMap.det (T.adjoint ∘ₗ T) :=
+  (isPositive_adjoint_comp_self T).det_pos (isUnit_adjoint_comp_self hT)
 
 /-- **`√det(T T^*)` is the norm determinant of `T^*`.** -/
 theorem sqrt_det_comp_adjoint (T : E →ₗ[ℝ] F) :

@@ -353,7 +353,7 @@ theorem levelFunctional_eq (hS : IsLinearGaugeSetting D h Q P Dbar) :
       Real.log (LinearMap.det (levelForm h Q Dbar + Dbar ∘ₗ Dbar.adjoint)) / 2 -
         Real.log (LinearMap.det (Dbar.adjoint ∘ₗ Dbar)) := by
   have hΔ := isPositive_levelForm (Dbar := Dbar) hS.isPositive_h hS.surjective_Q
-  have h₁ : 0 < LinearMap.det (Dbar.adjoint ∘ₗ Dbar) := det_adjoint_comp_pos hS.injective_Dbar
+  have h₁ : 0 < LinearMap.det (Dbar.adjoint ∘ₗ Dbar) := det_adjoint_comp_self_pos hS.injective_Dbar
   have h₂ : 0 < LinearMap.det ((levelForm h Q Dbar).compress (range Dbar)ᗮ) :=
     (hΔ.compress _).det_pos (isUnit_of_forall_inner_self_pos fun z hz ↦ by
       rw [inner_compress]

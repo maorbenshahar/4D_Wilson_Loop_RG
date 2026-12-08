@@ -641,6 +641,12 @@ info: 'LinearMap.det_eq_of_snd_comp_eq_snd' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms LinearMap.det_eq_of_snd_comp_eq_snd
 
+/--
+info: 'LinearMap.det_eq_det_mul_det_of_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_eq_det_mul_det_of_surjective
+
 /-! ### `ForMathlib.LinearAlgebra.FiberChart` -/
 
 /--
