@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.CubeLayers
+import CoreLean.WilsonLoop.Core.ReducedRegions
 import CoreLean.WilsonLoop.Core.SiteSets
 import CoreLean.WilsonLoop.Core.SmallOldComponents
+import CoreLean.WilsonLoop.Core.SuccessiveSequences
 
 /-!
 # Axiom guards: CoreOperation
@@ -186,6 +188,336 @@ info: 'CoreLean.WilsonLoop.DistGE.compl_unionSites_shrink_inner' depends on axio
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DistGE.compl_unionSites_shrink_inner
 
+/-! ### `Core.ReducedRegions` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Label.reducedRegion_of_le_oldOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.reducedRegion_of_le_oldOrder
+
+/--
+info: 'CoreLean.WilsonLoop.Label.reducedRegion_of_le_baseOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.reducedRegion_of_le_baseOrder
+
+/--
+info: 'CoreLean.WilsonLoop.Label.reducedRegion_of_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.reducedRegion_of_gt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.reducedΩ_of_le_oldOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.reducedΩ_of_le_oldOrder
+
+/--
+info: 'CoreLean.WilsonLoop.Label.reducedΩ_of_oldOrder_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.reducedΩ_of_oldOrder_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.reducedΩ_of_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.reducedΩ_of_gt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.reducedΩ_inter_compl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.reducedΩ_inter_compl
+
+/--
+info: 'CoreLean.WilsonLoop.Label.shrunkRegion_succ_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.shrunkRegion_succ_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Label.shrunkRegion_succ_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.shrunkRegion_succ_of_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.M_mul_R_mul_pow_baseOrder_succ_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.M_mul_R_mul_pow_baseOrder_succ_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_baseOrder_add_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_baseOrder_add_one
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_of_baseOrder_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_of_baseOrder_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_self
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_subset_unionSites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_subset_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_subset_oldNbhd_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_subset_oldNbhd_succ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_subset_oldNbhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_subset_oldNbhd
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_oldNbhd' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_oldNbhd
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.sdiff_Ω_oldOrder_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.sdiff_Ω_oldOrder_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_one_subset_reducedRegion_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_one_subset_reducedRegion_succ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.distGE_oldNbhd_reducedRegion_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.distGE_oldNbhd_reducedRegion_succ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_shrunkRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_shrunkRegion
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.distGE_shrunkRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.distGE_shrunkRegion
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_succ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_mono
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_unionSites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_oldNbhd_last' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_oldNbhd_last
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.distGE_oldNbhd_last_compl' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.distGE_oldNbhd_last_compl
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_sdiff_Ω' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_subset_sdiff_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.Ω_subset_reducedΩ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.Ω_subset_reducedΩ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_reducedRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_reducedRegion
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.distGE_reducedRegion_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.distGE_reducedRegion_succ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedΩ_succ_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedΩ_succ_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_reducedΩ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_reducedΩ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.distGE_reducedΩ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.distGE_reducedΩ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedSeq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedSeq_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedSeq_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_self_subset_treatedBox' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedRegion_self_subset_treatedBox
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.treatedBox_subset_inter_Z' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.treatedBox_subset_inter_Z
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.treatedBox_subset_unionSites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.treatedBox_subset_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_treatedBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_treatedBox
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.inCube_treatedBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.inCube_treatedBox
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.distGE_treatedBox_compl_inter_Z' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.distGE_treatedBox_compl_inter_Z
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.distGE_treatedBox_compl' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.distGE_treatedBox_compl
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.distGE_treatedBox_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.distGE_treatedBox_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isBox_oldNbhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isBox_oldNbhd
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isBox_shrunkRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isBox_shrunkRegion
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isBox_reducedRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isBox_reducedRegion
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isBox_treatedBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isBox_treatedBox
+
 /-! ### `Core.SiteSets` -/
 
 /--
@@ -367,3 +699,61 @@ info: 'CoreLean.WilsonLoop.Label.RChoice.TreatsSmallOld.treated_subset' depends 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.RChoice.TreatsSmallOld.treated_subset
+
+/-! ### `Core.SuccessiveSequences` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageΩ_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageΩ_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageΩ_of_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageΩ_of_gt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageΩ_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageΩ_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageΩ_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageΩ_depth
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageΩ_succ_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageΩ_succ_of_ne
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageΩ_succ_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageΩ_succ_self
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageSeq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageSeq_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageSeq_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.reducedΩ_eq_union_stageDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.reducedΩ_eq_union_stageDomain
