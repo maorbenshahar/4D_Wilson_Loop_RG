@@ -656,6 +656,13 @@ theorem IsCriticalOrbit.criticalOrbit_univ (h : K.IsCriticalOrbit hr hG) (hK : K
   have he := DomainSeq.FitsBlock.eM₁_le_add hK
   h D hK he (DomainSeq.Support.univ D _ he _)
 
+/-- **`thm:minimiser`(i), (ii), (i′) on the torus**: the case `W = 𝕋` of `IsMinimalOrbit`, the
+minimal orbit of the torus of every sequence which fits the numbers. -/
+theorem IsMinimalOrbit.minimalOrbit_univ (h : K.IsMinimalOrbit hr hG) (hK : K.Fits D) :
+    MinimalOrbit hr D Finset.univ hG K.a₀v K.a₁v K.B₃ :=
+  have he := DomainSeq.FitsBlock.eM₁_le_add hK
+  h D hK he (DomainSeq.Support.univ D _ he _)
+
 end MinimiserConstants
 
 /-! ### The problem of a cube -/

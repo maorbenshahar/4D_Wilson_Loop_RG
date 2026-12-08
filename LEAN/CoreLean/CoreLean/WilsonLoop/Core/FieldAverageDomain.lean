@@ -168,6 +168,13 @@ theorem Scales.centre_natCast_val_mem {W : Finset (Site S.size)} {j : ℕ} (hj :
 def fieldAverage (j : ℕ) (hj : j ≤ S.k) (V : GField G S.size) : GField G (S.cellNum j) :=
   averagePow G hr S.L j (V.cast (S.fineSize_cellNum (by omega)))
 
+/-- **The averages of the trivial gauge field are trivial** (Core, `def:average`;
+`averagePow_one`). -/
+@[simp]
+theorem fieldAverage_one (j : ℕ) (hj : j ≤ S.k) :
+    fieldAverage S hr j hj (1 : GField G S.size) = 1 := by
+  rw [fieldAverage, GField.cast_one, averagePow_one]
+
 /-- **`M^{i+1} = M ∘ M^i`** for the averages of the fine lattice. -/
 theorem fieldAverage_succ {i : ℕ} (hi : i + 1 ≤ S.k) (V : GField G S.size) :
     fieldAverage S hr (i + 1) hi V = blockAverage G hr S.L

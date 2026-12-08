@@ -334,6 +334,16 @@ theorem ax_transport {n : ℕ} (hn : n + 1 ≤ S.k) (V : GField G (S.cellNum n))
     (z : Site (S.cellNum n)) : (ax G S).transport n hn V z = V.hol (S.axialBlockPath hn z) :=
   rfl
 
+/-- **The axial transports of the trivial field are trivial.** -/
+@[simp]
+theorem ax_transport_one {n : ℕ} (hn : n + 1 ≤ S.k) (z : Site (S.cellNum n)) :
+    (ax G S).transport n hn 1 z = 1 :=
+  Subtype.ext (Config.hol_one _)
+
+/-- **The axial rule transports the trivial field trivially.** -/
+theorem ax_transportsOne : (ax G S).TransportsOne :=
+  fun _ ↦ ax_transport_one
+
 end TransportRule
 
 end WilsonLoop

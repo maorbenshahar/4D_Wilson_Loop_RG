@@ -430,3 +430,37 @@ info: 'CoreLean.WilsonLoop.Scales.meanDomainAt_of_meanDomainOnBlock' depends on 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.meanDomainAt_of_meanDomainOnBlock
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTrans_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTrans_one
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadius_transport_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadius_transport_one
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.mean_transport_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.mean_transport_one
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadius_transportsOne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadius_transportsOne
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.mean_transportsOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.mean_transportsOne

@@ -282,11 +282,15 @@ theorem extend_restrict (V : GField G n) : (restrict D V).extend V = V := by
   · rw [extend_of_mem _ _ h]; rfl
   · rw [extend_of_notMem _ _ h]
 
-/-- The field `1` continued by `1` is the trivial configuration. -/
+/-- The field `1` continued by `1` is the trivial field. -/
 @[simp]
-theorem toConfig_extend_one_one : (extend 1 (1 : SupportField G D)).toConfig = 1 := by
+theorem extend_one_one : extend 1 (1 : SupportField G D) = 1 := by
   funext μ x
-  simp [GField.toConfig, extend]
+  simp [extend]
+
+/-- The field `1` continued by `1` is the trivial configuration. -/
+theorem toConfig_extend_one_one : (extend 1 (1 : SupportField G D)).toConfig = 1 := by
+  rw [extend_one_one, GField.toConfig_one]
 
 /-- Two backgrounds give extensions which agree on the bonds of `D`. -/
 theorem extend_congr (B B' : GField G n) (U : SupportField G D) {μ : Fin 4} {x : Site n}
@@ -495,6 +499,25 @@ theorem action_univ (V : GField G n) :
   rw [Complex.re_sum]
   refine Finset.sum_congr rfl fun ν _ ↦ ?_
   split_ifs <;> simp
+
+/-- **The action of the trivial field vanishes.** -/
+@[simp]
+theorem action_one [NeZero N] : (1 : SupportField G D).action = 0 := by
+  simp [action]
+
+/-- **The action of a field is nonnegative** (Core, the inequality of `lem:action`(i)): the
+plaquettes of a gauge field are unitary, and the action term of a unitary plaquette is
+`½ |U(∂p) - 1|² ≥ 0` (`re_actionTerm_nonneg`).  Upstream's form on a support is
+`RetainedVariational.supportAction_nonneg` (`supportAction_toSupported`). -/
+theorem action_nonneg [NeZero N] (U : SupportField G D) : 0 ≤ U.action :=
+  Finset.sum_nonneg fun p _ ↦
+    re_actionTerm_nonneg (plaq_mem_unitary (GField.isGField_toConfig _).gauge p.2.1 p.2.2 p.1)
+
+/-- **The trivial field has the least action**: `A_D(1) = 0 ≤ A_D(U)` (`action_nonneg`). -/
+theorem action_one_le [NeZero N] (U : SupportField G D) :
+    (1 : SupportField G D).action ≤ U.action := by
+  rw [action_one]
+  exact U.action_nonneg
 
 end SupportField
 

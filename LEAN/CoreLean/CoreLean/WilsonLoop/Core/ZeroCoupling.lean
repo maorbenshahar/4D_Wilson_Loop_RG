@@ -46,6 +46,10 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   existence of settings (`exists_isMinimalOrbit`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.fitsBlock_of_admitsStep`: on a torus of the chain which
   admits the step, the sequences of domains fit the numbers of `thm:minimiser` of the setting.
+* `CoreLean.WilsonLoop.DomainSeq.movedMinimiser_one_zero`,
+  `CoreLean.WilsonLoop.torusMovedMinimiser_zero`,
+  `CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero`: `U(0) = U_0 = 1` at the trivial
+  base (Core `eq:moved-minimiser`, `def:polarisation`).
 * Sorried, about the defined objects:
   - `analyticAt_zeroCouplingFunction`, `eventually_pos_gaussianNormalisation_torusMovedMinimiser`,
     `zeroCouplingFunction_comp_adField`, `zeroCouplingFunction_comp_translateBond`: the function is
@@ -169,6 +173,19 @@ theorem movedMinimiser_zero (V₀ : Data G S) :
     D.movedMinimiser hr hG 𝔱 a₀v a₁v V₀ 0 = D.stepBackground hr hG 𝔱 a₀v a₁v V₀ := by
   rw [movedMinimiser, Data.expMul_zero]
 
+/-- **At `B = 0` and the trivial base the moved minimiser is trivial**, `U(0) = U_0 = 1` (Core,
+`eq:moved-minimiser` at the trivial base `V₀ = U_0 = 1`, `def:polarisation`), for a connected
+`G`, `2L ≤ RM`, the minimal orbit of the torus, `a^v_0, a^v_1 ≥ 0`, and a rule which transports the
+trivial field trivially, such as the mean rule (`TransportRule.mean_transportsOne`):
+`DomainSeq.stepBackground_one`. -/
+theorem movedMinimiser_one_zero
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ} (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃)
+    (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v) (h𝔱 : 𝔱.TransportsOne) :
+    D.movedMinimiser hr hG 𝔱 a₀v a₁v 1 0 = 1 := by
+  rw [movedMinimiser_zero]
+  exact D.stepBackground_one hr hG 𝔱 a₀v a₁v hconn hRM H ha₀ ha₁ h𝔱
+
 end DomainSeq
 
 section Moved
@@ -193,6 +210,19 @@ theorem torusMovedMinimiser_eq (B : Fin 4 × Site (S.cellNum (n + 1)) → LieSpa
       (DomainSeq.torus S e he R (n + 1) hn).stepBackground hr hG (TransportRule.mean S hr hG)
         a₀v a₁v (Data.expLayer hG (n + 1) B) :=
   rfl
+
+/-- **`U_{n+1}(e^{i0}) = 1`** (Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0`, with
+`U_0 = id`): the moved minimiser of the torus at the trivial base is trivial at `B = 0`, for a
+connected `G`, `2L ≤ RM`, the minimal orbit of the torus and `a^v_0, a^v_1 ≥ 0`
+(`DomainSeq.movedMinimiser_one_zero` for the mean rule). -/
+theorem torusMovedMinimiser_zero
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ}
+    (H : MinimalOrbit hr (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG a₀v a₁v B₃)
+    (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v) : torusMovedMinimiser hr hG S e he R a₀v a₁v n hn 0 = 1 := by
+  rw [torusMovedMinimiser, Pi.single_zero]
+  exact DomainSeq.movedMinimiser_one_zero hr _ hG _ a₀v a₁v hconn hRM H ha₀ ha₁
+    (TransportRule.mean_transportsOne hr hG)
 
 /-- **The function `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))`** of the unit fields `B` of `T^{(n+1)}`
 ([WL] `lem:zero-coupling-family`, `eq:gaussian-normalisation`): its polarisation coefficient on a
@@ -356,6 +386,19 @@ theorem regime_neBot (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin 
   · calc 2 * K.B₃ * a ≤ 2 * K.B₃ * (i.1 / (2 * K.B₃)) :=
           mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)
       _ = i.1 := mul_div_cancel₀ _ (by positivity)
+
+/-- **`U_{n+1}(e^{i0}) = 1` on the tori of the chain** which admit the step, for a connected `G`
+(Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0` with `U_0 = id`;
+`torusMovedMinimiser_zero`): the sequences of the torus fit the numbers of the setting
+(`fitsBlock_of_admitsStep`), which gives the minimal orbit of the torus and `4L ≤ RM`. -/
+theorem chainMinimiser_zero (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) :
+    P.chainMinimiser n m 0 = 1 := by
+  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
+      le_rfl) := P.fitsBlock_of_admitsStep h _
+  exact torusMovedMinimiser_zero _ _ _ _ _ _ _ _ _ _ hconn
+    (le_trans (by omega) (MinimiserConstants.Fits.four_mul_L_le hK))
+    (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₀v_pos.le P.K.a₁v_pos.le
 
 end ZeroCouplingSetting
 

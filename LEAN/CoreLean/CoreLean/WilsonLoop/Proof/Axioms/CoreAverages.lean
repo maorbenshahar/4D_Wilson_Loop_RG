@@ -518,6 +518,12 @@ info: 'CoreLean.WilsonLoop.Scales.centre_natCast_val_mem_of_blockIdx' depends on
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.centre_natCast_val_mem_of_blockIdx
 
+/--
+info: 'CoreLean.WilsonLoop.fieldAverage_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fieldAverage_one
+
 /-! ### `Core.FieldAverageLocality` -/
 
 /--

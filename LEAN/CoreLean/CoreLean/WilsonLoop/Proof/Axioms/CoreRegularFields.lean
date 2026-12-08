@@ -176,3 +176,27 @@ info: 'CoreLean.WilsonLoop.DomainSeq.hasSmallPlaquettes_of_Ω_eq_empty' depends 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.hasSmallPlaquettes_of_Ω_eq_empty
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.extend_one_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.extend_one_one
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.action_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.action_one
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.action_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.action_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.action_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.action_one_le

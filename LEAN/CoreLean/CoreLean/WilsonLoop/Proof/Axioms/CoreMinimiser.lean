@@ -564,3 +564,11 @@ info: 'CoreLean.WilsonLoop.minimalOrbit_of_criticalIsStrictMin' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.minimalOrbit_of_criticalIsStrictMin
+
+/--
+info: 'CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.minimalOrbit_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.minimalOrbit_univ

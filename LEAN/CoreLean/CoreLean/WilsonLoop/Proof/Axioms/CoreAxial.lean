@@ -300,6 +300,18 @@ info: 'CoreLean.WilsonLoop.EqOnBondsIn.eqOnBlock' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.EqOnBondsIn.eqOnBlock
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isAxialGauge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isAxialGauge_one
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.TransportsOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.TransportsOne
+
 /-! ### `Core.AxialMinimiser` -/
 
 /--
@@ -433,6 +445,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_univ' depends on axioms
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_univ
+
+/--
+info: 'CoreLean.WilsonLoop.axialMinimiser_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.axialMinimiser_one
 
 /-! ### `Core.AxialMinimiserCovariance` -/
 
@@ -597,6 +615,18 @@ info: 'CoreLean.WilsonLoop.Scales.centre_mem_sites_parent_of_mem_regB_blockCentr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.centre_mem_sites_parent_of_mem_regB_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.ax_transport_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.ax_transport_one
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.ax_transportsOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.ax_transportsOne
 
 /-! ### `Core.DensityAxialBackground` -/
 

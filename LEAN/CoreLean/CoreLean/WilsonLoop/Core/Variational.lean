@@ -59,6 +59,10 @@ constraint set is nonempty and lies in the domain on which the averages are cont
 * `CoreLean.WilsonLoop.IsMinimal`: `def:minimal`(ii) on `W`.
 * `CoreLean.WilsonLoop.MinimiserExists`: the statement of `thm:minimiser`(i) on `W`, as a `Prop`.
 
+## Main statements
+
+* `CoreLean.WilsonLoop.isMinimal_one`: the trivial field is minimal for the trivial data.
+
 ## Implementation notes
 
 The definitions of this file are the problem on the torus-level data of `CoreLean.WilsonLoop`.
@@ -101,6 +105,11 @@ variable {G : GaugeGroup N} {S : Scales}
 /-- The datum of the layer `Γ₀` as a gauge field on the fine lattice: the background by which a
 field on a support is continued. -/
 def background (V : Data G S) : GField G S.size := (V 0).cast S.cellNum_zero
+
+/-- The background of the trivial data is the trivial field. -/
+@[simp]
+theorem background_one : (1 : Data G S).background = 1 :=
+  GField.cast_one _
 
 /-- The background `V₀` of data at a fine bond is the datum of the layer `0` at the same bond. -/
 theorem background_apply (V : Data G S) (μ : Fin 4) (x : Site S.size) :
@@ -262,6 +271,23 @@ def constraintSet (hG : G.LieInput) (α : ℝ) (V : Data G S) : Set (SupportFiel
 def IsMinimal (hG : G.LieInput) (ε₀ : ℝ) (V : Data G S) (U : SupportField G W) : Prop :=
   U ∈ constraintSet hr D W hG ε₀ V ∧
     IsMinOn SupportField.action (constraintSet hr D W hG ε₀ V) U
+
+/-- **The trivial field has the trivial data**: `M^j(1) = 1` (`fieldAverage_one`), so `1 ∈ 𝔙_W(1)`
+(Core, `def:regular-fields`(ii)). -/
+theorem one_mem_fieldsWithData : (1 : SupportField G W) ∈ fieldsWithData hr D W 1 :=
+  fun j hj _ _ _ _ ↦ by
+    rw [Data.background_one, SupportField.extend_one_one, fieldAverage_one]
+    rfl
+
+/-- **The trivial field is minimal for the trivial data** (Core, `def:minimal`(ii), the remark
+after `thm:minimiser`): for every `ε₀ ≥ 0` it lies in `𝔘_W(ε₀) ∩ 𝔙_W(1)`
+(`one_mem_regularFields`, `one_mem_fieldsWithData`) and its action `0` is the least
+(`SupportField.action_one_le`).  Upstream's form is `RetainedVariational.supportedMinimalField_one`
+(the bridge is `supportedMinimalField_toSupported_iff`, for `ε₀ ≤ c₂` and a set with upstream's
+collar). -/
+theorem isMinimal_one [NeZero N] (hG : G.LieInput) {ε₀ : ℝ} (hε₀ : 0 ≤ ε₀) :
+    IsMinimal hr D W hG ε₀ 1 1 :=
+  ⟨⟨one_mem_regularFields hε₀, one_mem_fieldsWithData hr D W⟩, fun U _ ↦ U.action_one_le⟩
 
 /-- The statement of `thm:minimiser`(i) on `W` (Core, `thm:support`), for given numbers
 `a^v_0`, `a^v_1`, `B₃`: for data which are regular on `W` with a constant `0 ≤ ε₁ ≤ a^v_1` there

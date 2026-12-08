@@ -475,6 +475,24 @@ info: 'CoreLean.WilsonLoop.Data.ofLayer_one' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Data.ofLayer_one
 
+/--
+info: 'CoreLean.WilsonLoop.Data.background_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.background_one
+
+/--
+info: 'CoreLean.WilsonLoop.one_mem_fieldsWithData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.one_mem_fieldsWithData
+
+/--
+info: 'CoreLean.WilsonLoop.isMinimal_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isMinimal_one
+
 /-! ### `Core.VariationalCovariance` -/
 
 /--

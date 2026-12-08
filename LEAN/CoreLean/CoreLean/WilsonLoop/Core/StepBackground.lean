@@ -102,6 +102,18 @@ theorem measurable_evaluationField (n : ℕ) (hn : n + 1 ≤ S.k)
   exact (measurable_averagePow G hr S.L n).comp ((GField.continuous_cast _).measurable.comp
     (SupportField.continuous_extend_prod.measurable.comp (hbg.prodMk hU)))
 
+/-- **The background of the trivial data is the trivial field** (Core, `eq:moved-minimiser` at
+`B = 0` and the trivial base, `def:polarisation`): the minimiser of the trivial data is `1`
+(`axialMinimiser_one`), continued by the trivial datum. -/
+theorem stepBackgroundField_one [NeZero N] [NeZero R]
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
+    {B₃ : ℝ} (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
+    (h𝔱 : 𝔱.TransportsOne) :
+    stepBackgroundField hr D W hG 𝔱 a₀v a₁v 1 = 1 := by
+  rw [stepBackgroundField, axialMinimiser_one hconn hRM hWL hW H ha₀ ha₁ h𝔱,
+    Data.background_one, SupportField.extend_one_one]
+
 end Evaluation
 
 end WilsonLoop

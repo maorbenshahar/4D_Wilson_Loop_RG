@@ -245,6 +245,17 @@ theorem stepCurrent_eq (V : Data G S) :
       current (S.spacing 0 : ℂ) hG (D.stepBackground hr hG 𝔱 a₀v a₁v V) :=
   rfl
 
+/-- **The background of the trivial data is the trivial configuration** (Core,
+`eq:moved-minimiser` at `B = 0` and the trivial base `U_0 = 1`, `def:polarisation`), for a rule
+which transports the trivial field trivially, such as the mean rule
+(`TransportRule.mean_transportsOne`): `stepBackgroundField_one` on the torus. -/
+theorem stepBackground_one (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ} (H : MinimalOrbit hr D univ hG a₀v a₁v B₃)
+    (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v) (h𝔱 : 𝔱.TransportsOne) :
+    D.stepBackground hr hG 𝔱 a₀v a₁v 1 = 1 := by
+  rw [stepBackground, stepBackgroundField_one hconn hRM D.containsLayerBlocks_univ
+    D.containsΩOneBonds_univ H ha₀ ha₁ h𝔱, GField.toConfig_one]
+
 /-- **The data of the form of the unit lattice of a step at the background**
 `(U_{n+1}, J(U_{n+1}))` (Core, `def:unit-form`). -/
 def stepBackgroundData (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :

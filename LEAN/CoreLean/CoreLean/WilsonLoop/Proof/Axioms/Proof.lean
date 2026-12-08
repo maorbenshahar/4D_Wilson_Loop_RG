@@ -456,6 +456,12 @@ info: 'CoreLean.WilsonLoop.averagePow_succ'' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.averagePow_succ'
 
+/--
+info: 'CoreLean.WilsonLoop.averagePow_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.averagePow_one
+
 /-! ### `Proof.LatticeInvariance` -/
 
 /--

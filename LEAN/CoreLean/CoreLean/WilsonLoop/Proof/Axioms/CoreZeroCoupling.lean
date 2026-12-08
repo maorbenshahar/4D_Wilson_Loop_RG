@@ -320,3 +320,21 @@ info: 'CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le' depends on a
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.movedMinimiser_one_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.movedMinimiser_one_zero
+
+/--
+info: 'CoreLean.WilsonLoop.torusMovedMinimiser_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusMovedMinimiser_zero
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero

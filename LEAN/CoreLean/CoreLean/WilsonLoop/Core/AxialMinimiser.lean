@@ -39,6 +39,8 @@ function of the data.
   `CoreLean.WilsonLoop.axialMinimiser_mem_regularFields`: the minimiser is minimal, in the axial
   gauge, and in `𝔘_W(B₃ ε₁)` when the data are regular with the constant `ε₁ ≤ a^v_1`.
 * `CoreLean.WilsonLoop.eq_axialMinimiser`: it is the only minimal field in the axial gauge.
+* `CoreLean.WilsonLoop.axialMinimiser_one`: the minimiser of the trivial data is the trivial field,
+  for a rule which transports the trivial field trivially (`TransportRule.TransportsOne`).
 * `CoreLean.WilsonLoop.isClosed_minimiserGraph`: the graph of the variational problem is closed.
 * `CoreLean.WilsonLoop.measurable_axialMinimiser`,
   `CoreLean.WilsonLoop.measurable_axialMinimiser_of_le`: it is a Borel function of the data.
@@ -328,6 +330,22 @@ theorem axialMinimiser_mem_regularFields [NeZero N] (hGc : IsClosed G.mats)
     exists_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hGc hconn hRM hWL hW H hε₁₀ hε₁ hV
   rw [← eq_axialMinimiser hGc hconn hRM hWL hW H (hε₁₀.trans hε₁) (hV.mono hε₁) hU hax]
   exact hUr
+
+/-- **The minimiser of the trivial data is the trivial field** (Core, `thm:minimiser`(ii) with
+`lem:axial-representative`, at `V = 1`: the base point `U_0 = 1` of `eq:moved-minimiser` at the
+trivial base): `1` is minimal for the trivial data (`isMinimal_one`) and in the axial gauge of
+every rule which transports the trivial field trivially (`DomainSeq.isAxialGauge_one`, the mean
+rule by `TransportRule.mean_transportsOne`), so it is the minimiser (`eq_axialMinimiser`). -/
+theorem axialMinimiser_one [NeZero N]
+    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
+    (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
+    (h𝔱 : 𝔱.TransportsOne) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v 1 = 1 := by
+  refine (eq_axialMinimiser G.isClosed_mats hconn hRM hWL hW H ha₁
+    ((isRegularData_one hr D W).mono ha₁) (isMinimal_one hr D W hG ha₀) ?_).symm
+  rw [DomainSeq.IsAxialGaugeOn, Data.background_one, SupportField.extend_one_one]
+  exact D.isAxialGauge_one 𝔱 hr h𝔱
 
 end Minimiser
 
