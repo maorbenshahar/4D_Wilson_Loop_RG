@@ -66,6 +66,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasurePolar
 import CoreLean.WilsonLoop.Proof.Axioms.CoreOperationBox
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundaryChange
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStages
+import CoreLean.WilsonLoop.Proof.Axioms.CoreWalks
 
 /-!
 # Axioms used by the proof files
