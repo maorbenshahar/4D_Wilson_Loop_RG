@@ -136,6 +136,34 @@ theorem cubeSupport_one_subset_four (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).I
     cubeSupport C j hj c 1 ⊆ cubeSupport C j hj c 4 :=
   cubeSupport_mono C j hj c (by norm_num)
 
+omit [CompactSpace G.carrier] in
+/-- **`□^{∼l}` lies in the cubes of `𝗋_j` touching the cube of `𝗋_j` which contains `□`**, for
+`L + l ≤ L²`: its points lie within `(L M₂ R_j a_j - 1)/2 + l M₂ R_j a_j` of the centre of `□`,
+and `(L + l) M₂ ≤ L² M₂ ≤ M` (Core, the proof of `lem:region-cascade`(ii), with `l = 2`). -/
+theorem cubeSupport_subset_unionSites_enlarge (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx)
+    {l : ℕ} (hl : C.L + l ≤ C.L ^ 2) :
+    cubeSupport C j hj c l ⊆
+      (C.r j hj).unionSites (enlarge {CubeGrid.parent (C.s j hj) (C.r j hj) c}) := by
+  intro y hy
+  rw [cubeSupport, CubeGrid.unionSites_enlargeIter_refine (C.m_side_dvd_s hj), singleton_biUnion,
+    mem_siteBox] at hy
+  have hc := mem_siteBox.1 (CubeGrid.centre_mem_sites_parent (C.s_side_dvd_r hj) c)
+  have hside : (C.s j hj).side + l * (C.m j hj).side ≤ (C.r j hj).side := by
+    have hM : C.L ^ 2 * C.M₂ ≤ C.M := by
+      rw [CubeSystem.M, CubeSystem.M₂, ← pow_add]
+      exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
+    rw [C.s_side, C.m_side, C.r_side]
+    calc C.L * C.M₂ * C.R j * C.L ^ j + l * (C.M₂ * C.R j * C.L ^ j)
+        = (C.L + l) * C.M₂ * (C.R j * C.L ^ j) := by ring
+      _ ≤ C.M * (C.R j * C.L ^ j) :=
+        Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ hl).trans hM)
+      _ = C.M * C.R j * C.L ^ j := by ring
+  rw [CubeGrid.mem_unionSites, mem_enlarge]
+  refine ⟨_, mem_singleton_self _, Near.symm (CubeGrid.near_cubeOf_iff_dinf_centre_le.2 ?_)⟩
+  refine (Blocks.dinf_triangle _ ((C.s j hj).centre c) _).trans ?_
+  have : ((C.s j hj).side - 1) / 2 ≤ (C.s j hj).side := (Nat.div_le_self _ _).trans (Nat.sub_le _ _)
+  omega
+
 /-- The data `V_□` of a cube (Core, `def:cube-minimiser`(ii)): on the lattice `T^{(i)}`,
 `i ≤ k`, the average `M^i(Q^{s*}_j V_j)` of the straight extension; `1` beyond `k`. -/
 def cubeData (j : ℕ) (hj : j ≤ C.k) (V : GField G (C.cellNum j)) : Data G C.toScales :=

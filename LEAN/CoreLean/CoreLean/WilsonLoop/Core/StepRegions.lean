@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.Label
+import CoreLean.WilsonLoop.Core.StepSetting
 
 /-!
 # The regions of a step
@@ -37,13 +38,24 @@ in (v), enter the step only through the factors `χ(D \ 𝖯; f, t) χ^c(𝖯; f
 decompositions of unity (`def:soft-test`), that is, through the measure; the regions
 are functions of the label and of the sets `𝖯`, `𝖰`, `𝖱` over which these decompositions sum.
 The one exception is the cascade of (vi), which reads the fluctuation field `A` through the
-bonds which fail the second test; this is the function `bad` of a `StepChoice`
-(`CoreLean.WilsonLoop.Cubes.cascadeStep`).
+set of the bonds `b` of `T^{(n)}` at which it fails the second test `g_n ‖A(b)‖ ≥ ϑ_n / K_m`: at
+the stage `i` the cubes touching a cube which contains an end of a failing bond of
+`𝖻^∂(Λ^{(i)})` are removed (`CubeSystem.badOf`, `CoreLean.WilsonLoop.Cubes.cascadeStep`).  The
+region `Λ_{n+1}` is therefore a function `CubeSystem.cascadeRegion` of `Ω_{n+1}`, `𝖱` and the set
+of the failing bonds, which is the field `fail` of a `StepChoice`; the set formed from a field is
+`CoreLean.WilsonLoop.failingBonds` (`Core/StepCascade.lean`).
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.Zp`, `.D₁`, `.D₂`, `.D₃`, `.gaugePoints`, `.newΩ`, `.Λ0`: the sets
-  `Z'_n`, `D₁`, `D₂`, `D₃`, `𝖯¹`, `Ω_{n+1}`, `Λ^{(0)}`.
+  `Z'_n`, `D₁`, `D₂`, `D₃`, `𝖯¹`, `Ω_{n+1}`, `Λ^{(0)}`; `.gaugePointsOff`: `𝖯¹ \ Ω_{n+1}`.
+* `CoreLean.WilsonLoop.Scales.endCubes`: the cubes of a grid which contain an end of a bond of a
+  set of bonds of `T^{(j)}`.
+* `CoreLean.WilsonLoop.CubeSystem.cascadeStart`: `Λ^{(0)}` for a region `Ω_{n+1}` and `𝖱`;
+  `CubeSystem.bondsAtBoundary`: the bonds `𝖻^∂(Λ')` of `𝖻^*(Ω_{n+1})` with an end in `Λ'^∼` and not
+  both ends in `Λ'`; `CubeSystem.badOf`: the cubes of `𝗋_{n+1}` containing an end of a failing bond
+  of `𝖻^∂(Λ')`; `CubeSystem.cascadeRegion`: the final value `Λ_{n+1}` of the cascade.  They depend
+  on the label only through `Ω_{n+1}`, as in the Core ("let `Ω_{n+1}` and `𝖱` be given").
 * `CoreLean.WilsonLoop.Label.StepChoice`: the sets `𝖯`, `𝖰`, `𝖱` of a term of the step and the
   failing bonds of its fluctuation field; `StepChoice.newΛ` and `StepChoice.newS` are `Λ_{n+1}`
   and `S_{n+1}`.
@@ -60,6 +72,8 @@ bonds which fail the second test; this is the function `bad` of a `StepChoice`
   region where the gauge is not fixed.
 * `CoreLean.WilsonLoop.Label.enlarge_subset_shrink_one`: the combinatorial part of
   `lem:region-cascade`(ii).
+* `CoreLean.WilsonLoop.CubeSystem.notMem_of_mem_bondsAtBoundary_cascadeRegion`: the last clause of
+  `lem:region-cascade`(i).
 * `CoreLean.WilsonLoop.Label.StepChoice.newΛ_subset_Λ0`, `.disjoint_newΛ_enlarge_bad`,
   `.fill_newΛ`, `.distGE_bad_newΛ`: `lem:region-cascade`(i) and (v).
 * `CoreLean.WilsonLoop.Label.step`, `CoreLean.WilsonLoop.Label.step_separated`,
@@ -68,12 +82,12 @@ bonds which fail the second test; this is the function `bad` of a `StepChoice`
   label to a label of the order `n + 1`; the step keeps separated labels separated and confined
   relic regions confined (the step part of `lem:relic-reach`(i)).
 
-## Not formalised
+## Implementation notes
 
-`lem:region-cascade`(iii), (iv) and (vi) concern the dependence of `Λ_{n+1}` on the field `A`
-and the bonds `𝖻^∂(Λ')` of the fine lattice, which are not modelled here: the function `bad` is
-arbitrary, and (iii)/(iv) are the statements that it depends on `A` only through the bonds
-outside `Λ'` and the bonds of the sets `(□'^{∼2})^*`.
+* The cascade reads the field only through the set `F` of its failing bonds, a `Finset` of bonds
+  of `T^{(n)}`; only its bonds in the sets `𝖻^∂(Λ^{(i)}) ⊆ 𝖻^*(Ω_{n+1})` matter.  The statements of
+  `lem:region-cascade`(ii)–(iv), (vi) about the dependence of `Λ_{n+1}` on the field are in
+  `Core/StepCascade.lean`.
 -/
 
 open Finset
@@ -83,6 +97,117 @@ namespace CoreLean
 namespace WilsonLoop
 
 open Cubes CubeGrid
+
+/-! ### The cubes containing the ends of bonds -/
+
+namespace Scales
+
+variable (S : Scales) (j : ℕ) (hj : j ≤ S.k) (g : CubeGrid S.size)
+
+/-- **The cubes of a grid `g` of the fine lattice which contain an end of a bond of `B`** (Core,
+`def:step-regions`(vi): "the cubes of `𝗋_{n+1}` containing an end of a bond"), a set of positive
+bonds `(μ, y)` of `T^{(j)}` from `y` to `y + e_μ`, whose ends are the centres of their cells. -/
+def endCubes (B : Finset (Fin 4 × Site (S.cellNum j))) : Finset g.Idx :=
+  B.image (fun b ↦ g.cubeOf ((S.cells j hj).centre b.2)) ∪
+    B.image fun b ↦ g.cubeOf ((S.cells j hj).centre (b.2 + unit _ b.1))
+
+variable {S j hj g}
+
+theorem mem_endCubes {B : Finset (Fin 4 × Site (S.cellNum j))} {c : g.Idx} :
+    c ∈ S.endCubes j hj g B ↔ ∃ b ∈ B, g.cubeOf ((S.cells j hj).centre b.2) = c ∨
+      g.cubeOf ((S.cells j hj).centre (b.2 + unit _ b.1)) = c := by
+  simp only [endCubes, mem_union, mem_image, ← exists_or, ← and_or_left]
+
+theorem endCubes_mono {B B' : Finset (Fin 4 × Site (S.cellNum j))} (h : B ⊆ B') :
+    S.endCubes j hj g B ⊆ S.endCubes j hj g B' :=
+  union_subset_union (image_subset_image h) (image_subset_image h)
+
+end Scales
+
+/-! ### The cascade of the fluctuation field -/
+
+namespace CubeSystem
+
+variable (C : CubeSystem) {ord : ℕ} (hk : ord < C.k) (Ω : Finset (C.r (ord + 1) hk).Idx)
+  (R : Finset (C.s (ord + 1) hk).Idx) (F : Finset (Fin 4 × Site (C.cellNum ord)))
+
+/-- **The start `Λ^{(0)} = Ω_{n+1}^{∼-2} \ 𝖱'^∼` of the cascade** (Core, `def:step-regions`(vi)),
+for a region `Ω = Ω_{n+1}` and a union `𝖱` of cubes of `𝗌_{n+1}`. -/
+def cascadeStart : Finset (C.r (ord + 1) hk).Idx :=
+  shrink 2 Ω \ enlarge (meet (C.s (ord + 1) hk) (C.r (ord + 1) hk) R)
+
+/-- **The bonds `𝖻^∂(Λ')`** (Core, `def:step-regions`(vi)) of a union `Λ'` of cubes of `𝗋_{n+1}`:
+the bonds of `𝖻^*(Ω_{n+1})` which have an end in `Λ'^∼` and do not have both ends in `Λ'`, bonds of
+`T^{(n)}` whose ends are the centres of their cells. -/
+def bondsAtBoundary (Λ' : Finset (C.r (ord + 1) hk).Idx) : Finset (Fin 4 × Site (C.cellNum ord)) :=
+  (C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω) ∩
+      C.bondsMeeting ord hk.le ((C.r (ord + 1) hk).unionSites (enlarge Λ'))) \
+    C.bondsWithin ord hk.le ((C.r (ord + 1) hk).unionSites Λ')
+
+/-- **The cubes removed by a stage of the cascade** (Core, `def:step-regions`(vi)): the cubes of
+`𝗋_{n+1}` which contain an end of a bond of `𝖻^∂(Λ')` in the set `F` of the failing bonds, the
+bonds `b` with `g_n ‖A(b)‖ ≥ ϑ_n / K_m`.  A stage keeps the cubes of `Λ'` which touch none of them
+(`CoreLean.WilsonLoop.Cubes.cascadeStep`). -/
+def badOf (Λ' : Finset (C.r (ord + 1) hk).Idx) : Finset (C.r (ord + 1) hk).Idx :=
+  C.endCubes ord hk.le (C.r (ord + 1) hk) (C.bondsAtBoundary hk Ω Λ' ∩ F)
+
+/-- **The region `Λ_{n+1}`** (Core, `def:step-regions`(vi), for given `Ω_{n+1}` and `𝖱`, as in
+`lem:region-cascade`): the final value of the cascade started at `Λ^{(0)}` (`cascadeStart`), whose
+stages remove the cubes touching a cube which contains an end of a failing bond of `𝖻^∂(Λ^{(i)})`
+(`badOf`) and fill the complements in cubes of side `100 M R_{n+1} a_{n+1}`, for the set `F` of the
+failing bonds. -/
+noncomputable def cascadeRegion : Finset (C.r (ord + 1) hk).Idx :=
+  cascadeLimit 100 (C.badOf hk Ω F) (C.cascadeStart hk Ω R)
+
+variable {C hk Ω R F}
+
+theorem cascadeStart_subset_shrink_two : C.cascadeStart hk Ω R ⊆ shrink 2 Ω := sdiff_subset
+
+theorem disjoint_cascadeStart_enlarge_meet :
+    Disjoint (C.cascadeStart hk Ω R) (enlarge (meet (C.s (ord + 1) hk) (C.r (ord + 1) hk) R)) :=
+  sdiff_disjoint
+
+theorem mem_bondsAtBoundary {Λ' : Finset (C.r (ord + 1) hk).Idx}
+    {b : Fin 4 × Site (C.cellNum ord)} :
+    b ∈ C.bondsAtBoundary hk Ω Λ' ↔
+      b ∈ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω) ∧
+        b ∈ C.bondsMeeting ord hk.le ((C.r (ord + 1) hk).unionSites (enlarge Λ')) ∧
+          b ∉ C.bondsWithin ord hk.le ((C.r (ord + 1) hk).unionSites Λ') := by
+  simp only [bondsAtBoundary, mem_sdiff, mem_inter, and_assoc]
+
+/-- The bonds of `𝖻^∂(Λ')` are bonds of `𝖻^*(Ω_{n+1})`. -/
+theorem bondsAtBoundary_subset_stepStarBonds (Λ' : Finset (C.r (ord + 1) hk).Idx) :
+    C.bondsAtBoundary hk Ω Λ' ⊆ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω) :=
+  fun _ hb ↦ (mem_bondsAtBoundary.1 hb).1
+
+/-- **A stage of the cascade reads the failing bonds only on `𝖻^∂(Λ')`.** -/
+theorem badOf_congr {F' : Finset (Fin 4 × Site (C.cellNum ord))}
+    {Λ' : Finset (C.r (ord + 1) hk).Idx}
+    (h : ∀ b ∈ C.bondsAtBoundary hk Ω Λ', b ∈ F ↔ b ∈ F') :
+    C.badOf hk Ω F Λ' = C.badOf hk Ω F' Λ' := by
+  have : C.bondsAtBoundary hk Ω Λ' ∩ F = C.bondsAtBoundary hk Ω Λ' ∩ F' := by
+    ext b
+    simp only [mem_inter]
+    exact ⟨fun hb ↦ ⟨hb.1, (h b hb.1).1 hb.2⟩, fun hb ↦ ⟨hb.1, (h b hb.1).2 hb.2⟩⟩
+  rw [badOf, badOf, this]
+
+/-- **`lem:region-cascade`(i), the last clause**: no bond of `𝖻^∂(Λ_{n+1})` fails the second
+test. -/
+theorem notMem_of_mem_bondsAtBoundary_cascadeRegion {b : Fin 4 × Site (C.cellNum ord)}
+    (hb : b ∈ C.bondsAtBoundary hk Ω (C.cascadeRegion hk Ω R F)) : b ∉ F := by
+  intro hbF
+  obtain ⟨-, hb₂, -⟩ := mem_bondsAtBoundary.1 hb
+  have key : ∀ x ∈ (C.r (ord + 1) hk).unionSites (enlarge (C.cascadeRegion hk Ω R F)),
+      (C.r (ord + 1) hk).cubeOf x ∈ C.badOf hk Ω F (C.cascadeRegion hk Ω R F) →
+        False := fun x hx hbad ↦ by
+    obtain ⟨P, hP, hPx⟩ := mem_enlarge.1 (mem_unionSites.1 hx)
+    exact Finset.disjoint_left.1 disjoint_cascadeLimit_enlarge_bad hP
+      (mem_enlarge.2 ⟨_, hbad, hPx.symm⟩)
+  rcases Scales.mem_bondsMeeting.1 hb₂ with h | h
+  · exact key _ h (Scales.mem_endCubes.2 ⟨b, mem_inter.2 ⟨hb, hbF⟩, Or.inl rfl⟩)
+  · exact key _ h (Scales.mem_endCubes.2 ⟨b, mem_inter.2 ⟨hb, hbF⟩, Or.inr rfl⟩)
+
+end CubeSystem
 
 namespace Label
 
@@ -110,6 +235,12 @@ def D₂ : Finset (C.r (ord + 1) hk).Idx :=
 def gaugePoints : Finset (C.cells (ord + 1) hk).Idx :=
   univ.filter fun y => (C.cells (ord + 1) hk).centre y ∈ (C.r (ord + 1) hk).unionSites (ℓ.D₂ hk P)
 
+/-- **The points `𝖯¹ \ Ω_{n+1}`** (Core, `def:step-weights`(i)): the points of `T^{(n+1)}` in `D₂`
+whose cells do not lie in a region `Ω` (for `Ω = Ω_{n+1}`). -/
+def gaugePointsOff (Ω : Finset (C.r (ord + 1) hk).Idx) : Finset (C.cells (ord + 1) hk).Idx :=
+  (ℓ.gaugePoints hk P).filter fun y ↦
+    (C.cells (ord + 1) hk).centre y ∉ (C.r (ord + 1) hk).unionSites Ω
+
 /-- `D₃ = D₂^{∼-1}` (Core, `def:step-regions`(iii)). -/
 def D₃ : Finset (C.r (ord + 1) hk).Idx := shrink 1 (ℓ.D₂ hk P)
 
@@ -117,9 +248,9 @@ def D₃ : Finset (C.r (ord + 1) hk).Idx := shrink 1 (ℓ.D₂ hk P)
 def newΩ : Finset (C.r (ord + 1) hk).Idx :=
   (enlargeIter 2 (meet (C.s (ord + 1) hk) (C.r (ord + 1) hk) Q) ∪ enlargeIter 3 (ℓ.D₂ hk P)ᶜ)ᶜ
 
-/-- `Λ^{(0)} = Ω_{n+1}^{∼-2} \ 𝖱'^∼` (Core, `def:step-regions`(vi)). -/
-def Λ0 : Finset (C.r (ord + 1) hk).Idx :=
-  shrink 2 (ℓ.newΩ hk P Q) \ enlarge (meet (C.s (ord + 1) hk) (C.r (ord + 1) hk) R)
+/-- `Λ^{(0)} = Ω_{n+1}^{∼-2} \ 𝖱'^∼` (Core, `def:step-regions`(vi)), `CubeSystem.cascadeStart` at
+the region `Ω_{n+1}` of `𝖯`, `𝖰`. -/
+def Λ0 : Finset (C.r (ord + 1) hk).Idx := C.cascadeStart hk (ℓ.newΩ hk P Q) R
 
 /-! ### The inclusions -/
 
@@ -142,14 +273,15 @@ theorem newΩ_subset_D₂ : ℓ.newΩ hk P Q ⊆ ℓ.D₂ hk P :=
 theorem newΩ_subset_D₁ : ℓ.newΩ hk P Q ⊆ ℓ.D₁ hk :=
   (ℓ.newΩ_subset_D₂ hk).trans (ℓ.D₂_subset_D₁ hk)
 
-theorem Λ0_subset_shrink_two : ℓ.Λ0 hk P Q R ⊆ shrink 2 (ℓ.newΩ hk P Q) := sdiff_subset
+theorem Λ0_subset_shrink_two : ℓ.Λ0 hk P Q R ⊆ shrink 2 (ℓ.newΩ hk P Q) :=
+  CubeSystem.cascadeStart_subset_shrink_two
 
 theorem Λ0_subset_newΩ : ℓ.Λ0 hk P Q R ⊆ ℓ.newΩ hk P Q :=
   (ℓ.Λ0_subset_shrink_two hk).trans (shrink_subset 2 _)
 
 theorem disjoint_Λ0_enlarge_meet :
     Disjoint (ℓ.Λ0 hk P Q R) (enlarge (meet (C.s (ord + 1) hk) (C.r (ord + 1) hk) R)) :=
-  sdiff_disjoint
+  CubeSystem.disjoint_cascadeStart_enlarge_meet
 
 /-- The combinatorial part of `lem:region-cascade`(ii): a cube of `𝗋_{n+1}` which touches a
 cube of a union `Λ'` of cubes in `Ω_{n+1}^{∼-2}` lies in `Ω_{n+1}^{∼-1}`. -/
@@ -241,9 +373,14 @@ end Regions
 
 /-- The data which determine the regions of a term of the step `n + 1`: the unions `𝖯`, `𝖰`,
 `𝖱` of cubes of `𝗌_{n+1}` in `D₁`, `D₃` and `Ω_{n+1}^{∼-1}` over which the decompositions of
-(i), (iii) and (v) sum, and, for the cascade of (vi), the cubes `bad Λ'` of `𝗋_{n+1}` which
-contain an end of a bond of `𝖻^∂(Λ')` at which the fluctuation field fails the second test
-`g_n ‖A(b)‖ < ϑ_n / K_m`. -/
+(i), (iii) and (v) sum, and, for the cascade of (vi), the set of the bonds of `T^{(n)}` at which
+the fluctuation field fails the second test, `g_n ‖A(b)‖ ≥ ϑ_n / K_m`
+(`CoreLean.WilsonLoop.failingBonds`).
+
+The cascade reads `fail` only on the sets `𝖻^∂(Λ^{(i)})` of its stages, so that distinct choices
+give the same label (`CubeSystem.badOf_congr`): the map from choices to labels is many-to-one.  A
+sum over the terms of a step runs over the regions `Λ_{n+1}` (`CubeSystem.regionIndicator`,
+`1 = Σ_Λ 𝟏_Λ`), never over `StepChoice`. -/
 structure StepChoice where
   /-- The cubes where the plaquette test (i) fails. -/
   P : Finset (C.s (ord + 1) hk).Idx
@@ -251,9 +388,10 @@ structure StepChoice where
   Q : Finset (C.s (ord + 1) hk).Idx
   /-- The cubes where the test (v) of the fluctuation field fails. -/
   R : Finset (C.s (ord + 1) hk).Idx
-  /-- The cubes containing an end of a failing bond of `𝖻^∂(Λ')`, a function of `Λ'` and of the
-  fluctuation field. -/
-  bad : Finset (C.r (ord + 1) hk).Idx → Finset (C.r (ord + 1) hk).Idx
+  /-- The bonds of `T^{(n)}` at which the fluctuation field fails the second test of (vi).  The
+  cascade reads them on the sets `𝖻^∂(Λ^{(i)})` only: the bonds of `fail` off these sets are not
+  read, and choices which differ there form the same label. -/
+  fail : Finset (Fin 4 × Site (C.cellNum ord))
   P_subset : P ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (ℓ.D₁ hk)
   Q_subset : Q ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (ℓ.D₃ hk P)
   R_subset : R ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 (ℓ.newΩ hk P Q))
@@ -262,10 +400,18 @@ namespace StepChoice
 
 variable {ℓ hk} (σ : ℓ.StepChoice hk)
 
+/-- The cubes removed by a stage of the cascade of the term (`CubeSystem.badOf`). -/
+def bad : Finset (C.r (ord + 1) hk).Idx → Finset (C.r (ord + 1) hk).Idx :=
+  C.badOf hk (ℓ.newΩ hk σ.P σ.Q) σ.fail
+
 /-- `Λ_{n+1}`: the final value of the cascade started at `Λ^{(0)}`, with the filling of the cubes
-of complements in cubes of side `100 M R_{n+1} a_{n+1}` (Core, `def:step-regions`(vi)). -/
+of complements in cubes of side `100 M R_{n+1} a_{n+1}` (Core, `def:step-regions`(vi);
+`CubeSystem.cascadeRegion`). -/
 noncomputable def newΛ : Finset (C.r (ord + 1) hk).Idx :=
-  cascadeLimit 100 σ.bad (ℓ.Λ0 hk σ.P σ.Q σ.R)
+  C.cascadeRegion hk (ℓ.newΩ hk σ.P σ.Q) σ.R σ.fail
+
+/-- `Λ_{n+1}` is the final value of the cascade of the term, started at `Λ^{(0)}`. -/
+theorem newΛ_eq_cascadeLimit : σ.newΛ = cascadeLimit 100 σ.bad (ℓ.Λ0 hk σ.P σ.Q σ.R) := rfl
 
 /-- `S_{n+1} = (Ω_{n+1} \ Ω_{n+1}^{∼-1}) ∪ 𝖱` (Core, `eq:new-s`), as a set of sites. -/
 def newS : Finset (Site C.size) :=

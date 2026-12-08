@@ -295,6 +295,13 @@ theorem dinf_centre_le {x : Site n} {c : g.Idx} {r : ℕ}
     rw [centre, cd_sub_blockCtr_le_iff g.side_mul_num g.odd_side]
     exact h μ
 
+/-- The cube of a site lies within the index distance `r` of the cube `c` iff the site lies within
+the `ℓ^∞`-distance `(s - 1) / 2 + s r` of the centre of `c`, `s` the side of the grid. -/
+theorem near_cubeOf_iff_dinf_centre_le {x : Site n} {c : g.Idx} {r : ℕ} :
+    Cubes.Near r (g.cubeOf x) c ↔ dinf x (g.centre c) ≤ (g.side - 1) / 2 + g.side * r := by
+  refine ⟨fun h ↦ dinf_centre_le (Cubes.near_iff.1 h), fun h ↦ Cubes.near_iff.2 fun μ ↦ ?_⟩
+  exact (cd_sub_blockCtr_le_iff g.side_mul_num g.odd_side (x μ) (c μ) r).1 (dinf_le_iff.1 h μ)
+
 /-- A cube of side `s` lies in the `ℓ^∞`-ball of radius `(s - 1) / 2` about its centre. -/
 theorem sites_subset_siteBox (c : g.Idx) : g.sites c ⊆ siteBox (g.centre c) ((g.side - 1) / 2) :=
   fun x hx ↦ mem_siteBox.2 <| by
