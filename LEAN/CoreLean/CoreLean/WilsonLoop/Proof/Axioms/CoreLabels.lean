@@ -364,6 +364,24 @@ info: 'CoreLean.WilsonLoop.Label.Formation.hasHistory_step_iff_afterStep' depend
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.Formation.hasHistory_step_iff_afterStep
 
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.stepReferenceField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.stepReferenceField
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.stepReferenceField_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.stepReferenceField_congr
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.deviation_of_test_ne_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.deviation_of_test_ne_top
+
 /-! ### `Core.Label` -/
 
 /--
@@ -415,6 +433,18 @@ info: 'CoreLean.WilsonLoop.measurable_localDeviationProduct' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.measurable_localDeviationProduct
+
+/--
+info: 'CoreLean.WilsonLoop.bondDeviation_fluctuatedField_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondDeviation_fluctuatedField_le
+
+/--
+info: 'CoreLean.WilsonLoop.localDeviationTest_eq_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.localDeviationTest_eq_sup
 
 /-! ### `Core.RLabel` -/
 

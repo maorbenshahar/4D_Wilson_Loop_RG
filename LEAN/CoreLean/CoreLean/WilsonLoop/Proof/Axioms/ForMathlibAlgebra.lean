@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
+import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
@@ -481,6 +482,20 @@ info: 'SetRel.preimage_eq_image_fst' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms SetRel.preimage_eq_image_fst
+
+/-! ### `ForMathlib.Data.Finset.Lattice.Fold` -/
+
+/--
+info: 'Finset.sup_sup_le_sup_sup_of_forall_eq_or_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.sup_sup_le_sup_sup_of_forall_eq_or_le
+
+/--
+info: 'Finset.sup_sup_eq_sup_sup_of_forall_eq_or_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.sup_sup_eq_sup_sup_of_forall_eq_or_le
 
 /-! ### `ForMathlib.Data.Int.Div` -/
 

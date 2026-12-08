@@ -652,6 +652,18 @@ info: 'CoreLean.GaugeGroup.LieSpace.continuous_expChartAt₂' depends on axioms:
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.continuous_expChartAt₂
 
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.norm_expChart_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.norm_expChart_sub_one_le
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.continuous_norm_val_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.continuous_norm_val_apply
+
 /-! ### `GaugeGroup.LieSubspace` -/
 
 /--

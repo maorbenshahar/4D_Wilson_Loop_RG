@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
+import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Topology.MetricSpace.Lipschitz
 
@@ -38,6 +39,8 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
 * `CoreLean.WilsonLoop.softChi_antitone`, `CoreLean.WilsonLoop.continuous_softChi`,
   `CoreLean.WilsonLoop.lipschitzWith_softChi_coe`: `χ̄` is nonincreasing and continuous, and it
   is Lipschitz continuous with the constant `1 / κ_s` on the finite arguments.
+* `CoreLean.WilsonLoop.softChi_sup_div_eq_of_forall`: `χ̄(sup f / t) = χ̄(sup g / t)` when at
+  each index `f` and `g` agree or are both at most `t`.
 * `CoreLean.WilsonLoop.sum_powerset_sharpTerm`: the sharp decomposition of unity
   [WL] `eq:sharp-decomposition`.
 * `CoreLean.WilsonLoop.sum_powerset_softTerm`, `CoreLean.WilsonLoop.softTerm_mem_Icc`:
@@ -291,6 +294,31 @@ theorem continuous_softChi (hκ : 0 < κ) : Continuous (softChi κ) := by
       exact softChi_of_ne_top κ hy
     exact ((continuous_softChiReal κ).continuousAt.comp (ENNReal.continuousAt_toReal hx)).congr
       h.symm
+
+/-- **`χ̄(x/t)` depends only on `max x t`**: two values which agree above the threshold have the
+same soft test value, `χ̄` being one on `[0, 1]` (Core, the proof of
+`prop:boundary-change`(iii)). -/
+theorem softChi_div_eq_of_max_eq (hκ : 0 < κ) {t : ℝ≥0∞} (h : max x t = max y t) :
+    softChi κ (x / t) = softChi κ (y / t) := by
+  have hle : ∀ {z : ℝ≥0∞}, z ≤ t → softChi κ (z / t) = 1 := fun hz ↦
+    softChi_eq_one hκ (ENNReal.div_le_of_le_mul (by rwa [one_mul]))
+  rcases le_total x t with hx | hx
+  · rw [max_eq_right hx, eq_comm, max_eq_right_iff] at h
+    rw [hle hx, hle h]
+  · rcases le_total y t with hy | hy
+    · rw [max_eq_right hy, max_eq_right_iff] at h
+      rw [hle h, hle hy]
+    · rw [max_eq_left hx, max_eq_left hy] at h
+      rw [h]
+
+/-- **The soft test values of two suprema which agree above the threshold**: if at every index
+the two quantities are equal or both at most `t`, then `χ̄(sup f / t) = χ̄(sup g / t)` (Core, the
+proof of `prop:boundary-change`(iii): "if the largest of the equal ones exceeds `2ϑ_n`, both
+suprema equal it; otherwise both are at most `2ϑ_n`, where `χ̄` equals one"). -/
+theorem softChi_sup_div_eq_of_forall {ι : Type*} (hκ : 0 < κ) {s : Finset ι}
+    {f g : ι → ℝ≥0∞} {t : ℝ≥0∞} (h : ∀ i ∈ s, f i = g i ∨ f i ≤ t ∧ g i ≤ t) :
+    softChi κ (s.sup f / t) = softChi κ (s.sup g / t) :=
+  softChi_div_eq_of_max_eq hκ (Finset.sup_sup_eq_sup_sup_of_forall_eq_or_le h)
 
 end ENNReal
 

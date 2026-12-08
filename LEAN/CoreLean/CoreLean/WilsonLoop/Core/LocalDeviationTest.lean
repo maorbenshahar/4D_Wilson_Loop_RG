@@ -26,6 +26,9 @@ Drafts/BALABAN_CORE.tex`) replaces the test `f'_{□'}` of the deviation of `V_n
 ## Main statements
 
 * `CoreLean.WilsonLoop.continuous_fluctuatedField`: `e^{i g A} V` is continuous in `(A, V)`.
+* `CoreLean.WilsonLoop.bondDeviation_fluctuatedField_le`: the deviation of `e^{i g A} V` from
+  `V` at a bond is at most `|g| ‖A(b)‖`, by `‖e^{iX} - 1‖ ≤ ‖X‖`
+  (`GaugeGroup.LieSpace.norm_expChart_sub_one_le`).
 * `CoreLean.WilsonLoop.measurable_localDeviationTest`,
   `CoreLean.WilsonLoop.measurable_localDeviationProduct`: the local test and its characteristic
   function are Borel functions of the fluctuation, the field `V^{(n)}_𝖸` and the reference fields.
@@ -90,6 +93,17 @@ theorem continuous_fluctuatedField {m : ℕ} (g : ℝ) :
   have h := continuous_expChartAt₂.comp (hV.prodMk (continuous_fst.const_smul g))
   exact continuous_pi fun μ ↦ continuous_pi fun x ↦ (continuous_apply (μ, x)).comp h
 
+open scoped Matrix.Norms.L2Operator in
+/-- **The deviation of `e^{i g A} V` from `V`** at a bond is `‖e^{i g A(b)} - 1‖ ≤ |g| ‖A(b)‖`. -/
+theorem bondDeviation_fluctuatedField_le {m : ℕ} (g : ℝ) (A : Fin 4 × Site m → LieSpace hG)
+    (V : GField G m) (b : Fin 4 × Site m) :
+    bondDeviation (fluctuatedField g A V) V b ≤ ENNReal.ofReal (|g| * ‖val (A b)‖) := by
+  have e : fluctuatedField g A V b.1 b.2 * (V b.1 b.2)⁻¹ = expChart (g • A b) := by
+    rw [fluctuatedField_apply, mul_inv_cancel_right]
+  rw [bondDeviation, e, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
+  refine ENNReal.ofReal_le_ofReal ((LieSpace.norm_expChart_sub_one_le _).trans_eq ?_)
+  rw [map_smul, norm_smul, Real.norm_eq_abs]
+
 variable {C : CubeSystem} {n : ℕ}
 
 variable (hk : n < C.k) in
@@ -103,6 +117,15 @@ def localDeviationTest (g : ℝ) (A : Fin 4 × Site (C.cellNum n) → LieSpace h
     (VY : GField G (C.cellNum n)) (Vref : (C.s (n + 1) hk).Idx → GField G (C.cellNum n))
     (c : (C.s (n + 1) hk).Idx) : ℝ≥0∞ :=
   cubeDeviation n hk c (fluctuatedField g A VY) (Vref c)
+
+/-- The local test `f'^{loc}_{□'}` is the largest deviation of `e^{i g A} V^{(n)}_𝖸` from the
+reference field on the bonds `(□'^{∼2})^*`. -/
+theorem localDeviationTest_eq_sup {hk : n < C.k} (g : ℝ)
+    (A : Fin 4 × Site (C.cellNum n) → LieSpace hG) (VY : GField G (C.cellNum n))
+    (Vref : (C.s (n + 1) hk).Idx → GField G (C.cellNum n)) (c : (C.s (n + 1) hk).Idx) :
+    localDeviationTest hk g A VY Vref c =
+      (deviationBonds n hk c).sup (bondDeviation (fluctuatedField g A VY) (Vref c)) :=
+  rfl
 
 variable (hk : n < C.k) in
 /-- **`χ'^{loc}_n(X) = χ(X; f'^{loc}, 2ϑ_n)`** (Core, `def:boundary-field`(v)): the product of the

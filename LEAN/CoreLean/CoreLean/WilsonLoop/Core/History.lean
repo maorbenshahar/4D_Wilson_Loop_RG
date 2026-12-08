@@ -245,6 +245,30 @@ def deviation (n : ℕ) (hk : n < C.k) (c : (C.s (n + 1) hk).Idx) (V : GField G 
     ℝ≥0∞ :=
   H.cubeTest.deviationTest H.𝔱 n hk c V
 
+/-- **The reference field `V^{(n)}_{□'}` of the deviation test of a cube** `□'` of `𝗌_{n+1}` at a
+gauge field `V_n` of `T^{(n)}` (`eq:deviation-test`): the reference field of the cube at the
+average `M(V_n)`. -/
+def stepReferenceField (n : ℕ) (hk : n < C.k) (c : (C.s (n + 1) hk).Idx)
+    (V : GField G (C.cellNum n)) : GField G (C.cellNum n) :=
+  H.cubeTest.cubeReferenceField H.𝔱 n hk c (stepAverage C.toScales H.cubeTest.hr n hk V)
+
+/-- The reference field of a cube depends on the field `V_n` through its average only. -/
+theorem stepReferenceField_congr {n : ℕ} {hk : n < C.k} (c : (C.s (n + 1) hk).Idx)
+    {V V' : GField G (C.cellNum n)}
+    (h : stepAverage C.toScales H.cubeTest.hr n hk V =
+      stepAverage C.toScales H.cubeTest.hr n hk V') :
+    H.stepReferenceField n hk c V = H.stepReferenceField n hk c V' := by
+  rw [stepReferenceField, h, stepReferenceField]
+
+/-- Where the plaquette test of the cube passes, the deviation test is the largest deviation of
+`V_n` from the reference field `V^{(n)}_{□'}` on the bonds `(□'^{∼2})^*`. -/
+theorem deviation_of_test_ne_top {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Idx}
+    {V : GField G (C.cellNum n)}
+    (h : H.cubeTest.test (n + 1) hk c (stepAverage C.toScales H.cubeTest.hr n hk V) ≠ ⊤) :
+    H.deviation n hk c V =
+      (deviationBonds n hk c).sup (bondDeviation V (H.stepReferenceField n hk c V)) :=
+  CubeTestParams.deviationTest_of_test_ne_top h
+
 /-- **The deviation tests of a step** (Core, `def:step-regions`(iii)): the product over the cubes
 `□'` of `𝗌_{n+1}` in `X` of `χ̄(f'_{□'}(V_n) / 2ϑ_n)`. -/
 def deviationTestProduct (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))

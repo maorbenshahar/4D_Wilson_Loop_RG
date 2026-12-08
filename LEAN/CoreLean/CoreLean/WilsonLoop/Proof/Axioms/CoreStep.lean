@@ -660,3 +660,15 @@ info: 'CoreLean.WilsonLoop.sharpFailProduct_mem_Icc' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.sharpFailProduct_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.softChi_div_eq_of_max_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softChi_div_eq_of_max_eq
+
+/--
+info: 'CoreLean.WilsonLoop.softChi_sup_div_eq_of_forall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softChi_sup_div_eq_of_forall

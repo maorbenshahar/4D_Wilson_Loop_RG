@@ -4,6 +4,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.OpNorm
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.Lattice
 
@@ -51,6 +52,8 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
   `‖A‖_op ≤ √N |A|`.
 * `CoreLean.GaugeGroup.LieSpace.logChart_expChart`, `LieSpace.injOn_expChart`: the exponential
   chart is injective on the ball `‖X‖ < π` (Core, `lem:logarithm`(i), `lem:haar-density`).
+* `CoreLean.GaugeGroup.LieSpace.norm_expChart_sub_one_le`: `‖e^{iX} - 1‖ ≤ ‖X‖` in the operator
+  norm (Core, the proof of `prop:boundary-change`(iii)).
 * `CoreLean.GaugeGroup.LieSpace.compress_comp_of_mapsTo`, `compress_sub`, ...: `compress` is
   linear, and multiplicative on the maps which preserve `𝔤`;
   `LieSpace.hasFDerivAt_proj_comp`: a derivative of a map of `M_N(ℂ)`, read on `𝔤`, is its
@@ -311,6 +314,13 @@ theorem norm_val_le (X : LieSpace hG) : ‖val X‖ ≤ Real.sqrt N * ‖X‖ :=
 /-- The inclusion `𝔤 → M_N(ℂ)` is continuous. -/
 theorem continuous_val : Continuous (val (hG := hG)) := LinearMap.continuous_of_finiteDimensional _
 
+open scoped Matrix.Norms.L2Operator in
+/-- The operator norm `‖A(b)‖` of the value at `b` of a function `A` into `𝔤` is continuous in
+`A`. -/
+theorem continuous_norm_val_apply {β : Type*} (b : β) :
+    Continuous fun A : β → LieSpace hG ↦ ‖val (A b)‖ :=
+  (continuous_val.comp (continuous_apply b)).norm
+
 /-! ### The exponential chart -/
 
 theorem expU_mem (X : LieSpace hG) : expU (Complex.I • val X) ∈ G.carrier :=
@@ -367,6 +377,18 @@ open scoped Matrix.Norms.L2Operator in
 theorem injOn_expChart : Set.InjOn (expChart (hG := hG)) {X | ‖val X‖ < Real.pi} :=
   fun X hX Y hY h ↦ by
     rw [← logChart_expChart hX, ← logChart_expChart (X := Y) hY, h]
+
+open scoped Matrix.Norms.L2Operator in
+/-- **`‖e^{iX} - 1‖ ≤ ‖X‖`** in the operator norm, for `X ∈ 𝔤` (Core, the proof of
+`prop:boundary-change`(iii)): `iX` is skew-adjoint
+(`NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint`). -/
+theorem norm_expChart_sub_one_le (X : LieSpace hG) :
+    ‖(((expChart X : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤
+      ‖val X‖ := by
+  rw [coe_expChart, expU_val]
+  refine (NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint
+    (Complex.I_smul_mem_skewAdjoint_iff_isSelfAdjoint.2 (isHermitian_val X))).trans_eq ?_
+  rw [norm_smul, Complex.norm_I, one_mul]
 
 /-! ### The exponential chart of the gauge fields on a finite set -/
 

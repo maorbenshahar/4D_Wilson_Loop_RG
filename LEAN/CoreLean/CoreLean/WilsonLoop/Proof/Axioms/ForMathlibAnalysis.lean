@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
@@ -265,6 +266,116 @@ info: 'fderiv_fderiv_apply_mem_of_eventually_ofReal_smul_mem' depends on axioms:
 -/
 #guard_msgs in
 #print axioms fderiv_fderiv_apply_mem_of_eventually_ofReal_smul_mem
+
+/-! ### `ForMathlib.Analysis.Calculus.DiffeomorphOn` -/
+
+/--
+info: 'IsDiffeomorphOn.mapsTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.mapsTo
+
+/--
+info: 'IsDiffeomorphOn.surjOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.surjOn
+
+/--
+info: 'IsDiffeomorphOn.bijOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.bijOn
+
+/--
+info: 'IsDiffeomorphOn.hasFDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.hasFDerivAt
+
+/--
+info: 'IsDiffeomorphOn.hasFDerivWithinAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.hasFDerivWithinAt
+
+/--
+info: 'IsDiffeomorphOn.of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.of_le
+
+/--
+info: 'IsDiffeomorphOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn
+
+/--
+info: 'IsDiffeomorphOn.hasStrictFDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.hasStrictFDerivAt
+
+/--
+info: 'IsDiffeomorphOn.map_nhds_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.map_nhds_eq
+
+/--
+info: 'IsDiffeomorphOn.isOpen_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.isOpen_image
+
+/--
+info: 'IsDiffeomorphOn.isOpen_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.isOpen_target
+
+/--
+info: 'IsDiffeomorphOn.toOpenPartialHomeomorph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.toOpenPartialHomeomorph
+
+/--
+info: 'IsDiffeomorphOn.coe_toOpenPartialHomeomorph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.coe_toOpenPartialHomeomorph
+
+/--
+info: 'IsDiffeomorphOn.toOpenPartialHomeomorph_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.toOpenPartialHomeomorph_source
+
+/--
+info: 'IsDiffeomorphOn.toOpenPartialHomeomorph_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.toOpenPartialHomeomorph_target
+
+/--
+info: 'IsDiffeomorphOn.hasFDerivAt_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.hasFDerivAt_symm
+
+/--
+info: 'IsDiffeomorphOn.contDiffOn_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.contDiffOn_symm
+
+/--
+info: 'IsDiffeomorphOn.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsDiffeomorphOn.symm
 
 /-! ### `ForMathlib.Analysis.Calculus.FDeriv.Analytic` -/
 
