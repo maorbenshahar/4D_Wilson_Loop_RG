@@ -61,6 +61,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreActivities
 import CoreLean.WilsonLoop.Proof.Axioms.CoreOldTests
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasurePolar
 import CoreLean.WilsonLoop.Proof.Axioms.CoreOperationBox
+import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundaryChange
 
 /-!
 # Axioms used by the proof files
@@ -147,6 +148,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
   a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
   `lem:boundary-covariance`, `def:other-terms`(ii));
+* `Proof/Axioms/CoreBoundaryChange.lean`: the change of variables near the boundary of the new
+  region (`def:boundary-field`(iv), the elementary parts of `prop:boundary-change`);
 * `Proof/Axioms/CoreRetainedOperators.lean`: upstream's retained layer inverse and Dirichlet
   operators on the torus as its concrete operators (`def:landau-operators`), and its form of the
   unit lattice on the torus in the concrete operators (`def:unit-form`);
