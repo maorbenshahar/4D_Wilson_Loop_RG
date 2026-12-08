@@ -1,9 +1,10 @@
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.AffineMap
 import Mathlib.Analysis.Normed.Affine.AddTorsor
 
 /-!
-# First-order Taylor estimate for a map with a Lipschitz derivative
+# First-order Taylor estimate for a map with a Lipschitz derivative; second differences
 
 If the derivative `f'` of `f` is `K`-Lipschitz on a convex set `s`, the first-order Taylor remainder
 of `f` is quadratic: `‖f y - f x - f' x (y - x)‖ ≤ K / 2 ‖y - x‖²` for `x, y ∈ s`
@@ -12,6 +13,13 @@ on `ℝ`).  Along the segment `t ↦ x + t (y - x)`, the remainder `ψ t` has de
 `(f' (x + t (y - x)) - f' x) (y - x)`, of norm at most `K t ‖y - x‖²`; the fencing theorem
 `image_norm_le_of_norm_deriv_right_le_deriv_boundary` with the boundary `K t² ‖y - x‖² / 2`
 bounds `ψ 1`.
+
+Applied at `x + h` and at `x - h`, where the linear terms cancel, it bounds the central second
+difference: `‖f (x + h) + f (x - h) - 2 f x‖ ≤ K ‖h‖²`
+(`Convex.norm_secondCentralDiff_le_of_lipschitzOnWith`), and `≤ C ‖h‖²` when the second
+derivative is bounded by `C` (`Convex.norm_secondCentralDiff_le_of_norm_fderiv_fderiv_le`).
+This is the estimate `|Δ²F| ≤ 2|ξ|² sup|D²F|` of the Balaban supplement (proof of
+`lem:infrared`, "Bounds on N"), with the better constant `1` in place of `2`.
 
 A Mathlib candidate, for `Mathlib/Analysis/Calculus/MeanValue.lean`, next to
 `Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le'`.
@@ -63,3 +71,40 @@ theorem Convex.norm_image_sub_sub_le_of_lipschitzOnWith {f : E → G} {f' : E �
     (fun t ht ↦ (hD t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem ht))
     (by simp [ψ, g]) hB hbound (right_mem_Icc.2 zero_le_one)
   simpa [ψ, g, sq] using h
+
+/-- **The central second difference of a map with a Lipschitz derivative**: if `f` has
+derivative `f'` on a convex set `s` containing `x + h` and `x - h`, and `f'` is `K`-Lipschitz on
+`s`, then `‖f (x + h) + f (x - h) - 2 f x‖ ≤ K ‖h‖²`. -/
+theorem Convex.norm_secondCentralDiff_le_of_lipschitzOnWith {f : E → G} {f' : E → E →L[𝕜] G}
+    {K : NNReal} {s : Set E} (hs : Convex ℝ s) (hf : ∀ z ∈ s, HasFDerivWithinAt f (f' z) s z)
+    (hf' : LipschitzOnWith K f' s) {x h : E} (hp : x + h ∈ s) (hm : x - h ∈ s) :
+    ‖secondCentralDiff h f x‖ ≤ K * ‖h‖ ^ 2 := by
+  have hx : x ∈ s := by
+    convert hs hp hm (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      (by norm_num) using 1
+    module
+  have hdecomp : secondCentralDiff h f x =
+      (f (x + h) - f x - f' x h) + (f (x - h) - f x - f' x (-h)) := by
+    rw [secondCentralDiff, map_neg, two_nsmul]
+    abel
+  have h₁ := hs.norm_image_sub_sub_le_of_lipschitzOnWith hf hf' hx hp
+  have h₂ := hs.norm_image_sub_sub_le_of_lipschitzOnWith hf hf' hx hm
+  rw [add_sub_cancel_left] at h₁
+  rw [sub_sub_cancel_left, norm_neg] at h₂
+  rw [hdecomp]
+  linarith [norm_add_le (f (x + h) - f x - f' x h) (f (x - h) - f x - f' x (-h))]
+
+/-- **The central second difference of a map with a bounded second derivative**: if `f` is twice
+differentiable on a convex set `s` containing `x + h` and `x - h`, with
+`‖D²f‖ ≤ C` on `s`, then `‖f (x + h) + f (x - h) - 2 f x‖ ≤ C ‖h‖²`. -/
+theorem Convex.norm_secondCentralDiff_le_of_norm_fderiv_fderiv_le {f : E → G} {s : Set E}
+    {C : ℝ} (hs : Convex ℝ s) (hf : ∀ z ∈ s, DifferentiableAt 𝕜 f z)
+    (hf' : ∀ z ∈ s, DifferentiableAt 𝕜 (fderiv 𝕜 f) z)
+    (bound : ∀ z ∈ s, ‖fderiv 𝕜 (fderiv 𝕜 f) z‖ ≤ C) {x h : E} (hp : x + h ∈ s)
+    (hm : x - h ∈ s) : ‖secondCentralDiff h f x‖ ≤ C * ‖h‖ ^ 2 := by
+  let : RCLike 𝕜 := IsRCLikeNormedField.rclike 𝕜
+  have hC : 0 ≤ C := (norm_nonneg _).trans (bound _ hp)
+  have hL : LipschitzOnWith ⟨C, hC⟩ (fderiv 𝕜 f) s :=
+    hs.lipschitzOnWith_of_nnNorm_fderiv_le hf' fun z hz ↦ bound z hz
+  exact hs.norm_secondCentralDiff_le_of_lipschitzOnWith
+    (fun z hz ↦ (hf z hz).hasFDerivAt.hasFDerivWithinAt) hL hp hm

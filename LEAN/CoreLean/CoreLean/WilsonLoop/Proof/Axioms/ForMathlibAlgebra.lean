@@ -129,6 +129,36 @@ info: 'secondCentralDiff_finsetSum' depends on axioms: [propext, Classical.choic
 #guard_msgs in
 #print axioms secondCentralDiff_finsetSum
 
+/--
+info: 'secondCentralDiff_eq_fwdDiff_add_fwdDiff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms secondCentralDiff_eq_fwdDiff_add_fwdDiff
+
+/--
+info: 'secondCentralDiff_smul' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms secondCentralDiff_smul
+
+/--
+info: 'secondCentralDiff_mul' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms secondCentralDiff_mul
+
+/--
+info: 'fwdDiff_inv_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms fwdDiff_inv_apply
+
+/--
+info: 'secondCentralDiff_inv_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms secondCentralDiff_inv_apply
+
 /-! ### `ForMathlib.Algebra.GroupWithZero.Units.Basic` -/
 
 /--

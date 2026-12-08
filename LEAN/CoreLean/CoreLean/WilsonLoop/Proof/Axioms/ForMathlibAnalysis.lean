@@ -427,6 +427,18 @@ info: 'Convex.norm_image_sub_sub_le_of_lipschitzOnWith' depends on axioms: [prop
 #guard_msgs in
 #print axioms Convex.norm_image_sub_sub_le_of_lipschitzOnWith
 
+/--
+info: 'Convex.norm_secondCentralDiff_le_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Convex.norm_secondCentralDiff_le_of_lipschitzOnWith
+
+/--
+info: 'Convex.norm_secondCentralDiff_le_of_norm_fderiv_fderiv_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Convex.norm_secondCentralDiff_le_of_norm_fderiv_fderiv_le
+
 /-! ### `ForMathlib.Analysis.Calculus.TaylorIntegral` -/
 
 /--
