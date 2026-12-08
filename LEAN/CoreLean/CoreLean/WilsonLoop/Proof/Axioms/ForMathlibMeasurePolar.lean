@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
@@ -172,6 +173,185 @@ info: 'MeasureTheory.integrableOn_preimage_norm_of_continuousOn' depends on axio
 -/
 #guard_msgs in
 #print axioms MeasureTheory.integrableOn_preimage_norm_of_continuousOn
+
+/-! ### `ForMathlib.MeasureTheory.Integral.SphereMoments` -/
+
+/--
+info: 'MeasureTheory.integral_inner_pow_toSphere_of_norm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_pow_toSphere_of_norm_eq
+
+/--
+info: 'MeasureTheory.integral_inner_pow_toSphere_eq_norm_pow_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_pow_toSphere_eq_norm_pow_mul
+
+/--
+info: 'MeasureTheory.integral_inner_pow_toSphere_of_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_pow_toSphere_of_odd
+
+/--
+info: 'MeasureTheory.integral_inner_sq_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_sq_toSphere
+
+/--
+info: 'MeasureTheory.integral_inner_mul_inner_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_mul_inner_toSphere
+
+/--
+info: 'MeasureTheory.integral_inner_pow_four_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_pow_four_toSphere
+
+/--
+info: 'MeasureTheory.integral_inner_sq_mul_inner_sq_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_sq_mul_inner_sq_toSphere
+
+/--
+info: 'MeasureTheory.integral_inner_mul_inner_mul_inner_mul_inner_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_mul_inner_mul_inner_mul_inner_toSphere
+
+/--
+info: 'OrthonormalBasis.integral_inner_mul_inner_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms OrthonormalBasis.integral_inner_mul_inner_toSphere
+
+/--
+info: 'OrthonormalBasis.integral_inner_mul_inner_mul_inner_mul_inner_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms OrthonormalBasis.integral_inner_mul_inner_mul_inner_mul_inner_toSphere
+
+/--
+info: 'EuclideanSpace.integral_apply_mul_apply_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms EuclideanSpace.integral_apply_mul_apply_toSphere
+
+/--
+info: 'EuclideanSpace.integral_apply_mul_apply_mul_apply_mul_apply_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms EuclideanSpace.integral_apply_mul_apply_mul_apply_mul_apply_toSphere
+
+/--
+info: 'MeasureTheory.average_inner_mul_inner_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.average_inner_mul_inner_toSphere
+
+/--
+info: 'MeasureTheory.average_inner_mul_inner_mul_inner_mul_inner_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.average_inner_mul_inner_mul_inner_mul_inner_toSphere
+
+/--
+info: 'OrthonormalBasis.average_inner_mul_inner_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms OrthonormalBasis.average_inner_mul_inner_toSphere
+
+/--
+info: 'OrthonormalBasis.average_inner_mul_inner_mul_inner_mul_inner_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms OrthonormalBasis.average_inner_mul_inner_mul_inner_mul_inner_toSphere
+
+/--
+info: 'EuclideanSpace.average_apply_mul_apply_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms EuclideanSpace.average_apply_mul_apply_toSphere
+
+/--
+info: 'EuclideanSpace.average_apply_mul_apply_mul_apply_mul_apply_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms EuclideanSpace.average_apply_mul_apply_mul_apply_mul_apply_toSphere
+
+/--
+info: 'MeasureTheory.setIntegral_preimage_norm_Ioc_inner_mul_inner_div_norm_pow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.setIntegral_preimage_norm_Ioc_inner_mul_inner_div_norm_pow
+
+/--
+info: 'MeasureTheory.setIntegral_preimage_norm_Ioc_inner_sq_div_norm_pow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.setIntegral_preimage_norm_Ioc_inner_sq_div_norm_pow
+
+/--
+info: 'MeasureTheory.setIntegral_preimage_norm_Ioc_inner_mul_inner_mul_inner_mul_inner_div_norm_pow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms
+  MeasureTheory.setIntegral_preimage_norm_Ioc_inner_mul_inner_mul_inner_mul_inner_div_norm_pow
+
+/--
+info: 'InnerProductSpace.volume_toSphere_real_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms InnerProductSpace.volume_toSphere_real_univ
+
+/--
+info: 'InnerProductSpace.volume_toSphere_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms InnerProductSpace.volume_toSphere_univ
+
+/--
+info: 'InnerProductSpace.volume_toSphere_real_univ_of_dim_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms InnerProductSpace.volume_toSphere_real_univ_of_dim_even
+
+/--
+info: 'InnerProductSpace.volume_toSphere_real_univ_of_dim_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms InnerProductSpace.volume_toSphere_real_univ_of_dim_odd
+
+/--
+info: 'InnerProductSpace.volume_toSphere_real_univ_of_finrank_eq_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms InnerProductSpace.volume_toSphere_real_univ_of_finrank_eq_four
 
 /-! ### `ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar` -/
 
