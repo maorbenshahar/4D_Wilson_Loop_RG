@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -794,6 +795,14 @@ info: 'LinearMap.IsPositive.integral_exp_neg_inner_div_two' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms LinearMap.IsPositive.integral_exp_neg_inner_div_two
+
+/-! ### `ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting` -/
+
+/--
+info: 'QuadraticForm.integral_exp_neg_half_apply_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticForm.integral_exp_neg_half_apply_add
 
 /-! ### `ForMathlib.Analysis.SpecificLimits.Normed` -/
 

@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.GaussianFormBridge
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
 import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
 import CoreLean.WilsonLoop.Core.RealUnitAverage
+import CoreLean.WilsonLoop.Core.StepGaussian
 
 /-!
 # Axiom guards: the Gaussian measure of a form and the fluctuation fields
@@ -16,9 +17,10 @@ on the unit lattice, its real linear maps `L q_c` of `𝔤`, and a real setting 
 (`Core/RealUnitAverage.lean`); and the Gaussian normalisation `Z^{(n)}` of a step with its closed
 form (`eq:gaussian-normalisation`, `lem:zero-coupling-family`) and its positivity at the background
 of a step, whose guard records `sorryAx` through `thm:unit-lattice`(i) and
-`prop:unit-linearising`(iv) (`Core/GaussianNormalisation.lean`).  The guards are grouped by the
-module which declares the result; each fails the build if the list of axioms of the declaration
-changes.
+`prop:unit-linearising`(iv) (`Core/GaussianNormalisation.lean`); and the splitting of the
+Gaussian weight of a step into the inner field, its mean and the form of the outer field
+(`lem:gaussian-splitting`, `Core/StepGaussian.lean`).  The guards are grouped by the module which
+declares the result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.FluctuationGaussian` -/
@@ -482,3 +484,125 @@ info: 'CoreLean.WilsonLoop.gaussianNormalisation_gauge' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.gaussianNormalisation_gauge
+
+/-! ### `Core.StepGaussian` -/
+
+/--
+info: 'CoreLean.WilsonLoop.fluctPairing_extendByZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctPairing_extendByZero
+
+/--
+info: 'CoreLean.WilsonLoop.schurShift_extendByZero_eq_formCovariance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.schurShift_extendByZero_eq_formCovariance
+
+/--
+info: 'CoreLean.WilsonLoop.schurComplement_extendByZero_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.schurComplement_extendByZero_apply
+
+/--
+info: 'CoreLean.WilsonLoop.bondInclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondInclusion
+
+/--
+info: 'CoreLean.WilsonLoop.injective_bondInclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.injective_bondInclusion
+
+/--
+info: 'CoreLean.WilsonLoop.extendFluct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.extendFluct
+
+/--
+info: 'CoreLean.WilsonLoop.lieForm_extendFluct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_extendFluct
+
+/--
+info: 'CoreLean.WilsonLoop.lieQuadForm_comp_extendFluct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieQuadForm_comp_extendFluct
+
+/--
+info: 'CoreLean.WilsonLoop.unitRealForm_comp_extendFluct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitRealForm_comp_extendFluct
+
+/--
+info: 'CoreLean.WilsonLoop.unitInnerMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitInnerMean
+
+/--
+info: 'CoreLean.WilsonLoop.unitOuterForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitOuterForm
+
+/--
+info: 'CoreLean.WilsonLoop.unitInnerMean_eq_unitCovariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitInnerMean_eq_unitCovariance
+
+/--
+info: 'CoreLean.WilsonLoop.unitOuterForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitOuterForm_apply
+
+/--
+info: 'CoreLean.WilsonLoop.unitRealForm_extendFluct_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitRealForm_extendFluct_add
+
+/--
+info: 'CoreLean.WilsonLoop.unitOuterForm_extendFluct_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitOuterForm_extendFluct_add
+
+/--
+info: 'CoreLean.WilsonLoop.integral_exp_neg_half_unitRealForm_extendFluct_add' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.integral_exp_neg_half_unitRealForm_extendFluct_add
+
+/--
+info: 'CoreLean.WilsonLoop.measurePreserving_piOrthonormalCoords' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurePreserving_piOrthonormalCoords
+
+/--
+info: 'CoreLean.WilsonLoop.integral_exp_neg_half_eq_div_sqrt_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.integral_exp_neg_half_eq_div_sqrt_det
+
+/--
+info: 'CoreLean.WilsonLoop.integral_exp_neg_half_unitRealForm_extendFluct_add_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.integral_exp_neg_half_unitRealForm_extendFluct_add_eq
