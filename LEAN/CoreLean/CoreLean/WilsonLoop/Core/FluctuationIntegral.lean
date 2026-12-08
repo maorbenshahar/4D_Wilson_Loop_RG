@@ -53,9 +53,12 @@ bounded, so that the integral converges.
   every bond, "where all the functions are defined".
 * `FluctuationData.IsData.norm_potential_le`: below the threshold a potential is bounded by
   `½ (#bonds)² ε_V e^{-2κ(d_n(Y) + #Y)} t² + E₀ ε_V e^{-(4/5) κ d_n(Y)}`.
-* `FluctuationData.IsData.exists_norm_integrand_le`: the integrand is bounded (the proof bounds it
-  by `‖m‖` times bounds of the marked factors times the exponential of the bounds of the
-  potentials).
+* `FluctuationData.IsData.exists_norm_map_marked_le`,
+  `FluctuationData.IsData.stronglyMeasurable_map_marked`: the product `m (𝒳_G)_G` of the marked
+  factors is bounded below the thresholds, uniformly in `λ ∈ 𝓛`, and strongly measurable.
+* `FluctuationData.IsData.exists_norm_integrand_le`: the integrand is bounded, uniformly in
+  `λ ∈ 𝓛` (the proof bounds it by a bound of the product of the marked factors times the
+  exponential of the bounds of the potentials).
 * `FluctuationData.IsData.stronglyMeasurable_integrand`,
   `FluctuationData.IsData.integrable_integrand`, `IsData.integrable_integrand_gaussianOfForm`: it
   is measurable and integrable against every finite measure, in particular against `μ_Q` for `Q`
@@ -94,6 +97,12 @@ bounded, so that the integral converges.
 * **The bonds of the marked factors** `D_G ∩ S` are part of the data, as the bonds which the factor
   reads; the Core's `D_G` is a nonempty union of cubes of `π_n` in `Λ`, which a construction of the
   data supplies.
+* **The cubes.**  The domains enter here through their bonds, sizes and numbers of cubes only.  The
+  activities need their cubes, those of the sets `D_G` and those of the ends of the bonds: they are
+  the cube geometry `CoreLean.WilsonLoop.FluctuationGeometry` (`Core/FluctuationGeometry.lean`),
+  whose `toDomainGeometry` is a `DomainGeometry` with the bonds of `S` in the cubes of each domain,
+  and `FluctuationData.IsMarkedOn` says that the bonds of the marked factors are those of their
+  sets `D_G`.
 
 ## References
 
@@ -110,7 +119,8 @@ namespace CoreLean.WilsonLoop
 /-- **The domains of the potentials of a fluctuation integral** (Core, `def:fluctuation-data`(ii)):
 a type `ι` of domains `Y` (the Core's: the domains `Y ∈ 𝐃_n` of the grid `π_n` which meet `Λ`),
 with, for each, the bonds of `S` in `Y` on which its potential reads the field, its linear size
-`d_n(Y)` (`eq:contracted-size`) and the number `#Y` of its cubes. -/
+`d_n(Y)` (`eq:contracted-size`) and the number `#Y` of its cubes.  The domains given by their
+cubes are `FluctuationGeometry.toDomainGeometry`. -/
 structure DomainGeometry (T ι : Type*) where
   /-- The bonds of `S` in the domain. -/
   bonds : ι → Finset T
@@ -241,7 +251,59 @@ theorem IsData.norm_potential_le (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (y : ι
       rw [norm_mul, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num]
       gcongr
 
+/-- **The products of the cut-offs** take values in `[0, 1]` (Core, `def:fluctuation-data`(i)). -/
+theorem IsData.prod_cutoff_mem_Icc (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (s : Finset T) (A : T → F) :
+    ∏ b ∈ s, D.cutoff b (A b) ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨prod_nonneg fun b _ ↦ (hD.cutoff_mem_Icc b _).1,
+    prod_le_one₀ (fun b _ ↦ (hD.cutoff_mem_Icc b _).1) fun b _ ↦ (hD.cutoff_mem_Icc b _).2⟩
+
+/-- **The products of the complements `1 - χ_b` of the cut-offs** take values in `[0, 1]`. -/
+theorem IsData.prod_one_sub_cutoff_mem_Icc (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (s : Finset T)
+    (A : T → F) : ∏ b ∈ s, (1 - D.cutoff b (A b)) ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨prod_nonneg fun b _ ↦ sub_nonneg.2 (hD.cutoff_mem_Icc b _).2,
+    prod_le_one₀ (fun b _ ↦ sub_nonneg.2 (hD.cutoff_mem_Icc b _).2)
+      fun b _ ↦ sub_le_self _ (hD.cutoff_mem_Icc b _).1⟩
+
+/-- **The products of the cut-offs have norm at most `1`** as complex numbers. -/
+theorem IsData.norm_prod_cutoff_le_one (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (s : Finset T)
+    (A : T → F) : ‖((∏ b ∈ s, D.cutoff b (A b) : ℝ) : ℂ)‖ ≤ 1 := by
+  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hD.prod_cutoff_mem_Icc s A).1]
+  exact (hD.prod_cutoff_mem_Icc s A).2
+
 end IsData
+
+/-! ### The product of the marked factors -/
+
+section MarkedProduct
+
+variable [AddCommGroup F] [Module ℝ F] [NormedAddCommGroup P] [NormedSpace ℂ P] [MeasurableSpace F]
+  [∀ G, MeasurableSpace (E G)] {D} {Y : DomainGeometry T ι} {ν : Seminorm ℝ F} {𝓛 : Set P}
+  {κ E₀ εV t : ℝ} {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E']
+  (m : ContinuousMultilinearMap ℂ E E')
+
+/-- **The product `𝒳 = m (𝒳_G)_G` of the marked factors is bounded below the thresholds**,
+uniformly in `λ ∈ 𝓛` (Core, `def:fluctuation-data`(iii)): by `‖m‖` times the bounds of the
+factors. -/
+theorem IsData.exists_norm_map_marked_le [Finite 𝔊] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) :
+    ∃ C, ∀ l ∈ 𝓛, ∀ A : T → F, (∀ G, ∀ b ∈ D.markedBonds G, ν (A b) < t) →
+      ‖m fun G ↦ D.marked G l A‖ ≤ C := by
+  have := Fintype.ofFinite 𝔊
+  choose c hc using hD.bounded_marked
+  exact ⟨‖m‖ * ∏ G, |c G|, fun l hl A hA ↦ (m.le_opNorm _).trans <| mul_le_mul_of_nonneg_left
+    (prod_le_prod₀ (fun G _ ↦ norm_nonneg _) fun G _ ↦ (hc G l hl A (hA G)).trans (le_abs_self _))
+    (norm_nonneg _)⟩
+
+/-- **The product `𝒳 = m (𝒳_G)_G` of the marked factors is strongly measurable** in the field,
+for `λ ∈ 𝓛` (Core, `def:fluctuation-data`(iii)). -/
+theorem IsData.stronglyMeasurable_map_marked [Finite 𝔊] [∀ G, FiniteDimensional ℂ (E G)]
+    [∀ G, BorelSpace (E G)] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P} (hl : l ∈ 𝓛) :
+    StronglyMeasurable fun A : T → F ↦ m fun G ↦ D.marked G l A := by
+  have (G : 𝔊) : ProperSpace (E G) := FiniteDimensional.proper_rclike ℂ (E G)
+  have hX : Measurable fun A : T → F ↦ fun G ↦ D.marked G l A :=
+    Measurable.of_eval fun G ↦ hD.measurable_marked G l hl
+  exact m.cont.comp_stronglyMeasurable hX.stronglyMeasurable
+
+end MarkedProduct
 
 /-! ### The integrand and the integral -/
 
@@ -286,57 +348,45 @@ theorem IsData.integrand_eq_zero_of_le (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (
   rw [integrand_apply, Finset.prod_eq_zero (Finset.mem_univ b) (hD.cutoff_eq_zero b _ hb),
     Complex.ofReal_zero, zero_mul, zero_smul]
 
-/-- **The integrand is bounded**, for `λ ∈ 𝓛`: below the thresholds by `‖m‖` times bounds of the
-marked factors times the exponential of the sum of the bounds of the potentials
-(`IsData.norm_potential_le`), and off the thresholds it vanishes. -/
-theorem IsData.exists_norm_integrand_le [Finite 𝔊] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P}
-    (hl : l ∈ 𝓛) :
-    ∃ C, ∀ A, ‖D.integrand m l A‖ ≤ C := by
-  have := Fintype.ofFinite 𝔊
-  choose c hc using hD.bounded_marked
+/-- **The integrand is bounded**, uniformly in `λ ∈ 𝓛`: below the thresholds by a bound of the
+product of the marked factors (`IsData.exists_norm_map_marked_le`) times the exponential of the sum
+of the bounds of the potentials (`IsData.norm_potential_le`), and off the thresholds it
+vanishes. -/
+theorem IsData.exists_norm_integrand_le [Finite 𝔊] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) :
+    ∃ C, ∀ l ∈ 𝓛, ∀ A, ‖D.integrand m l A‖ ≤ C := by
+  obtain ⟨c, hc⟩ := hD.exists_norm_map_marked_le m
   set M : ι → ℝ := fun y ↦ 1 / 2 * ((Y.bonds y).card ^ 2 *
       (εV * Real.exp (-(2 * κ * (Y.size y + Y.numCubes y))) * t * t)) +
     E₀ * εV * Real.exp (-(4 / 5 * κ * Y.size y))
-  refine ⟨‖m‖ * (∏ G, |c G|) * Real.exp (∑ y, M y), fun A ↦ ?_⟩
-  have hB : 0 ≤ ‖m‖ * (∏ G, |c G|) * Real.exp (∑ y, M y) := by positivity
+  refine ⟨Real.exp (∑ y, M y) * max c 0, fun l hl A ↦ ?_⟩
   by_cases hA : ∃ b, t ≤ ν (A b)
   · obtain ⟨b, hb⟩ := hA
     rw [hD.integrand_eq_zero_of_le m l hb, norm_zero]
-    exact hB
+    positivity
   push Not at hA
-  have hχ : ‖(((∏ b, D.cutoff b (A b) : ℝ) : ℂ))‖ ≤ 1 := by
-    rw [Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (Finset.prod_nonneg fun b _ ↦ (hD.cutoff_mem_Icc b _).1)]
-    exact Finset.prod_le_one₀ (fun b _ ↦ (hD.cutoff_mem_Icc b _).1)
-      fun b _ ↦ (hD.cutoff_mem_Icc b _).2
   have hexp : ‖Complex.exp (∑ y, D.potential y l A)‖ ≤ Real.exp (∑ y, M y) := by
     rw [Complex.norm_exp]
     refine Real.exp_le_exp.2 ((Complex.re_le_norm _).trans ((norm_sum_le _ _).trans
       (Finset.sum_le_sum fun y _ ↦ hD.norm_potential_le y hl fun b _ ↦ hA b)))
-  have hm : ‖m fun G ↦ D.marked G l A‖ ≤ ‖m‖ * ∏ G, |c G| :=
-    (m.le_opNorm _).trans (mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀
-      (fun G _ ↦ norm_nonneg _)
-      fun G _ ↦ (hc G l hl A fun b _ ↦ hA b).trans (le_abs_self _)) (norm_nonneg _))
   rw [integrand_apply, norm_smul, norm_mul]
   calc ‖(((∏ b, D.cutoff b (A b) : ℝ) : ℂ))‖ * ‖Complex.exp (∑ y, D.potential y l A)‖ *
         ‖m fun G ↦ D.marked G l A‖
-      ≤ 1 * Real.exp (∑ y, M y) * (‖m‖ * ∏ G, |c G|) := by gcongr
+      ≤ 1 * Real.exp (∑ y, M y) * max c 0 := by
+        gcongr
+        exacts [hD.norm_prod_cutoff_le_one _ A,
+          (hc l hl A fun G b _ ↦ hA b).trans (le_max_left c 0)]
     _ = _ := by ring
 
 /-- **The integrand is strongly measurable** in the field, for `λ ∈ 𝓛`. -/
 theorem IsData.stronglyMeasurable_integrand [Finite 𝔊] [∀ G, FiniteDimensional ℂ (E G)]
     [∀ G, BorelSpace (E G)] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P} (hl : l ∈ 𝓛) :
     StronglyMeasurable (D.integrand m l) := by
-  have := Fintype.ofFinite 𝔊
-  have (G : 𝔊) : ProperSpace (E G) := FiniteDimensional.proper_rclike ℂ (E G)
   have hχ : Measurable fun A : T → F ↦ ∏ b, D.cutoff b (A b) :=
     Finset.measurable_prod _ fun b _ ↦ (hD.measurable_cutoff b).comp (measurable_pi_apply b)
   have hV : Measurable fun A : T → F ↦ Complex.exp (∑ y, D.potential y l A) :=
     Complex.measurable_exp.comp (Finset.measurable_sum _ fun y _ ↦ hD.measurable_potential y l hl)
-  have hX : Measurable fun A : T → F ↦ fun G ↦ D.marked G l A :=
-    Measurable.of_eval fun G ↦ hD.measurable_marked G l hl
   exact ((Complex.measurable_ofReal.comp hχ).mul hV).stronglyMeasurable.smul
-    (m.cont.comp_stronglyMeasurable hX.stronglyMeasurable)
+    (hD.stronglyMeasurable_map_marked m hl)
 
 /-- **The integrand is integrable** against every finite measure on the fields, for `λ ∈ 𝓛`; in
 particular against the Gaussian measure `μ_Q` of a positive definite form
@@ -346,9 +396,9 @@ theorem IsData.integrable_integrand [Finite 𝔊] [∀ G, FiniteDimensional ℂ 
     [∀ G, BorelSpace (E G)] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P} (hl : l ∈ 𝓛)
     (μ : Measure (T → F)) [IsFiniteMeasure μ] :
     Integrable (D.integrand m l) μ := by
-  obtain ⟨C, hC⟩ := hD.exists_norm_integrand_le m hl
+  obtain ⟨C, hC⟩ := hD.exists_norm_integrand_le m
   exact Integrable.of_bound (hD.stronglyMeasurable_integrand m hl).aestronglyMeasurable C
-    (Filter.Eventually.of_forall hC)
+    (Filter.Eventually.of_forall (hC l hl))
 
 end Integrand
 
