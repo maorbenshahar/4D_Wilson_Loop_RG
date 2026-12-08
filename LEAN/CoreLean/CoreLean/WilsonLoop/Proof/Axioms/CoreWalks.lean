@@ -1,13 +1,16 @@
 import CoreLean.WilsonLoop.Core.StepData
+import CoreLean.WilsonLoop.Core.StepWalks
 import CoreLean.WilsonLoop.Core.WalkTermFamily
 
 /-!
 # Axiom guards: CoreWalks
 
-The guards of the families of walk terms as data of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:walk-expansion`, `lem:real-walk-families`;
-`Core/WalkTermFamily.lean`, `Core/StepData.lean`): the unions of families and of expansions, the
-real version, and the adjoint, the block seminorm and the norm of the data.  The guards are grouped by the module which declares the
+The guards of the families of walk terms as data and of the walk families of a step of the Core
+(`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:walk-expansion`, `lem:real-walk-families`,
+`lem:unit-second-entry`; `Core/WalkTermFamily.lean`, `Core/StepData.lean`,
+`Core/StepWalks.lean`): the unions of families and of expansions, the real version, the adjoint,
+the block seminorm and the norm of the data, the local domains and the coordinate settings of a
+step.  The guards are grouped by the module which declares the
 result; each fails the build if the list of axioms of the declaration changes.
 -/
 
@@ -66,6 +69,38 @@ info: 'CoreLean.WilsonLoop.restrS_isIdempotentElem' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.restrS_isIdempotentElem
+
+/-! ### `Core.StepWalks` -/
+
+/--
+info: 'CoreLean.WilsonLoop.admissible_qGam_of_qGamX' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.admissible_qGam_of_qGamX
+
+/--
+info: 'CoreLean.WilsonLoop.IsWalkQuad.pair_qGam_of_qGamX' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsWalkQuad.pair_qGam_of_qGamX
+
+/--
+info: 'CoreLean.WilsonLoop.IsStepCoord.vref_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsStepCoord.vref_eq
+
+/--
+info: 'CoreLean.WilsonLoop.IsStepCoord.cset_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsStepCoord.cset_eq
+
+/--
+info: 'CoreLean.WilsonLoop.IsStepCoord.bset_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsStepCoord.bset_eq
 
 /-! ### `Core.WalkTermFamily` -/
 
