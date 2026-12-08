@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -243,6 +244,14 @@ info: 'LinearMap.det_adjoint_comp_self_pos' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms LinearMap.det_adjoint_comp_self_pos
+
+/-! ### `ForMathlib.Analysis.InnerProductSpace.PiL2` -/
+
+/--
+info: 'OrthonormalBasis.toBasis_equivFun_dotProduct_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms OrthonormalBasis.toBasis_equivFun_dotProduct_self
 
 /-! ### `ForMathlib.Analysis.InnerProductSpace.SchurDeterminant` -/
 

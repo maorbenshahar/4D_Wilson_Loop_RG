@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
+import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
 /-!
@@ -564,6 +565,48 @@ info: 'Module.Basis.integral_addHaar_eq_integral_equivFun_symm' depends on axiom
 #guard_msgs in
 #print axioms Module.Basis.integral_addHaar_eq_integral_equivFun_symm
 
+/--
+info: 'Module.Basis.measureReal_parallelepiped_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.measureReal_parallelepiped_pos
+
+/--
+info: 'Module.Basis.integral_eq_smul_integral_equivFun_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.integral_eq_smul_integral_equivFun_symm
+
+/--
+info: 'Module.Basis.integrable_iff_integrable_equivFun_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.integrable_iff_integrable_equivFun_symm
+
+/--
+info: 'Module.Basis.aestronglyMeasurable_iff_equivFun_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.aestronglyMeasurable_iff_equivFun_symm
+
+/--
+info: 'Module.Basis.measure_parallelepiped_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.measure_parallelepiped_pos
+
+/--
+info: 'Module.Basis.measure_parallelepiped_lt_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.measure_parallelepiped_lt_top
+
+/--
+info: 'Module.Basis.eq_measure_parallelepiped_smul_addHaar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.eq_measure_parallelepiped_smul_addHaar
+
 /-! ### `ForMathlib.MeasureTheory.Measure.Tilted` -/
 
 /--
@@ -741,6 +784,102 @@ info: 'Finset.aemeasurable_powersetWeight' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms Finset.aemeasurable_powersetWeight
+
+/-! ### `ForMathlib.Probability.ComplexGaussian` -/
+
+/--
+info: 'ContinuousLinearMap.IsRePosDef.re_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsRePosDef.re_nonneg
+
+/--
+info: 'ContinuousLinearMap.convex_setOf_isSymmForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.convex_setOf_isSymmForm
+
+/--
+info: 'ContinuousLinearMap.convex_setOf_isRePosDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.convex_setOf_isRePosDef
+
+/--
+info: 'ContinuousLinearMap.injective_complexDualMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.injective_complexDualMap
+
+/--
+info: 'ContinuousLinearMap.isInvertible_complexDualMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.isInvertible_complexDualMap
+
+/--
+info: 'ContinuousLinearMap.complexInvForm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.complexInvForm_eq
+
+/--
+info: 'ContinuousLinearMap.complexInvForm_complexDualMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.complexInvForm_complexDualMap
+
+/--
+info: 'ProbabilityTheory.convex_complexGaussianForms' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.convex_complexGaussianForms
+
+/--
+info: 'ProbabilityTheory.complexGaussianIntegral_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianIntegral_smul
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_smul_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_smul_measure
+
+/--
+info: 'ProbabilityTheory.complexGaussianIntegral_smul_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianIntegral_smul_measure
+
+/--
+info: 'ProbabilityTheory.complexGaussianIntegral_addHaar_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianIntegral_addHaar_eq
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_of_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_of_real
+
+/--
+info: 'ProbabilityTheory.complexGaussianIntegral_eq_integral_tilted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianIntegral_eq_integral_tilted
+
+/--
+info: 'ProbabilityTheory.complexGaussianIntegral_eq_integral_gaussianOfForm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianIntegral_eq_integral_gaussianOfForm
 
 /-! ### `ForMathlib.Probability.GaussianForm` -/
 

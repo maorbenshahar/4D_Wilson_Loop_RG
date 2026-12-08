@@ -86,13 +86,10 @@ theorem integral_exp_neg_div_two_eq {Q : QuadraticForm ℝ V} (hQ : Q.PosDef) (�
     ∫ x, exp (-Q x / 2) ∂μ = μ.real (parallelepiped b) *
       ((2 * π) ^ ((Fintype.card ι : ℝ) / 2) /
         √(LinearMap.BilinForm.toMatrix b (QuadraticMap.associated Q)).det) := by
-  have : FiniteDimensional ℝ V := b.finiteDimensional_of_finite
   have hQb := hQ.comp_of_injective b.equivFun.symm.injective
-  conv_lhs => rw [Measure.addHaarMeasure_unique μ b.parallelepiped]
-  rw [integral_smul_measure, ← Basis.addHaar_def, Basis.integral_addHaar_eq_integral_equivFun_symm,
-    ← QuadraticForm.toMatrix'_comp_equivFun_symm,
+  rw [b.integral_eq_smul_integral_equivFun_symm μ, ← QuadraticForm.toMatrix'_comp_equivFun_symm,
     ← (QuadraticForm.posDef_toMatrix' hQb).integral_exp_neg_dotProduct_mulVec_div_two,
-    smul_eq_mul, Basis.coe_parallelepiped, measureReal_def]
+    smul_eq_mul]
   simp_rw [← QuadraticForm.apply_eq_dotProduct_toMatrix']
   rfl
 

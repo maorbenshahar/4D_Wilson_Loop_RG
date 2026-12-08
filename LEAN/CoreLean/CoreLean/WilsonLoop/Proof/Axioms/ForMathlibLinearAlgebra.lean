@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 
 /-!
@@ -9,6 +10,20 @@ form along a linear map and completing the square (`QuadraticForm/SchurComplemen
 Core `lem:gaussian-splitting`).  The guards are grouped by the module which
 declares the result; each fails the build if the list of axioms of the declaration changes.
 -/
+
+/-! ### `ForMathlib.LinearAlgebra.Matrix.ComplexForm` -/
+
+/--
+info: 'Module.Basis.complexFormOfMatrixL_apply_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexFormOfMatrixL_apply_apply
+
+/--
+info: 'Module.Basis.complexFormOfMatrixL_apply_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexFormOfMatrixL_apply_basis
 
 /-! ### `ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement` -/
 

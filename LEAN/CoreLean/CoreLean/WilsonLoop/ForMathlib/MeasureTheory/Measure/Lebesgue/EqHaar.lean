@@ -20,7 +20,10 @@ product of the factors of its diagonal blocks.
 * `Module.Basis.measurePreserving_equivFunL`,
   `Module.Basis.integral_addHaar_eq_integral_equivFun_symm`: the coordinates of a basis carry its
   Haar measure to the volume of `ι → ℝ`, so that an integral for it is an integral over the
-  coordinates.
+  coordinates; `Module.Basis.eq_measure_parallelepiped_smul_addHaar`: any Haar measure is the
+  multiple `μ(P_b) • b.addHaar`; `Module.Basis.integral_eq_smul_integral_equivFun_symm`,
+  `integrable_iff_integrable_equivFun_symm`, `aestronglyMeasurable_iff_equivFun_symm`: the same
+  for any Haar measure, up to the measure of the parallelepiped of the basis.
 
 ## Implementation notes
 
@@ -108,5 +111,68 @@ theorem integral_addHaar_eq_integral_equivFun_symm {F : Type*} [NormedAddCommGro
     ∫ x, f x ∂b.addHaar = ∫ y : ι → ℝ, f (b.equivFun.symm y) := by
   rw [← b.measurePreserving_equivFunL.integral_comp b.equivFunL.toHomeomorph.measurableEmbedding]
   simp
+
+omit [BorelSpace V] in
+/-- The parallelepiped of a basis has positive measure for every additive Haar measure. -/
+theorem measure_parallelepiped_pos (b : Basis ι ℝ V) (μ : Measure V) [μ.IsAddHaarMeasure] :
+    0 < μ (_root_.parallelepiped b) := by
+  rw [← b.coe_parallelepiped]
+  exact measure_pos_of_nonempty_interior μ b.parallelepiped.interior_nonempty
+
+omit [BorelSpace V] in
+/-- The parallelepiped of a basis has finite measure for every additive Haar measure. -/
+theorem measure_parallelepiped_lt_top (b : Basis ι ℝ V) (μ : Measure V) [μ.IsAddHaarMeasure] :
+    μ (_root_.parallelepiped b) < ⊤ := by
+  rw [← b.coe_parallelepiped]
+  exact b.parallelepiped.isCompact.measure_lt_top
+
+omit [BorelSpace V] in
+/-- The parallelepiped of a basis has a positive finite measure for every additive Haar
+measure. -/
+theorem measureReal_parallelepiped_pos (b : Basis ι ℝ V) (μ : Measure V) [μ.IsAddHaarMeasure] :
+    0 < μ.real (_root_.parallelepiped b) :=
+  ENNReal.toReal_pos (b.measure_parallelepiped_pos μ).ne' (b.measure_parallelepiped_lt_top μ).ne
+
+/-- **Every additive Haar measure is a multiple of the Haar measure of a basis**:
+`μ = μ(P_b) • b.addHaar`, `P_b` the parallelepiped of `b`. -/
+theorem eq_measure_parallelepiped_smul_addHaar (b : Basis ι ℝ V) (μ : Measure V)
+    [μ.IsAddHaarMeasure] : μ = μ (_root_.parallelepiped b) • b.addHaar := by
+  have : FiniteDimensional ℝ V := b.finiteDimensional_of_finite
+  rw [addHaar_def, ← coe_parallelepiped]
+  exact Measure.addHaarMeasure_unique μ b.parallelepiped
+
+/-- **An integral for any additive Haar measure `μ` is an integral over the coordinates of a
+basis**, times the measure of its parallelepiped. -/
+theorem integral_eq_smul_integral_equivFun_symm {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (b : Basis ι ℝ V) (μ : Measure V) [μ.IsAddHaarMeasure] (f : V → F) :
+    ∫ x, f x ∂μ = μ.real (_root_.parallelepiped b) • ∫ y : ι → ℝ, f (b.equivFun.symm y) := by
+  conv_lhs => rw [b.eq_measure_parallelepiped_smul_addHaar μ]
+  rw [integral_smul_measure, integral_addHaar_eq_integral_equivFun_symm, measureReal_def]
+
+/-- **A function is integrable for an additive Haar measure `μ` iff it is integrable over the
+coordinates of a basis.** -/
+theorem integrable_iff_integrable_equivFun_symm {F : Type*} [NormedAddCommGroup F]
+    (b : Basis ι ℝ V) (μ : Measure V) [μ.IsAddHaarMeasure] {f : V → F} :
+    Integrable f μ ↔ Integrable (fun y : ι → ℝ ↦ f (b.equivFun.symm y)) := by
+  rw [← b.measurePreserving_equivFunL.integrable_comp_emb
+    b.equivFunL.toHomeomorph.measurableEmbedding, b.eq_measure_parallelepiped_smul_addHaar μ,
+    integrable_smul_measure (b.measure_parallelepiped_pos μ).ne'
+      (b.measure_parallelepiped_lt_top μ).ne]
+  simp [Function.comp_def]
+
+/-- **A function is a.e. strongly measurable for an additive Haar measure `μ` iff it is so over
+the coordinates of a basis.** -/
+theorem aestronglyMeasurable_iff_equivFun_symm {F : Type*} [TopologicalSpace F]
+    (b : Basis ι ℝ V) (μ : Measure V) [μ.IsAddHaarMeasure] {f : V → F} :
+    AEStronglyMeasurable f μ ↔ AEStronglyMeasurable (fun y : ι → ℝ ↦ f (b.equivFun.symm y)) := by
+  have hμ : μ ≪ b.addHaar ∧ b.addHaar ≪ μ := by
+    rw [b.eq_measure_parallelepiped_smul_addHaar μ]
+    exact ⟨Measure.smul_absolutelyContinuous,
+      Measure.absolutelyContinuous_smul (b.measure_parallelepiped_pos μ).ne'⟩
+  rw [← b.measurePreserving_equivFunL.aestronglyMeasurable_comp_iff
+    b.equivFunL.toHomeomorph.measurableEmbedding]
+  have he : ∀ x, b.equivFun.symm (b.equivFunL x) = x := b.equivFun.symm_apply_apply
+  simp only [Function.comp_def, he]
+  exact ⟨fun h ↦ h.mono_ac hμ.2, fun h ↦ h.mono_ac hμ.1⟩
 
 end Module.Basis
