@@ -24,6 +24,11 @@ derivatives of positive order vanish on the diagonal.
 * `AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_line`: the Cauchy estimate along a line.
 * `AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball`: the Cauchy estimate on a ball,
   `‖D^k g(x)(v, …, v)‖ ≤ k! M ‖v‖^k / R^k` if `‖g‖ ≤ M` on `ball x R`.
+* `norm_fderiv_le_of_forall_mem_ball_norm_le`: the estimate of order one of the operator norm,
+  `‖D g(x)‖ ≤ M / R` for `g` complex differentiable on `ball x R` with `‖g‖ ≤ M` there.
+* `AnalyticOnNhd.norm_iteratedFDeriv_le_of_ball`: the estimate of order `k` of the operator norm,
+  `‖D^k g(x)‖ ≤ M / R^k` for `g` analytic and bounded by `M` on a set containing `ball x (k R)`;
+  `AnalyticOnNhd.norm_fderiv_fderiv_le_of_ball` is its case `k = 2` written with `D (D g)`.
 * `AnalyticOnNhd.iteratedFDeriv_apply_eq_zero_of_line`: if `‖g (x + t • v)‖ ≤ K ‖t‖^(k+1)` for
   small `t`, then `D^k g(x)(v, …, v) = 0`; the Taylor coefficients of a map which vanishes to the
   order `k + 1` along a line vanish up to the order `k`.
@@ -32,9 +37,12 @@ derivatives of positive order vanish on the diagonal.
 
 * The estimates of order `k ≥ 2` assume analyticity, not only complex differentiability: Mathlib
   does not yet know that a complex differentiable map of several variables is analytic, and
-  without it the iterated derivative carries no information.  The estimates of order `1` under
-  complex differentiability alone are upstream's `CoreLean.SchwarzCauchy.cauchy_fderiv` and
-  `CoreLean.CauchyBanach.norm_fderiv_le`.
+  without it the iterated derivative carries no information.  The estimate of order `1` assumes
+  complex differentiability only.  Upstream has the same estimates of the operator norms:
+  `CoreLean.AnalyticSeries.norm_fderiv_le_center` and
+  `CoreLean.AnalyticSeries.norm_iteratedFDeriv_le`
+  (and the order-one variants `CoreLean.SchwarzCauchy.cauchy_fderiv`,
+  `CoreLean.CauchyBanach.norm_fderiv_le`); this file imports Mathlib only.
 * Upstream proves special cases of the slice identity along rays from `0` for maps analytic on a
   ball or at `0`: `CoreLean.Ward.iteratedDeriv_ray`, `CoreLean.hasDerivAt_fderiv_ray`
   (`CubicCauchy`), `CoreLean.Linearising.hasDerivAt_ray`.
@@ -84,6 +92,52 @@ theorem ContDiffOn.iteratedDeriv_comp_line {s : Set E} {n : WithTop ℕ∞}
 
 end Line
 
+section FirstOrder
+
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F]
+  [NormedSpace ℂ F] {g : E → F}
+
+/-- **Cauchy estimate of order one**: a map `g` complex differentiable on `ball x R` with
+`‖g‖ ≤ M` there has `‖D g(x)‖ ≤ M / R`.  For each `v`, the one-variable estimate
+(`Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`) on the circles of radius `ρ < R / ‖v‖` of
+the slice `t ↦ g (x + t • v)` gives `‖D g(x) v‖ ≤ M / ρ`, and `ρ` increases to `R / ‖v‖`.
+Upstream's `CoreLean.AnalyticSeries.norm_fderiv_le_center` is the same statement. -/
+theorem norm_fderiv_le_of_forall_mem_ball_norm_le {x : E} {R M : ℝ} (hR : 0 < R)
+    (hg : DifferentiableOn ℂ g (ball x R)) (hM : ∀ y ∈ ball x R, ‖g y‖ ≤ M) :
+    ‖fderiv ℂ g x‖ ≤ M / R := by
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM x (mem_ball_self hR))
+  refine ContinuousLinearMap.opNorm_le_bound _ (div_nonneg hM0 hR.le) fun v ↦ ?_
+  rcases eq_or_ne v 0 with rfl | hv
+  · simp
+  have hv0 : 0 < ‖v‖ := norm_pos_iff.2 hv
+  have hmaps : ∀ t : ℂ, ‖t‖ < R / ‖v‖ → x + t • v ∈ ball x R := fun t ht ↦ by
+    rwa [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, ← lt_div_iff₀ hv0]
+  have hφ : HasDerivAt (fun t : ℂ ↦ g (x + t • v)) (fderiv ℂ g x v) 0 := by
+    have hl : HasDerivAt (fun t : ℂ ↦ x + t • v) v 0 := by
+      simpa using ((hasDerivAt_id (0 : ℂ)).smul_const v).const_add x
+    have hgx : HasFDerivAt g (fderiv ℂ g x) (x + (0 : ℂ) • v) := by
+      simpa using (hg.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hR))).hasFDerivAt
+    exact hgx.comp_hasDerivAt (0 : ℂ) hl
+  -- the estimate on the circles of radius `ρ < R / ‖v‖`
+  have hcau : ∀ ρ ∈ Ioo 0 (R / ‖v‖), ‖fderiv ℂ g x v‖ ≤ M / ρ := by
+    rintro ρ ⟨hρ, hρR⟩
+    have hd : DifferentiableOn ℂ (fun t : ℂ ↦ g (x + t • v)) (closedBall 0 ρ) := by
+      intro t ht
+      have htR : x + t • v ∈ ball x R :=
+        hmaps t (by rw [mem_closedBall_zero_iff] at ht; linarith)
+      exact ((hg.differentiableAt (isOpen_ball.mem_nhds htR)).comp t
+        ((differentiableAt_id.smul_const v).const_add x)).differentiableWithinAt
+    rw [← hφ.deriv]
+    exact Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hρ (hd.diffContOnCl_ball subset_rfl)
+      fun t ht ↦ hM _ (hmaps t (by rw [mem_sphere_zero_iff_norm] at ht; linarith))
+  have hlim : Tendsto (fun ρ : ℝ ↦ M / ρ) (𝓝[<] (R / ‖v‖)) (𝓝 (M / (R / ‖v‖))) :=
+    ((continuousAt_const.div continuousAt_id (div_pos hR hv0).ne').tendsto).mono_left
+      nhdsWithin_le_nhds
+  have h := ge_of_tendsto hlim (eventually_of_mem (Ioo_mem_nhdsLT (div_pos hR hv0)) hcau)
+  rwa [div_div_eq_mul_div, mul_div_right_comm] at h
+
+end FirstOrder
+
 section Cauchy
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F]
@@ -130,6 +184,35 @@ theorem AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball {x : E} {R M : ℝ}
     simpa [norm_smul] using ht
   exact hg.norm_iteratedFDeriv_apply_le_of_line (norm_nonneg v) hR hline
     (fun t ht ↦ hM _ (hline t ht)) k
+
+/-- **Cauchy estimate for the operator norm of the iterated derivatives**: for `g` analytic on a
+set `s` with `‖g‖ ≤ M` there, `‖D^k g(x)‖ ≤ M / R^k` if `x ∈ s` and `ball x (k R) ⊆ s`.  By
+induction on `k`, from the estimate of order one (`norm_fderiv_le_of_forall_mem_ball_norm_le`)
+applied to `D^(k-1) g` on `ball x R`.  Upstream's `CoreLean.AnalyticSeries.norm_iteratedFDeriv_le`
+is the same statement. -/
+theorem AnalyticOnNhd.norm_iteratedFDeriv_le_of_ball {s : Set E} (hg : AnalyticOnNhd ℂ g s)
+    {M R : ℝ} (hM : ∀ y ∈ s, ‖g y‖ ≤ M) (hR : 0 < R) (k : ℕ) {x : E} (hx : x ∈ s)
+    (hs : ball x (k * R) ⊆ s) : ‖iteratedFDeriv ℂ k g x‖ ≤ M / R ^ k := by
+  induction k generalizing x with
+  | zero => simpa using hM x hx
+  | succ k ih =>
+    have hsub : ∀ y ∈ ball x R, ball y (k * R) ⊆ s := fun y hy ↦
+      (ball_subset_ball' (by push_cast at hy ⊢; rw [mem_ball] at hy; linarith)).trans hs
+    have hxR : ball x R ⊆ s :=
+      (ball_subset_ball (by push_cast; nlinarith [(k.cast_nonneg : (0 : ℝ) ≤ k)])).trans hs
+    have h := norm_fderiv_le_of_forall_mem_ball_norm_le hR
+      ((hg.iteratedFDeriv k).differentiableOn.mono hxR) fun y hy ↦ ih (hxR hy) (hsub y hy)
+    rwa [norm_fderiv_iteratedFDeriv, div_div, ← pow_succ] at h
+
+/-- **Cauchy estimate for the second derivative on a ball**: for `g` analytic on `ball x (2 R)`
+with `‖g‖ ≤ M` there, `‖D (D g)(x)‖ ≤ M / R²`; the case `k = 2` of
+`AnalyticOnNhd.norm_iteratedFDeriv_le_of_ball`. -/
+theorem AnalyticOnNhd.norm_fderiv_fderiv_le_of_ball {x : E} {R M : ℝ}
+    (hg : AnalyticOnNhd ℂ g (ball x (2 * R))) (hR : 0 < R) (hM : ∀ y ∈ ball x (2 * R), ‖g y‖ ≤ M) :
+    ‖fderiv ℂ (fderiv ℂ g) x‖ ≤ M / R ^ 2 := by
+  have h := hg.norm_iteratedFDeriv_le_of_ball hM hR 2 (mem_ball_self (by positivity))
+    (by norm_num)
+  rwa [← norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_one] at h
 
 /-- **A map vanishing to the order `k + 1` along a line has no Taylor coefficient of order `k`
 there**: for `g` analytic on `s`, if `x + t • v ∈ s` and `‖g (x + t • v)‖ ≤ K ‖t‖^(k+1)` for

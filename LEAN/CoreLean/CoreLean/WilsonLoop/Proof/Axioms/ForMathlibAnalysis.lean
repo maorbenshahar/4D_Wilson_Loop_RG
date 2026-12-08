@@ -11,8 +11,10 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 
 /-!
@@ -303,6 +305,68 @@ info: 'DifferentiableAt.fderiv_comp_prodMk_right' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms DifferentiableAt.fderiv_comp_prodMk_right
 
+/-! ### `ForMathlib.Analysis.Calculus.TaylorIntegral` -/
+
+/--
+info: 'HasFDerivAt.hasDerivAt_comp_real_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms HasFDerivAt.hasDerivAt_comp_real_line
+
+/--
+info: 'continuousOn_fderiv_fderiv_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms continuousOn_fderiv_fderiv_segment
+
+/--
+info: 'taylor_integral_remainder_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms taylor_integral_remainder_fderiv
+
+/--
+info: 'taylor_integral_remainder_two_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms taylor_integral_remainder_two_fderiv
+
+/--
+info: 'quadraticRemainderForm_zero_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms quadraticRemainderForm_zero_right
+
+/--
+info: 'quadraticRemainderForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms quadraticRemainderForm_apply
+
+/--
+info: 'quadraticRemainderForm_apply_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms quadraticRemainderForm_apply_comm
+
+/--
+info: 'quadraticRemainderForm_apply_comm_of_contDiffAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms quadraticRemainderForm_apply_comm_of_contDiffAt
+
+/--
+info: 'taylor_remainder_two_eq_quadraticRemainderForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms taylor_remainder_two_eq_quadraticRemainderForm
+
+/--
+info: 'norm_quadraticRemainderForm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms norm_quadraticRemainderForm_le
+
 /-! ### `ForMathlib.Analysis.Complex.CauchyEstimates` -/
 
 /--
@@ -335,8 +399,6 @@ info: 'AnalyticOnNhd.iteratedFDeriv_apply_eq_zero_of_line' depends on axioms: [p
 #guard_msgs in
 #print axioms AnalyticOnNhd.iteratedFDeriv_apply_eq_zero_of_line
 
-/-! ### `ForMathlib.Analysis.Complex.LocallyUniformLimit` -/
-
 /--
 info: 'norm_fderiv_le_of_forall_mem_ball_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -344,10 +406,32 @@ info: 'norm_fderiv_le_of_forall_mem_ball_norm_le' depends on axioms: [propext, C
 #print axioms norm_fderiv_le_of_forall_mem_ball_norm_le
 
 /--
+info: 'AnalyticOnNhd.norm_iteratedFDeriv_le_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.norm_iteratedFDeriv_le_of_ball
+
+/--
+info: 'AnalyticOnNhd.norm_fderiv_fderiv_le_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.norm_fderiv_fderiv_le_of_ball
+
+/-! ### `ForMathlib.Analysis.Complex.LocallyUniformLimit` -/
+
+/--
 info: 'Complex.differentiableOn_tsum_of_summable_norm'' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Complex.differentiableOn_tsum_of_summable_norm'
+
+/-! ### `ForMathlib.Analysis.Complex.TaylorRemainder` -/
+
+/--
+info: 'AnalyticOnNhd.norm_quadraticRemainderForm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.norm_quadraticRemainderForm_le
 
 /-! ### `ForMathlib.Analysis.Convex.Basic` -/
 

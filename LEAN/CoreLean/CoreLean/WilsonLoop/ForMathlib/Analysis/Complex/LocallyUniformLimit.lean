@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Complex.Schwarz
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 
 /-!
 # Holomorphy of series of holomorphic maps of several variables
@@ -10,9 +10,9 @@ there.  This file proves the same for maps `E → F` between complex normed spac
 with no finite-dimensionality: `Complex.differentiableOn_tsum_of_summable_norm'`, generalising
 Mathlib's unprimed `Complex.differentiableOn_tsum_of_summable_norm` from `U : Set ℂ`.
 
-The proof bounds the derivatives by the Schwarz lemma (`Complex.norm_fderiv_le_div_of_mapsTo_ball`,
-a Cauchy estimate of order one): a holomorphic map bounded by `u` on a ball of radius `2r` has
-derivatives bounded by `2u/r` on the ball of radius `r`, and a series whose derivatives are
+The proof bounds the derivatives by Cauchy's estimate of order one
+(`norm_fderiv_le_of_forall_mem_ball_norm_le`): a holomorphic map bounded by `u` on a ball of radius
+`2r` has derivatives bounded by `u/r` on the ball of radius `r`, and a series whose derivatives are
 bounded by a summable sequence may be differentiated term by term
 (`hasFDerivAt_tsum_of_isPreconnected`).
 
@@ -26,15 +26,6 @@ open Metric Set
 
 variable {ι E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F]
   [NormedSpace ℂ F]
-
-/-- **Cauchy estimate of order one**: a holomorphic map with `‖f‖ ≤ M` on the ball `B(x, r)` has
-`‖Df(x)‖ ≤ 2M / r`. -/
-theorem norm_fderiv_le_of_forall_mem_ball_norm_le {f : E → F} {x : E} {r M : ℝ} (hr : 0 < r)
-    (hf : DifferentiableOn ℂ f (ball x r)) (hM : ∀ y ∈ ball x r, ‖f y‖ ≤ M) :
-    ‖fderiv ℂ f x‖ ≤ 2 * M / r := by
-  refine Complex.norm_fderiv_le_div_of_mapsTo_ball hf (fun y hy ↦ ?_) hr
-  rw [mem_closedBall, dist_eq_norm]
-  linarith [norm_sub_le (f y) (f x), hM y hy, hM x (mem_ball_self hr)]
 
 /-- **A series of holomorphic maps bounded by a summable sequence is holomorphic**: if each
 `f i : E → F` is holomorphic on an open set `U` with `‖f i‖ ≤ u i` there and `Σ u i < ∞`, then
@@ -54,10 +45,10 @@ theorem Complex.differentiableOn_tsum_of_summable_norm' [CompleteSpace F] {f : �
     linarith [dist_triangle z y x, show r = R / 2 from rfl]
   have hd : ∀ i, ∀ y ∈ ball x r, HasFDerivAt (f i) (fderiv ℂ (f i) y) y := fun i y hy ↦
     ((hf i).differentiableAt (hU.mem_nhds (hsub y hy (mem_ball_self hr)))).hasFDerivAt
-  have hb : ∀ i, ∀ y ∈ ball x r, ‖fderiv ℂ (f i) y‖ ≤ 2 * u i / r := fun i y hy ↦
+  have hb : ∀ i, ∀ y ∈ ball x r, ‖fderiv ℂ (f i) y‖ ≤ u i / r := fun i y hy ↦
     norm_fderiv_le_of_forall_mem_ball_norm_le hr ((hf i).mono (hsub y hy))
       fun z hz ↦ hfu i z (hsub y hy hz)
-  have hs : Summable fun i ↦ 2 * u i / r := (hu.mul_left 2).div_const r
+  have hs : Summable fun i ↦ u i / r := hu.div_const r
   have h0 : Summable fun i ↦ f i x := Summable.of_norm_bounded hu fun i ↦ hfu i x hx
   exact (hasFDerivAt_tsum_of_isPreconnected hs isOpen_ball (convex_ball x r).isPreconnected hd hb
     (mem_ball_self hr) h0 (mem_ball_self hr)).differentiableAt.differentiableWithinAt
