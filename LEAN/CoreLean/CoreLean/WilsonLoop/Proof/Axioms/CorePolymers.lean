@@ -307,6 +307,18 @@ info: 'CoreLean.ParamExp.norm_coeff_le_of_ball' depends on axioms: [propext, Cla
 #guard_msgs in
 #print axioms CoreLean.ParamExp.norm_coeff_le_of_ball
 
+/--
+info: 'CoreLean.ParamExp.expansion_coeff_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.expansion_coeff_of_ball
+
+/--
+info: 'CoreLean.ParamExp.parameter_expansion_coeff_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.parameter_expansion_coeff_of_ball
+
 /-! ### `Core.ParameterExpansion` -/
 
 /--

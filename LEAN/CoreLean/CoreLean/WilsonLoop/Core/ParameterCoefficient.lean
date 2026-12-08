@@ -576,6 +576,50 @@ theorem norm_coeff_le_of_ball [Fintype ι] [CompleteSpace E] (σ : Finset ι) {�
     (fun i hi hiσ => absurd (Finset.mem_toList.1 hi) hiσ) (hf.mono (unitBox_subset_ball he hs))]
   exact norm_term_le_of_ball _ (Finset.nodup_toList σ) hκ f hf hF (by simp) s hs
 
+/-! ### The expansion in parameters with the Core's coefficients -/
+
+section Expansion
+
+variable [Fintype ι] [CompleteSpace E]
+
+/-- `eq:parameter-expansion`, first part, with the Core's coefficients: for `f` analytic on the
+open polydisc of a radius `r > 1`, a base point `s` in it and the parameters `σ₀` of the
+expansion, `f(1_{σ₀}, s) = Σ_{σ ⊆ σ₀} f_σ`, where `f_σ` is formed at the point which vanishes on
+`σ₀ \ σ` and is `s` outside `σ₀`. -/
+theorem expansion_coeff_of_ball (σ₀ : Finset ι) {r : ℝ} (hr : 1 < r) (f : (ι → ℂ) → E)
+    (hf : AnalyticOnNhd ℂ f (ball 0 r)) (s : ι → ℂ) (hs : s ∈ ball (0 : ι → ℂ) r) :
+    f (σ₀.piecewise 1 s) = ∑ σ ∈ σ₀.powerset, coeff σ f (σ₀.piecewise (0 : ι → ℂ) s) := by
+  have hs' : σ₀.piecewise (0 : ι → ℂ) s ∈ ball (0 : ι → ℂ) r := by
+    rw [mem_ball_zero_iff] at hs ⊢
+    refine (pi_norm_lt_iff (zero_lt_one.trans hr)).2 fun i => ?_
+    by_cases hi : i ∈ σ₀
+    · simpa [hi] using zero_lt_one.trans hr
+    · simpa [hi] using (norm_le_pi_norm s i).trans_lt hs
+  have hset : setOne σ₀.toList (σ₀.piecewise 0 s) = σ₀.piecewise (1 : ι → ℂ) s := by
+    rw [setOne_eq_piecewise, Finset.toList_toFinset, Finset.piecewise_idem_right]
+  rw [← hset, expansion_of_ball σ₀.toList (Finset.nodup_toList σ₀) hr f hf _ hs',
+    Finset.toList_toFinset]
+  refine Finset.sum_congr rfl fun σ hσ => term_eq_coeff (Finset.nodup_toList σ₀)
+    (by simpa using Finset.mem_powerset.1 hσ) (fun i hi _ => by simp [Finset.mem_toList.1 hi])
+    (hf.mono (unitBox_subset_ball hr hs'))
+
+/-- `lem:parameter-expansion`, `eq:parameter-expansion`, as the Core states it, with the Core's
+coefficients: for `κ₁ ≥ 1` and `f` analytic and bounded by `F` on the open polydisc
+`|s(Δ)| < e^{κ₁}` of `ℂ^ι`, `f(1, …, 1) = Σ_{σ ⊆ ι} f_σ` and `|f_σ| ≤ F e^{-(κ₁ - 1)#σ}`, where
+`f_σ = coeff σ f 0`. The last statement of the lemma is `coeff_eq_zero_of_update`; the forms at a
+base point are `expansion_coeff_of_ball` and `norm_coeff_le_of_ball`. -/
+theorem parameter_expansion_coeff_of_ball {κ₁ : ℝ} (hκ : 1 ≤ κ₁) (f : (ι → ℂ) → E)
+    (hf : AnalyticOnNhd ℂ f (ball 0 (Real.exp κ₁))) {F : ℝ}
+    (hF : ∀ p ∈ ball (0 : ι → ℂ) (Real.exp κ₁), ‖f p‖ ≤ F) :
+    f 1 = ∑ σ ∈ (Finset.univ : Finset ι).powerset, coeff σ f 0 ∧
+      ∀ σ : Finset ι, ‖coeff σ f 0‖ ≤ F * Real.exp (-(κ₁ - 1) * σ.card) := by
+  have he : 1 < Real.exp κ₁ := Real.one_lt_exp_iff.2 (by linarith)
+  have h0 : (0 : ι → ℂ) ∈ ball (0 : ι → ℂ) (Real.exp κ₁) := mem_ball_self (by linarith)
+  refine ⟨?_, fun σ => norm_coeff_le_of_ball σ hκ hf hF h0⟩
+  simpa using expansion_coeff_of_ball Finset.univ he f hf 0 h0
+
+end Expansion
+
 end ParamExp
 
 end CoreLean

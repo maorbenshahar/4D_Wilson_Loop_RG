@@ -34,9 +34,10 @@ is the iterated integral over `[0,1]^σ` in the order of `l` of the derivatives 
 `σ`, at the point which vanishes outside `σ`. The parameters outside `l` are kept at the values of
 a base point `s` of the polydisc (`term l σ f s`), as when the Core expands in some parameters with
 the others fixed; at `s = 0` and for `l` listing all of `ι` this is the Core's statement on
-`ℂ^{σ₀}`. `term` iterates the expansion in the order of `l`: its identification with the Core's
-integral of the mixed derivative over `[0,1]^σ`, and its independence of the order of `l`, are not
-proved yet (owed). Holomorphy on the open polydisc is
+`ℂ^{σ₀}`. `term` iterates the expansion in the order of `l`; it is the Core's integral of the
+mixed derivative over `[0,1]^σ` (`ParamExp.coeff`), and so independent of the order of `l`, by
+`ParamExp.term_eq_coeff` and `ParamExp.term_eq_of_perm` in `Core/ParameterCoefficient.lean`,
+which also states the lemma with the Core's coefficients. Holomorphy on the open polydisc is
 analyticity at each of its points (`AnalyticOnNhd`). The bound is upstream's at each radius
 `R ∈ (1, r)`, and its limit as `R → r`.
 
@@ -153,8 +154,9 @@ theorem term_eq_zero_of_ball (l : List ι) {σ : Finset ι} (hσ : σ ⊆ l.toFi
 listed by `l`, `f(1, …, 1) = Σ_{σ ⊆ ι} f_σ` and `|f_σ| ≤ F e^{-(κ₁ - 1)#σ}`, where
 `f_σ = term l σ f 0`. The last statement of the lemma is `term_eq_zero_of_ball`; the forms at a
 base point are `expansion_of_ball` and `norm_term_le_of_ball`. Here `term l σ f 0` iterates the
-expansion in the order of `l`; its identification with the Core's integral of the mixed derivative
-over `[0,1]^σ`, and its independence of the order of `l`, are not proved yet (owed). -/
+expansion in the order of `l`; it is the Core's integral of the mixed derivative over `[0,1]^σ`
+(`ParamExp.term_eq_coeff`), and the lemma with the Core's coefficients is
+`ParamExp.parameter_expansion_coeff_of_ball` (`Core/ParameterCoefficient.lean`). -/
 theorem parameter_expansion_of_ball (l : List ι) (hl : l.Nodup) (hlu : ∀ i, i ∈ l) {κ₁ : ℝ}
     (hκ : 1 ≤ κ₁) (f : (ι → ℂ) → E) (hf : AnalyticOnNhd ℂ f (ball 0 (Real.exp κ₁))) {F : ℝ}
     (hF : ∀ p ∈ ball (0 : ι → ℂ) (Real.exp κ₁), ‖f p‖ ≤ F) :
