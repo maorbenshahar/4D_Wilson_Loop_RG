@@ -253,7 +253,7 @@ theorem relic_scale_le_k (ℓ : Label C m) {r : ℕ × Finset (Site C.size)} (hr
 /-- `Λ_j^{∼-1}`: the union of the cubes of `𝗋_j` all of whose neighbours lie in `Λ_j` (Core,
 `def:density`(i), with the operation of `𝗋_j`, the last sentence of `def:density`). -/
 def innerΛ (j : ℕ) (hj : j ≤ C.k) : Finset (Site C.size) :=
-  (C.r j hj).unionSites (Cubes.shrink 1 ((C.r j hj).inner (ℓ.Λ j)))
+  (C.r j hj).shrinkSites (ℓ.Λ j) 1
 
 /-- The cubes of `π_j` of the region `Z_j` of large fields (a union of cubes of `π_j`,
 `def:density`(i)). -/

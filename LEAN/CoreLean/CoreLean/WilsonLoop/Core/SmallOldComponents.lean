@@ -329,9 +329,8 @@ structure IsSmallOld (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) 
   `𝗋_{j+1}`. -/
   S_inter : ∀ j, P.oldOrder n ≤ j → ∀ hj : j < n,
     ℓ.S (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X =
-      (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.Ω (j + 1) \
-        (C.r (j + 1) (hj.trans_le ℓ.ord_le)).unionSites
-          (shrink 1 ((C.r (j + 1) (hj.trans_le ℓ.ord_le)).inner (ℓ.Ω (j + 1)))))
+      (C.pi n ℓ.ord_le).unionSites X ∩
+        (ℓ.Ω (j + 1) \ (C.r (j + 1) (hj.trans_le ℓ.ord_le)).shrinkSites (ℓ.Ω (j + 1)) 1)
   /-- (v) `X` is free: `X^{∼(2c+2)}` does not meet `X'^{∼c}` for the other components `X'` of
   `Z_n`, with the operations of `𝗋_n`. -/
   free : ∀ X' ∈ ℓ.largeComponents, X' ≠ X →

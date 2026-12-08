@@ -29,6 +29,8 @@ sites.
 * `CoreLean.WilsonLoop.CubeGrid.inner`: the cubes of a grid contained in a set of sites.
 * `CoreLean.WilsonLoop.CubeGrid.IsUnion`: a set of sites is (the set of sites of) a union of
   cubes of the grid.
+* `CoreLean.WilsonLoop.CubeGrid.shrinkSites`: the set `S^{∼-d}` of the cubes of a set none of whose
+  neighbours of the index distance `d` leaves it.
 
 ## Main results
 
@@ -234,6 +236,24 @@ theorem isUnion_iff_exists : g.IsUnion X ↔ ∃ Y, g.unionSites Y = X :=
 theorem inner_unionSites (Y : Finset g.Idx) : g.inner (g.unionSites Y) = Y := by
   ext c
   rw [mem_inner, ← unionSites_singleton, unionSites_subset_unionSites, singleton_subset_iff]
+
+theorem inner_mono (h : X ⊆ Y) : g.inner X ⊆ g.inner Y := fun _ hc ↦
+  mem_inner.2 ((mem_inner.1 hc).trans h)
+
+variable (g) in
+/-- **The set `S^{∼-d}`** (Core, `def:label` and after): the union of the cubes of the grid in `S`
+none of whose neighbours of the index distance `d` leaves `S` (`Cubes.shrink`). -/
+def shrinkSites (S : Finset (Site n)) (d : ℕ) : Finset (Site n) :=
+  g.unionSites (Cubes.shrink d (g.inner S))
+
+theorem shrinkSites_subset (S : Finset (Site n)) (d : ℕ) : g.shrinkSites S d ⊆ S :=
+  (unionSites_mono (Cubes.shrink_subset d _)).trans (unionSites_inner_subset S)
+
+theorem isUnion_shrinkSites (S : Finset (Site n)) (d : ℕ) : g.IsUnion (g.shrinkSites S d) :=
+  isUnion_unionSites _
+
+theorem shrinkSites_mono (h : X ⊆ Y) (d : ℕ) : g.shrinkSites X d ⊆ g.shrinkSites Y d :=
+  unionSites_mono (Cubes.shrink_mono (inner_mono h) d)
 
 /-- A site lies in a union of cubes iff the centre of its cube does. -/
 theorem IsUnion.mem_iff_centre (h : g.IsUnion X) (x : Site n) :

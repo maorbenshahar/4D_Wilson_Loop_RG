@@ -496,6 +496,13 @@ theorem shrink_inner_eq_deepCubes {S : Finset (Site n)} (hS : g.IsUnion S) :
       rw [dinf_comm] at this
       omega
 
+/-- For a union `S` of cubes, `S^{∼-1}` is the union of the cubes of `S` at a positive distance
+from its complement. -/
+theorem IsUnion.shrinkSites_one_eq_deep {S : Finset (Site n)} (hS : g.IsUnion S) :
+    g.shrinkSites S 1 = g.deep S 1 := by
+  rw [shrinkSites, shrink_inner_eq_deepCubes hS]
+  rfl
+
 end CubeGrid
 
 /-- **Removing the cubes which touch the outside costs one side**: a set at the distance `s + e`

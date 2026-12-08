@@ -671,6 +671,30 @@ info: 'CoreLean.WilsonLoop.CubeGrid.isUnion_sites' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.isUnion_sites
 
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.inner_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.inner_mono
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.shrinkSites_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.shrinkSites_subset
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.isUnion_shrinkSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.isUnion_shrinkSites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.shrinkSites_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.shrinkSites_mono
+
 /-! ### `Core.StepRegions` -/
 
 /--

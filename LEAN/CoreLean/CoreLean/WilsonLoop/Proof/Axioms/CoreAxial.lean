@@ -472,6 +472,36 @@ info: 'CoreLean.WilsonLoop.axialMinimiser_of_not' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.axialMinimiser_of_not
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.MinimiserHyp.eq_axialMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.MinimiserHyp.eq_axialMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.MinimiserHyp.measurable_axialMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.MinimiserHyp.measurable_axialMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.MinimiserHyp.measurableAxialMinimiser_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.MinimiserHyp.measurableAxialMinimiser_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.two_mul_L_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.two_mul_L_le
+
 /-! ### `Core.AxialMinimiserCovariance` -/
 
 /--
@@ -497,6 +527,14 @@ info: 'CoreLean.WilsonLoop.axialMinimiser_congr' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.axialMinimiser_congr
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.MinimiserHyp.axialMinimiser_gauge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.MinimiserHyp.axialMinimiser_gauge
 
 /-! ### `Core.AxialTransport` -/
 

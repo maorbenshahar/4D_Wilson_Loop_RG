@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.StageCascade
 import CoreLean.WilsonLoop.Core.StageData
 
 /-!
@@ -12,6 +13,96 @@ gauge fixings (`Core/StageInvariance.lean`, `lem:stage-invariance`).  The guards
 module which declares the result; each fails the build if the list of axioms of the declaration
 changes.
 -/
+
+/-! ### `Core.StageCascade` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_of_notMem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageLocalData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageLocalData
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurableSet_isStageRegular' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurableSet_isStageRegular
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.Label.cascadeThreshold_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.cascadeThreshold_eq_top
+
+/--
+info: 'CoreLean.WilsonLoop.Label.cascadeThreshold_of_forall_nonempty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.cascadeThreshold_of_forall_nonempty
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.cascadeTest_of_not_isStageRegular' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.cascadeTest_of_not_isStageRegular
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_mem_Icc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_cascadeTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_cascadeTest
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_cascadeFunction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_cascadeFunction
 
 /-! ### `Core.StageData` -/
 

@@ -28,6 +28,9 @@ function of the data.
 * `CoreLean.WilsonLoop.measurableAxialMinimiser`: the minimiser if it is a measurable function of
   the data, and `1` otherwise; measurable with no hypothesis, and the minimiser under the
   hypotheses of the measurability (`measurableAxialMinimiser_eq_of_le`).
+* `CoreLean.WilsonLoop.DomainSeq.MinimiserHyp`: the hypotheses of `thm:minimiser` on a sequence
+  and a support, under which the minimiser is unique and measurable.
+  `CoreLean.WilsonLoop.Scales.two_mul_L_le`: its condition `2L ≤ RM` for `R ≥ 2`, `M ≥ L`.
 
 ## Main statements
 
@@ -482,6 +485,78 @@ theorem measurableAxialMinimiser_eq_of_le [NeZero N] (hGc : IsClosed G.mats)
     (measurable_axialMinimiser_of_le hGc hconn hRM hWL hW H ha₁ ha₀ hc) 1
 
 end Measurability
+
+/-! ### The hypotheses of `thm:minimiser` on a sequence and a support -/
+
+/-- `2L ≤ R L^e` for `R ≥ 2` and `e ≥ 1`: the condition `2L ≤ RM` of `thm:minimiser`
+(`DomainSeq.MinimiserHyp.two_mul_L_le`) for a block size `M = L^e ≥ L`. -/
+theorem Scales.two_mul_L_le (S : Scales) {R e : ℕ} (hR : 2 ≤ R) (he : 1 ≤ e) :
+    2 * S.L ≤ R * S.L ^ e :=
+  Nat.mul_le_mul hR (Nat.le_self_pow (by omega) _)
+
+section Hypotheses
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
+  {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+
+variable (hr : G.IsLogRadius r) (D : DomainSeq S e he R) (W : Finset (Site S.size))
+  (hG : G.LieInput) (a₀v a₁v B₃ : ℝ) in
+/-- **The hypotheses of `thm:minimiser` on a sequence of domains and a support** `W`, at the numbers
+`a^v_0`, `a^v_1`, `B₃`, under which the minimiser in the axial gauge is unique
+(`MinimiserHyp.eq_axialMinimiser`), covariant (`MinimiserHyp.axialMinimiser_gauge`) and a Borel
+function of the data (`MinimiserHyp.measurableAxialMinimiser_eq`): the conclusion of
+`thm:minimiser` with (i′), `MinimalOrbit`; the conditions of a support which the uniqueness uses
+(`thm:support`; for a support of `def:support` they are `Support.containsLayerBlocks` and
+`Support.containsΩOneBonds`), with `2L ≤ RM`; and the conditions on the numbers,
+`a^v_1 ≥ 0` and `0 ≤ a^v_0 ≤ c₂`.  The group is closed and connected in the statements which use
+the hypotheses. -/
+structure DomainSeq.MinimiserHyp : Prop where
+  /-- `2L ≤ RM`, for the invariance of `𝔙_W(V)` under `𝒢_𝐁`. -/
+  two_mul_L_le : 2 * S.L ≤ R * S.L ^ e
+  /-- `W` contains the blocks of the bonds of the layers which it reads. -/
+  containsLayerBlocks : D.ContainsLayerBlocks W
+  /-- Every bond with an end in `Ω₁` is a bond of `W`. -/
+  containsΩOneBonds : D.ContainsΩOneBonds W
+  /-- `thm:minimiser` with (i′): the minimal fields form one orbit of `𝒢_𝐁`. -/
+  minimalOrbit : MinimalOrbit hr D W hG a₀v a₁v B₃
+  a₁v_nonneg : 0 ≤ a₁v
+  a₀v_nonneg : 0 ≤ a₀v
+  /-- `a^v_0 ≤ c₂`, so that the constraint sets lie in the domain of the averages
+  (`constraintSet_subset_avgDomainOn`). -/
+  a₀v_le : a₀v ≤ regAvgSmallConst G r S.L
+
+namespace DomainSeq.MinimiserHyp
+
+variable {hr : G.IsLogRadius r} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+  {hG : G.LieInput} {a₀v a₁v B₃ : ℝ}
+
+/-- **Uniqueness** (`eq_axialMinimiser`): a minimal field in the axial gauge for regular data is the
+minimiser. -/
+theorem eq_axialMinimiser (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set GLN)) (𝔱 : TransportRule G S) {V : Data G S}
+    (hV : IsRegularData hr D W V a₁v) {U : SupportField G W} (hU : IsMinimal hr D W hG a₀v V U)
+    (hax : D.IsAxialGaugeOn W 𝔱 hr V U) : U = axialMinimiser hr D W hG 𝔱 a₀v a₁v V :=
+  WilsonLoop.eq_axialMinimiser hGc hconn H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg hV hU hax
+
+/-- **The minimiser is a Borel function of the data** (`measurable_axialMinimiser_of_le`). -/
+theorem measurable_axialMinimiser (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (𝔱 : TransportRule G S) :
+    Measurable (axialMinimiser hr D W hG 𝔱 a₀v a₁v) :=
+  measurable_axialMinimiser_of_le hGc hconn H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg H.a₀v_nonneg H.a₀v_le
+
+/-- **The measurable axial minimiser is the axial minimiser**
+(`measurableAxialMinimiser_eq_of_le`). -/
+theorem measurableAxialMinimiser_eq (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (𝔱 : TransportRule G S) :
+    measurableAxialMinimiser hr D W hG 𝔱 a₀v a₁v = axialMinimiser hr D W hG 𝔱 a₀v a₁v :=
+  measurableAxialMinimiser_eq_of_le hGc hconn H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg H.a₀v_nonneg H.a₀v_le
+
+end DomainSeq.MinimiserHyp
+
+end Hypotheses
 
 end WilsonLoop
 

@@ -224,6 +224,14 @@ info: 'CoreLean.WilsonLoop.CubeGrid.inShortBox_unionSites_box' depends on axioms
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.inShortBox_unionSites_box
 
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.IsUnion.shrinkSites_one_eq_deep' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.IsUnion.shrinkSites_one_eq_deep
+
 /-! ### `Core.ReducedRegions` -/
 
 /--
