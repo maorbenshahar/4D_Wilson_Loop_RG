@@ -78,9 +78,11 @@ coefficients at zero coupling (`Core/ZeroCoupling.lean`, and the two estimates o
 which the one-loop window `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le` is proved)
 and, off the path of the roots of
 the minimiser branch, `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance
-of criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
-(Core, `thm:minimiser` with `thm:support`), `CoreLean.WilsonLoop.exists_isCriticalOrbit` and
-`CoreLean.WilsonLoop.exists_isMinimalOrbit`, the minimiser in the axial gauge, the covariance of
+of criticality of `lem:problem-covariance` in the Core's form) and the invariance of the stages of
+`𝐑` under the gauge fixings (`lem:stage-invariance`(i), (iii), `Core/StageInvariance.lean`).
+The roots of the minimiser branch (Core, `thm:minimiser` with `thm:support`),
+`CoreLean.WilsonLoop.exists_isCriticalOrbit` and `CoreLean.WilsonLoop.exists_isMinimalOrbit`, the
+minimiser in the axial gauge, the covariance of
 the boundary field of a step (Core, `lem:boundary-covariance`(i),
 `CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge` and
 `CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`), and the exact decomposition of the

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.StageCascade
 import CoreLean.WilsonLoop.Core.StageData
+import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.Core.StageTests
 
 /-!
@@ -13,6 +14,14 @@ data of the operation, the bonds of the stages and the successive data (`Core/St
 gauge fixings (`Core/StageInvariance.lean`, `lem:stage-invariance`).  The guards are grouped by the
 module which declares the result; each fails the build if the list of axioms of the declaration
 changes.
+
+The guards which record `sorryAx` are those of the statements of `lem:stage-invariance` which
+remain to be proved: `CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_stageGaugeTransform`
+((i)), the cases of (iii) which rest on (i),
+`CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_cascadeFunction_of_ge`,
+`.isStageInvariant_stageFactor_of_gt`, `.isStageInvariant_stageWeight_of_gt`, and the statements of
+(iii) for all `j` which use them, `.isStageInvariant_cascadeFunction`,
+`.isStageInvariant_stageFactor`, `.isStageInvariant_stageWeight`.
 -/
 
 /-! ### `Core.StageCascade` -/
@@ -246,6 +255,219 @@ info: 'CoreLean.WilsonLoop.StageNumbers.eMc_le_eM' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StageNumbers.eMc_le_eM
+
+/-! ### `Core.StageInvariance` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Label.isStageInvariant_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.isStageInvariant_const
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsStageInvariant.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsStageInvariant.comp
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsStageInvariant.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsStageInvariant.mul
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsStageInvariant.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsStageInvariant.add
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsStageInvariant.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsStageInvariant.smul
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal.of_minimalOrbit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal.of_minimalOrbit
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsStageInvariant.comp₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsStageInvariant.comp₂
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_stageGaugeTransform' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_stageGaugeTransform
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_cascadeFunction' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_cascadeFunction
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageFactor' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageFactor
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageWeight' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageWeight
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageBlockGauge_eq_one_of_notMem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageBlockGauge_eq_one_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_stageGaugeTransform_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_stageGaugeTransform_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageRegular_stageGaugeTransform_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageRegular_stageGaugeTransform_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_stageGaugeTransform_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_stageGaugeTransform_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_stageGaugeTransform_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_stageGaugeTransform_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageFactor_stageGaugeTransform_of_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageFactor_stageGaugeTransform_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageReferenceField_stageGaugeTransform_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageReferenceField_stageGaugeTransform_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageDeviationTest_stageGaugeTransform_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageDeviationTest_stageGaugeTransform_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageCoordinateTest_stageGaugeTransform_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageCoordinateTest_stageGaugeTransform_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageWeight_stageGaugeTransform_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageWeight_stageGaugeTransform_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_cascadeFunction_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_cascadeFunction_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageFactor_of_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageFactor_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageWeight_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageWeight_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_cascadeFunction_of_ge' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_cascadeFunction_of_ge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageFactor_of_gt' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageFactor_of_gt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageWeight_of_gt' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageWeight_of_gt
 
 /-! ### `Core.StageTests` -/
 
