@@ -836,3 +836,83 @@ info: 'CoreLean.WilsonLoop.TransportRule.measurable_axialCutoff' depends on axio
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.TransportRule.measurable_axialCutoff
+
+/--
+info: 'CoreLean.WilsonLoop.gaugeNormalisation_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaugeNormalisation_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.gaugeNormalisation_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaugeNormalisation_pos
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.extendOne_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.extendOne_one
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.extendOne_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.extendOne_mul
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.measurable_extendOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.measurable_extendOne
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.axialCutoff_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.axialCutoff_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.measurable_gaugeFixingWeight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.measurable_gaugeFixingWeight
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.integral_gaugeFixingWeight_gauge_extendOne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.integral_gaugeFixingWeight_gauge_extendOne
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.integral_gaugeFixingWeight_gauge_extendOne_of_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.integral_gaugeFixingWeight_gauge_extendOne_of_pos
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight_of_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight_of_eq_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.extendOne_centreChild' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.extendOne_centreChild

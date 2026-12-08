@@ -152,6 +152,12 @@ info: 'MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable' de
 #guard_msgs in
 #print axioms MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable
 
+/--
+info: 'MeasureTheory.integral_mul_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_mul_mem_Icc
+
 /-! ### `ForMathlib.MeasureTheory.Integral.FiberIntegral` -/
 
 /--

@@ -197,12 +197,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_of_notMem' depend
 #print axioms CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_of_notMem
 
 /--
-info: 'CoreLean.Average.measurable_logU' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.Average.measurable_logU
-
-/--
 info: 'Measurable.boundaryValue' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.StageCascade
 import CoreLean.WilsonLoop.Core.StageData
+import CoreLean.WilsonLoop.Core.StageTests
 
 /-!
 # Axiom guards: CoreStages
@@ -245,3 +246,263 @@ info: 'CoreLean.WilsonLoop.StageNumbers.eMc_le_eM' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StageNumbers.eMc_le_eM
+
+/-! ### `Core.StageTests` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageGaugeTransform_apply_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageGaugeTransform_apply_self
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageGaugeTransform_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageGaugeTransform_one
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageGaugeTransform_stageGaugeTransform' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageGaugeTransform_stageGaugeTransform
+
+/--
+info: 'CoreLean.WilsonLoop.Label.measurable_stageGaugeTransform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.measurable_stageGaugeTransform
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageGaugeFixing_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageGaugeFixing_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.Label.measurable_stageGaugeFixing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.measurable_stageGaugeFixing
+
+/--
+info: 'CoreLean.WilsonLoop.Label.integral_stageGaugeFixing_of_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.integral_stageGaugeFixing_of_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Label.integral_stageGaugeFixing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.integral_stageGaugeFixing
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageOuterTest_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageOuterTest_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.Label.measurable_stageOuterTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.measurable_stageOuterTest
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageReferenceField_eq_evaluationField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageReferenceField_eq_evaluationField
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageRegularIndicator_mem_Icc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageRegularIndicator_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageFactor_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageFactor_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageCoordinateTest_mem_Icc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageCoordinateTest_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageCoordinateTest_of_stageDeviationTest_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageCoordinateTest_of_stageDeviationTest_eq_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageTestFactor_mem_Icc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageTestFactor_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageGaugeAverage_mem_Icc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageGaugeAverage_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageFactor
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageReferenceField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageReferenceField
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageDeviation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageDeviation
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageDeviationTest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageDeviationTest
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageCoordinateTest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageCoordinateTest
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageTestFactor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageTestFactor
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageWeight
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageGaugeAverage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageGaugeAverage
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageBlockGauge_centre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageBlockGauge_centre
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageBlockGauge_centre_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageBlockGauge_centre_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageBlockGauge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageBlockGauge_one
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageBlockGauge_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageBlockGauge_mul
+
+/--
+info: 'CoreLean.WilsonLoop.Label.measurable_stageBlockGauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.measurable_stageBlockGauge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageGaugeTransform_apply_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageGaugeTransform_apply_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageData_stageGaugeTransform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageData_stageGaugeTransform
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageDeviationTest_mem_Icc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageDeviationTest_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageDeviationTest_of_not_isStageRegular' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageDeviationTest_of_not_isStageRegular
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageTestFactor_of_not_isStageRegular' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageTestFactor_of_not_isStageRegular
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageWeight_of_not_isStageRegular' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageWeight_of_not_isStageRegular
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageNext_stageGaugeTransform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageNext_stageGaugeTransform

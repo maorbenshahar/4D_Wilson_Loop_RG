@@ -25,7 +25,8 @@ of the cube, on the support `□'^{∼4}` and in the axial gauge (`def:cube-mini
 * `CoreLean.WilsonLoop.CubeTestParams.cubeReferenceField`:
   `V^{(n)}_{□'} = M^n(U_{n+1,□'}(V_{n+1}))`, the field `evaluationField` of the problem of the
   cube.
-* `CoreLean.WilsonLoop.bondDeviation`: `‖V(b) W(b)⁻¹ - 1‖`.
+* `CoreLean.WilsonLoop.bondDeviation`: `‖V(b) W(b)⁻¹ - 1‖`; `CoreLean.WilsonLoop.bondLog`:
+  `(1/i) log(V(b) W(b)⁻¹)`.
 * `CoreLean.WilsonLoop.bondsDeviation`: `sup_{b ∈ B} ‖V(b) W(b)⁻¹ - 1‖`, the largest deviation of
   a field from another on a set `B` of bonds.
 * `CoreLean.WilsonLoop.deviationBonds`: the bonds `(□'^{∼2})^* = 𝖻^*(□'^{∼2})` of `T^{(n)}`.
@@ -166,6 +167,28 @@ theorem measurable_bondsDeviation {α : Type*} [MeasurableSpace α] [NeZero m]
   exact h
 
 end BondsDeviation
+
+/-- **The logarithm of the deviation** `(1/i) log(V(b) W(b)⁻¹)` of a gauge field `V` from a gauge
+field `W` at a bond `b` (Core, `def:preparatory-tests`(v): `g_j B_j(b)`; the boundary field of
+`def:boundary-field` with trivial transports, `boundaryValue_one_one`), with the logarithm of the
+Core, the series `CoreLean.LogM`. -/
+def bondLog {m : ℕ} (V W : GField G m) (b : Fin 4 × Site m) : Mat :=
+  (-Complex.I) • Average.logU (((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN))
+
+omit [CompactSpace G.carrier] in
+@[simp]
+theorem bondLog_self {m : ℕ} (V : GField G m) (b : Fin 4 × Site m) : bondLog V V b = 0 := by
+  simp [bondLog]
+
+omit [CompactSpace G.carrier] in
+/-- The logarithm of the deviation at a bond is a Borel function of the two fields
+(`Average.measurable_logU`). -/
+theorem measurable_bondLog {m : ℕ} [NeZero m] (b : Fin 4 × Site m) :
+    Measurable fun p : GField G m × GField G m ↦ bondLog p.1 p.2 b := by
+  have h : Continuous fun p : GField G m × GField G m ↦
+      (((p.1 b.1 b.2 * (p.2 b.1 b.2)⁻¹ : G.carrier) : GLN)) := by
+    fun_prop
+  exact (Average.measurable_logU.comp h.measurable).const_smul (-Complex.I)
 
 /-- The bonds `(□'^{∼2})^*` of the deviation test of a cube `□'` of `𝗌_{n+1}` (Core,
 `def:step-regions`(iii)): the bonds `𝖻^*(□'^{∼2})` of `T^{(n)}` of the step of the order `n`

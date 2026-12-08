@@ -164,6 +164,18 @@ info: 'CoreLean.WilsonLoop.measurable_bondsDeviation' depends on axioms: [propex
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.measurable_bondsDeviation
 
+/--
+info: 'CoreLean.WilsonLoop.bondLog_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondLog_self
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_bondLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_bondLog
+
 /-! ### `Core.FieldAverageDomain` -/
 
 /--

@@ -52,8 +52,8 @@ formed by a step and to the formation of a label.
 
 * `CoreLean.WilsonLoop.boundaryValue_gauge`: the algebra of `lem:boundary-covariance`(i), from
   upstream's `CoreLean.BoundaryCov.boundary_covariance`.
-* `CoreLean.Average.measurable_logU`, `Measurable.boundaryValue`: the logarithm and the value at
-  a bond are Borel functions (with `CoreLean.measurable_LogM`, `GaugeGroup/Logarithm.lean`).
+* `Measurable.boundaryValue`: the value at a bond is a Borel function (with
+  `CoreLean.measurable_LogM` of `GaugeGroup/Logarithm.lean`).
 * `CoreLean.WilsonLoop.DomainSeq.localisedMinimiser_eq_axialMinimiser`: under the hypotheses of
   `thm:minimiser` on `Y` and `0 ≤ a^v_0 ≤ c₂`, `U_𝖸` is the axial minimiser of the Core.
 * `CoreLean.WilsonLoop.measurable_mixedData`, `DomainSeq.measurable_localisedMinimiser`,
@@ -135,12 +135,6 @@ localised minimiser at the bond, `Ad_{τ₋}⁻¹ (1/i) log(τ₋ M τ₊⁻¹ V
 `boundaryValue_one_one`). -/
 def boundaryValue (τm τp M V : GLN) : Mat :=
   Ad τm⁻¹ ((-Complex.I) • logU (τm * M * τp⁻¹ * V⁻¹))
-
-/-- The logarithm `logU W = log W` of the invertible matrices is a Borel function
-(`measurable_LogM`). -/
-@[fun_prop]
-theorem _root_.CoreLean.Average.measurable_logU : Measurable (logU (N := N)) :=
-  measurable_LogM.comp Units.continuous_val.measurable
 
 /-- **The boundary field at a bond is a Borel function** of the transports, the average and the
 field of the localised minimiser (`measurable_LogM`; the rest is continuous). -/

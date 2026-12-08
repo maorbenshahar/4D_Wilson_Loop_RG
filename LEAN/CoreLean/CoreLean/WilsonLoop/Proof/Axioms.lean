@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreBridges
 import CoreLean.WilsonLoop.Proof.Axioms.CoreSupportBridges
 import CoreLean.WilsonLoop.Proof.Axioms.CoreProblems
 import CoreLean.WilsonLoop.Proof.Axioms.Proof
+import CoreLean.WilsonLoop.Proof.Axioms.ProofConstruction
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
 import CoreLean.WilsonLoop.Proof.Axioms.CoreTermState
 import CoreLean.WilsonLoop.Proof.Axioms.LatticeSymmetry
@@ -179,7 +180,10 @@ The guards are split by layer, each file grouping them by the module which decla
   tests and the gauge fixings of the stages, and their invariance;
 * `Proof/Axioms/Cluster.lean`: hard-core gases, clusters, the cluster expansion and the densities
   of gases of weighted clusters (`Cluster/`);
-* `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).
+* `Proof/Axioms/ProofConstruction.lean`: the parameters, the coupling flow, the construction and
+  the reduction of the main theorem (`Proof/`);
+* `Proof/Axioms/Proof.lean`: the rest of `Proof/`: the measures, the symmetries and reflection
+  positivity, the averages, the holonomy of nearly flat fields and the test functions.
 
 This module is the root of the proof folder: building it builds every file of the folder which
 carries a guarded result.

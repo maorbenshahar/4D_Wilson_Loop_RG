@@ -56,6 +56,8 @@ of `lem:logarithm`(ii) (`CoreLean.GaugeGroup.IsLogRadius`); such a number exists
 * `CoreLean.GaugeGroup.avg_logU_mem`, `CoreLean.Config.blockAverage_mem_of_isGField`,
   `CoreLean.WilsonLoop.blockAverage_mem`: the average of a gauge field with values in `G` has
   values in `G` (`lem:average`(i) of the Core).
+* `CoreLean.Average.measurable_logU`: the logarithm of the invertible matrices is a Borel
+  function (`CoreLean.measurable_LogM`).
 * `CoreLean.Average.measurable_avg_inBall`, `CoreLean.WilsonLoop.measurable_blockAverage`: the
   average is measurable: it is continuous on the closed set `⋂_ℓ {‖U(ℓ) - 1‖ ≤ r}` and equal
   to the continuous map `U ↦ U([c])` off it.
@@ -130,6 +132,12 @@ def logU (W : GLN) : Mat := LogM (W : Mat)
 @[simp]
 theorem logU_one : logU (1 : GLN) = 0 := by
   simp [logU, LogM_one]
+
+/-- The logarithm `logU W = log W` of the invertible matrices is a Borel function
+(`measurable_LogM`). -/
+@[fun_prop]
+theorem measurable_logU : Measurable (logU (N := N)) :=
+  measurable_LogM.comp Units.continuous_val.measurable
 
 /-- Two averages agree when their domains contain all the loops and their logarithms agree on
 the loops. -/
