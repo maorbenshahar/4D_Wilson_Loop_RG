@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.DeviationTest
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.Label
+import CoreLean.WilsonLoop.Core.LocalDeviationTest
 import CoreLean.WilsonLoop.Core.SiteGraph
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.Scales
@@ -11,12 +12,12 @@ import CoreLean.WilsonLoop.Core.Scales
 # Axiom guards: CoreLabels
 
 The labels of the Core and their formation (`Core/`): the neighbour graph of the sites and the
-sets which a gap cannot split (`Core/SiteGraph.lean`), the new label of
-the operation `𝐑` (`Core/RLabel.lean`), the deviation tests of a step
-(`Core/DeviationTest.lean`), the formation of labels by steps and operations and the data with
-a history (`Core/History.lean`, `def:history`), with the lemmas on labels and scales
-which these use.  The guards are grouped by the module which declares the result; each fails the
-build if the list of axioms of the declaration changes.
+sets which a gap cannot split (`Core/SiteGraph.lean`), the new label of the operation `𝐑`
+(`Core/RLabel.lean`), the deviation tests of a step and their local version
+(`Core/DeviationTest.lean`, `Core/LocalDeviationTest.lean`), the formation of labels by steps
+and operations and the data with a history (`Core/History.lean`, `def:history`), with the
+lemmas on labels and scales which these use.  The guards are grouped by the module which
+declares the result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.CubeTest` -/
@@ -108,6 +109,60 @@ info: 'CoreLean.WilsonLoop.CubeTestParams.deviationTest_le_add' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeTestParams.deviationTest_le_add
+
+/--
+info: 'CoreLean.WilsonLoop.bondDeviation_le_cubeDeviation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondDeviation_le_cubeDeviation
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_cubeDeviation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_cubeDeviation
+
+/--
+info: 'CoreLean.WilsonLoop.cubeDeviation_le_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeDeviation_le_add
+
+/--
+info: 'CoreLean.WilsonLoop.bondDeviation_le_bondsDeviation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondDeviation_le_bondsDeviation
+
+/--
+info: 'CoreLean.WilsonLoop.bondsDeviation_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondsDeviation_le_iff
+
+/--
+info: 'CoreLean.WilsonLoop.bondsDeviation_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondsDeviation_mono
+
+/--
+info: 'CoreLean.WilsonLoop.bondsDeviation_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondsDeviation_self
+
+/--
+info: 'CoreLean.WilsonLoop.bondsDeviation_le_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondsDeviation_le_add
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_bondsDeviation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_bondsDeviation
 
 /-! ### `Core.FieldAverageDomain` -/
 
@@ -310,6 +365,44 @@ info: 'CoreLean.WilsonLoop.CubeSystem.IsRelicBox.nonempty' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeSystem.IsRelicBox.nonempty
+
+/-! ### `Core.LocalDeviationTest` -/
+
+/--
+info: 'CoreLean.WilsonLoop.fluctuatedField_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctuatedField_apply
+
+/--
+info: 'CoreLean.WilsonLoop.uncurry_fluctuatedField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.uncurry_fluctuatedField
+
+/--
+info: 'CoreLean.WilsonLoop.fluctuatedField_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctuatedField_zero
+
+/--
+info: 'CoreLean.WilsonLoop.continuous_fluctuatedField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuous_fluctuatedField
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_localDeviationTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_localDeviationTest
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_localDeviationProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_localDeviationProduct
 
 /-! ### `Core.RLabel` -/
 

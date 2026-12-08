@@ -377,6 +377,60 @@ info: 'CoreLean.WilsonLoop.HistoryTests.measurable_stepZeta' depends on axioms: 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.HistoryTests.measurable_stepZeta
 
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.fluctuationTest_lt_iff_of_forall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.fluctuationTest_lt_iff_of_forall
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.fluctPassProduct_eq_of_forall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.fluctPassProduct_eq_of_forall
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.fluctFailProduct_eq_of_forall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.fluctFailProduct_eq_of_forall
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.regionIndicator_eq_of_forall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.regionIndicator_eq_of_forall
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.bondOfUnitBond_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.bondOfUnitBond_mk
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.unitBond_bondOfUnitBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.unitBond_bondOfUnitBond
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.bondOfUnitBond_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.bondOfUnitBond_injective
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.fluctOnBonds_bondOfUnitBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.fluctOnBonds_bondOfUnitBond
+
 /-! ### `Core.UnitAverage` -/
 
 /--

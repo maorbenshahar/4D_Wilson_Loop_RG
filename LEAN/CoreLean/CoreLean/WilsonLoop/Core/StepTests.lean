@@ -31,6 +31,8 @@ outside the new region.
 * `CoreLean.WilsonLoop.Scales.fluctOnBonds`: a function on a set of bonds of the unit lattice of
   `T^{(n+1)}` (a fluctuation field on `𝖻^*(Ω_{n+1})`) read on the bonds of `T^{(n)}`, extended by
   zero (`Scales.fluctOnBonds_eq_extend`).
+* `CoreLean.WilsonLoop.Scales.bondOfUnitBond`: the bond of `T^{(n)}` of a bond of such a set,
+  with `Scales.fluctOnBonds_bondOfUnitBond`.
 * `CoreLean.WilsonLoop.fluctMagnitude g A`: the magnitudes `g ‖A(b)‖`, in the operator norm.
 * `CoreLean.WilsonLoop.fluctuationTest`: `f''_{□'}`, for the magnitudes `a b = g_n ‖A(b)‖`.
 * `CoreLean.WilsonLoop.fluctPassProduct`, `fluctFailProduct`: `χ^{(n)}(X)`, `χ^{(n)c}(X)`, the
@@ -49,6 +51,11 @@ outside the new region.
   the functions are Borel functions of the field.
 * `CoreLean.WilsonLoop.sum_powerset_fluctPassProduct_mul_fluctFailProduct`: the decomposition of
   unity of `def:step-regions`(v); `CubeSystem.sum_regionIndicator`: `1 = Σ_Λ 𝟏_Λ`.
+* `CoreLean.WilsonLoop.CubeSystem.fluctPassProduct_eq_of_forall`,
+  `CubeSystem.fluctFailProduct_eq_of_forall`, `CubeSystem.regionIndicator_eq_of_forall`: two
+  magnitudes which agree, or are both at least the threshold, at the bonds `𝖳` of the tests give
+  the same characteristic functions of the fluctuation and the same region (the proof of
+  `prop:boundary-change`(iii), `lem:region-cascade`(iv)).
 * `CoreLean.WilsonLoop.Scales.centralFactorIn_mul_centralFactorOut`:
   `z^{(n)} = z^{(n)}_in z^{(n)}_out`.
 * `CoreLean.WilsonLoop.HistoryTests.measurable_stepZeta`: `ζ` is a Borel function of
@@ -111,7 +118,25 @@ def fluctOnBonds (T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))) (A : T �
     (b : Fin 4 × Site (S.cellNum n)) : E :=
   if h : S.unitBond n hn b ∈ T then A ⟨_, h⟩ else 0
 
+/-- The bond of `T^{(n)}` of a bond of a set `T` of bonds of the unit lattice of `T^{(n+1)}`
+(`Scales.unitBond`), the inclusion of `T` in the bonds of `T^{(n)}`. -/
+def bondOfUnitBond (T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))) (t : T) :
+    Fin 4 × Site (S.cellNum n) :=
+  (S.unitBond n hn).symm t
+
 variable {S n hn} {T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))}
+
+@[simp]
+theorem bondOfUnitBond_mk {b : Fin 4 × Site (S.cellNum n)} (hb : S.unitBond n hn b ∈ T) :
+    S.bondOfUnitBond n hn T ⟨_, hb⟩ = b :=
+  (S.unitBond n hn).symm_apply_apply b
+
+@[simp]
+theorem unitBond_bondOfUnitBond (t : T) : S.unitBond n hn (S.bondOfUnitBond n hn T t) = t :=
+  (S.unitBond n hn).apply_symm_apply t
+
+theorem bondOfUnitBond_injective : Function.Injective (S.bondOfUnitBond n hn T) :=
+  fun _ _ h ↦ Subtype.ext ((S.unitBond n hn).symm.injective h)
 
 @[simp]
 theorem fluctOnBonds_of_mem (A : T → E) {b : Fin 4 × Site (S.cellNum n)}
@@ -127,20 +152,27 @@ theorem fluctOnBonds_of_notMem (A : T → E) {b : Fin 4 × Site (S.cellNum n)}
   split_ifs
   rfl
 
+/-- **The field read at the bond of `T^{(n)}` of a bond `t` of `T`** is its value at `t`. -/
+@[simp]
+theorem fluctOnBonds_bondOfUnitBond (A : T → E) (t : T) :
+    S.fluctOnBonds n hn T A (S.bondOfUnitBond n hn T t) = A t := by
+  have h : S.unitBond n hn (S.bondOfUnitBond n hn T t) ∈ T := by
+    rw [unitBond_bondOfUnitBond]
+    exact t.2
+  rw [fluctOnBonds_of_mem A h]
+  exact congrArg A (Subtype.ext (unitBond_bondOfUnitBond t))
+
 /-- **The field read on the bonds of `T^{(n)}` is its extension by zero** along the inclusion of
-`T` in the bonds of `T^{(n)}` (`Function.extend`). -/
+`T` in the bonds of `T^{(n)}` (`Function.extend`, `bondOfUnitBond`). -/
 theorem fluctOnBonds_eq_extend (A : T → E) :
     S.fluctOnBonds n hn T A = Function.extend (fun t : T ↦ (S.unitBond n hn).symm t) A 0 := by
-  have hinj : Function.Injective fun t : T ↦ (S.unitBond n hn).symm t :=
-    fun t t' h ↦ Subtype.ext ((S.unitBond n hn).symm.injective h)
+  change _ = Function.extend (S.bondOfUnitBond n hn T) A 0
   funext b
   by_cases h : S.unitBond n hn b ∈ T
-  · rw [fluctOnBonds_of_mem A h]
-    have := hinj.extend_apply A 0 ⟨_, h⟩
-    simp only [Equiv.symm_apply_apply] at this
-    exact this.symm
-  · have hne : ¬∃ t : T, (S.unitBond n hn).symm t = b := fun ⟨t, ht⟩ ↦
-      h (by rw [← ht, Equiv.apply_symm_apply]; exact t.2)
+  · rw [← bondOfUnitBond_mk h, fluctOnBonds_bondOfUnitBond,
+      bondOfUnitBond_injective.extend_apply]
+  · have hne : ¬∃ t : T, S.bondOfUnitBond n hn T t = b := fun ⟨t, ht⟩ ↦
+      h (by rw [← ht, unitBond_bondOfUnitBond]; exact t.2)
     rw [fluctOnBonds_of_notMem A h, Function.extend_apply' _ _ _ hne, Pi.zero_apply]
 
 /-- The value at a bond is a continuous function of the field. -/
@@ -273,6 +305,58 @@ theorem measurable_regionIndicator_fluctOnBonds {G : GaugeGroup N} {hG : G.LieIn
     Measurable fun A : T → LieSpace hG ↦
       C.regionIndicator hk Ω R t Λ (fluctMagnitude g (C.fluctOnBonds ord hk T A)) :=
   measurable_regionIndicator Ω R (fun b ↦ measurable_fluctMagnitude_fluctOnBonds g b) t Λ
+
+end CubeSystem
+
+/-! ### Fields which pass and fail the tests together -/
+
+namespace CubeSystem
+
+variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω : Finset (C.r (ord + 1) hk).Idx}
+  {a a' : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞} {t : ℝ≥0∞}
+
+/-- **Two fields whose magnitudes agree, or both fail, at the bonds of a test of the fluctuation
+pass and fail the test together** (Core, the proof of `prop:boundary-change`(iii)). -/
+theorem fluctuationTest_lt_iff_of_forall {c : (C.s (ord + 1) hk).Idx}
+    (h : ∀ b ∈ deviationBonds ord hk c, a b = a' b ∨ t ≤ a b ∧ t ≤ a' b) :
+    fluctuationTest hk a c < t ↔ fluctuationTest hk a' c < t := by
+  rcases eq_or_ne t 0 with rfl | ht
+  · simp
+  have ht' : ⊥ < t := bot_lt_iff_ne_bot.2 ht
+  rw [fluctuationTest_lt_iff ht', fluctuationTest_lt_iff ht']
+  refine forall₂_congr fun b hb ↦ ?_
+  rcases h b hb with e | ⟨h₁, h₂⟩
+  · rw [e]
+  · exact iff_of_false (not_lt.2 h₁) (not_lt.2 h₂)
+
+/-- **`χ^{(n)}(X)` is the same for two fields whose magnitudes agree, or both fail, at the bonds
+`𝖳` of the tests of the fluctuation**, for a set `X` of cubes of `Ω^{∼-1}_{n+1}` (Core, the proof
+of `prop:boundary-change`(iii)). -/
+theorem fluctPassProduct_eq_of_forall {X : Finset (C.s (ord + 1) hk).Idx}
+    (hX : X ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω))
+    (h : ∀ b ∈ C.fluctTestBonds hk Ω, a b = a' b ∨ t ≤ a b ∧ t ≤ a' b) :
+    fluctPassProduct hk t a X = fluctPassProduct hk t a' X :=
+  prod_congr rfl fun _ hc ↦ if_congr (fluctuationTest_lt_iff_of_forall fun b hb ↦
+    h b (deviationBonds_subset_fluctTestBonds (hX hc) hb)) rfl rfl
+
+/-- **`χ^{(n)c}(X)` is the same for two fields whose magnitudes agree, or both fail, at the bonds
+`𝖳` of the tests of the fluctuation**, for a set `X` of cubes of `Ω^{∼-1}_{n+1}`. -/
+theorem fluctFailProduct_eq_of_forall {X : Finset (C.s (ord + 1) hk).Idx}
+    (hX : X ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω))
+    (h : ∀ b ∈ C.fluctTestBonds hk Ω, a b = a' b ∨ t ≤ a b ∧ t ≤ a' b) :
+    fluctFailProduct hk t a X = fluctFailProduct hk t a' X :=
+  prod_congr rfl fun c hc ↦ by
+    have := fluctuationTest_lt_iff_of_forall (t := t) fun b hb ↦
+      h b (deviationBonds_subset_fluctTestBonds (hX hc) hb)
+    exact if_congr (not_lt.symm.trans ((not_congr this).trans not_lt)) rfl rfl
+
+/-- **`𝟏_Λ` is the same for two fields whose magnitudes agree, or both fail, at the bonds `𝖳` of
+the tests of the fluctuation** (`lem:region-cascade`(iv)). -/
+theorem regionIndicator_eq_of_forall (R : Finset (C.s (ord + 1) hk).Idx)
+    (Λ : Finset (C.r (ord + 1) hk).Idx)
+    (h : ∀ b ∈ C.fluctTestBonds hk Ω, a b = a' b ∨ t ≤ a b ∧ t ≤ a' b) :
+    C.regionIndicator hk Ω R t Λ a = C.regionIndicator hk Ω R t Λ a' := by
+  rw [regionIndicator, regionIndicator, cascadeRegion_failingBonds_eq_of_forall_fluctTestBonds h]
 
 end CubeSystem
 

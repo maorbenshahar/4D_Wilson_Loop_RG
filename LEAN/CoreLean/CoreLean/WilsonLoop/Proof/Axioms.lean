@@ -125,8 +125,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreSymmetries.lean`: the symmetries of nested grids and the symmetry of the
   average (`lem:average`(i), (iv));
 * `Proof/Axioms/CoreLabels.lean`: the labels of the Core and their formation: sets which a gap
-  cannot split, the new label of the operation `𝐑`, the deviation tests of a step and the data
-  with a history (`def:history`);
+  cannot split, the new label of the operation `𝐑`, the deviation tests of a step and their
+  local version (`def:boundary-field`(v)), and the data with a history (`def:history`);
 * `Proof/Axioms/CoreStep.lean`: the setting of a step of the Core and the average on the unit
   lattice (`def:step-setting`, `def:unit-average`);
 * `Proof/Axioms/CoreUnitAverage.lean`: the average on the unit lattice at one bond

@@ -19,7 +19,7 @@ Core ("let `Ω_{n+1}` and `𝖱` be given"), the objects depend on the label onl
   `a b = g_n ‖A(b)‖` of a field and the threshold `t = ϑ_n / K_m`.
 * `CoreLean.WilsonLoop.CubeSystem.fluctTestBonds`: the set `𝖳` of the bonds of the tests of the
   fluctuation, the union of the sets `(□'^{∼2})^*` of the cubes `□'` of `𝗌_{n+1}` in
-  `Ω_{n+1}^{∼-1}` (`def:boundary-field`(iii)).
+  `Ω_{n+1}^{∼-1}` (`def:boundary-field`(iv)).
 
 ## Main statements
 
@@ -60,7 +60,7 @@ Core ("let `Ω_{n+1}` and `𝖱` be given"), the objects depend on the label onl
 
 ## References
 
-* Core, `def:step-regions`(vi), `lem:region-cascade`, `def:boundary-field`(iii), the text after
+* Core, `def:step-regions`(vi), `lem:region-cascade`, `def:boundary-field`(iv), the text after
   `def:step-operation`.
 -/
 
@@ -169,7 +169,7 @@ variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω : Finset (C.r (ord + 
   {R : Finset (C.s (ord + 1) hk).Idx} {F F' : Finset (Fin 4 × Site (C.cellNum ord))}
 
 variable (C hk Ω) in
-/-- **The bonds `𝖳` of the tests of the fluctuation** (Core, `def:boundary-field`(iii)): the union
+/-- **The bonds `𝖳` of the tests of the fluctuation** (Core, `def:boundary-field`(iv)): the union
 of the sets `(□'^{∼2})^*` (`deviationBonds`) of the cubes `□'` of `𝗌_{n+1}` in `Ω_{n+1}^{∼-1}`. -/
 def fluctTestBonds : Finset (Fin 4 × Site (C.cellNum ord)) :=
   (refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)).biUnion (deviationBonds ord hk)

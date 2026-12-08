@@ -506,6 +506,24 @@ info: 'CoreLean.WilsonLoop.Label.Formation.measurable_boundaryFields' depends on
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.Formation.measurable_boundaryFields
 
+/--
+info: 'CoreLean.WilsonLoop.Label.val_stepBoundaryFieldLie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.val_stepBoundaryFieldLie
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stepBoundaryFieldLie_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stepBoundaryFieldLie_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.measurable_stepBoundaryFieldLie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.measurable_stepBoundaryFieldLie
+
 /-! ### `Core.LocalisedSequence` -/
 
 /--

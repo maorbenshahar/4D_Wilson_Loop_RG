@@ -26,7 +26,12 @@ of the cube, on the support `□'^{∼4}` and in the axial gauge (`def:cube-mini
   `V^{(n)}_{□'} = M^n(U_{n+1,□'}(V_{n+1}))`, the field `evaluationField` of the problem of the
   cube.
 * `CoreLean.WilsonLoop.bondDeviation`: `‖V(b) W(b)⁻¹ - 1‖`.
+* `CoreLean.WilsonLoop.bondsDeviation`: `sup_{b ∈ B} ‖V(b) W(b)⁻¹ - 1‖`, the largest deviation of
+  a field from another on a set `B` of bonds.
 * `CoreLean.WilsonLoop.deviationBonds`: the bonds `(□'^{∼2})^* = 𝖻^*(□'^{∼2})` of `T^{(n)}`.
+* `CoreLean.WilsonLoop.cubeDeviation`: `sup_{b ∈ (□'^{∼2})^*} ‖V(b) W(b)⁻¹ - 1‖`, the largest
+  deviation of a field from another on these bonds, which the test `f'_{□'}` and its local
+  version `f'^{loc}_{□'}` (`Core/LocalDeviationTest.lean`) take.
 * `CoreLean.WilsonLoop.CubeTestParams.deviationTest`: `f'_{□'}(V_n)` in `[0, ∞]`.
 
 ## Main statements
@@ -35,10 +40,12 @@ of the cube, on the support `□'^{∼4}` and in the axial gauge (`def:cube-mini
   are `Scales.starBonds (n + 1)` of `□'^{∼2}`.
 * `CoreLean.WilsonLoop.CubeTestParams.le_of_deviationTest_le`: a finite bound on the test bounds
   the deviation on every bond of `(□'^{∼2})^*`.
-* `CoreLean.WilsonLoop.bondDeviation_le_add`,
+* `CoreLean.WilsonLoop.bondDeviation_le_add`, `CoreLean.WilsonLoop.bondsDeviation_le_add`,
+  `CoreLean.WilsonLoop.cubeDeviation_le_add`,
   `CoreLean.WilsonLoop.CubeTestParams.deviationTest_le_add`: the triangle inequality for the
-  deviation, and the bound of the test through an intermediate field.
-* `CoreLean.WilsonLoop.continuous_bondDeviation`,
+  deviation at a bond and on `(□'^{∼2})^*`, and the bound of the test through an intermediate
+  field.
+* `CoreLean.WilsonLoop.continuous_bondDeviation`, `CoreLean.WilsonLoop.measurable_bondsDeviation`,
   `CoreLean.WilsonLoop.CubeTestParams.measurable_deviationTest`: the deviation is continuous in the
   two fields, and the test is a Borel function of `V_n` where the minimiser of the cube is
   (`measurable_axialMinimiser`).
@@ -112,6 +119,54 @@ theorem bondDeviation_le_add {m : ℕ} (U V W : GField G m) (b : Fin 4 × Site m
   rw [e, Subgroup.coe_mul]
   exact LatticePaths.norm_mul_sub_one_le (G.unitary _ (Subtype.prop _))
 
+/-- **The largest deviation of a field `V` from a field `W` on a set `B` of bonds**:
+`sup_{b ∈ B} ‖V(b) W(b)⁻¹ - 1‖` (Core, `eq:deviation-test`, `eq:local-deviation-test`). -/
+def bondsDeviation {m : ℕ} (B : Finset (Fin 4 × Site m)) (V W : GField G m) : ℝ≥0∞ :=
+  B.sup (bondDeviation V W)
+
+section BondsDeviation
+
+omit [CompactSpace G.carrier]
+
+variable {m : ℕ} {B B' : Finset (Fin 4 × Site m)} {U V W : GField G m}
+
+/-- The deviation at a bond of `B` is at most the largest deviation on `B`. -/
+theorem bondDeviation_le_bondsDeviation {b : Fin 4 × Site m} (hb : b ∈ B) :
+    bondDeviation V W b ≤ bondsDeviation B V W :=
+  Finset.le_sup hb
+
+/-- The largest deviation on `B` is at most `t` iff the deviation at every bond of `B` is. -/
+theorem bondsDeviation_le_iff {t : ℝ≥0∞} :
+    bondsDeviation B V W ≤ t ↔ ∀ b ∈ B, bondDeviation V W b ≤ t :=
+  Finset.sup_le_iff
+
+/-- The largest deviation is monotone in the set of bonds. -/
+theorem bondsDeviation_mono (h : B ⊆ B') : bondsDeviation B V W ≤ bondsDeviation B' V W :=
+  Finset.sup_mono h
+
+@[simp]
+theorem bondsDeviation_self : bondsDeviation B V V = 0 := by
+  simp [bondsDeviation]
+
+variable (B U V W) in
+/-- **The triangle inequality for the largest deviation** on a set of bonds:
+`sup ‖U W⁻¹ - 1‖ ≤ sup ‖U V⁻¹ - 1‖ + sup ‖V W⁻¹ - 1‖` (`bondDeviation_le_add`). -/
+theorem bondsDeviation_le_add :
+    bondsDeviation B U W ≤ bondsDeviation B U V + bondsDeviation B V W :=
+  bondsDeviation_le_iff.2 fun _ hb ↦ (bondDeviation_le_add U V W _).trans
+    (add_le_add (bondDeviation_le_bondsDeviation hb) (bondDeviation_le_bondsDeviation hb))
+
+/-- **The largest deviation is a Borel function of the two fields.** -/
+theorem measurable_bondsDeviation {α : Type*} [MeasurableSpace α] [NeZero m]
+    {V W : α → GField G m} (hV : Measurable V) (hW : Measurable W) (B : Finset (Fin 4 × Site m)) :
+    Measurable fun x ↦ bondsDeviation B (V x) (W x) := by
+  refine Finset.measurable_sup_apply fun b _ ↦ ?_
+  -- elaborated without the expected type: unifying the composition with it unfolds the norm
+  have h := (continuous_bondDeviation (G := G) b).measurable.comp (hV.prodMk hW)
+  exact h
+
+end BondsDeviation
+
 /-- The bonds `(□'^{∼2})^*` of the deviation test of a cube `□'` of `𝗌_{n+1}` (Core,
 `def:step-regions`(iii)): the bonds `𝖻^*(□'^{∼2})` of `T^{(n)}` of the step of the order `n`
 (`Scales.stepStarBonds`, `def:step-setting`(ii)). -/
@@ -131,6 +186,35 @@ theorem mem_deviationBonds_iff_fineBond_mem {n : ℕ} {hk : n < C.k} {c : (C.s (
     b ∈ deviationBonds n hk c ↔
       C.fineBond n hk.le b ∈ C.starBonds (n + 1) hk (cubeSupport C (n + 1) hk c 2) :=
   (Set.ext_iff.1 (C.preimage_fineBond_starBonds_succ n hk _) b).symm
+
+/-- **The largest deviation of a field `V` from a field `W` on the bonds `(□'^{∼2})^*`** of a
+cube `□'` of `𝗌_{n+1}`: `sup_{b ∈ (□'^{∼2})^*} ‖V(b) W(b)⁻¹ - 1‖` (Core, `eq:deviation-test`,
+`eq:local-deviation-test`), `bondsDeviation` on `deviationBonds`. -/
+def cubeDeviation (n : ℕ) (hk : n < C.k) (c : (C.s (n + 1) hk).Idx) (V W : GField G (C.cellNum n)) :
+    ℝ≥0∞ :=
+  bondsDeviation (deviationBonds n hk c) V W
+
+omit [CompactSpace G.carrier] in
+/-- The deviation at a bond of `(□'^{∼2})^*` is at most the largest deviation. -/
+theorem bondDeviation_le_cubeDeviation {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Idx}
+    {V W : GField G (C.cellNum n)} {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ deviationBonds n hk c) : bondDeviation V W b ≤ cubeDeviation n hk c V W :=
+  bondDeviation_le_bondsDeviation hb
+
+omit [CompactSpace G.carrier] in
+/-- **The largest deviation is a Borel function of the two fields.** -/
+theorem measurable_cubeDeviation {α : Type*} [MeasurableSpace α] {n : ℕ} {hk : n < C.k}
+    {V W : α → GField G (C.cellNum n)} (hV : Measurable V) (hW : Measurable W)
+    (c : (C.s (n + 1) hk).Idx) : Measurable fun x ↦ cubeDeviation n hk c (V x) (W x) :=
+  measurable_bondsDeviation hV hW _
+
+omit [CompactSpace G.carrier] in
+/-- **The triangle inequality for the largest deviation** on the bonds `(□'^{∼2})^*`
+(`bondsDeviation_le_add`). -/
+theorem cubeDeviation_le_add {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Idx}
+    (U V W : GField G (C.cellNum n)) :
+    cubeDeviation n hk c U W ≤ cubeDeviation n hk c U V + cubeDeviation n hk c V W :=
+  bondsDeviation_le_add _ U V W
 
 namespace CubeTestParams
 
@@ -163,8 +247,7 @@ field `V^{(n)}_{□'} = M^n(U_{n+1,□'}(M(V_n)))` (`cubeReferenceField`) and th
 def deviationTest (n : ℕ) (hk : n < C.k) (c : (C.s (n + 1) hk).Idx)
     (V : GField G (C.cellNum n)) : ℝ≥0∞ :=
   if P.test (n + 1) hk c (stepAverage C.toScales P.hr n hk V) = ⊤ then ⊤ else
-    (deviationBonds n hk c).sup
-      (bondDeviation V (P.cubeReferenceField 𝔱 n hk c (stepAverage C.toScales P.hr n hk V)))
+    cubeDeviation n hk c V (P.cubeReferenceField 𝔱 n hk c (stepAverage C.toScales P.hr n hk V))
 
 variable {P 𝔱}
 
@@ -199,7 +282,7 @@ theorem le_of_deviationTest_le {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Id
 
 /-- **A bound on the deviation test through an intermediate field**: if the plaquette test of the
 cube is finite, `V_n` deviates from a field `W` by at most `t` and `W` from the reference field by
-at most `t'` on the bonds `(□'^{∼2})^*`, then `f'_{□'}(V_n) ≤ t + t'` (`bondDeviation_le_add`). -/
+at most `t'` on the bonds `(□'^{∼2})^*`, then `f'_{□'}(V_n) ≤ t + t'` (`cubeDeviation_le_add`). -/
 theorem deviationTest_le_add {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Idx}
     {V W : GField G (C.cellNum n)} {t t' : ℝ≥0∞}
     (htest : P.test (n + 1) hk c (stepAverage C.toScales P.hr n hk V) ≠ ⊤)
@@ -208,8 +291,8 @@ theorem deviationTest_le_add {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Idx}
       bondDeviation W (P.cubeReferenceField 𝔱 n hk c (stepAverage C.toScales P.hr n hk V)) b ≤ t') :
     P.deviationTest 𝔱 n hk c V ≤ t + t' := by
   rw [deviationTest_of_test_ne_top htest]
-  exact Finset.sup_le fun b hb ↦
-    (bondDeviation_le_add _ W _ b).trans (add_le_add (hV b hb) (hW b hb))
+  exact (cubeDeviation_le_add V W _).trans
+    (add_le_add (bondsDeviation_le_iff.2 hV) (bondsDeviation_le_iff.2 hW))
 
 /-- **The deviation test is a Borel function of the field** `V_n`, where the minimiser
 `U_{n+1,□'}` of the cube is a Borel function of its data (`measurable_axialMinimiser`, under the
@@ -224,18 +307,8 @@ theorem measurable_deviationTest {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).
       ((Measurable.of_eval (measurable_cubeData C P.hr (n + 1) hk)).comp hM)
   have hT : MeasurableSet {V | P.test (n + 1) hk c (stepAverage C.toScales P.hr n hk V) = ⊤} :=
     (P.measurable_test (n + 1) hk c).comp hM (measurableSet_singleton ⊤)
-  have hb : ∀ R : GField G (C.cellNum n) → GField G (C.cellNum n), Measurable R →
-      ∀ b : Fin 4 × Site (C.cellNum n), Measurable fun V ↦ bondDeviation V (R V) b := by
-    intro R hR b
-    -- elaborated without the expected type: unifying the composition with it unfolds the norm
-    have h := (continuous_bondDeviation (G := G) b).measurable.comp (measurable_id.prodMk hR)
-    exact h
-  have hS : ∀ R : GField G (C.cellNum n) → GField G (C.cellNum n), Measurable R →
-      Measurable fun V ↦ (deviationBonds n hk c).sup (bondDeviation V (R V)) := by
-    intro R hR
-    exact Finset.measurable_sup_apply fun b _ ↦ hb R hR b
   unfold deviationTest
-  exact Measurable.ite hT measurable_const (hS _ hW)
+  exact Measurable.ite hT measurable_const (measurable_cubeDeviation measurable_id hW c)
 
 end CubeTestParams
 

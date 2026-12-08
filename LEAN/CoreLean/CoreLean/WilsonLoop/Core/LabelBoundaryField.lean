@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
+import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
 /-!
 # The boundary fields of a label and of a formation — `def:boundary-field`, `def:other-terms`(ii)
@@ -32,6 +33,9 @@ in `Core/LabelBoundaryCovariance.lean`.
   `n + 1`; `Label.boundaryData`: the mixed data of a configuration.
 * `CoreLean.WilsonLoop.Label.stepBoundaryField`: `𝐇^{(n)}(𝐔)` of a label of the order `≥ n + 1`,
   recorded on the bonds `𝖲 = Label.boundaryBonds (n + 1)` as a form of the fine lattice.
+* `CoreLean.WilsonLoop.Label.stepBoundaryBonds`, `Label.stepBoundaryFieldLie`: the set `𝖲` and
+  the boundary field `𝐇^{(n)}(𝐔)` as bonds of `T^{(n)}` and as a field with values in `𝔤`, the
+  form which the change of variables `Ψ_{n+1}` (`Core/BoundaryChange.lean`) takes.
 * `CoreLean.WilsonLoop.Label.Formation.boundaryBonds`: the bonds `𝖲_i` of the step which formed
   the regions of the index `i`.
 * `CoreLean.WilsonLoop.Label.Formation.boundaryFields`: the boundary fields `h_i = 𝐇^{(i-1)}(𝐔)` of
@@ -46,6 +50,8 @@ in `Core/LabelBoundaryCovariance.lean`.
 * `CoreLean.WilsonLoop.Label.measurable_stepBoundaryField`,
   `CoreLean.WilsonLoop.Label.Formation.measurable_boundaryFields`: the boundary fields are Borel
   functions of the configuration, with no hypothesis.
+* `CoreLean.WilsonLoop.Label.val_stepBoundaryFieldLie`: the field with values in `𝔤` is
+  `eq:covariant-boundary-field` where that lies in `𝔤`.
 * `CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq`: the localised sequence reaches the
   boundary of `Ω_{n+1}` (the remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.Label.mem_step_Ω_iff_of_dinf_le`: near the boundary of `Ω_{n+1}`, two close
@@ -386,6 +392,55 @@ theorem mem_boundaryRegion_of_mem_step_Ω {ℓ₀ : Label C n} {hk : n < C.k}
       omega
   exact ⟨mem_boundaryRegion.2 ⟨hΛ x (by simp), hΛ' x hd⟩,
     mem_boundaryRegion.2 ⟨hΛ x' hd, hΛ' x' (by simp)⟩⟩
+
+/-! #### The set `𝖲` and the boundary field with values in `𝔤` -/
+
+/-- **The set `𝖲` of the step to the order `n + 1`, as bonds of `T^{(n)}`** (Core,
+`def:boundary-field`(ii)): the bonds whose records lie in `Label.boundaryBonds (n + 1)`, the
+bonds of `𝖻^*(Ω_{n+1})` with an end in `S^{∼2}_{n+1}`. -/
+def stepBoundaryBonds (ℓ : Label C ord) (n : ℕ) (hn : n + 1 ≤ C.k) :
+    Set (Fin 4 × Site (C.cellNum n)) :=
+  C.fineBond n (Nat.le_of_succ_le hn) ⁻¹' ℓ.boundaryBonds (n + 1)
+
+/-- **The boundary field `𝐇^{(n)}(𝐔)` of a label with values in `𝔤`** (Core,
+`def:boundary-field`(ii), (iii)), at the bonds of `T^{(n)}`: the projection onto `𝔤` of
+`Label.stepBoundaryField` at the record of the bond.  On `𝖲` it is the field
+`eq:covariant-boundary-field` where that lies in `𝔤` (`val_stepBoundaryFieldLie`), and `0`
+off `𝖲`.  The projection `LieSpace.proj` is orthogonal for the Hilbert–Schmidt scalar product,
+not contracting for the operator norm: a bound on the operator norm of `𝐇^{(n)}` passes to this
+field where the value lies in `𝔤` (by `lem:logarithm`(ii), where the argument of the logarithm
+is within `r_G` of `1`). -/
+def stepBoundaryFieldLie (P : BoundaryParams C G) (ℓ : Label C ord) (n : ℕ) (hn : n + 1 ≤ C.k)
+    (F : GField G C.size) (b : Fin 4 × Site (C.cellNum n)) : GaugeGroup.LieSpace P.hG :=
+  GaugeGroup.LieSpace.proj P.hG
+    (ℓ.stepBoundaryField P n hn F b.1 ((C.cells n (Nat.le_of_succ_le hn)).centre b.2))
+
+variable {P : BoundaryParams C G} {ℓ : Label C ord} {n : ℕ} {hn : n + 1 ≤ C.k}
+
+/-- **The boundary field with values in `𝔤` is `eq:covariant-boundary-field`** at a bond of `𝖲`
+where the value of that field lies in `𝔤`. -/
+theorem val_stepBoundaryFieldLie {F : GField G C.size} {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ ℓ.stepBoundaryBonds n hn)
+    (hmem : ℓ.toDomainSeq.covariantBoundaryField P.toBoundaryNumbers (ℓ.boundaryRegion n) n hn F b
+      ∈ G.lie) :
+    GaugeGroup.LieSpace.val (ℓ.stepBoundaryFieldLie P n hn F b) =
+      ℓ.toDomainSeq.covariantBoundaryField P.toBoundaryNumbers (ℓ.boundaryRegion n) n hn F b := by
+  rw [stepBoundaryFieldLie, stepBoundaryField_fineBond hb, GaugeGroup.LieSpace.proj_eq_mk hmem,
+    GaugeGroup.LieSpace.val_mk]
+
+/-- The boundary field with values in `𝔤` vanishes off `𝖲`. -/
+theorem stepBoundaryFieldLie_of_notMem {F : GField G C.size} {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∉ ℓ.stepBoundaryBonds n hn) : ℓ.stepBoundaryFieldLie P n hn F b = 0 := by
+  rw [stepBoundaryFieldLie, stepBoundaryField_of_notMem hb, map_zero]
+
+variable (P ℓ n hn) in
+/-- **The boundary field with values in `𝔤` is a Borel function of the configuration.** -/
+theorem measurable_stepBoundaryFieldLie : Measurable (ℓ.stepBoundaryFieldLie P n hn) := by
+  refine measurable_pi_iff.2 fun b ↦ ?_
+  have h := (GaugeGroup.LieSpace.projL P.hG).continuous.measurable.comp
+    ((measurable_pi_apply ((C.cells n (Nat.le_of_succ_le hn)).centre b.2)).comp
+      ((measurable_pi_apply b.1).comp (measurable_stepBoundaryField P ℓ n hn)))
+  exact h
 
 end Label
 
