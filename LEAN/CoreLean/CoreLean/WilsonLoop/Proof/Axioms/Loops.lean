@@ -75,6 +75,12 @@ info: 'CoreLean.WilsonLoop.le_dist_of_disjoint_axisInterval' depends on axioms: 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.le_dist_of_disjoint_axisInterval
 
+/--
+info: 'CoreLean.WilsonLoop.exists_mem_axisInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_mem_axisInterval
+
 /-! ### `Proof.BentPath` -/
 
 /--
@@ -319,6 +325,18 @@ info: 'CoreLean.WilsonLoop.Loop.IsSegment.sub_lt' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.IsSegment.sub_lt
 
+/--
+info: 'CoreLean.WilsonLoop.Loop.cast_liftSite_add_mem_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.cast_liftSite_add_mem_sites
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.cast_mem_sites_of_no_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.cast_mem_sites_of_no_corner
+
 /-! ### `Proof.LoopDistance` -/
 
 /--
@@ -332,6 +350,12 @@ info: 'CoreLean.WilsonLoop.Loop.le_torusDist_of_dvd' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.le_torusDist_of_dvd
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.exists_axisInterval_of_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.exists_axisInterval_of_dvd
 
 /-! ### `Proof.LoopSymmetry` -/
 
@@ -472,6 +496,12 @@ info: 'CoreLean.WilsonLoop.Loop.cornerIsolation_pos' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.cornerIsolation_pos
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.natCast_le_dist_of_mem_lineSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.natCast_le_dist_of_mem_lineSet
 
 /-! ### `Proof.SmallCubes` -/
 
