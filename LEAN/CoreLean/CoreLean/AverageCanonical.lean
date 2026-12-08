@@ -163,11 +163,12 @@ theorem avgZ_reindex (inN : GLN → Prop) (log : GLN → Mat) (V : Config N n) (
       (fun H => h1 fun x Γ Γ' => by simpa only [loop_eq_holZ] using H x Γ Γ')
   · rfl
 
-/-- **The bond of negative length, from the properties of the logarithm at the loops.** If the domain and the
-logarithm behave at the loops `k⁻¹ℓ⁻¹k` (`k = V([c])`, `ℓ` the loops of `c`) as those of a logarithm do, the
-average at `(y + Le_κ, y)` is `M(V)(c)⁻¹` (`lem:average`(i), `Average.avg_reverse_of_loop`). -/
-theorem avgZ_neg_of_loop {inN : GLN → Prop} {log : GLN → Mat} (V : Config N n) (y : Site n) (κ : Fin 4)
-    (L : ℤ) (off : ι → Fin 4 → ℤ) (ord : ∀ x, P x → List (Fin 4))
+/-- **The bond of negative length, from the properties of the logarithm at the loops.** If the
+domain and the logarithm behave at the loops `k⁻¹ℓ⁻¹k` (`k = V([c])`, `ℓ` the loops of `c`) as
+those of a logarithm do, the average at `(y + Le_κ, y)` is `M(V)(c)⁻¹` (`lem:average`(i),
+`Average.avg_reverse_of_loop`). -/
+theorem avgZ_neg_of_loop {inN : GLN → Prop} {log : GLN → Mat} (V : Config N n) (y : Site n)
+    (κ : Fin 4) (L : ℤ) (off : ι → Fin 4 → ℤ) (ord : ∀ x, P x → List (Fin 4))
     (hN : ∀ x Γ Γ', inN ((V.hol (segZ κ y L))⁻¹ * (V.hol (lpathZ y κ L off ord x Γ Γ'))⁻¹ *
       V.hol (segZ κ y L)) ↔ inN (V.hol (lpathZ y κ L off ord x Γ Γ')))
     (hlog : ∀ x Γ Γ', inN (V.hol (lpathZ y κ L off ord x Γ Γ')) →
@@ -194,7 +195,8 @@ theorem avgZ_neg {S : Subgroup GLN} {inN : GLN → Prop} {log : GLN → Mat}
     (hL : Average.LogInput S inN log) (V : Config N n) (y : Site n) (κ : Fin 4) (L : ℤ)
     (off : ι → Fin 4 → ℤ) (ord : ∀ x, P x → List (Fin 4)) (hk : V.hol (segZ κ y L) ∈ S) :
     avgZ inN log V (ofs y (Pi.single κ L)) κ (-L) off ord = (avgZ inN log V y κ L off ord)⁻¹ :=
-  avgZ_neg_of_loop V y κ L off ord (fun _ _ _ => hL.conj_inv_iff hk _) fun _ _ _ => hL.log_conj_inv hk
+  avgZ_neg_of_loop V y κ L off ord (fun _ _ _ => hL.conj_inv_iff hk _) fun _ _ _ =>
+    hL.log_conj_inv hk
 
 /-- The loops of the bond of negative length are the conjugates of the inverses of those of `c`. -/
 lemma hol_lpathZ_neg (V : Config N n) (y : Site n) (κ : Fin 4) (L : ℤ) (off : ι → Fin 4 → ℤ)

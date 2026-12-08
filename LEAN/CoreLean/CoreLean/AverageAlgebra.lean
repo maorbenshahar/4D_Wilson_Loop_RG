@@ -17,9 +17,9 @@ The logarithm enters as a named input: a function `log` on a set `N_G` of group 
   `M(U^u)(c) = u(c₋)M(U)(c)u(c₊)⁻¹`.
 * `avg_reverse` (`lem:average`(i)): for the reversed bond `c⁻¹` the paths of the two blocks are exchanged and
   `[x', x] = [x, x']⁻¹`, `[c⁻¹] = [c]⁻¹`; the loops of `c⁻¹` are `U([c])⁻¹U(ℓ_c)⁻¹U([c])`, so
-  `β_{c⁻¹} = -Ad_{U([c])⁻¹}β_c` and `M(U)(c⁻¹) = M(U)(c)⁻¹`, when `U([c]) ∈ S`. `avg_reverse_of_loop` asks the
-  properties of the logarithm at these loops only; `LogInput.conj_inv_iff`, `LogInput.log_conj_inv`
-  give them from `LogInput`.
+  `β_{c⁻¹} = -Ad_{U([c])⁻¹}β_c` and `M(U)(c⁻¹) = M(U)(c)⁻¹`, when `U([c]) ∈ S`.
+  `avg_reverse_of_loop` asks the properties of the logarithm at these loops only;
+  `LogInput.conj_inv_iff`, `LogInput.log_conj_inv` give them from `LogInput`.
 -/
 import CoreLean.Differences
 
@@ -120,10 +120,10 @@ theorem avg_covariant (hL : LogInput S inN log) (g : ∀ x, P x → GLN) (h : ι
     group
   · group
 
-/-- `lem:average`(i) from the properties of the logarithm at the loops of `c` only: if the domain and the
-logarithm behave at the loops `k⁻¹ℓ⁻¹k` of `c⁻¹` (`k = U([c])`) as those of a logarithm do, then
-`M(U)(c⁻¹) = M(U)(c)⁻¹`.  `avg_reverse` is the case of a logarithm with the properties `LogInput` on all of
-`GL(N)`; the ball `‖W - 1‖ ≤ r_G` has them at unitary loops only. -/
+/-- `lem:average`(i) from the properties of the logarithm at the loops of `c` only: if the domain
+and the logarithm behave at the loops `k⁻¹ℓ⁻¹k` of `c⁻¹` (`k = U([c])`) as those of a logarithm
+do, then `M(U)(c⁻¹) = M(U)(c)⁻¹`.  `avg_reverse` is the case of a logarithm with the properties
+`LogInput` on all of `GL(N)`; the ball `‖W - 1‖ ≤ r_G` has them at unitary loops only. -/
 theorem avg_reverse_of_loop (g : ∀ x, P x → GLN) (h : ι → GLN) (g' : ∀ x, P' x → GLN) (k : GLN)
     (hN : ∀ x Γ Γ', inN (k⁻¹ * (loop g h g' k x Γ Γ')⁻¹ * k) ↔ inN (loop g h g' k x Γ Γ'))
     (hlog : ∀ x Γ Γ', inN (loop g h g' k x Γ Γ') →
