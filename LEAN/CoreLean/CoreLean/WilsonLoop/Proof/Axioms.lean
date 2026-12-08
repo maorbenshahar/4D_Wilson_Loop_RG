@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAlgebra
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAnalysis
+import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAnalysisNormed
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasure
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibTopology
 import CoreLean.WilsonLoop.Proof.Axioms.Lattice
@@ -83,8 +84,9 @@ the build if the list of axioms of the declaration changes.
 The guards are split by layer, each file grouping them by the module which declares the result:
 
 * `Proof/Axioms/ForMathlibAlgebra.lean`, `ForMathlibLinearAlgebra.lean`, `ForMathlibAnalysis.lean`,
-  `ForMathlibMeasure.lean`, `ForMathlibTopology.lean`: general lemmas (`ForMathlib/`), by Mathlib's
-  top-level area;
+  `ForMathlibAnalysisNormed.lean`, `ForMathlibMeasure.lean`, `ForMathlibTopology.lean`: general
+  lemmas (`ForMathlib/`), by Mathlib's top-level area (`Analysis/` in two files, the second for
+  operators on inner product spaces, normed algebras, Gaussian integrals and limits);
 * `Proof/Axioms/Lattice.lean`: lattice gauge fields (`Lattice/`);
 * `Proof/Axioms/LatticeForms.lean`: forms on the lattice (`Lattice/Form1*`), and the
   configurations as forms with real analyticity from holomorphy (`Lattice/ConfigAnalytic.lean`);
