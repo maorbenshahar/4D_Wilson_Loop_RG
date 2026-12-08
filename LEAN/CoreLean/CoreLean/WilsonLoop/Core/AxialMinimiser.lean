@@ -28,8 +28,6 @@ function of the data.
 * `CoreLean.WilsonLoop.measurableAxialMinimiser`: the minimiser if it is a measurable function of
   the data, and `1` otherwise; measurable with no hypothesis, and the minimiser under the
   hypotheses of the measurability (`measurableAxialMinimiser_eq_of_le`).
-* `CoreLean.WilsonLoop.minimiserGraph`: the closed graph `{(V, U) | U ∈ 𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W}`
-  of the variational problem on `W`, on the space of all data.
 
 ## Main statements
 
@@ -45,7 +43,6 @@ function of the data.
 * `CoreLean.WilsonLoop.eq_axialMinimiser`: it is the only minimal field in the axial gauge.
 * `CoreLean.WilsonLoop.axialMinimiser_one`: the minimiser of the trivial data is the trivial field,
   for a rule which transports the trivial field trivially (`TransportRule.TransportsOne`).
-* `CoreLean.WilsonLoop.isClosed_minimiserGraph`: the graph of the variational problem is closed.
 * `CoreLean.WilsonLoop.measurable_axialMinimiser`,
   `CoreLean.WilsonLoop.measurable_axialMinimiser_of_le`: it is a Borel function of the data.
 
@@ -66,11 +63,11 @@ function of the data.
 * **The definition** chooses a minimal field in the axial gauge when there is one; under the
   hypotheses it is unique (`eq_axialMinimiser`), so the choice is no choice.
 * **Measurability.**  The minimisers of the action on the fibres of the closed graph
-  `minimiserGraph` form a Borel set (the marginal infimum is lower semicontinuous,
-  `SetRel.lowerSemicontinuous_fiberInf`), and so do the fields in the axial gauge
-  (`CoreLean.WilsonLoop.DomainSeq.measurableSet_isAxialGauge`); the minimiser picks the only point
-  of their intersection over each regular datum, and its graph is Borel.  The data and the fields
-  form standard Borel spaces (a compact gauge group is Polish,
+  `minimiserGraph` (`Core/MinimiserExistence.lean`) form a Borel set (the marginal infimum is
+  lower semicontinuous, `SetRel.lowerSemicontinuous_fiberInf`), and so do the fields in the
+  axial gauge (`CoreLean.WilsonLoop.DomainSeq.measurableSet_isAxialGauge`); the minimiser picks
+  the only point of their intersection over each regular datum, and its graph is Borel.  The
+  data and the fields form standard Borel spaces (a compact gauge group is Polish,
   `CoreLean.GaugeGroup.instPolishSpaceCarrier`), so the Borel graph theorem applies
   (`measurable_of_unique_mem_measurableSet`).  The Core leaves the measurability of the minimiser
   implicit (it is used in the integrals of the steps).
@@ -197,26 +194,35 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
   {he : e ≤ S.mT} {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
   (W : Finset (Site S.size)) (hG : G.LieInput) (𝔱 : TransportRule G S) (a₀v a₁v : ℝ)
 
+/-- **The minimiser in the axial gauge is defined** (Core, `thm:minimiser`(i), (ii) with
+`lem:axial-representative`, `def:cube-minimiser`(ii)): the data `V` are regular on `W` with the
+constant `a^v_1`, and there is a field on `W` which is minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` and in
+the axial gauge for the rule `𝔱`. -/
+def IsAxialMinimiserDefined (V : Data G S) : Prop :=
+  IsRegularData hr D W V a₁v ∧ ∃ U, IsMinimal hr D W hG a₀v V U ∧ D.IsAxialGaugeOn W 𝔱 hr V U
+
 open scoped Classical in
 /-- **The minimiser in the axial gauge** (Core, `thm:minimiser`(i), (ii) with
 `lem:axial-representative`, on `W` by `thm:support`; `def:cube-minimiser`(ii), `def:density`(i)):
 for data `V` regular on `W` with the constant `a^v_1`, the field on `W` which is minimal in
 `𝔘_W(a^v_0) ∩ 𝔙_W(V)` and in the axial gauge for the rule `𝔱`.  Under the hypotheses of
 `thm:minimiser` it exists and is unique (`isMinimal_axialMinimiser`, `eq_axialMinimiser`); off
-them the value is the trivial field `1`, a junk value. -/
+them (`IsAxialMinimiserDefined`) the value is the trivial field `1`, a junk value. -/
 def axialMinimiser (V : Data G S) : SupportField G W :=
-  if h : IsRegularData hr D W V a₁v ∧
-      ∃ U, IsMinimal hr D W hG a₀v V U ∧ D.IsAxialGaugeOn W 𝔱 hr V U then h.2.choose
-  else 1
+  if h : IsAxialMinimiserDefined hr D W hG 𝔱 a₀v a₁v V then h.2.choose else 1
 
 variable {hr D W hG 𝔱 a₀v a₁v}
 
+/-- Where it is not defined, the minimiser is the junk value `1`. -/
+theorem axialMinimiser_of_not {V : Data G S}
+    (hV : ¬IsAxialMinimiserDefined hr D W hG 𝔱 a₀v a₁v V) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = 1 := by
+  simp only [axialMinimiser, hV, ↓reduceDIte]
+
 /-- For data which are not regular with the constant `a^v_1` the minimiser is the junk value `1`. -/
 theorem axialMinimiser_of_not_isRegularData {V : Data G S} (hV : ¬IsRegularData hr D W V a₁v) :
-    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = 1 := by
-  unfold axialMinimiser
-  split_ifs with h
-  exacts [absurd h.1 hV, rfl]
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = 1 :=
+  axialMinimiser_of_not fun h ↦ hV h.1
 
 /-- `axialMinimiser` is minimal and in the axial gauge as soon as such a field exists. -/
 theorem axialMinimiser_spec {V : Data G S} (hV : IsRegularData hr D W V a₁v)
@@ -361,53 +367,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
   {he : e ≤ S.mT} {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
   (W : Finset (Site S.size)) (hG : G.LieInput)
 
-/-- **The graph of the variational problem on `W`**, on the space of all data: the pairs `(V, U)`
-with `U ∈ 𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` (Core, `def:minimal`, `def:support`), where `𝒪_W`
-(`CoreLean.WilsonLoop.avgDomainOn`) is the domain on which the averages read by the constraints
-are continuous.  Where `𝔘_W(α) ∩ 𝔙_W(V) ⊆ 𝒪_W` its fibre over `V` is the constraint set of the
-Core (`mk_mem_minimiserGraph_iff`). -/
-def minimiserGraph (α : ℝ) : SetRel (Data G S) (SupportField G W) :=
-  {p | p.2 ∈ constraintSet hr D W hG α p.1 ∩ avgDomainOn hr D W p.1}
-
-/-- **The graph of the variational problem is closed.**  The averages read by the constraints are
-continuous on `𝒪_W` (`CoreLean.WilsonLoop.continuousOn_fieldAverage_layerAvgDomain`), and the
-continuation of a field by the datum `V₀` is continuous in both. -/
-theorem isClosed_minimiserGraph (α : ℝ) : IsClosed (minimiserGraph hr D W hG α) := by
-  set E : Data G S × SupportField G W → GField G S.size := fun p ↦ p.2.extend p.1.background
-    with hE_def
-  have hE : Continuous E := SupportField.continuous_extend_prod.comp
-    ((Data.continuous_background.comp continuous_fst).prodMk continuous_snd)
-  set K := {p : Data G S × SupportField G W | E p ∈ layerAvgDomain hr D W}
-  have hK : IsClosed K := (isClosed_layerAvgDomain hr D W).preimage hE
-  have e : minimiserGraph hr D W hG α = (K ∩ {p | ∀ i (hi : i ≤ S.k),
-      ∀ b ∈ D.layerBonds i hi, (S.cells i hi).centre b.2 ∈ W →
-        (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
-          fieldAverage S hr i hi (E p) b.1 b.2 = p.1 i b.1 b.2}) ∩
-      Prod.snd ⁻¹' regularFields D W hG α := by
-    ext p
-    simp only [minimiserGraph, constraintSet, fieldsWithData, avgDomainOn, K, hE_def,
-      Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage]
-    tauto
-  rw [e]
-  refine IsClosed.inter ?_ ((isClosed_regularFields D W hG α).preimage continuous_snd)
-  simp only [Set.ofPred_forall]
-  refine isClosed_inter_iInter_of_inter hK fun i ↦ isClosed_inter_iInter_of_inter hK fun hi ↦
-    isClosed_inter_iInter_of_inter hK fun b ↦ isClosed_inter_iInter_of_inter hK fun hb ↦
-    isClosed_inter_iInter_of_inter hK fun hb1 ↦ isClosed_inter_iInter_of_inter hK fun hb2 ↦ ?_
-  refine isClosed_inter_setOf_eq hK ?_ ?_
-  · exact (continuousOn_fieldAverage_layerAvgDomain hi hb hb1 hb2).comp
-      hE.continuousOn fun p hp ↦ hp
-  · exact ((continuous_apply b.2).comp ((continuous_apply b.1).comp
-      ((continuous_apply i).comp continuous_fst))).continuousOn
-
 variable {hr D W hG}
-
-/-- Where the constraint set lies in `𝒪_W`, the fibre of the graph is the constraint set
-`𝔘_W(α) ∩ 𝔙_W(V)` of the Core. -/
-theorem mk_mem_minimiserGraph_iff {α : ℝ} {V : Data G S}
-    (hO : constraintSet hr D W hG α V ⊆ avgDomainOn hr D W V) {U : SupportField G W} :
-    (V, U) ∈ minimiserGraph hr D W hG α ↔ U ∈ constraintSet hr D W hG α V :=
-  ⟨fun h ↦ h.1, fun h ↦ ⟨h, hO h⟩⟩
 
 /-- Where the constraint set lies in `𝒪_W`, the minimisers of the action on the fibre of the graph
 are the minimal fields of `def:minimal`(ii). -/

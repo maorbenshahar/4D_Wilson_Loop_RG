@@ -572,3 +572,9 @@ info: 'CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.minimalOrbit_univ' 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.minimalOrbit_univ
+
+/--
+info: 'CoreLean.WilsonLoop.MinimiserConstants.cubeTestParams' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimiserConstants.cubeTestParams

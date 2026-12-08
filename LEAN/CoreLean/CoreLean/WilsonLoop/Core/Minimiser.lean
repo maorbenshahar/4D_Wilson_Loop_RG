@@ -201,6 +201,21 @@ theorem R₂_pos : 0 < K.R₂ := by
   have := K.one_lt_L
   omega
 
+/-- **The numbers of the plaquette tests at the numbers `K` of `thm:minimiser`** (Core,
+`def:cube-minimiser`, `sec:free-data`): the log radius `r`, the Lie input, the exponent `eMc` of the
+block size `M_c` of the minimal sequences, and the numbers `M₁`, `a^v_0`, `a^v_1` of `K`. -/
+@[simps]
+def cubeTestParams (hr : G.IsLogRadius r) (hG : G.LieInput) (C : CubeSystem) (eMc : ℕ)
+    (heMc : eMc ≤ C.mT) : CubeTestParams C G where
+  r := r
+  hr := hr
+  hG := hG
+  eMc := eMc
+  heMc := heMc
+  M₁ := K.M₁
+  a₀v := K.a₀v
+  a₁v := K.a₁v
+
 /-- `R₂ M₁ ≥ 2`, the condition under which a support has upstream's collar. -/
 theorem two_le_R₂_mul_M₁ : 2 ≤ K.R₂ * K.M₁ := by
   have := K.twentyOne_mul_le_R₂

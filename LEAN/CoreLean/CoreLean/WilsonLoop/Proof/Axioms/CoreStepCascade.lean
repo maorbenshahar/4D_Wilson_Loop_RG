@@ -25,6 +25,42 @@ info: 'CoreLean.WilsonLoop.cubeSupport_subset_unionSites_enlarge' depends on axi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.cubeSupport_subset_unionSites_enlarge
 
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.plaqValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.plaqValue
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.plaqTestValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.plaqTestValue
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.continuous_plaqValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.continuous_plaqValue
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.continuous_plaqTestValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.continuous_plaqTestValue
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.plaqValue_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.plaqValue_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.plaqTestValue_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.plaqTestValue_gauge
+
 /-! ### `Core.Filling` -/
 
 /--

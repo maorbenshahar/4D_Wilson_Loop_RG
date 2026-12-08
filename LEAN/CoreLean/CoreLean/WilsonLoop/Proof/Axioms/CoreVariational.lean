@@ -309,6 +309,42 @@ info: 'CoreLean.WilsonLoop.isClosed_avgDomainOn_inter_fieldsWithData' depends on
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isClosed_avgDomainOn_inter_fieldsWithData
 
+/--
+info: 'CoreLean.WilsonLoop.isClosed_minimiserGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_minimiserGraph
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_inter_setOf_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_inter_setOf_eq
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.continuous_extend_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.continuous_extend_prod
+
+/--
+info: 'CoreLean.WilsonLoop.minimiserGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimiserGraph
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_preimage_minimiserGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_preimage_minimiserGraph
+
+/--
+info: 'CoreLean.WilsonLoop.mk_mem_minimiserGraph_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mk_mem_minimiserGraph_iff
+
 /-! ### `Core.RegularFields` -/
 
 /--

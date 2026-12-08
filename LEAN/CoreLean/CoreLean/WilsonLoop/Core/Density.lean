@@ -604,6 +604,12 @@ def cubeTest : CubeTestParams C G where
   a₀v := c.a₀v
   a₁v := c.a₁v
 
+/-- The numbers of the plaquette tests of a density are those of its numbers of
+`thm:minimiser`. -/
+theorem cubeTest_eq_cubeTestParams :
+    c.cubeTest = c.minimiser.cubeTestParams c.hr c.hG C c.eMc c.heMc :=
+  rfl
+
 /-- The numbers of the boundary fields of the terms (`def:boundary-field`, `def:other-terms`(ii)):
 those of the plaquette tests, the transport rule `𝔱`, and the conditions `M ≥ L² M_c` and
 `M₁ ≤ M_c` (`eMc_add_two_le`, `M₁_le`). -/

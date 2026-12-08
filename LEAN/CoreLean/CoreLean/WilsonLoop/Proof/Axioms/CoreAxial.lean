@@ -395,12 +395,6 @@ info: 'CoreLean.WilsonLoop.axialMinimiser_of_not_isRegularData' depends on axiom
 #print axioms CoreLean.WilsonLoop.axialMinimiser_of_not_isRegularData
 
 /--
-info: 'CoreLean.WilsonLoop.isClosed_minimiserGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.isClosed_minimiserGraph
-
-/--
 info: 'CoreLean.WilsonLoop.mem_fiberArgmin_minimiserGraph_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -465,6 +459,18 @@ info: 'CoreLean.WilsonLoop.measurableAxialMinimiser_eq_of_le' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.measurableAxialMinimiser_eq_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsAxialMinimiserDefined' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAxialMinimiserDefined
+
+/--
+info: 'CoreLean.WilsonLoop.axialMinimiser_of_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.axialMinimiser_of_not
 
 /-! ### `Core.AxialMinimiserCovariance` -/
 
