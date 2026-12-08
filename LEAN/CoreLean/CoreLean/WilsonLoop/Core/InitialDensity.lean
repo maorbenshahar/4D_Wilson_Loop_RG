@@ -76,6 +76,7 @@ def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
       measurable_const
   formation := .zero
   history := Set.univ
+  measurableSet_history := MeasurableSet.univ
 
 omit [NeZero N] in
 /-- The data of the term of `ϱ₀` at `V₀` are the data `Data.ofZero V₀` of the order `0`. -/
@@ -148,7 +149,7 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
   data_eq_toBlock V b _ := by
     rw [initialTerm_data, initialTerm_toBlock]
     exact congrFun (congrFun (Data.ofZero_zero V) b.1) b.2
-  history_eq _ := iff_of_true trivial trivial
+  hasHistory_of_mem _ _ := trivial
   boundaryField_eq _ := rfl
   componentForm := ⟨DensityTerm.ComponentForm.ofOrdZero _ (MeasurableEquiv.refl _)
     (MeasurePreserving.id _) fun _ ↦ rfl⟩

@@ -23,7 +23,7 @@ as a property of a term and derives from it the clause (i) of the predicate.
   `Ω₁`.
 * `CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.background_isMinimal`: the clause (i)
   `IsDensityTerm.background_isMinimal`, for a term whose data are regular on `W⁺` with the constant
-  `a^v_1` at the fields with a history where the test function does not vanish.
+  `a^v_1` at the fields of the history set where the test function does not vanish.
 * `CoreLean.WilsonLoop.CoreTerm.hasAxialBackground_of_eq_measurableAxialMinimiser`: a background
   given by the measurable axial minimiser is the axial minimiser under `MinimalOrbit`.
 
@@ -110,8 +110,8 @@ variable {t c 𝔱}
 /-- **The clause (i) of `IsDensityTerm` for an axial background**: if the background of the term is
 the axial minimiser of its data, `W⁺` contains the blocks of the bonds of the layers it reads
 (`def:support`), the minimal orbit theorem holds on `W⁺` (`thm:minimiser`, `thm:support`), and the
-data are regular on `W⁺` with the constant `a^v_1` at the fields with a history where the test
-function does not vanish (`prop:history-regular`), then the background is minimal there. -/
+data are regular on `W⁺` with the constant `a^v_1` at the fields of the history set where
+the test function does not vanish (`prop:history-regular`), then the background is minimal there. -/
 theorem HasAxialBackground.background_isMinimal (h : t.HasAxialBackground c 𝔱)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
     (hWL : t.label.toDomainSeq.ContainsLayerBlocks t.label.supportPlus) {B₃ : ℝ}

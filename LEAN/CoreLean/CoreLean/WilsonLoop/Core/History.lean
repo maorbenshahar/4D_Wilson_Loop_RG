@@ -11,8 +11,8 @@ This file formalises the formation of a label from the empty label by steps and 
 the condition that data of a formed label *have a history*, Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) `def:history`.  The densities of the
 Core vanish at the data which have no history (Core, `def:density`(iv), the text after
-`def:history`); `CoreLean.WilsonLoop.CoreTerm.IsDensityTerm` ties its set of fields with a history
-to the condition here.
+`def:history`); `CoreLean.WilsonLoop.CoreTerm.IsDensityTerm` asks that the data have a history,
+in the sense here, at every field of the measurable set `CoreTerm.history` which a term carries.
 
 ## The definition of the Core
 
@@ -73,10 +73,9 @@ data `V` of the label have a history is defined by induction on the formation:
 * **The cubes of `Ω_{n+1}^{∼2}`** are the cubes of `𝗌_{n+1}` contained in the union of the cubes
   of `enlargeIter 2 Ω_{n+1}` of `𝗋_{n+1}` (`Label.stepTestRegion`).  Each is a cube of `D₁` and
   of `D₃` outside `𝖯` and `𝖰` (the remark after `def:history`), so that `f'` is defined at it.
-* **Measurability.**  No measurability of the set of the data with a history is needed: the
-  densities read it through `Set.indicator` and the measure (`CoreTerm.IsDensityTerm`), at which
-  the integrand already vanishes off it.  The set is a projection of a Borel set, an analytic
-  set; that it is Borel is not shown.
+* **Measurability.**  The set of the data with a history is analytic, and is not shown to be
+  Borel; a term of a density carries a Borel subset of it (see the implementation note "The
+  history set of a term" of `Core/Density.lean`).
 -/
 
 open Finset

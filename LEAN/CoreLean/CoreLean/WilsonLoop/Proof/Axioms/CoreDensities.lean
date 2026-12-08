@@ -307,6 +307,18 @@ info: 'CoreLean.WilsonLoop.DensityCouplings.IsRealOnReal.regularC_succ' depends 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DensityCouplings.IsRealOnReal.regularC_succ
 
+/--
+info: 'CoreLean.WilsonLoop.coreIntegrand_zero_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.coreIntegrand_zero_left
+
+/--
+info: 'CoreLean.WilsonLoop.coreIntegrand_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.coreIntegrand_eq_zero_iff
+
 /-! ### `Core.EffectiveTerms` -/
 
 /--

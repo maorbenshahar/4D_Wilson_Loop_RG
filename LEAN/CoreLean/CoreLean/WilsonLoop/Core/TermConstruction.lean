@@ -71,7 +71,7 @@ theorem boundaryField_apply (x : t.Field) : t.boundaryField x = (t.state x).boun
 /-- **The term with the given components of its state**: the labelled term `T`, the type of the
 pending variables with its σ-algebra, the action, the data, the background on `W⁺`, the fluctuation
 fields, the pending variables and the boundary fields as measurable functions of the fields, the
-formation of the label and the fields with a history.  The state is measurable by
+formation of the label and a measurable history set.  The state is measurable by
 `Measurable.termStateMk`. -/
 @[simps -fullyApplied toDensityTerm action state formation history]
 def ofComponents (T : DensityTerm C G n) (P : Type) [MeasurableSpace P]
@@ -81,7 +81,8 @@ def ofComponents (T : DensityTerm C G n) (P : Type) [MeasurableSpace P]
     (boundaryField : T.Field → ScaleForms N C.size) (hdata : Measurable data)
     (hbackground : Measurable background) (hfluct : Measurable fluct)
     (hpending : Measurable pending) (hboundaryField : Measurable boundaryField)
-    (formation : T.label.Formation) (history : Set T.Field) : CoreTerm C G n where
+    (formation : T.label.Formation) (history : Set T.Field) (hhistory : MeasurableSet history) :
+    CoreTerm C G n where
   toDensityTerm := T
   Pending := P
   action := action
@@ -89,6 +90,7 @@ def ofComponents (T : DensityTerm C G n) (P : Type) [MeasurableSpace P]
   measurable_state := hdata.termStateMk hbackground hfluct hpending hboundaryField
   formation := formation
   history := history
+  measurableSet_history := hhistory
 
 section ofComponents
 
@@ -100,36 +102,36 @@ variable (T : DensityTerm C G n) (P : Type) [MeasurableSpace P] (action : TermAc
   (boundaryField : T.Field → ScaleForms N C.size) (hdata : Measurable data)
   (hbackground : Measurable background) (hfluct : Measurable fluct)
   (hpending : Measurable pending) (hboundaryField : Measurable boundaryField)
-  (formation : T.label.Formation) (history : Set T.Field)
+  (formation : T.label.Formation) (history : Set T.Field) (hhistory : MeasurableSet history)
 
 @[simp]
 theorem data_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history).data = data :=
+      hpending hboundaryField formation history hhistory).data = data :=
   rfl
 
 @[simp]
 theorem background_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history).background = background :=
+      hpending hboundaryField formation history hhistory).background = background :=
   rfl
 
 @[simp]
 theorem fluct_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history).fluct = fluct :=
+      hpending hboundaryField formation history hhistory).fluct = fluct :=
   rfl
 
 @[simp]
 theorem pending_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history).pending = pending :=
+      hpending hboundaryField formation history hhistory).pending = pending :=
   rfl
 
 @[simp]
 theorem boundaryField_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history).boundaryField = boundaryField :=
+      hpending hboundaryField formation history hhistory).boundaryField = boundaryField :=
   rfl
 
 end ofComponents
@@ -159,6 +161,16 @@ theorem state_withIntegrand (F : t.Field → ℂ) (hF : Measurable F) :
 @[simp]
 theorem action_withIntegrand (F : t.Field → ℂ) (hF : Measurable F) :
     (t.withIntegrand F hF).action = t.action :=
+  rfl
+
+@[simp]
+theorem history_withIntegrand (F : t.Field → ℂ) (hF : Measurable F) :
+    (t.withIntegrand F hF).history = t.history :=
+  rfl
+
+@[simp]
+theorem formation_withIntegrand (F : t.Field → ℂ) (hF : Measurable F) :
+    (t.withIntegrand F hF).formation = t.formation :=
   rfl
 
 /-- Replacing the integrand by itself leaves the term as it is. -/
@@ -196,6 +208,16 @@ theorem state_mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) :
 @[simp]
 theorem action_mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) :
     (t.mulIntegrand f hf).action = t.action :=
+  rfl
+
+@[simp]
+theorem history_mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) :
+    (t.mulIntegrand f hf).history = t.history :=
+  rfl
+
+@[simp]
+theorem formation_mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) :
+    (t.mulIntegrand f hf).formation = t.formation :=
   rfl
 
 /-- The term with a multiplied integrand depends on the factor only. -/

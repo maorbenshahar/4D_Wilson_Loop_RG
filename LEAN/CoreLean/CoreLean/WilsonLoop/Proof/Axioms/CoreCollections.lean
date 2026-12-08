@@ -334,6 +334,52 @@ info: 'CoreLean.WilsonLoop.DensityConstants.M₁_le' depends on axioms: [propext
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DensityConstants.M₁_le
 
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_eq_of_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_eq_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_eq_zero_of_notMem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_eq_zero_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_eq_zero_of_not_hasHistory' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_eq_zero_of_not_hasHistory
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_ae_eq
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_ne_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.integrand_ne_zero_iff
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.support_integrand' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.support_integrand
+
 /-! ### `Core.EffectiveTerms` -/
 
 /--

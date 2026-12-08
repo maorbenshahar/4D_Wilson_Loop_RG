@@ -118,6 +118,30 @@ info: 'CoreLean.WilsonLoop.CoreTerm.isPositive_mulIntegrand' depends on axioms: 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CoreTerm.isPositive_mulIntegrand
 
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.history_withIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.history_withIntegrand
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.history_mulIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.history_mulIntegrand
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.formation_withIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.formation_withIntegrand
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.formation_mulIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.formation_mulIntegrand
+
 /-! ### `Core.TermState` -/
 
 /--
