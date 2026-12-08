@@ -1,6 +1,7 @@
 import CoreLean.AverageAlgebra
 import CoreLean.AverageCanonical
 import CoreLean.WilsonLoop.Core.AverageLatticeSymm
+import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.GridSymmetry
 
 /-!
@@ -8,10 +9,12 @@ import CoreLean.WilsonLoop.Core.GridSymmetry
 
 `#guard_msgs` checks of `#print axioms` for the symmetries of the lattices of the Core: the lifts
 of the symmetries of the lattices of the cubes of nested grids to the fine lattice
-(`Core/GridSymmetry.lean`, Core `def:grids`, `def:grid-maps`(iii)), and the symmetry of the average,
+(`Core/GridSymmetry.lean`, Core `def:grids`, `def:grid-maps`(iii)), the symmetry of the average,
 `lem:average`(iv), with `lem:average`(i) for the ball of `def:average`
-(`Core/AverageLatticeSymm.lean`).  The guards are grouped by the module which declares the result;
-each fails the build if the list of axioms of the declaration changes.
+(`Core/AverageLatticeSymm.lean`), and the covariance of the current and of the plaquettes
+(`Core/CurrentLatticeSymm.lean`, `def:current`, `def:grid-maps`(iii)).  The guards are grouped by
+the module which declares the result; each fails the build if the list of axioms of the declaration
+changes.
 -/
 
 /-! ### `Core.AverageLatticeSymm` -/
@@ -99,6 +102,62 @@ info: 'CoreLean.WilsonLoop.fieldAverage_pullback_refineSymm' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.fieldAverage_pullback_refineSymm
+
+/-! ### `Core.CurrentLatticeSymm` -/
+
+/--
+info: 'CoreLean.orientedCurrent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.orientedCurrent
+
+/--
+info: 'CoreLean.piProj_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.piProj_neg
+
+/--
+info: 'CoreLean.current_eq_orientedCurrent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.current_eq_orientedCurrent
+
+/--
+info: 'CoreLean.orientedCurrent_rev' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.orientedCurrent_rev
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.orientedCurrent_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.orientedCurrent_pullback
+
+/--
+info: 'CoreLean.WilsonLoop.norm_orientedCurrent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_orientedCurrent
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.norm_current_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.norm_current_pullback
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.plaqDev_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.plaqDev_pullback
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.plaqDev_pullback_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.plaqDev_pullback_le
 
 /-! ### `Core.GridSymmetry` -/
 

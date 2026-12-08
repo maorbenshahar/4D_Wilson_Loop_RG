@@ -438,6 +438,14 @@ theorem pullback_one [NeZero n] (V : GField G n) : (1 : LatticeSymm n).pullback 
   funext μ x
   simp only [pullback, one_bond, GField.val_pos]
 
+/-- The pull-back of the trivial field is trivial. -/
+@[simp]
+theorem pullback_trivial : h.pullback (1 : GField G n) = 1 := by
+  funext μ x
+  refine Subtype.ext ?_
+  simp only [pullback, GField.val, GField.toConfig_one, Config.val, Pi.one_apply]
+  split_ifs <;> simp
+
 /-- The gauge field `hU` depends continuously on `U`. -/
 theorem continuous_pullback : Continuous (h.pullback : GField G n → GField G n) :=
   continuous_pi fun _ ↦ continuous_pi fun _ ↦ GField.continuous_val _

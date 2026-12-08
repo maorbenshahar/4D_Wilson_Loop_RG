@@ -476,6 +476,30 @@ info: 'CoreLean.WilsonLoop.LatticeSymm.expect_comp_pullback' depends on axioms: 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.LatticeSymm.expect_comp_pullback
 
+/--
+info: 'CoreLean.plaqPath_eq_squarePath' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.plaqPath_eq_squarePath
+
+/--
+info: 'CoreLean.exists_hol_squarePath_eq_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.exists_hol_squarePath_eq_conj
+
+/--
+info: 'CoreLean.hol_squarePath_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.hol_squarePath_plus
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.map_bond_squarePath' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.map_bond_squarePath
+
 /-! ### `Proof.LogBound` -/
 
 /--

@@ -391,3 +391,9 @@ info: 'CoreLean.WilsonLoop.LatticeSymm.cast_pullback' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.LatticeSymm.cast_pullback
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.pullback_trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.pullback_trivial

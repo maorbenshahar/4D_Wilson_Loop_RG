@@ -549,6 +549,12 @@ info: 'CoreLean.GaugeGroup.LieSpace.expChart_adHom' depends on axioms: [propext,
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.expChart_adHom
 
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.expChart_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.expChart_neg
+
 /-! ### `GaugeGroup.LieSubspace` -/
 
 /--

@@ -324,6 +324,11 @@ theorem coe_expChart (X : LieSpace hG) :
 @[simp]
 theorem expChart_zero : expChart (0 : LieSpace hG) = 1 := Subtype.ext (by simp [expChart])
 
+/-- `e^{-iX} = (e^{iX})⁻¹`. -/
+@[simp]
+theorem expChart_neg (X : LieSpace hG) : expChart (-X) = (expChart X)⁻¹ :=
+  Subtype.ext (by simp [expChart, expU_inv])
+
 /-- The exponential chart is continuous. -/
 theorem continuous_expChart : Continuous (expChart (hG := hG)) :=
   (continuous_expU.comp (continuous_val.const_smul Complex.I)).subtype_mk _
