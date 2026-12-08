@@ -19,10 +19,13 @@ its case `U_{n+1}(e^{iB})` at the trivial base on the torus, the function
 of the Core and [WL] about these objects which remain to be proved (the analyticity of the moved
 minimiser, Core `thm:background-field`(iii), and of the form and the maps `L q_c` of the step in
 the configuration, Core `thm:unit-lattice`(iii) and `lem:unit-average-bond`(i); the invariance of
-the function under the lattice symmetries, `lem:infinite-volume`(iii), the independence of the
-setting, and `thm:one-loop-window`), and of `analyticAt_chainNormalisation_chainMinimiser`,
-`analyticAt_zeroCouplingFunction`, `contDiffAt_zeroCouplingFunction`,
-`zeroCouplingFunction_comp_translateBond` and `tendsto_zeroCouplingMoment`, which rest on them.
+the function under the lattice symmetries, through its two owed steps
+`torusMovedMinimiser_latticeSymm` and `gaussianNormalisation_latticeSymm`;
+`lem:infinite-volume`(iii), the independence of the setting, and `thm:one-loop-window`), and of
+`analyticAt_chainNormalisation_chainMinimiser`, `analyticAt_zeroCouplingFunction`,
+`contDiffAt_zeroCouplingFunction`, `chainMinimiser_latticeSymm`,
+`zeroCouplingFunction_comp_latticeSymm`, `zeroCouplingFunction_comp_translateBond` and
+`tendsto_zeroCouplingMoment`, which rest on them.
 The guards are grouped by the module which declares the result; each fails
 the build if the list of axioms of the declaration changes.
 -/
@@ -519,3 +522,30 @@ info: 'CoreLean.WilsonLoop.zeroCouplingFunction_comp_translateBond' depends on a
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.zeroCouplingFunction_comp_translateBond
+
+/--
+info: 'CoreLean.WilsonLoop.torusMovedMinimiser_latticeSymm' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusMovedMinimiser_latticeSymm
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_latticeSymm' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_latticeSymm
+
+/--
+info: 'CoreLean.WilsonLoop.gaussianNormalisation_latticeSymm' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaussianNormalisation_latticeSymm

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
@@ -30,8 +31,17 @@ The transports at `U_{n+1}(e^{iB})` are means for `B` near `0`
 `e^{iB}` (`ZeroCouplingSetting.chainPoint`) is then in the setting of a step, where
 `lem:group-mean` holds at the background (`Core/StepMeanTransports.lean`).
 
-The invariance under the lattice symmetries is stated (`zeroCouplingFunction_comp_latticeSymm`,
-owed); the translations are its special case (`zeroCouplingFunction_comp_translateBond`).
+The invariance under the symmetries `h` of `T^{(n+1)}` (`zeroCouplingFunction_comp_latticeSymm`)
+is proved from two owed statements, as in the proof of Core `prop:polarisation`(ii), `ĥ` being the
+lift of `h` to the fine lattice (`CubeGrid.liftSymm`):
+
+* `U_{n+1}(e^{i hB}) = (ĥ⁻¹U_{n+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`
+  (`torusMovedMinimiser_latticeSymm`, owed; the averages are symmetric,
+  `fieldAverage_pullback_refineSymm`, `Core/AverageLatticeSymm.lean`);
+* `Z^{(n)}(ĥU) = Z^{(n)}(U)` (`gaussianNormalisation_latticeSymm`, owed);
+
+with the gauge invariance of `Z^{(n)}` at `U_{n+1}(e^{i hB})`.  The translations are its special
+case (`zeroCouplingFunction_comp_translateBond`).
 
 ## Main statements
 
@@ -41,9 +51,12 @@ owed); the translations are its special case (`zeroCouplingFunction_comp_transla
 * `CoreLean.WilsonLoop.eventually_hasMeanTransports_torusUnitData_chainMinimiser`: the transports
   read by the form are means at `U_{n+1}(e^{iB})`, for `B` near `0`.
 * `CoreLean.WilsonLoop.zeroCouplingFunction_comp_adField`: `F_m ∘ Ad_w = F_m` near `0`.
-* `CoreLean.WilsonLoop.zeroCouplingFunction_comp_latticeSymm` (owed): `F_m ∘ h = F_m` near `0`
-  for the symmetries `h` of `T^{(n+1)}`; `zeroCouplingFunction_comp_translateBond`: the
-  translations.
+* `CoreLean.WilsonLoop.torusMovedMinimiser_latticeSymm` (owed),
+  `ZeroCouplingSetting.chainMinimiser_latticeSymm`: `U_{n+1}(e^{i hB}) = (ĥ⁻¹U_{n+1}(e^{iB}))^u`.
+* `CoreLean.WilsonLoop.gaussianNormalisation_latticeSymm` (owed): `Z^{(n)}(ĥU) = Z^{(n)}(U)`.
+* `CoreLean.WilsonLoop.zeroCouplingFunction_comp_latticeSymm`: `F_m ∘ h = F_m` near `0` for the
+  symmetries `h` of `T^{(n+1)}`, from the two owed statements;
+  `zeroCouplingFunction_comp_translateBond`: the translations.
 
 ## References
 
@@ -114,7 +127,80 @@ theorem torusMovedMinimiser_adField
   rw [torusMovedMinimiser_eq, torusMovedMinimiser_eq, Data.expLayer_adField hG hn,
     DomainSeq.stepBackground_gauge_const hconn hRM H ha₁]
 
+/-- **`U_{n+1}(e^{i hB})` is the transform of `U_{n+1}(e^{iB})` by `ĥ⁻¹`, up to `𝒢_𝐁`** (Core, the
+proof of `prop:polarisation`(ii): "by `lem:average`(iv) for the averages of all orders,
+`rU_j(e^{iB})` has the data `e^{irB}`; it is minimal for them, the action and the sets `𝔘(ε₀)` of
+the sequence, all of whose domains are the torus, being invariant under `r`; so it is in the orbit
+of `U_j(e^{irB})` under `𝒢_𝐁`, by `thm:minimiser`(ii) and the remark after it"): for every symmetry
+`h` of `T^{(n+1)}`, lifted to the fine lattice as `ĥ = (S.cells (n + 1)).liftSymm h`,
+`x ↦ O x + L^{n+1} t`, there is `u ∈ 𝒢_𝐁` with `U_{n+1}(e^{i hB}) = (ĥ⁻¹ U_{n+1}(e^{iB}))^u`, under
+the hypotheses of `thm:minimiser` on the torus.  In the convention of `LatticeSymm.pullback` the
+data `e^{i hB}` are the pull-back of `e^{iB}` along `h⁻¹`, and `ĥ⁻¹U` is `b ↦ U(ĥ⁻¹ b)`
+(`AverageHolo.act`, `GField.toConfig_pullback`).
+
+The statement is for every `B`, stronger than the source's, which takes `B` near `0`.  It holds
+for every `B` because off the data regular with the constant `a^v_1` both sides are the junk value
+`1` (`axialMinimiser_of_not_isRegularData`; the transformed data are regular if and only if the
+data are), and `MinimalOrbit` gives the minimal orbit at all the data regular with that constant.
+
+Owed.  The averages of all orders are symmetric (`fieldAverage_pullback_refineSymm`); what remains
+is the symmetry of the action (`LatticeSymm.action_pullback` on the whole lattice), of the regular
+fields `𝔘(ε₀)` (the plaquettes, and the covariance of the current `J` under the symmetries), of the
+constraints and of the regularity of the data, and the uniqueness of the minimal orbit
+(`MinimalOrbit`).  The rule of the axial gauge is not symmetric off the domain of the mean, which
+is why the statement allows the transformation `u`. -/
+theorem torusMovedMinimiser_latticeSymm
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (H : MinimalOrbit hr (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG a₀v a₁v B₃)
+    (ha₁ : 0 ≤ a₁v) (h : LatticeSymm (S.cellNum (n + 1)))
+    (B : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG) :
+    ∃ u ∈ (DomainSeq.torus S e he R (n + 1) hn).detGauges G,
+      torusMovedMinimiser hr hG S e he R a₀v a₁v n hn (h.fieldEquiv (LieSpace hG) B) =
+        (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h)⁻¹.bond
+          (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B)).gauge
+          fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  sorry
+
 end Moved
+
+/-! ### `Z^{(n)}` and the symmetries of `T^{(n+1)}` -/
+
+section Normalisation
+
+variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+  {R : ℕ} [NeZero R] {r : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
+
+/-- **`Z^{(n)}` is invariant under the symmetries of `T^{(n+1)}`**
+([WL] `eq:gaussian-normalisation`; Core `def:unit-form`, `lem:average`(iv), `def:grid-maps`(iii),
+the covariance of the terms in the proof of `prop:polarisation`(ii)): for every symmetry `h` of
+`T^{(n+1)}`, lifted to the fine lattice as `ĥ = (S.cells (n + 1)).liftSymm h`,
+`Z^{(n)}(ĥU) = Z^{(n)}(U)` at every gauge field `U` with values in `G` at which the transports
+read by the form are means.  The torus sequence, its layer `Γ_{n+1} = T^{(n+1)}` and the set
+`𝖼(𝕋)` are invariant under `ĥ`, and the averages of all orders `j ≤ n + 1` are symmetric
+(`fieldAverage_pullback_refineSymm`).
+
+Owed.  The argument: the data of the form at `ĥU` (`torusUnitData`) are the transport of those at
+`U` (the averages `Q'`, `Q`, `𝖢^{(2)}` of the pair, its operators, `C̃`, `h`, `C`, `𝐆^{(2)}` and the
+current are covariant under `ĥ`, as under the gauge transformations in
+`unitGaussianNormalisation_gauge`), and the change of variables `B ↦ h_*B`, the weighted
+permutation of the bonds of `T^{(n)}` with `-Ad_{V(b)}⁻¹` on the reversed bonds
+(`PairOn.transport`, Core `def:grid-maps`(iii)), preserves the measures.  The transports at `ĥU`
+are means because those at `U` are: the transport of `def:grid-maps`(iii) carries the cone
+conditions at the positive bonds to those at the bonds `ĥb`, and the reflections turn some of these
+into conditions at reversed bonds, which `HasMeanTransports` must be seen to cover.  The grids
+`π^M_j` of the torus sequence do not enter: its domains are `𝕋` or `∅`, and the parameters
+`M = L^e` and `R` of upstream's old sequence are read by no definition but `RetainedUnit.oldSeq`,
+which copies them (ledger #243). -/
+theorem gaussianNormalisation_latticeSymm {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
+    (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
+    (h : LatticeSymm (S.cellNum (n + 1))) :
+    gaussianNormalisation hG S e he R r n hn
+        (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U) =
+      gaussianNormalisation hG S e he R r n hn U := by
+  sorry
+
+end Normalisation
 
 /-! ### The setting -/
 
@@ -137,6 +223,26 @@ theorem chainMinimiser_adField (hconn : IsConnected (G.carrier : Set (Matrix (Fi
   exact torusMovedMinimiser_adField hconn
     (le_trans (by omega) (MinimiserConstants.Fits.four_mul_L_le hK))
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₁v_pos.le w B
+
+/-- **`U_{n+1}(e^{i hB}) = (ĥ⁻¹ U_{n+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`** (Core, the proof of
+`prop:polarisation`(ii), `thm:minimiser`(ii)) on the tori of the chain which admit the step, for a
+connected `G` (`torusMovedMinimiser_latticeSymm`): the sequences of the torus fit the numbers of
+the setting (`fitsBlock_of_admitsStep`). -/
+theorem chainMinimiser_latticeSymm
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {n m : ℕ}
+    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+    (h : LatticeSymm ((P.chainScales n m).cellNum (n + 1)))
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    ∃ u ∈ (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
+        le_rfl).detGauges G,
+      P.chainMinimiser n m (h.fieldEquiv _ B) =
+        (AverageHolo.act (((P.chainScales n m).cells (n + 1) le_rfl).liftSymm h)⁻¹.bond
+          (P.chainMinimiser n m B)).gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
+      le_rfl) := P.fitsBlock_of_admitsStep hm _
+  exact torusMovedMinimiser_latticeSymm hconn
+    (le_trans (by omega) (MinimiserConstants.Fits.four_mul_L_le hK))
+    (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₁v_pos.le h B
 
 end ZeroCouplingSetting
 
@@ -215,23 +321,41 @@ lattice `T^{(n+1)}` (`LatticeSymm`), `F_m ∘ h = F_m` near `0`, `h` acting on t
 invariance of the function itself, stronger than the source's statement, which is about its
 polarisation (Core `prop:polarisation`(ii): "`Π(rb, rb') = Π(b, b')` for the isometries `r` of
 the torus which preserve `T^{(j)}`").  These are the symmetries of `T^{(n+1)}`, lifted to the fine
-lattice as `x ↦ O x + L^{n+1} t`: the cells of every scale `j ≤ n + 1` are centred at the
-multiples of `L^j` (`L` odd), which the lift preserves.  The argument: the lift maps the torus
-sequence, its blocks and its cells to themselves, and the averages are symmetric (Core
-`lem:average`(iv)), so `U_{n+1}` of the transformed data is the transform of `U_{n+1}(e^{iB})` up
-to a transformation of `𝒢_𝐁` (`thm:minimiser`(ii), `lem:axial-representative`); `Z^{(n)}` is
-invariant under the gauge transformations (`gaussianNormalisation_gauge`) and should be invariant
-under the lift.  The invariance of `Z^{(n)}` under the lift is owed as well: for the translations
-it needs Lean's `Z^{(n)}` to be independent of where the grids of the blocks `π^M_j` of the torus
-sequence sit (the dependence on `M = L^e` and `R`, `gaussianNormalisation`; ledger #243).
-Owed. -/
+lattice as `ĥ(x) = O x + L^{n+1} t` (`CubeGrid.liftSymm`): the cells of every scale `j ≤ n + 1`
+are centred at the multiples of `L^j` (`L` odd), which the lift preserves (`CubeGrid.refineSymm`).
+
+The proof is the Core's: `U_{n+1}(e^{i hB}) = (ĥ⁻¹U_{n+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`
+(`ZeroCouplingSetting.chainMinimiser_latticeSymm`, owed), `Z^{(n)}` is gauge invariant
+(`gaussianNormalisation_gauge`, at `U_{n+1}(e^{i hB})`, where the transports are means since `hB`
+is near `0`) and invariant under `ĥ⁻¹` (`gaussianNormalisation_latticeSymm`, owed, at
+`U_{n+1}(e^{iB})`).  The translations need no independence of `Z^{(n)}` from the placement of
+the grids `π^M_j` (ledger #243): the domains of the torus sequence are `𝕋` or `∅`. -/
 theorem zeroCouplingFunction_comp_latticeSymm :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ h : LatticeSymm ((P.chainScales n m).cellNum (n + 1)),
           P.chainFunction n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
             P.chainFunction n m := by
-  sorry
+  refine Eventually.of_forall fun P n m hm h ↦ ?_
+  have hmean := eventually_hasMeanTransports_torusUnitData_chainMinimiser hconn P hm
+  have hcont : Tendsto (h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)) (𝓝 0) (𝓝 0) := by
+    simpa using (h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)).continuous.tendsto 0
+  filter_upwards [hmean, hcont.eventually hmean] with B h₁ h₂
+  obtain ⟨u, -, hU⟩ := P.chainMinimiser_latticeSymm hconn hm h B
+  change Real.log (P.chainNormalisation n m (P.chainMinimiser n m _)) =
+    Real.log (P.chainNormalisation n m (P.chainMinimiser n m B))
+  refine congrArg Real.log ?_
+  rw [hU] at h₂ ⊢
+  have e := gaussianNormalisation_gauge _ hconn h₂ (u := fun x ↦ ((u x : G.carrier) : _)⁻¹)
+    fun x ↦ G.carrier.inv_mem (u x).2
+  rw [RelativeAverage.gauge_gauge_inv] at e
+  refine e.symm.trans ?_
+  -- `rw [← CubeGrid.liftSymm_inv]` fails here: `(S.cells (n + 1)).num` is `S.cellNum (n + 1)`
+  -- only up to unfolding
+  rw [show (((P.chainScales n m).cells (n + 1) le_rfl).liftSymm h)⁻¹ =
+      ((P.chainScales n m).cells (n + 1) le_rfl).liftSymm h⁻¹ from
+    (CubeGrid.liftSymm_inv ((P.chainScales n m).cells (n + 1) le_rfl) h).symm]
+  exact gaussianNormalisation_latticeSymm _ (GField.isGField_toConfig _) h₁ h⁻¹
 
 /-- **`F_m` is invariant under the translations of `T^{(n+1)}`** near `0`, in the regime, on every
 torus of the chain which admits the step `n + 1`: the hypothesis of `polarisationCoeff_translate`;
