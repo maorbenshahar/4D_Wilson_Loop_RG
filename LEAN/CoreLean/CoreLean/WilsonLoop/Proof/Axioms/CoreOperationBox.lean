@@ -1,16 +1,23 @@
 import CoreLean.WilsonLoop.Core.AxialTree
+import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.FreeData
+import CoreLean.WilsonLoop.Lattice.GaugeTransform
 
 /-!
 # Axiom guards: CoreOperationBox
 
 The box of the operation `𝐑` on small regions of large fields (Core, `sec:free-data`,
 `sec:box`): the tree of `lem:axial-poincare` of a box and `lem:box-gauges`(i)
-(`Core/AxialTree.lean`), and the minimiser with free data `U_{n,Z}`, the small extensions of an
-outer field into a box, their critical points and `prop:free-data` (`Core/FreeData.lean`).  The
-guards are grouped by the module which declares the result; each fails the build if the list of
-axioms of the declaration changes.  The guard which records `sorryAx` is that of the sorried
-statement `free_data`.
+(`Core/AxialTree.lean`), the minimiser with free data `U_{n,Z}`, the small extensions of an outer
+field into a box, their critical points and `prop:free-data` (`Core/FreeData.lean`), and the
+background of the box `V^r_Λ`, `U^r_0`, the test `f_{n,Λ}`, the graph of the box problem,
+`prop:box-general` and `prop:box-background` (`Core/BoxBackground.lean`).  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of
+the declaration changes.  The guards which record `sorryAx` are those of the sorried statements
+`free_data`, `CubeTestParams.isFreeMinimiserContinuous`, `existsUnique_smul_eq_one_on_gaugeTree`,
+`box_general` and `box_background`.  The guard of
+`GaugeTransform.mem_trivialOff_iff_mulSupport_subset` is here because the `Lattice` guard file is
+full.
 -/
 
 /-! ### `Core.AxialTree` -/
@@ -96,6 +103,183 @@ info: 'CoreLean.WilsonLoop.GField.norm_sub_one_le_of_eq_one_on_axialTree' depend
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.norm_sub_one_le_of_eq_one_on_axialTree
+
+/-! ### `Core.BoxBackground` -/
+
+/--
+info: 'CoreLean.WilsonLoop.gaugeTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaugeTree
+
+/--
+info: 'CoreLean.WilsonLoop.mem_gaugeTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_gaugeTree
+
+/--
+info: 'CoreLean.WilsonLoop.existsUnique_smul_eq_one_on_gaugeTree' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.existsUnique_smul_eq_one_on_gaugeTree
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.HasBoxBackground' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.HasBoxBackground
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxBackground' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxBackground
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxMinimiser' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxBackground_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxBackground_spec
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxBackground_of_not_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxBackground_of_not_exists
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxBackground_mem_extensions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxBackground_mem_extensions
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxTest
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxTestFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxTestFactor
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxTest_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxTest_le
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxTest_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxTest_eq_top
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxTestFactor_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxTestFactor_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.exists_isFreeDefined_of_boxTestFactor_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.exists_isFreeDefined_of_boxTestFactor_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxTest_eq_fiberInf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxTest_eq_fiberInf
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.lowerSemicontinuous_boxTest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.lowerSemicontinuous_boxTest
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.measurable_boxTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.measurable_boxTest
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.measurable_boxTestFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.measurable_boxTestFactor
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxGraph
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.isClosed_boxGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.isClosed_boxGraph
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.boxObservable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.boxObservable
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.measurable_boxObservable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.measurable_boxObservable
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.BoxBackgroundProperty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.BoxBackgroundProperty
+
+/--
+info: 'CoreLean.WilsonLoop.MinimiserConstants.IsBoxGeneralConstants' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimiserConstants.IsBoxGeneralConstants
+
+/--
+info: 'CoreLean.WilsonLoop.box_general' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.box_general
+
+/--
+info: 'CoreLean.WilsonLoop.box_background' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.box_background
 
 /-! ### `Core.FreeData` -/
 
@@ -314,3 +498,38 @@ info: 'CoreLean.WilsonLoop.free_data' depends on axioms: [propext, sorryAx, Clas
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.free_data
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.IsFreeMinimiserContinuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.IsFreeMinimiserContinuous
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.isFreeMinimiserContinuous' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.isFreeMinimiserContinuous
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.IsFreeMinimiserContinuous.continuousOn_plaqValue' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.IsFreeMinimiserContinuous.continuousOn_plaqValue
+
+/-! ### `Lattice.GaugeTransform` -/
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.mem_trivialOff_iff_mulSupport_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.mem_trivialOff_iff_mulSupport_subset
