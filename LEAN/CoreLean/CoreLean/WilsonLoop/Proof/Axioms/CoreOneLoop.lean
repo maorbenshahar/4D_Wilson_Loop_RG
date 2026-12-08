@@ -1,8 +1,8 @@
 import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.BubbleIntegrand
-import CoreLean.WilsonLoop.Core.DiffClass
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
+import CoreLean.WilsonLoop.Core.SecondDiffClass
 
 /-!
 # Axiom guards: the one-loop analysis at zero coupling
@@ -319,163 +319,169 @@ info: 'CoreLean.WilsonLoop.BubbleNumerator.integrableOn_preimage_norm_integrand'
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.BubbleNumerator.integrableOn_preimage_norm_integrand
 
-/-! ### `Core.DiffClass` -/
+/-! ### `Core.SecondDiffClass` -/
 
 /--
-info: 'CoreLean.WilsonLoop.isDiffRegion_setOf_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.isSecondDiffRegion_setOf_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.isDiffRegion_setOf_norm_le
+#print axioms CoreLean.WilsonLoop.isSecondDiffRegion_setOf_norm_le
 
 /--
-info: 'CoreLean.WilsonLoop.isDiffRegion_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.isSecondDiffRegion_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.isDiffRegion_inner
+#print axioms CoreLean.WilsonLoop.isSecondDiffRegion_inner
 
 /--
-info: 'CoreLean.WilsonLoop.isDiffRegion_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.isSecondDiffRegion_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.isDiffRegion_outer
+#print axioms CoreLean.WilsonLoop.isSecondDiffRegion_outer
 
 /--
-info: 'CoreLean.WilsonLoop.IsDiffRegion.inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.IsSecondDiffRegion.inter' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.IsDiffRegion.inter
+#print axioms CoreLean.WilsonLoop.IsSecondDiffRegion.inter
 
 /--
-info: 'CoreLean.WilsonLoop.IsDiffRegion.inter_preimage_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.IsSecondDiffRegion.inter_preimage_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.IsDiffRegion.inter_preimage_fst
+#print axioms CoreLean.WilsonLoop.IsSecondDiffRegion.inter_preimage_fst
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.add' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.add
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.add
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.sum
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.sum
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.const_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.const_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.const_smul
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.const_smul
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.congr
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.congr
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.smul
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.smul
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.mul
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.mul
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.inv
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.inv
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.div' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.div' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.div
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.div
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.trans_zpow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.of_zpow_le_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.trans_zpow_le
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.of_zpow_le_mul
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.of_le_of_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.of_le_of_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.of_le_of_norm_le
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.of_le_of_norm_le
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.of_le_of_le_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.of_le_of_le_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.of_le_of_le_norm
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.of_le_of_le_norm
 
 /--
-info: 'CoreLean.WilsonLoop.diffClassWith_comp_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.secondDiffClassWith_const_step' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.diffClassWith_comp_fst
+#print axioms CoreLean.WilsonLoop.secondDiffClassWith_const_step
 
 /--
-info: 'CoreLean.WilsonLoop.diffClassWith_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.secondDiffClassWith_const' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.diffClassWith_const
+#print axioms CoreLean.WilsonLoop.secondDiffClassWith_const
 
 /--
-info: 'CoreLean.WilsonLoop.diffClassWith_bilin_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.secondDiffClassWith_bilin_add' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.diffClassWith_bilin_add
+#print axioms CoreLean.WilsonLoop.secondDiffClassWith_bilin_add
 
 /--
-info: 'CoreLean.WilsonLoop.diffClassWith_norm_add_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.secondDiffClassWith_norm_add_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.diffClassWith_norm_add_sq
+#print axioms CoreLean.WilsonLoop.secondDiffClassWith_norm_add_sq
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.of_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.of_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.of_fderiv
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.of_fderiv
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClassWith.of_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.of_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClassWith.of_contDiff
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.of_contDiff
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClass.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClass.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClass.sum
+#print axioms CoreLean.WilsonLoop.SecondDiffClass.sum
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClass.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClass.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClass.smul
+#print axioms CoreLean.WilsonLoop.SecondDiffClass.smul
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClass.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClass.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClass.inv
+#print axioms CoreLean.WilsonLoop.SecondDiffClass.inv
 
 /--
-info: 'CoreLean.WilsonLoop.DiffClass.div' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.SecondDiffClass.div' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DiffClass.div
+#print axioms CoreLean.WilsonLoop.SecondDiffClass.div
+
+/--
+info: 'CoreLean.WilsonLoop.SecondDiffClassWith.of_contDiffAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SecondDiffClassWith.of_contDiffAt
 
 /-! ### `Core.ExactDecomposition` -/
 

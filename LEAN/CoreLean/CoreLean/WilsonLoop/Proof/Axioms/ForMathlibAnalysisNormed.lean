@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
@@ -639,6 +640,14 @@ info: 'ContinuousLinearMap.IsLogOn.eqOn' depends on axioms: [propext, sorryAx, C
 -/
 #guard_msgs in
 #print axioms ContinuousLinearMap.IsLogOn.eqOn
+
+/-! ### `ForMathlib.Analysis.Normed.MulAction` -/
+
+/--
+info: 'norm_smul_le_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms norm_smul_le_of_le
 
 /-! ### `ForMathlib.Analysis.Normed.Operator.Invertible` -/
 
