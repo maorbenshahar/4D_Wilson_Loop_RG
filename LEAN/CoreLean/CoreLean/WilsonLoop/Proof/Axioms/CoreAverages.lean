@@ -536,6 +536,12 @@ info: 'CoreLean.WilsonLoop.fieldAverage_one' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.fieldAverage_one
 
+/--
+info: 'CoreLean.WilsonLoop.measurable_fieldAverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_fieldAverage
+
 /-! ### `Core.FieldAverageLocality` -/
 
 /--

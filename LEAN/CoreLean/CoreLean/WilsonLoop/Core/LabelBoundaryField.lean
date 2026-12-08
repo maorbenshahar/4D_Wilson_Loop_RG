@@ -43,6 +43,9 @@ in `Core/LabelBoundaryCovariance.lean`.
   `.boundaryFields_step_of_ne`, `.boundaryFields_operation`: the recursion.
 * `CoreLean.WilsonLoop.Label.Formation.boundaryFields_eq_zero_of_notMem`: the field of the index
   `i` vanishes off `𝖲_i`.
+* `CoreLean.WilsonLoop.Label.measurable_stepBoundaryField`,
+  `CoreLean.WilsonLoop.Label.Formation.measurable_boundaryFields`: the boundary fields are Borel
+  functions of the configuration, with no hypothesis.
 * `CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq`: the localised sequence reaches the
   boundary of `Ω_{n+1}` (the remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.Label.mem_step_Ω_iff_of_dinf_le`: near the boundary of `Ω_{n+1}`, two close
@@ -241,6 +244,18 @@ theorem stepBoundaryField_fineBond {F : GField G C.size} {b : Fin 4 × Site (C.c
   have hb' : (b.1, (C.cells n (Nat.le_of_succ_le hn)).centre b.2) ∈ ℓ.boundaryBonds (n + 1) := hb
   simp only [stepBoundaryField, hb', ↓reduceIte]
   exact congrArg _ (Prod.ext rfl (CubeGrid.cubeOf_centre (g := C.cells n _) b.2))
+
+variable (P ℓ n hn) in
+/-- **The boundary field `𝐇^{(n)}(𝐔)` of a label is a Borel function of the configuration `𝐔`**
+(`DomainSeq.measurable_covariantBoundaryField`). -/
+@[fun_prop]
+theorem measurable_stepBoundaryField : Measurable (ℓ.stepBoundaryField P n hn) := by
+  classical
+  refine measurable_pi_iff.2 fun μ ↦ measurable_pi_iff.2 fun x ↦ ?_
+  unfold stepBoundaryField
+  split_ifs
+  · exact (measurable_pi_apply _).comp (DomainSeq.measurable_covariantBoundaryField ..)
+  · exact measurable_const
 
 omit [CompactSpace G.carrier] in
 variable (P) in
@@ -467,6 +482,17 @@ theorem boundaryFields_eq_zero_of_notMem {n : ℕ} {ℓ : Label C n} (f : ℓ.Fo
     · rw [boundaryBonds_step_of_ne _ _ _ _ hi] at hx
       rw [boundaryFields_step_of_ne _ _ _ _ _ hi, ih hx]
   | operation f ρ hLR ih => exact ih hx
+
+/-- **The boundary fields of a formed label are a Borel function of the configuration**
+(`Label.measurable_stepBoundaryField`, by induction on the formation). -/
+@[fun_prop]
+theorem measurable_boundaryFields {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) :
+    Measurable (f.boundaryFields (G := G) P) := by
+  induction f with
+  | zero => exact measurable_const
+  | @step n ℓ f hk σ hLR ih =>
+    exact measurable_update'.comp (ih.prodMk ((ℓ.step σ hLR).measurable_stepBoundaryField P n hk))
+  | operation f ρ hLR ih => exact ih
 
 /-- The bonds `𝖲_i` of the indices above the order of the label are empty. -/
 theorem boundaryBonds_of_lt {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) {i : ℕ} (hi : n < i) :

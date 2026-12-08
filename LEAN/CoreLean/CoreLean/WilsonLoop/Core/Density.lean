@@ -64,11 +64,13 @@ statement about a measure.
   measurability implicit; it is added here.  The constructions will take backgrounds which are
   measurable with no hypothesis (`CoreLean.WilsonLoop.measurableAxialMinimiser`), so that the
   background component of this field rests on no sorried theorem (see
-  `Core/DensityAxialBackground.lean`).  The boundary fields are still owed:
-  `IsDensityTerm.boundaryField_eq` pins them to `Label.Formation.boundaryFields`, which goes
-  through `DomainSeq.localisedMinimiser`, the axial minimiser whose measurability is not proved
-  (ledger #452); a later PR switches `localisedMinimiser` to `measurableAxialMinimiser` and
-  proves that `Label.Formation.boundaryFields` is measurable.
+  `Core/DensityAxialBackground.lean`).  So do the boundary fields:
+  `IsDensityTerm.boundaryField_eq` pins them to `Label.Formation.boundaryFields` of the
+  background, formed with the localised minimiser `DomainSeq.localisedMinimiser`, which is
+  `measurableAxialMinimiser` for the localised sequence; they are a measurable function of the
+  configuration with no hypothesis (`Label.Formation.measurable_boundaryFields`), and the Core's
+  boundary fields under the hypotheses of `thm:minimiser` on `𝖸` and `0 ≤ a^v_0 ≤ c₂`, which the
+  Core's numbers satisfy (`DomainSeq.localisedMinimiser_eq_axialMinimiser`).
 * **The background is data with a predicate** (`IsDensityTerm.background_isMinimal`): the Core's
   `U_n` is the minimal configuration on `W⁺` for the data of the label at the field of the term,
   unique up to `𝒢_𝐁` (`thm:minimiser`(ii), `thm:support`); the Core does not fix the

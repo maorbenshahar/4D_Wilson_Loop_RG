@@ -168,6 +168,12 @@ theorem Scales.centre_natCast_val_mem {W : Finset (Site S.size)} {j : ℕ} (hj :
 def fieldAverage (j : ℕ) (hj : j ≤ S.k) (V : GField G S.size) : GField G (S.cellNum j) :=
   averagePow G hr S.L j (V.cast (S.fineSize_cellNum (by omega)))
 
+/-- The average `M^j` of order `j` is a Borel function of the field (`measurable_averagePow`). -/
+@[fun_prop]
+theorem measurable_fieldAverage (j : ℕ) (hj : j ≤ S.k) :
+    Measurable (fieldAverage (G := G) S hr j hj) :=
+  (measurable_averagePow G hr S.L j).comp (GField.continuous_cast _).measurable
+
 /-- **The averages of the trivial gauge field are trivial** (Core, `def:average`;
 `averagePow_one`). -/
 @[simp]

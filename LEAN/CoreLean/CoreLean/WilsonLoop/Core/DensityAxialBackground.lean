@@ -45,10 +45,11 @@ its terms will take `CoreLean.WilsonLoop.measurableAxialMinimiser`, measurable w
 it is the axial minimiser under `MinimalOrbit` and the bounds on the numbers
 (`measurableAxialMinimiser_eq_of_le`), which give `HasAxialBackground` where the clause (i) needs
 it (`CoreTerm.hasAxialBackground_of_eq_measurableAxialMinimiser`).  So the measurability of the
-background component of the constructed states rests on no sorried theorem.  The boundary fields
-are still owed: they are `Label.Formation.boundaryFields` of the background
-(`IsDensityTerm.boundaryField_eq`), formed with `DomainSeq.localisedMinimiser`, the axial minimiser
-whose measurability is not proved (ledger #452).
+background component of the constructed states rests on no sorried theorem.  The same holds for
+the boundary fields, `Label.Formation.boundaryFields` of the background
+(`IsDensityTerm.boundaryField_eq`): they are formed with `DomainSeq.localisedMinimiser`, the
+measurable axial minimiser of the localised sequence, and are measurable with no hypothesis
+(`Label.Formation.measurable_boundaryFields`).
 -/
 
 noncomputable section

@@ -196,6 +196,70 @@ info: 'CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_of_notMem' depend
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_of_notMem
 
+/--
+info: 'CoreLean.measurable_LogM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.measurable_LogM
+
+/--
+info: 'CoreLean.Average.measurable_logU' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.measurable_logU
+
+/--
+info: 'Measurable.boundaryValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Measurable.boundaryValue
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_mixedData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_mixedData
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.localisedMinimiser_eq_axialMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.localisedMinimiser_eq_axialMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.measurable_boundaryData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.measurable_boundaryData
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.measurable_localisedMinimiser' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.measurable_localisedMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.measurable_localisedField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.measurable_localisedField
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.measurable_stepTransport' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.measurable_stepTransport
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.measurable_covariantBoundaryField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.measurable_covariantBoundaryField
+
 /-! ### `Core.LabelBoundaryCovariance` -/
 
 /--
@@ -433,6 +497,20 @@ info: 'CoreLean.WilsonLoop.Label.boundarySeq_Ω_of_lt' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.boundarySeq_Ω_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.measurable_stepBoundaryField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.measurable_stepBoundaryField
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.measurable_boundaryFields' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.measurable_boundaryFields
 
 /-! ### `Core.LocalisedSequence` -/
 

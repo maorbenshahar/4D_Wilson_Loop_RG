@@ -496,8 +496,10 @@ The constructions of the Core (the step, `def:step-operation`, and the operation
 `def:r-operation`) will take it as the background of their terms: the measurability of the
 background component of a term's state (`CoreLean.WilsonLoop.CoreTerm.measurable_state`, a field
 of a structure) then rests on no theorem, while the identification with the minimiser of the
-Core, which `MinimalOrbit` gives, is proved where the density predicate is.  (The boundary fields
-of the state, formed with `DomainSeq.localisedMinimiser`, are not yet covered: ledger #452.) -/
+Core, which `MinimalOrbit` gives, is proved where the density predicate is.  The localised
+minimiser of the boundary fields of the state is formed with it in the same way
+(`DomainSeq.localisedMinimiser`), so that the boundary fields are measurable with no hypothesis
+(`Label.Formation.measurable_boundaryFields`). -/
 def measurableAxialMinimiser : Data G S → SupportField G W :=
   measurableOrConst (axialMinimiser hr D W hG 𝔱 a₀v a₁v) 1
 
