@@ -17,8 +17,8 @@ on the pairs.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.LatticeSymm.signedPerm`: the signed permutations `x ↦ P x` of the
-  coordinates.
+* `CoreLean.WilsonLoop.LatticeSymm.signedPerm` (`Proof/LatticeSymmetry.lean`): the signed
+  permutations `x ↦ P x` of the coordinates.
 * `CoreLean.WilsonLoop.LatticeSymm.preBond`: the bond of `X` which a symmetry maps onto a positive
   bond of the image of `X`, up to orientation.
 * `CoreLean.WilsonLoop.LatticeSymm.imageBond`, `CoreLean.WilsonLoop.LatticeSymm.bondPerm`: the
@@ -99,19 +99,6 @@ theorem eps_eq (μ : Fin 4) : h.eps μ = if h.sign μ then 1 else -1 := rfl
 theorem invSite_translation (t y : Site n) : (translation t).invSite y = -t + y := by
   funext μ
   simp [invSite, translation, eps, neg_add_eq_sub]
-
-/-- **The signed permutation `x ↦ P x` of the coordinates**, `(P x)_{σ μ} = ε_μ x_μ` (Core,
-`def:regular-terms`(vi), `def:grid-maps`(iii)): the symmetry without shift. -/
-def signedPerm (σ : Equiv.Perm (Fin 4)) (ε : Fin 4 → Bool) : LatticeSymm n := ⟨σ, ε, 0⟩
-
-@[simp] theorem signedPerm_perm (σ : Equiv.Perm (Fin 4)) (ε : Fin 4 → Bool) :
-    (signedPerm σ ε : LatticeSymm n).perm = σ := rfl
-
-@[simp] theorem signedPerm_sign (σ : Equiv.Perm (Fin 4)) (ε : Fin 4 → Bool) :
-    (signedPerm σ ε : LatticeSymm n).sign = ε := rfl
-
-@[simp] theorem signedPerm_shift (σ : Equiv.Perm (Fin 4)) (ε : Fin 4 → Bool) :
-    (signedPerm σ ε : LatticeSymm n).shift = 0 := rfl
 
 /-! ### The bonds -/
 

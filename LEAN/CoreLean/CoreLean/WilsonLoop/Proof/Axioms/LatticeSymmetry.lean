@@ -5,7 +5,8 @@ import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 
 `#guard_msgs` checks of `#print axioms` for the symmetries `h(x) = O x + t` of the lattice
 ([WL], before `cor:symmetries`): their action on the sites and on the bonds, their group
-structure and signs, and the pull-back of the gauge fields (`Proof/LatticeSymmetry.lean`).  Each
+structure and signs, their generators, their inclusion in finer lattices, and the pull-back of the
+gauge fields (`Proof/LatticeSymmetry.lean`).  Each
 guard fails the build if the list of axioms of the declaration changes.
 -/
 
@@ -286,3 +287,107 @@ info: 'CoreLean.WilsonLoop.LatticeSymm.pullback_one' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.LatticeSymm.pullback_one
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.signedPerm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.signedPerm
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.permute' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.permute
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.reflection' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.reflection
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.reflection_zero_eq_signedPerm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.reflection_zero_eq_signedPerm
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.translation_mul_signedPerm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.translation_mul_signedPerm
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.signedPerm_eq_mul' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.signedPerm_eq_mul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.signedPerm_one_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.signedPerm_one_insert
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.induction_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.induction_on
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bond_translation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bond_translation
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.scale' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.scale
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.site_add_zsmul_unit' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.site_add_zsmul_unit
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.scale_site_scaleSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.scale_site_scaleSite
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.scale_one' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.scale_one
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.scale_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.scale_mul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.scale_signedPerm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.scale_signedPerm
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.cast' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.cast
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.cast_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.cast_pullback

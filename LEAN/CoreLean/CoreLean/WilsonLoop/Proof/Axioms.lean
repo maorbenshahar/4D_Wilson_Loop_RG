@@ -49,6 +49,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.UpstreamGaugeCovariance
 import CoreLean.WilsonLoop.Proof.Axioms.CoreOperatorCovariance
 import CoreLean.WilsonLoop.Proof.Axioms.CorePolarisation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreZeroCoupling
+import CoreLean.WilsonLoop.Proof.Axioms.CoreSymmetries
 
 /-!
 # Axioms used by the proof files
@@ -100,6 +101,8 @@ The guards are split by layer, each file grouping them by the module which decla
   their action on the sites, the bonds and the gauge fields;
 * `Proof/Axioms/CoreClasses.lean`: the classes of the terms of an effective action and their
   covariance under the symmetries of the lattice;
+* `Proof/Axioms/CoreSymmetries.lean`: the symmetries of nested grids and the symmetry of the
+  average (`lem:average`(i), (iv));
 * `Proof/Axioms/CoreLabels.lean`: the labels of the Core and their formation: sets which a gap
   cannot split, the new label of the operation `𝐑`, the deviation tests of a step and the data
   with a history (`def:history`);
