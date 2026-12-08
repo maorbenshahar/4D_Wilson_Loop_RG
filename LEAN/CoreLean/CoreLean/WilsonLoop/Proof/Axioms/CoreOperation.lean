@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CubeLayers
 import CoreLean.WilsonLoop.Core.SiteSets
+import CoreLean.WilsonLoop.Core.SmallOldComponents
 
 /-!
 # Axiom guards: CoreOperation
@@ -192,3 +193,177 @@ info: 'CoreLean.WilsonLoop.DistGE.sdiff_union_sdiff' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DistGE.sdiff_union_sdiff
+
+/-! ### `Core.SmallOldComponents` -/
+
+/--
+info: 'CoreLean.WilsonLoop.OperationParams.IsActive.isStartDepth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.OperationParams.IsActive.isStartDepth
+
+/--
+info: 'CoreLean.WilsonLoop.OperationParams.startDepth_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.OperationParams.startDepth_le
+
+/--
+info: 'CoreLean.WilsonLoop.OperationParams.IsActive.depth_lt' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.OperationParams.IsActive.depth_lt
+
+/--
+info: 'CoreLean.WilsonLoop.OperationParams.IsActive.oldOrder_lt_baseOrder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.OperationParams.IsActive.oldOrder_lt_baseOrder
+
+/--
+info: 'CoreLean.WilsonLoop.OperationParams.IsActive.baseOrder_add_one_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.OperationParams.IsActive.baseOrder_add_one_lt
+
+/--
+info: 'CoreLean.WilsonLoop.OperationParams.IsActive.one_le_oldOrder' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.OperationParams.IsActive.one_le_oldOrder
+
+/--
+info: 'CoreLean.WilsonLoop.OperationParams.IsActive.r_side_baseOrder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.OperationParams.IsActive.r_side_baseOrder
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.InCube.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.InCube.mono
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.inCube_iff_isSmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.inCube_iff_isSmall
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.isRelicBox_of_isBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.isRelicBox_of_isBox
+
+/--
+info: 'CoreLean.WilsonLoop.Label.oldNbhd_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.oldNbhd_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.oldNbhd_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.oldNbhd_mono
+
+/--
+info: 'CoreLean.WilsonLoop.Label.isUnion_oldNbhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.isUnion_oldNbhd
+
+/--
+info: 'CoreLean.WilsonLoop.Label.unionSites_largeCubes_inter_refine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.unionSites_largeCubes_inter_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Label.inter_Z_subset_oldNbhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.inter_Z_subset_oldNbhd
+
+/--
+info: 'CoreLean.WilsonLoop.Label.distGE_oldNbhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.distGE_oldNbhd
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_smallOldComponents' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_smallOldComponents
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.oldOrder_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.oldOrder_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.unionSites_subset_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.unionSites_subset_Z
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.unionSites_eq_oldNbhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.unionSites_eq_oldNbhd
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isUnion_r
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.distGE_Z_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.distGE_Z_sdiff
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.isRelicBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.isRelicBox
+
+/--
+info: 'CoreLean.WilsonLoop.Label.RChoice.ofSmallOld' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.RChoice.ofSmallOld
+
+/--
+info: 'CoreLean.WilsonLoop.Label.RChoice.treatsSmallOld_ofSmallOld' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.RChoice.treatsSmallOld_ofSmallOld
+
+/--
+info: 'CoreLean.WilsonLoop.Label.RChoice.eq_ofSmallOld' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.RChoice.eq_ofSmallOld
+
+/--
+info: 'CoreLean.WilsonLoop.Label.RChoice.TreatsSmallOld.treated_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.RChoice.TreatsSmallOld.treated_subset
