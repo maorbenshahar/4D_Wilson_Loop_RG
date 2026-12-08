@@ -22,12 +22,12 @@ guards which record `sorryAx` are those of the results of the Core, [WL] and the
 these objects which remain to be proved (the analyticity of the moved minimiser, Core
 `thm:background-field`(iii), and of the form of the step in the configuration, Core
 `thm:unit-lattice`(iii); the invariance of the
-function under the lattice symmetries, through its two owed steps
-`torusMovedMinimiser_latticeSymm` and `gaussianNormalisation_latticeSymm`;
+function under the lattice symmetries, through its owed step
+`gaussianNormalisation_latticeSymm`;
 [WL] `lem:infinite-volume`(iii), the independence of the setting, and the two estimates of the
 window, Supplement `S-prop:gaussian-total` and Steps 1–3 of `S-prop:one-loop-window`), and of
 `analyticAt_chainNormalisation_chainMinimiser`, `analyticAt_zeroCouplingFunction`,
-`contDiffAt_zeroCouplingFunction`, `chainMinimiser_latticeSymm`,
+`contDiffAt_zeroCouplingFunction`,
 `zeroCouplingFunction_comp_latticeSymm`, `zeroCouplingFunction_comp_translateBond`,
 `tendsto_zeroCouplingMoment` and `exists_abs_sum_zeroCouplingCoeff_sub_le` ([WL]
 `thm:one-loop-window`), which rest on them.
@@ -750,17 +750,13 @@ info: 'CoreLean.WilsonLoop.zeroCouplingFunction_comp_translateBond' depends on a
 #print axioms CoreLean.WilsonLoop.zeroCouplingFunction_comp_translateBond
 
 /--
-info: 'CoreLean.WilsonLoop.torusMovedMinimiser_latticeSymm' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.torusMovedMinimiser_latticeSymm' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.torusMovedMinimiser_latticeSymm
 
 /--
 info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_latticeSymm' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -775,3 +771,21 @@ info: 'CoreLean.WilsonLoop.gaussianNormalisation_latticeSymm' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.gaussianNormalisation_latticeSymm
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.val_expChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.val_expChart
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.expChart_fieldEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.expChart_fieldEquiv
+
+/--
+info: 'CoreLean.WilsonLoop.Data.expLayer_fieldEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.expLayer_fieldEquiv

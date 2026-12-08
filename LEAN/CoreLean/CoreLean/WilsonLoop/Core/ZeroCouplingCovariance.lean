@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
+import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 import CoreLean.WilsonLoop.Core.StepMeanTransports
@@ -32,12 +33,13 @@ The transports at `U_{n+1}(e^{iB})` are means for `B` near `0`
 `lem:group-mean` holds at the background (`Core/StepMeanTransports.lean`).
 
 The invariance under the symmetries `h` of `T^{(n+1)}` (`zeroCouplingFunction_comp_latticeSymm`)
-is proved from two owed statements, as in the proof of Core `prop:polarisation`(ii), `ĥ` being the
-lift of `h` to the fine lattice (`CubeGrid.liftSymm`):
+is proved as in the proof of Core `prop:polarisation`(ii), `ĥ` being the lift of `h` to the fine
+lattice (`CubeGrid.liftSymm`), from
 
 * `U_{n+1}(e^{i hB}) = (ĥ⁻¹U_{n+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`
-  (`torusMovedMinimiser_latticeSymm`, owed; the averages are symmetric,
-  `fieldAverage_pullback_refineSymm`, `Core/AverageLatticeSymm.lean`);
+  (`torusMovedMinimiser_latticeSymm`: the data `e^{i hB}` are the pull-back of `e^{iB}` along
+  `h⁻¹`, `Data.expLayer_fieldEquiv`, and the problem of the torus sequence is symmetric,
+  `DomainSeq.torus_stepBackgroundField_pullback`, `Core/MinimiserLatticeSymm.lean`);
 * `Z^{(n)}(ĥU) = Z^{(n)}(U)` (`gaussianNormalisation_latticeSymm`, owed);
 
 with the gauge invariance of `Z^{(n)}` at `U_{n+1}(e^{i hB})`.  The translations are its special
@@ -51,11 +53,13 @@ case (`zeroCouplingFunction_comp_translateBond`).
 * `CoreLean.WilsonLoop.eventually_hasMeanTransports_torusUnitData_chainMinimiser`: the transports
   read by the form are means at `U_{n+1}(e^{iB})`, for `B` near `0`.
 * `CoreLean.WilsonLoop.zeroCouplingFunction_comp_adField`: `F_m ∘ Ad_w = F_m` near `0`.
-* `CoreLean.WilsonLoop.torusMovedMinimiser_latticeSymm` (owed),
+* `CoreLean.WilsonLoop.LatticeSymm.expChart_fieldEquiv`, `Data.expLayer_fieldEquiv`: `e^{i hB}` is
+  the pull-back of `e^{iB}` along `h⁻¹`.
+* `CoreLean.WilsonLoop.torusMovedMinimiser_latticeSymm`,
   `ZeroCouplingSetting.chainMinimiser_latticeSymm`: `U_{n+1}(e^{i hB}) = (ĥ⁻¹U_{n+1}(e^{iB}))^u`.
 * `CoreLean.WilsonLoop.gaussianNormalisation_latticeSymm` (owed): `Z^{(n)}(ĥU) = Z^{(n)}(U)`.
 * `CoreLean.WilsonLoop.zeroCouplingFunction_comp_latticeSymm`: `F_m ∘ h = F_m` near `0` for the
-  symmetries `h` of `T^{(n+1)}`, from the two owed statements;
+  symmetries `h` of `T^{(n+1)}`, from the owed `gaussianNormalisation_latticeSymm`;
   `zeroCouplingFunction_comp_translateBond`: the translations.
 
 ## References
@@ -103,6 +107,52 @@ theorem expLayer_adField {j : ℕ} (hj : j ≤ S.k) (w : G.carrier)
 
 end Data
 
+/-! ### The data `e^{i hB}` -/
+
+namespace LatticeSymm
+
+variable {n : ℕ} [NeZero n] {G : GaugeGroup N} {hG : G.LieInput}
+
+omit [NeZero n] in
+/-- **The gauge field `e^{iB}` at an oriented bond** is `e^{iB(b)}`, with the convention
+`B(b⁻¹) = -B(b)` (`orientedVal`; `e^{-iX} = (e^{iX})⁻¹`). -/
+theorem val_expChart (B : Fin 4 × Site n → LieSpace hG) (b : Bond n) :
+    GField.val (fun μ x ↦ LieSpace.expChart (B (μ, x))) b =
+      LieSpace.expChart (orientedVal B b) := by
+  obtain ⟨x, μ, _ | _⟩ := b
+  · rw [GField.val_neg, orientedVal_mk_false, LieSpace.expChart_neg]
+  · rw [GField.val_pos, orientedVal_mk_true]
+
+/-- **`e^{i hB}` is the pull-back of `e^{iB}` along `h⁻¹`** (Core, the proof of
+`prop:polarisation`(ii): `(rB)(rb) = B(b)` with `B(b⁻¹) = -B(b)`): the pull-back of `e^{i hB}` along
+`h` is `e^{iB}`, by `LatticeSymm.orientedVal_fieldEquiv_bond`. -/
+theorem expChart_fieldEquiv (h : LatticeSymm n) (B : Fin 4 × Site n → LieSpace hG) :
+    (fun μ x ↦ LieSpace.expChart (h.fieldEquiv (LieSpace hG) B (μ, x)) : GField G n) =
+      h⁻¹.pullback fun μ x ↦ LieSpace.expChart (B (μ, x)) := by
+  have key : h.pullback (fun μ x ↦ LieSpace.expChart (h.fieldEquiv (LieSpace hG) B (μ, x)) :
+      GField G n) = fun μ x ↦ LieSpace.expChart (B (μ, x)) := by
+    funext μ x
+    change GField.val _ (h.bond ⟨x, μ, true⟩) = _
+    rw [val_expChart, orientedVal_fieldEquiv_bond, orientedVal_mk_true]
+  rw [← key, ← pullback_mul, mul_inv_cancel, pullback_one]
+
+end LatticeSymm
+
+namespace Data
+
+variable {G : GaugeGroup N} {S : Scales} (hG : G.LieInput)
+
+/-- **The data `e^{i hB}` on the layer `j` are the pull-back of the data `e^{iB}` along
+`h⁻¹`**, for a symmetry `h` of `T^{(j)}` (Core, the proof of `prop:polarisation`(ii);
+`LatticeSymm.expChart_fieldEquiv`). -/
+theorem expLayer_fieldEquiv {j : ℕ} (h : LatticeSymm (S.cellNum j))
+    (B : Fin 4 × Site (S.cellNum j) → LieSpace hG) :
+    expLayer (S := S) hG j (h.fieldEquiv (LieSpace hG) B) j =
+      h⁻¹.pullback (expLayer (S := S) hG j B j) := by
+  rw [expLayer_eq_ofLayer, expLayer_eq_ofLayer, ofLayer_same, ofLayer_same,
+    LatticeSymm.expChart_fieldEquiv]
+
+end Data
 
 /-! ### The moved minimiser at the trivial base -/
 
@@ -143,12 +193,13 @@ for every `B` because off the data regular with the constant `a^v_1` both sides 
 `1` (`axialMinimiser_of_not_isRegularData`; the transformed data are regular if and only if the
 data are), and `MinimalOrbit` gives the minimal orbit at all the data regular with that constant.
 
-Owed.  The averages of all orders are symmetric (`fieldAverage_pullback_refineSymm`); what remains
-is the symmetry of the action (`LatticeSymm.action_pullback` on the whole lattice), of the regular
-fields `𝔘(ε₀)` (the plaquettes, and the covariance of the current `J` under the symmetries), of the
-constraints and of the regularity of the data, and the uniqueness of the minimal orbit
-(`MinimalOrbit`).  The rule of the axial gauge is not symmetric off the domain of the mean, which
-is why the statement allows the transformation `u`. -/
+The proof is `DomainSeq.torus_stepBackgroundField_pullback` (`Core/MinimiserLatticeSymm.lean`)
+for `g = h⁻¹`: the data of `e^{i hB}` on the layer `Γ_{n+1}` are the pull-back of those of `e^{iB}`
+along `h⁻¹` (`Data.expLayer_fieldEquiv`), the problem of the torus sequence is symmetric (the
+action, the plaquettes, the current, `LatticeSymm.norm_current_pullback`, and the averages,
+`fieldAverage_pullback`), and the minimal orbit is unique (`MinimalOrbit`).  The rule of the axial
+gauge is not symmetric off the domain of the mean, which is why the statement allows the
+transformation `u`. -/
 theorem torusMovedMinimiser_latticeSymm
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hRM : 2 * S.L ≤ R * S.L ^ e)
@@ -160,7 +211,14 @@ theorem torusMovedMinimiser_latticeSymm
         (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h)⁻¹.bond
           (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B)).gauge
           fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  sorry
+  obtain ⟨u, hu, e⟩ := DomainSeq.torus_stepBackgroundField_pullback
+    (𝔱 := TransportRule.mean S hr hG) hr hconn hRM H ha₁ h⁻¹ (Data.expLayer_fieldEquiv hG h B)
+  refine ⟨u, hu, ?_⟩
+  -- `rw [← CubeGrid.liftSymm_inv]` fails here: `(S.cells (n + 1)).num` is `S.cellNum (n + 1)`
+  -- only up to unfolding
+  rw [show ((S.cells (n + 1) hn).liftSymm h)⁻¹ = (S.cells (n + 1) hn).liftSymm h⁻¹ from
+    (CubeGrid.liftSymm_inv (S.cells (n + 1) hn) h).symm]
+  exact congrArg GField.toConfig e
 
 end Moved
 
@@ -325,7 +383,7 @@ lattice as `ĥ(x) = O x + L^{n+1} t` (`CubeGrid.liftSymm`): the cells of every s
 are centred at the multiples of `L^j` (`L` odd), which the lift preserves (`CubeGrid.refineSymm`).
 
 The proof is the Core's: `U_{n+1}(e^{i hB}) = (ĥ⁻¹U_{n+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`
-(`ZeroCouplingSetting.chainMinimiser_latticeSymm`, owed), `Z^{(n)}` is gauge invariant
+(`ZeroCouplingSetting.chainMinimiser_latticeSymm`), `Z^{(n)}` is gauge invariant
 (`gaussianNormalisation_gauge`, at `U_{n+1}(e^{i hB})`, where the transports are means since `hB`
 is near `0`) and invariant under `ĥ⁻¹` (`gaussianNormalisation_latticeSymm`, owed, at
 `U_{n+1}(e^{iB})`).  The translations need no independence of `Z^{(n)}` from the placement of

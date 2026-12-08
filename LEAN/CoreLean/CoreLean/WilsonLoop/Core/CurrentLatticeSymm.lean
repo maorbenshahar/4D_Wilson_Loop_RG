@@ -56,8 +56,9 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-- **The current at an oriented bond** `b = ⟨y, ± e_α⟩` (Core `def:current`, read on the six
 plaquettes of `lem:current-plaquettes`): `a⁻³ Σ_{ν ≠ α} Σ_± π Im U(∂p)`, the transport around each
-plaquette of `b` taken from `y` along `b`.  At a positive bond it is the current `J(U)` of
-`eq:current` (`current_eq_orientedCurrent`). -/
+plaquette of `b` taken from `y` along `b`.  At a positive bond, for a configuration with values
+in the stabiliser of `𝔤^c` (which contains `G` and `G^c`, so for every configuration of the
+source), it is the current `J(U)` of `eq:current` (`current_eq_orientedCurrent`). -/
 def orientedCurrent (a : ℂ) (hG : G.LieInput) (U : Config N n) (b : Bond n) : Mat :=
   (a ^ 3)⁻¹ • ∑ ν, if ν ≠ b.dir then
     ∑ t : Bool, piProj hG (imW (U.hol (squarePath b.site b.dir b.pos ν t))) else 0
