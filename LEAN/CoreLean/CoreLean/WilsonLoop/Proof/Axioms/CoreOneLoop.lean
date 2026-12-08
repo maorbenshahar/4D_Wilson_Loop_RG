@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 
@@ -8,10 +9,161 @@ import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 coupling (Supplement `S-sec:zero-coupling`): the exact decomposition of the one-loop factor of an
 average into the functionals of the levels (`S-sec:exact-decomposition`,
 `Core/ExactDecomposition.lean`), with its proof (Supplement `S-prop:exact-decomposition`,
-`Core/ExactDecompositionProof.lean`) and the two parts of `S-cor:one-step`.  The guards are
-grouped by the module which declares the result; each fails the build if the list of axioms of the
-declaration changes.
+`Core/ExactDecompositionProof.lean`) and the two parts of `S-cor:one-step`, and the continuum
+bubble of `S-lem:infrared`: its homogeneous integrand and Taylor coefficient `f₂`
+(`Core/BubbleIntegrand.lean`).  The guards are grouped by the module which declares the result;
+each fails the build if the list of axioms of the declaration changes.
 -/
+
+/-! ### `Core.BubbleIntegrand` -/
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.apply_smul_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.apply_smul_smul
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.integrand_smul_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.integrand_smul_right
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.iteratedDeriv_two_integrand_smul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.iteratedDeriv_two_integrand_smul
+
+set_option linter.style.longLine false in
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_smul_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_smul_left
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_smul_right' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_smul_right
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.norm_quadraticPart_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.norm_quadraticPart_le
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.setIntegral_preimage_norm_Ioo_quadraticPart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.setIntegral_preimage_norm_Ioo_quadraticPart
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_of_norm_eq_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_of_norm_eq_one
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.ofBilin_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.ofBilin_apply
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.integrand_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.integrand_congr
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_congr
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.coe_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.coe_add
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.coe_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.coe_smul
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.contDiffOn_integrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.contDiffOn_integrand
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.contDiffAt_integrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.contDiffAt_integrand
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.contDiffOn_quadraticPart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.contDiffOn_quadraticPart
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.iteratedFDeriv_two_integrand_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.iteratedFDeriv_two_integrand_zero
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.secondCentralDiff_integrand_sub_quadraticPart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.secondCentralDiff_integrand_sub_quadraticPart
+
+set_option linter.style.longLine false in
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.norm_secondCentralDiff_integrand_sub_quadraticPart_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.norm_secondCentralDiff_integrand_sub_quadraticPart_le
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.integrableOn_preimage_norm_quadraticPart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.integrableOn_preimage_norm_quadraticPart
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.integrableOn_preimage_norm_integrand' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.integrableOn_preimage_norm_integrand
 
 /-! ### `Core.ExactDecomposition` -/
 
