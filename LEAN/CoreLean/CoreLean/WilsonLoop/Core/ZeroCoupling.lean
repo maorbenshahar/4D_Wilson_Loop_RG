@@ -51,10 +51,11 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   `CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero`: `U(0) = U_0 = 1` at the trivial
   base (Core `eq:moved-minimiser`, `def:polarisation`).
 * Sorried, about the defined objects:
-  - `analyticAt_zeroCouplingFunction`, `zeroCouplingFunction_comp_adField`,
-    `zeroCouplingFunction_comp_translateBond`: the function is analytic at `0`, and it is
-    invariant under the constant gauge transformations and the translations of `T^{(n+1)}` (Core
-    `def:polarisation`, `thm:background-field`, `lem:problem-covariance`);
+  - `analyticAt_zeroCouplingFunction`: the function is analytic at `0` (Core
+    `thm:background-field`); the positivity of the normalisation is in
+    `Core/ZeroCouplingStep.lean`, and the symmetries of the function (the constant gauge
+    transformations and the lattice symmetries of `T^{(n+1)}`) in
+    `Core/ZeroCouplingCovariance.lean`;
   - `exists_tendsto_zeroCouplingMoment`: the limit exists ([WL] `lem:infinite-volume`(iii));
   - `eventuallyConst_zeroCouplingCoeff`: `b` does not depend on the setting ([WL]
     `eq:beta-split`);
@@ -453,39 +454,6 @@ theorem contDiffAt_zeroCouplingFunction :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ContDiffAt ℝ 2 (P.chainFunction n m) 0 :=
   (analyticAt_zeroCouplingFunction hconn).mono fun _ h n m hm ↦ (h n m hm).contDiffAt
-
-/-- **`F_m` is invariant under the constant gauge transformations** near `0`, in the regime, on
-every torus of the chain which admits the step `n + 1`: the hypothesis of
-`polarisation_single_single`.  This is the invariance of the function itself, stronger than the
-source's statement, which is about its polarisation (Core `def:polarisation`(ii): `Π` is a
-multiple of the trace form).  The argument: the data `e^{i Ad_w B}` are the transform of `e^{iB}`
-by the constant `w`, so `U_{n+1}(e^{i Ad_w B})` is the transform of `U_{n+1}(e^{iB})` by `w`
-(`lem:problem-covariance` with `lem:axial-representative`: a constant transformation preserves the
-axial gauge of the mean rule), and `Z^{(n)}` is invariant under it: the form `Δ^{(n)}` and the
-map `Q̃` are covariant (`unitForm_gauge`, `unitQ_gauge`; the relative variables of
-`def:unit-form`), and `B ↦ Ad_w ∘ B` preserves the measure and the constraint. -/
-theorem zeroCouplingFunction_comp_adField :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ w : G.carrier,
-        P.chainFunction n m ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
-          P.chainFunction n m := by
-  sorry
-
-/-- **`F_m` is invariant under the translations of `T^{(n+1)}`** near `0`, in the regime, on every
-torus of the chain which admits the step `n + 1`: the hypothesis of `polarisationCoeff_translate`.
-This is the invariance of the function itself, stronger than the source's statement, which is
-about its polarisation (Core `prop:polarisation`(ii) for the translations).  The argument: a
-translation by a vector of `T^{(n+1)}` maps the torus sequence, its blocks and its cells to
-themselves, so the axial gauge of the mean rule is covariant under it and `U_{n+1}` of the
-translated data is the translate of `U_{n+1}(e^{iB})` up to a transformation of `𝒢_𝐁`
-(`lem:axial-representative`); `Z^{(n)}` is invariant under the translations and under `𝒢_𝐁`
-(`lem:problem-covariance`, and the relative variables of `def:unit-form`). -/
-theorem zeroCouplingFunction_comp_translateBond :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ a : Site ((P.chainScales n m).cellNum (n + 1)),
-          P.chainFunction n m ∘ permField _ (translateBond a) 1 =ᶠ[𝓝 0] P.chainFunction n m := by
-  sorry
 
 /-- **The limit `b_{n+1}` exists** ([WL] `lem:infinite-volume`(iii) for the family of order zero,
 with Supplement `S-lem:zero-order-family`, Core `cor:infinite-volume-coefficient` and

@@ -755,6 +755,12 @@ info: 'CoreLean.WilsonLoop.lieForm_lieAd' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.lieForm_lieAd
 
+/--
+info: 'CoreLean.WilsonLoop.measurePreserving_lieAd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurePreserving_lieAd
+
 /-! ### `Core.StepWeights` -/
 
 /--

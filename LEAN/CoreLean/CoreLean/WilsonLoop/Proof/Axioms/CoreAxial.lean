@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
+import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 
 /-!
 # Axiom guards: the axial gauge of the Core (`Core/AxialGauge.lean`)
@@ -10,8 +11,9 @@ import CoreLean.WilsonLoop.Core.DensityAxialBackground
 Guards for the transport rules and the axial gauge of a sequence of domains (`def:transports`,
 `def:axial-gauge`, `lem:axial-representative`, `Core/AxialGauge.lean`), the axial transport rule
 (`Core/AxialTransport.lean`), the minimiser in the axial gauge (`thm:minimiser`(i), (ii),
-`Core/AxialMinimiser.lean`) and the background of the densities in the axial gauge
-(`Core/DensityAxialBackground.lean`).  The mean transport rule is guarded in
+`Core/AxialMinimiser.lean`), the background of the densities in the axial gauge
+(`Core/DensityAxialBackground.lean`) and the covariance of the background of a step
+(`Core/StepBackgroundCovariance.lean`).  The mean transport rule is guarded in
 `Proof/Axioms/CoreMeanTransport.lean`.  All are proved from the three standard axioms.  Each guard
 fails the build if the list of axioms of the declaration changes.
 -/
@@ -657,3 +659,25 @@ info: 'CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus' depends on axio
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus
+
+/-! ### `Core.StepBackgroundCovariance` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundField_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundField_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundField_gauge_const' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundField_gauge_const
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackground_gauge_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackground_gauge_const

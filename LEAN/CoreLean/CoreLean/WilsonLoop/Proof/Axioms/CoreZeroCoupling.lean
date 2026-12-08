@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.ZeroCoupling
+import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 
 /-!
@@ -10,12 +11,14 @@ import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 `eq:beta-split`, `lem:zero-coupling-family`): the data `e^{iB} V₀`, the moved minimiser `U(B)` and
 its case `U_{n+1}(e^{iB})` at the trivial base on the torus, the function
 `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))`, the settings and their regime, the moments and their limit
-`b_{n+1}` (`Core/ZeroCoupling.lean`), and the positivity of `Z^{(n)}(U_{n+1}(e^{iB}))` near
-`B = 0` (`Core/ZeroCouplingStep.lean`).  The guards which record `sorryAx` are those of the results
-of [WL] about these objects which remain to be proved (analyticity and invariance of the
-function, `lem:infinite-volume`(iii), the independence of the setting, and
-`thm:one-loop-window`), and of `contDiffAt_zeroCouplingFunction` and `tendsto_zeroCouplingMoment`,
-which rest on them.  The guards are grouped by the module which declares the result; each fails
+`b_{n+1}` (`Core/ZeroCoupling.lean`), the positivity of `Z^{(n)}(U_{n+1}(e^{iB}))` near `B = 0`
+(`Core/ZeroCouplingStep.lean`), and the symmetries of the function
+(`Core/ZeroCouplingCovariance.lean`).  The guards which record `sorryAx` are those of the results
+of [WL] about these objects which remain to be proved (analyticity of the function, its
+invariance under the lattice symmetries, `lem:infinite-volume`(iii), the independence of the
+setting, and `thm:one-loop-window`), and of `contDiffAt_zeroCouplingFunction`,
+`zeroCouplingFunction_comp_translateBond` and `tendsto_zeroCouplingMoment`, which rest on them.
+The guards are grouped by the module which declares the result; each fails
 the build if the list of axioms of the declaration changes.
 -/
 
@@ -264,24 +267,6 @@ info: 'CoreLean.WilsonLoop.contDiffAt_zeroCouplingFunction' depends on axioms: [
 #print axioms CoreLean.WilsonLoop.contDiffAt_zeroCouplingFunction
 
 /--
-info: 'CoreLean.WilsonLoop.zeroCouplingFunction_comp_adField' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.zeroCouplingFunction_comp_adField
-
-/--
-info: 'CoreLean.WilsonLoop.zeroCouplingFunction_comp_translateBond' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.zeroCouplingFunction_comp_translateBond
-
-/--
 info: 'CoreLean.WilsonLoop.exists_tendsto_zeroCouplingMoment' depends on axioms: [propext,
  sorryAx,
  Classical.choice,
@@ -395,3 +380,57 @@ info: 'CoreLean.WilsonLoop.eventually_pos_gaussianNormalisation_torusMovedMinimi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.eventually_pos_gaussianNormalisation_torusMovedMinimiser
+
+/-! ### `Core.ZeroCouplingCovariance` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Data.expLayer_adField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.expLayer_adField
+
+/--
+info: 'CoreLean.WilsonLoop.torusMovedMinimiser_adField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusMovedMinimiser_adField
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_adField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_adField
+
+/--
+info: 'CoreLean.WilsonLoop.eventually_hasMeanTransports_torusUnitData_chainMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eventually_hasMeanTransports_torusUnitData_chainMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.zeroCouplingFunction_comp_adField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.zeroCouplingFunction_comp_adField
+
+/--
+info: 'CoreLean.WilsonLoop.zeroCouplingFunction_comp_latticeSymm' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.zeroCouplingFunction_comp_latticeSymm
+
+/--
+info: 'CoreLean.WilsonLoop.zeroCouplingFunction_comp_translateBond' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.zeroCouplingFunction_comp_translateBond

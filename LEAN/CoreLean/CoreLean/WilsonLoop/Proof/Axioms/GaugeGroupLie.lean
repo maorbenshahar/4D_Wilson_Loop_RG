@@ -513,6 +513,42 @@ info: 'CoreLean.GaugeGroup.LieSpace.adHom_apply' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.adHom_apply
 
+/--
+info: 'CoreLean.TraceSpace.adIsometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TraceSpace.adIsometry
+
+/--
+info: 'CoreLean.TraceSpace.adIsometry_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TraceSpace.adIsometry_apply
+
+/--
+info: 'CoreLean.TraceSpace.adIsometry_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TraceSpace.adIsometry_symm
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.proj_Ad' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.proj_Ad
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.expChart_adIsometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.expChart_adIsometry
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.expChart_adHom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.expChart_adHom
+
 /-! ### `GaugeGroup.LieSubspace` -/
 
 /--

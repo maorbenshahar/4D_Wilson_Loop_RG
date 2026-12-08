@@ -288,6 +288,17 @@ info: 'LinearMap.fiberIntegral_eq_inv_sqrt_det_smul_integral' depends on axioms:
 #print axioms LinearMap.fiberIntegral_eq_inv_sqrt_det_smul_integral
 
 /--
+info: 'LinearMap.fiberMeasure_comp_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberMeasure_comp_equiv
+/--
+info: 'LinearMap.fiberIntegral_comp_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_comp_equiv
+
+/--
 info: 'LinearMap.fiberMeasure_eq_inv_sqrt_det_smul_map' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

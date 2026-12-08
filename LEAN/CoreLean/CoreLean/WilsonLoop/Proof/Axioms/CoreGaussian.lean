@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
 import CoreLean.WilsonLoop.Core.GaussianFormBridge
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
+import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 
 /-!
@@ -441,3 +442,29 @@ info: 'CoreLean.WilsonLoop.exists_pos_gaussianNormalisation_stepBackground' depe
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_pos_gaussianNormalisation_stepBackground
+
+/-! ### `Core.GaussianNormalisationCovariance` -/
+
+/--
+info: 'CoreLean.WilsonLoop.unitConstraint_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitConstraint_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.unitFineForm_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFineForm_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.unitGaussianNormalisation_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitGaussianNormalisation_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.gaussianNormalisation_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaussianNormalisation_gauge

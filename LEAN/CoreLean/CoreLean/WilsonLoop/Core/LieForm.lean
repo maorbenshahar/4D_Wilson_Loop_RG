@@ -37,6 +37,7 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
   `compressForms T T' A` is the restriction of `A`.
 * `CoreLean.WilsonLoop.lieForm_injective`, `lieForm_lieAd`: the extension by zero is injective,
   and it carries `lieAd` to the gauge transformation `AdF1 v` of the forms.
+* `CoreLean.WilsonLoop.measurePreserving_lieAd`: `lieAd` preserves the Lebesgue measure.
 
 ## References
 
@@ -258,6 +259,17 @@ theorem lieForm_lieAd (B : T → LieSpace hG) :
   · simp only [AdF1, lieForm_apply_of_mem _ hb, val_lieAd_apply]
   · rw [lieForm_apply_of_notMem _ hb, AdF1, lieForm_apply_of_notMem _ hb]
     simp [Ad]
+
+variable (hG T) in
+/-- **`Ad_v` preserves the Lebesgue measure** of the functions on `T` with values in `𝔤`: it acts
+at each bond by an isometry of `𝔤` (Core `lem:norms`(iii), `LieSpace.adIsometry`). -/
+theorem measurePreserving_lieAd (hv : ∀ x, v x ∈ G.carrier) :
+    MeasureTheory.MeasurePreserving (lieAd hG T hv : (T → LieSpace hG) → T → LieSpace hG)
+      MeasureTheory.volume MeasureTheory.volume := by
+  rw [show ⇑(lieAd hG T hv) = fun B b ↦ LieSpace.adIsometry hG (hv b.1.2) (B b) from
+    funext fun B ↦ funext fun b ↦ lieAd_apply B b]
+  exact MeasureTheory.volume_preserving_pi fun b ↦
+    (LieSpace.adIsometry hG (hv b.1.2)).measurePreserving
 
 end LieAd
 
