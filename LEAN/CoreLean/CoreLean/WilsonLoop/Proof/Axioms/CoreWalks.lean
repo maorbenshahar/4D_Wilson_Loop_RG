@@ -72,6 +72,12 @@ info: 'CoreLean.WilsonLoop.restrS_isIdempotentElem' depends on axioms: [propext,
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.restrS_isIdempotentElem
 
+/--
+info: 'CoreLean.WilsonLoop.lieCData_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieCData_retainedBaseReblock
+
 /-! ### `Core.StepWalks` -/
 
 /--

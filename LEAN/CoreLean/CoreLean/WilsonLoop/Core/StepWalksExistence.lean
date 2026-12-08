@@ -104,7 +104,6 @@ theorem isSmall_const {c a c' a' : ℝ} (hc : 0 < c) (hcc : c ≤ c') (ha : 0 < 
     (const c a).IsSmall c' a' :=
   ⟨hc, le_rfl, le_rfl, le_rfl, hcc, ha, haa⟩
 
-
 section Domains
 
 variable {N : ℕ} {T : SeqDom}
@@ -161,6 +160,24 @@ private theorem exists_imp_of_imp_exists {α : Sort*} [Nonempty α] {p : Prop} {
   · obtain ⟨a, ha⟩ := h hp
     exact ⟨a, fun _ ↦ ha⟩
   · exact ⟨Classical.arbitrary α, fun h' ↦ (hp h').elim⟩
+
+/-- Five elements above `y` of a linear order have a common lower bound above `y`. -/
+private theorem exists_gt_le₅ {α : Type*} [LinearOrder α] {y x₁ x₂ x₃ x₄ x₅ : α} (h₁ : y < x₁)
+    (h₂ : y < x₂) (h₃ : y < x₃) (h₄ : y < x₄) (h₅ : y < x₅) :
+    ∃ x, y < x ∧ x ≤ x₁ ∧ x ≤ x₂ ∧ x ≤ x₃ ∧ x ≤ x₄ ∧ x ≤ x₅ :=
+  ⟨min (min x₁ x₂) (min x₃ (min x₄ x₅)), lt_min (lt_min h₁ h₂) (lt_min h₃ (lt_min h₄ h₅)),
+    min_le_of_left_le (min_le_left _ _), min_le_of_left_le (min_le_right _ _),
+    min_le_of_right_le (min_le_left _ _),
+    min_le_of_right_le (min_le_of_right_le (min_le_left _ _)),
+    min_le_of_right_le (min_le_of_right_le (min_le_right _ _))⟩
+
+/-- Five elements of a linear order have a common upper bound. -/
+private theorem exists_ge₅ {α : Type*} [LinearOrder α] (x₁ x₂ x₃ x₄ x₅ : α) :
+    ∃ x, x₁ ≤ x ∧ x₂ ≤ x ∧ x₃ ≤ x ∧ x₄ ≤ x ∧ x₅ ≤ x :=
+  ⟨max (max x₁ x₂) (max x₃ (max x₄ x₅)), le_max_of_le_left (le_max_left _ _),
+    le_max_of_le_left (le_max_right _ _), le_max_of_le_right (le_max_left _ _),
+    le_max_of_le_right (le_max_of_le_right (le_max_left _ _)),
+    le_max_of_le_right (le_max_of_le_right (le_max_right _ _))⟩
 
 /-! ### The branches -/
 
@@ -321,6 +338,9 @@ theorem exists_dataNorm₂_gammaS_sub_le :
   `𝔔_{ΓX}` of the numbers `d` (`WalkNumbers.qGam`, `WalkNumbers.qGamX`).
 
 The thresholds are exposed, so that users can impose their own conditions on the same numbers.
+The threshold `c` is at most `1/48`, so that the numbers below it satisfy `c_cube ≤ 1/48` of
+`def:unit-walks` (`c'_Γ ≤ c_Γ ≤ c_E ≤ c_cube ≤ c₆ ≤ 1/48`, Core l. 1963, 20581, 20631; upstream's
+`ccube ≤ 1/48` in `UnitWalksStatement`).
 The walk families of a step depend on `m_w`, `d` and `γ` (the constants of the family of
 `lem:unit-second-entry`(ii) are `(C_I γ, 0, δ_I)`); they are chosen at every step and have the
 properties at the steps as in the Core.  Proved from the branches `exists_isUnitFormWalks`,
@@ -363,25 +383,15 @@ theorem exists_isStepWalks :
   obtain ⟨Csqrt, γ₄', ϱ₄, Rw₄, hCsqrt, hγ₄', H₄⟩ := H₄ CI hCI
   obtain ⟨c₅, a₅, mw₅, hc₅, ha₅, H₅⟩ := H₅ γr hγr₅ Cinv hCinv δI hδI hδIU β hβ hβ₁
   obtain ⟨Clog, γ₅', ϱ₅, Rw₅, hClog, hγ₅', H₅⟩ := H₅ CI hCI
-  obtain ⟨c, hc, hc₁, hc₂, hc₃, hc₄, hc₅, hc48⟩ :
-      ∃ c : ℝ, 0 < c ∧ c ≤ c₁ ∧ c ≤ c₂ ∧ c ≤ c₃ ∧ c ≤ c₄ ∧ c ≤ c₅ ∧ c ≤ 1 / 48 :=
-    ⟨min (min c₁ c₂) (min (min c₃ c₄) (min c₅ (1 / 48))), by positivity, by simp, by simp,
-      by simp, by simp, by simp, by simp⟩
-  obtain ⟨a, ha, ha₁, ha₂, ha₃, ha₄, ha₅⟩ :
-      ∃ a : ℝ, 0 < a ∧ a ≤ a₁ ∧ a ≤ a₂ ∧ a ≤ a₃ ∧ a ≤ a₄ ∧ a ≤ a₅ :=
-    ⟨min (min a₁ a₂) (min a₃ (min a₄ a₅)), by positivity, by simp, by simp, by simp, by simp,
-      by simp⟩
-  obtain ⟨mw₀, hmw₁, hmw₂, hmw₃, hmw₄, hmw₅⟩ :
-      ∃ mw₀ : ℕ, mw₁ ≤ mw₀ ∧ mw₂ ≤ mw₀ ∧ mw₃ ≤ mw₀ ∧ mw₄ ≤ mw₀ ∧ mw₅ ≤ mw₀ :=
-    ⟨max (max mw₁ mw₂) (max mw₃ (max mw₄ mw₅)), by simp, by simp, by simp, by simp, by simp⟩
-  obtain ⟨γU, hγU, hγU₂, hγU₃, hγU₄, hγU₅⟩ :
-      ∃ γU : ℝ, 0 < γU ∧ γU ≤ γ₂ ∧ γU ≤ γ₃' ∧ γU ≤ γ₄' ∧ γU ≤ γ₅' :=
-    ⟨min (min γ₂ γ₃') (min γ₄' γ₅'), by positivity, by simp, by simp, by simp, by simp⟩
-  obtain ⟨ϱ, hϱ₁, hϱ₂, hϱ₃, hϱ₄, hϱ₅⟩ : ∃ ϱ : ℝ, ϱ₁ ≤ ϱ ∧ ϱ₂ ≤ ϱ ∧ ϱ₃ ≤ ϱ ∧ ϱ₄ ≤ ϱ ∧ ϱ₅ ≤ ϱ :=
-    ⟨max (max ϱ₁ ϱ₂) (max ϱ₃ (max ϱ₄ ϱ₅)), by simp, by simp, by simp, by simp, by simp⟩
-  obtain ⟨Rw, hRw₁, hRw₂, hRw₃, hRw₄, hRw₅⟩ :
-      ∃ Rw : ℕ, Rw₁ ≤ Rw ∧ Rw₂ ≤ Rw ∧ Rw₃ ≤ Rw ∧ Rw₄ ≤ Rw ∧ Rw₅ ≤ Rw :=
-    ⟨max (max Rw₁ Rw₂) (max Rw₃ (max Rw₄ Rw₅)), by simp, by simp, by simp, by simp, by simp⟩
+  obtain ⟨c, hc, hc₁, hc₂, hc₃, hc₄, hc₅⟩ :=
+    exists_gt_le₅ hc₁ hc₂ hc₃ hc₄ (lt_min hc₅ (by norm_num : (0 : ℝ) < 1 / 48))
+  have hc48 : c ≤ 1 / 48 := hc₅.trans (min_le_right _ _)
+  replace hc₅ : c ≤ c₅ := hc₅.trans (min_le_left _ _)
+  obtain ⟨a, ha, ha₁, ha₂, ha₃, ha₄, ha₅⟩ := exists_gt_le₅ ha₁ ha₂ ha₃ ha₄ ha₅
+  obtain ⟨mw₀, hmw₁, hmw₂, hmw₃, hmw₄, hmw₅⟩ := exists_ge₅ mw₁ mw₂ mw₃ mw₄ mw₅
+  obtain ⟨γU, hγU, hγU₂, hγU₃, hγU₄, hγU₅, -⟩ := exists_gt_le₅ hγ₂ hγ₃' hγ₄' hγ₅' hγ₅'
+  obtain ⟨ϱ, hϱ₁, hϱ₂, hϱ₃, hϱ₄, hϱ₅⟩ := exists_ge₅ ϱ₁ ϱ₂ ϱ₃ ϱ₄ ϱ₅
+  obtain ⟨Rw, hRw₁, hRw₂, hRw₃, hRw₄, hRw₅⟩ := exists_ge₅ Rw₁ Rw₂ Rw₃ Rw₄ Rw₅
   refine ⟨c, a, CI, γU, Csqrt, Clog, ϱ, mw₀, Rw, hc, hc48, ha, hCI, hγU, hCsqrt, hClog,
     fun mw hmw d hd γ hγ hγU' ↦ ?_⟩
   have hd' : ∀ {c' a' : ℝ}, c ≤ c' → a ≤ a' → d.IsSmall c' a' := fun hc' ha' ↦

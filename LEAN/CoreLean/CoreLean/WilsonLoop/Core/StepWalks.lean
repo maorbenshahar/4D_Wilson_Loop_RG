@@ -205,12 +205,13 @@ theorem admissible_qGam_of_qGamX (hD : GridDirichlet T hM hR ΩD) {G : GaugeGrou
       ⟨Φ.U, 0, 0, 0⟩ := by
   intro q r hq hr hX
   have h₁ := (h q r hq hr hX).1
-  simp only [QGam'] at h₁
+  unfold QGam' at h₁
   split_ifs at h₁ with hc
   · obtain ⟨rfl, -⟩ := hc
-    simp [QGam, QY, hRW₀, hRWX]
-  · simp only [QGam, QY, QSmall] at h₁ ⊢
-    split_ifs at h₁ ⊢ <;> simp_all
+    unfold QGam QY
+    split_ifs <;> trivial
+  · unfold QGam QY at h₁ ⊢
+    split_ifs at h₁ ⊢ <;> exact h₁
 
 end Domains
 
@@ -285,7 +286,6 @@ theorem IsWalkQuad.pair_qGam_of_qGamX {ccube cE : ℝ} {RX : ℕ} {cGam cGam' γ
     (h : IsWalkQuad G hD RW (QGamX (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' γ β) aw Φ) :
     IsWalkQuad G hD RW (QGam (hM := hM) (hR := hR) G ccube cE RX cGam) aw ⟨Φ.U, 0, 0, 0⟩ :=
   ⟨admissible_qGam_of_qGamX hD hRW₀ hRWX h.1, h.2⟩
-
 
 /-! ### The properties of the families -/
 

@@ -145,12 +145,20 @@ theorem dataKindConjStr_lieC (hG : G.LieInput) (T : SeqDom) :
     (dataKindConjStr hG T).lieC = lieCData hG T :=
   rfl
 
+/-- The data with values in `𝔤^c` do not see the block size of the sequence: those on the layers
+of `retainedBaseReblock T m hm hC` are those on the layers of `T`. -/
+@[simp]
+theorem lieCData_retainedBaseReblock (hG : G.LieInput) (T : SeqDom) (m : ℕ) (hm : m ≤ T.mM)
+    (hC : RetainedBaseCells T m) :
+    lieCData hG (retainedBaseReblock T m hm hC) = lieCData hG T :=
+  rfl
+
 /-- **The norm `‖μ‖₂`** of the data (Core, l. 10810, 10851): `‖μ‖₂² = Σ_c |μ(c)|²`, with
 upstream's Hilbert–Schmidt square `hs2 X = Re tr X^*X` of the normalised trace `tr = N⁻¹ Tr` of
-`def:group`(ii).  The Core's `Σ_c tr μ(c)^*μ(c)` differs by the factor `N`, which no bound of an
-operator in this norm sees.  It is the root of upstream's `SFBounds.nsq` (on `Fin m → M_N(ℂ)`)
-for the data; owed is its bridge to upstream's Hilbert space `L2 ι (lieCE hG)` (`norm_sq_L2`) on
-the data with values in `𝔤^c`. -/
+`def:group`(ii).  The Core's `Σ_c tr μ(c)^*μ(c)` differs by a constant factor, which no bound
+of an operator in this norm sees.  It is the root of upstream's `SFBounds.nsq` (on
+`Fin m → M_N(ℂ)`) for the data; owed is its bridge to upstream's Hilbert space `L2 ι (lieCE hG)`
+(`norm_sq_L2`) on the data with values in `𝔤^c`. -/
 def dataNorm₂ {T : SeqDom} (μ : LBond T → Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   √(∑ c, hs2 (μ c))
 
