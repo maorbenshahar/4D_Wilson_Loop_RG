@@ -524,6 +524,18 @@ info: 'ContinuousLinearEquiv.addHaarScalarFactor_skewProd' depends on axioms: [p
 #guard_msgs in
 #print axioms ContinuousLinearEquiv.addHaarScalarFactor_skewProd
 
+/--
+info: 'Module.Basis.measurePreserving_equivFunL' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.measurePreserving_equivFunL
+
+/--
+info: 'Module.Basis.integral_addHaar_eq_integral_equivFun_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.integral_addHaar_eq_integral_equivFun_symm
+
 /-! ### `ForMathlib.MeasureTheory.Measure.Tilted` -/
 
 /--

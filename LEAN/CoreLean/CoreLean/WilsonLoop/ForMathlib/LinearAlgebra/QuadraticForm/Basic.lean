@@ -1,3 +1,4 @@
+import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
@@ -12,6 +13,9 @@ import Mathlib.LinearAlgebra.QuadraticForm.Basic
   positive definite) quadratic form is nondegenerate on both sides.
 * `QuadraticForm.apply_eq_dotProduct_toMatrix'`: on `n → R`, `Q x = x ⬝ᵥ A x` with `A` the matrix
   of `Q`.
+* `QuadraticForm.toMatrix'_comp_equivFun_symm`, `QuadraticForm.apply_eq_dotProduct_toMatrix`:
+  in the coordinates `c = b.equivFun x` of a basis `b`, `Q x = c ⬝ᵥ M c` with the matrix `M` of
+  the polar form in `b`.
 
 A Mathlib candidate, for `Mathlib/LinearAlgebra/QuadraticForm/Basic.lean`.
 -/
@@ -64,3 +68,29 @@ theorem apply_eq_dotProduct_toMatrix' (Q : QuadraticForm R (n → R)) (x : n →
   simp [QuadraticMap.associated_eq_self_apply]
 
 end QuadraticForm
+
+section Basis
+
+variable {R ι V : Type*} [CommRing R] [Invertible (2 : R)] [Fintype ι] [DecidableEq ι]
+  [AddCommGroup V] [Module R V]
+
+/-- The matrix of a quadratic form read in the coordinates of a basis is the matrix of its polar
+form in that basis. -/
+theorem QuadraticForm.toMatrix'_comp_equivFun_symm (Q : QuadraticForm R V)
+    (b : Module.Basis ι R V) :
+    QuadraticForm.toMatrix' (Q.comp (b.equivFun.symm : (ι → R) →ₗ[R] V)) =
+      LinearMap.BilinForm.toMatrix b (QuadraticMap.associated Q) := by
+  ext i j
+  simp [QuadraticForm.toMatrix', LinearMap.toMatrix₂'_apply, LinearMap.BilinForm.toMatrix_apply,
+    QuadraticMap.associated_comp]
+
+open Matrix in
+/-- **A quadratic form in the coordinates of a basis**: `Q x = c ⬝ᵥ (M *ᵥ c)` for
+`c = b.equivFun x` and the matrix `M` of the polar form of `Q` in `b`. -/
+theorem QuadraticForm.apply_eq_dotProduct_toMatrix (Q : QuadraticForm R V)
+    (b : Module.Basis ι R V) (x : V) : Q x = b.equivFun x ⬝ᵥ
+      (LinearMap.BilinForm.toMatrix b (QuadraticMap.associated Q) *ᵥ b.equivFun x) := by
+  rw [← toMatrix'_comp_equivFun_symm, ← apply_eq_dotProduct_toMatrix']
+  simp
+
+end Basis

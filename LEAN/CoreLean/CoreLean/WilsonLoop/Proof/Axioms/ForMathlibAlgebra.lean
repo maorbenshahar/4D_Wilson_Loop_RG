@@ -19,6 +19,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
@@ -724,6 +725,14 @@ info: 'Matrix.map_nonsing_inv₀' depends on axioms: [propext, Classical.choice,
 #guard_msgs in
 #print axioms Matrix.map_nonsing_inv₀
 
+/-! ### `ForMathlib.LinearAlgebra.Matrix.PosDef` -/
+
+/--
+info: 'QuadraticMap.PosDef.posDef_toMatrix_associated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.posDef_toMatrix_associated
+
 /-! ### `ForMathlib.LinearAlgebra.QuadraticForm.Basic` -/
 
 /--
@@ -749,6 +758,18 @@ info: 'QuadraticForm.apply_eq_dotProduct_toMatrix'' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms QuadraticForm.apply_eq_dotProduct_toMatrix'
+
+/--
+info: 'QuadraticForm.toMatrix'_comp_equivFun_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticForm.toMatrix'_comp_equivFun_symm
+
+/--
+info: 'QuadraticForm.apply_eq_dotProduct_toMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticForm.apply_eq_dotProduct_toMatrix
 
 /-! ### `ForMathlib.LinearAlgebra.Trace` -/
 

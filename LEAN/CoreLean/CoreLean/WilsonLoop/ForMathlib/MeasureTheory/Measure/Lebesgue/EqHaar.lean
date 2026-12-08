@@ -17,6 +17,10 @@ product of the factors of its diagonal blocks.
 * `ContinuousLinearEquiv.coe_addEquivAddHaarChar_eq_abs_det`.
 * `ContinuousLinearEquiv.addHaarScalarFactor_skewProd`: the factor of a block lower-triangular
   equivalence is the product of the factors of the diagonal blocks.
+* `Module.Basis.measurePreserving_equivFunL`,
+  `Module.Basis.integral_addHaar_eq_integral_equivFun_symm`: the coordinates of a basis carry its
+  Haar measure to the volume of `ι → ℝ`, so that an integral for it is an integral over the
+  coordinates.
 
 ## Implementation notes
 
@@ -81,3 +85,28 @@ theorem addHaarScalarFactor_skewProd {E E' F F' : Type*}
     hS.addHaarScalarFactor_eq_one, mul_one, ContinuousAddEquiv.addHaarScalarFactor_prodCongr]
 
 end ContinuousLinearEquiv
+
+namespace Module.Basis
+
+variable {V ι : Type*} [Fintype ι] [NormedAddCommGroup V] [NormedSpace ℝ V] [MeasurableSpace V]
+  [BorelSpace V]
+
+/-- **The coordinates of a basis carry its Haar measure to the volume of `ι → ℝ`.** -/
+theorem measurePreserving_equivFunL (b : Basis ι ℝ V) :
+    MeasurePreserving b.equivFunL b.addHaar volume := by
+  have : FiniteDimensional ℝ V := b.finiteDimensional_of_finite
+  refine ⟨b.equivFunL.continuous.measurable, ?_⟩
+  classical
+  rw [map_addHaar, ← addHaarMeasure_eq_volume_pi, ← parallelepiped_basisFun, ← addHaar_def]
+  congr 1
+  ext i j
+  simp [Finsupp.single_apply, Pi.single_apply, eq_comm]
+
+/-- **An integral for the Haar measure of a basis is an integral over its coordinates.** -/
+theorem integral_addHaar_eq_integral_equivFun_symm {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (b : Basis ι ℝ V) (f : V → F) :
+    ∫ x, f x ∂b.addHaar = ∫ y : ι → ℝ, f (b.equivFun.symm y) := by
+  rw [← b.measurePreserving_equivFunL.integral_comp b.equivFunL.toHomeomorph.measurableEmbedding]
+  simp
+
+end Module.Basis

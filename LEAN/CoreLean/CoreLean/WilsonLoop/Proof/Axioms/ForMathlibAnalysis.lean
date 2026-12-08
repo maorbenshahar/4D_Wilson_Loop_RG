@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
@@ -22,6 +23,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
@@ -48,6 +50,26 @@ info: 'AnalyticAt.clm_comp' depends on axioms: [propext, Classical.choice, Quot.
 -/
 #guard_msgs in
 #print axioms AnalyticAt.clm_comp
+
+/--
+info: 'AnalyticAt.abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticAt.abs
+
+/-! ### `ForMathlib.Analysis.Analytic.Determinant` -/
+
+/--
+info: 'AnalyticAt.matrix_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticAt.matrix_det
+
+/--
+info: 'AnalyticAt.linearMap_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticAt.linearMap_det
 
 /-! ### `ForMathlib.Analysis.Analytic.ImplicitFunction` -/
 
@@ -517,6 +539,18 @@ info: 'QuadraticMap.PosDef.exists_mul_norm_sq_le' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms QuadraticMap.PosDef.exists_mul_norm_sq_le
 
+/--
+info: 'QuadraticMap.PosDef.eventually_nhds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.eventually_nhds
+
+/--
+info: 'Matrix.abs_dotProduct_mulVec_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.abs_dotProduct_mulVec_le
+
 /-! ### `ForMathlib.Analysis.Normed.Operator.Invertible` -/
 
 /--
@@ -568,6 +602,26 @@ info: 'Units.norm_inv_mul_sub_one_le' depends on axioms: [propext, Classical.cho
 -/
 #guard_msgs in
 #print axioms Units.norm_inv_mul_sub_one_le
+
+/-! ### `ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic` -/
+
+/--
+info: 'Matrix.PosDef.integral_exp_neg_dotProduct_mulVec_div_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.PosDef.integral_exp_neg_dotProduct_mulVec_div_two
+
+/--
+info: 'QuadraticMap.PosDef.integral_exp_neg_div_two_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.integral_exp_neg_div_two_eq
+
+/--
+info: 'AnalyticAt.integral_exp_neg_div_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticAt.integral_exp_neg_div_two
 
 /-! ### `ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained` -/
 
