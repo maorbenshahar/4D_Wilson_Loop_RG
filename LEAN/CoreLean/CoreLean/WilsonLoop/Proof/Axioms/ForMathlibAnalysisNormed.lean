@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
@@ -576,6 +577,68 @@ info: 'QuadraticMap.PosDef.isPosSemidef_toBilinForm_invBilinDual' depends on axi
 -/
 #guard_msgs in
 #print axioms QuadraticMap.PosDef.isPosSemidef_toBilinForm_invBilinDual
+
+/-! ### `ForMathlib.Analysis.Normed.Operator.InverseOn` -/
+
+/--
+info: 'ContinuousLinearMap.inter_fixedPoints_eq_inter_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.inter_fixedPoints_eq_inter_range
+
+/--
+info: 'ContinuousLinearMap.isInverseOn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.isInverseOn_iff
+
+/--
+info: 'ContinuousLinearMap.IsInverseOn.of_comp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsInverseOn.of_comp_eq
+
+/--
+info: 'ContinuousLinearMap.IsInverseOn.of_comp_eq'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsInverseOn.of_comp_eq'
+
+/--
+info: 'ContinuousLinearMap.IsInverseOn.comp_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsInverseOn.comp_left
+
+/--
+info: 'ContinuousLinearMap.IsInverseOn.comp_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsInverseOn.comp_right
+
+/--
+info: 'ContinuousLinearMap.IsInverseOn.eqOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsInverseOn.eqOn
+
+/--
+info: 'ContinuousLinearMap.IsInverseOn.invOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsInverseOn.invOn
+
+/--
+info: 'ContinuousLinearMap.IsInvSqrtOn.eqOn' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsInvSqrtOn.eqOn
+
+/--
+info: 'ContinuousLinearMap.IsLogOn.eqOn' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsLogOn.eqOn
 
 /-! ### `ForMathlib.Analysis.Normed.Operator.Invertible` -/
 
