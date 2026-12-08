@@ -56,6 +56,12 @@ theorem isUnit_comp_adjoint (hT : Function.Surjective T) : IsUnit (T ∘ₗ T.ad
 theorem det_comp_adjoint_pos (hT : Function.Surjective T) : 0 < LinearMap.det (T ∘ₗ T.adjoint) :=
   (isPositive_self_comp_adjoint T).det_pos (isUnit_comp_adjoint hT)
 
+/-- **`det(T^* T) > 0`** for `T` injective. -/
+theorem det_adjoint_comp_pos (hT : Function.Injective T) : 0 < LinearMap.det (T.adjoint ∘ₗ T) :=
+  (isPositive_adjoint_comp_self T).det_pos (isUnit_of_forall_inner_self_pos fun x hx ↦ by
+    rw [comp_apply, adjoint_inner_right]
+    exact real_inner_self_pos.2 ((hT.ne_iff' (map_zero T)).2 hx))
+
 /-- **`√det(T T^*)` is the norm determinant of `T^*`.** -/
 theorem sqrt_det_comp_adjoint (T : E →ₗ[ℝ] F) :
     √(LinearMap.det (T ∘ₗ T.adjoint)) = T.adjoint.normDet := by

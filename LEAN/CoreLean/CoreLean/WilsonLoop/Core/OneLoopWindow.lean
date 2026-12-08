@@ -459,14 +459,18 @@ on every torus `𝕋_m` of the chain which admits the step and on which `p` is a
 (`GaugeGroup.oneLoopCoefficient`).
 
 The source proves this at one momentum `p₀`, with `C = C_T(𝒦) + sup_𝒦 C_F + C_𝒥`: the identity
-`S-eq:window-identity` on each torus (the cosets of `p`, `prop:exact-decomposition`,
-`cor:one-step`, the terms `𝒥^{(j)}` of the current), its limit along the chain (Step 2: the block of
-the cosets `ℤp` tends to `0`; the other terms tend to the alias sums, Supplement
+`S-eq:window-identity` on each torus (the cosets of `p`, `S-prop:exact-decomposition`,
+`S-cor:one-step`, the terms `𝒥^{(j)}` of the current), its limit along the chain (Step 2: the block
+of the cosets `ℤp` tends to `0`; the other terms tend to the alias sums, Supplement
 `S-lem:infinite-volume`), and the three estimates `S-prop:top-level` (`‖Π_{F_k}(p)‖ ≤ C_T(𝒦)` on
 `𝒦`), `S-prop:bare-from-top` (`-F_0` is `c ln(1/η_k²) Δ_k` up to `C_F(p)`, which depends on `p`
 through `|ln |p||` only) and `S-prop:current-total` (`|Π_{𝒥_k}| ≤ C_𝒥`).  Each holds on the set of
 the statement.  The statement composes these three propositions with Steps 1–2 of the window and
-carries no single label of the source; the next step is to split it into them.  The source fixes
+carries no single label of the source.  The linear algebra of Step 1, `S-prop:exact-decomposition`
+and `S-cor:one-step`, is `IsLinearGaugeSetting.log_oneLoopFactor` and `sum_log_oneLoopFactor`
+(`Core/ExactDecomposition.lean`); splitting this statement into the three propositions and
+Steps 1–2 needs the functionals `F_j` and `𝒥^{(j)}` on the cosets of `p` of the tori of the chain,
+which are not yet defined.  The source fixes
 one compact set and one transverse amplitude `b_μ = δ_{μ2} t`; here every compact set `𝒦` and
 every `c ∈ ℂ^4` are taken.  A general `c` reduces to transverse ones, since
 `Π̂(p) v(p) = 0 = v(p)^* Π̂(p)` for the gauge invariant functional and `Δ̂(p) v(p) = 0`, with

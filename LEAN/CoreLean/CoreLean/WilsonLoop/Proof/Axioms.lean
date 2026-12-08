@@ -51,6 +51,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CorePolarisation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreZeroCoupling
 import CoreLean.WilsonLoop.Proof.Axioms.CoreSymmetries
 import CoreLean.WilsonLoop.Proof.Axioms.CoreOperation
+import CoreLean.WilsonLoop.Proof.Axioms.CoreOneLoop
 
 /-!
 # Axioms used by the proof files
@@ -60,7 +61,9 @@ The statements which remain to be proved are
 coefficients at zero coupling (`Core/ZeroCoupling.lean`, and the two estimates of symbols
 `CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_le` and
 `CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_oneLoop_le` of `Core/OneLoopWindow.lean`, from
-which the one-loop window `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le` is proved)
+which the one-loop window `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le` is proved),
+the exact decomposition `CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor` of the
+Supplement (`Core/ExactDecomposition.lean`, off the path of the roots for now)
 and, off the path of the roots of
 the minimiser branch, `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance
 of criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
@@ -146,6 +149,9 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreOperatorCovariance.lean`: the covariance of the averages `M^j`, `Q'`, `Q`,
   `𝖢^{(2)}` and of the operators of a pair (`thm:propagators`(iii), `def:landau-operators`), up to
   `H_1` and `(Q G_1 Q^*)^{-1} - 𝖺`;
+* `Proof/Axioms/CoreOneLoop.lean`: the one-loop analysis of the coefficients at zero coupling
+  (Supplement `S-sec:zero-coupling`): the exact decomposition of the one-loop factor into the
+  functionals of the levels (`S-sec:exact-decomposition`);
 * `Proof/Axioms/Cluster.lean`: hard-core gases, clusters, the cluster expansion and the densities
   of gases of weighted clusters (`Cluster/`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).

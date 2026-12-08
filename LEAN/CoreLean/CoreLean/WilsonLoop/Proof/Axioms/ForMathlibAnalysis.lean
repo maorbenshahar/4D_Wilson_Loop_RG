@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
@@ -370,6 +371,74 @@ info: 'Convex.setOf_add_smul_mem' depends on axioms: [propext]
 #guard_msgs in
 #print axioms Convex.setOf_add_smul_mem
 
+/-! ### `ForMathlib.Analysis.InnerProductSpace.Compression` -/
+
+/--
+info: 'LinearMap.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.compress
+
+/--
+info: 'LinearMap.compress_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.compress_apply
+
+/--
+info: 'LinearMap.inner_compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.inner_compress
+
+/--
+info: 'LinearMap.inner_compress_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.inner_compress_left
+
+/--
+info: 'LinearMap.IsSymmetric.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsSymmetric.compress
+
+/--
+info: 'LinearMap.IsPositive.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsPositive.compress
+
+/--
+info: 'LinearMap.IsPositive.apply_eq_zero_of_inner_self_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsPositive.apply_eq_zero_of_inner_self_eq_zero
+
+/--
+info: 'LinearMap.IsPositive.exists_linear_forall_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsPositive.exists_linear_forall_le
+
+/--
+info: 'LinearMap.IsSymmetric.det_add_comp_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsSymmetric.det_add_comp_adjoint
+
+/--
+info: 'LinearMap.coe_compress_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.coe_compress_apply
+
+/--
+info: 'LinearMap.compress_eq_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.compress_eq_restrict
+
 /-! ### `ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt` -/
 
 /--
@@ -421,6 +490,12 @@ info: 'LinearMap.sqrt_det_comp_adjoint' depends on axioms: [propext, Classical.c
 -/
 #guard_msgs in
 #print axioms LinearMap.sqrt_det_comp_adjoint
+
+/--
+info: 'LinearMap.det_adjoint_comp_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_adjoint_comp_pos
 
 /-! ### `ForMathlib.Analysis.InnerProductSpace.Spectrum` -/
 
