@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
@@ -305,6 +306,14 @@ info: 'DifferentiableAt.fderiv_comp_prodMk_right' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms DifferentiableAt.fderiv_comp_prodMk_right
+
+/-! ### `ForMathlib.Analysis.Calculus.MeanValue` -/
+
+/--
+info: 'Convex.norm_image_sub_sub_le_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Convex.norm_image_sub_sub_le_of_lipschitzOnWith
 
 /-! ### `ForMathlib.Analysis.Calculus.TaylorIntegral` -/
 
