@@ -427,6 +427,36 @@ info: 'AnalyticOnNhd.norm_fderiv_fderiv_le_of_ball' depends on axioms: [propext,
 #guard_msgs in
 #print axioms AnalyticOnNhd.norm_fderiv_fderiv_le_of_ball
 
+/--
+info: 'norm_fderiv_sub_fderiv_le_of_forall_mem_ball_norm_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms norm_fderiv_sub_fderiv_le_of_forall_mem_ball_norm_sub_le
+
+/--
+info: 'lipschitzOnWith_fderiv_of_forall_mem_ball_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms lipschitzOnWith_fderiv_of_forall_mem_ball_norm_le
+
+/--
+info: 'norm_iteratedFDeriv_le_of_ball_of_differentiableOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms norm_iteratedFDeriv_le_of_ball_of_differentiableOn
+
+/--
+info: 'ContDiffOn.norm_iteratedFDeriv_le_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContDiffOn.norm_iteratedFDeriv_le_of_ball
+
+/--
+info: 'lipschitzOnWith_of_forall_mem_ball_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms lipschitzOnWith_of_forall_mem_ball_norm_le
+
 /-! ### `ForMathlib.Analysis.Complex.LocallyUniformLimit` -/
 
 /--
@@ -434,6 +464,30 @@ info: 'Complex.differentiableOn_tsum_of_summable_norm'' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Complex.differentiableOn_tsum_of_summable_norm'
+
+/--
+info: 'TendstoUniformlyOn.differentiableOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TendstoUniformlyOn.differentiableOn
+
+/--
+info: 'TendstoLocallyUniformlyOn.differentiableOn'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TendstoLocallyUniformlyOn.differentiableOn'
+
+/--
+info: 'TendstoUniformlyOn.tendstoUniformlyOn_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TendstoUniformlyOn.tendstoUniformlyOn_fderiv
+
+/--
+info: 'TendstoLocallyUniformlyOn.fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TendstoLocallyUniformlyOn.fderiv
 
 /-! ### `ForMathlib.Analysis.Complex.TaylorRemainder` -/
 
