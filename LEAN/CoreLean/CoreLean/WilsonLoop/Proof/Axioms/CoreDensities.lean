@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.Density
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.EffectiveTerms
+import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.PairFamilies
 import CoreLean.WilsonLoop.Core.Pairs
 import CoreLean.WilsonLoop.Core.TermExpansion
@@ -23,8 +24,8 @@ The guards of the densities of the Core (`def:density`):
   holomorphic families (`Core/Pairs.lean`, `Core/PairFamilies.lean`);
 * the families of terms of an effective action (`Core/EffectiveTerms.lean`), and the effective
   action of a term with its integrand (`Core/EffectiveAction.lean`);
-* the terms of a density with their data, the density predicate and the density `ϱ₀`
-  (`Core/Density.lean`);
+* the terms of a density with their data and the density predicate (`Core/Density.lean`), and
+  the density `ϱ₀` (`Core/InitialDensity.lean`);
 * the lemmas on upstream's Lie algebra, projection, plaquettes and current which the pairs use
   (`CoreLean.Algebra`, `CoreLean.Projection`, `CoreLean.Lattice`, `CoreLean.Hessian`).
 
@@ -83,30 +84,6 @@ info: 'CoreLean.WilsonLoop.Density.IsDensity.isPositive' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.Density.IsDensity.isPositive
 
 /--
-info: 'CoreLean.WilsonLoop.Density.measurable_initialWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Density.measurable_initialWeight
-
-/--
-info: 'CoreLean.WilsonLoop.Density.backgroundConfig_initialTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Density.backgroundConfig_initialTerm
-
-/--
-info: 'CoreLean.WilsonLoop.Density.isDensityTerm_initialTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Density.isDensityTerm_initialTerm
-
-/--
-info: 'CoreLean.WilsonLoop.Density.isDensity_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Density.isDensity_initial
-
-/--
 info: 'CoreLean.WilsonLoop.DensitySpaces.mem_relicFamiliesIn' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -153,6 +130,32 @@ info: 'CoreLean.WilsonLoop.CoreTerm.measurable_backgroundConfig' depends on axio
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CoreTerm.measurable_backgroundConfig
+
+/-! ### `Core.InitialDensity` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Density.measurable_initialWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.measurable_initialWeight
+
+/--
+info: 'CoreLean.WilsonLoop.Density.backgroundConfig_initialTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.backgroundConfig_initialTerm
+
+/--
+info: 'CoreLean.WilsonLoop.Density.isDensityTerm_initialTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.isDensityTerm_initialTerm
+
+/--
+info: 'CoreLean.WilsonLoop.Density.isDensity_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.isDensity_initial
 
 /-! ### `Core.DensityExpansion` -/
 

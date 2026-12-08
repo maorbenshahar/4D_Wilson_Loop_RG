@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.Density
+import CoreLean.WilsonLoop.Core.InitialDensity
 
 /-!
 # Densities indexed by histories, local densities, and the count of the boundary terms
