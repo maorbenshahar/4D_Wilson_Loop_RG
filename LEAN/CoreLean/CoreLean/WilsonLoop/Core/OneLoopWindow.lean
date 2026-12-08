@@ -468,7 +468,7 @@ through `|ln |p||` only) and `S-prop:current-total` (`|Π_{𝒥_k}| ≤ C_𝒥`)
 the statement.  The statement composes these three propositions with Steps 1–2 of the window and
 carries no single label of the source.  The linear algebra of Step 1, `S-prop:exact-decomposition`
 and `S-cor:one-step`, is `IsLinearGaugeSetting.log_oneLoopFactor` and `sum_log_oneLoopFactor`
-(`Core/ExactDecomposition.lean`); splitting this statement into the three propositions and
+(`Core/ExactDecompositionProof.lean`); splitting this statement into the three propositions and
 Steps 1–2 needs the functionals `F_j` and `𝒥^{(j)}` on the cosets of `p` of the tori of the chain,
 which are not yet defined.  The source fixes
 one compact set and one transverse amplitude `b_μ = δ_{μ2} t`; here every compact set `𝒦` and

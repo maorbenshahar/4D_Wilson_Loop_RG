@@ -33,6 +33,7 @@ gauge action.
 * `CoreLean.WilsonLoop.oneLoopFactor D h Q P`: **the one-loop factor** (`S-eq:one-loop-factor`),
   `Z_k[h] = det(Q Qᵀ)^{-1/2} det(h|_W)^{-1/2} det(D_0ᵀ D_0)^{1/2}`, with `Y_0 = ker P`,
   `D_0 = D|_{Y_0}` and `W = ker Q ⊖ D(Y_0)`.
+* `CoreLean.WilsonLoop.residualGauge D P`: the residual gauge action `D_0 = D|_{Y_0}`.
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting D h Q P D̄`: the hypotheses of `S-eq:linear-setting`.
 * `CoreLean.WilsonLoop.seqComp f j`: the composite `f_{j-1} ∘ ⋯ ∘ f_0` of a sequence of maps, the
   `j`-fold average `Q_j = Q̃_{j-1} ⋯ Q̃_0` and restriction `P_j` of `S-cor:one-step`.
@@ -41,7 +42,7 @@ gauge action.
 
 * `CoreLean.WilsonLoop.isLevelForm_levelForm`: the minimum defining the form of a level is attained
   and is a quadratic form (`S-def:level-functionals`, the remark after it); the minimiser depends
-  linearly on `z` (`LinearMap.IsPositive.exists_linear_forall_le`).
+  linearly on `z` (`LinearMap.IsPositive.exists_linear_forall_le_of_sub_mem`).
 * `CoreLean.WilsonLoop.levelForm_id`, `levelFunctional_id`: the level `0`, `Δ_0 = h` and
   `F_0 = ½ log det_⊥ h - ½ log det(Dᵀ D)` (`S-def:level-functionals`).
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.levelForm_comp_Dbar`,
@@ -49,11 +50,14 @@ gauge action.
   on the whole space** (`S-lem:full-space-form`), `Δ_k` vanishes on `ran D̄_k`, is positive
   definite on its complement, and `F_k = ½ log det 𝒟_k - log det(D̄_kᵀ D̄_k)`,
   `𝒟_k = Δ_k + D̄_k D̄_kᵀ`.
-* `CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor`: **the exact decomposition**
-  (`S-prop:exact-decomposition`), `log Z_k[h] = F_k - F_0`.
-* `CoreLean.WilsonLoop.IsLinearGaugeSetting.isLinearGaugeSetting_levelForm`, `levelForm_levelForm`,
-  `IsLinearGaugeSetting.log_oneLoopFactor_step`, `sum_log_oneLoopFactor`: **one step**
-  (`S-cor:one-step`), `log Z^{(k)}[h] = F_{k+1} - F_k` and `Σ_{j<k} log Z^{(j)}[h] = log Z_k[h]`.
+* `CoreLean.WilsonLoop.IsLinearGaugeSetting.isLinearGaugeSetting_levelForm`,
+  `IsLinearGaugeSetting.levelForm_levelForm`: **the setting of one step** (`S-cor:one-step`, the
+  first part of its proof), and its levels.
+
+The exact decomposition itself (`S-prop:exact-decomposition`,
+`IsLinearGaugeSetting.log_oneLoopFactor`), and its consequences over the steps (`S-cor:one-step`,
+`IsLinearGaugeSetting.log_oneLoopFactor_step` and `sum_log_oneLoopFactor`), are proved in
+`Core/ExactDecompositionProof.lean`.
 
 ## Implementation notes
 
@@ -163,24 +167,21 @@ theorem IsLevelForm.inner_add_apply {Δ : Z →ₗ[ℝ] Z} (hΔ : IsLevelForm h 
 omit [FiniteDimensional ℝ Ybar] in
 /-- **The minimum defining the form of a level is attained and quadratic** (Supplement
 `S-def:level-functionals` and the remark after it) for `h` nonnegative and `Q` onto: on the
-affine space `{A | Q A ∈ z + ran D̄}` the minimiser of `⟪A, h A⟫` can be chosen linear in `z`
-(`LinearMap.IsPositive.exists_linear_forall_le`), and the form is `⟪a z, h (a z)⟫`. -/
+affine space `{A | Q A ∈ z + ran D̄}`, the coset `s z + Q⁻¹(ran D̄)` for a right inverse `s` of
+`Q`, the minimiser of `⟪A, h A⟫` can be chosen linear in `z`
+(`LinearMap.IsPositive.exists_linear_forall_le_of_sub_mem`), and the form is `⟪a z, h (a z)⟫`. -/
 theorem exists_isLevelForm (hh : h.IsPositive) (hQ : Surjective Q) :
     ∃ Δ, IsLevelForm h Q Dbar Δ := by
   obtain ⟨s, hs⟩ := Q.exists_rightInverse_of_surjective (range_eq_top.2 hQ)
-  obtain ⟨m, hmK, hm⟩ := hh.exists_linear_forall_le ((range Dbar).comap Q)
-  set a : Z →ₗ[ℝ] X := s + m ∘ₗ s
   have hQs (z : Z) : Q (s z) = z := LinearMap.congr_fun hs z
+  obtain ⟨a, haK, ha⟩ := hh.exists_linear_forall_le_of_sub_mem ((range Dbar).comap Q) s
   refine ⟨a.adjoint ∘ₗ h ∘ₗ a, (hh.adjoint_conj a).isSymmetric, fun z ↦ ⟨⟨a z, ?_, ?_⟩, ?_⟩⟩
-  · simpa [a, hQs] using hmK (s z)
+  · simpa [hQs] using haK z
   · simp [adjoint_inner_right]
   · rintro _ ⟨A, hA, rfl⟩
-    have hk : A - s z ∈ (range Dbar).comap Q := by simpa [hQs] using hA
-    have := hm (s z) (A - s z) hk
-    rw [add_sub_cancel] at this
     change ⟪z, a.adjoint (h (a z))⟫ ≤ ⟪A, h A⟫
     rw [adjoint_inner_right]
-    exact this
+    exact ha z A (by simpa [hQs] using hA)
 
 omit [FiniteDimensional ℝ Ybar] in
 /-- **The form of a level** (Supplement `S-def:level-functionals` and the remark after it):
@@ -208,9 +209,8 @@ theorem levelForm_id {D : Y →ₗ[ℝ] X} (hh : h.IsSymmetric) (hD : h ∘ₗ D
   refine IsLevelForm.levelForm_eq ⟨hh, fun z ↦ ⟨⟨z, ⟨0, by simp⟩, rfl⟩, ?_⟩⟩
   rintro _ ⟨A, ⟨ω, hω⟩, rfl⟩
   have hA : A = z + D ω := by rw [hω]; simp
-  have hDω : h (D ω) = 0 := LinearMap.congr_fun hD ω
-  simp only [hA, map_add, hDω, add_zero, inner_add_left, ← hh (D ω), inner_zero_left]
-  rfl
+  rw [hA]
+  exact (hh.inner_add_apply_add_of_apply_eq_zero (LinearMap.congr_fun hD ω) z).ge
 
 /-- **The functional of the level `0`** (Supplement `S-def:level-functionals`):
 `F_0 = ½ log det_⊥ h - ½ log det(Dᵀ D)`. -/
@@ -275,6 +275,31 @@ def oneLoopFactor (D : Y →ₗ[ℝ] X) (h : X →ₗ[ℝ] X) (Q : X →ₗ[ℝ]
   √(LinearMap.det ((D.adjoint ∘ₗ D).compress (ker P))) /
     (√(LinearMap.det (Q ∘ₗ Q.adjoint)) * √(LinearMap.det (h.compress (ker Q ⊓ ((ker P).map D)ᗮ))))
 
+/-- **The residual gauge action** `D_0 = D|_{Y_0}` (Supplement `S-eq:linear-setting`, the paragraph
+after it): the action of the gauge transformations `Y_0 = ker P` which are trivial at the coarse
+sites. -/
+def residualGauge (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar) : ker P →ₗ[ℝ] X :=
+  D ∘ₗ (ker P).subtype
+
+omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y] [FiniteDimensional ℝ Ybar] in
+@[simp]
+theorem residualGauge_apply (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar) (ω : ker P) :
+    residualGauge D P ω = D ω :=
+  rfl
+
+omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y] [FiniteDimensional ℝ Ybar] in
+/-- The residual gauge directions: `ran D_0 = D(Y_0)`. -/
+theorem range_residualGauge (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar) :
+    range (residualGauge D P) = (ker P).map D := by
+  rw [residualGauge, range_comp, range_subtype]
+
+omit [FiniteDimensional ℝ Ybar] in
+/-- The Gram operator of the residual gauge action is the compression of that of `D`:
+`D_0ᵀ D_0 = (Dᵀ D)|_{Y_0}`, the operator of the factor `det(D_0ᵀ D_0)^{1/2}` of `oneLoopFactor`. -/
+theorem adjoint_comp_self_residualGauge (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar) :
+    (residualGauge D P).adjoint ∘ₗ residualGauge D P = (D.adjoint ∘ₗ D).compress (ker P) :=
+  (compress_adjoint_comp_self D (ker P)).symm
+
 /-- **The setting of the exact decomposition** (Supplement `S-eq:linear-setting`,
 `S-eq:covariance-of-average`): `D` and `D̄` are injective, `h` is symmetric and nonnegative with
 `h D = 0` and positive definite on `(ran D)^⊥`, `Q` is onto, `P Pᵀ = 1`, and `Q D = D̄ P`. -/
@@ -299,6 +324,13 @@ omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] in
 `S-eq:linear-setting`; used in the proof of `S-cor:one-step`). -/
 theorem surjective_P (hS : IsLinearGaugeSetting D h Q P Dbar) : Surjective P := fun y ↦
   ⟨P.adjoint y, LinearMap.congr_fun hS.P_comp_adjoint y⟩
+
+omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] in
+/-- The residual gauge action `D_0 = D|_{Y_0}` is injective. -/
+theorem injective_residualGauge (hS : IsLinearGaugeSetting D h Q P Dbar) :
+    Injective (residualGauge D P) := by
+  rw [residualGauge, coe_comp]
+  exact hS.injective_D.comp (ker P).injective_subtype
 
 omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] in
 /-- The kernel of `h` is the range of `D`: `⟪x, h x⟫ = 0` forces `x ∈ ran D`. -/
@@ -362,15 +394,6 @@ theorem levelFunctional_eq (hS : IsLinearGaugeSetting D h Q P Dbar) :
     Real.log_mul h₁.ne' h₂.ne']
   ring
 
-/-- **The exact decomposition** (Supplement `S-prop:exact-decomposition`): in the setting
-`S-eq:linear-setting`, `log Z_k[h] = F_k - F_0`, with the one-loop factor `Z_k[h]`
-(`oneLoopFactor`), the functional `F_k` of the level of the average `Q` and the functional `F_0` of
-the level `0` (`Q_0 = 1`, `D̄_0 = D`). -/
-theorem log_oneLoopFactor (hS : IsLinearGaugeSetting D h Q P Dbar) :
-    Real.log (oneLoopFactor D h Q P) =
-      levelFunctional h Q Dbar - levelFunctional h LinearMap.id D := by
-  sorry
-
 variable {Z' Ybar' : Type*}
   [NormedAddCommGroup Z'] [InnerProductSpace ℝ Z'] [FiniteDimensional ℝ Z']
   [NormedAddCommGroup Ybar'] [InnerProductSpace ℝ Ybar'] [FiniteDimensional ℝ Ybar']
@@ -414,22 +437,9 @@ theorem levelForm_levelForm (hS : IsLinearGaugeSetting D h Q P Dbar)
     (hS.isLinearGaugeSetting_levelForm hS').surjective_Q
     (hS.isLinearGaugeSetting_levelForm hS').Q_comp_D
 
-/-- **One step** (Supplement `S-cor:one-step`): `log Z^{(k)}[h] = F_{k+1} - F_k`, with the one-loop
-factor `Z^{(k)}[h]` of the step `(Z_k, Δ_k, Ȳ_k, D̄_k, Q̃, P̃, D̄_{k+1})`: the exact decomposition
-of the step (`isLinearGaugeSetting_levelForm`), whose functionals of the levels `0` and `1` are
-`F_k` (`levelForm_id`) and `F_{k+1}` (`levelForm_levelForm`). -/
-theorem log_oneLoopFactor_step (hS : IsLinearGaugeSetting D h Q P Dbar)
-    (hS' : IsLinearGaugeSetting D h (Qs ∘ₗ Q) (Ps ∘ₗ P) Dbar') :
-    Real.log (oneLoopFactor Dbar (levelForm h Q Dbar) Qs Ps) =
-      levelFunctional h (Qs ∘ₗ Q) Dbar' - levelFunctional h Q Dbar := by
-  have hstep := hS.isLinearGaugeSetting_levelForm hS'
-  rw [hstep.log_oneLoopFactor, levelFunctional, levelFunctional, levelFunctional,
-    levelFunctional, hS.levelForm_levelForm hS',
-    levelForm_id hstep.isPositive_h.isSymmetric hS.levelForm_comp_Dbar]
-
 end IsLinearGaugeSetting
 
-/-! ### The sum over the steps -/
+/-! ### The composite of a sequence of maps -/
 
 /-- **The composite of a sequence of maps** `E 0 → E 1 → ⋯ → E j`,
 `seqComp f j = f (j - 1) ∘ ⋯ ∘ f 0`: the `j`-fold average `Q_j = Q̃_{j-1} ⋯ Q̃_0` and restriction
@@ -439,7 +449,7 @@ def seqComp {E : ℕ → Type*} [∀ j, AddCommGroup (E j)] [∀ j, Module ℝ (
   | 0 => LinearMap.id
   | j + 1 => f j ∘ₗ seqComp f j
 
-section Sum
+section SeqComp
 
 variable {E : ℕ → Type*} [∀ j, AddCommGroup (E j)] [∀ j, Module ℝ (E j)]
 
@@ -451,29 +461,6 @@ theorem seqComp_succ (f : ∀ j, E j →ₗ[ℝ] E (j + 1)) (j : ℕ) :
     seqComp f (j + 1) = f j ∘ₗ seqComp f j :=
   rfl
 
-variable {Zs Ys : ℕ → Type*}
-  [∀ j, NormedAddCommGroup (Zs j)] [∀ j, InnerProductSpace ℝ (Zs j)]
-  [∀ j, FiniteDimensional ℝ (Zs j)]
-  [∀ j, NormedAddCommGroup (Ys j)] [∀ j, InnerProductSpace ℝ (Ys j)]
-  [∀ j, FiniteDimensional ℝ (Ys j)]
-
-/-- **The sum over the steps** (Supplement `S-cor:one-step`): for the levels `Z j`, `Ȳ j` with the
-averages `Q̃ j`, the restrictions `P̃ j` and the coarse gauge actions `D̄ j` (`D̄ 0 = D`), if every
-`j`-fold average with `j ≤ k` is a setting, then `Σ_{j<k} log Z^{(j)}[h] = log Z_k[h]`, with the
-one-loop factor `Z^{(j)}[h]` of the step `j` (`IsLinearGaugeSetting.log_oneLoopFactor_step`):
-the sum telescopes to `F_k - F_0` (`IsLinearGaugeSetting.log_oneLoopFactor`). -/
-theorem sum_log_oneLoopFactor (h : Zs 0 →ₗ[ℝ] Zs 0) (Dbar : ∀ j, Ys j →ₗ[ℝ] Zs j)
-    (Qs : ∀ j, Zs j →ₗ[ℝ] Zs (j + 1)) (Ps : ∀ j, Ys j →ₗ[ℝ] Ys (j + 1)) (k : ℕ)
-    (hS : ∀ j ≤ k, IsLinearGaugeSetting (Dbar 0) h (seqComp Qs j) (seqComp Ps j) (Dbar j)) :
-    ∑ j ∈ Finset.range k,
-        Real.log (oneLoopFactor (Dbar j) (levelForm h (seqComp Qs j) (Dbar j)) (Qs j) (Ps j)) =
-      Real.log (oneLoopFactor (Dbar 0) h (seqComp Qs k) (seqComp Ps k)) := by
-  have hsum := Finset.sum_range_sub (fun j ↦ levelFunctional h (seqComp Qs j) (Dbar j)) k
-  rw [seqComp_zero] at hsum
-  rw [(hS k le_rfl).log_oneLoopFactor, ← hsum]
-  exact Finset.sum_congr rfl fun j hj ↦
-    (hS j (Finset.mem_range.1 hj).le).log_oneLoopFactor_step (hS (j + 1) (Finset.mem_range.1 hj))
-
-end Sum
+end SeqComp
 
 end CoreLean.WilsonLoop

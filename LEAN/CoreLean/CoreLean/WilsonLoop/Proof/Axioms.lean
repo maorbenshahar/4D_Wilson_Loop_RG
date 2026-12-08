@@ -65,21 +65,21 @@ The statements which remain to be proved are
 coefficients at zero coupling (`Core/ZeroCoupling.lean`, and the two estimates of symbols
 `CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_le` and
 `CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_oneLoop_le` of `Core/OneLoopWindow.lean`, from
-which the one-loop window `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le` is proved),
-the exact decomposition `CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor` of the
-Supplement (`Core/ExactDecomposition.lean`, off the path of the roots for now)
+which the one-loop window `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le` is proved)
 and, off the path of the roots of
 the minimiser branch, `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance
 of criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
 (Core, `thm:minimiser` with `thm:support`), `CoreLean.WilsonLoop.exists_isCriticalOrbit` and
-`CoreLean.WilsonLoop.exists_isMinimalOrbit`, the minimiser in the axial gauge, and the covariance of
+`CoreLean.WilsonLoop.exists_isMinimalOrbit`, the minimiser in the axial gauge, the covariance of
 the boundary field of a step (Core, `lem:boundary-covariance`(i),
 `CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge` and
-`CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`) are proved.  The results guarded in the files
-imported here are proved from the three standard axioms of Lean and Mathlib, except those which rest
-on these statements (`CoreLean.WilsonLoop.exists_rgConstruction` and the consequences of the open
-statements), whose guards record `sorryAx`.  Each `#guard_msgs` fails
-the build if the list of axioms of the declaration changes.
+`CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`), and the exact decomposition of the
+Supplement (`S-prop:exact-decomposition`,
+`CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor`) are proved.  The results guarded in
+the files imported here are proved from the three standard axioms of Lean and Mathlib, except those
+which rest on these statements (`CoreLean.WilsonLoop.exists_rgConstruction` and the consequences
+of the open statements), whose guards record `sorryAx`.  Each `#guard_msgs` fails the build if the
+list of axioms of the declaration changes.
 
 The guards are split by layer, each file grouping them by the module which declares the result:
 
@@ -159,7 +159,7 @@ The guards are split by layer, each file grouping them by the module which decla
   `H_1` and `(Q G_1 Q^*)^{-1} - 𝖺`;
 * `Proof/Axioms/CoreOneLoop.lean`: the one-loop analysis of the coefficients at zero coupling
   (Supplement `S-sec:zero-coupling`): the exact decomposition of the one-loop factor into the
-  functionals of the levels (`S-sec:exact-decomposition`);
+  functionals of the levels (`S-sec:exact-decomposition`) and its proof;
 * `Proof/Axioms/Cluster.lean`: hard-core gases, clusters, the cluster expansion and the densities
   of gases of weighted clusters (`Cluster/`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).

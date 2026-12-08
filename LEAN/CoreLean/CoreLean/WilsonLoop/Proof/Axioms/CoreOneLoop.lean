@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ExactDecomposition
+import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 
 /-!
 # Axiom guards: the one-loop analysis at zero coupling
@@ -6,11 +7,10 @@ import CoreLean.WilsonLoop.Core.ExactDecomposition
 `#guard_msgs` checks of `#print axioms` for the one-loop analysis of the coefficients at zero
 coupling (Supplement `S-sec:zero-coupling`): the exact decomposition of the one-loop factor of an
 average into the functionals of the levels (`S-sec:exact-decomposition`,
-`Core/ExactDecomposition.lean`).  The guards which record `sorryAx` are those of the exact
-decomposition, Supplement `S-prop:exact-decomposition` (`IsLinearGaugeSetting.log_oneLoopFactor`),
-which remains to be proved, and of the two parts of `S-cor:one-step`, which rest on it.  The guards
-are grouped by the module which declares the result; each fails the build if the list of axioms of
-the declaration changes.
+`Core/ExactDecomposition.lean`), with its proof (Supplement `S-prop:exact-decomposition`,
+`Core/ExactDecompositionProof.lean`) and the two parts of `S-cor:one-step`.  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of the
+declaration changes.
 -/
 
 /-! ### `Core.ExactDecomposition` -/
@@ -142,30 +142,12 @@ info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.levelFunctional_eq' depends on a
 #print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.levelFunctional_eq
 
 /--
-info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor
-
-/--
 info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.levelForm_levelForm' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.levelForm_levelForm
-
-/--
-info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor_step' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor_step
 
 /--
 info: 'CoreLean.WilsonLoop.seqComp' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -186,12 +168,6 @@ info: 'CoreLean.WilsonLoop.seqComp_succ' depends on axioms: [propext, Classical.
 #print axioms CoreLean.WilsonLoop.seqComp_succ
 
 /--
-info: 'CoreLean.WilsonLoop.sum_log_oneLoopFactor' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.sum_log_oneLoopFactor
-
-/--
 info: 'CoreLean.WilsonLoop.levelForm_levelForm' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -210,3 +186,151 @@ info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.P_comp_adjoint' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.P_comp_adjoint
+
+/--
+info: 'CoreLean.WilsonLoop.residualGauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.residualGauge
+
+/--
+info: 'CoreLean.WilsonLoop.residualGauge_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.residualGauge_apply
+
+/--
+info: 'CoreLean.WilsonLoop.range_residualGauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.range_residualGauge
+
+/--
+info: 'CoreLean.WilsonLoop.adjoint_comp_self_residualGauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.adjoint_comp_self_residualGauge
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.injective_residualGauge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.injective_residualGauge
+
+/-! ### `Core.ExactDecompositionProof` -/
+
+/--
+info: 'CoreLean.WilsonLoop.gaugeFixedForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaugeFixedForm
+
+/--
+info: 'CoreLean.WilsonLoop.inner_gaugeFixedForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.inner_gaugeFixedForm
+
+/--
+info: 'CoreLean.WilsonLoop.inner_gaugeFixedForm_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.inner_gaugeFixedForm_self
+
+/--
+info: 'CoreLean.WilsonLoop.isPositive_gaugeFixedForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isPositive_gaugeFixedForm
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.exists_orthogonalGauge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.exists_orthogonalGauge
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.inner_add_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.inner_add_apply
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.isLeast_inner_gaugeFixedForm_fibre' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.isLeast_inner_gaugeFixedForm_fibre
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.det_compress_ker_gaugeFixedForm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.det_compress_ker_gaugeFixedForm
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.det_gaugeFixedForm_eq_fibre' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.det_gaugeFixedForm_eq_fibre
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.inner_pos_of_mem_ker_inf_orthogonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.inner_pos_of_mem_ker_inf_orthogonal
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.isLeast_inner_gaugeFixedForm_orbit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.isLeast_inner_gaugeFixedForm_orbit
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.det_gaugeFixedForm_eq_orbit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.det_gaugeFixedForm_eq_orbit
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.det_compress_range_gaugeFixedForm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.det_compress_range_gaugeFixedForm
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor
+
+/--
+info: 'CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor_step
+
+/--
+info: 'CoreLean.WilsonLoop.sum_log_oneLoopFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_log_oneLoopFactor
