@@ -50,6 +50,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreOperatorCovariance
 import CoreLean.WilsonLoop.Proof.Axioms.CorePolarisation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreZeroCoupling
 import CoreLean.WilsonLoop.Proof.Axioms.CoreSymmetries
+import CoreLean.WilsonLoop.Proof.Axioms.CoreOperation
 
 /-!
 # Axioms used by the proof files

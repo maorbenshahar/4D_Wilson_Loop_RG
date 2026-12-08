@@ -43,6 +43,9 @@ sites.
   two, so that their points differ by at least `s` in that coordinate").
 * `CoreLean.WilsonLoop.CubeGrid.exists_dinf_le_one_of_touch`: conversely, two touching cubes
   contain sites at the distance at most `1`.
+* `CoreLean.WilsonLoop.DistGE.sdiff_union_sdiff`: two domains changed inside a set `X` keep a
+  separation which the old pair, the parts across the boundary of `X` and the new parts inside `X`
+  have.
 * `CoreLean.WilsonLoop.DistGE.compl_of_forall_distGE_mem`: if `Y` contains the sites at the
   distance `D` from `Xᶜ`, a set at the distance `D + e` from `Xᶜ` is at the distance `e` from
   `Yᶜ`.
@@ -169,6 +172,24 @@ theorem DistGE.compl_of_forall_distGE_mem [NeZero n] {X Y : Finset (Site n)} {e 
   have := h z hz y hy
   have := dinf_triangle z w y
   omega
+
+/-- **The separation of two modified domains**: if `Ω` and `Ω'` are changed inside a set `X` into
+`(Ω \ X) ∪ (X \ K)` and `(Ω' \ X) ∪ (X \ K')`, the new pair keeps a distance `D` which
+the old pair has, which separates `Ωᶜ \ X` from `X`, `K` from `Xᶜ`, and `K` from `K'ᶜ`. -/
+theorem DistGE.sdiff_union_sdiff [NeZero n] {Ω Ω' X K K' : Finset (Site n)}
+    (h₁ : DistGE D Ωᶜ Ω') (h₂ : DistGE D (Ωᶜ \ X) X) (h₃ : DistGE D K Xᶜ)
+    (h₄ : DistGE D K K'ᶜ) : DistGE D ((Ω \ X) ∪ (X \ K))ᶜ ((Ω' \ X) ∪ (X \ K')) := by
+  intro x hx y hy
+  simp only [mem_compl, mem_union, mem_sdiff, not_or, not_and, not_not] at hx
+  by_cases hxX : x ∈ X
+  · have hxK : x ∈ K := hx.2 hxX
+    rcases mem_union.1 hy with hy | hy
+    · exact h₃ x hxK y (mem_compl.2 (mem_sdiff.1 hy).2)
+    · exact h₄ x hxK y (mem_compl.2 (mem_sdiff.1 hy).2)
+  · have hxΩ' : x ∉ Ω := fun h ↦ hxX (hx.1 h)
+    rcases mem_union.1 hy with hy | hy
+    · exact h₁ x (mem_compl.2 hxΩ') y (mem_sdiff.1 hy).1
+    · exact h₂ x (mem_sdiff.2 ⟨mem_compl.2 hxΩ', hxX⟩) y (mem_sdiff.1 hy).1
 
 end Dist
 
