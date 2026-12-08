@@ -188,6 +188,42 @@ info: 'CoreLean.WilsonLoop.DistGE.compl_unionSites_shrink_inner' depends on axio
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DistGE.compl_unionSites_shrink_inner
 
+/--
+info: 'CoreLean.WilsonLoop.Cubes.InShortBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.InShortBox
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.inShortBox_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.inShortBox_box
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.InShortBox.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.InShortBox.mono
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.inShortBox_iff_isSmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.inShortBox_iff_isSmall
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.exists_unionSites_box_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.exists_unionSites_box_eq
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.inShortBox_unionSites_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.inShortBox_unionSites_box
+
 /-! ### `Core.ReducedRegions` -/
 
 /--
@@ -699,6 +735,12 @@ info: 'CoreLean.WilsonLoop.Label.RChoice.TreatsSmallOld.treated_subset' depends 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.RChoice.TreatsSmallOld.treated_subset
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.InCube.inShortBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.InCube.inShortBox
 
 /-! ### `Core.SuccessiveSequences` -/
 

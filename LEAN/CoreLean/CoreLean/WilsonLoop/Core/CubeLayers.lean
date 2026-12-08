@@ -15,6 +15,8 @@ fields uses (`def:treated-components`, `def:reduced-regions`, `lem:reduced-regio
 
 * `CoreLean.WilsonLoop.Cubes.IsBox`: a set of points of `(ℤ / m ℤ)⁴`, sites of the torus or cubes
   of a grid, is a product of four intervals (arcs of the circles).
+* `CoreLean.WilsonLoop.Cubes.InShortBox`: a set of points of `(ℤ / m ℤ)⁴` lies in a box whose
+  sides are shorter than `m`; it does not wrap around the torus.
 
 ## Main results
 
@@ -25,12 +27,13 @@ fields uses (`def:treated-components`, `def:reduced-regions`, `lem:reduced-regio
   meet an arc form an arc.
 * `CoreLean.WilsonLoop.CubeGrid.isBox_unionSites_iff`: a union of cubes is a product of intervals
   of sites iff it is a product of intervals of cubes; `exists_arc_blockIdx_mem_arc_iff`: the
-  points of the arcs of an arc form an arc.
+  points of the arcs of an arc form an arc; `exists_unionSites_box_eq`: the sites of a box of
+  cubes of side `s` form a box with `s` times longer sides.
 * `CoreLean.WilsonLoop.Cubes.IsBox.enlargeIter`, `Cubes.IsBox.shrink`, `Cubes.IsBox.cover`,
   `Cubes.IsBox.meet`: the enlargements, the inner part `X^{∼-1}`, and the cubes of a coarser grid
   which contain or meet a cube of a box are boxes.
 * `CoreLean.WilsonLoop.Cubes.isSmall_iff_exists_subset_box`: `Cubes.IsSmall w` is lying in a box
-  of side `w`.
+  of side `w`; `Cubes.inShortBox_iff_isSmall`: lying in a short box is `Cubes.IsSmall (m - 1)`.
 * `CoreLean.WilsonLoop.CubeGrid.distGE_unionSites_enlargeIter`,
   `CoreLean.WilsonLoop.CubeGrid.distGE_unionSites_shrink`: `r` layers of cubes of side `s`
   separate by the distance `r s`.
@@ -102,6 +105,21 @@ def IsBox (X : Finset (Fin 4 → ZMod m)) : Prop := ∃ c l, X = box c l
 
 theorem isBox_box (c : Fin 4 → ZMod m) (l : Fin 4 → ℕ) : IsBox (box c l) := ⟨c, l, rfl⟩
 
+/-- A set of points of `(ℤ / m ℤ)⁴` *lies in a short box*: it is contained in a box whose sides
+are shorter than `m`, so it does not wrap around the torus. -/
+def InShortBox (X : Finset (Fin 4 → ZMod m)) : Prop := ∃ c l, (∀ μ, l μ < m) ∧ X ⊆ box c l
+
+/-- A box with sides shorter than `m` lies in a short box. -/
+theorem inShortBox_box (c : Fin 4 → ZMod m) {l : Fin 4 → ℕ} (hl : ∀ μ, l μ < m) :
+    InShortBox (box c l) :=
+  ⟨c, l, hl, subset_rfl⟩
+
+/-- A subset of a set in a short box lies in a short box. -/
+theorem InShortBox.mono {X Y : Finset (Fin 4 → ZMod m)} (hY : InShortBox Y) (hXY : X ⊆ Y) :
+    InShortBox X := by
+  obtain ⟨c, l, hl, hY⟩ := hY
+  exact ⟨c, l, hl, hXY.trans hY⟩
+
 /-- The sides of a nonempty box inside a box lie in the sides of the larger box. -/
 theorem arc_subset_of_box_subset {c c' : Fin 4 → ZMod m} {l l' : Fin 4 → ℕ}
     (hne : (box c l).Nonempty) (h : box c l ⊆ box c' l') (μ : Fin 4) :
@@ -144,6 +162,17 @@ theorem isSmall_iff_exists_subset_box {X : Finset (Fin 4 → ZMod m)} {w : ℕ} 
     exact mem_arc.2 ((mem_arc.1 (mem_box.1 hc μ)).trans_le (h μ))
   · rintro ⟨c, hc⟩ μ
     exact arcLen_proj_le hc μ
+
+/-- **A set lies in a short box iff it lies in a box of side `m - 1`.** -/
+theorem inShortBox_iff_isSmall {X : Finset (Fin 4 → ZMod m)} :
+    InShortBox X ↔ IsSmall (m - 1) X := by
+  have hm := NeZero.pos m
+  constructor
+  · rintro ⟨c, l, hl, hX⟩ μ
+    exact (arcLen_proj_le hX μ).trans (Nat.le_sub_one_of_lt (hl μ))
+  · intro h
+    obtain ⟨c, hc⟩ := isSmall_iff_exists_subset_box.1 h
+    exact ⟨c, _, fun _ ↦ Nat.sub_one_lt hm.ne', hc⟩
 
 /-! ### Arcs by integer representatives, and their neighbourhoods -/
 
@@ -295,16 +324,17 @@ theorem image_blockIdx_arc {n m s : ℕ} [NeZero n] [NeZero m] (h : s * m = n) (
     exact ⟨blockIdx s m a, t + 1, ht⟩
 
 /-- **The points of the arcs of an arc form an arc**: the preimage under `blockIdx` of an arc of
-`ℤ / m ℤ` is the arc of `ℤ / n ℤ` of the points of these arcs of `s` points. -/
+`ℤ / m ℤ` of `t` points is an arc of `ℤ / n ℤ` of `s t` points, those of these arcs of `s`
+points. -/
 theorem exists_arc_blockIdx_mem_arc_iff {n m s : ℕ} [NeZero n] [NeZero m] (h : s * m = n)
     (hs : Odd s) (b : ZMod m) (t : ℕ) :
-    ∃ a l, ∀ v : ZMod n, blockIdx s m v ∈ Cubes.arc b t ↔ v ∈ Cubes.arc a l := by
+    ∃ a, ∀ v : ZMod n, blockIdx s m v ∈ Cubes.arc b t ↔ v ∈ Cubes.arc a (s * t) := by
   obtain ⟨k, hk⟩ := hs
   have hk' : (s - 1) / 2 = k := by omega
   have hctr (q : ℤ) : (blockCtr s (b + (q : ZMod m)) : ZMod n) =
       blockCtr s b + ((s * q : ℤ) : ZMod n) := by
     rw [blockCtr_add h, blockCtr_eq_intCast h (t := q) rfl]
-  refine ⟨(blockCtr s b : ZMod n) - (k : ZMod n), s * t, fun v ↦ ?_⟩
+  refine ⟨(blockCtr s b : ZMod n) - (k : ZMod n), fun v ↦ ?_⟩
   simp only [Cubes.mem_arc_iff_exists_int]
   constructor
   · rintro ⟨q, hq0, hqt, hq⟩
@@ -363,16 +393,29 @@ theorem isBox_of_isBox_unionSites {Y : Finset g.Idx} (h : Cubes.IsBox (g.unionSi
     rw [← hcube]
     exact mem_unionSites.1 hmem
 
+/-- **The sites of a box of cubes form a box** whose sides are `s` times longer, `s` the side of
+the cubes. -/
+theorem exists_unionSites_box_eq (b : g.Idx) (t : Fin 4 → ℕ) :
+    ∃ a, g.unionSites (Cubes.box b t) = Cubes.box a fun μ ↦ g.side * t μ := by
+  choose a hal using fun μ ↦
+    exists_arc_blockIdx_mem_arc_iff g.side_mul_num g.odd_side (b μ) (t μ)
+  refine ⟨a, ?_⟩
+  ext x
+  simp only [mem_unionSites, Cubes.mem_box]
+  exact forall_congr' fun μ ↦ hal μ (x μ)
+
 /-- The sites of a box of cubes form a product of intervals. -/
 theorem isBox_unionSites_of_isBox {Y : Finset g.Idx} (h : Cubes.IsBox Y) :
     Cubes.IsBox (g.unionSites Y) := by
   obtain ⟨b, t, rfl⟩ := h
-  choose a l hal using fun μ ↦
-    exists_arc_blockIdx_mem_arc_iff g.side_mul_num g.odd_side (b μ) (t μ)
-  refine ⟨a, l, ?_⟩
-  ext x
-  simp only [mem_unionSites, Cubes.mem_box]
-  exact forall_congr' fun μ ↦ hal μ (x μ)
+  obtain ⟨a, ha⟩ := exists_unionSites_box_eq b t
+  exact ha ▸ Cubes.isBox_box a _
+
+/-- The sites of a box of cubes with sides shorter than the torus lie in a short box. -/
+theorem inShortBox_unionSites_box (b : g.Idx) {t : Fin 4 → ℕ}
+    (ht : ∀ μ, g.side * t μ < n) : Cubes.InShortBox (g.unionSites (Cubes.box b t)) := by
+  obtain ⟨a, ha⟩ := exists_unionSites_box_eq b t
+  exact ha ▸ Cubes.inShortBox_box a ht
 
 /-- **A union of cubes is a product of intervals of sites iff it is a box of cubes.** -/
 theorem isBox_unionSites_iff {Y : Finset g.Idx} :

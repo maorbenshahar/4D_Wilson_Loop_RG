@@ -199,6 +199,13 @@ theorem InCube.mono {j w : ℕ} {A B : Finset (Site C.size)} (h : C.InCube j w B
   obtain ⟨hj, c, hc⟩ := h
   exact ⟨hj, c, hAB.trans hc⟩
 
+/-- A set in a cube of side `w M R_j a_j` shorter than the torus lies in a short box. -/
+theorem InCube.inShortBox {j w : ℕ} {A : Finset (Site C.size)} (h : C.InCube j w A)
+    (hw : w * (C.M * C.R j * C.L ^ j) < C.size) : InShortBox A := by
+  obtain ⟨hj, c, hc⟩ := h
+  refine (CubeGrid.inShortBox_unionSites_box c fun _ ↦ ?_).mono hc
+  rwa [C.r_side hj, mul_comm]
+
 /-- For a union of cubes of `𝗋_j`, lying in a cube of `w` cubes per side is `Cubes.IsSmall w`. -/
 theorem inCube_iff_isSmall {j w : ℕ} (hj : j ≤ C.k) {A : Finset (Site C.size)}
     (hA : (C.r j hj).IsUnion A) : C.InCube j w A ↔ IsSmall w ((C.r j hj).inner A) := by
