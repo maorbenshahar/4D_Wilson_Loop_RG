@@ -67,10 +67,10 @@ info: 'Module.Basis.posDef_reM_complexFormMatrix_sub' depends on axioms: [propex
 #print axioms Module.Basis.posDef_reM_complexFormMatrix_sub
 
 /--
-info: 'ProbabilityTheory.isOpen_setOf_isRePosDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'ContinuousLinearMap.isOpen_setOf_isRePosDef' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms ProbabilityTheory.isOpen_setOf_isRePosDef
+#print axioms ContinuousLinearMap.isOpen_setOf_isRePosDef
 
 /--
 info: 'ProbabilityTheory.complexGaussianRoot_eq_root' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -121,18 +121,6 @@ info: 'ProbabilityTheory.differentiableOn_complexGaussianRoot' depends on axioms
 -/
 #guard_msgs in
 #print axioms ProbabilityTheory.differentiableOn_complexGaussianRoot
-
-/--
-info: 'ProbabilityTheory.complexGaussianRoot_pos_of_real' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms ProbabilityTheory.complexGaussianRoot_pos_of_real
-
-/--
-info: 'ProbabilityTheory.exists_mem_complexGaussianForms_of_real' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms ProbabilityTheory.exists_mem_complexGaussianForms_of_real
 
 /--
 info: 'ProbabilityTheory.complexGaussianRoot_unique' depends on axioms: [propext, Classical.choice, Quot.sound]

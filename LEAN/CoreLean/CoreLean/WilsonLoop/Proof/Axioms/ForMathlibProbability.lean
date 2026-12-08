@@ -106,6 +106,116 @@ info: 'ProbabilityTheory.complexGaussianIntegral_eq_integral_gaussianOfForm' dep
 #guard_msgs in
 #print axioms ProbabilityTheory.complexGaussianIntegral_eq_integral_gaussianOfForm
 
+/--
+info: 'ContinuousLinearMap.IsSymmForm.bilinearComp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsSymmForm.bilinearComp
+
+/--
+info: 'ContinuousLinearMap.IsRePosDef.bilinearComp_of_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsRePosDef.bilinearComp_of_injective
+
+/--
+info: 'ContinuousLinearMap.complexInvForm_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.complexInvForm_smul
+
+/--
+info: 'ContinuousLinearMap.complexInvForm_ofReal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.complexInvForm_ofReal_eq
+
+/--
+info: 'ContinuousLinearMap.continuous_complexInvForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.continuous_complexInvForm
+
+/--
+info: 'QuadraticMap.complexForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.complexForm
+
+/--
+info: 'QuadraticMap.complexForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.complexForm_apply
+
+/--
+info: 'QuadraticMap.complexForm_apply_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.complexForm_apply_self
+
+/--
+info: 'QuadraticMap.isSymmForm_complexForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.isSymmForm_complexForm
+
+/--
+info: 'QuadraticMap.PosDef.isRePosDef_complexForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.isRePosDef_complexForm
+
+/--
+info: 'QuadraticMap.complexForm_bilinearComp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.complexForm_bilinearComp
+
+/--
+info: 'ProbabilityTheory.bilinearComp_mem_complexGaussianForms' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.bilinearComp_mem_complexGaussianForms
+
+/--
+info: 'QuadraticMap.PosDef.complexForm_mem_complexGaussianForms' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.complexForm_mem_complexGaussianForms
+
+/--
+info: 'ProbabilityTheory.integral_cexp_smul_eq_inv_smul_complexGaussianIntegral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.integral_cexp_smul_eq_inv_smul_complexGaussianIntegral
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_pos_of_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_pos_of_real
+
+/--
+info: 'QuadraticMap.complexForm_apply_eq_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.complexForm_apply_eq_comp
+
+/--
+info: 'QuadraticMap.PosDef.complexInvForm_complexForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.complexInvForm_complexForm
+
+/--
+info: 'QuadraticMap.complexForm_bilinearComp_flip_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.complexForm_bilinearComp_flip_apply
+
 /-! ### `ForMathlib.Probability.GaussianForm` -/
 
 /--
@@ -161,3 +271,11 @@ info: 'ProbabilityTheory.map_gaussianOfForm' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms ProbabilityTheory.map_gaussianOfForm
+
+/--
+info: 'ProbabilityTheory.integral_exp_associated_smul_gaussianOfForm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.integral_exp_associated_smul_gaussianOfForm

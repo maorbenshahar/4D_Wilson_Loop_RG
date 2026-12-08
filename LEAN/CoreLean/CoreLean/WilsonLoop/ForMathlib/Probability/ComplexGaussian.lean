@@ -29,19 +29,30 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
 * `ProbabilityTheory.complexGaussianRoot μ Q`: the root `det(Q/2π)^{1/2}`, defined as the inverse
   of `∫ e^{-Q(A, A)/2} dμ(A)`.
 * `ProbabilityTheory.complexGaussianIntegral μ Q f`: the integral `∫ f dν_Q`.
+* `QuadraticMap.complexForm M`: the complex form `M^c` of a real quadratic form `M`, its polar
+  form `QuadraticMap.associatedCLM M` with values in `ℂ`.
 
 ## Main statements
 
 * `ContinuousLinearMap.injective_complexDualMap`, `isInvertible_complexDualMap`: **every
   `Q ∈ 𝒬` is invertible** (`lem:complex-gaussian`(i), the first step of its proof).
 * `ContinuousLinearMap.complexInvForm_eq`: `⟨v, Q⁻¹ v⟩ = v^c(w)` for any `w` with
-  `Q^c(·, w) = v`.
+  `Q^c(·, w) = v`; `complexInvForm_smul`: it is quadratic, `⟨cv, Q⁻¹ cv⟩ = c² ⟨v, Q⁻¹ v⟩`;
+  `complexInvForm_ofReal_eq`: at a real functional `ℓ` with `Q(·, w) = ℓ`, it is `ℓ(w)`;
+  `QuadraticMap.PosDef.complexInvForm_complexForm`: for the complex form of a positive definite
+  `M`, it is the real inverse form `⟨ℓ, M⁻¹ℓ⟩` (`QuadraticMap.invBilinDual`).
+* `ContinuousLinearMap.IsSymmForm.bilinearComp`, `IsRePosDef.bilinearComp_of_injective`,
+  `ProbabilityTheory.bilinearComp_mem_complexGaussianForms`: **the restriction of a form of `𝒬` to a
+  subspace** belongs to `𝒬`; `QuadraticMap.PosDef.complexForm_mem_complexGaussianForms`: **the
+  complex form of a positive definite real form** belongs to `𝒬`.
 * `ProbabilityTheory.convex_complexGaussianForms`: `𝒬` is convex.
 * `ProbabilityTheory.complexGaussianIntegral_addHaar_eq`: **`ν_Q` does not depend on the additive
   Haar measure `μ`**; `complexGaussianRoot_smul_measure`: the root scales inversely to `μ`.
 * `ProbabilityTheory.complexGaussianIntegral_eq_integral_gaussianOfForm`: **at a real form `Q`,
-  `ν_Q` is the Gaussian measure `gaussianOfForm`**; `complexGaussianRoot_of_real`: the root is then
-  the real number `(∫ e^{-Q(A, A)/2} dμ(A))⁻¹`.
+  `ν_Q` is the Gaussian measure `gaussianOfForm`**; `complexGaussianRoot_of_real`,
+  `complexGaussianRoot_pos_of_real`: the root is then the positive real number
+  `(∫ e^{-Q(A, A)/2} dμ(A))⁻¹`.  A real form is written `Q(A, A) = M(A)` with a real quadratic
+  form `M`, for instance `Q = M^c`.
 
 ## Implementation notes
 
@@ -101,9 +112,23 @@ theorem IsRePosDef.re_nonneg {Q : E →L[ℝ] E →L[ℝ] ℂ} (hQ : Q.IsRePosDe
   · exact (hQ x hx).le
 
 /-- The symmetric forms are convex (a subspace). -/
-theorem convex_setOf_isSymmForm :
-    Convex ℝ {Q : E →L[ℝ] E →L[ℝ] ℂ | Q.IsSymmForm} :=
+theorem convex_setOf_isSymmForm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] :
+    Convex ℝ {Q : E →L[ℝ] E →L[ℝ] F | Q.IsSymmForm} :=
   fun Q hQ Q' hQ' _ _ _ _ _ ↦ fun x y ↦ by simp [hQ x y, hQ' x y]
+
+/-- **The restriction of a symmetric form** along a linear map `f`, `(x, y) ↦ Q(f x, f y)`, is
+symmetric. -/
+theorem IsSymmForm.bilinearComp {F E' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] {Q : E →L[ℝ] E →L[ℝ] F} (hQ : Q.IsSymmForm)
+    (f : E' →L[ℝ] E) : (Q.bilinearComp f f).IsSymmForm :=
+  fun x y ↦ hQ (f x) (f y)
+
+/-- **The restriction of a form with positive definite real part** along an injective linear map
+`f`, for instance to a subspace, has positive definite real part. -/
+theorem IsRePosDef.bilinearComp_of_injective {E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] {Q : E →L[ℝ] E →L[ℝ] ℂ} (hQ : Q.IsRePosDef) {f : E' →L[ℝ] E}
+    (hf : Function.Injective f) : (Q.bilinearComp f f).IsRePosDef :=
+  fun x hx ↦ hQ (f x) ((map_ne_zero_iff f hf).2 hx)
 
 /-- The forms with positive definite real part are convex. -/
 theorem convex_setOf_isRePosDef : Convex ℝ {Q : E →L[ℝ] E →L[ℝ] ℂ | Q.IsRePosDef} := by
@@ -189,7 +214,107 @@ theorem complexInvForm_complexDualMap [FiniteDimensional ℝ E] {Q : E →L[ℝ]
 theorem complexInvForm_zero (Q : E →L[ℝ] E →L[ℝ] ℂ) : Q.complexInvForm 0 = 0 := by
   simp [complexInvForm]
 
+/-- **The inverse form is quadratic**: `⟨c v, Q⁻¹ (c v)⟩ = c² ⟨v, Q⁻¹ v⟩` for `c ∈ ℂ`.  If
+`Q^c(·, w) = v`, `w = w₁ + i w₂`, then `Q^c(·, c w) = c v`, `c w = (a w₁ - b w₂) + i (a w₂ + b w₁)`
+for `c = a + i b`. -/
+theorem complexInvForm_smul [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ] ℂ} (hs : Q.IsSymmForm)
+    (hp : Q.IsRePosDef) (c : ℂ) (v : E →L[ℝ] ℂ) :
+    Q.complexInvForm (c • v) = c ^ 2 * Q.complexInvForm v := by
+  set w := Q.complexDualMap.inverse v
+  have hw : Q.complexDualMap w = v :=
+    (((isInvertible_complexDualMap hs hp).inverse_apply_eq).1 rfl).symm
+  have hc : c = c.re + c.im * I := (Complex.re_add_im c).symm
+  have hcw : Q.complexDualMap (c.re • w.1 - c.im • w.2, c.re • w.2 + c.im • w.1) = c • v := by
+    ext x
+    have := congrArg (fun f : E →L[ℝ] ℂ ↦ f x) hw
+    simp only [complexDualMap_apply] at this
+    simp only [complexDualMap_apply, map_sub, map_add, map_smul, smul_apply, ← this,
+      Complex.real_smul, smul_eq_mul]
+    linear_combination (-(c.im : ℂ) * Q x w.2) * I_sq - (Q x w.1 + I * Q x w.2) * hc
+  rw [complexInvForm_eq hs hp hcw, complexInvForm_eq hs hp hw]
+  simp only [smul_apply, map_sub, map_add, map_smul, Complex.real_smul, smul_eq_mul]
+  linear_combination (-c * c.im * v w.2) * I_sq - c * (v w.1 + I * v w.2) * hc
+
+/-- **The inverse form of a real form at a real functional**: if `Q(x, w) = ℓ(x)` for all `x`,
+with real values `ℓ`, then `⟨ℓ, Q⁻¹ ℓ⟩ = ℓ(w)`. -/
+theorem complexInvForm_ofReal_eq [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hs : Q.IsSymmForm) (hp : Q.IsRePosDef) {ℓ : E →L[ℝ] ℝ} {w : E}
+    (hw : ∀ x, Q x w = ℓ x) : Q.complexInvForm (ofRealCLM ∘L ℓ) = ℓ w :=
+  (complexInvForm_eq hs hp (w := (w, 0)) (ext fun x ↦ by simp [hw])).trans (by simp)
+
+/-- The inverse form is continuous in the functional. -/
+theorem continuous_complexInvForm (Q : E →L[ℝ] E →L[ℝ] ℂ) : Continuous Q.complexInvForm := by
+  unfold complexInvForm
+  fun_prop
+
 end ContinuousLinearMap
+
+/-! ### The complex form of a real quadratic form -/
+
+namespace QuadraticMap
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **The complex form of a real quadratic form** `M`: its polar form
+`(x, y) ↦ (M(x + y) - M x - M y)/2` (`QuadraticMap.associatedCLM`), with values in `ℂ`.  For `M`
+positive definite it belongs to the set `𝒬` of the Core
+(`PosDef.complexForm_mem_complexGaussianForms`), and it is the form `Γ` of a real Gaussian measure
+`μ_{Γ⁻¹}` (`lem:gaussian-conditioning`). -/
+def complexForm (M : QuadraticForm ℝ E) : E →L[ℝ] E →L[ℝ] ℂ :=
+  ContinuousLinearMap.compL ℝ E ℝ ℂ ofRealCLM ∘L M.associatedCLM
+
+/-- The values of `complexForm`: the polar form. -/
+@[simp]
+theorem complexForm_apply (M : QuadraticForm ℝ E) (x y : E) :
+    M.complexForm x y = (associated M x y : ℂ) :=
+  rfl
+
+/-- The functional `M^c(x, ·)` is the real functional `M(x, ·)`, with values in `ℂ`. -/
+theorem complexForm_apply_eq_comp (M : QuadraticForm ℝ E) (x : E) :
+    M.complexForm x = ofRealCLM ∘L M.associatedCLM x :=
+  rfl
+
+/-- On the diagonal the complex form of `M` is `M`. -/
+theorem complexForm_apply_self (M : QuadraticForm ℝ E) (x : E) : M.complexForm x x = M x := by
+  rw [complexForm_apply, associated_eq_self_apply]
+
+/-- The complex form of a real quadratic form is symmetric. -/
+theorem isSymmForm_complexForm (M : QuadraticForm ℝ E) : M.complexForm.IsSymmForm := fun x y ↦ by
+  simp [associated_isSymm ℝ M x y]
+
+/-- The complex form of a positive definite form has positive definite real part. -/
+theorem PosDef.isRePosDef_complexForm {M : QuadraticForm ℝ E} (hM : M.PosDef) :
+    M.complexForm.IsRePosDef := fun x hx ↦ by
+  simpa only [complexForm_apply_self, Complex.ofReal_re] using hM x hx
+
+/-- **The inverse form of the complex form at a real functional** is the real inverse form:
+`⟨ℓ, (M^c)⁻¹ℓ⟩ = ⟨ℓ, M⁻¹ℓ⟩` (`QuadraticMap.invBilinDual`), for `M` positive definite. -/
+theorem PosDef.complexInvForm_complexForm {M : QuadraticForm ℝ E} (hM : M.PosDef)
+    (ℓ : StrongDual ℝ E) :
+    M.complexForm.complexInvForm (ofRealCLM ∘L ℓ) = M.invBilinDual ℓ ℓ := by
+  rw [ContinuousLinearMap.complexInvForm_ofReal_eq M.isSymmForm_complexForm
+    hM.isRePosDef_complexForm (w := M.associatedInv ℓ) fun x ↦ ?_, invBilinDual_apply]
+  rw [complexForm_apply, associated_isSymm ℝ M x,
+    associated_associatedInv hM.nondegenerate_associated]
+
+/-- **The restriction of the complex form** along a linear map `f` is the complex form of the
+restricted quadratic form `M ∘ f`. -/
+theorem complexForm_bilinearComp {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    [FiniteDimensional ℝ E'] (M : QuadraticForm ℝ E) (f : E' →L[ℝ] E) :
+    M.complexForm.bilinearComp f f = (M.comp (f : E' →ₗ[ℝ] E)).complexForm := by
+  ext x y
+  simp [associated_comp]
+
+/-- **An off-diagonal block of the complex form** at a vector is a real functional:
+`M^c(f ·, g y) = M(g y, f ·)`. -/
+theorem complexForm_bilinearComp_flip_apply {E' E'' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [NormedAddCommGroup E''] [NormedSpace ℝ E''] (M : QuadraticForm ℝ E)
+    (f : E' →L[ℝ] E) (g : E'' →L[ℝ] E) (y : E'') :
+    (M.complexForm.bilinearComp f g).flip y = ofRealCLM ∘L (M.associatedCLM (g y) ∘L f) := by
+  ext x
+  simp [associated_isSymm ℝ M (f x)]
+
+end QuadraticMap
 
 namespace ProbabilityTheory
 
@@ -213,6 +338,19 @@ theorem mem_complexGaussianForms {Q : E →L[ℝ] E →L[ℝ] ℂ} :
 /-- **`𝒬` is convex** (`lem:complex-gaussian`(i)). -/
 theorem convex_complexGaussianForms : Convex ℝ (complexGaussianForms E) :=
   convex_setOf_isSymmForm.inter convex_setOf_isRePosDef
+
+/-- **The restriction of a form of `𝒬`** along an injective linear map, for instance to a
+subspace, belongs to `𝒬`. -/
+theorem bilinearComp_mem_complexGaussianForms {E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] {Q : E →L[ℝ] E →L[ℝ] ℂ} (hQ : Q ∈ complexGaussianForms E)
+    {f : E' →L[ℝ] E} (hf : Function.Injective f) :
+    Q.bilinearComp f f ∈ complexGaussianForms E' :=
+  ⟨hQ.1.bilinearComp f, hQ.2.bilinearComp_of_injective hf⟩
+
+/-- **A positive definite real form belongs to `𝒬`**, as its complex form. -/
+theorem _root_.QuadraticMap.PosDef.complexForm_mem_complexGaussianForms [FiniteDimensional ℝ E]
+    {M : QuadraticForm ℝ E} (hM : M.PosDef) : M.complexForm ∈ complexGaussianForms E :=
+  ⟨M.isSymmForm_complexForm, hM.isRePosDef_complexForm⟩
 
 /-- The integrand `e^{-Q(A, A)/2}` at a form with real values `Q(A, A) = M(A)`. -/
 theorem cexp_neg_apply_self_div_two_of_real {Q : E →L[ℝ] E →L[ℝ] ℂ} {M : QuadraticForm ℝ E}
@@ -291,6 +429,23 @@ theorem complexGaussianIntegral_eq_integral_tilted {Q : E →L[ℝ] E →L[ℝ] 
   simp_rw [complexGaussianIntegral, complexGaussianRoot_of_real μ hQM, integral_tilted,
     cexp_neg_apply_self_div_two_of_real hQM, Complex.coe_smul, div_eq_inv_mul, mul_smul,
     integral_smul]
+
+/-- **The integral of the Gaussian density** in terms of `ν_Q`:
+`∫ e^{-Q(A, A)/2} f(A) dμ(A) = det(Q/2π)^{-1/2} ∫ f dν_Q`, where the root does not vanish. -/
+theorem integral_cexp_smul_eq_inv_smul_complexGaussianIntegral {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hQ : complexGaussianRoot μ Q ≠ 0) (f : E → F) :
+    ∫ x, cexp (-Q x x / 2) • f x ∂μ =
+      (complexGaussianRoot μ Q)⁻¹ • complexGaussianIntegral μ Q f := by
+  rw [complexGaussianIntegral, smul_smul, inv_mul_cancel₀ hQ, one_smul]
+
+/-- **The root is positive at a real positive definite form** `Q(A, A) = M(A)`, for an additive
+Haar measure (`lem:complex-gaussian`). -/
+theorem complexGaussianRoot_pos_of_real [BorelSpace E] [FiniteDimensional ℝ E]
+    [μ.IsAddHaarMeasure]
+    {Q : E →L[ℝ] E →L[ℝ] ℂ} {M : QuadraticForm ℝ E} (hM : M.PosDef) (hQM : ∀ x, Q x x = M x) :
+    ∃ s : ℝ, 0 < s ∧ complexGaussianRoot μ Q = s :=
+  ⟨_, inv_pos.2 (integral_exp_pos (integrable_exp_neg_half_of_posDef hM μ)),
+    complexGaussianRoot_of_real μ hQM⟩
 
 end Integral
 

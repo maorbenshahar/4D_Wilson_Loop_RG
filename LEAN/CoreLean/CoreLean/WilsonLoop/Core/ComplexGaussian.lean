@@ -30,9 +30,10 @@ in `CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`).
 * `lem:complex-gaussian`(i): `complexGaussianIntegral_cexp_neg` (`eq:complex-gaussian`,
   `∫ e^{-⟨A, v⟩} dν_Q = e^{⟨v, Q⁻¹v⟩/2}`) and `complexGaussianIntegral_one` (`ν_Q(E) = 1`);
   `complexGaussianRoot_sq_mul`, `complexGaussianRoot_sq` (the root squares to `det(Q/2π)`);
-  `isOpen_setOf_isRePosDef`, `differentiableOn_complexGaussianRoot` (the root is holomorphic on an
-  open set containing `𝒬`); `complexGaussianRoot_ne_zero`, `complexGaussianRoot_pos_of_real`;
-  `complexGaussianRoot_unique` (it is the continuous root positive at the real `Q`).  The
+  `ContinuousLinearMap.isOpen_setOf_isRePosDef`, `differentiableOn_complexGaussianRoot` (the root
+  is holomorphic on an open set containing `𝒬`); `complexGaussianRoot_ne_zero`,
+  `complexGaussianRoot_unique` (it is the continuous root positive at the real `Q`, with
+  `complexGaussianRoot_pos_of_real` of the ForMathlib file).  The
   invertibility of `Q` is `ContinuousLinearMap.isInvertible_complexDualMap`.
 * `lem:complex-gaussian`(ii): `integrable_cexp_neg_half_sub_smul` and `complexGaussian_bound`
   (`eq:complex-gaussian-bound`).
@@ -133,7 +134,7 @@ theorem complexFormMatrix_mem_U0 {Q : E →L[ℝ] E →L[ℝ] ℂ} (hQ : Q.IsReP
 
 end Module.Basis
 
-namespace ProbabilityTheory
+namespace ContinuousLinearMap
 
 /-- **The forms whose real part is positive definite form an open set**; so `𝒬` is open in the
 symmetric forms (`lem:complex-gaussian`(i)). -/
@@ -141,9 +142,7 @@ theorem isOpen_setOf_isRePosDef [FiniteDimensional ℝ E] :
     IsOpen {Q : E →L[ℝ] E →L[ℝ] ℂ | Q.IsRePosDef} := by
   classical
   set b := Module.finBasis ℝ E
-  have hf : Continuous fun Q : E →L[ℝ] E →L[ℝ] ℂ ↦ (b.complexFormCoordsL (Q, 0)).1 := by
-    fun_prop
-  convert isOpen_U0.preimage hf using 1
+  convert isOpen_U0.preimage b.complexFormMatrixL.continuous using 1
   ext Q
   refine ⟨b.complexFormMatrix_mem_U0, fun ⟨q, hq, h⟩ x hx ↦ ?_⟩
   obtain ⟨i, hi⟩ := Function.ne_iff.1 ((LinearEquiv.map_ne_zero_iff b.equivFun).2 hx)
@@ -153,6 +152,10 @@ theorem isOpen_setOf_isRePosDef [FiniteDimensional ℝ E] :
   have := (h (b.equivFun x)).trans_eq (congrArg Complex.re
     ((b.qf_complexFormMatrix Q _).trans (by rw [LinearEquiv.symm_apply_apply])))
   nlinarith
+
+end ContinuousLinearMap
+
+namespace ProbabilityTheory
 
 /-! ### The bridge to upstream's matrix forms -/
 
@@ -271,61 +274,33 @@ theorem differentiableOn_complexGaussianRoot :
     DifferentiableOn ℂ (complexGaussianRoot μ) {Q : E →L[ℝ] E →L[ℝ] ℂ | Q.IsRePosDef} := by
   classical
   set b := Module.finBasis ℝ E
-  set L : (E →L[ℝ] E →L[ℝ] ℂ) →L[ℂ] (Fin _ → Fin _ → ℂ) :=
-    ContinuousLinearMap.fst ℂ _ _ ∘L b.complexFormCoordsL ∘L ContinuousLinearMap.inl ℂ _ _
-  have hL : Set.MapsTo L {Q : E →L[ℝ] E →L[ℝ] ℂ | Q.IsRePosDef} U0 :=
+  have hL : Set.MapsTo b.complexFormMatrixL {Q : E →L[ℝ] E →L[ℝ] ℂ | Q.IsRePosDef} U0 :=
     fun _ hQ ↦ b.complexFormMatrix_mem_U0 hQ
-  have h := (root_holo (ι := Fin (Module.finrank ℝ E))).comp L.differentiableOn hL
+  have h := (root_holo (ι := Fin (Module.finrank ℝ E))).comp b.complexFormMatrixL.differentiableOn
+    hL
   refine (h.const_mul (μ.real (parallelepiped b) : ℂ)⁻¹).congr fun Q _ ↦ ?_
   exact complexGaussianRoot_eq_root μ b Q
 
-/-- **The root is positive at the real forms of `𝒬`** (`lem:complex-gaussian`(i)). -/
-theorem complexGaussianRoot_pos_of_real {Q : E →L[ℝ] E →L[ℝ] ℂ}
-    (hQ : Q ∈ complexGaussianForms E) (hre : ∀ x, (Q x x).im = 0) :
-    ∃ s : ℝ, 0 < s ∧ complexGaussianRoot μ Q = s := by
-  have hQx : ∀ x, cexp (-Q x x / 2) = (Real.exp (-(Q x x).re / 2) : ℂ) := fun x ↦ by
-    rw [Complex.ofReal_exp]
-    congr 1
-    apply Complex.ext <;> simp [hre x]
-  have hne := complexGaussianRoot_ne_zero μ hQ.2
-  simp_rw [complexGaussianRoot, hQx, integral_complex_ofReal] at hne ⊢
-  refine ⟨_, inv_pos.2 (lt_of_le_of_ne (integral_nonneg fun x ↦ (Real.exp_pos _).le) ?_),
-    (Complex.ofReal_inv _).symm⟩
-  exact fun h ↦ hne (by rw [← h, Complex.ofReal_zero, _root_.inv_zero])
-
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- **`𝒬` has a real point**: the form `(x, y) ↦ Σᵢ xᵢ yᵢ` in the coordinates of a basis. -/
-theorem exists_mem_complexGaussianForms_of_real :
-    ∃ Q ∈ complexGaussianForms E, ∀ x, (Q x x).im = 0 := by
-  classical
-  set b := Module.finBasis ℝ E
-  set Q₀ : E →L[ℝ] E →L[ℝ] ℂ := b.complexFormOfMatrixL (1 : Matrix _ _ ℂ)
-  have hQ₀ : ∀ x y, Q₀ x y = ((∑ i, b.equivFun x i * b.equivFun y i : ℝ) : ℂ) := fun x y ↦
-    (b.complexFormOfMatrixL_apply_apply _ x y).trans (by simp [Matrix.one_apply])
-  refine ⟨Q₀, ⟨fun x y ↦ by simp only [hQ₀, mul_comm], fun x hx ↦ ?_⟩, fun x ↦ by simp [hQ₀]⟩
-  obtain ⟨i, hi⟩ := Function.ne_iff.1 ((LinearEquiv.map_ne_zero_iff b.equivFun).2 hx)
-  have hi' : b.equivFun x i ≠ 0 := hi
-  rw [hQ₀, Complex.ofReal_re]
-  exact Finset.sum_pos' (fun j _ ↦ mul_self_nonneg _) ⟨i, Finset.mem_univ i, mul_self_pos.2 hi'⟩
-
 /-- **The root is the continuous root of `det(Q/2π)` on `𝒬` which is positive at the real `Q`**
 (`lem:complex-gaussian`, the Core's definition of `det(Q/2π)^{1/2}`): a function `r` continuous on
-`𝒬` with `r(Q)² = det(Q/2π)` (`complexGaussianRoot_sq`) which is positive at the real `Q ∈ 𝒬` is
-`complexGaussianRoot`.  `𝒬` is convex, hence connected, and both are continuous roots of the same
-function without zeros (`IsPreconnected.eq_of_sq_eq`; upstream's
-`CoreLean.ComplexGauss.root_unique` is the same argument for matrices). -/
+`𝒬` with `r(Q)² = det(Q/2π)` (`complexGaussianRoot_sq`) which is positive at the real forms of `𝒬`,
+the complex forms `M^c` of the positive definite quadratic forms `M`, is `complexGaussianRoot`.
+`𝒬` is convex, hence connected, and both are continuous roots of the same function without zeros
+(`IsPreconnected.eq_of_sq_eq`; upstream's `CoreLean.ComplexGauss.root_unique` is the same argument
+for matrices). -/
 theorem complexGaussianRoot_unique {r : (E →L[ℝ] E →L[ℝ] ℂ) → ℂ}
     (hr : ContinuousOn r (complexGaussianForms E))
     (hsq : ∀ Q ∈ complexGaussianForms E, r Q ^ 2 = complexGaussianRoot μ Q ^ 2)
-    (hpos : ∀ Q ∈ complexGaussianForms E, (∀ x, (Q x x).im = 0) → ∃ s : ℝ, 0 < s ∧ r Q = s) :
+    (hpos : ∀ M : QuadraticForm ℝ E, M.PosDef → ∃ s : ℝ, 0 < s ∧ r M.complexForm = s) :
     Set.EqOn r (complexGaussianRoot μ) (complexGaussianForms E) := by
-  obtain ⟨Q₀, hQ₀, hre⟩ := exists_mem_complexGaussianForms_of_real (E := E)
+  obtain ⟨M, hM⟩ := QuadraticForm.exists_posDef (K := ℝ) (V := E)
   refine convex_complexGaussianForms.isPreconnected.eq_of_sq_eq hr
     ((differentiableOn_complexGaussianRoot μ).continuousOn.mono fun Q hQ ↦ hQ.2)
-    (fun Q hQ ↦ hsq Q hQ) (fun hQ ↦ complexGaussianRoot_ne_zero μ hQ.2) hQ₀ ?_
-  obtain ⟨s, hs, hrs⟩ := hpos Q₀ hQ₀ hre
-  obtain ⟨s', hs', hrs'⟩ := complexGaussianRoot_pos_of_real μ hQ₀ hre
-  have h := hsq Q₀ hQ₀
+    (fun Q hQ ↦ hsq Q hQ) (fun hQ ↦ complexGaussianRoot_ne_zero μ hQ.2)
+    hM.complexForm_mem_complexGaussianForms ?_
+  obtain ⟨s, hs, hrs⟩ := hpos M hM
+  obtain ⟨s', hs', hrs'⟩ := complexGaussianRoot_pos_of_real μ hM M.complexForm_apply_self
+  have h := hsq _ hM.complexForm_mem_complexGaussianForms
   rw [hrs, hrs'] at h ⊢
   exact congrArg _ ((sq_eq_sq₀ hs.le hs'.le).1 (by exact_mod_cast h))
 

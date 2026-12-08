@@ -777,6 +777,12 @@ info: 'QuadraticForm.apply_eq_dotProduct_toMatrix' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms QuadraticForm.apply_eq_dotProduct_toMatrix
 
+/--
+info: 'QuadraticForm.exists_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticForm.exists_posDef
+
 /-! ### `ForMathlib.LinearAlgebra.Trace` -/
 
 /--

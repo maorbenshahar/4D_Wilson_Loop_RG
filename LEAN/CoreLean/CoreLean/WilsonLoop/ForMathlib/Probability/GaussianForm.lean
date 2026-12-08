@@ -33,8 +33,10 @@ of a positive definite form.
   `e^{-Q/2} / ∫⁻ e^{-Q/2}` with respect to any of them.
 * `ProbabilityTheory.map_gaussianOfForm`: the image of `μ_Q` under a linear equivalence `e` is
   `μ_{Q ∘ e⁻¹}`.
-* `ProbabilityTheory.integral_exp_associated_gaussianOfForm`: the exponential moments,
-  `∫ e^{Q(x, w)} dμ_Q(x) = e^{Q(w)/2}`, `Q(x, w)` the polar form.
+* `ProbabilityTheory.integral_exp_associated_smul_gaussianOfForm`: tilting `μ_Q` by `e^{Q(·, w)}`
+  translates it by `w`, `∫ e^{Q(x, w)} g(x) dμ_Q(x) = e^{Q(w)/2} ∫ g(x + w) dμ_Q(x)`, `Q(x, w)`
+  the polar form; `ProbabilityTheory.integral_exp_associated_gaussianOfForm`: the exponential
+  moments, `∫ e^{Q(x, w)} dμ_Q(x) = e^{Q(w)/2}`.
 * `ProbabilityTheory.integral_gaussianOfForm`: `∫ g dμ_Q = ∫ Z⁻¹ e^{-Q/2} g dx`.
 
 ## Implementation notes
@@ -150,24 +152,36 @@ theorem isProbabilityMeasure_gaussianOfForm [FiniteDimensional ℝ E] {Q : Quadr
     IsProbabilityMeasure (gaussianOfForm Q) :=
   isProbabilityMeasure_tilted (integrable_exp_neg_half_of_posDef hQ volume)
 
-/-- **The exponential moments of `μ_Q`**: `∫ e^{Q(x, w)} dμ_Q(x) = e^{Q(w)/2}` for `Q` positive
-definite, `Q(x, w)` its polar form (`QuadraticMap.associated`).  By completing the square,
+/-- **Tilting `μ_Q` by the exponential of a linear functional translates it**:
+`∫ e^{Q(x, w)} g(x) dμ_Q(x) = e^{Q(w)/2} ∫ g(x + w) dμ_Q(x)`, `Q(x, w)` the polar form
+(`QuadraticMap.associated`).  By completing the square,
 `e^{Q(x, w)} e^{-Q(x)/2} = e^{Q(w)/2} e^{-Q(x - w)/2}`, and the Haar measure is translation
-invariant. -/
-theorem integral_exp_associated_gaussianOfForm [FiniteDimensional ℝ E] {Q : QuadraticForm ℝ E}
-    (hQ : Q.PosDef) (w : E) :
-    ∫ x, Real.exp (QuadraticMap.associated Q x w) ∂gaussianOfForm Q = Real.exp (Q w / 2) := by
-  have hshift : ∀ x, Real.exp (-Q x / 2) * Real.exp (QuadraticMap.associated Q x w) =
-      Real.exp (Q w / 2) * Real.exp (-Q (x - w) / 2) := fun x ↦ by
-    rw [← Real.exp_add, ← Real.exp_add]
-    congr 1
+invariant.  No hypothesis on `Q` or `g`: when an integral does not exist, both sides vanish. -/
+theorem integral_exp_associated_smul_gaussianOfForm [FiniteDimensional ℝ E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (Q : QuadraticForm ℝ E) (w : E) (g : E → F) :
+    ∫ x, Real.exp (QuadraticMap.associated Q x w) • g x ∂gaussianOfForm Q =
+      Real.exp (Q w / 2) • ∫ x, g (x + w) ∂gaussianOfForm Q := by
+  rw [integral_gaussianOfForm, integral_gaussianOfForm]
+  set Z := ∫ y, Real.exp (-Q y / 2)
+  have hshift : ∀ x, (Real.exp (-Q x / 2) / Z) • Real.exp (QuadraticMap.associated Q x w) • g x =
+      Real.exp (Q w / 2) • (Real.exp (-Q (x - w) / 2) / Z) • g x := fun x ↦ by
+    rw [smul_smul, smul_smul, ← mul_div_right_comm, ← mul_div_assoc, ← Real.exp_add,
+      ← Real.exp_add]
+    congr 3
     simp only [← QuadraticMap.associated_eq_self_apply ℝ, map_sub, LinearMap.sub_apply,
       QuadraticMap.associated_isSymm ℝ Q w x]
     ring
-  have hZ := integral_exp_pos (integrable_exp_neg_half_of_posDef hQ (volume : Measure E))
-  simp_rw [integral_gaussianOfForm, smul_eq_mul, div_mul_eq_mul_div, hshift, integral_div,
-    integral_const_mul, integral_sub_right_eq_self (fun x ↦ Real.exp (-Q x / 2)) w]
-  rw [mul_div_assoc, div_self hZ.ne', mul_one]
+  simp_rw [hshift, integral_smul]
+  rw [← integral_add_right_eq_self _ w]
+  simp_rw [add_sub_cancel_right]
+
+/-- **The exponential moments of `μ_Q`**: `∫ e^{Q(x, w)} dμ_Q(x) = e^{Q(w)/2}` for `Q` positive
+definite, `Q(x, w)` its polar form (`QuadraticMap.associated`). -/
+theorem integral_exp_associated_gaussianOfForm [FiniteDimensional ℝ E] {Q : QuadraticForm ℝ E}
+    (hQ : Q.PosDef) (w : E) :
+    ∫ x, Real.exp (QuadraticMap.associated Q x w) ∂gaussianOfForm Q = Real.exp (Q w / 2) := by
+  have := isProbabilityMeasure_gaussianOfForm hQ
+  simpa using integral_exp_associated_smul_gaussianOfForm Q w fun _ ↦ (1 : ℝ)
 
 /-- **The image of `μ_Q` under a linear equivalence** `e : E ≃L[ℝ] E'` is the measure of the
 form `Q ∘ e⁻¹`. -/

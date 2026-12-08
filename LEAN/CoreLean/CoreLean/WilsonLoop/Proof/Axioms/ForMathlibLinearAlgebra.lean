@@ -25,6 +25,50 @@ info: 'Module.Basis.complexFormOfMatrixL_apply_basis' depends on axioms: [propex
 #guard_msgs in
 #print axioms Module.Basis.complexFormOfMatrixL_apply_basis
 
+/--
+info: 'Module.Basis.complexFormMatrixL' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexFormMatrixL
+
+/--
+info: 'Module.Basis.complexFormMatrixL_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexFormMatrixL_apply
+
+/--
+info: 'Module.Basis.complexCoordsL' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexCoordsL
+
+/--
+info: 'Module.Basis.complexCoordsL_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexCoordsL_apply
+
+/--
+info: 'Module.Basis.complexFormMatrix_eq_toMatrix₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexFormMatrix_eq_toMatrix₂
+
+/--
+info: 'Module.Basis.complexCoords_eq_constr_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexCoords_eq_constr_symm
+
+/--
+info: 'Module.Basis.complexFormOfMatrixL_apply_apply_eq_toLinearMap₂' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexFormOfMatrixL_apply_apply_eq_toLinearMap₂
+
 /-! ### `ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement` -/
 
 /--

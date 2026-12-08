@@ -406,6 +406,108 @@ info: 'Matrix.abs_dotProduct_mulVec_le' depends on axioms: [propext, Classical.c
 #guard_msgs in
 #print axioms Matrix.abs_dotProduct_mulVec_le
 
+/--
+info: 'QuadraticMap.associatedCLM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.associatedCLM
+
+/--
+info: 'QuadraticMap.associatedCLM_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.associatedCLM_apply
+
+/--
+info: 'QuadraticMap.associatedCLM_apply_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.associatedCLM_apply_self
+
+/--
+info: 'QuadraticMap.associatedInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.associatedInv
+
+/--
+info: 'QuadraticMap.associated_associatedInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.associated_associatedInv
+
+/--
+info: 'QuadraticMap.associatedInv_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.associatedInv_eq_iff
+
+/--
+info: 'QuadraticMap.associatedInv_associatedCLM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.associatedInv_associatedCLM
+
+/--
+info: 'QuadraticMap.associatedInv_of_not_nondegenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.associatedInv_of_not_nondegenerate
+
+/--
+info: 'QuadraticMap.invBilinDual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.invBilinDual
+
+/--
+info: 'QuadraticMap.invBilinDual_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.invBilinDual_apply
+
+/--
+info: 'QuadraticMap.invBilinDual_eq_associated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.invBilinDual_eq_associated
+
+/--
+info: 'QuadraticMap.invBilinDual_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.invBilinDual_comm
+
+/--
+info: 'QuadraticMap.isSymm_toBilinForm_invBilinDual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.isSymm_toBilinForm_invBilinDual
+
+/--
+info: 'QuadraticMap.invBilinDual_apply_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.invBilinDual_apply_self
+
+/--
+info: 'QuadraticMap.invBilinDual_associatedCLM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.invBilinDual_associatedCLM
+
+/--
+info: 'QuadraticMap.PosDef.invBilinDual_apply_self_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.invBilinDual_apply_self_pos
+
+/--
+info: 'QuadraticMap.PosDef.isPosSemidef_toBilinForm_invBilinDual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.isPosSemidef_toBilinForm_invBilinDual
+
 /-! ### `ForMathlib.Analysis.Normed.Operator.Invertible` -/
 
 /--

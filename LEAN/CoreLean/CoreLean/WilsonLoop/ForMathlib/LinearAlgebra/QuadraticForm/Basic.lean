@@ -4,6 +4,8 @@ import Mathlib.LinearAlgebra.QuadraticForm.Basic
 /-!
 # Positive definite and anisotropic quadratic forms: restriction and nondegeneracy
 
+* `QuadraticForm.exists_posDef`: a finite-dimensional vector space over an ordered field carries a
+  positive definite quadratic form.
 * `QuadraticMap.PosDef.comp_of_injective`: the restriction `Q ∘ f` of a positive definite
   quadratic map along an injective linear map is positive definite; e.g. the restriction of a
   form on the functions on a set to the functions on a subset, extended by zero
@@ -36,6 +38,19 @@ theorem PosDef.comp_of_injective {Q : QuadraticMap R M N} (hQ : Q.PosDef) {f : M
 end PosDef
 
 end QuadraticMap
+
+/-- **Every finite-dimensional vector space over an ordered field carries a positive definite
+quadratic form**: the sum of the squares of the coordinates in a basis. -/
+theorem QuadraticForm.exists_posDef {K V : Type*} [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] :
+    ∃ Q : QuadraticForm K V, Q.PosDef := by
+  set b := Module.finBasis K V
+  refine ⟨∑ i, QuadraticMap.sq.comp (b.coord i), fun x hx ↦ ?_⟩
+  obtain ⟨i, hi⟩ := Function.ne_iff.1 ((LinearEquiv.map_ne_zero_iff b.equivFun).2 hx)
+  have hi' : b.repr x i ≠ 0 := by simpa using hi
+  simp only [FunLike.coe_sum, Finset.sum_apply, QuadraticMap.comp_apply,
+    QuadraticMap.sq_apply, Module.Basis.coord_apply]
+  exact Finset.sum_pos' (fun j _ ↦ mul_self_nonneg _) ⟨i, Finset.mem_univ i, mul_self_pos.2 hi'⟩
 
 namespace QuadraticForm
 
