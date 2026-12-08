@@ -24,6 +24,11 @@ product of the factors of its diagonal blocks.
   multiple `μ(P_b) • b.addHaar`; `Module.Basis.integral_eq_smul_integral_equivFun_symm`,
   `integrable_iff_integrable_equivFun_symm`, `aestronglyMeasurable_iff_equivFun_symm`: the same
   for any Haar measure, up to the measure of the parallelepiped of the basis.
+* `LinearIsometryEquiv.measurePreserving_addHaar`: a linear isometry of a finite-dimensional real
+  normed space preserves every additive Haar measure; so its Haar scalar factor is `1`
+  (`LinearIsometryEquiv.addHaarScalarFactor_self_eq_one`; for the volumes of two inner product
+  spaces see `LinearIsometryEquiv.addHaarScalarFactor_eq_one`) and `|det T| = 1`
+  (`LinearIsometryEquiv.abs_det`).
 
 ## Implementation notes
 
@@ -176,3 +181,39 @@ theorem aestronglyMeasurable_iff_equivFun_symm {F : Type*} [TopologicalSpace F]
   exact ⟨fun h ↦ h.mono_ac hμ.2, fun h ↦ h.mono_ac hμ.1⟩
 
 end Module.Basis
+
+namespace LinearIsometryEquiv
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [MeasurableSpace V] [BorelSpace V]
+  [FiniteDimensional ℝ V]
+
+/-- **A linear isometry preserves every additive Haar measure** of a finite-dimensional real
+normed space: `T` carries `μ` to a multiple `c • μ` of it, and `T` maps the unit ball onto itself,
+so `c = 1`. -/
+theorem measurePreserving_addHaar (T : V ≃ₗᵢ[ℝ] V) (μ : Measure V) [μ.IsAddHaarMeasure] :
+    MeasurePreserving T μ μ := by
+  refine ⟨T.continuous.measurable, ?_⟩
+  have : (μ.map T).IsAddHaarMeasure := T.toContinuousLinearEquiv.isAddHaarMeasure_map μ
+  have hc := isAddLeftInvariant_eq_smul (μ.map T) μ
+  have hb : (μ.map T) (Metric.ball 0 1) = μ (Metric.ball 0 1) := by
+    rw [Measure.map_apply T.continuous.measurable measurableSet_ball, T.preimage_ball, map_zero]
+  rw [hc, _root_.smul_apply, ENNReal.smul_def, smul_eq_mul,
+    ENNReal.mul_eq_right (Metric.measure_ball_pos μ 0 one_pos).ne' measure_ball_lt_top.ne,
+    ENNReal.coe_eq_one] at hb
+  rw [hc, hb, one_smul]
+
+/-- **The Haar scalar factor of a linear isometry is `1`**, for every additive Haar measure `μ`. -/
+theorem addHaarScalarFactor_self_eq_one (T : V ≃ₗᵢ[ℝ] V) (μ : Measure V) [μ.IsAddHaarMeasure] :
+    T.toContinuousLinearEquiv.toContinuousAddEquiv.addHaarScalarFactor μ μ = 1 :=
+  MeasurePreserving.addHaarScalarFactor_eq_one (T.measurePreserving_addHaar μ)
+
+omit [MeasurableSpace V] [BorelSpace V] in
+/-- **The determinant of a linear isometry has absolute value `1`**, in any finite-dimensional
+real normed space. -/
+theorem abs_det (T : V ≃ₗᵢ[ℝ] V) : |LinearMap.det (T.toLinearEquiv : V →ₗ[ℝ] V)| = 1 := by
+  borelize V
+  have h := T.toContinuousLinearEquiv.coe_addHaarScalarFactor_self_eq_abs_det addHaar
+  rw [T.addHaarScalarFactor_self_eq_one, NNReal.coe_one] at h
+  exact h.symm
+
+end LinearIsometryEquiv
