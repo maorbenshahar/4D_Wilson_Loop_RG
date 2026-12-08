@@ -1,0 +1,377 @@
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+
+/-!
+# The data of a fluctuation integral and its integral — `def:fluctuation-data`, `eq:data-integral`
+
+The step of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `sec:small-field`) integrates the
+fluctuation field `A` on the bonds of `S = 𝖻^*(Λ)` against the Gaussian measure `μ_C` of the
+covariance `C = C^{(n)}(Λ)` of the unit lattice, with an integrand made of cut-offs of the single
+bonds, the exponential of a sum of local potentials, and marked factors.  `def:fluctuation-data`
+states what such an integrand consists of, so that the construction and the bounds of the
+activities (`def:fluctuation-activities`, `thm:fluctuation-integral`) apply to all the integrals of
+this kind which the step needs (expectations of local factors, integrals at complex couplings or
+thresholds):
+
+* (i) **the cut-offs**: for every bond `b ∈ S` a Borel function `χ_b` on `𝔤` with values in
+  `[0, 1]`, equal to `1` where `‖X‖ ≤ t/2` and to `0` where `‖X‖ ≥ t`;
+* (ii) **the potentials**: for every domain `Y ∈ 𝐃_n` which meets `Λ` a function `𝐕(Y; λ, A)` of
+  the parameter `λ ∈ 𝓛 ⊆ ℂ^m` (open) and of the field `A` on the bonds of `S` in `Y` with
+  `‖A(b)‖ < t`, Borel in `A`, holomorphic in `λ`, with
+  `𝐕(Y; λ, A) = ½⟨A, 𝒬(Y; λ, A) A⟩ + 𝐕''(Y; λ, A)`, `‖𝒬(b, b')‖ ≤ ε_V e^{-2κ(d_n(Y) + #Y)}` and
+  `|𝐕''| ≤ E₀ ε_V e^{-(4/5) κ d_n(Y)}` (`eq:data-potential-bounds`);
+* (iii) **the marked factors**: a finite set `𝔊` and for `G ∈ 𝔊` a set `D_G` and a bounded
+  function `𝒳_G(λ, A)` of `λ` and of the field on the bonds of `S` in `D_G`, with values in a
+  finite-dimensional complex normed space, Borel in `A` and holomorphic in `λ`, and
+  `𝒳 = ⊗_G 𝒳_G`;
+
+and the **fluctuation integral** is
+
+`𝖨(λ) = ∫ ∏_{b ∈ S} χ_b(A) 𝒳(λ, A) exp(Σ_Y 𝐕(Y; λ, A)) dμ_C(A)`  (`eq:data-integral`).
+
+This file defines the data and the integral for the functions `A : T → F` on any finite set `T`
+of bonds, with values in any finite-dimensional real inner product space `F` (the Core's case is
+`T = 𝖻^*(Λ)` and `F = 𝔤`), against the Gaussian measure `μ_Q` of any quadratic form `Q`
+(`ProbabilityTheory.gaussianOfForm`; the Core's is `unitGaussian`), with the potentials indexed by
+any finite type of domains, and proves that the integrand vanishes off the thresholds and is
+bounded, so that the integral converges.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.DomainGeometry T ι`: the domains `Y ∈ ι` of the potentials, with the bonds
+  of `S` in `Y`, the linear sizes `d_n(Y)` and the numbers of cubes `#Y`.
+* `CoreLean.WilsonLoop.FluctuationData`: the cut-offs, the potentials, and the marked factors with
+  their bonds.
+* `CoreLean.WilsonLoop.FluctuationData.IsData`: the conditions (i)–(iii) of `def:fluctuation-data`
+  with the constants `(κ, E₀, ε_V)`, the threshold `t` and the parameters `𝓛`.
+* `CoreLean.WilsonLoop.FluctuationData.integrand`, `FluctuationData.integral`: the integrand and
+  the fluctuation integral `𝖨(λ)` of `eq:data-integral`.
+
+## Main statements
+
+* `FluctuationData.IsData.integrand_eq_zero_of_le`: the integrand vanishes unless `‖A(b)‖ < t` at
+  every bond, "where all the functions are defined".
+* `FluctuationData.IsData.norm_potential_le`: below the threshold a potential is bounded by
+  `½ (#bonds)² ε_V e^{-2κ(d_n(Y) + #Y)} t² + E₀ ε_V e^{-(4/5) κ d_n(Y)}`.
+* `FluctuationData.IsData.exists_norm_integrand_le`: the integrand is bounded (the proof bounds it
+  by `‖m‖` times bounds of the marked factors times the exponential of the bounds of the
+  potentials).
+* `FluctuationData.IsData.stronglyMeasurable_integrand`,
+  `FluctuationData.IsData.integrable_integrand`, `IsData.integrable_integrand_gaussianOfForm`: it
+  is measurable and integrable against every finite measure, in particular against `μ_Q` for `Q`
+  positive definite, so that the fluctuation integral converges.
+
+## Implementation notes
+
+* **The norm of `𝔤`.**  The thresholds and the kernels of the potentials are measured in a
+  seminorm `ν` of `F`, the norm of `𝔤` of the Core (the operator norm of the matrices), which
+  need not be the norm of the inner product space `F` (for `F = 𝔤`, `CoreLean.GaugeGroup.LieSpace`,
+  the Hilbert–Schmidt norm).
+* **The quadratic parts of the potentials.**  The kernel `𝒬(Y; λ, A)` is given by its entries
+  `𝒬(b, b')`, real bilinear maps `𝔤 × 𝔤 → ℂ`, `⟨A, 𝒬 A⟩ = Σ_{b, b'} 𝒬(b, b')(A(b), A(b'))`; the
+  bound of an entry is the bound of the bilinear map in the norm `ν`.  The Core's entries are
+  complex linear maps `Z = 𝒬(b, b')` of `𝔤^c` paired by the normalised trace, bounded in their
+  operator norm; since `|tr X Z X'| ≤ ‖X Z X'‖ ≤ ‖X‖ ‖Z‖ ‖X'‖`, the bilinear map of such an entry
+  is bounded by that norm, so Core data are data here with the same constants (the converse costs
+  a factor which depends on `N` only).  The kernel need not be symmetric: symmetrising it keeps the
+  form `⟨A, 𝒬 A⟩` and the bound.  The
+  decomposition `𝐕 = ½⟨A, 𝒬 A⟩ + 𝐕''` is asked to exist at every `λ` and `A` in the domain
+  (`IsData.potential_decomposition`): only `𝐕` enters the integral, and `𝐕''` is determined by
+  `𝒬`.
+* **Total functions.**  The potentials and the marked factors are functions of all the fields `A`
+  and of all `λ`; the Core's are defined where `‖A(b)‖ < t` on the bonds they read and `λ ∈ 𝓛`.
+  The conditions read them there, except that the potentials and the marked factors are asked to
+  be Borel in `A` on the whole space (a function given on the open domain is extended by `0`), and
+  the integrand vanishes off the domain.  The integral is defined for every `λ`; it is the Core's
+  for `λ ∈ 𝓛`.
+* **The product of the marked factors.**  The Core forms `𝒳 = ⊗_G 𝒳_G` in the tensor product of
+  the spaces with the projective norm; the integral here takes the factors through any continuous
+  multilinear map `m` of the family of spaces into a complex normed space, the Core's case being
+  the universal map `PiTensorProduct.tprodL` (the projective seminorm of the tensor product of
+  finite-dimensional spaces is a norm, which Mathlib does not yet know: the tensor product carries
+  no `NormedAddCommGroup` there).  An empty family of marked factors gives `𝒳 = m ()`, the Core's
+  `𝒳_∅ = 1` for `m` the constant `1`.
+* **The bonds of the marked factors** `D_G ∩ S` are part of the data, as the bonds which the factor
+  reads; the Core's `D_G` is a nonempty union of cubes of `π_n` in `Λ`, which a construction of the
+  data supplies.
+
+## References
+
+* Core, `def:fluctuation-data`, `eq:data-potential-bounds`, `eq:data-integral`,
+  `thm:fluctuation-integral`, `def:fluctuation-activities`.
+-/
+
+open MeasureTheory ProbabilityTheory Finset
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-- **The domains of the potentials of a fluctuation integral** (Core, `def:fluctuation-data`(ii)):
+a type `ι` of domains `Y` (the Core's: the domains `Y ∈ 𝐃_n` of the grid `π_n` which meet `Λ`),
+with, for each, the bonds of `S` in `Y` on which its potential reads the field, its linear size
+`d_n(Y)` (`eq:contracted-size`) and the number `#Y` of its cubes. -/
+structure DomainGeometry (T ι : Type*) where
+  /-- The bonds of `S` in the domain. -/
+  bonds : ι → Finset T
+  /-- The linear size `d_n(Y)` of the domain. -/
+  size : ι → ℝ
+  /-- The number `#Y` of the cubes of the domain. -/
+  numCubes : ι → ℕ
+
+/-- **The data of a fluctuation integral** (Core, `def:fluctuation-data`) on the functions
+`A : T → F` on a finite set `T` of bonds with values in `F` (the Core's `S = 𝖻^*(Λ)` and `𝔤`),
+with parameters `λ ∈ P` (the Core's `ℂ^m`), domains `ι` of the potentials and marked factors
+indexed by `𝔊`, with values in the spaces `E G`:
+
+* (i) the cut-offs `χ_b`, functions on `F`;
+* (ii) the potentials `𝐕(Y; λ, A)`;
+* (iii) the bonds of `S` in the sets `D_G` and the marked factors `𝒳_G(λ, A)`.
+
+The conditions of the definition are `FluctuationData.IsData`. -/
+structure FluctuationData (T F P ι 𝔊 : Type*) (E : 𝔊 → Type*) where
+  /-- (i) The cut-off `χ_b` of the bond `b`. -/
+  cutoff : T → F → ℝ
+  /-- (ii) The potential `𝐕(Y; λ, A)` of the domain `Y`. -/
+  potential : ι → P → (T → F) → ℂ
+  /-- (iii) The bonds of `S` in the set `D_G` of the marked factor `G`. -/
+  markedBonds : 𝔊 → Finset T
+  /-- (iii) The marked factor `𝒳_G(λ, A)`. -/
+  marked : (G : 𝔊) → P → (T → F) → E G
+
+namespace FluctuationData
+
+variable {T F P ι 𝔊 : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCommGroup (E G)]
+  [∀ G, NormedSpace ℂ (E G)] (D : FluctuationData T F P ι 𝔊 E)
+
+section IsData
+
+variable [AddCommGroup F] [Module ℝ F] [NormedAddCommGroup P] [NormedSpace ℂ P] [MeasurableSpace F]
+  [∀ G, MeasurableSpace (E G)]
+
+/-- **The conditions of `def:fluctuation-data`** on data of a fluctuation integral, with the
+geometry `Y` of the domains, the norm `ν` of `F` in which the Core measures the fields, the set
+`𝓛` of the parameters, the constants `(κ, E₀, ε_V)` and the threshold `t`:
+
+* (i) the cut-offs are Borel, with values in `[0, 1]`, equal to `1` where `ν X ≤ t/2` and to `0`
+  where `ν X ≥ t`;
+* (ii) the potentials are Borel in `A`, read the field on the bonds of their domains only, are
+  holomorphic in `λ ∈ 𝓛` at every field below the threshold there, and are
+  `½⟨A, 𝒬 A⟩ + 𝐕''` with the bounds of `eq:data-potential-bounds`;
+* (iii) the marked factors are Borel in `A`, read the field on their bonds only, are holomorphic
+  in `λ ∈ 𝓛` below the threshold and bounded there.
+
+The Core asks the potentials and the marked factors to be Borel on their domains; here they are
+asked to be Borel everywhere (see the module docstring).  The openness of `𝓛` and the positivity
+of `κ`, `E₀` and `t` (the Core's setting) are left to the statements which use them; `ε_V ≥ 0` is
+a clause. -/
+structure IsData (Y : DomainGeometry T ι) (ν : Seminorm ℝ F) (𝓛 : Set P) (κ E₀ εV t : ℝ) :
+    Prop where
+  /-- The constant `ε_V` is nonnegative (the Core's is positive). -/
+  εV_nonneg : 0 ≤ εV
+  /-- (i) The cut-offs are Borel. -/
+  measurable_cutoff : ∀ b, Measurable (D.cutoff b)
+  /-- (i) The cut-offs take values in `[0, 1]`. -/
+  cutoff_mem_Icc : ∀ b X, D.cutoff b X ∈ Set.Icc 0 1
+  /-- (i) A cut-off is `1` where `ν X ≤ t/2`. -/
+  cutoff_eq_one : ∀ b X, ν X ≤ t / 2 → D.cutoff b X = 1
+  /-- (i) A cut-off is `0` where `ν X ≥ t`. -/
+  cutoff_eq_zero : ∀ b X, t ≤ ν X → D.cutoff b X = 0
+  /-- (ii) The potentials are Borel in the field. -/
+  measurable_potential : ∀ y, ∀ l ∈ 𝓛, Measurable (D.potential y l)
+  /-- (ii) The potential of `Y` reads the field on the bonds of `S` in `Y` only. -/
+  potential_congr : ∀ y l (A A' : T → F), (∀ b ∈ Y.bonds y, A b = A' b) →
+    D.potential y l A = D.potential y l A'
+  /-- (ii) The potentials are holomorphic in the parameters, below the threshold. -/
+  differentiableOn_potential : ∀ y (A : T → F), (∀ b ∈ Y.bonds y, ν (A b) < t) →
+    DifferentiableOn ℂ (fun l ↦ D.potential y l A) 𝓛
+  /-- (ii) `𝐕 = ½⟨A, 𝒬 A⟩ + 𝐕''` with the bounds of `eq:data-potential-bounds`, below the
+  threshold. -/
+  potential_decomposition : ∀ y, ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ Y.bonds y, ν (A b) < t) →
+    ∃ K : T → T → LinearMap.BilinMap ℝ F ℂ,
+      (∀ b b' X X', ‖K b b' X X'‖ ≤
+        εV * Real.exp (-(2 * κ * (Y.size y + Y.numCubes y))) * ν X * ν X') ∧
+      ‖D.potential y l A - (1 / 2 : ℂ) * ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, K b b' (A b) (A b')‖ ≤
+        E₀ * εV * Real.exp (-(4 / 5 * κ * Y.size y))
+  /-- (iii) The marked factors are Borel in the field. -/
+  measurable_marked : ∀ G, ∀ l ∈ 𝓛, Measurable (D.marked G l)
+  /-- (iii) A marked factor reads the field on its bonds only. -/
+  marked_congr : ∀ G l (A A' : T → F), (∀ b ∈ D.markedBonds G, A b = A' b) →
+    D.marked G l A = D.marked G l A'
+  /-- (iii) The marked factors are holomorphic in the parameters, below the threshold. -/
+  differentiableOn_marked : ∀ G (A : T → F), (∀ b ∈ D.markedBonds G, ν (A b) < t) →
+    DifferentiableOn ℂ (fun l ↦ D.marked G l A) 𝓛
+  /-- (iii) The marked factors are bounded below the threshold. -/
+  bounded_marked : ∀ G, ∃ C, ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ D.markedBonds G, ν (A b) < t) →
+    ‖D.marked G l A‖ ≤ C
+
+variable {D} {Y : DomainGeometry T ι} {ν : Seminorm ℝ F} {𝓛 : Set P} {κ E₀ εV t : ℝ}
+
+/-- **The bound of a potential below the threshold**: where `ν(A(b)) < t` on the bonds of `Y`,
+`|𝐕(Y; λ, A)| ≤ ½ (#bonds)² ε_V e^{-2κ(d_n(Y) + #Y)} t² + E₀ ε_V e^{-(4/5) κ d_n(Y)}`. -/
+theorem IsData.norm_potential_le (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (y : ι) {l : P} (hl : l ∈ 𝓛)
+    {A : T → F}
+    (hA : ∀ b ∈ Y.bonds y, ν (A b) < t) :
+    ‖D.potential y l A‖ ≤ 1 / 2 * ((Y.bonds y).card ^ 2 *
+        (εV * Real.exp (-(2 * κ * (Y.size y + Y.numCubes y))) * t * t)) +
+      E₀ * εV * Real.exp (-(4 / 5 * κ * Y.size y)) := by
+  obtain ⟨K, hK, hV⟩ := hD.potential_decomposition y l hl A hA
+  have hν : ∀ X, 0 ≤ ν X := apply_nonneg ν
+  have hεV := hD.εV_nonneg
+  set c := εV * Real.exp (-(2 * κ * (Y.size y + Y.numCubes y)))
+  have hc : 0 ≤ c := by positivity
+  have hKb : ∀ b ∈ Y.bonds y, ∀ b' ∈ Y.bonds y, ‖K b b' (A b) (A b')‖ ≤ c * t * t := by
+    intro b hb b' hb'
+    exact (hK b b' _ _).trans (mul_le_mul (mul_le_mul_of_nonneg_left (hA b hb).le hc)
+      (hA b' hb').le (hν _) (mul_nonneg hc ((hν _).trans (hA b hb).le)))
+  have hsum : ‖∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, K b b' (A b) (A b')‖ ≤
+      (Y.bonds y).card ^ 2 * (c * t * t) := by
+    refine (norm_sum_le _ _).trans ?_
+    refine (Finset.sum_le_sum fun b hb ↦ (norm_sum_le _ _).trans
+      (Finset.sum_le_sum fun b' hb' ↦ hKb b hb b' hb')).trans_eq ?_
+    simp only [Finset.sum_const, nsmul_eq_mul]
+    ring
+  calc ‖D.potential y l A‖
+      ≤ ‖(1 / 2 : ℂ) * ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, K b b' (A b) (A b')‖ +
+          ‖D.potential y l A - (1 / 2 : ℂ) *
+            ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, K b b' (A b) (A b')‖ := norm_le_insert' _ _
+    _ ≤ 1 / 2 * ((Y.bonds y).card ^ 2 * (c * t * t)) +
+          E₀ * εV * Real.exp (-(4 / 5 * κ * Y.size y)) := by
+      gcongr
+      rw [norm_mul, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num]
+      gcongr
+
+end IsData
+
+/-! ### The integrand and the integral -/
+
+section Integrand
+
+variable [Fintype T] [Fintype ι] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E']
+  (m : ContinuousMultilinearMap ℂ E E')
+
+/-- **The integrand of the fluctuation integral** (Core, `eq:data-integral`):
+`∏_b χ_b(A(b)) 𝒳(λ, A) exp(Σ_Y 𝐕(Y; λ, A))`, the marked factors combined by the multilinear map
+`m` into `𝒳 = m (𝒳_G)_G` (the Core's `⊗_G 𝒳_G` for `m` the tensor product). -/
+def integrand (l : P) (A : T → F) : E' :=
+  (((∏ b, D.cutoff b (A b) : ℝ) : ℂ) * Complex.exp (∑ y, D.potential y l A)) •
+    m fun G ↦ D.marked G l A
+
+theorem integrand_apply (l : P) (A : T → F) :
+    D.integrand m l A =
+      (((∏ b, D.cutoff b (A b) : ℝ) : ℂ) * Complex.exp (∑ y, D.potential y l A)) •
+        m (fun G ↦ D.marked G l A) :=
+  rfl
+
+/-- **The fluctuation integral** `𝖨(λ)` of the data (Core, `eq:data-integral`): the integral of
+the integrand against the Gaussian measure `μ_Q` of a quadratic form `Q` on the fields (the Core's
+`μ_C` with `C = C^{(n)}(Λ)`, `unitGaussian`). -/
+def integral [AddCommGroup F] [Module ℝ F] [MeasureSpace F]
+    (Q : QuadraticForm ℝ (T → F)) (l : P) : E' :=
+  ∫ A, D.integrand m l A ∂gaussianOfForm Q
+
+theorem integral_def [AddCommGroup F] [Module ℝ F] [MeasureSpace F]
+    (Q : QuadraticForm ℝ (T → F)) (l : P) :
+    D.integral m Q l = ∫ A, D.integrand m l A ∂gaussianOfForm Q :=
+  rfl
+
+variable [AddCommGroup F] [Module ℝ F] [NormedAddCommGroup P] [NormedSpace ℂ P] [MeasurableSpace F]
+  [∀ G, MeasurableSpace (E G)] {D} {Y : DomainGeometry T ι} {ν : Seminorm ℝ F} {𝓛 : Set P}
+  {κ E₀ εV t : ℝ}
+
+/-- **The integrand vanishes off the thresholds** (Core, `eq:data-integral`: "the integrand
+vanishes unless `‖A(b)‖ < t` at every bond"): a cut-off vanishes at a bond where `ν(A(b)) ≥ t`. -/
+theorem IsData.integrand_eq_zero_of_le (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (l : P) {A : T → F}
+    {b : T} (hb : t ≤ ν (A b)) : D.integrand m l A = 0 := by
+  rw [integrand_apply, Finset.prod_eq_zero (Finset.mem_univ b) (hD.cutoff_eq_zero b _ hb),
+    Complex.ofReal_zero, zero_mul, zero_smul]
+
+/-- **The integrand is bounded**, for `λ ∈ 𝓛`: below the thresholds by `‖m‖` times bounds of the
+marked factors times the exponential of the sum of the bounds of the potentials
+(`IsData.norm_potential_le`), and off the thresholds it vanishes. -/
+theorem IsData.exists_norm_integrand_le [Finite 𝔊] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P}
+    (hl : l ∈ 𝓛) :
+    ∃ C, ∀ A, ‖D.integrand m l A‖ ≤ C := by
+  have := Fintype.ofFinite 𝔊
+  choose c hc using hD.bounded_marked
+  set M : ι → ℝ := fun y ↦ 1 / 2 * ((Y.bonds y).card ^ 2 *
+      (εV * Real.exp (-(2 * κ * (Y.size y + Y.numCubes y))) * t * t)) +
+    E₀ * εV * Real.exp (-(4 / 5 * κ * Y.size y))
+  refine ⟨‖m‖ * (∏ G, |c G|) * Real.exp (∑ y, M y), fun A ↦ ?_⟩
+  have hB : 0 ≤ ‖m‖ * (∏ G, |c G|) * Real.exp (∑ y, M y) := by positivity
+  by_cases hA : ∃ b, t ≤ ν (A b)
+  · obtain ⟨b, hb⟩ := hA
+    rw [hD.integrand_eq_zero_of_le m l hb, norm_zero]
+    exact hB
+  push Not at hA
+  have hχ : ‖(((∏ b, D.cutoff b (A b) : ℝ) : ℂ))‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (Finset.prod_nonneg fun b _ ↦ (hD.cutoff_mem_Icc b _).1)]
+    exact Finset.prod_le_one₀ (fun b _ ↦ (hD.cutoff_mem_Icc b _).1)
+      fun b _ ↦ (hD.cutoff_mem_Icc b _).2
+  have hexp : ‖Complex.exp (∑ y, D.potential y l A)‖ ≤ Real.exp (∑ y, M y) := by
+    rw [Complex.norm_exp]
+    refine Real.exp_le_exp.2 ((Complex.re_le_norm _).trans ((norm_sum_le _ _).trans
+      (Finset.sum_le_sum fun y _ ↦ hD.norm_potential_le y hl fun b _ ↦ hA b)))
+  have hm : ‖m fun G ↦ D.marked G l A‖ ≤ ‖m‖ * ∏ G, |c G| :=
+    (m.le_opNorm _).trans (mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀
+      (fun G _ ↦ norm_nonneg _)
+      fun G _ ↦ (hc G l hl A fun b _ ↦ hA b).trans (le_abs_self _)) (norm_nonneg _))
+  rw [integrand_apply, norm_smul, norm_mul]
+  calc ‖(((∏ b, D.cutoff b (A b) : ℝ) : ℂ))‖ * ‖Complex.exp (∑ y, D.potential y l A)‖ *
+        ‖m fun G ↦ D.marked G l A‖
+      ≤ 1 * Real.exp (∑ y, M y) * (‖m‖ * ∏ G, |c G|) := by gcongr
+    _ = _ := by ring
+
+/-- **The integrand is strongly measurable** in the field, for `λ ∈ 𝓛`. -/
+theorem IsData.stronglyMeasurable_integrand [Finite 𝔊] [∀ G, FiniteDimensional ℂ (E G)]
+    [∀ G, BorelSpace (E G)] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P} (hl : l ∈ 𝓛) :
+    StronglyMeasurable (D.integrand m l) := by
+  have := Fintype.ofFinite 𝔊
+  have (G : 𝔊) : ProperSpace (E G) := FiniteDimensional.proper_rclike ℂ (E G)
+  have hχ : Measurable fun A : T → F ↦ ∏ b, D.cutoff b (A b) :=
+    Finset.measurable_prod _ fun b _ ↦ (hD.measurable_cutoff b).comp (measurable_pi_apply b)
+  have hV : Measurable fun A : T → F ↦ Complex.exp (∑ y, D.potential y l A) :=
+    Complex.measurable_exp.comp (Finset.measurable_sum _ fun y _ ↦ hD.measurable_potential y l hl)
+  have hX : Measurable fun A : T → F ↦ fun G ↦ D.marked G l A :=
+    Measurable.of_eval fun G ↦ hD.measurable_marked G l hl
+  exact ((Complex.measurable_ofReal.comp hχ).mul hV).stronglyMeasurable.smul
+    (m.cont.comp_stronglyMeasurable hX.stronglyMeasurable)
+
+/-- **The integrand is integrable** against every finite measure on the fields, for `λ ∈ 𝓛`; in
+particular against the Gaussian measure `μ_Q` of a positive definite form
+(`ProbabilityTheory.isProbabilityMeasure_gaussianOfForm`), so that the fluctuation integral
+converges. -/
+theorem IsData.integrable_integrand [Finite 𝔊] [∀ G, FiniteDimensional ℂ (E G)]
+    [∀ G, BorelSpace (E G)] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P} (hl : l ∈ 𝓛)
+    (μ : Measure (T → F)) [IsFiniteMeasure μ] :
+    Integrable (D.integrand m l) μ := by
+  obtain ⟨C, hC⟩ := hD.exists_norm_integrand_le m hl
+  exact Integrable.of_bound (hD.stronglyMeasurable_integrand m hl).aestronglyMeasurable C
+    (Filter.Eventually.of_forall hC)
+
+end Integrand
+
+section Gaussian
+
+variable [Fintype T] [Fintype ι] [Finite 𝔊] [∀ G, FiniteDimensional ℂ (E G)]
+  [∀ G, MeasurableSpace (E G)] [∀ G, BorelSpace (E G)] {E' : Type*} [NormedAddCommGroup E']
+  [NormedSpace ℂ E'] (m : ContinuousMultilinearMap ℂ E E') [NormedAddCommGroup F]
+  [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
+  [NormedAddCommGroup P] [NormedSpace ℂ P] {D} {Y : DomainGeometry T ι} {ν : Seminorm ℝ F}
+  {𝓛 : Set P} {κ E₀ εV t : ℝ}
+
+/-- **The integrand is integrable against the Gaussian measure** `μ_Q` of a positive definite
+form on the fields (the Core's `μ_{C^{(n)}(Λ)}`), for `λ ∈ 𝓛`: the fluctuation integral
+converges. -/
+theorem IsData.integrable_integrand_gaussianOfForm (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P}
+    (hl : l ∈ 𝓛) {Q : QuadraticForm ℝ (T → F)} (hQ : Q.PosDef) :
+    Integrable (D.integrand m l) (gaussianOfForm Q) :=
+  have := isProbabilityMeasure_gaussianOfForm hQ
+  hD.integrable_integrand m hl _
+
+end Gaussian
+
+end FluctuationData
+
+end CoreLean.WilsonLoop

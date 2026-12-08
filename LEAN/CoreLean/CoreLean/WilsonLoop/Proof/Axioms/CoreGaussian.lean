@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
+import CoreLean.WilsonLoop.Core.FluctuationIntegral
 import CoreLean.WilsonLoop.Core.GaussianFormBridge
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
 import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
@@ -19,8 +20,10 @@ form (`eq:gaussian-normalisation`, `lem:zero-coupling-family`) and its positivit
 of a step, whose guard records `sorryAx` through `thm:unit-lattice`(i) and
 `prop:unit-linearising`(iv) (`Core/GaussianNormalisation.lean`); and the splitting of the
 Gaussian weight of a step into the inner field, its mean and the form of the outer field
-(`lem:gaussian-splitting`, `Core/StepGaussian.lean`).  The guards are grouped by the module which
-declares the result; each fails the build if the list of axioms of the declaration changes.
+(`lem:gaussian-splitting`, `Core/StepGaussian.lean`); and the data of a fluctuation integral with
+its integral (`def:fluctuation-data`, `eq:data-integral`, `Core/FluctuationIntegral.lean`).  The
+guards are grouped by the module which declares the result; each fails the build if the list of
+axioms of the declaration changes.
 -/
 
 /-! ### `Core.FluctuationGaussian` -/
@@ -216,6 +219,98 @@ info: 'CoreLean.WilsonLoop.norm_blockKernel_le_of_inner_le' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.norm_blockKernel_le_of_inner_le
+
+/-! ### `Core.FluctuationIntegral` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainGeometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainGeometry
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.IsData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.IsData
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.IsData.norm_potential_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.IsData.norm_potential_le
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.integrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.integrand
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.integrand_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.integrand_apply
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.integral
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.integral_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.integral_def
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.IsData.integrand_eq_zero_of_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.IsData.integrand_eq_zero_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.IsData.exists_norm_integrand_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.IsData.exists_norm_integrand_le
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.IsData.stronglyMeasurable_integrand' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.IsData.stronglyMeasurable_integrand
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.IsData.integrable_integrand' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.IsData.integrable_integrand
+
+/--
+info: 'CoreLean.WilsonLoop.FluctuationData.IsData.integrable_integrand_gaussianOfForm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FluctuationData.IsData.integrable_integrand_gaussianOfForm
 
 /-! ### `Core.GaussianFormBridge` -/
 
