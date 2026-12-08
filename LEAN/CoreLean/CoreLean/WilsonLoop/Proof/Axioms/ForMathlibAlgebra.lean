@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
@@ -94,6 +95,38 @@ info: 'Finset.powersetWeight_le_one' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Finset.powersetWeight_le_one
+
+/-! ### `ForMathlib.Algebra.Group.SecondCentralDiff` -/
+
+/--
+info: 'secondCentralDiff_eq_fwdDiff_iter' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms secondCentralDiff_eq_fwdDiff_iter
+
+/--
+info: 'secondCentralDiff_neg_step' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms secondCentralDiff_neg_step
+
+/--
+info: 'secondCentralDiff_add' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms secondCentralDiff_add
+
+/--
+info: 'secondCentralDiff_const_smul' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms secondCentralDiff_const_smul
+
+/--
+info: 'secondCentralDiff_finsetSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms secondCentralDiff_finsetSum
 
 /-! ### `ForMathlib.Algebra.GroupWithZero.Units.Basic` -/
 

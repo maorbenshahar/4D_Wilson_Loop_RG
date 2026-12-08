@@ -50,7 +50,9 @@ linear isometries and the antipodal map.
   `MeasureTheory.integral_toSphere_comp_neg`, `MeasureTheory.integral_toSphere_eq_zero_of_odd`:
   `σ` is invariant under `ω ↦ -ω`, and odd functions have integral `0`.
 * `MeasureTheory.integrableOn_preimage_norm_of_continuousOn`: a function continuous away from `0`
-  is integrable on every shell `{a ≤ ‖x‖ ≤ b}`, `a > 0`.
+  is integrable on every shell `{a ≤ ‖x‖ ≤ b}`, `a > 0`; `..._of_continuousOn_Icc`: a function
+  continuous on the closed shell is integrable on it.
+* `Continuous.integrable_toSphere`: continuous functions on the sphere are `σ`-integrable.
 
 ## Implementation notes
 
@@ -93,6 +95,13 @@ theorem integral_volumeIoiPow (n : ℕ) (g : ℝ → F) :
 end Measure
 
 variable [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure]
+
+omit [NormedSpace ℝ F] in
+/-- **A continuous function on the unit sphere is integrable** for `μ.toSphere`, a finite measure
+on a compact space. -/
+theorem _root_.Continuous.integrable_toSphere {g : sphere (0 : E) 1 → F} (hg : Continuous g) :
+    Integrable g μ.toSphere :=
+  hg.integrable_of_hasCompactSupport (.of_compactSpace _)
 
 omit [NormedSpace ℝ F] in
 /-- **Integrability in polar coordinates**: on a nontrivial space, `f` is `μ`-integrable iff
@@ -453,13 +462,20 @@ private theorem isCompact_preimage_norm_Icc {E : Type*} [SeminormedAddCommGroup 
     fun _ hx ↦ mem_closedBall_zero_iff.2 hx.2
 
 omit [NormedSpace ℝ F] in
+/-- A function continuous on the closed shell `{x | a ≤ ‖x‖ ≤ b}` is integrable on every shell
+`{x | ‖x‖ ∈ I}` with `I ⊆ [a, b]`. -/
+theorem integrableOn_preimage_norm_of_continuousOn_Icc {f : E → F} {a b : ℝ}
+    (hf : ContinuousOn f (norm ⁻¹' Icc a b)) {I : Set ℝ} (hI : I ⊆ Icc a b) :
+    IntegrableOn f (norm ⁻¹' I) μ :=
+  (hf.integrableOn_compact (isCompact_preimage_norm_Icc a b)).mono_set (preimage_mono hI)
+
+omit [NormedSpace ℝ F] in
 /-- A function continuous away from the origin is integrable on every shell
 `{x | ‖x‖ ∈ I}` with `I ⊆ [a, b]`, `a > 0`: for instance `x ↦ g x / ‖x‖ ^ n` for continuous `g`. -/
 theorem integrableOn_preimage_norm_of_continuousOn {f : E → F} (hf : ContinuousOn f {0}ᶜ)
     {I : Set ℝ} {a b : ℝ} (ha : 0 < a) (hI : I ⊆ Icc a b) : IntegrableOn f (norm ⁻¹' I) μ :=
-  ((hf.mono fun _ hx h0 ↦ by
-      rw [mem_singleton_iff.1 h0, mem_preimage, norm_zero] at hx
-      exact ha.not_ge hx.1).integrableOn_compact
-    (isCompact_preimage_norm_Icc a b)).mono_set (preimage_mono hI)
+  integrableOn_preimage_norm_of_continuousOn_Icc μ (hf.mono fun _ hx h0 ↦ by
+    rw [mem_singleton_iff.1 h0, mem_preimage, norm_zero] at hx
+    exact ha.not_ge hx.1) hI
 
 end MeasureTheory

@@ -38,7 +38,8 @@ the coordinate forms `∫ ω_i ω_j dσ = δ_ij |S| / d` and
   `MeasureTheory.average_inner_mul_inner_mul_inner_mul_inner_toSphere`, with their
   `OrthonormalBasis` forms and the forms `EuclideanSpace.average_apply_mul_apply_toSphere`,
   `EuclideanSpace.average_apply_mul_apply_mul_apply_mul_apply_toSphere` (`δ / 4` and
-  `(δδ + δδ + δδ) / 24` when `d = 4`).
+  `(δδ + δδ + δδ) / 24` when `d = 4`), and `MeasureTheory.Measure.toSphere_real_univ_pos`:
+  `0 < |S|` in a nontrivial space.
 * `MeasureTheory.setIntegral_preimage_norm_Ioc_inner_mul_inner_div_norm_pow`,
   `MeasureTheory.setIntegral_preimage_norm_Ioc_inner_sq_div_norm_pow`,
   `MeasureTheory.setIntegral_preimage_norm_Ioc_inner_mul_inner_mul_inner_mul_inner_div_norm_pow`:
@@ -79,11 +80,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 namespace MeasureTheory
 
-/-- Continuous functions are integrable for the sphere measure. -/
-private theorem integrable_toSphere {g : sphere (0 : E) 1 → ℝ} (hg : Continuous g) :
-    Integrable g μ.toSphere :=
-  hg.integrable_of_hasCompactSupport (.of_compactSpace _)
-
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `∑ᵢ ⟪bᵢ, ω⟫² = 1` on the unit sphere, for an orthonormal basis `b`. -/
 private theorem sum_inner_sq_eq_one {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
@@ -119,7 +115,7 @@ theorem integral_inner_sq_toSphere (u : E) :
   set b := stdOrthonormalBasis ℝ E
   set e := b ⟨0, Module.finrank_pos⟩
   have hsum : ∑ i, ∫ ω, ⟪b i, (ω : E)⟫ ^ 2 ∂μ.toSphere = μ.toSphere.real univ := by
-    rw [← integral_finsetSum _ fun i _ ↦ integrable_toSphere μ (by fun_prop)]
+    rw [← integral_finsetSum _ fun i _ ↦ Continuous.integrable_toSphere μ (by fun_prop)]
     simp [sum_inner_sq_eq_one]
   have heq : ∀ i, ∫ ω, ⟪b i, (ω : E)⟫ ^ 2 ∂μ.toSphere = ∫ ω, ⟪e, (ω : E)⟫ ^ 2 ∂μ.toSphere :=
     fun i ↦ integral_inner_pow_toSphere_of_norm_eq μ (by rw [b.norm_eq_one, b.norm_eq_one]) 2
@@ -135,7 +131,7 @@ theorem integral_inner_mul_inner_toSphere (u v : E) :
       (⟪u + v, (ω : E)⟫ ^ 2 - ⟪u - v, (ω : E)⟫ ^ 2) / 4 := fun ω ↦ by
     rw [inner_add_left, inner_sub_left]; ring
   have hi : ∀ w : E, Integrable (fun ω : sphere (0 : E) 1 ↦ ⟪w, (ω : E)⟫ ^ 2) μ.toSphere :=
-    fun w ↦ integrable_toSphere μ (by fun_prop)
+    fun w ↦ Continuous.integrable_toSphere μ (by fun_prop)
   simp_rw [h]
   rw [integral_div, integral_sub (hi _) (hi _), integral_inner_sq_toSphere,
     integral_inner_sq_toSphere, norm_add_sq_real, norm_sub_sq_real]
@@ -152,10 +148,11 @@ private theorem integral_inner_sq_mul_inner_sq_toSphere_aux {e : E} (he : ‖e�
         2 * ⟪v, (ω : E)⟫ ^ 4) / 12 := fun ω ↦ by
     rw [inner_add_left, inner_sub_left]; ring
   simp_rw [h]
-  rw [integral_div, integral_sub (integrable_toSphere μ ?_) (integrable_toSphere μ ?_),
-    integral_sub (integrable_toSphere μ ?_) (integrable_toSphere μ ?_),
-    integral_add (integrable_toSphere μ ?_) (integrable_toSphere μ ?_), integral_const_mul,
-    integral_const_mul]
+  rw [integral_div,
+    integral_sub (Continuous.integrable_toSphere μ ?_) (Continuous.integrable_toSphere μ ?_),
+    integral_sub (Continuous.integrable_toSphere μ ?_) (Continuous.integrable_toSphere μ ?_),
+    integral_add (Continuous.integrable_toSphere μ ?_) (Continuous.integrable_toSphere μ ?_),
+    integral_const_mul, integral_const_mul]
   · rw [integral_inner_pow_toSphere_eq_norm_pow_mul μ he (u + v),
       integral_inner_pow_toSphere_eq_norm_pow_mul μ he (u - v),
       integral_inner_pow_toSphere_eq_norm_pow_mul μ he u,
@@ -183,7 +180,7 @@ theorem integral_inner_pow_four_toSphere (u : E) :
   have he : ‖e‖ = 1 := b.norm_eq_one _
   set m := ∫ ω, ⟪e, (ω : E)⟫ ^ 4 ∂μ.toSphere
   have hint : ∀ i j, Integrable (fun ω : sphere (0 : E) 1 ↦ ⟪b i, (ω : E)⟫ ^ 2 *
-      ⟪b j, (ω : E)⟫ ^ 2) μ.toSphere := fun i j ↦ integrable_toSphere μ (by fun_prop)
+      ⟪b j, (ω : E)⟫ ^ 2) μ.toSphere := fun i j ↦ Continuous.integrable_toSphere μ (by fun_prop)
   have hsum : ∑ i, ∑ j, ∫ ω, ⟪b i, (ω : E)⟫ ^ 2 * ⟪b j, (ω : E)⟫ ^ 2 ∂μ.toSphere =
       μ.toSphere.real univ := by
     rw [Finset.sum_congr rfl fun i _ ↦ (integral_finsetSum _ fun j _ ↦ hint i j).symm,
@@ -229,9 +226,10 @@ theorem integral_inner_mul_inner_mul_inner_mul_inner_toSphere (u v w z : E) :
   have hP : ∫ ω, ⟪u, (ω : E)⟫ * ⟪v, (ω : E)⟫ * ⟪w, (ω : E)⟫ * ⟪z, (ω : E)⟫ ∂μ.toSphere =
       (P (u + v) (w + z) - P (u + v) (w - z) - P (u - v) (w + z) + P (u - v) (w - z)) / 16 := by
     simp_rw [h]
-    rw [integral_div, integral_add (integrable_toSphere μ ?_) (integrable_toSphere μ ?_),
-      integral_sub (integrable_toSphere μ ?_) (integrable_toSphere μ ?_),
-      integral_sub (integrable_toSphere μ ?_) (integrable_toSphere μ ?_)]
+    rw [integral_div,
+      integral_add (Continuous.integrable_toSphere μ ?_) (Continuous.integrable_toSphere μ ?_),
+      integral_sub (Continuous.integrable_toSphere μ ?_) (Continuous.integrable_toSphere μ ?_),
+      integral_sub (Continuous.integrable_toSphere μ ?_) (Continuous.integrable_toSphere μ ?_)]
     all_goals fun_prop
   simp only [hP, P, integral_inner_sq_mul_inner_sq_toSphere, norm_add_sq_real, norm_sub_sq_real,
     inner_add_left, inner_add_right, inner_sub_left, inner_sub_right]
@@ -300,18 +298,22 @@ namespace MeasureTheory
 
 variable [Nontrivial E]
 
-/-- The sphere of a nontrivial space has positive measure. -/
-private theorem toSphere_real_univ_ne_zero : μ.toSphere.real univ ≠ 0 := by
+/-- The sphere of a nontrivial space has positive measure: `0 < |S|`. -/
+theorem Measure.toSphere_real_univ_pos : 0 < μ.toSphere.real univ := by
   rw [toSphere_real_apply_univ, measureReal_def]
-  exact mul_ne_zero (Nat.cast_ne_zero.2 finrank_pos.ne')
-    (ENNReal.toReal_pos (measure_ball_pos μ 0 one_pos).ne' measure_ball_lt_top.ne).ne'
+  exact mul_pos (Nat.cast_pos.2 finrank_pos)
+    (ENNReal.toReal_pos (measure_ball_pos μ 0 one_pos).ne' measure_ball_lt_top.ne)
+
+/-- The sphere of a nontrivial space has nonzero measure: `|S| ≠ 0`. -/
+theorem Measure.toSphere_real_univ_ne_zero : μ.toSphere.real univ ≠ 0 :=
+  (μ.toSphere_real_univ_pos).ne'
 
 /-- **The second moment of the uniform average over the sphere**:
 `⨍ ⟪u, ω⟫ ⟪v, ω⟫ dσ = ⟪u, v⟫ / d`. -/
 theorem average_inner_mul_inner_toSphere (u v : E) :
     ⨍ ω, ⟪u, (ω : E)⟫ * ⟪v, (ω : E)⟫ ∂μ.toSphere = ⟪u, v⟫ / finrank ℝ E := by
   rw [average_eq, integral_inner_mul_inner_toSphere, smul_eq_mul, mul_div_right_comm,
-    mul_left_comm, inv_mul_cancel₀ (toSphere_real_univ_ne_zero μ), mul_one]
+    mul_left_comm, inv_mul_cancel₀ μ.toSphere_real_univ_ne_zero, mul_one]
 
 /-- **The fourth moment of the uniform average over the sphere**:
 `⨍ ⟪u, ω⟫ ⟪v, ω⟫ ⟪w, ω⟫ ⟪z, ω⟫ dσ = (⟪u, v⟫⟪w, z⟫ + ⟪u, w⟫⟪v, z⟫ + ⟪u, z⟫⟪v, w⟫) / (d (d + 2))`.
@@ -321,7 +323,7 @@ theorem average_inner_mul_inner_mul_inner_mul_inner_toSphere (u v w z : E) :
       (⟪u, v⟫ * ⟪w, z⟫ + ⟪u, w⟫ * ⟪v, z⟫ + ⟪u, z⟫ * ⟪v, w⟫) /
         (finrank ℝ E * (finrank ℝ E + 2)) := by
   rw [average_eq, integral_inner_mul_inner_mul_inner_mul_inner_toSphere, smul_eq_mul,
-    mul_div_right_comm, mul_left_comm, inv_mul_cancel₀ (toSphere_real_univ_ne_zero μ), mul_one]
+    mul_div_right_comm, mul_left_comm, inv_mul_cancel₀ μ.toSphere_real_univ_ne_zero, mul_one]
 
 end MeasureTheory
 

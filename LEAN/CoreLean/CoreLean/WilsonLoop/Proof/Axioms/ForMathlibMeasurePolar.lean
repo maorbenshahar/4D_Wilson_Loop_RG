@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
@@ -9,9 +10,11 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 `ForMathlib/MeasureTheory/Constructions/HaarToSphere.lean` (polar coordinates for an additive Haar
 measure, integrals over spherical shells, invariance of the sphere measure), the linear isometries
 of `ForMathlib/MeasureTheory/Measure/Lebesgue/EqHaar.lean` which it uses, and
-`ForMathlib/MeasureTheory/Integral/SphereMoments.lean` (the spherical moments of orders 2 and 4).
-The guards are grouped by the module which declares the result; each fails the build if the list
-of axioms of the declaration changes.
+`ForMathlib/MeasureTheory/Integral/SphereMoments.lean` (the spherical moments of orders 2 and 4),
+with their vector-valued forms for linear and bilinear maps
+(`ForMathlib/MeasureTheory/Integral/SphereMomentsBilinear.lean`).  The guards are grouped by the
+module which declares the result; each fails the build if the list of axioms of the declaration
+changes.
 -/
 
 /-! ### `ForMathlib.MeasureTheory.Constructions.HaarToSphere` -/
@@ -173,6 +176,20 @@ info: 'MeasureTheory.integrableOn_preimage_norm_of_continuousOn' depends on axio
 -/
 #guard_msgs in
 #print axioms MeasureTheory.integrableOn_preimage_norm_of_continuousOn
+
+/--
+info: 'Continuous.integrable_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Continuous.integrable_toSphere
+
+/--
+info: 'MeasureTheory.integrableOn_preimage_norm_of_continuousOn_Icc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integrableOn_preimage_norm_of_continuousOn_Icc
 
 /-! ### `ForMathlib.MeasureTheory.Integral.SphereMoments` -/
 
@@ -352,6 +369,40 @@ info: 'InnerProductSpace.volume_toSphere_real_univ_of_finrank_eq_four' depends o
 -/
 #guard_msgs in
 #print axioms InnerProductSpace.volume_toSphere_real_univ_of_finrank_eq_four
+
+/--
+info: 'MeasureTheory.Measure.toSphere_real_univ_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.toSphere_real_univ_pos
+
+/--
+info: 'MeasureTheory.Measure.toSphere_real_univ_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.toSphere_real_univ_ne_zero
+
+/-! ### `ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear` -/
+
+/--
+info: 'MeasureTheory.integral_inner_smul_apply_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_smul_apply_toSphere
+
+/--
+info: 'MeasureTheory.integral_apply_apply_toSphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_apply_apply_toSphere
+
+/--
+info: 'MeasureTheory.integral_inner_mul_inner_smul_apply_apply_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_inner_mul_inner_smul_apply_apply_toSphere
 
 /-! ### `ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar` -/
 
