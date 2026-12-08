@@ -433,3 +433,11 @@ info: 'CoreLean.WilsonLoop.gaussianNormalisation_stepBackground_pos' depends on 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.gaussianNormalisation_stepBackground_pos
+
+/--
+info: 'CoreLean.WilsonLoop.exists_pos_gaussianNormalisation_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_pos_gaussianNormalisation_stepBackground

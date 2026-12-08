@@ -266,6 +266,36 @@ info: 'CoreLean.WilsonLoop.StepPoint.blockSize_mul_le_of_le_div' depends on axio
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StepPoint.blockSize_mul_le_of_le_div
 
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.eventually_blockSmallSteps_of_forall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.eventually_blockSmallSteps_of_forall
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.max_mul_le_of_blockSize_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.max_mul_le_of_blockSize_mul_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.max_mul_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.max_mul_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.continuous_dataPlaqField_torus' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.continuous_dataPlaqField_torus
+
 /-! ### `Core.StepPointNeBot` -/
 
 /--

@@ -482,6 +482,30 @@ info: 'CoreLean.WilsonLoop.Data.background_one' depends on axioms: [propext, Cla
 #print axioms CoreLean.WilsonLoop.Data.background_one
 
 /--
+info: 'CoreLean.WilsonLoop.continuous_dataPlaqField_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuous_dataPlaqField_zero
+
+/--
+info: 'CoreLean.WilsonLoop.continuousAt_dataPlaqField_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousAt_dataPlaqField_succ
+
+/--
+info: 'CoreLean.WilsonLoop.continuous_dataPlaqField_of_Ω_eq_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuous_dataPlaqField_of_Ω_eq_univ
+
+/--
+info: 'CoreLean.WilsonLoop.IsRegularData.eventually_nhds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRegularData.eventually_nhds
+
+/--
 info: 'CoreLean.WilsonLoop.one_mem_fieldsWithData' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

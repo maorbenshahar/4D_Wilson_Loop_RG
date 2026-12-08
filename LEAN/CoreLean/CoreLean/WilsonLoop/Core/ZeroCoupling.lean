@@ -51,17 +51,20 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   `CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero`: `U(0) = U_0 = 1` at the trivial
   base (Core `eq:moved-minimiser`, `def:polarisation`).
 * Sorried, about the defined objects:
-  - `analyticAt_zeroCouplingFunction`, `eventually_pos_gaussianNormalisation_torusMovedMinimiser`,
-    `zeroCouplingFunction_comp_adField`, `zeroCouplingFunction_comp_translateBond`: the function is
-    analytic at `0`, the normalisation is positive there, and the function is invariant under the
-    constant gauge transformations and the translations of `T^{(n+1)}` (Core `def:polarisation`,
-    `thm:background-field`, `lem:problem-covariance`);
+  - `analyticAt_zeroCouplingFunction`, `zeroCouplingFunction_comp_adField`,
+    `zeroCouplingFunction_comp_translateBond`: the function is analytic at `0`, and it is
+    invariant under the constant gauge transformations and the translations of `T^{(n+1)}` (Core
+    `def:polarisation`, `thm:background-field`, `lem:problem-covariance`);
   - `exists_tendsto_zeroCouplingMoment`: the limit exists ([WL] `lem:infinite-volume`(iii));
   - `eventuallyConst_zeroCouplingCoeff`: `b` does not depend on the setting ([WL]
     `eq:beta-split`);
   - `exists_abs_sum_zeroCouplingCoeff_sub_le`: **the one-loop window** ([WL]
     `thm:one-loop-window`).
 * `CoreLean.WilsonLoop.tendsto_zeroCouplingMoment`: the moments converge to `b_{n+1}`.
+
+That `Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`
+(`eventually_pos_gaussianNormalisation_torusMovedMinimiser`), so that the logarithm in `F_m` is
+that of a positive number, is in `Core/ZeroCouplingStep.lean`.
 
 ## Implementation notes
 
@@ -450,16 +453,6 @@ theorem contDiffAt_zeroCouplingFunction :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ContDiffAt ℝ 2 (P.chainFunction n m) 0 :=
   (analyticAt_zeroCouplingFunction hconn).mono fun _ h n m hm ↦ (h n m hm).contDiffAt
-
-/-- **`Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`** (Core, `thm:small-field-step`(iii) at the
-background `U_{n+1}(e^{iB})` of the data `e^{iB}`, which are regular with a constant `O(‖B‖)`;
-`gaussianNormalisation_stepBackground_pos`), in the regime, on every torus of the chain which
-admits the step `n + 1`: the logarithm in `F_m` is the real logarithm of a positive number. -/
-theorem eventually_pos_gaussianNormalisation_torusMovedMinimiser :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ᶠ B in 𝓝 0, 0 < P.chainNormalisation n m (P.chainMinimiser n m B) := by
-  sorry
 
 /-- **`F_m` is invariant under the constant gauge transformations** near `0`, in the regime, on
 every torus of the chain which admits the step `n + 1`: the hypothesis of

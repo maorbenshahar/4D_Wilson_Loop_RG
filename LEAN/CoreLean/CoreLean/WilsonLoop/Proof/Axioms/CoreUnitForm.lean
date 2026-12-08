@@ -744,6 +744,26 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_blockKernel_decay_stepData_of_mem_re
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_blockKernel_decay_stepData_of_mem_regularFields
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_unitLattice_positivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_unitLattice_positivity
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_unitLattice_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_unitLattice_posDef
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.exists_isRealUnitAverage_background' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.exists_isRealUnitAverage_background
+
 /-! ### `Core.UnitLatticeConditions` -/
 
 /--

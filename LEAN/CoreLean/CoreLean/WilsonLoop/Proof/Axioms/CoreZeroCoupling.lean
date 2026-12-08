@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.ZeroCoupling
+import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 
 /-!
 # Axiom guards: the coefficients at zero coupling
@@ -9,9 +10,10 @@ import CoreLean.WilsonLoop.Core.ZeroCoupling
 `eq:beta-split`, `lem:zero-coupling-family`): the data `e^{iB} V₀`, the moved minimiser `U(B)` and
 its case `U_{n+1}(e^{iB})` at the trivial base on the torus, the function
 `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))`, the settings and their regime, the moments and their limit
-`b_{n+1}` (`Core/ZeroCoupling.lean`).  The guards which record `sorryAx` are those of the results
-of [WL] about these objects which remain to be proved (analyticity, positivity and invariance of
-the function, `lem:infinite-volume`(iii), the independence of the setting, and
+`b_{n+1}` (`Core/ZeroCoupling.lean`), and the positivity of `Z^{(n)}(U_{n+1}(e^{iB}))` near
+`B = 0` (`Core/ZeroCouplingStep.lean`).  The guards which record `sorryAx` are those of the results
+of [WL] about these objects which remain to be proved (analyticity and invariance of the
+function, `lem:infinite-volume`(iii), the independence of the setting, and
 `thm:one-loop-window`), and of `contDiffAt_zeroCouplingFunction` and `tendsto_zeroCouplingMoment`,
 which rest on them.  The guards are grouped by the module which declares the result; each fails
 the build if the list of axioms of the declaration changes.
@@ -262,15 +264,6 @@ info: 'CoreLean.WilsonLoop.contDiffAt_zeroCouplingFunction' depends on axioms: [
 #print axioms CoreLean.WilsonLoop.contDiffAt_zeroCouplingFunction
 
 /--
-info: 'CoreLean.WilsonLoop.eventually_pos_gaussianNormalisation_torusMovedMinimiser' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.eventually_pos_gaussianNormalisation_torusMovedMinimiser
-
-/--
 info: 'CoreLean.WilsonLoop.zeroCouplingFunction_comp_adField' depends on axioms: [propext,
  sorryAx,
  Classical.choice,
@@ -338,3 +331,67 @@ info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero' depends on a
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero
+
+/-! ### `Core.ZeroCouplingStep` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Data.continuous_expMul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.continuous_expMul
+
+/--
+info: 'CoreLean.WilsonLoop.Data.continuous_expLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.continuous_expLayer
+
+/--
+info: 'CoreLean.WilsonLoop.Data.eventually_isRegularData_expMul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.eventually_isRegularData_expMul
+
+/--
+info: 'CoreLean.WilsonLoop.Data.eventually_isRegularData_expLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.eventually_isRegularData_expLayer
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainPoint
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainPoint_background' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainPoint_background
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_isStepSetting_chainPoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_isStepSetting_chainPoint
+
+/--
+info: 'CoreLean.WilsonLoop.exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.eventually_pos_gaussianNormalisation_torusMovedMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eventually_pos_gaussianNormalisation_torusMovedMinimiser

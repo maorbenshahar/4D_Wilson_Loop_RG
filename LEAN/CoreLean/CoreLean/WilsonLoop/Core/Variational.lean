@@ -61,6 +61,10 @@ constraint set is nonempty and lies in the domain on which the averages are cont
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.IsRegularData.eventually_nhds`: data near data regular with a constant
+  `ε₀` are regular with every constant `ε > ε₀`, where the data on the plaquettes are continuous
+  (`continuousAt_dataPlaqField_succ`; on the layers with `Ω_j = 𝕋`,
+  `continuous_dataPlaqField_of_Ω_eq_univ`).
 * `CoreLean.WilsonLoop.isMinimal_one`: the trivial field is minimal for the trivial data.
 
 ## Implementation notes
@@ -85,6 +89,8 @@ identified with upstream's supported problem (`RetainedSupportRestriction.lean`)
 -/
 
 noncomputable section
+
+open scoped Topology
 
 namespace CoreLean
 
@@ -252,6 +258,78 @@ theorem plaqDev_dataPlaqField_of_subset (V : Data G S) {j : ℕ} (hj : j ≤ S.k
     dataPlaqField_apply_of_mem hr D V hj (b := (ν, y + unit _ μ)) (Or.inl h2),
     dataPlaqField_apply_of_mem hr D V hj (b := (μ, y + unit _ ν)) (Or.inl h3),
     dataPlaqField_apply_of_mem hr D V hj (b := (ν, y)) (Or.inl h1)]
+
+/-! ### Continuity in the data and the regular data near given data -/
+
+/-- **The data on the plaquettes of the layer `0` are continuous in the data**: they are `V₀`. -/
+theorem continuous_dataPlaqField_zero (hj : 0 ≤ S.k) :
+    Continuous fun V : Data G S ↦ dataPlaqField hr D V 0 hj :=
+  continuous_apply 0
+
+/-- **The data on the plaquettes of the layer `j + 1` are continuous at `V₀`** when the averages
+`M(V_j)` which they read, on the bonds with no end in `Ω_{j+1}`, are continuous at `V₀`: on the
+other bonds they are the datum `V_{j+1}` (`dataPlaqField_apply_of_mem`). -/
+theorem continuousAt_dataPlaqField_succ {V₀ : Data G S} {j : ℕ} (hj : j + 1 ≤ S.k)
+    (h : ∀ b : Fin 4 × Site (S.cellNum (j + 1)),
+      ¬ ((S.cells (j + 1) hj).centre b.2 ∈ D.Ω (j + 1) ∨
+        (S.cells (j + 1) hj).centre (b.2 + unit _ b.1) ∈ D.Ω (j + 1)) →
+      ContinuousAt (fun V : Data G S ↦
+        blockAverage G hr S.L ((V j).cast (S.L_mul_cellNum_succ (by omega)).symm) b.1 b.2) V₀) :
+    ContinuousAt (fun V ↦ dataPlaqField hr D V (j + 1) hj) V₀ := by
+  refine continuousAt_pi.2 fun μ ↦ continuousAt_pi.2 fun y ↦ ?_
+  by_cases hb : (S.cells (j + 1) hj).centre y ∈ D.Ω (j + 1) ∨
+      (S.cells (j + 1) hj).centre (y + unit _ μ) ∈ D.Ω (j + 1)
+  · have : (fun V : Data G S ↦ dataPlaqField hr D V (j + 1) hj μ y) = fun V ↦ V (j + 1) μ y :=
+      funext fun V ↦ dataPlaqField_apply_of_mem hr D V hj (b := (μ, y)) hb
+    rw [this]
+    exact ((continuous_apply y).comp ((continuous_apply μ).comp
+      (continuous_apply (j + 1)))).continuousAt
+  · have : (fun V : Data G S ↦ dataPlaqField hr D V (j + 1) hj μ y) = fun V ↦
+        blockAverage G hr S.L ((V j).cast (S.L_mul_cellNum_succ (by omega)).symm) μ y :=
+      funext fun V ↦ dataPlaqField_succ_apply_of_not_mem hr D V hj (b := (μ, y)) hb
+    rw [this]
+    exact h (μ, y) hb
+
+/-- **On a layer `j` with `Ω_j = 𝕋` the data on the plaquettes are continuous in the data**: they
+are the datum `V_j` (no average is read), as on every layer `j ≤ p` of the torus sequence of the
+order `p` (`DomainSeq.torus`). -/
+theorem continuous_dataPlaqField_of_Ω_eq_univ {j : ℕ} (hj : j ≤ S.k) (hΩ : D.Ω j = Finset.univ) :
+    Continuous fun V : Data G S ↦ dataPlaqField hr D V j hj := by
+  cases j with
+  | zero => exact continuous_dataPlaqField_zero hr D hj
+  | succ j =>
+    exact continuous_iff_continuousAt.2 fun _ ↦ continuousAt_dataPlaqField_succ hr D hj
+      fun _ hb ↦ absurd (Or.inl (hΩ ▸ Finset.mem_univ _)) hb
+
+/-- **Data near regular data are regular with a larger constant** (Core, `def:regular-data`): if
+`V₀` is regular on `W` with the constant `ε₀ < ε` and the data on the plaquettes of every layer are
+continuous at `V₀` (`continuousAt_dataPlaqField_succ`, `continuous_dataPlaqField_of_Ω_eq_univ`),
+then the data near `V₀` are regular on `W` with the constant `ε`: the condition is a finite
+conjunction of strict inequalities `|V(∂p') - 1| < ε` between functions continuous at `V₀`
+(`continuous_plaqDev`).  Upstream's counterpart, for its regular fields along a continuous curve,
+is `RetainedVariational.eventually_regularField_of_margin` (`RetainedVariationalMinimum.lean`). -/
+theorem IsRegularData.eventually_nhds {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
+    {W : Finset (Site S.size)} {V₀ : Data G S} {ε₀ ε : ℝ}
+    (hV₀ : IsRegularData hr D W V₀ ε₀) (hε : ε₀ < ε)
+    (hc : ∀ j (hj : j ≤ S.k), ContinuousAt (fun V ↦ dataPlaqField hr D V j hj) V₀) :
+    ∀ᶠ V in 𝓝 V₀, IsRegularData hr D W V ε := by
+  have h : ∀ j ∈ Finset.range (S.k + 1), ∀ᶠ V in 𝓝 V₀, ∀ hj : j ≤ S.k,
+      ∀ p ∈ D.layerPlaquettes j hj, DomainSeq.plaqCornerSites j hj p ⊆ W →
+        (plaqDev (dataPlaqField hr D V j hj) p : ℝ) ≤ ε := by
+    intro j hj'
+    have hj : j ≤ S.k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj')
+    have hp : ∀ p ∈ D.layerPlaquettes j hj, ∀ᶠ V in 𝓝 V₀,
+        DomainSeq.plaqCornerSites j hj p ⊆ W → (plaqDev (dataPlaqField hr D V j hj) p : ℝ) ≤ ε :=
+      fun p hp ↦ by
+        by_cases hpW : DomainSeq.plaqCornerSites j hj p ⊆ W
+        · have hcont : ContinuousAt (fun V ↦ (plaqDev (dataPlaqField hr D V j hj) p : ℝ)) V₀ :=
+            (NNReal.continuous_coe.comp (continuous_plaqDev p)).continuousAt.comp (hc j hj)
+          exact (hcont.eventually_lt continuousAt_const ((hV₀ j hj p hp hpW).trans_lt hε)).mono
+            fun _ h _ ↦ h.le
+        · exact .of_forall fun _ h ↦ absurd h hpW
+    exact ((Filter.eventually_all_finset _).2 hp).mono fun _ h _ ↦ h
+  exact ((Filter.eventually_all_finset _).2 h).mono fun _ hV j hj ↦
+    hV j (Finset.mem_range.2 (Nat.lt_succ_of_le hj)) hj
 
 /-- The set `𝔙_W(V)` of the fields on `W` with the data `V` (Core, `def:regular-fields`(ii),
 `def:support`(ii)): `M^j(U)(c) = V(c)` for the bonds `c` of `Γ_j` with both ends in `W`, the field

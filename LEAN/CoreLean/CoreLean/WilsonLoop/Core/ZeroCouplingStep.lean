@@ -1,0 +1,233 @@
+import CoreLean.WilsonLoop.Core.ZeroCoupling
+
+/-!
+# `Z^{(n)}(U_{n+1}(e^{iB})) > 0` near `B = 0` — the data `e^{iB}` as a point of a step
+
+The function `F_m(B) = log Z^{(n)}(U_{n+1}(e^{iB}))` of `Core/ZeroCoupling.lean` takes the
+logarithm of the Gaussian normalisation `Z^{(n)}` at the moved minimiser `U_{n+1}(e^{iB})`.  This
+file proves that `Z^{(n)} > 0` there for `B` near `0` ([WL] `lem:zero-coupling-family`, Core
+`thm:small-field-step`(iii)), by reducing the statements about `U_{n+1}(e^{iB})` to the statements
+about the steps (`StepPoint`): for `B` near `0` the data `e^{iB}` are regular with every constant
+`ε > 0` (Core `thm:background-field`, qualitatively), so the point of the step at the data
+`e^{iB}` is in the setting of a step.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.chainPoint P n m B ε`: the point of the step `n + 1` at
+  the data `e^{iB}` on the torus `𝕋_m` of the chain, whose background is `U_{n+1}(e^{iB})`
+  (`chainPoint_background`).
+
+## Main statements
+
+* `CoreLean.WilsonLoop.Data.eventually_isRegularData_expMul`,
+  `CoreLean.WilsonLoop.Data.eventually_isRegularData_expLayer`: the data `e^{iB} V₀` are regular
+  for `B` near `0` with every constant larger than that of `V₀`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_isStepSetting_chainPoint`: for `B` near `0`
+  the point of the step at the data `e^{iB}` is in the setting of a step; the reduction through
+  which the statements about the steps apply at `U_{n+1}(e^{iB})`.
+* `CoreLean.WilsonLoop.exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser`,
+  `CoreLean.WilsonLoop.eventually_pos_gaussianNormalisation_torusMovedMinimiser`:
+  `Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`, at every setting with `L^e ≥ M_c`, `M_c`
+  depending on `L` and `G` only.
+
+## Implementation notes
+
+* **Uniformity.**  The regime of the settings (`ZeroCouplingSetting.regime`) lets `r_G`, `a^v_0`,
+  `a^v_1` and `B₃` vary, so the block size `M_c` of the statements about the steps must not depend
+  on them: the statements used are the explicit forms with `M_c` depending on `L` and `G` only
+  (`exists_pos_gaussianNormalisation_stepBackground`), and the constant `ε` of the regularity of
+  the data is chosen after the setting.
+* **Regularity.**  Core `thm:background-field`(iii) bounds the constant of the data `V_B` by
+  `C'_d ε₁` for `‖B‖ ≤ C_d ε₁`; here only the qualitative statement is used, from the continuity
+  of the data on the plaquettes in the data (`IsRegularData.eventually_nhds`).
+
+## References
+
+* [WL] `lem:zero-coupling-family`, `eq:gaussian-normalisation`.
+* Core, `def:step-setting`, `thm:small-field-step`(iii), `thm:background-field`,
+  `def:polarisation`.
+-/
+
+open Filter
+open scoped Topology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+variable {N : ℕ}
+
+open _root_.CoreLean.GaugeGroup
+
+/-! ### The data `e^{iB} V₀` near `B = 0` -/
+
+namespace Data
+
+variable {G : GaugeGroup N} {S : Scales} (hG : G.LieInput)
+
+/-- The data `e^{iB} V₀` depend continuously on `B`. -/
+theorem continuous_expMul (V₀ : Data G S) :
+    Continuous fun B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG ↦ expMul hG B V₀ :=
+  continuous_pi fun j ↦ continuous_pi fun μ ↦ continuous_pi fun x ↦
+    (LieSpace.continuous_expChart.comp ((continuous_apply (μ, x)).comp (continuous_apply j))).mul
+      continuous_const
+
+/-- The data `e^{iB}` of the layer `j` depend continuously on `B`. -/
+theorem continuous_expLayer (j : ℕ) : Continuous (expLayer (S := S) hG j) :=
+  (continuous_expMul hG 1).comp
+    (continuous_single (A := fun j ↦ Fin 4 × Site (S.cellNum j) → LieSpace hG) j)
+
+variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+  {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+
+/-- **The data `V_B = e^{iB} V₀` are regular for `B` near `0`** with every constant `ε > ε₀`, for
+data `V₀` regular with the constant `ε₀` at which the data on the plaquettes are continuous
+(`IsRegularData.eventually_nhds`, `continuous_expMul`).  This is a qualitative companion of Core
+`thm:background-field`(iii), which gives the constant `C'_d ε₁` on `‖B‖ ≤ C_d ε₁`. -/
+theorem eventually_isRegularData_expMul {V₀ : Data G S} {ε₀ ε : ℝ}
+    (hV₀ : IsRegularData hr D W V₀ ε₀) (hε : ε₀ < ε)
+    (hc : ∀ j (hj : j ≤ S.k), ContinuousAt (fun V ↦ dataPlaqField hr D V j hj) V₀) :
+    ∀ᶠ B in 𝓝 0, IsRegularData hr D W (expMul hG B V₀) ε :=
+  ((continuous_expMul hG V₀).tendsto' 0 V₀ (expMul_zero hG V₀)).eventually
+    (hV₀.eventually_nhds hε hc)
+
+/-- **The data `e^{iB}` of the layer `j` are regular for `B` near `0`** with every constant
+`ε > 0`, when the data on the plaquettes are continuous at the trivial data, as on the torus
+sequence (`DomainSeq.continuous_dataPlaqField_torus`): the trivial data are regular with the
+constant `0` (`isRegularData_one`, `eventually_isRegularData_expMul`). -/
+theorem eventually_isRegularData_expLayer (j : ℕ) {ε : ℝ} (hε : 0 < ε)
+    (hc : ∀ i (hi : i ≤ S.k), ContinuousAt (fun V ↦ dataPlaqField hr D V i hi) 1) :
+    ∀ᶠ B in 𝓝 0, IsRegularData hr D W (expLayer hG j B) ε :=
+  ((continuous_single (A := fun j ↦ Fin 4 × Site (S.cellNum j) → LieSpace hG) j).tendsto' 0 0
+    (Pi.single_zero j)).eventually
+    (eventually_isRegularData_expMul hG (isRegularData_one hr D W) hε hc)
+
+end Data
+
+/-! ### The point of the step at the data `e^{iB}` -/
+
+namespace ZeroCouplingSetting
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+  (P : ZeroCouplingSetting G L)
+
+/-- **The point of the step `n + 1` at the data `e^{iB}` on the torus `𝕋_m` of the chain** (Core,
+`def:step-setting` in the torus setting of `thm:small-field-step`, `def:polarisation`): the
+point of a step (`StepPoint`) with the scales of `𝕋_m`, the torus sequence
+`𝕋 = Ω_1 = ⋯ = Ω_{n+1}`, the mean rule, the data `e^{iB}` of the layer `n + 1`
+(`Data.expLayer`), the numbers `a^v_0, a^v_1, B₃` of the setting and the constant `ε` of the
+regularity of the data.  Its background is `U_{n+1}(e^{iB})` (`chainPoint_background`), so the
+statements about the steps (`StepPoint.smallSteps`, `StepPoint.blockSmallSteps` and their explicit
+forms) apply to the moved minimiser through it, once the point is in the setting of a step
+(`eventually_isStepSetting_chainPoint`). -/
+@[simps]
+def chainPoint (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
+    (ε : ℝ) : StepPoint G where
+  S := P.chainScales n m
+  e := P.e
+  e_le_mT := Scales.le_mT_torusChain
+  R := P.R
+  D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1) le_rfl
+  𝔱 := TransportRule.mean _ P.isLogRadius G.lieInput_of_compactSpace
+  n := n
+  succ_le_k := le_rfl
+  V := Data.expLayer G.lieInput_of_compactSpace (n + 1) B
+  a₀v := P.K.a₀v
+  a₁v := P.K.a₁v
+  B₃ := P.K.B₃
+  ε₁ := ε
+
+/-- The background of the point of the step at the data `e^{iB}` is `U_{n+1}(e^{iB})`. -/
+@[simp]
+theorem chainPoint_background (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
+    (ε : ℝ) :
+    (P.chainPoint n m B ε).background P.isLogRadius G.lieInput_of_compactSpace =
+      P.chainMinimiser n m B :=
+  rfl
+
+/-- **For `B` near `0` the point of the step at the data `e^{iB}` is in the setting of a step**
+(Core, `def:step-setting`), on a torus of the chain which admits the step `n + 1`, for every bound
+`M_c ≤ L^e` and every constant `ε > 0` with `4 B₃ ε ≤ a^v_1`: `R ≥ 27` and the minimal orbit of
+the torus come from the setting (`fitsBlock_of_admitsStep`, `IsMinimalOrbit.minimalOrbit_univ`),
+`Ω_{n+2} = ∅` from the torus sequence, and the data `e^{iB}` are regular with the constant `ε` for
+`B` near `0` (`Data.eventually_isRegularData_expLayer`: on the torus the data on the plaquettes are
+the data, continuous in them, `DomainSeq.continuous_dataPlaqField_torus`).  This is the reduction
+of the statements about `U_{n+1}(e^{iB})` to those about the steps. -/
+theorem eventually_isStepSetting_chainPoint {n m : ℕ}
+    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {Mc : ℕ} (hMc : Mc ≤ L ^ P.e)
+    {ε : ℝ} (hε : 0 < ε) (h₄ : 4 * P.K.B₃ * ε ≤ P.K.a₁v) :
+    ∀ᶠ B in 𝓝 0, (P.chainPoint n m B ε).IsStepSetting P.isLogRadius
+      G.lieInput_of_compactSpace Mc := by
+  have hc : ∀ j (hj : j ≤ (P.chainScales n m).k), ContinuousAt (fun V ↦ dataPlaqField
+      P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
+        le_rfl) V j hj) 1 :=
+    fun j hj ↦ (DomainSeq.continuous_dataPlaqField_torus le_rfl hj hj).continuousAt
+  filter_upwards [Data.eventually_isRegularData_expLayer (W := Finset.univ)
+    G.lieInput_of_compactSpace (n + 1) hε hc] with B hB
+  exact
+    { twentySeven_le_R := P.twentySeven_le_R
+      blockSize_le := hMc
+      Ω_eq_empty := DomainSeq.torus_Ω_of_lt (hp := le_rfl) (Nat.lt_succ_self _)
+      minimalOrbit := P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm _)
+      four_mul_le := h₄
+      isRegularData := hB }
+
+end ZeroCouplingSetting
+
+/-! ### `Z^{(n)}(U_{n+1}(e^{iB})) > 0` -/
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+  (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+include hconn
+
+/-- **`Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`, for every setting with a large block size**
+(Core, `thm:small-field-step`(iii) at the background `U_{n+1}(e^{iB})` of the data `e^{iB}`): there
+is a block size `M_c`, depending on `L` and `G` only, such that for every setting with
+`L^e ≥ M_c`, on every torus of the chain which admits the step `n + 1`, `Z^{(n)} > 0` at
+`U_{n+1}(e^{iB})` for `B` near `0`.  The data `e^{iB}` are regular with every constant `ε > 0` for
+`B` near `0` (`Data.eventually_isRegularData_expLayer`: on the torus the data on the plaquettes
+are the data, continuous in them), so the point of the step at the data `e^{iB}`
+(`ZeroCouplingSetting.chainPoint`), with `ε` so small that `4 B₃ ε ≤ a^v_1` and `M B₃ ε ≤ a₉`, is
+in the setting of a step (`ZeroCouplingSetting.eventually_isStepSetting_chainPoint`), where
+`exists_pos_gaussianNormalisation_stepBackground` applies. -/
+theorem exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser :
+    ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, 0 < P.chainNormalisation n m (P.chainMinimiser n m B) := by
+  obtain ⟨Mc, -, hpos⟩ :=
+    exists_pos_gaussianNormalisation_stepBackground hconn G.lieInput_of_compactSpace L
+  refine ⟨Mc, fun P hMc n m hm ↦ ?_⟩
+  obtain ⟨a₉, ha₉, hpos⟩ := hpos P.isLogRadius
+  have hB₃ : 0 < P.K.B₃ := zero_lt_one.trans_le P.K.one_le_B₃
+  have hM : (0 : ℝ) < (L ^ P.e : ℕ) := by have := P.three_le_L; positivity
+  -- the constant of the regularity of the data
+  set ε := min (P.K.a₁v / (4 * P.K.B₃)) (a₉ / ((L ^ P.e : ℕ) * P.K.B₃))
+  have hε : 0 < ε := lt_min (div_pos P.K.a₁v_pos (by positivity)) (div_pos ha₉ (by positivity))
+  have h₄ : 4 * P.K.B₃ * ε ≤ P.K.a₁v := by
+    have := min_le_left (P.K.a₁v / (4 * P.K.B₃)) (a₉ / ((L ^ P.e : ℕ) * P.K.B₃))
+    rw [le_div_iff₀ (by positivity)] at this
+    linarith
+  have h₉ : ((L ^ P.e : ℕ) : ℝ) * (max P.K.B₃ 0 * ε) ≤ a₉ := by
+    have := min_le_right (P.K.a₁v / (4 * P.K.B₃)) (a₉ / ((L ^ P.e : ℕ) * P.K.B₃))
+    rw [le_div_iff₀ (by positivity)] at this
+    rw [max_eq_left hB₃.le]
+    linarith
+  filter_upwards [P.eventually_isStepSetting_chainPoint hm hMc hε h₄] with B hB
+  exact hpos (P.chainPoint n m B ε) rfl hB h₉ rfl
+
+/-- **`Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`** (Core, `thm:small-field-step`(iii) at the
+background `U_{n+1}(e^{iB})` of the data `e^{iB}`, which are regular with a constant `O(‖B‖)`),
+in the regime, on every torus of the chain which admits the step `n + 1`: the logarithm in `F_m`
+is the real logarithm of a positive number.  Only the condition `L^e ≥ M_c` of the regime is used
+(`exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser`, through the explicit form
+`exists_pos_gaussianNormalisation_stepBackground` at the point `ZeroCouplingSetting.chainPoint`). -/
+theorem eventually_pos_gaussianNormalisation_torusMovedMinimiser :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, 0 < P.chainNormalisation n m (P.chainMinimiser n m B) := by
+  obtain ⟨Mc, h⟩ := exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser hconn
+  exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc ↦ h P hMc⟩
+
+end CoreLean.WilsonLoop

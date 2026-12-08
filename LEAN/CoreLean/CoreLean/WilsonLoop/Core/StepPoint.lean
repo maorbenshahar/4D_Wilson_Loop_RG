@@ -43,8 +43,11 @@ filters on the points of a step of the steps with small data.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.hasSmallPlaquettes_stepBackgroundField`: the
   plaquettes of the background `U_{n+1}` in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²`
   (`thm:minimiser`(i)).
-* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.nonneg`: `ε₁ ≥ 0`, from the regularity of the
-  data (`IsRegularData.nonneg`).
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.nonneg`,
+  `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.max_mul_nonneg`: `ε₁ ≥ 0` and
+  `max(B₃, 0) ε₁ ≥ 0`, from the regularity of the data (`IsRegularData.nonneg`).
+* `CoreLean.WilsonLoop.DomainSeq.continuous_dataPlaqField_torus`: on the layers `j ≤ p` of the
+  torus sequence of the order `p` the data on the plaquettes are continuous in the data.
 * `CoreLean.WilsonLoop.StepPoint.hasBasis_smallSteps`,
   `CoreLean.WilsonLoop.StepPoint.hasBasis_smallRegularSteps`,
   `CoreLean.WilsonLoop.StepPoint.hasBasis_blockSmallSteps`: the bases of the three filters.
@@ -53,7 +56,12 @@ filters on the points of a step of the steps with small data.
   `CoreLean.WilsonLoop.StepPoint.eventually_blockSmallSteps_iff`: what `∀ᶠ p in F, P p` says,
   with the numbers.
 * `CoreLean.WilsonLoop.StepPoint.blockSize_mul_le_of_le_div`: `M max(B₃, 0) ε₁ ≤ a` where
-  `M ε₁ ≤ a / max(B₃, 1)`: the constant of the background on the scale of the blocks.
+  `M ε₁ ≤ a / max(B₃, 1)`: the constant of the background on the scale of the blocks;
+  `CoreLean.WilsonLoop.StepPoint.max_mul_le_of_blockSize_mul_le`: `max(B₃, 0) ε₁ ≤ a` where
+  `M max(B₃, 0) ε₁ ≤ a`.
+* `CoreLean.WilsonLoop.StepPoint.eventually_blockSmallSteps_of_forall`: a statement with explicit
+  numbers `M_c`, `a₉` (on `M max(B₃, 0) ε₁`), uniform in `B₃`, gives the statement at the steps
+  with data small on the scale of the blocks for every `B₃`.
 * `CoreLean.WilsonLoop.StepPoint.smallSteps_le_smallRegularSteps`: a property which holds at the
   steps with small regular data holds at the steps with small data.
 * `CoreLean.WilsonLoop.StepPoint.exists_eventually_blockSmallSteps_of_smallSteps`: a property
@@ -139,6 +147,23 @@ omit [NeZero N] in
 (`IsRegularData.nonneg`). -/
 theorem IsStepSetting.nonneg (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) : 0 ≤ ε₁ :=
   hset.isRegularData.nonneg
+
+omit [NeZero N] in
+/-- In the setting of a step the constant `max(B₃, 0) ε₁` of the background
+(`IsStepSetting.mem_regularFields_max_stepBackgroundField`) is nonnegative. -/
+theorem IsStepSetting.max_mul_nonneg (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) :
+    0 ≤ max B₃ 0 * ε₁ :=
+  mul_nonneg (le_max_right _ _) hset.nonneg
+
+omit [NeZero N] [NeZero R] in
+/-- **On the layers `j ≤ p` of the torus sequence of the order `p` the data on the plaquettes are
+continuous in the data**: `Ω_j = 𝕋` there (`continuous_dataPlaqField_of_Ω_eq_univ`), so that the
+regularity of the data on the torus setting of a step is an open condition
+(`IsRegularData.eventually_nhds`). -/
+theorem continuous_dataPlaqField_torus {p : ℕ} (hp : p ≤ S.k) {j : ℕ} (hj : j ≤ S.k)
+    (hjp : j ≤ p) :
+    Continuous fun V : Data G S ↦ dataPlaqField hr (torus S e he R p hp) V j hj :=
+  continuous_dataPlaqField_of_Ω_eq_univ hr _ hj (torus_Ω_of_le hjp)
 
 omit [NeZero N] in
 /-- The setting of a step for a bound `M_c` is one for every smaller bound `M_c' ≤ M_c`. -/
@@ -317,6 +342,13 @@ theorem blockSize_mul_le_of_le_div (hε : 0 ≤ p.ε₁) {a : ℝ}
     _ ≤ max p.B₃ 1 * (a / max p.B₃ 1) := mul_le_mul_of_nonneg_left h hb.le
     _ = a := mul_div_cancel₀ _ hb.ne'
 
+/-- **The constant of the background is at most its multiple by the block size**: `α ≤ a` where
+`M α ≤ a`, `α = max(B₃, 0) ε₁`, `0 ≤ ε₁`, since `M = L^e ≥ 1`. -/
+theorem max_mul_le_of_blockSize_mul_le (hε : 0 ≤ p.ε₁) {a : ℝ}
+    (h : (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ a) : max p.B₃ 0 * p.ε₁ ≤ a :=
+  (le_mul_of_one_le_left (mul_nonneg (le_max_right _ _) hε)
+    (by exact_mod_cast Nat.one_le_pow _ _ p.S.L_pos)).trans h
+
 /-- The sequence of domains of the point `p` in upstream's coordinates (`DomainSeq.toSeqDom`). -/
 abbrev seqDom : Lattices.SeqDom := p.D.toSeqDom
 
@@ -478,6 +510,21 @@ theorem eventually_blockSmallSteps_iff :
   (hasBasis_blockSmallSteps hr hG L).eventually_iff.trans
     ⟨fun ⟨i, ⟨ha₉, hMc⟩, h⟩ ↦ ⟨i.1, ha₉, i.2, hMc, fun _ hS hset hε ↦ h ⟨hS, hset, hε⟩⟩,
       fun ⟨a₉, ha₉, Mc, hMc, h⟩ ↦ ⟨(a₉, Mc), ⟨ha₉, hMc⟩, fun p ⟨hS, hset, hε⟩ ↦ h p hS hset hε⟩⟩
+
+/-- **A property of the steps whose background is small on the scale of the blocks holds at the
+steps with data small on the scale of the blocks, for each `B₃`**: if it holds at every point of a
+step with the scale factor `L` in the setting of a step for `M_c ≥ L` with
+`M max(B₃, 0) ε₁ ≤ a₉` (the background lies in `𝔘(max(B₃, 0) ε₁)`,
+`IsStepSetting.mem_regularFields_max_stepBackgroundField`), then for every `B₃` it holds eventually
+at the points with that `B₃` (with the number `a₉ / max(B₃, 1)`, `blockSize_mul_le_of_le_div`).
+The explicit statements, whose numbers do not depend on `B₃` (nor on `a^v_0`, `a^v_1`), are the
+stronger ones; this is the form of the statements about the steps. -/
+theorem eventually_blockSmallSteps_of_forall {Mc : ℕ} (hMc : L ≤ Mc) {a₉ : ℝ} (ha₉ : 0 < a₉)
+    (h : ∀ p : StepPoint G, p.S.L = L → p.IsStepSetting hr hG Mc →
+      (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ a₉ → P p) (B₃ : ℝ) :
+    ∀ᶠ p in blockSmallSteps hr hG L, p.B₃ = B₃ → P p :=
+  eventually_blockSmallSteps_iff.2 ⟨a₉ / max B₃ 1, by positivity, Mc, hMc,
+    fun p hS hset hε h₃ ↦ h p hS hset (p.blockSize_mul_le_of_le_div hset.nonneg (h₃ ▸ hε))⟩
 
 /-- **The steps with small data are steps with small regular data**: a property which holds at
 the steps with small regular data holds at the steps with small data, with the same number `α`.

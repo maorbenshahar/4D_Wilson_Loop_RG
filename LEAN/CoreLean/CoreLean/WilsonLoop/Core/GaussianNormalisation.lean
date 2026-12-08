@@ -46,10 +46,12 @@ this identity, then specialises to the torus.
   `CoreLean.WilsonLoop.unitGaussianNormalisation_pos_of_posDef`: `Z > 0`.
 * `CoreLean.WilsonLoop.gaussianNormalisation_eq`, `gaussianNormalisation_pos_of_posDef`: the same
   on the torus.
-* `CoreLean.WilsonLoop.gaussianNormalisation_stepBackground_pos`: `Z^{(n)} > 0` at the background
+* `CoreLean.WilsonLoop.exists_pos_gaussianNormalisation_stepBackground`,
+  `CoreLean.WilsonLoop.gaussianNormalisation_stepBackground_pos`: `Z^{(n)} > 0` at the background
   of the torus setting: the background is a real setting (Core `prop:unit-linearising`(iv),
-  `DomainSeq.exists_isNearTrivialWith_stepBackground`) and `Γ = C^* Δ^{(n)} C` is positive
-  definite there (Core `thm:unit-lattice`(i), `DomainSeq.unitLattice_posDef_starBonds`).
+  `StepPoint.exists_isRealUnitAverage_background`) and `Γ = C^* Δ^{(n)} C` is positive definite
+  there (Core `thm:unit-lattice`(i), `DomainSeq.exists_unitLattice_posDef`); the block size `M_c`
+  depends on `L` and `G` only.
 
 ## Implementation notes
 
@@ -376,40 +378,60 @@ section TorusBackground
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
-/-- **`Z^{(n)} > 0` at the background of the torus setting** (Core, `thm:small-field-step`(iii):
-up to the constants `c_N` and `σ_0`, `Z^{(n)}(U_{n+1}) = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` is
-the factor in front of the second integral of `eq:step-torus-identity`).  For a connected `G`
-there is a number `α > 0`, depending on `L` and `G` only, and for all numbers `a^v_0, a^v_1, B_3`
-there are numbers `a₉ > 0` and `M_c ≥ L` such that in the setting of a step on the torus with the
-numbers `a^v_0, a^v_1, B_3`, `1 ≤ B_3`, `2 B_3 a^v_1 ≤ α` and data regular with a constant `ε₁`,
-`M ε₁ ≤ a₉` (`StepPoint.blockSmallSteps`, at the points whose sequence is the torus),
-`Z^{(n)} > 0` at the background: the background is a real setting of the coordinates (Core
-`prop:unit-linearising`(iv), `DomainSeq.exists_isNearTrivialWith_stepBackground`) and the form
-`Γ` is positive definite (`thm:unit-lattice`(i), `DomainSeq.unitLattice_posDef_starBonds`). -/
-theorem gaussianNormalisation_stepBackground_pos
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ a₀v a₁v B₃ : ℝ,
-      ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
-        p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ → 1 ≤ p.B₃ → 2 * p.B₃ * p.a₁v ≤ α →
-          p.D = DomainSeq.torus p.S p.e p.e_le_mT p.R (p.n + 1) p.succ_le_k →
-            0 < gaussianNormalisation hG p.S p.e p.e_le_mT p.R r p.n p.succ_le_k
-              (p.background hr hG) := by
-  obtain ⟨α, hα, hnear⟩ := StepPoint.exists_eventually_blockSmallSteps_of_smallSteps
-    (DomainSeq.exists_isNearTrivialWith_stepBackground hconn hr hG L)
-  refine ⟨α, hα, fun a₀v a₁v B₃ ↦ ?_⟩
-  refine ((DomainSeq.unitLattice_posDef_starBonds hconn hr hG L B₃).and
-    hnear).mono fun p ⟨hpos, hnear⟩ h₀ h₁ h₃ hB₃ hα₁ hD ↦ ?_
-  have hp := hpos h₃
-  have hc := hnear hB₃ hα₁
-  obtain ⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v', a₁v', B₃', ε₁⟩ := p
-  dsimp only at hD hp hc ⊢
+/-- **`Z^{(n)} > 0` at the background of the torus setting, with numbers uniform in the
+construction** (Core, `thm:small-field-step`(iii): up to the constants `c_N` and `σ_0`,
+`Z^{(n)}(U_{n+1}) = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` is the factor in front of the second
+integral of `eq:step-torus-identity`).  For a connected `G` there is a block size `M_c ≥ L`,
+depending on `L` and `G` only, and for every logarithm radius `r` a number `a₉ > 0`, depending on
+`L`, `G` and `r` only, such that at every point of a step on the torus with the scale factor `L`,
+in the setting of a step for `M_c`, with `M max(B₃, 0) ε₁ ≤ a₉`, `Z^{(n)} > 0` at the background,
+for all numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` and every transport rule: the average
+`V^{(n)}` of the background is real (`StepPoint.exists_isRealUnitAverage_background`, Core
+`prop:unit-linearising`(iv)) and the form `Γ` is positive definite there
+(`DomainSeq.exists_unitLattice_posDef`, `thm:unit-lattice`(i)).  The uniformity in `r` and in the
+numbers of `thm:minimiser` is what a statement over the settings of the construction needs
+(`eventually_pos_gaussianNormalisation_torusMovedMinimiser`). -/
+theorem exists_pos_gaussianNormalisation_stepBackground
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    (L : ℕ) :
+    ∃ Mc ≥ L, ∀ {r : ℝ} (hr : G.IsLogRadius r), ∃ a₉ > (0 : ℝ),
+      ∀ p : StepPoint G, p.S.L = L → p.IsStepSetting hr hG Mc →
+        (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ a₉ →
+        p.D = DomainSeq.torus p.S p.e p.e_le_mT p.R (p.n + 1) p.succ_le_k →
+          0 < gaussianNormalisation hG p.S p.e p.e_le_mT p.R r p.n p.succ_le_k
+            (p.background hr hG) := by
+  obtain ⟨Mc, hLMc, hpd⟩ := DomainSeq.exists_unitLattice_posDef hconn hG L
+  refine ⟨Mc, hLMc, fun {r} hr ↦ ?_⟩
+  obtain ⟨a₉, ha₉, hpd⟩ := hpd hr
+  obtain ⟨β, hβ, hreal⟩ := StepPoint.exists_isRealUnitAverage_background hconn hr hG L
+  refine ⟨min a₉ β, lt_min ha₉ hβ, fun p hS hset hαM hD ↦ ?_⟩
+  have hp := hpd p hS hset (hαM.trans (min_le_left _ _)) _
+    (p.D.starBonds_stepCoordinateSets p.n p.succ_le_k).subset
+  have hV := hreal p hS hLMc hset (hαM.trans (min_le_right _ _))
+  obtain ⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩ := p
+  dsimp only at hD hp hV ⊢
   generalize_proofs at hD
   subst hD
-  refine gaussianNormalisation_pos_of_posDef ?_ hp
-  exact IsRealUnitAverage.of_isNearTrivialWith hG hr S.odd_L
-    (le_trans (by norm_num) (S.three_le_cellNum_succ hn)) unitNearRadius_le_two_mul
-    fun c hc' ↦ (hc c hc').imp fun _ ↦ Exists.imp fun _ h ↦ ⟨h.1, h.2.1⟩
+  exact gaussianNormalisation_pos_of_posDef hV hp
+
+/-- **`Z^{(n)} > 0` at the background of the torus setting** (Core, `thm:small-field-step`(iii):
+up to the constants `c_N` and `σ_0`, `Z^{(n)}(U_{n+1}) = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` is
+the factor in front of the second integral of `eq:step-torus-identity`): for a connected `G`, at
+the steps with data small on the scale of the blocks (`StepPoint.blockSmallSteps`) with a given
+`B₃` whose sequence is the torus, `Z^{(n)} > 0` at the background: the background is a real
+setting of the coordinates (Core `prop:unit-linearising`(iv)) and the form `Γ` is positive definite
+(`thm:unit-lattice`(i)).  The form with the numbers explicit and uniform in `r`, `a^v_0`, `a^v_1`,
+`B_3` is `exists_pos_gaussianNormalisation_stepBackground`. -/
+theorem gaussianNormalisation_stepBackground_pos
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (B₃ : ℝ) :
+    ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L, p.B₃ = B₃ →
+      p.D = DomainSeq.torus p.S p.e p.e_le_mT p.R (p.n + 1) p.succ_le_k →
+        0 < gaussianNormalisation hG p.S p.e p.e_le_mT p.R r p.n p.succ_le_k
+          (p.background hr hG) := by
+  obtain ⟨Mc, hLMc, h⟩ := exists_pos_gaussianNormalisation_stepBackground hconn hG L
+  obtain ⟨a₉, ha₉, h⟩ := h hr
+  exact StepPoint.eventually_blockSmallSteps_of_forall hLMc ha₉ h B₃
 
 end TorusBackground
 
