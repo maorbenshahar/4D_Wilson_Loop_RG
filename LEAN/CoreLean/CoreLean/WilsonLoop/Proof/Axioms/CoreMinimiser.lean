@@ -578,3 +578,11 @@ info: 'CoreLean.WilsonLoop.MinimiserConstants.cubeTestParams' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.MinimiserConstants.cubeTestParams
+
+/--
+info: 'CoreLean.WilsonLoop.MinimiserConstants.eq_cubeTestParams_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimiserConstants.eq_cubeTestParams_iff

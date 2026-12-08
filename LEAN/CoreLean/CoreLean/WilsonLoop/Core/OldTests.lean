@@ -460,15 +460,15 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
 /-- **The numbers of `lem:old-tests` for the numbers `K` of `thm:minimiser` and the block size
 `M_c = L^{eMc}`** (Core): the conclusion of the lemma (`OldTestsConstants.Holds`) holds at `O` for
 the tests of every cube system with the scale factor `L` whose plaquette tests are those of `K`
-and `M_c` (the radius `r_G`, the block size `M_c` and the numbers `M₁`, `a^v_0`, `a^v_1`), with the
-numbers `M₁`, `R₂` of the supports and `B₃` of `K`.  The numbers are uniform in the cube system
+and `M_c` (`H.cubeTest = K.cubeTestParams hr hG C eMc heMc`: the radius `r_G`, the block size
+`M_c` and the numbers `M₁`, `a^v_0`, `a^v_1`, `MinimiserConstants.eq_cubeTestParams_iff`), with
+the numbers `M₁`, `R₂` of the supports and `B₃` of `K`.  The numbers are uniform in the cube system
 (its `k`, the size of the torus, `M`, `M₂` and `R_j`) and in the numbers `κ_s`, `ε_j`, `ϑ_j` and
 the rule `𝔱` of the tests. -/
-def IsOldTestsConstants (K : MinimiserConstants G r L) (eMc : ℕ) (O : OldTestsConstants) :
-    Prop :=
-  ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → H.cubeTest.r = r →
-    H.cubeTest.eMc = eMc → H.cubeTest.M₁ = K.M₁ → H.cubeTest.a₀v = K.a₀v →
-    H.cubeTest.a₁v = K.a₁v → O.Holds H K.eM₁ K.R₂ K.B₃
+def IsOldTestsConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (eMc : ℕ) (O : OldTestsConstants) : Prop :=
+  ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
+    H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃
 
 /-- **`lem:old-tests`** (Core): for a compact connected group `G` and numbers `K` of
 `thm:minimiser` at which its conclusion holds (`MinimiserConstants.IsMinimalOrbit`), there are, for
@@ -491,7 +491,8 @@ and the plaquettes of `V_n` (`prop:regular-averages`(ii)); the transports are bo
 theorem IsMinimalOrbit.exists_isOldTestsConstants
     (hconn : IsConnected (G.carrier : Set GLN)) {hr : G.IsLogRadius r} {hG : G.LieInput}
     {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants, K.IsOldTestsConstants eMc O := by
+    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc →
+      ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O := by
   sorry
 
 end MinimiserConstants
@@ -596,12 +597,13 @@ end OldTestsConstants.Holds
 namespace MinimiserConstants.IsOldTestsConstants
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L} {eMc : ℕ} {O : OldTestsConstants}
+  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+  {O : OldTestsConstants}
 
 /-- The numbers of `lem:old-tests` with every smaller rate `δ ≤ δ₂` are numbers of the lemma. -/
-theorem of_δ₂_le (hO : K.IsOldTestsConstants eMc O) {δ : ℝ} (hδ : 0 < δ) (hle : δ ≤ O.δ₂) :
-    K.IsOldTestsConstants eMc (O.withδ₂ δ hδ) :=
-  fun C H hL hr hMc hM₁ ha₀ ha₁ ↦ (hO C H hL hr hMc hM₁ ha₀ ha₁).of_δ₂_le hδ hle
+theorem of_δ₂_le (hO : K.IsOldTestsConstants hr hG eMc O) {δ : ℝ} (hδ : 0 < δ)
+    (hle : δ ≤ O.δ₂) : K.IsOldTestsConstants hr hG eMc (O.withδ₂ δ hδ) :=
+  fun C H hL heMc hP ↦ (hO C H hL heMc hP).of_δ₂_le hδ hle
 
 end MinimiserConstants.IsOldTestsConstants
 

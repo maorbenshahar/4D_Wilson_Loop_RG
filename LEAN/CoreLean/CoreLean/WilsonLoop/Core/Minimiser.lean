@@ -216,6 +216,20 @@ def cubeTestParams (hr : G.IsLogRadius r) (hG : G.LieInput) (C : CubeSystem) (eM
   a₀v := K.a₀v
   a₁v := K.a₁v
 
+/-- **Plaquette tests are those of `K` and `M_c = L^{eMc}`** iff their radius `r_G`, the exponent
+of their block size and their numbers `M₁`, `a^v_0`, `a^v_1` are those of `K` and `eMc`: the other
+fields are proofs. -/
+theorem eq_cubeTestParams_iff {hr : G.IsLogRadius r} {hG : G.LieInput} {C : CubeSystem}
+    {eMc : ℕ} {heMc : eMc ≤ C.mT} {P : CubeTestParams C G} :
+    P = K.cubeTestParams hr hG C eMc heMc ↔
+      P.r = r ∧ P.eMc = eMc ∧ P.M₁ = K.M₁ ∧ P.a₀v = K.a₀v ∧ P.a₁v = K.a₁v := by
+  constructor
+  · rintro rfl
+    simp
+  · obtain ⟨r', hr', hG', e', he', M, a, b⟩ := P
+    rintro ⟨rfl, rfl, h₁, h₀, h₁'⟩
+    simp_all [cubeTestParams]
+
 /-- `R₂ M₁ ≥ 2`, the condition under which a support has upstream's collar. -/
 theorem two_le_R₂_mul_M₁ : 2 ≤ K.R₂ * K.M₁ := by
   have := K.twentyOne_mul_le_R₂
