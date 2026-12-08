@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
@@ -456,6 +457,140 @@ info: 'lipschitzOnWith_of_forall_mem_ball_norm_le' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms lipschitzOnWith_of_forall_mem_ball_norm_le
+
+/-! ### `ForMathlib.Analysis.Complex.HolomorphicAnalytic` -/
+
+/--
+info: 'DifferentiableOn.fderiv_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.fderiv_apply
+
+/--
+info: 'DifferentiableOn.hasFPowerSeriesOnBall_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.hasFPowerSeriesOnBall_of_finiteDimensional
+
+/--
+info: 'DifferentiableOn.analyticAt_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.analyticAt_of_finiteDimensional
+
+/--
+info: 'DifferentiableOn.analyticOnNhd_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.analyticOnNhd_of_finiteDimensional
+
+/--
+info: 'Complex.analyticOnNhd_iff_differentiableOn_of_finiteDimensional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.analyticOnNhd_iff_differentiableOn_of_finiteDimensional
+
+/--
+info: 'Complex.analyticAt_iff_eventually_differentiableAt_of_finiteDimensional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.analyticAt_iff_eventually_differentiableAt_of_finiteDimensional
+
+/--
+info: 'DifferentiableOn.contDiffOn_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.contDiffOn_of_finiteDimensional
+
+/--
+info: 'DifferentiableOn.fderiv_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.fderiv_of_finiteDimensional
+
+/--
+info: 'Differentiable.analyticAt_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Differentiable.analyticAt_of_finiteDimensional
+
+/--
+info: 'Differentiable.contDiff_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Differentiable.contDiff_of_finiteDimensional
+
+/--
+info: 'DifferentiableOn.locallyLipschitzOn_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.locallyLipschitzOn_fderiv
+
+/--
+info: 'DifferentiableOn.continuousOn_fderiv_of_isOpen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.continuousOn_fderiv_of_isOpen
+
+/--
+info: 'DifferentiableOn.norm_iteratedFDeriv_le_of_forall_mem_ball_norm_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.norm_iteratedFDeriv_le_of_forall_mem_ball_norm_le
+
+/--
+info: 'DifferentiableOn.le_radius_of_forall_mem_ball_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.le_radius_of_forall_mem_ball_norm_le
+
+/--
+info: 'DifferentiableOn.analyticOn_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.analyticOn_of_finiteDimensional
+
+/--
+info: 'Complex.analyticOn_iff_differentiableOn_of_finiteDimensional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.analyticOn_iff_differentiableOn_of_finiteDimensional
+
+/--
+info: 'Complex.analyticOnNhd_univ_iff_differentiable_of_finiteDimensional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.analyticOnNhd_univ_iff_differentiable_of_finiteDimensional
+
+/--
+info: 'Complex.analyticOn_univ_iff_differentiable_of_finiteDimensional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.analyticOn_univ_iff_differentiable_of_finiteDimensional
+
+/--
+info: 'DifferentiableOn.iteratedFDeriv_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.iteratedFDeriv_of_finiteDimensional
+
+/--
+info: 'Differentiable.fderiv_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Differentiable.fderiv_of_finiteDimensional
 
 /-! ### `ForMathlib.Analysis.Complex.LocallyUniformLimit` -/
 
