@@ -518,6 +518,12 @@ info: 'ZMod.val_sub_one_lt' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms ZMod.val_sub_one_lt
 
+/--
+info: 'ZMod.val_natCast_sub_lt_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZMod.val_natCast_sub_lt_iff
+
 /-! ### `ForMathlib.LinearAlgebra.BilinearForm.Properties` -/
 
 /--

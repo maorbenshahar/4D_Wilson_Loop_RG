@@ -1,23 +1,26 @@
 import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.FreeData
+import CoreLean.WilsonLoop.Core.GaugeTree
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
+import CoreLean.WilsonLoop.Lattice.RootedForest
 
 /-!
 # Axiom guards: CoreOperationBox
 
 The box of the operation `𝐑` on small regions of large fields (Core, `sec:free-data`,
-`sec:box`): the tree of `lem:axial-poincare` of a box and `lem:box-gauges`(i)
-(`Core/AxialTree.lean`), the minimiser with free data `U_{n,Z}`, the small extensions of an outer
-field into a box, their critical points and `prop:free-data` (`Core/FreeData.lean`), and the
-background of the box `V^r_Λ`, `U^r_0`, the test `f_{n,Λ}`, the graph of the box problem,
+`sec:box`): the tree of `lem:axial-poincare` of a box as a rooted forest and `lem:box-gauges`(i)
+(`Core/AxialTree.lean`), the gauge tree `G_r` and the remark after `def:box-background`
+(`Core/GaugeTree.lean`) with the gauges fixed by rooted forests of bonds
+(`Lattice/RootedForest.lean`), the minimiser with free data `U_{n,Z}`, the small extensions of
+an outer field into a box, their critical points and `prop:free-data` (`Core/FreeData.lean`), and
+the background of the box `V^r_Λ`, `U^r_0`, the test `f_{n,Λ}`, the graph of the box problem,
 `prop:box-general` and `prop:box-background` (`Core/BoxBackground.lean`).  The guards are
 grouped by the module which declares the result; each fails the build if the list of axioms of
 the declaration changes.  The guards which record `sorryAx` are those of the sorried statements
-`free_data`, `CubeTestParams.isFreeMinimiserContinuous`, `existsUnique_smul_eq_one_on_gaugeTree`,
-`box_general` and `box_background`.  The guard of
-`GaugeTransform.mem_trivialOff_iff_mulSupport_subset` is here because the `Lattice` guard file is
-full.
+`free_data`, `CubeTestParams.isFreeMinimiserContinuous`, `box_general` and `box_background`.  The
+guard of `GaugeTransform.mem_trivialOff_iff_mulSupport_subset` is here because the `Lattice` guard
+file is full.
 -/
 
 /-! ### `Core.AxialTree` -/
@@ -104,28 +107,73 @@ info: 'CoreLean.WilsonLoop.GField.norm_sub_one_le_of_eq_one_on_axialTree' depend
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.norm_sub_one_le_of_eq_one_on_axialTree
 
-/-! ### `Core.BoxBackground` -/
-
 /--
-info: 'CoreLean.WilsonLoop.gaugeTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.pt_sub_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.gaugeTree
+#print axioms CoreLean.WilsonLoop.pt_sub_unit
 
 /--
-info: 'CoreLean.WilsonLoop.mem_gaugeTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.val_pt_sub' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.mem_gaugeTree
+#print axioms CoreLean.WilsonLoop.val_pt_sub
 
 /--
-info: 'CoreLean.WilsonLoop.existsUnique_smul_eq_one_on_gaugeTree' depends on axioms: [propext,
- sorryAx,
+info: 'CoreLean.WilsonLoop.sub_unit_mem_axialTree_box_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sub_unit_mem_axialTree_box_iff
+
+/--
+info: 'CoreLean.WilsonLoop.sub_unit_mem_axialRoot_box_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sub_unit_mem_axialRoot_box_iff
+
+/--
+info: 'CoreLean.WilsonLoop.add_unit_mem_of_mem_axialTree_union_axialRoot' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.existsUnique_smul_eq_one_on_gaugeTree
+#print axioms CoreLean.WilsonLoop.add_unit_mem_of_mem_axialTree_union_axialRoot
+
+/--
+info: 'CoreLean.WilsonLoop.exists_mem_axialTree_union_axialRoot_add_unit_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_mem_axialTree_union_axialRoot_add_unit_eq
+
+/--
+info: 'CoreLean.WilsonLoop.eq_of_add_unit_eq_of_mem_axialTree_union_axialRoot' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eq_of_add_unit_eq_of_mem_axialTree_union_axialRoot
+
+/--
+info: 'CoreLean.WilsonLoop.axialParentBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.axialParentBond
+
+/--
+info: 'CoreLean.WilsonLoop.axialParentBond_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.axialParentBond_spec
+
+/--
+info: 'CoreLean.WilsonLoop.axialRootedForest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.axialRootedForest
+
+/-! ### `Core.BoxBackground` -/
 
 /--
 info: 'CoreLean.WilsonLoop.CubeTestParams.HasBoxBackground' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -524,6 +572,44 @@ info: 'CoreLean.WilsonLoop.CubeTestParams.IsFreeMinimiserContinuous.continuousOn
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeTestParams.IsFreeMinimiserContinuous.continuousOn_plaqValue
 
+/-! ### `Core.GaugeTree` -/
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.bondEnds_imageBond' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.bondEnds_imageBond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.image_site_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.image_site_box
+
+/--
+info: 'CoreLean.WilsonLoop.gaugeTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaugeTree
+
+/--
+info: 'CoreLean.WilsonLoop.mem_gaugeTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_gaugeTree
+
+/--
+info: 'CoreLean.WilsonLoop.gaugeTreeForest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaugeTreeForest
+
+/--
+info: 'CoreLean.WilsonLoop.existsUnique_smul_eq_one_on_gaugeTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.existsUnique_smul_eq_one_on_gaugeTree
+
 /-! ### `Lattice.GaugeTransform` -/
 
 /--
@@ -533,3 +619,111 @@ info: 'CoreLean.WilsonLoop.GaugeTransform.mem_trivialOff_iff_mulSupport_subset' 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GaugeTransform.mem_trivialOff_iff_mulSupport_subset
+
+/-! ### `Lattice.RootedForest` -/
+
+/--
+info: 'CoreLean.WilsonLoop.bondEnds' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondEnds
+
+/--
+info: 'CoreLean.WilsonLoop.bondEnds_mk' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondEnds_mk
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.parent_ne' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.parent_ne
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.step
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.smul_apply_parentBond_eq_one_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.smul_apply_parentBond_eq_one_iff
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.transformFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.transformFun
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.transform
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.transform_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.transform_apply
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.transform_apply_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.transform_apply_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.transform_apply_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.transform_apply_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.transform_mem_trivialOff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.transform_mem_trivialOff
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.smul_transform_apply_eq_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.smul_transform_apply_eq_one
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.eq_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.eq_transform
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.existsUnique_smul_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.existsUnique_smul_eq_one
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.copy' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.copy
+
+/--
+info: 'CoreLean.WilsonLoop.RootedForest.comap' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RootedForest.comap

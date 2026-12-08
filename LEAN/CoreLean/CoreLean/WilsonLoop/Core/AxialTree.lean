@@ -1,6 +1,7 @@
 import CoreLean.CubeGauge
 import CoreLean.WilsonLoop.Core.Filling
 import CoreLean.WilsonLoop.Core.RegularFields
+import CoreLean.WilsonLoop.Lattice.RootedForest
 
 /-!
 # The tree of `lem:axial-poincare` of a set of sites, and the gauge of a box
@@ -20,6 +21,10 @@ plaquettes in the box is close to `1` on the bonds of the box (Core, `lem:box-ga
 * `CoreLean.WilsonLoop.axialTree Q`: the tree of `lem:axial-poincare` of a set `Q` of sites.
 * `CoreLean.WilsonLoop.axialRoot Q`: the bond `(y - e_0, y)` at the root `y` of the tree
   (Core, `def:box-background`(ii)).
+* `CoreLean.WilsonLoop.axialParentBond Q y`: the bond of the tree or the root bond which ends at
+  `y`.
+* `CoreLean.WilsonLoop.axialRootedForest`: the tree of a box shorter than the torus and its root
+  bond, as a forest which spans the box and is rooted outside it (`RootedForest`).
 
 ## Main statements
 
@@ -27,6 +32,12 @@ plaquettes in the box is close to `1` on the bonds of the box (Core, `lem:box-ga
   of a box which does not wrap are the points `pt x₀ m` with `m` in the box.
 * `CoreLean.WilsonLoop.mem_axialTree_box_iff`: on such a box `axialTree` is upstream's tree
   `CoreLean.IsTree`.
+* `CoreLean.WilsonLoop.sub_unit_mem_axialTree_box_iff`,
+  `CoreLean.WilsonLoop.sub_unit_mem_axialRoot_box_iff`: the bond of the tree which ends at
+  `x₀ + m'` is in the direction of the first nonzero coordinate of `m'`, and the root bond ends at
+  the corner; `exists_mem_axialTree_union_axialRoot_add_unit_eq`,
+  `eq_of_add_unit_eq_of_mem_axialTree_union_axialRoot`: every point of the box is the end of
+  exactly one bond of the tree or of the root bond.
 * `CoreLean.WilsonLoop.GField.hs_sub_one_le_of_eq_one_on_axialTree`,
   `GField.norm_sub_one_le_of_eq_one_on_axialTree`: `lem:box-gauges`(i).
 
@@ -178,6 +189,163 @@ theorem mem_axialTree_box_iff {x₀ : Site m} {ℓv m' : Fin 4 → ℕ} (hℓ : 
     · have := (pt_sub_unit_mem_box_iff hℓ hb μ).1 h
       rw [ht μ hμ] at this
       exact lt_irrefl _ this
+
+/-! ### The tree of a box as a rooted forest -/
+
+/-- `x₀ + m' - e_ν = x₀ + (m' - e_ν)` for `m'_ν > 0`. -/
+theorem pt_sub_unit {x₀ : Site m} {m' : Fin 4 → ℕ} {ν : Fin 4} (hν : 0 < m' ν) :
+    pt x₀ m' - unit m ν = pt x₀ (Function.update m' ν (m' ν - 1)) := by
+  rw [sub_eq_iff_eq_add, pt_add_unit, Function.update_self, Function.update_idem,
+    Nat.sub_add_cancel hν, Function.update_eq_self]
+
+omit [NeZero m] in
+/-- The coordinates of the point `x₀ + m'` relative to `x₀` are `m'` if `m'_μ < m`. -/
+theorem val_pt_sub {x₀ : Site m} {m' : Fin 4 → ℕ} (hm' : ∀ μ, m' μ < m) (μ : Fin 4) :
+    (pt x₀ m' μ - x₀ μ).val = m' μ := by
+  rw [pt, add_sub_cancel_left, ZMod.val_natCast, Nat.mod_eq_of_lt (hm' μ)]
+
+/-- In a box with sides shorter than the torus, the bond in the direction `ν` which ends at the
+point `x₀ + m'` of the box belongs to the tree exactly when `ν` is the first direction in which
+`m'` does not vanish. -/
+theorem sub_unit_mem_axialTree_box_iff {x₀ : Site m} {ℓv m' : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < m)
+    (hm : InBox ℓv m') (ν : Fin 4) :
+    (ν, pt x₀ m' - unit m ν) ∈ axialTree (Cubes.box x₀ ℓv) ↔ 0 < m' ν ∧ ∀ μ < ν, m' μ = 0 := by
+  have hy : pt x₀ m' ∈ Cubes.box x₀ ℓv := (pt_mem_box_iff fun μ ↦ (hm μ).trans (hℓ μ)).2 hm
+  rw [mem_axialTree, sub_add_cancel, eq_true hy, true_and, pt_sub_unit_mem_box_iff hℓ hm]
+  refine and_congr_right fun hν ↦ forall₂_congr fun μ hμ ↦ ?_
+  have hm' : InBox ℓv (Function.update m' ν (m' ν - 1)) := inBox_update hm ν (Nat.sub_le _ _)
+  rw [pt_sub_unit hν, pt_sub_unit_mem_box_iff hℓ hm' μ, Function.update_of_ne hμ.ne]
+  omega
+
+/-- In a box with sides shorter than the torus, the bond in the direction `ν` which ends at the
+point `x₀ + m'` of the box is the root bond exactly when `ν = 0` and `m' = 0`. -/
+theorem sub_unit_mem_axialRoot_box_iff {x₀ : Site m} {ℓv m' : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < m)
+    (hm : InBox ℓv m') (ν : Fin 4) :
+    (ν, pt x₀ m' - unit m ν) ∈ axialRoot (Cubes.box x₀ ℓv) ↔ ν = 0 ∧ ∀ μ, m' μ = 0 := by
+  rw [mem_axialRoot]
+  refine and_congr_right fun hν ↦ ?_
+  subst hν
+  have hy : pt x₀ m' ∈ Cubes.box x₀ ℓv := (pt_mem_box_iff fun μ ↦ (hm μ).trans (hℓ μ)).2 hm
+  rw [sub_add_cancel, eq_true hy, true_and]
+  refine forall_congr' fun μ ↦ ?_
+  rw [pt_sub_unit_mem_box_iff hℓ hm μ]
+  omega
+
+/-- The bonds of the tree and the root bond end in the set. -/
+theorem add_unit_mem_of_mem_axialTree_union_axialRoot {Q : Finset (Site m)} {b : Fin 4 × Site m}
+    (hb : b ∈ axialTree Q ∪ axialRoot Q) : b.2 + unit m b.1 ∈ Q := by
+  rcases mem_union.1 hb with hb | hb
+  · exact (mem_axialTree.1 hb).2.1
+  · obtain ⟨h0, h1, -⟩ := mem_axialRoot.1 hb
+    rwa [h0]
+
+/-- The bonds of the tree or the root bond which end at a point `x₀ + m'` of a box shorter than
+the torus: the bond in the direction `ν` is one exactly when `ν` is the first direction in which
+`m'` does not vanish, or `ν = 0` and `m' = 0`. -/
+private theorem sub_unit_mem_axialTree_union_axialRoot_box_iff {x₀ : Site m} {ℓv m' : Fin 4 → ℕ}
+    (hℓ : ∀ μ, ℓv μ < m) (hm : InBox ℓv m') (ν : Fin 4) :
+    (ν, pt x₀ m' - unit m ν) ∈ axialTree (Cubes.box x₀ ℓv) ∪ axialRoot (Cubes.box x₀ ℓv) ↔
+      (0 < m' ν ∧ ∀ μ < ν, m' μ = 0) ∨ (ν = 0 ∧ ∀ μ, m' μ = 0) := by
+  rw [mem_union, sub_unit_mem_axialTree_box_iff hℓ hm, sub_unit_mem_axialRoot_box_iff hℓ hm]
+
+/-- **Every point of a box shorter than the torus is the end of exactly one bond of the tree or
+of the root bond**, in the sense that the bond ends there: existence. -/
+theorem exists_mem_axialTree_union_axialRoot_add_unit_eq {x₀ : Site m} {ℓv : Fin 4 → ℕ}
+    (hℓ : ∀ μ, ℓv μ < m) {y : Site m} (hy : y ∈ Cubes.box x₀ ℓv) :
+    ∃ b ∈ axialTree (Cubes.box x₀ ℓv) ∪ axialRoot (Cubes.box x₀ ℓv), b.2 + unit m b.1 = y := by
+  classical
+  obtain ⟨m', hm, -, rfl⟩ := exists_pt_eq_of_mem_box hy
+  by_cases h0 : ∀ μ, m' μ = 0
+  · exact ⟨(0, pt x₀ m' - unit m 0),
+      (sub_unit_mem_axialTree_union_axialRoot_box_iff hℓ hm 0).2 (Or.inr ⟨rfl, h0⟩),
+      sub_add_cancel _ _⟩
+  simp only [not_forall] at h0
+  have hne : (univ.filter fun μ ↦ m' μ ≠ 0).Nonempty := by simpa [Finset.Nonempty] using h0
+  set ν := (univ.filter fun μ ↦ m' μ ≠ 0).min' hne
+  have hν : m' ν ≠ 0 := (mem_filter.1 (min'_mem _ hne)).2
+  refine ⟨(ν, pt x₀ m' - unit m ν),
+    (sub_unit_mem_axialTree_union_axialRoot_box_iff hℓ hm ν).2
+      (Or.inl ⟨Nat.pos_of_ne_zero hν, fun μ hμ ↦ ?_⟩), sub_add_cancel _ _⟩
+  by_contra hμ'
+  exact (min'_le _ μ (mem_filter.2 ⟨mem_univ _, hμ'⟩)).not_gt hμ
+
+/-- **Every point of a box shorter than the torus is the end of exactly one bond of the tree or
+of the root bond**: uniqueness. -/
+theorem eq_of_add_unit_eq_of_mem_axialTree_union_axialRoot {x₀ : Site m} {ℓv : Fin 4 → ℕ}
+    (hℓ : ∀ μ, ℓv μ < m) {b b' : Fin 4 × Site m}
+    (hb : b ∈ axialTree (Cubes.box x₀ ℓv) ∪ axialRoot (Cubes.box x₀ ℓv))
+    (hb' : b' ∈ axialTree (Cubes.box x₀ ℓv) ∪ axialRoot (Cubes.box x₀ ℓv))
+    (h : b.2 + unit m b.1 = b'.2 + unit m b'.1) : b = b' := by
+  obtain ⟨m', hm, -, hm'⟩ :=
+    exists_pt_eq_of_mem_box (add_unit_mem_of_mem_axialTree_union_axialRoot hb)
+  have hb₂ : b.2 = pt x₀ m' - unit m b.1 := by rw [← hm', add_sub_cancel_right]
+  have hb₂' : b'.2 = pt x₀ m' - unit m b'.1 := by rw [← hm', h, add_sub_cancel_right]
+  have hν := (sub_unit_mem_axialTree_union_axialRoot_box_iff hℓ hm b.1).1 (by
+    rwa [show (b.1, pt x₀ m' - unit m b.1) = b from Prod.ext rfl hb₂.symm])
+  have hν' := (sub_unit_mem_axialTree_union_axialRoot_box_iff hℓ hm b'.1).1 (by
+    rwa [show (b'.1, pt x₀ m' - unit m b'.1) = b' from Prod.ext rfl hb₂'.symm])
+  have h1 : b.1 = b'.1 := by
+    rcases hν with ⟨hpos, hlt⟩ | ⟨h0, hall⟩ <;> rcases hν' with ⟨hpos', hlt'⟩ | ⟨h0', hall'⟩
+    · rcases lt_trichotomy b.1 b'.1 with h | h | h
+      exacts [absurd (hlt' _ h) hpos.ne', h, absurd (hlt _ h) hpos'.ne']
+    · exact absurd (hall' _) hpos.ne'
+    · exact absurd (hall _) hpos'.ne'
+    · rw [h0, h0']
+  exact Prod.ext h1 (by rw [hb₂, hb₂', h1])
+
+open Classical in
+/-- The bond of the tree of `lem:axial-poincare` of `Q` or the root bond which ends at `y`, if
+there is one; for a box shorter than the torus there is exactly one for every point of the box
+(`exists_mem_axialTree_union_axialRoot_add_unit_eq`,
+`eq_of_add_unit_eq_of_mem_axialTree_union_axialRoot`). -/
+noncomputable def axialParentBond (Q : Finset (Site m)) (y : Site m) : Fin 4 × Site m :=
+  if h : ∃ b ∈ axialTree Q ∪ axialRoot Q, b.2 + unit m b.1 = y then h.choose else (0, y)
+
+theorem axialParentBond_spec {Q : Finset (Site m)} {y : Site m}
+    (h : ∃ b ∈ axialTree Q ∪ axialRoot Q, b.2 + unit m b.1 = y) :
+    axialParentBond Q y ∈ axialTree Q ∪ axialRoot Q ∧
+      (axialParentBond Q y).2 + unit m (axialParentBond Q y).1 = y := by
+  rw [axialParentBond, dite_eq_left h]
+  exact h.choose_spec
+
+/-- **The tree of `lem:axial-poincare` of a box shorter than the torus and the bond at its root
+form a forest which spans the box and is rooted outside it** (Core, `def:box-background`(ii) and
+the remark after it): the parent bond of a point `y` of the box is the bond of the tree, or the
+root bond, which ends at `y`; the height of `x₀ + m'` is `m'_0 + m'_1 + m'_2 + m'_3`, and the
+root bond leaves the box at the corner `x₀`. -/
+noncomputable def axialRootedForest {x₀ : Site m} {ℓv : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < m) :
+    RootedForest (Cubes.box x₀ ℓv : Set (Site m))
+      (axialTree (Cubes.box x₀ ℓv) ∪ axialRoot (Cubes.box x₀ ℓv) : Finset (Fin 4 × Site m)) where
+  parent y := (axialParentBond (Cubes.box x₀ ℓv) y).2
+  parentBond := axialParentBond (Cubes.box x₀ ℓv)
+  height y := ∑ μ, (y μ - x₀ μ).val
+  parentBond_mem y hy :=
+    (axialParentBond_spec (exists_mem_axialTree_union_axialRoot_add_unit_eq hℓ hy)).1
+  bondEnds_parentBond y hy := by
+    rw [bondEnds, (axialParentBond_spec (exists_mem_axialTree_union_axialRoot_add_unit_eq hℓ hy)).2]
+  height_lt y hy hp := by
+    obtain ⟨hb, hby⟩ :=
+      axialParentBond_spec (exists_mem_axialTree_union_axialRoot_add_unit_eq hℓ hy)
+    set b := axialParentBond (Cubes.box x₀ ℓv) y
+    have hbt : b ∈ axialTree (Cubes.box x₀ ℓv) := by
+      refine (mem_union.1 hb).resolve_right fun hr ↦ ?_
+      have := (mem_axialRoot.1 hr).2.2 0
+      rw [add_sub_cancel_right] at this
+      exact this hp
+    obtain ⟨m', hm, hm'm, hm'⟩ := exists_pt_eq_of_mem_box (Finset.mem_coe.1 hp)
+    have hν := (pt_add_unit_mem_box_iff hℓ hm b.1).1 (hm' ▸ (mem_axialTree.1 hbt).2.1)
+    have hupd : ∀ μ, Function.update m' b.1 (m' b.1 + 1) μ < m := fun μ ↦
+      (inBox_succ hm hν μ).trans (hℓ μ)
+    rw [← hby, hm', pt_add_unit]
+    simp only [val_pt_sub hm'm, val_pt_sub hupd]
+    rw [← Finset.sum_erase_add _ _ (mem_univ b.1), ← Finset.sum_erase_add _ _ (mem_univ b.1),
+      Function.update_self, Finset.sum_congr rfl fun μ hμ ↦
+        Function.update_of_ne (Finset.ne_of_mem_erase hμ) _ _]
+    omega
+  exists_parentBond_eq b hb := by
+    have hy := add_unit_mem_of_mem_axialTree_union_axialRoot hb
+    have hspec := axialParentBond_spec (exists_mem_axialTree_union_axialRoot_add_unit_eq hℓ hy)
+    exact ⟨_, hy, eq_of_add_unit_eq_of_mem_axialTree_union_axialRoot hℓ hspec.1 hb hspec.2⟩
 
 /-! ### The gauge of a box -/
 

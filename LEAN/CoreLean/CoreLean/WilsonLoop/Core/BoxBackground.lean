@@ -1,6 +1,5 @@
-import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.FreeData
-import CoreLean.WilsonLoop.Core.LatticeTransport
+import CoreLean.WilsonLoop.Core.GaugeTree
 import CoreLean.WilsonLoop.Core.ReducedRegions
 import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 import CoreLean.WilsonLoop.Proof.LatticeSymmetry
@@ -11,11 +10,11 @@ import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 The operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `sec:r-operation`)
 integrates the field of a small and old component `X` in its box `Λ_X` about the background of
 the box (`sec:box`, `def:box-background`): the element `V^r_Λ` of the critical orbit of
-`prop:free-data` which equals `1` on a gauge tree `G_r`, one for each of the `384` isometries `r`
-of `ℝ⁴` which permute the coordinates and change their signs, and the configuration
-`U^r_0 = U_{n,X}(V^r_Λ)`.  This file defines these objects, the test `f_{n,Λ}` of the box, the
-closed graph of the box problem with its Borel observables, and states `prop:box-general` and
-`prop:box-background`.
+`prop:free-data` which equals `1` on a gauge tree `G_r` (`Core/GaugeTree.lean`), one for each of
+the `384` isometries `r` of `ℝ⁴` which permute the coordinates and change their signs, and the
+configuration `U^r_0 = U_{n,X}(V^r_Λ)`.  This file defines these objects, the test `f_{n,Λ}` of
+the box, the closed graph of the box problem with its Borel observables, and states
+`prop:box-general` and `prop:box-background`.
 
 ## The definitions of the Core (`def:box-background`)
 
@@ -30,7 +29,6 @@ closed graph of the box problem with its Borel observables, and states `prop:box
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.gaugeTree`: `G_r`, for a symmetry `r` of the lattice.
 * `CoreLean.WilsonLoop.CubeTestParams.HasBoxBackground`, `CubeTestParams.boxBackground`,
   `CubeTestParams.boxMinimiser`: a critical small extension equals `1` on `G_r`; `V^r_Λ` and
   `U^r_0`.
@@ -46,8 +44,6 @@ closed graph of the box problem with its Borel observables, and states `prop:box
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.existsUnique_smul_eq_one_on_gaugeTree`: the remark after
-  `def:box-background` (sorried).
 * `CoreLean.WilsonLoop.CubeTestParams.boxBackground_spec`, `boxBackground_mem_extensions`: `V^r_Λ`
   is in the critical orbit and equals `1` on `G_r` where such an element exists; it extends `V_n`.
 * `CoreLean.WilsonLoop.CubeTestParams.boxTest_le`, `boxTest_eq_top`,
@@ -111,39 +107,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The gauge tree `G_r` -/
-
-section Tree
-
-variable {m : ℕ} [NeZero m]
-
-/-- **The gauge tree `G_r`** (Core, `def:box-background`(ii)) of a set `Q` of sites for a symmetry
-`h` of the lattice: the tree of `lem:axial-poincare` and its root bond, formed in the coordinates
-which `h` carries to the standard ones, that is, the image under `h⁻¹` of the tree and the root
-bond of `h(Q)`, as positive bonds. -/
-def gaugeTree (h : LatticeSymm m) (Q : Finset (Site m)) : Finset (Fin 4 × Site m) :=
-  (axialTree (Q.image h.site) ∪ axialRoot (Q.image h.site)).map h.bondPerm.symm.toEmbedding
-
-theorem mem_gaugeTree {h : LatticeSymm m} {Q : Finset (Site m)} {b : Fin 4 × Site m} :
-    b ∈ gaugeTree h Q ↔
-      h.imageBond b ∈ axialTree (Q.image h.site) ∪ axialRoot (Q.image h.site) := by
-  simp [gaugeTree, Finset.mem_map_equiv]
-
-variable {G : GaugeGroup N}
-
-/-- **The remark after `def:box-background`** (Core): a gauge field has exactly one gauge transform,
-by a transformation of the points of a box `Q` shorter than the torus, which equals `1` on the
-bonds of `G_r`: the root bond fixes the transformation at the root, and the tree fixes it at the
-other points in turn. -/
-theorem existsUnique_smul_eq_one_on_gaugeTree (h : LatticeSymm m) (x₀ : Site m)
-    (ℓv : Fin 4 → ℕ) (hℓ : ∀ μ, ℓv μ < m) (V : GField G m) :
-    ∃! u : GaugeTransform G.carrier m,
-      u ∈ GaugeTransform.trivialOff (Cubes.box x₀ ℓv : Set (Site m)) ∧
-        ∀ b ∈ gaugeTree h (Cubes.box x₀ ℓv), (u • V) b.1 b.2 = 1 := by
-  sorry
-
-end Tree
 
 /-! ### The background of the box -/
 
