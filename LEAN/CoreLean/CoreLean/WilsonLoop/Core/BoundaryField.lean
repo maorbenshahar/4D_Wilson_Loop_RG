@@ -52,8 +52,8 @@ formed by a step and to the formation of a label.
 
 * `CoreLean.WilsonLoop.boundaryValue_gauge`: the algebra of `lem:boundary-covariance`(i), from
   upstream's `CoreLean.BoundaryCov.boundary_covariance`.
-* `CoreLean.measurable_LogM`, `CoreLean.Average.measurable_logU`, `Measurable.boundaryValue`: the
-  logarithm series and the value at a bond are Borel functions.
+* `CoreLean.Average.measurable_logU`, `Measurable.boundaryValue`: the logarithm and the value at
+  a bond are Borel functions (with `CoreLean.measurable_LogM`, `GaugeGroup/Logarithm.lean`).
 * `CoreLean.WilsonLoop.DomainSeq.localisedMinimiser_eq_axialMinimiser`: under the hypotheses of
   `thm:minimiser` on `Y` and `0 ≤ a^v_0 ≤ c₂`, `U_𝖸` is the axial minimiser of the Core.
 * `CoreLean.WilsonLoop.measurable_mixedData`, `DomainSeq.measurable_localisedMinimiser`,
@@ -135,17 +135,6 @@ localised minimiser at the bond, `Ad_{τ₋}⁻¹ (1/i) log(τ₋ M τ₊⁻¹ V
 `boundaryValue_one_one`). -/
 def boundaryValue (τm τp M V : GLN) : Mat :=
   Ad τm⁻¹ ((-Complex.I) • logU (τm * M * τp⁻¹ * V⁻¹))
-
-open scoped Matrix.Norms.L2Operator in
-/-- **The logarithm series is a Borel function** on all the matrices (Core `def:logarithm`): it is
-the sum of the series
-`Σ_{m ≥ 1} (-1)^{m+1} m⁻¹ (W - 1)^m` of continuous functions, with its junk value `0` where the
-series does not converge (`Measurable.tsum`). -/
-@[fun_prop]
-theorem _root_.CoreLean.measurable_LogM : Measurable (LogM (N := N)) := by
-  unfold LogM BakerCampbellHausdorff.log1p FormalMultilinearSeries.sum
-  exact Measurable.tsum fun m ↦ ((BakerCampbellHausdorff.logSeries ℂ Mat m).cont.comp
-    (continuous_pi fun _ ↦ continuous_id.sub continuous_const)).measurable
 
 /-- The logarithm `logU W = log W` of the invertible matrices is a Borel function
 (`measurable_LogM`). -/

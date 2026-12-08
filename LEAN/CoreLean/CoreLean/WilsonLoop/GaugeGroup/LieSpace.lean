@@ -264,6 +264,9 @@ theorem val_mk (A : Mat) (hA : A ∈ G.lie) : val (mk (hG := hG) A hA) = A := rf
 
 theorem val_mem (X : LieSpace hG) : val X ∈ G.lie := X.2
 
+/-- The elements of `𝔤` are Hermitian matrices. -/
+theorem isHermitian_val (X : LieSpace hG) : (val X).IsHermitian := (val_mem X).1
+
 @[simp]
 theorem mk_val (X : LieSpace hG) : mk (val X) (val_mem X) = X := rfl
 
@@ -391,6 +394,12 @@ theorem expChartAt_zero (z : β → G.carrier) : expChartAt z (0 : β → LieSpa
 theorem continuous_expChartAt (z : β → G.carrier) :
     Continuous (expChartAt (hG := hG) z) :=
   continuous_pi fun b ↦ (continuous_expChart.comp (continuous_apply b)).mul continuous_const
+
+/-- The exponential chart is jointly continuous in the centre and the point. -/
+theorem continuous_expChartAt₂ :
+    Continuous fun p : (β → G.carrier) × (β → LieSpace hG) ↦ expChartAt p.1 p.2 :=
+  continuous_pi fun b ↦ (continuous_expChart.comp ((continuous_apply b).comp continuous_snd)).mul
+    ((continuous_apply b).comp continuous_fst)
 
 variable (hG) in
 /-- **The inverse of the exponential chart centred at `w`**: `V ↦ (arg(V(b) w(b)⁻¹))_b`

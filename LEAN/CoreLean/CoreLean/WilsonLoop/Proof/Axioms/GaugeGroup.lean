@@ -272,6 +272,12 @@ info: 'CoreLean.GaugeGroup.isLogRadius_logRadius' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.isLogRadius_logRadius
 
+/--
+info: 'CoreLean.measurable_LogM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.measurable_LogM
+
 /-! ### `GaugeGroup.Polish` -/
 
 /--

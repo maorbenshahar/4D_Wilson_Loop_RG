@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 import CoreLean.WilsonLoop.GaugeGroup.Killing
+import CoreLean.WilsonLoop.GaugeGroup.LieProduct
+import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 
@@ -10,7 +12,8 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 Euclidean space (the scalar product of `def:group`(ii), the exponential chart, the projection onto
 `𝔤`), its real Lie subspaces, `𝔤` as a real Lie algebra with its Killing form, the number `κ`
 and the one-loop coefficient `c`, and the `Ad(G)`-invariant bilinear forms on `𝔤` ([WL]
-`lem:invariant-forms`, `GaugeGroup/InvariantForms`).  Split from `Proof/Axioms/GaugeGroup.lean`.
+`lem:invariant-forms`, `GaugeGroup/InvariantForms`), and the function `Ψ` of `lem:product` on `𝔤`
+(`GaugeGroup/LieProduct`).  Split from `Proof/Axioms/GaugeGroup.lean`.
 The guards are grouped by the module which declares the result; each fails the build if the list
 of axioms of the declaration changes.  No guard of this file records `sorryAx`.
 -/
@@ -172,6 +175,88 @@ info: 'CoreLean.GaugeGroup.commutator_mem_span_of_mem_lieC' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.commutator_mem_span_of_mem_lieC
+
+/-! ### `GaugeGroup.LieProduct` -/
+
+/--
+info: 'CoreLean.GaugeGroup.mem_lieI' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.mem_lieI
+
+/--
+info: 'CoreLean.GaugeGroup.lieI_commutator_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.lieI_commutator_mem
+
+/--
+info: 'CoreLean.GaugeGroup.psi_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.psi_mem_lie
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_psi
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.expChart_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.expChart_psi
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.psi_zero_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.psi_zero_right
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.psi_zero_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.psi_zero_left
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.norm_val_psi_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.norm_val_psi_sub_le
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.measurable_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.measurable_psi
+
+/-! ### `GaugeGroup.LieProductRetained` -/
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_psi_of_isClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_psi_of_isClosed
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.equivLieSub_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.equivLieSub_psi
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.hasFDerivAt_psi_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.hasFDerivAt_psi_right
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.psi_neg_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.psi_neg_psi
 
 /-! ### `GaugeGroup.LieSpace` -/
 
@@ -554,6 +639,18 @@ info: 'CoreLean.GaugeGroup.LieSpace.expChart_neg' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.expChart_neg
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.isHermitian_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.isHermitian_val
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.continuous_expChartAt₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.continuous_expChartAt₂
 
 /-! ### `GaugeGroup.LieSubspace` -/
 
