@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
 import CoreLean.WilsonLoop.Core.FluctuationIntegral
 import CoreLean.WilsonLoop.Core.GaussianFormBridge
@@ -21,10 +22,167 @@ of a step, whose guard records `sorryAx` through `thm:unit-lattice`(i) and
 `prop:unit-linearising`(iv) (`Core/GaussianNormalisation.lean`); and the splitting of the
 Gaussian weight of a step into the inner field, its mean and the form of the outer field
 (`lem:gaussian-splitting`, `Core/StepGaussian.lean`); and the data of a fluctuation integral with
-its integral (`def:fluctuation-data`, `eq:data-integral`, `Core/FluctuationIntegral.lean`).  The
-guards are grouped by the module which declares the result; each fails the build if the list of
-axioms of the declaration changes.
+its integral (`def:fluctuation-data`, `eq:data-integral`, `Core/FluctuationIntegral.lean`); and
+the Gaussian measure `ν_Q` of a complex form (`lem:complex-gaussian`(i)–(iii),
+`Core/ComplexGaussian.lean`).  The guards are grouped by the module which declares the result;
+each fails the build if the list of axioms of the declaration changes.
 -/
+
+/-! ### `Core.ComplexGaussian` -/
+
+/--
+info: 'Module.Basis.qf_complexFormMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.qf_complexFormMatrix
+
+/--
+info: 'Module.Basis.dotProduct_complexCoords' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.dotProduct_complexCoords
+
+/--
+info: 'Module.Basis.cexp_complexFormMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.cexp_complexFormMatrix
+
+/--
+info: 'Module.Basis.complexFormMatrix_mem_QSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexFormMatrix_mem_QSet
+
+/--
+info: 'Module.Basis.complexFormMatrix_mem_U0' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.complexFormMatrix_mem_U0
+
+/--
+info: 'Module.Basis.posDef_reM_complexFormMatrix_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Module.Basis.posDef_reM_complexFormMatrix_sub
+
+/--
+info: 'ProbabilityTheory.isOpen_setOf_isRePosDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.isOpen_setOf_isRePosDef
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_eq_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_eq_root
+
+/--
+info: 'ProbabilityTheory.complexGaussianIntegral_eq_integral_coords' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianIntegral_eq_integral_coords
+
+/--
+info: 'ProbabilityTheory.complexInvForm_eq_dotProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexInvForm_eq_dotProduct
+
+/--
+info: 'ProbabilityTheory.complexGaussianIntegral_cexp_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianIntegral_cexp_neg
+
+/--
+info: 'ProbabilityTheory.complexGaussianIntegral_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianIntegral_one
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_sq_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_sq_mul
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_ne_zero
+
+/--
+info: 'ProbabilityTheory.differentiableOn_complexGaussianRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.differentiableOn_complexGaussianRoot
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_pos_of_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_pos_of_real
+
+/--
+info: 'ProbabilityTheory.exists_mem_complexGaussianForms_of_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.exists_mem_complexGaussianForms_of_real
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_unique
+
+/--
+info: 'ProbabilityTheory.integrable_cexp_neg_half_sub_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.integrable_cexp_neg_half_sub_smul
+
+/--
+info: 'ProbabilityTheory.complexGaussian_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussian_bound
+
+/--
+info: 'ProbabilityTheory.differentiableAt_complexGaussianIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.differentiableAt_complexGaussianIntegral
+
+/--
+info: 'ProbabilityTheory.differentiableOn_complexGaussianIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.differentiableOn_complexGaussianIntegral
+
+/--
+info: 'DifferentiableOn.complexGaussianIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableOn.complexGaussianIntegral
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_eq_root_of_orthonormal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_eq_root_of_orthonormal
+
+/--
+info: 'ProbabilityTheory.complexGaussianRoot_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.complexGaussianRoot_sq
 
 /-! ### `Core.FluctuationGaussian` -/
 
