@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
@@ -11,9 +12,161 @@ average into the functionals of the levels (`S-sec:exact-decomposition`,
 `Core/ExactDecomposition.lean`), with its proof (Supplement `S-prop:exact-decomposition`,
 `Core/ExactDecompositionProof.lean`) and the two parts of `S-cor:one-step`, and the continuum
 bubble of `S-lem:infrared`: its homogeneous integrand and Taylor coefficient `f₂`
-(`Core/BubbleIntegrand.lean`).  The guards are grouped by the module which declares the result;
-each fails the build if the list of axioms of the declaration changes.
+(`Core/BubbleIntegrand.lean`), with the angular averages and the coefficient `c = 11κ/(48π²)` of
+`S-lem:angular-coefficient` (`Core/AngularCoefficient.lean`).  The guards are grouped by the
+module which declares the result; each fails the build if the list of axioms of the declaration
+changes.
 -/
+
+/-! ### `Core.AngularCoefficient` -/
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.integral_quadraticPart_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.integral_quadraticPart_toSphere
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.convective_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.convective_apply
+
+/--
+info: 'CoreLean.WilsonLoop.transverseForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.transverseForm_apply
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.magnetic_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.magnetic_apply
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.integral_convective_quadraticPart_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.integral_convective_quadraticPart_toSphere
+
+set_option linter.style.longLine false in
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.integral_convective_quadraticPart_toSphere_of_finrank_eq_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.integral_convective_quadraticPart_toSphere_of_finrank_eq_four
+
+set_option linter.style.longLine false in
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.average_convective_quadraticPart_toSphere_of_finrank_eq_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.average_convective_quadraticPart_toSphere_of_finrank_eq_four
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_eq_inv_smul_average' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_eq_inv_smul_average
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_convective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_convective
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_magnetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_magnetic
+
+/--
+info: 'CoreLean.WilsonLoop.feynmanLogCoefficient_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.feynmanLogCoefficient_eq
+
+/--
+info: 'CoreLean.WilsonLoop.killingConstant_smul_feynmanLogCoefficient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.killingConstant_smul_feynmanLogCoefficient
+
+/--
+info: 'CoreLean.WilsonLoop.log_smul_killingConstant_smul_feynmanLogCoefficient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.log_smul_killingConstant_smul_feynmanLogCoefficient
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.continuous_quadraticPart_sphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.continuous_quadraticPart_sphere
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_ofSnd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.quadraticPart_ofSnd
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.integral_ofSnd_quadraticPart_toSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.integral_ofSnd_quadraticPart_toSphere
+
+/--
+info: 'CoreLean.WilsonLoop.transverseForm_toEuclideanBilin_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.transverseForm_toEuclideanBilin_apply
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_add
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_smul
+
+/--
+info: 'CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BubbleNumerator.logCoefficient_congr
+
+/--
+info: 'CoreLean.WilsonLoop.feynmanLogCoefficient_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.feynmanLogCoefficient_eq_sum
 
 /-! ### `Core.BubbleIntegrand` -/
 
