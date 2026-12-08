@@ -43,6 +43,12 @@ info: 'CoreLean.WilsonLoop.stepBackgroundField_one' depends on axioms: [propext,
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.stepBackgroundField_one
 
+/--
+info: 'CoreLean.WilsonLoop.evaluationField_eq_fieldAverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.evaluationField_eq_fieldAverage
+
 /-! ### `Core.StepSetting` -/
 
 /--

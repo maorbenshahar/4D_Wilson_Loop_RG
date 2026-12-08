@@ -45,12 +45,17 @@ data `V` of the label have a history is defined by induction on the formation:
 * `CoreLean.WilsonLoop.HistoryTests.labelTest`: the test function `χ_n(Ω_n)` of a label.
 * `CoreLean.WilsonLoop.HistoryTests.plaquetteTestProduct`, `.deviationTestProduct`: the products of
   the soft test functions of `def:step-regions`(i) and (iii) over the cubes of a set.
+* `CoreLean.WilsonLoop.HistoryTests.StepTestsPass`: no factor of these tests of the cubes of
+  `Ω_{n+1}^{∼2}` vanishes, `def:history`(ii)(c).
+* `CoreLean.WilsonLoop.Data.afterStep`: the data after a step, the label's below `n`, `V_n` and
+  `M(V_n)`.
 * `CoreLean.WilsonLoop.Label.Formation.HasHistory`: `def:history`.
 
 ## Main results
 
 * `CoreLean.WilsonLoop.Label.Formation.hasHistory_zero`, `.hasHistory_step`,
-  `.hasHistory_operation`: the clauses (i)-(iii).
+  `.hasHistory_operation`: the clauses (i)-(iii); `.hasHistory_step_iff_afterStep`: (ii) through
+  the data after the step.
 * `CoreLean.WilsonLoop.Label.Formation.hasHistory_congr`: whether data have a history depends
   only on their values on the bonds of the layers of the label, the data of the label.
 
@@ -130,6 +135,19 @@ theorem unionSites_newΩ_subset_stepTestRegion {n : ℕ} (ℓ : Label C n) {hk :
     (σ : ℓ.StepChoice hk) :
     (C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q) ⊆ ℓ.stepTestRegion σ :=
   unionSites_mono (subset_enlargeIter _ _)
+
+/-- A cube of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}` is a cube of `Ω^{∼2}_{n+1}`: the tests of a step are
+taken at it. -/
+theorem mem_inner_stepTestRegion_of_mem_refine {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    {σ : ℓ.StepChoice hk} {c : (C.s (n + 1) hk).Idx}
+    (hc : c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q))) :
+    c ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ) := by
+  refine mem_inner.2 fun x hx ↦ ?_
+  have hx' : x ∈ (C.s (n + 1) hk).unionSites
+      (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q))) :=
+    mem_unionSites.2 (by rwa [mem_sites.1 hx])
+  rw [unionSites_refine (C.s_side_dvd_r hk)] at hx'
+  exact unionSites_mono ((shrink_subset 1 _).trans (subset_enlargeIter 2 _)) hx'
 
 /-- `𝒵^{∼-2}` (Core, `def:history`(iii)(b)): the union of the cubes of `𝗋_n` in the region `𝒵`
 of an operation which lie two cubes deep in it. -/
@@ -233,6 +251,26 @@ def deviationTestProduct (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
     (V : GField G (C.cellNum n)) : ℝ :=
   softProduct H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V) ((C.s (n + 1) hk).inner X)
 
+/-- **The tests of a step pass** at a gauge field `V_n` of `T^{(n)}` (Core, `def:history`(ii)(c),
+`def:step-regions`(i) and (iii)): no factor of the plaquette tests and of the deviation tests of
+the cubes of `Ω_{n+1}^{∼2}` vanishes at `V_n`. -/
+def StepTestsPass {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
+    (V : GField G (C.cellNum n)) : Prop :=
+  H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) V ≠ 0 ∧
+    H.deviationTestProduct n hk (ℓ.stepTestRegion σ) V ≠ 0
+
+variable {H} in
+theorem StepTestsPass.plaquetteTestProduct_ne_zero {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    {σ : ℓ.StepChoice hk} {V : GField G (C.cellNum n)} (h : H.StepTestsPass ℓ σ V) :
+    H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) V ≠ 0 :=
+  h.1
+
+variable {H} in
+theorem StepTestsPass.deviationTestProduct_ne_zero {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    {σ : ℓ.StepChoice hk} {V : GField G (C.cellNum n)} (h : H.StepTestsPass ℓ σ V) :
+    H.deviationTestProduct n hk (ℓ.stepTestRegion σ) V ≠ 0 :=
+  h.2
+
 /-- The plaquette tests of a step do not vanish iff none of their factors does. -/
 theorem plaquetteTestProduct_ne_zero_iff {n : ℕ} {hk : n < C.k} {X : Finset (Site C.size)}
     {V : GField G (C.cellNum n)} :
@@ -249,6 +287,46 @@ theorem deviationTestProduct_ne_zero_iff {n : ℕ} {hk : n < C.k} {X : Finset (S
   prod_ne_zero_iff
 
 end HistoryTests
+
+/-! ### The data after a step -/
+
+namespace Data
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales}
+
+/-- **The data after a step** (Core, `def:history`(ii)(a), `lem:old-tests`(ii),
+`def:step-setting`): the data `V` on the layers below `n`, a gauge field `V_n` of `T^{(n)}` on the
+layer `n`, and its average `V_{n+1} = M(V_n)` on the layer `n + 1`.  On the sequence of a label
+formed by a step these are the data of the new sequence: they read `V_n` on the bonds of `T^{(n)}`
+in `Ω_n \ Ω_{n+1}` and `V_{n+1}` on `𝖼(Ω_{n+1})`; on the layers above `n + 1` they keep `V`, which
+the new label does not read. -/
+def afterStep (hr : G.IsLogRadius r) (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S)
+    (Vn : GField G (S.cellNum n)) : Data G S :=
+  Function.update (Function.update V n Vn) (n + 1) (stepAverage S hr n hn Vn)
+
+variable {hr : G.IsLogRadius r} {n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S}
+  {Vn : GField G (S.cellNum n)} {j : ℕ}
+
+@[simp]
+theorem afterStep_self : afterStep hr n hn V Vn n = Vn := by
+  rw [afterStep, Function.update_of_ne (by omega), Function.update_self]
+
+@[simp]
+theorem afterStep_succ : afterStep hr n hn V Vn (n + 1) = stepAverage S hr n hn Vn :=
+  Function.update_self ..
+
+/-- Off the layer `n + 1`, the data after the step are the data with `V_n` on the layer `n`. -/
+theorem afterStep_of_ne_succ (hj : j ≠ n + 1) :
+    afterStep hr n hn V Vn j = Function.update V n Vn j :=
+  Function.update_of_ne hj ..
+
+theorem afterStep_of_lt (hj : j < n) : afterStep hr n hn V Vn j = V j := by
+  rw [afterStep_of_ne_succ (by omega), Function.update_of_ne (by omega)]
+
+theorem afterStep_of_succ_lt (hj : n + 1 < j) : afterStep hr n hn V Vn j = V j := by
+  rw [afterStep_of_ne_succ (by omega), Function.update_of_ne (by omega)]
+
+end Data
 
 /-! ### Data with a history -/
 
@@ -275,9 +353,7 @@ def HasHistory : {n : ℕ} → {ℓ : Label C n} → ℓ.Formation → Data G C.
       (∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds n hk.le, Vn b.1 b.2 = V n b.1 b.2) ∧
       (∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds (n + 1) hk,
         stepAverage C.toScales H.cubeTest.hr n hk Vn b.1 b.2 = V (n + 1) b.1 b.2) ∧
-      HasHistory f (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧
-      H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0 ∧
-      H.deviationTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0
+      HasHistory f (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧ H.StepTestsPass ℓ σ Vn
   | _, _, @Formation.operation _ n ℓ f ρ hLR, V => ∃ W : Data G C.toScales,
       HasHistory f W ∧ H.labelTest ℓ (W n) ≠ 0 ∧
       ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.rLabel ρ hLR).toDomainSeq.layerBonds j hj \
@@ -297,10 +373,34 @@ theorem hasHistory_step {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (hk : n 
       (∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds n hk.le, Vn b.1 b.2 = V n b.1 b.2) ∧
       (∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds (n + 1) hk,
         stepAverage C.toScales H.cubeTest.hr n hk Vn b.1 b.2 = V (n + 1) b.1 b.2) ∧
-      f.HasHistory H (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧
-      H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0 ∧
-      H.deviationTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0 :=
+      f.HasHistory H (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧ H.StepTestsPass ℓ σ Vn :=
   Iff.rfl
+
+/-- (ii) Data of a label formed by a step, through the data after the step: `V` has a history iff
+it equals the data `Data.afterStep` of the label with a gauge field `V_n` on the layers of the new
+label, the data of the old label with `V_n` have a history, and `χ_n(Ω_n)` and the tests of the
+step do not vanish at `V_n`. -/
+theorem hasHistory_step_iff_afterStep {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (hk : n < C.k)
+    (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) (V : Data G C.toScales) :
+    (f.step hk σ hLR).HasHistory H V ↔ ∃ Vn : GField G (C.cellNum n),
+      (∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds j hj,
+        Data.afterStep H.cubeTest.hr n hk V Vn j b.1 b.2 = V j b.1 b.2) ∧
+      f.HasHistory H (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧ H.StepTestsPass ℓ σ Vn := by
+  rw [hasHistory_step]
+  refine exists_congr fun Vn ↦ ?_
+  rw [← and_assoc]
+  refine and_congr ⟨fun ⟨hn, hn1⟩ j hj b hb ↦ ?_, fun h ↦ ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩⟩ Iff.rfl
+  · rcases lt_trichotomy j n with hjn | rfl | hnj
+    · rw [Data.afterStep_of_lt hjn]
+    · rw [Data.afterStep_self]
+      exact hn b hb
+    · rcases (Nat.succ_le_of_lt hnj).eq_or_lt with rfl | hnj'
+      · rw [Data.afterStep_succ]
+        exact hn1 b hb
+      · rw [Label.layerBonds_of_lt _ hj hnj'] at hb
+        exact absurd hb (notMem_empty _)
+  · simpa using h n hk.le b hb
+  · simpa using h (n + 1) hk b hb
 
 /-- (iii) Data of a label formed by an operation. -/
 theorem hasHistory_operation {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (ρ : ℓ.RChoice)

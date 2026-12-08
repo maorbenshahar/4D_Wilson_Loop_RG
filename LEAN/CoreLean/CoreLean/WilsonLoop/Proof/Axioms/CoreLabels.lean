@@ -97,6 +97,18 @@ info: 'CoreLean.WilsonLoop.CubeTestParams.measurable_deviationTest' depends on a
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeTestParams.measurable_deviationTest
 
+/--
+info: 'CoreLean.WilsonLoop.bondDeviation_le_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondDeviation_le_add
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.deviationTest_le_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.deviationTest_le_add
+
 /-! ### `Core.FieldAverageDomain` -/
 
 /--
@@ -210,6 +222,80 @@ info: 'CoreLean.WilsonLoop.Label.Formation.hasHistory_congr' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.Formation.hasHistory_congr
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.StepTestsPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.StepTestsPass
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.StepTestsPass.plaquetteTestProduct_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.StepTestsPass.plaquetteTestProduct_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.StepTestsPass.deviationTestProduct_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.StepTestsPass.deviationTestProduct_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Data.afterStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.afterStep
+
+/--
+info: 'CoreLean.WilsonLoop.Data.afterStep_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.afterStep_self
+
+/--
+info: 'CoreLean.WilsonLoop.Data.afterStep_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.afterStep_succ
+
+/--
+info: 'CoreLean.WilsonLoop.Data.afterStep_of_ne_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.afterStep_of_ne_succ
+
+/--
+info: 'CoreLean.WilsonLoop.Data.afterStep_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.afterStep_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Data.afterStep_of_succ_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.afterStep_of_succ_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_inner_stepTestRegion_of_mem_refine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_inner_stepTestRegion_of_mem_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.hasHistory_step_iff_afterStep' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.hasHistory_step_iff_afterStep
 
 /-! ### `Core.Label` -/
 

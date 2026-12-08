@@ -58,6 +58,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibLinearAlgebra
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStepCascade
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibRepresentation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreActivities
+import CoreLean.WilsonLoop.Proof.Axioms.CoreOldTests
 
 /-!
 # Axioms used by the proof files

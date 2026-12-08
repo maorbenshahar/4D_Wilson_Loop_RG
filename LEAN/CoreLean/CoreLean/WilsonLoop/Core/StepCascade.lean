@@ -29,6 +29,12 @@ Core ("let `Ω_{n+1}` and `𝖱` be given"), the objects depend on the label onl
   central bond meets a union of cells of `T^{(n+1)}` meets it.
 * `CoreLean.WilsonLoop.CubeSystem.fluctTestBonds_subset_stepStarBonds`: `𝖳 ⊆ 𝖻^*(Ω_{n+1})`, so
   that the tests of the fluctuation read the field on `𝖻^*(Ω_{n+1})` only.
+* `CoreLean.WilsonLoop.CubeSystem.cubeSupport_subset_unionSites`,
+  `cubeSupport_two_subset_unionSites`, `cubeSupport_four_subset_unionSites`: the sets `□'^{∼l}` of
+  the cubes `□'` of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}` lie in `Ω_{n+1}` for `L + l ≤ L²`, in particular
+  for `l = 2` and `l = 4` (`lem:old-tests`(iii)).
+* `CoreLean.WilsonLoop.CubeSystem.deviationBonds_subset_fluctTestBonds`: the bonds `(□'^{∼2})^*`
+  of these cubes are bonds of `𝖳`.
 * `CoreLean.WilsonLoop.CubeSystem.lt_of_mem_bondsAtBoundary_cascadeRegion`: the last clause of
   `lem:region-cascade`(i), for magnitudes.
 * `CoreLean.WilsonLoop.CubeSystem.bondsAtBoundary_subset_fluctTestBonds`: `lem:region-cascade`(ii).
@@ -168,15 +174,37 @@ of the sets `(□'^{∼2})^*` (`deviationBonds`) of the cubes `□'` of `𝗌_{n
 def fluctTestBonds : Finset (Fin 4 × Site (C.cellNum ord)) :=
   (refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)).biUnion (deviationBonds ord hk)
 
-/-- The set `□'^{∼2}` of a cube `□'` of `𝗌_{n+1}` in `Ω^{∼-1}` lies in `Ω`. -/
-theorem cubeSupport_two_subset_unionSites {c : (C.s (ord + 1) hk).Idx}
+/-- **The set `□'^{∼l}` of a cube `□'` of `𝗌_{n+1}` in `Ω^{∼-1}` lies in `Ω`**, for
+`L + l ≤ L²` (Core, the proofs of `lem:region-cascade`(ii), with `l = 2`, and of
+`lem:old-tests`(iii), with `l = 4`): `□'^{∼l}` lies in the cubes of `𝗋_{n+1}` touching the cube
+which contains `□'`. -/
+theorem cubeSupport_subset_unionSites {c : (C.s (ord + 1) hk).Idx} {l : ℕ}
+    (hl : C.L + l ≤ C.L ^ 2)
     (hc : c ∈ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)) :
-    cubeSupport C (ord + 1) hk c 2 ⊆ (C.r (ord + 1) hk).unionSites Ω := by
-  have hL : C.L + 2 ≤ C.L ^ 2 := by have := C.three_le_L; nlinarith
-  refine (cubeSupport_subset_unionSites_enlarge C (ord + 1) hk c hL).trans
+    cubeSupport C (ord + 1) hk c l ⊆ (C.r (ord + 1) hk).unionSites Ω := by
+  refine (cubeSupport_subset_unionSites_enlarge C (ord + 1) hk c hl).trans
     (unionSites_mono fun c' hc' ↦ (mem_shrink.1 (mem_refine.1 hc)) c' ?_)
   obtain ⟨d, hd, hdc'⟩ := mem_enlarge.1 hc'
   rwa [mem_singleton.1 hd] at hdc'
+
+/-- The set `□'^{∼2}` of a cube `□'` of `𝗌_{n+1}` in `Ω^{∼-1}` lies in `Ω`. -/
+theorem cubeSupport_two_subset_unionSites {c : (C.s (ord + 1) hk).Idx}
+    (hc : c ∈ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)) :
+    cubeSupport C (ord + 1) hk c 2 ⊆ (C.r (ord + 1) hk).unionSites Ω :=
+  cubeSupport_subset_unionSites (by have := C.three_le_L; nlinarith) hc
+
+/-- **The set `□'^{∼4}` of a cube `□'` of `𝗌_{n+1}` in `Ω^{∼-1}` lies in `Ω`** (Core, the proof of
+`lem:old-tests`(iii): "for a cube in `Ω^{∼-1}_{n+1}` this holds because `4 M₂ ≤ M`"). -/
+theorem cubeSupport_four_subset_unionSites {c : (C.s (ord + 1) hk).Idx}
+    (hc : c ∈ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)) :
+    cubeSupport C (ord + 1) hk c 4 ⊆ (C.r (ord + 1) hk).unionSites Ω :=
+  cubeSupport_subset_unionSites (by have := C.three_le_L; nlinarith) hc
+
+/-- The bonds `(□'^{∼2})^*` of a cube `□'` of `𝗌_{n+1}` in `Ω^{∼-1}` are bonds of `𝖳`. -/
+theorem deviationBonds_subset_fluctTestBonds {c : (C.s (ord + 1) hk).Idx}
+    (hc : c ∈ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)) :
+    deviationBonds ord hk c ⊆ C.fluctTestBonds hk Ω :=
+  subset_biUnion_of_mem _ hc
 
 /-- **`𝖳 ⊆ 𝖻^*(Ω_{n+1})`** (Core, the text after `def:step-operation`): the tests of the
 fluctuation of the cubes of `Ω_{n+1}^{∼-1}` read the field on the bonds of `𝖻^*(Ω_{n+1})` only;

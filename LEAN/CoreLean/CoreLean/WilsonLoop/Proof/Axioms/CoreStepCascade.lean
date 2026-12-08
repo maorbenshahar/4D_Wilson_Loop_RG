@@ -12,7 +12,8 @@ The guards of the regions of a step of the Core (`Continuum Limit Drafts/BALABAN
 value `Λ_{n+1}` of the cascade for a region `Ω_{n+1}` (`Core/StepRegions.lean`), the cascades with
 equal stages (`Core/Filling.lean`), the neighbourhood `□'^{∼2}` of a cube (`Core/CubeProblem.lean`,
 `Core/SiteSets.lean`), and the dependence of `Λ_{n+1}` on the fluctuation field
-(`Core/StepCascade.lean`).  The guards are grouped by the module which declares the result; each
+(`Core/StepCascade.lean`), with the sets `□'^{∼l}` of the cubes in `Ω^{∼-1}_{n+1}`
+(`lem:old-tests`(iii)).  The guards are grouped by the module which declares the result; each
 fails the build if the list of axioms of the declaration changes.
 -/
 
@@ -198,6 +199,30 @@ info: 'CoreLean.WilsonLoop.CubeSystem.dinf_le_of_mem_cascadeStart_sdiff_cascadeR
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeSystem.dinf_le_of_mem_cascadeStart_sdiff_cascadeRegion
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.cubeSupport_subset_unionSites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.cubeSupport_subset_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.cubeSupport_four_subset_unionSites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.cubeSupport_four_subset_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.deviationBonds_subset_fluctTestBonds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.deviationBonds_subset_fluctTestBonds
 
 /-! ### `Core.StepRegions` -/
 

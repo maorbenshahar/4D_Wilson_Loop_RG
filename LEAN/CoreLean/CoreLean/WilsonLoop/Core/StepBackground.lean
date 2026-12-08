@@ -31,6 +31,7 @@ the unit lattice are the central bonds `Scales.centralBondAt n hn c`.
 * `CoreLean.WilsonLoop.measurable_evaluationField`: `V^{(n)}` is a measurable function of the data
   where the minimiser is (`measurable_axialMinimiser`).
 * `CoreLean.WilsonLoop.isGaugeField_evaluationConfig`: `V^{(n)}` is a gauge field.
+* `CoreLean.WilsonLoop.evaluationField_eq_fieldAverage`: `V^{(n)}` is the average of `U_{n+1}`.
 
 ## Implementation notes
 
@@ -86,6 +87,12 @@ def evaluationConfig (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :
     (S.L_mul_cellNum_succ (by omega)).symm).toConfig
 
 variable {hr D W hG 𝔱 a₀v a₁v}
+
+/-- `V^{(n)}` is the average of the order `n` of `U_{n+1}`. -/
+theorem evaluationField_eq_fieldAverage (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :
+    evaluationField hr D W hG 𝔱 a₀v a₁v n hn V =
+      fieldAverage S hr n (by omega) (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V) :=
+  rfl
 
 /-- `V^{(n)}` is a gauge field. -/
 theorem isGaugeField_evaluationConfig (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :

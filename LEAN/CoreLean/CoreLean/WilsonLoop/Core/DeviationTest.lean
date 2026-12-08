@@ -35,6 +35,9 @@ of the cube, on the support `□'^{∼4}` and in the axial gauge (`def:cube-mini
   are `Scales.starBonds (n + 1)` of `□'^{∼2}`.
 * `CoreLean.WilsonLoop.CubeTestParams.le_of_deviationTest_le`: a finite bound on the test bounds
   the deviation on every bond of `(□'^{∼2})^*`.
+* `CoreLean.WilsonLoop.bondDeviation_le_add`,
+  `CoreLean.WilsonLoop.CubeTestParams.deviationTest_le_add`: the triangle inequality for the
+  deviation, and the bound of the test through an intermediate field.
 * `CoreLean.WilsonLoop.continuous_bondDeviation`,
   `CoreLean.WilsonLoop.CubeTestParams.measurable_deviationTest`: the deviation is continuous in the
   two fields, and the test is a Borel function of `V_n` where the minimiser of the cube is
@@ -94,6 +97,20 @@ theorem continuous_bondDeviation {m : ℕ} (b : Fin 4 × Site m) :
     fun_prop
   exact ENNReal.continuous_coe.comp (continuous_nnNorm.comp
     ((Units.continuous_val.comp (continuous_subtype_val.comp h)).sub continuous_const))
+
+omit [CompactSpace G.carrier] in
+/-- **The triangle inequality for the deviation**: `‖U(b) W(b)⁻¹ - 1‖ ≤ ‖U(b) V(b)⁻¹ - 1‖ +
+‖V(b) W(b)⁻¹ - 1‖`, since `U W⁻¹ = (U V⁻¹)(V W⁻¹)` and the operator norm of the unitary
+`U(b) V(b)⁻¹` is one. -/
+theorem bondDeviation_le_add {m : ℕ} (U V W : GField G m) (b : Fin 4 × Site m) :
+    bondDeviation U W b ≤ bondDeviation U V b + bondDeviation V W b := by
+  unfold bondDeviation
+  rw [← ENNReal.coe_add, ENNReal.coe_le_coe, ← NNReal.coe_le_coe, NNReal.coe_add, coe_nnNorm,
+    coe_nnNorm, coe_nnNorm]
+  have e : U b.1 b.2 * (W b.1 b.2)⁻¹ =
+      U b.1 b.2 * (V b.1 b.2)⁻¹ * (V b.1 b.2 * (W b.1 b.2)⁻¹) := by group
+  rw [e, Subgroup.coe_mul]
+  exact LatticePaths.norm_mul_sub_one_le (G.unitary _ (Subtype.prop _))
 
 /-- The bonds `(□'^{∼2})^*` of the deviation test of a cube `□'` of `𝗌_{n+1}` (Core,
 `def:step-regions`(iii)): the bonds `𝖻^*(□'^{∼2})` of `T^{(n)}` of the step of the order `n`
@@ -179,6 +196,20 @@ theorem le_of_deviationTest_le {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Id
     ht (top_le_iff.1 ((deviationTest_of_test_eq_top htop).symm.trans_le h))
   refine ⟨hne, fun b hb ↦ le_trans ?_ ((deviationTest_of_test_ne_top hne).symm.trans_le h)⟩
   exact Finset.le_sup hb
+
+/-- **A bound on the deviation test through an intermediate field**: if the plaquette test of the
+cube is finite, `V_n` deviates from a field `W` by at most `t` and `W` from the reference field by
+at most `t'` on the bonds `(□'^{∼2})^*`, then `f'_{□'}(V_n) ≤ t + t'` (`bondDeviation_le_add`). -/
+theorem deviationTest_le_add {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Idx}
+    {V W : GField G (C.cellNum n)} {t t' : ℝ≥0∞}
+    (htest : P.test (n + 1) hk c (stepAverage C.toScales P.hr n hk V) ≠ ⊤)
+    (hV : ∀ b ∈ deviationBonds n hk c, bondDeviation V W b ≤ t)
+    (hW : ∀ b ∈ deviationBonds n hk c,
+      bondDeviation W (P.cubeReferenceField 𝔱 n hk c (stepAverage C.toScales P.hr n hk V)) b ≤ t') :
+    P.deviationTest 𝔱 n hk c V ≤ t + t' := by
+  rw [deviationTest_of_test_ne_top htest]
+  exact Finset.sup_le fun b hb ↦
+    (bondDeviation_le_add _ W _ b).trans (add_le_add (hV b hb) (hW b hb))
 
 /-- **The deviation test is a Borel function of the field** `V_n`, where the minimiser
 `U_{n+1,□'}` of the cube is a Borel function of its data (`measurable_axialMinimiser`, under the
