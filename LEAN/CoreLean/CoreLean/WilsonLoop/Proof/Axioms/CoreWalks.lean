@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.StepData
 import CoreLean.WilsonLoop.Core.StepWalks
+import CoreLean.WilsonLoop.Core.StepWalksExistence
 import CoreLean.WilsonLoop.Core.WalkTermFamily
 
 /-!
@@ -7,10 +8,11 @@ import CoreLean.WilsonLoop.Core.WalkTermFamily
 
 The guards of the families of walk terms as data and of the walk families of a step of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:walk-expansion`, `lem:real-walk-families`,
-`lem:unit-second-entry`; `Core/WalkTermFamily.lean`, `Core/StepData.lean`,
-`Core/StepWalks.lean`): the unions of families and of expansions, the real version, the adjoint,
-the block seminorm and the norm of the data, the local domains and the coordinate settings of a
-step.  The guards are grouped by the module which declares the
+`lem:unit-form-walks`, `lem:unit-second-entry`, `lem:square-root-walks`, `lem:logarithm-walks`,
+`thm:unit-lattice`(v); `Core/WalkTermFamily.lean`, `Core/StepData.lean`, `Core/StepWalks.lean`,
+`Core/StepWalksExistence.lean`): the unions of families and of expansions, the real version, the
+adjoint and the block seminorm of the data, and the existence of the walk families of a step (the
+branches sorried, their assembly proved).  The guards are grouped by the module which declares the
 result; each fails the build if the list of axioms of the declaration changes.
 -/
 
@@ -101,6 +103,68 @@ info: 'CoreLean.WilsonLoop.IsStepCoord.bset_eq' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsStepCoord.bset_eq
+
+/-! ### `Core.StepWalksExistence` -/
+
+/--
+info: 'CoreLean.WilsonLoop.WalkNumbers.isSmall_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.WalkNumbers.isSmall_const
+
+/--
+info: 'CoreLean.WilsonLoop.IsWalkStep.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsWalkStep.mono
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isStepCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isStepCoord
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isUnitFormWalks' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isUnitFormWalks
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isSecondEntryWalks' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isSecondEntryWalks
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isResolventWalks' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isResolventWalks
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isInvSqrtWalks' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isInvSqrtWalks
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isLogWalks' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isLogWalks
+
+/--
+info: 'CoreLean.WilsonLoop.exists_dataNorm₂_gammaS_sub_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_dataNorm₂_gammaS_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isStepWalks' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isStepWalks
 
 /-! ### `Core.WalkTermFamily` -/
 
