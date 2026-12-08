@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analyti
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -570,6 +571,32 @@ info: 'QuadraticForm.integral_exp_neg_half_apply_add' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms QuadraticForm.integral_exp_neg_half_apply_add
+
+/-! ### `ForMathlib.Analysis.SpecialFunctions.MayerExpansion` -/
+
+/--
+info: 'NormedSpace.exp_sum_eq_sum_powerset_prod_exp_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms NormedSpace.exp_sum_eq_sum_powerset_prod_exp_sub_one
+
+/--
+info: 'Complex.exp_sum_eq_sum_powerset_prod_exp_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.exp_sum_eq_sum_powerset_prod_exp_sub_one
+
+/--
+info: 'Complex.integral_exp_ofReal_mul_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.integral_exp_ofReal_mul_mul
+
+/--
+info: 'Complex.setIntegral_pi_Icc_exp_sum_mul_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.setIntegral_pi_Icc_exp_sum_mul_prod
 
 /-! ### `ForMathlib.Analysis.SpecificLimits.Normed` -/
 
