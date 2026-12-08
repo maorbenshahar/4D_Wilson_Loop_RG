@@ -23,6 +23,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
@@ -602,6 +603,50 @@ info: 'Units.norm_inv_mul_sub_one_le' depends on axioms: [propext, Classical.cho
 -/
 #guard_msgs in
 #print axioms Units.norm_inv_mul_sub_one_le
+
+/-! ### `ForMathlib.Analysis.Normed.Ring.Units` -/
+
+/--
+info: 'Units.unitOrOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.unitOrOne
+
+/--
+info: 'Units.val_unitOrOne_of_isUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.val_unitOrOne_of_isUnit
+
+/--
+info: 'Units.unitOrOne_of_not_isUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.unitOrOne_of_not_isUnit
+
+/--
+info: 'Units.unitOrOne_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.unitOrOne_val
+
+/--
+info: 'Units.unitOrOne_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.unitOrOne_one
+
+/--
+info: 'Units.val_unitOrOne_eventuallyEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.val_unitOrOne_eventuallyEq
+
+/--
+info: 'analyticAt_val_unitOrOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms analyticAt_val_unitOrOne
 
 /-! ### `ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic` -/
 

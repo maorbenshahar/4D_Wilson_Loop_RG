@@ -581,6 +581,24 @@ info: 'CoreLean.MultiscaleAverages.Mcfg_inBall_gauge' depends on axioms: [propex
 #guard_msgs in
 #print axioms CoreLean.MultiscaleAverages.Mcfg_inBall_gauge
 
+/--
+info: 'CoreLean.MultiscaleAverages.Mpow_LogM_of_avgLoopsIn'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mpow_LogM_of_avgLoopsIn'
+
+/--
+info: 'CoreLean.MultiscaleAverages.eventuallyEq_Mpow_LogM_inBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.eventuallyEq_Mpow_LogM_inBall
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mpow_inBall_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mpow_inBall_one
+
 /-! ### `Core.OrientedValBridge` -/
 
 /--

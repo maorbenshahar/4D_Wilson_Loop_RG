@@ -39,9 +39,11 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
   `RetainedUnit.oldSeq D.toSeqDom n`, is the sequence of `D.truncate n`.
 * `CoreLean.WilsonLoop.DomainSeq.starBonds_stepCoordinateSets`: the star bonds of the coordinate
   sets are `𝖻^*(𝒪)`.
-* `CoreLean.WilsonLoop.DomainSeq.config_stepData_toConfig`: the average `V^{(n)}` of the data at
-  a gauge field `U` is `M^n(U)`; `CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground`:
-  at the background it is `evaluationConfig`, `M^n(U_{n+1})`.
+* `CoreLean.WilsonLoop.DomainSeq.config_stepData`: the average `V^{(n)}` of the data at a pair
+  `(U, J)` is `unitConfig` of the old sequence at `U`;
+  `CoreLean.WilsonLoop.DomainSeq.config_stepData_toConfig`: at a gauge field `U` it is `M^n(U)`;
+  `CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground`: at the background it is
+  `evaluationConfig`, `M^n(U_{n+1})`.
 * `CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate`: a property of the pairs of the
   sequence of `D.truncate n` holds for the pair of the data of the step.
 
@@ -211,6 +213,14 @@ omit [NeZero N] in
 @[simp]
 theorem stepData_sets (U : Config N S.size) (J : Form1 N S.size) :
     (D.stepData r n hn U J).sets = D.stepCoordinateSets n hn :=
+  rfl
+
+omit [NeZero N] in
+/-- The average `V^{(n)}` of the data of a step at a pair `(U, J)` is `M^n(U)` of the old
+sequence, read on the unit lattice of `T^{(n+1)}` (`unitConfig`). -/
+theorem config_stepData (U : Config N S.size) (J : Form1 N S.size) :
+    (D.stepData r n hn U J).config = unitConfig (RetainedUnit.oldSeq D.toSeqDom n) r
+      (U.cast (D.size_eq_N0_oldSeq n)) n (D.nn_toSeqDom_eq_L_mul_cellNum hn) :=
   rfl
 
 end DomainSeq

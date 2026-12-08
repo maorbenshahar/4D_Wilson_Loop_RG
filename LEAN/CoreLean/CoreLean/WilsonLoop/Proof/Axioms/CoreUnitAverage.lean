@@ -4,25 +4,27 @@ import CoreLean.WilsonLoop.Core.UnitAverageBridge
 import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
 import CoreLean.WilsonLoop.Core.UnitAverageLoops
+import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 
 /-!
 # Axiom guards: CoreUnitAverage
 
-The guards of the average on the unit lattice at one bond of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:unit-average-bond`): when `F` vanishes
-(`Core/UnitAverage.lean`), the block average as upstream's `avgM` and `Q̃ = Q^{pl}(V)`
-(`Core/UnitAverageBridge.lean`), the analyticity of the
-block average and of `F` (`Core/BlockAverageAnalytic.lean`), the loops of a bond of a field near a
-gauge transform of the trivial field (`Core/UnitAverageLoops.lean`), the covariance and locality of
-`F`, `Q̃`, `q_c`, `h` and `C` (`Core/UnitAverageCovariance.lean`), and the form of `q_c` near the
-trivial field (`Core/UnitAverageLinearPart.lean`).  The numbers, the norm `‖·‖_c`, the hypothesis
-of the lemma, the value `q_c = L⁻⁴` at the trivial field and the parts (i), (ii), (iv) of
-`lem:unit-average-bond` are guarded in `CoreUnitAverageEstimates.lean`.  The closed real
-subspaces which `F`, `Q̃`, `C̃` and `q_c` preserve, the reality of these objects and their
-statements on `𝔤^c` are guarded in `CoreUnitAverageReal.lean`, the fixed point `D̃` in
-`CoreUnitFixedPoint.lean`, and the bridge to upstream's `BondHyp`, `Ct`, `qc` and `Dt` in
-`CoreUnitBondBridge.lean`.  The guards are grouped by the module which declares the result; each
-fails the build if the list of axioms of the declaration changes.
+The guards of the average on the unit lattice at one bond of the Core (`Continuum Limit
+Drafts/BALABAN_CORE.tex`, `lem:unit-average-bond`): when `F` vanishes (`Core/UnitAverage.lean`), the
+block average as upstream's `avgM` and `Q̃ = Q^{pl}(V)` (`Core/UnitAverageBridge.lean`), the
+analyticity of the block average and of `F` (`Core/BlockAverageAnalytic.lean`), the loops of a bond
+of a field near a gauge transform of the trivial field (`Core/UnitAverageLoops.lean`), the
+covariance and locality of `F`, `Q̃`, `q_c`, `h` and `C` (`Core/UnitAverageCovariance.lean`),
+the form of `q_c` near the trivial field (`Core/UnitAverageLinearPart.lean`), and the holomorphy of
+`M^j`, `V^{(n)}` and `L q_c` in the configuration along complex families
+(`Core/UnitConfigAnalytic.lean`).  The numbers, the norm `‖·‖_c`, the hypothesis of the lemma, the
+value `q_c = L⁻⁴` at the trivial field and the parts (i), (ii), (iv) of `lem:unit-average-bond` are
+guarded in `CoreUnitAverageEstimates.lean`.  The closed real subspaces which `F`, `Q̃`, `C̃` and
+`q_c` preserve, the reality of these objects and their statements on `𝔤^c` are guarded in
+`CoreUnitAverageReal.lean`, the fixed point `D̃` in `CoreUnitFixedPoint.lean`, and the bridge to
+upstream's `BondHyp`, `Ct`, `qc` and `Dt` in `CoreUnitBondBridge.lean`.  The guards are grouped by
+the module which declares the result; each fails the build if the list of axioms of the declaration
+changes.
 -/
 
 /-! ### `Core.BlockAverageAnalytic` -/
@@ -474,3 +476,45 @@ info: 'CoreLean.RelativeAverage.AdF_zero' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.AdF_zero
+
+/-! ### `Core.UnitConfigAnalytic` -/
+
+/--
+info: 'CoreLean.MultiscaleAverages.analyticAt_Mpow_inBall_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.analyticAt_Mpow_inBall_apply
+
+/--
+info: 'CoreLean.WilsonLoop.unitConfig_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitConfig_one
+
+/--
+info: 'CoreLean.WilsonLoop.analyticAt_unitConfig_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticAt_unitConfig_apply
+
+/--
+info: 'CoreLean.WilsonLoop.analyticAt_smul_unitQc_unitConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticAt_smul_unitQc_unitConfig
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.analyticAt_smul_unitQc_config_stepData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.analyticAt_smul_unitQc_config_stepData
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.analyticAt_unitQcLie_config_stepData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.analyticAt_unitQcLie_config_stepData

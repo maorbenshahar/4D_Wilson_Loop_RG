@@ -1,15 +1,98 @@
+import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 import CoreLean.WilsonLoop.Lattice.Form1Single
 import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
 /-!
-# Axiom guards: forms on the lattice (`Lattice/Form1*`)
+# Axiom guards: forms on the lattice (`Lattice/Form1*`, `Lattice/ConfigAnalytic`)
 
 `#guard_msgs` checks of `#print axioms` for the results of
-`CoreLean/WilsonLoop/Lattice/Form1Single.lean` and `CoreLean/WilsonLoop/Lattice/Form1SupNorm.lean`:
-single-bond forms, sup norms of forms on a set of sites, and forms with values in a set on the
-bonds of a set of sites.  The guards are grouped by the module which declares the result; each
-fails the build if the list of axioms of the declaration changes.
+`CoreLean/WilsonLoop/Lattice/Form1Single.lean`, `CoreLean/WilsonLoop/Lattice/Form1SupNorm.lean`
+and `CoreLean/WilsonLoop/Lattice/ConfigAnalytic.lean`: single-bond forms, sup norms of forms on a
+set of sites, forms with values in a set on the bonds of a set of sites, and the configurations
+as matrix valued forms, with the passage from holomorphy in the configuration to real
+analyticity along real families.  The guards are grouped by the module which declares the
+result; each fails the build if the list of axioms of the declaration changes.
 -/
+
+/-! ### `Lattice.ConfigAnalytic` -/
+
+/--
+info: 'CoreLean.Config.toForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.toForm
+
+/--
+info: 'CoreLean.Config.toForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.toForm_apply
+
+/--
+info: 'CoreLean.Config.ofForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.ofForm
+
+/--
+info: 'CoreLean.Config.ofForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.ofForm_apply
+
+/--
+info: 'CoreLean.Config.ofForm_toForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.ofForm_toForm
+
+/--
+info: 'CoreLean.Config.toForm_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.toForm_one
+
+/--
+info: 'CoreLean.Config.analyticAt_ofForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.analyticAt_ofForm_apply
+
+/--
+info: 'CoreLean.Config.analyticAt_ofForm_apply_toForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.analyticAt_ofForm_apply_toForm
+
+/--
+info: 'CoreLean.Config.analyticAt_toForm_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.analyticAt_toForm_comp
+
+/--
+info: 'CoreLean.Config.analyticAt_comp_of_analyticAt_ofForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.analyticAt_comp_of_analyticAt_ofForm
+
+/--
+info: 'CoreLean.Config.analyticAt_comp_of_forall_analyticAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.analyticAt_comp_of_forall_analyticAt
+
+/--
+info: 'CoreLean.Config.toForm_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.toForm_injective
+
+/--
+info: 'CoreLean.Config.toForm_ofForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.toForm_ofForm
 
 /-! ### `Lattice.Form1Single` -/
 

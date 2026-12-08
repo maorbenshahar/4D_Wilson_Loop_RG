@@ -20,8 +20,8 @@ its case `U_{n+1}(e^{iB})` at the trivial base on the torus, the function
 symbol of the action, the Gaussian total and the window momentum (`Core/OneLoopWindow.lean`).  The
 guards which record `sorryAx` are those of the results of the Core, [WL] and the Supplement about
 these objects which remain to be proved (the analyticity of the moved minimiser, Core
-`thm:background-field`(iii), and of the form and the maps `L q_c` of the step in the
-configuration, Core `thm:unit-lattice`(iii) and `lem:unit-average-bond`(i); the invariance of the
+`thm:background-field`(iii), and of the form of the step in the configuration, Core
+`thm:unit-lattice`(iii); the invariance of the
 function under the lattice symmetries, through its two owed steps
 `torusMovedMinimiser_latticeSymm` and `gaussianNormalisation_latticeSymm`;
 [WL] `lem:infinite-volume`(iii), the independence of the setting, and the two estimates of the
@@ -582,7 +582,6 @@ info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitRealForm_chainUnit
 
 /--
 info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitQcLie_chainUnitData' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/

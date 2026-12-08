@@ -78,7 +78,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/ForMathlibAlgebra.lean`, `ForMathlibAnalysis.lean`, `ForMathlibMeasure.lean`,
   `ForMathlibTopology.lean`: general lemmas (`ForMathlib/`), by Mathlib's top-level area;
 * `Proof/Axioms/Lattice.lean`: lattice gauge fields (`Lattice/`);
-* `Proof/Axioms/LatticeForms.lean`: forms on the lattice (`Lattice/Form1*`);
+* `Proof/Axioms/LatticeForms.lean`: forms on the lattice (`Lattice/Form1*`), and the
+  configurations as forms with real analyticity from holomorphy (`Lattice/ConfigAnalytic.lean`);
 * `Proof/Axioms/GaugeGroup.lean`: the gauge group and its representations (`GaugeGroup/`);
 * `Proof/Axioms/GaugeGroupHaar.lean`: the density of the Haar measure in exponential
   coordinates (`lem:haar-density`, `GaugeGroup/HaarDensity.lean`);

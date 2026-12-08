@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 
@@ -8,14 +9,15 @@ The function `F_m` of `Core/ZeroCoupling.lean`, whose polarisation coefficients 
 coefficients `b_{n+1}` at zero coupling ([WL] `eq:beta-split`, `lem:zero-coupling-family`), is
 analytic at `B = 0`, in the regime of the settings and on every torus of the chain which admits
 the step.  This file proves it from three analytic inputs of the Core, stated here as named
-theorems about the defined objects:
+theorems about the defined objects (the first two sorried, the third proved):
 
 * the moved minimiser `U_{n+1}(e^{iB})` is analytic in `B` at `0` (Core `thm:background-field`(iii),
   `eq:moved-minimiser`: `U(B) = (e^{ia₀ℋ(𝔟_B)} U_0)^{w_B}`, `ℋ(𝔟_B)` and `w_B` holomorphic in `B`);
 * the form `Γ = C^* Δ^{(n)} C` of the data of the step at a configuration is analytic in the
   configuration near the trivial one (Core `thm:unit-lattice`(iii) at the trivial background);
 * the maps `L q_c` of the data of the step are analytic in the configuration near the trivial one
-  (Core `lem:unit-average-bond`(i)).
+  (Core `lem:unit-average-bond`(i)): `DomainSeq.analyticAt_unitQcLie_config_stepData`
+  (`Core/UnitConfigAnalytic.lean`), for every sequence of domains.
 
 With them, the closed form of [WL] `lem:zero-coupling-family`,
 `Z^{(n)}(U) = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` (`gaussianNormalisation_eq`), which holds at
@@ -29,8 +31,8 @@ logarithm is analytic.
 
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_chainMinimiser` (sorried): Core
   `thm:background-field`(iii) at the trivial base on the tori of the chain.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitRealForm_chainUnitData`,
-  `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitQcLie_chainUnitData` (sorried): Core
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitRealForm_chainUnitData` (sorried),
+  `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitQcLie_chainUnitData`: Core
   `thm:unit-lattice`(iii) and `lem:unit-average-bond`(i) along the analytic families of gauge
   fields through `1` on the tori of the chain.
 * `CoreLean.WilsonLoop.analyticAt_chainNormalisation_chainMinimiser`: `B ↦ Z^{(n)}(U_{n+1}(e^{iB}))`
@@ -125,16 +127,19 @@ theorem analyticAt_unitRealForm_chainUnitData :
             (P.chainSets n m).starBonds x) p₀ := by
   sorry
 
+omit hconn in
 /-- **The maps `L q_c` of `𝔤` of the step are analytic in the configuration near `1`** (Core,
 `lem:unit-average-bond`(i): `F(B)(c)`, hence its linear part `L Q̃`, is holomorphic in the
 configuration; `L q_c = L Q̃ ∘ δ_{b_0(c)}` at `V^{(n)} = M^n(U)`), in the regime, on every torus of
 the chain which admits the step `n + 1`: along a family `U(p)` of gauge fields of the torus
 whose values on the positive bonds are analytic at `p₀`, with `U(p₀) = 1`, the real linear maps
 `L q_c` of `𝔤` (`unitQcLie`) at the average `V^{(n)}` of the data of the step at `U(p)` are analytic
-at `p₀`, at every bond `c` of `𝖼(𝕋)`.  The complex counterpart along complex families, from an
-analytic average, is `analyticAt_smul_unitQc_comp`; the analyticity of `M^n` along the families
-is owed.  As for `analyticAt_unitRealForm_chainUnitData`, the conditions of the mean transports
-hold near the trivial configuration (open conditions). -/
+at `p₀`, at every bond `c` of `𝖼(𝕋)`.
+
+This is the case of the data of the step on the torus of the chain of
+`DomainSeq.analyticAt_unitQcLie_config_stepData`, which holds for every sequence of domains: the
+regime, the step, the values in `G` and `c ∈ 𝖼(𝕋)` are not needed; they are kept so that the
+statement has the form of the other inputs of `analyticAt_chainNormalisation_chainMinimiser`. -/
 theorem analyticAt_unitQcLie_chainUnitData :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -142,8 +147,11 @@ theorem analyticAt_unitQcLie_chainUnitData :
         U p₀ = 1 → (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : Mat))) p₀) →
         ∀ c ∈ (P.chainSets n m).coarse, ∀ X : LieSpace G.lieInput_of_compactSpace,
           AnalyticAt ℝ (fun p ↦ unitQcLie G.lieInput_of_compactSpace P.r (P.chainScales n m).L
-            (P.chainUnitData n m (U p)).config c X) p₀ := by
-  sorry
+            (P.chainUnitData n m (U p)).config c X) p₀ :=
+  Eventually.of_forall fun P n m _ _ _ _ _ _ _ h1 hU c _ X ↦
+    (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
+      le_rfl).analyticAt_unitQcLie_config_stepData le_rfl _ P.isLogRadius.pos
+        P.isLogRadius.lt_one.le hU h1 c X
 
 end ZeroCouplingSetting
 
@@ -165,7 +173,7 @@ theorem analyticAt_chainNormalisation_chainMinimiser :
         AnalyticAt ℝ (fun B ↦ P.chainNormalisation n m (P.chainMinimiser n m B)) 0 := by
   filter_upwards [ZeroCouplingSetting.analyticAt_chainMinimiser hconn,
     ZeroCouplingSetting.analyticAt_unitRealForm_chainUnitData hconn,
-    ZeroCouplingSetting.analyticAt_unitQcLie_chainUnitData hconn,
+    ZeroCouplingSetting.analyticAt_unitQcLie_chainUnitData,
     eventually_isRealUnitAverage_posDef_chainMinimiser hconn] with P hU hΓ hq hR n m hm
   have h1 := P.chainMinimiser_zero hconn hm
   have hG : ∀ B σ w, P.chainMinimiser n m B σ w ∈ G.carrier := fun _ _ _ ↦
