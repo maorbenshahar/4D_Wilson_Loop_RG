@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 
 /-!
 # Axiom guards: general lemmas, analysis
@@ -440,3 +441,71 @@ info: 'Convex.setOf_add_smul_mem' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Convex.setOf_add_smul_mem
+
+/-! ### `ForMathlib.Analysis.Matrix.TracePower` -/
+
+/--
+info: 'Matrix.IsHermitian.trace_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.trace_pow
+
+/--
+info: 'Matrix.IsHermitian.l2_opNorm_eq_norm_eigenvalues' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.l2_opNorm_eq_norm_eigenvalues
+
+/--
+info: 'Matrix.IsHermitian.abs_eigenvalues_le_l2_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.abs_eigenvalues_le_l2_opNorm
+
+/--
+info: 'Matrix.IsHermitian.exists_abs_eigenvalues_eq_l2_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.exists_abs_eigenvalues_eq_l2_opNorm
+
+/--
+info: 'Matrix.IsHermitian.re_trace_pow_of_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.re_trace_pow_of_even
+
+/--
+info: 'Matrix.IsHermitian.l2_opNorm_pow_le_re_trace_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.l2_opNorm_pow_le_re_trace_pow
+
+/--
+info: 'Matrix.IsHermitian.re_trace_pow_le_card_mul_l2_opNorm_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.re_trace_pow_le_card_mul_l2_opNorm_pow
+
+/--
+info: 'Matrix.IsHermitian.l2_opNorm_le_re_trace_pow_rpow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.l2_opNorm_le_re_trace_pow_rpow
+
+/--
+info: 'Matrix.IsHermitian.re_trace_pow_rpow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.re_trace_pow_rpow_le
+
+/--
+info: 'Matrix.contDiffAt_re_trace_pow_rpow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.contDiffAt_re_trace_pow_rpow
+
+/--
+info: 'Unitary.norm_conjStarAlgAut' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Unitary.norm_conjStarAlgAut
