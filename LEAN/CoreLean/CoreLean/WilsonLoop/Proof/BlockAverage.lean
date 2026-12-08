@@ -266,6 +266,14 @@ def Config.blockAverage (r : ℝ) (L : ℕ) [NeZero (L * n)] (U : Config N (L * 
   fun μ y ↦ AverageHolo.avgG (Average.InBall r) Average.logU U (WilsonLoop.scaleSite L y) μ
     (L / 2) L
 
+/-- The average at a positive bond is upstream's average `AverageHolo.avgG` at the image of its
+first end, with the ball of radius `r` and the logarithm series (`def:average`). -/
+theorem Config.blockAverage_eq_avgG (r : ℝ) (L : ℕ) [NeZero (L * n)] (U : Config N (L * n))
+    (μ : Fin 4) (y : Site n) :
+    U.blockAverage r L μ y =
+      AverageHolo.avgG (Average.InBall r) Average.logU U (WilsonLoop.scaleSite L y) μ (L / 2) L :=
+  rfl
+
 /-- **The average of the trivial configuration is trivial** (Core, `def:average`): its loops are
 `1` and `log 1 = 0` (`Average.avg_of_forall_loop_eq_one`). -/
 @[simp]

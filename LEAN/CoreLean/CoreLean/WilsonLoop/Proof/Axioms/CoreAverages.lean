@@ -60,6 +60,18 @@ info: 'CoreLean.Average.inBall_conj_of_mem' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms CoreLean.Average.inBall_conj_of_mem
 
+/--
+info: 'CoreLean.Average.inBall_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.inBall_inv
+
+/--
+info: 'CoreLean.Average.logU_inv_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.logU_inv_of_mem
+
 /-! ### `Core.AverageDomain` -/
 
 /--

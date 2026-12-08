@@ -112,6 +112,12 @@ info: 'CoreLean.Average.logU_one' depends on axioms: [propext, Classical.choice,
 #guard_msgs in
 #print axioms CoreLean.Average.logU_one
 
+/--
+info: 'CoreLean.Config.blockAverage_eq_avgG' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.blockAverage_eq_avgG
+
 /-! ### `Proof.CentreSymmetry` -/
 
 /--
