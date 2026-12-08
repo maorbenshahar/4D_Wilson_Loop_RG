@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreSupportBridges
 import CoreLean.WilsonLoop.Proof.Axioms.CoreProblems
 import CoreLean.WilsonLoop.Proof.Axioms.Proof
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
+import CoreLean.WilsonLoop.Proof.Axioms.CoreTermState
 import CoreLean.WilsonLoop.Proof.Axioms.LatticeSymmetry
 import CoreLean.WilsonLoop.Proof.Axioms.CoreMinimiser
 import CoreLean.WilsonLoop.Proof.Axioms.CoreAxial
@@ -105,6 +106,8 @@ The guards are split by layer, each file grouping them by the module which decla
   on a support;
 * `Proof/Axioms/CoreProblems.lean`: bridges to upstream's variational problems;
 * `Proof/Axioms/CoreDensities.lean`: the densities of the Core and their expansions into terms;
+* `Proof/Axioms/CoreTermState.lean`: the states of the terms of a density and the terms built
+  from them;
 * `Proof/Axioms/LatticeSymmetry.lean`: the symmetries of the lattice, their group structure and
   their action on the sites, the bonds and the gauge fields;
 * `Proof/Axioms/CoreClasses.lean`: the classes of the terms of an effective action and their

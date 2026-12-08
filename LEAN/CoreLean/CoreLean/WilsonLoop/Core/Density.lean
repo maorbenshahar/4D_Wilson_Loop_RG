@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.LabelBoundaryField
+import CoreLean.WilsonLoop.Core.TermState
 
 /-!
 # Densities of the order `n` — terms with their data, the density predicate, `ϱ₀`
@@ -29,10 +30,12 @@ statement about a measure.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.CoreTerm`: a term of a density with its data: the effective-action data
-  (`TermAction`), the data of the label, the background on `W⁺`, the fluctuation fields, the
-  pending variables, the boundary fields, the formation of the label and the fields with a
-  history;
-  `CoreTerm.bFamily`, `CoreTerm.relicTerm`: its boundary families and relic terms.
+  (`TermAction`), its state (`TermState`: the data of the label, the background on `W⁺`, the
+  fluctuation fields, the pending variables and the boundary fields) as a measurable function of
+  the fields, the formation of the label and the fields with a history;
+  `CoreTerm.data`, `CoreTerm.background`, `CoreTerm.fluct`, `CoreTerm.pending`,
+  `CoreTerm.boundaryField`: the components of the state, measurable (`CoreTerm.measurable_data`,
+  …); `CoreTerm.bFamily`, `CoreTerm.relicTerm`: its boundary families and relic terms.
 * `CoreLean.WilsonLoop.Density`: a countable family of terms and the data shared by them
   (`DensityCouplings`); `Density.toDensityExpansion`.
 * `CoreLean.WilsonLoop.DensityConstants`, `CoreLean.WilsonLoop.DensitySpaces`: the numbers of
@@ -51,6 +54,21 @@ statement about a measure.
 
 ## Implementation notes
 
+* **The state is measurable** (`CoreTerm.measurable_state`): the step and the operation of the
+  Core multiply the integrand of a term by factors read off its state and integrate against it, and
+  the integrand of a term must be measurable (`ExpansionTerm.measurable_integrand`; Mathlib's
+  `Kernel.withDensity` is `0` for a density which is not jointly measurable, and the lemmas on
+  `Measure.withDensity` ask for a measurable density).  With the state a measurable function of
+  the fields, such factors are measurable by composition, and `CoreTerm.mulIntegrand`
+  (`Core/TermConstruction.lean`) multiplies the integrand by them.  The Core leaves the
+  measurability implicit; it is added here.  The constructions will take backgrounds which are
+  measurable with no hypothesis (`CoreLean.WilsonLoop.measurableAxialMinimiser`), so that the
+  background component of this field rests on no sorried theorem (see
+  `Core/DensityAxialBackground.lean`).  The boundary fields are still owed:
+  `IsDensityTerm.boundaryField_eq` pins them to `Label.Formation.boundaryFields`, which goes
+  through `DomainSeq.localisedMinimiser`, the axial minimiser whose measurability is not proved
+  (ledger #452); a later PR switches `localisedMinimiser` to `measurableAxialMinimiser` and
+  proves that `Label.Formation.boundaryFields` is measurable.
 * **The background is data with a predicate** (`IsDensityTerm.background_isMinimal`): the Core's
   `U_n` is the minimal configuration on `W⁺` for the data of the label at the field of the term,
   unique up to `𝒢_𝐁` (`thm:minimiser`(ii), `thm:support`); the Core does not fix the
@@ -135,55 +153,121 @@ expansion of a measure on the gauge fields of `T^{(n)}` with a label (`DensityTe
 
 * the data of its effective action (`TermAction`: the cut-off functions `φ_j`, the families
   `𝐑^{(j)}` and `𝐁^{(j)}`, the constant `E`, the relic terms), whose boundary and relic terms may
-  depend on pending variables of the type `Pending`;
-* the data of the label as a function of the fields (the fields `V_j` on the layers);
-* the background `U_n` on the set `W⁺`, as a function of the fields;
-* the fluctuation fields of the label and the pending variables of its relic regions, as
-  functions of the fields;
-* the boundary fields `h_i` at the background, on the bonds `𝖲_i` of the steps which formed the
-  label (Core, `def:other-terms`(ii), `def:boundary-field`(ii); `IsDensityTerm.boundaryField_eq`
-  ties them to `Label.Formation.boundaryFields`);
+  depend on pending variables of the measurable type `Pending`;
+* its state (`TermState`), a measurable function of the fields: the data of the label (the fields
+  `V_j` on the layers), the background `U_n` on the set `W⁺`, the fluctuation fields of the label,
+  the pending variables of its relic regions, and the boundary fields `h_i` at the background, on
+  the bonds `𝖲_i` of the steps which formed the label (Core, `def:other-terms`(ii),
+  `def:boundary-field`(ii); `IsDensityTerm.boundaryField_eq` ties them to
+  `Label.Formation.boundaryFields`);
 * the formation of its label from the empty label by steps and operations, and the set of the
   fields whose data have a history for it (Core, `def:history`).
 
-What these data must satisfy is `CoreTerm.IsDensityTerm`. -/
+The components of the state are read through `CoreTerm.data`, `CoreTerm.background`,
+`CoreTerm.fluct`, `CoreTerm.pending` and `CoreTerm.boundaryField`.  That the state is a
+measurable function of the fields is implicit in the Core (its step and operation integrate
+functions of it) and is added here as the field `measurable_state`.  What these data must satisfy is
+`CoreTerm.IsDensityTerm`. -/
 structure CoreTerm extends DensityTerm C G n where
   /-- The type of the pending variables of the relic regions. -/
   Pending : Type
+  /-- The σ-algebra of the pending variables. -/
+  [measurableSpacePending : MeasurableSpace Pending]
   /-- The data of the effective action. -/
   action : TermAction N C Pending
-  /-- The data of the label at a field: the fields `V_j` on the layers. -/
-  data : Field → Data G C.toScales
-  /-- The background `U_n` on `W⁺` at a field. -/
-  background : Field → SupportField G label.supportPlus
-  /-- The fluctuation fields of the label at a field. -/
-  fluct : Field → ScaleForms N C.size
-  /-- The pending variables of the relic regions at a field. -/
-  pending : Field → Pending
-  /-- The boundary fields `h_i` of the background at a field. -/
-  boundaryField : Field → ScaleForms N C.size
+  /-- The state at a field: the data of the label, the background `U_n` on `W⁺`, the fluctuation
+  fields, the pending variables and the boundary fields `h_i` of the background. -/
+  state : Field → TermState G C.toScales label.supportPlus Pending
+  /-- The state is a measurable function of the fields, so that the factors which the step and the
+  operation read off it are measurable. -/
+  measurable_state : Measurable state
   /-- The formation of the label by steps and operations (Core, `def:history`). -/
   formation : label.Formation
   /-- The fields whose data have a history. -/
   history : Set Field
 
+attribute [instance] CoreTerm.measurableSpacePending
+attribute [fun_prop] CoreTerm.measurable_state
+
 namespace CoreTerm
 
 variable {C G n} (t : CoreTerm C G n)
 
+/-- The data of the label at a field: the fields `V_j` on the layers. -/
+def data (x : t.Field) : Data G C.toScales := (t.state x).data
+
+/-- The background `U_n` on `W⁺` at a field. -/
+def background (x : t.Field) : SupportField G t.label.supportPlus := (t.state x).background
+
+/-- The fluctuation fields of the label at a field. -/
+def fluct (x : t.Field) : ScaleForms N C.size := (t.state x).fluct
+
+/-- The pending variables of the relic regions at a field. -/
+def pending (x : t.Field) : t.Pending := (t.state x).pending
+
+/-- The boundary fields `h_i` of the background at a field. -/
+def boundaryField (x : t.Field) : ScaleForms N C.size := (t.state x).boundaryField
+
 /-- The background on the torus, as a gauge field: `U_n` on `W⁺`, continued by the datum `V₀` of
 the layer `0`. -/
 def backgroundField (x : t.Field) : GField G C.size :=
-  (t.background x).extend (t.data x).background
+  (t.state x).backgroundField
 
 /-- The background on the torus: `U_n` on `W⁺`, continued by the datum `V₀` of the layer `0`. -/
 def backgroundConfig (x : t.Field) : Config N C.size :=
-  (t.backgroundField x).toConfig
+  (t.state x).backgroundConfig
+
+/-- The background on the torus is `U_n` on `W⁺`, continued by the datum `V₀` of the layer `0`. -/
+theorem backgroundField_eq (x : t.Field) :
+    t.backgroundField x = (t.background x).extend (t.data x).background :=
+  rfl
+
+/-- The background configuration is the background on the torus, as a configuration. -/
+theorem backgroundConfig_eq (x : t.Field) :
+    t.backgroundConfig x = (t.backgroundField x).toConfig :=
+  rfl
 
 /-- The background of a term is a gauge field with values in `G`. -/
 theorem isGField_backgroundConfig (x : t.Field) :
     LatticeKappa.IsGField G (t.backgroundConfig x) :=
-  GField.isGField_toConfig _
+  TermState.isGField_backgroundConfig _
+
+/-! #### Measurability of the components of the state -/
+
+/-- The data of the label are a measurable function of the fields. -/
+@[fun_prop]
+theorem measurable_data : Measurable t.data :=
+  TermState.measurable_data.comp t.measurable_state
+
+/-- The background on `W⁺` is a measurable function of the fields. -/
+@[fun_prop]
+theorem measurable_background : Measurable t.background :=
+  TermState.measurable_background.comp t.measurable_state
+
+/-- The fluctuation fields are a measurable function of the fields. -/
+@[fun_prop]
+theorem measurable_fluct : Measurable t.fluct :=
+  TermState.measurable_fluct.comp t.measurable_state
+
+/-- The pending variables are a measurable function of the fields. -/
+@[fun_prop]
+theorem measurable_pending : Measurable t.pending :=
+  TermState.measurable_pending.comp t.measurable_state
+
+/-- The boundary fields are a measurable function of the fields. -/
+@[fun_prop]
+theorem measurable_boundaryField : Measurable t.boundaryField :=
+  TermState.measurable_boundaryField.comp t.measurable_state
+
+/-- The background on the torus is a measurable function of the fields. -/
+@[fun_prop]
+theorem measurable_backgroundField : Measurable t.backgroundField :=
+  TermState.measurable_backgroundField.comp t.measurable_state
+
+/-- The background configuration is a measurable function of the fields. -/
+@[fun_prop]
+theorem measurable_backgroundConfig : Measurable t.backgroundConfig :=
+  TermState.measurable_backgroundConfig.comp t.measurable_state
 
 /-- The family `𝐑^{(j+1)}` of `𝐑`-terms of the scale `j + 1 ≤ n` of the term. -/
 abbrev rFamily (j : Fin n) : RTermFamily N (C.pi (j + 1) (t.label.succ_le_k j)) :=
@@ -750,8 +834,7 @@ omit [NeZero N] in
 `0`, the gauge field `V₀` of `T^{(0)}` as its field with the product of the Haar measures, the
 identity map, the integrand `e^{−g₀⁻² A(V₀)}`, the background `V₀`, and no terms besides the
 action. -/
-@[simps -fullyApplied measure toBlock integrand label action data background fluct pending
-  boundaryField formation history]
+@[simps -fullyApplied measure toBlock integrand label action state formation history]
 def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   Field := GField G (C.cellNum 0)
   measure := haarField G (C.cellNum 0)
@@ -762,13 +845,49 @@ def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   label := Label.zero C
   Pending := PUnit
   action := TermAction.ofCutoff (fun _ _ ↦ 0) 0
-  data := Data.ofZero
-  background V := SupportField.restrict _ (Data.ofZero V).background
-  fluct _ := 0
-  pending _ := PUnit.unit
-  boundaryField _ := 0
+  state V := ⟨Data.ofZero V, SupportField.restrict _ (Data.ofZero V).background, 0, PUnit.unit, 0⟩
+  measurable_state := by
+    have hd : Measurable (Data.ofZero : GField G (C.cellNum 0) → Data G C.toScales) :=
+      (continuous_mulSingle (A := fun j ↦ GField G (C.cellNum j)) 0).measurable
+    exact hd.termStateMk ((GField.measurable_restrict _).comp
+      (Data.continuous_background.measurable.comp hd)) measurable_const measurable_const
+      measurable_const
   formation := .zero
   history := Set.univ
+
+omit [NeZero N] in
+/-- The data of the term of `ϱ₀` at `V₀` are the data `Data.ofZero V₀` of the order `0`. -/
+@[simp]
+theorem initialTerm_data (g₀ : ℝ) : (initialTerm (C := C) (G := G) g₀).data = Data.ofZero :=
+  rfl
+
+omit [NeZero N] in
+/-- The background of the term of `ϱ₀` is the datum `V₀`, on `W⁺ = 𝕋`. -/
+@[simp]
+theorem initialTerm_background (g₀ : ℝ) :
+    (initialTerm (C := C) (G := G) g₀).background =
+      fun V ↦ SupportField.restrict _ (Data.ofZero V).background :=
+  rfl
+
+omit [NeZero N] in
+/-- The term of `ϱ₀` has no fluctuation fields. -/
+@[simp]
+theorem initialTerm_fluct (g₀ : ℝ) : (initialTerm (C := C) (G := G) g₀).fluct = 0 :=
+  rfl
+
+omit [NeZero N] in
+/-- The term of `ϱ₀` has no pending variables. -/
+@[simp]
+theorem initialTerm_pending (g₀ : ℝ) :
+    (initialTerm (C := C) (G := G) g₀).pending = fun _ ↦ PUnit.unit :=
+  rfl
+
+omit [NeZero N] in
+/-- The term of `ϱ₀` has no boundary fields. -/
+@[simp]
+theorem initialTerm_boundaryField (g₀ : ℝ) :
+    (initialTerm (C := C) (G := G) g₀).boundaryField = 0 :=
+  rfl
 
 omit [NeZero N] in
 /-- **The density `ϱ₀` of the order `0`** (Core, `thm:inductive`; [WL] `def:construction`): the
@@ -786,7 +905,7 @@ theorem backgroundConfig_initialTerm (g₀ : ℝ) :
     (initialTerm g₀).backgroundConfig =
       fun V : GField G (C.cellNum 0) ↦ (V.cast C.cellNum_zero).toConfig := by
   funext V
-  rw [CoreTerm.backgroundConfig, CoreTerm.backgroundField, initialTerm_background,
+  rw [CoreTerm.backgroundConfig_eq, CoreTerm.backgroundField_eq, initialTerm_background,
     initialTerm_data]
   exact congrArg GField.toConfig
     ((SupportField.extend_restrict (Data.ofZero V).background).trans (Data.background_ofZero V))

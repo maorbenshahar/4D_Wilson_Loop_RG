@@ -454,6 +454,18 @@ info: 'CoreLean.WilsonLoop.axialMinimiser_one' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.axialMinimiser_one
 
+/--
+info: 'CoreLean.WilsonLoop.measurable_measurableAxialMinimiser' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_measurableAxialMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.measurableAxialMinimiser_eq_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurableAxialMinimiser_eq_of_le
+
 /-! ### `Core.AxialMinimiserCovariance` -/
 
 /--
@@ -641,14 +653,6 @@ info: 'CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.background_isMinimal' dep
 #print axioms CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.background_isMinimal
 
 /--
-info: 'CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.measurable_background' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.measurable_background
-
-/--
 info: 'CoreLean.WilsonLoop.CubeSystem.two_mul_L_le_mul_pow_eM' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -659,6 +663,14 @@ info: 'CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus' depends on axio
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.hasAxialBackground_of_eq_measurableAxialMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.hasAxialBackground_of_eq_measurableAxialMinimiser
 
 /-! ### `Core.StepBackgroundCovariance` -/
 

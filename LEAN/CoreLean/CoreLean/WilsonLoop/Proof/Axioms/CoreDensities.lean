@@ -112,6 +112,48 @@ info: 'CoreLean.WilsonLoop.DensitySpaces.mem_relicFamiliesIn' depends on axioms:
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DensitySpaces.mem_relicFamiliesIn
 
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.measurable_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.measurable_data
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.measurable_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.measurable_background
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.measurable_fluct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.measurable_fluct
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.measurable_pending' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.measurable_pending
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.measurable_boundaryField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.measurable_boundaryField
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.measurable_backgroundField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.measurable_backgroundField
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.measurable_backgroundConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.measurable_backgroundConfig
+
 /-! ### `Core.DensityExpansion` -/
 
 /--
@@ -677,6 +719,36 @@ info: 'CoreLean.WilsonLoop.ExpansionTerm.IsPositive.complexMeasure_apply' depend
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.ExpansionTerm.IsPositive.complexMeasure_apply
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.withIntegrand_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.withIntegrand_congr
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.mulIntegrand_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.mulIntegrand_one
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.mulIntegrand_mulIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.mulIntegrand_mulIntegrand
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.isPositive_mulIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.isPositive_mulIntegrand
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.weighted_mulIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.weighted_mulIntegrand
 
 /-! ### `CoreLean.Algebra` -/
 

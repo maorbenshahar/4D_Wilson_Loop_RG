@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -303,6 +304,32 @@ info: 'LinearMap.fiberMeasure_eq_inv_sqrt_det_smul_map' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms LinearMap.fiberMeasure_eq_inv_sqrt_det_smul_map
+
+/-! ### `ForMathlib.MeasureTheory.MeasurableOrConst` -/
+
+/--
+info: 'measurableOrConst_of_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms measurableOrConst_of_measurable
+
+/--
+info: 'measurableOrConst_of_not_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms measurableOrConst_of_not_measurable
+
+/--
+info: 'measurable_measurableOrConst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms measurable_measurableOrConst
+
+/--
+info: 'measurableOrConst_eq_self_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms measurableOrConst_eq_self_iff
 
 /-! ### `ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace` -/
 

@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.CriticalCovariance
 import CoreLean.WilsonLoop.Core.CubeTest
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 import CoreLean.WilsonLoop.GaugeGroup.Polish
 
 /-!
@@ -24,6 +25,9 @@ function of the data.
   continuation by the datum `V₀`.
 * `CoreLean.WilsonLoop.axialMinimiser`: the minimal field in the axial gauge for regular data, and
   `1` for other data.
+* `CoreLean.WilsonLoop.measurableAxialMinimiser`: the minimiser if it is a measurable function of
+  the data, and `1` otherwise; measurable with no hypothesis, and the minimiser under the
+  hypotheses of the measurability (`measurableAxialMinimiser_eq_of_le`).
 * `CoreLean.WilsonLoop.minimiserGraph`: the closed graph `{(V, U) | U ∈ 𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W}`
   of the variational problem on `W`, on the space of all data.
 
@@ -480,6 +484,40 @@ theorem measurable_axialMinimiser_of_le [NeZero N] (hGc : IsClosed G.mats)
     Measurable (axialMinimiser hr D W hG 𝔱 a₀v a₁v) :=
   measurable_axialMinimiser hGc hconn hRM hWL hW H ha₁
     (constraintSet_subset_avgDomainOn hRM hWL ha₀ hc)
+
+omit [NeZero R] in
+variable (hr D W hG 𝔱 a₀v a₁v) in
+/-- **The axial minimiser as a measurable map of the data**: `axialMinimiser` if it is a measurable
+function of the data, and the trivial field otherwise (`measurableOrConst`).  It is measurable
+with no hypothesis (`measurable_measurableAxialMinimiser`), and it is the axial minimiser under the
+hypotheses of `measurable_axialMinimiser_of_le` (`measurableAxialMinimiser_eq_of_le`).
+
+The constructions of the Core (the step, `def:step-operation`, and the operation `𝐑`,
+`def:r-operation`) will take it as the background of their terms: the measurability of the
+background component of a term's state (`CoreLean.WilsonLoop.CoreTerm.measurable_state`, a field
+of a structure) then rests on no theorem, while the identification with the minimiser of the
+Core, which `MinimalOrbit` gives, is proved where the density predicate is.  (The boundary fields
+of the state, formed with `DomainSeq.localisedMinimiser`, are not yet covered: ledger #452.) -/
+def measurableAxialMinimiser : Data G S → SupportField G W :=
+  measurableOrConst (axialMinimiser hr D W hG 𝔱 a₀v a₁v) 1
+
+omit [NeZero R] in
+/-- The measurable axial minimiser is measurable. -/
+@[fun_prop]
+theorem measurable_measurableAxialMinimiser :
+    Measurable (measurableAxialMinimiser hr D W hG 𝔱 a₀v a₁v) :=
+  measurable_measurableOrConst _ _
+
+/-- **The measurable axial minimiser is the axial minimiser** under the hypotheses of
+`measurable_axialMinimiser_of_le`. -/
+theorem measurableAxialMinimiser_eq_of_le [NeZero N] (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
+    (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) (ha₀ : 0 ≤ a₀v)
+    (hc : a₀v ≤ regAvgSmallConst G r S.L) :
+    measurableAxialMinimiser hr D W hG 𝔱 a₀v a₁v = axialMinimiser hr D W hG 𝔱 a₀v a₁v :=
+  measurableOrConst_of_measurable
+    (measurable_axialMinimiser_of_le hGc hconn hRM hWL hW H ha₁ ha₀ hc) 1
 
 end Measurability
 
