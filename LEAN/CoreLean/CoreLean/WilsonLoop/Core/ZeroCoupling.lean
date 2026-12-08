@@ -59,9 +59,7 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
 * Sorried, about the defined objects:
   - `exists_tendsto_zeroCouplingMoment`: the limit exists ([WL] `lem:infinite-volume`(iii));
   - `eventuallyConst_zeroCouplingCoeff`: `b` does not depend on the setting ([WL]
-    `eq:beta-split`);
-  - `exists_abs_sum_zeroCouplingCoeff_sub_le`: **the one-loop window** ([WL]
-    `thm:one-loop-window`).
+    `eq:beta-split`).
 * `CoreLean.WilsonLoop.tendsto_zeroCouplingMoment`: the moments converge to `b_{n+1}`.
 
 That `Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`
@@ -69,7 +67,8 @@ That `Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`
 that of a positive number, is in `Core/ZeroCouplingStep.lean`; that `F_m` is analytic at `0`
 (`analyticAt_zeroCouplingFunction`), in `Core/ZeroCouplingAnalytic.lean`; the symmetries of the
 function (the constant gauge transformations and the lattice symmetries of `T^{(n+1)}`), in
-`Core/ZeroCouplingCovariance.lean`.
+`Core/ZeroCouplingCovariance.lean`; the one-loop window ([WL] `thm:one-loop-window`,
+`exists_abs_sum_zeroCouplingCoeff_sub_le`), in `Core/OneLoopWindow.lean`.
 
 ## Implementation notes
 
@@ -97,8 +96,7 @@ function (the constant gauge transformations and the lattice symmetries of `T^{(
 ## References
 
 * [WL] `def:construction`, `eq:beta-definition`, `eq:gaussian-normalisation`, `eq:beta-split`,
-  `lem:zero-coupling-family`, `lem:infinite-volume`(iii), `thm:one-loop-window`, Section 4.1 (the
-  chain `𝔗_∞`).
+  `lem:zero-coupling-family`, `lem:infinite-volume`(iii), Section 4.1 (the chain `𝔗_∞`).
 * Core, `eq:moved-minimiser`, `thm:background-field`, `def:polarisation`,
   `cor:infinite-volume-coefficient`.
 -/
@@ -507,19 +505,6 @@ read upstream's old sequence (`RetainedUnit.oldSeq`), which records them
 (`Core/GaussianNormalisation.lean`, implementation notes). -/
 theorem eventuallyConst_zeroCouplingCoeff :
     (ZeroCouplingSetting.regime G L).EventuallyConst zeroCouplingCoeff := by
-  sorry
-
-/-- **The one-loop window** ([WL] `thm:one-loop-window`, Supplement `S-prop:one-loop-window`): for a
-simple group there is a number `C_W ≥ 0` such that
-`|Σ_{j=m+1}^{n} b_j - 2c (n - m) ln L| ≤ C_W` for all `0 ≤ m < n`, with the one-loop coefficient
-`c = 11 κ / (48 π²)` of `G` ([WL] `eq:one-loop-coefficient`, `GaugeGroup.oneLoopCoefficient`), in
-the regime.  [WL]'s `C_W` depends on the constants of the stages 0–5; here it is chosen after the
-setting.  With the shift of the index (`zeroCouplingCoeff P j = b_{j+1}`) the sum is over
-`j ∈ [m, n)`. -/
-theorem exists_abs_sum_zeroCouplingCoeff_sub_le (hsimple : G.IsSimple) :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ m n : ℕ, m < n →
-      |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
-        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW := by
   sorry
 
 end CoreLean.WilsonLoop

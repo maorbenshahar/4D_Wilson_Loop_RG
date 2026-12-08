@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Proof.Reduction
 import CoreLean.WilsonLoop.Proof.FlowData
 
@@ -21,8 +21,9 @@ that the four results of [WL] on which the two rest:
 
 The coefficients `b_{k+1}` at zero coupling are the defined `CoreLean.WilsonLoop.zeroCouplingCoeff`
 (`Core/ZeroCoupling.lean`), and their window ([WL] `thm:one-loop-window`) is the theorem
-`CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le` about them, which gives the constant
-`C_W` with which the remaining statement is applied.
+`CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le` about them
+(`Core/OneLoopWindow.lean`), which gives the constant `C_W` with which the remaining statement is
+applied.
 
 `CoreLean.WilsonLoop.boundAndLimit` follows by
 `CoreLean.WilsonLoop.RGConstruction.boundAndLimit_of`.

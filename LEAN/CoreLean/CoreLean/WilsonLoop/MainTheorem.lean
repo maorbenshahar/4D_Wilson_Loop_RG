@@ -16,7 +16,10 @@ running couplings and the step coefficients depend neither on the torus nor on t
 
 The construction and its estimates remain to be formalised in
 `CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window`, and the one-loop window of the
-coefficients at zero coupling in `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le`;
+coefficients at zero coupling, `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le`, in
+the two estimates of symbols from which it is proved,
+`CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_le` and
+`CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_oneLoop_le`;
 the coupling flow is proved from the properties of its coefficients in
 `CoreLean.WilsonLoop.FlowData.couplingFlow`.
 -/

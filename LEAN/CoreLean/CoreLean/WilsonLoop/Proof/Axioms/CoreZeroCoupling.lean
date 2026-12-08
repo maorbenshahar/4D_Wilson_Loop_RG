@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
@@ -14,21 +15,256 @@ its case `U_{n+1}(e^{iB})` at the trivial base on the torus, the function
 `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))`, the settings and their regime, the moments and their limit
 `b_{n+1}` (`Core/ZeroCoupling.lean`), the positivity of `Z^{(n)}(U_{n+1}(e^{iB}))` near `B = 0`
 (`Core/ZeroCouplingStep.lean`), the analyticity of the function at `0`
-(`Core/ZeroCouplingAnalytic.lean`), and the symmetries of the function
-(`Core/ZeroCouplingCovariance.lean`).  The guards which record `sorryAx` are those of the results
-of the Core and [WL] about these objects which remain to be proved (the analyticity of the moved
-minimiser, Core `thm:background-field`(iii), and of the form and the maps `L q_c` of the step in
-the configuration, Core `thm:unit-lattice`(iii) and `lem:unit-average-bond`(i); the invariance of
-the function under the lattice symmetries, through its two owed steps
+(`Core/ZeroCouplingAnalytic.lean`), the symmetries of the function
+(`Core/ZeroCouplingCovariance.lean`), and the one-loop window with the objects of its proof: the
+symbol of the action, the Gaussian total and the window momentum (`Core/OneLoopWindow.lean`).  The
+guards which record `sorryAx` are those of the results of the Core, [WL] and the Supplement about
+these objects which remain to be proved (the analyticity of the moved minimiser, Core
+`thm:background-field`(iii), and of the form and the maps `L q_c` of the step in the
+configuration, Core `thm:unit-lattice`(iii) and `lem:unit-average-bond`(i); the invariance of the
+function under the lattice symmetries, through its two owed steps
 `torusMovedMinimiser_latticeSymm` and `gaussianNormalisation_latticeSymm`;
-`lem:infinite-volume`(iii), the independence of the setting, and `thm:one-loop-window`), and of
+[WL] `lem:infinite-volume`(iii), the independence of the setting, and the two estimates of the
+window, Supplement `S-prop:gaussian-total` and Steps 1–3 of `S-prop:one-loop-window`), and of
 `analyticAt_chainNormalisation_chainMinimiser`, `analyticAt_zeroCouplingFunction`,
 `contDiffAt_zeroCouplingFunction`, `chainMinimiser_latticeSymm`,
-`zeroCouplingFunction_comp_latticeSymm`, `zeroCouplingFunction_comp_translateBond` and
-`tendsto_zeroCouplingMoment`, which rest on them.
+`zeroCouplingFunction_comp_latticeSymm`, `zeroCouplingFunction_comp_translateBond`,
+`tendsto_zeroCouplingMoment` and `exists_abs_sum_zeroCouplingCoeff_sub_le` ([WL]
+`thm:one-loop-window`), which rest on them.
 The guards are grouped by the module which declares the result; each fails
 the build if the list of axioms of the declaration changes.
 -/
+
+/-! ### `Core.OneLoopWindow` -/
+
+/--
+info: 'CoreLean.WilsonLoop.curvatureVector' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.curvatureVector
+
+/--
+info: 'CoreLean.WilsonLoop.curvatureVector_dotProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.curvatureVector_dotProduct
+
+/--
+info: 'CoreLean.WilsonLoop.curvatureNormSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.curvatureNormSq
+
+/--
+info: 'CoreLean.WilsonLoop.curvatureNormSq_single_zero_single_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.curvatureNormSq_single_zero_single_one
+
+/--
+info: 'CoreLean.WilsonLoop.minimalSymbol' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalSymbol
+
+/--
+info: 'CoreLean.WilsonLoop.minimalSymbol_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalSymbol_form
+
+/--
+info: 'CoreLean.WilsonLoop.minimalFormLowerConst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalFormLowerConst
+
+/--
+info: 'CoreLean.WilsonLoop.minimalFormUpperConst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalFormUpperConst
+
+/--
+info: 'CoreLean.WilsonLoop.minimalFormLowerConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalFormLowerConst_pos
+
+/--
+info: 'CoreLean.WilsonLoop.minimalFormUpperConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalFormUpperConst_pos
+
+/--
+info: 'CoreLean.WilsonLoop.minimalFormLowerConst_mul_curvatureNormSq_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalFormLowerConst_mul_curvatureNormSq_le
+
+/--
+info: 'CoreLean.WilsonLoop.re_minimalSymbol_form_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.re_minimalSymbol_form_le
+
+/--
+info: 'CoreLean.WilsonLoop.windowAmplitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.windowAmplitude
+
+/--
+info: 'CoreLean.WilsonLoop.windowMomenta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.windowMomenta
+
+/--
+info: 'CoreLean.WilsonLoop.isCompact_windowMomenta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isCompact_windowMomenta
+
+/--
+info: 'CoreLean.WilsonLoop.windowMomenta_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.windowMomenta_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.minimalFormLowerConst_le_re_windowForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalFormLowerConst_le_re_windowForm
+
+/--
+info: 'CoreLean.WilsonLoop.momentum_eq_pk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentum_eq_pk
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainNormalisationAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainNormalisationAt
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainNormalisationAt_self' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainNormalisationAt_self
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.gaussianTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.gaussianTotal
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.gaussianTotal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.gaussianTotal_eq
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.windowIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.windowIndex
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.windowMomentum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.windowMomentum
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.windowLabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.windowLabel
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.windowMomentum_zero_mem_Icc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.windowMomentum_zero_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.momentum_windowLabel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.momentum_windowLabel
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.windowLabel_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.windowLabel_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.windowMomentum_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.windowMomentum_mem
+
+/--
+info: 'CoreLean.WilsonLoop.abs_sub_le_of_eventually_norm_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.abs_sub_le_of_eventually_norm_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.abs_sum_Ico_sub_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.abs_sum_Ico_sub_mul_le
+
+/--
+info: 'CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_le' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_oneLoop_le' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_oneLoop_le
+
+/--
+info: 'CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.planeWave_apply_eq_ch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.planeWave_apply_eq_ch
 
 /-! ### `Core.TorusChain` -/
 
@@ -279,15 +515,6 @@ info: 'CoreLean.WilsonLoop.eventuallyConst_zeroCouplingCoeff' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.eventuallyConst_zeroCouplingCoeff
-
-/--
-info: 'CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le
 
 /--
 info: 'CoreLean.WilsonLoop.DomainSeq.movedMinimiser_one_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -56,8 +56,11 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreSymmetries
 
 The statements which remain to be proved are
 `CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window`, the results of [WL] about the
-coefficients at zero coupling (`Core/ZeroCoupling.lean`, among them the one-loop window
-`CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le`) and, off the path of the roots of
+coefficients at zero coupling (`Core/ZeroCoupling.lean`, and the two estimates of symbols
+`CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_le` and
+`CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_oneLoop_le` of `Core/OneLoopWindow.lean`, from
+which the one-loop window `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le` is proved)
+and, off the path of the roots of
 the minimiser branch, `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance
 of criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
 (Core, `thm:minimiser` with `thm:support`), `CoreLean.WilsonLoop.exists_isCriticalOrbit` and
