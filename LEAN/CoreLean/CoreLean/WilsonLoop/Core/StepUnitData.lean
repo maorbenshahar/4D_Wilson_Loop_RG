@@ -23,6 +23,9 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.Scales.coordinateSetsOf`: the sets of the coordinates of a pair `𝖻`, `𝖼` of
+  sets of bonds of `T^{(n)}` and `T^{(n+1)}`, whose star bonds are `Scales.starBondsOf`
+  (`Scales.starBonds_coordinateSetsOf`).
 * `CoreLean.WilsonLoop.DomainSeq.stepCoordinateSets D n hn`: the sets of the coordinates of the
   step, `𝖼(𝒪)` and `𝖻(𝒪) ∪ {b_0(c) | c ∈ 𝖼(𝒪)}`, whose star bonds are `𝖻^*(𝒪)`.
 * `CoreLean.WilsonLoop.DomainSeq.stepData D r n hn U J`: the data of the form of the unit lattice
@@ -87,6 +90,51 @@ theorem _root_.CoreLean.RetainedUnit.oldSeq_eq_truncate (S : SeqDom) (n : ℕ) :
     RetainedUnit.oldSeq S n = S.truncate n :=
   rfl
 
+/-! ### The sets of the coordinates of a pair of sets of bonds -/
+
+namespace Scales
+
+variable (S : Scales) (n : ℕ) (hn : n + 1 ≤ S.k)
+
+/-- **The sets of the coordinates of a pair of sets of bonds** (Core, `def:coordinate-setting`(i)):
+for a set `𝖻` of positive bonds of `T^{(n)}` and a set `𝖼` of positive bonds of `T^{(n+1)}`, the set
+`𝖼` on the block lattice and the bonds of `𝖻` together with the central bonds of `𝖼`, on the unit
+lattice of `T^{(n+1)}`.  Where `𝖻` contains the central bonds of `𝖼` (as for the bonds of a step or
+of a stage of the operation `𝐑`), the second set is `𝖻`; its star bonds are
+`𝖻 \ {b_0(c) | c ∈ 𝖼}` in any case (`starBonds_coordinateSetsOf`). -/
+def coordinateSetsOf (b : Finset (Fin 4 × Site (S.cellNum n)))
+    (c : Finset (Fin 4 × Site (S.cellNum (n + 1)))) : CoordinateSets S.L (S.cellNum (n + 1)) where
+  coarse := c
+  fine := b.map (S.unitBond n hn).toEmbedding ∪ c.image (unitCentralBond S.L)
+  unitCentralBond_mem _ hc := mem_union_right _ (mem_image_of_mem _ hc)
+
+variable {S n hn}
+
+@[simp]
+theorem coarse_coordinateSetsOf (b : Finset (Fin 4 × Site (S.cellNum n)))
+    (c : Finset (Fin 4 × Site (S.cellNum (n + 1)))) : (S.coordinateSetsOf n hn b c).coarse = c :=
+  rfl
+
+/-- **The star bonds of the sets of the coordinates are `𝖻 \ {b_0(c) | c ∈ 𝖼}`**
+(`Scales.starBondsOf`), as bonds of the unit lattice. -/
+theorem starBonds_coordinateSetsOf (b : Finset (Fin 4 × Site (S.cellNum n)))
+    (c : Finset (Fin 4 × Site (S.cellNum (n + 1)))) :
+    (S.coordinateSetsOf n hn b c).starBonds =
+      (S.starBondsOf n hn b c).map (S.unitBond n hn).toEmbedding := by
+  ext e
+  obtain ⟨e, rfl⟩ := (S.unitBond n hn).surjective e
+  simp only [CoordinateSets.mem_starBonds, mem_map_equiv, Equiv.symm_apply_apply,
+    mem_starBondsOf, coordinateSetsOf, mem_union, mem_image,
+    ← Scales.unitBond_centralBondAt (hn := hn), ne_eq, Equiv.apply_eq_iff_eq]
+  constructor
+  · rintro ⟨h | ⟨d, hd, hde⟩, hne⟩
+    · exact ⟨h, hne⟩
+    · exact absurd hde (hne d hd)
+  · rintro ⟨h, hne⟩
+    exact ⟨Or.inl h, hne⟩
+
+end Scales
+
 namespace DomainSeq
 
 open RetainedUnit
@@ -116,11 +164,9 @@ theorem nn_toSeqDom_eq_L_mul_cellNum {n : ℕ} (hn : n + 1 ≤ S.k) :
 `def:step-setting`): the set `𝖼(𝒪)` of the positive bonds of `T^{(n+1)}` with an end in
 `𝒪 = Ω_{n+1}`, and the bonds of `𝖻(𝒪)` together with the central bonds of `𝖼(𝒪)`, on the unit
 lattice of `T^{(n+1)}`. -/
-def stepCoordinateSets (n : ℕ) (hn : n + 1 ≤ S.k) : CoordinateSets S.L (S.cellNum (n + 1)) where
-  coarse := S.bondsMeeting (n + 1) hn (D.Ω (n + 1))
-  fine := (S.bondsMeeting n (by omega) (D.Ω (n + 1))).map (S.unitBond n hn).toEmbedding ∪
-    (S.bondsMeeting (n + 1) hn (D.Ω (n + 1))).image (unitCentralBond S.L)
-  unitCentralBond_mem _ hc := mem_union_right _ (mem_image_of_mem _ hc)
+def stepCoordinateSets (n : ℕ) (hn : n + 1 ≤ S.k) : CoordinateSets S.L (S.cellNum (n + 1)) :=
+  S.coordinateSetsOf n hn (S.bondsMeeting n (by omega) (D.Ω (n + 1)))
+    (S.bondsMeeting (n + 1) hn (D.Ω (n + 1)))
 
 omit [NeZero R] in
 @[simp]
@@ -131,18 +177,8 @@ theorem coarse_stepCoordinateSets (n : ℕ) (hn : n + 1 ≤ S.k) :
 omit [NeZero R] in
 /-- **The star bonds of the sets of the coordinates of a step are `𝖻^*(𝒪)`.** -/
 theorem starBonds_stepCoordinateSets (n : ℕ) (hn : n + 1 ≤ S.k) :
-    (D.stepCoordinateSets n hn).starBonds = S.unitStarBonds n hn (D.Ω (n + 1)) := by
-  ext b
-  obtain ⟨b, rfl⟩ := (S.unitBond n hn).surjective b
-  simp only [CoordinateSets.mem_starBonds, Scales.mem_unitStarBonds, Scales.mem_stepStarBonds,
-    stepCoordinateSets, mem_union, mem_map_equiv, Equiv.symm_apply_apply, mem_image,
-    ← Scales.unitBond_centralBondAt (hn := hn), ne_eq, Equiv.apply_eq_iff_eq]
-  constructor
-  · rintro ⟨h | ⟨c, hc, hcb⟩, hne⟩
-    · exact ⟨h, hne⟩
-    · exact absurd hcb (hne c hc)
-  · rintro ⟨h, hne⟩
-    exact ⟨Or.inl h, hne⟩
+    (D.stepCoordinateSets n hn).starBonds = S.unitStarBonds n hn (D.Ω (n + 1)) :=
+  Scales.starBonds_coordinateSetsOf _ _
 
 end DomainSeq
 

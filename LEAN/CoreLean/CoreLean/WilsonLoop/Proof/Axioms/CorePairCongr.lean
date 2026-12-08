@@ -551,3 +551,15 @@ info: 'CoreLean.WilsonLoop.DomainSeq.config_stepData' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.config_stepData
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.coarse_coordinateSetsOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.coarse_coordinateSetsOf
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.starBonds_coordinateSetsOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.starBonds_coordinateSetsOf

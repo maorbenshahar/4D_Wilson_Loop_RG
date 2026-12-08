@@ -213,6 +213,24 @@ info: 'CoreLean.WilsonLoop.Scales.unitStarBondsIn_union_unitStarBondsOut' depend
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.unitStarBondsIn_union_unitStarBondsOut
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.mem_starBondsOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mem_starBondsOf
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.starBondsOf_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.starBondsOf_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centralBondAt_notMem_starBondsOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centralBondAt_notMem_starBondsOf
+
 /-! ### `Core.StepTests` -/
 
 /--

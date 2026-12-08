@@ -1,0 +1,156 @@
+import CoreLean.WilsonLoop.Core.StageData
+
+/-!
+# Axiom guards: CoreStages
+
+The stages of the operation `𝐑` on small regions of large fields (Core, `sec:preparatory`): the
+data of the operation, the bonds of the stages and the successive data (`Core/StageData.lean`,
+`def:successive-sequences`, `def:preparatory-tests`), the localised configurations and the cascade
+(`Core/StageCascade.lean`, `def:cascade`), the tests and the gauge fixing of a stage
+(`Core/StageTests.lean`, `eq:stage-factors`, `def:r-operation`(i)), and the invariance under the
+gauge fixings (`Core/StageInvariance.lean`, `lem:stage-invariance`).  The guards are grouped by the
+module which declares the result; each fails the build if the list of axioms of the declaration
+changes.
+-/
+
+/-! ### `Core.StageData` -/
+
+/--
+info: 'CoreLean.WilsonLoop.ROperationParams.cascadeSoftness_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ROperationParams.cascadeSoftness_pos
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_stageFineBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_stageFineBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_stageCoarseBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_stageCoarseBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_stageStarBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_stageStarBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageStarBonds_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageStarBonds_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Label.centralBondAt_notMem_stageStarBonds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.centralBondAt_notMem_stageStarBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_stageGaugePoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_stageGaugePoints
+
+/--
+info: 'CoreLean.WilsonLoop.Label.card_stageGaugeSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.card_stageGaugeSites
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageFineBonds_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageFineBonds_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsSmallOld.stageCoarseBonds_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsSmallOld.stageCoarseBonds_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageData_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageData_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageData_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageData_succ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageData_succ_of_not_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageData_succ_of_not_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageNext_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageNext_of_ne
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageNext_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageNext_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageNext_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageNext_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.measurable_stageNext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.measurable_stageNext
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageData_apply_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageData_apply_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageData_apply_of_le_oldOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageData_apply_of_le_oldOrder
+
+/--
+info: 'CoreLean.WilsonLoop.Label.measurable_stageData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.measurable_stageData
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageNext_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageNext_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stageData_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stageData_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.StageNumbers.eMc_le_eM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StageNumbers.eMc_le_eM

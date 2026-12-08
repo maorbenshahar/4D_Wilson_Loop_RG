@@ -26,8 +26,8 @@ in `Core/LabelBoundaryCovariance.lean`.
 
 * `CoreLean.WilsonLoop.BoundaryParams`: the numbers of the boundary fields of the labels, those of
   the plaquette tests (`CubeTestParams`) with the transport rule `𝔱` and the Core's conditions
-  `M ≥ L² M_c` and `M₁ ≤ M_c`; `BoundaryParams.toBoundaryNumbers`: the numbers of a step for the
-  sequence of a label.
+  `M ≥ L² M_c` and `M₁ ≤ M_c`; `CubeTestParams.toBoundaryNumbers`,
+  `BoundaryParams.toBoundaryNumbers`: the numbers of a step for the sequence of a label.
 * `CoreLean.WilsonLoop.Label.boundaryRegion`: `𝖸 = cl(Λ_n \ Λ_{n+1})` (`def:boundary-field`(i)).
 * `CoreLean.WilsonLoop.Label.boundarySeq`: the sequence of a label localised to `𝖸`, of the order
   `n + 1`; `Label.boundaryData`: the mixed data of a configuration.
@@ -107,6 +107,24 @@ structure BoundaryParams (C : CubeSystem) (G : GaugeGroup N) extends CubeTestPar
   /-- `M₁ ≤ M_c`, from the first condition `M_c ≥ L R₂ M₁` of Core `eq:layer-condition`. -/
   M₁_le : M₁ ≤ C.L ^ eMc
 
+/-- **The numbers of the boundary field** (`BoundaryNumbers`) for the sequences of the labels,
+which have the block size `M = L^{eM}` and the separation `27`: those of the plaquette tests, with a
+transport rule and `M_c ≤ M`. -/
+@[simps]
+def CubeTestParams.toBoundaryNumbers {C : CubeSystem} {G : GaugeGroup N} (P : CubeTestParams C G)
+    (𝔱 : TransportRule G C.toScales) (h : P.eMc ≤ C.eM) : BoundaryNumbers G C.toScales C.eM 27 where
+  r := P.r
+  hr := P.hr
+  hG := P.hG
+  𝔱 := 𝔱
+  eMc := P.eMc
+  heMc := P.heMc
+  eMc_le := h
+  le_R := le_rfl
+  M₁ := P.M₁
+  a₀v := P.a₀v
+  a₁v := P.a₁v
+
 namespace BoundaryParams
 
 variable {C : CubeSystem} {G : GaugeGroup N} (P : BoundaryParams C G)
@@ -117,19 +135,9 @@ theorem eMc_le_eM : P.eMc ≤ C.eM :=
 
 /-- The numbers of the boundary field of a step (`BoundaryNumbers`) for the sequence of a label,
 which has the block size `M` and the separation `27`. -/
-@[simps]
-def toBoundaryNumbers : BoundaryNumbers G C.toScales C.eM 27 where
-  r := P.r
-  hr := P.hr
-  hG := P.hG
-  𝔱 := P.𝔱
-  eMc := P.eMc
-  heMc := P.heMc
-  eMc_le := P.eMc_le_eM
-  le_R := le_rfl
-  M₁ := P.M₁
-  a₀v := P.a₀v
-  a₁v := P.a₁v
+@[simps!]
+def toBoundaryNumbers : BoundaryNumbers G C.toScales C.eM 27 :=
+  P.toCubeTestParams.toBoundaryNumbers P.𝔱 P.eMc_le_eM
 
 end BoundaryParams
 

@@ -64,6 +64,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreOldTests
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasurePolar
 import CoreLean.WilsonLoop.Proof.Axioms.CoreOperationBox
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundaryChange
+import CoreLean.WilsonLoop.Proof.Axioms.CoreStages
 
 /-!
 # Axioms used by the proof files
@@ -173,6 +174,9 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreOneLoop.lean`: the one-loop analysis of the coefficients at zero coupling
   (Supplement `S-sec:zero-coupling`): the exact decomposition of the one-loop factor into the
   functionals of the levels (`S-sec:exact-decomposition`) and its proof;
+* `Proof/Axioms/CoreStages.lean`: the stages of the operation `𝐑` on small regions of large fields
+  (Core `sec:preparatory`): the successive data, the localised configurations and the cascade, the
+  tests and the gauge fixings of the stages, and their invariance;
 * `Proof/Axioms/Cluster.lean`: hard-core gases, clusters, the cluster expansion and the densities
   of gases of weighted clusters (`Cluster/`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).

@@ -596,3 +596,21 @@ info: 'CoreLean.WilsonLoop.Data.gauge_eq_smul' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Data.gauge_eq_smul
+
+/--
+info: 'CoreLean.WilsonLoop.GField.measurable_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.measurable_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Data.measurable_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.measurable_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.stepAverage_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.stepAverage_gauge

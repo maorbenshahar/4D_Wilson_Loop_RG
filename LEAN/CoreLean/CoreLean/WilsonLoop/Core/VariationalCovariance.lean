@@ -25,6 +25,10 @@ problem of a cube.
 
 ## Main results
 
+* `CoreLean.WilsonLoop.Data.measurable_gauge`: the gauge transform of data is a Borel function of
+  the transformation and the data.
+* `CoreLean.WilsonLoop.stepAverage_gauge`: the average from `T^{(j)}` to `T^{(j+1)}` is covariant
+  under the gauge transformations of the fine lattice (`lem:average`(iii)).
 * `CoreLean.WilsonLoop.straightExt_gauge`: `Q^{s*}_j(V^u) = (Q^{s*}_j V)^{ũ}`, `ũ(x) = u(y)` for
   `x ∈ B^j(y)`.
 * `CoreLean.WilsonLoop.isRegularData_gauge_iff`, `CoreLean.WilsonLoop.gauge_mem_constraintSet_iff`,
@@ -105,6 +109,15 @@ theorem centre_scaleSite {S : Scales} (i : ℕ) (hi : i + 1 ≤ S.k) (y : Site (
   rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt h1,
     Nat.mod_eq_of_lt (lt_of_lt_of_eq h1 h'), pow_succ, mul_assoc]
 
+/-- **The gauge transform of a gauge field is a Borel function of the transformation and the
+field.** -/
+theorem GField.measurable_gauge {G : GaugeGroup N} {n : ℕ} :
+    Measurable fun p : (Site n → G.carrier) × GField G n ↦ p.2.gauge p.1 := by
+  refine Measurable.of_eval fun μ ↦ Measurable.of_eval fun x ↦ ?_
+  exact (((measurable_pi_apply x).comp measurable_fst).mul
+    ((measurable_pi_apply x).comp ((measurable_pi_apply μ).comp measurable_snd))).mul
+    ((measurable_pi_apply _).comp measurable_fst).inv
+
 namespace Data
 
 variable {G : GaugeGroup N} {S : Scales}
@@ -172,7 +185,38 @@ theorem background_gauge (V : Data G S) (u : Site S.size → G.carrier) :
   change ((S.L ^ 0 * (((x μ).val : ZMod (S.cellNum 0))).val : ℕ) : ZMod S.size) = x μ
   rw [pow_zero, one_mul, ZMod.val_natCast, Nat.mod_eq_of_lt h, ZMod.natCast_zmod_val]
 
+/-- **The gauge transform of data is a Borel function of the transformation and the data.** -/
+theorem measurable_gauge :
+    Measurable fun p : (Site S.size → G.carrier) × Data G S ↦ p.2.gauge p.1 := by
+  refine Measurable.of_eval fun i ↦ ?_
+  by_cases hi : i ≤ S.k
+  · simp only [gauge, hi, ↓reduceDIte]
+    have hu : Measurable fun p : (Site S.size → G.carrier) × Data G S ↦
+        fun y ↦ p.1 ((S.cells i hi).centre y) :=
+      Measurable.of_eval fun y ↦ (measurable_pi_apply _).comp measurable_fst
+    have hV : Measurable fun p : (Site S.size → G.carrier) × Data G S ↦ p.2 i :=
+      (measurable_pi_apply i).comp measurable_snd
+    -- elaborated without the expected type: unifying with it unfolds `GField.gauge`
+    have h := (GField.measurable_gauge (G := G) (n := S.cellNum i)).comp (hu.prodMk hV)
+    exact h
+  · simp only [gauge, hi, ↓reduceDIte]
+    exact (measurable_pi_apply i).comp measurable_snd
+
 end Data
+
+/-- **The average `M` from `T^{(j)}` to `T^{(j+1)}` is gauge covariant** (`lem:average`(iii)):
+for a gauge transformation `u` of the fine lattice acting through the centres of the cells,
+`M((V_j)^u) = (M V_j)^u` (`blockAverage_gauge`, the centres of the cells of `T^{(j+1)}` being
+centres of cells of `T^{(j)}`, `centre_scaleSite`). -/
+theorem stepAverage_gauge {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+    (hr : G.IsLogRadius r) (S : Scales) (j : ℕ) (hj : j + 1 ≤ S.k) (V : GField G (S.cellNum j))
+    (u : Site S.size → G.carrier) :
+    stepAverage S hr j hj (V.gauge fun y ↦ u ((S.cells j (by omega)).centre y)) =
+      (stepAverage S hr j hj V).gauge fun y ↦ u ((S.cells (j + 1) hj).centre y) := by
+  funext μ y
+  rw [stepAverage, stepAverage, GField.cast_gauge, blockAverage_gauge]
+  simp only [GField.gauge, Function.comp_apply]
+  rw [centre_scaleSite j hj, centre_scaleSite j hj]
 
 section Problem
 

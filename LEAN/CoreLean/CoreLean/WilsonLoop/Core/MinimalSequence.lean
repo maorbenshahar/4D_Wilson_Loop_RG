@@ -300,6 +300,13 @@ theorem bondsMeeting_mono {j : ℕ} {hj : j ≤ S.k} {Ω Ω' : Finset (Site S.si
     S.bondsMeeting j hj Ω ⊆ S.bondsMeeting j hj Ω' := fun _ hb ↦
   mem_bondsMeeting.2 ((mem_bondsMeeting.1 hb).imp (@h _) (@h _))
 
+/-- A bond meets a union iff it meets one of the two sets. -/
+theorem bondsMeeting_union {j : ℕ} {hj : j ≤ S.k} (Ω Ω' : Finset (Site S.size)) :
+    S.bondsMeeting j hj (Ω ∪ Ω') = S.bondsMeeting j hj Ω ∪ S.bondsMeeting j hj Ω' := by
+  ext b
+  simp only [mem_union, mem_bondsMeeting]
+  tauto
+
 @[simp]
 theorem bondsMeeting_univ {j : ℕ} {hj : j ≤ S.k} : S.bondsMeeting j hj univ = univ := by
   ext; simp [bondsMeeting]

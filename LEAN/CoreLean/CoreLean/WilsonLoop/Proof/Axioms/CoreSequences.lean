@@ -238,6 +238,12 @@ info: 'CoreLean.WilsonLoop.Scales.bondsWithin_univ' depends on axioms: [propext,
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.bondsWithin_univ
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.bondsMeeting_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.bondsMeeting_union
+
 /-! ### `Core.MinimalSequenceDepth` -/
 
 /--
