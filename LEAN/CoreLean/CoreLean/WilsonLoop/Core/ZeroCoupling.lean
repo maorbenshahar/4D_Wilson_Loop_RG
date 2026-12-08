@@ -35,6 +35,10 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   objects above take (`r_G`, the numbers of `thm:minimiser`, `M = L^e`, `R`), with the conditions
   of the setting of a step; `ZeroCouplingSetting.regime G L`: the filter of the settings with
   `a^v_1` small and `M` large.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.chainUnitData`,
+  `CoreLean.WilsonLoop.ZeroCouplingSetting.chainSets`: the data of the form of the step on the
+  torus `𝕋_m` of the chain at a configuration, and their sets `𝖼(𝕋)`, `𝖻^*(𝕋)`, which do not depend
+  on the configuration (`chainUnitData_sets`).
 * `CoreLean.WilsonLoop.zeroCouplingMoment P n m`: `β(F_m)`, the polarisation coefficient of the
   function on `𝕋_m`.
 * `CoreLean.WilsonLoop.zeroCouplingCoeff P n`: **`b_{n+1}`**, the limit of the moments.
@@ -50,12 +54,9 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   `CoreLean.WilsonLoop.torusMovedMinimiser_zero`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero`: `U(0) = U_0 = 1` at the trivial
   base (Core `eq:moved-minimiser`, `def:polarisation`).
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.chainNormalisation_eq`: the closed form
+  `Z^{(n)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` on the tori of the chain, in a real setting.
 * Sorried, about the defined objects:
-  - `analyticAt_zeroCouplingFunction`: the function is analytic at `0` (Core
-    `thm:background-field`); the positivity of the normalisation is in
-    `Core/ZeroCouplingStep.lean`, and the symmetries of the function (the constant gauge
-    transformations and the lattice symmetries of `T^{(n+1)}`) in
-    `Core/ZeroCouplingCovariance.lean`;
   - `exists_tendsto_zeroCouplingMoment`: the limit exists ([WL] `lem:infinite-volume`(iii));
   - `eventuallyConst_zeroCouplingCoeff`: `b` does not depend on the setting ([WL]
     `eq:beta-split`);
@@ -65,7 +66,10 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
 
 That `Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`
 (`eventually_pos_gaussianNormalisation_torusMovedMinimiser`), so that the logarithm in `F_m` is
-that of a positive number, is in `Core/ZeroCouplingStep.lean`.
+that of a positive number, is in `Core/ZeroCouplingStep.lean`; that `F_m` is analytic at `0`
+(`analyticAt_zeroCouplingFunction`), in `Core/ZeroCouplingAnalytic.lean`; the symmetries of the
+function (the constant gauge transformations and the lattice symmetries of `T^{(n+1)}`), in
+`Core/ZeroCouplingCovariance.lean`.
 
 ## Implementation notes
 
@@ -298,6 +302,46 @@ abbrev chainNormalisation (n m : ℕ) (U : Config N (P.chainScales n m).size) : 
   gaussianNormalisation G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain
     P.R P.r n le_rfl U
 
+/-- The data of the form of the unit lattice of the step `n` on the torus `𝕋_m` of the chain at a
+configuration `U` (`torusUnitData`), at the numbers of the setting: `Z^{(n)}(U)` is the Gaussian
+normalisation of these data (`chainNormalisation`). -/
+abbrev chainUnitData (n m : ℕ) (U : Config N (P.chainScales n m).size) :
+    UnitFormData N (P.chainScales n m).L ((P.chainScales n m).cellNum (n + 1)) :=
+  torusUnitData G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.r
+    n le_rfl U
+
+/-- The sets of the coordinates of the step `n` on the torus `𝕋_m` of the chain
+(`DomainSeq.stepCoordinateSets`): the bonds `𝖼(𝕋)` of `T^{(n+1)}` and the star bonds `𝖻^*(𝕋)`.  They
+are the sets of the data of the form at every configuration (`chainUnitData_sets`). -/
+abbrev chainSets (n m : ℕ) :
+    CoordinateSets (P.chainScales n m).L ((P.chainScales n m).cellNum (n + 1)) :=
+  (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
+    le_rfl).stepCoordinateSets n le_rfl
+
+/-- The sets of the data of the form do not depend on the configuration. -/
+@[simp]
+theorem chainUnitData_sets (n m : ℕ) (U : Config N (P.chainScales n m).size) :
+    (P.chainUnitData n m U).sets = P.chainSets n m :=
+  rfl
+
+/-- **The closed form of `Z^{(n)}` on the torus `𝕋_m` of the chain** ([WL], the proof of
+`lem:zero-coupling-family`; `gaussianNormalisation_eq`): in a real setting,
+`Z^{(n)}(U) = ∏_{c ∈ 𝖼(𝕋)} |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA`, with `Γ = C^* Δ^{(n)}(U) C` on the
+functions on `𝖻^*(𝕋)` (the sets `chainSets`, `chainUnitData_sets`). -/
+theorem chainNormalisation_eq {n m : ℕ} {U : Config N (P.chainScales n m).size}
+    (hV : IsRealUnitAverage G P.r (P.chainScales n m).L (P.chainUnitData n m U).config
+      (P.chainSets n m).coarse) :
+    P.chainNormalisation n m U =
+      centralFactor G.lieInput_of_compactSpace P.r (P.chainScales n m).L
+          (P.chainUnitData n m U).config (P.chainSets n m).coarse *
+        ∫ x, Real.exp (-unitRealForm G.lieInput_of_compactSpace (P.chainUnitData n m U)
+          (P.chainSets n m).starBonds x / 2) := by
+  -- With the abbreviations folded, the unifier compares the two integrals by unfolding the sets
+  -- of bonds and exceeds the recursion depth; on the unfolded terms the match is syntactic.
+  rw [← chainUnitData_sets P n m U]
+  unfold chainNormalisation chainUnitData
+  exact gaussianNormalisation_eq hV
+
 /-- **`F_m`**: the function `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))` on the torus `𝕋_m` of the chain
 (`zeroCouplingFunction`), at the numbers of the setting. -/
 abbrev chainFunction (n m : ℕ) :
@@ -435,25 +479,6 @@ theorem zeroCouplingCoeff_eq_of_tendsto {P : ZeroCouplingSetting G L} {n : ℕ} 
 
 variable (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
 include hconn
-
-/-- **`F_m` is analytic at `0`** (Core, `thm:background-field`(i)–(iii): the moved minimiser
-`U_{n+1}(e^{iB})` is analytic in `B` near `0`; and `U ↦ log Z^{(n)}(U)` is analytic near the
-background of the step, where `Z^{(n)} > 0`; [WL] `lem:zero-coupling-family`), in the regime, on
-every torus of the chain which admits the step `n + 1`.  The source calls the functions of `B`
-holomorphic; `ContDiffAt ℝ 2`, which the polarisation uses, follows
-(`contDiffAt_zeroCouplingFunction`). -/
-theorem analyticAt_zeroCouplingFunction :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → AnalyticAt ℝ (P.chainFunction n m) 0 := by
-  sorry
-
-/-- `F_m` is of class `C²` at `0`, in the regime, on every torus of the chain which admits the
-step (`analyticAt_zeroCouplingFunction`): the hypothesis of the API of the polarisation
-(`polarisation_eq_deriv_deriv`, `polarisationBeta_add`). -/
-theorem contDiffAt_zeroCouplingFunction :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ContDiffAt ℝ 2 (P.chainFunction n m) 0 :=
-  (analyticAt_zeroCouplingFunction hconn).mono fun _ h n m hm ↦ (h n m hm).contDiffAt
 
 /-- **The limit `b_{n+1}` exists** ([WL] `lem:infinite-volume`(iii) for the family of order zero,
 with Supplement `S-lem:zero-order-family`, Core `cor:infinite-volume-coefficient` and

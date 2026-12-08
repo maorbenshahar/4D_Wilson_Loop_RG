@@ -251,6 +251,12 @@ info: 'ProbabilityTheory.retainedFluctuationMeasure_eq_gaussianOfForm' depends o
 #guard_msgs in
 #print axioms ProbabilityTheory.retainedFluctuationMeasure_eq_gaussianOfForm
 
+/--
+info: 'Matrix.PosDef.integral_cexp_quadratic_form_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.PosDef.integral_cexp_quadratic_form_zero
+
 /-! ### `Core.RealUnitAverage` -/
 
 /--
@@ -442,6 +448,14 @@ info: 'CoreLean.WilsonLoop.exists_pos_gaussianNormalisation_stepBackground' depe
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_pos_gaussianNormalisation_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.exists_isRealUnitAverage_posDef_background' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.exists_isRealUnitAverage_posDef_background
 
 /-! ### `Core.GaussianNormalisationCovariance` -/
 

@@ -235,6 +235,12 @@ def stepCurrent (V : Data G S) : Form1 N S.size :=
   current (S.spacing 0 : ℂ) hG (D.stepBackground hr hG 𝔱 a₀v a₁v V)
 
 omit [NeZero N] [NeZero R] in
+/-- The background has values in `G`: it is a gauge field read as a configuration. -/
+theorem stepBackground_apply_mem (V : Data G S) (σ : Fin 4) (w : Site S.size) :
+    D.stepBackground hr hG 𝔱 a₀v a₁v V σ w ∈ G.carrier :=
+  (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V σ w).2
+
+omit [NeZero N] [NeZero R] in
 theorem stepBackground_eq (V : Data G S) :
     D.stepBackground hr hG 𝔱 a₀v a₁v V = (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V).toConfig :=
   rfl

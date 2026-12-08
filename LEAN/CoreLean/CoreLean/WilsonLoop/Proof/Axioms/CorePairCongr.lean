@@ -539,3 +539,9 @@ info: 'CoreLean.WilsonLoop.DomainSeq.stepBackground_one' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.stepBackground_one
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackground_apply_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackground_apply_mem

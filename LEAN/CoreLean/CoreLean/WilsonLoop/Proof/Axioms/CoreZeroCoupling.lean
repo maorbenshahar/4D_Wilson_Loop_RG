@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.ZeroCoupling
+import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 
@@ -12,11 +13,15 @@ import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 its case `U_{n+1}(e^{iB})` at the trivial base on the torus, the function
 `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))`, the settings and their regime, the moments and their limit
 `b_{n+1}` (`Core/ZeroCoupling.lean`), the positivity of `Z^{(n)}(U_{n+1}(e^{iB}))` near `B = 0`
-(`Core/ZeroCouplingStep.lean`), and the symmetries of the function
+(`Core/ZeroCouplingStep.lean`), the analyticity of the function at `0`
+(`Core/ZeroCouplingAnalytic.lean`), and the symmetries of the function
 (`Core/ZeroCouplingCovariance.lean`).  The guards which record `sorryAx` are those of the results
-of [WL] about these objects which remain to be proved (analyticity of the function, its
-invariance under the lattice symmetries, `lem:infinite-volume`(iii), the independence of the
-setting, and `thm:one-loop-window`), and of `contDiffAt_zeroCouplingFunction`,
+of the Core and [WL] about these objects which remain to be proved (the analyticity of the moved
+minimiser, Core `thm:background-field`(iii), and of the form and the maps `L q_c` of the step in
+the configuration, Core `thm:unit-lattice`(iii) and `lem:unit-average-bond`(i); the invariance of
+the function under the lattice symmetries, `lem:infinite-volume`(iii), the independence of the
+setting, and `thm:one-loop-window`), and of `analyticAt_chainNormalisation_chainMinimiser`,
+`analyticAt_zeroCouplingFunction`, `contDiffAt_zeroCouplingFunction`,
 `zeroCouplingFunction_comp_translateBond` and `tendsto_zeroCouplingMoment`, which rest on them.
 The guards are grouped by the module which declares the result; each fails
 the build if the list of axioms of the declaration changes.
@@ -249,24 +254,6 @@ info: 'CoreLean.WilsonLoop.zeroCouplingCoeff_eq_of_tendsto' depends on axioms: [
 #print axioms CoreLean.WilsonLoop.zeroCouplingCoeff_eq_of_tendsto
 
 /--
-info: 'CoreLean.WilsonLoop.analyticAt_zeroCouplingFunction' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.analyticAt_zeroCouplingFunction
-
-/--
-info: 'CoreLean.WilsonLoop.contDiffAt_zeroCouplingFunction' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.contDiffAt_zeroCouplingFunction
-
-/--
 info: 'CoreLean.WilsonLoop.exists_tendsto_zeroCouplingMoment' depends on axioms: [propext,
  sorryAx,
  Classical.choice,
@@ -316,6 +303,88 @@ info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero' depends on a
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainUnitData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainUnitData
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainSets' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainSets
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainUnitData_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainUnitData_sets
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.chainNormalisation_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.chainNormalisation_eq
+
+/-! ### `Core.ZeroCouplingAnalytic` -/
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_chainMinimiser' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_chainMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitRealForm_chainUnitData' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitRealForm_chainUnitData
+
+/--
+info: 'CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitQcLie_chainUnitData' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitQcLie_chainUnitData
+
+/--
+info: 'CoreLean.WilsonLoop.analyticAt_chainNormalisation_chainMinimiser' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticAt_chainNormalisation_chainMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.analyticAt_zeroCouplingFunction' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticAt_zeroCouplingFunction
+
+/--
+info: 'CoreLean.WilsonLoop.contDiffAt_zeroCouplingFunction' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.contDiffAt_zeroCouplingFunction
 
 /-! ### `Core.ZeroCouplingStep` -/
 
@@ -380,6 +449,22 @@ info: 'CoreLean.WilsonLoop.eventually_pos_gaussianNormalisation_torusMovedMinimi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.eventually_pos_gaussianNormalisation_torusMovedMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.exists_eventually_isRealUnitAverage_posDef_chainMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_eventually_isRealUnitAverage_posDef_chainMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.eventually_isRealUnitAverage_posDef_chainMinimiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eventually_isRealUnitAverage_posDef_chainMinimiser
 
 /-! ### `Core.ZeroCouplingCovariance` -/
 
