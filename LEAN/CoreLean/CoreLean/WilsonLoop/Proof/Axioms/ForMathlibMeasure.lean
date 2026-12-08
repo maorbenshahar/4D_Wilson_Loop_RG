@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
@@ -310,6 +311,26 @@ info: 'LinearMap.fiberMeasure_eq_inv_sqrt_det_smul_map' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms LinearMap.fiberMeasure_eq_inv_sqrt_det_smul_map
+
+/-! ### `ForMathlib.MeasureTheory.Integral.Marginal` -/
+
+/--
+info: 'MeasureTheory.integral_updateFinset_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_updateFinset_union
+
+/--
+info: 'MeasureTheory.integral_updateFinset_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_updateFinset_singleton
+
+/--
+info: 'MeasureTheory.integral_updateFinset_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_updateFinset_insert
 
 /-! ### `ForMathlib.MeasureTheory.MeasurableOrConst` -/
 

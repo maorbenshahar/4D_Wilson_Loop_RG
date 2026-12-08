@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
+import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
@@ -168,6 +169,20 @@ info: 'LinearMap.det_one_sub_pos_of_norm_le' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms LinearMap.det_one_sub_pos_of_norm_le
+
+/-! ### `ForMathlib.Topology.Constructions` -/
+
+/--
+info: 'Continuous.updateFinset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Continuous.updateFinset
+
+/--
+info: 'continuous_updateFinset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms continuous_updateFinset
 
 /-! ### `ForMathlib.Topology.FiberArgmin` -/
 

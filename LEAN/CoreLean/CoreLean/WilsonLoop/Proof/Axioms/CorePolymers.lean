@@ -1,4 +1,6 @@
 import CoreLean.ParameterExpansion
+import CoreLean.WilsonLoop.Core.ParameterBoxDiff
+import CoreLean.WilsonLoop.Core.ParameterCoefficient
 import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
@@ -11,10 +13,299 @@ The results on the polymer sum and its logarithm on the grids of cubes of the Co
 parameters of a complex normed space, and the polymers as a hard-core gas whose cluster sums at
 fixed union are the terms of the logarithm.  Also the expansion in parameters of the activities
 (`lem:parameter-expansion`): upstream's statements for functions with values in a complex Banach
-space (`CoreLean/ParameterExpansion.lean`) and their form on the open polydisc
-(`Core/ParameterExpansion.lean`).  The guards are grouped by the module which declares the
-result; each fails the build if the list of axioms of the declaration changes.
+space (`CoreLean/ParameterExpansion.lean`), their form on the open polydisc
+(`Core/ParameterExpansion.lean`), and the Core's order-free coefficient with the alternating sum
+over the corners of the box and its identification with upstream's term
+(`Core/ParameterBoxDiff.lean`, `Core/ParameterCoefficient.lean`).  The guards are grouped by the
+module which declares the result; each fails the build if the list of axioms of the declaration
+changes.
 -/
+
+/-! ### `Core.ParameterBoxDiff` -/
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_eq_sum_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_eq_sum_smul
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_empty
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_insert
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_singleton
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_congr
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_zero
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_add
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_neg
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_sub
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_sum
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_smul
+
+/--
+info: 'CoreLean.ParamExp.map_boxDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.map_boxDiff
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_eq_zero_of_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_eq_zero_of_update
+
+/--
+info: 'CoreLean.ParamExp.boxDiff_map_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.boxDiff_map_equiv
+
+/-! ### `Core.ParameterCoefficient` -/
+
+/--
+info: 'CoreLean.ParamExp.unitBox_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.unitBox_empty
+
+/--
+info: 'CoreLean.ParamExp.unitBox_eq_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.unitBox_eq_image
+
+/--
+info: 'CoreLean.ParamExp.isCompact_unitBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.isCompact_unitBox
+
+/--
+info: 'CoreLean.ParamExp.unitBox_subset_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.unitBox_subset_ball
+
+/--
+info: 'CoreLean.ParamExp.setOne_eq_piecewise' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.setOne_eq_piecewise
+
+/--
+info: 'CoreLean.ParamExp.integral_boxDiff_pd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.integral_boxDiff_pd
+
+/--
+info: 'CoreLean.ParamExp.term_eq_boxDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.term_eq_boxDiff
+
+/--
+info: 'CoreLean.ParamExp.coeff_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_empty
+
+/--
+info: 'CoreLean.ParamExp.coeff_congr_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_congr_base
+
+/--
+info: 'CoreLean.ParamExp.setIntegral_Dσ_eq_boxDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.setIntegral_Dσ_eq_boxDiff
+
+/--
+info: 'CoreLean.ParamExp.coeff_eq_boxDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_eq_boxDiff
+
+/--
+info: 'CoreLean.ParamExp.setIntegral_Dσ_eq_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.setIntegral_Dσ_eq_coeff
+
+/--
+info: 'CoreLean.ParamExp.term_eq_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.term_eq_coeff
+
+/--
+info: 'CoreLean.ParamExp.term_eq_of_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.term_eq_of_perm
+
+/--
+info: 'CoreLean.ParamExp.term_filter_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.term_filter_mem
+
+/--
+info: 'CoreLean.ParamExp.coeff_congr_of_eqOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_congr_of_eqOn
+
+/--
+info: 'CoreLean.ParamExp.coeff_eq_zero_of_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_eq_zero_of_update
+
+/--
+info: 'CoreLean.ParamExp.coeff_eq_zero_of_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_eq_zero_of_inv
+
+/--
+info: 'CoreLean.ParamExp.coeff_map_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_map_equiv
+
+/--
+info: 'CoreLean.ParamExp.coeff_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_zero
+
+/--
+info: 'CoreLean.ParamExp.coeff_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_add
+
+/--
+info: 'CoreLean.ParamExp.coeff_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_neg
+
+/--
+info: 'CoreLean.ParamExp.coeff_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_sub
+
+/--
+info: 'CoreLean.ParamExp.coeff_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_smul
+
+/--
+info: 'CoreLean.ParamExp.coeff_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.coeff_sum
+
+/--
+info: 'CoreLean.ParamExp.map_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.map_coeff
+
+/--
+info: 'CoreLean.ParamExp.integral_boxDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.integral_boxDiff
+
+/--
+info: 'CoreLean.ParamExp.integral_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.integral_coeff
+
+/--
+info: 'CoreLean.ParamExp.continuous_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.continuous_coeff
+
+/--
+info: 'CoreLean.ParamExp.analyticAt_boxDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.analyticAt_boxDiff
+
+/--
+info: 'CoreLean.ParamExp.analyticOnNhd_coeff_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.analyticOnNhd_coeff_of_ball
+
+/--
+info: 'CoreLean.ParamExp.norm_coeff_le_div_pow_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.norm_coeff_le_div_pow_of_ball
+
+/--
+info: 'CoreLean.ParamExp.norm_coeff_le_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ParamExp.norm_coeff_le_of_ball
 
 /-! ### `Core.ParameterExpansion` -/
 
