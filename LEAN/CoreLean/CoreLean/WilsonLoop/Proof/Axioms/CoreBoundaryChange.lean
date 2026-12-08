@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BoundaryChange
 import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
+import CoreLean.WilsonLoop.Core.BoundaryChangeProp
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
 
 /-!
@@ -357,6 +358,412 @@ info: 'CoreLean.WilsonLoop.boundaryPreDomain' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.boundaryPreDomain
+
+/-! ### `Core.BoundaryChangeProp` -/
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.fieldBound_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.fieldBound_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.Label.inner_newS_subset_inner_stepTestRegion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.inner_newS_subset_inner_stepTestRegion
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.stepPreDomain_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.stepPreDomain_eq
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.ϑ_ne_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.ϑ_ne_top
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.ofReal_toReal_ϑ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.ofReal_toReal_ϑ
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.toReal_ϑ_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.toReal_ϑ_pos
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.toReal_ϑ_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.toReal_ϑ_le
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.ε_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.ε_pos
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.C₁₃_mul_fieldBound_le_toReal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.C₁₃_mul_fieldBound_le_toReal
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.twentyFour_mul_fieldBound_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.twentyFour_mul_fieldBound_le
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.fieldBound_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.fieldBound_le
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.fluctOnBonds_stepChange_eq_or' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.fluctOnBonds_stepChange_eq_or
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.fluctPassProduct_stepChange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.fluctPassProduct_stepChange
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.fluctFailProduct_stepChange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.fluctFailProduct_stepChange
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.regionIndicator_stepChange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.regionIndicator_stepChange
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.deviationTestProduct_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.deviationTestProduct_eq
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.integral_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.integral_eq
+
+/--
+info: 'CoreLean.WilsonLoop.MinimiserConstants.IsOldTestsConstants.exists_normBoundaryFieldLe' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimiserConstants.IsOldTestsConstants.exists_normBoundaryFieldLe
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
+
+set_option linter.style.longLine false in
+/--
+info: 'CoreLean.WilsonLoop.MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.fieldBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.fieldBound
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stepUnitBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stepUnitBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stepUnitBonds_eq_starBonds_stepCoordinateSets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stepUnitBonds_eq_starBonds_stepCoordinateSets
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stepFluct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stepFluct
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stepFluct_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stepFluct_apply
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.stepBoundaryPreDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.stepBoundaryPreDomain
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.stepBoundaryChangeField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.stepBoundaryChangeField
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.stepLocalisedField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.stepLocalisedField
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.stepChange' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.stepChange
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.stepPreDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.stepPreDomain
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.IsStepField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.IsStepField
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.C₁₂_mul_toReal_ε_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.C₁₂_mul_toReal_ε_le
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.pi_div_two_mul_C₁₂_mul_ε_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.pi_div_two_mul_C₁₂_mul_ε_lt
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.mem_boundaryDomain_of_forall_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp.mem_boundaryDomain_of_forall_le
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.unitBonds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.unitBonds
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.boundaryBonds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.boundaryBonds
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.boundaryField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.boundaryField
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.localisedField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.localisedField
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.change' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.change
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.preDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.preDomain
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.fluct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.fluct
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.referenceField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.referenceField
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.testCubes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.testCubes
+
+/--
+info: 'CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.IsStepField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.IsStepField
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.NormBoundaryFieldLe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.NormBoundaryFieldLe
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.IsDiffeomorphOnStepChange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.IsDiffeomorphOnStepChange
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.DeviationEqOrLe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.DeviationEqOrLe
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.norm_boundaryField_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.norm_boundaryField_le
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.isDiffeomorphOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.isDiffeomorphOn
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.deviation_eq_or_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.deviation_eq_or_le
+
+/--
+info: 'CoreLean.WilsonLoop.MinimiserConstants.IsBoundaryChangeConstants' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimiserConstants.IsBoundaryChangeConstants
 
 /-! ### `ForMathlib.MeasureTheory.Function.Jacobian` -/
 

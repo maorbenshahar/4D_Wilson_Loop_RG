@@ -85,16 +85,17 @@ and the boundary field of a label with values in `𝔤` (`Label.stepBoundaryFiel
 
 ## The next steps
 
-`prop:boundary-change` and `eq:boundary-change-identity` are the next unit; they need
-`lem:old-tests`.  This file gives their elementary parts: the bound (i) on `𝐇^{(n)}` enters the
-dichotomy as `η`.  For (ii), the smoothness of `ψ_b` rests on `contDiff_boundaryCutoff`,
-`contDiffAt_boundaryRho` and the analyticity of `Ψ` (`CoreLean.analyticOnNhd_psi`); its
-derivative and its inverse come from upstream's `CoreLean.RetainedUnit.hasFDerivAt_psiL2` and
-`CoreLean.RetainedUnit.psi_neg_psi` through `GaugeGroup.LieSpace.equivLieSub_psi`, and the
-Jacobian of `Ψ_{n+1}` is the product over the bonds of those of `boundaryBondMap`.  (iii) is
-`boundaryChange_apply_eq_or` and its corollaries for the tests of the fluctuation and the
-region, and, for the tests of the deviation, `expChart_smul_boundaryShift` at `ω = 1` and the
-bounds of `lem:old-tests`(iii) at `ω < 1`.
+`prop:boundary-change` and `eq:boundary-change-identity` for a step are in
+`Core/BoundaryChangeProp.lean`, and the domains `𝒜`, `𝒜'` of (ii) in
+`Core/BoundaryChangeDomain.lean`.  This file gives their elementary parts: the bound (i) on
+`𝐇^{(n)}` enters the dichotomy as `η`.  For (ii), the smoothness of `ψ_b` rests on
+`contDiff_boundaryCutoff`, `contDiffAt_boundaryRho` and the analyticity of `Ψ`
+(`CoreLean.analyticOnNhd_psi`); its derivative and its inverse come from upstream's
+`CoreLean.RetainedUnit.hasFDerivAt_psiL2` and `CoreLean.RetainedUnit.psi_neg_psi` through
+`GaugeGroup.LieSpace.equivLieSub_psi`, and the Jacobian of `Ψ_{n+1}` is the product over the bonds
+of those of `boundaryBondMap`.  (iii) is `boundaryChange_apply_eq_or` and its corollaries for the
+tests of the fluctuation and the region, and, for the tests of the deviation,
+`expChart_smul_boundaryShift` at `ω = 1` and the bounds of `lem:old-tests`(iii) at `ω < 1`.
 
 ## References
 
