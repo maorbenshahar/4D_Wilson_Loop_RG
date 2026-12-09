@@ -125,6 +125,7 @@ import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.OldTests
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.OneLoopWindow
+import CoreLean.WilsonLoop.Core.OperationFactors
 import CoreLean.WilsonLoop.Core.OrientedValBridge
 import CoreLean.WilsonLoop.Core.PairConcreteBridge
 import CoreLean.WilsonLoop.Core.PairConcreteCongr
