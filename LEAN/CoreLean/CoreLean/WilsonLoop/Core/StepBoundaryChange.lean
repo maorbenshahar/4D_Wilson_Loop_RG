@@ -37,6 +37,10 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   regularity of the data `stepNewData` and the data where the problem of the new sequence reads them
   do not change with `V^{out}_n` on `𝖻(Ω_{n+1})`.
 * `HistoryTests.stepEvaluationFieldAt_congr`: `V^{(n)}_W` reads `V^{out}_n` only.
+* `HistoryTests.afterStep_stepField`, `HistoryTests.isRegularData_afterStep_stepField`: at the
+  field `eq:step-field` the data of the new sequence are `stepNewData` at `W`, regular for `W ∈ 𝒲`;
+  `StepIdentitySetting.oldTestsNewRegular_fibreField`: the regularity of `prop:boundary-change` at
+  the reference field of the fibre.
 * `HistoryTests.stepEvaluationField_stepField`: the field `V^{(n)}` of the step at the field
   `eq:step-field` is `V^{(n)}_W`.
 * `HistoryTests.stepField_isStepField`: the field `eq:step-field` has the properties of
@@ -53,15 +57,13 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   composition takes the field `eq:step-field` at `A = 0`, whose `V^{(n)}` is `V^{(n)}_W`
   (`stepEvaluationField_stepField`).
 * **The regularity at the reference field.**  The hypotheses of the proposition
-  (`BoundaryChangeHyp`) include those of `lem:old-tests`(ii) at this field
-  (`OldTestsRegular`), which read `V_n` on all of `Ω_n`, `𝖻(Ω_{n+1})` included, as the statement
-  of the lemma does.  The Core's proofs read less: of the regularity of the old data they use only
-  that of the layers below `n` and of the layer `n` of the new sequence, which `1_reg` gives (the
-  Core says so in the proof of `lem:step-term`); in the fibre of `(V^{out}_n, W)` this is
-  `W ∈ 𝒲`.  Nothing supplies the stronger hypothesis at the reference field, so the composition
-  takes it at each `(Ω_{n+1}, 𝖱, V^{out}_n, W)`.  This is our hypothesis, stronger than the Core's
-  argument needs (a debt, ledger #664): it goes once `lem:old-tests`(ii), (iii) are stated with
-  the regularity which their proofs use.
+  (`BoundaryChangeHyp`) include the regularity of the data of the new sequence at this field
+  (`OldTestsNewRegular`), the regularity which the Core's proofs of `lem:old-tests`(iii) and of the
+  proposition use (the Core says so in the proof of `lem:step-term`).  In the fibre of
+  `(V^{out}_n, W)` the new data at the reference field are those of `W`
+  (`afterStep_stepField`), and their regularity is `W ∈ 𝒲`
+  (`StepIdentitySetting.oldTestsNewRegular_fibreField`); the hypotheses of the lemma on the
+  support and the numbers (`OldTestsSupport`) do not read the field.
 
 ## References
 
@@ -165,6 +167,15 @@ variable {Vo' : GField G (C.cellNum n)}
   (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), Vo b.1 b.2 = Vo' b.1 b.2)
 include h
 
+/-- **The field of `T^{(n+1)}` of the step reads `V^{out}_n` off `𝖻(Ω_{n+1})` only**: it is `W` on
+`𝖼(Ω_{n+1})` and `M(V^{out}_n)` off it (`stepAverage_apply_congr_of_notMem_coarse`). -/
+theorem stepNewField_congr : H.stepNewField ℓ hLR Ω w Vo = H.stepNewField ℓ hLR Ω w Vo' := by
+  funext μ y
+  by_cases hy : (μ, y) ∈ (ℓ.stepCoordinateSets hLR Ω).coarse
+  · rw [stepNewField, stepNewField, GField.glue_of_mem hy, GField.glue_of_mem hy]
+  · rw [stepNewField, stepNewField, GField.glue_of_notMem hy, GField.glue_of_notMem hy]
+    exact H.stepAverage_apply_congr_of_notMem_coarse h hy
+
 /-- **The data of the layer `n + 1` of the new sequence on its plaquettes read `V^{out}_n` off
 `𝖻(Ω_{n+1})` only**: on `𝖼(Ω_{n+1})` they are `W`, and on the other bonds the average of the data
 `V^{out}_n` of the layer `n` (`stepAverage_apply_congr_of_notMem_coarse`). -/
@@ -249,6 +260,34 @@ theorem stepNewData_eqOnProblem (hW : (ℓ.stepSeq hLR Ω).ContainsΩOneBonds W)
         Data.withStep_of_lt (Nat.pos_of_ne_zero hn)]
 
 end Congr
+
+/-- **The data after the step at the field `eq:step-field` are the new data at `W`** (Core, the
+proof of `thm:step-identity`): `M(V_n) = (W, M(V^{out}_n))` (`stepAverage_stepField`), and the field
+`V_n` is `V^{out}_n` off `𝖻(Ω_{n+1})` (`stepNewField_congr`). -/
+theorem afterStep_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo)
+    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
+    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
+    (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a) :
+    Data.afterStep H.cubeTest.hr n hk V (H.stepField ℓ hLR Ω W V g A w Vo) =
+      H.stepNewData ℓ hLR Ω V w (H.stepField ℓ hLR Ω W V g A w Vo) := by
+  rw [Data.afterStep, H.stepAverage_stepField hfam ha hw hA, stepNewData,
+    H.stepNewField_congr (Vo := H.stepField ℓ hLR Ω W V g A w Vo) (Vo' := Vo) fun b hb ↦
+      H.stepField_apply_of_notMem hb]
+
+/-- **At the field `eq:step-field` the data of the new sequence are regular** (Core, the proof of
+`lem:step-term`: the regularity which `lem:old-tests`(iii) uses, "which `1_reg` gives"): they are
+the data `stepNewData` at `W` (`afterStep_stepField`), whose regularity does not read the field on
+`𝖻(Ω_{n+1})` (`isRegularData_stepNewData_iff`) and is `W ∈ 𝒲` at `V^{out}_n`. -/
+theorem isRegularData_afterStep_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo)
+    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
+    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
+    (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a) :
+    IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W
+      (Data.afterStep H.cubeTest.hr n hk V (H.stepField ℓ hLR Ω W V g A w Vo))
+      (H.newDataConstant ε) := by
+  rw [H.afterStep_stepField hfam ha hw hA,
+    H.isRegularData_stepNewData_iff fun b hb ↦ H.stepField_apply_of_notMem hb]
+  exact hw
 
 /-! ### The field `V^{(n)}_W` reads `V^{out}_n` only -/
 
@@ -403,6 +442,32 @@ theorem toBoundaryChangeStep_testCubes :
 
 end toBoundaryChangeStep
 
+/-- The fluctuations of the domain of the integral over `A` have `‖g_n A‖_∞ ≤ (π/2) C₁₂ ε_n` on
+the star bonds of the coordinates. -/
+theorem norm_lieForm_stepScaledFluct_le (Ω : ℓ.newRegions hk)
+    {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
+    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) :
+    ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ T.hLR Ω T.g A)‖ ≤ H.stepRadius O n :=
+  H.norm_lieForm_stepScaledFluct_le ℓ T.hLR Ω T.hyp.g_pos.le (H.stepRadius_nonneg O n) hA
+
+/-- **The regularity of `prop:boundary-change` at the reference field of the fibre** (Core, the
+proof of `lem:step-term`: the regularity which `lem:old-tests`(iii) uses, "which `1_reg` gives"):
+for `W ∈ 𝒲` at `V^{out}_n` the data of the new sequence at `fibreField` are regular
+(`isRegularData_afterStep_stepField`), so the hypotheses of the lemma on the support and the
+numbers (`OldTestsSupport`) give `OldTestsNewRegular` there. -/
+theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
+    {Vout : ℓ.stepOutBonds σ.region → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
+    (hw : w ∈ T.regularSet σ.region Vout) (hs : H.OldTestsSupport O ℓ σ T.hLR (T.support σ) T.ε) :
+    H.OldTestsNewRegular O ℓ σ T.hLR (T.fibreField σ.region w (T.outField σ.region Vout)) T.V
+      (T.support σ) T.ε where
+  toOldTestsSupport := hs
+  isRegularData := by
+    rw [support_sites, Label.toDomainSeq_step]
+    exact H.isRegularData_afterStep_stepField (T.isStepReferenceFamily σ.region Vout)
+      T.hyp.mul_stepRadius_le hw
+      (T.norm_lieForm_stepScaledFluct_le σ.region (zero_mem_fluctDomain (H.stepRadius_nonneg O n)))
+
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The factors of the integrand over `A` other than the tests (`stepFluctFactor`) in the
@@ -450,22 +515,16 @@ theorem integral_fluctIntegrand_eq {B : BoundaryChangeConstants}
       T.changeTerm σ R Φ w Vout := by
   have hh := hB C H T.minimiserSetting.L_eq T.minimiserSetting.eMc_le_mT
     T.minimiserSetting.cubeTest_eq
-  have hr := H.stepRadius_nonneg O n
-  have hnorm : ∀ A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
-      ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ T.hLR σ.region T.g A)‖ ≤
-        H.stepRadius O n :=
-    fun A hA ↦ H.norm_lieForm_stepScaledFluct_le ℓ T.hLR σ.region T.hyp.g_pos.le hr hA
-  have h₀ : (0 : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) ∈
-      fluctDomain H.cubeTest.hG T.g (H.stepRadius O n) := fun b ↦ by
-    simpa using hr
   rw [← integral_indicator (measurableSet_fluctDomain _ _), changeTerm]
   refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun A ↦ ?_))
     (hh.integral_eq h le_rfl sdiff_subset hR _ (fun A hA ↦ Set.mem_of_indicator_ne_zero hA)
       (fun A ↦ H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
         (T.outField σ.region Vout))
       fun A hA ↦ H.stepField_isStepField (σ.setR R) (T.W σ.region) K.R₂_pos
-        (T.isStepReferenceFamily σ.region Vout) T.hyp.mul_stepRadius_le hw (hnorm 0 h₀)
-        (hnorm A (Set.mem_of_indicator_ne_zero hA)))
+        (T.isStepReferenceFamily σ.region Vout) T.hyp.mul_stepRadius_le hw
+        (T.norm_lieForm_stepScaledFluct_le σ.region
+          (zero_mem_fluctDomain (H.stepRadius_nonneg O n)))
+        (T.norm_lieForm_stepScaledFluct_le σ.region (Set.mem_of_indicator_ne_zero hA)))
   dsimp only [toBoundaryChangeStep, HistoryTests.BoundaryChangeStep.fluct]
   by_cases hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)
   · rw [Set.indicator_of_mem hA, fluctIntegrand, stepFluctIntegrand]

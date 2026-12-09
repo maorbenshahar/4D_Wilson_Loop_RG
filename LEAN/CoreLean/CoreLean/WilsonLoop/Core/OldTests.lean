@@ -46,8 +46,10 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 * `CoreLean.WilsonLoop.HistoryTests.OldTestsNumbers`: the hypotheses of the lemma on the numbers
   (the hypotheses "for the parameters" which `thm:step-identity` asks).
 * `CoreLean.WilsonLoop.HistoryTests.newDataConstant`: `ε' = 2 L² (1 + κ_s) ε̂`;
-  `HistoryTests.OldTestsRegular`: the hypothesis of (ii) and (iii) on the regularity of the data of
-  the label, with the support `W`, the number `ε̂` and the rule `m`.
+  `HistoryTests.OldTestsSupport`: the hypotheses of (ii) and (iii) on the support `W`, the number
+  `ε̂` and the rule `m`; `HistoryTests.OldTestsRegular`: with them, the hypothesis of the lemma on
+  the regularity of the data of the label; `HistoryTests.OldTestsNewRegular`: with them, the
+  regularity of the data of the new sequence, which the proof of (iii) uses.
 * `CoreLean.WilsonLoop.HistoryTests.stepMinimiser`, `HistoryTests.stepEvaluationField`:
   `U_{n+1}` and `V^{(n)} = M^n(U_{n+1})` for the data of the new sequence (`Data.afterStep`).
 * `CoreLean.WilsonLoop.OldTestsConstants.Holds`: the conclusion of the lemma at the numbers, for
@@ -64,8 +66,9 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   `Holds.softChi_plaquetteTest_eq_one`: the factors of `χ_n` equal one on the cubes of
   `Ω^∼_{n+1}`.
 * `OldTestsConstants.Holds.isRegularData`, `Holds.hasSmallPlaquettes`, `Holds.bondDeviation_le`:
-  (ii).
-* `OldTestsConstants.Holds.bondDeviation_cubeReferenceField_le`: (iii), first claim;
+  (ii); `Holds.oldTestsNewRegular`: its first assertion as the hypothesis of (iii).
+* `OldTestsConstants.Holds.bondDeviation_cubeReferenceField_le`: (iii), first claim, under the
+  regularity of the new data;
   `Holds.bondDeviation_reference_le_of_mem_refine`: its case of the cubes in
   `Ω^{∼-1}_{n+1}`; `Holds.deviation_le_two_mul`: (iii), second claim, proved from the first.
 * `OldTestsConstants.Holds.of_δ₂_le`, `MinimiserConstants.IsOldTestsConstants.of_δ₂_le`: the
@@ -98,6 +101,13 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   `HistoryTests.plaquetteTestProduct` and `HistoryTests.deviationTestProduct` on
   `Label.stepTestRegion`; that none of their factors vanishes is `HistoryTests.StepTestsPass`, as
   in `def:history`(ii)(c).
+* **The regularity in (iii).**  The lemma takes the regularity of the data of the label with
+  `V_n` (`OldTestsRegular`), which reads `V_n` on `𝖻(Ω_{n+1})` as well.  The Core says in the proof
+  of `lem:step-term` that the proof of (iii) uses of it only the regularity of the data of the new
+  sequence, which (ii) gives; (iii) is stated under that regularity (`OldTestsNewRegular`), which
+  is more general, and `Holds.oldTestsNewRegular` recovers the lemma's form.  In the fibre of
+  `(V^{out}_n, W)` of `thm:step-identity` the new data do not read `V_n` on `𝖻(Ω_{n+1})`, and
+  their regularity is `W ∈ 𝒲`.
 * **(iii), second claim.**  The field `V_n` of the step has the coordinates `A` about `V^{(n)}`
   (`thm:fluctuation-coordinates`), `V_n(b) = e^{i g_n A(b)} V^{(n)}(b)` on the bonds of
   `(□'^{∼2})^*`, and the Core uses only `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ g_n ‖A(b)‖`.  The statement
@@ -283,16 +293,14 @@ def newDataConstant (ε : ℝ) : ℝ :=
 
 variable (O)
 
-/-- **The hypothesis of `lem:old-tests`(ii) and (iii) on the data of the label** of the order `n`,
-for the step with the choice `σ`: the data `V` of the label with `V_n` on the layer `n` are
-regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` (`newDataConstant`) on a support `W` of the new
-sequence (for the numbers `M₁ = L^{eM₁}` and `R₂`) which contains `Ω^∼_{n+1}`, where
-`ε_n ≤ ε̂ ≤ c₈` and `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`; and the transport rule of the axial gauge
-is the mean rule `m`.  The data are read on the old sequence, where the regularity reads `V_n` on
-the bonds with an end in `Ω_n` and the data of the label on the layers below `n`. -/
-structure OldTestsRegular {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
-    {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+/-- **The hypotheses of `lem:old-tests`(ii) and (iii) apart from the regularity** (Core), for the
+step of a label `ℓ` of the order `n` with the choice `σ`: a support `W` of the new sequence (for the
+numbers `M₁ = L^{eM₁}` and `R₂`) which contains `Ω^∼_{n+1}`, a number `ε̂` with `ε_n ≤ ε̂ ≤ c₈` and
+`C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`, and the mean rule `m` of the axial gauge.  The regularity is
+added by `OldTestsRegular` (of the data of the label, the hypothesis of the lemma) or by
+`OldTestsNewRegular` (of the data of the new sequence, which the proof of (iii) uses). -/
+structure OldTestsSupport {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
     (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ) : Prop where
   /-- `Ω^∼_{n+1} ⊆ W`. -/
   enlarge_subset : (C.r (n + 1) hk).unionSites (enlarge (ℓ.newΩ hk σ.P σ.Q)) ⊆ W.sites
@@ -302,55 +310,117 @@ structure OldTestsRegular {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.S
   le_c₈ : ε ≤ O.c₈
   /-- `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`. -/
   tailBound_mul_le : ENNReal.ofReal (O.tailBound C (n + 1) * ε) ≤ H.ϑ n
-  /-- The data of the label with `V_n` are regular with the constant `ε'` on `W`. -/
-  isRegularData : IsRegularData H.cubeTest.hr ℓ.toDomainSeq W.sites (Function.update V n Vn)
-    (H.newDataConstant ε)
   /-- The minimisers are in the axial gauge of the mean transports. -/
   transport_eq_mean : H.𝔱 = TransportRule.mean C.toScales H.cubeTest.hr H.cubeTest.hG
 
+/-- **The hypothesis of `lem:old-tests`(ii) and (iii) on the data of the label** of the order `n`,
+for the step with the choice `σ` (Core): the hypotheses on the numbers and the support
+(`OldTestsSupport`), and the data `V` of the label with `V_n` on the layer `n` regular with the
+constant `ε' = 2 L² (1 + κ_s) ε̂` (`newDataConstant`) on `W`.  The data are read on the old
+sequence, where the regularity reads `V_n` on the bonds with an end in `Ω_n` and the data of the
+label on the layers below `n`. -/
+structure OldTestsRegular {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
+    {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+    (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ) : Prop
+    extends H.OldTestsSupport O ℓ σ hLR W ε where
+  /-- The data of the label with `V_n` are regular with the constant `ε'` on `W`. -/
+  isRegularData : IsRegularData H.cubeTest.hr ℓ.toDomainSeq W.sites (Function.update V n Vn)
+    (H.newDataConstant ε)
+
+/-- **The regularity of the new data, the hypothesis of `lem:old-tests`(iii) which its proof uses**
+(Core, the proof of `lem:step-term`): the hypotheses on the numbers and the support
+(`OldTestsSupport`), and the data of the new sequence, `V_n` on the layer `n` and `M(V_n)` on the
+layer `n + 1` (`Data.afterStep`), regular with the constant `ε'` on `W`.  Under the hypothesis
+`OldTestsRegular` this is the first assertion of (ii)
+(`OldTestsConstants.Holds.oldTestsNewRegular`); the Core says that the proof of (iii) uses of the
+regularity of the old data only this ("the step on the data of that proof"), which in the fibre of
+`(V^{out}_n, W)` of `thm:step-identity` is `W ∈ 𝒲`. -/
+structure OldTestsNewRegular {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
+    {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+    (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ) : Prop
+    extends H.OldTestsSupport O ℓ σ hLR W ε where
+  /-- The data of the new sequence are regular with the constant `ε'` on `W`. -/
+  isRegularData : IsRegularData H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W.sites
+    (Data.afterStep H.cubeTest.hr n hk V Vn) (H.newDataConstant ε)
+
 variable {H O}
 
-section OldTestsRegular
+section OldTestsSupport
 
 variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
   {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)} {V : Data G C.toScales}
   {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
   {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
 
+omit [CompactSpace G.carrier] in
 /-- The number `ε̂` of the hypothesis is positive. -/
-theorem OldTestsRegular.pos {O' : OldTestsConstants} (hnum : H.OldTestsNumbers O' n)
-    (h : H.OldTestsRegular O ℓ σ hLR Vn V W ε) : 0 < ε :=
+theorem OldTestsSupport.pos {O' : OldTestsConstants} (hnum : H.OldTestsNumbers O' n)
+    (h : H.OldTestsSupport O ℓ σ hLR W ε) : 0 < ε :=
   ENNReal.ofReal_pos.1 (hnum.ε_pos.trans_le h.ε_le)
 
-/-- The hypothesis on the data holds with a larger rate `δ₂` if it holds with a smaller one. -/
-theorem OldTestsRegular.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
+omit [CompactSpace G.carrier] in
+/-- The hypotheses hold with a larger rate `δ₂` if they hold with a smaller one. -/
+theorem OldTestsSupport.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
     (hnum : H.OldTestsNumbers (O.withδ₂ δ hδ) n)
-    (h : H.OldTestsRegular (O.withδ₂ δ hδ) ℓ σ hLR Vn V W ε) :
-    H.OldTestsRegular O ℓ σ hLR Vn V W ε :=
+    (h : H.OldTestsSupport (O.withδ₂ δ hδ) ℓ σ hLR W ε) : H.OldTestsSupport O ℓ σ hLR W ε :=
   { h with
     le_c₈ := h.le_c₈
     tailBound_mul_le := (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
       (OldTestsConstants.tailBound_le_withδ₂ hle C (n + 1)) (h.pos hnum).le)).trans
       h.tailBound_mul_le }
 
-/-- **The hypothesis reads a choice through its region and a support through its sites**: it
-moves between two choices of the step with the same region (such as `σ` and `σ.setR R`), whose
+omit [CompactSpace G.carrier] in
+/-- **The hypotheses read a choice through its region and a support through its sites**: they
+move between two choices of the step with the same region (such as `σ` and `σ.setR R`), whose
 sequences are equal but not definitionally (`Label.toDomainSeq_step_eq_of_region_eq`), and two
 supports of them with the same sites (such as the transports `DomainSeq.Support.congr` of one
 support). -/
-theorem OldTestsRegular.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region = σ'.region)
+theorem OldTestsSupport.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region = σ'.region)
     {W' : (ℓ.step σ' hLR).toDomainSeq.Support eM₁ heM₁ R₂} (hW : W.sites = W'.sites)
-    (h : H.OldTestsRegular O ℓ σ hLR Vn V W ε) : H.OldTestsRegular O ℓ σ' hLR Vn V W' ε where
+    (h : H.OldTestsSupport O ℓ σ hLR W ε) : H.OldTestsSupport O ℓ σ' hLR W' ε where
   enlarge_subset := by
     rw [← hW, ← Label.StepChoice.coe_region σ', ← hσ]
     exact h.enlarge_subset
   ε_le := h.ε_le
   le_c₈ := h.le_c₈
   tailBound_mul_le := h.tailBound_mul_le
-  isRegularData := hW ▸ h.isRegularData
   transport_eq_mean := h.transport_eq_mean
 
-end OldTestsRegular
+/-- The hypothesis on the data holds with a larger rate `δ₂` if it holds with a smaller one. -/
+theorem OldTestsRegular.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
+    (hnum : H.OldTestsNumbers (O.withδ₂ δ hδ) n)
+    (h : H.OldTestsRegular (O.withδ₂ δ hδ) ℓ σ hLR Vn V W ε) :
+    H.OldTestsRegular O ℓ σ hLR Vn V W ε :=
+  ⟨h.toOldTestsSupport.of_withδ₂ hle hnum, h.isRegularData⟩
+
+/-- The hypothesis on the data moves between two choices with the same region and two supports with
+the same sites (`OldTestsSupport.of_region_eq`). -/
+theorem OldTestsRegular.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region = σ'.region)
+    {W' : (ℓ.step σ' hLR).toDomainSeq.Support eM₁ heM₁ R₂} (hW : W.sites = W'.sites)
+    (h : H.OldTestsRegular O ℓ σ hLR Vn V W ε) : H.OldTestsRegular O ℓ σ' hLR Vn V W' ε :=
+  ⟨h.toOldTestsSupport.of_region_eq hσ hW, hW ▸ h.isRegularData⟩
+
+/-- The regularity of the new data holds with a larger rate `δ₂` if it holds with a smaller
+one. -/
+theorem OldTestsNewRegular.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
+    (hnum : H.OldTestsNumbers (O.withδ₂ δ hδ) n)
+    (h : H.OldTestsNewRegular (O.withδ₂ δ hδ) ℓ σ hLR Vn V W ε) :
+    H.OldTestsNewRegular O ℓ σ hLR Vn V W ε :=
+  ⟨h.toOldTestsSupport.of_withδ₂ hle hnum, h.isRegularData⟩
+
+/-- The regularity of the new data moves between two choices with the same region, whose sequences
+are equal (`Label.toDomainSeq_step_eq_of_region_eq`), and two supports with the same sites. -/
+theorem OldTestsNewRegular.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region = σ'.region)
+    {W' : (ℓ.step σ' hLR).toDomainSeq.Support eM₁ heM₁ R₂} (hW : W.sites = W'.sites)
+    (h : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε) : H.OldTestsNewRegular O ℓ σ' hLR Vn V W' ε where
+  toOldTestsSupport := h.toOldTestsSupport.of_region_eq hσ hW
+  isRegularData := by
+    rw [← hW, ← Label.toDomainSeq_step_eq_of_region_eq hσ]
+    exact h.isRegularData
+
+end OldTestsSupport
 
 variable (H)
 
@@ -407,7 +477,8 @@ vanish:
   step pass, the minimal configuration `U_{n+1}` of the new data has
   `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}` (`hasSmallPlaquettes`), and
   `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})` (`bondDeviation_le`);
-* (iii) under the hypothesis `OldTestsRegular`, for a cube `□'` of `𝗌_{n+1}` with
+* (iii) under the regularity of the new data (`OldTestsNewRegular`, which (ii) gives under
+  `OldTestsRegular`), for a cube `□'` of `𝗌_{n+1}` with
   `□'^{∼4} ⊂ Ω_{n+1}` and `b ∈ (□'^{∼2})^*`,
   `‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂`
   (`bondDeviation_cubeReferenceField_le`).
@@ -453,13 +524,14 @@ structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ
         ENNReal.ofReal O.C₁₂ * H.ε n
   /-- (iii), first claim: `‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂` for
   the cubes `□'` of `𝗌_{n+1}` with `□'^{∼4} ⊂ Ω_{n+1}` and `b ∈ (□'^{∼2})^*`.  The tests of
-  `def:step-regions`(iii) are not needed. -/
+  `def:step-regions`(iii) are not needed, and of the regularity only that of the new data
+  (`OldTestsNewRegular`), as the Core says in the proof of `lem:step-term`. -/
   bondDeviation_cubeReferenceField_le : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n)
     (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n))
     (V : Data G C.toScales) (heM₁ : eM₁ ≤ C.mT + C.k)
     (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
     H.OldTestsNumbers O n → H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0 →
-    H.OldTestsRegular O ℓ σ hLR Vn V W ε →
+    H.OldTestsNewRegular O ℓ σ hLR Vn V W ε →
     ∀ c : (C.s (n + 1) hk).Idx,
       cubeSupport C (n + 1) hk c 4 ⊆ (C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q) →
       ∀ b ∈ deviationBonds n hk c,
@@ -542,6 +614,18 @@ theorem of_δ₂_le (h : O.Holds H eM₁ R₂ B₃) {δ : ℝ} (hδ : 0 < δ) (h
       (hreg.of_withδ₂ hle hnum) c hc b hb).trans (ENNReal.ofReal_le_ofReal
         (mul_le_mul_of_nonneg_right (tailBound_le_withδ₂ hle C (n + 1)) (hreg.pos hnum).le))
 
+/-- **`lem:old-tests`(ii), first assertion, as the hypothesis of (iii)**: under the hypothesis
+`OldTestsRegular` on the data of the label and the tests of `def:step-regions`(i), the data of the
+new sequence are regular (`OldTestsNewRegular`). -/
+theorem oldTestsNewRegular (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n < C.k} {ℓ : Label C n}
+    {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)}
+    {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
+    {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
+    (hnum : H.OldTestsNumbers O n)
+    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0)
+    (hreg : H.OldTestsRegular O ℓ σ hLR Vn V W ε) : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε :=
+  ⟨hreg.toOldTestsSupport, h.isRegularData n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg⟩
+
 /-- **`lem:old-tests`(i), the factors of `χ_n`**: at the scales `n ≥ 1` the factors
 `χ̄(f_□(V_n)/ε_n)` of the test function `χ_n` of the label equal one on the cubes of `𝗌_n` in
 `Ω^∼_{n+1}`. -/
@@ -562,7 +646,7 @@ theorem bondDeviation_reference_le_of_mem_refine (h : O.Holds H eM₁ R₂ B₃)
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
     (hnum : H.OldTestsNumbers O n)
     (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0)
-    (hreg : H.OldTestsRegular O ℓ σ hLR Vn V W ε) {c : (C.s (n + 1) hk).Idx}
+    (hreg : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε) {c : (C.s (n + 1) hk).Idx}
     (hc : c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)))
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ deviationBonds n hk c) :
     bondDeviation (H.stepEvaluationField ℓ σ hLR W.sites V Vn)
@@ -586,7 +670,7 @@ theorem deviation_le_two_mul (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n <
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
     (hnum : H.OldTestsNumbers O n)
     (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0)
-    (hreg : H.OldTestsRegular O ℓ σ hLR Vn V W ε) {c : (C.s (n + 1) hk).Idx}
+    (hreg : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε) {c : (C.s (n + 1) hk).Idx}
     (hc : c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)))
     {a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞}
     (ha : ∀ b ∈ deviationBonds n hk c,

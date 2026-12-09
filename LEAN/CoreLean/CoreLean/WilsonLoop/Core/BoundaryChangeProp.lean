@@ -232,7 +232,8 @@ end FluctuationScaleHyp
 /-- **The hypotheses of `prop:boundary-change`** (Core) for the numbers `B` and the numbers `O` of
 `lem:old-tests`, at the step of the label `ℓ` with the choice `σ`, the field `V_n`, the data `V`
 of the label, the support `W` of the new sequence, the number `ε̂`, the coupling `g = g_n` and the
-number `a_8` of `thm:fluctuation-coordinates`: those of `lem:old-tests` with `ε̂` and the
+number `a_8` of `thm:fluctuation-coordinates`: those of `lem:old-tests`(iii) with `ε̂` (with the
+regularity of the data of the new sequence, `OldTestsNewRegular`, as in the Core's proofs) and the
 non-vanishing plaquette tests of `def:step-regions`(i) on `Ω^{∼2}_{n+1}`, `Λ_n ⊆ W`, `g_n > 0`,
 `C₁₂ ε_n ≤ a_8/8` (`thm:step-identity`) with the hypothesis of `thm:fluctuation-coordinates` on
 `a_8`, `ϑ_n ≤ c_bc`, `(L + 9) M₂ ≤ M`, `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` and
@@ -242,8 +243,9 @@ structure BoundaryChangeHyp (B : BoundaryChangeConstants) (O : OldTestsConstants
     (Vn : GField G (C.cellNum n)) (V : Data G C.toScales) {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k}
     {R₂ : ℕ} (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε g a₈ : ℝ) : Prop
     extends H.FluctuationScaleHyp O n g a₈ where
-  /-- The hypothesis of `lem:old-tests` on the data, with `ε̂`. -/
-  regular : H.OldTestsRegular O ℓ σ hLR Vn V W ε
+  /-- The hypotheses of `lem:old-tests`(iii) with `ε̂`: the data of the new sequence are regular,
+  the regularity which the Core's proofs use (`OldTestsNewRegular`). -/
+  regular : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε
   /-- The factors of the tests of `def:step-regions`(i) on `Ω^{∼2}_{n+1}` do not vanish. -/
   plaquetteTestProduct_ne_zero : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0
   /-- The support contains `Λ_n`. -/
@@ -557,7 +559,8 @@ that the bound (i) holds for all numbers `B` with `C₁₃ ≥ C₀`, at the num
 
 The Core's proof: `lem:localised-background` with `Y = 𝖸` and the localised sequence
 `{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}`, whose data are regular with the constant `ε' = 2L²(1 + κ_s) ε̂` on the
-support `W ⊇ Λ_n ⊇ 𝖸` by `lem:old-tests`(ii) (`OldTestsConstants.Holds.isRegularData`); the bonds
+support `W ⊇ Λ_n ⊇ 𝖸` (the hypothesis `OldTestsNewRegular`, which `lem:old-tests`(ii) gives from
+that of the lemma, `OldTestsConstants.Holds.oldTestsNewRegular`); the bonds
 of `𝖲` are at the weighted distance `2 M₂ R_{n+1}` from the boundary of `𝖸`, so that
 `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ 4 K₃ C_c C_s B₃ ε' e^{-δ₂ M₂ R_{n+1}}`, and
 `‖(1/i) log X‖ ≤ (π/2) ‖X - 1‖` (`lem:logarithm`(ii), (iii)) gives (i) with

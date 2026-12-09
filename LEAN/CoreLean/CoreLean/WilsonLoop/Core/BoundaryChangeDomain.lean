@@ -124,6 +124,10 @@ theorem measurableSet_fluctDomain [Finite β] (g a : ℝ) :
     MeasurableSet (fluctDomain hG (β := β) g a) :=
   (isClosed_fluctDomain g a).measurableSet
 
+/-- The domain contains `A = 0` for `a ≥ 0`. -/
+theorem zero_mem_fluctDomain {a : ℝ} (ha : 0 ≤ a) : (0 : β → LieSpace hG) ∈ fluctDomain hG g a :=
+  fun _ ↦ by simpa using ha
+
 /-- The domain grows with `a`. -/
 theorem fluctDomain_mono {a a' : ℝ} (h : a ≤ a') :
     fluctDomain hG (β := β) g a ⊆ fluctDomain hG g a' :=
