@@ -408,6 +408,7 @@ import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Lattice.PlaqIn
 import CoreLean.WilsonLoop.Lattice.RootedForest
+import CoreLean.WilsonLoop.Lattice.ShellTree
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 import CoreLean.WilsonLoop.Lattice.WeightedAction
 import CoreLean.WilsonLoop.MainTheorem
