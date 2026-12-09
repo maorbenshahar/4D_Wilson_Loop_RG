@@ -187,7 +187,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreSymbols.lean`: the symbols of the one-loop analysis and their integrals
   (Supplement `S-sec:symbols`): the second-order vanishing of the symbols which annihilate the
   pure gauge fields (`S-lem:second-order-vanishing`), the bridges to upstream's momenta and
-  signed permutations, and the distance `d(q)` to `2π ℤ^d`;
+  signed permutations, the distance `d(q)` to `2π ℤ^d`, and the bounds on the one-loop integrals
+  (`S-lem:one-loop-lipschitz`);
 * `Proof/Axioms/CoreStages.lean`: the stages of the operation `𝐑` on small regions of large fields
   (Core `sec:preparatory`): the successive data, the localised configurations and the cascade, the
   tests and the gauge fixings of the stages, and their invariance;

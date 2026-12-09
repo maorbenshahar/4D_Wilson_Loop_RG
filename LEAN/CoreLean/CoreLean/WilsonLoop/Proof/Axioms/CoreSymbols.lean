@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SymbolBridges
@@ -8,9 +9,10 @@ import CoreLean.WilsonLoop.Core.SymbolBridges
 `#guard_msgs` checks of `#print axioms` for the results of Supplement `S-sec:symbols` on the
 symbols of the one-loop analysis: their second-order vanishing (`S-lem:second-order-vanishing`,
 `Core/SecondOrderVanishing.lean`), the bridges of the symbols to upstream's momenta and signed
-permutations (`Core/SymbolBridges.lean`), and the distance `d(q)` of a momentum to `2π ℤ^d`
-(`Core/MomentumDist.lean`).  The guards are grouped by the module which declares the result; each
-fails the build if the list of axioms of the declaration changes.
+permutations (`Core/SymbolBridges.lean`), the distance `d(q)` of a momentum to `2π ℤ^d`
+(`Core/MomentumDist.lean`), and the bounds on the one-loop integrals (`S-lem:one-loop-lipschitz`,
+`Core/OneLoopLipschitz.lean`).  The guards are grouped by the module which declares the result;
+each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.MomentumDist` -/
@@ -100,6 +102,76 @@ info: 'CoreLean.WilsonLoop.ae_restrict_cube_momentumDist_add_pos' depends on axi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.ae_restrict_cube_momentumDist_add_pos
+
+/-! ### `Core.OneLoopLipschitz` -/
+
+/--
+info: 'CoreLean.WilsonLoop.oneLoopConst_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.oneLoopConst_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.oneLoopConst_fin_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.oneLoopConst_fin_four
+
+/--
+info: 'CoreLean.WilsonLoop.IsOneLoopIntegrand.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOneLoopIntegrand.nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.IsOneLoopIntegrand.integrableOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOneLoopIntegrand.integrableOn
+
+/--
+info: 'CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sub_integral_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sub_integral_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sum_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sum_sub_integral_sum_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sum_sub_integral_sum_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sum_le_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sum_le_card
+
+/--
+info: 'CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sum_sub_integral_sum_le_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOneLoopIntegrand.norm_integral_sum_sub_integral_sum_le_card
 
 /-! ### `Core.SecondOrderVanishing` -/
 
