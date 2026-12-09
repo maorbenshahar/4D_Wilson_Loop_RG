@@ -30,8 +30,8 @@ gives the API its users need.
   nor on the variables of `l` outside `σ`.
 * `ParamExp.coeff_congr_of_eqOn`, `ParamExp.coeff_congr_base`: `f_σ` reads `f` on the box only,
   and the base point outside `σ` only; `ParamExp.coeff_eq_zero_of_update`,
-  `ParamExp.coeff_eq_zero_of_inv`: it vanishes if `f` there does not depend on some `s(Δ)`,
-  `Δ ∈ σ`.
+  `ParamExp.coeff_eq_zero_of_inv`, `ParamExp.coeff_eq_zero_of_dependsOn`: it vanishes if `f`
+  there does not depend on some `s(Δ)`, `Δ ∈ σ`.
 * `ParamExp.coeff_add`, `…_sum`, `…_smul`, `ParamExp.map_coeff`, `ParamExp.integral_coeff`,
   `ParamExp.continuous_coeff`: it is linear in `f`, commutes with continuous linear maps and with
   integrals in an outer variable, and is continuous in an outer variable;
@@ -116,6 +116,15 @@ theorem updateFinset_mem_unitBox {σ : Finset ι} (s : ι → ℂ) {y : σ → �
     updateFinset s σ (fun i => (y i : ℂ)) ∈ unitBox σ s :=
   ⟨fun i hi => ⟨y ⟨i, hi⟩, hy _ (mem_univ _), by simp [updateFinset, hi]⟩,
     fun i hi => by simp [updateFinset, hi]⟩
+
+omit [DecidableEq ι] in
+/-- A point of the box of `σ` at `s` is its own values on `σ` completed by `s`. -/
+theorem piecewise_eq_of_mem_unitBox {σ : Finset ι} [∀ i, Decidable (i ∈ σ)] {s p : ι → ℂ}
+    (hp : p ∈ unitBox σ s) : σ.piecewise p s = p :=
+  funext fun i => by
+    by_cases hi : i ∈ σ
+    · simp [hi]
+    · simp [hi, hp.2 i hi]
 
 /-- The box is the image of the unit box of `ℝ^σ`. -/
 theorem unitBox_eq_image (σ : Finset ι) (s : ι → ℂ) :
@@ -436,6 +445,14 @@ theorem coeff_eq_zero_of_inv {σ : Finset ι} {Δ : ι} (hΔ : Δ ∈ σ) {f : (
         simp
       · simp [hi]
     rw [this, h]
+
+/-- `lem:parameter-expansion`, the last statement, for a function which reads every parameter but
+one: if `f` does not depend on `s(Δ)` for some `Δ ∈ σ` (`DependsOn f {Δ}ᶜ`), then `f_σ = 0`. -/
+theorem coeff_eq_zero_of_dependsOn {σ : Finset ι} {Δ : ι} (hΔ : Δ ∈ σ) {f : (ι → ℂ) → E}
+    {s : ι → ℂ} (hf : AnalyticOnNhd ℂ f (unitBox σ s)) (h : DependsOn f {Δ}ᶜ) :
+    coeff σ f s = 0 :=
+  coeff_eq_zero_of_update hΔ hf fun p _ => by
+    rw [h.apply_update_of_notMem (by simp), h.apply_update_of_notMem (by simp)]
 
 omit [Fintype ι] in
 /-- Relabelling the parameters along `e : ι ≃ κ`: the coefficient of `σ.map e` of `f` at `s` is

@@ -149,6 +149,7 @@ import CoreLean.WilsonLoop.Core.PairSpaceBridge
 import CoreLean.WilsonLoop.Core.Pairs
 import CoreLean.WilsonLoop.Core.ParameterBoxDiff
 import CoreLean.WilsonLoop.Core.ParameterCoefficient
+import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
@@ -283,6 +284,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
@@ -350,6 +352,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
+import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere

@@ -2,6 +2,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Data.Finset.Piecewise
+import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 
 /-!
 # The alternating sum over the corners of a box — Core `lem:parameter-expansion`
@@ -27,6 +28,9 @@ algebra.
 * `ParamExp.boxDiff_map_equiv`: relabelling the variables along an equivalence.
 * `ParamExp.boxDiff_add`, `…_sum`, `…_smul`, `ParamExp.map_boxDiff`: it is additive in `f`, and
   commutes with additive maps.
+* `ParamExp.boxDiff_union_bilin`: **the difference of a product in separate variables** is the
+  product of the differences: over disjoint `σ₁ ∪ σ₂`, of `p ↦ J (f₁ p) (f₂ p)` for a biadditive
+  `J`, `f₁` blind to the variables of `σ₂` and `f₂` to those of `σ₁`.
 
 ## Implementation notes
 
@@ -168,6 +172,34 @@ theorem boxDiff_map_equiv {κ : Type*} [DecidableEq κ] (e : ι ≃ κ) (σ : Fi
     funext k
     simp only [comp_apply, Finset.piecewise, Finset.mem_map_equiv, Pi.one_apply, Pi.zero_apply,
       Equiv.apply_symm_apply]
+
+/-! ### Products in separate variables -/
+
+/-- **The alternating sum of a product in separate variables is the product of the alternating
+sums** (the factorisation of the derivatives in the proof of the Core's
+`lem:fluctuation-identity`(iii)): for disjoint `σ₁`, `σ₂`, a function `f₁` which does not depend on
+the variables of `σ₂`, a function `f₂` which does not depend on those of `σ₁`, and a biadditive
+`J`, the alternating sum over `σ₁ ∪ σ₂` of `p ↦ J (f₁ p) (f₂ p)` is `J` of the alternating sum of
+`f₁` over `σ₁` and that of `f₂` over `σ₂`. -/
+theorem boxDiff_union_bilin {H K : Type*} [AddCommGroup H] [AddCommGroup K] (J : G →+ H →+ K)
+    {σ₁ σ₂ : Finset ι} (hσ : Disjoint σ₁ σ₂) {f₁ : (ι → R) → G} {f₂ : (ι → R) → H}
+    (hf₁ : DependsOn f₁ (↑σ₂)ᶜ) (hf₂ : DependsOn f₂ (↑σ₁)ᶜ) (s : ι → R) :
+    boxDiff (σ₁ ∪ σ₂) (fun p => J (f₁ p) (f₂ p)) s = J (boxDiff σ₁ f₁ s) (boxDiff σ₂ f₂ s) := by
+  induction σ₁ using Finset.induction_on generalizing f₁ f₂ with
+  | empty =>
+    -- `f₁` is constant on the corners of the box of `σ₂`
+    rw [Finset.empty_union, boxDiff_empty, map_boxDiff (J (f₁ s))]
+    refine boxDiff_congr fun τ hτ => ?_
+    rw [hf₁.apply_piecewise (disjoint_compl_left.mono_right (Finset.coe_subset.2 hτ)),
+      hf₁.apply_piecewise disjoint_compl_left]
+  | insert a σ₁ ha ih =>
+    have haσ : a ∉ σ₂ := Finset.disjoint_left.1 hσ (Finset.mem_insert_self a σ₁)
+    have ha₂ : a ∉ (↑(insert a σ₁) : Set ι)ᶜ := by simp
+    rw [Finset.insert_union, boxDiff_insert (by simp [ha, haσ]), boxDiff_insert ha]
+    simp_rw [hf₂.apply_update_of_notMem ha₂, ← AddMonoidHom.sub_apply, ← map_sub]
+    refine ih (Finset.disjoint_insert_left.1 hσ).2 ?_ (hf₂.mono ?_)
+    · exact ((hf₁.update_diff a 1).comp₂ (hf₁.update_diff a 0) (· - ·)).mono Set.sdiff_subset
+    · exact Set.compl_subset_compl.2 (by simp [Set.subset_insert])
 
 end ParamExp
 
