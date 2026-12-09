@@ -14,8 +14,6 @@ a modified source (`lem:data-mean`(ii)).
 ## Main definitions
 
 * `FluctuationData.shift`: the data shifted by a real function `μ` (`def:data-mean`(i)).
-* `DomainGeometry.NonnegSize`, `DomainGeometry.IsBondBounded`: the linear sizes are nonnegative,
-  and a domain `Y` carries at most `8M⁴#(Y)` bonds; both hold for the Core's domains.
 * `FluctuationData.IsMeanData`: the conditions of `def:data-mean` on the data: the conditions of
   `def:fluctuation-data` at the threshold `5/3 t`, with cut-offs equal to `1` where `‖X‖ < t` and
   to `0` where `‖X‖ ≥ t`.
@@ -153,28 +151,10 @@ theorem integral_shift (Γ : QuadraticForm ℝ (T → F)) (μ : T → F) (l : P)
 
 end FluctuationData
 
-/-! ### The geometry of the domains -/
-
-namespace DomainGeometry
-
-variable {T ι : Type*} (Y : DomainGeometry T ι)
-
-/-- **The linear sizes of the domains are nonnegative**, as the Core's `d_n(Y)` are. -/
-def NonnegSize : Prop :=
-  ∀ y, 0 ≤ Y.size y
-
-/-- **A domain carries at most `8M⁴#(Y)` bonds** (Core, the proofs of `lem:data-mean`(i) and of
-`lem:activity-sum`): a cube of `π_n` has `M⁴` sites of the fine lattice, each the first end of `8`
-bonds. -/
-def IsBondBounded (M : ℝ) : Prop :=
-  ∀ y, ((Y.bonds y).card : ℝ) ≤ 8 * M ^ 4 * Y.numCubes y
-
-end DomainGeometry
-
 /-- **The arithmetic of `lem:data-mean`(i)**: for a domain with at most `8M⁴k` bonds, `k` cubes and
 the linear size `d ≥ 0`, and `κ ≥ 1`, `½ N² e^{-2κ(d + k)} ≤ 32 M⁸ e^{-4/5 κ d}`, by
 `k² e^{-2κk} ≤ 1`. -/
-theorem half_card_sq_mul_exp_le {M κ d : ℝ} {N k : ℕ} (hN : (N : ℝ) ≤ 8 * M ^ 4 * k)
+private theorem half_card_sq_mul_exp_le {M κ d : ℝ} {N k : ℕ} (hN : (N : ℝ) ≤ 8 * M ^ 4 * k)
     (hd : 0 ≤ d) (hκ : 1 ≤ κ) :
     1 / 2 * (N : ℝ) ^ 2 * Real.exp (-(2 * κ * (d + k))) ≤
       32 * M ^ 8 * Real.exp (-(4 / 5 * κ * d)) := by
@@ -229,29 +209,9 @@ variable {D} {Y : DomainGeometry T ι} {ν : Seminorm ℝ F} {𝓛 : Set P} {κ 
 /-- **Data with a mean are data at the threshold `t`** (Core, `def:data-mean`): the potentials and
 the marked factors have their properties below `5/3 t`, hence below `t`, and the cut-offs are `1`
 where `ν X < t/2 ≤ t`. -/
-theorem IsMeanData.isData (hD : D.IsMeanData Y ν 𝓛 κ E₀ εV t) : D.IsData Y ν 𝓛 κ E₀ εV t := by
-  have h := hD.isData_five_thirds
-  have hlt : ∀ X, ν X < t → ν X < 5 / 3 * t := fun X hX ↦ by
-    linarith [apply_nonneg ν X]
-  exact
-    { εV_nonneg := h.εV_nonneg
-      measurable_cutoff := h.measurable_cutoff
-      cutoff_mem_Icc := h.cutoff_mem_Icc
-      cutoff_eq_one := fun b X hX ↦
-        hD.cutoff_eq_one_of_lt b X (by linarith [apply_nonneg ν X])
-      cutoff_eq_zero := hD.cutoff_eq_zero
-      measurable_potential := h.measurable_potential
-      potential_congr := h.potential_congr
-      differentiableOn_potential := fun y A hA ↦
-        h.differentiableOn_potential y A fun b hb ↦ hlt _ (hA b hb)
-      potential_decomposition := fun y l hl A hA ↦
-        h.potential_decomposition y l hl A fun b hb ↦ hlt _ (hA b hb)
-      measurable_marked := h.measurable_marked
-      marked_congr := h.marked_congr
-      differentiableOn_marked := fun G A hA ↦
-        h.differentiableOn_marked G A fun b hb ↦ hlt _ (hA b hb)
-      bounded_marked := fun G ↦ (h.bounded_marked G).imp fun C hC l hl A hA ↦
-        hC l hl A fun b hb ↦ hlt _ (hA b hb) }
+theorem IsMeanData.isData (hD : D.IsMeanData Y ν 𝓛 κ E₀ εV t) : D.IsData Y ν 𝓛 κ E₀ εV t :=
+  hD.isData_five_thirds.of_threshold (fun X hX ↦ by linarith [apply_nonneg ν X])
+    (fun b X hX ↦ hD.cutoff_eq_one_of_lt b X (by linarith [apply_nonneg ν X])) hD.cutoff_eq_zero
 
 omit [MeasurableSpace F] in
 /-- **The bound of the shifted potentials** (the step of the proof of `lem:data-mean`(i)): for a
@@ -295,7 +255,7 @@ theorem norm_quadratic_sub_le {B : Finset T} (Kq : T → T → LinearMap.BilinMa
       (B.card : ℝ) ^ 2 * (ε * e * t ^ 2) := by
     refine (norm_sum_le_of_le B fun b hb ↦ norm_sum_le_of_le B fun b' hb' ↦
       hterm b hb b' hb').trans_eq ?_
-    simp [Finset.sum_const, nsmul_eq_mul]
+    simp only [Finset.sum_const, nsmul_eq_mul]
     ring
   rw [show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num, mul_assoc]
   exact mul_le_mul_of_nonneg_left hs (by norm_num)
@@ -456,8 +416,7 @@ theorem paramTerm_mean (hD : D.IsLocal K.toDomainGeometry) (hK : D.IsMarkedOn K)
   refine congrArg₂ _ rfl (funext fun A ↦ ?_)
   rw [resummedTerm_shift]
   refine hD.resummedTerm_congr m hK l Z₀ fun b hb ↦ ?_
-  simp [Prod.map, ContinuousLinearMap.extendByZero_apply_apply (R := ℝ) Subtype.val_injective _
-    (⟨b, hb⟩ : K.bondsIn Z₀)]
+  simp [Prod.map, hb]
 
 /-- **`lem:data-mean`(ii), real means** (Core): where `Q(s) ∈ 𝒬`, the term `f(Z₀; s)` with a real
 mean `μ` is the term `f(Z₀; s)` of the data shifted by `μ`. -/
@@ -497,9 +456,8 @@ theorem activity_paramTerm_mean (hD : D.IsLocal K.toDomainGeometry) (hK : D.IsMa
     (Z : Finset G.Idx) :
     activity g G (D.paramTerm K m c O l (μ, μ')) Z =
       activity g G ((D.shift μ).paramTerm K m c O l (0, μ')) Z := by
-  have hσ : ∀ σ, ParamExp.unitBox σ (0 : G.Idx → ℂ) ⊆ U := fun σ p hp ↦ hbox
-    ⟨fun i _ ↦ if hi : i ∈ σ then hp.1 i hi else ⟨0, by simp, by simp [hp.2 i hi]⟩,
-      fun i hi ↦ absurd (Finset.mem_univ i) hi⟩
+  have hσ : ∀ σ, ParamExp.unitBox σ (0 : G.Idx → ℂ) ⊆ U := fun σ ↦
+    (ParamExp.unitBox_zero_mono (Finset.subset_univ σ)).trans hbox
   refine Finset.sum_congr rfl fun Z₀ _ ↦ ?_
   have h : U.EqOn (D.paramTerm K m c O l (μ, μ') Z₀)
       ((D.shift μ).paramTerm K m c O l (0, μ') Z₀) :=

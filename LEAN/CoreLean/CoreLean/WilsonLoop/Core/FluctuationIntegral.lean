@@ -40,7 +40,9 @@ bounded, so that the integral converges.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.DomainGeometry T ι`: the domains `Y ∈ ι` of the potentials, with the bonds
-  of `S` in `Y`, the linear sizes `d_n(Y)` and the numbers of cubes `#Y`.
+  of `S` in `Y`, the linear sizes `d_n(Y)` and the numbers of cubes `#Y`;
+  `DomainGeometry.NonnegSize`, `DomainGeometry.IsBondBounded`: the linear sizes are nonnegative,
+  and a domain `Y` carries at most `8M⁴#(Y)` bonds; both hold for the Core's domains.
 * `CoreLean.WilsonLoop.FluctuationData`: the cut-offs, the potentials, and the marked factors with
   their bonds.
 * `CoreLean.WilsonLoop.FluctuationData.IsData`: the conditions (i)–(iii) of `def:fluctuation-data`
@@ -52,6 +54,8 @@ bounded, so that the integral converges.
 
 * `FluctuationData.IsData.integrand_eq_zero_of_le`: the integrand vanishes unless `‖A(b)‖ < t` at
   every bond, "where all the functions are defined".
+* `FluctuationData.IsData.of_threshold`: data at a threshold are data at a smaller one, with the
+  cut-offs of the smaller one.
 * `FluctuationData.IsData.norm_potential_le`: below the threshold a potential is bounded by
   `½ (#bonds)² ε_V e^{-2κ(d_n(Y) + #Y)} t² + E₀ ε_V e^{-(4/5) κ d_n(Y)}`.
 * `FluctuationData.IsData.exists_norm_map_marked_le`,
@@ -137,6 +141,23 @@ structure DomainGeometry (T ι : Type*) where
   size : ι → ℝ
   /-- The number `#Y` of the cubes of the domain. -/
   numCubes : ι → ℕ
+
+namespace DomainGeometry
+
+variable {T ι : Type*} (Y : DomainGeometry T ι)
+
+/-- **The linear sizes of the domains are nonnegative**, as the Core's `d_n(Y)` are. -/
+def NonnegSize : Prop :=
+  ∀ y, 0 ≤ Y.size y
+
+/-- **A domain carries at most `8M⁴#(Y)` bonds**, `M` the side of the cubes in lattice units
+(Core, the proofs of `lem:data-mean`(i), `lem:activity-term` and `lem:activity-sum`): a cube of
+`π_n` has at most `(M + 1)⁴ ≤ 2M⁴` sites of the fine lattice, each the first end of at most `4`
+bonds. -/
+def IsBondBounded (M : ℝ) : Prop :=
+  ∀ y, ((Y.bonds y).card : ℝ) ≤ 8 * M ^ 4 * Y.numCubes y
+
+end DomainGeometry
 
 /-- **The data of a fluctuation integral** (Core, `def:fluctuation-data`) on the functions
 `A : T → F` on a finite set `T` of bonds with values in `F` (the Core's `S = 𝖻^*(Λ)` and `𝔤`),
@@ -259,6 +280,30 @@ theorem IsData.norm_potential_le (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (y : ι
       gcongr
       rw [norm_mul, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num]
       gcongr
+
+/-- **A change of the threshold**: data at the threshold `t'` are data at a threshold `t` whose
+fields below `t` are below `t'`, for cut-offs which equal `1` where `ν X < t/2` and vanish where
+`ν X ≥ t`; the potentials and the marked factors keep their properties on the smaller set of
+fields. -/
+theorem IsData.of_threshold {t' : ℝ} (hD : D.IsData Y ν 𝓛 κ E₀ εV t')
+    (ht : ∀ X, ν X < t → ν X < t') (h₁ : ∀ b X, ν X < t / 2 → D.cutoff b X = 1)
+    (h₀ : ∀ b X, t ≤ ν X → D.cutoff b X = 0) : D.IsData Y ν 𝓛 κ E₀ εV t where
+  εV_nonneg := hD.εV_nonneg
+  measurable_cutoff := hD.measurable_cutoff
+  cutoff_mem_Icc := hD.cutoff_mem_Icc
+  cutoff_eq_one := h₁
+  cutoff_eq_zero := h₀
+  measurable_potential := hD.measurable_potential
+  potential_congr := hD.potential_congr
+  differentiableOn_potential y A hA :=
+    hD.differentiableOn_potential y A fun b hb ↦ ht _ (hA b hb)
+  potential_decomposition y l hl A hA :=
+    hD.potential_decomposition y l hl A fun b hb ↦ ht _ (hA b hb)
+  measurable_marked := hD.measurable_marked
+  marked_congr := hD.marked_congr
+  differentiableOn_marked G A hA := hD.differentiableOn_marked G A fun b hb ↦ ht _ (hA b hb)
+  bounded_marked G := (hD.bounded_marked G).imp fun _ hC l hl A hA ↦
+    hC l hl A fun b hb ↦ ht _ (hA b hb)
 
 /-- **The products of the cut-offs** take values in `[0, 1]` (Core, `def:fluctuation-data`(i)). -/
 theorem IsData.prod_cutoff_mem_Icc (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (s : Finset T) (A : T → F) :

@@ -26,7 +26,7 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
   `lieForm T B` is that of the values of `B`.
 * `CoreLean.WilsonLoop.lieForm_eq_sum`: `lieForm T B = Σ_{b ∈ T} δ_b B(b)`; `lieForm_single`:
   `lieForm T (δ_b X) = δ_b X`;
-  `lieForm_bondSplit_symm_zero`: the same for a function on the central bonds of `𝖼'`.
+  `lieForm_piInr`: the same for a function on the central bonds of `𝖼'`.
 * `CoreLean.WilsonLoop.lieRestrict_lieForm`, `lieForm_lieRestrict`: `lieRestrict` is a left
   inverse of `lieForm`, and a right inverse on the forms with values in `𝔤` on `T` which vanish
   off `T`.
@@ -130,14 +130,15 @@ theorem lieForm_single {T : Finset (Fin 4 × Site n)} (b : T) (X : LieSpace hG) 
   simp
 
 /-- **A function on the central bonds as a form**: the function on `𝖻'` which vanishes on `𝖻'^*`
-and has the values `ν(c)` at the central bonds `b_0(c)` (`CoordinateSets.bondSplit`) is the form
+and has the values `ν(c)` at the central bonds `b_0(c)` (the extension by zero
+`ContinuousLinearMap.piInr` along `CoordinateSets.bondEquiv`) is the form
 `Σ_{c ∈ 𝖼'} δ_{b_0(c)} ν(c)`. -/
-theorem lieForm_bondSplit_symm_zero {L m : ℕ} [NeZero m] (S : CoordinateSets L m) (hL : Odd L)
+theorem lieForm_piInr {L m : ℕ} [NeZero m] (S : CoordinateSets L m) (hL : Odd L)
     (ν : S.coarse → LieSpace hG) :
-    lieForm hG S.fine ((S.bondSplit hL ℝ (LieSpace hG)).symm (0, ν)) =
+    lieForm hG S.fine (ContinuousLinearMap.piInr (S.bondEquiv hL) ℝ (LieSpace hG) ν) =
       ∑ c : S.coarse, Form1.single (unitCentralBond L c.1) (LieSpace.val (ν c)) := by
   rw [lieForm_eq_sum, ← (S.bondEquiv hL).sum_comp, Fintype.sum_sum_type]
-  simp [CoordinateSets.bondSplit_symm_apply_bondEquiv]
+  simp
 
 /-- **`C` changes nothing off the central bonds, on the functions on `T ⊆ 𝖻'^*`**: `C B̃` vanishes
 off `𝖻'` (Core, `def:unit-average`(iii); `unitProj_apply_of_forall_ne`). -/

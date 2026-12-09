@@ -197,4 +197,12 @@ theorem ContinuousLinearMap.piInr_eq :
   · simp [Equiv.piSumSplit_symm_apply_inl]
   · simp [Equiv.piSumSplit_symm_apply_inr]
 
+/-- **The functions with the restriction `0` to `σ`** are the extensions by zero of their
+restrictions to `κ`: `(piSumSplit e).symm (0, f) = piInr e f`. -/
+@[simp]
+theorem ContinuousLinearEquiv.piSumSplit_symm_zero (f : κ → F) :
+    (ContinuousLinearEquiv.piSumSplit e R F).symm (0, f) = ContinuousLinearMap.piInr e R F f := by
+  rw [ContinuousLinearMap.piInr_eq]
+  rfl
+
 end Linear

@@ -132,9 +132,14 @@ noncomputable def restrictBonds {T : Type*} (W : Type*) [AddCommMonoid W] [Modul
 theorem restrictBonds_apply {T W : Type*} [AddCommMonoid W] [Module ℂ W] [TopologicalSpace W]
     [DecidableEq T] (S' : Finset T) (μ : T → W) (b : T) :
     restrictBonds W S' μ b = if b ∈ S' then μ b else 0 := by
-  split_ifs with hb
-  · exact extendByZero_apply_apply (R := ℂ) Subtype.val_injective _ ⟨b, hb⟩
-  · exact extendByZero_apply_of_notMem_range (R := ℂ) _ fun ⟨b', hb'⟩ ↦ hb (hb' ▸ b'.2)
+  simp [restrictBonds, dite_eq_ite]
+
+/-- `1_{S'} μ` is the piecewise function equal to `μ` on `S'` and to `0` off `S'`. -/
+theorem restrictBonds_eq_piecewise {T W : Type*} [AddCommMonoid W] [Module ℂ W]
+    [TopologicalSpace W] [DecidableEq T] (S' : Finset T) (μ : T → W) :
+    restrictBonds W S' μ = S'.piecewise μ 0 := by
+  ext b
+  simp [Finset.piecewise]
 
 /-! ### The operators at one point and the conditioned term -/
 

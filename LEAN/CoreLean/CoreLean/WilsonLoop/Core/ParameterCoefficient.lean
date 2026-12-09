@@ -88,6 +88,13 @@ theorem unitBox_empty (s : ι → ℂ) : unitBox ∅ s = {s} := by
   ext p
   simp [funext_iff]
 
+omit [DecidableEq ι] in
+/-- The box of `σ` at the base point `0` lies in the box of every `τ ⊇ σ` at `0`. -/
+theorem unitBox_zero_mono {σ τ : Finset ι} (h : σ ⊆ τ) : unitBox σ (0 : ι → ℂ) ⊆ unitBox τ 0 := by
+  refine fun p hp ↦ ⟨fun i _ ↦ ?_, fun i hi ↦ hp.2 i fun hiσ ↦ hi (h hiσ)⟩
+  by_cases hiσ : i ∈ σ
+  exacts [hp.1 i hiσ, ⟨0, by simp, by simp [hp.2 i hiσ]⟩]
+
 /-- The corners of the box lie in it. -/
 theorem piecewise_mem_unitBox {σ τ : Finset ι} (hτ : τ ⊆ σ) (s : ι → ℂ) :
     τ.piecewise (1 : ι → ℂ) (σ.piecewise 0 s) ∈ unitBox σ s := by

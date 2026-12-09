@@ -216,11 +216,11 @@ include hL hm
 /-- **The constraint at the central bonds**: on the functions carried by the central bonds, with
 the values `ν(c)` at `b_0(c)`, `L Q̃` is `ν ↦ (L q_c ν(c))_c` (the central bond of `c'` enters the
 average of `c'` alone, `unitQ_single_unitCentralBond_of_ne`). -/
-theorem unitConstraint_bondSplit_symm_zero (ν : d.sets.coarse → LieSpace hG) :
-    unitConstraint hG d ((d.sets.bondSplit hL ℝ (LieSpace hG)).symm (0, ν)) =
+theorem unitConstraint_piInr (ν : d.sets.coarse → LieSpace hG) :
+    unitConstraint hG d (ContinuousLinearMap.piInr (d.sets.bondEquiv hL) ℝ (LieSpace hG) ν) =
       fun c ↦ unitQcLie hG d.r L d.config c.1 (ν c) := by
   funext c
-  rw [unitConstraint_apply, lieForm_bondSplit_symm_zero, map_sum,
+  rw [unitConstraint_apply, lieForm_piInr, map_sum,
     Finset.sum_apply, Finset.sum_apply, Finset.sum_eq_single c]
   · rfl
   · intro c' _ hne
@@ -237,7 +237,8 @@ theorem unitConstraint_eq (B : d.sets.fine → LieSpace hG) :
         fun c ↦
           unitQcLie hG d.r L d.config c.1 ((d.sets.bondSplit hL ℝ (LieSpace hG) B).2 c) := by
   set ι := d.sets.bondSplit hL ℝ (LieSpace hG)
-  rw [← unitConstraint_bondSplit_symm_zero hL hm, ← map_add, ← map_add, Prod.mk_add_mk, add_zero,
+  rw [← unitConstraint_piInr hL hm, ← CoordinateSets.bondSplit_symm_zero, ← map_add, ← map_add,
+    Prod.mk_add_mk, add_zero,
     zero_add, Prod.mk.eta, ι.symm_apply_apply]
 
 variable (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
