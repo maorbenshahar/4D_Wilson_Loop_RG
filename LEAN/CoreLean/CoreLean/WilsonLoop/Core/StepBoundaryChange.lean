@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.StepIdentity
 
 /-!
@@ -32,7 +33,10 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 ## Main statements
 
 * `HistoryTests.stepAverage_stepField`: `M(V_n) = (W, M(V^{out}_n))` at the field `eq:step-field`.
-* `HistoryTests.stepEvaluationFieldAt_congr`: `V^{(n)}_W` reads `V^{out}_n` only (`sorry`).
+* `HistoryTests.isRegularData_stepNewData_iff`, `HistoryTests.stepNewData_eqOnProblem`: the
+  regularity of the data `stepNewData` and the data where the problem of the new sequence reads them
+  do not change with `V^{out}_n` on `𝖻(Ω_{n+1})`.
+* `HistoryTests.stepEvaluationFieldAt_congr`: `V^{(n)}_W` reads `V^{out}_n` only.
 * `HistoryTests.stepEvaluationField_stepField`: the field `V^{(n)}` of the step at the field
   `eq:step-field` is `V^{(n)}_W`.
 * `HistoryTests.stepField_isStepField`: the field `eq:step-field` has the properties of
@@ -111,6 +115,27 @@ variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {hLR : 27 < 8 * C.L * C.R (n
   {Vo : GField G (C.cellNum n)} {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier}
   {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
 
+/-- **The average `M(V_n)` off `𝖼(Ω_{n+1})` reads `V_n` off `𝖻(Ω_{n+1})` only** (Core,
+`lem:average`(ii)): the region `Ω_{n+1}` is a union of cubes of `T^{(n+1)}`, so a bond of
+`T^{(n+1)}` with no end in it averages bonds of `T^{(n)}` with no end in it
+(`stepAverage_apply_congr`). -/
+theorem stepAverage_apply_congr_of_notMem_coarse {Vo' : GField G (C.cellNum n)}
+    (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), Vo b.1 b.2 = Vo' b.1 b.2)
+    {μ : Fin 4} {y : Site (C.cellNum (n + 1))}
+    (hy : (μ, y) ∉ (ℓ.stepCoordinateSets hLR Ω).coarse) :
+    stepAverage C.toScales H.cubeTest.hr n hk Vo μ y =
+      stepAverage C.toScales H.cubeTest.hr n hk Vo' μ y := by
+  have hU : (C.cells (n + 1) hk).IsUnion ((C.r (n + 1) hk).unionSites Ω)ᶜ := by
+    have := (ℓ.stepSeq hLR Ω).isUnion_cells (j := n + 1) hk
+    rw [Label.stepSeq_Ω_succ] at this
+    exact this.compl
+  rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Label.stepSeq_Ω_succ,
+    Scales.mem_bondsMeeting, not_or] at hy
+  refine stepAverage_apply_congr H.cubeTest.hr hk hU le_rfl (mem_compl.2 hy.1)
+    (mem_compl.2 hy.2) fun b hb ↦ ?_
+  rw [mem_bondsIn, mem_pointsIn, mem_pointsIn, mem_compl, mem_compl] at hb
+  exact congrArg Subtype.val (h b (Scales.mem_bondsMeeting.not.2 (not_or.2 hb)))
+
 /-- **`thm:fluctuation-coordinates`(i) on the torus** (Core, `thm:step-identity`): the average
 `M(V_n)` of the field `eq:step-field` is `(W, M(V^{out}_n))`, for `W ∈ 𝒲` and
 `‖g_n A‖_∞ ≤ a` under the hypothesis of the theorem on `a`.  On `𝖼(Ω_{n+1})` it is
@@ -129,17 +154,101 @@ theorem stepAverage_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε 
   · rw [GField.glue_of_mem hμy, ← congrFun hc ⟨(μ, y), hμy⟩]
     simp only [stepAverage, stepField, GField.cast_cast, GField.cast_rfl, coarseAverage]
   · rw [GField.glue_of_notMem hμy]
-    have hU : (C.cells (n + 1) hk).IsUnion ((C.r (n + 1) hk).unionSites Ω)ᶜ := by
-      have := (ℓ.stepSeq hLR Ω).isUnion_cells (j := n + 1) hk
-      rw [Label.stepSeq_Ω_succ] at this
-      exact this.compl
-    rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Label.stepSeq_Ω_succ,
-      Scales.mem_bondsMeeting, not_or] at hμy
-    refine stepAverage_apply_congr H.cubeTest.hr hk hU le_rfl (mem_compl.2 hμy.1)
-      (mem_compl.2 hμy.2) fun b hb ↦ ?_
-    rw [mem_bondsIn, mem_pointsIn, mem_pointsIn, mem_compl, mem_compl] at hb
-    exact congrArg Subtype.val (H.stepField_apply_of_notMem (b := b)
-      (Scales.mem_bondsMeeting.not.2 (not_or.2 hb)))
+    exact H.stepAverage_apply_congr_of_notMem_coarse (fun b hb ↦ H.stepField_apply_of_notMem hb)
+      hμy
+
+/-! ### The data of the new sequence read `V^{out}_n` off `𝖻(Ω_{n+1})` only -/
+
+section Congr
+
+variable {Vo' : GField G (C.cellNum n)}
+  (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), Vo b.1 b.2 = Vo' b.1 b.2)
+include h
+
+/-- **The data of the layer `n + 1` of the new sequence on its plaquettes read `V^{out}_n` off
+`𝖻(Ω_{n+1})` only**: on `𝖼(Ω_{n+1})` they are `W`, and on the other bonds the average of the data
+`V^{out}_n` of the layer `n` (`stepAverage_apply_congr_of_notMem_coarse`). -/
+theorem dataPlaqField_stepNewData_succ :
+    dataPlaqField H.cubeTest.hr (ℓ.stepSeq hLR Ω) (H.stepNewData ℓ hLR Ω V w Vo) (n + 1) hk =
+      dataPlaqField H.cubeTest.hr (ℓ.stepSeq hLR Ω) (H.stepNewData ℓ hLR Ω V w Vo') (n + 1) hk := by
+  funext μ y
+  have hc : (μ, y) ∈ (ℓ.stepCoordinateSets hLR Ω).coarse ↔
+      (C.cells (n + 1) hk).centre y ∈ (ℓ.stepSeq hLR Ω).Ω (n + 1) ∨
+        (C.cells (n + 1) hk).centre (y + unit _ μ) ∈ (ℓ.stepSeq hLR Ω).Ω (n + 1) := by
+    rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Scales.mem_bondsMeeting]
+  simp only [dataPlaqField, stepNewData, Data.withStep_self, Data.withStep_succ, stepNewField]
+  split_ifs with hy
+  · rw [GField.glue_of_mem (hc.2 hy), GField.glue_of_mem (hc.2 hy)]
+  · exact H.stepAverage_apply_congr_of_notMem_coarse h (mt hc.1 hy)
+
+/-- **The regularity of the new data reads `V^{out}_n` off `𝖻(Ω_{n+1})` only** (Core, the proof
+of `thm:step-identity`): the plaquettes of the data of the layers up to `n` have no corner in
+`Ω_{n+1}`, those of the layer `n + 1` read `W` and `M(V^{out}_n)` off `𝖼(Ω_{n+1})`
+(`dataPlaqField_stepNewData_succ`), and the layers above have no plaquettes. -/
+theorem isRegularData_stepNewData_iff {ε₁ : ℝ} :
+    IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W (H.stepNewData ℓ hLR Ω V w Vo) ε₁ ↔
+      IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W (H.stepNewData ℓ hLR Ω V w Vo') ε₁ := by
+  suffices hp : ∀ j hj, ∀ p ∈ (ℓ.stepSeq hLR Ω).layerPlaquettes j hj,
+      plaqDev (dataPlaqField H.cubeTest.hr (ℓ.stepSeq hLR Ω) (H.stepNewData ℓ hLR Ω V w Vo) j hj)
+        p = plaqDev (dataPlaqField H.cubeTest.hr (ℓ.stepSeq hLR Ω)
+          (H.stepNewData ℓ hLR Ω V w Vo') j hj) p by
+    exact forall₂_congr fun j hj ↦ forall₂_congr fun p hp' ↦ by rw [hp j hj p hp']
+  intro j hj p hp
+  rcases lt_trichotomy j (n + 1) with hjn | rfl | hjn
+  · refine plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_)
+    refine dataPlaqField_apply_congr hj (fun i hi ↦ ?_) ?_
+    · rw [stepNewData, stepNewData, Data.withStep_of_lt (by omega), Data.withStep_of_lt (by omega)]
+    rcases (Nat.lt_succ_iff.1 hjn).lt_or_eq with hjn | rfl
+    · rw [stepNewData, stepNewData, Data.withStep_of_lt hjn, Data.withStep_of_lt hjn]
+    rw [stepNewData, stepNewData, Data.withStep_self, Data.withStep_self]
+    have hp' := ((ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp).2.2
+    rw [Label.stepSeq_Ω_succ] at hp'
+    rw [mem_bondsIn] at hb
+    exact h b (Scales.mem_bondsMeeting.not.2 (not_or.2
+      ⟨hp' _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.1),
+        hp' _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.2)⟩))
+  · rw [H.dataPlaqField_stepNewData_succ h]
+  · obtain ⟨-, ⟨x, -, hx⟩, -⟩ := (ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp
+    rw [Label.stepSeq_Ω_of_ne Ω hjn.ne', ℓ.Ω_of_lt j (by omega)] at hx
+    exact absurd hx (notMem_empty x)
+
+/-- **The new data agree where the problem of the new sequence reads them** (Core, the proof of
+`thm:step-identity`; `Data.EqOnProblem`), on a support which contains the bonds with an end in
+`Ω₁`: the layer `n` has no bond with an end in `Ω_{n+1}` (`DomainSeq.layerBonds_eq_sdiff`), the
+layer `n + 1` has its bonds in `𝖼(Ω_{n+1})`, where the data are `W`, and for `n = 0` the datum `V₀`
+off the bonds of the support has no end in `Ω₁`. -/
+theorem stepNewData_eqOnProblem (hW : (ℓ.stepSeq hLR Ω).ContainsΩOneBonds W) :
+    (H.stepNewData ℓ hLR Ω V w Vo).EqOnProblem (ℓ.stepSeq hLR Ω) W
+      (H.stepNewData ℓ hLR Ω V w Vo') where
+  layer j hj b hb _ _ := by
+    rw [DomainSeq.layerBonds_eq_sdiff, mem_sdiff] at hb
+    rcases lt_trichotomy j n with hjn | rfl | hjn
+    · rw [stepNewData, stepNewData, Data.withStep_of_lt hjn, Data.withStep_of_lt hjn]
+    · rw [stepNewData, stepNewData, Data.withStep_self, Data.withStep_self]
+      exact h b (by rw [← Label.stepSeq_Ω_succ (hLR := hLR)]; exact hb.2)
+    rcases (Nat.succ_le_of_lt hjn).lt_or_eq with hjn | rfl
+    · rw [stepNewData, stepNewData, Data.withStep_of_succ_lt hjn, Data.withStep_of_succ_lt hjn]
+    have hc : (b.1, b.2) ∈ (ℓ.stepCoordinateSets hLR Ω).coarse := hb.1
+    rw [stepNewData, stepNewData, Data.withStep_succ, Data.withStep_succ, stepNewField,
+      stepNewField, GField.glue_of_mem hc, GField.glue_of_mem hc]
+  background b hb := by
+    rw [Data.background_apply, Data.background_apply]
+    obtain rfl | hn := eq_or_ne n 0
+    · rw [stepNewData, stepNewData, Data.withStep_self, Data.withStep_self]
+      refine h (b.1, b.2.cast C.cellNum_zero.symm) fun hb' ↦ hb (hW b ?_)
+      have e₁ : (C.cells 0 hk.le).centre (b.2.cast C.cellNum_zero.symm) = b.2 :=
+        Scales.centre_cells_zero_cast _ b.2
+      have e₂ : (C.cells 0 hk.le).centre (b.2.cast C.cellNum_zero.symm + unit _ b.1) =
+          b.2 + unit _ b.1 := by
+        convert Scales.centre_cells_zero_cast (S := C.toScales) (b.2 + unit _ b.1) using 2
+        exact (Site.cast_add_unit _ _ _).symm
+      rw [Scales.mem_bondsMeeting] at hb'
+      rw [show (ℓ.stepSeq hLR Ω).Ω 1 = (C.r (0 + 1) hk).unionSites Ω from Label.stepSeq_Ω_succ Ω]
+      exact hb'.imp (fun hx ↦ e₁ ▸ hx) fun hx ↦ e₂ ▸ hx
+    · rw [stepNewData, stepNewData, Data.withStep_of_lt (Nat.pos_of_ne_zero hn),
+        Data.withStep_of_lt (Nat.pos_of_ne_zero hn)]
+
+end Congr
 
 /-! ### The field `V^{(n)}_W` reads `V^{out}_n` only -/
 
@@ -156,7 +265,11 @@ theorem stepEvaluationFieldAt_congr {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k
     (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), Vo b.1 b.2 = Vo' b.1 b.2) :
     H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo =
       H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo' := by
-  sorry
+  have hP := H.stepNewData_eqOnProblem (w := w) (V := V) h (W.containsΩOneBonds hR₂)
+  rw [stepEvaluationFieldAt, stepEvaluationFieldAt, evaluationField, evaluationField,
+    stepBackgroundField, stepBackgroundField,
+    axialMinimiser_congr (H.isRegularData_stepNewData_iff h) hP,
+    SupportField.extend_congr_background hP.background]
 
 /-- **At the field `eq:step-field` the field `V^{(n)}` of a choice is `V^{(n)}_W`**: the data of
 `lem:old-tests`(ii) at the field are `stepNewData` at its average `W` and the field itself

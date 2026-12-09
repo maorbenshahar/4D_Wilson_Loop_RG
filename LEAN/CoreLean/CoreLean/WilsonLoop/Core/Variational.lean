@@ -289,6 +289,20 @@ def dataPlaqField (V : Data G S) : (j : ℕ) → j ≤ S.k → GField G (S.cellN
         (S.cells (j + 1) hj).centre (y + unit _ μ) ∈ D.Ω (j + 1) then V (j + 1) μ y
     else blockAverage G hr S.L ((V j).cast (S.L_mul_cellNum_succ (by omega)).symm) μ y
 
+variable {hr D} in
+/-- **The data on the plaquettes of a layer read its datum at the same bond**: two data which agree
+on the layers below `j` and on the layer `j` at a bond give the same datum `dataPlaqField` at the
+bond. -/
+theorem dataPlaqField_apply_congr {V V' : Data G S} {j : ℕ} (hj : j ≤ S.k)
+    (hlt : ∀ i < j, V i = V' i) {b : Fin 4 × Site (S.cellNum j)} (hb : V j b.1 b.2 = V' j b.1 b.2) :
+    dataPlaqField hr D V j hj b.1 b.2 = dataPlaqField hr D V' j hj b.1 b.2 := by
+  cases j with
+  | zero => exact hb
+  | succ i =>
+    simp only [dataPlaqField, hlt i (Nat.lt_succ_self i)]
+    split_ifs
+    exacts [hb, rfl]
+
 /-- The data are regular on `W` with the constant `ε₁` (Core, `def:regular-data` and
 `def:support`(ii)): `|V(∂p') - 1| ≤ ε₁` for the plaquettes `p'` of the data of every layer whose
 corners lie in `W`, with the averages `M(V)` on the bonds of `p'` with no end in `Ω_j`.  For
