@@ -174,6 +174,16 @@ theorem containsLayerBlocks (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S
     D.ContainsLayerBlocks W.sites :=
   containsLayerBlocks_of_mem_of_dinf_le hRM fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy
 
+/-- **A support contains the blocks of the bonds meeting a domain** (Core, the remark after
+`def:support`), for a sequence with `2L ≤ RM` and `R₂ M₁ ≥ 2`: the blocks `B^i(c₋) ∪ B^i(c₊)` of a
+bond `c` of `T^{(i)}` with an end in `Ω_j`, `1 ≤ j`, `i ≤ j`
+(`DomainSeq.bondCells_subset_of_mem_of_dinf_le`). -/
+theorem bondCells_subset_sites (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S.L ^ eM₁) {i j : ℕ}
+    (hi : i ≤ S.k) (hj : 1 ≤ j) (hij : i ≤ j) {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.bondsMeeting i hi (D.Ω j)) : S.bondCells hi b ⊆ W.sites :=
+  D.bondCells_subset_of_mem_of_dinf_le hRM (fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy)
+    hi hj hij hb
+
 /-- **The complement of a support lies at the distance `R₂ M₁ a₁` from `Ω₁`** (`def:support`):
 `|x - y|_∞ - 1 ≥ R₂ M₁ L` for `x ∉ W` and `y ∈ Ω₁`, in units of `a₀`. -/
 theorem distGE_compl : DistGE (R₂ * S.L ^ eM₁ * S.L) W.sitesᶜ (D.Ω 1) := fun x hx y hy ↦ by

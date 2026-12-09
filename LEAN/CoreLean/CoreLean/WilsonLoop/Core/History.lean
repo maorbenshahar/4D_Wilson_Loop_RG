@@ -398,6 +398,14 @@ theorem measurable_withStep :
   measurable_update'.comp
     ((measurable_update'.comp (measurable_const.prodMk measurable_fst)).prodMk measurable_snd)
 
+variable (V n) in
+/-- The data with given fields on the layers `n` and `n + 1` depend continuously on the two
+fields. -/
+theorem continuous_withStep :
+    Continuous fun p : GField G (S.cellNum n) × GField G (S.cellNum (n + 1)) ↦
+      V.withStep n p.1 p.2 :=
+  ((continuous_const (y := V)).update n continuous_fst).update (n + 1) continuous_snd
+
 end withStep
 
 variable [CompactSpace G.carrier]

@@ -160,6 +160,34 @@ theorem continuous_extend_prod :
 
 end SupportField
 
+section Extend
+
+variable {G : GaugeGroup N} {n : ℕ} [NeZero n] {D : Finset (Site n)} {X : Type*}
+  {f : X → GField G n} {g : X → SupportField G D}
+
+/-- The extension of a field on `D` by a background, both continuous in a parameter, is
+continuous in it. -/
+theorem _root_.Continuous.supportFieldExtend [TopologicalSpace X] (hf : Continuous f)
+    (hg : Continuous g) : Continuous fun x ↦ (g x).extend (f x) :=
+  SupportField.continuous_extend_prod.comp (hf.prodMk hg)
+
+/-- The extension of a field on `D` by a background, both continuous on a set, is continuous on
+it. -/
+theorem _root_.ContinuousOn.supportFieldExtend [TopologicalSpace X] {s : Set X}
+    (hf : ContinuousOn f s) (hg : ContinuousOn g s) :
+    ContinuousOn (fun x ↦ (g x).extend (f x)) s :=
+  -- The functions are given explicitly: unifying with the goal would unfold `SupportField.extend`.
+  Continuous.comp_continuousOn (g := fun p : GField G n × SupportField G D ↦ p.2.extend p.1)
+    (f := fun x ↦ (f x, g x)) SupportField.continuous_extend_prod (hf.prodMk hg)
+
+/-- The extension of a field on `D` by a background, both measurable in a parameter, is
+measurable in it. -/
+theorem _root_.Measurable.supportFieldExtend [MeasurableSpace X] (hf : Measurable f)
+    (hg : Measurable g) : Measurable fun x ↦ (g x).extend (f x) :=
+  SupportField.continuous_extend_prod.measurable.comp (hf.prodMk hg)
+
+end Extend
+
 /-! ### The graph of the problem -/
 
 section Graph
@@ -192,8 +220,7 @@ theorem isClosed_preimage_minimiserGraph {X : Type*} [TopologicalSpace X] {d : X
     with hE_def
   have hb : Continuous fun x ↦ (d x).background :=
     (GField.continuous_cast _).comp (hd 0 (Nat.zero_le _))
-  have hE : Continuous E :=
-    SupportField.continuous_extend_prod.comp ((hb.comp continuous_fst).prodMk continuous_snd)
+  have hE : Continuous E := (hb.comp continuous_fst).supportFieldExtend continuous_snd
   set K := {p : X × SupportField G W | E p ∈ layerAvgDomain hr D W}
   have hK : IsClosed K := (isClosed_layerAvgDomain hr D W).preimage hE
   have e : {p : X × SupportField G W | (d p.1, p.2) ∈ minimiserGraph hr D W hG α} =

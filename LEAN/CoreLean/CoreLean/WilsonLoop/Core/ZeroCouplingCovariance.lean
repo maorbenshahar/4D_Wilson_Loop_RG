@@ -279,7 +279,7 @@ theorem chainMinimiser_adField (hconn : IsConnected (G.carrier : Set (Matrix (Fi
   have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
       le_rfl) := P.fitsBlock_of_admitsStep h _
   exact torusMovedMinimiser_adField hconn
-    (le_trans (by omega) (MinimiserConstants.Fits.four_mul_L_le hK))
+    hK.two_mul_L_le
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₁v_pos.le w B
 
 /-- **`U_{n+1}(e^{i hB}) = (ĥ⁻¹ U_{n+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`** (Core, the proof of
@@ -299,7 +299,7 @@ theorem chainMinimiser_latticeSymm
   have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
       le_rfl) := P.fitsBlock_of_admitsStep hm _
   exact torusMovedMinimiser_latticeSymm hconn
-    (le_trans (by omega) (MinimiserConstants.Fits.four_mul_L_le hK))
+    hK.two_mul_L_le
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₁v_pos.le h B
 
 end ZeroCouplingSetting
@@ -331,7 +331,7 @@ theorem eventually_hasMeanTransports_torusUnitData_chainMinimiser (P : ZeroCoupl
       G.lieInput_of_compactSpace L).and
     (DomainSeq.hasBlockMeanTransports_stepBackground_of_le hconn P.isLogRadius
       G.lieInput_of_compactSpace L))
-  have hB₃ : 0 < P.K.B₃ := zero_lt_one.trans_le P.K.one_le_B₃
+  have hB₃ : 0 < P.K.B₃ := P.K.B₃_pos
   -- the constant of the regularity of the data
   set ε := min (P.K.a₁v / (4 * P.K.B₃)) (α / (2 * P.K.B₃))
   have hε : 0 < ε := lt_min (div_pos P.K.a₁v_pos (by positivity)) (div_pos hα (by positivity))

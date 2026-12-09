@@ -213,7 +213,7 @@ theorem exists_eventually_isRealUnitAverage_posDef_chainMinimiser :
     StepPoint.exists_isRealUnitAverage_posDef_background hconn G.lieInput_of_compactSpace L
   refine ⟨Mc, fun P hMc n m hm ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h P.isLogRadius
-  have hB₃ : 0 < P.K.B₃ := zero_lt_one.trans_le P.K.one_le_B₃
+  have hB₃ : 0 < P.K.B₃ := P.K.B₃_pos
   have hM : (0 : ℝ) < (L ^ P.e : ℕ) := by have := P.three_le_L; positivity
   -- the constant of the regularity of the data
   set ε := min (P.K.a₁v / (4 * P.K.B₃)) (a₉ / ((L ^ P.e : ℕ) * P.K.B₃))

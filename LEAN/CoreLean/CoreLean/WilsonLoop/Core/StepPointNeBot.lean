@@ -89,7 +89,7 @@ theorem exists_isStepSetting (hconn : IsConnected (G.carrier : Set (Matrix (Fin 
       _ = L ^ (K.eM₁ + 3) := (pow_add _ _ _).symm
       _ ≤ L ^ (e + 3) := Nat.pow_le_pow_right hL0 (by omega)
   have hmo := hK D hfit (by change K.eM₁ ≤ e + 3 + 1; omega) (DomainSeq.Support.univ D _ _ _)
-  have hB₀ : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
+  have hB₀ : 0 < K.B₃ := K.B₃_pos
   set a₁ := min K.a₁v (α / (2 * K.B₃))
   have ha₁ : 0 < a₁ := lt_min K.a₁v_pos (by positivity)
   let p : StepPoint G :=

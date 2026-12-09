@@ -198,15 +198,22 @@ theorem measurable_stepZeta (hκ : 0 < H.κs) {n : ℕ} (ℓ : Label C n) (hk : 
       H.stepZeta ℓ hk g Ω p.1 p.2 :=
   H.measurable_stepZeta ℓ hk g Ω hκ fun c ↦ hS.measurable_cubeMinimiser hk c
 
+/-- **The hypotheses of `thm:minimiser` hold on the supports of the sequences of the labels**, at
+the numbers of the tests (`IsMinimalOrbit.minimiserHyp`): the sequences of the labels fit `K`
+(`MinimiserSetting.fits`). -/
+theorem minimiserHyp {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM C.eM_le_mT R)
+    {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
+    D.MinimiserHyp H.cubeTest.hr W.sites H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ := by
+  rw [hS.cubeTest_eq]
+  exact hS.isMinimalOrbit.minimiserHyp (hS.fits (Nat.pos_of_ne_zero (NeZero.ne R)) D) W
+
 /-- **The minimiser on a support of a sequence of a label is a Borel function of the data**, at
-the numbers of the tests: the sequences of the labels fit `K` (`MinimiserSetting.fits`). -/
+the numbers of the tests (`MinimiserSetting.minimiserHyp`). -/
 theorem measurable_axialMinimiser {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM C.eM_le_mT R)
     {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
     Measurable (axialMinimiser H.cubeTest.hr D W.sites H.cubeTest.hG H.𝔱 H.cubeTest.a₀v
-      H.cubeTest.a₁v) := by
-  rw [hS.cubeTest_eq]
-  exact hS.isMinimalOrbit.measurable_axialMinimiser hS.isConnected
-    (hS.fits (Nat.pos_of_ne_zero (NeZero.ne R)) D) W H.𝔱
+      H.cubeTest.a₁v) :=
+  (hS.minimiserHyp D W).measurable_axialMinimiser G.isClosed_mats hS.isConnected H.𝔱
 
 /-- **The field `V^{(n)} = M^n(U_{n+1})` of a sequence of a label is a Borel function of the data**
 (`measurable_evaluationField`), at the numbers of the tests, on a support for the numbers of `K`. -/
@@ -215,6 +222,54 @@ theorem measurable_evaluationField {R : ℕ} [NeZero R] (D : DomainSeq C.toScale
     Measurable (evaluationField H.cubeTest.hr D W.sites H.cubeTest.hG H.𝔱 H.cubeTest.a₀v
       H.cubeTest.a₁v n hn) :=
   WilsonLoop.measurable_evaluationField n hn (hS.measurable_axialMinimiser D W)
+
+/-- **The minimiser for regular data is regular and has the data** (Core, `thm:minimiser`(i)), at
+the numbers of the tests: on a support of a sequence of a label, for data regular with a constant
+`ε₁ ≤ a^v_1`, the minimiser lies in `𝔘_W(B_3 ε₁)` (`ε₁` replaced by `0` if negative) and in
+`𝔙_W` of the data. -/
+theorem axialMinimiser_mem {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM C.eM_le_mT R)
+    {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) (𝔱 : TransportRule G C.toScales)
+    {V : Data G C.toScales} {ε₁ : ℝ} (hε₁ : ε₁ ≤ H.cubeTest.a₁v)
+    (hV : IsRegularData H.cubeTest.hr D W.sites V ε₁) :
+    axialMinimiser H.cubeTest.hr D W.sites H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v V ∈
+      regularFields D W.sites H.cubeTest.hG (K.B₃ * max ε₁ 0) ∩
+        fieldsWithData H.cubeTest.hr D W.sites V := by
+  have hM := hS.minimiserHyp D W
+  have hε₁' : max ε₁ 0 ≤ H.cubeTest.a₁v := max_le hε₁ hM.a₁v_nonneg
+  exact ⟨axialMinimiser_mem_regularFields G.isClosed_mats hS.isConnected hM.two_mul_L_le
+      hM.containsLayerBlocks hM.containsΩOneBonds hM.minimalOrbit (le_max_right _ _) hε₁'
+      (hV.mono (le_max_left _ _)),
+    (isMinimal_axialMinimiser G.isClosed_mats hS.isConnected hM.two_mul_L_le
+      hM.containsLayerBlocks hM.containsΩOneBonds hM.minimalOrbit hM.a₁v_nonneg
+      ((hV.mono (le_max_left _ _)).mono hε₁')).1.2⟩
+
+/-- The radius `r_G` of the tests is the radius `r` of `K`. -/
+theorem r_eq : H.cubeTest.r = r := by rw [hS.cubeTest_eq]; rfl
+
+/-- The number `a^v_0` of the tests is that of `K`. -/
+theorem a₀v_eq : H.cubeTest.a₀v = K.a₀v := by rw [hS.cubeTest_eq]; rfl
+
+/-- The number `a^v_1` of the tests is that of `K`. -/
+theorem a₁v_eq : H.cubeTest.a₁v = K.a₁v := by rw [hS.cubeTest_eq]; rfl
+
+/-- The regularity of data with the radius of the tests is that with the radius `r` of `K`. -/
+theorem isRegularData_iff {R : ℕ} (D : DomainSeq C.toScales C.eM C.eM_le_mT R)
+    (W : Finset (Site C.size)) (V : Data G C.toScales) (ε : ℝ) :
+    IsRegularData H.cubeTest.hr D W V ε ↔ IsRegularData hr D W V ε := by
+  rw [hS.cubeTest_eq]; rfl
+
+/-- **The minimiser at the numbers of the tests is the minimiser at the numbers of `K`.** -/
+theorem axialMinimiser_eq {R : ℕ} (D : DomainSeq C.toScales C.eM C.eM_le_mT R)
+    (W : Finset (Site C.size)) (𝔱 : TransportRule G C.toScales) :
+    axialMinimiser H.cubeTest.hr D W H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v =
+      axialMinimiser hr D W hG 𝔱 K.a₀v K.a₁v := by
+  rw [hS.cubeTest_eq]; rfl
+
+/-- The mean transports at the radius and the Lie input of the tests are those of `K`. -/
+theorem mean_eq :
+    TransportRule.mean C.toScales H.cubeTest.hr H.cubeTest.hG =
+      TransportRule.mean C.toScales hr hG := by
+  rw [hS.cubeTest_eq]; rfl
 
 end MinimiserSetting
 

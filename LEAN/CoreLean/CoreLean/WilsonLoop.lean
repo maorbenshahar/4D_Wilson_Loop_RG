@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.AxialTree
+import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageLocality
 import CoreLean.WilsonLoop.Core.BlockAverageNearOne
@@ -116,6 +117,7 @@ import CoreLean.WilsonLoop.Core.MeanChainsRegular
 import CoreLean.WilsonLoop.Core.MeanDomain
 import CoreLean.WilsonLoop.Core.MeanTransport
 import CoreLean.WilsonLoop.Core.MeanTransportBridge
+import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.MinimalSequence
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge

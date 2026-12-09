@@ -350,7 +350,7 @@ abbrev chainFunction (n m : ℕ) :
 
 /-- `2 B₃ a^v_1 > 0`. -/
 theorem two_mul_B₃_mul_a₁v_pos : 0 < 2 * P.K.B₃ * P.K.a₁v :=
-  mul_pos (mul_pos two_pos (zero_lt_one.trans_le P.K.one_le_B₃)) P.K.a₁v_pos
+  mul_pos (mul_pos two_pos P.K.B₃_pos) P.K.a₁v_pos
 
 /-- **The sequences of domains of a torus of the chain fit the numbers of `thm:minimiser`** of
 the setting (`DomainSeq.FitsBlock`, `MinimiserConstants.Fits`) when the torus admits the step:
@@ -413,7 +413,7 @@ theorem regime_neBot (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin 
   obtain ⟨r, hr⟩ := G.exists_isLogRadius
   obtain ⟨K, -, -, -, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace hconn h3 0 0
     (fun _ _ ↦ 1) fun _ _ ↦ one_pos
-  have hB : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
+  have hB : 0 < K.B₃ := K.B₃_pos
   set a := min K.a₁v (i.1 / (2 * K.B₃))
   have ha : a ≤ K.a₁v := min_le_left _ _
   have hBa : K.B₃ * a ≤ K.B₃ * K.a₁v := mul_le_mul_of_nonneg_left ha hB.le
@@ -443,7 +443,7 @@ theorem chainMinimiser_zero (hconn : IsConnected (G.carrier : Set (Matrix (Fin N
   have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
       le_rfl) := P.fitsBlock_of_admitsStep h _
   exact torusMovedMinimiser_zero _ _ _ _ _ _ _ _ _ _ hconn
-    (le_trans (by omega) (MinimiserConstants.Fits.four_mul_L_le hK))
+    hK.two_mul_L_le
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₀v_pos.le P.K.a₁v_pos.le
 
 end ZeroCouplingSetting

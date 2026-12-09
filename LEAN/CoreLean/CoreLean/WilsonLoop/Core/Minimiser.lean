@@ -201,6 +201,12 @@ theorem R₂_pos : 0 < K.R₂ := by
   have := K.one_lt_L
   omega
 
+/-- `B₃ > 0`, since `B₃ ≥ 1`. -/
+theorem B₃_pos : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
+
+/-- `B₃ ≥ 0`, since `B₃ ≥ 1`. -/
+theorem B₃_nonneg : 0 ≤ K.B₃ := K.B₃_pos.le
+
 /-- **The numbers of the plaquette tests at the numbers `K` of `thm:minimiser`** (Core,
 `def:cube-minimiser`, `sec:free-data`): the log radius `r`, the Lie input, the exponent `eMc` of the
 block size `M_c` of the minimal sequences, and the numbers `M₁`, `a^v_0`, `a^v_1` of `K`. -/
@@ -284,6 +290,10 @@ theorem Fits.two_le_R₂_mul (h : K.Fits D) : 2 ≤ K.R₂ * S.L ^ K.eM₁ :=
 because `R ≥ R₂ ≥ R₁`). -/
 theorem Fits.four_mul_L_le (h : K.Fits D) : 4 * S.L ≤ R * S.L ^ e :=
   DomainSeq.FitsBlock.four_mul_L_le h (by have := K.twentyOne_mul_le_R₂; omega)
+
+/-- `RM ≥ 2L` for the sequences of the theorem (`Fits.four_mul_L_le`). -/
+theorem Fits.two_mul_L_le (h : K.Fits D) : 2 * S.L ≤ R * S.L ^ e :=
+  le_trans (by omega) h.four_mul_L_le
 
 /-- `a^v_0 ≤ c₂` in the units of the sequence. -/
 theorem Fits.a₀v_le_regAvgSmallConst (h : K.Fits D) : K.a₀v ≤ regAvgSmallConst G r S.L :=
@@ -607,7 +617,7 @@ theorem B₃_mul_lt_a₀v {ε₁ : ℝ} (hε₁ : ε₁ ≤ K.a₁v) : K.B₃ * 
 /-- `B₃ ε₁ ≤ criticalMarginConst G L` for `ε₁ ≤ a^v_1`. -/
 theorem B₃_mul_le_criticalMarginConst {ε₁ : ℝ} (hε₁ : ε₁ ≤ K.a₁v) :
     K.B₃ * ε₁ ≤ criticalMarginConst G L :=
-  (mul_le_mul_of_nonneg_left hε₁ (zero_le_one.trans K.one_le_B₃)).trans
+  (mul_le_mul_of_nonneg_left hε₁ K.B₃_nonneg).trans
     K.B₃_mul_a₁v_le_criticalMarginConst
 
 /-- **A minimal field in `𝔘_W(B₃ ε₁)` is critical** (the remark after `thm:minimiser`, with
@@ -666,7 +676,7 @@ theorem IsCriticalOrbit.supported_iff_mem_orbit (h : K.IsCriticalOrbit hr hG)
     {U : SupportField G W.sites} (hmin : IsMinimal hr D W.sites hG K.a₀v V U)
     (hU : U ∈ regularFields D W.sites hG (K.B₃ * ε₁)) (U' : SupportField G W.sites) :
     IsSupportedCritical D W.sites hG K.a₀v V U' ↔ U' ∈ MulAction.orbit (D.detGauges G) U := by
-  have hRM₂ : 2 * S.L ≤ R * S.L ^ e := le_trans (by omega) hK.four_mul_L_le
+  have hRM₂ : 2 * S.L ≤ R * S.L ^ e := hK.two_mul_L_le
   rw [← isCritical_iff_supported hRM₂ (W.supportCollar hK.two_le_R₂_mul) K.a₀v_pos.le
     hK.a₀v_le_regAvgSmallConst]
   exact h.isCritical_iff_mem_orbit hconn hK W hε₁₀ hε₁ hV hmin hU U'

@@ -759,6 +759,11 @@ theorem stepSeq_Ω_of_ne (Ω : ℓ.newRegions hk) {j : ℕ} (hj : j ≠ ord + 1)
     (ℓ.stepSeq hLR Ω).Ω j = ℓ.Ω j :=
   Function.update_of_ne hj ..
 
+/-- The sequence of a step has no domain of the order `ord + 2`. -/
+@[simp]
+theorem stepSeq_Ω_add_two (Ω : ℓ.newRegions hk) : (ℓ.stepSeq hLR Ω).Ω (ord + 2) = ∅ := by
+  rw [stepSeq_Ω_of_ne Ω (by omega), ℓ.Ω_of_lt _ (by omega)]
+
 /-- **The sequence of the label of a step is the sequence of its region.** -/
 theorem toDomainSeq_step (σ : ℓ.StepChoice hk) :
     (ℓ.step σ hLR).toDomainSeq = ℓ.stepSeq hLR σ.region :=

@@ -434,9 +434,10 @@ variable (D P Y n hn) in
 theorem measurable_localisedField :
     Measurable fun p : GField G (S.cellNum (n + 1)) × GField G (S.cellNum n) ↦
       D.localisedField P Y n hn p.1 p.2 :=
-  (measurable_fieldAverage S P.hr n _).comp (SupportField.continuous_extend_prod.measurable.comp
-    ((Data.continuous_background.measurable.comp (measurable_boundaryData D P n hn)).prodMk
-      (measurable_localisedMinimiser D P Y n hn)))
+  (measurable_fieldAverage S P.hr n _).comp
+    ((Data.continuous_background.measurable.comp
+      (measurable_boundaryData D P n hn)).supportFieldExtend
+        (measurable_localisedMinimiser D P Y n hn))
 
 variable (D P n) in
 /-- The transport `τ_x(𝐔)` is a Borel function of the configuration `𝐔` (`measurable_chainStep`). -/

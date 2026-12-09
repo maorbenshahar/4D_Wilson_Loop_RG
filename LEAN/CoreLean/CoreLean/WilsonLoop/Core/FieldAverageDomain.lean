@@ -150,6 +150,21 @@ theorem Scales.centre_natCast_val_mem_of_blockIdx {W : Finset (Site S.size)} {j 
   rw [S.cubeOf_centre_natCast_val hik w]
   exact (funext hw).trans (CubeGrid.cubeOf_centre (g := S.cells (i + 1) hik) y).symm
 
+/-- **The sites of `T^{(i)}` of the two blocks of a bond of `T^{(i+1)}` have their centres in the
+blocks of the bond**: a site of the two blocks `B(c₋) ∪ B(c₊)` of a bond `c` of `T^{(i+1)}`, read on
+the lattice `L (ℓ_𝕋/a_{i+1})`, is a site of `T^{(i)}` whose centre lies in the blocks
+`B^{i+1}(c₋) ∪ B^{i+1}(c₊)` of order `i + 1` (`Scales.bondCells`): the cells of the scales are
+nested (`Scales.cubeOf_centre_natCast_val`). -/
+theorem Scales.centre_natCast_val_mem_bondCells {i : ℕ} (hi : i + 1 ≤ S.k) {μ : Fin 4}
+    {y : Site (S.cellNum (i + 1))} {w : Site (S.L * S.cellNum (i + 1))}
+    (hw : blockPair S.L μ y w) :
+    (S.cells i (by omega)).centre (fun σ ↦ ((w σ).val : ZMod (S.cellNum i))) ∈
+      S.bondCells hi (μ, y) := by
+  rw [Scales.mem_bondCells, S.cubeOf_centre_natCast_val hi w]
+  rcases blockIdx_of_blockPair S.odd_L hw with h | h
+  · exact Or.inl (funext h)
+  · exact Or.inr (funext h)
+
 /-- If `W` is a union of cells of `T^{(j)}` and both ends of a bond of `T^{(i+1)}`, `i + 1 ≤ j`,
 are centres in `W`, then the sites of `T^{(i)}` of the two blocks of the bond are centres in
 `W`. -/

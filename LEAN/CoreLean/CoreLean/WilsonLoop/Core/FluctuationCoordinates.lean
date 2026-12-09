@@ -26,7 +26,8 @@ file defines the coordinates and proves parts (i) and (ii) of the theorem; the J
   (`eq:fluctuation-coordinates`).
 * `CoreLean.WilsonLoop.coarseAverage`: the averages on `𝖼'` of a gauge field.
 * `CoreLean.WilsonLoop.IsReferenceFamily`: the hypotheses of `thm:fluctuation-coordinates` on the
-  family `W ↦ V^ref_W`.
+  family `W ↦ V^ref_W`; `IsReferenceFamily.glue_restrict` builds one from a family read on `𝖻'`
+  and completed by the fixed field.
 
 ## Main statements
 
@@ -76,10 +77,11 @@ file defines the coordinates and proves parts (i) and (ii) of the theorem; the J
   proofs here hold on every lattice `L m` with `m ≥ 3` and for the fields with values in `G`.
 * **Lattice size.**  As in `Core/CoordinateSetting.lean`, the block lattice has at least three
   points per side.
-* **Not stated.**  The paragraph "the case of a step" of the proof of
-  `thm:fluctuation-coordinates` (`V^ref_W = V^{(n)}_W` is a reference family) needs the minimiser
-  in the axial gauge of `thm:background-field` as a function of `W` and
-  `prop:unit-linearising`(iv), neither of which is formalised yet.
+* **The case of a step.**  The paragraph "the case of a step" of the proof of
+  `thm:fluctuation-coordinates` (`V^ref_W = V^{(n)}_W` is a reference family) is
+  `HistoryTests.exists_isStepReferenceFamily` in `Core/StepReferenceFamily.lean`; the reference
+  field there is glued from `V^{(n)}_W` and the fixed field, a reference family by
+  `IsReferenceFamily.glue_restrict` of this file.
 
 ## References
 
@@ -333,6 +335,54 @@ on `𝖼'`. -/
 def coarseAverage (V : GField G (L * m)) : S.coarse → G.carrier :=
   fun c ↦ blockAverage G hr L V c.1.1 c.1.2
 
+variable {S} in
+omit [CompactSpace G.carrier] in
+/-- **A field completed by the fixed field off `𝖻'`, on the two blocks of `c ∈ 𝖼'`**: a gauge field
+`X` which equals the fixed field `F` on `𝖿'`, with its values off `𝖻'` replaced by those of `F`, is
+`X` on the bonds of the two blocks of every `c ∈ 𝖼'`, which lie in `𝖻' ∪ 𝖿'`
+(`CoordinateSets.mem_fine_or_mem_fixedBonds`). -/
+theorem CoordinateSets.glue_restrict_apply_of_mem_bondsIn {F X : GField G (L * m)}
+    (hX : ∀ b ∈ S.fixedBonds, X b.1 b.2 = F b.1 b.2) {c : Fin 4 × Site m} (hc : c ∈ S.coarse)
+    {b : Fin 4 × Site (L * m)} (hb : b ∈ Form1.bondsIn (blockPair L c.1 c.2)) :
+    GField.glue S.fine (GField.restrict S.fine X) F b.1 b.2 = X b.1 b.2 := by
+  rcases S.mem_fine_or_mem_fixedBonds hc hb with h | h
+  · rw [GField.glue_of_mem h, GField.restrict_apply]
+  · rw [GField.glue_of_notMem h.1, hX b h]
+
+variable {S} in
+omit [CompactSpace G.carrier] in
+/-- **A setting of the coordinates, completed by the fixed field off `𝖻'`, is a setting**: the
+coordinates read the reference field on the bonds of the two blocks of the bonds of `𝖼'` only
+(`IsNearTrivialWith.congr_config`), where the completed field is the field
+(`CoordinateSets.glue_restrict_apply_of_mem_bondsIn`). -/
+theorem IsCoordinateSetting.glue_restrict {F X : GField G (L * m)}
+    (hX : IsCoordinateSetting G r S F.toConfig X.toConfig) :
+    IsCoordinateSetting G r S F.toConfig
+      (GField.glue S.fine (GField.restrict S.fine X) F).toConfig where
+  fixed_mem := hX.fixed_mem
+  eq_fixed b hb := by simp only [GField.toConfig, GField.glue_of_notMem hb.1]
+  near c hc := by
+    obtain ⟨u, A, h⟩ := hX.near c hc
+    refine ⟨u, A, h.congr_config fun σ w hw hw' ↦ ?_⟩
+    simp only [GField.toConfig]
+    rw [CoordinateSets.glue_restrict_apply_of_mem_bondsIn (b := (σ, w))
+      (fun b hb ↦ Subtype.ext (hX.eq_fixed b hb)) hc ⟨hw, hw'⟩]
+
+variable {hr S} in
+/-- **The averages on `𝖼'` of a field completed by the fixed field off `𝖻'`** are those of the
+field, if it equals the fixed field on `𝖿'`: the average at `c` reads the bonds of the two blocks
+of `c` (`lem:average`(ii), `Config.blockAverage_congr`), for an odd `L` and `m ≥ 2`. -/
+theorem coarseAverage_glue_restrict (hL : Odd L) (hm : 2 ≤ m) {F X : GField G (L * m)}
+    (hX : ∀ b ∈ S.fixedBonds, X b.1 b.2 = F b.1 b.2) :
+    coarseAverage hr S (GField.glue S.fine (GField.restrict S.fine X) F) =
+      coarseAverage hr S X := by
+  funext c
+  refine Subtype.ext ?_
+  simp only [coarseAverage, coe_blockAverage_apply]
+  exact Config.blockAverage_congr hL hm fun σ w hw hw' ↦ by
+    simp only [GField.toConfig]
+    rw [CoordinateSets.glue_restrict_apply_of_mem_bondsIn (b := (σ, w)) hX c.2 ⟨hw, hw'⟩]
+
 /-- **The hypotheses of `thm:fluctuation-coordinates` on the reference fields**: `𝒲` is a Borel
 set of gauge fields on `𝖼'`, and for `W ∈ 𝒲` the gauge field `V^ref_W = Vref W` depends
 continuously on `W`, forms with the sets `S` and the fixed field `F` a setting of the coordinates
@@ -350,6 +400,33 @@ structure IsReferenceFamily (F : GField G (L * m)) (𝒲 : Set (S.coarse → G.c
 
 variable {hr S} {F : GField G (L * m)} {𝒲 : Set (S.coarse → G.carrier)}
   {Vref : (S.coarse → G.carrier) → GField G (L * m)} {a₈ : ℝ}
+
+/-- **A reference family on a Borel subset of `𝒲`**: the Core's `𝒲` is any Borel set of fields
+`W` with the hypotheses of `thm:fluctuation-coordinates`. -/
+theorem IsReferenceFamily.mono (h : IsReferenceFamily hr S F 𝒲 Vref)
+    {𝒲' : Set (S.coarse → G.carrier)} (h𝒲' : MeasurableSet 𝒲') (hsub : 𝒲' ⊆ 𝒲) :
+    IsReferenceFamily hr S F 𝒲' Vref :=
+  ⟨h𝒲', h.continuousOn.mono hsub, fun W hW ↦ h.isCoordinateSetting W (hsub hW),
+    fun W hW ↦ h.coarseAverage_eq W (hsub hW)⟩
+
+/-- **A family completed by the fixed field off `𝖻'` is a reference family** (Core,
+`thm:fluctuation-coordinates`: `V^ref_W` is a gauge field on `𝖻' ∪ 𝖿'`): if `𝒲` is a Borel set,
+the values of `Vref W` on `𝖻'` depend continuously on `W ∈ 𝒲`, and `Vref W` forms a setting of the
+coordinates with the fixed field and has the averages `W` on `𝖼'`, then `Vref W` on `𝖻'`, completed
+by the fixed field `F` on the other bonds, is a reference family
+(`IsCoordinateSetting.glue_restrict`, `coarseAverage_glue_restrict`), for an odd `L` and
+`m ≥ 2`. -/
+theorem IsReferenceFamily.glue_restrict (hL : Odd L) (hm : 2 ≤ m) (h𝒲 : MeasurableSet 𝒲)
+    (hcont : ContinuousOn (fun W ↦ GField.restrict S.fine (Vref W)) 𝒲)
+    (hset : ∀ W ∈ 𝒲, IsCoordinateSetting G r S F.toConfig (Vref W).toConfig)
+    (havg : ∀ W ∈ 𝒲, coarseAverage hr S (Vref W) = W) :
+    IsReferenceFamily hr S F 𝒲 fun W ↦ GField.glue S.fine (GField.restrict S.fine (Vref W)) F where
+  measurableSet := h𝒲
+  continuousOn := (GField.continuous_glue_left _ F).comp_continuousOn hcont
+  isCoordinateSetting W hW := (hset W hW).glue_restrict
+  coarseAverage_eq W hW := by
+    rw [coarseAverage_glue_restrict hL hm fun b hb ↦ Subtype.ext ((hset W hW).eq_fixed b hb),
+      havg W hW]
 
 omit [CompactSpace G.carrier] in
 /-- **`e^{iX} V^ref` completed by the fixed field, on the two blocks of `c ∈ 𝖼'`** (Core, the proof

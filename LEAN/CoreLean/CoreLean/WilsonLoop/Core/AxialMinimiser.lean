@@ -395,8 +395,7 @@ theorem measurableSet_isMinimal_isAxialGaugeOn (𝔱 : TransportRule G S) {α : 
     (SetRel.lowerSemicontinuous_fiberInf (isClosed_minimiserGraph hr D W hG α)
       hA.lowerSemicontinuous).measurable
   have hE : Continuous fun p : Data G S × SupportField G W ↦ p.2.extend p.1.background :=
-    SupportField.continuous_extend_prod.comp
-      ((Data.continuous_background.comp continuous_fst).prodMk continuous_snd)
+    (Data.continuous_background.comp continuous_fst).supportFieldExtend continuous_snd
   have e : {p : Data G S × SupportField G W |
       IsMinimal hr D W hG α p.1 p.2 ∧ D.IsAxialGaugeOn W 𝔱 hr p.1 p.2} =
       (minimiserGraph hr D W hG α ∩ {p | (p.2.action : EReal) ≤
