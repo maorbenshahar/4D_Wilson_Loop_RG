@@ -20,21 +20,25 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 
 * `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.boundaryParams`: the numbers of the boundary
   field in the setting of `thm:minimiser`, which are those of the tests.
-* `CoreLean.WilsonLoop.HistoryTests.stepFluctFactor`: the factors of the integrand over `A` other
-  than the tests of the fluctuation and of the deviation: the function `F` of
-  `eq:boundary-change-identity`.
 * `CoreLean.WilsonLoop.HistoryTests.StepIdentitySetting.support`,
   `StepIdentitySetting.toBoundaryChangeStep`: the support of the sequence of a choice, and the step
   of `prop:boundary-change` at a choice and a field `V_n`.
+* `HistoryTests.StepIdentitySetting.fibreField`: the field `eq:step-field` at `A = 0`, the
+  reference field of the fibre of `(V^{out}_n, W)`.
+* `HistoryTests.StepIdentitySetting.fluctFactor`: the factor `stepFluctFactor` (`StepIdentity.lean`)
+  in the setting: the function `F` of `eq:boundary-change-identity`.
 
 ## Main statements
 
 * `HistoryTests.stepAverage_stepField`: `M(V_n) = (W, M(V^{out}_n))` at the field `eq:step-field`.
 * `HistoryTests.stepEvaluationFieldAt_congr`: `V^{(n)}_W` reads `V^{out}_n` only (`sorry`).
+* `HistoryTests.stepEvaluationField_stepField`: the field `V^{(n)}` of the step at the field
+  `eq:step-field` is `V^{(n)}_W`.
 * `HistoryTests.stepField_isStepField`: the field `eq:step-field` has the properties of
   `HistoryTests.IsStepField` at the reference field of the fibre.
 * `HistoryTests.StepIdentitySetting.integral_fluctIntegrand_eq`: the integral over `A` of a term
-  of `eq:step-identity` is the right side of `eq:boundary-change-identity`.
+  of `eq:step-identity` is the right side of `eq:boundary-change-identity`;
+  `StepIdentitySetting.integrand_eq_changeIntegral` is the same under the outer factors.
 
 ## Implementation notes
 
@@ -45,11 +49,14 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   (`stepEvaluationField_stepField`).
 * **The regularity at the reference field.**  The hypotheses of the proposition
   (`BoundaryChangeHyp`) include those of `lem:old-tests`(ii) at this field
-  (`OldTestsRegular`), which read `V_n` on all of `Ω_n`, `𝖻(Ω_{n+1})` included.  The regularity
-  which `thm:step-identity` assumes (at the fields where `χ_n Φ ≠ 0`) does not give it at the
-  reference field of the fibre, and neither does the indicator `1_reg` of `def:step-operation`,
-  which reads `V^{out}_n` only.  The composition therefore takes it as a hypothesis at each
-  `(Ω_{n+1}, 𝖱, V^{out}_n, W)`; ledger #646 (tentative).
+  (`OldTestsRegular`), which read `V_n` on all of `Ω_n`, `𝖻(Ω_{n+1})` included, as the statement
+  of the lemma does.  The Core's proofs read less: of the regularity of the old data they use only
+  that of the layers below `n` and of the layer `n` of the new sequence, which `1_reg` gives (the
+  Core says so in the proof of `lem:step-term`); in the fibre of `(V^{out}_n, W)` this is
+  `W ∈ 𝒲`.  Nothing supplies the stronger hypothesis at the reference field, so the composition
+  takes it at each `(Ω_{n+1}, 𝖱, V^{out}_n, W)`.  This is our hypothesis, stronger than the Core's
+  argument needs (a debt, ledger #664): it goes once `lem:old-tests`(ii), (iii) are stated with
+  the regularity which their proofs use.
 
 ## References
 

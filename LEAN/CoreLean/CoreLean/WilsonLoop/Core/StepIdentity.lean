@@ -70,7 +70,10 @@ the subject of the files which follow.
   `prop:regular-averages`(ii) and `lem:moved-transports`(iii) are proved here; the Core's
   condition implies it, since `ϱ_G ≤ 1/32`.  The hypothesis on the regularity of the data is the
   Core's (`OldTestsRegular` at every choice of the step, which reads the choice through its region
-  only); ledger: tentative gap in the Core's proof at the passage to `χ'_n(S_{n+1})`.
+  only).  At the passage to `χ'_n(S_{n+1})` the Core applies `lem:old-tests`(iii) where that
+  regularity may fail; its proof uses only the regularity of the layers below `n` and of the layer
+  `n` of the new sequence, which the step's `W ∈ 𝒲` gives (the Core says so in the proof of
+  `lem:step-term`), so the passage is expected to hold as written (ledger #646, check).
 
 ## References
 
