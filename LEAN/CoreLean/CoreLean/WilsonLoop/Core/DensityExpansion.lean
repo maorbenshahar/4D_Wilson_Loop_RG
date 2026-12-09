@@ -133,10 +133,8 @@ density of the order `0` (Core, `thm:inductive`). -/
 theorem isLocalOn_ofWithDensity_haarField [NeZero m] {f : GField G m → ℝ≥0} (hf : Measurable f)
     (B : Finset (Fin 4 × Site m)) :
     (ofWithDensity (haarField G m) f hf).IsLocalOn B := by
-  refine ⟨_, inferInstance, _, inferInstance, GField.splitEquiv B,
-    fun w ↦ (GField.splitEquiv B).symm (fun _ ↦ 1, w), GField.measurePreserving_splitEquiv G B,
-    (GField.splitEquiv B).symm.measurable.comp (measurable_const.prodMk measurable_id),
-    fun x ↦ ?_⟩
+  refine ⟨_, inferInstance, _, inferInstance, GField.splitEquiv B, GField.extendOne B,
+    GField.measurePreserving_splitEquiv G B, GField.measurable_extendOne B, fun x ↦ ?_⟩
   have key : ∀ V : GField G m,
       V = GField.glue B (GField.restrict B V) (GField.glue B (fun _ ↦ 1) V) := fun V ↦ by
     rw [GField.glue_congr_right _ fun μ y h ↦ GField.glue_of_notMem h, GField.glue_restrict]

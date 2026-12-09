@@ -524,8 +524,14 @@ theorem integral_rPrimeGauge [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P 
     (hfA : ∀ u ∈ GaugeTransform.trivialOff (K := G.carrier) (n := C.cellNum n)
       (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n))), ∀ W,
         f (u • W) = f W) :
-    ∫ W, f W ∂ℓ.rPrimeGauge P X 𝔫 s τ = ∫ W, f W ∂ℓ.rPrime P X 𝔫 s τ :=
-  GField.integral_resample_prod_map_smul (ℓ.boxMeanKernel P X 𝔫 s H) τ (ℓ.boxGaugeHaar P X G)
+    ∫ W, f W ∂ℓ.rPrimeGauge P X 𝔫 s τ = ∫ W, f W ∂ℓ.rPrime P X 𝔫 s τ := by
+  have : ℓ.boxMeanGauge P X 𝔫 s =
+      ⇑((ℓ.boxMeanKernel P X 𝔫 s H).smulAverage (ℓ.boxGaugeHaar P X G)) := by
+    funext V
+    rw [Kernel.smulAverage_apply, boxMeanKernel_apply]
+    rfl
+  rw [rPrimeGauge, this]
+  exact GField.integral_resample_smulAverage (ℓ.boxMeanKernel P X 𝔫 s H) τ (ℓ.boxGaugeHaar P X G)
     ae_boxGaugeHaar_mem_trivialOff containsBondsAt_treatedBoxBonds hf hfA
 
 end Normalisation

@@ -22,7 +22,9 @@ of the terms of a density, which act as the identity on the block field near the
 * `CoreLean.WilsonLoop.GField.glue B v w`: the field equal to `v` on `B` and to `w` elsewhere.
 * `CoreLean.WilsonLoop.GField.splitEquiv B`: the measurable equivalence between the gauge fields
   and the pairs (field on `B`, field on the complement of `B`), Mathlib's
-  `MeasurableEquiv.piEquivPiSubtypeProd` after uncurrying.
+  `MeasurableEquiv.piEquivPiSubtypeProd` after uncurrying; `GField.restrictCompl B V`, its second
+  component, the values of `V` off `B` (the Core's `V^out`), and `GField.extendOne B w`, the field
+  equal to `1` on `B` and to `w` off `B`.
 * `CoreLean.WilsonLoop.GField.extensions B V`: the fields which agree with `V` off `B`, the
   extensions of the outer field `V` into `B` (Core, `prop:free-data`).
 * `CoreLean.WilsonLoop.GField.ContainsBondsAt B A`: every bond with an end in the set `A` of sites
@@ -33,9 +35,14 @@ of the terms of a density, which act as the identity on the block field near the
 ## Main results
 
 * `GField.restrict_glue`, `GField.glue_restrict`: restriction and gluing are inverse.
-* `GField.glue_eq_splitEquiv_symm`: gluing is the inverse of the splitting.
-* `GField.measurable_glue`, `GField.measurable_restrict`, `GField.continuous_glue`,
-  `GField.continuous_restrict`.
+* `GField.glue_eq_splitEquiv_symm`: gluing is the inverse of the splitting;
+  `GField.splitEquiv_apply`: the splitting is the pair of the restrictions to `B` and off `B`;
+  `GField.glue_one_eq_extendOne_comp_restrictCompl`: gluing `1` on `B` is the extension by `1` of
+  the restriction off `B`.
+* `GField.glue_glue`: gluing twice keeps the last values on `B`.
+* `GField.measurable_glue` (with `_left`, `_right`, `_swap`), `GField.measurable_restrict`,
+  `GField.measurable_restrictCompl`, `GField.measurable_extendOne`,
+  `GField.continuous_glue`, `GField.continuous_restrict`.
 * `GField.glue_mem_extensions`, `GField.isClosed_setOf_mem_extensions`,
   `GField.smul_mem_extensions_of_mem_trivialOff`: gluing along `B` gives an extension, being an
   extension is a closed relation, and a gauge transformation which is `1` at the ends of the bonds
@@ -102,6 +109,12 @@ theorem glue_congr_right (v : B → G.carrier) {w w' : GField G m}
   by_cases hb : (μ, x) ∈ B
   · rw [glue_of_mem hb, glue_of_mem hb]
   · rw [glue_of_notMem hb, glue_of_notMem hb, h μ x hb]
+
+/-- Gluing twice along `B` keeps the last values on `B`. -/
+@[simp]
+theorem glue_glue (v v' : B → G.carrier) (V : GField G m) :
+    glue B v (glue B v' V) = glue B v V :=
+  glue_congr_right v fun _ _ h ↦ glue_of_notMem h
 
 /-! ### The bonds at a set of sites -/
 
@@ -270,16 +283,48 @@ noncomputable def splitEquiv : GField G m ≃ᵐ (B → G.carrier) × ({b // b �
   (MeasurableEquiv.curry (Fin 4) (Site m) G.carrier).symm.trans
     (MeasurableEquiv.piEquivPiSubtypeProd (fun _ ↦ G.carrier) (· ∈ B))
 
+variable (B) in
+/-- **The restriction of a gauge field to the bonds off `B`**: the field `V^out` of the Core
+(`eq:r-prime`), the second component of the splitting `splitEquiv B`. -/
+def restrictCompl (V : GField G m) : {b // b ∉ B} → G.carrier := fun b ↦ V b.1.1 b.1.2
+
+variable (B) in
+/-- **The extension by `1`** of values on the bonds off `B` to a gauge field, which is `1` on the
+bonds of `B`. -/
+noncomputable def extendOne (w : {b // b ∉ B} → G.carrier) : GField G m :=
+  (splitEquiv B).symm (1, w)
+
 theorem splitEquiv_apply (V : GField G m) :
-    splitEquiv B V = (restrict B V, fun b ↦ V b.1.1 b.1.2) := rfl
+    splitEquiv B V = (restrict B V, restrictCompl B V) := rfl
 
 /-- Gluing is the inverse of the splitting. -/
 theorem glue_eq_splitEquiv_symm (v : B → G.carrier) (w : GField G m) :
-    glue B v w = (splitEquiv B).symm (v, fun b ↦ w b.1.1 b.1.2) := rfl
+    glue B v w = (splitEquiv B).symm (v, restrictCompl B w) := rfl
+
+/-- The field glued from `1` on `B` and `V` is the extension by `1` of `V` off `B`. -/
+theorem glue_one_eq_extendOne_comp_restrictCompl :
+    glue B (1 : B → G.carrier) = extendOne B ∘ restrictCompl B (G := G) := rfl
+
+/-- The glued field has the values of the second field off `B`. -/
+@[simp]
+theorem restrictCompl_glue (v : B → G.carrier) (V : GField G m) :
+    restrictCompl B (glue B v V) = restrictCompl B V := by
+  funext b
+  exact glue_of_notMem b.2
 
 variable (B) in
 theorem measurable_restrict : Measurable (restrict B : GField G m → B → G.carrier) :=
   measurable_fst.comp (splitEquiv B).measurable
+
+variable (B) in
+theorem measurable_restrictCompl :
+    Measurable (restrictCompl B : GField G m → {b // b ∉ B} → G.carrier) :=
+  measurable_snd.comp (splitEquiv B).measurable
+
+variable (B) in
+theorem measurable_extendOne :
+    Measurable (extendOne B : ({b // b ∉ B} → G.carrier) → GField G m) :=
+  (splitEquiv B).symm.measurable.comp (measurable_const.prodMk measurable_id)
 
 variable (B) in
 /-- The gluing is measurable in the pair of fields. -/
@@ -289,6 +334,20 @@ theorem measurable_glue :
   refine (splitEquiv B).symm.measurable.comp (measurable_fst.prodMk ?_)
   exact Measurable.of_eval fun b : {b // b ∉ B} ↦ (measurable_pi_apply b.1.2).comp
     ((measurable_pi_apply b.1.1).comp measurable_snd)
+
+/-- The gluing is measurable in the values on `B`. -/
+theorem measurable_glue_left (V : GField G m) : Measurable fun v : B → G.carrier ↦ glue B v V :=
+  (measurable_glue B).comp (measurable_id.prodMk measurable_const)
+
+/-- The gluing is measurable in the second field. -/
+theorem measurable_glue_right (v : B → G.carrier) : Measurable fun V : GField G m ↦ glue B v V :=
+  (measurable_glue B).comp (measurable_const.prodMk measurable_id)
+
+/-- The gluing is measurable in the pair (field, values on `B`), the order of the resampling
+(`GField.resampleKernel`). -/
+theorem measurable_glue_swap :
+    Measurable fun p : GField G m × (B → G.carrier) ↦ glue B p.2 p.1 :=
+  (measurable_glue B).comp measurable_swap
 
 variable (B) in
 /-- The restriction to `B` is continuous. -/

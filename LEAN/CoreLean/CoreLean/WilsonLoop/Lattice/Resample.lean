@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Lattice.Glue
-import Mathlib.Probability.Kernel.Composition.Prod
+import Mathlib.Probability.Kernel.Composition.Lemmas
 
 /-!
 # Resampling a gauge field on a set of bonds
@@ -9,26 +9,41 @@ gauge fields, the *resampling* of a measure `τ` on the gauge fields draws a fie
 then values `v` on `B` from `κ(V)`, and returns the field glued from `v` and `V`
 (`GField.glue`): the measure `κ(·; V) ⊗ τ`, read on the fields.  When `κ(V)` reads `V` only off
 `B`, this is the measure `κ(·; V^out) ⊗ τ^out` of the Core, `τ^out` the image of `τ` under the
-restriction to the bonds off `B`.
+restriction `GField.restrictCompl B` to the bonds off `B` (`GField.resample_congr_outer`).
 
 This is the shape of the operation `𝐑'_X` of the Core (`def:box-weight`(iv), `eq:r-prime`), which
 integrates out the field on the bonds with an end in the box `Λ_X` and distributes it anew with the
 law `ν_X`; this file proves its general properties, `lem:r-normalisation`(ii) and (iii), for an
-arbitrary family `κ`.
+arbitrary kernel `κ`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.GField.resample B κ τ`: `τ.bind fun V ↦ (κ V).map (glue B · V)`.
+* `ProbabilityTheory.Kernel.smulAverage κ γ`: the kernel `a ↦ (κ a ⊗ γ).map (fun (b, g) ↦ g • b)`,
+  `κ` averaged over the action of the measure `γ`.
+* `CoreLean.WilsonLoop.GField.resampleKernel B κ`: the kernel `V ↦ (κ V).map (glue B · V)`, that
+  is `(Kernel.id ×ₖ κ).map (fun (V, v) ↦ glue B v V)`.
+* `CoreLean.WilsonLoop.GField.resample B κ τ`: `resampleKernel B κ ∘ₘ τ` for a measurable family
+  `κ`, and `0` otherwise.
 
 ## Main statements
 
+* `GField.resample_eq_comp`: `resample B κ τ = resampleKernel B κ ∘ₘ τ` for a kernel `κ`, whence
+  the instances (`SFinite`, `IsFiniteMeasure`, `IsProbabilityMeasure`); `GField.sFinite_resample`
+  and `GField.isFiniteMeasure_resample` for a family of uniformly bounded mass, measurable or not
+  (`GField.resample_eq_zero_or_exists_isFiniteKernel`).
+* `GField.resample_eq_map_compProd`: `resample B κ τ = (τ ⊗ₘ κ).map (fun (V, v) ↦ glue B v V)`.
+* `GField.resample_map`: the naturality `resample B κ (μ.map f) = (μ ⊗ₘ κ.comap f).map …`, the
+  resampling of the image of a measure on another space.
+* `GField.resample_map_glue_one`, `GField.resample_congr_outer`: if `κ(V)` reads `V` only off
+  `B`, the resampling of `τ` depends only on the law `τ^out = τ.map (restrictCompl B)` of the field
+  off `B`; `GField.resample_congr_outer_of_le` for a family of uniformly bounded mass.
 * `GField.lintegral_resample`, `GField.resample_apply`: the integrals against the resampled
-  measure, for a measurable s-finite kernel `κ`.
+  measure.
 * `GField.map_glue_one_resample`: where `κ` is a probability measure, the resampling does not
   change the law of the field off `B`.
 * `GField.integral_resample_of_glue`, `GField.lintegral_resample_of_glue`: hence it does not change
   the integral of a function which does not read the field on `B` (Core `lem:r-normalisation`(ii)).
-* `GField.resample_prod_map_smul`, `GField.integral_resample_prod_map_smul`: averaging the
+* `GField.resample_smulAverage`, `GField.integral_resample_smulAverage`: averaging the
   resampled values over the gauge transformations of a set `A` of points, with a probability
   measure carried by the transformations trivial off `A`, does not change the integral of a
   function invariant under these transformations, if `B` contains the bonds at `A` (Core
@@ -36,14 +51,54 @@ arbitrary family `κ`.
 
 ## Implementation notes
 
-The family `κ` is a bare function in the definition, so that a family defined pointwise (such as
-the Core's `ν_X`, whose measurability rests on hypotheses) can be resampled with; the statements
-take it as a `ProbabilityTheory.Kernel`, that is, with a proof of its measurability.
+The family `κ` is a bare function in the definition of `resample`, so that a family defined
+pointwise (such as the Core's `ν_X`, whose measurability rests on hypotheses) can be resampled
+with.  Its junk value is `0`: `resample B κ τ = 0` when `κ` is not measurable
+(`resample_of_not_measurable`).  The statements take `κ` as a `ProbabilityTheory.Kernel`, that is,
+with a proof of its measurability, and the two agree (`resample_eq_comp`).  Those for a family of
+uniformly bounded mass, measurable or not (`sFinite_resample`, `isFiniteMeasure_resample`,
+`resample_congr_outer_of_le`), are one case split onto the kernel statements: such a family is a
+finite kernel or resamples to `0` (`resample_eq_zero_or_exists_isFiniteKernel`).
 -/
 
 open MeasureTheory ProbabilityTheory Set
 
 open scoped ENNReal
+
+/-! ### Averaging a kernel over an action -/
+
+section SMul
+
+variable {α β M : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace M] [SMul M β]
+  [MeasurableSMul₂ M β]
+
+/-- The action `(b, g) ↦ g • b`, with the point first, is measurable. -/
+theorem measurable_snd_smul_fst : Measurable fun p : β × M ↦ p.2 • p.1 :=
+  measurable_snd.smul measurable_fst
+
+namespace ProbabilityTheory.Kernel
+
+/-- **The average of a kernel over an action**: the kernel
+`a ↦ (κ a ⊗ γ).map (fun (b, g) ↦ g • b)`, which moves the point drawn from `κ a` by an element
+drawn from `γ` (for the gauge transformations, the Core's `ν̄_X`, `def:box-weight`(iii)). -/
+noncomputable def smulAverage (κ : Kernel α β) (γ : Measure M) : Kernel α β :=
+  (κ ×ₖ Kernel.const α γ).map fun p ↦ p.2 • p.1
+
+@[simp]
+theorem smulAverage_apply (κ : Kernel α β) [IsSFiniteKernel κ] (γ : Measure M) [SFinite γ]
+    (a : α) : smulAverage κ γ a = ((κ a).prod γ).map fun p ↦ p.2 • p.1 := by
+  rw [smulAverage, map_apply _ measurable_snd_smul_fst, prod_apply, const_apply]
+
+instance (κ : Kernel α β) (γ : Measure M) : IsSFiniteKernel (smulAverage κ γ) := by
+  unfold smulAverage; infer_instance
+
+instance (κ : Kernel α β) [IsFiniteKernel κ] (γ : Measure M) [IsFiniteMeasure γ] :
+    IsFiniteKernel (smulAverage κ γ) := by
+  unfold smulAverage; infer_instance
+
+end ProbabilityTheory.Kernel
+
+end SMul
 
 namespace CoreLean
 
@@ -51,56 +106,148 @@ namespace WilsonLoop
 
 namespace GField
 
-variable {N m : ℕ} {G : GaugeGroup N} (B : Finset (Fin 4 × Site m))
+variable {N m : ℕ} {G : GaugeGroup N} {B : Finset (Fin 4 × Site m)}
 
+/-! ### The resampling kernel -/
+
+section ResampleKernel
+
+variable (B) in
+/-- **The resampling kernel** of the field on the bonds of `B` by the kernel `κ`: from the field
+`V`, draw `v` from `κ(V)` and glue `v` and `V`, that is `V ↦ (κ V).map (glue B · V)`
+(`resampleKernel_apply`). -/
+noncomputable def resampleKernel (κ : Kernel (GField G m) (B → G.carrier)) :
+    Kernel (GField G m) (GField G m) :=
+  (Kernel.id ×ₖ κ).map fun p ↦ glue B p.2 p.1
+
+variable (κ : Kernel (GField G m) (B → G.carrier))
+
+@[simp]
+theorem resampleKernel_apply [IsSFiniteKernel κ] (V : GField G m) :
+    resampleKernel B κ V = (κ V).map fun v ↦ glue B v V := by
+  rw [resampleKernel, Kernel.map_apply _ measurable_glue_swap, Kernel.prod_apply, Kernel.id_apply,
+    Measure.dirac_prod, Measure.map_map measurable_glue_swap measurable_prodMk_left]
+  rfl
+
+instance : IsSFiniteKernel (resampleKernel B κ) := by
+  unfold resampleKernel; infer_instance
+
+instance [IsFiniteKernel κ] : IsFiniteKernel (resampleKernel B κ) := by
+  unfold resampleKernel; infer_instance
+
+instance [IsMarkovKernel κ] : IsMarkovKernel (resampleKernel B κ) :=
+  Kernel.IsMarkovKernel.map _ measurable_glue_swap
+
+instance [IsZeroOrMarkovKernel κ] : IsZeroOrMarkovKernel (resampleKernel B κ) := by
+  unfold resampleKernel; infer_instance
+
+end ResampleKernel
+
+/-! ### The resampling of a measure -/
+
+variable (B) in
+open Classical in
 /-- **The resampling of the field on the bonds of `B`** by the family `κ` of measures on the
 values on `B` (Core, `def:box-weight`(iv), `eq:r-prime`: `κ(·; V^out) ⊗ τ^out`): draw `V` from
-`τ` and `v` from `κ(V)`, and take the field glued from `v` and `V`. -/
+`τ` and `v` from `κ(V)`, and take the field glued from `v` and `V`.  It is
+`resampleKernel B κ ∘ₘ τ` when `κ` is measurable (`resample_eq_comp`), and the junk value `0`
+otherwise (`resample_of_not_measurable`). -/
 noncomputable def resample (κ : GField G m → Measure (B → G.carrier))
     (τ : Measure (GField G m)) : Measure (GField G m) :=
-  τ.bind fun V ↦ (κ V).map fun v ↦ glue B v V
+  if hκ : Measurable κ then resampleKernel B ⟨κ, hκ⟩ ∘ₘ τ else 0
 
-/-- Gluing twice along `B` keeps the last values on `B`. -/
-@[simp]
-theorem glue_glue (v v' : B → G.carrier) (V : GField G m) :
-    glue B v (glue B v' V) = glue B v V :=
-  glue_congr_right v fun _ _ h ↦ glue_of_notMem h
+section Family
 
-variable {B}
+variable {κ : GField G m → Measure (B → G.carrier)} {τ : Measure (GField G m)}
 
-theorem measurable_glue_left (V : GField G m) : Measurable fun v : B → G.carrier ↦ glue B v V :=
-  (measurable_glue B).comp (measurable_id.prodMk measurable_const)
+theorem resample_of_measurable (hκ : Measurable κ) :
+    resample B κ τ = resampleKernel B ⟨κ, hκ⟩ ∘ₘ τ := by
+  simp [resample, hκ]
 
-theorem measurable_glue_right (v : B → G.carrier) : Measurable fun V : GField G m ↦ glue B v V :=
-  (measurable_glue B).comp (measurable_const.prodMk measurable_id)
+/-- The junk value: the resampling by a family which is not measurable is `0`. -/
+theorem resample_of_not_measurable (hκ : ¬Measurable κ) : resample B κ τ = 0 := by
+  simp [resample, hκ]
 
-variable (κ : Kernel (GField G m) (B → G.carrier)) [IsSFiniteKernel κ] (τ : Measure (GField G m))
+variable (B) in
+/-- **A family of uniformly bounded mass resamples to `0` or is a finite kernel**, according as it
+is measurable or not: the statements about a family reduce to those about a kernel. -/
+theorem resample_eq_zero_or_exists_isFiniteKernel {c : ℝ≥0∞} (hc : c ≠ ∞)
+    (hκ : ∀ V, κ V univ ≤ c) :
+    (∀ τ, resample B κ τ = 0) ∨
+      ∃ κ' : Kernel (GField G m) (B → G.carrier), IsFiniteKernel κ' ∧ ⇑κ' = κ := by
+  by_cases hm : Measurable κ
+  · exact .inr ⟨⟨κ, hm⟩, ⟨⟨c, hc.lt_top, hκ⟩⟩, rfl⟩
+  · exact .inl fun _ ↦ resample_of_not_measurable hm
 
-/-- The resampling law `V ↦ (κ V).map (glue B · V)` is measurable: it is the kernel
-`(id ×ₖ κ).map (fun (V, v) ↦ glue B v V)`. -/
-theorem measurable_map_glue : Measurable fun V ↦ (κ V).map fun v ↦ glue B v V := by
-  have hg : Measurable fun p : GField G m × (B → G.carrier) ↦ glue B p.2 p.1 :=
-    (measurable_glue B).comp measurable_swap
-  have h : (fun V ↦ (κ V).map fun v ↦ glue B v V) = ⇑((Kernel.id ×ₖ κ).map
-      fun p : GField G m × (B → G.carrier) ↦ glue B p.2 p.1) := by
-    funext V
-    rw [Kernel.map_apply _ hg, Kernel.prod_apply, Kernel.id_apply, Measure.dirac_prod,
-      Measure.map_map hg measurable_prodMk_left]
-    rfl
-  rw [h]
-  exact Kernel.measurable _
+end Family
+
+section Kernel
+
+variable (κ : Kernel (GField G m) (B → G.carrier)) (τ : Measure (GField G m))
+
+/-- **The resampling by a kernel is the composition with the resampling kernel.** -/
+theorem resample_eq_comp : resample B κ τ = resampleKernel B κ ∘ₘ τ :=
+  resample_of_measurable κ.measurable
+
+instance [SFinite τ] : SFinite (resample B κ τ) := by
+  rw [resample_eq_comp]; infer_instance
+
+instance [IsFiniteKernel κ] [IsFiniteMeasure τ] : IsFiniteMeasure (resample B κ τ) := by
+  rw [resample_eq_comp]; infer_instance
+
+instance [IsMarkovKernel κ] [IsProbabilityMeasure τ] : IsProbabilityMeasure (resample B κ τ) := by
+  rw [resample_eq_comp]; infer_instance
+
+variable [IsSFiniteKernel κ]
+
+/-- **The resampled measure as the image of `τ ⊗ₘ κ`**: `κ(·; V) ⊗ τ` under
+`(V, v) ↦ glue B v V`. -/
+theorem resample_eq_map_compProd [SFinite τ] :
+    resample B κ τ = (τ ⊗ₘ κ).map fun p ↦ glue B p.2 p.1 := by
+  rw [resample_eq_comp, resampleKernel, ← Measure.map_comp _ _ measurable_glue_swap,
+    Measure.compProd_eq_comp_prod]
 
 /-- **The integral against the resampled measure**: `∫⁻ f d(κ ⊗ τ) = ∫⁻ ∫⁻ f(glue v V) dκ(V) dτ`. -/
 theorem lintegral_resample {f : GField G m → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ W, f W ∂resample B κ τ = ∫⁻ V, ∫⁻ v, f (glue B v V) ∂κ V ∂τ := by
-  rw [resample, Measure.lintegral_bind (measurable_map_glue κ).aemeasurable hf.aemeasurable]
-  exact lintegral_congr fun V ↦ lintegral_map hf (measurable_glue_left V)
+  rw [resample_eq_comp, Measure.lintegral_bind (Kernel.aemeasurable _) hf.aemeasurable]
+  exact lintegral_congr fun V ↦ by
+    rw [resampleKernel_apply, lintegral_map hf (measurable_glue_left V)]
 
 /-- The resampled measure of a measurable set. -/
 theorem resample_apply {s : Set (GField G m)} (hs : MeasurableSet s) :
     resample B κ τ s = ∫⁻ V, κ V {v | glue B v V ∈ s} ∂τ := by
-  rw [resample, Measure.bind_apply hs (measurable_map_glue κ).aemeasurable]
-  exact lintegral_congr fun V ↦ Measure.map_apply (measurable_glue_left V) hs
+  rw [resample_eq_comp, Measure.bind_apply hs (Kernel.aemeasurable _)]
+  exact lintegral_congr fun V ↦ by
+    rw [resampleKernel_apply, Measure.map_apply (measurable_glue_left V) hs]
+    rfl
+
+/-- **Naturality of the resampling**: the resampling of the image of a measure `μ` under a
+measurable map `f` is the image of `μ ⊗ₘ (κ ∘ f)` under `(a, v) ↦ glue B v (f a)`.  This is the
+resampling of the field of a measure on a larger space, which carries the field through `f`. -/
+theorem resample_map {α : Type*} [MeasurableSpace α] (μ : Measure α) [SFinite μ]
+    {f : α → GField G m} (hf : Measurable f) :
+    resample B κ (μ.map f) = (μ ⊗ₘ κ.comap f hf).map fun p ↦ glue B p.2 (f p.1) := by
+  have hg : Measurable fun p : α × (B → G.carrier) ↦ glue B p.2 (f p.1) :=
+    measurable_glue_swap.comp (hf.prodMap measurable_id)
+  ext s hs
+  have hκs : Measurable fun V ↦ κ V {v | glue B v V ∈ s} := by
+    convert (resampleKernel B κ).measurable_coe hs using 2 with V
+    rw [resampleKernel_apply, Measure.map_apply (measurable_glue_left _) hs]
+    rfl
+  rw [resample_apply _ _ hs, Measure.map_apply hg hs, Measure.compProd_apply (hg hs),
+    lintegral_map hκs hf]
+  rfl
+
+/-- **The resampling of `τ` and of its image forgetting the field on `B` agree**, if `κ(V)` reads
+`V` only off `B`. -/
+theorem resample_map_glue_one (hκ : ∀ v V, κ (glue B v V) = κ V) :
+    resample B κ (τ.map (glue B 1)) = resample B κ τ := by
+  rw [resample_eq_comp, resample_eq_comp, Measure.bind_map (measurable_glue_right 1).aemeasurable
+    (Kernel.aemeasurable _)]
+  congr 1
+  funext V
+  simp [hκ]
 
 /-- **The resampling does not change the law of the field off `B`** where `κ` is a probability
 measure: the images under `V ↦ glue B 1 V`, which forgets the field on `B`, agree. -/
@@ -149,43 +296,22 @@ theorem integral_resample_of_glue {E : Type*} [NormedAddCommGroup E] [NormedSpac
 
 /-! ### The average over the gauge transformations of a set of points -/
 
-section Gauge
-
 variable {A : Set (Site m)} (γ : Measure (GaugeTransform G.carrier m)) [SFinite γ]
-
-/-- The images of `κ(V) ⊗ γ` under `(v, u) ↦ u • v` form the kernel `(κ ×ₖ γ).map (u • ·)`. -/
-theorem prod_map_smul_eq :
-    (fun V ↦ ((κ V).prod γ).map fun p ↦ p.2 • p.1) =
-      ⇑((κ ×ₖ Kernel.const _ γ).map
-        fun p : (B → G.carrier) × GaugeTransform G.carrier m ↦ p.2 • p.1) := by
-  have ha : Measurable fun p : (B → G.carrier) × GaugeTransform G.carrier m ↦ p.2 • p.1 :=
-    measurable_snd.smul measurable_fst
-  funext V
-  rw [Kernel.map_apply _ ha, Kernel.prod_apply, Kernel.const_apply]
-
-theorem measurable_prod_map_smul :
-    Measurable fun V ↦ ((κ V).prod γ).map fun p ↦ p.2 • p.1 := by
-  rw [prod_map_smul_eq]
-  exact Kernel.measurable _
 
 /-- **Averaging the resampled values over gauge transformations of the points of `A`** (Core,
 `def:box-weight`(iii), `ν̄_X`): if `γ` is carried by the transformations trivial off `A` and `B`
-contains the bonds at `A`, resampling with the images of `κ(V) ⊗ γ` under `(v, u) ↦ u • v` is
+contains the bonds at `A`, resampling with the average of `κ` over `γ` (`Kernel.smulAverage`) is
 the image of `resample B κ τ ⊗ γ` under `(W, u) ↦ u • W`. -/
-theorem resample_prod_map_smul (hγ : ∀ᵐ u ∂γ, u ∈ GaugeTransform.trivialOff A)
+theorem resample_smulAverage (hγ : ∀ᵐ u ∂γ, u ∈ GaugeTransform.trivialOff A)
     (hB : ContainsBondsAt B A) :
-    resample B (fun V ↦ ((κ V).prod γ).map fun p ↦ p.2 • p.1) τ =
-      ((resample B κ τ).prod γ).map fun p ↦ p.2 • p.1 := by
-  have ha : Measurable fun p : (B → G.carrier) × GaugeTransform G.carrier m ↦ p.2 • p.1 :=
-    measurable_snd.smul measurable_fst
-  have hA : Measurable fun p : GField G m × GaugeTransform G.carrier m ↦ p.2 • p.1 :=
-    measurable_snd.smul measurable_fst
+    resample B (κ.smulAverage γ) τ = ((resample B κ τ).prod γ).map fun p ↦ p.2 • p.1 := by
+  have hA := measurable_snd_smul_fst (β := GField G m) (M := GaugeTransform G.carrier m)
+  have ha := measurable_snd_smul_fst (β := B → G.carrier) (M := GaugeTransform G.carrier m)
   ext s hs
-  rw [prod_map_smul_eq, resample_apply _ τ hs, Measure.map_apply hA hs,
-    Measure.prod_apply (hA hs),
+  rw [resample_apply _ τ hs, Measure.map_apply hA hs, Measure.prod_apply (hA hs),
     lintegral_resample κ τ (measurable_measure_prodMk_left (hA hs))]
   refine lintegral_congr fun V ↦ ?_
-  rw [← congrFun (prod_map_smul_eq κ γ) V,
+  rw [Kernel.smulAverage_apply,
     Measure.map_apply ha (s := {v | glue B v V ∈ s}) (measurable_glue_left V hs),
     Measure.prod_apply (s := (fun p ↦ p.2 • p.1) ⁻¹' {v | glue B v V ∈ s})
       (ha (measurable_glue_left V hs))]
@@ -196,16 +322,13 @@ theorem resample_prod_map_smul (hγ : ∀ᵐ u ∂γ, u ∈ GaugeTransform.trivi
 /-- **Averaging over the gauge transformations of `A` does not change the integral of an
 invariant function** (Core, `lem:r-normalisation`(iii)), for a probability measure `γ` carried by
 the transformations trivial off `A`, if `B` contains the bonds at `A`. -/
-theorem integral_resample_prod_map_smul [IsProbabilityMeasure γ] {E : Type*}
+theorem integral_resample_smulAverage [IsProbabilityMeasure γ] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (hγ : ∀ᵐ u ∂γ, u ∈ GaugeTransform.trivialOff A)
     (hB : ContainsBondsAt B A) {f : GField G m → E} (hf : StronglyMeasurable f)
     (hfA : ∀ u ∈ GaugeTransform.trivialOff (K := G.carrier) A, ∀ W, f (u • W) = f W) :
-    ∫ W, f W ∂resample B (fun V ↦ ((κ V).prod γ).map fun p ↦ p.2 • p.1) τ =
-      ∫ W, f W ∂resample B κ τ := by
-  have hA : Measurable fun p : GField G m × GaugeTransform G.carrier m ↦ p.2 • p.1 :=
-    measurable_snd.smul measurable_fst
-  rw [resample_prod_map_smul (A := A) κ τ γ hγ hB,
-    integral_map hA.aemeasurable hf.aestronglyMeasurable]
+    ∫ W, f W ∂resample B (κ.smulAverage γ) τ = ∫ W, f W ∂resample B κ τ := by
+  rw [resample_smulAverage (A := A) κ τ γ hγ hB,
+    integral_map measurable_snd_smul_fst.aemeasurable hf.aestronglyMeasurable]
   set ρ := resample B κ τ
   have hae : ∀ᵐ p ∂ρ.prod γ, f (p.2 • p.1) = f p.1 := by
     refine (ae_of_ae_map (μ := ρ.prod γ) measurable_snd.aemeasurable
@@ -216,7 +339,55 @@ theorem integral_resample_prod_map_smul [IsProbabilityMeasure γ] {E : Type*}
     (by rw [Measure.map_fst_prod]; exact hf.aestronglyMeasurable), Measure.map_fst_prod,
     measure_univ, one_smul]
 
-end Gauge
+/-- **The resampling depends only on the law `τ^out` of the field off `B`** (Core, `eq:r-prime`:
+`κ(·; V^out) ⊗ τ^out`), if `κ(V)` reads `V` only off `B`: two measures with the same image under
+the restriction to the bonds off `B` (`restrictCompl B`) have the same resampling. -/
+theorem resample_congr_outer (hκ : ∀ v V, κ (glue B v V) = κ V) {τ' : Measure (GField G m)}
+    (h : τ.map (restrictCompl B) = τ'.map (restrictCompl B)) :
+    resample B κ τ = resample B κ τ' := by
+  have he (ρ : Measure (GField G m)) :
+      ρ.map (glue B 1) = (ρ.map (restrictCompl B)).map (extendOne B) := by
+    rw [Measure.map_map (measurable_extendOne B) (measurable_restrictCompl B),
+      glue_one_eq_extendOne_comp_restrictCompl]
+  rw [← resample_map_glue_one κ τ hκ, ← resample_map_glue_one κ τ' hκ, he, he, h]
+
+end Kernel
+
+section Bounded
+
+/-! ### Families of bounded mass
+
+A family of uniformly bounded mass is a finite kernel or resamples to the junk value `0`
+(`resample_eq_zero_or_exists_isFiniteKernel`), so that the statements about kernels hold for it. -/
+
+variable {κ : GField G m → Measure (B → G.carrier)} {τ τ' : Measure (GField G m)} {c : ℝ≥0∞}
+
+/-- **The resampling by a family of uniformly bounded mass is s-finite**, measurable or not. -/
+theorem sFinite_resample [SFinite τ] (hc : c ≠ ∞) (hκ : ∀ V, κ V univ ≤ c) :
+    SFinite (resample B κ τ) := by
+  obtain h | ⟨κ', _, rfl⟩ := resample_eq_zero_or_exists_isFiniteKernel B hc hκ
+  · rw [h]; infer_instance
+  · infer_instance
+
+/-- **The resampling of a finite measure by a family of uniformly bounded mass is finite**,
+measurable or not. -/
+theorem isFiniteMeasure_resample [IsFiniteMeasure τ] (hc : c ≠ ∞) (hκ : ∀ V, κ V univ ≤ c) :
+    IsFiniteMeasure (resample B κ τ) := by
+  obtain h | ⟨κ', _, rfl⟩ := resample_eq_zero_or_exists_isFiniteKernel B hc hκ
+  · rw [h]; infer_instance
+  · infer_instance
+
+/-- **The resampling by a family of uniformly bounded mass depends only on `τ^out`**, if `κ(V)`
+reads `V` only off `B` (`resample_congr_outer`); for a family which is not measurable both sides
+are the junk value `0`. -/
+theorem resample_congr_outer_of_le (hc : c ≠ ∞) (hκc : ∀ V, κ V univ ≤ c)
+    (hκ : ∀ v V, κ (glue B v V) = κ V) (h : τ.map (restrictCompl B) = τ'.map (restrictCompl B)) :
+    resample B κ τ = resample B κ τ' := by
+  obtain h0 | ⟨κ', _, rfl⟩ := resample_eq_zero_or_exists_isFiniteKernel B hc hκc
+  · rw [h0, h0]
+  · exact resample_congr_outer κ' τ hκ h
+
+end Bounded
 
 end GField
 
