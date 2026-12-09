@@ -81,8 +81,8 @@ theorem IsMinimalOrbit.minimiserHyp (h : K.IsMinimalOrbit hr hG) {S : Scales} {e
     {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} (hK : K.Fits D)
     {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
     D.MinimiserHyp hr W.sites hG K.a₀v K.a₁v K.B₃ where
-  two_mul_L_le := le_trans (by omega) hK.four_mul_L_le
-  containsLayerBlocks := W.containsLayerBlocks (le_trans (by omega) hK.four_mul_L_le)
+  two_mul_L_le := hK.two_mul_L_le
+  containsLayerBlocks := W.containsLayerBlocks hK.two_mul_L_le
     hK.two_le_R₂_mul
   containsΩOneBonds := W.containsΩOneBonds K.R₂_pos
   minimalOrbit := h.minimalOrbit hK W

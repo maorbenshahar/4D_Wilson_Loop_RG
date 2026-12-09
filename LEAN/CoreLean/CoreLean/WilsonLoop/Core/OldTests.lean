@@ -329,10 +329,10 @@ structure OldTestsRegular {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.S
     (H.newDataConstant ε)
 
 /-- **The regularity of the new data, the hypothesis of `lem:old-tests`(iii) which its proof uses**
-(Core, the proof of `lem:step-term`): the hypotheses on the numbers and the support
-(`OldTestsSupport`), and the data of the new sequence, `V_n` on the layer `n` and `M(V_n)` on the
-layer `n + 1` (`Data.afterStep`), regular with the constant `ε'` on `W`.  Under the hypothesis
-`OldTestsRegular` this is the first assertion of (ii)
+(Core, the proofs of `lem:old-tests`(iii) and of `lem:step-term`): the hypotheses on the numbers
+and the support (`OldTestsSupport`), and the data of the new sequence, `V_n` on the layer `n` and
+`M(V_n)` on the layer `n + 1` (`Data.afterStep`), regular with the constant `ε'` on `W`.  Under the
+hypothesis `OldTestsRegular` this is the first assertion of (ii)
 (`OldTestsConstants.Holds.oldTestsNewRegular`); the Core says that the proof of (iii) uses of the
 regularity of the old data only this ("the step on the data of that proof"), which in the fibre of
 `(V^{out}_n, W)` of `thm:step-identity` is `W ∈ 𝒲`. -/
@@ -525,7 +525,8 @@ structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ
   /-- (iii), first claim: `‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂` for
   the cubes `□'` of `𝗌_{n+1}` with `□'^{∼4} ⊂ Ω_{n+1}` and `b ∈ (□'^{∼2})^*`.  The tests of
   `def:step-regions`(iii) are not needed, and of the regularity only that of the new data
-  (`OldTestsNewRegular`), as the Core says in the proof of `lem:step-term`. -/
+  (`OldTestsNewRegular`), as the Core says in the proofs of (iii) and of `lem:step-term`.  The
+  tests (i) are needed: the proof takes the cube minimiser `U'` of `eq:old-tests-regular`. -/
   bondDeviation_cubeReferenceField_le : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n)
     (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n))
     (V : Data G C.toScales) (heM₁ : eM₁ ≤ C.mT + C.k)

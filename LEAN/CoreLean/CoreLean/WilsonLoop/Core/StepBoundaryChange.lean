@@ -274,10 +274,12 @@ theorem afterStep_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo
     H.stepNewField_congr (Vo := H.stepField ℓ hLR Ω W V g A w Vo) (Vo' := Vo) fun b hb ↦
       H.stepField_apply_of_notMem hb]
 
-/-- **At the field `eq:step-field` the data of the new sequence are regular** (Core, the proof of
-`lem:step-term`: the regularity which `lem:old-tests`(iii) uses, "which `1_reg` gives"): they are
-the data `stepNewData` at `W` (`afterStep_stepField`), whose regularity does not read the field on
-`𝖻(Ω_{n+1})` (`isRegularData_stepNewData_iff`) and is `W ∈ 𝒲` at `V^{out}_n`. -/
+/-- **At the field `eq:step-field` the data of the new sequence are regular** (Core, the proofs of
+`lem:old-tests`(iii) and of `lem:step-term`: the regularity which (iii) uses, "which `1_reg`
+gives"): they are the data `stepNewData` at `W` (`afterStep_stepField`), whose regularity does
+not read the field on `𝖻(Ω_{n+1})` (`isRegularData_stepNewData_iff`) and is `W ∈ 𝒲` at
+`V^{out}_n`.  Here it comes from `W ∈ 𝒲`, not from `1_reg`, which reads only the layers up to
+`n`. -/
 theorem isRegularData_afterStep_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo)
     (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
     (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
@@ -451,10 +453,11 @@ theorem norm_lieForm_stepScaledFluct_le (Ω : ℓ.newRegions hk)
   H.norm_lieForm_stepScaledFluct_le ℓ T.hLR Ω T.hyp.g_pos.le (H.stepRadius_nonneg O n) hA
 
 /-- **The regularity of `prop:boundary-change` at the reference field of the fibre** (Core, the
-proof of `lem:step-term`: the regularity which `lem:old-tests`(iii) uses, "which `1_reg` gives"):
-for `W ∈ 𝒲` at `V^{out}_n` the data of the new sequence at `fibreField` are regular
-(`isRegularData_afterStep_stepField`), so the hypotheses of the lemma on the support and the
-numbers (`OldTestsSupport`) give `OldTestsNewRegular` there. -/
+proofs of `lem:old-tests`(iii) and of `lem:step-term`: the regularity which (iii) uses, "which
+`1_reg` gives"): for `W ∈ 𝒲` at `V^{out}_n` the data of the new sequence at `fibreField` are
+regular (`isRegularData_afterStep_stepField`), so the hypotheses of the lemma on the support and
+the numbers (`OldTestsSupport`) give `OldTestsNewRegular` there.  The regularity comes from
+`W ∈ 𝒲` (`hw`), not from `1_reg`, which reads only the layers up to `n`. -/
 theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
     {Vout : ℓ.stepOutBonds σ.region → G.carrier}
     {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}

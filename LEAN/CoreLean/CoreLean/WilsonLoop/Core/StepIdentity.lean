@@ -109,7 +109,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : Histo
 `def:step-weights`(iii), `eq:step-constant`): the test function of the order `n + 1` of
 `Ω_{n+1}` (`regionTest`) at the field `(W, M(V^{out}_n))`, the exponential of the constant of the
 step (`stepConstant`, with `z_n = z(g_n, ε_n)`) and the factor of the central bonds
-(`centralFactor`) at the field `V^{(n)}_W`. -/
+(`centralFactor`) at the reference field `V^{ref}_W` (`stepReference`). -/
 def stepOuterWeight (g : ℝ) (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)
     (Vo : GField G (C.cellNum n)) : ℝ :=
   H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (H.stepNewField ℓ hLR Ω w Vo) *
@@ -120,7 +120,7 @@ def stepOuterWeight (g : ℝ) (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.
 
 /-- **The factor `𝒥 / 𝒥|_{A=0}`** of `eq:step-identity`: the Jacobian `𝒥(W, g_n A)` of the
 coordinates of the fluctuation (`fluctJacobian`, `eq:jacobian`) at the reference field
-`V^{(n)}_W`, divided by its value at `A = 0`. -/
+`V^{ref}_W` (`stepReference`), divided by its value at `A = 0`. -/
 def stepJacobianRatio (g : ℝ) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG)
     (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) : ℝ :=
   fluctJacobian H.cubeTest.hG H.cubeTest.r C.L (ℓ.stepCoordinateSets hLR Ω)
