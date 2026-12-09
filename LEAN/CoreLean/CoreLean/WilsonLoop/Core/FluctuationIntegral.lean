@@ -14,7 +14,8 @@ this kind which the step needs (expectations of local factors, integrals at comp
 thresholds):
 
 * (i) **the cut-offs**: for every bond `b ∈ S` a Borel function `χ_b` on `𝔤` with values in
-  `[0, 1]`, equal to `1` where `‖X‖ ≤ t/2` and to `0` where `‖X‖ ≥ t`;
+  `[0, 1]`, equal to `1` where `‖X‖ < t/2` (the Core: `≤ t/2`, see the implementation notes)
+  and to `0` where `‖X‖ ≥ t`;
 * (ii) **the potentials**: for every domain `Y ∈ 𝐃_n` which meets `Λ` a function `𝐕(Y; λ, A)` of
   the parameter `λ ∈ 𝓛 ⊆ ℂ^m` (open) and of the field `A` on the bonds of `S` in `Y` with
   `‖A(b)‖ < t`, Borel in `A`, holomorphic in `λ`, with
@@ -70,6 +71,14 @@ bounded, so that the integral converges.
   seminorm `ν` of `F`, the norm of `𝔤` of the Core (the operator norm of the matrices), which
   need not be the norm of the inner product space `F` (for `F = 𝔤`, `CoreLean.GaugeGroup.LieSpace`,
   the Hilbert–Schmidt norm).
+* **The cut-offs equal `1` where `ν X < t/2`**, and not where `ν X ≤ t/2` as in the Core's
+  `def:fluctuation-data`(i).  The class of data is larger, so every statement about data is
+  stronger.  The Core's version makes `lem:data-mean`(i) false: for data with a mean,
+  `χ_b = 1_{‖X‖ < t}`, and the cut-off `χ_b(X - μ(b))` of the data shifted by `μ` with
+  `‖μ(b)‖ = t/3` vanishes at `‖X‖ = 2/3 t`, where the threshold `4/3 t` would ask it to be `1`
+  (`FluctuationData.IsMeanData.exists_cutoff_shift_eq_zero`).  The Core's proof of
+  `lem:data-mean`(i) reads "equals one where `‖X‖ < 2/3 t`", the strict version, which is what is
+  used of the cut-offs downstream (`1 - χ_b ≠ 0` gives `‖A(b)‖ ≥ t/2`).
 * **The quadratic parts of the potentials.**  The kernel `𝒬(Y; λ, A)` is given by its entries
   `𝒬(b, b')`, real bilinear maps `𝔤 × 𝔤 → ℂ`, `⟨A, 𝒬 A⟩ = Σ_{b, b'} 𝒬(b, b')(A(b), A(b'))`; the
   bound of an entry is the bound of the bilinear map in the norm `ν`.  The Core's entries are
@@ -163,8 +172,8 @@ variable [AddCommGroup F] [Module ℝ F] [NormedAddCommGroup P] [NormedSpace ℂ
 geometry `Y` of the domains, the norm `ν` of `F` in which the Core measures the fields, the set
 `𝓛` of the parameters, the constants `(κ, E₀, ε_V)` and the threshold `t`:
 
-* (i) the cut-offs are Borel, with values in `[0, 1]`, equal to `1` where `ν X ≤ t/2` and to `0`
-  where `ν X ≥ t`;
+* (i) the cut-offs are Borel, with values in `[0, 1]`, equal to `1` where `ν X < t/2` (the Core:
+  `ν X ≤ t/2`; see the module docstring) and to `0` where `ν X ≥ t`;
 * (ii) the potentials are Borel in `A`, read the field on the bonds of their domains only, are
   holomorphic in `λ ∈ 𝓛` at every field below the threshold there, and are
   `½⟨A, 𝒬 A⟩ + 𝐕''` with the bounds of `eq:data-potential-bounds`;
@@ -183,8 +192,8 @@ structure IsData (Y : DomainGeometry T ι) (ν : Seminorm ℝ F) (𝓛 : Set P) 
   measurable_cutoff : ∀ b, Measurable (D.cutoff b)
   /-- (i) The cut-offs take values in `[0, 1]`. -/
   cutoff_mem_Icc : ∀ b X, D.cutoff b X ∈ Set.Icc 0 1
-  /-- (i) A cut-off is `1` where `ν X ≤ t/2`. -/
-  cutoff_eq_one : ∀ b X, ν X ≤ t / 2 → D.cutoff b X = 1
+  /-- (i) A cut-off is `1` where `ν X < t/2`. -/
+  cutoff_eq_one : ∀ b X, ν X < t / 2 → D.cutoff b X = 1
   /-- (i) A cut-off is `0` where `ν X ≥ t`. -/
   cutoff_eq_zero : ∀ b X, t ≤ ν X → D.cutoff b X = 0
   /-- (ii) The potentials are Borel in the field. -/
