@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasure
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasurePolar
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibProbability
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibTopology
+import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibLinearAlgebra
 import CoreLean.WilsonLoop.Proof.Axioms.Lattice
 import CoreLean.WilsonLoop.Proof.Axioms.LatticeForms
 import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroup
@@ -58,7 +59,6 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreZeroCoupling
 import CoreLean.WilsonLoop.Proof.Axioms.CoreSymmetries
 import CoreLean.WilsonLoop.Proof.Axioms.CoreOperation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreOneLoop
-import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibLinearAlgebra
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStepCascade
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibRepresentation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreActivities
