@@ -65,9 +65,14 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
   them, as the measurability of the factors of the operation does (`Label.IsBoxMeasurable`).
 * **The zero convention.**  `w^r_X = 0` where `‖V'(b) - 1‖ ≥ 1` for a bond `b` (the series of the
   logarithm, `bondLog`, does not converge) or where `U_{n,X}(V_n)` is not defined
-  (`IsFreeDefined`).  The Core defines `w^r_X` only where `χ_{n,Λ}` does not vanish, where
-  `V^r_Λ` exists (`prop:box-background`); elsewhere `boxBackground` is its junk value `V_n`, and
-  the weight is the formula at it.
+  (`IsFreeDefined`).  The Core's logarithm (`def:logarithm`) is defined except where `V'(b)` has
+  an eigenvalue in `(-∞, 0]`; for unitary `V'(b)` with `‖V'(b) - 1‖ ≥ 1`,
+  `‖(1/i) log V'(b)‖ ≥ π/3`, so the two conventions give the same weight when
+  `(1 + κ_s) M₀ ε_n ≤ π/3`, as in the Core's regime.  The Core defines `w^r_X` only where
+  `χ_{n,Λ}` does not vanish, where `V^r_Λ` exists (`prop:box-background`); elsewhere
+  `boxBackground` is its junk value `V_n`, so that `V' = 1`, the cut-off is `1` and the weight is
+  `exp(-A(ζ_X, U_{n,X}(V_n))/g_n²)`, not `0`.  The operation `𝐑_X` never reads it there, since
+  its factor `φ_Λ` vanishes.
 * **The parameters.**  The isometry `r` is a signed permutation `R` of the axes, so the mean over
   `r` has `384 = 2⁴ 4!` terms (`card_signedPerm`); the number `s` of the critical set of `V^r_Λ`
   is a parameter (the Core's `c₉ M⁻¹⁰`, `prop:box-general`), as in `boxFactor`.
@@ -158,10 +163,15 @@ def boxWeight (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : 
 `U_{n,X}` is continuous where it is defined (`IsFreeMinimiserContinuous`), and the background
 `V^r_Λ` is a Borel function of the field.
 
-The Core leaves the measurability of `V^r_Λ` implicit: it is a choice in the critical orbit of
-`prop:free-data`, unique where it exists (`existsUnique_smul_eq_one_on_gaugeTree`), and not
-measurable by construction (`CubeTestParams.IsBoxMinimiserMeasurable` asks for that of
-`U^r_0 = U_{n,X}(V^r_Λ)`, which does not give it). -/
+The Core leaves the measurability of `V^r_Λ` implicit.  In Lean `V^r_Λ` is a choice: in a
+critical orbit, the representative equal to `1` on the tree `G_r` is unique
+(`existsUnique_smul_eq_one_on_gaugeTree`), but `prop:free-data`(i) makes the orbit unique only for
+outer fields with a small extension (`eq:free-data-smallness`).  Elsewhere the choice is
+arbitrary and need not be measurable, so this hypothesis may fail for the present
+`boxBackground`: a debt (ledger #669), to be paid by a background which is its junk value off the
+set of uniqueness, or by asking the measurability only where `χ_{n,Λ} ≠ 0`.
+`CubeTestParams.IsBoxMinimiserMeasurable` asks for that of `U^r_0 = U_{n,X}(V^r_Λ)`, which does
+not give it. -/
 structure IsBoxWeightMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop where
   /-- `U_{n,X}` is continuous where it is defined. -/
   freeMinimiserContinuous :
