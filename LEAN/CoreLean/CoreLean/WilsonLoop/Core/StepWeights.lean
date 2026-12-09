@@ -114,6 +114,12 @@ theorem mem_offCentrePoints_iff_mem_refine {P : Finset (S.cells (n + 1) hn).Idx}
         S.blockCentre n hn z ≠ z :=
   mem_offCentrePoints.trans (and_congr_left' CubeGrid.mem_refine.symm)
 
+/-- `𝖯'` grows with `𝖯`. -/
+@[gcongr]
+theorem offCentrePoints_mono {P Q : Finset (S.cells (n + 1) hn).Idx} (h : P ⊆ Q) :
+    S.offCentrePoints n hn P ⊆ S.offCentrePoints n hn Q := fun _ hz ↦
+  mem_offCentrePoints.2 ⟨h (mem_offCentrePoints.1 hz).1, (mem_offCentrePoints.1 hz).2⟩
+
 /-- The centres of the blocks are not points of `𝖯'`. -/
 theorem blockCentre_notMem_offCentrePoints (P : Finset (S.cells (n + 1) hn).Idx)
     (z : Site (S.cellNum n)) : S.blockCentre n hn z ∉ S.offCentrePoints n hn P := by

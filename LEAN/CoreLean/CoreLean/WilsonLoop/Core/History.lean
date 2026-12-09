@@ -48,8 +48,8 @@ data `V` of the label have a history is defined by induction on the formation:
   the soft test functions of `def:step-regions`(i) and (iii) over the cubes of a set.
 * `CoreLean.WilsonLoop.HistoryTests.StepTestsPass`: no factor of these tests of the cubes of
   `Ω_{n+1}^{∼2}` vanishes, `def:history`(ii)(c).
-* `CoreLean.WilsonLoop.Data.afterStep`: the data after a step, the label's below `n`, `V_n` and
-  `M(V_n)`.
+* `CoreLean.WilsonLoop.Data.withStep`: data with given fields on the layers `n` and `n + 1`;
+  `Data.afterStep`: the data after a step, the label's below `n`, `V_n` and `M(V_n)`.
 * `CoreLean.WilsonLoop.Label.Formation.HasHistory`: `def:history`.
 
 ## Main results
@@ -213,13 +213,13 @@ def regionTest (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size)) (V : GField
 
 @[simp]
 theorem regionTest_zero (hj : 0 ≤ C.k) (X : Finset (Site C.size)) (V : GField G (C.cellNum 0)) :
-    H.regionTest 0 hj X V = 1 :=
-  by simp [regionTest]
+    H.regionTest 0 hj X V = 1 := by
+  simp [regionTest]
 
 theorem regionTest_of_ne_zero {j : ℕ} (hj0 : j ≠ 0) (hj : j ≤ C.k) (X : Finset (Site C.size))
     (V : GField G (C.cellNum j)) :
-    H.regionTest j hj X V = H.cubeTest.testProduct j hj H.κs (H.ε j) X V :=
-  by simp [regionTest, hj0]
+    H.regionTest j hj X V = H.cubeTest.testProduct j hj H.κs (H.ε j) X V := by
+  simp [regionTest, hj0]
 
 /-- The test function of a set of sites takes its values in `[0, 1]`. -/
 theorem regionTest_mem_Icc (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size))
@@ -304,6 +304,16 @@ def deviationTestProduct (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
     (V : GField G (C.cellNum n)) : ℝ :=
   softProduct H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V) ((C.s (n + 1) hk).inner X)
 
+/-- The plaquette tests of a step take their values in `[0, 1]`. -/
+theorem plaquetteTestProduct_mem_Icc (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum n)) : H.plaquetteTestProduct n hk X V ∈ Set.Icc (0 : ℝ) 1 :=
+  CubeTestParams.testProduct_mem_Icc ..
+
+/-- The deviation tests of a step take their values in `[0, 1]`. -/
+theorem deviationTestProduct_mem_Icc (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum n)) : H.deviationTestProduct n hk X V ∈ Set.Icc (0 : ℝ) 1 :=
+  softProduct_mem_Icc ..
+
 /-- **The tests of a step pass** at a gauge field `V_n` of `T^{(n)}` (Core, `def:history`(ii)(c),
 `def:step-regions`(i) and (iii)): no factor of the plaquette tests and of the deviation tests of
 the cubes of `Ω_{n+1}^{∼2}` vanishes at `V_n`. -/
@@ -345,39 +355,84 @@ end HistoryTests
 
 namespace Data
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales}
+variable {G : GaugeGroup N} {r : ℝ} {S : Scales}
+
+/-- **The data with given fields on the layers `n` and `n + 1`**: the data `V` on the other
+layers, a gauge field `V_n` of `T^{(n)}` on the layer `n` and a gauge field `V_{n+1}` of
+`T^{(n+1)}` on the layer `n + 1`.  With `V_{n+1} = M(V_n)` these are the data after a step
+(`Data.afterStep`); the step identity (Core, `thm:step-identity`) also takes other fields
+`V_{n+1}`. -/
+def withStep (V : Data G S) (n : ℕ) (Vn : GField G (S.cellNum n))
+    (Vn' : GField G (S.cellNum (n + 1))) : Data G S :=
+  Function.update (Function.update V n Vn) (n + 1) Vn'
+
+section withStep
+
+variable {V : Data G S} {n : ℕ} {Vn : GField G (S.cellNum n)}
+  {Vn' : GField G (S.cellNum (n + 1))} {j : ℕ}
+
+@[simp]
+theorem withStep_self : V.withStep n Vn Vn' n = Vn := by
+  rw [withStep, Function.update_of_ne (by omega), Function.update_self]
+
+@[simp]
+theorem withStep_succ : V.withStep n Vn Vn' (n + 1) = Vn' :=
+  Function.update_self ..
+
+/-- Off the layer `n + 1`, the data are the data with `V_n` on the layer `n`. -/
+theorem withStep_of_ne_succ (hj : j ≠ n + 1) : V.withStep n Vn Vn' j = Function.update V n Vn j :=
+  Function.update_of_ne hj ..
+
+theorem withStep_of_lt (hj : j < n) : V.withStep n Vn Vn' j = V j := by
+  rw [withStep_of_ne_succ (by omega), Function.update_of_ne (by omega)]
+
+theorem withStep_of_succ_lt (hj : n + 1 < j) : V.withStep n Vn Vn' j = V j := by
+  rw [withStep_of_ne_succ (by omega), Function.update_of_ne (by omega)]
+
+variable (V n) in
+/-- The data with given fields on the layers `n` and `n + 1` depend measurably on the two
+fields. -/
+theorem measurable_withStep :
+    Measurable fun p : GField G (S.cellNum n) × GField G (S.cellNum (n + 1)) ↦
+      V.withStep n p.1 p.2 :=
+  measurable_update'.comp
+    ((measurable_update'.comp (measurable_const.prodMk measurable_fst)).prodMk measurable_snd)
+
+end withStep
+
+variable [CompactSpace G.carrier]
 
 /-- **The data after a step** (Core, `def:history`(ii)(a), `lem:old-tests`(ii),
 `def:step-setting`): the data `V` on the layers below `n`, a gauge field `V_n` of `T^{(n)}` on the
-layer `n`, and its average `V_{n+1} = M(V_n)` on the layer `n + 1`.  On the sequence of a label
-formed by a step these are the data of the new sequence: they read `V_n` on the bonds of `T^{(n)}`
-in `Ω_n \ Ω_{n+1}` and `V_{n+1}` on `𝖼(Ω_{n+1})`; on the layers above `n + 1` they keep `V`, which
-the new label does not read. -/
+layer `n`, and its average `V_{n+1} = M(V_n)` on the layer `n + 1` (`Data.withStep`).  On the
+sequence of a label formed by a step these are the data of the new sequence: they read `V_n` on the
+bonds of `T^{(n)}` in `Ω_n \ Ω_{n+1}` and `V_{n+1}` on `𝖼(Ω_{n+1})`; on the layers above `n + 1`
+they keep `V`, which the new label does not read. -/
 def afterStep (hr : G.IsLogRadius r) (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S)
     (Vn : GField G (S.cellNum n)) : Data G S :=
-  Function.update (Function.update V n Vn) (n + 1) (stepAverage S hr n hn Vn)
+  V.withStep n Vn (stepAverage S hr n hn Vn)
 
 variable {hr : G.IsLogRadius r} {n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S}
   {Vn : GField G (S.cellNum n)} {j : ℕ}
 
 @[simp]
-theorem afterStep_self : afterStep hr n hn V Vn n = Vn := by
-  rw [afterStep, Function.update_of_ne (by omega), Function.update_self]
+theorem afterStep_self : afterStep hr n hn V Vn n = Vn :=
+  withStep_self
 
 @[simp]
 theorem afterStep_succ : afterStep hr n hn V Vn (n + 1) = stepAverage S hr n hn Vn :=
-  Function.update_self ..
+  withStep_succ
 
 /-- Off the layer `n + 1`, the data after the step are the data with `V_n` on the layer `n`. -/
 theorem afterStep_of_ne_succ (hj : j ≠ n + 1) :
     afterStep hr n hn V Vn j = Function.update V n Vn j :=
-  Function.update_of_ne hj ..
+  withStep_of_ne_succ hj
 
-theorem afterStep_of_lt (hj : j < n) : afterStep hr n hn V Vn j = V j := by
-  rw [afterStep_of_ne_succ (by omega), Function.update_of_ne (by omega)]
+theorem afterStep_of_lt (hj : j < n) : afterStep hr n hn V Vn j = V j :=
+  withStep_of_lt hj
 
-theorem afterStep_of_succ_lt (hj : n + 1 < j) : afterStep hr n hn V Vn j = V j := by
-  rw [afterStep_of_ne_succ (by omega), Function.update_of_ne (by omega)]
+theorem afterStep_of_succ_lt (hj : n + 1 < j) : afterStep hr n hn V Vn j = V j :=
+  withStep_of_succ_lt hj
 
 end Data
 

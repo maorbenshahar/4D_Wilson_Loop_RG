@@ -134,6 +134,17 @@ theorem ofΩOneSubset_sites {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} {D' : Doma
     (W' : D'.Support eM₁ heM₁ R₂) (h : D.Ω 1 ⊆ D'.Ω 1) : (W'.ofΩOneSubset h).sites = W'.sites :=
   rfl
 
+/-- **A support of a sequence is a support of an equal sequence**, with the same sites
+(`ofΩOneSubset`): the transport of a support along an equation of sequences which are not
+definitionally equal, such as the sequences of two choices of a step with the same region
+(`Label.toDomainSeq_step`). -/
+def congr {D' : DomainSeq S e he R} (h : D = D') : D'.Support eM₁ heM₁ R₂ :=
+  W.ofΩOneSubset (by rw [h])
+
+@[simp]
+theorem congr_sites {D' : DomainSeq S e he R} (h : D = D') : (W.congr h).sites = W.sites :=
+  rfl
+
 /-- `Ω₁` lies in a support. -/
 theorem Ω_one_subset : D.Ω 1 ⊆ W.sites := fun y hy ↦
   W.mem_of_dinf_le y y hy (by simp)

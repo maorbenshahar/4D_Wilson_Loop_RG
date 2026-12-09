@@ -27,6 +27,8 @@ of the terms of a density, which act as the identity on the block field near the
   extensions of the outer field `V` into `B` (Core, `prop:free-data`).
 * `CoreLean.WilsonLoop.GField.ContainsBondsAt B A`: every bond with an end in the set `A` of sites
   lies in `B`, so that the gauge transformations of the points of `A` act on the values on `B`.
+* `CoreLean.WilsonLoop.GField.IsGaugeInvariantOn Z s Φ`: `Φ` is invariant under the gauge
+  transformations which are `1` off the set `Z` of sites, on the set `s` of fields.
 
 ## Main results
 
@@ -222,6 +224,42 @@ theorem glue_smul {A : Set (Site m)} {u : GaugeTransform G.carrier m}
   rw [← restrict_smul_glue u v w]
   exact glue_restrict_of_mem_extensions
     (smul_mem_extensions_of_mem_trivialOff hu hB (glue_mem_extensions B v w))
+
+/-! ### Invariance under the gauge transformations of a set of sites -/
+
+/-- **`Φ` is invariant under the gauge transformations trivial off `Z`, on the fields of `s`**:
+`Φ(V^u) = Φ(V)` for every `V ∈ s` and every gauge transformation `u` which is `1` off the set `Z`
+of sites (`GaugeTransform.trivialOff Z`).  For `s` the extensions of a field into a set of bonds
+(`GField.extensions`) this is the hypothesis of the gauge fixing of a step
+(`TransportRule.integral_eq_integral_gaugeFixingWeight_smul`); the factor `Φ` of Core
+`thm:step-identity` has it for the points of the blocks of `T^{(n+1)}` off `Z'^{∼5}_n`
+(`Label.IsStepGaugeInvariant`). -/
+def IsGaugeInvariantOn {α : Type*} (Z : Set (Site m)) (s : Set (GField G m))
+    (Φ : GField G m → α) : Prop :=
+  ∀ u ∈ GaugeTransform.trivialOff (K := G.carrier) Z, ∀ V ∈ s, Φ (u • V) = Φ V
+
+namespace IsGaugeInvariantOn
+
+variable {α : Type*} {Z Z' : Set (Site m)} {s s' : Set (GField G m)} {Φ : GField G m → α}
+
+/-- A gauge-invariant function is invariant under the gauge transformations of every set, on
+every set of fields. -/
+theorem of_forall (h : ∀ (u : GaugeTransform G.carrier m) (V : GField G m), Φ (u • V) = Φ V) :
+    IsGaugeInvariantOn Z s Φ :=
+  fun u _ V _ ↦ h u V
+
+/-- The invariance holds for a smaller set of sites and a smaller set of fields. -/
+theorem mono (h : IsGaugeInvariantOn Z s Φ) (hZ : Z' ⊆ Z) (hs : s' ⊆ s) :
+    IsGaugeInvariantOn Z' s' Φ :=
+  fun u hu V hV ↦ h u (GaugeTransform.trivialOff_mono hZ hu) V (hs hV)
+
+/-- The invariance for the gauge transformation `GaugeTransform.ofFun u` of a function `u` on the
+sites which is `1` off `Z`, in terms of `GField.gauge`. -/
+theorem gauge_eq (h : IsGaugeInvariantOn Z s Φ) {u : Site m → G.carrier}
+    (hu : ∀ x ∉ Z, u x = 1) {V : GField G m} (hV : V ∈ s) : Φ (V.gauge u) = Φ V :=
+  h _ (GaugeTransform.mem_trivialOff.2 hu) V hV
+
+end IsGaugeInvariantOn
 
 /-! ### The splitting of a field and of the Haar measure -/
 

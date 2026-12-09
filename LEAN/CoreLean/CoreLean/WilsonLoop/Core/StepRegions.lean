@@ -60,6 +60,10 @@ of the failing bonds, which is the field `fail` of a `StepChoice`; the set forme
   failing bonds of its fluctuation field; `StepChoice.newΛ` and `StepChoice.newS` are `Λ_{n+1}`
   and `S_{n+1}`.
 * `CoreLean.WilsonLoop.Label.step`: the label of the order `n + 1` formed by the step.
+* `CoreLean.WilsonLoop.Label.newRegions`: the regions `Ω_{n+1}` of a step; `StepChoice.region`: the
+  region of a choice; `StepChoice.setR`: a choice with another set `𝖱`.
+* `CoreLean.WilsonLoop.Label.stepSeq`: the sequence of domains of a step to a region, which is that
+  of the label of every choice with the region (`Label.toDomainSeq_step`).
 
 ## Main results
 
@@ -612,6 +616,165 @@ theorem step_confinedRelics (h : ℓ.ConfinedRelics) : (ℓ.step σ hLR).Confine
       simpa only [mul_assoc] using this
     · rw [step_Ω_of_ne _ _ hne]
       exact h.2 p hp' i hpi (by omega)
+
+/-! ### The regions of a step and the sequences of its new labels -/
+
+section NewRegions
+
+variable (ℓ hk)
+
+/-- The choice of a step with no failing cube: `𝖯 = 𝖰 = 𝖱 = ∅`. -/
+instance : Inhabited (ℓ.StepChoice hk) :=
+  ⟨⟨∅, ∅, ∅, ∅, empty_subset _, empty_subset _, empty_subset _⟩⟩
+
+/-- **The regions `Ω_{n+1}` of a step** (Core, `eq:new-omega`, `thm:step-identity`): the regions
+`Label.newΩ 𝖯 𝖰` of the unions `𝖯` of cubes of `𝗌_{n+1}` in `D₁` and `𝖰` in `D₃`, as sets of
+cubes of `𝗋_{n+1}`.  The first sum of `eq:step-identity` runs over them. -/
+def newRegions : Finset (Finset (C.r (ord + 1) hk).Idx) :=
+  (refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (ℓ.D₁ hk)).powerset.biUnion fun P ↦
+    (refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (ℓ.D₃ hk P)).powerset.image fun Q ↦
+      ℓ.newΩ hk P Q
+
+variable {ℓ hk}
+
+theorem mem_newRegions {Ω : Finset (C.r (ord + 1) hk).Idx} :
+    Ω ∈ ℓ.newRegions hk ↔ ∃ P ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (ℓ.D₁ hk),
+      ∃ Q ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (ℓ.D₃ hk P), ℓ.newΩ hk P Q = Ω := by
+  simp [newRegions]
+
+/-- The regions of a step are the regions of its choices. -/
+theorem mem_newRegions_iff_exists_stepChoice {Ω : Finset (C.r (ord + 1) hk).Idx} :
+    Ω ∈ ℓ.newRegions hk ↔ ∃ σ : ℓ.StepChoice hk, ℓ.newΩ hk σ.P σ.Q = Ω := by
+  rw [mem_newRegions]
+  constructor
+  · rintro ⟨P, hP, Q, hQ, rfl⟩
+    exact ⟨⟨P, Q, ∅, ∅, hP, hQ, empty_subset _⟩, rfl⟩
+  · rintro ⟨σ, rfl⟩
+    exact ⟨σ.P, σ.P_subset, σ.Q, σ.Q_subset, rfl⟩
+
+theorem newΩ_mem_newRegions (σ : ℓ.StepChoice hk) : ℓ.newΩ hk σ.P σ.Q ∈ ℓ.newRegions hk :=
+  mem_newRegions_iff_exists_stepChoice.2 ⟨σ, rfl⟩
+
+/-- **The region `Ω_{n+1}` of a choice**, as a region of the step. -/
+def StepChoice.region (σ : ℓ.StepChoice hk) : ℓ.newRegions hk :=
+  ⟨ℓ.newΩ hk σ.P σ.Q, newΩ_mem_newRegions σ⟩
+
+@[simp]
+theorem StepChoice.coe_region (σ : ℓ.StepChoice hk) :
+    (σ.region : Finset (C.r (ord + 1) hk).Idx) = ℓ.newΩ hk σ.P σ.Q :=
+  rfl
+
+/-- Every region of a step is the region of a choice. -/
+theorem exists_region_eq (Ω : ℓ.newRegions hk) : ∃ σ : ℓ.StepChoice hk, σ.region = Ω := by
+  obtain ⟨σ, hσ⟩ := mem_newRegions_iff_exists_stepChoice.1 Ω.2
+  exact ⟨σ, Subtype.ext hσ⟩
+
+namespace StepChoice
+
+variable (σ : ℓ.StepChoice hk) (R : Finset (C.s (ord + 1) hk).Idx)
+
+/-- **A choice of a step with another set `𝖱`**: the cubes of `R` in `Ω^{∼-1}_{n+1}` in the place
+of the set `𝖱` of the choice `σ`; the region `Ω_{n+1}` is that of `σ` (`StepChoice.region_setR`). -/
+def setR : ℓ.StepChoice hk where
+  P := σ.P
+  Q := σ.Q
+  R := R ∩ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q))
+  fail := σ.fail
+  P_subset := σ.P_subset
+  Q_subset := σ.Q_subset
+  R_subset := inter_subset_right
+
+@[simp] theorem setR_P : (σ.setR R).P = σ.P := rfl
+
+@[simp] theorem setR_Q : (σ.setR R).Q = σ.Q := rfl
+
+@[simp] theorem setR_fail : (σ.setR R).fail = σ.fail := rfl
+
+@[simp] theorem region_setR : (σ.setR R).region = σ.region := rfl
+
+variable {R} in
+/-- For a set `R` of cubes of `Ω^{∼-1}_{n+1}` the set `𝖱` of `σ.setR R` is `R`. -/
+theorem setR_R
+    (hR : R ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q))) :
+    (σ.setR R).R = R :=
+  inter_eq_left.2 hR
+
+variable {R} in
+/-- For a set `R` of cubes of `Ω^{∼-1}_{n+1}`, `S_{n+1}` of `σ.setR R` is
+`(Ω_{n+1} \ Ω^{∼-1}_{n+1}) ∪ R` (`eq:new-s`). -/
+theorem newS_setR
+    (hR : R ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q))) :
+    (σ.setR R).newS = (C.r (ord + 1) hk).unionSites
+      (ℓ.newΩ hk σ.P σ.Q \ shrink 1 (ℓ.newΩ hk σ.P σ.Q)) ∪ (C.s (ord + 1) hk).unionSites R := by
+  rw [newS, σ.setR_R hR, setR_P, setR_Q]
+
+end StepChoice
+
+/-- The points `𝖯¹` at `𝖯 = ∅` are the points of `T^{(n+1)}` in `𝕋 \ Z'^{∼5}_n`. -/
+theorem mem_gaugePoints_empty {y : (C.cells (ord + 1) hk).Idx} :
+    y ∈ ℓ.gaugePoints hk ∅ ↔ (C.cells (ord + 1) hk).centre y ∈
+      (C.r (ord + 1) hk).unionSites (enlargeIter 5 (ℓ.Zp hk))ᶜ := by
+  simp [gaugePoints, D₂, meet_empty, enlarge_empty]
+
+/-- The points `𝖯¹` of a set `𝖯` are points of `T^{(n+1)}` in `𝕋 \ Z'^{∼5}_n`. -/
+theorem gaugePoints_subset_gaugePoints_empty (P : Finset (C.s (ord + 1) hk).Idx) :
+    ℓ.gaugePoints hk P ⊆ ℓ.gaugePoints hk ∅ := fun y hy ↦ by
+  rw [mem_gaugePoints_empty]
+  refine unionSites_mono (compl_subset_compl.2 (subset_union_right
+    (s₁ := enlarge (meet (C.s (ord + 1) hk) (C.r (ord + 1) hk) P)))) ?_
+  simpa [gaugePoints, D₂] using hy
+
+variable (ℓ) (hLR : 27 < 8 * C.L * C.R (ord + 1))
+
+/-- The domains of the label of a step are those of the label with the region of the choice as
+the domain of the order `n + 1`. -/
+theorem toDomainSeq_step_Ω (σ : ℓ.StepChoice hk) :
+    (ℓ.step σ hLR).toDomainSeq.Ω =
+      Function.update ℓ.Ω (ord + 1) ((C.r (ord + 1) hk).unionSites σ.region) :=
+  rfl
+
+/-- **The sequence of domains of a step to the region `Ω_{n+1}`** (Core, `def:step-setting`): the
+domains `Ω_j` of the label for `j ≠ n + 1` and `Ω_{n+1}`, with the block size `M` and the separation
+`27`.  It is the sequence of the label formed by every choice with the region `Ω_{n+1}`
+(`Label.toDomainSeq_step`), and depends on the region only, while the labels of two such choices
+differ in `Λ_{n+1}` and `S_{n+1}`: the objects of a step which read its sequence only are indexed
+by the region through it. -/
+noncomputable def stepSeq (Ω : ℓ.newRegions hk) : DomainSeq C.toScales C.eM C.eM_le_mT 27 :=
+  (ℓ.step (exists_region_eq Ω).choose hLR).toDomainSeq.copy
+    (Function.update ℓ.Ω (ord + 1) ((C.r (ord + 1) hk).unionSites Ω))
+    (by rw [toDomainSeq_step_Ω, (exists_region_eq Ω).choose_spec])
+
+variable {ℓ hLR}
+
+theorem stepSeq_Ω (Ω : ℓ.newRegions hk) :
+    (ℓ.stepSeq hLR Ω).Ω = Function.update ℓ.Ω (ord + 1) ((C.r (ord + 1) hk).unionSites Ω) :=
+  rfl
+
+@[simp]
+theorem stepSeq_Ω_succ (Ω : ℓ.newRegions hk) :
+    (ℓ.stepSeq hLR Ω).Ω (ord + 1) = (C.r (ord + 1) hk).unionSites Ω :=
+  Function.update_self ..
+
+theorem stepSeq_Ω_of_ne (Ω : ℓ.newRegions hk) {j : ℕ} (hj : j ≠ ord + 1) :
+    (ℓ.stepSeq hLR Ω).Ω j = ℓ.Ω j :=
+  Function.update_of_ne hj ..
+
+/-- **The sequence of the label of a step is the sequence of its region.** -/
+theorem toDomainSeq_step (σ : ℓ.StepChoice hk) :
+    (ℓ.step σ hLR).toDomainSeq = ℓ.stepSeq hLR σ.region :=
+  DomainSeq.ext (toDomainSeq_step_Ω ℓ hLR σ)
+
+/-- Two choices with the same region have the same sequence. -/
+theorem toDomainSeq_step_eq_of_region_eq {σ τ : ℓ.StepChoice hk} (h : σ.region = τ.region) :
+    (ℓ.step σ hLR).toDomainSeq = (ℓ.step τ hLR).toDomainSeq := by
+  rw [toDomainSeq_step, toDomainSeq_step, h]
+
+/-- A choice with another set `𝖱` has the same sequence. -/
+theorem toDomainSeq_step_setR (σ : ℓ.StepChoice hk) (R : Finset (C.s (ord + 1) hk).Idx) :
+    (ℓ.step (σ.setR R) hLR).toDomainSeq = (ℓ.step σ hLR).toDomainSeq :=
+  toDomainSeq_step_eq_of_region_eq (σ.region_setR R)
+
+end NewRegions
 
 end Label
 

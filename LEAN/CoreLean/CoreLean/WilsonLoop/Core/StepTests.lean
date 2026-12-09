@@ -252,6 +252,16 @@ theorem sum_powerset_fluctPassProduct_mul_fluctFailProduct (t : ℝ≥0∞)
     ∑ R ∈ s.powerset, fluctPassProduct hk t a (s \ R) * fluctFailProduct hk t a R = 1 :=
   sum_powerset_sharpTerm t _ s
 
+/-- `χ^{(n)}(X)` takes its values in `[0, 1]`. -/
+theorem fluctPassProduct_mem_Icc (t : ℝ≥0∞) (a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞)
+    (X : Finset (C.s (n + 1) hk).Idx) : fluctPassProduct hk t a X ∈ Set.Icc (0 : ℝ) 1 :=
+  sharpProduct_mem_Icc ..
+
+/-- `χ^{(n)c}(X)` takes its values in `[0, 1]`. -/
+theorem fluctFailProduct_mem_Icc (t : ℝ≥0∞) (a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞)
+    (X : Finset (C.s (n + 1) hk).Idx) : fluctFailProduct hk t a X ∈ Set.Icc (0 : ℝ) 1 :=
+  sharpFailProduct_mem_Icc ..
+
 variable {α : Type*} [MeasurableSpace α] {a : α → Fin 4 × Site (C.cellNum n) → ℝ≥0∞}
 
 /-- `χ^{(n)}(X)` is a Borel function of the point, for magnitudes which are. -/
@@ -427,6 +437,18 @@ def stepZeta (V : GField G (C.cellNum n)) (W : GField G (C.cellNum (n + 1))) : �
   ∑ P ∈ (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk)).powerset,
     ∑ Q ∈ (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P)).powerset.filter
       (fun Q ↦ ℓ.newΩ hk P Q = Ω), H.zetaTerm ℓ hk g Ω P Q V W
+
+/-- The term of a pair in `ζ(Ω^c_{n+1})` is nonnegative. -/
+theorem zetaTerm_nonneg (P Q : Finset (C.s (n + 1) hk).Idx) (V : GField G (C.cellNum n))
+    (W : GField G (C.cellNum (n + 1))) : 0 ≤ H.zetaTerm ℓ hk g Ω P Q V W :=
+  mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (softTerm_nonneg ..) (softTerm_nonneg ..))
+    (inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg G g _) _)))
+    (H.𝔱.axialCutoff_nonneg ..)) (Real.exp_pos _).le
+
+/-- **`ζ(Ω^c_{n+1}) ≥ 0`.** -/
+theorem stepZeta_nonneg (V : GField G (C.cellNum n)) (W : GField G (C.cellNum (n + 1))) :
+    0 ≤ H.stepZeta ℓ hk g Ω V W :=
+  Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ H.zetaTerm_nonneg ℓ hk g Ω _ _ V W
 
 /-- **`ζ(Ω^c_{n+1})` is a Borel function of `(V_n, V_{n+1})`**, for a positive softness, where the
 minimisers of the cubes of the deviation tests are Borel functions of their data

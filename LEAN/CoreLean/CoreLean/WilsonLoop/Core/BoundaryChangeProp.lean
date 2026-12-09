@@ -34,7 +34,9 @@ and consequently the identity `eq:boundary-change-identity` holds.
   minimal configuration `U_{n+1}` of `lem:old-tests`(ii).
 * `CoreLean.WilsonLoop.HistoryTests.IsStepField`: the properties of the field `eq:step-field`
   which the tests of the deviation of `S_{n+1}` read.
-* `CoreLean.WilsonLoop.HistoryTests.BoundaryChangeHyp`: the hypotheses of the proposition;
+* `CoreLean.WilsonLoop.HistoryTests.FluctuationScaleHyp`: the hypotheses on the scale of the
+  fluctuation, shared with `thm:step-identity`; `HistoryTests.BoundaryChangeHyp`, which extends
+  them: the hypotheses of the proposition;
   `HistoryTests.BoundaryChangeStep`: a step with its data under these hypotheses, and its objects
   (`BoundaryChangeStep.change`, `.preDomain`, `.fluct`, ...).
 * `CoreLean.WilsonLoop.BoundaryChangeConstants.Holds`: the conclusions (i), (ii) and the
@@ -47,7 +49,7 @@ and consequently the identity `eq:boundary-change-identity` holds.
 * `BoundaryChangeConstants.Holds.fluctOnBonds_stepChange_eq_or`,
   `.fluctPassProduct_stepChange`, `.fluctFailProduct_stepChange`, `.regionIndicator_stepChange`,
   `.deviationTestProduct_eq`: (iii).
-* `HistoryTests.BoundaryChangeHyp.mem_boundaryDomain_of_forall_le`: the last claim of (ii).
+* `HistoryTests.FluctuationScaleHyp.mem_boundaryDomain_of_forall_le`: the last claim of (ii).
 * `BoundaryChangeConstants.Holds.integral_eq`: `eq:boundary-change-identity`.
 * `MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants`: the proposition,
   from (i) (`exists_normBoundaryFieldLe`, `sorry`: `lem:localised-background`), (ii)
@@ -60,9 +62,10 @@ and consequently the identity `eq:boundary-change-identity` holds.
   `T^{(n)}` whose average is the field `(W, M(V^{out}_n))` of the term and which is `V^{out}_n` on
   the bonds with no end in `Ω_{n+1}` (for instance `eq:step-field` at `A = 0`): the objects of
   the step (`U_{n+1}`, `V^{(n)}`, the reference fields `V^{(n)}_{□'}`) read only these.
-* **The field `eq:step-field`** is not formalised; `HistoryTests.IsStepField` lists what the
-  proof of (iii) reads of it: its average is that of `V_n` (`thm:fluctuation-coordinates`(i)), it
-  is `e^{i g_n A(b)} V^{(n)}(b)` on `𝖲`, and `V^{out}_n` on the bonds with no end in `Ω_{n+1}`.
+* **The field `eq:step-field`** is `HistoryTests.stepField` (`Core/StepIdentity.lean`, which
+  builds on this file); here `HistoryTests.IsStepField` lists what the proof of (iii) reads of
+  it: its average is that of `V_n` (`thm:fluctuation-coordinates`(i)), it is
+  `e^{i g_n A(b)} V^{(n)}(b)` on `𝖲`, and `V^{out}_n` on the bonds with no end in `Ω_{n+1}`.
   The field of the Core has these properties on the domain `g_n ‖A‖_∞ ≤ a_8` of
   `thm:fluctuation-coordinates`, and `eq:boundary-change-identity` (`Holds.integral_eq`) asks
   for them only where the integrand `F(A)` does not vanish, which lies in that domain.
@@ -266,6 +269,62 @@ structure IsStepField {hG : G.LieInput} (g : ℝ) (A : Fin 4 × Site (C.cellNum 
 
 variable {P ℓ σ hLR W V Vn}
 
+/-- **The hypotheses on the scale of the fluctuation of a step** (Core, `prop:boundary-change`,
+`thm:step-identity`), for the numbers `O` of `lem:old-tests`, the step to the order `n + 1`, the
+coupling `g = g_n` and the number `a_8` of `thm:fluctuation-coordinates`: the hypotheses of
+`lem:old-tests` on the numbers (`OldTestsNumbers`), `g_n > 0`, `C₁₂ ε_n ≤ a_8/8`, and the hypothesis
+`(2 + 4 L³ C_ul) a_8 ≤ a_7` of `thm:fluctuation-coordinates` on `a_8`.  Under them the
+fluctuations with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` lie in the domain of the coordinates
+(`FluctuationScaleHyp.pi_div_two_mul_C₁₂_mul_ε_lt`); the hypotheses of `prop:boundary-change`
+(`BoundaryChangeHyp`) and of `thm:step-identity` (`StepIdentityHyp`) extend them. -/
+structure FluctuationScaleHyp (O : OldTestsConstants) (n : ℕ) (g a₈ : ℝ) : Prop where
+  /-- The hypotheses of `lem:old-tests` on the numbers. -/
+  numbers : H.OldTestsNumbers O n
+  /-- `g_n > 0`. -/
+  g_pos : 0 < g
+  /-- `C₁₂ ε_n ≤ a_8/8` (`thm:step-identity`). -/
+  C₁₂_mul_ε_le : ENNReal.ofReal O.C₁₂ * H.ε n ≤ ENNReal.ofReal (a₈ / 8)
+  /-- The hypothesis `(2 + 4 L³ C_ul) a_8 ≤ a_7` of `thm:fluctuation-coordinates` on `a_8`. -/
+  a₈_le : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L
+
+namespace FluctuationScaleHyp
+
+variable {H} {O : OldTestsConstants} {g a₈ : ℝ} (h : H.FluctuationScaleHyp O n g a₈)
+include h
+omit [CompactSpace G.carrier]
+
+/-- `ε_n < ∞`. -/
+theorem ε_ne_top : H.ε n ≠ ⊤ :=
+  h.numbers.ε_ne_top
+
+/-- `C₁₂ ε_n ≤ a_8/8` in `ℝ`. -/
+theorem C₁₂_mul_toReal_ε_le : O.C₁₂ * (H.ε n).toReal ≤ max (a₈ / 8) 0 := by
+  have := (ENNReal.toReal_le_toReal (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+    h.numbers.ε_ne_top) ENNReal.ofReal_ne_top).2 h.C₁₂_mul_ε_le
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal O.C₁₂_nonneg, ENNReal.toReal_ofReal'] at this
+
+/-- `(π/2) C₁₂ ε_n < 1/160` (Core, the end of the proof of `prop:boundary-change`(ii)): by
+`C₁₂ ε_n ≤ a_8/8` and `a_8 ≤ a_7/2 ≤ 1/384`. -/
+theorem pi_div_two_mul_C₁₂_mul_ε_lt : Real.pi / 2 * (O.C₁₂ * (H.ε n).toReal) < 1 / 160 := by
+  have hr := H.cubeTest.hr.pos
+  have hL := C.L_pos
+  have ha₈ := (le_unitFixedRadius_div_two_of_mul_le hr hL h.a₈_le).trans
+    (div_le_div_of_nonneg_right (unitFixedRadius_le_one_div_192 hr hL) zero_le_two)
+  have hle := h.C₁₂_mul_toReal_ε_le
+  have hmax : max (a₈ / 8) 0 ≤ 1 / 3072 := max_le (by linarith) (by norm_num)
+  have hpi := Real.pi_lt_four
+  have h0 : 0 ≤ O.C₁₂ * (H.ε n).toReal := mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg
+  nlinarith
+
+/-- **`𝒜` contains the functions `A` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`** (Core,
+`prop:boundary-change`(ii), last claim). -/
+theorem mem_boundaryDomain_of_forall_le {β : Type*} {hG : G.LieInput} {A : β → LieSpace hG}
+    (hA : ∀ b, g * ‖val (A b)‖ ≤ Real.pi / 2 * (O.C₁₂ * (H.ε n).toReal)) :
+    A ∈ boundaryDomain g :=
+  CoreLean.WilsonLoop.mem_boundaryDomain_of_forall_le h.pi_div_two_mul_C₁₂_mul_ε_lt hA
+
+end FluctuationScaleHyp
+
 /-- **The hypotheses of `prop:boundary-change`** (Core) for the numbers `B` and the numbers `O` of
 `lem:old-tests`, at the step of the label `ℓ` with the choice `σ`, the field `V_n`, the data `V`
 of the label, the support `W` of the new sequence, the number `ε̂`, the coupling `g = g_n` and the
@@ -277,21 +336,14 @@ non-vanishing plaquette tests of `def:step-regions`(i) on `Ω^{∼2}_{n+1}`, `Λ
 structure BoundaryChangeHyp (B : BoundaryChangeConstants) (O : OldTestsConstants)
     (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1))
     (Vn : GField G (C.cellNum n)) (V : Data G C.toScales) {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k}
-    {R₂ : ℕ} (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε g a₈ : ℝ) : Prop where
-  /-- The hypotheses of `lem:old-tests` on the numbers. -/
-  numbers : H.OldTestsNumbers O n
+    {R₂ : ℕ} (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε g a₈ : ℝ) : Prop
+    extends H.FluctuationScaleHyp O n g a₈ where
   /-- The hypothesis of `lem:old-tests` on the data, with `ε̂`. -/
   regular : H.OldTestsRegular O ℓ σ hLR Vn V W ε
   /-- The factors of the tests of `def:step-regions`(i) on `Ω^{∼2}_{n+1}` do not vanish. -/
   plaquetteTestProduct_ne_zero : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0
   /-- The support contains `Λ_n`. -/
   Λ_subset : ℓ.Λ n ⊆ W.sites
-  /-- `g_n > 0`. -/
-  g_pos : 0 < g
-  /-- `C₁₂ ε_n ≤ a_8/8` (`thm:step-identity`). -/
-  C₁₂_mul_ε_le : ENNReal.ofReal O.C₁₂ * H.ε n ≤ ENNReal.ofReal (a₈ / 8)
-  /-- The hypothesis `(2 + 4 L³ C_ul) a_8 ≤ a_7` of `thm:fluctuation-coordinates` on `a_8`. -/
-  a₈_le : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L
   /-- `ϑ_n ≤ c_bc`. -/
   ϑ_le : H.ϑ n ≤ ENNReal.ofReal B.c_bc
   /-- `(L + 9) M₂ ≤ M`. -/
@@ -339,32 +391,6 @@ theorem fieldBound_le : B.fieldBound O C (n + 1) ε ≤ 1 / 32 := by
   have := h.twentyFour_mul_fieldBound_le
   have := h.toReal_ϑ_le
   linarith
-
-/-- `C₁₂ ε_n ≤ a_8/8` in `ℝ`. -/
-theorem C₁₂_mul_toReal_ε_le : O.C₁₂ * (H.ε n).toReal ≤ max (a₈ / 8) 0 := by
-  have := (ENNReal.toReal_le_toReal (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    h.numbers.ε_ne_top) ENNReal.ofReal_ne_top).2 h.C₁₂_mul_ε_le
-  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal O.C₁₂_nonneg, ENNReal.toReal_ofReal'] at this
-
-/-- `(π/2) C₁₂ ε_n < 1/160` (Core, the end of the proof of `prop:boundary-change`(ii)): by
-`C₁₂ ε_n ≤ a_8/8` and `a_8 ≤ a_7/2 ≤ 1/384`. -/
-theorem pi_div_two_mul_C₁₂_mul_ε_lt : Real.pi / 2 * (O.C₁₂ * (H.ε n).toReal) < 1 / 160 := by
-  have hr := H.cubeTest.hr.pos
-  have hL := C.L_pos
-  have ha₈ := (le_unitFixedRadius_div_two_of_mul_le hr hL h.a₈_le).trans
-    (div_le_div_of_nonneg_right (unitFixedRadius_le_one_div_192 hr hL) zero_le_two)
-  have hle := h.C₁₂_mul_toReal_ε_le
-  have hmax : max (a₈ / 8) 0 ≤ 1 / 3072 := max_le (by linarith) (by norm_num)
-  have hpi := Real.pi_lt_four
-  have h0 : 0 ≤ O.C₁₂ * (H.ε n).toReal := mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg
-  nlinarith
-
-/-- **`𝒜` contains the functions `A` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`** (Core,
-`prop:boundary-change`(ii), last claim). -/
-theorem mem_boundaryDomain_of_forall_le {β : Type*} {hG : G.LieInput} {A : β → LieSpace hG}
-    (hA : ∀ b, g * ‖val (A b)‖ ≤ Real.pi / 2 * (O.C₁₂ * (H.ε n).toReal)) :
-    A ∈ boundaryDomain g :=
-  CoreLean.WilsonLoop.mem_boundaryDomain_of_forall_le h.pi_div_two_mul_C₁₂_mul_ε_lt hA
 
 end BoundaryChangeHyp
 
@@ -502,7 +528,7 @@ comparison of the tests of the deviation of (iii), at every step under the hypot
 proposition (`HistoryTests.BoundaryChangeStep`).  The other claims of (iii) and
 `eq:boundary-change-identity` follow (`Holds.fluctPassProduct_stepChange`,
 `Holds.regionIndicator_stepChange`, `Holds.deviationTestProduct_eq`, `Holds.integral_eq`); the
-last claim of (ii) is `HistoryTests.BoundaryChangeHyp.mem_boundaryDomain_of_forall_le`. -/
+last claim of (ii) is `HistoryTests.FluctuationScaleHyp.mem_boundaryDomain_of_forall_le`. -/
 structure Holds : Prop where
   /-- (i): the bound on the boundary field. -/
   normBoundaryFieldLe : B.NormBoundaryFieldLe O H eM₁ R₂
