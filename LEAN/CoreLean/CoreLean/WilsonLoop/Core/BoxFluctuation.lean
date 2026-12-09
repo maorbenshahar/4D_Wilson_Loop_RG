@@ -390,12 +390,11 @@ theorem measurable_boxGaugedData (R : SignedPerm (Fin 4)) :
 theorem measurable_boxFluctuation (R : SignedPerm (Fin 4))
     (i : ℕ) (b : Fin 4 × Site (C.cellNum i)) :
     Measurable fun p : Data G C.toScales × Data G C.toScales ↦
-      ℓ.boxFluctuation P X R p.1 p.2 i b := by
-  -- elaborated without the expected type: unifying with it unfolds `bondLog`
-  have h := (measurable_bondLog (G := G) b).comp (((measurable_pi_apply i).comp
-    (ℓ.measurable_boxGaugedData P X R)).prodMk ((measurable_pi_apply i).comp
-      (measurable_fst (α := Data G C.toScales) (β := Data G C.toScales))))
-  exact h
+      ℓ.boxFluctuation P X R p.1 p.2 i b :=
+  Measurable.bondLog (V := fun p : Data G C.toScales × Data G C.toScales ↦
+      ℓ.boxGaugedData P X R p.1 p.2 i) (W := fun p ↦ p.1 i)
+    ((measurable_pi_apply i).comp (ℓ.measurable_boxGaugedData P X R))
+    ((measurable_pi_apply i).comp measurable_fst) b
 
 variable {ℓ P X}
 
@@ -520,22 +519,16 @@ cells of `T^{(i)}` are centres of cells of `T^{(i-1)}`); the bonds of `𝐁₀` 
 `e_q` outside `P_q` lies in `P_{q-1} \ P_q`, by the margins of `lem:reduced-regions`.  With it, the
 gauge transformation `u₀` of `prop:box-background`(iv), which is trivial off `Λ_X`, acts on
 `χ'` as one trivial off the points of the layers
-(`IsSmallOld.boxFluctuationTest_gauge_reference_of_treatedBox`).  **Not yet proved.** -/
+(`IsSmallOld.boxFluctuationTest_gauge_reference_of_treatedBox`).  The statement needs no
+hypothesis that `Λ_X` does not wrap around the torus (unlike `existsUnique_isBoxTreeGauge`): it is
+local, a membership which follows from the rule of the trees and the margins of
+`lem:reduced-regions` in the metric of the torus.  **Not yet proved.** -/
 theorem centre_mem_boxVertices_of_mem (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i ≤ C.k)
     {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ ℓ.boxTree P X R i hi ∨ b ∈ hX.boxBonds hL i hi)
     {z : Site (C.cellNum i)} (hz : z = b.2 ∨ z = b.2 + unit _ b.1)
     (hzΛ : (C.cells i hi).centre z ∈ ℓ.treatedBox P X) :
     (C.cells i hi).centre z ∈ ℓ.boxVertices P X := by
   sorry
-
-end IsSmallOld
-
-/-! ### The test `χ'` -/
-
-namespace IsSmallOld
-
-variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-  (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
 
 omit [CompactSpace G.carrier] in
 include hX hL in
@@ -554,38 +547,65 @@ contains a full circle of bonds and `T^r_0` has no bond at the root.  This is te
 evidence is an argument on paper and a check by brute force of the rule of `shellTree`, not a
 counterexample in Lean.  Not yet proved: the tree of `(P, P')` is a tree (`shellTree`), and the
 bonds `e_q` join the trees of the shells. -/
-theorem existsUnique_isBoxTreeGauge (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X))
+theorem existsUnique_isBoxTreeGauge (hΛ : Cubes.InShortBox (ℓ.treatedBox P X))
     (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
-    ∃! u, ℓ.IsBoxTreeGauge P.toOperationParams X R W₀ W u := by
+    ∃! u, ℓ.IsBoxTreeGauge P X R W₀ W u := by
   sorry
-
-open Classical in
-/-- **The test `χ'` of the fluctuation field of the box** (Core, `def:box-fluctuation`(iv)): the
-characteristic function of `{‖B'(b)‖ < δ'_n for all b ∈ 𝐁₀}`, for the data `W = V^{(N)}` in the
-gauge of (iv) and the reference data `W₀`; the logarithm of `V'(b)` is the series `bondLog`, and
-the test asks that it converge, `‖V'(b) - 1‖ < 1`. -/
-def boxFluctuationTest (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) : ℝ :=
-  if ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi,
-      bondDeviation (ℓ.boxGaugedData P.toOperationParams X R W₀ W i) (W₀ i) b < 1 ∧
-        ‖ℓ.boxFluctuation P.toOperationParams X R W₀ W i b‖ < P.δ' n
-  then 1 else 0
 
 include hX hL in
 /-- **The gauge of `def:box-fluctuation`(iv)**, if `Λ_X` does not wrap around the torus: the
 transformation `boxTreeGauge` is trivial off the points of the layers, and after it the data equal
 the reference data on `T^r_0`. -/
-theorem isBoxTreeGauge_boxTreeGauge (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X))
+theorem isBoxTreeGauge_boxTreeGauge (hΛ : Cubes.InShortBox (ℓ.treatedBox P X))
     (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
-    ℓ.IsBoxTreeGauge P.toOperationParams X R W₀ W
-      (ℓ.boxTreeGauge P.toOperationParams X R (W₀, W)) :=
+    ℓ.IsBoxTreeGauge P X R W₀ W (ℓ.boxTreeGauge P X R (W₀, W)) :=
   Label.isBoxTreeGauge_boxTreeGauge (hX.existsUnique_isBoxTreeGauge hL hΛ R) W₀ W
+
+end IsSmallOld
+
+/-! ### The test `χ'` -/
+
+/-- **The condition of `χ'` at a bond `b` of the lattice `T^{(i)}`** (Core,
+`def:box-fluctuation`(iv)): `‖B'(b)‖ < δ'_n`, for the data `W = V^{(N)}` in the gauge of (iv) and
+the reference data `W₀`; the logarithm of `V'(b)` is the series `bondLog`, and the condition asks
+that it converge, `‖V'(b) - 1‖ < 1`. -/
+def IsBoxBondSmall (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+    (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) (i : ℕ) (b : Fin 4 × Site (C.cellNum i)) :
+    Prop :=
+  bondDeviation (ℓ.boxGaugedData P.toOperationParams X R W₀ W i) (W₀ i) b < 1 ∧
+    ‖ℓ.boxFluctuation P.toOperationParams X R W₀ W i b‖ < P.δ' n
+
+omit [CompactSpace G.carrier] in
+/-- The condition of `χ'` at a bond is a Borel condition on the reference data and the data. -/
+theorem measurableSet_isBoxBondSmall (ℓ : Label C n) (P : ROperationParams)
+    (X : Finset (C.pi n ℓ.ord_le).Idx) (R : SignedPerm (Fin 4)) (i : ℕ)
+    (b : Fin 4 × Site (C.cellNum i)) :
+    MeasurableSet {p : Data G C.toScales × Data G C.toScales |
+      ℓ.IsBoxBondSmall P X R p.1 p.2 i b} :=
+  (measurableSet_lt (Measurable.bondDeviation (V := fun p : Data G C.toScales × Data G C.toScales ↦
+      ℓ.boxGaugedData P.toOperationParams X R p.1 p.2 i) (W := fun p ↦ p.1 i)
+      ((measurable_pi_apply i).comp (ℓ.measurable_boxGaugedData P.toOperationParams X R))
+      ((measurable_pi_apply i).comp measurable_fst) b) measurable_const).inter
+    (measurableSet_lt (ℓ.measurable_boxFluctuation P.toOperationParams X R i b).norm
+      measurable_const)
+
+namespace IsSmallOld
+
+variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+  (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
+
+open Classical in
+/-- **The test `χ'` of the fluctuation field of the box** (Core, `def:box-fluctuation`(iv)): the
+characteristic function of `{‖B'(b)‖ < δ'_n for all b ∈ 𝐁₀}`, for the data `W = V^{(N)}` in the
+gauge of (iv) and the reference data `W₀` (`IsBoxBondSmall` at every bond of `𝐁₀`). -/
+def boxFluctuationTest (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) : ℝ :=
+  if ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, ℓ.IsBoxBondSmall P X R W₀ W i b then 1 else 0
 
 omit [CompactSpace G.carrier] in
 /-- `χ' = 1` if and only if `‖V'(b) - 1‖ < 1` and `‖B'(b)‖ < δ'_n` for all `b ∈ 𝐁₀`. -/
 theorem boxFluctuationTest_eq_one_iff {R : SignedPerm (Fin 4)} {W₀ W : Data G C.toScales} :
-    hX.boxFluctuationTest hL R W₀ W = 1 ↔ ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi,
-      bondDeviation (ℓ.boxGaugedData P.toOperationParams X R W₀ W i) (W₀ i) b < 1 ∧
-        ‖ℓ.boxFluctuation P.toOperationParams X R W₀ W i b‖ < P.δ' n := by
+    hX.boxFluctuationTest hL R W₀ W = 1 ↔
+      ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, ℓ.IsBoxBondSmall P X R W₀ W i b := by
   classical
   unfold boxFluctuationTest
   split_ifs with h
@@ -595,9 +615,8 @@ theorem boxFluctuationTest_eq_one_iff {R : SignedPerm (Fin 4)} {W₀ W : Data G 
 omit [CompactSpace G.carrier] in
 /-- `χ' = 0` if and only if `‖V'(b) - 1‖ ≥ 1` or `‖B'(b)‖ ≥ δ'_n` for some `b ∈ 𝐁₀`. -/
 theorem boxFluctuationTest_eq_zero_iff {R : SignedPerm (Fin 4)} {W₀ W : Data G C.toScales} :
-    hX.boxFluctuationTest hL R W₀ W = 0 ↔ ¬∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi,
-      bondDeviation (ℓ.boxGaugedData P.toOperationParams X R W₀ W i) (W₀ i) b < 1 ∧
-        ‖ℓ.boxFluctuation P.toOperationParams X R W₀ W i b‖ < P.δ' n := by
+    hX.boxFluctuationTest hL R W₀ W = 0 ↔
+      ¬∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, ℓ.IsBoxBondSmall P X R W₀ W i b := by
   classical
   unfold boxFluctuationTest
   split_ifs with h
@@ -605,11 +624,18 @@ theorem boxFluctuationTest_eq_zero_iff {R : SignedPerm (Fin 4)} {W₀ W : Data G
   · exact iff_of_true rfl h
 
 omit [CompactSpace G.carrier] in
+/-- `χ'` is a characteristic function: it takes the values `0` and `1` only. -/
+theorem boxFluctuationTest_eq_zero_or_eq_one (R : SignedPerm (Fin 4))
+    (W₀ W : Data G C.toScales) :
+    hX.boxFluctuationTest hL R W₀ W = 0 ∨ hX.boxFluctuationTest hL R W₀ W = 1 := by
+  unfold boxFluctuationTest
+  split_ifs <;> simp
+
+omit [CompactSpace G.carrier] in
 /-- `χ' ∈ [0, 1]`. -/
 theorem boxFluctuationTest_mem_Icc (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
     hX.boxFluctuationTest hL R W₀ W ∈ Set.Icc 0 1 := by
-  unfold boxFluctuationTest
-  split_ifs <;> simp
+  rcases hX.boxFluctuationTest_eq_zero_or_eq_one hL R W₀ W with h | h <;> simp [h]
 
 omit [CompactSpace G.carrier] in
 /-- `χ'` is the same at two pairs of reference data and data at which the conditions on each bond
@@ -617,12 +643,11 @@ of `𝐁₀` are equivalent. -/
 theorem boxFluctuationTest_eq_of_forall_iff {R : SignedPerm (Fin 4)}
     {W₀ W W₀' W' : Data G C.toScales}
     (h : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi,
-      (bondDeviation (ℓ.boxGaugedData P.toOperationParams X R W₀ W i) (W₀ i) b < 1 ∧
-        ‖ℓ.boxFluctuation P.toOperationParams X R W₀ W i b‖ < P.δ' n) ↔
-      (bondDeviation (ℓ.boxGaugedData P.toOperationParams X R W₀' W' i) (W₀' i) b < 1 ∧
-        ‖ℓ.boxFluctuation P.toOperationParams X R W₀' W' i b‖ < P.δ' n)) :
+      ℓ.IsBoxBondSmall P X R W₀ W i b ↔ ℓ.IsBoxBondSmall P X R W₀' W' i b) :
     hX.boxFluctuationTest hL R W₀ W = hX.boxFluctuationTest hL R W₀' W' := by
-  simp only [boxFluctuationTest, forall₂_congr fun i hi ↦ forall₂_congr (h i hi)]
+  classical
+  unfold boxFluctuationTest
+  exact if_congr (forall₂_congr fun i hi ↦ forall₂_congr (h i hi)) rfl rfl
 
 /-- **`χ'` reads the reference data only on `T^r_0` and `𝐁₀`**, if `Λ_X` does not wrap around the
 torus. -/
@@ -633,7 +658,7 @@ theorem boxFluctuationTest_congr (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOpe
     (hB : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, W₀ i b.1 b.2 = W₀' i b.1 b.2) :
     hX.boxFluctuationTest hL R W₀ W = hX.boxFluctuationTest hL R W₀' W := by
   refine hX.boxFluctuationTest_eq_of_forall_iff hL fun i hi b hb ↦ ?_
-  rw [boxFluctuation, boxFluctuation,
+  rw [IsBoxBondSmall, IsBoxBondSmall, boxFluctuation, boxFluctuation,
     boxGaugedData_congr (hX.existsUnique_isBoxTreeGauge hL hΛ R) hT]
   simp only [bondDeviation, bondLog, hB i hi b hb]
 
@@ -646,7 +671,7 @@ theorem boxFluctuationTest_gauge_reference
     hX.boxFluctuationTest hL R (W₀.gauge w) W = hX.boxFluctuationTest hL R W₀ W := by
   have H := hX.existsUnique_isBoxTreeGauge (G := G) hL hΛ R
   refine hX.boxFluctuationTest_eq_of_forall_iff hL fun i hi b _ ↦ ?_
-  rw [bondDeviation_boxGaugedData_gauge_reference H W₀ W hw hi,
+  rw [IsBoxBondSmall, IsBoxBondSmall, bondDeviation_boxGaugedData_gauge_reference H W₀ W hw hi,
     norm_boxFluctuation_gauge_reference H W₀ W hw hi]
 
 /-- **`χ'` does not depend on the gauge transformation `u₀` of `prop:box-background`(iv)** (Core,
@@ -699,15 +724,9 @@ theorem measurable_boxFluctuationTest (R : SignedPerm (Fin 4)) :
       hX.boxFluctuationTest hL R p.1 p.2 := by
   classical
   refine Measurable.ite ?_ measurable_const measurable_const
-  refine measurableSet_setOfPred.2 (Measurable.forall fun i ↦ Measurable.forall fun hi ↦
-    Measurable.forall fun b ↦ Measurable.imp measurable_const (Measurable.and ?_ ?_))
-  · have h := (continuous_bondDeviation (G := G) b).measurable.comp
-      (((measurable_pi_apply i).comp
-        (ℓ.measurable_boxGaugedData P.toOperationParams X R)).prodMk
-        ((measurable_pi_apply i).comp measurable_fst))
-    exact measurableSet_setOfPred.1 (measurableSet_lt h measurable_const)
-  · exact measurableSet_setOfPred.1 (measurableSet_lt
-      (ℓ.measurable_boxFluctuation P.toOperationParams X R i b).norm measurable_const)
+  exact measurableSet_setOfPred.2 (Measurable.forall fun i ↦ Measurable.forall fun hi ↦
+    Measurable.forall fun b ↦ Measurable.imp measurable_const
+      (measurableSet_setOfPred.1 (ℓ.measurableSet_isBoxBondSmall P X R i b)))
 
 end IsSmallOld
 

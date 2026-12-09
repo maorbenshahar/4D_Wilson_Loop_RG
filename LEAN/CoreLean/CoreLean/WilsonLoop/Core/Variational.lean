@@ -191,11 +191,13 @@ def piecewise (B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))) (W
 variable {B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
 
 /-- The pieced data are `W` on the bonds of `B`. -/
+@[simp]
 theorem piecewise_apply_of_mem {W W' : Data G S} {i : ℕ} (hi : i ≤ S.k) {μ : Fin 4}
     {y : Site (S.cellNum i)} (h : (μ, y) ∈ B i hi) : piecewise B W W' i μ y = W i μ y := by
   simp [piecewise, hi, h]
 
 /-- The pieced data are `W'` off the bonds of `B`. -/
+@[simp]
 theorem piecewise_apply_of_notMem {W W' : Data G S} {i : ℕ} (hi : i ≤ S.k) {μ : Fin 4}
     {y : Site (S.cellNum i)} (h : (μ, y) ∉ B i hi) : piecewise B W W' i μ y = W' i μ y := by
   simp [piecewise, hi, h]

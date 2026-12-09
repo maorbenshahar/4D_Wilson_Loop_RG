@@ -109,6 +109,17 @@ theorem continuous_bondDeviation {m : ℕ} (b : Fin 4 × Site m) :
     ((Units.continuous_val.comp (continuous_subtype_val.comp h)).sub continuous_const))
 
 omit [CompactSpace G.carrier] in
+/-- **The deviation at a bond of two Borel families of fields is a Borel function**
+(`continuous_bondDeviation`). -/
+@[fun_prop]
+theorem _root_.Measurable.bondDeviation {α : Type*} [MeasurableSpace α] {m : ℕ} [NeZero m]
+    {V W : α → GField G m} (hV : Measurable V) (hW : Measurable W) (b : Fin 4 × Site m) :
+    Measurable fun a ↦ bondDeviation (V a) (W a) b := by
+  -- elaborated without the expected type: unifying the composition with it unfolds the norm
+  have h := (continuous_bondDeviation (G := G) b).measurable.comp (hV.prodMk hW)
+  exact h
+
+omit [CompactSpace G.carrier] in
 /-- **The triangle inequality for the deviation**: `‖U(b) W(b)⁻¹ - 1‖ ≤ ‖U(b) V(b)⁻¹ - 1‖ +
 ‖V(b) W(b)⁻¹ - 1‖`, since `U W⁻¹ = (U V⁻¹)(V W⁻¹)` and the operator norm of the unitary
 `U(b) V(b)⁻¹` is one. -/
@@ -162,11 +173,8 @@ theorem bondsDeviation_le_add :
 /-- **The largest deviation is a Borel function of the two fields.** -/
 theorem measurable_bondsDeviation {α : Type*} [MeasurableSpace α] [NeZero m]
     {V W : α → GField G m} (hV : Measurable V) (hW : Measurable W) (B : Finset (Fin 4 × Site m)) :
-    Measurable fun x ↦ bondsDeviation B (V x) (W x) := by
-  refine Finset.measurable_sup_apply fun b _ ↦ ?_
-  -- elaborated without the expected type: unifying the composition with it unfolds the norm
-  have h := (continuous_bondDeviation (G := G) b).measurable.comp (hV.prodMk hW)
-  exact h
+    Measurable fun x ↦ bondsDeviation B (V x) (W x) :=
+  Finset.measurable_sup_apply fun b _ ↦ hV.bondDeviation hW b
 
 end BondsDeviation
 
@@ -191,6 +199,17 @@ theorem measurable_bondLog {m : ℕ} [NeZero m] (b : Fin 4 × Site m) :
       (((p.1 b.1 b.2 * (p.2 b.1 b.2)⁻¹ : G.carrier) : GLN)) := by
     fun_prop
   exact (Average.measurable_logU.comp h.measurable).const_smul (-Complex.I)
+
+omit [CompactSpace G.carrier] in
+/-- **The logarithm of the deviation at a bond of two Borel families of fields is a Borel
+function** (`measurable_bondLog`). -/
+@[fun_prop]
+theorem _root_.Measurable.bondLog {α : Type*} [MeasurableSpace α] {m : ℕ} [NeZero m]
+    {V W : α → GField G m} (hV : Measurable V) (hW : Measurable W) (b : Fin 4 × Site m) :
+    Measurable fun a ↦ bondLog (V a) (W a) b := by
+  -- elaborated without the expected type: unifying the composition with it unfolds `bondLog`
+  have h := (measurable_bondLog (G := G) b).comp (hV.prodMk hW)
+  exact h
 
 omit [CompactSpace G.carrier] in
 /-- **The deviation of two gauge fields at a bond is gauge invariant**: a gauge transformation of

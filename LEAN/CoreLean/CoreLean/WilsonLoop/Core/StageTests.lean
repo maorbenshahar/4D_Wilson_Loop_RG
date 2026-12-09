@@ -601,10 +601,10 @@ theorem measurable_stageCoordinateTest (m : ℕ) (hm : P.oldOrder n + m < n) (h�
     Measurable.imp measurable_const ?_))
   · exact measurableSet_setOfPred.1 ((hX.measurable_stageDeviationTest hL 𝔫 m hm hκ)
       (measurableSet_singleton 0).compl)
-  · have h := (measurable_bondLog (G := G) b).comp
-      ((measurable_pi_apply (P.oldOrder n + m)).prodMk
-        (hX.measurable_stageReferenceField hL 𝔫 m hm))
-    exact measurableSet_setOfPred.1 (measurableSet_lt h.norm measurable_const)
+  · exact measurableSet_setOfPred.1 (measurableSet_lt
+      (Measurable.bondLog (V := fun W : Data G C.toScales ↦ W (P.oldOrder n + m))
+        (measurable_pi_apply _) (hX.measurable_stageReferenceField hL 𝔫 m hm) b).norm
+      measurable_const)
 
 /-- **`ψ_j` is a Borel function of the data `V^{(m)}` and the outer variable**, for `κ_s > 0`. -/
 theorem measurable_stageTestFactor (m : ℕ) (hm : P.oldOrder n + m < n) (hκ : 0 < 𝔫.κs) :

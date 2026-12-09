@@ -31,6 +31,8 @@ functions of the stages and of the box.  This file defines the last test of the 
 * `CoreLean.WilsonLoop.Label.IsBoxDefinedAt`, `.IsBoxMinimiserMeasurableAt`, `.IsBoxMeasurable`:
   `U^r_0` of the box of `X` is defined, is a Borel function of the field, and the hypotheses of
   the measurability of the factor of the box.
+* `CoreLean.WilsonLoop.Label.boxTestFactorAt`, `.boxMinimiserAt`: `χ_{n,Λ}` and `U^r_0` of the box
+  of `X`.
 * `CoreLean.WilsonLoop.Label.boxReferenceData`: the averages of all orders of `U^r_0`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxFactor`: `φ_Λ`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.operationProduct`: the product
@@ -256,6 +258,24 @@ abbrev IsBoxMinimiserMeasurableAt (R : SignedPerm (Fin 4)) (s : ℝ) : Prop :=
   𝔫.cubeTest.IsBoxMinimiserMeasurable 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
     (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R)
 
+/-- **The test function `χ_{n,Λ}` of the box of `X`** (Core, `def:box-background`(i)):
+`CubeTestParams.boxTestFactor` for the region `Z = X`, the box `Λ = Λ_X`, the plaquettes of
+`X \ Ω_n`, the softness `κ_s` and the threshold `ε_n` (as the real number `(ε_n).toReal`); a
+function of the field `V_n`. -/
+abbrev boxTestFactorAt (V : GField G (C.cellNum n)) : ℝ :=
+  𝔫.cubeTest.boxTestFactor 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.treatedBox P.toOperationParams X) 𝔫.κs (𝔫.ε n).toReal
+    ((C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n) V
+
+/-- **The configuration `U^r_0` of the box of `X`** (Core, `def:box-background`(iii)):
+`CubeTestParams.boxMinimiser` for the region `Z = X`, the box `Λ = Λ_X`, the isometry `r` the
+signed permutation `R` of the axes, and the number `s` of the critical set; a function of the
+field `V_n`. -/
+abbrev boxMinimiserAt (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) :
+    SupportField G ((C.pi n ℓ.ord_le).unionSites X) :=
+  𝔫.cubeTest.boxMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V
+
 /-- **The hypotheses under which the factor of the box of `X` is a Borel function** of the data:
 the softness `κ_s` is positive, `U_{n,X}` is continuous where it is defined
 (`IsFreeMinimiserContinuous`, for `χ_{n,Λ}`), and `U^r_0` is a Borel function of the field where it
@@ -269,14 +289,20 @@ structure IsBoxMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop where
   /-- `U^r_0` is a Borel function of the field where it is defined. -/
   boxMinimiserMeasurable : ℓ.IsBoxMinimiserMeasurableAt P X 𝔫 R s
 
+variable {P X 𝔫} in
+/-- **`χ_{n,Λ}` of the box of `X` is a Borel function of the field `V_n`**, for `κ_s > 0`, where
+`U_{n,X}` is continuous where it is defined (`CubeTestParams.measurable_boxTestFactor`). -/
+theorem measurable_boxTestFactorAt (hκ : 0 < 𝔫.κs)
+    (h : 𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
+    Measurable (ℓ.boxTestFactorAt P X 𝔫) :=
+  CubeTestParams.measurable_boxTestFactor hκ _ h
+
 /-- **The reference data of the box** (Core, `def:box-fluctuation`(i)): the averages of all orders
 of `U^r_0`, continued by `1` off the bonds of `X`, for the isometry `r` the signed permutation `R`
 of the axes and the number `s` of the critical set; a function of the field `V_n`. -/
 def boxReferenceData (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) :
     Data G C.toScales :=
-  Data.averages 𝔫.cubeTest.hr
-    ((𝔫.cubeTest.boxMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V).extend 1)
+  Data.averages 𝔫.cubeTest.hr ((ℓ.boxMinimiserAt P X 𝔫 R s V).extend 1)
 
 variable {P X 𝔫} in
 /-- The reference data of the box are a Borel function of the field `V_n` where `U^r_0` is. -/
@@ -302,9 +328,7 @@ theorem boxFluctuationTest_boxReferenceData_gauge
     (s : ℝ) (V : GField G (C.cellNum n)) (W : Data G C.toScales) {w : Site C.size → G.carrier}
     (hw : ∀ x ∉ ℓ.treatedBox P.toOperationParams X, w x = 1) :
     hX.boxFluctuationTest hL R (Data.averages 𝔫.cubeTest.hr
-        (((𝔫.cubeTest.boxMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-          (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V).extend 1).gauge
-          w)) W =
+        (((ℓ.boxMinimiserAt P X 𝔫 R s V).extend 1).gauge w)) W =
       hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s V) W :=
   hX.boxFluctuationTest_averages_gauge hL hΛ R 𝔫.cubeTest.hr _ W hw
 
@@ -315,9 +339,7 @@ the plaquettes of `X \ Ω_n`, with the softness `κ_s` and `ε_n`) of the field 
 where `U^r_0` is defined, the tests `χ'` and `χ_{h,1/2}` at the averages of `U^r_0`, and `0`
 where it is not. -/
 def boxFactor (R : SignedPerm (Fin 4)) (s : ℝ) (W : Data G C.toScales) : ℝ :=
-  𝔫.cubeTest.boxTestFactor 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X) 𝔫.κs (𝔫.ε n).toReal
-      ((C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n) (W n) *
+  ℓ.boxTestFactorAt P X 𝔫 (W n) *
     if ℓ.IsBoxDefinedAt P X 𝔫 R s (W n) then
       hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W *
         ℓ.boxHalfFactor P X 𝔫 R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W
@@ -329,9 +351,7 @@ variable {hX hL 𝔫}
 theorem boxFactor_of_isBoxDefinedAt {R : SignedPerm (Fin 4)} {s : ℝ} {W : Data G C.toScales}
     (h : ℓ.IsBoxDefinedAt P X 𝔫 R s (W n)) :
     hX.boxFactor hL 𝔫 R s W =
-      𝔫.cubeTest.boxTestFactor 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-          (ℓ.treatedBox P.toOperationParams X) 𝔫.κs (𝔫.ε n).toReal
-          ((C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n) (W n) *
+      ℓ.boxTestFactorAt P X 𝔫 (W n) *
         (hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W *
           ℓ.boxHalfFactor P X 𝔫 R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W) := by
   classical
@@ -347,20 +367,14 @@ theorem boxFactor_of_not_isBoxDefinedAt {R : SignedPerm (Fin 4)} {s : ℝ} {W : 
 exactly where `χ_{n,Λ} ≠ 0`, `U^r_0` is defined, `χ' = 1` and `χ_{h,1/2} ≠ 0`. -/
 theorem boxFactor_ne_zero_iff {R : SignedPerm (Fin 4)} {s : ℝ} {W : Data G C.toScales} :
     hX.boxFactor hL 𝔫 R s W ≠ 0 ↔
-      𝔫.cubeTest.boxTestFactor 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-          (ℓ.treatedBox P.toOperationParams X) 𝔫.κs (𝔫.ε n).toReal
-          ((C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n) (W n) ≠ 0 ∧
+      ℓ.boxTestFactorAt P X 𝔫 (W n) ≠ 0 ∧
         ℓ.IsBoxDefinedAt P X 𝔫 R s (W n) ∧
         hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W = 1 ∧
         ℓ.boxHalfFactor P X 𝔫 R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W ≠ 0 := by
   by_cases h : ℓ.IsBoxDefinedAt P X 𝔫 R s (W n)
   · rw [boxFactor_of_isBoxDefinedAt h]
-    have h01 : hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W = 0 ∨
-        hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W = 1 := by
-      classical
-      unfold boxFluctuationTest
-      split_ifs <;> simp
-    rcases h01 with h0 | h0 <;> simp [h, h0]
+    rcases hX.boxFluctuationTest_eq_zero_or_eq_one hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W
+      with h0 | h0 <;> simp [h, h0]
   · simp [boxFactor_of_not_isBoxDefinedAt h, h]
 
 /-- Where `φ_Λ ≠ 0`, `U^r_0` is defined. -/
@@ -378,9 +392,7 @@ theorem boxFluctuationTest_eq_one_of_boxFactor_ne_zero {R : SignedPerm (Fin 4)} 
 /-- Where `φ_Λ ≠ 0`, `χ_{n,Λ} ≠ 0`. -/
 theorem boxTestFactor_ne_zero_of_boxFactor_ne_zero {R : SignedPerm (Fin 4)} {s : ℝ}
     {W : Data G C.toScales} (h : hX.boxFactor hL 𝔫 R s W ≠ 0) :
-    𝔫.cubeTest.boxTestFactor 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-        (ℓ.treatedBox P.toOperationParams X) 𝔫.κs (𝔫.ε n).toReal
-        ((C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n) (W n) ≠ 0 :=
+    ℓ.boxTestFactorAt P X 𝔫 (W n) ≠ 0 :=
   (boxFactor_ne_zero_iff.1 h).1
 
 /-- Where `φ_Λ ≠ 0`, `χ_{h,1/2} ≠ 0`. -/
@@ -409,9 +421,7 @@ theorem measurable_boxFactor {R : SignedPerm (Fin 4)} {s : ℝ}
   classical
   have hn : Measurable fun W : Data G C.toScales ↦ W n := measurable_pi_apply n
   have href := (ℓ.measurable_boxReferenceData H.boxMinimiserMeasurable).comp hn
-  have h1 := (CubeTestParams.measurable_boxTestFactor (Λ := ℓ.treatedBox P.toOperationParams X)
-    (T := (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n) H.κs_pos (𝔫.ε n).toReal
-    H.freeMinimiserContinuous).comp hn
+  have h1 := (ℓ.measurable_boxTestFactorAt (P := P) H.κs_pos H.freeMinimiserContinuous).comp hn
   have h2 := ((hX.measurable_boxFluctuationTest hL R).comp (href.prodMk measurable_id)).mul
     ((ℓ.measurable_boxHalfFactor P X 𝔫 R H.κs_pos).comp (href.prodMk measurable_id))
   have h3 : Measurable fun W : Data G C.toScales ↦
