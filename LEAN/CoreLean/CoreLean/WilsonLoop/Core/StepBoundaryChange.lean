@@ -20,9 +20,8 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 
 * `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.boundaryParams`: the numbers of the boundary
   field in the setting of `thm:minimiser`, which are those of the tests.
-* `CoreLean.WilsonLoop.HistoryTests.StepIdentitySetting.support`,
-  `StepIdentitySetting.toBoundaryChangeStep`: the support of the sequence of a choice, and the step
-  of `prop:boundary-change` at a choice and a field `V_n`.
+* `CoreLean.WilsonLoop.HistoryTests.StepIdentitySetting.toBoundaryChangeStep`: the step of
+  `prop:boundary-change` at a choice and a field `V_n`.
 * `HistoryTests.StepIdentitySetting.fibreField`: the field `eq:step-field` at `A = 0`, the
   reference field of the fibre of `(V^{out}_n, W)`.
 * `HistoryTests.StepIdentitySetting.fluctFactor`: the factor `stepFluctFactor` (`StepIdentity.lean`)
@@ -90,29 +89,14 @@ variable {H} [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr :
   {hG : G.LieInput} {eMc : ℕ}
 
 /-- **The numbers of the boundary field in the setting of `thm:minimiser`** (Core,
-`def:boundary-field`): those of the tests, with their transport rule; `M ≥ L² M_c` by
-`M_c ≤ M₂`, and `M₁ ≤ M_c` by `R₂ M₁ ≤ M_c`. -/
+`def:boundary-field`): those of the tests, with their transport rule; `M ≥ L² M_c`
+(`MinimiserSetting.eMc_add_two_le`), and `M₁ ≤ M_c` by `R₂ M₁ ≤ M_c`. -/
+@[simps toCubeTestParams 𝔱]
 def boundaryParams (hS : H.MinimiserSetting K hr hG eMc) : BoundaryParams C G where
   toCubeTestParams := H.cubeTest
   𝔱 := H.𝔱
-  eMc_add_two_le := by
-    have := C.eM₂_add_two_le
-    have h := hS.eMc_le_eM₂
-    rw [hS.cubeTest_eq]
-    exact (Nat.add_le_add_right h 2).trans this
-  M₁_le := by
-    rw [hS.cubeTest_eq]
-    exact (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hS.R₂_mul_M₁_le
-
-variable (hS : H.MinimiserSetting K hr hG eMc)
-
-@[simp]
-theorem toCubeTestParams_boundaryParams : hS.boundaryParams.toCubeTestParams = H.cubeTest :=
-  rfl
-
-@[simp]
-theorem 𝔱_boundaryParams : hS.boundaryParams.𝔱 = H.𝔱 :=
-  rfl
+  eMc_add_two_le := hS.cubeTest_eq ▸ hS.eMc_add_two_le
+  M₁_le := hS.cubeTest_eq ▸ (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hS.R₂_mul_M₁_le
 
 end MinimiserSetting
 
@@ -231,15 +215,6 @@ variable {H} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : Minimis
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
   (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 
-/-- **The support of the new sequence of a choice**: that of its region, `W(Ω_{n+1})`. -/
-def support (σ : ℓ.StepChoice hk) :
-    (ℓ.step σ T.hLR).toDomainSeq.Support K.eM₁ T.minimiserSetting.eM₁_le K.R₂ :=
-  (T.W σ.region).congr (ℓ.toDomainSeq_step σ).symm
-
-@[simp]
-theorem support_sites (σ : ℓ.StepChoice hk) : (T.support σ).sites = (T.W σ.region).sites :=
-  rfl
-
 /-- **The reference field of the fibre of `(V^{out}_n, W)`**: the field `eq:step-field` at
 `A = 0`, which is `V^{(n)}_W` on `𝖻^*(Ω_{n+1})` (`stepField_zero_apply`); the field `V_n` at which
 `prop:boundary-change` is applied in the integral over `A`. -/
@@ -313,9 +288,9 @@ theorem integral_fluctIntegrand_eq {B : BoundaryChangeConstants}
   have hg := T.hyp.g_pos.le
   have hr := H.stepRadius_nonneg O n
   have hnorm : ∀ A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
-      ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ T.hLR σ.region T.g A)‖ ≤ max T.a₈ 0 :=
-    fun A hA ↦ (H.norm_lieForm_stepScaledFluct_le ℓ T.hLR σ.region hg hr hA).trans
-      T.hyp.stepRadius_le_max
+      ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ T.hLR σ.region T.g A)‖ ≤
+        H.stepRadius O n :=
+    fun A hA ↦ H.norm_lieForm_stepScaledFluct_le ℓ T.hLR σ.region hg hr hA
   have h₀ : (0 : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) ∈
       fluctDomain H.cubeTest.hG T.g (H.stepRadius O n) := fun b ↦ by
     simpa using hr
@@ -325,7 +300,7 @@ theorem integral_fluctIntegrand_eq {B : BoundaryChangeConstants}
     (fun A ↦ H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
       (T.outField σ.region Vout))
     fun A hA ↦ H.stepField_isStepField (σ.setR R) (T.W σ.region) K.R₂_pos
-      (T.isStepReferenceFamily σ.region Vout) T.hyp.mul_max_a₈_zero_le hw (hnorm 0 h₀)
+      (T.isStepReferenceFamily σ.region Vout) T.hyp.mul_stepRadius_le hw (hnorm 0 h₀)
       (hnorm A (Set.mem_of_indicator_ne_zero hA)))
   refine integral_congr_ae (Filter.Eventually.of_forall fun A ↦ ?_)
   have key : (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator

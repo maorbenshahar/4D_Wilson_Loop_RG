@@ -165,10 +165,14 @@ theorem holds {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O) :
 theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=
   (K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)).trans (hS.eMc_le_mT.trans (Nat.le_add_right ..))
 
+/-- `M ≥ L² M_c` (Core, `eq:block-size`): by `M_c ≤ M₂` and `M ≥ L² M₂`. -/
+theorem eMc_add_two_le : eMc + 2 ≤ C.eM :=
+  (Nat.add_le_add_right hS.eMc_le_eM₂ 2).trans C.eM₂_add_two_le
+
 /-- The sequences of domains with the block size of the labels fit the numbers `K`. -/
 theorem fits {R : ℕ} (hR : 0 < R) (D : DomainSeq C.toScales C.eM C.eM_le_mT R) : K.Fits D :=
   MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le hR
-    (hS.eMc_le_eM₂.trans (by have := C.eM₂_add_two_le; omega)) D
+    ((Nat.le_add_right _ 2).trans hS.eMc_add_two_le) D
 
 /-- **The minimisers of the cubes of the tests are Borel functions of their data**, the hypothesis
 of `CubeTestParams.measurable_deviationTest` and `HistoryTests.measurable_stepZeta`. -/

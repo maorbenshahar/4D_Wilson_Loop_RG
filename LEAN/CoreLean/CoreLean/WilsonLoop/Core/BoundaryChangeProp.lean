@@ -52,7 +52,7 @@ and consequently the identity `eq:boundary-change-identity` holds.
 * `BoundaryChangeConstants.Holds.fluctOnBonds_stepChange_eq_or`,
   `.fluctPassProduct_stepChange`, `.fluctFailProduct_stepChange`, `.regionIndicator_stepChange`,
   `.deviationTestProduct_eq`: (iii).
-* `HistoryTests.FluctuationScaleHyp.stepRadius_lt`, `.stepRadius_le`,
+* `HistoryTests.FluctuationScaleHyp.stepRadius_lt`, `.stepRadius_le`, `.mul_stepRadius_le`,
   `.fluctDomain_subset_boundaryDomain`: `(π/2) C₁₂ ε_n < 1/160` and `≤ a_8`, so that the
   fluctuations of `thm:step-identity` lie in `𝒜` (the last claim of (ii)) and in the domain of
   `thm:fluctuation-coordinates`.
@@ -363,36 +363,33 @@ theorem stepRadius_lt : H.stepRadius O n < 1 / 160 := by
   rw [stepRadius]
   nlinarith
 
-/-- **The radius lies in the domain of the coordinates**: `(π/2) C₁₂ ε_n ≤ max a_8 0`, by
-`C₁₂ ε_n ≤ max (a_8/8) 0`; the fluctuations of `eq:step-identity` are then in the domain of
-`thm:fluctuation-coordinates`(iii) with the number `max a_8 0` (`mul_max_a₈_zero_le`). -/
-theorem stepRadius_le_max : H.stepRadius O n ≤ max a₈ 0 := by
+/-- **The radius lies in the domain of the coordinates**: `(π/2) C₁₂ ε_n ≤ a_8` for `a_8 ≥ 0`, by
+`C₁₂ ε_n ≤ a_8/8`. -/
+theorem stepRadius_le (ha₈ : 0 ≤ a₈) : H.stepRadius O n ≤ a₈ := by
   have hle := h.C₁₂_mul_toReal_ε_le
-  have hpi := Real.pi_lt_four
-  have hpi' := Real.pi_pos
+  rw [max_eq_left (by positivity)] at hle
+  have := Real.pi_lt_four
   have h0 : 0 ≤ O.C₁₂ * (H.ε n).toReal := mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg
   rw [stepRadius]
-  rcases le_total 0 a₈ with ha | ha
-  · rw [max_eq_left (by positivity)] at hle
-    rw [max_eq_left ha]
-    nlinarith
-  · rw [max_eq_right (by linarith)] at hle
-    rw [max_eq_right ha]
-    nlinarith
+  nlinarith
 
-/-- `(π/2) C₁₂ ε_n ≤ a_8` for `a_8 ≥ 0`. -/
-theorem stepRadius_le (ha₈ : 0 ≤ a₈) : H.stepRadius O n ≤ a₈ :=
-  h.stepRadius_le_max.trans_eq (max_eq_left ha₈)
-
-/-- **The hypothesis of `thm:fluctuation-coordinates` with the number `max a_8 0`**:
-`(2 + 4 L³ C_ul) max a_8 0 ≤ a_7`. -/
-theorem mul_max_a₈_zero_le :
-    (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * max a₈ 0 ≤
+/-- **The hypothesis of `thm:fluctuation-coordinates` at the radius**:
+`(2 + 4 L³ C_ul) (π/2) C₁₂ ε_n ≤ a_7`, so that the fluctuations of `eq:step-identity` lie in the
+domain of the coordinates with the number `(π/2) C₁₂ ε_n` (`norm_lieForm_stepScaledFluct_le`).  By
+`stepRadius_le` if `a_8 ≥ 0`; otherwise `C₁₂ ε_n ≤ 0` and the radius is `0`. -/
+theorem mul_stepRadius_le :
+    (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * H.stepRadius O n ≤
       unitFixedRadius H.cubeTest.r C.L := by
+  have hc : 0 ≤ 2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L := by
+    have := unitConst_pos H.cubeTest.hr.pos C.L_pos
+    positivity
   rcases le_total 0 a₈ with ha | ha
-  · rw [max_eq_left ha]
-    exact h.a₈_le
-  · rw [max_eq_right ha, mul_zero]
+  · exact (mul_le_mul_of_nonneg_left (h.stepRadius_le ha) hc).trans h.a₈_le
+  · have hle := h.C₁₂_mul_toReal_ε_le
+    rw [max_eq_right (by linarith)] at hle
+    have h0 : O.C₁₂ * (H.ε n).toReal = 0 :=
+      le_antisymm hle (mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg)
+    rw [stepRadius, h0, mul_zero, mul_zero]
     exact (unitFixedRadius_pos H.cubeTest.hr.pos C.L_pos).le
 
 /-- **`𝒜` contains the functions `A` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`** (Core,

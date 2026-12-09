@@ -31,7 +31,8 @@ the subject of the files which follow.
 * `CoreLean.WilsonLoop.HistoryTests.StepIdentitySetting`: the setting of the theorem: the setting
   of `thm:minimiser` and the numbers of `lem:old-tests`, the parameters, the supports of the new
   sequences, the data of the label and the fixed field, with the case of a step of
-  `thm:fluctuation-coordinates`.
+  `thm:fluctuation-coordinates`; `StepIdentitySetting.support`: the support of the sequence of a
+  choice, that of its region.
 
 ## Main statements
 
@@ -296,6 +297,15 @@ include T in
 theorem holds : O.Holds H K.eM₁ K.R₂ K.B₃ :=
   T.minimiserSetting.holds T.isOldTestsConstants
 
+/-- **The support of the new sequence of a choice**: that of its region, `W(Ω_{n+1})`. -/
+def support (σ : ℓ.StepChoice hk) :
+    (ℓ.step σ T.hLR).toDomainSeq.Support K.eM₁ T.minimiserSetting.eM₁_le K.R₂ :=
+  (T.W σ.region).congr (ℓ.toDomainSeq_step σ).symm
+
+@[simp]
+theorem support_sites (σ : ℓ.StepChoice hk) : (T.support σ).sites = (T.W σ.region).sites :=
+  rfl
+
 /-- The field `V^{out}_n` of a region, continued by the fixed field. -/
 abbrev outField (Ω : ℓ.newRegions hk) (Vout : ℓ.stepOutBonds Ω → G.carrier) :
     GField G (C.cellNum n) :=
@@ -404,8 +414,7 @@ theorem integral_labelTest_eq_sum_step [NeZero N] {O : OldTestsConstants}
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
     (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
       H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.OldTestsRegular O ℓ σ T.hLR (GField.glue ℓ.haarBonds Vj T.F) T.V
-          ((T.W σ.region).congr (ℓ.toDomainSeq_step σ).symm) T.ε)
+        H.OldTestsRegular O ℓ σ T.hLR (GField.glue ℓ.haarBonds Vj T.F) T.V (T.support σ) T.ε)
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
     ∫ Vj : ℓ.haarBonds → G.carrier,
         (f (stepAverage C.toScales H.cubeTest.hr n hk (GField.glue ℓ.haarBonds Vj T.F)) *
