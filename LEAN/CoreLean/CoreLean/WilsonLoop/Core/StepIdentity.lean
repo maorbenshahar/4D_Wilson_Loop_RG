@@ -23,7 +23,8 @@ the subject of the files which follow.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.HistoryTests.stepOuterWeight`, `stepFieldWeight`, `stepFluctWeight`,
-  `stepJacobianRatio`: the factors on the right of `eq:step-identity`; `stepFluctIntegrand`,
+  `stepJacobianRatio`, `stepFluctFactor`: the factors on the right of `eq:step-identity`;
+  `stepFluctIntegrand`,
   `stepIntegrand`, `stepTerm`: the integrands and the term of `(Ω_{n+1}, 𝖱)`.
 * `CoreLean.WilsonLoop.HistoryTests.StepIdentityHyp`: the hypotheses of the theorem on the
   parameters, which extend those of the scale of the fluctuation (`FluctuationScaleHyp`).
@@ -180,19 +181,28 @@ theorem stepFieldWeight_nonneg (Ω : Finset (C.r (n + 1) hk).Idx) (g : ℝ)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- **The factors `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)} (𝒥 / 𝒥|_{A=0})
+Φ(V_n)`** of the integrand over `A` on the right of `eq:step-identity`: `stepFieldWeight`,
+`stepJacobianRatio` and `Φ` at the field `eq:step-field` (`stepField`) and the field
+`(W, M(V^{out}_n))` (`stepNewField`).  These are the factors other than the tests of the
+fluctuation and of the deviation: the function `F` of `eq:boundary-change-identity`. -/
+def stepFluctFactor (g : ℝ) (Φ : GField G (C.cellNum n) → E)
+    (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG)
+    (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) : E :=
+  (H.stepFieldWeight ℓ Ω g (H.stepField ℓ hLR Ω W V g A w Vo) (H.stepNewField ℓ hLR Ω w Vo) *
+      H.stepJacobianRatio ℓ hLR Ω W V g A w Vo) •
+    Φ (H.stepField ℓ hLR Ω W V g A w Vo)
+
 /-- **The integrand of the integral over `A`** on the right of `eq:step-identity`, at a
 fluctuation `A` on `𝖻^*(Ω_{n+1})`, a field `w = W` on `𝖼(Ω_{n+1})` and a field `V^{out}_n`:
-the product of `stepFluctWeight` (at the magnitudes `g_n ‖A‖` of the fluctuation read on the bonds
-of `T^{(n)}`), `stepFieldWeight`, `stepJacobianRatio` and `Φ`, at the field `eq:step-field`
-(`stepField`) and the field `(W, M(V^{out}_n))` (`stepNewField`). -/
+`stepFluctWeight` (at the magnitudes `g_n ‖A‖` of the fluctuation read on the bonds of `T^{(n)}`
+and the field `eq:step-field`) times `stepFluctFactor`. -/
 def stepFluctIntegrand (g : ℝ) (R : Finset (C.s (n + 1) hk).Idx)
     (Φ : GField G (C.cellNum n) → E) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG)
     (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) : E :=
   H.stepFluctWeight Ω R (fluctMagnitude g (ℓ.regionFluct Ω A))
       (H.stepField ℓ hLR Ω W V g A w Vo) •
-    (H.stepFieldWeight ℓ Ω g (H.stepField ℓ hLR Ω W V g A w Vo) (H.stepNewField ℓ hLR Ω w Vo) *
-      H.stepJacobianRatio ℓ hLR Ω W V g A w Vo) •
-    Φ (H.stepField ℓ hLR Ω W V g A w Vo)
+    H.stepFluctFactor ℓ hLR Ω W V g Φ A w Vo
 
 /-- **The integrand of the integrals over `W` and `V^{out}_n`** on the right of
 `eq:step-identity`: `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` (`stepOuterWeight`) times the integral of

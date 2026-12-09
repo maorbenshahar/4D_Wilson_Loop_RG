@@ -183,6 +183,7 @@ import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.Core.StageTests
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
+import CoreLean.WilsonLoop.Core.StepBoundaryChange
 import CoreLean.WilsonLoop.Core.StepCascade
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepData

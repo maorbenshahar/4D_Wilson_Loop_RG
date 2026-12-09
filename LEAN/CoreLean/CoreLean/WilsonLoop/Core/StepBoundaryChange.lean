@@ -1,0 +1,372 @@
+import CoreLean.WilsonLoop.Core.StepIdentity
+
+/-!
+# The step identity and the change of variables at the boundary
+
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, the proof of `lem:step-term`, "The change of
+variables") follows `eq:step-identity` (`thm:step-identity`) by `eq:boundary-change-identity`
+(`prop:boundary-change`) at each region `Ω_{n+1}`, set `𝖱`, field `V^{out}_n` and field `W`: the
+integral over the fluctuation `A` becomes an integral over the variable `A'` of the change of
+variables `Ψ_{n+1}`.  This file makes that composition.
+
+* The field `eq:step-field` (`HistoryTests.stepField`) has the properties which the proposition
+  reads (`HistoryTests.IsStepField`): its average is `(W, M(V^{out}_n))`
+  (`thm:fluctuation-coordinates`(i)), it is `e^{i g_n A(b)} V^{(n)}(b)` on `𝖲`, and `V^{out}_n` off
+  `𝖻(Ω_{n+1})`.
+* The step of the proposition (`HistoryTests.BoundaryChangeStep`) is built from the setting of the
+  theorem, at the reference field `V_n` of the fibre (the field `eq:step-field` at `A = 0`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.boundaryParams`: the numbers of the boundary
+  field in the setting of `thm:minimiser`, which are those of the tests.
+* `CoreLean.WilsonLoop.HistoryTests.stepFluctFactor`: the factors of the integrand over `A` other
+  than the tests of the fluctuation and of the deviation: the function `F` of
+  `eq:boundary-change-identity`.
+* `CoreLean.WilsonLoop.HistoryTests.StepIdentitySetting.support`,
+  `StepIdentitySetting.toBoundaryChangeStep`: the support of the sequence of a choice, and the step
+  of `prop:boundary-change` at a choice and a field `V_n`.
+
+## Main statements
+
+* `HistoryTests.stepAverage_stepField`: `M(V_n) = (W, M(V^{out}_n))` at the field `eq:step-field`.
+* `HistoryTests.stepEvaluationFieldAt_congr`: `V^{(n)}_W` reads `V^{out}_n` only (`sorry`).
+* `HistoryTests.stepField_isStepField`: the field `eq:step-field` has the properties of
+  `HistoryTests.IsStepField` at the reference field of the fibre.
+* `HistoryTests.StepIdentitySetting.integral_fluctIntegrand_eq`: the integral over `A` of a term
+  of `eq:step-identity` is the right side of `eq:boundary-change-identity`.
+
+## Implementation notes
+
+* **The reference field.**  `prop:boundary-change` is stated at a field `V_n`, through the minimal
+  configuration `U_{n+1}` of the data of `lem:old-tests`(ii) at `V_n`.  In the fibre of
+  `(V^{out}_n, W)` these data do not depend on the field (`stepEvaluationFieldAt_congr`), and the
+  composition takes the field `eq:step-field` at `A = 0`, whose `V^{(n)}` is `V^{(n)}_W`
+  (`stepEvaluationField_stepField`).
+* **The regularity at the reference field.**  The hypotheses of the proposition
+  (`BoundaryChangeHyp`) include those of `lem:old-tests`(ii) at this field
+  (`OldTestsRegular`), which read `V_n` on all of `Ω_n`, `𝖻(Ω_{n+1})` included.  The regularity
+  which `thm:step-identity` assumes (at the fields where `χ_n Φ ≠ 0`) does not give it at the
+  reference field of the fibre, and neither does the indicator `1_reg` of `def:step-operation`,
+  which reads `V^{out}_n` only.  The composition therefore takes it as a hypothesis at each
+  `(Ω_{n+1}, 𝖱, V^{out}_n, W)`; ledger #646 (tentative).
+
+## References
+
+* Core, `thm:step-identity`, `prop:boundary-change`, `lem:step-term` and its proof,
+  `thm:fluctuation-coordinates`(i), `def:step-operation`.
+-/
+
+open Finset MeasureTheory
+
+open scoped ENNReal Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
+
+variable {N : ℕ}
+
+namespace HistoryTests
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
+
+/-! ### The numbers of the boundary field in the setting of `thm:minimiser` -/
+
+namespace MinimiserSetting
+
+variable {H} [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {eMc : ℕ}
+
+/-- **The numbers of the boundary field in the setting of `thm:minimiser`** (Core,
+`def:boundary-field`): those of the tests, with their transport rule; `M ≥ L² M_c` by
+`M_c ≤ M₂`, and `M₁ ≤ M_c` by `R₂ M₁ ≤ M_c`. -/
+def boundaryParams (hS : H.MinimiserSetting K hr hG eMc) : BoundaryParams C G where
+  toCubeTestParams := H.cubeTest
+  𝔱 := H.𝔱
+  eMc_add_two_le := by
+    have := C.eM₂_add_two_le
+    have h := hS.eMc_le_eM₂
+    rw [hS.cubeTest_eq]
+    exact (Nat.add_le_add_right h 2).trans this
+  M₁_le := by
+    rw [hS.cubeTest_eq]
+    exact (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hS.R₂_mul_M₁_le
+
+variable (hS : H.MinimiserSetting K hr hG eMc)
+
+@[simp]
+theorem toCubeTestParams_boundaryParams : hS.boundaryParams.toCubeTestParams = H.cubeTest :=
+  rfl
+
+@[simp]
+theorem 𝔱_boundaryParams : hS.boundaryParams.𝔱 = H.𝔱 :=
+  rfl
+
+end MinimiserSetting
+
+/-! ### The average of the field `eq:step-field` -/
+
+section StepField
+
+variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {hLR : 27 < 8 * C.L * C.R (n + 1)}
+  {Ω : ℓ.newRegions hk} {W : Finset (Site C.size)} {V : Data G C.toScales} {ε a g : ℝ}
+  {Vo : GField G (C.cellNum n)} {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier}
+  {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
+
+/-- **`thm:fluctuation-coordinates`(i) on the torus** (Core, `thm:step-identity`): the average
+`M(V_n)` of the field `eq:step-field` is `(W, M(V^{out}_n))`, for `W ∈ 𝒲` and
+`‖g_n A‖_∞ ≤ a` under the hypothesis of the theorem on `a`.  On `𝖼(Ω_{n+1})` it is
+`coarseAverage_glue_fluctCoord`; off it the average reads bonds with no end in `Ω_{n+1}`
+(`stepAverage_apply_congr`), where the field is `V^{out}_n`. -/
+theorem stepAverage_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo)
+    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
+    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
+    (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a) :
+    stepAverage C.toScales H.cubeTest.hr n hk (H.stepField ℓ hLR Ω W V g A w Vo) =
+      H.stepNewField ℓ hLR Ω w Vo := by
+  have hc := coarseAverage_glue_fluctCoord C.odd_L (C.three_le_cellNum_succ hk) hfam ha hw hA
+  funext μ y
+  rw [stepNewField]
+  by_cases hμy : (μ, y) ∈ (ℓ.stepCoordinateSets hLR Ω).coarse
+  · rw [GField.glue_of_mem hμy, ← congrFun hc ⟨(μ, y), hμy⟩]
+    simp only [stepAverage, stepField, GField.cast_cast, GField.cast_rfl, coarseAverage]
+  · rw [GField.glue_of_notMem hμy]
+    have hU : (C.cells (n + 1) hk).IsUnion ((C.r (n + 1) hk).unionSites Ω)ᶜ := by
+      have := (ℓ.stepSeq hLR Ω).isUnion_cells (j := n + 1) hk
+      rw [Label.stepSeq_Ω_succ] at this
+      exact this.compl
+    rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Label.stepSeq_Ω_succ,
+      Scales.mem_bondsMeeting, not_or] at hμy
+    refine stepAverage_apply_congr H.cubeTest.hr hk hU le_rfl (mem_compl.2 hμy.1)
+      (mem_compl.2 hμy.2) fun b hb ↦ ?_
+    rw [mem_bondsIn, mem_pointsIn, mem_pointsIn, mem_compl, mem_compl] at hb
+    exact congrArg Subtype.val (H.stepField_apply_of_notMem (b := b)
+      (Scales.mem_bondsMeeting.not.2 (not_or.2 hb)))
+
+/-! ### The field `V^{(n)}_W` reads `V^{out}_n` only -/
+
+/-- **`V^{(n)}_W` is a function of `(W, V^{out}_n)`** (Core, `thm:step-identity`): two fields of
+`T^{(n)}` which agree off `𝖻(Ω_{n+1})` give the same field `V^{(n)}_W`, on a support of the new
+sequence.  The data `stepNewData` of the two fields agree where the variational problem of the new
+sequence reads them (`Data.EqOnProblem`): on its layer `n`, which has no bond with an end in
+`Ω_{n+1}` (`DomainSeq.layerBonds_eq_sdiff`), on its layer `n + 1`, which reads the averages off
+`𝖼(Ω_{n+1})` (`stepAverage_apply_congr`), and for `n = 0` in the datum `V₀` off the bonds of the
+support, which contains the bonds of `𝖻(Ω_1)`; their regularity on the support reads the same
+plaquettes.  So the minimisers agree (`axialMinimiser_congr`), and so do their averages. -/
+theorem stepEvaluationFieldAt_congr {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+    (W : (ℓ.stepSeq hLR Ω).Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂) {Vo Vo' : GField G (C.cellNum n)}
+    (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), Vo b.1 b.2 = Vo' b.1 b.2) :
+    H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo =
+      H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo' := by
+  sorry
+
+/-- **At the field `eq:step-field` the field `V^{(n)}` of a choice is `V^{(n)}_W`**: the data of
+`lem:old-tests`(ii) at the field are `stepNewData` at its average `W` and the field itself
+(`stepEvaluationFieldAt_restrict_stepAverage`, `stepAverage_stepField`), and the field is
+`V^{out}_n` off `𝖻(Ω_{n+1})` (`stepEvaluationFieldAt_congr`). -/
+theorem stepEvaluationField_stepField (σ : ℓ.StepChoice hk) {eM₁ : ℕ}
+    {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ} (W : (ℓ.stepSeq hLR σ.region).Support eM₁ heM₁ R₂)
+    (hR₂ : 0 < R₂) {w : (ℓ.stepCoordinateSets hLR σ.region).coarse → G.carrier}
+    {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
+    (hfam : H.IsStepReferenceFamily ℓ hLR σ.region W.sites V ε Vo)
+    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
+    (hw : w ∈ H.stepRegularSet ℓ hLR σ.region W.sites V ε Vo)
+    (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR σ.region g A)‖ ≤ a) :
+    H.stepEvaluationField ℓ σ hLR W.sites V (H.stepField ℓ hLR σ.region W.sites V g A w Vo) =
+      H.stepEvaluationFieldAt ℓ hLR σ.region W.sites V w Vo := by
+  have h₁ := H.stepAverage_stepField (Ω := σ.region) (W := W.sites) (A := A) (w := w) hfam ha hw hA
+  rw [← H.stepEvaluationFieldAt_restrict_stepAverage ℓ hLR W.sites V σ, h₁, stepNewField,
+    GField.restrict_glue]
+  exact H.stepEvaluationFieldAt_congr (Ω := σ.region) (w := w) W hR₂ fun b hb ↦
+    H.stepField_apply_of_notMem (Ω := σ.region) (W := W.sites) (A := A) (w := w) hb
+
+/-- **The field `eq:step-field` has the properties which `prop:boundary-change` reads** (Core,
+`thm:step-identity`, the proof of `prop:boundary-change`(iii); `HistoryTests.IsStepField`), at the
+field `V_n` of `eq:step-field` at a fluctuation `A₀` of the fibre (in the composition, `A₀ = 0`):
+the averages agree (`stepAverage_stepField`); on `𝖲 ⊆ 𝖻^*(Ω_{n+1})`
+(`Label.unitBond_mem_stepUnitBonds`) the field is `e^{i g_n A(b)} V^{(n)}_W(b)`
+(`stepField_apply_of_mem_regionUnitBonds`), and `V^{(n)}_W` is the field `V^{(n)}` of `V_n`
+(`stepEvaluationField_stepField`); off `𝖻(Ω_{n+1})` both are `V^{out}_n`. -/
+theorem stepField_isStepField (σ : ℓ.StepChoice hk) {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k}
+    {R₂ : ℕ} (W : (ℓ.stepSeq hLR σ.region).Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂)
+    {w : (ℓ.stepCoordinateSets hLR σ.region).coarse → G.carrier}
+    (hfam : H.IsStepReferenceFamily ℓ hLR σ.region W.sites V ε Vo)
+    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
+    (hw : w ∈ H.stepRegularSet ℓ hLR σ.region W.sites V ε Vo)
+    {A₀ A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
+    (hA₀ : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR σ.region g A₀)‖ ≤ a)
+    (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR σ.region g A)‖ ≤ a) :
+    H.IsStepField ℓ σ hLR W.sites V (H.stepField ℓ hLR σ.region W.sites V g A₀ w Vo) g
+      (ℓ.regionFluct σ.region A) (H.stepField ℓ hLR σ.region W.sites V g A w Vo) where
+  stepAverage_eq := by
+    rw [H.stepAverage_stepField hfam ha hw hA, H.stepAverage_stepField hfam ha hw hA₀]
+  apply_of_mem b hb := by
+    have hb' := ℓ.unitBond_mem_stepUnitBonds σ hLR hb
+    rw [H.stepField_apply_of_mem_regionUnitBonds hb',
+      H.stepEvaluationField_stepField σ W hR₂ hfam ha hw hA₀, Label.regionFluct_apply,
+      Scales.fluctOnBonds_of_mem _ hb']
+  apply_of_notMem b hb := by
+    rw [H.stepField_apply_of_notMem (Ω := σ.region) (A := A) hb,
+      H.stepField_apply_of_notMem (Ω := σ.region) (A := A₀) hb]
+
+end StepField
+
+/-! ### The step of `prop:boundary-change` in the setting of the step identity -/
+
+namespace StepIdentitySetting
+
+variable {H} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
+  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+  (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
+
+/-- **The support of the new sequence of a choice**: that of its region, `W(Ω_{n+1})`. -/
+def support (σ : ℓ.StepChoice hk) :
+    (ℓ.step σ T.hLR).toDomainSeq.Support K.eM₁ T.minimiserSetting.eM₁_le K.R₂ :=
+  (T.W σ.region).congr (ℓ.toDomainSeq_step σ).symm
+
+@[simp]
+theorem support_sites (σ : ℓ.StepChoice hk) : (T.support σ).sites = (T.W σ.region).sites :=
+  rfl
+
+/-- **The reference field of the fibre of `(V^{out}_n, W)`**: the field `eq:step-field` at
+`A = 0`, which is `V^{(n)}_W` on `𝖻^*(Ω_{n+1})` (`stepField_zero_apply`); the field `V_n` at which
+`prop:boundary-change` is applied in the integral over `A`. -/
+abbrev fibreField (Ω : ℓ.newRegions hk) (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier)
+    (Vo : GField G (C.cellNum n)) : GField G (C.cellNum n) :=
+  H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g 0 w Vo
+
+/-- **The step of `prop:boundary-change`** at a choice `σ` and a field `V_n` (Core,
+`lem:step-term`, "The change of variables"): the numbers of the boundary field of the setting
+(`MinimiserSetting.boundaryParams`), the label, the support of the choice (`support`), the
+numbers `ε̂`, `g_n`, `a_8` of the setting, and the hypotheses of the proposition at `σ` and
+`V_n`. -/
+def toBoundaryChangeStep (B : BoundaryChangeConstants) (σ : ℓ.StepChoice hk)
+    (Vn : GField G (C.cellNum n))
+    (h : H.BoundaryChangeHyp B O ℓ σ T.hLR Vn T.V (T.support σ) T.ε T.g T.a₈) :
+    H.BoundaryChangeStep B O K.eM₁ K.R₂ where
+  P := T.minimiserSetting.boundaryParams
+  toCubeTestParams_eq := rfl
+  𝔱_eq := rfl
+  n := n
+  hk := hk
+  ℓ := ℓ
+  σ := σ
+  hLR := T.hLR
+  Vn := Vn
+  V := T.V
+  heM₁ := T.minimiserSetting.eM₁_le
+  W := T.support σ
+  ε := T.ε
+  g := T.g
+  a₈ := T.a₈
+  hyp := h
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- The factors of the integrand over `A` other than the tests (`stepFluctFactor`) in the
+setting. -/
+abbrev fluctFactor (Ω : ℓ.newRegions hk) (Φ : GField G (C.cellNum n) → E)
+    (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) : E :=
+  H.stepFluctFactor ℓ T.hLR Ω (T.W Ω).sites T.V T.g Φ A w Vo
+
+/-- **The integral over `A` of a term of `eq:step-identity` after the change of variables**
+(Core, `lem:step-term`, "The change of variables"): at a choice `σ` with the region `Ω_{n+1}`, a
+set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, a field `V^{out}_n` and a field `W ∈ 𝒲`, under the
+hypotheses of `prop:boundary-change` at the choice with the set `𝖱` (`StepChoice.setR`) and the
+reference field of the fibre (`fibreField`), the integral over the fluctuations with
+`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` of the integrand of `eq:step-identity` is the right side of
+`eq:boundary-change-identity` (`BoundaryChangeStep.changeIntegral`) with the threshold `ϑ_n`, the
+sets `Ω^{∼-1}_{n+1} \ 𝖱` and `𝖱`, and the other factors of the integrand (`stepFluctFactor`) on
+the domain in the place of `F`.  The field `eq:step-field` has the properties which the
+proposition reads (`stepField_isStepField`). -/
+theorem integral_fluctIntegrand_eq {B : BoundaryChangeConstants}
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (σ : ℓ.StepChoice hk)
+    {R : Finset (C.s (n + 1) hk).Idx}
+    (hR : R ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)))
+    (Φ : GField G (C.cellNum n) → E) (Vout : ℓ.stepOutBonds σ.region → G.carrier)
+    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
+    (hw : w ∈ T.regularSet σ.region Vout)
+    (h : H.BoundaryChangeHyp B O ℓ (σ.setR R) T.hLR
+      (T.fibreField σ.region w (T.outField σ.region Vout)) T.V (T.support (σ.setR R)) T.ε T.g
+      T.a₈) :
+    ∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
+        T.fluctIntegrand σ.region R Φ A w (T.outField σ.region Vout) =
+      (T.toBoundaryChangeStep B (σ.setR R) _ h).changeIntegral (H.ϑ n)
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)) \ R) R
+        ((fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator fun A ↦
+          T.fluctFactor σ.region Φ A w (T.outField σ.region Vout)) := by
+  have hh := hB C H T.minimiserSetting.L_eq T.minimiserSetting.eMc_le_mT
+    T.minimiserSetting.cubeTest_eq
+  have hg := T.hyp.g_pos.le
+  have hr := H.stepRadius_nonneg O n
+  have hnorm : ∀ A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
+      ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ T.hLR σ.region T.g A)‖ ≤ max T.a₈ 0 :=
+    fun A hA ↦ (H.norm_lieForm_stepScaledFluct_le ℓ T.hLR σ.region hg hr hA).trans
+      T.hyp.stepRadius_le_max
+  have h₀ : (0 : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) ∈
+      fluctDomain H.cubeTest.hG T.g (H.stepRadius O n) := fun b ↦ by
+    simpa using hr
+  rw [← integral_indicator (measurableSet_fluctDomain _ _)]
+  refine Eq.trans ?_ (hh.integral_eq (S := T.toBoundaryChangeStep B (σ.setR R) _ h) le_rfl
+    sdiff_subset hR _ (fun A hA ↦ Set.mem_of_indicator_ne_zero hA)
+    (fun A ↦ H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
+      (T.outField σ.region Vout))
+    fun A hA ↦ H.stepField_isStepField (σ.setR R) (T.W σ.region) K.R₂_pos
+      (T.isStepReferenceFamily σ.region Vout) T.hyp.mul_max_a₈_zero_le hw (hnorm 0 h₀)
+      (hnorm A (Set.mem_of_indicator_ne_zero hA)))
+  refine integral_congr_ae (Filter.Eventually.of_forall fun A ↦ ?_)
+  have key : (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator
+        (fun A ↦ T.fluctIntegrand σ.region R Φ A w (T.outField σ.region Vout)) A =
+      (fluctPassProduct hk (H.ϑ n) (fluctMagnitude T.g (ℓ.regionFluct σ.region A))
+          (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)) \ R) *
+        fluctFailProduct hk (H.ϑ n) (fluctMagnitude T.g (ℓ.regionFluct σ.region A)) R *
+        H.deviationTestProduct n hk (σ.setR R).newS
+          (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
+            (T.outField σ.region Vout))) •
+        (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator (fun A ↦
+          T.fluctFactor σ.region Φ A w (T.outField σ.region Vout)) A := by
+    by_cases hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)
+    · rw [Set.indicator_of_mem hA, Set.indicator_of_mem hA, fluctIntegrand, stepFluctIntegrand,
+        stepFluctWeight, Label.StepChoice.newS_setR σ hR]
+      rfl
+    · rw [Set.indicator_of_notMem hA, Set.indicator_of_notMem hA, smul_zero]
+  exact key
+
+/-- **The integrand of a term of `eq:step-identity` after the change of variables** (Core,
+`lem:step-term`, "The change of variables"): `integral_fluctIntegrand_eq` under the factors
+`f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`; the form in which the integrals over `W` and `V^{out}_n` of
+the term `StepIdentitySetting.term` take it. -/
+theorem integrand_eq_changeIntegral {B : BoundaryChangeConstants}
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (σ : ℓ.StepChoice hk)
+    {R : Finset (C.s (n + 1) hk).Idx}
+    (hR : R ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)))
+    (f : GField G (C.cellNum (n + 1)) → ℝ) (Φ : GField G (C.cellNum n) → E)
+    (Vout : ℓ.stepOutBonds σ.region → G.carrier)
+    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
+    (hw : w ∈ T.regularSet σ.region Vout)
+    (h : H.BoundaryChangeHyp B O ℓ (σ.setR R) T.hLR
+      (T.fibreField σ.region w (T.outField σ.region Vout)) T.V (T.support (σ.setR R)) T.ε T.g
+      T.a₈) :
+    T.integrand σ.region R f Φ w (T.outField σ.region Vout) =
+      (f (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) *
+          H.stepOuterWeight ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g w
+            (T.outField σ.region Vout)) •
+        (T.toBoundaryChangeStep B (σ.setR R) _ h).changeIntegral (H.ϑ n)
+          (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)) \ R) R
+          ((fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator fun A ↦
+            T.fluctFactor σ.region Φ A w (T.outField σ.region Vout)) := by
+  rw [integrand, stepIntegrand, ← T.integral_fluctIntegrand_eq hB σ hR Φ Vout hw h]
+
+end StepIdentitySetting
+
+end HistoryTests
+
+end WilsonLoop
+
+end CoreLean

@@ -40,7 +40,8 @@ and consequently the identity `eq:boundary-change-identity` holds.
   fluctuation, shared with `thm:step-identity`; `HistoryTests.BoundaryChangeHyp`, which extends
   them: the hypotheses of the proposition;
   `HistoryTests.BoundaryChangeStep`: a step with its data under these hypotheses, and its objects
-  (`BoundaryChangeStep.change`, `.preDomain`, `.fluct`, ...).
+  (`BoundaryChangeStep.change`, `.preDomain`, `.fluct`, ...), and the right side
+  `BoundaryChangeStep.changeIntegral` of `eq:boundary-change-identity`.
 * `CoreLean.WilsonLoop.BoundaryChangeConstants.Holds`: the conclusions (i), (ii) and the
   dichotomy of the tests of the deviation of (iii); `MinimiserConstants.IsBoundaryChangeConstants`.
 
@@ -190,6 +191,25 @@ theorem regionFluct_apply (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions 
     [Zero E] (A : ℓ.regionUnitBonds Ω → E) (b : Fin 4 × Site (C.cellNum n)) :
     ℓ.regionFluct Ω A b = C.fluctOnBonds n hk (ℓ.regionUnitBonds Ω) A b :=
   rfl
+
+/-- **The bonds `𝖲` of the boundary of a label of the order `n + 1`, read on `T^{(n)}`, are bonds
+of `𝖻^*(Ω_{n+1})`** (Core, `def:boundary-field`(iv); `Label.boundaryBonds_subset_starBonds`). -/
+theorem stepBoundaryBonds_subset_stepStarBonds {ord : ℕ} (ℓ : Label C ord) (hk : n < C.k) :
+    ℓ.stepBoundaryBonds n hk ⊆ ↑(C.stepStarBonds n hk (ℓ.Ω (n + 1))) := fun b hb ↦ by
+  have h := ℓ.boundaryBonds_subset_starBonds (Nat.succ_pos n) hk hb
+  rw [C.starBonds_succ] at h
+  obtain ⟨b', hb', he⟩ := h
+  exact C.fineBond_injective n _ he ▸ hb'
+
+/-- **The bonds `𝖲` of a step are bonds of the fluctuation**: their bonds of the unit lattice of
+`T^{(n+1)}` lie in `𝖻^*(Ω_{n+1})`. -/
+theorem unitBond_mem_stepUnitBonds (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ (ℓ.step σ hLR).stepBoundaryBonds n hk) :
+    C.unitBond n hk b ∈ ℓ.stepUnitBonds σ := by
+  have h := (ℓ.step σ hLR).stepBoundaryBonds_subset_stepStarBonds hk hb
+  rw [ℓ.step_Ω_succ σ hLR] at h
+  exact Scales.mem_unitStarBonds.2 h
 
 /-- The cubes of `𝗌_{n+1}` in `S_{n+1}` are cubes of `Ω^{∼2}_{n+1}`. -/
 theorem inner_newS_subset_inner_stepTestRegion (ℓ : Label C n) {hk : n < C.k}
@@ -343,16 +363,37 @@ theorem stepRadius_lt : H.stepRadius O n < 1 / 160 := by
   rw [stepRadius]
   nlinarith
 
-/-- **The radius lies in the domain of the coordinates**: `(π/2) C₁₂ ε_n ≤ a_8` for `a_8 ≥ 0`,
-by `C₁₂ ε_n ≤ a_8/8`; the fluctuations of `eq:step-identity` are then in the domain of
-`thm:fluctuation-coordinates`(iii). -/
-theorem stepRadius_le (ha₈ : 0 ≤ a₈) : H.stepRadius O n ≤ a₈ := by
+/-- **The radius lies in the domain of the coordinates**: `(π/2) C₁₂ ε_n ≤ max a_8 0`, by
+`C₁₂ ε_n ≤ max (a_8/8) 0`; the fluctuations of `eq:step-identity` are then in the domain of
+`thm:fluctuation-coordinates`(iii) with the number `max a_8 0` (`mul_max_a₈_zero_le`). -/
+theorem stepRadius_le_max : H.stepRadius O n ≤ max a₈ 0 := by
   have hle := h.C₁₂_mul_toReal_ε_le
-  rw [max_eq_left (by positivity)] at hle
   have hpi := Real.pi_lt_four
+  have hpi' := Real.pi_pos
   have h0 : 0 ≤ O.C₁₂ * (H.ε n).toReal := mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg
   rw [stepRadius]
-  nlinarith
+  rcases le_total 0 a₈ with ha | ha
+  · rw [max_eq_left (by positivity)] at hle
+    rw [max_eq_left ha]
+    nlinarith
+  · rw [max_eq_right (by linarith)] at hle
+    rw [max_eq_right ha]
+    nlinarith
+
+/-- `(π/2) C₁₂ ε_n ≤ a_8` for `a_8 ≥ 0`. -/
+theorem stepRadius_le (ha₈ : 0 ≤ a₈) : H.stepRadius O n ≤ a₈ :=
+  h.stepRadius_le_max.trans_eq (max_eq_left ha₈)
+
+/-- **The hypothesis of `thm:fluctuation-coordinates` with the number `max a_8 0`**:
+`(2 + 4 L³ C_ul) max a_8 0 ≤ a_7`. -/
+theorem mul_max_a₈_zero_le :
+    (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * max a₈ 0 ≤
+      unitFixedRadius H.cubeTest.r C.L := by
+  rcases le_total 0 a₈ with ha | ha
+  · rw [max_eq_left ha]
+    exact h.a₈_le
+  · rw [max_eq_right ha, mul_zero]
+    exact (unitFixedRadius_pos H.cubeTest.hr.pos C.L_pos).le
 
 /-- **`𝒜` contains the functions `A` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`** (Core,
 `prop:boundary-change`(ii), last claim). -/
@@ -518,6 +559,21 @@ abbrev testCubes : Finset (C.s (S.n + 1) S.hk).Idx :=
 abbrev IsStepField (A : Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG)
     (V' : GField G (C.cellNum S.n)) : Prop :=
   H.IsStepField S.ℓ S.σ S.hLR S.W.sites S.V S.Vn S.g A V'
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- **The right side of `eq:boundary-change-identity`** (Core, `prop:boundary-change`), for a
+threshold `t`, sets `X`, `R` of cubes of `Ω^{∼-1}_{n+1}` and a function `F` of the fluctuation:
+`∫_{𝒜'} χ^{(n)}(X) χ^{(n)c}(R) χ'^{loc}_n(S_{n+1}) F(Ψ_{n+1}(A')) |det DΨ_{n+1}(A')| dA'`, the
+characteristic functions taken at `A'`. -/
+def changeIntegral (t : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
+    (F : (S.unitBonds → LieSpace S.P.hG) → E) : E :=
+  ∫ A' in S.preDomain, |(fderiv ℝ S.change A').det| •
+      (fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct A')) X *
+        fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct A')) R *
+        localDeviationProduct S.hk H.κs (H.ϑ S.n) S.g (S.fluct A') S.localisedField
+          S.referenceField S.testCubes) •
+      F (S.change A')
 
 end BoundaryChangeStep
 
@@ -748,12 +804,7 @@ theorem integral_eq {X R : Finset (C.s (S.n + 1) S.hk).Idx}
     ∫ A, (fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct A)) X *
         fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct A)) R *
         H.deviationTestProduct S.n S.hk S.σ.newS (V' A)) • F A =
-      ∫ A' in S.preDomain, |(fderiv ℝ S.change A').det| •
-          (fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct A')) X *
-            fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct A')) R *
-            localDeviationProduct S.hk H.κs (H.ϑ S.n) S.g (S.fluct A') S.localisedField
-              S.referenceField S.testCubes) •
-          F (S.change A') := by
+      S.changeIntegral t X R F := by
   refine (h.isDiffeomorphOn S).integral_smul_eq_setIntegral (by simp) volume
     (fun A hA ↦ ?_) fun A' hA' hF0 ↦ ?_
   · by_contra hF0
