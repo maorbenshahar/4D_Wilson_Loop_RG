@@ -355,15 +355,9 @@ theorem gauge_one (U : SupportField G D) : U.gauge 1 = U := by
   funext b
   simp [gauge]
 
-/-- The gauge action of the gauge transformations of the lattice on the fields on `D`:
-`u • U = U^u` (Core, `thm:support`). -/
-instance instMulActionGaugeTransform :
-    MulAction (GaugeTransform G.carrier n) (SupportField G D) where
-  smul u U := U.gauge u
-  one_smul U := gauge_one U
-  mul_smul u v U := (gauge_gauge U v u).symm
-
-/-- The gauge action on the fields on `D` is `SupportField.gauge`. -/
+/-- The gauge action on the fields on `D` (Core, `thm:support`), the action
+`GaugeTransform.instMulActionBonds` on the values on the bonds `bondsIn D`, is
+`SupportField.gauge`. -/
 theorem smul_eq_gauge (u : GaugeTransform G.carrier n) (U : SupportField G D) :
     u • U = U.gauge u := rfl
 
@@ -384,13 +378,6 @@ theorem restrict_smul (u : GaugeTransform G.carrier n) (V : GField G n) :
 theorem extend_smul (u : GaugeTransform G.carrier n) (B : GField G n) (U : SupportField G D) :
     (u • U).extend (u • B) = u • U.extend B :=
   extend_gauge B U u
-
-/-- The gauge action on the fields on `D` is jointly continuous. -/
-instance instContinuousSMulGaugeTransform :
-    ContinuousSMul (GaugeTransform G.carrier n) (SupportField G D) where
-  continuous_smul := continuous_pi fun b ↦ by
-    simp only [smul_apply]
-    fun_prop
 
 /-! ### Plaquettes of `D` -/
 

@@ -18,6 +18,12 @@ instances which the later files use about these measures.
   `MeasureTheory.Measure.IsHaarMeasure.isInvInvariant_of_compactSpace`.
 * `CoreLean.WilsonLoop.measurePreserving_smul`: the measure `dU` is invariant under the gauge
   transformations (also the instance `SMulInvariantMeasure`).
+* `CoreLean.WilsonLoop.measurePreserving_smul_bonds`: so is the product of the Haar measures over a
+  set `B` of bonds, under the gauge action on the values on `B` (also the instance
+  `SMulInvariantMeasure`); the field off `B` being fixed, this is the invariance of the Haar
+  measures under `V ↦ V^u` in the proof of Core `thm:step-identity`.
+* `CoreLean.WilsonLoop.GField.measurable_gauge`: the gauge transform `V^u` is a Borel function of
+  `(u, V)`.
 * The gauge group has a countable basis (from `Subtype.instSecondCountableTopology`,
   `Units.instSecondCountableTopology` and `Matrix.instSecondCountableTopology`), so that the gauge
   fields form a Borel space (`CoreLean.WilsonLoop.GField.instBorelSpace`): continuous functions of
@@ -38,7 +44,15 @@ instance GField.instBorelSpace {N : ℕ} {G : GaugeGroup N} {n : ℕ} [NeZero n]
     BorelSpace (GField G n) :=
   Pi.borelSpace
 
-variable {N : ℕ} (G : GaugeGroup N) [CompactSpace G.carrier]
+variable {N : ℕ}
+
+/-- **The gauge transform of a gauge field is a Borel function of the transformation and the
+field** (the instance `GaugeTransform.instMeasurableSMul₂Field`). -/
+theorem GField.measurable_gauge {G : GaugeGroup N} {n : ℕ} :
+    Measurable fun p : (Site n → G.carrier) × GField G n ↦ p.2.gauge p.1 :=
+  measurable_smul.comp ((GaugeTransform.measurable_ofFun.comp measurable_fst).prodMk measurable_snd)
+
+variable (G : GaugeGroup N) [CompactSpace G.carrier]
 
 instance : (haar G).IsHaarMeasure := inferInstanceAs (Measure.haarMeasure ⊤).IsHaarMeasure
 
@@ -62,6 +76,28 @@ theorem measurePreserving_smul (u : GaugeTransform G.carrier n) :
 instance instSMulInvariantMeasureHaarField :
     SMulInvariantMeasure (GaugeTransform G.carrier n) (GField G n) (haarField G n) :=
   ⟨fun u _ hs ↦ (measurePreserving_smul u).measure_preimage hs.nullMeasurableSet⟩
+
+section Bonds
+
+variable {m : ℕ} (B : Finset (Fin 4 × Site m))
+
+/-- **A gauge transformation preserves the product of the Haar measures over a set `B` of
+bonds**, acting on the values on `B`: on each bond `b` the map `v(b) ↦ u(b₋) v(b) u(b₊)⁻¹` is a
+left and a right translation. -/
+theorem measurePreserving_smul_bonds (u : GaugeTransform G.carrier m) :
+    MeasurePreserving (u • · : (B → G.carrier) → B → G.carrier) (Measure.pi fun _ ↦ haar G)
+      (Measure.pi fun _ ↦ haar G) :=
+  measurePreserving_pi (fun _ : B ↦ haar G) (fun _ ↦ haar G) fun b ↦
+    (measurePreserving_mul_right (haar G) (u (b.1.2 + unit m b.1.1))⁻¹).comp
+      (measurePreserving_mul_left (haar G) (u b.1.2))
+
+/-- The product of the Haar measures over a set of bonds is gauge invariant. -/
+instance instSMulInvariantMeasureBonds :
+    SMulInvariantMeasure (GaugeTransform G.carrier m) (B → G.carrier)
+      (Measure.pi fun _ ↦ haar G) :=
+  ⟨fun u _ hs ↦ (measurePreserving_smul_bonds B u).measure_preimage hs.nullMeasurableSet⟩
+
+end Bonds
 
 end WilsonLoop
 

@@ -330,6 +330,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDomain
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar

@@ -25,6 +25,8 @@ of the terms of a density, which act as the identity on the block field near the
   `MeasurableEquiv.piEquivPiSubtypeProd` after uncurrying.
 * `CoreLean.WilsonLoop.GField.extensions B V`: the fields which agree with `V` off `B`, the
   extensions of the outer field `V` into `B` (Core, `prop:free-data`).
+* `CoreLean.WilsonLoop.GField.ContainsBondsAt B A`: every bond with an end in the set `A` of sites
+  lies in `B`, so that the gauge transformations of the points of `A` act on the values on `B`.
 
 ## Main results
 
@@ -35,7 +37,14 @@ of the terms of a density, which act as the identity on the block field near the
 * `GField.glue_mem_extensions`, `GField.isClosed_setOf_mem_extensions`,
   `GField.smul_mem_extensions_of_mem_trivialOff`: gluing along `B` gives an extension, being an
   extension is a closed relation, and a gauge transformation which is `1` at the ends of the bonds
-  off `B` preserves the extensions.
+  off `B` preserves the extensions; `GField.glue_restrict_of_mem_extensions`: an extension of `V`
+  into `B` is glued from its values on `B` and `V`.
+* `GField.restrict_smul`, `GField.restrict_smul_glue`: the restriction to `B` intertwines the gauge
+  actions on the fields and on the values on `B` (`GaugeTransform.instMulActionBonds`);
+  `GField.glue_smul`: a gauge transformation of the points of `A` acts on the glued fields through
+  the values on `B`, if `B` contains the bonds at `A`.  With the invariance of the product of the
+  Haar measures over `B` (`CoreLean.WilsonLoop.measurePreserving_smul_bonds`), this is the
+  invariance of the measure under `V_n ↦ V^u_n` in the proof of Core `thm:step-identity`.
 * `GField.measurePreserving_splitEquiv`: the product `dU` of the Haar measures is the product of
   the products over `B` and over its complement.
 -/
@@ -92,6 +101,38 @@ theorem glue_congr_right (v : B → G.carrier) {w w' : GField G m}
   · rw [glue_of_mem hb, glue_of_mem hb]
   · rw [glue_of_notMem hb, glue_of_notMem hb, h μ x hb]
 
+/-! ### The bonds at a set of sites -/
+
+variable (B) in
+/-- **`B` contains the bonds at `A`**: no positive bond off `B` has an end in the set `A` of
+sites; equivalently (`containsBondsAt_iff`) every bond with an end in `A` lies in `B`.  A gauge
+transformation of the points of `A` then changes a field on the bonds of `B` only
+(`smul_mem_extensions_of_mem_trivialOff`, `glue_smul`). -/
+def ContainsBondsAt (A : Set (Site m)) : Prop :=
+  ∀ b ∉ B, b.2 ∉ A ∧ b.2 + unit m b.1 ∉ A
+
+/-- `B` contains the bonds at `A` when every bond with an end in `A` lies in `B`. -/
+theorem containsBondsAt_iff {A : Set (Site m)} :
+    ContainsBondsAt B A ↔ ∀ b : Fin 4 × Site m, b.2 ∈ A ∨ b.2 + unit m b.1 ∈ A → b ∈ B :=
+  ⟨fun h b hA ↦ by_contra fun hb ↦ hA.elim (h b hb).1 (h b hb).2,
+    fun h b hb ↦ ⟨fun hA ↦ hb (h b (.inl hA)), fun hA ↦ hb (h b (.inr hA))⟩⟩
+
+/-- The first end of a bond off `B` is not in `A`. -/
+theorem ContainsBondsAt.notMem_fst {A : Set (Site m)} (h : ContainsBondsAt B A)
+    {b : Fin 4 × Site m} (hb : b ∉ B) : b.2 ∉ A :=
+  (h b hb).1
+
+/-- The second end of a bond off `B` is not in `A`. -/
+theorem ContainsBondsAt.notMem_snd {A : Set (Site m)} (h : ContainsBondsAt B A)
+    {b : Fin 4 × Site m} (hb : b ∉ B) : b.2 + unit m b.1 ∉ A :=
+  (h b hb).2
+
+/-- A larger set of bonds contains the bonds at a smaller set of sites. -/
+theorem ContainsBondsAt.mono {A A' : Set (Site m)} {B' : Finset (Fin 4 × Site m)}
+    (h : ContainsBondsAt B A) (hB : B ⊆ B') (hA : A' ⊆ A) : ContainsBondsAt B' A' :=
+  fun b hb ↦ ⟨fun h' ↦ (h b fun h'' ↦ hb (hB h'')).1 (hA h'),
+    fun h' ↦ (h b fun h'' ↦ hb (hB h'')).2 (hA h')⟩
+
 /-! ### The extensions of a field off a set of bonds -/
 
 variable (B) in
@@ -145,12 +186,42 @@ theorem isClosed_extensions (V : GField G m) : IsClosed (extensions B V) :=
   (isClosed_setOf_mem_extensions B).preimage (Continuous.prodMk_right V)
 
 /-- A gauge transformation of the points of a set `A` maps an extension of `V` into `B` to an
-extension of `V` into `B`, if no bond off `B` has an end in `A`. -/
+extension of `V` into `B`, if `B` contains the bonds at `A`. -/
 theorem smul_mem_extensions_of_mem_trivialOff {A : Set (Site m)}
     {u : GaugeTransform G.carrier m} (hu : u ∈ GaugeTransform.trivialOff A)
-    (hB : ∀ b ∉ B, b.2 ∉ A ∧ b.2 + unit m b.1 ∉ A) {V W : GField G m}
+    (hB : ContainsBondsAt B A) {V W : GField G m}
     (hW : W ∈ extensions B V) : u • W ∈ extensions B V := fun b hb ↦
-  (GaugeTransform.smul_apply_of_mem_trivialOff hu W (hB b hb).1 (hB b hb).2).trans (hW b hb)
+  (GaugeTransform.smul_apply_of_mem_trivialOff hu W (hB.notMem_fst hb) (hB.notMem_snd hb)).trans
+    (hW b hb)
+
+/-- An extension of `V` into `B` is glued from its values on `B` and from `V`. -/
+theorem glue_restrict_of_mem_extensions {V W : GField G m} (h : W ∈ extensions B V) :
+    glue B (restrict B W) V = W :=
+  (glue_congr_right _ fun μ x hb ↦ (h (μ, x) hb).symm).trans (glue_restrict W)
+
+/-! ### The gauge action on the values on `B` -/
+
+/-- The restriction to `B` intertwines the gauge actions on the fields and on the values on `B`
+(`GaugeTransform.instMulActionBonds`). -/
+@[simp]
+theorem restrict_smul (u : GaugeTransform G.carrier m) (V : GField G m) :
+    restrict B (u • V) = u • restrict B V :=
+  rfl
+
+/-- A gauge transform of a glued field reads the field on `B` only on the bonds of `B`. -/
+@[simp]
+theorem restrict_smul_glue (u : GaugeTransform G.carrier m) (v : B → G.carrier)
+    (w : GField G m) : restrict B (u • glue B v w) = u • v := by
+  rw [restrict_smul, restrict_glue]
+
+/-- **A gauge transformation of the points of `A` acts on the values on `B`**, if `B` contains the
+bonds at `A`: the transform of the field glued from `v` and `w` is glued from `u • v` and `w`. -/
+theorem glue_smul {A : Set (Site m)} {u : GaugeTransform G.carrier m}
+    (hu : u ∈ GaugeTransform.trivialOff A) (hB : ContainsBondsAt B A) (v : B → G.carrier)
+    (w : GField G m) : glue B (u • v) w = u • glue B v w := by
+  rw [← restrict_smul_glue u v w]
+  exact glue_restrict_of_mem_extensions
+    (smul_mem_extensions_of_mem_trivialOff hu hB (glue_mem_extensions B v w))
 
 /-! ### The splitting of a field and of the Haar measure -/
 

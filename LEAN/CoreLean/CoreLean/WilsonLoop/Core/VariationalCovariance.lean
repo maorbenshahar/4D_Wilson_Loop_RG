@@ -109,15 +109,6 @@ theorem centre_scaleSite {S : Scales} (i : ℕ) (hi : i + 1 ≤ S.k) (y : Site (
   rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt h1,
     Nat.mod_eq_of_lt (lt_of_lt_of_eq h1 h'), pow_succ, mul_assoc]
 
-/-- **The gauge transform of a gauge field is a Borel function of the transformation and the
-field.** -/
-theorem GField.measurable_gauge {G : GaugeGroup N} {n : ℕ} :
-    Measurable fun p : (Site n → G.carrier) × GField G n ↦ p.2.gauge p.1 := by
-  refine Measurable.of_eval fun μ ↦ Measurable.of_eval fun x ↦ ?_
-  exact (((measurable_pi_apply x).comp measurable_fst).mul
-    ((measurable_pi_apply x).comp ((measurable_pi_apply μ).comp measurable_snd))).mul
-    ((measurable_pi_apply _).comp measurable_fst).inv
-
 namespace Data
 
 variable {G : GaugeGroup N} {S : Scales}

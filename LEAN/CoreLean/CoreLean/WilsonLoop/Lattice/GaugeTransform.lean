@@ -25,6 +25,9 @@ action is upstream's `CoreLean.Config.gauge` and `CoreLean.WilsonLoop.GField.gau
 * `CoreLean.WilsonLoop.GaugeTransform.map`: the gauge transformations with values in `K'` induced
   by a homomorphism `K →* K'`; `CoreLean.WilsonLoop.GaugeTransform.equivFun`, the isomorphism
   with `Site n → K`.
+* The instance `MulAction (GaugeTransform K n) (B → K)` for a set `B` of positive bonds: the
+  gauge action on the values of a field on the bonds of `B`, `(u • v)(b) = u(b₋) v(b) u(b₊)⁻¹`,
+  which reads the values on `B` only.
 * `CoreLean.WilsonLoop.GaugeTransform.trivialOff A`: the subgroup of the gauge transformations
   which are `1` off a set `A` of sites (the transformations of the points of a box, Core
   `prop:free-data`).
@@ -36,7 +39,9 @@ action is upstream's `CoreLean.Config.gauge` and `CoreLean.WilsonLoop.GField.gau
   actions, `f ∘ (u • U) = (f ∘ u) • (f ∘ U)`.
 * `CoreLean.Config.smul_eq_gauge`, `CoreLean.Config.val_smul`: on configurations the action is
   `CoreLean.Config.gauge`, and `(u • U)(b) = u(b₋) U(b) u(b₊)⁻¹` on every bond.
-* The instances `ContinuousSMul`, `MeasurableConstSMul` and `MeasurableSMul` of the action, and
+* `CoreLean.WilsonLoop.GaugeTransform.smul_bonds_apply`: `(u • v)(b) = u(b₋) v(b) u(b₊)⁻¹` on the
+  values on a set of bonds.
+* The instances `ContinuousSMul`, `MeasurableConstSMul` and `MeasurableSMul₂` of the actions, and
   the topological, compact and measurable structures of the gauge group.
 * `CoreLean.WilsonLoop.GaugeTransform.smul_apply_of_mem_trivialOff`: a transformation which is
   `1` off `A` does not change a field on the bonds with no end in `A`.
@@ -218,6 +223,26 @@ theorem comp_smul (f : K →* K') (u : GaugeTransform K n) (U : Fin 4 → Site n
   funext μ x
   simp
 
+/-- **The gauge action on the values on a set `B` of bonds**: `(u • v)(b) = u(b₋) v(b) u(b₊)⁻¹`
+for `b ∈ B`.  It is the action on fields read on `B` (`GField.restrict_smul`): the value of a
+transformed field on a bond depends on the value of the field on that bond only. -/
+instance instMulActionBonds (B : Finset (Fin 4 × Site n)) : MulAction (GaugeTransform K n) (B → K)
+    where
+  smul u v b := u b.1.2 * v b * (u (b.1.2 + unit n b.1.1))⁻¹
+  one_smul v := by
+    funext b
+    change 1 * v b * 1⁻¹ = v b
+    group
+  mul_smul u w v := by
+    funext b
+    change u b.1.2 * w b.1.2 * v b * (u (b.1.2 + unit n b.1.1) * w (b.1.2 + unit n b.1.1))⁻¹ =
+      u b.1.2 * (w b.1.2 * v b * (w (b.1.2 + unit n b.1.1))⁻¹) * (u (b.1.2 + unit n b.1.1))⁻¹
+    group
+
+@[simp]
+theorem smul_bonds_apply {B : Finset (Fin 4 × Site n)} (u : GaugeTransform K n) (v : B → K)
+    (b : B) : (u • v) b = u b.1.2 * v b * (u (b.1.2 + unit n b.1.1))⁻¹ := rfl
+
 end Action
 
 /-! ### The gauge transformations which are trivial off a set -/
@@ -299,6 +324,14 @@ instance instContinuousSMulField : ContinuousSMul (GaugeTransform K n) (Fin 4 �
     simp only [smul_apply]
     fun_prop
 
+/-- The gauge action on the values on a set of bonds is jointly continuous. -/
+instance instContinuousSMulBonds (B : Finset (Fin 4 × Site n)) :
+    ContinuousSMul (GaugeTransform K n) (B → K) where
+  continuous_smul := by
+    refine continuous_pi fun b ↦ ?_
+    simp only [smul_bonds_apply]
+    fun_prop
+
 end Topology
 
 section Measurable
@@ -332,12 +365,21 @@ instance instMeasurableConstSMulField [MeasurableMul K] :
     have h : Measurable fun U : Fin 4 → Site n → K ↦ U μ x := by fun_prop
     exact (h.const_mul _).mul_const _
 
-/-- The gauge action is measurable in the gauge transformation and in the field. -/
-instance instMeasurableSMulField [MeasurableMul₂ K] [MeasurableInv K] :
-    MeasurableSMul (GaugeTransform K n) (Fin 4 → Site n → K) where
-  measurable_smul_const U := by
+variable [MeasurableMul₂ K] [MeasurableInv K]
+
+/-- The gauge action is jointly measurable in the gauge transformation and the field. -/
+instance instMeasurableSMul₂Field : MeasurableSMul₂ (GaugeTransform K n) (Fin 4 → Site n → K) where
+  measurable_smul := by
     refine .of_eval fun μ ↦ .of_eval fun x ↦ ?_
-    simp only [smul_apply]
+    simp only [Function.uncurry_def, smul_apply]
+    fun_prop
+
+/-- The gauge action on the values on a set of bonds is jointly measurable. -/
+instance instMeasurableSMul₂Bonds (B : Finset (Fin 4 × Site n)) :
+    MeasurableSMul₂ (GaugeTransform K n) (B → K) where
+  measurable_smul := by
+    refine .of_eval fun b ↦ ?_
+    simp only [Function.uncurry_def, smul_bonds_apply]
     fun_prop
 
 end Measurable
