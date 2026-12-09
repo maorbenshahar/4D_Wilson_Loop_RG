@@ -77,7 +77,7 @@ theorem componentBonds_disjoint_haarBonds (X : Finset (C.pi n t.label.ord_le).Id
 theorem haarBonds_of_ord_zero (t : DensityTerm C G 0) : t.haarBonds = univ := by
   rw [haarBonds_eq_innerBonds _ fun r hr ↦ absurd hr (by simp)]
   ext b
-  simp [innerBonds, t.label.Ω_zero]
+  simp [innerBonds, Label.innerBonds, t.label.Ω_zero]
 
 variable [CompactSpace G.carrier]
 

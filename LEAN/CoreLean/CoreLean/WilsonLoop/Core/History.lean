@@ -42,7 +42,8 @@ data `V` of the label have a history is defined by induction on the formation:
 * `CoreLean.WilsonLoop.HistoryTests`: the numbers and functions of the tests which the history
   reads: the numbers of the plaquette tests, the softness `κ_s`, the thresholds `ε_j` and `ϑ_j`,
   and the transport rule `𝔱` of the axial gauge of the minimisers of the deviation tests.
-* `CoreLean.WilsonLoop.HistoryTests.labelTest`: the test function `χ_n(Ω_n)` of a label.
+* `CoreLean.WilsonLoop.HistoryTests.regionTest`: the test function `χ_j(X)` of a set of sites;
+  `HistoryTests.labelTest`: the test function `χ_n(Ω_n)` of a label.
 * `CoreLean.WilsonLoop.HistoryTests.plaquetteTestProduct`, `.deviationTestProduct`: the products of
   the soft test functions of `def:step-regions`(i) and (iii) over the cubes of a set.
 * `CoreLean.WilsonLoop.HistoryTests.StepTestsPass`: no factor of these tests of the cubes of
@@ -202,36 +203,64 @@ namespace HistoryTests
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] (H : HistoryTests C G)
 
-/-- **The test function `χ_n(Ω_n)` of a label** at a gauge field `V_n` of `T^{(n)}` (Core,
-`eq:density`, `def:soft-test`): the product over the cubes `□` of `𝗌_n` in `Ω_n` of
-`χ̄(f_□(V_n) / ε_n)`; `χ₀ = 1`. -/
-def labelTest {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) : ℝ :=
-  if n = 0 then 1 else H.cubeTest.testProduct n ℓ.ord_le H.κs (H.ε n) (ℓ.Ω n) V
+/-- **The test function `χ_j(X)` of a set `X` of sites** at a gauge field `V_j` of `T^{(j)}`
+(Core, `eq:density`, `def:soft-test`, `eq:step-identity`): the product over the cubes `□` of `𝗌_j`
+in `X` of `χ̄(f_□(V_j) / ε_j)`; `χ₀ = 1`.  The test function of a label is `χ_n(Ω_n)`
+(`labelTest`), and the step to the order `n + 1` keeps `χ_n(Ω_n \ Ω^∼_{n+1})`. -/
+def regionTest (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size)) (V : GField G (C.cellNum j)) :
+    ℝ :=
+  if j = 0 then 1 else H.cubeTest.testProduct j hj H.κs (H.ε j) X V
 
 @[simp]
-theorem labelTest_of_ord_zero (ℓ : Label C 0) (V : GField G (C.cellNum 0)) :
-    H.labelTest ℓ V = 1 :=
-  ite_eq_left rfl
+theorem regionTest_zero (hj : 0 ≤ C.k) (X : Finset (Site C.size)) (V : GField G (C.cellNum 0)) :
+    H.regionTest 0 hj X V = 1 :=
+  by simp [regionTest]
 
-theorem labelTest_of_ne_zero {n : ℕ} (hn : n ≠ 0) (ℓ : Label C n) (V : GField G (C.cellNum n)) :
-    H.labelTest ℓ V = H.cubeTest.testProduct n ℓ.ord_le H.κs (H.ε n) (ℓ.Ω n) V :=
-  ite_eq_right hn
+theorem regionTest_of_ne_zero {j : ℕ} (hj0 : j ≠ 0) (hj : j ≤ C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) :
+    H.regionTest j hj X V = H.cubeTest.testProduct j hj H.κs (H.ε j) X V :=
+  by simp [regionTest, hj0]
 
-/-- The test function of a label takes its values in `[0, 1]`. -/
-theorem labelTest_mem_Icc {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) :
-    H.labelTest ℓ V ∈ Set.Icc (0 : ℝ) 1 := by
-  unfold labelTest
+/-- The test function of a set of sites takes its values in `[0, 1]`. -/
+theorem regionTest_mem_Icc (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) : H.regionTest j hj X V ∈ Set.Icc (0 : ℝ) 1 := by
+  unfold regionTest
   split_ifs
   · simp
   · exact CubeTestParams.testProduct_mem_Icc ..
 
-/-- The test function of a label is a Borel function of the field, for `κ_s > 0`. -/
-theorem measurable_labelTest (hκ : 0 < H.κs) {n : ℕ} (ℓ : Label C n) :
-    Measurable (H.labelTest ℓ) := by
-  unfold labelTest
+/-- The test function of a set of sites is a Borel function of the field, for `κ_s > 0`. -/
+theorem measurable_regionTest (hκ : 0 < H.κs) (j : ℕ) (hj : j ≤ C.k)
+    (X : Finset (Site C.size)) : Measurable (H.regionTest j hj X) := by
+  unfold regionTest
   split_ifs
   · exact measurable_const
   · exact CubeTestParams.measurable_testProduct _ _ _ hκ _ _
+
+/-- **The test function `χ_n(Ω_n)` of a label** at a gauge field `V_n` of `T^{(n)}` (Core,
+`eq:density`, `def:soft-test`): the product over the cubes `□` of `𝗌_n` in `Ω_n` of
+`χ̄(f_□(V_n) / ε_n)`; `χ₀ = 1`.  It is `regionTest` at the domain `Ω_n` of the label. -/
+def labelTest {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) : ℝ :=
+  H.regionTest n ℓ.ord_le (ℓ.Ω n) V
+
+@[simp]
+theorem labelTest_of_ord_zero (ℓ : Label C 0) (V : GField G (C.cellNum 0)) :
+    H.labelTest ℓ V = 1 :=
+  H.regionTest_zero ..
+
+theorem labelTest_of_ne_zero {n : ℕ} (hn : n ≠ 0) (ℓ : Label C n) (V : GField G (C.cellNum n)) :
+    H.labelTest ℓ V = H.cubeTest.testProduct n ℓ.ord_le H.κs (H.ε n) (ℓ.Ω n) V :=
+  H.regionTest_of_ne_zero hn ..
+
+/-- The test function of a label takes its values in `[0, 1]`. -/
+theorem labelTest_mem_Icc {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) :
+    H.labelTest ℓ V ∈ Set.Icc (0 : ℝ) 1 :=
+  H.regionTest_mem_Icc ..
+
+/-- The test function of a label is a Borel function of the field, for `κ_s > 0`. -/
+theorem measurable_labelTest (hκ : 0 < H.κs) {n : ℕ} (ℓ : Label C n) :
+    Measurable (H.labelTest ℓ) :=
+  H.measurable_regionTest hκ ..
 
 /-- **The plaquette tests of a step** (Core, `def:step-regions`(i)): the product over the cubes
 `□'` of `𝗌_{n+1}` in `X` of `χ̄(f_{□'}(V_{n+1}) / ε_{n+1})` at the average `V_{n+1} = M(V_n)`. -/

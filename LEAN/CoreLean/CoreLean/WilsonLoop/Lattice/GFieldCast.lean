@@ -67,6 +67,13 @@ theorem cast_one (h : n = n') : (1 : GField G n).cast h = 1 := by
   subst h
   rfl
 
+/-- The transported gauge field at the transported site is the gauge field at the site. -/
+@[simp]
+theorem cast_apply_cast (h : n = n') (V : GField G n) (μ : Fin 4) (x : Site n) :
+    V.cast h μ (x.cast h) = V μ x := by
+  subst h
+  rfl
+
 /-- The value of a transported field at a site is the value of the field at the transported
 site. -/
 theorem cast_apply [NeZero n] (h : n = n') (V : GField G n) (μ : Fin 4) (x : Site n') :
