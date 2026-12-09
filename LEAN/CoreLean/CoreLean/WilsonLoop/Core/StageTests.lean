@@ -144,10 +144,11 @@ variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : OperationParams)
 
 /-- **The transformation `ũ` of `T^{(0)}`** (Core, `lem:stage-invariance`) of `u ∈ 𝒢_j`:
 `ũ(x) = u(x_j)` for `x` in the block `B^j(x_j)` of a point `x_j ∈ 𝖯'_j`, and `id` elsewhere; it is
-`cellGauge` of the extension of `u` by `id` (`Scales.extendOne`). -/
+the function constant on the cells of `T^{(j)}` (`CubeGrid.blockConst`) with the values of the
+extension of `u` by `id` (`Scales.extendOne`). -/
 def stageBlockGauge (j : ℕ) (hj : j < n) (u : ℓ.stageGaugeSites P X j hj → G.carrier) :
     Site C.size → G.carrier :=
-  cellGauge C j (hj.trans_le ℓ.ord_le).le
+  (C.cells j (hj.trans_le ℓ.ord_le).le).blockConst
     (C.extendOne j (hj.trans_le ℓ.ord_le) (ℓ.stageGaugePoints P X j hj) u)
 
 /-- **The action of `u ∈ 𝒢_j` on data** (Core, `lem:stage-invariance`): the gauge transform
@@ -200,11 +201,8 @@ omit [CompactSpace G.carrier] in
 theorem stageBlockGauge_centre {j : ℕ} {hj : j < n} (u : ℓ.stageGaugeSites P X j hj → G.carrier)
     (y : Site (C.cellNum j)) :
     ℓ.stageBlockGauge P X j hj u ((C.cells j (hj.trans_le ℓ.ord_le).le).centre y) =
-      C.extendOne j (hj.trans_le ℓ.ord_le) (ℓ.stageGaugePoints P X j hj) u y := by
-  change C.extendOne j (hj.trans_le ℓ.ord_le) (ℓ.stageGaugePoints P X j hj) u
-    ((C.cells j (hj.trans_le ℓ.ord_le).le).cubeOf
-      ((C.cells j (hj.trans_le ℓ.ord_le).le).centre y)) = _
-  exact congrArg _ (CubeGrid.cubeOf_centre (g := C.cells j (hj.trans_le ℓ.ord_le).le) y)
+      C.extendOne j (hj.trans_le ℓ.ord_le) (ℓ.stageGaugePoints P X j hj) u y :=
+  CubeGrid.blockConst_centre ..
 
 omit [CompactSpace G.carrier] in
 /-- `ũ` is `id` at the centres of the cells of `T^{(i)}`, `i > j`: they are centres of blocks of
@@ -212,36 +210,28 @@ order one of `T^{(j)}`, where `u` is `id` (`Scales.extendOne_centreChild`). -/
 theorem stageBlockGauge_centre_of_lt {j : ℕ} {hj : j < n}
     (u : ℓ.stageGaugeSites P X j hj → G.carrier) {i : ℕ} (hji : j < i) (hi : i ≤ C.k)
     (y : Site (C.cellNum i)) : ℓ.stageBlockGauge P X j hj u ((C.cells i hi).centre y) = 1 := by
-  have h := Scales.centre_cubeOf_centre (S := C.toScales) (hj.trans_le ℓ.ord_le) hi hji y
-  change C.extendOne j (hj.trans_le ℓ.ord_le) (ℓ.stageGaugePoints P X j hj) u
-    ((C.cells j (hj.trans_le ℓ.ord_le).le).cubeOf ((C.cells i hi).centre y)) = 1
-  rw [← h]
-  exact Scales.extendOne_centreChild u _
+  rw [← Scales.centre_cubeOf_centre (S := C.toScales) (hj.trans_le ℓ.ord_le) hi hji y]
+  exact (CubeGrid.blockConst_apply ..).trans (Scales.extendOne_centreChild u _)
 
 omit [CompactSpace G.carrier] in
 @[simp]
 theorem stageBlockGauge_one {j : ℕ} {hj : j < n} :
     ℓ.stageBlockGauge P X j hj (1 : ℓ.stageGaugeSites P X j hj → G.carrier) = 1 := by
-  funext x
-  simp only [stageBlockGauge, cellGauge, Scales.extendOne_one]
-  rfl
+  rw [stageBlockGauge, Scales.extendOne_one]
+  exact CubeGrid.blockConst_one _
 
 omit [CompactSpace G.carrier] in
 theorem stageBlockGauge_mul {j : ℕ} {hj : j < n} (u v : ℓ.stageGaugeSites P X j hj → G.carrier) :
     ℓ.stageBlockGauge P X j hj (u * v) =
       ℓ.stageBlockGauge P X j hj u * ℓ.stageBlockGauge P X j hj v := by
-  funext x
-  simp only [stageBlockGauge, cellGauge, Scales.extendOne_mul]
-  rfl
+  rw [stageBlockGauge, Scales.extendOne_mul]
+  exact CubeGrid.blockConst_mul _ _ _
 
 omit [CompactSpace G.carrier] in
 /-- `ũ` is a Borel function of `u`. -/
 theorem measurable_stageBlockGauge (j : ℕ) (hj : j < n) :
     Measurable (ℓ.stageBlockGauge (G := G) P X j hj) :=
-  Measurable.of_eval fun x ↦ by
-    have h := (measurable_pi_apply ((C.cells j (hj.trans_le ℓ.ord_le).le).cubeOf x)).comp
-      (Scales.measurable_extendOne (S := C.toScales) (α := G.carrier) (ℓ.stageGaugePoints P X j hj))
-    exact h
+  (CubeGrid.measurable_blockConst _).comp (Scales.measurable_extendOne _)
 
 omit [CompactSpace G.carrier] in
 /-- **On the scale `j` the action is `V_j ↦ V_j^u`.** -/

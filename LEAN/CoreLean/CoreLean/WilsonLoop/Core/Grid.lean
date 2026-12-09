@@ -49,6 +49,9 @@ at all scales are grids of this kind on the same fine lattice.
 * `CoreLean.WilsonLoop.CubeGrid.parent`, `CoreLean.WilsonLoop.CubeGrid.children`,
   `CoreLean.WilsonLoop.CubeGrid.refine`, `CoreLean.WilsonLoop.CubeGrid.cover`: the nesting of a
   grid in a coarser one.
+* `CoreLean.WilsonLoop.CubeGrid.blockConst`: the function `u ∘ cubeOf` constant on the cubes,
+  the block-constant lift `ũ` of a gauge transformation of a coarse lattice (Core, the proof of
+  `thm:step-identity`, `lem:stage-invariance`).
 
 ## Main results
 
@@ -72,6 +75,10 @@ at all scales are grids of this kind on the same fine lattice.
   direction `μ`.
 * `CoreLean.WilsonLoop.natCast_val_add_unit`: the transport of a site along an equality of sizes
   commutes with the steps.
+* `CoreLean.WilsonLoop.CubeGrid.blockConst_centre`,
+  `CoreLean.WilsonLoop.CubeGrid.blockConst_injective`,
+  `CoreLean.WilsonLoop.CubeGrid.blockConst_comp_parent`: a function constant on the cubes is
+  determined by its values at the centres, and on nested grids it is constant on the finer cubes.
 -/
 
 open Finset
@@ -715,6 +722,64 @@ theorem mem_pointsIn {c : CubeGrid n} {S : Finset (Site n)} {z : c.Idx} :
 theorem pointsIn_mono {c : CubeGrid n} {S S' : Finset (Site n)} (h : S ⊆ S') :
     c.pointsIn S ⊆ c.pointsIn S' :=
   fun _ hz ↦ mem_pointsIn.2 (h (mem_pointsIn.1 hz))
+
+/-! ### Functions constant on the cubes -/
+
+section BlockConst
+
+variable (g) {K : Type*}
+
+/-- **The function constant on the cubes of the grid** with the value `u(c)` on the cube `c`:
+`u ∘ cubeOf`, for values in any type.  For the grid of the cells of `T^{(j)}` and a gauge
+transformation `u` of `T^{(j)}` it is the block-constant lift `ũ` of `u` to `T^{(0)}`, which
+equals `u(y)` on the block `B^j(y)` (Core, the proof of `thm:step-identity`, the gauge fixing, and
+`lem:stage-invariance`), by which the straight extension is covariant
+(`CoreLean.WilsonLoop.gridExt_gauge`).  Upstream's `CoreLean.RetainedSmallField.blockConst` is
+the same notion for the determining blocks of a sequence of domains. -/
+def blockConst (u : g.Idx → K) : Site n → K := fun x ↦ u (g.cubeOf x)
+
+omit [NeZero n] in
+@[simp]
+theorem blockConst_apply (u : g.Idx → K) (x : Site n) : g.blockConst u x = u (g.cubeOf x) :=
+  rfl
+
+/-- At the centre of a cube the function constant on the cubes takes the value of the cube. -/
+@[simp]
+theorem blockConst_centre (u : g.Idx → K) (c : g.Idx) : g.blockConst u (g.centre c) = u c := by
+  rw [blockConst_apply, cubeOf_centre]
+
+omit [NeZero n] in
+@[simp]
+theorem blockConst_one [One K] : g.blockConst (1 : g.Idx → K) = 1 :=
+  rfl
+
+omit [NeZero n] in
+theorem blockConst_mul [Mul K] (u v : g.Idx → K) :
+    g.blockConst (u * v) = g.blockConst u * g.blockConst v :=
+  rfl
+
+omit [NeZero n] in
+theorem blockConst_inv [Inv K] (u : g.Idx → K) : g.blockConst u⁻¹ = (g.blockConst u)⁻¹ :=
+  rfl
+
+/-- A function constant on the cubes determines its values on the cubes. -/
+theorem blockConst_injective : Function.Injective (g.blockConst (K := K)) :=
+  fun u v h ↦ funext fun c ↦ by rw [← g.blockConst_centre u c, h, blockConst_centre]
+
+/-- **On nested grids**, a function constant on the cubes of the coarser grid `G` is constant on
+the cubes of `g`, with the value of the cube of `G` which contains them (`parent_cubeOf`). -/
+theorem blockConst_comp_parent {G : CubeGrid n} (h : g.side ∣ G.side) (u : G.Idx → K) :
+    g.blockConst (u ∘ parent g G) = G.blockConst u :=
+  funext fun x ↦ by rw [blockConst_apply, Function.comp_apply, parent_cubeOf h, blockConst_apply]
+
+/-- **On nested grids**, a function constant on the cubes of the coarser grid `G` takes at the
+centre of a cube of `g` the value of its parent (`cubeOf_centre_eq_parent`). -/
+@[simp]
+theorem blockConst_centre_of_dvd {G : CubeGrid n} (h : g.side ∣ G.side) (u : G.Idx → K)
+    (c : g.Idx) : G.blockConst u (g.centre c) = u (parent g G c) := by
+  rw [← g.blockConst_comp_parent h, blockConst_centre, Function.comp_apply]
+
+end BlockConst
 
 end CubeGrid
 

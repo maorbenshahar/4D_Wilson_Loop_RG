@@ -44,6 +44,9 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
   `GaugeGroup/Trace.lean`) and `TransportRule.axialCutoff_le_one`.
 * `CoreLean.WilsonLoop.Scales.ofFun_extendOne_mem_trivialOff`: `extendOne u` is a gauge
   transformation of the points of `𝖯'`.
+* `CoreLean.WilsonLoop.CubeGrid.measurable_blockConst`,
+  `CoreLean.WilsonLoop.CubeGrid.continuous_blockConst`: the block-constant lift `ũ` of a gauge
+  transformation is a Borel and a continuous function of it.
 
 ## Implementation notes
 
@@ -231,6 +234,20 @@ theorem ofFun_extendOne_mem_trivialOff {β : Type*} [Group β] (P : Finset (S.ce
   GaugeTransform.mem_trivialOff.2 fun _ hx ↦ extendOne_apply_of_notMem u hx
 
 end Scales
+
+namespace CubeGrid
+
+variable {n : ℕ} (g : CubeGrid n) {K : Type*}
+
+/-- The function constant on the cubes is a Borel function of its values on the cubes. -/
+theorem measurable_blockConst [MeasurableSpace K] : Measurable (g.blockConst (K := K)) :=
+  Measurable.of_eval fun x ↦ measurable_pi_apply (g.cubeOf x)
+
+/-- The function constant on the cubes is a continuous function of its values on the cubes. -/
+theorem continuous_blockConst [TopologicalSpace K] : Continuous (g.blockConst (K := K)) :=
+  continuous_pi fun x ↦ continuous_apply (g.cubeOf x)
+
+end CubeGrid
 
 /-! ### The gauge-fixing function -/
 

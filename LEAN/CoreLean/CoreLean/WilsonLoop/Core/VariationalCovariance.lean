@@ -20,8 +20,6 @@ problem of a cube.
   `CoreLean.WilsonLoop.Data.instMulActionGaugeTransform`.
 * `CoreLean.WilsonLoop.SupportField.gaugeEquiv`: the gauge transformation of the fields on a
   support, as a bijection.
-* `CoreLean.WilsonLoop.cellGauge`: the gauge transformation of the fine lattice induced by one
-  of `T^{(j)}`.
 
 ## Main results
 
@@ -30,8 +28,6 @@ problem of a cube.
 * `CoreLean.WilsonLoop.stepAverage_gauge_scaleSite`: the average from `T^{(j)}` to `T^{(j+1)}`
   is covariant under the gauge transformations of `T^{(j)}` (`lem:average`(iii));
   `CoreLean.WilsonLoop.stepAverage_gauge`: so under those of the fine lattice.
-* `CoreLean.WilsonLoop.straightExt_gauge`: `Q^{s*}_j(V^u) = (Q^{s*}_j V)^{ũ}`, `ũ(x) = u(y)` for
-  `x ∈ B^j(y)`.
 * `CoreLean.WilsonLoop.isRegularData_gauge_iff`, `CoreLean.WilsonLoop.gauge_mem_constraintSet_iff`,
   `CoreLean.WilsonLoop.isMinimal_gauge_iff`: `lem:problem-covariance` on a support, for the
   minimal fields.  The covariance of the critical fields (`CoreLean.WilsonLoop.IsCritical`,
@@ -40,10 +36,17 @@ problem of a cube.
   (`CoreLean.RetainedVariational.CriticalField.gauge_of_rows`, `retained_problem_covariance`);
   it is not treated here.
 * `CoreLean.WilsonLoop.cubeData_gauge`, `CoreLean.WilsonLoop.mk_gauge_mem_cubeGraph_iff`: the data
-  and the graph of the problem of a cube are covariant.
+  and the graph of the problem of a cube are covariant under the gauge transformations `u` of
+  `T^{(j)}`, the fine lattice being transformed by `ũ(x) = u(y)` for `x ∈ B^j(y)`
+  (`CubeGrid.blockConst`; the covariance of the straight extension is
+  `CoreLean.WilsonLoop.straightExt_gauge` in `Core/StraightAverages.lean`).
 * `CoreLean.WilsonLoop.cubeTest_gauge`: **the plaquette test is gauge invariant**,
-  `f_□(V_j^u) = f_□(V_j)`, for a connected group (the hypothesis of
-  `CoreLean.WilsonLoop.gauge_mem_regularFields`, the remark after `def:regular-fields`).
+  `f_□(V_j^u) = f_□(V_j)` for every gauge transformation `u` of `T^{(j)}`, for a connected group
+  (the hypothesis of `CoreLean.WilsonLoop.gauge_mem_regularFields`, the remark after
+  `def:regular-fields`); `CoreLean.WilsonLoop.cubeTestProduct_gauge`,
+  `CoreLean.WilsonLoop.CubeTestParams.test_gauge`, `.testProduct_gauge`: so are the test
+  functions `χ_j(X)`, and `CoreLean.WilsonLoop.CubeTestParams.testProduct_stepAverage_gauge`:
+  the tests of the average `M(V_j)` (the plaquette tests of a step).
 
 ## Implementation notes
 
@@ -56,8 +59,11 @@ of the problem to that layer.
 
 ## References
 
-* Core, `lem:average`(iii), `lem:problem-covariance`, `def:cube-minimiser`.
+* Core, `lem:average`(iii), `lem:problem-covariance`, `def:cube-minimiser`, and the proof of
+  `thm:step-identity` (the gauge fixing: the invariance of `χ_n(Ω_n)`).
 -/
+
+open scoped ENNReal
 
 noncomputable section
 
@@ -68,33 +74,6 @@ variable {N : ℕ}
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace WilsonLoop
-
-/-! ### The straight extension and the data -/
-
-section StraightExt
-
-variable {G : GaugeGroup N} (S : Scales)
-
-/-- **The straight extension is gauge covariant**: `Q^{s*}_j(V^u) = (Q^{s*}_j V)^{ũ}` with
-`ũ(x) = u(y)` for `x ∈ B^j(y)` (Core, `def:cube-minimiser`(i)). -/
-theorem straightExt_gauge (j : ℕ) (hj : j ≤ S.k) (V : GField G (S.cellNum j))
-    (u : Site (S.cellNum j) → G.carrier) :
-    straightExt S j hj (V.gauge u) =
-      (straightExt S j hj V).gauge fun x ↦ u ((S.cells j hj).cubeOf x) := by
-  funext μ x
-  by_cases h : (S.cells j hj).cubeOf x = (S.cells j hj).cubeOf (x + unit _ μ)
-  · simp [GField.gauge, straightExt_of_eq S _ h, ← h]
-  · have h' : (S.cells j hj).cubeOf (x + unit _ μ) = (S.cells j hj).cubeOf x + unit _ μ :=
-      ((S.cells j hj).cubeOf_add_unit x μ).resolve_left (Ne.symm h)
-    calc straightExt S j hj (V.gauge u) μ x
-        = u ((S.cells j hj).cubeOf x) * V μ ((S.cells j hj).cubeOf x) *
-            (u ((S.cells j hj).cubeOf x + unit (S.cells j hj).num μ))⁻¹ :=
-          straightExt_of_ne S _ h
-      _ = u ((S.cells j hj).cubeOf x) * straightExt S j hj V μ x *
-            (u ((S.cells j hj).cubeOf (x + unit _ μ)))⁻¹ := by
-          rw [straightExt_of_ne S _ h, h']
-
-end StraightExt
 
 /-- The centre of the cell of `T^{(i)}` of the image `L y` of a site of `T^{(i+1)}` is the centre
 of the cell of `y`. -/
@@ -335,23 +314,21 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (C : CubeSystem)
   (hr : G.IsLogRadius r) (eMc M₁ : ℕ) (heMc : eMc ≤ C.mT) (j : ℕ) (hj : j ≤ C.k)
   (c : (C.s j hj).Idx) (hG : G.LieInput) (a₀v a₁v : ℝ)
 
-/-- The gauge transformation of the fine lattice induced by a gauge transformation `u` of
-`T^{(j)}`: `ũ(x) = u(y)` for `x ∈ B^j(y)`. -/
-def cellGauge (u : Site (C.cellNum j) → G.carrier) : Site C.size → G.carrier :=
-  fun x ↦ u ((C.cells j hj).cubeOf x)
-
 /-- **The data of a cube are gauge covariant**: `V_□(V_j^u) = V_□(V_j)^{ũ}`, the gauge
 transformation acting on `T^{(i)}` by its values at the centres of the cells
-(`lem:average`(iii) and the covariance of the straight extension). -/
+(`lem:average`(iii) and the covariance of the straight extension, `straightExt_gauge`), where
+`ũ = (C.cells j hj).blockConst u` equals `u(y)` on the block `B^j(y)` (Core, the proof of
+`thm:step-identity`, the gauge fixing). -/
 theorem cubeData_gauge (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
-    cubeData C hr j hj (V.gauge u) = (cubeData C hr j hj V).gauge (cellGauge C j hj u) := by
+    cubeData C hr j hj (V.gauge u) =
+      (cubeData C hr j hj V).gauge ((C.cells j hj).blockConst u) := by
   funext i
   by_cases hi : i ≤ C.k
   · rw [Data.gauge_apply_of_le _ _ hi]
     simp only [cubeData, hi, ↓reduceDIte]
     rw [straightExt_gauge, fieldAverage_gauge]
-    rfl
   · simp [cubeData, Data.gauge, hi]
+
 /-- The regularity of the data of a cube is gauge invariant. -/
 theorem isRegularCubeData_gauge_iff (V : GField G (C.cellNum j))
     (u : Site (C.cellNum j) → G.carrier) :
@@ -365,7 +342,7 @@ graph of the problem onto itself. -/
 theorem mk_gauge_mem_cubeGraph_iff [NeZero N] (hconn : IsConnected (G.carrier : Set GLN))
     (α : ℝ) (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier)
     (U : SupportField G (cubeSupport C j hj c 4)) :
-    (V.gauge u, U.gauge (cellGauge C j hj u)) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α ↔
+    (V.gauge u, U.gauge ((C.cells j hj).blockConst u)) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α ↔
       (V, U) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α := by
   simp only [cubeGraph, cubeConstraintSet, Set.mem_ofPred_eq, Set.mem_inter_iff]
   rw [cubeData_gauge,
@@ -373,7 +350,15 @@ theorem mk_gauge_mem_cubeGraph_iff [NeZero N] (hconn : IsConnected (G.carrier : 
 
 /-- **The plaquette test is gauge invariant**: `f_□(V_j^u) = f_□(V_j)` for every gauge
 transformation `u` of `T^{(j)}` (Core, `def:cube-minimiser`(ii) with `lem:problem-covariance`;
-the Core uses this when it calls `f_□` a function of the gauge orbit of `V_j`). -/
+the proof of `thm:step-identity`, the gauge fixing, where the Core states it for the group `𝒰`
+of the transformations in the blocks).  The data of the cube are transformed by `ũ`
+(`cubeData_gauge`), so `U ↦ U^{ũ}` maps the problem at `V_j` onto the problem at `V_j^u`
+(`mk_gauge_mem_cubeGraph_iff`) and preserves the action and `φ` (`cubeTestValue_gauge`).  The
+Core also uses the uniqueness of the minimiser of `thm:minimiser` up to `𝒢_𝐁`; the test here is
+the supremum of `φ` over all the minimisers, and the covariance of the problem suffices
+(`SetRel.fiberArgminSupOrTop_eq_of_equiv`).  The group is connected, as in the Core
+(`sec:group`); the hypothesis enters only through the invariance of the regular fields
+(`gauge_mem_regularFields`). -/
 theorem cubeTest_gauge [NeZero N] (hconn : IsConnected (G.carrier : Set GLN))
     (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
     cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v (V.gauge u) =
@@ -382,13 +367,55 @@ theorem cubeTest_gauge [NeZero N] (hconn : IsConnected (G.carrier : Set GLN))
   by_cases h : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V
   · rw [cubeTest_of_isRegularCubeData h, cubeTest_of_isRegularCubeData (hiff.2 h)]
     exact SetRel.fiberArgminSupOrTop_eq_of_equiv
-      (SupportField.gaugeEquiv _ (cellGauge C j hj u))
+      (SupportField.gaugeEquiv _ ((C.cells j hj).blockConst u))
       (mk_gauge_mem_cubeGraph_iff C hr eMc M₁ heMc j hj c hG hconn a₀v V u)
       (fun U ↦ by simp only [SupportField.gaugeEquiv, Equiv.coe_fn_mk, SupportField.action_gauge])
       (fun U ↦ cubeTestValue_gauge C j hj c U _)
   · rw [cubeTest_of_not_isRegularCubeData h, cubeTest_of_not_isRegularCubeData (mt hiff.1 h)]
 
+/-- **The test function `χ_j(X)` is gauge invariant**: `χ_j(X)(V_j^u) = χ_j(X)(V_j)` for every
+gauge transformation `u` of `T^{(j)}`, each of its factors being so (`cubeTest_gauge`). -/
+theorem cubeTestProduct_gauge [NeZero N] (hconn : IsConnected (G.carrier : Set GLN)) (κ : ℝ)
+    (t : ℝ≥0∞) (X : Finset (Site C.size)) (V : GField G (C.cellNum j))
+    (u : Site (C.cellNum j) → G.carrier) :
+    cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X (V.gauge u) =
+      cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X V := by
+  simp only [cubeTestProduct, cubeTest_gauge (hconn := hconn)]
+
 end CubeTest
+
+namespace CubeTestParams
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
+  (P : CubeTestParams C G)
+
+/-- **The plaquette test is gauge invariant** (`cubeTest_gauge`) at the numbers `P`. -/
+theorem test_gauge (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ) (hj : j ≤ C.k)
+    (c : (C.s j hj).Idx) (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
+    P.test j hj c (V.gauge u) = P.test j hj c V :=
+  cubeTest_gauge (hconn := hconn) ..
+
+/-- **The test function `χ_j(X)` is gauge invariant** (`cubeTestProduct_gauge`) at the numbers
+`P`. -/
+theorem testProduct_gauge (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ) (hj : j ≤ C.k)
+    (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size)) (V : GField G (C.cellNum j))
+    (u : Site (C.cellNum j) → G.carrier) :
+    P.testProduct j hj κ t X (V.gauge u) = P.testProduct j hj κ t X V :=
+  cubeTestProduct_gauge (hconn := hconn) ..
+
+/-- **The test function `χ_{j+1}(X)` at the average is gauge invariant**:
+`χ_{j+1}(X)(M(V_j^u)) = χ_{j+1}(X)(M(V_j))` for every gauge transformation `u` of `T^{(j)}`, since
+`M(V_j^u) = M(V_j)^{u ∘ L}` (`lem:average`(iii), `stepAverage_gauge_scaleSite`).  In particular
+the plaquette tests of a step are invariant under the gauge fixing of the step (Core, the proof
+of `thm:step-identity`), with no condition on `u`. -/
+theorem testProduct_stepAverage_gauge (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ)
+    (hj : j + 1 ≤ C.k) (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size)) (V : GField G (C.cellNum j))
+    (u : Site (C.cellNum j) → G.carrier) :
+    P.testProduct (j + 1) hj κ t X (stepAverage C.toScales P.hr j hj (V.gauge u)) =
+      P.testProduct (j + 1) hj κ t X (stepAverage C.toScales P.hr j hj V) := by
+  rw [stepAverage_gauge_scaleSite, P.testProduct_gauge hconn]
+
+end CubeTestParams
 
 end WilsonLoop
 
