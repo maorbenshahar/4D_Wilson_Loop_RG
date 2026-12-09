@@ -47,6 +47,8 @@ bounded, so that the integral converges.
   their bonds.
 * `CoreLean.WilsonLoop.FluctuationData.IsData`: the conditions (i)–(iii) of `def:fluctuation-data`
   with the constants `(κ, E₀, ε_V)`, the threshold `t` and the parameters `𝓛`.
+* `FluctuationData.comapMarks`, `FluctuationData.restrictMarks`: the data with the marked
+  factors of a sub-family only (`lem:fluctuation-identity`); `IsData.comapMarks`.
 * `CoreLean.WilsonLoop.FluctuationData.integrand`, `FluctuationData.integral`: the integrand and
   the fluctuation integral `𝖨(λ)` of `eq:data-integral`.
 
@@ -325,6 +327,50 @@ theorem IsData.norm_prod_cutoff_le_one (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (
   exact (hD.prod_cutoff_mem_Icc s A).2
 
 end IsData
+
+/-! ### Sub-families of the marked factors -/
+
+section Marks
+
+variable {𝔊' : Type*}
+
+/-- **The data with the marked factors `𝒳_{f G'}`, `G' ∈ 𝔊'`** (Core, `lem:fluctuation-identity`:
+the data with the marked factors of a subset `𝔊' ⊆ 𝔊` only, here along any map `f : 𝔊' → 𝔊`).
+The cut-offs and the potentials are those of `D`. -/
+@[simps]
+def comapMarks (f : 𝔊' → 𝔊) : FluctuationData T F P ι 𝔊' (fun x ↦ E (f x)) where
+  cutoff := D.cutoff
+  potential := D.potential
+  markedBonds x := D.markedBonds (f x)
+  marked x := D.marked (f x)
+
+/-- The data with the marked factors of a subset `𝔊'` of the marks only. -/
+abbrev restrictMarks (𝔊' : Set 𝔊) : FluctuationData T F P ι 𝔊' (fun x ↦ E x) :=
+  D.comapMarks Subtype.val
+
+variable {D} [AddCommGroup F] [Module ℝ F] [NormedAddCommGroup P] [NormedSpace ℂ P]
+  [MeasurableSpace F] [∀ G, MeasurableSpace (E G)]
+
+/-- **Data with fewer marked factors are data** (`def:fluctuation-data`): the conditions on the
+marked factors are conditions on each of them. -/
+theorem IsData.comapMarks {Y : DomainGeometry T ι} {ν : Seminorm ℝ F} {𝓛 : Set P}
+    {κ E₀ εV t : ℝ} (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (f : 𝔊' → 𝔊) :
+    (D.comapMarks f).IsData Y ν 𝓛 κ E₀ εV t where
+  εV_nonneg := hD.εV_nonneg
+  measurable_cutoff := hD.measurable_cutoff
+  cutoff_mem_Icc := hD.cutoff_mem_Icc
+  cutoff_eq_one := hD.cutoff_eq_one
+  cutoff_eq_zero := hD.cutoff_eq_zero
+  measurable_potential := hD.measurable_potential
+  potential_congr := hD.potential_congr
+  differentiableOn_potential := hD.differentiableOn_potential
+  potential_decomposition := hD.potential_decomposition
+  measurable_marked x := hD.measurable_marked (f x)
+  marked_congr x := hD.marked_congr (f x)
+  differentiableOn_marked x := hD.differentiableOn_marked (f x)
+  bounded_marked x := hD.bounded_marked (f x)
+
+end Marks
 
 /-! ### The product of the marked factors -/
 

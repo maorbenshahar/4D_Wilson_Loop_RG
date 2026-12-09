@@ -27,6 +27,10 @@ supplies their cubes.
   `Y₀(𝐃)`, the bonds of `S` with an end outside `Y₀(𝐃)`, and `Z₀(𝐃, P)`.
 * `CoreLean.WilsonLoop.CubeGrid.activityCentre`: `Z'₀`, the smallest union of cubes of
   `π_{n+1}` which contains `Z₀^{∼3}` (`Z₀^{∼3}` itself is `Cubes.enlargeIter 3 Z₀`).
+* `FluctuationGeometry.comapMarks`, `FluctuationGeometry.restrictMarks`: the geometry with the
+  marks of a sub-family only (`lem:fluctuation-identity`).
+* `FluctuationGeometry.markedCover`: the set `D_G` on the coarser grid `π_{n+1}`, the cubes which
+  contain a cube of `D_G`.
 * `CoreLean.WilsonLoop.Scales.fluctuationGeometry`: the geometry on a set of bonds of the lattice
   `T^{(j)}` and a grid of cubes of the fine lattice, the cubes of a bond being those of its ends
   (`Scales.endCubes`).
@@ -40,6 +44,7 @@ supplies their cubes.
   `Scales.biUnion_endCubes_fluctuationGeometry`: the cubes of the ends of a set of bonds are
   `Scales.endCubes`; `Scales.isProper_fluctuationGeometry`.
 * `FluctuationGeometry.markedUnion_subset_pairUnion`: every set `Z₀(𝐃, P)` contains `D^#`.
+* `CubeGrid.activityCentre_union`: `(Z₀ ∪ Z₀')' = Z'₀ ∪ (Z₀')'`.
 
 ## Implementation notes
 
@@ -289,6 +294,37 @@ end Fintype
 
 end Unions
 
+/-! ### Sub-families of the marks -/
+
+section Marks
+
+variable {𝔊' : Type*}
+
+/-- **The geometry with the marks `f G'`, `G' ∈ 𝔊'`** (Core, `lem:fluctuation-identity`: the data
+with the marked factors of a subset `𝔊' ⊆ 𝔊` only, here along any map `f : 𝔊' → 𝔊`). -/
+@[simps]
+def comapMarks (f : 𝔊' → 𝔊) : FluctuationGeometry T ι 𝔊' Q :=
+  { K with markedCubes := K.markedCubes ∘ f }
+
+/-- The geometry with the marks of a subset `𝔊'` of the marks only. -/
+abbrev restrictMarks (𝔊' : Set 𝔊) : FluctuationGeometry T ι 𝔊' Q :=
+  K.comapMarks Subtype.val
+
+variable {K}
+
+/-- `D^#(𝔊'')` of the geometry with the marks `f G'` is `D^#(f 𝔊'')`. -/
+@[simp]
+theorem markedUnion_comapMarks [DecidableEq Q] [DecidableEq 𝔊] (f : 𝔊' → 𝔊) (s : Finset 𝔊') :
+    (K.comapMarks f).markedUnion s = K.markedUnion (s.image f) := by
+  ext
+  simp
+
+/-- A geometry with fewer marks is proper if the geometry is. -/
+theorem IsProper.comapMarks (hK : K.IsProper) (f : 𝔊' → 𝔊) : (K.comapMarks f).IsProper :=
+  ⟨hK.domainCubes_nonempty, fun x ↦ hK.markedCubes_nonempty (f x), hK.endCubes_nonempty⟩
+
+end Marks
+
 end FluctuationGeometry
 
 /-! ### The centre `Z'₀` of the parameters -/
@@ -333,7 +369,53 @@ theorem activityCentre_mono {Z₀ Z₀' : Finset g.Idx} (h : Z₀ ⊆ Z₀') :
     activityCentre g G Z₀ ⊆ activityCentre g G Z₀' :=
   cover_mono (Cubes.enlargeIter_mono h 3)
 
+omit [NeZero n] in
+/-- The cover of a union is the union of the covers. -/
+theorem cover_union (Y Y' : Finset g.Idx) : cover g G (Y ∪ Y') = cover g G Y ∪ cover g G Y' :=
+  image_union _ _
+
+/-- **`(Z₀ ∪ Z₀')' = Z'₀ ∪ (Z₀')'`** (Core, the proof of `lem:fluctuation-identity`(iii):
+"`Z'₀ = ⋃ᵢ (Zⁱ₀)'`"). -/
+theorem activityCentre_union (Z₀ Z₀' : Finset g.Idx) :
+    activityCentre g G (Z₀ ∪ Z₀') = activityCentre g G Z₀ ∪ activityCentre g G Z₀' := by
+  rw [activityCentre, Cubes.enlargeIter_union, cover_union, activityCentre, activityCentre]
+
 end CubeGrid
+
+/-! ### The marked sets on the coarser grid -/
+
+namespace FluctuationGeometry
+
+variable {T ι 𝔊 : Type*} {n : ℕ} (g G : CubeGrid n) (K : FluctuationGeometry T ι 𝔊 g.Idx)
+
+/-- **The set `D_G` on the coarser grid** (Core, `lem:fluctuation-identity`): the cubes of the
+grid `G` (the Core's `π_{n+1}`) which contain a cube of the set `D_G` of cubes of `g` (`π_n`),
+when the side of `g` divides that of `G` (`CubeGrid.parent_cubeOf`).  A union of cubes of `G`
+contains a cube of `D_G` iff it meets this set, and contains `D_G` iff it contains this set
+(`markedCover_subset_iff`); the linked classes of the Core are
+`Cubes.linkedClasses (K.markedCover g G)` (`Core/LinkedClasses.lean`). -/
+def markedCover (x : 𝔊) : Finset G.Idx :=
+  CubeGrid.cover g G (K.markedCubes x)
+
+variable {g G K}
+
+/-- The cubes of `G` in `D_G` on the coarser grid are the parents of the cubes of `D_G`. -/
+theorem mem_markedCover {x : 𝔊} {c : G.Idx} :
+    c ∈ K.markedCover g G x ↔ ∃ c' ∈ K.markedCubes x, CubeGrid.parent g G c' = c :=
+  CubeGrid.mem_cover
+
+/-- A union of cubes of `G` contains `D_G` iff it contains the cubes of `G` which contain a cube of
+`D_G`. -/
+theorem markedCover_subset_iff [NeZero n] {x : 𝔊} {Z : Finset G.Idx} :
+    K.markedCover g G x ⊆ Z ↔ K.markedCubes x ⊆ CubeGrid.refine g G Z :=
+  CubeGrid.cover_subset_iff
+
+/-- The marked sets of a proper geometry are nonempty on the coarser grid. -/
+theorem IsProper.markedCover_nonempty (hK : K.IsProper) (x : 𝔊) :
+    (K.markedCover g G x).Nonempty :=
+  (hK.markedCubes_nonempty x).image _
+
+end FluctuationGeometry
 
 /-! ### The geometry of a grid -/
 

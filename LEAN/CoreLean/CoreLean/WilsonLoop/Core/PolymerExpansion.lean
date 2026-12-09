@@ -1,6 +1,7 @@
 import CoreLean.ClusterGrid
 import CoreLean.ClusterSequences
 import CoreLean.WilsonLoop.Core.LinearSize
+import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
@@ -31,7 +32,9 @@ as in `Cubes.IsConn`; two polymers are compatible if they are not `≁`.  The tr
 * `CoreLean.WilsonLoop.Cubes.polymerSum P H`: the polymer sum `Ξ` of `eq:polymer-sum` of the
   activities `H` on a finite set `P` of polymers, upstream's `CoreLean.Cluster.Xi`: the sum over
   the pairwise compatible subsets of `P` of the products of the activities, which is the Core's
-  sum over sequences (`Cubes.polymerSum_eq_sum_sequences`).
+  sum over sequences (`Cubes.polymerSum_eq_sum_sequences`), and the sum over the subsets of `P`
+  which are families of components in the graph of the walls
+  (`Cubes.polymerSum_eq_sum_isComponentFamily`).
 * `CoreLean.WilsonLoop.Cubes.polymerLog P H X`: the term `𝖤(X)` of `eq:polymer-logarithm`,
   upstream's `CoreLean.TreeGraph.EX`: `Σ_{m ≥ 1} (1/m!) Σ_{⋃ Z_i = X} ρ^T(Z_1, …, Z_m) Π H(Z_i)`.
 
@@ -117,6 +120,52 @@ theorem differentiableOn_polymer_log (hrefl : ∀ a, inc a a) (hsymm : ∀ a b, 
 
 end CoreLean.TreeGraph
 
+/-! ### The polymer sum over a set of polymers given by an embedding -/
+
+namespace CoreLean.Cluster
+
+variable {Q β : Type*} (e : Q ↪ β) (inc : β → β → Prop)
+
+/-- **Compatibility along an embedding**: a set of polymers of `Q` is compatible for the
+incompatibility of `β` read through `e` iff its image is. -/
+theorem compat_map_iff (S : Finset Q) :
+    Compat (fun a b ↦ inc (e a) (e b)) S ↔ Compat inc (S.map e) := by
+  refine ⟨fun h ↦ ?_, fun h a ha b hb hne ↦ h _ (mem_map_of_mem e ha) _ (mem_map_of_mem e hb)
+    (e.injective.ne hne)⟩
+  rintro _ ha' _ hb' hne
+  obtain ⟨a, ha, rfl⟩ := mem_map.1 ha'
+  obtain ⟨b, hb, rfl⟩ := mem_map.1 hb'
+  exact h a ha b hb fun h ↦ hne (h ▸ rfl)
+
+/-- **The polymer sum on the image of an embedding** is the sum over the compatible subsets of the
+image: `Ξ` of the polymers of `Q`, with the incompatibility and the activities of `β` read through
+`e`, is `Σ_{S ⊆ e(Q) compatible} Π_{x ∈ S} z(x)`.  For a subtype of a set `P` of polymers this is
+the sum over the compatible subsets of `P`. -/
+theorem Xi_univ_map [Fintype Q] [DecidablePred (Compat inc)] (z : β → ℂ) :
+    Xi (fun a b ↦ inc (e a) (e b)) univ (fun a ↦ z (e a)) =
+      ∑ S ∈ (univ.map e).powerset with Compat inc S, ∏ x ∈ S, z x := by
+  classical
+  -- a subset of the image is the image of its preimage
+  have hmap : ∀ S ⊆ univ.map e, ({a | e a ∈ S} : Finset Q).map e = S := fun S hS ↦ by
+    ext x
+    simp only [mem_map, mem_filter, mem_univ, true_and]
+    exact ⟨fun ⟨a, ha, hx⟩ ↦ hx ▸ ha, fun hx ↦ by
+      obtain ⟨a, -, rfl⟩ := mem_map.1 (hS hx); exact ⟨a, hx, rfl⟩⟩
+  unfold Xi
+  refine sum_nbij' (fun S ↦ S.map e) (fun S ↦ ({a | e a ∈ S} : Finset Q)) (fun S hS ↦ ?_)
+    (fun S hS ↦ ?_) (fun S _ ↦ ?_) (fun S hS ↦ ?_) fun S _ ↦ (prod_map S e z).symm
+  · rw [mem_filter, mem_powerset] at hS ⊢
+    exact ⟨map_subset_map.2 (subset_univ S), (compat_map_iff e inc S).1 hS.2⟩
+  · rw [mem_filter, mem_powerset] at hS ⊢
+    refine ⟨subset_univ _, (compat_map_iff e inc _).2 ?_⟩
+    rw [hmap S hS.1]
+    exact hS.2
+  · ext a
+    simp
+  · exact hmap S (mem_powerset.1 (mem_filter.1 hS).1)
+
+end CoreLean.Cluster
+
 namespace CoreLean.WilsonLoop
 
 open PolymerGrid TreeGraph
@@ -165,6 +214,37 @@ theorem polymerSum_eq_sum_sequences (P : Finset (Finset (Fin 4 → ZMod m))) (hP
     polymerSum P H = ∑ k ∈ range (Fintype.card P + 1),
       ((k.factorial : ℂ))⁻¹ * En (inc := incP P) H k :=
   Xi_eq_sequences (incP_refl_of_empty_notMem hP) (fun _ _ ↦ notSim_symm) H
+
+omit [NeZero m] in
+/-- **Two unions of cubes are compatible** (not `≁`, `def:polymers`) iff they are separated in the
+graph of the walls. -/
+theorem not_notSim_iff_separated {X Y : Finset (Fin 4 → ZMod m)} :
+    ¬NotSim X Y ↔ (wallGraph (ZMod m)).Separated X Y := by
+  simp only [NotSim, SimpleGraph.Separated, mem_coe, not_exists, not_and, not_or]
+
+omit [NeZero m] in
+/-- **A set of polymers is pairwise compatible** (`def:polymers`) iff it is a family of components
+in the graph of the walls. -/
+theorem compat_notSim_iff_isComponentFamily {S : Finset (Finset (Fin 4 → ZMod m))}
+    (hS : ∀ Z ∈ S, IsConn Z) :
+    Cluster.Compat NotSim S ↔ (wallGraph (ZMod m)).IsComponentFamily S :=
+  ⟨fun h ↦ ⟨hS, fun Z hZ Z' hZ' hne ↦ not_notSim_iff_separated.1 (h Z hZ Z' hZ' hne)⟩,
+    fun h _ hZ _ hZ' hne ↦ not_notSim_iff_separated.2 (h.2 hZ hZ' hne)⟩
+
+omit [NeZero m] in
+/-- **The polymer sum as a sum over families of components**: for a set `P` of polymers, `Ξ` is
+the sum over the subsets of `P` which are families of components in the graph of the walls
+(pairwise compatible) of the products of the activities. -/
+theorem polymerSum_eq_sum_isComponentFamily
+    [DecidablePred (wallGraph (ZMod m)).IsComponentFamily] (P : Finset (Finset (Fin 4 → ZMod m)))
+    (hP : ∀ Z ∈ P, IsConn Z) (H : Finset (Fin 4 → ZMod m) → ℂ) :
+    polymerSum P (fun Z ↦ H Z) =
+      ∑ S ∈ P.powerset with (wallGraph (ZMod m)).IsComponentFamily S, ∏ Z ∈ S, H Z := by
+  classical
+  refine (Cluster.Xi_univ_map (Function.Embedding.subtype (· ∈ P)) NotSim H).trans ?_
+  rw [univ_eq_attach, attach_map_val]
+  exact sum_congr (filter_congr fun S hS ↦ compat_notSim_iff_isComponentFamily
+    fun Z hZ ↦ hP Z (mem_powerset.1 hS hZ)) fun _ _ ↦ rfl
 
 omit [NeZero m] in
 open Classical in
