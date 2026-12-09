@@ -1,5 +1,6 @@
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import CoreLean.WilsonLoop.Core.ComplexGaussian
+import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 
 /-!
@@ -49,6 +50,12 @@ covariance `C = Γ⁻¹`, `C₁ = Γ₁₁⁻¹`, a linear map `T : E' → E` of
 * `ProbabilityTheory.complexGaussianTiltedIntegral_add_flip`: **a real source `Qa` is a
   translation of the integration variable**, `Ψ_Q[w + Qa; F] = Ψ_Q[w; F(· - a)]` (the step of the
   proof of `lem:data-mean`(ii)).
+* `ProbabilityTheory.complexGaussianTiltedIntegral_blockDiagonal_bilin`, `…_smul`: **the tilted
+  integral of a block-diagonal form factorises**, `Ψ_{Q₁ ⊕ Q₂}[w₁ ⊕ w₂; J(F₁, F₂)] =
+  J(Ψ_{Q₁}[w₁; F₁], Ψ_{Q₂}[w₂; F₂])` (the proof of `lem:fluctuation-identity`(iii));
+  `complexGaussianTiltedIntegral_map_equiv`,
+  `MeasureTheory.MeasurePreserving.complexGaussianTiltedIntegral_comp`: it is invariant under a
+  linear change of variables.
 
 ## Implementation notes
 
@@ -307,6 +314,107 @@ theorem complexGaussianTiltedIntegral_add_flip {Q : E →L[ℝ] E →L[ℝ] ℂ}
   ring
 
 end Tilted
+
+/-! ### Block-diagonal forms and linear changes of variables -/
+
+section BlockDiagonal
+
+variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
+  [MeasurableSpace E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [FiniteDimensional ℝ E₂]
+  [MeasurableSpace E₂] (μ₁ : Measure E₁) (μ₂ : Measure E₂) [SFinite μ₁] [SFinite μ₂]
+  {G₁ G₂ G : Type*} [NormedAddCommGroup G₁] [NormedSpace ℂ G₁] [NormedAddCommGroup G₂]
+  [NormedSpace ℂ G₂] [NormedAddCommGroup G] [NormedSpace ℂ G]
+
+omit [FiniteDimensional ℝ E₁] [MeasurableSpace E₁] [FiniteDimensional ℝ E₂]
+  [MeasurableSpace E₂] in
+/-- The tilt `e^{-(w₁ ⊕ w₂)(x)}` of a bilinear combination is the bilinear combination of the
+tilted factors. -/
+theorem cexp_neg_coprod_smul_bilin (J : G₁ →L[ℂ] G₂ →L[ℂ] G) (w₁ : E₁ →L[ℝ] ℂ)
+    (w₂ : E₂ →L[ℝ] ℂ) (x : E₁ × E₂) (a : G₁) (b : G₂) :
+    cexp (-(w₁.coprod w₂) x) • J a b = J (cexp (-w₁ x.1) • a) (cexp (-w₂ x.2) • b) := by
+  rw [map_smul, map_smul, smul_apply, smul_smul, ← Complex.exp_add, coprod_apply, neg_add,
+    add_comm]
+
+/-- **The tilted integral of a block-diagonal form factorises**, for a product of a scalar and a
+vector function: `Ψ_{Q₁ ⊕ Q₂}[w₁ ⊕ w₂; F₁ F₂] = Ψ_{Q₁}[w₁; F₁] Ψ_{Q₂}[w₂; F₂]` for `Q₁`, `Q₂` in
+`𝒬`.  No integrability hypothesis: both sides vanish when a factor is not integrable against its
+tilted density. -/
+theorem complexGaussianTiltedIntegral_blockDiagonal_smul {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ}
+    {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} (hQ₁ : Q₁ ∈ complexGaussianForms E₁)
+    (hQ₂ : Q₂ ∈ complexGaussianForms E₂) (w₁ : E₁ →L[ℝ] ℂ) (w₂ : E₂ →L[ℝ] ℂ) (F₁ : E₁ → ℂ)
+    (F₂ : E₂ → G) :
+    complexGaussianTiltedIntegral (μ₁.prod μ₂) (Q₁.blockDiagonal Q₂) (w₁.coprod w₂)
+        (fun x ↦ F₁ x.1 • F₂ x.2) =
+      complexGaussianTiltedIntegral μ₁ Q₁ w₁ F₁ • complexGaussianTiltedIntegral μ₂ Q₂ w₂ F₂ := by
+  have e : (fun x : E₁ × E₂ ↦ cexp (-(w₁.coprod w₂) x) • (F₁ x.1 • F₂ x.2)) =
+      fun x ↦ (cexp (-w₁ x.1) * F₁ x.1) • (cexp (-w₂ x.2) • F₂ x.2) :=
+    funext fun x ↦ cexp_neg_coprod_smul_bilin (lsmul ℂ ℂ) w₁ w₂ x _ _
+  rw [complexGaussianTiltedIntegral, e, complexGaussianIntegral_blockDiagonal_smul μ₁ μ₂ Q₁ Q₂
+    (fun y ↦ cexp (-w₁ y) * F₁ y) (fun y ↦ cexp (-w₂ y) • F₂ y),
+    complexInvForm_blockDiagonal hQ₁.1 hQ₁.2 hQ₂.1 hQ₂.2]
+  simp only [complexGaussianTiltedIntegral, smul_eq_mul, smul_smul, neg_add, add_div,
+    Complex.exp_add]
+  congr 1
+  ring
+
+variable [CompleteSpace G₁] [CompleteSpace G₂] [CompleteSpace G]
+
+/-- **The tilted integral of a block-diagonal form factorises** (the proof of the Core's
+`lem:fluctuation-identity`(iii): "`Q(s)` is the direct sum of the corresponding operators and
+`ν_{Q(s)}` the product of their measures"): for `Q₁`, `Q₂` in `𝒬`, functionals `w₁`, `w₂`, a
+continuous bilinear `J` and integrands integrable against the tilted densities,
+`Ψ_{Q₁ ⊕ Q₂}[w₁ ⊕ w₂; J(F₁, F₂)] = J(Ψ_{Q₁}[w₁; F₁], Ψ_{Q₂}[w₂; F₂])`. -/
+theorem complexGaussianTiltedIntegral_blockDiagonal_bilin (J : G₁ →L[ℂ] G₂ →L[ℂ] G)
+    {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ} {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} (hQ₁ : Q₁ ∈ complexGaussianForms E₁)
+    (hQ₂ : Q₂ ∈ complexGaussianForms E₂) (w₁ : E₁ →L[ℝ] ℂ) (w₂ : E₂ →L[ℝ] ℂ) {F₁ : E₁ → G₁}
+    {F₂ : E₂ → G₂} (hF₁ : Integrable (fun x ↦ cexp (-Q₁ x x / 2) • cexp (-w₁ x) • F₁ x) μ₁)
+    (hF₂ : Integrable (fun x ↦ cexp (-Q₂ x x / 2) • cexp (-w₂ x) • F₂ x) μ₂) :
+    complexGaussianTiltedIntegral (μ₁.prod μ₂) (Q₁.blockDiagonal Q₂) (w₁.coprod w₂)
+        (fun x ↦ J (F₁ x.1) (F₂ x.2)) =
+      J (complexGaussianTiltedIntegral μ₁ Q₁ w₁ F₁)
+        (complexGaussianTiltedIntegral μ₂ Q₂ w₂ F₂) := by
+  have e : (fun x : E₁ × E₂ ↦ cexp (-(w₁.coprod w₂) x) • J (F₁ x.1) (F₂ x.2)) =
+      fun x ↦ J (cexp (-w₁ x.1) • F₁ x.1) (cexp (-w₂ x.2) • F₂ x.2) :=
+    funext fun x ↦ cexp_neg_coprod_smul_bilin J w₁ w₂ x _ _
+  rw [complexGaussianTiltedIntegral, e,
+    complexGaussianIntegral_blockDiagonal_bilin μ₁ μ₂ J hF₁ hF₂,
+    complexInvForm_blockDiagonal hQ₁.1 hQ₁.2 hQ₂.1 hQ₂.2]
+  simp only [complexGaussianTiltedIntegral, map_smul, smul_apply, smul_smul, ← Complex.exp_add]
+  congr 2
+  ring
+
+end BlockDiagonal
+
+section Equiv
+
+variable {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [NormedAddCommGroup E'] [NormedSpace ℝ E'] [MeasurableSpace E'] [BorelSpace E']
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G]
+
+/-- **The tilted integral under a linear change of variables**: `Ψ_Q[w; F]` for the image measure
+`e_* μ` is `Ψ_{Q ∘ e}[w ∘ e; F ∘ e]` for `μ`.  No hypothesis on `Q`. -/
+theorem complexGaussianTiltedIntegral_map_equiv (μ : Measure E) (e : E ≃L[ℝ] E')
+    (Q : E' →L[ℝ] E' →L[ℝ] ℂ) (w : E' →L[ℝ] ℂ) (F : E' → G) :
+    complexGaussianTiltedIntegral (μ.map e) Q w F =
+      complexGaussianTiltedIntegral μ
+        (Q.bilinearComp e.toContinuousLinearMap e.toContinuousLinearMap)
+        (w ∘L e.toContinuousLinearMap) (F ∘ e) := by
+  rw [complexGaussianTiltedIntegral, complexGaussianTiltedIntegral,
+    complexGaussianIntegral_map_equiv, complexInvForm_bilinearComp_equiv]
+  rfl
+
+/-- **The tilted integral along a measure-preserving linear equivalence** `e : (E, μ) → (E', ν)`:
+`Ψ_{Q ∘ e}[w ∘ e; F ∘ e]` for `μ` is `Ψ_Q[w; F]` for `ν` (as `MeasurePreserving.integral_comp`). -/
+theorem _root_.MeasureTheory.MeasurePreserving.complexGaussianTiltedIntegral_comp {μ : Measure E}
+    {ν : Measure E'} {e : E ≃L[ℝ] E'} (he : MeasurePreserving e μ ν) (Q : E' →L[ℝ] E' →L[ℝ] ℂ)
+    (w : E' →L[ℝ] ℂ) (F : E' → G) :
+    complexGaussianTiltedIntegral μ
+        (Q.bilinearComp e.toContinuousLinearMap e.toContinuousLinearMap)
+        (w ∘L e.toContinuousLinearMap) (F ∘ e) =
+      complexGaussianTiltedIntegral ν Q w F := by
+  rw [← he.map_eq, complexGaussianTiltedIntegral_map_equiv]
+
+end Equiv
 
 /-! ### Real data: the conditional law -/
 
