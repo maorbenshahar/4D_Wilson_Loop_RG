@@ -191,6 +191,12 @@ info: 'MeasureTheory.integrableOn_preimage_norm_of_continuousOn_Icc' depends on 
 #guard_msgs in
 #print axioms MeasureTheory.integrableOn_preimage_norm_of_continuousOn_Icc
 
+/--
+info: 'MeasureTheory.setIntegral_closedBall_norm_rpow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.setIntegral_closedBall_norm_rpow
+
 /-! ### `ForMathlib.MeasureTheory.Integral.SphereMoments` -/
 
 /--

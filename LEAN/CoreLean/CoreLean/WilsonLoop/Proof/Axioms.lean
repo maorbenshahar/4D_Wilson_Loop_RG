@@ -105,7 +105,8 @@ The guards are split by layer, each file grouping them by the module which decla
   Gaussian integrals and limits);
 * `Proof/Axioms/ForMathlibPiLp.lean`: the spaces `PiLp p (fun _ : ι ↦ W)`
   (`ForMathlib/Analysis/Normed/Lp/`): the single vectors, and the group of the signed
-  permutations of the coordinates acting by linear isometries;
+  permutations of the coordinates acting by linear isometries; the cubic lattices `2a ℤ^ι` of
+  `ℝ^ι` and their fundamental cubes (`ForMathlib/Analysis/InnerProductSpace/CubicLattice.lean`);
 * `Proof/Axioms/Lattice.lean`: lattice gauge fields (`Lattice/`);
 * `Proof/Axioms/LatticeForms.lean`: forms on the lattice (`Lattice/Form1*`), and the
   configurations as forms with real analyticity from holomorphy (`Lattice/ConfigAnalytic.lean`);
@@ -185,8 +186,8 @@ The guards are split by layer, each file grouping them by the module which decla
   functionals of the levels (`S-sec:exact-decomposition`) and its proof;
 * `Proof/Axioms/CoreSymbols.lean`: the symbols of the one-loop analysis and their integrals
   (Supplement `S-sec:symbols`): the second-order vanishing of the symbols which annihilate the
-  pure gauge fields (`S-lem:second-order-vanishing`), and the bridges to upstream's momenta and
-  signed permutations;
+  pure gauge fields (`S-lem:second-order-vanishing`), the bridges to upstream's momenta and
+  signed permutations, and the distance `d(q)` to `2π ℤ^d`;
 * `Proof/Axioms/CoreStages.lean`: the stages of the operation `𝐑` on small regions of large fields
   (Core `sec:preparatory`): the successive data, the localised configurations and the cascade, the
   tests and the gauge fixings of the stages, and their invariance;

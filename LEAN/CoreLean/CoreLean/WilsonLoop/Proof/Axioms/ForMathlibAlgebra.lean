@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
@@ -408,6 +409,14 @@ info: 'zpow_le_zpow_left_of_nonpos₀' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms zpow_le_zpow_left_of_nonpos₀
+
+/-! ### `ForMathlib.Algebra.Order.Round` -/
+
+/--
+info: 'abs_le_abs_sub_mul_of_abs_le_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms abs_le_abs_sub_mul_of_abs_le_half
 
 /-! ### `ForMathlib.Algebra.Order.Sub.AbsDiff` -/
 

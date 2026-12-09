@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDomain
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
@@ -82,6 +83,46 @@ info: 'SetRel.measurable_of_mem_fiberArgmin' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms SetRel.measurable_of_mem_fiberArgmin
+
+/-! ### `ForMathlib.MeasureTheory.Group.FundamentalDomain` -/
+
+/--
+info: 'MeasureTheory.IsAddFundamentalDomain.preimage_add_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.IsAddFundamentalDomain.preimage_add_right
+
+/--
+info: 'MeasureTheory.IsAddFundamentalDomain.measure_preimage_add_right_inter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.IsAddFundamentalDomain.measure_preimage_add_right_inter
+
+/--
+info: 'MeasureTheory.IsAddFundamentalDomain.ae_restrict_comp_add_right_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.IsAddFundamentalDomain.ae_restrict_comp_add_right_iff
+
+/--
+info: 'MeasureTheory.IsAddFundamentalDomain.integrableOn_comp_add_right_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.IsAddFundamentalDomain.integrableOn_comp_add_right_iff
+
+/--
+info: 'MeasureTheory.IsAddFundamentalDomain.setIntegral_comp_add_right' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.IsAddFundamentalDomain.setIntegral_comp_add_right
 
 /-! ### `ForMathlib.MeasureTheory.Group.Prod` -/
 
@@ -631,6 +672,12 @@ info: 'Module.Basis.eq_measure_parallelepiped_smul_addHaar' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Module.Basis.eq_measure_parallelepiped_smul_addHaar
+
+/--
+info: 'MeasureTheory.Measure.addHaar_closedBall_ae_eq_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.addHaar_closedBall_ae_eq_ball
 
 /-! ### `ForMathlib.MeasureTheory.Measure.Tilted` -/
 

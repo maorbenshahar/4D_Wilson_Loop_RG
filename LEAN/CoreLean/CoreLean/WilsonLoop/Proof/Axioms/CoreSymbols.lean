@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SymbolBridges
 
@@ -6,10 +7,99 @@ import CoreLean.WilsonLoop.Core.SymbolBridges
 
 `#guard_msgs` checks of `#print axioms` for the results of Supplement `S-sec:symbols` on the
 symbols of the one-loop analysis: their second-order vanishing (`S-lem:second-order-vanishing`,
-`Core/SecondOrderVanishing.lean`), and the bridges of the symbols to upstream's momenta and signed
-permutations (`Core/SymbolBridges.lean`).  The guards are grouped by the module which declares the
-result; each fails the build if the list of axioms of the declaration changes.
+`Core/SecondOrderVanishing.lean`), the bridges of the symbols to upstream's momenta and signed
+permutations (`Core/SymbolBridges.lean`), and the distance `d(q)` of a momentum to `2π ℤ^d`
+(`Core/MomentumDist.lean`).  The guards are grouped by the module which declares the result; each
+fails the build if the list of axioms of the declaration changes.
 -/
+
+/-! ### `Core.MomentumDist` -/
+
+/--
+info: 'CoreLean.WilsonLoop.momentumDist_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentumDist_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.momentumDist_add_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentumDist_add_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.momentumDist_of_mem_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentumDist_of_mem_cube
+
+/--
+info: 'CoreLean.WilsonLoop.momentumDist_le_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentumDist_le_norm
+
+/--
+info: 'CoreLean.WilsonLoop.momentumDist_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentumDist_zero
+
+/--
+info: 'CoreLean.WilsonLoop.momentumDist_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentumDist_neg
+
+/--
+info: 'CoreLean.WilsonLoop.momentumDist_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentumDist_pos_iff
+
+/--
+info: 'CoreLean.WilsonLoop.momentumDist_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentumDist_le
+
+/--
+info: 'CoreLean.WilsonLoop.lipschitzWith_momentumDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lipschitzWith_momentumDist
+
+/--
+info: 'CoreLean.WilsonLoop.momentumDist_sub_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.momentumDist_sub_norm_le
+
+/--
+info: 'CoreLean.WilsonLoop.continuous_momentumDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuous_momentumDist
+
+/--
+info: 'CoreLean.WilsonLoop.setIntegral_cube_comp_momentumDist_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.setIntegral_cube_comp_momentumDist_add
+
+/--
+info: 'CoreLean.WilsonLoop.integrableOn_cube_comp_momentumDist_add_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.integrableOn_cube_comp_momentumDist_add_iff
+
+/--
+info: 'CoreLean.WilsonLoop.ae_restrict_cube_momentumDist_add_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ae_restrict_cube_momentumDist_add_pos
 
 /-! ### `Core.SecondOrderVanishing` -/
 
