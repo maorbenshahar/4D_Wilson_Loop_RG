@@ -16,6 +16,8 @@ which are the cubes of the grids of the Core and their enlargements.
 
 ## Main definitions
 
+* `CoreLean.Blocks.infDinf x S`: the `ℓ^∞`-distance from a point to a finite set, `⊤` for the
+  empty set.
 * `CoreLean.WilsonLoop.siteBox c ρ`: the closed `ℓ^∞`-ball of radius `ρ` about the site `c`,
   as a `Finset` of sites.
 * `CoreLean.WilsonLoop.FitsHalfTorus S`: `S` lies in a box of the lattice of a side of less than
@@ -87,6 +89,44 @@ theorem dinf_pos {x y : Pt N} : 0 < dinf x y ↔ x ≠ y := by
 /-- No two points of the torus are further apart than `N / 2`. -/
 theorem dinf_le_half (x y : Pt N) : dinf x y ≤ N / 2 :=
   dinf_le_iff.2 fun _ => cd_le_half _
+
+/-! ### The distance from a point to a set -/
+
+/-- **The `ℓ^∞`-distance from a point to a finite set** `min_{y ∈ S} |x - y|_∞`, in `ℕ∞`, with
+the value `⊤` for the empty set. -/
+noncomputable def infDinf (x : Pt N) (S : Finset (Pt N)) : ℕ∞ :=
+  S.inf fun y ↦ (dinf x y : ℕ∞)
+
+omit [NeZero N] in
+theorem le_infDinf_iff {x : Pt N} {S : Finset (Pt N)} {d : ℕ∞} :
+    d ≤ infDinf x S ↔ ∀ y ∈ S, d ≤ dinf x y :=
+  Finset.le_inf_iff
+
+omit [NeZero N] in
+theorem infDinf_le {x y : Pt N} {S : Finset (Pt N)} (hy : y ∈ S) : infDinf x S ≤ dinf x y :=
+  Finset.inf_le (f := fun y ↦ (dinf x y : ℕ∞)) hy
+
+omit [NeZero N] in
+@[simp]
+theorem infDinf_empty (x : Pt N) : infDinf x ∅ = ⊤ := Finset.inf_empty
+
+/-- The distance to a set is `0` exactly at its points. -/
+@[simp]
+theorem infDinf_eq_zero {x : Pt N} {S : Finset (Pt N)} : infDinf x S = 0 ↔ x ∈ S := by
+  refine ⟨fun h ↦ ?_, fun h ↦ nonpos_iff_eq_zero.1 ((infDinf_le h).trans (by
+    rw [dinf_self, Nat.cast_zero]))⟩
+  by_contra hx
+  have : (1 : ℕ∞) ≤ infDinf x S := le_infDinf_iff.2 fun y hy ↦ by
+    have hxy : x ≠ y := fun hxy ↦ hx (hxy ▸ hy)
+    exact_mod_cast Nat.one_le_iff_ne_zero.2 fun h0 ↦ hxy (dinf_eq_zero.1 h0)
+  simp [h] at this
+
+omit [NeZero N] in
+/-- The distance to a set is finite exactly for a nonempty set. -/
+@[simp]
+theorem infDinf_eq_top {x : Pt N} {S : Finset (Pt N)} : infDinf x S = ⊤ ↔ S = ∅ := by
+  refine ⟨fun h ↦ Finset.eq_empty_of_forall_notMem fun y hy ↦ ?_, fun h ↦ h ▸ infDinf_empty x⟩
+  simpa [h] using infDinf_le (x := x) hy
 
 end Blocks
 

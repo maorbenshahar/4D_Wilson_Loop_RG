@@ -125,6 +125,7 @@ import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
+import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.OldTests
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.OneLoopWindow
@@ -319,6 +320,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determi
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel

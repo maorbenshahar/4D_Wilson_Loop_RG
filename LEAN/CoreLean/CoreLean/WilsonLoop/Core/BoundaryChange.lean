@@ -1,4 +1,4 @@
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 import CoreLean.WilsonLoop.Core.StepTests
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 import CoreLean.WilsonLoop.GaugeGroup.LieProduct
@@ -26,7 +26,7 @@ and the boundary field of a label with values in `𝔤` (`Label.stepBoundaryFiel
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.boundaryCutoff`: `φ₁(t) = smoothTransition(3t - 4)`.
+* `CoreLean.WilsonLoop.boundaryCutoff`: `φ₁`, the smooth step `Real.smoothStep (4/3) (5/3)`.
 * `CoreLean.WilsonLoop.boundaryExponent N`: `p`; `CoreLean.WilsonLoop.boundaryRho`: `ρ` on `𝔤`.
 * `CoreLean.WilsonLoop.boundaryWeight`: `ω_b`; `CoreLean.WilsonLoop.boundaryShift`: `ψ_b`, for a
   weight `w` and a value `H` of the boundary field.
@@ -121,17 +121,17 @@ variable {N : ℕ}
 
 /-- **The cut-off `φ₁`** (Core, `def:boundary-field`(iv)): a `C^∞` function with values in
 `[0, 1]` which vanishes on `(-∞, 4/3]` and equals one on `[5/3, ∞)`.  The Core fixes some such
-function "once and for all"; this is one, `t ↦ smoothTransition(3t - 4)`. -/
-def boundaryCutoff (t : ℝ) : ℝ := Real.smoothTransition (3 * t - 4)
+function "once and for all"; this is the smooth step `Real.smoothStep (4/3) (5/3)`, that is,
+`t ↦ smoothTransition(3t - 4)`. -/
+def boundaryCutoff : ℝ → ℝ := Real.smoothStep (4 / 3) (5 / 3)
 
-theorem boundaryCutoff_nonneg (t : ℝ) : 0 ≤ boundaryCutoff t := Real.smoothTransition.nonneg _
+theorem boundaryCutoff_nonneg (t : ℝ) : 0 ≤ boundaryCutoff t := Real.smoothStep_nonneg _ _ _
 
-theorem boundaryCutoff_le_one (t : ℝ) : boundaryCutoff t ≤ 1 := Real.smoothTransition.le_one _
+theorem boundaryCutoff_le_one (t : ℝ) : boundaryCutoff t ≤ 1 := Real.smoothStep_le_one _ _ _
 
 /-- `φ₁(t) = 0` exactly for `t ≤ 4/3`. -/
-theorem boundaryCutoff_eq_zero_iff {t : ℝ} : boundaryCutoff t = 0 ↔ t ≤ 4 / 3 := by
-  rw [boundaryCutoff, Real.smoothTransition.zero_iff_nonpos]
-  constructor <;> intro h <;> linarith
+theorem boundaryCutoff_eq_zero_iff {t : ℝ} : boundaryCutoff t = 0 ↔ t ≤ 4 / 3 :=
+  Real.smoothStep_eq_zero_iff (by norm_num)
 
 /-- `φ₁` vanishes on `[0, 4/3]`. -/
 theorem boundaryCutoff_eq_zero_of_le {t : ℝ} (ht : t ≤ 4 / 3) : boundaryCutoff t = 0 :=
@@ -139,14 +139,14 @@ theorem boundaryCutoff_eq_zero_of_le {t : ℝ} (ht : t ≤ 4 / 3) : boundaryCuto
 
 /-- `φ₁` equals one on `[5/3, ∞)`. -/
 theorem boundaryCutoff_eq_one_of_le {t : ℝ} (ht : 5 / 3 ≤ t) : boundaryCutoff t = 1 :=
-  Real.smoothTransition.one_of_one_le (by linarith)
+  Real.smoothStep_eq_one_of_le (by norm_num) ht
 
 /-- `φ₁` is `C^∞`. -/
 theorem contDiff_boundaryCutoff {k : ℕ∞} : ContDiff ℝ k boundaryCutoff :=
-  Real.smoothTransition.contDiff.comp ((contDiff_const.mul contDiff_id).sub contDiff_const)
+  Real.contDiff_smoothStep _ _
 
 theorem continuous_boundaryCutoff : Continuous boundaryCutoff :=
-  (contDiff_boundaryCutoff (k := 0)).continuous
+  Real.continuous_smoothStep _ _
 
 /-! ### The exponent `p` and the function `ρ` -/
 
