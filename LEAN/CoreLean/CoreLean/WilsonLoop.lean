@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.BoundaryChange
 import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
 import CoreLean.WilsonLoop.Core.BoundaryChangeProp
+import CoreLean.WilsonLoop.Core.BoundaryChangeStep
 import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
 import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry

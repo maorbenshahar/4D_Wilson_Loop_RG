@@ -1,8 +1,4 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
-import CoreLean.WilsonLoop.Core.LabelBoundaryField
-import CoreLean.WilsonLoop.Core.LocalDeviationTest
-import CoreLean.WilsonLoop.Core.OldTests
-import CoreLean.WilsonLoop.Core.StepUnitData
+import CoreLean.WilsonLoop.Core.BoundaryChangeStep
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
 
@@ -27,28 +23,17 @@ and consequently the identity `eq:boundary-change-identity` holds.
 
 * `CoreLean.WilsonLoop.BoundaryChangeConstants`: the numbers `c_bc`, `C₁₃`;
   `BoundaryChangeConstants.fieldBound`: `C₁₃ ε̂ e^{-δ₂ M₂ R_j}`.
-* `CoreLean.WilsonLoop.Label.regionUnitBonds`, `Label.regionFluct`: the bonds `𝖻^*(Ω_{n+1})` of
-  the fluctuation of a region of a step, and the fluctuation read on the bonds of `T^{(n)}`;
-  `Label.stepUnitBonds`, `Label.stepFluct`: those of the region of a choice.
-* `CoreLean.WilsonLoop.HistoryTests.stepBoundaryChangeField`, `stepLocalisedField`,
-  `stepChange`, `stepPreDomain`: `𝐇^{(n)}`, `V^{(n)}_𝖸`, `Ψ_{n+1}` and `𝒜'` of a step, at the
-  minimal configuration `U_{n+1}` of `lem:old-tests`(ii).
-* `CoreLean.WilsonLoop.HistoryTests.IsStepField`: the properties of the field `eq:step-field`
-  which the tests of the deviation of `S_{n+1}` read.
 * `CoreLean.WilsonLoop.HistoryTests.stepRadius`: the radius `(π/2) C₁₂ ε_n` of the fluctuations.
 * `CoreLean.WilsonLoop.HistoryTests.FluctuationScaleHyp`: the hypotheses on the scale of the
   fluctuation, shared with `thm:step-identity`; `HistoryTests.BoundaryChangeHyp`, which extends
-  them: the hypotheses of the proposition;
-  `HistoryTests.BoundaryChangeStep`: a step with its data under these hypotheses, and its objects
-  (`BoundaryChangeStep.change`, `.preDomain`, `.fluct`, ...), and the right side
-  `BoundaryChangeStep.changeIntegral` of `eq:boundary-change-identity`.
+  them: the hypotheses of the proposition; `HistoryTests.BoundaryChangeStep.Hyp`: those at the
+  data of a step (`HistoryTests.BoundaryChangeStep`, `Core/BoundaryChangeStep.lean`, with the
+  objects of the step and the right side `changeIntegral` of `eq:boundary-change-identity`).
 * `CoreLean.WilsonLoop.BoundaryChangeConstants.Holds`: the conclusions (i), (ii) and the
   dichotomy of the tests of the deviation of (iii); `MinimiserConstants.IsBoundaryChangeConstants`.
 
 ## Main statements
 
-* `Label.stepUnitBonds_eq_starBonds_stepCoordinateSets`: `𝖻^*(Ω_{n+1})` is the set of the star
-  bonds of the coordinate sets of the step (`Core/StepUnitData.lean`).
 * `BoundaryChangeConstants.Holds.fluctOnBonds_stepChange_eq_or`,
   `.fluctPassProduct_stepChange`, `.fluctFailProduct_stepChange`, `.regionIndicator_stepChange`,
   `.deviationTestProduct_eq`: (iii).
@@ -64,21 +49,14 @@ and consequently the identity `eq:boundary-change-identity` holds.
 
 ## Implementation notes
 
-* **The field `V_n`.**  As in `lem:old-tests`, the field `V_n` of the statements is a field of
-  `T^{(n)}` whose average is the field `(W, M(V^{out}_n))` of the term and which is `V^{out}_n` on
-  the bonds with no end in `Ω_{n+1}` (for instance `eq:step-field` at `A = 0`): the objects of
-  the step (`U_{n+1}`, `V^{(n)}`, the reference fields `V^{(n)}_{□'}`) read only these.
-* **The field `eq:step-field`** is `HistoryTests.stepField` (`Core/StepField.lean`, which
-  builds on this file); here `HistoryTests.IsStepField` lists what the proof of (iii) reads of
-  it: its average is that of `V_n` (`thm:fluctuation-coordinates`(i)), it is
-  `e^{i g_n A(b)} V^{(n)}(b)` on `𝖲`, and `V^{out}_n` on the bonds with no end in `Ω_{n+1}`.
-  The field of the Core has these properties on the domain `g_n ‖A‖_∞ ≤ a_8` of
-  `thm:fluctuation-coordinates`, and `eq:boundary-change-identity` (`Holds.integral_eq`) asks
+* **The field `V_n`** and **the field `eq:step-field`**: see `Core/BoundaryChangeStep.lean`.  The
+  field of the Core has the properties `HistoryTests.IsStepField` on the domain `g_n ‖A‖_∞ ≤ a_8`
+  of `thm:fluctuation-coordinates`, and `eq:boundary-change-identity` (`Holds.integral_eq`) asks
   for them only where the integrand `F(A)` does not vanish, which lies in that domain.
-* **The step** is bundled in `HistoryTests.BoundaryChangeStep`: the numbers of the boundary
-  field, the label, the choice, the fields, the numbers `ε̂`, `g_n`, `a_8` and the hypotheses.
-  The conclusions quantify over it, and its objects are named on it
-  (`BoundaryChangeStep.change` for `Ψ_{n+1}`, ...).
+* **The step** is the data `HistoryTests.BoundaryChangeStep`: the numbers of the boundary field,
+  the label, the choice, the fields and the numbers `ε̂`, `g_n`, `a_8`.  The conclusions
+  quantify over the steps at which the hypotheses hold (`BoundaryChangeStep.Hyp`), and the
+  objects are named on the data (`BoundaryChangeStep.change` for `Ψ_{n+1}`, ...).
 * **The numbers.**  The structure `BoundaryChangeConstants` carries the choices of the Core's
   proof, `c_bc ≤ 1/64` and `C₁₃ ≥ 24` (the Core: `C₁₃ ≥ max{12, 2 C_Ψ + 5 ‖φ₁'‖_∞}` with
   `C_Ψ = 64`; with upstream's `C_Ψ = 256` the move of `ψ_b` is at most `5h`, and `24 h ≤ ϑ_n`
@@ -147,162 +125,13 @@ theorem fieldBound_nonneg (O : OldTestsConstants) (C : CubeSystem) (j : ℕ) {ε
 
 end BoundaryChangeConstants
 
-/-! ### The objects of a step -/
-
-namespace Label
-
-variable {C : CubeSystem} {n : ℕ}
-
-/-- **The bonds `𝖻^*(Ω_{n+1})` of a region** of a step (Core, `def:step-setting`(ii)), as bonds of
-the unit lattice of `T^{(n+1)}`: the bonds of the variables `A` of the fluctuation. -/
-def regionUnitBonds (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) :
-    Finset (Fin 4 × Site (C.L * C.cellNum (n + 1))) :=
-  C.unitStarBonds n hk ((C.r (n + 1) hk).unionSites Ω)
-
-/-- **The bonds `𝖻^*(Ω_{n+1})` of a step**: those of its region. -/
-abbrev stepUnitBonds (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) :
-    Finset (Fin 4 × Site (C.L * C.cellNum (n + 1))) :=
-  ℓ.regionUnitBonds σ.region
-
-/-- **`𝖻^*(Ω_{n+1})` is the set of the star bonds of the coordinate sets of the step**
-(`DomainSeq.stepCoordinateSets`, the variables of `thm:fluctuation-coordinates`).  The volumes
-on the functions on the two sets correspond under
-`MeasureTheory.volume_measurePreserving_piCongrLeft` with `Equiv.subtypeEquivProp`. -/
-theorem stepUnitBonds_eq_starBonds_stepCoordinateSets (ℓ : Label C n) {hk : n < C.k}
-    (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
-    ℓ.stepUnitBonds σ = ((ℓ.step σ hLR).toDomainSeq.stepCoordinateSets n hk).starBonds := by
-  rw [DomainSeq.starBonds_stepCoordinateSets]
-  simp only [stepUnitBonds, regionUnitBonds]
-  congr 1
-  exact (step_Ω_succ (ℓ := ℓ) (hk := hk) σ hLR).symm
-
-/-- **The fluctuation of a region read on the bonds of `T^{(n)}`** (`Scales.fluctOnBonds`): `A` on
-the bonds of `𝖻^*(Ω_{n+1})`, and `0` on the others. -/
-def regionFluct (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) {E : Type*} [Zero E]
-    (A : ℓ.regionUnitBonds Ω → E) : Fin 4 × Site (C.cellNum n) → E :=
-  C.fluctOnBonds n hk (ℓ.regionUnitBonds Ω) A
-
-/-- **The fluctuation of a step read on the bonds of `T^{(n)}`**: that of its region. -/
-abbrev stepFluct (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) {E : Type*} [Zero E]
-    (A : ℓ.stepUnitBonds σ → E) : Fin 4 × Site (C.cellNum n) → E :=
-  ℓ.regionFluct σ.region A
-
-theorem regionFluct_apply (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) {E : Type*}
-    [Zero E] (A : ℓ.regionUnitBonds Ω → E) (b : Fin 4 × Site (C.cellNum n)) :
-    ℓ.regionFluct Ω A b = C.fluctOnBonds n hk (ℓ.regionUnitBonds Ω) A b :=
-  rfl
-
-/-- **The bonds `𝖲` of the boundary of a label of the order `n + 1`, read on `T^{(n)}`, are bonds
-of `𝖻^*(Ω_{n+1})`** (Core, `def:boundary-field`(iv); `Label.boundaryBonds_subset_starBonds`). -/
-theorem stepBoundaryBonds_subset_stepStarBonds {ord : ℕ} (ℓ : Label C ord) (hk : n < C.k) :
-    ℓ.stepBoundaryBonds n hk ⊆ ↑(C.stepStarBonds n hk (ℓ.Ω (n + 1))) := fun b hb ↦ by
-  have h := ℓ.boundaryBonds_subset_starBonds (Nat.succ_pos n) hk hb
-  rw [C.starBonds_succ] at h
-  obtain ⟨b', hb', he⟩ := h
-  exact C.fineBond_injective n _ he ▸ hb'
-
-/-- **The bonds `𝖲` of a step are bonds of the fluctuation**: their bonds of the unit lattice of
-`T^{(n+1)}` lie in `𝖻^*(Ω_{n+1})`. -/
-theorem unitBond_mem_stepUnitBonds (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∈ (ℓ.step σ hLR).stepBoundaryBonds n hk) :
-    C.unitBond n hk b ∈ ℓ.stepUnitBonds σ := by
-  have h := (ℓ.step σ hLR).stepBoundaryBonds_subset_stepStarBonds hk hb
-  rw [ℓ.step_Ω_succ σ hLR] at h
-  exact Scales.mem_unitStarBonds.2 h
-
-/-- The cubes of `𝗌_{n+1}` in `S_{n+1}` are cubes of `Ω^{∼2}_{n+1}`. -/
-theorem inner_newS_subset_inner_stepTestRegion (ℓ : Label C n) {hk : n < C.k}
-    (σ : ℓ.StepChoice hk) :
-    (C.s (n + 1) hk).inner σ.newS ⊆ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ) :=
-  fun _ hc ↦ mem_inner.2 ((mem_inner.1 hc).trans
-    (σ.newS_subset_newΩ.trans (ℓ.unionSites_newΩ_subset_stepTestRegion σ)))
-
-end Label
-
-namespace Scales
-
-variable {G : GaugeGroup N} {hG : G.LieInput} (S : Scales) (n : ℕ) (hn : n + 1 ≤ S.k)
-  (T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1))))
-
-/-- **The set `𝒜'` of a step** (Core, `prop:boundary-change`): `boundaryPreDomain` of the change
-of variables `Scales.stepBoundaryChange` on the functions on `T`. -/
-def stepBoundaryPreDomain (g ϑ : ℝ) (Sb Tb : Set (Fin 4 × Site (S.cellNum n)))
-    (H : Fin 4 × Site (S.cellNum n) → LieSpace hG) : Set (T → LieSpace hG) :=
-  boundaryPreDomain g ϑ (S.bondOfUnitBond n hn T ⁻¹' Sb) (S.bondOfUnitBond n hn T ⁻¹' Tb)
-    (fun t ↦ H (S.bondOfUnitBond n hn T t))
-
-end Scales
-
 namespace HistoryTests
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
-  (P : BoundaryParams C G) {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
-  (hLR : 27 < 8 * C.L * C.R (n + 1)) (W : Finset (Site C.size)) (V : Data G C.toScales)
-  (Vn : GField G (C.cellNum n))
-
-/-- **The boundary field `𝐇^{(n)}` of a step** (Core, `def:boundary-field`(ii), (iii)): the field
-`Label.stepBoundaryFieldLie` of the new label at the minimal configuration `U_{n+1}` of
-`lem:old-tests`(ii) (`stepMinimiser`), with the numbers `P`. -/
-def stepBoundaryChangeField : Fin 4 × Site (C.cellNum n) → LieSpace P.hG :=
-  (ℓ.step σ hLR).stepBoundaryFieldLie P n hk (H.stepMinimiser ℓ σ hLR W V Vn)
-
-/-- **The field `V^{(n)}_𝖸` of a step** (Core, `def:boundary-field`(i)): the field
-`DomainSeq.localisedField` of the new sequence localised to `𝖸 = Λ_n \ Λ_{n+1}`, at the averages
-`M^{n+1}(U_{n+1})` and `M^n(U_{n+1})` of the minimal configuration. -/
-def stepLocalisedField : GField G (C.cellNum n) :=
-  (ℓ.step σ hLR).toDomainSeq.localisedField P.toBoundaryNumbers ((ℓ.step σ hLR).boundaryRegion n)
-    n hk (fieldAverage C.toScales P.hr (n + 1) hk (H.stepMinimiser ℓ σ hLR W V Vn))
-    (fieldAverage C.toScales P.hr n hk.le (H.stepMinimiser ℓ σ hLR W V Vn))
-
-/-- **The change of variables `Ψ_{n+1}` of a step** (Core, `def:boundary-field`(iv)): on the
-functions on `𝖻^*(Ω_{n+1})`, with the coupling `g = g_n`, the threshold `ϑ_n`, the set
-`𝖲 = Label.stepBoundaryBonds` of the new label, the set `𝖳` of the tests of the fluctuation and
-the boundary field `stepBoundaryChangeField`. -/
-def stepChange (g : ℝ) :
-    (ℓ.stepUnitBonds σ → LieSpace P.hG) → ℓ.stepUnitBonds σ → LieSpace P.hG :=
-  C.stepBoundaryChange n hk (ℓ.stepUnitBonds σ) g (H.ϑ n).toReal
-    ((ℓ.step σ hLR).stepBoundaryBonds n hk) ↑(C.fluctTestBonds hk (ℓ.newΩ hk σ.P σ.Q))
-    (H.stepBoundaryChangeField P ℓ σ hLR W V Vn)
-
-/-- **The set `𝒜'` of a step** (Core, `prop:boundary-change`). -/
-def stepPreDomain (g : ℝ) : Set (ℓ.stepUnitBonds σ → LieSpace P.hG) :=
-  C.stepBoundaryPreDomain n hk (ℓ.stepUnitBonds σ) g (H.ϑ n).toReal
-    ((ℓ.step σ hLR).stepBoundaryBonds n hk) ↑(C.fluctTestBonds hk (ℓ.newΩ hk σ.P σ.Q))
-    (H.stepBoundaryChangeField P ℓ σ hLR W V Vn)
-
-theorem stepPreDomain_eq (g : ℝ) :
-    H.stepPreDomain P ℓ σ hLR W V Vn g =
-      {A' : ℓ.stepUnitBonds σ → LieSpace P.hG | ∀ u, g * ‖LieSpace.val (A' u)‖ < 1 / 64} ∩
-        H.stepChange P ℓ σ hLR W V Vn g ⁻¹' boundaryDomain g :=
-  rfl
-
-/-- **The field `eq:step-field` on the bonds which the tests of the deviation read** (Core,
-`thm:step-identity`, the proof of `prop:boundary-change`(iii)): a field `V'` of `T^{(n)}` whose
-average `M(V')` is that of `V_n` (`thm:fluctuation-coordinates`(i)), which is
-`e^{i g A(b)} V^{(n)}(b)` at the bonds `b` of `𝖲`, for the fluctuation `A` read on the bonds of
-`T^{(n)}`, and `V_n(b)` (the field `V^{out}_n`) at the bonds with no end in `Ω_{n+1}`.
-
-The field `eq:step-field` of the Core has these properties at the fluctuations with
-`g_n ‖A‖_∞ ≤ a_8`, where it is defined: its average is `(W, M(V^{out}_n))` by
-`thm:fluctuation-coordinates`(i); on `𝖻^*(Ω_{n+1}) ⊇ 𝖲` (`Label.boundaryBonds_subset_starBonds`)
-the linearised configuration is `C B̃ = B̃` and `h = 0` (`def:unit-average`(ii), (iii)), so that
-the field is `e^{i g A(b)} V^{(n)}(b)` there; and it is `V^{out}_n` off `𝖻(Ω_{n+1})`. -/
-structure IsStepField {hG : G.LieInput} (g : ℝ) (A : Fin 4 × Site (C.cellNum n) → LieSpace hG)
-    (V' : GField G (C.cellNum n)) : Prop where
-  /-- The average of `V'` is that of `V_n`. -/
-  stepAverage_eq :
-    stepAverage C.toScales H.cubeTest.hr n hk V' = stepAverage C.toScales H.cubeTest.hr n hk Vn
-  /-- `V'(b) = e^{i g A(b)} V^{(n)}(b)` on `𝖲`. -/
-  apply_of_mem : ∀ b ∈ (ℓ.step σ hLR).stepBoundaryBonds n hk,
-    V' b.1 b.2 = expChart (g • A b) * H.stepEvaluationField ℓ σ hLR W V Vn b.1 b.2
-  /-- `V'(b) = V_n(b)` at the bonds with no end in `Ω_{n+1}`. -/
-  apply_of_notMem : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q)),
-    V' b.1 b.2 = Vn b.1 b.2
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  {hLR : 27 < 8 * C.L * C.R (n + 1)} {V : Data G C.toScales} {Vn : GField G (C.cellNum n)}
 
 /-! ### The hypotheses -/
-
-variable {P ℓ σ hLR W V Vn}
 
 /-- **The hypotheses on the scale of the fluctuation of a step** (Core, `prop:boundary-change`,
 `thm:step-identity`), for the numbers `O` of `lem:old-tests`, the step to the order `n + 1`, the
@@ -469,110 +298,12 @@ theorem fieldBound_le : B.fieldBound O C (n + 1) ε ≤ 1 / 32 := by
 
 end BoundaryChangeHyp
 
-/-- **A step to which `prop:boundary-change` applies** (Core), for the numbers `B` of the
-proposition, the numbers `O` of `lem:old-tests` and the numbers `M₁ = L^{eM₁}`, `R₂` of the
-supports: the numbers `P` of the boundary field, which are those of the tests `H`; the step of
-the label `ℓ` of the order `n` with the choice `σ`; the field `V_n` of `T^{(n)}`, the data `V` of
-the label and the support `W` of the new sequence; the numbers `ε̂`, `g = g_n` and `a_8`; and the
-hypotheses of the proposition (`BoundaryChangeHyp`). -/
-structure BoundaryChangeStep (B : BoundaryChangeConstants) (O : OldTestsConstants) (eM₁ R₂ : ℕ)
-    where
-  /-- The numbers of the boundary field. -/
-  P : BoundaryParams C G
-  /-- The numbers of the boundary field extend those of the plaquette tests. -/
-  toCubeTestParams_eq : P.toCubeTestParams = H.cubeTest
-  /-- The transport rule of the boundary field is that of the tests. -/
-  𝔱_eq : P.𝔱 = H.𝔱
-  /-- The order `n` of the label. -/
-  n : ℕ
-  /-- The step goes to the order `n + 1 ≤ k`. -/
-  hk : n < C.k
-  /-- The label. -/
-  ℓ : Label C n
-  /-- The choice of the step. -/
-  σ : ℓ.StepChoice hk
-  /-- The separation condition of the step. -/
-  hLR : 27 < 8 * C.L * C.R (n + 1)
-  /-- The field `V_n` of `T^{(n)}`. -/
-  Vn : GField G (C.cellNum n)
-  /-- The data of the label. -/
-  V : Data G C.toScales
-  /-- `M₁ ≤ L^{m_T + k}`. -/
-  heM₁ : eM₁ ≤ C.mT + C.k
-  /-- The support of the new sequence. -/
-  W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂
-  /-- The number `ε̂`. -/
-  ε : ℝ
-  /-- The coupling `g = g_n`. -/
-  g : ℝ
-  /-- The number `a_8` of `thm:fluctuation-coordinates`. -/
-  a₈ : ℝ
-  /-- The hypotheses of the proposition. -/
-  hyp : H.BoundaryChangeHyp B O ℓ σ hLR Vn V W ε g a₈
-
-namespace BoundaryChangeStep
-
-variable {H} {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ}
-  (S : H.BoundaryChangeStep B O eM₁ R₂)
-
-/-- The bonds `𝖻^*(Ω_{n+1})` of the fluctuation of the step. -/
-abbrev unitBonds : Finset (Fin 4 × Site (C.L * C.cellNum (S.n + 1))) :=
-  S.ℓ.stepUnitBonds S.σ
-
-/-- The set `𝖲` of the step. -/
-abbrev boundaryBonds : Set (Fin 4 × Site (C.cellNum S.n)) :=
-  (S.ℓ.step S.σ S.hLR).stepBoundaryBonds S.n S.hk
-
-/-- The boundary field `𝐇^{(n)}` of the step. -/
-abbrev boundaryField : Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG :=
-  H.stepBoundaryChangeField S.P S.ℓ S.σ S.hLR S.W.sites S.V S.Vn
-
-/-- The field `V^{(n)}_𝖸` of the step. -/
-abbrev localisedField : GField G (C.cellNum S.n) :=
-  H.stepLocalisedField S.P S.ℓ S.σ S.hLR S.W.sites S.V S.Vn
-
-/-- The change of variables `Ψ_{n+1}` of the step. -/
-abbrev change : (S.unitBonds → LieSpace S.P.hG) → S.unitBonds → LieSpace S.P.hG :=
-  H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites S.V S.Vn S.g
-
-/-- The set `𝒜'` of the step. -/
-abbrev preDomain : Set (S.unitBonds → LieSpace S.P.hG) :=
-  H.stepPreDomain S.P S.ℓ S.σ S.hLR S.W.sites S.V S.Vn S.g
-
-/-- The fluctuation read on the bonds of `T^{(n)}`. -/
-abbrev fluct (A : S.unitBonds → LieSpace S.P.hG) : Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG :=
-  S.ℓ.stepFluct S.σ A
-
-/-- The reference fields `V^{(n)}_{□''}` of the cubes, at the field `V_n`. -/
-abbrev referenceField (c : (C.s (S.n + 1) S.hk).Idx) : GField G (C.cellNum S.n) :=
-  H.stepReferenceField S.n S.hk c S.Vn
-
-/-- The cubes of `𝗌_{n+1}` in `S_{n+1}`, the cubes of the tests of the deviation. -/
-abbrev testCubes : Finset (C.s (S.n + 1) S.hk).Idx :=
-  (C.s (S.n + 1) S.hk).inner S.σ.newS
-
-/-- `V'` is a field `eq:step-field` of the step at the fluctuation `A`
-(`HistoryTests.IsStepField`). -/
-abbrev IsStepField (A : Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG)
-    (V' : GField G (C.cellNum S.n)) : Prop :=
-  H.IsStepField S.ℓ S.σ S.hLR S.W.sites S.V S.Vn S.g A V'
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- **The right side of `eq:boundary-change-identity`** (Core, `prop:boundary-change`), for a
-threshold `t`, sets `X`, `R` of cubes of `Ω^{∼-1}_{n+1}` and a function `F` of the fluctuation:
-`∫_{𝒜'} χ^{(n)}(X) χ^{(n)c}(R) χ'^{loc}_n(S_{n+1}) F(Ψ_{n+1}(A')) |det DΨ_{n+1}(A')| dA'`, the
-characteristic functions taken at `A'`. -/
-def changeIntegral (t : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (F : (S.unitBonds → LieSpace S.P.hG) → E) : E :=
-  ∫ A' in S.preDomain, |(fderiv ℝ S.change A').det| •
-      (fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct A')) X *
-        fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct A')) R *
-        localDeviationProduct S.hk H.κs (H.ϑ S.n) S.g (S.fluct A') S.localisedField
-          S.referenceField S.testCubes) •
-      F (S.change A')
-
-end BoundaryChangeStep
+variable {H} in
+/-- **The hypotheses of `prop:boundary-change` at a step** (Core), for the numbers `B` of the
+proposition and the numbers `O` of `lem:old-tests`: `BoundaryChangeHyp` at the data of the step. -/
+abbrev BoundaryChangeStep.Hyp {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+    (B : BoundaryChangeConstants) (O : OldTestsConstants) : Prop :=
+  H.BoundaryChangeHyp B O S.ℓ S.σ S.hLR S.Vn S.V S.W S.ε S.g S.a₈
 
 end HistoryTests
 
@@ -587,13 +318,13 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
 hypotheses of the proposition, `‖𝐇^{(n)}(b)‖ ≤ C₁₃ ε̂ e^{-δ₂ M₂ R_{n+1}}` at the bonds `b` of
 `𝖲`. -/
 def NormBoundaryFieldLe : Prop :=
-  ∀ S : H.BoundaryChangeStep B O eM₁ R₂, ∀ b ∈ S.boundaryBonds,
+  ∀ S : H.BoundaryChangeStep eM₁ R₂, S.Hyp B O → ∀ b ∈ S.boundaryBonds,
     ‖val (S.boundaryField b)‖ ≤ B.fieldBound O C (S.n + 1) S.ε
 
 /-- **`prop:boundary-change`(ii)** at the numbers `B`, `O` (Core): at every step under the
 hypotheses of the proposition, `Ψ_{n+1}` is a `C^∞` diffeomorphism of `𝒜'` onto `𝒜`. -/
 def IsDiffeomorphOnStepChange : Prop :=
-  ∀ S : H.BoundaryChangeStep B O eM₁ R₂,
+  ∀ S : H.BoundaryChangeStep eM₁ R₂, S.Hyp B O →
     IsDiffeomorphOn ℝ ∞ S.change S.preDomain (boundaryDomain S.g)
 
 /-- **`prop:boundary-change`(iii), the tests of the deviation** at the numbers `B`, `O` (Core): at
@@ -604,7 +335,8 @@ that of `e^{i g_n A'} V^{(n)}_𝖸` from the reference field `V^{(n)}_{□''}` o
 both at most `2 ϑ_n`.  The Core proves that the factors of `□''` in `χ'_n(S_{n+1})` and
 `χ'^{loc}_n(S_{n+1})` agree from this (`Holds.deviationTestProduct_eq`). -/
 def DeviationEqOrLe : Prop :=
-  ∀ S : H.BoundaryChangeStep B O eM₁ R₂, ∀ A' ∈ S.preDomain, ∀ V' : GField G (C.cellNum S.n),
+  ∀ S : H.BoundaryChangeStep eM₁ R₂, S.Hyp B O → ∀ A' ∈ S.preDomain,
+    ∀ V' : GField G (C.cellNum S.n),
     S.IsStepField (S.fluct (S.change A')) V' → ∀ c ∈ S.testCubes, ∀ b ∈ deviationBonds S.n S.hk c,
       bondDeviation V' (S.referenceField c) b =
           bondDeviation (fluctuatedField S.g (S.fluct A') S.localisedField) (S.referenceField c) b ∨
@@ -651,18 +383,18 @@ namespace BoundaryChangeConstants.Holds
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ}
-  (h : B.Holds O H eM₁ R₂) (S : H.BoundaryChangeStep B O eM₁ R₂)
-include h
+  (h : B.Holds O H eM₁ R₂) (S : H.BoundaryChangeStep eM₁ R₂) (hS : S.Hyp B O)
+include h hS
 
 /-- **`prop:boundary-change`(i)** (Core): `‖𝐇^{(n)}(b)‖ ≤ C₁₃ ε̂ e^{-δ₂ M₂ R_{n+1}}` on `𝖲`. -/
 theorem norm_boundaryField_le {b : Fin 4 × Site (C.cellNum S.n)} (hb : b ∈ S.boundaryBonds) :
     ‖val (S.boundaryField b)‖ ≤ B.fieldBound O C (S.n + 1) S.ε :=
-  h.normBoundaryFieldLe S b hb
+  h.normBoundaryFieldLe S hS b hb
 
 /-- **`prop:boundary-change`(ii)** (Core): `Ψ_{n+1}` is a `C^∞` diffeomorphism of `𝒜'` onto
 `𝒜`. -/
 theorem isDiffeomorphOn : IsDiffeomorphOn ℝ ∞ S.change S.preDomain (boundaryDomain S.g) :=
-  h.isDiffeomorphOnStepChange S
+  h.isDiffeomorphOnStepChange S hS
 
 /-- **`prop:boundary-change`(iii), the tests of the deviation** (Core): the tested quantities of
 the deviation of the field `eq:step-field` at `Ψ_{n+1}(A')` and of `e^{i g_n A'} V^{(n)}_𝖸` are
@@ -676,7 +408,7 @@ theorem deviation_eq_or_le {A' : S.unitBonds → LieSpace S.P.hG} (hA' : A' ∈ 
       bondDeviation V' (S.referenceField c) b ≤ 2 * H.ϑ S.n ∧
         bondDeviation (fluctuatedField S.g (S.fluct A') S.localisedField) (S.referenceField c) b ≤
           2 * H.ϑ S.n :=
-  h.deviationEqOrLe S A' hA' V' hV' c hc b hb
+  h.deviationEqOrLe S hS A' hA' V' hV' c hc b hb
 
 variable {S} {A' : S.unitBonds → LieSpace S.P.hG} (hA' : A' ∈ S.preDomain) {t : ℝ≥0∞}
   (ht : t ≤ H.ϑ S.n)
@@ -705,8 +437,8 @@ theorem fluctOnBonds_stepChange_eq_or {b : Fin 4 × Site (C.cellNum S.n)}
   have hA : S.g * ‖val (C.fluctOnBonds S.n S.hk S.unitBonds A' b)‖ ≤ 1 / 64 := by
     rw [Scales.fluctOnBonds_of_mem _ hbT]
     exact mul_norm_le_of_mem_boundaryPreDomain hA' _
-  exact boundaryChange_apply_eq_or S.hyp.g_pos S.hyp.toReal_ϑ_pos (Finset.mem_coe.2 hb) hA
-    (h.norm_boundaryField_le S hbS) S.hyp.twentyFour_mul_fieldBound_le S.hyp.fieldBound_le
+  exact boundaryChange_apply_eq_or hS.g_pos hS.toReal_ϑ_pos (Finset.mem_coe.2 hb) hA
+    (h.norm_boundaryField_le S hS hbS) hS.twentyFour_mul_fieldBound_le hS.fieldBound_le
 
 /-- **`prop:boundary-change`(iii): the characteristic functions `χ^{(n)}` of the fluctuation are
 the same at `A = Ψ_{n+1}(A')` and at `A' ∈ 𝒜'`** (Core), for a set `X` of cubes of
@@ -716,10 +448,10 @@ theorem fluctPassProduct_stepChange {X : Finset (C.s (S.n + 1) S.hk).Idx}
       (shrink 1 (S.ℓ.newΩ S.hk S.σ.P S.σ.Q))) :
     fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct (S.change A'))) X =
       fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct A')) X :=
-  fluctPassProduct_stepBoundaryChange S.hyp.g_pos S.hyp.toReal_ϑ_pos
-    (mul_norm_le_of_mem_boundaryPreDomain hA') (fun _ ↦ h.norm_boundaryField_le S)
-    S.hyp.twentyFour_mul_fieldBound_le S.hyp.fieldBound_le
-    (ht.trans_eq S.hyp.ofReal_toReal_ϑ.symm) hX
+  fluctPassProduct_stepBoundaryChange hS.g_pos hS.toReal_ϑ_pos
+    (mul_norm_le_of_mem_boundaryPreDomain hA') (fun _ ↦ h.norm_boundaryField_le S hS)
+    hS.twentyFour_mul_fieldBound_le hS.fieldBound_le
+    (ht.trans_eq hS.ofReal_toReal_ϑ.symm) hX
 
 /-- **`prop:boundary-change`(iii): the characteristic functions `χ^{(n)c}` of the fluctuation are
 the same at `A = Ψ_{n+1}(A')` and at `A' ∈ 𝒜'`** (Core). -/
@@ -728,10 +460,10 @@ theorem fluctFailProduct_stepChange {X : Finset (C.s (S.n + 1) S.hk).Idx}
       (shrink 1 (S.ℓ.newΩ S.hk S.σ.P S.σ.Q))) :
     fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct (S.change A'))) X =
       fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct A')) X :=
-  fluctFailProduct_stepBoundaryChange S.hyp.g_pos S.hyp.toReal_ϑ_pos
-    (mul_norm_le_of_mem_boundaryPreDomain hA') (fun _ ↦ h.norm_boundaryField_le S)
-    S.hyp.twentyFour_mul_fieldBound_le S.hyp.fieldBound_le
-    (ht.trans_eq S.hyp.ofReal_toReal_ϑ.symm) hX
+  fluctFailProduct_stepBoundaryChange hS.g_pos hS.toReal_ϑ_pos
+    (mul_norm_le_of_mem_boundaryPreDomain hA') (fun _ ↦ h.norm_boundaryField_le S hS)
+    hS.twentyFour_mul_fieldBound_le hS.fieldBound_le
+    (ht.trans_eq hS.ofReal_toReal_ϑ.symm) hX
 
 /-- **`prop:boundary-change`(iii): the region `Λ_{n+1}` formed with `A = Ψ_{n+1}(A')` is the region
 formed with `A' ∈ 𝒜'`** (Core, by `lem:region-cascade`(iv)), at a threshold `t ≤ ϑ_n` (the
@@ -742,10 +474,10 @@ theorem regionIndicator_stepChange (R : Finset (C.s (S.n + 1) S.hk).Idx)
         (fluctMagnitude S.g (S.fluct (S.change A'))) =
       C.regionIndicator S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R t Λ
         (fluctMagnitude S.g (S.fluct A')) :=
-  CubeSystem.regionIndicator_stepBoundaryChange S.hyp.g_pos S.hyp.toReal_ϑ_pos
-    (mul_norm_le_of_mem_boundaryPreDomain hA') (fun _ ↦ h.norm_boundaryField_le S)
-    S.hyp.twentyFour_mul_fieldBound_le S.hyp.fieldBound_le
-    (ht.trans_eq S.hyp.ofReal_toReal_ϑ.symm) R Λ
+  CubeSystem.regionIndicator_stepBoundaryChange hS.g_pos hS.toReal_ϑ_pos
+    (mul_norm_le_of_mem_boundaryPreDomain hA') (fun _ ↦ h.norm_boundaryField_le S hS)
+    hS.twentyFour_mul_fieldBound_le hS.fieldBound_le
+    (ht.trans_eq hS.ofReal_toReal_ϑ.symm) R Λ
 
 omit ht in
 /-- **`prop:boundary-change`(iii): `χ'_n(S_{n+1})` at the field `eq:step-field` of
@@ -764,14 +496,14 @@ theorem deviationTestProduct_eq {V' : GField G (C.cellNum S.n)}
       H.cubeTest.test (S.n + 1) S.hk c (stepAverage C.toScales H.cubeTest.hr S.n S.hk V') ≠ ⊤ := by
     rw [hV'.stepAverage_eq]
     intro htop
-    refine H.plaquetteTestProduct_ne_zero_iff.1 S.hyp.plaquetteTestProduct_ne_zero c
+    refine H.plaquetteTestProduct_ne_zero_iff.1 hS.plaquetteTestProduct_ne_zero c
       (S.ℓ.inner_newS_subset_inner_stepTestRegion S.σ hc) ?_
-    rw [htop, ENNReal.top_div_of_ne_top S.hyp.numbers.ε_succ_ne_top, softChi_top]
+    rw [htop, ENNReal.top_div_of_ne_top hS.numbers.ε_succ_ne_top, softChi_top]
   beta_reduce
   rw [H.deviation_of_test_ne_top htest, H.stepReferenceField_congr c hV'.stepAverage_eq,
     localDeviationTest_eq_sup]
-  exact softChi_sup_div_eq_of_forall S.hyp.numbers.κs_pos
-    fun b hb ↦ h.deviation_eq_or_le S hA' hV' hc hb
+  exact softChi_sup_div_eq_of_forall hS.numbers.κs_pos
+    fun b hb ↦ h.deviation_eq_or_le S hS hA' hV' hc hb
 
 omit hA' in
 /-- **`eq:boundary-change-identity`** (Core): for a function `F` of the fluctuation `A` on
@@ -802,12 +534,12 @@ theorem integral_eq {X R : Finset (C.s (S.n + 1) S.hk).Idx}
         fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct A)) R *
         H.deviationTestProduct S.n S.hk S.σ.newS (V' A)) • F A =
       S.changeIntegral t X R F := by
-  refine (h.isDiffeomorphOn S).integral_smul_eq_setIntegral (by simp) volume
+  refine (h.isDiffeomorphOn S hS).integral_smul_eq_setIntegral (by simp) volume
     (fun A hA ↦ ?_) fun A' hA' hF0 ↦ ?_
   · by_contra hF0
-    exact hA (S.hyp.fluctDomain_subset_boundaryDomain (hF A hF0))
-  · rw [h.fluctPassProduct_stepChange hA' ht hX, h.fluctFailProduct_stepChange hA' ht hR,
-      h.deviationTestProduct_eq hA' (hV' _ hF0)]
+    exact hA (hS.fluctDomain_subset_boundaryDomain (hF A hF0))
+  · rw [h.fluctPassProduct_stepChange hS hA' ht hX, h.fluctFailProduct_stepChange hS hA' ht hR,
+      h.deviationTestProduct_eq hS hA' (hV' _ hF0)]
 
 end BoundaryChangeConstants.Holds
 
@@ -891,13 +623,13 @@ theorem exists_isBoundaryChangeConstants (hO : K.IsOldTestsConstants hr hG eMc O
     (le_max_right _ _).trans (le_max_right _ _)⟩
   refine ⟨δ, hδ, hle, B, fun C H hL heMc hP ↦ ?_⟩
   have hi := hC₀ B (le_max_left _ _) C H hL heMc hP
-  refine ⟨hi, fun S ↦ ?_, BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
+  refine ⟨hi, fun S hS ↦ ?_, BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
     ((hO C H hL heMc hP).of_δ₂_le hδ hle) hi⟩
   -- (ii) from (i) and `exists_isDiffeomorphOn_boundaryChange`
-  have hη := B.fieldBound_nonneg (O.withδ₂ δ hδ) C (S.n + 1) S.hyp.ε_pos.le
-  refine hK' S.hyp.g_pos S.hyp.toReal_ϑ_pos S.hyp.toReal_ϑ_le (fun t ht ↦ hi S _ ht) ?_
+  have hη := B.fieldBound_nonneg (O.withδ₂ δ hδ) C (S.n + 1) hS.ε_pos.le
+  refine hK' hS.g_pos hS.toReal_ϑ_pos hS.toReal_ϑ_le (fun t ht ↦ hi S hS _ ht) ?_
   exact (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) hη).trans
-    S.hyp.C₁₃_mul_fieldBound_le_toReal
+    hS.C₁₃_mul_fieldBound_le_toReal
 
 end MinimiserConstants.IsOldTestsConstants
 
