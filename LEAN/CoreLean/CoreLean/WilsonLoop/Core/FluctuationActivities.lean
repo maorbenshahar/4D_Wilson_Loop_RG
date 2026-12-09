@@ -128,6 +128,26 @@ theorem mayerTerm_congr {l : P} {𝒟 : Finset ι} {A A' : T → F}
   simp_rw [mayerTerm_eq_prod]
   exact prod_congr rfl fun y hy ↦ by rw [h y hy]
 
+/-! #### The integrand with a factor -/
+
+section Factor
+
+variable [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)] {E' : Type*}
+  [NormedAddCommGroup E'] [NormedSpace ℂ E'] (m : ContinuousMultilinearMap ℂ E E')
+
+/-- **The integrand with a factor `𝔠`** (Core, `lem:activity-term`): `𝔠(A) 𝖬_𝐃(A) 𝒳(A)`, with
+`𝒳 = m (𝒳_G)_G` (`FluctuationData.integrand`).  The term of a pair `(𝐃, P)` in `eq:mayer-resummed`
+is the case of the factor of its cut-offs (`pairTerm`). -/
+def factorTerm (l : P) (𝔠 : (T → F) → ℂ) (𝒟 : Finset ι) (A : T → F) : E' :=
+  (𝔠 A * D.mayerTerm l 𝒟 A) • m fun G ↦ D.marked G l A
+
+/-- The integrand with a factor, unfolded. -/
+theorem factorTerm_def (l : P) (𝔠 : (T → F) → ℂ) (𝒟 : Finset ι) (A : T → F) :
+    D.factorTerm m l 𝔠 𝒟 A = (𝔠 A * D.mayerTerm l 𝒟 A) • m fun G ↦ D.marked G l A :=
+  rfl
+
+end Factor
+
 /-! #### (ii) The expansion of the restrictions of the field -/
 
 section Resummed
@@ -166,8 +186,13 @@ variable [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)] {E' : 
 /-- **The term of a pair `(𝐃, P)`** in `𝖥(Z₀; A)` (Core, `eq:mayer-resummed`):
 `(-1)^{#P} Π_{b ⊂ Y₀(𝐃)} χ_b Π_{b ∈ P} (1 - χ_b) 𝖬_𝐃(A) 𝒳(A)`, with `𝒳 = m (𝒳_G)_G`
 (`FluctuationData.integrand`). -/
-def pairTerm (l : P) (𝒟 : Finset ι) (B : Finset T) (A : T → F) : E' :=
-  ((D.cutoffFactor K 𝒟 B A : ℂ) * D.mayerTerm l 𝒟 A) • m fun G ↦ D.marked G l A
+def pairTerm (l : P) (𝒟 : Finset ι) (B : Finset T) : (T → F) → E' :=
+  D.factorTerm m l (fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) 𝒟
+
+/-- The term of a pair is the integrand with the factor of its cut-offs. -/
+theorem pairTerm_eq_factorTerm (l : P) (𝒟 : Finset ι) (B : Finset T) :
+    D.pairTerm K m l 𝒟 B = D.factorTerm m l (fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) 𝒟 :=
+  rfl
 
 theorem pairTerm_def (l : P) (𝒟 : Finset ι) (B : Finset T) (A : T → F) :
     D.pairTerm K m l 𝒟 B A =
@@ -290,6 +315,28 @@ theorem IsData.abs_cutoffFactor_le_one (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (
     abs_of_nonneg h₀, abs_of_nonneg h₀']
   exact (mul_le_of_le_one_left h₀' h₁).trans h₁'
 
+/-- The cut-off factor of a pair vanishes where the field is above the threshold `t` on a bond of
+`Y₀(𝐃)`. -/
+theorem IsData.cutoffFactor_eq_zero_of_le (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {𝒟 : Finset ι}
+    {B : Finset T} {A : T → F} {b : T} (hb : b ∈ K.bondsIn (K.baseUnion 𝒟)) (h : t ≤ ν (A b)) :
+    D.cutoffFactor K 𝒟 B A = 0 :=
+  cutoffFactor_eq_zero D K hb (hD.cutoff_eq_zero b _ h)
+
+/-- The cut-off factor of a pair `(𝐃, P)` vanishes where the field is below `t/2` on a bond of
+`P`. -/
+theorem IsData.cutoffFactor_eq_zero_of_lt (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {𝒟 : Finset ι}
+    {B : Finset T} {A : T → F} {b : T} (hb : b ∈ B) (h : ν (A b) < t / 2) :
+    D.cutoffFactor K 𝒟 B A = 0 := by
+  rw [cutoffFactor, prod_eq_zero hb (by rw [hD.cutoff_eq_one b _ h, sub_self]), mul_zero]
+
+/-- The cut-off factor of a pair is Borel in the field. -/
+theorem IsData.measurable_cutoffFactor (hD : D.IsData Y ν 𝓛 κ E₀ εV t) (𝒟 : Finset ι)
+    (B : Finset T) : Measurable fun A : T → F ↦ D.cutoffFactor K 𝒟 B A :=
+  (measurable_const.mul (Finset.measurable_prod _ fun b _ ↦
+    (hD.measurable_cutoff b).comp (measurable_pi_apply b))).mul
+    (Finset.measurable_prod _ fun b _ ↦
+      measurable_const.sub ((hD.measurable_cutoff b).comp (measurable_pi_apply b)))
+
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E']
   (m : ContinuousMultilinearMap ℂ E E')
 
@@ -346,16 +393,12 @@ variable [∀ G, FiniteDimensional ℂ (E G)] [∀ G, BorelSpace (E G)]
 theorem IsData.stronglyMeasurable_pairTerm (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P}
     (hl : l ∈ 𝓛) (𝒟 : Finset ι) (B : Finset T) :
     StronglyMeasurable (D.pairTerm K m l 𝒟 B) := by
-  have hχ : Measurable fun A : T → F ↦ D.cutoffFactor K 𝒟 B A :=
-    (measurable_const.mul (Finset.measurable_prod _ fun b _ ↦
-      (hD.measurable_cutoff b).comp (measurable_pi_apply b))).mul
-      (Finset.measurable_prod _ fun b _ ↦
-        measurable_const.sub ((hD.measurable_cutoff b).comp (measurable_pi_apply b)))
   have hM : Measurable fun A : T → F ↦ D.mayerTerm l 𝒟 A := by
     simp_rw [mayerTerm_eq_prod]
     exact Finset.measurable_prod _ fun y _ ↦
       (Complex.measurable_exp.comp (hD.measurable_potential y l hl)).sub_const 1
-  exact ((Complex.measurable_ofReal.comp hχ).mul hM).stronglyMeasurable.smul
+  exact ((Complex.measurable_ofReal.comp (hD.measurable_cutoffFactor 𝒟 B)).mul
+    hM).stronglyMeasurable.smul
     (hD.stronglyMeasurable_map_marked m hl)
 
 /-- **`𝖥(Z₀; ·)` is strongly measurable** in the field (Core, the proof of

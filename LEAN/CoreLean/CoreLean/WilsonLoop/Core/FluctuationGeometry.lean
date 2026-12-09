@@ -21,6 +21,8 @@ supplies their cubes.
 * `FluctuationGeometry.IsProper`: the domains, the sets `D_G` and the bonds have cubes.
 * `FluctuationGeometry.bondsIn X`: the bonds of `S` with both ends in `X`, `S ∩ X_b`; the set
   `S₀(Z₀)` of `def:fluctuation-activities`(iii) is `K.bondsIn Z₀`.
+* `FluctuationGeometry.IsBondBounded`, `.IsDomainSummable`, `.IsCoreGeometry`: at most `8M⁴k`
+  bonds in `k` cubes, `eq:domain-sum`, and the two with the nonnegative sizes.
 * `FluctuationGeometry.markedUnion`, `.baseUnion`, `.outerBonds`, `.pairUnion`: `D^#(𝔊')`,
   `Y₀(𝐃)`, the bonds of `S` with an end outside `Y₀(𝐃)`, and `Z₀(𝐃, P)`.
 * `CoreLean.WilsonLoop.CubeGrid.activityCentre`: `Z'₀`, the smallest union of cubes of
@@ -127,6 +129,53 @@ def toDomainGeometry : DomainGeometry T ι where
   bonds y := K.bondsIn (K.domainCubes y)
   size := K.size
   numCubes y := #(K.domainCubes y)
+
+/-- **A union of `k` cubes carries at most `8M⁴k` bonds** of `S`, `M` the side of the cubes in
+lattice units (Core, the proof of `lem:activity-term`: "`dim E₁ ≤ 8M⁴ dim 𝔤 #(Z₀)`, since a cube
+of `π_n` has at most `(M + 1)⁴ ≤ 2M⁴` sites and every site is the first end of at most four
+bonds"). -/
+def IsBondBounded (M : ℝ) : Prop :=
+  ∀ X : Finset Q, ((K.bondsIn X).card : ℝ) ≤ 8 * M ^ 4 * X.card
+
+/-- The domains of a geometry with at most `8M⁴k` bonds in `k` cubes carry at most `8M⁴#(Y)`
+bonds. -/
+theorem IsBondBounded.toDomainGeometry {K : FluctuationGeometry T ι 𝔊 Q} {M : ℝ}
+    (h : K.IsBondBounded M) : K.toDomainGeometry.IsBondBounded M :=
+  fun y ↦ h (K.domainCubes y)
+
+/-- **`eq:domain-sum`** for the domains of the geometry: the sum of `e^{-κ d_n(Y)}` over the
+domains `Y` which contain a given cube is at most `C` (the Core's `c_dom = 2^{6·2¹⁰} + 1` for
+`κ ≥ κ₂`, upstream's `PolymerGrid.D7`).  For the connected unions of cubes of a grid it is
+upstream's `CoreLean.domain_sum_finset` and `CoreLean.domain_sum_torus`
+(`CoreLean/CubeCount.lean`, `CoreLean/CubeCountTorus.lean`), which the geometry of a step will
+bridge to. -/
+def IsDomainSummable [Fintype ι] (κ C : ℝ) : Prop :=
+  ∀ q : Q, ∑ y with q ∈ K.domainCubes y, Real.exp (-(κ * K.size y)) ≤ C
+
+/-- **The geometry of the Core's estimates of the activities** (`lem:activity-term`,
+`lem:activity-sum`): the sizes of the domains are nonnegative, `k` cubes carry at most `8M⁴k`
+bonds, and the sum over the domains through a cube is at most `C` (`eq:domain-sum`).  For the
+geometry of a step these are three separate debts:
+
+* `isDomainSummable` is upstream's `CoreLean.domain_sum_torus`/`CoreLean.domain_sum_finset`, once
+  the domains `ι` index distinct connected unions of cubes;
+* `nonnegSize` is upstream's `size_nonneg` (`CoreLean/CubeCountTorus.lean`);
+* `isBondBounded` is a count of the lattice which upstream does not have; the Core's argument,
+  `(M + 1)⁴ ≤ 2M⁴`, needs `M ≥ 6`. -/
+structure IsCoreGeometry [Fintype ι] (M κ C : ℝ) : Prop where
+  /-- The sizes `d_n(Y)` of the domains are nonnegative. -/
+  nonnegSize : K.toDomainGeometry.NonnegSize
+  /-- At most `8M⁴k` bonds in `k` cubes. -/
+  isBondBounded : K.IsBondBounded M
+  /-- `eq:domain-sum`. -/
+  isDomainSummable : K.IsDomainSummable κ C
+
+/-- The geometry of the Core's estimates gives the hypotheses on the domains of
+`lem:data-mean`(i) (`FluctuationData.IsData.isData_shift`). -/
+theorem IsCoreGeometry.toDomainGeometry [Fintype ι] {K : FluctuationGeometry T ι 𝔊 Q}
+    {M κ C : ℝ} (h : K.IsCoreGeometry M κ C) :
+    K.toDomainGeometry.NonnegSize ∧ K.toDomainGeometry.IsBondBounded M :=
+  ⟨h.nonnegSize, h.isBondBounded.toDomainGeometry⟩
 
 end Bonds
 

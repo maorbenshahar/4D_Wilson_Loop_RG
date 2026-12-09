@@ -398,7 +398,7 @@ variable {T F W Q Q' : Type*} [Fintype T] [DecidableEq T] [NormedAddCommGroup F]
   {P : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)]
   [Fintype ι] [Fintype 𝔊] {D : FluctuationData T F P ι 𝔊 E} {K : FluctuationGeometry T ι 𝔊 Q}
   (m : ContinuousMultilinearMap ℂ E E') (c : FibrePairing F W)
-  (O : Finset Q → (Q' → ℂ) → ConditioningOperators T W)
+  (O : P → Finset Q → (Q' → ℂ) → ConditioningOperators T W)
 
 namespace FluctuationData
 
@@ -409,7 +409,7 @@ data are local (`IsLocal`, `IsMarkedOn`): `𝖥(Z₀; ·)` reads the field on `S
 translation by `μ₀` is the shift by `μ`. -/
 theorem paramTerm_mean (hD : D.IsLocal K.toDomainGeometry) (hK : D.IsMarkedOn K) (l : P)
     (μ μ' : T → F) (Z₀ : Finset Q) (s : Q' → ℂ)
-    (hQ : (O Z₀ s).condForm c (K.bondsIn Z₀) ∈ complexGaussianForms (K.bondsIn Z₀ → F)) :
+    (hQ : (O l Z₀ s).condForm c (K.bondsIn Z₀) ∈ complexGaussianForms (K.bondsIn Z₀ → F)) :
     D.paramTerm K m c O l (μ, μ') Z₀ s = (D.shift μ).paramTerm K m c O l (0, μ') Z₀ s := by
   rw [paramTerm_def, paramTerm_def, paramIntegral_def, paramIntegral_def,
     ConditioningOperators.condIntegral_mean _ c _ hQ]
@@ -422,7 +422,7 @@ theorem paramTerm_mean (hD : D.IsLocal K.toDomainGeometry) (hK : D.IsMarkedOn K)
 mean `μ` is the term `f(Z₀; s)` of the data shifted by `μ`. -/
 theorem paramTerm_mean_real (hD : D.IsLocal K.toDomainGeometry) (hK : D.IsMarkedOn K) (l : P)
     (μ : T → F) (Z₀ : Finset Q) (s : Q' → ℂ)
-    (hQ : (O Z₀ s).condForm c (K.bondsIn Z₀) ∈ complexGaussianForms (K.bondsIn Z₀ → F)) :
+    (hQ : (O l Z₀ s).condForm c (K.bondsIn Z₀) ∈ complexGaussianForms (K.bondsIn Z₀ → F)) :
     D.paramTerm K m c O l (μ, 0) Z₀ s = (D.shift μ).paramTerm K m c O l 0 Z₀ s :=
   paramTerm_mean m c O hD hK l μ 0 Z₀ s hQ
 
@@ -448,11 +448,11 @@ coefficients `f_σ` are formed, and the terms with the mean are holomorphic ther
 (`lem:data-mean`(iii) and `lem:activity-term` give both on the polydisc `|s(Δ)| < e^{κ₁+1}`). -/
 theorem activity_paramTerm_mean (hD : D.IsLocal K.toDomainGeometry) (hK : D.IsMarkedOn K)
     (m : ContinuousMultilinearMap ℂ E E') (c : FibrePairing F W)
-    (O : Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W) (l : P) (μ μ' : T → F)
+    (O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W) (l : P) (μ μ' : T → F)
     {U : Set (G.Idx → ℂ)} (hU : IsOpen U) (hbox : ParamExp.unitBox Finset.univ 0 ⊆ U)
     (hf : ∀ Z₀, AnalyticOnNhd ℂ (D.paramTerm K m c O l (μ, μ') Z₀) U)
     (hQ : ∀ Z₀, ∀ s ∈ U,
-      (O Z₀ s).condForm c (K.bondsIn Z₀) ∈ complexGaussianForms (K.bondsIn Z₀ → F))
+      (O l Z₀ s).condForm c (K.bondsIn Z₀) ∈ complexGaussianForms (K.bondsIn Z₀ → F))
     (Z : Finset G.Idx) :
     activity g G (D.paramTerm K m c O l (μ, μ')) Z =
       activity g G ((D.shift μ).paramTerm K m c O l (0, μ')) Z := by

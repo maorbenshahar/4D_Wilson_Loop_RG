@@ -30,6 +30,8 @@ term `𝖦` and the integral `f = ∫ 𝖦 dμ₀` at one point are `Conditionin
 
 * `Cubes.componentsMeet_iff`: for `Y ⊆ Z`, every component of `Z` contains one of `Y` iff every
   cube of `Z` is joined to a cube of `Y` inside `Z`.
+* `Cubes.exists_disjoint_component_of_not_componentsMeet`: otherwise, for `Z = Y ∪ σ`, a cube of
+  `σ` has its component disjoint from `Y`.
 * `paramIntegral_congr_of_isCentreIndependent`: for centre-independent operators, `f(Z₀; s)` reads
   `s` outside `Z'₀` only.
 
@@ -96,16 +98,18 @@ namespace FluctuationData
 variable {P : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)]
   [Fintype ι] [Fintype 𝔊] (D : FluctuationData T F P ι 𝔊 E) (K : FluctuationGeometry T ι 𝔊 Q)
   (m : ContinuousMultilinearMap ℂ E E') (c : FibrePairing F W)
-  (O : Finset Q → (Q' → ℂ) → ConditioningOperators T W)
+  (O : P → Finset Q → (Q' → ℂ) → ConditioningOperators T W)
 
 /-- **`f(Z₀; s)`** (Core, `def:fluctuation-activities`(iv)), at the parameter `λ = l` of the data
-and with a mean `ã = (μ, μ')` (`def:data-mean`(ii)): `paramIntegral` of `𝖥(Z₀; ·)`.  The Core's
-`f(Z₀; s)` is the case `ã = 0`. -/
+and of the operators, with a mean `ã = (μ, μ')` (`def:data-mean`(ii)): `paramIntegral` of
+`𝖥(Z₀; ·)` with the operators `O l`.  The Core's `f(Z₀; s)` is the case `ã = 0`.  The operators
+are a family in `λ`, as the data are (the forms of the case (b) of `lem:activity-term` depend on
+`λ`); operators which do not depend on `λ` are a constant family. -/
 def paramTerm (l : P) (a : (T → F) × (T → F)) (Z₀ : Finset Q) (s : Q' → ℂ) : E' :=
-  paramIntegral K c O a Z₀ (D.resummedTerm K m l Z₀) s
+  paramIntegral K c (O l) a Z₀ (D.resummedTerm K m l Z₀) s
 
 theorem paramTerm_def (l : P) (a : (T → F) × (T → F)) (Z₀ : Finset Q) (s : Q' → ℂ) :
-    D.paramTerm K m c O l a Z₀ s = paramIntegral K c O a Z₀ (D.resummedTerm K m l Z₀) s :=
+    D.paramTerm K m c O l a Z₀ s = paramIntegral K c (O l) a Z₀ (D.resummedTerm K m l Z₀) s :=
   rfl
 
 end FluctuationData
@@ -147,6 +151,18 @@ theorem componentsMeet_iff (hYZ : Y ⊆ Z) :
 /-- Every connected component of `Z` contains one of `Z`. -/
 theorem componentsMeet_self (Z : Finset (Fin 4 → ZMod N)) : ComponentsMeet Z Z :=
   (componentsMeet_iff subset_rfl).2 fun c hc ↦ ⟨c, hc, Relation.ReflTransGen.refl⟩
+
+/-- **A component of `Y ∪ σ` without a cube of `Y`**: if not every connected component of `Y ∪ σ`
+contains a connected component of `Y`, some cube of `σ` has its component in `Y ∪ σ` disjoint
+from `Y` (Core, the proof of `lem:fluctuation-identity`(ii): "a component of `Z'₀ ∪ ⋃σ` which
+contains no cube of `Z'₀`, so that its cubes belong to `σ`"). -/
+theorem exists_disjoint_component_of_not_componentsMeet {σ : Finset (Fin 4 → ZMod N)}
+    (h : ¬ComponentsMeet (Y ∪ σ) Y) : ∃ Δ ∈ σ, Disjoint (component (Y ∪ σ) Δ) Y := by
+  obtain ⟨Δ, hΔ, hlink⟩ : ∃ Δ ∈ Y ∪ σ, ∀ c' ∈ Y, ¬Linked (Y ∪ σ) Δ c' := by
+    by_contra! H
+    exact h ((componentsMeet_iff Finset.subset_union_left).2 H)
+  exact ⟨Δ, (Finset.mem_union.1 hΔ).resolve_left fun hc ↦ hlink Δ hc Relation.ReflTransGen.refl,
+    Finset.disjoint_left.2 fun d hd hdY ↦ hlink d hdY (mem_component.1 hd).2⟩
 
 end Cubes
 

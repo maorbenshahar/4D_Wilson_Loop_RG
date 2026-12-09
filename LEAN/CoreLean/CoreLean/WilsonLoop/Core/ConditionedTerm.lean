@@ -287,6 +287,86 @@ theorem condIntegral_smul (a : (S₀ → F) × (S₀ → F)) (z : ℂ) (Φ : (S�
     O.condIntegral c S₀ a (fun A ↦ z • Φ A) = z • O.condIntegral c S₀ a Φ := by
   simp_rw [condIntegral_def, condTerm_smul, integral_smul]
 
+/-- **The integrals of `f` converge** (Core, `lem:activity-term`: "`f_{𝐃,P}(s)` is defined"): for
+every `X` the integrand of the conditioned term `𝖦(X)` is integrable, and `X ↦ 𝖦(X)` is integrable
+against `μ₀`. -/
+def IsCondIntegrable (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') : Prop :=
+  (∀ X : T → F, Integrable fun A ↦ Complex.exp (-O.condForm c S₀ A A / 2) •
+      Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ A) ∧
+    Integrable (fun X ↦ O.condTerm c S₀ a Φ (WithLp.ofLp X)) (stdGaussian (PiLp 2 fun _ : T ↦ F))
+
+variable {O c S₀}
+
+/-- `𝖦` reads the operators through the form `Q` and the source `X ↦ ⟨·, v(X)⟩` only. -/
+theorem condTerm_congr {O' : ConditioningOperators T W}
+    (hQ : O.condForm c S₀ = O'.condForm c S₀) (hv : O.source c S₀ = O'.source c S₀)
+    (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') (X : T → F) :
+    O.condTerm c S₀ a Φ X = O'.condTerm c S₀ a Φ X := by
+  rw [condTerm_def, condTerm_def, hQ, hv]
+
+/-- **`f` reads the operators through the form `Q` and the source only** (Core, the proof of
+`lem:fluctuation-identity`(ii): "`f(Z₀; s)` depends on `s` through the terms of `Γ₀(s)` with
+entries in `S₀`, of `Γ(s)` with outputs in `S₀`, and of `T(s)` which are linked to these"). -/
+theorem condIntegral_congr {O' : ConditioningOperators T W}
+    (hQ : O.condForm c S₀ = O'.condForm c S₀) (hv : O.source c S₀ = O'.source c S₀)
+    (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') :
+    O.condIntegral c S₀ a Φ = O'.condIntegral c S₀ a Φ := by
+  simp_rw [condIntegral_def, condTerm_congr hQ hv]
+
+/-- `𝖦` of the zero integrand vanishes. -/
+@[simp]
+theorem condTerm_zero_right (a : (S₀ → F) × (S₀ → F)) (X : T → F) :
+    O.condTerm c S₀ a (fun _ ↦ (0 : E')) X = 0 := by
+  simpa using O.condTerm_smul c S₀ a 0 (fun _ ↦ (0 : E')) X
+
+/-- **`𝖦` of a finite sum of integrands** is the sum of the `𝖦`s, for integrands integrable
+against the tilted density. -/
+theorem condTerm_finsetSum {α : Type*} {a : (S₀ → F) × (S₀ → F)} (t : Finset α)
+    {Φ : α → (S₀ → F) → E'} {X : T → F}
+    (h : ∀ i ∈ t, Integrable fun A ↦ Complex.exp (-O.condForm c S₀ A A / 2) •
+      Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ i A) :
+    O.condTerm c S₀ a (fun A ↦ ∑ i ∈ t, Φ i A) X = ∑ i ∈ t, O.condTerm c S₀ a (Φ i) X :=
+  complexGaussianTiltedIntegral_finsetSum t h
+
+/-- The integrals of `f` for a sum of two integrands converge if those of the two do. -/
+theorem IsCondIntegrable.add {a : (S₀ → F) × (S₀ → F)} {Φ Φ' : (S₀ → F) → E'}
+    (h : O.IsCondIntegrable c S₀ a Φ) (h' : O.IsCondIntegrable c S₀ a Φ') :
+    O.IsCondIntegrable c S₀ a fun A ↦ Φ A + Φ' A := by
+  refine ⟨fun X ↦ ((h.1 X).add (h'.1 X)).congr (.of_forall fun A ↦ by simp [smul_add]),
+    (h.2.add h'.2).congr (.of_forall fun X ↦ ?_)⟩
+  simp [O.condTerm_add c S₀ (h.1 _) (h'.1 _)]
+
+/-- The integrals of `f` for the zero integrand converge. -/
+theorem isCondIntegrable_zero (a : (S₀ → F) × (S₀ → F)) :
+    O.IsCondIntegrable c S₀ a fun _ ↦ (0 : E') :=
+  ⟨fun X ↦ by simp, by simp⟩
+
+/-- The integrals of `f` for a finite sum of integrands converge if those of the terms do. -/
+theorem IsCondIntegrable.finsetSum {α : Type*} {a : (S₀ → F) × (S₀ → F)} (t : Finset α)
+    {Φ : α → (S₀ → F) → E'} (h : ∀ i ∈ t, O.IsCondIntegrable c S₀ a (Φ i)) :
+    O.IsCondIntegrable c S₀ a fun A ↦ ∑ i ∈ t, Φ i A :=
+  ⟨fun X ↦ (integrable_finsetSum t fun i hi ↦ (h i hi).1 X).congr
+      (.of_forall fun A ↦ by simp [Finset.smul_sum]),
+    (integrable_finsetSum t fun i hi ↦ (h i hi).2).congr
+      (.of_forall fun X ↦ (condTerm_finsetSum t fun i hi ↦ (h i hi).1 _).symm)⟩
+
+/-- `f` is additive in the integrand where its integrals converge. -/
+theorem condIntegral_add {a : (S₀ → F) × (S₀ → F)} {Φ Φ' : (S₀ → F) → E'}
+    (h : O.IsCondIntegrable c S₀ a Φ) (h' : O.IsCondIntegrable c S₀ a Φ') :
+    O.condIntegral c S₀ a (fun A ↦ Φ A + Φ' A) =
+      O.condIntegral c S₀ a Φ + O.condIntegral c S₀ a Φ' := by
+  simp_rw [condIntegral_def, O.condTerm_add c S₀ (h.1 _) (h'.1 _)]
+  exact integral_add h.2 h'.2
+
+/-- **`f` of a finite sum of integrands** is the sum of the `f`s where their integrals converge. -/
+theorem condIntegral_finsetSum {α : Type*} {a : (S₀ → F) × (S₀ → F)} (t : Finset α)
+    {Φ : α → (S₀ → F) → E'} (h : ∀ i ∈ t, O.IsCondIntegrable c S₀ a (Φ i)) :
+    O.condIntegral c S₀ a (fun A ↦ ∑ i ∈ t, Φ i A) = ∑ i ∈ t, O.condIntegral c S₀ a (Φ i) := by
+  simp_rw [condIntegral_def, condTerm_finsetSum t fun i hi ↦ (h i hi).1 _]
+  exact integral_finsetSum t fun i hi ↦ (h i hi).2
+
+variable (O c S₀)
+
 /-- **The real part of the mean is a translation**, for `f` (`condTerm_mean`). -/
 theorem condIntegral_mean (hQ : O.condForm c S₀ ∈ complexGaussianForms (S₀ → F))
     (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') :

@@ -225,6 +225,16 @@ theorem complexGaussianTiltedIntegral_add {μ : Measure E} {Q : E →L[ℝ] E �
   simp_rw [complexGaussianTiltedIntegral, complexGaussianIntegral, smul_add,
     integral_add hF hF', smul_add]
 
+/-- The tilted integral of a finite sum is the sum of the tilted integrals when the integrands are
+integrable. -/
+theorem complexGaussianTiltedIntegral_finsetSum {α : Type*} {μ : Measure E}
+    {Q : E →L[ℝ] E →L[ℝ] ℂ} {w : E →L[ℝ] ℂ} (t : Finset α) {F : α → E → G}
+    (hF : ∀ i ∈ t, Integrable (fun x ↦ cexp (-Q x x / 2) • cexp (-w x) • F i x) μ) :
+    complexGaussianTiltedIntegral μ Q w (fun x ↦ ∑ i ∈ t, F i x) =
+      ∑ i ∈ t, complexGaussianTiltedIntegral μ Q w (F i) := by
+  simp_rw [complexGaussianTiltedIntegral, complexGaussianIntegral, Finset.smul_sum,
+    integral_finsetSum t hF, Finset.smul_sum]
+
 variable [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure]
 
 /-- **The tilted integral is normalised**: `Ψ = c` for the constant function `F = c`
