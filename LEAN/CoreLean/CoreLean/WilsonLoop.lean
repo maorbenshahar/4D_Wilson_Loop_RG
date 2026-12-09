@@ -178,6 +178,7 @@ import CoreLean.WilsonLoop.Core.StepCascade
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepData
 import CoreLean.WilsonLoop.Core.StepDataBridge
+import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.Core.StepMeanTransports
@@ -383,6 +384,7 @@ import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.GaugeGroup.Polish
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
+import CoreLean.WilsonLoop.GaugeGroup.Trace
 import CoreLean.WilsonLoop.Geometry
 import CoreLean.WilsonLoop.Lattice
 import CoreLean.WilsonLoop.Lattice.AxialGauge

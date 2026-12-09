@@ -2,6 +2,7 @@ import CoreLean.GaugeFixing
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+import CoreLean.WilsonLoop.GaugeGroup.Trace
 import CoreLean.WilsonLoop.Proof.Haar
 
 /-!
@@ -38,6 +39,11 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
   `CoreLean.GaugeFixing.gauge_fixing`; `TransportRule.integral_gaugeFixingWeight_gauge_extendOne`,
   `TransportRule.integral_gaugeFixingWeight_gauge_extendOne_of_pos`: the average of the normalised
   weight is one, for `ε > 0` by `gaugeNormalisation_pos`: `z(g, ε) > 0`.
+* `CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight_le`: the weight is at most
+  `z(g, ε)^{-(L⁴-1)#𝖯}`, by `TransportRule.gaugeFixingFunction_nonneg` (`𝐆 ≥ 0`, from
+  `GaugeGroup/Trace.lean`) and `TransportRule.axialCutoff_le_one`.
+* `CoreLean.WilsonLoop.Scales.ofFun_extendOne_mem_trivialOff`: `extendOne u` is a gauge
+  transformation of the points of `𝖯'`.
 
 ## Implementation notes
 
@@ -202,6 +208,22 @@ theorem measurable_extendOne [MeasurableSpace α] (P : Finset (S.cells (n + 1) h
   · simp only [Function.extend_apply' _ _ _ hx]
     exact measurable_const
 
+/-- The extension is `1` off `𝖯'`. -/
+theorem extendOne_apply_of_notMem {P : Finset (S.cells (n + 1) hn).Idx}
+    (u : S.offCentrePoints n hn P → α) {x : Site (S.cellNum n)}
+    (hx : x ∉ S.offCentrePoints n hn P) : S.extendOne n hn P u x = 1 := by
+  refine Function.extend_apply' _ _ _ ?_
+  rintro ⟨a, rfl⟩
+  exact hx a.2
+
+/-- **The gauge transformation `extendOne u` is trivial off `𝖯'`**: it is a gauge transformation of
+the points of `𝖯'`. -/
+theorem ofFun_extendOne_mem_trivialOff {β : Type*} [Group β] (P : Finset (S.cells (n + 1) hn).Idx)
+    (u : S.offCentrePoints n hn P → β) :
+    GaugeTransform.ofFun (S.extendOne n hn P u) ∈
+      GaugeTransform.trivialOff (S.offCentrePoints n hn P : Set (Site (S.cellNum n))) :=
+  GaugeTransform.mem_trivialOff.2 fun _ hx ↦ extendOne_apply_of_notMem u hx
+
 end Scales
 
 /-! ### The gauge-fixing function -/
@@ -263,6 +285,18 @@ def axialCutoff (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx) (V : GField G (
 theorem axialCutoff_nonneg (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
     (V : GField G (S.cellNum n)) : 0 ≤ 𝔱.axialCutoff n hn ε P V :=
   prod_nonneg fun _ _ ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _
+
+/-- **`𝐆(𝖯, V_n) ≥ 0`**: each term `1 - re tr V_n(y, x)` is nonnegative
+(`GaugeGroup.re_ntr_le_one`). -/
+theorem gaugeFixingFunction_nonneg (P : Finset (S.cells (n + 1) hn).Idx)
+    (V : GField G (S.cellNum n)) : 0 ≤ 𝔱.gaugeFixingFunction n hn P V :=
+  sum_nonneg fun _ _ ↦ sub_nonneg.2 (GaugeGroup.re_ntr_le_one _)
+
+/-- `χ_Ax(𝖯, V_n) ≤ 1`: a product of indicators. -/
+theorem axialCutoff_le_one (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
+    (V : GField G (S.cellNum n)) : 𝔱.axialCutoff n hn ε P V ≤ 1 :=
+  prod_le_one₀ (fun _ _ ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _)
+    fun _ _ ↦ Set.indicator_le_self' (fun _ _ ↦ zero_le_one) _
 
 /-- The gauge-fixing function is a Borel function of the field. -/
 theorem measurable_gaugeFixingFunction (P : Finset (S.cells (n + 1) hn).Idx) :
@@ -334,6 +368,17 @@ theorem gaugeFixingWeight_nonneg (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).I
     (V : GField G (S.cellNum n)) : 0 ≤ 𝔱.gaugeFixingWeight n hn g ε P V :=
   mul_nonneg (inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg G g ε) _))
     (mul_nonneg (𝔱.axialCutoff_nonneg ..) (Real.exp_pos _).le)
+
+/-- **The weight of the gauge fixing is at most `z(g, ε)^{-(L⁴-1)#𝖯}`**: `χ_Ax ≤ 1` and
+`𝐆 ≥ 0`. -/
+theorem gaugeFixingWeight_le (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
+    (V : GField G (S.cellNum n)) :
+    𝔱.gaugeFixingWeight n hn g ε P V ≤ (gaugeNormalisation G g ε ^ ((S.L ^ 4 - 1) * #P))⁻¹ := by
+  refine mul_le_of_le_one_right (inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg G g ε) _)) ?_
+  refine (mul_le_mul (𝔱.axialCutoff_le_one ..) (Real.exp_le_one_iff.2 ?_) (Real.exp_pos _).le
+    zero_le_one).trans_eq (one_mul 1)
+  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (by positivity))
+    (𝔱.gaugeFixingFunction_nonneg ..)
 
 /-- The weight of the gauge fixing is a Borel function of the field. -/
 theorem measurable_gaugeFixingWeight (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx) :

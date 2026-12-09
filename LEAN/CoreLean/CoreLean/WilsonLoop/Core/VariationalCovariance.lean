@@ -27,8 +27,9 @@ problem of a cube.
 
 * `CoreLean.WilsonLoop.Data.measurable_gauge`: the gauge transform of data is a Borel function of
   the transformation and the data.
-* `CoreLean.WilsonLoop.stepAverage_gauge`: the average from `T^{(j)}` to `T^{(j+1)}` is covariant
-  under the gauge transformations of the fine lattice (`lem:average`(iii)).
+* `CoreLean.WilsonLoop.stepAverage_gauge_scaleSite`: the average from `T^{(j)}` to `T^{(j+1)}`
+  is covariant under the gauge transformations of `T^{(j)}` (`lem:average`(iii));
+  `CoreLean.WilsonLoop.stepAverage_gauge`: so under those of the fine lattice.
 * `CoreLean.WilsonLoop.straightExt_gauge`: `Q^{s*}_j(V^u) = (Q^{s*}_j V)^{ũ}`, `ũ(x) = u(y)` for
   `x ∈ B^j(y)`.
 * `CoreLean.WilsonLoop.isRegularData_gauge_iff`, `CoreLean.WilsonLoop.gauge_mem_constraintSet_iff`,
@@ -195,6 +196,21 @@ theorem measurable_gauge :
 
 end Data
 
+/-- **`lem:average`(iii) for the average `M` from `T^{(j)}` to `T^{(j+1)}`**, for the gauge
+transformations with values in `G`: `M(V^u) = M(V)^{u ∘ L}` for every gauge transformation `u`
+of `T^{(j)}`, the point `y` of `T^{(j+1)}` being the point `L y` of `T^{(j)}`, the centre of its
+block (`Scales.centreChild_eq_cast_scaleSite`).  The other half of (iii), that `U^u ∈ 𝒪_c` if and
+only if `U ∈ 𝒪_c`, is absorbed by the total average `M`. -/
+theorem stepAverage_gauge_scaleSite {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+    (hr : G.IsLogRadius r) (S : Scales) (j : ℕ) (hj : j + 1 ≤ S.k) (V : GField G (S.cellNum j))
+    (u : Site (S.cellNum j) → G.carrier) :
+    stepAverage S hr j hj (V.gauge u) = (stepAverage S hr j hj V).gauge fun y ↦
+      u ((scaleSite S.L y).cast (S.L_mul_cellNum_succ (by omega))) := by
+  rw [stepAverage, stepAverage, GField.cast_gauge, blockAverage_gauge]
+  congr 1
+  funext y
+  rw [Function.comp_apply, Site.cast_eq_natCast_val]
+
 /-- **The average `M` from `T^{(j)}` to `T^{(j+1)}` is gauge covariant** (`lem:average`(iii)):
 for a gauge transformation `u` of the fine lattice acting through the centres of the cells,
 `M((V_j)^u) = (M V_j)^u` (`blockAverage_gauge`, the centres of the cells of `T^{(j+1)}` being
@@ -204,10 +220,11 @@ theorem stepAverage_gauge {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
     (u : Site S.size → G.carrier) :
     stepAverage S hr j hj (V.gauge fun y ↦ u ((S.cells j (by omega)).centre y)) =
       (stepAverage S hr j hj V).gauge fun y ↦ u ((S.cells (j + 1) hj).centre y) := by
-  funext μ y
-  rw [stepAverage, stepAverage, GField.cast_gauge, blockAverage_gauge]
-  simp only [GField.gauge, Function.comp_apply]
-  rw [centre_scaleSite j hj, centre_scaleSite j hj]
+  rw [stepAverage_gauge_scaleSite]
+  congr 1
+  funext y
+  rw [Site.cast_eq_natCast_val]
+  exact congrArg u (centre_scaleSite j hj y)
 
 section Problem
 
