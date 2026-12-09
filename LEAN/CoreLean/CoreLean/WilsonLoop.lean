@@ -80,6 +80,7 @@ import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
 import CoreLean.WilsonLoop.Core.FluctuationGeometry
+import CoreLean.WilsonLoop.Core.FluctuationIdentity
 import CoreLean.WilsonLoop.Core.FluctuationIntegral
 import CoreLean.WilsonLoop.Core.FluctuationJacobian
 import CoreLean.WilsonLoop.Core.FreeData
