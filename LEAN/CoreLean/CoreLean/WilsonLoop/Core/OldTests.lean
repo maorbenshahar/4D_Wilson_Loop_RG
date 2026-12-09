@@ -333,6 +333,23 @@ theorem OldTestsRegular.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.�
       (OldTestsConstants.tailBound_le_withδ₂ hle C (n + 1)) (h.pos hnum).le)).trans
       h.tailBound_mul_le }
 
+/-- **The hypothesis reads a choice through its region and a support through its sites**: it
+moves between two choices of the step with the same region (such as `σ` and `σ.setR R`), whose
+sequences are equal but not definitionally (`Label.toDomainSeq_step_eq_of_region_eq`), and two
+supports of them with the same sites (such as the transports `DomainSeq.Support.congr` of one
+support). -/
+theorem OldTestsRegular.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region = σ'.region)
+    {W' : (ℓ.step σ' hLR).toDomainSeq.Support eM₁ heM₁ R₂} (hW : W.sites = W'.sites)
+    (h : H.OldTestsRegular O ℓ σ hLR Vn V W ε) : H.OldTestsRegular O ℓ σ' hLR Vn V W' ε where
+  enlarge_subset := by
+    rw [← hW, ← Label.StepChoice.coe_region σ', ← hσ]
+    exact h.enlarge_subset
+  ε_le := h.ε_le
+  le_c₈ := h.le_c₈
+  tailBound_mul_le := h.tailBound_mul_le
+  isRegularData := hW ▸ h.isRegularData
+  transport_eq_mean := h.transport_eq_mean
+
 end OldTestsRegular
 
 variable (H)

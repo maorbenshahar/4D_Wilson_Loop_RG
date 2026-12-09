@@ -450,6 +450,14 @@ theorem stepZeta_nonneg (V : GField G (C.cellNum n)) (W : GField G (C.cellNum (n
     0 ≤ H.stepZeta ℓ hk g Ω V W :=
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ H.zetaTerm_nonneg ℓ hk g Ω _ _ V W
 
+variable {ℓ hk g Ω} in
+/-- `ζ(Ω^c_{n+1})` vanishes at the sets which are not regions of the step: its sum is empty. -/
+theorem stepZeta_of_notMem_newRegions (hΩ : Ω ∉ ℓ.newRegions hk) (V : GField G (C.cellNum n))
+    (W : GField G (C.cellNum (n + 1))) : H.stepZeta ℓ hk g Ω V W = 0 := by
+  refine Finset.sum_eq_zero fun P hP ↦ ?_
+  rw [Finset.filter_false_of_mem fun Q hQ hPQ ↦
+    hΩ (Label.mem_newRegions.2 ⟨P, mem_powerset.1 hP, Q, mem_powerset.1 hQ, hPQ⟩), sum_empty]
+
 /-- **`ζ(Ω^c_{n+1})` is a Borel function of `(V_n, V_{n+1})`**, for a positive softness, where the
 minimisers of the cubes of the deviation tests are Borel functions of their data
 (`measurable_axialMinimiser`). -/

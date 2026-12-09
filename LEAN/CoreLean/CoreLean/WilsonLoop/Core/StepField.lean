@@ -17,7 +17,6 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.stepOutBonds`: the bonds of `V^{out}_n`;
-  `Label.regionUnitBonds`: the bonds `𝖻^*(Ω_{n+1})` of the fluctuation;
   `Label.stepCoordinateSets`: the sets `𝖼(Ω_{n+1})`, `𝖻(Ω_{n+1})` of the coordinates.
 * `CoreLean.WilsonLoop.Label.IsStepGaugeInvariant`: the invariance of the factor `Φ` of the
   theorem.
@@ -28,7 +27,6 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 * `CoreLean.WilsonLoop.HistoryTests.stepField`: the field `eq:step-field`.
 * `CoreLean.WilsonLoop.HistoryTests.IsStepReferenceFamily`: the case of a step of
   `thm:fluctuation-coordinates`.
-* `CoreLean.WilsonLoop.fluctDomain`: the fluctuations with `g ‖A‖_∞ ≤ a`.
 
 ## Main statements
 
@@ -68,8 +66,8 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 * **The fields are total.**  `V^{out}_n` and `W` are the values on their bonds of fields of the
   whole lattice (`GField.glue`): `V^{out}_n` is continued by a fixed field which carries the fixed
   fields of the label.  The fluctuation `A` is a function on `𝖻^*(Ω_{n+1})`
-  (`Label.regionUnitBonds`), the set `Label.stepUnitBonds` of the choices with the region, on
-  which `prop:boundary-change` takes it.
+  (`Label.regionUnitBonds`, in `Core/BoundaryChangeProp.lean`), which is by definition the set
+  `Label.stepUnitBonds` of the choices with the region, on which `prop:boundary-change` takes it.
 * **Measurability.**  `V^{(n)}_W` reads the minimiser of the new sequence, a choice, which is a
   Borel function of the data in the setting of `thm:minimiser` (`HistoryTests.MinimiserSetting`);
   the field `eq:step-field` is continuous in `(W, A)` at each `V^{out}_n`
@@ -94,41 +92,6 @@ namespace WilsonLoop
 open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
 variable {N : ℕ}
-
-/-! ### The fluctuations of a given size -/
-
-section FluctDomain
-
-variable {G : GaugeGroup N} (hG : G.LieInput) {β : Type*}
-
-/-- **The fluctuations `A` with `g ‖A‖_∞ ≤ a`** (Core, `thm:step-identity`): the functions on `β`
-with values in `𝔤` with `g ‖A(b)‖ ≤ a` at every `b`, the norm being the operator norm of the
-matrix `A(b)`.  The integral over `A` in `eq:step-identity` is over this set at
-`a = (π/2) C₁₂ ε_n`. -/
-def fluctDomain (g a : ℝ) : Set (β → LieSpace hG) :=
-  {A | ∀ b, g * ‖val (A b)‖ ≤ a}
-
-variable {hG}
-
-theorem mem_fluctDomain {g a : ℝ} {A : β → LieSpace hG} :
-    A ∈ fluctDomain hG g a ↔ ∀ b, g * ‖val (A b)‖ ≤ a :=
-  Iff.rfl
-
-theorem isClosed_fluctDomain (g a : ℝ) : IsClosed (fluctDomain hG (β := β) g a) := by
-  simp only [fluctDomain, Set.ofPred_forall]
-  exact isClosed_iInter fun b ↦ isClosed_le
-    (continuous_const.mul ((continuous_val.comp (continuous_apply b)).norm)) continuous_const
-
-theorem measurableSet_fluctDomain [Finite β] (g a : ℝ) :
-    MeasurableSet (fluctDomain hG (β := β) g a) :=
-  (isClosed_fluctDomain g a).measurableSet
-
-/-- The domain grows with `a`. -/
-theorem fluctDomain_mono {g a a' : ℝ} (h : a ≤ a') :
-    fluctDomain hG (β := β) g a ⊆ fluctDomain hG g a' :=
-  fun _ hA b ↦ (hA b).trans h
-
-end FluctDomain
 
 /-! ### The bonds of a step to a region -/
 
@@ -186,23 +149,6 @@ theorem bondsMeeting_newΩ_subset_haarBonds (P Q : Finset (C.s (n + 1) hk).Idx) 
   · have := hd _ h₁ _ (hZ h₂)
     rw [Blocks.dinf_self] at this
     omega
-
-/-- **The bonds `𝖻^*(Ω_{n+1})` of a region**, on the unit lattice of `T^{(n+1)}`: the bonds of the
-fluctuation `A`; the set `Label.stepUnitBonds` of the choices with the region
-(`Label.stepUnitBonds_eq_regionUnitBonds`). -/
-def regionUnitBonds (Ω : ℓ.newRegions hk) : Finset (Fin 4 × Site (C.L * C.cellNum (n + 1))) :=
-  C.unitStarBonds n hk ((C.r (n + 1) hk).unionSites Ω)
-
-theorem stepUnitBonds_eq_regionUnitBonds (σ : ℓ.StepChoice hk) :
-    ℓ.stepUnitBonds σ = ℓ.regionUnitBonds σ.region :=
-  rfl
-
-/-- The fluctuation of a choice read on the bonds of `T^{(n)}` (`Label.stepFluct`, the form of
-`prop:boundary-change`) is that of its region. -/
-theorem stepFluct_eq_fluctOnBonds (σ : ℓ.StepChoice hk) {E : Type*} [Zero E]
-    (A : ℓ.stepUnitBonds σ → E) :
-    ℓ.stepFluct σ A = C.fluctOnBonds n hk (ℓ.regionUnitBonds σ.region) A :=
-  rfl
 
 /-- A bond of `𝖻^*(Ω_{n+1})` is a bond of `𝖻(Ω_{n+1})`. -/
 theorem mem_bondsMeeting_of_unitBond_mem_regionUnitBonds {Ω : ℓ.newRegions hk}
@@ -284,14 +230,6 @@ namespace HistoryTests
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
   {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (hLR : 27 < 8 * C.L * C.R (n + 1))
   (Ω : ℓ.newRegions hk) (W : Finset (Site C.size)) (V : Data G C.toScales)
-
-/-- `ζ(Ω^c_{n+1})` vanishes at the sets which are not regions of the step: its sum is empty. -/
-theorem stepZeta_of_notMem_newRegions {g : ℝ} {Ω : Finset (C.r (n + 1) hk).Idx}
-    (hΩ : Ω ∉ ℓ.newRegions hk) (Vn : GField G (C.cellNum n))
-    (Vn' : GField G (C.cellNum (n + 1))) : H.stepZeta ℓ hk g Ω Vn Vn' = 0 := by
-  refine Finset.sum_eq_zero fun P hP ↦ ?_
-  rw [Finset.filter_false_of_mem fun Q hQ hPQ ↦
-    hΩ (Label.mem_newRegions.2 ⟨P, mem_powerset.1 hP, Q, mem_powerset.1 hQ, hPQ⟩), sum_empty]
 
 /-- **The field of `T^{(n+1)}` on the right of `eq:step-identity`** (Core, `thm:step-identity`):
 "the field which equals `W` on `𝖼(Ω_{n+1})` and `M(V^{out}_n)` on the other bonds", the argument

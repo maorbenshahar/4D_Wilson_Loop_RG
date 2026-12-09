@@ -27,13 +27,15 @@ and consequently the identity `eq:boundary-change-identity` holds.
 
 * `CoreLean.WilsonLoop.BoundaryChangeConstants`: the numbers `c_bc`, `C₁₃`;
   `BoundaryChangeConstants.fieldBound`: `C₁₃ ε̂ e^{-δ₂ M₂ R_j}`.
-* `CoreLean.WilsonLoop.Label.stepUnitBonds`, `Label.stepFluct`: the bonds `𝖻^*(Ω_{n+1})` of the
-  fluctuation of a step, and the fluctuation read on the bonds of `T^{(n)}`.
+* `CoreLean.WilsonLoop.Label.regionUnitBonds`, `Label.regionFluct`: the bonds `𝖻^*(Ω_{n+1})` of
+  the fluctuation of a region of a step, and the fluctuation read on the bonds of `T^{(n)}`;
+  `Label.stepUnitBonds`, `Label.stepFluct`: those of the region of a choice.
 * `CoreLean.WilsonLoop.HistoryTests.stepBoundaryChangeField`, `stepLocalisedField`,
   `stepChange`, `stepPreDomain`: `𝐇^{(n)}`, `V^{(n)}_𝖸`, `Ψ_{n+1}` and `𝒜'` of a step, at the
   minimal configuration `U_{n+1}` of `lem:old-tests`(ii).
 * `CoreLean.WilsonLoop.HistoryTests.IsStepField`: the properties of the field `eq:step-field`
   which the tests of the deviation of `S_{n+1}` read.
+* `CoreLean.WilsonLoop.HistoryTests.stepRadius`: the radius `(π/2) C₁₂ ε_n` of the fluctuations.
 * `CoreLean.WilsonLoop.HistoryTests.FluctuationScaleHyp`: the hypotheses on the scale of the
   fluctuation, shared with `thm:step-identity`; `HistoryTests.BoundaryChangeHyp`, which extends
   them: the hypotheses of the proposition;
@@ -49,7 +51,10 @@ and consequently the identity `eq:boundary-change-identity` holds.
 * `BoundaryChangeConstants.Holds.fluctOnBonds_stepChange_eq_or`,
   `.fluctPassProduct_stepChange`, `.fluctFailProduct_stepChange`, `.regionIndicator_stepChange`,
   `.deviationTestProduct_eq`: (iii).
-* `HistoryTests.FluctuationScaleHyp.mem_boundaryDomain_of_forall_le`: the last claim of (ii).
+* `HistoryTests.FluctuationScaleHyp.stepRadius_lt`, `.stepRadius_le`,
+  `.fluctDomain_subset_boundaryDomain`: `(π/2) C₁₂ ε_n < 1/160` and `≤ a_8`, so that the
+  fluctuations of `thm:step-identity` lie in `𝒜` (the last claim of (ii)) and in the domain of
+  `thm:fluctuation-coordinates`.
 * `BoundaryChangeConstants.Holds.integral_eq`: `eq:boundary-change-identity`.
 * `MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants`: the proposition,
   from (i) (`exists_normBoundaryFieldLe`, `sorry`: `lem:localised-background`), (ii)
@@ -62,7 +67,7 @@ and consequently the identity `eq:boundary-change-identity` holds.
   `T^{(n)}` whose average is the field `(W, M(V^{out}_n))` of the term and which is `V^{out}_n` on
   the bonds with no end in `Ω_{n+1}` (for instance `eq:step-field` at `A = 0`): the objects of
   the step (`U_{n+1}`, `V^{(n)}`, the reference fields `V^{(n)}_{□'}`) read only these.
-* **The field `eq:step-field`** is `HistoryTests.stepField` (`Core/StepIdentity.lean`, which
+* **The field `eq:step-field`** is `HistoryTests.stepField` (`Core/StepField.lean`, which
   builds on this file); here `HistoryTests.IsStepField` lists what the proof of (iii) reads of
   it: its average is that of `V_n` (`thm:fluctuation-coordinates`(i)), it is
   `e^{i g_n A(b)} V^{(n)}(b)` on `𝖲`, and `V^{out}_n` on the bonds with no end in `Ω_{n+1}`.
@@ -147,11 +152,16 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ}
 
-/-- **The bonds `𝖻^*(Ω_{n+1})` of a step** (Core, `def:step-setting`(ii)), as bonds of the unit
-lattice of `T^{(n+1)}`: the bonds of the variables `A` of the fluctuation. -/
-def stepUnitBonds (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) :
+/-- **The bonds `𝖻^*(Ω_{n+1})` of a region** of a step (Core, `def:step-setting`(ii)), as bonds of
+the unit lattice of `T^{(n+1)}`: the bonds of the variables `A` of the fluctuation. -/
+def regionUnitBonds (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) :
     Finset (Fin 4 × Site (C.L * C.cellNum (n + 1))) :=
-  C.unitStarBonds n hk ((C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q))
+  C.unitStarBonds n hk ((C.r (n + 1) hk).unionSites Ω)
+
+/-- **The bonds `𝖻^*(Ω_{n+1})` of a step**: those of its region. -/
+abbrev stepUnitBonds (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) :
+    Finset (Fin 4 × Site (C.L * C.cellNum (n + 1))) :=
+  ℓ.regionUnitBonds σ.region
 
 /-- **`𝖻^*(Ω_{n+1})` is the set of the star bonds of the coordinate sets of the step**
 (`DomainSeq.stepCoordinateSets`, the variables of `thm:fluctuation-coordinates`).  The volumes
@@ -161,19 +171,24 @@ theorem stepUnitBonds_eq_starBonds_stepCoordinateSets (ℓ : Label C n) {hk : n 
     (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
     ℓ.stepUnitBonds σ = ((ℓ.step σ hLR).toDomainSeq.stepCoordinateSets n hk).starBonds := by
   rw [DomainSeq.starBonds_stepCoordinateSets]
-  simp only [stepUnitBonds]
+  simp only [stepUnitBonds, regionUnitBonds]
   congr 1
   exact (step_Ω_succ (ℓ := ℓ) (hk := hk) σ hLR).symm
 
-/-- **The fluctuation of a step read on the bonds of `T^{(n)}`** (`Scales.fluctOnBonds`): `A` on
+/-- **The fluctuation of a region read on the bonds of `T^{(n)}`** (`Scales.fluctOnBonds`): `A` on
 the bonds of `𝖻^*(Ω_{n+1})`, and `0` on the others. -/
-def stepFluct (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) {E : Type*} [Zero E]
-    (A : ℓ.stepUnitBonds σ → E) : Fin 4 × Site (C.cellNum n) → E :=
-  C.fluctOnBonds n hk (ℓ.stepUnitBonds σ) A
+def regionFluct (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) {E : Type*} [Zero E]
+    (A : ℓ.regionUnitBonds Ω → E) : Fin 4 × Site (C.cellNum n) → E :=
+  C.fluctOnBonds n hk (ℓ.regionUnitBonds Ω) A
 
-theorem stepFluct_apply (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) {E : Type*}
-    [Zero E] (A : ℓ.stepUnitBonds σ → E) (b : Fin 4 × Site (C.cellNum n)) :
-    ℓ.stepFluct σ A b = C.fluctOnBonds n hk (ℓ.stepUnitBonds σ) A b :=
+/-- **The fluctuation of a step read on the bonds of `T^{(n)}`**: that of its region. -/
+abbrev stepFluct (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) {E : Type*} [Zero E]
+    (A : ℓ.stepUnitBonds σ → E) : Fin 4 × Site (C.cellNum n) → E :=
+  ℓ.regionFluct σ.region A
+
+theorem regionFluct_apply (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) {E : Type*}
+    [Zero E] (A : ℓ.regionUnitBonds Ω → E) (b : Fin 4 × Site (C.cellNum n)) :
+    ℓ.regionFluct Ω A b = C.fluctOnBonds n hk (ℓ.regionUnitBonds Ω) A b :=
   rfl
 
 /-- The cubes of `𝗌_{n+1}` in `S_{n+1}` are cubes of `Ω^{∼2}_{n+1}`. -/
@@ -275,7 +290,7 @@ coupling `g = g_n` and the number `a_8` of `thm:fluctuation-coordinates`: the hy
 `lem:old-tests` on the numbers (`OldTestsNumbers`), `g_n > 0`, `C₁₂ ε_n ≤ a_8/8`, and the hypothesis
 `(2 + 4 L³ C_ul) a_8 ≤ a_7` of `thm:fluctuation-coordinates` on `a_8`.  Under them the
 fluctuations with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` lie in the domain of the coordinates
-(`FluctuationScaleHyp.pi_div_two_mul_C₁₂_mul_ε_lt`); the hypotheses of `prop:boundary-change`
+(`FluctuationScaleHyp.fluctDomain_subset_boundaryDomain`); the hypotheses of `prop:boundary-change`
 (`BoundaryChangeHyp`) and of `thm:step-identity` (`StepIdentityHyp`) extend them. -/
 structure FluctuationScaleHyp (O : OldTestsConstants) (n : ℕ) (g a₈ : ℝ) : Prop where
   /-- The hypotheses of `lem:old-tests` on the numbers. -/
@@ -286,6 +301,17 @@ structure FluctuationScaleHyp (O : OldTestsConstants) (n : ℕ) (g a₈ : ℝ) :
   C₁₂_mul_ε_le : ENNReal.ofReal O.C₁₂ * H.ε n ≤ ENNReal.ofReal (a₈ / 8)
   /-- The hypothesis `(2 + 4 L³ C_ul) a_8 ≤ a_7` of `thm:fluctuation-coordinates` on `a_8`. -/
   a₈_le : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L
+
+/-- **The radius `(π/2) C₁₂ ε_n` of the fluctuations** of `thm:step-identity` (Core): the
+integral over `A` in `eq:step-identity` is over the fluctuations with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`
+(`fluctDomain`), and `eq:boundary-change-identity` asks its integrand to vanish outside them. -/
+def stepRadius (O : OldTestsConstants) (n : ℕ) : ℝ :=
+  Real.pi / 2 * (O.C₁₂ * (H.ε n).toReal)
+
+omit [CompactSpace G.carrier] in
+theorem stepRadius_nonneg (O : OldTestsConstants) (n : ℕ) : 0 ≤ H.stepRadius O n :=
+  mul_nonneg (div_nonneg Real.pi_pos.le zero_le_two)
+    (mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg)
 
 namespace FluctuationScaleHyp
 
@@ -303,9 +329,9 @@ theorem C₁₂_mul_toReal_ε_le : O.C₁₂ * (H.ε n).toReal ≤ max (a₈ / 8
     h.numbers.ε_ne_top) ENNReal.ofReal_ne_top).2 h.C₁₂_mul_ε_le
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal O.C₁₂_nonneg, ENNReal.toReal_ofReal'] at this
 
-/-- `(π/2) C₁₂ ε_n < 1/160` (Core, the end of the proof of `prop:boundary-change`(ii)): by
+/-- **`(π/2) C₁₂ ε_n < 1/160`** (Core, the end of the proof of `prop:boundary-change`(ii)): by
 `C₁₂ ε_n ≤ a_8/8` and `a_8 ≤ a_7/2 ≤ 1/384`. -/
-theorem pi_div_two_mul_C₁₂_mul_ε_lt : Real.pi / 2 * (O.C₁₂ * (H.ε n).toReal) < 1 / 160 := by
+theorem stepRadius_lt : H.stepRadius O n < 1 / 160 := by
   have hr := H.cubeTest.hr.pos
   have hL := C.L_pos
   have ha₈ := (le_unitFixedRadius_div_two_of_mul_le hr hL h.a₈_le).trans
@@ -314,14 +340,25 @@ theorem pi_div_two_mul_C₁₂_mul_ε_lt : Real.pi / 2 * (O.C₁₂ * (H.ε n).t
   have hmax : max (a₈ / 8) 0 ≤ 1 / 3072 := max_le (by linarith) (by norm_num)
   have hpi := Real.pi_lt_four
   have h0 : 0 ≤ O.C₁₂ * (H.ε n).toReal := mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg
+  rw [stepRadius]
+  nlinarith
+
+/-- **The radius lies in the domain of the coordinates**: `(π/2) C₁₂ ε_n ≤ a_8` for `a_8 ≥ 0`,
+by `C₁₂ ε_n ≤ a_8/8`; the fluctuations of `eq:step-identity` are then in the domain of
+`thm:fluctuation-coordinates`(iii). -/
+theorem stepRadius_le (ha₈ : 0 ≤ a₈) : H.stepRadius O n ≤ a₈ := by
+  have hle := h.C₁₂_mul_toReal_ε_le
+  rw [max_eq_left (by positivity)] at hle
+  have hpi := Real.pi_lt_four
+  have h0 : 0 ≤ O.C₁₂ * (H.ε n).toReal := mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg
+  rw [stepRadius]
   nlinarith
 
 /-- **`𝒜` contains the functions `A` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`** (Core,
 `prop:boundary-change`(ii), last claim). -/
-theorem mem_boundaryDomain_of_forall_le {β : Type*} {hG : G.LieInput} {A : β → LieSpace hG}
-    (hA : ∀ b, g * ‖val (A b)‖ ≤ Real.pi / 2 * (O.C₁₂ * (H.ε n).toReal)) :
-    A ∈ boundaryDomain g :=
-  CoreLean.WilsonLoop.mem_boundaryDomain_of_forall_le h.pi_div_two_mul_C₁₂_mul_ε_lt hA
+theorem fluctDomain_subset_boundaryDomain {β : Type*} {hG : G.LieInput} :
+    fluctDomain hG (β := β) g (H.stepRadius O n) ⊆ boundaryDomain g :=
+  CoreLean.WilsonLoop.fluctDomain_subset_boundaryDomain h.stepRadius_lt
 
 end FluctuationScaleHyp
 
@@ -528,7 +565,7 @@ comparison of the tests of the deviation of (iii), at every step under the hypot
 proposition (`HistoryTests.BoundaryChangeStep`).  The other claims of (iii) and
 `eq:boundary-change-identity` follow (`Holds.fluctPassProduct_stepChange`,
 `Holds.regionIndicator_stepChange`, `Holds.deviationTestProduct_eq`, `Holds.integral_eq`); the
-last claim of (ii) is `HistoryTests.FluctuationScaleHyp.mem_boundaryDomain_of_forall_le`. -/
+last claim of (ii) is `HistoryTests.FluctuationScaleHyp.fluctDomain_subset_boundaryDomain`. -/
 structure Holds : Prop where
   /-- (i): the bound on the boundary field. -/
   normBoundaryFieldLe : B.NormBoundaryFieldLe O H eM₁ R₂
@@ -602,7 +639,7 @@ theorem fluctOnBonds_stepChange_eq_or {b : Fin 4 × Site (C.cellNum S.n)}
     S.fluct (S.change A') b = S.fluct A' b ∨
       (H.ϑ S.n).toReal ≤ S.g * ‖val (S.fluct (S.change A') b)‖ ∧
         (H.ϑ S.n).toReal ≤ S.g * ‖val (S.fluct A' b)‖ := by
-  simp only [HistoryTests.BoundaryChangeStep.fluct, Label.stepFluct_apply]
+  simp only [HistoryTests.BoundaryChangeStep.fluct, Label.regionFluct_apply]
   by_cases hbT : C.unitBond S.n S.hk b ∈ S.unitBonds
   swap
   · left
@@ -705,7 +742,7 @@ theorem integral_eq {X R : Finset (C.s (S.n + 1) S.hk).Idx}
       (shrink 1 (S.ℓ.newΩ S.hk S.σ.P S.σ.Q)))
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : (S.unitBonds → LieSpace S.P.hG) → E)
-    (hF : ∀ A, F A ≠ 0 → ∀ u, S.g * ‖val (A u)‖ ≤ Real.pi / 2 * (O.C₁₂ * (H.ε S.n).toReal))
+    (hF : ∀ A, F A ≠ 0 → A ∈ fluctDomain S.P.hG S.g (H.stepRadius O S.n))
     (V' : (S.unitBonds → LieSpace S.P.hG) → GField G (C.cellNum S.n))
     (hV' : ∀ A, F A ≠ 0 → S.IsStepField (S.fluct A) (V' A)) :
     ∫ A, (fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct A)) X *
@@ -720,7 +757,7 @@ theorem integral_eq {X R : Finset (C.s (S.n + 1) S.hk).Idx}
   refine (h.isDiffeomorphOn S).integral_smul_eq_setIntegral (by simp) volume
     (fun A hA ↦ ?_) fun A' hA' hF0 ↦ ?_
   · by_contra hF0
-    exact hA (S.hyp.mem_boundaryDomain_of_forall_le (hF A hF0))
+    exact hA (S.hyp.fluctDomain_subset_boundaryDomain (hF A hF0))
   · rw [h.fluctPassProduct_stepChange hA' ht hX, h.fluctFailProduct_stepChange hA' ht hR,
       h.deviationTestProduct_eq hA' (hV' _ hF0)]
 

@@ -27,7 +27,6 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
   fits the numbers; `IsMinimalOrbit.measurable_axialMinimiser`,
   `IsMinimalOrbit.measurable_axialMinimiser_cubeSeq`: the minimiser is then a Borel function of
   the data, also for the problem of a cube.
-* `MinimiserConstants.fits_of_le`: the sequences of the labels fit the numbers.
 * `HistoryTests.MinimiserSetting.holds`: in the setting, the numbers of `lem:old-tests`
   (`MinimiserConstants.IsOldTestsConstants`) give its conclusion for the tests.
 * `HistoryTests.MinimiserSetting.measurable_deviation`, `.measurable_deviationTestProduct`,
@@ -114,20 +113,6 @@ theorem IsMinimalOrbit.measurable_axialMinimiser_cubeSeq (h : K.IsMinimalOrbit h
   exact h.measurable_axialMinimiser hconn hK (heM₁ := DomainSeq.FitsBlock.eM₁_le_add hK)
     (cubeSeqSupport C K.R₂_pos hMc hM₂) 𝔱
 
-/-- **The sequences with a block size at least `M_c` fit the numbers** of `thm:minimiser`, for
-`R₂ M₁ ≤ M_c`: in particular the sequences of the labels, whose block size is `M ≥ L² M₂ ≥ M_c`
-(`CubeSystem.eM₂_add_two_le`). -/
-theorem fits_of_le {C : CubeSystem} (hL : C.L = L) {eMc : ℕ} (heMc : eMc ≤ C.mT)
-    (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) {e : ℕ} {he : e ≤ C.mT} {R : ℕ} (hR : 0 < R)
-    (hle : eMc ≤ e) (D : DomainSeq C.toScales e he R) : K.Fits D := by
-  have h₁ : C.L ^ eMc ≤ C.L ^ e := Nat.pow_le_pow_right C.L_pos hle
-  subst hL
-  exact
-    { L_eq := rfl
-      eM₁_le := (K.eM₁_le_of_mul_le hMc).trans hle
-      R₂_mul_le := (hMc.trans h₁).trans (Nat.le_mul_of_pos_left _ hR)
-      ten_mul_lt := K.ten_mul_lt_of_mul_le hMc heMc }
-
 end MinimiserConstants
 
 /-! ### The setting of a history -/
@@ -175,6 +160,10 @@ include hS
 theorem holds {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O) :
     O.Holds H K.eM₁ K.R₂ K.B₃ :=
   hO C H hS.L_eq hS.eMc_le_mT hS.cubeTest_eq
+
+/-- `M₁ ≤ L^{m_𝕋 + k}`: by `R₂ M₁ ≤ M_c ≤ L^{m_𝕋}`. -/
+theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=
+  (K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)).trans (hS.eMc_le_mT.trans (Nat.le_add_right ..))
 
 /-- The sequences of domains with the block size of the labels fit the numbers `K`. -/
 theorem fits {R : ℕ} (hR : 0 < R) (D : DomainSeq C.toScales C.eM C.eM_le_mT R) : K.Fits D :=

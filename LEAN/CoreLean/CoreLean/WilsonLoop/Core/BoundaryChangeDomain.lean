@@ -19,6 +19,8 @@ their elementary properties.
 
 * `CoreLean.WilsonLoop.boundaryDomain g`: `𝒜`.
 * `CoreLean.WilsonLoop.boundaryPreDomain g ϑ 𝖲 𝖳 H`: `𝒜'`.
+* `CoreLean.WilsonLoop.fluctDomain hG g a`: the fluctuations with `g ‖A‖_∞ ≤ a`, the domain of the
+  integral over `A` in `eq:step-identity`.
 
 ## Main statements
 
@@ -99,6 +101,38 @@ proof of `prop:boundary-change`(ii), with `t = (π/2) C₁₂ ε_n`). -/
 theorem mem_boundaryDomain_of_forall_le {t : ℝ} (ht : t < 1 / 160)
     (hA : ∀ b, g * ‖val (A b)‖ ≤ t) : A ∈ boundaryDomain g :=
   fun b ↦ (hA b).trans_lt ht
+
+/-! ### The fluctuations of a given size -/
+
+variable (hG) in
+/-- **The fluctuations `A` with `g ‖A‖_∞ ≤ a`** (Core, `thm:step-identity`): the functions on `β`
+with values in `𝔤` with `g ‖A(b)‖ ≤ a` at every `b`, the norm being the operator norm of the
+matrix `A(b)`.  The integral over `A` in `eq:step-identity` is over this set at
+`a = (π/2) C₁₂ ε_n`; it is the closed, variable-radius sibling of `𝒜` (`boundaryDomain`). -/
+def fluctDomain (g a : ℝ) : Set (β → LieSpace hG) :=
+  {A | ∀ b, g * ‖val (A b)‖ ≤ a}
+
+theorem mem_fluctDomain {a : ℝ} : A ∈ fluctDomain hG g a ↔ ∀ b, g * ‖val (A b)‖ ≤ a :=
+  Iff.rfl
+
+theorem isClosed_fluctDomain (g a : ℝ) : IsClosed (fluctDomain hG (β := β) g a) := by
+  simp only [fluctDomain, Set.ofPred_forall]
+  exact isClosed_iInter fun b ↦ isClosed_le
+    (continuous_const.mul ((continuous_val.comp (continuous_apply b)).norm)) continuous_const
+
+theorem measurableSet_fluctDomain [Finite β] (g a : ℝ) :
+    MeasurableSet (fluctDomain hG (β := β) g a) :=
+  (isClosed_fluctDomain g a).measurableSet
+
+/-- The domain grows with `a`. -/
+theorem fluctDomain_mono {a a' : ℝ} (h : a ≤ a') :
+    fluctDomain hG (β := β) g a ⊆ fluctDomain hG g a' :=
+  fun _ hA b ↦ (hA b).trans h
+
+/-- **`𝒜` contains the fluctuations with `g ‖A‖_∞ ≤ a`**, for `a < 1/160`. -/
+theorem fluctDomain_subset_boundaryDomain {a : ℝ} (ha : a < 1 / 160) :
+    fluctDomain hG (β := β) g a ⊆ boundaryDomain g :=
+  fun _ hA ↦ mem_boundaryDomain_of_forall_le ha hA
 
 /-- `𝒜` is open, on a finite set of bonds. -/
 theorem isOpen_boundaryDomain [Finite β] (g : ℝ) :

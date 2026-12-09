@@ -188,7 +188,7 @@ of `T^{(n)}`), `stepFieldWeight`, `stepJacobianRatio` and `Φ`, at the field `eq
 def stepFluctIntegrand (g : ℝ) (R : Finset (C.s (n + 1) hk).Idx)
     (Φ : GField G (C.cellNum n) → E) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG)
     (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) : E :=
-  H.stepFluctWeight Ω R (fluctMagnitude g (C.fluctOnBonds n hk (ℓ.regionUnitBonds Ω) A))
+  H.stepFluctWeight Ω R (fluctMagnitude g (ℓ.regionFluct Ω A))
       (H.stepField ℓ hLR Ω W V g A w Vo) •
     (H.stepFieldWeight ℓ Ω g (H.stepField ℓ hLR Ω W V g A w Vo) (H.stepNewField ℓ hLR Ω w Vo) *
       H.stepJacobianRatio ℓ hLR Ω W V g A w Vo) •
@@ -234,29 +234,6 @@ structure StepIdentityHyp [NeZero N] (O : OldTestsConstants) (n : ℕ) (g a₈ :
   two_mul_ε_le : ENNReal.ofReal (2 * (1 + H.κs)) * H.ε n ≤
     ENNReal.ofReal (meanTransportConst G H.cubeTest.r C.L)
 
-/-- **The radius `(π/2) C₁₂ ε_n` of the fluctuations** of `eq:step-identity`. -/
-def stepRadius (O : OldTestsConstants) (n : ℕ) : ℝ :=
-  Real.pi / 2 * (O.C₁₂ * (H.ε n).toReal)
-
-omit [CompactSpace G.carrier] in
-theorem stepRadius_nonneg (O : OldTestsConstants) (n : ℕ) : 0 ≤ H.stepRadius O n :=
-  mul_nonneg (div_nonneg Real.pi_pos.le zero_le_two)
-    (mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg)
-
-variable {H} in
-omit [CompactSpace G.carrier] in
-/-- **The radius lies in the domain of the coordinates**: `(π/2) C₁₂ ε_n ≤ a_8` for `a_8 ≥ 0`,
-by `C₁₂ ε_n ≤ a_8/8`; the fluctuations of `eq:step-identity` are then in the domain of
-`thm:fluctuation-coordinates`(iii) (`continuousOn_stepField`). -/
-theorem FluctuationScaleHyp.stepRadius_le {O : OldTestsConstants} {g a₈ : ℝ}
-    (h : H.FluctuationScaleHyp O n g a₈) (ha₈ : 0 ≤ a₈) : H.stepRadius O n ≤ a₈ := by
-  have hle := h.C₁₂_mul_toReal_ε_le
-  rw [max_eq_left (by positivity)] at hle
-  have hpi := Real.pi_lt_four
-  have h0 : 0 ≤ O.C₁₂ * (H.ε n).toReal := mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg
-  rw [stepRadius]
-  nlinarith
-
 variable {r : ℝ} {L : ℕ}
 
 /-- **The setting of `thm:step-identity`** (Core) at a label `ℓ` of the order `n`, for the numbers
@@ -283,10 +260,8 @@ structure StepIdentitySetting [NeZero N] (O : OldTestsConstants) (K : MinimiserC
   a₈ : ℝ
   /-- The hypotheses on the parameters. -/
   hyp : H.StepIdentityHyp O n g a₈
-  /-- `M₁ ≤ L^{m_𝕋 + k}`. -/
-  heM₁ : K.eM₁ ≤ C.mT + C.k
   /-- A support of the sequence of each region. -/
-  W : ∀ Ω : ℓ.newRegions hk, (ℓ.stepSeq hLR Ω).Support K.eM₁ heM₁ K.R₂
+  W : ∀ Ω : ℓ.newRegions hk, (ℓ.stepSeq hLR Ω).Support K.eM₁ minimiserSetting.eM₁_le K.R₂
   /-- The data of the label on the other layers. -/
   V : Data G C.toScales
   /-- The fixed field. -/

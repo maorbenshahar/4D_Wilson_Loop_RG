@@ -702,18 +702,27 @@ variable {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {C : CubeSystem} {eMc : ℕ} {heMc : eMc ≤ C.mT} {j : ℕ} {hj : j ≤ C.k}
   {c : (C.s j hj).Idx}
 
+/-- **The sequences with a block size at least `M_c` fit the numbers** of `thm:minimiser`, for
+`R₂ M₁ ≤ M_c`: in particular the sequences of the labels, whose block size is `M ≥ L² M₂ ≥ M_c`
+(`CubeSystem.eM₂_add_two_le`). -/
+theorem fits_of_le (hL : C.L = L) (heMc : eMc ≤ C.mT)
+    (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) {e : ℕ} {he : e ≤ C.mT} {R : ℕ} (hR : 0 < R)
+    (hle : eMc ≤ e) (D : DomainSeq C.toScales e he R) : K.Fits D := by
+  have h₁ : C.L ^ eMc ≤ C.L ^ e := Nat.pow_le_pow_right C.L_pos hle
+  subst hL
+  exact
+    { L_eq := rfl
+      eM₁_le := (K.eM₁_le_of_mul_le hMc).trans hle
+      R₂_mul_le := (hMc.trans h₁).trans (Nat.le_mul_of_pos_left _ hR)
+      ten_mul_lt := K.ten_mul_lt_of_mul_le hMc heMc }
+
 /-- **The minimal sequence of a cube fits the numbers of the theorem** (Core,
 `def:cube-minimiser`(ii) with the distance `M₁`): for `R₂ M₁ ≤ M_c` (the Core has
 `M_c ≥ L R₂ M₁`, `eq:layer-condition`), the minimal sequence of `□^{∼4}` of the order `j`, with
 the block size `M_c` and the separation `27`, fits `K`. -/
 theorem fits_cubeSeq (hL : C.L = L) (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) :
-    K.Fits (cubeSeq C eMc K.M₁ heMc j hj c) := by
-  subst hL
-  exact
-    { L_eq := rfl
-      eM₁_le := K.eM₁_le_of_mul_le hMc
-      R₂_mul_le := hMc.trans (Nat.le_mul_of_pos_left _ (by norm_num))
-      ten_mul_lt := K.ten_mul_lt_of_mul_le hMc heMc }
+    K.Fits (cubeSeq C eMc K.M₁ heMc j hj c) :=
+  fits_of_le hL heMc hMc (by norm_num) le_rfl _
 
 /-- **`MinimalOrbit` for the problem of a cube** (Core, `def:cube-minimiser`(ii): the minimal
 configuration on the support `□^{∼4}` by `thm:support`): at the numbers of the theorem, for the

@@ -69,6 +69,7 @@ The Core's condition `M₁ ≥ L²` of `def:support` (and `R₂ ≥ 1`) is not a
 need the collar to reach the distance `2 a₁` assume `2 ≤ R₂ * L^{eM₁}` where needed
 (`CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`,
 `CoreLean.WilsonLoop.DomainSeq.Support.supportCollar`). -/
+@[ext]
 structure Support (D : DomainSeq S e he R) (eM₁ : ℕ) (heM₁ : eM₁ ≤ S.mT + S.k) (R₂ : ℕ) where
   /-- The fine sites of the support. -/
   sites : Finset (Site S.size)
@@ -143,6 +144,17 @@ def congr {D' : DomainSeq S e he R} (h : D = D') : D'.Support eM₁ heM₁ R₂ 
 
 @[simp]
 theorem congr_sites {D' : DomainSeq S e he R} (h : D = D') : (W.congr h).sites = W.sites :=
+  rfl
+
+/-- Transports of supports compose. -/
+@[simp]
+theorem congr_congr {D' D'' : DomainSeq S e he R} (h : D = D') (h' : D' = D'') :
+    (W.congr h).congr h' = W.congr (h.trans h') :=
+  rfl
+
+/-- The transport along `rfl` is the identity. -/
+@[simp]
+theorem congr_rfl : W.congr rfl = W :=
   rfl
 
 /-- `Ω₁` lies in a support. -/
