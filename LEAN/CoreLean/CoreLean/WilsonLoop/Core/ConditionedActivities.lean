@@ -1,0 +1,217 @@
+import CoreLean.WilsonLoop.Core.ConditionedTerm
+import CoreLean.WilsonLoop.Core.FluctuationActivities
+import CoreLean.WilsonLoop.Core.LinearSize
+import CoreLean.WilsonLoop.Core.ParameterCoefficient
+
+/-!
+# The activities of a fluctuation integral — `def:fluctuation-activities`(iv),(v)
+
+The activities of the fluctuation integral of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
+`sec:cluster-expansion`) are formed in five operations (`def:fluctuation-activities`).  The first
+two, `𝖬_𝐃` and `𝖥(Z₀; A)`, act on the integrand (`Core/FluctuationActivities.lean`); the conditioned
+term `𝖦` and the integral `f = ∫ 𝖦 dμ₀` at one point are `ConditioningOperators.condTerm` and
+`ConditioningOperators.condIntegral` (`Core/ConditionedTerm.lean`).  This file forms
+
+* (iv) **the terms `f(Z₀; s)`**, for every union `Z₀` of cubes of the finer grid `g` (the Core's
+  `π_n`), with the bonds `S₀ = K.bondsIn Z₀` and operators `O Z₀ s` given as a function of `Z₀`
+  and of the parameters `s` of the cubes of the coarser grid `G` (`π_{n+1}`);
+* (v) **the activities**: `𝖧(Z, Z₀) = f_σ` (`eq:parameter-expansion`) for the cubes `σ` of
+  `Z \ Z'₀`, and `𝖧(Z) = Σ_{Z₀} 𝖧(Z, Z₀)`, over the `Z₀` with `Z'₀ ⊆ Z` such that every connected
+  component of `Z` contains a connected component of `Z'₀`.
+
+## Main definitions
+
+* `paramIntegral`, `FluctuationData.paramTerm`: `f(Z₀; s)` for any integrand, and for `𝖥(Z₀; ·)`.
+* `IsCentreIndependent`: the operators do not read the parameters of the cubes of `Z'₀`.
+* `Cubes.ComponentsMeet`: every connected component of `Z` contains one of `Y`.
+* `activityTerm`, `IsActivityPair`, `activity`: `𝖧(Z, Z₀)`, the pairs of (v), and `𝖧(Z)`.
+
+## Main statements
+
+* `Cubes.componentsMeet_iff`: for `Y ⊆ Z`, every component of `Z` contains one of `Y` iff every
+  cube of `Z` is joined to a cube of `Y` inside `Z`.
+* `paramIntegral_congr_of_isCentreIndependent`: for centre-independent operators, `f(Z₀; s)` reads
+  `s` outside `Z'₀` only.
+
+## Implementation notes
+
+* **The parameters** are indexed by all the cubes of `G`, `s : G.Idx → ℂ`; the Core's
+  `s ∈ ℂ^{σ₀}` lives on the cubes outside `Z'₀`, and its operators have no parameters on the cubes
+  of `Z'₀` (the remark after `lem:walk-expansion-parameters`).  The coefficient `f_σ` is
+  `ParamExp.coeff σ f 0`, which puts the parameters of `Z'₀` at `0`; it is the Core's `f_σ` for
+  operators which do not read them, `IsCentreIndependent`, which the instance from the walk
+  families has to prove and the statements of `lem:fluctuation-identity` assume.
+* **The integrands.**  `f` is formed for any integrand `Φ` of the fields (`paramIntegral`), read
+  at the fields on `S₀` extended by zero; the Core's `f(Z₀; s)` is the case `Φ = 𝖥(Z₀; ·)`
+  (`FluctuationData.paramTerm`), its `f_{𝐃,P}` and `f_{𝐃,P,𝔠}` (`lem:activity-term`) the cases of
+  the term of one pair and of a factor `𝔠`.  The activities are formed from any family `f(Z₀; ·)`.
+* **A mean** `ã = μ + i μ'` on `S` (`def:data-mean`(ii)) is given by the pair `(μ, μ')` of its real
+  and imaginary parts; `ã = 0` is the Core's `f(Z₀; s)`.
+
+## References
+
+* Core, `def:fluctuation-activities`(iv),(v), `def:localisation`(i),(iii), `def:data-mean`(ii),
+  `lem:parameter-expansion`, `eq:parameter-expansion`.
+-/
+
+open MeasureTheory ContinuousLinearMap
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-! ### The terms `f(Z₀; s)` -/
+
+section ParamTerm
+
+variable {T F W Q Q' : Type*} [Fintype T] [DecidableEq T] [NormedAddCommGroup F]
+  [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
+  [NormedAddCommGroup W] [NormedSpace ℂ W] {ι 𝔊 : Type*} [DecidableEq Q]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E']
+
+/-- **`f(Z₀; s)` for an integrand `Φ`** (Core, `def:fluctuation-activities`(iv), with a mean,
+`def:data-mean`(ii)): the integral `∫ 𝖦(Z₀; X)(s) dμ₀(X)` formed with the operators `O Z₀ s` (for
+every union `Z₀` of cubes and parameters `s` of the cubes of the coarser grid, the operators of
+`def:fluctuation-activities`(iii) with the centre `Z'₀` of `Z₀`), the bonds `S₀ = K.bondsIn Z₀`,
+the mean `ã = μ + iμ'` on `S` given as `(μ, μ')` and restricted to `S₀`, and the integrand `Φ` of
+the fields on `S`, read at the fields on `S₀` extended by zero. -/
+def paramIntegral (K : FluctuationGeometry T ι 𝔊 Q) (c : FibrePairing F W)
+    (O : Finset Q → (Q' → ℂ) → ConditioningOperators T W) (a : (T → F) × (T → F))
+    (Z₀ : Finset Q) (Φ : (T → F) → E') (s : Q' → ℂ) : E' :=
+  (O Z₀ s).condIntegral c (K.bondsIn Z₀)
+    (Prod.map (K.bondsIn Z₀).restrict (K.bondsIn Z₀).restrict a)
+    fun A ↦ Φ (extendByZero ℝ F (↑) A)
+
+theorem paramIntegral_def (K : FluctuationGeometry T ι 𝔊 Q) (c : FibrePairing F W)
+    (O : Finset Q → (Q' → ℂ) → ConditioningOperators T W) (a : (T → F) × (T → F))
+    (Z₀ : Finset Q) (Φ : (T → F) → E') (s : Q' → ℂ) :
+    paramIntegral K c O a Z₀ Φ s =
+      (O Z₀ s).condIntegral c (K.bondsIn Z₀)
+        (Prod.map (K.bondsIn Z₀).restrict (K.bondsIn Z₀).restrict a)
+        fun A ↦ Φ (extendByZero ℝ F (↑) A) :=
+  rfl
+
+namespace FluctuationData
+
+variable {P : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)]
+  [Fintype ι] [Fintype 𝔊] (D : FluctuationData T F P ι 𝔊 E) (K : FluctuationGeometry T ι 𝔊 Q)
+  (m : ContinuousMultilinearMap ℂ E E') (c : FibrePairing F W)
+  (O : Finset Q → (Q' → ℂ) → ConditioningOperators T W)
+
+/-- **`f(Z₀; s)`** (Core, `def:fluctuation-activities`(iv)), at the parameter `λ = l` of the data
+and with a mean `ã = (μ, μ')` (`def:data-mean`(ii)): `paramIntegral` of `𝖥(Z₀; ·)`.  The Core's
+`f(Z₀; s)` is the case `ã = 0`. -/
+def paramTerm (l : P) (a : (T → F) × (T → F)) (Z₀ : Finset Q) (s : Q' → ℂ) : E' :=
+  paramIntegral K c O a Z₀ (D.resummedTerm K m l Z₀) s
+
+theorem paramTerm_def (l : P) (a : (T → F) × (T → F)) (Z₀ : Finset Q) (s : Q' → ℂ) :
+    D.paramTerm K m c O l a Z₀ s = paramIntegral K c O a Z₀ (D.resummedTerm K m l Z₀) s :=
+  rfl
+
+end FluctuationData
+
+end ParamTerm
+
+/-! ### The connected components -/
+
+namespace Cubes
+
+variable {N : ℕ} {Y Z : Finset (Fin 4 → ZMod N)}
+
+/-- **Every connected component of `Z` contains a connected component of `Y`** (Core,
+`def:fluctuation-activities`(v), for `Y = Z'₀ ⊆ Z`), the components being those of
+`def:localisation`(iii) (`Cubes.components`, chains of cubes which share walls). -/
+def ComponentsMeet (Z Y : Finset (Fin 4 → ZMod N)) : Prop :=
+  ∀ C ∈ components Z, ∃ C' ∈ components Y, C' ⊆ C
+
+instance : Decidable (ComponentsMeet Z Y) := by
+  unfold ComponentsMeet
+  infer_instance
+
+/-- **For `Y ⊆ Z`, every component of `Z` contains a component of `Y` iff every cube of `Z` is
+joined to a cube of `Y` by a chain of cubes of `Z`.** -/
+theorem componentsMeet_iff (hYZ : Y ⊆ Z) :
+    ComponentsMeet Z Y ↔ ∀ c ∈ Z, ∃ c' ∈ Y, Linked Z c c' := by
+  constructor
+  · intro h c hc
+    obtain ⟨C', hC', hC'C⟩ := h _ (mem_components.2 ⟨c, hc, rfl⟩)
+    obtain ⟨c', hc', rfl⟩ := mem_components.1 hC'
+    exact ⟨c', hc', (mem_component.1 (hC'C (self_mem_component hc'))).2⟩
+  · intro h C hC
+    obtain ⟨c, hc, rfl⟩ := mem_components.1 hC
+    obtain ⟨c', hc', hcc'⟩ := h c hc
+    refine ⟨component Y c', mem_components.2 ⟨c', hc', rfl⟩, fun d hd ↦ ?_⟩
+    obtain ⟨hdY, hc'd⟩ := mem_component.1 hd
+    exact mem_component.2 ⟨hYZ hdY, hcc'.trans (hc'd.mono hYZ)⟩
+
+/-- Every connected component of `Z` contains one of `Z`. -/
+theorem componentsMeet_self (Z : Finset (Fin 4 → ZMod N)) : ComponentsMeet Z Z :=
+  (componentsMeet_iff subset_rfl).2 fun c hc ↦ ⟨c, hc, Relation.ReflTransGen.refl⟩
+
+end Cubes
+
+/-! ### The activities -/
+
+section Activity
+
+variable {n : ℕ} [NeZero n] (g G : CubeGrid n) {E' : Type*} [NormedAddCommGroup E']
+  [NormedSpace ℂ E']
+
+/-- **The operators do not read the parameters of the centre** (Core, the remark after
+`lem:walk-expansion-parameters`): `O Z₀ s` depends on the parameters `s(Δ)` of the cubes `Δ` of `G`
+outside the centre `Z'₀ = CubeGrid.activityCentre g G Z₀` only.  The Core's operators have
+parameters on these cubes only, so its coefficients `f_σ` are those of `activityTerm`, which puts
+the parameters of the centre at `0`. -/
+def IsCentreIndependent {T W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
+    (O : Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W) : Prop :=
+  ∀ Z₀ (s s' : G.Idx → ℂ), (∀ Δ ∉ CubeGrid.activityCentre g G Z₀, s Δ = s' Δ) → O Z₀ s = O Z₀ s'
+
+/-- For centre-independent operators, `f(Z₀; s)` reads the parameters outside `Z'₀` only. -/
+theorem paramIntegral_congr_of_isCentreIndependent {T F W ι 𝔊 : Type*} [Fintype T]
+    [DecidableEq T] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
+    {O : Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W} (hO : IsCentreIndependent g G O)
+    (K : FluctuationGeometry T ι 𝔊 g.Idx) (c : FibrePairing F W) (a : (T → F) × (T → F))
+    (Z₀ : Finset g.Idx) (Φ : (T → F) → E') {s s' : G.Idx → ℂ}
+    (h : ∀ Δ ∉ CubeGrid.activityCentre g G Z₀, s Δ = s' Δ) :
+    paramIntegral K c O a Z₀ Φ s = paramIntegral K c O a Z₀ Φ s' := by
+  rw [paramIntegral_def, paramIntegral_def, hO Z₀ s s' h]
+
+/-- **`𝖧(Z, Z₀)`** (Core, `def:fluctuation-activities`(v)): for a family `f(Z₀; ·)` of functions of
+the parameters `s` of the cubes of the coarser grid `G` (the Core's `π_{n+1}`), indexed by the
+unions `Z₀` of cubes of the grid `g` (`π_n`), the coefficient `f_σ` of `eq:parameter-expansion`
+(`ParamExp.coeff`, at the parameters `0` outside `σ`) for the cubes `σ` of `Z \ Z'₀`, `Z'₀` the
+centre `CubeGrid.activityCentre g G Z₀`. -/
+def activityTerm (f : Finset g.Idx → (G.Idx → ℂ) → E') (Z : Finset G.Idx) (Z₀ : Finset g.Idx) :
+    E' :=
+  ParamExp.coeff (Z \ CubeGrid.activityCentre g G Z₀) (f Z₀) 0
+
+theorem activityTerm_def (f : Finset g.Idx → (G.Idx → ℂ) → E') (Z : Finset G.Idx)
+    (Z₀ : Finset g.Idx) :
+    activityTerm g G f Z Z₀ = ParamExp.coeff (Z \ CubeGrid.activityCentre g G Z₀) (f Z₀) 0 :=
+  rfl
+
+/-- **The pairs `(Z, Z₀)` of `def:fluctuation-activities`(v)**: `Z₀` is a nonempty union of cubes
+of `g`, its centre `Z'₀` lies in `Z`, and every connected component of `Z` contains a connected
+component of `Z'₀`. -/
+def IsActivityPair (Z : Finset G.Idx) (Z₀ : Finset g.Idx) : Prop :=
+  Z₀.Nonempty ∧ CubeGrid.activityCentre g G Z₀ ⊆ Z ∧
+    Cubes.ComponentsMeet Z (CubeGrid.activityCentre g G Z₀)
+
+instance (Z : Finset G.Idx) : DecidablePred (IsActivityPair g G Z) := fun _ ↦ by
+  unfold IsActivityPair
+  infer_instance
+
+/-- **`𝖧(Z)`** (Core, `def:fluctuation-activities`(v)): the sum of the terms `𝖧(Z, Z₀)` over the
+nonempty unions `Z₀` of cubes of `g` with `Z'₀ ⊆ Z` such that every connected component of `Z`
+contains one of `Z'₀` (`IsActivityPair`). -/
+def activity (f : Finset g.Idx → (G.Idx → ℂ) → E') (Z : Finset G.Idx) : E' :=
+  ∑ Z₀ : Finset g.Idx with IsActivityPair g G Z Z₀, activityTerm g G f Z Z₀
+
+theorem activity_def (f : Finset g.Idx → (G.Idx → ℂ) → E') (Z : Finset G.Idx) :
+    activity g G f Z = ∑ Z₀ : Finset g.Idx with IsActivityPair g G Z Z₀, activityTerm g G f Z Z₀ :=
+  rfl
+
+end Activity
+
+end CoreLean.WilsonLoop
