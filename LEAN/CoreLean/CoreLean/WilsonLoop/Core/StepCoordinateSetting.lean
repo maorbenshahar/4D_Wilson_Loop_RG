@@ -23,6 +23,9 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
   `c`, with `A ∈ 𝔤` and `u_c(z_c) = V(γ_c)`.
 * `CoreLean.WilsonLoop.localGaugeField_twoBlocks`: values in `G` on the bonds of the two blocks
   are upstream's `LocalGaugeField` on its box `twoBlocks`.
+* `CoreLean.WilsonLoop.exists_isNearTrivialWith_fieldAverage`: the case of one bond `c` of
+  `T^{(n+1)}`, for the average `M^n(U)` of a gauge field `U` with small plaquettes in the blocks of
+  order `n + 1` of `c`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepData`: the case of a step at any
   gauge field `U` with small plaquettes in `Ω_n` in the place of the background, for the average
   `M^n(U)`.
@@ -31,6 +34,11 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
   data, with `u_c(z_c) = V^{(n)}(γ_c)`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground`: the case of a step in
   the Core's form, under `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, with `u_c(z_c) = V^{(n)}(γ_c)`.
+* `CoreLean.WilsonLoop.DomainSeq.exists_isCoordinateSetting_fieldAverage`: (iv) on a support in
+  the form of `def:coordinate-setting`: `M^n(U)` of a regular field `U` with the data `V` forms with
+  `V_n` as the fixed field a setting of the coordinates of `𝖻(𝒪)`, `𝖼(𝒪)`; with
+  `DomainSeq.fieldAverage_cast_apply_of_mem_fixedBonds` (`M^n(U) = V_n` on `𝖿'`) and
+  `DomainSeq.fieldAverage_succ_apply_of_mem_fieldsWithData` (`M^{n+1}(U) = V_{n+1}` on `𝖼(𝒪)`).
 
 ## Implementation notes
 
@@ -189,9 +197,104 @@ theorem exists_isNearTrivialWith_of_plaqBoundHS [NeZero N] (hGc : IsClosed G.mat
 
 end Gauge
 
+/-! ### The average at one bond -/
+
+section FieldAverage
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+
+/-- **The average of a gauge field with small plaquettes near a bond** (Core,
+`prop:unit-linearising`(iv) and its proof, read at one bond): there is a number `β > 0`, depending
+on `L` and `G` (and `r`) only, such that for every scales with the scale factor `L`, every order
+`n < k`, every bond `c` of `T^{(n+1)}` and every fine gauge field `U` whose plaquettes with
+corners in the blocks `B^{n+1}(c₋) ∪ B^{n+1}(c₊)` of order `n + 1` of `c` (`Scales.bondCells`) are
+at most `α (a₀/a_n)²`, `0 ≤ α ≤ β`, the average `M^n(U)`, read on the unit lattice of `T^{(n+1)}`,
+satisfies the hypothesis of `lem:unit-average-bond` at `c` (`IsNearTrivialWith`, with the radius
+`r_0²/(32 L³)`) with a form `A` with values in `𝔤` on the bonds of the two blocks of `c`, and
+`u_c(z_c) = M^n(U)(γ_c)`.
+
+The plaquettes of `M^n(U)` with corners in the two blocks of `c` are at most `2α`
+(`prop:regular-averages`(ii), `Scales.plaqBoundHS_fieldAverage_blockPair_of_cells`, for
+`α ≤ c₂`), and the gauge at a bond (`exists_isNearTrivialWith_of_plaqBoundHS`) gives `u_c` and
+`A`.  The form at the bonds of a step is `DomainSeq.exists_isNearTrivialWith_stepData`. -/
+theorem exists_isNearTrivialWith_fieldAverage (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ β > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {n : ℕ} (hn : n + 1 ≤ S.k)
+      (c : Fin 4 × Site (S.cellNum (n + 1))) (U : GField G S.size) {α : ℝ}, 0 ≤ α → α ≤ β →
+      (∀ x ν ρ, plaqCorners x ν ρ ⊆ S.bondCells hn c →
+        (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2) →
+        ∃ (u : Site (S.L * S.cellNum (n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+          (A : Form1 N (S.L * S.cellNum (n + 1))),
+          IsNearTrivialWith S.L G ((fieldAverage S hr n (by omega) U).cast
+              (S.L_mul_cellNum_succ (by omega)).symm).toConfig c (unitNearRadius r S.L) u A ∧
+            Form1.ValuedIn (blockPair S.L c.1 c.2) G.lie A ∧
+            u (unitCentralBond S.L c).2 =
+              ((fieldAverage S hr n (by omega) U).cast
+                (S.L_mul_cellNum_succ (by omega)).symm).toConfig.hol
+                (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) := by
+  by_cases hL : Odd L
+  swap
+  · exact ⟨1, one_pos, fun {S} hS ↦ absurd (hS ▸ S.odd_L) hL⟩
+  obtain ⟨β, hβ, hgauge⟩ := exists_isNearTrivialWith_of_plaqBoundHS G.isClosed_mats hr.pos hL
+  refine ⟨min (regAvgSmallConst G r L) (β / 2),
+    lt_min (regAvgSmallConst_pos G hr.pos hL.pos) (half_pos hβ),
+    fun {S} hS n hn c U α hα hαβ hU ↦ ?_⟩
+  subst hS
+  exact hgauge (S.two_mul_L_add_two_le hn) _ c (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
+    (by positivity) (by linarith [hαβ.trans (min_le_right _ _)])
+    (S.plaqBoundHS_fieldAverage_blockPair_of_cells hr hn hα (hαβ.trans (min_le_left _ _)) hU)
+
+end FieldAverage
+
 /-! ### The case of a step -/
 
 namespace DomainSeq
+
+section Averages
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
+  {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) {hr : G.IsLogRadius r}
+  {W : Finset (Site S.size)} {V : Data G S} {U : SupportField G W} {n : ℕ} (hn : n + 1 ≤ S.k)
+
+/-- **A field with the data `V` has the averages `V_{n+1}` on `𝖼(Ω_{n+1})`** (Core, the proof of
+`thm:fluctuation-coordinates`, the case of a step: "`c` is a bond of the layer `Γ_{n+1}` and
+`U_{n+1}` has the data `W` there"), for a sequence with `Ω_{n+2} = ∅`, at a bond meeting `Ω_{n+1}`
+whose blocks lie in `W`. -/
+theorem fieldAverage_succ_apply_of_mem_fieldsWithData (hU : U ∈ fieldsWithData hr D W V)
+    (hΩ : D.Ω (n + 2) = ∅) {c : Fin 4 × Site (S.cellNum (n + 1))}
+    (hc : c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1))) (hcW : S.bondCells hn c ⊆ W) :
+    fieldAverage S hr (n + 1) hn (U.extend V.background) c.1 c.2 = V (n + 1) c.1 c.2 := by
+  refine hU (n + 1) hn c ?_ (hcW (S.centre_mem_bondCells_left hn c))
+    (hcW (S.centre_mem_bondCells_right hn c))
+  rwa [D.layerBonds_eq_sdiff, show D.Ω (n + 1 + 1) = ∅ from hΩ, Scales.bondsMeeting_empty,
+    Finset.sdiff_empty]
+
+/-- **`M^n` of a field with the data `V` is `V_n` on the bonds of the fixed field** (Core, the
+proof of `thm:fluctuation-coordinates`, the case of a step: the data on the bonds of `Γ_n` are the
+fixed field), for a sequence with `2L ≤ RM` and a set `W` which contains the blocks of the bonds of
+`𝖼(Ω_{n+1})`: a bond of `𝖿'` has both ends in the blocks of a bond `c` of `𝖼(Ω_{n+1})`, which lie
+in `W ∩ Ω_n` (`bondCells_subset_Ω_pred_of_mem_bondsMeeting`), and no end in `Ω_{n+1}`; so it is a
+bond of the layer `Γ_n` with both ends in `W`, where `M^n(U)` is the datum. -/
+theorem fieldAverage_cast_apply_of_mem_fixedBonds (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hU : U ∈ fieldsWithData hr D W V)
+    (hW : ∀ c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)), S.bondCells hn c ⊆ W)
+    {b : Fin 4 × Site (S.L * S.cellNum (n + 1))}
+    (hb : b ∈ (D.stepCoordinateSets n hn).fixedBonds) :
+    (fieldAverage S hr n (by omega) (U.extend V.background)).cast
+        (S.L_mul_cellNum_succ (by omega)).symm b.1 b.2 =
+      (V n).cast (S.L_mul_cellNum_succ (by omega)).symm b.1 b.2 := by
+  obtain ⟨hbf, c, hc, hb₁, hb₂⟩ := hb
+  have hXΩ : S.bondCells hn c ⊆ D.Ω n := D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hc
+  rw [GField.cast_apply_eq, GField.cast_apply_eq]
+  have h₁ := S.centre_natCast_val_mem_bondCells hn hb₁
+  have h₂ := S.centre_natCast_val_mem_bondCells hn hb₂
+  rw [← Site.cast_eq_natCast_val (S.L_mul_cellNum_succ (by omega))] at h₁ h₂
+  rw [Site.cast_add, Site.cast_unit] at h₂
+  refine hU n (by omega) (b.1, b.2.cast _) ?_ (hW c hc h₁) (hW c hc h₂)
+  rw [D.layerBonds_eq_sdiff, Finset.mem_sdiff]
+  exact ⟨Scales.mem_bondsMeeting.2 (Or.inl (hXΩ h₁)),
+    fun h ↦ hbf (Finset.mem_union_left _ (Finset.mem_map_equiv.2 h))⟩
+
+end Averages
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
@@ -205,10 +308,9 @@ satisfies the hypothesis of `lem:unit-average-bond` (`IsNearTrivialWith`, with t
 `r_0²/(32 L³)`) with a form `A` with values in `𝔤` on the bonds of the two blocks of `c`, and
 `u_c(z_c) = M^n(U)(γ_c)`.
 
-The proof is the Core's: the plaquettes of `M^n(U)` with corners in the two blocks of `c` are at
-most `2α` (`prop:regular-averages`(ii), `plaqBoundHS_fieldAverage_blockPair`, for `α ≤ c₂`), and
-the gauge at a bond (`exists_isNearTrivialWith_of_plaqBoundHS`) gives `u_c` and `A`.  The case of
-the background is `exists_isNearTrivialWith_stepBackground_of_le`. -/
+The blocks of order `n + 1` of `c` lie in `Ω_n` (`bondCells_subset_Ω_pred_of_mem_bondsMeeting`),
+and the form at one bond (`exists_isNearTrivialWith_fieldAverage`) applies.  The case of the
+background is `exists_isNearTrivialWith_stepBackground_of_le`. -/
 theorem exists_isNearTrivialWith_stepData (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ β > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
       (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ {n : ℕ} (hn : n + 1 ≤ S.k)
@@ -223,20 +325,11 @@ theorem exists_isNearTrivialWith_stepData (hr : G.IsLogRadius r) (L : ℕ) :
             u (unitCentralBond S.L c).2 =
               (D.stepData r n hn U.toConfig J).config.hol
                 (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) := by
-  by_cases hL : Odd L
-  swap
-  · exact ⟨1, one_pos, fun {S} hS ↦ absurd (hS ▸ S.odd_L) hL⟩
-  obtain ⟨β, hβ, hgauge⟩ := exists_isNearTrivialWith_of_plaqBoundHS G.isClosed_mats hr.pos hL
-  refine ⟨min (regAvgSmallConst G r L) (β / 2),
-    lt_min (regAvgSmallConst_pos G hr.pos hL.pos) (half_pos hβ),
-    fun {S} hS e he R _ D hRM n hn U α hα hαβ hU J c hc ↦ ?_⟩
-  subst hS
-  -- the plaquettes of `M^n(U)` in the two blocks of `c` are at most `2α`
-  have hP := D.plaqBoundHS_fieldAverage_blockPair hr hRM hn hα (hαβ.trans (min_le_left _ _)) hU hc
-  -- the gauge at the bond `c`
+  obtain ⟨β, hβ, hnear⟩ := exists_isNearTrivialWith_fieldAverage (G := G) (N := N) hr L
+  refine ⟨β, hβ, fun {S} hS e he R _ D hRM n hn U α hα hαβ hU J c hc ↦ ?_⟩
+  have hXΩ : S.bondCells hn c ⊆ D.Ω n := D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hc
   rw [D.config_stepData_toConfig hr n hn U J]
-  exact hgauge (S.two_mul_L_add_two_le hn) _ c (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
-    (by positivity) (by linarith [hαβ.trans (min_le_right _ _)]) hP
+  exact hnear hS hn c U hα hαβ fun _ _ _ hx ↦ hU.plaqDev_le (hx.trans hXΩ)
 
 /-- **The background of a step is a real setting of the coordinates, the general form** (Core,
 `prop:unit-linearising`(iv) and its proof, the case of a step): for a connected `G` there is a
@@ -303,6 +396,46 @@ theorem exists_isNearTrivialWith_stepBackground
                 (LatticePaths.segZ c.1 (scaleSite p.S.L c.2) ((p.S.L / 2 : ℕ) : ℤ)) :=
   (exists_isNearTrivialWith_stepBackground_of_le hconn hr hG L).filter_mono
     StepPoint.smallSteps_le_smallRegularSteps
+
+variable (G) in
+/-- **`prop:unit-linearising`(iv) on a support** (Core, the proof of `thm:fluctuation-coordinates`,
+the case of a step): there is a number `β > 0`, depending on `L`, `G` and `r` only, such that, if
+`r` is a log radius of `G`, for every sequence of domains with the scale factor `L` and
+`2L ≤ RM`, every order `n < k`,
+every set `W` which contains the blocks of the bonds of `𝖼(Ω_{n+1})`, and every field `U` on `W`
+in `𝔘_W(α)`, `0 ≤ α ≤ β`, with the data `V`, the field `M^n(U)` (`U` continued by `V₀`) forms with
+the datum `V_n` as the fixed field a setting of the coordinates of `𝖻(Ω_{n+1})`, `𝖼(Ω_{n+1})`.
+
+The plaquettes of `U` in the blocks of order `n + 1` of a bond of `𝖼(Ω_{n+1})`, which lie in
+`W ∩ Ω_n`, are at most `α (a₀/a_n)²` (`def:regular-fields`(i)), and the form at one bond
+(`exists_isNearTrivialWith_fieldAverage`) gives the hypothesis of `lem:unit-average-bond`; `M^n(U)`
+is `V_n` on `𝖿'` (`fieldAverage_cast_apply_of_mem_fixedBonds`).  The proof of `G.IsLogRadius r`
+is quantified after `β`, so that the statement transports along an equality of radii. -/
+theorem exists_isCoordinateSetting_fieldAverage (r : ℝ) (L : ℕ) :
+    ∃ β > (0 : ℝ), ∀ (hr : G.IsLogRadius r) {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT}
+      {R : ℕ}
+      (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ {n : ℕ} (hn : n + 1 ≤ S.k)
+      {W : Finset (Site S.size)},
+      (∀ c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)), S.bondCells hn c ⊆ W) →
+      ∀ (hG : G.LieInput) {V : Data G S} {U : SupportField G W} {α : ℝ}, 0 ≤ α → α ≤ β →
+      U ∈ regularFields D W hG α → U ∈ fieldsWithData hr D W V →
+      IsCoordinateSetting G r (D.stepCoordinateSets n hn)
+        ((V n).cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig
+        ((fieldAverage S hr n (by omega) (U.extend V.background)).cast
+          (S.L_mul_cellNum_succ (by omega)).symm).toConfig := by
+  by_cases hr : G.IsLogRadius r
+  swap
+  · exact ⟨1, one_pos, fun hr' ↦ absurd hr' hr⟩
+  obtain ⟨β, hβ, hnear⟩ := exists_isNearTrivialWith_fieldAverage (G := G) (N := N) hr L
+  refine ⟨β, hβ, fun _ {S} hS e he R D hRM n hn W hW hG V U α hα hαβ hUr hU ↦ ?_⟩
+  refine ⟨fun b _ ↦ GField.isGField_toConfig _ b.1 b.2,
+    fun b hb ↦ congrArg Subtype.val (D.fieldAverage_cast_apply_of_mem_fixedBonds hn hRM hU hW hb),
+    fun c hc ↦ ?_⟩
+  have hXΩ : S.bondCells hn c ⊆ D.Ω n := D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hc
+  obtain ⟨u, A, h, -⟩ := hnear hS hn c (U.extend V.background) hα hαβ fun _ _ _ hx ↦
+    plaqDev_extend_le_of_mem_regularFields D hG hα hUr _ (by omega)
+      (Finset.subset_inter (hx.trans (hW c hc)) (hx.trans hXΩ))
+  exact ⟨u, A, h⟩
 
 end DomainSeq
 

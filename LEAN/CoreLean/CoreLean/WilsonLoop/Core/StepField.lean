@@ -22,8 +22,9 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
   theorem.
 * `CoreLean.WilsonLoop.HistoryTests.stepNewField`: the field `(W, M(V^{out}_n))` of `T^{(n+1)}`;
   `stepNewData`: the data of `lem:old-tests`(ii) with `W` in the place of `V_{n+1}` on
-  `𝖼(Ω_{n+1})`; `stepRegularSet`: the set `𝒲`; `stepEvaluationFieldAt`, `stepReference`: the
-  field `V^{(n)}_W`.
+  `𝖼(Ω_{n+1})`; `stepRegularSet`: the set `𝒲`; `stepEvaluationFieldAt`: the field `V^{(n)}_W`;
+  `stepReference`: the reference field `V^{ref}_W`, `V^{(n)}_W` on `𝖻(Ω_{n+1})` completed by
+  `V^{out}_n`.
 * `CoreLean.WilsonLoop.HistoryTests.stepField`: the field `eq:step-field`.
 * `CoreLean.WilsonLoop.HistoryTests.IsStepReferenceFamily`: the case of a step of
   `thm:fluctuation-coordinates`.
@@ -35,6 +36,8 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
   not touched).
 * `Label.IsStepGaugeInvariant.gauge_extendOne`: the invariance which the gauge fixing of the step
   (`TransportRule.integral_eq_integral_gaugeFixingWeight_smul`) asks.
+* `HistoryTests.stepReference_apply_of_mem_fine`, `stepReference_apply_of_notMem_fine`,
+  `restrict_fine_stepReference`: the reference field on and off `𝖻(Ω_{n+1})`.
 * `HistoryTests.stepField_apply_of_notMem`, `stepField_apply_of_mem_regionUnitBonds`,
   `stepField_zero_apply`: the field `eq:step-field` is `V^{out}_n` off `𝖻(Ω_{n+1})`, and
   `e^{i g A(b)} V^{(n)}_W(b)` on `𝖻^*(Ω_{n+1})`.
@@ -285,12 +288,22 @@ theorem stepEvaluationFieldAt_restrict_stepAverage (σ : ℓ.StepChoice hk)
   rw [stepEvaluationFieldAt, stepNewData_restrict_stepAverage, stepEvaluationField,
     Label.toDomainSeq_step]
 
-/-- **The field `V^{(n)}_W` on the unit lattice of `T^{(n+1)}`**: the reference field
-`V^{ref}_W` of the coordinates of the fluctuation in the case of a step
-(`thm:fluctuation-coordinates`). -/
+/-- **The reference field `V^{ref}_W` of a step** (Core, `thm:fluctuation-coordinates`, the case
+of a step: `V^{ref}_W = V^{(n)}_W`), on the unit lattice of `T^{(n+1)}`: the field `V^{(n)}_W` on
+`𝖻(Ω_{n+1})`, completed by the fixed field `V^{out}_n` (here `Vo`) on the other bonds.  The
+coordinates read the reference field on `𝖻(Ω_{n+1})` and on the bonds `𝖿'` of the fixed field.
+On `𝖿'`, `V^{(n)}_W` is `V^{out}_n` for `W ∈ 𝒲` and `ε' ≤ a^v_1` in the setting of
+`thm:minimiser` (`MinimiserSetting`;
+`HistoryTests.stepEvaluationFieldAt_cast_apply_of_mem_fixedBonds`, `Core/StepReferenceFamily.lean`),
+so that there the two agree.  The completion makes the family depend on `W` only through its
+values on `𝖻(Ω_{n+1})`, which is what the continuity in `W` (`thm:background-field`(iii)) is
+about. -/
 def stepReference (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)
     (Vo : GField G (C.cellNum n)) : GField G (C.L * C.cellNum (n + 1)) :=
-  (H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm
+  GField.glue (ℓ.stepCoordinateSets hLR Ω).fine
+    (GField.restrict _
+      ((H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm))
+    (Vo.cast (C.L_mul_cellNum_succ (by omega)).symm)
 
 /-- **The function `B̃ = g_n A` on the star bonds of the coordinates** (Core, the proof of
 `thm:step-identity`), for a fluctuation `A` on `𝖻^*(Ω_{n+1})` with values in `𝔤`
@@ -308,7 +321,8 @@ theorem stepScaledFluct_apply (g : ℝ) (A : ℓ.regionUnitBonds Ω → LieSpace
 /-- **The field `eq:step-field`** (Core, `thm:step-identity`): the gauge field of `T^{(n)}` which
 is `V^{out}_n` outside `𝖻(Ω_{n+1})` and `exp(i[g_n C A - h D̃(g_n C A)]) V^{(n)}_W` on
 `𝖻(Ω_{n+1})`: the coordinates `Ψ(W, g_n A)` of `thm:fluctuation-coordinates` (`fluctCoord`) at the
-reference field `V^{(n)}_W` (`stepReference`), for the coupling `g = g_n`, a fluctuation `A` on
+reference field `V^{ref}_W` (`stepReference`: `V^{(n)}_W` on `𝖻(Ω_{n+1})`, completed by
+`V^{out}_n`), for the coupling `g = g_n`, a fluctuation `A` on
 `𝖻^*(Ω_{n+1})`, the field `w = W` on `𝖼(Ω_{n+1})` and a gauge field `Vo` of `T^{(n)}`, read off
 `𝖻(Ω_{n+1})`. -/
 def stepField (g : ℝ) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG)
@@ -323,6 +337,29 @@ def stepField (g : ℝ) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG)
 
 variable {ℓ hLR Ω W V} {g : ℝ} {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
   {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier} {Vo : GField G (C.cellNum n)}
+
+/-- **The reference field is `V^{(n)}_W` on `𝖻(Ω_{n+1})`.** -/
+theorem stepReference_apply_of_mem_fine {b : Fin 4 × Site (C.L * C.cellNum (n + 1))}
+    (hb : b ∈ (ℓ.stepCoordinateSets hLR Ω).fine) :
+    H.stepReference ℓ hLR Ω W V w Vo b.1 b.2 =
+      (H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm
+        b.1 b.2 := by
+  rw [stepReference, GField.glue_of_mem hb, GField.restrict_apply]
+
+/-- **The reference field is `V^{out}_n` off `𝖻(Ω_{n+1})`.** -/
+theorem stepReference_apply_of_notMem_fine {b : Fin 4 × Site (C.L * C.cellNum (n + 1))}
+    (hb : b ∉ (ℓ.stepCoordinateSets hLR Ω).fine) :
+    H.stepReference ℓ hLR Ω W V w Vo b.1 b.2 =
+      Vo.cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 := by
+  rw [stepReference, GField.glue_of_notMem hb]
+
+/-- The reference field restricted to `𝖻(Ω_{n+1})` is `V^{(n)}_W` restricted to it. -/
+@[simp]
+theorem restrict_fine_stepReference :
+    GField.restrict (ℓ.stepCoordinateSets hLR Ω).fine (H.stepReference ℓ hLR Ω W V w Vo) =
+      GField.restrict (ℓ.stepCoordinateSets hLR Ω).fine
+        ((H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm) :=
+  GField.restrict_glue _ _
 
 /-- **The field `eq:step-field` is `V^{out}_n` off `𝖻(Ω_{n+1})`** (Core, `thm:step-identity`). -/
 theorem stepField_apply_of_notMem {b : Fin 4 × Site (C.cellNum n)}
@@ -346,8 +383,8 @@ theorem stepField_apply_of_mem_regionUnitBonds {b : Fin 4 × Site (C.cellNum n)}
   have hfine := (ℓ.stepCoordinateSets hLR Ω).starBonds_subset hstar
   rw [C.unitBond_apply] at hstar hfine
   rw [stepField, GField.cast_apply_eq, GField.glue_of_mem hfine,
-    fluctCoord_apply_of_mem_starBonds _ _ _ hstar, stepScaledFluct, stepReference,
-    GField.cast_apply_eq, Site.cast_symm_cast]
+    fluctCoord_apply_of_mem_starBonds _ _ _ hstar, stepScaledFluct,
+    H.stepReference_apply_of_mem_fine hfine, GField.cast_apply_eq, Site.cast_symm_cast]
   rfl
 
 /-- **At `A = 0` the field `eq:step-field` is `V^{(n)}_W` on `𝖻^*(Ω_{n+1})`.** -/
@@ -365,15 +402,17 @@ variable (ℓ hLR Ω W V)
 /-- **The case of a step of `thm:fluctuation-coordinates`** (Core, the last paragraph of the
 theorem), for a fixed field `V^{out}_n`: with `𝖼' = 𝖼(Ω_{n+1})`, `𝖻' = 𝖻(Ω_{n+1})`, the field
 `V^{out}_n` as the fixed field, the set `𝒲` of the fields `W` on `𝖼(Ω_{n+1})` with regular data
-(`stepRegularSet`) and `V^{ref}_W = V^{(n)}_W` (`stepReference`), the hypotheses of the theorem
-hold (`IsReferenceFamily`): `𝒲` is a Borel set, `V^{(n)}_W` depends continuously on `W ∈ 𝒲`
-(`thm:background-field`), forms a setting of the coordinates with the fixed field, and has the
-averages `W` on `𝖼(Ω_{n+1})`.
+(`stepRegularSet`) and the reference field `V^{ref}_W` (`stepReference`: `V^{(n)}_W` on
+`𝖻(Ω_{n+1})`, completed by `V^{out}_n`), the hypotheses of the theorem hold (`IsReferenceFamily`):
+`𝒲` is a Borel set, `V^{ref}_W` depends continuously on `W ∈ 𝒲` (`thm:background-field`), forms a
+setting of the coordinates with the fixed field, and has the averages `W` on `𝖼(Ω_{n+1})`.
 
 `thm:step-identity` asks "the hypotheses of `thm:fluctuation-coordinates` and
 `thm:background-field` for the parameters"; here they are this statement at each region and each
 field `V^{out}_n`, the form in which `coarseAverage_glue_fluctCoord`, `exists_fluctCoord_eq` and
-`integral_eq_integral_fluctCoord` take them. -/
+`integral_eq_integral_fluctCoord` take them.  It follows from the Core's conditions on `ε̂`, in the
+setting of `thm:minimiser` with the mean transports (`UsesMeanTransports`), by
+`HistoryTests.exists_isStepReferenceFamily` (`Core/StepReferenceFamily.lean`). -/
 def IsStepReferenceFamily (ε : ℝ) (Vo : GField G (C.cellNum n)) : Prop :=
   IsReferenceFamily H.cubeTest.hr (ℓ.stepCoordinateSets hLR Ω)
     (Vo.cast (C.L_mul_cellNum_succ (by omega)).symm) (H.stepRegularSet ℓ hLR Ω W V ε Vo)
@@ -468,12 +507,15 @@ theorem measurable_stepEvaluationFieldAt (hS : H.MinimiserSetting K hr hG eMc)
         GField G (C.cellNum n) ↦ H.stepEvaluationFieldAt ℓ hLR Ω W.sites V p.1 p.2 :=
   (hS.measurable_evaluationField (ℓ.stepSeq hLR Ω) W n hk).comp (H.measurable_stepNewData ℓ hLR Ω V)
 
-/-- The reference field `V^{(n)}_W` of the coordinates depends measurably on `(W, V^{out}_n)`. -/
+/-- The reference field `V^{ref}_W` of the coordinates depends measurably on `(W, V^{out}_n)`. -/
 theorem measurable_stepReference (hS : H.MinimiserSetting K hr hG eMc)
     {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : (ℓ.stepSeq hLR Ω).Support K.eM₁ heM₁ K.R₂) :
     Measurable fun p : ((ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) ×
         GField G (C.cellNum n) ↦ H.stepReference ℓ hLR Ω W.sites V p.1 p.2 :=
-  (GField.continuous_cast _).measurable.comp (H.measurable_stepEvaluationFieldAt ℓ hLR Ω V hS W)
+  (GField.measurable_glue _).comp
+    (((GField.measurable_restrict _).comp ((GField.continuous_cast _).measurable.comp
+      (H.measurable_stepEvaluationFieldAt ℓ hLR Ω V hS W))).prodMk
+      ((GField.continuous_cast _).measurable.comp measurable_snd))
 
 end HistoryTests
 
