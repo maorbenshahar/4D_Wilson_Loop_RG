@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.DeviationTest
 import CoreLean.WilsonLoop.Core.StageCascade
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+import CoreLean.WilsonLoop.Core.DataGauge
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 
 /-!
@@ -284,12 +284,9 @@ omit [CompactSpace G.carrier] in
 /-- **The action of `𝒢_j` is a Borel function of the transformation and the data.** -/
 theorem measurable_stageGaugeTransform (j : ℕ) (hj : j < n) :
     Measurable fun p : (ℓ.stageGaugeSites P X j hj → G.carrier) × Data G C.toScales ↦
-      ℓ.stageGaugeTransform P X j hj p.1 p.2 := by
-  -- elaborated without the expected type: unifying with it unfolds `Data.gauge`
-  have h := (Data.measurable_gauge (G := G) (S := C.toScales)).comp
-    (((measurable_stageBlockGauge (ℓ := ℓ) (P := P) (X := X) j hj).comp measurable_fst).prodMk
-      measurable_snd)
-  exact h
+      ℓ.stageGaugeTransform P X j hj p.1 p.2 :=
+  measurable_snd.data_gauge ((measurable_stageBlockGauge (ℓ := ℓ) (P := P) (X := X) j hj).comp
+    measurable_fst)
 
 /-- `𝒢_j` commutes with the passage from `V^{(m)}` to `V^{(m+1)}` (`stageNext_gauge`). -/
 theorem stageNext_stageGaugeTransform {r : ℝ} (hr : G.IsLogRadius r) {j : ℕ} {hj : j < n}
@@ -481,11 +478,9 @@ theorem stageRegularIndicator_mem_Icc (m : ℕ) (hm : P.oldOrder n + m < n)
 
 /-- **`φ_m ∈ [0, 1]`.** -/
 theorem stageFactor_mem_Icc (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales) :
-    hX.stageFactor hL 𝔫 m hm W ∈ Set.Icc (0 : ℝ) 1 := by
-  obtain ⟨h1, h2⟩ := hX.cascadeFunction_mem_Icc hL 𝔫 (m + 1)
-    (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W)
-  obtain ⟨h3, h4⟩ := hX.stageRegularIndicator_mem_Icc hL 𝔫 m hm W
-  exact ⟨mul_nonneg h1 h3, (mul_le_of_le_one_left h3 h2).trans h4⟩
+    hX.stageFactor hL 𝔫 m hm W ∈ Set.Icc (0 : ℝ) 1 :=
+  unitInterval.mul_mem (hX.cascadeFunction_mem_Icc hL 𝔫 (m + 1) _)
+    (hX.stageRegularIndicator_mem_Icc hL 𝔫 m hm W)
 
 theorem stageDeviationTest_mem_Icc (m : ℕ) (hm : P.oldOrder n + m < n)
     (W : Data G C.toScales) : hX.stageDeviationTest hL 𝔫 m hm W ∈ Set.Icc (0 : ℝ) 1 := by
@@ -532,12 +527,10 @@ theorem stageWeight_of_not_isStageRegular {m : ℕ} {hm : P.oldOrder n + m < n}
 /-- **`ψ_j ∈ [0, 1]`.** -/
 theorem stageTestFactor_mem_Icc (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
     (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
-    hX.stageTestFactor hL 𝔫 m hm W A ∈ Set.Icc (0 : ℝ) 1 := by
-  obtain ⟨h1, h2⟩ := hX.stageDeviationTest_mem_Icc hL 𝔫 m hm W
-  obtain ⟨h3, h4⟩ := stageOuterTest_mem_Icc (ℓ := ℓ) (X := X) (𝔫 := 𝔫) _ hm A
-  obtain ⟨h5, h6⟩ := hX.stageCoordinateTest_mem_Icc hL 𝔫 m hm W
-  exact ⟨mul_nonneg (mul_nonneg h1 h3) h5, (mul_le_of_le_one_left h5
-    ((mul_le_of_le_one_left h3 h2).trans h4)).trans h6⟩
+    hX.stageTestFactor hL 𝔫 m hm W A ∈ Set.Icc (0 : ℝ) 1 :=
+  unitInterval.mul_mem (unitInterval.mul_mem (hX.stageDeviationTest_mem_Icc hL 𝔫 m hm W)
+    (stageOuterTest_mem_Icc (ℓ := ℓ) (X := X) (𝔫 := 𝔫) _ hm A))
+    (hX.stageCoordinateTest_mem_Icc hL 𝔫 m hm W)
 
 /-- **`θ̄_j ∈ [0, 1]`** (Core, `lem:r-decomposition`, the first assertion): `0 ≤ 𝗀_j ψ_j ≤ 𝗀_j` and
 the average of `𝗀_j` over `𝒢_j` is one (`integral_stageGaugeFixing_of_ne_zero`); where `z_j = 0`,

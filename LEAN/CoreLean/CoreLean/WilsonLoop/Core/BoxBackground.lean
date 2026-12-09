@@ -34,6 +34,8 @@ the box, the closed graph of the box problem with its Borel observables, and sta
   `U^r_0`.
 * `CoreLean.WilsonLoop.CubeTestParams.boxTest`, `CubeTestParams.boxTestFactor`: `f_{n,Λ}` and
   `χ_{n,Λ}`.
+* `CoreLean.WilsonLoop.CubeTestParams.IsBoxDefined`, `CubeTestParams.IsBoxMinimiserMeasurable`:
+  `U^r_0` is defined; `U^r_0` is a Borel function of the field where it is defined (a hypothesis).
 * `CoreLean.WilsonLoop.CubeTestParams.boxGraph`, `CubeTestParams.boxObservable`: the closed graph
   of the pairs (small extension with `1` on `G_r`, configuration) and the largest value of an
   observable at its minimisers.
@@ -246,6 +248,40 @@ theorem measurable_boxTestFactor {κ : ℝ} (hκ : 0 < κ) (ε : ℝ)
     (h : P.IsFreeMinimiserContinuous 𝔱 n hn Z) :
     Measurable (P.boxTestFactor 𝔱 n hn Z Λ κ ε T) :=
   (continuous_softChi hκ).measurable.comp ((measurable_boxTest h).div_const _)
+
+end CubeTestParams
+
+/-! ### The definedness and the measurability of `U^r_0` -/
+
+namespace CubeTestParams
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
+  (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)) (s : ℝ)
+  (h : LatticeSymm (C.cellNum n))
+
+/-- **`U^r_0 = U_{n,Z}(V^r_Λ)` is defined** (Core, `def:box-background`(iii)): the background
+`V^r_Λ` exists (`HasBoxBackground`) and `U_{n,Z}` is defined at it (`IsFreeDefined`).  The
+functions of `U^r_0` in the operation are `0` elsewhere (Core, `def:r-operation`(i)). -/
+def IsBoxDefined (V : GField G (C.cellNum n)) : Prop :=
+  P.HasBoxBackground 𝔱 n hn Z Λ s h V ∧
+    P.IsFreeDefined 𝔱 n hn Z (P.boxBackground 𝔱 n hn Z Λ s h V)
+
+/-- **`U^r_0` is a Borel function of the field `V_n`, on a measurable set where it is defined**
+(a hypothesis of the measurability of the functions of `U^r_0`; the Core leaves it implicit).
+
+`V^r_Λ` is a choice in the critical orbit of `prop:free-data`, unique where it exists
+(`existsUnique_smul_eq_one_on_gaugeTree`), so that `U^r_0` is not measurable by construction.
+`measurable_boxObservable` gives the measurability of the continuous observables of the
+minimisers of `boxGraph` without a choice; it does not give this property, because the tests `χ'`
+and `χ_{h,1/2}` of `def:box-fluctuation` are neither continuous nor functions of `(V^r_Λ, U^r_0)`
+alone: they read `U^r_0` through the averages of all orders and the gauge of
+`def:box-fluctuation`(iv).  Nor is the measurability of the set of definition proved here: it
+asks for that of `V ↦ U_{n,Z}(V^r_Λ)` on the set where `V^r_Λ` exists. -/
+structure IsBoxMinimiserMeasurable : Prop where
+  /-- The fields at which `U^r_0` is defined form a measurable set. -/
+  measurableSet_isBoxDefined : MeasurableSet {V | P.IsBoxDefined 𝔱 n hn Z Λ s h V}
+  /-- `U^r_0` is a Borel function of the field. -/
+  measurable_boxMinimiser : Measurable (P.boxMinimiser 𝔱 n hn Z Λ s h)
 
 end CubeTestParams
 

@@ -15,6 +15,8 @@ symmetries are covariant under them (Balaban supplement, `lem:second-order-vanis
 * `CoreLean.WilsonLoop.LatticeSymm.linearPart h`: the signed permutation `(σ, ε)` of `h`, as a
   `SignedPerm (Fin 4)`; `CoreLean.WilsonLoop.LatticeSymm.linearPartHom`: the same as a
   homomorphism of groups.
+* `CoreLean.WilsonLoop.LatticeSymm.ofSignedPerm O`: the symmetry without shift with the linear
+  part `O` (`linearPart_ofSignedPerm`, `ofSignedPerm_linearPart`), on the lattice of every size.
 
 ## Main statements
 
@@ -82,5 +84,46 @@ theorem linearPart_reflection (μ : Fin 4) (a : ZMod n) :
   · rfl
   · funext ν
     by_cases h : ν = μ <;> simp [signUnit, reflection, SignedPerm.reflection_sign, h]
+
+/-! ### The symmetry without shift of a signed permutation -/
+
+/-- **The signed permutation `x ↦ O x` of the coordinates of the lattice** for a signed
+permutation `O` of the axes: the symmetry `signedPerm` without shift whose linear part is `O`
+(`linearPart_ofSignedPerm`).  It lets one signed permutation act on the lattices of all the
+scales, as the isometry `r` of `def:box-background` and `def:box-fluctuation`(iii) does. -/
+def ofSignedPerm (O : SignedPerm (Fin 4)) : LatticeSymm n :=
+  signedPerm O.perm fun μ ↦ decide (O.sign μ = 1)
+
+@[simp] theorem ofSignedPerm_perm (O : SignedPerm (Fin 4)) :
+    (ofSignedPerm O : LatticeSymm n).perm = O.perm := rfl
+
+@[simp] theorem ofSignedPerm_shift (O : SignedPerm (Fin 4)) :
+    (ofSignedPerm O : LatticeSymm n).shift = 0 := rfl
+
+@[simp] theorem ofSignedPerm_signUnit (O : SignedPerm (Fin 4)) (μ : Fin 4) :
+    (ofSignedPerm O : LatticeSymm n).signUnit μ = O.sign μ := by
+  rcases Int.units_eq_one_or (O.sign μ) with h | h <;>
+    simp [ofSignedPerm, signUnit, signedPerm, h]
+
+/-- The linear part of `ofSignedPerm O` is `O`. -/
+@[simp] theorem linearPart_ofSignedPerm (O : SignedPerm (Fin 4)) :
+    (ofSignedPerm O : LatticeSymm n).linearPart = O := by
+  ext μ
+  · rfl
+  · simp
+
+/-- A symmetry without shift is the symmetry of its linear part. -/
+theorem ofSignedPerm_linearPart {h : LatticeSymm n} (hh : h.shift = 0) :
+    ofSignedPerm h.linearPart = h := by
+  ext μ
+  · rfl
+  · cases hs : h.sign μ <;> simp [ofSignedPerm, signedPerm, signUnit, hs]
+  · simp [hh]
+
+/-- The signed permutation `x ↦ P x` is the symmetry of its linear part. -/
+@[simp] theorem ofSignedPerm_linearPart_signedPerm (σ : Equiv.Perm (Fin 4)) (ε : Fin 4 → Bool) :
+    (ofSignedPerm (signedPerm σ ε : LatticeSymm n).linearPart : LatticeSymm n) =
+      signedPerm σ ε :=
+  ofSignedPerm_linearPart rfl
 
 end CoreLean.WilsonLoop.LatticeSymm

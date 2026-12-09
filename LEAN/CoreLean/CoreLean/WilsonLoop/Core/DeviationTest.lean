@@ -46,6 +46,8 @@ of the cube, on the support `□'^{∼4}` and in the axial gauge (`def:cube-mini
   `CoreLean.WilsonLoop.CubeTestParams.deviationTest_le_add`: the triangle inequality for the
   deviation at a bond and on `(□'^{∼2})^*`, and the bound of the test through an intermediate
   field.
+* `CoreLean.WilsonLoop.bondDeviation_gauge`, `CoreLean.WilsonLoop.norm_bondLog_gauge`: the
+  deviation of two fields at a bond, and the norm of its logarithm, are gauge invariant.
 * `CoreLean.WilsonLoop.continuous_bondDeviation`, `CoreLean.WilsonLoop.measurable_bondsDeviation`,
   `CoreLean.WilsonLoop.CubeTestParams.measurable_deviationTest`: the deviation is continuous in the
   two fields, and the test is a Borel function of `V_n` where the minimiser of the cube is
@@ -189,6 +191,32 @@ theorem measurable_bondLog {m : ℕ} [NeZero m] (b : Fin 4 × Site m) :
       (((p.1 b.1 b.2 * (p.2 b.1 b.2)⁻¹ : G.carrier) : GLN)) := by
     fun_prop
   exact (Average.measurable_logU.comp h.measurable).const_smul (-Complex.I)
+
+omit [CompactSpace G.carrier] in
+/-- **The deviation of two gauge fields at a bond is gauge invariant**: a gauge transformation of
+both conjugates `V(b) W(b)⁻¹` by the unitary `u(b₋)` (`GField.gauge_apply_mul_inv_gauge_apply`),
+which preserves the operator norm. -/
+theorem bondDeviation_gauge {m : ℕ} (V W : GField G m) (u : Site m → G.carrier)
+    (b : Fin 4 × Site m) : bondDeviation (V.gauge u) (W.gauge u) b = bondDeviation V W b := by
+  unfold bondDeviation
+  rw [GField.gauge_apply_mul_inv_gauge_apply]
+  have h : ((((u b.2 * (V b.1 b.2 * (W b.1 b.2)⁻¹) * (u b.2)⁻¹ : G.carrier) : GLN) : Mat)) - 1 =
+      Ad (u b.2 : GLN) ((((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1) := by
+    simp only [Ad, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, mul_sub, sub_mul, mul_one,
+      Units.mul_inv]
+  rw [h]
+  exact congrArg _ (NNReal.eq (SmallPlaquettes.norm_Ad_unitary G (u b.2).2 _))
+
+omit [CompactSpace G.carrier] in
+/-- **The norm of the logarithm of the deviation of two gauge fields at a bond is gauge
+invariant**: the logarithm of a conjugate is the conjugate of the logarithm
+(`Average.logU_conj`). -/
+theorem norm_bondLog_gauge {m : ℕ} (V W : GField G m) (u : Site m → G.carrier)
+    (b : Fin 4 × Site m) : ‖bondLog (V.gauge u) (W.gauge u) b‖ = ‖bondLog V W b‖ := by
+  unfold bondLog
+  rw [GField.gauge_apply_mul_inv_gauge_apply]
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, Average.logU_conj, norm_smul,
+    SmallPlaquettes.norm_Ad_unitary G (u b.2).2]
 
 /-- The bonds `(□'^{∼2})^*` of the deviation test of a cube `□'` of `𝗌_{n+1}` (Core,
 `def:step-regions`(iii)): the bonds `𝖻^*(□'^{∼2})` of `T^{(n)}` of the step of the order `n`

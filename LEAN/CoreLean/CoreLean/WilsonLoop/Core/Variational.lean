@@ -49,6 +49,10 @@ constraint set is nonempty and lies in the domain on which the averages are cont
 * `CoreLean.WilsonLoop.Data`, `CoreLean.WilsonLoop.Data.background` (continuous in the data,
   `CoreLean.WilsonLoop.Data.continuous_background`); the data form a Borel space
   (`CoreLean.WilsonLoop.Data.instBorelSpace`).
+* `CoreLean.WilsonLoop.Data.piecewise`: the data equal to `W` on a family of sets of bonds and to
+  `W'` elsewhere, a Borel function of `(W, W')` (`Measurable.data_piecewise`).
+* `CoreLean.WilsonLoop.Data.averages`: the data `i ↦ M^i(V)` of the averages of all orders of a
+  gauge field of the fine lattice, a Borel function of the field (`Data.measurable_averages`).
 * `CoreLean.WilsonLoop.dataPlaqField`, `CoreLean.WilsonLoop.IsRegularData`: the data with the
   averages on the outer bonds of the plaquettes, and regular data on `W` (`def:regular-data`);
   `dataPlaqField` is `V_j` on the bonds with an end in `Ω_j` (`dataPlaqField_apply_of_mem`) and
@@ -171,6 +175,101 @@ theorem continuous_background : Continuous (Data.background (G := G) (S := S)) :
 theorem background_ofZero (V : GField G (S.cellNum 0)) :
     (ofZero V).background = V.cast S.cellNum_zero := by
   rw [background, ofZero_zero]
+
+/-! ### Data pieced together from two data -/
+
+/-- **The data equal to `W` on the bonds of `B` and to `W'` elsewhere**: on the lattice `T^{(i)}`,
+`i ≤ k`, the field glued (`GField.glue`) from the values of `W_i` on the bonds of `B_i` and from
+`W'_i`; `W'_i` beyond `k`.  The data of the Core which equal one field on the bonds near a region
+and another elsewhere (`def:boundary-field`(i), `def:successive-sequences`(iii),
+`def:box-fluctuation`(v)) are of this form. -/
+def piecewise (B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))) (W W' : Data G S) :
+    Data G S :=
+  fun i ↦ if hi : i ≤ S.k then GField.glue (B i hi) (GField.restrict (B i hi) (W i)) (W' i)
+    else W' i
+
+variable {B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
+
+/-- The pieced data are `W` on the bonds of `B`. -/
+theorem piecewise_apply_of_mem {W W' : Data G S} {i : ℕ} (hi : i ≤ S.k) {μ : Fin 4}
+    {y : Site (S.cellNum i)} (h : (μ, y) ∈ B i hi) : piecewise B W W' i μ y = W i μ y := by
+  simp [piecewise, hi, h]
+
+/-- The pieced data are `W'` off the bonds of `B`. -/
+theorem piecewise_apply_of_notMem {W W' : Data G S} {i : ℕ} (hi : i ≤ S.k) {μ : Fin 4}
+    {y : Site (S.cellNum i)} (h : (μ, y) ∉ B i hi) : piecewise B W W' i μ y = W' i μ y := by
+  simp [piecewise, hi, h]
+
+/-- The pieced data are `W'` beyond `k`. -/
+theorem piecewise_apply_of_not_le (W W' : Data G S) {i : ℕ} (hi : ¬i ≤ S.k) :
+    piecewise B W W' i = W' i := by
+  simp [piecewise, hi]
+
+/-- With no bonds, the pieced data are `W'`. -/
+@[simp]
+theorem piecewise_empty (W W' : Data G S) : piecewise (fun _ _ ↦ ∅) W W' = W' := by
+  funext i
+  by_cases hi : i ≤ S.k
+  · funext μ y
+    exact piecewise_apply_of_notMem hi (Finset.notMem_empty _)
+  · exact piecewise_apply_of_not_le W W' hi
+
+/-- Data pieced together from the same data are these data. -/
+@[simp]
+theorem piecewise_self (W : Data G S) : piecewise B W W = W := by
+  funext i
+  by_cases hi : i ≤ S.k
+  · funext μ y
+    by_cases h : (μ, y) ∈ B i hi
+    · exact piecewise_apply_of_mem hi h
+    · exact piecewise_apply_of_notMem hi h
+  · exact piecewise_apply_of_not_le W W hi
+
+end Data
+
+/-- **Pieced data are a Borel function of the two data** (`GField.measurable_glue`). -/
+@[fun_prop]
+theorem _root_.Measurable.data_piecewise {G : GaugeGroup N} {S : Scales} {α : Type*}
+    [MeasurableSpace α] {B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
+    {f g : α → Data G S}
+    (hf : Measurable f) (hg : Measurable g) : Measurable fun a ↦ Data.piecewise B (f a) (g a) := by
+  refine measurable_pi_iff.2 fun i ↦ ?_
+  have hfi : Measurable fun a ↦ f a i := (measurable_pi_apply i).comp hf
+  have hgi : Measurable fun a ↦ g a i := (measurable_pi_apply i).comp hg
+  by_cases hi : i ≤ S.k
+  · simp only [Data.piecewise, hi, ↓reduceDIte]
+    exact (GField.measurable_glue _).comp (((GField.measurable_restrict _).comp hfi).prodMk hgi)
+  · simpa only [Data.piecewise, hi, ↓reduceDIte] using hgi
+
+/-! ### The averages of all orders of a gauge field -/
+
+namespace Data
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {S : Scales} {r : ℝ} (hr : G.IsLogRadius r)
+
+/-- **The averages of all orders of a gauge field** of the fine lattice, as data: on the lattice
+`T^{(i)}`, `i ≤ k`, the average `M^i(V)` (Core, `def:average`); `1` beyond `k`.  The data of a
+cube (`cubeData`) are the averages of a straight extension (`cubeData_eq_averages`). -/
+def averages (V : GField G S.size) : Data G S :=
+  fun i ↦ if hi : i ≤ S.k then fieldAverage S hr i hi V else 1
+
+/-- The averages of order `i ≤ k` are `M^i(V)`. -/
+theorem averages_apply_of_le (V : GField G S.size) {i : ℕ} (hi : i ≤ S.k) :
+    averages hr V i = fieldAverage S hr i hi V := by
+  simp [averages, hi]
+
+/-- The averages are `1` beyond `k`. -/
+theorem averages_apply_of_not_le (V : GField G S.size) {i : ℕ} (hi : ¬i ≤ S.k) :
+    averages hr V i = 1 := by
+  simp [averages, hi]
+
+/-- **The averages of all orders are a Borel function of the field** (`measurable_fieldAverage`). -/
+@[fun_prop]
+theorem measurable_averages : Measurable (averages (S := S) hr) := by
+  refine measurable_pi_iff.2 fun i ↦ ?_
+  by_cases hi : i ≤ S.k
+  · simpa only [averages, hi, ↓reduceDIte] using measurable_fieldAverage (hr := hr) S i hi
+  · simpa only [averages, hi, ↓reduceDIte] using measurable_const
 
 end Data
 

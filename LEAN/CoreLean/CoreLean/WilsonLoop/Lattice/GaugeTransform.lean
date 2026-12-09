@@ -34,7 +34,9 @@ action is upstream's `CoreLean.Config.gauge` and `CoreLean.WilsonLoop.GField.gau
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.GaugeTransform.smul_apply`: `(u • U)_μ(x) = u(x) U_μ(x) u(x + e_μ)⁻¹`.
+* `CoreLean.WilsonLoop.GaugeTransform.smul_apply`: `(u • U)_μ(x) = u(x) U_μ(x) u(x + e_μ)⁻¹`;
+  `GaugeTransform.smul_apply_mul_inv_smul_apply`: the quotient of two fields at a bond is
+  conjugated by `u(x)`.
 * `CoreLean.WilsonLoop.GaugeTransform.comp_smul`: a homomorphism `f : K →* K'` intertwines the
   actions, `f ∘ (u • U) = (f ∘ u) • (f ∘ U)`.
 * `CoreLean.Config.smul_eq_gauge`, `CoreLean.Config.val_smul`: on configurations the action is
@@ -216,6 +218,14 @@ before. -/
 theorem smul_apply_eq_iff (u : GaugeTransform K n) (U U' : Fin 4 → Site n → K) (μ : Fin 4)
     (x : Site n) : (u • U) μ x = (u • U') μ x ↔ U μ x = U' μ x := by
   simp
+
+/-- **The quotient of two fields at a bond is conjugated by a gauge transformation of both**:
+`U^u(b) U'^u(b)⁻¹ = u(b₋) U(b) U'(b)⁻¹ u(b₋)⁻¹`. -/
+theorem smul_apply_mul_inv_smul_apply (u : GaugeTransform K n) (U U' : Fin 4 → Site n → K)
+    (μ : Fin 4) (x : Site n) :
+    (u • U) μ x * ((u • U') μ x)⁻¹ = u x * (U μ x * (U' μ x)⁻¹) * (u x)⁻¹ := by
+  simp only [smul_apply]
+  group
 
 /-- A homomorphism `f : K →* K'` intertwines the gauge actions: `f ∘ U^u = (f ∘ U)^{f ∘ u}`. -/
 theorem comp_smul (f : K →* K') (u : GaugeTransform K n) (U : Fin 4 → Site n → K) :

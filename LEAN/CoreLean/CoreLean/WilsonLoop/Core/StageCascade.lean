@@ -114,12 +114,10 @@ def stageLocalSeq (m : ℕ) : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTe
 /-- **The data of `U^{(m)}_{n,X}`** (Core, `def:successive-sequences`(iii)): on a bond of the
 layer `i` of the `m`-th sequence (a bond of `𝐁^{(m)}`) the datum of `W = V^{(m)}`, and on the other
 bonds of `T^{(i)}` the average `M^i(Q^{s*}_n V_n)` of the straight extension of the field `V_n` of
-the scale `n` (`cubeData`); `1` beyond `k`. -/
+the scale `n` (`cubeData`); `1` beyond `k`: the two data pieced together (`Data.piecewise`). -/
 def stageLocalData (m : ℕ) (W : Data G C.toScales) : Data G C.toScales :=
-  fun i ↦ if hi : i ≤ C.k then fun μ y ↦
-      if (μ, y) ∈ (hX.stageSeq hL m).layerBonds i hi then W i μ y
-      else cubeData C 𝔫.cubeTest.hr n ℓ.ord_le (W n) i μ y
-    else 1
+  Data.piecewise (fun i hi ↦ (hX.stageSeq hL m).layerBonds i hi) W
+    (cubeData C 𝔫.cubeTest.hr n ℓ.ord_le (W n))
 
 /-- **The localised configuration `U^{(m)}_{n,X}`** (Core, `def:successive-sequences`(iii)): the
 minimal configuration on the support `X`, in the axial gauge of the rule of `𝔫`, of the `m`-th
@@ -141,25 +139,26 @@ def IsStageRegular (m : ℕ) (W : Data G C.toScales) : Prop :=
 
 theorem stageLocalData_of_mem {m i : ℕ} (hi : i ≤ C.k) {W : Data G C.toScales} {μ : Fin 4}
     {y : Site (C.cellNum i)} (h : (μ, y) ∈ (hX.stageSeq hL m).layerBonds i hi) :
-    hX.stageLocalData hL 𝔫 m W i μ y = W i μ y := by
-  simp [stageLocalData, hi, h]
+    hX.stageLocalData hL 𝔫 m W i μ y = W i μ y :=
+  Data.piecewise_apply_of_mem hi h
 
 theorem stageLocalData_of_notMem {m i : ℕ} (hi : i ≤ C.k) {W : Data G C.toScales} {μ : Fin 4}
     {y : Site (C.cellNum i)} (h : (μ, y) ∉ (hX.stageSeq hL m).layerBonds i hi) :
-    hX.stageLocalData hL 𝔫 m W i μ y = cubeData C 𝔫.cubeTest.hr n ℓ.ord_le (W n) i μ y := by
-  simp [stageLocalData, hi, h]
+    hX.stageLocalData hL 𝔫 m W i μ y = cubeData C 𝔫.cubeTest.hr n ℓ.ord_le (W n) i μ y :=
+  Data.piecewise_apply_of_notMem hi h
+
+/-- The data of `U^{(m)}_{n,X}` are `1` beyond `k`. -/
+theorem stageLocalData_of_not_le {m i : ℕ} (hi : ¬i ≤ C.k) (W : Data G C.toScales) :
+    hX.stageLocalData hL 𝔫 m W i = 1 := by
+  rw [stageLocalData, Data.piecewise_apply_of_not_le _ _ hi]
+  simp [cubeData, hi]
 
 /-- **The data of `U^{(m)}_{n,X}` are a Borel function of the data `V^{(m)}`.** -/
 theorem measurable_stageLocalData (m i : ℕ) :
-    Measurable fun W : Data G C.toScales ↦ hX.stageLocalData hL 𝔫 m W i := by
-  unfold stageLocalData
-  split_ifs with hi
-  · refine Measurable.of_eval fun μ ↦ Measurable.of_eval fun y ↦ ?_
-    split_ifs
-    · exact (measurable_pi_apply y).comp ((measurable_pi_apply μ).comp (measurable_pi_apply i))
-    · exact (measurable_pi_apply y).comp ((measurable_pi_apply μ).comp
-        ((measurable_cubeData C 𝔫.cubeTest.hr n ℓ.ord_le i).comp (measurable_pi_apply n)))
-  · exact measurable_const
+    Measurable fun W : Data G C.toScales ↦ hX.stageLocalData hL 𝔫 m W i :=
+  (measurable_pi_apply i).comp (Measurable.data_piecewise measurable_id
+    (measurable_pi_iff.2 fun i ↦ (measurable_cubeData C 𝔫.cubeTest.hr n ℓ.ord_le i).comp
+      (measurable_pi_apply n)))
 
 /-- The regularity of the data of `U^{(m)}_{n,X}` is a measurable condition on the data. -/
 theorem measurableSet_isStageRegular (m : ℕ) :

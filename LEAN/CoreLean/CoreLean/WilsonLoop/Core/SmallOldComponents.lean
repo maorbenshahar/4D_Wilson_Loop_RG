@@ -147,6 +147,16 @@ theorem IsActive.depth_lt (h : P.IsActive C n) : P.depth < n := by
   unfold oldOrder at *
   omega
 
+/-- The scale `h + m` of a stage `m < N` is below `n`, for `N ≤ n`. -/
+theorem oldOrder_add_lt (h : P.depth ≤ n) {m : ℕ} (hm : m < P.depth) : P.oldOrder n + m < n := by
+  unfold oldOrder
+  omega
+
+/-- The scale `h + m` of a stage `m < N` is below `n`. -/
+theorem IsActive.oldOrder_add_lt (h : P.IsActive C n) {m : ℕ} (hm : m < P.depth) :
+    P.oldOrder n + m < n :=
+  P.oldOrder_add_lt h.depth_lt.le hm
+
 /-- `h < n₀`. -/
 theorem IsActive.oldOrder_lt_baseOrder (h : P.IsActive C n) :
     P.oldOrder n < P.baseOrder C n := by

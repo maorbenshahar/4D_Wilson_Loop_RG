@@ -23,7 +23,8 @@ on the pairs.
   bond of the image of `X`, up to orientation.
 * `CoreLean.WilsonLoop.LatticeSymm.imageBond`, `CoreLean.WilsonLoop.LatticeSymm.bondPerm`: the
   positive bond onto which a symmetry maps a positive bond, up to orientation, and the permutation
-  of the positive bonds which it defines.
+  of the positive bonds which it defines; `CoreLean.WilsonLoop.LatticeSymm.pullbackBonds`: the
+  pull-back of a set of positive bonds.
 * `CoreLean.WilsonLoop.LatticeSymm.dirSign`, `CoreLean.WilsonLoop.LatticeSymm.bondSign`: the signs
   `ε_μ = ±1` as real units, and the sign `ε(b)` with which `h` maps `h.preBond b` onto `b`.
 * `CoreLean.WilsonLoop.PairOn.transport`: **the transport `r_* q` of a pair along a symmetry**
@@ -258,6 +259,26 @@ theorem preBond_mul (k : LatticeSymm n) (b : Fin 4 × Site n) :
 theorem preBond_one (b : Fin 4 × Site n) : (1 : LatticeSymm n).preBond b = b := by
   rw [← bondPerm_symm_apply, bondPerm_one]
   rfl
+
+/-- **The pull-back of a set of positive bonds along `h`**: the positive bonds which `h` maps onto
+a bond of `B`, up to orientation.  A set of bonds formed in the coordinates which `h` carries to
+the standard ones (the tree `G_r` of `def:box-background`(ii), the tree `T^r_0` of
+`def:box-fluctuation`(iii)) is the pull-back of the set formed in the standard coordinates. -/
+def pullbackBonds (B : Finset (Fin 4 × Site n)) : Finset (Fin 4 × Site n) :=
+  B.map h.bondPerm.symm.toEmbedding
+
+@[simp]
+theorem mem_pullbackBonds {B : Finset (Fin 4 × Site n)} {b : Fin 4 × Site n} :
+    b ∈ h.pullbackBonds B ↔ h.imageBond b ∈ B := by
+  simp [pullbackBonds, Finset.mem_map_equiv]
+
+@[simp]
+theorem pullbackBonds_empty : h.pullbackBonds ∅ = ∅ :=
+  Finset.map_empty _
+
+theorem pullbackBonds_union (B B' : Finset (Fin 4 × Site n)) :
+    h.pullbackBonds (B ∪ B') = h.pullbackBonds B ∪ h.pullbackBonds B' :=
+  Finset.map_union _ _
 
 /-- The translation by `t` moves the positive bonds by `t`. -/
 @[simp]

@@ -191,14 +191,13 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (S : Scales)
 `T^{(i)}`, `i ≤ k`, the average `M^i(Q^{s*}_{n+1} V_{n+1})` of the straight extension of the field
 `V_{n+1}` of `T^{(n+1)}` on the bonds with an end in `Ω` (the region `Ω_{n+1}`), and the average
 `M^i(Q^{s*}_n V_n)` of the straight extension of the field `V_n` of `T^{(n)}` on the others; `1`
-beyond `k`.  See the module docstring for the reading of "in `Ω_{n+1}`". -/
+beyond `k`: the averages of the two straight extensions pieced together (`Data.piecewise`).  See
+the module docstring for the reading of "in `Ω_{n+1}`". -/
 def mixedData (Ω : Finset (Site S.size)) (n : ℕ) (hn : n + 1 ≤ S.k)
     (V' : GField G (S.cellNum (n + 1))) (Vn : GField G (S.cellNum n)) : Data G S :=
-  fun i ↦ if hi : i ≤ S.k then fun μ y ↦
-      if (μ, y) ∈ S.bondsMeeting i hi Ω then
-        fieldAverage S hr i hi (straightExt S (n + 1) hn V') μ y
-      else fieldAverage S hr i hi (straightExt S n (Nat.le_of_succ_le hn) Vn) μ y
-    else 1
+  Data.piecewise (fun i hi ↦ S.bondsMeeting i hi Ω)
+    (Data.averages hr (straightExt S (n + 1) hn V'))
+    (Data.averages hr (straightExt S n (Nat.le_of_succ_le hn) Vn))
 
 variable {S hr}
 
@@ -206,14 +205,14 @@ theorem mixedData_of_mem {Ω : Finset (Site S.size)} {n : ℕ} {hn : n + 1 ≤ S
     {V' : GField G (S.cellNum (n + 1))} {Vn : GField G (S.cellNum n)} {i : ℕ} (hi : i ≤ S.k)
     {μ : Fin 4} {y : Site (S.cellNum i)} (h : (μ, y) ∈ S.bondsMeeting i hi Ω) :
     mixedData S hr Ω n hn V' Vn i μ y = fieldAverage S hr i hi (straightExt S (n + 1) hn V') μ y :=
-  by simp [mixedData, hi, h]
+  by rw [mixedData, Data.piecewise_apply_of_mem hi h, Data.averages_apply_of_le]
 
 theorem mixedData_of_notMem {Ω : Finset (Site S.size)} {n : ℕ} {hn : n + 1 ≤ S.k}
     {V' : GField G (S.cellNum (n + 1))} {Vn : GField G (S.cellNum n)} {i : ℕ} (hi : i ≤ S.k)
     {μ : Fin 4} {y : Site (S.cellNum i)} (h : (μ, y) ∉ S.bondsMeeting i hi Ω) :
     mixedData S hr Ω n hn V' Vn i μ y =
       fieldAverage S hr i hi (straightExt S n (Nat.le_of_succ_le hn) Vn) μ y :=
-  by simp [mixedData, hi, h]
+  by rw [mixedData, Data.piecewise_apply_of_notMem hi h, Data.averages_apply_of_le]
 
 /-- With the empty region, the data are those of `V_n` alone on every lattice `T^{(i)}`,
 `i ≤ k`. -/
@@ -225,25 +224,17 @@ theorem mixedData_empty {n : ℕ} {hn : n + 1 ≤ S.k} (V' : GField G (S.cellNum
   exact mixedData_of_notMem hi (by simp [Scales.bondsMeeting_empty])
 
 variable (S hr) in
-/-- **The mixed data are a Borel function of the fields `V_{n+1}` and `V_n`**: on every bond they
-are an average of a straight extension of one of them (`measurable_fieldAverage`,
-`continuous_straightExt`). -/
+/-- **The mixed data are a Borel function of the fields `V_{n+1}` and `V_n`**: they are pieced
+together from the averages of the straight extensions (`Measurable.data_piecewise`,
+`Data.measurable_averages`, `continuous_straightExt`). -/
 theorem measurable_mixedData (Ω : Finset (Site S.size)) (n : ℕ) (hn : n + 1 ≤ S.k) :
     Measurable fun p : GField G (S.cellNum (n + 1)) × GField G (S.cellNum n) ↦
-      mixedData S hr Ω n hn p.1 p.2 := by
-  have h : ∀ {j : ℕ} {V : GField G (S.cellNum j) → GField G S.size}, Continuous V →
-      ∀ i (hi : i ≤ S.k) μ y, Measurable fun W ↦ fieldAverage S hr i hi (V W) μ y :=
-    fun hV i hi μ y ↦ (measurable_pi_apply y).comp ((measurable_pi_apply μ).comp
-      ((measurable_fieldAverage S hr i hi).comp hV.measurable))
-  refine measurable_pi_iff.2 fun i ↦ ?_
-  by_cases hi : i ≤ S.k
-  · simp only [mixedData, hi, dite_true]
-    refine measurable_pi_iff.2 fun μ ↦ measurable_pi_iff.2 fun y ↦ ?_
-    split_ifs
-    · exact (h (continuous_straightExt S (n + 1) hn) i hi μ y).comp measurable_fst
-    · exact (h (continuous_straightExt S n _) i hi μ y).comp measurable_snd
-  · simp only [mixedData, hi, dite_false]
-    exact measurable_const
+      mixedData S hr Ω n hn p.1 p.2 :=
+  Measurable.data_piecewise
+    ((Data.measurable_averages hr).comp ((continuous_straightExt S (n + 1) hn).measurable.comp
+      measurable_fst))
+    ((Data.measurable_averages hr).comp ((continuous_straightExt S n _).measurable.comp
+      measurable_snd))
 
 end Localised
 

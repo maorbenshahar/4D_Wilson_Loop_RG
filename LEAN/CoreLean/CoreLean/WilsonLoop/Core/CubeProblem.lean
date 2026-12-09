@@ -216,6 +216,11 @@ def cubeData (j : ℕ) (hj : j ≤ C.k) (V : GField G (C.cellNum j)) : Data G C.
   fun i ↦ if hi : i ≤ C.k then fieldAverage C.toScales hr i hi (straightExt C.toScales j hj V)
     else 1
 
+/-- The data of a cube are the averages of all orders of the straight extension. -/
+theorem cubeData_eq_averages (j : ℕ) (hj : j ≤ C.k) (V : GField G (C.cellNum j)) :
+    cubeData C hr j hj V = Data.averages hr (straightExt C.toScales j hj V) :=
+  rfl
+
 omit [CompactSpace G.carrier] in
 /-- `□^{∼l}` is a union of cells of `T^{(j)}`: the grid `𝗆_j` has the side `M₂ R_j L^j`, a
 multiple of `L^j` (the grids are nested, the remark after `def:grids`). -/

@@ -205,7 +205,7 @@ theorem stageLocalData_stageGaugeTransform_of_lt {l j : ℕ} {hj : j < n}
   funext i
   by_cases hi : i ≤ C.k
   swap
-  · simp [stageLocalData, hi]
+  · rw [hX.stageLocalData_of_not_le hL 𝔫 hi, hX.stageLocalData_of_not_le hL 𝔫 hi]
   funext μ y
   by_cases hb : (μ, y) ∈ (hX.stageSeq hL l).layerBonds i hi
   · rw [hX.stageLocalData_of_mem hL 𝔫 hi hb, hX.stageLocalData_of_mem hL 𝔫 hi hb]

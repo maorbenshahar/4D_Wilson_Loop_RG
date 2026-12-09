@@ -99,12 +99,12 @@ end LatticeSymm
 which `h` carries to the standard ones, that is, the image under `h⁻¹` of the tree and the root
 bond of `h(Q)`, as positive bonds. -/
 def gaugeTree (h : LatticeSymm m) (Q : Finset (Site m)) : Finset (Fin 4 × Site m) :=
-  (axialTree (Q.image h.site) ∪ axialRoot (Q.image h.site)).map h.bondPerm.symm.toEmbedding
+  h.pullbackBonds (axialTree (Q.image h.site) ∪ axialRoot (Q.image h.site))
 
 theorem mem_gaugeTree {h : LatticeSymm m} {Q : Finset (Site m)} {b : Fin 4 × Site m} :
     b ∈ gaugeTree h Q ↔
-      h.imageBond b ∈ axialTree (Q.image h.site) ∪ axialRoot (Q.image h.site) := by
-  simp [gaugeTree, Finset.mem_map_equiv]
+      h.imageBond b ∈ axialTree (Q.image h.site) ∪ axialRoot (Q.image h.site) :=
+  LatticeSymm.mem_pullbackBonds h
 
 /-- **The gauge tree `G_r` of a box shorter than the torus is a forest which spans the box and is
 rooted outside it** (Core, `def:box-background`(ii) and the remark after it): the pull-back along
