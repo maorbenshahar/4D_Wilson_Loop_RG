@@ -32,6 +32,7 @@ import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxFluctuation
+import CoreLean.WilsonLoop.Core.BoxWeight
 import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.Collection
@@ -361,6 +362,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarCha
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiOneOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
@@ -417,6 +419,7 @@ import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Lattice.PlaqIn
+import CoreLean.WilsonLoop.Lattice.Resample
 import CoreLean.WilsonLoop.Lattice.RootedForest
 import CoreLean.WilsonLoop.Lattice.ShellTree
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes

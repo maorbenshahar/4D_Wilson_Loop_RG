@@ -1,6 +1,7 @@
 import Mathlib.MeasureTheory.Group.Arithmetic
 import Mathlib.Topology.Algebra.Group.Basic
 import CoreLean.Lattice
+import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 
 /-!
 # Gauge transformations of the lattice — gauge group, group action, `Config.gauge`
@@ -46,7 +47,8 @@ action is upstream's `CoreLean.Config.gauge` and `CoreLean.WilsonLoop.GField.gau
 * The instances `ContinuousSMul`, `MeasurableConstSMul` and `MeasurableSMul₂` of the actions, and
   the topological, compact and measurable structures of the gauge group.
 * `CoreLean.WilsonLoop.GaugeTransform.smul_apply_of_mem_trivialOff`: a transformation which is
-  `1` off `A` does not change a field on the bonds with no end in `A`.
+  `1` off `A` does not change a field on the bonds with no end in `A`;
+  `GaugeTransform.measurableSet_trivialOff`: these transformations form a measurable set.
 
 ## Implementation notes
 
@@ -365,6 +367,17 @@ theorem measurable_ofFun : Measurable (ofFun : (Site n → K) → GaugeTransform
   measurable_id
 
 variable [Group K]
+
+/-- The gauge transformations trivial off a set of sites form a measurable set. -/
+theorem measurableSet_trivialOff [MeasurableSingletonClass K] (A : Set (Site n)) :
+    MeasurableSet (trivialOff (K := K) (n := n) A : Set (GaugeTransform K n)) := by
+  have : (trivialOff (K := K) (n := n) A : Set (GaugeTransform K n)) =
+      ⋂ x ∈ Aᶜ, {u | u x = 1} := by
+    ext u
+    simp only [SetLike.mem_coe, mem_trivialOff, Set.mem_iInter, Set.mem_compl_iff,
+      Set.mem_ofPred_eq]
+  rw [this]
+  exact .biInter (Set.to_countable _) fun x _ ↦ measurable_apply x (measurableSet_singleton 1)
 
 /-- A gauge transformation acts measurably on the fields. -/
 instance instMeasurableConstSMulField [MeasurableMul K] :

@@ -1,13 +1,14 @@
 import Mathlib.Data.ZMod.Basic
 
 /-!
-# The value of a predecessor in `ZMod`, and the reflection of an initial segment
+# The value of a predecessor in `ZMod`, the reflection of an initial segment, and countability
 
 For `a ≠ 0` in `ZMod m` the value of `a - 1` is one less than that of `a`.  The reflection
 `t ↦ (l - 1) - t` maps the residues of value less than `l` onto themselves.
 
 ## Main results
 
+* The instance `Countable (ZMod m)`, for every `m` (`ZMod 0 = ℤ`).
 * `ZMod.val_sub_one_of_ne_zero`: `(a - 1).val = a.val - 1` for `a ≠ 0`.
 * `ZMod.val_sub_one_lt`: `(a - 1).val < a.val` for `a ≠ 0`, the step towards the corner of a box
   of cubes (`CoreLean.WilsonLoop.CubeGrid.isDinfPreconnected_unionSites_box`).
@@ -17,10 +18,15 @@ For `a ≠ 0` in `ZMod m` the value of `a - 1` is one less than that of `a`.  Th
 ## Implementation notes
 
 These are candidates for `Mathlib/Data/ZMod/Basic.lean`, next to `ZMod.val_sub` and
-`ZMod.val_neg_of_ne_zero`.
+`ZMod.val_neg_of_ne_zero`, and to `ZMod.fintype` for the countability.
 -/
 
 namespace ZMod
+
+/-- `ZMod m` is countable: it is `ℤ` for `m = 0` and finite otherwise. -/
+instance countable : ∀ m, Countable (ZMod m)
+  | 0 => inferInstanceAs (Countable ℤ)
+  | _ + 1 => inferInstanceAs (Countable (Fin _))
 
 variable {m : ℕ} [NeZero m]
 
