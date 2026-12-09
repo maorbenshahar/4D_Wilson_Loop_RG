@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 
 /-!
@@ -6,9 +7,36 @@ import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 `#guard_msgs` checks of `#print axioms` for the symmetries `h(x) = O x + t` of the lattice
 ([WL], before `cor:symmetries`): their action on the sites and on the bonds, their group
 structure and signs, their generators, their inclusion in finer lattices, and the pull-back of the
-gauge fields (`Proof/LatticeSymmetry.lean`).  Each
-guard fails the build if the list of axioms of the declaration changes.
+gauge fields (`Proof/LatticeSymmetry.lean`), and their linear parts, a homomorphism to the
+signed permutations (`Core/LatticeSymmLinearPart.lean`).  Each guard fails the build if the list
+of axioms of the declaration changes.
 -/
+
+/-! ### `Core.LatticeSymmLinearPart` -/
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.linearPart_translation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.linearPart_translation
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.linearPart_reflection' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.linearPart_reflection
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.linearPart_mul' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.linearPart_mul
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.linearPart_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.linearPart_inv
 
 /-! ### `Proof.LatticeSymmetry` -/
 

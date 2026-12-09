@@ -67,6 +67,8 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreOperationBox
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundaryChange
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStages
 import CoreLean.WilsonLoop.Proof.Axioms.CoreWalks
+import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibPiLp
+import CoreLean.WilsonLoop.Proof.Axioms.CoreSymbols
 
 /-!
 # Axioms used by the proof files
@@ -101,6 +103,9 @@ The guards are split by layer, each file grouping them by the module which decla
   `ForMathlibTopology.lean`: general lemmas (`ForMathlib/`), by Mathlib's top-level area
   (`Analysis/` in two files, the second for operators on inner product spaces, normed algebras,
   Gaussian integrals and limits);
+* `Proof/Axioms/ForMathlibPiLp.lean`: the spaces `PiLp p (fun _ : ι ↦ W)`
+  (`ForMathlib/Analysis/Normed/Lp/`): the single vectors, and the group of the signed
+  permutations of the coordinates acting by linear isometries;
 * `Proof/Axioms/Lattice.lean`: lattice gauge fields (`Lattice/`);
 * `Proof/Axioms/LatticeForms.lean`: forms on the lattice (`Lattice/Form1*`), and the
   configurations as forms with real analyticity from holomorphy (`Lattice/ConfigAnalytic.lean`);
@@ -178,6 +183,10 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreOneLoop.lean`: the one-loop analysis of the coefficients at zero coupling
   (Supplement `S-sec:zero-coupling`): the exact decomposition of the one-loop factor into the
   functionals of the levels (`S-sec:exact-decomposition`) and its proof;
+* `Proof/Axioms/CoreSymbols.lean`: the symbols of the one-loop analysis and their integrals
+  (Supplement `S-sec:symbols`): the second-order vanishing of the symbols which annihilate the
+  pure gauge fields (`S-lem:second-order-vanishing`), and the bridges to upstream's momenta and
+  signed permutations;
 * `Proof/Axioms/CoreStages.lean`: the stages of the operation `𝐑` on small regions of large fields
   (Core `sec:preparatory`): the successive data, the localised configurations and the cascade, the
   tests and the gauge fixings of the stages, and their invariance;

@@ -439,6 +439,18 @@ info: 'Convex.norm_secondCentralDiff_le_of_norm_fderiv_fderiv_le' depends on axi
 #guard_msgs in
 #print axioms Convex.norm_secondCentralDiff_le_of_norm_fderiv_fderiv_le
 
+/--
+info: 'norm_image_one_le_of_norm_deriv_le_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms norm_image_one_le_of_norm_deriv_le_mul
+
+/--
+info: 'norm_image_add_sub_sub_fderiv_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms norm_image_add_sub_sub_fderiv_le
+
 /-! ### `ForMathlib.Analysis.Calculus.TaylorIntegral` -/
 
 /--
