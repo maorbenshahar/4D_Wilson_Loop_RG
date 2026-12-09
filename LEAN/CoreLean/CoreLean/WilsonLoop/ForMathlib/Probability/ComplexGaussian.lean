@@ -31,6 +31,8 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
 * `ProbabilityTheory.complexGaussianIntegral μ Q f`: the integral `∫ f dν_Q`.
 * `QuadraticMap.complexForm M`: the complex form `M^c` of a real quadratic form `M`, its polar
   form `QuadraticMap.associatedCLM M` with values in `ℂ`.
+* `ContinuousLinearMap.symmPart`: the symmetric part `½(Q + Qᵀ)` of a form, with
+  `isSymmForm_symmPart` and `symmPart_apply_self`.
 
 ## Main statements
 
@@ -39,6 +41,8 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
 * `ContinuousLinearMap.complexInvForm_eq`: `⟨v, Q⁻¹ v⟩ = v^c(w)` for any `w` with
   `Q^c(·, w) = v`; `complexInvForm_smul`: it is quadratic, `⟨cv, Q⁻¹ cv⟩ = c² ⟨v, Q⁻¹ v⟩`;
   `complexInvForm_ofReal_eq`: at a real functional `ℓ` with `Q(·, w) = ℓ`, it is `ℓ(w)`;
+  `complexInvForm_add_flip`: at a functional shifted by `Q(·, a)`, `a` real,
+  `⟨w + Qa, Q⁻¹(w + Qa)⟩ = ⟨w, Q⁻¹w⟩ + 2⟨a, w⟩ + ⟨a, Qa⟩`;
   `QuadraticMap.PosDef.complexInvForm_complexForm`: for the complex form of a positive definite
   `M`, it is the real inverse form `⟨ℓ, M⁻¹ℓ⟩` (`QuadraticMap.invBilinDual`).
 * `ContinuousLinearMap.IsSymmForm.bilinearComp`, `IsRePosDef.bilinearComp_of_injective`,
@@ -98,6 +102,36 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def IsSymmForm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (Q : E →L[ℝ] E →L[ℝ] F) :
     Prop :=
   ∀ x y, Q x y = Q y x
+
+section SymmPart
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (Q : E →L[ℝ] E →L[ℝ] F)
+
+/-- **The symmetric part** `½(Q + Qᵀ)` of a form `Q : E →L[ℝ] E →L[ℝ] F`,
+`Q^s(x, y) = ½(Q(x, y) + Q(y, x))`; only it enters `Q(x, x)`. -/
+def symmPart : E →L[ℝ] E →L[ℝ] F :=
+  (2⁻¹ : ℝ) • (Q + Q.flip)
+
+theorem symmPart_apply (x y : E) : Q.symmPart x y = (2⁻¹ : ℝ) • (Q x y + Q y x) :=
+  rfl
+
+/-- The symmetric part is symmetric. -/
+theorem isSymmForm_symmPart : Q.symmPart.IsSymmForm := fun x y ↦ by
+  rw [symmPart_apply, symmPart_apply, add_comm]
+
+/-- On the diagonal the symmetric part is the form. -/
+@[simp]
+theorem symmPart_apply_self (x : E) : Q.symmPart x x = Q x x := by
+  rw [symmPart_apply, ← two_smul ℝ (Q x x), smul_smul]
+  norm_num
+
+/-- A symmetric form is its own symmetric part. -/
+theorem IsSymmForm.symmPart_eq {Q : E →L[ℝ] E →L[ℝ] F} (hQ : Q.IsSymmForm) : Q.symmPart = Q := by
+  ext x y
+  rw [symmPart_apply, hQ y x, ← two_smul ℝ (Q x y), smul_smul]
+  norm_num
+
+end SymmPart
 
 /-- A complex form `Q : E →L[ℝ] E →L[ℝ] ℂ` has **positive definite real part**:
 `0 < Re Q(x, x)` for `x ≠ 0`. -/
@@ -208,6 +242,23 @@ theorem complexInvForm_complexDualMap [FiniteDimensional ℝ E] {Q : E →L[ℝ]
     Q.complexInvForm (Q.complexDualMap w) = Q w.1 w.1 - Q w.2 w.2 + 2 * I * Q w.1 w.2 := by
   rw [complexInvForm_eq hs hp rfl, complexDualMap_apply, complexDualMap_apply, hs w.2 w.1]
   linear_combination (Q w.2 w.2) * I_sq
+
+/-- **The inverse form at a functional shifted by `Q(·, a)`**, `a ∈ E` real:
+`⟨w + Qa, Q⁻¹(w + Qa)⟩ = ⟨w, Q⁻¹w⟩ + 2⟨a, w⟩ + ⟨a, Qa⟩`.  If `Q^c(·, u) = w`, then
+`Q^c(·, u + a) = w + Qa`, and `⟨a, w⟩ = Q^c(a, u)` by the symmetry of `Q`. -/
+theorem complexInvForm_add_flip [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hs : Q.IsSymmForm) (hp : Q.IsRePosDef) (w : E →L[ℝ] ℂ) (a : E) :
+    Q.complexInvForm (w + Q.flip a) = Q.complexInvForm w + 2 * w a + Q a a := by
+  set u := Q.complexDualMap.inverse w
+  have hu : Q.complexDualMap u = w :=
+    (((isInvertible_complexDualMap hs hp).inverse_apply_eq).1 rfl).symm
+  have hua : Q.complexDualMap (u + (a, 0)) = w + Q.flip a := by
+    ext x
+    simp [← hu]
+  have hwa : w a = Q a u.1 + I * Q a u.2 := by rw [← hu, complexDualMap_apply]
+  rw [complexInvForm_eq hs hp hua, complexInvForm_eq hs hp hu]
+  simp only [add_apply, flip_apply, Prod.fst_add, Prod.snd_add, map_add, add_zero]
+  linear_combination -hwa + hs u.1 a + I * hs u.2 a
 
 /-- The inverse form vanishes at `v = 0`. -/
 @[simp]

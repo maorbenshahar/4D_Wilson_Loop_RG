@@ -247,7 +247,8 @@ private theorem det_chartDeriv [Finite σ] [Finite κ]
         ((liftSplit hG e).symm.toLinearEquiv.symm :
           (β → RetainedUnit.lieSub hG) →ₗ[ℝ] (σ → LieSpace hG) × (κ → LieSpace hG)) :=
     rfl
-  rw [ContinuousLinearMap.det, h, LinearMap.det_conj, LinearMap.det_eq_of_fst_comp_eq_fst _ rfl]
+  rw [ContinuousLinearMap.det, h, LinearMap.det_conj, LinearMap.det_eq_of_fst_comp_eq_fst _ rfl,
+    kappaBlock, ContinuousLinearMap.piInr_eq]
   rfl
 
 namespace IsAdaptedChart

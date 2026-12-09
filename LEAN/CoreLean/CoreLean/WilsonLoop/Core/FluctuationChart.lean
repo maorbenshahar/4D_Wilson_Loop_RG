@@ -255,8 +255,9 @@ theorem kappaBlock_averageChartDeriv_apply [NeZero m] (hL : Odd L) (hm : 3 ≤ m
     kappaBlock (S.bondEquiv hL) (averageChartDeriv hG r S F z) ν c =
       unitQcLie hG r L (GField.glue S.fine z F).toConfig c.1 (ν c) := by
   have e : lieForm hG S.fine (ContinuousLinearMap.piInr (S.bondEquiv hL) ℝ (LieSpace hG) ν) =
-      ∑ c' : S.coarse, Form1.single (unitCentralBond L c'.1) (LieSpace.val (ν c')) :=
-    lieForm_bondSplit_symm_zero S hL ν
+      ∑ c' : S.coarse, Form1.single (unitCentralBond L c'.1) (LieSpace.val (ν c')) := by
+    rw [ContinuousLinearMap.piInr_eq]
+    exact lieForm_bondSplit_symm_zero S hL ν
   rw [kappaBlock_apply, averageChartDeriv_apply, e, map_sum, Finset.sum_apply, Finset.sum_apply,
     Finset.sum_eq_single c (fun c' _ hne ↦ unitQ_single_unitCentralBond_of_ne hL hm
       (fun h ↦ hne (Subtype.ext h)) _) (by simp)]

@@ -1,0 +1,293 @@
+import CoreLean.WilsonLoop.Core.GaussianConditioning
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+
+/-!
+# The conditioned term of a fluctuation integral — `def:fluctuation-activities`(iii),(iv),
+`eq:conditioned-term`
+
+For a nonempty union `Z₀` of cubes, the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
+`def:fluctuation-activities`) conditions the fluctuation field on the bonds `S₀` of `Z₀` on its
+values on the other bonds `S₁ = S \ S₀`, with operators with parameters in the place of the
+covariance:
+
+* (iii) `Γ(s)`, `T(s)` on the functions on `S` and `Γ₀(s)` on the functions on `S₀`, and `Q(s)`,
+  the symmetric part of `Γ₀(s)` for the pairing `⟨A, A'⟩ = Σ_b tr A(b) A'(b)`;
+* (iv) `v(s; X) = 1_{S₀} Γ(s) 1_{S₁} T(s) X`, the conditioned term
+  `𝖦(X)(s) = e^{-½⟨v, Q(s)⁻¹v⟩} ∫ e^{-⟨A, v⟩} 𝖥(A) dν_{Q(s)}(A)` (`eq:conditioned-term`), and
+  `f(s) = ∫ 𝖦(X)(s) dμ₀(X)`.
+
+This file forms them at one point `s`, for **any** complex linear operators `Γ`, `T`, `Γ₀` on the
+complex functions on the bonds (`ConditioningOperators`) and any integrand; the Core's operators,
+the real versions of walk families (`Core/StepWalks.lean`), are one instance, and the activities
+(`Core/ConditionedActivities.lean`) take the operators as a function of `(Z₀, s)`.
+
+## Main definitions
+
+* `FibrePairing F W`: the real linear map `𝔤 → 𝔤^c` and the pairing `tr X Z` of `𝔤` with `𝔤^c`;
+  `FibrePairing.fieldIncl`, `FibrePairing.fieldPairing`: the same on the fields.
+* `restrictBonds W S'`: the projection `1_{S'}` on the functions on the bonds.
+* `ConditioningOperators T W`: the operators `Γ`, `T`, `Γ₀`.
+* `ConditioningOperators.condForm`: `Q`, the symmetric part (`ContinuousLinearMap.symmPart`) of
+  the form `⟨A, Γ₀ A'⟩` on the real fields on `S₀`.
+* `ConditioningOperators.sourceVec`, `ConditioningOperators.source`: `v(X)` and `A ↦ ⟨A, v(X)⟩`.
+* `ConditioningOperators.condTerm`: `𝖦(X)`, with a mean (`def:data-mean`(ii)).
+* `ConditioningOperators.condIntegral`: `f = ∫ 𝖦(X) dμ₀(X)`.
+
+## Main statements
+
+* `ConditioningOperators.isSymmForm_condForm`, `condForm_apply_self`: `Q` is symmetric, and
+  `⟨A, Q A⟩ = ⟨A, Γ₀ A⟩`.
+* `ConditioningOperators.condTerm_mean`, `condIntegral_mean`: **a real part `μ₀` of the mean is a
+  translation of the integration variable** (the step of the proof of `lem:data-mean`(ii)).
+* `ConditioningOperators.condTerm_smul`, `condTerm_add`: `𝖦` is linear in the integrand.
+
+## Implementation notes
+
+* **The complex functions** on the bonds are `T → W`, `W` a complex normed space (the Core's
+  `𝔤^c`), into which the real fields `T → F` map pointwise by a real linear map
+  `FibrePairing.incl`.  The pairing of a real field with a complex one is
+  `Σ_b FibrePairing.pair (A b) (μ b)`.  The link of `pair ∘ incl` with the inner product of `F`
+  (the Euclidean structure of `μ₀` and of the Lebesgue measure) is not needed here; the identity of
+  `f(Z₀; 1)` with the conditioned integral (`lem:fluctuation-identity`(i)) will ask for it.
+* **The forms and the sources are functionals on the real fields on `S₀`**, as the complex
+  Gaussian integrals of `ForMathlib/Probability/ComplexGaussian.lean` take them; the fields on
+  `S₀` enter the operators through the extension by zero (`ContinuousLinearMap.extendByZero`).
+  A complex mean `ã₀ = μ₀ + i ν₀` on `S₀` gives the functional `Q ã₀ = Q^c(·, (μ₀, ν₀))`
+  (`ContinuousLinearMap.complexDualMap`).
+* **`Γ₀` acts on all the functions on the bonds**; only its form on the functions on `S₀` enters
+  `Q`.
+* **The integrals.**  `ν_Q` is `ProbabilityTheory.complexGaussianIntegral` for the Lebesgue
+  measure `volume` of `S₀ → F` (it does not depend on the Haar measure), and
+  `ProbabilityTheory.complexGaussianTiltedIntegral` is `𝖦` as it stands.  `μ₀` is the standard
+  Gaussian measure of the Euclidean structure `Σ_b ‖X(b)‖²` of the functions on `S`, `stdGaussian`
+  of `PiLp 2`.
+* **Junk values.**  The Core forms `𝖦` only where `Q ∈ 𝒬` (`lem:activity-term` proves
+  `Re Q(s) ≥ γ_f/4` on its polydisc).  The definitions here are total, with the junk values of
+  `complexGaussianTiltedIntegral` off `𝒬` (the inverse form `0` where `Q` is not invertible, the
+  root `0` where `e^{-Q/2}` is not integrable); every identity which needs `Q ∈ 𝒬` assumes it.
+
+## References
+
+* Core, `def:fluctuation-activities`(iii),(iv), `eq:conditioned-term`, `def:data-mean`(ii),
+  `lem:data-mean`(ii), `lem:complex-gaussian`, `lem:gaussian-conditioning`.
+-/
+
+open MeasureTheory ProbabilityTheory ContinuousLinearMap
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-! ### The complex values of the fields -/
+
+/-- **The complex values of the fields and their pairing** (Core,
+`def:fluctuation-activities`(iii)): a real linear map `incl : F → W` of the values of the real
+fields into the values of the complex ones (the Core's `𝔤 ⊂ 𝔤^c`), and the pairing `pair X Z` of a
+real value with a complex one (the Core's `tr X Z`, `X ∈ 𝔤`, `Z ∈ 𝔤^c`). -/
+@[ext]
+structure FibrePairing (F W : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedAddCommGroup W] [NormedSpace ℂ W] where
+  /-- The real values in the complex ones, `𝔤 ⊂ 𝔤^c`. -/
+  incl : F →L[ℝ] W
+  /-- The pairing `tr X Z` of `X ∈ 𝔤` and `Z ∈ 𝔤^c`. -/
+  pair : F →L[ℝ] W →L[ℝ] ℂ
+
+namespace FibrePairing
+
+variable {T F W : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [NormedAddCommGroup W] [NormedSpace ℂ W] (c : FibrePairing F W)
+
+/-- **The real fields as complex functions**: `A ↦ (b ↦ incl (A b))`. -/
+def fieldIncl : (T → F) →L[ℝ] (T → W) :=
+  ContinuousLinearMap.piMap fun _ ↦ c.incl
+
+@[simp]
+theorem fieldIncl_apply (A : T → F) (b : T) : c.fieldIncl A b = c.incl (A b) :=
+  rfl
+
+variable [Fintype T]
+
+/-- **The pairing of a real field with a complex one**, `⟨A, μ⟩ = Σ_b tr A(b) μ(b)` (Core,
+`def:fluctuation-activities`(iii)). -/
+def fieldPairing : (T → F) →L[ℝ] (T → W) →L[ℝ] ℂ :=
+  ∑ b : T, c.pair.bilinearComp (ContinuousLinearMap.proj (R := ℝ) b)
+    (ContinuousLinearMap.proj (R := ℝ) b)
+
+@[simp]
+theorem fieldPairing_apply (A : T → F) (μ : T → W) :
+    c.fieldPairing A μ = ∑ b, c.pair (A b) (μ b) := by
+  simp [fieldPairing]
+
+end FibrePairing
+
+/-! ### The restriction to a set of bonds -/
+
+/-- **The projection `1_{S'}` on the functions on a set `S'` of bonds**: the restriction to `S'`
+followed by the extension by zero; it keeps the values on `S'` and sets the others to zero. -/
+noncomputable def restrictBonds {T : Type*} (W : Type*) [AddCommMonoid W] [Module ℂ W]
+    [TopologicalSpace W] (S' : Finset T) : (T → W) →L[ℂ] (T → W) :=
+  (extendByZero ℂ W ((↑) : S' → T)).comp (funLeft ℂ W ((↑) : S' → T))
+
+@[simp]
+theorem restrictBonds_apply {T W : Type*} [AddCommMonoid W] [Module ℂ W] [TopologicalSpace W]
+    [DecidableEq T] (S' : Finset T) (μ : T → W) (b : T) :
+    restrictBonds W S' μ b = if b ∈ S' then μ b else 0 := by
+  split_ifs with hb
+  · exact extendByZero_apply_apply (R := ℂ) Subtype.val_injective _ ⟨b, hb⟩
+  · exact extendByZero_apply_of_notMem_range (R := ℂ) _ fun ⟨b', hb'⟩ ↦ hb (hb' ▸ b'.2)
+
+/-! ### The operators at one point and the conditioned term -/
+
+/-- **The operators of the conditioning at one point** (Core, `def:fluctuation-activities`(iii)):
+complex linear operators on the complex functions `T → W` on the bonds of `S`: `Γ` (the Core's
+`Γ(s)`, from the union of the families of `lem:unit-form-walks`(i) and `lem:unit-second-entry`(ii)
+for `S`), `T` (`T(s)`, the family of `lem:square-root-walks` for `S`, the operator with parameters
+of `StepWalks.invSqrt`) and `Γ₀` (`Γ₀(s)`, the union of the same two families for `S₀`).  The
+Core's `Γ₀(s)` acts on the functions on `S₀`; here it acts on all the functions on the bonds, and
+only its form on the functions on `S₀` enters. -/
+@[ext]
+structure ConditioningOperators (T W : Type*) [NormedAddCommGroup W] [NormedSpace ℂ W] where
+  /-- `Γ(s)` on the functions on `S`. -/
+  gamma : (T → W) →L[ℂ] (T → W)
+  /-- `T(s)` on the functions on `S`, with parameters an expansion of `Γ^{-1/2}`. -/
+  invSqrt : (T → W) →L[ℂ] (T → W)
+  /-- `Γ₀(s)`, on the functions on `S₀`. -/
+  gammaZero : (T → W) →L[ℂ] (T → W)
+
+namespace ConditioningOperators
+
+variable {T F W : Type*} [Fintype T] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+  [NormedAddCommGroup W] [NormedSpace ℂ W] (O : ConditioningOperators T W) (c : FibrePairing F W)
+  (S₀ : Finset T)
+
+/-- **The form `⟨A, Γ₀ A'⟩`** on the real fields on `S₀` (Core, `def:fluctuation-activities`(iii)),
+with the complex values of `Γ₀ A'` paired with the real values of `A`. -/
+def gammaForm : (S₀ → F) →L[ℝ] (S₀ → F) →L[ℝ] ℂ :=
+  c.fieldPairing.bilinearComp (extendByZero ℝ F (↑))
+    ((O.gammaZero.restrictScalars ℝ).comp (c.fieldIncl.comp (extendByZero ℝ F (↑))))
+
+theorem gammaForm_apply (A A' : S₀ → F) :
+    O.gammaForm c S₀ A A' = c.fieldPairing (extendByZero ℝ F (↑) A)
+      (O.gammaZero (c.fieldIncl (extendByZero ℝ F (↑) A'))) :=
+  rfl
+
+/-- **`Q(s)`** (Core, `def:fluctuation-activities`(iii)): the symmetric part of `Γ₀(s)` for the
+pairing, `⟨A, Q A'⟩ = ½(⟨A, Γ₀ A'⟩ + ⟨A', Γ₀ A⟩)`, a complex form on the real fields on `S₀`; the
+Gaussian measure `ν_{Q(s)}` of `eq:conditioned-term` is formed with it. -/
+def condForm : (S₀ → F) →L[ℝ] (S₀ → F) →L[ℝ] ℂ :=
+  (O.gammaForm c S₀).symmPart
+
+theorem condForm_apply (A A' : S₀ → F) :
+    O.condForm c S₀ A A' = (2⁻¹ : ℝ) • (O.gammaForm c S₀ A A' + O.gammaForm c S₀ A' A) :=
+  symmPart_apply _ A A'
+
+/-- `Q(s)` is symmetric. -/
+theorem isSymmForm_condForm : (O.condForm c S₀).IsSymmForm :=
+  isSymmForm_symmPart _
+
+/-- On the diagonal `Q(s)` is `Γ₀(s)`: `⟨A, Q A⟩ = ⟨A, Γ₀ A⟩`. -/
+@[simp]
+theorem condForm_apply_self (A : S₀ → F) : O.condForm c S₀ A A = O.gammaForm c S₀ A A :=
+  symmPart_apply_self _ A
+
+variable [DecidableEq T]
+
+/-- **`v(s; X) = 1_{S₀} Γ(s) 1_{S₁} T(s) X`** (Core, `def:fluctuation-activities`(iv)), for a real
+field `X` on `S`, `S₁ = S \ S₀`. -/
+def sourceVec : (T → F) →L[ℝ] (T → W) :=
+  (((restrictBonds W S₀).comp (O.gamma.comp ((restrictBonds W S₀ᶜ).comp
+    O.invSqrt))).restrictScalars ℝ).comp c.fieldIncl
+
+theorem sourceVec_apply (X : T → F) :
+    O.sourceVec c S₀ X =
+      restrictBonds W S₀ (O.gamma (restrictBonds W S₀ᶜ (O.invSqrt (c.fieldIncl X)))) :=
+  rfl
+
+/-- **The source `A ↦ ⟨A, v(s; X)⟩`** of `eq:conditioned-term`, a complex functional on the real
+fields on `S₀`, linear in `X`. -/
+def source : (T → F) →L[ℝ] (S₀ → F) →L[ℝ] ℂ :=
+  (c.fieldPairing.bilinearComp (extendByZero ℝ F (↑)) (O.sourceVec c S₀)).flip
+
+theorem source_apply (X : T → F) (A : S₀ → F) :
+    O.source c S₀ X A = c.fieldPairing (extendByZero ℝ F (↑) A) (O.sourceVec c S₀ X) :=
+  rfl
+
+variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {E' : Type*}
+  [NormedAddCommGroup E'] [NormedSpace ℂ E']
+
+/-- **`𝖦(X)`** (Core, `eq:conditioned-term`), with a mean: for a complex mean `ã₀ = μ₀ + i ν₀` on
+`S₀`, given as the pair `(μ₀, ν₀)` of its real and imaginary parts, and an integrand `Φ` of the
+real fields on `S₀`,
+`e^{-½⟨v', Q⁻¹v'⟩} ∫ e^{-⟨A, v'⟩} Φ(A) dν_Q(A)`, `v' = v(X) + Q ã₀` (`def:data-mean`(ii)); without
+a mean, `ã₀ = 0`, it is the Core's `𝖦`.  Off `𝒬` it takes the junk values of
+`complexGaussianTiltedIntegral`. -/
+def condTerm (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') (X : T → F) : E' :=
+  complexGaussianTiltedIntegral volume (O.condForm c S₀)
+    (O.source c S₀ X + (O.condForm c S₀).complexDualMap a) Φ
+
+theorem condTerm_def (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') (X : T → F) :
+    O.condTerm c S₀ a Φ X =
+      complexGaussianTiltedIntegral volume (O.condForm c S₀)
+        (O.source c S₀ X + (O.condForm c S₀).complexDualMap a) Φ :=
+  rfl
+
+@[simp]
+theorem condTerm_zero (Φ : (S₀ → F) → E') (X : T → F) :
+    O.condTerm c S₀ 0 Φ X = complexGaussianTiltedIntegral volume (O.condForm c S₀)
+      (O.source c S₀ X) Φ := by
+  simp [condTerm]
+
+/-- `𝖦` is linear in the integrand: `𝖦[z • Φ] = z • 𝖦[Φ]`. -/
+theorem condTerm_smul (a : (S₀ → F) × (S₀ → F)) (z : ℂ) (Φ : (S₀ → F) → E') (X : T → F) :
+    O.condTerm c S₀ a (fun A ↦ z • Φ A) X = z • O.condTerm c S₀ a Φ X :=
+  complexGaussianTiltedIntegral_smul _ _ _ z Φ
+
+/-- `𝖦` is additive in the integrand, for integrands integrable against the tilted density. -/
+theorem condTerm_add {a : (S₀ → F) × (S₀ → F)} {Φ Φ' : (S₀ → F) → E'} {X : T → F}
+    (hΦ : Integrable (fun A ↦ Complex.exp (-O.condForm c S₀ A A / 2) •
+      Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ A))
+    (hΦ' : Integrable (fun A ↦ Complex.exp (-O.condForm c S₀ A A / 2) •
+      Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ' A)) :
+    O.condTerm c S₀ a (fun A ↦ Φ A + Φ' A) X =
+      O.condTerm c S₀ a Φ X + O.condTerm c S₀ a Φ' X :=
+  complexGaussianTiltedIntegral_add hΦ hΦ'
+
+/-- **The real part of the mean is a translation of the integration variable** (Core, the proof of
+`lem:data-mean`(ii)): where `Q ∈ 𝒬`, `𝖦` with the mean `μ₀ + i ν₀` is `𝖦` with the mean `i ν₀` of
+the integrand translated by `μ₀`, `A ↦ Φ(A - μ₀)`. -/
+theorem condTerm_mean (hQ : O.condForm c S₀ ∈ complexGaussianForms (S₀ → F))
+    (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') (X : T → F) :
+    O.condTerm c S₀ a Φ X = O.condTerm c S₀ (0, a.2) (fun A ↦ Φ (A - a.1)) X := by
+  have e : (O.condForm c S₀).complexDualMap a =
+      (O.condForm c S₀).complexDualMap (0, a.2) + (O.condForm c S₀).flip a.1 := by
+    ext A
+    simp only [complexDualMap_apply, add_apply, flip_apply, map_zero]
+    ring
+  rw [condTerm_def, e, ← add_assoc, complexGaussianTiltedIntegral_add_flip volume hQ,
+    condTerm_def]
+
+/-- **`f = ∫ 𝖦(X) dμ₀(X)`** (Core, `def:fluctuation-activities`(iv)), with a mean: the integral of
+the conditioned term against the standard Gaussian measure `μ₀` of the functions on `S` with the
+Euclidean structure `Σ_b ‖X(b)‖²` (`stdGaussian` of `PiLp 2`). -/
+def condIntegral (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') : E' :=
+  ∫ X, O.condTerm c S₀ a Φ (WithLp.ofLp X) ∂stdGaussian (PiLp 2 fun _ : T ↦ F)
+
+theorem condIntegral_def (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') :
+    O.condIntegral c S₀ a Φ =
+      ∫ X, O.condTerm c S₀ a Φ (WithLp.ofLp X) ∂stdGaussian (PiLp 2 fun _ : T ↦ F) :=
+  rfl
+
+/-- `f` is linear in the integrand: `f[z • Φ] = z • f[Φ]`. -/
+theorem condIntegral_smul (a : (S₀ → F) × (S₀ → F)) (z : ℂ) (Φ : (S₀ → F) → E') :
+    O.condIntegral c S₀ a (fun A ↦ z • Φ A) = z • O.condIntegral c S₀ a Φ := by
+  simp_rw [condIntegral_def, condTerm_smul, integral_smul]
+
+/-- **The real part of the mean is a translation**, for `f` (`condTerm_mean`). -/
+theorem condIntegral_mean (hQ : O.condForm c S₀ ∈ complexGaussianForms (S₀ → F))
+    (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') :
+    O.condIntegral c S₀ a Φ = O.condIntegral c S₀ (0, a.2) (fun A ↦ Φ (A - a.1)) := by
+  simp_rw [condIntegral_def, O.condTerm_mean c S₀ hQ a]
+
+end ConditioningOperators
+
+end CoreLean.WilsonLoop

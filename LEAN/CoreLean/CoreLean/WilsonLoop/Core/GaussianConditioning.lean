@@ -46,6 +46,9 @@ covariance `C = Γ⁻¹`, `C₁ = Γ₁₁⁻¹`, a linear map `T : E' → E` of
   **the conditioning identity** `∫ F(A₁) dμ_C(A) = ∫ Ψ(A₂) dμ_C(A)`.
 * `ProbabilityTheory.integral_comp_fst_gaussianOfForm_eq_integral_stdGaussian`:
   **`eq:gaussian-conditioning`**.
+* `ProbabilityTheory.complexGaussianTiltedIntegral_add_flip`: **a real source `Qa` is a
+  translation of the integration variable**, `Ψ_Q[w + Qa; F] = Ψ_Q[w; F(· - a)]` (the step of the
+  proof of `lem:data-mean`(ii)).
 
 ## Implementation notes
 
@@ -268,6 +271,30 @@ theorem aestronglyMeasurable_complexGaussianTiltedIntegral [CompleteSpace G]
       (f := fun p : Y × E ↦ cexp (-Q p.2 p.2 / 2) • cexp (-W p.1 p.2) • F p.2) ?_
     exact .smul (Continuous.aestronglyMeasurable (by fun_prop))
       (.smul (Continuous.aestronglyMeasurable (by fun_prop)) hF.comp_snd)
+
+/-- **Translating the integration variable by a real vector** (`lem:data-mean`(ii), the step of its
+proof): a source `Q a`, `a ∈ E` real, is the translation of the integrand by `a`,
+`Ψ_Q[w + Qa; F] = Ψ_Q[w; F(· - a)]`, for every complex functional `w`.  In the exponent,
+`-½⟨w + Qa, Q⁻¹(w + Qa)⟩ - ⟨A, w + Qa⟩ - ½⟨A, QA⟩` is
+`-½⟨w, Q⁻¹w⟩ - ⟨A'', w⟩ - ½⟨A'', QA''⟩` at `A = A'' - a`, and the Lebesgue measure is
+translation invariant. -/
+theorem complexGaussianTiltedIntegral_add_flip {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hQ : Q ∈ complexGaussianForms E) (w : E →L[ℝ] ℂ) (a : E) (F : E → G) :
+    complexGaussianTiltedIntegral μ Q (w + Q.flip a) F =
+      complexGaussianTiltedIntegral μ Q w (fun x ↦ F (x - a)) := by
+  have e : ∀ x, cexp (-Q (x - a) (x - a) / 2) • cexp (-(w + Q.flip a) (x - a)) • F (x - a) =
+      cexp (w a + Q a a / 2) • (cexp (-Q x x / 2) • cexp (-w x) • F (x - a)) := fun x ↦ by
+    simp only [smul_smul, ← Complex.exp_add]
+    congr 2
+    simp only [map_sub, sub_apply, add_apply, flip_apply, hQ.1 a x]
+    ring
+  rw [complexGaussianTiltedIntegral, complexGaussianIntegral,
+    ← integral_sub_right_eq_self _ a]
+  simp_rw [e]
+  rw [integral_smul, complexInvForm_add_flip hQ.1 hQ.2, smul_comm (complexGaussianRoot μ Q),
+    smul_smul, ← Complex.exp_add, complexGaussianTiltedIntegral, complexGaussianIntegral]
+  congr 2
+  ring
 
 end Tilted
 
