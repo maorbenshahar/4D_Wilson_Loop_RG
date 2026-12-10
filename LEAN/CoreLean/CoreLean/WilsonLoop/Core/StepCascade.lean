@@ -26,7 +26,9 @@ Core ("let `Ω_{n+1}` and `𝖱` be given"), the objects depend on the label onl
 * `CoreLean.WilsonLoop.measurable_failingBonds`, `exists_failingBonds_eq`: the failing bonds are
   a measurable function of measurable magnitudes, and every set of bonds is one.
 * `CoreLean.WilsonLoop.Scales.mem_bondsMeeting_of_centralBondAt_mem`: a bond of `T^{(n+1)}` whose
-  central bond meets a union of cells of `T^{(n+1)}` meets it.
+  central bond meets a union of cells of `T^{(n+1)}` meets it;
+  `Scales.centralBondAt_ne_of_mem_stepStarBonds`, `Scales.mem_stepStarBonds_of_mem_bondsMeeting`:
+  a bond of `𝖻^*(X)` is no central bond, and it is a bond of `𝖻^*(Y)` if it has an end in `Y`.
 * `CoreLean.WilsonLoop.CubeSystem.fluctTestBonds_subset_stepStarBonds`: `𝖳 ⊆ 𝖻^*(Ω_{n+1})`, so
   that the tests of the fluctuation read the field on `𝖻^*(Ω_{n+1})` only.
 * `CoreLean.WilsonLoop.CubeSystem.cubeSupport_subset_unionSites`,
@@ -159,6 +161,24 @@ theorem mem_bondsMeeting_of_centralBondAt_mem {X : Finset (Site S.size)}
     erw [parent_centralBondAt_add_unit] at h'
     exact mem_bondsMeeting.2 (Or.inr h')
 
+/-- **A bond of `𝖻^*(X)` is not a central bond**, for a union `X` of cells of `T^{(n+1)}`: the
+bond `c` of `T^{(n+1)}` of which it would be the central bond meets `X`
+(`mem_bondsMeeting_of_centralBondAt_mem`). -/
+theorem centralBondAt_ne_of_mem_stepStarBonds {X : Finset (Site S.size)}
+    (hX : (S.cells (n + 1) hn).IsUnion X) {b : Fin 4 × Site (S.cellNum n)}
+    (hb : b ∈ S.stepStarBonds n hn X) (c : Fin 4 × Site (S.cellNum (n + 1))) :
+    S.centralBondAt n hn c ≠ b := fun hc ↦
+  centralBondAt_notMem_stepStarBonds
+    (mem_bondsMeeting_of_centralBondAt_mem hX (hc ▸ stepStarBonds_subset n hn X hb)) (hc ▸ hb)
+
+/-- **A bond of `𝖻^*(X)` with an end in `Y` is a bond of `𝖻^*(Y)`**, for a union `X` of cells of
+`T^{(n+1)}` (`centralBondAt_ne_of_mem_stepStarBonds`). -/
+theorem mem_stepStarBonds_of_mem_bondsMeeting {X Y : Finset (Site S.size)}
+    (hX : (S.cells (n + 1) hn).IsUnion X) {b : Fin 4 × Site (S.cellNum n)}
+    (hbX : b ∈ S.stepStarBonds n hn X) (hbY : b ∈ S.bondsMeeting n (by omega) Y) :
+    b ∈ S.stepStarBonds n hn Y :=
+  mem_stepStarBonds.2 ⟨hbY, fun c _ ↦ centralBondAt_ne_of_mem_stepStarBonds hX hbX c⟩
+
 end Scales
 
 /-! ### The bonds of the tests of the fluctuation and the cascade -/
@@ -214,13 +234,8 @@ theorem fluctTestBonds_subset_stepStarBonds :
     C.fluctTestBonds hk Ω ⊆ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω) := by
   intro b hb
   obtain ⟨c, hc, hbc⟩ := mem_biUnion.1 hb
-  have hsub := cubeSupport_two_subset_unionSites hc
-  obtain ⟨hb₁, hb₂⟩ := Scales.mem_stepStarBonds.1 hbc
-  refine Scales.mem_stepStarBonds.2 ⟨C.bondsMeeting_mono hsub hb₁, fun c' _ hc'b ↦ ?_⟩
-  refine hb₂ c' (Scales.mem_bondsMeeting_of_centralBondAt_mem
-    (isUnion_cubeSupport C (ord + 1) hk c 2) ?_) hc'b
-  rw [hc'b]
-  exact hb₁
+  exact Scales.mem_stepStarBonds_of_mem_bondsMeeting (isUnion_cubeSupport C (ord + 1) hk c 2) hbc
+    (C.bondsMeeting_mono (cubeSupport_two_subset_unionSites hc) (C.stepStarBonds_subset _ _ _ hbc))
 
 /-- **`lem:region-cascade`(ii)**: for a union `Λ'` of cubes of `𝗋_{n+1}` in `Ω_{n+1}^{∼-2}`, every
 bond of `𝖻^∂(Λ')` lies in the set `(□'^{∼2})^*` of a cube `□'` of `𝗌_{n+1}` in `Ω_{n+1}^{∼-1}`. -/
