@@ -18,9 +18,8 @@ reference field.
 
 * `CoreLean.WilsonLoop.HistoryTests.StepIdentitySetting.exists_forall_abs_stepJacobianRatio_le`:
   one constant bounds `|𝒥(W, g_n A) / 𝒥(W, 0)|` at all fibres `(W, V^{out}_n)` of a region and all
-  fluctuations `A` of the domain.  It supersedes the bound fibre by fibre
-  `StepIdentitySetting.exists_abs_stepJacobianRatio_le`, and is the bound the domination of the
-  integrals of the step by an integrable function of the fibre needs.
+  fluctuations `A` of the domain.  It is the bound the domination of the integrals of the step by
+  an integrable function of the fibre needs.
 * `StepIdentitySetting.exists_forall_centralFactor_mul_abs_stepJacobianRatio_le`: the same for
   `z^{(n)}(V^{ref}_W) |𝒥(W, g_n A) / 𝒥(W, 0)|`.
 
@@ -55,8 +54,7 @@ variable (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 set and every fluctuation `A` of the domain of the integral over `A`
 (`exists_abs_fluctJacobian_div_le` at the reference fields `V^{ref}_W`, which are coordinate
 settings by `isStepReferenceFamily`, and the radius `(π/2) C₁₂ ε_n`, which satisfies the hypothesis
-of `thm:fluctuation-coordinates` by `mul_stepRadius_le`).  It supersedes
-`exists_abs_stepJacobianRatio_le`, whose constant depends on the fibre. -/
+of `thm:fluctuation-coordinates` by `mul_stepRadius_le`). -/
 theorem exists_forall_abs_stepJacobianRatio_le (Ω : ℓ.newRegions hk) :
     ∃ c, ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
       (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier), w ∈ T.regularSet Ω Vout →

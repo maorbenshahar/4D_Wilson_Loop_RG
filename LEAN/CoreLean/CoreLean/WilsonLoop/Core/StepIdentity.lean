@@ -42,7 +42,9 @@ the subject of the files which follow.
   factors `χ_{n+1} e^{E₀} z^{(n)}` and `𝒥 / 𝒥|_{A=0}` are Borel on the domains `T₂` and `T₃` of
   the integrals; `aestronglyMeasurable_stepFluctIntegrand_comp`,
   `aestronglyMeasurable_stepIntegrand_comp`: so are the integrands over `A` and over `W`, along
-  any Borel map into `T₃` and `T₂`.
+  any Borel map into `T₃` and `T₂`;
+  `aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp`: the same with a Borel
+  weight of `A` in the integral over `A`.
 * `HistoryTests.StepIdentitySetting.aestronglyMeasurable_fluctIntegrand_comp`,
   `.aestronglyMeasurable_integrand_comp`: the same in the setting, on its domains `outerDomain`
   and `domain`.
@@ -403,17 +405,59 @@ theorem aestronglyMeasurable_stepFluctIntegrand_comp (R : Finset (C.s (n + 1) hk
     ((h₂.aemeasurable_restrict_comp ht hφ' hφt).aestronglyMeasurable.smul
       (hΦ.aestronglyMeasurable.comp_aemeasurable (hfield.aemeasurable_restrict_comp ht hφ' hφt))) :)
 
+/-- **The integrand over `W`, with a Borel weight of the fluctuation in the integral over `A`, is
+a.e.-strongly measurable along any Borel map into `T₂`** (Core, `thm:step-identity`), for Borel
+functions `f`, `Φ` and `ρ`, under the hypotheses of `aestronglyMeasurable_stepFluctIntegrand_comp`:
+for a Borel map `ψ` which sends a Borel set `t` into
+`T₂ = {(V^{out}_n, W) | W ∈ 𝒲(V^{out}_n)}` (`stepOuterDomain`),
+
+`x ↦ f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · ∫ ρ(A) · (integrand over A) dA`
+
+at `ψ x` is a.e.-strongly measurable for any s-finite measure restricted to `t`.  The integral over
+`A` is that of a function measurable on `t × {g_n ‖A‖_∞ ≤ a}`
+(`aestronglyMeasurable_stepFluctIntegrand_comp` along `(x, A) ↦ (ψ x, A)`, times `ρ`;
+`AEStronglyMeasurable.setIntegral_prod_right'`), and the factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`
+are Borel on `T₂` (`measurable_stepNewField_glue`, `measurable_stepOuterWeight_domRestrict`).  The
+weight `ρ = 1` is the integrand of the term (`aestronglyMeasurable_stepIntegrand_comp`); the
+indicator `𝟏_Λ` of a region `Λ_{n+1}` gives the term of `Λ_{n+1}` before the change of variables.
+The Core leaves this measurability implicit. -/
+theorem aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp
+    {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (R : Finset (C.s (n + 1) hk).Idx)
+    {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ)
+    {ρ : (ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG) → ℝ} (hρ : Measurable ρ) {α : Type*}
+    [MeasurableSpace α] {μ : Measure α} [SFinite μ] {t : Set α} (ht : MeasurableSet t)
+    {ψ : α → (ℓ.stepOutBonds Ω → G.carrier) × ((ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)}
+    (hψ : Measurable ψ) (hψt : Set.MapsTo ψ t (H.stepOuterDomain ℓ hLR Ω W.sites V F ε)) :
+    AEStronglyMeasurable (fun x ↦
+      (f (H.stepNewField ℓ hLR Ω (ψ x).2 (GField.glue (ℓ.stepOutBonds Ω) (ψ x).1 F)) *
+          H.stepOuterWeight ℓ hLR Ω W.sites V g (ψ x).2
+            (GField.glue (ℓ.stepOutBonds Ω) (ψ x).1 F)) •
+        ∫ A in fluctDomain H.cubeTest.hG g a, ρ A •
+          H.stepFluctIntegrand ℓ hLR Ω W.sites V g R Φ A (ψ x).2
+            (GField.glue (ℓ.stepOutBonds Ω) (ψ x).1 F)) (μ.restrict t) := by
+  -- the integral over `A`, along `(x, A) ↦ (ψ x, A)` on `t × {g_n ‖A‖_∞ ≤ a}`
+  have hin := AEStronglyMeasurable.setIntegral_prod_right'
+    (f := fun p ↦ ρ p.2 • H.stepFluctIntegrand ℓ hLR Ω W.sites V g R Φ p.2 (ψ p.1).2
+      (GField.glue (ℓ.stepOutBonds Ω) (ψ p.1).1 F))
+    (((hρ.comp measurable_snd).aestronglyMeasurable).smul
+      (H.aestronglyMeasurable_stepFluctIntegrand_comp hS hκ F W hfam ha₈ hg ha haa₈ R hΦ
+        (μ := μ.prod volume) (ht.prod (measurableSet_fluctDomain _ _))
+        (φ := fun p ↦ (ψ p.1, p.2)) ((hψ.comp measurable_fst).prodMk measurable_snd)
+        fun _ hp ↦ mem_stepDomain.2 ⟨hψt hp.1, hp.2⟩))
+  -- the factors outside it
+  have hnew := (measurable_stepNewField_glue (H := H) (hLR := hLR) (Ω := Ω) F).comp hψ
+  have hout := (H.measurable_stepOuterWeight_domRestrict hS hκ F W hfam
+    g).aemeasurable_restrict_comp (μ := μ) ht (Set.measurable_restrict_apply t hψ) hψt
+  exact (((hf.comp hnew).aemeasurable.mul hout).aestronglyMeasurable.smul hin :)
+
 /-- **The integrand over `W` is a.e.-strongly measurable along any Borel map into `T₂`** (Core,
 `thm:step-identity`), for Borel functions `f` and `Φ`, under the hypotheses of
 `aestronglyMeasurable_stepFluctIntegrand_comp`: for a Borel map `ψ` which sends a Borel set `t`
 into `T₂ = {(V^{out}_n, W) | W ∈ 𝒲(V^{out}_n)}` (`stepOuterDomain`), the integrand at `ψ` is
-a.e.-strongly measurable for any s-finite measure restricted to `t`.  The integral over `A` is that
-of a function measurable on `t × {g_n ‖A‖_∞ ≤ a}` (`aestronglyMeasurable_stepFluctIntegrand_comp`
-along `(x, A) ↦ (ψ x, A)`, `AEStronglyMeasurable.setIntegral_prod_right'`), and the factors
-`f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` are Borel on `T₂` (`measurable_stepNewField_glue`,
-`measurable_stepOuterWeight_domRestrict`).  The slice `W ↦ (V^{out}_n, W)` on `𝒲(V^{out}_n)` gives
-the measurability in `W` at a fixed `V^{out}_n`, and the inclusion of `T₂` the joint
-measurability.  The Core leaves this measurability implicit. -/
+a.e.-strongly measurable for any s-finite measure restricted to `t`: the weight `ρ = 1` of
+`aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp`.  The slice
+`W ↦ (V^{out}_n, W)` on `𝒲(V^{out}_n)` gives the measurability in `W` at a fixed `V^{out}_n`, and
+the inclusion of `T₂` the joint measurability.  The Core leaves this measurability implicit. -/
 theorem aestronglyMeasurable_stepIntegrand_comp {f : GField G (C.cellNum (n + 1)) → ℝ}
     (hf : Measurable f) (R : Finset (C.s (n + 1) hk).Idx) {Φ : GField G (C.cellNum n) → E}
     (hΦ : StronglyMeasurable Φ) {α : Type*} [MeasurableSpace α] {μ : Measure α} [SFinite μ]
@@ -422,19 +466,10 @@ theorem aestronglyMeasurable_stepIntegrand_comp {f : GField G (C.cellNum (n + 1)
     (hψ : Measurable ψ) (hψt : Set.MapsTo ψ t (H.stepOuterDomain ℓ hLR Ω W.sites V F ε)) :
     AEStronglyMeasurable (fun x ↦ H.stepIntegrand ℓ hLR Ω W.sites V g a R f Φ (ψ x).2
       (GField.glue (ℓ.stepOutBonds Ω) (ψ x).1 F)) (μ.restrict t) := by
-  -- the integral over `A`, along `(x, A) ↦ (ψ x, A)` on `t × {g_n ‖A‖_∞ ≤ a}`
-  have hin := AEStronglyMeasurable.setIntegral_prod_right'
-    (f := fun p ↦ H.stepFluctIntegrand ℓ hLR Ω W.sites V g R Φ p.2 (ψ p.1).2
-      (GField.glue (ℓ.stepOutBonds Ω) (ψ p.1).1 F))
-    (H.aestronglyMeasurable_stepFluctIntegrand_comp hS hκ F W hfam ha₈ hg ha haa₈ R hΦ
-      (μ := μ.prod volume) (ht.prod (measurableSet_fluctDomain _ _))
-      (φ := fun p ↦ (ψ p.1, p.2)) ((hψ.comp measurable_fst).prodMk measurable_snd)
-      fun _ hp ↦ mem_stepDomain.2 ⟨hψt hp.1, hp.2⟩)
-  -- the factors outside it
-  have hnew := (measurable_stepNewField_glue (H := H) (hLR := hLR) (Ω := Ω) F).comp hψ
-  have hout := (H.measurable_stepOuterWeight_domRestrict hS hκ F W hfam
-    g).aemeasurable_restrict_comp (μ := μ) ht (Set.measurable_restrict_apply t hψ) hψt
-  exact (((hf.comp hnew).aemeasurable.mul hout).aestronglyMeasurable.smul hin :)
+  have h := H.aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp hS hκ F W hfam
+    ha₈ hg ha haa₈ hf R hΦ (ρ := fun _ ↦ 1) measurable_const (μ := μ) ht hψ hψt
+  simp only [one_smul] at h
+  exact h
 
 end Measurability
 
