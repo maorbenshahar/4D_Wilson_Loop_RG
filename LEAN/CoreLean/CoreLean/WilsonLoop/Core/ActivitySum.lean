@@ -115,6 +115,25 @@ structure IsActivitySumSetting {T ι 𝔊 : Type*} {n : ℕ} [NeZero n] (g G : C
   /-- `κ₁ = 4κ`. -/
   κ₁_eq : κ₁ = 4 * κ
 
+/-- **The setting of `lem:activity-sum` for the geometry of a step** (Core): the geometry of the
+domains `𝐃_n` on the grid `π_n` of a cube system, nested in `π_{n+1}`, of ratio `L`, for `L ≥ 49`,
+`κ ≥ 10κ₂` and `κ₁ = 4κ`. -/
+theorem CubeSystem.isActivitySumSetting_stepGeometry (C : CubeSystem) {n : ℕ} (hn : n + 1 ≤ C.k)
+    (B₀ : Finset (Fin 4 × Site (C.cellNum n))) {𝔊 : Type*}
+    (markedCubes : 𝔊 → Finset (C.pi n (Nat.le_of_succ_le hn)).Idx) (hL : 49 ≤ C.L) {κ : ℝ}
+    (hκ : 10 * PolymerGrid.kappa2 ≤ κ) :
+    IsActivitySumSetting (C.pi n (Nat.le_of_succ_le hn)) (C.pi (n + 1) hn)
+      (C.stepGeometry n (Nat.le_of_succ_le hn) (C.pi n (Nat.le_of_succ_le hn)) B₀ markedCubes)
+      κ (4 * κ) where
+  isGridGeometry := Scales.isGridGeometry_stepGeometry _ _ _ _ _ _
+  side_dvd := C.pi_side_dvd_pi_of_le (Nat.le_succ n) hn
+  le_ratio := by
+    rwa [C.pi_side, C.pi_side, pow_succ, ← mul_assoc,
+      Nat.mul_div_cancel_left _
+        (Nat.mul_pos (show 0 < C.M from pow_pos C.L_pos _) (pow_pos C.L_pos n))]
+  ten_kappa2_le := hκ
+  κ₁_eq := rfl
+
 /-! ### The sums over the domains -/
 
 namespace FluctuationGeometry
@@ -695,6 +714,65 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
         rw [← mul_sum]
         exact mul_le_mul_of_nonneg_left h₃ (by positivity)
 
+/-- **`lem:activity-sum`(iii)**, `eq:activity-sum-mean` (Core): in the setting of
+`lem:activity-term`, without marked factors, in the setting of `lem:activity-sum`, let `θ ∈ [0, 1]`
+and let `f̃_{𝐃,P}` be functions holomorphic in `(s, λ)` on the domains of `lem:activity-term` and
+bounded there by `e^{θ #(Z₀)}` times the right side of `eq:activity-term-general` with numbers
+`K_𝔠 ≤ K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))`, `K ≥ 0`, `w ≥ 0`.  If
+`2⁹ e^{2⁹θ} ε_H(e^{32θ}w) ≤ 1`, the function `H̃(Z)` formed from them as `𝖧_𝔠(Z)` is formed from
+the terms `f_{𝐃,P,𝔠}` satisfies
+`|H̃(Z)| ≤ 2¹¹ X_sup K e^{2⁹θ} ε_H(e^{32θ}w) e^{-11/10 κ d_{n+1}(Z)}`
+for every polymer `Z` of `π_{n+1}`; the Core's `‖𝒳‖_sup = X_sup = 1`.  It is holomorphic in `λ`
+(`differentiableOn_activity_pairSum`).  The Core asks the numbers `K_𝔠` of factors `𝔠_{𝐃,P}` as
+in (ii), and `K > 0`, `w ∈ (0, 1]`; only the numbers enter, and `K ≥ 0`, `w ≥ 0` suffice.  It is
+the form in which `prop:mean-integral`(i) bounds the activities with a mean, with
+`K_𝔠 = w^{#P}`, `K = 1`. -/
+theorem norm_activity_pairSum_le [IsEmpty 𝔊] (hA : IsActivitySumSetting g G K κ κ₁) (hθ₀ : 0 ≤ θ)
+    (hθ₁ : θ ≤ 1)
+    (hfb : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → (K.pairUnion 𝒟 B).Nonempty →
+      ∀ x ∈ CubeGrid.activityDomain g G (K.pairUnion 𝒟 B)
+        (CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))ᶜ κ₁ 𝓛,
+      ‖f x.2 𝒟 B x.1‖ ≤ Real.exp (θ * #(K.pairUnion 𝒟 B)) *
+        activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA)
+    {Kc w : ℝ} (hKc : 0 ≤ Kc)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 →
+      K𝔠 𝒟 B ≤ Kc * w ^ #B * ∏ y ∈ 𝒟, (1 + 2 ^ 12 * M ^ 4 * (1 + K.size y)))
+    (hw : 0 ≤ w)
+    (hε : 2 ^ 9 * (Real.exp (2 ^ 9 * θ) * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ
+      E₀ εV cA (Real.exp (32 * θ) * w)) ≤ 1)
+    {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) {l : P} (hl : l ∈ 𝓛) :
+    ‖activity g G (K.pairSum (f l)) Z‖ ≤
+      2 ^ 11 * (Xsup * Kc) * (Real.exp (2 ^ 9 * θ) * activitySumConstant 377
+        ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA (Real.exp (32 * θ) * w)) *
+        Real.exp (-(11 / 10 * κ * G.linSize Z)) :=
+  hS.norm_activity_pairSum_le_of_rate hfd hA (.of_ten_kappa2_le hA.ten_kappa2_le) hθ₀ hθ₁ hfb hKc
+    hK𝔠 hw hε hZ hl
+
+/-- **`lem:activity-sum`(iv) for (iii)** (Core, "A higher rate"): `norm_activity_pairSum_le` with
+`ε^♯_H`, the number `eq:activity-sum-constant` with `e^{393κ + 32}` in the place of
+`e^{377κ + 32}`, in the hypothesis and in the bound, and with the rate `5/4 κ` in the place of
+`11/10 κ`.  `prop:mean-integral`(v) uses it. -/
+theorem norm_activity_pairSum_le_sharp [IsEmpty 𝔊] (hA : IsActivitySumSetting g G K κ κ₁)
+    (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
+    (hfb : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → (K.pairUnion 𝒟 B).Nonempty →
+      ∀ x ∈ CubeGrid.activityDomain g G (K.pairUnion 𝒟 B)
+        (CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))ᶜ κ₁ 𝓛,
+      ‖f x.2 𝒟 B x.1‖ ≤ Real.exp (θ * #(K.pairUnion 𝒟 B)) *
+        activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA)
+    {Kc w : ℝ} (hKc : 0 ≤ Kc)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 →
+      K𝔠 𝒟 B ≤ Kc * w ^ #B * ∏ y ∈ 𝒟, (1 + 2 ^ 12 * M ^ 4 * (1 + K.size y)))
+    (hw : 0 ≤ w)
+    (hε : 2 ^ 9 * (Real.exp (2 ^ 9 * θ) * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ
+      E₀ εV cA (Real.exp (32 * θ) * w)) ≤ 1)
+    {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) {l : P} (hl : l ∈ 𝓛) :
+    ‖activity g G (K.pairSum (f l)) Z‖ ≤
+      2 ^ 11 * (Xsup * Kc) * (Real.exp (2 ^ 9 * θ) * activitySumConstant 393
+        ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA (Real.exp (32 * θ) * w)) *
+        Real.exp (-(5 / 4 * κ * G.linSize Z)) :=
+  hS.norm_activity_pairSum_le_of_rate hfd hA (.sharp_of_ten_kappa2_le hA.ten_kappa2_le) hθ₀ hθ₁
+    hfb hKc hK𝔠 hw hε hZ hl
+
 end IsActivitySetting
 
 namespace IsActivityTermConstants
@@ -854,6 +932,22 @@ theorem norm_activity_paramTermOfFactors_le [IsEmpty 𝔊] (hA : IsActivitySumSe
   hc.norm_activity_paramTermOfFactors_le_of_rate hS hO h𝔠 hA
     (.of_ten_kappa2_le hA.ten_kappa2_le) hK𝔠 hw hε hZ hl
 
+/-- **`lem:activity-sum`(iv) for (ii)** (Core, "A higher rate"):
+`norm_activity_paramTermOfFactors_le` with `ε^♯_H(w)` (the bond exponent `393`) in the hypothesis
+and in the bound, and the rate `5/4 κ`. -/
+theorem norm_activity_paramTermOfFactors_le_sharp [IsEmpty 𝔊]
+    (hA : IsActivitySumSetting g G K κ κ₁) {Kc w : ℝ}
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 →
+      K𝔠 𝒟 B ≤ Kc * w ^ #B * ∏ y ∈ 𝒟, (1 + 2 ^ 12 * M ^ 4 * (1 + K.size y)))
+    (hw : 0 ≤ w)
+    (hε : 2 ^ 9 * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w ≤ 1)
+    {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) (hl : l ∈ 𝓛) :
+    ‖activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z‖ ≤
+      2 ^ 11 * (Xsup * Kc) * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w *
+        Real.exp (-(5 / 4 * κ * G.linSize Z)) :=
+  hc.norm_activity_paramTermOfFactors_le_of_rate hS hO h𝔠 hA
+    (.sharp_of_ten_kappa2_le hA.ten_kappa2_le) hK𝔠 hw hε hZ hl
+
 end Activity
 
 /-! ### `lem:activity-sum`(i): the activity of the cut-offs -/
@@ -933,6 +1027,18 @@ theorem norm_activity_paramTerm_le [IsEmpty 𝔊] (hA : IsActivitySumSetting g G
       2 ^ 11 * Xsup * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
         (cutoffWeight cA M t) * Real.exp (-(11 / 10 * κ * G.linSize Z)) :=
   hc.norm_activity_paramTerm_le_of_rate hS hO hA (.of_ten_kappa2_le hA.ten_kappa2_le) hε hZ hl
+
+/-- **`lem:activity-sum`(iv) for (i)** (Core, "A higher rate"): `norm_activity_paramTerm_le` with
+`ε^♯_H = ε^♯_H(e^{-½γ₂r²})` (the bond exponent `393`) in the hypothesis and in the bound, and the
+rate `5/4 κ`. -/
+theorem norm_activity_paramTerm_le_sharp [IsEmpty 𝔊] (hA : IsActivitySumSetting g G K κ κ₁)
+    (hε : 2 ^ 9 * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) (hl : l ∈ 𝓛) :
+    ‖activity g G (D.paramTerm K m c O l 0) Z‖ ≤
+      2 ^ 11 * Xsup * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+        (cutoffWeight cA M t) * Real.exp (-(5 / 4 * κ * G.linSize Z)) :=
+  hc.norm_activity_paramTerm_le_of_rate hS hO hA (.sharp_of_ten_kappa2_le hA.ten_kappa2_le) hε hZ hl
 
 end Cutoff
 
