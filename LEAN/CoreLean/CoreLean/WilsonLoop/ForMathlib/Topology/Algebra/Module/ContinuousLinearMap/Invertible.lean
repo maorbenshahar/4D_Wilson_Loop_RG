@@ -1,4 +1,5 @@
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+import Mathlib.Topology.Algebra.Module.Equiv.Prod
 
 /-!
 # Invertible continuous linear endomorphisms are the units
@@ -15,6 +16,7 @@ complete normed ring (`Units.oneSub`, the series of Neumann).
   `IsUnit.isInvertible`.
 * `ContinuousLinearEquiv.val_toUnit`, `ContinuousLinearEquiv.val_inv_toUnit`: the unit
   `ContinuousLinearEquiv.toUnit e` and its inverse are `e` and `e.symm`.
+* `ContinuousLinearMap.IsInvertible.prodMap`: the product of two invertible maps is invertible.
 -/
 
 namespace ContinuousLinearEquiv
@@ -45,5 +47,15 @@ theorem isInvertible_iff_isUnit {f : M →L[R] M} : f.IsInvertible ↔ IsUnit f 
     exact .of_inverse u.mul_inv u.inv_mul
 
 alias ⟨IsInvertible.isUnit, _root_.IsUnit.isInvertible⟩ := isInvertible_iff_isUnit
+
+/-- **The product of two invertible maps is invertible**: `f × g` is the forward map of
+`ContinuousLinearEquiv.prodCongr`. -/
+theorem IsInvertible.prodMap {M₂ N₁ N₂ : Type*} [TopologicalSpace M₂] [AddCommMonoid M₂]
+    [Module R M₂] [TopologicalSpace N₁] [AddCommMonoid N₁] [Module R N₁] [TopologicalSpace N₂]
+    [AddCommMonoid N₂] [Module R N₂] {f : M →L[R] N₁} {g : M₂ →L[R] N₂} (hf : f.IsInvertible)
+    (hg : g.IsInvertible) : (f.prodMap g).IsInvertible := by
+  obtain ⟨e, rfl⟩ := hf
+  obtain ⟨e', rfl⟩ := hg
+  exact ⟨e.prodCongr e', rfl⟩
 
 end ContinuousLinearMap

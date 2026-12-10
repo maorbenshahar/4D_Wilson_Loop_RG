@@ -40,8 +40,9 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
 
 * `ContinuousLinearMap.injective_complexDualMap`, `isInvertible_complexDualMap`: **every
   `Q ∈ 𝒬` is invertible** (`lem:complex-gaussian`(i), the first step of its proof).
-* `ContinuousLinearMap.complexInvForm_eq`: `⟨v, Q⁻¹ v⟩ = v^c(w)` for any `w` with
-  `Q^c(·, w) = v`; `complexInvForm_smul`: it is quadratic, `⟨cv, Q⁻¹ cv⟩ = c² ⟨v, Q⁻¹ v⟩`;
+* `ContinuousLinearMap.complexInvForm_eq`, `complexInvForm_eq_of_isInvertible`:
+  `⟨v, Q⁻¹ v⟩ = v^c(w)` for any `w` with `Q^c(·, w) = v`; `complexInvForm_smul`: it is
+  quadratic, `⟨cv, Q⁻¹ cv⟩ = c² ⟨v, Q⁻¹ v⟩`;
   `complexInvForm_ofReal_eq`: at a real functional `ℓ` with `Q(·, w) = ℓ`, it is `ℓ(w)`;
   `complexInvForm_add_flip`: at a functional shifted by `Q(·, a)`, `a` real,
   `⟨w + Qa, Q⁻¹(w + Qa)⟩ = ⟨w, Q⁻¹w⟩ + 2⟨a, w⟩ + ⟨a, Qa⟩`;
@@ -237,11 +238,19 @@ theorem isInvertible_complexDualMap [FiniteDimensional ℝ E] {Q : E →L[ℝ] E
 def complexInvForm (Q : E →L[ℝ] E →L[ℝ] ℂ) (v : E →L[ℝ] ℂ) : ℂ :=
   v (Q.complexDualMap.inverse v).1 + I * v (Q.complexDualMap.inverse v).2
 
+/-- `⟨v, Q⁻¹ v⟩ = v^c(w)` for any `w = w₁ + i w₂` with `Q^c(·, w) = v`, for any form `Q` whose
+dual map is invertible (the Core's `lem:complex-gaussian`(i), used in
+`lem:fluctuation-identity`(iii)). -/
+theorem complexInvForm_eq_of_isInvertible {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hQ : Q.complexDualMap.IsInvertible) {v : E →L[ℝ] ℂ} {w : E × E}
+    (hw : Q.complexDualMap w = v) : Q.complexInvForm v = v w.1 + I * v w.2 := by
+  rw [complexInvForm, (hQ.inverse_apply_eq).2 hw.symm]
+
 /-- `⟨v, Q⁻¹ v⟩ = v^c(w)` for any `w = w₁ + i w₂` with `Q^c(·, w) = v`. -/
 theorem complexInvForm_eq [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ] ℂ} (hs : Q.IsSymmForm)
     (hp : Q.IsRePosDef) {v : E →L[ℝ] ℂ} {w : E × E} (hw : Q.complexDualMap w = v) :
-    Q.complexInvForm v = v w.1 + I * v w.2 := by
-  rw [complexInvForm, ((isInvertible_complexDualMap hs hp).inverse_apply_eq).2 hw.symm]
+    Q.complexInvForm v = v w.1 + I * v w.2 :=
+  complexInvForm_eq_of_isInvertible (isInvertible_complexDualMap hs hp) hw
 
 /-- `⟨Q^c w, Q⁻¹ Q^c w⟩ = Q^c(w, w) = Q(w₁, w₁) - Q(w₂, w₂) + 2i Q(w₁, w₂)`. -/
 theorem complexInvForm_complexDualMap [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ] ℂ}

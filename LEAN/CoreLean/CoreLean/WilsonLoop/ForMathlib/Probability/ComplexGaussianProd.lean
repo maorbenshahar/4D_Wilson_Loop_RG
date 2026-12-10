@@ -1,5 +1,6 @@
 import Mathlib.MeasureTheory.Integral.Prod
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 # Complex Gaussian integrals of block-diagonal forms, and linear changes of variables
@@ -32,7 +33,9 @@ is the second topic of this file.
   `ProbabilityTheory.blockDiagonal_mem_complexGaussianForms_iff`: `Q₁ ⊕ Q₂ ∈ 𝒬` iff `Q₁, Q₂ ∈ 𝒬`;
   `ProbabilityTheory.bilinearComp_equiv_mem_complexGaussianForms_iff`: `𝒬` is invariant under a
   linear equivalence.
-* `ContinuousLinearMap.complexDualMap_blockDiagonal`, `complexInvForm_blockDiagonal`: the inverse
+* `ContinuousLinearMap.complexDualMap_blockDiagonal`, `complexDualMap_blockDiagonal_eq_comp`,
+  `isInvertible_complexDualMap_blockDiagonal`: `Q₁ ⊕ Q₂` is invertible if `Q₁` and `Q₂` are;
+  `complexInvForm_blockDiagonal_of_isInvertible`, `complexInvForm_blockDiagonal`: the inverse
   form of `Q₁ ⊕ Q₂` at `w₁ ⊕ w₂` is the sum of the inverse forms.
 * `ProbabilityTheory.complexGaussianRoot_blockDiagonal`: **the root of `Q₁ ⊕ Q₂` for the product
   measure is the product of the roots**, with no hypothesis on the forms.
@@ -167,6 +170,46 @@ theorem complexDualMap_blockDiagonal (Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ) 
       (Q₁.complexDualMap (w.1.1, w.2.1)).coprod (Q₂.complexDualMap (w.1.2, w.2.2)) := by
   ext x <;> simp
 
+/-- **The dual map of a block-diagonal form** is the product of the dual maps, between the
+identifications `(E₁ × E₂)^c ≃ E₁^c × E₂^c` (`ContinuousLinearEquiv.prodProdProdComm`) and
+`(E₁ × E₂)^* ≃ E₁^* × E₂^*` (`ContinuousLinearMap.coprodEquivL`). -/
+theorem complexDualMap_blockDiagonal_eq_comp (Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ)
+    (Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ) :
+    (Q₁.blockDiagonal Q₂).complexDualMap =
+      (coprodEquivL ℝ : _ ≃L[ℝ] (E₁ × E₂ →L[ℝ] ℂ)).toContinuousLinearMap ∘L
+        (Q₁.complexDualMap.prodMap Q₂.complexDualMap) ∘L
+          (ContinuousLinearEquiv.prodProdProdComm ℝ E₁ E₂ E₁ E₂).toContinuousLinearMap := by
+  ext w x <;> simp
+
+/-- **A block-diagonal form is invertible if its blocks are**: `(Q₁ ⊕ Q₂)^c` is invertible if
+`Q₁^c` and `Q₂^c` are (the Core's `lem:complex-gaussian`(i), used in
+`lem:fluctuation-identity`(iii)). -/
+theorem isInvertible_complexDualMap_blockDiagonal {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ}
+    {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} (h₁ : Q₁.complexDualMap.IsInvertible)
+    (h₂ : Q₂.complexDualMap.IsInvertible) :
+    (Q₁.blockDiagonal Q₂).complexDualMap.IsInvertible := by
+  simpa [complexDualMap_blockDiagonal_eq_comp] using h₁.prodMap h₂
+
+/-- **The inverse form of a block-diagonal form is the sum of the inverse forms**:
+`⟨w₁ ⊕ w₂, (Q₁ ⊕ Q₂)⁻¹(w₁ ⊕ w₂)⟩ = ⟨w₁, Q₁⁻¹w₁⟩ + ⟨w₂, Q₂⁻¹w₂⟩` for invertible `Q₁`, `Q₂`
+(the Core's `lem:complex-gaussian`(i), in the proof of `lem:fluctuation-identity`(iii)). -/
+theorem complexInvForm_blockDiagonal_of_isInvertible {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ}
+    {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} (h₁ : Q₁.complexDualMap.IsInvertible)
+    (h₂ : Q₂.complexDualMap.IsInvertible) (w₁ : E₁ →L[ℝ] ℂ) (w₂ : E₂ →L[ℝ] ℂ) :
+    (Q₁.blockDiagonal Q₂).complexInvForm (w₁.coprod w₂) =
+      Q₁.complexInvForm w₁ + Q₂.complexInvForm w₂ := by
+  set u₁ := Q₁.complexDualMap.inverse w₁
+  set u₂ := Q₂.complexDualMap.inverse w₂
+  have hu₁ : Q₁.complexDualMap u₁ = w₁ := ((h₁.inverse_apply_eq).1 rfl).symm
+  have hu₂ : Q₂.complexDualMap u₂ = w₂ := ((h₂.inverse_apply_eq).1 rfl).symm
+  have hu : (Q₁.blockDiagonal Q₂).complexDualMap ((u₁.1, u₂.1), (u₁.2, u₂.2)) =
+      w₁.coprod w₂ := by
+    rw [complexDualMap_blockDiagonal, hu₁, hu₂]
+  rw [complexInvForm_eq_of_isInvertible (isInvertible_complexDualMap_blockDiagonal h₁ h₂) hu,
+    complexInvForm_eq_of_isInvertible h₁ hu₁, complexInvForm_eq_of_isInvertible h₂ hu₂]
+  simp only [coprod_apply]
+  ring
+
 /-- **The inverse form of a block-diagonal form is the sum of the inverse forms**:
 `⟨w₁ ⊕ w₂, (Q₁ ⊕ Q₂)⁻¹(w₁ ⊕ w₂)⟩ = ⟨w₁, Q₁⁻¹w₁⟩ + ⟨w₂, Q₂⁻¹w₂⟩` for `Q₁`, `Q₂` in `𝒬`. -/
 theorem complexInvForm_blockDiagonal [FiniteDimensional ℝ E₁] [FiniteDimensional ℝ E₂]
@@ -174,21 +217,9 @@ theorem complexInvForm_blockDiagonal [FiniteDimensional ℝ E₁] [FiniteDimensi
     (hp₁ : Q₁.IsRePosDef) (hs₂ : Q₂.IsSymmForm) (hp₂ : Q₂.IsRePosDef) (w₁ : E₁ →L[ℝ] ℂ)
     (w₂ : E₂ →L[ℝ] ℂ) :
     (Q₁.blockDiagonal Q₂).complexInvForm (w₁.coprod w₂) =
-      Q₁.complexInvForm w₁ + Q₂.complexInvForm w₂ := by
-  set u₁ := Q₁.complexDualMap.inverse w₁
-  set u₂ := Q₂.complexDualMap.inverse w₂
-  have hu₁ : Q₁.complexDualMap u₁ = w₁ :=
-    (((isInvertible_complexDualMap hs₁ hp₁).inverse_apply_eq).1 rfl).symm
-  have hu₂ : Q₂.complexDualMap u₂ = w₂ :=
-    (((isInvertible_complexDualMap hs₂ hp₂).inverse_apply_eq).1 rfl).symm
-  have hu : (Q₁.blockDiagonal Q₂).complexDualMap ((u₁.1, u₂.1), (u₁.2, u₂.2)) =
-      w₁.coprod w₂ := by
-    rw [complexDualMap_blockDiagonal, hu₁, hu₂]
-  rw [complexInvForm_eq (isSymmForm_blockDiagonal_iff.2 ⟨hs₁, hs₂⟩)
-    (isRePosDef_blockDiagonal_iff.2 ⟨hp₁, hp₂⟩) hu, complexInvForm_eq hs₁ hp₁ hu₁,
-    complexInvForm_eq hs₂ hp₂ hu₂]
-  simp only [coprod_apply]
-  ring
+      Q₁.complexInvForm w₁ + Q₂.complexInvForm w₂ :=
+  complexInvForm_blockDiagonal_of_isInvertible (isInvertible_complexDualMap hs₁ hp₁)
+    (isInvertible_complexDualMap hs₂ hp₂) w₁ w₂
 
 end Real
 
