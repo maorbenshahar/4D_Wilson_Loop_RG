@@ -45,9 +45,9 @@ and `𝒢_j` which the proof needs, and the bounds which make the factors of the
   by `ũ` on all scales (`Label.stageGaugeTransform`, where the reason is given) they do not commute
   for `i < j`: `ũ_j` is constant on the cells of `T^{(i)}`, so that `ṽ ũ = ũ' ṽ` with `u'` the
   coordinatewise conjugate of `u` by the values of `ṽ` at the centres of these cells.  The
-  conjugation preserves the Haar measure of `𝒢_i` (`MeasureTheory.integral_conj_eq_self`), which
-  is what the invariance of `θ̄_i` under `𝒢_j` needs; for `i > j` no conjugation of the measure is
-  needed.
+  conjugation preserves the Haar measure of `𝒢_i` (`MeasureTheory.integral_mul_mul_inv_eq_self`),
+  which is what the invariance of `θ̄_i` under `𝒢_j` needs; for `i > j` no conjugation of the
+  measure is needed.
 * **The range of `j`.**  The invariance of `θ̄_i` holds for every `j < n`.  That of `φ_Λ` and `P_X`
   is stated for `h ≤ j < n`, as in the Core: for `j < h` the Lean set `𝖯'_j` is not known to be
   empty.
@@ -164,14 +164,14 @@ theorem stageGaugeTransform_stageGaugeTransform_of_lt {i j : ℕ} {hi : i < n} {
     stageBlockGauge_mul_stageBlockGauge_of_lt hij u v]
 
 /-- **The conjugation by `v ∈ 𝒢_j` preserves the Haar measure of `𝒢_i`**: the product of the Haar
-measures is left and right invariant (`MeasureTheory.integral_conj_eq_self`). -/
+measures is left and right invariant (`MeasureTheory.integral_mul_mul_inv_eq_self`). -/
 theorem integral_stageGaugeConj [CompactSpace G.carrier] {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {i j : ℕ} (hi : i < n) (hj : j < n)
     (v : ℓ.stageGaugeSites P X j hj → G.carrier)
     (f : (ℓ.stageGaugeSites P X i hi → G.carrier) → E) :
     ∫ u, f (stageGaugeConj hi hj v u) ∂(Measure.pi fun _ ↦ haar G) =
       ∫ u, f u ∂(Measure.pi fun _ ↦ haar G) :=
-  integral_conj_eq_self _ f _
+  integral_mul_mul_inv_eq_self _ f _
 
 /-! ### The bound of the gauge fixing -/
 
