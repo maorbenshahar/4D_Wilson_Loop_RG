@@ -51,6 +51,9 @@ outside the new region.
   the functions are Borel functions of the field.
 * `CoreLean.WilsonLoop.sum_powerset_fluctPassProduct_mul_fluctFailProduct`: the decomposition of
   unity of `def:step-regions`(v); `CubeSystem.sum_regionIndicator`: `1 = Σ_Λ 𝟏_Λ`.
+* `CoreLean.WilsonLoop.fluctuationTest_lt_iff_of_forall_lt_iff`, `fluctPassProduct_congr`,
+  `fluctFailProduct_congr`: the tests read the magnitudes on their bonds only, and the sharp tests
+  only whether they pass there.
 * `CoreLean.WilsonLoop.CubeSystem.fluctPassProduct_eq_of_forall`,
   `CubeSystem.fluctFailProduct_eq_of_forall`, `CubeSystem.regionIndicator_eq_of_forall`: two
   magnitudes which agree, or are both at least the threshold, at the bonds `𝖳` of the tests give
@@ -262,6 +265,49 @@ theorem fluctFailProduct_mem_Icc (t : ℝ≥0∞) (a : Fin 4 × Site (C.cellNum 
     (X : Finset (C.s (n + 1) hk).Idx) : fluctFailProduct hk t a X ∈ Set.Icc (0 : ℝ) 1 :=
   sharpFailProduct_mem_Icc ..
 
+section Congr
+
+variable {a a' : Fin 4 × Site (C.cellNum n) → ℝ≥0∞} {t : ℝ≥0∞} {c : (C.s (n + 1) hk).Idx}
+  {X : Finset (C.s (n + 1) hk).Idx}
+
+/-- **The product of the sharp test functions depends only on which tests pass.** -/
+theorem sharpProduct_congr {ι : Type*} {f f' : ι → ℝ≥0∞} {s : Finset ι}
+    (h : ∀ i ∈ s, f i < t ↔ f' i < t) : sharpProduct t f s = sharpProduct t f' s :=
+  prod_congr rfl fun i hi ↦ if_congr (h i hi) rfl rfl
+
+/-- **The product of the complementary sharp test functions depends only on which tests pass.** -/
+theorem sharpFailProduct_congr {ι : Type*} {f f' : ι → ℝ≥0∞} {s : Finset ι}
+    (h : ∀ i ∈ s, f i < t ↔ f' i < t) : sharpFailProduct t f s = sharpFailProduct t f' s :=
+  prod_congr rfl fun i hi ↦ if_congr (by simpa only [not_lt] using not_congr (h i hi)) rfl rfl
+
+/-- **The tests agree where the magnitudes pass together**: two magnitudes which, at every bond of
+`(□'^{∼2})^*`, are both below `t` or both not, pass and fail the test of `□'` together. -/
+theorem fluctuationTest_lt_iff_of_forall_lt_iff
+    (h : ∀ b ∈ deviationBonds n hk c, a b < t ↔ a' b < t) :
+    fluctuationTest hk a c < t ↔ fluctuationTest hk a' c < t := by
+  rcases eq_or_ne t ⊥ with rfl | ht
+  · simp
+  · rw [fluctuationTest_lt_iff (bot_lt_iff_ne_bot.2 ht),
+      fluctuationTest_lt_iff (bot_lt_iff_ne_bot.2 ht)]
+    exact forall₂_congr h
+
+/-- **The test `f''_{□'}` reads the magnitudes at the bonds of `(□'^{∼2})^*` only.** -/
+theorem fluctuationTest_congr (h : ∀ b ∈ deviationBonds n hk c, a b = a' b) :
+    fluctuationTest hk a c = fluctuationTest hk a' c :=
+  sup_congr rfl h
+
+/-- **`χ^{(n)}(X)` depends only on which bonds of the tests of `X` pass.** -/
+theorem fluctPassProduct_congr (h : ∀ c ∈ X, ∀ b ∈ deviationBonds n hk c, a b < t ↔ a' b < t) :
+    fluctPassProduct hk t a X = fluctPassProduct hk t a' X :=
+  sharpProduct_congr fun c hc ↦ fluctuationTest_lt_iff_of_forall_lt_iff (h c hc)
+
+/-- **`χ^{(n)c}(X)` depends only on which bonds of the tests of `X` pass.** -/
+theorem fluctFailProduct_congr (h : ∀ c ∈ X, ∀ b ∈ deviationBonds n hk c, a b < t ↔ a' b < t) :
+    fluctFailProduct hk t a X = fluctFailProduct hk t a' X :=
+  sharpFailProduct_congr fun c hc ↦ fluctuationTest_lt_iff_of_forall_lt_iff (h c hc)
+
+end Congr
+
 variable {α : Type*} [MeasurableSpace α] {a : α → Fin 4 × Site (C.cellNum n) → ℝ≥0∞}
 
 /-- `χ^{(n)}(X)` is a Borel function of the point, for magnitudes which are. -/
@@ -329,15 +375,9 @@ variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω : Finset (C.r (ord + 
 pass and fail the test together** (Core, the proof of `prop:boundary-change`(iii)). -/
 theorem fluctuationTest_lt_iff_of_forall {c : (C.s (ord + 1) hk).Idx}
     (h : ∀ b ∈ deviationBonds ord hk c, a b = a' b ∨ t ≤ a b ∧ t ≤ a' b) :
-    fluctuationTest hk a c < t ↔ fluctuationTest hk a' c < t := by
-  rcases eq_or_ne t 0 with rfl | ht
-  · simp
-  have ht' : ⊥ < t := bot_lt_iff_ne_bot.2 ht
-  rw [fluctuationTest_lt_iff ht', fluctuationTest_lt_iff ht']
-  refine forall₂_congr fun b hb ↦ ?_
-  rcases h b hb with e | ⟨h₁, h₂⟩
-  · rw [e]
-  · exact iff_of_false (not_lt.2 h₁) (not_lt.2 h₂)
+    fluctuationTest hk a c < t ↔ fluctuationTest hk a' c < t :=
+  fluctuationTest_lt_iff_of_forall_lt_iff fun b hb ↦ (h b hb).elim (fun e ↦ e ▸ Iff.rfl)
+    fun ⟨h₁, h₂⟩ ↦ iff_of_false (not_lt.2 h₁) (not_lt.2 h₂)
 
 /-- **`χ^{(n)}(X)` is the same for two fields whose magnitudes agree, or both fail, at the bonds
 `𝖳` of the tests of the fluctuation**, for a set `X` of cubes of `Ω^{∼-1}_{n+1}` (Core, the proof
@@ -346,8 +386,8 @@ theorem fluctPassProduct_eq_of_forall {X : Finset (C.s (ord + 1) hk).Idx}
     (hX : X ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω))
     (h : ∀ b ∈ C.fluctTestBonds hk Ω, a b = a' b ∨ t ≤ a b ∧ t ≤ a' b) :
     fluctPassProduct hk t a X = fluctPassProduct hk t a' X :=
-  prod_congr rfl fun _ hc ↦ if_congr (fluctuationTest_lt_iff_of_forall fun b hb ↦
-    h b (deviationBonds_subset_fluctTestBonds (hX hc) hb)) rfl rfl
+  sharpProduct_congr fun _ hc ↦ fluctuationTest_lt_iff_of_forall fun b hb ↦
+    h b (deviationBonds_subset_fluctTestBonds (hX hc) hb)
 
 /-- **`χ^{(n)c}(X)` is the same for two fields whose magnitudes agree, or both fail, at the bonds
 `𝖳` of the tests of the fluctuation**, for a set `X` of cubes of `Ω^{∼-1}_{n+1}`. -/
@@ -355,10 +395,8 @@ theorem fluctFailProduct_eq_of_forall {X : Finset (C.s (ord + 1) hk).Idx}
     (hX : X ⊆ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω))
     (h : ∀ b ∈ C.fluctTestBonds hk Ω, a b = a' b ∨ t ≤ a b ∧ t ≤ a' b) :
     fluctFailProduct hk t a X = fluctFailProduct hk t a' X :=
-  prod_congr rfl fun c hc ↦ by
-    have := fluctuationTest_lt_iff_of_forall (t := t) fun b hb ↦
-      h b (deviationBonds_subset_fluctTestBonds (hX hc) hb)
-    exact if_congr (not_lt.symm.trans ((not_congr this).trans not_lt)) rfl rfl
+  sharpFailProduct_congr fun _ hc ↦ fluctuationTest_lt_iff_of_forall fun b hb ↦
+    h b (deviationBonds_subset_fluctTestBonds (hX hc) hb)
 
 /-- **`𝟏_Λ` is the same for two fields whose magnitudes agree, or both fail, at the bonds `𝖳` of
 the tests of the fluctuation** (`lem:region-cascade`(iv)). -/

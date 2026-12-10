@@ -31,6 +31,8 @@ Drafts/BALABAN_CORE.tex`) replaces the test `f'_{□'}` of the deviation of `V_n
 * `CoreLean.WilsonLoop.bondDeviation_fluctuatedField_le`: the deviation of `e^{i g A} V` from
   `V` at a bond is at most `|g| ‖A(b)‖`, by `‖e^{iX} - 1‖ ≤ ‖X‖`
   (`GaugeGroup.LieSpace.norm_expChart_sub_one_le`).
+* `CoreLean.WilsonLoop.localDeviationTest_congr`, `localDeviationProduct_congr`: the local
+  tests read the fluctuation at the bonds of their cubes only.
 * `CoreLean.WilsonLoop.measurable_localDeviationTest`,
   `CoreLean.WilsonLoop.measurable_localDeviationProduct`: the local test and its characteristic
   function are Borel functions of the fluctuation, the field `V^{(n)}_𝖸` and the reference fields.
@@ -145,6 +147,26 @@ def localDeviationProduct (κ : ℝ) (ϑ : ℝ≥0∞) (g : ℝ) (A : Fin 4 × S
     (VY : GField G (C.cellNum n)) (Vref : (C.s (n + 1) hk).Idx → GField G (C.cellNum n))
     (X : Finset (C.s (n + 1) hk).Idx) : ℝ :=
   softProduct κ (2 * ϑ) (localDeviationTest hk g A VY Vref) X
+
+section Congr
+
+variable {hk : n < C.k} {g : ℝ} {A A' : Fin 4 × Site (C.cellNum n) → LieSpace hG}
+  {VY : GField G (C.cellNum n)} {Vref : (C.s (n + 1) hk).Idx → GField G (C.cellNum n)}
+  {c : (C.s (n + 1) hk).Idx}
+
+/-- **The local test `f'^{loc}_{□'}` reads the fluctuation at the bonds of `(□'^{∼2})^*` only.** -/
+theorem localDeviationTest_congr (h : ∀ b ∈ deviationBonds n hk c, A b = A' b) :
+    localDeviationTest hk g A VY Vref c = localDeviationTest hk g A' VY Vref c := by
+  rw [localDeviationTest_eq_sup, localDeviationTest_eq_sup]
+  exact Finset.sup_congr rfl fun b hb ↦ by simp only [bondDeviation, fluctuatedField_apply, h b hb]
+
+/-- **`χ'^{loc}_n(X)` reads the fluctuation at the bonds of the tests of the cubes of `X` only.** -/
+theorem localDeviationProduct_congr {κ : ℝ} {ϑ : ℝ≥0∞} {X : Finset (C.s (n + 1) hk).Idx}
+    (h : ∀ c ∈ X, ∀ b ∈ deviationBonds n hk c, A b = A' b) :
+    localDeviationProduct hk κ ϑ g A VY Vref X = localDeviationProduct hk κ ϑ g A' VY Vref X :=
+  Finset.prod_congr rfl fun c hc ↦ by rw [localDeviationTest_congr (h c hc)]
+
+end Congr
 
 variable {hk : n < C.k} {α : Type*} [MeasurableSpace α]
   {A : α → Fin 4 × Site (C.cellNum n) → LieSpace hG} {VY : α → GField G (C.cellNum n)}

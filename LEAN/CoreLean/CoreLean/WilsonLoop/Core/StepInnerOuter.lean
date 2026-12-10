@@ -35,20 +35,19 @@ vanishes (`CubeSystem.regionIndicator_eq_zero_of_not_subset`), and so does its t
   bond is one of a cube of `𝗌_{n+1}` in `Λ`.
 * `CubeSystem.notMem_bondsWithin_of_mem_deviationBonds`: the test of a cube whose cube of
   `𝗋_{n+1}` touches no cube of `Λ` reads no inner bond.
-* `fluctuationTest_lt_iff_of_forall_lt_iff`, `fluctPassProduct_congr`, `fluctFailProduct_congr`,
-  `localDeviationProduct_congr`: the tests read the field on their bonds only, and the sharp tests
-  only whether it passes there.
 
 ## Implementation notes
 
 * The Core's justification of the remark after `def:step-operation`, "`□''^{∼2}` lies in
   `Ω_{n+1}`", is not needed: a bond of `𝖻^*(Ω_{n+1})` is no central bond at all
   (`Scales.centralBondAt_ne_of_mem_stepStarBonds`).
-* The congruences of the tests and `CubeGrid.disjoint_unionSites_iff`,
-  `Cubes.disjoint_enlargeIter_comm` belong next to their definitions (`Core/StepTests.lean`,
-  `Proof/SoftTestFunction.lean`, `Core/LocalDeviationTest.lean`, `Core/Grid.lean`,
-  `Core/Localisation.lean`); they are here while those files are edited elsewhere, or to spare
-  their many dependents a rebuild.
+* The tests read the field on their own bonds only: `fluctPassProduct_congr`,
+  `fluctFailProduct_congr` (`Core/StepTests.lean`) and `localDeviationProduct_congr`
+  (`Core/LocalDeviationTest.lean`); the facts here say which bonds those are.
+* `CubeGrid.disjoint_unionSites_iff`, `Cubes.disjoint_enlargeIter_comm`,
+  `sites_subset_cubeSupport` and `CubeSystem.cascadeStart_anti` belong next to their definitions
+  (`Core/Grid.lean`, `Core/Localisation.lean`, `Core/CubeProblem.lean`, `Core/StepRegions.lean`);
+  they are here to spare the many dependents of those files a rebuild.
 -/
 
 open Finset
@@ -329,65 +328,6 @@ theorem exists_mem_refine_mem_deviationBonds {Ω Λ : Finset (C.r (n + 1) hk).Id
     (Scales.mem_bondsMeeting.2 (Or.inl (mem_sites.2 rfl)))⟩
   rw [mem_refine, parent_cubeOf (C.s_side_dvd_r hk), ← mem_unionSites]
   exact (Scales.mem_bondsWithin.1 hbΛ).1
-
-variable {a a' : Fin 4 × Site (C.cellNum n) → ℝ≥0∞} {t : ℝ≥0∞} {c : (C.s (n + 1) hk).Idx}
-  {X Y : Finset (C.s (n + 1) hk).Idx}
-
-/-- **The product of the sharp test functions depends only on which tests pass.** -/
-theorem sharpProduct_congr {ι : Type*} {f f' : ι → ℝ≥0∞} {s : Finset ι}
-    (h : ∀ i ∈ s, f i < t ↔ f' i < t) : sharpProduct t f s = sharpProduct t f' s :=
-  prod_congr rfl fun i hi ↦ if_congr (h i hi) rfl rfl
-
-/-- **The product of the complementary sharp test functions depends only on which tests pass.** -/
-theorem sharpFailProduct_congr {ι : Type*} {f f' : ι → ℝ≥0∞} {s : Finset ι}
-    (h : ∀ i ∈ s, f i < t ↔ f' i < t) : sharpFailProduct t f s = sharpFailProduct t f' s :=
-  prod_congr rfl fun i hi ↦ if_congr (by simpa only [not_lt] using not_congr (h i hi)) rfl rfl
-
-/-- **The tests agree where the magnitudes pass together**: two magnitudes which, at every bond of
-`(□'^{∼2})^*`, are both below `t` or both not, pass and fail the test of `□'` together. -/
-theorem fluctuationTest_lt_iff_of_forall_lt_iff
-    (h : ∀ b ∈ deviationBonds n hk c, a b < t ↔ a' b < t) :
-    fluctuationTest hk a c < t ↔ fluctuationTest hk a' c < t := by
-  rcases eq_or_ne t ⊥ with rfl | ht
-  · simp
-  · rw [fluctuationTest_lt_iff (bot_lt_iff_ne_bot.2 ht),
-      fluctuationTest_lt_iff (bot_lt_iff_ne_bot.2 ht)]
-    exact forall₂_congr h
-
-/-- **The test `f''_{□'}` reads the magnitudes at the bonds of `(□'^{∼2})^*` only.** -/
-theorem fluctuationTest_congr (h : ∀ b ∈ deviationBonds n hk c, a b = a' b) :
-    fluctuationTest hk a c = fluctuationTest hk a' c :=
-  sup_congr rfl h
-
-/-- **`χ^{(n)}(X)` depends only on which bonds of the tests of `X` pass.** -/
-theorem fluctPassProduct_congr (h : ∀ c ∈ X, ∀ b ∈ deviationBonds n hk c, a b < t ↔ a' b < t) :
-    fluctPassProduct hk t a X = fluctPassProduct hk t a' X :=
-  sharpProduct_congr fun c hc ↦ fluctuationTest_lt_iff_of_forall_lt_iff (h c hc)
-
-/-- **`χ^{(n)c}(X)` depends only on which bonds of the tests of `X` pass.** -/
-theorem fluctFailProduct_congr (h : ∀ c ∈ X, ∀ b ∈ deviationBonds n hk c, a b < t ↔ a' b < t) :
-    fluctFailProduct hk t a X = fluctFailProduct hk t a' X :=
-  sharpFailProduct_congr fun c hc ↦ fluctuationTest_lt_iff_of_forall_lt_iff (h c hc)
-
-section LocalDeviation
-
-variable {G : GaugeGroup N} {hG : G.LieInput} {g : ℝ}
-  {A A' : Fin 4 × Site (C.cellNum n) → LieSpace hG} {VY : GField G (C.cellNum n)}
-  {Vref : (C.s (n + 1) hk).Idx → GField G (C.cellNum n)}
-
-/-- **The local test `f'^{loc}_{□'}` reads the fluctuation at the bonds of `(□'^{∼2})^*` only.** -/
-theorem localDeviationTest_congr (h : ∀ b ∈ deviationBonds n hk c, A b = A' b) :
-    localDeviationTest hk g A VY Vref c = localDeviationTest hk g A' VY Vref c := by
-  rw [localDeviationTest_eq_sup, localDeviationTest_eq_sup]
-  exact sup_congr rfl fun b hb ↦ by simp only [bondDeviation, fluctuatedField_apply, h b hb]
-
-/-- **`χ'^{loc}_n(X)` reads the fluctuation at the bonds of the tests of the cubes of `X` only.** -/
-theorem localDeviationProduct_congr {κ : ℝ} {ϑ : ℝ≥0∞}
-    (h : ∀ c ∈ X, ∀ b ∈ deviationBonds n hk c, A b = A' b) :
-    localDeviationProduct hk κ ϑ g A VY Vref X = localDeviationProduct hk κ ϑ g A' VY Vref X :=
-  prod_congr rfl fun c hc ↦ by rw [localDeviationTest_congr (h c hc)]
-
-end LocalDeviation
 
 end Tests
 
