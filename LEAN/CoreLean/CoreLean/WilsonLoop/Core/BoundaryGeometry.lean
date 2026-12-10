@@ -266,10 +266,13 @@ theorem disjoint_farPart (j : ℕ) (Y : Finset (Site C.size)) : Disjoint (ℓ.fa
 
 /-! ### The bonds `𝖲_i` of the boundary fields -/
 
-/-- The set `S_i^{∼2}`: the union of `S_i` and of the cubes of `𝗌_i` in the two layers about it,
-with the operation of `𝗌_i`. -/
+/-- The set `S_i^{∼2}` (Core, `def:boundary-field`(ii)): `S_i`, a union of cubes of `𝗌_i`,
+enlarged by two layers of cubes of the grid `𝗆_i`, the operation `·^{∼2}` of a union of cubes of
+`𝗌_i` (`def:parameters`(ii)). It is the union of the sets `□^{∼2}` of the cubes `□` of `𝗌_i` in
+`S_i` (`cubeSupport`, `Label.enlargedS_eq_biUnion_cubeSupport`). -/
 def enlargedS (i : ℕ) (hi : i ≤ C.k) : Finset (Site C.size) :=
-  (C.s i hi).unionSites (Cubes.enlargeIter 2 ((C.s i hi).inner (ℓ.S i)))
+  (C.m i hi).unionSites
+    (Cubes.enlargeIter 2 (CubeGrid.refine (C.m i hi) (C.s i hi) ((C.s i hi).inner (ℓ.S i))))
 
 /-- **The bonds `𝖲_i` of the boundary field of the scale `i`** (Core, `def:boundary-field`(ii),
 for the step which formed the regions of the index `i` of the label, `def:other-terms`(ii)): the
