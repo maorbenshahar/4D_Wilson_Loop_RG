@@ -48,6 +48,33 @@ namespace StepIdentitySetting
 
 variable (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 
+/-- **The factor `z^{(n)}` of the central bonds at the reference field is at most
+`(L^{3d} e^{d/3})^{#𝖼'}`** (Core, `lem:jacobian-factor`(ii),(iv)), at every field `V^{out}_n` and
+every field `W ∈ 𝒲`: the reference field is a real setting of the coordinates
+(`isStepReferenceFamily`, `IsRealCoordinateSetting.of_gField`), and
+`IsRealCoordinateSetting.centralFactor_le`. -/
+theorem centralFactor_stepReference_le (Ω : ℓ.newRegions hk)
+    {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
+    (hw : w ∈ T.regularSet Ω Vout) :
+    centralFactor H.cubeTest.hG H.cubeTest.r C.L
+        (H.stepReference ℓ T.hLR Ω (T.W Ω).sites T.V w (T.outField Ω Vout)).toConfig
+        (ℓ.stepCoordinateSets T.hLR Ω).coarse ≤
+      ((C.L : ℝ) ^ (3 * Module.finrank ℝ (GaugeGroup.LieSpace H.cubeTest.hG)) *
+        Real.exp (Module.finrank ℝ (GaugeGroup.LieSpace H.cubeTest.hG) / 3)) ^
+          (ℓ.stepCoordinateSets T.hLR Ω).coarse.card :=
+  (IsRealCoordinateSetting.of_gField
+    ((T.isStepReferenceFamily Ω Vout).isCoordinateSetting w hw)).centralFactor_le H.cubeTest.hG
+    H.cubeTest.hr C.odd_L (by have := C.three_le_cellNum_succ hk; omega)
+
+/-- The factor `z^{(n)}` of the central bonds at the reference field is nonnegative
+(`centralFactor_nonneg`). -/
+theorem centralFactor_stepReference_nonneg (Ω : ℓ.newRegions hk)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier) (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) :
+    0 ≤ centralFactor H.cubeTest.hG H.cubeTest.r C.L
+      (H.stepReference ℓ T.hLR Ω (T.W Ω).sites T.V w (T.outField Ω Vout)).toConfig
+      (ℓ.stepCoordinateSets T.hLR Ω).coarse :=
+  centralFactor_nonneg _ _
+
 /-- **The factor `𝒥(W, g_n A) / 𝒥(W, 0)` of `eq:step-identity` is bounded uniformly** (Core,
 `thm:step-identity`, `lem:jacobian-factor`(ii),(iv)): at a region `Ω_{n+1}` there is one constant
 `c` bounding `|𝒥(W, g_n A) / 𝒥(W, 0)|` at every field `V^{out}_n`, every field `W` of the regular
@@ -67,7 +94,7 @@ theorem exists_forall_abs_stepJacobianRatio_le (Ω : ℓ.newRegions hk) :
 
 /-- **The factor `z^{(n)}(V^{ref}_W) · |𝒥(W, g_n A) / 𝒥(W, 0)|` of `eq:step-identity` is bounded
 uniformly** (Core, `thm:step-identity`, `lem:jacobian-factor`(ii),(iv)): the central factor at the
-reference field is at most `(L^{3d} e^{d/3})^{#𝖼'}` (`IsRealCoordinateSetting.centralFactor_le`),
+reference field is at most `(L^{3d} e^{d/3})^{#𝖼'}` (`centralFactor_stepReference_le`),
 and the ratio is bounded uniformly (`exists_forall_abs_stepJacobianRatio_le`). -/
 theorem exists_forall_centralFactor_mul_abs_stepJacobianRatio_le (Ω : ℓ.newRegions hk) :
     ∃ c, ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
@@ -78,12 +105,8 @@ theorem exists_forall_centralFactor_mul_abs_stepJacobianRatio_le (Ω : ℓ.newRe
             (ℓ.stepCoordinateSets T.hLR Ω).coarse *
           |H.stepJacobianRatio ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)| ≤ c := by
   obtain ⟨c, hc⟩ := T.exists_forall_abs_stepJacobianRatio_le Ω
-  set d := Module.finrank ℝ (GaugeGroup.LieSpace H.cubeTest.hG)
-  refine ⟨((C.L : ℝ) ^ (3 * d) * Real.exp (d / 3)) ^ (ℓ.stepCoordinateSets T.hLR Ω).coarse.card * c,
-    fun Vout w hw A hA ↦ mul_le_mul ?_ (hc Vout w hw A hA) (abs_nonneg _) (by positivity)⟩
-  exact (IsRealCoordinateSetting.of_gField
-    ((T.isStepReferenceFamily Ω Vout).isCoordinateSetting w hw)).centralFactor_le H.cubeTest.hG
-    H.cubeTest.hr C.odd_L (by have := C.three_le_cellNum_succ hk; omega)
+  exact ⟨_, fun Vout w hw A hA ↦ mul_le_mul (T.centralFactor_stepReference_le Ω hw)
+    (hc Vout w hw A hA) (abs_nonneg _) (by positivity)⟩
 
 end StepIdentitySetting
 

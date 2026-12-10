@@ -22,9 +22,9 @@ the subject of the files which follow.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.HistoryTests.stepOuterWeight`, `stepFieldWeight`, `stepFluctWeight`,
-  `stepJacobianRatio`, `stepFluctFactor`: the factors on the right of `eq:step-identity`;
-  `stepFluctIntegrand`,
+* `CoreLean.WilsonLoop.HistoryTests.stepOuterWeight`, `stepOuterFactor`, `stepFieldWeight`,
+  `stepFluctWeight`, `stepJacobianRatio`, `stepFluctFactor`: the factors on the right of
+  `eq:step-identity`; `stepFluctIntegrand`,
   `stepIntegrand`, `stepTerm`: the integrands and the term of `(Ω_{n+1}, 𝖱)`.
 * `CoreLean.WilsonLoop.HistoryTests.StepIdentityHyp`: the hypotheses of the theorem on the
   parameters, which extend those of the scale of the fluctuation (`FluctuationScaleHyp`).
@@ -36,9 +36,11 @@ the subject of the files which follow.
 
 ## Main statements
 
-* `HistoryTests.stepFluctWeight_mem_Icc`, `stepFieldWeight_nonneg`: bounds of the weights.
+* `HistoryTests.stepFluctWeight_mem_Icc`, `stepFieldWeight_nonneg`, `stepOuterWeight_nonneg`:
+  bounds of the weights.
 * `HistoryTests.measurable_stepFieldWeight`, `measurable_stepFluctWeight`: the weights are Borel;
-  `measurable_stepOuterWeight_domRestrict`, `measurable_stepJacobianRatio_domRestrict`: the
+  `measurable_stepOuterWeight_domRestrict`, `measurable_stepOuterFactor_domRestrict`,
+  `measurable_stepJacobianRatio_domRestrict`: the
   factors `χ_{n+1} e^{E₀} z^{(n)}` and `𝒥 / 𝒥|_{A=0}` are Borel on the domains `T₂` and `T₃` of
   the integrals; `aestronglyMeasurable_stepFluctIntegrand_comp`,
   `aestronglyMeasurable_stepIntegrand_comp`: so are the integrands over `A` and over `W`, along
@@ -221,6 +223,14 @@ theorem stepFieldWeight_nonneg (Ω : Finset (C.r (n + 1) hk).Idx) (g : ℝ)
   mul_nonneg (mul_nonneg (H.stepZeta_nonneg ℓ hk g Ω Vn Vn') (H.regionTest_mem_Icc ..).1)
     (Real.exp_pos _).le
 
+variable {H} in
+/-- The factors `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` are nonnegative: the test lies in `[0, 1]` and
+`z^{(n)} ≥ 0` (`centralFactor_nonneg`). -/
+theorem stepOuterWeight_nonneg (g : ℝ) (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)
+    (Vo : GField G (C.cellNum n)) : 0 ≤ H.stepOuterWeight ℓ hLR Ω W V g w Vo :=
+  mul_nonneg (mul_nonneg (H.regionTest_mem_Icc ..).1 (Real.exp_pos _).le)
+    (centralFactor_nonneg _ _)
+
 /-! ### The integrands and the terms -/
 
 /-- **The factors `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)} (𝒥 / 𝒥|_{A=0})
@@ -246,14 +256,22 @@ def stepFluctIntegrand (g : ℝ) (R : Finset (C.s (n + 1) hk).Idx)
       (H.stepField ℓ hLR Ω W V g A w Vo) •
     H.stepFluctFactor ℓ hLR Ω W V g Φ A w Vo
 
+/-- **The outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`** of the integrand of the integrals
+over `W` and `V^{out}_n` on the right of `eq:step-identity` (Core, `thm:step-identity`,
+`lem:step-term`): `f` at the field `(W, M(V^{out}_n))` of `T^{(n+1)}` (`stepNewField`) times
+`χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` (`stepOuterWeight`). -/
+def stepOuterFactor (g : ℝ) (f : GField G (C.cellNum (n + 1)) → ℝ)
+    (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) : ℝ :=
+  f (H.stepNewField ℓ hLR Ω w Vo) * H.stepOuterWeight ℓ hLR Ω W V g w Vo
+
 /-- **The integrand of the integrals over `W` and `V^{out}_n`** on the right of
-`eq:step-identity`: `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` (`stepOuterWeight`) times the integral of
+`eq:step-identity`: `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` (`stepOuterFactor`) times the integral of
 `stepFluctIntegrand` over the fluctuations `A` on `𝖻^*(Ω_{n+1})` with `g_n ‖A‖_∞ ≤ a`
 (`fluctDomain`; the Core: `a = (π/2) C₁₂ ε_n`), with the product Lebesgue measure. -/
 def stepIntegrand (g a : ℝ) (R : Finset (C.s (n + 1) hk).Idx)
     (f : GField G (C.cellNum (n + 1)) → ℝ) (Φ : GField G (C.cellNum n) → E)
     (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) : E :=
-  (f (H.stepNewField ℓ hLR Ω w Vo) * H.stepOuterWeight ℓ hLR Ω W V g w Vo) •
+  H.stepOuterFactor ℓ hLR Ω W V g f w Vo •
     ∫ A in fluctDomain H.cubeTest.hG g a, H.stepFluctIntegrand ℓ hLR Ω W V g R Φ A w Vo
 
 /-- **The term of `(Ω_{n+1}, 𝖱)` on the right of `eq:step-identity`** (Core,
@@ -321,6 +339,16 @@ theorem measurable_stepOuterWeight_domRestrict (g : ℝ) :
   exact (((H.measurable_regionTest hκ (n + 1) hk _).comp
     (measurable_stepNewField_glue (H := H) (hLR := hLR) (Ω := Ω) F)).mul measurable_const).comp
       measurable_subtype_coe
+
+/-- **The outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` are Borel on `T₂`**, for a Borel
+function `f` (Core, `thm:step-identity`; implicit there): `f` at `(W, M(V^{out}_n))`
+(`measurable_stepNewField_glue`) and `measurable_stepOuterWeight_domRestrict`. -/
+theorem measurable_stepOuterFactor_domRestrict (g : ℝ) {f : GField G (C.cellNum (n + 1)) → ℝ}
+    (hf : Measurable f) :
+    Measurable ((H.stepOuterDomain ℓ hLR Ω W.sites V F ε).domRestrict fun p ↦
+      H.stepOuterFactor ℓ hLR Ω W.sites V g f p.2 (GField.glue (ℓ.stepOutBonds Ω) p.1 F)) :=
+  ((hf.comp (measurable_stepNewField_glue (H := H) (hLR := hLR) (Ω := Ω) F)).comp
+    measurable_subtype_coe).mul (H.measurable_stepOuterWeight_domRestrict hS hκ F W hfam g)
 
 variable {a₈ : ℝ} (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤
     unitFixedRadius H.cubeTest.r C.L) {g a : ℝ} (hg : 0 ≤ g) (ha : 0 ≤ a) (haa₈ : a ≤ a₈)
@@ -417,7 +445,7 @@ at `ψ x` is a.e.-strongly measurable for any s-finite measure restricted to `t`
 `A` is that of a function measurable on `t × {g_n ‖A‖_∞ ≤ a}`
 (`aestronglyMeasurable_stepFluctIntegrand_comp` along `(x, A) ↦ (ψ x, A)`, times `ρ`;
 `AEStronglyMeasurable.setIntegral_prod_right'`), and the factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`
-are Borel on `T₂` (`measurable_stepNewField_glue`, `measurable_stepOuterWeight_domRestrict`).  The
+are Borel on `T₂` (`measurable_stepOuterFactor_domRestrict`).  The
 weight `ρ = 1` is the integrand of the term (`aestronglyMeasurable_stepIntegrand_comp`); the
 indicator `𝟏_Λ` of a region `Λ_{n+1}` gives the term of `Λ_{n+1}` before the change of variables.
 The Core leaves this measurability implicit. -/
@@ -429,9 +457,7 @@ theorem aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp
     {ψ : α → (ℓ.stepOutBonds Ω → G.carrier) × ((ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)}
     (hψ : Measurable ψ) (hψt : Set.MapsTo ψ t (H.stepOuterDomain ℓ hLR Ω W.sites V F ε)) :
     AEStronglyMeasurable (fun x ↦
-      (f (H.stepNewField ℓ hLR Ω (ψ x).2 (GField.glue (ℓ.stepOutBonds Ω) (ψ x).1 F)) *
-          H.stepOuterWeight ℓ hLR Ω W.sites V g (ψ x).2
-            (GField.glue (ℓ.stepOutBonds Ω) (ψ x).1 F)) •
+      H.stepOuterFactor ℓ hLR Ω W.sites V g f (ψ x).2 (GField.glue (ℓ.stepOutBonds Ω) (ψ x).1 F) •
         ∫ A in fluctDomain H.cubeTest.hG g a, ρ A •
           H.stepFluctIntegrand ℓ hLR Ω W.sites V g R Φ A (ψ x).2
             (GField.glue (ℓ.stepOutBonds Ω) (ψ x).1 F)) (μ.restrict t) := by
@@ -445,10 +471,9 @@ theorem aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp
         (φ := fun p ↦ (ψ p.1, p.2)) ((hψ.comp measurable_fst).prodMk measurable_snd)
         fun _ hp ↦ mem_stepDomain.2 ⟨hψt hp.1, hp.2⟩))
   -- the factors outside it
-  have hnew := (measurable_stepNewField_glue (H := H) (hLR := hLR) (Ω := Ω) F).comp hψ
-  have hout := (H.measurable_stepOuterWeight_domRestrict hS hκ F W hfam
-    g).aemeasurable_restrict_comp (μ := μ) ht (Set.measurable_restrict_apply t hψ) hψt
-  exact (((hf.comp hnew).aemeasurable.mul hout).aestronglyMeasurable.smul hin :)
+  have hout := (H.measurable_stepOuterFactor_domRestrict hS hκ F W hfam g
+    hf).aemeasurable_restrict_comp (μ := μ) ht (Set.measurable_restrict_apply t hψ) hψt
+  exact (hout.aestronglyMeasurable.smul hin :)
 
 /-- **The integrand over `W` is a.e.-strongly measurable along any Borel map into `T₂`** (Core,
 `thm:step-identity`), for Borel functions `f` and `Φ`, under the hypotheses of
@@ -466,10 +491,9 @@ theorem aestronglyMeasurable_stepIntegrand_comp {f : GField G (C.cellNum (n + 1)
     (hψ : Measurable ψ) (hψt : Set.MapsTo ψ t (H.stepOuterDomain ℓ hLR Ω W.sites V F ε)) :
     AEStronglyMeasurable (fun x ↦ H.stepIntegrand ℓ hLR Ω W.sites V g a R f Φ (ψ x).2
       (GField.glue (ℓ.stepOutBonds Ω) (ψ x).1 F)) (μ.restrict t) := by
-  have h := H.aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp hS hκ F W hfam
-    ha₈ hg ha haa₈ hf R hΦ (ρ := fun _ ↦ 1) measurable_const (μ := μ) ht hψ hψt
-  simp only [one_smul] at h
-  exact h
+  simpa only [stepIntegrand, one_smul] using
+    H.aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp hS hκ F W hfam ha₈ hg ha
+      haa₈ hf R hΦ (ρ := fun _ ↦ 1) measurable_const (μ := μ) ht hψ hψt
 
 end Measurability
 
@@ -604,6 +628,24 @@ abbrev integrand (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
     (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) : E :=
   H.stepIntegrand ℓ T.hLR Ω (T.W Ω).sites T.V T.g (H.stepRadius O n) R f Φ w Vo
 
+/-- The outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` of a region at a field `W` and a field
+`V^{out}_n` (`stepOuterFactor`). -/
+abbrev outerFactor (Ω : ℓ.newRegions hk) (f : GField G (C.cellNum (n + 1)) → ℝ)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier) : ℝ :=
+  H.stepOuterFactor ℓ T.hLR Ω (T.W Ω).sites T.V T.g f w (T.outField Ω Vout)
+
+/-- The integrand of the integrals over `W` and `V^{out}_n` is the outer factors times the integral
+over `A`. -/
+theorem integrand_outField (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
+    (f : GField G (C.cellNum (n + 1)) → ℝ) (Φ : GField G (C.cellNum n) → E)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier) :
+    T.integrand Ω R f Φ w (T.outField Ω Vout) =
+      T.outerFactor Ω f w Vout • ∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
+        T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout) :=
+  rfl
+
 /-- **The term of `(Ω_{n+1}, 𝖱)`** of `eq:step-identity` in the setting (`stepTerm`, at the radius
 `(π/2) C₁₂ ε_n`). -/
 abbrev term (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
@@ -665,6 +707,14 @@ theorem aestronglyMeasurable_integrand_comp {f : GField G (C.cellNum (n + 1)) �
   H.aestronglyMeasurable_stepIntegrand_comp T.minimiserSetting T.hyp.numbers.κs_pos T.F (T.W Ω)
     (T.isStepReferenceFamily Ω) T.hyp.mul_stepRadius_le T.hyp.g_pos.le (H.stepRadius_nonneg O n)
     le_rfl hf R hΦ ht hψ hψt
+
+/-- **The outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` are Borel on `T₂`** in the setting, for
+a Borel function `f` (`HistoryTests.measurable_stepOuterFactor_domRestrict`). -/
+theorem measurable_outerFactor_domRestrict {f : GField G (C.cellNum (n + 1)) → ℝ}
+    (hf : Measurable f) (Ω : ℓ.newRegions hk) :
+    Measurable ((T.outerDomain Ω).domRestrict fun p ↦ T.outerFactor Ω f p.2 p.1) :=
+  H.measurable_stepOuterFactor_domRestrict T.minimiserSetting T.hyp.numbers.κs_pos T.F (T.W Ω)
+    (T.isStepReferenceFamily Ω) T.g hf
 
 /-- **The integrand of the integral over `A` is measurable on its domain** (Core, implicit in
 `thm:step-identity`), at a field `W ∈ 𝒲` and a field `V^{out}_n`, for a Borel function `Φ`: the

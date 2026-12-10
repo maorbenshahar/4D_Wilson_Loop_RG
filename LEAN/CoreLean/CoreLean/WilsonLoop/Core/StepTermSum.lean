@@ -32,8 +32,8 @@ the summand of `Λ` by the map `Ψ_{n+1}` of `Λ`.  The layer of one region `Λ`
   `Ω^{∼2}_{n+1}` fail at the reference field of the fibre, `χ_{n+1}(Ω_{n+1}) ζ(Ω^c_{n+1})` vanishes
   (`regionTest_mul_stepZeta_eq_zero`), and so do both sides; elsewhere the hypotheses of
   `prop:boundary-change` hold at every region (`hyp_toBoundaryChangeStep`).  So, under the
-  hypotheses of the proposition on the numbers, the outer factors times the two terms agree at
-  every `W ∈ 𝒲` (`smul_regionFluctIntegral_eq_smul_regionChangeTerm`).
+  hypotheses of the proposition on the numbers, `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` times the two
+  terms agree at every `W ∈ 𝒲` (`smul_regionFluctIntegral_eq_smul_regionChangeTerm`).
 
 The sum over `Λ` is taken out of the integrals over `W` and `V^{out}_n` in
 `Core/StepTermExchange.lean`.
@@ -190,7 +190,7 @@ theorem stepFieldWeight_eq_zero_of_stepZeta_eq_zero {n : ℕ} {ℓ : Label C n} 
     H.stepFieldWeight ℓ Ω g Vn Vn' = 0 := by
   rw [stepFieldWeight, h, zero_mul, zero_mul]
 
-/-! ### Bounds of the integrand over `A` -/
+/-! ### Bounds of the weights -/
 
 section Bounds
 
@@ -391,7 +391,7 @@ tests lie in `[0, 1]` (`stepFluctWeight_mem_Icc`), and
 `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆}` is at most `ζ(Ω^c_{n+1})`
 (`stepFieldWeight_le_stepZeta`). -/
 theorem norm_fluctIntegrand_le (Ω : ℓ.newRegions hk) {cζ cΦ : ℝ}
-    (hζ : ∀ Vn Vn', H.stepZeta ℓ hk T.g Ω Vn Vn' ≤ cζ) (hΦ : ∀ V', ‖Φ V'‖ ≤ cΦ)
+    (hcζ : ∀ Vn Vn', H.stepZeta ℓ hk T.g Ω Vn Vn' ≤ cζ) (hcΦ : ∀ V', ‖Φ V'‖ ≤ cΦ)
     (R : Finset (C.s (n + 1) hk).Idx) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG)
     (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) :
     ‖T.fluctIntegrand Ω R Φ A w Vo‖ ≤
@@ -400,12 +400,12 @@ theorem norm_fluctIntegrand_le (Ω : ℓ.newRegions hk) {cζ cΦ : ℝ}
   have h₁ := H.stepFluctWeight_mem_Icc Ω R (fluctMagnitude T.g (ℓ.regionFluct Ω A)) Vn
   have h₂ := H.stepFieldWeight_nonneg ℓ Ω T.g Vn (H.stepNewField ℓ T.hLR Ω w Vo)
   have h₃ := (H.stepFieldWeight_le_stepZeta ℓ hk T.g Ω Vn
-    (H.stepNewField ℓ T.hLR Ω w Vo)).trans (hζ _ _)
+    (H.stepNewField ℓ T.hLR Ω w Vo)).trans (hcζ _ _)
   rw [fluctIntegrand, stepFluctIntegrand, stepFluctFactor, norm_smul, norm_smul, Real.norm_eq_abs,
     Real.norm_eq_abs, abs_mul, abs_of_nonneg h₁.1, abs_of_nonneg h₂]
   refine (mul_le_of_le_one_left (mul_nonneg (mul_nonneg h₂ (abs_nonneg _)) (norm_nonneg _))
     h₁.2).trans ?_
-  exact mul_le_mul (mul_le_mul_of_nonneg_right h₃ (abs_nonneg _)) (hΦ _) (norm_nonneg _)
+  exact mul_le_mul (mul_le_mul_of_nonneg_right h₃ (abs_nonneg _)) (hcΦ _) (norm_nonneg _)
     (mul_nonneg (h₂.trans h₃) (abs_nonneg _))
 
 /-- **The integrand over `A` is bounded uniformly** on `T₃`, for a bounded function `Φ`: one
@@ -421,11 +421,11 @@ theorem exists_forall_norm_fluctIntegrand_le (hΦb : ∃ c, ∀ V', ‖Φ V'‖ 
         ‖T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout)‖ ≤ M := by
   obtain ⟨cΦ, hcΦ⟩ := hΦb
   obtain ⟨cJ, hcJ⟩ := T.exists_forall_abs_stepJacobianRatio_le Ω
-  obtain ⟨cζ, hζ⟩ : ∃ c, ∀ Vn Vn', H.stepZeta ℓ hk T.g Ω Vn Vn' ≤ c :=
+  obtain ⟨cζ, hcζ⟩ : ∃ c, ∀ Vn Vn', H.stepZeta ℓ hk T.g Ω Vn Vn' ≤ c :=
     ⟨_, H.stepZeta_le ℓ hk T.g Ω⟩
   have hζ₀ := (H.stepZeta_nonneg ℓ hk T.g Ω T.F
-    (stepAverage C.toScales H.cubeTest.hr n hk T.F)).trans (hζ _ _)
-  refine ⟨cζ * cJ * cΦ, fun Vout w hw A hA ↦ (T.norm_fluctIntegrand_le Ω hζ hcΦ R A w _).trans ?_⟩
+    (stepAverage C.toScales H.cubeTest.hr n hk T.F)).trans (hcζ _ _)
+  refine ⟨cζ * cJ * cΦ, fun Vout w hw A hA ↦ (T.norm_fluctIntegrand_le Ω hcζ hcΦ R A w _).trans ?_⟩
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hcJ Vout w hw A hA) hζ₀)
     ((norm_nonneg _).trans (hcΦ T.F))
 
@@ -448,7 +448,6 @@ theorem integrableOn_fluctIntegrand (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c,
 
 /-! ### The term of a region `Λ` before the change of variables -/
 
-variable (Φ) in
 /-- **The term of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables** (Core, the remark after
 `def:step-operation`: "the terms of the new density are formed by inserting
 `1 = Σ_{Λ_{n+1}} 𝟏_{Λ_{n+1}}` into a term of `eq:step-identity`"): for a region `Ω = Ω_{n+1}`, a
@@ -459,7 +458,8 @@ times the integrand over `A` of the term of `(Ω_{n+1}, 𝖱)`.  The sum over `�
 `prop:boundary-change` it is the term after the change of variables of `Λ`
 (`regionFluctIntegral_eq_regionChangeTerm`). -/
 def regionFluctIntegral (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
-    (Λ : Finset (C.r (n + 1) hk).Idx) (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier)
     (Vout : ℓ.stepOutBonds Ω → G.carrier) : E :=
   ∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
     C.regionIndicator hk Ω R t' Λ (fluctMagnitude T.g (ℓ.regionFluct Ω A)) •
@@ -478,7 +478,7 @@ theorem integral_fluctIntegrand_eq_sum_regionFluctIntegral (Ω : ℓ.newRegions 
       (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))) :
     ∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
         T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout) =
-      ∑ Λ, T.regionFluctIntegral Φ Ω R t' Λ w Vout := by
+      ∑ Λ, T.regionFluctIntegral Ω R t' Λ Φ w Vout := by
   have hsum : ∀ A, T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout) =
       ∑ Λ, C.regionIndicator hk Ω R t' Λ (fluctMagnitude T.g (ℓ.regionFluct Ω A)) •
         T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout) := fun A ↦ by
@@ -506,7 +506,7 @@ theorem regionFluctIntegral_eq_regionChangeTerm {B : BoundaryChangeConstants}
     (hw : w ∈ T.regularSet Ω Vout)
     (h : (T.toBoundaryChangeStep (.ofCascade Ω R Λ)
       (T.fibreField Ω w (T.outField Ω Vout))).Hyp B O) :
-    T.regionFluctIntegral Φ Ω R t' Λ w Vout = T.regionChangeTerm Ω R t' Λ Φ w Vout := by
+    T.regionFluctIntegral Ω R t' Λ Φ w Vout = T.regionChangeTerm Ω R t' Λ Φ w Vout := by
   rw [regionFluctIntegral, ← integral_indicator (measurableSet_fluctDomain _ _), regionChangeTerm]
   refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun A ↦ ?_))
     ((T.boundaryChangeHolds hB).integral_regionIndicator_smul_eq h le_rfl ht' sdiff_subset hR Λ _
@@ -552,9 +552,9 @@ theorem integral_fluctIntegrand_eq_sum_regionChangeTerm {B : BoundaryChangeConst
 /-- **The summand of a region `Λ` of a term of `eq:step-identity`, after the change of variables
 of `Λ`, at every `W ∈ 𝒲`** (Core, `lem:step-term`, "The change of variables"): under the
 hypotheses of `prop:boundary-change` on the numbers (`BoundaryChangeNumbers`, which read no
-choice) and `Λ_n ⊆ W(Ω_{n+1})`, the outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` times the
-term of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables (`regionFluctIntegral`) are the outer
-factors times the term after it (`regionChangeTerm`).  Where the plaquette tests of
+choice) and `Λ_n ⊆ W(Ω_{n+1})`, the factors `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` times the term of
+`(Ω_{n+1}, 𝖱, Λ)` before the change of variables (`regionFluctIntegral`) are these factors times
+the term after it (`regionChangeTerm`); with `f`, `mul_smul`.  Where the plaquette tests of
 `Ω^{∼2}_{n+1}` do not vanish at the reference field of the fibre, the hypotheses of the
 proposition hold at the step of the region (`hyp_toBoundaryChangeStep`), and the terms agree
 (`regionFluctIntegral_eq_regionChangeTerm`); where they vanish, `χ_{n+1}(Ω_{n+1})` or the other
@@ -563,17 +563,15 @@ and both sides are `0`.  The Core fixes the fibres "at which `ζ(Ω^c_{n+1}) χ_
 not vanish". -/
 theorem smul_regionFluctIntegral_eq_smul_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.Λ n ⊆ (T.W Ω).sites) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
-    (Φ : GField G (C.cellNum n) → E) {R : Finset (C.s (n + 1) hk).Idx}
-    (hR : R ⊆ ℓ.regionInnerCubes Ω) (f : GField G (C.cellNum (n + 1)) → ℝ)
-    (Λ : Finset (C.r (n + 1) hk).Idx) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Ω : ℓ.newRegions hk) (hΛ : ℓ.Λ n ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier)
     {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout) :
-    (f (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) *
-        H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout)) •
-      T.regionFluctIntegral Φ Ω R t' Λ w Vout =
-    (f (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) *
-        H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout)) •
-      T.regionChangeTerm Ω R t' Λ Φ w Vout := by
+    H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout) •
+        T.regionFluctIntegral Ω R t' Λ Φ w Vout =
+      H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout) •
+        T.regionChangeTerm Ω R t' Λ Φ w Vout := by
   by_cases hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion Ω)
       (T.fibreField Ω w (T.outField Ω Vout)) = 0
   swap
@@ -581,7 +579,7 @@ theorem smul_regionFluctIntegral_eq_smul_regionChangeTerm {B : BoundaryChangeCon
       (T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _ hΛ) hw hP)]
   by_cases hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
       (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) = 0
-  · simp only [stepOuterWeight, hχ, zero_mul, mul_zero, zero_smul]
+  · simp only [stepOuterWeight, hχ, zero_mul, zero_smul]
   have h₀ := fun A (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) ↦
     T.fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero Ω hw hP hχ Φ hA
   rw [T.regionChangeTerm_eq_zero_of_forall_fluctFactor_eq_zero t' h₀, regionFluctIntegral,
