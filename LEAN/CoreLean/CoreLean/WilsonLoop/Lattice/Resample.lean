@@ -50,7 +50,8 @@ arbitrary kernel `κ`.
   contains the bonds at `A`.
 * `GField.integral_resample_smulAverage`: hence, for a probability measure `γ`, it does not change
   the integral of a function invariant under these transformations (Core
-  `lem:r-normalisation`(iii)).
+  `lem:r-normalisation`(iii)); `GField.apply_smul_eq_of_glue`: a function which does not read the
+  field on `B` is such a function.
 
 ## Implementation notes
 
@@ -265,6 +266,16 @@ theorem integral_resample_of_glue {E : Type*} [NormedAddCommGroup E] [NormedSpac
 /-! ### The average over the gauge transformations of a set of points -/
 
 variable {A : Set (Site m)} (γ : Measure (GaugeTransform G.carrier m)) [SFinite γ]
+
+/-- **A function which does not read the field on `B` is invariant under the gauge
+transformations of the points of `A`**, if `B` contains the bonds at `A`: such a transformation
+changes the field on `B` only.  This is how a function of the field off the box enters
+`lem:r-normalisation`(iii) (Core, the proof of `lem:r-integrals`). -/
+theorem apply_smul_eq_of_glue {α : Type*} (hB : ContainsBondsAt B A) {f : GField G m → α}
+    (hf : ∀ v V, f (glue B v V) = f V) {u : GaugeTransform G.carrier m}
+    (hu : u ∈ GaugeTransform.trivialOff A) (V : GField G m) : f (u • V) = f V := by
+  rw [← glue_restrict_of_mem_extensions
+    (smul_mem_extensions_of_mem_trivialOff hu hB (self_mem_extensions B V)), hf]
 
 /-- **Averaging the resampled values over gauge transformations of the points of `A`** (Core,
 `def:box-weight`(iii), `ν̄_X`): if `γ` is carried by the transformations trivial off `A` and `B`

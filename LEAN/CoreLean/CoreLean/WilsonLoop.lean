@@ -36,6 +36,7 @@ import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxWeight
+import CoreLean.WilsonLoop.Core.BoxWeightLocality
 import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.Collection
@@ -452,6 +453,7 @@ import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Lattice.PlaqIn
 import CoreLean.WilsonLoop.Lattice.Resample
+import CoreLean.WilsonLoop.Lattice.ResampleComm
 import CoreLean.WilsonLoop.Lattice.RootedForest
 import CoreLean.WilsonLoop.Lattice.ShellTree
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes

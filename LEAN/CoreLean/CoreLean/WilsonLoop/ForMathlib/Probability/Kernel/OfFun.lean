@@ -16,6 +16,7 @@ measures `ν_X` of the Balaban Core) as a kernel, with the hypotheses entering o
 
 * `Kernel.coe_ofFun`, `Kernel.ofFun_apply`: `ofFun κ` is `κ` for a measurable `κ`.
 * `Kernel.ofFun_of_not_measurable`: the junk value.
+* `Kernel.ofFun_apply_congr`: `ofFun κ` takes equal values where `κ` does.
 * `Kernel.isFiniteKernel_ofFun`: `ofFun κ` is a finite kernel if the masses of `κ` are bounded.
 
 Mathlib candidate.
@@ -49,6 +50,13 @@ theorem coe_ofFun (hκ : Measurable κ) : ⇑(ofFun κ) = κ := by
 
 theorem ofFun_apply (hκ : Measurable κ) (a : α) : ofFun κ a = κ a := by
   rw [coe_ofFun hκ]
+
+/-- **The kernel of a family takes equal values where the family does**, measurable or not. -/
+theorem ofFun_apply_congr {a a' : α} (h : κ a = κ a') : ofFun κ a = ofFun κ a' := by
+  by_cases hκ : Measurable κ
+  · rw [ofFun_apply hκ, ofFun_apply hκ, h]
+  · rw [ofFun_of_not_measurable hκ]
+    rfl
 
 /-- **The kernel of a family of uniformly bounded mass is finite.** -/
 theorem isFiniteKernel_ofFun {c : ℝ≥0∞} (hc : c ≠ ∞) (h : ∀ a, κ a univ ≤ c) :

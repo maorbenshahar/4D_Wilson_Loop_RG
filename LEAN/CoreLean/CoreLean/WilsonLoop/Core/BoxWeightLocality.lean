@@ -1,0 +1,517 @@
+import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+import CoreLean.WilsonLoop.Lattice.ResampleComm
+
+/-!
+# The measure `ν_X` of the box reads the field in `X` only
+
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:box-weight`(ii)) says that the measure
+`ν^r_X` of the box of a small and old component `X` "depends on the field `V^out_n` on the bonds
+of `X` with no end in `Λ_X`", and the remark after `def:r-operation` draws from it that "the
+operations of different components commute, since the measure `ν_X` depends on the field in `X`
+only".  `Label.boxMean_glue` (`Core/BoxWeight.lean`) gives the independence of the bonds with an
+end in `Λ_X`; this file gives the rest, the locality in `X`.
+
+The weight `w^r_X` reads the field through the minimiser with free data `U_{n,X}`, through the
+background `V^r_Λ`, a critical point of `V ↦ A_X(U_{n,X}(V))` among the small extensions, and
+through the values on the bonds with an end in `Λ_X`.  The Core defines `U_{n,Z}(V_n)` for a field
+`V_n` on the bonds of `T^{(n)}` in `Z` (`sec:free-data`); the Lean minimiser is a function of the
+whole field, and that it reads the field in `Z` only is the named property
+`CubeTestParams.IsFreeLocal`.  From it, `V^r_Λ` on the bonds of the box reads the field in `Z` only
+(`CubeTestParams.IsFreeLocal.boxBackground_congr`), and so do `w^r_X`, `ν^r_X`, `ν_X` and `ν̄_X`.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.CubeTestParams.IsFreeLocal`: `U_{n,Z}` and its domain read the field on the
+  bonds of `T^{(n)}` in `Z` only.
+* `Label.boxKernel`: the kernels `ν̄_X` (`true`) and `ν_X` (`false`) of the box.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.CubeTestParams.isFreeLocal` (sorried): `IsFreeLocal` on every union `Z` of
+  cells of `T^{(n)}`; `Label.IsSmallOld.isFreeLocal`: in particular on a small and old component.
+* `CubeTestParams.IsFreeLocal.boxBackground_congr`: `V^r_Λ` on the bonds with an end in `Λ` reads
+  the field on the bonds in `Z` only, for a box `Λ` whose bonds lie in `Z`.
+* `Label.boxWeight_congr`: `w^r_X` reads the field on the bonds in `X` only.
+* `Label.boxWeightedHaar_congr`, `Label.boxNormaliser_congr`, `Label.boxMeasureAt_congr`,
+  `Label.boxMean_congr`, `Label.boxMeanGauge_congr`, `Label.boxMeanKernel_congr`,
+  `Label.boxMeanGaugeKernel_congr` (Core, `def:box-weight`(ii)): the measures of the box, at two
+  outer fields which agree on the bonds of `X` with no end in `Λ_X`, are equal.
+* `Label.boxKernel_glue_of_disjoint`: hence the kernels `ν̄_X`, `ν_X` of the box (`Label.boxKernel`)
+  do not read the field on a set of bonds disjoint from the bonds in `X`, as the commutation of the
+  operations of different components asks (`GField.resampleKernel_comp_comm`).
+* `Label.resample_boxKernel_comm` (Core, the remark after `def:r-operation`): the resamplings of the
+  boxes of distinct small and old components commute; `Label.rPrime_comm`,
+  `Label.rPrimeGauge_comm`, `Label.rPrimeGauge_rPrime_comm`: for `𝐑'` and `𝐑̄'`.
+* `Label.IsSmallOld.treatedBoxBonds_subset_bondsWithin`: the bonds with an end in `Λ_X` are bonds
+  in `X`; `Label.IsSmallOld.disjoint_treatedBoxBonds_bondsWithin`: those of a second component `Y`
+  are not.
+
+## Implementation notes
+
+* **What is owed.**  `CubeTestParams.isFreeLocal` is sorried.  The data, the constraints and the
+  axial gauge on `Z` read the field in `Z` only by existing lemmas (`fieldAverage_apply_congr`,
+  `ContainsLayerBlocks.fieldsWithData_congr`, `DomainSeq.isAxialGauge_iff` with
+  `TransportRule.transport_congr`); the regularity needs a form of `isRegularData_congr`
+  restricted to the plaquettes with corners in `Z`.
+* The agreement of two fields on the bonds in `Z` is `EqOnBondsIn` of the points of `T^{(n)}` in
+  `Z`, the bonds `Scales.bondsWithin` (`Scales.bondsWithin_eq_bondsIn`).
+
+## References
+
+* Core, `sec:free-data`, `def:box-background`, `def:box-weight`(ii), `def:r-operation` and the
+  remark after it; ledger #716 (the locality of `ν_X`), #120 (the axial gauge).
+-/
+
+open Finset MeasureTheory ProbabilityTheory
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ}
+
+/-! ### Bonds and plaquettes in a set of sites -/
+
+/-- **A bond of the gauge tree `G_r` of `Q` has an end in `Q`** (Core, `def:box-background`(ii)):
+the tree of `h(Q)` has its bonds in `h(Q)` and its root bond ends there. -/
+theorem exists_mem_bondEnds_of_mem_gaugeTree {m : ℕ} [NeZero m]
+    {h : LatticeSymm m} {Q : Finset (Site m)} {b : Fin 4 × Site m} (hb : b ∈ gaugeTree h Q) :
+    ∃ y ∈ bondEnds b, y ∈ Q := by
+  obtain ⟨y', hy', hyQ⟩ : ∃ y' ∈ bondEnds (h.imageBond b), y' ∈ Q.image h.site := by
+    rcases mem_union.1 (mem_gaugeTree.1 hb) with hT | hR
+    · exact ⟨_, Sym2.mem_mk_left _ _, (mem_axialTree.1 hT).1⟩
+    · obtain ⟨h0, hQ, -⟩ := mem_axialRoot.1 hR
+      exact ⟨_, h0 ▸ Sym2.mem_mk_right _ _, hQ⟩
+  rw [h.bondEnds_imageBond, Sym2.mem_map] at hy'
+  obtain ⟨y, hy, rfl⟩ := hy'
+  exact ⟨y, hy, h.site_mem_image_site.1 hyQ⟩
+
+namespace Scales
+
+variable {S : Scales} {n : ℕ} {hn : n ≤ S.k} {G : GaugeGroup N}
+
+/-- The bonds `bondsWithin Λ` are the bonds of the points of `T^{(n)}` in `Λ`. -/
+theorem mem_bondsWithin_iff_mem_bondsIn {Λ : Finset (Site S.size)}
+    {b : Fin 4 × Site (S.cellNum n)} :
+    b ∈ S.bondsWithin n hn Λ ↔ b ∈ bondsIn (n := S.cellNum n) ((S.cells n hn).pointsIn Λ) := by
+  rw [S.bondsWithin_eq_bondsIn]
+  refine (mem_bondsIn (n := S.cellNum n)).trans
+    (Iff.trans ?_ (mem_bondsIn (n := S.cellNum n) (D := (S.cells n hn).pointsIn Λ)).symm)
+  simp only [mem_filter, mem_univ, true_and]
+  exact and_congr CubeGrid.mem_pointsIn.symm CubeGrid.mem_pointsIn.symm
+
+/-- Two fields which agree on the bonds of `T^{(n)}` in `Z` agree on the bonds `bondsWithin Z`. -/
+theorem apply_eq_of_eqOnBondsIn {Z : Finset (Site S.size)} {V V' : GField G (S.cellNum n)}
+    (h : EqOnBondsIn (n := S.cellNum n) ((S.cells n hn).pointsIn Z) V V')
+    {b : Fin 4 × Site (S.cellNum n)} (hb : b ∈ S.bondsWithin n hn Z) : V b.1 b.2 = V' b.1 b.2 :=
+  h b (mem_bondsWithin_iff_mem_bondsIn.1 hb)
+
+/-- **The plaquettes in `Z` read the field on the bonds in `Z` only.** -/
+theorem plaqSmallOn_congr {Z : Finset (Site S.size)} {s : ℝ} {V V' : GField G (S.cellNum n)}
+    (h : EqOnBondsIn (n := S.cellNum n) ((S.cells n hn).pointsIn Z) V V') :
+    S.PlaqSmallOn n hn Z s V ↔ S.PlaqSmallOn n hn Z s V' :=
+  forall₂_congr fun _ hp ↦ Iff.of_eq <| congrArg (fun x : NNReal ↦ (x : ℝ) ≤ s)
+    (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 (h.mono (mem_plaquettesIn.1 hp).2)))
+
+/-- **The gauge tree `G_r` of the points in `Λ` lies in the bonds with an end in `Λ`.** -/
+theorem gaugeTree_pointsIn_subset_bondsMeeting (h : LatticeSymm (S.cellNum n))
+    (Λ : Finset (Site S.size)) :
+    gaugeTree h ((S.cells n hn).pointsIn Λ) ⊆ S.bondsMeeting n hn Λ := fun b hb ↦ by
+  obtain ⟨y, hy, hyΛ⟩ := exists_mem_bondEnds_of_mem_gaugeTree hb
+  rw [bondEnds, Sym2.mem_iff] at hy
+  refine mem_bondsMeeting.2 ?_
+  rcases hy with rfl | rfl
+  exacts [.inl (CubeGrid.mem_pointsIn.1 hyΛ), .inr (CubeGrid.mem_pointsIn.1 hyΛ)]
+
+end Scales
+
+/-! ### The locality of the minimiser with free data -/
+
+namespace CubeTestParams
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
+  (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z : Finset (Site C.size))
+
+/-- **`U_{n,Z}` reads the field on the bonds of `T^{(n)}` in `Z` only** (Core, `sec:free-data`:
+`U_{n,Z}(V_n)` is defined for "a gauge field `V_n` on the bonds of `T^{(n)}` in `Z`"): two fields
+which agree on these bonds have the same minimiser with free data, and it is defined at both or at
+neither.  It holds on every union of cells of `T^{(n)}` (`isFreeLocal`, owed). -/
+structure IsFreeLocal : Prop where
+  /-- The domain of `U_{n,Z}` reads the field on the bonds in `Z` only. -/
+  isFreeDefined_congr : ∀ ⦃V V' : GField G (C.cellNum n)⦄,
+    EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V' →
+      (P.IsFreeDefined 𝔱 n hn Z V ↔ P.IsFreeDefined 𝔱 n hn Z V')
+  /-- `U_{n,Z}` reads the field on the bonds in `Z` only. -/
+  freeMinimiser_congr : ∀ ⦃V V' : GField G (C.cellNum n)⦄,
+    EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V' →
+      P.freeMinimiser 𝔱 n hn Z V = P.freeMinimiser 𝔱 n hn Z V'
+
+/-- **`U_{n,Z}` reads the field on the bonds of `T^{(n)}` in `Z` only** (Core, `sec:free-data`,
+where this is the definition), for every union `Z` of cells of `T^{(n)}`.  Owed (the next PR):
+the data `M^i(Q^{s*}_n V_n)` at the bonds of the layers in `Z` read `V_n` on the bonds in `Z` only
+(`fieldAverage_apply_congr`, the definition of `straightExt`); the constraints read the data there
+only (`DomainSeq.ContainsLayerBlocks.fieldsWithData_congr`); the axial gauge on `Z` does not depend
+on the continuation of a field off `Z` (ledger #120); these follow from existing lemmas.  The
+regularity needs a form of `isRegularData_congr` restricted to the plaquettes with corners in `Z`:
+the existing one asks for agreement at all the plaquettes of the layers. -/
+theorem isFreeLocal (hZ : (C.cells n hn).IsUnion Z) : P.IsFreeLocal 𝔱 n hn Z := by
+  sorry
+
+variable {P 𝔱 n hn Z}
+
+/-- **The least action `A_Z(U_{n,Z}(V))` reads the field on the bonds in `Z` only.** -/
+theorem IsFreeLocal.freeAction_congr (hloc : P.IsFreeLocal 𝔱 n hn Z)
+    {V V' : GField G (C.cellNum n)}
+    (h : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V') :
+    P.freeAction 𝔱 n hn Z V = P.freeAction 𝔱 n hn Z V' := by
+  rw [freeAction, freeAction, hloc.freeMinimiser_congr h]
+
+/-- **The criticality of `A_Z(U_{n,Z}(·))` for the variations on a set `T` of bonds reads the
+field on the bonds in `Z` only.** -/
+theorem IsFreeLocal.isCriticalOn_congr (hloc : P.IsFreeLocal 𝔱 n hn Z)
+    {T : Finset (Fin 4 × Site (C.cellNum n))} {V V' : GField G (C.cellNum n)}
+    (h : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V') :
+    GField.IsCriticalOn T (P.freeAction 𝔱 n hn Z) V ↔
+      GField.IsCriticalOn T (P.freeAction 𝔱 n hn Z) V' := by
+  have key (B : T → G.lie) (t : ℝ) :
+      P.freeAction 𝔱 n hn Z (GField.vary T B t V) =
+        P.freeAction 𝔱 n hn Z (GField.vary T B t V') :=
+    hloc.freeAction_congr fun b hb ↦ by
+      by_cases hbT : (b.1, b.2) ∈ T
+      · rw [GField.vary_of_mem B t V hbT, GField.vary_of_mem B t V' hbT, h b hb]
+      · rw [GField.vary_of_notMem B t V hbT, GField.vary_of_notMem B t V' hbT, h b hb]
+  simp only [GField.IsCriticalOn, key]
+
+variable {Λ : Finset (Site C.size)} {s : ℝ} {h : LatticeSymm (C.cellNum n)}
+
+/-- The critical small extensions equal to `1` on `G_r` of two outer fields which agree on the
+bonds in `Z` correspond by the transfer `W ↦ glue (W on 𝖻_Λ) V'`. -/
+theorem IsFreeLocal.glue_mem_boxCriticalGraph (hloc : P.IsFreeLocal 𝔱 n hn Z)
+    {V V' W : GField G (C.cellNum n)}
+    (hV : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V')
+    (hW : (V, W) ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h) :
+    (V', GField.glue _ (GField.restrict (C.bondsMeeting n hn Λ) W) V') ∈
+      P.boxCriticalGraph 𝔱 n hn Z Λ s h := by
+  obtain ⟨⟨⟨hext, hsmall⟩, hcrit⟩, htree⟩ := hW
+  dsimp only at hext hsmall hcrit htree
+  set B := C.bondsMeeting n hn Λ
+  have hWW : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) W
+      (GField.glue B (GField.restrict B W) V') :=
+    fun b hb ↦ by
+      by_cases hbB : (b.1, b.2) ∈ B
+      · rw [GField.glue_of_mem hbB]
+        rfl
+      · rw [GField.glue_of_notMem hbB, hext b hbB, hV b hb]
+  refine ⟨⟨⟨GField.glue_mem_extensions _ _ _, (Scales.plaqSmallOn_congr hWW).1 hsmall⟩,
+    (hloc.isCriticalOn_congr hWW).1 hcrit⟩, fun b hb ↦ ?_⟩
+  have hbB := Scales.gaugeTree_pointsIn_subset_bondsMeeting h Λ hb
+  change GField.glue B _ V' b.1 b.2 = 1
+  rw [GField.glue_of_mem hbB]
+  exact htree b hb
+
+/-- **The background `V^r_Λ` on the bonds with an end in `Λ` reads the field on the bonds in `Z`
+only** (Core, `def:box-background`(iii) with `sec:free-data`), if these bonds lie in `Z`: two
+fields which agree on the bonds in `Z` have critical small extensions equal to `1` on `G_r` which
+correspond by keeping the values on the bonds of the box, so that `V^r_Λ` is defined at both or at
+neither, and where it is not it is the field itself. -/
+theorem IsFreeLocal.boxBackground_congr (hloc : P.IsFreeLocal 𝔱 n hn Z)
+    (hΛ : C.bondsMeeting n hn Λ ⊆ C.bondsWithin n hn Z) {V V' : GField G (C.cellNum n)}
+    (hV : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V')
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ C.bondsMeeting n hn Λ) :
+    P.boxBackground 𝔱 n hn Z Λ s h V b.1 b.2 = P.boxBackground 𝔱 n hn Z Λ s h V' b.1 b.2 := by
+  set B := C.bondsMeeting n hn Λ
+  have back {V V' W' : GField G (C.cellNum n)}
+      (hW' : (V', W') ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h) :
+      GField.glue B (GField.restrict B (GField.glue B (GField.restrict B W') V)) V' = W' := by
+    rw [GField.restrict_glue]
+    exact GField.glue_restrict_of_mem_extensions hW'.1.1.1
+  have hiff : P.HasBoxBackground 𝔱 n hn Z Λ s h V ↔ P.HasBoxBackground 𝔱 n hn Z Λ s h V' := by
+    have one {V V' : GField G (C.cellNum n)}
+        (hV : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V')
+        (H : P.HasBoxBackground 𝔱 n hn Z Λ s h V) : P.HasBoxBackground 𝔱 n hn Z Λ s h V' := by
+      obtain ⟨W, hW, huniq⟩ := H
+      refine ⟨_, hloc.glue_mem_boxCriticalGraph hV hW, fun W' hW' ↦ ?_⟩
+      rw [← huniq _ (hloc.glue_mem_boxCriticalGraph hV.symm hW'), back hW']
+    exact ⟨one hV, one hV.symm⟩
+  by_cases H : P.HasBoxBackground 𝔱 n hn Z Λ s h V
+  · rw [boxBackground_eq_of_mem (hiff.1 H)
+      (hloc.glue_mem_boxCriticalGraph hV (boxBackground_spec H)),
+      GField.glue_of_mem hb]
+    rfl
+  · rw [boxBackground_of_not_hasBoxBackground H,
+      boxBackground_of_not_hasBoxBackground (hiff.not.1 H)]
+    exact Scales.apply_eq_of_eqOnBondsIn hV (hΛ hb)
+
+end CubeTestParams
+
+/-! ### The box of a small and old component -/
+
+namespace Label.IsSmallOld
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+  {X Y : Finset (C.pi n ℓ.ord_le).Idx}
+
+/-- **The bonds with an end in `Λ_X` are bonds in `X`**: `Λ_X ⊂ X` lies at the distance
+`10 M R_n a_n > a_n` from the complement of `X` (`distGE_treatedBox_compl`). -/
+theorem treatedBoxBonds_subset_bondsWithin (hX : ℓ.IsSmallOld P X) :
+    C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P X) ⊆
+      C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) := by
+  intro b hb
+  set g := C.cells n ℓ.ord_le
+  have hd : Blocks.dinf (g.centre b.2) (g.centre (b.2 + unit _ b.1)) ≤ C.L ^ n :=
+    g.dinf_centre_add_unit_le b.2 b.1
+  have hle : C.L ^ n ≤ C.M * C.R n * C.L ^ n := by
+    have := C.L_pos
+    refine Nat.le_mul_of_pos_left _ ?_
+    simp only [CubeSystem.M, CubeSystem.R]
+    positivity
+  have hin {x y : Site C.size} (hx : x ∈ ℓ.treatedBox P X) (hxy : Blocks.dinf x y ≤ C.L ^ n) :
+      y ∈ (C.pi n ℓ.ord_le).unionSites X := by
+    by_contra hy
+    have := hX.distGE_treatedBox_compl x hx y (mem_compl.2 hy)
+    have h1 := C.one_le_M_mul_R_mul_pow n
+    generalize C.M * C.R n * C.L ^ n = A at this hle h1
+    generalize Blocks.dinf x y = d at this hxy
+    omega
+  rw [Scales.mem_bondsWithin]
+  rcases Scales.mem_bondsMeeting.1 hb with h | h
+  · exact ⟨hX.treatedBox_subset_unionSites h, hin h hd⟩
+  · exact ⟨hin h (by rw [Blocks.dinf_comm]; exact hd), hX.treatedBox_subset_unionSites h⟩
+
+/-- **Distinct small and old components are disjoint.** -/
+theorem disjoint_unionSites (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) :
+    Disjoint ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites Y) := by
+  have hd := Cubes.disjoint_of_mem_components hX.mem_largeComponents hY.mem_largeComponents hXY
+  exact disjoint_left.2 fun x hx hx' ↦ disjoint_left.1 hd (CubeGrid.mem_unionSites.1 hx)
+    (CubeGrid.mem_unionSites.1 hx')
+
+/-- **The bonds with an end in the box of a second component `Y` are not bonds in `X`.** -/
+theorem disjoint_treatedBoxBonds_bondsWithin (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y)
+    (hXY : X ≠ Y) :
+    Disjoint (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P Y))
+      (C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) := by
+  refine disjoint_left.2 fun b hbY hbX ↦ ?_
+  have hb := Scales.mem_bondsWithin.1 (hY.treatedBoxBonds_subset_bondsWithin hbY)
+  exact disjoint_left.1 (hX.disjoint_unionSites hY hXY) (Scales.mem_bondsWithin.1 hbX).1 hb.1
+
+/-- **The boxes of distinct small and old components have no bond in common.** -/
+theorem disjoint_treatedBoxBonds (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) :
+    Disjoint (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P X))
+      (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P Y)) :=
+  (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY).symm.mono_left
+    hX.treatedBoxBonds_subset_bondsWithin
+
+/-- **The minimiser with free data of a small and old component reads the field in the component
+only** (`CubeTestParams.isFreeLocal`): the component is a union of cubes of `𝗋_n`, hence of cells
+of `T^{(n)}`. -/
+theorem isFreeLocal {G : GaugeGroup N} [CompactSpace G.carrier] (hX : ℓ.IsSmallOld P X)
+    (Q : CubeTestParams C G) (𝔱 : TransportRule G C.toScales) :
+    Q.IsFreeLocal 𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) :=
+  Q.isFreeLocal 𝔱 n ℓ.ord_le _ (hX.isUnion_r.of_dvd (C.cells_side_dvd_r _))
+
+end Label.IsSmallOld
+
+/-! ### The weight and the measures of the box read the field in `X` only -/
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
+  {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers C G}
+  {R : SignedPerm (Fin 4)} {s : ℝ}
+
+section Weight
+
+variable (hX : ℓ.IsSmallOld P.toOperationParams X)
+  (hloc : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+include hX hloc
+
+/-- **The weight `w^r_X` reads the field on the bonds in `X` only** (Core, `def:box-weight`(i),
+(ii)), where `U_{n,X}` does (`CubeTestParams.IsFreeLocal`). -/
+theorem boxWeight_congr {W W' : GField G (C.cellNum n)}
+    (h : EqOnBondsIn (n := C.cellNum n)
+      ((C.cells n ℓ.ord_le).pointsIn ((C.pi n ℓ.ord_le).unionSites X)) W W') :
+    ℓ.boxWeight P X 𝔫 R s W = ℓ.boxWeight P X 𝔫 R s W' := by
+  classical
+  have hΛ := hX.treatedBoxBonds_subset_bondsWithin
+  have hbond : ∀ b ∈ ℓ.treatedBoxBonds P X, W b.1 b.2 = W' b.1 b.2 ∧
+      ℓ.boxBackgroundAt P X 𝔫 R s W b.1 b.2 = ℓ.boxBackgroundAt P X 𝔫 R s W' b.1 b.2 :=
+    fun b hb ↦ ⟨Scales.apply_eq_of_eqOnBondsIn h (hΛ hb), hloc.boxBackground_congr hΛ h hb⟩
+  have hdev : ∀ b ∈ ℓ.treatedBoxBonds P X, bondDeviation W (ℓ.boxBackgroundAt P X 𝔫 R s W) b =
+      bondDeviation W' (ℓ.boxBackgroundAt P X 𝔫 R s W') b := fun b hb ↦ by
+    rw [bondDeviation, bondDeviation, (hbond b hb).1, (hbond b hb).2]
+  have hdef : ℓ.IsBoxWeightDefined P X 𝔫 R s W ↔ ℓ.IsBoxWeightDefined P X 𝔫 R s W' := by
+    rw [IsBoxWeightDefined, IsBoxWeightDefined, hloc.isFreeDefined_congr h]
+    exact and_congr_left' (forall₂_congr fun b hb ↦ by rw [hdev b hb])
+  have hcut : ℓ.boxWeightCutoff P X 𝔫 R s W = ℓ.boxWeightCutoff P X 𝔫 R s W' :=
+    prod_congr rfl fun b hb ↦ by rw [bondLog, bondLog, (hbond b hb).1, (hbond b hb).2]
+  have hact : ℓ.boxWeightAction X 𝔫 W = ℓ.boxWeightAction X 𝔫 W' := by
+    rw [boxWeightAction, boxWeightAction, hloc.freeMinimiser_congr h]
+  by_cases hW : ℓ.IsBoxWeightDefined P X 𝔫 R s W
+  · rw [boxWeight_of_isBoxWeightDefined hW, boxWeight_of_isBoxWeightDefined (hdef.1 hW), hcut,
+      hact]
+  · rw [boxWeight_of_not_isBoxWeightDefined hW,
+      boxWeight_of_not_isBoxWeightDefined (hdef.not.1 hW)]
+
+variable {V V' : GField G (C.cellNum n)}
+  (hV : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.treatedBox P.toOperationParams X), V b.1 b.2 = V' b.1 b.2)
+include hV
+
+omit [CompactSpace G.carrier] hX hloc in
+/-- The fields glued from the values `v` on the bonds of the box and from two outer fields which
+agree on the bonds of `X` with no end in `Λ_X` agree on the bonds in `X`. -/
+theorem eqOnBondsIn_glue (v : ℓ.treatedBoxBonds P X → G.carrier) :
+    EqOnBondsIn (n := C.cellNum n)
+      ((C.cells n ℓ.ord_le).pointsIn ((C.pi n ℓ.ord_le).unionSites X))
+      (GField.glue _ v V) (GField.glue _ v V') := fun b hb ↦ by
+  by_cases hbB : (b.1, b.2) ∈ ℓ.treatedBoxBonds P X
+  · rw [GField.glue_of_mem hbB, GField.glue_of_mem hbB]
+  · rw [GField.glue_of_notMem hbB, GField.glue_of_notMem hbB]
+    exact hV b (Scales.mem_outerBonds.2 ⟨Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb, hbB⟩)
+
+/-- **`w^r_X · boxHaar` reads the outer field on the bonds of `X` with no end in `Λ_X` only.** -/
+theorem boxWeightedHaar_congr :
+    ℓ.boxWeightedHaar P X 𝔫 R s V = ℓ.boxWeightedHaar P X 𝔫 R s V' := by
+  simp only [boxWeightedHaar, boxWeight_congr hX hloc (eqOnBondsIn_glue hV _)]
+
+/-- **`𝒩^r_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only.** -/
+theorem boxNormaliser_congr :
+    ℓ.boxNormaliser P X 𝔫 R s V = ℓ.boxNormaliser P X 𝔫 R s V' := by
+  rw [boxNormaliser, boxWeightedHaar_congr hX hloc hV, boxNormaliser]
+
+/-- **`ν^r_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only** (Core,
+`def:box-weight`(ii)). -/
+theorem boxMeasureAt_congr :
+    ℓ.boxMeasureAt P X 𝔫 R s V = ℓ.boxMeasureAt P X 𝔫 R s V' := by
+  rw [boxMeasureAt, boxWeightedHaar_congr hX hloc hV, boxNormaliser_congr hX hloc hV,
+    boxMeasureAt]
+
+end Weight
+
+section Mean
+
+variable (hX : ℓ.IsSmallOld P.toOperationParams X)
+  (hloc : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+  {V V' : GField G (C.cellNum n)}
+  (hV : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.treatedBox P.toOperationParams X), V b.1 b.2 = V' b.1 b.2)
+include hX hloc hV
+
+/-- **`ν_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only** (Core,
+`def:box-weight`(ii), (iii)). -/
+theorem boxMean_congr : ℓ.boxMean P X 𝔫 s V = ℓ.boxMean P X 𝔫 s V' := by
+  simp only [boxMean, boxMeasureAt_congr hX hloc hV]
+
+/-- **`ν̄_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only** (Core,
+`def:box-weight`(iii)). -/
+theorem boxMeanGauge_congr : ℓ.boxMeanGauge P X 𝔫 s V = ℓ.boxMeanGauge P X 𝔫 s V' := by
+  rw [boxMeanGauge, boxMean_congr hX hloc hV, boxMeanGauge]
+
+/-- The kernel `ν_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only. -/
+theorem boxMeanKernel_congr : ℓ.boxMeanKernel P X 𝔫 s V = ℓ.boxMeanKernel P X 𝔫 s V' :=
+  Kernel.ofFun_apply_congr (boxMean_congr hX hloc hV)
+
+/-- The kernel `ν̄_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only. -/
+theorem boxMeanGaugeKernel_congr :
+    ℓ.boxMeanGaugeKernel P X 𝔫 s V = ℓ.boxMeanGaugeKernel P X 𝔫 s V' :=
+  Kernel.ofFun_apply_congr (boxMeanGauge_congr hX hloc hV)
+
+end Mean
+
+/-! ### The kernels of the box -/
+
+variable (ℓ P X 𝔫 s) in
+/-- **The kernels of the box**: `ν̄_X` (`true`, the kernel of `𝐑̄'_X`) and `ν_X` (`false`, the
+kernel of `𝐑'_X`). -/
+def boxKernel (b : Bool) : Kernel (GField G (C.cellNum n)) (ℓ.treatedBoxBonds P X → G.carrier) :=
+  bif b then ℓ.boxMeanGaugeKernel P X 𝔫 s else ℓ.boxMeanKernel P X 𝔫 s
+
+@[simp]
+theorem boxKernel_true : ℓ.boxKernel P X 𝔫 s true = ℓ.boxMeanGaugeKernel P X 𝔫 s :=
+  rfl
+
+@[simp]
+theorem boxKernel_false : ℓ.boxKernel P X 𝔫 s false = ℓ.boxMeanKernel P X 𝔫 s :=
+  rfl
+
+instance (b : Bool) : IsFiniteKernel (ℓ.boxKernel P X 𝔫 s b) := by
+  cases b
+  · exact inferInstanceAs (IsFiniteKernel (ℓ.boxMeanKernel P X 𝔫 s))
+  · exact inferInstanceAs (IsFiniteKernel (ℓ.boxMeanGaugeKernel P X 𝔫 s))
+
+/-- **The kernels of the box do not read the field on bonds outside `X`**: a field glued on a set
+of bonds disjoint from the bonds in `X` has the same `ν_X` and `ν̄_X`. -/
+theorem boxKernel_glue_of_disjoint (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hloc : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+    {B : Finset (Fin 4 × Site (C.cellNum n))}
+    (hB : Disjoint B (C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))) (b : Bool)
+    (v : B → G.carrier) (V : GField G (C.cellNum n)) :
+    ℓ.boxKernel P X 𝔫 s b (GField.glue B v V) = ℓ.boxKernel P X 𝔫 s b V := by
+  have hV : ∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), GField.glue B v V c.1 c.2 = V c.1 c.2 := fun _ hc ↦
+    GField.glue_of_notMem (disjoint_right.1 hB (Scales.mem_outerBonds.1 hc).1)
+  cases b
+  · exact boxMeanKernel_congr hX hloc hV
+  · exact boxMeanGaugeKernel_congr hX hloc hV
+
+/-! ### The operations of different components commute -/
+
+/-- `𝐑'_X` is the resampling with the kernel `ν_X`. -/
+theorem rPrime_eq_resample (τ : Measure (GField G (C.cellNum n))) :
+    ℓ.rPrime P X 𝔫 s τ = GField.resample _ (ℓ.boxKernel P X 𝔫 s false) τ := by
+  rw [boxKernel_false, boxMeanKernel, GField.resample_ofFun, rPrime]
+
+/-- `𝐑̄'_X` is the resampling with the kernel `ν̄_X`. -/
+theorem rPrimeGauge_eq_resample (τ : Measure (GField G (C.cellNum n))) :
+    ℓ.rPrimeGauge P X 𝔫 s τ = GField.resample _ (ℓ.boxKernel P X 𝔫 s true) τ := by
+  rw [boxKernel_true, boxMeanGaugeKernel, GField.resample_ofFun, rPrimeGauge]
+
+section Comm
+
+variable {Y : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X)
+  (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y)
+  (hlocX : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+  (hlocY : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y))
+  (τ : Measure (GField G (C.cellNum n)))
+include hX hY hXY hlocX hlocY
+
+/-- **The resamplings of the boxes of two distinct small and old components commute** (Core, the
+remark after `def:r-operation`), with the kernel `ν̄` or `ν` at each box: the boxes have no bond in
+common, and the kernel of each box does not read the field on the other
+(`boxKernel_glue_of_disjoint`). -/
+theorem resample_boxKernel_comm (b b' : Bool) :
+    GField.resample _ (ℓ.boxKernel P X 𝔫 s b) (GField.resample _ (ℓ.boxKernel P Y 𝔫 s b') τ) =
+      GField.resample _ (ℓ.boxKernel P Y 𝔫 s b') (GField.resample _ (ℓ.boxKernel P X 𝔫 s b) τ) :=
+  GField.resample_comm _ _ (hX.disjoint_treatedBoxBonds hY hXY)
+    (boxKernel_glue_of_disjoint hX hlocX (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) b)
+    (boxKernel_glue_of_disjoint hY hlocY (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm) b')
+    τ
+
+/-- **`𝐑'_X` and `𝐑'_Y` commute** for distinct small and old components `X`, `Y` (Core, the
+remark after `def:r-operation`). -/
+theorem rPrime_comm :
+    ℓ.rPrime P X 𝔫 s (ℓ.rPrime P Y 𝔫 s τ) = ℓ.rPrime P Y 𝔫 s (ℓ.rPrime P X 𝔫 s τ) := by
+  simpa only [rPrime_eq_resample] using resample_boxKernel_comm hX hY hXY hlocX hlocY τ false false
+
+/-- **`𝐑̄'_X` and `𝐑̄'_Y` commute** for distinct small and old components `X`, `Y`. -/
+theorem rPrimeGauge_comm :
+    ℓ.rPrimeGauge P X 𝔫 s (ℓ.rPrimeGauge P Y 𝔫 s τ) =
+      ℓ.rPrimeGauge P Y 𝔫 s (ℓ.rPrimeGauge P X 𝔫 s τ) := by
+  simpa only [rPrimeGauge_eq_resample] using
+    resample_boxKernel_comm hX hY hXY hlocX hlocY τ true true
+
+/-- **`𝐑̄'_X` and `𝐑'_Y` commute** for distinct small and old components `X`, `Y`. -/
+theorem rPrimeGauge_rPrime_comm :
+    ℓ.rPrimeGauge P X 𝔫 s (ℓ.rPrime P Y 𝔫 s τ) = ℓ.rPrime P Y 𝔫 s (ℓ.rPrimeGauge P X 𝔫 s τ) := by
+  simpa only [rPrime_eq_resample, rPrimeGauge_eq_resample] using
+    resample_boxKernel_comm hX hY hXY hlocX hlocY τ true false
+
+end Comm
+
+end Label
+
+end WilsonLoop
+
+end CoreLean
