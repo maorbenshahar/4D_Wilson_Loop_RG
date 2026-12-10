@@ -174,6 +174,7 @@ import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
 import CoreLean.WilsonLoop.Core.RComponent
+import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.RealNearTrivial
 import CoreLean.WilsonLoop.Core.RealUnitAverage
@@ -479,6 +480,7 @@ import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Lattice.PlaqIn
 import CoreLean.WilsonLoop.Lattice.Resample
 import CoreLean.WilsonLoop.Lattice.ResampleComm
+import CoreLean.WilsonLoop.Lattice.ResampleDensity
 import CoreLean.WilsonLoop.Lattice.RootedForest
 import CoreLean.WilsonLoop.Lattice.ShellTree
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
