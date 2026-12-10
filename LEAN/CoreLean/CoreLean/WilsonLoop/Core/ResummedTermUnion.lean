@@ -63,7 +63,7 @@ variable {T ι 𝔊 Q : Type*} [DecidableEq Q] (K : FluctuationGeometry T ι �
 `Z₀ⁱ`"): `Z₁` and `Z₂` are disjoint, and every domain and every bond whose cubes lie in
 `Z₁ ∪ Z₂` has them in `Z₁` or in `Z₂`.  For the Core's grids, unions of cubes whose centres
 `Z'₁`, `Z'₂` lie in unions of cubes of the coarser grid which share no cube and no wall are
-separated (`FluctuationGeometry.IsConnected.isSeparated`, `Core/ActivityFactorisation.lean`). -/
+separated (`FluctuationGeometry.IsConnected.isSeparated`, `Core/ActivityPairUnion.lean`). -/
 structure IsSeparated (Z₁ Z₂ : Finset Q) : Prop where
   /-- The two parts have no cube in common. -/
   disjoint : Disjoint Z₁ Z₂

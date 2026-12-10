@@ -74,7 +74,7 @@ and `S₂` the restrictions of a field on all the bonds,
   `X(ω)` of the terms in `Cⁱ`, which are disjoint for different `i`").
 
 The statement is used for `S = S₁ ∪ S₂` with `S₁`, `S₂` disjoint; for the operators of the
-activities it is the conclusion of `IsComponentSplit` (`Core/ActivityFactorisation.lean`). -/
+activities it is the conclusion of `IsClassLocal` (`Core/ActivityFactorisation.lean`). -/
 structure IsDirectSum (O O₁ O₂ : ConditioningOperators T W) (c : FibrePairing F W)
     (S S₁ S₂ : Finset T) : Prop where
   /-- `Q` is the direct sum of `Q₁` and `Q₂`. -/
