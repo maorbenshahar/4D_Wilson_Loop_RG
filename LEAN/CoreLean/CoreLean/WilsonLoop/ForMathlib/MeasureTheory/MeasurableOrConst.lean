@@ -24,6 +24,9 @@ Bochner integral for an integrable function and as `0` otherwise.
 * `measurable_measurableOrConst`: `measurableOrConst f b` is measurable.
 * `measurableOrConst_of_measurable`: it is `f` if `f` is measurable.
 * `measurableOrConst_of_not_measurable`: it is the constant map `b` otherwise.
+* `measurableOrConst_mem`: its values lie in a set which contains the values of `f` and `b`.
+* `measurableOrConst_apply_eq_of_comp`: it is invariant under a map `φ` under which `f` is, with
+  no measurability of `φ`.
 -/
 
 variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
@@ -57,3 +60,22 @@ theorem measurable_measurableOrConst (f : α → β) (b : β) : Measurable (meas
 theorem measurableOrConst_eq_self_iff {f : α → β} {b : β} :
     measurableOrConst f b = f ↔ Measurable f :=
   ⟨fun h ↦ h ▸ measurable_measurableOrConst f b, fun hf ↦ measurableOrConst_of_measurable hf b⟩
+
+/-- **The values of `measurableOrConst f b` lie in a set `s`** which contains the values of `f`
+and `b`. -/
+theorem measurableOrConst_mem {f : α → β} {b : β} {s : Set β} (hf : ∀ x, f x ∈ s) (hb : b ∈ s)
+    (x : α) : measurableOrConst f b x ∈ s := by
+  by_cases h : Measurable f
+  · rw [measurableOrConst_of_measurable h]
+    exact hf x
+  · rw [measurableOrConst_of_not_measurable h]
+    exact hb
+
+/-- **`measurableOrConst f b` is invariant under a map `φ` under which `f` is invariant**, with no
+measurability hypothesis on `f` or `φ`. -/
+theorem measurableOrConst_apply_eq_of_comp {f : α → β} {b : β} {φ : α → α}
+    (h : ∀ x, f (φ x) = f x) (x : α) :
+    measurableOrConst f b (φ x) = measurableOrConst f b x := by
+  by_cases hf : Measurable f
+  · simp only [measurableOrConst_of_measurable hf, h]
+  · simp only [measurableOrConst_of_not_measurable hf]
