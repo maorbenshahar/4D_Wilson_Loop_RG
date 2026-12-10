@@ -4,13 +4,14 @@ import CoreLean.WilsonLoop.Proof.Construction
 # Theorem 1.5 of [WL] (Uniform Bound and Limit)
 
 The headline is `CoreLean.WilsonLoop.boundAndLimit`: for a compact connected group `G ⊂ U(N)`
-with simple Lie algebra, every `Λ_* ≥ 2`, and every odd blocking factor `L ≥ L₀(Λ_*)` with the
-explicit `L₀` of [WL] `eq:blocking-factor-condition` (`blockingThreshold`), there is an RG
-construction for which [WL] Theorem 1.5 (`BoundAndLimit`) and the Nonvanishing proposition
-(`Nonvanishing`) hold.  In it the constants of the window of the bare coupling are those of
-[WL] `thm:coupling-flow`, `b = 2 c ln L - δ'` and `b' = 2 c ln L + δ'` with the one-loop
-coefficient `c = 11 κ / (48 π²)` of `G` (`CoreLean.GaugeGroup.oneLoopCoefficient`), and the
-running couplings and the step coefficients depend neither on the torus nor on the loops.
+(`[CompactSpace G.carrier]`, `[ConnectedSpace G.carrier]`) with simple Lie algebra, every
+`Λ_* ≥ 2`, and every odd blocking factor `L ≥ L₀(Λ_*)` with the explicit `L₀` of [WL]
+`eq:blocking-factor-condition` (`blockingThreshold`), there is an RG construction for which [WL]
+Theorem 1.5 (`BoundAndLimit`) and the Nonvanishing proposition (`Nonvanishing`) hold.  In it the
+constants of the window of the bare coupling are those of [WL] `thm:coupling-flow`,
+`b = 2 c ln L - δ'` and `b' = 2 c ln L + δ'` with the one-loop coefficient `c = 11 κ / (48 π²)`
+of `G` (`CoreLean.GaugeGroup.oneLoopCoefficient`), and the running couplings and the step
+coefficients depend neither on the torus nor on the loops.
 `CoreLean.WilsonLoop.existentialBoundAndLimit` derives the construction-free form
 `ExistentialBoundAndLimit`.
 
@@ -37,13 +38,13 @@ variable (G : GaugeGroup N) [CompactSpace G.carrier]
 for the same construction.  For every `Λ_* ≥ 2` and every odd blocking factor
 `L ≥ L₀(Λ_*) = max(2^52, 4 Λ_*² L₀^×)` ([WL] `eq:blocking-factor-condition`) there is an RG
 construction whose window is that of [WL] `thm:coupling-flow` for the one-loop coefficient of `G`
-and for which the bound, the limit, and the nonvanishing hold. -/
-theorem boundAndLimit
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : G.IsSimple)
+and for which the bound, the limit, and the nonvanishing hold.  The group is compact and connected
+([WL] `sec:lattice-theory`, the Core's `sec:group`), as the typeclasses `[CompactSpace G.carrier]`
+and `[ConnectedSpace G.carrier]`. -/
+theorem boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     ∃ rg : RGConstruction G L, BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar := by
-  have := G.connectedSpace_iff_isConnected.2 hconn
   obtain ⟨rg, hflow, hbound, hcomp, hn⟩ :=
     exists_rgConstruction G hsimple Λstar L hΛ hOdd hL
   exact ⟨rg, RGConstruction.boundAndLimit_of hflow hbound hcomp, hn⟩
@@ -57,11 +58,10 @@ private theorem MainBound.later {W : ℕ → ℂ} {J₀ J₁ : ℕ} {B : ℝ}
 /-- **The construction-free form of Theorem 1.5 and of the Nonvanishing proposition of [WL]**
 (`ExistentialBoundAndLimit`), from `boundAndLimit`, with the later of the two starting cutoffs
 for each ensemble. -/
-theorem existentialBoundAndLimit
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : G.IsSimple) :
+theorem existentialBoundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ExistentialBoundAndLimit G := by
   intro Λstar L _ hΛ hOdd hL
-  obtain ⟨rg, ⟨hrate, hb⟩, hn⟩ := boundAndLimit G hconn hsimple Λstar L hΛ hOdd hL
+  obtain ⟨rg, ⟨hrate, hb⟩, hn⟩ := boundAndLimit G hsimple Λstar L hΛ hOdd hL
   refine ⟨rg.constants, hrate, rg.bareCoupling, rg.stoppingIndex, fun gbar K ↦ rg.stepMass K gbar,
     fun gbar K ↦ rg.stepCorner K gbar, fun gbar hg hg' ↦
       ⟨(hb gbar hg hg').2.1, fun q ↦ rg.level_le_stoppingIndex gbar q hg hg'⟩, fun mT ↦ ?_⟩

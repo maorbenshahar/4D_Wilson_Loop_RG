@@ -273,8 +273,9 @@ theorem isPathConnected_specialUnitary :
 instance pathConnectedSpace_specialUnitary : PathConnectedSpace (specialUnitary N).carrier :=
   isPathConnected_iff_pathConnectedSpace.1 isPathConnected_specialUnitary
 
-/-- **`SU(N)` is connected** ([WL] `sec:lattice-theory`), in the form of the hypothesis of
-`CoreLean.WilsonLoop.boundAndLimit`. -/
+/-- **`SU(N)` is connected** ([WL] `sec:lattice-theory`): the set form of the instance
+`pathConnectedSpace_specialUnitary`, for upstream's lemmas that take
+`hconn : IsConnected (G.carrier : Set GLN)`. -/
 theorem isConnected_specialUnitary :
     IsConnected ((specialUnitary N).carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ) :=
   isPathConnected_specialUnitary.isConnected

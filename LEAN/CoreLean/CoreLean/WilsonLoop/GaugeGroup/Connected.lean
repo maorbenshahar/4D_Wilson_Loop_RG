@@ -51,7 +51,7 @@ realisation; compactness is the typeclass
   wrapper below does.
 * **Convention.**  A statement that uses connectedness takes `[ConnectedSpace G.carrier]` and
   reaches upstream's lemmas through `CoreLean.GaugeGroup.isConnected_carrier`; the explicit
-  `hconn` remains only in upstream's files and in the main theorem.
+  `hconn` remains only in upstream's files.
 
 ## References
 
