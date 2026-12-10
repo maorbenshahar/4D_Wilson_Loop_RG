@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MinimiserLocality
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Lattice.ResampleComm
 
@@ -16,8 +17,10 @@ background `V^r_Λ`, a critical point of `V ↦ A_X(U_{n,X}(V))` among the small
 through the values on the bonds with an end in `Λ_X`.  The Core defines `U_{n,Z}(V_n)` for a field
 `V_n` on the bonds of `T^{(n)}` in `Z` (`sec:free-data`); the Lean minimiser is a function of the
 whole field, and that it reads the field in `Z` only is the named property
-`CubeTestParams.IsFreeLocal`.  From it, `V^r_Λ` on the bonds of the box reads the field in `Z` only
-(`CubeTestParams.IsFreeLocal.boxBackground_congr`), and so do `w^r_X`, `ν^r_X`, `ν_X` and `ν̄_X`.
+`CubeTestParams.IsFreeLocal`, proved on every union `Z` of cells of `T^{(n)}`
+(`CubeTestParams.isFreeLocal`).  From it, `V^r_Λ` on the bonds of the box reads the field in `Z`
+only (`CubeTestParams.IsFreeLocal.boxBackground_congr`), and so do `w^r_X`, `ν^r_X`, `ν_X` and
+`ν̄_X`.
 
 ## Main definitions
 
@@ -27,8 +30,8 @@ whole field, and that it reads the field in `Z` only is the named property
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CubeTestParams.isFreeLocal` (sorried): `IsFreeLocal` on every union `Z` of
-  cells of `T^{(n)}`; `Label.IsSmallOld.isFreeLocal`: in particular on a small and old component.
+* `CoreLean.WilsonLoop.CubeTestParams.isFreeLocal`: `IsFreeLocal` on every union `Z` of cells of
+  `T^{(n)}`; `Label.IsSmallOld.isFreeLocal`: in particular on a small and old component.
 * `CubeTestParams.IsFreeLocal.boxBackground_congr`: `V^r_Λ` on the bonds with an end in `Λ` reads
   the field on the bonds in `Z` only, for a box `Λ` whose bonds lie in `Z`.
 * `Label.boxWeight_congr`: `w^r_X` reads the field on the bonds in `X` only.
@@ -48,11 +51,11 @@ whole field, and that it reads the field in `Z` only is the named property
 
 ## Implementation notes
 
-* **What is owed.**  `CubeTestParams.isFreeLocal` is sorried.  The data, the constraints and the
-  axial gauge on `Z` read the field in `Z` only by existing lemmas (`fieldAverage_apply_congr`,
-  `ContainsLayerBlocks.fieldsWithData_congr`, `DomainSeq.isAxialGauge_iff` with
-  `TransportRule.transport_congr`); the regularity needs a form of `isRegularData_congr`
-  restricted to the plaquettes with corners in `Z`.
+* **The locality of `U_{n,Z}`.**  `CubeTestParams.isFreeLocal` is the locality of the minimiser
+  in the axial gauge on a union of cells (`Data.EqOnBondsUpTo.axialMinimiser_eq`,
+  `Core/MinimiserLocality.lean`) for the data of a cube (`EqOnBondsIn.eqOnBondsUpTo_cubeData`): the
+  regularity, the constraints and the axial gauge on `Z` read the data up to the order `n` on the
+  bonds in `Z` only.  No uniqueness of the minimiser is used.
 * The agreement of two fields on the bonds in `Z` is `EqOnBondsIn` of the points of `T^{(n)}` in
   `Z`, the bonds `Scales.bondsWithin` (`Scales.bondsWithin_eq_bondsIn`).
 
@@ -137,7 +140,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeT
 /-- **`U_{n,Z}` reads the field on the bonds of `T^{(n)}` in `Z` only** (Core, `sec:free-data`:
 `U_{n,Z}(V_n)` is defined for "a gauge field `V_n` on the bonds of `T^{(n)}` in `Z`"): two fields
 which agree on these bonds have the same minimiser with free data, and it is defined at both or at
-neither.  It holds on every union of cells of `T^{(n)}` (`isFreeLocal`, owed). -/
+neither.  It holds on every union of cells of `T^{(n)}` (`isFreeLocal`). -/
 structure IsFreeLocal : Prop where
   /-- The domain of `U_{n,Z}` reads the field on the bonds in `Z` only. -/
   isFreeDefined_congr : ∀ ⦃V V' : GField G (C.cellNum n)⦄,
@@ -149,15 +152,17 @@ structure IsFreeLocal : Prop where
       P.freeMinimiser 𝔱 n hn Z V = P.freeMinimiser 𝔱 n hn Z V'
 
 /-- **`U_{n,Z}` reads the field on the bonds of `T^{(n)}` in `Z` only** (Core, `sec:free-data`,
-where this is the definition), for every union `Z` of cells of `T^{(n)}`.  Owed (the next PR):
-the data `M^i(Q^{s*}_n V_n)` at the bonds of the layers in `Z` read `V_n` on the bonds in `Z` only
-(`fieldAverage_apply_congr`, the definition of `straightExt`); the constraints read the data there
-only (`DomainSeq.ContainsLayerBlocks.fieldsWithData_congr`); the axial gauge on `Z` does not depend
-on the continuation of a field off `Z` (ledger #120); these follow from existing lemmas.  The
-regularity needs a form of `isRegularData_congr` restricted to the plaquettes with corners in `Z`:
-the existing one asks for agreement at all the plaquettes of the layers. -/
+where this is the definition), for every union `Z` of cells of `T^{(n)}`: the data
+`M^i(Q^{s*}_n V_n)` agree up to the order `n` on the bonds in `Z`
+(`EqOnBondsIn.eqOnBondsUpTo_cubeData`), and the minimal sequence of `Z` of the order `n` has
+`Ω₁ ⊆ Z` and `Ω_{n+1} = ∅`, so the minimiser in the axial gauge on `Z` and its domain read them
+there only (`Data.EqOnBondsUpTo.axialMinimiser_eq`). -/
 theorem isFreeLocal (hZ : (C.cells n hn).IsUnion Z) : P.IsFreeLocal 𝔱 n hn Z := by
-  sorry
+  have hΩ1 : (P.freeSeq n hn Z).Ω 1 ⊆ Z := minimalSeq_Ω_one_subset
+  have hΩ : (P.freeSeq n hn Z).Ω (n + 1) = ∅ := by
+    rw [minimalSeq_Ω, minimalΩ_of_lt n.lt_succ_self]
+  exact ⟨fun _ _ h ↦ (h.eqOnBondsUpTo_cubeData P.hr hZ).isAxialMinimiserDefined_iff hn hZ hΩ1 hΩ,
+    fun _ _ h ↦ (h.eqOnBondsUpTo_cubeData P.hr hZ).axialMinimiser_eq hn hZ hΩ1 hΩ⟩
 
 variable {P 𝔱 n hn Z}
 

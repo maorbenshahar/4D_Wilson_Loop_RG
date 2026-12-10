@@ -276,17 +276,23 @@ theorem PlaqSmallOn.mono {Z : Finset (Site S.size)} {s s' : ℝ} {V : GField G (
     (h : S.PlaqSmallOn n hn Z s V) (hs : s ≤ s') : S.PlaqSmallOn n hn Z s' V :=
   fun p hp ↦ (h p hp).trans hs
 
+/-- The corners of a plaquette of `T^{(n)}` are points of `T^{(n)}` in `Z` if and only if, as fine
+sites, they lie in `Z`. -/
+theorem plaqCorners_subset_pointsIn_iff {Z : Finset (Site S.size)}
+    {p : Site (S.cellNum n) × Fin 4 × Fin 4} :
+    plaqCorners p.1 p.2.1 p.2.2 ⊆ (S.cells n hn).pointsIn Z ↔
+      DomainSeq.plaqCornerSites n hn p ⊆ Z := by
+  simp only [DomainSeq.plaqCornerSites, Finset.insert_subset_iff, Finset.singleton_subset_iff]
+  exact plaqCorners_subset_iff.trans (and_congr CubeGrid.mem_pointsIn
+    (and_congr CubeGrid.mem_pointsIn (and_congr CubeGrid.mem_pointsIn CubeGrid.mem_pointsIn)))
+
 /-- The plaquettes of `T^{(n)}` in `Z` are those whose corners, as fine sites, lie in `Z`. -/
 theorem plaqSmallOn_iff {Z : Finset (Site S.size)} {s : ℝ} {V : GField G (S.cellNum n)} :
     S.PlaqSmallOn n hn Z s V ↔ ∀ p : Site (S.cellNum n) × Fin 4 × Fin 4, p.2.1 < p.2.2 →
       DomainSeq.plaqCornerSites n hn p ⊆ Z → (plaqDev V p : ℝ) ≤ s := by
   refine forall_congr' fun p ↦ ?_
-  have : plaqCorners p.1 p.2.1 p.2.2 ⊆ (S.cells n hn).pointsIn Z ↔
-      DomainSeq.plaqCornerSites n hn p ⊆ Z := by
-    simp only [plaqCorners, DomainSeq.plaqCornerSites, Finset.insert_subset_iff,
-      Finset.singleton_subset_iff, CubeGrid.mem_pointsIn]
-    exact Iff.rfl
-  rw [mem_plaquettesIn, and_imp, this]
+  rw [mem_plaquettesIn, and_imp]
+  exact imp_congr_right fun _ ↦ imp_congr plaqCorners_subset_pointsIn_iff Iff.rfl
 
 /-! ### The gauge transformations of the points of a box -/
 

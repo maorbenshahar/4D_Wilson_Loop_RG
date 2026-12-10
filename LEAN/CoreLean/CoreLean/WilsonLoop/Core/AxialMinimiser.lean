@@ -164,8 +164,9 @@ variable [CompactSpace G.carrier] {r : ℝ} (D W) (𝔱 : TransportRule G S)
 
 /-- A field on `W` is **in the axial gauge** (Core, `def:axial-gauge`, on a support by
 `thm:support`) if its continuation by the datum `V₀` is.  The Core's notion is intrinsic to `W`;
-the two agree once the continuation is shown not to matter, which needs the locality of the
-averages `fieldAverage` (not yet proved; the transports are local by `transport_congr`). -/
+the two agree, because on every `W ⊇ Ω₁` the axial gauge of the continuation does not depend on
+the continuation (`DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset`, `Core/MinimiserLocality.lean`),
+and every support contains `Ω₁` (`DomainSeq.Support.Ω_one_subset`). -/
 def IsAxialGaugeOn (V : Data G S) (U : SupportField G W) : Prop :=
   D.IsAxialGauge 𝔱 hr (U.extend V.background)
 
