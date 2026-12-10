@@ -5,23 +5,23 @@ import CoreLean.WilsonLoop.Core.MinimiserLocality
 # The plaquette test of a cube reads the field on `□^{∼4}` only
 
 The plaquette test `f_□(V_j)` of a cube `□` of `𝗌_j` (Core,
-`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:cube-minimiser`(ii), `CoreLean.WilsonLoop.cubeTest`)
+`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:cube-minimiser`(ii), `cubeTest`)
 is a function of the field `V_j` of `T^{(j)}` which reads it only on the bonds of `T^{(j)}` within
 `□^{∼4}` (Core, `lem:box-tests`: "the factor `χ̄(f_□(V_n)/ε_n)` depends on `V_n` only through its
 restriction to `□^{∼4}`").  The test reads `V_j` through three things, each local:
 
 * the regularity of the data `V_□ = M^i(Q^{s*}_j V_j)` on `□^{∼4}`, and the constraints
   `𝔙_W(V_□)`, which read the data up to the order `j` on the bonds in `□^{∼4}` only
-  (`CoreLean.WilsonLoop.Data.EqOnBondsUpTo.isRegularData_iff`,
-  `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.fieldsWithData_congr`), the data of a cube
-  reading `V_j` on `□^{∼4}` only (`CoreLean.WilsonLoop.EqOnBondsIn.eqOnBondsUpTo_cubeData`);
-* the domain `𝒪_W` of the averages read (`CoreLean.WilsonLoop.avgDomainOn`), which on a support
+  (`Data.EqOnBondsUpTo.isRegularData_iff`,
+  `DomainSeq.ContainsLayerBlocks.fieldsWithData_congr`), the data of a cube
+  reading `V_j` on `□^{∼4}` only (`EqOnBondsIn.eqOnBondsUpTo_cubeData`);
+* the domain `𝒪_W` of the averages read (`avgDomainOn`), which on a support
   does not depend on the data at all (`DomainSeq.ContainsLayerBlocks.avgDomainOn_eq`): the
   condition of the first branch of `eq:average` at a bond reads the field on the two blocks of the
-  bond only (`lem:average`(ii), `CoreLean.Config.avgLoopsAt_congr`), so the domain read on a union
+  bond only (`lem:average`(ii), `Config.avgLoopsAt_congr`), so the domain read on a union
   `W` of cells reads the field on the bonds in `W` only (`fineAvgDomainOn_congr`).
 
-Hence the fibres of the graph `CoreLean.WilsonLoop.cubeGraph` over two fields which agree on
+Hence the fibres of the graph `cubeGraph` over two fields which agree on
 `□^{∼4}` are equal (`mk_mem_cubeGraph_congr`), and so are the tests (`cubeTest_congr`).  The test
 function `χ_j(X)` of `def:soft-test` reads the field on the sets `□^{∼4}` of its cubes only
 (`CubeTestParams.testProduct_congr`, `HistoryTests.regionTest_congr`), and on a set `Y^{∼-d}`,
@@ -29,28 +29,28 @@ function `χ_j(X)` of `def:soft-test` reads the field on the sets `□^{∼4}` o
 
 ## Main statements
 
-* `CoreLean.Config.avgLoopsAt_congr`: the condition `𝒪_c` of a bond reads the configuration on the
+* `Config.avgLoopsAt_congr`: the condition `𝒪_c` of a bond reads the configuration on the
   two blocks of the bond only.
-* `CoreLean.WilsonLoop.fineAvgDomainOn_congr` (`lem:average`(ii)): the domain of the averages read
+* `fineAvgDomainOn_congr` (`lem:average`(ii)): the domain of the averages read
   on a union `W` of cells of `T^{(j)}` reads the field on the bonds in `W` only.
-* `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.mem_layerAvgDomain_congr`,
-  `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.avgDomainOn_eq`: on a set which contains the
+* `DomainSeq.ContainsLayerBlocks.mem_layerAvgDomain_congr`,
+  `DomainSeq.ContainsLayerBlocks.avgDomainOn_eq`: on a set which contains the
   blocks of the bonds of its layers, `𝒪_W` reads the field on `W` only, and the fields on `W` in
   `𝒪_W` do not depend on the data.
-* `CoreLean.WilsonLoop.cubeTest_congr` (`def:cube-minimiser`(ii), `lem:box-tests`): `f_□(V_j)`
+* `cubeTest_congr` (`def:cube-minimiser`(ii), `lem:box-tests`): `f_□(V_j)`
   reads `V_j` on the bonds within `□^{∼4}` only.
-* `CoreLean.WilsonLoop.CubeTestParams.testProduct_congr`,
-  `CoreLean.WilsonLoop.HistoryTests.regionTest_congr` (`def:soft-test`): so does `χ_j(X)`, on the
+* `CubeTestParams.testProduct_congr`,
+  `HistoryTests.regionTest_congr` (`def:soft-test`): so does `χ_j(X)`, on the
   sets `□^{∼4}` of the cubes of `𝗌_j` in `X`.
-* `CoreLean.WilsonLoop.cubeSupport_subset_unionSites_of_mem_shrinkCubes`,
-  `CoreLean.WilsonLoop.HistoryTests.regionTest_shrinkSites_congr`: for a cube of `𝗌_j` in
+* `cubeSupport_subset_unionSites_of_mem_shrinkCubes`,
+  `HistoryTests.regionTest_shrinkSites_congr`: for a cube of `𝗌_j` in
   `Ω^{∼-d}`, `d ≥ 1`, `□^{∼4}` lies in `Ω`; so `χ_j(Y^{∼-d})` reads the field in `Y` only.
 
 ## Implementation notes
 
 The statements need no hypothesis on the numbers of the tests (`CubeTestParams`): in particular not
 the conditions `2L ≤ 27 M_c` and `0 ≤ a^v_0 ≤ c₂` under which the constraint set lies in `𝒪_W`
-(`CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn`), since `𝒪_W` is shown not to depend
+(`cubeConstraintSet_subset_avgDomainOn`), since `𝒪_W` is shown not to depend
 on the field at all.
 
 ## References

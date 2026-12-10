@@ -409,6 +409,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpa
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn

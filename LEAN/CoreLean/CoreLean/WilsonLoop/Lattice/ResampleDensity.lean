@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
 import CoreLean.WilsonLoop.Lattice.Resample
 
 /-!
@@ -11,10 +12,13 @@ commute (`Core/RComponentComm.lean`).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.GField.resample_zero`, `CoreLean.WilsonLoop.GField.resample_add`: the
-  resampling is additive, for every family of measures.
-* `CoreLean.WilsonLoop.GField.resample_withDensity`: `resample B κ (g τ) = g (resample B κ τ)` for
-  a measurable density `g` which does not read the field on `B`, for every measure `τ`.
+* `GField.resample_zero`, `GField.resample_add`: the resampling is additive, for every family of
+  measures.
+* `GField.ae_resampleKernel_eq_of_glue`: the resampling kernel keeps a function which does not read
+  the field on `B`.
+* `GField.resample_withDensity`: `resample B κ (g τ) = g (resample B κ τ)` for a measurable density
+  `g` which does not read the field on `B`, for every measure `τ` and every kernel `κ`
+  (`Measure.comp_withDensity_of_ae_eq`).
 
 ## References
 
@@ -53,29 +57,33 @@ theorem resample_add (μ ν : Measure (GField G m)) :
 
 end Family
 
+section Kernel
+
+variable (κ : Kernel (GField G m) (B → G.carrier)) {g : GField G m → ℝ≥0∞}
+
+/-- **The resampling kernel keeps a function which does not read the field on `B`**: the fields
+drawn from `resampleKernel B κ V` are glued from `V`, so a measurable `g` with
+`g(glue v V) = g(V)` takes the value `g(V)` at almost all of them, for every kernel `κ`. -/
+theorem ae_resampleKernel_eq_of_glue (hg : Measurable g) (hgB : ∀ v V, g (glue B v V) = g V)
+    (V : GField G m) : ∀ᵐ W ∂resampleKernel B κ V, g W = g V := by
+  by_cases hκ : IsSFiniteKernel κ
+  · rw [resampleKernel_apply, ae_map_iff (measurable_glue_left V).aemeasurable
+      (measurableSet_eq_fun hg measurable_const)]
+    exact .of_forall fun v ↦ hgB v V
+  · simp [resampleKernel, Kernel.prod_of_not_isSFiniteKernel_right _ hκ]
+
 /-- **The resampling on `B` commutes with a density which does not read the field on `B`** (Core,
-`eq:r-component`): `κ(·; V) ⊗ (g τ) = g (κ(·; V) ⊗ τ)`, for every measure `τ`, a measurable
-`g ≥ 0` with `g(glue v V) = g(V)` and an s-finite kernel `κ`.  The resampling does not move the
-field off `B`, on which `g` reads it. -/
-theorem resample_withDensity (κ : Kernel (GField G m) (B → G.carrier)) [IsSFiniteKernel κ]
-    (τ : Measure (GField G m)) {g : GField G m → ℝ≥0∞} (hg : Measurable g)
+`eq:r-component`): `κ(·; V) ⊗ (g τ) = g (κ(·; V) ⊗ τ)`, for every measure `τ`, every kernel `κ`
+and a measurable `g ≥ 0` with `g(glue v V) = g(V)`.  The resampling does not move the field off
+`B`, on which `g` reads it (`ae_resampleKernel_eq_of_glue`, `Measure.comp_withDensity_of_ae_eq`).
+-/
+theorem resample_withDensity (τ : Measure (GField G m)) (hg : Measurable g)
     (hgB : ∀ v V, g (glue B v V) = g V) :
     resample B κ (τ.withDensity g) = (resample B κ τ).withDensity g := by
-  ext s hs
-  rw [withDensity_apply _ hs, ← lintegral_indicator hs, lintegral_resample κ τ (hg.indicator hs),
-    resample_eq_comp, Measure.bind_apply hs (Kernel.aemeasurable _),
-    lintegral_withDensity_eq_lintegral_mul _ hg (Kernel.measurable_coe _ hs)]
-  refine lintegral_congr fun V ↦ ?_
-  have hsV : MeasurableSet {v | glue B v V ∈ s} := measurable_glue_left V hs
-  have e : (fun v ↦ s.indicator g (glue B v V)) =
-      fun v ↦ g V * {v | glue B v V ∈ s}.indicator 1 v := funext fun v ↦ by
-      by_cases hv : glue B v V ∈ s
-      · simp [hv, hgB, Set.indicator_of_mem, show v ∈ {v | glue B v V ∈ s} from hv]
-      · simp [hv, Set.indicator_of_notMem, show v ∉ {v | glue B v V ∈ s} from hv]
-  rw [Pi.mul_apply, e, lintegral_const_mul _ (measurable_one.indicator hsV),
-    lintegral_indicator_one hsV, resampleKernel_apply,
-    Measure.map_apply (measurable_glue_left V) hs]
-  rfl
+  rw [resample_eq_comp, resample_eq_comp, Measure.comp_withDensity_of_ae_eq _ _ hg
+    (ae_resampleKernel_eq_of_glue κ hg hgB)]
+
+end Kernel
 
 end GField
 
