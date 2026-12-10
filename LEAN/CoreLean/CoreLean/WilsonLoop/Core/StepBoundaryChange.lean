@@ -459,21 +459,13 @@ theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
 
 /-- **The hypotheses of `prop:boundary-change` on the parameters in the setting** (Core,
 `lem:step-term`: "Proposition `prop:boundary-change`, whose hypotheses on the parameters are among
-ours"): at a choice `σ`, those of the setting (`StepIdentityHyp`, `oldTestsParams`) with
-`Λ_n ⊆ W(Ω_{n+1})`, `ϑ_n ≤ c_bc`, `(L + 9) M₂ ≤ M`, `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` and
-`12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`. -/
-theorem boundaryChangeParams {B : BoundaryChangeConstants} (σ : ℓ.StepChoice hk)
-    (hΛ : ℓ.Λ n ⊆ (T.W σ.region).sites) (hϑ : H.ϑ n ≤ ENNReal.ofReal B.c_bc)
-    (hM : (C.L + 9) * C.M₂ ≤ C.M)
-    (hC₁₃ : ENNReal.ofReal (B.C₁₃ * B.fieldBound O C (n + 1) T.ε) ≤ H.ϑ n)
-    (h₁₂ : ENNReal.ofReal (12 * (O.tailBound C (n + 1) * T.ε)) ≤ H.ϑ n) :
+ours"): at a choice `σ`, those of the setting (`StepIdentityHyp`, `oldTestsParams`) with the
+hypotheses of the proposition on the numbers (`BoundaryChangeNumbers`), which read no choice, and
+`Λ_n ⊆ W(Ω_{n+1})`. -/
+theorem boundaryChangeParams {B : BoundaryChangeConstants} (hN : H.BoundaryChangeNumbers B O n T.ε)
+    (σ : ℓ.StepChoice hk) (hΛ : ℓ.Λ n ⊆ (T.W σ.region).sites) :
     H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈ :=
-  { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ with
-    Λ_subset := hΛ
-    ϑ_le := hϑ
-    M_le := hM
-    C₁₃_mul_fieldBound_le := hC₁₃
-    twelve_mul_tailBound_le := h₁₂ }
+  { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with Λ_subset := hΛ }
 
 /-- **The hypotheses of `prop:boundary-change` at the step of a term** (Core, `lem:step-term`,
 "The change of variables": "Proposition `prop:boundary-change`, whose hypotheses on the parameters

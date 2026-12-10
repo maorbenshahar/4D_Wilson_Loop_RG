@@ -25,8 +25,10 @@ and consequently the identity `eq:boundary-change-identity` holds.
   `BoundaryChangeConstants.fieldBound`: `C₁₃ ε̂ e^{-δ₂ M₂ R_j}`.
 * `CoreLean.WilsonLoop.HistoryTests.stepRadius`: the radius `(π/2) C₁₂ ε_n` of the fluctuations.
 * `CoreLean.WilsonLoop.HistoryTests.FluctuationScaleHyp`: the hypotheses on the scale of the
-  fluctuation, shared with `thm:step-identity`; `HistoryTests.BoundaryChangeParams`, which extends
-  them: the hypotheses of the proposition on the parameters, which read no field;
+  fluctuation, shared with `thm:step-identity`; `HistoryTests.BoundaryChangeNumbers`: the
+  hypotheses of the proposition on the numbers, which read neither the label nor the choice;
+  `HistoryTests.BoundaryChangeParams`, which extends both: the hypotheses of the proposition on
+  the parameters, which read no field;
   `HistoryTests.BoundaryChangeHyp`, which extends those: the hypotheses of the proposition, with
   the regularity of the new data and the plaquette tests; `HistoryTests.BoundaryChangeStep.Hyp`:
   those at the data of a step (`HistoryTests.BoundaryChangeStep`, `Core/BoundaryChangeStep.lean`,
@@ -235,12 +237,30 @@ theorem fluctDomain_subset_boundaryDomain {β : Type*} {hG : G.LieInput} :
 
 end FluctuationScaleHyp
 
+/-- **The hypotheses of `prop:boundary-change` on the numbers** (Core) `c_bc`, `C₁₃` of `B`, the
+numbers `O` of `lem:old-tests`, the step to the order `n + 1` and the number `ε̂`: `ϑ_n ≤ c_bc`,
+`(L + 9) M₂ ≤ M`, `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` and `12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`.
+They read neither the label nor the choice of the step, so that a composition with
+`thm:step-identity` takes them once for all the terms of the step (with `OldTestsNumbers`, the
+pattern of the hypotheses of `lem:old-tests` on the numbers). -/
+structure BoundaryChangeNumbers (B : BoundaryChangeConstants) (O : OldTestsConstants) (n : ℕ)
+    (ε : ℝ) : Prop where
+  /-- `ϑ_n ≤ c_bc`. -/
+  ϑ_le_cbc : H.ϑ n ≤ ENNReal.ofReal B.c_bc
+  /-- `(L + 9) M₂ ≤ M`. -/
+  M_le : (C.L + 9) * C.M₂ ≤ C.M
+  /-- `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n`. -/
+  C₁₃_mul_fieldBound_le : ENNReal.ofReal (B.C₁₃ * B.fieldBound O C (n + 1) ε) ≤ H.ϑ n
+  /-- `12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`. -/
+  twelve_mul_tailBound_le : ENNReal.ofReal (12 * (O.tailBound C (n + 1) * ε)) ≤ H.ϑ n
+
 /-- **The hypotheses of `prop:boundary-change` on the parameters** (Core) for the numbers `B` and
 the numbers `O` of `lem:old-tests`, at the step of the label `ℓ` with the choice `σ`, the support
 `W` of the new sequence, the number `ε̂`, the coupling `g = g_n` and the number `a_8` of
 `thm:fluctuation-coordinates`: those on the scale of the fluctuation (`FluctuationScaleHyp`), those
-of `lem:old-tests` on the parameters with `ε̂` (`OldTestsParams`), `Λ_n ⊆ W`, `ϑ_n ≤ c_bc`,
-`(L + 9) M₂ ≤ M`, `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` and `12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`.
+of `lem:old-tests` on the parameters with `ε̂` (`OldTestsParams`), those on the numbers
+(`BoundaryChangeNumbers`: `ϑ_n ≤ c_bc`, `(L + 9) M₂ ≤ M`, `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` and
+`12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`), and `Λ_n ⊆ W`.
 None of them reads the field `V_n` or the data: the Core's `lem:step-term` asks them once for the
 parameters ("whose hypotheses on the parameters are among ours"), and they move between the
 choices with the same region (`BoundaryChangeParams.of_region_eq`). -/
@@ -248,17 +268,10 @@ structure BoundaryChangeParams (B : BoundaryChangeConstants) (O : OldTestsConsta
     (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1))
     {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
     (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε g a₈ : ℝ) : Prop
-    extends H.FluctuationScaleHyp O n g a₈, H.OldTestsParams O ℓ σ hLR W ε where
+    extends H.FluctuationScaleHyp O n g a₈, H.OldTestsParams O ℓ σ hLR W ε,
+      H.BoundaryChangeNumbers B O n ε where
   /-- The support contains `Λ_n`. -/
   Λ_subset : ℓ.Λ n ⊆ W.sites
-  /-- `ϑ_n ≤ c_bc`. -/
-  ϑ_le : H.ϑ n ≤ ENNReal.ofReal B.c_bc
-  /-- `(L + 9) M₂ ≤ M`. -/
-  M_le : (C.L + 9) * C.M₂ ≤ C.M
-  /-- `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n`. -/
-  C₁₃_mul_fieldBound_le : ENNReal.ofReal (B.C₁₃ * B.fieldBound O C (n + 1) ε) ≤ H.ϑ n
-  /-- `12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`. -/
-  twelve_mul_tailBound_le : ENNReal.ofReal (12 * (O.tailBound C (n + 1) * ε)) ≤ H.ϑ n
 
 /-- **The hypotheses of `prop:boundary-change`** (Core) for the numbers `B` and the numbers `O` of
 `lem:old-tests`, at the step of the label `ℓ` with the choice `σ`, the field `V_n`, the data `V`
@@ -291,19 +304,15 @@ theorem of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region = σ'.region)
     {W' : (ℓ.step σ' hLR).toDomainSeq.Support eM₁ heM₁ R₂} (hW : W.sites = W'.sites)
     (h : H.BoundaryChangeParams B O ℓ σ hLR W ε g a₈) :
     H.BoundaryChangeParams B O ℓ σ' hLR W' ε g a₈ :=
-  { h.toFluctuationScaleHyp, h.toOldTestsParams.of_region_eq hσ hW with
-    Λ_subset := hW ▸ h.Λ_subset
-    ϑ_le := h.ϑ_le
-    M_le := h.M_le
-    C₁₃_mul_fieldBound_le := h.C₁₃_mul_fieldBound_le
-    twelve_mul_tailBound_le := h.twelve_mul_tailBound_le }
+  { h.toFluctuationScaleHyp, h.toOldTestsParams.of_region_eq hσ hW, h.toBoundaryChangeNumbers with
+    Λ_subset := hW ▸ h.Λ_subset }
 
 variable (h : H.BoundaryChangeParams B O ℓ σ hLR W ε g a₈)
 include h
 omit [CompactSpace G.carrier]
 
 theorem ϑ_ne_top : H.ϑ n ≠ ⊤ :=
-  ne_top_of_le_ne_top ENNReal.ofReal_ne_top h.ϑ_le
+  ne_top_of_le_ne_top ENNReal.ofReal_ne_top h.ϑ_le_cbc
 
 theorem ofReal_toReal_ϑ : ENNReal.ofReal (H.ϑ n).toReal = H.ϑ n :=
   ENNReal.ofReal_toReal h.ϑ_ne_top
@@ -312,7 +321,7 @@ theorem toReal_ϑ_pos : 0 < (H.ϑ n).toReal :=
   ENNReal.toReal_pos h.numbers.ϑ_pos.ne' h.ϑ_ne_top
 
 theorem toReal_ϑ_le : (H.ϑ n).toReal ≤ 1 / 64 :=
-  ((ENNReal.toReal_le_toReal h.ϑ_ne_top ENNReal.ofReal_ne_top).2 h.ϑ_le).trans
+  ((ENNReal.toReal_le_toReal h.ϑ_ne_top ENNReal.ofReal_ne_top).2 h.ϑ_le_cbc).trans
     ((ENNReal.toReal_ofReal B.c_bc_pos.le).trans_le B.c_bc_le)
 
 theorem ε_pos : 0 < ε :=
