@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Cluster.Expansion
 import CoreLean.WilsonLoop.Cluster.HardCoreGas
 import CoreLean.WilsonLoop.Cluster.TreeGraph
 import CoreLean.WilsonLoop.Cluster.Ursell
+import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 import CoreLean.WilsonLoop.Core.ActivityTerm
 import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.AverageCovariance
