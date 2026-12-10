@@ -345,18 +345,6 @@ end OldTestsConstants.Holds
 
 /-! ### The tests at the field `eq:step-field` -/
 
-open scoped Matrix.Norms.L2Operator in
-/-- **The deviation of `e^{i g X} W(b)` from `W(b)`** at a bond: if `V(b) = e^{i g X} W(b)`, then
-`‖V(b) W(b)⁻¹ - 1‖ = ‖e^{i g X} - 1‖ ≤ |g| ‖X‖`. -/
-theorem bondDeviation_le_of_apply_eq_expChart_mul {G : GaugeGroup N} {hG : G.LieInput} {m : ℕ}
-    {V W : GField G m} {b : Fin 4 × Site m} {g : ℝ} {X : LieSpace hG}
-    (h : V b.1 b.2 = expChart (g • X) * W b.1 b.2) :
-    bondDeviation V W b ≤ ENNReal.ofReal (|g| * ‖val X‖) := by
-  have e : V b.1 b.2 * (W b.1 b.2)⁻¹ = expChart (g • X) := by rw [h, mul_inv_cancel_right]
-  rw [bondDeviation, e, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
-  refine ENNReal.ofReal_le_ofReal ((LieSpace.norm_expChart_sub_one_le _).trans_eq ?_)
-  rw [map_smul, norm_smul, Real.norm_eq_abs]
-
 namespace HistoryTests
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
@@ -386,25 +374,6 @@ namespace StepIdentitySetting
 variable {H} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {E : Type*} [NormedAddCommGroup E]
   [NormedSpace ℝ E] (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
-
-/-- **The regularity of the new data at the field `eq:step-field`** (Core, the proofs of
-`lem:old-tests`(iii) and of `lem:step-term`), for `W ∈ 𝒲` at `V^{out}_n` and a fluctuation with
-`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`: the data of the new sequence there are regular
-(`isRegularData_afterStep_stepField`), and the setting takes the hypotheses of `lem:old-tests` on
-the parameters (`oldTestsParams`). -/
-theorem oldTestsNewRegular_stepField (σ : ℓ.StepChoice hk)
-    {Vout : ℓ.stepOutBonds σ.region → G.carrier}
-    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout) {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
-    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) :
-    H.OldTestsNewRegular O ℓ σ T.hLR
-      (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w (T.outField σ.region Vout))
-      T.V (T.support σ) T.ε where
-  toOldTestsParams := T.oldTestsParams σ
-  isRegularData := by
-    rw [support_sites, Label.toDomainSeq_step]
-    exact H.isRegularData_afterStep_stepField (T.isStepReferenceFamily σ.region Vout)
-      T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_le σ.region hA)
 
 /-- **The tests of the step pass at the field `eq:step-field` where the integrand does not
 vanish** (Core, the proof of `thm:step-identity`, "The grouping by the new region": "where these

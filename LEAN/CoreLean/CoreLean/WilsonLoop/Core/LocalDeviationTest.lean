@@ -26,6 +26,8 @@ Drafts/BALABAN_CORE.tex`) replaces the test `f'_{□'}` of the deviation of `V_n
 ## Main statements
 
 * `CoreLean.WilsonLoop.continuous_fluctuatedField`: `e^{i g A} V` is continuous in `(A, V)`.
+* `CoreLean.WilsonLoop.bondDeviation_le_of_apply_eq_expChart_mul`: the deviation of a field
+  `V(b) = e^{i g X} W(b)` from `W` at a bond is at most `|g| ‖X‖`.
 * `CoreLean.WilsonLoop.bondDeviation_fluctuatedField_le`: the deviation of `e^{i g A} V` from
   `V` at a bond is at most `|g| ‖A(b)‖`, by `‖e^{iX} - 1‖ ≤ ‖X‖`
   (`GaugeGroup.LieSpace.norm_expChart_sub_one_le`).
@@ -94,15 +96,23 @@ theorem continuous_fluctuatedField {m : ℕ} (g : ℝ) :
   exact continuous_pi fun μ ↦ continuous_pi fun x ↦ (continuous_apply (μ, x)).comp h
 
 open scoped Matrix.Norms.L2Operator in
-/-- **The deviation of `e^{i g A} V` from `V`** at a bond is `‖e^{i g A(b)} - 1‖ ≤ |g| ‖A(b)‖`. -/
-theorem bondDeviation_fluctuatedField_le {m : ℕ} (g : ℝ) (A : Fin 4 × Site m → LieSpace hG)
-    (V : GField G m) (b : Fin 4 × Site m) :
-    bondDeviation (fluctuatedField g A V) V b ≤ ENNReal.ofReal (|g| * ‖val (A b)‖) := by
-  have e : fluctuatedField g A V b.1 b.2 * (V b.1 b.2)⁻¹ = expChart (g • A b) := by
-    rw [fluctuatedField_apply, mul_inv_cancel_right]
+/-- **The deviation of `e^{i g X} W(b)` from `W(b)`** at a bond: if `V(b) = e^{i g X} W(b)`, then
+`‖V(b) W(b)⁻¹ - 1‖ = ‖e^{i g X} - 1‖ ≤ |g| ‖X‖`. -/
+theorem bondDeviation_le_of_apply_eq_expChart_mul {m : ℕ} {V W : GField G m}
+    {b : Fin 4 × Site m} {g : ℝ} {X : LieSpace hG} (h : V b.1 b.2 = expChart (g • X) * W b.1 b.2) :
+    bondDeviation V W b ≤ ENNReal.ofReal (|g| * ‖val X‖) := by
+  have e : V b.1 b.2 * (W b.1 b.2)⁻¹ = expChart (g • X) := by rw [h, mul_inv_cancel_right]
   rw [bondDeviation, e, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
   refine ENNReal.ofReal_le_ofReal ((LieSpace.norm_expChart_sub_one_le _).trans_eq ?_)
   rw [map_smul, norm_smul, Real.norm_eq_abs]
+
+open scoped Matrix.Norms.L2Operator in
+/-- **The deviation of `e^{i g A} V` from `V`** at a bond is `‖e^{i g A(b)} - 1‖ ≤ |g| ‖A(b)‖`
+(`bondDeviation_le_of_apply_eq_expChart_mul`). -/
+theorem bondDeviation_fluctuatedField_le {m : ℕ} (g : ℝ) (A : Fin 4 × Site m → LieSpace hG)
+    (V : GField G m) (b : Fin 4 × Site m) :
+    bondDeviation (fluctuatedField g A V) V b ≤ ENNReal.ofReal (|g| * ‖val (A b)‖) :=
+  bondDeviation_le_of_apply_eq_expChart_mul (fluctuatedField_apply ..)
 
 variable {C : CubeSystem} {n : ℕ}
 

@@ -38,8 +38,10 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 * `HistoryTests.stepEvaluationFieldAt_congr`: `V^{(n)}_W` reads `V^{out}_n` only.
 * `HistoryTests.afterStep_stepField`, `HistoryTests.isRegularData_afterStep_stepField`: at the
   field `eq:step-field` the data of the new sequence are `stepNewData` at `W`, regular for `W ∈ 𝒲`;
-  `StepIdentitySetting.oldTestsNewRegular_fibreField`: the regularity of `prop:boundary-change` at
-  the reference field of the fibre.
+  `StepIdentitySetting.oldTestsNewRegular_stepField`: the regularity of the new data at the field
+  `eq:step-field` of a fluctuation of the domain, which `lem:old-tests`(iii) reads;
+  `StepIdentitySetting.oldTestsNewRegular_fibreField`: its case `A = 0`, the regularity of
+  `prop:boundary-change` at the reference field of the fibre.
 * `HistoryTests.stepEvaluationField_stepField`: the field `V^{(n)}` of the step at the field
   `eq:step-field` is `V^{(n)}_W`.
 * `HistoryTests.stepField_isStepField`: the field `eq:step-field` has the properties of
@@ -520,23 +522,36 @@ theorem stepField_isStepField (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBonds 
     T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
     (T.norm_lieForm_stepScaledFluct_le σ.region hA)
 
+/-- **The regularity of the new data at the field `eq:step-field`** (Core, the proofs of
+`lem:old-tests`(iii) and of `lem:step-term`), for `W ∈ 𝒲` at `V^{out}_n` and a fluctuation with
+`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`: the data of the new sequence there are regular
+(`isRegularData_afterStep_stepField`), and the setting takes the hypotheses of `lem:old-tests` on
+the parameters (`oldTestsParams`). -/
+theorem oldTestsNewRegular_stepField (σ : ℓ.StepChoice hk)
+    {Vout : ℓ.stepOutBonds σ.region → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
+    (hw : w ∈ T.regularSet σ.region Vout) {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
+    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) :
+    H.OldTestsNewRegular O ℓ σ T.hLR
+      (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w (T.outField σ.region Vout))
+      T.V (T.support σ) T.ε where
+  toOldTestsParams := T.oldTestsParams σ
+  isRegularData := by
+    rw [support_sites, Label.toDomainSeq_step]
+    exact H.isRegularData_afterStep_stepField (T.isStepReferenceFamily σ.region Vout)
+      T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_le σ.region hA)
+
 /-- **The regularity of `prop:boundary-change` at the reference field of the fibre** (Core, the
 proofs of `lem:old-tests`(iii) and of `lem:step-term`: the regularity which (iii) uses, "which
-`1_reg` gives"): for `W ∈ 𝒲` at `V^{out}_n` the data of the new sequence at `fibreField` are
-regular (`isRegularData_afterStep_stepField`), so the hypotheses of the lemma on the parameters,
-which the setting takes (`oldTestsParams`), give `OldTestsNewRegular` there.  The regularity
-comes from `W ∈ 𝒲` (`hw`), not from `1_reg`, which reads only the layers up to `n`. -/
+`1_reg` gives"): the case `A = 0` of `oldTestsNewRegular_stepField`.  The regularity comes from
+`W ∈ 𝒲` (`hw`), not from `1_reg`, which reads only the layers up to `n`. -/
 theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
     {Vout : ℓ.stepOutBonds σ.region → G.carrier}
     {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
     (hw : w ∈ T.regularSet σ.region Vout) :
     H.OldTestsNewRegular O ℓ σ T.hLR (T.fibreField σ.region w (T.outField σ.region Vout)) T.V
-      (T.support σ) T.ε where
-  toOldTestsParams := T.oldTestsParams σ
-  isRegularData := by
-    rw [support_sites, Label.toDomainSeq_step]
-    exact H.isRegularData_afterStep_stepField (T.isStepReferenceFamily σ.region Vout)
-      T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
+      (T.support σ) T.ε :=
+  T.oldTestsNewRegular_stepField σ hw (zero_mem_fluctDomain (H.stepRadius_nonneg O n))
 
 /-- **The hypotheses of `prop:boundary-change` on the parameters in the setting** (Core,
 `lem:step-term`: "Proposition `prop:boundary-change`, whose hypotheses on the parameters are among
