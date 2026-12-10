@@ -137,6 +137,7 @@ theorem localGaugeField_twoBlocks {L m : ℕ} [NeZero (L * m)] (hm : 4 * (L / 2)
     exact inv_mem (hV σ _ hw' (by rwa [sub_add_cancel]))
   · exact hV σ w hw hw'
 
+variable (G) in
 /-- **`prop:unit-linearising`(iv), a gauge** (Core, the first statement of (iv) and its proof,
 from `lem:axial-box` with `y₀ = c₋` and `m = 3L`): for an odd `L` there is a number `β > 0`,
 depending on `L` and `G` only, such that for every configuration `V` of a lattice `Site (L m)`
@@ -156,8 +157,8 @@ radius of `lem:axial-box` is the radius `r_A` of upstream's lemma, which is not 
 least `r_G` (see the module docstring).  The Core's `V` is a gauge field on the bonds of `B¹(c)`;
 here it is a configuration of the whole lattice with values in `G` there, its values elsewhere
 being irrelevant.  The lemma holds for every `r > 0` in the role of `r_G`; `G` need only be
-closed. -/
-theorem exists_isNearTrivialWith_of_plaqBoundHS [NeZero N] (hGc : IsClosed G.mats) (hr : 0 < r)
+compact (`[CompactSpace G.carrier]`). -/
+theorem exists_isNearTrivialWith_of_plaqBoundHS [NeZero N] [CompactSpace G.carrier] (hr : 0 < r)
     {L : ℕ} (hL : Odd L) :
     ∃ β > (0 : ℝ), ∀ {m : ℕ} [NeZero (L * m)], 2 * L + 2 ≤ L * m →
       ∀ (V : Config N (L * m)) (c : Fin 4 × Site m),
@@ -168,7 +169,7 @@ theorem exists_isNearTrivialWith_of_plaqBoundHS [NeZero N] (hGc : IsClosed G.mat
             Form1.ValuedIn (blockPair L c.1 c.2) G.lie A ∧
             u (unitCentralBond L c).2 =
               V.hol (LatticePaths.segZ c.1 (scaleSite L c.2) ((L / 2 : ℕ) : ℤ)) := by
-  obtain ⟨rA, hrA, hax⟩ := RetainedUnit.unit_axial_gauge G hGc
+  obtain ⟨rA, hrA, hax⟩ := RetainedUnit.unit_axial_gauge G G.isClosed_mats
   have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
   have hL0 : (0 : ℝ) < L := by exact_mod_cast hL.pos
   refine ⟨min (rA / (3 * Real.sqrt N * L)) (unitRadius r L ^ 2 / (224 * Real.sqrt N * L ^ 4)),
@@ -235,7 +236,7 @@ theorem exists_isNearTrivialWith_fieldAverage (hr : G.IsLogRadius r) (L : ℕ) :
   by_cases hL : Odd L
   swap
   · exact ⟨1, one_pos, fun {S} hS ↦ absurd (hS ▸ S.odd_L) hL⟩
-  obtain ⟨β, hβ, hgauge⟩ := exists_isNearTrivialWith_of_plaqBoundHS G.isClosed_mats hr.pos hL
+  obtain ⟨β, hβ, hgauge⟩ := exists_isNearTrivialWith_of_plaqBoundHS G hr.pos hL
   refine ⟨min (regAvgSmallConst G r L) (β / 2),
     lt_min (regAvgSmallConst_pos G hr.pos hL.pos) (half_pos hβ),
     fun {S} hS n hn c U α hα hαβ hU ↦ ?_⟩

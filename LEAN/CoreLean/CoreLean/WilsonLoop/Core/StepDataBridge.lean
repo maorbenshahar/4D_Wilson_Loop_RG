@@ -399,7 +399,7 @@ theorem exists_coordSetting_of_mem_regularFields (hr : G.IsLogRadius r) (hG : G.
   swap
   · exact ⟨1, one_pos, fun {S} hSL ↦ absurd (hSL ▸ S.three_le_L) hL⟩
   have hrM : 0 < avgHoloRadius r L := div_pos hr.pos (by positivity)
-  obtain ⟨αul, hαul, -, hstep⟩ := exists_isStepAt_of_regularField G G.isClosed_mats hG
+  obtain ⟨αul, hαul, -, hstep⟩ := exists_isStepAt_of_regularField G hG
     ((L - 1) / 2) (by omega) (avgHoloRadius r L) hrM
   refine ⟨min (αul / 2) (regAvgSmallConst G r L),
     lt_min (half_pos hαul) (regAvgSmallConst_pos G hr.pos (by omega)),

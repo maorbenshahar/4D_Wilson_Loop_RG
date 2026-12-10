@@ -45,11 +45,10 @@ realisation; compactness is the typeclass
   holds `hconn` gets the instance from `G.connectedSpace_iff_isConnected.2 hconn` or from Mathlib's
   `Subtype.connectedSpace hconn`, since the subtype of `G.carrier` and that of its set of units
   agree by `rfl`.
-* **Closedness.**  `(hGc : IsClosed G.mats)` is equivalent to `[CompactSpace G.carrier]`
-  (`CoreLean.GaugeGroup.compactSpace_iff_isClosed`, whose direction `⇐` is upstream's
-  `CoreLean.RetainedUnit.compactSpace_carrier`); the wrapper below takes the typeclass and obtains
-  the closedness from `CoreLean.GaugeGroup.isClosed_mats`.
-
+* **Closedness.**  Upstream's hypothesis `(hGc : IsClosed G.mats)` is equivalent to
+  `[CompactSpace G.carrier]` (`CoreLean.GaugeGroup.compactSpace_iff_isClosed`); our statements
+  take the typeclass, and call upstream's lemmas with `CoreLean.GaugeGroup.isClosed_mats`, as the
+  wrapper below does.
 * **Convention.**  A statement that uses connectedness takes `[ConnectedSpace G.carrier]` and
   reaches upstream's lemmas through `CoreLean.GaugeGroup.isConnected_carrier`; the explicit
   `hconn` remains only in upstream's files and in the main theorem.

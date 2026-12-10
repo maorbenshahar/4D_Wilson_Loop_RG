@@ -284,7 +284,7 @@ theorem CubeTestParams.isFreeMinimiserContinuous_of_minimiserHyp [ConnectedSpace
     {Z : Finset (Site C.size)} {B₃ : ℝ}
     (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) :
     P.IsFreeMinimiserContinuous 𝔱 n hn Z :=
-  P.isFreeMinimiserContinuous 𝔱 n hn Z G.isClosed_mats H.two_mul_L_le
+  P.isFreeMinimiserContinuous 𝔱 n hn Z H.two_mul_L_le
     H.containsLayerBlocks H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg fun V ↦
       constraintSet_subset_avgDomainOn H.two_mul_L_le H.containsLayerBlocks H.a₀v_nonneg
         H.a₀v_le V

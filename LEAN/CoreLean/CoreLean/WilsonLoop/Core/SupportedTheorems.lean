@@ -112,13 +112,13 @@ end UpstreamSupportAt
 
 /-- **Upstream's `lem:critical-regular` on a support** (Core, on a support by
 `thm:support`; `CoreLean.RetainedVariational.retained_supported_critical_regular_at_least`).  For
-a gauge group with a Lie input, closed and connected, and an odd `L ≥ 3`, there is `m_min` such
+a gauge group with a Lie input, compact and connected, and an odd `L ≥ 3`, there is `m_min` such
 that for every `m₁ ≥ m_min` and `R₁` there are `R₃ ≥ R₁`, `c_lc > 0` and `B_lc ≥ 1` with: on every
 support satisfying upstream's hypotheses for `M₁ = L^{m₁}` and `R₃`, for data regular with
 `ε₁ ≥ 0`, `B_lc ε₁ ≤ c_lc` and `0 ≤ ε₀ ≤ c_lc`, a critical field in `𝔘_W(ε₀) ∩ 𝔙_W(V)` lies in
 `𝔘_W(max {B_lc ε₁, ε₀/2})`.  (Upstream also gives `𝔘_W(ε)` for every `ε ≥ B_lc ε₁`; it is not used
 here.) -/
-theorem exists_supportedCriticalRegular (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem exists_supportedCriticalRegular (hG : G.LieInput) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L) :
     ∃ mMin : ℕ, ∀ m₁ R₁ : ℕ, mMin ≤ m₁ → ∃ (R₃ : ℕ) (cLC BLC : ℝ), R₁ ≤ R₃ ∧ 0 < cLC ∧ 1 ≤ BLC ∧
       ∀ ⦃T : SeqDom⦄ ⦃X : Set (Site (SequenceAverages.N0 T))⦄, UpstreamSupportAt T L m₁ R₃ X →
@@ -128,7 +128,7 @@ theorem exists_supportedCriticalRegular (hG : G.LieInput) (hGc : IsClosed G.mats
         SupportedRegularField T hG X U ε₀ →
           SupportedRegularField T hG X U (max (BLC * ε₁) (ε₀ / 2)) := by
   obtain ⟨mMin, h⟩ :=
-    retained_supported_critical_regular_at_least (SeqDom.torus L hodd hL) hG hGc
+    retained_supported_critical_regular_at_least (SeqDom.torus L hodd hL) hG G.isClosed_mats
       G.isConnected_carrier
   refine ⟨mMin, fun m₁ R₁ hm ↦ ?_⟩
   obtain ⟨R₃, cLC, BLC, hR₃, hcLC, hBLC, hup⟩ := h m₁ R₁ hm
@@ -138,7 +138,7 @@ theorem exists_supportedCriticalRegular (hG : G.LieInput) (hGc : IsClosed G.mats
 
 /-- **Upstream's `thm:minimiser`(i), (i′) on a support** (Core, and its proof, on a support
 by `thm:support`; `CoreLean.RetainedVariational.retained_supported_minimal_orbit`).  For a gauge
-group with a Lie input, closed and connected, an odd `L ≥ 3` and every `m_min`, there are
+group with a Lie input, compact and connected, an odd `L ≥ 3` and every `m_min`, there are
 `m₁ ≥ max {m_min, 2}`, `R₂ ≥ 21 L`, `a^v_0`, `a^v_1 > 0` and `B₃ ≥ 1` with: on every support
 satisfying upstream's hypotheses for `M₁ = L^{m₁}` and `R₂`, of a sequence with `20 M₁ a_k < ℓ_𝕋`
 (`10 M₁ < L^{m_𝕋}` in upstream's units), for data `V` with values in `G`, regular with
@@ -146,7 +146,7 @@ satisfying upstream's hypotheses for `M₁ = L^{m₁}` and `R₂`, of a sequence
 fields are critical, and the critical fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` are its gauge transforms by
 the transformations trivial on `𝐁` (`RetainedSupportedMinimalOrbitAt`).  (Upstream's further
 constraints on the constants and its covering bounds are not used here.) -/
-theorem exists_supportedMinimiser (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem exists_supportedMinimiser (hG : G.LieInput) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L) (mMin : ℕ) :
     ∃ (m₁ R₂ : ℕ) (aV0 aV1 B₃ : ℝ), mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * L ≤ R₂ ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧
       ∀ ⦃T : SeqDom⦄ ⦃X : Set (Site (SequenceAverages.N0 T))⦄, UpstreamSupportAt T L m₁ R₂ X →
@@ -154,7 +154,8 @@ theorem exists_supportedMinimiser (hG : G.LieInput) (hGc : IsClosed G.mats)
       ∀ ε₁ : ℝ, 0 ≤ ε₁ → ε₁ ≤ aV1 → SupportedRegularData T X V ε₁ →
         RetainedSupportedMinimalOrbitAt hG T X V aV0 (B₃ * ε₁) := by
   obtain ⟨m₁, R₁, _, _, _, _, _, _, _, _, _, _, _, hm, hm₂, hR₁, -, -, -, -, h, -⟩ :=
-    retained_supported_minimal_orbit (SeqDom.torus L hodd hL) hG hGc G.isConnected_carrier mMin
+    retained_supported_minimal_orbit (SeqDom.torus L hodd hL) hG G.isClosed_mats
+      G.isConnected_carrier mMin
   obtain ⟨R₂, aV0, aV1, B₃, hR₁₂, -, -, haV1, hB₃, -, -, -, -, -, -, -, -, -, hup⟩ := h
   refine ⟨m₁, R₂, aV0, aV1, B₃, hm, hm₂, hR₁.trans hR₁₂, haV1, hB₃, ?_⟩
   rintro T _ ⟨hTL, hTm, hTR, W, hW, rfl⟩ hT V hVG ε₁ hε₁ hε₁a hV
@@ -165,7 +166,7 @@ theorem exists_supportedMinimiser (hG : G.LieInput) (hGc : IsClosed G.mats)
 `thm:support`; `CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider` with the
 plaquette fields and the zero slice of
 `CoreLean.RetainedVariational.retained_plaquette_fields_with_zero_slice`).  For a gauge group with a
-Lie input, closed and connected, an odd `L ≥ 3`, every `m_min` and every `R₀`, there are
+Lie input, compact and connected, an odd `L ≥ 3`, every `m_min` and every `R₀`, there are
 `m₁ ≥ max {m_min, 2}`, `R₂ ≥ R₀` and `c > 0` with: on every support satisfying upstream's hypotheses
 for `M₁ = L^{m₁}` and `R₂`, of a sequence with `20 M₁ a_k < ℓ_𝕋` (`10 M₁ < L^{m_𝕋}` in upstream's
 units), for **all** data `V` and every `0 < a^v_0 ≤ c`, a field critical and regular with `a^v_0` in
@@ -173,7 +174,7 @@ the fibre of `V` has the least action on the fields of the fibre regular with `a
 fields with the same action are its gauge transforms by transformations with values in `G` fixing
 the determining set (`RetainedSupportedOrbitComparisonAt`).  No regularity of the data is
 assumed. -/
-theorem exists_supportedOrbitComparison (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem exists_supportedOrbitComparison (hG : G.LieInput) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L)
     (mMin R₀ : ℕ) :
     ∃ (m₁ R₂ : ℕ) (c : ℝ), mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ R₀ ≤ R₂ ∧ 0 < c ∧
@@ -182,9 +183,9 @@ theorem exists_supportedOrbitComparison (hG : G.LieInput) (hGc : IsClosed G.mats
         RetainedSupportedOrbitComparisonAt hG T X V aV0 := by
   obtain ⟨m₁, R₁, ρ, cBox, BBox, hm, hm₂, -, -, hcBox, -, -, hP36, Rzero, cZero, aZero, rReal,
       hcZero, haZero, hrReal, hZero⟩ :=
-    retained_plaquette_fields_with_zero_slice (SeqDom.torus L hodd hL) hG hGc
+    retained_plaquette_fields_with_zero_slice (SeqDom.torus L hodd hL) hG G.isClosed_mats
       G.isConnected_carrier mMin
-  obtain ⟨Rmin, c, hc, hup⟩ := retained_supported_orbit_comparison_provider hG hGc
+  obtain ⟨Rmin, c, hc, hup⟩ := retained_supported_orbit_comparison_provider hG G.isClosed_mats
     G.isConnected_carrier L m₁ R₁ hL hm₂ ρ cBox BBox hcBox hP36 Rzero cZero aZero rReal hcZero
     haZero hrReal hZero
   refine ⟨m₁, max Rmin R₀, c, hm, hm₂, le_max_right _ _, hc, fun T X hX hT V aV0 ha hac ↦ ?_⟩

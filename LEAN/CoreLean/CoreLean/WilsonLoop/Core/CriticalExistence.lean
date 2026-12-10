@@ -123,7 +123,7 @@ theorem exists_hasCriticalFields {G : GaugeGroup N} [CompactSpace G.carrier] [Ne
   swap
   · exact ⟨0, 0, 1, 1, one_pos, le_rfl, .of_not_odd hodd⟩
   obtain ⟨m₁, R₂, aV0, aV1, B₃, -, hm₁, hR₂, haV1, hB₃, hup⟩ :=
-    exists_supportedMinimiser hG G.isClosed_mats hodd hL 0
+    exists_supportedMinimiser hG hodd hL 0
   have hL₀ : 0 < L := by omega
   have hB₃₀ : 0 < B₃ := one_pos.trans_le hB₃
   refine ⟨m₁, R₂ + 1, min aV1 (min (avgDomainConst N r L) (regAvgSmallConst G r L / B₃)), B₃,

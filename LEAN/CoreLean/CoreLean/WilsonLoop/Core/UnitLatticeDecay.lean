@@ -59,8 +59,9 @@ open Lattices MultiscaleAverages SequenceAverages RetainedGauge
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 /-- **`thm:unit-lattice`(ii) in upstream's terms, at the settings of the step at a regular field**
-(Core, `thm:unit-lattice`(ii) and its proof, with `lem:kernel-inverse`): for a closed connected
-`G` and a radius `r_M > 0` there are numbers `κ ≥ 0`, `θ > 0`, `a₉ > 0` and `M_c ≥ L`, depending on
+(Core, `thm:unit-lattice`(ii) and its proof, with `lem:kernel-inverse`): for a compact
+connected `G` and a radius `r_M > 0` there are numbers `κ ≥ 0`, `θ > 0`, `a₉ > 0` and `M_c ≥ L`,
+depending on
 `L`, `G` and `r_M` only, such that for every sequence of domains `S` of a step of the order `n`
 with the scale factor `L` and the block size `M ≥ M_c` (`IsStepSequence S n M_c`), every regular
 field `U ∈ 𝔘(α)` of the torus with `0 ≤ α`, `M α ≤ a₉`, every radius `r` of the logarithm of `G`
@@ -72,7 +73,7 @@ matrix `Γ_R` of the form `B̃ ↦ ⟨C B̃, Δ^{(n)} C B̃⟩` on the functions
 
 This is upstream's `unit_lattice_ii_final` with the rate of `Γ_R⁻¹` for both matrices; the
 setting of the step is real (`exists_isReal_of_isStepAt`). -/
-theorem exists_GamR_decay_of_isStepAt (hGc : IsClosed G.mats)
+theorem exists_GamR_decay_of_isStepAt [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) {rM : ℝ} (hrM : 0 < rM) :
     ∃ κ ≥ (0 : ℝ), ∃ θ > (0 : ℝ), ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L → ∀ {n : ℕ},
@@ -95,8 +96,8 @@ theorem exists_GamR_decay_of_isStepAt (hGc : IsClosed G.mats)
   · exact ⟨0, le_rfl, 1, one_pos, 1, one_pos, L, le_rfl, fun S hSL ↦ absurd ⟨S, hSL⟩ hL⟩
   obtain ⟨R₀, rfl⟩ := hL
   obtain ⟨M₁, R₁, ϱ, γ₀, a, κ, θ, κC, hγ₀, ha, hκ, hθ, -, H⟩ :=
-    unit_lattice_ii_final hG hGc G.isConnected_carrier NeZero.one_le R₀ hrM
-  obtain ⟨aR, haR, HR⟩ := exists_isReal_of_isStepAt hGc hG R₀.L
+    unit_lattice_ii_final hG G.isClosed_mats G.isConnected_carrier NeZero.one_le R₀ hrM
+  obtain ⟨aR, haR, HR⟩ := exists_isReal_of_isStepAt hG R₀.L
   -- the rate of `Γ_R⁻¹`, at most that of `Γ_R`
   set θC := min (θ / 2) (γ₀ * θ / (6 * κ *
     (4 * Module.finrank ℝ (HS hG) * (2 / (1 - Real.exp (-(θ / 16)))) ^ 4 + 1)))

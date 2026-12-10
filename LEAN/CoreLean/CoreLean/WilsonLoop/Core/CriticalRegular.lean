@@ -152,7 +152,7 @@ theorem exists_criticalRegularBound {G : GaugeGroup N} [CompactSpace G.carrier] 
   by_cases hodd : Odd L
   swap
   · exact ⟨0, 0, 1, 1, one_pos, le_rfl, .of_not_odd hodd⟩
-  obtain ⟨mMin, hmMin⟩ := exists_supportedCriticalRegular hG G.isClosed_mats hodd hL
+  obtain ⟨mMin, hmMin⟩ := exists_supportedCriticalRegular hG hodd hL
   obtain ⟨R₃, cLC, BLC, hR₃, hcLC, hBLC, hup⟩ := hmMin (max mMin 1) (4 * L) (le_max_left _ _)
   have hL₀ : 0 < L := by omega
   refine ⟨max mMin 1, R₃ + 1, min cLC (min (regAvgSmallConst G r L) (avgDomainConst N r L)), BLC,

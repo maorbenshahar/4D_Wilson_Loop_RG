@@ -114,9 +114,8 @@ def SupportedCriticalGaugeInvariant (hG : G.LieInput) (ε₀ : ℝ) : DomainSeq.
       SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
         ((U.gauge u).toSupported D.toSeqDom D.size_eq_N0)
 
-omit [CompactSpace G.carrier] in
 /-- **The critical condition on a support is gauge invariant** (Core, `lem:problem-covariance`,
-the critical clause, on a support by `thm:support`): for a closed connected gauge group with a
+the critical clause, on a support by `thm:support`): for a compact connected gauge group with a
 Lie input and `L ≥ 3` there is `δ > 0` such that, on every set with upstream's collar of a
 sequence with the scale factor `L` and `2L ≤ RM` (`HoldsOnCollaredAt 2 L`), the critical
 condition is gauge invariant at every `0 ≤ ε₀ ≤ δ` (`SupportedCriticalGaugeInvariant`).
@@ -127,12 +126,12 @@ not formalised, and `δ` stands for `L⁻² c'₄` (ledger #162).  The proof is 
 Ad_u Q(U)` and `J(U^u) = Ad_u J(U)`, so that `δA ↦ Ad_u δA` maps the kernel of `Q(U)` onto that
 of `Q(U^u)` and preserves the pairing; the continuation of the field by `1` off `W` is harmless
 through the masked current and the collar. -/
-theorem exists_supportedCriticalGaugeInvariant [NeZero N] (hGc : IsClosed G.mats)
-    [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
+theorem exists_supportedCriticalGaugeInvariant [NeZero N] [ConnectedSpace G.carrier]
+    (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧ HoldsOnCollaredAt 2 L fun D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → SupportedCriticalGaugeInvariant G hG ε₀ D W := by
   obtain ⟨δ, hδ, hcov⟩ :=
-    exists_supportedCriticalField_gaugeSupportedConfig hG hGc G.isConnected_carrier hL
+    exists_supportedCriticalField_gaugeSupportedConfig hG G.isClosed_mats G.isConnected_carrier hL
   refine ⟨δ, hδ, fun S e he R _ D W hSL hRM hW ε₀ hε hεδ U hU hcrit u ↦ ?_⟩
   rw [SupportField.toSupported_gauge D.toSeqDom D.size_eq_N0 U u]
   exact hcov hSL hRM hW hε hεδ ((supportedRegularField_toSupported_iff hG ε₀ U hε).2 hU) hcrit _
@@ -247,13 +246,13 @@ group with a Lie input and `L ≥ 3` there is `δ > 0` such that, on every set w
 of a sequence with the scale factor `L` and `2L ≤ RM`, for `0 ≤ ε₀ ≤ δ`, `U^u` is critical in
 `𝔘_W(ε₀) ∩ 𝔙_W(V^u)` if and only if `U` is critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)`.  From
 `exists_supportedCriticalGaugeInvariant` (`δ` standing for `L⁻² c'₄`, ledger #162). -/
-theorem exists_isCritical_gauge_iff [NeZero N] (hr : G.IsLogRadius r)
-    [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
+theorem exists_isCritical_gauge_iff [NeZero N] (hr : G.IsLogRadius r) [ConnectedSpace G.carrier]
+    (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧ HoldsOnCollaredAt 2 L @fun S _ _ _ _ D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → ∀ (V : Data G S) (U : SupportField G W)
         (u : Site S.size → G.carrier),
         IsCritical hr D W hG ε₀ (V.gauge u) (U.gauge u) ↔ IsCritical hr D W hG ε₀ V U :=
-  have ⟨δ, hδ, h⟩ := exists_supportedCriticalGaugeInvariant G.isClosed_mats hG hL
+  have ⟨δ, hδ, h⟩ := exists_supportedCriticalGaugeInvariant hG hL
   ⟨δ, hδ, h.isCritical_gauge_iff hr⟩
 
 /-- **The critical fields form a union of orbits of `𝒢_𝐁`, in the Core's form** (Core,
@@ -265,7 +264,7 @@ theorem exists_criticalFieldsOrbitClosed [NeZero N] (hr : G.IsLogRadius r)
     [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧ HoldsOnCollaredAt 2 L fun D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → CriticalFieldsOrbitClosed hr D W hG ε₀ :=
-  have ⟨δ, hδ, h⟩ := exists_supportedCriticalGaugeInvariant G.isClosed_mats hG hL
+  have ⟨δ, hδ, h⟩ := exists_supportedCriticalGaugeInvariant hG hL
   ⟨δ, hδ, h.criticalFieldsOrbitClosed hr le_rfl⟩
 
 end WilsonLoop

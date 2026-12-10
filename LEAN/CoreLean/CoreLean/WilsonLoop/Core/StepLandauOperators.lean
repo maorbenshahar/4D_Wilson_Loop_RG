@@ -197,7 +197,7 @@ theorem exists_holdsOnRegularFieldsReblock
     ∃ K : LandauOperatorsConstants, ∃ m₁ : ℕ, ∃ a > (0 : ℝ), ∃ Mc ≥ L,
       K.HoldsOnRegularFieldsReblock hG L m₁ Mc a := by
   obtain ⟨K, m₁, a, ha, Mc, hMc, h⟩ :=
-    exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField G.isClosed_mats hG L
+    exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField hG L
   refine ⟨K, m₁, a, ha, Mc, hMc, fun S hS e he R _ D hM α hα hαa U hU ↦ ?_⟩
   obtain ⟨hm, h, -⟩ := h D.toSeqDom hS hM _ hα hαa
     ((restrict_univ_mem_regularFields_iff hG hα U).1 hU)

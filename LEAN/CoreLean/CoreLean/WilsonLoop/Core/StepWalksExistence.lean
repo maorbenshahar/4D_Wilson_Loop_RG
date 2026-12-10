@@ -181,11 +181,11 @@ private theorem exists_ge₅ {α : Type*} [LinearOrder α] (x₁ x₂ x₃ x₄ 
 
 /-! ### The branches -/
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) [CompactSpace G.carrier]
   [ConnectedSpace G.carrier] {L : ℕ} (hL : 28 ≤ L)
   {rM : ℝ} (hrM : 0 < rM)
 
-include hG hGc hL hrM
+include hG hL hrM
 
 /-- **The coordinate settings of the step exist** (Core, `def:unit-form`, `lem:unit-form-walks`(i):
 "the objects of `def:unit-form` exist"): at every pair `(𝐔, 0)` on `T^{(0)}` admissible for `𝔔_Γ`
@@ -362,11 +362,11 @@ theorem exists_isStepWalks :
             Clog := Clog } := by
   -- The constants which depend on `L` and `G` only.
   obtain ⟨c₁, a₁, CU, δU, ϱ₁, mw₁, Rw₁, hc₁, ha₁, hCU, hδU, H₁⟩ :=
-    exists_isUnitFormWalks hG hGc hL hrM (N := N)
-  obtain ⟨δ₂, hδ₂, H₂⟩ := exists_isSecondEntryWalks hG hGc hL hrM (N := N)
-  obtain ⟨γ₃, hγ₃, H₃⟩ := exists_isResolventWalks hG hGc hL hrM CU δU hCU hδU
-  obtain ⟨γ₄, -, H₄⟩ := exists_isInvSqrtWalks hG hGc hL hrM CU δU hCU hδU
-  obtain ⟨γ₅, -, H₅⟩ := exists_isLogWalks hG hGc hL hrM CU δU hCU hδU
+    exists_isUnitFormWalks hG hL hrM (N := N)
+  obtain ⟨δ₂, hδ₂, H₂⟩ := exists_isSecondEntryWalks hG hL hrM (N := N)
+  obtain ⟨γ₃, hγ₃, H₃⟩ := exists_isResolventWalks hG hL hrM CU δU hCU hδU
+  obtain ⟨γ₄, -, H₄⟩ := exists_isInvSqrtWalks hG hL hrM CU δU hCU hδU
+  obtain ⟨γ₅, -, H₅⟩ := exists_isLogWalks hG hL hrM CU δU hCU hδU
   obtain ⟨γr, hγr₃, hγr₄, hγr₅⟩ : ∃ γr : ℝ, γ₃ ≤ γr ∧ γ₄ ≤ γr ∧ γ₅ ≤ γr :=
     ⟨max γ₃ (max γ₄ γ₅), le_max_left _ _, (le_max_left _ _).trans (le_max_right _ _),
       (le_max_right _ _).trans (le_max_right _ _)⟩

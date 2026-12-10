@@ -62,7 +62,7 @@ and the boundary field of a label with values in `𝔤` (`Label.stepBoundaryFiel
   `lem:product` on `𝔤` (`GaugeGroup.LieSpace.psi`), as in the Core's proof of
   `prop:boundary-change`(ii); `Ψ(X, Y)` is `(1/i) log(e^{iX} e^{iY})` with the logarithm series,
   projected onto `𝔤`.  It is the Core's `ψ_b` where `g ‖A'‖ + ω ‖𝐇(b)‖ < 1/10` (`val_psi`; for a
-  closed group on `g ‖A'‖ + ω ‖𝐇(b)‖ < log 2`, `val_psi_of_isClosed`), which contains the set
+  compact group on `g ‖A'‖ + ω ‖𝐇(b)‖ < log 2`, `val_psi_of_lt_log_two`), which contains the set
   `g ‖A'‖ < 1/64`, `‖𝐇(b)‖ ≤ 1/768` of the proof of `prop:boundary-change`(ii); elsewhere it is
   junk.  The norms are the operator norms of the matrices.
 * **The boundary field** is an argument: a function `H` on the bonds with values in `𝔤`.  For a

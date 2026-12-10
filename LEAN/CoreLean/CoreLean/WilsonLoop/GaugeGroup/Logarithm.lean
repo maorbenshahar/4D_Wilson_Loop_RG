@@ -93,7 +93,9 @@ theorem isClosed_mats (G : GaugeGroup N) [CompactSpace G.carrier] : IsClosed G.m
 
 /-- **A gauge group is compact if and only if its set of matrices is closed.**  The matrices are
 unitary, so they lie in the compact group `U(N)`, and `Units.val` is an open embedding.  The
-direction `⇐` is upstream's `CoreLean.RetainedUnit.compactSpace_carrier`. -/
+direction `⇐` is also upstream's `CoreLean.RetainedUnit.compactSpace_carrier`
+(`CoreLean/RetainedGaugeFixing.lean`, by boundedness); it is not used here because its module
+would add about a thousand upstream modules to the imports of this basic file. -/
 theorem compactSpace_iff_isClosed (G : GaugeGroup N) :
     CompactSpace G.carrier ↔ IsClosed G.mats := by
   refine ⟨fun _ ↦ G.isClosed_mats, fun hGc ↦ ?_⟩

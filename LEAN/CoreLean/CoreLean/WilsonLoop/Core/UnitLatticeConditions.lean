@@ -94,7 +94,7 @@ theorem exists_pos_regularField_of_mul_le (hG : G.LieInput) {S : SeqDom}
   exact max_le hMα le_rfl
 
 /-- **The setting of the step at a regular field is real** (Core, `def:coordinate-setting`,
-`def:step-setting`; upstream's `CoordSetting.IsReal`): for a closed `G` there is a number `a > 0`,
+`def:step-setting`; upstream's `CoordSetting.IsReal`): for a compact `G` there is a number `a > 0`,
 depending on `L` and `G` only, such that for every sequence of a step with the scale factor `L`
 and the block size `M ≥ M_c ≥ L`, every field `U ∈ 𝔘(α)` with `0 ≤ α` and `M α ≤ a`, and every
 setting `σ` of the step at `U`, of any radius, the reference configuration `V^{(n)} = M^n(U)` takes
@@ -103,7 +103,7 @@ its values in `G` on the bonds of `𝖻(𝒪)` and of `𝖿(𝒪)`.
 On `𝖻(𝒪)` the average `M^n(U)` lies in `G` at the bonds with an end in `Ω_{n+1} ⊆ Ω_n` (upstream's
 `retained_average_mem_G_on_domain_bond`, from the regional averages
 `retained_regional_regular_averages`); on `𝖿(𝒪)` it is the fixed field, a gauge field. -/
-theorem exists_isReal_of_isStepAt (hGc : IsClosed G.mats) (hG : G.LieInput) (L : ℕ) :
+theorem exists_isReal_of_isStepAt [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
     ∃ a > (0 : ℝ), ∀ S : SeqDom, S.L = L → ∀ {n Mc : ℕ}, IsStepSequence S n Mc → S.L ≤ Mc →
       ∀ (U : Config N (SequenceAverages.N0 S)) {α : ℝ}, 0 ≤ α →
       ((S.L ^ S.mM : ℕ) : ℝ) * α ≤ a → RegularField S hG U α →
@@ -113,8 +113,9 @@ theorem exists_isReal_of_isStepAt (hGc : IsClosed G.mats) (hG : G.LieInput) (L :
   swap
   · exact ⟨1, one_pos, fun S hSL ↦ absurd ⟨S, hSL⟩ hL⟩
   obtain ⟨R₀, rfl⟩ := hL
-  obtain ⟨ε, hε, hreg⟩ := RetainedRegionalRegularAverages.retained_regional_regular_averages G hGc
-    (hS R₀) (SFBounds.one_le_hS R₀ R₀.three_le_L)
+  obtain ⟨ε, hε, hreg⟩ :=
+    RetainedRegionalRegularAverages.retained_regional_regular_averages G G.isClosed_mats (hS R₀)
+      (SFBounds.one_le_hS R₀ R₀.three_le_L)
   have hL0 : (0 : ℝ) < (R₀.L : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 R₀.Lpos) 2
   refine ⟨ε / (R₀.L : ℝ) ^ 2, div_pos hε hL0,
     fun S hSL n Mc hstep hLMc U α hα hMα hU r₀ σ hσ b hb ↦ ?_⟩

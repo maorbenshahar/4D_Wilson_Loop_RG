@@ -253,9 +253,9 @@ theorem exists_le_unitForm_stepData_of_mem_regularFields
           unitForm hG (D.stepData r n hn U.toConfig (current (S.spacing 0 : ℂ) hG U.toConfig))
             (lieForm hG _ B) (lieForm hG _ B) := by
   obtain ⟨γ₀, hγ₀, a₁, ha₁, M₁, hLM₁, hre⟩ :=
-    RetainedUnit.exists_le_re_unitForm_of_isStepAt G.isClosed_mats hG L
+    RetainedUnit.exists_le_re_unitForm_of_isStepAt hG L
   obtain ⟨a₂, ha₂, M₂, -, him⟩ :=
-    RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt G.isClosed_mats hG L
+    RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt hG L
   refine ⟨γ₀, hγ₀, max M₁ M₂, hLM₁.trans (le_max_left _ _), fun {r} hr ↦ ?_⟩
   obtain ⟨a₃, ha₃, hset⟩ := exists_coordSetting_of_mem_regularFields_of_mul_le hr hG L
   refine ⟨min (min a₁ a₂) a₃, lt_min (lt_min ha₁ ha₂) ha₃,
@@ -449,8 +449,9 @@ theorem exists_blockKernel_decay_stepData_of_mem_regularFields
   -- without a positive scale factor the statement is empty
   rcases Nat.eq_zero_or_pos L with rfl | hL
   · exact ⟨1, one_pos, 0, le_rfl, 1, one_pos, 0, le_rfl, fun {S} hSL ↦ absurd hSL S.L_pos.ne'⟩
-  obtain ⟨κ, hκ, θ, hθ, a₁, ha₁, Mc, hLMc, H⟩ := RetainedUnit.exists_GamR_decay_of_isStepAt
-    G.isClosed_mats hG L (rM := avgHoloRadius r L) (div_pos hr.pos (by positivity))
+  obtain ⟨κ, hκ, θ, hθ, a₁, ha₁, Mc, hLMc, H⟩ :=
+    RetainedUnit.exists_GamR_decay_of_isStepAt hG L (rM := avgHoloRadius r L)
+      (div_pos hr.pos (by positivity))
   obtain ⟨a₂, ha₂, hset⟩ := exists_coordSetting_of_mem_regularFields_of_mul_le hr hG L
   refine ⟨θ, hθ, Module.finrank ℝ (LieSpace hG) * κ, by positivity, min a₁ a₂, lt_min ha₁ ha₂,
     Mc, hLMc, fun {S} hSL e he R _ D n hn hR hMc hΩ α hα hMα U hU Λ b b' ↦ ?_⟩

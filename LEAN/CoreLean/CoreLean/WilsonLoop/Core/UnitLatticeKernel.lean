@@ -70,8 +70,9 @@ Together they give the positivity in the order of `ℂ`, our
   `RetainedGauge.RegularField S hG U α` (the plaquettes and the current, `def:regular-fields`),
   `M α ≤ a₉`, `M = L^{m_M}`, the pair `(U, J(U))` with upstream's current at the spacing `a₀`, the
   Dirichlet domain `Ω_D` the whole torus, and a coordinate setting `σ` of any radius which is the
-  setting of the step at `U`.  The group is closed (`IsClosed G.mats`) and connected, the
-  hypotheses of upstream's pieces (`retained_landau_operators`, `retained_plaquette_fields`,
+  setting of the step at `U`.  The group is compact (`[CompactSpace G.carrier]`) and connected
+  (`[ConnectedSpace G.carrier]`), the hypotheses of upstream's pieces (`retained_landau_operators`,
+  `retained_plaquette_fields`,
   `Btil_mem_lie`, `inv_mem_lie`).  Our sequences of domains are cases
   (`DomainSeq.isStepSequence_toSeqDom`, `restrict_univ_mem_regularFields_iff`).
 * **Any radius.**  The form and `σ.Qt` read the setting only through `σ.cset` and `σ.Vref`
@@ -228,7 +229,7 @@ variable [NeZero N] {G : GaugeGroup N}
 /-! ### The form of the unit lattice of a step on the kernel of `σ.Qt` -/
 
 /-- **`thm:unit-lattice`(i) on the kernel of `Q̃`, the real part, in upstream's terms** (Core, the
-proof of `thm:unit-lattice`(i) up to its last sentence): for a closed connected `G` there are
+proof of `thm:unit-lattice`(i) up to its last sentence): for a compact connected `G` there are
 numbers `γ₀ > 0`, `a₉ > 0` and `M_c ≥ L`, depending on `L` and `G` only, such that for every
 sequence of domains `S` of a step of the order `n` with the scale factor `L` and the block size
 `M = L^{m_M} ≥ M_c` (`IsStepSequence S n M_c`: `n < k`, `Ω_j = ∅` for `j > n + 1`, `R ≥ 27`), every
@@ -248,7 +249,7 @@ radius (`unit_lattice_i_bg`); the proof applies it at the radius `1` and the dom
 setting of the step of the radius `1` (`exists_isStepAt_of_regularField`), which has the same form
 and the same `Q̃` as `σ` (`IsStepAt.unitForm_eq`, `IsStepAt.Qt_eq`).  The sum is over all the
 bonds; `X` vanishes off `𝖻(𝒪)`. -/
-theorem exists_le_re_unitForm_of_isStepAt (hGc : IsClosed G.mats)
+theorem exists_le_re_unitForm_of_isStepAt [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ γ₀ > (0 : ℝ), ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L → ∀ {n : ℕ},
@@ -269,11 +270,11 @@ theorem exists_le_re_unitForm_of_isStepAt (hGc : IsClosed G.mats)
   -- upstream's positivity at the radius `1`, the settings of the step of that radius, the data
   -- of a regular field in `G`, and a radius of the logarithm of `G`
   obtain ⟨M₁, R₁, ϱ, γ₁, a₉, hγ₁, ha₉, Hpos⟩ :=
-    unit_lattice_i_bg hG hGc G.isConnected_carrier NeZero.one_le R₀ one_pos
-  obtain ⟨αul, hαul, -, Hσ⟩ := exists_isStepAt_of_regularField G hGc hG (hS R₀) hh 1 one_pos
+    unit_lattice_i_bg hG G.isClosed_mats G.isConnected_carrier NeZero.one_le R₀ one_pos
+  obtain ⟨αul, hαul, -, Hσ⟩ := exists_isStepAt_of_regularField G hG (hS R₀) hh 1 one_pos
   obtain ⟨cV, hcV, HV⟩ :=
-    RetainedVariational.retained_support_layerData_mem hG hGc R₀.L R₀.three_le_L
-  obtain ⟨r, hr, -, hlog⟩ := RelativeAverage.log_mem_lie G hGc
+    RetainedVariational.retained_support_layerData_mem hG G.isClosed_mats R₀.L R₀.three_le_L
+  obtain ⟨r, hr, -, hlog⟩ := RelativeAverage.log_mem_lie G G.isClosed_mats
   have hL0 : (0 : ℝ) < (R₀.L : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 R₀.Lpos) 2
   refine ⟨γ₁, hγ₁, min a₉ (min (αul / 2) (cV / (R₀.L : ℝ) ^ 2)),
     lt_min ha₉ (lt_min (half_pos hαul) (div_pos hcV hL0)), unitLatticeBlockSize R₀.L M₁ R₁ ϱ,
@@ -311,7 +312,7 @@ theorem exists_le_re_unitForm_of_isStepAt (hGc : IsClosed G.mats)
 
 /-- **The operators of the form of the unit lattice of a step preserve `𝔤`, in upstream's terms**
 (Core, `def:unit-form`, `eq:unit-form`; `def:group`(i); used without statement in the proof of
-`thm:unit-lattice`(i), which treats `⟨B, Δ^{(n)} B⟩` as a real quadratic form of `B`): for a closed
+`thm:unit-lattice`(i), which treats `⟨B, Δ^{(n)} B⟩` as a real quadratic form of `B`): for a compact
 connected `G` there are numbers `a₉ > 0` and `M_c ≥ L`, depending on `L` and `G` only, such that
 in the setting of `exists_le_re_unitForm_of_isStepAt` (a sequence of a step with the block size
 `M ≥ M_c`, a regular field `U ∈ 𝔘(α)` with `M α ≤ a₉`, a setting `σ` of the step at `U` of any
@@ -326,7 +327,7 @@ The four operators: the retained layer inverse of `QG₁Q^*` and `H₁` preserve
 the step (`exists_hmap_Ct2_mem_of_isStepAt`); `B̃(y, x)` at `V^{(n)}` preserves `𝔤` at the points
 of `Γ_{n+1} ⊆ Ω_{n+1}` (`exists_Btil_mem_of_regularField`).  The last two read `V^{(n)}` only near
 `𝒪`, where it is `G`-valued with small plaquettes (upstream's `step_box_regular`). -/
-theorem exists_unitFormPreservesLie_of_isStepAt (hGc : IsClosed G.mats)
+theorem exists_unitFormPreservesLie_of_isStepAt [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L → ∀ {n : ℕ},
@@ -334,9 +335,9 @@ theorem exists_unitFormPreservesLie_of_isStepAt (hGc : IsClosed G.mats)
       ((S.L ^ S.mM : ℕ) : ℝ) * α ≤ a₉ → RegularField S hG U α →
       ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n), σ.IsStepAt S U →
         UnitFormPreservesLie hG S n Set.univ U (current (PairConcrete.aC S) hG U) σ := by
-  obtain ⟨a₁, ha₁, Mc, hMc, HL⟩ := exists_layerInverse_H1_mem_lie_of_regularField hGc hG L
-  obtain ⟨a₂, ha₂, Hh⟩ := exists_hmap_Ct2_mem_of_isStepAt hGc hG L
-  obtain ⟨a₃, ha₃, HB⟩ := exists_Btil_mem_of_regularField hGc hG L
+  obtain ⟨a₁, ha₁, Mc, hMc, HL⟩ := exists_layerInverse_H1_mem_lie_of_regularField hG L
+  obtain ⟨a₂, ha₂, Hh⟩ := exists_hmap_Ct2_mem_of_isStepAt hG L
+  obtain ⟨a₃, ha₃, HB⟩ := exists_Btil_mem_of_regularField hG L
   refine ⟨min a₁ (min a₂ a₃), lt_min ha₁ (lt_min ha₂ ha₃), Mc, hMc,
     fun S hSL n hstep U α hα hMα hU rM σ hσ ↦ ?_⟩
   have hM1 : (1 : ℝ) ≤ ((S.L ^ S.mM : ℕ) : ℝ) :=
@@ -353,7 +354,7 @@ theorem exists_unitFormPreservesLie_of_isStepAt (hGc : IsClosed G.mats)
 
 /-- **The form of the unit lattice of a step is real on `𝔤`, in upstream's terms** (Core,
 `def:unit-form`, `eq:unit-form`; used without statement in the proof of `thm:unit-lattice`(i)):
-for a closed connected `G` there are numbers `a₉ > 0` and `M_c ≥ L`, depending on `L` and `G`
+for a compact connected `G` there are numbers `a₉ > 0` and `M_c ≥ L`, depending on `L` and `G`
 only, such that in the setting of `exists_le_re_unitForm_of_isStepAt` (a sequence of a step with
 the block size `M ≥ M_c`, a regular field `U ∈ 𝔘(α)` with `M α ≤ a₉`, a setting `σ` of the step at
 `U` of any radius), upstream's form of the unit lattice at `(U, J(U))` is real at every form `X`
@@ -362,7 +363,7 @@ of `T^{(n)}` with values in `𝔤`.
 The operators of the form preserve `𝔤` there (`exists_unitFormPreservesLie_of_isStepAt`) and the
 current `J(U)` of a gauge field is Hermitian (`WalkLocal.retainedFluctuation_current_hermitian`),
 so `UnitFormPreservesLie.im_unitForm_eq_zero` applies. -/
-theorem exists_im_unitForm_eq_zero_of_isStepAt (hGc : IsClosed G.mats)
+theorem exists_im_unitForm_eq_zero_of_isStepAt [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L → ∀ {n : ℕ},
@@ -371,7 +372,7 @@ theorem exists_im_unitForm_eq_zero_of_isStepAt (hGc : IsClosed G.mats)
       ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n), σ.IsStepAt S U →
       ∀ X : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, X μ x ∈ G.lie) →
         (unitForm hG S n Set.univ U (current (PairConcrete.aC S) hG U) σ X).im = 0 := by
-  obtain ⟨a₉, ha₉, Mc, hLMc, H⟩ := exists_unitFormPreservesLie_of_isStepAt hGc hG L
+  obtain ⟨a₉, ha₉, Mc, hLMc, H⟩ := exists_unitFormPreservesLie_of_isStepAt hG L
   refine ⟨a₉, ha₉, Mc, hLMc, fun S hSL n hstep U α hα hMα hU rM σ hσ X hX ↦ ?_⟩
   exact (H S hSL hstep U hα hMα hU σ hσ).im_unitForm_eq_zero
     (WalkLocal.retainedFluctuation_current_hermitian hG U hU.1.gauge) hX

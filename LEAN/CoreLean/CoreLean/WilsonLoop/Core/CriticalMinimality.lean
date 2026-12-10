@@ -195,7 +195,7 @@ theorem exists_criticalIsStrictMin {G : GaugeGroup N} [CompactSpace G.carrier] [
   swap
   · exact ⟨0, 0, 1, 1, one_pos, one_pos, .of_not_odd hodd⟩
   obtain ⟨m₁, R₂, c, -, -, hR₂, hc, hup⟩ :=
-    exists_supportedOrbitComparison hG G.isClosed_mats hodd hL 0 (2 * L)
+    exists_supportedOrbitComparison hG hodd hL 0 (2 * L)
   have hc₂ := regAvgSmallConst_pos G hr.pos (by omega : 0 < L)
   refine ⟨m₁, R₂ + 1, min c (regAvgSmallConst G r L), min c (regAvgSmallConst G r L),
     lt_min hc hc₂, lt_min hc hc₂, ?_⟩
