@@ -305,7 +305,7 @@ theorem activity_paramTerm_eq (hl : l ∈ 𝓛) (Z : Finset G.Idx) :
       activity g G
         (D.paramTermOfFactors K m c O l 0 fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z := by
   refine sum_congr rfl fun Z₀ hZ₀ ↦ ?_
-  have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.1
+  have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.nonempty
   have hbox :=
     hS.unitBox_subset_activityPolydisc_compl (G := G) Z₀ (Z \ CubeGrid.activityCentre g G Z₀)
   refine ParamExp.coeff_congr_of_eqOn (hc.analyticOnNhd_paramTerm hS hZ₀' (hO _) hl _) ?_

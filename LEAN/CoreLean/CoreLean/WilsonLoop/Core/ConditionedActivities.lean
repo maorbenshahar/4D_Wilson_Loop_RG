@@ -210,13 +210,22 @@ theorem activityTerm_def (f : Finset g.Idx → (G.Idx → ℂ) → E') (Z : Fins
 /-- **The pairs `(Z, Z₀)` of `def:fluctuation-activities`(v)**: `Z₀` is a nonempty union of cubes
 of `g`, its centre `Z'₀` lies in `Z`, and every connected component of `Z` contains a connected
 component of `Z'₀`. -/
-def IsActivityPair (Z : Finset G.Idx) (Z₀ : Finset g.Idx) : Prop :=
-  Z₀.Nonempty ∧ CubeGrid.activityCentre g G Z₀ ⊆ Z ∧
-    Cubes.ComponentsMeet Z (CubeGrid.activityCentre g G Z₀)
+structure IsActivityPair (Z : Finset G.Idx) (Z₀ : Finset g.Idx) : Prop where
+  /-- `Z₀` is nonempty. -/
+  nonempty : Z₀.Nonempty
+  /-- The centre `Z'₀` lies in `Z`. -/
+  activityCentre_subset : CubeGrid.activityCentre g G Z₀ ⊆ Z
+  /-- Every connected component of `Z` contains a connected component of `Z'₀`. -/
+  componentsMeet : Cubes.ComponentsMeet Z (CubeGrid.activityCentre g G Z₀)
 
-instance (Z : Finset G.Idx) : DecidablePred (IsActivityPair g G Z) := fun _ ↦ by
-  unfold IsActivityPair
-  infer_instance
+theorem isActivityPair_iff {Z : Finset G.Idx} {Z₀ : Finset g.Idx} :
+    IsActivityPair g G Z Z₀ ↔ Z₀.Nonempty ∧ CubeGrid.activityCentre g G Z₀ ⊆ Z ∧
+      Cubes.ComponentsMeet Z (CubeGrid.activityCentre g G Z₀) :=
+  ⟨fun h ↦ ⟨h.nonempty, h.activityCentre_subset, h.componentsMeet⟩,
+    fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
+
+instance (Z : Finset G.Idx) : DecidablePred (IsActivityPair g G Z) := fun _ ↦
+  decidable_of_iff _ (isActivityPair_iff g G).symm
 
 /-- **`𝖧(Z)`** (Core, `def:fluctuation-activities`(v)): the sum of the terms `𝖧(Z, Z₀)` over the
 nonempty unions `Z₀` of cubes of `g` with `Z'₀ ⊆ Z` such that every connected component of `Z`

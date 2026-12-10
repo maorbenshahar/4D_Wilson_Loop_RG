@@ -92,7 +92,7 @@ theorem activity_paramTerm_eq_zero_of_not_subset {Z : Finset G.Idx}
   refine D.activity_paramTerm_eq_zero_of_resummedTerm_eq_zero K m c O l μ fun Z₀ hZ₀ ↦
     D.resummedTerm_eq_zero_of_not_subset K m l fun h ↦ hZ fun x ↦ ?_
   exact (CubeGrid.cover_mono ((K.markedCubes_subset_markedUnion (mem_univ x)).trans h)).trans
-    ((CubeGrid.cover_subset_activityCentre Z₀).trans hZ₀.2.1)
+    ((CubeGrid.cover_subset_activityCentre Z₀).trans hZ₀.activityCentre_subset)
 
 /-- **`lem:fluctuation-identity`(iii), the vanishing (Core: "`𝖧(Z) = 0` unless every linked class
 of `Z` meets `Λ`")**: for a union `Λ` of cubes of `π_{n+1}` which every domain and every bond meets
@@ -126,7 +126,7 @@ theorem activity_paramTerm_eq_zero_of_disjoint (hg : g.side ∣ G.side) (hK : K.
   have hW : ∀ W : Finset g.Idx, Cubes.IsConn W → W ⊆ Z₀ → q ∈ W →
       ¬Disjoint (CubeGrid.cover g G W) Λ → False := fun W hW hWZ hqW hWΛ ↦ by
     have hWC := (CubeGrid.activityCentre_subset_or_subset hg hsep hW
-      ((CubeGrid.activityCentre_mono hWZ).trans hZ₀.2.1)).resolve_right fun h ↦
+      ((CubeGrid.activityCentre_mono hWZ).trans hZ₀.activityCentre_subset)).resolve_right fun h ↦
         (mem_sdiff.1 (h (CubeGrid.activityCentre_mono (singleton_subset_iff.2 hqW)
           (CubeGrid.parent_mem_activityCentre_singleton q)))).2 hpq
     exact hWΛ (hCΛ.mono_left ((CubeGrid.cover_subset_activityCentre W).trans hWC))

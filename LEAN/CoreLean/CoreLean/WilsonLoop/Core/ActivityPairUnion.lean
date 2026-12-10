@@ -219,21 +219,24 @@ theorem IsActivityPair.exists_activityCentre_singleton_subset (hg : g.side ∣ G
     (h : IsActivityPair g G (X ∪ Y) Z₀) {c : G.Idx} (hc : c ∈ X) :
     ∃ q ∈ Z₀, CubeGrid.activityCentre g G {q} ⊆ X ∧
       ∃ c' ∈ CubeGrid.activityCentre g G {q}, Cubes.Linked X c c' := by
-  obtain ⟨c', hc', hl⟩ := (Cubes.componentsMeet_iff h.2.1).1 h.2.2 c (mem_union_left _ hc)
+  obtain ⟨c', hc', hl⟩ :=
+    (Cubes.componentsMeet_iff h.activityCentre_subset).1 h.componentsMeet c (mem_union_left _ hc)
   have hlX := hl.of_union_of_separated hXY hc
   obtain ⟨q, hq, hcq⟩ := CubeGrid.mem_activityCentre_iff_exists_singleton.1 hc'
   refine ⟨q, hq, ?_, c', hcq, hlX⟩
   exact (CubeGrid.activityCentre_subset_or_subset hg hXY (Cubes.isConn_singleton q)
-    ((CubeGrid.activityCentre_mono (singleton_subset_iff.2 hq)).trans h.2.1)).resolve_right
+    ((CubeGrid.activityCentre_mono (singleton_subset_iff.2 hq)).trans
+      h.activityCentre_subset)).resolve_right
     fun hY ↦ disjoint_left.1 (disjoint_coe.1 hXY.disjoint) (hlX.mem hc) (hY hcq)
 
 /-- **A union of pairs of two parts is a pair of their union** (Core, the proof of
 `lem:fluctuation-identity`(iii)). -/
 theorem IsActivityPair.union (ha : IsActivityPair g G Z₁ a) (hb : IsActivityPair g G Z₂ b) :
     IsActivityPair g G (Z₁ ∪ Z₂) (a ∪ b) := by
-  rw [IsActivityPair, CubeGrid.activityCentre_union]
-  exact ⟨ha.1.mono subset_union_left, union_subset_union ha.2.1 hb.2.1,
-    ha.2.2.union hb.2.2 ha.2.1 hb.2.1⟩
+  refine ⟨ha.nonempty.mono subset_union_left, ?_, ?_⟩ <;> rw [CubeGrid.activityCentre_union]
+  · exact union_subset_union ha.activityCentre_subset hb.activityCentre_subset
+  · exact ha.componentsMeet.union hb.componentsMeet ha.activityCentre_subset
+      hb.activityCentre_subset
 
 /-- **The cubes of a pair of `Z₁ ∪ Z₂` centred in `Z₁` form a pair of `Z₁`**, for separated parts,
 `Z₁` nonempty and nested grids (Core, the proof of `lem:fluctuation-identity`(iii): "`Zⁱ₀` is
@@ -278,12 +281,14 @@ theorem sum_isActivityPair_union (hg : g.side ∣ G.side)
     exact ⟨hZ₀.centredPart hg hZ hZ₁, (union_comm Z₁ Z₂ ▸ hZ₀).centredPart hg hZ.symm hZ₂⟩
   · rintro ⟨a, b⟩ hp
     simp only [mem_product, mem_filter, mem_univ, true_and] at hp
-    refine Prod.ext (CubeGrid.centredPart_union_of_subset hd hp.1.2.1 hp.2.2.1) ?_
+    refine Prod.ext (CubeGrid.centredPart_union_of_subset hd hp.1.activityCentre_subset
+      hp.2.activityCentre_subset) ?_
     simpa only [union_comm a b] using
-      CubeGrid.centredPart_union_of_subset hd.symm hp.2.2.1 hp.1.2.1
+      CubeGrid.centredPart_union_of_subset hd.symm hp.2.activityCentre_subset
+        hp.1.activityCentre_subset
   · intro Z₀ hZ₀
     simp only [mem_filter, mem_univ, true_and] at hZ₀
-    exact CubeGrid.centredPart_union_centredPart hg hZ hZ₀.2.1
+    exact CubeGrid.centredPart_union_centredPart hg hZ hZ₀.activityCentre_subset
 
 /-- **`𝖧(Z₁ ∪ Z₂) = J(𝖧₁(Z₁), 𝖧₂(Z₂))` from the factorisation of the terms** (Core, the proof of
 `lem:fluctuation-identity`(iii)): for nonempty parts `Z₁`, `Z₂` which share no cube and no wall,

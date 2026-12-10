@@ -412,17 +412,19 @@ theorem activity_union_of_separated (hc : IsActivityTermConstants.{u} c γf CB c
   obtain ⟨_, hS₂⟩ := hS.exists_comapMarks (e ∘ Sum.inr) m₂
   have hd := disjoint_coe.1 hZ.disjoint
   refine activity_union_of_activityTerm J hg hZ hZ₁ hZ₂ fun a b ha hb ↦ ?_
-  refine activityTerm_union_of_eqOn J hd ha.2.1 hb.2.1
-    (hc.analyticOnNhd_paramTerm hS (ha.1.mono subset_union_left) (hO _) hl _)
-    (hc.analyticOnNhd_paramTerm hS₁ ha.1 (hO a) hl _)
-    (hc.analyticOnNhd_paramTerm hS₂ hb.1 (hO b) hl _) fun p hp ↦ ?_
-  rw [union_sdiff_activityCentre_union hd ha.2.1 hb.2.1] at hp
-  refine hc.paramTerm_union_of_isClassLocal hγ hS hK (hKc.isSeparated hg hZ ha.2.1 hb.2.1) ha.1
-    hb.1 (fun i ↦ CubeGrid.disjoint_of_cover_subset_of_activityCentre_subset (he₁ i) hd hb.2.1)
-    (fun j ↦ CubeGrid.disjoint_of_cover_subset_of_activityCentre_subset (he₂ j) hd.symm ha.2.1)
+  have ha' := ha.activityCentre_subset
+  have hb' := hb.activityCentre_subset
+  refine activityTerm_union_of_eqOn J hd ha' hb'
+    (hc.analyticOnNhd_paramTerm hS (ha.nonempty.mono subset_union_left) (hO _) hl _)
+    (hc.analyticOnNhd_paramTerm hS₁ ha.nonempty (hO a) hl _)
+    (hc.analyticOnNhd_paramTerm hS₂ hb.nonempty (hO b) hl _) fun p hp ↦ ?_
+  rw [union_sdiff_activityCentre_union hd ha' hb'] at hp
+  refine hc.paramTerm_union_of_isClassLocal hγ hS hK (hKc.isSeparated hg hZ ha' hb') ha.nonempty
+    hb.nonempty (fun i ↦ CubeGrid.disjoint_of_cover_subset_of_activityCentre_subset (he₁ i) hd hb')
+    (fun j ↦ CubeGrid.disjoint_of_cover_subset_of_activityCentre_subset (he₂ j) hd.symm ha')
     hm hO hcl hl
     (ParamExp.norm_le_one_of_mem_unitBox hp) (ParamExp.mem_unitBox.1 hp).2 ?_
-  rwa [union_sdiff_of_subset ha.2.1, union_sdiff_of_subset hb.2.1]
+  rwa [union_sdiff_of_subset ha', union_sdiff_of_subset hb']
 
 end IsActivityTermConstants
 

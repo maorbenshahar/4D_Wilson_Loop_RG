@@ -538,7 +538,7 @@ theorem differentiableOn_activity_pairSum (Z : Finset G.Idx) :
     DifferentiableOn ℂ (fun l ↦ activity g G (K.pairSum (f l)) Z) 𝓛 := by
   simp only [activity_def, activityTerm_def]
   refine DifferentiableOn.fun_sum fun Z₀ hZ₀ ↦ ?_
-  have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.1
+  have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.nonempty
   refine DifferentiableOn.congr (DifferentiableOn.fun_sum fun p hp ↦ ?_)
     fun l hl ↦ hS.coeff_pairSum hfd hZ₀' hl _
   obtain ⟨hB, rfl⟩ := FluctuationGeometry.mem_pairsOf.1 hp
@@ -601,7 +601,7 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
     refine le_of_le_of_eq ?_ (FluctuationGeometry.sum_pairSum b Zs)
     rw [activity_def]
     refine (norm_sum_le _ _).trans (sum_le_sum fun Z₀ hZ₀ ↦ ?_)
-    have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.1
+    have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.nonempty
     rw [activityTerm_def, hS.coeff_pairSum hfd hZ₀' hl]
     refine (FluctuationGeometry.norm_pairSum_le _ _).trans
       (FluctuationGeometry.pairSum_le_pairSum fun 𝒟 B hB hZ ↦ ?_)
@@ -614,8 +614,8 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
     intro p hp
     obtain ⟨hB, hpair⟩ := hS' p hp
     dsimp only [b]
-    refine le_trans ?_ (exp_mul_activityBound_mul_exp_le hA hZ hpair.2.1 hr hS.E₀_pos hS.εV_pos
-      hS.M_pos hS.cA_pos hX hKc hw hθ₀)
+    refine le_trans ?_ (exp_mul_activityBound_mul_exp_le hA hZ hpair.activityCentre_subset hr
+      hS.E₀_pos hS.εV_pos hS.M_pos hS.cA_pos hX hKc hw hθ₀)
     gcongr
     exact activityBound_mono K _ _ hX hS.cA_pos.le hS.E₀_pos.le hS.εV_pos.le (hK𝔠 _ _ hB)
   -- the sum over the pairs
@@ -623,13 +623,13 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
     refine sum_prod_mul_prod_le_mul_exp hwY hwP (fun p hp ↦ ?_) fun h ↦ ?_
     · have hZ₀ : K.pairUnion p.1 p.2 ⊆ CubeGrid.refine g G Z :=
         (CubeGrid.subset_refine_activityCentre _).trans
-          (CubeGrid.refine_mono (hS' p hp).2.2.1)
+          (CubeGrid.refine_mono (hS' p hp).2.activityCentre_subset)
       exact ⟨fun y hy ↦ mem_filter.2 ⟨mem_univ _,
           ((K.domainCubes_subset_baseUnion hy).trans (K.baseUnion_subset_pairUnion _ _)).trans
             hZ₀⟩,
         fun b hb ↦ FluctuationGeometry.mem_bondsIn.2
           ((K.endCubes_subset_pairUnion hb).trans hZ₀)⟩
-    · obtain ⟨q, hq⟩ := (hS' _ h).2.1
+    · obtain ⟨q, hq⟩ := (hS' _ h).2.nonempty
       simp at hq
   have hW : W ≤ Real.exp (2 ^ 9 * θ) *
       activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA (Real.exp (32 * θ) * w) *
