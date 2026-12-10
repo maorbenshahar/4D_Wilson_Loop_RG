@@ -390,6 +390,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
