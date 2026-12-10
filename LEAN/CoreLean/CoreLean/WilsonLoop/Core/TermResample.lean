@@ -47,7 +47,8 @@ positive) and the shape of the expansion, and its image measure is the resamplin
 * `ExpansionTerm.complexIntegral_resample_smulAverage`, `Label.complexIntegral_rPrimeGaugeTerm`:
   `lem:r-normalisation`(iii) for complex terms.
 * `ExpansionTerm.complexIntegral_mulBlock`, `ExpansionTerm.toMeasure_mulBlock`: the measure of
-  `t.mulBlock hg` is `g · 𝐓[F]`.
+  `t.mulBlock hg` is `g · 𝐓[F]`; `ExpansionTerm.resample_mulBlock`: a weight which does not read
+  the field on `B` passes the resampling on `B`.
 * `ExpansionTerm.complexIntegral_resample_resample_comm`,
   `ExpansionTerm.toMeasure_resample_resample_comm` (the remark after `def:r-operation`): the
   resamplings of a term on disjoint sets of bonds commute, if neither kernel reads the other's set.
@@ -159,8 +160,8 @@ variable {V : Type*} [MeasurableSpace V] (t : ExpansionTerm.{u} V) {g : V → �
   (hg : Measurable g)
 
 /-- **The term with the integrand multiplied by a real function `g` of the block field**: its
-complex measure is `g · 𝐓[F]` (`complexIntegral_mulBlock`), and for a positive term and `g ≥ 0`
-its measure is `𝐓[F]` with the density `g` (`toMeasure_mulBlock`).  The operation `𝐑_X` of the
+complex measure is `g · 𝐓[F]` (`complexIntegral_mulBlock`), and for `g ≥ 0` its measure is
+`𝐓[F]` with the density `g` (`toMeasure_mulBlock`).  The operation `𝐑_X` of the
 Core multiplies `𝐑̄'_X τ` and `𝐑'_X τ` by `χ_n(X^{∼-6})` and `1 - χ_n(X^{∼-6})` so
 (`eq:r-component`). -/
 abbrev mulBlock : ExpansionTerm.{u} V :=
@@ -181,13 +182,23 @@ theorem IsPositive.mulBlock {t : ExpansionTerm.{u} V} (ht : t.IsPositive) (hg0 :
     (t.mulBlock hg).IsPositive :=
   isPositive_mulIntegrand ht _ fun _ ↦ Complex.zero_le_real.2 (hg0 _)
 
-/-- **The measure of a positive term multiplied by a nonnegative function `g` of the block field
-is `𝐓[F]` with the density `g`.** -/
-theorem toMeasure_mulBlock {t : ExpansionTerm.{u} V} (ht : t.IsPositive) (hg0 : ∀ W, 0 ≤ g W) :
+/-- **The measure of a term multiplied by a nonnegative function `g` of the block field is its
+measure with the density `g`**, for every term: the positive part of `F g` is `F⁺ g`. -/
+theorem toMeasure_mulBlock (hg0 : ∀ W, 0 ≤ g W) :
     (t.mulBlock hg).toMeasure = t.toMeasure.withDensity fun W ↦ ENNReal.ofReal (g W) := by
-  rw [toMeasure, weighted_mulIntegrand ht _ fun x ↦ Complex.zero_le_real.2 (hg0 _), toMeasure,
+  have hA : Measurable fun x ↦ (t.posPart x : ℝ≥0∞) := t.measurable_posPart.coe_nnreal_ennreal
+  have hB : Measurable fun x ↦ ENNReal.ofReal (g (t.toBlock x)) :=
+    (hg.comp t.measurable_toBlock).ennreal_ofReal
+  have hw : (t.mulBlock hg).weighted =
+      t.weighted.withDensity fun x ↦ ENNReal.ofReal (g (t.toBlock x)) := by
+    change t.measure.withDensity (fun x ↦ ((t.integrand x * (g (t.toBlock x) : ℂ)).re.toNNReal :
+      ℝ≥0∞)) = (t.measure.withDensity fun x ↦ (t.posPart x : ℝ≥0∞)).withDensity _
+    rw [← withDensity_mul _ hA hB]
+    congr 1 with x
+    simp only [Complex.re_mul_ofReal, Pi.mul_apply, posPart, ENNReal.ofReal, ← ENNReal.coe_mul]
+    rw [mul_comm (t.integrand x).re, Real.toNNReal_mul (hg0 _), mul_comm]
+  rw [toMeasure, hw, toMeasure,
     ← Measure.map_withDensity_comp _ t.measurable_toBlock hg.ennreal_ofReal]
-  simp only [Complex.ofReal_re, Function.comp_def, ENNReal.ofReal]
   rfl
 
 end MulBlock
@@ -233,6 +244,17 @@ term): the integrand is unchanged. -/
 theorem IsPositive.resample {t : ExpansionTerm.{u} (GField G m)} (ht : t.IsPositive) :
     (t.resample B κ).IsPositive := fun p ↦
   ht p.1
+
+/-- **Multiplying by a weight of the block field which does not read the field on `B` commutes
+with the resampling on `B`** (Core, `eq:r-component`): the resampled field agrees with the field
+off `B`. -/
+theorem resample_mulBlock {g : GField G m → ℝ} (hg : Measurable g)
+    (hgB : ∀ v V, g (GField.glue B v V) = g V) :
+    (t.mulBlock hg).resample B κ = (t.resample B κ).mulBlock hg :=
+  (t.resample B κ).withIntegrand_congr _ _ (funext fun p ↦ by
+    change t.integrand p.1 * (g (t.toBlock p.1) : ℂ) =
+      t.integrand p.1 * (g (GField.glue B p.2 (t.toBlock p.1)) : ℂ)
+    rw [hgB])
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 

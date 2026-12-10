@@ -35,8 +35,6 @@ concludes.
   `Label.componentWeight_glue_of_disjoint`: `χ_n(X^{∼-6})` reads the field on the bonds within `X`
   only.
 * `Label.boxNormaliser_glue_of_disjoint`: so does the normaliser `𝒩^r_X`.
-* `ExpansionTerm.resample_mulBlock`, `ExpansionTerm.toMeasure_mulBlock_of_nonneg`: the weight of
-  the block field and the resampling.
 * `Label.boxResampleTerm_mulBlock`, `Label.rComponentTerm_rComponentTerm`: a part of `𝐑_X 𝐑_Y` on
   a term is the term resampled on both boxes and weighted by both weights.
 * `Label.complexIntegral_rComponentTerm_comm`, `Label.toMeasure_rComponentTerm_comm`: the parts of
@@ -74,47 +72,6 @@ namespace WilsonLoop
 universe u
 
 variable {N : ℕ}
-
-/-! ### Terms: a weight of the block field and the resampling -/
-
-namespace ExpansionTerm
-
-/-- **The measure of a term multiplied by a nonnegative function `g` of the block field is its
-measure with the density `g`**, for every term (`toMeasure_mulBlock` for a positive one): the
-positive part of `F g` is `F⁺ g`. -/
-theorem toMeasure_mulBlock_of_nonneg {V : Type*} [MeasurableSpace V] (t : ExpansionTerm.{u} V)
-    {g : V → ℝ} (hg : Measurable g) (hg0 : ∀ W, 0 ≤ g W) :
-    (t.mulBlock hg).toMeasure = t.toMeasure.withDensity fun W ↦ ENNReal.ofReal (g W) := by
-  have hA : Measurable fun x ↦ (t.posPart x : ℝ≥0∞) := t.measurable_posPart.coe_nnreal_ennreal
-  have hB : Measurable fun x ↦ ENNReal.ofReal (g (t.toBlock x)) :=
-    (hg.comp t.measurable_toBlock).ennreal_ofReal
-  have hw : (t.mulBlock hg).weighted =
-      t.weighted.withDensity fun x ↦ ENNReal.ofReal (g (t.toBlock x)) := by
-    change t.measure.withDensity (fun x ↦ ((t.integrand x * (g (t.toBlock x) : ℂ)).re.toNNReal :
-      ℝ≥0∞)) = (t.measure.withDensity fun x ↦ (t.posPart x : ℝ≥0∞)).withDensity _
-    rw [← withDensity_mul _ hA hB]
-    congr 1 with x
-    simp only [Complex.re_mul_ofReal, Pi.mul_apply, posPart, ENNReal.ofReal, ← ENNReal.coe_mul]
-    rw [mul_comm (t.integrand x).re, Real.toNNReal_mul (hg0 _), mul_comm]
-  rw [toMeasure, hw, toMeasure,
-    ← Measure.map_withDensity_comp _ t.measurable_toBlock hg.ennreal_ofReal]
-  rfl
-
-variable {m : ℕ} {G : GaugeGroup N}
-
-/-- **Multiplying by a weight of the block field which does not read the field on `B` commutes
-with the resampling on `B`** (Core, `eq:r-component`): the resampled field agrees with the field
-off `B`. -/
-theorem resample_mulBlock (t : ExpansionTerm.{u} (GField G m)) (B : Finset (Fin 4 × Site m))
-    (κ : Kernel (GField G m) (B → G.carrier)) {g : GField G m → ℝ} (hg : Measurable g)
-    (hgB : ∀ v V, g (GField.glue B v V) = g V) :
-    (t.mulBlock hg).resample B κ = (t.resample B κ).mulBlock hg :=
-  (t.resample B κ).withIntegrand_congr _ _ (funext fun p ↦ by
-    change t.integrand p.1 * (g (t.toBlock p.1) : ℂ) =
-      t.integrand p.1 * (g (GField.glue B p.2 (t.toBlock p.1)) : ℂ)
-    rw [hgB])
-
-end ExpansionTerm
 
 namespace Label
 
@@ -230,7 +187,7 @@ theorem toMeasure_rComponentTerm_comm :
   have hw (Z : Finset (C.pi n ℓ.ord_le).Idx) (c : Bool) :=
     (ℓ.measurable_componentWeight Z 𝔫.toHistoryTests c).ennreal_ofReal
   rw [rComponentTerm_rComponentTerm hX hY hXY, rComponentTerm_rComponentTerm hY hX hXY.symm]
-  simp only [ExpansionTerm.toMeasure_mulBlock_of_nonneg _ _ (ℓ.componentWeight_nonneg _ _ _)]
+  simp only [ExpansionTerm.toMeasure_mulBlock _ _ (ℓ.componentWeight_nonneg _ _ _)]
   rw [toMeasure_boxResampleTerm_comm hX hY hXY b b' t, ← withDensity_mul _ (hw Y b') (hw X b),
     ← withDensity_mul _ (hw X b) (hw Y b'), mul_comm]
 

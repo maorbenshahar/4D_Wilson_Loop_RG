@@ -26,9 +26,11 @@ component, in complex form.
 
 * `Label.componentTest_mem_Icc`, `Label.measurable_componentTest`, `Label.componentTest_smul`:
   the test takes values in `[0, 1]`, is measurable, and is gauge invariant.
-* `Label.sum_toMeasure_rComponentTerm`: the parts of a positive term sum to `𝐑_X` of its measure.
+* `Label.sum_toMeasure_rComponentTerm`: the measures of the parts of a term sum to `𝐑_X` of its
+  measure.
 * `Label.isPositive_rComponentTerm`, `Label.sum_mass_rComponentTerm` (`lem:r-integrals`, the
-  positivity and the total mass): `𝐑_X` keeps a positive term positive and keeps its mass.
+  positivity and the total mass): `𝐑_X` keeps a positive term positive, and keeps the mass of every
+  term.
 * `Label.sum_complexIntegral_rComponentTerm` (`lem:r-integrals`, one component, complex form):
   `∫ f d(𝐑_X τ) = ∫ f dτ` for a bounded function `f` which does not read the field on the bonds
   with an end in `Λ_X`.
@@ -182,8 +184,8 @@ theorem boxResampleTerm_false (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
 /-- **The two parts of `𝐑_X` on a term** (Core, `def:r-operation`(iii), `eq:r-component`): the
 term `𝐑̄'_X t` multiplied by `χ_n(X^{∼-6})` (`true`, the component of the first class) and the
 term `𝐑'_X t` multiplied by `1 - χ_n(X^{∼-6})` (`false`), the weights being read off the block
-field of the resampled term.  For a positive term the measures of the two parts sum to `𝐑_X` of
-its measure (`sum_toMeasure_rComponentTerm`). -/
+field of the resampled term.  The measures of the two parts sum to `𝐑_X` of the term's measure
+(`sum_toMeasure_rComponentTerm`). -/
 def rComponentTerm (b : Bool) (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
     ExpansionTerm.{u} (GField G (C.cellNum n)) :=
   (ℓ.boxResampleTerm P X 𝔫 s b t).mulBlock (ℓ.measurable_componentWeight X 𝔫.toHistoryTests b)
@@ -210,16 +212,13 @@ theorem isPositive_rComponentTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n)
   (isPositive_boxResampleTerm ht b).mulBlock (ℓ.measurable_componentWeight X _ b)
     (ℓ.componentWeight_nonneg X _ b)
 
-/-- **The parts of `𝐑_X` on a positive term sum to `𝐑_X` of its measure** (Core,
-`eq:r-component`). -/
-theorem sum_toMeasure_rComponentTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
-    (ht : t.IsPositive) :
+/-- **The measures of the parts of `𝐑_X` on a term sum to `𝐑_X` of its measure** (Core,
+`eq:r-component`), for every term. -/
+theorem sum_toMeasure_rComponentTerm :
     ∑ b, (ℓ.rComponentTerm P X 𝔫 s b t).toMeasure = ℓ.rComponent P X 𝔫 s t.toMeasure := by
   rw [Fintype.sum_bool, rComponentTerm, rComponentTerm,
-    ExpansionTerm.toMeasure_mulBlock _ (isPositive_boxResampleTerm ht true)
-      (ℓ.componentWeight_nonneg X _ true),
-    ExpansionTerm.toMeasure_mulBlock _ (isPositive_boxResampleTerm ht false)
-      (ℓ.componentWeight_nonneg X _ false),
+    ExpansionTerm.toMeasure_mulBlock _ _ (ℓ.componentWeight_nonneg X _ true),
+    ExpansionTerm.toMeasure_mulBlock _ _ (ℓ.componentWeight_nonneg X _ false),
     boxResampleTerm_true, boxResampleTerm_false, toMeasure_rPrimeGaugeTerm, toMeasure_rPrimeTerm]
   rfl
 
@@ -283,18 +282,18 @@ theorem lintegral_rPrimeGauge [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s
   exact GField.lintegral_resample_smulAverage _ τ (ℓ.boxGaugeHaar P X G)
     ae_boxGaugeHaar_mem_trivialOff containsBondsAt_treatedBoxBonds hg hgA
 
-/-- **`𝐑_X` keeps the mass of a positive term** (Core, `lem:r-integrals`, `f = 1`), where
-`𝒩^r_X > 0` for all `r`, almost everywhere for the term's measure `F τ` (`t.weighted`; it suffices
-where the integrand does not vanish, `ExpansionTerm.ae_weighted_of_ae_integrand_ne_zero`). -/
-theorem sum_mass_rComponentTerm [NeZero N] {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
-    (ht : t.IsPositive) (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
+/-- **`𝐑_X` keeps the mass of a term** (Core, `lem:r-integrals`, `f = 1`), where `𝒩^r_X > 0` for
+all `r`, almost everywhere for the term's measure `F τ` (`t.weighted`; it suffices where the
+integrand does not vanish, `ExpansionTerm.ae_weighted_of_ae_integrand_ne_zero`).  The mass is that
+of the measure `𝐓[F]`, so no positivity of the term is needed. -/
+theorem sum_mass_rComponentTerm [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ᵐ x ∂t.weighted, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
     ∑ b, (ℓ.rComponentTerm P X 𝔫 s b t).mass = t.mass := by
   have hχ := ℓ.measurable_componentTest X 𝔫.toHistoryTests
   simp only [← ExpansionTerm.toMeasure_apply_univ]
   rw [Fintype.sum_bool, ← Pi.add_apply, ← FunLike.coe_add,
     ← Fintype.sum_bool fun b ↦ (ℓ.rComponentTerm P X 𝔫 s b t).toMeasure,
-    sum_toMeasure_rComponentTerm ht, rComponent,
+    sum_toMeasure_rComponentTerm, rComponent,
     FunLike.coe_add, Pi.add_apply, withDensity_apply _ MeasurableSet.univ,
     withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, Measure.restrict_univ,
     lintegral_rPrimeGauge H hχ.ennreal_ofReal fun u _ W ↦ by rw [componentTest_smul],
