@@ -24,8 +24,10 @@ namespace CoreLean.ParamExp
 variable {ι : Type*} [DecidableEq ι] [Fintype ι] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace ℂ E] [CompleteSpace E] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
-/-- **The coefficient is holomorphic in an outer variable** `x ∈ U` in which `f(x; p)` is
-holomorphic at every point `p` of the box, for `f(x; ·)` analytic on the box. -/
+/-- **The coefficient is holomorphic in an outer variable** (Core, `lem:parameter-expansion`; the
+holomorphy in `λ` of `lem:activity-sum`): the coefficient `f_σ` of `f(x; ·)` is holomorphic in
+`x ∈ U` when `f(x; p)` is holomorphic in `x` at every point `p` of the box and `f(x; ·)` is
+analytic on the box. -/
 theorem differentiableOn_coeff {U : Set X} {σ : Finset ι} {F : X → (ι → ℂ) → E} {s : ι → ℂ}
     (hF : ∀ x ∈ U, AnalyticOnNhd ℂ (F x) (unitBox σ s))
     (hd : ∀ p ∈ unitBox σ s, DifferentiableOn ℂ (fun x ↦ F x p) U) :

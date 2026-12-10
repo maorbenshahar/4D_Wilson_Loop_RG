@@ -21,8 +21,8 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
 ## Main definitions
 
 * `CoreLean.WilsonLoop.FluctuationGeometry.IsGridGeometry`: a cube geometry on a grid whose domains
-  are connected unions of cubes with sizes at least their linear sizes, and whose bonds have at most
-  two cubes.  The geometry of a step has it (`Scales.isGridGeometry_stepGeometry`).
+  are distinct connected unions of cubes with sizes at least their linear sizes, and whose bonds
+  have at most two cubes.  The geometry of a step has it (`Scales.isGridGeometry_stepGeometry`).
 
 ## Main statements
 
@@ -37,6 +37,10 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
   `FluctuationGeometry.IsGridGeometry.card_pairUnion_sdiff_baseUnion_le` and
   `.card_components_pairUnion_le`: `#(Z₀ \ Y₀) ≤ 2 #P` and `m ≤ #𝐃 + m_# + 2 #P` on a grid, `m`
   the number of the components of `Z₀` and `m_#` that of `D^#` (`0` without marked factors).
+* `FluctuationGeometry.IsGridGeometry.isDomainSummable`: `eq:domain-sum` for `κ ≥ κ_c`
+  (`lem:cube-count`).
+* `FluctuationGeometry.IsGridGeometry.card_pairUnion_le`:
+  `#(Z₀) ≤ 2⁹ Σ_{Y ∈ 𝐃}(1 + d_n(Y)) + 2 #P` without marked factors.
 * `FluctuationGeometry.IsGridGeometry.linSize_le_of_activityCentre_subset`:
   `eq:activity-sum-geometry`.
 
@@ -314,10 +318,11 @@ variable {n : ℕ} [NeZero n]
 
 /-- **A cube geometry on a grid** (Core, `def:fluctuation-data`, `def:localisation`(iv); the
 setting of `lem:activity-sum`): over the cubes of a grid `g` (the Core's `π_n`), the domains are
-connected unions of cubes (domains of `𝐃_n`) whose sizes are at least their linear sizes `d_n(Y)`,
-and every bond has at most two cubes, those of its two ends (a site lies in exactly one cube, in
-the Core's geometry as in the model: no site lies on the boundary of a cube).  The geometry of a
-step has it (`Scales.isGridGeometry_stepGeometry`). -/
+connected unions of cubes (domains of `𝐃_n`), each counted once, whose sizes are at least their
+linear sizes `d_n(Y)`, and every bond has at most two cubes, those of its two ends (a site lies in
+exactly one cube, in the Core's geometry as in the model: no site lies on the boundary of a cube).
+The geometry of a step has it (`Scales.isGridGeometry_stepGeometry`); `eq:domain-sum` follows
+(`IsGridGeometry.isDomainSummable`). -/
 structure IsGridGeometry (g : CubeGrid n) (K : FluctuationGeometry T ι 𝔊 g.Idx) : Prop where
   /-- The domains are connected unions of cubes. -/
   isConn_domainCubes : ∀ y, IsConn (K.domainCubes y)
@@ -325,6 +330,8 @@ structure IsGridGeometry (g : CubeGrid n) (K : FluctuationGeometry T ι 𝔊 g.I
   linSize_domainCubes_le : ∀ y, g.linSize (K.domainCubes y) ≤ K.size y
   /-- A bond has at most two cubes, those of its ends. -/
   card_endCubes_le : ∀ b, #(K.endCubes b) ≤ 2
+  /-- Distinct indices are distinct domains: `𝐃_n` is a set of domains. -/
+  injective_domainCubes : Function.Injective K.domainCubes
 
 namespace IsGridGeometry
 
@@ -338,6 +345,33 @@ theorem size_nonneg (y : ι) : 0 ≤ K.size y :=
 /-- The domain geometry of a geometry on a grid has nonnegative sizes. -/
 theorem nonnegSize [Fintype T] : K.toDomainGeometry.NonnegSize :=
   hK.size_nonneg
+
+/-- The domains of a geometry on a grid are nonempty. -/
+theorem domainCubes_nonempty (y : ι) : (K.domainCubes y).Nonempty :=
+  (hK.isConn_domainCubes y).nonempty
+
+/-- **`eq:domain-sum` for a geometry on a grid** (Core, `lem:cube-count`): for `κ ≥ κ_c` and every
+cube `q`, the sum of `e^{-κ d(Y)}` over the domains `Y ∋ q` is at most `c_dom`.  The domains are
+distinct domains of the grid, with sizes at least their linear sizes, so the sum is at most that
+of `CubeGrid.sum_exp_neg_linSize_le_D7`. -/
+theorem isDomainSummable [Fintype ι] {κ : ℝ} (hκ : kappaC ≤ κ) :
+    K.IsDomainSummable κ PolymerGrid.D7 := by
+  classical
+  intro q
+  have hκ0 : 0 ≤ κ := kappaC_pos.le.trans hκ
+  calc ∑ y with q ∈ K.domainCubes y, Real.exp (-(κ * K.size y))
+      ≤ ∑ y with q ∈ K.domainCubes y, Real.exp (-(κ * g.linSize (K.domainCubes y))) :=
+        sum_le_sum fun y _ ↦ Real.exp_le_exp.2 <| neg_le_neg <|
+          mul_le_mul_of_nonneg_left (hK.linSize_domainCubes_le y) hκ0
+    _ = ∑ X ∈ (univ.filter fun y ↦ q ∈ K.domainCubes y).image K.domainCubes,
+          Real.exp (-(κ * g.linSize X)) := by
+        rw [sum_image fun _ _ _ _ h ↦ hK.injective_domainCubes h]
+    _ ≤ ∑ X ∈ Cubes.domains g.num with q ∈ X, Real.exp (-(κ * g.linSize X)) :=
+        sum_le_sum_of_subset_of_nonneg (fun X hX ↦ by
+          obtain ⟨y, hy, rfl⟩ := mem_image.1 hX
+          exact mem_filter.2 ⟨Cubes.mem_domains.2 (hK.isConn_domainCubes y),
+            (mem_filter.1 hy).2⟩) fun _ _ _ ↦ (Real.exp_pos _).le
+    _ ≤ PolymerGrid.D7 := g.sum_exp_neg_linSize_le_D7 hκ q
 
 variable [Fintype 𝔊]
 
@@ -358,6 +392,28 @@ theorem card_components_pairUnion_le (𝒟 : Finset ι) (P : Finset T) :
     exact sum_le_sum fun y _ ↦ (card_components_of_isConn (hK.isConn_domainCubes y)).le
   · rw [mul_comm, ← smul_eq_mul, ← sum_const]
     exact sum_le_sum fun b _ ↦ (card_components_le_card _).trans (hK.card_endCubes_le b)
+
+/-- **The cubes of `Z₀(𝐃, P)` on a grid**, without marked factors (Core, the proof of
+`lem:activity-sum`, "The sum"): `#(Z₀) ≤ Σ_{Y ∈ 𝐃} #(Y) + #(Z₀ \ Y₀) ≤ 2⁹ Σ_{Y ∈ 𝐃}(1 + d_n(Y)) +
+2 #P`, by `lem:cube-count` and `eq:activity-sum-counts` (the Core: `32 #P`). -/
+theorem card_pairUnion_le [IsEmpty 𝔊] (𝒟 : Finset ι) (B : Finset T) :
+    (#(K.pairUnion 𝒟 B) : ℝ) ≤ 2 ^ 9 * ∑ y ∈ 𝒟, (1 + K.size y) + 2 * #B := by
+  classical
+  have hbase : K.baseUnion 𝒟 = 𝒟.biUnion K.domainCubes := by
+    simp [baseUnion, univ_eq_empty]
+  have h₁ : (#(K.pairUnion 𝒟 B) : ℝ) ≤
+      #(K.pairUnion 𝒟 B \ K.baseUnion 𝒟) + #(K.baseUnion 𝒟) := by
+    exact_mod_cast card_le_card_sdiff_add_card
+  have h₂ : (#(K.pairUnion 𝒟 B \ K.baseUnion 𝒟) : ℝ) ≤ 2 * #B := by
+    exact_mod_cast hK.card_pairUnion_sdiff_baseUnion_le 𝒟 B
+  have h₃ : (#(K.baseUnion 𝒟) : ℝ) ≤ ∑ y ∈ 𝒟, (#(K.domainCubes y) : ℝ) := by
+    rw [hbase]
+    exact_mod_cast card_biUnion_le
+  have h₄ : ∑ y ∈ 𝒟, (#(K.domainCubes y) : ℝ) ≤ 2 ^ 9 * ∑ y ∈ 𝒟, (1 + K.size y) := by
+    rw [mul_sum]
+    exact sum_le_sum fun y _ ↦ (CubeGrid.card_le_two_pow_nine_mul g (hK.isConn_domainCubes y)).trans
+      (by gcongr; exact hK.linSize_domainCubes_le y)
+  linarith
 
 /-- **`eq:activity-sum-geometry`** (Core, the proof of `lem:activity-sum`): for data without
 marked factors on a grid `g` (the Core's `π_n`), nested in a grid `G` (`π_{n+1}`) of the ratio
@@ -410,13 +466,13 @@ theorem card_endCubes_fluctuationGeometry_le (b : B₀) :
     g.cubeOf ((S.cells j hj).centre (b.1.2 + unit _ b.1.1))}) fun c hc ↦ ?_).trans card_le_two
   rcases mem_endCubes_fluctuationGeometry.1 hc with rfl | rfl <;> simp
 
-/-- **The geometry of a grid is a cube geometry on the grid** when its domains are connected and
-their sizes are at least their linear sizes. -/
+/-- **The geometry of a grid is a cube geometry on the grid** when its domains are connected,
+distinct, and their sizes are at least their linear sizes. -/
 theorem isGridGeometry_fluctuationGeometry (hY : ∀ y, Cubes.IsConn (domainCubes y))
-    (hsize : ∀ y, g.linSize (domainCubes y) ≤ size y) :
+    (hsize : ∀ y, g.linSize (domainCubes y) ≤ size y) (hinj : Function.Injective domainCubes) :
     FluctuationGeometry.IsGridGeometry g
       (S.fluctuationGeometry j hj g B₀ domainCubes size markedCubes) :=
-  ⟨hY, hsize, card_endCubes_fluctuationGeometry_le⟩
+  ⟨hY, hsize, card_endCubes_fluctuationGeometry_le, hinj⟩
 
 variable (S j hj g B₀ markedCubes) in
 /-- **The geometry of a step is a cube geometry on its grid** (Core, `lem:activity-sum`): its
@@ -424,7 +480,8 @@ domains are the domains `𝐃` of the grid, with their linear sizes. -/
 theorem isGridGeometry_stepGeometry :
     FluctuationGeometry.IsGridGeometry g (S.stepGeometry j hj g B₀ markedCubes) := by
   rw [stepGeometry_eq_fluctuationGeometry]
-  exact isGridGeometry_fluctuationGeometry (fun Y ↦ Cubes.mem_domains.1 Y.2) fun _ ↦ le_rfl
+  exact isGridGeometry_fluctuationGeometry (fun Y ↦ Cubes.mem_domains.1 Y.2) (fun _ ↦ le_rfl)
+    Subtype.val_injective
 
 end Scales
 
