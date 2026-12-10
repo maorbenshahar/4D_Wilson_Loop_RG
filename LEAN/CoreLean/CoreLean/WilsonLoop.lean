@@ -54,6 +54,7 @@ import CoreLean.WilsonLoop.Core.ConditionedTerm
 import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.ConstraintLocality
+import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.CriticalCovariance

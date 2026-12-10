@@ -52,7 +52,7 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
 * **The marked factors.**  `lem:activity-sum` takes data without marked factors; the bound of the
   linear size assumes `IsEmpty 𝔊`, the counts do not.
 * **The step `(iii)`.**  The bound uses `lem:contracted-geometry`(iii) for `l = 3` layers in its
-  absolute form, `CubeGrid.linSize_cover_enlargeIter_le`, which is stated and not yet proved.
+  absolute form, `CubeGrid.linSize_cover_enlargeIter_le` (`Core/ContractedLayers.lean`).
 
 ## References
 

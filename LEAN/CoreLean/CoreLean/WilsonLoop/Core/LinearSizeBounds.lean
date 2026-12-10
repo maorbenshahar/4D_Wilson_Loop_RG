@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.LinkedClasses
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
@@ -27,8 +28,13 @@ together with `lem:cube-count`, and counts the components of unions of cubes.
 * `Cubes.enlargeIter_biUnion`, `CubeGrid.cover_biUnion`, `CubeGrid.activityCentre_biUnion`: the
   enlargement, the cover and `Z'₀` of a union are the unions.
 * `Cubes.IsConn.cover_enlargeIter`: `Z'_l` is connected (`lem:contracted-geometry`(iii)).
-* `CubeGrid.linSize_cover_enlargeIter_le`, `CubeGrid.linSizeRel_cover_enlargeIter_le`:
-  `lem:contracted-geometry`(iii) for `l` layers, absolute and relative; stated, not proved here.
+* `CubeGrid.cover_eq_image_K`, `CubeGrid.d_coarse_eq`: the cover and the linear size of the
+  coarser grid are upstream's.
+* `CubeGrid.linSize_cover_enlargeIter_le`: `lem:contracted-geometry`(iii) for `l` layers, the
+  absolute form, from `CoreLean.Contracted.Grid.contracted_iii_iterate_abs`
+  (`Core/ContractedLayers.lean`).
+* `CubeGrid.linSizeRel_cover_enlargeIter_le`: the relative form; stated, the case `l ≥ 2` not
+  proved here.
 
 ## Implementation notes
 
@@ -243,21 +249,36 @@ theorem _root_.CoreLean.WilsonLoop.Cubes.IsConn.cover_enlargeIter {Z : Finset g.
     IsConn (CubeGrid.cover g G (enlargeIter l Z)) :=
   CubeGrid.IsConn.cover h (hZ.enlargeIter l)
 
+/-- **The cover is the image under upstream's `K`**: for nested grids, the cover in `G` of a union
+`Y` of cubes of `g` is `Y.image K` (the sibling of `CubeGrid.meet_eq_prime`). -/
+theorem cover_eq_image_K (h : g.side ∣ G.side) {hh : ℕ}
+    (hn : (Cubes.idxGrid g.num).n = (2 * hh + 1) * G.num) (Y : Finset g.Idx) :
+    cover g G Y = Y.image (Contracted.Grid.K hn) :=
+  image_congr fun c _ ↦ parent_eq_K h hn c
+
+/-- Upstream's coarse grid `CoreLean.Contracted.Grid.coarse` of `g`, of the ratio
+`2h + 1 = G.side / g.side`, has the linear size of `G`. -/
+theorem d_coarse_eq (h : g.side ∣ G.side) {hh : ℕ} (hs : 2 * hh + 1 = G.side / g.side)
+    (hn : g.toContracted.n = (2 * hh + 1) * G.num) (A B : Finset G.Idx) :
+    (Contracted.Grid.coarse g.toContracted hh G.num hn).d A B = G.toContracted.d A B :=
+  Contracted.Grid.d_congr (by rw [← side_mul_div_side h, ← hs]; push_cast; ring) A B
+
 /-- **`lem:contracted-geometry`(iii) for `l` layers, the absolute form**: for nested grids of the
 ratio `L = G.side / g.side`, an integer `l` with `1 ≤ l < L/2`, and a connected union `Z` of cubes
 of `g`, the union `Z'_l` of the cubes of `G` which contain a cube of `Z^{∼l}` satisfies
-`L d_G(Z'_l) ≤ (1 + 324 l / L) d_g(Z) + 162 l`.
-
-Not proved here: upstream proves only the relative form for `l = 1`
-(`CoreLean.Contracted.Grid.contracted_iii`, here `CubeGrid.linSizeRel_meet_le`). The Core's proof
-covers an admissible set by arcs of length `L s` and adds a path of length `≤ 2 l s` for every
-cube of `Z'_l` which the set does not meet; its absolute form has no set `D` from which the far
-cubes are counted, which upstream's `CoreLean.Contracted.Grid.count_mass` needs. -/
-theorem linSize_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ} (hl : 1 ≤ l)
+`L d_G(Z'_l) ≤ (1 + 324 l / L) d_g(Z) + 162 l`.  From
+`CoreLean.Contracted.Grid.contracted_iii_iterate_abs`; the Core's hypothesis `1 ≤ l` is not
+needed. -/
+theorem linSize_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ} (_hl : 1 ≤ l)
     (hlL : 2 * l < G.side / g.side) {Z : Finset g.Idx} (hZ : IsConn Z) :
     ((G.side / g.side : ℕ) : ℝ) * G.linSize (cover g G (enlargeIter l Z)) ≤
       (1 + 324 * l / ((G.side / g.side : ℕ) : ℝ)) * g.linSize Z + 162 * l := by
-  sorry
+  set hh := (G.side / g.side - 1) / 2
+  have hs : 2 * hh + 1 = G.side / g.side := two_mul_half_add_one h
+  have hn : g.toContracted.n = (2 * hh + 1) * G.num := num_eq_of_two_mul_add_one hs h
+  rw [linSize_of_isConn (IsConn.cover h (hZ.enlargeIter l)), linSize_of_isConn hZ,
+    ← d_coarse_eq h hs hn, cover_eq_image_K h hn, ← hs]
+  exact Contracted.Grid.contracted_iii_iterate_abs (by omega) hZ
 
 /-- **`lem:contracted-geometry`(iii) for `l ≥ 2` layers, the relative form**: the case of
 `CubeGrid.linSizeRel_cover_enlargeIter_le` which upstream does not cover.
