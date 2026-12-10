@@ -407,6 +407,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 import CoreLean.WilsonLoop.GaugeGroup
 import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
+import CoreLean.WilsonLoop.GaugeGroup.Connected
 import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
