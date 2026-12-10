@@ -17,9 +17,12 @@ behind the split, and that the tests of the fluctuation read the field on their 
 * the tests of the cubes of `𝖱` read no inner bond.
 
 The facts hold for the unions `Λ` in the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade
-(`CubeSystem.cascadeStart`), which contains every value of the cascade; for every other union `𝟏_Λ`
-vanishes (`CubeSystem.regionIndicator_eq_zero_of_not_subset`), and so does its term
-(`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset`).
+(`CubeSystem.cascadeStart`), which contains every value of the cascade
+(`CubeSystem.cascadeRegion_subset_cascadeStart`): the Core states them for `Λ_{n+1}` "a value of
+the region of `def:step-regions`(vi) for the given `Ω_{n+1}` and `𝖱`" (`def:boundary-field`). For
+every other union `𝟏_Λ` vanishes (`CubeSystem.regionIndicator_eq_zero_of_not_subset`), and so does
+its term (`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset`, both in
+`Core/BoundaryChangeRegion.lean`).
 `Core/StepOuterFactors.lean` draws the consequences for the factors of the term.
 
 ## Main statements
@@ -29,7 +32,7 @@ vanishes (`CubeSystem.regionIndicator_eq_zero_of_not_subset`), and so does its t
   cubes of `𝗋_i` touching a cube which contains one of them.
 * `Label.disjoint_enlargedS_step_unionSites`: `S_{n+1}^{∼2}` shares no site with `Λ`;
   `Label.unitBond_mem_unitStarBondsOut_of_mem_stepBoundaryBonds`: `𝖲 ⊆ 𝖡^out`.
-* `CubeSystem.regionIndicator_eq_zero_of_not_subset`: `𝟏_Λ ≡ 0` off the start of the cascade.
+* `CubeSystem.cascadeStart_anti`: the start of the cascade shrinks as `𝖱` grows.
 * `mem_deviationBonds_of_mem_stepStarBonds`, `exists_mem_refine_mem_deviationBonds`: a bond of
   `𝖻^*(Ω_{n+1})` with an end in a cube `□''` of `𝗌_{n+1}` is a bond of `(□''^{∼2})^*`; an inner
   bond is one of a cube of `𝗌_{n+1}` in `Λ`.
@@ -103,11 +106,8 @@ variable {n : ℕ} [NeZero n] (g : CubeGrid n)
 @[simp]
 theorem disjoint_unionSites_iff {X Y : Finset g.Idx} :
     Disjoint (g.unionSites X) (g.unionSites Y) ↔ Disjoint X Y := by
-  refine ⟨fun h ↦ disjoint_left.2 fun c hc hc' ↦ disjoint_left.1 h
-      (show g.centre c ∈ g.unionSites X by rwa [mem_unionSites, cubeOf_centre])
-      (show g.centre c ∈ g.unionSites Y by rwa [mem_unionSites, cubeOf_centre]),
-    fun h ↦ disjoint_left.2 fun x hx hx' ↦
-      disjoint_left.1 h (mem_unionSites.1 hx) (mem_unionSites.1 hx')⟩
+  rw [disjoint_iff_inter_eq_empty, disjoint_iff_inter_eq_empty, ← unionSites_inter,
+    ← unionSites_empty, unionSites_inj]
 
 end CubeGrid
 
@@ -219,8 +219,9 @@ variable {C : CubeSystem} {ord : ℕ} {ℓ : Label C ord} {hk : ord < C.k} (σ :
 
 /-- **`S_{n+1}^{∼2}` shares no site with a union `Λ` of cubes of `𝗋_{n+1}` in the start
 `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade** (Core, `def:step-operation`: the bonds of `𝖲` are outer
-bonds). The Core states it for every value `Λ_{n+1}` of the cascade, and these lie in its start
-(`Cubes.cascadeLimit_subset`). -/
+bonds). The Core states it in the setting of `def:boundary-field`, for `Λ_{n+1}` "a value of the
+region of `def:step-regions`(vi) for the given `Ω_{n+1}` and `𝖱`", and these values lie in the start
+(`CubeSystem.cascadeRegion_subset_cascadeStart`). -/
 theorem disjoint_enlargedS_step_unionSites (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R) :
     Disjoint ((ℓ.step σ hLR).enlargedS (ord + 1) hk) ((C.r (ord + 1) hk).unionSites Λ) := by
   refine Disjoint.mono_left ((ℓ.step σ hLR).enlargedS_subset_unionSites_enlarge_cover _ _) ?_
@@ -254,7 +255,7 @@ theorem unitBond_mem_unitStarBondsOut_of_mem_stepBoundaryBonds
 
 end Label
 
-/-! ### The unions outside the start of the cascade -/
+/-! ### The start of the cascade -/
 
 namespace CubeSystem
 
@@ -265,32 +266,7 @@ variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω : Finset (C.r (ord + 
 theorem cascadeStart_anti (h : R ⊆ R') : C.cascadeStart hk Ω R' ⊆ C.cascadeStart hk Ω R :=
   sdiff_subset_sdiff Subset.rfl (enlarge_mono (meet_mono h))
 
-/-- **`𝟏_Λ ≡ 0` for a union `Λ` outside the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade**: every
-value of the cascade lies in its start (`Cubes.cascadeLimit_subset`). -/
-theorem regionIndicator_eq_zero_of_not_subset {t : ℝ≥0∞} {a : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞}
-    (hΛ : ¬Λ ⊆ C.cascadeStart hk Ω R) : C.regionIndicator hk Ω R t Λ a = 0 := by
-  rw [regionIndicator, ite_eq_right_iff]
-  rintro rfl
-  exact absurd cascadeLimit_subset hΛ
-
 end CubeSystem
-
-namespace HistoryTests.BoundaryChangeStep
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
-  {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂) {E : Type*} [NormedAddCommGroup E]
-  [NormedSpace ℝ E]
-
-/-- **The integral of a union `Λ` outside the start of the cascade vanishes**: its indicator is
-zero (`CubeSystem.regionIndicator_eq_zero_of_not_subset`). So the facts of the split, which hold for
-the unions in the start, cover every term of the sum over `Λ`. -/
-theorem regionChangeIntegral_eq_zero_of_not_subset {R : Finset (C.s (S.n + 1) S.hk).Idx}
-    {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (hΛ : ¬Λ ⊆ C.cascadeStart S.hk S.σ.region R)
-    (t t' : ℝ≥0∞) (X : Finset (C.s (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
-    S.regionChangeIntegral t t' X R Λ F = 0 := by
-  simp [regionChangeIntegral, CubeSystem.regionIndicator_eq_zero_of_not_subset hΛ]
-
-end HistoryTests.BoundaryChangeStep
 
 /-! ### The tests read the bonds of their cubes -/
 

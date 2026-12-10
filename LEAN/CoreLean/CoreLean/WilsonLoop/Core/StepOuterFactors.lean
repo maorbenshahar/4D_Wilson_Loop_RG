@@ -7,11 +7,12 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 # The factors of a step as functions of the outer variable
 
 The proof of `lem:step-term` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, "The change of
-variables") writes the variable `A'` of the integral of a union `Λ = Λ_{n+1}` as
-`A = A^in + A^out`, the inner variable on `𝖡^in = 𝖻^*(Λ)` and the outer variable on
-`𝖡^out = 𝖻^*(Ω_{n+1}) \ 𝖻^*(Λ)` (`def:step-operation`), and reads the factors of the term, but
-`χ^{(n)}(Λ)` and `F`, as functions of the outer variable. This file proves this at the level of the
-fields and of their magnitudes, for a union `Λ` in the start of the cascade
+variables") writes the variable of the integral of a union `Λ = Λ_{n+1}` as
+`A' = A^in + A'^out`, the inner variable on `𝖡^in = 𝖻^*(Λ)` and the outer variable on
+`𝖡^out = 𝖻^*(Ω_{n+1}) \ 𝖻^*(Λ)`, and reads the factors of the term, but `χ^{(n)}(Λ)` and `F`, as
+functions of the outer variable. (`def:step-operation` splits the field `A = Ψ_{n+1}(A')` in the
+same way, `A = A^in + A^out`, with the outer field `A^out`.) This file proves this at the level of
+the fields and of their magnitudes, for a union `Λ` in the start of the cascade
 (`Core/StepInnerOuter.lean`):
 
 * `Ψ_{n+1}` commutes with the translations by inner fields, and its derivative is invariant under
@@ -24,8 +25,10 @@ fields and of their magnitudes, for a union `Λ` in the start of the cascade
 
 ## Main definitions
 
-* `Scales.innerOuterFluct`: the fluctuation `A^in + A^out` on `𝖻^*(Ω_{n+1})` of the inner and
-  outer variables, each extended by zero (`extendFluct`).
+* `Scales.innerOuterFluct`: the sum on `𝖻^*(Ω_{n+1})` of a function on the inner bonds and one on
+  the outer bonds, each extended by zero (`extendFluct`): the split `A' = A^in + A'^out` of the
+  variable of `lem:step-term`, and the split `A = A^in + A^out` of the field of
+  `def:step-operation`.
 
 ## Main statements
 
@@ -39,13 +42,16 @@ fields and of their magnitudes, for a union `Λ` in the start of the cascade
 * `boundaryChange_add_of_forall_mem_eq_zero`, `HistoryTests.stepChange_add_extendFluct`:
   `Ψ_{n+1}` commutes with the translations by the fields which vanish on `𝖲`, among them the
   inner fields; `HistoryTests.fderiv_stepChange_add_extendFluct`: its derivative is invariant
-  under them.
+  under them; `HistoryTests.stepChange_innerOuterFluct`,
+  `HistoryTests.fderiv_stepChange_innerOuterFluct`: the same at `A^in + A'^out`.
 
 ## Implementation notes
 
-* The outer part of `A^in + A^out`, read on the bonds of `T^{(n)}`, is `A^out` read there
+* The outer part of `A^in + A'^out`, read on the bonds of `T^{(n)}`, is `A'^out` read there
   (`Scales.fluctOnBonds_extendFluct`), a function of the outer variable alone; its magnitudes are
-  at most those of `A^in + A^out` and differ from them only at inner bonds.
+  at most those of `A^in + A'^out` and differ from them only at inner bonds.
+* `Ψ_{n+1}` has no differentiability hypothesis in the invariance of its derivative: a map which
+  commutes with a translation has an invariant derivative (`fderiv_add_eq_of_forall_add`).
 * The remark is stated for every threshold `t`; the Core's is `ϑ_n`.
 -/
 
@@ -107,12 +113,7 @@ variable {S : Scales} {n : ℕ} {hn : n + 1 ≤ S.k}
 /-- Reading a field on the bonds of `T^{(n)}` is additive. -/
 theorem fluctOnBonds_add {E : Type*} [AddZeroClass E] (A B : T → E) :
     S.fluctOnBonds n hn T (A + B) = S.fluctOnBonds n hn T A + S.fluctOnBonds n hn T B := by
-  funext b
-  by_cases h : S.unitBond n hn b ∈ T
-  · rw [Pi.add_apply, fluctOnBonds_of_mem _ h, fluctOnBonds_of_mem _ h, fluctOnBonds_of_mem _ h,
-      Pi.add_apply]
-  · rw [Pi.add_apply, fluctOnBonds_of_notMem _ h, fluctOnBonds_of_notMem _ h,
-      fluctOnBonds_of_notMem _ h, add_zero]
+  simp only [fluctOnBonds_eq_extend, ← extend_add, add_zero]
 
 variable {G : GaugeGroup N} {hG : G.LieInput}
 
@@ -121,23 +122,17 @@ there.** -/
 @[simp]
 theorem fluctOnBonds_extendFluct (h : T₁ ⊆ T) (B : T₁ → LieSpace hG) :
     S.fluctOnBonds n hn T (extendFluct hG h B) = S.fluctOnBonds n hn T₁ B := by
-  funext b
-  by_cases h₁ : S.unitBond n hn b ∈ T₁
-  · rw [fluctOnBonds_of_mem _ (h h₁), fluctOnBonds_of_mem _ h₁, ExtendByZero.linearMap_apply,
-      show (⟨_, h h₁⟩ : T) = bondInclusion h ⟨_, h₁⟩ from rfl,
-      (injective_bondInclusion h).extend_apply]
-  · by_cases hT : S.unitBond n hn b ∈ T
-    · rw [fluctOnBonds_of_mem _ hT, fluctOnBonds_of_notMem _ h₁, ExtendByZero.linearMap_apply,
-        extend_apply' _ _ _ fun ⟨b', hb'⟩ ↦
-          h₁ ((show b'.1 = S.unitBond n hn b from congrArg Subtype.val hb') ▸ b'.2),
-        Pi.zero_apply]
-    · rw [fluctOnBonds_of_notMem _ hT, fluctOnBonds_of_notMem _ h₁]
+  rw [fluctOnBonds_eq_extend, fluctOnBonds_eq_extend]
+  exact ((injective_bondInclusion h).extend_comp
+    ((S.unitBond n hn).symm.injective.comp Subtype.val_injective) B 0).symm
 
 variable (S n hn hG) in
-/-- **The fluctuation `A = A^in + A^out` of the inner and outer variables** (Core,
-`def:step-operation`), for a region `Ω` and a union `Λ`: the inner variable on
-`𝖡^in = 𝖻^*(Λ)` and the outer variable on `𝖡^out = 𝖻^*(Ω) \ 𝖻^*(Λ)`, each extended by zero to
-`𝖻^*(Ω)`. -/
+/-- **The sum `A^in + A^out` of an inner and an outer function**, for a region `Ω` and a union `Λ`:
+`Ain` on `𝖡^in = 𝖻^*(Λ)` and `Aout` on `𝖡^out = 𝖻^*(Ω) \ 𝖻^*(Λ)`, each extended by zero to
+`𝖻^*(Ω)`. With `Aout` the outer variable `A'^out`, it is the split `A' = A^in + A'^out` of the
+variable of `lem:step-term` (Core, "The change of variables"), at which `𝟏_Λ`, the factors `χ`
+and `χ'^{loc}` are read; with `Aout` the restriction of `Ψ_{n+1}(A')` to `𝖡^out`, it is the split
+`A = A^in + A^out` of the field of `def:step-operation`, with the outer field `A^out`. -/
 def innerOuterFluct (Ω Λ : Finset (Site S.size)) (Ain : S.unitStarBondsIn n hn Ω Λ → LieSpace hG)
     (Aout : S.unitStarBondsOut n hn Ω Λ → LieSpace hG) : S.unitStarBonds n hn Ω → LieSpace hG :=
   extendFluct hG (S.unitStarBondsIn_subset n hn Ω Λ) Ain +
@@ -171,7 +166,7 @@ theorem fluctOnBonds_unitStarBondsOut_of_mem {b : Fin 4 × Site (S.cellNum n)}
     (disjoint_left.1 (S.disjoint_unitStarBondsIn_unitStarBondsOut n hn Ω Λ) hb)
 
 /-- **The magnitudes of the outer variable are at most those of the fluctuation.** -/
-theorem fluctMagnitude_unitStarBondsOut_le (g : ℝ) :
+theorem fluctMagnitude_outer_le_innerOuterFluct (g : ℝ) :
     fluctMagnitude g (S.fluctOnBonds n hn _ Aout) ≤
       fluctMagnitude g (S.fluctOnBonds n hn _ (S.innerOuterFluct n hn hG Ω Λ Ain Aout)) := by
   intro b
@@ -182,10 +177,12 @@ theorem fluctMagnitude_unitStarBondsOut_le (g : ℝ) :
 
 /-- **The magnitudes of the outer variable differ from those of the fluctuation only at inner
 bonds**: bonds of `𝖻^*(Ω)` with both ends in `Λ`. -/
-theorem mem_stepStarBonds_of_fluctMagnitude_ne {g : ℝ} {b : Fin 4 × Site (S.cellNum n)}
+theorem unitBond_mem_unitStarBondsIn_of_fluctMagnitude_ne {g : ℝ}
+    {b : Fin 4 × Site (S.cellNum n)}
     (h : fluctMagnitude g (S.fluctOnBonds n hn _ Aout) b ≠
       fluctMagnitude g (S.fluctOnBonds n hn _ (S.innerOuterFluct n hn hG Ω Λ Ain Aout)) b) :
-    b ∈ S.stepStarBonds n hn Ω ∧ b ∈ S.bondsWithin n (by omega) Λ := by
+    S.unitBond n hn b ∈ S.unitStarBondsIn n hn Ω Λ := by
+  rw [mem_unitStarBondsIn]
   by_contra hb
   refine h ?_
   unfold fluctMagnitude
@@ -224,10 +221,10 @@ theorem fluctPassProduct_innerOuterFluct_eq_mul (hΛ : Λ ⊆ C.cascadeStart hk 
           (fluctMagnitude g (C.fluctOnBonds n hk _ (C.innerOuterFluct n hk hG _ _ Ain Aout)))
           (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) :=
   fluctPassProduct_eq_sdiff_mul_of_le (refine_subset_innerCubes_sdiff hΛ)
-    (Scales.fluctMagnitude_unitStarBondsOut_le Ain Aout g) fun _ hb ↦
-      exists_mem_refine_mem_deviationBonds
-        (Scales.mem_stepStarBonds_of_fluctMagnitude_ne Ain Aout hb).1
-        (Scales.mem_stepStarBonds_of_fluctMagnitude_ne Ain Aout hb).2
+    (Scales.fluctMagnitude_outer_le_innerOuterFluct Ain Aout g) fun _ hb ↦
+      have h := Scales.mem_unitStarBondsIn.1
+        (Scales.unitBond_mem_unitStarBondsIn_of_fluctMagnitude_ne Ain Aout hb)
+      exists_mem_refine_mem_deviationBonds h.1 h.2
 
 /-- **`𝟏_Λ` is a function of the outer variable** (Core, the remark after `def:step-operation`, by
 `lem:region-cascade`(iii)). -/
@@ -258,9 +255,10 @@ namespace Label.StepChoice
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (σ : ℓ.StepChoice hk)
   {Λ : Finset (C.r (n + 1) hk).Idx} {G : GaugeGroup N} {hG : G.LieInput}
 
-/-- **`χ'^{loc}_n(S_{n+1})` is a function of the outer variable** (Core, `def:step-operation`), for
-a union `Λ` in the start of the cascade: the tests of the cubes of `S_{n+1}` read the field on
-`S_{n+1}^{∼2}`, which shares no site with `Λ`. -/
+/-- **`χ'^{loc}_n(S_{n+1})` is a function of the outer variable** (Core, `def:step-operation`, the
+proof of `lem:step-term`: "`χ'^{loc}_n(S_{n+1})` … are functions of the outer variable"), for a
+union `Λ` in the start of the cascade: the local tests of `def:boundary-field`(v) of the cubes of
+`S_{n+1}` read the field on `S_{n+1}^{∼2}`, which shares no site with `Λ`. -/
 theorem localDeviationProduct_innerOuterFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
     (Ain : C.unitStarBondsIn n hk ((C.r (n + 1) hk).unionSites σ.region)
       ((C.r (n + 1) hk).unionSites Λ) → LieSpace hG)
@@ -321,9 +319,8 @@ theorem stepChange_add_extendFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.
   refine boundaryChange_add_of_forall_mem_eq_zero (fun u hu ↦ ?_) A'
   have hout := Label.unitBond_mem_unitStarBondsOut_of_mem_stepBoundaryBonds σ hLR hΛ hu
   rw [Scales.unitBond_bondOfUnitBond] at hout
-  rw [ExtendByZero.linearMap_apply, extend_apply' _ _ _ fun ⟨w, hw⟩ ↦
-    disjoint_left.1 (C.disjoint_unitStarBondsIn_unitStarBondsOut n hk _ _)
-      ((congrArg Subtype.val hw) ▸ w.2) hout, Pi.zero_apply]
+  exact extendFluct_apply_of_notMem _ _ fun hin ↦
+    disjoint_left.1 (C.disjoint_unitStarBondsIn_unitStarBondsOut n hk _ _) hin hout
 
 /-- **The derivative of `Ψ_{n+1}` is invariant under the translations by the inner fields**, so
 that the Jacobian `|det DΨ_{n+1}(A')|` is a function of the outer variable (Core, the proof of
@@ -337,6 +334,31 @@ theorem fderiv_stepChange_add_extendFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.reg
         (A' + extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsIn_subset n hk _ _) v) =
       fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g) A' :=
   fderiv_add_eq_of_forall_add (fun A ↦ H.stepChange_add_extendFluct P σ hLR W V Vn g hΛ A v) A'
+
+variable (Ain : C.unitStarBondsIn n hk ((C.r (n + 1) hk).unionSites σ.region)
+    ((C.r (n + 1) hk).unionSites Λ) → LieSpace P.hG)
+  (Aout : C.unitStarBondsOut n hk ((C.r (n + 1) hk).unionSites σ.region)
+    ((C.r (n + 1) hk).unionSites Λ) → LieSpace P.hG)
+
+/-- **`Ψ_{n+1}` at `A' = A^in + A'^out` is `Ψ_{n+1}(A'^out) + A^in`**, for a union `Λ` in the start
+of the cascade (Core, the proof of `lem:step-term`, "The change of variables"). -/
+theorem stepChange_innerOuterFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R) :
+    H.stepChange P ℓ σ hLR W V Vn g (C.innerOuterFluct n hk P.hG _ _ Ain Aout) =
+      H.stepChange P ℓ σ hLR W V Vn g
+          (extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsOut_subset n hk _ _) Aout) +
+        extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsIn_subset n hk _ _) Ain :=
+  (congrArg (H.stepChange P ℓ σ hLR W V Vn g) (add_comm _ _)).trans
+    (H.stepChange_add_extendFluct P σ hLR W V Vn g hΛ _ Ain)
+
+/-- **The derivative of `Ψ_{n+1}` at `A' = A^in + A'^out` is its derivative at `A'^out`**, for a
+union `Λ` in the start of the cascade: the Jacobian `|det DΨ_{n+1}(A')|` is a function of the outer
+variable (Core, the proof of `lem:step-term`, "The change of variables"). -/
+theorem fderiv_stepChange_innerOuterFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R) :
+    fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g) (C.innerOuterFluct n hk P.hG _ _ Ain Aout) =
+      fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g)
+        (extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsOut_subset n hk _ _) Aout) :=
+  (congrArg (fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g)) (add_comm _ _)).trans
+    (H.fderiv_stepChange_add_extendFluct P σ hLR W V Vn g hΛ _ Ain)
 
 end HistoryTests
 

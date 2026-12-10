@@ -28,7 +28,8 @@ the form of the unit lattice, where `C^in` is the covariance `C^{(n)}(Λ)` of `d
 ## Main definitions
 
 * `CoreLean.WilsonLoop.bondInclusion hT`, `CoreLean.WilsonLoop.extendFluct hT`: the inclusion of
-  the bonds of `T' ⊆ T`, and the functions on `T'`, extended by zero to `T`.
+  the bonds of `T' ⊆ T`, and the functions on `T'`, extended by zero to `T`, with
+  `extendFluct_apply_of_mem` and `extendFluct_apply_of_notMem`.
 * `CoreLean.WilsonLoop.unitInnerMean hG d hT`: the mean `a = C^{(n)}(T') Γ_T A` of the inner field;
   `CoreLean.WilsonLoop.unitOuterForm hG d hT`: the form `⟨A, (Γ - Γ C^{(n)}(T') Γ) A⟩` of the
   outer field, for the form of the unit lattice on `T` and the inner bonds `T' ⊆ T`.
@@ -208,20 +209,31 @@ variable (hG) in
 abbrev extendFluct (hT : T' ⊆ T) : (T' → LieSpace hG) →ₗ[ℝ] (T → LieSpace hG) :=
   ExtendByZero.linearMap ℝ (LieSpace hG) (bondInclusion hT)
 
+/-- The extension by zero of a function on `T' ⊆ T`, at a bond of `T'`, is the function there. -/
+@[simp]
+theorem extendFluct_apply_of_mem (hT : T' ⊆ T) (B : T' → LieSpace hG) {b : T} (hb : b.1 ∈ T') :
+    extendFluct hG hT B b = B ⟨b.1, hb⟩ := by
+  rw [ExtendByZero.linearMap_apply]
+  exact (injective_bondInclusion hT).extend_apply B 0 ⟨b.1, hb⟩
+
+/-- The extension by zero of a function on `T' ⊆ T` vanishes off `T'`. -/
+@[simp]
+theorem extendFluct_apply_of_notMem (hT : T' ⊆ T) (B : T' → LieSpace hG) {b : T}
+    (hb : b.1 ∉ T') : extendFluct hG hT B b = 0 := by
+  rw [ExtendByZero.linearMap_apply]
+  exact extend_apply' _ _ _ fun ⟨b', hb'⟩ ↦ hb (congrArg Subtype.val hb' ▸ b'.2)
+
 /-- **Extending by zero commutes with the forms**: the form of a function on `T'` is that of its
 extension by zero to `T ⊇ T'`. -/
 theorem lieForm_extendFluct (hT : T' ⊆ T) (B : T' → LieSpace hG) :
     lieForm hG T (extendFluct hG hT B) = lieForm hG T' B := by
   funext μ x
   by_cases h' : (μ, x) ∈ T'
-  · rw [lieForm_apply_of_mem _ (hT h'), lieForm_apply_of_mem _ h', ExtendByZero.linearMap_apply,
-      show (⟨(μ, x), hT h'⟩ : T) = bondInclusion hT ⟨(μ, x), h'⟩ from rfl,
-      (injective_bondInclusion hT).extend_apply]
+  · rw [lieForm_apply_of_mem _ (hT h'), lieForm_apply_of_mem _ h',
+      extendFluct_apply_of_mem hT B (b := ⟨(μ, x), hT h'⟩) h']
   · by_cases h : (μ, x) ∈ T
-    · rw [lieForm_apply_of_mem _ h, lieForm_apply_of_notMem _ h', ExtendByZero.linearMap_apply,
-        extend_apply' _ _ _ fun ⟨b, hb⟩ ↦
-          h' ((show b.1 = (μ, x) from congrArg Subtype.val hb) ▸ b.2),
-        Pi.zero_apply, map_zero]
+    · rw [lieForm_apply_of_mem _ h, lieForm_apply_of_notMem _ h',
+        extendFluct_apply_of_notMem hT B (b := ⟨(μ, x), h⟩) h', map_zero]
     · rw [lieForm_apply_of_notMem _ h, lieForm_apply_of_notMem _ h']
 
 /-- **The quadratic form of a bilinear form on `T'` is the restriction of the form on `T ⊇ T'`**:

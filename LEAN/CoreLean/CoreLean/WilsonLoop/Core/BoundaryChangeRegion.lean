@@ -44,7 +44,10 @@ the choice `ofCascade Ω R Λ` for every `Λ`.
 
 * `CoreLean.WilsonLoop.CubeSystem.regionIndicator_ne_zero_iff`,
   `CubeSystem.regionIndicator_eq_zero_of_not_exists`: `𝟏_Λ ≠ 0` exactly where the region is `Λ`,
-  and `𝟏_Λ ≡ 0` for a `Λ` which no failing bonds give.
+  and `𝟏_Λ ≡ 0` for a `Λ` which no failing bonds give;
+  `CubeSystem.subset_cascadeStart_of_regionIndicator_ne_zero`,
+  `CubeSystem.regionIndicator_eq_zero_of_not_subset`: in particular for a `Λ` outside the start
+  `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade.
 * `CoreLean.WilsonLoop.Label.step_congr`: the label of a step is determined by `Ω_{n+1}`,
   `Λ_{n+1}` and `S_{n+1}`; `Label.step_setFail`: it reads the failing bonds only through
   `Λ_{n+1}`; `Label.step_ofCascade`.
@@ -57,7 +60,9 @@ the choice `ofCascade Ω R Λ` for every `Λ`.
   `HistoryTests.stepChange_setFail`, `HistoryTests.stepPreDomain_setFail`: the objects of the
   change of variables at choices with the same `Λ_{n+1}`.
 * `CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_exists`:
-  the integral of a region `Λ` which no failing bonds give vanishes.
+  the integral of a region `Λ` which no failing bonds give vanishes;
+  `BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset`: in particular for a `Λ` outside
+  the start of the cascade.
 * `CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.changeIntegral_regionIndicator_smul`,
   `Holds.integral_regionIndicator_smul_eq`: `eq:boundary-change-identity` with `𝟏_Λ`.
 
@@ -110,6 +115,18 @@ theorem regionIndicator_ne_zero_iff :
 theorem regionIndicator_eq_zero_of_not_exists
     (h : ¬∃ F, C.cascadeRegion hk Ω R F = Λ) : C.regionIndicator hk Ω R t Λ a = 0 :=
   not_not.1 fun h' ↦ h ⟨_, regionIndicator_ne_zero_iff.1 h'⟩
+
+/-- **`𝟏_Λ ≠ 0` only for a union `Λ` in the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade**, which
+contains every value of the cascade (`cascadeRegion_subset_cascadeStart`). -/
+theorem subset_cascadeStart_of_regionIndicator_ne_zero (h : C.regionIndicator hk Ω R t Λ a ≠ 0) :
+    Λ ⊆ C.cascadeStart hk Ω R :=
+  regionIndicator_ne_zero_iff.1 h ▸ cascadeRegion_subset_cascadeStart
+
+/-- **`𝟏_Λ ≡ 0` for a union `Λ` outside the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade**: no
+failing bonds give it. -/
+theorem regionIndicator_eq_zero_of_not_subset (hΛ : ¬Λ ⊆ C.cascadeStart hk Ω R) :
+    C.regionIndicator hk Ω R t Λ a = 0 :=
+  regionIndicator_eq_zero_of_not_exists fun ⟨_, hF⟩ ↦ hΛ (hF ▸ cascadeRegion_subset_cascadeStart)
 
 theorem regionIndicator_nonneg : 0 ≤ C.regionIndicator hk Ω R t Λ a := by
   unfold regionIndicator
@@ -364,6 +381,16 @@ theorem regionChangeIntegral_eq_zero_of_not_exists {R : Finset (C.s (S.n + 1) S.
     (X : Finset (C.s (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
     S.regionChangeIntegral t t' X R Λ F = 0 := by
   simp [regionChangeIntegral, CubeSystem.regionIndicator_eq_zero_of_not_exists h]
+
+/-- **The integral of a union `Λ` outside the start of the cascade vanishes**: no failing bonds give
+it. So the facts of the split into inner and outer variables (`Core/StepInnerOuter.lean`), which
+hold for the unions in the start, cover every term of the sum over `Λ`. -/
+theorem regionChangeIntegral_eq_zero_of_not_subset {R : Finset (C.s (S.n + 1) S.hk).Idx}
+    {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (hΛ : ¬Λ ⊆ C.cascadeStart S.hk S.σ.region R)
+    (t t' : ℝ≥0∞) (X : Finset (C.s (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
+    S.regionChangeIntegral t t' X R Λ F = 0 :=
+  S.regionChangeIntegral_eq_zero_of_not_exists
+    (fun ⟨_, hF⟩ ↦ hΛ (hF ▸ CubeSystem.cascadeRegion_subset_cascadeStart)) t t' X F
 
 end HistoryTests.BoundaryChangeStep
 

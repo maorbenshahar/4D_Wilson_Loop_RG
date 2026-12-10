@@ -205,6 +205,11 @@ theorem disjoint_cascadeStart_enlarge_meet :
     Disjoint (C.cascadeStart hk Ω R) (enlarge (meet (C.s (ord + 1) hk) (C.r (ord + 1) hk) R)) :=
   sdiff_disjoint
 
+/-- **Every value of the cascade lies in its start** `Ω_{n+1}^{∼-2} \ 𝖱'^∼`, whatever the failing
+bonds. -/
+theorem cascadeRegion_subset_cascadeStart : C.cascadeRegion hk Ω R F ⊆ C.cascadeStart hk Ω R :=
+  cascadeLimit_subset
+
 theorem mem_bondsAtBoundary {Λ' : Finset (C.r (ord + 1) hk).Idx}
     {b : Fin 4 × Site (C.cellNum ord)} :
     b ∈ C.bondsAtBoundary hk Ω Λ' ↔
@@ -529,7 +534,8 @@ def newS : Finset (Site C.size) :=
   (C.r (ord + 1) hk).unionSites (↑σ.region \ shrink 1 ↑σ.region) ∪
     (C.s (ord + 1) hk).unionSites σ.R
 
-theorem newΛ_subset_cascadeStart : σ.newΛ ⊆ C.cascadeStart hk σ.region σ.R := cascadeLimit_subset
+theorem newΛ_subset_cascadeStart : σ.newΛ ⊆ C.cascadeStart hk σ.region σ.R :=
+  CubeSystem.cascadeRegion_subset_cascadeStart
 
 theorem newΛ_subset_shrink_two : σ.newΛ ⊆ shrink 2 ↑σ.region :=
   σ.newΛ_subset_cascadeStart.trans C.cascadeStart_subset_shrink_two

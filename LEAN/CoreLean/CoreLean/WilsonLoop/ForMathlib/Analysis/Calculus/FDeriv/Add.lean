@@ -10,9 +10,7 @@ it is at `x` (and both derivatives are the junk value `0` together otherwise).
 
 This is the form in which the Jacobian of a change of variables which acts as the identity on some
 of the coordinates is a function of the other coordinates only (`v` ranging over the vectors
-supported on the fixed coordinates, `w = v`), as for the change of variables `Ψ_{n+1}` of a step of
-the Balaban Core and its inner variable
-(`HistoryTests.BoundaryChangeStep.fderiv_change_add_extendFluct`).
+supported on the fixed coordinates, `w = v`).
 
 A Mathlib candidate, for `Mathlib/Analysis/Calculus/FDeriv/Add.lean`, next to
 `fderiv_comp_add_right` and `fderiv_add_const`.
