@@ -406,7 +406,7 @@ theorem StepPoint.exists_isRealUnitAverage_posDef_background
   obtain ⟨Mc, hLMc, hpd⟩ := DomainSeq.exists_unitLattice_posDef hconn hG L
   refine ⟨Mc, hLMc, fun {r} hr ↦ ?_⟩
   obtain ⟨a₉, ha₉, hpd⟩ := hpd hr
-  obtain ⟨β, hβ, hreal⟩ := StepPoint.exists_isRealUnitAverage_background hconn hr hG L
+  obtain ⟨β, hβ, hreal⟩ := StepPoint.exists_isRealUnitAverage_background hr hG L
   exact ⟨min a₉ β, lt_min ha₉ hβ, fun p hS hset hαM ↦
     ⟨hreal p hS hLMc hset (hαM.trans (min_le_right _ _)),
       hpd p hS hset (hαM.trans (min_le_left _ _)) _

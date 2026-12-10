@@ -107,6 +107,14 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   (`PairConcrete.Data.H1_gauge`, `PairConcrete.Data.blockOperator_gauge`).  The
   covariance under the isometries of the torus is not stated: there is no API of the isometries of
   the torus.
+* **The group.**  The lower bounds, the positivity, the positive-definiteness and the decay of the
+  unit lattice (`exists_le_unitForm_stepData_of_mem_regularFields`, `exists_unitLattice_positivity`,
+  `unitLattice_positivity`, `exists_unitLattice_posDef`, `unitLattice_posDef`,
+  `unitLattice_posDef_starBonds`, `exists_blockKernel_decay_stepData_of_mem_regularFields`,
+  `unitLattice_decay`) use the connectedness of the Core's group (`sec:group`) through upstream's
+  unit lattice.  The other statements (`exists_isRealUnitAverage_stepData`,
+  `StepPoint.exists_isRealUnitAverage_background`, `stepData_gauge`, `siteGauge_stepData`,
+  `unitLattice_covariance`) do not assume the group connected.
 
 ## References
 
@@ -156,7 +164,7 @@ theorem exists_isRealUnitAverage_stepData (hr : G.IsLogRadius r) (hG : G.LieInpu
       fun c hc ↦ (h hS D hRM hn U hα hαβ hU J c hc).imp fun _ ↦ Exists.imp fun _ h ↦ ⟨h.1, h.2.1⟩⟩
 
 /-- **The average of a step at the background is real and invertible** (Core,
-`prop:unit-linearising`(iv) at the background of a step): for a connected `G` there is a number
+`prop:unit-linearising`(iv) at the background of a step): there is a number
 `β > 0`, depending on `L`, `G` and `r` only, such that at every point of a step with the scale
 factor `L`, in the setting of a step for a bound `M_c ≥ L`, with `M max(B₃, 0) ε₁ ≤ β`, the average
 `V^{(n)}` of the data of the form at the background is a real invertible average at the bonds of
@@ -164,7 +172,6 @@ factor `L`, in the setting of a step for a bound `M_c ≥ L`, with `M max(B₃, 
 `𝔘(max(B₃, 0) ε₁)` (`IsStepSetting.mem_regularFields_max_stepBackgroundField`), where
 `DomainSeq.exists_isRealUnitAverage_stepData` applies. -/
 theorem _root_.CoreLean.WilsonLoop.StepPoint.exists_isRealUnitAverage_background
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ β > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L → ∀ {Mc : ℕ}, L ≤ Mc →
       p.IsStepSetting hr hG Mc → (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ β →
@@ -176,7 +183,7 @@ theorem _root_.CoreLean.WilsonLoop.StepPoint.exists_isRealUnitAverage_background
   exact hreal hS p.D (hset.two_mul_L_le hLMc') p.succ_le_k _ hset.max_mul_nonneg
     (p.max_mul_le_of_blockSize_mul_le hset.nonneg hαM)
     (.of_restrict_mem_regularFields_univ hG hset.max_mul_nonneg
-      (hset.mem_regularFields_max_stepBackgroundField hconn hLMc' p.𝔱) p.n_le_k)
+      (hset.mem_regularFields_max_stepBackgroundField hLMc' p.𝔱) p.n_le_k)
     (p.current hr hG)
 
 /-- **`thm:unit-lattice`(i) on the kernel of `Q̃`, at the fields of `𝔘(α)`** (Core, the proof of
@@ -314,13 +321,13 @@ theorem exists_unitLattice_positivity
   obtain ⟨γ₀, hγ₀, Mc, hLMc, hpos⟩ := exists_le_unitForm_stepData_of_mem_regularFields hconn hG L
   refine ⟨γ₀, hγ₀, Mc, hLMc, fun {r} hr ↦ ?_⟩
   obtain ⟨a₉, ha₉, hpos⟩ := hpos hr
-  obtain ⟨β, hβ, hreal⟩ := StepPoint.exists_isRealUnitAverage_background hconn hr hG L
+  obtain ⟨β, hβ, hreal⟩ := StepPoint.exists_isRealUnitAverage_background hr hG L
   refine ⟨min a₉ β, lt_min ha₉ hβ, fun p hS hset hαM T hT B ↦ ?_⟩
   -- the kernel form at the background, which lies in `𝔘(max(B₃, 0) ε₁)`, and its conclusion at
   -- `C B̃`, the average `V^{(n)}` being real and invertible on `𝖼(𝒪)`
   have hK := hpos hS p.D p.succ_le_k hset.twentySeven_le_R hset.blockSize_le hset.Ω_eq_empty
     hset.max_mul_nonneg (hαM.trans (min_le_left _ _)) _
-    (hset.mem_regularFields_max_stepBackgroundField hconn (hS ▸ hLMc) p.𝔱)
+    (hset.mem_regularFields_max_stepBackgroundField (hS ▸ hLMc) p.𝔱)
   rw [← p.D.starBonds_stepCoordinateSets] at hT
   rw [StepPoint.backgroundData_eq, UnitFormData.proj_apply, stepData_r, stepData_sets]
   exact (hreal p hS hLMc hset (hαM.trans (min_le_right _ _))).ofReal_mul_fluctPairing_le_unitProj
@@ -519,7 +526,7 @@ theorem unitLattice_decay
     fun p hS hset hε₁ ↦ ?_⟩
   -- the background lies in `𝔘(α)`, `α = max(B₃, 0) ε₁`, with `M α ≤ a₉`
   have hK := hdec hS p.D p.succ_le_k hset.twentySeven_le_R hset.blockSize_le hset.Ω_eq_empty
-    hset.max_mul_nonneg hε₁ _ (hset.mem_regularFields_max_stepBackgroundField hconn (hS ▸ hLMc) p.𝔱)
+    hset.max_mul_nonneg hε₁ _ (hset.mem_regularFields_max_stepBackgroundField (hS ▸ hLMc) p.𝔱)
   rw [StepPoint.backgroundData_eq, ← p.S.unitStarBondsIn_univ]
   exact ⟨fun b b' ↦ (hK univ b b').1, fun Λ b b' ↦ (hK Λ b b').2⟩
 

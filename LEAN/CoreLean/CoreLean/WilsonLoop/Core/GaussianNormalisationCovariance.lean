@@ -31,9 +31,11 @@ So `Z` is invariant (`LinearMap.constrainedGaussianIntegral_eq_of_equiv`).  On t
 ## Implementation notes
 
 * **The hypotheses** are those of `unitForm_gauge`: the transports read by the form at the pair
-  `(U, J)` are means, and nothing is asked at the transformed pair.  On the torus `G` is taken
-  closed (here compact) and connected, so that `G ⊆ G^c` and the current is covariant
-  (`carrier_le_complexified`).
+  `(U, J)` are means, and nothing is asked at the transformed pair.
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  On the torus the current is covariant under every gauge transformation
+  with values in `G` (`current_gauge_of_mem_carrier`), so `gaussianNormalisation_gauge` holds for
+  every gauge group, compact or not.
 
 ## References
 
@@ -111,17 +113,16 @@ end Normalisation
 
 section Torus
 
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] (hG : G.LieInput) {S : Scales}
-  {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {r : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
+variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+  {R : ℕ} [NeZero R] {r : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
 
 /-- **`Z^{(n)}` is gauge invariant** ([WL] `eq:gaussian-normalisation`; Core `thm:unit-lattice`(iv),
-`eq:current-covariance`): for a connected `G`, at a configuration `U` of the torus at which the
-transports read by the form of the step are means, `Z^{(n)}(U^u) = Z^{(n)}(U)` for every gauge
-transformation `u` of `T^{(0)}` with values in `G`.  The data of the step at `U^u` are the
-transformed data (`DomainSeq.stepData_gauge`, with `J(U^u) = Ad_u J(U)`, `current_gauge`). -/
+`eq:current-covariance`): at a configuration `U` of the torus at which the transports read by the
+form of the step are means, `Z^{(n)}(U^u) = Z^{(n)}(U)` for every gauge transformation `u` of
+`T^{(0)}` with values in `G`.  The data of the step at `U^u` are the transformed data
+(`DomainSeq.stepData_gauge`, with `J(U^u) = Ad_u J(U)`, `current_gauge_of_mem_carrier`). -/
 theorem gaussianNormalisation_gauge
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {U : Config N S.size}
-    (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
+    {U : Config N S.size} (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
     {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (hu : ∀ x, u x ∈ G.carrier) :
     gaussianNormalisation hG S e he R r n hn (U.gauge u) =
@@ -130,8 +131,7 @@ theorem gaussianNormalisation_gauge
     change n ≤ S.k
     omega
   rw [gaussianNormalisation, gaussianNormalisation, torusUnitData,
-    current_gauge _ hG U fun x ↦ AverageHolo.carrier_le_complexified G G.isClosed_mats hconn (hu x),
-    DomainSeq.stepData_gauge]
+    current_gauge_of_mem_carrier _ hG U hu, DomainSeq.stepData_gauge]
   exact unitGaussianNormalisation_gauge hG hd (fun _ ↦ hu _) hk
 
 end Torus

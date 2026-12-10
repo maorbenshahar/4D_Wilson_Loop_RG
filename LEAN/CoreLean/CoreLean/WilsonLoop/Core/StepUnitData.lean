@@ -62,6 +62,9 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
   not used here, and the star bonds are `𝖻^*(𝒪)` without it.
 * **The background** is the minimiser of the torus (the support `W = 𝕋`), as in
   `def:step-setting`(iii): the form reads the operators of the whole torus at it.
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
 
 ## References
 
@@ -301,11 +304,11 @@ theorem stepCurrent_eq (V : Data G S) :
 `eq:moved-minimiser` at `B = 0` and the trivial base `U_0 = 1`, `def:polarisation`), for a rule
 which transports the trivial field trivially, such as the mean rule
 (`TransportRule.mean_transportsOne`): `stepBackgroundField_one` on the torus. -/
-theorem stepBackground_one (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ} (H : MinimalOrbit hr D univ hG a₀v a₁v B₃)
-    (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v) (h𝔱 : 𝔱.TransportsOne) :
+theorem stepBackground_one (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ}
+    (H : MinimalOrbit hr D univ hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
+    (h𝔱 : 𝔱.TransportsOne) :
     D.stepBackground hr hG 𝔱 a₀v a₁v 1 = 1 := by
-  rw [stepBackground, stepBackgroundField_one hconn hRM D.containsLayerBlocks_univ
+  rw [stepBackground, stepBackgroundField_one hRM D.containsLayerBlocks_univ
     D.containsΩOneBonds_univ H ha₀ ha₁ h𝔱, GField.toConfig_one]
 
 /-- **The data of the form of the unit lattice of a step at the background**

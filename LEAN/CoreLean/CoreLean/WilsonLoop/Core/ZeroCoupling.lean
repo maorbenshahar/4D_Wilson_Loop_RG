@@ -92,6 +92,11 @@ function (the constant gauge transformations and the lattice symmetries of `T^{(
 * **The rate.**  [WL] `lem:infinite-volume`(iii) also bounds the distance of the moment on an
   admitting torus to the limit (Core `eq:infinite-volume-coefficient`); only the existence of the
   limit is stated here.
+* **The group.**  The statements at the trivial base (`DomainSeq.movedMinimiser_one_zero`,
+  `torusMovedMinimiser_zero`, `ZeroCouplingSetting.chainMinimiser_zero`) do not assume the group
+  connected.  The regime (`ZeroCouplingSetting.regime_neBot`), the limit of the moments
+  (`exists_tendsto_zeroCouplingMoment`, `tendsto_zeroCouplingMoment`) and
+  `eventuallyConst_zeroCouplingCoeff` keep the Core's compact connected group (`sec:group`).
 
 ## References
 
@@ -180,17 +185,16 @@ theorem movedMinimiser_zero (V₀ : Data G S) :
   rw [movedMinimiser, Data.expMul_zero]
 
 /-- **At `B = 0` and the trivial base the moved minimiser is trivial**, `U(0) = U_0 = 1` (Core,
-`eq:moved-minimiser` at the trivial base `V₀ = U_0 = 1`, `def:polarisation`), for a connected
-`G`, `2L ≤ RM`, the minimal orbit of the torus, `a^v_0, a^v_1 ≥ 0`, and a rule which transports the
-trivial field trivially, such as the mean rule (`TransportRule.mean_transportsOne`):
+`eq:moved-minimiser` at the trivial base `V₀ = U_0 = 1`, `def:polarisation`), for `2L ≤ RM`, the
+minimal orbit of the torus, `a^v_0, a^v_1 ≥ 0`, and a rule which transports the trivial field
+trivially, such as the mean rule (`TransportRule.mean_transportsOne`):
 `DomainSeq.stepBackground_one`. -/
-theorem movedMinimiser_one_zero
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ} (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃)
-    (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v) (h𝔱 : 𝔱.TransportsOne) :
+theorem movedMinimiser_one_zero (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ}
+    (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
+    (h𝔱 : 𝔱.TransportsOne) :
     D.movedMinimiser hr hG 𝔱 a₀v a₁v 1 0 = 1 := by
   rw [movedMinimiser_zero]
-  exact D.stepBackground_one hr hG 𝔱 a₀v a₁v hconn hRM H ha₀ ha₁ h𝔱
+  exact D.stepBackground_one hr hG 𝔱 a₀v a₁v hRM H ha₀ ha₁ h𝔱
 
 end DomainSeq
 
@@ -217,17 +221,15 @@ theorem torusMovedMinimiser_eq (B : Fin 4 × Site (S.cellNum (n + 1)) → LieSpa
         a₀v a₁v (Data.expLayer hG (n + 1) B) :=
   rfl
 
-/-- **`U_{n+1}(e^{i0}) = 1`** (Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0`, with
-`U_0 = id`): the moved minimiser of the torus at the trivial base is trivial at `B = 0`, for a
-connected `G`, `2L ≤ RM`, the minimal orbit of the torus and `a^v_0, a^v_1 ≥ 0`
-(`DomainSeq.movedMinimiser_one_zero` for the mean rule). -/
-theorem torusMovedMinimiser_zero
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ}
+/-- **`U_{n+1}(e^{i0}) = 1`** (Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0`, with `U_0
+= id`): the moved minimiser of the torus at the trivial base is trivial at `B = 0`, for `2L ≤ RM`,
+the minimal orbit of the torus and `a^v_0, a^v_1 ≥ 0` (`DomainSeq.movedMinimiser_one_zero` for the
+mean rule). -/
+theorem torusMovedMinimiser_zero (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ}
     (H : MinimalOrbit hr (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG a₀v a₁v B₃)
     (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v) : torusMovedMinimiser hr hG S e he R a₀v a₁v n hn 0 = 1 := by
   rw [torusMovedMinimiser, Pi.single_zero]
-  exact DomainSeq.movedMinimiser_one_zero hr _ hG _ a₀v a₁v hconn hRM H ha₀ ha₁
+  exact DomainSeq.movedMinimiser_one_zero hr _ hG _ a₀v a₁v hRM H ha₀ ha₁
     (TransportRule.mean_transportsOne hr hG)
 
 /-- **The function `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))`** of the unit fields `B` of `T^{(n+1)}`
@@ -433,17 +435,15 @@ theorem regime_neBot (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin 
           mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)
       _ = i.1 := mul_div_cancel₀ _ (by positivity)
 
-/-- **`U_{n+1}(e^{i0}) = 1` on the tori of the chain** which admit the step, for a connected `G`
+/-- **`U_{n+1}(e^{i0}) = 1` on the tori of the chain** which admit the step
 (Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0` with `U_0 = id`;
 `torusMovedMinimiser_zero`): the sequences of the torus fit the numbers of the setting
 (`fitsBlock_of_admitsStep`), which gives the minimal orbit of the torus and `4L ≤ RM`. -/
-theorem chainMinimiser_zero (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) :
+theorem chainMinimiser_zero {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) :
     P.chainMinimiser n m 0 = 1 := by
   have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
       le_rfl) := P.fitsBlock_of_admitsStep h _
-  exact torusMovedMinimiser_zero _ _ _ _ _ _ _ _ _ _ hconn
-    hK.two_mul_L_le
+  exact torusMovedMinimiser_zero _ _ _ _ _ _ _ _ _ _ hK.two_mul_L_le
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₀v_pos.le P.K.a₁v_pos.le
 
 end ZeroCouplingSetting

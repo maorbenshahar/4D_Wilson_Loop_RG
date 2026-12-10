@@ -44,6 +44,9 @@ the unit lattice are the central bonds `Scales.centralBondAt n hn c`.
   `Ω_n` the continuation does not matter (the averages are local); the Core calls `V^{(n)}` a
   field on `(Ω_n)^{(n)}_b`.
 * Off regular data the minimiser takes its junk value `1`, and so does `V^{(n)}`.
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
 
 ## References
 
@@ -131,10 +134,9 @@ theorem continuousOn_evaluationField_apply {n : ℕ} (hn : n + 1 ≤ S.k) {s : S
 /-- **The background of the trivial data is the trivial field** (Core, `eq:moved-minimiser` at
 `B = 0` and the trivial base, `def:polarisation`): the minimiser of the trivial data is `1`
 (`axialMinimiser_one`), continued by the trivial datum. -/
-theorem stepBackgroundField_one [NeZero N] [NeZero R]
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hRM : 2 * S.L ≤ R * S.L ^ e) (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
-    {B₃ : ℝ} (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
+theorem stepBackgroundField_one [NeZero N] [NeZero R] (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W) {B₃ : ℝ}
+    (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
     (h𝔱 : 𝔱.TransportsOne) :
     stepBackgroundField hr D W hG 𝔱 a₀v a₁v 1 = 1 := by
   rw [stepBackgroundField, axialMinimiser_one hRM hWL hW H ha₀ ha₁ h𝔱,

@@ -47,6 +47,10 @@ of the sites of `Γ_{n+1}` of the average `V^{(n)} = M^n(U_{n+1})`
   `StepPoint.smallRegularSteps` (the general forms) and `StepPoint.smallSteps` (the Core's forms,
   by `StepPoint.smallSteps_le_smallRegularSteps`).  The number `α` depends on `L`, `G` and `r`
   only: it is `meanTransportConst G r L` (`Core/PairMeanTransports.lean`).
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`,
+  directly or through the setting of a step (`IsStepSetting`), which `exists_isMinimalOrbit`
+  provides for a connected group.
 
 ## References
 
@@ -73,15 +77,14 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
 /-- **The transports of the blocks of `V^{(n)}` at the bonds of `𝖼(𝒪)` are means, the general
 form** (Core, `lem:moved-transports`(iii) and `lem:group-mean` in the setting of a step, with the
-bound on the plaquettes of the proof of `prop:unit-linearising`(iv)): for a connected `G` there is
+bound on the plaquettes of the proof of `prop:unit-linearising`(iv)): there is
 a number `α > 0`, depending on `L`, `G` and `r` only, such that in the setting of a step with
 `L ≤ M_c`, `0 ≤ B_3`, data regular with a constant `ε₁ ≤ a^v_1` and `2 B_3 ε₁ ≤ α`, for every
 transport rule and every set `ys` of sites of `T^{(n+1)}` each of which is the first end of a bond
 of `𝖼(𝒪)`, the transports of the average `V^{(n)}` of the background at the blocks of `ys` are
 the means of `lem:group-mean`. -/
 theorem hasBlockMeanTransports_stepBackground_of_le
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       ∀ ys : Finset (Site (p.S.cellNum (p.n + 1))),
         (∀ y ∈ ys, ∃ μ, (μ, y) ∈ (p.D.stepCoordinateSets p.n p.succ_le_k).coarse) →
@@ -101,13 +104,13 @@ theorem hasBlockMeanTransports_stepBackground_of_le
   obtain ⟨μ, hc⟩ := hys y hy
   exact (p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.succ_le_k
     (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le h2)
-    (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ p.𝔱 p.n_le_k) hc).mono
+    (hset.hasSmallPlaquettes_stepBackgroundField hLMc hB₃ hε₁ p.𝔱 p.n_le_k) hc).mono
     (fun z hz ↦ blockPair_of_mem_regB p.S.odd_L (p.S.two_mul_L_add_two_le p.succ_le_k) (Or.inl hz))
     le_rfl
 
 /-- **The transports of the blocks of `Γ_{n+1}` at the background of a step are means** (Core,
 `def:unit-form`: "the transports `V^{(n)}(y, x)`, `y ∈ Γ_{n+1}`, [...] are defined";
-`lem:moved-transports`(iii), `lem:group-mean`): for a connected `G` there is a number `α > 0`,
+`lem:moved-transports`(iii), `lem:group-mean`): there is a number `α > 0`,
 depending on `L`, `G` and `r` only, such that in the setting of a step with `L ≤ M_c`, `1 ≤ B_3`
 and `2 B_3 a^v_1 ≤ α`, for every transport rule, the transports of the average `V^{(n)}` of the
 background at the blocks of the sites of `𝐆^{(2)}`, the layer `Γ_{n+1}`, are the means of
@@ -117,12 +120,11 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 `hasBlockMeanTransports_stepBackground_of_le`, for `ys = Γ_{n+1}`: a site of `Γ_{n+1}` lies in
 `𝒪 = Ω_{n+1}`, so that its bonds lie in `𝖼(𝒪)`. -/
 theorem stepBackgroundData_hasBlockMeanTransports
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).config.HasBlockMeanTransports p.S.L
         (p.backgroundData hr hG).gaugeSites :=
-  ((hasBlockMeanTransports_stepBackground_of_le hconn hr hG L).filter_mono
+  ((hasBlockMeanTransports_stepBackground_of_le hr hG L).filter_mono
     StepPoint.smallSteps_le_smallRegularSteps).mono fun p h ↦ h _ fun _ hy ↦ ⟨0, by
       rw [coarse_stepCoordinateSets, Scales.mem_bondsMeeting]
       exact Or.inl (Finset.mem_sdiff.1 (p.D.mem_layer.1 hy)).1⟩
@@ -130,7 +132,7 @@ theorem stepBackgroundData_hasBlockMeanTransports
 /-- **The transports read by the operators of the old sequence at the background of a step are
 means, the general form** (Core, `def:unit-form`: "a pair at which the operators `G_1` and `H_1`
 [...] of the old sequence exist"; `lem:moved-transports`(iii), `lem:group-mean`, with
-`prop:regular-averages`(ii) at every scale `j ≤ n`): for a connected `G` there is a number
+`prop:regular-averages`(ii) at every scale `j ≤ n`): there is a number
 `α > 0`, depending on `L`, `G` and `r` only, such that in the setting of a step with `L ≤ M_c`,
 `0 ≤ B_3`, data regular with a constant `ε₁ ≤ a^v_1` and `2 B_3 ε₁ ≤ α`, for every transport rule,
 the transports of the averages `M^j(U_{n+1})` which the operators `Q`, `Q^*`, `𝖢^{(2)}`, `Q'`,
@@ -144,8 +146,7 @@ domains lie in those of `D`; the background has the plaquettes of `𝔘(B_3 ε�
 operators of a pair of such a field are means (`DomainSeq.hasMeanTransports_pairData`).  The
 number is `α = meanTransportConst G r L`. -/
 theorem stepBackgroundData_pair_hasMeanTransports_of_le
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       (p.backgroundData hr hG).pair.HasMeanTransports := by
   rw [StepPoint.eventually_smallRegularSteps_iff]
@@ -158,13 +159,13 @@ theorem stepBackgroundData_pair_hasMeanTransports_of_le
   exact p.D.stepData_pair_of_truncate r p.n p.succ_le_k (fun _ d ↦ d.HasMeanTransports) fun J ↦
     (p.D.truncate p.n).hasMeanTransports_pairData hr (hset.two_mul_L_le hLMc)
       (mul_nonneg hB₃ hset.nonneg) (by linarith)
-      (fun i hi ↦ (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ p.𝔱
+      (fun i hi ↦ (hset.hasSmallPlaquettes_stepBackgroundField hLMc hB₃ hε₁ p.𝔱
         hi).of_Ω_subset (truncate_Ω_subset p.n i)) J 1
 
 /-- **The transports read by the operators of the old sequence at the background of a step are
 means** (Core, `def:unit-form`: "a pair at which the operators `G_1` and `H_1` [...] of the old
 sequence exist"; `lem:moved-transports`(iii), `lem:group-mean`, with `prop:regular-averages`(ii)
-at every scale `j ≤ n`): for a connected `G` there is a number `α > 0`, depending on `L`, `G` and
+at every scale `j ≤ n`): there is a number `α > 0`, depending on `L`, `G` and
 `r` only, such that in the setting of a step with `L ≤ M_c`, `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, for
 every transport rule, the transports of the averages `M^j(U_{n+1})` which the operators `Q`, `Q^*`,
 `𝖢^{(2)}`, `Q'`, `Q'^*` of the pair read are the means of `lem:group-mean`, and the loops of the
@@ -174,16 +175,15 @@ averages read by `Q` lie in the ball of radius `r` (`𝒪_c`, `lem:average-domai
 This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 `stepBackgroundData_pair_hasMeanTransports_of_le`. -/
 theorem stepBackgroundData_pair_hasMeanTransports
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).pair.HasMeanTransports :=
-  (stepBackgroundData_pair_hasMeanTransports_of_le hconn hr hG L).filter_mono
+  (stepBackgroundData_pair_hasMeanTransports_of_le hr hG L).filter_mono
     StepPoint.smallSteps_le_smallRegularSteps
 
 /-- **`lem:group-mean` at the background of a step** (Core, `def:unit-form`: the background
 `(U_{n+1}, J(U_{n+1}))` is "a pair at which the operators exist and the transports are defined";
-`lem:moved-transports`(iii), `lem:group-mean`): for a connected `G` there is a number `α > 0`,
+`lem:moved-transports`(iii), `lem:group-mean`): there is a number `α > 0`,
 depending on `L`, `G` and `r` only, such that in the setting of a step with `L ≤ M_c`, `1 ≤ B_3`
 and `2 B_3 a^v_1 ≤ α`, for every transport rule, all the transports which the form of the unit
 lattice reads at the background are the means of `lem:group-mean`
@@ -192,12 +192,11 @@ lattice reads at the background are the means of `lem:group-mean`
 `Q` lie in the ball of radius `r` (`𝒪_c`, `lem:average-domain`(i)), and those of `V^{(n)}` at the
 blocks of `Γ_{n+1}` (`stepBackgroundData_hasBlockMeanTransports`). -/
 theorem stepBackgroundData_hasMeanTransports
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).HasMeanTransports :=
-  ((stepBackgroundData_pair_hasMeanTransports hconn hr hG L).and
-    (stepBackgroundData_hasBlockMeanTransports hconn hr hG L)).mono fun _ h ↦ ⟨h.1, h.2⟩
+  ((stepBackgroundData_pair_hasMeanTransports hr hG L).and
+    (stepBackgroundData_hasBlockMeanTransports hr hG L)).mono fun _ h ↦ ⟨h.1, h.2⟩
 
 end DomainSeq
 

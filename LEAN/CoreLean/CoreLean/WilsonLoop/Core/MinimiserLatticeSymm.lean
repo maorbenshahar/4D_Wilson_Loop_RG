@@ -37,6 +37,12 @@ lattice as `ĝ = (S.cells p).liftSymm g`, and data `V'` with `V'_p = gV_p`:
 * `CoreLean.WilsonLoop.DomainSeq.torus_stepBackgroundField_pullback`: `U(V') = (ĝU(V))^u` with
   `u ∈ 𝒢_𝐁`.
 
+## Implementation notes
+
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
+
 ## References
 
 * Core `prop:polarisation`(ii) and its proof, `thm:minimiser`(ii), `lem:axial-representative`,
@@ -224,7 +230,6 @@ on the torus.  At data regular with the constant `a^v_1`, `ĝU(V)` is minimal fo
 (`isMinimal_restrict_univ_pullback_torus`) and so in the orbit of `U(V')` (`MinimalOrbit`); off
 them both sides are the junk value `1` (`torus_isRegularData_pullback`), with `u = 1`. -/
 theorem torus_stepBackgroundField_pullback
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hRM : 2 * S.L ≤ R * S.L ^ e) (H : MinimalOrbit hr (torus S e he R p hp) univ hG a₀v a₁v B₃)
     (ha₁ : 0 ≤ a₁v) (g : LatticeSymm (S.cellNum p)) {V V' : Data G S}
     (hV : V' p = g.pullback (V p)) :

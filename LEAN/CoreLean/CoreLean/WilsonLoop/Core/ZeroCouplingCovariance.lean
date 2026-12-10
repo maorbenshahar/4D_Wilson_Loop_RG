@@ -62,6 +62,13 @@ case (`zeroCouplingFunction_comp_translateBond`).
   symmetries `h` of `T^{(n+1)}`, from the owed `gaussianNormalisation_latticeSymm`;
   `zeroCouplingFunction_comp_translateBond`: the translations.
 
+## Implementation notes
+
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`,
+  directly or through the setting of the zero coupling (`ZeroCouplingSetting.isMinimalOrbit`), which
+  `exists_isMinimalOrbit` provides for a connected group.
+
 ## References
 
 * Core `def:polarisation` and the remark after it ("the terms and the minimiser are covariant
@@ -162,20 +169,19 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : 
   {hG : G.LieInput} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {a₀v a₁v B₃ : ℝ}
   {n : ℕ} {hn : n + 1 ≤ S.k}
 
+omit [NeZero N] in
 /-- **`U_{n+1}(e^{i Ad_w B}) = U_{n+1}(e^{iB})^w`** (Core, remark after `def:polarisation`): the
 moved minimiser at the trivial base on the torus is covariant under the constant gauge
 transformations `w ∈ G` (`Data.expLayer_adField`, `DomainSeq.stepBackground_gauge_const`), under
 the hypotheses of `thm:minimiser` on the torus. -/
-theorem torusMovedMinimiser_adField
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem torusMovedMinimiser_adField (hRM : 2 * S.L ≤ R * S.L ^ e)
     (H : MinimalOrbit hr (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG a₀v a₁v B₃)
     (ha₁ : 0 ≤ a₁v) (w : G.carrier) (B : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG) :
     torusMovedMinimiser hr hG S e he R a₀v a₁v n hn (adField hG _ w B) =
       (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B).gauge
         fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
   rw [torusMovedMinimiser_eq, torusMovedMinimiser_eq, Data.expLayer_adField hG hn,
-    DomainSeq.stepBackground_gauge_const hconn hRM H ha₁]
+    DomainSeq.stepBackground_gauge_const hRM H ha₁]
 
 /-- **`U_{n+1}(e^{i hB})` is the transform of `U_{n+1}(e^{iB})` by `ĥ⁻¹`, up to `𝒢_𝐁`** (Core, the
 proof of `prop:polarisation`(ii): "by `lem:average`(iv) for the averages of all orders,
@@ -200,9 +206,7 @@ action, the plaquettes, the current, `LatticeSymm.norm_current_pullback`, and th
 `fieldAverage_pullback`), and the minimal orbit is unique (`MinimalOrbit`).  The rule of the axial
 gauge is not symmetric off the domain of the mean, which is why the statement allows the
 transformation `u`. -/
-theorem torusMovedMinimiser_latticeSymm
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem torusMovedMinimiser_latticeSymm (hRM : 2 * S.L ≤ R * S.L ^ e)
     (H : MinimalOrbit hr (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG a₀v a₁v B₃)
     (ha₁ : 0 ≤ a₁v) (h : LatticeSymm (S.cellNum (n + 1)))
     (B : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG) :
@@ -212,7 +216,7 @@ theorem torusMovedMinimiser_latticeSymm
           (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B)).gauge
           fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
   obtain ⟨u, hu, e⟩ := DomainSeq.torus_stepBackgroundField_pullback
-    (𝔱 := TransportRule.mean S hr hG) hr hconn hRM H ha₁ h⁻¹ (Data.expLayer_fieldEquiv hG h B)
+    (𝔱 := TransportRule.mean S hr hG) hr hRM H ha₁ h⁻¹ (Data.expLayer_fieldEquiv hG h B)
   refine ⟨u, hu, ?_⟩
   -- `rw [← CubeGrid.liftSymm_inv]` fails here: `(S.cells (n + 1)).num` is `S.cellNum (n + 1)`
   -- only up to unfolding
@@ -268,27 +272,24 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L)
 
 /-- **`U_{n+1}(e^{i Ad_w B}) = U_{n+1}(e^{iB})^w`** on the tori of the chain which admit the step
-(`torusMovedMinimiser_adField`), for a connected `G`: the sequences of the torus fit the numbers
+(`torusMovedMinimiser_adField`): the sequences of the torus fit the numbers
 of the setting (`fitsBlock_of_admitsStep`), which gives the minimal orbit of the torus
 (`IsMinimalOrbit.minimalOrbit_univ`) and `4L ≤ RM`. -/
-theorem chainMinimiser_adField (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (w : G.carrier)
+theorem chainMinimiser_adField {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+    (w : G.carrier)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.chainMinimiser n m (adField G.lieInput_of_compactSpace _ w B) =
       (P.chainMinimiser n m B).gauge fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
   have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
       le_rfl) := P.fitsBlock_of_admitsStep h _
-  exact torusMovedMinimiser_adField hconn
-    hK.two_mul_L_le
-    (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₁v_pos.le w B
+  exact torusMovedMinimiser_adField hK.two_mul_L_le (P.isMinimalOrbit.minimalOrbit_univ hK)
+    P.K.a₁v_pos.le w B
 
 /-- **`U_{n+1}(e^{i hB}) = (ĥ⁻¹ U_{n+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`** (Core, the proof of
-`prop:polarisation`(ii), `thm:minimiser`(ii)) on the tori of the chain which admit the step, for a
-connected `G` (`torusMovedMinimiser_latticeSymm`): the sequences of the torus fit the numbers of
+`prop:polarisation`(ii), `thm:minimiser`(ii)) on the tori of the chain which admit the step
+(`torusMovedMinimiser_latticeSymm`): the sequences of the torus fit the numbers of
 the setting (`fitsBlock_of_admitsStep`). -/
-theorem chainMinimiser_latticeSymm
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+theorem chainMinimiser_latticeSymm {n m : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
     (h : LatticeSymm ((P.chainScales n m).cellNum (n + 1)))
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     ∃ u ∈ (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
@@ -298,17 +299,14 @@ theorem chainMinimiser_latticeSymm
           (P.chainMinimiser n m B)).gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
   have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
       le_rfl) := P.fitsBlock_of_admitsStep hm _
-  exact torusMovedMinimiser_latticeSymm hconn
-    hK.two_mul_L_le
-    (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₁v_pos.le h B
+  exact torusMovedMinimiser_latticeSymm hK.two_mul_L_le (P.isMinimalOrbit.minimalOrbit_univ hK)
+    P.K.a₁v_pos.le h B
 
 end ZeroCouplingSetting
 
 /-! ### The symmetries of `F_m` -/
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
-  (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-include hconn
 
 /-- **The transports read by the form of the step are means at `U_{n+1}(e^{iB})`, for `B` near
 `0`** (Core `def:unit-form`, `lem:moved-transports`(iii), `lem:group-mean` at the background of the
@@ -327,9 +325,9 @@ theorem eventually_hasMeanTransports_torusUnitData_chainMinimiser (P : ZeroCoupl
     ∀ᶠ B in 𝓝 0, (torusUnitData G.lieInput_of_compactSpace (P.chainScales n m) P.e
       Scales.le_mT_torusChain P.R P.r n le_rfl (P.chainMinimiser n m B)).HasMeanTransports := by
   obtain ⟨α, hα, h⟩ := StepPoint.eventually_smallRegularSteps_iff.1
-    ((DomainSeq.stepBackgroundData_pair_hasMeanTransports_of_le hconn P.isLogRadius
+    ((DomainSeq.stepBackgroundData_pair_hasMeanTransports_of_le P.isLogRadius
       G.lieInput_of_compactSpace L).and
-    (DomainSeq.hasBlockMeanTransports_stepBackground_of_le hconn P.isLogRadius
+    (DomainSeq.hasBlockMeanTransports_stepBackground_of_le P.isLogRadius
       G.lieInput_of_compactSpace L))
   have hB₃ : 0 < P.K.B₃ := P.K.B₃_pos
   -- the constant of the regularity of the data
@@ -366,11 +364,11 @@ theorem zeroCouplingFunction_comp_adField :
         P.chainFunction n m ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
           P.chainFunction n m := by
   refine Eventually.of_forall fun P n m hm w ↦ ?_
-  filter_upwards [eventually_hasMeanTransports_torusUnitData_chainMinimiser hconn P hm] with B hB
+  filter_upwards [eventually_hasMeanTransports_torusUnitData_chainMinimiser P hm] with B hB
   change Real.log (P.chainNormalisation n m (P.chainMinimiser n m _)) =
     Real.log (P.chainNormalisation n m (P.chainMinimiser n m B))
-  rw [P.chainMinimiser_adField hconn hm]
-  exact congrArg Real.log (gaussianNormalisation_gauge _ hconn hB fun _ ↦ w.2)
+  rw [P.chainMinimiser_adField hm]
+  exact congrArg Real.log (gaussianNormalisation_gauge _ hB fun _ ↦ w.2)
 
 /-- **`F_m` is invariant under the symmetries of `T^{(n+1)}`** near `0`, in the regime, on every
 torus of the chain which admits the step `n + 1`: for every isometry `h(x) = O x + t` of the
@@ -395,16 +393,16 @@ theorem zeroCouplingFunction_comp_latticeSymm :
           P.chainFunction n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
             P.chainFunction n m := by
   refine Eventually.of_forall fun P n m hm h ↦ ?_
-  have hmean := eventually_hasMeanTransports_torusUnitData_chainMinimiser hconn P hm
+  have hmean := eventually_hasMeanTransports_torusUnitData_chainMinimiser P hm
   have hcont : Tendsto (h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)) (𝓝 0) (𝓝 0) := by
     simpa using (h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)).continuous.tendsto 0
   filter_upwards [hmean, hcont.eventually hmean] with B h₁ h₂
-  obtain ⟨u, -, hU⟩ := P.chainMinimiser_latticeSymm hconn hm h B
+  obtain ⟨u, -, hU⟩ := P.chainMinimiser_latticeSymm hm h B
   change Real.log (P.chainNormalisation n m (P.chainMinimiser n m _)) =
     Real.log (P.chainNormalisation n m (P.chainMinimiser n m B))
   refine congrArg Real.log ?_
   rw [hU] at h₂ ⊢
-  have e := gaussianNormalisation_gauge _ hconn h₂ (u := fun x ↦ ((u x : G.carrier) : _)⁻¹)
+  have e := gaussianNormalisation_gauge _ h₂ (u := fun x ↦ ((u x : G.carrier) : _)⁻¹)
     fun x ↦ G.carrier.inv_mem (u x).2
   rw [RelativeAverage.gauge_gauge_inv] at e
   refine e.symm.trans ?_
@@ -424,7 +422,7 @@ theorem zeroCouplingFunction_comp_translateBond :
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ a : Site ((P.chainScales n m).cellNum (n + 1)),
           P.chainFunction n m ∘ permField _ (translateBond a) 1 =ᶠ[𝓝 0] P.chainFunction n m :=
-  (zeroCouplingFunction_comp_latticeSymm hconn).mono fun _ hP n m hm a ↦ by
+  zeroCouplingFunction_comp_latticeSymm.mono fun _ hP n m hm a ↦ by
     simpa only [LatticeSymm.fieldEquiv_translation] using hP n m hm (LatticeSymm.translation a)
 
 end CoreLean.WilsonLoop

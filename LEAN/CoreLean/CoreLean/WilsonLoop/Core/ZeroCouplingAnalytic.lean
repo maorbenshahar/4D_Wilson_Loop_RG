@@ -175,7 +175,7 @@ theorem analyticAt_chainNormalisation_chainMinimiser :
     ZeroCouplingSetting.analyticAt_unitRealForm_chainUnitData hconn,
     ZeroCouplingSetting.analyticAt_unitQcLie_chainUnitData,
     eventually_isRealUnitAverage_posDef_chainMinimiser hconn] with P hU hΓ hq hR n m hm
-  have h1 := P.chainMinimiser_zero hconn hm
+  have h1 := P.chainMinimiser_zero hm
   have hG : ∀ B σ w, P.chainMinimiser n m B σ w ∈ G.carrier := fun _ _ _ ↦
     DomainSeq.stepBackground_apply_mem ..
   have hR₀ := (hR n m hm).self_of_nhds

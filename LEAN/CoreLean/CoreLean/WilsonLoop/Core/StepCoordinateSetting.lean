@@ -42,9 +42,10 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
 
 ## Implementation notes
 
-* **The hypotheses are the Core's.**  The Core's `G` is compact and connected (the opening of the
-  Core, before `def:group`); `IsConnected` is a hypothesis, the closedness of `G` following from
-  its compactness (`GaugeGroup.isClosed_mats`).  The Core's `M_c` satisfies `M_c ≥ L R_2 M_1 ≥ L`
+* **The hypotheses are the Core's, but for the connectedness.**  The Core's `G` is compact and
+  connected (the opening of the Core, before `def:group`, `sec:group`); the statements do not
+  assume it connected, and the closedness of `G` follows from its compactness
+  (`GaugeGroup.isClosed_mats`).  The Core's `M_c` satisfies `M_c ≥ L R_2 M_1 ≥ L`
   (`def:minimal-sequence`, `eq:layer-condition`), which `IsStepSetting` does not record (it has
   `M ≥ M_c` for a free `M_c`): `L ≤ M_c` is a hypothesis; with `R ≥ 27` it gives `RM ≥ 2L`.  The
   numbers of `thm:minimiser`, which `def:step-setting` uses, have `B_3 ≥ 1`: a hypothesis.  The
@@ -332,7 +333,7 @@ theorem exists_isNearTrivialWith_stepData (hr : G.IsLogRadius r) (L : ℕ) :
   exact hnear hS hn c U hα hαβ fun _ _ _ hx ↦ hU.plaqDev_le (hx.trans hXΩ)
 
 /-- **The background of a step is a real setting of the coordinates, the general form** (Core,
-`prop:unit-linearising`(iv) and its proof, the case of a step): for a connected `G` there is a
+`prop:unit-linearising`(iv) and its proof, the case of a step): there is a
 number `α > 0`, depending on `L` and `G` only, such that in the setting of a step with `L ≤ M_c`,
 `0 ≤ B_3`, data regular with a constant `ε₁ ≤ a^v_1` and `2 B_3 ε₁ ≤ α`, for every transport rule,
 at every bond `c` of `𝖼(𝒪)` the average `V^{(n)}` of the background satisfies the hypothesis of
@@ -344,8 +345,7 @@ The proof is the Core's: `U_{n+1} ∈ 𝔘(B_3 ε₁)` (`thm:minimiser`(i),
 The Core's form, with `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, is
 `exists_isNearTrivialWith_stepBackground`. -/
 theorem exists_isNearTrivialWith_stepBackground_of_le
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       ∀ c ∈ (p.D.stepCoordinateSets p.n p.succ_le_k).coarse,
         ∃ (u : Site (p.S.L * p.S.cellNum (p.n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
@@ -360,11 +360,11 @@ theorem exists_isNearTrivialWith_stepBackground_of_le
   obtain ⟨β, hβ, hstep⟩ := exists_isNearTrivialWith_stepData (G := G) (N := N) hr L
   refine ⟨2 * β, by positivity, fun p hS Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   exact hstep hS p.D (hset.two_mul_L_le hLMc) p.succ_le_k _ (mul_nonneg hB₃ hset.nonneg)
-    (by linarith) (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ p.𝔱 p.n_le_k) _
+    (by linarith) (hset.hasSmallPlaquettes_stepBackgroundField hLMc hB₃ hε₁ p.𝔱 p.n_le_k) _
 
 /-- **The background of a step is a real setting of the coordinates** (Core,
 `prop:unit-linearising`(iv) and its proof, the case of a step; alternatively
-`lem:jacobian-factor`(i), (iv)): for a connected `G` there is a number `α > 0`, depending on `L`
+`lem:jacobian-factor`(i), (iv)): there is a number `α > 0`, depending on `L`
 and `G` only, such that in the setting of a step with `L ≤ M_c`, `1 ≤ B_3` and
 `2 B_3 a^v_1 ≤ α`, for every transport rule, at every bond `c` of `𝖼(𝒪)` the average `V^{(n)}` of
 the background satisfies the hypothesis of `lem:unit-average-bond` (`IsNearTrivialWith`, with the
@@ -382,8 +382,7 @@ The same clause in upstream's `CoordSetting`, with upstream's holomorphic averag
 `CoreLean.RetainedUnit.retained_unit_linearising_step_of_regularField` (see the module
 docstring). -/
 theorem exists_isNearTrivialWith_stepBackground
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       ∀ c ∈ (p.D.stepCoordinateSets p.n p.succ_le_k).coarse,
         ∃ (u : Site (p.S.L * p.S.cellNum (p.n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
@@ -394,7 +393,7 @@ theorem exists_isNearTrivialWith_stepBackground
             u (unitCentralBond p.S.L c).2 =
               (p.backgroundData hr hG).config.hol
                 (LatticePaths.segZ c.1 (scaleSite p.S.L c.2) ((p.S.L / 2 : ℕ) : ℤ)) :=
-  (exists_isNearTrivialWith_stepBackground_of_le hconn hr hG L).filter_mono
+  (exists_isNearTrivialWith_stepBackground_of_le hr hG L).filter_mono
     StepPoint.smallSteps_le_smallRegularSteps
 
 variable (G) in

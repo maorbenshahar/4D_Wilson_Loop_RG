@@ -19,6 +19,12 @@ the regular data both minimisers are the junk value `1`, which a constant transf
 * `CoreLean.WilsonLoop.DomainSeq.stepBackgroundField_gauge_const`,
   `DomainSeq.stepBackground_gauge_const`: `U(V^w) = U(V)^w` for constant `w`, at all data.
 
+## Implementation notes
+
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
+
 ## References
 
 * Core `lem:problem-covariance`, `lem:axial-representative`, `thm:minimiser`(ii), and the remark
@@ -34,8 +40,8 @@ variable {N : ℕ}
 
 namespace DomainSeq
 
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
-  {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales}
+  {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
   {W : Finset (Site S.size)} {hG : G.LieInput} {𝔱 : TransportRule G S} {a₀v a₁v B₃ : ℝ}
 
 /-- **The background of a step is covariant** (Core, `lem:problem-covariance` with the uniqueness
@@ -44,7 +50,6 @@ of `thm:minimiser`(ii); `axialMinimiser_gauge`): for data `V` regular on `W` wit
 minimal configuration of `V^u` in the axial gauge, continued off `W` by the datum `V₀^u`, is the
 transform by `u` of that of `V`.  The hypotheses are those of `axialMinimiser_gauge`. -/
 theorem stepBackgroundField_gauge
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hRM : 2 * S.L ≤ R * S.L ^ e) (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) {V : Data G S}
     (hV : IsRegularData hr D W V a₁v) (u : Site S.size → G.carrier)
@@ -62,13 +67,12 @@ transformations"), at all data: a constant transformation preserves the axial ga
 data are not regular after the transformation either (`isRegularData_gauge_iff`), and both
 minimisers are the junk value `1`, which a constant transformation fixes. -/
 theorem stepBackgroundField_gauge_const
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hRM : 2 * S.L ≤ R * S.L ^ e) (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) (V : Data G S) (w : G.carrier) :
     stepBackgroundField hr D W hG 𝔱 a₀v a₁v (V.gauge fun _ ↦ w) =
       (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V).gauge fun _ ↦ w := by
   by_cases hV : IsRegularData hr D W V a₁v
-  · exact stepBackgroundField_gauge hconn hRM hWL hW H ha₁ hV _
+  · exact stepBackgroundField_gauge hRM hWL hW H ha₁ hV _
       fun _ hF ↦ hF.gauge fun _ _ _ ↦ rfl
   · have hV' : ¬IsRegularData hr D W (V.gauge fun _ ↦ w) a₁v :=
       (isRegularData_gauge_iff hr D W V _ a₁v).not.2 hV
@@ -82,12 +86,11 @@ theorem stepBackgroundField_gauge_const
 /-- **`U_{n+1}(V^w) = U_{n+1}(V)^w`** for a constant gauge transformation `w` with values in `G`,
 at all data, as configurations of the torus (`stepBackgroundField_gauge_const` with `W = 𝕋`). -/
 theorem stepBackground_gauge_const
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hRM : 2 * S.L ≤ R * S.L ^ e) (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃)
     (ha₁ : 0 ≤ a₁v) (V : Data G S) (w : G.carrier) :
     D.stepBackground hr hG 𝔱 a₀v a₁v (V.gauge fun _ ↦ w) =
       (D.stepBackground hr hG 𝔱 a₀v a₁v V).gauge fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  rw [stepBackground, stepBackground, stepBackgroundField_gauge_const hconn hRM
+  rw [stepBackground, stepBackground, stepBackgroundField_gauge_const hRM
     D.containsLayerBlocks_univ D.containsΩOneBonds_univ H ha₁ V w]
   rfl
 
