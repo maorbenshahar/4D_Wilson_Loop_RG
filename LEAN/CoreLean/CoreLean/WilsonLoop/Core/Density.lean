@@ -1,9 +1,9 @@
-import CoreLean.CubeCountTorus
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.DensityExpansion
+import CoreLean.WilsonLoop.Core.DomainSum
 import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.LayerPairSpace
@@ -394,49 +394,12 @@ theorem mem_relicFamiliesIn {m : ℕ} {W Y : Finset (Site C.size)}
 
 end DensitySpaces
 
-/-- The number `c_dom = 2^{6·2^{10}} + 1` bounding the sum of `e^{-κ d_n(Y)}` over the domains `Y`
-containing a given cube, for `κ ≥ κ_c` (Core, `eq:domain-sum`); the sum is bounded in
-`CoreLean.domain_sum` (`CoreLean/CubeCount.lean`) and on the torus in `CoreLean.domain_sum_torus`
-(`CoreLean/CubeCountTorus.lean`), restated as `CoreLean.WilsonLoop.tsum_exp_neg_size_le_cDom`.
-It is irreducible (use `cDom_def`): a definitional-equality check which unfolds it evaluates the
-power `2^{6144}` in `ℝ` and exhausts the recursion depth. -/
-irreducible_def cDom : ℝ := 2 ^ (6 * 2 ^ 10) + 1
-
-/-- `c_dom ≥ 1`. -/
-theorem one_le_cDom : 1 ≤ cDom := by
-  rw [cDom_def]
-  exact le_add_of_nonneg_left (pow_nonneg zero_le_two _)
-
-/-- `c_dom > 0`. -/
-theorem cDom_pos : 0 < cDom := zero_lt_one.trans_le one_le_cDom
-
-/-- The number `κ_c = 2⁹ (6 log 2 + 1)` of the count of the domains (Core, the remark after
-`def:density`, `eq:domain-sum`; `lem:cube-count`). -/
-def kappaC : ℝ := 2 ^ 9 * (6 * Real.log 2 + 1)
-
-theorem kappaC_pos : 0 < kappaC := by
-  unfold kappaC
-  have := Real.log_pos (by norm_num : (1 : ℝ) < 2)
-  positivity
-
-/-- **`eq:domain-sum` on the torus with `κ_c` and `c_dom`** (upstream's
-`CoreLean.domain_sum_torus`): for `κ ≥ κ_c` and every cube `x`, the sum of `e^{-κ d(X)}` over the
-connected unions `X` of cubes containing `x` converges and is at most `c_dom`; here `d` is
-upstream's linear size `CoreLean.size` on the torus. -/
-theorem tsum_exp_neg_size_le_cDom {s : ℝ} (hs : 0 < s) {M : ℕ} [NeZero M] {κ : ℝ}
-    (hκ : kappaC ≤ κ) (x : Fin 4 → ZMod M) :
-    Summable (fun X : {X : Finset (Fin 4 → ZMod M) // x ∈ X ∧ Cubes.IsConn X} ↦
-      Real.exp (-κ * size s M X.1)) ∧
-    ∑' X : {X : Finset (Fin 4 → ZMod M) // x ∈ X ∧ Cubes.IsConn X},
-      Real.exp (-κ * size s M X.1) ≤ cDom := by
-  rw [cDom_def]
-  exact domain_sum_torus hs hκ x
-
 /-- **The number `𝒩_X = 2 c_dom (104 R_m)⁴ ℓ_m²` of a relic region `(X, m)`**, with
 `ℓ_m = log ĝ_m⁻²` (Core, `def:other-terms`(iii)): the bound of the oscillation of a relic term
-along the families of the constructions, in units of `B₀`.  It depends on the scale `m` only. -/
+along the families of the constructions, in units of `B₀`; `c_dom` is `PolymerGrid.D7`.  It
+depends on the scale `m` only. -/
 def relicCount (C : CubeSystem) (ĝ : ℕ → ℝ) (m : ℕ) : ℝ :=
-  2 * cDom * (104 * C.R m) ^ 4 * Real.log ((ĝ m ^ 2)⁻¹) ^ 2
+  2 * PolymerGrid.D7 * (104 * C.R m) ^ 4 * Real.log ((ĝ m ^ 2)⁻¹) ^ 2
 
 variable {C G} in
 /-- **The spaces of the Core** (Core, `def:pair-space`, `def:pair-space-layers`,
