@@ -308,9 +308,9 @@ theorem isCondIntegrable_resummedTerm (hc : IsActivityTermConstants.{u} c γf CB
     (hp : (s, l) ∈ CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) :
     (O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀) 0
       fun A ↦ D.resummedTerm K m l Z₀ (extendByZero ℝ F (↑) A) := by
-  simp only [FluctuationData.resummedTerm]
+  simp only [FluctuationData.resummedTerm, FluctuationGeometry.pairSum_def]
   refine ConditioningOperators.IsCondIntegrable.finsetSum _ fun p hp' ↦ ?_
-  obtain ⟨hB, rfl⟩ := (mem_filter.1 hp').2
+  obtain ⟨hB, rfl⟩ := FluctuationGeometry.mem_pairsOf.1 hp'
   exact hc.isCondIntegrable_pairTerm hS hB hZ₀ hσ hO hp
 
 /-- **`f(Z₀; ·)` is analytic on every box of parameters at `0`** (`lem:fluctuation-identity`(i)),

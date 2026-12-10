@@ -383,24 +383,22 @@ theorem pairParamTerm_def [Fintype 𝔊] (l : P) (a : (T → F) × (T → F)) (�
       paramIntegral K c (O l) a (K.pairUnion 𝒟 B) (D.pairTerm K m l 𝒟 B) s :=
   rfl
 
-/-- **`f(Z₀; s)` is the sum of the terms `f_{𝐃,P}(s)`** over the pairs with `Z₀(𝐃, P) = Z₀` (Core,
-the remark before `lem:activity-term`: "the activity of a polymer is a sum of terms"), where the
-integrals of the terms converge. -/
+/-- **`f(Z₀; s)` is the sum of the terms `f_{𝐃,P}(s)`** over the pairs with `Z₀(𝐃, P) = Z₀`
+(`FluctuationGeometry.pairSum`; Core, the remark before `lem:activity-term`: "the activity of a
+polymer is a sum of terms"), where the integrals of the terms converge. -/
 theorem paramTerm_eq_sum_pairParamTerm [Fintype ι] [Fintype 𝔊] (l : P) (a : (T → F) × (T → F))
     (Z₀ : Finset Q) (s : Q' → ℂ)
-    (h : ∀ p ∈ ({p | p.2 ⊆ K.outerBonds p.1 ∧ K.pairUnion p.1 p.2 = Z₀} :
-        Finset (Finset ι × Finset T)),
+    (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ →
       (O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀)
         (Prod.map (K.bondsIn Z₀).restrict (K.bondsIn Z₀).restrict a)
-        fun A ↦ D.pairTerm K m l p.1 p.2 (extendByZero ℝ F (↑) A)) :
-    D.paramTerm K m c O l a Z₀ s =
-      ∑ p : Finset ι × Finset T with p.2 ⊆ K.outerBonds p.1 ∧ K.pairUnion p.1 p.2 = Z₀,
-        D.pairParamTerm K m c O l a p.1 p.2 s := by
+        fun A ↦ D.pairTerm K m l 𝒟 B (extendByZero ℝ F (↑) A)) :
+    D.paramTerm K m c O l a Z₀ s = K.pairSum (fun 𝒟 B ↦ D.pairParamTerm K m c O l a 𝒟 B s) Z₀ := by
   rw [paramTerm_def, paramIntegral_def]
-  simp_rw [resummedTerm]
-  rw [ConditioningOperators.condIntegral_finsetSum _ h]
+  simp_rw [resummedTerm, FluctuationGeometry.pairSum_def]
+  rw [ConditioningOperators.condIntegral_finsetSum (K.pairsOf Z₀) fun p hp ↦
+    h p.1 p.2 (FluctuationGeometry.mem_pairsOf.1 hp).1 (FluctuationGeometry.mem_pairsOf.1 hp).2]
   refine Finset.sum_congr rfl fun p hp ↦ ?_
-  rw [pairParamTerm_def, (Finset.mem_filter.1 hp).2.2, paramIntegral_def]
+  rw [pairParamTerm_def, (FluctuationGeometry.mem_pairsOf.1 hp).2, paramIntegral_def]
 
 /-- **The conclusion of `lem:activity-term` for a term `f_{𝐃,P,𝔠}`** on a set `U` of `(s, λ)`:
 the term is defined (its integrals converge, `ConditioningOperators.IsCondIntegrable`), it is
@@ -690,11 +688,9 @@ theorem paramTerm_eq_sum_pairParamTerm (hc : IsActivityTermConstants.{u} c γf C
     (hZ₀ : Z₀.Nonempty) (hσ : Disjoint σ (CubeGrid.activityCentre g G Z₀))
     (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf (cA / M ^ 4) CB) {s : G.Idx → ℂ} {l : P}
     (hp : (s, l) ∈ CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) :
-    D.paramTerm K m c O l 0 Z₀ s =
-      ∑ p : Finset ι × Finset T with p.2 ⊆ K.outerBonds p.1 ∧ K.pairUnion p.1 p.2 = Z₀,
-        D.pairParamTerm K m c O l 0 p.1 p.2 s := by
-  refine FluctuationData.paramTerm_eq_sum_pairParamTerm D K m c O l 0 Z₀ s fun p hp' ↦ ?_
-  obtain ⟨hB, rfl⟩ := (Finset.mem_filter.1 hp').2
+    D.paramTerm K m c O l 0 Z₀ s = K.pairSum (fun 𝒟 B ↦ D.pairParamTerm K m c O l 0 𝒟 B s) Z₀ := by
+  refine FluctuationData.paramTerm_eq_sum_pairParamTerm D K m c O l 0 Z₀ s fun 𝒟 B hB hZ ↦ ?_
+  subst hZ
   exact hc.isCondIntegrable_pairTerm hS hB hZ₀ hσ hO hp
 
 end IsActivityTermConstants

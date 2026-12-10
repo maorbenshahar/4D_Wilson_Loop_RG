@@ -480,8 +480,8 @@ theorem ActivityConditions.coeff_pairSum {T ι 𝔊 : Type*} [Fintype T] [Decida
     (hZ₀ : Z₀.Nonempty) {l : P} (hl : l ∈ 𝓛) (σ : Finset G.Idx) :
     ParamExp.coeff σ (K.pairSum (f l) Z₀) 0 =
       K.pairSum (fun 𝒟 B ↦ ParamExp.coeff σ (f l 𝒟 B) 0) Z₀ := by
-  rw [FluctuationGeometry.pairSum_def, ParamExp.coeff_sum _ fun p hp ↦ ?_]
-  · rfl
+  rw [FluctuationGeometry.pairSum_def, FluctuationGeometry.pairSum_def,
+    ParamExp.coeff_sum _ fun p hp ↦ ?_]
   obtain ⟨hB, rfl⟩ := FluctuationGeometry.mem_pairsOf.1 hp
   exact (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain (F := fun l ↦ f l p.1 p.2)
     (hfd _ _ hB hZ₀) hl).mono
@@ -578,9 +578,14 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
   have hX : 0 ≤ Xsup := hS.Xsup_nonneg hl
   have hw' : 0 ≤ Real.exp (32 * θ) * w := by positivity
   have hdom := hK.isDomainSummable (hr.kappaC_le_sub hθ₁)
-  -- the pairs `(𝐃, P)` of `eq:activity-sum-terms`
-  set S : Finset (Finset ι × Finset T) :=
-    {p | p.2 ⊆ K.outerBonds p.1 ∧ IsActivityPair g G Z (K.pairUnion p.1 p.2)}
+  -- the pairs `(𝐃, P)` of `eq:activity-sum-terms`, and their terms
+  set Zs : Finset (Finset g.Idx) := {Z₀ | IsActivityPair g G Z Z₀}
+  set S : Finset (Finset ι × Finset T) := {p ∈ K.pairs | K.pairUnion p.1 p.2 ∈ Zs}
+  have hS' : ∀ p ∈ S, p.2 ⊆ K.outerBonds p.1 ∧ IsActivityPair g G Z (K.pairUnion p.1 p.2) :=
+    fun p hp ↦ by simpa [S, Zs] using hp
+  set b : Finset ι → Finset T → ℝ := fun 𝒟 B ↦ Real.exp (θ * #(K.pairUnion 𝒟 B)) *
+    activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA *
+    Real.exp (-(κ₁ * #(Z \ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))))
   set wY : ι → ℝ := fun y ↦ Real.exp (2 ^ 9 * θ) *
     activityDomainWeight M κ E₀ εV cA (ρD - 2 ^ 9 * θ) (K.size y)
   set wP : T → ℝ := fun _ ↦ activityBondWeight β κ (Real.exp (32 * θ) * w)
@@ -592,39 +597,23 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
     mul_nonneg (Real.exp_pos _).le (activityDomainWeight_nonneg hS.εV_pos.le hS.cA_pos.le _ _)
   have hwP : ∀ b, 0 ≤ wP b := fun _ ↦ activityBondWeight_nonneg hw'
   -- "The terms": `eq:activity-sum-terms`
-  have h₁ : ‖activity g G (K.pairSum (f l)) Z‖ ≤
-      ∑ p ∈ S, Real.exp (θ * #(K.pairUnion p.1 p.2)) *
-        activityBound K p.1 (K.pairUnion p.1 p.2) κ E₀ εV M Xsup (K𝔠 p.1 p.2) cA *
-        Real.exp (-(κ₁ * #(Z \ CubeGrid.activityCentre g G (K.pairUnion p.1 p.2)))) := by
+  have h₁ : ‖activity g G (K.pairSum (f l)) Z‖ ≤ ∑ p ∈ S, b p.1 p.2 := by
+    refine le_of_le_of_eq ?_ (FluctuationGeometry.sum_pairSum b Zs)
     rw [activity_def]
-    refine (norm_sum_le _ _).trans ?_
-    rw [← sum_fiberwise_of_maps_to (s := S) (g := fun p : Finset ι × Finset T ↦ K.pairUnion p.1 p.2)
-      (t := {Z₀ | IsActivityPair g G Z Z₀})
-      fun p hp ↦ mem_filter.2 ⟨mem_univ _, (mem_filter.1 hp).2.2⟩]
-    refine sum_le_sum fun Z₀ hZ₀ ↦ ?_
+    refine (norm_sum_le _ _).trans (sum_le_sum fun Z₀ hZ₀ ↦ ?_)
     have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.1
     rw [activityTerm_def, hS.coeff_pairSum hfd hZ₀' hl]
-    have hfilter : S.filter (fun p : Finset ι × Finset T ↦ K.pairUnion p.1 p.2 = Z₀) =
-        K.pairsOf Z₀ := by
-      ext p
-      simp only [S, mem_filter, mem_univ, true_and, FluctuationGeometry.mem_pairsOf]
-      constructor
-      · rintro ⟨⟨hB, -⟩, h⟩
-        exact ⟨hB, h⟩
-      · rintro ⟨hB, rfl⟩
-        exact ⟨⟨hB, (mem_filter.1 hZ₀).2⟩, rfl⟩
-    rw [hfilter, FluctuationGeometry.pairSum_def]
-    refine (norm_sum_le _ _).trans (sum_le_sum fun p hp ↦ ?_)
-    obtain ⟨hB, rfl⟩ := FluctuationGeometry.mem_pairsOf.1 hp
-    exact hS.norm_coeff_le_of_differentiableOn (F := fun l ↦ f l p.1 p.2) (hfd _ _ hB hZ₀')
+    refine (FluctuationGeometry.norm_pairSum_le _ _).trans
+      (FluctuationGeometry.pairSum_le_pairSum fun 𝒟 B hB hZ ↦ ?_)
+    subst hZ
+    exact hS.norm_coeff_le_of_differentiableOn (F := fun l ↦ f l 𝒟 B) (hfd _ _ hB hZ₀')
       (hfb _ _ hB hZ₀') hl _
   -- each term against `e^{τ d}`
-  have h₂ : ∀ p ∈ S, Real.exp (θ * #(K.pairUnion p.1 p.2)) *
-        activityBound K p.1 (K.pairUnion p.1 p.2) κ E₀ εV M Xsup (K𝔠 p.1 p.2) cA *
-        Real.exp (-(κ₁ * #(Z \ CubeGrid.activityCentre g G (K.pairUnion p.1 p.2)))) ≤
-      Xsup * Kc * Real.exp (-τd) * ((∏ y ∈ p.1, wY y) * ∏ b ∈ p.2, wP b) := by
+  have h₂ : ∀ p ∈ S,
+      b p.1 p.2 ≤ Xsup * Kc * Real.exp (-τd) * ((∏ y ∈ p.1, wY y) * ∏ b ∈ p.2, wP b) := by
     intro p hp
-    obtain ⟨hB, hpair⟩ := (mem_filter.1 hp).2
+    obtain ⟨hB, hpair⟩ := hS' p hp
+    dsimp only [b]
     refine le_trans ?_ (exp_mul_activityBound_mul_exp_le hA hZ hpair.2.1 hr hS.E₀_pos hS.εV_pos
       hS.M_pos hS.cA_pos hX hKc hw hθ₀)
     gcongr
@@ -634,13 +623,13 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
     refine sum_prod_mul_prod_le_mul_exp hwY hwP (fun p hp ↦ ?_) fun h ↦ ?_
     · have hZ₀ : K.pairUnion p.1 p.2 ⊆ CubeGrid.refine g G Z :=
         (CubeGrid.subset_refine_activityCentre _).trans
-          (CubeGrid.refine_mono (mem_filter.1 hp).2.2.2.1)
+          (CubeGrid.refine_mono (hS' p hp).2.2.1)
       exact ⟨fun y hy ↦ mem_filter.2 ⟨mem_univ _,
           ((K.domainCubes_subset_baseUnion hy).trans (K.baseUnion_subset_pairUnion _ _)).trans
             hZ₀⟩,
         fun b hb ↦ FluctuationGeometry.mem_bondsIn.2
           ((K.endCubes_subset_pairUnion hb).trans hZ₀)⟩
-    · obtain ⟨q, hq⟩ := (mem_filter.1 h).2.2.1
+    · obtain ⟨q, hq⟩ := (hS' _ h).2.1
       simp at hq
   have hW : W ≤ Real.exp (2 ^ 9 * θ) *
       activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA (Real.exp (32 * θ) * w) *

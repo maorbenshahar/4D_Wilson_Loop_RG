@@ -71,7 +71,7 @@ omit [NeZero n] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensio
 /-- **`𝖥(Z₀) = 0` unless `Z₀` is a set `Z₀(𝐃, P)`.** -/
 theorem resummedTerm_eq_zero_of_forall_ne {Z₀ : Finset g.Idx}
     (h : ∀ 𝒟 P, K.pairUnion 𝒟 P ≠ Z₀) (A : T → F) : D.resummedTerm K m l Z₀ A = 0 :=
-  sum_eq_zero fun p hp ↦ absurd (mem_filter.1 hp).2.2 (h p.1 p.2)
+  FluctuationGeometry.pairSum_eq_zero fun 𝒟 B _ hB ↦ absurd hB (h 𝒟 B)
 
 /-- **The activity vanishes if the integrands of its pairs do**: `𝖧(Z) = 0` if `𝖥(Z₀) = 0` for all
 the pairs `(Z, Z₀)`, with any mean. -/

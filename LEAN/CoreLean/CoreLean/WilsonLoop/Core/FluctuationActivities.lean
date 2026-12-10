@@ -203,26 +203,30 @@ variable [Fintype ι] [DecidableEq T]
 
 /-- **`𝖥(Z₀; A)`** (Core, `def:fluctuation-activities`(ii), `eq:mayer-resummed`): the sum of the
 terms of the pairs `(𝐃, P)` of a set `𝐃` of domains and a set `P` of bonds of `S` with an end
-outside `Y₀(𝐃)` for which `Z₀(𝐃, P) = Z₀`. -/
+outside `Y₀(𝐃)` for which `Z₀(𝐃, P) = Z₀` (`FluctuationGeometry.pairSum`). -/
 def resummedTerm (l : P) (Z₀ : Finset Q) (A : T → F) : E' :=
-  ∑ p : Finset ι × Finset T with p.2 ⊆ K.outerBonds p.1 ∧ K.pairUnion p.1 p.2 = Z₀,
-    D.pairTerm K m l p.1 p.2 A
+  K.pairSum (fun 𝒟 B ↦ D.pairTerm K m l 𝒟 B A) Z₀
+
+/-- `𝖥(Z₀; ·)` is the sum of the terms of the pairs of `Z₀`, as functions of the field. -/
+theorem resummedTerm_eq_pairSum (l : P) (Z₀ : Finset Q) :
+    D.resummedTerm K m l Z₀ = K.pairSum (D.pairTerm K m l) Z₀ :=
+  funext fun A ↦ (FluctuationGeometry.pairSum_apply _ _ A).symm
 
 /-- **`𝖥(Z₀) = 0` unless `D^# ⊆ Z₀`**: every set `Z₀(𝐃, P)` contains `D^#`. -/
 theorem resummedTerm_eq_zero_of_not_subset (l : P) {Z₀ : Finset Q}
-    (hZ₀ : ¬K.markedUnion univ ⊆ Z₀) (A : T → F) : D.resummedTerm K m l Z₀ A = 0 := by
-  refine sum_eq_zero fun p hp ↦ absurd ?_ hZ₀
-  rw [(mem_filter.1 hp).2.2.symm]
-  exact K.markedUnion_subset_pairUnion p.1 p.2
+    (hZ₀ : ¬K.markedUnion univ ⊆ Z₀) (A : T → F) : D.resummedTerm K m l Z₀ A = 0 :=
+  FluctuationGeometry.pairSum_eq_zero fun 𝒟 B _ h ↦
+    absurd (h ▸ K.markedUnion_subset_pairUnion 𝒟 B) hZ₀
 
 /-- **The Mayer step of `lem:fluctuation-identity`** (Core, the step "the integrand" of its
 proof): at every field, `Π_b χ_b(A) 𝒳(A) exp(Σ_Y 𝐕(Y; A)) = Σ_{Z₀} 𝖥(Z₀; A)`, the sum over the
 unions `Z₀` of cubes. -/
 theorem integrand_eq_sum_resummedTerm [Fintype Q] (l : P) (A : T → F) :
     D.integrand m l A = ∑ Z₀ : Finset Q, D.resummedTerm K m l Z₀ A := by
-  simp only [resummedTerm, ← filter_filter]
-  rw [sum_fiberwise, sum_finset_product _ univ (fun 𝒟 ↦ (K.outerBonds 𝒟).powerset) (by simp),
-    integrand_apply, exp_sum_potential_eq_sum_mayerTerm, mul_sum, sum_smul]
+  simp only [resummedTerm]
+  rw [FluctuationGeometry.sum_univ_pairSum,
+    FluctuationGeometry.sum_pairs fun 𝒟 B ↦ D.pairTerm K m l 𝒟 B A, integrand_apply,
+    exp_sum_potential_eq_sum_mayerTerm, mul_sum, sum_smul]
   refine sum_congr rfl fun 𝒟 _ ↦ ?_
   rw [D.prod_cutoff_eq_sum_cutoffFactor K 𝒟, Complex.ofReal_sum, sum_mul, sum_smul]
   simp only [pairTerm_def]
@@ -233,21 +237,10 @@ then the only pair with `Z₀(𝐃, P) = ∅`.  The Core's `𝒳_∅ = 1` is `m`
 the constant `1`. -/
 theorem resummedTerm_empty [IsEmpty 𝔊] (hK : K.IsProper) (l : P) (A : T → F) :
     D.resummedTerm K m l ∅ A = m fun G ↦ D.marked G l A := by
-  have hM : K.markedUnion univ = ∅ := by simp [FluctuationGeometry.markedUnion]
-  have hp (p : Finset ι × Finset T) : K.pairUnion p.1 p.2 = ∅ ↔ p = (∅, ∅) := by
-    rw [FluctuationGeometry.pairUnion, FluctuationGeometry.baseUnion, hM, union_empty,
-      union_eq_empty]
-    refine ⟨fun h ↦ Prod.ext (eq_empty_of_forall_notMem fun y hy ↦ ?_)
-      (eq_empty_of_forall_notMem fun b hb' ↦ ?_), fun h ↦ by simp [h]⟩
-    · exact Finset.not_nonempty_empty
-        (h.1 ▸ (hK.domainCubes_nonempty y).mono (subset_biUnion_of_mem _ hy))
-    · exact Finset.not_nonempty_empty
-        (h.2 ▸ (hK.endCubes_nonempty b).mono (subset_biUnion_of_mem _ hb'))
   have hB : K.bondsIn ∅ = ∅ := by
     ext b
     simpa using (hK.endCubes_nonempty b).ne_empty
-  rw [resummedTerm, sum_eq_single_of_mem (∅, ∅) (by simp [(hp (∅, ∅)).2 rfl])
-    fun p hp' hne ↦ (hne ((hp p).1 (mem_filter.1 hp').2.2)).elim]
+  rw [resummedTerm, FluctuationGeometry.pairSum_empty hK]
   simp [pairTerm_def, cutoffFactor, hB]
 
 end Resummed
@@ -287,7 +280,7 @@ theorem IsLocal.resummedTerm_congr [Fintype ι] [DecidableEq T] (hD : D.IsLocal 
     (hK : D.IsMarkedOn K) (l : P) (Z₀ : Finset Q) {A A' : T → F}
     (h : ∀ b ∈ K.bondsIn Z₀, A b = A' b) :
     D.resummedTerm K m l Z₀ A = D.resummedTerm K m l Z₀ A' :=
-  sum_congr rfl fun p hp ↦ hD.pairTerm_congr m hK l p.1 p.2 ((mem_filter.1 hp).2.2 ▸ h)
+  FluctuationGeometry.pairSum_congr fun 𝒟 B _ hZ₀ ↦ hD.pairTerm_congr m hK l 𝒟 B (hZ₀ ▸ h)
 
 end Locality
 
@@ -406,12 +399,9 @@ theorem IsData.stronglyMeasurable_pairTerm (hD : D.IsData Y ν 𝓛 κ E₀ εV 
 theorem IsData.stronglyMeasurable_resummedTerm [Fintype ι] [DecidableEq T]
     (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P}
     (hl : l ∈ 𝓛) (Z₀ : Finset Q) : StronglyMeasurable (D.resummedTerm K m l Z₀) := by
-  have : D.resummedTerm K m l Z₀ = ∑ p : Finset ι × Finset T with
-      p.2 ⊆ K.outerBonds p.1 ∧ K.pairUnion p.1 p.2 = Z₀, D.pairTerm K m l p.1 p.2 := by
-    ext A
-    simp [resummedTerm]
-  rw [this]
-  exact Finset.stronglyMeasurable_sum _ fun p _ ↦ hD.stronglyMeasurable_pairTerm m hl p.1 p.2
+  rw [resummedTerm_eq_pairSum]
+  exact FluctuationGeometry.pairSum_induction _ (fun _ _ ↦ StronglyMeasurable.add)
+    stronglyMeasurable_zero fun 𝒟 B _ _ ↦ hD.stronglyMeasurable_pairTerm m hl 𝒟 B
 
 /-- **`𝖥(Z₀; ·)` is integrable** against every finite measure on the fields, for `λ ∈ 𝓛`. -/
 theorem IsData.integrable_resummedTerm [Fintype ι] [DecidableEq T]

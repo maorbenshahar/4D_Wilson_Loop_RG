@@ -24,7 +24,7 @@ This file proves these statements for two parts and a continuous bilinear map `J
 
 * `FluctuationGeometry.IsSeparated.bondsIn_union`, `FluctuationGeometry.IsProper.disjoint_bondsIn`:
   `S₀(Z₁ ∪ Z₂)` is the disjoint union of `S₀(Z₁)` and `S₀(Z₂)`.
-* `FluctuationGeometry.IsSeparated.sum_pairs_union`: **the pairs `(𝐃, P)` with
+* `FluctuationGeometry.IsSeparated.pairSum_union`: **the pairs `(𝐃, P)` with
   `Z₀(𝐃, P) = Z₁ ∪ Z₂` are the unions of the pairs of the two parts**, as an identity of sums.
 * `FluctuationData.pairTerm_union`: the term of a union of pairs is `J` of the terms.
 * `FluctuationData.resummedTerm_union`: **`𝖥(Z₁ ∪ Z₂; A) = J(𝖥₁(Z₁; A), 𝖥₂(Z₂; A))`**.
@@ -202,20 +202,17 @@ variable {e} [Fintype T] [Fintype ι]
 /-- **The pairs `(𝐃, P)` with `Z₀(𝐃, P) = Z₁ ∪ Z₂` are the unions of the pairs of the two parts**
 (Core, the proof of `lem:fluctuation-identity`(iii): "the pairs `(𝐃, P)` with `Z₀(𝐃, P) = Z₀` are
 the unions of the pairs `(𝐃ᵢ, Pᵢ)` with `Z₀(𝐃ᵢ, Pᵢ) = Z₀ⁱ` for the data with the marked factors of
-`𝔊(Cⁱ)`"), as an identity of sums: for separated parts of a proper geometry and a splitting of the
-marks with the marked sets of `𝔊₁` in `Z₁` and those of `𝔊₂` in `Z₂`, the map
-`((𝐃₁, P₁), (𝐃₂, P₂)) ↦ (𝐃₁ ∪ 𝐃₂, P₁ ∪ P₂)` is a bijection from the pairs of pairs of the parts
-onto the pairs of `Z₁ ∪ Z₂`. -/
-theorem IsSeparated.sum_pairs_union (hK : K.IsProper) (hZ : K.IsSeparated Z₁ Z₂)
+`𝔊(Cⁱ)`"), as an identity of sums over the pairs (`pairSum`): for separated parts of a proper
+geometry and a splitting of the marks with the marked sets of `𝔊₁` in `Z₁` and those of `𝔊₂` in
+`Z₂`, the map `((𝐃₁, P₁), (𝐃₂, P₂)) ↦ (𝐃₁ ∪ 𝐃₂, P₁ ∪ P₂)` is a bijection from the pairs of pairs of
+the parts onto the pairs of `Z₁ ∪ Z₂`. -/
+theorem IsSeparated.pairSum_union (hK : K.IsProper) (hZ : K.IsSeparated Z₁ Z₂)
     (h₁ : ∀ i, K.markedCubes (e (.inl i)) ⊆ Z₁) (h₂ : ∀ j, K.markedCubes (e (.inr j)) ⊆ Z₂)
-    {M : Type*} [AddCommMonoid M] (f : Finset ι × Finset T → M) :
-    ∑ p : Finset ι × Finset T with p.2 ⊆ K.outerBonds p.1 ∧ K.pairUnion p.1 p.2 = Z₁ ∪ Z₂,
-        f p =
-      ∑ p₁ : Finset ι × Finset T with p₁.2 ⊆ (K.comapMarks (e ∘ Sum.inl)).outerBonds p₁.1 ∧
-          (K.comapMarks (e ∘ Sum.inl)).pairUnion p₁.1 p₁.2 = Z₁,
-        ∑ p₂ : Finset ι × Finset T with p₂.2 ⊆ (K.comapMarks (e ∘ Sum.inr)).outerBonds p₂.1 ∧
-            (K.comapMarks (e ∘ Sum.inr)).pairUnion p₂.1 p₂.2 = Z₂,
-          f (p₁.1 ∪ p₂.1, p₁.2 ∪ p₂.2) := by
+    {M : Type*} [AddCommMonoid M] (f : Finset ι → Finset T → M) :
+    K.pairSum f (Z₁ ∪ Z₂) =
+      (K.comapMarks (e ∘ Sum.inl)).pairSum (fun 𝒟₁ B₁ ↦
+        (K.comapMarks (e ∘ Sum.inr)).pairSum (fun 𝒟₂ B₂ ↦ f (𝒟₁ ∪ 𝒟₂) (B₁ ∪ B₂)) Z₂) Z₁ := by
+  simp only [pairSum_def]
   set K₁ := K.comapMarks (e ∘ Sum.inl)
   set K₂ := K.comapMarks (e ∘ Sum.inr)
   have hd := hZ.disjoint
@@ -236,7 +233,7 @@ theorem IsSeparated.sum_pairs_union (hK : K.IsProper) (hZ : K.IsSeparated Z₁ Z
     ?_ ?_ ?_ ?_ fun _ _ ↦ rfl
   · -- a union of pairs of the parts is a pair of the union
     rintro ⟨p₁, p₂⟩ hq
-    simp only [mem_product, mem_filter, mem_univ, true_and] at hq ⊢
+    simp only [mem_product, mem_pairsOf] at hq ⊢
     obtain ⟨⟨hB₁, hp₁⟩, hB₂, hp₂⟩ := hq
     refine ⟨union_subset (fun b hb ↦ ?_) fun b hb ↦ ?_, by rw [pairUnion_union e, hp₁, hp₂]⟩
     · have hb' := mem_outerBonds.1 (hB₁ hb)
@@ -249,7 +246,7 @@ theorem IsSeparated.sum_pairs_union (hK : K.IsProper) (hZ : K.IsSeparated Z₁ Z
         ((hsub₂ hp₂).2 b hb))
   · -- the parts of a pair of the union are pairs of the parts
     rintro ⟨𝒟, P⟩ hp
-    simp only [mem_filter, mem_univ, true_and] at hp
+    simp only [mem_pairsOf] at hp
     obtain ⟨hB, hp⟩ := hp
     have h𝒟 : ∀ y ∈ 𝒟, K.domainCubes y ⊆ Z₁ ∨ K.domainCubes y ⊆ Z₂ := fun y hy ↦
       hZ.domainCubes_subset y (hp ▸ (K.domainCubes_subset_baseUnion hy).trans
@@ -268,7 +265,7 @@ theorem IsSeparated.sum_pairs_union (hK : K.IsProper) (hZ : K.IsSeparated Z₁ Z
     have hbase : K.baseUnion 𝒟 = K₁.baseUnion {y ∈ 𝒟 | K.domainCubes y ⊆ Z₁} ∪
         K₂.baseUnion {y ∈ 𝒟 | K.domainCubes y ⊆ Z₂} := by
       rw [← baseUnion_union e, filter_union_filter_of_forall h𝒟]
-    simp only [mem_product, mem_filter, mem_univ, true_and]
+    simp only [mem_product, mem_pairsOf]
     exact ⟨⟨fun b hb ↦ mem_outerBonds.2 (hout b (mem_filter.1 hb).1 _ (hbase ▸ subset_union_left)),
         hs₁.antisymm fun q hq ↦ (mem_union.1 (hu ▸ mem_union_left Z₂ hq)).resolve_right
           fun hq₂ ↦ disjoint_left.1 hd hq (hs₂ hq₂)⟩,
@@ -277,7 +274,7 @@ theorem IsSeparated.sum_pairs_union (hK : K.IsProper) (hZ : K.IsSeparated Z₁ Z
           fun hq₁ ↦ disjoint_right.1 hd hq (hs₁ hq₁)⟩
   · -- the parts of a union of pairs of the parts are the pairs
     rintro ⟨p₁, p₂⟩ hq
-    simp only [mem_product, mem_filter, mem_univ, true_and] at hq
+    simp only [mem_product, mem_pairsOf] at hq
     obtain ⟨⟨-, hp₁⟩, -, hp₂⟩ := hq
     obtain ⟨hy₁, hb₁⟩ := hsub₁ hp₁
     obtain ⟨hy₂, hb₂⟩ := hsub₂ hp₂
@@ -290,7 +287,7 @@ theorem IsSeparated.sum_pairs_union (hK : K.IsProper) (hZ : K.IsSeparated Z₁ Z
         filter_union_of_forall_subset hK.endCubes_nonempty hd.symm hb₂ hb₁
   · -- a pair of the union is the union of its parts
     rintro ⟨𝒟, P⟩ hp
-    simp only [mem_filter, mem_univ, true_and] at hp
+    simp only [mem_pairsOf] at hp
     obtain ⟨-, hp⟩ := hp
     exact Prod.ext (filter_union_filter_of_forall fun y hy ↦ hZ.domainCubes_subset y
         (hp ▸ (K.domainCubes_subset_baseUnion hy).trans (K.baseUnion_subset_pairUnion _ _)))
@@ -379,12 +376,12 @@ theorem resummedTerm_union (hK : K.IsProper) (hZ : K.IsSeparated Z₁ Z₂)
       J ((D.comapMarks (e ∘ Sum.inl)).resummedTerm (K.comapMarks (e ∘ Sum.inl)) m₁ l Z₁ A)
         ((D.comapMarks (e ∘ Sum.inr)).resummedTerm (K.comapMarks (e ∘ Sum.inr)) m₂ l Z₂ A) := by
   classical
-  simp only [resummedTerm, map_sum, _root_.sum_apply]
-  rw [hZ.sum_pairs_union hK h₁ h₂, sum_comm]
-  refine sum_congr rfl fun p₂ hp₂ ↦ sum_congr rfl fun p₁ hp₁ ↦ ?_
-  have hp₁ := (mem_filter.1 hp₁).2.2
-  have hp₂ := (mem_filter.1 hp₂).2.2
-  exact pairTerm_union hK hZ hm l hp₁.subset hp₂.subset A
+  rw [resummedTerm, hZ.pairSum_union hK h₁ h₂, resummedTerm, ← J.flip_apply,
+    FluctuationGeometry.map_pairSum]
+  refine FluctuationGeometry.pairSum_congr fun 𝒟₁ B₁ _ hp₁ ↦ ?_
+  rw [J.flip_apply, resummedTerm, FluctuationGeometry.map_pairSum]
+  exact FluctuationGeometry.pairSum_congr fun 𝒟₂ B₂ _ hp₂ ↦
+    pairTerm_union hK hZ hm l hp₁.subset hp₂.subset A
 
 end FluctuationData
 

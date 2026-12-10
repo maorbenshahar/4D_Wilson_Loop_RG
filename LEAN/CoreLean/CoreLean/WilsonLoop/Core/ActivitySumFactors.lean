@@ -69,8 +69,9 @@ variable {T F P ι 𝔊 Q Q' W : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCo
 `f_{𝐃,P,𝔠_{𝐃,P}}(s)` of `lem:activity-term` over the pairs with `Z₀(𝐃, P) = Z₀`
 (`FluctuationGeometry.pairSum`).  Its activity `activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z`
 is the Core's `𝖧_𝔠(Z)`, the activity with the factors `𝔠_{𝐃,P}` in the place of the cut-offs of
-`eq:mayer-resummed`; for the cut-offs it is `f(Z₀; s)` where the integrals converge
-(`sum_pairParamTerm_eq_paramTermOfFactors`).
+`eq:mayer-resummed`; for the cut-offs it is the sum of the terms `f_{𝐃,P}`
+(`paramTermOfFactors_cutoffFactor`), which is `f(Z₀; s)` where the integrals converge
+(`paramTerm_eq_sum_pairParamTerm`).
 
 The sum of the term integrals is the Core's own description in the proof of `lem:activity-sum`
 ("`f(Z₀; ·)` is the sum of the functions `f_{𝐃,P}`").  The sign: `𝔠_{𝐃,P}` stands in the place of
@@ -81,12 +82,11 @@ def paramTermOfFactors (l : P) (a : (T → F) × (T → F)) (𝔠 : Finset ι �
     Finset Q → (Q' → ℂ) → E' :=
   K.pairSum fun 𝒟 B ↦ D.factorParamTerm K m c O l a (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B)
 
-/-- The sum of the terms `f_{𝐃,P}` is `f(Z₀; ·)` with the factors of the cut-offs. -/
-theorem sum_pairParamTerm_eq_paramTermOfFactors (l : P) (a : (T → F) × (T → F)) (Z₀ : Finset Q)
-    (s : Q' → ℂ) :
-    ∑ p ∈ K.pairsOf Z₀, D.pairParamTerm K m c O l a p.1 p.2 s =
-      D.paramTermOfFactors K m c O l a (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z₀ s := by
-  rw [paramTermOfFactors, FluctuationGeometry.pairSum_apply]
+/-- **`f(Z₀; ·)` with the factors of the cut-offs is the sum of the terms `f_{𝐃,P}`** over the
+pairs of `Z₀`: the term `f_{𝐃,P}` is `f_{𝐃,P,𝔠}` for the factor `𝔠` of the cut-offs of the pair. -/
+theorem paramTermOfFactors_cutoffFactor (l : P) (a : (T → F) × (T → F)) :
+    D.paramTermOfFactors K m c O l a (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) =
+      K.pairSum (D.pairParamTerm K m c O l a) :=
   rfl
 
 end FluctuationData
@@ -310,13 +310,13 @@ theorem activity_paramTerm_eq (hl : l ∈ 𝓛) (Z : Finset G.Idx) :
     hS.unitBox_subset_activityPolydisc_compl (G := G) Z₀ (Z \ CubeGrid.activityCentre g G Z₀)
   refine ParamExp.coeff_congr_of_eqOn (hc.analyticOnNhd_paramTerm hS hZ₀' (hO _) hl _) ?_
     fun s hs ↦ ?_
-  · refine Finset.analyticOnNhd_sum (K.pairsOf Z₀) fun p hp ↦ ?_
-    obtain ⟨hB, rfl⟩ := FluctuationGeometry.mem_pairsOf.1 hp
+  · refine FluctuationGeometry.pairSum_induction (AnalyticOnNhd ℂ · _)
+      (fun _ _ ↦ AnalyticOnNhd.add) analyticOnNhd_const fun 𝒟 B hB hZ ↦ ?_
+    subst hZ
     exact (hc.analyticOnNhd_factorParamTerm hS hB hZ₀' (hO _)
       (hS.isActivityFactor_cutoffFactor _ _) hl).mono hbox
   · rw [hc.paramTerm_eq_sum_pairParamTerm hS hZ₀' disjoint_compl_left (hO _) ⟨hbox hs, hl⟩,
-      ← FluctuationData.sum_pairParamTerm_eq_paramTermOfFactors, FluctuationGeometry.pairsOf,
-      FluctuationGeometry.pairs, filter_filter]
+      FluctuationData.paramTermOfFactors_cutoffFactor, FluctuationGeometry.pairSum_apply]
 
 /-- **`lem:activity-sum`(i), the holomorphy** (Core): in the setting of `lem:activity-term`, the
 activity `𝖧(Z)` of `def:fluctuation-activities`(v) is holomorphic in `λ ∈ 𝓛`. -/

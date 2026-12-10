@@ -170,15 +170,16 @@ theorem differentiableOn_paramTerm (hc : IsActivityTermConstants.{u} c γf CB cA
       CB) :
     DifferentiableOn ℂ (fun p ↦ D.paramTerm K m c O p.2 0 Z₀ p.1)
       (CubeGrid.activityDomain g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛) := by
-  have hsum : DifferentiableOn ℂ (fun q : (G.Idx → ℂ) × P ↦
-      ∑ p : Finset ι × Finset T with p.2 ⊆ K.outerBonds p.1 ∧ K.pairUnion p.1 p.2 = Z₀,
-        D.pairParamTerm K m c O q.2 0 p.1 p.2 q.1)
+  have hsum : DifferentiableOn ℂ
+      (K.pairSum (fun 𝒟 B q ↦ D.pairParamTerm K m c O q.2 0 𝒟 B q.1) Z₀)
       (CubeGrid.activityDomain g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛) :=
-    DifferentiableOn.fun_sum fun p hp ↦ by
-      obtain ⟨hB, rfl⟩ := (mem_filter.1 hp).2
-      exact hc.differentiableOn_pairParamTerm hS hB hZ₀ disjoint_compl_left hO
-  exact hsum.congr fun q hq ↦
-    hc.paramTerm_eq_sum_pairParamTerm hS hZ₀ disjoint_compl_left hO hq
+    FluctuationGeometry.pairSum_induction (DifferentiableOn ℂ · _) (fun _ _ ↦ DifferentiableOn.add)
+      (differentiableOn_const 0) fun 𝒟 B hB hZ ↦ by
+        subst hZ
+        exact hc.differentiableOn_pairParamTerm hS hB hZ₀ disjoint_compl_left hO
+  refine hsum.congr fun q hq ↦ ?_
+  rw [FluctuationGeometry.pairSum_apply]
+  exact hc.paramTerm_eq_sum_pairParamTerm hS hZ₀ disjoint_compl_left hO hq
 
 /-- **`lem:fluctuation-identity`(i)**, first part, as the Core states it: `f(Z₀; ·)` is
 holomorphic on the polydisc `|s(Δ)| < e^{κ₁+1}`, `Δ ∈ σ₀`, at every `λ ∈ 𝓛`. -/
