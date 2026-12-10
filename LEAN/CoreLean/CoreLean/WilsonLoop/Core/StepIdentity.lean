@@ -421,7 +421,7 @@ theorem integral_labelTest_eq_sum_step [NeZero N] {O : OldTestsConstants}
           H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F)) • Φ (GField.glue ℓ.haarBonds Vj T.F)
         ∂(Measure.pi fun _ ↦ haar G) =
       ∑ Ω : ℓ.newRegions hk,
-        ∑ R ∈ (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (Ω : Finset _))).powerset,
+        ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset,
           T.term Ω R f Φ := by
   sorry
 

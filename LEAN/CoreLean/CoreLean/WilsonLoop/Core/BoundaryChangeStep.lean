@@ -20,6 +20,9 @@ statement of the proposition are in `Core/BoundaryChangeProp.lean`.
 * `CoreLean.WilsonLoop.Label.regionUnitBonds`, `Label.regionFluct`: the bonds `𝖻^*(Ω_{n+1})` of
   the fluctuation of a region of a step, and the fluctuation read on the bonds of `T^{(n)}`;
   `Label.stepUnitBonds`, `Label.stepFluct`: those of the region of a choice.
+* `CoreLean.WilsonLoop.Label.regionInnerCubes`, `Label.stepInnerCubes`: the cubes of `𝗌_{n+1}` in
+  `Ω^{∼-1}_{n+1}` (`CubeSystem.innerCubes`) of a region and of a choice, which the tests of the
+  fluctuation and the sets `𝖱` range over.
 * `CoreLean.WilsonLoop.HistoryTests.stepBoundaryChangeField`, `stepLocalisedField`,
   `stepChange`, `stepPreDomain`: `𝐇^{(n)}`, `V^{(n)}_𝖸`, `Ψ_{n+1}` and `𝒜'` of a step, at the
   minimal configuration `U_{n+1}` of `lem:old-tests`(ii).
@@ -32,7 +35,7 @@ statement of the proposition are in `Core/BoundaryChangeProp.lean`.
 ## Main statements
 
 * `Label.stepUnitBonds_eq_starBonds_stepCoordinateSets`: `𝖻^*(Ω_{n+1})` is the set of the star
-  bonds of the coordinate sets of the step (`Core/StepUnitData.lean`).
+  bonds of the coordinate sets of the step (the sets of `Core/StepUnitData.lean`).
 * `Label.unitBond_mem_stepUnitBonds`: the bonds `𝖲` of a step are bonds of the fluctuation.
 
 ## Implementation notes
@@ -109,6 +112,18 @@ abbrev stepFluct (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) {E : 
     (A : ℓ.stepUnitBonds σ → E) : Fin 4 × Site (C.cellNum n) → E :=
   ℓ.regionFluct σ.region A
 
+/-- **The cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`** of a region of a step (Core,
+`def:step-regions`(v)): `CubeSystem.innerCubes` of the region. -/
+abbrev regionInnerCubes (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) :
+    Finset (C.s (n + 1) hk).Idx :=
+  C.innerCubes hk Ω
+
+/-- **The cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}` of a step**: those of its region. -/
+abbrev stepInnerCubes (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) :
+    Finset (C.s (n + 1) hk).Idx :=
+  ℓ.regionInnerCubes σ.region
+
+/-- The fluctuation of a region at a bond of `T^{(n)}`. -/
 theorem regionFluct_apply (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) {E : Type*}
     [Zero E] (A : ℓ.regionUnitBonds Ω → E) (b : Fin 4 × Site (C.cellNum n)) :
     ℓ.regionFluct Ω A b = C.fluctOnBonds n hk (ℓ.regionUnitBonds Ω) A b :=
@@ -193,6 +208,8 @@ def stepPreDomain (g : ℝ) : Set (ℓ.stepUnitBonds σ → LieSpace P.hG) :=
     ((ℓ.step σ hLR).stepBoundaryBonds n hk) ↑(C.fluctTestBonds hk (ℓ.newΩ hk σ.P σ.Q))
     (H.stepBoundaryChangeField P ℓ σ hLR W V Vn)
 
+/-- `𝒜'` is the set of the `A'` with `g_n ‖A'‖_∞ < 1/64` whose image under `Ψ_{n+1}` lies in
+`𝒜`. -/
 theorem stepPreDomain_eq (g : ℝ) :
     H.stepPreDomain P ℓ σ hLR W V Vn g =
       {A' : ℓ.stepUnitBonds σ → LieSpace P.hG | ∀ u, g * ‖LieSpace.val (A' u)‖ < 1 / 64} ∩
@@ -221,7 +238,6 @@ structure IsStepField {hG : G.LieInput} (g : ℝ) (A : Fin 4 × Site (C.cellNum 
   /-- `V'(b) = V_n(b)` at the bonds with no end in `Ω_{n+1}`. -/
   apply_of_notMem : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q)),
     V' b.1 b.2 = Vn b.1 b.2
-
 
 /-! ### The data of a step -/
 
@@ -300,6 +316,10 @@ abbrev fluct (A : S.unitBonds → LieSpace S.P.hG) : Fin 4 × Site (C.cellNum S.
 /-- The reference fields `V^{(n)}_{□''}` of the cubes, at the field `V_n`. -/
 abbrev referenceField (c : (C.s (S.n + 1) S.hk).Idx) : GField G (C.cellNum S.n) :=
   H.stepReferenceField S.n S.hk c S.Vn
+
+/-- The cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`, the cubes of the tests of the fluctuation. -/
+abbrev innerCubes : Finset (C.s (S.n + 1) S.hk).Idx :=
+  S.ℓ.stepInnerCubes S.σ
 
 /-- The cubes of `𝗌_{n+1}` in `S_{n+1}`, the cubes of the tests of the deviation. -/
 abbrev testCubes : Finset (C.s (S.n + 1) S.hk).Idx :=

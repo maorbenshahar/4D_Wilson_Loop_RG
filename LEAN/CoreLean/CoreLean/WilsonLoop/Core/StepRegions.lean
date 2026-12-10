@@ -51,6 +51,8 @@ of the failing bonds, which is the field `fail` of a `StepChoice`; the set forme
   `Z'_n`, `D₁`, `D₂`, `D₃`, `𝖯¹`, `Ω_{n+1}`, `Λ^{(0)}`; `.gaugePointsOff`: `𝖯¹ \ Ω_{n+1}`.
 * `CoreLean.WilsonLoop.Scales.endCubes`: the cubes of a grid which contain an end of a bond of a
   set of bonds of `T^{(j)}`.
+* `CoreLean.WilsonLoop.CubeSystem.innerCubes`: the cubes of `𝗌_{n+1}` in `Ω_{n+1}^{∼-1}`, over
+  whose subsets `𝖱` the terms of the step run (v).
 * `CoreLean.WilsonLoop.CubeSystem.cascadeStart`: `Λ^{(0)}` for a region `Ω_{n+1}` and `𝖱`;
   `CubeSystem.bondsAtBoundary`: the bonds `𝖻^∂(Λ')` of `𝖻^*(Ω_{n+1})` with an end in `Λ'^∼` and not
   both ends in `Λ'`; `CubeSystem.badOf`: the cubes of `𝗋_{n+1}` containing an end of a failing bond
@@ -163,7 +165,19 @@ failing bonds. -/
 noncomputable def cascadeRegion : Finset (C.r (ord + 1) hk).Idx :=
   cascadeLimit 100 (C.badOf hk Ω F) (C.cascadeStart hk Ω R)
 
+/-- **The cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`** (Core, `def:step-regions`(v)) for a union `Ω`
+of cubes of `𝗋_{n+1}`: the cubes of `𝗌_{n+1}` whose cube of `𝗋_{n+1}` lies in `Ω^{∼-1}`
+(`shrink 1`).  They are the cubes of the tests of the fluctuation, over whose subsets `𝖱` the terms
+of `eq:step-identity` run. -/
+def innerCubes : Finset (C.s (ord + 1) hk).Idx :=
+  refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)
+
 variable {C hk Ω R F}
+
+@[simp]
+theorem mem_innerCubes {c : (C.s (ord + 1) hk).Idx} :
+    c ∈ C.innerCubes hk Ω ↔ parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ shrink 1 Ω :=
+  mem_refine
 
 theorem cascadeStart_subset_shrink_two : C.cascadeStart hk Ω R ⊆ shrink 2 Ω := sdiff_subset
 

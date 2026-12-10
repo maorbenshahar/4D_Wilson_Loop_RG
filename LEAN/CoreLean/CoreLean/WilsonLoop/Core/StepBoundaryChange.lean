@@ -63,7 +63,7 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   `(V^{out}_n, W)` the new data at the reference field are those of `W`
   (`afterStep_stepField`), and their regularity is `W ∈ 𝒲`
   (`StepIdentitySetting.oldTestsNewRegular_fibreField`); the hypotheses of the lemma on the
-  support and the numbers (`OldTestsSupport`) do not read the field.
+  support and the numbers (`OldTestsParams`) do not read the field.
 
 ## References
 
@@ -118,25 +118,18 @@ variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {hLR : 27 < 8 * C.L * C.R (n
   {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
 
 /-- **The average `M(V_n)` off `𝖼(Ω_{n+1})` reads `V_n` off `𝖻(Ω_{n+1})` only** (Core,
-`lem:average`(ii)): the region `Ω_{n+1}` is a union of cubes of `T^{(n+1)}`, so a bond of
-`T^{(n+1)}` with no end in it averages bonds of `T^{(n)}` with no end in it
-(`stepAverage_apply_congr`). -/
+`lem:average`(ii)): the region `Ω_{n+1}` is a union of cubes of `T^{(n+1)}`
+(`stepAverage_apply_congr_of_notMem_bondsMeeting`). -/
 theorem stepAverage_apply_congr_of_notMem_coarse {Vo' : GField G (C.cellNum n)}
     (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), Vo b.1 b.2 = Vo' b.1 b.2)
     {μ : Fin 4} {y : Site (C.cellNum (n + 1))}
     (hy : (μ, y) ∉ (ℓ.stepCoordinateSets hLR Ω).coarse) :
     stepAverage C.toScales H.cubeTest.hr n hk Vo μ y =
       stepAverage C.toScales H.cubeTest.hr n hk Vo' μ y := by
-  have hU : (C.cells (n + 1) hk).IsUnion ((C.r (n + 1) hk).unionSites Ω)ᶜ := by
-    have := (ℓ.stepSeq hLR Ω).isUnion_cells (j := n + 1) hk
-    rw [Label.stepSeq_Ω_succ] at this
-    exact this.compl
-  rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Label.stepSeq_Ω_succ,
-    Scales.mem_bondsMeeting, not_or] at hy
-  refine stepAverage_apply_congr H.cubeTest.hr hk hU le_rfl (mem_compl.2 hy.1)
-    (mem_compl.2 hy.2) fun b hb ↦ ?_
-  rw [mem_bondsIn, mem_pointsIn, mem_pointsIn, mem_compl, mem_compl] at hb
-  exact congrArg Subtype.val (h b (Scales.mem_bondsMeeting.not.2 (not_or.2 hb)))
+  have hU := (ℓ.stepSeq hLR Ω).isUnion_cells (j := n + 1) hk
+  rw [Label.stepSeq_Ω_succ] at hU
+  rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Label.stepSeq_Ω_succ] at hy
+  exact stepAverage_apply_congr_of_notMem_bondsMeeting H.cubeTest.hr hk hU h hy
 
 /-- **`thm:fluctuation-coordinates`(i) on the torus** (Core, `thm:step-identity`): the average
 `M(V_n)` of the field `eq:step-field` is `(W, M(V^{out}_n))`, for `W ∈ 𝒲` and
@@ -199,15 +192,9 @@ of `thm:step-identity`): the plaquettes of the data of the layers up to `n` have
 theorem isRegularData_stepNewData_iff {ε₁ : ℝ} :
     IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W (H.stepNewData ℓ hLR Ω V w Vo) ε₁ ↔
       IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W (H.stepNewData ℓ hLR Ω V w Vo') ε₁ := by
-  suffices hp : ∀ j hj, ∀ p ∈ (ℓ.stepSeq hLR Ω).layerPlaquettes j hj,
-      plaqDev (dataPlaqField H.cubeTest.hr (ℓ.stepSeq hLR Ω) (H.stepNewData ℓ hLR Ω V w Vo) j hj)
-        p = plaqDev (dataPlaqField H.cubeTest.hr (ℓ.stepSeq hLR Ω)
-          (H.stepNewData ℓ hLR Ω V w Vo') j hj) p by
-    exact forall₂_congr fun j hj ↦ forall₂_congr fun p hp' ↦ by rw [hp j hj p hp']
-  intro j hj p hp
+  refine isRegularData_congr fun j hj p hp b hb ↦ ?_
   rcases lt_trichotomy j (n + 1) with hjn | rfl | hjn
-  · refine plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_)
-    refine dataPlaqField_apply_congr hj (fun i hi ↦ ?_) ?_
+  · refine dataPlaqField_apply_congr hj (fun i hi ↦ ?_) ?_
     · rw [stepNewData, stepNewData, Data.withStep_of_lt (by omega), Data.withStep_of_lt (by omega)]
     rcases (Nat.lt_succ_iff.1 hjn).lt_or_eq with hjn | rfl
     · rw [stepNewData, stepNewData, Data.withStep_of_lt hjn, Data.withStep_of_lt hjn]
@@ -247,15 +234,8 @@ theorem stepNewData_eqOnProblem (hW : (ℓ.stepSeq hLR Ω).ContainsΩOneBonds W)
     obtain rfl | hn := eq_or_ne n 0
     · rw [stepNewData, stepNewData, Data.withStep_self, Data.withStep_self]
       refine h (b.1, b.2.cast C.cellNum_zero.symm) fun hb' ↦ hb (hW b ?_)
-      have e₁ : (C.cells 0 hk.le).centre (b.2.cast C.cellNum_zero.symm) = b.2 :=
-        Scales.centre_cells_zero_cast _ b.2
-      have e₂ : (C.cells 0 hk.le).centre (b.2.cast C.cellNum_zero.symm + unit _ b.1) =
-          b.2 + unit _ b.1 := by
-        convert Scales.centre_cells_zero_cast (S := C.toScales) (b.2 + unit _ b.1) using 2
-        exact (Site.cast_add_unit _ _ _).symm
-      rw [Scales.mem_bondsMeeting] at hb'
       rw [show (ℓ.stepSeq hLR Ω).Ω 1 = (C.r (0 + 1) hk).unionSites Ω from Label.stepSeq_Ω_succ Ω]
-      exact hb'.imp (fun hx ↦ e₁ ▸ hx) fun hx ↦ e₂ ▸ hx
+      exact Scales.mem_bondsMeeting_zero_cast_iff.1 hb'
     · rw [stepNewData, stepNewData, Data.withStep_of_lt (Nat.pos_of_ne_zero hn),
         Data.withStep_of_lt (Nat.pos_of_ne_zero hn)]
 
@@ -381,7 +361,10 @@ abbrev fibreField (Ω : ℓ.newRegions hk) (w : (ℓ.stepCoordinateSets T.hLR Ω
 /-- **The step of `prop:boundary-change`** at a choice `σ` and a field `V_n` (Core,
 `lem:step-term`, "The change of variables"): the numbers of the boundary field of the setting
 (`MinimiserSetting.boundaryParams`), the label, the support of the choice (`support`), and the
-numbers `ε̂`, `g_n`, `a_8` of the setting. -/
+numbers `ε̂`, `g_n`, `a_8` of the setting.  The order, the label, the choice and the support are
+dependent fields, whose rewriting lemmas would not be type correct; a goal with them is reduced by
+`dsimp only [toBoundaryChangeStep]`. -/
+@[simps -fullyApplied Vn V ε g a₈]
 def toBoundaryChangeStep (σ : ℓ.StepChoice hk) (Vn : GField G (C.cellNum n)) :
     H.BoundaryChangeStep K.eM₁ K.R₂ where
   P := T.minimiserSetting.boundaryParams
@@ -400,33 +383,9 @@ def toBoundaryChangeStep (σ : ℓ.StepChoice hk) (Vn : GField G (C.cellNum n)) 
   g := T.g
   a₈ := T.a₈
 
-/-! The projections of `toBoundaryChangeStep` which do not change a type.  The order, the label,
-the choice and the support are dependent fields, whose rewriting lemmas would not be type
-correct; a goal with them is reduced by `dsimp only [toBoundaryChangeStep]`. -/
-
 section toBoundaryChangeStep
 
 variable (σ : ℓ.StepChoice hk) (Vn : GField G (C.cellNum n))
-
-@[simp]
-theorem toBoundaryChangeStep_Vn : (T.toBoundaryChangeStep σ Vn).Vn = Vn :=
-  rfl
-
-@[simp]
-theorem toBoundaryChangeStep_V : (T.toBoundaryChangeStep σ Vn).V = T.V :=
-  rfl
-
-@[simp]
-theorem toBoundaryChangeStep_ε : (T.toBoundaryChangeStep σ Vn).ε = T.ε :=
-  rfl
-
-@[simp]
-theorem toBoundaryChangeStep_g : (T.toBoundaryChangeStep σ Vn).g = T.g :=
-  rfl
-
-@[simp]
-theorem toBoundaryChangeStep_a₈ : (T.toBoundaryChangeStep σ Vn).a₈ = T.a₈ :=
-  rfl
 
 @[simp]
 theorem toBoundaryChangeStep_fluct (A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) :
@@ -442,6 +401,11 @@ theorem toBoundaryChangeStep_testCubes :
     (T.toBoundaryChangeStep σ Vn).testCubes = (C.s (n + 1) hk).inner σ.newS :=
   rfl
 
+@[simp]
+theorem toBoundaryChangeStep_innerCubes :
+    (T.toBoundaryChangeStep σ Vn).innerCubes = ℓ.stepInnerCubes σ :=
+  rfl
+
 end toBoundaryChangeStep
 
 /-- The fluctuations of the domain of the integral over `A` have `‖g_n A‖_∞ ≤ (π/2) C₁₂ ε_n` on
@@ -452,24 +416,60 @@ theorem norm_lieForm_stepScaledFluct_le (Ω : ℓ.newRegions hk)
     ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ T.hLR Ω T.g A)‖ ≤ H.stepRadius O n :=
   H.norm_lieForm_stepScaledFluct_le ℓ T.hLR Ω T.hyp.g_pos.le (H.stepRadius_nonneg O n) hA
 
+/-- The fluctuation `A = 0` of the reference field of the fibre lies in the domain. -/
+theorem norm_lieForm_stepScaledFluct_zero_le (Ω : ℓ.newRegions hk) :
+    ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ T.hLR Ω T.g 0)‖ ≤ H.stepRadius O n :=
+  T.norm_lieForm_stepScaledFluct_le Ω (zero_mem_fluctDomain (H.stepRadius_nonneg O n))
+
+/-- **The field `eq:step-field` has the properties which `prop:boundary-change` reads in the
+setting** (`HistoryTests.stepField_isStepField`), at the reference field of the fibre of
+`(V^{out}_n, W)`, `W ∈ 𝒲`, and a fluctuation with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`. -/
+theorem stepField_isStepField (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBonds σ.region → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
+    (hw : w ∈ T.regularSet σ.region Vout) {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
+    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) :
+    H.IsStepField ℓ σ T.hLR (T.W σ.region).sites T.V
+      (T.fibreField σ.region w (T.outField σ.region Vout)) T.g (ℓ.regionFluct σ.region A)
+      (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w (T.outField σ.region Vout)) :=
+  H.stepField_isStepField σ (T.W σ.region) K.R₂_pos (T.isStepReferenceFamily σ.region Vout)
+    T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
+    (T.norm_lieForm_stepScaledFluct_le σ.region hA)
+
 /-- **The regularity of `prop:boundary-change` at the reference field of the fibre** (Core, the
 proofs of `lem:old-tests`(iii) and of `lem:step-term`: the regularity which (iii) uses, "which
 `1_reg` gives"): for `W ∈ 𝒲` at `V^{out}_n` the data of the new sequence at `fibreField` are
-regular (`isRegularData_afterStep_stepField`), so the hypotheses of the lemma on the support and
-the numbers (`OldTestsSupport`) give `OldTestsNewRegular` there.  The regularity comes from
-`W ∈ 𝒲` (`hw`), not from `1_reg`, which reads only the layers up to `n`. -/
+regular (`isRegularData_afterStep_stepField`), so the hypotheses of the lemma on the parameters
+(`OldTestsParams`) give `OldTestsNewRegular` there.  The regularity comes from `W ∈ 𝒲` (`hw`), not
+from `1_reg`, which reads only the layers up to `n`. -/
 theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
     {Vout : ℓ.stepOutBonds σ.region → G.carrier}
     {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout) (hs : H.OldTestsSupport O ℓ σ T.hLR (T.support σ) T.ε) :
+    (hw : w ∈ T.regularSet σ.region Vout) (hs : H.OldTestsParams O ℓ σ T.hLR (T.support σ) T.ε) :
     H.OldTestsNewRegular O ℓ σ T.hLR (T.fibreField σ.region w (T.outField σ.region Vout)) T.V
       (T.support σ) T.ε where
-  toOldTestsSupport := hs
+  toOldTestsParams := hs
   isRegularData := by
     rw [support_sites, Label.toDomainSeq_step]
     exact H.isRegularData_afterStep_stepField (T.isStepReferenceFamily σ.region Vout)
-      T.hyp.mul_stepRadius_le hw
-      (T.norm_lieForm_stepScaledFluct_le σ.region (zero_mem_fluctDomain (H.stepRadius_nonneg O n)))
+      T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
+
+/-- **The hypotheses of `prop:boundary-change` at the step of a term** (Core, `lem:step-term`,
+"The change of variables": "Proposition `prop:boundary-change`, whose hypotheses on the parameters
+are among ours, applies"): at a choice `σ`, a field `V^{out}_n` and a field `W ∈ 𝒲`, the
+hypotheses on the parameters (`BoundaryChangeParams`), the regularity of the new data, which is
+`W ∈ 𝒲` (`oldTestsNewRegular_fibreField`), and the plaquette tests of `def:step-regions`(i) on
+`Ω^{∼2}_{n+1}` at the reference field of the fibre give the hypotheses of the proposition at the
+step of `σ` and the reference field. -/
+theorem hyp_toBoundaryChangeStep {B : BoundaryChangeConstants} (σ : ℓ.StepChoice hk)
+    (hs : H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈)
+    {Vout : ℓ.stepOutBonds σ.region → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
+    (hw : w ∈ T.regularSet σ.region Vout)
+    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ)
+      (T.fibreField σ.region w (T.outField σ.region Vout)) ≠ 0) :
+    (T.toBoundaryChangeStep σ (T.fibreField σ.region w (T.outField σ.region Vout))).Hyp B O :=
+  { hs, T.oldTestsNewRegular_fibreField σ hw hs.toOldTestsParams with
+    plaquetteTestProduct_ne_zero := hP }
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -492,7 +492,7 @@ def changeTerm (σ : ℓ.StepChoice hk) (R : Finset (C.s (n + 1) hk).Idx)
     (Vout : ℓ.stepOutBonds σ.region → G.carrier) : E :=
   (T.toBoundaryChangeStep (σ.setR R)
       (T.fibreField σ.region w (T.outField σ.region Vout))).changeIntegral (H.ϑ n)
-    (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)) \ R) R
+    (ℓ.stepInnerCubes σ \ R) R
     ((fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator fun A ↦
       T.fluctFactor σ.region Φ A w (T.outField σ.region Vout))
 
@@ -507,7 +507,7 @@ the proposition reads (`stepField_isStepField`). -/
 theorem integral_fluctIntegrand_eq {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (σ : ℓ.StepChoice hk)
     {R : Finset (C.s (n + 1) hk).Idx}
-    (hR : R ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)))
+    (hR : R ⊆ ℓ.stepInnerCubes σ)
     (Φ : GField G (C.cellNum n) → E) (Vout : ℓ.stepOutBonds σ.region → G.carrier)
     {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
     (hw : w ∈ T.regularSet σ.region Vout)
@@ -523,11 +523,7 @@ theorem integral_fluctIntegrand_eq {B : BoundaryChangeConstants}
     (hh.integral_eq h le_rfl sdiff_subset hR _ (fun A hA ↦ Set.mem_of_indicator_ne_zero hA)
       (fun A ↦ H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
         (T.outField σ.region Vout))
-      fun A hA ↦ H.stepField_isStepField (σ.setR R) (T.W σ.region) K.R₂_pos
-        (T.isStepReferenceFamily σ.region Vout) T.hyp.mul_stepRadius_le hw
-        (T.norm_lieForm_stepScaledFluct_le σ.region
-          (zero_mem_fluctDomain (H.stepRadius_nonneg O n)))
-        (T.norm_lieForm_stepScaledFluct_le σ.region (Set.mem_of_indicator_ne_zero hA)))
+      fun A hA ↦ T.stepField_isStepField (σ.setR R) hw (Set.mem_of_indicator_ne_zero hA))
   dsimp only [toBoundaryChangeStep, HistoryTests.BoundaryChangeStep.fluct]
   by_cases hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)
   · rw [Set.indicator_of_mem hA, fluctIntegrand, stepFluctIntegrand]
@@ -546,7 +542,7 @@ the term `StepIdentitySetting.term` take it. -/
 theorem integrand_eq_changeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (σ : ℓ.StepChoice hk)
     {R : Finset (C.s (n + 1) hk).Idx}
-    (hR : R ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)))
+    (hR : R ⊆ ℓ.stepInnerCubes σ)
     (f : GField G (C.cellNum (n + 1)) → ℝ) (Φ : GField G (C.cellNum n) → E)
     (Vout : ℓ.stepOutBonds σ.region → G.carrier)
     {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
