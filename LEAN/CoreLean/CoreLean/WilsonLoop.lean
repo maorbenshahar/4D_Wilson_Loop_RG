@@ -180,6 +180,7 @@ import CoreLean.WilsonLoop.Core.PolymerGas
 import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RLabel
+import CoreLean.WilsonLoop.Core.ROperation
 import CoreLean.WilsonLoop.Core.RealNearTrivial
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.ReblockInvariance
