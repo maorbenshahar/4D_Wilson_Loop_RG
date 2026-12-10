@@ -24,7 +24,7 @@ states (i) and (iii).
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsStageInvariant.comp₂`: invariance is preserved by the operations on
-  the values (`.mul`, `.add`, `.smul`).
+  the values (`.mul`, `.add`, `.smul`, `.finset_prod`).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal.of_minimalOrbit`: the hypotheses follow from
   `MinimalOrbit`, the support conditions and the conditions on the numbers; `2L ≤ 27 M_c` follows
   from `M_c ≥ L` (`Scales.two_mul_L_le`).
@@ -61,8 +61,9 @@ states (i) and (iii).
   operation read the fields, the invariance is `IsStageInvariant`.
 * **`lem:stage-invariance`(i) in part.**  (i) is stated for the configurations `U^{(l)}_{n,X}`
   localised to `X` only; the torus minimiser `U(V)` and the minimisers of the cubes are not stated.
-* **`lem:stage-invariance`(iii) in part.**  The invariance of `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` is not
-  stated: these functions of the label are not yet defined in Lean.
+* **`lem:stage-invariance`(iii) in part.**  The invariance of `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` is
+  stated in `Core/StageGaugeGroups.lean` (`Label.IsSmallOld.isStageInvariant_boxFactor`), where the
+  factors of the box are defined.
 * **The hypotheses** of (i) and (iii) are `DomainSeq.MinimiserHyp` for the localised sequence which
   each statement reads through a minimiser (the sequence `l` for `χ^{(l)}_X`, the sequence `l + 1`
   for `φ_l` and `𝗀ψ_l`), with a compact connected group (`[CompactSpace G.carrier]`,
@@ -139,6 +140,12 @@ theorem IsStageInvariant.smul {α β : Type*} [SMul α β] {F : Data G C.toScale
     {F' : Data G C.toScales → β} (h : ℓ.IsStageInvariant P X j hj F)
     (h' : ℓ.IsStageInvariant P X j hj F') : ℓ.IsStageInvariant P X j hj (F • F') :=
   h.comp₂ h' (· • ·)
+
+/-- A finite product of invariant functions is invariant. -/
+theorem IsStageInvariant.finset_prod {ι α : Type*} [CommMonoid α] (s : Finset ι)
+    {F : ι → Data G C.toScales → α} (h : ∀ i ∈ s, ℓ.IsStageInvariant P X j hj (F i)) :
+    ℓ.IsStageInvariant P X j hj fun W ↦ ∏ i ∈ s, F i W :=
+  fun u W ↦ prod_congr rfl fun i hi ↦ h i hi u W
 
 /-! ### The hypotheses of `thm:minimiser` on the localised sequences of the stages -/
 
