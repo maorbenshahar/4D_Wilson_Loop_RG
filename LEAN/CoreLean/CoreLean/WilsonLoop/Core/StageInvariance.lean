@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
-import CoreLean.WilsonLoop.Core.StageTests
+import CoreLean.WilsonLoop.Core.OperationFactors
 
 /-!
 # The invariance under the gauge fixings of the stages
@@ -20,12 +20,17 @@ states (i) and (iii).
   acting by `Label.stageGaugeTransform`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal`: the hypotheses of `thm:minimiser`
   (`DomainSeq.MinimiserHyp`) on the localised sequences of all the stages.
+* `CoreLean.WilsonLoop.Label.BoxHalfMinimal`: the same on the sequence localised to
+  `Y_h = W_h^{∼3}` of `def:box-fluctuation`(v).
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsStageInvariant.comp₂`: invariance is preserved by the operations on
   the values (`.mul`, `.add`, `.smul`, `.finset_prod`).
-* `CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal.of_minimalOrbit`: the hypotheses follow from
+* `CoreLean.WilsonLoop.Label.isStageInvariant_stageData_apply_of_lt`: the functions of the fields of
+  the scales above `j` are invariant under `𝒢_j`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal.of_minimalOrbit`,
+  `CoreLean.WilsonLoop.Label.BoxHalfMinimal.of_minimalOrbit`: the hypotheses follow from
   `MinimalOrbit`, the support conditions and the conditions on the numbers; `2L ≤ 27 M_c` follows
   from `M_c ≥ L` (`Scales.two_mul_L_le`).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_stageGaugeTransform_of_lt`: the localised
@@ -76,8 +81,9 @@ states (i) and (iii).
   (`DomainSeq.localisedSeqSupport`) once `X` is shown to be a union of the cubes which the localised
   sequences read; that is not derived here.  The conditions on the numbers are hypotheses of
   `StagesMinimal.of_minimalOrbit`.
-* The statements hold for all `j < n`; for `j < h` the set `𝖯'_j` is empty, and
-  `lem:stage-invariance` is stated for `h ≤ j < n`.
+* The statements hold for all `j < n`, although `lem:stage-invariance` is stated for `h ≤ j < n`;
+  the statements which rest on (i) are for `j ≥ h + l ≥ h` only.  For `j < h` the Lean set `𝖯'_j`
+  is not known to be empty.
 
 ## References
 
@@ -147,7 +153,49 @@ theorem IsStageInvariant.finset_prod {ι α : Type*} [CommMonoid α] (s : Finset
     ℓ.IsStageInvariant P X j hj fun W ↦ ∏ i ∈ s, F i W :=
   fun u W ↦ prod_congr rfl fun i hi ↦ h i hi u W
 
+/-- **A function of the field of a scale `i > j` of the successive data is invariant under
+`𝒢_j`**: `ũ` is `id` at the centres of the cells of `T^{(i)}` (`stageGaugeTransform_apply_of_lt`),
+and `𝒢_j` commutes with the passage to the successive data (`stageData_stageGaugeTransform`). -/
+theorem isStageInvariant_stageData_apply_of_lt [CompactSpace G.carrier] {r : ℝ}
+    (hr : G.IsLogRadius r) {α : Type*} {i : ℕ} (hji : j < i) (m : ℕ)
+    (g : GField G (C.cellNum i) → α) :
+    ℓ.IsStageInvariant P X j hj fun V ↦ g (ℓ.stageData P X hr V m i) :=
+  fun u V ↦ by
+    dsimp only
+    rw [stageData_stageGaugeTransform, stageGaugeTransform_apply_of_lt u _ hji]
+
 /-! ### The hypotheses of `thm:minimiser` on the localised sequences of the stages -/
+
+section BoxHalf
+
+variable [CompactSpace G.carrier] (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+  (𝔫 : StageNumbers C G)
+
+variable (ℓ) in
+/-- **The hypotheses of `thm:minimiser` on the sequence of the box** (Core,
+`def:box-fluctuation`(v), `thm:minimiser`(i), (ii) with `thm:support`), at the numbers `𝔫` and a
+number `B₃`: the sequence of the label localised to `Y_h = W_h^{∼3}`, of the order `h`
+(`boxHalfSeq`), and the support `Y_h` satisfy `DomainSeq.MinimiserHyp`.  Under them `U_{h,1/2}` is
+the minimal configuration of `def:box-fluctuation`(v). -/
+def BoxHalfMinimal [NeZero N] (B₃ : ℝ) : Prop :=
+  (ℓ.boxHalfSeq P X 𝔫).MinimiserHyp 𝔫.cubeTest.hr (ℓ.oldNbhd X (P.oldOrder n) 3) 𝔫.cubeTest.hG
+    𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃
+
+variable {P X 𝔫} in
+/-- **The hypotheses of `thm:minimiser` on the sequence of the box** from `MinimalOrbit`, the
+support conditions of `thm:support` and the conditions on the numbers, as
+`IsSmallOld.StagesMinimal.of_minimalOrbit`. -/
+theorem BoxHalfMinimal.of_minimalOrbit [NeZero N] {B₃ : ℝ} (he : 1 ≤ 𝔫.cubeTest.eMc)
+    (ha₁ : 0 ≤ 𝔫.cubeTest.a₁v) (ha₀ : 0 ≤ 𝔫.cubeTest.a₀v)
+    (hc : 𝔫.cubeTest.a₀v ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L)
+    (hWL : (ℓ.boxHalfSeq P X 𝔫).ContainsLayerBlocks (ℓ.oldNbhd X (P.oldOrder n) 3))
+    (hW : (ℓ.boxHalfSeq P X 𝔫).ContainsΩOneBonds (ℓ.oldNbhd X (P.oldOrder n) 3))
+    (H : MinimalOrbit 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃) :
+    ℓ.BoxHalfMinimal P X 𝔫 B₃ :=
+  ⟨C.two_mul_L_le (by norm_num) he, hWL, hW, H, ha₁, ha₀, hc⟩
+
+end BoxHalf
 
 namespace IsSmallOld
 

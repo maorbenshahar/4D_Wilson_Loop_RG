@@ -1,4 +1,3 @@
-import CoreLean.WilsonLoop.Core.OperationFactors
 import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
 
@@ -14,8 +13,9 @@ and `𝒢_j` which the proof needs, and the bounds which make the factors of the
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Label.stageGaugeConj`: the conjugate `u'` of `u ∈ 𝒢_i` by `v ∈ 𝒢_j`,
-  `i < j`: `u'(y) = ṽ(c_y) u(y) ṽ(c_y)⁻¹`, `c_y` the centre of the cell `y` of `T^{(i)}`.
+* `CoreLean.WilsonLoop.Label.stageGaugeConjFactor`, `.stageGaugeConj`: the conjugation of `𝒢_i` by
+  `v ∈ 𝒢_j`, `i < j`, `u ↦ u'`, `u'(y) = ṽ(c_y) u(y) ṽ(c_y)⁻¹`, `c_y` the centre of the cell `y` of
+  `T^{(i)}`: the conjugation `MulAut.conj` by the values `ṽ(c_y)`.
 * `CoreLean.WilsonLoop.Label.stageGaugeFixingBound`: the bound `z_j^{-(L⁴-1)#𝖯_j}` of `𝗀_j`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationFactor`: the factor `χ' χ_{h,1/2}` of
   `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}`.
@@ -23,15 +23,16 @@ and `𝒢_j` which the proof needs, and the bounds which make the factors of the
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.stageGaugeTransform_stageGaugeTransform_of_lt`: `𝒢_i` and `𝒢_j`,
-  `i < j`, normalise each other, `ṽ ũ = ũ' ṽ`; `integral_stageGaugeConj`: the conjugation
-  preserves the Haar measure of `𝒢_i`.
+  `i < j`, normalise each other, `ṽ ũ = ũ' ṽ`; `measurePreserving_stageGaugeConj`,
+  `integral_stageGaugeConj`: the conjugation preserves the Haar measure of `𝒢_i`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageGaugeAverage`: `θ̄_i` is invariant
   under every `𝒢_j` (`lem:r-decomposition`, first assertion), from `lem:stage-invariance`(iii).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_boxFactor`: `φ_Λ` is invariant
   (`lem:stage-invariance`(iii)), from `isStageInvariant_boxFluctuationFactor` (**`sorry`**).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_operationProduct`,
   `.isStageInvariant_operationAverageProduct`: `P_X` is invariant (`lem:r-decomposition`, first
-  assertion).
+  assertion), under the hypotheses of `thm:minimiser` (`IsSmallOld.StagesMinimal`,
+  `BoxHalfMinimal`) and for a box `Λ_X` which does not wrap around the torus.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`,
   `.isStageInvariant_operationAverageProduct_of_ne` (**`sorry`**): `Π^Θ_Y` and `P_Y` of another
   component `Y` are invariant under the groups of `X`.
@@ -48,6 +49,11 @@ and `𝒢_j` which the proof needs, and the bounds which make the factors of the
   conjugation preserves the Haar measure of `𝒢_i` (`MeasureTheory.integral_mul_mul_inv_eq_self`),
   which is what the invariance of `θ̄_i` under `𝒢_j` needs; for `i > j` no conjugation of the
   measure is needed.
+* **The box does not wrap around the torus.**  The tests `χ'` and `χ_{h,1/2}` read the data in the
+  gauge of `def:box-fluctuation`(iv), which is the unique gauge of the tree `T^r_0` only if `Λ_X`
+  does not wrap around the torus (`Cubes.InShortBox`, `IsSmallOld.existsUnique_isBoxTreeGauge`).
+  The Core assumes this tacitly; the invariance of `φ_Λ` and `P_X` takes it as a hypothesis, as the
+  whole API of `χ'` does.
 * **The range of `j`.**  The invariance of `θ̄_i` holds for every `j < n`.  That of `φ_Λ` and `P_X`
   is stated for `h ≤ j < n`, as in the Core: for `j < h` the Lean set `𝖯'_j` is not known to be
   empty.
@@ -76,6 +82,8 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} {P : Op
 
 /-! ### The normalisation of `𝒢_i` by `𝒢_j`, `i < j` -/
 
+/-- `ũ` of `u⁻¹` is `ũ⁻¹`. -/
+@[simp]
 theorem stageBlockGauge_inv {j : ℕ} {hj : j < n} (v : ℓ.stageGaugeSites P X j hj → G.carrier) :
     ℓ.stageBlockGauge P X j hj v⁻¹ = (ℓ.stageBlockGauge P X j hj v)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one, ← stageBlockGauge_mul, inv_mul_cancel, stageBlockGauge_one]
@@ -89,15 +97,35 @@ theorem stageBlockGauge_centre_cubeOf {i j : ℕ} (hi : i ≤ C.k) {hj : j < n} 
   simp only [stageBlockGauge, CubeGrid.blockConst]
   rw [Scales.cubeOf_centre_cubeOf hi (hj.trans_le ℓ.ord_le).le hij]
 
-/-- **The conjugate of `u ∈ 𝒢_i` by `v ∈ 𝒢_j`** (for `i < j`; the proof of `lem:r-decomposition`):
-`u'(y) = ṽ(c_y) u(y) ṽ(c_y)⁻¹`, with `c_y` the centre of the cell `y` of `T^{(i)}` and `ṽ` the
-transformation `stageBlockGauge` of `v`.  It is the conjugation by a fixed element of the group
-`𝖯'_i → G`, so it preserves its Haar measure (`integral_stageGaugeConj`). -/
+/-- **The conjugating element of `𝒢_i` of `v ∈ 𝒢_j`** (for `i < j`; the proof of
+`lem:r-decomposition`): `y ↦ ṽ(c_y)` on the points `y` of `𝖯'_i`, with `c_y` the centre of the cell
+`y` of `T^{(i)}` and `ṽ` the transformation `stageBlockGauge` of `v`. -/
+def stageGaugeConjFactor {i j : ℕ} (hi : i < n) (hj : j < n)
+    (v : ℓ.stageGaugeSites P X j hj → G.carrier) : ℓ.stageGaugeSites P X i hi → G.carrier :=
+  fun y ↦ ℓ.stageBlockGauge P X j hj v ((C.cells i (hi.trans_le ℓ.ord_le).le).centre y.1)
+
+@[simp]
+theorem stageGaugeConjFactor_apply {i j : ℕ} (hi : i < n) (hj : j < n)
+    (v : ℓ.stageGaugeSites P X j hj → G.carrier) (y : ℓ.stageGaugeSites P X i hi) :
+    stageGaugeConjFactor hi hj v y =
+      ℓ.stageBlockGauge P X j hj v ((C.cells i (hi.trans_le ℓ.ord_le).le).centre y.1) :=
+  rfl
+
+@[simp]
+theorem stageGaugeConjFactor_inv {i j : ℕ} (hi : i < n) (hj : j < n)
+    (v : ℓ.stageGaugeSites P X j hj → G.carrier) :
+    stageGaugeConjFactor hi hj v⁻¹ = (stageGaugeConjFactor (P := P) (X := X) hi hj v)⁻¹ := by
+  funext y
+  simp
+
+/-- **The conjugation of `𝒢_i` by `v ∈ 𝒢_j`** (for `i < j`; the proof of `lem:r-decomposition`):
+`u ↦ u'`, `u'(y) = ṽ(c_y) u(y) ṽ(c_y)⁻¹`, the conjugation `MulAut.conj` by the element
+`stageGaugeConjFactor` of the group `𝖯'_i → G`.  It preserves the Haar measure of `𝒢_i`
+(`measurePreserving_stageGaugeConj`). -/
 def stageGaugeConj {i j : ℕ} (hi : i < n) (hj : j < n)
-    (v : ℓ.stageGaugeSites P X j hj → G.carrier) (u : ℓ.stageGaugeSites P X i hi → G.carrier) :
-    ℓ.stageGaugeSites P X i hi → G.carrier :=
-  (fun y ↦ ℓ.stageBlockGauge P X j hj v ((C.cells i (hi.trans_le ℓ.ord_le).le).centre y.1)) * u *
-    (fun y ↦ ℓ.stageBlockGauge P X j hj v ((C.cells i (hi.trans_le ℓ.ord_le).le).centre y.1))⁻¹
+    (v : ℓ.stageGaugeSites P X j hj → G.carrier) :
+    MulAut (ℓ.stageGaugeSites P X i hi → G.carrier) :=
+  MulAut.conj (stageGaugeConjFactor hi hj v)
 
 @[simp]
 theorem stageGaugeConj_apply {i j : ℕ} (hi : i < n) (hj : j < n)
@@ -109,12 +137,18 @@ theorem stageGaugeConj_apply {i j : ℕ} (hi : i < n) (hj : j < n)
   rfl
 
 /-- The conjugation by `v⁻¹` undoes the conjugation by `v`. -/
-theorem stageGaugeConj_inv_stageGaugeConj {i j : ℕ} (hi : i < n) (hj : j < n)
+theorem stageGaugeConj_stageGaugeConj_inv {i j : ℕ} (hi : i < n) (hj : j < n)
     (v : ℓ.stageGaugeSites P X j hj → G.carrier) (u : ℓ.stageGaugeSites P X i hi → G.carrier) :
     stageGaugeConj hi hj v (stageGaugeConj hi hj v⁻¹ u) = u := by
   funext y
   simp only [stageGaugeConj_apply, stageBlockGauge_inv, Pi.inv_apply]
   group
+
+/-- The conjugation by `v` undoes the conjugation by `v⁻¹`. -/
+theorem stageGaugeConj_inv_stageGaugeConj {i j : ℕ} (hi : i < n) (hj : j < n)
+    (v : ℓ.stageGaugeSites P X j hj → G.carrier) (u : ℓ.stageGaugeSites P X i hi → G.carrier) :
+    stageGaugeConj hi hj v⁻¹ (stageGaugeConj hi hj v u) = u := by
+  simpa only [inv_inv] using stageGaugeConj_stageGaugeConj_inv hi hj v⁻¹ u
 
 /-- **`𝒢_i` and `𝒢_j`, `i < j`, normalise each other**: `ṽ ũ = ũ' ṽ` for `u ∈ 𝒢_i`, `v ∈ 𝒢_j`,
 with `u'` the conjugate `stageGaugeConj` of `u` by `v`, since `ṽ` is constant on the cells of
@@ -153,7 +187,7 @@ The proof of `lem:r-decomposition` says that the transformations of `𝒢_i` and
 different bonds and commute.  With the action by `ũ` on all scales they do not commute; they
 normalise each other, and the conjugation preserves the Haar measure of `𝒢_i`
 (`integral_stageGaugeConj`), which is what the invariance of `θ̄_i` under `𝒢_j` needs
-(`IsSmallOld.isStageInvariant_stageGaugeAverage_of_ne`; deviation ledger #518). -/
+(`IsSmallOld.isStageInvariant_stageGaugeAverage_of_ne`; recorded in the deviation ledger). -/
 theorem stageGaugeTransform_stageGaugeTransform_of_lt {i j : ℕ} {hi : i < n} {hj : j < n}
     (hij : i < j) (u : ℓ.stageGaugeSites P X i hi → G.carrier)
     (v : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
@@ -164,7 +198,15 @@ theorem stageGaugeTransform_stageGaugeTransform_of_lt {i j : ℕ} {hi : i < n} {
     stageBlockGauge_mul_stageBlockGauge_of_lt hij u v]
 
 /-- **The conjugation by `v ∈ 𝒢_j` preserves the Haar measure of `𝒢_i`**: the product of the Haar
-measures is left and right invariant (`MeasureTheory.integral_mul_mul_inv_eq_self`). -/
+measures is left and right invariant (`MeasureTheory.measurePreserving_mul_mul_inv`). -/
+theorem measurePreserving_stageGaugeConj [CompactSpace G.carrier] {i j : ℕ} (hi : i < n)
+    (hj : j < n) (v : ℓ.stageGaugeSites P X j hj → G.carrier) :
+    MeasurePreserving (stageGaugeConj hi hj v) (Measure.pi fun _ ↦ haar G)
+      (Measure.pi fun _ ↦ haar G) :=
+  measurePreserving_mul_mul_inv _ _
+
+/-- **The conjugation by `v ∈ 𝒢_j` preserves the Haar measure of `𝒢_i`**, in integrals
+(`MeasureTheory.integral_mul_mul_inv_eq_self`). -/
 theorem integral_stageGaugeConj [CompactSpace G.carrier] {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {i j : ℕ} (hi : i < n) (hj : j < n)
     (v : ℓ.stageGaugeSites P X j hj → G.carrier)
@@ -177,13 +219,15 @@ theorem integral_stageGaugeConj [CompactSpace G.carrier] {E : Type*} [NormedAddC
 
 section Bound
 
-variable [CompactSpace G.carrier] (P X) (𝔫 : StageNumbers C G)
+variable [CompactSpace G.carrier] (ℓ P X) (𝔫 : StageNumbers C G)
 
 /-- **The bound `z_j^{-(L⁴-1)#𝖯_j}` of the gauge fixing of a stage** (Core,
 `eq:preparatory-gauge`): the normalisation of `𝗀_j`, with `z_j = z(g_j, ε_j)`. -/
 def stageGaugeFixingBound (j : ℕ) (hj : j < n) : ℝ :=
   (gaugeNormalisation G (𝔫.g j) (𝔫.ε j).toReal ^
     ((C.L ^ 4 - 1) * #(ℓ.stageGaugePoints P X j hj)))⁻¹
+
+variable {ℓ P X 𝔫}
 
 theorem stageGaugeFixingBound_nonneg (j : ℕ) (hj : j < n) :
     0 ≤ ℓ.stageGaugeFixingBound P X 𝔫 j hj :=
@@ -195,19 +239,6 @@ theorem stageGaugeFixing_le (j : ℕ) (hj : j < n) (W : Data G C.toScales) :
   TransportRule.gaugeFixingWeight_le ..
 
 end Bound
-
-/-! ### The functions of the fields of the later scales -/
-
-/-- **A function of the field of a scale `i > j` of the successive data is invariant under
-`𝒢_j`**: `ũ` is `id` at the centres of the cells of `T^{(i)}` (`stageGaugeTransform_apply_of_lt`),
-and `𝒢_j` commutes with the passage to the successive data (`stageData_stageGaugeTransform`). -/
-theorem isStageInvariant_stageData_apply_of_lt [CompactSpace G.carrier] {r : ℝ}
-    (hr : G.IsLogRadius r) {α : Type*} {i j : ℕ} {hj : j < n} (hji : j < i) (m : ℕ)
-    (g : GField G (C.cellNum i) → α) :
-    ℓ.IsStageInvariant P X j hj fun V ↦ g (ℓ.stageData P X hr V m i) :=
-  fun u V ↦ by
-    dsimp only
-    rw [stageData_stageGaugeTransform, stageGaugeTransform_apply_of_lt u _ hji]
 
 namespace IsSmallOld
 
@@ -222,7 +253,7 @@ theorem stageWeight_le (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toSca
     hX.stageWeight hL 𝔫 m hm W A ≤
       ℓ.stageGaugeFixingBound P.toOperationParams X 𝔫 (P.oldOrder n + m) hm :=
   (mul_le_of_le_one_right (stageGaugeFixing_nonneg _ hm W)
-    (hX.stageTestFactor_mem_Icc hL 𝔫 m hm W A).2).trans (stageGaugeFixing_le _ _ 𝔫 _ hm W)
+    (hX.stageTestFactor_mem_Icc hL 𝔫 m hm W A).2).trans (stageGaugeFixing_le _ hm W)
 
 /-- **`Π^Θ_X ≤ ∏_{m<N} z_{h+m}^{-(L⁴-1)#𝖯_{h+m}}`**: `Π^Θ_X = Π_X ∏_m 𝗀_{h+m}` with `Π_X ≤ 1`
 (`operationGaugeProduct_eq`). -/
@@ -235,7 +266,7 @@ theorem operationGaugeProduct_le (R : SignedPerm (Fin 4)) (s : ℝ) (V : Data G 
   exact (mul_le_of_le_one_left (prod_nonneg fun _ _ ↦ stageGaugeFixing_nonneg _ _ _)
     (hX.operationTestProduct_mem_Icc hL 𝔫 R s V A).2).trans
     (prod_le_prod₀ (fun _ _ ↦ stageGaugeFixing_nonneg _ _ _)
-      fun _ _ ↦ stageGaugeFixing_le _ _ 𝔫 _ _ _)
+      fun _ _ ↦ stageGaugeFixing_le _ _ _)
 
 /-! ### The invariance of `θ̄_j` -/
 
@@ -306,10 +337,10 @@ assertion): under its own group by `isStageInvariant_stageGaugeAverage_self`, un
 `isStageInvariant_stageGaugeAverage_of_ne` with `lem:stage-invariance`(iii) for `𝗀_i ψ_i`
 (`isStageInvariant_stageWeight`, which takes the hypotheses of `thm:minimiser` on the sequence
 `l + 1`). -/
-theorem isStageInvariant_stageGaugeAverage [NeZero N] {l : ℕ} {B₃ : ℝ}
+theorem isStageInvariant_stageGaugeAverage [NeZero N] [ConnectedSpace G.carrier] {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    [ConnectedSpace G.carrier] (j : ℕ) (hj : j < n) (hl : P.oldOrder n + l < n)
+    (j : ℕ) (hj : j < n) (hl : P.oldOrder n + l < n)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.stageGaugeAverage hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) A := by
@@ -341,16 +372,28 @@ theorem boxFactor_eq_mul_boxFluctuationFactor (R : SignedPerm (Fin 4)) (s : ℝ)
 
 /-- **`lem:stage-invariance`(iii), the factor `χ' χ_{h,1/2}` of `φ_Λ`** (Core): for `h ≤ j < n`,
 `χ' χ_{h,1/2}`, as a function of the data of the label (through `V^{(N)}`), is invariant under
-`𝒢_j`.  The reference data, the averages of `U^r_0`, are a function of `V_n`, which `𝒢_j` does not
-change (`isStageInvariant_stageData_apply_of_lt`).  The Core's argument, "the functions are formed
-from the plaquettes of the configurations and from the regularity of the data, which are invariant
-by (i)", needs for `χ_{h,1/2}` the covariance (i) of the minimiser `U_{h,1/2}` of the sequence
-localised to `Y_h = W_h^{∼3}` (`boxHalfSeq`, under its hypotheses of `thm:minimiser`), which (i)
-does not list, and for `χ'` and the data `D_h` the position of the bonds which `ũ` moves relative
-to the bonds of `𝐁₀` and of `W_h^{∼1}` (deviation ledger, tentative `source` entry). -/
+`𝒢_j`, if the box `Λ_X` does not wrap around the torus.
+
+* **The box.**  `χ'` and `χ_{h,1/2}` read the data in the gauge of `def:box-fluctuation`(iv), the
+  unique gauge of the tree `T^r_0` if `Λ_X` does not wrap around the torus
+  (`existsUnique_isBoxTreeGauge`).  If it wraps, this gauge is not unique, the data are not
+  transformed (`boxTreeGauge` is its junk value), and `χ'` compares the transformed data with the
+  reference data, so that the invariance would fail.  The Core assumes tacitly that `Λ_X` does not
+  wrap; `hΛ` says so, as in the whole API of `χ'`.
+* **Stronger than (iii).**  (iii) states the invariance of the product `χ_{n,Λ} χ' χ_{h,1/2}`; this
+  states it for `χ' χ_{h,1/2}` alone, also where `χ_{n,Λ} = 0`.  The Core's argument does not use
+  `χ_{n,Λ} ≠ 0`: the reference data, the averages of `U^r_0`, are a function of `V_n`, which `𝒢_j`
+  does not change (`isStageInvariant_stageData_apply_of_lt`), and under `hΛ` the gauge of (iv)
+  exists and is unique for all the data.  The invariance of `φ_Λ` follows
+  (`isStageInvariant_boxFactor`).
+* **The argument.**  The Core's "the functions are formed from the plaquettes of the
+  configurations and from the regularity of the data, which are invariant by (i)" needs, for
+  `χ_{h,1/2}`, the covariance (i) of the minimiser `U_{h,1/2}` of the sequence localised to
+  `Y_h = W_h^{∼3}` (`boxHalfSeq`, under its hypotheses of `thm:minimiser`, `BoxHalfMinimal`),
+  which (i) does not list; or, if `ũ` is `id` at the points of `W_h^{∼2}`, only the uniqueness of
+  the gauge of (iv), which absorbs `ũ`.  For `χ'` it needs the latter. -/
 theorem isStageInvariant_boxFluctuationFactor [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (Hh : (ℓ.boxHalfSeq P X 𝔫).MinimiserHyp 𝔫.cubeTest.hr (ℓ.oldNbhd X (P.oldOrder n) 3)
-      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (Hh : ℓ.BoxHalfMinimal P X 𝔫 B₃) (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X))
     {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j) (R : SignedPerm (Fin 4)) (s : ℝ) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.boxFluctuationFactor hL 𝔫 R s
@@ -359,26 +402,27 @@ theorem isStageInvariant_boxFluctuationFactor [NeZero N] [ConnectedSpace G.carri
 
 /-- **`lem:stage-invariance`(iii), the factor of the box `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}`** (Core): for
 `h ≤ j < n`, `φ_Λ`, as a function of the data of the label (through `V^{(N)}`), is invariant under
-`𝒢_j`.  `χ_{n,Λ}` is a function of `V_n` (`isStageInvariant_stageData_apply_of_lt`); `χ' χ_{h,1/2}`
-is `isStageInvariant_boxFluctuationFactor`. -/
+`𝒢_j`, if the box `Λ_X` does not wrap around the torus (which the Core assumes tacitly).
+`χ_{n,Λ}` is a function of `V_n` (`isStageInvariant_stageData_apply_of_lt`); `χ' χ_{h,1/2}` is
+`isStageInvariant_boxFluctuationFactor`. -/
 theorem isStageInvariant_boxFactor [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (Hh : (ℓ.boxHalfSeq P X 𝔫).MinimiserHyp 𝔫.cubeTest.hr (ℓ.oldNbhd X (P.oldOrder n) 3)
-      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (Hh : ℓ.BoxHalfMinimal P X 𝔫 B₃) (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X))
     {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j) (R : SignedPerm (Fin 4)) (s : ℝ) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.boxFactor hL 𝔫 R s (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth) :=
   (isStageInvariant_stageData_apply_of_lt 𝔫.cubeTest.hr hj P.depth
-    (ℓ.boxTestFactorAt P X 𝔫)).mul (hX.isStageInvariant_boxFluctuationFactor hL 𝔫 Hh hhj R s)
+    (ℓ.boxTestFactorAt P X 𝔫)).mul
+    (hX.isStageInvariant_boxFluctuationFactor hL 𝔫 Hh hΛ hhj R s)
 
 /-! ### The invariance of `P_X` -/
 
 /-- **The products of the operation are invariant under `𝒢_j`, `h ≤ j < n`, if their functions of
 the stages are** (Core, `lem:r-decomposition`, proof): `χ^{(0)}_X`, `φ_m` and `φ_Λ` are, by
-`lem:stage-invariance`(iii). -/
+`lem:stage-invariance`(iii), for a box `Λ_X` which does not wrap around the torus (which the Core
+assumes tacitly). -/
 theorem isStageInvariant_operationProduct [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (H : hX.StagesMinimal hL 𝔫 B₃)
-    (Hh : (ℓ.boxHalfSeq P X 𝔫).MinimiserHyp 𝔫.cubeTest.hr (ℓ.oldNbhd X (P.oldOrder n) 3)
-      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (H : hX.StagesMinimal hL 𝔫 B₃) (Hh : ℓ.BoxHalfMinimal P X 𝔫 B₃)
+    (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X))
     {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j)
     {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
       Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ}
@@ -391,32 +435,34 @@ theorem isStageInvariant_operationProduct [NeZero N] [ConnectedSpace G.carrier] 
     (IsStageInvariant.finset_prod (univ : Finset (Fin P.depth)) fun m _ ↦
       (isStageInvariant_stageFactor (H (m + 1)) j hj (hX.isActive.oldOrder_add_lt m.2)).mul
         (hF m (hX.isActive.oldOrder_add_lt m.2)))).mul
-    (hX.isStageInvariant_boxFactor hL 𝔫 Hh hhj R s)
+    (hX.isStageInvariant_boxFactor hL 𝔫 Hh hΛ hhj R s)
 
 /-- **`P_X` is invariant under the groups `𝒢_j`, `h ≤ j < n`** (Core, `lem:r-decomposition`, the
 first assertion): its factors `χ^{(0)}_X`, `φ_m`, `φ_Λ` (`lem:stage-invariance`(iii)) and `θ̄_{h+m}`
-(`isStageInvariant_stageGaugeAverage`) are. -/
+(`isStageInvariant_stageGaugeAverage`) are, for a box `Λ_X` which does not wrap around the torus
+(which the Core assumes tacitly). -/
 theorem isStageInvariant_operationAverageProduct [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (H : hX.StagesMinimal hL 𝔫 B₃)
-    (Hh : (ℓ.boxHalfSeq P X 𝔫).MinimiserHyp 𝔫.cubeTest.hr (ℓ.oldNbhd X (P.oldOrder n) 3)
-      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (H : hX.StagesMinimal hL 𝔫 B₃) (Hh : ℓ.BoxHalfMinimal P X 𝔫 B₃)
+    (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X))
     {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j) (R : SignedPerm (Fin 4)) (s : ℝ)
     (A : (j : ℕ) → Form1 N (C.cellNum j)) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.operationAverageProduct hL 𝔫 R s V A :=
-  hX.isStageInvariant_operationProduct hL 𝔫 H Hh hhj R s A fun m hm ↦
+  hX.isStageInvariant_operationProduct hL 𝔫 H Hh hΛ hhj R s A fun m hm ↦
     hX.isStageInvariant_stageGaugeAverage hL 𝔫 (H (m + 1)) j hj hm _
 
 /-! ### The groups of the other components -/
 
 variable {Y : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-- **`Π^Θ_Y` of a small and old component `Y ≠ X` is invariant under the groups `𝒢_j` of `X`**,
-`h ≤ j < n` (Core, `lem:r-decomposition`, proof: "the groups of different components acting on
-different bonds").  The transformations `ũ` of `𝒢_j` of `X` are `id` off the blocks of the points of
-`𝖯'_j`, near `X`, which `def:treated-components`(v) (`IsSmallOld.free`) keeps away from `Y`, and
-`𝒢_j` commutes with the passage to the successive data of `Y` (`stageData_gauge`); what is missing
-is the locality of the functions of `Y`: that they read the data near `Y` only. -/
+include hX in
+/-- **`Π^Θ_Y` of a small and old component `Y ≠ X` is invariant under the groups `𝒢_j` of the small
+and old component `X`**, `h ≤ j < n` (Core, `lem:r-decomposition`, proof: "the groups of different
+components acting on different bonds").  The transformations `ũ` of `𝒢_j` of `X` are `id` off the
+blocks of the points of `𝖯'_j`, near `X`, which `def:treated-components`(v) (`IsSmallOld.free`)
+keeps away from `Y`, and `𝒢_j` commutes with the passage to the successive data of `Y`
+(`stageData_gauge`); what is missing is the locality of the functions of `Y`: that they read the
+data near `Y` only. -/
 theorem isStageInvariant_operationGaugeProduct_of_ne (hY : ℓ.IsSmallOld P.toOperationParams Y)
     (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j) (R : SignedPerm (Fin 4)) (s : ℝ)
     (A : (j : ℕ) → Form1 N (C.cellNum j)) :
@@ -424,11 +470,12 @@ theorem isStageInvariant_operationGaugeProduct_of_ne (hY : ℓ.IsSmallOld P.toOp
       hY.operationGaugeProduct hL 𝔫 R s V A := by
   sorry
 
-/-- **`P_Y` of a small and old component `Y ≠ X` is invariant under the groups `𝒢_j` of `X`**,
-`h ≤ j < n` (Core, `lem:r-decomposition`, proof: "the groups of different components acting on
-different bonds"), as `isStageInvariant_operationGaugeProduct_of_ne`; the averages `θ̄^Y_i` need, in
-addition, that the groups of `Y` commute with those of `X`, their transformations being `id` off
-disjoint sets. -/
+include hX in
+/-- **`P_Y` of a small and old component `Y ≠ X` is invariant under the groups `𝒢_j` of the small
+and old component `X`**, `h ≤ j < n` (Core, `lem:r-decomposition`, proof: "the groups of different
+components acting on different bonds"), as `isStageInvariant_operationGaugeProduct_of_ne`; the
+averages `θ̄^Y_i` need, in addition, that the groups of `Y` commute with those of `X`, their
+transformations being `id` off disjoint sets. -/
 theorem isStageInvariant_operationAverageProduct_of_ne (hY : ℓ.IsSmallOld P.toOperationParams Y)
     (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j) (R : SignedPerm (Fin 4)) (s : ℝ)
     (A : (j : ℕ) → Form1 N (C.cellNum j)) :
