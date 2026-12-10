@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Cluster.Expansion
 import CoreLean.WilsonLoop.Cluster.HardCoreGas
 import CoreLean.WilsonLoop.Cluster.TreeGraph
 import CoreLean.WilsonLoop.Cluster.Ursell
+import CoreLean.WilsonLoop.Core.ActivityPairUnion
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 import CoreLean.WilsonLoop.Core.ActivityTerm
 import CoreLean.WilsonLoop.Core.AngularCoefficient
@@ -352,6 +353,7 @@ import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
+import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
