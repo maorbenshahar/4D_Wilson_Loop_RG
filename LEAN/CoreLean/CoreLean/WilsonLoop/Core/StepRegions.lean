@@ -82,6 +82,8 @@ of the failing bonds, which is the field `fail` of a `StepChoice`; the set forme
 * `CoreLean.WilsonLoop.Label.densityTestRegion_inter_unionSites_enlarge_newΩ`: the sets `Y^{∼-6}`
   of the relic regions `(Y, n)`, whose cubes the test function `χ_n(Ω_n)` omits (`def:density`),
   lie in `Ω_n \ Ω^∼_{n+1}` (the proof of `thm:step-identity`).
+* `CoreLean.WilsonLoop.Label.unionSites_enlarge_newΩ_subset_densityTestRegion`: `Ω^∼_{n+1}` lies
+  in the region `Ω_n \ ⋃ Y^{∼-6}` of the test function of the label.
 * `CoreLean.WilsonLoop.CubeSystem.notMem_of_mem_bondsAtBoundary_cascadeRegion`: the last clause of
   `lem:region-cascade`(i).
 * `CoreLean.WilsonLoop.Label.StepChoice.newΛ_subset_Λ0`, `.disjoint_newΛ_enlarge_bad`,
@@ -380,16 +382,25 @@ theorem disjoint_relicCores_unionSites_enlarge_newΩ :
 
 /-- **The region of the test function of a label in `Ω^∼_{n+1}` is `Ω_n ∩ Ω^∼_{n+1}`** (Core, the
 proof of `thm:step-identity`): the cubes of the sets `Y^{∼-6}` which `χ_n(Ω_n)` omits lie in
-`Ω_n \ Ω^∼_{n+1}`.  With the nesting of `𝗌_n` in `𝗋_{n+1}`, which is not yet in Lean, this makes
-`χ_n(Ω_n)` the product of the test function of the cubes of `𝗌_n` in `Ω_n ∩ Ω^∼_{n+1}`, whose
-factors the step removes by `lem:old-tests`(i), and of the factor `χ_n(Ω_n \ Ω^∼_{n+1})` of
-`eq:step-identity`, on the region `ℓ.densityTestRegion \ Ω^∼_{n+1}`; the factorisation lemma is
-pending. -/
+`Ω_n \ Ω^∼_{n+1}`.  With the nesting of `𝗌_n` in `𝗋_{n+1}` this makes `χ_n(Ω_n)` the product of
+the factor `χ_n(Ω_n \ Ω^∼_{n+1})` of `eq:step-identity`, on the region
+`ℓ.densityTestRegion \ Ω^∼_{n+1}`, and of the test function `χ_n(Ω^∼_{n+1})` of the cubes of `𝗌_n`
+in `Ω^∼_{n+1}`, whose factors the step removes by `lem:old-tests`(i)
+(`HistoryTests.labelTest_eq_regionTest_sdiff_mul_regionTest`). -/
 theorem densityTestRegion_inter_unionSites_enlarge_newΩ :
     ℓ.densityTestRegion ∩ (C.r (ord + 1) hk).unionSites (enlarge (ℓ.newΩ hk P Q)) =
       ℓ.Ω ord ∩ (C.r (ord + 1) hk).unionSites (enlarge (ℓ.newΩ hk P Q)) := by
   rw [densityTestRegion, sdiff_inter_right_comm, sdiff_eq_left]
   exact (ℓ.disjoint_relicCores_unionSites_enlarge_newΩ hk).symm.mono_left inter_subset_right
+
+/-- **`Ω^∼_{n+1}` lies in the region of the test function of a label** (Core, the proof of
+`thm:step-identity`): it lies in `Λ_n ⊆ Ω_n` and misses the sets `Y^{∼-6}` of the relic regions
+`(Y, n)`, so that the test function `χ_n(Ω_n)` of `def:density` has all the cubes of `𝗌_n` in
+`Ω^∼_{n+1}` among its cubes. -/
+theorem unionSites_enlarge_newΩ_subset_densityTestRegion :
+    (C.r (ord + 1) hk).unionSites (enlarge (ℓ.newΩ hk P Q)) ⊆ ℓ.densityTestRegion :=
+  subset_sdiff.2 ⟨(ℓ.unionSites_enlarge_newΩ_subset_Λ hk).trans (ℓ.Λ_subset_Ω ord),
+    (ℓ.disjoint_relicCores_unionSites_enlarge_newΩ hk).symm⟩
 
 /-- `Ω_{n+1}` is at a distance of at least two cubes of `𝗋_{n+1}` from the cubes of `𝗌_{n+1}`
 where the test of (iii) failed. -/

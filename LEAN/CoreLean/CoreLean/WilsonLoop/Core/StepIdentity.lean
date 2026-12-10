@@ -62,7 +62,9 @@ the subject of the files which follow.
   `def:density`: they omit the cubes of `𝗌_n` in the sets `Y^{∼-6}` of the relic regions `(Y, n)`
   of the label (`labelTest`, `Label.densityTestRegion`).  These cubes lie in `Ω_n \ Ω^∼_{n+1}`
   (`Label.densityTestRegion_inter_unionSites_enlarge_newΩ`), as the Core's proof uses ("every
-  cube of `𝗌_n` in `Λ_n`, which lies in no relic region").
+  cube of `𝗌_n` in `Λ_n`, which lies in no relic region"), so that the Core's split
+  `χ_n(Ω_n) = χ_n(Ω_n \ Ω^∼_{n+1}) χ_n(Ω^∼_{n+1})` holds
+  (`HistoryTests.labelTest_eq_regionTest_sdiff_mul_regionTest`).
 * **The setting of `thm:minimiser`.**  The deviation tests (in `ζ` and `χ'_n`) and the field
   `V^{(n)}_W` read minimisers, which are chosen; they are Borel functions of the fields in the
   setting of `thm:minimiser` (`MinimiserSetting`), in which the Core states `lem:old-tests` and
@@ -166,9 +168,10 @@ cubes of `𝗋_{n+1}`, at a gauge field `V_n` of `T^{(n)}` and a gauge field `V_
 (`regionTest` on `Label.densityTestRegion \ Ω^∼_{n+1}`; `χ_n` with the convention of
 `def:density`, as in `labelTest`), and the weight of the gauge fixing at the points `Γ_{n+1}` of
 `T^{(n+1)}` in `Ω_{n+1}`.  For a region `Ω_{n+1}` of the step the cubes of the sets `Y^{∼-6}` lie
-in `Ω_n \ Ω^∼_{n+1}` (`Label.densityTestRegion_inter_unionSites_enlarge_newΩ`).  With the nesting
-of `𝗌_n` in `𝗋_{n+1}`, not yet in Lean, `χ_n(Ω_n)` is then the product of this factor and of the
-test function of the cubes of `𝗌_n` in `Ω_n ∩ Ω^∼_{n+1}`; the factorisation lemma is pending. -/
+in `Ω_n \ Ω^∼_{n+1}` (`Label.densityTestRegion_inter_unionSites_enlarge_newΩ`), and `χ_n(Ω_n)`
+is the product of the factor `χ_n(Ω_n \ Ω^∼_{n+1})` of this weight and of the test function
+`χ_n(Ω^∼_{n+1})` of the cubes of `𝗌_n` in `Ω^∼_{n+1}`
+(`HistoryTests.labelTest_eq_regionTest_sdiff_mul_regionTest`). -/
 def stepFieldWeight (Ω : Finset (C.r (n + 1) hk).Idx) (g : ℝ) (Vn : GField G (C.cellNum n))
     (Vn' : GField G (C.cellNum (n + 1))) : ℝ :=
   H.stepZeta ℓ hk g Ω Vn Vn' *
