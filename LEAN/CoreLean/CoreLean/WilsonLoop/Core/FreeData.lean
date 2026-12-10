@@ -40,12 +40,15 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
 * `CoreLean.WilsonLoop.Scales.smallExtensions`: the small extensions of an outer field into `Λ`.
 * `CoreLean.WilsonLoop.CubeTestParams.freeCriticalSet`, `CubeTestParams.freeMinSet`: the small
   extensions which are critical points of `V ↦ A_Z(U_{n,Z}(V))`, and those which are its minima.
+* `CoreLean.WilsonLoop.CubeTestParams.criticalSmallSet`: the critical `s`-small fields.
 * `CoreLean.WilsonLoop.CubeTestParams.HasFreeCriticalOrbit`: the critical orbit exists.
 * `CoreLean.WilsonLoop.CubeSystem.IsFreeDataRegion`: the regions `Z ⊃ Λ` of `prop:free-data`.
 * `CoreLean.WilsonLoop.CubeTestParams.FreeDataProperty`: the conclusions (i)–(iii) of
   `prop:free-data` at given numbers.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsFreeDataConstants`: the numbers `c₉`, `B₈` of
   `prop:free-data`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsCriticalClosedConstants`: the numbers `c₉` at which the
+  critical `s`-small fields form a closed set for `s ≤ c₉ M^{-10}`.
 
 ## Main statements
 
@@ -56,6 +59,8 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
 * `CoreLean.WilsonLoop.Scales.isClosed_setOf_plaqSmallOn`, `Scales.boxGauges_smul_of_notMem`,
   `Scales.isClosed_smallExtensions`.
 * `CoreLean.WilsonLoop.free_data`: `prop:free-data` (sorried): its numbers `c₉`, `B₈` exist.
+* `CoreLean.WilsonLoop.exists_isFreeDataConstants_isCriticalClosedConstants` (sorried): they can
+  be chosen so that the critical small fields form a closed set (from `lem:data-action`(i)).
 
 ## Implementation notes
 
@@ -367,6 +372,17 @@ def freeCriticalSet (V : GField G (C.cellNum n)) : Set (GField G (C.cellNum n)) 
   {W | W ∈ C.smallExtensions n hn Z Λ s V ∧
     GField.IsCriticalOn (C.bondsMeeting n hn Λ) (P.freeAction 𝔱 n hn Z) W}
 
+/-- **The critical `s`-small fields** (Core, `prop:free-data`(i)): the fields whose plaquettes in
+`Z` are at most `s` and at which `V ↦ A_Z(U_{n,Z}(V))` is critical for the variations of the field
+on `𝖻_Λ`.  The critical small extensions of an outer field are its extensions in this set
+(`freeCriticalSet_eq_inter`).  That it is closed for the Core's `s = c₉ M^{-10}`
+(`MinimiserConstants.IsCriticalClosedConstants`) is owed
+(`exists_isFreeDataConstants_isCriticalClosedConstants`); it makes the background of the box
+Borel (`CubeTestParams.measurable_boxBackground_of_isClosed`). -/
+def criticalSmallSet : Set (GField G (C.cellNum n)) :=
+  {W | C.PlaqSmallOn n hn Z s W ∧
+    GField.IsCriticalOn (C.bondsMeeting n hn Λ) (P.freeAction 𝔱 n hn Z) W}
+
 /-- **The minimal small extensions** (Core, `prop:free-data`(i)): the minima of
 `V ↦ A_Z(U_{n,Z}(V))` on the small extensions. -/
 def freeMinSet (V : GField G (C.cellNum n)) : Set (GField G (C.cellNum n)) :=
@@ -385,6 +401,22 @@ variable {P 𝔱 n hn Z Λ s}
 theorem freeCriticalSet_subset (V : GField G (C.cellNum n)) :
     P.freeCriticalSet 𝔱 n hn Z Λ s V ⊆ C.smallExtensions n hn Z Λ s V :=
   fun _ hW ↦ hW.1
+
+@[simp]
+theorem mem_criticalSmallSet {W : GField G (C.cellNum n)} :
+    W ∈ P.criticalSmallSet 𝔱 n hn Z Λ s ↔
+      C.PlaqSmallOn n hn Z s W ∧
+        GField.IsCriticalOn (C.bondsMeeting n hn Λ) (P.freeAction 𝔱 n hn Z) W :=
+  Iff.rfl
+
+/-- The critical small extensions of `V` are the extensions of `V` which are critical `s`-small
+fields. -/
+theorem freeCriticalSet_eq_inter (V : GField G (C.cellNum n)) :
+    P.freeCriticalSet 𝔱 n hn Z Λ s V =
+      GField.extensions (C.bondsMeeting n hn Λ) V ∩ P.criticalSmallSet 𝔱 n hn Z Λ s := by
+  ext W
+  simp only [freeCriticalSet, mem_criticalSmallSet, Scales.smallExtensions, Set.mem_ofPred_eq,
+    Set.mem_inter_iff, and_assoc]
 
 end CubeTestParams
 
@@ -502,6 +534,53 @@ theorem free_data {r : ℝ} (hGc : IsClosed G.mats) (hconn : IsConnected (G.carr
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L)
     (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
     ∃ c₉ B₈ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ := by
+  sorry
+
+/-- **The critical small fields form a closed set at the smallness `c₉ M^{-10}`** (implicit in
+the Core): for every system of grids with the scale factor `L` and `M_c ≤ M₂`, every order
+`1 ≤ n ≤ k` and every pair of regions `Z ⊃ Λ` of `prop:free-data` (`CubeSystem.IsFreeDataRegion`),
+and every `0 ≤ s ≤ c₉ M^{-10}`, the fields with plaquettes in `Z` at most `s` at which
+`V ↦ A_Z(U_{n,Z}(V))` is critical for the variations on `𝖻_Λ` (`CubeTestParams.criticalSmallSet`)
+form a closed set.
+
+For large `s` this need not hold: `A_Z(U_{n,Z})` is the junk value `0` where `U_{n,Z}` is not
+defined, so that every `s`-small field there is critical.  The numbers `c₉` for which it holds
+together with `IsFreeDataConstants` are given by
+`exists_isFreeDataConstants_isCriticalClosedConstants`. -/
+structure MinimiserConstants.IsCriticalClosedConstants {r : ℝ} {L : ℕ}
+    (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (c₉ : ℝ) :
+    Prop where
+  isClosed : ∀ (C : CubeSystem), C.L = L → ∀ (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
+    ∀ (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k), 1 ≤ n →
+    ∀ (Z Λ : Finset (Site C.size)), C.IsFreeDataRegion n hn Z Λ →
+    ∀ s : ℝ, 0 ≤ s → s ≤ c₉ * (C.M : ℝ)⁻¹ ^ 10 →
+    IsClosed ((K.cubeTestParams hr hG C eMc heMc).criticalSmallSet 𝔱 n hn Z Λ s)
+
+/-- **`prop:free-data` with closed critical small fields** (owed; implicit in the Core): there
+are numbers `c₉`, `B₈` of `prop:free-data` (`MinimiserConstants.IsFreeDataConstants`) at which the
+critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`).  This
+implies `free_data`, and the `c₉` of the later sections is to be taken from it.
+
+The source is `lem:data-action`(i) (with `thm:minimiser` and `thm:background-field`): the data of
+an `s`-small field are regular with the constant `s` (the averages of its straight extension, as
+for `U^e` in the proof of `prop:free-data`), so that for `c₉` small `U_{n,Z}` is defined near it
+and the least action is a holomorphic function `Φ` of the variation of the data; its derivative
+is continuous, so that the critical points form a closed subset of the closed set of the `s`-small
+fields.  The Core's `c₉` is chosen small enough for its proof of `prop:free-data`, and this asks
+only more smallness of it; for large `s` the closedness need not hold
+(`MinimiserConstants.IsCriticalClosedConstants`).
+
+This closedness makes the background `V^r_Λ` of the box Borel
+(`CubeTestParams.measurable_boxBackground_of_isClosed`, ledger #669).  To apply it at the box
+`Λ_X` two links are still missing (a follow-up): that `(XZ, Λ_X)` is a region with
+`IsFreeDataRegion`, from `IsSmallOld` and `InShortBox`, and that the parameters `𝔫.cubeTest` of the
+box are `K.cubeTestParams`. -/
+theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set GLN)) (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
+    (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
+    (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
+    ∃ c₉ B₈ : ℝ,
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ ∧ K.IsCriticalClosedConstants hr hG eMc c₉ := by
   sorry
 
 end WilsonLoop

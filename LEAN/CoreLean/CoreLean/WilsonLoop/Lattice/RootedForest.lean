@@ -39,6 +39,8 @@ the forest from the roots (`RootedForest.transform`).
 * `CoreLean.WilsonLoop.RootedForest.eq_transform`: it is the only such transformation.
 * `CoreLean.WilsonLoop.RootedForest.existsUnique_smul_eq_one`: exactly one gauge transform by a
   transformation of the points of `A` equals `1` on `T`.
+* `CoreLean.WilsonLoop.RootedForest.existsUnique_mem_orbit_eq_one`: exactly one element of an
+  orbit of these transformations equals `1` on `T`.
 
 ## Implementation notes
 
@@ -182,6 +184,18 @@ theorem existsUnique_smul_eq_one :
     ∃! u : GaugeTransform K n, u ∈ GaugeTransform.trivialOff A ∧ ∀ b ∈ T, (u • V) b.1 b.2 = 1 :=
   ⟨F.transform V, ⟨F.transform_mem_trivialOff V, fun _ hb ↦ F.smul_transform_apply_eq_one V hb⟩,
     fun _ hu ↦ F.eq_transform V hu.1 hu.2⟩
+
+include F in
+/-- **An orbit of the gauge transformations of the points of `A` has exactly one element which
+equals `1` on the bonds of a forest spanning `A` and rooted outside `A`**
+(`existsUnique_smul_eq_one` for the elements of the orbit). -/
+theorem existsUnique_mem_orbit_eq_one :
+    ∃! W : Fin 4 → Site n → K,
+      W ∈ MulAction.orbit (GaugeTransform.trivialOff (K := K) A) V ∧ ∀ b ∈ T, W b.1 b.2 = 1 := by
+  obtain ⟨u, ⟨hu, hu1⟩, huniq⟩ := F.existsUnique_smul_eq_one V
+  refine ⟨u • V, ⟨⟨⟨u, hu⟩, rfl⟩, hu1⟩, ?_⟩
+  rintro _ ⟨⟨⟨u', hu'⟩, rfl⟩, h1⟩
+  exact congrArg (· • V) (huniq u' ⟨hu', h1⟩)
 
 end Gauge
 

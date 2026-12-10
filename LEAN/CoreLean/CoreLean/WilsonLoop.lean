@@ -376,6 +376,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic

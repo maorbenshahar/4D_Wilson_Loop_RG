@@ -39,9 +39,10 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
 * `CoreLean.WilsonLoop.Label.boxMean`, `Label.boxGaugeHaar`, `Label.boxMeanGauge`: `ν_X`, the Haar
   measure of the gauge transformations of the points in `Λ_X`, and `ν̄_X`.
 * `CoreLean.WilsonLoop.Label.rPrime`, `Label.rPrimeGauge`: `𝐑'_X` and `𝐑̄'_X`.
-* `CoreLean.WilsonLoop.Label.IsBoxWeightMeasurable`: the hypotheses of the measurability of
-  `w^r_X` and `ν^r_X` in the outer field (`U_{n,X}` continuous where defined, `V^r_Λ` Borel), with
-  `Label.boxMeanKernel`, `ν_X` as a kernel under them for every `r`.
+* `CoreLean.WilsonLoop.Label.IsBoxWeightMeasurable`, `Label.IsBoxMeanMeasurable`: the hypotheses
+  of the measurability of `w^r_X`, `ν^r_X` for one `r`, and of `ν_X` (for every `r`), in the outer
+  field (`U_{n,X}` continuous where defined, `V^r_Λ` Borel), with `Label.boxMeanKernel`, `ν_X` as
+  a kernel.
 
 ## Main statements
 
@@ -72,7 +73,7 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
   without hypotheses: `ν^r_X = (𝒩^r_X)⁻¹ • w^r_X · Haar`, which is a probability measure where
   `𝒩^r_X > 0` and `0` where `𝒩^r_X = 0` (`w^r_X ≤ 1`, so `𝒩^r_X ≤ 1`).  They are measurable in the
   outer field, hence kernels, under the hypotheses of the measurability of `U_{n,X}` and of
-  `V^r_Λ` (`Label.IsBoxWeightMeasurable`, for one `r` or for all): the
+  `V^r_Λ` (`Label.IsBoxWeightMeasurable` for one `r`, `Label.IsBoxMeanMeasurable` for all): the
   statements which integrate against `𝐑'_X τ` take them, as the measurability of the factors of
   the operation does (`Label.IsBoxMeasurable`).  `𝐑'_X τ` is the junk value `0` if `ν_X` is not
   measurable (`GField.resample`).
@@ -175,23 +176,65 @@ def boxWeight (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : 
 
 /-- **The hypotheses under which the weight `w^r_X` and the measure `ν^r_X` of the box are Borel**
 in the field, for one isometry `r`: `U_{n,X}` is continuous where it is defined
-(`IsFreeMinimiserContinuous`), and the background `V^r_Λ` is a Borel function of the field.
+(`IsFreeMinimiserContinuous`, the parent shared with the hypotheses `IsBoxMeasurable` of the factor
+of the box), and the background `V^r_Λ` is a Borel function of the field.
 
-The Core leaves the measurability of `V^r_Λ` implicit.  In Lean `V^r_Λ` is a choice: in a
-critical orbit, the representative equal to `1` on the tree `G_r` is unique
-(`existsUnique_smul_eq_one_on_gaugeTree`), but `prop:free-data`(i) makes the orbit unique only for
-outer fields with a small extension (`eq:free-data-smallness`).  Elsewhere the choice is
-arbitrary and need not be measurable, so this hypothesis may fail for the present
-`boxBackground`: a debt (ledger #669), to be paid by a background which is its junk value off the
-set of uniqueness, or by asking the measurability only where `χ_{n,Λ} ≠ 0`.
-`CubeTestParams.IsBoxMinimiserMeasurable` asks for that of `U^r_0 = U_{n,X}(V^r_Λ)`, which does
-not give it. -/
+The Core leaves the measurability of `V^r_Λ` implicit.  `V^r_Λ` involves no choice: it is the
+unique critical small extension equal to `1` on `G_r`, and the junk value `V_n` where there is not
+exactly one (`CubeTestParams.boxBackground`).  It is Borel as soon as the critical `s`-small fields
+form a closed set (`CubeTestParams.measurable_boxBackground_of_isClosed`), which holds for the
+Core's `s = c₉ M^{-10}` by the analyticity of the least action near the fields with regular data
+(`lem:data-action`(i)) and is owed (`exists_isFreeDataConstants_isCriticalClosedConstants`,
+ledger #669).  That theorem is stated for the parameters `K.cubeTestParams` of `prop:free-data` and
+a region `(Z, Λ)` with `IsFreeDataRegion`; two links to the box are still missing (a follow-up):
+that `(XZ, Λ_X)` is such a region, from `IsSmallOld` and `InShortBox`, and that `𝔫.cubeTest` is
+`K.cubeTestParams`.  `CubeTestParams.IsBoxMinimiserMeasurable` asks for the measurability of
+`U^r_0 = U_{n,X}(V^r_Λ)`, which does not give that of `V^r_Λ`. -/
 structure IsBoxWeightMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop extends
     𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) where
   /-- `V^r_Λ` is a Borel function of the field. -/
   measurable_boxBackground : Measurable (ℓ.boxBackgroundAt P X 𝔫 R s)
 
-variable {ℓ P X 𝔫} {R : SignedPerm (Fin 4)} {s : ℝ}
+/-- **The hypotheses under which the measures `ν_X`, `ν̄_X` of the box are Borel** in the field,
+those of `IsBoxWeightMeasurable` for every isometry `r` (`isBoxMeanMeasurable_iff`): `U_{n,X}` is
+continuous where it is defined, and the background `V^r_Λ` is a Borel function of the field for
+every `r`.  It holds if the critical `s`-small fields form a closed set
+(`IsBoxMeanMeasurable.of_isClosed`), which is owed for the Core's `s`
+(`exists_isFreeDataConstants_isCriticalClosedConstants`, from `lem:data-action`(i); ledger #669).
+To apply the owed theorem at the box, two links are still missing (a follow-up): that `(XZ, Λ_X)`
+is a region with `IsFreeDataRegion`, from `IsSmallOld` and `InShortBox`, and that `𝔫.cubeTest` is
+the `K.cubeTestParams` of `prop:free-data`. -/
+structure IsBoxMeanMeasurable (s : ℝ) : Prop extends
+    𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) where
+  /-- `V^r_Λ` is a Borel function of the field, for every isometry `r`. -/
+  measurable_boxBackground : ∀ R, Measurable (ℓ.boxBackgroundAt P X 𝔫 R s)
+
+variable {ℓ P X 𝔫}
+
+/-- The hypotheses `IsBoxMeanMeasurable` give `IsBoxWeightMeasurable` at every isometry `r`. -/
+theorem IsBoxMeanMeasurable.isBoxWeightMeasurable {s : ℝ} (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
+    (R : SignedPerm (Fin 4)) : ℓ.IsBoxWeightMeasurable P X 𝔫 R s :=
+  ⟨H.toIsFreeMinimiserContinuous, H.measurable_boxBackground R⟩
+
+/-- `IsBoxMeanMeasurable` is `IsBoxWeightMeasurable` at every isometry `r`. -/
+theorem isBoxMeanMeasurable_iff {s : ℝ} :
+    ℓ.IsBoxMeanMeasurable P X 𝔫 s ↔ ∀ R, ℓ.IsBoxWeightMeasurable P X 𝔫 R s :=
+  ⟨fun H ↦ H.isBoxWeightMeasurable, fun H ↦
+    ⟨(H 1).toIsFreeMinimiserContinuous, fun R ↦ (H R).measurable_boxBackground⟩⟩
+
+/-- **The hypotheses `IsBoxMeanMeasurable` from the closedness of the critical small fields**
+(`CubeTestParams.criticalSmallSet`): `V^r_Λ` is then Borel for every `r`
+(`CubeTestParams.measurable_boxBackground_of_isClosed`). -/
+theorem IsBoxMeanMeasurable.of_isClosed {s : ℝ}
+    (hc : 𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+    (hcrit : IsClosed (𝔫.cubeTest.criticalSmallSet 𝔫.𝔱 n ℓ.ord_le
+      ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X) s)) :
+    ℓ.IsBoxMeanMeasurable P X 𝔫 s :=
+  { hc with
+    measurable_boxBackground := fun _ ↦
+      CubeTestParams.measurable_boxBackground_of_isClosed _ _ _ _ _ _ _ _ hcrit }
+
+variable {R : SignedPerm (Fin 4)} {s : ℝ}
 
 /-- `A(ζ_X, U_{n,X}(V_n)) ≥ 0`: the weight `ζ_X` is nonnegative and `U_{n,X}(V_n)` is a gauge
 field (`lem:action`(i)). -/
@@ -574,28 +617,28 @@ theorem measurable_boxMeasureAt [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X �
   exact (measurable_boxNormaliser H).inv.mul
     ((Measure.measurable_coe ht).comp (measurable_boxWeightedHaar H))
 
-/-- **`ν_X` is measurable in the outer field**, under `IsBoxWeightMeasurable` for all `r`. -/
-theorem measurable_boxMean [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
+/-- **`ν_X` is measurable in the outer field**, under `IsBoxMeanMeasurable`. -/
+theorem measurable_boxMean [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
     Measurable (ℓ.boxMean P X 𝔫 s) := by
   refine Measure.measurable_of_measurable_coe _ fun t ht ↦ ?_
   simp only [boxMean, smul_apply, _root_.sum_apply, smul_eq_mul]
   exact measurable_const.mul (Finset.measurable_sum (f := fun R V ↦ ℓ.boxMeasureAt P X 𝔫 R s V t)
     _ fun R _ ↦
-    (Measure.measurable_coe ht).comp (measurable_boxMeasureAt (H R)))
+    (Measure.measurable_coe ht).comp (measurable_boxMeasureAt (H.isBoxWeightMeasurable R)))
 
 variable (ℓ P X 𝔫 s) in
 /-- **`ν_X` as a kernel** from the outer field to the values on the bonds with an end in `Λ_X`,
-under `IsBoxWeightMeasurable` for all `r`; its measures have the total mass at most one. -/
-def boxMeanKernel [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
+under `IsBoxMeanMeasurable`; its measures have the total mass at most one. -/
+def boxMeanKernel [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
     Kernel (GField G (C.cellNum n)) (ℓ.treatedBoxBonds P X → G.carrier) :=
   ⟨ℓ.boxMean P X 𝔫 s, measurable_boxMean H⟩
 
 @[simp]
-theorem boxMeanKernel_apply [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+theorem boxMeanKernel_apply [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (V : GField G (C.cellNum n)) : ℓ.boxMeanKernel P X 𝔫 s H V = ℓ.boxMean P X 𝔫 s V :=
   rfl
 
-instance [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
+instance [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
     IsFiniteKernel (ℓ.boxMeanKernel P X 𝔫 s H) :=
   ⟨⟨1, ENNReal.one_lt_top, boxMean_apply_univ_le_one⟩⟩
 
@@ -611,7 +654,7 @@ variable {ℓ} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {𝔫
 /-- **`𝐑'_X` keeps the integral of a function which does not read the field on the bonds with an
 end in `Λ_X`** (Core, `lem:r-normalisation`(ii)), where `𝒩^r_X > 0` for all `r` (`τ`-a.e.), for
 every strongly measurable function `f`. -/
-theorem integral_rPrime [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+theorem integral_rPrime [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ᵐ V ∂τ, ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : GField G (C.cellNum n) → E} (hf : StronglyMeasurable f)
     (hfB : ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
@@ -621,7 +664,7 @@ theorem integral_rPrime [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X �
 
 /-- **`𝐑'_X` keeps the total mass** (Core, `lem:r-normalisation`(ii), `f = 1`), where `𝒩^r_X > 0`
 for all `r` (`τ`-a.e.). -/
-theorem rPrime_apply_univ [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+theorem rPrime_apply_univ [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ᵐ V ∂τ, ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
     ℓ.rPrime P X 𝔫 s τ Set.univ = τ Set.univ :=
   GField.resample_apply_univ (ℓ.boxMeanKernel P X 𝔫 s H) τ
@@ -630,7 +673,7 @@ theorem rPrime_apply_univ [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X �
 /-- **`𝐑̄'_X` and `𝐑'_X` give the same integral to a gauge invariant function** (Core,
 `lem:r-normalisation`(iii)): to every strongly measurable function `f` invariant under the gauge
 transformations of the points of `T^{(n)}` in `Λ_X`. -/
-theorem integral_rPrimeGauge [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+theorem integral_rPrimeGauge [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : GField G (C.cellNum n) → E}
     (hf : StronglyMeasurable f)
     (hfA : ∀ u ∈ GaugeTransform.trivialOff (K := G.carrier) (n := C.cellNum n)

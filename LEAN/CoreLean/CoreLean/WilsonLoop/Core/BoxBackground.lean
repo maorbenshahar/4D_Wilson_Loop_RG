@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.GaugeTree
 import CoreLean.WilsonLoop.Core.ReducedRegions
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
 import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 
@@ -29,9 +30,11 @@ the box, the closed graph of the box problem with its Borel observables, and sta
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.CubeTestParams.boxCriticalGraph`: the pairs (outer field, critical small
+  extension equal to `1` on `G_r`).
 * `CoreLean.WilsonLoop.CubeTestParams.HasBoxBackground`, `CubeTestParams.boxBackground`,
-  `CubeTestParams.boxMinimiser`: a critical small extension equals `1` on `G_r`; `V^r_Λ` and
-  `U^r_0`.
+  `CubeTestParams.boxMinimiser`: exactly one critical small extension equals `1` on `G_r`;
+  `V^r_Λ` and `U^r_0`.
 * `CoreLean.WilsonLoop.CubeTestParams.boxTest`, `CubeTestParams.boxTestFactor`: `f_{n,Λ}` and
   `χ_{n,Λ}`.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxDefined`, `CubeTestParams.IsBoxMinimiserMeasurable`:
@@ -46,8 +49,15 @@ the box, the closed graph of the box problem with its Borel observables, and sta
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CubeTestParams.boxBackground_spec`, `boxBackground_mem_extensions`: `V^r_Λ`
-  is in the critical orbit and equals `1` on `G_r` where such an element exists; it extends `V_n`.
+* `CoreLean.WilsonLoop.CubeTestParams.boxBackground_spec`, `boxBackground_eq_of_mem`,
+  `boxBackground_mem_extensions`: `V^r_Λ` is the critical small extension equal to `1` on `G_r`
+  where there is exactly one; it extends `V_n`.
+* `CoreLean.WilsonLoop.CubeTestParams.HasFreeCriticalOrbit.hasBoxBackground`,
+  `HasFreeCriticalOrbit.hasBoxBackground_of_eq_box`, `BoxBackgroundProperty.hasBoxBackground`:
+  where the critical orbit exists there is exactly one (the remark after `def:box-background`).
+* `CoreLean.WilsonLoop.CubeTestParams.measurable_boxBackground_of_isClosed`: `V^r_Λ` is a Borel
+  function of the field if the critical small fields form a closed set (`criticalSmallSet`,
+  `isClosed_boxCriticalGraph`).
 * `CoreLean.WilsonLoop.CubeTestParams.boxTest_le`, `boxTest_eq_top`,
   `exists_isFreeDefined_of_boxTestFactor_ne_zero`: the infimum which defines `f_{n,Λ}`.
 * `CoreLean.WilsonLoop.CubeTestParams.lowerSemicontinuous_boxTest`, `measurable_boxTest`,
@@ -62,15 +72,20 @@ the box, the closed graph of the box problem with its Borel observables, and sta
 
 ## Implementation notes
 
-* **`V^r_Λ` by characterisation.**  `V^r_Λ` is an element, chosen where it exists
-  (`HasBoxBackground`), of the critical small extensions which equals `1` on `G_r`; under the
-  remark after the definition (`existsUnique_smul_eq_one_on_gaugeTree`) and `prop:free-data`(i) it
-  is unique, so that the choice is no choice.  Elsewhere it is the junk value `V_n`.  The
-  definition is not measurable by construction; the quantities which the operation integrates are
-  read off the minimisers of the closed graph `boxGraph` (`boxObservable`), which are Borel
-  without a choice (`SetRel.measurable_fiberArgminSupOrTop`), as for the plaquette tests
-  (`cubeTest`).  The identification of these observables with their values at `(V^r_Λ, U^r_0)`
-  uses `prop:free-data`.
+* **`V^r_Λ` by characterisation.**  `V^r_Λ` is the critical small extension which equals `1` on
+  `G_r`, where there is exactly one (`HasBoxBackground`), and the junk value `V_n` elsewhere.
+  Where the critical orbit of `prop:free-data`(i) exists, the element of the orbit equal to `1` on
+  `G_r` is unique by the remark after the definition (`HasFreeCriticalOrbit.hasBoxBackground`),
+  which is where the Core defines `V^r_Λ`; off the regime of `prop:free-data` the critical set
+  need not be one orbit, and the junk value avoids an arbitrary choice.  So `V^r_Λ` is Borel as soon
+  as the critical small fields form a closed set (`measurable_boxBackground_of_isClosed`, through
+  the closed graph `boxCriticalGraph` over the compact space of fields), with no selection
+  theorem.  That closedness holds for the Core's `s` by `lem:data-action`(i) and is owed
+  (`exists_isFreeDataConstants_isCriticalClosedConstants`, ledger #669).  The quantities which
+  the operation integrates are read off the minimisers of the closed graph `boxGraph`
+  (`boxObservable`), which are Borel without a choice (`SetRel.measurable_fiberArgminSupOrTop`),
+  as for the plaquette tests (`cubeTest`).  The identification of these observables with their
+  values at `(V^r_Λ, U^r_0)` uses `prop:free-data`.
 * **`f_{n,Λ}`** is the Core's infimum over extensions, the infimum over the fibre of the closed
   relation `GField.extensions` (`SetRel.fiberInf`).  It is lower semicontinuous, hence Borel, as
   soon as the set where `U_{n,Z}` is defined is closed and the plaquette deviations of `U_{n,Z}`
@@ -117,21 +132,29 @@ namespace CubeTestParams
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
   (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)) (s : ℝ)
 
-/-- **A critical small extension equals `1` on `G_r`** (Core, `def:box-background`(iii)): some
-element of the critical orbit of `prop:free-data` equals `1` on the bonds of `G_r` (`gaugeTree h`
-of the points of `T^{(n)}` in `Λ`). -/
+/-- **The graph of the critical small extensions equal to `1` on `G_r`** (Core,
+`def:box-background`(iii)): the pairs of an outer field `V` and of a critical small extension of it
+(`freeCriticalSet`) which equals `1` on the bonds of `G_r` (`gaugeTree h` of the points of
+`T^{(n)}` in `Λ`). -/
+def boxCriticalGraph (h : LatticeSymm (C.cellNum n)) :
+    Set (GField G (C.cellNum n) × GField G (C.cellNum n)) :=
+  {p | p.2 ∈ P.freeCriticalSet 𝔱 n hn Z Λ s p.1 ∧
+    ∀ b ∈ gaugeTree h ((C.cells n hn).pointsIn Λ), p.2 b.1 b.2 = 1}
+
+/-- **Exactly one critical small extension equals `1` on `G_r`** (Core, `def:box-background`(iii)):
+the condition under which `V^r_Λ` is defined.  It holds where the critical orbit of
+`prop:free-data` exists, by the remark after the definition
+(`HasFreeCriticalOrbit.hasBoxBackground`). -/
 def HasBoxBackground (h : LatticeSymm (C.cellNum n)) (V : GField G (C.cellNum n)) : Prop :=
-  ∃ W ∈ P.freeCriticalSet 𝔱 n hn Z Λ s V,
-    ∀ b ∈ gaugeTree h ((C.cells n hn).pointsIn Λ), W b.1 b.2 = 1
+  ∃! W, (V, W) ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h
 
 open Classical in
-/-- **The background of the box `V^r_Λ`** (Core, `def:box-background`(iii)): where an element of
-the critical orbit of `prop:free-data` equals `1` on `G_r` (`HasBoxBackground`), such an element;
-the junk value `V_n` elsewhere.  The element is unique where the orbit exists, by the remark after
-the definition (`existsUnique_smul_eq_one_on_gaugeTree`). -/
+/-- **The background of the box `V^r_Λ`** (Core, `def:box-background`(iii)): the critical small
+extension which equals `1` on `G_r`, where there is exactly one (`HasBoxBackground`); the junk
+value `V_n` elsewhere. -/
 def boxBackground (h : LatticeSymm (C.cellNum n)) (V : GField G (C.cellNum n)) :
     GField G (C.cellNum n) :=
-  if hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V then hV.choose else V
+  if hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V then hV.exists.choose else V
 
 /-- **The configuration `U^r_0 = U_{n,X}(V^r_Λ)`** (Core, `def:box-background`(iii)). -/
 def boxMinimiser (h : LatticeSymm (C.cellNum n)) (V : GField G (C.cellNum n)) : SupportField G Z :=
@@ -145,10 +168,18 @@ theorem boxBackground_spec (hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V) :
       ∀ b ∈ gaugeTree h ((C.cells n hn).pointsIn Λ),
         P.boxBackground 𝔱 n hn Z Λ s h V b.1 b.2 = 1 := by
   simp only [boxBackground, hV, ↓reduceDIte]
-  exact hV.choose_spec
+  exact hV.exists.choose_spec
 
-/-- Where no element of the critical orbit equals `1` on `G_r`, `V^r_Λ` is the junk value `V_n`. -/
-theorem boxBackground_of_not_exists (hV : ¬P.HasBoxBackground 𝔱 n hn Z Λ s h V) :
+/-- **`V^r_Λ` is the critical small extension equal to `1` on `G_r`**, where there is exactly
+one. -/
+theorem boxBackground_eq_of_mem (hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V)
+    {W : GField G (C.cellNum n)} (hW : (V, W) ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h) :
+    P.boxBackground 𝔱 n hn Z Λ s h V = W :=
+  hV.unique (boxBackground_spec hV) hW
+
+/-- Where not exactly one critical small extension equals `1` on `G_r`, `V^r_Λ` is the junk value
+`V_n`. -/
+theorem boxBackground_of_not_hasBoxBackground (hV : ¬P.HasBoxBackground 𝔱 n hn Z Λ s h V) :
     P.boxBackground 𝔱 n hn Z Λ s h V = V := by
   simp only [boxBackground, hV, ↓reduceDIte]
 
@@ -157,8 +188,66 @@ theorem boxBackground_mem_extensions :
     P.boxBackground 𝔱 n hn Z Λ s h V ∈ GField.extensions (C.bondsMeeting n hn Λ) V := by
   by_cases hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V
   · exact (boxBackground_spec hV).1.1.1
-  · rw [boxBackground_of_not_exists hV]
+  · rw [boxBackground_of_not_hasBoxBackground hV]
     exact GField.self_mem_extensions _ V
+
+/-- **Where the critical orbit exists, exactly one critical small extension equals `1` on `G_r`**
+(Core, the remark after `def:box-background`, used in the proof of `prop:box-general`(i)), as soon
+as `G_r` is a forest which spans the points of `T^{(n)}` in `Λ` and is rooted outside them: the
+orbit has exactly one element equal to `1` on `G_r` (`RootedForest.existsUnique_mem_orbit_eq_one`).
+So `V^r_Λ` is defined wherever the Core defines it. -/
+theorem HasFreeCriticalOrbit.hasBoxBackground
+    (F : RootedForest (↑((C.cells n hn).pointsIn Λ) : Set (C.cells n hn).Idx)
+      (gaugeTree h ((C.cells n hn).pointsIn Λ) : Set (Fin 4 × Site (C.cellNum n))))
+    (ho : P.HasFreeCriticalOrbit 𝔱 n hn Z Λ s V) : P.HasBoxBackground 𝔱 n hn Z Λ s h V := by
+  obtain ⟨W, hW⟩ := ho
+  simp only [HasBoxBackground, boxCriticalGraph, Set.mem_ofPred_eq, hW]
+  exact F.existsUnique_mem_orbit_eq_one W
+
+/-- **Where the critical orbit exists, exactly one critical small extension equals `1` on `G_r`**,
+for `Λ` whose points of `T^{(n)}` form a box shorter than the torus (Core, the remark after
+`def:box-background`; `gaugeTreeForest`). -/
+theorem HasFreeCriticalOrbit.hasBoxBackground_of_eq_box {x₀ : Site (C.cellNum n)}
+    {ℓv : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < C.cellNum n)
+    (hbox : (C.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv)
+    (ho : P.HasFreeCriticalOrbit 𝔱 n hn Z Λ s V) : P.HasBoxBackground 𝔱 n hn Z Λ s h V :=
+  ho.hasBoxBackground ((gaugeTreeForest h x₀ hℓ).copy (by rw [hbox]; rfl) (by rw [hbox]))
+
+variable (P 𝔱 n hn Z Λ s h) in
+/-- **The graph of the critical small extensions equal to `1` on `G_r` is closed** if the
+critical small fields (`criticalSmallSet`: the fields with plaquettes in `Z` at most `s` at which
+`V ↦ A_Z(U_{n,Z}(V))` is critical for the variations on `𝖻_Λ`) form a closed set. -/
+theorem isClosed_boxCriticalGraph (hcrit : IsClosed (P.criticalSmallSet 𝔱 n hn Z Λ s)) :
+    IsClosed (P.boxCriticalGraph 𝔱 n hn Z Λ s h) := by
+  have htree : IsClosed {W : GField G (C.cellNum n) |
+      ∀ b ∈ gaugeTree h ((C.cells n hn).pointsIn Λ), W b.1 b.2 = 1} := by
+    simp only [Set.ofPred_forall]
+    exact isClosed_iInter fun b ↦ isClosed_iInter fun _ ↦ isClosed_eq (by fun_prop)
+      continuous_const
+  have e : P.boxCriticalGraph 𝔱 n hn Z Λ s h =
+      {p | p.2 ∈ GField.extensions (C.bondsMeeting n hn Λ) p.1} ∩
+        Prod.snd ⁻¹' (P.criticalSmallSet 𝔱 n hn Z Λ s ∩
+          {W | ∀ b ∈ gaugeTree h ((C.cells n hn).pointsIn Λ), W b.1 b.2 = 1}) := by
+    ext p
+    simp only [boxCriticalGraph, freeCriticalSet_eq_inter, Set.mem_ofPred_eq, Set.mem_inter_iff,
+      Set.mem_preimage]
+    tauto
+  rw [e]
+  exact (GField.isClosed_setOf_mem_extensions _).inter
+    ((hcrit.inter htree).preimage continuous_snd)
+
+variable (P 𝔱 n hn Z Λ s h) in
+/-- **`V^r_Λ` is a Borel function of the field** if the critical small fields form a closed set
+(`criticalSmallSet`; owed for the Core's `s`,
+`exists_isFreeDataConstants_isCriticalClosedConstants`): the graph `boxCriticalGraph` is then
+closed over the compact space of fields, so that the set where `V^r_Λ` is unique is Borel and
+`V^r_Λ` is Borel on it (`measurable_of_existsUnique_of_isClosed`), with no selection theorem. -/
+theorem measurable_boxBackground_of_isClosed
+    (hcrit : IsClosed (P.criticalSmallSet 𝔱 n hn Z Λ s)) :
+    Measurable (P.boxBackground 𝔱 n hn Z Λ s h) :=
+  measurable_of_existsUnique_of_isClosed (P.isClosed_boxCriticalGraph 𝔱 n hn Z Λ s h hcrit)
+    measurable_id (fun _ hV ↦ boxBackground_spec hV) fun _ hV ↦
+      boxBackground_of_not_hasBoxBackground hV
 
 end CubeTestParams
 
@@ -269,8 +358,9 @@ def IsBoxDefined (V : GField G (C.cellNum n)) : Prop :=
 /-- **`U^r_0` is a Borel function of the field `V_n`, on a measurable set where it is defined**
 (a hypothesis of the measurability of the functions of `U^r_0`; the Core leaves it implicit).
 
-`V^r_Λ` is a choice in the critical orbit of `prop:free-data`, unique where it exists
-(`existsUnique_smul_eq_one_on_gaugeTree`), so that `U^r_0` is not measurable by construction.
+`U^r_0 = U_{n,Z}(V^r_Λ)` involves the minimiser `U_{n,Z}`, a choice in its gauge orbit, so that it
+is not measurable by construction (`V^r_Λ` itself is Borel if the critical small fields form a
+closed set, `measurable_boxBackground_of_isClosed`).
 `measurable_boxObservable` gives the measurability of the continuous observables of the
 minimisers of `boxGraph` without a choice; it does not give this property, because the tests `χ'`
 and `χ_{h,1/2}` of `def:box-fluctuation` are neither continuous nor functions of `(V^r_Λ, U^r_0)`
@@ -381,6 +471,23 @@ structure BoxBackgroundProperty (V : GField G (C.cellNum n)) (εp εb α : ℝ) 
   gauge : ∀ σ η σ' η', ∃ u : Site C.size → G.carrier,
     P.boxMinimiser 𝔱 n hn Z Λ s (LatticeSymm.signedPerm σ' η') V =
       (P.boxMinimiser 𝔱 n hn Z Λ s (LatticeSymm.signedPerm σ η) V).gauge u
+
+variable {P 𝔱 n hn Z Λ s} {V : GField G (C.cellNum n)} {εp εb α : ℝ}
+
+/-- **Under the conclusion of `prop:box-general`(i), `V^r_Λ` is defined for every `r`**
+(`HasBoxBackground`), for `Λ` whose points of `T^{(n)}` form a box shorter than the torus: the
+critical orbit has exactly one element equal to `1` on `G_r`, by the remark after
+`def:box-background` (`HasFreeCriticalOrbit.hasBoxBackground_of_eq_box`).
+
+The hypotheses `hℓ`, `hbox` (the points of `Λ` form a box shorter than the torus) are not yet
+derived for the box `Λ_X` of the 𝐑-operation, from `IsFreeDataRegion` or from `IsSmallOld` and
+`InShortBox`: that link is a follow-up. -/
+theorem BoxBackgroundProperty.hasBoxBackground
+    (H : P.BoxBackgroundProperty 𝔱 n hn Z Λ s V εp εb α) {x₀ : Site (C.cellNum n)}
+    {ℓv : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < C.cellNum n)
+    (hbox : (C.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv) (σ : Equiv.Perm (Fin 4))
+    (η : Fin 4 → Bool) : P.HasBoxBackground 𝔱 n hn Z Λ s (LatticeSymm.signedPerm σ η) V :=
+  H.orbit.hasBoxBackground_of_eq_box hℓ hbox
 
 end CubeTestParams
 

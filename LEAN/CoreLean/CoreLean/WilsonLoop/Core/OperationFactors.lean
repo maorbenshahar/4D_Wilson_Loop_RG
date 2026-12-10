@@ -277,15 +277,15 @@ abbrev boxMinimiserAt (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNu
     (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V
 
 /-- **The hypotheses under which the factor of the box of `X` is a Borel function** of the data:
-the softness `κ_s` is positive, `U_{n,X}` is continuous where it is defined
-(`IsFreeMinimiserContinuous`, for `χ_{n,Λ}`), and `U^r_0` is a Borel function of the field where it
-is defined (`IsBoxMinimiserMeasurableAt`). -/
-structure IsBoxMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop where
+`U_{n,X}` is continuous where it is defined (`IsFreeMinimiserContinuous`, for `χ_{n,Λ}`; the parent
+it shares with the hypotheses `Label.IsBoxWeightMeasurable` of the weight and the measure of the box
+at the same `r`, and `Label.IsBoxMeanMeasurable` of its measures for every `r`), the softness
+`κ_s` is positive, and `U^r_0` is a Borel function of the field where it is defined
+(`IsBoxMinimiserMeasurableAt`). -/
+structure IsBoxMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop extends
+    𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) where
   /-- `κ_s > 0`. -/
   κs_pos : 0 < 𝔫.κs
-  /-- `U_{n,X}` is continuous where it is defined. -/
-  freeMinimiserContinuous :
-    𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
   /-- `U^r_0` is a Borel function of the field where it is defined. -/
   boxMinimiserMeasurable : ℓ.IsBoxMinimiserMeasurableAt P X 𝔫 R s
 
@@ -421,7 +421,7 @@ theorem measurable_boxFactor {R : SignedPerm (Fin 4)} {s : ℝ}
   classical
   have hn : Measurable fun W : Data G C.toScales ↦ W n := measurable_pi_apply n
   have href := (ℓ.measurable_boxReferenceData H.boxMinimiserMeasurable).comp hn
-  have h1 := (ℓ.measurable_boxTestFactorAt (P := P) H.κs_pos H.freeMinimiserContinuous).comp hn
+  have h1 := (ℓ.measurable_boxTestFactorAt (P := P) H.κs_pos H.toIsFreeMinimiserContinuous).comp hn
   have h2 := ((hX.measurable_boxFluctuationTest hL R).comp (href.prodMk measurable_id)).mul
     ((ℓ.measurable_boxHalfFactor P X 𝔫 R H.κs_pos).comp (href.prodMk measurable_id))
   have h3 : Measurable fun W : Data G C.toScales ↦
