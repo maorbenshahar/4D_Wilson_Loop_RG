@@ -69,12 +69,19 @@ the subject of the files which follow.
   `(1 + κ_s) ε_n ≤ min {c₂, ϱ_G/(800 √N L²)}` is
   `2 (1 + κ_s) ε_n ≤ min {2 c₂, (2^{12} √N L²)⁻¹}` (`meanTransportConst`), the number with which
   `prop:regular-averages`(ii) and `lem:moved-transports`(iii) are proved here; the Core's
-  condition implies it, since `ϱ_G ≤ 1/32`.  The hypothesis on the regularity of the data is the
-  Core's (`OldTestsRegular` at every choice of the step, which reads the choice through its region
-  only).  At the passage to `χ'_n(S_{n+1})` the Core applies `lem:old-tests`(iii) where that
-  regularity may fail; its proof uses only the regularity of the layers below `n` and of the layer
-  `n` of the new sequence, which the step's `W ∈ 𝒲` gives (the Core says so in the proof of
-  `lem:step-term`), so the passage is expected to hold as written (ledger #646, check).
+  condition implies it, since `ϱ_G ≤ 1/32`.  The theorem asks the hypotheses of `lem:old-tests`
+  "for the parameters".  The where-clause of the lemma on `ε̂` and the support `W`
+  (`Ω^∼_{n+1} ⊆ W`, `ε_n ≤ ε̂ ≤ c₈`, `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`) is read as on the
+  parameters, as the Core's proof ("by the hypothesis on the parameters"), `prop:boundary-change`
+  and `lem:step-term` read it; with the rule `𝔱 = m`, a sentence of its own in the lemma, these are
+  `OldTestsParams`, a field of the setting at every choice of the step (`oldTestsParams`).  The
+  reading which attaches the where-clause to the hypothesis on the regularity differs from this
+  one only if `χ_n(Ω_n) Φ` vanishes at every field (ledger #646).  The hypothesis on the regularity
+  of the data is the Core's, at the fields where `χ_n(Ω_n) Φ ≠ 0`.  At
+  the passage to `χ'_n(S_{n+1})` the Core applies `lem:old-tests`(iii) where that regularity may
+  fail; its proof uses only the regularity of the layers below `n` and of the layer `n` of the new
+  sequence, which the step's `W ∈ 𝒲` gives (the Core says so in the proof of `lem:step-term`), so
+  the passage is expected to hold as written.
 
 ## References
 
@@ -257,9 +264,20 @@ for `K` and `M_c` (`MinimiserConstants.IsOldTestsConstants`), the separation of 
 coupling `g = g_n`, the number `a_8` of `thm:fluctuation-coordinates` and the hypotheses on them
 (`StepIdentityHyp`), a support `W Ω_{n+1}` of the sequence of each region (for the numbers `M₁`,
 `R₂` of `K`), the data `V` of the label on the other layers, a field `F` of `T^{(n)}` which carries
-the fixed fields (`V_n` is `F` off the Haar distributed bonds), the number `ε̂`, and the case of a
-step of `thm:fluctuation-coordinates` (`IsStepReferenceFamily`) at each region and each field
-`V^{out}_n`. -/
+the fixed fields (`V_n` is `F` off the Haar distributed bonds), the number `ε̂` with the hypotheses
+of `lem:old-tests` on the parameters at every choice of the step (`OldTestsParams`:
+`Ω^∼_{n+1} ⊆ W(Ω_{n+1})`, `ε_n ≤ ε̂ ≤ c₈`, `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`, the mean
+transports), and the case of a step of `thm:fluctuation-coordinates` (`IsStepReferenceFamily`) at
+each region and each field `V^{out}_n`.
+
+The Core's `thm:step-identity` asks the hypotheses of `lem:old-tests` "for the parameters".  The
+where-clause of the lemma on `ε̂` and the support is read as on the parameters, as the Core's proof
+("by the hypothesis on the parameters", at every term), `prop:boundary-change` ("with the number
+`ε̂` of `lem:old-tests` and with its support") and `lem:step-term` read it; the rule `𝔱 = m` is a
+sentence of its own in the lemma.  The setting takes them so, at every choice
+(`oldTestsParams`), and the theorem keeps the conditional regularity of the data.  The reading
+which attaches the where-clause to the hypothesis on the regularity differs from this one only if
+`χ_n(Ω_n) Φ` vanishes at every field (ledger #646). -/
 structure StepIdentitySetting [NeZero N] (O : OldTestsConstants) (K : MinimiserConstants G r L)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (ℓ : Label C n) (hk : n < C.k) where
   /-- The setting of `thm:minimiser`. -/
@@ -282,6 +300,11 @@ structure StepIdentitySetting [NeZero N] (O : OldTestsConstants) (K : MinimiserC
   F : GField G (C.cellNum n)
   /-- The number `ε̂`. -/
   ε : ℝ
+  /-- The hypotheses of `lem:old-tests` on the parameters at every choice of the step, on the
+  support of its region: `Ω^∼_{n+1} ⊆ W`, `ε_n ≤ ε̂ ≤ c₈`, `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`
+  and the mean transports. -/
+  oldTestsParams : ∀ σ : ℓ.StepChoice hk,
+    H.OldTestsParams O ℓ σ hLR ((W σ.region).congr (ℓ.toDomainSeq_step σ).symm) ε
   /-- The case of a step of `thm:fluctuation-coordinates` at each region and each `V^{out}_n`. -/
   isStepReferenceFamily : ∀ (Ω : ℓ.newRegions hk) (Vout : ℓ.stepOutBonds Ω → G.carrier),
     H.IsStepReferenceFamily ℓ hLR Ω (W Ω).sites V ε (GField.glue (ℓ.stepOutBonds Ω) Vout F)
@@ -305,6 +328,15 @@ def support (σ : ℓ.StepChoice hk) :
 @[simp]
 theorem support_sites (σ : ℓ.StepChoice hk) : (T.support σ).sites = (T.W σ.region).sites :=
   rfl
+
+/-- **The hypothesis of `lem:old-tests` on the regularity** at a choice `σ` and a field `V_n`: the
+hypotheses on the parameters of the setting (`oldTestsParams`) and the regularity of the data of
+the label with `V_n` on the support of the region of `σ`. -/
+theorem oldTestsRegular (σ : ℓ.StepChoice hk) {Vn : GField G (C.cellNum n)}
+    (h : IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites (Function.update T.V n Vn)
+      (H.newDataConstant T.ε)) :
+    H.OldTestsRegular O ℓ σ T.hLR Vn T.V (T.support σ) T.ε :=
+  ⟨T.oldTestsParams σ, h⟩
 
 /-- The field `V^{out}_n` of a region, continued by the fixed field. -/
 abbrev outField (Ω : ℓ.newRegions hk) (Vout : ℓ.stepOutBonds Ω → G.carrier) :
@@ -386,9 +418,11 @@ the label, the fixed field `F`, and the case of a step of `thm:fluctuation-coord
 be a bounded Borel function of the gauge fields of `T^{(n)}`, with values in a real normed space,
 invariant under the gauge transformations of `Label.IsStepGaugeInvariant` on the extensions of `F`
 into the Haar distributed bonds, such that at every field `V_n` at which `χ_n(Ω_n) Φ(V_n) ≠ 0` the
-data of the label with `V_n` satisfy the hypothesis of `lem:old-tests` on their regularity
-(`OldTestsRegular`, at every choice of the step, on the support of its region), and `f` a bounded
-Borel function of the gauge fields of `T^{(n+1)}`.  Then
+data of the label with `V_n` satisfy the hypothesis of `lem:old-tests` on their regularity (they
+are regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` on the support of the region of every
+choice of the step; with the hypotheses on the parameters of the setting, this is
+`OldTestsRegular`, `StepIdentitySetting.oldTestsRegular`), and `f` a bounded Borel function of the
+gauge fields of `T^{(n+1)}`.  Then
 
 `∫ f(M(V_n)) χ_n(Ω_n) Φ(V_n) dV_n = Σ_{Ω_{n+1}} Σ_𝖱 stepTerm`,
 
@@ -414,7 +448,8 @@ theorem integral_labelTest_eq_sum_step [NeZero N] {O : OldTestsConstants}
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
     (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
       H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.OldTestsRegular O ℓ σ T.hLR (GField.glue ℓ.haarBonds Vj T.F) T.V (T.support σ) T.ε)
+        IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
+          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
     ∫ Vj : ℓ.haarBonds → G.carrier,
         (f (stepAverage C.toScales H.cubeTest.hr n hk (GField.glue ℓ.haarBonds Vj T.F)) *

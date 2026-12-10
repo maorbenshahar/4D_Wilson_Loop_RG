@@ -45,6 +45,9 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   `eq:step-field` is `V^{(n)}_W`.
 * `HistoryTests.stepField_isStepField`: the field `eq:step-field` has the properties of
   `HistoryTests.IsStepField` at the reference field of the fibre.
+* `HistoryTests.StepIdentitySetting.boundaryChangeParams`,
+  `StepIdentitySetting.hyp_toBoundaryChangeStep`: the hypotheses of `prop:boundary-change` on the
+  parameters in the setting, and at the step of a term and the reference field of its fibre.
 * `HistoryTests.StepIdentitySetting.integral_fluctIntegrand_eq`: the integral over `A` of a term
   of `eq:step-identity` is the right side of `eq:boundary-change-identity` (`changeTerm`);
   `StepIdentitySetting.integrand_eq_changeTerm` is the same under the outer factors.
@@ -63,7 +66,8 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   `(V^{out}_n, W)` the new data at the reference field are those of `W`
   (`afterStep_stepField`), and their regularity is `W ∈ 𝒲`
   (`StepIdentitySetting.oldTestsNewRegular_fibreField`); the hypotheses of the lemma on the
-  support and the numbers (`OldTestsParams`) do not read the field.
+  support and the numbers (`OldTestsParams`) do not read the field, and the setting takes them at
+  every choice (`StepIdentitySetting.oldTestsParams`, `StepIdentitySetting.boundaryChangeParams`).
 
 ## References
 
@@ -438,20 +442,38 @@ theorem stepField_isStepField (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBonds 
 /-- **The regularity of `prop:boundary-change` at the reference field of the fibre** (Core, the
 proofs of `lem:old-tests`(iii) and of `lem:step-term`: the regularity which (iii) uses, "which
 `1_reg` gives"): for `W ∈ 𝒲` at `V^{out}_n` the data of the new sequence at `fibreField` are
-regular (`isRegularData_afterStep_stepField`), so the hypotheses of the lemma on the parameters
-(`OldTestsParams`) give `OldTestsNewRegular` there.  The regularity comes from `W ∈ 𝒲` (`hw`), not
-from `1_reg`, which reads only the layers up to `n`. -/
+regular (`isRegularData_afterStep_stepField`), so the hypotheses of the lemma on the parameters,
+which the setting takes (`oldTestsParams`), give `OldTestsNewRegular` there.  The regularity
+comes from `W ∈ 𝒲` (`hw`), not from `1_reg`, which reads only the layers up to `n`. -/
 theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
     {Vout : ℓ.stepOutBonds σ.region → G.carrier}
     {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout) (hs : H.OldTestsParams O ℓ σ T.hLR (T.support σ) T.ε) :
+    (hw : w ∈ T.regularSet σ.region Vout) :
     H.OldTestsNewRegular O ℓ σ T.hLR (T.fibreField σ.region w (T.outField σ.region Vout)) T.V
       (T.support σ) T.ε where
-  toOldTestsParams := hs
+  toOldTestsParams := T.oldTestsParams σ
   isRegularData := by
     rw [support_sites, Label.toDomainSeq_step]
     exact H.isRegularData_afterStep_stepField (T.isStepReferenceFamily σ.region Vout)
       T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
+
+/-- **The hypotheses of `prop:boundary-change` on the parameters in the setting** (Core,
+`lem:step-term`: "Proposition `prop:boundary-change`, whose hypotheses on the parameters are among
+ours"): at a choice `σ`, those of the setting (`StepIdentityHyp`, `oldTestsParams`) with
+`Λ_n ⊆ W(Ω_{n+1})`, `ϑ_n ≤ c_bc`, `(L + 9) M₂ ≤ M`, `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` and
+`12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`. -/
+theorem boundaryChangeParams {B : BoundaryChangeConstants} (σ : ℓ.StepChoice hk)
+    (hΛ : ℓ.Λ n ⊆ (T.W σ.region).sites) (hϑ : H.ϑ n ≤ ENNReal.ofReal B.c_bc)
+    (hM : (C.L + 9) * C.M₂ ≤ C.M)
+    (hC₁₃ : ENNReal.ofReal (B.C₁₃ * B.fieldBound O C (n + 1) T.ε) ≤ H.ϑ n)
+    (h₁₂ : ENNReal.ofReal (12 * (O.tailBound C (n + 1) * T.ε)) ≤ H.ϑ n) :
+    H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈ :=
+  { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ with
+    Λ_subset := hΛ
+    ϑ_le := hϑ
+    M_le := hM
+    C₁₃_mul_fieldBound_le := hC₁₃
+    twelve_mul_tailBound_le := h₁₂ }
 
 /-- **The hypotheses of `prop:boundary-change` at the step of a term** (Core, `lem:step-term`,
 "The change of variables": "Proposition `prop:boundary-change`, whose hypotheses on the parameters
@@ -468,7 +490,7 @@ theorem hyp_toBoundaryChangeStep {B : BoundaryChangeConstants} (σ : ℓ.StepCho
     (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ)
       (T.fibreField σ.region w (T.outField σ.region Vout)) ≠ 0) :
     (T.toBoundaryChangeStep σ (T.fibreField σ.region w (T.outField σ.region Vout))).Hyp B O :=
-  { hs, T.oldTestsNewRegular_fibreField σ hw hs.toOldTestsParams with
+  { hs, T.oldTestsNewRegular_fibreField σ hw with
     plaquetteTestProduct_ne_zero := hP }
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

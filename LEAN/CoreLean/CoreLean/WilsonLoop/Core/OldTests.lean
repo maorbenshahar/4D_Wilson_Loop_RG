@@ -44,7 +44,7 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   `OldTestsConstants.tailBound`: `C₁₂ e^{-¼ δ₂ M₂ R_j}`; `OldTestsConstants.withδ₂`: the numbers
   with a smaller rate.
 * `CoreLean.WilsonLoop.HistoryTests.OldTestsNumbers`: the hypotheses of the lemma on the numbers
-  (the hypotheses "for the parameters" which `thm:step-identity` asks).
+  (with `OldTestsParams`, the hypotheses "for the parameters" which `thm:step-identity` asks).
 * `CoreLean.WilsonLoop.HistoryTests.newDataConstant`: `ε' = 2 L² (1 + κ_s) ε̂`;
   `HistoryTests.OldTestsParams`: the hypotheses of (ii) and (iii) on the support `W`, the number
   `ε̂` and the rule `m`; `HistoryTests.OldTestsRegular`: with them, the hypothesis of the lemma on
@@ -239,10 +239,11 @@ namespace HistoryTests
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
   (O : OldTestsConstants)
 
-/-- **The hypotheses of `lem:old-tests` on the numbers** of the step `n + 1` (the hypotheses "for
-the parameters" which `thm:step-identity` asks): `ϑ_n ≤ c₈ ε_n`, `½ ε_n ≤ ε_{n+1} ≤ 2 ε_n ≤ c₈`,
-`κ_s ≤ ¼`, `R_{n+1} ≥ 50` and `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε_n ≤ ϑ_n`, with the standing conditions of
-a system of parameters (`def:parameters`) which the lemma reads: `M_c ≤ M₂` and the positivity of
+/-- **The hypotheses of `lem:old-tests` on the numbers** of the step `n + 1` (with
+`OldTestsParams`, the hypotheses "for the parameters" which `thm:step-identity` asks):
+`ϑ_n ≤ c₈ ε_n`, `½ ε_n ≤ ε_{n+1} ≤ 2 ε_n ≤ c₈`, `κ_s ≤ ¼`, `R_{n+1} ≥ 50` and
+`C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε_n ≤ ϑ_n`, with the standing conditions of a system of parameters
+(`def:parameters`) which the lemma reads: `M_c ≤ M₂` and the positivity of
 `κ_s`, `ε_n` and `ϑ_n`. -/
 structure OldTestsNumbers (n : ℕ) : Prop where
   /-- `M_c ≤ M₂` (`def:parameters`). -/
