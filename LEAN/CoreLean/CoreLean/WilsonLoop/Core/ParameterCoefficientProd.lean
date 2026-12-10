@@ -1,5 +1,4 @@
 import CoreLean.WilsonLoop.Core.ParameterCoefficient
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 
 /-!
 # The coefficient of a product in separate parameters — Core `lem:fluctuation-identity`(iii)

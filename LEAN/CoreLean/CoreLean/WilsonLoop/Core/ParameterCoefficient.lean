@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ParameterBoxDiff
 import CoreLean.WilsonLoop.Core.ParameterExpansion
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 
@@ -547,14 +548,8 @@ end Analytic
 
 /-- The corner `p_τ` of the box depends analytically on the base point. -/
 theorem analyticAt_piecewise [Fintype ι] (σ τ : Finset ι) (s : ι → ℂ) :
-    AnalyticAt ℂ (fun s : ι → ℂ => τ.piecewise (1 : ι → ℂ) (σ.piecewise 0 s)) s := by
-  refine AnalyticAt.pi fun i => ?_
-  by_cases hτ : i ∈ τ
-  · simpa [hτ] using analyticAt_const
-  · by_cases hσ : i ∈ σ
-    · simpa [hτ, hσ] using analyticAt_const
-    · simp only [Finset.piecewise_eq_of_notMem _ _ _ hτ, Finset.piecewise_eq_of_notMem _ _ _ hσ]
-      exact (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : ι => ℂ) i).analyticAt s
+    AnalyticAt ℂ (fun s : ι → ℂ => τ.piecewise (1 : ι → ℂ) (σ.piecewise 0 s)) s :=
+  analyticAt_const.finsetPiecewise (analyticAt_const.finsetPiecewise analyticAt_id)
 
 /-- The alternating sum is analytic in the base point where `f` is analytic at the corners. -/
 theorem analyticAt_boxDiff [Fintype ι] {σ : Finset ι} {f : (ι → ℂ) → E} {s : ι → ℂ}

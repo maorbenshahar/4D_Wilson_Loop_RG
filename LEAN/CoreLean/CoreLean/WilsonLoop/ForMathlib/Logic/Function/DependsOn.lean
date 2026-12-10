@@ -1,4 +1,5 @@
 import Mathlib.Data.Finset.Piecewise
+import Mathlib.Data.Finset.Update
 import Mathlib.Logic.Function.DependsOn
 
 /-!
@@ -11,7 +12,8 @@ file adds what follows from it at the points which change some of the variables:
   `DependsOn.update_diff`: `x ↦ f (update x i y)` reads only `s \ {i}` (the `Set` version of
   Mathlib's `DependsOn.update`, which takes a `Finset`);
 * `DependsOn.apply_piecewise`: `f (t.piecewise x y) = f y` when `t` is disjoint from `s`;
-  `dependsOn_comp_piecewise`: `x ↦ k (t.piecewise x y)` reads only `t`;
+  `dependsOn_piecewise`, `dependsOn_comp_piecewise`: `x ↦ t.piecewise x y`, and any function of
+  it, reads only `t`;
 * `DependsOn.comp`, `DependsOn.comp₂`: functions of functions which read only `s`.
 
 They serve the expansion in parameters of the Balaban Core (`lem:parameter-expansion`,
@@ -39,17 +41,15 @@ variable [DecidableEq ι]
 
 /-- **Changing a variable which `f` does not read does not change `f`.** -/
 theorem DependsOn.apply_update_of_notMem (hf : DependsOn f s) {i : ι} (hi : i ∉ s)
-    (x : Π i, α i) (y : α i) : f (update x i y) = f x :=
+    (x : Π i, α i) (y : α i) : f (Function.update x i y) = f x :=
   hf fun _ hj ↦ update_of_ne (by rintro rfl; exact hi hj) _ _
 
 /-- If one replaces the variable `i`, then `f` no longer depends on it: the `Set` version of
 `DependsOn.update`. -/
 theorem DependsOn.update_diff (hf : DependsOn f s) (i : ι) (y : α i) :
-    DependsOn (fun x ↦ f (update x i y)) (s \ {i}) := fun x x' h ↦ hf fun j hj ↦ by
-  by_cases hji : j = i
-  · subst hji
-    simp
-  · simp [update_of_ne hji, h j ⟨hj, hji⟩]
+    DependsOn (fun x ↦ f (Function.update x i y)) (s \ {i}) := by
+  simp_rw [update_eq_updateFinset]
+  simpa using hf.updateFinset (t := {i}) _
 
 end Update
 
@@ -63,12 +63,13 @@ theorem DependsOn.apply_piecewise (hf : DependsOn f s) (ht : Disjoint s ↑t) (x
     f (t.piecewise x y) = f y :=
   hf fun _ hi ↦ Finset.piecewise_eq_of_notMem _ _ _ fun hit ↦ ht.ne_of_mem hi hit rfl
 
+/-- **`x ↦ t.piecewise x y` reads only the variables of `t`.** -/
+theorem dependsOn_piecewise (y : Π i, α i) : DependsOn (fun x : Π i, α i ↦ t.piecewise x y) ↑t :=
+  fun x x' h ↦ funext fun i ↦ by by_cases hi : i ∈ t <;> simp [hi, h i]
+
 /-- `x ↦ k (t.piecewise x y)` reads only the variables of `t`. -/
 theorem dependsOn_comp_piecewise (k : (Π i, α i) → β) (y : Π i, α i) :
-    DependsOn (fun x ↦ k (t.piecewise x y)) ↑t := fun x x' h ↦
-  congrArg k (funext fun i ↦ by
-    by_cases hi : i ∈ t
-    · simp [hi, h i hi]
-    · simp [hi])
+    DependsOn (fun x ↦ k (t.piecewise x y)) ↑t :=
+  (dependsOn_piecewise y).comp k
 
 end Piecewise
