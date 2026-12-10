@@ -270,7 +270,7 @@ theorem operationGaugeFactor_eq (hX : t.label.IsSmallOld P.toOperationParams X)
     (H : t.label.IsBoxMeasurable P X 𝔫 R s) (x : t.Field) :
     t.operationGaugeFactor P hL 𝔫 X R s x =
       hX.operationGaugeProduct hL 𝔫 R s (t.data x) (t.outerVariables x) :=
-  t.operationFactor_eq P hL 𝔫 _ hX (fun m hm ↦ hX.measurable_stageWeight hL 𝔫 m hm H.κs_pos) H x
+  t.operationFactor_eq P hL 𝔫 _ hX (fun m hm ↦ hX.measurable_stageWeight hL 𝔫 m hm) H x
 
 /-- **`P_X` on the fields is `P_X` at the data and the outer variables of the term**, under the
 hypotheses `IsBoxMeasurable`. -/
@@ -279,7 +279,7 @@ theorem operationAverageFactor_eq (hX : t.label.IsSmallOld P.toOperationParams X
     t.operationAverageFactor P hL 𝔫 X R s x =
       hX.operationAverageProduct hL 𝔫 R s (t.data x) (t.outerVariables x) :=
   t.operationFactor_eq P hL 𝔫 _ hX
-    (fun m hm ↦ hX.measurable_stageGaugeAverage hL 𝔫 m hm H.κs_pos) H x
+    (fun m hm ↦ hX.measurable_stageGaugeAverage hL 𝔫 m hm) H x
 
 /-- **`Π_X` on the fields is `Π_X` at the data and the outer variables of the term**, under the
 hypotheses `IsBoxMeasurable`. -/
@@ -288,7 +288,7 @@ theorem operationTestFactor_eq (hX : t.label.IsSmallOld P.toOperationParams X)
     t.operationTestFactor P hL 𝔫 X R s x =
       hX.operationTestProduct hL 𝔫 R s (t.data x) (t.outerVariables x) :=
   t.operationFactor_eq P hL 𝔫 _ hX
-    (fun m hm ↦ hX.measurable_stageTestFactor hL 𝔫 m hm H.κs_pos) H x
+    (fun m hm ↦ hX.measurable_stageTestFactor hL 𝔫 m hm) H x
 
 /-- **`P_X ∈ [0, 1]`** (Core, `lem:r-decomposition`, the first assertion), on the fields of a
 term. -/

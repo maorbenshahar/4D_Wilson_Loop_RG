@@ -51,9 +51,8 @@ concludes.
 
 The parts of `𝐑_X 𝐑_Y` and of `𝐑_Y 𝐑_X` on a term are terms with different fields (the values on
 `Λ_Y` and then on `Λ_X`, or the other way), so they commute through their complex measures and
-measures only.  The commutation needs `κ_s > 0` (`def:parameters`), under which the test function
-`χ_n(X^{∼-6})` is measurable, as the parts `rComponentTerm` of `𝐑_X` on a term do; the measure
-`rComponent` and its additivity need it not.  No hypothesis on the components is needed beyond their
+measures only.  No hypothesis on the softness `κ_s` is needed, the test function `χ_n(X^{∼-6})`
+being measurable for every `κ_s` (`measurable_softChi`), and none on the components beyond their
 being small, old and distinct.
 
 ## References
@@ -188,7 +187,7 @@ theorem boxResampleTerm_mulBlock (P : ROperationParams) (X : Finset (C.pi n ℓ.
 section Term
 
 variable {P : ROperationParams} {X Y : Finset (C.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers C G}
-  {s : ℝ} {hκ : 0 < 𝔫.κs} (hX : ℓ.IsSmallOld P.toOperationParams X)
+  {s : ℝ} (hX : ℓ.IsSmallOld P.toOperationParams X)
   (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y) (b b' : Bool)
   (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
 include hX hY hXY
@@ -197,10 +196,10 @@ include hX hY hXY
 resampled on the box of `Y` and then on that of `X`, weighted by the weight of `Y` and then by that
 of `X`.  The weight of `Y` does not see the box of `X` (`componentWeight_glue_of_disjoint`). -/
 theorem rComponentTerm_rComponentTerm :
-    ℓ.rComponentTerm P X 𝔫 s hκ b (ℓ.rComponentTerm P Y 𝔫 s hκ b' t) =
+    ℓ.rComponentTerm P X 𝔫 s b (ℓ.rComponentTerm P Y 𝔫 s b' t) =
       ((ℓ.boxResampleTerm P X 𝔫 s b (ℓ.boxResampleTerm P Y 𝔫 s b' t)).mulBlock
-        (ℓ.measurable_componentWeight Y 𝔫.toHistoryTests hκ b')).mulBlock
-        (ℓ.measurable_componentWeight X 𝔫.toHistoryTests hκ b) := by
+        (ℓ.measurable_componentWeight Y 𝔫.toHistoryTests b')).mulBlock
+        (ℓ.measurable_componentWeight X 𝔫.toHistoryTests b) := by
   rw [rComponentTerm, rComponentTerm, boxResampleTerm_mulBlock _ _ _ _ _ _ _
     (componentWeight_glue_of_disjoint Y _ (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm) b')]
 
@@ -210,10 +209,10 @@ resamplings of the boxes commute (`complexIntegral_boxResampleTerm_comm`), and t
 component does not see the box of the other. -/
 theorem complexIntegral_rComponentTerm_comm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : GField G (C.cellNum n) → E} (hf : StronglyMeasurable f) :
-    (ℓ.rComponentTerm P X 𝔫 s hκ b (ℓ.rComponentTerm P Y 𝔫 s hκ b' t)).complexIntegral f =
-      (ℓ.rComponentTerm P Y 𝔫 s hκ b' (ℓ.rComponentTerm P X 𝔫 s hκ b t)).complexIntegral f := by
+    (ℓ.rComponentTerm P X 𝔫 s b (ℓ.rComponentTerm P Y 𝔫 s b' t)).complexIntegral f =
+      (ℓ.rComponentTerm P Y 𝔫 s b' (ℓ.rComponentTerm P X 𝔫 s b t)).complexIntegral f := by
   have hw (Z : Finset (C.pi n ℓ.ord_le).Idx) (c : Bool) :=
-    Complex.measurable_ofReal.comp (ℓ.measurable_componentWeight Z 𝔫.toHistoryTests hκ c)
+    Complex.measurable_ofReal.comp (ℓ.measurable_componentWeight Z 𝔫.toHistoryTests c)
   rw [rComponentTerm_rComponentTerm hX hY hXY, rComponentTerm_rComponentTerm hY hX hXY.symm]
   simp only [ExpansionTerm.complexIntegral_mulBlock]
   rw [complexIntegral_boxResampleTerm_comm hX hY hXY b b' t
@@ -226,10 +225,10 @@ theorem complexIntegral_rComponentTerm_comm {E : Type*} [NormedAddCommGroup E] [
 /-- **The parts of `𝐑_X` and `𝐑_Y` commute on a term**, on its measure `𝐓[F]` (Core, the remark
 after `def:r-operation`). -/
 theorem toMeasure_rComponentTerm_comm :
-    (ℓ.rComponentTerm P X 𝔫 s hκ b (ℓ.rComponentTerm P Y 𝔫 s hκ b' t)).toMeasure =
-      (ℓ.rComponentTerm P Y 𝔫 s hκ b' (ℓ.rComponentTerm P X 𝔫 s hκ b t)).toMeasure := by
+    (ℓ.rComponentTerm P X 𝔫 s b (ℓ.rComponentTerm P Y 𝔫 s b' t)).toMeasure =
+      (ℓ.rComponentTerm P Y 𝔫 s b' (ℓ.rComponentTerm P X 𝔫 s b t)).toMeasure := by
   have hw (Z : Finset (C.pi n ℓ.ord_le).Idx) (c : Bool) :=
-    (ℓ.measurable_componentWeight Z 𝔫.toHistoryTests hκ c).ennreal_ofReal
+    (ℓ.measurable_componentWeight Z 𝔫.toHistoryTests c).ennreal_ofReal
   rw [rComponentTerm_rComponentTerm hX hY hXY, rComponentTerm_rComponentTerm hY hX hXY.symm]
   simp only [ExpansionTerm.toMeasure_mulBlock_of_nonneg _ _ (ℓ.componentWeight_nonneg _ _ _)]
   rw [toMeasure_boxResampleTerm_comm hX hY hXY b b' t, ← withDensity_mul _ (hw Y b') (hw X b),
@@ -291,9 +290,9 @@ theorem rComponent_sum {ι : Type*} (I : Finset ι) (τ : ι → Measure (GField
   map_sum (ℓ.rComponentAddHom P X 𝔫 s) τ I
 
 variable {P X 𝔫 s} {Y : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X)
-  (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y) (hκ : 0 < 𝔫.κs)
+  (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y)
   (τ : Measure (GField G (C.cellNum n)))
-include hX hY hXY hκ
+include hX hY hXY
 
 /-- **`𝐑_X 𝐑_Y` as the sum of its four parts** (Core, `def:r-operation`(iv), `eq:r-component`):
 the resamplings of the box of `Y` and then of that of `X`, with the densities of the weights of
@@ -306,7 +305,7 @@ theorem rComponent_rComponent :
           ENNReal.ofReal (ℓ.componentWeight X 𝔫.toHistoryTests b V) *
             ENNReal.ofReal (ℓ.componentWeight Y 𝔫.toHistoryTests b' V) := by
   have hw (Z : Finset (C.pi n ℓ.ord_le).Idx) (c : Bool) :=
-    (ℓ.measurable_componentWeight Z 𝔫.toHistoryTests hκ c).ennreal_ofReal
+    (ℓ.measurable_componentWeight Z 𝔫.toHistoryTests c).ennreal_ofReal
   rw [rComponent_eq_sum ℓ P Y, rComponent_sum, Finset.sum_comm]
   refine sum_congr rfl fun b' _ ↦ ?_
   rw [rComponent_eq_sum]
@@ -322,8 +321,7 @@ depends on the field in `X` only"), on every measure. -/
 theorem rComponent_comm :
     ℓ.rComponent P X 𝔫 s (ℓ.rComponent P Y 𝔫 s τ) =
       ℓ.rComponent P Y 𝔫 s (ℓ.rComponent P X 𝔫 s τ) := by
-  rw [rComponent_rComponent hX hY hXY hκ, rComponent_rComponent hY hX hXY.symm hκ,
-    Finset.sum_comm]
+  rw [rComponent_rComponent hX hY hXY, rComponent_rComponent hY hX hXY.symm, Finset.sum_comm]
   refine sum_congr rfl fun b' _ ↦ sum_congr rfl fun b _ ↦ ?_
   rw [resample_boxKernel_comm hX hY hXY τ b b']
   simp only [mul_comm]
@@ -335,7 +333,7 @@ omit τ in
 theorem commute_rComponentAddHom :
     Commute (M := AddMonoid.End (Measure (GField G (C.cellNum n))))
       (ℓ.rComponentAddHom P X 𝔫 s) (ℓ.rComponentAddHom P Y 𝔫 s) :=
-  AddMonoidHom.ext (rComponent_comm hX hY hXY hκ)
+  AddMonoidHom.ext (rComponent_comm hX hY hXY)
 
 end Measure
 

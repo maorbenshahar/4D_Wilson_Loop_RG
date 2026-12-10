@@ -333,10 +333,9 @@ theorem measurable_boxTest (h : P.IsFreeMinimiserContinuous 𝔱 n hn Z) :
 
 /-- **`χ_{n,Λ}` is a Borel function of the field**, under the hypotheses of
 `lowerSemicontinuous_boxTest`. -/
-theorem measurable_boxTestFactor {κ : ℝ} (hκ : 0 < κ) (ε : ℝ)
-    (h : P.IsFreeMinimiserContinuous 𝔱 n hn Z) :
+theorem measurable_boxTestFactor {κ : ℝ} (ε : ℝ) (h : P.IsFreeMinimiserContinuous 𝔱 n hn Z) :
     Measurable (P.boxTestFactor 𝔱 n hn Z Λ κ ε T) :=
-  (continuous_softChi hκ).measurable.comp ((measurable_boxTest h).div_const _)
+  (measurable_softChi κ).comp ((measurable_boxTest h).div_const _)
 
 end CubeTestParams
 

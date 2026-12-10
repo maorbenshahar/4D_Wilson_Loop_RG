@@ -180,7 +180,7 @@ theorem integrableOn_smul_regionFluctIntegral (Ω : ℓ.newRegions hk)
     ((ae_restrict_iff' (T.measurableSet_outerDomain Ω)).2
       (Filter.Eventually.of_forall fun p hp ↦ ?_))
   · exact (H.aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp T.minimiserSetting
-      T.hyp.numbers.κs_pos T.F (T.W Ω) (T.isStepReferenceFamily Ω) T.hyp.mul_stepRadius_le
+      T.F (T.W Ω) (T.isStepReferenceFamily Ω) T.hyp.mul_stepRadius_le
       T.hyp.g_pos.le (H.stepRadius_nonneg O n) le_rfl hf R hΦ
       (CubeSystem.measurable_regionIndicator_fluctOnBonds _ R T.g t' Λ)
       (μ := (Measure.pi fun _ ↦ haar G).prod (Measure.pi fun _ ↦ haar G))

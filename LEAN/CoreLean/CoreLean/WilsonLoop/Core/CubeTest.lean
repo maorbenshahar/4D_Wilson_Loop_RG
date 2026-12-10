@@ -358,10 +358,9 @@ variable {κ : ℝ} {t : ℝ≥0∞}
 
 /-- **The soft decomposition by the plaquette tests** (Core, `def:soft-test`):
 `ϱ = ∑_{P ⊆ s} Π_P ϱ`. -/
-theorem sum_cubeSoftPiece (ϱ : Measure (GField G (C.cellNum j))) (hκ : 0 < κ)
-    (s : Finset (C.s j hj).Idx) :
+theorem sum_cubeSoftPiece (ϱ : Measure (GField G (C.cellNum j))) (s : Finset (C.s j hj).Idx) :
     ∑ P ∈ s.powerset, cubeSoftPiece C hr eMc M₁ heMc j hj hG a₀v a₁v ϱ κ t s P = ϱ :=
-  sum_softPiece ϱ hκ (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) s
+  sum_softPiece ϱ (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) s
 
 /-- **The support of a term of the decomposition**: `Π_P ϱ` lives on the fields at which the
 tests of the cubes of `s` outside `P` are below `(1 + κ_s) t`, and those of the cubes of `P`
@@ -398,11 +397,11 @@ theorem ae_cubeSoftPiece_passed (ϱ : Measure (GField G (C.cellNum j))) (hκ : 0
 the fine field.  The fine lattice `T^{(0)}` is written with `L · (cellNum 1)` points per side
 (`CoreLean.WilsonLoop.Scales.L_mul_cellNum_succ`). -/
 theorem cubeSoftPiece_renorm (h1 : 1 ≤ C.k) (ϱ : Measure (GField G (C.L * C.cellNum 1)))
-    (hκ : 0 < κ) (t : ℝ≥0∞) (s P : Finset (C.s 1 h1).Idx) :
+    (t : ℝ≥0∞) (s P : Finset (C.s 1 h1).Idx) :
     cubeSoftPiece C hr eMc M₁ heMc 1 h1 hG a₀v a₁v (renorm G hr C.L ϱ) κ t s P =
       renorm G hr C.L (softPiece ϱ κ t
         (fun c U ↦ cubeTest C hr eMc M₁ heMc 1 h1 c hG a₀v a₁v (blockAverage G hr C.L U)) s P) :=
-  softPiece_renorm G hr C.L ϱ hκ t
+  softPiece_renorm G hr C.L ϱ t
     (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc 1 h1 c hG a₀v a₁v) s P
 
 /-- **The test function `χ_j(X)` of the step `j` on a set `X`** (Core, `def:soft-test`; [WL]
@@ -419,9 +418,9 @@ theorem cubeTestProduct_mem_Icc (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.
     cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X V ∈ Set.Icc (0 : ℝ) 1 :=
   softProduct_mem_Icc _ _ _ _
 
-theorem measurable_cubeTestProduct (hκ : 0 < κ) (t : ℝ≥0∞) (X : Finset (Site C.size)) :
+theorem measurable_cubeTestProduct (t : ℝ≥0∞) (X : Finset (Site C.size)) :
     Measurable (cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X) :=
-  measurable_softProduct hκ (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) _
+  measurable_softProduct (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) _
 
 end Soft
 
@@ -484,10 +483,10 @@ theorem testProduct_mem_Icc (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0�
     (V : GField G (C.cellNum j)) : P.testProduct j hj κ t X V ∈ Set.Icc (0 : ℝ) 1 :=
   cubeTestProduct_mem_Icc ..
 
-/-- The test function `χ_j(X)` is a measurable function of the field, for a positive softness. -/
-theorem measurable_testProduct (j : ℕ) (hj : j ≤ C.k) {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0∞)
+/-- The test function `χ_j(X)` is a measurable function of the field. -/
+theorem measurable_testProduct (j : ℕ) (hj : j ≤ C.k) {κ : ℝ} (t : ℝ≥0∞)
     (X : Finset (Site C.size)) : Measurable (P.testProduct j hj κ t X) :=
-  measurable_cubeTestProduct C P.hr P.eMc P.M₁ P.heMc j hj P.hG P.a₀v P.a₁v hκ t X
+  measurable_cubeTestProduct C P.hr P.eMc P.M₁ P.heMc j hj P.hG P.a₀v P.a₁v t X
 
 end CubeTestParams
 

@@ -628,10 +628,9 @@ theorem testFunction_mem_Icc (x : t.Field) : t.testFunction c x ∈ Set.Icc (0 :
 theorem testFunction_nonneg (x : t.Field) : 0 ≤ t.testFunction c x :=
   (t.testFunction_mem_Icc c x).1
 
-/-- The test function is a measurable function of the fields, for a positive softness
-`κ_s` (`def:soft-test`). -/
-theorem measurable_testFunction (hκ : 0 < c.κs) : Measurable (t.testFunction c) :=
-  (c.historyTests.measurable_labelTest hκ t.label).comp t.measurable_toBlock
+/-- The test function is a measurable function of the fields (`def:soft-test`). -/
+theorem measurable_testFunction : Measurable (t.testFunction c) :=
+  (c.historyTests.measurable_labelTest t.label).comp t.measurable_toBlock
 
 /-- **The exponent of a term** (Core, `eq:density`; [WL] `eq:effective-action`): the effective
 action `−A(g_n(·)⁻², U_n) + 𝐄_n + 𝐑_n + 𝐁_n − E` at the background, the fluctuation fields, the

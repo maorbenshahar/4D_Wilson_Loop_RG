@@ -160,15 +160,14 @@ theorem measurable_localDeviationTest (g : ℝ) (hA : ∀ b, Measurable fun x �
   exact measurable_cubeDeviation hF ((measurable_pi_apply c).comp hVref) c
 
 /-- **`χ'^{loc}_n(X)` is a Borel function** of the fluctuation, the field `V^{(n)}_𝖸` and the
-reference fields, where these are, for a positive softness. -/
-theorem measurable_localDeviationProduct {κ : ℝ} (hκ : 0 < κ) (ϑ : ℝ≥0∞) (g : ℝ)
+reference fields, where these are. -/
+theorem measurable_localDeviationProduct {κ : ℝ} (ϑ : ℝ≥0∞) (g : ℝ)
     (hA : ∀ b, Measurable fun x ↦ A x b) (hVY : Measurable VY) (hVref : Measurable Vref)
     (X : Finset (C.s (n + 1) hk).Idx) :
     Measurable fun x ↦ localDeviationProduct hk κ ϑ g (A x) (VY x) (Vref x) X := by
-  have h := measurable_softProduct (t := 2 * ϑ)
-    (f := fun c x ↦ localDeviationTest hk g (A x) (VY x) (Vref x) c) hκ
+  exact measurable_softProduct (κ := κ) (t := 2 * ϑ)
+    (f := fun c x ↦ localDeviationTest hk g (A x) (VY x) (Vref x) c)
     (fun c ↦ measurable_localDeviationTest g hA hVY hVref c) X
-  exact h
 
 end WilsonLoop
 

@@ -458,10 +458,9 @@ theorem stepZeta_of_notMem_newRegions (hΩ : Ω ∉ ℓ.newRegions hk) (V : GFie
   rw [Finset.filter_false_of_mem fun Q hQ hPQ ↦
     hΩ (Label.mem_newRegions.2 ⟨P, mem_powerset.1 hP, Q, mem_powerset.1 hQ, hPQ⟩), sum_empty]
 
-/-- **`ζ(Ω^c_{n+1})` is a Borel function of `(V_n, V_{n+1})`**, for a positive softness, where the
-minimisers of the cubes of the deviation tests are Borel functions of their data
-(`measurable_axialMinimiser`). -/
-theorem measurable_stepZeta (hκ : 0 < H.κs)
+/-- **`ζ(Ω^c_{n+1})` is a Borel function of `(V_n, V_{n+1})`**, where the minimisers of the
+cubes of the deviation tests are Borel functions of their data (`measurable_axialMinimiser`). -/
+theorem measurable_stepZeta
     (hU : ∀ c : (C.s (n + 1) hk).Idx, Measurable (axialMinimiser H.cubeTest.hr
       (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc (n + 1) hk c)
       (cubeSupport C (n + 1) hk c 4) H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v)) :
@@ -474,8 +473,8 @@ theorem measurable_stepZeta (hκ : 0 < H.κs)
       H.deviation n hk c p.1 := fun c ↦
     (CubeTestParams.measurable_deviationTest (hU c)).comp measurable_fst
   refine Finset.measurable_sum _ fun P _ ↦ Finset.measurable_sum _ fun Q _ ↦ ?_
-  refine ((((measurable_softTerm hκ (fun c ↦ hf c) _ _).mul
-    (measurable_softTerm hκ (fun c ↦ hf' c) _ _)).mul measurable_const).mul
+  refine ((((measurable_softTerm (fun c ↦ hf c) _ _).mul
+    (measurable_softTerm (fun c ↦ hf' c) _ _)).mul measurable_const).mul
     ((H.𝔱.measurable_axialCutoff n hk _ _).comp measurable_fst)).mul ?_
   exact Real.measurable_exp.comp (measurable_const.mul
     ((H.𝔱.measurable_gaugeFixingFunction n hk _).comp measurable_fst))

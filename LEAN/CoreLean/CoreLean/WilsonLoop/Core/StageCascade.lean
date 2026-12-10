@@ -309,10 +309,9 @@ theorem measurable_cascadeTest (m i : ℕ) (hi : i ≤ C.k) (c : (C.s i hi).Idx)
   exact measurable_coe_nnreal_ennreal.comp ((continuous_plaqDev p).measurable.comp
     ((SupportField.continuous_extend 1).measurable.comp (hX.measurable_stageMinimiser hL 𝔫 m)))
 
-/-- **`χ^{(m)}_X` is a Borel function of the data**, for `κ_s > 0`. -/
-theorem measurable_cascadeFunction (m : ℕ) (hκ : 0 < 𝔫.κs) :
-    Measurable (hX.cascadeFunction hL 𝔫 m) :=
-  Finset.measurable_prod _ fun i _ ↦ measurable_softProduct (P.cascadeSoftness_pos hκ)
+/-- **`χ^{(m)}_X` is a Borel function of the data.** -/
+theorem measurable_cascadeFunction (m : ℕ) : Measurable (hX.cascadeFunction hL 𝔫 m) :=
+  Finset.measurable_prod _ fun i _ ↦ measurable_softProduct
     (fun c ↦ hX.measurable_cascadeTest hL 𝔫 m i _ c) _
 
 end IsSmallOld

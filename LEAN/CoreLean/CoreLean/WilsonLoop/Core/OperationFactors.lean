@@ -230,11 +230,11 @@ theorem boxHalfFactor_of_not_isBoxHalfRegular (hε : 𝔫.ε (P.oldOrder n) ≠ 
   rw [boxHalfFactor, boxHalfTest_of_not_isBoxHalfRegular h, ENNReal.mul_top two_ne_zero,
     ENNReal.top_div_of_ne_top hε, softChi_top]
 
-/-- **`χ_{h,1/2}` is a Borel function of the reference data and the data**, for `κ_s > 0`. -/
-theorem measurable_boxHalfFactor (R : SignedPerm (Fin 4)) (hκ : 0 < 𝔫.κs) :
+/-- **`χ_{h,1/2}` is a Borel function of the reference data and the data.** -/
+theorem measurable_boxHalfFactor (R : SignedPerm (Fin 4)) :
     Measurable fun p : Data G C.toScales × Data G C.toScales ↦
       ℓ.boxHalfFactor P X 𝔫 R p.1 p.2 :=
-  (continuous_softChi hκ).measurable.comp ((((ℓ.measurable_boxHalfTest P X 𝔫).comp
+  (measurable_softChi _).comp ((((ℓ.measurable_boxHalfTest P X 𝔫).comp
     (ℓ.measurable_boxGaugedData P.toOperationParams X R)).const_mul 2).div_const _)
 
 end Half
@@ -279,23 +279,20 @@ abbrev boxMinimiserAt (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNu
 /-- **The hypotheses under which the factor of the box of `X` is a Borel function** of the data:
 `U_{n,X}` is continuous where it is defined (`IsFreeMinimiserContinuous`, for `χ_{n,Λ}`; the parent
 it shares with the hypotheses `Label.IsBoxWeightMeasurable` of the weight and the measure of the box
-at the same `r`, and `Label.IsBoxMeanMeasurable` of its measures for every `r`), the softness
-`κ_s` is positive, and `U^r_0` is a Borel function of the field where it is defined
-(`IsBoxMinimiserMeasurableAt`). -/
+at the same `r`, and `Label.IsBoxMeanMeasurable` of its measures for every `r`), and `U^r_0` is a
+Borel function of the field where it is defined (`IsBoxMinimiserMeasurableAt`). -/
 structure IsBoxMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop extends
     𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) where
-  /-- `κ_s > 0`. -/
-  κs_pos : 0 < 𝔫.κs
   /-- `U^r_0` is a Borel function of the field where it is defined. -/
   boxMinimiserMeasurable : ℓ.IsBoxMinimiserMeasurableAt P X 𝔫 R s
 
 variable {P X 𝔫} in
-/-- **`χ_{n,Λ}` of the box of `X` is a Borel function of the field `V_n`**, for `κ_s > 0`, where
-`U_{n,X}` is continuous where it is defined (`CubeTestParams.measurable_boxTestFactor`). -/
-theorem measurable_boxTestFactorAt (hκ : 0 < 𝔫.κs)
+/-- **`χ_{n,Λ}` of the box of `X` is a Borel function of the field `V_n`**, where `U_{n,X}` is
+continuous where it is defined (`CubeTestParams.measurable_boxTestFactor`). -/
+theorem measurable_boxTestFactorAt
     (h : 𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
     Measurable (ℓ.boxTestFactorAt P X 𝔫) :=
-  CubeTestParams.measurable_boxTestFactor hκ _ h
+  CubeTestParams.measurable_boxTestFactor _ h
 
 /-- **The reference data of the box** (Core, `def:box-fluctuation`(i)): the averages of all orders
 of `U^r_0`, continued by `1` off the bonds of `X`, for the isometry `r` the signed permutation `R`
@@ -414,16 +411,16 @@ theorem boxFactor_mem_Icc (R : SignedPerm (Fin 4)) (s : ℝ) (W : Data G C.toSca
   · exact unitInterval.zero_mem
 
 /-- **`φ_Λ` is a Borel function of the data `V^{(N)}`** under the hypotheses `IsBoxMeasurable`:
-`κ_s > 0`, the continuity of `U_{n,X}` where it is defined (for `χ_{n,Λ}`) and the measurability
-of `U^r_0`. -/
+the continuity of `U_{n,X}` where it is defined (for `χ_{n,Λ}`) and the measurability of
+`U^r_0`. -/
 theorem measurable_boxFactor {R : SignedPerm (Fin 4)} {s : ℝ}
     (H : ℓ.IsBoxMeasurable P X 𝔫 R s) : Measurable (hX.boxFactor hL 𝔫 R s) := by
   classical
   have hn : Measurable fun W : Data G C.toScales ↦ W n := measurable_pi_apply n
   have href := (ℓ.measurable_boxReferenceData H.boxMinimiserMeasurable).comp hn
-  have h1 := (ℓ.measurable_boxTestFactorAt (P := P) H.κs_pos H.toIsFreeMinimiserContinuous).comp hn
+  have h1 := (ℓ.measurable_boxTestFactorAt (P := P) H.toIsFreeMinimiserContinuous).comp hn
   have h2 := ((hX.measurable_boxFluctuationTest hL R).comp (href.prodMk measurable_id)).mul
-    ((ℓ.measurable_boxHalfFactor P X 𝔫 R H.κs_pos).comp (href.prodMk measurable_id))
+    ((ℓ.measurable_boxHalfFactor P X 𝔫 R).comp (href.prodMk measurable_id))
   have h3 : Measurable fun W : Data G C.toScales ↦
       if ℓ.IsBoxDefinedAt P X 𝔫 R s (W n) then
         hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W *
@@ -544,10 +541,10 @@ theorem measurable_operationProduct
   have hd : ∀ m : ℕ, Measurable fun p : Data G C.toScales × ((j : ℕ) → Form1 N (C.cellNum j)) ↦
       ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr p.1 m :=
     fun m ↦ (measurable_stageData m).comp measurable_fst
-  refine (((hX.measurable_cascadeFunction hL 𝔫 0 H.κs_pos).comp measurable_fst).mul
+  refine (((hX.measurable_cascadeFunction hL 𝔫 0).comp measurable_fst).mul
     (Finset.measurable_prod _ fun m _ ↦ ?_)).mul
     ((hX.measurable_boxFactor hL 𝔫 H).comp (hd _))
-  exact ((hX.measurable_stageFactor hL 𝔫 m _ H.κs_pos).comp (hd m)).mul
+  exact ((hX.measurable_stageFactor hL 𝔫 m _).comp (hd m)).mul
     ((hF m _).comp ((hd m).prodMk
       ((measurable_pi_apply (P.oldOrder n + (m : ℕ))).comp measurable_snd)))
 
@@ -558,7 +555,7 @@ theorem measurable_operationGaugeProduct {R : SignedPerm (Fin 4)} {s : ℝ}
     Measurable fun p : Data G C.toScales × ((j : ℕ) → Form1 N (C.cellNum j)) ↦
       hX.operationGaugeProduct hL 𝔫 R s p.1 p.2 :=
   hX.measurable_operationProduct hL 𝔫
-    (fun m hm ↦ hX.measurable_stageWeight hL 𝔫 m hm H.κs_pos) H
+    (fun m hm ↦ hX.measurable_stageWeight hL 𝔫 m hm) H
 
 /-- **`P_X` is a Borel function of the data and the outer variables**, under the hypotheses
 `IsBoxMeasurable`. -/
@@ -567,7 +564,7 @@ theorem measurable_operationAverageProduct {R : SignedPerm (Fin 4)} {s : ℝ}
     Measurable fun p : Data G C.toScales × ((j : ℕ) → Form1 N (C.cellNum j)) ↦
       hX.operationAverageProduct hL 𝔫 R s p.1 p.2 :=
   hX.measurable_operationProduct hL 𝔫
-    (fun m hm ↦ hX.measurable_stageGaugeAverage hL 𝔫 m hm H.κs_pos) H
+    (fun m hm ↦ hX.measurable_stageGaugeAverage hL 𝔫 m hm) H
 
 /-- **`Π_X` is a Borel function of the data and the outer variables**, under the hypotheses
 `IsBoxMeasurable`. -/
@@ -576,7 +573,7 @@ theorem measurable_operationTestProduct {R : SignedPerm (Fin 4)} {s : ℝ}
     Measurable fun p : Data G C.toScales × ((j : ℕ) → Form1 N (C.cellNum j)) ↦
       hX.operationTestProduct hL 𝔫 R s p.1 p.2 :=
   hX.measurable_operationProduct hL 𝔫
-    (fun m hm ↦ hX.measurable_stageTestFactor hL 𝔫 m hm H.κs_pos) H
+    (fun m hm ↦ hX.measurable_stageTestFactor hL 𝔫 m hm) H
 
 end IsSmallOld
 

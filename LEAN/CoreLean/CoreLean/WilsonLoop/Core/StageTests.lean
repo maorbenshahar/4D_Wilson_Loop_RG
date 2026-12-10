@@ -69,7 +69,7 @@ With `V^{(m)}` the data of the `m`-th sequence and `V^{(m+1)}` those formed from
 * `CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageFactor`,
   `.measurable_stageReferenceField`, `.measurable_stageTestFactor`, `.measurable_stageWeight`,
   `.measurable_stageGaugeAverage`: the functions of a stage are Borel functions of the data and
-  of the outer variable (for `κ_s > 0`), with no hypothesis on the minimisers.
+  of the outer variable, with no hypothesis on the minimisers or on the softness.
 
 ## Implementation notes
 
@@ -542,13 +542,13 @@ theorem stageGaugeAverage_mem_Icc (m : ℕ) (hm : P.oldOrder n + m < n) (W : Dat
 
 /-! ### Their measurability -/
 
-/-- **`φ_m` is a Borel function of the data `V^{(m)}`**, for `κ_s > 0`. -/
-theorem measurable_stageFactor (m : ℕ) (hm : P.oldOrder n + m < n) (hκ : 0 < 𝔫.κs) :
+/-- **`φ_m` is a Borel function of the data `V^{(m)}`.** -/
+theorem measurable_stageFactor (m : ℕ) (hm : P.oldOrder n + m < n) :
     Measurable (hX.stageFactor hL 𝔫 m hm) := by
   classical
   have hnext := measurable_stageNext (ℓ := ℓ) (P := P.toOperationParams) (X := X)
     (hr := 𝔫.cubeTest.hr) (P.oldOrder n + m) hm
-  refine ((hX.measurable_cascadeFunction hL 𝔫 (m + 1) hκ).comp hnext).mul ?_
+  refine ((hX.measurable_cascadeFunction hL 𝔫 (m + 1)).comp hnext).mul ?_
   refine Measurable.ite ?_ measurable_const measurable_const
   exact measurableSet_isRegularData 𝔫.cubeTest.hr _ _
     (fun i ↦ (hX.measurable_stageLocalData hL 𝔫 (m + 1) i).comp hnext) _
@@ -575,48 +575,47 @@ theorem measurable_stageDeviation (m : ℕ) (hm : P.oldOrder n + m < n) :
   measurable_bondsDeviation (m := C.cellNum (P.oldOrder n + m))
     (measurable_pi_apply (P.oldOrder n + m)) (hX.measurable_stageReferenceField hL 𝔫 m hm) _
 
-/-- **`χ'_j` is a Borel function of the data `V^{(m)}`**, for `κ_s > 0`. -/
-theorem measurable_stageDeviationTest (m : ℕ) (hm : P.oldOrder n + m < n) (hκ : 0 < 𝔫.κs) :
+/-- **`χ'_j` is a Borel function of the data `V^{(m)}`.** -/
+theorem measurable_stageDeviationTest (m : ℕ) (hm : P.oldOrder n + m < n) :
     Measurable (hX.stageDeviationTest hL 𝔫 m hm) := by
   classical
   exact Measurable.ite ((hX.measurableSet_isStageRegular hL 𝔫 (m + 1)).preimage
       (measurable_stageNext (ℓ := ℓ) (P := P.toOperationParams) (X := X) (hr := 𝔫.cubeTest.hr)
         (P.oldOrder n + m) hm))
-    ((continuous_softChi hκ).measurable.comp
+    ((measurable_softChi _).comp
       ((hX.measurable_stageDeviation hL 𝔫 m hm).div_const _)) measurable_const
 
-/-- **`χ'^{(j)}` is a Borel function of the data `V^{(m)}`**, for `κ_s > 0`. -/
-theorem measurable_stageCoordinateTest (m : ℕ) (hm : P.oldOrder n + m < n) (hκ : 0 < 𝔫.κs) :
+/-- **`χ'^{(j)}` is a Borel function of the data `V^{(m)}`.** -/
+theorem measurable_stageCoordinateTest (m : ℕ) (hm : P.oldOrder n + m < n) :
     Measurable (hX.stageCoordinateTest hL 𝔫 m hm) := by
   classical
   refine Measurable.ite ?_ measurable_const measurable_const
   refine measurableSet_setOfPred.2 (Measurable.and ?_ (Measurable.forall fun b ↦
     Measurable.imp measurable_const ?_))
-  · exact measurableSet_setOfPred.1 ((hX.measurable_stageDeviationTest hL 𝔫 m hm hκ)
+  · exact measurableSet_setOfPred.1 ((hX.measurable_stageDeviationTest hL 𝔫 m hm)
       (measurableSet_singleton 0).compl)
   · exact measurableSet_setOfPred.1 (measurableSet_lt
       (Measurable.bondLog (V := fun W : Data G C.toScales ↦ W (P.oldOrder n + m))
         (measurable_pi_apply _) (hX.measurable_stageReferenceField hL 𝔫 m hm) b).norm
       measurable_const)
 
-/-- **`ψ_j` is a Borel function of the data `V^{(m)}` and the outer variable**, for `κ_s > 0`. -/
-theorem measurable_stageTestFactor (m : ℕ) (hm : P.oldOrder n + m < n) (hκ : 0 < 𝔫.κs) :
+/-- **`ψ_j` is a Borel function of the data `V^{(m)}` and the outer variable.** -/
+theorem measurable_stageTestFactor (m : ℕ) (hm : P.oldOrder n + m < n) :
     Measurable fun p : Data G C.toScales × Form1 N (C.cellNum (P.oldOrder n + m)) ↦
       hX.stageTestFactor hL 𝔫 m hm p.1 p.2 :=
-  (((hX.measurable_stageDeviationTest hL 𝔫 m hm hκ).comp measurable_fst).mul
+  (((hX.measurable_stageDeviationTest hL 𝔫 m hm).comp measurable_fst).mul
     ((measurable_stageOuterTest _ hm).comp measurable_snd)).mul
-    ((hX.measurable_stageCoordinateTest hL 𝔫 m hm hκ).comp measurable_fst)
+    ((hX.measurable_stageCoordinateTest hL 𝔫 m hm).comp measurable_fst)
 
-/-- **`𝗀_j ψ_j` is a Borel function of the data `V^{(m)}` and the outer variable**, for
-`κ_s > 0`. -/
-theorem measurable_stageWeight (m : ℕ) (hm : P.oldOrder n + m < n) (hκ : 0 < 𝔫.κs) :
+/-- **`𝗀_j ψ_j` is a Borel function of the data `V^{(m)}` and the outer variable.** -/
+theorem measurable_stageWeight (m : ℕ) (hm : P.oldOrder n + m < n) :
     Measurable fun p : Data G C.toScales × Form1 N (C.cellNum (P.oldOrder n + m)) ↦
       hX.stageWeight hL 𝔫 m hm p.1 p.2 :=
   ((measurable_stageGaugeFixing _ hm).comp measurable_fst).mul
-    (hX.measurable_stageTestFactor hL 𝔫 m hm hκ)
+    (hX.measurable_stageTestFactor hL 𝔫 m hm)
 
-/-- **`θ̄_j` is a Borel function of the data `V^{(m)}` and the outer variable**, for `κ_s > 0`. -/
-theorem measurable_stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) (hκ : 0 < 𝔫.κs) :
+/-- **`θ̄_j` is a Borel function of the data `V^{(m)}` and the outer variable.** -/
+theorem measurable_stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) :
     Measurable fun p : Data G C.toScales × Form1 N (C.cellNum (P.oldOrder n + m)) ↦
       hX.stageGaugeAverage hL 𝔫 m hm p.1 p.2 := by
   have hq : Measurable fun q : (Data G C.toScales × Form1 N (C.cellNum (P.oldOrder n + m))) ×
@@ -625,7 +624,7 @@ theorem measurable_stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) (hκ 
     measurable_snd.prodMk (measurable_fst.comp measurable_fst)
   have hT := (measurable_stageGaugeTransform (ℓ := ℓ) (P := P.toOperationParams) (X := X)
     (G := G) _ hm).comp hq
-  have h := (hX.measurable_stageWeight hL 𝔫 m hm hκ).comp
+  have h := (hX.measurable_stageWeight hL 𝔫 m hm).comp
     (hT.prodMk (measurable_snd.comp measurable_fst))
   have h' := h.stronglyMeasurable.integral_prod_right' (ν := Measure.pi fun _ ↦ haar G)
   exact h'.measurable

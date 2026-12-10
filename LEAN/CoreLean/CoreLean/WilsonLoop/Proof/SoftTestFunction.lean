@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Topology.MetricSpace.Lipschitz
 
@@ -39,6 +40,8 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
 * `CoreLean.WilsonLoop.softChi_antitone`, `CoreLean.WilsonLoop.continuous_softChi`,
   `CoreLean.WilsonLoop.lipschitzWith_softChi_coe`: `χ̄` is nonincreasing and continuous, and it
   is Lipschitz continuous with the constant `1 / κ_s` on the finite arguments.
+* `CoreLean.WilsonLoop.measurable_softChi`: `χ̄` is Borel measurable for every `κ`, with no
+  positivity hypothesis.
 * `CoreLean.WilsonLoop.softChi_sup_div_eq_of_forall`: `χ̄(sup f / t) = χ̄(sup g / t)` when at
   each index `f` and `g` agree or are both at most `t`.
 * `CoreLean.WilsonLoop.sum_powerset_sharpTerm`: the sharp decomposition of unity
@@ -294,6 +297,15 @@ theorem continuous_softChi (hκ : 0 < κ) : Continuous (softChi κ) := by
       exact softChi_of_ne_top κ hy
     exact ((continuous_softChiReal κ).continuousAt.comp (ENNReal.continuousAt_toReal hx)).congr
       h.symm
+
+/-- `χ̄` is Borel measurable on `[0, ∞]` for every `κ` ([WL] `def:soft-test-function`, which
+takes `κ_s > 0`; for `κ ≤ 0` the formula of `softChiReal` still defines a function, and the
+statement holds for it too): it is `0` at `∞` and the continuous function `softChiReal κ` of
+`x.toReal` elsewhere.  Unlike `continuous_softChi`, this needs no hypothesis on `κ`. -/
+@[fun_prop]
+theorem measurable_softChi (κ : ℝ) : Measurable (softChi κ) :=
+  Measurable.ite (measurableSet_singleton ∞) measurable_const
+    ((continuous_softChiReal κ).measurable.comp ENNReal.measurable_toReal)
 
 /-- **`χ̄(x/t)` depends only on `max x t`**: two values which agree above the threshold have the
 same soft test value, `χ̄` being one on `[0, 1]` (Core, the proof of

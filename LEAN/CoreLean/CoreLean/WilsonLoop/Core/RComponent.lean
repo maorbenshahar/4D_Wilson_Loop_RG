@@ -45,8 +45,9 @@ component, in complex form.
   the weight of the block field (`ExpansionTerm.mulBlock`), so the integrand stays a complex
   function and the statements hold for complex terms.  The product over the components of `𝒳` in
   `def:r-operation`(iv) is then a sum over `𝒳₁ ⊆ 𝒳`, the index of the new terms.
-* The test `χ_n(X^{∼-6})` is measurable for `κ_s > 0` (`HistoryTests.measurable_regionTest`), which
-  the parts of `𝐑_X` on a term take as an argument (`hκ`); the measure `rComponent` needs none.
+* The test `χ_n(X^{∼-6})` is measurable for every softness `κ_s`
+  (`HistoryTests.measurable_regionTest`, from `measurable_softChi`), so the parts of `𝐑_X` on a
+  term take no hypothesis on `κ_s`.
 * `lem:r-integrals` is stated for a bounded strongly measurable `f` and an integrable integrand `F`:
   the two parts are integrated separately, which needs their integrability.  The Core's `f` is a
   bounded Borel function, and its terms have integrable densities.
@@ -102,8 +103,8 @@ theorem componentTest_mem_Icc (V : GField G (C.cellNum n)) :
     ℓ.componentTest X H V ∈ Set.Icc (0 : ℝ) 1 :=
   H.regionTest_mem_Icc ..
 
-theorem measurable_componentTest (hκ : 0 < H.κs) : Measurable (ℓ.componentTest X H) :=
-  H.measurable_regionTest hκ ..
+theorem measurable_componentTest : Measurable (ℓ.componentTest X H) :=
+  H.measurable_regionTest ..
 
 /-- **`χ_n(X^{∼-6})` is gauge invariant** (Core, the proof of `lem:r-integrals`), under every
 gauge transformation of `T^{(n)}`. -/
@@ -141,11 +142,10 @@ theorem abs_componentWeight_le_one (b : Bool) (V : GField G (C.cellNum n)) :
   · simpa using this.1
   · exact this.2
 
-theorem measurable_componentWeight (hκ : 0 < H.κs) (b : Bool) :
-    Measurable (ℓ.componentWeight X H b) := by
+theorem measurable_componentWeight (b : Bool) : Measurable (ℓ.componentWeight X H b) := by
   cases b
-  · exact measurable_const.sub (ℓ.measurable_componentTest X H hκ)
-  · exact ℓ.measurable_componentTest X H hκ
+  · exact measurable_const.sub (ℓ.measurable_componentTest X H)
+  · exact ℓ.measurable_componentTest X H
 
 theorem componentWeight_smul (b : Bool) (u : GaugeTransform G.carrier (C.cellNum n))
     (V : GField G (C.cellNum n)) : ℓ.componentWeight X H b (u • V) = ℓ.componentWeight X H b V := by
@@ -184,9 +184,9 @@ term `𝐑̄'_X t` multiplied by `χ_n(X^{∼-6})` (`true`, the component of the
 term `𝐑'_X t` multiplied by `1 - χ_n(X^{∼-6})` (`false`), the weights being read off the block
 field of the resampled term.  For a positive term the measures of the two parts sum to `𝐑_X` of
 its measure (`sum_toMeasure_rComponentTerm`). -/
-def rComponentTerm (hκ : 0 < 𝔫.κs) (b : Bool) (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
+def rComponentTerm (b : Bool) (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
     ExpansionTerm.{u} (GField G (C.cellNum n)) :=
-  (ℓ.boxResampleTerm P X 𝔫 s b t).mulBlock (ℓ.measurable_componentWeight X 𝔫.toHistoryTests hκ b)
+  (ℓ.boxResampleTerm P X 𝔫 s b t).mulBlock (ℓ.measurable_componentWeight X 𝔫.toHistoryTests b)
 
 /-- **The operation `𝐑_X` on a measure** (Core, `def:r-operation`(iii), `eq:r-component`):
 `𝐑_X τ = χ_n(X^{∼-6}) 𝐑̄'_X τ + (1 - χ_n(X^{∼-6})) 𝐑'_X τ`. -/
@@ -196,7 +196,7 @@ def rComponent (τ : Measure (GField G (C.cellNum n))) : Measure (GField G (C.ce
     (ℓ.rPrime P X 𝔫 s τ).withDensity
       fun V ↦ ENNReal.ofReal (1 - ℓ.componentTest X 𝔫.toHistoryTests V)
 
-variable {ℓ P X 𝔫 s} {hκ : 0 < 𝔫.κs} (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
+variable {ℓ P X 𝔫 s} (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
 
 /-- **`𝐑̄'_X` and `𝐑'_X` keep the positivity of a term** (Core, `lem:r-normalisation`(i)). -/
 theorem isPositive_boxResampleTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
@@ -206,15 +206,15 @@ theorem isPositive_boxResampleTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n
 /-- **`𝐑_X` keeps the positivity of a term** (Core, `lem:r-integrals`, from
 `lem:r-normalisation`(i) and `χ_n(X^{∼-6}) ∈ [0, 1]`). -/
 theorem isPositive_rComponentTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
-    (ht : t.IsPositive) (b : Bool) : (ℓ.rComponentTerm P X 𝔫 s hκ b t).IsPositive :=
-  (isPositive_boxResampleTerm ht b).mulBlock (ℓ.measurable_componentWeight X _ hκ b)
+    (ht : t.IsPositive) (b : Bool) : (ℓ.rComponentTerm P X 𝔫 s b t).IsPositive :=
+  (isPositive_boxResampleTerm ht b).mulBlock (ℓ.measurable_componentWeight X _ b)
     (ℓ.componentWeight_nonneg X _ b)
 
 /-- **The parts of `𝐑_X` on a positive term sum to `𝐑_X` of its measure** (Core,
 `eq:r-component`). -/
 theorem sum_toMeasure_rComponentTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
     (ht : t.IsPositive) :
-    ∑ b, (ℓ.rComponentTerm P X 𝔫 s hκ b t).toMeasure = ℓ.rComponent P X 𝔫 s t.toMeasure := by
+    ∑ b, (ℓ.rComponentTerm P X 𝔫 s b t).toMeasure = ℓ.rComponent P X 𝔫 s t.toMeasure := by
   rw [Fintype.sum_bool, rComponentTerm, rComponentTerm,
     ExpansionTerm.toMeasure_mulBlock _ (isPositive_boxResampleTerm ht true)
       (ℓ.componentWeight_nonneg X _ true),
@@ -228,7 +228,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- **The integral against the complex measure of `𝐑_X t`**, the sum over its two parts (Core,
 `eq:r-component`, complex form): `∫ χ f d(𝐑̄'_X t) + ∫ (1 - χ) f d(𝐑'_X t)`. -/
 theorem sum_complexIntegral_rComponentTerm_eq (f : GField G (C.cellNum n) → E) :
-    ∑ b, (ℓ.rComponentTerm P X 𝔫 s hκ b t).complexIntegral f =
+    ∑ b, (ℓ.rComponentTerm P X 𝔫 s b t).complexIntegral f =
       (ℓ.rPrimeGaugeTerm P X 𝔫 s t).complexIntegral
           (fun V ↦ (ℓ.componentTest X 𝔫.toHistoryTests V : ℂ) • f V) +
         (ℓ.rPrimeTerm P X 𝔫 s t).complexIntegral
@@ -247,8 +247,8 @@ theorem sum_complexIntegral_rComponentTerm [NeZero N] (H : ℓ.IsBoxMeanMeasurab
     (hF : Integrable t.integrand t.measure) {f : GField G (C.cellNum n) → E}
     (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c)
     (hfB : ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
-    ∑ b, (ℓ.rComponentTerm P X 𝔫 s hκ b t).complexIntegral f = t.complexIntegral f := by
-  have hw (b : Bool) := ℓ.measurable_componentWeight X 𝔫.toHistoryTests hκ b
+    ∑ b, (ℓ.rComponentTerm P X 𝔫 s b t).complexIntegral f = t.complexIntegral f := by
+  have hw (b : Bool) := ℓ.measurable_componentWeight X 𝔫.toHistoryTests b
   have hint (b : Bool) := (ℓ.rPrimeTerm P X 𝔫 s t).integrable_smul_comp_toBlock
     (f := fun V ↦ (ℓ.componentWeight X 𝔫.toHistoryTests b V : ℂ) • f V)
     (ExpansionTerm.integrable_integrand_resample t _ _ hF)
@@ -289,11 +289,11 @@ where the integrand does not vanish, `ExpansionTerm.ae_weighted_of_ae_integrand_
 theorem sum_mass_rComponentTerm [NeZero N] {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
     (ht : t.IsPositive) (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ᵐ x ∂t.weighted, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
-    ∑ b, (ℓ.rComponentTerm P X 𝔫 s hκ b t).mass = t.mass := by
-  have hχ := ℓ.measurable_componentTest X 𝔫.toHistoryTests hκ
+    ∑ b, (ℓ.rComponentTerm P X 𝔫 s b t).mass = t.mass := by
+  have hχ := ℓ.measurable_componentTest X 𝔫.toHistoryTests
   simp only [← ExpansionTerm.toMeasure_apply_univ]
   rw [Fintype.sum_bool, ← Pi.add_apply, ← FunLike.coe_add,
-    ← Fintype.sum_bool fun b ↦ (ℓ.rComponentTerm P X 𝔫 s hκ b t).toMeasure,
+    ← Fintype.sum_bool fun b ↦ (ℓ.rComponentTerm P X 𝔫 s b t).toMeasure,
     sum_toMeasure_rComponentTerm ht, rComponent,
     FunLike.coe_add, Pi.add_apply, withDensity_apply _ MeasurableSet.univ,
     withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, Measure.restrict_univ,

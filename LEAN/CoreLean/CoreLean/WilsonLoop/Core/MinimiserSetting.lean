@@ -190,17 +190,17 @@ theorem measurable_deviation {n : ℕ} (hk : n < C.k) (c : (C.s (n + 1) hk).Idx)
     Measurable (H.deviation n hk c) :=
   CubeTestParams.measurable_deviationTest (hS.measurable_cubeMinimiser hk c)
 
-/-- **The deviation tests of a step are a Borel function of the field**, for `κ_s > 0`. -/
-theorem measurable_deviationTestProduct (hκ : 0 < H.κs) {n : ℕ} (hk : n < C.k)
-    (X : Finset (Site C.size)) : Measurable (H.deviationTestProduct n hk X) :=
-  measurable_softProduct hκ (fun c ↦ hS.measurable_deviation hk c) _
+/-- **The deviation tests of a step are a Borel function of the field.** -/
+theorem measurable_deviationTestProduct {n : ℕ} (hk : n < C.k) (X : Finset (Site C.size)) :
+    Measurable (H.deviationTestProduct n hk X) :=
+  measurable_softProduct (fun c ↦ hS.measurable_deviation hk c) _
 
-/-- **`ζ(Ω^c_{n+1})` is a Borel function of `(V_n, V_{n+1})`**, for `κ_s > 0`. -/
-theorem measurable_stepZeta (hκ : 0 < H.κs) {n : ℕ} (ℓ : Label C n) (hk : n < C.k) (g : ℝ)
+/-- **`ζ(Ω^c_{n+1})` is a Borel function of `(V_n, V_{n+1})`.** -/
+theorem measurable_stepZeta {n : ℕ} (ℓ : Label C n) (hk : n < C.k) (g : ℝ)
     (Ω : Finset (C.r (n + 1) hk).Idx) :
     Measurable fun p : GField G (C.cellNum n) × GField G (C.cellNum (n + 1)) ↦
       H.stepZeta ℓ hk g Ω p.1 p.2 :=
-  H.measurable_stepZeta ℓ hk g Ω hκ fun c ↦ hS.measurable_cubeMinimiser hk c
+  H.measurable_stepZeta ℓ hk g Ω fun c ↦ hS.measurable_cubeMinimiser hk c
 
 /-- **The hypotheses of `thm:minimiser` hold on the supports of the sequences of the labels**, at
 the numbers of the tests (`IsMinimalOrbit.minimiserHyp`): the sequences of the labels fit `K`

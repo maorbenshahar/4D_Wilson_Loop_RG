@@ -235,13 +235,13 @@ theorem regionTest_mem_Icc (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size))
   · simp
   · exact CubeTestParams.testProduct_mem_Icc ..
 
-/-- The test function of a set of sites is a Borel function of the field, for `κ_s > 0`. -/
-theorem measurable_regionTest (hκ : 0 < H.κs) (j : ℕ) (hj : j ≤ C.k)
+/-- The test function of a set of sites is a Borel function of the field. -/
+theorem measurable_regionTest (j : ℕ) (hj : j ≤ C.k)
     (X : Finset (Site C.size)) : Measurable (H.regionTest j hj X) := by
   unfold regionTest
   split_ifs
   · exact measurable_const
-  · exact CubeTestParams.measurable_testProduct _ _ _ hκ _ _
+  · exact CubeTestParams.measurable_testProduct _ _ _ _ _
 
 /-- **The test function `χ_j(X)` is gauge invariant**: `χ_j(X)(V_j^u) = χ_j(X)(V_j)` for every
 gauge transformation `u` of `T^{(j)}`, each plaquette test being so (`cubeTest_gauge`).  This is
@@ -282,10 +282,9 @@ theorem labelTest_mem_Icc {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n
     H.labelTest ℓ V ∈ Set.Icc (0 : ℝ) 1 :=
   H.regionTest_mem_Icc ..
 
-/-- The test function of a label is a Borel function of the field, for `κ_s > 0`. -/
-theorem measurable_labelTest (hκ : 0 < H.κs) {n : ℕ} (ℓ : Label C n) :
-    Measurable (H.labelTest ℓ) :=
-  H.measurable_regionTest hκ ..
+/-- The test function of a label is a Borel function of the field. -/
+theorem measurable_labelTest {n : ℕ} (ℓ : Label C n) : Measurable (H.labelTest ℓ) :=
+  H.measurable_regionTest ..
 
 /-- **The test function `χ_n(Ω_n)` of a label is gauge invariant**: `χ_n(Ω_n)(V_n^u) =
 χ_n(Ω_n)(V_n)` for every gauge transformation `u` of `T^{(n)}` (`regionTest_gauge`), every factor
