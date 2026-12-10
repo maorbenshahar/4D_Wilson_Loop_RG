@@ -479,9 +479,10 @@ variable {P 𝔱 n hn Z Λ s} {V : GField G (C.cellNum n)} {εp εb α : ℝ}
 critical orbit has exactly one element equal to `1` on `G_r`, by the remark after
 `def:box-background` (`HasFreeCriticalOrbit.hasBoxBackground_of_eq_box`).
 
-The hypotheses `hℓ`, `hbox` (the points of `Λ` form a box shorter than the torus) are not yet
-derived for the box `Λ_X` of the 𝐑-operation, from `IsFreeDataRegion` or from `IsSmallOld` and
-`InShortBox`: that link is a follow-up. -/
+For a pair of regions of `prop:free-data` the hypotheses `hℓ`, `hbox` (the points of `Λ` form a
+box shorter than the torus) hold, and `BoxBackgroundProperty.hasBoxBackground_of_isFreeDataRegion`
+(`Core/TreatedBoxRegion.lean`) gives the conclusion for every isometry `r`; at the box `Λ_X` of
+the 𝐑-operation the pair is one by `Label.IsSmallOld.isFreeDataRegion`. -/
 theorem BoxBackgroundProperty.hasBoxBackground
     (H : P.BoxBackgroundProperty 𝔱 n hn Z Λ s V εp εb α) {x₀ : Site (C.cellNum n)}
     {ℓv : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < C.cellNum n)
