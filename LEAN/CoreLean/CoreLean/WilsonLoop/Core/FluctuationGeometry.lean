@@ -25,6 +25,8 @@ supplies their cubes.
   bonds in `k` cubes, `eq:domain-sum`, and the two with the nonnegative sizes.
 * `FluctuationGeometry.markedUnion`, `.baseUnion`, `.outerBonds`, `.pairUnion`: `D^#(𝔊')`,
   `Y₀(𝐃)`, the bonds of `S` with an end outside `Y₀(𝐃)`, and `Z₀(𝐃, P)`.
+* `FluctuationGeometry.pairsOf`, `.pairSum`: the pairs `(𝐃, P)` with `Z₀(𝐃, P) = Z₀`, and the sum
+  of a family indexed by the pairs over them.
 * `CoreLean.WilsonLoop.CubeGrid.activityCentre`: `Z'₀`, the smallest union of cubes of
   `π_{n+1}` which contains `Z₀^{∼3}` (`Z₀^{∼3}` itself is `Cubes.enlargeIter 3 Z₀`).
 * `FluctuationGeometry.comapMarks`, `FluctuationGeometry.restrictMarks`: the geometry with the
@@ -288,6 +290,42 @@ theorem subset_bondsIn_pairUnion (𝒟 : Finset ι) (P : Finset T) :
   fun _ hb ↦ mem_bondsIn.2 (endCubes_subset_pairUnion hb)
 
 end Fintype
+
+section Pairs
+
+variable [Fintype T] [DecidableEq T] [Fintype ι]
+
+variable (K) in
+/-- **The pairs `(𝐃, P)` of a union `Z₀`** (Core, `def:fluctuation-activities`(ii)): the sets `𝐃`
+of domains and `P` of bonds with an end outside `Y₀(𝐃)` with `Z₀(𝐃, P) = Z₀`. -/
+def pairsOf (Z₀ : Finset Q) : Finset (Finset ι × Finset T) :=
+  {p | p.2 ⊆ K.outerBonds p.1 ∧ K.pairUnion p.1 p.2 = Z₀}
+
+@[simp]
+theorem mem_pairsOf {Z₀ : Finset Q} {p : Finset ι × Finset T} :
+    p ∈ K.pairsOf Z₀ ↔ p.2 ⊆ K.outerBonds p.1 ∧ K.pairUnion p.1 p.2 = Z₀ := by
+  simp [pairsOf]
+
+variable (K) in
+/-- **The sum over the pairs of a union** (Core, the proof of `lem:activity-term` and
+`lem:activity-sum`(ii),(iii)): `Σ_{Z₀(𝐃, P) = Z₀} f_{𝐃,P}` for a family `f` indexed by the pairs.
+The function `f(Z₀; ·)` is the sum of its terms `f_{𝐃,P}` in this way, and the Core forms `𝖧_𝔠(Z)`
+and `H̃(Z)` of `lem:activity-sum` from the families `f_{𝐃,P,𝔠}` and `f̃_{𝐃,P}` as `𝖧(Z)` is formed
+from `f(Z₀; ·)`. -/
+def pairSum {M : Type*} [AddCommMonoid M] (f : Finset ι → Finset T → M) (Z₀ : Finset Q) : M :=
+  ∑ p ∈ K.pairsOf Z₀, f p.1 p.2
+
+theorem pairSum_def {M : Type*} [AddCommMonoid M] (f : Finset ι → Finset T → M) (Z₀ : Finset Q) :
+    K.pairSum f Z₀ = ∑ p ∈ K.pairsOf Z₀, f p.1 p.2 :=
+  rfl
+
+@[simp]
+theorem pairSum_apply {α M : Type*} [AddCommMonoid M] (f : Finset ι → Finset T → α → M)
+    (Z₀ : Finset Q) (s : α) :
+    K.pairSum f Z₀ s = K.pairSum (fun 𝒟 B ↦ f 𝒟 B s) Z₀ :=
+  Finset.sum_apply _ _ _
+
+end Pairs
 
 end Unions
 
