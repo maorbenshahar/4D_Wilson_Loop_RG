@@ -372,6 +372,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.PiDependsOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear
@@ -393,6 +394,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
+import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
