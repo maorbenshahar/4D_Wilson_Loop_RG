@@ -355,6 +355,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSpace.ContinuousOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
@@ -366,6 +367,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
