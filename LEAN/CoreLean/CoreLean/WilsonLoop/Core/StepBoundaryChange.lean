@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
+import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
 import CoreLean.WilsonLoop.Core.StepIdentity
 
 /-!
@@ -45,6 +46,10 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   `eq:step-field` is `V^{(n)}_W`.
 * `HistoryTests.stepField_isStepField`: the field `eq:step-field` has the properties of
   `HistoryTests.IsStepField` at the reference field of the fibre.
+* `HistoryTests.StepIdentitySetting.changeIntegral_setFail`,
+  `StepIdentitySetting.regionChangeIntegral_setFail`: the right side of
+  `eq:boundary-change-identity` and the integral of a region `Λ` (`Core/BoundaryChangeRegion.lean`)
+  at the step of a choice read its failing bonds only through `Λ_{n+1}`.
 * `HistoryTests.StepIdentitySetting.boundaryChangeParams`,
   `StepIdentitySetting.hyp_toBoundaryChangeStep`: the hypotheses of `prop:boundary-change` on the
   parameters in the setting, and at the step of a term and the reference field of its fibre.
@@ -410,7 +415,67 @@ theorem toBoundaryChangeStep_innerCubes :
     (T.toBoundaryChangeStep σ Vn).innerCubes = ℓ.stepInnerCubes σ :=
   rfl
 
+@[simp]
+theorem toBoundaryChangeStep_preDomain :
+    (T.toBoundaryChangeStep σ Vn).preDomain =
+      H.stepPreDomain T.minimiserSetting.boundaryParams ℓ σ T.hLR (T.W σ.region).sites T.V Vn
+        T.g :=
+  rfl
+
+@[simp]
+theorem toBoundaryChangeStep_change :
+    (T.toBoundaryChangeStep σ Vn).change =
+      H.stepChange T.minimiserSetting.boundaryParams ℓ σ T.hLR (T.W σ.region).sites T.V Vn T.g :=
+  rfl
+
+@[simp]
+theorem toBoundaryChangeStep_localisedField :
+    (T.toBoundaryChangeStep σ Vn).localisedField =
+      H.stepLocalisedField T.minimiserSetting.boundaryParams ℓ σ T.hLR (T.W σ.region).sites T.V
+        Vn :=
+  rfl
+
+@[simp]
+theorem toBoundaryChangeStep_referenceField (c : (C.s (n + 1) hk).Idx) :
+    (T.toBoundaryChangeStep σ Vn).referenceField c = H.stepReferenceField n hk c Vn :=
+  rfl
+
 end toBoundaryChangeStep
+
+/-! ### The integrals of the step at choices with the same `Λ_{n+1}` -/
+
+section setFail
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+variable {σ : ℓ.StepChoice hk} {F : Finset (Fin 4 × Site (C.cellNum n))}
+  (h : (σ.setFail F).newΛ = σ.newΛ) (Vn : GField G (C.cellNum n))
+include h
+
+/-- **The right side of `eq:boundary-change-identity` at choices with the same `Λ_{n+1}`**
+(`stepChange_setFail`, `stepPreDomain_setFail`, `stepLocalisedField_setFail`). -/
+theorem changeIntegral_setFail (t : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Φ : (ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) → E) :
+    (T.toBoundaryChangeStep (σ.setFail F) Vn).changeIntegral t X R Φ =
+      (T.toBoundaryChangeStep σ Vn).changeIntegral t X R Φ := by
+  dsimp only [BoundaryChangeStep.changeIntegral, toBoundaryChangeStep_preDomain,
+    toBoundaryChangeStep_change, toBoundaryChangeStep_localisedField]
+  rw [stepPreDomain_setFail h, stepChange_setFail h, stepLocalisedField_setFail h]
+  rfl
+
+/-- **The integral of a region at choices with the same `Λ_{n+1}`**: the term of
+`(Ω_{n+1}, 𝖱, Λ)` does not depend on the failing bonds of the choice which gives `Λ`. -/
+theorem regionChangeIntegral_setFail (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx)
+    (Φ : (ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) → E) :
+    (T.toBoundaryChangeStep (σ.setFail F) Vn).regionChangeIntegral t t' X R Λ Φ =
+      (T.toBoundaryChangeStep σ Vn).regionChangeIntegral t t' X R Λ Φ := by
+  dsimp only [BoundaryChangeStep.regionChangeIntegral, toBoundaryChangeStep_preDomain,
+    toBoundaryChangeStep_change, toBoundaryChangeStep_localisedField]
+  rw [stepPreDomain_setFail h, stepChange_setFail h, stepLocalisedField_setFail h]
+  rfl
+
+end setFail
 
 /-- The fluctuations of the domain of the integral over `A` have `‖g_n A‖_∞ ≤ (π/2) C₁₂ ε_n` on
 the star bonds of the coordinates. -/
