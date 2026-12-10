@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 import CoreLean.WilsonLoop.Core.UnitAverageContinuity
+import CoreLean.WilsonLoop.Core.RealNearTrivial
 
 /-!
 # The coordinates of the fluctuation are a chart adapted to the averages
@@ -45,9 +46,10 @@ averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoo
 * `CoreLean.WilsonLoop.kappaBlock_averageChartDeriv`, `det_kappaBlock_averageChartDeriv`: the
   block `∂_κ M(z)` of `averageChartDeriv z` on the central bonds is the direct sum of the real
   linear maps `L q_c` of `𝔤` formed at `z` (`unitQcLie`), and `det ∂_κ M(z) = ∏_c det(L q_c)`.
-* `CoreLean.WilsonLoop.IsCoordinateSetting.isRealUnitAverage_glue_fluctCoord`,
-  `isRealUnitAverage_glue_fluctCoord`: at `Ψ(V, B̃)` the maps `L q_c` are invertible and real
-  (`lem:unit-average-bond`(i), (iv)).
+* `CoreLean.WilsonLoop.IsCoordinateSetting.isRealNearTrivial_glue_fluctCoord`: `Ψ(V, B̃)`
+  satisfies the hypothesis of `lem:unit-average-bond` with a real form on `𝖼'`;
+  `IsCoordinateSetting.isRealUnitAverage_glue_fluctCoord`, `isRealUnitAverage_glue_fluctCoord`: at
+  `Ψ(V, B̃)` the maps `L q_c` are invertible and real (`lem:unit-average-bond`(i), (iv)).
 * `CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv_ne_zero`: `∂_κ M` is invertible on the
   image of `Ψ` (the step "`det(q + P) > 0`" of the proof of `thm:fluctuation-coordinates`(iii)).
 * `CoreLean.WilsonLoop.isAdaptedChart_fluctCoord`: `Ψ` is a chart adapted to `M`.
@@ -446,30 +448,32 @@ theorem continuousOn_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
     (hV.continuousOn.prodMap continuousOn_id) hV.mapsTo_fluctChartDomain
 
 omit [CompactSpace G.carrier] in
-/-- **The average at `Ψ(V, B̃)` is real and invertible on `𝖼'`** (Core, the proof of
-`thm:fluctuation-coordinates`(iii), `lem:unit-average-bond`(i), (iv)): at a reference field `V`
-which is a gauge field forming a setting of the coordinates with the fixed field `F`, and for
-`‖B̃‖_∞ ≤ a_8`, the maps `L q_c` formed at `Ψ(V, B̃)` completed by `F` are invertible and real at
-the bonds of `𝖼'`.  On the bonds of `B^1(c)` this configuration is `e^{iB'}V`
-(`toConfig_glue_apply_eq_moveC`), with `‖B'‖_∞ ≤ a_7`, which satisfies the hypothesis of
-`lem:unit-average-bond` with the gauge of `V` and the radius
-`(3/2)(a_7 + r_0²/(32 L³)) ≤ r_0²/(16 L³)` (`IsNearTrivialWith.move`); its form has values
-in `𝔤`, the configuration being a gauge field.  Applying `lem:unit-average-bond` at
-`e^{iB'}V` is ours (the charts centred at `Ψ(V, B̃)`, ledger #294): the Core's proof of
-(iii) does not, but the remark before `lem:unit-average-bond` says that its statements need of
-the configuration only that it is, after a gauge transformation, a small complex field. -/
-theorem IsCoordinateSetting.isRealUnitAverage_glue_fluctCoord (hr : G.IsLogRadius r) (hL : Odd L)
-    (hm : 2 ≤ m) {V : GField G (L * m)} (hS : IsCoordinateSetting G r S F.toConfig V.toConfig)
+/-- **`Ψ(V, B̃)` satisfies the hypothesis of `lem:unit-average-bond` with a real form on `𝖼'`**
+(Core, the proof of `thm:fluctuation-coordinates`(iii)): at a reference field `V` which is a gauge
+field forming a setting of the coordinates with the fixed field `F`, and for `‖B̃‖_∞ ≤ a_8`, at
+every bond `c` of `𝖼'` the configuration `Ψ(V, B̃)` completed by `F` satisfies the hypothesis of
+`lem:unit-average-bond` with the radius `r_0²/(16 L³)`, twice the Core's (ledger #294), and a
+form with values in `𝔤` (`IsRealNearTrivial`).  On the bonds of `B^1(c)` this configuration is
+`e^{iB'}V` (`toConfig_glue_apply_eq_moveC`), with `‖B'‖_∞ ≤ a_7`, which satisfies the hypothesis
+with the gauge of `V` and the radius `(3/2)(a_7 + r_0²/(32 L³)) ≤ r_0²/(16 L³)`
+(`IsNearTrivialWith.move`); its form has values in `𝔤`, the configuration being a gauge field.
+Applying `lem:unit-average-bond` at `e^{iB'}V` is ours (the charts centred at `Ψ(V, B̃)`, ledger
+#294): the Core's proof of (iii) does not, but the remark before `lem:unit-average-bond` says that
+its statements need of the configuration only that it is, after a gauge transformation, a small
+complex field. -/
+theorem IsCoordinateSetting.isRealNearTrivial_glue_fluctCoord (hr : G.IsLogRadius r)
+    (hL : Odd L) (hm : 2 ≤ m) {V : GField G (L * m)}
+    (hS : IsCoordinateSetting G r S F.toConfig V.toConfig)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
     {B : S.starBonds → LieSpace hG} (hB : ‖lieForm hG S.starBonds B‖ ≤ a₈) :
-    IsRealUnitAverage G r L (GField.glue S.fine (fluctCoord hG r L S V B) F).toConfig
-      S.coarse := by
+    ∀ c ∈ S.coarse, IsRealNearTrivial L G
+      (GField.glue S.fine (fluctCoord hG r L S V B) F).toConfig c (2 * unitNearRadius r L) := by
   have hX := hS.norm_lieForm_linearisedField_le hr hL hm ha₈' hB
   have h3 := three_mul_unitFixedRadius_le_unitNearRadius (r := r) hL.pos
   have h32 := unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos
   have h1 := unitRadius_le_one (r := r) hL.pos
   have h64 := unitNearRadius_le_div_64 hr.pos hL.pos
-  refine .of_isNearTrivialWith hG hr hL hm le_rfl fun c hc ↦ ?_
+  intro c hc
   obtain ⟨u, A, h⟩ := hS.near c hc
   have hXc := (blockNorm_le_norm c _).trans hX
   have h' := h.move (B := lieForm hG S.fine
@@ -479,6 +483,21 @@ theorem IsCoordinateSetting.isRealUnitAverage_glue_fluctCoord (hr : G.IsLogRadiu
     (show 3 / 2 * (_ + unitNearRadius r L) ≤ 2 * unitNearRadius r L by linarith)
   exact ⟨u, _, h'', h''.valuedIn_lie hr (by linarith [hr.pos]) fun σ w _ _ ↦
     (GField.glue S.fine (fluctCoord hG r L S V B) F σ w).2⟩
+
+omit [CompactSpace G.carrier] in
+/-- **The average at `Ψ(V, B̃)` is real and invertible on `𝖼'`** (Core, the proof of
+`thm:fluctuation-coordinates`(iii), `lem:unit-average-bond`(i), (iv)): at a reference field `V`
+which is a gauge field forming a setting of the coordinates with the fixed field `F`, and for
+`‖B̃‖_∞ ≤ a_8`, the maps `L q_c` formed at `Ψ(V, B̃)` completed by `F` are invertible and real at
+the bonds of `𝖼'` (`IsCoordinateSetting.isRealNearTrivial_glue_fluctCoord`). -/
+theorem IsCoordinateSetting.isRealUnitAverage_glue_fluctCoord (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) {V : GField G (L * m)} (hS : IsCoordinateSetting G r S F.toConfig V.toConfig)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
+    {B : S.starBonds → LieSpace hG} (hB : ‖lieForm hG S.starBonds B‖ ≤ a₈) :
+    IsRealUnitAverage G r L (GField.glue S.fine (fluctCoord hG r L S V B) F).toConfig
+      S.coarse :=
+  .of_isRealNearTrivial hG hr hL hm le_rfl
+    (hS.isRealNearTrivial_glue_fluctCoord hr hL hm ha₈' hB)
 
 /-- **The average at `Ψ(W, B̃)` is real and invertible on `𝖼'`** (Core, the proof of
 `thm:fluctuation-coordinates`(iii), `lem:unit-average-bond`(i), (iv)): for `W ∈ 𝒲` and
