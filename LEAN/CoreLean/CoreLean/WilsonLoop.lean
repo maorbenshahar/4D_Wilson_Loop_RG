@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Core.ActivityMarks
 import CoreLean.WilsonLoop.Core.ActivityPairUnion
 import CoreLean.WilsonLoop.Core.ActivitySum
 import CoreLean.WilsonLoop.Core.ActivitySumConstants
+import CoreLean.WilsonLoop.Core.ActivitySumFactors
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 import CoreLean.WilsonLoop.Core.ActivityTerm
 import CoreLean.WilsonLoop.Core.ActivityVanishing
