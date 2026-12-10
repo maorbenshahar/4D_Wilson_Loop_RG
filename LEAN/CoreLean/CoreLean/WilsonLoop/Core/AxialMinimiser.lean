@@ -246,7 +246,7 @@ theorem IsMinimal.gauge_of_mem_detGauges [NeZero N] (hGc : IsClosed G.mats)
     (hWL : D.ContainsLayerBlocks W) {α : ℝ} {V : Data G S} {U : SupportField G W}
     (hU : IsMinimal hr D W hG α V U) {u : GaugeTransform G.carrier S.size}
     (hu : u ∈ D.detGauges G) : IsMinimal hr D W hG α V (U.gauge ⇑u) := by
-  have h := (isMinimal_gauge_iff hr D W hGc hconn hG α V U ⇑u).2 hU
+  have h := (isMinimal_gauge_iff hr D W hG α V U ⇑u).2 hU
   have hV : fieldsWithData hr D W (V.gauge ⇑u) = fieldsWithData hr D W V :=
     fieldsWithData_gauge_of_mem_detGauges hr hRM hWL V hu
   rwa [IsMinimal, constraintSet, hV] at h
@@ -265,7 +265,7 @@ theorem exists_isMinimal_isAxialGaugeOn [NeZero N] (hGc : IsClosed G.mats)
       D.IsAxialGaugeOn W 𝔱 hr V U := by
   obtain ⟨U, hUr, hmin, -⟩ := H.criticalOrbit V ε₁ hε₁₀ hε₁ hV
   obtain ⟨u, hu, hax⟩ := hW.exists_isAxialGaugeOn_gauge (𝔱 := 𝔱) (hr := hr) V U
-  exact ⟨U.gauge ⇑u, gauge_mem_regularFields hGc hconn hUr u,
+  exact ⟨U.gauge ⇑u, gauge_mem_regularFields hUr u,
     hmin.gauge_of_mem_detGauges hGc hconn hRM hWL hu, hax⟩
 
 /-- **The minimiser is minimal and in the axial gauge** for data regular with the constant

@@ -109,7 +109,7 @@ theorem axialMinimiser_gauge [NeZero N] (hGc : IsClosed G.mats)
     ha₁ hV
   refine (eq_axialMinimiser hGc hconn hRM hWL hW H ha₁
     ((isRegularData_gauge_iff hr D W V u a₁v).2 hV)
-    ((isMinimal_gauge_iff hr D W hGc hconn hG a₀v V _ u).2 hmin) ?_).symm
+    ((isMinimal_gauge_iff hr D W hG a₀v V _ u).2 hmin) ?_).symm
   rw [DomainSeq.IsAxialGaugeOn, Data.background_gauge, SupportField.extend_gauge]
   exact hu _ hax
 

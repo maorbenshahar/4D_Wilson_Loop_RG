@@ -88,6 +88,8 @@ data `V` of the label have a history is defined by induction on the formation:
 * **Measurability.**  The set of the data with a history is analytic, and is not shown to be
   Borel; a term of a density carries a Borel subset of it (see the implementation note "The
   history set of a term" of `Core/Density.lean`).
+* **The group.**  The statements do not assume the group connected; the Core's group is compact
+  and connected (`sec:group`).
 -/
 
 open Finset
@@ -247,13 +249,11 @@ theorem measurable_regionTest (hκ : 0 < H.κs) (j : ℕ) (hj : j ≤ C.k)
 gauge transformation `u` of `T^{(j)}`, each plaquette test being so (`cubeTest_gauge`).  This is
 the invariance of the test functions under the group `𝒰` of the gauge fixing in the proof of
 `thm:step-identity`; it holds for all `u`, and it needs no uniqueness of the minimiser of
-`thm:minimiser` (the test is the supremum over all minimisers).  The group is connected, as in
-the Core (`sec:group`). -/
-theorem regionTest_gauge [NeZero N]
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (j : ℕ) (hj : j ≤ C.k)
-    (X : Finset (Site C.size)) (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
+`thm:minimiser` (the test is the supremum over all minimisers). -/
+theorem regionTest_gauge (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
     H.regionTest j hj X (V.gauge u) = H.regionTest j hj X V := by
-  simp only [regionTest, H.cubeTest.testProduct_gauge hconn]
+  simp only [regionTest, H.cubeTest.testProduct_gauge]
 
 /-- **The test function `χ_n(Ω_n)` of a label** at a gauge field `V_n` of `T^{(n)}` (Core,
 `eq:density`, `def:soft-test`): the product over the cubes `□` of `𝗌_n` in `Ω_n` of
@@ -284,11 +284,9 @@ theorem measurable_labelTest (hκ : 0 < H.κs) {n : ℕ} (ℓ : Label C n) :
 χ_n(Ω_n)(V_n)` for every gauge transformation `u` of `T^{(n)}` (`regionTest_gauge`).  The
 product runs over all the cubes of `𝗌_n` in `Ω_n`, those of the relic regions included; this does
 not affect the invariance, every factor being invariant. -/
-theorem labelTest_gauge [NeZero N]
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {n : ℕ} (ℓ : Label C n)
-    (V : GField G (C.cellNum n)) (u : Site (C.cellNum n) → G.carrier) :
-    H.labelTest ℓ (V.gauge u) = H.labelTest ℓ V :=
-  H.regionTest_gauge hconn ..
+theorem labelTest_gauge {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n))
+    (u : Site (C.cellNum n) → G.carrier) : H.labelTest ℓ (V.gauge u) = H.labelTest ℓ V :=
+  H.regionTest_gauge ..
 
 /-- **The plaquette tests of a step** (Core, `def:step-regions`(i)): the product over the cubes
 `□'` of `𝗌_{n+1}` in `X` of `χ̄(f_{□'}(V_{n+1}) / ε_{n+1})` at the average `V_{n+1} = M(V_n)`. -/
@@ -303,11 +301,10 @@ its average `M(V_n)`, which are invariant under every gauge transformation of `T
 step (Core, the proof of `thm:step-identity`: "`f(M(V_n))` and the factors just inserted are
 invariant").  The deviation tests are not invariant (the same proof: they "compare `V_n` with
 fields that do not change under these transformations"). -/
-theorem plaquetteTestProduct_gauge [NeZero N]
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (n : ℕ) (hk : n < C.k)
-    (X : Finset (Site C.size)) (V : GField G (C.cellNum n)) (u : Site (C.cellNum n) → G.carrier) :
+theorem plaquetteTestProduct_gauge (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum n)) (u : Site (C.cellNum n) → G.carrier) :
     H.plaquetteTestProduct n hk X (V.gauge u) = H.plaquetteTestProduct n hk X V := by
-  simp only [plaquetteTestProduct, H.cubeTest.testProduct_stepAverage_gauge hconn]
+  simp only [plaquetteTestProduct, H.cubeTest.testProduct_stepAverage_gauge]
 
 /-- The deviation test `f'_{□'}(V_n)` of a cube `□'` of `𝗌_{n+1}` (`eq:deviation-test`). -/
 def deviation (n : ℕ) (hk : n < C.k) (c : (C.s (n + 1) hk).Idx) (V : GField G (C.cellNum n)) :

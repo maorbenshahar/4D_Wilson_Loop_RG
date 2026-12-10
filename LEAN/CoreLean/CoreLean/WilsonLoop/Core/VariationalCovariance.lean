@@ -41,21 +41,23 @@ problem of a cube.
   (`CubeGrid.blockConst`; the covariance of the straight extension is
   `CoreLean.WilsonLoop.straightExt_gauge` in `Core/StraightAverages.lean`).
 * `CoreLean.WilsonLoop.cubeTest_gauge`: **the plaquette test is gauge invariant**,
-  `f_□(V_j^u) = f_□(V_j)` for every gauge transformation `u` of `T^{(j)}`, for a connected group
-  (the hypothesis of `CoreLean.WilsonLoop.gauge_mem_regularFields`, the remark after
-  `def:regular-fields`); `CoreLean.WilsonLoop.cubeTestProduct_gauge`,
+  `f_□(V_j^u) = f_□(V_j)` for every gauge transformation `u` of `T^{(j)}`;
+  `CoreLean.WilsonLoop.cubeTestProduct_gauge`,
   `CoreLean.WilsonLoop.CubeTestParams.test_gauge`, `.testProduct_gauge`: so are the test
   functions `χ_j(X)`, and `CoreLean.WilsonLoop.CubeTestParams.testProduct_stepAverage_gauge`:
   the tests of the average `M(V_j)` (the plaquette tests of a step).
 
 ## Implementation notes
 
-The covariance of the problem on the torus-level data of `CoreLean.WilsonLoop`
-(`Core/Variational.lean`) is to be replaced by upstream's: the abstract form is the setting
-`CoreLean.ProblemCov.Setting` (`CoreLean/ProblemCovariance.lean`), to be instantiated with the
-gauge action, and its instance on upstream's retained layer is
-`CoreLean.RetainedVariational.retained_problem_covariance`; the replacement waits for the bridge
-of the problem to that layer.
+* **The group.**  The statements do not assume the group connected; the Core's group is compact
+  and connected (`sec:group`).  The regular fields are invariant under every gauge transformation
+  with values in `G`, for every gauge group (`CoreLean.WilsonLoop.gauge_mem_regularFields`).
+* **Upstream's covariance.**  The covariance of the problem on the torus-level data of
+  `CoreLean.WilsonLoop` (`Core/Variational.lean`) is to be replaced by upstream's: the abstract
+  form is the setting `CoreLean.ProblemCov.Setting` (`CoreLean/ProblemCovariance.lean`), to be
+  instantiated with the gauge action, and its instance on upstream's retained layer is
+  `CoreLean.RetainedVariational.retained_problem_covariance`; the replacement waits for the
+  bridge of the problem to that layer.
 
 ## References
 
@@ -266,29 +268,26 @@ def _root_.CoreLean.WilsonLoop.SupportField.gaugeEquiv (u : Site S.size → G.ca
 
 omit [CompactSpace G.carrier] in
 /-- The regular fields `𝔘_W(α)` are gauge invariant, in both directions. -/
-theorem gauge_mem_regularFields_iff [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hG : G.LieInput) (α : ℝ) (U : SupportField G W)
+theorem gauge_mem_regularFields_iff (hG : G.LieInput) (α : ℝ) (U : SupportField G W)
     (u : Site S.size → G.carrier) :
     U.gauge u ∈ regularFields D W hG α ↔ U ∈ regularFields D W hG α := by
-  refine ⟨fun h ↦ ?_, fun h ↦ gauge_mem_regularFields hGc hconn h u⟩
-  have := gauge_mem_regularFields hGc hconn h u⁻¹
+  refine ⟨fun h ↦ ?_, fun h ↦ gauge_mem_regularFields h u⟩
+  have := gauge_mem_regularFields h u⁻¹
   rwa [SupportField.gauge_gauge, inv_mul_cancel, SupportField.gauge_one] at this
 
 /-- **`lem:problem-covariance`**: `U ↦ U^u` maps `𝔘_W(α) ∩ 𝔙_W(V)` onto `𝔘_W(α) ∩ 𝔙_W(V^u)`. -/
-theorem gauge_mem_constraintSet_iff [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hG : G.LieInput) (α : ℝ) (V : Data G S)
+theorem gauge_mem_constraintSet_iff (hG : G.LieInput) (α : ℝ) (V : Data G S)
     (U : SupportField G W) (u : Site S.size → G.carrier) :
     U.gauge u ∈ constraintSet hr D W hG α (V.gauge u) ↔ U ∈ constraintSet hr D W hG α V :=
-  and_congr (gauge_mem_regularFields_iff D W hGc hconn hG α U u)
+  and_congr (gauge_mem_regularFields_iff D W hG α U u)
     (gauge_mem_fieldsWithData_iff hr D W V U u)
 
 /-- **`lem:problem-covariance`**: `U` is minimal for the data `V` if and only if `U^u` is minimal
 for the data `V^u`. -/
-theorem isMinimal_gauge_iff [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hG : G.LieInput) (ε₀ : ℝ) (V : Data G S)
+theorem isMinimal_gauge_iff (hG : G.LieInput) (ε₀ : ℝ) (V : Data G S)
     (U : SupportField G W) (u : Site S.size → G.carrier) :
     IsMinimal hr D W hG ε₀ (V.gauge u) (U.gauge u) ↔ IsMinimal hr D W hG ε₀ V U := by
-  have hC := gauge_mem_constraintSet_iff hr D W hGc hconn hG ε₀ V
+  have hC := gauge_mem_constraintSet_iff hr D W hG ε₀ V
   unfold IsMinimal
   rw [hC, isMinOn_iff, isMinOn_iff, SupportField.action_gauge]
   refine and_congr_right fun _ ↦ ⟨fun h U' hU' ↦ ?_, fun h U' hU' ↦ ?_⟩
@@ -339,14 +338,13 @@ theorem isRegularCubeData_gauge_iff (V : GField G (C.cellNum j))
 
 /-- **`lem:problem-covariance` for the problem of a cube**: `(V_j, U) ↦ (V_j^u, U^{ũ})` maps the
 graph of the problem onto itself. -/
-theorem mk_gauge_mem_cubeGraph_iff [NeZero N] (hconn : IsConnected (G.carrier : Set GLN))
-    (α : ℝ) (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier)
-    (U : SupportField G (cubeSupport C j hj c 4)) :
+theorem mk_gauge_mem_cubeGraph_iff (α : ℝ) (V : GField G (C.cellNum j))
+    (u : Site (C.cellNum j) → G.carrier) (U : SupportField G (cubeSupport C j hj c 4)) :
     (V.gauge u, U.gauge ((C.cells j hj).blockConst u)) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α ↔
       (V, U) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α := by
   simp only [cubeGraph, cubeConstraintSet, Set.mem_ofPred_eq, Set.mem_inter_iff]
   rw [cubeData_gauge,
-    gauge_mem_constraintSet_iff hr _ _ G.isClosed_mats hconn hG, gauge_mem_avgDomainOn_iff hr]
+    gauge_mem_constraintSet_iff hr _ _ hG, gauge_mem_avgDomainOn_iff hr]
 
 /-- **The plaquette test is gauge invariant**: `f_□(V_j^u) = f_□(V_j)` for every gauge
 transformation `u` of `T^{(j)}` (Core, `def:cube-minimiser`(ii) with `lem:problem-covariance`;
@@ -356,11 +354,8 @@ of the transformations in the blocks).  The data of the cube are transformed by 
 (`mk_gauge_mem_cubeGraph_iff`) and preserves the action and `φ` (`cubeTestValue_gauge`).  The
 Core also uses the uniqueness of the minimiser of `thm:minimiser` up to `𝒢_𝐁`; the test here is
 the supremum of `φ` over all the minimisers, and the covariance of the problem suffices
-(`SetRel.fiberArgminSupOrTop_eq_of_equiv`).  The group is connected, as in the Core
-(`sec:group`); the hypothesis enters only through the invariance of the regular fields
-(`gauge_mem_regularFields`). -/
-theorem cubeTest_gauge [NeZero N] (hconn : IsConnected (G.carrier : Set GLN))
-    (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
+(`SetRel.fiberArgminSupOrTop_eq_of_equiv`). -/
+theorem cubeTest_gauge (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
     cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v (V.gauge u) =
       cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V := by
   have hiff := isRegularCubeData_gauge_iff C hr eMc M₁ heMc j hj c a₁v V u
@@ -368,52 +363,48 @@ theorem cubeTest_gauge [NeZero N] (hconn : IsConnected (G.carrier : Set GLN))
   · rw [cubeTest_of_isRegularCubeData h, cubeTest_of_isRegularCubeData (hiff.2 h)]
     exact SetRel.fiberArgminSupOrTop_eq_of_equiv
       (SupportField.gaugeEquiv _ ((C.cells j hj).blockConst u))
-      (mk_gauge_mem_cubeGraph_iff C hr eMc M₁ heMc j hj c hG hconn a₀v V u)
+      (mk_gauge_mem_cubeGraph_iff C hr eMc M₁ heMc j hj c hG a₀v V u)
       (fun U ↦ by simp only [SupportField.gaugeEquiv, Equiv.coe_fn_mk, SupportField.action_gauge])
       (fun U ↦ cubeTestValue_gauge C j hj c U _)
   · rw [cubeTest_of_not_isRegularCubeData h, cubeTest_of_not_isRegularCubeData (mt hiff.1 h)]
 
 /-- **The test function `χ_j(X)` is gauge invariant**: `χ_j(X)(V_j^u) = χ_j(X)(V_j)` for every
 gauge transformation `u` of `T^{(j)}`, each of its factors being so (`cubeTest_gauge`). -/
-theorem cubeTestProduct_gauge [NeZero N] (hconn : IsConnected (G.carrier : Set GLN)) (κ : ℝ)
-    (t : ℝ≥0∞) (X : Finset (Site C.size)) (V : GField G (C.cellNum j))
-    (u : Site (C.cellNum j) → G.carrier) :
+theorem cubeTestProduct_gauge (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
     cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X (V.gauge u) =
       cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X V := by
-  simp only [cubeTestProduct, cubeTest_gauge (hconn := hconn)]
+  simp only [cubeTestProduct, cubeTest_gauge]
 
 end CubeTest
 
 namespace CubeTestParams
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
-  (P : CubeTestParams C G)
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
 
 /-- **The plaquette test is gauge invariant** (`cubeTest_gauge`) at the numbers `P`. -/
-theorem test_gauge (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ) (hj : j ≤ C.k)
-    (c : (C.s j hj).Idx) (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
-    P.test j hj c (V.gauge u) = P.test j hj c V :=
-  cubeTest_gauge (hconn := hconn) ..
+theorem test_gauge (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) (V : GField G (C.cellNum j))
+    (u : Site (C.cellNum j) → G.carrier) : P.test j hj c (V.gauge u) = P.test j hj c V :=
+  cubeTest_gauge ..
 
 /-- **The test function `χ_j(X)` is gauge invariant** (`cubeTestProduct_gauge`) at the numbers
 `P`. -/
-theorem testProduct_gauge (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ) (hj : j ≤ C.k)
-    (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size)) (V : GField G (C.cellNum j))
-    (u : Site (C.cellNum j) → G.carrier) :
+theorem testProduct_gauge (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
     P.testProduct j hj κ t X (V.gauge u) = P.testProduct j hj κ t X V :=
-  cubeTestProduct_gauge (hconn := hconn) ..
+  cubeTestProduct_gauge ..
 
 /-- **The test function `χ_{j+1}(X)` at the average is gauge invariant**:
 `χ_{j+1}(X)(M(V_j^u)) = χ_{j+1}(X)(M(V_j))` for every gauge transformation `u` of `T^{(j)}`, since
 `M(V_j^u) = M(V_j)^{u ∘ L}` (`lem:average`(iii), `stepAverage_gauge_scaleSite`).  In particular
 the plaquette tests of a step are invariant under the gauge fixing of the step (Core, the proof
 of `thm:step-identity`), with no condition on `u`. -/
-theorem testProduct_stepAverage_gauge (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ)
-    (hj : j + 1 ≤ C.k) (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size)) (V : GField G (C.cellNum j))
+theorem testProduct_stepAverage_gauge (j : ℕ) (hj : j + 1 ≤ C.k) (κ : ℝ) (t : ℝ≥0∞)
+    (X : Finset (Site C.size)) (V : GField G (C.cellNum j))
     (u : Site (C.cellNum j) → G.carrier) :
     P.testProduct (j + 1) hj κ t X (stepAverage C.toScales P.hr j hj (V.gauge u)) =
       P.testProduct (j + 1) hj κ t X (stepAverage C.toScales P.hr j hj V) := by
-  rw [stepAverage_gauge_scaleSite, P.testProduct_gauge hconn]
+  rw [stepAverage_gauge_scaleSite, P.testProduct_gauge]
 
 end CubeTestParams
 

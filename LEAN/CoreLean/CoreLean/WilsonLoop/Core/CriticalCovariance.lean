@@ -140,9 +140,9 @@ theorem isCritical_gauge_iff (hr : G.IsLogRadius r) (hconn : IsConnected (G.carr
     (u : Site S.size → G.carrier) :
     IsCritical hr D W hG ε₀ (V.gauge u) (U.gauge u) ↔ IsCritical hr D W hG ε₀ V U := by
   rw [isCritical_iff, isCritical_iff,
-    gauge_mem_constraintSet_iff hr D W G.isClosed_mats hconn hG ε₀ V U u]
+    gauge_mem_constraintSet_iff hr D W hG ε₀ V U u]
   refine and_congr_right fun hCS ↦ ⟨fun hc ↦ ?_, fun hc ↦ hinv hCS.1 hc u⟩
-  have h' := hinv (gauge_mem_regularFields G.isClosed_mats hconn hCS.1 u) hc u⁻¹
+  have h' := hinv (gauge_mem_regularFields hCS.1 u) hc u⁻¹
   rwa [SupportField.gauge_gauge, inv_mul_cancel, SupportField.gauge_one] at h'
 
 /-- **The critical fields are invariant under `𝒢_𝐁`** (Core, `lem:problem-covariance`, the last

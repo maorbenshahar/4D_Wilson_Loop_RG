@@ -1,4 +1,3 @@
-import CoreLean.AverageHolo
 import CoreLean.Hessian
 import CoreLean.WilsonLoop.Lattice.CurrentLie
 import CoreLean.WilsonLoop.Lattice.GField
@@ -81,12 +80,18 @@ transformations.
 * `CoreLean.WilsonLoop.SupportField.action_gauge`, `CoreLean.WilsonLoop.SupportField.plaqSup_gauge`:
   `A_W` and the plaquette suprema are gauge invariant (`lem:action`(ii)).
 * `CoreLean.WilsonLoop.gauge_mem_regularFields`: `𝔘_W(α)` is invariant under the gauge
-  transformations, for a closed connected group (the remark after `def:regular-fields`).
+  transformations (the remark after `def:regular-fields`).
 * `CoreLean.WilsonLoop.plaqDev_extend_le_of_mem_regularFields`: the plaquettes of a field of
   `𝔘_W(α)` with corners in `W ∩ Ω_j` are at most `α (a₀/a_j)²`, of either orientation;
   `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.of_mem_regularFields`,
   `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.of_restrict_mem_regularFields_univ`: hence
   the plaquette bound of `𝔘(α)` at the orders `n ≤ k` with `Ω_n ⊆ W`.
+
+## Implementation notes
+
+* **The group.**  The statements do not assume the group connected; the Core's group is compact
+  and connected (`sec:group`).  `gauge_mem_regularFields` holds for every gauge group, compact or
+  not.
 -/
 
 open Finset
@@ -674,12 +679,12 @@ theorem one_mem_regularFields [NeZero N] (hα : 0 ≤ α) : (1 : SupportField G 
       norm_zero]
     exact div_nonneg hα (pow_pos (S.spacing_pos j) 3).le
 
-/-- `𝔘_W(α)` is invariant under the gauge transformations, for a closed connected group (the
-remark after `def:regular-fields`, from `lem:action`(ii) and `eq:current-covariance`). -/
-theorem gauge_mem_regularFields [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) {U : SupportField G W}
-    (hU : U ∈ regularFields D W hG α) (u : Site S.size → G.carrier) :
-    U.gauge u ∈ regularFields D W hG α := by
+/-- **`𝔘_W(α)` is invariant under the gauge transformations** (the remark after
+`def:regular-fields`, from `lem:action`(ii), `lem:norms`(ii) and `eq:current-covariance`).  It
+holds for every gauge group: the argument does not use the connectedness of the Core's group
+(`CoreLean.current_gauge_of_mem_carrier`). -/
+theorem gauge_mem_regularFields {U : SupportField G W} (hU : U ∈ regularFields D W hG α)
+    (u : Site S.size → G.carrier) : U.gauge u ∈ regularFields D W hG α := by
   obtain ⟨h1, h2⟩ := hU
   refine ⟨fun j hj p hp ↦ ?_, fun j hj b hb hbj ↦ ?_⟩
   · have hpW : p ∈ plaquettesIn W := plaquettesIn_mono inter_subset_left hp
@@ -687,23 +692,8 @@ theorem gauge_mem_regularFields [NeZero N] (hGc : IsClosed G.mats)
       SupportField.extend_gauge, plaqDev_gauge]
     exact h1 j hj p hp
   · rw [SupportField.current_extend_congr _ hG 1 (GField.gauge 1 u) _ hb,
-      SupportField.extend_gauge, GField.toConfig_gauge]
-    have hc : ∀ x, ((u x : G.carrier) : GLN) ∈ G.complexified := fun x ↦
-      AverageHolo.carrier_le_complexified G hGc hconn (u x).2
-    set V := (U.extend 1).toConfig
-    set w : Site S.size → GLN := fun x ↦ (u x : GLN)
-    have hcurv : curv (S.spacing 0 : ℂ) hG (V.gauge w) = AdF2 w (curv (S.spacing 0 : ℂ) hG V) := by
-      funext μ ν x
-      have e : imW (plaq (V.gauge w) μ ν x) = Ad (w x) (imW (plaq V μ ν x)) := by
-        rw [plaq_gauge, imW_conj, Ad]
-      simp only [curv, AdF2]
-      rw [e, proj_Ad hG (hc x), Ad_smul]
-    have key : current (S.spacing 0 : ℂ) hG (V.gauge w) b.1 b.2 =
-        Ad (w b.2) (current (S.spacing 0 : ℂ) hG V b.1 b.2) := by
-      unfold current
-      rw [hcurv, Ds2_gauge]
-      rfl
-    rw [key, G.opNorm_Ad (u b.2).2]
+      SupportField.extend_gauge, GField.toConfig_gauge,
+      current_gauge_of_mem_carrier _ hG _ fun x ↦ (u x).2, AdF1, G.opNorm_Ad (u b.2).2]
     exact h2 j hj b hb hbj
 
 end Regular
