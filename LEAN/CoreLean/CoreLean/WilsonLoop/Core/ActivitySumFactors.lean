@@ -315,8 +315,8 @@ theorem activity_paramTerm_eq (hl : l ∈ 𝓛) (Z : Finset G.Idx) :
     exact (hc.analyticOnNhd_factorParamTerm hS hB hZ₀' (hO _)
       (hS.isActivityFactor_cutoffFactor _ _) hl).mono hbox
   · rw [hc.paramTerm_eq_sum_pairParamTerm hS hZ₀' disjoint_compl_left (hO _) ⟨hbox hs, hl⟩,
-      ← FluctuationData.sum_pairParamTerm_eq_paramTermOfFactors]
-    rfl
+      ← FluctuationData.sum_pairParamTerm_eq_paramTermOfFactors, FluctuationGeometry.pairsOf,
+      FluctuationGeometry.pairs, filter_filter]
 
 /-- **`lem:activity-sum`(i), the holomorphy** (Core): in the setting of `lem:activity-term`, the
 activity `𝖧(Z)` of `def:fluctuation-activities`(v) is holomorphic in `λ ∈ 𝓛`. -/
