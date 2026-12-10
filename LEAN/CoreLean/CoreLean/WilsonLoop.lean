@@ -233,6 +233,7 @@ import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.Core.StepJacobianBound
 import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.Core.StepMeanTransports
+import CoreLean.WilsonLoop.Core.StepOuterFactors
 import CoreLean.WilsonLoop.Core.StepPoint
 import CoreLean.WilsonLoop.Core.StepPointNeBot
 import CoreLean.WilsonLoop.Core.StepReferenceFamily
@@ -329,6 +330,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
