@@ -730,12 +730,20 @@ theorem ae_boxMean_apply_univ [NeZero N] {α : Type*} [MeasurableSpace α] {μ :
     ∀ᵐ x ∂μ, ℓ.boxMean P X 𝔫 s (f x) Set.univ = 1 :=
   hN.mono fun _ hx ↦ (isProbabilityMeasure_boxMean hx).measure_univ
 
+/-- **The kernel `ν_X` is a probability measure** at an outer field where `𝒩^r_X ≠ 0` for all `r`
+(Core, `lem:r-normalisation`(i)), under `IsBoxMeanMeasurable`. -/
+theorem boxMeanKernel_apply_univ [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
+    {V : GField G (C.cellNum n)} (hV : ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    ℓ.boxMeanKernel P X 𝔫 s V Set.univ = 1 := by
+  rw [coe_boxMeanKernel H]
+  exact (isProbabilityMeasure_boxMean hV).measure_univ
+
 /-- The kernel form of `ae_boxMean_apply_univ`, under `IsBoxMeanMeasurable`. -/
 theorem ae_boxMeanKernel_apply_univ [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) {α : Type*}
     [MeasurableSpace α] {μ : Measure α} {f : α → GField G (C.cellNum n)}
     (hN : ∀ᵐ x ∂μ, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (f x) ≠ 0) :
-    ∀ᵐ x ∂μ, ℓ.boxMeanKernel P X 𝔫 s (f x) Set.univ = 1 := by
-  simpa only [coe_boxMeanKernel H] using ae_boxMean_apply_univ hN
+    ∀ᵐ x ∂μ, ℓ.boxMeanKernel P X 𝔫 s (f x) Set.univ = 1 :=
+  hN.mono fun _ hx ↦ boxMeanKernel_apply_univ H hx
 
 end Measurability
 

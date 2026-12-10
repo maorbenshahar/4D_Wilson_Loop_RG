@@ -238,11 +238,12 @@ theorem sum_complexIntegral_rComponentTerm_eq (f : GField G (C.cellNum n) → E)
 
 /-- **`𝐑_X` keeps the integral, against the complex measure of a term, of a bounded function which
 does not read the field on the bonds with an end in `Λ_X`** (Core, `lem:r-integrals` for one
-component, complex form), where `𝒩^r_X > 0` for all `r`: `χ f` is invariant under the gauge
-transformations of the points in `Λ_X`, so that `𝐑̄'_X` and `𝐑'_X` integrate it alike
-(`lem:r-normalisation`(iii)), and `𝐑'_X` keeps the integral of `f` (`lem:r-normalisation`(ii)). -/
+component, complex form), where `𝒩^r_X > 0` for all `r`, for almost every field of the term at
+which its integrand does not vanish: `χ f` is invariant under the gauge transformations of the
+points in `Λ_X`, so that `𝐑̄'_X` and `𝐑'_X` integrate it alike (`lem:r-normalisation`(iii)), and
+`𝐑'_X` keeps the integral of `f` (`lem:r-normalisation`(ii)). -/
 theorem sum_complexIntegral_rComponentTerm [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
-    (hN : ∀ᵐ x ∂t.measure, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0)
+    (hN : ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0)
     (hF : Integrable t.integrand t.measure) {f : GField G (C.cellNum n) → E}
     (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c)
     (hfB : ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
@@ -283,10 +284,11 @@ theorem lintegral_rPrimeGauge [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s
     ae_boxGaugeHaar_mem_trivialOff containsBondsAt_treatedBoxBonds hg hgA
 
 /-- **`𝐑_X` keeps the mass of a positive term** (Core, `lem:r-integrals`, `f = 1`), where
-`𝒩^r_X > 0` for all `r`. -/
+`𝒩^r_X > 0` for all `r`, almost everywhere for the term's measure `F τ` (`t.weighted`; it suffices
+where the integrand does not vanish, `ExpansionTerm.ae_weighted_of_ae_integrand_ne_zero`). -/
 theorem sum_mass_rComponentTerm [NeZero N] {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
     (ht : t.IsPositive) (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
-    (hN : ∀ᵐ x ∂t.measure, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
+    (hN : ∀ᵐ x ∂t.weighted, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
     ∑ b, (ℓ.rComponentTerm P X 𝔫 s hκ b t).mass = t.mass := by
   have hχ := ℓ.measurable_componentTest X 𝔫.toHistoryTests hκ
   simp only [← ExpansionTerm.toMeasure_apply_univ]

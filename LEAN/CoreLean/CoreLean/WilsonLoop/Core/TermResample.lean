@@ -42,7 +42,8 @@ positive) and the shape of the expansion, and its image measure is the resamplin
 * `ExpansionTerm.complexIntegral_resample_of_glue`, `Label.complexIntegral_rPrimeTerm`:
   `lem:r-normalisation`(ii) for complex terms: the integral of a function which does not read the
   field on the bonds of `B` is unchanged; `ExpansionTerm.mass_resample`, `Label.mass_rPrimeTerm`:
-  the mass.
+  the mass.  The kernel needs to be Markov only where the integrand does not vanish
+  (`ExpansionTerm.ae_weighted_of_ae_integrand_ne_zero` for the mass).
 * `ExpansionTerm.complexIntegral_resample_smulAverage`, `Label.complexIntegral_rPrimeGaugeTerm`:
   `lem:r-normalisation`(iii) for complex terms.
 * `ExpansionTerm.complexIntegral_mulBlock`, `ExpansionTerm.toMeasure_mulBlock`: the measure of
@@ -63,8 +64,13 @@ positive) and the shape of the expansion, and its image measure is the resamplin
   `𝐑'_X` on a term has the measure `𝐑'_X 𝐓[F]` unconditionally.  The hypotheses of the statements
   at the box are those of the measure statements
   `Label.integral_rPrime` and `Label.integral_rPrimeGauge`: `IsBoxMeanMeasurable`, and for (ii)
-  that `𝒩^r_X ≠ 0` for every `r`, almost everywhere.  No integrability is assumed: the integrals
-  are equal as Bochner integrals, both `0` when not integrable.
+  that `𝒩^r_X ≠ 0` for every `r` on the carrier of `𝐓[F]`: for almost every field of the term's
+  measure `τ` at which its integrand `F` does not vanish (for the mass, almost everywhere for
+  `F τ`).  The Core takes `𝐓[F]` carried by the fields at which the cut-off `χ_{n,Λ}` does not
+  vanish (`def:box-weight`(iv)), where `𝒩^r_X > 0` (`prop:box-denominator`); the cut-offs of the
+  terms of `def:r-operation` sit in `F`, so the hypothesis cannot be asked for every field of `τ`.
+  No integrability is assumed: the integrals are equal as Bochner integrals, both `0` when not
+  integrable.
 -/
 
 open MeasureTheory ProbabilityTheory Set
@@ -93,6 +99,13 @@ variable {V : Type*} [MeasurableSpace V] (t : ExpansionTerm.{u} V)
 with `complexMeasure` on indicators (`complexIntegral_indicator`); for a positive term, it is the
 integral against `toMeasure` (`IsPositive.complexIntegral_eq_integral`). -/
 def complexIntegral (f : V → E) : E := ∫ x, t.integrand x • f (t.toBlock x) ∂t.measure
+
+/-- **What holds where the integrand of a term does not vanish holds for its measure `F τ`**: the
+measure `t.weighted` has the density `(Re F)⁺`. -/
+theorem ae_weighted_of_ae_integrand_ne_zero {p : t.Field → Prop}
+    (h : ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → p x) : ∀ᵐ x ∂t.weighted, p x :=
+  (ae_withDensity_iff t.measurable_posPart.coe_nnreal_ennreal).2 <| h.mono fun x hx hpos ↦
+    hx fun h0 ↦ hpos (by simp [posPart, h0])
 
 /-- **The integral of an indicator against the complex measure of a term is its value on the
 set.** -/
@@ -245,12 +258,12 @@ theorem toMeasure_resample : (t.resample B κ).toMeasure = GField.resample B κ 
     ← weighted_resample]
   rfl
 
-/-- **The resampling with an almost surely Markov kernel keeps the mass** (Core,
-`lem:r-normalisation`(ii), `f = 1`). -/
-theorem mass_resample (h : ∀ᵐ x ∂t.measure, κ (t.toBlock x) univ = 1) :
+/-- **The resampling with a kernel which is Markov almost everywhere for the measure `F τ` keeps
+the mass** (Core, `lem:r-normalisation`(ii), `f = 1`): the kernel needs to be Markov only where the
+positive part of the integrand does not vanish (`ae_weighted_of_ae_integrand_ne_zero`). -/
+theorem mass_resample (h : ∀ᵐ x ∂t.weighted, κ (t.toBlock x) univ = 1) :
     (t.resample B κ).mass = t.mass := by
-  have h' : ∀ᵐ x ∂t.weighted, κ.comap t.toBlock t.measurable_toBlock x univ = 1 :=
-    (withDensity_absolutelyContinuous _ _).ae_le h
+  have h' : ∀ᵐ x ∂t.weighted, κ.comap t.toBlock t.measurable_toBlock x univ = 1 := h
   calc (t.resample B κ).mass = (t.resample B κ).weighted univ := (weighted_apply_univ _).symm
     _ = (t.weighted ⊗ₘ κ.comap t.toBlock t.measurable_toBlock) univ :=
       congrArg (· univ) (weighted_resample t B κ)
@@ -296,15 +309,23 @@ theorem complexMeasure_resample_apply [IsFiniteKernel κ] (hF : Integrable t.int
     (GField.measurable_glue_left V hs), Complex.real_smul,
     mul_one]
 
-/-- **The resampling with an almost surely Markov kernel keeps the integral, against the complex
-measure, of a function which does not read the field on `B`** (Core, `lem:r-normalisation`(ii),
-for complex measures, `def:r-operation`). -/
-theorem complexIntegral_resample_of_glue (h : ∀ᵐ x ∂t.measure, κ (t.toBlock x) univ = 1)
-    {f : GField G m → E} (hf : StronglyMeasurable f) (hfB : ∀ v V, f (GField.glue B v V) = f V) :
+/-- **The resampling with a kernel which is Markov where the integrand does not vanish keeps the
+integral, against the complex measure, of a function which does not read the field on `B`** (Core,
+`lem:r-normalisation`(ii), for complex measures, `def:r-operation`): the kernel needs to be Markov
+only for almost every field of the term at which its integrand `F` does not vanish, that is on the
+carrier of `𝐓[F]`. -/
+theorem complexIntegral_resample_of_glue
+    (h : ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → κ (t.toBlock x) univ = 1) {f : GField G m → E}
+    (hf : StronglyMeasurable f) (hfB : ∀ v V, f (GField.glue B v V) = f V) :
     (t.resample B κ).complexIntegral f = t.complexIntegral f := by
   simp only [complexIntegral_resample_eq, hfB]
-  exact Measure.integral_compProd_comp_fst h (t.measurable_integrand.aestronglyMeasurable.smul
-    (hf.comp_measurable t.measurable_toBlock).aestronglyMeasurable)
+  refine Measure.integral_compProd_comp_fst_of_support_subset
+    (f := fun x ↦ t.integrand x • f (t.toBlock x))
+    (t.measurable_integrand (measurableSet_singleton 0)).compl (h.mono fun _ hx hS ↦ hx hS)
+    (t.measurable_integrand.aestronglyMeasurable.smul
+      (hf.comp_measurable t.measurable_toBlock).aestronglyMeasurable) fun x hx h0 ↦ hx ?_
+  rw [Set.mem_preimage, Set.mem_singleton_iff] at h0
+  simp only [h0, zero_smul]
 
 /-- **Averaging the resampled values over gauge transformations of the points of `A` keeps the
 integral, against the complex measure, of an invariant function** (Core,
@@ -420,9 +441,10 @@ theorem isPositive_rPrimeTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
 variable [NeZero N]
 
 /-- **`𝐑'_X` keeps the mass of a term** (Core, `lem:r-normalisation`(ii), `f = 1`), where
-`𝒩^r_X > 0` for all `r` (`τ`-a.e.). -/
+`𝒩^r_X > 0` for all `r`, almost everywhere for the term's measure `F τ` (`t.weighted`; it suffices
+where the integrand does not vanish, `ExpansionTerm.ae_weighted_of_ae_integrand_ne_zero`). -/
 theorem mass_rPrimeTerm (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
-    (hN : ∀ᵐ x ∂t.measure, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
+    (hN : ∀ᵐ x ∂t.weighted, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
     (ℓ.rPrimeTerm P X 𝔫 s t).mass = t.mass :=
   t.mass_resample _ _ (ae_boxMeanKernel_apply_univ H hN)
 
@@ -430,14 +452,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : GField G (C
 
 /-- **`𝐑'_X` keeps the integral, against the complex measure of a term, of a function which does
 not read the field on the bonds with an end in `Λ_X`** (Core, `lem:r-normalisation`(ii), for
-complex measures), where `𝒩^r_X > 0` for all `r` (`τ`-a.e.); the term form of
-`Label.integral_rPrime`. -/
+complex measures), where `𝒩^r_X > 0` for all `r`, for almost every field of the term at which its
+integrand does not vanish (the carrier of `𝐓[F]`); the term form of `Label.integral_rPrime`. -/
 theorem complexIntegral_rPrimeTerm (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
-    (hN : ∀ᵐ x ∂t.measure, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0)
+    (hN : ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0)
     (hf : StronglyMeasurable f)
     (hfB : ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
     (ℓ.rPrimeTerm P X 𝔫 s t).complexIntegral f = t.complexIntegral f :=
-  t.complexIntegral_resample_of_glue _ _ (ae_boxMeanKernel_apply_univ H hN) hf hfB
+  t.complexIntegral_resample_of_glue _ _
+    (hN.mono fun _ hx hF ↦ boxMeanKernel_apply_univ H (hx hF)) hf hfB
 
 /-- **`𝐑̄'_X` and `𝐑'_X` give the same integral, against the complex measure of a term, to a gauge
 invariant function** (Core, `lem:r-normalisation`(iii), for complex measures): to every strongly

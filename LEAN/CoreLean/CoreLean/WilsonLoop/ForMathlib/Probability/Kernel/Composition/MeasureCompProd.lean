@@ -1,4 +1,4 @@
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 
 /-!
@@ -14,12 +14,20 @@ marginal and the integrability of functions of the first variable.
 ## Main statements
 
 * `MeasureTheory.Measure.fst_compProd_of_ae`: `(μ ⊗ₘ κ).fst = μ`.
-* `MeasureTheory.Measure.integral_compProd_comp_fst`: `∫ p, f p.1 ∂(μ ⊗ₘ κ) = ∫ a, f a ∂μ`.
+* `MeasureTheory.Measure.integral_compProd_comp_fst`: `∫ p, f p.1 ∂(μ ⊗ₘ κ) = ∫ a, f a ∂μ`;
+  `MeasureTheory.Measure.integral_compProd_comp_fst_of_support_subset`: the same where `κ a` is a
+  probability measure only for almost every `a` in a measurable set carrying the support of `f`.
+* `MeasureTheory.Measure.compProd_restrict_left`: `μ.restrict S ⊗ₘ κ` is `μ ⊗ₘ κ` restricted to
+  `S ×ˢ univ`, the measure form of `ProbabilityTheory.Kernel.compProd_restrict_left`.
 * `MeasureTheory.Measure.fst_compProd_le`: `(μ ⊗ₘ κ).fst ≤ κ.bound • μ` for a finite kernel.
 * `MeasureTheory.Integrable.comp_fst_compProd`: a function integrable against `μ` is, as a
   function of the first variable, integrable against `μ ⊗ₘ κ` for a finite kernel.
 
-Mathlib candidate: the first two generalise `Measure.fst_compProd` from Markov kernels.
+Mathlib candidates: `Measure.fst_compProd_of_ae` and `Measure.integral_compProd_comp_fst`
+generalise `Measure.fst_compProd` from Markov kernels, and
+`Measure.integral_compProd_comp_fst_of_support_subset` further to kernels Markov on a set carrying
+the support; `Measure.compProd_restrict_left` is the measure form of
+`Kernel.compProd_restrict_left`.
 -/
 
 open ProbabilityTheory Set
@@ -43,6 +51,27 @@ theorem integral_compProd_comp_fst (h : ∀ᵐ a ∂μ, κ a univ = 1) {E : Type
     ∫ p, f p.1 ∂(μ ⊗ₘ κ) = ∫ a, f a ∂μ := by
   rw [← integral_map measurable_fst.aemeasurable (by rwa [← fst, fst_compProd_of_ae h]), ← fst,
     fst_compProd_of_ae h]
+
+/-- **`μ.restrict S ⊗ₘ κ` is the restriction of `μ ⊗ₘ κ` to `S ×ˢ univ`**: the measure form of
+`ProbabilityTheory.Kernel.compProd_restrict_left`. -/
+theorem compProd_restrict_left {S : Set α} (hS : MeasurableSet S) :
+    μ.restrict S ⊗ₘ κ = (μ ⊗ₘ κ).restrict (S ×ˢ (univ : Set β)) := by
+  rw [Measure.compProd, Measure.compProd, ← Kernel.restrict_const, Kernel.compProd_restrict_left hS,
+    Kernel.restrict_apply]
+  exact hS
+
+/-- **The integral of a function of the first variable against `μ ⊗ₘ κ`** is its integral
+against `μ`, where `κ a` is a probability measure for `μ`-almost every `a` in a measurable set `S`
+which carries the support of the function. -/
+theorem integral_compProd_comp_fst_of_support_subset {S : Set α} (hS : MeasurableSet S)
+    (h : ∀ᵐ a ∂μ, a ∈ S → κ a univ = 1) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : α → E} (hf : AEStronglyMeasurable f μ) (hfS : Function.support f ⊆ S) :
+    ∫ p, f p.1 ∂(μ ⊗ₘ κ) = ∫ a, f a ∂μ := by
+  have hf0 (a : α) (ha : a ∉ S) : f a = 0 := Function.notMem_support.1 fun h ↦ ha (hfS h)
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := S ×ˢ (univ : Set β))
+      fun p hp ↦ hf0 p.1 (by simpa using hp),
+    ← setIntegral_eq_integral_of_forall_compl_eq_zero hf0, ← compProd_restrict_left hS]
+  exact integral_compProd_comp_fst ((ae_restrict_iff' hS).2 h) hf.restrict
 
 /-- **The first marginal of `μ ⊗ₘ κ` is at most `κ.bound • μ`.** -/
 theorem fst_compProd_le : (μ ⊗ₘ κ).fst ≤ κ.bound • μ := by
