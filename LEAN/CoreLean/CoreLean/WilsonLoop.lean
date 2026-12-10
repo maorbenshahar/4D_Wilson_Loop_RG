@@ -44,6 +44,7 @@ import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.CompressedInverseRetract
 import CoreLean.WilsonLoop.Core.ConditionedActivities
+import CoreLean.WilsonLoop.Core.ConditionedDirectSum
 import CoreLean.WilsonLoop.Core.ConditionedTerm
 import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
