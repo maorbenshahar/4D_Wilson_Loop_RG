@@ -30,11 +30,10 @@ together with `lem:cube-count`, and counts the components of unions of cubes.
 * `Cubes.IsConn.cover_enlargeIter`: `Z'_l` is connected (`lem:contracted-geometry`(iii)).
 * `CubeGrid.cover_eq_image_K`, `CubeGrid.d_coarse_eq`: the cover and the linear size of the
   coarser grid are upstream's.
-* `CubeGrid.linSize_cover_enlargeIter_le`: `lem:contracted-geometry`(iii) for `l` layers, the
-  absolute form, from `CoreLean.Contracted.Grid.contracted_iii_iterate_abs`
-  (`Core/ContractedLayers.lean`).
-* `CubeGrid.linSizeRel_cover_enlargeIter_le`: the relative form; stated, the case `l ≥ 2` not
-  proved here.
+* `CubeGrid.linSize_cover_enlargeIter_le`, `CubeGrid.linSizeRel_cover_enlargeIter_le`:
+  `lem:contracted-geometry`(iii) for `l` layers, absolute and relative, from
+  `CoreLean.Contracted.Grid.contracted_iii_iterate_abs` and
+  `CoreLean.Contracted.Grid.contracted_iii_iterate` (`Core/ContractedLayers.lean`).
 
 ## Implementation notes
 
@@ -280,41 +279,25 @@ theorem linSize_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ} (_hl : 1 
     ← d_coarse_eq h hs hn, cover_eq_image_K h hn, ← hs]
   exact Contracted.Grid.contracted_iii_iterate_abs (by omega) hZ
 
-/-- **`lem:contracted-geometry`(iii) for `l ≥ 2` layers, the relative form**: the case of
-`CubeGrid.linSizeRel_cover_enlargeIter_le` which upstream does not cover.
-
-Not proved here: upstream proves the case `l = 1` (`CoreLean.Contracted.Grid.contracted_iii`, here
-`CubeGrid.linSizeRel_meet_le`); the Core's proof extends it to `l` layers through the three
-properties of `D'_l` and `Z^{∼l}` in its proof. -/
-theorem linSizeRel_cover_enlargeIter_le_of_two_le (h : g.side ∣ G.side) {l : ℕ} (hl : 2 ≤ l)
-    (hlL : 2 * l < G.side / g.side) {Z D : Finset g.Idx} (hZ : IsConn Z) (hDZ : D ⊆ Z)
-    (hD : D.Nonempty) :
-    ((G.side / g.side : ℕ) : ℝ) *
-        G.linSizeRel (cover g G (enlargeIter l Z)) (cover g G (enlargeIter l D)) ≤
-      (1 + 486 * l / ((G.side / g.side : ℕ) : ℝ)) * g.linSizeRel Z D := by
-  sorry
-
 /-- **`lem:contracted-geometry`(iii) for `l` layers, the relative form**: for nested grids of the
 ratio `L = G.side / g.side`, an integer `l` with `1 ≤ l < L/2`, a connected union `Z` of cubes of
 `g` and a nonempty union `D ⊆ Z` of cubes, `L d_G(Z'_l; D'_l) ≤ (1 + 486 l / L) d_g(Z; D)`.
-For `l = 1` it is `CubeGrid.linSizeRel_meet_le`, from upstream's
-`CoreLean.Contracted.Grid.contracted_iii`; the case `l ≥ 2` is
-`CubeGrid.linSizeRel_cover_enlargeIter_le_of_two_le`, not yet proved. -/
-theorem linSizeRel_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ} (hl : 1 ≤ l)
+From `CoreLean.Contracted.Grid.contracted_iii_iterate`; the Core's hypothesis `1 ≤ l` is not
+needed.  For `l = 1` it is also `CubeGrid.linSizeRel_meet_le`, from upstream's
+`CoreLean.Contracted.Grid.contracted_iii`. -/
+theorem linSizeRel_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ} (_hl : 1 ≤ l)
     (hlL : 2 * l < G.side / g.side) {Z D : Finset g.Idx} (hZ : IsConn Z) (hDZ : D ⊆ Z)
     (hD : D.Nonempty) :
     ((G.side / g.side : ℕ) : ℝ) *
         G.linSizeRel (cover g G (enlargeIter l Z)) (cover g G (enlargeIter l D)) ≤
       (1 + 486 * l / ((G.side / g.side : ℕ) : ℝ)) * g.linSizeRel Z D := by
-  obtain rfl | hl2 := eq_or_lt_of_le hl
-  · have hlt : g.side < G.side := by
-      have := side_mul_div_side h
-      have := g.side_pos
-      nlinarith
-    have := linSizeRel_meet_le h hlt hZ hDZ hD
-    rwa [enlargeIter_one, enlargeIter_one, ← meet_eq_cover_enlarge, ← meet_eq_cover_enlarge,
-      Nat.cast_one, mul_one]
-  · exact linSizeRel_cover_enlargeIter_le_of_two_le h hl2 hlL hZ hDZ hD
+  set hh := (G.side / g.side - 1) / 2
+  have hs : 2 * hh + 1 = G.side / g.side := two_mul_half_add_one h
+  have hn : g.toContracted.n = (2 * hh + 1) * G.num := num_eq_of_two_mul_add_one hs h
+  rw [linSizeRel_of_isConn (IsConn.cover h (hZ.enlargeIter l)), linSizeRel_of_isConn hZ,
+    inter_eq_left.2 (cover_mono (enlargeIter_mono hDZ l)), inter_eq_left.2 hDZ,
+    ← d_coarse_eq h hs hn, cover_eq_image_K h hn, cover_eq_image_K h hn, ← hs]
+  exact Contracted.Grid.contracted_iii_iterate (by omega) hZ hDZ hD
 
 end CubeGrid
 
