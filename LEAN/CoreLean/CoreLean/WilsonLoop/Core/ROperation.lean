@@ -16,16 +16,18 @@ which the single `𝐑_X` lives, and connects them.
   a set `𝒳₁`, gives the parts `Label.rComponentsTerm l 𝒳₁ t` of the product, one for each
   `𝒳₁ ⊆ l`.  The parts for two orders of the list are terms with different fields, so there is no
   order-free product of terms; every statement holds for every duplicate-free list.
-* **On measures: the order-free product.**  `Label.rOperation 𝒳` is `Π_{X ∈ 𝒳} 𝐑_X` as a
+* **On measures: the order-free product.**  `Label.rComponentsProd 𝒳` is `Π_{X ∈ 𝒳} 𝐑_X` as a
   `Finset.noncommProd` in `AddMonoid.End` of the measures, the commutation being
-  `Label.commute_rComponentAddHom`.
+  `Label.commute_rComponentEnd`.
 * **The bridge.**  The measures of the parts of a term sum to the product applied to its measure
   (`Label.sum_toMeasure_rComponentsTerm`), for every order of `𝒳`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Label.rComponentsTerm`: the parts of `Π_{X ∈ l} 𝐑_X` on a term.
-* `Label.rOperation`: `Π_{X ∈ 𝒳} 𝐑_X` on measures (`def:r-operation`(iv)).
+* `Label.rComponentsTerm`: the parts of `Π_{X ∈ l} 𝐑_X` on a term.
+* `Label.rComponentsProd`: `Π_{X ∈ 𝒳} 𝐑_X` on measures (`def:r-operation`(iv)).  The name
+  `rOperation` is kept for the operation `𝐑ϱ = Σ_t Σ_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` of
+  `def:r-operation`(iv) on a density.
 
 ## Main statements
 
@@ -33,12 +35,15 @@ which the single `𝐑_X` lives, and connects them.
   of `𝒳` in turn": a quantity which each `𝐑_X` keeps, on the terms satisfying a condition which the
   other `𝐑_Y` keep, is kept by the product.
 * `Label.sum_complexIntegral_rComponentsTerm` (`eq:r-integrals`, complex form),
-  `Label.isPositive_rComponentsTerm`, `Label.sum_mass_rComponentsTerm` (`lem:r-integrals`, the
-  positivity and the mass, at a term), with their forms `_toList` for a finite set `𝒳`.
-* `Label.rOperation_insert`, `Label.rOperation_eq_prod`: the product over `insert X 𝒳` and over a
-  duplicate-free list.
-* `Label.sum_toMeasure_rComponentsTerm`, `Label.sum_toMeasure_rComponentsTerm_toList`: the parts of
-  the product on a term have the product of its measure as their sum.
+  `Label.isPositive_rComponentsTerm` (`lem:r-integrals`, the positivity, at a term), with their
+  forms `_toList` for a finite set `𝒳`; `Label.sum_mass_rComponentsTerm`: the masses `∫ (Re F)⁺ dτ`
+  of the parts sum to that of the term, the total mass of `𝐓[F]` for a positive term.
+* `Label.rComponentsProd_insert`, `Label.rComponentsProd_toFinset`: the product over `insert X 𝒳`
+  and over a duplicate-free list.
+* `Label.sum_toMeasure_rComponentsTerm`, `Label.sum_toMeasure_rComponentsTerm_toList`: the measures
+  of the parts of the product on a term sum to the product applied to its measure.
+* `Label.integral_rComponentsProd_toMeasure` (`eq:r-integrals`, in the Core's form on measures):
+  `∫ f d(Π_{X ∈ 𝒳} 𝐑_X 𝐓[F]) = ∫ f d𝐓[F]` for a positive term.
 
 ## Implementation notes
 
@@ -212,8 +217,10 @@ function which does not read the field on the bonds with an end in the boxes `Λ
 (Core, `lem:r-integrals`, `eq:r-integrals`, complex form, for every order `l` of `𝒳`), where
 `𝒩^r_X > 0` for every `r` and `X ∈ l` on the carrier of the term.
 
-For the term `τ_{t,𝒳}` the Core asks `𝒩^r_X > 0` "wherever `Π_X` does not vanish"; the factor
-`Π^Θ_X` of its integrand vanishes there, so the Core's hypothesis gives `hN`. -/
+For the term `τ_{t,𝒳}` the Core asks `𝒩^r_X > 0` "wherever `Π_X` does not vanish".
+`Π^Θ_X = Π_X · Π_m 𝗀_{h+m}` is a factor of the integrand of `τ_{t,𝒳}`, which therefore vanishes
+where `Π_X` does; so the Core's hypothesis gives `hN` for `τ_{t,𝒳}` (to be derived with
+`τ_{t,𝒳}`'s operation on densities). -/
 theorem sum_complexIntegral_rComponentsTerm (hl : l.Nodup)
     (hX : ∀ X ∈ l, ℓ.IsSmallOld P.toOperationParams X)
     (H : ∀ X ∈ l, ℓ.IsBoxMeanMeasurable P X 𝔫 s)
@@ -245,9 +252,11 @@ theorem sum_complexIntegral_rComponentsTerm_toList (𝒳 : Finset (Finset (C.pi 
   simpa using sum_complexIntegral_rComponentsTerm t 𝒳.nodup_toList (by simpa using hX)
     (by simpa using H) (by simpa using hN) hF hf hfc (by simpa using hfB)
 
-/-- **`Π_{X ∈ 𝒳} 𝐑_X` keeps the mass of a term** (Core, `lem:r-integrals`, `f = 1`, at a term, for
-every order `l` of `𝒳`), where `𝒩^r_X > 0` for every `r` and `X ∈ l` on the carrier of the term.
-The mass is that of the measure `𝐓[F]`, so no positivity is needed. -/
+/-- **`Π_{X ∈ 𝒳} 𝐑_X` keeps the mass `∫ (Re F)⁺ dτ` of a term** (`ExpansionTerm.mass`, for every
+order `l` of `𝒳`), where `𝒩^r_X > 0` for every `r` and `X ∈ l` on the carrier of the term.  For a
+positive term this is its total mass (Core, `lem:r-integrals`, `f = 1`, at a term); for a complex
+term the total mass of `𝐓[F]` is `complexIntegral 1`, the case `f = 1` of
+`sum_complexIntegral_rComponentsTerm`. -/
 theorem sum_mass_rComponentsTerm (hl : l.Nodup) (hX : ∀ X ∈ l, ℓ.IsSmallOld P.toOperationParams X)
     (H : ∀ X ∈ l, ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ X ∈ l, t.AEOnSupport fun V ↦ ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
@@ -257,8 +266,8 @@ theorem sum_mass_rComponentsTerm (hl : l.Nodup) (hX : ∀ X ∈ l, ℓ.IsSmallOl
     (fun X hXl u hu ↦ sum_mass_rComponentTerm u (H X hXl) hu.ae_weighted) hN
     fun X hXl Y hYl hXY b _ hu ↦ hu.boxNormaliser_rComponentTerm (hX X hXl) (hX Y hYl) hXY b
 
-/-- **`Π_{X ∈ 𝒳} 𝐑_X` keeps the mass of a term, for the order `𝒳.toList`** (Core,
-`lem:r-integrals`, `f = 1`): `sum_mass_rComponentsTerm` for a finite set `𝒳`. -/
+/-- **`Π_{X ∈ 𝒳} 𝐑_X` keeps the mass `∫ (Re F)⁺ dτ` of a term, for the order `𝒳.toList`**:
+`sum_mass_rComponentsTerm` for a finite set `𝒳`. -/
 theorem sum_mass_rComponentsTerm_toList (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
     (hX : ∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X)
     (H : ∀ X ∈ 𝒳, ℓ.IsBoxMeanMeasurable P X 𝔫 s)
@@ -277,82 +286,126 @@ variable (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
   (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X)
 
 /-- **The product `Π_{X ∈ 𝒳} 𝐑_X` on measures** (Core, `def:r-operation`(iv)), for a set `𝒳` of
-small and old components: the product of the additive maps `𝐑_X` (`rComponentAddHom`), which is
-independent of the order since the `𝐑_X` commute (`commute_rComponentAddHom`, the remark after
-`def:r-operation`). -/
-def rOperation : AddMonoid.End (Measure (GField G (C.cellNum n))) :=
-  𝒳.noncommProd (fun X ↦ ℓ.rComponentAddHom P X 𝔫 s) fun X hX Y hY hXY ↦
-    commute_rComponentAddHom (h𝒳 X hX) (h𝒳 Y hY) hXY
+small and old components: the product of the endomorphisms `𝐑_X` (`rComponentEnd`), which is
+independent of the order since the `𝐑_X` commute (`commute_rComponentEnd`, the remark after
+`def:r-operation`).  The name `rOperation` is kept for the operation
+`𝐑ϱ = Σ_t Σ_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` of `def:r-operation`(iv) on a density. -/
+def rComponentsProd : AddMonoid.End (Measure (GField G (C.cellNum n))) :=
+  𝒳.noncommProd (fun X ↦ ℓ.rComponentEnd P X 𝔫 s) fun X hX Y hY hXY ↦
+    commute_rComponentEnd (h𝒳 X hX) (h𝒳 Y hY) hXY
 
 variable {ℓ P 𝔫 s}
 
 /-- The product over no component is the identity. -/
 @[simp]
-theorem rOperation_empty (h : ∀ X ∈ (∅ : Finset (Finset (C.pi n ℓ.ord_le).Idx)),
-    ℓ.IsSmallOld P.toOperationParams X) : ℓ.rOperation P 𝔫 s ∅ h = 1 :=
+theorem rComponentsProd_empty (h : ∀ X ∈ (∅ : Finset (Finset (C.pi n ℓ.ord_le).Idx)),
+    ℓ.IsSmallOld P.toOperationParams X) : ℓ.rComponentsProd P 𝔫 s ∅ h = 1 :=
   noncommProd_empty _ _
 
 variable {𝒳} in
 /-- **The product over `insert X 𝒳`** is `𝐑_X` after the product over `𝒳`, for `X ∉ 𝒳`. -/
-theorem rOperation_insert {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∉ 𝒳)
+theorem rComponentsProd_insert {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∉ 𝒳)
     (h : ∀ Y ∈ insert X 𝒳, ℓ.IsSmallOld P.toOperationParams Y) :
-    ℓ.rOperation P 𝔫 s (insert X 𝒳) h =
-      ℓ.rComponentAddHom P X 𝔫 s * ℓ.rOperation P 𝔫 s 𝒳 fun Y hY ↦ h Y (mem_insert_of_mem hY) :=
+    ℓ.rComponentsProd P 𝔫 s (insert X 𝒳) h =
+      ℓ.rComponentEnd P X 𝔫 s * ℓ.rComponentsProd P 𝔫 s 𝒳 fun Y hY ↦ h Y (mem_insert_of_mem hY) :=
   noncommProd_insert_of_notMem _ _ _ _ hX
 
 variable {𝒳} in
-theorem rOperation_insert_apply {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∉ 𝒳)
+/-- **The product over `insert X 𝒳` applied to a measure** is `𝐑_X` of the product over `𝒳`
+applied to it, for `X ∉ 𝒳`. -/
+theorem rComponentsProd_insert_apply {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∉ 𝒳)
     (h : ∀ Y ∈ insert X 𝒳, ℓ.IsSmallOld P.toOperationParams Y)
     (τ : Measure (GField G (C.cellNum n))) :
-    ℓ.rOperation P 𝔫 s (insert X 𝒳) h τ =
-      ℓ.rComponent P X 𝔫 s (ℓ.rOperation P 𝔫 s 𝒳 (fun Y hY ↦ h Y (mem_insert_of_mem hY)) τ) :=
-  DFunLike.congr_fun (rOperation_insert hX h) τ
+    ℓ.rComponentsProd P 𝔫 s (insert X 𝒳) h τ = ℓ.rComponent P X 𝔫 s
+      (ℓ.rComponentsProd P 𝔫 s 𝒳 (fun Y hY ↦ h Y (mem_insert_of_mem hY)) τ) :=
+  DFunLike.congr_fun (rComponentsProd_insert hX h) τ
 
 /-- The product over one component is its operation. -/
 @[simp]
-theorem rOperation_singleton (X : Finset (C.pi n ℓ.ord_le).Idx)
+theorem rComponentsProd_singleton (X : Finset (C.pi n ℓ.ord_le).Idx)
     (h : ∀ Y ∈ ({X} : Finset _), ℓ.IsSmallOld P.toOperationParams Y) :
-    ℓ.rOperation P 𝔫 s {X} h = ℓ.rComponentAddHom P X 𝔫 s :=
+    ℓ.rComponentsProd P 𝔫 s {X} h = ℓ.rComponentEnd P X 𝔫 s :=
   noncommProd_singleton _ _
 
 variable {l : List (Finset (C.pi n ℓ.ord_le).Idx)}
 
-/-- **The product over the members of a duplicate-free list** is the product along the list. -/
-theorem rOperation_eq_prod (hl : l.Nodup)
+/-- **The product over the members of a duplicate-free list** is the product along the list
+(`Finset.noncommProd_toFinset`). -/
+theorem rComponentsProd_toFinset (hl : l.Nodup)
     (h : ∀ X ∈ l.toFinset, ℓ.IsSmallOld P.toOperationParams X) :
-    ℓ.rOperation P 𝔫 s l.toFinset h = (l.map fun X ↦ ℓ.rComponentAddHom P X 𝔫 s).prod :=
+    ℓ.rComponentsProd P 𝔫 s l.toFinset h = (l.map fun X ↦ ℓ.rComponentEnd P X 𝔫 s).prod :=
   noncommProd_toFinset _ _ _ hl
 
-/-- **The product along `X :: l`** applies `𝐑_X` after the product along `l`. -/
-theorem rOperation_cons_apply {X : Finset (C.pi n ℓ.ord_le).Idx} (hl : (X :: l).Nodup)
-    (h : ∀ Y ∈ (X :: l).toFinset, ℓ.IsSmallOld P.toOperationParams Y)
+/-- **The product over the members of `X :: l`** is `𝐑_X` after the product over those of `l`, for
+a duplicate-free list. -/
+theorem rComponentsProd_toFinset_cons {X : Finset (C.pi n ℓ.ord_le).Idx} (hl : (X :: l).Nodup)
+    (h : ∀ Y ∈ (X :: l).toFinset, ℓ.IsSmallOld P.toOperationParams Y) :
+    ℓ.rComponentsProd P 𝔫 s (X :: l).toFinset h = ℓ.rComponentEnd P X 𝔫 s *
+      ℓ.rComponentsProd P 𝔫 s l.toFinset (fun Y hY ↦ h Y (by simp [List.mem_toFinset.1 hY])) := by
+  rw [rComponentsProd_toFinset hl, rComponentsProd_toFinset hl.of_cons, List.map_cons,
+    List.prod_cons]
+
+/-- **The product over the members of `X :: l` applied to a measure** is `𝐑_X` of the product over
+those of `l` applied to it. -/
+theorem rComponentsProd_toFinset_cons_apply {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hl : (X :: l).Nodup) (h : ∀ Y ∈ (X :: l).toFinset, ℓ.IsSmallOld P.toOperationParams Y)
     (τ : Measure (GField G (C.cellNum n))) :
-    ℓ.rOperation P 𝔫 s (X :: l).toFinset h τ = ℓ.rComponent P X 𝔫 s
-      (ℓ.rOperation P 𝔫 s l.toFinset (fun Y hY ↦ h Y (by simp [List.mem_toFinset.1 hY])) τ) := by
-  rw [rOperation_eq_prod hl, rOperation_eq_prod hl.of_cons, List.map_cons, List.prod_cons]
-  rfl
+    ℓ.rComponentsProd P 𝔫 s (X :: l).toFinset h τ = ℓ.rComponent P X 𝔫 s
+      (ℓ.rComponentsProd P 𝔫 s l.toFinset (fun Y hY ↦ h Y (by simp [List.mem_toFinset.1 hY])) τ) :=
+  DFunLike.congr_fun (rComponentsProd_toFinset_cons hl h) τ
 
 /-- **The measures of the parts of `Π_{X ∈ l} 𝐑_X` on a term sum to the product applied to its
-measure** (Core, `def:r-operation`(iv)), for every duplicate-free list `l` of small and old
-components: the bridge between the parts on terms and the order-free product on measures. -/
+measure** (Core, `def:r-operation`(iv)), for every term and every duplicate-free list `l` of small
+and old components: the bridge between the parts on terms and the order-free product on
+measures.  The measure `𝐓[F]` (`ExpansionTerm.toMeasure`) is the image of `(Re F)⁺ τ`, the measure
+of the term only for a positive term; for a complex term, `sum_complexIntegral_rComponentsTerm`. -/
 theorem sum_toMeasure_rComponentsTerm (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
     (hl : l.Nodup) (h : ∀ X ∈ l.toFinset, ℓ.IsSmallOld P.toOperationParams X) :
     ∑ 𝒳₁ ∈ l.toFinset.powerset, (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).toMeasure =
-      ℓ.rOperation P 𝔫 s l.toFinset h t.toMeasure := by
+      ℓ.rComponentsProd P 𝔫 s l.toFinset h t.toMeasure := by
   induction l with
   | nil => simp
   | cons X l ih =>
-    rw [sum_powerset_rComponentsTerm_cons t _ (List.nodup_cons.1 hl).1, rOperation_cons_apply hl,
-      ← ih hl.of_cons, rComponent_sum]
+    rw [sum_powerset_rComponentsTerm_cons t _ (List.nodup_cons.1 hl).1,
+      rComponentsProd_toFinset_cons_apply hl, ← ih hl.of_cons, rComponent_sum]
     simp only [sum_toMeasure_rComponentTerm]
 
 /-- **The measures of the parts of `Π_{X ∈ 𝒳} 𝐑_X` on a term, for the order `𝒳.toList`, sum to the
-product applied to its measure** (Core, `def:r-operation`(iv)). -/
+product applied to its measure** (Core, `def:r-operation`(iv)), for every term. -/
 theorem sum_toMeasure_rComponentsTerm_toList (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
     ∑ 𝒳₁ ∈ 𝒳.powerset, (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t).toMeasure =
-      ℓ.rOperation P 𝔫 s 𝒳 h𝒳 t.toMeasure := by
+      ℓ.rComponentsProd P 𝔫 s 𝒳 h𝒳 t.toMeasure := by
   convert sum_toMeasure_rComponentsTerm t 𝒳.nodup_toList (by simpa using h𝒳) using 2 <;>
     simp
+
+/-- **`Π_{X ∈ 𝒳} 𝐑_X` keeps the integral of a bounded function which does not read the field on
+the bonds with an end in the boxes `Λ_X`, `X ∈ 𝒳`** (Core, `lem:r-integrals`, `eq:r-integrals`, in
+its form on measures), for the measure `𝐓[F]` of a positive term, where `𝒩^r_X > 0` for every `r`
+and `X ∈ 𝒳` on the carrier of the term: the complex form
+`sum_complexIntegral_rComponentsTerm_toList` on the parts, which are positive, and the bridge
+`sum_toMeasure_rComponentsTerm_toList`. -/
+theorem integral_rComponentsProd_toMeasure [NeZero N] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {t : ExpansionTerm.{u} (GField G (C.cellNum n))} (ht : t.IsPositive)
+    (H : ∀ X ∈ 𝒳, ℓ.IsBoxMeanMeasurable P X 𝔫 s)
+    (hN : ∀ X ∈ 𝒳, t.AEOnSupport fun V ↦ ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0)
+    (hF : Integrable t.integrand t.measure) {f : GField G (C.cellNum n) → E}
+    (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c)
+    (hfB : ∀ X ∈ 𝒳, ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
+    ∫ V, f V ∂ℓ.rComponentsProd P 𝔫 s 𝒳 h𝒳 t.toMeasure = ∫ V, f V ∂t.toMeasure := by
+  have hpos (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) :=
+    isPositive_rComponentsTerm (ℓ := ℓ) (P := P) (𝔫 := 𝔫) (s := s) (l := 𝒳.toList) (𝒳₁ := 𝒳₁) ht
+  have hfin (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) :
+      IsFiniteMeasure (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t).toMeasure :=
+    ⟨by
+      rw [ExpansionTerm.toMeasure_apply_univ, lt_top_iff_ne_top]
+      exact (hpos 𝒳₁).integrable_iff.1 (integrable_integrand_rComponentsTerm t hF)⟩
+  rw [← sum_toMeasure_rComponentsTerm_toList 𝒳 h𝒳 t,
+    integral_finsetSum_measure fun 𝒳₁ _ ↦
+      have := hfin 𝒳₁; Integrable.of_bound hf.aestronglyMeasurable c (.of_forall hfc),
+    ← ht.complexIntegral_eq_integral hf.aestronglyMeasurable,
+    ← sum_complexIntegral_rComponentsTerm_toList t 𝒳 h𝒳 H hN hF hf hfc hfB]
+  exact sum_congr rfl fun 𝒳₁ _ ↦
+    ((hpos 𝒳₁).complexIntegral_eq_integral hf.aestronglyMeasurable).symm
 
 end Measure
 

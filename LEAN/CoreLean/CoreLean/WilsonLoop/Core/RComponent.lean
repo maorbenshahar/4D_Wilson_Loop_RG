@@ -29,8 +29,8 @@ component, in complex form.
 * `Label.sum_toMeasure_rComponentTerm`: the measures of the parts of a term sum to `𝐑_X` of its
   measure.
 * `Label.isPositive_rComponentTerm`, `Label.sum_mass_rComponentTerm` (`lem:r-integrals`, the
-  positivity and the total mass): `𝐑_X` keeps a positive term positive, and keeps the mass of every
-  term.
+  positivity and the total mass): `𝐑_X` keeps a positive term positive, and keeps the mass
+  `∫ (Re F)⁺ dτ` of every term, which is the total mass of `𝐓[F]` for a positive term.
 * `Label.sum_complexIntegral_rComponentTerm` (`lem:r-integrals`, one component, complex form):
   `∫ f d(𝐑_X τ) = ∫ f dτ` for a bounded function `f` which does not read the field on the bonds
   with an end in `Λ_X`.
@@ -213,7 +213,9 @@ theorem isPositive_rComponentTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n)
     (ℓ.componentWeight_nonneg X _ b)
 
 /-- **The measures of the parts of `𝐑_X` on a term sum to `𝐑_X` of its measure** (Core,
-`eq:r-component`), for every term. -/
+`eq:r-component`), for every term.  The measure `𝐓[F]` of a term (`ExpansionTerm.toMeasure`) is the
+image of `(Re F)⁺ τ`, the term's measure only for a positive term; for a complex term the operation
+on the complex measure is `sum_complexIntegral_rComponentTerm_eq`. -/
 theorem sum_toMeasure_rComponentTerm :
     ∑ b, (ℓ.rComponentTerm P X 𝔫 s b t).toMeasure = ℓ.rComponent P X 𝔫 s t.toMeasure := by
   rw [Fintype.sum_bool, rComponentTerm, rComponentTerm,
@@ -282,10 +284,11 @@ theorem lintegral_rPrimeGauge [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s
   exact GField.lintegral_resample_smulAverage _ τ (ℓ.boxGaugeHaar P X G)
     ae_boxGaugeHaar_mem_trivialOff containsBondsAt_treatedBoxBonds hg hgA
 
-/-- **`𝐑_X` keeps the mass of a term** (Core, `lem:r-integrals`, `f = 1`), where `𝒩^r_X > 0` for
-all `r`, almost everywhere for the term's measure `F τ` (`t.weighted`; it suffices where the
-integrand does not vanish, `ExpansionTerm.ae_weighted_of_ae_integrand_ne_zero`).  The mass is that
-of the measure `𝐓[F]`, so no positivity of the term is needed. -/
+/-- **`𝐑_X` keeps the mass `∫ (Re F)⁺ dτ` of a term** (`ExpansionTerm.mass`), where `𝒩^r_X > 0`
+for all `r`, almost everywhere for the measure `(Re F)⁺ τ` (`t.weighted`; it suffices where the
+integrand does not vanish, `ExpansionTerm.ae_weighted_of_ae_integrand_ne_zero`).  For a positive
+term this is its total mass (Core, `lem:r-integrals`, `f = 1`); for a complex term the total mass
+of `𝐓[F]` is `complexIntegral 1`, the case `f = 1` of `sum_complexIntegral_rComponentTerm`. -/
 theorem sum_mass_rComponentTerm [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ᵐ x ∂t.weighted, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
     ∑ b, (ℓ.rComponentTerm P X 𝔫 s b t).mass = t.mass := by

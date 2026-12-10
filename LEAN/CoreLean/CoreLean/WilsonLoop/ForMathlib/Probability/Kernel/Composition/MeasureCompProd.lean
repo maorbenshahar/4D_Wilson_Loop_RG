@@ -82,13 +82,19 @@ theorem fst_compProd_le : (μ ⊗ₘ κ).fst ≤ κ.bound • μ := by
     ← setLIntegral_const]
   exact lintegral_mono fun a ↦ κ.measure_le_bound a univ
 
+omit [SFinite μ] [IsSFiniteKernel κ] in
 /-- **The projection to the first variable is quasi measure preserving from `μ ⊗ₘ κ` to `μ`**,
-for every s-finite kernel: a `μ`-null set has a `μ ⊗ₘ κ`-null preimage.  So what holds for
+for every measure and kernel: a `μ`-null set has a `μ ⊗ₘ κ`-null preimage.  So what holds for
 `μ`-almost every `a` holds for `μ ⊗ₘ κ`-almost every `(a, b)`, with no measurability
 (`QuasiMeasurePreserving.ae`; `Measure.ae_compProd_of_ae_fst` asks for a measurable set). -/
 theorem quasiMeasurePreserving_fst_compProd :
     QuasiMeasurePreserving Prod.fst (μ ⊗ₘ κ) μ := by
-  refine ⟨measurable_fst.aemeasurable, .mk fun s hs hμs ↦ ?_⟩
+  refine ⟨measurable_fst.aemeasurable, ?_⟩
+  by_cases hμ : SFinite μ
+  swap; · simp [compProd_of_not_sfinite _ _ hμ]
+  by_cases hκ : IsSFiniteKernel κ
+  swap; · simp [compProd_of_not_isSFiniteKernel _ _ hκ]
+  refine .mk fun s hs hμs ↦ ?_
   rw [map_apply measurable_fst hs, ← prod_univ, compProd_apply_prod hs .univ,
     setLIntegral_measure_zero _ _ hμs]
 

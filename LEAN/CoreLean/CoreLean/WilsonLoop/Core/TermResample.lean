@@ -121,9 +121,35 @@ def AEOnSupport (p : V → Prop) : Prop :=
   ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → p (t.toBlock x)
 
 variable {t} in
+/-- **What holds everywhere on the support of the integrand holds on the carrier of `𝐓[F]`.** -/
+theorem AEOnSupport.of_forall {p : V → Prop} (h : ∀ x, t.integrand x ≠ 0 → p (t.toBlock x)) :
+    t.AEOnSupport p :=
+  Filter.Eventually.of_forall h
+
+variable {t} in
+/-- **A property on the carrier of `𝐓[F]` is a property at almost every field of the term whose
+integrand does not vanish**: the eliminator of `AEOnSupport`. -/
+theorem AEOnSupport.ae {p : V → Prop} (h : t.AEOnSupport p) :
+    ∀ᵐ x ∂t.measure, x ∈ (t.integrand ⁻¹' {0})ᶜ → p (t.toBlock x) :=
+  h
+
+variable {t} in
+/-- **A consequence of a property which holds on the carrier of `𝐓[F]` holds there too.** -/
 theorem AEOnSupport.mono {p q : V → Prop} (h : t.AEOnSupport p) (hpq : ∀ W, p W → q W) :
     t.AEOnSupport q :=
   Filter.Eventually.mono h fun _ hx h0 ↦ hpq _ (hx h0)
+
+variable {t} in
+/-- Two properties which hold on the carrier of `𝐓[F]` hold there together. -/
+theorem AEOnSupport.and {p q : V → Prop} (hp : t.AEOnSupport p) (hq : t.AEOnSupport q) :
+    t.AEOnSupport fun W ↦ p W ∧ q W :=
+  Filter.Eventually.mp hp (Filter.Eventually.mono hq fun _ hq hp h0 ↦ ⟨hp h0, hq h0⟩)
+
+variable {t} in
+@[simp]
+theorem aeOnSupport_and {p q : V → Prop} :
+    (t.AEOnSupport fun W ↦ p W ∧ q W) ↔ t.AEOnSupport p ∧ t.AEOnSupport q :=
+  ⟨fun h ↦ ⟨h.mono fun _ ↦ And.left, h.mono fun _ ↦ And.right⟩, fun h ↦ h.1.and h.2⟩
 
 variable {t} in
 /-- What holds on the carrier of `𝐓[F]` holds almost everywhere for the measure `F τ`. -/
@@ -219,7 +245,9 @@ theorem IsPositive.mulBlock {t : ExpansionTerm.{u} V} (ht : t.IsPositive) (hg0 :
   isPositive_mulIntegrand ht _ fun _ ↦ Complex.zero_le_real.2 (hg0 _)
 
 /-- **The measure of a term multiplied by a nonnegative function `g` of the block field is its
-measure with the density `g`**, for every term: the positive part of `F g` is `F⁺ g`. -/
+measure with the density `g`**, for every term: the positive part of `F g` is `F⁺ g`.  The measure
+`𝐓[F]` (`toMeasure`) is the image of `(Re F)⁺ τ`, the measure of the term only for a positive term;
+for a complex term, `complexIntegral_mulBlock`. -/
 theorem toMeasure_mulBlock (hg0 : ∀ W, 0 ≤ g W) :
     (t.mulBlock hg).toMeasure = t.toMeasure.withDensity fun W ↦ ENNReal.ofReal (g W) := by
   have hA : Measurable fun x ↦ (t.posPart x : ℝ≥0∞) := t.measurable_posPart.coe_nnreal_ennreal
@@ -295,7 +323,7 @@ theorem resample_mulBlock {g : GField G m → ℝ} (hg : Measurable g)
 /-- **A property of the block field which survives a change of the field on `B` and holds on the
 carrier of `𝐓[F]` holds on that of the resampled term**: the integrand is that of the term at the
 first coordinate, and the block field is glued on `B`. -/
-theorem AEOnSupport.resample [IsSFiniteKernel κ] {t : ExpansionTerm.{u} (GField G m)}
+theorem AEOnSupport.resample {t : ExpansionTerm.{u} (GField G m)}
     {p : GField G m → Prop} (h : t.AEOnSupport p) (hpB : ∀ v V, p V → p (GField.glue B v V)) :
     (t.resample B κ).AEOnSupport p :=
   (Measure.quasiMeasurePreserving_fst_compProd.ae h).mono fun _ hx h0 ↦ hpB _ _ (hx h0)
@@ -387,8 +415,7 @@ theorem complexIntegral_resample_of_glue
   simp only [complexIntegral_resample_eq, hfB]
   refine Measure.integral_compProd_comp_fst_of_support_subset
     (f := fun x ↦ t.integrand x • f (t.toBlock x))
-    (t.measurable_integrand (measurableSet_singleton 0)).compl
-    (Filter.Eventually.mono h fun _ hx hS ↦ hx hS)
+    (t.measurable_integrand (measurableSet_singleton 0)).compl h.ae
     (t.measurable_integrand.aestronglyMeasurable.smul
       (hf.comp_measurable t.measurable_toBlock).aestronglyMeasurable) fun x hx h0 ↦ hx ?_
   rw [Set.mem_preimage, Set.mem_singleton_iff] at h0

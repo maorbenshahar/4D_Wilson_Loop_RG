@@ -39,11 +39,11 @@ concludes.
   a term is the term resampled on both boxes and weighted by both weights.
 * `Label.complexIntegral_rComponentTerm_comm`, `Label.toMeasure_rComponentTerm_comm`: the parts of
   `𝐑_X` and `𝐑_Y` commute on terms (the remark after `def:r-operation`).
-* `Label.rComponent_add`, `Label.rComponent_sum`, `Label.rComponentAddHom`: `𝐑_X` is additive on
-  measures.
-* `Label.rComponent_rComponent`, `Label.rComponent_comm`, `Label.commute_rComponentAddHom`:
+* `Label.rComponent_add`, `Label.rComponent_sum`, `Label.rComponentEnd`: `𝐑_X` is additive on
+  measures, an additive endomorphism of the measures.
+* `Label.rComponent_rComponent`, `Label.rComponent_comm`, `Label.commute_rComponentEnd`:
   `𝐑_X 𝐑_Y` is the sum of its four parts, and `𝐑_X` and `𝐑_Y` commute, on every measure and as
-  additive maps (the remark after `def:r-operation`).
+  endomorphisms (the remark after `def:r-operation`).
 
 ## Implementation notes
 
@@ -231,11 +231,11 @@ theorem rComponent_add (μ ν : Measure (GField G (C.cellNum n))) :
   simp only [rComponent_eq_sum, GField.resample_add, withDensity_add_measure, sum_add_distrib]
 
 variable (ℓ) in
-/-- **`𝐑_X` as an additive map** of the measures on the gauge fields of `T^{(n)}`, an element of
-`AddMonoid.End`, in which the order-free product `Π_{X ∈ 𝒳} 𝐑_X` (`Finset.noncommProd`) is
-additive. -/
+/-- **`𝐑_X` as an endomorphism** of the additive monoid of the measures on the gauge fields of
+`T^{(n)}` (`AddMonoid.End`), in which the order-free product `Π_{X ∈ 𝒳} 𝐑_X`
+(`Finset.noncommProd`, `Label.rComponentsProd`) is taken. -/
 @[simps]
-def rComponentAddHom : AddMonoid.End (Measure (GField G (C.cellNum n))) where
+def rComponentEnd : AddMonoid.End (Measure (GField G (C.cellNum n))) where
   toFun := ℓ.rComponent P X 𝔫 s
   map_zero' := ℓ.rComponent_zero P X 𝔫 s
   map_add' := ℓ.rComponent_add P X 𝔫 s
@@ -244,7 +244,7 @@ variable (ℓ) in
 /-- **`𝐑_X` of a finite sum of measures** is the sum of the `𝐑_X` (Core, `eq:r-component`). -/
 theorem rComponent_sum {ι : Type*} (I : Finset ι) (τ : ι → Measure (GField G (C.cellNum n))) :
     ℓ.rComponent P X 𝔫 s (∑ i ∈ I, τ i) = ∑ i ∈ I, ℓ.rComponent P X 𝔫 s (τ i) :=
-  map_sum (ℓ.rComponentAddHom P X 𝔫 s) τ I
+  map_sum (ℓ.rComponentEnd P X 𝔫 s) τ I
 
 variable {P X 𝔫 s} {Y : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X)
   (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y)
@@ -284,11 +284,11 @@ theorem rComponent_comm :
   simp only [mul_comm]
 
 omit τ in
-/-- **`𝐑_X` and `𝐑_Y` commute as additive maps of measures** (Core, the remark after
+/-- **`𝐑_X` and `𝐑_Y` commute as endomorphisms of the measures** (Core, the remark after
 `def:r-operation`), for distinct small and old components `X` and `Y`: the commutation in
 `AddMonoid.End`, which the order-free product `Π_{X ∈ 𝒳} 𝐑_X` (`Finset.noncommProd`) takes. -/
-theorem commute_rComponentAddHom :
-    Commute (ℓ.rComponentAddHom P X 𝔫 s) (ℓ.rComponentAddHom P Y 𝔫 s) :=
+theorem commute_rComponentEnd :
+    Commute (ℓ.rComponentEnd P X 𝔫 s) (ℓ.rComponentEnd P Y 𝔫 s) :=
   AddMonoidHom.ext (rComponent_comm hX hY hXY)
 
 end Measure
