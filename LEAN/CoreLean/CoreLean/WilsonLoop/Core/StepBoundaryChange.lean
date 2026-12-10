@@ -28,8 +28,6 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   reference field of the fibre of `(V^{out}_n, W)`.
 * `HistoryTests.StepIdentitySetting.fluctFactor`: the factor `stepFluctFactor` (`StepIdentity.lean`)
   in the setting: the function `F` of `eq:boundary-change-identity`.
-* `HistoryTests.StepIdentitySetting.changeTerm`: a term of `eq:step-identity` after the change of
-  variables, the right side of `eq:boundary-change-identity` at the reference field of the fibre.
 
 ## Main statements
 
@@ -53,9 +51,10 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 * `HistoryTests.StepIdentitySetting.boundaryChangeParams`,
   `StepIdentitySetting.hyp_toBoundaryChangeStep`: the hypotheses of `prop:boundary-change` on the
   parameters in the setting, and at the step of a term and the reference field of its fibre.
-* `HistoryTests.StepIdentitySetting.integral_fluctIntegrand_eq`: the integral over `A` of a term
-  of `eq:step-identity` is the right side of `eq:boundary-change-identity` (`changeTerm`);
-  `StepIdentitySetting.integrand_eq_changeTerm` is the same under the outer factors.
+* `HistoryTests.StepIdentitySetting.boundaryChangeHolds`: the conclusion of `prop:boundary-change`
+  in the setting; `StepIdentitySetting.indicator_fluctIntegrand_eq`: the integrand over `A` of a
+  term of `eq:step-identity` is that of the left side of `eq:boundary-change-identity`, the input
+  of the change of variables of every region `Λ_{n+1}` (`Core/StepTermSum.lean`).
 
 ## Implementation notes
 
@@ -559,81 +558,43 @@ abbrev fluctFactor (Ω : ℓ.newRegions hk) (Φ : GField G (C.cellNum n) → E)
     (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) : E :=
   H.stepFluctFactor ℓ T.hLR Ω (T.W Ω).sites T.V T.g Φ A w Vo
 
-/-- **A term of `eq:step-identity` after the change of variables** (Core, `lem:step-term`, "The
-change of variables"): at a choice `σ` with the region `Ω_{n+1}`, a set `𝖱` of cubes of
-`Ω^{∼-1}_{n+1}`, a function `Φ`, a field `W` and a field `V^{out}_n`, the right side of
-`eq:boundary-change-identity` (`BoundaryChangeStep.changeIntegral`) at the step of the choice with
-the set `𝖱` (`StepChoice.setR`) and the reference field of the fibre (`fibreField`), with the
-threshold `ϑ_n`, the sets `Ω^{∼-1}_{n+1} \ 𝖱` and `𝖱`, and the other factors of the integrand
-(`fluctFactor`) on the fluctuations with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` in the place of `F`. -/
-def changeTerm (σ : ℓ.StepChoice hk) (R : Finset (C.s (n + 1) hk).Idx)
-    (Φ : GField G (C.cellNum n) → E) (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier)
-    (Vout : ℓ.stepOutBonds σ.region → G.carrier) : E :=
-  (T.toBoundaryChangeStep (σ.setR R)
-      (T.fibreField σ.region w (T.outField σ.region Vout))).changeIntegral (H.ϑ n)
-    (ℓ.stepInnerCubes σ \ R) R
-    ((fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator fun A ↦
-      T.fluctFactor σ.region Φ A w (T.outField σ.region Vout))
+include T in
+/-- **The constants of `prop:boundary-change` hold in the setting**: numbers `B` of the
+proposition for the constants `K` of `thm:minimiser`
+(`MinimiserConstants.IsBoundaryChangeConstants`) give its conclusion for the tests of the
+setting. -/
+theorem boundaryChangeHolds {B : BoundaryChangeConstants}
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) : B.Holds O H K.eM₁ K.R₂ :=
+  hB C H T.minimiserSetting.L_eq T.minimiserSetting.eMc_le_mT T.minimiserSetting.cubeTest_eq
 
-/-- **The integral over `A` of a term of `eq:step-identity` after the change of variables**
-(Core, `lem:step-term`, "The change of variables"): at a choice `σ` with the region `Ω_{n+1}`, a
-set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, a field `V^{out}_n` and a field `W ∈ 𝒲`, under the
-hypotheses of `prop:boundary-change` at the choice with the set `𝖱` (`StepChoice.setR`) and the
-reference field of the fibre (`fibreField`), the integral over the fluctuations with
-`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` of the integrand of `eq:step-identity` is the right side of
-`eq:boundary-change-identity` (`changeTerm`).  The field `eq:step-field` has the properties which
-the proposition reads (`stepField_isStepField`). -/
-theorem integral_fluctIntegrand_eq {B : BoundaryChangeConstants}
-    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (σ : ℓ.StepChoice hk)
-    {R : Finset (C.s (n + 1) hk).Idx}
-    (hR : R ⊆ ℓ.stepInnerCubes σ)
-    (Φ : GField G (C.cellNum n) → E) (Vout : ℓ.stepOutBonds σ.region → G.carrier)
-    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout)
-    (h : (T.toBoundaryChangeStep (σ.setR R)
-      (T.fibreField σ.region w (T.outField σ.region Vout))).Hyp B O) :
-    ∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
-        T.fluctIntegrand σ.region R Φ A w (T.outField σ.region Vout) =
-      T.changeTerm σ R Φ w Vout := by
-  have hh := hB C H T.minimiserSetting.L_eq T.minimiserSetting.eMc_le_mT
-    T.minimiserSetting.cubeTest_eq
-  rw [← integral_indicator (measurableSet_fluctDomain _ _), changeTerm]
-  refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun A ↦ ?_))
-    (hh.integral_eq h le_rfl sdiff_subset hR _ (fun A hA ↦ Set.mem_of_indicator_ne_zero hA)
-      (fun A ↦ H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
-        (T.outField σ.region Vout))
-      fun A hA ↦ T.stepField_isStepField (σ.setR R) hw (Set.mem_of_indicator_ne_zero hA))
-  dsimp only [toBoundaryChangeStep, HistoryTests.BoundaryChangeStep.fluct]
+/-- **The integrand over `A` of a term of `eq:step-identity` is that of the left side of
+`eq:boundary-change-identity`** (Core, the proof of `lem:step-term`, "The change of variables":
+"with the remaining factors of the integrand over `A` in the place of `F`"): at a choice `σ` with
+the region `Ω_{n+1}` and a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, on the fluctuations with
+`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`, the integrand is
+`χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱) χ^{(n)c}(𝖱) χ'_n(S_{n+1})` (with `S_{n+1}` of `σ.setR R`, which is that
+of every choice with the region of `σ` and the set `𝖱`, such as `σ.toRegion R Λ`) times the other
+factors (`fluctFactor`), both off the domain being `0`. -/
+theorem indicator_fluctIntegrand_eq (σ : ℓ.StepChoice hk) {R : Finset (C.s (n + 1) hk).Idx}
+    (hR : R ⊆ ℓ.stepInnerCubes σ) (Φ : GField G (C.cellNum n) → E)
+    (Vout : ℓ.stepOutBonds σ.region → G.carrier)
+    (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier)
+    (A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) :
+    (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator
+        (fun A ↦ T.fluctIntegrand σ.region R Φ A w (T.outField σ.region Vout)) A =
+      (fluctPassProduct hk (H.ϑ n) (fluctMagnitude T.g (ℓ.regionFluct σ.region A))
+            (ℓ.stepInnerCubes σ \ R) *
+          fluctFailProduct hk (H.ϑ n) (fluctMagnitude T.g (ℓ.regionFluct σ.region A)) R *
+          H.deviationTestProduct n hk (σ.setR R).newS
+            (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
+              (T.outField σ.region Vout))) •
+        (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator
+          (fun A ↦ T.fluctFactor σ.region Φ A w (T.outField σ.region Vout)) A := by
   by_cases hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)
-  · rw [Set.indicator_of_mem hA, fluctIntegrand, stepFluctIntegrand]
-    refine congr_arg₂ (· • ·) ?_ (Set.indicator_of_mem hA fun A ↦
-      T.fluctFactor σ.region Φ A w (T.outField σ.region Vout)).symm
+  · rw [Set.indicator_of_mem hA, Set.indicator_of_mem hA, fluctIntegrand, stepFluctIntegrand]
     simp only [stepFluctWeight, Label.StepChoice.newS_setR σ hR]
     rfl
-  · rw [Set.indicator_of_notMem hA]
-    exact (smul_eq_zero_of_right _ (Set.indicator_of_notMem hA fun A ↦
-      T.fluctFactor σ.region Φ A w (T.outField σ.region Vout))).symm
-
-/-- **The integrand of a term of `eq:step-identity` after the change of variables** (Core,
-`lem:step-term`, "The change of variables"): `integral_fluctIntegrand_eq` under the factors
-`f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`; the form in which the integrals over `W` and `V^{out}_n` of
-the term `StepIdentitySetting.term` take it. -/
-theorem integrand_eq_changeTerm {B : BoundaryChangeConstants}
-    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (σ : ℓ.StepChoice hk)
-    {R : Finset (C.s (n + 1) hk).Idx}
-    (hR : R ⊆ ℓ.stepInnerCubes σ)
-    (f : GField G (C.cellNum (n + 1)) → ℝ) (Φ : GField G (C.cellNum n) → E)
-    (Vout : ℓ.stepOutBonds σ.region → G.carrier)
-    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout)
-    (h : (T.toBoundaryChangeStep (σ.setR R)
-      (T.fibreField σ.region w (T.outField σ.region Vout))).Hyp B O) :
-    T.integrand σ.region R f Φ w (T.outField σ.region Vout) =
-      (f (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) *
-          H.stepOuterWeight ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g w
-            (T.outField σ.region Vout)) •
-        T.changeTerm σ R Φ w Vout := by
-  rw [integrand, stepIntegrand, T.integral_fluctIntegrand_eq hB σ hR Φ Vout hw h]
+  · rw [Set.indicator_of_notMem hA, Set.indicator_of_notMem hA, smul_zero]
 
 end StepIdentitySetting
 

@@ -55,6 +55,8 @@ The next step (the terms of the step summed over `Λ`) takes these at the choice
   `HistoryTests.stepBoundaryChangeField_setFail`, `HistoryTests.stepLocalisedField_setFail`,
   `HistoryTests.stepChange_setFail`, `HistoryTests.stepPreDomain_setFail`: the objects of the
   change of variables at choices with the same `Λ_{n+1}`.
+* `CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_exists`:
+  the integral of a region `Λ` which no failing bonds give vanishes.
 * `CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.changeIntegral_regionIndicator_smul`,
   `Holds.integral_regionIndicator_smul_eq`: `eq:boundary-change-identity` with `𝟏_Λ`.
 
@@ -383,6 +385,22 @@ def regionChangeIntegral (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).
           localDeviationProduct S.hk H.κs (H.ϑ S.n) S.g (S.fluct A') S.localisedField
             S.referenceField S.testCubes)) •
       F (S.change A')
+
+/-- The integral of a region vanishes at the function `F = 0`. -/
+@[simp]
+theorem regionChangeIntegral_zero (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
+    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) :
+    S.regionChangeIntegral t t' X R Λ (0 : (S.unitBonds → LieSpace S.P.hG) → E) = 0 := by
+  simp [regionChangeIntegral]
+
+/-- **The integral of a region `Λ` which no failing bonds give vanishes**: its indicator is zero
+(`CubeSystem.regionIndicator_eq_zero_of_not_exists`). -/
+theorem regionChangeIntegral_eq_zero_of_not_exists {R : Finset (C.s (S.n + 1) S.hk).Idx}
+    {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
+    (h : ¬∃ F, C.cascadeRegion S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R F = Λ) (t t' : ℝ≥0∞)
+    (X : Finset (C.s (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
+    S.regionChangeIntegral t t' X R Λ F = 0 := by
+  simp [regionChangeIntegral, CubeSystem.regionIndicator_eq_zero_of_not_exists h]
 
 end HistoryTests.BoundaryChangeStep
 

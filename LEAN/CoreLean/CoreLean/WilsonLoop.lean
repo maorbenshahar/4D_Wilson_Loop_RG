@@ -211,6 +211,7 @@ import CoreLean.WilsonLoop.Core.StepPointNeBot
 import CoreLean.WilsonLoop.Core.StepReferenceFamily
 import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Core.StepSetting
+import CoreLean.WilsonLoop.Core.StepTermSum
 import CoreLean.WilsonLoop.Core.StepTests
 import CoreLean.WilsonLoop.Core.StepUnitData
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
