@@ -50,8 +50,9 @@ arbitrary kernel `κ`.
   contains the bonds at `A`.
 * `GField.integral_resample_smulAverage`: hence, for a probability measure `γ`, it does not change
   the integral of a function invariant under these transformations (Core
-  `lem:r-normalisation`(iii)); `GField.apply_smul_eq_of_glue`: a function which does not read the
-  field on `B` is such a function.
+  `lem:r-normalisation`(iii)), and `GField.lintegral_resample_smulAverage` the lower integral;
+  `GField.apply_smul_eq_of_glue`: a function which does not read the field on `B` is such a
+  function.
 
 ## Implementation notes
 
@@ -305,6 +306,16 @@ theorem integral_resample_smulAverage [IsProbabilityMeasure γ] {E : Type*}
     ∫ W, f W ∂resample B (κ.smulAverage γ) τ = ∫ W, f W ∂resample B κ τ := by
   rw [resample_smulAverage (A := A) κ τ γ hγ hB]
   exact Measure.integral_smulAverage _ _ hf (hγ.mono hfA)
+
+/-- **Averaging the resampled values over gauge transformations of the points of `A` does not
+change the lower integral of an invariant function** (Core, `lem:r-normalisation`(iii)). -/
+theorem lintegral_resample_smulAverage [IsProbabilityMeasure γ]
+    (hγ : ∀ᵐ u ∂γ, u ∈ GaugeTransform.trivialOff A) (hB : ContainsBondsAt B A)
+    {f : GField G m → ℝ≥0∞} (hf : Measurable f)
+    (hfA : ∀ u ∈ GaugeTransform.trivialOff (K := G.carrier) A, ∀ W, f (u • W) = f W) :
+    ∫⁻ W, f W ∂resample B (κ.smulAverage γ) τ = ∫⁻ W, f W ∂resample B κ τ := by
+  rw [resample_smulAverage (A := A) κ τ γ hγ hB]
+  exact Measure.lintegral_smulAverage_of_invariant _ _ hf (hγ.mono hfA)
 
 /-- **The resampling depends only on the law `τ^out` of the field off `B`** (Core, `eq:r-prime`:
 `κ(·; V^out) ⊗ τ^out`), if `κ(V)` reads `V` only off `B`: two measures with the same image under

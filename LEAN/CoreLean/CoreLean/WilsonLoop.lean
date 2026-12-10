@@ -159,6 +159,7 @@ import CoreLean.WilsonLoop.Core.Polarisation
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
+import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.ReblockInvariance
@@ -385,6 +386,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpa
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit

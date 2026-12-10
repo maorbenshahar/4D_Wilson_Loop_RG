@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.BoxWeight
 import CoreLean.WilsonLoop.Core.TermExpansion
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
+import CoreLean.WilsonLoop.Lattice.ResampleComm
 import Mathlib.Probability.Kernel.Composition.WithDensity
 
 /-!
@@ -23,6 +25,8 @@ positive) and the shape of the expansion, and its image measure is the resamplin
 * `ExpansionTerm.complexIntegral t f`: the integral `∫ F · (f ∘ π) dτ` of `f` against the complex
   measure `𝐓[F]` of a term (`ExpansionTerm.complexIntegral_indicator`).
 * `ExpansionTerm.resample t B κ`: the term resampled on the bonds of `B` with the kernel `κ`.
+* `ExpansionTerm.mulBlock t hg`: the term with the integrand multiplied by a real function `g` of
+  the block field.
 * `CoreLean.WilsonLoop.Label.rPrimeTerm`, `Label.rPrimeGaugeTerm`: `𝐑'_X` and `𝐑̄'_X` on a term,
   the resampling with the kernels `boxMeanKernel` and `boxMeanGaugeKernel` of `ν_X` and `ν̄_X`.
 
@@ -41,6 +45,11 @@ positive) and the shape of the expansion, and its image measure is the resamplin
   the mass.
 * `ExpansionTerm.complexIntegral_resample_smulAverage`, `Label.complexIntegral_rPrimeGaugeTerm`:
   `lem:r-normalisation`(iii) for complex terms.
+* `ExpansionTerm.complexIntegral_mulBlock`, `ExpansionTerm.toMeasure_mulBlock`: the measure of
+  `t.mulBlock hg` is `g · 𝐓[F]`.
+* `ExpansionTerm.complexIntegral_resample_resample_comm`,
+  `ExpansionTerm.toMeasure_resample_resample_comm` (the remark after `def:r-operation`): the
+  resamplings of a term on disjoint sets of bonds commute, if neither kernel reads the other's set.
 
 ## Implementation notes
 
@@ -108,7 +117,67 @@ instance : SFinite t.weighted := by
   unfold weighted
   infer_instance
 
+/-- **A bounded function is integrable against the complex measure of a term with an integrable
+integrand**: `F · (f ∘ π)` is integrable. -/
+theorem integrable_smul_comp_toBlock (hF : Integrable t.integrand t.measure) {f : V → E}
+    (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c) :
+    Integrable (fun x ↦ t.integrand x • f (t.toBlock x)) t.measure :=
+  (hF.norm.mul_const c).mono' (t.measurable_integrand.stronglyMeasurable.smul
+      (hf.comp_measurable t.measurable_toBlock)).aestronglyMeasurable
+    (.of_forall fun x ↦ by
+      rw [norm_smul]
+      exact mul_le_mul_of_nonneg_left (hfc _) (norm_nonneg _))
+
+/-- **The integral against the complex measure of a term is additive** in integrable functions. -/
+theorem complexIntegral_add {f g : V → E}
+    (hf : Integrable (fun x ↦ t.integrand x • f (t.toBlock x)) t.measure)
+    (hg : Integrable (fun x ↦ t.integrand x • g (t.toBlock x)) t.measure) :
+    t.complexIntegral (f + g) = t.complexIntegral f + t.complexIntegral g := by
+  simp only [complexIntegral, Pi.add_apply, smul_add]
+  exact integral_add hf hg
+
 end ComplexIntegral
+
+/-! ### Multiplying a term by a function of the block field -/
+
+section MulBlock
+
+variable {V : Type*} [MeasurableSpace V] (t : ExpansionTerm.{u} V) {g : V → ℝ}
+  (hg : Measurable g)
+
+/-- **The term with the integrand multiplied by a real function `g` of the block field**: its
+complex measure is `g · 𝐓[F]` (`complexIntegral_mulBlock`), and for a positive term and `g ≥ 0`
+its measure is `𝐓[F]` with the density `g` (`toMeasure_mulBlock`).  The operation `𝐑_X` of the
+Core multiplies `𝐑̄'_X τ` and `𝐑'_X τ` by `χ_n(X^{∼-6})` and `1 - χ_n(X^{∼-6})` so
+(`eq:r-component`). -/
+abbrev mulBlock : ExpansionTerm.{u} V :=
+  t.mulIntegrand (fun x ↦ (g (t.toBlock x) : ℂ))
+    (Complex.measurable_ofReal.comp (hg.comp t.measurable_toBlock))
+
+/-- The integral against the complex measure of `g · 𝐓[F]` is that of `g f` against `𝐓[F]`. -/
+theorem complexIntegral_mulBlock {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (f : V → E) :
+    (t.mulBlock hg).complexIntegral f = t.complexIntegral fun W ↦ (g W : ℂ) • f W := by
+  change ∫ x, (t.integrand x * (g (t.toBlock x) : ℂ)) • f (t.toBlock x) ∂t.measure = _
+  simp only [complexIntegral, mul_smul]
+
+open scoped ComplexOrder in
+/-- **Multiplying a positive term by a nonnegative function of the block field keeps it
+positive.** -/
+theorem IsPositive.mulBlock {t : ExpansionTerm.{u} V} (ht : t.IsPositive) (hg0 : ∀ W, 0 ≤ g W) :
+    (t.mulBlock hg).IsPositive :=
+  isPositive_mulIntegrand ht _ fun _ ↦ Complex.zero_le_real.2 (hg0 _)
+
+/-- **The measure of a positive term multiplied by a nonnegative function `g` of the block field
+is `𝐓[F]` with the density `g`.** -/
+theorem toMeasure_mulBlock {t : ExpansionTerm.{u} V} (ht : t.IsPositive) (hg0 : ∀ W, 0 ≤ g W) :
+    (t.mulBlock hg).toMeasure = t.toMeasure.withDensity fun W ↦ ENNReal.ofReal (g W) := by
+  rw [toMeasure, weighted_mulIntegrand ht _ fun x ↦ Complex.zero_le_real.2 (hg0 _), toMeasure,
+    ← Measure.map_withDensity_comp _ t.measurable_toBlock hg.ennreal_ofReal]
+  simp only [Complex.ofReal_re, Function.comp_def, ENNReal.ofReal]
+  rfl
+
+end MulBlock
 
 /-! ### The resampled term -/
 
@@ -188,6 +257,13 @@ theorem mass_resample (h : ∀ᵐ x ∂t.measure, κ (t.toBlock x) univ = 1) :
     _ = (t.weighted ⊗ₘ κ.comap t.toBlock t.measurable_toBlock).fst univ := Measure.fst_univ.symm
     _ = t.mass := by rw [Measure.fst_compProd_of_ae h', weighted_apply_univ]
 
+omit [IsSFiniteKernel κ] in
+/-- **The integrand of the resampled term is integrable** where that of the term is, for a finite
+kernel. -/
+theorem integrable_integrand_resample [IsFiniteKernel κ] (hF : Integrable t.integrand t.measure) :
+    Integrable (t.resample B κ).integrand (t.resample B κ).measure :=
+  hF.comp_fst_compProd
+
 /-- **The integral against the complex measure of the resampled term** (Core, `eq:r-prime`,
 complex form): `∫ f d𝐓'[F] = ∫ (∫ f(glue v V) dκ(V)(v)) d𝐓[F](V)`, for a finite kernel, an
 integrable `F` and a bounded `f`. -/
@@ -195,20 +271,12 @@ theorem complexIntegral_resample [IsFiniteKernel κ] (hF : Integrable t.integran
     {f : GField G m → E} (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c) :
     (t.resample B κ).complexIntegral f =
       t.complexIntegral fun V ↦ ∫ v, f (GField.glue B v V) ∂κ V := by
-  have hm : StronglyMeasurable fun p : t.Field × (B → G.carrier) ↦
-      t.integrand p.1 • f (GField.glue B p.2 (t.toBlock p.1)) :=
-    (t.measurable_integrand.comp measurable_fst).stronglyMeasurable.smul
-      (hf.comp_measurable (t.resample B κ).measurable_toBlock)
-  have hint : Integrable (fun p : t.Field × (B → G.carrier) ↦
-      t.integrand p.1 • f (GField.glue B p.2 (t.toBlock p.1)))
-      (t.measure ⊗ₘ κ.comap t.toBlock t.measurable_toBlock) := by
-    refine (hF.comp_fst_compProd.norm.mul_const c).mono' hm.aestronglyMeasurable
-      (.of_forall fun p ↦ ?_)
-    rw [norm_smul]
-    exact mul_le_mul_of_nonneg_left (hfc _) (norm_nonneg _)
-  rw [complexIntegral_resample_eq, Measure.integral_compProd hint, complexIntegral]
+  refine (Measure.integral_compProd ((t.resample B κ).integrable_smul_comp_toBlock
+    (integrable_integrand_resample t B κ hF) hf hfc)).trans ?_
+  rw [complexIntegral]
   congr 1 with x
   rw [Kernel.comap_apply, ← integral_smul]
+  rfl
 
 /-- **The complex measure of the resampled term** (Core, `eq:r-prime`, complex form):
 `𝐓'[F](s) = ∫ κ(V)({v | glue v V ∈ s}) d𝐓[F](V)`, for a finite kernel and an integrable `F`. -/
@@ -257,6 +325,52 @@ theorem complexIntegral_resample_smulAverage {A : Set (Site m)}
   rw [GField.glue_smul hu hB, hfA u hu]
 
 end Resample
+
+/-! ### The resamplings of disjoint sets of bonds commute on a term -/
+
+section ResampleComm
+
+variable {N m : ℕ} {G : GaugeGroup N} (t : ExpansionTerm.{u} (GField G m))
+  {B₁ B₂ : Finset (Fin 4 × Site m)} (κ₁ : Kernel (GField G m) (B₁ → G.carrier))
+  (κ₂ : Kernel (GField G m) (B₂ → G.carrier)) [IsSFiniteKernel κ₁] [IsSFiniteKernel κ₂]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+
+/-- **The integral against the complex measure of a term resampled twice**, on `B₂` with `κ₂` and
+then on `B₁` with `κ₁`: the integral of `F(x) f(W)` against `τ ⊗ (ρ₁ ∘ₖ ρ₂)(π ·)`, `ρᵢ` the
+resampling kernels (`GField.map_compProd_compProd_glue`). -/
+theorem complexIntegral_resample_resample {f : GField G m → E} (hf : StronglyMeasurable f) :
+    ((t.resample B₂ κ₂).resample B₁ κ₁).complexIntegral f =
+      ∫ p, t.integrand p.1 • f p.2 ∂(t.measure ⊗ₘ
+        (GField.resampleKernel B₁ κ₁ ∘ₖ GField.resampleKernel B₂ κ₂).comap t.toBlock
+          t.measurable_toBlock) := by
+  have hΦ : Measurable fun q : (t.Field × (B₂ → G.carrier)) × (B₁ → G.carrier) ↦
+      (q.1.1, GField.glue B₁ q.2 (GField.glue B₂ q.1.2 (t.toBlock q.1.1))) :=
+    measurable_fst.fst.prodMk ((t.resample B₂ κ₂).resample B₁ κ₁).measurable_toBlock
+  rw [← GField.map_compProd_compProd_glue κ₁ κ₂ t.measure t.measurable_toBlock,
+    integral_map (f := fun p : t.Field × GField G m ↦ t.integrand p.1 • f p.2) hΦ.aemeasurable
+      ((t.measurable_integrand.comp measurable_fst).stronglyMeasurable.smul
+        (hf.comp_measurable measurable_snd)).aestronglyMeasurable]
+  rfl
+
+/-- **The resamplings of a term on disjoint sets of bonds commute**, on the complex measure, if
+each kernel does not read the field on the other's set (Core, the remark after `def:r-operation`,
+for complex measures). -/
+theorem complexIntegral_resample_resample_comm (hB : Disjoint B₁ B₂)
+    (hκ₁ : ∀ v V, κ₁ (GField.glue B₂ v V) = κ₁ V) (hκ₂ : ∀ v V, κ₂ (GField.glue B₁ v V) = κ₂ V)
+    {f : GField G m → E} (hf : StronglyMeasurable f) :
+    ((t.resample B₂ κ₂).resample B₁ κ₁).complexIntegral f =
+      ((t.resample B₁ κ₁).resample B₂ κ₂).complexIntegral f := by
+  rw [complexIntegral_resample_resample _ _ _ hf, complexIntegral_resample_resample _ _ _ hf,
+    GField.resampleKernel_comp_comm κ₁ κ₂ hB hκ₁ hκ₂]
+
+/-- **The resamplings of a term on disjoint sets of bonds commute**, on the measure `𝐓[F]`. -/
+theorem toMeasure_resample_resample_comm (hB : Disjoint B₁ B₂)
+    (hκ₁ : ∀ v V, κ₁ (GField.glue B₂ v V) = κ₁ V) (hκ₂ : ∀ v V, κ₂ (GField.glue B₁ v V) = κ₂ V) :
+    ((t.resample B₂ κ₂).resample B₁ κ₁).toMeasure =
+      ((t.resample B₁ κ₁).resample B₂ κ₂).toMeasure := by
+  simp only [toMeasure_resample, GField.resample_comm κ₁ κ₂ hB hκ₁ hκ₂]
+
+end ResampleComm
 
 end ExpansionTerm
 

@@ -19,9 +19,10 @@ from `γ`.  The average of a kernel `κ : Kernel α β` is the kernel of the ave
   integrals against the average.
 * `Measure.integral_map_prod_of_ae_comp_eq`: the image of `μ ⊗ γ` under a map `F` gives a
   function invariant under `F(·, g)`, for `γ`-almost every `g`, the integral that `μ` gives it.
-* `Measure.integral_smulAverage`: averaging does not change the integral of a function which is
-  invariant under `γ`-almost every element; `Measure.integral_compProd_smulAverage`: nor, for a
-  composition product, that of a function invariant in its second variable.
+* `Measure.integral_smulAverage`, `Measure.lintegral_smulAverage_of_invariant`: averaging does
+  not change the integral of a function which is invariant under `γ`-almost every element;
+  `Measure.integral_compProd_smulAverage`: nor, for a composition product, that of a function
+  invariant in its second variable.
 * `Measure.compProd_smulAverage`: `μ ⊗ₘ (κ.smulAverage γ)` is the image of `(μ ⊗ₘ κ) ⊗ γ` under the
   action on the second variable.
 * The instances `SFinite`, `IsFiniteMeasure`, `IsProbabilityMeasure` and `IsSFiniteKernel`,
@@ -107,6 +108,15 @@ theorem integral_smulAverage [IsProbabilityMeasure γ] {E : Type*} [NormedAddCom
     [NormedSpace ℝ E] {f : β → E} (hf : StronglyMeasurable f)
     (hfγ : ∀ᵐ g ∂γ, ∀ b, f (g • b) = f b) : ∫ b, f b ∂μ.smulAverage γ = ∫ b, f b ∂μ :=
   integral_map_prod_of_ae_comp_eq μ γ measurable_snd_smul_fst hf hfγ
+
+/-- **Averaging over a probability measure does not change the lower integral of an invariant
+function**: of a function `f` with `f (g • b) = f b` for `γ`-almost every `g`. -/
+theorem lintegral_smulAverage_of_invariant [IsProbabilityMeasure γ] {f : β → ℝ≥0∞}
+    (hf : Measurable f) (hfγ : ∀ᵐ g ∂γ, ∀ b, f (g • b) = f b) :
+    ∫⁻ b, f b ∂μ.smulAverage γ = ∫⁻ b, f b ∂μ := by
+  rw [lintegral_smulAverage μ γ hf]
+  refine lintegral_congr fun b ↦ ?_
+  rw [lintegral_congr_ae (hfγ.mono fun g hg ↦ hg b), lintegral_const, measure_univ, mul_one]
 
 end MeasureTheory.Measure
 
