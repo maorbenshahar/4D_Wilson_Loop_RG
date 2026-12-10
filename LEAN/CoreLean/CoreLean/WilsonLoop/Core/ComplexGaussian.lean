@@ -35,7 +35,8 @@ in `CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`).
   `complexGaussianRoot_unique` (it is the continuous root positive at the real `Q`, with
   `complexGaussianRoot_pos_of_real` of the ForMathlib file).  The
   invertibility of `Q` is `ContinuousLinearMap.isInvertible_complexDualMap`.
-* `lem:complex-gaussian`(ii): `integrable_cexp_neg_half_sub_smul` and `complexGaussian_bound`
+* `lem:complex-gaussian`(ii): `integrable_cexp_neg_half_sub_smul`,
+  `ComplexGaussianIntegrable.of_norm_le` and `complexGaussian_bound`
   (`eq:complex-gaussian-bound`).
 * `lem:complex-gaussian`(iii): `differentiableAt_complexGaussianIntegral`,
   `differentiableOn_complexGaussianIntegral`, and `DifferentiableOn.complexGaussianIntegral` for
@@ -364,6 +365,19 @@ theorem integrable_cexp_neg_half_sub_smul {Q : E →L[ℝ] E →L[ℝ] ℂ}
     (Filter.Eventually.of_forall fun y ↦ ?_)
   rw [Pi.smul_apply, smul_smul, ← mul_assoc, inv_mul_cancel₀ hr, one_mul,
     b.cexp_complexFormMatrix, ← Complex.exp_add, ← sub_eq_add_neg]
+
+omit [DecidableEq ι] in
+/-- **Gaussian-bounded integrands are integrable against `ν_Q`** (`lem:complex-gaussian`(ii)), for
+the predicate `ComplexGaussianIntegrable`: for `Q ∈ 𝒬`, `α` with `Re Q - α` positive definite and
+`Φ` with `‖Φ(A)‖ ≤ W e^{α‖A‖²/2}`, `e^{-⟨·, v⟩} Φ` is integrable against `ν_Q`
+(`integrable_cexp_neg_half_sub_smul`). -/
+theorem ComplexGaussianIntegrable.of_norm_le {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hQ : Q ∈ complexGaussianForms E) {α W : ℝ}
+    (hM : ∀ x ≠ 0, α * (b.equivFun x ⬝ᵥ b.equivFun x) < (Q x x).re) {Φ : E → F}
+    (hΦm : AEStronglyMeasurable Φ μ)
+    (hΦ : ∀ x, ‖Φ x‖ ≤ W * Real.exp (α * (b.equivFun x ⬝ᵥ b.equivFun x) / 2)) (v : E →L[ℝ] ℂ) :
+    ComplexGaussianIntegrable μ Q (fun x ↦ cexp (-v x) • Φ x) :=
+  complexGaussianIntegrable_cexp_smul_iff.2 (integrable_cexp_neg_half_sub_smul μ b hQ hM hΦm hΦ v)
 
 /-- **`eq:complex-gaussian-bound`** (`lem:complex-gaussian`(ii)): for `Q ∈ 𝒬`, `α` with
 `Re Q - α` positive definite and `Φ` with `‖Φ(A)‖ ≤ W e^{α‖A‖²/2}`,

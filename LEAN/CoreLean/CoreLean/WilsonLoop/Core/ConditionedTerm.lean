@@ -249,10 +249,10 @@ theorem condTerm_smul (a : (S₀ → F) × (S₀ → F)) (z : ℂ) (Φ : (S₀ �
 
 /-- `𝖦` is additive in the integrand, for integrands integrable against the tilted density. -/
 theorem condTerm_add {a : (S₀ → F) × (S₀ → F)} {Φ Φ' : (S₀ → F) → E'} {X : T → F}
-    (hΦ : Integrable (fun A ↦ Complex.exp (-O.condForm c S₀ A A / 2) •
-      Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ A))
-    (hΦ' : Integrable (fun A ↦ Complex.exp (-O.condForm c S₀ A A / 2) •
-      Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ' A)) :
+    (hΦ : ComplexGaussianIntegrable volume (O.condForm c S₀) fun A ↦
+      Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ A)
+    (hΦ' : ComplexGaussianIntegrable volume (O.condForm c S₀) fun A ↦
+      Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ' A) :
     O.condTerm c S₀ a (fun A ↦ Φ A + Φ' A) X =
       O.condTerm c S₀ a Φ X + O.condTerm c S₀ a Φ' X :=
   complexGaussianTiltedIntegral_add hΦ hΦ'
@@ -291,7 +291,7 @@ theorem condIntegral_smul (a : (S₀ → F) × (S₀ → F)) (z : ℂ) (Φ : (S�
 every `X` the integrand of the conditioned term `𝖦(X)` is integrable, and `X ↦ 𝖦(X)` is integrable
 against `μ₀`. -/
 def IsCondIntegrable (a : (S₀ → F) × (S₀ → F)) (Φ : (S₀ → F) → E') : Prop :=
-  (∀ X : T → F, Integrable fun A ↦ Complex.exp (-O.condForm c S₀ A A / 2) •
+  (∀ X : T → F, ComplexGaussianIntegrable volume (O.condForm c S₀) fun A ↦
       Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ A) ∧
     Integrable (fun X ↦ O.condTerm c S₀ a Φ (WithLp.ofLp X)) (stdGaussian (PiLp 2 fun _ : T ↦ F))
 
@@ -323,7 +323,7 @@ theorem condTerm_zero_right (a : (S₀ → F) × (S₀ → F)) (X : T → F) :
 against the tilted density. -/
 theorem condTerm_finsetSum {α : Type*} {a : (S₀ → F) × (S₀ → F)} (t : Finset α)
     {Φ : α → (S₀ → F) → E'} {X : T → F}
-    (h : ∀ i ∈ t, Integrable fun A ↦ Complex.exp (-O.condForm c S₀ A A / 2) •
+    (h : ∀ i ∈ t, ComplexGaussianIntegrable volume (O.condForm c S₀) fun A ↦
       Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ i A) :
     O.condTerm c S₀ a (fun A ↦ ∑ i ∈ t, Φ i A) X = ∑ i ∈ t, O.condTerm c S₀ a (Φ i) X :=
   complexGaussianTiltedIntegral_finsetSum t h
@@ -345,7 +345,7 @@ theorem isCondIntegrable_zero (a : (S₀ → F) × (S₀ → F)) :
 theorem IsCondIntegrable.finsetSum {α : Type*} {a : (S₀ → F) × (S₀ → F)} (t : Finset α)
     {Φ : α → (S₀ → F) → E'} (h : ∀ i ∈ t, O.IsCondIntegrable c S₀ a (Φ i)) :
     O.IsCondIntegrable c S₀ a fun A ↦ ∑ i ∈ t, Φ i A :=
-  ⟨fun X ↦ (integrable_finsetSum t fun i hi ↦ (h i hi).1 X).congr
+  ⟨fun X ↦ (complexGaussianIntegrable_finsetSum t fun i hi ↦ (h i hi).1 X).congr
       (.of_forall fun A ↦ by simp [Finset.smul_sum]),
     (integrable_finsetSum t fun i hi ↦ (h i hi).2).congr
       (.of_forall fun X ↦ (condTerm_finsetSum t fun i hi ↦ (h i hi).1 _).symm)⟩

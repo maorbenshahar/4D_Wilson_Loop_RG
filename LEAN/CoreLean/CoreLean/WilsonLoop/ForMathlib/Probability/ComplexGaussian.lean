@@ -29,6 +29,8 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
 * `ProbabilityTheory.complexGaussianRoot μ Q`: the root `det(Q/2π)^{1/2}`, defined as the inverse
   of `∫ e^{-Q(A, A)/2} dμ(A)`.
 * `ProbabilityTheory.complexGaussianIntegral μ Q f`: the integral `∫ f dν_Q`.
+* `ProbabilityTheory.ComplexGaussianIntegrable μ Q f`: `f` is integrable against `ν_Q`, that is,
+  `e^{-Q(A, A)/2} f(A)` is integrable for `μ`.
 * `QuadraticMap.complexForm M`: the complex form `M^c` of a real quadratic form `M`, its polar
   form `QuadraticMap.associatedCLM M` with values in `ℂ`.
 * `ContinuousLinearMap.symmPart`: the symmetric part `½(Q + Qᵀ)` of a form, with
@@ -50,6 +52,11 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
   subspace** belongs to `𝒬`; `QuadraticMap.PosDef.complexForm_mem_complexGaussianForms`: **the
   complex form of a positive definite real form** belongs to `𝒬`.
 * `ProbabilityTheory.convex_complexGaussianForms`: `𝒬` is convex.
+* `ProbabilityTheory.ComplexGaussianIntegrable.add`, `…neg`, `…sub`, `…const_smul`, `…congr`,
+  `complexGaussianIntegrable_finsetSum`: the integrable functions form a subspace;
+  `complexGaussianIntegral_add`, `complexGaussianIntegral_finsetSum`: `ν_Q` is additive on it;
+  `complexGaussianIntegrable_cexp_smul_iff`: the tilted integrand `e^{-⟨·, w⟩} Φ` in the form
+  `e^{-Q(A, A)/2 - ⟨A, w⟩} Φ(A)` of `lem:complex-gaussian`(ii).
 * `ProbabilityTheory.complexGaussianIntegral_addHaar_eq`: **`ν_Q` does not depend on the additive
   Haar measure `μ`**; `complexGaussianRoot_smul_measure`: the root scales inversely to `μ`.
 * `ProbabilityTheory.complexGaussianIntegral_eq_integral_gaussianOfForm`: **at a real form `Q`,
@@ -441,6 +448,85 @@ theorem complexGaussianIntegral_def (Q : E →L[ℝ] E →L[ℝ] ℂ) (f : E →
 theorem complexGaussianIntegral_smul (Q : E →L[ℝ] E →L[ℝ] ℂ) (c : ℂ) (f : E → F) :
     complexGaussianIntegral μ Q (fun x ↦ c • f x) = c • complexGaussianIntegral μ Q f := by
   simp_rw [complexGaussianIntegral, smul_comm _ c, integral_smul, smul_comm c]
+
+/-- **`f` is integrable against the complex Gaussian `ν_Q`**: `e^{-Q(A, A)/2} f(A)` is integrable
+for `μ`.  This is the condition under which `∫ f dν_Q` is additive in `f`
+(`complexGaussianIntegral_add`) and Fubini's theorem applies to it
+(`complexGaussianIntegral_blockDiagonal_bilin`).  For the tilted integral
+`e^{-⟨w, Q⁻¹w⟩/2} ∫ e^{-⟨A, w⟩} F(A) dν_Q(A)` it is taken at `f = e^{-⟨·, w⟩} F`, the
+integrability hypothesis of the Core's `lem:complex-gaussian`(ii). -/
+def ComplexGaussianIntegrable (Q : E →L[ℝ] E →L[ℝ] ℂ) (f : E → F) : Prop :=
+  Integrable (fun x ↦ cexp (-Q x x / 2) • f x) μ
+
+variable {μ}
+
+theorem complexGaussianIntegrable_iff {Q : E →L[ℝ] E →L[ℝ] ℂ} {f : E → F} :
+    ComplexGaussianIntegrable μ Q f ↔ Integrable (fun x ↦ cexp (-Q x x / 2) • f x) μ :=
+  Iff.rfl
+
+alias ⟨ComplexGaussianIntegrable.integrable, _⟩ := complexGaussianIntegrable_iff
+
+/-- **The two encodings of the tilted integrand**: `e^{-⟨·, w⟩} Φ` is integrable against `ν_Q`
+iff `e^{-Q(A, A)/2 - ⟨A, w⟩} Φ(A)` is integrable, the form of `lem:complex-gaussian`(ii). -/
+theorem complexGaussianIntegrable_cexp_smul_iff {Q : E →L[ℝ] E →L[ℝ] ℂ} {w : E → ℂ}
+    {f : E → F} :
+    ComplexGaussianIntegrable μ Q (fun x ↦ cexp (-w x) • f x) ↔
+      Integrable (fun x ↦ cexp (-Q x x / 2 - w x) • f x) μ := by
+  simp_rw [complexGaussianIntegrable_iff, smul_smul, ← Complex.exp_add, sub_eq_add_neg]
+
+namespace ComplexGaussianIntegrable
+
+variable {Q : E →L[ℝ] E →L[ℝ] ℂ} {f g : E → F}
+
+theorem congr (hf : ComplexGaussianIntegrable μ Q f) (h : f =ᵐ[μ] g) :
+    ComplexGaussianIntegrable μ Q g :=
+  complexGaussianIntegrable_iff.2 <| hf.integrable.congr (h.mono fun x hx ↦ by simp only [hx])
+
+theorem add (hf : ComplexGaussianIntegrable μ Q f) (hg : ComplexGaussianIntegrable μ Q g) :
+    ComplexGaussianIntegrable μ Q (fun x ↦ f x + g x) := by
+  simpa only [complexGaussianIntegrable_iff, smul_add] using hf.integrable.fun_add hg.integrable
+
+theorem neg (hf : ComplexGaussianIntegrable μ Q f) :
+    ComplexGaussianIntegrable μ Q (fun x ↦ -f x) := by
+  simpa only [complexGaussianIntegrable_iff, smul_neg] using hf.integrable.fun_neg
+
+theorem sub (hf : ComplexGaussianIntegrable μ Q f) (hg : ComplexGaussianIntegrable μ Q g) :
+    ComplexGaussianIntegrable μ Q (fun x ↦ f x - g x) := by
+  simpa only [sub_eq_add_neg] using hf.add hg.neg
+
+theorem const_smul (hf : ComplexGaussianIntegrable μ Q f) (c : ℂ) :
+    ComplexGaussianIntegrable μ Q (fun x ↦ c • f x) := by
+  simpa only [complexGaussianIntegrable_iff, smul_comm _ c] using hf.integrable.fun_smul c
+
+end ComplexGaussianIntegrable
+
+@[simp]
+theorem complexGaussianIntegrable_zero (Q : E →L[ℝ] E →L[ℝ] ℂ) :
+    ComplexGaussianIntegrable μ Q (fun _ ↦ (0 : F)) := by
+  simp [complexGaussianIntegrable_iff]
+
+theorem complexGaussianIntegrable_finsetSum {α : Type*} {Q : E →L[ℝ] E →L[ℝ] ℂ} (t : Finset α)
+    {f : α → E → F} (hf : ∀ i ∈ t, ComplexGaussianIntegrable μ Q (f i)) :
+    ComplexGaussianIntegrable μ Q (fun x ↦ ∑ i ∈ t, f i x) := by
+  simpa only [complexGaussianIntegrable_iff, Finset.smul_sum] using
+    integrable_finsetSum t fun i hi ↦ (hf i hi).integrable
+
+/-- `ν_Q` is additive on the functions integrable against it. -/
+theorem complexGaussianIntegral_add {Q : E →L[ℝ] E →L[ℝ] ℂ} {f g : E → F}
+    (hf : ComplexGaussianIntegrable μ Q f) (hg : ComplexGaussianIntegrable μ Q g) :
+    complexGaussianIntegral μ Q (fun x ↦ f x + g x) =
+      complexGaussianIntegral μ Q f + complexGaussianIntegral μ Q g := by
+  simp_rw [complexGaussianIntegral, smul_add, integral_add hf.integrable hg.integrable, smul_add]
+
+/-- `ν_Q` of a finite sum of functions integrable against it is the sum. -/
+theorem complexGaussianIntegral_finsetSum {α : Type*} {Q : E →L[ℝ] E →L[ℝ] ℂ} (t : Finset α)
+    {f : α → E → F} (hf : ∀ i ∈ t, ComplexGaussianIntegrable μ Q (f i)) :
+    complexGaussianIntegral μ Q (fun x ↦ ∑ i ∈ t, f i x) =
+      ∑ i ∈ t, complexGaussianIntegral μ Q (f i) := by
+  simp_rw [complexGaussianIntegral, Finset.smul_sum,
+    integral_finsetSum t fun i hi ↦ (hf i hi).integrable, Finset.smul_sum]
+
+variable (μ)
 
 /-- **The root scales inversely to the measure**: `root_{cμ}(Q) = c⁻¹ root_μ(Q)`. -/
 theorem complexGaussianRoot_smul_measure (c : ENNReal) (Q : E →L[ℝ] E →L[ℝ] ℂ) :

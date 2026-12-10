@@ -225,22 +225,21 @@ theorem complexGaussianTiltedIntegral_smul (μ : Measure E) (Q : E →L[ℝ] E �
 /-- The tilted integral is additive in `F` when the integrands are integrable. -/
 theorem complexGaussianTiltedIntegral_add {μ : Measure E} {Q : E →L[ℝ] E →L[ℝ] ℂ}
     {w : E →L[ℝ] ℂ} {F F' : E → G}
-    (hF : Integrable (fun x ↦ cexp (-Q x x / 2) • cexp (-w x) • F x) μ)
-    (hF' : Integrable (fun x ↦ cexp (-Q x x / 2) • cexp (-w x) • F' x) μ) :
+    (hF : ComplexGaussianIntegrable μ Q (fun x ↦ cexp (-w x) • F x))
+    (hF' : ComplexGaussianIntegrable μ Q (fun x ↦ cexp (-w x) • F' x)) :
     complexGaussianTiltedIntegral μ Q w (fun x ↦ F x + F' x) =
       complexGaussianTiltedIntegral μ Q w F + complexGaussianTiltedIntegral μ Q w F' := by
-  simp_rw [complexGaussianTiltedIntegral, complexGaussianIntegral, smul_add,
-    integral_add hF hF', smul_add]
+  simp_rw [complexGaussianTiltedIntegral, smul_add, complexGaussianIntegral_add hF hF', smul_add]
 
 /-- The tilted integral of a finite sum is the sum of the tilted integrals when the integrands are
 integrable. -/
 theorem complexGaussianTiltedIntegral_finsetSum {α : Type*} {μ : Measure E}
     {Q : E →L[ℝ] E →L[ℝ] ℂ} {w : E →L[ℝ] ℂ} (t : Finset α) {F : α → E → G}
-    (hF : ∀ i ∈ t, Integrable (fun x ↦ cexp (-Q x x / 2) • cexp (-w x) • F i x) μ) :
+    (hF : ∀ i ∈ t, ComplexGaussianIntegrable μ Q (fun x ↦ cexp (-w x) • F i x)) :
     complexGaussianTiltedIntegral μ Q w (fun x ↦ ∑ i ∈ t, F i x) =
       ∑ i ∈ t, complexGaussianTiltedIntegral μ Q w (F i) := by
-  simp_rw [complexGaussianTiltedIntegral, complexGaussianIntegral, Finset.smul_sum,
-    integral_finsetSum t hF, Finset.smul_sum]
+  simp_rw [complexGaussianTiltedIntegral, Finset.smul_sum, complexGaussianIntegral_finsetSum t hF,
+    Finset.smul_sum]
 
 variable [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure]
 
@@ -367,8 +366,8 @@ continuous bilinear `J` and integrands integrable against the tilted densities,
 theorem complexGaussianTiltedIntegral_blockDiagonal_bilin (J : G₁ →L[ℂ] G₂ →L[ℂ] G)
     {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ} {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} (hQ₁ : Q₁ ∈ complexGaussianForms E₁)
     (hQ₂ : Q₂ ∈ complexGaussianForms E₂) (w₁ : E₁ →L[ℝ] ℂ) (w₂ : E₂ →L[ℝ] ℂ) {F₁ : E₁ → G₁}
-    {F₂ : E₂ → G₂} (hF₁ : Integrable (fun x ↦ cexp (-Q₁ x x / 2) • cexp (-w₁ x) • F₁ x) μ₁)
-    (hF₂ : Integrable (fun x ↦ cexp (-Q₂ x x / 2) • cexp (-w₂ x) • F₂ x) μ₂) :
+    {F₂ : E₂ → G₂} (hF₁ : ComplexGaussianIntegrable μ₁ Q₁ (fun x ↦ cexp (-w₁ x) • F₁ x))
+    (hF₂ : ComplexGaussianIntegrable μ₂ Q₂ (fun x ↦ cexp (-w₂ x) • F₂ x)) :
     complexGaussianTiltedIntegral (μ₁.prod μ₂) (Q₁.blockDiagonal Q₂) (w₁.coprod w₂)
         (fun x ↦ J (F₁ x.1) (F₂ x.2)) =
       J (complexGaussianTiltedIntegral μ₁ Q₁ w₁ F₁)

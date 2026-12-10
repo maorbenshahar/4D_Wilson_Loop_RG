@@ -37,13 +37,15 @@ is the second topic of this file.
 * `ProbabilityTheory.complexGaussianRoot_blockDiagonal`: **the root of `Q₁ ⊕ Q₂` for the product
   measure is the product of the roots**, with no hypothesis on the forms.
 * `ProbabilityTheory.complexGaussianIntegral_blockDiagonal_bilin`, `…_smul`: **Fubini's theorem for
-  complex Gaussians**; `integrable_blockDiagonal_bilin`, `…_smul`: the product integrand is
-  integrable, so that the theorem can be iterated.
+  complex Gaussians**; `ProbabilityTheory.ComplexGaussianIntegrable.blockDiagonal_bilin`,
+  `…_smul`: the product integrand is integrable, so that the theorem can be iterated.
 * `ContinuousLinearMap.complexDualMap_bilinearComp`, `complexDualMap_bilinearComp_equiv`,
   `complexInvForm_bilinearComp_equiv`, `ProbabilityTheory.complexGaussianRoot_map_equiv`,
-  `complexGaussianIntegral_map_equiv`, `MeasureTheory.MeasurePreserving.complexGaussianRoot_comp`,
-  `MeasurePreserving.complexGaussianIntegral_comp`: the dual map, the inverse form, the root and the
-  integral under a linear change of variables.
+  `complexGaussianIntegral_map_equiv`, `complexGaussianIntegrable_map_equiv_iff`,
+  `MeasureTheory.MeasurePreserving.complexGaussianRoot_comp`,
+  `MeasurePreserving.complexGaussianIntegral_comp`,
+  `MeasurePreserving.complexGaussianIntegrable_comp_iff`: the dual map, the inverse form, the
+  root, the integral and the integrability under a linear change of variables.
 
 ## Implementation notes
 
@@ -324,28 +326,25 @@ theorem complexGaussianIntegral_blockDiagonal_smul (Q₁ : E₁ →L[ℝ] E₁ �
 
 omit [SFinite μ₁] [SFinite μ₂] in
 variable {μ₁ μ₂} in
-/-- **The product integrand is integrable against the block-diagonal density** if the factors are
-integrable against theirs, for a continuous bilinear `J`: the hypothesis of
+/-- **A bilinear combination of functions integrable against `ν_{Q₁}` and `ν_{Q₂}` is integrable
+against `ν_{Q₁ ⊕ Q₂}`**, for a continuous bilinear `J`: the hypothesis of
 `complexGaussianIntegral_blockDiagonal_bilin` for the next factor of a product. -/
-theorem integrable_blockDiagonal_bilin (J : F₁ →L[ℂ] F₂ →L[ℂ] F) {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ}
-    {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} {f₁ : E₁ → F₁} {f₂ : E₂ → F₂}
-    (hf₁ : Integrable (fun x ↦ cexp (-Q₁ x x / 2) • f₁ x) μ₁)
-    (hf₂ : Integrable (fun x ↦ cexp (-Q₂ x x / 2) • f₂ x) μ₂) :
-    Integrable (fun x ↦ cexp (-Q₁.blockDiagonal Q₂ x x / 2) • J (f₁ x.1) (f₂ x.2))
-      (μ₁.prod μ₂) := by
-  simp_rw [cexp_neg_blockDiagonal_div_two_smul_bilin]
-  exact hf₁.op_fst_snd (by fun_prop) ⟨‖J‖, J.le_opNorm₂⟩ hf₂
+theorem ComplexGaussianIntegrable.blockDiagonal_bilin (J : F₁ →L[ℂ] F₂ →L[ℂ] F)
+    {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ} {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} {f₁ : E₁ → F₁} {f₂ : E₂ → F₂}
+    (hf₁ : ComplexGaussianIntegrable μ₁ Q₁ f₁) (hf₂ : ComplexGaussianIntegrable μ₂ Q₂ f₂) :
+    ComplexGaussianIntegrable (μ₁.prod μ₂) (Q₁.blockDiagonal Q₂) (fun x ↦ J (f₁ x.1) (f₂ x.2)) := by
+  simp_rw [complexGaussianIntegrable_iff, cexp_neg_blockDiagonal_div_two_smul_bilin]
+  exact hf₁.integrable.op_fst_snd (by fun_prop) ⟨‖J‖, J.le_opNorm₂⟩ hf₂.integrable
 
 omit [SFinite μ₁] [SFinite μ₂] in
 variable {μ₁ μ₂} in
-/-- The integrand `f₁(x₁) f₂(x₂)` is integrable against the block-diagonal density if the factors
-are integrable against theirs. -/
-theorem integrable_blockDiagonal_smul {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ} {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ}
-    {f₁ : E₁ → ℂ} {f₂ : E₂ → F} (hf₁ : Integrable (fun x ↦ cexp (-Q₁ x x / 2) • f₁ x) μ₁)
-    (hf₂ : Integrable (fun x ↦ cexp (-Q₂ x x / 2) • f₂ x) μ₂) :
-    Integrable (fun x ↦ cexp (-Q₁.blockDiagonal Q₂ x x / 2) • (f₁ x.1 • f₂ x.2))
-      (μ₁.prod μ₂) :=
-  integrable_blockDiagonal_bilin (lsmul ℂ ℂ) hf₁ hf₂
+/-- A product `f₁(x₁) f₂(x₂)` of functions integrable against `ν_{Q₁}` and `ν_{Q₂}` is integrable
+against `ν_{Q₁ ⊕ Q₂}`. -/
+theorem ComplexGaussianIntegrable.blockDiagonal_smul {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ}
+    {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} {f₁ : E₁ → ℂ} {f₂ : E₂ → F}
+    (hf₁ : ComplexGaussianIntegrable μ₁ Q₁ f₁) (hf₂ : ComplexGaussianIntegrable μ₂ Q₂ f₂) :
+    ComplexGaussianIntegrable (μ₁.prod μ₂) (Q₁.blockDiagonal Q₂) (fun x ↦ f₁ x.1 • f₂ x.2) :=
+  hf₁.blockDiagonal_bilin (lsmul ℂ ℂ) hf₂
 
 variable [CompleteSpace F₁] [CompleteSpace F₂] [CompleteSpace F]
 
@@ -356,13 +355,12 @@ variable [CompleteSpace F₁] [CompleteSpace F₂] [CompleteSpace F]
 `∫ J(f₁(x₁), f₂(x₂)) dν_{Q₁ ⊕ Q₂}(x) = J(∫ f₁ dν_{Q₁}, ∫ f₂ dν_{Q₂})`. -/
 theorem complexGaussianIntegral_blockDiagonal_bilin (J : F₁ →L[ℂ] F₂ →L[ℂ] F)
     {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ} {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} {f₁ : E₁ → F₁} {f₂ : E₂ → F₂}
-    (hf₁ : Integrable (fun x ↦ cexp (-Q₁ x x / 2) • f₁ x) μ₁)
-    (hf₂ : Integrable (fun x ↦ cexp (-Q₂ x x / 2) • f₂ x) μ₂) :
+    (hf₁ : ComplexGaussianIntegrable μ₁ Q₁ f₁) (hf₂ : ComplexGaussianIntegrable μ₂ Q₂ f₂) :
     complexGaussianIntegral (μ₁.prod μ₂) (Q₁.blockDiagonal Q₂) (fun x ↦ J (f₁ x.1) (f₂ x.2)) =
       J (complexGaussianIntegral μ₁ Q₁ f₁) (complexGaussianIntegral μ₂ Q₂ f₂) := by
   simp only [complexGaussianIntegral, complexGaussianRoot_blockDiagonal, map_smul, smul_apply,
     smul_smul]
-  rw [← integral_prod_bilin J hf₁ hf₂, mul_comm (complexGaussianRoot μ₂ Q₂)]
+  rw [← integral_prod_bilin J hf₁.integrable hf₂.integrable, mul_comm (complexGaussianRoot μ₂ Q₂)]
   exact congrArg _ (integral_congr_ae (.of_forall fun x ↦
     cexp_neg_blockDiagonal_div_two_smul_bilin Q₁ Q₂ J x _ _))
 
@@ -395,6 +393,14 @@ theorem complexGaussianIntegral_map_equiv (Q : E' →L[ℝ] E' →L[ℝ] ℂ) (f
   rw [complexGaussianIntegral, complexGaussianRoot_map_equiv, he.integral_map]
   rfl
 
+/-- **Integrability against `ν_Q` under a linear change of variables**: `f` is integrable against
+`ν_Q` for the image measure `e_* μ` iff `f ∘ e` is integrable against `ν_{Q ∘ e}` for `μ`. -/
+theorem complexGaussianIntegrable_map_equiv_iff {Q : E' →L[ℝ] E' →L[ℝ] ℂ} {f : E' → F} :
+    ComplexGaussianIntegrable (μ.map e) Q f ↔
+      ComplexGaussianIntegrable μ
+        (Q.bilinearComp e.toContinuousLinearMap e.toContinuousLinearMap) (f ∘ e) :=
+  e.toHomeomorph.measurableEmbedding.integrable_map_iff
+
 end Equiv
 
 end ProbabilityTheory
@@ -424,5 +430,14 @@ theorem complexGaussianIntegral_comp (he : MeasurePreserving e μ ν) (Q : E' �
     complexGaussianIntegral μ (Q.bilinearComp e.toContinuousLinearMap e.toContinuousLinearMap)
         (f ∘ e) = complexGaussianIntegral ν Q f := by
   rw [← he.map_eq, complexGaussianIntegral_map_equiv]
+
+/-- **Integrability against `ν_Q` along a measure-preserving linear equivalence**
+`e : (E, μ) → (E', ν)`: `f ∘ e` is integrable against `ν_{Q ∘ e}` for `μ` iff `f` is integrable
+against `ν_Q` for `ν`. -/
+theorem complexGaussianIntegrable_comp_iff (he : MeasurePreserving e μ ν)
+    {Q : E' →L[ℝ] E' →L[ℝ] ℂ} {f : E' → F} :
+    ComplexGaussianIntegrable μ (Q.bilinearComp e.toContinuousLinearMap e.toContinuousLinearMap)
+        (f ∘ e) ↔ ComplexGaussianIntegrable ν Q f := by
+  rw [← he.map_eq, complexGaussianIntegrable_map_equiv_iff]
 
 end MeasureTheory.MeasurePreserving
