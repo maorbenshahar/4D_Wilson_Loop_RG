@@ -16,7 +16,8 @@ Mathlib has the case `g = id` (`ContinuousOn.domRestrict` with `Continuous.measu
 ## Main statements
 
 * `Measurable.domRestrict_comp`: a map measurable on `s` after a map measurable on `t` with values
-  in `s` is measurable on `t`.
+  in `s` is measurable on `t`; `Measurable.aemeasurable_restrict_comp`: its form for the measure
+  restricted to a measurable `t`.
 * `ContinuousOn.measurable_domRestrict_comp`: the same, for a map continuous on `s`.
 * `ContinuousOn.aemeasurable_comp`: its form for the measure restricted to a measurable `t`.
 -/
@@ -33,6 +34,13 @@ theorem Measurable.domRestrict_comp (hf : Measurable (s.domRestrict f))
     Measurable (t.domRestrict (f ∘ g)) :=
   hf.comp (f := hgt.restrict g t s) hg.subtype_mk
 
+/-- **A map measurable on `s` after a map measurable on a measurable set `t` with values in `s` is
+a.e.-measurable for the measure restricted to `t`.** -/
+theorem Measurable.aemeasurable_restrict_comp {μ : Measure α} (hf : Measurable (s.domRestrict f))
+    (ht : MeasurableSet t) (hg : Measurable (t.domRestrict g)) (hgt : MapsTo g t s) :
+    AEMeasurable (f ∘ g) (μ.restrict t) :=
+  aemeasurable_restrict_of_measurable_subtype ht (hf.domRestrict_comp hg hgt)
+
 variable [TopologicalSpace X] [OpensMeasurableSpace X] [TopologicalSpace Y] [BorelSpace Y]
 
 /-- **A map continuous on `s` after a map measurable on `t` with values in `s` is measurable on
@@ -48,4 +56,4 @@ is a.e.-measurable for the measure restricted to `t`.**  The case `g = id` is Ma
 theorem ContinuousOn.aemeasurable_comp {μ : Measure α} (hf : ContinuousOn f s)
     (ht : MeasurableSet t) (hg : Measurable (t.domRestrict g)) (hgt : MapsTo g t s) :
     AEMeasurable (f ∘ g) (μ.restrict t) :=
-  aemeasurable_restrict_of_measurable_subtype ht (hf.measurable_domRestrict_comp hg hgt)
+  hf.domRestrict.measurable.aemeasurable_restrict_comp ht hg hgt

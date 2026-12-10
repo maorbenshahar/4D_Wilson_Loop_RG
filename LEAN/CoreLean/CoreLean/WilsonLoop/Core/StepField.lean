@@ -46,9 +46,10 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 * `HistoryTests.stepNewData_restrict_stepAverage`,
   `HistoryTests.stepEvaluationFieldAt_restrict_stepAverage`: at `W = M(V_n)` the data and the
   field `V^{(n)}_W` are those of `lem:old-tests`(ii) (`Data.afterStep`).
-* `HistoryTests.measurable_stepNewData`, `measurable_stepEvaluationFieldAt`,
-  `measurableSet_stepRegularSet`: in the setting of `thm:minimiser`, the data, the field `V^{(n)}_W`
-  and the set `𝒲` depend measurably on `(W, V^{out}_n)`.
+* `HistoryTests.measurable_stepNewField`, `measurable_stepNewData`,
+  `measurableSet_stepRegularSet`, `measurable_stepEvaluationFieldAt`: the field `(W, M(V^{out}_n))`,
+  the data, the set `𝒲` and, in the setting of `thm:minimiser`, the field `V^{(n)}_W` depend
+  measurably on `(W, V^{out}_n)`.
 
 ## Implementation notes
 
@@ -479,16 +480,20 @@ theorem continuousOn_stepField {ε a a₈ : ℝ} {Vo : GField G (C.cellNum n)}
 
 /-! ### Measurability in the setting of `thm:minimiser` -/
 
+/-- **The field `(W, M(V^{out}_n))` of `T^{(n+1)}` depends measurably on `(W, V^{out}_n)`**: `W`
+glued to the averages `M(V^{out}_n)` (`measurable_stepAverage`). -/
+theorem measurable_stepNewField :
+    Measurable fun p : ((ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) ×
+        GField G (C.cellNum n) ↦ H.stepNewField ℓ hLR Ω p.1 p.2 :=
+  (GField.measurable_glue _).comp
+    (measurable_fst.prodMk ((measurable_stepAverage C.toScales H.cubeTest.hr n hk).comp
+      measurable_snd))
+
 /-- **The data `stepNewData` depend measurably on `(W, V^{out}_n)`.** -/
 theorem measurable_stepNewData :
     Measurable fun p : ((ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) ×
-        GField G (C.cellNum n) ↦ H.stepNewData ℓ hLR Ω V p.1 p.2 := by
-  have hnew : Measurable fun p : ((ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) ×
-      GField G (C.cellNum n) ↦ H.stepNewField ℓ hLR Ω p.1 p.2 :=
-    (GField.measurable_glue _).comp
-      (measurable_fst.prodMk ((measurable_stepAverage C.toScales H.cubeTest.hr n hk).comp
-        measurable_snd))
-  exact (Data.measurable_withStep V n).comp (measurable_snd.prodMk hnew)
+        GField G (C.cellNum n) ↦ H.stepNewData ℓ hLR Ω V p.1 p.2 :=
+  (Data.measurable_withStep V n).comp (measurable_snd.prodMk (H.measurable_stepNewField ℓ hLR Ω))
 
 /-- **The set `𝒲` is a Borel set of `(W, V^{out}_n)`** (`measurableSet_isRegularData`): the
 measurable dependence of `𝒲` on `V^{out}_n` which the integral over `V^{out}_n` of the integrals

@@ -199,6 +199,7 @@ import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepData
 import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.StepField
+import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian

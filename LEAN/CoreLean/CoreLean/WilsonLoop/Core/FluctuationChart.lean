@@ -34,6 +34,8 @@ averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoo
   ball of radius `r_G`, `M` is continuous, `averageChartDeriv` is its derivative in exponential
   charts and depends continuously on the field (`def:average`, `eq:average`,
   `def:unit-average`(i); cf. `lem:average-domain`(ii), more general: no bound on the plaquettes).
+* `CoreLean.WilsonLoop.IsCoordinateSetting.avgLoopsLtAt`: the loops of the bonds of `𝖼'` of a
+  setting of the coordinates lie strictly inside the ball.
 * `CoreLean.WilsonLoop.IsCoordinateSetting.avgLoopsLtAt_glue_fluctCoord`,
   `avgLoopsLtAt_glue_fluctCoord`: the loops of the bonds of `𝖼'` of `Ψ(V, B̃)` lie strictly inside
   the ball, at one reference field and along a reference family.
@@ -305,6 +307,18 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput} {m : ℕ}
   {hr : G.IsLogRadius r} {L : ℕ} [NeZero (L * m)] {S : CoordinateSets L m}
   {F : GField G (L * m)} {𝒲 : Set (S.coarse → G.carrier)}
   {Vref : (S.coarse → G.carrier) → GField G (L * m)} {a₈ : ℝ}
+
+omit [CompactSpace G.carrier] in
+/-- **The loops of a setting of the coordinates lie strictly inside the ball** (Core,
+`def:coordinate-setting`): a reference field `V` forming a setting of the coordinates satisfies the
+hypothesis of `lem:unit-average-bond` at every `c ∈ 𝖼'`, so its loops of `c` lie strictly inside
+the ball of radius `r_G` (`IsNearTrivialWith.avgLoopsLtAt`).  This puts `V^ref` in the domain of
+continuity of `det(L q_c)` and of the factor `z` of the central bonds. -/
+theorem IsCoordinateSetting.avgLoopsLtAt (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    {F' V : Config N (L * m)} (hS : IsCoordinateSetting G r S F' V) {c : Fin 4 × Site m}
+    (hc : c ∈ S.coarse) : V.AvgLoopsLtAt r L c.1 c.2 := by
+  obtain ⟨u, A, h⟩ := hS.near c hc
+  exact h.avgLoopsLtAt hr hL hm (unitNearRadius_le_unitRadius hr.pos hL.pos)
 
 omit [CompactSpace G.carrier] in
 /-- **The loops of `Ψ(V, B̃)` lie strictly inside the ball** (Core, the proof of
