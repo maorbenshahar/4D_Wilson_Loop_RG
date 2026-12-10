@@ -314,12 +314,10 @@ section Comm
 
 variable {P : ROperationParams} {X Y : Finset (C.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers C G}
   {s : ℝ} (hX : ℓ.IsSmallOld P.toOperationParams X)
-  (hlocX : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
 
 variable {ℓ} (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y)
-  (hlocY : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y))
   (b b' : Bool) (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
-include hX hlocX hY hXY hlocY
+include hX hY hXY
 
 /-- **The resamplings of the boxes of distinct small and old components commute on a term**
 (Core, the remark after `def:r-operation`, for complex measures), with either kernel at each. -/
@@ -328,8 +326,8 @@ theorem complexIntegral_boxResampleTerm_comm {E : Type*} [NormedAddCommGroup E] 
     (ℓ.boxResampleTerm P X 𝔫 s b (ℓ.boxResampleTerm P Y 𝔫 s b' t)).complexIntegral f =
       (ℓ.boxResampleTerm P Y 𝔫 s b' (ℓ.boxResampleTerm P X 𝔫 s b t)).complexIntegral f :=
   t.complexIntegral_resample_resample_comm _ _ (hX.disjoint_treatedBoxBonds hY hXY)
-    (boxKernel_glue_of_disjoint hX hlocX (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) b)
-    (boxKernel_glue_of_disjoint hY hlocY (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm)
+    (boxKernel_glue_of_disjoint hX (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) b)
+    (boxKernel_glue_of_disjoint hY (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm)
       b') hf
 
 /-- **The resamplings of the boxes of distinct small and old components commute on a term**, on
@@ -338,8 +336,8 @@ theorem toMeasure_boxResampleTerm_comm :
     (ℓ.boxResampleTerm P X 𝔫 s b (ℓ.boxResampleTerm P Y 𝔫 s b' t)).toMeasure =
       (ℓ.boxResampleTerm P Y 𝔫 s b' (ℓ.boxResampleTerm P X 𝔫 s b t)).toMeasure :=
   t.toMeasure_resample_resample_comm _ _ (hX.disjoint_treatedBoxBonds hY hXY)
-    (boxKernel_glue_of_disjoint hX hlocX (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) b)
-    (boxKernel_glue_of_disjoint hY hlocY (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm)
+    (boxKernel_glue_of_disjoint hX (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) b)
+    (boxKernel_glue_of_disjoint hY (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm)
       b')
 
 end Comm

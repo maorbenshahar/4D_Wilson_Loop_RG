@@ -329,16 +329,16 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [Compac
 section Weight
 
 variable (hX : ℓ.IsSmallOld P.toOperationParams X)
-  (hloc : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-include hX hloc
+include hX
 
 /-- **The weight `w^r_X` reads the field on the bonds in `X` only** (Core, `def:box-weight`(i),
-(ii)), where `U_{n,X}` does (`CubeTestParams.IsFreeLocal`). -/
+(ii)), since `U_{n,X}` does (`Label.IsSmallOld.isFreeLocal`). -/
 theorem boxWeight_congr {W W' : GField G (C.cellNum n)}
     (h : EqOnBondsIn (n := C.cellNum n)
       ((C.cells n ℓ.ord_le).pointsIn ((C.pi n ℓ.ord_le).unionSites X)) W W') :
     ℓ.boxWeight P X 𝔫 R s W = ℓ.boxWeight P X 𝔫 R s W' := by
   classical
+  have hloc := hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱
   have hΛ := hX.treatedBoxBonds_subset_bondsWithin
   have hbond : ∀ b ∈ ℓ.treatedBoxBonds P X, W b.1 b.2 = W' b.1 b.2 ∧
       ℓ.boxBackgroundAt P X 𝔫 R s W b.1 b.2 = ℓ.boxBackgroundAt P X 𝔫 R s W' b.1 b.2 :=
@@ -364,7 +364,7 @@ variable {V V' : GField G (C.cellNum n)}
     (ℓ.treatedBox P.toOperationParams X), V b.1 b.2 = V' b.1 b.2)
 include hV
 
-omit [CompactSpace G.carrier] hX hloc in
+omit [CompactSpace G.carrier] hX in
 /-- The fields glued from the values `v` on the bonds of the box and from two outer fields which
 agree on the bonds of `X` with no end in `Λ_X` agree on the bonds in `X`. -/
 theorem eqOnBondsIn_glue (v : ℓ.treatedBoxBonds P X → G.carrier) :
@@ -379,49 +379,47 @@ theorem eqOnBondsIn_glue (v : ℓ.treatedBoxBonds P X → G.carrier) :
 /-- **`w^r_X · boxHaar` reads the outer field on the bonds of `X` with no end in `Λ_X` only.** -/
 theorem boxWeightedHaar_congr :
     ℓ.boxWeightedHaar P X 𝔫 R s V = ℓ.boxWeightedHaar P X 𝔫 R s V' := by
-  simp only [boxWeightedHaar, boxWeight_congr hX hloc (eqOnBondsIn_glue hV _)]
+  simp only [boxWeightedHaar, boxWeight_congr hX (eqOnBondsIn_glue hV _)]
 
 /-- **`𝒩^r_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only.** -/
 theorem boxNormaliser_congr :
     ℓ.boxNormaliser P X 𝔫 R s V = ℓ.boxNormaliser P X 𝔫 R s V' := by
-  rw [boxNormaliser, boxWeightedHaar_congr hX hloc hV, boxNormaliser]
+  rw [boxNormaliser, boxWeightedHaar_congr hX hV, boxNormaliser]
 
 /-- **`ν^r_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only** (Core,
 `def:box-weight`(ii)). -/
 theorem boxMeasureAt_congr :
     ℓ.boxMeasureAt P X 𝔫 R s V = ℓ.boxMeasureAt P X 𝔫 R s V' := by
-  rw [boxMeasureAt, boxWeightedHaar_congr hX hloc hV, boxNormaliser_congr hX hloc hV,
+  rw [boxMeasureAt, boxWeightedHaar_congr hX hV, boxNormaliser_congr hX hV,
     boxMeasureAt]
 
 end Weight
 
 section Mean
 
-variable (hX : ℓ.IsSmallOld P.toOperationParams X)
-  (hloc : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-  {V V' : GField G (C.cellNum n)}
+variable (hX : ℓ.IsSmallOld P.toOperationParams X) {V V' : GField G (C.cellNum n)}
   (hV : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
     (ℓ.treatedBox P.toOperationParams X), V b.1 b.2 = V' b.1 b.2)
-include hX hloc hV
+include hX hV
 
 /-- **`ν_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only** (Core,
 `def:box-weight`(ii), (iii)). -/
 theorem boxMean_congr : ℓ.boxMean P X 𝔫 s V = ℓ.boxMean P X 𝔫 s V' := by
-  simp only [boxMean, boxMeasureAt_congr hX hloc hV]
+  simp only [boxMean, boxMeasureAt_congr hX hV]
 
 /-- **`ν̄_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only** (Core,
 `def:box-weight`(iii)). -/
 theorem boxMeanGauge_congr : ℓ.boxMeanGauge P X 𝔫 s V = ℓ.boxMeanGauge P X 𝔫 s V' := by
-  rw [boxMeanGauge, boxMean_congr hX hloc hV, boxMeanGauge]
+  rw [boxMeanGauge, boxMean_congr hX hV, boxMeanGauge]
 
 /-- The kernel `ν_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only. -/
 theorem boxMeanKernel_congr : ℓ.boxMeanKernel P X 𝔫 s V = ℓ.boxMeanKernel P X 𝔫 s V' :=
-  Kernel.ofFun_apply_congr (boxMean_congr hX hloc hV)
+  Kernel.ofFun_apply_congr (boxMean_congr hX hV)
 
 /-- The kernel `ν̄_X` reads the outer field on the bonds of `X` with no end in `Λ_X` only. -/
 theorem boxMeanGaugeKernel_congr :
     ℓ.boxMeanGaugeKernel P X 𝔫 s V = ℓ.boxMeanGaugeKernel P X 𝔫 s V' :=
-  Kernel.ofFun_apply_congr (boxMeanGauge_congr hX hloc hV)
+  Kernel.ofFun_apply_congr (boxMeanGauge_congr hX hV)
 
 end Mean
 
@@ -449,7 +447,6 @@ instance (b : Bool) : IsFiniteKernel (ℓ.boxKernel P X 𝔫 s b) := by
 /-- **The kernels of the box do not read the field on bonds outside `X`**: a field glued on a set
 of bonds disjoint from the bonds in `X` has the same `ν_X` and `ν̄_X`. -/
 theorem boxKernel_glue_of_disjoint (hX : ℓ.IsSmallOld P.toOperationParams X)
-    (hloc : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
     {B : Finset (Fin 4 × Site (C.cellNum n))}
     (hB : Disjoint B (C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))) (b : Bool)
     (v : B → G.carrier) (V : GField G (C.cellNum n)) :
@@ -458,8 +455,8 @@ theorem boxKernel_glue_of_disjoint (hX : ℓ.IsSmallOld P.toOperationParams X)
       (ℓ.treatedBox P.toOperationParams X), GField.glue B v V c.1 c.2 = V c.1 c.2 := fun _ hc ↦
     GField.glue_of_notMem (disjoint_right.1 hB (Scales.mem_outerBonds.1 hc).1)
   cases b
-  · exact boxMeanKernel_congr hX hloc hV
-  · exact boxMeanGaugeKernel_congr hX hloc hV
+  · exact boxMeanKernel_congr hX hV
+  · exact boxMeanGaugeKernel_congr hX hV
 
 /-! ### The operations of different components commute -/
 
@@ -477,10 +474,8 @@ section Comm
 
 variable {Y : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X)
   (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y)
-  (hlocX : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-  (hlocY : 𝔫.cubeTest.IsFreeLocal 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y))
   (τ : Measure (GField G (C.cellNum n)))
-include hX hY hXY hlocX hlocY
+include hX hY hXY
 
 /-- **The resamplings of the boxes of two distinct small and old components commute** (Core, the
 remark after `def:r-operation`), with the kernel `ν̄` or `ν` at each box: the boxes have no bond in
@@ -490,28 +485,28 @@ theorem resample_boxKernel_comm (b b' : Bool) :
     GField.resample _ (ℓ.boxKernel P X 𝔫 s b) (GField.resample _ (ℓ.boxKernel P Y 𝔫 s b') τ) =
       GField.resample _ (ℓ.boxKernel P Y 𝔫 s b') (GField.resample _ (ℓ.boxKernel P X 𝔫 s b) τ) :=
   GField.resample_comm _ _ (hX.disjoint_treatedBoxBonds hY hXY)
-    (boxKernel_glue_of_disjoint hX hlocX (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) b)
-    (boxKernel_glue_of_disjoint hY hlocY (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm) b')
+    (boxKernel_glue_of_disjoint hX (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) b)
+    (boxKernel_glue_of_disjoint hY (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm) b')
     τ
 
 /-- **`𝐑'_X` and `𝐑'_Y` commute** for distinct small and old components `X`, `Y` (Core, the
 remark after `def:r-operation`). -/
 theorem rPrime_comm :
     ℓ.rPrime P X 𝔫 s (ℓ.rPrime P Y 𝔫 s τ) = ℓ.rPrime P Y 𝔫 s (ℓ.rPrime P X 𝔫 s τ) := by
-  simpa only [rPrime_eq_resample] using resample_boxKernel_comm hX hY hXY hlocX hlocY τ false false
+  simpa only [rPrime_eq_resample] using resample_boxKernel_comm hX hY hXY τ false false
 
 /-- **`𝐑̄'_X` and `𝐑̄'_Y` commute** for distinct small and old components `X`, `Y`. -/
 theorem rPrimeGauge_comm :
     ℓ.rPrimeGauge P X 𝔫 s (ℓ.rPrimeGauge P Y 𝔫 s τ) =
       ℓ.rPrimeGauge P Y 𝔫 s (ℓ.rPrimeGauge P X 𝔫 s τ) := by
   simpa only [rPrimeGauge_eq_resample] using
-    resample_boxKernel_comm hX hY hXY hlocX hlocY τ true true
+    resample_boxKernel_comm hX hY hXY τ true true
 
 /-- **`𝐑̄'_X` and `𝐑'_Y` commute** for distinct small and old components `X`, `Y`. -/
 theorem rPrimeGauge_rPrime_comm :
     ℓ.rPrimeGauge P X 𝔫 s (ℓ.rPrime P Y 𝔫 s τ) = ℓ.rPrime P Y 𝔫 s (ℓ.rPrimeGauge P X 𝔫 s τ) := by
   simpa only [rPrime_eq_resample, rPrimeGauge_eq_resample] using
-    resample_boxKernel_comm hX hY hXY hlocX hlocY τ true false
+    resample_boxKernel_comm hX hY hXY τ true false
 
 end Comm
 
