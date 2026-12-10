@@ -199,13 +199,8 @@ theorem background_boundaryData_gauge_apply (V' : GField G (S.cellNum (n + 1)))
       ((D.boundaryData P n hn V' Vn).gauge fun z ↦ w (D.stepCentre n hn z)).background μ x := by
   rw [Data.background_apply, Data.background_apply]
   refine boundaryData_gauge_apply V' Vn w (Nat.zero_le _) ?_
-  have e : (S.cells 0 (Nat.zero_le _)).centre
-      (x.cast S.cellNum_zero.symm + unit (S.cellNum 0) μ) = x + unit _ μ := by
-    rw [← Site.cast_add_unit]
-    exact Scales.centre_cells_zero_cast S _
-  have e0 := Scales.centre_cells_zero_cast S x
-  exact (iff_of_eq (congrArg (· ∈ D.Ω (n + 1)) e0)).trans
-    (hx.trans (iff_of_eq (congrArg (· ∈ D.Ω (n + 1)) e.symm)))
+  exact (iff_of_eq (congrArg (· ∈ D.Ω (n + 1)) (S.centre_cells_zero_cast x))).trans <| hx.trans
+    (iff_of_eq (congrArg (· ∈ D.Ω (n + 1)) (S.centre_cells_zero_cast_add_unit x μ))).symm
 
 variable (D) in
 /-- **`ŵ = w ∘ c` preserves the axial gauge** (Core, the proof of `lem:boundary-covariance`(i):

@@ -170,7 +170,7 @@ theorem continuousOn_restrict_stepEvaluationFieldAt (hS : H.MinimiserSetting K h
   -- the bond of `𝖻(Ω_{n+1})` as a bond of `T^{(n)}`, whose blocks lie in `W ∩ Ω_{n-1}`
   have hb : (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) ∈
       C.bondsMeeting n (by omega) ((ℓ.stepSeq hLR Ω).Ω (n + 1)) :=
-    Finset.mem_map_equiv.1 ((DomainSeq.fine_stepCoordinateSets _ hk).subset b.2)
+    (DomainSeq.mem_fine_stepCoordinateSets_iff _ hk).1 b.2
   have hXW := ℓ.bondCells_subset_support hLR Ω W hK (by omega) (by omega) hb
   have hXΩ : C.bondCells (by omega) (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) ⊆
       (ℓ.stepSeq hLR Ω).Ω (n - 1) :=

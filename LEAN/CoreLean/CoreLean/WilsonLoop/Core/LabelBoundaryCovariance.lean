@@ -168,19 +168,14 @@ theorem isRegularData_boundaryData_gauge {ℓ₀ : Label C n} {hk : n < C.k}
     (w : Site C.size → G.carrier) :
     IsRegularData P.hr ((ℓ₀.step σ hLR).boundarySeq P n hk) W
       ((ℓ₀.step σ hLR).boundaryData P n hk (F.gauge w)) ε := by
-  intro j hj p hp hpW
-  obtain ⟨y, μ, ν⟩ := p
+  refine (isRegularData_congr (V' := ((ℓ₀.step σ hLR).boundaryData P n hk F).gauge
+      fun z ↦ w ((ℓ₀.step σ hLR).toDomainSeq.stepCentre n hk z)) fun j hj p hp b hb ↦ ?_).2
+    ((isRegularData_gauge_iff _ _ _ _ _ _).2 hV)
   have hcorner := ((DomainSeq.mem_layerPlaquettes _).1 hp).2.2
-  rw [plaqDev_congr (V' := dataPlaqField P.hr ((ℓ₀.step σ hLR).boundarySeq P n hk)
-      (((ℓ₀.step σ hLR).boundaryData P n hk F).gauge
-        fun z ↦ w ((ℓ₀.step σ hLR).toDomainSeq.stepCentre n hk z)) j hj) fun b hb ↦ ?_,
-    dataPlaqField_gauge, plaqDev_gauge]
-  · exact hV j hj _ hp hpW
-  · obtain ⟨h1, h2⟩ := mem_bondsIn.1 hb
-    simp only [GField.toConfig_apply]
-    exact congrArg Subtype.val (dataPlaqField_boundaryData_gauge_apply F w hj
-      (hcorner _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h1))
-      (hcorner _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h2)))
+  obtain ⟨h1, h2⟩ := mem_bondsIn.1 hb
+  exact dataPlaqField_boundaryData_gauge_apply F w hj
+    (hcorner _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h1))
+    (hcorner _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h2))
 
 /-- **Off the domain `Ω_{j+1}` of the localised sequence, the data of `𝐔^w` on `T^{(j)}` are those
 of `𝐔` transformed by `ŵ = w ∘ c`** (Core, the proof of `lem:boundary-covariance`(i)): for a label

@@ -176,6 +176,22 @@ theorem fine_stepCoordinateSets {n : ℕ} (hn : n + 1 ≤ S.k) :
   rw [← Scales.unitBond_centralBondAt (hn := hn)]
   exact Finset.mem_map_of_mem _ (D.centralBondAt_mem_bondsMeeting hn hc)
 
+/-- **A bond of the unit lattice of `T^{(n+1)}` is a fine bond of the sets of the coordinates of a
+step iff, as a bond of `T^{(n)}` (`Scales.unitBond`), it meets `Ω_{n+1}`.** -/
+theorem mem_fine_stepCoordinateSets_iff {n : ℕ} (hn : n + 1 ≤ S.k)
+    {b : Fin 4 × Site (S.L * S.cellNum (n + 1))} :
+    b ∈ (D.stepCoordinateSets n hn).fine ↔
+      (S.unitBond n hn).symm b ∈ S.bondsMeeting n (by omega) (D.Ω (n + 1)) := by
+  rw [fine_stepCoordinateSets, Finset.mem_map_equiv]
+
+/-- **A bond of `T^{(n)}`, read on the unit lattice of `T^{(n+1)}`, is a fine bond of the sets of
+the coordinates of a step iff it meets `Ω_{n+1}`.** -/
+theorem unitBond_mem_fine_stepCoordinateSets_iff {n : ℕ} (hn : n + 1 ≤ S.k)
+    {b : Fin 4 × Site (S.cellNum n)} :
+    S.unitBond n hn b ∈ (D.stepCoordinateSets n hn).fine ↔
+      b ∈ S.bondsMeeting n (by omega) (D.Ω (n + 1)) := by
+  rw [mem_fine_stepCoordinateSets_iff, Equiv.symm_apply_apply]
+
 /-- **The fine bonds of the sets of the coordinates of a step are upstream's `𝖻(𝒪)`** (Core,
 `def:step-setting`(i)): a bond of upstream's `T^{(n)}`, read on the unit lattice of `T^{(n+1)}`
 along `nn_n = L · cellNum (n + 1)`, is a fine bond of `stepCoordinateSets n hn` iff it lies in
@@ -187,7 +203,7 @@ theorem cast_mem_fine_stepCoordinateSets_iff {n : ℕ} (hn : n + 1 ≤ S.k)
   obtain ⟨μ, x⟩ := b
   obtain ⟨x, rfl⟩ := Site.cast_surjective (D.cellNum_eq_nn (by omega : n ≤ S.k)) x
   refine Iff.trans ?_ (D.cast_mem_bO_iff (by omega) (μ, x)).symm
-  rw [fine_stepCoordinateSets, Finset.mem_map_equiv]
+  rw [mem_fine_stepCoordinateSets_iff]
   simp only [Scales.unitBond, Equiv.coe_fn_symm_mk, Site.cast_cast]
   rfl
 

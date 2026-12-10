@@ -311,6 +311,18 @@ def IsRegularData (V : Data G S) (ε₁ : ℝ) : Prop :=
   ∀ j (hj : j ≤ S.k), ∀ p ∈ D.layerPlaquettes j hj, DomainSeq.plaqCornerSites j hj p ⊆ W →
     (plaqDev (dataPlaqField hr D V j hj) p : ℝ) ≤ ε₁
 
+variable {hr D W} in
+/-- **The regularity reads the data on the plaquettes of the layers only**: two data whose
+`dataPlaqField` agree on the bonds of every plaquette of the data of every layer are regular with
+the same constants (`plaqDev_congr`). -/
+theorem isRegularData_congr {V V' : Data G S}
+    (h : ∀ j (hj : j ≤ S.k), ∀ p ∈ D.layerPlaquettes j hj,
+      EqOnBondsIn (plaqCorners p.1 p.2.1 p.2.2) (dataPlaqField hr D V j hj)
+        (dataPlaqField hr D V' j hj))
+    {ε₁ : ℝ} : IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
+  forall₂_congr fun j hj ↦ forall₂_congr fun p hp ↦ by
+    rw [plaqDev_congr (eqOnBondsIn_toConfig_iff.2 (h j hj p hp))]
+
 /-- Data regular with the constant `ε₁` are regular with every larger constant. -/
 theorem IsRegularData.mono {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
     {W : Finset (Site S.size)} {V : Data G S} {ε₁ ε₁' : ℝ} (h : IsRegularData hr D W V ε₁)

@@ -186,6 +186,14 @@ theorem starBonds_stepCoordinateSets (Ω : ℓ.newRegions hk) :
     (ℓ.stepCoordinateSets hLR Ω).starBonds = ℓ.regionUnitBonds Ω := by
   rw [stepCoordinateSets, DomainSeq.starBonds_stepCoordinateSets, stepSeq_Ω_succ, regionUnitBonds]
 
+/-- **A bond of `T^{(n)}` is, on the unit lattice of `T^{(n+1)}`, a fine bond of the sets of the
+coordinates of a step iff it meets `Ω_{n+1}`.** -/
+theorem unitBond_mem_fine_stepCoordinateSets_iff (Ω : ℓ.newRegions hk)
+    {b : Fin 4 × Site (C.cellNum n)} :
+    C.unitBond n hk b ∈ (ℓ.stepCoordinateSets hLR Ω).fine ↔
+      b ∈ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) := by
+  rw [stepCoordinateSets, DomainSeq.unitBond_mem_fine_stepCoordinateSets_iff, stepSeq_Ω_succ]
+
 /-! ### The invariance of `Φ` -/
 
 variable {G : GaugeGroup N}
@@ -365,8 +373,8 @@ theorem restrict_fine_stepReference :
 theorem stepField_apply_of_notMem {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)) :
     H.stepField ℓ hLR Ω W V g A w Vo b.1 b.2 = Vo b.1 b.2 := by
-  have hfine : C.unitBond n hk b ∉ (ℓ.stepCoordinateSets hLR Ω).fine := by
-    rwa [ℓ.fine_stepCoordinateSets, mem_map_equiv, Equiv.symm_apply_apply]
+  have hfine : C.unitBond n hk b ∉ (ℓ.stepCoordinateSets hLR Ω).fine :=
+    (ℓ.unitBond_mem_fine_stepCoordinateSets_iff hLR Ω).not.2 hb
   rw [C.unitBond_apply] at hfine
   rw [stepField, GField.cast_apply_eq, GField.glue_of_notMem hfine, GField.cast_apply_eq,
     Site.cast_symm_cast]
