@@ -153,6 +153,7 @@ import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.OperationFactors
 import CoreLean.WilsonLoop.Core.OrientedValBridge
+import CoreLean.WilsonLoop.Core.OuterVariables
 import CoreLean.WilsonLoop.Core.PairConcreteBridge
 import CoreLean.WilsonLoop.Core.PairConcreteCongr
 import CoreLean.WilsonLoop.Core.PairConeAverages
