@@ -119,7 +119,7 @@ support satisfying upstream's hypotheses for `M₁ = L^{m₁}` and `R₃`, for d
 `𝔘_W(max {B_lc ε₁, ε₀/2})`.  (Upstream also gives `𝔘_W(ε)` for every `ε ≥ B_lc ε₁`; it is not used
 here.) -/
 theorem exists_supportedCriticalRegular (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L) :
+    [ConnectedSpace G.carrier] {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L) :
     ∃ mMin : ℕ, ∀ m₁ R₁ : ℕ, mMin ≤ m₁ → ∃ (R₃ : ℕ) (cLC BLC : ℝ), R₁ ≤ R₃ ∧ 0 < cLC ∧ 1 ≤ BLC ∧
       ∀ ⦃T : SeqDom⦄ ⦃X : Set (Site (SequenceAverages.N0 T))⦄, UpstreamSupportAt T L m₁ R₃ X →
       ∀ (U : SupportedConfig T X N) (V : LBond T → GLN) (ε₀ ε₁ : ℝ), 0 ≤ ε₀ → ε₀ ≤ cLC →
@@ -128,7 +128,8 @@ theorem exists_supportedCriticalRegular (hG : G.LieInput) (hGc : IsClosed G.mats
         SupportedRegularField T hG X U ε₀ →
           SupportedRegularField T hG X U (max (BLC * ε₁) (ε₀ / 2)) := by
   obtain ⟨mMin, h⟩ :=
-    retained_supported_critical_regular_at_least (SeqDom.torus L hodd hL) hG hGc hconn
+    retained_supported_critical_regular_at_least (SeqDom.torus L hodd hL) hG hGc
+      G.isConnected_carrier
   refine ⟨mMin, fun m₁ R₁ hm ↦ ?_⟩
   obtain ⟨R₃, cLC, BLC, hR₃, hcLC, hBLC, hup⟩ := h m₁ R₁ hm
   refine ⟨R₃, cLC, BLC, hR₃, hcLC, hBLC, ?_⟩
@@ -146,14 +147,14 @@ fields are critical, and the critical fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` ar
 the transformations trivial on `𝐁` (`RetainedSupportedMinimalOrbitAt`).  (Upstream's further
 constraints on the constants and its covering bounds are not used here.) -/
 theorem exists_supportedMinimiser (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L) (mMin : ℕ) :
+    [ConnectedSpace G.carrier] {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L) (mMin : ℕ) :
     ∃ (m₁ R₂ : ℕ) (aV0 aV1 B₃ : ℝ), mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * L ≤ R₂ ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧
       ∀ ⦃T : SeqDom⦄ ⦃X : Set (Site (SequenceAverages.N0 T))⦄, UpstreamSupportAt T L m₁ R₂ X →
       10 * T.L ^ T.mM < T.L ^ T.mT → ∀ V : LBond T → GLN, (∀ c, V c ∈ G.carrier) →
       ∀ ε₁ : ℝ, 0 ≤ ε₁ → ε₁ ≤ aV1 → SupportedRegularData T X V ε₁ →
         RetainedSupportedMinimalOrbitAt hG T X V aV0 (B₃ * ε₁) := by
   obtain ⟨m₁, R₁, _, _, _, _, _, _, _, _, _, _, _, hm, hm₂, hR₁, -, -, -, -, h, -⟩ :=
-    retained_supported_minimal_orbit (SeqDom.torus L hodd hL) hG hGc hconn mMin
+    retained_supported_minimal_orbit (SeqDom.torus L hodd hL) hG hGc G.isConnected_carrier mMin
   obtain ⟨R₂, aV0, aV1, B₃, hR₁₂, -, -, haV1, hB₃, -, -, -, -, -, -, -, -, -, hup⟩ := h
   refine ⟨m₁, R₂, aV0, aV1, B₃, hm, hm₂, hR₁.trans hR₁₂, haV1, hB₃, ?_⟩
   rintro T _ ⟨hTL, hTm, hTR, W, hW, rfl⟩ hT V hVG ε₁ hε₁ hε₁a hV
@@ -173,7 +174,7 @@ fields with the same action are its gauge transforms by transformations with val
 the determining set (`RetainedSupportedOrbitComparisonAt`).  No regularity of the data is
 assumed. -/
 theorem exists_supportedOrbitComparison (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L)
+    [ConnectedSpace G.carrier] {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L)
     (mMin R₀ : ℕ) :
     ∃ (m₁ R₂ : ℕ) (c : ℝ), mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ R₀ ≤ R₂ ∧ 0 < c ∧
       ∀ ⦃T : SeqDom⦄ ⦃X : Set (Site (SequenceAverages.N0 T))⦄, UpstreamSupportAt T L m₁ R₂ X →
@@ -181,9 +182,11 @@ theorem exists_supportedOrbitComparison (hG : G.LieInput) (hGc : IsClosed G.mats
         RetainedSupportedOrbitComparisonAt hG T X V aV0 := by
   obtain ⟨m₁, R₁, ρ, cBox, BBox, hm, hm₂, -, -, hcBox, -, -, hP36, Rzero, cZero, aZero, rReal,
       hcZero, haZero, hrReal, hZero⟩ :=
-    retained_plaquette_fields_with_zero_slice (SeqDom.torus L hodd hL) hG hGc hconn mMin
-  obtain ⟨Rmin, c, hc, hup⟩ := retained_supported_orbit_comparison_provider hG hGc hconn L m₁ R₁
-    hL hm₂ ρ cBox BBox hcBox hP36 Rzero cZero aZero rReal hcZero haZero hrReal hZero
+    retained_plaquette_fields_with_zero_slice (SeqDom.torus L hodd hL) hG hGc
+      G.isConnected_carrier mMin
+  obtain ⟨Rmin, c, hc, hup⟩ := retained_supported_orbit_comparison_provider hG hGc
+    G.isConnected_carrier L m₁ R₁ hL hm₂ ρ cBox BBox hcBox hP36 Rzero cZero aZero rReal hcZero
+    haZero hrReal hZero
   refine ⟨m₁, max Rmin R₀, c, hm, hm₂, le_max_right _ _, hc, fun T X hX hT V aV0 ha hac ↦ ?_⟩
   obtain ⟨hTL, hTm, hTR, W, hW, rfl⟩ := hX.mono (le_max_left _ _)
   exact hup T hTL hTm hTR hT W hW V aV0 ha hac

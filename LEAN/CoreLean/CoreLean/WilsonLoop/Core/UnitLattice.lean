@@ -111,10 +111,11 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   unit lattice (`exists_le_unitForm_stepData_of_mem_regularFields`, `exists_unitLattice_positivity`,
   `unitLattice_positivity`, `exists_unitLattice_posDef`, `unitLattice_posDef`,
   `unitLattice_posDef_starBonds`, `exists_blockKernel_decay_stepData_of_mem_regularFields`,
-  `unitLattice_decay`) use the connectedness of the Core's group (`sec:group`) through upstream's
-  unit lattice.  The other statements (`exists_isRealUnitAverage_stepData`,
-  `StepPoint.exists_isRealUnitAverage_background`, `stepData_gauge`, `siteGauge_stepData`,
-  `unitLattice_covariance`) do not assume the group connected.
+  `unitLattice_decay`) use the connectedness of the Core's group (`sec:group`), the typeclass
+  `[ConnectedSpace G.carrier]`, through upstream's unit lattice.  The other statements
+  (`exists_isRealUnitAverage_stepData`, `StepPoint.exists_isRealUnitAverage_background`,
+  `stepData_gauge`, `siteGauge_stepData`, `unitLattice_covariance`) do not assume the group
+  connected.
 
 ## References
 
@@ -235,7 +236,7 @@ which the Core uses without stating it.  The trivial field (`α = 0`) is
 statements give (they hold at the settings of every radius), is used for the statements uniform in
 the numbers of the construction (`exists_unitLattice_positivity`). -/
 theorem exists_le_unitForm_stepData_of_mem_regularFields
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ γ₀ > (0 : ℝ), ∃ Mc ≥ L, ∀ {r : ℝ}, G.IsLogRadius r → ∃ a₉ > (0 : ℝ),
       ∀ {S : Scales}, S.L = L →
@@ -252,9 +253,9 @@ theorem exists_le_unitForm_stepData_of_mem_regularFields
           unitForm hG (D.stepData r n hn U.toConfig (current (S.spacing 0 : ℂ) hG U.toConfig))
             (lieForm hG _ B) (lieForm hG _ B) := by
   obtain ⟨γ₀, hγ₀, a₁, ha₁, M₁, hLM₁, hre⟩ :=
-    RetainedUnit.exists_le_re_unitForm_of_isStepAt G.isClosed_mats hconn hG L
+    RetainedUnit.exists_le_re_unitForm_of_isStepAt G.isClosed_mats hG L
   obtain ⟨a₂, ha₂, M₂, -, him⟩ :=
-    RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt G.isClosed_mats hconn hG L
+    RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt G.isClosed_mats hG L
   refine ⟨γ₀, hγ₀, max M₁ M₂, hLM₁.trans (le_max_left _ _), fun {r} hr ↦ ?_⟩
   obtain ⟨a₃, ha₃, hset⟩ := exists_coordSetting_of_mem_regularFields_of_mul_le hr hG L
   refine ⟨min (min a₁ a₂) a₃, lt_min (lt_min ha₁ ha₂) ha₃,
@@ -309,7 +310,7 @@ are those of `thm:minimiser`.  The background lies in `𝔘(max(B₃, 0) ε₁)`
 (`StepPoint.exists_isRealUnitAverage_background`); the conclusion at `C B̃` is
 `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`. -/
 theorem exists_unitLattice_positivity
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ γ₀ > (0 : ℝ), ∃ Mc ≥ L, ∀ {r : ℝ} (hr : G.IsLogRadius r), ∃ a₉ > (0 : ℝ),
       ∀ p : StepPoint G, p.S.L = L → p.IsStepSetting hr hG Mc →
@@ -318,7 +319,7 @@ theorem exists_unitLattice_positivity
         ((γ₀ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ) ≤
           unitForm hG (p.backgroundData hr hG) ((p.backgroundData hr hG).proj (lieForm hG T B))
             ((p.backgroundData hr hG).proj (lieForm hG T B)) := by
-  obtain ⟨γ₀, hγ₀, Mc, hLMc, hpos⟩ := exists_le_unitForm_stepData_of_mem_regularFields hconn hG L
+  obtain ⟨γ₀, hγ₀, Mc, hLMc, hpos⟩ := exists_le_unitForm_stepData_of_mem_regularFields hG L
   refine ⟨γ₀, hγ₀, Mc, hLMc, fun {r} hr ↦ ?_⟩
   obtain ⟨a₉, ha₉, hpos⟩ := hpos hr
   obtain ⟨β, hβ, hreal⟩ := StepPoint.exists_isRealUnitAverage_background hr hG L
@@ -345,7 +346,7 @@ depends on `B₃` only, for every value of these numbers: stronger than the Core
 numbers are those of `thm:minimiser`.  The form with the numbers explicit, uniform in `B₃` and with
 `γ₀`, `M_c` uniform in `r`, is `exists_unitLattice_positivity`. -/
 theorem unitLattice_positivity
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ γ₀ > (0 : ℝ), ∀ B₃ : ℝ, ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
       p.B₃ = B₃ →
@@ -353,7 +354,7 @@ theorem unitLattice_positivity
         ((γ₀ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ) ≤
           unitForm hG (p.backgroundData hr hG) ((p.backgroundData hr hG).proj (lieForm hG T B))
             ((p.backgroundData hr hG).proj (lieForm hG T B)) := by
-  obtain ⟨γ₀, hγ₀, Mc, hLMc, h⟩ := exists_unitLattice_positivity hconn hG L
+  obtain ⟨γ₀, hγ₀, Mc, hLMc, h⟩ := exists_unitLattice_positivity hG L
   obtain ⟨a₉, ha₉, h⟩ := h hr
   exact ⟨γ₀, hγ₀, StepPoint.eventually_blockSmallSteps_of_forall hLMc ha₉ h⟩
 
@@ -363,14 +364,14 @@ theorem unitLattice_positivity
 definite on the functions on every set `T ⊆ 𝖻^*(𝒪)`; `M_c` depends on `L` and `G` only, and `a₉`
 on `L`, `G` and `r` only. -/
 theorem exists_unitLattice_posDef
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ Mc ≥ L, ∀ {r : ℝ} (hr : G.IsLogRadius r), ∃ a₉ > (0 : ℝ),
       ∀ p : StepPoint G, p.S.L = L → p.IsStepSetting hr hG Mc →
       (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ a₉ →
       ∀ T ⊆ p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)),
         (unitRealForm hG (p.backgroundData hr hG) T).PosDef := by
-  obtain ⟨γ₀, hγ₀, Mc, hLMc, h⟩ := exists_unitLattice_positivity hconn hG L
+  obtain ⟨γ₀, hγ₀, Mc, hLMc, h⟩ := exists_unitLattice_positivity hG L
   refine ⟨Mc, hLMc, fun {r} hr ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h hr
   refine ⟨a₉, ha₉, fun p hS hset hαM T hT B hB ↦ ?_⟩
@@ -386,12 +387,12 @@ theorem exists_unitLattice_posDef
 probability measure (`unitGamma_mul_unitCovariance`, `isProbabilityMeasure_unitGaussian`).  The
 form with the numbers explicit is `exists_unitLattice_posDef`. -/
 theorem unitLattice_posDef
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (B₃ : ℝ) :
     ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L, p.B₃ = B₃ →
       ∀ T ⊆ p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)),
         (unitRealForm hG (p.backgroundData hr hG) T).PosDef := by
-  obtain ⟨Mc, hLMc, h⟩ := exists_unitLattice_posDef hconn hG L
+  obtain ⟨Mc, hLMc, h⟩ := exists_unitLattice_posDef hG L
   obtain ⟨a₉, ha₉, h⟩ := h hr
   exact StepPoint.eventually_blockSmallSteps_of_forall hLMc ha₉ h B₃
 
@@ -400,11 +401,11 @@ a step (Core, `thm:unit-lattice`(i), the case `T = 𝖻^*(𝒪)` of `unitLattice
 the bonds `𝖻'^*` of the data of the step (`starBonds_stepCoordinateSets`).  On the torus setting
 of `thm:small-field-step` this is the form `Γ` of `eq:step-torus-identity`. -/
 theorem unitLattice_posDef_starBonds
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (B₃ : ℝ) :
     ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L, p.B₃ = B₃ →
       (unitRealForm hG (p.backgroundData hr hG) (p.backgroundData hr hG).sets.starBonds).PosDef :=
-  (unitLattice_posDef hconn hr hG L B₃).mono fun p h h₃ ↦
+  (unitLattice_posDef hr hG L B₃).mono fun p h h₃ ↦
     h h₃ _ (p.D.starBonds_stepCoordinateSets p.n p.succ_le_k).subset
 
 /-- **`thm:unit-lattice`(ii) at the fields of `𝔘(α)`** (Core, `thm:unit-lattice`(ii) and its proof,
@@ -429,7 +430,7 @@ are upstream's `Γ_R` and `Γ_R⁻¹` (`IsStepAt.GamR_eq_toMatrix'_unitGamma`,
 entries (`RetainedUnit.norm_blockKernel_le_of_abs_toMatrix'_unitCoords_le`), so `B₇ = κ dim 𝔤`,
 `δ₃ = θ`. -/
 theorem exists_blockKernel_decay_stepData_of_mem_regularFields
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ δ₃ > (0 : ℝ), ∃ B₇ ≥ (0 : ℝ), ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ {S : Scales}, S.L = L →
       ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R) {n : ℕ}
@@ -449,7 +450,7 @@ theorem exists_blockKernel_decay_stepData_of_mem_regularFields
   rcases Nat.eq_zero_or_pos L with rfl | hL
   · exact ⟨1, one_pos, 0, le_rfl, 1, one_pos, 0, le_rfl, fun {S} hSL ↦ absurd hSL S.L_pos.ne'⟩
   obtain ⟨κ, hκ, θ, hθ, a₁, ha₁, Mc, hLMc, H⟩ := RetainedUnit.exists_GamR_decay_of_isStepAt
-    G.isClosed_mats hconn hG L (rM := avgHoloRadius r L) (div_pos hr.pos (by positivity))
+    G.isClosed_mats hG L (rM := avgHoloRadius r L) (div_pos hr.pos (by positivity))
   obtain ⟨a₂, ha₂, hset⟩ := exists_coordSetting_of_mem_regularFields_of_mul_le hr hG L
   refine ⟨θ, hθ, Module.finrank ℝ (LieSpace hG) * κ, by positivity, min a₁ a₂, lt_min ha₁ ha₂,
     Mc, hLMc, fun {S} hSL e he R _ D n hn hR hMc hΩ α hα hMα U hU Λ b b' ↦ ?_⟩
@@ -506,7 +507,7 @@ background lies in `𝔘(max(B₃, 0) ε₁)`, and the statement is that of
 `exists_blockKernel_decay_stepData_of_mem_regularFields` there, `𝖻^*(𝒪)` being `𝖻^*` of the
 whole torus (`Scales.unitStarBondsIn_univ`). -/
 theorem unitLattice_decay
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ δ₃ > (0 : ℝ), ∃ B₇ ≥ (0 : ℝ), ∀ B₃ : ℝ,
       ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L, p.B₃ = B₃ →
@@ -521,7 +522,7 @@ theorem unitLattice_decay
             b b').toContinuousLinearMap‖ ≤
           B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2) := by
   obtain ⟨δ₃, hδ₃, B₇, hB₇, a₉, ha₉, Mc, hLMc, hdec⟩ :=
-    exists_blockKernel_decay_stepData_of_mem_regularFields hconn hr hG L
+    exists_blockKernel_decay_stepData_of_mem_regularFields hr hG L
   refine ⟨δ₃, hδ₃, B₇, hB₇, StepPoint.eventually_blockSmallSteps_of_forall hLMc ha₉
     fun p hS hset hε₁ ↦ ?_⟩
   -- the background lies in `𝔘(α)`, `α = max(B₃, 0) ε₁`, with `M α ≤ a₉`

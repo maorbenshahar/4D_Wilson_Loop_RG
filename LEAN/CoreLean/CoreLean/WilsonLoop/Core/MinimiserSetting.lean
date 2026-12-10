@@ -17,8 +17,8 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting`: the setting of `thm:minimiser` for the tests
-  `H`: a connected group, numbers `K` at which `thm:minimiser` holds
-  (`MinimiserConstants.IsMinimalOrbit`), and plaquette tests which are those of `K` and `M_c`.
+  `H`: numbers `K` at which `thm:minimiser` holds (`MinimiserConstants.IsMinimalOrbit`), and
+  plaquette tests which are those of `K` and `M_c`.
 
 ## Main statements
 
@@ -40,11 +40,12 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
 
 The setting is the one in which `MinimiserConstants.IsOldTestsConstants` states `lem:old-tests`
 (`H.cubeTest = K.cubeTestParams hr hG C eMc heMc`), with `C.L = L`, the conditions
-`R₂ M₁ ≤ M_c ≤ M₂` of `box_general` and `box_background`, and the connectedness of the group, the
-Core's standing assumption (`sec:group`).  The statements of this file do not use the
-connectedness: given `MinimalOrbit` (`thm:minimiser`, which `exists_isMinimalOrbit` proves for a
-connected group), the uniqueness in the axial gauge and the measurability of the minimiser follow
-with no further use of it.
+`R₂ M₁ ≤ M_c ≤ M₂` of `box_general` and `box_background`.  The connectedness of the group, the
+Core's standing assumption (`sec:group`), is not part of the setting: the statements which use
+it take the typeclass `[ConnectedSpace G.carrier]` (the convention of
+`WilsonLoop/GaugeGroup/Connected.lean`).  The statements of this file do not use it: given
+`MinimalOrbit` (`thm:minimiser`, which `exists_isMinimalOrbit` proves for a connected group), the
+uniqueness in the axial gauge and the measurability of the minimiser follow with no use of it.
 The Core's `M_c ≥ L R₂ M₁` is stronger than `M_c ≥ R₂ M₁`, which is what the measurability needs.
 
 ## References
@@ -66,8 +67,6 @@ namespace WilsonLoop
 open Cubes CubeGrid
 
 variable {N : ℕ}
-
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### The minimiser at the numbers of `thm:minimiser` -/
 
@@ -125,18 +124,17 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
   (H : HistoryTests C G) {r : ℝ} {L : ℕ}
 
 /-- **The setting of `thm:minimiser` for the tests of a history** (Core, from
-`def:cube-minimiser` on; the setting of `lem:old-tests` and `thm:step-identity`): the group is
-connected, `K` are numbers at which `thm:minimiser` holds (`MinimiserConstants.IsMinimalOrbit`),
-the scale factor of the cube system is `L`, and the plaquette tests are those of `K` and the block
-size `M_c = L^{eMc}` (`MinimiserConstants.cubeTestParams`), with `R₂ M₁ ≤ M_c ≤ M₂`
-(`eq:layer-condition`, `def:parameters`).  The numbers of `lem:old-tests` are then those of
+`def:cube-minimiser` on; the setting of `lem:old-tests` and `thm:step-identity`): `K` are numbers
+at which `thm:minimiser` holds (`MinimiserConstants.IsMinimalOrbit`), the scale factor of the cube
+system is `L`, and the plaquette tests are those of `K` and the block size `M_c = L^{eMc}`
+(`MinimiserConstants.cubeTestParams`), with `R₂ M₁ ≤ M_c ≤ M₂` (`eq:layer-condition`,
+`def:parameters`).  The connectedness of the group is not a field: the statements which use it
+take `[ConnectedSpace G.carrier]`.  The numbers of `lem:old-tests` are then those of
 `MinimiserConstants.IsOldTestsConstants` (`MinimiserSetting.holds`), and the minimisers are Borel
 functions of the data (`MinimiserSetting.measurable_deviation`,
 `MinimiserSetting.measurable_evaluationField`). -/
 structure MinimiserSetting (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (eMc : ℕ) : Prop where
-  /-- The group is connected. -/
-  isConnected : IsConnected (G.carrier : Set GLN)
   /-- `thm:minimiser` holds at the numbers `K`. -/
   isMinimalOrbit : K.IsMinimalOrbit hr hG
   /-- The scale factor of the cube system is `L`. -/

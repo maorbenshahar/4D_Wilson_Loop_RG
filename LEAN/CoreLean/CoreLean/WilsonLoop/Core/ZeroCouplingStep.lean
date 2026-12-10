@@ -184,9 +184,8 @@ end ZeroCouplingSetting
 /-! ### `Z^{(n)}(U_{n+1}(e^{iB})) > 0` -/
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
-  (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-include hconn
 
+variable (G L) in
 /-- **At `U_{n+1}(e^{iB})`, for `B` near `0`, the average is real and `Γ = C^* Δ^{(n)} C` is
 positive definite, for every setting with a large block size** (Core,
 `prop:unit-linearising`(iv) and `thm:unit-lattice`(i) at the background `U_{n+1}(e^{iB})` of the
@@ -201,7 +200,7 @@ continuous in them), so the point of the step at the data `e^{iB}`
 (`ZeroCouplingSetting.chainPoint`), with `ε` so small that `4 B₃ ε ≤ a^v_1` and `M B₃ ε ≤ a₉`, is
 in the setting of a step (`ZeroCouplingSetting.eventually_isStepSetting_chainPoint`), where
 `StepPoint.exists_isRealUnitAverage_posDef_background` applies. -/
-theorem exists_eventually_isRealUnitAverage_posDef_chainMinimiser :
+theorem exists_eventually_isRealUnitAverage_posDef_chainMinimiser [ConnectedSpace G.carrier] :
     ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
         IsRealUnitAverage G P.r (P.chainScales n m).L
@@ -210,7 +209,7 @@ theorem exists_eventually_isRealUnitAverage_posDef_chainMinimiser :
           (unitRealForm G.lieInput_of_compactSpace (P.chainUnitData n m (P.chainMinimiser n m B))
             (P.chainSets n m).starBonds).PosDef := by
   obtain ⟨Mc, -, h⟩ :=
-    StepPoint.exists_isRealUnitAverage_posDef_background hconn G.lieInput_of_compactSpace L
+    StepPoint.exists_isRealUnitAverage_posDef_background G.lieInput_of_compactSpace L
   refine ⟨Mc, fun P hMc n m hm ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h P.isLogRadius
   have hB₃ : 0 < P.K.B₃ := P.K.B₃_pos
@@ -234,7 +233,7 @@ theorem exists_eventually_isRealUnitAverage_posDef_chainMinimiser :
 positive definite**, in the regime, on every torus of the chain which admits the step `n + 1`
 (`exists_eventually_isRealUnitAverage_posDef_chainMinimiser`; only the condition `L^e ≥ M_c` of
 the regime is used). -/
-theorem eventually_isRealUnitAverage_posDef_chainMinimiser :
+theorem eventually_isRealUnitAverage_posDef_chainMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
         IsRealUnitAverage G P.r (P.chainScales n m).L
@@ -242,9 +241,10 @@ theorem eventually_isRealUnitAverage_posDef_chainMinimiser :
             (P.chainSets n m).coarse ∧
           (unitRealForm G.lieInput_of_compactSpace (P.chainUnitData n m (P.chainMinimiser n m B))
             (P.chainSets n m).starBonds).PosDef := by
-  obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_chainMinimiser hconn
+  obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_chainMinimiser G L
   exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc ↦ h P hMc⟩
 
+variable (G L) in
 /-- **`Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`, for every setting with a large block size**
 (Core, `thm:small-field-step`(iii) at the background `U_{n+1}(e^{iB})` of the data `e^{iB}`): there
 is a block size `M_c`, depending on `L` and `G` only, such that for every setting with
@@ -252,11 +252,11 @@ is a block size `M_c`, depending on `L` and `G` only, such that for every settin
 `U_{n+1}(e^{iB})` for `B` near `0`: there the average is real and the form `Γ` positive definite
 (`exists_eventually_isRealUnitAverage_posDef_chainMinimiser`,
 `gaussianNormalisation_pos_of_posDef`). -/
-theorem exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser :
+theorem exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser [ConnectedSpace G.carrier] :
     ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, 0 < P.chainNormalisation n m (P.chainMinimiser n m B) := by
-  obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_chainMinimiser hconn
+  obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_chainMinimiser G L
   exact ⟨Mc, fun P hMc n m hm ↦ (h P hMc n m hm).mono fun _ hB ↦
     gaussianNormalisation_pos_of_posDef hB.1 hB.2⟩
 
@@ -266,11 +266,11 @@ in the regime, on every torus of the chain which admits the step `n + 1`: the lo
 is the real logarithm of a positive number.  Only the condition `L^e ≥ M_c` of the regime is used
 (`exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser`, through the explicit form
 `exists_pos_gaussianNormalisation_stepBackground` at the point `ZeroCouplingSetting.chainPoint`). -/
-theorem eventually_pos_gaussianNormalisation_torusMovedMinimiser :
+theorem eventually_pos_gaussianNormalisation_torusMovedMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, 0 < P.chainNormalisation n m (P.chainMinimiser n m B) := by
-  obtain ⟨Mc, h⟩ := exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser hconn
+  obtain ⟨Mc, h⟩ := exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser G L
   exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc ↦ h P hMc⟩
 
 end CoreLean.WilsonLoop

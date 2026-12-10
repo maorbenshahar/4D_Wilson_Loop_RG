@@ -4,6 +4,7 @@ import CoreLean.RetainedLandauOperatorsLayerWide
 import CoreLean.RetainedFunctionalData
 import CoreLean.RetainedLandauOperatorsMovedPlaquettes
 import CoreLean.WilsonLoop.Core.ReblockInvariance
+import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The operators of the Landau gauge preserve `𝔤` at a gauge field — `thm:landau-operators`(iv)
@@ -151,7 +152,7 @@ The averages of `V` are real by upstream's `retained_landau_moved_real_geometry`
 `Qseq_analyticAt_and_good_of_wide_regular`, and the invertibility is clause (i) of the
 conclusion. -/
 theorem exists_retainedLandauRealAt_of_regWide (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set Matˣ)) (hG : G.LieInput) (L : ℕ) (hL : 3 ≤ L) :
+    [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) (hL : 3 ≤ L) :
     ∃ a > (0 : ℝ), ∀ S : SeqDom, S.L = L → 21 * S.L ≤ S.R →
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ {ΩD : Set (Tor (ellT S.L S.mT))}, WideDom S (S.ef ⁻¹' ΩD) →
@@ -175,7 +176,7 @@ theorem exists_retainedLandauRealAt_of_regWide (hGc : IsClosed G.mats)
     (hSmall.trans (min_le_left _ _)) hV
   obtain ⟨hUnits, hπ, h₁, hπL, -⟩ := hAt.1
   exact .of_isGField hG ΩD _ J hV
-    (fun i x ↦ AverageHolo.carrier_le_complexified G hGc hconn (hV i x))
+    (fun i x ↦ AverageHolo.carrier_le_complexified G hGc G.isConnected_carrier (hV i x))
     (fun y hy x _ ↦ G.unitary _ (hWR y hy x)) hQR (fun c ↦ (hC₂ c (hGood c)).1)
     (fun A A' hA hA' c ↦ (hC₂ c (hGood c)).2 A A' hA hA') hJ hUnits hπ hπL h₁
 

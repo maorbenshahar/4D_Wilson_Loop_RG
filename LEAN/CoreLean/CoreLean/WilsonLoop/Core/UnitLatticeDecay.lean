@@ -1,5 +1,6 @@
 import CoreLean.RetainedUnitLatticeIIFinal
 import CoreLean.WilsonLoop.Core.UnitLatticeConditions
+import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The decay of the matrix of the unit lattice of a step, in upstream's terms
@@ -72,7 +73,7 @@ matrix `Γ_R` of the form `B̃ ↦ ⟨C B̃, Δ^{(n)} C B̃⟩` on the functions
 This is upstream's `unit_lattice_ii_final` with the rate of `Γ_R⁻¹` for both matrices; the
 setting of the step is real (`exists_isReal_of_isStepAt`). -/
 theorem exists_GamR_decay_of_isStepAt (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) {rM : ℝ} (hrM : 0 < rM) :
     ∃ κ ≥ (0 : ℝ), ∃ θ > (0 : ℝ), ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L → ∀ {n : ℕ},
       IsStepSequence S n Mc → ∀ (U : Config N (SequenceAverages.N0 S)) {α : ℝ}, 0 ≤ α →
@@ -94,7 +95,7 @@ theorem exists_GamR_decay_of_isStepAt (hGc : IsClosed G.mats)
   · exact ⟨0, le_rfl, 1, one_pos, 1, one_pos, L, le_rfl, fun S hSL ↦ absurd ⟨S, hSL⟩ hL⟩
   obtain ⟨R₀, rfl⟩ := hL
   obtain ⟨M₁, R₁, ϱ, γ₀, a, κ, θ, κC, hγ₀, ha, hκ, hθ, -, H⟩ :=
-    unit_lattice_ii_final hG hGc hconn NeZero.one_le R₀ hrM
+    unit_lattice_ii_final hG hGc G.isConnected_carrier NeZero.one_le R₀ hrM
   obtain ⟨aR, haR, HR⟩ := exists_isReal_of_isStepAt hGc hG R₀.L
   -- the rate of `Γ_R⁻¹`, at most that of `Γ_R`
   set θC := min (θ / 2) (γ₀ * θ / (6 * κ *

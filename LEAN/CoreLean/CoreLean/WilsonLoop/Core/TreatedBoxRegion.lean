@@ -275,17 +275,16 @@ section Setting
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 /-- **`U_{n,Z}` is continuous up to gauge where it is defined** (`isFreeMinimiserContinuous`)
 under the hypotheses `DomainSeq.MinimiserHyp` of `thm:minimiser` on the minimal sequence of `Z`
 and the support `Z`, for a connected group. -/
-theorem CubeTestParams.isFreeMinimiserContinuous_of_minimiserHyp {C : CubeSystem}
+theorem CubeTestParams.isFreeMinimiserContinuous_of_minimiserHyp [ConnectedSpace G.carrier]
+    {C : CubeSystem}
     {P : CubeTestParams C G} (𝔱 : TransportRule G C.toScales) {n : ℕ} {hn : n ≤ C.k}
     {Z : Finset (Site C.size)} {B₃ : ℝ}
-    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
-    (hconn : IsConnected (G.carrier : Set GLN)) : P.IsFreeMinimiserContinuous 𝔱 n hn Z :=
-  P.isFreeMinimiserContinuous 𝔱 n hn Z G.isClosed_mats hconn H.two_mul_L_le
+    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) :
+    P.IsFreeMinimiserContinuous 𝔱 n hn Z :=
+  P.isFreeMinimiserContinuous 𝔱 n hn Z G.isClosed_mats H.two_mul_L_le
     H.containsLayerBlocks H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg fun V ↦
       constraintSet_subset_avgDomainOn H.two_mul_L_le H.containsLayerBlocks H.a₀v_nonneg
         H.a₀v_le V
@@ -315,7 +314,8 @@ theorem MinimiserConstants.IsMinimalOrbit.minimiserHyp_freeSeq {r : ℝ} {L : �
 
 /-- **`U_{n,Z}` is continuous up to gauge where it is defined, in the setting of `thm:minimiser`**
 (`CubeTestParams.isFreeMinimiserContinuous`), for every union `Z` of cubes of `π_n`. -/
-theorem HistoryTests.MinimiserSetting.isFreeMinimiserContinuous {C : CubeSystem}
+theorem HistoryTests.MinimiserSetting.isFreeMinimiserContinuous [ConnectedSpace G.carrier]
+    {C : CubeSystem}
     {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
     {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (hS : H.MinimiserSetting K hr hG eMc)
     (𝔱 : TransportRule G C.toScales) {n : ℕ} (hn : n ≤ C.k) {Z : Finset (Site C.size)}
@@ -323,7 +323,7 @@ theorem HistoryTests.MinimiserSetting.isFreeMinimiserContinuous {C : CubeSystem}
   rw [hS.cubeTest_eq]
   exact CubeTestParams.isFreeMinimiserContinuous_of_minimiserHyp 𝔱
     (hS.isMinimalOrbit.minimiserHyp_freeSeq hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le
-      hS.eMc_le_eM₂ hn hZ) hS.isConnected
+      hS.eMc_le_eM₂ hn hZ)
 
 end Setting
 
@@ -353,7 +353,7 @@ the hypotheses `IsBoxMeanMeasurable` hold: `U_{n,X}` is continuous where it is d
 `CubeTestParams.isFreeMinimiserContinuous`), and `V^r_Λ` is Borel for every `r`
 (`CubeTestParams.measurable_boxBackground_of_isClosed`), `(X, Λ_X)` being a region of
 `prop:free-data` (`isFreeDataRegion`). -/
-theorem isBoxMeanMeasurable (hX : ℓ.IsSmallOld P.toOperationParams X)
+theorem isBoxMeanMeasurable [ConnectedSpace G.carrier] (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hS : Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X)) {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     (h𝔫 : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {c₉ : ℝ}

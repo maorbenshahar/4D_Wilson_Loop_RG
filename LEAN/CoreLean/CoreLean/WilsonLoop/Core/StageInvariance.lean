@@ -65,9 +65,9 @@ states (i) and (iii).
   stated: these functions of the label are not yet defined in Lean.
 * **The hypotheses** of (i) and (iii) are `DomainSeq.MinimiserHyp` for the localised sequence which
   each statement reads through a minimiser (the sequence `l` for `χ^{(l)}_X`, the sequence `l + 1`
-  for `φ_l` and `𝗀ψ_l`), with a closed and connected group; `StagesMinimal` bundles them for all
-  the stages.  The conditions `M₁ ≤ M_c` and `M ≥ L² M_c` on the block sizes, on which (i) rests,
-  are carried by the numbers (`StageNumbers`).
+  for `φ_l` and `𝗀ψ_l`), with a closed and connected group (`[ConnectedSpace G.carrier]`);
+  `StagesMinimal` bundles them for all the stages.  The conditions `M₁ ≤ M_c` and `M ≥ L² M_c` on
+  the block sizes, on which (i) rests, are carried by the numbers (`StageNumbers`).
   Of them only `MinimalOrbit` (`thm:minimiser` with (i′) for the localised sequences, at the
   numbers of the Core) is a debt of the kind carried by all the Core files.  The support conditions
   `ContainsLayerBlocks` and `ContainsΩOneBonds` are the conclusions of `thm:support`
@@ -93,8 +93,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace Label
 
@@ -360,7 +358,7 @@ through `subset_minimalDomain_of_distGE_two_mul` and `lem:preparatory-geometry`(
 theorem stageMinimiser_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ) (hj : j < n)
+    (hGc : IsClosed G.mats) [ConnectedSpace G.carrier] (j : ℕ) (hj : j < n)
     (hlj : P.oldOrder n + l ≤ j) (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier)
     {W : Data G C.toScales} (hW : hX.IsStageRegular hL 𝔫 l W) :
     hX.stageMinimiser hL 𝔫 l (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
@@ -376,7 +374,7 @@ and the invariance of the plaquette deviations under a gauge transformation of t
 theorem isStageInvariant_cascadeFunction_of_ge {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
+    (hGc : IsClosed G.mats) [ConnectedSpace G.carrier]
     (hlj : P.oldOrder n + l ≤ j) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.cascadeFunction hL 𝔫 l (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) := by
@@ -389,12 +387,12 @@ of the data of the label (through `V^{(l)}`), is invariant under `𝒢_j`, for e
 theorem isStageInvariant_cascadeFunction {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ) (hj : j < n) :
+    (hGc : IsClosed G.mats) [ConnectedSpace G.carrier] (j : ℕ) (hj : j < n) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.cascadeFunction hL 𝔫 l (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) := by
   rcases lt_or_ge j (P.oldOrder n + l) with hjl | hjl
   exacts [hX.isStageInvariant_cascadeFunction_of_lt hL 𝔫 hjl,
-    isStageInvariant_cascadeFunction_of_ge H hGc hconn hjl]
+    isStageInvariant_cascadeFunction_of_ge H hGc hjl]
 
 /-- **`lem:stage-invariance`(iii), the factors `φ_l`, for `j > h + l`** (Core):
 `φ_l = χ^{(l+1)}_X 𝟏^{(l+1)}_X`, as a function of the data of the label (through `V^{(l)}`), is
@@ -403,7 +401,7 @@ follows from (i) for the sequence `l + 1`. -/
 theorem isStageInvariant_stageFactor_of_gt {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
+    (hGc : IsClosed G.mats) [ConnectedSpace G.carrier]
     (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l < j) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.stageFactor hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) := by
@@ -417,13 +415,13 @@ and every stage `l`.  It reads the sequences `l` and `l + 1`, the sequence `l` t
 theorem isStageInvariant_stageFactor {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ) (hj : j < n)
+    (hGc : IsClosed G.mats) [ConnectedSpace G.carrier] (j : ℕ) (hj : j < n)
     (hl : P.oldOrder n + l < n) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.stageFactor hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) := by
   rcases le_or_gt j (P.oldOrder n + l) with hjl | hjl
   exacts [hX.isStageInvariant_stageFactor_of_le hL 𝔫 hl hjl,
-    isStageInvariant_stageFactor_of_gt H' hGc hconn hl hjl]
+    isStageInvariant_stageFactor_of_gt H' hGc hl hjl]
 
 /-- **`lem:stage-invariance`(iii), the weights of the earlier stages** (Core): for a stage `l` with
 `i = h + l < j`, the weight `𝗀_i ψ_i`, as a function of the data of the label (through `V^{(l)}`) at
@@ -434,7 +432,7 @@ it by (i) for the sequence `l + 1`. -/
 theorem isStageInvariant_stageWeight_of_gt {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
+    (hGc : IsClosed G.mats) [ConnectedSpace G.carrier]
     (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l < j)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
@@ -450,13 +448,13 @@ the data of the label (through `V^{(l)}`) at a fixed outer variable `A'_i`, is i
 theorem isStageInvariant_stageWeight {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (j : ℕ) (hj : j < n)
+    (hGc : IsClosed G.mats) [ConnectedSpace G.carrier] (j : ℕ) (hj : j < n)
     (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l ≠ j)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.stageWeight hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) A := by
   rcases lt_or_gt_of_ne hlj with h | h
-  exacts [isStageInvariant_stageWeight_of_gt H' hGc hconn hl h A,
+  exacts [isStageInvariant_stageWeight_of_gt H' hGc hl h A,
     hX.isStageInvariant_stageWeight_of_lt hL 𝔫 hl h A]
 
 end IsSmallOld

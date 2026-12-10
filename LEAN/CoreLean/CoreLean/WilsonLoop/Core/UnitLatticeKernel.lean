@@ -249,7 +249,7 @@ setting of the step of the radius `1` (`exists_isStepAt_of_regularField`), which
 and the same `Q̃` as `σ` (`IsStepAt.unitForm_eq`, `IsStepAt.Qt_eq`).  The sum is over all the
 bonds; `X` vanishes off `𝖻(𝒪)`. -/
 theorem exists_le_re_unitForm_of_isStepAt (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ γ₀ > (0 : ℝ), ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L → ∀ {n : ℕ},
       IsStepSequence S n Mc → ∀ (U : Config N (SequenceAverages.N0 S)) {α : ℝ}, 0 ≤ α →
@@ -269,7 +269,7 @@ theorem exists_le_re_unitForm_of_isStepAt (hGc : IsClosed G.mats)
   -- upstream's positivity at the radius `1`, the settings of the step of that radius, the data
   -- of a regular field in `G`, and a radius of the logarithm of `G`
   obtain ⟨M₁, R₁, ϱ, γ₁, a₉, hγ₁, ha₉, Hpos⟩ :=
-    unit_lattice_i_bg hG hGc hconn NeZero.one_le R₀ one_pos
+    unit_lattice_i_bg hG hGc G.isConnected_carrier NeZero.one_le R₀ one_pos
   obtain ⟨αul, hαul, -, Hσ⟩ := exists_isStepAt_of_regularField G hGc hG (hS R₀) hh 1 one_pos
   obtain ⟨cV, hcV, HV⟩ :=
     RetainedVariational.retained_support_layerData_mem hG hGc R₀.L R₀.three_le_L
@@ -327,14 +327,14 @@ the step (`exists_hmap_Ct2_mem_of_isStepAt`); `B̃(y, x)` at `V^{(n)}` preserves
 of `Γ_{n+1} ⊆ Ω_{n+1}` (`exists_Btil_mem_of_regularField`).  The last two read `V^{(n)}` only near
 `𝒪`, where it is `G`-valued with small plaquettes (upstream's `step_box_regular`). -/
 theorem exists_unitFormPreservesLie_of_isStepAt (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L → ∀ {n : ℕ},
       IsStepSequence S n Mc → ∀ (U : Config N (SequenceAverages.N0 S)) {α : ℝ}, 0 ≤ α →
       ((S.L ^ S.mM : ℕ) : ℝ) * α ≤ a₉ → RegularField S hG U α →
       ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n), σ.IsStepAt S U →
         UnitFormPreservesLie hG S n Set.univ U (current (PairConcrete.aC S) hG U) σ := by
-  obtain ⟨a₁, ha₁, Mc, hMc, HL⟩ := exists_layerInverse_H1_mem_lie_of_regularField hGc hconn hG L
+  obtain ⟨a₁, ha₁, Mc, hMc, HL⟩ := exists_layerInverse_H1_mem_lie_of_regularField hGc hG L
   obtain ⟨a₂, ha₂, Hh⟩ := exists_hmap_Ct2_mem_of_isStepAt hGc hG L
   obtain ⟨a₃, ha₃, HB⟩ := exists_Btil_mem_of_regularField hGc hG L
   refine ⟨min a₁ (min a₂ a₃), lt_min ha₁ (lt_min ha₂ ha₃), Mc, hMc,
@@ -363,7 +363,7 @@ The operators of the form preserve `𝔤` there (`exists_unitFormPreservesLie_of
 current `J(U)` of a gauge field is Hermitian (`WalkLocal.retainedFluctuation_current_hermitian`),
 so `UnitFormPreservesLie.im_unitForm_eq_zero` applies. -/
 theorem exists_im_unitForm_eq_zero_of_isStepAt (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L → ∀ {n : ℕ},
       IsStepSequence S n Mc → ∀ (U : Config N (SequenceAverages.N0 S)) {α : ℝ}, 0 ≤ α →
@@ -371,7 +371,7 @@ theorem exists_im_unitForm_eq_zero_of_isStepAt (hGc : IsClosed G.mats)
       ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n), σ.IsStepAt S U →
       ∀ X : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, X μ x ∈ G.lie) →
         (unitForm hG S n Set.univ U (current (PairConcrete.aC S) hG U) σ X).im = 0 := by
-  obtain ⟨a₉, ha₉, Mc, hLMc, H⟩ := exists_unitFormPreservesLie_of_isStepAt hGc hconn hG L
+  obtain ⟨a₉, ha₉, Mc, hLMc, H⟩ := exists_unitFormPreservesLie_of_isStepAt hGc hG L
   refine ⟨a₉, ha₉, Mc, hLMc, fun S hSL n hstep U α hα hMα hU rM σ hσ X hX ↦ ?_⟩
   exact (H S hSL hstep U hα hMα hU σ hσ).im_unitForm_eq_zero
     (WalkLocal.retainedFluctuation_current_hermitian hG U hU.1.gauge) hX

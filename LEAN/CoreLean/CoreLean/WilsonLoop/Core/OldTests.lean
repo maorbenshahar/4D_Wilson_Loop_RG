@@ -592,7 +592,7 @@ and the plaquettes of `V_n` (`prop:regular-averages`(ii)); the transports are bo
 `Ω_{n+1}` in the same way (`prop:comparison`, `cor:axial-straight`, `cor:moved-plaquette`,
 `lem:gauged-bound`), and (iii) is `lem:localised-background`(iii) with `Y = □'^{∼4}`. -/
 theorem IsMinimalOrbit.exists_isOldTestsConstants
-    (hconn : IsConnected (G.carrier : Set GLN)) {hr : G.IsLogRadius r} {hG : G.LieInput}
+    [ConnectedSpace G.carrier] {hr : G.IsLogRadius r} {hG : G.LieInput}
     {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG) :
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc →
       ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O := by

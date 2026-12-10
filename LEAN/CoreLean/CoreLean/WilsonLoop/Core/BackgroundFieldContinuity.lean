@@ -48,8 +48,6 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 namespace MinimiserConstants
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
@@ -70,7 +68,7 @@ minimiser for the data `e^{iB} V₀` is `(e^{i a₀ 𝓗(𝔟_B)} U₀)^{w_B}`, 
 formalised; upstream's `RetainedVariational.retained_background_field` and
 `RetainedUnit.step_coordFamily`, on another encoding (ledger #258), are the bridge route. -/
 theorem IsMinimalOrbit.exists_continuousOn_axialMinimiser (h : K.IsMinimalOrbit hr hG)
-    (hconn : IsConnected (G.carrier : Set GLN)) :
+    [ConnectedSpace G.carrier] :
     ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
       (D : DomainSeq S e he R), K.Fits D → ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k}
       (W : D.Support K.eM₁ heM₁ K.R₂),

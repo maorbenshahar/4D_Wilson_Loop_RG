@@ -394,7 +394,7 @@ is positive definite (`DomainSeq.exists_unitLattice_posDef`), for all numbers `a
 and every transport rule.  These are the hypotheses of the closed form of the Gaussian
 normalisation (`unitGaussianNormalisation_eq`, `unitGaussianNormalisation_pos_of_posDef`). -/
 theorem StepPoint.exists_isRealUnitAverage_posDef_background
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ Mc ≥ L, ∀ {r : ℝ} (hr : G.IsLogRadius r), ∃ a₉ > (0 : ℝ),
       ∀ p : StepPoint G, p.S.L = L → p.IsStepSetting hr hG Mc →
@@ -403,7 +403,7 @@ theorem StepPoint.exists_isRealUnitAverage_posDef_background
               (p.backgroundData hr hG).sets.coarse ∧
             (unitRealForm hG (p.backgroundData hr hG)
               (p.backgroundData hr hG).sets.starBonds).PosDef := by
-  obtain ⟨Mc, hLMc, hpd⟩ := DomainSeq.exists_unitLattice_posDef hconn hG L
+  obtain ⟨Mc, hLMc, hpd⟩ := DomainSeq.exists_unitLattice_posDef hG L
   refine ⟨Mc, hLMc, fun {r} hr ↦ ?_⟩
   obtain ⟨a₉, ha₉, hpd⟩ := hpd hr
   obtain ⟨β, hβ, hreal⟩ := StepPoint.exists_isRealUnitAverage_background hr hG L
@@ -425,7 +425,7 @@ for all numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` and every transport rule
 numbers of `thm:minimiser` is what a statement over the settings of the construction needs
 (`eventually_pos_gaussianNormalisation_torusMovedMinimiser`). -/
 theorem exists_pos_gaussianNormalisation_stepBackground
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ Mc ≥ L, ∀ {r : ℝ} (hr : G.IsLogRadius r), ∃ a₉ > (0 : ℝ),
       ∀ p : StepPoint G, p.S.L = L → p.IsStepSetting hr hG Mc →
@@ -433,7 +433,7 @@ theorem exists_pos_gaussianNormalisation_stepBackground
         p.D = DomainSeq.torus p.S p.e p.e_le_mT p.R (p.n + 1) p.succ_le_k →
           0 < gaussianNormalisation hG p.S p.e p.e_le_mT p.R r p.n p.succ_le_k
             (p.background hr hG) := by
-  obtain ⟨Mc, hLMc, h⟩ := StepPoint.exists_isRealUnitAverage_posDef_background hconn hG L
+  obtain ⟨Mc, hLMc, h⟩ := StepPoint.exists_isRealUnitAverage_posDef_background hG L
   refine ⟨Mc, hLMc, fun {r} hr ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h hr
   refine ⟨a₉, ha₉, fun p hS hset hαM hD ↦ ?_⟩
@@ -453,13 +453,13 @@ setting of the coordinates (Core `prop:unit-linearising`(iv)) and the form `Γ` 
 (`thm:unit-lattice`(i)).  The form with the numbers explicit and uniform in `r`, `a^v_0`, `a^v_1`,
 `B_3` is `exists_pos_gaussianNormalisation_stepBackground`. -/
 theorem gaussianNormalisation_stepBackground_pos
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (B₃ : ℝ) :
     ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L, p.B₃ = B₃ →
       p.D = DomainSeq.torus p.S p.e p.e_le_mT p.R (p.n + 1) p.succ_le_k →
         0 < gaussianNormalisation hG p.S p.e p.e_le_mT p.R r p.n p.succ_le_k
           (p.background hr hG) := by
-  obtain ⟨Mc, hLMc, h⟩ := exists_pos_gaussianNormalisation_stepBackground hconn hG L
+  obtain ⟨Mc, hLMc, h⟩ := exists_pos_gaussianNormalisation_stepBackground hG L
   obtain ⟨a₉, ha₉, h⟩ := h hr
   exact StepPoint.eventually_blockSmallSteps_of_forall hLMc ha₉ h B₃
 

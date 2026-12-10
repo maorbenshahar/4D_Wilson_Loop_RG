@@ -64,8 +64,6 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 /-! ### The supports of a step -/
 
 namespace Label
@@ -206,8 +204,8 @@ The number `c` stands for the Core's conditions on `ε₁ = ε'`: `thm:backgroun
 `ε₁` and `4 B_3 ε₁ ≤ a^v_1` (`def:step-setting`(iii)), with `2 B_3 a^v_1 ≤ α_ul`
 (`prop:unit-linearising`(iv)).  A Borel subset of `𝒲` carries a reference family as well
 (`IsReferenceFamily.mono`). -/
-theorem exists_isStepReferenceFamily (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) :
+theorem exists_isStepReferenceFamily [ConnectedSpace G.carrier] (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} (H : HistoryTests C G),
       H.MinimiserSetting K hr hG eMc → H.UsesMeanTransports →
       ∀ {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (hLR : 27 < 8 * C.L * C.R (n + 1))
@@ -215,10 +213,10 @@ theorem exists_isStepReferenceFamily (K : MinimiserConstants G r L) (hr : G.IsLo
         (W : (ℓ.stepSeq hLR Ω).Support K.eM₁ heM₁ K.R₂) (V : Data G C.toScales) {ε : ℝ}
         (Vo : GField G (C.cellNum n)), H.newDataConstant ε ≤ c →
         H.IsStepReferenceFamily ℓ hLR Ω W.sites V ε Vo := by
-  by_cases hK : K.IsMinimalOrbit hr hG ∧ IsConnected (G.carrier : Set GLN)
+  by_cases hK : K.IsMinimalOrbit hr hG
   swap
-  · exact ⟨1, one_pos, fun H hS ↦ absurd ⟨hS.isMinimalOrbit, hS.isConnected⟩ hK⟩
-  obtain ⟨c₀, hc₀, hcont⟩ := hK.1.exists_continuousOn_axialMinimiser hK.2
+  · exact ⟨1, one_pos, fun H hS ↦ absurd hS.isMinimalOrbit hK⟩
+  obtain ⟨c₀, hc₀, hcont⟩ := hK.exists_continuousOn_axialMinimiser
   obtain ⟨β, hβ, hset⟩ := DomainSeq.exists_isCoordinateSetting_fieldAverage G r L
   refine ⟨min (min K.a₁v (β / K.B₃)) c₀,
     lt_min (lt_min K.a₁v_pos (div_pos hβ K.B₃_pos)) hc₀,

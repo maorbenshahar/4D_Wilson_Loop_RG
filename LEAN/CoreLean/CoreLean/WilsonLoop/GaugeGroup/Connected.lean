@@ -27,10 +27,13 @@ realisation; compactness is the typeclass
 * **Why a typeclass.**  Connectedness is a property of the topological space `G.carrier`, used
   unchanged by every statement that needs it; as an explicit hypothesis
   `hconn : IsConnected (G.carrier : Set GLN)` it is threaded by hand through every signature
-  between its uses and the main theorem.  Among the Core's uses are `G ⊂ G^c`
-  (`lem:logarithm`(ii)) and `det Ad_u = 1` on `𝔤` (the proof of `thm:fluctuation-coordinates`
-  and `lem:jacobian-factor`(ii)).  This
-  is Mathlib's unbundled style, parallel to `[CompactSpace G.carrier]`.  For `SU(N)` the
+  between its uses and the main theorem.  The use which our statements reach, through upstream's
+  lemmas, is `G ⊂ G^c` (`lem:logarithm`(ii), `CoreLean.GaugeGroup.carrier_le_complexified`).
+  The Core also uses connectedness for `det Ad_u = 1`, in the proof of
+  `thm:fluctuation-coordinates` (`eq:central-jacobian`) and in `lem:jacobian-factor`(ii); no Lean
+  statement reaches that use yet, and `lem:jacobian-factor`(ii) will take
+  `[ConnectedSpace G.carrier]`.
+  This is Mathlib's unbundled style, parallel to `[CompactSpace G.carrier]`.  For `SU(N)` the
   instance comes from
   `CoreLean.GaugeGroup.pathConnectedSpace_specialUnitary` through
   `PathConnectedSpace.connectedSpace`.
@@ -49,12 +52,12 @@ realisation; compactness is the typeclass
 
 * **Convention.**  A statement that uses connectedness takes `[ConnectedSpace G.carrier]` and
   reaches upstream's lemmas through `CoreLean.GaugeGroup.isConnected_carrier`; the explicit
-  `hconn` remains in upstream's files and in the statements not yet moved to the typeclass.
+  `hconn` remains only in upstream's files and in the main theorem.
 
 ## References
 
 * [WL] `sec:lattice-theory`; the Core `sec:group`, `lem:logarithm`(ii), `def:group`(i) (for
-  `G^c`), the proof of `thm:fluctuation-coordinates`, `lem:jacobian-factor`(ii).
+  `G^c`).
 -/
 
 namespace CoreLean

@@ -103,7 +103,7 @@ lattice theory at the bare couplings of the flow.  The condition `bUpp_mul_sq_le
 `ConstructionConstants` is not in [WL]; it holds for `γ` small, as the other conditions on `γ`
 do. -/
 theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : G.IsSimple)
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
@@ -130,7 +130,7 @@ cutoffs, and the nonvanishing.  It follows from the one-loop window ([WL] `thm:o
 `eventuallyConst_zeroCouplingCoeff`, and that the regime has settings is
 `ZeroCouplingSetting.regime_neBot`. -/
 theorem exists_flowData_stepCoefficients (G : GaugeGroup N) [CompactSpace G.carrier]
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : G.IsSimple)
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
@@ -142,8 +142,8 @@ theorem exists_flowData_stepCoefficients (G : GaugeGroup N) [CompactSpace G.carr
         (F.rgConstruction G μ ζ).CutoffComparison Λstar ∧
         Nonvanishing (F.rgConstruction G μ ζ) Λstar := by
   have := hsimple.neZero
-  exact ((exists_abs_sum_zeroCouplingCoeff_sub_le hconn hsimple).and
-    (exists_flowData_stepCoefficients_of_window G hconn hsimple Λstar L hΛ hOdd hL)).mono
+  exact ((exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).and
+    (exists_flowData_stepCoefficients_of_window G hsimple Λstar L hΛ hOdd hL)).mono
     fun P ⟨⟨CW, hCW, hwin⟩, h⟩ ↦
       let ⟨F, _, μ, ζ, hF⟩ := h CW hCW hwin
       ⟨F, μ, ζ, hF⟩
@@ -154,7 +154,7 @@ one-loop coefficient of `G`, is the proved `FlowData.couplingFlow`; the other th
 `exists_flowData_stepCoefficients`, at a setting of the regime (`ZeroCouplingSetting.regime_neBot`).
 -/
 theorem exists_rgConstruction (G : GaugeGroup N) [CompactSpace G.carrier]
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : G.IsSimple)
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     ∃ rg : RGConstruction G L,
@@ -164,9 +164,9 @@ theorem exists_rgConstruction (G : GaugeGroup N) [CompactSpace G.carrier]
   have h3 : 3 ≤ L := by
     have : (3 : ℝ) ≤ L := le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
     exact_mod_cast this
-  have := ZeroCouplingSetting.regime_neBot hconn hOdd h3
+  have := ZeroCouplingSetting.regime_neBot G hOdd h3
   obtain ⟨_, F, μ, ζ, h⟩ :=
-    (exists_flowData_stepCoefficients G hconn hsimple Λstar L hΛ hOdd hL).exists
+    (exists_flowData_stepCoefficients G hsimple Λstar L hΛ hOdd hL).exists
   exact ⟨F.rgConstruction G μ ζ, F.couplingFlow G μ ζ, h⟩
 
 end WilsonLoop

@@ -96,7 +96,8 @@ function (the constant gauge transformations and the lattice symmetries of `T^{(
   `torusMovedMinimiser_zero`, `ZeroCouplingSetting.chainMinimiser_zero`) do not assume the group
   connected.  The regime (`ZeroCouplingSetting.regime_neBot`), the limit of the moments
   (`exists_tendsto_zeroCouplingMoment`, `tendsto_zeroCouplingMoment`) and
-  `eventuallyConst_zeroCouplingCoeff` keep the Core's compact connected group (`sec:group`).
+  `eventuallyConst_zeroCouplingCoeff` keep the Core's compact connected group (`sec:group`), as the
+  typeclass `[ConnectedSpace G.carrier]`.
 
 ## References
 
@@ -406,14 +407,15 @@ theorem eventually_regime_iff {Q : ZeroCouplingSetting G L → Prop} :
     ⟨fun ⟨i, hi, h⟩ ↦ ⟨i.1, hi, i.2, fun _ h₁ h₂ ↦ h ⟨h₁, h₂⟩⟩,
       fun ⟨α, hα, Mc, h⟩ ↦ ⟨(α, Mc), hα, fun P ⟨h₁, h₂⟩ ↦ h P h₁ h₂⟩⟩
 
+variable (G) in
 /-- **There are settings in the regime** for a compact connected group and an odd `L ≥ 3`: the
 numbers of `thm:minimiser` (`exists_isMinimalOrbit`), with `a^v_1` made small
 (`IsMinimalOrbit.mono`), a large block size and a large separation. -/
-theorem regime_neBot (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hL : Odd L) (h3 : 3 ≤ L) : (regime G L).NeBot := by
+theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L) :
+    (regime G L).NeBot := by
   refine (hasBasis_regime G L).neBot_iff.2 fun {i} hi ↦ ?_
   obtain ⟨r, hr⟩ := G.exists_isLogRadius
-  obtain ⟨K, -, -, -, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace hconn h3 0 0
+  obtain ⟨K, -, -, -, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace h3 0 0
     (fun _ _ ↦ 1) fun _ _ ↦ one_pos
   have hB : 0 < K.B₃ := K.B₃_pos
   set a := min K.a₁v (i.1 / (2 * K.B₃))
@@ -475,25 +477,22 @@ theorem zeroCouplingCoeff_eq_of_tendsto {P : ZeroCouplingSetting G L} {n : ℕ} 
 
 /-! ### The results of [WL] about the coefficients -/
 
-variable (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-include hconn
-
 /-- **The limit `b_{n+1}` exists** ([WL] `lem:infinite-volume`(iii) for the family of order zero,
 with Supplement `S-lem:zero-order-family`, Core `cor:infinite-volume-coefficient` and
 `lem:pair-terms`(iii)), in the regime: the moments `β(F_m)` converge along the chain.  The rate of
 [WL] (the moment on an admitting torus is within `2 C_* M^6 C_9 E_0 e^{-δ_4 ℓ_m/(4a_{n+1})}` of the
 limit, Core `eq:infinite-volume-coefficient`) is not stated. -/
-theorem exists_tendsto_zeroCouplingMoment :
+theorem exists_tendsto_zeroCouplingMoment [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
       ∃ b : ℝ, Tendsto (zeroCouplingMoment P n) atTop (𝓝 b) := by
   sorry
 
 /-- **The moments `β(F_m)` converge to `b_{n+1}`** along the chain, in the regime
 (`exists_tendsto_zeroCouplingMoment`). -/
-theorem tendsto_zeroCouplingMoment :
+theorem tendsto_zeroCouplingMoment [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
       Tendsto (zeroCouplingMoment P n) atTop (𝓝 (zeroCouplingCoeff P n)) :=
-  (exists_tendsto_zeroCouplingMoment hconn).mono fun _ h n ↦ tendsto_nhds_limUnder (h n)
+  (exists_tendsto_zeroCouplingMoment).mono fun _ h n ↦ tendsto_nhds_limUnder (h n)
 
 /-- **`b` does not depend on the setting** ([WL] `eq:beta-split`: the coefficients at zero coupling
 are "determined by `L`, `G`, the averaging operations, and `k`, and they involve no coupling,
@@ -503,7 +502,7 @@ For `M` and `R` this rests on the independence of `Z^{(n)}` (`gaussianNormalisat
 block size and the separation of the torus sequence, which is owed there: the data of the step
 read upstream's old sequence (`RetainedUnit.oldSeq`), which records them
 (`Core/GaussianNormalisation.lean`, implementation notes). -/
-theorem eventuallyConst_zeroCouplingCoeff :
+theorem eventuallyConst_zeroCouplingCoeff [ConnectedSpace G.carrier] :
     (ZeroCouplingSetting.regime G L).EventuallyConst zeroCouplingCoeff := by
   sorry
 

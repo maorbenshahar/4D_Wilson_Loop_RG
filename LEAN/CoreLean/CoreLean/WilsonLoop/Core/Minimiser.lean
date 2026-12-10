@@ -132,8 +132,6 @@ namespace CoreLean
 
 variable {N : ℕ}
 
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 namespace WilsonLoop
 
 open RetainedVariational
@@ -488,14 +486,14 @@ for the unformalised `L⁻² c'₄` (#162), so that `a^v_0 ≤ δ` is one more u
 number `a^v_0` (#164).  The condition `20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` is part
 of `MinimiserConstants.Fits` (#95). -/
 theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
     (ā₀ : ℕ → ℕ → ℝ) (hā₀ : ∀ e R, 0 < ā₀ e R) :
     ∃ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ ∧ R₀ ≤ K.R₂ ∧ K.a₀v ≤ ā₀ K.eM₁ K.R₂ ∧
       K.IsMinimalOrbit hr hG := by
-  obtain ⟨eE, RE, a₁E, BE, ha₁E, hBE, hE⟩ := exists_hasCriticalFields hr hG hconn hL
-  obtain ⟨eC, RC, cC, BC, hcC, hBC, hC⟩ := exists_criticalRegularBound hr hG hconn hL
-  obtain ⟨eM, RM, a₀M, cM, ha₀M, hcM, hM⟩ := exists_criticalIsStrictMin hr hG hconn hL
-  obtain ⟨δ, hδ, hcov⟩ := exists_criticalFieldsOrbitClosed hr hconn hG hL
+  obtain ⟨eE, RE, a₁E, BE, ha₁E, hBE, hE⟩ := exists_hasCriticalFields hr hG hL
+  obtain ⟨eC, RC, cC, BC, hcC, hBC, hC⟩ := exists_criticalRegularBound hr hG hL
+  obtain ⟨eM, RM, a₀M, cM, ha₀M, hcM, hM⟩ := exists_criticalIsStrictMin hr hG hL
+  obtain ⟨δ, hδ, hcov⟩ := exists_criticalFieldsOrbitClosed hr hG hL
   generalize heM₁ : max (max eE eC) (max eM (max 3 e₀)) = eM₁
   generalize hR₂ : max (max RE RC) (max RM (max (21 * L) R₀)) = R₂
   have hc₂ := regAvgSmallConst_pos G hr.pos (by omega : 0 < L)
@@ -592,11 +590,11 @@ upstream's proofs of those theorems (namespaces `CoreLean.RetainedVariational`,
 Departures from the source: those of `exists_isMinimalOrbit` (ledger #92, #93, #94, #95, #65),
 with `IsCriticalOrbit.mono` in place of `IsMinimalOrbit.mono`. -/
 theorem exists_isCriticalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
     (ā₀ : ℕ → ℕ → ℝ) (hā₀ : ∀ e R, 0 < ā₀ e R) :
     ∃ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ ∧ R₀ ≤ K.R₂ ∧ K.a₀v ≤ ā₀ K.eM₁ K.R₂ ∧
       K.IsCriticalOrbit hr hG :=
-  let ⟨K, he, hR, ha, hK⟩ := exists_isMinimalOrbit hr hG hconn hL e₀ R₀ ā₀ hā₀
+  let ⟨K, he, hR, ha, hK⟩ := exists_isMinimalOrbit hr hG hL e₀ R₀ ā₀ hā₀
   ⟨K, he, hR, ha, hK.isCriticalOrbit⟩
 
 /-! ### Consequences on a support -/
@@ -624,7 +622,7 @@ theorem B₃_mul_le_criticalMarginConst {ε₁ : ℝ} (hε₁ : ε₁ ≤ K.a₁
 `lem:critical`(ii) and its last statement for supports): at the numbers of the theorem, for a
 sequence which fits them and a support `W`, a field `U ∈ 𝔘_W(B₃ ε₁)`, `ε₁ ≤ a^v_1`, which is
 minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` is critical there. -/
-theorem isCritical_of_isMinimal (hconn : IsConnected (G.carrier : Set GLN)) (hK : K.Fits D)
+theorem isCritical_of_isMinimal [ConnectedSpace G.carrier] (hK : K.Fits D)
     (W : D.Support K.eM₁ heM₁ K.R₂) {V : Data G S}
     {ε₁ : ℝ} (hε₁ : ε₁ ≤ K.a₁v) {U : SupportField G W.sites}
     (hmin : IsMinimal hr D W.sites hG K.a₀v V U)
@@ -632,7 +630,7 @@ theorem isCritical_of_isMinimal (hconn : IsConnected (G.carrier : Set GLN)) (hK 
     IsCritical hr D W.sites hG K.a₀v V U := by
   have hL := hK.L_eq
   subst hL
-  exact W.isCritical_of_isMinimal hK.two_le_R₂_mul hmin hconn hK.four_mul_L_le K.a₀v_pos
+  exact W.isCritical_of_isMinimal hK.two_le_R₂_mul hmin hK.four_mul_L_le K.a₀v_pos
     hK.a₀v_le_regAvgSmallConst (K.B₃_mul_lt_a₀v hε₁) (K.B₃_mul_le_criticalMarginConst hε₁) hU
 
 variable {K}
@@ -641,19 +639,19 @@ variable {K}
 `thm:minimiser`): at the numbers of the theorem, on a support, the critical fields in
 `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form the orbit under `𝒢_𝐁` of any minimal field in `𝔘_W(B₃ ε₁)`. -/
 theorem IsCriticalOrbit.isCritical_iff_mem_orbit (h : K.IsCriticalOrbit hr hG)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hK : K.Fits D)
+    [ConnectedSpace G.carrier] (hK : K.Fits D)
     (W : D.Support K.eM₁ heM₁ K.R₂) {V : Data G S}
     {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ K.a₁v) (hV : IsRegularData hr D W.sites V ε₁)
     {U : SupportField G W.sites} (hmin : IsMinimal hr D W.sites hG K.a₀v V U)
     (hU : U ∈ regularFields D W.sites hG (K.B₃ * ε₁)) (U' : SupportField G W.sites) :
     IsCritical hr D W.sites hG K.a₀v V U' ↔ U' ∈ MulAction.orbit (D.detGauges G) U :=
   (h D hK heM₁ W).isCritical_iff_mem_orbit hε₁₀ hε₁ hV
-    (K.isCritical_of_isMinimal hconn hK W hε₁ hmin hU) U'
+    (K.isCritical_of_isMinimal hK W hε₁ hmin hU) U'
 
 /-- **The minimal fields in `𝔘_W(B₃ ε₁)` form one orbit of `𝒢_𝐁`** (the remark after
 `thm:minimiser`, on a support): the part of (i′) which the Core proves. -/
 theorem IsCriticalOrbit.mem_orbit_of_isMinimal (h : K.IsCriticalOrbit hr hG)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hK : K.Fits D)
+    [ConnectedSpace G.carrier] (hK : K.Fits D)
     (W : D.Support K.eM₁ heM₁ K.R₂) {V : Data G S}
     {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ K.a₁v) (hV : IsRegularData hr D W.sites V ε₁)
     {U U' : SupportField G W.sites} (hmin : IsMinimal hr D W.sites hG K.a₀v V U)
@@ -661,8 +659,8 @@ theorem IsCriticalOrbit.mem_orbit_of_isMinimal (h : K.IsCriticalOrbit hr hG)
     (hmin' : IsMinimal hr D W.sites hG K.a₀v V U')
     (hU' : U' ∈ regularFields D W.sites hG (K.B₃ * ε₁)) :
     U' ∈ MulAction.orbit (D.detGauges G) U :=
-  (h.isCritical_iff_mem_orbit hconn hK W hε₁₀ hε₁ hV hmin hU U').1
-    (K.isCritical_of_isMinimal hconn hK W hε₁ hmin' hU')
+  (h.isCritical_iff_mem_orbit hK W hε₁₀ hε₁ hV hmin hU U').1
+    (K.isCritical_of_isMinimal hK W hε₁ hmin' hU')
 
 /-- **`thm:minimiser`(ii) with upstream's critical configurations** (`def:support`(iii)): at the
 numbers of the theorem, on a support, the fields whose supported configuration is a critical
@@ -670,7 +668,7 @@ configuration of upstream's supported problem with the constant `a^v_0` (`IsSupp
 `SupportedDataFibre`, `SupportedRegularField`, `SupportedCriticalField`) form the orbit under
 `𝒢_𝐁` of any minimal field in `𝔘_W(B₃ ε₁)`. -/
 theorem IsCriticalOrbit.supported_iff_mem_orbit (h : K.IsCriticalOrbit hr hG)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hK : K.Fits D)
+    [ConnectedSpace G.carrier] (hK : K.Fits D)
     (W : D.Support K.eM₁ heM₁ K.R₂) {V : Data G S}
     {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ K.a₁v) (hV : IsRegularData hr D W.sites V ε₁)
     {U : SupportField G W.sites} (hmin : IsMinimal hr D W.sites hG K.a₀v V U)
@@ -679,7 +677,7 @@ theorem IsCriticalOrbit.supported_iff_mem_orbit (h : K.IsCriticalOrbit hr hG)
   have hRM₂ : 2 * S.L ≤ R * S.L ^ e := hK.two_mul_L_le
   rw [← isCritical_iff_supported hRM₂ (W.supportCollar hK.two_le_R₂_mul) K.a₀v_pos.le
     hK.a₀v_le_regAvgSmallConst]
-  exact h.isCritical_iff_mem_orbit hconn hK W hε₁₀ hε₁ hV hmin hU U'
+  exact h.isCritical_iff_mem_orbit hK W hε₁₀ hε₁ hV hmin hU U'
 
 /-- **`MinimalOrbit` at the numbers of the theorem**: on every support of every sequence which
 fits them. -/

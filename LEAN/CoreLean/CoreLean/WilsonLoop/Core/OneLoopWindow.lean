@@ -419,9 +419,6 @@ open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
-variable (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-include hconn
-
 /-- **(a) The Gaussian total** (Supplement `S-prop:gaussian-total`): in the regime, there are a
 number `C_G ≥ 0` and numbers `ε(m) → 0` along the chain, both independent of the step, such that
 for every step `n + 1`
@@ -438,7 +435,7 @@ the side `ℓ_𝕋` of the torus in the units of `T^{(k)}` and not on `j` or `k`
 `L^{2k}` is kept explicit.  By `S-eq:symbol-plane-wave` and the
 trace-form decomposition the bound for every `c ∈ ℂ^4` is the source's bound for every
 `b ∈ (𝔤^c)^4` (implementation notes). -/
-theorem exists_gaussianTotal_symbol_sub_le (hsimple : G.IsSimple) :
+theorem exists_gaussianTotal_symbol_sub_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ CG : ℝ, 0 ≤ CG ∧ ∃ ε : ℕ → ℝ,
       Tendsto ε atTop (𝓝 0) ∧ ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
@@ -475,7 +472,8 @@ one compact set and one transverse amplitude `b_μ = δ_{μ2} t`; here every com
 every `c ∈ ℂ^4` are taken.  A general `c` reduces to transverse ones, since
 `Π̂(p) v(p) = 0 = v(p)^* Π̂(p)` for the gauge invariant functional and `Δ̂(p) v(p) = 0`, with
 `v(p) = ∂¹(p)`. -/
-theorem exists_gaussianTotal_symbol_sub_oneLoop_le (hsimple : G.IsSimple) :
+theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ 𝒦 : Set (Fin 4 → ℝ), IsCompact 𝒦 →
       (∀ p ∈ 𝒦, (fun i ↦ (p i : Real.Angle)) ≠ 0 ∧ (fun i ↦ ((2 * p i : ℝ) : Real.Angle)) ≠ 0) →
       ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∀ p ∈ 𝒦, ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
@@ -500,12 +498,12 @@ The proof is the Supplement's: at the window momentum `p₀` and the amplitude `
 give `|Φ_k - 2ck ln L| Δ̂_k(p₀)_{22} ≤ C_G + C` in the limit along the chain
 (`S-eq:window-estimate`), (c) (`minimalFormLowerConst_le_re_windowForm`) gives
 `Δ̂_k(p₀)_{22} ≥ γ'_0`, and `C_W = 2(C_G + C)/γ'_0` (`abs_sum_Ico_sub_mul_le`). -/
-theorem exists_abs_sum_zeroCouplingCoeff_sub_le (hsimple : G.IsSimple) :
+theorem exists_abs_sum_zeroCouplingCoeff_sub_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ m n : ℕ, m < n →
       |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW := by
-  filter_upwards [exists_gaussianTotal_symbol_sub_le hconn hsimple,
-    exists_gaussianTotal_symbol_sub_oneLoop_le hconn hsimple] with P ha hb
+  filter_upwards [exists_gaussianTotal_symbol_sub_le hsimple,
+    exists_gaussianTotal_symbol_sub_oneLoop_le hsimple] with P ha hb
   obtain ⟨CG, hCG, ε₁, hε₁, h₁⟩ := ha
   obtain ⟨CT, hCT, hb⟩ := hb windowMomenta isCompact_windowMomenta fun _ ↦ windowMomenta_ne_zero
   have hγ := minimalFormLowerConst_pos

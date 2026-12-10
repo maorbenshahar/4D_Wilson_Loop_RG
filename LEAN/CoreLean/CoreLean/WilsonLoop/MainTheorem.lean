@@ -43,8 +43,9 @@ theorem boundAndLimit
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     ∃ rg : RGConstruction G L, BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar := by
+  have := G.connectedSpace_iff_isConnected.2 hconn
   obtain ⟨rg, hflow, hbound, hcomp, hn⟩ :=
-    exists_rgConstruction G hconn hsimple Λstar L hΛ hOdd hL
+    exists_rgConstruction G hsimple Λstar L hΛ hOdd hL
   exact ⟨rg, RGConstruction.boundAndLimit_of hflow hbound hcomp, hn⟩
 
 private theorem MainBound.later {W : ℕ → ℂ} {J₀ J₁ : ℕ} {B : ℝ}

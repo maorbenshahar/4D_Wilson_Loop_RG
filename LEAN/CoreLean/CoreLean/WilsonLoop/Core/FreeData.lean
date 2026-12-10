@@ -83,7 +83,7 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
   (the Core fixes both as functions of `L` and `G`).
 * **The group.**  `CubeTestParams.measurable_freeMinimiser` does not assume the group connected;
   the sorried statements, and the statements derived from them (`free_data`), keep the Core's
-  compact connected group (`sec:group`).
+  compact connected group (`sec:group`), as the typeclass `[ConnectedSpace G.carrier]`.
 
 ## References
 
@@ -187,7 +187,7 @@ under the hypotheses of `measurable_freeMinimiser`: the conclusion `MinimalOrbit
 are regular, so that its gauge invariant plaquette deviations are determined by the data and, the
 minimisers forming a closed graph over a compact set, depend continuously on them. -/
 theorem isFreeMinimiserContinuous [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
+    [ConnectedSpace G.carrier] (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
     (hWL : (P.freeSeq n hn Z).ContainsLayerBlocks Z) (hW : (P.freeSeq n hn Z).ContainsΩOneBonds Z)
     {B₃ : ℝ} (H : MinimalOrbit P.hr (P.freeSeq n hn Z) Z P.hG P.a₀v P.a₁v B₃) (ha₁ : 0 ≤ P.a₁v)
     (hO : ∀ V, constraintSet P.hr (P.freeSeq n hn Z) Z P.hG P.a₀v V ⊆
@@ -570,7 +570,7 @@ This closedness makes the background `V^r_Λ` of the box Borel
 and old component, a region with `IsFreeDataRegion`, this is `Label.IsSmallOld.isBoxMeanMeasurable`
 (`Core/TreatedBoxRegion.lean`). -/
 theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
+    [ConnectedSpace G.carrier] (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
     (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
     ∃ c₉ B₈ : ℝ,
@@ -585,12 +585,12 @@ sequences with `R₂ M₁ ≤ M_c`, there are numbers `c₉ > 0` and `B₈ ≥ 1
 The Core's numbers `c₉`, `B₈` depend on `L` and `G` only; here they may depend on `K` and `M_c`,
 which the Core fixes as functions of `L` and `G`.  It follows from the stronger
 `exists_isFreeDataConstants_isCriticalClosedConstants`. -/
-theorem free_data {r : ℝ} (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
+theorem free_data {r : ℝ} (hGc : IsClosed G.mats) [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L)
     (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
     ∃ c₉ B₈ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ :=
   let ⟨c₉, B₈, h, _⟩ :=
-    exists_isFreeDataConstants_isCriticalClosedConstants hGc hconn hr hG K hK eMc hMc
+    exists_isFreeDataConstants_isCriticalClosedConstants hGc hr hG K hK eMc hMc
   ⟨c₉, B₈, h⟩
 
 end WilsonLoop

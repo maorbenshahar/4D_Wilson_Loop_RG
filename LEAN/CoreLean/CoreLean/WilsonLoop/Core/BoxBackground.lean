@@ -527,7 +527,7 @@ The Core's `c₁₀` depends on `L`, `G` and `a_⋆`, and `C₁₄` on `L` and `
 use `a_⋆`.  The parts (ii) (`⟨δA, J(U^r_0)⟩ = 0`) and (iii) (the Landau gauge `𝔸₀` of `U^r_0` in
 the box) are not stated here: they need the current `J`, the linear averages at `U^r_0`, and the
 function `ℋ` of `thm:background-field` on a support. -/
-theorem box_general {r : ℝ} (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
+theorem box_general {r : ℝ} (hGc : IsClosed G.mats) [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L)
     (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ}
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
@@ -548,7 +548,7 @@ at most `5 ε_n`, at which `U_{n,X}` is defined with
 decay of the plaquettes of `U^r_0` away from `Λ_X`, with the numbers of `lem:two-minimisers`),
 (iii) and (iv) are not stated here (see `box_general`). -/
 theorem box_background {r : ℝ} (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
+    [ConnectedSpace G.carrier] (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
     (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ c₁₀ C₁₄ : ℝ}
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
