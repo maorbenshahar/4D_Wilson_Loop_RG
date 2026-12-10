@@ -156,7 +156,7 @@ abbrev innerBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
 /-- The bonds of `T^{(n)}` which meet a relic region of the scale `n` of a label of the order `n`
 (Core, the relic regions after `def:label`). -/
 def relicBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
-  (ℓ.relics.filter fun r ↦ r.1 = n).biUnion fun r ↦ C.bondsMeeting n ℓ.ord_le r.2
+  (ℓ.relicsAt n).biUnion fun r ↦ C.bondsMeeting n ℓ.ord_le r.2
 
 /-- **The Haar distributed bonds of a label** (Core, `def:density`(iv), `thm:step-identity`): the
 bonds of `T^{(n)}` with an end in `Ω_n` which meet no relic region of the scale `n`.  The field
@@ -178,9 +178,8 @@ theorem haarBonds_subset_innerBonds : ℓ.haarBonds ⊆ ℓ.innerBonds :=
 
 /-- Without relic regions of the scale `n` the Haar distributed bonds are all the bonds with an
 end in `Ω_n`, those of Core `def:density`(iv). -/
-theorem haarBonds_eq_innerBonds (h : ∀ r ∈ ℓ.relics, r.1 ≠ n) : ℓ.haarBonds = ℓ.innerBonds := by
-  rw [haarBonds, Finset.sdiff_eq_self_iff_disjoint, relicBonds, Finset.filter_false_of_mem h,
-    Finset.biUnion_empty]
+theorem haarBonds_eq_innerBonds (h : ℓ.relicsAt n = ∅) : ℓ.haarBonds = ℓ.innerBonds := by
+  rw [haarBonds, Finset.sdiff_eq_self_iff_disjoint, relicBonds, h, Finset.biUnion_empty]
   exact Finset.disjoint_empty_right _
 
 end Label
@@ -233,7 +232,7 @@ theorem haarBonds_subset_innerBonds : t.haarBonds ⊆ t.innerBonds :=
 
 /-- Without relic regions of the scale `n` the bonds off the relic regions are all the bonds with
 an end in `Ω_n`, those of Core `def:density`(iv). -/
-theorem haarBonds_eq_innerBonds (h : ∀ r ∈ t.label.relics, r.1 ≠ n) :
+theorem haarBonds_eq_innerBonds (h : t.label.relicsAt n = ∅) :
     t.haarBonds = t.innerBonds :=
   t.label.haarBonds_eq_innerBonds h
 

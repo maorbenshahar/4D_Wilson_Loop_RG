@@ -279,6 +279,16 @@ theorem OldTestsNumbers.ε_ne_top {n : ℕ} (h : H.OldTestsNumbers O n) : H.ε n
     h.two_mul_ε_le)
 
 omit [CompactSpace G.carrier] in
+/-- **The separation `27 < 8 L R_{n+1}` of the step** follows from `R_{n+1} ≥ 50`: it is the
+hypothesis under which a step forms a label (`Label.step`), whose sequence of domains has the
+separation `27` (Core, `def:label`(ii), and the remark after `def:step-regions`, where `Ω_{n+1}` is
+`8 M R_{n+1} a_{n+1}` from `Z_n`). -/
+theorem OldTestsNumbers.lt_eight_mul_L_mul_R {n : ℕ} (h : H.OldTestsNumbers O n) :
+    27 < 8 * C.L * C.R (n + 1) := by
+  have := Nat.mul_le_mul (Nat.mul_le_mul_left 8 C.L_pos) h.fifty_le_R
+  omega
+
+omit [CompactSpace G.carrier] in
 /-- The hypotheses on the numbers hold with a larger rate `δ₂` if they hold with a smaller one. -/
 theorem OldTestsNumbers.of_withδ₂ {n : ℕ} {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
     (h : H.OldTestsNumbers (O.withδ₂ δ hδ) n) : H.OldTestsNumbers O n :=

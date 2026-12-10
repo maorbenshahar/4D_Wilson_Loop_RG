@@ -38,6 +38,11 @@ sites.
   cubes it contains.
 * `CoreLean.WilsonLoop.CubeGrid.IsUnion.of_dvd`: a union of cubes of a grid is a union of cubes
   of every finer grid of the same nested family.
+* `CoreLean.WilsonLoop.CubeGrid.IsUnion.inner_sdiff`, `CubeGrid.inner_inter`,
+  `CubeGrid.IsUnion.inner_union`, `CubeGrid.inner_biUnion_of_isUnion`: the cubes in `X \ Y`,
+  `X ∩ Y`, `X ∪ Y` and a finite union, for unions of cubes where needed;
+  `CoreLean.WilsonLoop.CubeGrid.inner_unionSites_of_dvd`: the cubes of a finer grid in a union of
+  cubes of a coarser one are those of its refinement.
 * `CoreLean.WilsonLoop.CubeGrid.distGE_unionSites`: two unions of cubes of a grid of side `s`
   none of whose cubes are within the index distance `r` of each other have an `ℓ^∞`-distance
   of at least `r s` (Core, the proof of `lem:region-cascade`(v): "two cubes of a grid
@@ -305,6 +310,61 @@ theorem IsUnion.of_dvd {G : CubeGrid n} (hgG : g.side ∣ G.side) (h : G.IsUnion
     g.IsUnion X := fun x hx y hy => by
   refine h x hx (mem_sites.2 ?_)
   rw [← parent_cubeOf hgG, ← parent_cubeOf hgG x, mem_sites.1 hy]
+
+/-- A cube of a grid lies in a union of its cubes or misses it. -/
+theorem IsUnion.sites_subset_or_disjoint (h : g.IsUnion X) (c : g.Idx) :
+    g.sites c ⊆ X ∨ Disjoint (g.sites c) X := by
+  refine or_iff_not_imp_right.2 fun hc ↦ ?_
+  obtain ⟨x, hxc, hxX⟩ := not_disjoint_iff.1 hc
+  rw [← mem_sites.1 hxc]
+  exact h x hxX
+
+/-- A cube of a grid misses a union of its cubes iff it does not lie in it. -/
+theorem IsUnion.disjoint_sites_iff (h : g.IsUnion X) (c : g.Idx) :
+    Disjoint (g.sites c) X ↔ ¬ g.sites c ⊆ X :=
+  ⟨fun hd hs ↦ disjoint_left.1 hd (centre_mem_sites c) (hs (centre_mem_sites c)),
+    (h.sites_subset_or_disjoint c).resolve_left⟩
+
+/-- **The cubes of a grid in `X \ Y`**, for a union `Y` of its cubes, are its cubes in `X` which
+are not cubes in `Y`. -/
+theorem IsUnion.inner_sdiff (hY : g.IsUnion Y) (X : Finset (Site n)) :
+    g.inner (X \ Y) = g.inner X \ g.inner Y := by
+  ext c
+  simp only [mem_sdiff, mem_inner, subset_sdiff, hY.disjoint_sites_iff]
+
+/-- The cubes of a grid in `X ∩ Y` are its cubes in `X` and in `Y`. -/
+theorem inner_inter (X Y : Finset (Site n)) : g.inner (X ∩ Y) = g.inner X ∩ g.inner Y := by
+  ext c
+  simp only [mem_inter, mem_inner, subset_inter_iff]
+
+/-- **The cubes of a grid in `X ∪ Y`**, for a union `X` of its cubes, are its cubes in `X` and its
+cubes in `Y`: a cube which misses `X` and lies in `X ∪ Y` lies in `Y`. -/
+theorem IsUnion.inner_union (hX : g.IsUnion X) (Y : Finset (Site n)) :
+    g.inner (X ∪ Y) = g.inner X ∪ g.inner Y := by
+  ext c
+  simp only [mem_inner, mem_union]
+  refine ⟨fun h ↦ (hX.sites_subset_or_disjoint c).imp_right fun hd x hx ↦
+      (mem_union.1 (h hx)).resolve_left (disjoint_left.1 hd hx),
+    fun h ↦ h.elim (·.trans subset_union_left) (·.trans subset_union_right)⟩
+
+/-- The cubes of a grid in a finite union of unions of its cubes are the cubes in the members. -/
+theorem inner_biUnion_of_isUnion {ι : Type*} {s : Finset ι}
+    {f : ι → Finset (Site n)} (hf : ∀ i ∈ s, g.IsUnion (f i)) :
+    g.inner (s.biUnion f) = s.biUnion fun i ↦ g.inner (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    exact eq_empty_of_forall_notMem fun c hc ↦
+      notMem_empty _ (mem_inner.1 hc (centre_mem_sites c))
+  | insert a s ha ih =>
+    rw [biUnion_insert, biUnion_insert, (hf a (mem_insert_self a s)).inner_union,
+      ih fun i hi ↦ hf i (mem_insert_of_mem hi)]
+
+/-- **The cubes of a finer grid in a union of cubes of a coarser one** are the cubes of its
+refinement. -/
+theorem inner_unionSites_of_dvd {G : CubeGrid n} (h : g.side ∣ G.side) (X : Finset G.Idx) :
+    g.inner (G.unionSites X) = refine g G X := by
+  rw [← unionSites_refine h, inner_unionSites]
 
 /-- A site whose cube lies within the index distance `r` of the cube `c` in every coordinate lies
 within the `ℓ^∞`-distance `(s - 1) / 2 + s r` of the centre of `c`, `s` the side of the grid. -/

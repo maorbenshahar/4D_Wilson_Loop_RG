@@ -607,9 +607,10 @@ namespace CoreTerm
 
 variable {C G n} (t : CoreTerm C G n) (c : DensityConstants C G)
 
-/-- **The test function `χ_n(Ω_n)` of a term** (Core, `eq:density`, `def:soft-test`; [WL]
-`eq:test-function`): the product over the cubes `□` of `𝗌_n` in `Ω_n` of `χ̄(f_□(V_n)/ε_n)`, at the
-block field `V_n` of the field; `χ₀ = 1`. -/
+/-- **The test function `χ_n(Ω_n)` of a term** (Core, `def:density`, `eq:density`,
+`def:soft-test`; [WL] `eq:test-function`): the product of `χ̄(f_□(V_n)/ε_n)` over the cubes `□` of
+`𝗌_n` in `Ω_n` which lie in none of the sets `Y^{∼-6}` of the relic regions `(Y, n)` of the label
+(`HistoryTests.labelTest`), at the block field `V_n` of the field; `χ₀ = 1`. -/
 def testFunction (x : t.Field) : ℝ :=
   c.historyTests.labelTest t.label (t.toBlock x)
 

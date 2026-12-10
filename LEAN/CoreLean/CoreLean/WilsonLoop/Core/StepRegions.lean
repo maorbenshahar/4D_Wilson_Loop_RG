@@ -51,8 +51,9 @@ of the failing bonds, which is the field `fail` of a `StepChoice`; the set forme
   `Z'_n`, `D₁`, `D₂`, `D₃`, `𝖯¹`, `Ω_{n+1}`, `Λ^{(0)}`; `.gaugePointsOff`: `𝖯¹ \ Ω_{n+1}`.
 * `CoreLean.WilsonLoop.Scales.endCubes`: the cubes of a grid which contain an end of a bond of a
   set of bonds of `T^{(j)}`.
-* `CoreLean.WilsonLoop.CubeSystem.innerCubes`: the cubes of `𝗌_{n+1}` in `Ω_{n+1}^{∼-1}`, over
-  whose subsets `𝖱` the terms of the step run (v).
+* `CoreLean.WilsonLoop.CubeSystem.innerCubes`: the cubes of `𝗌_{n+1}` in `Ω_{n+1}^{∼-1}`
+  (`CubeSystem.shrinkCubes` at the depth `1`), over whose subsets `𝖱` the terms of the step run
+  (v).
 * `CoreLean.WilsonLoop.CubeSystem.cascadeStart`: `Λ^{(0)}` for a region `Ω_{n+1}` and `𝖱`;
   `CubeSystem.bondsAtBoundary`: the bonds `𝖻^∂(Λ')` of `𝖻^*(Ω_{n+1})` with an end in `Λ'^∼` and not
   both ends in `Λ'`; `CubeSystem.badOf`: the cubes of `𝗋_{n+1}` containing an end of a failing bond
@@ -78,6 +79,9 @@ of the failing bonds, which is the field `fail` of a `StepChoice`; the set forme
   region where the gauge is not fixed.
 * `CoreLean.WilsonLoop.Label.enlarge_subset_shrink_one`: the combinatorial part of
   `lem:region-cascade`(ii).
+* `CoreLean.WilsonLoop.Label.densityTestRegion_inter_unionSites_enlarge_newΩ`: the sets `Y^{∼-6}`
+  of the relic regions `(Y, n)`, whose cubes the test function `χ_n(Ω_n)` omits (`def:density`),
+  lie in `Ω_n \ Ω^∼_{n+1}` (the proof of `thm:step-identity`).
 * `CoreLean.WilsonLoop.CubeSystem.notMem_of_mem_bondsAtBoundary_cascadeRegion`: the last clause of
   `lem:region-cascade`(i).
 * `CoreLean.WilsonLoop.Label.StepChoice.newΛ_subset_Λ0`, `.disjoint_newΛ_enlarge_bad`,
@@ -167,17 +171,31 @@ noncomputable def cascadeRegion : Finset (C.r (ord + 1) hk).Idx :=
 
 /-- **The cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`** (Core, `def:step-regions`(v)) for a union `Ω`
 of cubes of `𝗋_{n+1}`: the cubes of `𝗌_{n+1}` whose cube of `𝗋_{n+1}` lies in `Ω^{∼-1}`
-(`shrink 1`).  They are the cubes of the tests of the fluctuation, over whose subsets `𝖱` the terms
-of `eq:step-identity` run. -/
+(`shrink 1`), `shrinkCubes` at the scale `n + 1` and the depth `1`.  They are the cubes of the tests
+of the fluctuation, over whose subsets `𝖱` the terms of `eq:step-identity` run. -/
 def innerCubes : Finset (C.s (ord + 1) hk).Idx :=
-  refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)
+  C.shrinkCubes (ord + 1) hk 1 Ω
 
 variable {C hk Ω R F}
 
 @[simp]
 theorem mem_innerCubes {c : (C.s (ord + 1) hk).Idx} :
     c ∈ C.innerCubes hk Ω ↔ parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ shrink 1 Ω :=
-  mem_refine
+  mem_shrinkCubes
+
+theorem innerCubes_eq_shrinkCubes : C.innerCubes hk Ω = C.shrinkCubes (ord + 1) hk 1 Ω :=
+  rfl
+
+/-- The sites of the cubes of `𝗌_{n+1}` in `Ω^{∼-1}` are the sites of `Ω^{∼-1}`. -/
+@[simp]
+theorem unionSites_innerCubes :
+    (C.s (ord + 1) hk).unionSites (C.innerCubes hk Ω) =
+      (C.r (ord + 1) hk).unionSites (shrink 1 Ω) :=
+  unionSites_shrinkCubes Ω
+
+theorem innerCubes_mono {Ω' : Finset (C.r (ord + 1) hk).Idx} (h : Ω ⊆ Ω') :
+    C.innerCubes hk Ω ⊆ C.innerCubes hk Ω' :=
+  shrinkCubes_mono h
 
 theorem cascadeStart_subset_shrink_two : C.cascadeStart hk Ω R ⊆ shrink 2 Ω := sdiff_subset
 
@@ -339,15 +357,39 @@ theorem distGE_newΩ_Z :
   rw [C.r_side hk, ← mul_assoc, ← mul_assoc] at h
   exact h.mono le_rfl Subset.rfl (ℓ.Z_subset_unionSites_Zp hk)
 
+/-- `Ω^∼_{n+1}` lies in `Λ_n`: the cubes of `Ω_{n+1}` are not within eight cubes of `Z'_n`. -/
+theorem unionSites_enlarge_newΩ_subset_Λ :
+    (C.r (ord + 1) hk).unionSites (enlarge (ℓ.newΩ hk P Q)) ⊆ ℓ.Λ ord := fun x hx ↦
+  by_contra fun hxΛ ↦ by
+    obtain ⟨c, hc, hcx⟩ := mem_enlarge.1 (mem_unionSites.1 hx)
+    exact ℓ.not_near_eight hk hc
+      (mem_unionSites.1 (ℓ.Z_subset_unionSites_Zp hk (mem_compl.2 hxΛ))) (hcx.mono (by omega))
+
 /-- `Ω_{n+1}` lies in `Λ_n`. -/
 theorem unionSites_newΩ_subset_Λ :
-    (C.r (ord + 1) hk).unionSites (ℓ.newΩ hk P Q) ⊆ ℓ.Λ ord := by
-  have hpos : 0 < 8 * C.M * C.R (ord + 1) * C.L ^ (ord + 1) := by
-    have := C.L_pos
-    simp only [CubeSystem.M, CubeSystem.R]
-    positivity
-  have := (ℓ.distGE_newΩ_Z hk (P := P) (Q := Q)).disjoint hpos
-  exact fun x hx => by_contra fun h => Finset.disjoint_left.1 this hx (mem_compl.2 h)
+    (C.r (ord + 1) hk).unionSites (ℓ.newΩ hk P Q) ⊆ ℓ.Λ ord :=
+  (unionSites_mono (subset_enlarge _)).trans (ℓ.unionSites_enlarge_newΩ_subset_Λ hk)
+
+/-- `Ω^∼_{n+1}` misses the sets `Y^{∼-6}` of the relic regions `(Y, n)`, which lie in `Z_n` (Core,
+the proof of `thm:step-identity`: a relic region `(Y, n)` lies in `Z_n`, from which `Ω_{n+1}`
+keeps the distance of the remark after `def:step-regions`). -/
+theorem disjoint_relicCores_unionSites_enlarge_newΩ :
+    Disjoint ℓ.relicCores ((C.r (ord + 1) hk).unionSites (enlarge (ℓ.newΩ hk P Q))) :=
+  disjoint_left.2 fun _ hx hx' ↦
+    mem_compl.1 (ℓ.relicCores_subset_Z hx) (ℓ.unionSites_enlarge_newΩ_subset_Λ hk hx')
+
+/-- **The region of the test function of a label in `Ω^∼_{n+1}` is `Ω_n ∩ Ω^∼_{n+1}`** (Core, the
+proof of `thm:step-identity`): the cubes of the sets `Y^{∼-6}` which `χ_n(Ω_n)` omits lie in
+`Ω_n \ Ω^∼_{n+1}`.  With the nesting of `𝗌_n` in `𝗋_{n+1}`, which is not yet in Lean, this makes
+`χ_n(Ω_n)` the product of the test function of the cubes of `𝗌_n` in `Ω_n ∩ Ω^∼_{n+1}`, whose
+factors the step removes by `lem:old-tests`(i), and of the factor `χ_n(Ω_n \ Ω^∼_{n+1})` of
+`eq:step-identity`, on the region `ℓ.densityTestRegion \ Ω^∼_{n+1}`; the factorisation lemma is
+pending. -/
+theorem densityTestRegion_inter_unionSites_enlarge_newΩ :
+    ℓ.densityTestRegion ∩ (C.r (ord + 1) hk).unionSites (enlarge (ℓ.newΩ hk P Q)) =
+      ℓ.Ω ord ∩ (C.r (ord + 1) hk).unionSites (enlarge (ℓ.newΩ hk P Q)) := by
+  rw [densityTestRegion, sdiff_inter_right_comm, sdiff_eq_left]
+  exact (ℓ.disjoint_relicCores_unionSites_enlarge_newΩ hk).symm.mono_left inter_subset_right
 
 /-- `Ω_{n+1}` is at a distance of at least two cubes of `𝗋_{n+1}` from the cubes of `𝗌_{n+1}`
 where the test of (iii) failed. -/

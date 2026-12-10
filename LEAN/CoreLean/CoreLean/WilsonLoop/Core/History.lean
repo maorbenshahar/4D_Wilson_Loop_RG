@@ -44,7 +44,9 @@ data `V` of the label have a history is defined by induction on the formation:
   reads: the numbers of the plaquette tests, the softness `κ_s`, the thresholds `ε_j` and `ϑ_j`,
   and the transport rule `𝔱` of the axial gauge of the minimisers of the deviation tests.
 * `CoreLean.WilsonLoop.HistoryTests.regionTest`: the test function `χ_j(X)` of a set of sites;
-  `HistoryTests.labelTest`: the test function `χ_n(Ω_n)` of a label.
+  `HistoryTests.labelTest`: the test function `χ_n(Ω_n)` of a label, over the cubes of `𝗌_n` in
+  `Ω_n` which lie in none of the sets `Y^{∼-6}` of its relic regions `(Y, n)`
+  (`Label.densityTestRegion`).
 * `CoreLean.WilsonLoop.HistoryTests.plaquetteTestProduct`, `.deviationTestProduct`: the products of
   the soft test functions of `def:step-regions`(i) and (iii) over the cubes of a set.
 * `CoreLean.WilsonLoop.HistoryTests.StepTestsPass`: no factor of these tests of the cubes of
@@ -151,12 +153,8 @@ theorem mem_inner_stepTestRegion_of_mem_refine {n : ℕ} {ℓ : Label C n} {hk :
     {σ : ℓ.StepChoice hk} {c : (C.s (n + 1) hk).Idx}
     (hc : c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q))) :
     c ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ) := by
-  refine mem_inner.2 fun x hx ↦ ?_
-  have hx' : x ∈ (C.s (n + 1) hk).unionSites
-      (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q))) :=
-    mem_unionSites.2 (by rwa [mem_sites.1 hx])
-  rw [unionSites_refine (C.s_side_dvd_r hk)] at hx'
-  exact unionSites_mono ((shrink_subset 1 _).trans (subset_enlargeIter 2 _)) hx'
+  rw [stepTestRegion, inner_unionSites_of_dvd (C.s_side_dvd_r hk)]
+  exact refine_mono ((shrink_subset 1 _).trans (subset_enlargeIter 2 _)) hc
 
 /-- `𝒵^{∼-2}` (Core, `def:history`(iii)(b)): the union of the cubes of `𝗋_n` in the region `𝒵`
 of an operation which lie two cubes deep in it. -/
@@ -214,7 +212,9 @@ variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] (H : Histo
 /-- **The test function `χ_j(X)` of a set `X` of sites** at a gauge field `V_j` of `T^{(j)}`
 (Core, `eq:density`, `def:soft-test`, `eq:step-identity`): the product over the cubes `□` of `𝗌_j`
 in `X` of `χ̄(f_□(V_j) / ε_j)`; `χ₀ = 1`.  The test function of a label is `χ_n(Ω_n)`
-(`labelTest`), and the step to the order `n + 1` keeps `χ_n(Ω_n \ Ω^∼_{n+1})`. -/
+(`labelTest`, the product over the cubes of `𝗌_n` in `Ω_n` which lie in none of the sets `Y^{∼-6}`
+of the relic regions `(Y, n)`), and the step to the order `n + 1` keeps `χ_n(Ω_n \ Ω^∼_{n+1})`, with
+the same cubes omitted. -/
 def regionTest (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size)) (V : GField G (C.cellNum j)) :
     ℝ :=
   if j = 0 then 1 else H.cubeTest.testProduct j hj H.κs (H.ε j) X V
@@ -256,10 +256,13 @@ theorem regionTest_gauge (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size))
   simp only [regionTest, H.cubeTest.testProduct_gauge]
 
 /-- **The test function `χ_n(Ω_n)` of a label** at a gauge field `V_n` of `T^{(n)}` (Core,
-`eq:density`, `def:soft-test`): the product over the cubes `□` of `𝗌_n` in `Ω_n` of
-`χ̄(f_□(V_n) / ε_n)`; `χ₀ = 1`.  It is `regionTest` at the domain `Ω_n` of the label. -/
+`def:density`, `eq:density`, `def:soft-test`): the product of `χ̄(f_□(V_n) / ε_n)` over the
+cubes `□` of `𝗌_n` in `Ω_n` which lie in none of the sets `Y^{∼-6}` of the relic regions `(Y, n)`
+of the label, the operation `∼` being that of `𝗋_n`; `χ₀ = 1`.  It is `regionTest` at the region
+`Label.densityTestRegion` of the label, `Ω_n` without the sets `Y^{∼-6}`, whose cubes of `𝗌_n` are
+these cubes (`Label.mem_inner_densityTestRegion`). -/
 def labelTest {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) : ℝ :=
-  H.regionTest n ℓ.ord_le (ℓ.Ω n) V
+  H.regionTest n ℓ.ord_le ℓ.densityTestRegion V
 
 @[simp]
 theorem labelTest_of_ord_zero (ℓ : Label C 0) (V : GField G (C.cellNum 0)) :
@@ -267,8 +270,14 @@ theorem labelTest_of_ord_zero (ℓ : Label C 0) (V : GField G (C.cellNum 0)) :
   H.regionTest_zero ..
 
 theorem labelTest_of_ne_zero {n : ℕ} (hn : n ≠ 0) (ℓ : Label C n) (V : GField G (C.cellNum n)) :
-    H.labelTest ℓ V = H.cubeTest.testProduct n ℓ.ord_le H.κs (H.ε n) (ℓ.Ω n) V :=
+    H.labelTest ℓ V = H.cubeTest.testProduct n ℓ.ord_le H.κs (H.ε n) ℓ.densityTestRegion V :=
   H.regionTest_of_ne_zero hn ..
+
+/-- For a label with no relic region of its own order the test function is `χ_n(Ω_n)`, the
+product over all the cubes of `𝗌_n` in `Ω_n`. -/
+theorem labelTest_of_relicsAt_eq_empty {n : ℕ} (ℓ : Label C n) (h : ℓ.relicsAt n = ∅)
+    (V : GField G (C.cellNum n)) : H.labelTest ℓ V = H.regionTest n ℓ.ord_le (ℓ.Ω n) V := by
+  rw [labelTest, ℓ.densityTestRegion_eq_Ω h]
 
 /-- The test function of a label takes its values in `[0, 1]`. -/
 theorem labelTest_mem_Icc {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) :
@@ -281,9 +290,8 @@ theorem measurable_labelTest (hκ : 0 < H.κs) {n : ℕ} (ℓ : Label C n) :
   H.measurable_regionTest hκ ..
 
 /-- **The test function `χ_n(Ω_n)` of a label is gauge invariant**: `χ_n(Ω_n)(V_n^u) =
-χ_n(Ω_n)(V_n)` for every gauge transformation `u` of `T^{(n)}` (`regionTest_gauge`).  The
-product runs over all the cubes of `𝗌_n` in `Ω_n`, those of the relic regions included; this does
-not affect the invariance, every factor being invariant. -/
+χ_n(Ω_n)(V_n)` for every gauge transformation `u` of `T^{(n)}` (`regionTest_gauge`), every factor
+being invariant. -/
 theorem labelTest_gauge {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n))
     (u : Site (C.cellNum n) → G.carrier) : H.labelTest ℓ (V.gauge u) = H.labelTest ℓ V :=
   H.regionTest_gauge ..

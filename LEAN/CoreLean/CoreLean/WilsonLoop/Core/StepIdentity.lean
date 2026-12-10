@@ -50,6 +50,11 @@ the subject of the files which follow.
   they are factors of `stepFieldWeight`, under the integral over `A`, although the Core writes them
   before it.  The integral over `W` is over `𝒲`, as in the Core's proof (and in
   `integral_eq_integral_fluctCoord`); the field `V^{(n)}_W` of the Core is defined there only.
+* **The test functions of the order `n`.**  `χ_n(Ω_n)` and `χ_n(Ω_n \ Ω^∼_{n+1})` are those of
+  `def:density`: they omit the cubes of `𝗌_n` in the sets `Y^{∼-6}` of the relic regions `(Y, n)`
+  of the label (`labelTest`, `Label.densityTestRegion`).  These cubes lie in `Ω_n \ Ω^∼_{n+1}`
+  (`Label.densityTestRegion_inter_unionSites_enlarge_newΩ`), as the Core's proof uses ("every
+  cube of `𝗌_n` in `Λ_n`, which lies in no relic region").
 * **The setting of `thm:minimiser`.**  The deviation tests (in `ζ` and `χ'_n`) and the field
   `V^{(n)}_W` read minimisers, which are chosen; they are Borel functions of the fields in the
   setting of `thm:minimiser` (`MinimiserSetting`), in which the Core states `lem:old-tests` and
@@ -107,8 +112,12 @@ variable {N : ℕ}
 namespace HistoryTests
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
-  {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (hLR : 27 < 8 * C.L * C.R (n + 1))
-  (Ω : ℓ.newRegions hk) (W : Finset (Site C.size)) (V : Data G C.toScales)
+  {n : ℕ} (ℓ : Label C n) {hk : n < C.k} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+section Terms
+
+variable (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) (W : Finset (Site C.size))
+  (V : Data G C.toScales)
 
 /-! ### The factors of the right side -/
 
@@ -139,12 +148,17 @@ def stepJacobianRatio (g : ℝ) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeT
 `eq:step-identity` (Core, `def:step-weights`(i), `eq:gauge-fixing-function`), for a set `Ω` of
 cubes of `𝗋_{n+1}`, at a gauge field `V_n` of `T^{(n)}` and a gauge field `V_{n+1}` of
 `T^{(n+1)}`: the weight `stepZeta`, the test function of the order `n` of the cubes of `𝗌_n` in
-`Ω_n \ Ω^∼_{n+1}` (`regionTest`), and the weight of the gauge fixing at the points `Γ_{n+1}` of
-`T^{(n+1)}` in `Ω_{n+1}`. -/
+`Ω_n \ Ω^∼_{n+1}` which lie in none of the sets `Y^{∼-6}` of the relic regions `(Y, n)` of the label
+(`regionTest` on `Label.densityTestRegion \ Ω^∼_{n+1}`; `χ_n` with the convention of
+`def:density`, as in `labelTest`), and the weight of the gauge fixing at the points `Γ_{n+1}` of
+`T^{(n+1)}` in `Ω_{n+1}`.  For a region `Ω_{n+1}` of the step the cubes of the sets `Y^{∼-6}` lie
+in `Ω_n \ Ω^∼_{n+1}` (`Label.densityTestRegion_inter_unionSites_enlarge_newΩ`).  With the nesting
+of `𝗌_n` in `𝗋_{n+1}`, not yet in Lean, `χ_n(Ω_n)` is then the product of this factor and of the
+test function of the cubes of `𝗌_n` in `Ω_n ∩ Ω^∼_{n+1}`; the factorisation lemma is pending. -/
 def stepFieldWeight (Ω : Finset (C.r (n + 1) hk).Idx) (g : ℝ) (Vn : GField G (C.cellNum n))
     (Vn' : GField G (C.cellNum (n + 1))) : ℝ :=
   H.stepZeta ℓ hk g Ω Vn Vn' *
-    H.regionTest n hk.le (ℓ.Ω n \ (C.r (n + 1) hk).unionSites (enlarge Ω)) Vn *
+    H.regionTest n hk.le (ℓ.densityTestRegion \ (C.r (n + 1) hk).unionSites (enlarge Ω)) Vn *
     Real.exp (-(1 / g ^ 2) * H.𝔱.gaugeFixingFunction n hk
       ((C.cells (n + 1) hk).pointsIn ((C.r (n + 1) hk).unionSites Ω)) Vn)
 
@@ -189,8 +203,6 @@ theorem stepFieldWeight_nonneg (Ω : Finset (C.r (n + 1) hk).Idx) (g : ℝ)
     (Real.exp_pos _).le
 
 /-! ### The integrands and the terms -/
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The factors `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)} (𝒥 / 𝒥|_{A=0})
 Φ(V_n)`** of the integrand over `A` on the right of `eq:step-identity`: `stepFieldWeight`,
@@ -237,6 +249,8 @@ def stepTerm (F : GField G (C.cellNum n)) (ε g a : ℝ) (R : Finset (C.s (n + 1
       H.stepIntegrand ℓ hLR Ω W V g a R f Φ w (GField.glue (ℓ.stepOutBonds Ω) Vout F)
       ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G)
 
+end Terms
+
 /-! ### The hypotheses and the setting -/
 
 /-- **The hypotheses of `thm:step-identity` on the parameters** (Core), for the numbers `O` of
@@ -260,11 +274,12 @@ variable {r : ℝ} {L : ℕ}
 /-- **The setting of `thm:step-identity`** (Core) at a label `ℓ` of the order `n`, for the numbers
 `O` of `lem:old-tests` and `K` of `thm:minimiser` with the block size `M_c = L^{eMc}` of the cubes:
 the setting of `thm:minimiser` for the tests (`MinimiserSetting`), `O` numbers of `lem:old-tests`
-for `K` and `M_c` (`MinimiserConstants.IsOldTestsConstants`), the separation of the step, the
-coupling `g = g_n`, the number `a_8` of `thm:fluctuation-coordinates` and the hypotheses on them
-(`StepIdentityHyp`), a support `W Ω_{n+1}` of the sequence of each region (for the numbers `M₁`,
-`R₂` of `K`), the data `V` of the label on the other layers, a field `F` of `T^{(n)}` which carries
-the fixed fields (`V_n` is `F` off the Haar distributed bonds), the number `ε̂` with the hypotheses
+for `K` and `M_c` (`MinimiserConstants.IsOldTestsConstants`), the coupling `g = g_n`, the number
+`a_8` of `thm:fluctuation-coordinates` and the hypotheses on them (`StepIdentityHyp`, which give
+the separation `27 < 8 L R_{n+1}` of the step, `StepIdentitySetting.hLR`), a support `W Ω_{n+1}`
+of the sequence of each region (for the numbers `M₁`, `R₂` of `K`), the data `V` of the label on
+the other layers, a field `F` of `T^{(n)}` which carries the fixed fields (`V_n` is `F` off the
+Haar distributed bonds), the number `ε̂` with the hypotheses
 of `lem:old-tests` on the parameters at every choice of the step (`OldTestsParams`:
 `Ω^∼_{n+1} ⊆ W(Ω_{n+1})`, `ε_n ≤ ε̂ ≤ c₈`, `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`, the mean
 transports), and the case of a step of `thm:fluctuation-coordinates` (`IsStepReferenceFamily`) at
@@ -284,8 +299,6 @@ structure StepIdentitySetting [NeZero N] (O : OldTestsConstants) (K : MinimiserC
   minimiserSetting : H.MinimiserSetting K hr hG eMc
   /-- `O` are numbers of `lem:old-tests` for `K` and `M_c`. -/
   isOldTestsConstants : K.IsOldTestsConstants hr hG eMc O
-  /-- The separation condition of the step. -/
-  hLR : 27 < 8 * C.L * C.R (n + 1)
   /-- The coupling `g = g_n`. -/
   g : ℝ
   /-- The number `a_8` of `thm:fluctuation-coordinates`. -/
@@ -293,7 +306,8 @@ structure StepIdentitySetting [NeZero N] (O : OldTestsConstants) (K : MinimiserC
   /-- The hypotheses on the parameters. -/
   hyp : H.StepIdentityHyp O n g a₈
   /-- A support of the sequence of each region. -/
-  W : ∀ Ω : ℓ.newRegions hk, (ℓ.stepSeq hLR Ω).Support K.eM₁ minimiserSetting.eM₁_le K.R₂
+  W : ∀ Ω : ℓ.newRegions hk,
+    (ℓ.stepSeq hyp.numbers.lt_eight_mul_L_mul_R Ω).Support K.eM₁ minimiserSetting.eM₁_le K.R₂
   /-- The data of the label on the other layers. -/
   V : Data G C.toScales
   /-- The fixed field. -/
@@ -304,16 +318,24 @@ structure StepIdentitySetting [NeZero N] (O : OldTestsConstants) (K : MinimiserC
   support of its region: `Ω^∼_{n+1} ⊆ W`, `ε_n ≤ ε̂ ≤ c₈`, `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`
   and the mean transports. -/
   oldTestsParams : ∀ σ : ℓ.StepChoice hk,
-    H.OldTestsParams O ℓ σ hLR ((W σ.region).congr (ℓ.toDomainSeq_step σ).symm) ε
+    H.OldTestsParams O ℓ σ hyp.numbers.lt_eight_mul_L_mul_R
+      ((W σ.region).congr (ℓ.toDomainSeq_step σ).symm) ε
   /-- The case of a step of `thm:fluctuation-coordinates` at each region and each `V^{out}_n`. -/
   isStepReferenceFamily : ∀ (Ω : ℓ.newRegions hk) (Vout : ℓ.stepOutBonds Ω → G.carrier),
-    H.IsStepReferenceFamily ℓ hLR Ω (W Ω).sites V ε (GField.glue (ℓ.stepOutBonds Ω) Vout F)
+    H.IsStepReferenceFamily ℓ hyp.numbers.lt_eight_mul_L_mul_R Ω (W Ω).sites V ε
+      (GField.glue (ℓ.stepOutBonds Ω) Vout F)
 
 namespace StepIdentitySetting
 
 variable {H} [NeZero N] {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {ℓ} {hk : n < C.k}
   (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
+
+include T in
+/-- **The separation `27 < 8 L R_{n+1}` of the step** in the setting, from `R_{n+1} ≥ 50`
+(`OldTestsNumbers.lt_eight_mul_L_mul_R`). -/
+theorem hLR : 27 < 8 * C.L * C.R (n + 1) :=
+  T.hyp.numbers.lt_eight_mul_L_mul_R
 
 include T in
 /-- The conclusion of `lem:old-tests` holds in the setting. -/
@@ -426,6 +448,10 @@ gauge fields of `T^{(n+1)}`.  Then
 
 `∫ f(M(V_n)) χ_n(Ω_n) Φ(V_n) dV_n = Σ_{Ω_{n+1}} Σ_𝖱 stepTerm`,
 
+with `χ_n(Ω_n)` and the factor `χ_n(Ω_n \ Ω^∼_{n+1})` below both with the convention of
+`def:density` (`Label.densityTestRegion`: the cubes of `𝗌_n` in the sets `Y^{∼-6}` of the relic
+regions `(Y, n)` are omitted),
+
 the sums over the regions `Label.newRegions` and over the sets `𝖱` of cubes of `𝗌_{n+1}` in
 `Ω^{∼-1}_{n+1}`, the term (`StepIdentitySetting.term`) being the integral over `V^{out}_n`,
 `W ∈ 𝒲` and the fluctuations `A` on `𝖻^*(Ω_{n+1})` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` of
@@ -443,7 +469,6 @@ fluctuation with `lem:old-tests`(iii). -/
 theorem integral_labelTest_eq_sum_step [NeZero N] {O : OldTestsConstants}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
     (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
