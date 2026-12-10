@@ -88,6 +88,15 @@ structure IsDirectSum (O O₁ O₂ : ConditioningOperators T W) (c : FibrePairin
   exists_dependsOn : ∃ B₁ B₂ : Set T, Disjoint B₁ B₂ ∧
     DependsOn (fun X ↦ O₁.source c S₁ X) B₁ ∧ DependsOn (fun X ↦ O₂.source c S₂ X) B₂
 
+/-- The direct sum is symmetric in its two summands. -/
+theorem IsDirectSum.symm {O O₁ O₂ : ConditioningOperators T W} {c : FibrePairing F W}
+    {S S₁ S₂ : Finset T} (h : O.IsDirectSum O₁ O₂ c S S₁ S₂) : O.IsDirectSum O₂ O₁ c S S₂ S₁ where
+  condForm_restrict A A' := (h.condForm_restrict A A').trans (add_comm _ _)
+  source_restrict X A := (h.source_restrict X A).trans (add_comm _ _)
+  exists_dependsOn :=
+    let ⟨B₁, B₂, hd, h₁, h₂⟩ := h.exists_dependsOn
+    ⟨B₂, B₁, hd.symm, h₂, h₁⟩
+
 omit [Fintype T] in
 /-- **A pair of fields on disjoint sets `S₁`, `S₂` of bonds is the pair of the restrictions of a
 field on all the bonds**, whose restriction to `S₁ ∪ S₂` is the field with these two parts

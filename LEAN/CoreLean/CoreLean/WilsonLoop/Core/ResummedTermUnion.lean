@@ -77,6 +77,7 @@ variable {K} {Z₁ Z₂ A B : Finset Q}
 
 namespace IsSeparated
 
+/-- Separation is symmetric. -/
 protected theorem symm (h : K.IsSeparated Z₁ Z₂) : K.IsSeparated Z₂ Z₁ :=
   ⟨h.disjoint.symm, fun y hy ↦ (h.domainCubes_subset y (union_comm Z₁ Z₂ ▸ hy)).symm,
     fun b hb ↦ (h.endCubes_subset b (union_comm Z₁ Z₂ ▸ hb)).symm⟩
@@ -130,7 +131,7 @@ variable {α : Type*} [DecidableEq α] {c : α → Finset Q} {s s₁ s₂ : Fins
 
 omit [DecidableEq Q] [DecidableEq α] in
 /-- Members with nonempty cubes in two disjoint parts are distinct. -/
-theorem disjoint_of_forall_subset (hc : ∀ x, (c x).Nonempty) (hd : Disjoint Z₁ Z₂)
+private theorem disjoint_of_forall_subset (hc : ∀ x, (c x).Nonempty) (hd : Disjoint Z₁ Z₂)
     (h₁ : ∀ x ∈ s₁, c x ⊆ Z₁) (h₂ : ∀ x ∈ s₂, c x ⊆ Z₂) : Disjoint s₁ s₂ :=
   disjoint_left.2 fun x hx₁ hx₂ ↦ by
     obtain ⟨q, hq⟩ := hc x
@@ -138,7 +139,7 @@ theorem disjoint_of_forall_subset (hc : ∀ x, (c x).Nonempty) (hd : Disjoint Z�
 
 /-- The members of `s₁ ∪ s₂` in the part `Z₁` are those of `s₁`, for `s₁` in `Z₁` and `s₂` in the
 disjoint part `Z₂`, the cubes of the members being nonempty. -/
-theorem filter_union_of_forall_subset (hc : ∀ x, (c x).Nonempty) (hd : Disjoint Z₁ Z₂)
+private theorem filter_union_of_forall_subset (hc : ∀ x, (c x).Nonempty) (hd : Disjoint Z₁ Z₂)
     (h₁ : ∀ x ∈ s₁, c x ⊆ Z₁) (h₂ : ∀ x ∈ s₂, c x ⊆ Z₂) :
     {x ∈ s₁ ∪ s₂ | c x ⊆ Z₁} = s₁ := by
   ext x
@@ -148,11 +149,10 @@ theorem filter_union_of_forall_subset (hc : ∀ x, (c x).Nonempty) (hd : Disjoin
   exact disjoint_left.1 hd (hxZ hq) (h₂ x hx₂ hq)
 
 /-- A family whose members lie in one of two parts is the union of its members in each. -/
-theorem filter_union_filter_of_forall (h : ∀ x ∈ s, c x ⊆ Z₁ ∨ c x ⊆ Z₂) :
+private theorem filter_union_filter_of_forall (h : ∀ x ∈ s, c x ⊆ Z₁ ∨ c x ⊆ Z₂) :
     {x ∈ s | c x ⊆ Z₁} ∪ {x ∈ s | c x ⊆ Z₂} = s := by
-  ext x
-  simp only [mem_union, mem_filter, ← and_or_left, and_iff_left_iff_imp]
-  exact h x
+  rw [filter_union_right]
+  exact filter_eq_self.2 h
 
 end Families
 
