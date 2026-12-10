@@ -163,6 +163,31 @@ a step has it (`Scales.isDomainSummable_stepGeometry`). -/
 def IsDomainSummable [Fintype ι] (κ C : ℝ) : Prop :=
   ∀ q : Q, ∑ y with q ∈ K.domainCubes y, Real.exp (-(κ * K.size y)) ≤ C
 
+omit [Fintype T] in
+/-- **`eq:domain-sum` summed over the cubes of a union** (Core, the proof of `lem:activity-sum`):
+the sum of `e^{-κ d(Y)}` over the domains `Y ⊆ X` is at most `C #X`, every domain having a cube. -/
+theorem IsDomainSummable.sum_filter_subset_le [Fintype ι] {K : FluctuationGeometry T ι 𝔊 Q}
+    {κ C : ℝ} (h : K.IsDomainSummable κ C)
+    (hne : ∀ y, (K.domainCubes y).Nonempty) (X : Finset Q) :
+    ∑ y with K.domainCubes y ⊆ X, Real.exp (-(κ * K.size y)) ≤ C * #X := by
+  calc ∑ y with K.domainCubes y ⊆ X, Real.exp (-(κ * K.size y))
+      ≤ ∑ y with K.domainCubes y ⊆ X, ∑ _q ∈ K.domainCubes y, Real.exp (-(κ * K.size y)) :=
+        sum_le_sum fun y _ ↦ by
+          rw [sum_const, nsmul_eq_mul]
+          exact le_mul_of_one_le_left (Real.exp_pos _).le
+            (by exact_mod_cast (hne y).card_pos)
+    _ = ∑ q ∈ X, ∑ y with K.domainCubes y ⊆ X ∧ q ∈ K.domainCubes y,
+          Real.exp (-(κ * K.size y)) :=
+        sum_comm' fun y q ↦ by
+          simp only [mem_filter, mem_univ, true_and]
+          exact ⟨fun ⟨hy, hq⟩ ↦ ⟨⟨hy, hq⟩, hy hq⟩, fun ⟨⟨hy, hq⟩, _⟩ ↦ ⟨hy, hq⟩⟩
+    _ ≤ ∑ q ∈ X, ∑ y with q ∈ K.domainCubes y, Real.exp (-(κ * K.size y)) :=
+        sum_le_sum fun q _ ↦ sum_le_sum_of_subset_of_nonneg
+          (fun y hy ↦ by simp only [mem_filter] at hy ⊢; exact ⟨hy.1, hy.2.2⟩)
+          fun _ _ _ ↦ (Real.exp_pos _).le
+    _ ≤ ∑ _q ∈ X, C := sum_le_sum fun q _ ↦ h q
+    _ = C * #X := by rw [sum_const, nsmul_eq_mul, mul_comm]
+
 /-- **The geometry of the Core's estimates of the activities** (`lem:activity-term`,
 `lem:activity-sum`): the sizes of the domains are nonnegative, `k` cubes carry at most `8M⁴k`
 bonds, and the sum over the domains through a cube is at most `C` (`eq:domain-sum`).  The

@@ -136,43 +136,6 @@ theorem CubeSystem.isActivitySumSetting_stepGeometry (C : CubeSystem) {n : ℕ} 
   ten_kappa2_le := hκ
   κ₁_eq := rfl
 
-/-! ### The sums over the domains -/
-
-namespace FluctuationGeometry
-
-variable {T ι 𝔊 Q : Type*} [DecidableEq Q]
-
-section DomainSum
-
-variable [Fintype ι] {K : FluctuationGeometry T ι 𝔊 Q}
-
-/-- **`eq:domain-sum` summed over the cubes of a union** (Core, the proof of `lem:activity-sum`):
-the sum of `e^{-κ d(Y)}` over the domains `Y ⊆ X` is at most `C #X`, every domain having a cube. -/
-theorem IsDomainSummable.sum_filter_subset_le {κ C : ℝ} (h : K.IsDomainSummable κ C)
-    (hne : ∀ y, (K.domainCubes y).Nonempty) (X : Finset Q) :
-    ∑ y with K.domainCubes y ⊆ X, Real.exp (-(κ * K.size y)) ≤ C * #X := by
-  calc ∑ y with K.domainCubes y ⊆ X, Real.exp (-(κ * K.size y))
-      ≤ ∑ y with K.domainCubes y ⊆ X, ∑ _q ∈ K.domainCubes y, Real.exp (-(κ * K.size y)) :=
-        sum_le_sum fun y _ ↦ by
-          rw [sum_const, nsmul_eq_mul]
-          exact le_mul_of_one_le_left (Real.exp_pos _).le
-            (by exact_mod_cast (hne y).card_pos)
-    _ = ∑ q ∈ X, ∑ y with K.domainCubes y ⊆ X ∧ q ∈ K.domainCubes y,
-          Real.exp (-(κ * K.size y)) :=
-        sum_comm' fun y q ↦ by
-          simp only [mem_filter, mem_univ, true_and]
-          exact ⟨fun ⟨hy, hq⟩ ↦ ⟨⟨hy, hq⟩, hy hq⟩, fun ⟨⟨hy, hq⟩, _⟩ ↦ ⟨hy, hq⟩⟩
-    _ ≤ ∑ q ∈ X, ∑ y with q ∈ K.domainCubes y, Real.exp (-(κ * K.size y)) :=
-        sum_le_sum fun q _ ↦ sum_le_sum_of_subset_of_nonneg
-          (fun y hy ↦ by simp only [mem_filter] at hy ⊢; exact ⟨hy.1, hy.2.2⟩)
-          fun _ _ _ ↦ (Real.exp_pos _).le
-    _ ≤ ∑ _q ∈ X, C := sum_le_sum fun q _ ↦ h q
-    _ = C * #X := by rw [sum_const, nsmul_eq_mul, mul_comm]
-
-end DomainSum
-
-end FluctuationGeometry
-
 /-! ### A term of `eq:activity-sum-terms` against `e^{τ d}` -/
 
 /-- **A term of `lem:activity-term` as products** (Core, the proof of `lem:activity-sum`, "The
@@ -188,15 +151,6 @@ theorem activityBound_eq_mul_prod {T ι 𝔊 Q : Type*} (K : FluctuationGeometry
   refine prod_congr rfl fun y _ ↦ ?_
   rw [Real.exp_neg]
   field_simp
-
-/-- The bound of `lem:activity-term` grows with `K_𝔠`. -/
-theorem activityBound_mono {T ι 𝔊 Q : Type*} (K : FluctuationGeometry T ι 𝔊 Q) (𝒟 : Finset ι)
-    (Z₀ : Finset Q) {κ E₀ εV M Xsup cA : ℝ} (hX : 0 ≤ Xsup) (hcA : 0 ≤ cA) (hE₀ : 0 ≤ E₀)
-    (hεV : 0 ≤ εV) : Monotone fun K𝔠 ↦ activityBound K 𝒟 Z₀ κ E₀ εV M Xsup K𝔠 cA :=
-  fun K𝔠 K𝔠' h ↦ by
-    simp only
-    rw [← mul_one K𝔠, ← mul_one K𝔠', activityBound_mul, activityBound_mul]
-    exact mul_le_mul_of_nonneg_right h (activityBound_nonneg K 𝒟 Z₀ hX zero_le_one hcA hE₀ hεV)
 
 /-- **The factor `e^{θ #(Z₀)}` as weights** (Core, the proof of `lem:activity-sum`, "(iii)"): for
 `θ ≥ 0`, by `#(Z₀) ≤ 2⁹ Σ_{Y ∈ 𝐃}(1 + d_n(Y)) + 2 #P` (`IsGridGeometry.card_pairUnion_le`; the
@@ -500,10 +454,6 @@ variable {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*} [Fintype T] [Fintype 
   {κ E₀ εV t κ₁ δI M Xsup cA CA : ℝ}
   (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
 include hS
-
-/-- `c_A > 0`: `2 ε_V M⁸ ≤ c_A` (`eq:activity-conditions`) with `ε_V, M > 0`. -/
-theorem cA_pos : 0 < cA :=
-  lt_of_lt_of_le (by have := hS.εV_pos; have := hS.M_pos; positivity) hS.εV_le
 
 /-- Without marked factors, `X_sup ≥ 0`: it bounds the norm of the constant `m()`. -/
 theorem Xsup_nonneg [IsEmpty 𝔊] {l : P} (hl : l ∈ 𝓛) : 0 ≤ Xsup :=

@@ -28,6 +28,7 @@ with `γ₂ = c_A M⁻⁴`, `α₄ = c_A E₀ M⁻⁸`, `r = t/2`, `R_Y = α₄/
 * `ActivityConditions`, `IsActivitySetting`: `eq:activity-conditions` with the conditions on the
   numbers, and the setting of the lemma.
 * `activityBound`: the right side of `eq:activity-term-general`.
+* `cutoffWeight`: the weight `e^{-½γ₂r²}` of the cut-offs, `γ₂ = c_A M⁻⁴`, `r = t/2`.
 * `FluctuationData.IsFactorTermBoundedOn`: the conclusion of the lemma for one term: defined,
   holomorphic, bounded.
 * `IsActivityTermConstants`: numbers `c_A ∈ (0, 1]`, `C_A ≥ 2` with the property of the lemma; its
@@ -41,7 +42,8 @@ with `γ₂ = c_A M⁻⁴`, `α₄ = c_A E₀ M⁻⁸`, `r = t/2`, `R_Y = α₄/
 * `exists_isActivityTermConstants`: **steps D–E of `lem:activity-term`**: every small `c_A` and
   every `C_A ≥ 2` have the property of the lemma (sorried).
 * `FluctuationData.IsData.isActivityFactor_cutoffFactor`: the factor of the cut-offs is a `𝔠`
-  with `K_𝔠 = e^{-½γ₂r²#P}` (the Core's step D);
+  with `K_𝔠 = e^{-½γ₂r²#P}` (the Core's step D); `IsActivitySetting.isActivityFactor_cutoffFactor`:
+  the same in the setting of the lemma, with `K_𝔠 = (e^{-½γ₂r²})^{#P}`;
   `IsActivityTermConstants.isFactorTermBoundedOn_pair`: **`eq:activity-term`**, derived from
   `eq:activity-term-general` with it, with the three conclusions
   `isCondIntegrable_pairTerm`, `differentiableOn_pairParamTerm`, `norm_pairParamTerm_le`.
@@ -527,6 +529,17 @@ theorem IsActivitySetting.mono_CA {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Typ
     IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA' :=
   { h with toActivityConditions := h.toActivityConditions.mono_CA hCA }
 
+/-- `c_A > 0`: `2 ε_V M⁸ ≤ c_A` (`eq:activity-conditions`) with `ε_V, M > 0`. -/
+theorem IsActivitySetting.cA_pos {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*} [Fintype T]
+    [Fintype ι] [Fintype 𝔊] [DecidableEq Q] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [MeasurableSpace F] [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
+    [∀ G, NormedSpace ℂ (E G)] [∀ G, MeasurableSpace (E G)] [NormedAddCommGroup E']
+    [NormedSpace ℂ E'] {K : FluctuationGeometry T ι 𝔊 Q} {D : FluctuationData T F P ι 𝔊 E}
+    {m : ContinuousMultilinearMap ℂ E E'} {ν : Seminorm ℝ F} {𝓛 : Set P}
+    {κ E₀ εV t κ₁ δI M Xsup cA CA : ℝ}
+    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) : 0 < cA :=
+  lt_of_lt_of_le (by have := hS.εV_pos; have := hS.M_pos; positivity) hS.εV_le
+
 /-- **The bound of `lem:activity-term`**, the right side of `eq:activity-term-general`:
 `X_sup K_𝔠 e^{#(Z₀)} Π_{Y ∈ 𝐃} 4e^{α₄}/R_Y`, `α₄ = c_A E₀ M⁻⁸`,
 `R_Y = α₄/(E₀ ε_V) e^{4/5 κ d_n(Y)}`. -/
@@ -552,7 +565,53 @@ theorem activityBound_mul (a : ℝ) :
   simp only [activityBound]
   ring
 
+/-- The bound of `lem:activity-term` grows with `K_𝔠`. -/
+theorem activityBound_mono (hX : 0 ≤ Xsup) (hcA : 0 ≤ cA) (hE₀ : 0 ≤ E₀) (hεV : 0 ≤ εV) :
+    Monotone fun K𝔠 ↦ activityBound K 𝒟 Z₀ κ E₀ εV M Xsup K𝔠 cA :=
+  fun K𝔠 K𝔠' h ↦ by
+    simp only
+    rw [← mul_one K𝔠, ← mul_one K𝔠', activityBound_mul, activityBound_mul]
+    exact mul_le_mul_of_nonneg_right h (activityBound_nonneg K 𝒟 Z₀ hX zero_le_one hcA hE₀ hεV)
+
 end ActivityBound
+
+/-! ### The factor of the cut-offs -/
+
+/-- **The weight `e^{-½γ₂r²}` of the cut-offs** (Core, `lem:activity-term`, step D;
+`lem:activity-sum`(i)), with `γ₂ = c_A M⁻⁴` and `r = t/2`: the factor of the cut-offs of a pair
+`(𝐃, P)` has `K_𝔠 = (e^{-½γ₂r²})^{#P}` (`IsActivitySetting.isActivityFactor_cutoffFactor`). -/
+def cutoffWeight (cA M t : ℝ) : ℝ :=
+  Real.exp (-(1 / 2 * (cA / M ^ 4) * (t / 2) ^ 2))
+
+/-- `e^{-½γ₂r²} > 0`. -/
+theorem cutoffWeight_pos {M cA t : ℝ} : 0 < cutoffWeight cA M t :=
+  Real.exp_pos _
+
+/-- `(e^{-½γ₂r²})^k = e^{-½γ₂r²k}`. -/
+theorem cutoffWeight_pow {M cA t : ℝ} (k : ℕ) :
+    cutoffWeight cA M t ^ k = Real.exp (-(1 / 2 * (cA / M ^ 4) * (t / 2) ^ 2 * k)) := by
+  rw [cutoffWeight, ← Real.exp_nat_mul]
+  ring_nf
+
+/-- **The factor of the cut-offs of a pair is a factor `𝔠` of `lem:activity-term`** (Core, step D
+of its proof), with `K_𝔠 = (e^{-½γ₂r²})^{#P}`, `γ₂ = c_A M⁻⁴`, `r = t/2`
+(`FluctuationData.IsData.isActivityFactor_cutoffFactor`). -/
+theorem IsActivitySetting.isActivityFactor_cutoffFactor {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*}
+    [Fintype T] [Fintype ι] [Fintype 𝔊] [DecidableEq Q] [NormedAddCommGroup F]
+    [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
+    [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
+    [∀ G, NormedSpace ℂ (E G)] [∀ G, MeasurableSpace (E G)] [NormedAddCommGroup E']
+    [NormedSpace ℂ E'] {K : FluctuationGeometry T ι 𝔊 Q} {D : FluctuationData T F P ι 𝔊 E}
+    {m : ContinuousMultilinearMap ℂ E E'} {ν : Seminorm ℝ F} {𝓛 : Set P}
+    {κ E₀ εV t κ₁ δI M Xsup cA CA : ℝ}
+    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (𝒟 : Finset ι)
+    (B : Finset T) :
+    K.IsActivityFactor ν 𝒟 (K.pairUnion 𝒟 B) t (cA / M ^ 4) (cutoffWeight cA M t ^ #B)
+      fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ) := by
+  classical
+  rw [cutoffWeight_pow]
+  exact hS.isData.isActivityFactor_cutoffFactor hS.le_norm hS.t_pos
+    (div_nonneg hS.cA_pos.le (by positivity)) 𝒟 B
 
 variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
@@ -652,8 +711,7 @@ theorem isFactorTermBoundedOn_pair :
       (CubeGrid.activityDomain g G (K.pairUnion 𝒟 B) σ κ₁ 𝓛)
       (activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup
         (Real.exp (-(1 / 2 * (cA / M ^ 4) * (t / 2) ^ 2 * B.card))) cA) :=
-  hc.bound hS hB rfl hZ₀ hσ hO (hS.isData.isActivityFactor_cutoffFactor hS.le_norm hS.t_pos
-    (div_nonneg hc.cA_pos.le (by positivity)) 𝒟 B)
+  hc.bound hS hB rfl hZ₀ hσ hO (cutoffWeight_pow B.card ▸ hS.isActivityFactor_cutoffFactor 𝒟 B)
 
 variable {s : G.Idx → ℂ} {l : P}
 

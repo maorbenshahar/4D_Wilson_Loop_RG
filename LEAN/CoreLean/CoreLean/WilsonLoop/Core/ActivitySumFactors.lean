@@ -17,8 +17,6 @@ being those of `lem:activity-term` (`IsActivityTermConstants.isFactorTermBounded
 
 ## Main statements
 
-* `IsActivitySetting.isActivityFactor_cutoffFactor`: the factor of the cut-offs of a pair is a
-  factor `𝔠` of `lem:activity-term`.
 * `IsActivityTermConstants.norm_activity_paramTermOfFactors_le`,
   `IsActivityTermConstants.differentiableOn_activity_paramTermOfFactors`:
   **`lem:activity-sum`(ii)**; `IsActivityTermConstants.norm_activity_paramTermOfFactors_le_sharp`:
@@ -90,26 +88,6 @@ theorem paramTermOfFactors_cutoffFactor (l : P) (a : (T → F) × (T → F)) :
   rfl
 
 end FluctuationData
-
-/-- **The factor of the cut-offs of a pair is a factor `𝔠` of `lem:activity-term`** (Core, step D
-of its proof), with `K_𝔠 = (e^{-½γ₂r²})^{#P}`, `γ₂ = c_A M⁻⁴`, `r = t/2`
-(`FluctuationData.IsData.isActivityFactor_cutoffFactor`). -/
-theorem IsActivitySetting.isActivityFactor_cutoffFactor {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*}
-    [Fintype T] [Fintype ι] [Fintype 𝔊] [DecidableEq Q] [NormedAddCommGroup F]
-    [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
-    [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
-    [∀ G, NormedSpace ℂ (E G)] [∀ G, MeasurableSpace (E G)] [NormedAddCommGroup E']
-    [NormedSpace ℂ E'] {K : FluctuationGeometry T ι 𝔊 Q} {D : FluctuationData T F P ι 𝔊 E}
-    {m : ContinuousMultilinearMap ℂ E E'} {ν : Seminorm ℝ F} {𝓛 : Set P}
-    {κ E₀ εV t κ₁ δI M Xsup cA CA : ℝ}
-    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (𝒟 : Finset ι)
-    (B : Finset T) :
-    K.IsActivityFactor ν 𝒟 (K.pairUnion 𝒟 B) t (cA / M ^ 4) (cutoffWeight cA M t ^ #B)
-      fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ) := by
-  classical
-  rw [cutoffWeight_pow]
-  exact hS.isData.isActivityFactor_cutoffFactor hS.le_norm hS.t_pos
-    (div_nonneg hS.cA_pos.le (by positivity)) 𝒟 B
 
 namespace IsActivityTermConstants
 

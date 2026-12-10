@@ -12,8 +12,9 @@ higher rate `5/4 κ` of (iv), with the exponents `377` and `393` of `w_P` and th
 
 ## Main definitions
 
-* `activityEpsOne`, `activityBondWeight`, `activityDomainWeight`, `cutoffWeight`: the numbers `ε₁`,
-  `w_P`, `w(Y)` of the proof and the weight `e^{-½γ₂r²}` of the cut-offs.
+* `activityEpsOne`, `activityBondWeight`, `activityDomainWeight`: the numbers `ε₁`, `w_P` and `w(Y)`
+  of the proof; the weight `e^{-½γ₂r²}` of the cut-offs is `cutoffWeight`
+  (`Core/ActivityTerm.lean`).
 * `activitySumConstant`: `ε_H(w)` of `eq:activity-sum-constant`, and `ε^♯_H(w)` of
   `lem:activity-sum`(iv), as the same definition at the bond exponents `377` and `393`.
 * `IsActivitySumRate κ ρ β ρ_D`: the inequalities between the rate `ρ` of the bound, the exponent
@@ -48,12 +49,6 @@ sum"), with `β = 377` in (i)–(iii) and `β = 393` in (iv). -/
 def activityBondWeight (β κ w : ℝ) : ℝ :=
   Real.exp (β * κ + 32) * w
 
-/-- **The weight `e^{-½γ₂r²}` of the cut-offs** (Core, `lem:activity-term`, step D;
-`lem:activity-sum`(i)), with `γ₂ = c_A M⁻⁴` and `r = t/2`: the factor of the cut-offs of a pair
-`(𝐃, P)` has `K_𝔠 = (e^{-½γ₂r²})^{#P}` (`IsActivitySetting.isActivityFactor_cutoffFactor`). -/
-def cutoffWeight (cA M t : ℝ) : ℝ :=
-  Real.exp (-(1 / 2 * (cA / M ^ 4) * (t / 2) ^ 2))
-
 /-- **`ε_H(w)`** (Core, `eq:activity-sum-constant`, in the form of the end of the proof of
 `lem:activity-sum`): `L⁴ c_dom (1 + 2¹²M⁴) e^{19κ + 2⁹} ε₁ + 8(LM)⁴ w_P`, with
 `c_dom = 2^{6·2¹⁰} + 1` (`PolymerGrid.D7`) and `w_P = e^{βκ + 32} w`.  At `β = 377` it is the
@@ -67,7 +62,7 @@ def activitySumConstant (β L M κ E₀ εV cA w : ℝ) : ℝ :=
 
 section ActivitySumConstant
 
-variable {β L M κ E₀ εV cA w t : ℝ}
+variable {β L M κ E₀ εV cA w : ℝ}
 
 /-- `ε₁ ≥ 0`. -/
 theorem activityEpsOne_nonneg (hεV : 0 ≤ εV) (hcA : 0 ≤ cA) : 0 ≤ activityEpsOne M E₀ εV cA := by
@@ -78,16 +73,6 @@ theorem activityEpsOne_nonneg (hεV : 0 ≤ εV) (hcA : 0 ≤ cA) : 0 ≤ activi
 theorem activityBondWeight_nonneg (hw : 0 ≤ w) : 0 ≤ activityBondWeight β κ w := by
   unfold activityBondWeight
   positivity
-
-/-- `e^{-½γ₂r²} > 0`. -/
-theorem cutoffWeight_pos : 0 < cutoffWeight cA M t :=
-  Real.exp_pos _
-
-/-- `(e^{-½γ₂r²})^k = e^{-½γ₂r²k}`. -/
-theorem cutoffWeight_pow (k : ℕ) :
-    cutoffWeight cA M t ^ k = Real.exp (-(1 / 2 * (cA / M ^ 4) * (t / 2) ^ 2 * k)) := by
-  rw [cutoffWeight, ← Real.exp_nat_mul]
-  ring_nf
 
 /-- **`ε_H(w)` is the number of `eq:activity-sum-constant`** (Core), with `e^{βκ + 32}` in the
 place of `e^{377κ + 32}`; at `β = 393` it is `ε^♯_H(w)` of `lem:activity-sum`(iv). -/
