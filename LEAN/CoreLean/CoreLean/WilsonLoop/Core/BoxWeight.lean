@@ -60,8 +60,9 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
 * `Label.integral_rPrime`, `Label.rPrime_apply_univ`: `lem:r-normalisation`(ii).
 * `Label.integral_rPrimeGauge`: `lem:r-normalisation`(iii).
 * `Label.measurable_boxWeight`, `Label.measurable_boxWeightedHaar`, `Label.measurable_boxMeasureAt`,
-  `Label.measurable_boxMean`, `Label.measurable_boxMeanGauge`: the weight is a Borel function of the field, and the measures are
-  measurable in the outer field, under the named measurability hypotheses.
+  `Label.measurable_boxMean`, `Label.measurable_boxMeanGauge`: the weight is a Borel function of
+  the field, and the measures are measurable in the outer field, under the named measurability
+  hypotheses.
 
 ## Implementation notes
 
@@ -84,10 +85,15 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
   an eigenvalue in `(-∞, 0]`; for unitary `V'(b)` with `‖V'(b) - 1‖ ≥ 1`,
   `‖(1/i) log V'(b)‖ ≥ π/3`, so the two conventions give the same weight when
   `(1 + κ_s) M₀ ε_n ≤ π/3`, as in the Core's regime.  The Core defines `w^r_X` only where
-  `χ_{n,Λ}` does not vanish, where `V^r_Λ` exists (`prop:box-background`); elsewhere
-  `boxBackground` is its junk value `V_n`, so that `V' = 1`, the cut-off is `1` and the weight is
-  `exp(-A(ζ_X, U_{n,X}(V_n))/g_n²)`, not `0`.  The operation `𝐑_X` never reads it there, since
-  its factor `φ_Λ` vanishes.
+  `χ_{n,Λ}` does not vanish.  There the existence of `V^r_Λ` is given by `prop:box-background`
+  only under its further hypotheses (`χ_n ≠ 0` on `X ∩ Ω_n^{∼4}`, `ε_n` small), and where `V^r_Λ`
+  is missing the Core's clause on the logarithm gives `w^r_X = 0`.  Where `V^r_Λ` is not defined
+  here (`CubeTestParams.HasBoxBackground` fails), `boxBackground` is its junk value `V_n`, so that
+  `V' = 1`, the cut-off is `1` and the weight here is `exp(-A(ζ_X, U_{n,X}(V_n))/g_n²)`, not `0`.
+  This is harmless: the operation `𝐑_X` never reads the weight there, since its factor `φ_Λ`
+  vanishes.  The domain of `V^r_Λ` here contains the Core's (ledger #703); the two coincide once
+  the converse inclusion is proved, and until then `φ_Λ` may be nonzero where the Core's is `0`
+  (ledger #704).
 * **The parameters.**  The isometry `r` is a signed permutation `R` of the axes, so the mean over
   `r` is the uniform average over `SignedPerm (Fin 4)`, which has `384 = 2⁴ 4!` elements
   (`card_signedPerm`); the number `s` of the critical set of `V^r_Λ`
@@ -186,10 +192,15 @@ exactly one (`CubeTestParams.boxBackground`).  It is Borel as soon as the critic
 form a closed set (`CubeTestParams.measurable_boxBackground_of_isClosed`), which holds for the
 Core's `s = c₉ M^{-10}` by the analyticity of the least action near the fields with regular data
 (`lem:data-action`(i)) and is owed (`exists_isFreeDataConstants_isCriticalClosedConstants`,
-ledger #669).  That theorem is stated for the parameters `K.cubeTestParams` of `prop:free-data` and
-a region `(Z, Λ)` with `IsFreeDataRegion`; two links to the box are still missing (a follow-up):
-that `(XZ, Λ_X)` is such a region, from `IsSmallOld` and `InShortBox`, and that `𝔫.cubeTest` is
-`K.cubeTestParams`.  `CubeTestParams.IsBoxMinimiserMeasurable` asks for the measurability of
+ledger #669).  At the box of a small and old component the hypotheses hold for every `r`:
+`IsSmallOld.isBoxMeanMeasurable` (`Core/TreatedBoxRegion.lean`) derives `IsBoxMeanMeasurable`, and
+so this structure (`IsBoxMeanMeasurable.isBoxWeightMeasurable`), from `IsSmallOld` (which gives
+`1 ≤ n`), `XZ` shorter than the torus (`Cubes.InShortBox`), numbers `𝔫` in a
+`HistoryTests.MinimiserSetting` (which makes `𝔫.cubeTest` the `K.cubeTestParams` of
+`prop:free-data` and carries the hypotheses of the sorried
+`CubeTestParams.isFreeMinimiserContinuous` on `XZ`), the constant `c₉` of
+`IsCriticalClosedConstants` and `0 ≤ s ≤ c₉ M^{-10}`.
+`CubeTestParams.IsBoxMinimiserMeasurable` asks for the measurability of
 `U^r_0 = U_{n,X}(V^r_Λ)`, which does not give that of `V^r_Λ`. -/
 structure IsBoxWeightMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop extends
     𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) where
@@ -202,9 +213,12 @@ continuous where it is defined, and the background `V^r_Λ` is a Borel function 
 every `r`.  It holds if the critical `s`-small fields form a closed set
 (`IsBoxMeanMeasurable.of_isClosed`), which is owed for the Core's `s`
 (`exists_isFreeDataConstants_isCriticalClosedConstants`, from `lem:data-action`(i); ledger #669).
-To apply the owed theorem at the box, two links are still missing (a follow-up): that `(XZ, Λ_X)`
-is a region with `IsFreeDataRegion`, from `IsSmallOld` and `InShortBox`, and that `𝔫.cubeTest` is
-the `K.cubeTestParams` of `prop:free-data`. -/
+At the box of a small and old component it is `IsSmallOld.isBoxMeanMeasurable`
+(`Core/TreatedBoxRegion.lean`), from `IsSmallOld` (which gives `1 ≤ n`), `XZ` shorter than the
+torus (`Cubes.InShortBox`), numbers `𝔫` in a `HistoryTests.MinimiserSetting` (which makes
+`𝔫.cubeTest` the `K.cubeTestParams` of `prop:free-data` and carries the hypotheses of the sorried
+`CubeTestParams.isFreeMinimiserContinuous` on `XZ`), the constant `c₉` of
+`IsCriticalClosedConstants` and `0 ≤ s ≤ c₉ M^{-10}`. -/
 structure IsBoxMeanMeasurable (s : ℝ) : Prop extends
     𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) where
   /-- `V^r_Λ` is a Borel function of the field, for every isometry `r`. -/

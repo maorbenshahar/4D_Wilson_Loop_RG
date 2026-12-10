@@ -82,7 +82,8 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
   `thm:minimiser` and every block size `M_c` of the minimal sequences with `R₂ M₁ ≤ M_c ≤ M₂`
   (the Core fixes both as functions of `L` and `G`).
 * **The group.**  `CubeTestParams.measurable_freeMinimiser` does not assume the group connected;
-  the sorried statements keep the Core's compact connected group (`sec:group`).
+  the sorried statements, and the statements derived from them (`free_data`), keep the Core's
+  compact connected group (`sec:group`).
 
 ## References
 
@@ -524,19 +525,6 @@ structure MinimiserConstants.IsFreeDataConstants {r : ℝ} {L : ℕ} (K : Minimi
     (K.cubeTestParams hr hG C eMc heMc).FreeDataProperty 𝔱 n hn Z Λ V Ve ε
       (c₉ * (C.M : ℝ)⁻¹ ^ 10) B₈
 
-/-- **`prop:free-data`** (Core, the minimiser with free data): for every system of numbers `K` of
-`thm:minimiser` at which its conclusion holds, and every block size `M_c = L^{eMc}` of the minimal
-sequences with `R₂ M₁ ≤ M_c`, there are numbers `c₉ > 0` and `B₈ ≥ 1` of the proposition
-(`MinimiserConstants.IsFreeDataConstants`).
-
-The Core's numbers `c₉`, `B₈` depend on `L` and `G` only; here they may depend on `K` and `M_c`,
-which the Core fixes as functions of `L` and `G`. -/
-theorem free_data {r : ℝ} (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L)
-    (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ c₉ B₈ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ := by
-  sorry
-
 /-- **The critical small fields form a closed set at the smallness `c₉ M^{-10}`** (implicit in
 the Core): for every system of grids with the scale factor `L` and `M_c ≤ M₂`, every order
 `1 ≤ n ≤ k` and every pair of regions `Z ⊃ Λ` of `prop:free-data` (`CubeSystem.IsFreeDataRegion`),
@@ -572,10 +560,9 @@ only more smallness of it; for large `s` the closedness need not hold
 (`MinimiserConstants.IsCriticalClosedConstants`).
 
 This closedness makes the background `V^r_Λ` of the box Borel
-(`CubeTestParams.measurable_boxBackground_of_isClosed`, ledger #669).  To apply it at the box
-`Λ_X` two links are still missing (a follow-up): that `(XZ, Λ_X)` is a region with
-`IsFreeDataRegion`, from `IsSmallOld` and `InShortBox`, and that the parameters `𝔫.cubeTest` of the
-box are `K.cubeTestParams`. -/
+(`CubeTestParams.measurable_boxBackground_of_isClosed`, ledger #669); at the box `Λ_X` of a small
+and old component, a region with `IsFreeDataRegion`, this is `Label.IsSmallOld.isBoxMeanMeasurable`
+(`Core/TreatedBoxRegion.lean`). -/
 theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
@@ -583,6 +570,22 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} (hGc : Is
     ∃ c₉ B₈ : ℝ,
       K.IsFreeDataConstants hr hG eMc c₉ B₈ ∧ K.IsCriticalClosedConstants hr hG eMc c₉ := by
   sorry
+
+/-- **`prop:free-data`** (Core, the minimiser with free data): for every system of numbers `K` of
+`thm:minimiser` at which its conclusion holds, and every block size `M_c = L^{eMc}` of the minimal
+sequences with `R₂ M₁ ≤ M_c`, there are numbers `c₉ > 0` and `B₈ ≥ 1` of the proposition
+(`MinimiserConstants.IsFreeDataConstants`).
+
+The Core's numbers `c₉`, `B₈` depend on `L` and `G` only; here they may depend on `K` and `M_c`,
+which the Core fixes as functions of `L` and `G`.  It follows from the stronger
+`exists_isFreeDataConstants_isCriticalClosedConstants`. -/
+theorem free_data {r : ℝ} (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
+    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L)
+    (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
+    ∃ c₉ B₈ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ :=
+  let ⟨c₉, B₈, h, _⟩ :=
+    exists_isFreeDataConstants_isCriticalClosedConstants hGc hconn hr hG K hK eMc hMc
+  ⟨c₉, B₈, h⟩
 
 end WilsonLoop
 

@@ -174,8 +174,8 @@ def boxActionWeight (X : Finset (C.pi n ℓ.ord_le).Idx) (p : Site C.size × Fin
 variable {ℓ} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
 /-- The unit `M R_n L^n` of `ζ_X` (the length `M R_n a_n` in units of `a₀`) is positive. -/
-theorem boxActionWeight_unit_pos (hR : 0 < C.R n) : (0 : ℝ) < (C.M * C.R n * C.L ^ n : ℕ) :=
-  Nat.cast_pos.2 (Nat.mul_pos (Nat.mul_pos (pow_pos C.L_pos _) hR) (pow_pos C.L_pos _))
+theorem boxActionWeight_unit_pos : (0 : ℝ) < (C.M * C.R n * C.L ^ n : ℕ) :=
+  Nat.cast_pos.2 (C.one_le_M_mul_R_mul_pow n)
 
 theorem boxActionWeight_mem_Icc (p : Site C.size × Fin 4 × Fin 4) :
     ℓ.boxActionWeight X p ∈ Set.Icc (0 : ℝ) 1 :=
@@ -183,22 +183,22 @@ theorem boxActionWeight_mem_Icc (p : Site C.size × Fin 4 × Fin 4) :
 
 /-- **`ζ_X` vanishes at the plaquettes with a corner within `3/2 M R_n a_n` of a site off `X`**, in
 particular at the plaquettes not in `X`. -/
-theorem boxActionWeight_eq_zero_of_dinf_le (hR : 0 < C.R n) {p : Site C.size × Fin 4 × Fin 4}
+theorem boxActionWeight_eq_zero_of_dinf_le {p : Site C.size × Fin 4 × Fin 4}
     {c y : Site C.size} (hc : c ∈ plaqCorners p.1 p.2.1 p.2.2)
     (hy : y ∉ (C.pi n ℓ.ord_le).unionSites X)
     (h : (dinf c y : ℝ) ≤ 3 / 2 * (C.M * C.R n * C.L ^ n : ℕ)) :
     ℓ.boxActionWeight X p = 0 :=
   plaqCutoff_eq_zero_of_dinf_le (fun _ ↦ boxWeightStep_eq_zero_of_le)
-    (boxActionWeight_unit_pos hR) hc hy h
+    boxActionWeight_unit_pos hc hy h
 
 /-- **`ζ_X` is one at the plaquettes whose corners are at least `5/2 M R_n a_n` from the sites off
 `X`.** -/
-theorem boxActionWeight_eq_one_of_forall_le (hR : 0 < C.R n) {p : Site C.size × Fin 4 × Fin 4}
+theorem boxActionWeight_eq_one_of_forall_le {p : Site C.size × Fin 4 × Fin 4}
     (h : ∀ c ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∉ (C.pi n ℓ.ord_le).unionSites X,
       5 / 2 * (C.M * C.R n * C.L ^ n : ℕ) ≤ (dinf c y : ℝ)) :
     ℓ.boxActionWeight X p = 1 :=
   plaqCutoff_eq_one_of_forall_le (fun _ ↦ boxWeightStep_eq_one_of_le)
-    (boxActionWeight_unit_pos hR) h
+    boxActionWeight_unit_pos h
 
 end Label
 
