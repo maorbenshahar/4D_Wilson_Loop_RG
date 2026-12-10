@@ -17,25 +17,25 @@ This file builds the layer of one region `Λ`.
 
 * **The choice of a region.**  The label of a step, hence every object of the change of variables,
   reads the failing bonds of a choice only through `Λ_{n+1}` (`Label.step_setFail` and the
-  congruences `HistoryTests.stepChange_setFail`, ...).  `Label.StepChoice.toRegion σ R Λ` is a
-  choice with the region `Ω_{n+1}` of `σ`, the set `𝖱 = R ∩ Ω^{∼-1}_{n+1}` (which is `R` for
+  congruences `HistoryTests.stepChange_setFail`, ...).  `Label.StepChoice.ofCascade Ω R Λ` is the
+  choice with the region `Ω_{n+1} = Ω`, the set `𝖱 = R ∩ Ω^{∼-1}_{n+1}` (which is `R` for
   `R ⊆ Ω^{∼-1}_{n+1}`), and failing bonds whose region is `Λ` whenever some are
-  (`Label.StepChoice.newΛ_toRegion`); it is a function of `(Ω_{n+1}, 𝖱, Λ)`
-  (`StepChoice.toRegion_setFail`, `StepChoice.toRegion_setR`), and the label of its step is that of
-  every choice with the region `Ω_{n+1}`, the set `𝖱` and `Λ_{n+1} = Λ` (`Label.step_toRegion`), so
-  that "the `Ψ_{n+1}` of `Λ`" is the change of variables of the step of `σ.toRegion R Λ`.
+  (`Label.StepChoice.newΛ_ofCascade`); it is a function of `(Ω_{n+1}, 𝖱, Λ)`, and the label of its
+  step is that of every choice with the region `Ω`, the set `𝖱` and `Λ_{n+1} = Λ`
+  (`Label.step_ofCascade`), so that "the `Ψ_{n+1}` of `Λ`" is the change of variables of the step
+  of `ofCascade Ω R Λ`.
 * **The integral of a region.**  `HistoryTests.BoundaryChangeStep.regionChangeIntegral` is the
   right side of `eq:boundary-change-identity` with the factor `𝟏_Λ(A')`, and
   `BoundaryChangeConstants.Holds.integral_regionIndicator_smul_eq` is
   `eq:boundary-change-identity` at `𝟏_Λ F`, with `𝟏_Λ` moved to `A'`.
 
-The next step (the terms of the step summed over `Λ`) takes these at the choice
-`σ.toRegion R Λ` for every `Λ` and shows that the term of `Λ` does not depend on the choice.
+The next step (the terms of the step summed over `Λ`, `Core/StepTermSum.lean`) takes these at
+the choice `ofCascade Ω R Λ` for every `Λ`.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.StepChoice.setFail`: a choice with other failing bonds.
-* `CoreLean.WilsonLoop.Label.StepChoice.toRegion`: a choice with the region of `σ`, the set
+* `CoreLean.WilsonLoop.Label.StepChoice.ofCascade`: the choice with the region `Ω_{n+1}`, the set
   `𝖱 = R ∩ Ω^{∼-1}_{n+1}` and the region `Λ_{n+1} = Λ`.
 * `CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.regionChangeIntegral`: the term of
   `eq:step-operation` before the split into inner and outer variables.
@@ -47,10 +47,11 @@ The next step (the terms of the step summed over `Λ`) takes these at the choice
   and `𝟏_Λ ≡ 0` for a `Λ` which no failing bonds give.
 * `CoreLean.WilsonLoop.Label.step_congr`: the label of a step is determined by `Ω_{n+1}`,
   `Λ_{n+1}` and `S_{n+1}`; `Label.step_setFail`: it reads the failing bonds only through
-  `Λ_{n+1}`; `Label.step_toRegion`.
-* `CoreLean.WilsonLoop.Label.StepChoice.newΛ_toRegion`,
-  `StepChoice.newΛ_toRegion_of_regionIndicator_ne_zero`: `Λ_{n+1}` of `σ.toRegion R Λ` is `Λ`
-  where `𝟏_Λ ≢ 0`.
+  `Λ_{n+1}`; `Label.step_ofCascade`.
+* `CoreLean.WilsonLoop.Label.StepChoice.newΛ_ofCascade`,
+  `StepChoice.newΛ_ofCascade_of_regionIndicator_ne_zero`: `Λ_{n+1}` of `ofCascade Ω R Λ` is `Λ`
+  where `𝟏_Λ ≢ 0`; `StepChoice.newΛ_ofCascade_self`: it is `Λ_{n+1}` of a choice `σ` at the region,
+  the set `𝖱` and `Λ_{n+1}` of `σ`.
 * `CoreLean.WilsonLoop.HistoryTests.stepMinimiser_eq_of_region_eq`,
   `HistoryTests.stepBoundaryChangeField_setFail`, `HistoryTests.stepLocalisedField_setFail`,
   `HistoryTests.stepChange_setFail`, `HistoryTests.stepPreDomain_setFail`: the objects of the
@@ -134,34 +135,21 @@ namespace StepChoice
 
 variable (σ : ℓ.StepChoice hk) (F : Finset (Fin 4 × Site (C.cellNum ord)))
 
-/-- Two choices with the same sets `𝖯`, `𝖰`, `𝖱` and the same failing bonds are equal. -/
-@[ext]
-theorem ext {σ τ : ℓ.StepChoice hk} (hP : σ.P = τ.P) (hQ : σ.Q = τ.Q) (hR : σ.R = τ.R)
-    (hfail : σ.fail = τ.fail) : σ = τ := by
-  cases σ
-  cases τ
-  congr
-
 /-- **A choice of a step with other failing bonds**: the set `F` in the place of the failing
 bonds of `σ`.  The region `Ω_{n+1}`, the set `𝖱` and `S_{n+1}` are those of `σ` (by `rfl`), and
 the region `Λ_{n+1}` is the cascade read with `F` (`newΛ_setFail`). -/
 def setFail : ℓ.StepChoice hk :=
   { σ with fail := F }
 
-@[simp] theorem setFail_P : (σ.setFail F).P = σ.P := rfl
-
-@[simp] theorem setFail_Q : (σ.setFail F).Q = σ.Q := rfl
+@[simp] theorem region_setFail : (σ.setFail F).region = σ.region := rfl
 
 @[simp] theorem setFail_R : (σ.setFail F).R = σ.R := rfl
 
 @[simp] theorem setFail_fail : (σ.setFail F).fail = F := rfl
 
-@[simp] theorem region_setFail : (σ.setFail F).region = σ.region := rfl
-
 @[simp] theorem newS_setFail : (σ.setFail F).newS = σ.newS := rfl
 
-theorem newΛ_setFail :
-    (σ.setFail F).newΛ = C.cascadeRegion hk (ℓ.newΩ hk σ.P σ.Q) σ.R F :=
+theorem newΛ_setFail : (σ.setFail F).newΛ = C.cascadeRegion hk σ.region σ.R F :=
   rfl
 
 theorem setR_setFail (R : Finset (C.s (ord + 1) hk).Idx) :
@@ -174,10 +162,10 @@ theorem setR_setFail (R : Finset (C.s (ord + 1) hk).Idx) :
     (σ.setFail F).setFail F' = σ.setFail F' :=
   rfl
 
-/-- A choice with the sets `𝖯`, `𝖰`, `𝖱` of `σ` is `σ` with its failing bonds. -/
-theorem eq_setFail {τ : ℓ.StepChoice hk} (hP : τ.P = σ.P) (hQ : τ.Q = σ.Q) (hR : τ.R = σ.R) :
+/-- A choice with the region and the set `𝖱` of `σ` is `σ` with its failing bonds. -/
+theorem eq_setFail {τ : ℓ.StepChoice hk} (hΩ : τ.region = σ.region) (hR : τ.R = σ.R) :
     τ = σ.setFail τ.fail :=
-  ext hP hQ hR rfl
+  StepChoice.ext hΩ hR rfl
 
 end StepChoice
 
@@ -188,8 +176,7 @@ label. -/
 theorem step_congr {σ τ : ℓ.StepChoice hk} (hLR : 27 < 8 * C.L * C.R (ord + 1))
     (hΩ : σ.region = τ.region) (hΛ : σ.newΛ = τ.newΛ) (hS : σ.newS = τ.newS) :
     ℓ.step σ hLR = ℓ.step τ hLR := by
-  have hΩ' : ℓ.newΩ hk σ.P σ.Q = ℓ.newΩ hk τ.P τ.Q := congrArg Subtype.val hΩ
-  apply Label.ext <;> simp only [step, hΩ', hΛ, hS]
+  apply Label.ext <;> simp only [step, hΩ, hΛ, hS]
 
 /-- **The label of a step reads the failing bonds only through `Λ_{n+1}`** (`step_congr`): two
 choices which differ in their failing bonds and give the same region `Λ_{n+1}` form the same
@@ -201,98 +188,74 @@ theorem step_setFail {σ : ℓ.StepChoice hk} {F : Finset (Fin 4 × Site (C.cell
 
 namespace StepChoice
 
-variable (σ : ℓ.StepChoice hk) (R : Finset (C.s (ord + 1) hk).Idx)
+variable (Ω : ℓ.newRegions hk) (R : Finset (C.s (ord + 1) hk).Idx)
   (Λ : Finset (C.r (ord + 1) hk).Idx)
 
-/-- **A choice of a step with the set `𝖱` and the region `Λ_{n+1} = Λ`** (Core,
-`def:step-operation`: "fix `Ω_{n+1}` and `𝖱`, ... and a union `Λ_{n+1}` of cubes of `𝗋_{n+1}`"):
-the choice `σ.setR R` with failing bonds chosen (`Classical.epsilon`) among those whose cascade
-gives `Λ`.  Its region `Ω_{n+1}` is that of `σ` and its set `𝖱` is `R ∩ Ω^{∼-1}_{n+1}` (by `rfl`;
-`toRegion_R_of_subset`); it reads `σ` only through `Ω_{n+1}` (`toRegion_setFail`,
-`toRegion_setR`); its region `Λ_{n+1}` is `Λ` wherever `𝟏_Λ ≢ 0`
-(`newΛ_toRegion_of_regionIndicator_ne_zero`), and its label is that of every choice with the
-region `Ω_{n+1}`, the set `𝖱` and `Λ_{n+1} = Λ` (`Label.step_toRegion`). -/
-def toRegion : ℓ.StepChoice hk :=
-  (σ.setR R).setFail
-    (Classical.epsilon fun F ↦ C.cascadeRegion hk (ℓ.newΩ hk σ.P σ.Q) (σ.setR R).R F = Λ)
+/-- **The choice of the term `(Ω_{n+1}, 𝖱, Λ_{n+1})` of a step** (Core, `def:step-operation`: "fix
+`Ω_{n+1}` and `𝖱`, ... and a union `Λ_{n+1}` of cubes of `𝗋_{n+1}`"): the choice with the region
+`Ω`, the set `𝖱 = R ∩ Ω^{∼-1}` (which is `R` for `R ⊆ Ω^{∼-1}`, `ofCascade_R_of_subset`) and
+failing bonds chosen (`Classical.epsilon`) among those whose cascade gives `Λ`.  Its region
+`Λ_{n+1}` is `Λ` wherever `𝟏_Λ ≢ 0` (`newΛ_ofCascade_of_regionIndicator_ne_zero`), and its label is
+that of every choice with the region `Ω`, the set `𝖱` and `Λ_{n+1} = Λ` (`Label.step_ofCascade`),
+so that "the `Ψ_{n+1}` of `Λ`" is the change of variables of the step of `ofCascade Ω R Λ`. -/
+def ofCascade : ℓ.StepChoice hk :=
+  ⟨Ω, R ∩ C.innerCubes hk Ω, inter_subset_right,
+    Classical.epsilon fun F ↦ C.cascadeRegion hk Ω (R ∩ C.innerCubes hk Ω) F = Λ⟩
 
-@[simp] theorem region_toRegion : (σ.toRegion R Λ).region = σ.region := rfl
+/- The projection lemmas are written by hand: those of `@[simps]` are `@[backward_defeq]` in this
+toolchain, so that `dsimp` does not use them, and the region of `ofCascade` has to be rewritten
+by `dsimp` in the types which depend on it. -/
+@[simp] theorem ofCascade_region : (ofCascade Ω R Λ).region = Ω := rfl
 
-@[simp] theorem toRegion_P : (σ.toRegion R Λ).P = σ.P := rfl
+@[simp] theorem ofCascade_R : (ofCascade Ω R Λ).R = R ∩ C.innerCubes hk Ω := rfl
 
-@[simp] theorem toRegion_Q : (σ.toRegion R Λ).Q = σ.Q := rfl
+variable {Ω R Λ}
 
-@[simp] theorem toRegion_R : (σ.toRegion R Λ).R = (σ.setR R).R := rfl
+/-- For a set `R` of cubes of `Ω^{∼-1}_{n+1}` the set `𝖱` of `ofCascade Ω R Λ` is `R`. -/
+theorem ofCascade_R_of_subset (hR : R ⊆ C.innerCubes hk Ω) : (ofCascade Ω R Λ).R = R :=
+  inter_eq_left.2 hR
 
-@[simp] theorem newS_toRegion : (σ.toRegion R Λ).newS = (σ.setR R).newS := rfl
-
-/-- `σ.toRegion R Λ` does not read the failing bonds of `σ`. -/
-@[simp] theorem toRegion_setFail (F : Finset (Fin 4 × Site (C.cellNum ord))) :
-    (σ.setFail F).toRegion R Λ = σ.toRegion R Λ :=
-  rfl
-
-/-- `σ.toRegion R Λ` does not read the set `𝖱` of `σ`. -/
-@[simp] theorem toRegion_setR (R' : Finset (C.s (ord + 1) hk).Idx) :
-    (σ.setR R').toRegion R Λ = σ.toRegion R Λ :=
-  rfl
-
-/-- `σ.toRegion R Λ` is a choice with the sets of `σ.setR R`. -/
-theorem toRegion_eq_setFail : σ.toRegion R Λ = (σ.setR R).setFail (σ.toRegion R Λ).fail :=
-  rfl
-
-variable {σ R Λ}
-
-/-- For a set `R` of cubes of `Ω^{∼-1}_{n+1}` the set `𝖱` of `σ.toRegion R Λ` is `R`. -/
-theorem toRegion_R_of_subset
-    (hR : R ⊆ ℓ.stepInnerCubes σ) :
-    (σ.toRegion R Λ).R = R :=
-  σ.setR_R hR
-
-/-- **`Λ_{n+1}` of `σ.toRegion R Λ` is `Λ`** when some failing bonds give `Λ`. -/
-theorem newΛ_toRegion (h : ∃ F, C.cascadeRegion hk (ℓ.newΩ hk σ.P σ.Q) (σ.setR R).R F = Λ) :
-    (σ.toRegion R Λ).newΛ = Λ :=
+/-- **`Λ_{n+1}` of `ofCascade Ω R Λ` is `Λ`** when some failing bonds give `Λ`. -/
+theorem newΛ_ofCascade (h : ∃ F, C.cascadeRegion hk Ω (R ∩ C.innerCubes hk Ω) F = Λ) :
+    (ofCascade Ω R Λ).newΛ = Λ :=
   Classical.epsilon_spec h
 
-/-- **`Λ_{n+1}` of `σ.toRegion R Λ` is `Λ` wherever `𝟏_Λ ≠ 0`** (Core, `def:step-operation`): the
+/-- **`Λ_{n+1}` of `ofCascade Ω R Λ` is `Λ` wherever `𝟏_Λ ≠ 0`** (Core, `def:step-operation`): the
 term of `Λ` is changed by the map `Ψ_{n+1}` of `Λ`. -/
-theorem newΛ_toRegion_of_regionIndicator_ne_zero {t : ℝ≥0∞}
+theorem newΛ_ofCascade_of_regionIndicator_ne_zero {t : ℝ≥0∞}
     {a : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞}
-    (h : C.regionIndicator hk (ℓ.newΩ hk σ.P σ.Q) (σ.setR R).R t Λ a ≠ 0) :
-    (σ.toRegion R Λ).newΛ = Λ :=
-  newΛ_toRegion ⟨_, CubeSystem.regionIndicator_ne_zero_iff.1 h⟩
+    (h : C.regionIndicator hk Ω (R ∩ C.innerCubes hk Ω) t Λ a ≠ 0) :
+    (ofCascade Ω R Λ).newΛ = Λ :=
+  newΛ_ofCascade ⟨_, CubeSystem.regionIndicator_ne_zero_iff.1 h⟩
 
-/-- `newΛ_toRegion_of_regionIndicator_ne_zero` with the indicator at a set `R` of cubes of
+/-- `newΛ_ofCascade_of_regionIndicator_ne_zero` with the indicator at a set `R` of cubes of
 `Ω^{∼-1}_{n+1}`, the form in which a term of `eq:step-identity` carries it. -/
-theorem newΛ_toRegion_of_subset_of_regionIndicator_ne_zero
-    (hR : R ⊆ ℓ.stepInnerCubes σ)
+theorem newΛ_ofCascade_of_subset_of_regionIndicator_ne_zero (hR : R ⊆ C.innerCubes hk Ω)
     {t : ℝ≥0∞} {a : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞}
-    (h : C.regionIndicator hk (ℓ.newΩ hk σ.P σ.Q) R t Λ a ≠ 0) :
-    (σ.toRegion R Λ).newΛ = Λ :=
-  newΛ_toRegion_of_regionIndicator_ne_zero (by rwa [σ.setR_R hR])
+    (h : C.regionIndicator hk Ω R t Λ a ≠ 0) :
+    (ofCascade Ω R Λ).newΛ = Λ :=
+  newΛ_ofCascade_of_regionIndicator_ne_zero (by rwa [inter_eq_left.2 hR])
+
+/-- **`Λ_{n+1}` of the choice `ofCascade` of the region, a set `R` with `𝖱 = R ∩ Ω^{∼-1}_{n+1}` and
+`Λ_{n+1}` of a choice `σ` is `Λ_{n+1}` of `σ`**: the failing bonds of `σ` give it. -/
+theorem newΛ_ofCascade_self {σ : ℓ.StepChoice hk} (hR : σ.R = R ∩ C.innerCubes hk σ.region) :
+    (ofCascade σ.region R σ.newΛ).newΛ = σ.newΛ :=
+  newΛ_ofCascade ⟨σ.fail, by rw [← hR]; rfl⟩
 
 end StepChoice
 
-/-- **The label of the step of `σ.toRegion R Λ` is that of every choice with the region `Ω_{n+1}`
-of `σ`, the set `𝖱` of `σ.setR R` and `Λ_{n+1} = Λ`** (Core, `def:step-operation`): the label,
-hence the change of variables `Ψ_{n+1}` of `def:boundary-field`(iv), is determined by
-`(Ω_{n+1}, 𝖱, Λ)`. -/
-theorem step_toRegion {σ τ : ℓ.StepChoice hk} {R : Finset (C.s (ord + 1) hk).Idx}
-    (hLR : 27 < 8 * C.L * C.R (ord + 1)) (hΩ : τ.region = σ.region)
-    (hR : τ.R = (σ.setR R).R) : ℓ.step (σ.toRegion R τ.newΛ) hLR = ℓ.step τ hLR := by
-  have hΩ' : ℓ.newΩ hk τ.P τ.Q = ℓ.newΩ hk σ.P σ.Q := congrArg Subtype.val hΩ
-  refine step_congr hLR hΩ.symm
-    (StepChoice.newΛ_toRegion ⟨τ.fail, by rw [← hR, ← hΩ']; rfl⟩) ?_
-  simp only [StepChoice.newS, StepChoice.toRegion_P, StepChoice.toRegion_Q,
-    StepChoice.toRegion_R, hR, hΩ']
-
-/-- `step_toRegion` for a set `R` of cubes of `Ω^{∼-1}_{n+1}`: every choice with the region of `σ`,
-the set `𝖱 = R` and `Λ_{n+1} = Λ` has the label of the step of `σ.toRegion R Λ`. -/
-theorem step_toRegion_of_subset {σ τ : ℓ.StepChoice hk} {R : Finset (C.s (ord + 1) hk).Idx}
-    (hLR : 27 < 8 * C.L * C.R (ord + 1))
-    (hR : R ⊆ ℓ.stepInnerCubes σ)
-    (hΩ : τ.region = σ.region) (hτR : τ.R = R) :
-    ℓ.step (σ.toRegion R τ.newΛ) hLR = ℓ.step τ hLR :=
-  step_toRegion hLR hΩ (hτR.trans (σ.setR_R hR).symm)
+/-- **The label of the step of `ofCascade Ω R Λ` is that of every choice with the region `Ω`, the
+set `𝖱 = R ∩ Ω^{∼-1}_{n+1}` and `Λ_{n+1} = Λ`** (Core, `def:step-operation`): the label, hence
+the change of variables `Ψ_{n+1}` of `def:boundary-field`(iv), is determined by
+`(Ω_{n+1}, 𝖱, Λ_{n+1})`. -/
+theorem step_ofCascade {τ : ℓ.StepChoice hk} {Ω : ℓ.newRegions hk}
+    {R : Finset (C.s (ord + 1) hk).Idx} {Λ : Finset (C.r (ord + 1) hk).Idx}
+    (hLR : 27 < 8 * C.L * C.R (ord + 1)) (hΩ : τ.region = Ω)
+    (hR : τ.R = R ∩ C.innerCubes hk Ω) (hΛ : τ.newΛ = Λ) :
+    ℓ.step (StepChoice.ofCascade Ω R Λ) hLR = ℓ.step τ hLR := by
+  subst hΩ hΛ
+  refine step_congr hLR rfl (StepChoice.newΛ_ofCascade_self hR) ?_
+  simp only [StepChoice.newS, StepChoice.ofCascade_region, StepChoice.ofCascade_R, hR]
 
 end Label
 
@@ -368,17 +331,17 @@ with `𝟏_Λ`, the characteristic functions of the fluctuation and `χ'^{loc}_n
 at `Ψ_{n+1}(A')`: the right side of `eq:boundary-change-identity` (`changeIntegral`) with the
 factor `𝟏_Λ(A')`.
 
-At the step of `σ.toRegion R Λ` (`Label.StepChoice.toRegion`), with `X = Ω^{∼-1}_{n+1} \ 𝖱` and the
-other factors of a term of `eq:step-identity` in `F`, it is the term of `(Ω_{n+1}, 𝖱, Λ)` in the
-form which the proof of `lem:step-term` reaches after "The change of variables".  It is not yet
-`eq:step-operation` itself, and it claims nothing about the following, which come later: the
+At the step of `ofCascade Ω R Λ` (`Label.StepChoice.ofCascade`), with `X = Ω^{∼-1}_{n+1} \ 𝖱` and
+the other factors of a term of `eq:step-identity` in `F`, it is the term of `(Ω_{n+1}, 𝖱, Λ)` in
+the form which the proof of `lem:step-term` reaches after "The change of variables".  It is not
+yet `eq:step-operation` itself, and it claims nothing about the following, which come later: the
 split of `χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱)` into the factors of the cubes in and outside `Λ`; the
 Gaussian weight of the outer field (the integrand keeps `e^{-g⁻² 𝐆}` and the Jacobian ratio of
 `thm:step-identity` in `F`); `𝟏_reg`; and the split of `z^{(n)}` into `z^{(n)}_in z^{(n)}_out`. -/
 def regionChangeIntegral (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
     (Λ : Finset (C.r (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) : E :=
   ∫ A' in S.preDomain, |(fderiv ℝ S.change A').det| •
-      (C.regionIndicator S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R t' Λ
+      (C.regionIndicator S.hk S.σ.region R t' Λ
           (fluctMagnitude S.g (S.fluct A')) *
         (fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct A')) X *
           fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct A')) R *
@@ -397,7 +360,7 @@ theorem regionChangeIntegral_zero (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 
 (`CubeSystem.regionIndicator_eq_zero_of_not_exists`). -/
 theorem regionChangeIntegral_eq_zero_of_not_exists {R : Finset (C.s (S.n + 1) S.hk).Idx}
     {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
-    (h : ¬∃ F, C.cascadeRegion S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R F = Λ) (t t' : ℝ≥0∞)
+    (h : ¬∃ F, C.cascadeRegion S.hk S.σ.region R F = Λ) (t t' : ℝ≥0∞)
     (X : Finset (C.s (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
     S.regionChangeIntegral t t' X R Λ F = 0 := by
   simp [regionChangeIntegral, CubeSystem.regionIndicator_eq_zero_of_not_exists h]
@@ -418,7 +381,7 @@ integral of the region `Λ`, for a threshold `t' ≤ ϑ_n` of the region (the Co
 theorem changeIntegral_regionIndicator_smul {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ S.n) (t : ℝ≥0∞)
     (X R : Finset (C.s (S.n + 1) S.hk).Idx) (Λ : Finset (C.r (S.n + 1) S.hk).Idx)
     (F : (S.unitBonds → LieSpace S.P.hG) → E) :
-    S.changeIntegral t X R (fun A ↦ C.regionIndicator S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R t' Λ
+    S.changeIntegral t X R (fun A ↦ C.regionIndicator S.hk S.σ.region R t' Λ
         (fluctMagnitude S.g (S.fluct A)) • F A) = S.regionChangeIntegral t t' X R Λ F := by
   refine setIntegral_congr_fun (h.isDiffeomorphOn S hS).isOpen.measurableSet fun A' hA' ↦ ?_
   beta_reduce
@@ -440,16 +403,16 @@ measurability of `F`. -/
 theorem integral_regionIndicator_smul_eq {t t' : ℝ≥0∞} (ht : t ≤ H.ϑ S.n) (ht' : t' ≤ H.ϑ S.n)
     {X R : Finset (C.s (S.n + 1) S.hk).Idx} (hX : X ⊆ S.innerCubes) (hR : R ⊆ S.innerCubes)
     (Λ : Finset (C.r (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E)
-    (hF : ∀ A, C.regionIndicator S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R t' Λ
+    (hF : ∀ A, C.regionIndicator S.hk S.σ.region R t' Λ
         (fluctMagnitude S.g (S.fluct A)) • F A ≠ 0 →
       A ∈ fluctDomain S.P.hG S.g (H.stepRadius O S.n))
     (V' : (S.unitBonds → LieSpace S.P.hG) → GField G (C.cellNum S.n))
-    (hV' : ∀ A, C.regionIndicator S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R t' Λ
+    (hV' : ∀ A, C.regionIndicator S.hk S.σ.region R t' Λ
         (fluctMagnitude S.g (S.fluct A)) • F A ≠ 0 → S.IsStepField (S.fluct A) (V' A)) :
     ∫ A, (fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct A)) X *
         fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct A)) R *
         H.deviationTestProduct S.n S.hk S.σ.newS (V' A)) •
-        (C.regionIndicator S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R t' Λ
+        (C.regionIndicator S.hk S.σ.region R t' Λ
           (fluctMagnitude S.g (S.fluct A)) • F A) =
       S.regionChangeIntegral t t' X R Λ F :=
   (h.integral_eq hS ht hX hR _ hF V' hV').trans

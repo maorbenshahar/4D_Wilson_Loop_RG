@@ -289,10 +289,10 @@ The Core's argument: `Ω_{n+1}(𝖸)` contains every point of `𝖸` at the dist
 `𝖸ᶜ` (`subset_minimalDomain_of_distGE`, the depth estimate of the remark after
 `def:minimal-sequence`), so a point `x` of `Ω_{n+1}` outside it lies within `t_{n+1}` of a point
 `z ∉ 𝖸 = Λ_n \ Λ_{n+1}`.  If `z ∉ Λ_n`, `x` is at the distance `8 M R_{n+1} a_{n+1}` from `z`
-(`Label.distGE_newΩ_Z`); if `z ∈ Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}`, every point of `Ω_{n+1}ᶜ` is at the
-distance `2 M R_{n+1} a_{n+1}` from `z`.  Both exceed `t_{n+1} + a_{n+1}`, since `M₁ ≤ M_c`,
-`M ≥ L² M_c` and `R_{n+1} ≥ 1` (`minimalDepth_add_pow_le`; the condition `hLR` is only that of
-`Label.step`). -/
+(`Label.distGE_Z_of_mem_newRegions`); if `z ∈ Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}`, every point of
+`Ω_{n+1}ᶜ` is at the distance `2 M R_{n+1} a_{n+1}` from `z`.  Both exceed `t_{n+1} + a_{n+1}`,
+since `M₁ ≤ M_c`, `M ≥ L² M_c` and `R_{n+1} ≥ 1` (`minimalDepth_add_pow_le`; the condition `hLR` is
+only that of `Label.step`). -/
 theorem distGE_step_Ω_sdiff_boundarySeq {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} :
     DistGE (C.L ^ (n + 1))
@@ -322,17 +322,17 @@ theorem distGE_step_Ω_sdiff_boundarySeq {ℓ₀ : Label C n} {hk : n < C.k}
   rcases hz with hzΛ | hzΛ
   · -- `z ∈ Z_n`, at the distance `8 M R_{n+1} a_{n+1}` from `Ω_{n+1}`
     rw [step_Λ_of_ne _ _ (by omega)] at hzΛ
-    have h := ℓ₀.distGE_newΩ_Z hk x hxΩ z (mem_compl.2 hzΛ)
+    have h := ℓ₀.distGE_Z_of_mem_newRegions σ.region.2 x hxΩ z (mem_compl.2 hzΛ)
     have hs : 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 8 * (C.r (n + 1) hk).side := by
       rw [C.r_side (j := n + 1) hk]; ring
     rw [hs, Blocks.dinf_comm] at h
     omega
   · -- `z ∈ Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}`, at the distance `2 M R_{n+1} a_{n+1}` from `Ω_{n+1}ᶜ`
     rw [step_Λ_succ] at hzΛ
-    have hz2 : z ∈ (C.r (n + 1) hk).unionSites (Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) :=
-      CubeGrid.unionSites_mono (σ.newΛ_subset_Λ0.trans (ℓ₀.Λ0_subset_shrink_two hk)) hzΛ
+    have hz2 : z ∈ (C.r (n + 1) hk).unionSites (Cubes.shrink 2 ↑σ.region) :=
+      CubeGrid.unionSites_mono σ.newΛ_subset_shrink_two hzΛ
     have h := (C.r (n + 1) hk).distGE_unionSites (r := 2)
-      (X := Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) (Y := (ℓ₀.newΩ hk σ.P σ.Q)ᶜ)
+      (X := Cubes.shrink 2 ↑σ.region) (Y := (↑σ.region)ᶜ)
       (fun c hc c' hc' hn ↦ mem_compl.1 hc' (Cubes.mem_shrink.1 hc c' hn)) z hz2 y
       (by rw [CubeGrid.unionSites_compl]; exact hy)
     have := Blocks.dinf_triangle z x y
@@ -367,8 +367,9 @@ omit [CompactSpace G.carrier] in
 /-- **The bonds across the boundary of `Ω_{n+1}` lie in `𝖸`** (Core, `def:step-regions`, as in the
 proof of `lem:boundary-covariance`(i)): for a label formed by a step, a site of `Ω_{n+1}` and a site
 outside it at the `ℓ^∞`-distance at most `L^{n+1}` both lie in `𝖸 = Λ_n \ Λ_{n+1}`.  The new
-domain `Ω_{n+1}` is at the distance `8 M R_{n+1} a_{n+1}` from `Z_n = Λ_nᶜ` (`distGE_newΩ_Z`), and
-`Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}` at the distance `2 M R_{n+1} a_{n+1}` from the complement of `Ω_{n+1}`. -/
+domain `Ω_{n+1}` is at the distance `8 M R_{n+1} a_{n+1}` from `Z_n = Λ_nᶜ`
+(`distGE_Z_of_mem_newRegions`), and `Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}` at the distance `2 M R_{n+1} a_{n+1}`
+from the complement of `Ω_{n+1}`. -/
 theorem mem_boundaryRegion_of_mem_step_Ω {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {x x' : Site C.size}
     (hx : x ∈ (ℓ₀.step σ hLR).Ω (n + 1)) (hx' : x' ∉ (ℓ₀.step σ hLR).Ω (n + 1))
@@ -383,7 +384,7 @@ theorem mem_boundaryRegion_of_mem_step_Ω {ℓ₀ : Label C n} {hk : n < C.k}
   have hΛ : ∀ z, Blocks.dinf x z ≤ C.L ^ (n + 1) → z ∈ (ℓ₀.step σ hLR).Λ n := fun z hz ↦ by
     rw [step_Λ_of_ne _ _ (by omega)]
     by_contra hzΛ
-    have h := ℓ₀.distGE_newΩ_Z hk x hx z (mem_compl.2 hzΛ)
+    have h := ℓ₀.distGE_Z_of_mem_newRegions σ.region.2 x hx z (mem_compl.2 hzΛ)
     have hs : 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 8 * (C.r (n + 1) hk).side := by
       rw [C.r_side (j := n + 1) hk]; ring
     omega
@@ -391,10 +392,10 @@ theorem mem_boundaryRegion_of_mem_step_Ω {ℓ₀ : Label C n} {hk : n < C.k}
   have hΛ' : ∀ z, Blocks.dinf z x' ≤ C.L ^ (n + 1) → z ∉ (ℓ₀.step σ hLR).Λ (n + 1) :=
     fun z hz hzΛ ↦ by
       rw [step_Λ_succ] at hzΛ
-      have hz2 : z ∈ (C.r (n + 1) hk).unionSites (Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) :=
-        CubeGrid.unionSites_mono (σ.newΛ_subset_Λ0.trans (ℓ₀.Λ0_subset_shrink_two hk)) hzΛ
+      have hz2 : z ∈ (C.r (n + 1) hk).unionSites (Cubes.shrink 2 ↑σ.region) :=
+        CubeGrid.unionSites_mono σ.newΛ_subset_shrink_two hzΛ
       have h := (C.r (n + 1) hk).distGE_unionSites (r := 2)
-        (X := Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) (Y := (ℓ₀.newΩ hk σ.P σ.Q)ᶜ)
+        (X := Cubes.shrink 2 ↑σ.region) (Y := (↑σ.region)ᶜ)
         (fun c hc c' hc' hn ↦ mem_compl.1 hc' (Cubes.mem_shrink.1 hc c' hn)) z hz2 x'
         (by rw [CubeGrid.unionSites_compl]; exact mem_compl.2 hx')
       omega

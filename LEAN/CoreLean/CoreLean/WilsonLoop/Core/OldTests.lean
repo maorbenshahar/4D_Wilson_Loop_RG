@@ -69,7 +69,7 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   (ii); `Holds.oldTestsNewRegular`: its first assertion as the hypothesis of (iii).
 * `OldTestsConstants.Holds.bondDeviation_cubeReferenceField_le`: (iii), first claim, under the
   regularity of the new data;
-  `Holds.bondDeviation_reference_le_of_mem_refine`: its case of the cubes in
+  `Holds.bondDeviation_reference_le_of_mem_innerCubes`: its case of the cubes in
   `Ω^{∼-1}_{n+1}`; `Holds.deviation_le_two_mul`: (iii), second claim, proved from the first.
 * `OldTestsConstants.Holds.of_δ₂_le`, `MinimiserConstants.IsOldTestsConstants.of_δ₂_le`: the
   lemma holds with every smaller rate `δ₂`.
@@ -316,7 +316,7 @@ structure OldTestsParams {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.St
     (hLR : 27 < 8 * C.L * C.R (n + 1)) {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
     (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ) : Prop where
   /-- `Ω^∼_{n+1} ⊆ W`. -/
-  enlarge_subset : (C.r (n + 1) hk).unionSites (enlarge (ℓ.newΩ hk σ.P σ.Q)) ⊆ W.sites
+  enlarge_subset : (C.r (n + 1) hk).unionSites (enlarge ↑σ.region) ⊆ W.sites
   /-- `ε_n ≤ ε̂`. -/
   ε_le : H.ε n ≤ ENNReal.ofReal ε
   /-- `ε̂ ≤ c₈`. -/
@@ -394,7 +394,7 @@ theorem OldTestsParams.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region =
     {W' : (ℓ.step σ' hLR).toDomainSeq.Support eM₁ heM₁ R₂} (hW : W.sites = W'.sites)
     (h : H.OldTestsParams O ℓ σ hLR W ε) : H.OldTestsParams O ℓ σ' hLR W' ε where
   enlarge_subset := by
-    rw [← hW, ← Label.StepChoice.coe_region σ', ← hσ]
+    rw [← hW, ← hσ]
     exact h.enlarge_subset
   ε_le := h.ε_le
   le_c₈ := h.le_c₈
@@ -502,21 +502,21 @@ structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ
   /-- (i): `f_□(V_n) ≤ ε_n` for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`. -/
   plaquetteTest_le : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
     (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
-    ∀ c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (enlarge (ℓ.newΩ hk σ.P σ.Q))),
+    ∀ c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (enlarge ↑σ.region)),
       H.cubeTest.plaquetteTest n hk.le c Vn ≤ H.ε n
   /-- (i): `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and `x ∈ B^1(y)`. -/
   transport_lt : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
     (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
     ∀ z : Site (C.cellNum n),
       (C.cells (n + 1) hk).centre (parent (C.cells n hk.le) (C.cells (n + 1) hk) z) ∈
-        (C.r (n + 1) hk).unionSites (enlarge (ℓ.newΩ hk σ.P σ.Q)) →
+        (C.r (n + 1) hk).unionSites (enlarge ↑σ.region) →
       (‖((H.𝔱.transport n hk Vn z : GLN) : Mat) - 1‖₊ : ℝ≥0∞) < H.ε n
   /-- (ii), first assertion: the data of the new sequence are regular with the constant `ε'` on
   `W`.  The tests of `def:step-regions`(iii) are not needed. -/
   isRegularData : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
     (heM₁ : eM₁ ≤ C.mT + C.k) (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
-    H.OldTestsNumbers O n → H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0 →
+    H.OldTestsNumbers O n → H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0 →
     H.OldTestsRegular O ℓ σ hLR Vn V W ε →
     IsRegularData H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W.sites
       (Data.afterStep H.cubeTest.hr n hk V Vn) (H.newDataConstant ε)
@@ -532,7 +532,7 @@ structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
     (heM₁ : eM₁ ≤ C.mT + C.k) (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
     H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn → H.OldTestsRegular O ℓ σ hLR Vn V W ε →
-    ∀ b ∈ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q)),
+    ∀ b ∈ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites σ.region),
       bondDeviation Vn (H.stepEvaluationField ℓ σ hLR W.sites V Vn) b ≤
         ENNReal.ofReal O.C₁₂ * H.ε n
   /-- (iii), first claim: `‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂` for
@@ -544,10 +544,10 @@ structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ
     (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n))
     (V : Data G C.toScales) (heM₁ : eM₁ ≤ C.mT + C.k)
     (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
-    H.OldTestsNumbers O n → H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0 →
+    H.OldTestsNumbers O n → H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0 →
     H.OldTestsNewRegular O ℓ σ hLR Vn V W ε →
     ∀ c : (C.s (n + 1) hk).Idx,
-      cubeSupport C (n + 1) hk c 4 ⊆ (C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q) →
+      cubeSupport C (n + 1) hk c 4 ⊆ (C.r (n + 1) hk).unionSites σ.region →
       ∀ b ∈ deviationBonds n hk c,
         bondDeviation (H.stepEvaluationField ℓ σ hLR W.sites V Vn)
             (H.cubeTest.cubeReferenceField H.𝔱 n hk c
@@ -636,7 +636,7 @@ theorem oldTestsNewRegular (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n < C
     {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
     (hnum : H.OldTestsNumbers O n)
-    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0)
+    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0)
     (hreg : H.OldTestsRegular O ℓ σ hLR Vn V W ε) : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε :=
   ⟨hreg.toOldTestsParams, h.isRegularData n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg⟩
 
@@ -646,7 +646,7 @@ theorem oldTestsNewRegular (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n < C
 theorem softChi_plaquetteTest_eq_one (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} (hn : n ≠ 0)
     {hk : n < C.k} {ℓ : Label C n} {σ : ℓ.StepChoice hk} {Vn : GField G (C.cellNum n)}
     (hnum : H.OldTestsNumbers O n) (hT : H.StepTestsPass ℓ σ Vn) {c : (C.s n hk.le).Idx}
-    (hc : c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (enlarge (ℓ.newΩ hk σ.P σ.Q)))) :
+    (hc : c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (enlarge ↑σ.region))) :
     softChi H.κs (H.cubeTest.test n hk.le c Vn / H.ε n) = 1 := by
   have hle := h.plaquetteTest_le n hk ℓ σ Vn hnum hT c hc
   rw [CubeTestParams.plaquetteTest_of_ne_zero _ hn] at hle
@@ -654,14 +654,14 @@ theorem softChi_plaquetteTest_eq_one (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} (
 
 /-- **`lem:old-tests`(iii), first claim, for the cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`**: their
 sets `□'^{∼4}` lie in `Ω_{n+1}` (`CubeSystem.cubeSupport_four_subset_unionSites`). -/
-theorem bondDeviation_reference_le_of_mem_refine (h : O.Holds H eM₁ R₂ B₃) {n : ℕ}
+theorem bondDeviation_reference_le_of_mem_innerCubes (h : O.Holds H eM₁ R₂ B₃) {n : ℕ}
     {hk : n < C.k} {ℓ : Label C n} {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
     {Vn : GField G (C.cellNum n)} {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
     (hnum : H.OldTestsNumbers O n)
-    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0)
+    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0)
     (hreg : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε) {c : (C.s (n + 1) hk).Idx}
-    (hc : c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)))
+    (hc : c ∈ C.innerCubes hk σ.region)
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ deviationBonds n hk c) :
     bondDeviation (H.stepEvaluationField ℓ σ hLR W.sites V Vn)
         (H.cubeTest.cubeReferenceField H.𝔱 n hk c (stepAverage C.toScales H.cubeTest.hr n hk Vn))
@@ -683,9 +683,9 @@ theorem deviation_le_two_mul (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n <
     {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
     (hnum : H.OldTestsNumbers O n)
-    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0)
+    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0)
     (hreg : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε) {c : (C.s (n + 1) hk).Idx}
-    (hc : c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q)))
+    (hc : c ∈ C.innerCubes hk σ.region)
     {a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞}
     (ha : ∀ b ∈ deviationBonds n hk c,
       bondDeviation Vn (H.stepEvaluationField ℓ σ hLR W.sites V Vn) b ≤ a b)
@@ -697,14 +697,14 @@ theorem deviation_le_two_mul (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n <
       H.cubeTest.test (n + 1) hk c (stepAverage C.toScales H.cubeTest.hr n hk Vn) ≠ ⊤ := by
     intro htop
     refine H.plaquetteTestProduct_ne_zero_iff.1 hP c
-      (Label.mem_inner_stepTestRegion_of_mem_refine hc) ?_
+      (Label.mem_inner_stepTestRegion_of_mem_innerCubes hc) ?_
     rw [htop, ENNReal.top_div_of_ne_top hnum.ε_succ_ne_top, softChi_top]
   rw [two_mul]
   refine H.cubeTest.deviationTest_le_add (W := H.stepEvaluationField ℓ σ hLR W.sites V Vn) htest
     (fun b hb ↦ ?_) fun b hb ↦ ?_
   · exact ((ha b hb).trans_lt ((fluctuationTest_lt_iff (bot_lt_iff_ne_bot.2
       hnum.ϑ_pos.ne')).1 hf b hb)).le
-  · exact (h.bondDeviation_reference_le_of_mem_refine hnum hP hreg hc hb).trans
+  · exact (h.bondDeviation_reference_le_of_mem_innerCubes hnum hP hreg hc hb).trans
       hreg.tailBound_mul_le
 
 end OldTestsConstants.Holds

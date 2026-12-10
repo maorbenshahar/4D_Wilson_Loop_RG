@@ -137,22 +137,20 @@ inductive Formation : {n : ℕ} → Label C n → Type
 /-- The set `Ω_{n+1}^{∼2}` of a step, whose cubes of `𝗌_{n+1}` carry the tests which a history
 records (Core, `def:history`(ii)(c)): the union of the cubes of `𝗋_{n+1}` within two cubes of
 `Ω_{n+1}`. -/
-def stepTestRegion {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) :
+def stepTestRegion {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) :
     Finset (Site C.size) :=
-  (C.r (n + 1) hk).unionSites (enlargeIter 2 (ℓ.newΩ hk σ.P σ.Q))
+  (C.r (n + 1) hk).unionSites (enlargeIter 2 ↑Ω)
 
 /-- The new region `Ω_{n+1}` of a step lies in `Ω_{n+1}^{∼2}`. -/
-theorem unionSites_newΩ_subset_stepTestRegion {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
-    (σ : ℓ.StepChoice hk) :
-    (C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q) ⊆ ℓ.stepTestRegion σ :=
+theorem unionSites_region_subset_stepTestRegion {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
+    (Ω : ℓ.newRegions hk) : (C.r (n + 1) hk).unionSites Ω ⊆ ℓ.stepTestRegion Ω :=
   unionSites_mono (subset_enlargeIter _ _)
 
 /-- A cube of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}` is a cube of `Ω^{∼2}_{n+1}`: the tests of a step are
 taken at it. -/
-theorem mem_inner_stepTestRegion_of_mem_refine {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
-    {σ : ℓ.StepChoice hk} {c : (C.s (n + 1) hk).Idx}
-    (hc : c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (shrink 1 (ℓ.newΩ hk σ.P σ.Q))) :
-    c ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ) := by
+theorem mem_inner_stepTestRegion_of_mem_innerCubes {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    {Ω : ℓ.newRegions hk} {c : (C.s (n + 1) hk).Idx}
+    (hc : c ∈ C.innerCubes hk Ω) : c ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion Ω) := by
   rw [stepTestRegion, inner_unionSites_of_dvd (C.s_side_dvd_r hk)]
   exact refine_mono ((shrink_subset 1 _).trans (subset_enlargeIter 2 _)) hc
 
@@ -364,19 +362,19 @@ theorem deviationTestProduct_mem_Icc (n : ℕ) (hk : n < C.k) (X : Finset (Site 
 the cubes of `Ω_{n+1}^{∼2}` vanishes at `V_n`. -/
 def StepTestsPass {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
     (V : GField G (C.cellNum n)) : Prop :=
-  H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) V ≠ 0 ∧
-    H.deviationTestProduct n hk (ℓ.stepTestRegion σ) V ≠ 0
+  H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) V ≠ 0 ∧
+    H.deviationTestProduct n hk (ℓ.stepTestRegion σ.region) V ≠ 0
 
 variable {H} in
 theorem StepTestsPass.plaquetteTestProduct_ne_zero {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
     {σ : ℓ.StepChoice hk} {V : GField G (C.cellNum n)} (h : H.StepTestsPass ℓ σ V) :
-    H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) V ≠ 0 :=
+    H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) V ≠ 0 :=
   h.1
 
 variable {H} in
 theorem StepTestsPass.deviationTestProduct_ne_zero {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
     {σ : ℓ.StepChoice hk} {V : GField G (C.cellNum n)} (h : H.StepTestsPass ℓ σ V) :
-    H.deviationTestProduct n hk (ℓ.stepTestRegion σ) V ≠ 0 :=
+    H.deviationTestProduct n hk (ℓ.stepTestRegion σ.region) V ≠ 0 :=
   h.2
 
 /-- The plaquette tests of a step do not vanish iff none of their factors does. -/

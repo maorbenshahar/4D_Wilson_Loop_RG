@@ -151,9 +151,9 @@ theorem unitBond_mem_stepUnitBonds (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.St
 /-- The cubes of `𝗌_{n+1}` in `S_{n+1}` are cubes of `Ω^{∼2}_{n+1}`. -/
 theorem inner_newS_subset_inner_stepTestRegion (ℓ : Label C n) {hk : n < C.k}
     (σ : ℓ.StepChoice hk) :
-    (C.s (n + 1) hk).inner σ.newS ⊆ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ) :=
+    (C.s (n + 1) hk).inner σ.newS ⊆ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ.region) :=
   fun _ hc ↦ mem_inner.2 ((mem_inner.1 hc).trans
-    (σ.newS_subset_newΩ.trans (ℓ.unionSites_newΩ_subset_stepTestRegion σ)))
+    (σ.newS_subset_region.trans (ℓ.unionSites_region_subset_stepTestRegion σ.region)))
 
 end Label
 
@@ -199,13 +199,13 @@ the boundary field `stepBoundaryChangeField`. -/
 def stepChange (g : ℝ) :
     (ℓ.stepUnitBonds σ → LieSpace P.hG) → ℓ.stepUnitBonds σ → LieSpace P.hG :=
   C.stepBoundaryChange n hk (ℓ.stepUnitBonds σ) g (H.ϑ n).toReal
-    ((ℓ.step σ hLR).stepBoundaryBonds n hk) ↑(C.fluctTestBonds hk (ℓ.newΩ hk σ.P σ.Q))
+    ((ℓ.step σ hLR).stepBoundaryBonds n hk) ↑(C.fluctTestBonds hk σ.region)
     (H.stepBoundaryChangeField P ℓ σ hLR W V Vn)
 
 /-- **The set `𝒜'` of a step** (Core, `prop:boundary-change`). -/
 def stepPreDomain (g : ℝ) : Set (ℓ.stepUnitBonds σ → LieSpace P.hG) :=
   C.stepBoundaryPreDomain n hk (ℓ.stepUnitBonds σ) g (H.ϑ n).toReal
-    ((ℓ.step σ hLR).stepBoundaryBonds n hk) ↑(C.fluctTestBonds hk (ℓ.newΩ hk σ.P σ.Q))
+    ((ℓ.step σ hLR).stepBoundaryBonds n hk) ↑(C.fluctTestBonds hk σ.region)
     (H.stepBoundaryChangeField P ℓ σ hLR W V Vn)
 
 /-- `𝒜'` is the set of the `A'` with `g_n ‖A'‖_∞ < 1/64` whose image under `Ψ_{n+1}` lies in
@@ -236,7 +236,7 @@ structure IsStepField {hG : G.LieInput} (g : ℝ) (A : Fin 4 × Site (C.cellNum 
   apply_of_mem : ∀ b ∈ (ℓ.step σ hLR).stepBoundaryBonds n hk,
     V' b.1 b.2 = expChart (g • A b) * H.stepEvaluationField ℓ σ hLR W V Vn b.1 b.2
   /-- `V'(b) = V_n(b)` at the bonds with no end in `Ω_{n+1}`. -/
-  apply_of_notMem : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q)),
+  apply_of_notMem : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites σ.region),
     V' b.1 b.2 = Vn b.1 b.2
 
 /-! ### The data of a step -/

@@ -47,7 +47,9 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 * `HistoryTests.StepIdentitySetting.changeIntegral_setFail`,
   `StepIdentitySetting.regionChangeIntegral_setFail`: the right side of
   `eq:boundary-change-identity` and the integral of a region `Λ` (`Core/BoundaryChangeRegion.lean`)
-  at the step of a choice read its failing bonds only through `Λ_{n+1}`.
+  at the step of a choice read its failing bonds only through `Λ_{n+1}`;
+  `StepIdentitySetting.regionChangeIntegral_congr`: the integral of a region reads a choice only
+  through `(Ω_{n+1}, 𝖱, Λ_{n+1})`.
 * `HistoryTests.StepIdentitySetting.boundaryChangeParams`,
   `StepIdentitySetting.hyp_toBoundaryChangeStep`: the hypotheses of `prop:boundary-change` on the
   parameters in the setting, and at the step of a term and the reference field of its fibre.
@@ -474,6 +476,21 @@ theorem regionChangeIntegral_setFail (t t' : ℝ≥0∞) (X R : Finset (C.s (n +
   rw [stepPreDomain_setFail h, stepChange_setFail h, stepLocalisedField_setFail h]
   rfl
 
+omit h in
+/-- **The integral of a region reads a choice through its region `Ω_{n+1}`, its set `𝖱` and its
+region `Λ_{n+1}`**: at the choice with the region of `σ`, a set `X = 𝖱` of `σ` and failing bonds
+`F` whose cascade gives the region `Λ_{n+1}` of `σ`, it is the integral at `σ`
+(`regionChangeIntegral_setFail`). -/
+theorem regionChangeIntegral_congr {X : Finset (C.s (n + 1) hk).Idx}
+    {hX : X ⊆ C.innerCubes hk σ.region} (hXR : X = σ.R)
+    (hF : C.cascadeRegion hk σ.region X F = σ.newΛ) (t t' : ℝ≥0∞)
+    (Y R : Finset (C.s (n + 1) hk).Idx) (Λ : Finset (C.r (n + 1) hk).Idx)
+    (Φ : (ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) → E) :
+    (T.toBoundaryChangeStep ⟨σ.region, X, hX, F⟩ Vn).regionChangeIntegral t t' Y R Λ Φ =
+      (T.toBoundaryChangeStep σ Vn).regionChangeIntegral t t' Y R Λ Φ := by
+  subst hXR
+  exact T.regionChangeIntegral_setFail hF Vn t t' Y R Λ Φ
+
 end setFail
 
 /-- The fluctuations of the domain of the integral over `A` have `‖g_n A‖_∞ ≤ (π/2) C₁₂ ε_n` on
@@ -543,7 +560,7 @@ theorem hyp_toBoundaryChangeStep {B : BoundaryChangeConstants} (σ : ℓ.StepCho
     {Vout : ℓ.stepOutBonds σ.region → G.carrier}
     {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
     (hw : w ∈ T.regularSet σ.region Vout)
-    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ)
+    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region)
       (T.fibreField σ.region w (T.outField σ.region Vout)) ≠ 0) :
     (T.toBoundaryChangeStep σ (T.fibreField σ.region w (T.outField σ.region Vout))).Hyp B O :=
   { hs, T.oldTestsNewRegular_fibreField σ hw with
@@ -573,8 +590,8 @@ theorem boundaryChangeHolds {B : BoundaryChangeConstants}
 the region `Ω_{n+1}` and a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, on the fluctuations with
 `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`, the integrand is
 `χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱) χ^{(n)c}(𝖱) χ'_n(S_{n+1})` (with `S_{n+1}` of `σ.setR R`, which is that
-of every choice with the region of `σ` and the set `𝖱`, such as `σ.toRegion R Λ`) times the other
-factors (`fluctFactor`), both off the domain being `0`. -/
+of every choice with the region of `σ` and the set `𝖱`, such as `ofCascade σ.region R Λ`) times
+the other factors (`fluctFactor`), both off the domain being `0`. -/
 theorem indicator_fluctIntegrand_eq (σ : ℓ.StepChoice hk) {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.stepInnerCubes σ) (Φ : GField G (C.cellNum n) → E)
     (Vout : ℓ.stepOutBonds σ.region → G.carrier)

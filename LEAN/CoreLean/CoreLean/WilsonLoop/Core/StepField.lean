@@ -113,21 +113,27 @@ theorem mem_stepOutBonds {Ω : Finset (C.r (n + 1) hk).Idx} {b : Fin 4 × Site (
       b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) :=
   mem_sdiff
 
+/-- A bond of `𝖻^*(Ω_{n+1})` is a bond of `𝖻(Ω_{n+1})`. -/
+theorem mem_bondsMeeting_of_unitBond_mem_regionUnitBonds {Ω : ℓ.newRegions hk}
+    {b : Fin 4 × Site (C.cellNum n)} (hb : C.unitBond n hk b ∈ ℓ.regionUnitBonds Ω) :
+    b ∈ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) :=
+  (Scales.mem_stepStarBonds.1 (Scales.mem_unitStarBonds.1 hb)).1
+
 /-- **The bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of the label** (Core, the proof of
 `thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are not touched): the region lies in
-`Λ_n ⊆ Ω_n` (`Label.unionSites_newΩ_subset_Λ`), and its distance `8 M R_{n+1} a_{n+1}` from
-`Z_n`, which contains the relic regions of the scale `n` (they are disjoint from `Λ_n`), exceeds
-the length `a_n` of a bond. -/
-theorem bondsMeeting_newΩ_subset_haarBonds (P Q : Finset (C.s (n + 1) hk).Idx) :
-    C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites (ℓ.newΩ hk P Q)) ⊆ ℓ.haarBonds := by
+`Λ_n ⊆ Ω_n` (`Label.unionSites_subset_Λ_of_mem_newRegions`), and its distance
+`8 M R_{n+1} a_{n+1}` from `Z_n`, which contains the relic regions of the scale `n` (they are
+disjoint from `Λ_n`), exceeds the length `a_n` of a bond. -/
+theorem bondsMeeting_subset_haarBonds (Ω : ℓ.newRegions hk) :
+    C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) ⊆ ℓ.haarBonds := by
   intro b hb
-  have hΛ := ℓ.unionSites_newΩ_subset_Λ hk (P := P) (Q := Q)
+  have hΛ := unionSites_subset_Λ_of_mem_newRegions Ω.2
   refine ℓ.mem_haarBonds.2 ⟨Scales.bondsMeeting_mono (hΛ.trans (ℓ.Λ_subset_Ω n)) hb, fun hr ↦ ?_⟩
   obtain ⟨p, hp, hpn, hbp⟩ := ℓ.mem_relicBonds.1 hr
   -- the relic region lies in `Z_n`
   have hZ : p.2 ⊆ ℓ.Z n := fun x hx ↦ mem_compl.2 fun h ↦
     Finset.disjoint_left.1 (ℓ.relic_disjoint_Λ p hp) hx (hpn ▸ h)
-  have hd := ℓ.distGE_newΩ_Z hk (P := P) (Q := Q)
+  have hd := distGE_Z_of_mem_newRegions Ω.2
   have hside : (C.cells n hk.le).side = C.L ^ n := C.cells_side n hk.le
   have hlt : C.L ^ n < 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) := by
     have := C.L_pos
@@ -153,18 +159,6 @@ theorem bondsMeeting_newΩ_subset_haarBonds (P Q : Finset (C.s (n + 1) hk).Idx) 
   · have := hd _ h₁ _ (hZ h₂)
     rw [Blocks.dinf_self] at this
     omega
-
-/-- A bond of `𝖻^*(Ω_{n+1})` is a bond of `𝖻(Ω_{n+1})`. -/
-theorem mem_bondsMeeting_of_unitBond_mem_regionUnitBonds {Ω : ℓ.newRegions hk}
-    {b : Fin 4 × Site (C.cellNum n)} (hb : C.unitBond n hk b ∈ ℓ.regionUnitBonds Ω) :
-    b ∈ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) :=
-  (Scales.mem_stepStarBonds.1 (Scales.mem_unitStarBonds.1 hb)).1
-
-/-- The bonds of `𝖻(Ω_{n+1})` of a region are Haar distributed bonds of the label. -/
-theorem bondsMeeting_subset_haarBonds (Ω : ℓ.newRegions hk) :
-    C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) ⊆ ℓ.haarBonds := by
-  obtain ⟨σ, rfl⟩ := exists_region_eq Ω
-  exact ℓ.bondsMeeting_newΩ_subset_haarBonds σ.P σ.Q
 
 variable (hLR : 27 < 8 * C.L * C.R (n + 1))
 

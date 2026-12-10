@@ -288,7 +288,7 @@ structure BoundaryChangeHyp (B : BoundaryChangeConstants) (O : OldTestsConstants
     extends H.BoundaryChangeParams B O ℓ σ hLR W ε g a₈,
       H.OldTestsNewRegular O ℓ σ hLR Vn V W ε where
   /-- The factors of the tests of `def:step-regions`(i) on `Ω^{∼2}_{n+1}` do not vanish. -/
-  plaquetteTestProduct_ne_zero : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0
+  plaquetteTestProduct_ne_zero : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0
 
 namespace BoundaryChangeParams
 
@@ -467,7 +467,7 @@ at every bond `b` of the sets `(□'^{∼2})^*` of the cubes `□'` of `𝗌_{n+
 (the set `𝖳`), read on the bonds of `T^{(n)}`, either `A(b) = A'(b)` or both `g_n ‖A(b)‖` and
 `g_n ‖A'(b)‖` are at least `ϑ_n` (`boundaryChange_apply_eq_or`, with (i)). -/
 theorem fluctOnBonds_stepChange_eq_or {b : Fin 4 × Site (C.cellNum S.n)}
-    (hb : b ∈ C.fluctTestBonds S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q)) :
+    (hb : b ∈ C.fluctTestBonds S.hk S.σ.region) :
     S.fluct (S.change A') b = S.fluct A' b ∨
       (H.ϑ S.n).toReal ≤ S.g * ‖val (S.fluct (S.change A') b)‖ ∧
         (H.ϑ S.n).toReal ≤ S.g * ‖val (S.fluct A' b)‖ := by
@@ -515,9 +515,9 @@ formed with `A' ∈ 𝒜'`** (Core, by `lem:region-cascade`(iv)), at a threshold
 Core's `ϑ_n/K_m`). -/
 theorem regionIndicator_stepChange (R : Finset (C.s (S.n + 1) S.hk).Idx)
     (Λ : Finset (C.r (S.n + 1) S.hk).Idx) :
-    C.regionIndicator S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R t Λ
+    C.regionIndicator S.hk S.σ.region R t Λ
         (fluctMagnitude S.g (S.fluct (S.change A'))) =
-      C.regionIndicator S.hk (S.ℓ.newΩ S.hk S.σ.P S.σ.Q) R t Λ
+      C.regionIndicator S.hk S.σ.region R t Λ
         (fluctMagnitude S.g (S.fluct A')) :=
   CubeSystem.regionIndicator_stepBoundaryChange hS.g_pos hS.toReal_ϑ_pos
     (mul_norm_le_of_mem_boundaryPreDomain hA') (fun _ ↦ h.norm_boundaryField_le S hS)

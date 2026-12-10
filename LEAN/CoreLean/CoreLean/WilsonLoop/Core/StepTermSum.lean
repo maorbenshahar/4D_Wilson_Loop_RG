@@ -10,13 +10,11 @@ inserting `1 = Σ_Λ 𝟏_Λ` into the integral over the fluctuation `A` and cha
 the summand of `Λ` by the map `Ψ_{n+1}` of `Λ`.  The layer of one region `Λ` is
 `Core/BoundaryChangeRegion.lean`; this file sums it.
 
-* **The term of `(Ω_{n+1}, 𝖱, Λ)`.**  `StepIdentitySetting.regionChangeTerm σ R t' Λ` is the
+* **The term of `(Ω_{n+1}, 𝖱, Λ)`.**  `StepIdentitySetting.regionChangeTerm Ω R t' Λ` is the
   integral of the region `Λ` (`BoundaryChangeStep.regionChangeIntegral`) at the step of the choice
-  `σ.toRegion R Λ`, with the other factors of the integrand over `A` in the place of `F`.  It does
-  not depend on the failing bonds or the set `𝖱` of the choice: every choice with the sets `𝖯`,
-  `𝖰` of `σ` (hence its region), the set `𝖱` and `Λ_{n+1} = Λ` gives it
-  (`regionChangeTerm_eq_regionChangeIntegral`), and it reads `σ` through `𝖯`, `𝖰` only
-  (`regionChangeTerm_setFail`, `regionChangeTerm_setR`).
+  `Label.StepChoice.ofCascade Ω R Λ`, with the other factors of the integrand over `A` in the place
+  of `F`.  It is indexed by `(Ω_{n+1}, 𝖱, Λ)`, as in the Core: every choice with the region
+  `Ω_{n+1}`, the set `𝖱` and `Λ_{n+1} = Λ` gives it (`regionChangeTerm_eq_regionChangeIntegral`).
 * **One fibre.**  For `W ∈ 𝒲`, under the hypotheses of `prop:boundary-change` at the steps of the
   regions, the integral over `A` is `Σ_Λ regionChangeTerm`
   (`integral_fluctIntegrand_eq_sum_regionChangeTerm`): `1 = Σ_Λ 𝟏_Λ` (`sum_regionIndicator`), the
@@ -51,7 +49,8 @@ the summand of `Λ` by the map `Ψ_{n+1}` of `Λ`.  The layer of one region `Λ`
   `TransportRule.exp_neg_gaugeFixingFunction_le_one`: `e^{-g⁻² 𝐆} ≤ 1`.
 * `HistoryTests.continuousOn_stepJacobianRatio`: the Jacobian ratio is continuous in `A`.
 * `HistoryTests.StepIdentitySetting.regionChangeTerm_eq_regionChangeIntegral`: the term of
-  `(Ω_{n+1}, 𝖱, Λ)` does not depend on the failing bonds or the set `𝖱` of the choice;
+  `(Ω_{n+1}, 𝖱, Λ)` is the integral of the region `Λ` at the step of every choice with the region
+  `Ω_{n+1}`, the set `𝖱` and `Λ_{n+1} = Λ`;
   `StepIdentitySetting.regionChangeTerm_eq_zero_of_not_exists`: it vanishes for a `Λ` which no
   failing bonds give.
 * `StepIdentitySetting.integral_regionIndicator_smul_fluctIntegrand_eq`,
@@ -272,28 +271,27 @@ other factors of the integrand over `A` vanish** on the domain of the integral: 
 fluctuation `A` of the domain the average of the field `eq:step-field` is `(W, M(V^{out}_n))`, that
 of the reference field of the fibre (`stepAverage_stepField`), so that the plaquette tests fail
 there as well, and `ζ(Ω^c_{n+1})` vanishes (`regionTest_mul_stepZeta_eq_zero`). -/
-theorem fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero (σ : ℓ.StepChoice hk)
-    {Vout : ℓ.stepOutBonds σ.region → G.carrier}
-    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout)
-    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ)
-      (T.fibreField σ.region w (T.outField σ.region Vout)) = 0)
-    (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
-      (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) ≠ 0)
-    (Φ : GField G (C.cellNum n) → E) {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
+theorem fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero (Ω : ℓ.newRegions hk)
+    {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
+    (hw : w ∈ T.regularSet Ω Vout)
+    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion Ω)
+      (T.fibreField Ω w (T.outField Ω Vout)) = 0)
+    (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
+      (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) ≠ 0)
+    (Φ : GField G (C.cellNum n) → E) {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
     (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) :
-    T.fluctFactor σ.region Φ A w (T.outField σ.region Vout) = 0 := by
-  have hfam := T.isStepReferenceFamily σ.region Vout
+    T.fluctFactor Ω Φ A w (T.outField Ω Vout) = 0 := by
+  have hfam := T.isStepReferenceFamily Ω Vout
   have e := H.stepAverage_stepField hfam T.hyp.mul_stepRadius_le hw
-    (T.norm_lieForm_stepScaledFluct_le σ.region hA)
+    (T.norm_lieForm_stepScaledFluct_le Ω hA)
   have e₀ := H.stepAverage_stepField hfam T.hyp.mul_stepRadius_le hw
-    (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
-  have hP' : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ)
-      (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
-        (T.outField σ.region Vout)) = 0 := by
+    (T.norm_lieForm_stepScaledFluct_zero_le Ω)
+  have hP' : H.plaquetteTestProduct n hk (ℓ.stepTestRegion Ω)
+      (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) = 0 := by
     rw [plaquetteTestProduct, e, ← e₀]
     exact hP
-  have h := H.regionTest_mul_stepZeta_eq_zero ℓ σ.region T.g hP'
+  have h := H.regionTest_mul_stepZeta_eq_zero ℓ Ω T.g hP'
   rw [e] at h
   rw [fluctFactor, stepFluctFactor,
     stepFieldWeight_eq_zero_of_stepZeta_eq_zero ((mul_eq_zero.1 h).resolve_left hχ), zero_mul,
@@ -303,86 +301,72 @@ theorem fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero (σ : ℓ.StepChoice
 
 /-- **The term of `(Ω_{n+1}, 𝖱, Λ)` after the change of variables of `Λ`** (Core,
 `def:step-operation` and the remark after it; the proof of `lem:step-term`, "The change of
-variables"): at a choice `σ` with the region `Ω_{n+1}`, a set `R = 𝖱`, a threshold `t'` of the
+variables"): for a region `Ω = Ω_{n+1}` of the step, a set `R = 𝖱`, a threshold `t'` of the
 region, a union `Λ` of cubes of `𝗋_{n+1}`, a function `Φ`, a field `W` and a field `V^{out}_n`, the
 integral of the region `Λ` (`BoundaryChangeStep.regionChangeIntegral`) at the step of the choice
-`σ.toRegion R Λ` (with the region of `σ`, the set `𝖱` and `Λ_{n+1} = Λ` wherever `𝟏_Λ ≢ 0`) and
-the reference field of the fibre (`fibreField`), with the threshold `ϑ_n` of the tests, the sets
-`Ω^{∼-1}_{n+1} \ 𝖱` and `𝖱`, and the other factors of the integrand over `A` (`fluctFactor`) on
-the fluctuations with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` in the place of `F`:
+`Label.StepChoice.ofCascade Ω R Λ` (with the region `Ω`, the set `𝖱` and `Λ_{n+1} = Λ` wherever
+`𝟏_Λ ≢ 0`) and the reference field of the fibre (`fibreField`), with the threshold `ϑ_n` of the
+tests, the sets `Ω^{∼-1}_{n+1} \ 𝖱` and `𝖱`, and the other factors of the integrand over `A`
+(`fluctFactor`) on the fluctuations with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` in the place of `F`:
 
 `∫_{𝒜'} 𝟏_Λ(A') χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱) χ^{(n)c}(𝖱) χ'^{loc}_n(S_{n+1}) F(Ψ_{n+1}(A'))
   |det DΨ_{n+1}(A')| dA'`.
 
-It does not depend on the failing bonds or the set `𝖱` of the choice
-(`regionChangeTerm_eq_regionChangeIntegral`, `regionChangeTerm_setFail`, `regionChangeTerm_setR`);
-the independence across choices with other sets `𝖯`, `𝖰` and the same region is not stated here.
-It is the form before the split into inner and outer variables: it claims nothing about the split
-of `χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱)` by `Λ`, the Gaussian weight, `𝟏_reg` or `z^{(n)}_out`
-(`BoundaryChangeStep.regionChangeIntegral`). -/
-def regionChangeTerm (σ : ℓ.StepChoice hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
+It is indexed by `(Ω_{n+1}, 𝖱, Λ)`, as in the Core, and it is the integral of the region `Λ` at the
+step of every choice with the region `Ω`, the set `𝖱` and `Λ_{n+1} = Λ`
+(`regionChangeTerm_eq_regionChangeIntegral`).  It is the form before the split into inner and outer
+variables: it claims nothing about the split of `χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱)` by `Λ`, the Gaussian
+weight, `𝟏_reg` or `z^{(n)}_out` (`BoundaryChangeStep.regionChangeIntegral`). -/
+def regionChangeTerm (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
     (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
-    (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier)
-    (Vout : ℓ.stepOutBonds σ.region → G.carrier) : E :=
-  (T.toBoundaryChangeStep (σ.toRegion R Λ)
-      (T.fibreField σ.region w (T.outField σ.region Vout))).regionChangeIntegral (H.ϑ n) t'
-    (ℓ.stepInnerCubes σ \ R) R Λ
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier) : E :=
+  (T.toBoundaryChangeStep (.ofCascade Ω R Λ)
+      (T.fibreField Ω w (T.outField Ω Vout))).regionChangeIntegral (H.ϑ n) t'
+    (ℓ.regionInnerCubes Ω \ R) R Λ
     ((fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator fun A ↦
-      T.fluctFactor σ.region Φ A w (T.outField σ.region Vout))
+      T.fluctFactor Ω Φ A w (T.outField Ω Vout))
 
 section regionChangeTerm
 
-variable (σ : ℓ.StepChoice hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
-  (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
-  (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier)
-  (Vout : ℓ.stepOutBonds σ.region → G.carrier)
+variable (t' : ℝ≥0∞) (Φ : GField G (C.cellNum n) → E)
 
-/-- The term of `(Ω_{n+1}, 𝖱, Λ)` does not read the failing bonds of `σ`. -/
-@[simp]
-theorem regionChangeTerm_setFail (F : Finset (Fin 4 × Site (C.cellNum n))) :
-    T.regionChangeTerm (σ.setFail F) R t' Λ Φ w Vout = T.regionChangeTerm σ R t' Λ Φ w Vout :=
-  rfl
-
-/-- The term of `(Ω_{n+1}, 𝖱, Λ)` does not read the set `𝖱` of `σ`. -/
-@[simp]
-theorem regionChangeTerm_setR (R' : Finset (C.s (n + 1) hk).Idx) :
-    T.regionChangeTerm (σ.setR R') R t' Λ Φ w Vout = T.regionChangeTerm σ R t' Λ Φ w Vout :=
-  rfl
-
-/-- **The term of `(Ω_{n+1}, 𝖱, Λ)` does not depend on the failing bonds or the set `𝖱` of the
-choice** (Core, `def:step-operation`: the term is indexed by `Ω_{n+1}`, `𝖱` and `Λ_{n+1}`): it is
-the integral of the region `Λ` at the step of every choice `(σ.setR R).setFail F` with the region
-of `σ`, the set `𝖱` of `σ.setR R` and `Λ_{n+1} = Λ` (every choice with the sets `𝖯`, `𝖰` of `σ`
-and the set `𝖱` is of this form, `Label.StepChoice.eq_setFail`).  The label of the step, hence
-`Ψ_{n+1}`, `𝒜'` and `V^{(n)}_𝖸`, is that of `σ.toRegion R Λ` (`Label.step_setFail`,
-`regionChangeIntegral_setFail`). -/
-theorem regionChangeTerm_eq_regionChangeIntegral {F : Finset (Fin 4 × Site (C.cellNum n))}
-    (hF : ((σ.setR R).setFail F).newΛ = Λ) :
-    T.regionChangeTerm σ R t' Λ Φ w Vout =
-      (T.toBoundaryChangeStep ((σ.setR R).setFail F)
+/-- **The term of `(Ω_{n+1}, 𝖱, Λ)` is the integral of the region `Λ` at the step of every choice
+with the region `Ω_{n+1}`, the set `𝖱` and `Λ_{n+1} = Λ`** (Core, `def:step-operation`: the term is
+indexed by `Ω_{n+1}`, `𝖱` and `Λ_{n+1}`).  The label of the step, hence `Ψ_{n+1}`, `𝒜'` and
+`V^{(n)}_𝖸`, is that of `ofCascade Ω_{n+1} R Λ` for every `R` with `𝖱 = R ∩ Ω^{∼-1}_{n+1}`
+(`Label.step_ofCascade`, `regionChangeIntegral_congr`). -/
+theorem regionChangeTerm_eq_regionChangeIntegral (σ : ℓ.StepChoice hk)
+    {R : Finset (C.s (n + 1) hk).Idx} (hR : σ.R = R ∩ C.innerCubes hk σ.region)
+    {Λ : Finset (C.r (n + 1) hk).Idx}
+    (hΛ : σ.newΛ = Λ) (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier)
+    (Vout : ℓ.stepOutBonds σ.region → G.carrier) :
+    T.regionChangeTerm σ.region R t' Λ Φ w Vout =
+      (T.toBoundaryChangeStep σ
           (T.fibreField σ.region w (T.outField σ.region Vout))).regionChangeIntegral (H.ϑ n) t'
         (ℓ.stepInnerCubes σ \ R) R Λ
         ((fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator fun A ↦
           T.fluctFactor σ.region Φ A w (T.outField σ.region Vout)) := by
-  have h : (((σ.setR R).setFail F).setFail (σ.toRegion R Λ).fail).newΛ =
-      ((σ.setR R).setFail F).newΛ :=
-    (σ.newΛ_toRegion ⟨F, hF⟩).trans hF.symm
-  exact T.regionChangeIntegral_setFail h _ _ _ _ _ _ _
+  subst hΛ
+  exact T.regionChangeIntegral_congr _ hR.symm (Label.StepChoice.newΛ_ofCascade_self hR) ..
+
+variable {Ω : ℓ.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {Λ : Finset (C.r (n + 1) hk).Idx}
+  {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} {Vout : ℓ.stepOutBonds Ω → G.carrier}
 
 /-- **The term of a union `Λ` which no failing bonds give vanishes** (Core, the remark after
 `def:step-operation`): its indicator `𝟏_Λ` is zero (`regionIndicator_eq_zero_of_not_exists`), so
 that the sum over `Λ` runs in effect over the regions of the cascade. -/
-theorem regionChangeTerm_eq_zero_of_not_exists
-    (h : ¬∃ F, C.cascadeRegion hk (ℓ.newΩ hk σ.P σ.Q) R F = Λ) :
-    T.regionChangeTerm σ R t' Λ Φ w Vout = 0 :=
+theorem regionChangeTerm_eq_zero_of_not_exists (h : ¬∃ F, C.cascadeRegion hk Ω R F = Λ) :
+    T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
   BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_exists _ h _ _ _ _
 
+variable {Φ} in
 /-- **The term of `(Ω_{n+1}, 𝖱, Λ)` vanishes where the other factors of the integrand over `A`
 vanish on the domain of the integral.** -/
 theorem regionChangeTerm_eq_zero_of_forall_fluctFactor_eq_zero
     (h : ∀ A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
-      T.fluctFactor σ.region Φ A w (T.outField σ.region Vout) = 0) :
-    T.regionChangeTerm σ R t' Λ Φ w Vout = 0 := by
+      T.fluctFactor Ω Φ A w (T.outField Ω Vout) = 0) :
+    T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 := by
   rw [regionChangeTerm, Set.indicator_eq_zero'.2 ?_]
   · exact BoundaryChangeStep.regionChangeIntegral_zero ..
   exact Set.disjoint_left.2 fun A hA hA' ↦ hA (h A hA')
@@ -393,34 +377,34 @@ end regionChangeTerm
 
 /-- **The integral over `A` of the summand of a region `Λ` after the change of variables of `Λ`**
 (Core, the remark after `def:step-operation`; the proof of `lem:step-term`, "The change of
-variables"): at a choice `σ` with the region `Ω_{n+1}`, a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, a
-field `V^{out}_n` and a field `W ∈ 𝒲`, under the hypotheses of `prop:boundary-change` at the step
-of `σ.toRegion R Λ` and the reference field of the fibre, the integral over the fluctuations with
-`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` of `𝟏_Λ(A)` times the integrand of `eq:step-identity` is the term of
-`(Ω_{n+1}, 𝖱, Λ)` (`regionChangeTerm`), for every threshold `t' ≤ ϑ_n` of the region. -/
+variables"): at a region `Ω_{n+1}`, a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, a field `V^{out}_n`
+and a field `W ∈ 𝒲`, under the hypotheses of `prop:boundary-change` at the step of
+`ofCascade Ω_{n+1} 𝖱 Λ` and the reference field of the fibre, the integral over the fluctuations
+with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` of `𝟏_Λ(A)` times the integrand of `eq:step-identity` is the term
+of `(Ω_{n+1}, 𝖱, Λ)` (`regionChangeTerm`), for every threshold `t' ≤ ϑ_n` of the region. -/
 theorem integral_regionIndicator_smul_fluctIntegrand_eq {B : BoundaryChangeConstants}
-    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (σ : ℓ.StepChoice hk)
-    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.stepInnerCubes σ) {t' : ℝ≥0∞}
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (Ω : ℓ.newRegions hk)
+    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞}
     (ht' : t' ≤ H.ϑ n) (Λ : Finset (C.r (n + 1) hk).Idx)
-    (Φ : GField G (C.cellNum n) → E) (Vout : ℓ.stepOutBonds σ.region → G.carrier)
-    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout)
-    (h : (T.toBoundaryChangeStep (σ.toRegion R Λ)
-      (T.fibreField σ.region w (T.outField σ.region Vout))).Hyp B O) :
+    (Φ : GField G (C.cellNum n) → E) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
+    (hw : w ∈ T.regularSet Ω Vout)
+    (h : (T.toBoundaryChangeStep (.ofCascade Ω R Λ)
+      (T.fibreField Ω w (T.outField Ω Vout))).Hyp B O) :
     ∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
-        C.regionIndicator hk (ℓ.newΩ hk σ.P σ.Q) R t' Λ
-            (fluctMagnitude T.g (ℓ.regionFluct σ.region A)) •
-          T.fluctIntegrand σ.region R Φ A w (T.outField σ.region Vout) =
-      T.regionChangeTerm σ R t' Λ Φ w Vout := by
+        C.regionIndicator hk Ω R t' Λ (fluctMagnitude T.g (ℓ.regionFluct Ω A)) •
+          T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout) =
+      T.regionChangeTerm Ω R t' Λ Φ w Vout := by
   rw [← integral_indicator (measurableSet_fluctDomain _ _), regionChangeTerm]
   refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun A ↦ ?_))
     ((T.boundaryChangeHolds hB).integral_regionIndicator_smul_eq h le_rfl ht' sdiff_subset hR Λ _
       (fun A hA ↦ Set.mem_of_indicator_ne_zero (right_ne_zero_of_smul hA))
-      (fun A ↦ H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
-        (T.outField σ.region Vout))
-      fun A hA ↦ T.stepField_isStepField (σ.toRegion R Λ) hw
+      (fun A ↦ H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout))
+      fun A hA ↦ T.stepField_isStepField (.ofCascade Ω R Λ) hw
         (Set.mem_of_indicator_ne_zero (right_ne_zero_of_smul hA)))
-  rw [Set.indicator_smul_apply, T.indicator_fluctIntegrand_eq σ hR]
+  have e := T.indicator_fluctIntegrand_eq (.ofCascade Ω R Λ) hR Φ Vout w A
+  dsimp only [Label.StepChoice.ofCascade_region] at e
+  rw [Set.indicator_smul_apply, e]
   exact smul_comm _ _ _
 
 /-- **The factor `𝒥 / 𝒥|_{A=0}` is bounded on the domain of the integral over `A`**, at a field
@@ -485,36 +469,36 @@ theorem integrableOn_fluctIntegrand {Φ : GField G (C.cellNum n) → E} (hΦ : S
 /-- **The integral over `A` of a term of `eq:step-identity` is the sum over the regions `Λ` of the
 terms after the change of variables** (Core, the remark after `def:step-operation`: "the terms of
 the new density are formed by inserting `1 = Σ_{Λ_{n+1}} 𝟏_{Λ_{n+1}}` into a term of
-`eq:step-identity`"; the proof of `lem:step-term`, "The change of variables"): at a choice `σ`
-with the region `Ω_{n+1}`, a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, a field `V^{out}_n` and a field
-`W ∈ 𝒲` at which the integrand over `A` is integrable on its domain, under the hypotheses of
-`prop:boundary-change` at the step of every `σ.toRegion R Λ` and the reference field of the fibre,
+`eq:step-identity`"; the proof of `lem:step-term`, "The change of variables"): at a region
+`Ω_{n+1}`, a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, a field `V^{out}_n` and a field `W ∈ 𝒲` at which
+the integrand over `A` is integrable on its domain, under the hypotheses of `prop:boundary-change`
+at the step of every `ofCascade Ω_{n+1} 𝖱 Λ` and the reference field of the fibre,
 
 `∫ χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱) χ^{(n)c}(𝖱) χ'_n(S_{n+1}) F(A) dA = Σ_Λ regionChangeTerm`,
 
 the sum over the unions `Λ` of cubes of `𝗋_{n+1}`, for every threshold `t' ≤ ϑ_n` of the regions. -/
 theorem integral_fluctIntegrand_eq_sum_regionChangeTerm {B : BoundaryChangeConstants}
-    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (σ : ℓ.StepChoice hk)
-    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.stepInnerCubes σ) {t' : ℝ≥0∞}
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (Ω : ℓ.newRegions hk)
+    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞}
     (ht' : t' ≤ H.ϑ n) (Φ : GField G (C.cellNum n) → E)
-    (Vout : ℓ.stepOutBonds σ.region → G.carrier)
-    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout)
-    (hI : IntegrableOn (fun A ↦ T.fluctIntegrand σ.region R Φ A w (T.outField σ.region Vout))
+    (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
+    (hw : w ∈ T.regularSet Ω Vout)
+    (hI : IntegrableOn (fun A ↦ T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout))
       (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)))
-    (h : ∀ Λ, (T.toBoundaryChangeStep (σ.toRegion R Λ)
-      (T.fibreField σ.region w (T.outField σ.region Vout))).Hyp B O) :
+    (h : ∀ Λ, (T.toBoundaryChangeStep (.ofCascade Ω R Λ)
+      (T.fibreField Ω w (T.outField Ω Vout))).Hyp B O) :
     ∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
-        T.fluctIntegrand σ.region R Φ A w (T.outField σ.region Vout) =
-      ∑ Λ, T.regionChangeTerm σ R t' Λ Φ w Vout := by
-  have hsum : ∀ A, T.fluctIntegrand σ.region R Φ A w (T.outField σ.region Vout) =
-      ∑ Λ, C.regionIndicator hk (ℓ.newΩ hk σ.P σ.Q) R t' Λ
-          (fluctMagnitude T.g (ℓ.regionFluct σ.region A)) •
-        T.fluctIntegrand σ.region R Φ A w (T.outField σ.region Vout) := fun A ↦ by
+        T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout) =
+      ∑ Λ, T.regionChangeTerm Ω R t' Λ Φ w Vout := by
+  have hsum : ∀ A, T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout) =
+      ∑ Λ, C.regionIndicator hk Ω R t' Λ
+          (fluctMagnitude T.g (ℓ.regionFluct Ω A)) •
+        T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout) := fun A ↦ by
     rw [← Finset.sum_smul, C.sum_regionIndicator, one_smul]
   rw [integral_congr_ae (Filter.Eventually.of_forall hsum), integral_finsetSum _ fun Λ _ ↦ ?_]
   · exact Finset.sum_congr rfl fun Λ _ ↦
-      T.integral_regionIndicator_smul_fluctIntegrand_eq hB σ hR ht' Λ Φ Vout hw (h Λ)
+      T.integral_regionIndicator_smul_fluctIntegrand_eq hB Ω hR ht' Λ Φ Vout hw (h Λ)
   · exact hI.bdd_smul 1
       (CubeSystem.measurable_regionIndicator_fluctOnBonds _ R T.g t' Λ).aestronglyMeasurable
       (Filter.Eventually.of_forall fun _ ↦ CubeSystem.norm_regionIndicator_le_one)
@@ -532,37 +516,37 @@ vanish, `χ_{n+1}(Ω_{n+1})` or the other factors of the integrand over `A` vani
 (`fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero`), and both sides are `0`. -/
 theorem integrand_eq_sum_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (σ : ℓ.StepChoice hk) (hΛ : ℓ.Λ n ⊆ (T.W σ.region).sites) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
+    (Ω : ℓ.newRegions hk) (hΛ : ℓ.Λ n ⊆ (T.W Ω).sites) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
-    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.stepInnerCubes σ)
-    (f : GField G (C.cellNum (n + 1)) → ℝ) (Vout : ℓ.stepOutBonds σ.region → G.carrier)
-    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout) :
-    T.integrand σ.region R f Φ w (T.outField σ.region Vout) =
-      (f (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) *
-          H.stepOuterWeight ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g w
-            (T.outField σ.region Vout)) •
-        ∑ Λ, T.regionChangeTerm σ R t' Λ Φ w Vout := by
-  by_cases hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ)
-      (T.fibreField σ.region w (T.outField σ.region Vout)) = 0
+    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.regionInnerCubes Ω)
+    (f : GField G (C.cellNum (n + 1)) → ℝ) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
+    (hw : w ∈ T.regularSet Ω Vout) :
+    T.integrand Ω R f Φ w (T.outField Ω Vout) =
+      (f (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) *
+          H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w
+            (T.outField Ω Vout)) •
+        ∑ Λ, T.regionChangeTerm Ω R t' Λ Φ w Vout := by
+  by_cases hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion Ω)
+      (T.fibreField Ω w (T.outField Ω Vout)) = 0
   swap
-  · rw [integrand, stepIntegrand, T.integral_fluctIntegrand_eq_sum_regionChangeTerm hB σ hR ht' Φ
-      Vout hw (T.integrableOn_fluctIntegrand hΦ hΦb σ.region R Vout hw) fun Λ ↦
-        T.hyp_toBoundaryChangeStep (σ.toRegion R Λ) (T.boundaryChangeParams hN _ hΛ) hw hP]
-  by_cases hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
-      (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) = 0
+  · rw [integrand, stepIntegrand, T.integral_fluctIntegrand_eq_sum_regionChangeTerm hB Ω hR ht' Φ
+      Vout hw (T.integrableOn_fluctIntegrand hΦ hΦb Ω R Vout hw) fun Λ ↦
+        T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _ hΛ) hw hP]
+  by_cases hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
+      (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) = 0
   · simp only [integrand, stepIntegrand, stepOuterWeight, hχ, zero_mul, mul_zero, zero_smul]
   have h₀ := fun A (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) ↦
-    T.fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero σ hw hP hχ Φ hA
+    T.fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero Ω hw hP hχ Φ hA
   rw [integrand, stepIntegrand, Finset.sum_eq_zero fun Λ _ ↦
-    T.regionChangeTerm_eq_zero_of_forall_fluctFactor_eq_zero σ R t' Λ Φ w Vout h₀,
+    T.regionChangeTerm_eq_zero_of_forall_fluctFactor_eq_zero t' h₀,
     setIntegral_eq_zero_of_forall_eq_zero fun A hA ↦ ?_]
   rw [stepFluctIntegrand]
   exact smul_eq_zero_of_right _ (h₀ A hA)
 
 /-- **A term of `eq:step-identity` after the change of variables of every region `Λ`** (Core,
 `lem:step-term`, "The change of variables", and the remark after `def:step-operation`): at a
-choice `σ` with the region `Ω_{n+1}` and a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, under the
+region `Ω_{n+1}` and a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, under the
 hypotheses of `prop:boundary-change` on the numbers (`BoundaryChangeNumbers`) and
 `Λ_n ⊆ W(Ω_{n+1})`, taken once for all the fields and all the regions `Λ`, for a threshold
 `t' ≤ ϑ_n` of the regions and a bounded Borel function `Φ`, the term of `(Ω_{n+1}, 𝖱)` is the
@@ -571,21 +555,21 @@ times the sum over the unions `Λ` of cubes of `𝗋_{n+1}` of the terms of `(Ω
 (`regionChangeTerm`). -/
 theorem term_eq_integral_sum_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (σ : ℓ.StepChoice hk) (hΛ : ℓ.Λ n ⊆ (T.W σ.region).sites) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
+    (Ω : ℓ.newRegions hk) (hΛ : ℓ.Λ n ⊆ (T.W Ω).sites) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
-    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.stepInnerCubes σ)
+    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.regionInnerCubes Ω)
     (f : GField G (C.cellNum (n + 1)) → ℝ) :
-    T.term σ.region R f Φ =
-      ∫ Vout : ℓ.stepOutBonds σ.region → G.carrier, ∫ w in T.regularSet σ.region Vout,
-        (f (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) *
-            H.stepOuterWeight ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g w
-              (T.outField σ.region Vout)) •
-          ∑ Λ, T.regionChangeTerm σ R t' Λ Φ w Vout
+    T.term Ω R f Φ =
+      ∫ Vout : ℓ.stepOutBonds Ω → G.carrier, ∫ w in T.regularSet Ω Vout,
+        (f (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) *
+            H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w
+              (T.outField Ω Vout)) •
+          ∑ Λ, T.regionChangeTerm Ω R t' Λ Φ w Vout
         ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) :=
   integral_congr_ae (Filter.Eventually.of_forall fun Vout ↦
     setIntegral_congr_fun (measurable_prodMk_right (H.measurableSet_stepRegularSet ℓ T.hLR
-      σ.region (T.W σ.region).sites T.V T.ε)) fun _ hw ↦
-      T.integrand_eq_sum_regionChangeTerm hB hN σ hΛ ht' hΦ hΦb hR f Vout hw)
+      Ω (T.W Ω).sites T.V T.ε)) fun _ hw ↦
+      T.integrand_eq_sum_regionChangeTerm hB hN Ω hΛ ht' hΦ hΦb hR f Vout hw)
 
 end StepIdentitySetting
 
@@ -602,10 +586,9 @@ variable {H} in
 `∫ f(M(V_n)) χ_n(Ω_n) Φ(V_n) dV_n = Σ_{Ω_{n+1}} Σ_𝖱 ∫∫ f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} ·
   Σ_{Λ_{n+1}} regionChangeTerm dW dV^{out}_n`,
 
-with `Σ_Λ` still inside the integrals over `W` and `V^{out}_n` (their exchange is a later step),
-the term of `(Ω_{n+1}, 𝖱, Λ)` (`StepIdentitySetting.regionChangeTerm`) being taken at a choice
-`σ(Ω_{n+1})` of each region; it does not depend on the failing bonds or the set `𝖱` of the choice
-(`regionChangeTerm_eq_regionChangeIntegral`). -/
+with `Σ_Λ` still inside the integrals over `W` and `V^{out}_n` (their exchange is a later step), and
+the term of `(Ω_{n+1}, 𝖱, Λ)` (`StepIdentitySetting.regionChangeTerm`), a function of
+`(Ω_{n+1}, 𝖱, Λ)` (`regionChangeTerm_eq_regionChangeIntegral`). -/
 theorem integral_labelTest_eq_sum_regionChangeTerm [NeZero N] {r : ℝ} {L : ℕ}
     {O : OldTestsConstants} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
@@ -619,27 +602,20 @@ theorem integral_labelTest_eq_sum_regionChangeTerm [NeZero N] {r : ℝ} {L : ℕ
       H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
         IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
           (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
-    {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c)
-    (σ : ℓ.newRegions hk → ℓ.StepChoice hk) (hσ : ∀ Ω, (σ Ω).region = Ω) :
+    {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
     ∫ Vj : ℓ.haarBonds → G.carrier,
         (f (stepAverage C.toScales H.cubeTest.hr n hk (GField.glue ℓ.haarBonds Vj T.F)) *
           H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F)) • Φ (GField.glue ℓ.haarBonds Vj T.F)
         ∂(Measure.pi fun _ ↦ haar G) =
       ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset,
-        ∫ Vout : ℓ.stepOutBonds (σ Ω).region → G.carrier,
-          ∫ w in T.regularSet (σ Ω).region Vout,
-            (f (H.stepNewField ℓ T.hLR (σ Ω).region w (T.outField (σ Ω).region Vout)) *
-                H.stepOuterWeight ℓ T.hLR (σ Ω).region (T.W (σ Ω).region).sites T.V T.g w
-                  (T.outField (σ Ω).region Vout)) •
-              ∑ Λ, T.regionChangeTerm (σ Ω) R t' Λ Φ w Vout
+        ∫ Vout : ℓ.stepOutBonds Ω → G.carrier, ∫ w in T.regularSet Ω Vout,
+          (f (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) *
+              H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout)) •
+            ∑ Λ, T.regionChangeTerm Ω R t' Λ Φ w Vout
             ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) := by
   rw [integral_labelTest_eq_sum_step T hΦ hΦb hΦu hreg hf hfb]
-  refine Finset.sum_congr rfl fun Ω _ ↦ Finset.sum_congr rfl fun R hR ↦ ?_
-  have hR' : R ⊆ ℓ.stepInnerCubes (σ Ω) := by
-    rw [Label.stepInnerCubes, hσ Ω]
-    exact mem_powerset.1 hR
-  refine (congrArg (fun Ω' ↦ T.term Ω' R f Φ) (hσ Ω)).symm.trans ?_
-  exact T.term_eq_integral_sum_regionChangeTerm hB hN (σ Ω) (hΛ _) ht' hΦ hΦb hR' f
+  exact Finset.sum_congr rfl fun Ω _ ↦ Finset.sum_congr rfl fun R hR ↦
+    T.term_eq_integral_sum_regionChangeTerm hB hN Ω (hΛ Ω) ht' hΦ hΦb (mem_powerset.1 hR) f
 
 end HistoryTests
 
