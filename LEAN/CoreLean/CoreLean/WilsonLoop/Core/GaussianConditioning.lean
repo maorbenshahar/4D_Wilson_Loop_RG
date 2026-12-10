@@ -114,7 +114,7 @@ theorem charFunDual_gaussianOfForm {M : QuadraticForm ℝ E} (hM : M.PosDef) (�
   have h := complexGaussianIntegral_cexp_neg volume hM' (-I • (ofRealCLM ∘L ℓ))
   have e : ∀ x, (-I • (ofRealCLM ∘L ℓ)) x = -(ℓ x * I) := fun x ↦ by simp [mul_comm]
   have e' : M.complexForm.complexInvForm (-I • (ofRealCLM ∘L ℓ)) = -(M.invBilinDual ℓ ℓ : ℂ) := by
-    rw [complexInvForm_smul hM'.1 hM'.2, hM.complexInvForm_complexForm, neg_sq, I_sq, neg_one_mul]
+    rw [complexInvForm_smul, hM.complexInvForm_complexForm, neg_sq, I_sq, neg_one_mul]
   rw [complexGaussianIntegral_eq_integral_gaussianOfForm volume M.complexForm_apply_self, e'] at h
   simpa only [e, neg_neg, charFunDual_apply] using h
 
@@ -310,9 +310,6 @@ theorem integral_comp_fst_gaussianOfForm_eq_integral_tilted
         ((Γ.complexForm.bilinearComp (inl ℝ E₁ E₂) (inr ℝ E₁ E₂)).flip A.2) F
           ∂gaussianOfForm Γ := by
   have hΓ₁ := hΓ.comp_of_injective LinearMap.inl_injective
-  have hQ₁eq : Γ.complexForm.bilinearComp (inl ℝ E₁ E₂) (inl ℝ E₁ E₂) =
-      (Γ.comp (LinearMap.inl ℝ E₁ E₂)).complexForm := by
-    rw [Γ.complexForm_bilinearComp, coe_inl]
   set Q₁ := (Γ.comp (LinearMap.inl ℝ E₁ E₂)).complexForm
   set W := (Γ.complexForm.bilinearComp (inl ℝ E₁ E₂) (inr ℝ E₁ E₂)).flip
   simp_rw [complexGaussianTiltedIntegral_addHaar_eq μ₁ volume]
@@ -326,14 +323,10 @@ theorem integral_comp_fst_gaussianOfForm_eq_integral_tilted
   -- the density `e^{-Γ(A)/2}` splits as `e^{-Γ(0, A₂)/2} e^{-Γ₁₁(A₁, A₁)/2 - ⟨A₁, Γ₁₂A₂⟩}`
   have hρ : ∀ x y, ((Real.exp (-Γ (x, y) / 2) : ℝ) : ℂ) =
       cexp (-Γ (0, y) / 2) * cexp (-Q₁ x x / 2 - W y x) := fun x y ↦ by
-    have h : ((Γ (x, y) : ℝ) : ℂ) = Q₁ x x + Γ (0, y) + 2 * W y x := by
-      have e : (x, y) = inl ℝ E₁ E₂ x + inr ℝ E₁ E₂ y := by simp
-      have e' : ((0 : E₁), y) = inr ℝ E₁ E₂ y := rfl
-      rw [← hQ₁eq, e', ← Γ.complexForm_apply_self, ← Γ.complexForm_apply_self, e]
-      simp only [map_add, add_apply, bilinearComp_apply, W, flip_apply,
-        Γ.isSymmForm_complexForm (inr ℝ E₁ E₂ y) (inl ℝ E₁ E₂ x)]
-      ring
-    rw [Complex.ofReal_exp, ← Complex.exp_add, Complex.ofReal_div, Complex.ofReal_neg, h]
+    simp only [Q₁, W, flip_apply]
+    rw [Complex.ofReal_exp, ← Complex.exp_add, Complex.ofReal_div, Complex.ofReal_neg,
+      ← Γ.complexForm_apply_self, Γ.complexForm_apply_prod_self]
+    simp only [QuadraticMap.complexForm_apply_self, QuadraticMap.comp_apply, LinearMap.inr_apply]
     congr 1
     push_cast
     ring

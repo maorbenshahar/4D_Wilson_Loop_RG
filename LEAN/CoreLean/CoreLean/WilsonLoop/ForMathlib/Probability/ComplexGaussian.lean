@@ -42,10 +42,14 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
   `Q ∈ 𝒬` is invertible** (`lem:complex-gaussian`(i), the first step of its proof).
 * `ContinuousLinearMap.complexInvForm_eq`, `complexInvForm_eq_of_isInvertible`:
   `⟨v, Q⁻¹ v⟩ = v^c(w)` for any `w` with `Q^c(·, w) = v`; `complexInvForm_smul`: it is
-  quadratic, `⟨cv, Q⁻¹ cv⟩ = c² ⟨v, Q⁻¹ v⟩`;
+  quadratic, `⟨cv, Q⁻¹ cv⟩ = c² ⟨v, Q⁻¹ v⟩`, for every `Q`;
+  `complexInvForm_of_not_isInvertible`: it is the junk value `0` when `Q` is not invertible;
   `complexInvForm_ofReal_eq`: at a real functional `ℓ` with `Q(·, w) = ℓ`, it is `ℓ(w)`;
-  `complexInvForm_add_flip`: at a functional shifted by `Q(·, a)`, `a` real,
+  `complexInvForm_add_flip_of_isInvertible`: at a functional shifted by `Q(·, a)`, `a` real,
   `⟨w + Qa, Q⁻¹(w + Qa)⟩ = ⟨w, Q⁻¹w⟩ + 2⟨a, w⟩ + ⟨a, Qa⟩`;
+  `complexInvForm_complexDualMap_of_isInvertible`: `⟨Q^c w, Q⁻¹ Q^c w⟩ = Q^c(w, w)`.  These hold
+  for the forms whose dual map is invertible (`…_of_isInvertible`, with symmetry where it is used),
+  which include `𝒬` in finite dimension;
   `QuadraticMap.PosDef.complexInvForm_complexForm`: for the complex form of a positive definite
   `M`, it is the real inverse form `⟨ℓ, M⁻¹ℓ⟩` (`QuadraticMap.invBilinDual`).
 * `ContinuousLinearMap.IsSymmForm.bilinearComp`, `IsRePosDef.bilinearComp_of_injective`,
@@ -55,11 +59,13 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
 * `ProbabilityTheory.convex_complexGaussianForms`: `𝒬` is convex.
 * `ProbabilityTheory.ComplexGaussianIntegrable.add`, `…neg`, `…sub`, `…const_smul`, `…congr`,
   `complexGaussianIntegrable_finsetSum`: the integrable functions form a subspace;
-  `complexGaussianIntegral_add`, `complexGaussianIntegral_finsetSum`: `ν_Q` is additive on it;
+  `complexGaussianIntegral_add`, `…_sub`, `…_finsetSum`, `…_neg`: `ν_Q` is linear on it;
   `complexGaussianIntegrable_cexp_smul_iff`: the tilted integrand `e^{-⟨·, w⟩} Φ` in the form
   `e^{-Q(A, A)/2 - ⟨A, w⟩} Φ(A)` of `lem:complex-gaussian`(ii).
 * `ProbabilityTheory.complexGaussianIntegral_addHaar_eq`: **`ν_Q` does not depend on the additive
-  Haar measure `μ`**; `complexGaussianRoot_smul_measure`: the root scales inversely to `μ`.
+  Haar measure `μ`**, nor does integrability against it (`complexGaussianIntegrable_addHaar_iff`,
+  and `complexGaussianIntegrable_smul_measure_iff` for a multiple of `μ`);
+  `complexGaussianRoot_smul_measure`: the root scales inversely to `μ`.
 * `ProbabilityTheory.complexGaussianIntegral_eq_integral_gaussianOfForm`: **at a real form `Q`,
   `ν_Q` is the Gaussian measure `gaussianOfForm`**; `complexGaussianRoot_of_real`,
   `complexGaussianRoot_pos_of_real`: the root is then the positive real number
@@ -252,27 +258,35 @@ theorem complexInvForm_eq [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ]
     Q.complexInvForm v = v w.1 + I * v w.2 :=
   complexInvForm_eq_of_isInvertible (isInvertible_complexDualMap hs hp) hw
 
-/-- `⟨Q^c w, Q⁻¹ Q^c w⟩ = Q^c(w, w) = Q(w₁, w₁) - Q(w₂, w₂) + 2i Q(w₁, w₂)`. -/
-theorem complexInvForm_complexDualMap [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ] ℂ}
-    (hs : Q.IsSymmForm) (hp : Q.IsRePosDef) (w : E × E) :
+/-- The inverse form takes the junk value `0` when the dual map of `Q` is not invertible. -/
+@[simp]
+theorem complexInvForm_of_not_isInvertible {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hQ : ¬Q.complexDualMap.IsInvertible) (v : E →L[ℝ] ℂ) : Q.complexInvForm v = 0 := by
+  simp [complexInvForm, hQ]
+
+/-- `⟨Q^c w, Q⁻¹ Q^c w⟩ = Q^c(w, w) = Q(w₁, w₁) - Q(w₂, w₂) + 2i Q(w₁, w₂)`, for a symmetric form
+whose dual map is invertible. -/
+theorem complexInvForm_complexDualMap_of_isInvertible {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hs : Q.IsSymmForm) (hQ : Q.complexDualMap.IsInvertible) (w : E × E) :
     Q.complexInvForm (Q.complexDualMap w) = Q w.1 w.1 - Q w.2 w.2 + 2 * I * Q w.1 w.2 := by
-  rw [complexInvForm_eq hs hp rfl, complexDualMap_apply, complexDualMap_apply, hs w.2 w.1]
+  rw [complexInvForm_eq_of_isInvertible hQ rfl, complexDualMap_apply, complexDualMap_apply,
+    hs w.2 w.1]
   linear_combination (Q w.2 w.2) * I_sq
 
-/-- **The inverse form at a functional shifted by `Q(·, a)`**, `a ∈ E` real:
-`⟨w + Qa, Q⁻¹(w + Qa)⟩ = ⟨w, Q⁻¹w⟩ + 2⟨a, w⟩ + ⟨a, Qa⟩`.  If `Q^c(·, u) = w`, then
-`Q^c(·, u + a) = w + Qa`, and `⟨a, w⟩ = Q^c(a, u)` by the symmetry of `Q`. -/
-theorem complexInvForm_add_flip [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ] ℂ}
-    (hs : Q.IsSymmForm) (hp : Q.IsRePosDef) (w : E →L[ℝ] ℂ) (a : E) :
+/-- **The inverse form at a functional shifted by `Q(·, a)`**, `a ∈ E` real, for a symmetric form
+whose dual map is invertible: `⟨w + Qa, Q⁻¹(w + Qa)⟩ = ⟨w, Q⁻¹w⟩ + 2⟨a, w⟩ + ⟨a, Qa⟩`.  If
+`Q^c(·, u) = w`, then `Q^c(·, u + a) = w + Qa`, and `⟨a, w⟩ = Q^c(a, u)` by the symmetry of `Q`
+(the step of the proof of the Core's `lem:data-mean`(ii)). -/
+theorem complexInvForm_add_flip_of_isInvertible {Q : E →L[ℝ] E →L[ℝ] ℂ} (hs : Q.IsSymmForm)
+    (hQ : Q.complexDualMap.IsInvertible) (w : E →L[ℝ] ℂ) (a : E) :
     Q.complexInvForm (w + Q.flip a) = Q.complexInvForm w + 2 * w a + Q a a := by
   set u := Q.complexDualMap.inverse w
-  have hu : Q.complexDualMap u = w :=
-    (((isInvertible_complexDualMap hs hp).inverse_apply_eq).1 rfl).symm
+  have hu : Q.complexDualMap u = w := hQ.self_apply_inverse w
   have hua : Q.complexDualMap (u + (a, 0)) = w + Q.flip a := by
     ext x
     simp [← hu]
   have hwa : w a = Q a u.1 + I * Q a u.2 := by rw [← hu, complexDualMap_apply]
-  rw [complexInvForm_eq hs hp hua, complexInvForm_eq hs hp hu]
+  rw [complexInvForm_eq_of_isInvertible hQ hua, complexInvForm_eq_of_isInvertible hQ hu]
   simp only [add_apply, flip_apply, Prod.fst_add, Prod.snd_add, map_add, add_zero]
   linear_combination -hwa + hs u.1 a + I * hs u.2 a
 
@@ -281,15 +295,16 @@ theorem complexInvForm_add_flip [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →
 theorem complexInvForm_zero (Q : E →L[ℝ] E →L[ℝ] ℂ) : Q.complexInvForm 0 = 0 := by
   simp [complexInvForm]
 
-/-- **The inverse form is quadratic**: `⟨c v, Q⁻¹ (c v)⟩ = c² ⟨v, Q⁻¹ v⟩` for `c ∈ ℂ`.  If
-`Q^c(·, w) = v`, `w = w₁ + i w₂`, then `Q^c(·, c w) = c v`, `c w = (a w₁ - b w₂) + i (a w₂ + b w₁)`
-for `c = a + i b`. -/
-theorem complexInvForm_smul [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ] ℂ} (hs : Q.IsSymmForm)
-    (hp : Q.IsRePosDef) (c : ℂ) (v : E →L[ℝ] ℂ) :
+/-- **The inverse form is quadratic**: `⟨c v, Q⁻¹ (c v)⟩ = c² ⟨v, Q⁻¹ v⟩` for `c ∈ ℂ`, for every
+form `Q` (both sides are `0` when `Q` is not invertible).  If `Q^c(·, w) = v`, `w = w₁ + i w₂`,
+then `Q^c(·, c w) = c v`, `c w = (a w₁ - b w₂) + i (a w₂ + b w₁)` for `c = a + i b`. -/
+theorem complexInvForm_smul (Q : E →L[ℝ] E →L[ℝ] ℂ) (c : ℂ) (v : E →L[ℝ] ℂ) :
     Q.complexInvForm (c • v) = c ^ 2 * Q.complexInvForm v := by
+  by_cases hQ : Q.complexDualMap.IsInvertible
+  swap
+  · simp [hQ]
   set w := Q.complexDualMap.inverse v
-  have hw : Q.complexDualMap w = v :=
-    (((isInvertible_complexDualMap hs hp).inverse_apply_eq).1 rfl).symm
+  have hw : Q.complexDualMap w = v := hQ.self_apply_inverse v
   have hc : c = c.re + c.im * I := (Complex.re_add_im c).symm
   have hcw : Q.complexDualMap (c.re • w.1 - c.im • w.2, c.re • w.2 + c.im • w.1) = c • v := by
     ext x
@@ -298,16 +313,24 @@ theorem complexInvForm_smul [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[�
     simp only [complexDualMap_apply, map_sub, map_add, map_smul, smul_apply, ← this,
       Complex.real_smul, smul_eq_mul]
     linear_combination (-(c.im : ℂ) * Q x w.2) * I_sq - (Q x w.1 + I * Q x w.2) * hc
-  rw [complexInvForm_eq hs hp hcw, complexInvForm_eq hs hp hw]
+  rw [complexInvForm_eq_of_isInvertible hQ hcw, complexInvForm_eq_of_isInvertible hQ hw]
   simp only [smul_apply, map_sub, map_add, map_smul, Complex.real_smul, smul_eq_mul]
   linear_combination (-c * c.im * v w.2) * I_sq - c * (v w.1 + I * v w.2) * hc
 
 /-- **The inverse form of a real form at a real functional**: if `Q(x, w) = ℓ(x)` for all `x`,
-with real values `ℓ`, then `⟨ℓ, Q⁻¹ ℓ⟩ = ℓ(w)`. -/
+with real values `ℓ`, and the dual map of `Q` is invertible, then `⟨ℓ, Q⁻¹ ℓ⟩ = ℓ(w)`. -/
+theorem complexInvForm_ofReal_eq_of_isInvertible {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hQ : Q.complexDualMap.IsInvertible) {ℓ : E →L[ℝ] ℝ} {w : E} (hw : ∀ x, Q x w = ℓ x) :
+    Q.complexInvForm (ofRealCLM ∘L ℓ) = ℓ w :=
+  (complexInvForm_eq_of_isInvertible hQ (w := (w, 0)) (ext fun x ↦ by simp [hw])).trans
+    (by simp)
+
+/-- **The inverse form of a real form at a real functional**: if `Q(x, w) = ℓ(x)` for all `x`,
+with real values `ℓ`, and `Q ∈ 𝒬`, then `⟨ℓ, Q⁻¹ ℓ⟩ = ℓ(w)`. -/
 theorem complexInvForm_ofReal_eq [FiniteDimensional ℝ E] {Q : E →L[ℝ] E →L[ℝ] ℂ}
     (hs : Q.IsSymmForm) (hp : Q.IsRePosDef) {ℓ : E →L[ℝ] ℝ} {w : E}
     (hw : ∀ x, Q x w = ℓ x) : Q.complexInvForm (ofRealCLM ∘L ℓ) = ℓ w :=
-  (complexInvForm_eq hs hp (w := (w, 0)) (ext fun x ↦ by simp [hw])).trans (by simp)
+  complexInvForm_ofReal_eq_of_isInvertible (isInvertible_complexDualMap hs hp) hw
 
 /-- The inverse form is continuous in the functional. -/
 theorem continuous_complexInvForm (Q : E →L[ℝ] E →L[ℝ] ℂ) : Continuous Q.complexInvForm := by
@@ -458,6 +481,11 @@ theorem complexGaussianIntegral_smul (Q : E →L[ℝ] E →L[ℝ] ℂ) (c : ℂ)
     complexGaussianIntegral μ Q (fun x ↦ c • f x) = c • complexGaussianIntegral μ Q f := by
   simp_rw [complexGaussianIntegral, smul_comm _ c, integral_smul, smul_comm c]
 
+/-- `ν_Q` is odd: `∫ -f dν_Q = -∫ f dν_Q`. -/
+theorem complexGaussianIntegral_neg (Q : E →L[ℝ] E →L[ℝ] ℂ) (f : E → F) :
+    complexGaussianIntegral μ Q (fun x ↦ -f x) = -complexGaussianIntegral μ Q f := by
+  simp_rw [complexGaussianIntegral, smul_neg, integral_neg, smul_neg]
+
 /-- **`f` is integrable against the complex Gaussian `ν_Q`**: `e^{-Q(A, A)/2} f(A)` is integrable
 for `μ`.  This is the condition under which `∫ f dν_Q` is additive in `f`
 (`complexGaussianIntegral_add`) and Fubini's theorem applies to it
@@ -527,6 +555,13 @@ theorem complexGaussianIntegral_add {Q : E →L[ℝ] E →L[ℝ] ℂ} {f g : E �
       complexGaussianIntegral μ Q f + complexGaussianIntegral μ Q g := by
   simp_rw [complexGaussianIntegral, smul_add, integral_add hf.integrable hg.integrable, smul_add]
 
+/-- `ν_Q` is subtractive on the functions integrable against it. -/
+theorem complexGaussianIntegral_sub {Q : E →L[ℝ] E →L[ℝ] ℂ} {f g : E → F}
+    (hf : ComplexGaussianIntegrable μ Q f) (hg : ComplexGaussianIntegrable μ Q g) :
+    complexGaussianIntegral μ Q (fun x ↦ f x - g x) =
+      complexGaussianIntegral μ Q f - complexGaussianIntegral μ Q g := by
+  simp_rw [sub_eq_add_neg, complexGaussianIntegral_add hf hg.neg, complexGaussianIntegral_neg]
+
 /-- `ν_Q` of a finite sum of functions integrable against it is the sum. -/
 theorem complexGaussianIntegral_finsetSum {α : Type*} {Q : E →L[ℝ] E →L[ℝ] ℂ} (t : Finset α)
     {f : α → E → F} (hf : ∀ i ∈ t, ComplexGaussianIntegrable μ Q (f i)) :
@@ -550,6 +585,21 @@ theorem complexGaussianIntegral_smul_measure {c : ENNReal} (hc : c ≠ 0) (hc' :
   rw [complexGaussianIntegral, complexGaussianRoot_smul_measure, integral_smul_measure,
     ← Complex.coe_smul, smul_smul, mul_comm, ← mul_assoc, mul_inv_cancel₀ h, one_mul,
     complexGaussianIntegral]
+
+/-- **Integrability against `ν_Q` does not change when the measure is multiplied by a positive
+finite constant.** -/
+theorem complexGaussianIntegrable_smul_measure_iff {c : ENNReal} (hc : c ≠ 0) (hc' : c ≠ ⊤)
+    {Q : E →L[ℝ] E →L[ℝ] ℂ} {f : E → F} :
+    ComplexGaussianIntegrable (c • μ) Q f ↔ ComplexGaussianIntegrable μ Q f :=
+  integrable_smul_measure hc hc'
+
+/-- **Integrability against `ν_Q` does not depend on the additive Haar measure.** -/
+theorem complexGaussianIntegrable_addHaar_iff [BorelSpace E] [FiniteDimensional ℝ E]
+    (ν : Measure E) [μ.IsAddHaarMeasure] [ν.IsAddHaarMeasure] {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    {f : E → F} : ComplexGaussianIntegrable μ Q f ↔ ComplexGaussianIntegrable ν Q f := by
+  have hc := (Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure μ ν).ne'
+  rw [Measure.isAddLeftInvariant_eq_smul μ ν, ENNReal.smul_def,
+    complexGaussianIntegrable_smul_measure_iff _ (by simpa using hc) ENNReal.coe_ne_top]
 
 /-- **`ν_Q` does not depend on the additive Haar measure**: any two are proportional. -/
 theorem complexGaussianIntegral_addHaar_eq [BorelSpace E] [FiniteDimensional ℝ E]

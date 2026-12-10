@@ -26,8 +26,10 @@ of variables.
   `complexGaussianTiltedIntegral_addHaar_eq`: it does not depend on the additive Haar measure.
 * `ProbabilityTheory.aestronglyMeasurable_complexGaussianTiltedIntegral`: it is measurable in the
   functional.
-* `ProbabilityTheory.complexGaussianTiltedIntegral_add_flip`: **a real source `Qa` is a
-  translation of the integration variable**, `Ψ_Q[w + Qa; F] = Ψ_Q[w; F(· - a)]`.
+* `ProbabilityTheory.complexGaussianTiltedIntegral_add_flip_of_isInvertible`,
+  `complexGaussianTiltedIntegral_add_flip`: **a real source `Qa` is a translation of the
+  integration variable**, `Ψ_Q[w + Qa; F] = Ψ_Q[w; F(· - a)]`, for a symmetric invertible `Q`
+  (for instance `Q ∈ 𝒬` in finite dimension).
 * `ProbabilityTheory.complexGaussianTiltedIntegral_blockDiagonal_bilin_of_isInvertible`,
   `…_smul_of_isInvertible`, and their forms `complexGaussianTiltedIntegral_blockDiagonal_bilin`,
   `…_smul` for `Q₁, Q₂ ∈ 𝒬`: **the tilted integral of a block-diagonal form factorises**,
@@ -133,31 +135,42 @@ theorem aestronglyMeasurable_complexGaussianTiltedIntegral [OpensMeasurableSpace
     exact .smul (Continuous.aestronglyMeasurable (by fun_prop))
       (.smul (Continuous.aestronglyMeasurable (by fun_prop)) hF.comp_snd)
 
-variable [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure]
-
 /-- **Translating the integration variable by a real vector** (`lem:data-mean`(ii), the step of its
-proof): a source `Q a`, `a ∈ E` real, is the translation of the integrand by `a`,
+proof): for a symmetric form `Q` whose dual map is invertible and a translation-invariant measure
+`μ`, a source `Q a`, `a ∈ E` real, is the translation of the integrand by `a`,
 `Ψ_Q[w + Qa; F] = Ψ_Q[w; F(· - a)]`, for every complex functional `w`.  In the exponent,
 `-½⟨w + Qa, Q⁻¹(w + Qa)⟩ - ⟨A, w + Qa⟩ - ½⟨A, QA⟩` is
-`-½⟨w, Q⁻¹w⟩ - ⟨A'', w⟩ - ½⟨A'', QA''⟩` at `A = A'' - a`, and the Lebesgue measure is
-translation invariant. -/
-theorem complexGaussianTiltedIntegral_add_flip {Q : E →L[ℝ] E →L[ℝ] ℂ}
-    (hQ : Q ∈ complexGaussianForms E) (w : E →L[ℝ] ℂ) (a : E) (F : E → G) :
+`-½⟨w, Q⁻¹w⟩ - ⟨A'', w⟩ - ½⟨A'', QA''⟩` at `A = A'' - a`
+(`ContinuousLinearMap.complexInvForm_add_flip_of_isInvertible`). -/
+theorem complexGaussianTiltedIntegral_add_flip_of_isInvertible [MeasurableAdd E] (μ : Measure E)
+    [μ.IsAddRightInvariant] {Q : E →L[ℝ] E →L[ℝ] ℂ} (hs : Q.IsSymmForm)
+    (hQ : Q.complexDualMap.IsInvertible) (w : E →L[ℝ] ℂ) (a : E) (F : E → G) :
     complexGaussianTiltedIntegral μ Q (w + Q.flip a) F =
       complexGaussianTiltedIntegral μ Q w (fun x ↦ F (x - a)) := by
   have e : ∀ x, cexp (-Q (x - a) (x - a) / 2) • cexp (-(w + Q.flip a) (x - a)) • F (x - a) =
       cexp (w a + Q a a / 2) • (cexp (-Q x x / 2) • cexp (-w x) • F (x - a)) := fun x ↦ by
     simp only [smul_smul, ← Complex.exp_add]
     congr 2
-    simp only [map_sub, sub_apply, add_apply, flip_apply, hQ.1 a x]
+    simp only [map_sub, sub_apply, add_apply, flip_apply, hs a x]
     ring
   rw [complexGaussianTiltedIntegral, complexGaussianIntegral,
     ← integral_sub_right_eq_self _ a]
   simp_rw [e]
-  rw [integral_smul, complexInvForm_add_flip hQ.1 hQ.2, smul_comm (complexGaussianRoot μ Q),
-    smul_smul, ← Complex.exp_add, complexGaussianTiltedIntegral, complexGaussianIntegral]
+  rw [integral_smul, complexInvForm_add_flip_of_isInvertible hs hQ,
+    smul_comm (complexGaussianRoot μ Q), smul_smul, ← Complex.exp_add,
+    complexGaussianTiltedIntegral, complexGaussianIntegral]
   congr 2
   ring
+
+/-- **Translating the integration variable by a real vector** (`lem:data-mean`(ii), the step of
+its proof): for `Q ∈ 𝒬` and an additive Haar measure `μ`, `Ψ_Q[w + Qa; F] = Ψ_Q[w; F(· - a)]`. -/
+theorem complexGaussianTiltedIntegral_add_flip [BorelSpace E] [FiniteDimensional ℝ E]
+    (μ : Measure E) [μ.IsAddHaarMeasure] {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    (hQ : Q ∈ complexGaussianForms E) (w : E →L[ℝ] ℂ) (a : E) (F : E → G) :
+    complexGaussianTiltedIntegral μ Q (w + Q.flip a) F =
+      complexGaussianTiltedIntegral μ Q w (fun x ↦ F (x - a)) :=
+  complexGaussianTiltedIntegral_add_flip_of_isInvertible μ hQ.1
+    (isInvertible_complexDualMap hQ.1 hQ.2) w a F
 
 end Tilted
 

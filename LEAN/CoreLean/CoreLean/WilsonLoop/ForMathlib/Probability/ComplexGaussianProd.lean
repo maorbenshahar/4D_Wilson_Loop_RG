@@ -26,6 +26,11 @@ is the second topic of this file.
 
 ## Main statements
 
+* `ContinuousLinearMap.apply_prod_eq_blocks`: **a form on a product is the sum of its four blocks**
+  `Q(ιᵢ ·, ιⱼ ·)`; `ContinuousLinearMap.IsSymmForm.apply_prod_self`: on the diagonal, for a
+  symmetric form, `Q(x, x) = Q₁₁(x₁, x₁) + 2 Q₁₂(x₁, x₂) + Q₂₂(x₂, x₂)`;
+  `QuadraticMap.complexForm_apply_prod_self`: the same for the complex form of a real quadratic
+  form, with the blocks `(Γ ∘ inl)^c`, `Γ^c(inl ·, inr ·)` and `(Γ ∘ inr)^c`.
 * `ContinuousLinearMap.blockDiagonal_bilinearComp_inl`, `…_inr`, `…_inl_inr`, `…_inr_inl`: the
   blocks of `Q₁ ⊕ Q₂`; `ContinuousLinearMap.eq_blockDiagonal_iff`: **a form on a product is the
   block-diagonal form of its diagonal blocks iff its off-diagonal blocks vanish**.
@@ -34,7 +39,7 @@ is the second topic of this file.
   `ProbabilityTheory.bilinearComp_equiv_mem_complexGaussianForms_iff`: `𝒬` is invariant under a
   linear equivalence.
 * `ContinuousLinearMap.complexDualMap_blockDiagonal`, `complexDualMap_blockDiagonal_eq_comp`,
-  `isInvertible_complexDualMap_blockDiagonal`: `Q₁ ⊕ Q₂` is invertible if `Q₁` and `Q₂` are;
+  `isInvertible_complexDualMap_blockDiagonal_iff`: `Q₁ ⊕ Q₂` is invertible iff `Q₁` and `Q₂` are;
   `complexInvForm_blockDiagonal_of_isInvertible`, `complexInvForm_blockDiagonal`: the inverse
   form of `Q₁ ⊕ Q₂` at `w₁ ⊕ w₂` is the sum of the inverse forms.
 * `ProbabilityTheory.complexGaussianRoot_blockDiagonal`: **the root of `Q₁ ⊕ Q₂` for the product
@@ -59,6 +64,9 @@ is the second topic of this file.
   `B₁.compl₁₂ fst fst + B₂.compl₁₂ snd snd` in `QuadraticMap.polarBilin_prod`.  The name follows
   `Matrix.blockDiagonal` (`Matrix.blockDiag` extracts the blocks); `ContinuousLinearMap.prod` is
   the map `x ↦ (f x, g x)`.
+* The blocks of a form `Q` on `E₁ × E₂` are not given names: the block `Qᵢⱼ` is
+  `Q.bilinearComp ιᵢ ιⱼ` with `ι₁ = inl`, `ι₂ = inr`, which `simp` evaluates through
+  `bilinearComp_apply`, and which the statements of the Core's blocks (`Γ₁₁`, `Γ₁₂`) use as such.
 
 ## References
 
@@ -118,6 +126,18 @@ theorem blockDiagonal_bilinearComp_inr_inl :
   ext
   simp
 
+/-- **A form on a product is the sum of its four blocks**:
+`Q(x, y) = Q₁₁(x₁, y₁) + Q₁₂(x₁, y₂) + Q₂₁(x₂, y₁) + Q₂₂(x₂, y₂)`, with the blocks
+`Qᵢⱼ = Q(ιᵢ ·, ιⱼ ·)` along the inclusions `ι₁ = inl`, `ι₂ = inr` of the factors. -/
+theorem apply_prod_eq_blocks (Q : E₁ × E₂ →L[𝕜] E₁ × E₂ →L[𝕜] F) (x y : E₁ × E₂) :
+    Q x y = Q.bilinearComp (inl 𝕜 E₁ E₂) (inl 𝕜 E₁ E₂) x.1 y.1 +
+      Q.bilinearComp (inl 𝕜 E₁ E₂) (inr 𝕜 E₁ E₂) x.1 y.2 +
+      Q.bilinearComp (inr 𝕜 E₁ E₂) (inl 𝕜 E₁ E₂) x.2 y.1 +
+      Q.bilinearComp (inr 𝕜 E₁ E₂) (inr 𝕜 E₁ E₂) x.2 y.2 := by
+  conv_lhs => rw [← Prod.fst_add_snd x, ← Prod.fst_add_snd y]
+  simp only [map_add, add_apply, bilinearComp_apply, inl_apply, inr_apply]
+  abel
+
 /-- **A form on a product is block-diagonal iff its off-diagonal blocks vanish**: `Q` is the
 block-diagonal form of its blocks `Q(inl ·, inl ·)` and `Q(inr ·, inr ·)` iff
 `Q(inl ·, inr ·) = 0` and `Q(inr ·, inl ·) = 0`. -/
@@ -129,14 +149,9 @@ theorem eq_blockDiagonal_iff {Q : E₁ × E₂ →L[𝕜] E₁ × E₂ →L[𝕜
   refine ⟨fun h ↦ ?_, fun ⟨h₁, h₂⟩ ↦ ?_⟩
   · rw [h]
     simp
-  · have e₁ : ∀ a b, Q (a, 0) (0, b) = 0 := fun a b ↦ by
-      simpa using DFunLike.congr_fun (DFunLike.congr_fun h₁ a) b
-    have e₂ : ∀ a b, Q (0, a) (b, 0) = 0 := fun a b ↦ by
-      simpa using DFunLike.congr_fun (DFunLike.congr_fun h₂ a) b
-    refine ContinuousLinearMap.ext fun x ↦ ContinuousLinearMap.ext fun y ↦ ?_
-    simp only [blockDiagonal_apply, bilinearComp_apply, inl_apply, inr_apply]
-    conv_lhs => rw [← Prod.fst_add_snd x, ← Prod.fst_add_snd y]
-    simp only [map_add, add_apply, e₁, e₂, add_zero, zero_add]
+  · refine ContinuousLinearMap.ext fun x ↦ ContinuousLinearMap.ext fun y ↦ ?_
+    rw [apply_prod_eq_blocks, h₁, h₂, apply_prod_eq_blocks (blockDiagonal _ _)]
+    simp
 
 end BlockDiagonal
 
@@ -162,6 +177,19 @@ theorem isRePosDef_blockDiagonal_iff {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ} 
     linarith [h.1.re_nonneg x.1, h.2 x.2 h₂]
   · linarith [h.1 x.1 h₁, h.2.re_nonneg x.2]
 
+/-- **A symmetric form on a product on the diagonal**:
+`Q(x, x) = Q₁₁(x₁, x₁) + 2 Q₁₂(x₁, x₂) + Q₂₂(x₂, x₂)`, the two off-diagonal blocks being
+transposes of each other: the display `⟨A, ΓA⟩ = ⟨A₁, Γ₁₁A₁⟩ + 2⟨A₁, Γ₁₂A₂⟩ + ⟨A₂, Γ₂₂A₂⟩` of the
+proof of the Core's `lem:gaussian-conditioning`. -/
+theorem IsSymmForm.apply_prod_self {Q : E₁ × E₂ →L[ℝ] E₁ × E₂ →L[ℝ] F} (hQ : Q.IsSymmForm)
+    (x : E₁ × E₂) :
+    Q x x = Q.bilinearComp (inl ℝ E₁ E₂) (inl ℝ E₁ E₂) x.1 x.1 +
+      2 • Q.bilinearComp (inl ℝ E₁ E₂) (inr ℝ E₁ E₂) x.1 x.2 +
+      Q.bilinearComp (inr ℝ E₁ E₂) (inr ℝ E₁ E₂) x.2 x.2 := by
+  rw [apply_prod_eq_blocks, bilinearComp_apply Q _ _ x.2, hQ (inr ℝ E₁ E₂ x.2),
+    ← bilinearComp_apply, two_nsmul]
+  abel
+
 /-- **`Q^c(·, w)` of a block-diagonal form** is the sum of the two blocks: for
 `w = (w₁, w₂) ∈ (E₁ × E₂)^c`, `(Q₁ ⊕ Q₂)^c(·, w) = Q₁^c(·, w|E₁) ⊕ Q₂^c(·, w|E₂)`. -/
 theorem complexDualMap_blockDiagonal (Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ) (Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ)
@@ -181,14 +209,25 @@ theorem complexDualMap_blockDiagonal_eq_comp (Q₁ : E₁ →L[ℝ] E₁ →L[�
           (ContinuousLinearEquiv.prodProdProdComm ℝ E₁ E₂ E₁ E₂).toContinuousLinearMap := by
   ext w x <;> simp
 
-/-- **A block-diagonal form is invertible if its blocks are**: `(Q₁ ⊕ Q₂)^c` is invertible if
-`Q₁^c` and `Q₂^c` are (the Core's `lem:complex-gaussian`(i), used in
-`lem:fluctuation-identity`(iii)). -/
+/-- **A block-diagonal form is invertible iff its blocks are**: `(Q₁ ⊕ Q₂)^c` is invertible iff
+`Q₁^c` and `Q₂^c` are.  A fact of linear algebra, not stated in the Core: it carries the
+invertibility of `lem:complex-gaussian`(i) between `Q(s)` and its blocks, where
+`lem:fluctuation-identity`(iii) writes `Q(s)` as a direct sum. -/
+@[simp]
+theorem isInvertible_complexDualMap_blockDiagonal_iff {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ}
+    {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} :
+    (Q₁.blockDiagonal Q₂).complexDualMap.IsInvertible ↔
+      Q₁.complexDualMap.IsInvertible ∧ Q₂.complexDualMap.IsInvertible := by
+  simp [complexDualMap_blockDiagonal_eq_comp]
+
+/-- **A block-diagonal form is invertible if its blocks are**: a fact of linear algebra, not
+stated in the Core, which carries the invertibility of `lem:complex-gaussian`(i) from the blocks to
+`Q(s)`, where `lem:fluctuation-identity`(iii) writes `Q(s)` as a direct sum. -/
 theorem isInvertible_complexDualMap_blockDiagonal {Q₁ : E₁ →L[ℝ] E₁ →L[ℝ] ℂ}
     {Q₂ : E₂ →L[ℝ] E₂ →L[ℝ] ℂ} (h₁ : Q₁.complexDualMap.IsInvertible)
     (h₂ : Q₂.complexDualMap.IsInvertible) :
-    (Q₁.blockDiagonal Q₂).complexDualMap.IsInvertible := by
-  simpa [complexDualMap_blockDiagonal_eq_comp] using h₁.prodMap h₂
+    (Q₁.blockDiagonal Q₂).complexDualMap.IsInvertible :=
+  isInvertible_complexDualMap_blockDiagonal_iff.2 ⟨h₁, h₂⟩
 
 /-- **The inverse form of a block-diagonal form is the sum of the inverse forms**:
 `⟨w₁ ⊕ w₂, (Q₁ ⊕ Q₂)⁻¹(w₁ ⊕ w₂)⟩ = ⟨w₁, Q₁⁻¹w₁⟩ + ⟨w₂, Q₂⁻¹w₂⟩` for invertible `Q₁`, `Q₂`
@@ -200,8 +239,8 @@ theorem complexInvForm_blockDiagonal_of_isInvertible {Q₁ : E₁ →L[ℝ] E₁
       Q₁.complexInvForm w₁ + Q₂.complexInvForm w₂ := by
   set u₁ := Q₁.complexDualMap.inverse w₁
   set u₂ := Q₂.complexDualMap.inverse w₂
-  have hu₁ : Q₁.complexDualMap u₁ = w₁ := ((h₁.inverse_apply_eq).1 rfl).symm
-  have hu₂ : Q₂.complexDualMap u₂ = w₂ := ((h₂.inverse_apply_eq).1 rfl).symm
+  have hu₁ : Q₁.complexDualMap u₁ = w₁ := h₁.self_apply_inverse w₁
+  have hu₂ : Q₂.complexDualMap u₂ = w₂ := h₂.self_apply_inverse w₂
   have hu : (Q₁.blockDiagonal Q₂).complexDualMap ((u₁.1, u₂.1), (u₁.2, u₂.2)) =
       w₁.coprod w₂ := by
     rw [complexDualMap_blockDiagonal, hu₁, hu₂]
@@ -263,6 +302,29 @@ theorem complexInvForm_bilinearComp_equiv (e : E ≃L[ℝ] E') (Q : E' →L[ℝ]
 end Equiv
 
 end ContinuousLinearMap
+
+/-! ### The blocks of a real quadratic form on a product -/
+
+namespace QuadraticMap
+
+open ContinuousLinearMap
+
+variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
+  [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [FiniteDimensional ℝ E₂]
+
+/-- **The complex form of a real quadratic form on a product, by blocks**, on the diagonal:
+`Γ^c(A, A) = Γ₁₁(A₁, A₁) + 2 Γ₁₂(A₁, A₂) + Γ₂₂(A₂, A₂)`, with the blocks `Γ₁₁ = (Γ ∘ inl)^c`,
+`Γ₁₂ = Γ^c(inl ·, inr ·)` and `Γ₂₂ = (Γ ∘ inr)^c`: the display
+`⟨A, ΓA⟩ = ⟨A₁, Γ₁₁A₁⟩ + 2⟨A₁, Γ₁₂A₂⟩ + ⟨A₂, Γ₂₂A₂⟩` of the proof of the Core's
+`lem:gaussian-conditioning`, which splits the Gaussian density `e^{-⟨A, ΓA⟩/2}`. -/
+theorem complexForm_apply_prod_self (Γ : QuadraticForm ℝ (E₁ × E₂)) (x : E₁) (y : E₂) :
+    Γ.complexForm (x, y) (x, y) = (Γ.comp (LinearMap.inl ℝ E₁ E₂)).complexForm x x +
+      2 * Γ.complexForm.bilinearComp (inl ℝ E₁ E₂) (inr ℝ E₁ E₂) x y +
+      (Γ.comp (LinearMap.inr ℝ E₁ E₂)).complexForm y y := by
+  rw [Γ.isSymmForm_complexForm.apply_prod_self, Γ.complexForm_bilinearComp,
+    Γ.complexForm_bilinearComp, coe_inl, coe_inr, two_nsmul, two_mul]
+
+end QuadraticMap
 
 namespace ProbabilityTheory
 
