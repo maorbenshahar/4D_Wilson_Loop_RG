@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LinearSize
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 
 /-!
 # The linear size under the contraction of `l` layers — `lem:contracted-geometry`(iii)
@@ -19,9 +20,11 @@ file proves both for every `l`, on upstream's grids of the torus.
 
 * `CoreLean.WilsonLoop.Cubes.near_iff_exists_int`: cubes within distance `r` differ by an integer
   vector of entries at most `r`.
-* `CoreLean.Contracted.Grid.enlargeIter_eq_tilde_iterate`,
-  `CoreLean.Contracted.Grid.image_K_enlargeIter_succ`: `Z^{∼l}` is upstream's `l`-fold `tilde`,
-  and `Z'_{l+1}` is upstream's `prime` of `Z^{∼l}`, so that `Z'_1 = Z'`.
+* `CoreLean.Contracted.Grid.touch_iff_near_one`,
+  `CoreLean.Contracted.Grid.enlargeIter_eq_tilde_iterate`,
+  `CoreLean.Contracted.Grid.image_K_enlargeIter_succ`: upstream's `Touch` is `Cubes.Near 1`,
+  `Z^{∼l}` is upstream's `l`-fold `tilde`, and `Z'_{l+1}` is upstream's `prime` of `Z^{∼l}`, so
+  that `Z'_1 = Z'`.
 * `CoreLean.Contracted.Grid.dist_centre_le_of_near`,
   `CoreLean.Contracted.Grid.near_of_dist_centre_lt`, `CoreLean.Contracted.Grid.touch_K_of_near`:
   distances of cubes, and fine cubes within distance `L` have touching coarse cubes.
@@ -29,16 +32,18 @@ file proves both for every `l`, on upstream's grids of the torus.
   `CoreLean.Contracted.Grid.far_of_forall_not_touch_K` (a coarse cube which touches no cube of
   `D'_l` is far from `D`), `CoreLean.Contracted.Grid.isPreconnected_union_cubes_image_K` (`D'_l`
   is joined to `D` inside `D'_l`), and `CoreLean.Contracted.Grid.exists_seg_near`,
-  `CoreLean.Contracted.Grid.exists_seg_of_mem_image_K` (the paths of length `≤ 2la` from a cube
-  of `Z` to each cube of `Z'_l`).
+  `CoreLean.Contracted.Grid.IsLayerPath`,
+  `CoreLean.Contracted.Grid.exists_isLayerPath_of_mem_image_K` (the paths of length `≤ 2la` from
+  a cube of `Z` to each cube of `Z'_l`).
 * `CoreLean.Contracted.Grid.card_filter_dist_le`: the `81`-cube count.
-* `CoreLean.Contracted.Grid.count_mass_of_isPreconnected`: the absolute form of upstream's
-  `CoreLean.Contracted.Grid.count_mass`, with one additional ball.
-* `CoreLean.Contracted.Grid.le_mul_a_mul_d_add`: a bound for every admissible family bounds the
+* `CoreLean.Contracted.Grid.count_mass_add`: upstream's `CoreLean.Contracted.Grid.count_mass`
+  without a far set, with one additional ball.
+* `CoreLean.Contracted.sum_lenOut_image_le`: the cost of a family of paths.
+* `CoreLean.Contracted.Grid.le_mul_d_add`: a bound for every admissible family bounds the
   linear size.
-* `CoreLean.Contracted.Grid.contracted_iii_iterate_abs`,
+* `CoreLean.Contracted.Grid.contracted_iii_iterate_absolute`,
   `CoreLean.Contracted.Grid.contracted_iii_iterate`: the two inequalities;
-  `CoreLean.Contracted.Grid.contracted_iii_iterate_sharp`: the relative one with `324`.
+  `CoreLean.Contracted.Grid.contracted_iii_iterate'`: the relative one with `324`.
 
 ## Implementation notes
 
@@ -93,22 +98,18 @@ theorem near_iff_exists_int :
 
 end WilsonLoop.Cubes
 
-/-- A real number within `l + 1/2` of `0` is within `1/2` of an integer within `l` of `0`. -/
-theorem Contracted.exists_int_abs_le_abs_sub_le {t : ℝ} {l : ℕ} (ht : |t| ≤ l + 1 / 2) :
-    ∃ k : ℤ, |k| ≤ l ∧ |t - k| ≤ 1 / 2 := by
-  rw [abs_le] at ht
-  set k₀ := ⌈t - 1 / 2⌉
-  have h1 : t - 1 / 2 ≤ k₀ := Int.le_ceil _
-  have h2 : (k₀ : ℝ) < t - 1 / 2 + 1 := Int.ceil_lt_add_one _
-  have hk₀ : k₀ ≤ l := Int.ceil_le.2 (by push_cast; linarith)
-  refine ⟨max (-l) k₀, ?_, ?_⟩
-  · rw [abs_le]; constructor <;> omega
-  · rcases le_total (-(l : ℤ)) k₀ with hk | hk
-    · rw [max_eq_right hk, abs_le]; constructor <;> linarith
-    · rw [max_eq_left hk, abs_le]
-      have : (k₀ : ℝ) ≤ -l := by exact_mod_cast hk
-      push_cast
-      constructor <;> linarith
+namespace Contracted
+
+/-- **The cost of a family of paths**: segments `σ i`, `i ∈ I`, of Euclidean length at most `b`
+have total length at most `#I · b` outside any set. -/
+theorem sum_lenOut_image_le {s : ℝ} {N : ℕ} {ι : Type*} [DecidableEq Seg] (I : Finset ι)
+    (σ : ι → Seg) (F : Set (Torus s N)) {b : ℝ} (hσ : ∀ i ∈ I, eu (σ i).2 ≤ b) :
+    ∑ τ ∈ I.image σ, lenOut s N F τ ≤ I.card * b := by
+  refine (Finset.sum_image_le_of_nonneg fun τ _ ↦ lenOut_nonneg F τ).trans ?_
+  refine (Finset.sum_le_sum fun i hi ↦ (lenOut_le_eu F _).trans (hσ i hi)).trans ?_
+  rw [Finset.sum_const, nsmul_eq_mul]
+
+end Contracted
 
 namespace Contracted.Grid
 
@@ -117,6 +118,10 @@ open WilsonLoop
 variable {g : Grid}
 
 /-! ### `X^{∼l}` on upstream's grids -/
+
+/-- Upstream's `Touch` is `Cubes.Touch`: the cubes are within distance `1`. -/
+theorem touch_iff_near_one {c c' : g.Idx} : Touch c c' ↔ Cubes.Near 1 c c' :=
+  (Cubes.touch_iff_grid_touch (m := g.n)).symm
 
 /-- On the cubes of a grid of `CoreLean`, `Cubes.enlarge` is upstream's `tilde`. -/
 theorem enlarge_eq_tilde (X : Finset g.Idx) : Cubes.enlarge X = tilde X :=
@@ -131,8 +136,8 @@ theorem enlargeIter_eq_tilde_iterate (l : ℕ) (X : Finset g.Idx) :
 
 /-! ### Distances of cubes within distance `r` -/
 
-/-- The centres of cubes within distance `r` are within `ra` (the sibling of
-`dist_centre_le_of_touch`). -/
+/-- The centres of cubes within distance `r` are within `ra`.  For `r = 1` it is upstream's
+`dist_centre_le_of_touch` (`touch_iff_near_one`). -/
 theorem dist_centre_le_of_near {r : ℕ} {c c' : g.Idx} (h : Cubes.Near r c c') :
     dist (g.centre c) (g.centre c') ≤ r * g.a := by
   obtain ⟨δ, hδ, rfl⟩ := Cubes.near_iff_exists_int.1 h
@@ -144,8 +149,8 @@ theorem dist_centre_le_of_near {r : ℕ} {c c' : g.Idx} (h : Cubes.Near r c c') 
   have : |(δ ν : ℝ)| ≤ r := by exact_mod_cast hδ ν
   exact mul_le_mul_of_nonneg_right this g.ha.le
 
-/-- Cubes whose centres are at a distance `< (r + 1) a` are within distance `r` (the sibling of
-`touch_of_dist_lt`). -/
+/-- Cubes whose centres are at a distance `< (r + 1) a` are within distance `r`.  For `r = 1` it
+is upstream's `touch_of_dist_lt` (`touch_iff_near_one`). -/
 theorem near_of_dist_centre_lt {r : ℕ} {c c' : g.Idx}
     (h : dist (g.centre c) (g.centre c') < (r + 1) * g.a) : Cubes.Near r c c' :=
   Cubes.near_iff'.2 fun ν ↦ by
@@ -163,7 +168,7 @@ theorem exists_near_proj_mem_cube {l : ℕ} {c : g.Idx} {z : Fin 4 → ℝ}
     (hz : ∀ ν, |z ν - g.lift c ν| ≤ (l + 1 / 2) * g.a) :
     ∃ c', Cubes.Near l c c' ∧ proj g.s g.N z ∈ g.cube c' := by
   have ha := g.ha
-  have := fun ν ↦ exists_int_abs_le_abs_sub_le (t := (z ν - g.lift c ν) / g.a) (l := l) (by
+  have := fun ν ↦ exists_int_abs_le_and_abs_sub_le_half (x := (z ν - g.lift c ν) / g.a) (l := l) (by
     rw [abs_div, abs_of_pos ha, div_le_iff₀ ha]; exact hz ν)
   choose k hk hzk using this
   refine ⟨c + fun ν ↦ (k ν : ZMod g.n), Cubes.near_iff_exists_int.2 ⟨k, hk, rfl⟩, ?_⟩
@@ -232,9 +237,10 @@ theorem exists_seg_near {l : ℕ} {q q' : g.Idx} (hqq' : Cubes.Near l q q') {x :
 
 /-! ### Counting -/
 
-/-- **The `81`-cube count**: if the point `x c` attached to each cube `c ∈ I` lies within `ρ` of
-its centre, and `r + ρ < 3a/2`, at most `81` of the balls of radius `r` about the points `x c`
-contain a given point. -/
+/-- **The `81`-cube count** (Core, the proof of `lem:contracted-geometry`(iii): an arc lies within
+`Ls` of at most `81` cubes; `lem:cube-count`): if the point `x c` attached to each cube `c ∈ I`
+lies within `ρ` of its centre, and `r + ρ < 3a/2`, at most `81` of the balls of radius `r` about
+the points `x c` contain a given point. -/
 theorem card_filter_dist_le {I : Finset g.Idx} {x : g.Idx → g.T} {ρ r : ℝ}
     (hx : ∀ c ∈ I, dist (x c) (g.centre c) ≤ ρ) (hR : r + ρ < 3 * g.a / 2) (p : g.T) :
     (I.filter fun c ↦ dist p (x c) ≤ r).card ≤ 81 := by
@@ -245,12 +251,14 @@ theorem card_filter_dist_le {I : Finset g.Idx} {x : g.Idx → g.T} {ρ r : ℝ}
         rw [dist_comm (x c), dist_comm p]; exact dist_triangle _ _ _
     _ ≤ r + ρ := by linarith [hx c hc.1, hc.2]
 
-/-- **Counting the points of a connected family** (the absolute form of `count_mass`): if the
-union `G` of a family of segments is preconnected, the points `x i ∈ G`, `i ∈ I`, satisfy
+/-- **Counting the points of a connected family, without a far set**: if the union `G` of a
+family of segments is preconnected, the points `x i ∈ G`, `i ∈ I`, satisfy
 `#I · r ≤ m (r + |G|)` when at most `m` of the balls of radius `r` about them contain a given
-point.  The balls about the points within `r` of one of them are counted directly (the Core's
-additional arc, in the proof of `lem:contracted-geometry`(iii)), the others by `count_mass`. -/
-theorem count_mass_of_isPreconnected {S : Finset Seg}
+point.  Upstream's `count_mass` counts the points at a distance `> r` from a closed set `F` which
+`G` reaches; here there is no such set, at the cost of the additional `m r`: the balls about the
+points within `r` of one of them are counted directly (the Core's additional arc, in the proof of
+`lem:contracted-geometry`(iii)), the others by `count_mass` with `F` that point. -/
+theorem count_mass_add {S : Finset Seg}
     (hconn : IsPreconnected (⋃ σ ∈ S, segSet g.s g.N σ)) {ι : Type*} (I : Finset ι) (x : ι → g.T)
     (hx : ∀ i ∈ I, x i ∈ ⋃ σ ∈ S, segSet g.s g.N σ) {r : ℝ} (hr : 0 ≤ r) {m : ℕ}
     (hm : ∀ p : g.T, (I.filter fun i ↦ dist p (x i) ≤ r).card ≤ m) :
@@ -279,15 +287,16 @@ theorem count_mass_of_isPreconnected {S : Finset Seg}
   rw [hcard, add_mul, mul_add]
   nlinarith
 
-/-- **Passing to the infimum** in `eq:contracted-size`: a bound `B ≤ A · cost(S) + C` for every
-admissible family `S`, `A ≥ 0`, gives `B ≤ A · a d(X; D) + C`. -/
-theorem le_mul_a_mul_d_add {X D : Finset g.Idx} (hne : ∃ S, g.Adm X D S) {A B C : ℝ}
-    (hA : 0 ≤ A) (h : ∀ S, g.Adm X D S → B ≤ A * g.cost D S + C) :
-    B ≤ A * (g.a * g.d X D) + C := by
+/-- **Passing to the infimum** in `eq:contracted-size`: a bound `B a ≤ A · cost(S) + C a` for
+every admissible family `S`, `A ≥ 0`, gives `B ≤ A · d(X; D) + C`. -/
+theorem le_mul_d_add {X D : Finset g.Idx} (hne : ∃ S, g.Adm X D S) {A B C : ℝ}
+    (hA : 0 ≤ A) (h : ∀ S, g.Adm X D S → B * g.a ≤ A * g.cost D S + C * g.a) :
+    B ≤ A * g.d X D + C := by
+  refine le_of_mul_le_mul_right ?_ g.ha
   rcases hA.eq_or_lt with rfl | hA
   · obtain ⟨S, hS⟩ := hne
-    simpa using h S hS
-  · have := le_a_mul_d hne (B := (B - C) / A) fun S hS ↦ by
+    linarith [h S hS]
+  · have := le_a_mul_d hne (B := (B - C) * g.a / A) fun S hS ↦ by
       rw [div_le_iff₀' hA]; linarith [h S hS]
     rw [div_le_iff₀' hA] at this
     linarith
@@ -307,6 +316,17 @@ theorem cubes_subset_cubes_image_K (Y : Finset g.Idx) :
     g.cubes Y ⊆ (coarse g h n' hn).cubes (Y.image (K hn)) := fun x hx ↦ by
   obtain ⟨c, hc, hxc⟩ := mem_iUnion₂.1 hx
   exact mem_iUnion₂.2 ⟨K hn c, Finset.mem_image_of_mem _ hc, cube_subset_coarse c hxc⟩
+
+/-- The cubes of `X^{∼l}` lie in `Y'_l` for `X ⊆ Y`. -/
+theorem cubes_enlargeIter_subset_cubes_image_K {X Y : Finset g.Idx} (hXY : X ⊆ Y) (l : ℕ) :
+    g.cubes (Cubes.enlargeIter l X) ⊆
+      (coarse g h n' hn).cubes ((Cubes.enlargeIter l Y).image (K hn)) :=
+  (cubes_mono (Cubes.enlargeIter_mono hXY l)).trans (cubes_subset_cubes_image_K _)
+
+/-- `Y ⊆ Y'_l`. -/
+theorem cubes_subset_cubes_image_K_enlargeIter (l : ℕ) (Y : Finset g.Idx) :
+    g.cubes Y ⊆ (coarse g h n' hn).cubes ((Cubes.enlargeIter l Y).image (K hn)) :=
+  (cubes_mono (Cubes.subset_enlargeIter l Y)).trans (cubes_subset_cubes_image_K _)
 
 /-- **Fine cubes within distance `L = 2h + 1` lie in coarse cubes which touch.** -/
 theorem touch_K_of_near {c c' : g.Idx} (hcc' : Cubes.Near (2 * h + 1) c c') :
@@ -370,27 +390,23 @@ theorem isPreconnected_union_cubes_image_K {l : ℕ} {D : Finset g.Idx} {A : Set
     IsPreconnected (A ∪ (coarse g h n' hn).cubes ((Cubes.enlargeIter l D).image (K hn))) := by
   classical
   set gc := coarse g h n' hn
-  have hdata : ∀ e, ∃ d, e ∈ Cubes.enlargeIter l D → d ∈ D ∧ Cubes.Near l d e := fun e ↦ by
-    by_cases he : e ∈ Cubes.enlargeIter l D
-    · obtain ⟨d, hd, hde⟩ := Cubes.mem_enlargeIter.1 he
-      exact ⟨d, fun _ ↦ ⟨hd, hde⟩⟩
-    · exact ⟨e, fun h' ↦ absurd h' he⟩
-  choose dF hdF using hdata
+  have hdata : ∀ e ∈ Cubes.enlargeIter l D, ∃ d ∈ D, Cubes.Near l d e := fun e he ↦
+    Cubes.mem_enlargeIter.1 he
+  choose! dF hdD hdF using hdata
   set B : g.Idx → Set g.T := fun e ↦ gc.cube (K hn e) ∪ g.cubes (Cubes.enlargeIter l {dF e})
   have hsub : ∀ e ∈ Cubes.enlargeIter l D, g.cubes (Cubes.enlargeIter l {dF e}) ⊆
       gc.cubes ((Cubes.enlargeIter l D).image (K hn)) := fun e he ↦
-    (cubes_mono (Cubes.enlargeIter_mono (Finset.singleton_subset_iff.2 (hdF e he).1) l)).trans
-      (cubes_subset_cubes_image_K _)
+    cubes_enlargeIter_subset_cubes_image_K (Finset.singleton_subset_iff.2 (hdD e he)) l
   have hD : g.cubes D ⊆ gc.cubes ((Cubes.enlargeIter l D).image (K hn)) :=
-    (cubes_mono (Cubes.subset_enlargeIter l D)).trans (cubes_subset_cubes_image_K _)
+    cubes_subset_cubes_image_K_enlargeIter l D
   have hhub := isPreconnected_hub hA (Cubes.enlargeIter l D) B (fun e he ↦ by
       refine (isPreconnected_cube _).union (g.centre e) (cube_subset_coarse e (centre_mem_cube e))
         (cube_subset_cubes (Cubes.mem_enlargeIter.2 ⟨dF e, Finset.mem_singleton_self _,
-          (hdF e he).2⟩) (centre_mem_cube e)) ?_
+          hdF e he⟩) (centre_mem_cube e)) ?_
       exact Conn.isPreconnected (g := g) ((Cubes.isConn_singleton (dF e)).enlargeIter l))
     fun e he ↦ ⟨g.centre (dF e), Or.inr (cube_subset_cubes
       (Cubes.subset_enlargeIter l _ (Finset.mem_singleton_self _)) (centre_mem_cube _)),
-      Or.inr (cube_subset_cubes (hdF e he).1 (centre_mem_cube _))⟩
+      Or.inr (cube_subset_cubes (hdD e he) (centre_mem_cube _))⟩
   convert hhub using 1
   refine Subset.antisymm (union_subset (subset_union_left.trans subset_union_left) fun x hx ↦ ?_)
     (union_subset (union_subset (subset_union_left) (hD.trans subset_union_right)) ?_)
@@ -400,35 +416,71 @@ theorem isPreconnected_union_cubes_image_K {l : ℕ} {D : Finset g.Idx} {A : Set
   · refine iUnion₂_subset fun e he ↦ union_subset ?_ ((hsub e he).trans subset_union_right)
     exact (cube_subset_cubes (Finset.mem_image_of_mem _ he)).trans subset_union_right
 
+/-- **The path of the third property to a cube `Q` of `Z'_l`** (Core, the proof of
+`lem:contracted-geometry`(iii)): `x` is a point of a fine cube `q`, the coarse cube of a fine
+cube `c` within distance `l` of `q` is `Q`, and `σ` is a segment of Euclidean length at most
+`2la` in `Z'_l` which joins `x` to a point of `Q`. -/
+structure IsLayerPath (hn : g.n = (2 * h + 1) * n') (l : ℕ) (Z : Finset g.Idx)
+    (Q : (coarse g h n' hn).Idx) (q c : g.Idx) (x : g.T) (σ : Seg) : Prop where
+  /-- The cube `c` is within distance `l` of `q`. -/
+  near : Cubes.Near l q c
+  /-- The coarse cube of `c` is `Q`. -/
+  K_eq : K hn c = Q
+  /-- The point `x` lies in `q`. -/
+  mem_cube : x ∈ g.cube q
+  /-- The point `x` lies on the segment. -/
+  mem_segSet : x ∈ segSet g.s g.N σ
+  /-- The segment meets `Q`. -/
+  inter_cube : (segSet g.s g.N σ ∩ (coarse g h n' hn).cube Q).Nonempty
+  /-- The segment lies in `Z'_l`. -/
+  subset_cubes :
+    segSet g.s g.N σ ⊆ (coarse g h n' hn).cubes ((Cubes.enlargeIter l Z).image (K hn))
+  /-- The Euclidean length of the segment is at most `2la`. -/
+  eu_le : eu σ.2 ≤ 2 * l * g.a
+
+namespace IsLayerPath
+
+variable {l : ℕ} {Z : Finset g.Idx} {Q : (coarse g h n' hn).Idx} {q c : g.Idx} {x : g.T}
+  {σ : Seg}
+
+/-- The point `x` of a path to `Q` is within `La/2 + la` of the centre of `Q`. -/
+theorem dist_centre_le (hP : IsLayerPath hn l Z Q q c x σ) :
+    dist x ((coarse g h n' hn).centre Q) ≤ ((2 * h + 1 : ℕ) : ℝ) * g.a / 2 + l * g.a := by
+  obtain ⟨hqc, rfl, hxq, -⟩ := hP
+  exact dist_coarse_centre_le_of_near hqc hxq
+
+/-- **The first property** for a path to `Q`: if `Q` touches no cube of `D'_l`, the point `x` is
+at a distance of at least `La` from `D`. -/
+theorem le_dist_of_forall_not_touch (hP : IsLayerPath hn l Z Q q c x σ) {D : Finset g.Idx}
+    (hQ : ∀ C ∈ (Cubes.enlargeIter l D).image (K hn), ¬ Touch C Q) {z : g.T}
+    (hz : z ∈ g.cubes D) : ((2 * h + 1 : ℕ) : ℝ) * g.a ≤ dist x z := by
+  obtain ⟨hqc, rfl, hxq, -⟩ := hP
+  exact far_of_forall_not_touch_K hqc hQ hxq hz
+
+end IsLayerPath
+
 /-- **The paths of the third property** for an admissible family: for a cube `Q` of `Z'_l` there
-are cubes `q ∈ Z` and `c` within distance `l` of `q` with `K(c) = Q`, a point `x` of the family
-in `q`, within `La/2 + la` of the centre of `Q`, and a segment of length at most `2la` in `Z'_l`
-from `x` to a point of `Q`. -/
-theorem exists_seg_of_mem_image_K {l : ℕ} {Z : Finset g.Idx} {S : Finset Seg}
+are a cube `q ∈ Z`, a point `x` of the family in `q`, and a path from `x` to `Q`. -/
+theorem exists_isLayerPath_of_mem_image_K {l : ℕ} {Z : Finset g.Idx} {S : Finset Seg}
     (hS : ∀ c ∈ Z, ∃ σ ∈ S, (segSet g.s g.N σ ∩ g.cube c).Nonempty) {Q : (coarse g h n' hn).Idx}
     (hQ : Q ∈ (Cubes.enlargeIter l Z).image (K hn)) :
-    ∃ (q c : g.Idx) (x : g.T) (σ : Seg), Cubes.Near l q c ∧ K hn c = Q ∧
-      x ∈ ⋃ σ ∈ S, segSet g.s g.N σ ∧ x ∈ g.cube q ∧
-      dist x ((coarse g h n' hn).centre Q) ≤ ((2 * h + 1 : ℕ) : ℝ) * g.a / 2 + l * g.a ∧
-      x ∈ segSet g.s g.N σ ∧ (segSet g.s g.N σ ∩ (coarse g h n' hn).cube Q).Nonempty ∧
-      segSet g.s g.N σ ⊆ (coarse g h n' hn).cubes ((Cubes.enlargeIter l Z).image (K hn)) ∧
-      eu σ.2 ≤ 2 * l * g.a := by
+    ∃ (q c : g.Idx) (x : g.T) (σ : Seg), x ∈ ⋃ σ ∈ S, segSet g.s g.N σ ∧
+      IsLayerPath hn l Z Q q c x σ := by
   obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hQ
   obtain ⟨q, hq, hqc⟩ := Cubes.mem_enlargeIter.1 hc
   obtain ⟨σ₀, hσ₀, x, hxσ₀, hxq⟩ := hS q hq
   obtain ⟨σ, hxσ, ⟨y, hyσ, hyc⟩, hσl, hσ⟩ := exists_seg_near hqc hxq
-  refine ⟨q, c, x, σ, hqc, rfl, mem_iUnion₂.2 ⟨σ₀, hσ₀, hxσ₀⟩, hxq,
-    dist_coarse_centre_le_of_near hqc hxq, hxσ, ⟨y, hyσ, cube_subset_coarse c hyc⟩, ?_, hσ⟩
-  exact hσl.trans ((cubes_mono (Cubes.enlargeIter_mono (Finset.singleton_subset_iff.2 hq) l)).trans
-    (cubes_subset_cubes_image_K _))
+  exact ⟨q, c, x, σ, mem_iUnion₂.2 ⟨σ₀, hσ₀, hxσ₀⟩, hqc, rfl, hxq, hxσ,
+    ⟨y, hyσ, cube_subset_coarse c hyc⟩,
+    hσl.trans (cubes_enlargeIter_subset_cubes_image_K (Finset.singleton_subset_iff.2 hq) l), hσ⟩
 
 /-! ### (iii) for `l` layers -/
 
 /-- **`lem:contracted-geometry`(iii) for `l` layers, the absolute form**: for `2l < L = 2h + 1`
 and a connected union `Z` of fine cubes, `Z'_l`, the union of the coarse cubes which contain a
 cube of `Z^{∼l}`, satisfies `L d'(Z'_l) ≤ (1 + 324 l / L) d(Z) + 162 l`.  The Core states it for
-`1 ≤ l`; the proof gives it for `l = 0` as well. -/
-theorem contracted_iii_iterate_abs {l : ℕ} (hlL : 2 * l < 2 * h + 1) {Z : Finset g.Idx}
+`1 ≤ l`; it holds for `l = 0` as well. -/
+theorem contracted_iii_iterate_absolute {l : ℕ} (hlL : 2 * l < 2 * h + 1) {Z : Finset g.Idx}
     (hZ : g.Conn Z) :
     ((2 * h + 1 : ℕ) : ℝ) * (coarse g h n' hn).d ((Cubes.enlargeIter l Z).image (K hn)) ∅ ≤
       (1 + 324 * l / ((2 * h + 1 : ℕ) : ℝ)) * g.d Z ∅ + 162 * l := by
@@ -441,57 +493,50 @@ theorem contracted_iii_iterate_abs {l : ℕ} (hlL : 2 * l < 2 * h + 1) {Z : Fins
   have hgca : gc.a = L * g.a := rfl
   set Z' := (Cubes.enlargeIter l Z).image (K hn) with hZ'
   -- the bound for one admissible family
-  have hkey : ∀ S, g.Adm Z ∅ S →
-      gc.a * gc.d Z' ∅ ≤ (1 + 324 * l / L) * g.cost ∅ S + 162 * l * g.a := by
-    intro S hS
-    set G := ⋃ σ ∈ S, segSet g.s g.N σ
-    have hG : IsPreconnected G := by simpa [cubes_empty] using hS.2.2
-    have hpath := fun Q ↦ exists_seg_of_mem_image_K (hn := hn) (l := l) hS.2.1 (Q := Q)
-    choose! qF cF xF σF hP using hpath
-    set S' := S ∪ Z'.image σF
-    have hAdm : gc.Adm Z' ∅ S' := by
-      refine ⟨fun σ hσ ↦ ?_, fun Q hQ ↦ ?_, ?_⟩
-      · rcases Finset.mem_union.1 hσ with hσ | hσ
-        · exact (hS.1 σ hσ).trans ((cubes_mono (Cubes.subset_enlargeIter l Z)).trans
-            (cubes_subset_cubes_image_K _))
-        · obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.1 hσ
-          exact (hP Q hQ).2.2.2.2.2.2.2.1
-      · exact ⟨σF Q, Finset.mem_union_right _ (Finset.mem_image_of_mem _ hQ),
-          (hP Q hQ).2.2.2.2.2.2.1⟩
-      · rw [cubes_empty, union_empty, Finset.set_biUnion_union, Finset.set_biUnion_finset_image]
-        exact isPreconnected_hub hG Z' _ (fun Q _ ↦ isPreconnected_segSet' _)
-          fun Q hQ ↦ ⟨xF Q, (hP Q hQ).2.2.2.2.2.1, (hP Q hQ).2.2.1⟩
-    -- the number of the cubes of `Z'`
-    have hcount : (Z'.card : ℝ) * (L * g.a / 2) ≤ (81 : ℕ) * (L * g.a / 2 + g.cost ∅ S) := by
-      rw [cost, cubes_empty]
-      refine count_mass_of_isPreconnected hG Z' xF (fun Q hQ ↦ (hP Q hQ).2.2.1) (by positivity)
-        (card_filter_dist_le (g := gc) (ρ := L * g.a / 2 + l * g.a)
-          (fun Q hQ ↦ (hP Q hQ).2.2.2.2.1) ?_)
-      rw [hgca]
-      nlinarith
-    -- the cost
-    have hcost : gc.cost ∅ S' ≤ g.cost ∅ S + 2 * l * g.a * Z'.card := by
-      have hl0 : ∀ σ, 0 ≤ lenOut g.s g.N ∅ σ := fun σ ↦ lenOut_nonneg _ σ
-      simp only [cost, cubes_empty]
-      refine (sum_union_le' _ _ hl0).trans (add_le_add le_rfl ((sum_image_le' _ _ hl0).trans ?_))
-      refine (Finset.sum_le_sum fun Q hQ ↦
-        (lenOut_le_eu _ _).trans (hP Q hQ).2.2.2.2.2.2.2.2).trans ?_
-      rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
-    have hpaths : 2 * l * g.a * Z'.card ≤ 324 * l / L * g.cost ∅ S + 162 * l * g.a := by
-      rw [div_mul_eq_mul_div, ← sub_le_iff_le_add, le_div_iff₀ hL0]
-      push_cast at hcount
-      nlinarith
-    linarith [a_mul_d_le hAdm]
-  have := le_mul_a_mul_d_add (exists_adm hZ (Finset.empty_subset _)) (by positivity) hkey
-  rw [hgca] at this
-  refine le_of_mul_le_mul_right ?_ ha
+  refine le_mul_d_add (exists_adm hZ (Finset.empty_subset _)) (by positivity) fun S hS ↦ ?_
+  set G := ⋃ σ ∈ S, segSet g.s g.N σ
+  have hG : IsPreconnected G := by simpa [cubes_empty] using hS.2.2
+  have hpath := fun Q ↦ exists_isLayerPath_of_mem_image_K (hn := hn) (l := l) hS.2.1 (Q := Q)
+  choose! qF cF xF σF hxG hP using hpath
+  set S' := S ∪ Z'.image σF
+  have hAdm : gc.Adm Z' ∅ S' := by
+    refine ⟨fun σ hσ ↦ ?_, fun Q hQ ↦ ?_, ?_⟩
+    · rcases Finset.mem_union.1 hσ with hσ | hσ
+      · exact (hS.1 σ hσ).trans (cubes_subset_cubes_image_K_enlargeIter l Z)
+      · obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.1 hσ
+        exact (hP Q hQ).subset_cubes
+    · exact ⟨σF Q, Finset.mem_union_right _ (Finset.mem_image_of_mem _ hQ),
+        (hP Q hQ).inter_cube⟩
+    · rw [cubes_empty, union_empty, Finset.set_biUnion_union, Finset.set_biUnion_finset_image]
+      exact isPreconnected_hub hG Z' _ (fun Q _ ↦ isPreconnected_segSet' _)
+        fun Q hQ ↦ ⟨xF Q, (hP Q hQ).mem_segSet, hxG Q hQ⟩
+  -- the number of the cubes of `Z'`
+  have hcount : (Z'.card : ℝ) * (L * g.a / 2) ≤ (81 : ℕ) * (L * g.a / 2 + g.cost ∅ S) := by
+    rw [cost, cubes_empty]
+    refine count_mass_add hG Z' xF hxG (by positivity)
+      (card_filter_dist_le (g := gc) (ρ := L * g.a / 2 + l * g.a)
+        (fun Q hQ ↦ (hP Q hQ).dist_centre_le) ?_)
+    rw [hgca]
+    nlinarith
+  -- the cost
+  have hcost : gc.cost ∅ S' ≤ g.cost ∅ S + Z'.card * (2 * l * g.a) := by
+    simp only [cost, cubes_empty]
+    exact (sum_union_le' _ _ fun σ ↦ lenOut_nonneg _ σ).trans
+      (add_le_add le_rfl (sum_lenOut_image_le Z' σF ∅ fun Q hQ ↦ (hP Q hQ).eu_le))
+  have hpaths : Z'.card * (2 * l * g.a) ≤ 324 * l / L * g.cost ∅ S + 162 * l * g.a := by
+    rw [div_mul_eq_mul_div, ← sub_le_iff_le_add, le_div_iff₀ hL0]
+    push_cast at hcount
+    nlinarith
+  have hd := a_mul_d_le hAdm
+  rw [hgca] at hd
   linarith
 
 /-- **`lem:contracted-geometry`(iii) for `l` layers, the relative form, with `324`**: for
 `2l < L = 2h + 1`, a connected union `Z` of fine cubes and a nonempty union `D ⊆ Z` of cubes,
-`L d'(Z'_l; D'_l) ≤ (1 + 324 l / L) d(Z; D)`.  The Core's constant is `486`
-(`contracted_iii_iterate`). -/
-theorem contracted_iii_iterate_sharp {l : ℕ} (hlL : 2 * l < 2 * h + 1) {Z D : Finset g.Idx}
+`L d'(Z'_l; D'_l) ≤ (1 + 324 l / L) d(Z; D)`.  The constant `324` is the count which the measure
+argument gives; the Core's constant is `486`, and `contracted_iii_iterate` derives the Core's
+form from this one.  The Core states it for `1 ≤ l`; it holds for `l = 0` as well. -/
+theorem contracted_iii_iterate' {l : ℕ} (hlL : 2 * l < 2 * h + 1) {Z D : Finset g.Idx}
     (hZ : g.Conn Z) (hDZ : D ⊆ Z) (hD : D.Nonempty) :
     ((2 * h + 1 : ℕ) : ℝ) * (coarse g h n' hn).d ((Cubes.enlargeIter l Z).image (K hn))
         ((Cubes.enlargeIter l D).image (K hn)) ≤
@@ -505,115 +550,104 @@ theorem contracted_iii_iterate_sharp {l : ℕ} (hlL : 2 * l < 2 * h + 1) {Z D : 
   have hgca : gc.a = L * g.a := rfl
   set Z' := (Cubes.enlargeIter l Z).image (K hn) with hZ'
   set D' := (Cubes.enlargeIter l D).image (K hn) with hD'
-  have hDD' : g.cubes D ⊆ gc.cubes D' :=
-    (cubes_mono (Cubes.subset_enlargeIter l D)).trans (cubes_subset_cubes_image_K _)
+  have hDD' : g.cubes D ⊆ gc.cubes D' := cubes_subset_cubes_image_K_enlargeIter l D
   -- the bound for one admissible family
-  have hkey : ∀ S, g.Adm Z D S → gc.a * gc.d Z' D' ≤ (1 + 324 * l / L) * g.cost D S + 0 := by
-    intro S hS
-    set G := ⋃ σ ∈ S, segSet g.s g.N σ
-    have hpath := fun Q ↦ exists_seg_of_mem_image_K (hn := hn) (l := l) hS.2.1 (Q := Q)
-    choose! qF cF xF σF hP using hpath
-    -- the cubes of `Z'` which touch `D'`, with a common point, and the others
-    set near : gc.Idx → Prop := fun Q ↦ ∃ C ∈ D', Touch C Q
-    set Zn := Z'.filter near
-    set Zf := Z'.filter fun Q ↦ ¬ near Q
-    have hpn : ∀ Q : gc.Idx, ∃ p : g.T, near Q → p ∈ gc.cube Q ∧ p ∈ gc.cubes D' := fun Q ↦ by
-      by_cases hQ : near Q
-      · obtain ⟨C, hC, hCQ⟩ := hQ
-        obtain ⟨p, hp1, hp2⟩ := touch_inter hCQ
-        exact ⟨p, fun _ ↦ ⟨hp2, mem_iUnion₂.2 ⟨C, hC, hp1⟩⟩⟩
-      · exact ⟨gc.centre Q, fun h' ↦ absurd h' hQ⟩
-    choose pF hpF using hpn
-    have hpt : ∀ Q, segSet gc.s gc.N (g.ptOf (pF Q)) = {pF Q} := fun Q ↦ segSet_ptOf (pF Q)
-    set S' := S ∪ Zn.image (fun Q ↦ g.ptOf (pF Q)) ∪ Zf.image σF
-    have hAdm : gc.Adm Z' D' S' := by
-      refine ⟨fun σ hσ ↦ ?_, fun Q hQ ↦ ?_, ?_⟩
+  refine (le_mul_d_add (C := 0) (exists_adm hZ hDZ) (by positivity) fun S hS ↦ ?_).trans_eq
+    (add_zero _)
+  set G := ⋃ σ ∈ S, segSet g.s g.N σ
+  have hpath := fun Q ↦ exists_isLayerPath_of_mem_image_K (hn := hn) (l := l) hS.2.1 (Q := Q)
+  choose! qF cF xF σF hxG hP using hpath
+  -- the cubes of `Z'` which touch `D'`, with a common point, and the others
+  set near : gc.Idx → Prop := fun Q ↦ ∃ C ∈ D', Touch C Q
+  set Zn := Z'.filter near
+  set Zf := Z'.filter fun Q ↦ ¬ near Q
+  have hZf : Zf ⊆ Z' := Finset.filter_subset _ _
+  have hpn : ∀ Q, near Q → ∃ p : g.T, p ∈ gc.cube Q ∧ p ∈ gc.cubes D' := fun Q hQ ↦ by
+    obtain ⟨C, hC, hCQ⟩ := hQ
+    obtain ⟨p, hp1, hp2⟩ := touch_inter hCQ
+    exact ⟨p, hp2, mem_iUnion₂.2 ⟨C, hC, hp1⟩⟩
+  choose! pF hpQ hpD using hpn
+  have hpt : ∀ Q, segSet gc.s gc.N (g.ptOf (pF Q)) = {pF Q} := fun Q ↦ segSet_ptOf (pF Q)
+  set S' := S ∪ Zn.image (fun Q ↦ g.ptOf (pF Q)) ∪ Zf.image σF
+  have hAdm : gc.Adm Z' D' S' := by
+    refine ⟨fun σ hσ ↦ ?_, fun Q hQ ↦ ?_, ?_⟩
+    · rcases Finset.mem_union.1 hσ with hσ | hσ
       · rcases Finset.mem_union.1 hσ with hσ | hσ
-        · rcases Finset.mem_union.1 hσ with hσ | hσ
-          · exact (hS.1 σ hσ).trans ((cubes_mono (Cubes.subset_enlargeIter l Z)).trans
-              (cubes_subset_cubes_image_K _))
-          · obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.1 hσ
-            rw [hpt, singleton_subset_iff]
-            exact mem_iUnion₂.2 ⟨Q, (Finset.mem_filter.1 hQ).1,
-              (hpF Q (Finset.mem_filter.1 hQ).2).1⟩
+        · exact (hS.1 σ hσ).trans (cubes_subset_cubes_image_K_enlargeIter l Z)
         · obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.1 hσ
-          exact (hP Q (Finset.mem_filter.1 hQ).1).2.2.2.2.2.2.2.1
-      · by_cases hn' : near Q
-        · refine ⟨g.ptOf (pF Q), Finset.mem_union_left _ (Finset.mem_union_right _
-            (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hQ, hn'⟩))), pF Q, ?_,
-            (hpF Q hn').1⟩
-          rw [hpt]
-          rfl
-        · exact ⟨σF Q, Finset.mem_union_right _ (Finset.mem_image_of_mem _
-            (Finset.mem_filter.2 ⟨hQ, hn'⟩)), (hP Q hQ).2.2.2.2.2.2.1⟩
-      · have h1 : IsPreconnected (G ∪ gc.cubes D') := isPreconnected_union_cubes_image_K hS.2.2
-        have h2 := isPreconnected_hub h1 Zf (fun Q ↦ segSet g.s g.N (σF Q))
-          (fun Q _ ↦ isPreconnected_segSet' _) fun Q hQ ↦
-            ⟨xF Q, (hP Q (Finset.mem_filter.1 hQ).1).2.2.2.2.2.1,
-              Or.inl (hP Q (Finset.mem_filter.1 hQ).1).2.2.1⟩
-        have hP' : (⋃ Q ∈ Zn, segSet gc.s gc.N (g.ptOf (pF Q))) ⊆ gc.cubes D' :=
-          iUnion₂_subset fun Q hQ ↦ by
-            rw [hpt, singleton_subset_iff]
-            exact (hpF Q (Finset.mem_filter.1 hQ).2).2
-        convert h2 using 1
-        rw [Finset.set_biUnion_union, Finset.set_biUnion_union, Finset.set_biUnion_finset_image,
-          Finset.set_biUnion_finset_image]
-        ext y
-        constructor
-        · rintro (((hy | hy) | hy) | hy)
-          exacts [Or.inl (Or.inl hy), Or.inl (Or.inr (hP' hy)), Or.inr hy, Or.inl (Or.inr hy)]
-        · rintro ((hy | hy) | hy)
-          exacts [Or.inl (Or.inl (Or.inl hy)), Or.inr hy, Or.inl (Or.inr hy)]
-    -- the number of the cubes far from `D'`
-    have hcount : (Zf.card : ℝ) * (L * g.a / 2) ≤ (81 : ℕ) * g.cost D S := by
-      refine count_mass (isClosed_cubes D)
-        ⟨g.centre hD.choose, mem_iUnion₂.2 ⟨_, hD.choose_spec, centre_mem_cube _⟩⟩ hS.2.2 Zf xF
-        (fun Q hQ ↦ (hP Q (Finset.mem_filter.1 hQ).1).2.2.1) (by positivity) (fun Q hQ z hz ↦ ?_)
-        (card_filter_dist_le (g := gc) (ρ := L * g.a / 2 + l * g.a)
-          (fun Q hQ ↦ (hP Q (Finset.mem_filter.1 hQ).1).2.2.2.2.1) ?_)
-      · obtain ⟨hQ, hfar⟩ := Finset.mem_filter.1 hQ
-        obtain ⟨hqc, hK, -, hxq, -⟩ := hP Q hQ
-        have := far_of_forall_not_touch_K hqc (fun C hC hCt ↦ hfar ⟨C, hC, hK ▸ hCt⟩) hxq hz
-        rw [← hLdef] at this
-        rw [dist_comm]
-        linarith [mul_pos hL0 ha]
-      · rw [hgca]
-        nlinarith
-    -- the cost
-    have hl0 : ∀ σ, 0 ≤ lenOut g.s g.N (gc.cubes D') σ := fun σ ↦ lenOut_nonneg _ σ
-    have hcost : gc.cost D' S' ≤ g.cost D S + 2 * l * g.a * Zf.card := by
-      have h1 : ∑ σ ∈ S, lenOut g.s g.N (gc.cubes D') σ ≤ g.cost D S :=
-        Finset.sum_le_sum fun σ _ ↦ lenOut_anti hDD' σ
-      have h2 : ∑ σ ∈ Zn.image (fun Q ↦ g.ptOf (pF Q)), lenOut g.s g.N (gc.cubes D') σ = 0 :=
-        Finset.sum_eq_zero fun σ hσ ↦ by
-          obtain ⟨Q, -, rfl⟩ := Finset.mem_image.1 hσ
-          exact lenOut_ptOf _ _
-      have h3 : ∑ σ ∈ Zf.image σF, lenOut g.s g.N (gc.cubes D') σ ≤ 2 * l * g.a * Zf.card := by
-        refine (sum_image_le' _ _ hl0).trans ((Finset.sum_le_sum fun Q hQ ↦ (lenOut_le_eu _ _).trans
-          (hP Q (Finset.mem_filter.1 hQ).1).2.2.2.2.2.2.2.2).trans ?_)
-        rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
-      refine (sum_union_le' _ _ hl0).trans ?_
-      linarith [sum_union_le' S (Zn.image fun Q ↦ g.ptOf (pF Q)) hl0]
-    have hpaths : 2 * l * g.a * Zf.card ≤ 324 * l / L * g.cost D S := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hL0]
-      push_cast at hcount
+          rw [hpt, singleton_subset_iff]
+          exact mem_iUnion₂.2 ⟨Q, (Finset.mem_filter.1 hQ).1, hpQ Q (Finset.mem_filter.1 hQ).2⟩
+      · obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.1 hσ
+        exact (hP Q (hZf hQ)).subset_cubes
+    · by_cases hn' : near Q
+      · refine ⟨g.ptOf (pF Q), Finset.mem_union_left _ (Finset.mem_union_right _
+          (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hQ, hn'⟩))), pF Q, ?_, hpQ Q hn'⟩
+        rw [hpt]
+        rfl
+      · exact ⟨σF Q, Finset.mem_union_right _ (Finset.mem_image_of_mem _
+          (Finset.mem_filter.2 ⟨hQ, hn'⟩)), (hP Q hQ).inter_cube⟩
+    · have h1 : IsPreconnected (G ∪ gc.cubes D') := isPreconnected_union_cubes_image_K hS.2.2
+      have h2 := isPreconnected_hub h1 Zf (fun Q ↦ segSet g.s g.N (σF Q))
+        (fun Q _ ↦ isPreconnected_segSet' _) fun Q hQ ↦
+          ⟨xF Q, (hP Q (hZf hQ)).mem_segSet, Or.inl (hxG Q (hZf hQ))⟩
+      have hP' : (⋃ Q ∈ Zn, segSet gc.s gc.N (g.ptOf (pF Q))) ⊆ gc.cubes D' :=
+        iUnion₂_subset fun Q hQ ↦ by
+          rw [hpt, singleton_subset_iff]
+          exact hpD Q (Finset.mem_filter.1 hQ).2
+      convert h2 using 1
+      rw [Finset.set_biUnion_union, Finset.set_biUnion_union, Finset.set_biUnion_finset_image,
+        Finset.set_biUnion_finset_image]
+      ext y
+      constructor
+      · rintro (((hy | hy) | hy) | hy)
+        exacts [Or.inl (Or.inl hy), Or.inl (Or.inr (hP' hy)), Or.inr hy, Or.inl (Or.inr hy)]
+      · rintro ((hy | hy) | hy)
+        exacts [Or.inl (Or.inl (Or.inl hy)), Or.inr hy, Or.inl (Or.inr hy)]
+  -- the number of the cubes far from `D'`
+  have hcount : (Zf.card : ℝ) * (L * g.a / 2) ≤ (81 : ℕ) * g.cost D S := by
+    refine count_mass (isClosed_cubes D)
+      ⟨g.centre hD.choose, mem_iUnion₂.2 ⟨_, hD.choose_spec, centre_mem_cube _⟩⟩ hS.2.2 Zf xF
+      (fun Q hQ ↦ hxG Q (hZf hQ)) (by positivity) (fun Q hQ z hz ↦ ?_)
+      (card_filter_dist_le (g := gc) (ρ := L * g.a / 2 + l * g.a)
+        (fun Q hQ ↦ (hP Q (hZf hQ)).dist_centre_le) ?_)
+    · have := (hP Q (hZf hQ)).le_dist_of_forall_not_touch
+        (fun C hC hCt ↦ (Finset.mem_filter.1 hQ).2 ⟨C, hC, hCt⟩) hz
+      rw [← hLdef] at this
+      rw [dist_comm]
+      linarith [mul_pos hL0 ha]
+    · rw [hgca]
       nlinarith
-    linarith [a_mul_d_le hAdm]
-  have := le_mul_a_mul_d_add (exists_adm hZ hDZ) (by positivity) hkey
-  rw [hgca] at this
-  refine le_of_mul_le_mul_right ?_ ha
+  -- the cost
+  have hl0 : ∀ σ, 0 ≤ lenOut g.s g.N (gc.cubes D') σ := fun σ ↦ lenOut_nonneg _ σ
+  have hcost : gc.cost D' S' ≤ g.cost D S + Zf.card * (2 * l * g.a) := by
+    have h1 : ∑ σ ∈ S, lenOut g.s g.N (gc.cubes D') σ ≤ g.cost D S :=
+      Finset.sum_le_sum fun σ _ ↦ lenOut_anti hDD' σ
+    have h2 : ∑ σ ∈ Zn.image (fun Q ↦ g.ptOf (pF Q)), lenOut g.s g.N (gc.cubes D') σ = 0 :=
+      Finset.sum_eq_zero fun σ hσ ↦ by
+        obtain ⟨Q, -, rfl⟩ := Finset.mem_image.1 hσ
+        exact lenOut_ptOf _ _
+    have h3 : ∑ σ ∈ Zf.image σF, lenOut g.s g.N (gc.cubes D') σ ≤ Zf.card * (2 * l * g.a) :=
+      sum_lenOut_image_le Zf σF _ fun Q hQ ↦ (hP Q (hZf hQ)).eu_le
+    refine (sum_union_le' _ _ hl0).trans ?_
+    linarith [sum_union_le' S (Zn.image fun Q ↦ g.ptOf (pF Q)) hl0]
+  have hpaths : Zf.card * (2 * l * g.a) ≤ 324 * l / L * g.cost D S := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hL0]
+    push_cast at hcount
+    nlinarith
+  have hd := a_mul_d_le hAdm
+  rw [hgca] at hd
   linarith
 
 /-- **`lem:contracted-geometry`(iii) for `l` layers, the relative form**: for `2l < L = 2h + 1`,
 a connected union `Z` of fine cubes and a nonempty union `D ⊆ Z` of cubes,
 `L d'(Z'_l; D'_l) ≤ (1 + 486 l / L) d(Z; D)`.  For `l = 1` it is upstream's `contracted_iii`
-(`image_K_enlargeIter_succ`). -/
+(`image_K_enlargeIter_succ`).  The Core states it for `1 ≤ l`; it holds for `l = 0` as well. -/
 theorem contracted_iii_iterate {l : ℕ} (hlL : 2 * l < 2 * h + 1) {Z D : Finset g.Idx}
     (hZ : g.Conn Z) (hDZ : D ⊆ Z) (hD : D.Nonempty) :
     ((2 * h + 1 : ℕ) : ℝ) * (coarse g h n' hn).d ((Cubes.enlargeIter l Z).image (K hn))
         ((Cubes.enlargeIter l D).image (K hn)) ≤
       (1 + 486 * l / ((2 * h + 1 : ℕ) : ℝ)) * g.d Z D := by
-  refine (contracted_iii_iterate_sharp hlL hZ hDZ hD).trans (mul_le_mul_of_nonneg_right ?_
+  refine (contracted_iii_iterate' hlL hZ hDZ hD).trans (mul_le_mul_of_nonneg_right ?_
     (d_nonneg Z D))
   gcongr
   norm_num

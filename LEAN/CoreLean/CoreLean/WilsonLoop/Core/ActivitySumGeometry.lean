@@ -52,7 +52,7 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
 * **The marked factors.**  `lem:activity-sum` takes data without marked factors; the bound of the
   linear size assumes `IsEmpty 𝔊`, the counts do not.
 * **The step `(iii)`.**  The bound uses `lem:contracted-geometry`(iii) for `l = 3` layers in its
-  absolute form, `CubeGrid.linSize_cover_enlargeIter_le` (`Core/ContractedLayers.lean`).
+  absolute form, `CubeGrid.linSize_cover_enlargeIter_le` (`Core/LinearSizeBounds.lean`).
 
 ## References
 
@@ -209,7 +209,7 @@ theorem sum_linSize_components_le {ι : Type*} (𝒟 : Finset ι) (A : ι → Fi
 theorem linSize_cover_enlargeIter_three_le (h : g.side ∣ G.side) (hL : 49 ≤ G.side / g.side)
     {Z : Finset g.Idx} (hZ : IsConn Z) :
     G.linSize (cover g G (enlargeIter 3 Z)) ≤ g.linSize Z / 2 + 10 := by
-  have h3 := linSize_cover_enlargeIter_le h (l := 3) (by norm_num) (by omega) hZ
+  have h3 := linSize_cover_enlargeIter_le h (l := 3) (by omega) hZ
   set L : ℝ := ((G.side / g.side : ℕ) : ℝ)
   have hL' : (49 : ℝ) ≤ L := by simp only [L]; exact_mod_cast hL
   have hL0 : 0 < L := by linarith

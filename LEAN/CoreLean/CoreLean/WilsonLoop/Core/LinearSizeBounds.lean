@@ -32,7 +32,7 @@ together with `lem:cube-count`, and counts the components of unions of cubes.
   coarser grid are upstream's.
 * `CubeGrid.linSize_cover_enlargeIter_le`, `CubeGrid.linSizeRel_cover_enlargeIter_le`:
   `lem:contracted-geometry`(iii) for `l` layers, absolute and relative, from
-  `CoreLean.Contracted.Grid.contracted_iii_iterate_abs` and
+  `CoreLean.Contracted.Grid.contracted_iii_iterate_absolute` and
   `CoreLean.Contracted.Grid.contracted_iii_iterate` (`Core/ContractedLayers.lean`).
 
 ## Implementation notes
@@ -263,12 +263,11 @@ theorem d_coarse_eq (h : g.side ∣ G.side) {hh : ℕ} (hs : 2 * hh + 1 = G.side
   Contracted.Grid.d_congr (by rw [← side_mul_div_side h, ← hs]; push_cast; ring) A B
 
 /-- **`lem:contracted-geometry`(iii) for `l` layers, the absolute form**: for nested grids of the
-ratio `L = G.side / g.side`, an integer `l` with `1 ≤ l < L/2`, and a connected union `Z` of cubes
-of `g`, the union `Z'_l` of the cubes of `G` which contain a cube of `Z^{∼l}` satisfies
-`L d_G(Z'_l) ≤ (1 + 324 l / L) d_g(Z) + 162 l`.  From
-`CoreLean.Contracted.Grid.contracted_iii_iterate_abs`; the Core's hypothesis `1 ≤ l` is not
-needed. -/
-theorem linSize_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ} (_hl : 1 ≤ l)
+ratio `L = G.side / g.side`, an integer `l` with `2l < L`, and a connected union `Z` of cubes of
+`g`, the union `Z'_l` of the cubes of `G` which contain a cube of `Z^{∼l}` satisfies
+`L d_G(Z'_l) ≤ (1 + 324 l / L) d_g(Z) + 162 l`.  The Core states it for `1 ≤ l`; it holds for
+`l = 0` as well.  From `CoreLean.Contracted.Grid.contracted_iii_iterate_absolute`. -/
+theorem linSize_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ}
     (hlL : 2 * l < G.side / g.side) {Z : Finset g.Idx} (hZ : IsConn Z) :
     ((G.side / g.side : ℕ) : ℝ) * G.linSize (cover g G (enlargeIter l Z)) ≤
       (1 + 324 * l / ((G.side / g.side : ℕ) : ℝ)) * g.linSize Z + 162 * l := by
@@ -277,15 +276,15 @@ theorem linSize_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ} (_hl : 1 
   have hn : g.toContracted.n = (2 * hh + 1) * G.num := num_eq_of_two_mul_add_one hs h
   rw [linSize_of_isConn (IsConn.cover h (hZ.enlargeIter l)), linSize_of_isConn hZ,
     ← d_coarse_eq h hs hn, cover_eq_image_K h hn, ← hs]
-  exact Contracted.Grid.contracted_iii_iterate_abs (by omega) hZ
+  exact Contracted.Grid.contracted_iii_iterate_absolute (by omega) hZ
 
 /-- **`lem:contracted-geometry`(iii) for `l` layers, the relative form**: for nested grids of the
-ratio `L = G.side / g.side`, an integer `l` with `1 ≤ l < L/2`, a connected union `Z` of cubes of
-`g` and a nonempty union `D ⊆ Z` of cubes, `L d_G(Z'_l; D'_l) ≤ (1 + 486 l / L) d_g(Z; D)`.
-From `CoreLean.Contracted.Grid.contracted_iii_iterate`; the Core's hypothesis `1 ≤ l` is not
-needed.  For `l = 1` it is also `CubeGrid.linSizeRel_meet_le`, from upstream's
-`CoreLean.Contracted.Grid.contracted_iii`. -/
-theorem linSizeRel_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ} (_hl : 1 ≤ l)
+ratio `L = G.side / g.side`, an integer `l` with `2l < L`, a connected union `Z` of cubes of `g`
+and a nonempty union `D ⊆ Z` of cubes, `L d_G(Z'_l; D'_l) ≤ (1 + 486 l / L) d_g(Z; D)`.  The Core
+states it for `1 ≤ l`; it holds for `l = 0` as well.  From
+`CoreLean.Contracted.Grid.contracted_iii_iterate`.  For `l = 1` it is also
+`CubeGrid.linSizeRel_meet_le`, from upstream's `CoreLean.Contracted.Grid.contracted_iii`. -/
+theorem linSizeRel_cover_enlargeIter_le (h : g.side ∣ G.side) {l : ℕ}
     (hlL : 2 * l < G.side / g.side) {Z D : Finset g.Idx} (hZ : IsConn Z) (hDZ : D ⊆ Z)
     (hD : D.Nonempty) :
     ((G.side / g.side : ℕ) : ℝ) *
