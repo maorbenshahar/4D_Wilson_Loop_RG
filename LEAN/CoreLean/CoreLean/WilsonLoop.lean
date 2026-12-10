@@ -232,6 +232,7 @@ import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Core.StepTermExchange
 import CoreLean.WilsonLoop.Core.StepTermSum
 import CoreLean.WilsonLoop.Core.StepTests
+import CoreLean.WilsonLoop.Core.StepTestsPass
 import CoreLean.WilsonLoop.Core.StepUnitData
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormSetting
