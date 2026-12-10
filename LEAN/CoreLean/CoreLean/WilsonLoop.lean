@@ -388,6 +388,8 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
+import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic

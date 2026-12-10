@@ -41,8 +41,9 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
 * `CoreLean.WilsonLoop.Label.rPrime`, `Label.rPrimeGauge`: `𝐑'_X` and `𝐑̄'_X`.
 * `CoreLean.WilsonLoop.Label.IsBoxWeightMeasurable`, `Label.IsBoxMeanMeasurable`: the hypotheses
   of the measurability of `w^r_X`, `ν^r_X` for one `r`, and of `ν_X` (for every `r`), in the outer
-  field (`U_{n,X}` continuous where defined, `V^r_Λ` Borel), with `Label.boxMeanKernel`, `ν_X` as
-  a kernel.
+  field (`U_{n,X}` continuous where defined, `V^r_Λ` Borel), with `Label.boxMeanKernel` and
+  `Label.boxMeanGaugeKernel`, `ν_X` and `ν̄_X` as kernels, and `Label.boxWeightedHaarKernel`,
+  `w^r_X · boxHaar` as a kernel (`Kernel.withDensity`).
 
 ## Main statements
 
@@ -59,7 +60,7 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
 * `Label.integral_rPrime`, `Label.rPrime_apply_univ`: `lem:r-normalisation`(ii).
 * `Label.integral_rPrimeGauge`: `lem:r-normalisation`(iii).
 * `Label.measurable_boxWeight`, `Label.measurable_boxWeightedHaar`, `Label.measurable_boxMeasureAt`,
-  `Label.measurable_boxMean`: the weight is a Borel function of the field, and the measures are
+  `Label.measurable_boxMean`, `Label.measurable_boxMeanGauge`: the weight is a Borel function of the field, and the measures are
   measurable in the outer field, under the named measurability hypotheses.
 
 ## Implementation notes
@@ -325,10 +326,11 @@ def boxGaugeHaar (G : GaugeGroup N) [CompactSpace G.carrier] :
     GaugeTransform.ofFun
 
 /-- **The measure `ν̄_X`** (Core, `def:box-weight`(iii)) at the outer field `V`: the image of
-`ν_X ⊗ Haar(u)` under `(v, u) ↦ u • v`, `u` the gauge transformations of the points in `Λ_X`. -/
+`ν_X ⊗ Haar(u)` under `(v, u) ↦ u • v`, `u` the gauge transformations of the points in `Λ_X`, that
+is the average of `ν_X` over `Haar(u)` (`Measure.smulAverage`). -/
 def boxMeanGauge (s : ℝ) (V : GField G (C.cellNum n)) :
     Measure (ℓ.treatedBoxBonds P X → G.carrier) :=
-  ((ℓ.boxMean P X 𝔫 s V).prod (ℓ.boxGaugeHaar P X G)).map fun p ↦ p.2 • p.1
+  (ℓ.boxMean P X 𝔫 s V).smulAverage (ℓ.boxGaugeHaar P X G)
 
 /-- **The operation `𝐑'_X` on a measure** (Core, `def:box-weight`(iv), `eq:r-prime`):
 `𝐑'_X τ = ν_X(·; V^out_n) ⊗ τ^out`, the field on the bonds with an end in `Λ_X` resampled with the
@@ -419,9 +421,8 @@ theorem isProbabilityMeasure_boxMeanGauge [NeZero N] {V : GField G (C.cellNum n)
 /-- The total mass of `ν̄_X` is that of `ν_X`, at most one. -/
 theorem boxMeanGauge_apply_univ (V : GField G (C.cellNum n)) :
     ℓ.boxMeanGauge P X 𝔫 s V Set.univ = ℓ.boxMean P X 𝔫 s V Set.univ := by
-  rw [boxMeanGauge, Measure.map_apply measurable_snd_smul_fst MeasurableSet.univ,
-    Set.preimage_univ, ← Set.univ_prod_univ, Measure.prod_prod,
-    measure_univ (μ := ℓ.boxGaugeHaar P X G), mul_one]
+  rw [boxMeanGauge, Measure.smulAverage_apply_univ, measure_univ (μ := ℓ.boxGaugeHaar P X G),
+    mul_one]
 
 /-! The measures of the box read the outer field only off the bonds with an end in `Λ_X` (Core,
 `def:box-weight`(ii): `ν^r_X` depends on the field `V^out_n` of these bonds only). -/
@@ -551,11 +552,12 @@ theorem measurableSet_isBoxWeightDefined (H : ℓ.IsBoxWeightMeasurable P X 𝔫
     (measurable_id.bondDeviation H.measurable_boxBackground b) measurable_const).inter
     H.isClosed.measurableSet
 
-/-- The cut-off factor of the weight is a Borel function of the field. -/
-theorem measurable_boxWeightCutoff (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
+/-- The cut-off factor of the weight is a Borel function of the field where the background
+`V^r_Λ` is. -/
+theorem measurable_boxWeightCutoff (h : Measurable (ℓ.boxBackgroundAt P X 𝔫 R s)) :
     Measurable (ℓ.boxWeightCutoff P X 𝔫 R s) :=
   Finset.measurable_prod _ fun b _ ↦ (continuous_softChiReal _).measurable.comp
-    ((measurable_id.bondLog H.measurable_boxBackground b).norm.div_const _)
+    ((measurable_id.bondLog h b).norm.div_const _)
 
 /-- **The weight `w^r_X` of the box is a Borel function of the field**, under
 `IsBoxWeightMeasurable`. -/
@@ -576,7 +578,7 @@ theorem measurable_boxWeight [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 
     · rw [Set.piecewise_eq_of_notMem _ _ _ hV, boxWeight_of_not_isBoxWeightDefined hV,
         Pi.zero_apply]
   rw [this]
-  exact ((measurable_boxWeightCutoff H).mul
+  exact ((measurable_boxWeightCutoff H.measurable_boxBackground).mul
     (Real.measurable_exp.comp (hA.neg.div_const _))).piecewise
     (measurableSet_isBoxWeightDefined H) measurable_const
 
@@ -588,12 +590,35 @@ theorem measurable_boxWeight_glue [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 
   ENNReal.measurable_ofReal.comp ((measurable_boxWeight H).comp
     ((GField.measurable_glue _).comp measurable_swap))
 
+variable (ℓ P X 𝔫 R s) in
+/-- **`w^r_X · boxHaar` as a kernel** from the outer field to the values on the bonds with an end
+in `Λ_X`: the kernel with the density `(V, v) ↦ w^r_X(glue v V)` with respect to the constant
+kernel `boxHaar` (`Kernel.withDensity`).  It is `boxWeightedHaar` under `IsBoxWeightMeasurable`
+(`boxWeightedHaarKernel_apply`), and `0` where the density is not measurable. -/
+def boxWeightedHaarKernel :
+    Kernel (GField G (C.cellNum n)) (ℓ.treatedBoxBonds P X → G.carrier) :=
+  Kernel.withDensity (Kernel.const _ (ℓ.boxHaar P X G R)) fun V v ↦
+    ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))
+
+/-- Under `IsBoxWeightMeasurable`, the kernel `boxWeightedHaarKernel` is `w^r_X · boxHaar`. -/
+theorem boxWeightedHaarKernel_apply [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+    (V : GField G (C.cellNum n)) :
+    ℓ.boxWeightedHaarKernel P X 𝔫 R s V = ℓ.boxWeightedHaar P X 𝔫 R s V := by
+  rw [boxWeightedHaarKernel, Kernel.withDensity_apply _ (measurable_boxWeight_glue H),
+    Kernel.const_apply, boxWeightedHaar]
+
+theorem coe_boxWeightedHaarKernel [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
+    ⇑(ℓ.boxWeightedHaarKernel P X 𝔫 R s) = ℓ.boxWeightedHaar P X 𝔫 R s :=
+  funext (boxWeightedHaarKernel_apply H)
+
+instance [NeZero N] : IsFiniteKernel (ℓ.boxWeightedHaarKernel P X 𝔫 R s) :=
+  Kernel.isFiniteKernel_withDensity_of_bounded _ ENNReal.one_ne_top fun _ _ ↦
+    ENNReal.ofReal_le_one.2 (boxWeight_mem_Icc _).2
+
 /-- **`w^r_X · boxHaar` is measurable in the outer field**, under `IsBoxWeightMeasurable`. -/
 theorem measurable_boxWeightedHaar [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
-    Measurable (ℓ.boxWeightedHaar P X 𝔫 R s) := by
-  refine Measure.measurable_of_measurable_coe _ fun t ht ↦ ?_
-  simp only [boxWeightedHaar, withDensity_apply _ ht]
-  exact (measurable_boxWeight_glue H).lintegral_prod_right'
+    Measurable (ℓ.boxWeightedHaar P X 𝔫 R s) :=
+  coe_boxWeightedHaarKernel H ▸ (ℓ.boxWeightedHaarKernel P X 𝔫 R s).measurable
 
 /-- `𝒩^r_X` is a Borel function of the outer field. -/
 theorem measurable_boxNormaliser [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
@@ -627,20 +652,76 @@ theorem measurable_boxMean [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
     (Measure.measurable_coe ht).comp (measurable_boxMeasureAt (H.isBoxWeightMeasurable R)))
 
 variable (ℓ P X 𝔫 s) in
-/-- **`ν_X` as a kernel** from the outer field to the values on the bonds with an end in `Λ_X`,
-under `IsBoxMeanMeasurable`; its measures have the total mass at most one. -/
-def boxMeanKernel [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
-    Kernel (GField G (C.cellNum n)) (ℓ.treatedBoxBonds P X → G.carrier) :=
-  ⟨ℓ.boxMean P X 𝔫 s, measurable_boxMean H⟩
+/-- **`ν_X` as a kernel** from the outer field to the values on the bonds with an end in `Λ_X`
+(`Kernel.ofFun`): `ν_X` where it is measurable in the outer field, as under
+`IsBoxMeanMeasurable` (`boxMeanKernel_apply`), and the junk value `0` otherwise; its measures have
+the total mass at most one. -/
+def boxMeanKernel : Kernel (GField G (C.cellNum n)) (ℓ.treatedBoxBonds P X → G.carrier) :=
+  Kernel.ofFun (ℓ.boxMean P X 𝔫 s)
 
-@[simp]
+theorem coe_boxMeanKernel [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
+    ⇑(ℓ.boxMeanKernel P X 𝔫 s) = ℓ.boxMean P X 𝔫 s :=
+  Kernel.coe_ofFun (measurable_boxMean H)
+
+/-- Under `IsBoxMeanMeasurable`, the kernel `boxMeanKernel` is `ν_X`. -/
 theorem boxMeanKernel_apply [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
-    (V : GField G (C.cellNum n)) : ℓ.boxMeanKernel P X 𝔫 s H V = ℓ.boxMean P X 𝔫 s V :=
-  rfl
+    (V : GField G (C.cellNum n)) : ℓ.boxMeanKernel P X 𝔫 s V = ℓ.boxMean P X 𝔫 s V := by
+  rw [coe_boxMeanKernel H]
 
-instance [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
-    IsFiniteKernel (ℓ.boxMeanKernel P X 𝔫 s H) :=
-  ⟨⟨1, ENNReal.one_lt_top, boxMean_apply_univ_le_one⟩⟩
+instance : IsFiniteKernel (ℓ.boxMeanKernel P X 𝔫 s) :=
+  Kernel.isFiniteKernel_ofFun ENNReal.one_ne_top boxMean_apply_univ_le_one
+
+/-- **`ν̄_X` is measurable in the outer field**, under `IsBoxMeanMeasurable`: it is the average of
+the kernel `ν_X` over the gauge transformations (`Kernel.smulAverage`). -/
+theorem measurable_boxMeanGauge [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
+    Measurable (ℓ.boxMeanGauge P X 𝔫 s) := by
+  convert ((ℓ.boxMeanKernel P X 𝔫 s).smulAverage (ℓ.boxGaugeHaar P X G)).measurable using 1
+  ext1 V
+  rw [Kernel.smulAverage_apply, boxMeanKernel_apply H, boxMeanGauge]
+
+variable (ℓ P X 𝔫 s) in
+/-- **`ν̄_X` as a kernel** (`Kernel.ofFun`): `ν̄_X` where it is measurable in the outer field, as
+under `IsBoxMeanMeasurable` (`boxMeanGaugeKernel_apply`), and the junk value `0` otherwise.  Under
+`IsBoxMeanMeasurable` it is the average of `boxMeanKernel` over the Haar measure of the gauge
+transformations of the points in `Λ_X` (`boxMeanGaugeKernel_eq_smulAverage`). -/
+def boxMeanGaugeKernel : Kernel (GField G (C.cellNum n)) (ℓ.treatedBoxBonds P X → G.carrier) :=
+  Kernel.ofFun (ℓ.boxMeanGauge P X 𝔫 s)
+
+theorem coe_boxMeanGaugeKernel [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
+    ⇑(ℓ.boxMeanGaugeKernel P X 𝔫 s) = ℓ.boxMeanGauge P X 𝔫 s :=
+  Kernel.coe_ofFun (measurable_boxMeanGauge H)
+
+/-- Under `IsBoxMeanMeasurable`, the kernel `boxMeanGaugeKernel` is `ν̄_X`. -/
+theorem boxMeanGaugeKernel_apply [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
+    (V : GField G (C.cellNum n)) :
+    ℓ.boxMeanGaugeKernel P X 𝔫 s V = ℓ.boxMeanGauge P X 𝔫 s V := by
+  rw [coe_boxMeanGaugeKernel H]
+
+/-- **Under `IsBoxMeanMeasurable`, `ν̄_X` is the average of `ν_X` over the gauge
+transformations**, as kernels (Core, `def:box-weight`(iii)). -/
+theorem boxMeanGaugeKernel_eq_smulAverage [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) :
+    ℓ.boxMeanGaugeKernel P X 𝔫 s =
+      (ℓ.boxMeanKernel P X 𝔫 s).smulAverage (ℓ.boxGaugeHaar P X G) := by
+  ext1 V
+  rw [Kernel.smulAverage_apply, boxMeanKernel_apply H, boxMeanGaugeKernel_apply H, boxMeanGauge]
+
+instance : IsFiniteKernel (ℓ.boxMeanGaugeKernel P X 𝔫 s) :=
+  Kernel.isFiniteKernel_ofFun ENNReal.one_ne_top fun V ↦
+    (boxMeanGauge_apply_univ V).trans_le (boxMean_apply_univ_le_one V)
+
+/-- **`ν_X` is almost surely a probability measure** where `𝒩^r_X ≠ 0` for all `r` almost
+surely (Core, `lem:r-normalisation`(i)), along any map `f` to the outer fields. -/
+theorem ae_boxMean_apply_univ [NeZero N] {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {f : α → GField G (C.cellNum n)} (hN : ∀ᵐ x ∂μ, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (f x) ≠ 0) :
+    ∀ᵐ x ∂μ, ℓ.boxMean P X 𝔫 s (f x) Set.univ = 1 :=
+  hN.mono fun _ hx ↦ (isProbabilityMeasure_boxMean hx).measure_univ
+
+/-- The kernel form of `ae_boxMean_apply_univ`, under `IsBoxMeanMeasurable`. -/
+theorem ae_boxMeanKernel_apply_univ [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s) {α : Type*}
+    [MeasurableSpace α] {μ : Measure α} {f : α → GField G (C.cellNum n)}
+    (hN : ∀ᵐ x ∂μ, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (f x) ≠ 0) :
+    ∀ᵐ x ∂μ, ℓ.boxMeanKernel P X 𝔫 s (f x) Set.univ = 1 := by
+  simpa only [coe_boxMeanKernel H] using ae_boxMean_apply_univ hN
 
 end Measurability
 
@@ -658,17 +739,17 @@ theorem integral_rPrime [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ᵐ V ∂τ, ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : GField G (C.cellNum n) → E} (hf : StronglyMeasurable f)
     (hfB : ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
-    ∫ W, f W ∂ℓ.rPrime P X 𝔫 s τ = ∫ W, f W ∂τ :=
-  GField.integral_resample_of_glue (ℓ.boxMeanKernel P X 𝔫 s H) τ
-    (hN.mono fun _ hV ↦ (isProbabilityMeasure_boxMean hV).measure_univ) hf hfB
+    ∫ W, f W ∂ℓ.rPrime P X 𝔫 s τ = ∫ W, f W ∂τ := by
+  rw [rPrime, ← coe_boxMeanKernel H]
+  exact GField.integral_resample_of_glue _ τ (ae_boxMeanKernel_apply_univ H (f := id) hN) hf hfB
 
 /-- **`𝐑'_X` keeps the total mass** (Core, `lem:r-normalisation`(ii), `f = 1`), where `𝒩^r_X > 0`
 for all `r` (`τ`-a.e.). -/
 theorem rPrime_apply_univ [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ᵐ V ∂τ, ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
-    ℓ.rPrime P X 𝔫 s τ Set.univ = τ Set.univ :=
-  GField.resample_apply_univ (ℓ.boxMeanKernel P X 𝔫 s H) τ
-    (hN.mono fun _ hV ↦ (isProbabilityMeasure_boxMean hV).measure_univ)
+    ℓ.rPrime P X 𝔫 s τ Set.univ = τ Set.univ := by
+  rw [rPrime, ← coe_boxMeanKernel H]
+  exact GField.resample_apply_univ _ τ (ae_boxMeanKernel_apply_univ H (f := id) hN)
 
 /-- **`𝐑̄'_X` and `𝐑'_X` give the same integral to a gauge invariant function** (Core,
 `lem:r-normalisation`(iii)): to every strongly measurable function `f` invariant under the gauge
@@ -680,13 +761,9 @@ theorem integral_rPrimeGauge [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
       (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n))), ∀ W,
         f (u • W) = f W) :
     ∫ W, f W ∂ℓ.rPrimeGauge P X 𝔫 s τ = ∫ W, f W ∂ℓ.rPrime P X 𝔫 s τ := by
-  have : ℓ.boxMeanGauge P X 𝔫 s =
-      ⇑((ℓ.boxMeanKernel P X 𝔫 s H).smulAverage (ℓ.boxGaugeHaar P X G)) := by
-    funext V
-    rw [Kernel.smulAverage_apply, boxMeanKernel_apply]
-    rfl
-  rw [rPrimeGauge, this]
-  exact GField.integral_resample_smulAverage (ℓ.boxMeanKernel P X 𝔫 s H) τ (ℓ.boxGaugeHaar P X G)
+  rw [rPrimeGauge, rPrime, ← coe_boxMeanGaugeKernel H, boxMeanGaugeKernel_eq_smulAverage H,
+    ← coe_boxMeanKernel H]
+  exact GField.integral_resample_smulAverage _ τ (ℓ.boxGaugeHaar P X G)
     ae_boxGaugeHaar_mem_trivialOff containsBondsAt_treatedBoxBonds hf hfA
 
 end Normalisation
