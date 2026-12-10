@@ -127,6 +127,13 @@ theorem bondsIn_univ : bondsIn (univ : Finset (Site n)) = univ := by
   ext b
   simp [mem_bondsIn]
 
+/-- **A set of `k` sites carries at most `4k` bonds**: every bond of `D` has its first end in `D`
+and one of the four directions. -/
+theorem card_bondsIn_le (D : Finset (Site n)) : #(bondsIn D) ≤ 4 * #D := by
+  calc #(bondsIn D) ≤ #((univ : Finset (Fin 4)) ×ˢ D) :=
+        card_le_card fun b hb ↦ mem_product.2 ⟨mem_univ _, (mem_bondsIn.1 hb).1⟩
+    _ = 4 * #D := by rw [card_product, card_univ, Fintype.card_fin]
+
 /-- The bonds `(μ, x)` of `D` all of whose plaquettes `p_{νμ}(x)` and `p_{νμ}(x - e_ν)`,
 `ν ≠ μ`, are plaquettes of `D` (Core, `def:support`(i)). -/
 def innerBondsIn (D : Finset (Site n)) : Finset (Fin 4 × Site n) :=

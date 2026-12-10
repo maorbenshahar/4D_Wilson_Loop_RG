@@ -63,7 +63,9 @@ at all scales are grids of this kind on the same fine lattice.
   cube of a site is the cube of the coarser grid of that site.
 * `CoreLean.WilsonLoop.CubeGrid.sites_eq_unionSites_children`,
   `CoreLean.WilsonLoop.CubeGrid.card_children`: a cube of side `t s` is the union of `t⁴` cubes
-  of side `s`.
+  of side `s`; `CoreLean.WilsonLoop.CubeGrid.card_refine`,
+  `CoreLean.WilsonLoop.CubeGrid.card_pointsIn_unionSites`: `k` such cubes contain `t⁴ k` cubes,
+  and `t⁴ k` points of the lattice, of side `s`.
 * `CoreLean.WilsonLoop.CubeGrid.centre_cubeOf_eq_cen`,
   `CoreLean.WilsonLoop.CubeGrid.mem_range_centre_iff`: for a grid of side `L^j`, the centre of
   the cube of a site is upstream's `CoreLean.Blocks.cen L j` (`BlockPartition.lean`), and the
@@ -664,12 +666,29 @@ theorem card_children (h : g.side ∣ G.side) (Q : G.Idx) :
   rw [this, Fintype.card_piFinset]
   simp [card_filter_blockIdx_eq (div_side_mul_num h) (odd_div_side h)]
 
+/-- **A union of `k` cubes of side `t s` is the union of `t⁴ k` cubes of side `s`** (Core, the
+remark after `def:grids`). -/
+theorem card_refine (h : g.side ∣ G.side) (X : Finset G.Idx) :
+    #(refine g G X) = #X * (G.side / g.side) ^ 4 := by
+  rw [card_eq_sum_card_fiberwise fun c hc ↦ mem_refine.1 hc, ← smul_eq_mul, ← sum_const]
+  refine sum_congr rfl fun Q hQ ↦ ?_
+  rw [← card_children h Q]
+  congr 1
+  ext c
+  simp only [mem_filter, mem_refine, mem_children]
+  exact ⟨And.right, fun hc ↦ ⟨hc ▸ hQ, hc⟩⟩
+
 theorem refine_mono {X X' : Finset G.Idx} (hX : X ⊆ X') : refine g G X ⊆ refine g G X' :=
   fun _ hc => mem_refine.2 (hX (mem_refine.1 hc))
 
 omit [NeZero n] in
 theorem cover_mono {Y Y' : Finset g.Idx} (hY : Y ⊆ Y') : cover g G Y ⊆ cover g G Y' :=
   image_subset_image hY
+
+omit [NeZero n] in
+/-- The cover of a union is the union of the covers. -/
+theorem cover_union (Y Y' : Finset g.Idx) : cover g G (Y ∪ Y') = cover g G Y ∪ cover g G Y' :=
+  image_union _ _
 
 theorem refine_compl (X : Finset G.Idx) : refine g G Xᶜ = (refine g G X)ᶜ := by
   ext c
@@ -722,6 +741,19 @@ theorem mem_pointsIn {c : CubeGrid n} {S : Finset (Site n)} {z : c.Idx} :
 theorem pointsIn_mono {c : CubeGrid n} {S S' : Finset (Site n)} (h : S ⊆ S') :
     c.pointsIn S ⊆ c.pointsIn S' :=
   fun _ hz ↦ mem_pointsIn.2 (h (mem_pointsIn.1 hz))
+
+/-- The points of the lattice of the cells of `c` in a union `X` of cubes of a coarser grid `G` are
+the cubes of `c` in `X`. -/
+theorem pointsIn_unionSites {c G : CubeGrid n} (h : c.side ∣ G.side) (X : Finset G.Idx) :
+    c.pointsIn (G.unionSites X) = refine c G X := by
+  ext z
+  rw [mem_pointsIn, mem_unionSites, mem_refine, cubeOf_centre_eq_parent h]
+
+/-- **A union of `k` cubes of side `t s` contains `t⁴ k` points of the lattice of side `s`**: a cube
+of `π^M_j` contains `M⁴` points of `T^{(j)}`. -/
+theorem card_pointsIn_unionSites {c G : CubeGrid n} (h : c.side ∣ G.side) (X : Finset G.Idx) :
+    #(c.pointsIn (G.unionSites X)) = #X * (G.side / c.side) ^ 4 := by
+  rw [pointsIn_unionSites h, card_refine h]
 
 /-! ### Functions constant on the cubes -/
 

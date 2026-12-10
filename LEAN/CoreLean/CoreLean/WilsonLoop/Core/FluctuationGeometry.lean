@@ -28,7 +28,8 @@ supplies their cubes.
 * `CoreLean.WilsonLoop.CubeGrid.activityCentre`: `Z'₀`, the smallest union of cubes of
   `π_{n+1}` which contains `Z₀^{∼3}` (`Z₀^{∼3}` itself is `Cubes.enlargeIter 3 Z₀`).
 * `FluctuationGeometry.comapMarks`, `FluctuationGeometry.restrictMarks`: the geometry with the
-  marks of a sub-family only (`lem:fluctuation-identity`).
+  marks of a sub-family only (`lem:fluctuation-identity`); `FluctuationGeometry.comapDomains`,
+  `FluctuationGeometry.restrictDomains`: the same for the domains.
 * `FluctuationGeometry.markedCover`: the set `D_G` on the coarser grid `π_{n+1}`, the cubes which
   contain a cube of `D_G`.
 * `CoreLean.WilsonLoop.Scales.fluctuationGeometry`: the geometry on a set of bonds of the lattice
@@ -50,9 +51,10 @@ supplies their cubes.
 
 * **Notation.**  The Core's sets `𝐃` of domains are written `𝒟` in the code (a bold letter is not
   an identifier of Lean).
-* **The domains.**  The set `𝐃_n` of the domains of the grid `π_n` is not formalised; the
-  constructor `Scales.fluctuationGeometry` takes the cubes and the sizes of the domains, and the
-  cubes of the marked sets, as arguments, and ties the cubes of the bonds to the grid.
+* **The domains.**  The constructor `Scales.fluctuationGeometry` takes the cubes and the sizes of
+  the domains, and the cubes of the marked sets, as arguments, and ties the cubes of the bonds to
+  the grid; `Scales.stepGeometry` (`Core/StepFluctuationGeometry.lean`) is the geometry of a step,
+  with the domains `𝐃_n` and their linear sizes.
 * **Two `bondsIn`.**  `FluctuationGeometry.bondsIn`, `mem_bondsIn` and `bondsIn_mono` take a set
   of cubes; inside `namespace FluctuationGeometry` they shadow the site-level
   `CoreLean.WilsonLoop.bondsIn`, `mem_bondsIn` and `bondsIn_mono` of `Core/RegularFields.lean`,
@@ -150,23 +152,18 @@ theorem IsBondBounded.toDomainGeometry {K : FluctuationGeometry T ι 𝔊 Q} {M 
 
 /-- **`eq:domain-sum`** for the domains of the geometry: the sum of `e^{-κ d_n(Y)}` over the
 domains `Y` which contain a given cube is at most `C` (the Core's `c_dom = 2^{6·2¹⁰} + 1` for
-`κ ≥ κ₂`, upstream's `PolymerGrid.D7`).  For the connected unions of cubes of a grid it is
-upstream's `CoreLean.domain_sum_finset` and `CoreLean.domain_sum_torus`
-(`CoreLean/CubeCount.lean`, `CoreLean/CubeCountTorus.lean`), which the geometry of a step will
-bridge to. -/
+`κ ≥ κ₂`, upstream's `PolymerGrid.D7`).  For the domains of a grid it is
+`CubeGrid.sum_exp_neg_linSize_le_D7`, from upstream's `CoreLean.domain_sum_torus`; the geometry of
+a step has it (`Scales.isDomainSummable_stepGeometry`). -/
 def IsDomainSummable [Fintype ι] (κ C : ℝ) : Prop :=
   ∀ q : Q, ∑ y with q ∈ K.domainCubes y, Real.exp (-(κ * K.size y)) ≤ C
 
 /-- **The geometry of the Core's estimates of the activities** (`lem:activity-term`,
 `lem:activity-sum`): the sizes of the domains are nonnegative, `k` cubes carry at most `8M⁴k`
-bonds, and the sum over the domains through a cube is at most `C` (`eq:domain-sum`).  For the
-geometry of a step these are three separate debts:
-
-* `isDomainSummable` is upstream's `CoreLean.domain_sum_torus`/`CoreLean.domain_sum_finset`, once
-  the domains `ι` index distinct connected unions of cubes;
-* `nonnegSize` is upstream's `size_nonneg` (`CoreLean/CubeCountTorus.lean`);
-* `isBondBounded` is a count of the lattice which upstream does not have; the Core's argument,
-  `(M + 1)⁴ ≤ 2M⁴`, needs `M ≥ 6`. -/
+bonds, and the sum over the domains through a cube is at most `C` (`eq:domain-sum`).  The
+geometry of a step has these properties, for `κ ≥ κ_c` and `C = c_dom`
+(`Scales.isCoreGeometry_stepGeometry`, `Core/StepFluctuationGeometry.lean`), and so does every
+subfamily of its domains (`IsCoreGeometry.comapDomains`). -/
 structure IsCoreGeometry [Fintype ι] (M κ C : ℝ) : Prop where
   /-- The sizes `d_n(Y)` of the domains are nonnegative. -/
   nonnegSize : K.toDomainGeometry.NonnegSize
@@ -325,6 +322,60 @@ theorem IsProper.comapMarks (hK : K.IsProper) (f : 𝔊' → 𝔊) : (K.comapMar
 
 end Marks
 
+/-! ### Sub-families of the domains -/
+
+section Domains
+
+variable {ι' : Type*}
+
+/-- **The geometry with the domains `f y'`, `y' ∈ ι'`**, with their cubes and sizes, and the same
+marked sets and bonds; for instance the domains of `𝐃_n` which meet `Λ`, which index the
+potentials of `def:fluctuation-data`(ii). -/
+@[simps]
+def comapDomains (f : ι' → ι) : FluctuationGeometry T ι' 𝔊 Q :=
+  { K with domainCubes := K.domainCubes ∘ f, size := K.size ∘ f }
+
+/-- The geometry with the domains of a subset `s` of the domains only. -/
+abbrev restrictDomains (s : Set ι) : FluctuationGeometry T s 𝔊 Q :=
+  K.comapDomains Subtype.val
+
+variable {K}
+
+/-- The bonds in a union of cubes do not depend on the domains. -/
+@[simp]
+theorem bondsIn_comapDomains [Fintype T] [DecidableEq Q] (f : ι' → ι) (X : Finset Q) :
+    (K.comapDomains f).bondsIn X = K.bondsIn X :=
+  rfl
+
+/-- A geometry with fewer domains is proper if the geometry is. -/
+theorem IsProper.comapDomains (hK : K.IsProper) (f : ι' → ι) : (K.comapDomains f).IsProper :=
+  ⟨fun y ↦ hK.domainCubes_nonempty (f y), hK.markedCubes_nonempty, hK.endCubes_nonempty⟩
+
+variable [Fintype T] [DecidableEq Q] [Fintype ι] {M κ C : ℝ}
+
+/-- **A sub-family of the domains of a geometry of the Core's estimates** is one: the sum of
+`e^{-κ d(Y)}` over the domains of the sub-family through a cube is a part of the whole sum, the
+map `f` being injective. -/
+theorem IsCoreGeometry.comapDomains [Fintype ι'] (h : K.IsCoreGeometry M κ C) {f : ι' → ι}
+    (hf : Function.Injective f) : (K.comapDomains f).IsCoreGeometry M κ C where
+  nonnegSize y := h.nonnegSize (f y)
+  isBondBounded := h.isBondBounded
+  isDomainSummable q := by
+    refine le_trans ?_ (h.isDomainSummable q)
+    calc _ = ∑ y ∈ ({y' | q ∈ K.domainCubes (f y')} : Finset ι').map ⟨f, hf⟩,
+          Real.exp (-(κ * K.size y)) := (sum_map _ _ _).symm
+      _ ≤ _ := sum_le_sum_of_subset_of_nonneg (fun y hy ↦ ?_) fun _ _ _ ↦ (Real.exp_pos _).le
+    obtain ⟨y', hy', rfl⟩ := mem_map.1 hy
+    simpa using hy'
+
+/-- **The geometry with fewer marks is a geometry of the Core's estimates** if the geometry is:
+these do not read the marks. -/
+theorem IsCoreGeometry.comapMarks {𝔊' : Type*} (h : K.IsCoreGeometry M κ C) (f : 𝔊' → 𝔊) :
+    (K.comapMarks f).IsCoreGeometry M κ C :=
+  ⟨h.nonnegSize, h.isBondBounded, h.isDomainSummable⟩
+
+end Domains
+
 end FluctuationGeometry
 
 /-! ### The centre `Z'₀` of the parameters -/
@@ -368,11 +419,6 @@ theorem activityCentre_subset_iff {Z₀ : Finset g.Idx} {X : Finset G.Idx} :
 theorem activityCentre_mono {Z₀ Z₀' : Finset g.Idx} (h : Z₀ ⊆ Z₀') :
     activityCentre g G Z₀ ⊆ activityCentre g G Z₀' :=
   cover_mono (Cubes.enlargeIter_mono h 3)
-
-omit [NeZero n] in
-/-- The cover of a union is the union of the covers. -/
-theorem cover_union (Y Y' : Finset g.Idx) : cover g G (Y ∪ Y') = cover g G Y ∪ cover g G Y' :=
-  image_union _ _
 
 /-- **`(Z₀ ∪ Z₀')' = Z'₀ ∪ (Z₀')'`** (Core, the proof of `lem:fluctuation-identity`(iii):
 "`Z'₀ = ⋃ᵢ (Zⁱ₀)'`"). -/
@@ -427,8 +473,9 @@ variable (S : Scales) (j : ℕ) (hj : j ≤ S.k) (g : CubeGrid S.size)
 /-- **The cube geometry of a grid** (Core, `def:fluctuation-data`): the bonds are those of a set
 `B₀` of positive bonds of `T^{(j)}` (the Core's `S = 𝖻^*(Λ)` at `j = n`), the cubes are those of a
 grid `g` of the fine lattice (the Core's `π_n`), and the cubes of a bond are the cubes which
-contain an end of it (`Scales.endCubes`).  The domains of `𝐃_n`, which are not formalised, and the
-sets `D_G` are given by their cubes, with the sizes `d_n(Y)` of the domains. -/
+contain an end of it (`Scales.endCubes`).  The domains and the sets `D_G` are given by their
+cubes, with the sizes `d_n(Y)` of the domains; `Scales.stepGeometry`
+(`Core/StepFluctuationGeometry.lean`) takes the domains `𝐃_n` of the grid. -/
 @[simps]
 def fluctuationGeometry (domainCubes : ι → Finset g.Idx) (size : ι → ℝ)
     (markedCubes : 𝔊 → Finset g.Idx) : FluctuationGeometry B₀ ι 𝔊 g.Idx where
