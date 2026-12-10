@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Cluster.Expansion
 import CoreLean.WilsonLoop.Cluster.HardCoreGas
 import CoreLean.WilsonLoop.Cluster.TreeGraph
 import CoreLean.WilsonLoop.Cluster.Ursell
+import CoreLean.WilsonLoop.Core.ActivityFactorisation
 import CoreLean.WilsonLoop.Core.ActivityMarks
 import CoreLean.WilsonLoop.Core.ActivityPairUnion
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
