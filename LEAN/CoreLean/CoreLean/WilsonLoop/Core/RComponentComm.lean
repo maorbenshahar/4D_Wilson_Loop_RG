@@ -235,7 +235,7 @@ variable (ℓ) in
 `AddMonoid.End`, in which the order-free product `Π_{X ∈ 𝒳} 𝐑_X` (`Finset.noncommProd`) is
 additive. -/
 @[simps]
-def rComponentAddHom : Measure (GField G (C.cellNum n)) →+ Measure (GField G (C.cellNum n)) where
+def rComponentAddHom : AddMonoid.End (Measure (GField G (C.cellNum n))) where
   toFun := ℓ.rComponent P X 𝔫 s
   map_zero' := ℓ.rComponent_zero P X 𝔫 s
   map_add' := ℓ.rComponent_add P X 𝔫 s
@@ -288,8 +288,7 @@ omit τ in
 `def:r-operation`), for distinct small and old components `X` and `Y`: the commutation in
 `AddMonoid.End`, which the order-free product `Π_{X ∈ 𝒳} 𝐑_X` (`Finset.noncommProd`) takes. -/
 theorem commute_rComponentAddHom :
-    Commute (M := AddMonoid.End (Measure (GField G (C.cellNum n))))
-      (ℓ.rComponentAddHom P X 𝔫 s) (ℓ.rComponentAddHom P Y 𝔫 s) :=
+    Commute (ℓ.rComponentAddHom P X 𝔫 s) (ℓ.rComponentAddHom P Y 𝔫 s) :=
   AddMonoidHom.ext (rComponent_comm hX hY hXY)
 
 end Measure

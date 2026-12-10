@@ -20,6 +20,8 @@ marginal and the integrability of functions of the first variable.
 * `MeasureTheory.Measure.compProd_restrict_left`: `μ.restrict S ⊗ₘ κ` is `μ ⊗ₘ κ` restricted to
   `S ×ˢ univ`, the measure form of `ProbabilityTheory.Kernel.compProd_restrict_left`.
 * `MeasureTheory.Measure.fst_compProd_le`: `(μ ⊗ₘ κ).fst ≤ κ.bound • μ` for a finite kernel.
+* `MeasureTheory.Measure.quasiMeasurePreserving_fst_compProd`: the first projection is quasi
+  measure preserving from `μ ⊗ₘ κ` to `μ`, so almost everywhere statements lift to `μ ⊗ₘ κ`.
 * `MeasureTheory.Integrable.comp_fst_compProd`: a function integrable against `μ` is, as a
   function of the first variable, integrable against `μ ⊗ₘ κ` for a finite kernel.
 
@@ -79,6 +81,16 @@ theorem fst_compProd_le : (μ ⊗ₘ κ).fst ≤ κ.bound • μ := by
   rw [fst_apply hs, ← prod_univ, compProd_apply_prod hs .univ, smul_apply, smul_eq_mul,
     ← setLIntegral_const]
   exact lintegral_mono fun a ↦ κ.measure_le_bound a univ
+
+/-- **The projection to the first variable is quasi measure preserving from `μ ⊗ₘ κ` to `μ`**,
+for every s-finite kernel: a `μ`-null set has a `μ ⊗ₘ κ`-null preimage.  So what holds for
+`μ`-almost every `a` holds for `μ ⊗ₘ κ`-almost every `(a, b)`, with no measurability
+(`QuasiMeasurePreserving.ae`; `Measure.ae_compProd_of_ae_fst` asks for a measurable set). -/
+theorem quasiMeasurePreserving_fst_compProd :
+    QuasiMeasurePreserving Prod.fst (μ ⊗ₘ κ) μ := by
+  refine ⟨measurable_fst.aemeasurable, .mk fun s hs hμs ↦ ?_⟩
+  rw [map_apply measurable_fst hs, ← prod_univ, compProd_apply_prod hs .univ,
+    setLIntegral_measure_zero _ _ hμs]
 
 end MeasureTheory.Measure
 

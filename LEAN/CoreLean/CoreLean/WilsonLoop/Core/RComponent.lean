@@ -242,7 +242,7 @@ which its integrand does not vanish: `χ f` is invariant under the gauge transfo
 points in `Λ_X`, so that `𝐑̄'_X` and `𝐑'_X` integrate it alike (`lem:r-normalisation`(iii)), and
 `𝐑'_X` keeps the integral of `f` (`lem:r-normalisation`(ii)). -/
 theorem sum_complexIntegral_rComponentTerm [NeZero N] (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
-    (hN : ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0)
+    (hN : t.AEOnSupport fun V ↦ ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0)
     (hF : Integrable t.integrand t.measure) {f : GField G (C.cellNum n) → E}
     (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c)
     (hfB : ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :

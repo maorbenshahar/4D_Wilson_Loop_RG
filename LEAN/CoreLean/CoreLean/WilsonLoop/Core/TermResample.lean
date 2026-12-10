@@ -24,6 +24,9 @@ positive) and the shape of the expansion, and its image measure is the resamplin
 
 * `ExpansionTerm.complexIntegral t f`: the integral `∫ F · (f ∘ π) dτ` of `f` against the complex
   measure `𝐓[F]` of a term (`ExpansionTerm.complexIntegral_indicator`).
+* `ExpansionTerm.AEOnSupport t p`: the property `p` of the block field holds on the carrier of
+  `𝐓[F]`, at almost every field at which the integrand does not vanish; it passes to the weighted
+  and resampled terms (`AEOnSupport.mulBlock`, `AEOnSupport.resample`).
 * `ExpansionTerm.resample t B κ`: the term resampled on the bonds of `B` with the kernel `κ`.
 * `ExpansionTerm.mulBlock t hg`: the term with the integrand multiplied by a real function `g` of
   the block field.
@@ -65,11 +68,12 @@ positive) and the shape of the expansion, and its image measure is the resamplin
   `𝐑'_X` on a term has the measure `𝐑'_X 𝐓[F]` unconditionally.  The hypotheses of the statements
   at the box are those of the measure statements
   `Label.integral_rPrime` and `Label.integral_rPrimeGauge`: `IsBoxMeanMeasurable`, and for (ii)
-  that `𝒩^r_X ≠ 0` for every `r` on the carrier of `𝐓[F]`: for almost every field of the term's
-  measure `τ` at which its integrand `F` does not vanish (for the mass, almost everywhere for
-  `F τ`).  The Core takes `𝐓[F]` carried by the fields at which the cut-off `χ_{n,Λ}` does not
-  vanish (`def:box-weight`(iv)), where `𝒩^r_X > 0` (`prop:box-denominator`); the cut-offs of the
-  terms of `def:r-operation` sit in `F`, so the hypothesis cannot be asked for every field of `τ`.
+  that `𝒩^r_X ≠ 0` for every `r` on the carrier of `𝐓[F]` (`AEOnSupport`): for almost every field
+  of the term's measure `τ` at which its integrand `F` does not vanish (for the mass, almost
+  everywhere for `F τ`).  The Core takes `𝐓[F]` carried by the fields at which the cut-off
+  `χ_{n,Λ}` does not vanish (`def:box-weight`(iv)), where `𝒩^r_X > 0` (`prop:box-denominator`);
+  the cut-offs of the terms of `def:r-operation` sit in `F`, so the hypothesis cannot be asked for
+  every field of `τ`.
   No integrability is assumed: the integrals are equal as Bochner integrals, both `0` when not
   integrable.
 -/
@@ -107,6 +111,25 @@ theorem ae_weighted_of_ae_integrand_ne_zero {p : t.Field → Prop}
     (h : ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → p x) : ∀ᵐ x ∂t.weighted, p x :=
   (ae_withDensity_iff t.measurable_posPart.coe_nnreal_ennreal).2 <| h.mono fun x hx hpos ↦
     hx fun h0 ↦ hpos (by simp [posPart, h0])
+
+/-- **A property of the block field holds on the carrier of `𝐓[F]`**: at the block field of almost
+every field of the term at which its integrand `F` does not vanish.  The hypotheses `𝒩^r_X > 0`
+of `lem:r-normalisation`(ii) and `lem:r-integrals` (Core) take this form on terms
+(`Label.complexIntegral_rPrimeTerm`, `Label.sum_complexIntegral_rComponentTerm`): the cut-offs of
+the Core's terms sit in `F`, so they cannot be asked for every field. -/
+def AEOnSupport (p : V → Prop) : Prop :=
+  ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → p (t.toBlock x)
+
+variable {t} in
+theorem AEOnSupport.mono {p q : V → Prop} (h : t.AEOnSupport p) (hpq : ∀ W, p W → q W) :
+    t.AEOnSupport q :=
+  Filter.Eventually.mono h fun _ hx h0 ↦ hpq _ (hx h0)
+
+variable {t} in
+/-- What holds on the carrier of `𝐓[F]` holds almost everywhere for the measure `F τ`. -/
+theorem AEOnSupport.ae_weighted {p : V → Prop} (h : t.AEOnSupport p) :
+    ∀ᵐ x ∂t.weighted, p (t.toBlock x) :=
+  t.ae_weighted_of_ae_integrand_ne_zero h
 
 /-- **The integral of an indicator against the complex measure of a term is its value on the
 set.** -/
@@ -174,6 +197,19 @@ theorem complexIntegral_mulBlock {E : Type*} [NormedAddCommGroup E] [NormedSpace
     (t.mulBlock hg).complexIntegral f = t.complexIntegral fun W ↦ (g W : ℂ) • f W := by
   change ∫ x, (t.integrand x * (g (t.toBlock x) : ℂ)) • f (t.toBlock x) ∂t.measure = _
   simp only [complexIntegral, mul_smul]
+
+/-- **A property which holds on the carrier of `𝐓[F]` holds on that of `g · 𝐓[F]`**: the integrand
+`F g` vanishes where `F` does. -/
+theorem AEOnSupport.mulBlock {p : V → Prop} {t : ExpansionTerm.{u} V} (h : t.AEOnSupport p) :
+    (t.mulBlock hg).AEOnSupport p :=
+  Filter.Eventually.mono h fun _ hx h0 ↦ hx (left_ne_zero_of_mul h0)
+
+/-- **Multiplying a term by a bounded function of the block field keeps its integrand
+integrable.** -/
+theorem integrable_integrand_mulBlock (hF : Integrable t.integrand t.measure) {c : ℝ}
+    (hgc : ∀ W, |g W| ≤ c) : Integrable (t.mulBlock hg).integrand (t.mulBlock hg).measure :=
+  hF.mul_bdd (Complex.measurable_ofReal.comp (hg.comp t.measurable_toBlock)).aestronglyMeasurable
+    (.of_forall fun x ↦ by simpa using hgc (t.toBlock x))
 
 open scoped ComplexOrder in
 /-- **Multiplying a positive term by a nonnegative function of the block field keeps it
@@ -256,6 +292,14 @@ theorem resample_mulBlock {g : GField G m → ℝ} (hg : Measurable g)
       t.integrand p.1 * (g (GField.glue B p.2 (t.toBlock p.1)) : ℂ)
     rw [hgB])
 
+/-- **A property of the block field which survives a change of the field on `B` and holds on the
+carrier of `𝐓[F]` holds on that of the resampled term**: the integrand is that of the term at the
+first coordinate, and the block field is glued on `B`. -/
+theorem AEOnSupport.resample [IsSFiniteKernel κ] {t : ExpansionTerm.{u} (GField G m)}
+    {p : GField G m → Prop} (h : t.AEOnSupport p) (hpB : ∀ v V, p V → p (GField.glue B v V)) :
+    (t.resample B κ).AEOnSupport p :=
+  (Measure.quasiMeasurePreserving_fst_compProd.ae h).mono fun _ hx h0 ↦ hpB _ _ (hx h0)
+
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- The integral against the complex measure of the resampled term, unfolded. -/
@@ -337,13 +381,14 @@ integral, against the complex measure, of a function which does not read the fie
 only for almost every field of the term at which its integrand `F` does not vanish, that is on the
 carrier of `𝐓[F]`. -/
 theorem complexIntegral_resample_of_glue
-    (h : ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → κ (t.toBlock x) univ = 1) {f : GField G m → E}
+    (h : t.AEOnSupport fun V ↦ κ V univ = 1) {f : GField G m → E}
     (hf : StronglyMeasurable f) (hfB : ∀ v V, f (GField.glue B v V) = f V) :
     (t.resample B κ).complexIntegral f = t.complexIntegral f := by
   simp only [complexIntegral_resample_eq, hfB]
   refine Measure.integral_compProd_comp_fst_of_support_subset
     (f := fun x ↦ t.integrand x • f (t.toBlock x))
-    (t.measurable_integrand (measurableSet_singleton 0)).compl (h.mono fun _ hx hS ↦ hx hS)
+    (t.measurable_integrand (measurableSet_singleton 0)).compl
+    (Filter.Eventually.mono h fun _ hx hS ↦ hx hS)
     (t.measurable_integrand.aestronglyMeasurable.smul
       (hf.comp_measurable t.measurable_toBlock).aestronglyMeasurable) fun x hx h0 ↦ hx ?_
   rw [Set.mem_preimage, Set.mem_singleton_iff] at h0
@@ -477,12 +522,12 @@ not read the field on the bonds with an end in `Λ_X`** (Core, `lem:r-normalisat
 complex measures), where `𝒩^r_X > 0` for all `r`, for almost every field of the term at which its
 integrand does not vanish (the carrier of `𝐓[F]`); the term form of `Label.integral_rPrime`. -/
 theorem complexIntegral_rPrimeTerm (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
-    (hN : ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0)
+    (hN : t.AEOnSupport fun V ↦ ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0)
     (hf : StronglyMeasurable f)
     (hfB : ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
     (ℓ.rPrimeTerm P X 𝔫 s t).complexIntegral f = t.complexIntegral f :=
   t.complexIntegral_resample_of_glue _ _
-    (hN.mono fun _ hx hF ↦ boxMeanKernel_apply_univ H (hx hF)) hf hfB
+    (hN.mono fun _ ↦ boxMeanKernel_apply_univ H) hf hfB
 
 /-- **`𝐑̄'_X` and `𝐑'_X` give the same integral, against the complex measure of a term, to a gauge
 invariant function** (Core, `lem:r-normalisation`(iii), for complex measures): to every strongly
