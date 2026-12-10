@@ -312,6 +312,16 @@ theorem cexp_neg_blockDiagonal_div_two_smul_bilin {F₁ F₂ F : Type*} [NormedA
   rw [cexp_neg_blockDiagonal_apply_self_div_two, map_smul, map_smul, smul_apply, smul_smul,
     mul_comm]
 
+/-- The tilt `e^{-(w₁ ⊕ w₂)(x)}` of a bilinear combination is the bilinear combination of the
+tilted factors. -/
+theorem cexp_neg_coprod_smul_bilin {F₁ F₂ F : Type*} [NormedAddCommGroup F₁] [NormedSpace ℂ F₁]
+    [NormedAddCommGroup F₂] [NormedSpace ℂ F₂] [NormedAddCommGroup F] [NormedSpace ℂ F]
+    (J : F₁ →L[ℂ] F₂ →L[ℂ] F) (w₁ : E₁ →L[ℝ] ℂ) (w₂ : E₂ →L[ℝ] ℂ) (x : E₁ × E₂) (a : F₁)
+    (b : F₂) :
+    cexp (-(w₁.coprod w₂) x) • J a b = J (cexp (-w₁ x.1) • a) (cexp (-w₂ x.2) • b) := by
+  rw [map_smul, map_smul, smul_apply, smul_smul, ← Complex.exp_add, coprod_apply, neg_add,
+    add_comm]
+
 end Density
 
 /-! ### Products of complex Gaussian measures -/
