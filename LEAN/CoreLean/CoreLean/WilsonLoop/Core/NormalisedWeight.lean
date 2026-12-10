@@ -25,6 +25,7 @@ unit `u` (the Core forms the same weight again with `Z''_{h+1}` and the unit `a_
 
 ## Main statements
 
+* `exists_plaqInfDinf_eq`: the distance from a plaquette to a nonempty set is attained.
 * `plaqCutoff_mem_Icc`, `plaqCutoff_eq_zero_of_dinf_le`, `plaqCutoff_eq_one_of_forall_le`: the
   cut-off weight lies in `[0, 1]`, vanishes at the plaquettes with a corner close to the
   complement, and is one at the plaquettes far from it.
@@ -71,6 +72,16 @@ def plaqInfDinf (p : Site n × Fin 4 × Fin 4) (S : Finset (Site n)) : ℕ∞ :=
 theorem le_plaqInfDinf_iff {p : Site n × Fin 4 × Fin 4} {S : Finset (Site n)} {d : ℕ∞} :
     d ≤ plaqInfDinf p S ↔ ∀ c ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ S, d ≤ dinf c y := by
   simp only [plaqInfDinf, Finset.le_inf_iff, le_infDinf_iff]
+
+/-- **The distance from a plaquette to a nonempty set is attained**, at a corner and a site of
+the set. -/
+theorem exists_plaqInfDinf_eq (p : Site n × Fin 4 × Fin 4) {S : Finset (Site n)}
+    (hS : S.Nonempty) :
+    ∃ c ∈ plaqCorners p.1 p.2.1 p.2.2, ∃ y ∈ S, plaqInfDinf p S = dinf c y := by
+  obtain ⟨c, hc, hcd⟩ := Finset.exists_mem_eq_inf (plaqCorners p.1 p.2.1 p.2.2)
+    ⟨p.1, mem_plaqCorners_self _ _ _⟩ fun c ↦ infDinf c S
+  obtain ⟨y, hy, hyd⟩ := exists_infDinf_eq c hS
+  exact ⟨c, hc, y, hy, hcd.trans hyd⟩
 
 theorem plaqInfDinf_le {p : Site n × Fin 4 × Fin 4} {S : Finset (Site n)} {c y : Site n}
     (hc : c ∈ plaqCorners p.1 p.2.1 p.2.2) (hy : y ∈ S) : plaqInfDinf p S ≤ dinf c y :=
@@ -122,14 +133,10 @@ theorem plaqCutoff_eq_one_of_forall_le {b : ℝ} (hθ : ∀ t, b ≤ t → θ t 
   | coe d =>
     rw [plaqCutoff_of_eq_coe hp]
     refine hθ _ ((le_div_iff₀ hu).2 ?_)
-    obtain ⟨c, hc, hcd⟩ := Finset.exists_mem_eq_inf (plaqCorners p.1 p.2.1 p.2.2)
-      ⟨p.1, mem_plaqCorners_self _ _ _⟩ fun c ↦ infDinf c Dᶜ
-    rw [plaqInfDinf, hcd] at hp
-    by_cases hD : Dᶜ = ∅
-    · simp [hD] at hp
-    obtain ⟨y, hy, hyd⟩ := Finset.exists_mem_eq_inf Dᶜ (Finset.nonempty_iff_ne_empty.2 hD)
-      fun y ↦ (dinf c y : ℕ∞)
-    rw [infDinf, hyd, Nat.cast_inj] at hp
+    rcases (Dᶜ).eq_empty_or_nonempty with hD | hD
+    · simp [plaqInfDinf, hD] at hp
+    obtain ⟨c, hc, y, hy, hcy⟩ := exists_plaqInfDinf_eq p hD
+    rw [hcy, Nat.cast_inj] at hp
     exact hp ▸ h c hc y (Finset.mem_compl.1 hy)
 
 end Plaquette
@@ -166,6 +173,10 @@ def boxActionWeight (X : Finset (C.pi n ℓ.ord_le).Idx) (p : Site C.size × Fin
 
 variable {ℓ} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
+/-- The unit `M R_n L^n` of `ζ_X` (the length `M R_n a_n` in units of `a₀`) is positive. -/
+theorem boxActionWeight_unit_pos (hR : 0 < C.R n) : (0 : ℝ) < (C.M * C.R n * C.L ^ n : ℕ) :=
+  Nat.cast_pos.2 (Nat.mul_pos (Nat.mul_pos (pow_pos C.L_pos _) hR) (pow_pos C.L_pos _))
+
 theorem boxActionWeight_mem_Icc (p : Site C.size × Fin 4 × Fin 4) :
     ℓ.boxActionWeight X p ∈ Set.Icc (0 : ℝ) 1 :=
   plaqCutoff_mem_Icc boxWeightStep_mem_Icc
@@ -178,7 +189,7 @@ theorem boxActionWeight_eq_zero_of_dinf_le (hR : 0 < C.R n) {p : Site C.size × 
     (h : (dinf c y : ℝ) ≤ 3 / 2 * (C.M * C.R n * C.L ^ n : ℕ)) :
     ℓ.boxActionWeight X p = 0 :=
   plaqCutoff_eq_zero_of_dinf_le (fun _ ↦ boxWeightStep_eq_zero_of_le)
-    (Nat.cast_pos.2 (Nat.mul_pos (Nat.mul_pos (pow_pos C.L_pos _) hR) (pow_pos C.L_pos _))) hc hy h
+    (boxActionWeight_unit_pos hR) hc hy h
 
 /-- **`ζ_X` is one at the plaquettes whose corners are at least `5/2 M R_n a_n` from the sites off
 `X`.** -/
@@ -187,7 +198,7 @@ theorem boxActionWeight_eq_one_of_forall_le (hR : 0 < C.R n) {p : Site C.size ×
       5 / 2 * (C.M * C.R n * C.L ^ n : ℕ) ≤ (dinf c y : ℝ)) :
     ℓ.boxActionWeight X p = 1 :=
   plaqCutoff_eq_one_of_forall_le (fun _ ↦ boxWeightStep_eq_one_of_le)
-    (Nat.cast_pos.2 (Nat.mul_pos (Nat.mul_pos (pow_pos C.L_pos _) hR) (pow_pos C.L_pos _))) h
+    (boxActionWeight_unit_pos hR) h
 
 end Label
 

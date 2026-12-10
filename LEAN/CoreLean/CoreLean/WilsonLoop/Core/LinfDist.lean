@@ -31,6 +31,7 @@ which are the cubes of the grids of the Core and their enlargements.
 * `CoreLean.Blocks.dinf_add_right`, `CoreLean.Blocks.dinf_add_left`: translation invariance;
   `CoreLean.Blocks.dinf_cast`: invariance under the transport along an equality of sizes.
 * `CoreLean.Blocks.dinf_le_half`: the diameter of the torus is at most `N / 2`.
+* `CoreLean.Blocks.exists_infDinf_eq`: the distance to a nonempty finite set is attained.
 
 ## Implementation notes
 
@@ -109,6 +110,12 @@ theorem infDinf_le {x y : Pt N} {S : Finset (Pt N)} (hy : y ∈ S) : infDinf x S
 omit [NeZero N] in
 @[simp]
 theorem infDinf_empty (x : Pt N) : infDinf x ∅ = ⊤ := Finset.inf_empty
+
+omit [NeZero N] in
+/-- **The distance to a nonempty finite set is attained.** -/
+theorem exists_infDinf_eq (x : Pt N) {S : Finset (Pt N)} (hS : S.Nonempty) :
+    ∃ y ∈ S, infDinf x S = dinf x y :=
+  Finset.exists_mem_eq_inf S hS _
 
 /-- The distance to a set is `0` exactly at its points. -/
 @[simp]

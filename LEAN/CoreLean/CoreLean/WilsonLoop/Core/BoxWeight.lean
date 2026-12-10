@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.OperationFactors
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiOneOn
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
 import CoreLean.WilsonLoop.Lattice.Resample
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
@@ -33,22 +34,32 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
   the bonds with an end in `Λ_X`, `G_r` and `V^r_Λ`.
 * `CoreLean.WilsonLoop.Label.boxWeight`: `w^r_X`.
 * `CoreLean.WilsonLoop.Label.boxHaar`: the Haar measure of the fields on the bonds with an end in
-  `Λ_X` which equal `1` on `G_r`.
+  `Λ_X` which equal `1` on `G_r`; `Label.boxWeightedHaar`: the measure `w^r_X · boxHaar`.
 * `CoreLean.WilsonLoop.Label.boxNormaliser`, `Label.boxMeasureAt`: `𝒩^r_X` and `ν^r_X`.
 * `CoreLean.WilsonLoop.Label.boxMean`, `Label.boxGaugeHaar`, `Label.boxMeanGauge`: `ν_X`, the Haar
   measure of the gauge transformations of the points in `Λ_X`, and `ν̄_X`.
 * `CoreLean.WilsonLoop.Label.rPrime`, `Label.rPrimeGauge`: `𝐑'_X` and `𝐑̄'_X`.
+* `CoreLean.WilsonLoop.Label.IsBoxWeightMeasurable`: the hypotheses of the measurability of
+  `w^r_X` and `ν^r_X` in the outer field (`U_{n,X}` continuous where defined, `V^r_Λ` Borel), with
+  `Label.boxMeanKernel`, `ν_X` as a kernel under them for every `r`.
 
 ## Main statements
 
 * `Label.isProbabilityMeasure_boxMean`, `Label.isProbabilityMeasure_boxMeanGauge`:
   `lem:r-normalisation`(i); its positivity of `𝐑'_X τ` and `𝐑̄'_X τ` holds by construction, these
   being measures.
+* `Label.boxNormaliser_eq_lintegral`, `Label.boxNormaliser_ne_top`, `Label.toReal_boxNormaliser`:
+  `𝒩^r_X`, the mass of `w^r_X · boxHaar`, is the finite integral of `w^r_X`.
+* `Label.boxMean_glue`, `Label.rPrime_congr_outer`, `Label.rPrimeGauge_congr_outer`: `ν_X` reads
+  the outer field only off the bonds with an end in `Λ_X`, so that `𝐑'_X τ` and `𝐑̄'_X τ` depend on
+  `τ^out` only (`eq:r-prime`).
+* The instances `SFinite` and `IsFiniteMeasure` of `𝐑'_X τ` and `𝐑̄'_X τ`, without hypotheses on the
+  measurability of `ν_X` (`GField.sFinite_resample`).
 * `Label.integral_rPrime`, `Label.rPrime_apply_univ`: `lem:r-normalisation`(ii).
 * `Label.integral_rPrimeGauge`: `lem:r-normalisation`(iii).
-* `Label.measurable_boxWeight`, `Label.measurable_boxMeasureAt`, `Label.measurable_boxMean`: the
-  weight is a Borel function of the field, and the measures are measurable in the outer field,
-  under the named measurability hypotheses.
+* `Label.measurable_boxWeight`, `Label.measurable_boxWeightedHaar`, `Label.measurable_boxMeasureAt`,
+  `Label.measurable_boxMean`: the weight is a Borel function of the field, and the measures are
+  measurable in the outer field, under the named measurability hypotheses.
 
 ## Implementation notes
 
@@ -61,8 +72,10 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
   without hypotheses: `ν^r_X = (𝒩^r_X)⁻¹ • w^r_X · Haar`, which is a probability measure where
   `𝒩^r_X > 0` and `0` where `𝒩^r_X = 0` (`w^r_X ≤ 1`, so `𝒩^r_X ≤ 1`).  They are measurable in the
   outer field, hence kernels, under the hypotheses of the measurability of `U_{n,X}` and of
-  `V^r_Λ` (`Label.IsBoxWeightMeasurable`): the statements which integrate against `𝐑'_X τ` take
-  them, as the measurability of the factors of the operation does (`Label.IsBoxMeasurable`).
+  `V^r_Λ` (`Label.IsBoxWeightMeasurable`, for one `r` or for all): the
+  statements which integrate against `𝐑'_X τ` take them, as the measurability of the factors of
+  the operation does (`Label.IsBoxMeasurable`).  `𝐑'_X τ` is the junk value `0` if `ν_X` is not
+  measurable (`GField.resample`).
 * **The zero convention.**  `w^r_X = 0` where `‖V'(b) - 1‖ ≥ 1` for a bond `b` (the series of the
   logarithm, `bondLog`, does not converge) or where `U_{n,X}(V_n)` is not defined
   (`IsFreeDefined`).  The Core's logarithm (`def:logarithm`) is defined except where `V'(b)` has
@@ -74,7 +87,8 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
   `exp(-A(ζ_X, U_{n,X}(V_n))/g_n²)`, not `0`.  The operation `𝐑_X` never reads it there, since
   its factor `φ_Λ` vanishes.
 * **The parameters.**  The isometry `r` is a signed permutation `R` of the axes, so the mean over
-  `r` has `384 = 2⁴ 4!` terms (`card_signedPerm`); the number `s` of the critical set of `V^r_Λ`
+  `r` is the uniform average over `SignedPerm (Fin 4)`, which has `384 = 2⁴ 4!` elements
+  (`card_signedPerm`); the number `s` of the critical set of `V^r_Λ`
   is a parameter (the Core's `c₉ M⁻¹⁰`, `prop:box-general`), as in `boxFactor`.
 * `ε_n` enters as the real number `(ε_n).toReal`, as in `boxTestFactorAt`.
 
@@ -159,9 +173,9 @@ def boxWeight (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : 
     ℓ.boxWeightCutoff P X 𝔫 R s V * Real.exp (-ℓ.boxWeightAction X 𝔫 V / 𝔫.g n ^ 2)
   else 0
 
-/-- **The hypotheses under which the weight of the box is a Borel function** of the field:
-`U_{n,X}` is continuous where it is defined (`IsFreeMinimiserContinuous`), and the background
-`V^r_Λ` is a Borel function of the field.
+/-- **The hypotheses under which the weight `w^r_X` and the measure `ν^r_X` of the box are Borel**
+in the field, for one isometry `r`: `U_{n,X}` is continuous where it is defined
+(`IsFreeMinimiserContinuous`), and the background `V^r_Λ` is a Borel function of the field.
 
 The Core leaves the measurability of `V^r_Λ` implicit.  In Lean `V^r_Λ` is a choice: in a
 critical orbit, the representative equal to `1` on the tree `G_r` is unique
@@ -172,10 +186,8 @@ arbitrary and need not be measurable, so this hypothesis may fail for the presen
 set of uniqueness, or by asking the measurability only where `χ_{n,Λ} ≠ 0`.
 `CubeTestParams.IsBoxMinimiserMeasurable` asks for that of `U^r_0 = U_{n,X}(V^r_Λ)`, which does
 not give it. -/
-structure IsBoxWeightMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop where
-  /-- `U_{n,X}` is continuous where it is defined. -/
-  freeMinimiserContinuous :
-    𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+structure IsBoxWeightMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop extends
+    𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) where
   /-- `V^r_Λ` is a Borel function of the field. -/
   measurable_boxBackground : Measurable (ℓ.boxBackgroundAt P X 𝔫 R s)
 
@@ -225,40 +237,48 @@ variable (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : Sta
 
 /-- **The Haar measure of the fields on the bonds with an end in `Λ_X` which equal `1` on `G_r`**
 (Core, `def:box-weight`(ii)): the product of the Haar measures of the bonds off `G_r` and of the
-Dirac masses at `1` on `G_r` (`Measure.piOneOn`). -/
+Dirac masses at `1` on `G_r` (`Measure.piDiracOn`). -/
 def boxHaar (G : GaugeGroup N) [CompactSpace G.carrier] (R : SignedPerm (Fin 4)) :
     Measure (ℓ.treatedBoxBonds P X → G.carrier) :=
-  Measure.piOneOn {b | b.1 ∈ ℓ.boxGaugeTreeAt P X R} (haar G)
+  Measure.piDiracOn {b | b.1 ∈ ℓ.boxGaugeTreeAt P X R} 1 (haar G)
 
 instance (R : SignedPerm (Fin 4)) : IsProbabilityMeasure (ℓ.boxHaar P X G R) := by
   unfold boxHaar
   infer_instance
 
-/-- **The normalisation `𝒩^r_X`** (Core, `def:box-weight`(ii)): the integral of the weight `w^r_X`
-of the field glued from the values `v` on the bonds with an end in `Λ_X` and the outer field `V`,
-against the Haar measure of the fields equal to `1` on `G_r`. -/
+/-- **The measure `w^r_X · boxHaar`** (Core, `def:box-weight`(ii)) at the outer field `V`: the
+measure with the density `w^r_X`, at the field glued from the values on the bonds with an end in
+`Λ_X` and `V`, with respect to `boxHaar`; its total mass is `𝒩^r_X`
+(`boxNormaliser`). -/
+def boxWeightedHaar (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) :
+    Measure (ℓ.treatedBoxBonds P X → G.carrier) :=
+  (ℓ.boxHaar P X G R).withDensity fun v ↦ ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))
+
+/-- **The normalisation `𝒩^r_X`** (Core, `def:box-weight`(ii)): the total mass of
+`w^r_X · boxHaar`, that is the integral of the weight `w^r_X` of the field glued from the values
+`v` on the bonds with an end in `Λ_X` and the outer field `V` against the Haar measure of the fields
+equal to `1` on `G_r` (`boxNormaliser_eq_lintegral`). -/
 def boxNormaliser (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : ℝ≥0∞ :=
-  ∫⁻ v, ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V)) ∂ℓ.boxHaar P X G R
+  ℓ.boxWeightedHaar P X 𝔫 R s V Set.univ
 
 /-- **The measure `ν^r_X`** (Core, `def:box-weight`(ii)) at the outer field `V`: the measure with
 the density `w^r_X/𝒩^r_X` with respect to `boxHaar`, a probability measure where `𝒩^r_X ≠ 0`
 (`isProbabilityMeasure_boxMeasureAt`) and `0` where `𝒩^r_X = 0`. -/
 def boxMeasureAt (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) :
     Measure (ℓ.treatedBoxBonds P X → G.carrier) :=
-  (ℓ.boxNormaliser P X 𝔫 R s V)⁻¹ • (ℓ.boxHaar P X G R).withDensity
-    fun v ↦ ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))
+  (ℓ.boxNormaliser P X 𝔫 R s V)⁻¹ • ℓ.boxWeightedHaar P X 𝔫 R s V
 
 /-- **The measure `ν_X`** (Core, `def:box-weight`(iii)) at the outer field `V`: the mean
 `(1/384) ∑_r ν^r_X` over the `384` signed permutations `r` of the axes (`card_signedPerm`). -/
 def boxMean (s : ℝ) (V : GField G (C.cellNum n)) : Measure (ℓ.treatedBoxBonds P X → G.carrier) :=
-  (384 : ℝ≥0∞)⁻¹ • ∑ R, ℓ.boxMeasureAt P X 𝔫 R s V
+  (Fintype.card (SignedPerm (Fin 4)) : ℝ≥0∞)⁻¹ • ∑ R, ℓ.boxMeasureAt P X 𝔫 R s V
 
 /-- **The Haar measure of the gauge transformations of the points of `T^{(n)}` in `Λ_X`** (Core,
 `def:box-weight`(iii)): the product of the Haar measures at the points in `Λ_X` and of the Dirac
 masses at `1` at the other points. -/
 def boxGaugeHaar (G : GaugeGroup N) [CompactSpace G.carrier] :
     Measure (GaugeTransform G.carrier (C.cellNum n)) :=
-  (Measure.piOneOn (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n)))ᶜ (haar G)).map
+  (Measure.piDiracOn (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n)))ᶜ 1 (haar G)).map
     GaugeTransform.ofFun
 
 /-- **The measure `ν̄_X`** (Core, `def:box-weight`(iii)) at the outer field `V`: the image of
@@ -279,21 +299,40 @@ def rPrimeGauge (s : ℝ) (τ : Measure (GField G (C.cellNum n))) :
     Measure (GField G (C.cellNum n)) :=
   GField.resample (ℓ.treatedBoxBonds P X) (ℓ.boxMeanGauge P X 𝔫 s) τ
 
-variable {ℓ P X 𝔫} {R : SignedPerm (Fin 4)} {s : ℝ}
+variable {ℓ P X 𝔫} {R : SignedPerm (Fin 4)} {s : ℝ} {τ : Measure (GField G (C.cellNum n))}
+
+/-- The total mass of `w^r_X · boxHaar` is `𝒩^r_X`. -/
+theorem boxWeightedHaar_apply_univ (V : GField G (C.cellNum n)) :
+    ℓ.boxWeightedHaar P X 𝔫 R s V Set.univ = ℓ.boxNormaliser P X 𝔫 R s V :=
+  rfl
+
+/-- **`𝒩^r_X` is the integral of `w^r_X`** (Core, `def:box-weight`(ii)) against the Haar measure
+of the fields equal to `1` on `G_r`. -/
+theorem boxNormaliser_eq_lintegral (V : GField G (C.cellNum n)) :
+    ℓ.boxNormaliser P X 𝔫 R s V =
+      ∫⁻ v, ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V)) ∂ℓ.boxHaar P X G R := by
+  rw [boxNormaliser, boxWeightedHaar, withDensity_apply _ MeasurableSet.univ,
+    Measure.restrict_univ]
 
 /-- `𝒩^r_X ≤ 1`, since `w^r_X ≤ 1`. -/
 theorem boxNormaliser_le_one [NeZero N] (V : GField G (C.cellNum n)) :
     ℓ.boxNormaliser P X 𝔫 R s V ≤ 1 :=
-  (lintegral_mono fun v ↦ ENNReal.ofReal_le_one.2 (boxWeight_mem_Icc _).2).trans_eq
-    (by simp)
+  (boxNormaliser_eq_lintegral V).trans_le <|
+    (lintegral_mono fun v ↦ ENNReal.ofReal_le_one.2 (boxWeight_mem_Icc _).2).trans_eq (by simp)
 
-/-- `ν^r_X` is the normalised measure `(μ univ)⁻¹ • μ` of `w^r_X · boxHaar`. -/
+/-- `𝒩^r_X` is finite. -/
+theorem boxNormaliser_ne_top [NeZero N] (V : GField G (C.cellNum n)) :
+    ℓ.boxNormaliser P X 𝔫 R s V ≠ ∞ :=
+  ((boxNormaliser_le_one V).trans_lt ENNReal.one_lt_top).ne
+
+instance [NeZero N] (V : GField G (C.cellNum n)) :
+    IsFiniteMeasure (ℓ.boxWeightedHaar P X 𝔫 R s V) :=
+  ⟨by rw [boxWeightedHaar_apply_univ]; exact (boxNormaliser_ne_top V).lt_top⟩
+
+/-- `ν^r_X` is the normalised measure `(μ univ)⁻¹ • μ` of `μ = w^r_X · boxHaar`. -/
 theorem boxMeasureAt_eq (V : GField G (C.cellNum n)) :
-    ℓ.boxMeasureAt P X 𝔫 R s V = ((ℓ.boxHaar P X G R).withDensity (fun v ↦
-        ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))) Set.univ)⁻¹ •
-      (ℓ.boxHaar P X G R).withDensity fun v ↦
-        ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V)) := by
-  rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+    ℓ.boxMeasureAt P X 𝔫 R s V =
+      (ℓ.boxWeightedHaar P X 𝔫 R s V Set.univ)⁻¹ • ℓ.boxWeightedHaar P X 𝔫 R s V :=
   rfl
 
 /-- **`ν^r_X` is a probability measure or zero.** -/
@@ -305,43 +344,21 @@ instance (V : GField G (C.cellNum n)) :
 /-- **`ν^r_X` is a probability measure where `𝒩^r_X ≠ 0`** (Core, `lem:r-normalisation`(i)). -/
 theorem isProbabilityMeasure_boxMeasureAt [NeZero N] {V : GField G (C.cellNum n)}
     (h : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) : IsProbabilityMeasure (ℓ.boxMeasureAt P X 𝔫 R s V) := by
-  have hf : ((ℓ.boxHaar P X G R).withDensity fun v ↦
-      ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))) Set.univ ≠ ⊤ := by
-    rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
-    exact (boxNormaliser_le_one V).trans_lt ENNReal.one_lt_top |>.ne
-  have h0 : ((ℓ.boxHaar P X G R).withDensity fun v ↦
-      ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))) Set.univ ≠ 0 := by
-    rwa [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
-  have : IsFiniteMeasure ((ℓ.boxHaar P X G R).withDensity fun v ↦
-      ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))) := ⟨hf.lt_top⟩
-  have : NeZero ((ℓ.boxHaar P X G R).withDensity fun v ↦
-      ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))) :=
-    ⟨fun h' ↦ h0 (by rw [h', FunLike.coe_zero, Pi.zero_apply])⟩
+  have : NeZero (ℓ.boxWeightedHaar P X 𝔫 R s V) := ⟨Measure.measure_univ_ne_zero.1 h⟩
   rw [boxMeasureAt_eq]
   infer_instance
 
 /-- The total mass of `ν_X` is at most one. -/
 theorem boxMean_apply_univ_le_one (V : GField G (C.cellNum n)) :
-    ℓ.boxMean P X 𝔫 s V Set.univ ≤ 1 := by
-  rw [boxMean, smul_apply, _root_.sum_apply, smul_eq_mul]
-  calc (384 : ℝ≥0∞)⁻¹ * ∑ R, ℓ.boxMeasureAt P X 𝔫 R s V Set.univ
-      ≤ (384 : ℝ≥0∞)⁻¹ * ∑ _R : SignedPerm (Fin 4), 1 := by
-        gcongr
-        exact prob_le_one
-    _ = 1 := by
-        rw [Finset.sum_const, Finset.card_univ, card_signedPerm, nsmul_eq_mul, mul_one]
-        exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
+    ℓ.boxMean P X 𝔫 s V Set.univ ≤ 1 :=
+  Measure.inv_card_smul_sum_apply_le _ fun _ ↦ prob_le_one
 
 /-- **`ν_X` is a probability measure where `𝒩^r_X ≠ 0` for all `r`** (Core,
 `lem:r-normalisation`(i)). -/
 theorem isProbabilityMeasure_boxMean [NeZero N] {V : GField G (C.cellNum n)}
-    (h : ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) : IsProbabilityMeasure (ℓ.boxMean P X 𝔫 s V) := by
-  refine ⟨?_⟩
-  rw [boxMean, smul_apply, _root_.sum_apply, smul_eq_mul]
-  have (R : SignedPerm (Fin 4)) : ℓ.boxMeasureAt P X 𝔫 R s V Set.univ = 1 :=
-    (isProbabilityMeasure_boxMeasureAt (h R)).measure_univ
-  simp only [this, Finset.sum_const, Finset.card_univ, card_signedPerm, nsmul_eq_mul, mul_one]
-  exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
+    (h : ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) : IsProbabilityMeasure (ℓ.boxMean P X 𝔫 s V) :=
+  ⟨Measure.inv_card_smul_sum_apply_eq _ fun R ↦
+    (isProbabilityMeasure_boxMeasureAt (h R)).measure_univ⟩
 
 instance : IsProbabilityMeasure (ℓ.boxGaugeHaar P X G) := by
   unfold boxGaugeHaar
@@ -356,6 +373,84 @@ theorem isProbabilityMeasure_boxMeanGauge [NeZero N] {V : GField G (C.cellNum n)
   unfold boxMeanGauge
   infer_instance
 
+/-- The total mass of `ν̄_X` is that of `ν_X`, at most one. -/
+theorem boxMeanGauge_apply_univ (V : GField G (C.cellNum n)) :
+    ℓ.boxMeanGauge P X 𝔫 s V Set.univ = ℓ.boxMean P X 𝔫 s V Set.univ := by
+  rw [boxMeanGauge, Measure.map_apply measurable_snd_smul_fst MeasurableSet.univ,
+    Set.preimage_univ, ← Set.univ_prod_univ, Measure.prod_prod,
+    measure_univ (μ := ℓ.boxGaugeHaar P X G), mul_one]
+
+/-! The measures of the box read the outer field only off the bonds with an end in `Λ_X` (Core,
+`def:box-weight`(ii): `ν^r_X` depends on the field `V^out_n` of these bonds only). -/
+
+@[simp]
+theorem boxWeightedHaar_glue (v : ℓ.treatedBoxBonds P X → G.carrier)
+    (V : GField G (C.cellNum n)) :
+    ℓ.boxWeightedHaar P X 𝔫 R s (GField.glue _ v V) = ℓ.boxWeightedHaar P X 𝔫 R s V := by
+  simp [boxWeightedHaar]
+
+@[simp]
+theorem boxNormaliser_glue (v : ℓ.treatedBoxBonds P X → G.carrier)
+    (V : GField G (C.cellNum n)) :
+    ℓ.boxNormaliser P X 𝔫 R s (GField.glue _ v V) = ℓ.boxNormaliser P X 𝔫 R s V := by
+  rw [boxNormaliser, boxWeightedHaar_glue, boxNormaliser]
+
+@[simp]
+theorem boxMeasureAt_glue (v : ℓ.treatedBoxBonds P X → G.carrier)
+    (V : GField G (C.cellNum n)) :
+    ℓ.boxMeasureAt P X 𝔫 R s (GField.glue _ v V) = ℓ.boxMeasureAt P X 𝔫 R s V := by
+  rw [boxMeasureAt, boxWeightedHaar_glue, boxNormaliser_glue, boxMeasureAt]
+
+/-- **`ν_X` reads the outer field only off the bonds with an end in `Λ_X`.** -/
+@[simp]
+theorem boxMean_glue (v : ℓ.treatedBoxBonds P X → G.carrier) (V : GField G (C.cellNum n)) :
+    ℓ.boxMean P X 𝔫 s (GField.glue _ v V) = ℓ.boxMean P X 𝔫 s V := by
+  simp only [boxMean, boxMeasureAt_glue]
+
+/-- **`ν̄_X` reads the outer field only off the bonds with an end in `Λ_X`.** -/
+@[simp]
+theorem boxMeanGauge_glue (v : ℓ.treatedBoxBonds P X → G.carrier)
+    (V : GField G (C.cellNum n)) :
+    ℓ.boxMeanGauge P X 𝔫 s (GField.glue _ v V) = ℓ.boxMeanGauge P X 𝔫 s V := by
+  simp only [boxMeanGauge, boxMean_glue]
+
+/-- **`𝐑'_X τ` depends on `τ` only through `τ^out`** (Core, `eq:r-prime`,
+`𝐑'_X τ = ν_X(·; V^out_n) ⊗ τ^out`): two measures with the same law of the field off the bonds
+with an end in `Λ_X` (the same image under `GField.restrictCompl`) have the same image. -/
+theorem rPrime_congr_outer {τ τ' : Measure (GField G (C.cellNum n))}
+    (h : τ.map (GField.restrictCompl (ℓ.treatedBoxBonds P X)) =
+      τ'.map (GField.restrictCompl (ℓ.treatedBoxBonds P X))) :
+    ℓ.rPrime P X 𝔫 s τ = ℓ.rPrime P X 𝔫 s τ' :=
+  GField.resample_congr_outer_of_le ENNReal.one_ne_top (fun _ ↦ boxMean_apply_univ_le_one _)
+    boxMean_glue h
+
+/-- **`𝐑̄'_X τ` depends on `τ` only through `τ^out`** (Core, `eq:r-prime`,
+`𝐑̄'_X τ = ν̄_X(·; V^out_n) ⊗ τ^out`). -/
+theorem rPrimeGauge_congr_outer {τ τ' : Measure (GField G (C.cellNum n))}
+    (h : τ.map (GField.restrictCompl (ℓ.treatedBoxBonds P X)) =
+      τ'.map (GField.restrictCompl (ℓ.treatedBoxBonds P X))) :
+    ℓ.rPrimeGauge P X 𝔫 s τ = ℓ.rPrimeGauge P X 𝔫 s τ' :=
+  GField.resample_congr_outer_of_le ENNReal.one_ne_top
+    (fun V ↦ (boxMeanGauge_apply_univ V).trans_le (boxMean_apply_univ_le_one V)) boxMeanGauge_glue h
+
+/-- **`𝐑'_X τ` is s-finite** for an s-finite `τ`, the masses of `ν_X` being at most one. -/
+instance [SFinite τ] : SFinite (ℓ.rPrime P X 𝔫 s τ) :=
+  GField.sFinite_resample ENNReal.one_ne_top fun _ ↦ boxMean_apply_univ_le_one _
+
+/-- **`𝐑̄'_X τ` is s-finite** for an s-finite `τ`. -/
+instance [SFinite τ] : SFinite (ℓ.rPrimeGauge P X 𝔫 s τ) :=
+  GField.sFinite_resample ENNReal.one_ne_top fun V ↦
+    (boxMeanGauge_apply_univ V).trans_le (boxMean_apply_univ_le_one V)
+
+/-- **`𝐑'_X τ` is finite** for a finite `τ`. -/
+instance [IsFiniteMeasure τ] : IsFiniteMeasure (ℓ.rPrime P X 𝔫 s τ) :=
+  GField.isFiniteMeasure_resample ENNReal.one_ne_top fun _ ↦ boxMean_apply_univ_le_one _
+
+/-- **`𝐑̄'_X τ` is finite** for a finite `τ`. -/
+instance [IsFiniteMeasure τ] : IsFiniteMeasure (ℓ.rPrimeGauge P X 𝔫 s τ) :=
+  GField.isFiniteMeasure_resample ENNReal.one_ne_top fun V ↦
+    (boxMeanGauge_apply_univ V).trans_le (boxMean_apply_univ_le_one V)
+
 /-- Almost every gauge transformation of `boxGaugeHaar` is trivial off the points in `Λ_X`. -/
 theorem ae_boxGaugeHaar_mem_trivialOff :
     ∀ᵐ u ∂ℓ.boxGaugeHaar P X G, u ∈ GaugeTransform.trivialOff
@@ -363,7 +458,7 @@ theorem ae_boxGaugeHaar_mem_trivialOff :
   unfold boxGaugeHaar
   refine (ae_map_iff GaugeTransform.measurable_ofFun.aemeasurable
     (GaugeTransform.measurableSet_trivialOff _)).2 ?_
-  filter_upwards [Measure.ae_piOneOn _ (haar G)] with u hu
+  filter_upwards [Measure.ae_piDiracOn _ 1 (haar G)] with u hu
   exact GaugeTransform.mem_trivialOff.2 fun z hz ↦ hu z hz
 
 /-- The bonds with an end in `Λ_X` contain the bonds at the points of `T^{(n)}` in `Λ_X`. -/
@@ -411,7 +506,7 @@ theorem measurableSet_isBoxWeightDefined (H : ℓ.IsBoxWeightMeasurable P X 𝔫
   simp only [IsBoxWeightDefined, Set.ofPred_and, Set.ofPred_forall]
   exact (MeasurableSet.iInter fun b ↦ .iInter fun _ ↦ measurableSet_lt
     (measurable_id.bondDeviation H.measurable_boxBackground b) measurable_const).inter
-    H.freeMinimiserContinuous.isClosed.measurableSet
+    H.isClosed.measurableSet
 
 /-- The cut-off factor of the weight is a Borel function of the field. -/
 theorem measurable_boxWeightCutoff (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
@@ -426,8 +521,8 @@ theorem measurable_boxWeight [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 
   classical
   set D := {V | 𝔫.cubeTest.IsFreeDefined 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) V}
   have hA : Measurable (D.piecewise (ℓ.boxWeightAction X 𝔫) 0) :=
-    (continuousOn_boxWeightAction H.freeMinimiserContinuous).measurable_piecewise
-      continuousOn_const H.freeMinimiserContinuous.isClosed.measurableSet
+    (continuousOn_boxWeightAction H.toIsFreeMinimiserContinuous).measurable_piecewise
+      continuousOn_const H.isClosed.measurableSet
   have : ℓ.boxWeight P X 𝔫 R s = {V | ℓ.IsBoxWeightDefined P X 𝔫 R s V}.piecewise
       (fun V ↦ ℓ.boxWeightCutoff P X 𝔫 R s V *
         Real.exp (-D.piecewise (ℓ.boxWeightAction X 𝔫) 0 V / 𝔫.g n ^ 2)) 0 := by
@@ -450,17 +545,34 @@ theorem measurable_boxWeight_glue [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 
   ENNReal.measurable_ofReal.comp ((measurable_boxWeight H).comp
     ((GField.measurable_glue _).comp measurable_swap))
 
+/-- **`w^r_X · boxHaar` is measurable in the outer field**, under `IsBoxWeightMeasurable`. -/
+theorem measurable_boxWeightedHaar [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
+    Measurable (ℓ.boxWeightedHaar P X 𝔫 R s) := by
+  refine Measure.measurable_of_measurable_coe _ fun t ht ↦ ?_
+  simp only [boxWeightedHaar, withDensity_apply _ ht]
+  exact (measurable_boxWeight_glue H).lintegral_prod_right'
+
 /-- `𝒩^r_X` is a Borel function of the outer field. -/
 theorem measurable_boxNormaliser [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
     Measurable (ℓ.boxNormaliser P X 𝔫 R s) :=
-  (measurable_boxWeight_glue H).lintegral_prod_right'
+  (Measure.measurable_coe MeasurableSet.univ).comp (measurable_boxWeightedHaar H)
+
+/-- **`𝒩^r_X` is the integral of `w^r_X`** (Core, `def:box-weight`(ii)), as a real number. -/
+theorem toReal_boxNormaliser [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+    (V : GField G (C.cellNum n)) :
+    (ℓ.boxNormaliser P X 𝔫 R s V).toReal =
+      ∫ v, ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V) ∂ℓ.boxHaar P X G R := by
+  rw [boxNormaliser_eq_lintegral]
+  exact (integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ (boxWeight_mem_Icc _).1)
+    ((measurable_boxWeight H).comp (GField.measurable_glue_left V)).aestronglyMeasurable).symm
 
 /-- **`ν^r_X` is measurable in the outer field**, under `IsBoxWeightMeasurable`. -/
 theorem measurable_boxMeasureAt [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
     Measurable (ℓ.boxMeasureAt P X 𝔫 R s) := by
   refine Measure.measurable_of_measurable_coe _ fun t ht ↦ ?_
-  simp only [boxMeasureAt, smul_apply, smul_eq_mul, withDensity_apply _ ht]
-  exact (measurable_boxNormaliser H).inv.mul (measurable_boxWeight_glue H).lintegral_prod_right'
+  simp only [boxMeasureAt, smul_apply, smul_eq_mul]
+  exact (measurable_boxNormaliser H).inv.mul
+    ((Measure.measurable_coe ht).comp (measurable_boxWeightedHaar H))
 
 /-- **`ν_X` is measurable in the outer field**, under `IsBoxWeightMeasurable` for all `r`. -/
 theorem measurable_boxMean [NeZero N] (H : ∀ R, ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
