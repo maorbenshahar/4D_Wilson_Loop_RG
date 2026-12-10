@@ -59,6 +59,12 @@ at the rate `11/10 κ`, and its part (iv) for (iii), at the rate `5/4 κ`, here,
   parameters on `Z`.
 * **The terms** are indexed by the pairs: `f̃ : P → Finset ι → Finset T → (G.Idx → ℂ) → E'`, and
   `f(Z₀; ·)` is their sum over `FluctuationGeometry.pairsOf Z₀` (`FluctuationGeometry.pairSum`).
+  The hypotheses `hfd` and `hfb` of the summation ask every term `f̃_{𝐃,P}` to be holomorphic and
+  bounded on the polydisc of all the parameters outside `Z'₀`, for every pair, before `Z` is
+  chosen: the scope of the operators in (i), (ii) (`hO`).  In the Core's case (b) the terms are
+  given on the parameters of the polymer `Z` only; the hypotheses are reached as for the operators
+  (see the note on the setting above): precompose `f̃` with the restriction of the parameters to
+  the cubes of `Z`, and put `0` at the pairs that are not activity pairs of `Z`.
 * **The numbers `K_𝔠`.**  (iii) asks of the terms the bound `eq:activity-term-general` with numbers
   `K_𝔠 ≤ K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))`; the Core asks them of factors `𝔠_{𝐃,P}` as in
   (ii), but only the numbers enter.  `K ≥ 0` is a hypothesis of the summation: without the pair
@@ -203,7 +209,7 @@ theorem FluctuationGeometry.IsGridGeometry.exp_mul_card_pairUnion_le {T ι 𝔊 
       (∏ y ∈ 𝒟, Real.exp (2 ^ 9 * θ * (1 + K.size y))) * ∏ _b ∈ B, Real.exp (2 * θ) := by
   rw [← Real.exp_sum, ← Real.exp_sum, ← Real.exp_add, Real.exp_le_exp, sum_const, nsmul_eq_mul,
     ← mul_sum]
-  nlinarith [hK.card_pairUnion_le 𝒟 B]
+  linarith [mul_le_mul_of_nonneg_left (hK.card_pairUnion_le 𝒟 B) hθ]
 
 section Terms
 

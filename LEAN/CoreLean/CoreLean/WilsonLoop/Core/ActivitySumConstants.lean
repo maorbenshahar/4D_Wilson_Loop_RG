@@ -154,14 +154,6 @@ theorem mul_activityBondWeight (β κ a w : ℝ) :
 theorem PolymerGrid.two_pow_ten_le_kappa2 : (2 : ℝ) ^ 10 ≤ PolymerGrid.kappa2 := by
   have := Real.log_nonneg (one_le_two : (1 : ℝ) ≤ 2)
   unfold PolymerGrid.kappa2
-  nlinarith
-
-/-- **The rate of the sum over the domains** (Core, the proof of `lem:activity-sum`, "The sum"): for
-`κ ≥ 10κ₂`, `κ/5 - 2⁹ - 1 ≥ κ_c`, the rate of `eq:domain-sum`. -/
-theorem kappaC_le_of_ten_kappa2_le {κ : ℝ} (hκ : 10 * PolymerGrid.kappa2 ≤ κ) :
-    kappaC ≤ κ / 5 - 2 ^ 9 - 1 := by
-  have := PolymerGrid.two_pow_ten_le_kappa2
-  rw [kappaC_eq]
   linarith
 
 /-- **The rate data of `lem:activity-sum`** (Core, the proof, "The sum", "(iii)" and "(iv)"): the
@@ -201,8 +193,9 @@ theorem of_ten_kappa2_le (hκ : 10 * PolymerGrid.kappa2 ≤ κ) :
   constructor <;> linarith
 
 /-- **The rate data of `lem:activity-sum`(iv)** (Core): for `κ ≥ 10κ₂ ≥ 2¹²`, the higher rate
-`5/4 κ`, `τ = 5/4 κ + 2`, with `15τ ≤ 19κ`, `314τ ≤ 393κ`, `3τ ≤ 4κ - 1`, the weight
-`w_P = e^{393κ + 32} w` and the rate `7κ/40 - 2⁹ - 2` of `w(Y)`. -/
+`5/4 κ`, `τ = 5/4 κ + 2`, with `15τ ≤ 19κ`, `314τ ≤ 393κ`, the Core's `3τ ≤ 4κ - 1` (stronger
+than the field `3τ ≤ 4κ`), the weight `w_P = e^{393κ + 32} w` and the rate `7κ/40 - 2⁹ - 2` of
+`w(Y)`. -/
 theorem sharp_of_ten_kappa2_le (hκ : 10 * PolymerGrid.kappa2 ≤ κ) :
     IsActivitySumRate κ (5 / 4 * κ) 393 (7 / 40 * κ - 2 ^ 9 - 2) := by
   have := PolymerGrid.two_pow_ten_le_kappa2
