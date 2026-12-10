@@ -1,0 +1,346 @@
+import CoreLean.WilsonLoop.Core.BoxWeight
+import CoreLean.WilsonLoop.Core.TermExpansion
+import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
+import Mathlib.Probability.Kernel.Composition.WithDensity
+
+/-!
+# The operation `𝐑'_X` on the terms of an expansion
+
+The operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation`)
+acts on the terms `𝐓[F] = π_*(F τ)` of an expansion of a density (`ExpansionTerm`), and is
+"defined for complex measures, and the lemmata below hold for them": [WL] applies it to the
+complex numerator measures (the proof of `thm:stopping-identity`).  Its first part `𝐑'_X`
+(`def:box-weight`(iv), `eq:r-prime`) integrates out the field on the bonds with an end in the box
+`Λ_X` and distributes it anew with the law `ν_X(·; V^out)` (`GField.resample`).
+
+On a term this is again a term: its fields are the pairs `(x, v)` of a field `x` of the term and
+values `v` on the bonds of `B`, its measure is `τ ⊗ κ(π ·)`, its map to the block field glues `v`
+and `π x`, and its integrand is `F(x)`.  So the operation keeps the integrand `F` (complex or
+positive) and the shape of the expansion, and its image measure is the resampling of `𝐓[F]`.
+
+## Main definitions
+
+* `ExpansionTerm.complexIntegral t f`: the integral `∫ F · (f ∘ π) dτ` of `f` against the complex
+  measure `𝐓[F]` of a term (`ExpansionTerm.complexIntegral_indicator`).
+* `ExpansionTerm.resample t B κ`: the term resampled on the bonds of `B` with the kernel `κ`.
+* `CoreLean.WilsonLoop.Label.rPrimeTerm`, `Label.rPrimeGaugeTerm`: `𝐑'_X` and `𝐑̄'_X` on a term,
+  the resampling with the kernels `boxMeanKernel` and `boxMeanGaugeKernel` of `ν_X` and `ν̄_X`.
+
+## Main statements
+
+* `ExpansionTerm.weighted_resample`, `ExpansionTerm.toMeasure_resample`: the measure `F τ` of
+  the resampled term is `F τ ⊗ κ(π ·)`, and its image `𝐓[F]` is `GField.resample B κ 𝐓[F]`; so
+  `𝐑'_X 𝐓[F]` is the image of the term `rPrimeTerm` (`Label.toMeasure_rPrimeTerm`).
+* `ExpansionTerm.complexIntegral_resample`, `ExpansionTerm.complexMeasure_resample_apply`: the
+  complex form, `∫ f d𝐓'[F] = ∫ (∫ f(glue v V) dκ(V)(v)) d𝐓[F](V)`.
+* `ExpansionTerm.IsPositive.resample`, `Label.isPositive_rPrimeTerm`: `lem:r-normalisation`(i)
+  on terms, the resampling of a positive term is positive.
+* `ExpansionTerm.complexIntegral_resample_of_glue`, `Label.complexIntegral_rPrimeTerm`:
+  `lem:r-normalisation`(ii) for complex terms: the integral of a function which does not read the
+  field on the bonds of `B` is unchanged; `ExpansionTerm.mass_resample`, `Label.mass_rPrimeTerm`:
+  the mass.
+* `ExpansionTerm.complexIntegral_resample_smulAverage`, `Label.complexIntegral_rPrimeGaugeTerm`:
+  `lem:r-normalisation`(iii) for complex terms.
+
+## Implementation notes
+
+* The Core's `𝐑` acts on complex measures; Mathlib has no integral against a complex measure
+  with the change-of-variables and Fubini API this needs.  The complex statements are therefore
+  about terms, through `complexIntegral`, the integral against the term's complex density, which
+  is `complexMeasure` on indicators (`complexIntegral_indicator`).  They hold for every term, and
+  so for the finite sums of the Core's expansions.
+* The definitions at the box take no hypothesis: the kernels of `ν_X` and `ν̄_X` are total, with
+  the junk value `0` where these are not measurable in the outer field (`Kernel.ofFun`), so that
+  `𝐑'_X` on a term has the measure `𝐑'_X 𝐓[F]` unconditionally.  The hypotheses of the statements
+  at the box are those of the measure statements
+  `Label.integral_rPrime` and `Label.integral_rPrimeGauge`: `IsBoxMeanMeasurable`, and for (ii)
+  that `𝒩^r_X ≠ 0` for every `r`, almost everywhere.  No integrability is assumed: the integrals
+  are equal as Bochner integrals, both `0` when not integrable.
+-/
+
+open MeasureTheory ProbabilityTheory Set
+
+open scoped ENNReal NNReal
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+universe u
+
+namespace ExpansionTerm
+
+/-! ### The integral against the complex measure of a term -/
+
+section ComplexIntegral
+
+variable {V : Type*} [MeasurableSpace V] (t : ExpansionTerm.{u} V)
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+
+/-- **The integral of `f` against the complex measure `𝐓[F] = π_*(F τ)` of a term** (Core,
+`def:density`(iv), `def:r-operation`): `∫ F · (f ∘ π) dτ`.  For an integrable `F` it agrees
+with `complexMeasure` on indicators (`complexIntegral_indicator`); for a positive term, it is the
+integral against `toMeasure` (`IsPositive.complexIntegral_eq_integral`). -/
+def complexIntegral (f : V → E) : E := ∫ x, t.integrand x • f (t.toBlock x) ∂t.measure
+
+/-- **The integral of an indicator against the complex measure of a term is its value on the
+set.** -/
+theorem complexIntegral_indicator (hF : Integrable t.integrand t.measure) {s : Set V}
+    (hs : MeasurableSet s) :
+    t.complexIntegral (s.indicator fun _ ↦ (1 : ℂ)) = t.complexMeasure s := by
+  rw [t.complexMeasure_apply hF hs, ← integral_indicator (t.measurable_toBlock hs), complexIntegral]
+  congr 1 with x
+  by_cases hx : t.toBlock x ∈ s <;> simp [hx, indicator]
+
+/-- **For a positive term, the integral against the complex measure is the integral against the
+measure `𝐓[F]`.** -/
+theorem IsPositive.complexIntegral_eq_integral {t : ExpansionTerm.{u} V} (h : t.IsPositive)
+    {f : V → E} (hf : AEStronglyMeasurable f t.toMeasure) :
+    t.complexIntegral f = ∫ v, f v ∂t.toMeasure := by
+  rw [t.integral_toMeasure hf, t.integral_weighted, complexIntegral]
+  congr 1 with x
+  rw [← h.coe_posPart x, Complex.coe_smul]
+
+/-- The measure `F τ` of a term is s-finite. -/
+instance : SFinite t.weighted := by
+  unfold weighted
+  infer_instance
+
+end ComplexIntegral
+
+/-! ### The resampled term -/
+
+section Resample
+
+variable {N m : ℕ} {G : GaugeGroup N} (t : ExpansionTerm.{u} (GField G m))
+  (B : Finset (Fin 4 × Site m)) (κ : Kernel (GField G m) (B → G.carrier))
+
+/-- **The term resampled on the bonds of `B` with the kernel `κ`** (Core, `def:box-weight`(iv),
+`eq:r-prime`, on a term): its fields are the pairs `(x, v)` of a field of `t` and values on `B`,
+its measure is `τ ⊗ κ(π ·)`, its map to the block field glues `v` and `π x`, and its integrand is
+`F(x)`.  Its measure `𝐓[F]` is `GField.resample B κ` of that of `t`
+(`toMeasure_resample`). -/
+def resample : ExpansionTerm.{u} (GField G m) where
+  Field := t.Field × (B → G.carrier)
+  measure := t.measure ⊗ₘ κ.comap t.toBlock t.measurable_toBlock
+  toBlock p := GField.glue B p.2 (t.toBlock p.1)
+  measurable_toBlock :=
+    GField.measurable_glue_swap.comp (t.measurable_toBlock.prodMap measurable_id)
+  integrand p := t.integrand p.1
+  measurable_integrand := t.measurable_integrand.comp measurable_fst
+
+@[simp]
+theorem measure_resample :
+    (t.resample B κ).measure = t.measure ⊗ₘ κ.comap t.toBlock t.measurable_toBlock :=
+  rfl
+
+@[simp]
+theorem toBlock_resample (p : (t.resample B κ).Field) :
+    (t.resample B κ).toBlock p = GField.glue B p.2 (t.toBlock p.1) :=
+  rfl
+
+@[simp]
+theorem integrand_resample (p : (t.resample B κ).Field) :
+    (t.resample B κ).integrand p = t.integrand p.1 :=
+  rfl
+
+/-- **The resampling keeps the positivity of a term** (Core, `lem:r-normalisation`(i), on a
+term): the integrand is unchanged. -/
+theorem IsPositive.resample {t : ExpansionTerm.{u} (GField G m)} (ht : t.IsPositive) :
+    (t.resample B κ).IsPositive := fun p ↦
+  ht p.1
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+
+/-- The integral against the complex measure of the resampled term, unfolded. -/
+theorem complexIntegral_resample_eq (f : GField G m → E) :
+    (t.resample B κ).complexIntegral f =
+      ∫ p, t.integrand p.1 • f (GField.glue B p.2 (t.toBlock p.1))
+        ∂(t.measure ⊗ₘ κ.comap t.toBlock t.measurable_toBlock) :=
+  rfl
+
+variable [IsSFiniteKernel κ]
+
+/-- **The measure `F τ` of the resampled term is `F τ ⊗ κ(π ·)`.** -/
+theorem weighted_resample :
+    (t.resample B κ).weighted = t.weighted ⊗ₘ κ.comap t.toBlock t.measurable_toBlock :=
+  (Measure.withDensity_compProd t.measurable_posPart.coe_nnreal_ennreal).symm
+
+/-- **The measure `𝐓[F]` of the resampled term is the resampling of that of the term** (Core,
+`eq:r-prime`): `𝐓'[F] = κ(·; V) ⊗ 𝐓[F]`, for a positive term; for a complex term,
+`complexMeasure_resample_apply`. -/
+theorem toMeasure_resample : (t.resample B κ).toMeasure = GField.resample B κ t.toMeasure := by
+  rw [toMeasure, toMeasure, GField.resample_map κ t.weighted t.measurable_toBlock,
+    ← weighted_resample]
+  rfl
+
+/-- **The resampling with an almost surely Markov kernel keeps the mass** (Core,
+`lem:r-normalisation`(ii), `f = 1`). -/
+theorem mass_resample (h : ∀ᵐ x ∂t.measure, κ (t.toBlock x) univ = 1) :
+    (t.resample B κ).mass = t.mass := by
+  have h' : ∀ᵐ x ∂t.weighted, κ.comap t.toBlock t.measurable_toBlock x univ = 1 :=
+    (withDensity_absolutelyContinuous _ _).ae_le h
+  calc (t.resample B κ).mass = (t.resample B κ).weighted univ := (weighted_apply_univ _).symm
+    _ = (t.weighted ⊗ₘ κ.comap t.toBlock t.measurable_toBlock) univ :=
+      congrArg (· univ) (weighted_resample t B κ)
+    _ = (t.weighted ⊗ₘ κ.comap t.toBlock t.measurable_toBlock).fst univ := Measure.fst_univ.symm
+    _ = t.mass := by rw [Measure.fst_compProd_of_ae h', weighted_apply_univ]
+
+/-- **The integral against the complex measure of the resampled term** (Core, `eq:r-prime`,
+complex form): `∫ f d𝐓'[F] = ∫ (∫ f(glue v V) dκ(V)(v)) d𝐓[F](V)`, for a finite kernel, an
+integrable `F` and a bounded `f`. -/
+theorem complexIntegral_resample [IsFiniteKernel κ] (hF : Integrable t.integrand t.measure)
+    {f : GField G m → E} (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c) :
+    (t.resample B κ).complexIntegral f =
+      t.complexIntegral fun V ↦ ∫ v, f (GField.glue B v V) ∂κ V := by
+  have hm : StronglyMeasurable fun p : t.Field × (B → G.carrier) ↦
+      t.integrand p.1 • f (GField.glue B p.2 (t.toBlock p.1)) :=
+    (t.measurable_integrand.comp measurable_fst).stronglyMeasurable.smul
+      (hf.comp_measurable (t.resample B κ).measurable_toBlock)
+  have hint : Integrable (fun p : t.Field × (B → G.carrier) ↦
+      t.integrand p.1 • f (GField.glue B p.2 (t.toBlock p.1)))
+      (t.measure ⊗ₘ κ.comap t.toBlock t.measurable_toBlock) := by
+    refine (hF.comp_fst_compProd.norm.mul_const c).mono' hm.aestronglyMeasurable
+      (.of_forall fun p ↦ ?_)
+    rw [norm_smul]
+    exact mul_le_mul_of_nonneg_left (hfc _) (norm_nonneg _)
+  rw [complexIntegral_resample_eq, Measure.integral_compProd hint, complexIntegral]
+  congr 1 with x
+  rw [Kernel.comap_apply, ← integral_smul]
+
+/-- **The complex measure of the resampled term** (Core, `eq:r-prime`, complex form):
+`𝐓'[F](s) = ∫ κ(V)({v | glue v V ∈ s}) d𝐓[F](V)`, for a finite kernel and an integrable `F`. -/
+theorem complexMeasure_resample_apply [IsFiniteKernel κ] (hF : Integrable t.integrand t.measure)
+    {s : Set (GField G m)} (hs : MeasurableSet s) :
+    (t.resample B κ).complexMeasure s =
+      t.complexIntegral fun V ↦ ((κ V).real {v | GField.glue B v V ∈ s} : ℂ) := by
+  rw [← complexIntegral_indicator _ hF.comp_fst_compProd hs,
+    complexIntegral_resample t B κ hF ((stronglyMeasurable_const.indicator hs))
+      (c := 1) fun W ↦ by by_cases hW : W ∈ s <;> simp [hW]]
+  congr 1 with V
+  have : (fun v ↦ s.indicator (fun _ ↦ (1 : ℂ)) (GField.glue B v V)) =
+      {v | GField.glue B v V ∈ s}.indicator fun _ ↦ 1 := by
+    ext v
+    by_cases hv : GField.glue B v V ∈ s <;> simp [hv]
+  rw [this, integral_indicator_const (1 : ℂ) (s := {v | GField.glue B v V ∈ s})
+    (GField.measurable_glue_left V hs), Complex.real_smul,
+    mul_one]
+
+/-- **The resampling with an almost surely Markov kernel keeps the integral, against the complex
+measure, of a function which does not read the field on `B`** (Core, `lem:r-normalisation`(ii),
+for complex measures, `def:r-operation`). -/
+theorem complexIntegral_resample_of_glue (h : ∀ᵐ x ∂t.measure, κ (t.toBlock x) univ = 1)
+    {f : GField G m → E} (hf : StronglyMeasurable f) (hfB : ∀ v V, f (GField.glue B v V) = f V) :
+    (t.resample B κ).complexIntegral f = t.complexIntegral f := by
+  simp only [complexIntegral_resample_eq, hfB]
+  exact Measure.integral_compProd_comp_fst h (t.measurable_integrand.aestronglyMeasurable.smul
+    (hf.comp_measurable t.measurable_toBlock).aestronglyMeasurable)
+
+/-- **Averaging the resampled values over gauge transformations of the points of `A` keeps the
+integral, against the complex measure, of an invariant function** (Core,
+`lem:r-normalisation`(iii), for complex measures), for a probability measure `γ` carried by the
+transformations trivial off `A`, if `B` contains the bonds at `A`. -/
+theorem complexIntegral_resample_smulAverage {A : Set (Site m)}
+    (γ : Measure (GaugeTransform G.carrier m)) [IsProbabilityMeasure γ]
+    (hγ : ∀ᵐ u ∂γ, u ∈ GaugeTransform.trivialOff A) (hB : GField.ContainsBondsAt B A)
+    {f : GField G m → E} (hf : StronglyMeasurable f)
+    (hfA : ∀ u ∈ GaugeTransform.trivialOff (K := G.carrier) A, ∀ W, f (u • W) = f W) :
+    (t.resample B (κ.smulAverage γ)).complexIntegral f = (t.resample B κ).complexIntegral f := by
+  simp only [complexIntegral_resample_eq, Kernel.comap_smulAverage]
+  refine Measure.integral_compProd_smulAverage _ _ γ
+    ((t.measurable_integrand.comp measurable_fst).stronglyMeasurable.smul
+      (hf.comp_measurable (t.resample B κ).measurable_toBlock))
+    (hγ.mono fun u hu x v ↦ ?_)
+  dsimp only
+  rw [GField.glue_smul hu hB, hfA u hu]
+
+end Resample
+
+end ExpansionTerm
+
+/-! ### `𝐑'_X` and `𝐑̄'_X` on a term -/
+
+namespace Label
+
+variable {N : ℕ} {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {G : GaugeGroup N}
+  [CompactSpace G.carrier] (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+  (𝔫 : StageNumbers C G) (s : ℝ)
+
+/-- **`𝐑'_X` on a term** (Core, `def:box-weight`(iv), `eq:r-prime`, `def:r-operation`): the term
+resampled on the bonds with an end in `Λ_X` with the law `ν_X` (`boxMeanKernel`, the junk value
+`0` where `ν_X` is not measurable in the outer field).  Its measure is `𝐑'_X` of the term's
+measure (`toMeasure_rPrimeTerm`). -/
+def rPrimeTerm (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
+    ExpansionTerm.{u} (GField G (C.cellNum n)) :=
+  t.resample (ℓ.treatedBoxBonds P X) (ℓ.boxMeanKernel P X 𝔫 s)
+
+/-- **`𝐑̄'_X` on a term** (Core, `def:box-weight`(iv), `eq:r-prime`): the term resampled with the
+law `ν̄_X` (`boxMeanGaugeKernel`).  Its measure is `𝐑̄'_X` of the term's measure
+(`toMeasure_rPrimeGaugeTerm`). -/
+def rPrimeGaugeTerm (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
+    ExpansionTerm.{u} (GField G (C.cellNum n)) :=
+  t.resample (ℓ.treatedBoxBonds P X) (ℓ.boxMeanGaugeKernel P X 𝔫 s)
+
+variable {ℓ P X 𝔫 s} (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
+
+/-- **The measure of `𝐑'_X` on a term is `𝐑'_X` of its measure** (Core, `eq:r-prime`), for a
+positive term. -/
+theorem toMeasure_rPrimeTerm :
+    (ℓ.rPrimeTerm P X 𝔫 s t).toMeasure = ℓ.rPrime P X 𝔫 s t.toMeasure := by
+  rw [rPrimeTerm, ExpansionTerm.toMeasure_resample, boxMeanKernel, GField.resample_ofFun, rPrime]
+
+/-- **The measure of `𝐑̄'_X` on a term is `𝐑̄'_X` of its measure** (Core, `eq:r-prime`), for a
+positive term. -/
+theorem toMeasure_rPrimeGaugeTerm :
+    (ℓ.rPrimeGaugeTerm P X 𝔫 s t).toMeasure = ℓ.rPrimeGauge P X 𝔫 s t.toMeasure := by
+  rw [rPrimeGaugeTerm, ExpansionTerm.toMeasure_resample, boxMeanGaugeKernel,
+    GField.resample_ofFun, rPrimeGauge]
+
+/-- **`𝐑'_X` keeps the positivity of a term** (Core, `lem:r-normalisation`(i)). -/
+theorem isPositive_rPrimeTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
+    (ht : t.IsPositive) : (ℓ.rPrimeTerm P X 𝔫 s t).IsPositive :=
+  ht.resample _ _
+
+variable [NeZero N]
+
+/-- **`𝐑'_X` keeps the mass of a term** (Core, `lem:r-normalisation`(ii), `f = 1`), where
+`𝒩^r_X > 0` for all `r` (`τ`-a.e.). -/
+theorem mass_rPrimeTerm (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
+    (hN : ∀ᵐ x ∂t.measure, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
+    (ℓ.rPrimeTerm P X 𝔫 s t).mass = t.mass :=
+  t.mass_resample _ _ (ae_boxMeanKernel_apply_univ H hN)
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : GField G (C.cellNum n) → E}
+
+/-- **`𝐑'_X` keeps the integral, against the complex measure of a term, of a function which does
+not read the field on the bonds with an end in `Λ_X`** (Core, `lem:r-normalisation`(ii), for
+complex measures), where `𝒩^r_X > 0` for all `r` (`τ`-a.e.); the term form of
+`Label.integral_rPrime`. -/
+theorem complexIntegral_rPrimeTerm (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
+    (hN : ∀ᵐ x ∂t.measure, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0)
+    (hf : StronglyMeasurable f)
+    (hfB : ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
+    (ℓ.rPrimeTerm P X 𝔫 s t).complexIntegral f = t.complexIntegral f :=
+  t.complexIntegral_resample_of_glue _ _ (ae_boxMeanKernel_apply_univ H hN) hf hfB
+
+/-- **`𝐑̄'_X` and `𝐑'_X` give the same integral, against the complex measure of a term, to a gauge
+invariant function** (Core, `lem:r-normalisation`(iii), for complex measures): to every strongly
+measurable function invariant under the gauge transformations of the points of `T^{(n)}` in
+`Λ_X`; the term form of `Label.integral_rPrimeGauge`. -/
+theorem complexIntegral_rPrimeGaugeTerm (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
+    (hf : StronglyMeasurable f)
+    (hfA : ∀ u ∈ GaugeTransform.trivialOff (K := G.carrier) (n := C.cellNum n)
+      (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n))), ∀ W, f (u • W) = f W) :
+    (ℓ.rPrimeGaugeTerm P X 𝔫 s t).complexIntegral f =
+      (ℓ.rPrimeTerm P X 𝔫 s t).complexIntegral f := by
+  rw [rPrimeGaugeTerm, boxMeanGaugeKernel_eq_smulAverage H]
+  exact t.complexIntegral_resample_smulAverage _ _ _ ae_boxGaugeHaar_mem_trivialOff
+    containsBondsAt_treatedBoxBonds hf hfA
+
+end Label
+
+end WilsonLoop
+
+end CoreLean

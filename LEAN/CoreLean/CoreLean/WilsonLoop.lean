@@ -226,6 +226,7 @@ import CoreLean.WilsonLoop.Core.SupportedTheorems
 import CoreLean.WilsonLoop.Core.SymbolBridges
 import CoreLean.WilsonLoop.Core.TermConstruction
 import CoreLean.WilsonLoop.Core.TermExpansion
+import CoreLean.WilsonLoop.Core.TermResample
 import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.TorusLatticeVectors
@@ -388,6 +389,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic

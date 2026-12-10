@@ -1,0 +1,62 @@
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Probability.Kernel.Composition.MeasureCompProd
+
+/-!
+# The first marginal of a composition product
+
+Mathlib's `Measure.fst_compProd` states `(μ ⊗ₘ κ).fst = μ` for a Markov kernel `κ`.  The kernels of
+the Wilson-loop formalisation are probability measures only almost everywhere (the measures `ν_X`
+of the Balaban Core are probability measures where their normalisations do not vanish), so this
+file states the first marginal, and the integrals of functions of the first variable, for a kernel
+with `κ a univ = 1` for `μ`-almost every `a`; and, for a finite kernel, the bound of the first
+marginal and the integrability of functions of the first variable.
+
+## Main statements
+
+* `MeasureTheory.Measure.fst_compProd_of_ae`: `(μ ⊗ₘ κ).fst = μ`.
+* `MeasureTheory.Measure.integral_compProd_comp_fst`: `∫ p, f p.1 ∂(μ ⊗ₘ κ) = ∫ a, f a ∂μ`.
+* `MeasureTheory.Measure.fst_compProd_le`: `(μ ⊗ₘ κ).fst ≤ κ.bound • μ` for a finite kernel.
+* `MeasureTheory.Integrable.comp_fst_compProd`: a function integrable against `μ` is, as a
+  function of the first variable, integrable against `μ ⊗ₘ κ` for a finite kernel.
+
+Mathlib candidate: the first two generalise `Measure.fst_compProd` from Markov kernels.
+-/
+
+open ProbabilityTheory Set
+
+namespace MeasureTheory.Measure
+
+variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {μ : Measure α} [SFinite μ]
+  {κ : Kernel α β} [IsSFiniteKernel κ]
+
+/-- **The first marginal of `μ ⊗ₘ κ` is `μ`** where `κ a` is a probability measure for
+`μ`-almost every `a`. -/
+theorem fst_compProd_of_ae (h : ∀ᵐ a ∂μ, κ a univ = 1) : (μ ⊗ₘ κ).fst = μ := by
+  ext s hs
+  rw [fst_apply hs, ← prod_univ, compProd_apply_prod hs .univ,
+    setLIntegral_congr_fun_ae hs (h.mono fun a ha _ ↦ ha), setLIntegral_one]
+
+/-- **The integral of a function of the first variable against `μ ⊗ₘ κ`** is its integral
+against `μ`, where `κ a` is a probability measure for `μ`-almost every `a`. -/
+theorem integral_compProd_comp_fst (h : ∀ᵐ a ∂μ, κ a univ = 1) {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {f : α → E} (hf : AEStronglyMeasurable f μ) :
+    ∫ p, f p.1 ∂(μ ⊗ₘ κ) = ∫ a, f a ∂μ := by
+  rw [← integral_map measurable_fst.aemeasurable (by rwa [← fst, fst_compProd_of_ae h]), ← fst,
+    fst_compProd_of_ae h]
+
+/-- **The first marginal of `μ ⊗ₘ κ` is at most `κ.bound • μ`.** -/
+theorem fst_compProd_le : (μ ⊗ₘ κ).fst ≤ κ.bound • μ := by
+  refine le_iff.2 fun s hs ↦ ?_
+  rw [fst_apply hs, ← prod_univ, compProd_apply_prod hs .univ, smul_apply, smul_eq_mul,
+    ← setLIntegral_const]
+  exact lintegral_mono fun a ↦ κ.measure_le_bound a univ
+
+end MeasureTheory.Measure
+
+/-- **A function of the first variable is integrable against `μ ⊗ₘ κ`** if it is integrable
+against `μ` and `κ` is a finite kernel. -/
+theorem MeasureTheory.Integrable.comp_fst_compProd {α β E : Type*} [MeasurableSpace α]
+    [MeasurableSpace β] [NormedAddCommGroup E] {μ : Measure α} [SFinite μ] {κ : Kernel α β}
+    [IsFiniteKernel κ] {f : α → E} (hf : Integrable f μ) : Integrable (fun p ↦ f p.1) (μ ⊗ₘ κ) :=
+  have h := (hf.smul_measure κ.bound_ne_top).mono_measure Measure.fst_compProd_le
+  (integrable_map_measure h.1 measurable_fst.aemeasurable).1 h
