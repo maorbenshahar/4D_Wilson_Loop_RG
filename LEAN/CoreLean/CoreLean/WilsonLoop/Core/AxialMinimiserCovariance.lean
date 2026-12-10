@@ -24,6 +24,12 @@ of `𝐔` only where the problem reads them.
 * `CoreLean.WilsonLoop.axialMinimiser_gauge`: the minimiser of `V^u` is the transform by `u` of the
   minimiser of `V`, for every gauge transformation `u` which preserves the axial gauge.
 
+## Implementation notes
+
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
+
 ## References
 
 * Core, `def:regular-fields`(ii), `def:minimal`, `lem:problem-covariance`, `thm:minimiser`,
@@ -97,17 +103,16 @@ transformation `u` of the fine lattice which preserves the axial gauge (for inst
 on the blocks of the points of the determining set, `DomainSeq.isAxialGauge_gauge_stepCentre`),
 the minimiser of the data `V^u` is the transform by `u` of the minimiser of `V`.  The hypotheses
 are those of `eq_axialMinimiser`. -/
-theorem axialMinimiser_gauge [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem axialMinimiser_gauge (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) {V : Data G S}
     (hV : IsRegularData hr D W V a₁v) (u : Site S.size → G.carrier)
     (hu : ∀ F : GField G S.size, D.IsAxialGauge 𝔱 hr F → D.IsAxialGauge 𝔱 hr (F.gauge u)) :
     axialMinimiser hr D W hG 𝔱 a₀v a₁v (V.gauge u) =
       (axialMinimiser hr D W hG 𝔱 a₀v a₁v V).gauge u := by
-  obtain ⟨hmin, hax⟩ := axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hGc hconn hRM hWL hW H
+  obtain ⟨hmin, hax⟩ := axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hRM hWL hW H
     ha₁ hV
-  refine (eq_axialMinimiser hGc hconn hRM hWL hW H ha₁
+  refine (eq_axialMinimiser hRM hWL hW H ha₁
     ((isRegularData_gauge_iff hr D W V u a₁v).2 hV)
     ((isMinimal_gauge_iff hr D W hG a₀v V _ u).2 hmin) ?_).symm
   rw [DomainSeq.IsAxialGaugeOn, Data.background_gauge, SupportField.extend_gauge]
@@ -116,13 +121,12 @@ theorem axialMinimiser_gauge [NeZero N] (hGc : IsClosed G.mats)
 /-- **The minimiser in the axial gauge is covariant** (`axialMinimiser_gauge`) under the hypotheses
 `DomainSeq.MinimiserHyp`. -/
 theorem DomainSeq.MinimiserHyp.axialMinimiser_gauge [NeZero N]
-    (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) {V : Data G S} (hV : IsRegularData hr D W V a₁v)
+    (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) {V : Data G S} (hV : IsRegularData hr D W V a₁v)
     (u : Site S.size → G.carrier)
     (hu : ∀ F : GField G S.size, D.IsAxialGauge 𝔱 hr F → D.IsAxialGauge 𝔱 hr (F.gauge u)) :
     axialMinimiser hr D W hG 𝔱 a₀v a₁v (V.gauge u) =
       (axialMinimiser hr D W hG 𝔱 a₀v a₁v V).gauge u :=
-  WilsonLoop.axialMinimiser_gauge hGc hconn H.two_mul_L_le H.containsLayerBlocks
+  WilsonLoop.axialMinimiser_gauge H.two_mul_L_le H.containsLayerBlocks
     H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg hV u hu
 
 end Covariance

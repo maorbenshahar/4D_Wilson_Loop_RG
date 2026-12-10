@@ -27,6 +27,12 @@ The general sequence-of-domains part of the argument is in `Core/BoundaryDataCov
 * `CoreLean.WilsonLoop.Label.covariantBoundaryField_gauge`, `Label.stepBoundaryField_gauge`:
   `lem:boundary-covariance`(i).
 
+## Implementation notes
+
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
+
 ## References
 
 * Core, `def:boundary-field`, `eq:covariant-boundary-field`, `lem:boundary-covariance`(i),
@@ -260,7 +266,6 @@ This lemma supplies the geometry of the step to `DomainSeq.localisedMinimiser_ga
 gauge of the localised sequence (`DomainSeq.isAxialGauge_gauge_stepCentre`). -/
 theorem localisedMinimiser_gauge [NeZero N] {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
     (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
     (hWL : ((ℓ₀.step σ hLR).boundarySeq P n hk).ContainsLayerBlocks
       ((ℓ₀.step σ hLR).boundaryRegion n))
@@ -282,7 +287,7 @@ theorem localisedMinimiser_gauge [NeZero N] {ℓ₀ : Label C n} {hk : n < C.k}
         ((ℓ₀.step σ hLR).boundaryRegion n) n hk (fieldAverage C.toScales P.hr (n + 1) hk F)
         (fieldAverage C.toScales P.hr n (Nat.le_of_succ_le hk) F)).gauge
           fun z ↦ w ((ℓ₀.step σ hLR).toDomainSeq.stepCentre n hk z) := by
-  refine DomainSeq.localisedMinimiser_gauge hGc hconn hRM hWL hW hM ha₁ ha₀ hc hV _ (fun F' hF' ↦
+  refine DomainSeq.localisedMinimiser_gauge hRM hWL hW hM ha₁ ha₀ hc hV _ (fun F' hF' ↦
     (ℓ₀.step σ hLR).toDomainSeq.isAxialGauge_gauge_stepCentre (boundarySeq_Ω_subset _)
       (boundarySeq_Ω_of_lt (by omega)) hF' w)
     (isRegularData_boundaryData_gauge hV w) (eqOnProblem_boundaryData_gauge F w)
@@ -294,7 +299,6 @@ field `V^{(n)}_𝖸` is transformed by `ŵ` (`localisedMinimiser_gauge`,
 `DomainSeq.localisedField_gauge`), and the rest is `DomainSeq.covariantBoundaryField_gauge`. -/
 theorem covariantBoundaryField_gauge [NeZero N] {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
     (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
     (hWL : ((ℓ₀.step σ hLR).boundarySeq P n hk).ContainsLayerBlocks
       ((ℓ₀.step σ hLR).boundaryRegion n))
@@ -315,7 +319,7 @@ theorem covariantBoundaryField_gauge [NeZero N] {ℓ₀ : Label C n} {hk : n < C
           ((ℓ₀.step σ hLR).boundaryRegion n) n hk F b) := by
   refine DomainSeq.covariantBoundaryField_gauge F w ?_ b
   exact DomainSeq.localisedField_gauge (fun z ↦ w ((ℓ₀.step σ hLR).toDomainSeq.stepCentre n hk z))
-    (localisedMinimiser_gauge hGc hconn hRM hWL hW hM ha₁ ha₀ hc hV w) fun _ hb ↦
+    (localisedMinimiser_gauge hRM hWL hW hM ha₁ ha₀ hc hV w) fun _ hb ↦
       background_boundaryData_gauge_of_notMem F w hb
 
 /-- **`lem:boundary-covariance`(i)** (Core): for a configuration `𝐔` at which the boundary field
@@ -326,8 +330,8 @@ is `isRegularData_boundaryData_gauge`.
 
 "Defined" is read as the hypotheses of `thm:minimiser` on the support `𝖸` of the localised
 sequence under which the axial minimiser `U_𝖸(𝐔)` is the Core's configuration
-(`eq_axialMinimiser`: a closed connected group, `2L ≤ 27 M_c`, the blocks of the layer bonds and
-the bonds about `Ω₁` in `𝖸`, `MinimalOrbit`), and the regularity of the data of `𝐔` with the
+(`eq_axialMinimiser`: `2L ≤ 27 M_c`, the blocks of the layer bonds and the bonds about `Ω₁` in
+`𝖸`, `MinimalOrbit`), and the regularity of the data of `𝐔` with the
 constant `a^v_1`; with `0 ≤ a^v_0 ≤ c₂` (the Core's numbers satisfy it,
 `MinimiserConstants.a₀v_pos` and `MinimiserConstants.a₀v_le_regAvgSmallConst`) the localised
 minimiser `DomainSeq.localisedMinimiser`, measurable by definition, is that configuration
@@ -349,7 +353,6 @@ the blocks of the determining set); with `DomainSeq.stepTransport_gauge` and the
 (`covariantBoundaryField_gauge`), and the first end of a bond of `𝖲` is the centre of its cell. -/
 theorem stepBoundaryField_gauge [NeZero N] {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
     (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
     (hWL : ((ℓ₀.step σ hLR).boundarySeq P n hk).ContainsLayerBlocks
       ((ℓ₀.step σ hLR).boundaryRegion n))
@@ -374,7 +377,7 @@ theorem stepBoundaryField_gauge [NeZero N] {ℓ₀ : Label C n} {hk : n < C.k}
     obtain ⟨-, rfl⟩ := Prod.ext_iff.1 hbx
     exact congrArg _ (CubeGrid.cubeOf_centre (g := C.cells n _) b.2)
   simp only [stepBoundaryField, hx, ↓reduceIte]
-  rw [covariantBoundaryField_gauge hGc hconn hRM hWL hW hM ha₁ ha₀ hc hV w, hxc]
+  rw [covariantBoundaryField_gauge hRM hWL hW hM ha₁ ha₀ hc hV w, hxc]
 
 end Label
 

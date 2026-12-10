@@ -81,6 +81,8 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
   definitions; `free_data` chooses `c₉` and `B₈` for every system of numbers `K` of
   `thm:minimiser` and every block size `M_c` of the minimal sequences with `R₂ M₁ ≤ M_c ≤ M₂`
   (the Core fixes both as functions of `L` and `G`).
+* **The group.**  `CubeTestParams.measurable_freeMinimiser` does not assume the group connected;
+  the sorried statements keep the Core's compact connected group (`sec:group`).
 
 ## References
 
@@ -154,14 +156,13 @@ variable (P 𝔱 n hn Z) in
 /-- **`U_{n,Z}` is a Borel function of the field** (implicit in the Core), under the hypotheses of
 `measurable_axialMinimiser`: the conclusion `MinimalOrbit` of `thm:minimiser` on `Z`, `Z` a
 support of the sequence, and the constraint sets in the domain of the averages. -/
-theorem measurable_freeMinimiser [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
+theorem measurable_freeMinimiser (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
     (hWL : (P.freeSeq n hn Z).ContainsLayerBlocks Z) (hW : (P.freeSeq n hn Z).ContainsΩOneBonds Z)
     {B₃ : ℝ} (H : MinimalOrbit P.hr (P.freeSeq n hn Z) Z P.hG P.a₀v P.a₁v B₃) (ha₁ : 0 ≤ P.a₁v)
     (hO : ∀ V, constraintSet P.hr (P.freeSeq n hn Z) Z P.hG P.a₀v V ⊆
       avgDomainOn P.hr (P.freeSeq n hn Z) Z V) :
     Measurable (P.freeMinimiser 𝔱 n hn Z) :=
-  (measurable_axialMinimiser hGc hconn hRM hWL hW H ha₁ hO).comp
+  (measurable_axialMinimiser hRM hWL hW H ha₁ hO).comp
     (measurable_pi_iff.2 (measurable_cubeData C P.hr n hn))
 
 variable (P 𝔱 n hn Z) in

@@ -236,10 +236,10 @@ theorem torus_stepBackgroundField_pullback
     rw [hV, ← LatticeSymm.pullback_mul, mul_inv_cancel, LatticeSymm.pullback_one]
   by_cases hreg : IsRegularData hr (torus S e he R p hp) univ V a₁v
   · have hreg' := torus_isRegularData_pullback hr g hV hreg
-    have hmin := (axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) G.isClosed_mats hconn hRM
+    have hmin := (axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hRM
       (torus S e he R p hp).containsLayerBlocks_univ (torus S e he R p hp).containsΩOneBonds_univ
       H ha₁ hreg).1
-    have hmin' := (axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) G.isClosed_mats hconn hRM
+    have hmin' := (axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hRM
       (torus S e he R p hp).containsLayerBlocks_univ (torus S e he R p hp).containsΩOneBonds_univ
       H ha₁ hreg').1
     rw [← SupportField.restrict_extend V.background (axialMinimiser _ _ _ _ _ _ _ V)] at hmin

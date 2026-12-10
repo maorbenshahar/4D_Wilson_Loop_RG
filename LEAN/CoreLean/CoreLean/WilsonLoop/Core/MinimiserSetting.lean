@@ -40,9 +40,12 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
 
 The setting is the one in which `MinimiserConstants.IsOldTestsConstants` states `lem:old-tests`
 (`H.cubeTest = K.cubeTestParams hr hG C eMc heMc`), with `C.L = L`, the conditions
-`R₂ M₁ ≤ M_c ≤ M₂` of `box_general` and `box_background`, and the connectedness of the group, which
-the uniqueness of the minimiser in the axial gauge uses.  The Core's `M_c ≥ L R₂ M₁` is stronger
-than `M_c ≥ R₂ M₁`, which is what the measurability needs.
+`R₂ M₁ ≤ M_c ≤ M₂` of `box_general` and `box_background`, and the connectedness of the group, the
+Core's standing assumption (`sec:group`).  The statements of this file do not use the
+connectedness: given `MinimalOrbit` (`thm:minimiser`, which `exists_isMinimalOrbit` proves for a
+connected group), the uniqueness in the axial gauge and the measurability of the minimiser follow
+with no further use of it.
+The Core's `M_c ≥ L R₂ M₁` is stronger than `M_c ≥ R₂ M₁`, which is what the measurability needs.
 
 ## References
 
@@ -91,26 +94,25 @@ theorem IsMinimalOrbit.minimiserHyp (h : K.IsMinimalOrbit hr hG) {S : Scales} {e
   a₀v_le := hK.a₀v_le_regAvgSmallConst
 
 /-- **The minimiser is a Borel function of the data at the numbers of `thm:minimiser`**, on every
-support of every sequence which fits them, for a connected group. -/
-theorem IsMinimalOrbit.measurable_axialMinimiser (h : K.IsMinimalOrbit hr hG)
-    (hconn : IsConnected (G.carrier : Set GLN)) {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-    [NeZero R] {D : DomainSeq S e he R} (hK : K.Fits D) {heM₁ : K.eM₁ ≤ S.mT + S.k}
+support of every sequence which fits them. -/
+theorem IsMinimalOrbit.measurable_axialMinimiser (h : K.IsMinimalOrbit hr hG) {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} (hK : K.Fits D)
+    {heM₁ : K.eM₁ ≤ S.mT + S.k}
     (W : D.Support K.eM₁ heM₁ K.R₂) (𝔱 : TransportRule G S) :
     Measurable (axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v) :=
-  (h.minimiserHyp hK W).measurable_axialMinimiser G.isClosed_mats hconn 𝔱
+  (h.minimiserHyp hK W).measurable_axialMinimiser 𝔱
 
 /-- **The minimiser of the problem of a cube is a Borel function of its data** (Core,
-`def:cube-minimiser`(ii)), at the numbers of `thm:minimiser`, for `R₂ M₁ ≤ M_c ≤ M₂` and a
-connected group. -/
+`def:cube-minimiser`(ii)), at the numbers of `thm:minimiser`, for `R₂ M₁ ≤ M_c ≤ M₂`. -/
 theorem IsMinimalOrbit.measurable_axialMinimiser_cubeSeq (h : K.IsMinimalOrbit hr hG)
-    (hconn : IsConnected (G.carrier : Set GLN)) {C : CubeSystem} (hL : C.L = L) {eMc : ℕ}
-    {heMc : eMc ≤ C.mT} (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂) {j : ℕ}
+    {C : CubeSystem} (hL : C.L = L) {eMc : ℕ} {heMc : eMc ≤ C.mT}
+    (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂) {j : ℕ}
     {hj : j ≤ C.k} (c : (C.s j hj).Idx) (𝔱 : TransportRule G C.toScales) :
     Measurable (axialMinimiser hr (cubeSeq C eMc K.M₁ heMc j hj c) (cubeSupport C j hj c 4) hG 𝔱
       K.a₀v K.a₁v) := by
   have hK := fits_cubeSeq (heMc := heMc) (hj := hj) (c := c) hL hMc
   subst hL
-  exact h.measurable_axialMinimiser hconn hK (heM₁ := DomainSeq.FitsBlock.eM₁_le_add hK)
+  exact h.measurable_axialMinimiser hK (heM₁ := DomainSeq.FitsBlock.eM₁_le_add hK)
     (cubeSeqSupport C K.R₂_pos hMc hM₂) 𝔱
 
 end MinimiserConstants
@@ -181,7 +183,7 @@ theorem measurable_cubeMinimiser {n : ℕ} (hk : n < C.k) (c : (C.s (n + 1) hk).
       (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc (n + 1) hk c)
       (cubeSupport C (n + 1) hk c 4) H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v) := by
   rw [hS.cubeTest_eq]
-  exact hS.isMinimalOrbit.measurable_axialMinimiser_cubeSeq hS.isConnected hS.L_eq
+  exact hS.isMinimalOrbit.measurable_axialMinimiser_cubeSeq hS.L_eq
     hS.R₂_mul_M₁_le hS.eMc_le_eM₂ c H.𝔱
 
 /-- **The deviation test `f'_{□'}(V_n)` is a Borel function of the field** (Core,
@@ -217,7 +219,7 @@ theorem measurable_axialMinimiser {R : ℕ} [NeZero R] (D : DomainSeq C.toScales
     {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
     Measurable (axialMinimiser H.cubeTest.hr D W.sites H.cubeTest.hG H.𝔱 H.cubeTest.a₀v
       H.cubeTest.a₁v) :=
-  (hS.minimiserHyp D W).measurable_axialMinimiser G.isClosed_mats hS.isConnected H.𝔱
+  (hS.minimiserHyp D W).measurable_axialMinimiser H.𝔱
 
 /-- **The field `V^{(n)} = M^n(U_{n+1})` of a sequence of a label is a Borel function of the data**
 (`measurable_evaluationField`), at the numbers of the tests, on a support for the numbers of `K`. -/
@@ -240,10 +242,10 @@ theorem axialMinimiser_mem {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM C
         fieldsWithData H.cubeTest.hr D W.sites V := by
   have hM := hS.minimiserHyp D W
   have hε₁' : max ε₁ 0 ≤ H.cubeTest.a₁v := max_le hε₁ hM.a₁v_nonneg
-  exact ⟨axialMinimiser_mem_regularFields G.isClosed_mats hS.isConnected hM.two_mul_L_le
+  exact ⟨axialMinimiser_mem_regularFields hM.two_mul_L_le
       hM.containsLayerBlocks hM.containsΩOneBonds hM.minimalOrbit (le_max_right _ _) hε₁'
       (hV.mono (le_max_left _ _)),
-    (isMinimal_axialMinimiser G.isClosed_mats hS.isConnected hM.two_mul_L_le
+    (isMinimal_axialMinimiser hM.two_mul_L_le
       hM.containsLayerBlocks hM.containsΩOneBonds hM.minimalOrbit hM.a₁v_nonneg
       ((hV.mono (le_max_left _ _)).mono hε₁')).1.2⟩
 

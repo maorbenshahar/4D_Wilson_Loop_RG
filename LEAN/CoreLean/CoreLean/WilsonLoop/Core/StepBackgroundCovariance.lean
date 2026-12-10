@@ -52,7 +52,7 @@ theorem stepBackgroundField_gauge
     stepBackgroundField hr D W hG 𝔱 a₀v a₁v (V.gauge u) =
       (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V).gauge u := by
   rw [stepBackgroundField, stepBackgroundField,
-    axialMinimiser_gauge G.isClosed_mats hconn hRM hWL hW H ha₁ hV u hu, Data.background_gauge,
+    axialMinimiser_gauge hRM hWL hW H ha₁ hV u hu, Data.background_gauge,
     SupportField.extend_gauge]
 
 /-- **The background of a step is covariant under the constant gauge transformations** (Core,

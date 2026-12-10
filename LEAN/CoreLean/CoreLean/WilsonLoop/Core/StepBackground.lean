@@ -137,7 +137,7 @@ theorem stepBackgroundField_one [NeZero N] [NeZero R]
     {B₃ : ℝ} (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
     (h𝔱 : 𝔱.TransportsOne) :
     stepBackgroundField hr D W hG 𝔱 a₀v a₁v 1 = 1 := by
-  rw [stepBackgroundField, axialMinimiser_one hconn hRM hWL hW H ha₀ ha₁ h𝔱,
+  rw [stepBackgroundField, axialMinimiser_one hRM hWL hW H ha₀ ha₁ h𝔱,
     Data.background_one, SupportField.extend_one_one]
 
 end Evaluation

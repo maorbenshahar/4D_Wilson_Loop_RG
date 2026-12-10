@@ -68,6 +68,9 @@ the room which the removal of the previous one consumes.  This file defines thes
   (`measurableAxialMinimiser`), which is a Borel function of the data with no hypothesis and the
   minimiser under the hypotheses of `thm:minimiser`; the functions of the cascade are then Borel
   functions of the data with no hypothesis.
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
 
 ## References
 
@@ -167,15 +170,15 @@ theorem measurableSet_isStageRegular (m : ℕ) :
 
 /-- **`U^{(m)}_{n,X}` is the minimiser in the axial gauge** of its data
 (`def:successive-sequences`(iii)) under the hypotheses of `thm:minimiser` on the localised sequence
-(`DomainSeq.MinimiserHyp`), for a closed and connected group. -/
+(`DomainSeq.MinimiserHyp`). -/
 theorem stageMinimiser_eq [NeZero N] {m : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 m).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (W : Data G C.toScales) :
+    (W : Data G C.toScales) :
     hX.stageMinimiser hL 𝔫 m W =
       axialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) _ 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v
         𝔫.cubeTest.a₁v (hX.stageLocalData hL 𝔫 m W) := by
-  rw [stageMinimiser, H.measurableAxialMinimiser_eq hGc hconn]
+  rw [stageMinimiser, H.measurableAxialMinimiser_eq]
 
 /-- **`U^{(m)}_{n,X}` is a Borel function of the data.** -/
 theorem measurable_stageMinimiser (m : ℕ) : Measurable (hX.stageMinimiser hL 𝔫 m) :=

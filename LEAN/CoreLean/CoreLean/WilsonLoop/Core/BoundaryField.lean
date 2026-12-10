@@ -103,6 +103,9 @@ formed by a step and to the formation of a label.
   `T^{(n)}`; `Label.stepBoundaryField` records it at the records `(μ, x)`, `x` the fine site of the
   first end (`Scales.fineBond`), of the bonds of `𝖲`, and puts `0` elsewhere (the terms read the
   boundary field on `𝖲` only, `def:other-terms`(ii)).
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
 
 ## References
 
@@ -398,11 +401,10 @@ theorem covariantBoundaryField_eq_of_notMem {F : GField G S.size}
 
 /-- **The localised minimiser is the axial minimiser** of the localised sequence on `Y` for the
 mixed data (Core, `def:boundary-field`(i)) under the hypotheses of `thm:minimiser` on the support
-`Y` (those of `eq_axialMinimiser`: a closed connected group, `2L ≤ 27 M_c`, the blocks of the layer
-bonds and the bonds about `Ω₁` in `Y`, `MinimalOrbit`) and `0 ≤ a^v_0 ≤ c₂`, under which the axial
+`Y` (those of `eq_axialMinimiser`: `2L ≤ 27 M_c`, the blocks of the layer bonds and the bonds about
+`Ω₁` in `Y`, `MinimalOrbit`) and `0 ≤ a^v_0 ≤ c₂`, under which the axial
 minimiser is a Borel function of the data (`measurableAxialMinimiser_eq_of_le`). -/
-theorem localisedMinimiser_eq_axialMinimiser [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ 27 * S.L ^ P.eMc)
+theorem localisedMinimiser_eq_axialMinimiser [NeZero N] (hRM : 2 * S.L ≤ 27 * S.L ^ P.eMc)
     (hWL : (D.boundarySeq P Y n hn).ContainsLayerBlocks Y)
     (hW : (D.boundarySeq P Y n hn).ContainsΩOneBonds Y) {B₃ : ℝ}
     (hM : MinimalOrbit P.hr (D.boundarySeq P Y n hn) Y P.hG P.a₀v P.a₁v B₃) (ha₁ : 0 ≤ P.a₁v)
@@ -410,7 +412,7 @@ theorem localisedMinimiser_eq_axialMinimiser [NeZero N] (hGc : IsClosed G.mats)
     (V' : GField G (S.cellNum (n + 1))) (Vn : GField G (S.cellNum n)) :
     D.localisedMinimiser P Y n hn V' Vn = axialMinimiser P.hr (D.boundarySeq P Y n hn) Y P.hG P.𝔱
       P.a₀v P.a₁v (D.boundaryData P n hn V' Vn) := by
-  rw [localisedMinimiser, measurableAxialMinimiser_eq_of_le hGc hconn hRM hWL hW hM ha₁ ha₀ hc]
+  rw [localisedMinimiser, measurableAxialMinimiser_eq_of_le hRM hWL hW hM ha₁ ha₀ hc]
 
 /-! #### Measurability -/
 

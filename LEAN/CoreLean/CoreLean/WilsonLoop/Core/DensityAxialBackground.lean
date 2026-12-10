@@ -29,27 +29,29 @@ as a property of a term and derives from it the clause (i) of the predicate.
 
 ## Implementation notes
 
-Of the hypotheses of `CoreLean.WilsonLoop.isMinimal_axialMinimiser` on `W⁺`, the bonds with an end
-in `Ω₁` (`Label.containsΩOneBonds_supportPlus`), `2L ≤ RM` and the numbers are discharged here.
-That `MinimalOrbit` holds on `W⁺` and that `W⁺` contains the blocks of its layer bonds follow from
-`W⁺` being a support of the sequence of the label (`def:label`, `thm:support`), and the regularity
-of the data at the fields of the term is `prop:history-regular`; these are left to the
-construction.  `HasAxialBackground` asks nothing at the order `0`, where the background is the datum
-`V₀` (the minimiser takes the junk value `1` on irregular data, which would contradict
-`IsDensityTerm.background_eq_data`).
-
-**Measurability.**  The background of every term is a measurable function of its fields, as a
-component of its state (`CoreTerm.measurable_background`, from the field
-`CoreTerm.measurable_state`).  A construction which takes the axial minimiser as the background of
-its terms will take `CoreLean.WilsonLoop.measurableAxialMinimiser`, measurable with no hypothesis;
-it is the axial minimiser under `MinimalOrbit` and the bounds on the numbers
-(`measurableAxialMinimiser_eq_of_le`), which give `HasAxialBackground` where the clause (i) needs
-it (`CoreTerm.hasAxialBackground_of_eq_measurableAxialMinimiser`).  So the measurability of the
-background component of the constructed states rests on no sorried theorem.  The same holds for
-the boundary fields, `Label.Formation.boundaryFields` of the background
-(`IsDensityTerm.boundaryField_eq`): they are formed with `DomainSeq.localisedMinimiser`, the
-measurable axial minimiser of the localised sequence, and are measurable with no hypothesis
-(`Label.Formation.measurable_boundaryFields`).
+* **The hypotheses.**  Of the hypotheses of `CoreLean.WilsonLoop.isMinimal_axialMinimiser` on `W⁺`,
+  the bonds with an end in `Ω₁` (`Label.containsΩOneBonds_supportPlus`), `2L ≤ RM` and the numbers
+  are discharged here.  That `MinimalOrbit` holds on `W⁺` and that `W⁺` contains the blocks of its
+  layer bonds follow from `W⁺` being a support of the sequence of the label (`def:label`,
+  `thm:support`), and the regularity of the data at the fields of the term is
+  `prop:history-regular`; these are left to the construction.  `HasAxialBackground` asks nothing at
+  the order `0`, where the background is the datum `V₀` (the minimiser takes the junk value `1` on
+  irregular data, which would contradict `IsDensityTerm.background_eq_data`).
+* **Measurability.**  The background of every term is a measurable function of its fields, as a
+  component of its state (`CoreTerm.measurable_background`, from the field
+  `CoreTerm.measurable_state`).  A construction which takes the axial minimiser as the background of
+  its terms will take `CoreLean.WilsonLoop.measurableAxialMinimiser`, measurable with no hypothesis;
+  it is the axial minimiser under `MinimalOrbit` and the bounds on the numbers
+  (`measurableAxialMinimiser_eq_of_le`), which give `HasAxialBackground` where the clause (i) needs
+  it (`CoreTerm.hasAxialBackground_of_eq_measurableAxialMinimiser`).  So the measurability of the
+  background component of the constructed states rests on no sorried theorem.  The same holds for
+  the boundary fields, `Label.Formation.boundaryFields` of the background
+  (`IsDensityTerm.boundaryField_eq`): they are formed with `DomainSeq.localisedMinimiser`, the
+  measurable axial minimiser of the localised sequence, and are measurable with no hypothesis
+  (`Label.Formation.measurable_boundaryFields`).
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
 -/
 
 noncomputable section
@@ -113,7 +115,6 @@ the axial minimiser of its data, `W⁺` contains the blocks of the bonds of the 
 data are regular on `W⁺` with the constant `a^v_1` at the fields of the history set where
 the test function does not vanish (`prop:history-regular`), then the background is minimal there. -/
 theorem HasAxialBackground.background_isMinimal (h : t.HasAxialBackground c 𝔱)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
     (hWL : t.label.toDomainSeq.ContainsLayerBlocks t.label.supportPlus) {B₃ : ℝ}
     (H : MinimalOrbit c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.a₀v c.a₁v B₃)
     (hreg : ∀ x ∈ t.history, t.testFunction c x ≠ 0 →
@@ -122,7 +123,7 @@ theorem HasAxialBackground.background_isMinimal (h : t.HasAxialBackground c 𝔱
       IsMinimal c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.a₀v (t.data x)
         (t.background x) := fun hn x hx hx0 ↦ by
   rw [h hn x]
-  exact isMinimal_axialMinimiser hGc hconn C.two_mul_L_le_mul_pow_eM hWL
+  exact isMinimal_axialMinimiser C.two_mul_L_le_mul_pow_eM hWL
     t.label.containsΩOneBonds_supportPlus H c.minimiser.a₁v_pos.le (hreg x hx hx0)
 
 /-- **The measurable axial minimiser gives an axial background**: if at the orders `n ≥ 1` the
@@ -133,11 +134,10 @@ minimiser (`measurableAxialMinimiser_eq_of_le`). -/
 theorem hasAxialBackground_of_eq_measurableAxialMinimiser
     (h : 1 ≤ n → ∀ x, t.background x = measurableAxialMinimiser c.hr t.label.toDomainSeq
       t.label.supportPlus c.hG 𝔱 c.a₀v c.a₁v (t.data x))
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN))
     (hWL : t.label.toDomainSeq.ContainsLayerBlocks t.label.supportPlus) {B₃ : ℝ}
     (H : MinimalOrbit c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.a₀v c.a₁v B₃) :
     t.HasAxialBackground c 𝔱 := fun hn x ↦ by
-  rw [h hn x, measurableAxialMinimiser_eq_of_le hGc hconn C.two_mul_L_le_mul_pow_eM hWL
+  rw [h hn x, measurableAxialMinimiser_eq_of_le C.two_mul_L_le_mul_pow_eM hWL
     t.label.containsΩOneBonds_supportPlus H c.minimiser.a₁v_pos.le c.minimiser.a₀v_pos.le
     c.minimiser.a₀v_le_regAvgSmallConst]
 

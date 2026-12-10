@@ -68,6 +68,12 @@ adds the orbits of `𝒢_𝐁`.
   of upstream's supported critical condition (`CoreLean.WilsonLoop.isCritical_iff`).  It is
   defined for every `ε₀`, and it coincides with the Core's `def:minimal`(i) only below
   `L⁻² c'₄`, where the Core defines criticality.
+* **The group.**  The consequences of the invariance of the critical condition
+  (`isCritical_gauge_iff`, `criticalFieldsOrbitClosed` and their corollaries) do not assume the
+  group connected.  The Core's group is compact and connected (`sec:group`); the connectedness
+  enters only through upstream's proof of the invariance
+  (`exists_supportedCriticalGaugeInvariant`, from
+  `CoreLean.RetainedVariational.exists_supportedCriticalField_gaugeSupportedConfig`).
 
 ## References
 
@@ -86,13 +92,13 @@ namespace WilsonLoop
 
 open RetainedVariational
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {S : Scales} {e : ℕ}
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {W : Finset (Site S.size)}
   {hG : G.LieInput} {ε₀ : ℝ}
 
 /-! ### The critical clause on a support -/
 
-omit [CompactSpace G.carrier] [NeZero N] in
+omit [CompactSpace G.carrier] in
 variable (G) in
 /-- **The critical condition on `W` is gauge invariant at `ε₀`** (Core, `lem:problem-covariance`,
 the critical clause, on a support by `thm:support`): for every field `U ∈ 𝔘_W(ε₀)` whose supported
@@ -121,7 +127,7 @@ not formalised, and `δ` stands for `L⁻² c'₄` (ledger #162).  The proof is 
 Ad_u Q(U)` and `J(U^u) = Ad_u J(U)`, so that `δA ↦ Ad_u δA` maps the kernel of `Q(U)` onto that
 of `Q(U^u)` and preserves the pairing; the continuation of the field by `1` off `W` is harmless
 through the masked current and the collar. -/
-theorem exists_supportedCriticalGaugeInvariant (hGc : IsClosed G.mats)
+theorem exists_supportedCriticalGaugeInvariant [NeZero N] (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧ HoldsOnCollaredAt 2 L fun D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → SupportedCriticalGaugeInvariant G hG ε₀ D W := by
@@ -134,8 +140,8 @@ theorem exists_supportedCriticalGaugeInvariant (hGc : IsClosed G.mats)
 /-- **`lem:problem-covariance`, the critical clause**: if the critical condition on `W` is gauge
 invariant at `ε₀` (`SupportedCriticalGaugeInvariant`), then `U^u` is critical in
 `𝔘_W(ε₀) ∩ 𝔙_W(V^u)` if and only if `U` is critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)`, for all data `V` and
-every gauge transformation `u`; the group is connected. -/
-theorem isCritical_gauge_iff (hr : G.IsLogRadius r) (hconn : IsConnected (G.carrier : Set GLN))
+every gauge transformation `u`. -/
+theorem isCritical_gauge_iff (hr : G.IsLogRadius r)
     (hinv : SupportedCriticalGaugeInvariant G hG ε₀ D W) (V : Data G S) (U : SupportField G W)
     (u : Site S.size → G.carrier) :
     IsCritical hr D W hG ε₀ (V.gauge u) (U.gauge u) ↔ IsCritical hr D W hG ε₀ V U := by
@@ -151,25 +157,25 @@ sentence, on a support by `thm:support`): if the critical condition on `W` is ga
 `𝔘_W(ε₀) ∩ 𝔙_W(V)` so is `U^u`, for every `u ∈ 𝒢_𝐁` (for which `𝔙_W(V^u) = 𝔙_W(V)`,
 `fieldsWithData_gauge_of_mem_detGauges`). -/
 theorem IsCritical.gauge_of_mem_detGauges (hr : G.IsLogRadius r)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hinv : SupportedCriticalGaugeInvariant G hG ε₀ D W)
     {V : Data G S} {U : SupportField G W} (h : IsCritical hr D W hG ε₀ V U)
     {u : GaugeTransform G.carrier S.size} (hu : u ∈ D.detGauges G) :
     IsCritical hr D W hG ε₀ V (U.gauge u) := by
-  have h' := (isCritical_gauge_iff hr hconn hinv V U u).2 h
+  have h' := (isCritical_gauge_iff hr hinv V U u).2 h
   have hV := fieldsWithData_gauge_of_mem_detGauges hr hRM hWL V hu
   exact ⟨⟨h'.1.1, hV ▸ h'.1.2⟩, h'.2⟩
 
 /-- **The critical fields form a union of orbits of `𝒢_𝐁`** (Core, `lem:problem-covariance`, the
 last sentence, on a support): under the hypotheses of `IsCritical.gauge_of_mem_detGauges`, every
 field of the orbit of a critical field under `𝒢_𝐁` is critical. -/
-theorem IsCritical.of_mem_orbit (hr : G.IsLogRadius r) (hconn : IsConnected (G.carrier : Set GLN))
+theorem IsCritical.of_mem_orbit (hr : G.IsLogRadius r)
     (hRM : 2 * S.L ≤ R * S.L ^ e) (hWL : D.ContainsLayerBlocks W)
     (hinv : SupportedCriticalGaugeInvariant G hG ε₀ D W) {V : Data G S}
     {U U' : SupportField G W} (h : IsCritical hr D W hG ε₀ V U)
     (hU' : U' ∈ MulAction.orbit (D.detGauges G) U) : IsCritical hr D W hG ε₀ V U' := by
   obtain ⟨u, hu, rfl⟩ := DomainSeq.mem_orbit_detGauges_iff.1 hU'
-  exact h.gauge_of_mem_detGauges hr hconn hRM hWL hinv hu
+  exact h.gauge_of_mem_detGauges hr hRM hWL hinv hu
 
 /-! ### The critical fields form a union of orbits of `𝒢_𝐁` -/
 
@@ -181,7 +187,6 @@ def CriticalFieldsOrbitClosed (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
   ∀ (V : Data G S) (U U' : SupportField G W), IsCritical hr D W hG ε₀ V U →
     U' ∈ MulAction.orbit (D.detGauges G) U → IsCritical hr D W hG ε₀ V U'
 
-omit [NeZero N] in
 /-- `CriticalFieldsOrbitClosed` says that, for all data, the set of critical fields is an invariant
 block of the action of `𝒢_𝐁` (`MulAction.IsInvariantBlock`): it is a union of orbits. -/
 theorem criticalFieldsOrbitClosed_iff_isInvariantBlock {hr : G.IsLogRadius r} :
@@ -197,10 +202,10 @@ theorem criticalFieldsOrbitClosed_iff_isInvariantBlock {hr : G.IsLogRadius r} :
 /-- `lem:problem-covariance` on a support: under the hypotheses of `IsCritical.of_mem_orbit`, the
 critical fields form a union of orbits of `𝒢_𝐁`. -/
 theorem criticalFieldsOrbitClosed (hr : G.IsLogRadius r)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hinv : SupportedCriticalGaugeInvariant G hG ε₀ D W) :
     CriticalFieldsOrbitClosed hr D W hG ε₀ :=
-  fun _ _ _ h hU' ↦ h.of_mem_orbit hr hconn hRM hWL hinv hU'
+  fun _ _ _ h hU' ↦ h.of_mem_orbit hr hRM hWL hinv hU'
 
 /-! ### On every set with upstream's collar -/
 
@@ -211,14 +216,13 @@ variable {κ L : ℕ} {δ : ℝ}
 /-- **`lem:problem-covariance`, the critical clause, on every set with the collar**: where the
 critical condition is gauge invariant below `δ`, `U^u` is critical for `V^u` if and only if `U` is
 critical for `V`, below `δ`. -/
-theorem isCritical_gauge_iff (hr : G.IsLogRadius r) (hconn : IsConnected (G.carrier : Set GLN))
-    (h : HoldsOnCollaredAt κ L fun D W ↦
+theorem isCritical_gauge_iff (hr : G.IsLogRadius r) (h : HoldsOnCollaredAt κ L fun D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → SupportedCriticalGaugeInvariant G hG ε₀ D W) :
     HoldsOnCollaredAt κ L @fun S _ _ _ _ D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → ∀ (V : Data G S) (U : SupportField G W)
         (u : Site S.size → G.carrier),
         IsCritical hr D W hG ε₀ (V.gauge u) (U.gauge u) ↔ IsCritical hr D W hG ε₀ V U :=
-  h.mono (fun _ _ h' _ hε hεδ ↦ WilsonLoop.isCritical_gauge_iff hr hconn (h' hε hεδ)) le_rfl
+  h.mono (fun _ _ h' _ hε hεδ ↦ WilsonLoop.isCritical_gauge_iff hr (h' hε hεδ)) le_rfl
 
 /-- **The critical fields form a union of orbits of `𝒢_𝐁` on every set with the collar** (Core,
 `lem:problem-covariance`, the last sentence): for `κ ≥ 2`, where the critical condition is gauge
@@ -226,14 +230,13 @@ invariant below `δ`, `CriticalFieldsOrbitClosed` holds below `δ`.  A set with 
 contains the blocks of the bonds of its layers
 (`DomainSeq.containsLayerBlocks_of_supportCollar`). -/
 theorem criticalFieldsOrbitClosed (hr : G.IsLogRadius r)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hκ : 2 ≤ κ)
-    (h : HoldsOnCollaredAt κ L fun D W ↦
+    (hκ : 2 ≤ κ) (h : HoldsOnCollaredAt κ L fun D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → SupportedCriticalGaugeInvariant G hG ε₀ D W) :
     HoldsOnCollaredAt κ L fun D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → CriticalFieldsOrbitClosed hr D W hG ε₀ := by
   intro S e he R _ D W hSL hRM hW ε₀ hε hεδ
   have hRM₂ : 2 * S.L ≤ R * S.L ^ e := (Nat.mul_le_mul_right _ hκ).trans hRM
-  exact WilsonLoop.criticalFieldsOrbitClosed hr hconn hRM₂
+  exact WilsonLoop.criticalFieldsOrbitClosed hr hRM₂
     (DomainSeq.containsLayerBlocks_of_supportCollar hRM₂ hW) (h D W hSL hRM hW hε hεδ)
 
 end HoldsOnCollaredAt
@@ -243,26 +246,26 @@ group with a Lie input and `L ≥ 3` there is `δ > 0` such that, on every set w
 of a sequence with the scale factor `L` and `2L ≤ RM`, for `0 ≤ ε₀ ≤ δ`, `U^u` is critical in
 `𝔘_W(ε₀) ∩ 𝔙_W(V^u)` if and only if `U` is critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)`.  From
 `exists_supportedCriticalGaugeInvariant` (`δ` standing for `L⁻² c'₄`, ledger #162). -/
-theorem exists_isCritical_gauge_iff (hr : G.IsLogRadius r)
+theorem exists_isCritical_gauge_iff [NeZero N] (hr : G.IsLogRadius r)
     (hconn : IsConnected (G.carrier : Set GLN)) (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧ HoldsOnCollaredAt 2 L @fun S _ _ _ _ D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → ∀ (V : Data G S) (U : SupportField G W)
         (u : Site S.size → G.carrier),
         IsCritical hr D W hG ε₀ (V.gauge u) (U.gauge u) ↔ IsCritical hr D W hG ε₀ V U :=
   have ⟨δ, hδ, h⟩ := exists_supportedCriticalGaugeInvariant G.isClosed_mats hconn hG hL
-  ⟨δ, hδ, h.isCritical_gauge_iff hr hconn⟩
+  ⟨δ, hδ, h.isCritical_gauge_iff hr⟩
 
 /-- **The critical fields form a union of orbits of `𝒢_𝐁`, in the Core's form** (Core,
 `lem:problem-covariance`, the last sentence, on a support by `thm:support`): for a connected gauge
 group with a Lie input and `L ≥ 3` there is `δ > 0` such that `CriticalFieldsOrbitClosed` holds at
 every `0 ≤ ε₀ ≤ δ` on every set with upstream's collar of a sequence with the scale factor `L` and
 `2L ≤ RM`.  From `exists_supportedCriticalGaugeInvariant` (ledger #162). -/
-theorem exists_criticalFieldsOrbitClosed (hr : G.IsLogRadius r)
+theorem exists_criticalFieldsOrbitClosed [NeZero N] (hr : G.IsLogRadius r)
     (hconn : IsConnected (G.carrier : Set GLN)) (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧ HoldsOnCollaredAt 2 L fun D W ↦
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ δ → CriticalFieldsOrbitClosed hr D W hG ε₀ :=
   have ⟨δ, hδ, h⟩ := exists_supportedCriticalGaugeInvariant G.isClosed_mats hconn hG hL
-  ⟨δ, hδ, h.criticalFieldsOrbitClosed hr hconn le_rfl⟩
+  ⟨δ, hδ, h.criticalFieldsOrbitClosed hr le_rfl⟩
 
 end WilsonLoop
 

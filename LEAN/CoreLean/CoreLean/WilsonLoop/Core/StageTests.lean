@@ -111,6 +111,9 @@ With `V^{(m)}` the data of the `m`-th sequence and `V^{(m+1)}` those formed from
 * **`X ∩ (Ω_{j+1} \ Ω_{j+1}^{∼-1})`** is formed with the operations of `𝗋_{j+1}`
   (`CubeGrid.shrinkSites`), as in `def:treated-components`(iii), by which it is `S_{j+1} ∩ X`
   (`IsSmallOld.S_inter`).
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
 
 ## References
 
@@ -451,13 +454,13 @@ under the hypotheses of `thm:minimiser` on it (`stageMinimiser_eq`). -/
 theorem stageReferenceField_eq_evaluationField [NeZero N] {m : ℕ} (hm : P.oldOrder n + m < n)
     {B₃ : ℝ} (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (W : Data G C.toScales) :
+    (W : Data G C.toScales) :
     hX.stageReferenceField hL 𝔫 m hm W =
       evaluationField 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
         ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
         (P.oldOrder n + m) (hm.trans_le ℓ.ord_le) (hX.stageLocalData hL 𝔫 (m + 1)
           (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W)) := by
-  rw [stageReferenceField, hX.stageMinimiser_eq hL 𝔫 H hGc hconn]
+  rw [stageReferenceField, hX.stageMinimiser_eq hL 𝔫 H]
   rfl
 
 theorem stageRegularIndicator_mem_Icc (m : ℕ) (hm : P.oldOrder n + m < n)

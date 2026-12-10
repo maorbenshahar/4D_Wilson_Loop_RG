@@ -194,7 +194,7 @@ theorem IsStepSetting.mem_regularFields_stepBackgroundField
     SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) ∈
       regularFields D univ hG (B₃ * ε₁) := by
   rw [stepBackgroundField, SupportField.restrict_extend]
-  exact axialMinimiser_mem_regularFields G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+  exact axialMinimiser_mem_regularFields (hset.two_mul_L_le hLMc)
     D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit hset.nonneg hε₁
     hset.isRegularData
 
@@ -217,7 +217,7 @@ theorem IsStepSetting.mem_regularFields_max_stepBackgroundField
   · have hε : IsRegularData hr D univ V (min ε₁ a₁v) := by
       rcases min_choice ε₁ a₁v with h | h <;> rw [h]
       exacts [hset.isRegularData, hV]
-    refine regularFields_mono ?_ (axialMinimiser_mem_regularFields G.isClosed_mats hconn
+    refine regularFields_mono ?_ (axialMinimiser_mem_regularFields
       (hset.two_mul_L_le hLMc) D.containsLayerBlocks_univ D.containsΩOneBonds_univ
       hset.minimalOrbit hε.nonneg (min_le_right _ _) hε)
     calc B₃ * min ε₁ a₁v ≤ max B₃ 0 * min ε₁ a₁v :=
@@ -237,7 +237,7 @@ theorem IsStepSetting.isMinimal_stepBackgroundField
     IsMinimal hr D univ hG a₀v V
       (SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V)) := by
   rw [stepBackgroundField, SupportField.restrict_extend]
-  exact isMinimal_axialMinimiser G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+  exact isMinimal_axialMinimiser (hset.two_mul_L_le hLMc)
     D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit
     (hset.nonneg.trans hε₁) (hset.isRegularData.mono hε₁)
 
@@ -250,7 +250,7 @@ theorem IsStepSetting.isAxialGauge_stepBackgroundField
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
     (𝔱 : TransportRule G S) :
     D.IsAxialGauge 𝔱 hr (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) :=
-  isAxialGaugeOn_axialMinimiser G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+  isAxialGaugeOn_axialMinimiser (hset.two_mul_L_le hLMc)
     D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit
     (hset.nonneg.trans hε₁) (hset.isRegularData.mono hε₁)
 
