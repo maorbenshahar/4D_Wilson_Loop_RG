@@ -27,12 +27,16 @@ file defines the coordinates and proves parts (i) and (ii) of the theorem; the J
 * `CoreLean.WilsonLoop.coarseAverage`: the averages on `𝖼'` of a gauge field.
 * `CoreLean.WilsonLoop.IsReferenceFamily`: the hypotheses of `thm:fluctuation-coordinates` on the
   family `W ↦ V^ref_W`; `IsReferenceFamily.glue_restrict` builds one from a family read on `𝖻'`
-  and completed by the fixed field.
+  and completed by the fixed field, `IsCoordinateSetting.isReferenceFamily_singleton` from one
+  reference field.
 
 ## Main statements
 
 * `thm:fluctuation-coordinates`: (i) `coarseAverage_glue_fluctCoord`, (ii) `injOn_fluctCoord`,
   `exists_fluctCoord_eq`.
+* `IsCoordinateSetting.self`, `isCoordinateSetting_self_iff`: the reference field is a setting of
+  the coordinates with itself as the fixed field; for a gauge field this is the hypothesis of
+  `lem:unit-average-bond` at every `c ∈ 𝖼'`.
 * The steps of the proof of (i), (ii):
   `IsCoordinateSetting.norm_unitProj_le_unitFixedRadius_div_two`,
   `IsCoordinateSetting.norm_linearisedForm_le` (`‖C_W B̃‖_∞ ≤ a_7/2`, `‖B'_W(B̃)‖_∞ ≤ a_7`),
@@ -43,7 +47,8 @@ file defines the coordinates and proves parts (i) and (ii) of the theorem; the J
   `e^{iX} V^ref`, completed by the fixed field, are those of `V^ref` iff `F(X) = 0`); in a real
   setting (`IsRealCoordinateSetting`), `IsRealCoordinateSetting.linearisedForm_apply_mem_lie`,
   `IsRealCoordinateSetting.lieForm_linearisedField` (`B'_W(B̃)` has values in `𝔤`),
-  `IsRealCoordinateSetting.norm_lieForm_linearisedField_le` and
+  `IsRealCoordinateSetting.norm_lieForm_linearisedField_le` (and, at a gauge field,
+  `IsCoordinateSetting.norm_lieForm_linearisedField_le`) and
   `IsRealCoordinateSetting.add_unitH_unitC_apply_mem_lie` (the inverse of the linearising
   transformation is real).
 
@@ -206,6 +211,25 @@ section RealSetting
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)]
   {S : CoordinateSets L m} {F V : Config N (L * m)} (hr : G.IsLogRadius r) (hL : Odd L)
+
+/-- **The reference field is a setting of the coordinates with itself as the fixed field** (Core,
+`def:coordinate-setting`(ii), (iii)): `V^ref` equals the fixed field on `𝖿'`, so that its values
+there lie in `G`.  The statements about the coordinates `Ψ(W, B̃)` at one reference field that do
+not glue with the fixed field read it only through this setting. -/
+theorem IsCoordinateSetting.self (hS : IsCoordinateSetting G r S F V) :
+    IsCoordinateSetting G r S V V where
+  fixed_mem b hb := hS.eq_fixed b hb ▸ hS.fixed_mem b hb
+  eq_fixed _ _ := rfl
+  near := hS.near
+
+/-- **A gauge field is a setting of the coordinates with itself as the fixed field iff it
+satisfies the hypothesis of `lem:unit-average-bond` at every `c ∈ 𝖼'`** (Core,
+`def:coordinate-setting`(iii)): its values lie in `G` everywhere. -/
+theorem isCoordinateSetting_self_iff {V : GField G (L * m)} :
+    IsCoordinateSetting G r S V.toConfig V.toConfig ↔
+      ∀ c ∈ S.coarse, ∃ (u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N (L * m)),
+        IsNearTrivialWith L G V.toConfig c (unitNearRadius r L) u A :=
+  ⟨IsCoordinateSetting.near, fun h ↦ ⟨fun b _ ↦ (V b.1 b.2).2, fun _ _ ↦ rfl, h⟩⟩
 
 section Setting
 
@@ -409,6 +433,16 @@ theorem IsReferenceFamily.mono (h : IsReferenceFamily hr S F 𝒲 Vref)
   ⟨h𝒲', h.continuousOn.mono hsub, fun W hW ↦ h.isCoordinateSetting W (hsub hW),
     fun W hW ↦ h.coarseAverage_eq W (hsub hW)⟩
 
+variable (hr) in
+/-- **A single reference field is a reference family on the point of its averages**: a gauge
+field `V` which forms a setting of the coordinates with the fixed field is the constant family on
+`{M(V)}`.  This is how the statements about a family `W ↦ V^ref_W` (`IsReferenceFamily`) apply to
+one reference field. -/
+theorem IsCoordinateSetting.isReferenceFamily_singleton {V : GField G (L * m)}
+    (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
+    IsReferenceFamily hr S F {coarseAverage hr S V} fun _ ↦ V :=
+  ⟨measurableSet_singleton _, continuousOn_const, fun _ _ ↦ hS, fun _ hW ↦ hW.symm ▸ rfl⟩
+
 /-- **A family completed by the fixed field off `𝖻'` is a reference family** (Core,
 `thm:fluctuation-coordinates`: `V^ref_W` is a gauge field on `𝖻' ∪ 𝖿'`): if `𝒲` is a Borel set,
 the values of `Vref W` on `𝖻'` depend continuously on `W ∈ 𝒲`, and `Vref W` forms a setting of the
@@ -473,6 +507,19 @@ theorem IsCoordinateSetting.blockAverage_glue_eq_iff {V : GField G (L * m)}
     unitAvgLog_apply_eq_zero_iff ((norm_blockAverage_mul_inv_sub_one_le hr hL hm h
       ((blockNorm_le_norm c _).trans_lt hX)).trans_lt (by norm_num))]
 
+omit [CompactSpace G.carrier] in
+/-- **`‖B'_V(B̃)‖_∞ ≤ a_7`** (Core, the proof of `thm:fluctuation-coordinates`, "the number
+`a_8`"), at a reference field `V` which is a gauge field forming a setting of the coordinates, for
+`‖B̃‖_∞ ≤ a_8`. -/
+theorem IsCoordinateSetting.norm_lieForm_linearisedField_le (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) {V : GField G (L * m)} (hS : IsCoordinateSetting G r S F.toConfig V.toConfig)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
+    {B : S.starBonds → LieSpace hG} (hB : ‖lieForm hG S.starBonds B‖ ≤ a₈) :
+    ‖lieForm hG S.fine (linearisedField hG r L S V.toConfig B)‖ ≤ unitFixedRadius r L :=
+  have hR := IsRealCoordinateSetting.of_gField hS
+  hR.norm_lieForm_linearisedField_le hr hL hm
+    (hR.norm_unitProj_le_unitFixedRadius_div_two hr hL hm ha₈' hB)
+
 /-- **`‖B'_W(B̃)‖_∞ ≤ a_7`** (Core, the proof of `thm:fluctuation-coordinates`, "the number
 `a_8`"), for `W ∈ 𝒲` and `‖B̃‖_∞ ≤ a_8`. -/
 theorem IsReferenceFamily.norm_lieForm_linearisedField_le (hL : Odd L) (hm : 2 ≤ m)
@@ -481,9 +528,7 @@ theorem IsReferenceFamily.norm_lieForm_linearisedField_le (hL : Odd L) (hm : 2 �
     {W : S.coarse → G.carrier} (hW : W ∈ 𝒲) {B : S.starBonds → LieSpace hG}
     (hB : ‖lieForm hG S.starBonds B‖ ≤ a₈) :
     ‖lieForm hG S.fine (linearisedField hG r L S (Vref W).toConfig B)‖ ≤ unitFixedRadius r L :=
-  have hS := IsRealCoordinateSetting.of_gField (hV.isCoordinateSetting W hW)
-  hS.norm_lieForm_linearisedField_le hr hL hm
-    (hS.norm_unitProj_le_unitFixedRadius_div_two hr hL hm ha₈' hB)
+  (hV.isCoordinateSetting W hW).norm_lieForm_linearisedField_le hr hL hm ha₈' hB
 
 /-- **`a_8 < log 2`**: under the first condition of `eq:coordinates-constant`, the functions `B̃`
 with `‖B̃‖_∞ ≤ a_8` have values in the ball `‖X‖ < log 2` of `lem:haar-density`, since
