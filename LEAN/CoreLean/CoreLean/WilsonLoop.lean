@@ -191,6 +191,7 @@ import CoreLean.WilsonLoop.Core.RDecomposition
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.ROperation
 import CoreLean.WilsonLoop.Core.ROperationDensity
+import CoreLean.WilsonLoop.Core.ROperationLift
 import CoreLean.WilsonLoop.Core.ROperationOrder
 import CoreLean.WilsonLoop.Core.RealNearTrivial
 import CoreLean.WilsonLoop.Core.RealUnitAverage
