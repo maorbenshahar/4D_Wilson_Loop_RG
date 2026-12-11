@@ -31,8 +31,8 @@ with marked factors of `lem:marked-expansion`, this applies to the data without 
   `isVacuumBounded_vacuumActivity` (the rate `11/10 κ`, (i)) and
   `isVacuumBounded_vacuumActivity_sharp` (the rate `5/4 κ`, (iv)): **the activities
   `𝖧_∅` satisfy `eq:vacuum-activity-bound`** when `2¹¹ ε_H ≤ e^{-5κ}`.
-* `IsMarkedPolymerSetting.vacuumIntegral_ne_zero_of_activitySum`,
-  `IsMarkedPolymerSetting.inv_vacuumIntegral_smul_integral_eq_sum_of_activitySum`:
+* `IsFluctuationIdentitySetting.vacuumIntegral_ne_zero_of_activitySum`,
+  `IsFluctuationIdentitySetting.inv_vacuumIntegral_smul_integral_eq_sum_of_activitySum`:
   **`lem:marked-expansion` applies**: `𝖨_∅ ≠ 0` and `eq:marked-expansion`.
 
 ## Implementation notes
@@ -210,7 +210,7 @@ end IsActivityTermConstants
 
 /-! ### `lem:marked-expansion` applies -/
 
-namespace IsMarkedPolymerSetting
+namespace IsFluctuationIdentitySetting
 
 variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
@@ -226,13 +226,13 @@ variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteD
   {Γ : QuadraticForm ℝ (T → F)} {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)} {Λ : Finset G.Idx}
 
 /-- **`𝖨_∅ ≠ 0` in the setting of `lem:activity-sum`(i)** (Core, `cor:step-kp`:
-"`lem:marked-expansion` applies"): in the setting of `eq:marked-polymer-sum` and of
+"`lem:marked-expansion` applies"): in the setting of `lem:fluctuation-identity` and of
 `lem:activity-sum`, if `2¹¹ ε_H ≤ e^{-5κ}`, the fluctuation integral `𝖨_∅` of the data without
 marked factors does not vanish (`vacuumIntegral_ne_zero`): the activities `𝖧_∅` satisfy
 `eq:vacuum-activity-bound` (`IsActivityTermConstants.isVacuumBounded_vacuumActivity`) and
 `κ ≥ κ_vac`. -/
 theorem vacuumIntegral_ne_zero_of_activitySum
-    (h : IsMarkedPolymerSetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
     (hA : IsActivitySumSetting g G K κ κ₁)
     (hε : 2 ^ 11 * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
       (cutoffWeight cA M t) ≤ Real.exp (-5 * κ)) :
@@ -245,12 +245,12 @@ theorem vacuumIntegral_ne_zero_of_activitySum
 open scoped Classical in
 /-- **`eq:marked-expansion` in the setting of `lem:activity-sum`(i)** (Core, `cor:step-kp`:
 "`lem:marked-expansion` applies to the data with marked factors added"): in the setting of
-`eq:marked-polymer-sum` and of `lem:activity-sum`, for data with marked factors, if
+`lem:fluctuation-identity` and of `lem:activity-sum`, for data with marked factors, if
 `2¹¹ ε_H ≤ e^{-5κ}`, then `𝖨 / 𝖨_∅ = Σ_𝔐 Q(𝔐) Π_{M ∈ 𝔐} e^{-Ψ(M)} 𝖧(⋃ 𝔐)`
 (`inv_vacuumIntegral_smul_integral_eq_sum`), with `Ψ(M)` and `Q(𝔐)` formed from the clusters of
 the polymers which meet `Λ` with the activities `𝖧_∅` of the data without marked factors. -/
 theorem inv_vacuumIntegral_smul_integral_eq_sum_of_activitySum [CompleteSpace E'] [Nonempty 𝔊]
-    (h : IsMarkedPolymerSetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
     (hA : IsActivitySumSetting g G K κ κ₁)
     (hε : 2 ^ 11 * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
       (cutoffWeight cA M t) ≤ Real.exp (-5 * κ)) :
@@ -265,6 +265,6 @@ theorem inv_vacuumIntegral_smul_integral_eq_sum_of_activitySum [CompleteSpace E'
       h.isBackgroundActivityOperators hA hε h.param_mem
       fun _ ↦ Cubes.isConn_of_mem_polymersMeeting)
 
-end IsMarkedPolymerSetting
+end IsFluctuationIdentitySetting
 
 end CoreLean.WilsonLoop

@@ -35,6 +35,7 @@ size `CubeGrid.linSize` of the Core (`CubeGrid.linSize_eq_size`).
   `Ψ_≥(T)` converge absolutely, `|Ψ(M)| ≤ c #(M)` and `|Ψ_≥(T)| ≤ c #(M)` for `M ∈ T`.
 * `.xim_empty_ne_zero`, `.xim_div_xim_empty`, `.inv_xim_empty_smul_sum`: `Ξ(∅) ≠ 0`,
   `Ξ(𝔐) / Ξ(∅) = Q(𝔐) Π_M e^{-Ψ(M)}`, and the last step of the proof of `lem:marked-expansion`.
+* `PolymerGrid.qm_empty`: `Q(∅) = 1`.
 
 ## Implementation notes
 
@@ -271,5 +272,12 @@ theorem inv_xim_empty_smul_sum {V : Type*} [AddCommGroup V] [Module ℂ V]
 end IsVacuumBounded
 
 end CubeGrid
+
+/-- **`Q(∅) = 1`** (Core, `lem:marked-expansion`): the empty family has no subfamily `T` with
+`#T ≥ 2`, so the exponent of upstream's `CoreLean.PolymerGrid.Qm` is the empty sum. -/
+@[simp]
+theorem PolymerGrid.qm_empty {N : ℕ} (P : Finset (Finset (Fin 4 → ZMod N))) (H : P → ℂ) :
+    Qm P H ∅ = 1 := by
+  simp [Qm, filter_singleton]
 
 end CoreLean.WilsonLoop

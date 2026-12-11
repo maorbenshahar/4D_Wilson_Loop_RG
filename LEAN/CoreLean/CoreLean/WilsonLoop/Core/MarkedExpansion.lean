@@ -15,8 +15,8 @@ the sum over the families `𝔐` of pairwise compatible marked polymers whose se
 partition of the marks.
 
 The proof is the Core's.  The polymer representation `𝖨 = Σ_𝔐 Ξ(𝔐) 𝖧(⋃ 𝔐)` and `𝖨_∅ = Ξ(∅)`
-(`IsMarkedPolymerSetting.integral_eq_sum_xim_smul`,
-`IsMarkedPolymerSetting.vacuumIntegral_eq_xim_empty`) are combined with the ratio
+(`IsFluctuationIdentitySetting.integral_eq_sum_xim_smul`,
+`IsFluctuationIdentitySetting.vacuumIntegral_eq_xim_empty`) are combined with the ratio
 `Ξ(𝔐) / Ξ(∅) = Q(𝔐) Π_M e^{-Ψ(M)}`, which upstream proves for the grid of cubes with its linear
 size `CoreLean.size` (`CoreLean.PolymerGrid.marked_ratio`, `CoreLean.PolymerGrid.marked_expansion`,
 from `lem:fluctuation-kp`); on the polymers, which are connected, that size is the linear size
@@ -24,13 +24,15 @@ from `lem:fluctuation-kp`); on the polymers, which are connected, that size is t
 
 ## Main statements
 
-All in the setting of `eq:marked-polymer-sum` (`IsMarkedPolymerSetting`):
+All in the setting of `lem:fluctuation-identity` (`IsFluctuationIdentitySetting`):
 
-* `IsMarkedPolymerSetting.vacuumIntegral_ne_zero`: `𝖨_∅ ≠ 0`.
-* `IsMarkedPolymerSetting.inv_vacuumIntegral_smul_integral_eq_sum`: **`eq:marked-expansion`**.
-* `IsMarkedPolymerSetting.inv_vacuumIntegral_smul_integral_eq_sum_prod`: the same with the Core's
-  product `Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, for marked factors with values in a commutative algebra, with
-  or without marks.
+* `IsFluctuationIdentitySetting.vacuumIntegral_ne_zero`: `𝖨_∅ ≠ 0`.
+* `IsFluctuationIdentitySetting.inv_vacuumIntegral_smul_integral_eq_sum`: **`eq:marked-expansion`**;
+  `IsFluctuationIdentitySetting.inv_vacuumIntegral_smul_integral_of_isEmpty`: without marks,
+  `𝖨 / 𝖨_∅ = m()`.
+* `IsFluctuationIdentitySetting.inv_vacuumIntegral_smul_integral_eq_sum_prod`: the same with the
+  Core's product `Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, for marked factors with values in a commutative algebra,
+  with or without marks.
 
 The vacuum bound (`CubeGrid.IsVacuumBounded`), the absolute convergence of `Ψ(M)` and `Ψ_≥(T)`
 over the individual clusters, their bounds `c #(M)` and the ratio `Ξ(𝔐) / Ξ(∅)` are in
@@ -79,7 +81,7 @@ open _root_.CoreLean.PolymerGrid
 
 /-! ### `eq:marked-expansion` -/
 
-namespace IsMarkedPolymerSetting
+namespace IsFluctuationIdentitySetting
 
 variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
@@ -95,12 +97,12 @@ variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteD
   {Γ : QuadraticForm ℝ (T → F)} {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)} {Λ : Finset G.Idx}
 
 omit [CompleteSpace E'] in
-/-- **`𝖨_∅ ≠ 0`** (Core, `lem:marked-expansion`): in the setting of `eq:marked-polymer-sum`
-(`IsMarkedPolymerSetting`), if the activities `𝖧_∅` of the data without marks on the polymers
+/-- **`𝖨_∅ ≠ 0`** (Core, `lem:marked-expansion`): in the setting of `lem:fluctuation-identity`
+(`IsFluctuationIdentitySetting`), if the activities `𝖧_∅` of the data without marks on the polymers
 which meet `Λ` satisfy `eq:vacuum-activity-bound` with a rate `κ' ≥ κ_vac`, the fluctuation
 integral `𝖨_∅` of the data without marked factors does not vanish. -/
 theorem vacuumIntegral_ne_zero
-    (h : IsMarkedPolymerSetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
     (hκv : kappaVac ≤ κv)
     (hH : G.IsVacuumBounded κv
       fun Z : Cubes.polymersMeeting Λ ↦ D.vacuumActivity g G K c O l 0 Z) :
@@ -110,8 +112,8 @@ theorem vacuumIntegral_ne_zero
 
 open scoped Classical in
 /-- **`eq:marked-expansion`** (Core, `lem:marked-expansion`): in the setting of
-`eq:marked-polymer-sum`, for data with marked factors, if the activities `𝖧_∅` of the data without
-marks on the polymers which meet `Λ` satisfy `eq:vacuum-activity-bound` with a rate
+`lem:fluctuation-identity`, for data with marked factors, if the activities `𝖧_∅` of the data
+without marks on the polymers which meet `Λ` satisfy `eq:vacuum-activity-bound` with a rate
 `κ' ≥ κ_vac`, then
 `𝖨 / 𝖨_∅ = Σ_𝔐 Q(𝔐) Π_{M ∈ 𝔐} e^{-Ψ(M)} 𝖧(⋃ 𝔐)`,
 the sum over the families `𝔐` of pairwise compatible marked polymers whose sets `𝔊(M)` form a
@@ -130,7 +132,7 @@ with all marks, in the place of the Core's `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`,
 place of `⊗` it is `IsActivityTermConstants.activity_sup_eq_comp_marksIn`.  The marks are
 nonempty, as in `integral_eq_sum_markedPairs`: without them `𝖧(⋃ ∅) = 0`. -/
 theorem inv_vacuumIntegral_smul_integral_eq_sum [Nonempty 𝔊]
-    (h : IsMarkedPolymerSetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
     (hκv : kappaVac ≤ κv)
     (hH : G.IsVacuumBounded κv
       fun Z : Cubes.polymersMeeting Λ ↦ D.vacuumActivity g G K c O l 0 Z) :
@@ -143,11 +145,25 @@ theorem inv_vacuumIntegral_smul_integral_eq_sum [Nonempty 𝔊]
   rw [h.vacuumIntegral_eq_xim_empty, h.integral_eq_sum_xim_smul]
   exact hH.inv_xim_empty_smul_sum (fun _ ↦ Cubes.isConn_of_mem_polymersMeeting) hκv _ _
 
-end IsMarkedPolymerSetting
+/-- **`𝖨 / 𝖨_∅ = m()` without marks** (Core, `lem:marked-expansion` for `𝔊 = ∅`, where the only
+family is `𝔐 = ∅`, with `Q(∅) = 1` and the empty tensor product `1`): in the setting of
+`lem:fluctuation-identity` with the hypotheses of `vacuumIntegral_ne_zero`, for data without marks
+and any product `m` of the empty family of marked factors, `𝖨_∅⁻¹ 𝖨` is the constant `m()`
+(`FluctuationData.integral_eq_vacuumIntegral_smul`). -/
+theorem inv_vacuumIntegral_smul_integral_of_isEmpty [IsEmpty 𝔊]
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (hκv : kappaVac ≤ κv)
+    (hH : G.IsVacuumBounded κv
+      fun Z : Cubes.polymersMeeting Λ ↦ D.vacuumActivity g G K c O l 0 Z) :
+    (D.vacuumIntegral Γ l)⁻¹ • D.integral m Γ l = m isEmptyElim := by
+  rw [D.integral_eq_vacuumIntegral_smul, smul_smul,
+    inv_mul_cancel₀ (h.vacuumIntegral_ne_zero hκv hH), one_smul]
+
+end IsFluctuationIdentitySetting
 
 /-! ### `eq:marked-expansion` with the product over the marked polymers -/
 
-namespace IsMarkedPolymerSetting
+namespace IsFluctuationIdentitySetting
 
 variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
@@ -168,12 +184,12 @@ commutative `ℂ`-algebra `𝔸` and their product `m = Π_G`, under the hypothe
 `inv_vacuumIntegral_smul_integral_eq_sum`,
 `𝖨 / 𝖨_∅ = Σ_𝔐 (Q(𝔐) Π_{M ∈ 𝔐} e^{-Ψ(M)}) • Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, the Core's
 `Σ_𝔐 Q(𝔐) ⊗_{M ∈ 𝔐} e^{-Ψ(M)} 𝖧_{𝔊(M)}(M)` with the tensor product the product of `𝔸`
-(`IsActivityTermConstants.activity_sup_eq_prod_of_isMarkedFamily`).  Without marks, `𝔐 = ∅` is
-the only family, its term is `1`, and `𝖨 = 𝖨_∅ • 1`
-(`FluctuationData.integral_eq_vacuumIntegral_smul`). -/
+(`activity_sup_eq_prod_of_isMarkedFamily`).  Without marks, `𝔐 = ∅` is the only family, its term
+is `Q(∅) = 1` (`PolymerGrid.qm_empty`), and `𝖨 / 𝖨_∅ = 1`
+(`inv_vacuumIntegral_smul_integral_of_isEmpty`). -/
 theorem inv_vacuumIntegral_smul_integral_eq_sum_prod
-    (h : IsMarkedPolymerSetting c γf CB cA CA K D (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) ν
-      𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D
+      (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
     (hκv : kappaVac ≤ κv)
     (hH : G.IsVacuumBounded κv
       fun Z : Cubes.polymersMeeting Λ ↦ D.vacuumActivity g G K c O l 0 Z) :
@@ -187,17 +203,13 @@ theorem inv_vacuumIntegral_smul_integral_eq_sum_prod
               (ContinuousMultilinearMap.mkPiAlgebra ℂ (Cubes.marksIn (K.markedCover g G) M) 𝔸)
               c O l 0) M := by
   cases isEmpty_or_nonempty 𝔊
-  · have h𝔐 : ({𝔐 | Cubes.IsMarkedFamily (K.markedCover g G) 𝔐} : Finset _) = {∅} := by
-      ext; simp [Cubes.isMarkedFamily_iff_eq_empty]
-    rw [D.integral_eq_vacuumIntegral_smul, smul_smul,
-      inv_mul_cancel₀ (h.vacuumIntegral_ne_zero hκv hH), one_smul, h𝔐]
-    simp [Qm, filter_singleton]
+  · rw [h.inv_vacuumIntegral_smul_integral_of_isEmpty hκv hH, Cubes.sum_isMarkedFamily_of_isEmpty,
+      PolymerGrid.qm_empty]
+    simp
   rw [h.inv_vacuumIntegral_smul_integral_eq_sum hκv hH]
-  refine sum_congr rfl fun 𝔐 h𝔐 ↦ ?_
-  rw [h.isActivityTermConstants.activity_sup_eq_prod_of_isMarkedFamily h.γf_pos h.side_dvd
-    h.toIsActivitySetting h.isProper h.isConnected h.isBackgroundActivityOperators h.isClassLocal
-    h.param_mem (mem_filter.1 h𝔐).2]
+  exact sum_congr rfl fun 𝔐 h𝔐 ↦ by
+    rw [h.activity_sup_eq_prod_of_isMarkedFamily (mem_filter.1 h𝔐).2]
 
-end IsMarkedPolymerSetting
+end IsFluctuationIdentitySetting
 
 end CoreLean.WilsonLoop

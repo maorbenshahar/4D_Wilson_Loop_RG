@@ -35,11 +35,11 @@ the tensor products.  The product in a commutative algebra `𝔸` is the case `J
   `activity_eq_prod_linkedClasses`: the same for a product `m = Π_k f_k` with values in a complete
   normed commutative `ℂ`-algebra `𝔸`; `activity_sup_eq_prod_mkPiAlgebra` for marked factors with
   values in `𝔸` and their product.
-* `IsActivityTermConstants.integral_eq_sum_markedPairs_prod`: **`eq:marked-polymer-sum`** with the
-  Core's product `Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` over the marked polymers, for marked factors with
-  values in `𝔸`.
-* `IsActivityTermConstants.integral_eq_sum_xim_smul_prod`: the proof of `lem:marked-expansion`,
-  `𝖨 = Σ_𝔐 Ξ(𝔐) Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.
+* `IsFluctuationIdentitySetting.integral_eq_sum_markedPairs_prod`: **`eq:marked-polymer-sum`**
+  with the Core's product `Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` over the marked polymers, for marked factors
+  with values in `𝔸`, with or without marks.
+* `IsFluctuationIdentitySetting.integral_eq_sum_xim_smul_prod`: the proof of
+  `lem:marked-expansion`, `𝖨 = Σ_𝔐 Ξ(𝔐) Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.
 
 ## Implementation notes
 
@@ -530,7 +530,7 @@ end IsActivityTermConstants
 
 /-! ### `eq:marked-polymer-sum` with the product over the marked polymers -/
 
-namespace IsActivityTermConstants
+namespace IsFluctuationIdentitySetting
 
 variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
@@ -542,65 +542,75 @@ variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteD
   {D : FluctuationData T F P ι 𝔊 fun _ ↦ 𝔸} {ν : Seminorm ℝ F} {𝓛 : Set P}
   {κ E₀ εV t κ₁ δI M Xsup : ℝ} {O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W}
   {l : P} {Γ : QuadraticForm ℝ (T → F)} {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)}
+  {Λ : Finset G.Idx}
 
-open scoped Classical in
-/-- **`eq:marked-polymer-sum` with the Core's product over the marked polymers** (Core,
-`lem:fluctuation-identity`(iv)): for marked factors with values in a finite-dimensional complete
-normed commutative `ℂ`-algebra `𝔸` and their product `m = Π_G`, the fluctuation integral at the
-background is the sum over the pairs `(𝔐, 𝒵)` of `integral_eq_sum_markedPairs` of
-`(Π_{Z ∈ 𝒵} 𝖧_∅(Z)) • Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, with `𝖧_{𝔊(M)}` the activities of the data with the
-marked factors of `𝔊(M)` and their product (`activity_sup_eq_prod_of_isMarkedFamily`), under the
-hypotheses of `integral_eq_sum_markedPairs`. -/
-theorem integral_eq_sum_markedPairs_prod [Nonempty 𝔊]
-    (hc : IsActivityTermConstants.{0} c γf CB cA CA) (hγ : 0 < γf)
-    (hS : IsActivitySetting K D (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) ν 𝓛 κ E₀ εV t κ₁ δI M
-      Xsup cA CA)
-    (hg : g.side ∣ G.side) (hK : K.IsProper) (hKc : K.IsConnected)
-    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
-    (hΓ : Γ.PosDef) {Λ : Finset G.Idx}
-    (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
-    (hB : ∀ b, ¬Disjoint (CubeGrid.cover g G (K.endCubes b)) Λ) :
-    D.integral (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) Γ l =
-      ∑ 𝔐 with Cubes.IsMarkedFamily (K.markedCover g G) 𝔐,
-        ∑ 𝒵 ∈ (Cubes.polymersMeeting Λ).powerset with Cubes.IsCompatibleFamily 𝔐 𝒵,
-          (∏ Z ∈ 𝒵, activity g G (D.vacuumParamTerm K c O l 0) Z) •
-            ∏ M ∈ 𝔐, activity g G
-              (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
-                (ContinuousMultilinearMap.mkPiAlgebra ℂ (Cubes.marksIn (K.markedCover g G) M) 𝔸)
-                c O l 0) M := by
-  rw [hc.integral_eq_sum_markedPairs hγ hS hg hK hKc hO hl hΓ hY hB]
-  refine sum_congr rfl fun 𝔐 h𝔐 ↦ sum_congr rfl fun 𝒵 _ ↦ ?_
-  rw [hc.activity_sup_eq_prod_of_isMarkedFamily hγ hg hS hK hKc hO.isBackgroundActivityOperators
-    hO.isClassLocal hl (mem_filter.1 h𝔐).2]
+/-- **`𝖧(⋃ 𝔐) = Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` in the setting of `lem:fluctuation-identity`**:
+`IsActivityTermConstants.activity_sup_eq_prod_of_isMarkedFamily` with the hypotheses of the
+setting. -/
+theorem activity_sup_eq_prod_of_isMarkedFamily [Nonempty 𝔊]
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D
+      (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    {𝔐 : Finset (Finset G.Idx)} (h𝔐 : Cubes.IsMarkedFamily (K.markedCover g G) 𝔐) :
+    activity g G (D.paramTerm K (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) c O l 0) (𝔐.sup id) =
+      ∏ M ∈ 𝔐, activity g G
+        (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
+          (ContinuousMultilinearMap.mkPiAlgebra ℂ (Cubes.marksIn (K.markedCover g G) M) 𝔸)
+          c O l 0) M :=
+  h.isActivityTermConstants.activity_sup_eq_prod_of_isMarkedFamily h.γf_pos h.side_dvd
+    h.toIsActivitySetting h.isProper h.isConnected h.isBackgroundActivityOperators h.isClassLocal
+    h.param_mem h𝔐
 
 open scoped Classical in
 /-- **`𝖨 = Σ_𝔐 Ξ(𝔐) Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`** (Core, the proof of `lem:marked-expansion`), with
 upstream's `Ξ(𝔐)` (`CoreLean.PolymerGrid.Xim`) and the Core's `c(𝔐) = ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, here
 the product in `𝔸`, for marked factors with values in a finite-dimensional complete normed
-commutative `ℂ`-algebra `𝔸` and their product `m = Π_G`, under the hypotheses of
-`integral_eq_sum_markedPairs`. -/
-theorem integral_eq_sum_xim_smul_prod [Nonempty 𝔊]
-    (hc : IsActivityTermConstants.{0} c γf CB cA CA) (hγ : 0 < γf)
-    (hS : IsActivitySetting K D (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) ν 𝓛 κ E₀ εV t κ₁ δI M
-      Xsup cA CA)
-    (hg : g.side ∣ G.side) (hK : K.IsProper) (hKc : K.IsConnected)
-    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
-    (hΓ : Γ.PosDef) {Λ : Finset G.Idx}
-    (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
-    (hB : ∀ b, ¬Disjoint (CubeGrid.cover g G (K.endCubes b)) Λ) :
+commutative `ℂ`-algebra `𝔸` and their product `m = Π_G`, in the setting of
+`lem:fluctuation-identity`.  Without marks, `𝔐 = ∅` is the only family and the statement is
+`𝖨 = Ξ(∅) • 1` (`integral_eq_xim_empty_smul`). -/
+theorem integral_eq_sum_xim_smul_prod
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D
+      (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ) :
     D.integral (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) Γ l =
       ∑ 𝔐 with Cubes.IsMarkedFamily (K.markedCover g G) 𝔐,
         CoreLean.PolymerGrid.Xim (Cubes.polymersMeeting Λ)
-            (fun Z ↦ activity g G (D.vacuumParamTerm K c O l 0) Z) 𝔐 •
+            (fun Z ↦ D.vacuumActivity g G K c O l 0 Z) 𝔐 •
           ∏ M ∈ 𝔐, activity g G
             (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
               (ContinuousMultilinearMap.mkPiAlgebra ℂ (Cubes.marksIn (K.markedCover g G) M) 𝔸)
               c O l 0) M := by
-  rw [hc.integral_eq_sum_xim_smul hγ hS hg hK hKc hO hl hΓ hY hB]
-  refine sum_congr rfl fun 𝔐 h𝔐 ↦ ?_
-  rw [hc.activity_sup_eq_prod_of_isMarkedFamily hγ hg hS hK hKc hO.isBackgroundActivityOperators
-    hO.isClassLocal hl (mem_filter.1 h𝔐).2]
+  cases isEmpty_or_nonempty 𝔊
+  · rw [h.integral_eq_xim_empty_smul, Cubes.sum_isMarkedFamily_of_isEmpty, prod_empty]
+    simp
+  rw [h.integral_eq_sum_xim_smul]
+  exact sum_congr rfl fun 𝔐 h𝔐 ↦ by
+    rw [h.activity_sup_eq_prod_of_isMarkedFamily (mem_filter.1 h𝔐).2]
 
-end IsActivityTermConstants
+open scoped Classical in
+/-- **`eq:marked-polymer-sum` with the Core's product over the marked polymers** (Core,
+`lem:fluctuation-identity`(iv)): for marked factors with values in a finite-dimensional complete
+normed commutative `ℂ`-algebra `𝔸` and their product `m = Π_G`, in the setting of
+`lem:fluctuation-identity`, the fluctuation integral at the background is the sum over the pairs
+`(𝔐, 𝒵)` of `integral_eq_sum_markedPairs` of `(Π_{Z ∈ 𝒵} 𝖧_∅(Z)) • Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, with
+`𝖧_{𝔊(M)}` the activities of the data with the marked factors of `𝔊(M)` and their product
+(`activity_sup_eq_prod_of_isMarkedFamily`).  Without marks, `𝔐 = ∅` is the only family and the
+statement is `eq:fluctuation-polymers` times `1`, as in the Core ("for `𝔊 = ∅` this is
+`eq:fluctuation-polymers`"). -/
+theorem integral_eq_sum_markedPairs_prod
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D
+      (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ) :
+    D.integral (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) Γ l =
+      ∑ 𝔐 with Cubes.IsMarkedFamily (K.markedCover g G) 𝔐,
+        ∑ 𝒵 ∈ (Cubes.polymersMeeting Λ).powerset with Cubes.IsCompatibleFamily 𝔐 𝒵,
+          (∏ Z ∈ 𝒵, D.vacuumActivity g G K c O l 0 Z) •
+            ∏ M ∈ 𝔐, activity g G
+              (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
+                (ContinuousMultilinearMap.mkPiAlgebra ℂ (Cubes.marksIn (K.markedCover g G) M) 𝔸)
+                c O l 0) M := by
+  rw [h.integral_eq_sum_xim_smul_prod]
+  refine sum_congr rfl fun 𝔐 _ ↦ ?_
+  rw [← sum_smul, Cubes.sum_isCompatibleFamily_eq_polymerSum _
+    fun _ ↦ Cubes.isConn_of_mem_polymersMeeting, Cubes.xim_eq_polymerSum_compatibleWith]
+
+end IsFluctuationIdentitySetting
 
 end CoreLean.WilsonLoop

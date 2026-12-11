@@ -135,6 +135,14 @@ theorem isMarkedFamily_iff_eq_empty [IsEmpty 𝔊] : IsMarkedFamily D 𝔐 ↔ �
   · rintro rfl
     exact ⟨by simp, by simp, isEmptyElim⟩
 
+/-- **Without marks a sum over the families of marked polymers is its term at `∅`**
+(`isMarkedFamily_iff_eq_empty`). -/
+theorem sum_isMarkedFamily_of_isEmpty [NeZero m] [IsEmpty 𝔊] {M : Type*} [AddCommMonoid M]
+    [DecidablePred (IsMarkedFamily D)] (f : Finset (Finset (Fin 4 → ZMod m)) → M) :
+    ∑ 𝔐 with IsMarkedFamily D 𝔐, f 𝔐 = f ∅ := by
+  rw [show ({𝔐 | IsMarkedFamily D 𝔐} : Finset _) = {∅} by ext; simp [isMarkedFamily_iff_eq_empty],
+    sum_singleton]
+
 theorem mem_markedClasses :
     C ∈ markedClasses D Z ↔ C ∈ (linkedClasses D Z).parts ∧ (marksIn D C).Nonempty :=
   mem_filter
