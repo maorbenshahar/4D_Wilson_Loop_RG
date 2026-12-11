@@ -19,6 +19,7 @@ the pairs `{O, -O}` of such cosets (`AddChar.blochPair`).
 
 * `AddChar.ker ψ`: the kernel `{x | ψ x = 1}` of a character, as a subgroup.
 * `AddChar.blochPair ψ₀ ψ`: the pair `{O, -O}` of the cosets of `ψ` and `-ψ` modulo `ℤψ₀`.
+* `AddChar.nonzeroBlochPairs ψ₀`: the pairs `{O, -O}` of the cosets `O ≠ ℤψ₀`.
 
 ## Main statements
 
@@ -124,6 +125,24 @@ theorem blochPair_eq_of_mk_eq {ψ₀ ψ ψ' : AddChar G ℂ}
     (h : (ψ : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) = ψ') :
     ψ₀.blochPair ψ = ψ₀.blochPair ψ' :=
   blochPair_eq_blochPair_iff.2 (.inl h)
+
+section Nonzero
+
+variable [Fintype G] (ψ₀ : AddChar G ℂ)
+
+/-- **The pairs `{O, -O}` of the cosets `O ≠ ℤψ₀`** (Supplement `S-sec:symbols`: "the sets
+`𝒪 ∪ (-𝒪)` with `𝒪 ≠ ℤp` partition the `p' ∉ ℤp`"): the pairs `ψ₀.blochPair ψ` other than that
+of the coset `ℤψ₀` itself, which is its own opposite. -/
+noncomputable def nonzeroBlochPairs : Finset (Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :=
+  (Finset.univ.image ψ₀.blochPair).erase (ψ₀.blochPair 0)
+
+variable {ψ₀}
+
+theorem mem_nonzeroBlochPairs {j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)} :
+    j ∈ ψ₀.nonzeroBlochPairs ↔ j ≠ ψ₀.blochPair 0 ∧ ∃ ψ, ψ₀.blochPair ψ = j := by
+  simp [nonzeroBlochPairs]
+
+end Nonzero
 
 end BlochPair
 

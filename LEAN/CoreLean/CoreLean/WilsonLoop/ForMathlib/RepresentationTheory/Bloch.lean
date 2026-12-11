@@ -29,6 +29,7 @@ the Fourier modes.
 ## Main definitions
 
 * `Representation.translation k V G X`: `G` acting on `X → V` by `(g · f)(x) = f(g +ᵥ x)`.
+* `Representation.IsKerIntertwining ρ σ ψ₀ f`: `f` commutes with the translations `ker ψ₀`.
 * `Representation.blochProj ρ ψ₀ O`: the projection onto the coset `O ∈ Ĝ ⧸ ℤψ₀`.
 * `Representation.realBlochProj ρ ψ₀ j`: the projection onto the real fields with characters in
   `O ∪ (-O)`, for `j = {O, -O}`.
@@ -55,8 +56,9 @@ the Fourier modes.
   (`Representation.realBlochProj_eq_zero`), so that only the pairs `{O, -O}` enter the
   determinant.
 * The maps which commute with the translations `T_p` only (not with all of `G`) are stated with
-  `Representation.IsIntertwiningMap` for the restrictions `ρ ∘ (T_p ↪ G)`;
-  `Representation.isIntertwiningMap_comp_subtype_iff` unfolds this.
+  `Representation.IsKerIntertwining`, the abbreviation of `Representation.IsIntertwiningMap` for
+  the restrictions `ρ ∘ (T_p ↪ G)`; `Representation.isIntertwiningMap_comp_subtype_iff` and
+  `Representation.isKerIntertwining_iff_commute` unfold this.
 * The convention of `Representation.translation` is discussed in its docstring.
 -/
 
@@ -105,6 +107,31 @@ theorem mem_isotypic_translation_iff {V : Type*} [AddCommGroup V] [Module ℂ V]
 
 end Translation
 
+section KerIntertwining
+
+variable {k G V W : Type*} [CommSemiring k] [AddCommGroup G] [AddCommMonoid V] [Module k V]
+  [AddCommMonoid W] [Module k W]
+
+/-- `f` **commutes with the translations `T_p = ker ψ₀` which fix the character `ψ₀`**: it
+intertwines the restrictions of `ρ` and `σ` to `ker ψ₀` (Supplement `S-sec:symbols`, "Cosets":
+"every operator above is a translation-covariant function of the background and so commutes with
+`T_p`").  Intertwining maps compose (`Representation.IsIntertwiningMap.comp`), and the identity is
+one (`Representation.isIntertwiningMap_id`). -/
+abbrev IsKerIntertwining (ρ : Representation k (Multiplicative G) V)
+    (σ : Representation k (Multiplicative G) W) (ψ₀ : AddChar G ℂ) (f : V →ₗ[k] W) : Prop :=
+  IsIntertwiningMap (ρ.comp ψ₀.ker.subtype.toMultiplicative)
+    (σ.comp ψ₀.ker.subtype.toMultiplicative) f
+
+/-- An endomorphism commutes with the translations `T_p` exactly when it commutes with each
+`ρ y`, `y ∈ ker ψ₀`. -/
+theorem isKerIntertwining_iff_commute {ρ : Representation k (Multiplicative G) V}
+    {ψ₀ : AddChar G ℂ} {f : Module.End k V} :
+    ρ.IsKerIntertwining ρ ψ₀ f ↔ ∀ y ∈ ψ₀.ker, Commute f (ρ (Multiplicative.ofAdd y)) := by
+  rw [IsKerIntertwining, isIntertwiningMap_iff_commute]
+  exact ⟨fun h y hy ↦ h (Multiplicative.ofAdd ⟨y, hy⟩), fun h y ↦ h _ (Multiplicative.toAdd y).2⟩
+
+end KerIntertwining
+
 variable {G V W : Type*} [AddCommGroup G] [Fintype G] [AddCommGroup V] [AddCommGroup W]
 
 section Complex
@@ -151,8 +178,7 @@ variable {ρ} in
 /-- **A map which intertwines the translations `T_p` intertwines the Bloch projections**: it maps
 the Bloch block of each coset into the Bloch block of the same coset. -/
 theorem blochProj_intertwining {σ : Representation ℂ (Multiplicative G) W} {f : V →ₗ[ℂ] W}
-    (hf : IsIntertwiningMap (ρ.comp ψ₀.ker.subtype.toMultiplicative)
-      (σ.comp ψ₀.ker.subtype.toMultiplicative) f)
+    (hf : ρ.IsKerIntertwining σ ψ₀ f)
     (O : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) :
     f ∘ₗ ρ.blochProj ψ₀ O = σ.blochProj ψ₀ O ∘ₗ f := by
   classical
@@ -165,7 +191,7 @@ cosets.** -/
 theorem commute_blochProj {f : Module.End ℂ V}
     (hf : ∀ y ∈ ψ₀.ker, Commute f (ρ (Multiplicative.ofAdd y)))
     (O : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) : Commute f (ρ.blochProj ψ₀ O) :=
-  blochProj_intertwining ψ₀ (isIntertwiningMap_iff_commute.2 fun y ↦ hf _ y.2) O
+  blochProj_intertwining ψ₀ (isKerIntertwining_iff_commute.2 hf) O
 
 /-- **The determinant of an operator which commutes with the translations `T_p` is the product of
 the determinants of its Bloch blocks.** -/
@@ -215,9 +241,7 @@ variable {ρ} in
 /-- **A real map which intertwines the translations `T_p` intertwines the real Bloch
 projections**: it maps each real Bloch block `X_𝒪` into the block `Y_𝒪` of the same pair. -/
 theorem realBlochProj_intertwining [Module ℝ W] {σ : Representation ℝ (Multiplicative G) W}
-    {f : V →ₗ[ℝ] W}
-    (hf : IsIntertwiningMap (ρ.comp ψ₀.ker.subtype.toMultiplicative)
-      (σ.comp ψ₀.ker.subtype.toMultiplicative) f)
+    {f : V →ₗ[ℝ] W} (hf : ρ.IsKerIntertwining σ ψ₀ f)
     (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     f ∘ₗ ρ.realBlochProj ψ₀ j = σ.realBlochProj ψ₀ j ∘ₗ f := by
   classical
@@ -230,7 +254,7 @@ theorem commute_realBlochProj {f : Module.End ℝ V}
     (hf : ∀ y ∈ ψ₀.ker, Commute f (ρ (Multiplicative.ofAdd y)))
     (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     Commute f (ρ.realBlochProj ψ₀ j) :=
-  realBlochProj_intertwining ψ₀ (isIntertwiningMap_iff_commute.2 fun y ↦ hf _ y.2) j
+  realBlochProj_intertwining ψ₀ (isKerIntertwining_iff_commute.2 hf) j
 
 /-- The block of a set of cosets which is no pair `{O, -O}` does not contribute to the
 determinant. -/
