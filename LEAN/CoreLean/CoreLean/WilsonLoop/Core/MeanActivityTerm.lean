@@ -373,9 +373,7 @@ theorem activity_paramTerm_mean_real {E' : Type u} [NormedAddCommGroup E'] [Norm
   refine activity_paramTerm_mean g G hD hS.isMarkedOn m c O l μ 0
     (fun Z₀ ↦ CubeGrid.isOpen_activityPolydisc_compl Z₀ _)
     (fun Z₀ ↦ hS.unitBox_subset_activityPolydisc_compl Z₀ _) (fun Z₀ hZ₀ ↦ ?_) hQ Z
-  refine (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain
-    (F := fun l ↦ (D.shift μ).paramTerm K m c O l 0 Z₀)
-    (hc.differentiableOn_paramTerm hS hZ₀ (hO Z₀ hZ₀)) hl).congr
+  refine (hc.analyticOnNhd_paramTerm_activityPolydisc hS hZ₀ (hO Z₀ hZ₀) hl).congr
     (CubeGrid.isOpen_activityPolydisc_compl Z₀ _) fun s hs ↦ ?_
   exact (FluctuationData.paramTerm_mean_real m c O hD hS.isMarkedOn l μ Z₀ s (hQ Z₀ hZ₀ s hs)).symm
 

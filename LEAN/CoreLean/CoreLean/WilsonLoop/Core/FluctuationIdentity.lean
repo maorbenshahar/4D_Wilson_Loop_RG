@@ -1,7 +1,5 @@
-import CoreLean.WilsonLoop.Core.ActivityTerm
+import CoreLean.WilsonLoop.Core.ActivityAnalytic
 import CoreLean.WilsonLoop.Core.BackgroundConditioning
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
 /-!
 # The polymer representation of the fluctuation integral — `lem:fluctuation-identity`(i),(ii)
@@ -25,6 +23,7 @@ of `Z'₀ ∪ ⋃σ` contains one of `Z'₀` (`lem:fluctuation-identity`(ii)).
 * `IsActivityTermConstants.differentiableOn_paramTerm`: **`lem:fluctuation-identity`(i)**, first
   part: `f(Z₀; ·)` is holomorphic on the polydisc `|s(Δ)| < e^{κ₁+1}`, `Δ ∈ σ₀`, jointly in
   `(s, λ)`; `differentiableOn_paramTerm_of_mem` at a fixed `λ`;
+  `analyticOnNhd_paramTerm_activityPolydisc`, analytic on the polydisc at a fixed `λ`;
   `differentiableOn_paramTerm_of_disjoint` on the polydisc of any set `σ ⊆ σ₀` of parameters.
 * `FluctuationData.paramTerm_one_eq_integral`: **`lem:fluctuation-identity`(i)**, second part:
   `f(Z₀; (1, …, 1)) = ∫ 𝖥(Z₀; A) dμ_𝖢(A)`, from the conditioned integral at the background
@@ -208,6 +207,22 @@ theorem differentiableOn_paramTerm_of_mem (hc : IsActivityTermConstants.{u} c γ
       (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
   (hc.differentiableOn_paramTerm hS hZ₀ hO).curry_left_prod hl
 
+/-- **`lem:fluctuation-identity`(i)**, first part, analytic form: in the setting of
+`lem:activity-term`, with the bounds of the walk expansions on the polydisc of all the parameters
+outside the centre, `f(Z₀; ·)` is analytic on this polydisc, at every `λ ∈ 𝓛`, for every nonempty
+`Z₀` (`differentiableOn_paramTerm`, the parameters being finitely many).  On the boxes of the
+coefficients it is `analyticOnNhd_paramTerm`. -/
+theorem analyticOnNhd_paramTerm_activityPolydisc [CompleteSpace E']
+    (hc : IsActivityTermConstants.{u} c γf CB cA CA)
+    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hZ₀ : Z₀.Nonempty)
+    (hO : IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf (cA / M ^ 4)
+      CB)
+    (hl : l ∈ 𝓛) :
+    AnalyticOnNhd ℂ (D.paramTerm K m c O l 0 Z₀)
+      (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
+  CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain
+    (F := fun l ↦ D.paramTerm K m c O l 0 Z₀) (hc.differentiableOn_paramTerm hS hZ₀ hO) hl
+
 /-- **`lem:fluctuation-identity`(ii)** (Core): in the setting of `lem:activity-term`, with the
 bounds of the walk expansions on the polydisc of all the parameters outside the centre and
 operators through which `f(Z₀; ·)` does not read the parameters of a component without a cube of
@@ -221,10 +236,9 @@ theorem coeff_paramTerm_eq_zero [CompleteSpace E'] (hc : IsActivityTermConstants
     (h : ¬Cubes.ComponentsMeet (CubeGrid.activityCentre g G Z₀ ∪ σ)
       (CubeGrid.activityCentre g G Z₀)) :
     ParamExp.coeff σ (D.paramTerm K m c O l 0 Z₀) 0 = 0 := by
-  have hf := (hc.differentiableOn_paramTerm_of_mem hS hZ₀ hO hl).analyticOnNhd_of_finiteDimensional
-    (CubeGrid.isOpen_activityPolydisc_compl Z₀ _)
   exact coeff_paramIntegral_eq_zero hloc 0 Z₀ (D.resummedTerm K m l Z₀)
-    (hf.mono (hS.unitBox_subset_activityPolydisc_compl Z₀ σ)) h
+    ((hc.analyticOnNhd_paramTerm_activityPolydisc hS hZ₀ hO hl).mono
+      (hS.unitBox_subset_activityPolydisc_compl Z₀ σ)) h
 
 end IsActivityTermConstants
 

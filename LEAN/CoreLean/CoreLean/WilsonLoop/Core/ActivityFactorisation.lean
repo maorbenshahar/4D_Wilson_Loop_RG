@@ -1,4 +1,3 @@
-import CoreLean.WilsonLoop.Core.ActivityAnalytic
 import CoreLean.WilsonLoop.Core.ActivityMarks
 import CoreLean.WilsonLoop.Core.ActivityPairUnion
 import CoreLean.WilsonLoop.Core.ConditionedDirectSum
@@ -316,15 +315,16 @@ theorem isCondIntegrable_resummedTerm (hc : IsActivityTermConstants.{u} c γf CB
   exact hc.isCondIntegrable_pairTerm hS hB hZ₀ hσ hO hp
 
 /-- **`f(Z₀; ·)` is analytic on every box of parameters at `0`** (`lem:fluctuation-identity`(i)),
-in the setting of `lem:activity-term`. -/
+in the setting of `lem:activity-term`: the boxes lie in the polydisc of
+`analyticOnNhd_paramTerm_activityPolydisc`. -/
 theorem analyticOnNhd_paramTerm (hc : IsActivityTermConstants.{u} c γf CB cA CA)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hZ₀ : Z₀.Nonempty)
     (hO : IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf (cA / M ^ 4)
       CB)
     (hl : l ∈ 𝓛) (σ : Finset G.Idx) :
     AnalyticOnNhd ℂ (D.paramTerm K m c O l 0 Z₀) (ParamExp.unitBox σ 0) :=
-  hS.analyticOnNhd_of_differentiableOn_activityDomain
-    (F := fun l ↦ D.paramTerm K m c O l 0 Z₀) (hc.differentiableOn_paramTerm hS hZ₀ hO) hl σ
+  (hc.analyticOnNhd_paramTerm_activityPolydisc hS hZ₀ hO hl).mono
+    (hS.unitBox_subset_activityPolydisc_compl Z₀ σ)
 
 variable {𝔊₁ 𝔊₂ E₁ E₂ : Type u} [Fintype 𝔊₁] [Fintype 𝔊₂] {e : 𝔊₁ ⊕ 𝔊₂ ≃ 𝔊}
   [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [CompleteSpace E₁] [NormedAddCommGroup E₂]
