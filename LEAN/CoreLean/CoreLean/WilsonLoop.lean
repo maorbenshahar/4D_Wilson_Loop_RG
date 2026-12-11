@@ -145,6 +145,7 @@ import CoreLean.WilsonLoop.Core.LocalDeviationTest
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
+import CoreLean.WilsonLoop.Core.MarkedActivityGeometry
 import CoreLean.WilsonLoop.Core.MarkedExpansion
 import CoreLean.WilsonLoop.Core.MarkedFamilies
 import CoreLean.WilsonLoop.Core.MarkedPolymerSum
