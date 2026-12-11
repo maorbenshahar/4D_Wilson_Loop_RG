@@ -35,6 +35,9 @@ which vanish unless `C` meets `Λ`.  The bijection between the unions `Z` and th
 * `Cubes.xim_eq_polymerSum_compatibleWith`: upstream's `Ξ(𝔐)` (`CoreLean.PolymerGrid.Xim`) is the
   polymer sum on the polymers compatible with every member of `𝔐`.
 * `FluctuationData.integral_eq_vacuumIntegral_smul`: without marks, `𝖨 = 𝖨_∅ • 𝒳`.
+* `FluctuationData.integral_compContinuousMultilinearMap`,
+  `IsFluctuationIdentitySetting.integral_compContinuousMultilinearMap`: `𝖨` with `L ∘ m` is `L` of
+  `𝖨` with `m`, for a continuous linear map `L`.
 * `IsActivitySetting.restrictMarks_empty`, `IsFluctuationIdentitySetting.restrictMarks_empty`,
   `IsFluctuationIdentitySetting.comapMarks`: the settings for the data without marks and with fewer
   marks.
@@ -208,6 +211,36 @@ theorem integral_eq_vacuumIntegral_smul [IsEmpty 𝔊] [NormedAddCommGroup P] [N
     ContinuousMultilinearMap.constOfIsEmpty_apply, smul_eq_mul, mul_one]
   rw [← integral_smul_const]
   exact integral_congr_ae (.of_forall fun A ↦ congrArg _ (congrArg m (Subsingleton.elim _ _)))
+
+section ContinuousLinearMap
+
+variable {E' E'' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E'] [NormedAddCommGroup E'']
+  [NormedSpace ℂ E''] (D : FluctuationData T F P ι 𝔊 E)
+  (m : ContinuousMultilinearMap ℂ E E') (L : E' →L[ℂ] E'')
+
+omit [DecidableEq T] [Fintype 𝔊] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+  [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
+/-- **The integrand commutes with continuous linear maps of the product of the marked factors**
+(Core, `eq:data-integral`; the identification of the spaces of the factors in
+`lem:fluctuation-identity`(iii)): the integrand with `L ∘ m` is `L` of the integrand with `m`. -/
+theorem integrand_compContinuousMultilinearMap (l : P) (A : T → F) :
+    D.integrand (L.compContinuousMultilinearMap m) l A = L (D.integrand m l A) := by
+  simp only [integrand_apply, map_smul, ContinuousLinearMap.compContinuousMultilinearMap_coe,
+    Function.comp_apply]
+
+omit [DecidableEq T] [Fintype 𝔊] in
+/-- **The fluctuation integral commutes with continuous linear maps of the product of the marked
+factors** (Core, `eq:data-integral`; the identification of the spaces of the factors in
+`lem:fluctuation-identity`(iii)): `𝖨` with `L ∘ m` is `L` of `𝖨` with `m`, where the integrand
+with `m` is integrable (`IsData.integrable_integrand_gaussianOfForm`). -/
+theorem integral_compContinuousMultilinearMap [CompleteSpace E'] [CompleteSpace E'']
+    (Γ : QuadraticForm ℝ (T → F)) (l : P)
+    (h : MeasureTheory.Integrable (D.integrand m l) (gaussianOfForm Γ)) :
+    D.integral (L.compContinuousMultilinearMap m) Γ l = L (D.integral m Γ l) := by
+  simp only [integral_def, integrand_compContinuousMultilinearMap]
+  exact L.integral_comp_comm h
+
+end ContinuousLinearMap
 
 section Vacuum
 
@@ -416,6 +449,19 @@ theorem restrictMarks_empty
       (ContinuousMultilinearMap.constOfIsEmpty ℂ (fun x : (∅ : Set 𝔊) ↦ E x) (1 : ℂ)) ν 𝓛 κ E₀ εV
       t κ₁ δI M 1 O Γ Tr l Λ :=
   h.comapMarks Subtype.val h.toIsActivitySetting.restrictMarks_empty.norm_marked_le
+
+/-- **The fluctuation integral commutes with continuous linear maps of the product of the marked
+factors** in the setting of `lem:fluctuation-identity`: `𝖨` with `L ∘ m` is `L` of `𝖨` with `m`
+(`FluctuationData.integral_compContinuousMultilinearMap`, the integrand being integrable by the
+bounds of the data). -/
+theorem integral_compContinuousMultilinearMap [∀ G, FiniteDimensional ℂ (E G)]
+    [∀ G, BorelSpace (E G)] [CompleteSpace E']
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℂ E''] [CompleteSpace E'']
+    (L : E' →L[ℂ] E'') :
+    D.integral (L.compContinuousMultilinearMap m) Γ l = L (D.integral m Γ l) :=
+  D.integral_compContinuousMultilinearMap m L Γ l
+    (h.isData.integrable_integrand_gaussianOfForm m h.param_mem h.posDef)
 
 end IsFluctuationIdentitySetting
 
