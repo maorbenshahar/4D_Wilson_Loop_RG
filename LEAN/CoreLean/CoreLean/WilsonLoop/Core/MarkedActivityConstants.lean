@@ -7,7 +7,8 @@ import CoreLean.WilsonLoop.Core.ActivitySumConstants
 The numbers of `lem:marked-activity` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`): the
 constant `ε_M` of its statement and the number `ε^θ_M` of its part "With a mean", the weight `w(Y)`
 of a domain in its proof ("The sum"), the rate `κ/6 - 2⁹(1 + θ)` of that weight, and the last step
-of the proof, `W ≤ #(D') + d'`.
+of the proof, `2W ≤ ½ #(D') + 2d' + ½ m` against the factor `2^{-m}` of the `m` components of `M`
+which miss `D'`.
 
 ## Main definitions
 
@@ -23,7 +24,8 @@ of the proof, `W ≤ #(D') + d'`.
 * `kappaC_le_markedDomainRate`, `kappaC_le_markedDomainRate_sub`: the rate `κ/6 - 2⁹` of `w(Y)` is
   at least `κ_c = 2⁹(6 log 2 + 1)` for `κ ≥ 6κ₂`, and so is `κ/6 - 2⁹(1 + θ)` for `κ ≥ 10κ₂`,
   `θ ≤ 1`, so that `eq:domain-sum` applies.
-* `markedActivity_le_of_le_mul_exp`: the last step of the proof of `lem:marked-activity`.
+* `markedActivity_le_of_le_mul_exp`: the last step of the proof of `lem:marked-activity`, patched
+  for the components of `M` which miss `D'`.
 
 ## Implementation notes
 
@@ -35,10 +37,10 @@ of the proof, `W ≤ #(D') + d'`.
 * **Not `activitySumConstant`.**  `ε_M` has neither the factor `1 + 2¹²M⁴` nor the exponent `19κ`
   of `ε_H(w)`: the marked bound asks the terms for numbers `K_𝔠 ≤ K w^{#P}`, without the product
   `Π(𝐃)` of `lem:activity-sum`(ii).
-* **Upstream.**  The rates and the step `W ≤ #(D') + d'` are upstream's
-  `CoreLean.MarkedActivityArith.marked_rates` and `CoreLean.MarkedActivityArith.W_bound`.  Its
-  `marked_bound` has the exponent `11κ m_D` of an older version of the Core (now `15κ m_D`) and
-  is not used.
+* **Upstream.**  The rates are upstream's `CoreLean.MarkedActivityArith.marked_rates`.  Its
+  `W_bound` is the Core's step `W ≤ #(D') + d'`, which needs every component of `M` to meet `D'`;
+  the patched step does not use it.  Its `marked_bound` has the exponent `11κ m_D` of an older
+  version of the Core (now `15κ m_D`) and is not used.
 
 ## References
 
@@ -165,21 +167,44 @@ theorem kappaC_le_markedDomainRate_sub {κ θ : ℝ} (hκ : 10 * PolymerGrid.kap
 
 /-! ### The last step -/
 
-/-- **The last step of the proof of `lem:marked-activity`** (Core, "The sum"): with
-`W ≤ ε_M #(M)`, `#(M) ≤ 81 #(D') + 324 d'` (`lem:contracted-geometry`(v)) and `324 ε_M ≤ 1`, so
-that `W ≤ #(D') + d'` (upstream's `MarkedActivityArith.W_bound`), a bound `X e^a e^{-(ρ + 1)d'} e^W`
-is at most `X e^{a + #(D')} e^{-ρ d'}`.  The Core takes `ρ = 9/10 κ`. -/
-theorem markedActivity_le_of_le_mul_exp {H X a W εM nM nD d ρ : ℝ} (hX : 0 ≤ X) (hεM : 0 ≤ εM)
-    (hnD : 0 ≤ nD) (hd : 0 ≤ d) (hW : W ≤ εM * nM) (hnM : nM ≤ 81 * nD + 324 * d)
-    (hsmall : 324 * εM ≤ 1)
-    (hH : H ≤ X * Real.exp a * Real.exp (-((ρ + 1) * d)) * Real.exp W) :
+/-- `2⁻¹^m e^{m/2} ≤ 1`, as `e^{1/2} ≤ 2`. -/
+theorem inv_two_pow_mul_exp_half_le_one (m : ℕ) : (2 : ℝ)⁻¹ ^ m * Real.exp (m / 2) ≤ 1 := by
+  have he : Real.exp (1 / 2) ≤ 2 := by
+    have h1 := Real.exp_one_lt_d9
+    have h2 : Real.exp 1 = Real.exp (1 / 2) * Real.exp (1 / 2) := by
+      rw [← Real.exp_add]; norm_num
+    nlinarith [Real.exp_pos (1 / 2)]
+  rw [show (m : ℝ) / 2 = m * (1 / 2) by ring, Real.exp_nat_mul, ← mul_pow]
+  exact pow_le_one₀ (by positivity) (by linarith)
+
+/-- **The last step of the proof of `lem:marked-activity`, patched** (Core, "The sum"): with
+`W ≤ ε_M #(M)`, `#(M) ≤ 81 #(D') + 324 d' + 81 m` (`lem:contracted-geometry`(v) on the components
+of `M` which meet `D'`, `#(C) ≤ 81 + 324 d(C)` on the `m` others,
+`CubeGrid.card_le_linSizeRel_add_card_components`) and `324 ε_M ≤ 1`, so that
+`2W ≤ ½ #(D') + 2d' + ½ m`, a bound `X e^a e^{-(ρ + 2)d'} 2^{-m} e^{2W}` is at most
+`X e^{a + #(D')} e^{-ρ d'}`.  The Core takes `ρ = 9/10 κ`; the factor `2^{-m}` comes from the
+domains and the bonds which every pair has in the `m` components (the Core's `W ≤ #(D') + d'`,
+upstream's `MarkedActivityArith.W_bound`, is the case `m = 0`). -/
+theorem markedActivity_le_of_le_mul_exp {H X a W εM nM nD d ρ : ℝ} {m : ℕ} (hX : 0 ≤ X)
+    (hεM : 0 ≤ εM) (hnD : 0 ≤ nD) (hd : 0 ≤ d) (hW : W ≤ εM * nM)
+    (hnM : nM ≤ 81 * nD + 324 * d + 81 * m) (hsmall : 324 * εM ≤ 1)
+    (hH : H ≤ X * Real.exp a * Real.exp (-((ρ + 2) * d)) * ((2 : ℝ)⁻¹ ^ m * Real.exp (2 * W))) :
     H ≤ X * Real.exp (a + nD) * Real.exp (-(ρ * d)) := by
-  have hW' := MarkedActivityArith.W_bound hεM hnD hd hW hnM hsmall
+  have hW' : 2 * W ≤ m / 2 + (nD + 2 * d) := by
+    have := mul_le_mul_of_nonneg_left hnM hεM
+    nlinarith [mul_le_mul_of_nonneg_right hsmall hnD, mul_le_mul_of_nonneg_right hsmall hd,
+      mul_le_mul_of_nonneg_right hsmall (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+  have hm : (2 : ℝ)⁻¹ ^ m * Real.exp (2 * W) ≤ Real.exp (nD + 2 * d) :=
+    calc (2 : ℝ)⁻¹ ^ m * Real.exp (2 * W)
+        ≤ (2 : ℝ)⁻¹ ^ m * Real.exp (m / 2 + (nD + 2 * d)) := by gcongr
+      _ = (2⁻¹ ^ m * Real.exp (m / 2)) * Real.exp (nD + 2 * d) := by rw [Real.exp_add]; ring
+      _ ≤ Real.exp (nD + 2 * d) :=
+          mul_le_of_le_one_left (Real.exp_pos _).le (inv_two_pow_mul_exp_half_le_one m)
   refine hH.trans ?_
-  calc X * Real.exp a * Real.exp (-((ρ + 1) * d)) * Real.exp W
-      ≤ X * Real.exp a * Real.exp (-((ρ + 1) * d)) * Real.exp (nD + d) := by gcongr
+  calc X * Real.exp a * Real.exp (-((ρ + 2) * d)) * ((2 : ℝ)⁻¹ ^ m * Real.exp (2 * W))
+      ≤ X * Real.exp a * Real.exp (-((ρ + 2) * d)) * Real.exp (nD + 2 * d) := by gcongr
     _ = X * Real.exp (a + nD) * Real.exp (-(ρ * d)) := by
-        rw [show -(ρ * d) = -((ρ + 1) * d) + d by ring]
+        rw [show -(ρ * d) = -((ρ + 2) * d) + 2 * d by ring]
         simp only [Real.exp_add]
         ring
 
