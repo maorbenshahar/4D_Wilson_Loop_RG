@@ -335,6 +335,7 @@ import CoreLean.WilsonLoop.Core.UnitLatticeDecay
 import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
+import CoreLean.WilsonLoop.Core.VacuumBound
 import CoreLean.WilsonLoop.Core.VanishingTerms
 import CoreLean.WilsonLoop.Core.Variational
 import CoreLean.WilsonLoop.Core.VariationalCovariance
