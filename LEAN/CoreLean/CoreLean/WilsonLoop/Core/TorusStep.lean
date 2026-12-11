@@ -1,0 +1,346 @@
+import Mathlib.Data.ZMod.ValMinAbs
+import CoreLean.WilsonLoop.Core.MomentumDist
+
+/-!
+# Riemann sums over the momenta of a torus
+
+The momenta of the torus `(ℤ/N)^ι` are the points `2π q̃ / N` of the lattice `(2π/N) ℤ^ι` in the
+Brillouin zone, `q̃ ∈ (-N/2, N/2]^ι`.  The mean `N^{-#ι} Σ_{p'} f(p')` of a function over these
+momenta, omitting the momenta of a closed countable set `S` which contains the singular points of
+`f`, is a Riemann sum of `(2π)^{-#ι} ∫_{[-π, π]^ι} f`, and it converges to it as `N → ∞` when
+`f` is continuous off `S` and has singularities of degree `s < #ι` at finitely many points
+(Balaban supplement, proof of `lem:infinite-volume`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.torusMomentum q`: the momentum `2π q̃ / N ∈ (-π, π]^ι` of a label
+  `q : ι → ZMod N`, with the representatives `q̃ = ZMod.valMinAbs q`.
+* `CoreLean.WilsonLoop.torusStep c`: the step function equal to `c q` on the cell
+  `torusMomentum q + [-π/N, π/N)^ι` of each momentum, whose integral is the Riemann sum
+  `(2π/N)^#ι Σ_q c q` (`CoreLean.WilsonLoop.integral_torusStep`).
+* `CoreLean.WilsonLoop.torusMean S f N`: the mean `N^{-#ι} Σ_{p' ∉ S} f(p')` over the momenta
+  of the torus off `S`.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.tendsto_torusStep_of_continuousAt`: at a point `x` of the open cube at
+  which `φ` is continuous, the step functions of `φ` tend to `φ(x)`;
+  `CoreLean.WilsonLoop.torusStep_eventually_eq_zero`: off the closed cube they vanish eventually.
+* `CoreLean.WilsonLoop.norm_torusStep_indicator_le`: the step functions of a function with
+  singularities of degree `s` at the points `-a_k` are dominated by a multiple of
+  `Σ_k d(x + a_k)^{-s}`, as a momentum off the singular points is at distance at least `2π/N`
+  from them.
+* `CoreLean.WilsonLoop.tendsto_torusMean`: the Riemann sums converge to the integral, by
+  dominated convergence.
+
+## References
+
+* Balaban supplement, `lem:infinite-volume` and its proof; `prop:top-level` (e) and Step 2 of
+  `prop:one-loop-window`, which use it with three singular points and with further omitted
+  momenta.
+-/
+
+open Set Metric MeasureTheory Filter Topology EuclideanSpace Function
+open scoped Real
+
+namespace CoreLean.WilsonLoop
+
+variable {ι : Type*} {E : Type*} [NormedAddCommGroup E]
+
+/-! ### The momenta of a torus -/
+
+section TorusMomentum
+
+variable {N : ℕ}
+
+/-- **The momentum `2π q̃ / N` of a label `q : ι → ZMod N`** of the torus of side `N`, with the
+representatives `q̃ = ZMod.valMinAbs q` in `(-N/2, N/2]`, so that it lies in `(-π, π]^ι`
+(`torusMomentum_mem_cube`), as a point of `EuclideanSpace ℝ ι`; the momenta of the torus are the
+points of the lattice `(2π/N) ℤ^ι` (`torusMomentum_mem_cubicLattice`).  For `ι = Fin d` it is
+`momentum q` of `Core/Polarisation.lean` (`toLp_momentum`, in
+`Core/TorusMomentumPolarisation.lean`). -/
+noncomputable def torusMomentum (q : ι → ZMod N) : EuclideanSpace ℝ ι :=
+  WithLp.toLp 2 fun i ↦ 2 * π * (q i).valMinAbs / N
+
+@[simp]
+theorem torusMomentum_apply (q : ι → ZMod N) (i : ι) :
+    torusMomentum q i = 2 * π * (q i).valMinAbs / N :=
+  rfl
+
+/-- The momenta of the torus of side `N` are points of the lattice `(2π/N) ℤ^ι`. -/
+theorem torusMomentum_mem_cubicLattice (q : ι → ZMod N) :
+    torusMomentum q ∈ cubicLattice ι (π / N) :=
+  mem_cubicLattice.2 fun i ↦ ⟨(q i).valMinAbs, by rw [torusMomentum_apply]; ring⟩
+
+/-- The momenta of the torus lie in the Brillouin zone `[-π, π]^ι`. -/
+theorem torusMomentum_mem_cube [NeZero N] (q : ι → ZMod N) : torusMomentum q ∈ cube ι π := by
+  intro i
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne N))
+  have h := (q i).valMinAbs_mem_Ioc
+  have h₁ : -(N : ℝ) < (q i).valMinAbs * 2 := by exact_mod_cast h.1
+  have h₂ : ((q i).valMinAbs : ℝ) * 2 ≤ N := by exact_mod_cast h.2
+  rw [torusMomentum_apply, abs_le, le_div_iff₀ hN, div_le_iff₀ hN]
+  constructor <;> nlinarith [Real.pi_pos]
+
+/-- Distinct labels have distinct momenta. -/
+theorem torusMomentum_injective [NeZero N] : Injective (torusMomentum (ι := ι) (N := N)) := by
+  intro q q' h
+  have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne N)
+  funext i
+  have h := congr($h i)
+  simp only [torusMomentum_apply, div_left_inj₀ hN, mul_eq_mul_left_iff, Int.cast_inj] at h
+  exact ZMod.valMinAbs_inj.1 (h.resolve_right (by positivity))
+
+/-- **Every point of the open cube `|x_i| < π - π/N` lies in the cell `p' + [-π/N, π/N)^ι` of a
+momentum `p'` of the torus.** -/
+theorem exists_sub_torusMomentum_mem_cubeIco [NeZero N] {x : EuclideanSpace ℝ ι}
+    (hx : ∀ i, |x i| < π - π / N) :
+    ∃ q : ι → ZMod N, x - torusMomentum q ∈ cubeIco ι (π / N) := by
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne N))
+  obtain ⟨g, hg, hgx⟩ := exists_add_mem_cubeIco (by positivity : 0 < π / N) x
+  choose m hm using fun i ↦ mem_cubicLattice.1 (neg_mem hg) i
+  refine ⟨fun i ↦ (m i : ZMod N), ?_⟩
+  suffices h : torusMomentum (fun i ↦ (m i : ZMod N)) = -g by
+    rwa [h, sub_neg_eq_add, add_comm]
+  ext i
+  have hxi := hgx i
+  have hgi : |(-g) i| < π := by
+    rw [PiLp.add_apply, mem_Ico] at hxi
+    rw [PiLp.neg_apply, abs_neg]
+    have := hx i
+    rw [abs_lt] at this ⊢
+    constructor <;> linarith
+  have hmi : |m i| * 2 < (N : ℤ) := by
+    rw [← hm i, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * (π / N))] at hgi
+    have h := mul_lt_mul_of_pos_right hgi hN
+    rw [show |(m i : ℝ)| * (2 * (π / N)) * N = |(m i : ℝ)| * 2 * π by field_simp,
+      ← Int.cast_abs] at h
+    exact_mod_cast lt_of_mul_lt_mul_right (h.trans_eq (mul_comm _ _)) Real.pi_pos.le
+  have hv : ((m i : ZMod N)).valMinAbs = m i := by
+    rw [ZMod.valMinAbs_spec]
+    have h₁ := le_abs_self (m i)
+    have h₂ := neg_abs_le (m i)
+    exact ⟨rfl, by omega, by omega⟩
+  rw [torusMomentum_apply, hv, ← hm i]
+  field_simp
+
+/-- A point of the cell of a momentum of the torus lies in `[-2π, 2π]^ι`. -/
+theorem mem_cube_of_sub_torusMomentum_mem_cubeIco [NeZero N] {x : EuclideanSpace ℝ ι}
+    {q : ι → ZMod N} (hx : x - torusMomentum q ∈ cubeIco ι (π / N)) : x ∈ cube ι (2 * π) :=
+  fun i ↦ by
+    have h₁ := cubeIco_subset_cube hx i
+    have h₂ := torusMomentum_mem_cube q i
+    have h₃ : π / N ≤ π :=
+      div_le_self Real.pi_pos.le (Nat.one_le_cast.2 (Nat.pos_of_ne_zero (NeZero.ne N)))
+    rw [PiLp.sub_apply] at h₁
+    calc |x i| = |(x i - torusMomentum q i) + torusMomentum q i| := by rw [sub_add_cancel]
+      _ ≤ |x i - torusMomentum q i| + |torusMomentum q i| := abs_add_le _ _
+      _ ≤ 2 * π := by linarith
+
+end TorusMomentum
+
+/-! ### The step function of a function of the momenta -/
+
+section Step
+
+variable [Fintype ι] [DecidableEq ι] {N : ℕ} [NeZero N]
+
+/-- **The step function of `c`**, equal to `c q` on the cell `torusMomentum q + [-π/N, π/N)^ι` of
+each momentum of the torus and to `0` off the cells; its integral is the Riemann sum
+`(2π/N)^#ι Σ_q c q` (`integral_torusStep`). -/
+noncomputable def torusStep (c : (ι → ZMod N) → E) (x : EuclideanSpace ℝ ι) : E :=
+  ∑ q, ((· - torusMomentum q) ⁻¹' cubeIco ι (π / N)).indicator (fun _ ↦ c q) x
+
+/-- On the cell of the momentum of `q` the step function is `c q`: the cells are disjoint. -/
+theorem torusStep_eq_of_mem (c : (ι → ZMod N) → E) {x : EuclideanSpace ℝ ι} {q : ι → ZMod N}
+    (hx : x - torusMomentum q ∈ cubeIco ι (π / N)) : torusStep c x = c q := by
+  have hN : (0 : ℝ) < π / N := div_pos Real.pi_pos (Nat.cast_pos.2 (NeZero.pos N))
+  rw [torusStep, Finset.sum_eq_single q _ (by simp)]
+  · exact indicator_of_mem (s := (· - torusMomentum q) ⁻¹' _) hx _
+  · intro q' _ hq'
+    refine indicator_of_notMem (s := (· - torusMomentum q') ⁻¹' _) (fun h ↦ hq' ?_) _
+    exact torusMomentum_injective (eq_of_sub_mem_cubeIco hN (torusMomentum_mem_cubicLattice q')
+      (torusMomentum_mem_cubicLattice q) h hx)
+
+/-- Off the cells the step function vanishes. -/
+theorem torusStep_eq_zero (c : (ι → ZMod N) → E) {x : EuclideanSpace ℝ ι}
+    (hx : ∀ q : ι → ZMod N, x - torusMomentum q ∉ cubeIco ι (π / N)) : torusStep c x = 0 :=
+  Finset.sum_eq_zero fun q _ ↦ indicator_of_notMem (s := (· - torusMomentum q) ⁻¹' _) (hx q) _
+
+omit [DecidableEq ι] [NeZero N] in
+/-- A constant on a cell is integrable. -/
+theorem integrable_indicator_preimage_sub_cubeIco (g : EuclideanSpace ℝ ι) (e : E) :
+    Integrable (((· - g) ⁻¹' cubeIco ι (π / N)).indicator fun _ ↦ e) :=
+  (integrableOn_const (by rw [volume_preimage_sub_cubeIco]; finiteness)).integrable_indicator
+    (measurableSet_preimage_sub_cubeIco g)
+
+/-- The step function is integrable. -/
+theorem integrable_torusStep (c : (ι → ZMod N) → E) : Integrable (torusStep c) :=
+  integrable_finsetSum _ fun _ _ ↦ integrable_indicator_preimage_sub_cubeIco _ _
+
+/-- **The integral of the step function is the Riemann sum** `(2π/N)^#ι Σ_q c q`. -/
+theorem integral_torusStep [NormedSpace ℝ E] [CompleteSpace E] (c : (ι → ZMod N) → E) :
+    ∫ x, torusStep c x = (2 * π / N) ^ Fintype.card ι • ∑ q, c q := by
+  simp_rw [torusStep]
+  rw [integral_finsetSum _ fun q _ ↦ integrable_indicator_preimage_sub_cubeIco _ _,
+    Finset.smul_sum]
+  refine Finset.sum_congr rfl fun q _ ↦ ?_
+  rw [integral_indicator_const _ (measurableSet_preimage_sub_cubeIco _), measureReal_def,
+    volume_preimage_sub_cubeIco, ENNReal.toReal_pow, ENNReal.toReal_ofReal (by positivity),
+    mul_div_assoc]
+
+omit [NeZero N] in
+/-- **The step functions converge at a point of continuity in the open cube**: if
+`|x_i| < π` for all `i` and `φ` is continuous at `x`, the step function of `φ` on the momenta of
+the torus of side `N` tends to `φ(x)` as `N → ∞`, the momentum of the cell of `x` tending to
+`x`. -/
+theorem tendsto_torusStep_of_continuousAt {φ : EuclideanSpace ℝ ι → E} {x : EuclideanSpace ℝ ι}
+    (hx : ∀ i, |x i| < π) (hφ : ContinuousAt φ x) :
+    Tendsto (fun N : ℕ+ ↦ torusStep (fun q : ι → ZMod N ↦ φ (torusMomentum q)) x) atTop
+      (𝓝 (φ x)) := by
+  have h := (tendsto_const_div_atTop_nhds_zero_nat π).comp tendsto_PNat_val_atTop_atTop
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨δ, hδ, hδε⟩ := Metric.continuousAt_iff.1 hφ ε hε
+  have hsmall : ∀ᶠ N : ℕ+ in atTop,
+      π / (N : ℕ) * √(Fintype.card ι : ℝ) < δ ∧ ∀ i, |x i| < π - π / (N : ℕ) := by
+    refine ((h.mul_const _).eventually (gt_mem_nhds (by simpa using hδ))).and
+      (eventually_all.2 fun i ↦ ?_)
+    filter_upwards [h.eventually (gt_mem_nhds (sub_pos.2 (hx i)))] with N hN
+    simp only [comp_apply] at hN
+    linarith
+  filter_upwards [hsmall] with N ⟨h₁, h₂⟩
+  obtain ⟨q, hq⟩ := exists_sub_torusMomentum_mem_cubeIco h₂
+  rw [torusStep_eq_of_mem _ hq]
+  refine hδε ?_
+  rw [dist_eq_norm, ← norm_neg, neg_sub]
+  exact (mem_closedBall_zero_iff.1 (cube_subset_closedBall (cubeIco_subset_cube hq))).trans_lt h₁
+
+omit [NeZero N] in
+/-- **Off the closed cube the step functions vanish eventually**: if `π < |x_i|` for some `i`,
+then for `N` large `x` lies in no cell. -/
+theorem torusStep_eventually_eq_zero {x : EuclideanSpace ℝ ι} (hx : ∃ i, π < |x i|) :
+    ∀ᶠ N : ℕ+ in atTop, ∀ c : (ι → ZMod N) → E, torusStep c x = 0 := by
+  obtain ⟨i, hi⟩ := hx
+  filter_upwards [((tendsto_const_div_atTop_nhds_zero_nat π).comp
+    tendsto_PNat_val_atTop_atTop).eventually (gt_mem_nhds (sub_pos.2 hi))] with N hN c
+  refine torusStep_eq_zero _ fun q hq ↦ ?_
+  have h₃ := cubeIco_subset_cube hq i
+  have h₄ := torusMomentum_mem_cube q i
+  rw [PiLp.sub_apply] at h₃
+  have : |x i| ≤ |x i - torusMomentum q i| + |torusMomentum q i| := by
+    simpa using abs_add_le (x i - torusMomentum q i) (torusMomentum q i)
+  simp only [comp_apply] at hN
+  linarith
+
+end Step
+
+/-! ### The mean over the momenta of a torus and its limit -/
+
+section Mean
+
+variable [Fintype ι] [DecidableEq ι] [NormedSpace ℝ E] {N : ℕ} [NeZero N]
+
+/-- **The mean `N^{-#ι} Σ_{p' ∉ S} f(p')` of `f` over the momenta `p'` of the torus of side `N`
+off `S`** (Balaban supplement, `Π^N` before `lem:infinite-volume`, with `S` the omitted
+momenta). -/
+noncomputable def torusMean (S : Set (EuclideanSpace ℝ ι)) (f : EuclideanSpace ℝ ι → E) (N : ℕ)
+    [NeZero N] : E :=
+  ((N : ℝ) ^ Fintype.card ι)⁻¹ • ∑ q : ι → ZMod N, Sᶜ.indicator f (torusMomentum q)
+
+/-- The mean over the momenta is `(2π)^{-#ι}` times the integral of the step function of the
+summands. -/
+theorem torusMean_eq_smul_integral [CompleteSpace E] (S : Set (EuclideanSpace ℝ ι))
+    (f : EuclideanSpace ℝ ι → E) (N : ℕ) [NeZero N] :
+    torusMean S f N = ((2 * π) ^ Fintype.card ι)⁻¹ •
+      ∫ x, torusStep (N := N) (fun q ↦ Sᶜ.indicator f (torusMomentum q)) x := by
+  rw [integral_torusStep, smul_smul, torusMean, div_pow, inv_mul_eq_div,
+    div_div_cancel_left₀ (pow_ne_zero _ (by positivity))]
+
+omit [NormedSpace ℝ E] in
+/-- **The domination of the step functions** of `f` off `S`: if `f` has singularities of degree
+`s ≥ 0` at the points `-a_k`, `‖f(p')‖ ≤ C Σ_k d(p' + a_k)^{-s}` on the Brillouin zone off `S`,
+`S` contains the singular points, and the `a_k` are momenta of the torus, then the step function
+is at most `max C 0 (1 + √#ι)^s Σ_k d(x + a_k)^{-s}` on `[-2π, 2π]^ι` and vanishes off it. -/
+theorem norm_torusStep_indicator_le {S : Set (EuclideanSpace ℝ ι)} {f : EuclideanSpace ℝ ι → E}
+    {κ : Type*} {K : Finset κ} {a : κ → EuclideanSpace ℝ ι} {s C : ℝ} (hs₀ : 0 ≤ s)
+    (hSK : ∀ q ∉ S, ∀ k ∈ K, 0 < momentumDist (q + a k))
+    (hK : ∀ k ∈ K, a k ∈ cubicLattice ι (π / N))
+    (hf : ∀ q ∈ cube ι π, q ∉ S → ‖f q‖ ≤ C * ∑ k ∈ K, momentumDist (q + a k) ^ (-s))
+    {x : EuclideanSpace ℝ ι} (hx : ∀ k ∈ K, 0 < momentumDist (x + a k)) :
+    ‖torusStep (N := N) (fun q ↦ Sᶜ.indicator f (torusMomentum q)) x‖ ≤
+      (cube ι (2 * π)).indicator (fun x ↦ max C 0 * (1 + √(Fintype.card ι : ℝ)) ^ s *
+        ∑ k ∈ K, momentumDist (x + a k) ^ (-s)) x := by
+  have hnn (y : EuclideanSpace ℝ ι) : 0 ≤ ∑ k ∈ K, momentumDist (y + a k) ^ (-s) :=
+    Finset.sum_nonneg fun k _ ↦ Real.rpow_nonneg (momentumDist_nonneg _) _
+  have hbound : 0 ≤ (cube ι (2 * π)).indicator (fun x ↦ max C 0 *
+      (1 + √(Fintype.card ι : ℝ)) ^ s * ∑ k ∈ K, momentumDist (x + a k) ^ (-s)) x :=
+    indicator_nonneg (fun y _ ↦ mul_nonneg (mul_nonneg (le_max_right _ _) (by positivity))
+      (hnn y)) x
+  by_cases hcell : ∃ q : ι → ZMod N, x - torusMomentum q ∈ cubeIco ι (π / N)
+  swap
+  · rw [torusStep_eq_zero _ (not_exists.1 hcell), norm_zero]
+    exact hbound
+  obtain ⟨q, hq⟩ := hcell
+  rw [torusStep_eq_of_mem _ hq]
+  set g := torusMomentum q
+  by_cases hgS : g ∈ S
+  · rw [indicator_of_notMem (notMem_compl_iff.2 hgS), norm_zero]
+    exact hbound
+  rw [indicator_of_mem hgS, indicator_of_mem (mem_cube_of_sub_torusMomentum_mem_cubeIco hq)]
+  have hgx (k : κ) (hk : k ∈ K) : momentumDist (g + a k) ^ (-s) ≤
+      (1 + √(Fintype.card ι : ℝ)) ^ s * momentumDist (x + a k) ^ (-s) :=
+    rpow_neg_momentumDist_le_of_sub_mem_cubeIco hs₀
+      (add_mem (torusMomentum_mem_cubicLattice q) (hK k hk)) (hSK g hgS k hk) (hx k hk)
+      (by rwa [add_sub_add_right_eq_sub])
+  calc ‖f g‖ ≤ C * ∑ k ∈ K, momentumDist (g + a k) ^ (-s) :=
+        hf g (torusMomentum_mem_cube q) hgS
+    _ ≤ max C 0 * ∑ k ∈ K, momentumDist (g + a k) ^ (-s) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) (hnn g)
+    _ ≤ max C 0 * ∑ k ∈ K, (1 + √(Fintype.card ι : ℝ)) ^ s * momentumDist (x + a k) ^ (-s) :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum hgx) (le_max_right _ _)
+    _ = _ := by rw [← Finset.mul_sum, mul_assoc]
+
+/-- **The Riemann sums over the momenta of the tori converge to the integral** (Balaban
+supplement, proof of `lem:infinite-volume`, in the form used in `prop:top-level` (e) and Step 2 of
+`prop:one-loop-window`): let `f` be continuous off a closed countable set `S` and have
+singularities of degree `0 ≤ s < #ι` at the points `-a_k`, `k ∈ K`, contained in `S`,
+`‖f(p')‖ ≤ C Σ_k d(p' + a_k)^{-s}` on the Brillouin zone off `S`.  Then the mean
+`N^{-#ι} Σ_{p' ∉ S} f(p')` over the momenta of the torus of side `N` tends to
+`(2π)^{-#ι} ∫_{[-π, π]^ι} f` as `N → ∞` through the `N` of which the `a_k` are momenta. -/
+theorem tendsto_torusMean [CompleteSpace E] {S : Set (EuclideanSpace ℝ ι)}
+    {f : EuclideanSpace ℝ ι → E} {κ : Type*} {K : Finset κ} {a : κ → EuclideanSpace ℝ ι}
+    {s C : ℝ} (hs₀ : 0 ≤ s) (hs : s < Fintype.card ι) (hS : IsClosed S) (hSc : S.Countable)
+    (hSK : ∀ q ∉ S, ∀ k ∈ K, 0 < momentumDist (q + a k)) (hfc : ∀ q ∉ S, ContinuousAt f q)
+    (hf : ∀ q ∈ cube ι π, q ∉ S → ‖f q‖ ≤ C * ∑ k ∈ K, momentumDist (q + a k) ^ (-s)) :
+    Tendsto (fun N : ℕ+ ↦ torusMean S f N)
+      (atTop ⊓ 𝓟 {N : ℕ+ | ∀ k ∈ K, a k ∈ cubicLattice ι (π / N)})
+      (𝓝 (((2 * π) ^ Fintype.card ι)⁻¹ • ∫ x in cube ι π, f x)) := by
+  have : Nonempty ι := Fintype.card_pos_iff.1 (by exact_mod_cast hs₀.trans_lt hs)
+  simp_rw [torusMean_eq_smul_integral, ← integral_indicator measurableSet_cube]
+  refine (tendsto_integral_filter_of_dominated_convergence ((cube ι (2 * π)).indicator
+    fun x ↦ max C 0 * (1 + √(Fintype.card ι : ℝ)) ^ s *
+      ∑ k ∈ K, momentumDist (x + a k) ^ (-s)) ?_ ?_ ?_ ?_).const_smul _
+  · exact .of_forall fun N ↦ (integrable_torusStep _).aestronglyMeasurable
+  · filter_upwards [inf_le_right (a := atTop) (mem_principal_self _)] with N hN
+    filter_upwards [(eventually_all_finset K).2 fun k _ ↦ ae_momentumDist_add_pos (a k)] with x hx
+    exact norm_torusStep_indicator_le hs₀ hSK hN hf hx
+  · exact IntegrableOn.integrable_indicator (((locallyIntegrable_sum_rpow_neg_momentumDist_add hs
+      K a).integrableOn_isCompact isCompact_cube).const_mul _) measurableSet_cube
+  filter_upwards [compl_mem_ae_iff.2 (volume_frontier_cube (ι := ι) (a := π)),
+    compl_mem_ae_iff.2 (hSc.measure_zero volume)] with x hxf hxS
+  refine Tendsto.mono_left ?_ inf_le_left
+  rw [mem_compl_iff, ← mem_compl_iff, compl_frontier_eq_union_interior, interior_compl,
+    isCompact_cube.isClosed.closure_eq, interior_cube] at hxf
+  rcases hxf with hx | hx
+  · rw [indicator_of_mem (fun i ↦ (hx i).le), ← indicator_of_mem hxS f]
+    exact tendsto_torusStep_of_continuousAt hx ((hfc x hxS).congr (Filter.eventuallyEq_of_mem
+      (hS.isOpen_compl.mem_nhds hxS) fun y hy ↦ (indicator_of_mem hy f).symm))
+  · rw [indicator_of_notMem hx]
+    obtain ⟨i, hi⟩ : ∃ i, π < |x i| := by simpa [mem_cube] using hx
+    exact tendsto_const_nhds.congr'
+      ((torusStep_eventually_eq_zero ⟨i, hi⟩).mono fun N h ↦ (h _).symm)
+
+end Mean
+
+end CoreLean.WilsonLoop

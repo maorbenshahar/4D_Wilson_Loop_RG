@@ -324,7 +324,9 @@ import CoreLean.WilsonLoop.Core.TestFactorisation
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 import CoreLean.WilsonLoop.Core.TorusLatticesPatches
+import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
+import CoreLean.WilsonLoop.Core.TorusStep
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
