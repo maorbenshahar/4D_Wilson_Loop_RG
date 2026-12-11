@@ -442,6 +442,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
+import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
 import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
@@ -497,6 +498,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
