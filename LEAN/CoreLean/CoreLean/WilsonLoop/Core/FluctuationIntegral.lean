@@ -106,9 +106,9 @@ bounded, so that the integral converges.
   the spaces with the projective norm; the integral here takes the factors through any continuous
   multilinear map `m` of the family of spaces into a complex normed space, the Core's case being
   the universal map `PiTensorProduct.tprodL` (the projective seminorm of the tensor product of
-  finite-dimensional spaces is a norm, which Mathlib does not yet know: the tensor product carries
-  no `NormedAddCommGroup` there).  An empty family of marked factors gives `𝒳 = m ()`, the Core's
-  `𝒳_∅ = 1` for `m` the constant `1`.
+  finite-dimensional spaces is a norm, `PiTensorProduct.normedAddCommGroup` in
+  `ForMathlib/Analysis/Normed/Module/PiTensorProduct/FiniteDimensional.lean`).  An empty family
+  of marked factors gives `𝒳 = m ()`, the Core's `𝒳_∅ = 1` for `m` the constant `1`.
 * **The bonds of the marked factors** `D_G ∩ S` are part of the data, as the bonds which the factor
   reads; the Core's `D_G` is a nonempty union of cubes of `π_n` in `Λ`, which a construction of the
   data supplies.
