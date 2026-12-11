@@ -120,6 +120,7 @@ import CoreLean.WilsonLoop.Core.HistoryFactor
 import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.JacobianFactor
 import CoreLean.WilsonLoop.Core.Label
+import CoreLean.WilsonLoop.Core.LabelBackground
 import CoreLean.WilsonLoop.Core.LabelBoundaryCovariance
 import CoreLean.WilsonLoop.Core.LabelBoundaryField
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
