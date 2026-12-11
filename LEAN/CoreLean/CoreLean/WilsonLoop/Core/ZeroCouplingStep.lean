@@ -20,6 +20,8 @@ the data `e^{iB}` is in the setting of a step.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.continuousAt_dataPlaqField_one`: the data on the plaquettes are
+  continuous at the trivial data, on every layer and for every sequence of domains.
 * `CoreLean.WilsonLoop.Data.eventually_isRegularData_expMul`,
   `CoreLean.WilsonLoop.Data.eventually_isRegularData_expLayer`: the data `e^{iB} V₀` are regular
   for `B` near `0` with every constant larger than that of `V₀`.
@@ -64,6 +66,44 @@ variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
 
+/-! ### The data on the plaquettes near the trivial data -/
+
+namespace DomainSeq
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {S : Scales} {r : ℝ} {e : ℕ} {he : e ≤ S.mT}
+  {R : ℕ}
+
+/-- **The data on the plaquettes are continuous at the trivial data**, on every layer and for every
+sequence of domains (Core `def:regular-data`): on the bonds with an end in `Ω_j` they are the
+datum `V_j`, and on the others the average `M(V_{j-1})`, which is continuous where the loops of the
+bond lie in the ball of radius `r_G` (`continuousOn_blockAverage_apply`), a neighbourhood of the
+trivial field, whose loops are trivial (`Config.avgLoopsLtAt_one`,
+`Config.eventually_avgLoopsLtAt`). -/
+theorem continuousAt_dataPlaqField_one
+    (hr : G.IsLogRadius r) (D : DomainSeq S e he R) (j : ℕ) (hj : j ≤ S.k) :
+    ContinuousAt (fun V : Data G S ↦ dataPlaqField hr D V j hj) 1 := by
+  cases j with
+  | zero => exact (continuous_dataPlaqField_zero hr D hj).continuousAt
+  | succ j =>
+    refine continuousAt_dataPlaqField_succ hr D hj fun b _ ↦ ?_
+    have e := (S.L_mul_cellNum_succ (by omega : j < S.mT + S.k)).symm
+    have hf : Continuous fun V : Data G S ↦ (V j).cast e :=
+      (GField.continuous_cast _).comp (continuous_apply j)
+    have hU : ∀ σ w, ContinuousAt (fun V : Data G S ↦
+        ((((V j).cast e).toConfig σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+          Matrix (Fin N) (Fin N) ℂ)) 1 :=
+      fun σ w ↦ (Units.continuous_val.comp ((continuous_apply w).comp
+        ((continuous_apply σ).comp (GField.continuous_toConfig.comp hf)))).continuousAt
+    have h1 : (((1 : Data G S) j).cast e).toConfig.AvgLoopsLtAt r S.L b.1 b.2 := by
+      rw [Pi.one_apply, GField.cast_one, GField.toConfig_one]
+      exact Config.avgLoopsLtAt_one hr.pos
+    exact (continuousOn_blockAverage_apply hr S.odd_L (S.two_le_cellNum (j + 1)) b.1 b.2
+      (fun σ w _ _ ↦ ((continuous_apply w).comp ((continuous_apply σ).comp hf)).continuousOn)
+      fun _ h ↦ h).continuousAt
+      ((Config.eventually_avgLoopsLtAt hU h1).mono fun _ h ↦ h.avgLoopsAt)
+
+end DomainSeq
+
 /-! ### The data `e^{iB} V₀` near `B = 0` -/
 
 namespace Data
@@ -97,15 +137,15 @@ theorem eventually_isRegularData_expMul {V₀ : Data G S} {ε₀ ε : ℝ}
     (hV₀.eventually_nhds hε hc)
 
 /-- **The data `e^{iB}` of the layer `j` are regular for `B` near `0`** with every constant
-`ε > 0`, when the data on the plaquettes are continuous at the trivial data, as on the torus
-sequence (`DomainSeq.continuous_dataPlaqField_torus`): the trivial data are regular with the
-constant `0` (`isRegularData_one`, `eventually_isRegularData_expMul`). -/
-theorem eventually_isRegularData_expLayer (j : ℕ) {ε : ℝ} (hε : 0 < ε)
-    (hc : ∀ i (hi : i ≤ S.k), ContinuousAt (fun V ↦ dataPlaqField hr D V i hi) 1) :
+`ε > 0`, for every sequence of domains: the trivial data are regular with the constant `0`
+(`isRegularData_one`), and the data on the plaquettes are continuous at them
+(`DomainSeq.continuousAt_dataPlaqField_one`, `eventually_isRegularData_expMul`). -/
+theorem eventually_isRegularData_expLayer (j : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ B in 𝓝 0, IsRegularData hr D W (expLayer hG j B) ε :=
   ((continuous_single (A := fun j ↦ Fin 4 × Site (S.cellNum j) → LieSpace hG) j).tendsto' 0 0
     (Pi.single_zero j)).eventually
-    (eventually_isRegularData_expMul hG (isRegularData_one hr D W) hε hc)
+    (eventually_isRegularData_expMul hG (isRegularData_one hr D W) hε
+      (DomainSeq.continuousAt_dataPlaqField_one hr D))
 
 end Data
 
@@ -157,20 +197,16 @@ theorem chainPoint_background (n m : ℕ)
 `M_c ≤ L^e` and every constant `ε > 0` with `4 B₃ ε ≤ a^v_1`: `R ≥ 27` and the minimal orbit of
 the torus come from the setting (`fitsBlock_of_admitsStep`, `IsMinimalOrbit.minimalOrbit_univ`),
 `Ω_{n+2} = ∅` from the torus sequence, and the data `e^{iB}` are regular with the constant `ε` for
-`B` near `0` (`Data.eventually_isRegularData_expLayer`: on the torus the data on the plaquettes are
-the data, continuous in them, `DomainSeq.continuous_dataPlaqField_torus`).  This is the reduction
+`B` near `0` (`Data.eventually_isRegularData_expLayer`).  This is the reduction
 of the statements about `U_{n+1}(e^{iB})` to those about the steps. -/
 theorem eventually_isStepSetting_chainPoint {n m : ℕ}
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {Mc : ℕ} (hMc : Mc ≤ L ^ P.e)
     {ε : ℝ} (hε : 0 < ε) (h₄ : 4 * P.K.B₃ * ε ≤ P.K.a₁v) :
     ∀ᶠ B in 𝓝 0, (P.chainPoint n m B ε).IsStepSetting P.isLogRadius
       G.lieInput_of_compactSpace Mc := by
-  have hc : ∀ j (hj : j ≤ (P.chainScales n m).k), ContinuousAt (fun V ↦ dataPlaqField
-      P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-        le_rfl) V j hj) 1 :=
-    fun j hj ↦ (DomainSeq.continuous_dataPlaqField_torus le_rfl hj hj).continuousAt
   filter_upwards [Data.eventually_isRegularData_expLayer (W := Finset.univ)
-    G.lieInput_of_compactSpace (n + 1) hε hc] with B hB
+    (D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1) le_rfl)
+    (hr := P.isLogRadius) G.lieInput_of_compactSpace (n + 1) hε] with B hB
   exact
     { twentySeven_le_R := P.twentySeven_le_R
       blockSize_le := hMc
@@ -195,8 +231,7 @@ setting with `L^e ≥ M_c`, on every torus of the chain which admits the step `n
 invertible average at the bonds of `𝖼(𝕋)` and a positive definite form `Γ` on the functions on
 `𝖻^*(𝕋)`, the hypotheses of the closed form of `Z^{(n)}` (`gaussianNormalisation_eq`).  The data
 `e^{iB}` are regular with every constant `ε > 0` for `B` near `0`
-(`Data.eventually_isRegularData_expLayer`: on the torus the data on the plaquettes are the data,
-continuous in them), so the point of the step at the data `e^{iB}`
+(`Data.eventually_isRegularData_expLayer`), so the point of the step at the data `e^{iB}`
 (`ZeroCouplingSetting.chainPoint`), with `ε` so small that `4 B₃ ε ≤ a^v_1` and `M B₃ ε ≤ a₉`, is
 in the setting of a step (`ZeroCouplingSetting.eventually_isStepSetting_chainPoint`), where
 `StepPoint.exists_isRealUnitAverage_posDef_background` applies. -/
