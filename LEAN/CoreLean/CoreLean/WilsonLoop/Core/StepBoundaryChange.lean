@@ -133,7 +133,7 @@ variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {hLR : 27 < 8 * C.L * C.R (n
 `lem:average`(ii)): the region `Ω_{n+1}` is a union of cubes of `T^{(n+1)}`
 (`stepAverage_apply_congr_of_notMem_bondsMeeting`). -/
 theorem stepAverage_apply_congr_of_notMem_coarse {Vo' : GField G (C.cellNum n)}
-    (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), Vo b.1 b.2 = Vo' b.1 b.2)
+    (h : ∀ b ∉ C.stepBonds hk Ω, Vo b.1 b.2 = Vo' b.1 b.2)
     {μ : Fin 4} {y : Site (C.cellNum (n + 1))}
     (hy : (μ, y) ∉ (ℓ.stepCoordinateSets hLR Ω).coarse) :
     stepAverage C.toScales H.cubeTest.hr n hk Vo μ y =
@@ -169,7 +169,7 @@ theorem stepAverage_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε 
 section Congr
 
 variable {Vo' : GField G (C.cellNum n)}
-  (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), Vo b.1 b.2 = Vo' b.1 b.2)
+  (h : ∀ b ∉ C.stepBonds hk Ω, Vo b.1 b.2 = Vo' b.1 b.2)
 include h
 
 /-- **The field of `T^{(n+1)}` of the step reads `V^{out}_n` off `𝖻(Ω_{n+1})` only**: it is `W` on
@@ -235,7 +235,7 @@ theorem stepNewData_eqOnProblem (hW : (ℓ.stepSeq hLR Ω).ContainsΩOneBonds W)
     rcases lt_trichotomy j n with hjn | rfl | hjn
     · rw [stepNewData, stepNewData, Data.withStep_of_lt hjn, Data.withStep_of_lt hjn]
     · rw [stepNewData, stepNewData, Data.withStep_self, Data.withStep_self]
-      exact h b (by rw [← Label.stepSeq_Ω_succ (hLR := hLR)]; exact hb.2)
+      exact h b (by rw [CubeSystem.stepBonds, ← Label.stepSeq_Ω_succ (hLR := hLR)]; exact hb.2)
     rcases (Nat.succ_le_of_lt hjn).lt_or_eq with hjn | rfl
     · rw [stepNewData, stepNewData, Data.withStep_of_succ_lt hjn, Data.withStep_of_succ_lt hjn]
     have hc : (b.1, b.2) ∈ (ℓ.stepCoordinateSets hLR Ω).coarse := hb.1
@@ -295,7 +295,7 @@ support, which contains the bonds of `𝖻(Ω_1)`; their regularity on the suppo
 plaquettes.  So the minimisers agree (`axialMinimiser_congr`), and so do their averages. -/
 theorem stepEvaluationFieldAt_congr {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
     (W : (ℓ.stepSeq hLR Ω).Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂) {Vo Vo' : GField G (C.cellNum n)}
-    (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), Vo b.1 b.2 = Vo' b.1 b.2) :
+    (h : ∀ b ∉ C.stepBonds hk Ω, Vo b.1 b.2 = Vo' b.1 b.2) :
     H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo =
       H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo' := by
   have hP := H.stepNewData_eqOnProblem (w := w) (V := V) h (W.containsΩOneBonds hR₂)

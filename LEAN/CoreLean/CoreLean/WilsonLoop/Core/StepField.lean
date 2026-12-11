@@ -16,6 +16,7 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.CubeSystem.stepBonds`: the bonds `𝖻(Ω_{n+1})` with an end in the region.
 * `CoreLean.WilsonLoop.Label.stepOutBonds`: the bonds of `V^{out}_n`;
   `Label.stepCoordinateSets`: the sets `𝖼(Ω_{n+1})`, `𝖻(Ω_{n+1})` of the coordinates.
 * `CoreLean.WilsonLoop.Label.IsStepGaugeInvariant`: the invariance of the factor `Φ` of the
@@ -31,7 +32,7 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 
 ## Main statements
 
-* `Label.bondsMeeting_subset_haarBonds`: the bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of
+* `Label.stepBonds_subset_haarBonds`: the bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of
   the label (Core, the proof of `thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are
   not touched).
 * `Label.IsStepGaugeInvariant.gauge_extendOne`: the invariance which the gauge fixing of the step
@@ -99,6 +100,29 @@ variable {N : ℕ}
 
 /-! ### The bonds of a step to a region -/
 
+namespace CubeSystem
+
+variable (C : CubeSystem) {n : ℕ} (hk : n < C.k)
+
+/-- **The bonds `𝖻(Ω_{n+1})` of a step to a region** (Core, `def:step-setting`(ii),
+`thm:step-identity`): the bonds of `T^{(n)}` with an end in the region `Ω_{n+1}`, a union of cubes
+of `𝗋_{n+1}` (`Scales.bondsMeeting`).  The field `eq:step-field` is `V^{out}_n` off them. -/
+abbrev stepBonds (Ω : Finset (C.r (n + 1) hk).Idx) : Finset (Fin 4 × Site (C.cellNum n)) :=
+  C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)
+
+variable {C hk}
+
+theorem mem_stepBonds {Ω : Finset (C.r (n + 1) hk).Idx} {b : Fin 4 × Site (C.cellNum n)} :
+    b ∈ C.stepBonds hk Ω ↔ (C.cells n hk.le).centre b.2 ∈ (C.r (n + 1) hk).unionSites Ω ∨
+      (C.cells n hk.le).centre (b.2 + unit _ b.1) ∈ (C.r (n + 1) hk).unionSites Ω :=
+  Scales.mem_bondsMeeting
+
+theorem stepBonds_mono {Ω Ω' : Finset (C.r (n + 1) hk).Idx} (h : Ω ⊆ Ω') :
+    C.stepBonds hk Ω ⊆ C.stepBonds hk Ω' :=
+  Scales.bondsMeeting_mono (CubeGrid.unionSites_mono h)
+
+end CubeSystem
+
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
@@ -106,17 +130,17 @@ variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
 /-- **The bonds of the field `V^{out}_n` of a step** (Core, `thm:step-identity`): the Haar
 distributed bonds of the label (`Label.haarBonds`) with no end in the region `Ω_{n+1}`. -/
 def stepOutBonds (Ω : Finset (C.r (n + 1) hk).Idx) : Finset (Fin 4 × Site (C.cellNum n)) :=
-  ℓ.haarBonds \ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)
+  ℓ.haarBonds \ C.stepBonds hk Ω
 
 theorem mem_stepOutBonds {Ω : Finset (C.r (n + 1) hk).Idx} {b : Fin 4 × Site (C.cellNum n)} :
     b ∈ ℓ.stepOutBonds Ω ↔ b ∈ ℓ.haarBonds ∧
-      b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) :=
+      b ∉ C.stepBonds hk Ω :=
   mem_sdiff
 
 /-- A bond of `𝖻^*(Ω_{n+1})` is a bond of `𝖻(Ω_{n+1})`. -/
-theorem mem_bondsMeeting_of_unitBond_mem_regionUnitBonds {Ω : ℓ.newRegions hk}
+theorem mem_stepBonds_of_unitBond_mem_regionUnitBonds {Ω : ℓ.newRegions hk}
     {b : Fin 4 × Site (C.cellNum n)} (hb : C.unitBond n hk b ∈ ℓ.regionUnitBonds Ω) :
-    b ∈ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) :=
+    b ∈ C.stepBonds hk Ω :=
   (Scales.mem_stepStarBonds.1 (Scales.mem_unitStarBonds.1 hb)).1
 
 /-- **The bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of the label** (Core, the proof of
@@ -124,8 +148,8 @@ theorem mem_bondsMeeting_of_unitBond_mem_regionUnitBonds {Ω : ℓ.newRegions hk
 `Λ_n ⊆ Ω_n` (`Label.unionSites_subset_Λ_of_mem_newRegions`), and its distance
 `8 M R_{n+1} a_{n+1}` from `Z_n`, which contains the relic regions of the scale `n` (they are
 disjoint from `Λ_n`), exceeds the length `a_n` of a bond. -/
-theorem bondsMeeting_subset_haarBonds (Ω : ℓ.newRegions hk) :
-    C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) ⊆ ℓ.haarBonds := by
+theorem stepBonds_subset_haarBonds (Ω : ℓ.newRegions hk) :
+    C.stepBonds hk Ω ⊆ ℓ.haarBonds := by
   intro b hb
   have hΛ := unionSites_subset_Λ_of_mem_newRegions Ω.2
   refine ℓ.mem_haarBonds.2 ⟨Scales.bondsMeeting_mono (hΛ.trans (ℓ.Λ_subset_Ω n)) hb, fun hr ↦ ?_⟩
@@ -172,7 +196,7 @@ abbrev stepCoordinateSets (Ω : ℓ.newRegions hk) : CoordinateSets C.L (C.cellN
 `T^{(n+1)}`. -/
 theorem fine_stepCoordinateSets (Ω : ℓ.newRegions hk) :
     (ℓ.stepCoordinateSets hLR Ω).fine =
-      (C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)).map
+      (C.stepBonds hk Ω).map
         (C.unitBond n hk).toEmbedding := by
   rw [stepCoordinateSets, DomainSeq.fine_stepCoordinateSets, stepSeq_Ω_succ]
 
@@ -186,7 +210,7 @@ coordinates of a step iff it meets `Ω_{n+1}`.** -/
 theorem unitBond_mem_fine_stepCoordinateSets_iff (Ω : ℓ.newRegions hk)
     {b : Fin 4 × Site (C.cellNum n)} :
     C.unitBond n hk b ∈ (ℓ.stepCoordinateSets hLR Ω).fine ↔
-      b ∈ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) := by
+      b ∈ C.stepBonds hk Ω := by
   rw [stepCoordinateSets, DomainSeq.unitBond_mem_fine_stepCoordinateSets_iff, stepSeq_Ω_succ]
 
 /-! ### The invariance of `Φ` -/
@@ -366,7 +390,7 @@ theorem restrict_fine_stepReference :
 
 /-- **The field `eq:step-field` is `V^{out}_n` off `𝖻(Ω_{n+1})`** (Core, `thm:step-identity`). -/
 theorem stepField_apply_of_notMem {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)) :
+    (hb : b ∉ C.stepBonds hk Ω) :
     H.stepField ℓ hLR Ω W V g A w Vo b.1 b.2 = Vo b.1 b.2 := by
   have hfine : C.unitBond n hk b ∉ (ℓ.stepCoordinateSets hLR Ω).fine :=
     (ℓ.unitBond_mem_fine_stepCoordinateSets_iff hLR Ω).not.2 hb

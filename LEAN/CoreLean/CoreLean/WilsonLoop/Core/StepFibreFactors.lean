@@ -178,13 +178,13 @@ variable {T} in
 it is `V^{out}_n` off `𝖻(Ω_{n+1})` (`stepField_mem_extensions`, twice: the field at `A` and the
 reference field of the fibre), `V^{out}_n` is the fixed field off its bonds
 (`GField.glue_mem_extensions`), and both sets of bonds are Haar bonds
-(`Label.bondsMeeting_subset_haarBonds`). -/
+(`Label.stepBonds_subset_haarBonds`). -/
 theorem stepField_fibreStep_mem_extensions (σ : ℓ.StepChoice hk)
     (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier)
     (Vout : ℓ.stepOutBonds σ.region → G.carrier)
     (A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) :
     (T.fibreStep σ w Vout).stepField A ∈ GField.extensions ℓ.haarBonds T.F := by
-  have hB := ℓ.bondsMeeting_subset_haarBonds σ.region
+  have hB := ℓ.stepBonds_subset_haarBonds σ.region
   have h₁ : (T.fibreStep σ w Vout).stepField A ∈
       GField.extensions ℓ.haarBonds (T.fibreField σ.region w (T.outField σ.region Vout)) :=
     GField.extensions_mono hB _ (stepField_mem_extensions _ _)

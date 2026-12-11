@@ -312,7 +312,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : Histo
 `T^{(n+1)}` outside `Ω_{n+1}`, whose blocks lie outside `Ω_{n+1}`
 (`TransportRule.axialCutoff_congr`, `TransportRule.gaugeFixingFunction_congr`). -/
 theorem zetaTerm_congr (P Q : Finset (C.s (n + 1) hk).Idx) {V V' : GField G (C.cellNum n)}
-    (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites (shrink 1 Ω)),
+    (h : ∀ b ∉ C.stepBonds hk (shrink 1 Ω),
       V b.1 b.2 = V' b.1 b.2) (W : GField G (C.cellNum (n + 1))) :
     H.zetaTerm ℓ hk g Ω P Q V W = H.zetaTerm ℓ hk g Ω P Q V' W := by
   have hdev (c) (hc : c ∉ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) :
@@ -339,7 +339,7 @@ theorem zetaTerm_congr (P Q : Finset (C.s (n + 1) hk).Idx) {V V' : GField G (C.c
 `def:step-weights`(i); `zetaTerm_congr`): two fields of `T^{(n)}` which agree at the bonds with no
 end in `Ω^{∼-1}_{n+1}` have the same weight, at every field of `T^{(n+1)}`. -/
 theorem stepZeta_congr {V V' : GField G (C.cellNum n)}
-    (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites (shrink 1 Ω)),
+    (h : ∀ b ∉ C.stepBonds hk (shrink 1 Ω),
       V b.1 b.2 = V' b.1 b.2) (W : GField G (C.cellNum (n + 1))) :
     H.stepZeta ℓ hk g Ω V W = H.stepZeta ℓ hk g Ω V' W :=
   sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ H.zetaTerm_congr ℓ hk g Ω _ _ h W
@@ -374,7 +374,7 @@ theorem stepField_apply_congr {Y : Finset (Site C.size)} (hY : (C.cells (n + 1) 
       A ⟨b, hb⟩ = A' ⟨b, hb⟩)
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∉ C.bondsMeeting n hk.le Y) :
     H.stepField ℓ hLR Ω W V g A w Vo b.1 b.2 = H.stepField ℓ hLR Ω W V g A' w Vo b.1 b.2 := by
-  by_cases hbΩ : b ∈ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)
+  by_cases hbΩ : b ∈ C.stepBonds hk Ω
   swap
   · rw [H.stepField_apply_of_notMem hbΩ, H.stepField_apply_of_notMem hbΩ]
   have hfine := (ℓ.unitBond_mem_fine_stepCoordinateSets_iff hLR Ω).2 hbΩ
@@ -452,7 +452,7 @@ variable (σ : ℓ.StepChoice hk) {w : (ℓ.stepCoordinateSets hLR σ.region).co
 every bond with no end in the union `Λ` of cubes of `𝗋_{n+1}`; the two fluctuations differ at the
 inner bonds `𝖻^*(Λ)` only (`stepField_apply_congr`).  No hypothesis on `Λ`. -/
 theorem stepField_innerOuterFluct_apply_of_notMem {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Λ)) :
+    (hb : b ∉ C.stepBonds hk Λ) :
     H.stepField ℓ hLR σ.region W V g (σ.innerOuterFluct H.cubeTest.hG Λ Ain Aout) w Vo b.1 b.2 =
       H.stepField ℓ hLR σ.region W V g (σ.innerOuterFluct H.cubeTest.hG Λ 0 Aout) w Vo b.1 b.2 := by
   refine H.stepField_apply_congr ((isUnion_unionSites _).of_dvd (C.cells_side_dvd_r hk))

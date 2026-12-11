@@ -104,13 +104,13 @@ variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {hk : n < C.k} {hLR : 27 <
 /-- **Two fields which agree off `𝖻(Ω_{n+1})` agree, on the unit lattice of `T^{(n+1)}`, off the
 fine bonds of the coordinates of the step** (`unitBond_mem_fine_stepCoordinateSets_iff`). -/
 theorem cast_mem_extensions_fine_stepCoordinateSets
-    (h : Vo' ∈ GField.extensions (C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)) Vo) :
+    (h : Vo' ∈ GField.extensions (C.stepBonds hk Ω) Vo) :
     Vo'.cast (C.L_mul_cellNum_succ (by omega)).symm ∈
       GField.extensions (ℓ.stepCoordinateSets hLR Ω).fine
         (Vo.cast (C.L_mul_cellNum_succ (by omega)).symm) := by
   intro b hb
   have hb' : (b.1, b.2.cast (C.L_mul_cellNum_succ (by omega))) ∉
-      C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω) := fun hm ↦ hb (by
+      C.stepBonds hk Ω := fun hm ↦ hb (by
     simpa [Site.cast_symm_cast] using (ℓ.unitBond_mem_fine_stepCoordinateSets_iff hLR Ω).2 hm)
   rw [GField.cast_apply_eq, GField.cast_apply_eq]
   exact h _ hb'
@@ -133,12 +133,12 @@ variable {H} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {hLR : 27 < 8 * C.L * C.
 (`stepField_apply_of_notMem`). -/
 theorem stepField_mem_extensions (g : ℝ) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG) :
     H.stepField ℓ hLR Ω W V g A w Vo ∈
-      GField.extensions (C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)) Vo :=
+      GField.extensions (C.stepBonds hk Ω) Vo :=
   fun _ hb ↦ H.stepField_apply_of_notMem hb
 
 variable {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
   (S : (ℓ.stepSeq hLR Ω).Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂)
-  (h : Vo' ∈ GField.extensions (C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)) Vo)
+  (h : Vo' ∈ GField.extensions (C.stepBonds hk Ω) Vo)
 include hR₂ h
 
 /-- **`V^{ref}_W` reads `V^{out}_n` off `𝖻(Ω_{n+1})` only** (Core, `thm:fluctuation-coordinates`,
@@ -225,7 +225,7 @@ variational problem reads them (`stepNewData_eqOnProblem`), and so do their regu
 (`axialMinimiser_congr`). -/
 theorem stepMinimiserAt_congr {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
     (S : (ℓ.stepSeq hLR Ω).Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂)
-    (h : Vo' ∈ GField.extensions (C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)) Vo) :
+    (h : Vo' ∈ GField.extensions (C.stepBonds hk Ω) Vo) :
     H.stepMinimiserAt ℓ hLR Ω S.sites V w Vo' = H.stepMinimiserAt ℓ hLR Ω S.sites V w Vo := by
   have hP := H.stepNewData_eqOnProblem (w := w) (V := V) (h)
     (S.containsΩOneBonds hR₂)
@@ -252,8 +252,7 @@ section ofMemExtensions
 
 variable {S} (hR₂ : 0 < R₂) {w : (S.ℓ.stepCoordinateSets S.hLR S.σ.region).coarse → G.carrier}
   {Vo : GField G (C.cellNum S.n)} (hw : S.coarseField = w)
-  (hV : S.Vn ∈
-    GField.extensions (C.bondsMeeting S.n S.hk.le ((C.r (S.n + 1) S.hk).unionSites S.σ.region)) Vo)
+  (hV : S.Vn ∈ GField.extensions (C.stepBonds S.hk S.σ.region) Vo)
 include hR₂ hw hV
 
 /-- **The reference field of a step is `V^{ref}_W` at every point `(W, V^{out}_n)` of its fibre**:
@@ -321,8 +320,7 @@ variable (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBonds σ.region → G.carri
 (`stepField_mem_extensions`). -/
 theorem fibreField_mem_extensions :
     T.fibreField σ.region w (T.outField σ.region Vout) ∈
-      GField.extensions (C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites σ.region))
-        (T.outField σ.region Vout) :=
+      GField.extensions (C.stepBonds hk σ.region) (T.outField σ.region Vout) :=
   stepField_mem_extensions _ _
 
 variable {σ} (hw : w ∈ T.regularSet σ.region Vout)
