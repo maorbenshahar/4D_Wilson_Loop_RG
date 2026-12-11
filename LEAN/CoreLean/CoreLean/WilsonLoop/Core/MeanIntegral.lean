@@ -29,6 +29,8 @@ the same at the higher rate `5/4 κ`.
   `eq:data-mean-integral` is the polymer sum `Ξ(𝖧^ã)` of the activities with the mean
   (`lem:data-mean`(ii)) and does not vanish, its logarithm along `t ↦ Ξ(t𝖧^ã)` is `Σ_X 𝖤^ã(X)`,
   and `|𝖤^ã(X)| ≤ 2¹¹ C₇ ε^m_H e^{-κ d_{n+1}(X)}`.
+* `IsMeanTermConstants.activity_activityRestrict_paramTerm_eq_activity`: at the background the
+  activity with a mean formed from the terms restricted to `Z` (the case (b)) is the activity.
 * `IsMeanTermConstants.norm_activity_paramTerm_le_sharp`,
   `IsMeanTermConstants.norm_activity_activityRestrict_paramTerm_le_sharp`,
   `IsMeanTermConstants.mean_integral_logarithm_sharp`: **(v)**, the same with `ε^{m♯}_H` and the
@@ -55,6 +57,7 @@ the same at the higher rate `5/4 κ`.
   (`IsActivityOperatorsOn`); (ii) asks the four obligations of the walk families at the background
   at the `λ` of the statement (`IsBackgroundOperatorsAt`), which the polymer representation
   `eq:fluctuation-polymers` of the shifted data uses.
+* **Elsewhere:** `prop:mean-integral`(iii), (iv) are in `Core/MeanIntegralPotentials.lean`.
 * **The numbers** `c_A`, `C_A`, `C_m` have the properties of `lem:activity-term` and
   `lem:data-mean`(iii) (`IsMeanTermConstants`, whose existence `exists_isMeanTermConstants` is
   sorried).
@@ -99,6 +102,27 @@ theorem meanActivityConstant_nonneg {β L M κ E₀ εV cA θ t : ℝ} (hεV : 0
     0 ≤ meanActivityConstant β L M κ E₀ εV cA θ t :=
   mul_nonneg (Real.exp_pos _).le
     (activitySumConstant_nonneg hεV hcA (mul_nonneg (Real.exp_pos _).le cutoffWeight_pos.le))
+
+/-- **The rate `11/10 κ - κ₂` is at least `κ`** for `κ ≥ 10κ₂` (Core, the proof of
+`prop:mean-integral`(ii)): `e^{-(11/10 κ - κ₂) d} ≤ e^{-κ d}` for `d ≥ 0`. -/
+theorem exp_neg_eleven_tenths_sub_kappa2_mul_le {κ d : ℝ} (hκ : 10 * PolymerGrid.kappa2 ≤ κ)
+    (hd : 0 ≤ d) : Real.exp (-(11 / 10 * κ - PolymerGrid.kappa2) * d) ≤ Real.exp (-(κ * d)) :=
+  Real.exp_le_exp.2 (by nlinarith [PolymerGrid.kappa2_nonneg])
+
+/-- `X_sup ε^m_H ≥ 0` in the setting of `lem:data-mean`(iii), without marked factors. -/
+theorem IsMeanActivitySetting.Xsup_mul_meanActivityConstant_nonneg {T F P ι 𝔊 E' Q W : Type*}
+    {E : 𝔊 → Type*} [Fintype T] [Fintype ι] [Fintype 𝔊] [IsEmpty 𝔊] [DecidableEq Q]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F] [NormedAddCommGroup P]
+    [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)]
+    [∀ G, MeasurableSpace (E G)] [NormedAddCommGroup E'] [NormedSpace ℂ E']
+    [NormedAddCommGroup W] [NormedSpace ℂ W] {K : FluctuationGeometry T ι 𝔊 Q}
+    {D : FluctuationData T F P ι 𝔊 E} {m : ContinuousMultilinearMap ℂ E E'} {c : FibrePairing F W}
+    {ν : Seminorm ℝ F} {𝓛 : Set P} {κ E₀ εV t κ₁ δI M Xsup cA CA ηm Cν : ℝ}
+    {a : P → (T → F) × (T → F)}
+    (hS : IsMeanActivitySetting K D m c ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA ηm Cν a) {l : P}
+    (hl : l ∈ 𝓛) (β L θ : ℝ) : 0 ≤ Xsup * meanActivityConstant β L M κ E₀ εV cA θ t :=
+  have hS' := hS.isActivitySetting hl
+  mul_nonneg (hS'.Xsup_nonneg hl) (meanActivityConstant_nonneg hS'.εV_pos.le hS'.cA_pos.le)
 
 variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
@@ -280,6 +304,28 @@ theorem norm_activity_activityRestrict_paramTerm_le_sharp [IsEmpty 𝔊]
 
 end CaseB
 
+section BackgroundRestrict
+
+variable (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
+include hO
+
+/-- **At the background the restriction to `Z` does not change the activity with a mean** (Core,
+`lem:activity-sum`, the two cases): the operators of the background are operators of the case (b)
+for every polymer `Z` (`IsBackgroundActivityOperators.isActivityOperatorsOn`), and the activity
+`𝖧^ã(Z)` formed from the terms restricted to `Z` is the activity formed from the terms, which are
+holomorphic on the polydisc of all the parameters outside the centre
+(`ActivityConditions.activity_pairSum_restrictTerms`). -/
+theorem activity_activityRestrict_paramTerm_eq_activity (hl : l ∈ 𝓛) :
+    activity g G (activityRestrict g G Z (D.paramTerm K m c O l (a l))) Z =
+      activity g G (D.paramTerm K m c O l (a l)) Z := by
+  rw [hc.activity_activityRestrict_paramTerm_eq hS (hO.isActivityOperatorsOn Z) hl,
+    (hS.isActivitySetting hl).toActivityConditions.activity_pairSum_restrictTerms
+      (hc.isBoundedActivityTermFamily_pairParamTerm hS hO).toIsActivityTermFamily hl,
+    hc.activity_paramTerm_eq hS hO hl]
+  rfl
+
+end BackgroundRestrict
+
 end Activity
 
 /-! ### `prop:mean-integral`(ii) -/
@@ -335,11 +381,11 @@ theorem mean_integral_logarithm_of_rate {ρ β ρD : ℝ} (hr : IsActivitySumRat
           E₀ εV cA (Cm * ηm ^ 2 * M ^ 4) t) *
           Real.exp (-(ρ - PolymerGrid.kappa2) * G.linSize X) := by
   have hS' := hS.isActivitySetting hl
-  have hε0 := meanActivityConstant_nonneg (β := β) (L := ((G.side / g.side : ℕ) : ℝ)) (M := M)
-    (κ := κ) (E₀ := E₀) (θ := Cm * ηm ^ 2 * M ^ 4) (t := t) hS'.εV_pos.le hS'.cA_pos.le
-  have hX := hS'.Xsup_nonneg hl
+  have hε0 := hS.Xsup_mul_meanActivityConstant_nonneg hl β ((G.side / g.side : ℕ) : ℝ)
+    (Cm * ηm ^ 2 * M ^ 4)
   obtain ⟨hne, hL, -, -, hbd⟩ := CubeGrid.polymer_logarithm (Cubes.polymersMeeting Λ)
-    (fun _ ↦ Cubes.isConn_of_mem_polymersMeeting) hρ (by positivity) hε'
+    (fun _ ↦ Cubes.isConn_of_mem_polymersMeeting) hρ
+    (by rw [mul_assoc]; exact mul_nonneg (by norm_num) hε0) hε'
     (fun Z ↦ activity g G (D.paramTerm K m c O l (a l)) Z.1) fun Z ↦ by
       rw [neg_mul]
       exact hc.norm_activity_paramTerm_le_of_rate hS hO.isBackgroundActivityOperators hA hr hθ hε
@@ -380,18 +426,16 @@ theorem mean_integral_logarithm (hθ : Cm * ηm ^ 2 * M ^ 4 ≤ 1)
   obtain ⟨h₁, h₂, h₃, h₄⟩ := hc.mean_integral_logarithm_of_rate hγ hS hA hK hKc hm hO hΓ hY hB hl
     hre (.of_ten_kappa2_le hκ) (by linarith) hθ hε
     (hε'.trans_eq (by congr 2; ring))
-  have hS' := hS.isActivitySetting hl
   have hC : 0 ≤ PolymerGrid.C7 * (2 ^ 11 * Xsup * meanActivityConstant 377
-      ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA (Cm * ηm ^ 2 * M ^ 4) t) :=
-    mul_nonneg (div_pos (Real.exp_pos _) PolymerGrid.c7_pos).le (mul_nonneg
-      (mul_nonneg (by norm_num) (hS'.Xsup_nonneg hl))
-      (meanActivityConstant_nonneg hS'.εV_pos.le hS'.cA_pos.le))
+      ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA (Cm * ηm ^ 2 * M ^ 4) t) := by
+    rw [mul_assoc (2 ^ 11)]
+    exact mul_nonneg PolymerGrid.C7_pos.le (mul_nonneg (by norm_num)
+      (hS.Xsup_mul_meanActivityConstant_nonneg hl _ _ _))
   refine ⟨h₁, h₂, h₃, fun X ↦ (h₄ X).trans ?_⟩
-  have hd := CubeGrid.linSize_nonneg (g := G) X
   calc _ ≤ PolymerGrid.C7 * (2 ^ 11 * Xsup * meanActivityConstant 377
         ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA (Cm * ηm ^ 2 * M ^ 4) t) *
-        Real.exp (-(κ * G.linSize X)) :=
-      mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith)) hC
+        Real.exp (-(κ * G.linSize X)) := mul_le_mul_of_nonneg_left
+          (exp_neg_eleven_tenths_sub_kappa2_mul_le hκ (CubeGrid.linSize_nonneg X)) hC
     _ = _ := by ring
 
 open scoped Classical in

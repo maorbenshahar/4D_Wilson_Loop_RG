@@ -148,6 +148,7 @@ import CoreLean.WilsonLoop.Core.MeanActivityTerm
 import CoreLean.WilsonLoop.Core.MeanChainsRegular
 import CoreLean.WilsonLoop.Core.MeanDomain
 import CoreLean.WilsonLoop.Core.MeanIntegral
+import CoreLean.WilsonLoop.Core.MeanIntegralPotentials
 import CoreLean.WilsonLoop.Core.MeanTransport
 import CoreLean.WilsonLoop.Core.MeanTransportBridge
 import CoreLean.WilsonLoop.Core.MeanTransportTests
