@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Piecewise
 import Mathlib.Data.Finset.Update
 import Mathlib.Logic.Function.DependsOn
@@ -14,7 +15,9 @@ file adds what follows from it at the points which change some of the variables:
 * `DependsOn.apply_piecewise`: `f (t.piecewise x y) = f y` when `t` is disjoint from `s`;
   `dependsOn_piecewise`, `dependsOn_comp_piecewise`: `x ↦ t.piecewise x y`, and any function of
   it, reads only `t`;
-* `DependsOn.comp`, `DependsOn.comp₂`: functions of functions which read only `s`.
+* `DependsOn.comp`, `DependsOn.comp₂`: functions of functions which read only `s`;
+  `DependsOn.mul`, `DependsOn.add`, `dependsOn_finsetProd`, `dependsOn_finsetSum`: products and
+  sums; `dependsOn_pi`: a family of such functions; `DependsOn.ite`: definitions by cases.
 
 They serve the expansion in parameters of the Balaban Core (`lem:parameter-expansion`,
 `lem:fluctuation-identity`(iii)), whose factors read only the parameters of their classes.
@@ -34,6 +37,36 @@ theorem DependsOn.comp (hf : DependsOn f s) (k : β → γ) : DependsOn (fun x �
 theorem DependsOn.comp₂ {g : (Π i, α i) → γ} (hf : DependsOn f s) (hg : DependsOn g s)
     (op : β → γ → δ) : DependsOn (fun x ↦ op (f x) (g x)) s :=
   fun _ _ h ↦ congrArg₂ op (hf h) (hg h)
+
+/-- A product of two functions which read only `s` reads only `s`. -/
+@[to_additive /-- A sum of two functions which read only `s` reads only `s`. -/]
+theorem DependsOn.mul [Mul β] {g : (Π i, α i) → β} (hf : DependsOn f s) (hg : DependsOn g s) :
+    DependsOn (fun x ↦ f x * g x) s :=
+  hf.comp₂ hg (· * ·)
+
+/-- A finite product of functions which read only `s` reads only `s`. -/
+@[to_additive /-- A finite sum of functions which read only `s` reads only `s`. -/]
+theorem dependsOn_finsetProd [CommMonoid β] {κ : Type*} (t : Finset κ)
+    {f : κ → (Π i, α i) → β} (hf : ∀ k ∈ t, DependsOn (f k) s) :
+    DependsOn (fun x ↦ ∏ k ∈ t, f k x) s :=
+  fun _ _ h ↦ Finset.prod_congr rfl fun k hk ↦ hf k hk h
+
+/-- **A family of functions which read only `s`, as one function with values in the functions on
+the parameters, reads only `s`**; so does every function of the family, an integral over the
+parameter for instance (`DependsOn.comp`). -/
+theorem dependsOn_pi {κ : Type*} {f : κ → (Π i, α i) → β} (hf : ∀ k, DependsOn (f k) s) :
+    DependsOn (fun x k ↦ f k x) s :=
+  fun _ _ h ↦ funext fun k ↦ hf k h
+
+/-- **A function defined by cases on a condition, all of which read only `s`, reads only `s`.** -/
+theorem DependsOn.ite {p : (Π i, α i) → Prop} [DecidablePred p] {g : (Π i, α i) → β}
+    (hp : DependsOn p s) (hf : DependsOn f s) (hg : DependsOn g s) :
+    DependsOn (fun x ↦ if p x then f x else g x) s := by
+  intro x y h
+  have hpxy : p x ↔ p y := Iff.of_eq (hp h)
+  by_cases hx : p x
+  · simp only [hx, hpxy.1 hx, ite_true, hf h]
+  · simp only [hx, mt hpxy.2 hx, ite_false, hg h]
 
 section Update
 

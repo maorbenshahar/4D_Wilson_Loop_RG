@@ -8,13 +8,14 @@ import CoreLean.WilsonLoop.Core.StageTests
 The proof of `lem:r-decomposition` in the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) lets the
 groups `𝒢^X_j` of a small and old component `X` act on the functions of another component `Y`, and
 concludes that they act trivially: "the groups of different components act on different bonds".
-This file gives the two halves of that remark in the language of `Data.DependsOn`
-(`Core/DataLocality.lean`).
+This file gives the two halves of that remark in the language of `Data.DependsOnBonds`
+(`Core/DataBonds.lean`).
 
 * **What `𝒢^X_j` moves.**  The transformation `ũ` of `u ∈ 𝒢^X_j` (`lem:stage-invariance`) is `1`
   off `W_j^{∼5}(X)`, hence off `X` for `h ≤ j < n`; it fixes the scales `> j`.  So it fixes the data
   on `B_Y = bondsUpTo n Y ∪ bondsFrom n`, the bonds of `Y` up to the scale `n` and all the bonds of
-  the scales `≥ n` (`Label.componentBonds`), for every other component `Y`.
+  the scales `≥ n` (`Label.readBonds`), for every other component `Y`: the bonds on which the
+  functions of `Y` depend, as the locality of its factors shows.
 * **What the stages of `Y` read.**  The bonds of a stage of `Y` (`def:preparatory-tests`) lie within
   `Y`, so the successive data `V^{(m)}` of `Y` (`def:successive-sequences`(ii)) carry agreement on
   `B_Y` to agreement on `B_Y`, by the locality of the averages (`lem:average`(ii)).
@@ -24,8 +25,8 @@ The separation of `X` and `Y` is only that distinct components are disjoint
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Label.componentBonds`: the bonds `B_Y` read by the functions of a
-  component `Y`.
+* `CoreLean.WilsonLoop.Label.readBonds`: the bonds `B_Y` on which the functions of a component `Y`
+  depend, and on which the groups of the other components fix the data.
 
 ## Main statements
 
@@ -37,7 +38,7 @@ The separation of `X` and `Y` is only that distinct components are disjoint
   the geometry of the bonds of the stages.
 * `Label.stageBlockGauge_eq_one_of_notMem_oldNbhd`,
   `Label.IsSmallOld.stageBlockGauge_eq_one_of_notMem_unionSites`: the support of `ũ`.
-* `Label.IsSmallOld.eqOn_stageGaugeTransform`: `𝒢^X_j` fixes the data on `B_Y`, `Y ≠ X`.
+* `Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`: `𝒢^X_j` fixes the data on `B_Y`, `Y ≠ X`.
 * `Label.IsSmallOld.eqOn_stageNext`, `Label.IsSmallOld.eqOn_stageData`: the successive data of `Y`
   carry agreement on `B_Y` to agreement on `B_Y`.
 
@@ -187,18 +188,21 @@ end IsSmallOld
 /-! ### The bonds read by the functions of a component -/
 
 variable (ℓ) in
-/-- **The bonds `B_Y` read by the functions of a component `Y`** (Core, `lem:r-decomposition`):
-the bonds of the scales `≤ n` with both end-centres in `Y`, and all the bonds of the scales `≥ n`.
-The groups of the other components fix the data on them
-(`Label.IsSmallOld.eqOn_stageGaugeTransform`). -/
-def componentBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
+/-- **The bonds `B_Y` on which the functions of a component `Y` depend**: the bonds of the scales
+`≤ n` with both end-centres in `Y`, and all the bonds of the scales `≥ n`.  That the functions of
+`Y` read them only is shown factor by factor (the stage factors, `𝗀_jψ_j`, `θ̄_j`, `φ_Λ`); the groups of
+the other components fix the data on them (`Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`).
+This formalises the "different bonds" of the Core in the proof of `lem:r-decomposition`.  Not to be
+confused with `DensityTerm.componentBonds` (`Core/ComponentForm.lean`), the bonds of `T^{(n)}`
+which meet a component of a term and are not Haar distributed (`def:density`(iv)). -/
+def readBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
   C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) ∪ C.bondsFrom n
 
-theorem bondsUpTo_subset_componentBonds {m : ℕ} (hm : m ≤ n) :
-    C.bondsUpTo m ((C.pi n ℓ.ord_le).unionSites Y) ⊆ ℓ.componentBonds Y :=
+theorem bondsUpTo_subset_readBonds {m : ℕ} (hm : m ≤ n) :
+    C.bondsUpTo m ((C.pi n ℓ.ord_le).unionSites Y) ⊆ ℓ.readBonds Y :=
   (Scales.bondsUpTo_mono hm Subset.rfl).trans Set.subset_union_left
 
-theorem bondsFrom_subset_componentBonds : C.bondsFrom n ⊆ ℓ.componentBonds Y :=
+theorem bondsFrom_subset_readBonds : C.bondsFrom n ⊆ ℓ.readBonds Y :=
   Set.subset_union_right
 
 /-! ### The support of `ũ` -/
@@ -256,10 +260,10 @@ theorem eqOn_stageGaugeTransform_bondsFrom {j : ℕ} {hj : j < n}
 `lem:r-decomposition`: "the groups of different components acting on different bonds"), for
 `h ≤ j < n`, `n₀ < j` included.  The separation is that distinct components are disjoint
 (`IsSmallOld.disjoint_unionSites`). -/
-theorem IsSmallOld.eqOn_stageGaugeTransform (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y)
-    (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j)
+theorem IsSmallOld.eqOn_stageGaugeTransform_readBonds (hX : ℓ.IsSmallOld P X)
+    (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j)
     (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
-    Set.EqOn (ℓ.stageGaugeTransform P X j hj u W).toBond W.toBond (ℓ.componentBonds Y) := by
+    Set.EqOn (ℓ.stageGaugeTransform P X j hj u W).toBond W.toBond (ℓ.readBonds Y) := by
   refine Set.EqOn.union (eqOn_stageGaugeTransform_bondsUpTo u W n ?_)
     ((eqOn_stageGaugeTransform_bondsFrom u W).mono (Scales.bondsFrom_anti hj))
   exact (hX.disjoint_unionSites hY hXY).symm.mono_right
@@ -267,12 +271,12 @@ theorem IsSmallOld.eqOn_stageGaugeTransform (hX : ℓ.IsSmallOld P X) (hY : ℓ.
 
 /-- **A function which reads `B_Y` only is invariant under `𝒢^X_j`, `X ≠ Y`** (Core, the proof of
 `lem:r-decomposition`), for `h ≤ j < n`. -/
-theorem IsSmallOld.apply_stageGaugeTransform_eq_of_dependsOn {α : Type*}
-    {F : Data G C.toScales → α} (hF : Data.DependsOn F (ℓ.componentBonds Y))
+theorem IsSmallOld.apply_stageGaugeTransform_eq_of_dependsOnBonds {α : Type*}
+    {F : Data G C.toScales → α} (hF : Data.DependsOnBonds F (ℓ.readBonds Y))
     (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
     (hhj : P.oldOrder n ≤ j) (u : ℓ.stageGaugeSites P X j hj → G.carrier)
     (W : Data G C.toScales) : F (ℓ.stageGaugeTransform P X j hj u W) = F W :=
-  hF (hX.eqOn_stageGaugeTransform hY hXY hhj u W)
+  hF (hX.eqOn_stageGaugeTransform_readBonds hY hXY hhj u W)
 
 /-! ### The successive data of a component read the bonds in it -/
 
@@ -305,7 +309,7 @@ theorem IsSmallOld.eqOn_stageNext (hX : ℓ.IsSmallOld P X) {j : ℕ} {hj : j < 
 
 /-- **The successive data `V^{(m)}` of `X` carry agreement on every set `B` of bonds which contains
 the bonds in `X` of the scales `≤ n` to agreement on `B`** (Core, `def:successive-sequences`(ii),
-`lem:average`(ii)); for instance on `B_X` (`Label.componentBonds`). -/
+`lem:average`(ii)); for instance on `B_X` (`Label.readBonds`). -/
 theorem IsSmallOld.eqOn_stageData (hX : ℓ.IsSmallOld P X) {B : Set C.toScales.Bond}
     (hB : C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X) ⊆ B) {V V' : Data G C.toScales}
     (h : Set.EqOn V.toBond V'.toBond B) (m : ℕ) :
@@ -321,10 +325,10 @@ theorem IsSmallOld.eqOn_stageData (hX : ℓ.IsSmallOld P X) {B : Set C.toScales.
 
 /-- **A function of the successive data `V^{(m)}` of `X` which reads a set `B` of bonds containing
 the bonds in `X` of the scales `≤ n` only, as a function of `V`, reads `B` only.** -/
-theorem IsSmallOld.dependsOn_comp_stageData {α : Type*} (hX : ℓ.IsSmallOld P X)
+theorem IsSmallOld.dependsOnBonds_comp_stageData {α : Type*} (hX : ℓ.IsSmallOld P X)
     {B : Set C.toScales.Bond} (hB : C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X) ⊆ B)
-    {F : Data G C.toScales → α} (hF : Data.DependsOn F B) (m : ℕ) :
-    Data.DependsOn (fun V ↦ F (ℓ.stageData P X hr V m)) B :=
+    {F : Data G C.toScales → α} (hF : Data.DependsOnBonds F B) (m : ℕ) :
+    Data.DependsOnBonds (fun V ↦ F (ℓ.stageData P X hr V m)) B :=
   hF.comp_data fun _ _ h ↦ hX.eqOn_stageData hB h m
 
 end Label

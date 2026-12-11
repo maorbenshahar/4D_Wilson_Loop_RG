@@ -73,6 +73,7 @@ import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
+import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.DataGauge
 import CoreLean.WilsonLoop.Core.DataLocality
 import CoreLean.WilsonLoop.Core.DataMean
