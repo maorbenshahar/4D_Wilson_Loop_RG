@@ -56,9 +56,11 @@ which vanish unless `C` meets `Λ`.  The bijection between the unions `Z` and th
   `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, which is `𝖧(⋃ 𝔐)` by `lem:fluctuation-identity`(iii), the tensor
   product of the spaces of the marked factors being identified with the product over the members
   of `𝔐`.  The statements here take `𝖧(⋃ 𝔐)`, the activity of the data with all its marked
-  factors, with values in the target `E'` of their product `m`.  The n-ary identification
-  `𝖧(⋃ 𝔐) = ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is not yet formalised; only the binary
-  `IsActivityTermConstants.activity_union_of_separated` exists (ledger #775).
+  factors, with values in the target `E'` of their product `m`.  For marked factors with values
+  in a commutative algebra the product `𝖧(⋃ 𝔐) = Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is
+  `IsActivityTermConstants.activity_sup_eq_prod_of_isMarkedFamily` (`Core/ActivityProduct.lean`),
+  which gives these representations with the Core's product; the general multilinear
+  `⊗_{M ∈ 𝔐}` is not yet formalised (ledger #775).
 * **`𝖧_∅`** is the activity of the data and the geometry with the marks of the empty subset of
   `𝔊` (`FluctuationData.restrictMarks`, `FluctuationGeometry.restrictMarks`), with values in `ℂ`
   and the empty product `1` of marked factors.
@@ -133,6 +135,29 @@ abbrev vacuumParamTerm (D : FluctuationData T F P ι 𝔊 E) (K : FluctuationGeo
     (μ : (T → F) × (T → F)) : Finset Q → (Q' → ℂ) → ℂ :=
   (D.restrictMarks ∅).paramTerm (K.restrictMarks ∅)
     (ContinuousMultilinearMap.constOfIsEmpty ℂ (fun x : (∅ : Set 𝔊) ↦ E x) 1) c O l μ
+
+/-- **The functions `f(Z₀; ·)` of the data with the marked factors of `S` only** (Core,
+`lem:fluctuation-identity`: "`𝖧_{𝔊'}(Z)` […] the activity […] for the same data with the marked
+factors of `𝔊'` only, with values in the tensor product of their spaces"): those of the data and
+the geometry with the marks of `S` (`FluctuationData.restrictMarks`) and a product `f` of their
+marked factors, with values in its target `E'` in the place of the tensor product.  Their
+activities are the Core's `𝖧_{𝔊'}` for `𝔊' = S`; `vacuumParamTerm` is the case `S = ∅`, `f = 1`
+(`vacuumParamTerm_eq_restrictParamTerm`). -/
+abbrev restrictParamTerm {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E']
+    (D : FluctuationData T F P ι 𝔊 E) (K : FluctuationGeometry T ι 𝔊 Q) (S : Set 𝔊) [Fintype S]
+    (f : ContinuousMultilinearMap ℂ (fun x : S ↦ E x) E') (c : FibrePairing F W)
+    (O : P → Finset Q → (Q' → ℂ) → ConditioningOperators T W) (l : P) (μ : (T → F) × (T → F)) :
+    Finset Q → (Q' → ℂ) → E' :=
+  (D.restrictMarks S).paramTerm (K.restrictMarks S) f c O l μ
+
+omit [Fintype 𝔊] in
+/-- `𝖧_∅` is `𝖧_{𝔊'}` for `𝔊' = ∅` and the empty product `1` of marked factors. -/
+theorem vacuumParamTerm_eq_restrictParamTerm (D : FluctuationData T F P ι 𝔊 E)
+    (K : FluctuationGeometry T ι 𝔊 Q) (c : FibrePairing F W)
+    (O : P → Finset Q → (Q' → ℂ) → ConditioningOperators T W) (l : P) (μ : (T → F) × (T → F)) :
+    D.vacuumParamTerm K c O l μ = D.restrictParamTerm K ∅
+      (ContinuousMultilinearMap.constOfIsEmpty ℂ (fun x : (∅ : Set 𝔊) ↦ E x) 1) c O l μ :=
+  rfl
 
 omit [Fintype 𝔊] in
 /-- **The data without marks do not depend on the labelling of the empty set of marks**: the
@@ -352,9 +377,9 @@ compatible polymers which meet `Λ` and are compatible with every member of `�
 `(Π_{Z ∈ 𝒵} 𝖧_∅(Z)) • 𝖧(⋃ 𝔐)`: `𝖧_∅` the activities of the data without marks
 (`FluctuationData.vacuumParamTerm`), `𝖧(⋃ 𝔐)` the activity of the union of the members of `𝔐`,
 in the place of the Core's `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, to which it is equal by
-`lem:fluctuation-identity`(iii).  The n-ary identification
-`𝖧(⋃ 𝔐) = ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is not yet formalised; only the binary
-`activity_union_of_separated` exists (ledger #775).
+`lem:fluctuation-identity`(iii).  For marked factors with values in a commutative algebra this is
+`integral_eq_sum_markedPairs_prod` (`Core/ActivityProduct.lean`); the general multilinear
+`⊗_{M ∈ 𝔐}` is not yet formalised (ledger #775).
 
 The hypotheses are those of `integral_eq_polymerSum`: the setting of `lem:activity-term`, a
 proper and connected geometry, nested grids, the operator hypotheses at `λ`
@@ -389,9 +414,10 @@ open scoped Classical in
 the fluctuation integral is the sum over the families `𝔐` of marked polymers of the polymer sum
 `Ξ(𝔐)` of the activities `𝖧_∅` over the polymers which meet `Λ` and are compatible with every
 member of `𝔐`, times `c(𝔐) = 𝖧(⋃ 𝔐)`, under the hypotheses of `integral_eq_sum_markedPairs`.
-The Core's `c(𝔐)` is `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.  The n-ary identification
-`𝖧(⋃ 𝔐) = ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is not yet formalised; only the binary
-`activity_union_of_separated` exists (ledger #775). -/
+The Core's `c(𝔐)` is `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.  For marked factors with values in a commutative
+algebra, `𝖧(⋃ 𝔐) = Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is `activity_sup_eq_prod_of_isMarkedFamily`
+(`Core/ActivityProduct.lean`); the general multilinear `⊗_{M ∈ 𝔐}` is not yet formalised
+(ledger #775). -/
 theorem integral_eq_sum_polymerSum_smul [Nonempty 𝔊]
     (hc : IsActivityTermConstants.{0} c γf CB cA CA) (hγ : 0 < γf)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hg : g.side ∣ G.side)
@@ -413,9 +439,10 @@ open scoped Classical in
 /-- **`𝖨 = Σ_𝔐 Ξ(𝔐) 𝖧(⋃ 𝔐)` with upstream's `Ξ(𝔐)`** (`CoreLean.PolymerGrid.Xim`): the
 representation `I = Σ_𝔐 Ξ(𝔐) c(𝔐)` which upstream's `CoreLean.PolymerGrid.marked_expansion`
 takes, with `c(𝔐) = 𝖧(⋃ 𝔐)`, under the hypotheses of `integral_eq_sum_markedPairs`.  The Core's
-`c(𝔐)` is `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.  The n-ary identification
-`𝖧(⋃ 𝔐) = ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is not yet formalised; only the binary
-`activity_union_of_separated` exists (ledger #775). -/
+`c(𝔐)` is `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.  For marked factors with values in a commutative algebra,
+`𝖧(⋃ 𝔐) = Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is `activity_sup_eq_prod_of_isMarkedFamily`
+(`Core/ActivityProduct.lean`); the general multilinear `⊗_{M ∈ 𝔐}` is not yet formalised
+(ledger #775). -/
 theorem integral_eq_sum_xim_smul [Nonempty 𝔊]
     (hc : IsActivityTermConstants.{0} c γf CB cA CA) (hγ : 0 < γf)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hg : g.side ∣ G.side)

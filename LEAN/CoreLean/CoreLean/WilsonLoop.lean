@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Cluster.Ursell
 import CoreLean.WilsonLoop.Core.ActivityFactorisation
 import CoreLean.WilsonLoop.Core.ActivityMarks
 import CoreLean.WilsonLoop.Core.ActivityPairUnion
+import CoreLean.WilsonLoop.Core.ActivityProduct
 import CoreLean.WilsonLoop.Core.ActivityRestrict
 import CoreLean.WilsonLoop.Core.ActivitySum
 import CoreLean.WilsonLoop.Core.ActivitySumConstants
