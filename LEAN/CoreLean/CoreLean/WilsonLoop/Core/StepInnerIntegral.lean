@@ -42,9 +42,9 @@ In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S`:
   `lem:step-term`**,
   `e^{𝒲(U_n(A)) - E} e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)} 𝒥/𝒥|_{A=0}
     = e^{𝒲(U_{n+1}) - E} exp(-½⟨A, Γ A⟩ + Θ(A))`.
-  Its hypothesis `𝒥/𝒥|_{A=0} > 0` is discharged by
-  `HistoryTests.StepIdentitySetting.stepJacobianRatio_pos` at the fibres of the step identity,
-  after the bridge `W = M(V_n)` between the step and the fibres of the step identity (owed).
+  Its hypothesis `𝒥/𝒥|_{A=0} > 0` is discharged at the step of a fibre of the step identity by
+  `HistoryTests.StepIdentitySetting.jacobianRatio_fibreStep_pos` (`Core/StepFibre.lean`), from
+  `StepIdentitySetting.stepJacobianRatio_pos`.
 
 ## Implementation notes
 
@@ -248,9 +248,8 @@ Gaussian weight", with `eq:step-gaussian`): at the field `eq:step-field`,
   = e^{𝒲(U_{n+1}) - E} exp(-½ ⟨A, Γ A⟩ + Θ(A))`,
 
 for the coupling of the step equal to `g_n` up to sign and a positive Jacobian ratio.  The
-hypothesis `hJ` is discharged by `HistoryTests.StepIdentitySetting.stepJacobianRatio_pos` at the
-fibres of the step identity, after the bridge `W = M(V_n)` between the step and the fibres of the
-step identity (owed).
+hypothesis `hJ` is discharged at the step of a fibre of the step identity by
+`HistoryTests.StepIdentitySetting.jacobianRatio_fibreStep_pos` (`Core/StepFibre.lean`).
 The factor `e^{𝒲(U_n(A)) - E}` is the function `Φ(V_n)` of the term where it does not vanish
 (`CoreTerm.IsDensityTerm.exponent_eq_exponentAt_oldBackground`), and the factor
 `e^{-g_n⁻² 𝐆}` is that of `stepFieldWeight` (`stepFieldWeight_stepField`).  With `𝐏^{(n)}`
