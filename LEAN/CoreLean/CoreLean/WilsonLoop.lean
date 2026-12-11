@@ -425,6 +425,9 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Interleave
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.PartitionSplitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Isometry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
@@ -433,6 +436,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
@@ -465,6 +469,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.MultilinearExt
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement

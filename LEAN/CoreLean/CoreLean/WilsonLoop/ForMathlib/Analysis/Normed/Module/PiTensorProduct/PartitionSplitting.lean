@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.PartitionSplitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Isometry
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
@@ -29,8 +30,11 @@ normed and complete (`Analysis/Normed/Module/PiTensorProduct/FiniteDimensional.l
 ## Main statements
 
 * `ContinuousMultilinearMap.PartitionSplitting.norm_tprodL_glue_apply`:
-  `‖J_𝔓 (t_S)_S‖ = ‖⨂ₜ_S t_S‖ ≤ Π_S ‖t_S‖`; `norm_tprodL_glue_le`: `‖J_𝔓‖ ≤ 1`.
-* `ContinuousMultilinearMap.PartitionSplitting.norm_ofPiTensorProduct_glue_le`: `‖J_𝔓‖ ≤ ‖m‖`.
+  `‖J_𝔓 (t_S)_S‖ = ‖⨂ₜ_S t_S‖`; `norm_tprodL_glue_apply_le`: `‖J_𝔓 (t_S)_S‖ ≤ Π_S ‖t_S‖`;
+  `norm_tprodL_glue_le`: `‖J_𝔓‖ ≤ 1`.
+* `ContinuousMultilinearMap.PartitionSplitting.norm_ofPiTensorProduct_glue_le`: `‖J_𝔓‖ ≤ ‖m‖`;
+  `norm_ofPiTensorProduct_glueAlong_apply_le`: `m` contracted with tensors `y_a` on the sets `b a`
+  of an indexed partition is bounded by `‖m‖ Π_a ‖y_a‖` ([WL] `lem:word-norm`).
 * `ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct_tprodL_glue`: for `m = tprodL`
   the maps of `ofPiTensorProduct` are those of `PartitionSplitting.tprodL`.
 
@@ -38,7 +42,8 @@ normed and complete (`Analysis/Normed/Module/PiTensorProduct/FiniteDimensional.l
 
 * The Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:fluctuation-identity`(iii)
   and (iv); [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`) `prop:marked-polymers`, whose marked factors
-  are tensors with one factor for each piece, and the bound `Π_M ‖Ĥ(M)‖` after it.
+  are tensors with one factor for each piece, the projective norm `eq:projective-norm`, and the
+  bound `lem:word-norm` of the words in which they are contracted (`eq:pre-grouping`).
 -/
 
 open Finset PiTensorProduct
@@ -81,14 +86,19 @@ theorem norm_tprodL_glue_apply (𝔓 : Finpartition (univ : Finset ι))
     ‖(tprodL 𝕜 E).glue 𝔓 t‖ = ‖⨂ₜ[𝕜] S, t S‖ := by
   rw [tprodL_glue_apply, norm_finpartitionEquiv]
 
-/-- **The map of a partition is a contraction**: `‖J_𝔓 (t_S)_S‖ ≤ Π_S ‖t_S‖`, that is,
-`‖J_𝔓‖ ≤ 1`. -/
+/-- **The map of a partition is a contraction**: `‖J_𝔓‖ ≤ 1`. -/
 theorem norm_tprodL_glue_le (𝔓 : Finpartition (univ : Finset ι)) :
     ‖(tprodL 𝕜 E).glue 𝔓‖ ≤ 1 :=
   (ContinuousLinearMap.norm_compContinuousMultilinearMap_le _ _).trans <|
     (mul_le_of_le_one_left (norm_nonneg _)
       (finpartitionIsometry 𝕜 E 𝔓).toLinearIsometry.norm_toContinuousLinearMap_le).trans
       (opNorm_tprodL_le 𝕜 _)
+
+/-- **The map of a partition is a contraction, pointwise**: `‖J_𝔓 (t_S)_S‖ ≤ Π_S ‖t_S‖`. -/
+theorem norm_tprodL_glue_apply_le (𝔓 : Finpartition (univ : Finset ι))
+    (t : ∀ S : 𝔓.parts, ⨂[𝕜] i : S.1, E i) :
+    ‖(tprodL 𝕜 E).glue 𝔓 t‖ ≤ ∏ S, ‖t S‖ :=
+  ((tprodL 𝕜 E).glue 𝔓).le_of_opNorm_le (norm_tprodL_glue_le 𝔓) t |>.trans_eq (one_mul _)
 
 variable {G : Type*} [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
 
@@ -128,5 +138,21 @@ theorem norm_ofPiTensorProduct_glue_le (m : ContinuousMultilinearMap 𝕜 E G)
   refine (ContinuousLinearMap.norm_compContinuousMultilinearMap_le _ _).trans ?_
   rw [LinearIsometryEquiv.norm_map]
   exact mul_le_of_le_one_right (norm_nonneg m) (norm_tprodL_glue_le 𝔓)
+
+/-- **The maps of `ofPiTensorProduct m` along an indexed family have norm at most `‖m‖`**. -/
+theorem norm_ofPiTensorProduct_glueAlong_le (m : ContinuousMultilinearMap 𝕜 E G) {κ : Type*}
+    (b : κ → Finset ι) (𝔐 : Finset κ) :
+    ‖(ofPiTensorProduct m).glueAlong b 𝔐‖ ≤ ‖m‖ :=
+  (ofPiTensorProduct m).norm_glueAlong_le (norm_ofPiTensorProduct_glue_le m)
+
+/-- **A continuous multilinear map contracted with tensors on the parts of an indexed partition**
+([WL] `lem:word-norm`, `eq:pre-grouping`): for tensors `y_a ∈ ⨂_{i ∈ b a} E i`, `a ∈ 𝔐`,
+`‖J((y_a)_a)‖ ≤ ‖m‖ Π_{a ∈ 𝔐} ‖y_a‖` for the projective norms (`eq:projective-norm`).  On
+elementary tensors `y_a = ⨂ₜ_{i ∈ b a} x i` the contraction is `m x`
+(`PartitionSplitting.apply_eq_glueAlong`), and it is defined from them by multilinearity. -/
+theorem norm_ofPiTensorProduct_glueAlong_apply_le (m : ContinuousMultilinearMap 𝕜 E G)
+    {κ : Type*} {b : κ → Finset ι} {𝔐 : Finset κ} (y : ∀ a : 𝔐, ⨂[𝕜] i : b a, E i) :
+    ‖(ofPiTensorProduct m).glueAlong b 𝔐 y‖ ≤ ‖m‖ * ∏ a, ‖y a‖ :=
+  (ofPiTensorProduct m).norm_glueAlong_apply_le (norm_ofPiTensorProduct_glue_le m) y
 
 end ContinuousMultilinearMap.PartitionSplitting

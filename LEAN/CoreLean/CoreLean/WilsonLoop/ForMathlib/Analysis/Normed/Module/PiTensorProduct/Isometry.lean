@@ -8,12 +8,17 @@ The identifications of tensor products that only reindex or regroup the factors 
 for the projective seminorms: `‖reindex e x‖ = ‖x‖`, and the regrouping
 `⨂_{⟨i, b⟩} M i b ≃ ⨂_i ⨂_b M i b` (`PiTensorProduct.sigmaCurry`) and, for a finite partition `𝔓`,
 `⨂_{S ∈ 𝔓} ⨂_{i ∈ S} M i ≃ ⨂_i M i` (`PiTensorProduct.finpartitionEquiv`) preserve the norm.  The
-factors are any seminormed spaces over a nontrivially normed field.
+factors are any seminormed spaces over a nontrivially normed field.  The projective seminorm
+of Mathlib (`PiTensorProduct.projectiveSeminorm`) is the norm `eq:projective-norm` of [WL]: the
+infimum of `Σ_α Π_i ‖x_{α,i}‖` over the representations `x = Σ_α ⨂ₜ_i x_{α,i}`.
 
 The tool is the universal property of the projective seminorm
 (`PiTensorProduct.norm_eval_le_projectiveSeminorm`): a linear map of the tensor product bounded
 on the pure tensors by `C Π_i ‖m i‖` is bounded by `C ‖x‖`
-(`PiTensorProduct.norm_map_le_of_norm_map_tprod_le`); applied slot by slot, a multilinear map of
+(`PiTensorProduct.norm_apply_le_of_forall_tprod`; for a continuous linear map,
+`PiTensorProduct.opNorm_le_of_forall_tprod`: `‖φ‖ ≤ C`).  This is the last step of the proof of
+[WL] `lem:word-norm`: a bound on elementary tensors extends to all tensors by multilinearity and
+the infimum of `eq:projective-norm`.  Applied slot by slot, a multilinear map of
 tensor products bounded on the products of pure tensors is bounded by the product of the
 projective norms of its arguments (`PiTensorProduct.norm_multilinearMap_le_of_tprod_tprod`).  A
 Mathlib candidate.
@@ -29,8 +34,10 @@ Mathlib candidate.
 ## Main statements
 
 * `PiTensorProduct.opNorm_tprodL_le`: `‖tprodL‖ ≤ 1`.
-* `PiTensorProduct.norm_map_le_of_norm_map_tprod_le`: a linear map of the tensor product with
+* `PiTensorProduct.norm_apply_le_of_forall_tprod`: a linear map of the tensor product with
   `‖φ (⨂ₜ m)‖ ≤ C Π_i ‖m i‖` satisfies `‖φ x‖ ≤ C ‖x‖`;
+  `PiTensorProduct.opNorm_eq_norm_compContinuousMultilinearMap_tprodL`: `‖φ‖ = ‖φ ∘ tprodL‖`,
+  and `PiTensorProduct.opNorm_le_of_forall_tprod`: the same for the operator norm;
   `PiTensorProduct.norm_multilinearMap_le_of_tprod_tprod`: a multilinear map of tensor products
   with `‖g (⨂ₜ_b m i b)_i‖ ≤ C Π_i Π_b ‖m i b‖` satisfies `‖g t‖ ≤ C Π_i ‖t i‖`.
 * `PiTensorProduct.norm_reindex`: `‖reindex e x‖ = ‖x‖`.
@@ -40,7 +47,9 @@ Mathlib candidate.
 ## References
 
 * The Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:fluctuation-identity`(iii);
-  [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), after `prop:marked-polymers`: the tensors `Ĥ(M)` are
+  [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`): the projective norm `eq:projective-norm` of the
+  insertions, `lem:word-norm` (words are bounded by the products of the projective norms of
+  their insertions), and `eq:pre-grouping`, where the tensors `Ĥ(M)` of `prop:marked-polymers` are
   contracted into words and bounded by `Π_M ‖Ĥ(M)‖`.
 -/
 
@@ -58,8 +67,10 @@ variable {ι : Type*} [Fintype ι] {E : ι → Type*} [∀ i, SeminormedAddCommG
   [∀ i, NormedSpace 𝕜 (E i)] {F : Type*} [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
 
 /-- **A linear map of the tensor product bounded on the pure tensors is bounded**: if
-`‖φ (⨂ₜ m)‖ ≤ C Π_i ‖m i‖` for all `m`, then `‖φ x‖ ≤ C ‖x‖` for the projective seminorm. -/
-theorem norm_map_le_of_norm_map_tprod_le (φ : (⨂[𝕜] i, E i) →ₗ[𝕜] F) {C : ℝ} (hC : 0 ≤ C)
+`‖φ (⨂ₜ m)‖ ≤ C Π_i ‖m i‖` for all `m`, then `‖φ x‖ ≤ C ‖x‖` for the projective seminorm
+(`eq:projective-norm` of [WL]; the step "take the infimum over the representations" of the proof
+of [WL] `lem:word-norm`). -/
+theorem norm_apply_le_of_forall_tprod (φ : (⨂[𝕜] i, E i) →ₗ[𝕜] F) {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ m : ∀ i, E i, ‖φ (tprod 𝕜 m)‖ ≤ C * ∏ i, ‖m i‖) (x : ⨂[𝕜] i, E i) :
     ‖φ x‖ ≤ C * ‖x‖ := by
   let f := MultilinearMap.mkContinuous (φ.compMultilinearMap (tprod 𝕜)) C h
@@ -70,6 +81,19 @@ theorem norm_map_le_of_norm_map_tprod_le (φ : (⨂[𝕜] i, E i) →ₗ[𝕜] F
   rw [← hφ]
   exact (norm_eval_le_projectiveSeminorm f x).trans
     (mul_le_mul_of_nonneg_right (MultilinearMap.mkContinuous_norm_le _ hC _) (norm_nonneg x))
+
+/-- **The norm of a continuous linear map of the tensor product is that of its restriction to
+the pure tensors**: `‖φ‖ = ‖φ ∘ tprodL‖`, by the universal property `liftIsometry`. -/
+theorem opNorm_eq_norm_compContinuousMultilinearMap_tprodL (φ : (⨂[𝕜] i, E i) →L[𝕜] F) :
+    ‖φ‖ = ‖φ.compContinuousMultilinearMap (tprodL 𝕜)‖ := by
+  rw [← liftIsometry_symm_apply, LinearIsometryEquiv.norm_map]
+
+/-- **A continuous linear map of the tensor product bounded on the pure tensors**: if
+`‖φ (⨂ₜ m)‖ ≤ C Π_i ‖m i‖` for all `m`, then `‖φ‖ ≤ C` for the projective seminorm. -/
+theorem opNorm_le_of_forall_tprod (φ : (⨂[𝕜] i, E i) →L[𝕜] F) {C : ℝ} (hC : 0 ≤ C)
+    (h : ∀ m : ∀ i, E i, ‖φ (tprod 𝕜 m)‖ ≤ C * ∏ i, ‖m i‖) : ‖φ‖ ≤ C := by
+  rw [opNorm_eq_norm_compContinuousMultilinearMap_tprodL]
+  exact ContinuousMultilinearMap.opNorm_le_bound hC fun m ↦ by simpa [tprodL_toFun] using h m
 
 variable (𝕜 E) in
 /-- **The canonical multilinear map `m ↦ ⨂ₜ m` has norm at most one** for the projective norm. -/
@@ -88,11 +112,11 @@ variable {ι ι₂ : Type*} [Fintype ι] [Fintype ι₂] {E : ι → Type*}
 /-- **Reindexing the factors preserves the projective norm**: `‖reindex e x‖ = ‖x‖`. -/
 theorem norm_reindex (e : ι ≃ ι₂) (x : ⨂[𝕜] i, E i) : ‖reindex 𝕜 E e x‖ = ‖x‖ := by
   refine le_antisymm ?_ ?_
-  · simpa using norm_map_le_of_norm_map_tprod_le (reindex 𝕜 E e).toLinearMap zero_le_one
+  · simpa using norm_apply_le_of_forall_tprod (reindex 𝕜 E e).toLinearMap zero_le_one
       (fun m ↦ by
         rw [LinearEquiv.coe_coe, reindex_tprod, one_mul]
         exact (projectiveSeminorm_tprod_le _).trans_eq (e.symm.prod_comp fun i ↦ ‖m i‖)) x
-  · have := norm_map_le_of_norm_map_tprod_le (reindex 𝕜 E e).symm.toLinearMap zero_le_one
+  · have := norm_apply_le_of_forall_tprod (reindex 𝕜 E e).symm.toLinearMap zero_le_one
       (fun g ↦ by
         obtain ⟨f, rfl⟩ := (Equiv.piCongrLeft' E e).surjective g
         change ‖(reindex 𝕜 E e).symm (tprod 𝕜 fun i ↦ f (e.symm i))‖ ≤
@@ -138,7 +162,7 @@ variable {ι : Type*} [Fintype ι] {β : ι → Type*} [∀ i, Fintype (β i)] {
 /-- **A multilinear map of tensor products bounded on the products of pure tensors is bounded**:
 if `‖g (⨂ₜ_b m i b)_i‖ ≤ C Π_i Π_b ‖m i b‖` for all `m`, then `‖g t‖ ≤ C Π_i ‖t i‖` for the
 projective seminorms.  The slots are freed one at a time by
-`norm_map_le_of_norm_map_tprod_le`. -/
+`norm_apply_le_of_forall_tprod`. -/
 theorem norm_multilinearMap_le_of_tprod_tprod
     (g : (Π i, ⨂[𝕜] b, M i b) →ₘₗ[𝕜] F) {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ m : ∀ i b, M i b, ‖g fun i ↦ tprod 𝕜 (m i)‖ ≤ C * ∏ i, ∏ b, ‖m i b‖)
@@ -157,7 +181,7 @@ theorem norm_multilinearMap_le_of_tprod_tprod
   | insert k s hk ih =>
     intro t m ht
     have hC' : 0 ≤ C * (∏ i ∈ s, ‖t i‖) * ∏ i ∈ (insert k s)ᶜ, ∏ b, ‖m i b‖ := by positivity
-    have key := norm_map_le_of_norm_map_tprod_le (g.toLinearMap t k) hC' (fun m' ↦ by
+    have key := norm_apply_le_of_forall_tprod (g.toLinearMap t k) hC' (fun m' ↦ by
       have := ih (Function.update t k (tprod 𝕜 m')) (Function.update m k m') fun i hi ↦ by
         by_cases hik : i = k
         · subst hik
@@ -184,7 +208,7 @@ variable (𝕜 M) in
 theorem norm_sigmaCurry (x : ⨂[𝕜] (j : Σ i, β i), M j.1 j.2) :
     ‖sigmaCurry 𝕜 M x‖ = ‖x‖ := by
   refine le_antisymm ?_ ?_
-  · simpa using norm_map_le_of_norm_map_tprod_le (sigmaCurry 𝕜 M) zero_le_one (fun m ↦ by
+  · simpa using norm_apply_le_of_forall_tprod (sigmaCurry 𝕜 M) zero_le_one (fun m ↦ by
       rw [sigmaCurry_tprod, one_mul, Fintype.prod_sigma]
       exact (projectiveSeminorm_tprod_le _).trans
         (prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun i _ ↦ projectiveSeminorm_tprod_le _)) x
@@ -194,7 +218,7 @@ theorem norm_sigmaCurry (x : ⨂[𝕜] (j : Σ i, β i), M j.1 j.2) :
         rw [LinearMap.compMultilinearMap_apply, LinearEquiv.coe_coe,
           sigmaCurryEquiv_symm_tprod_tprod, one_mul]
         exact (projectiveSeminorm_tprod_le _).trans_eq (Fintype.prod_sigma _))
-    have := norm_map_le_of_norm_map_tprod_le (sigmaCurryEquiv 𝕜 M).symm.toLinearMap
+    have := norm_apply_le_of_forall_tprod (sigmaCurryEquiv 𝕜 M).symm.toLinearMap
       zero_le_one (fun t ↦ hg t) (sigmaCurry 𝕜 M x)
     rw [one_mul, LinearEquiv.coe_coe, ← coe_sigmaCurryEquiv, LinearEquiv.symm_apply_apply] at this
     exact this
