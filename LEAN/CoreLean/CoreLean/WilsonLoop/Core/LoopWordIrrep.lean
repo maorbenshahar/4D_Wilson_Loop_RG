@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LoopArcs
 import CoreLean.WilsonLoop.Core.LoopWord
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
@@ -13,10 +14,22 @@ space of `π_c` with the operator norm, the functional is the normalised trace `
 the arcs `J` (`CoreLean.WilsonLoop.GField.hol`).  The normalised traces have norm at most one and
 the transports norm one (`CoreLean.norm_ntrL_le_one`, `CoreLean.WilsonLoop.Irrep.norm_toHom`),
 so [WL] `lem:word-norm` holds at this data (`CoreLean.WilsonLoop.norm_familyLoopsWord_irrep_le`,
-`CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_hol_le`).  Without insertions, with the
-transport around each whole loop, the word is the observable `W_𝒞 = Π_i χ_i(U(C_i))` of the
-ensemble ([WL] `sec:dressed-loops`(c), `w(∅) = Π_i f^{(i)}`;
-`CoreLean.WilsonLoop.Ensemble.familyLoopsWord_empty_eq_observable`).
+`CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_hol_le`).
+
+For splittings of the loops of an ensemble at their intervals (`CoreLean.WilsonLoop.ArcSplitting`,
+`Core/LoopArcs.lean`) the transports are those along the arcs outside the intervals
+(`CoreLean.WilsonLoop.Ensemble.arcTransport`), and `lem:word-norm` holds for them
+(`CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_arc_le`).  Putting at each interval the
+transport along it gives back the observable `W_𝒞 = Π_i χ_i(U(C_i))` of the ensemble
+(`CoreLean.WilsonLoop.Ensemble.loopsWord_arcTransport_intervalTransport`); in particular, without
+intervals, the word of the empty family is the observable ([WL] `sec:dressed-loops`(c),
+`w(∅) = Π_i f^{(i)}`; `CoreLean.WilsonLoop.Ensemble.familyLoopsWord_empty_arcTransport`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.Ensemble.arcTransport`, `CoreLean.WilsonLoop.Ensemble.intervalTransport`:
+  the matrices `π_c(U(J))` of the transports along the arcs outside the intervals and along the
+  intervals.
 
 ## Main statements
 
@@ -24,19 +37,28 @@ ensemble ([WL] `sec:dressed-loops`(c), `w(∅) = Π_i f^{(i)}`;
   and transports `π_c(g_{c,j})`.
 * `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_hol_le`: the same for the loops of an
   ensemble and the transports `π_c(V(γ_{c,j}))` of a gauge field along paths `γ_{c,j}`.
-* `CoreLean.WilsonLoop.Ensemble.familyLoopsWord_empty_eq_observable`: the word of the empty family
+* `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_arc_le`: the same for the transports along
+  the arcs of the loops outside the intervals.
+* `CoreLean.WilsonLoop.ArcSplitting.loopWord_hol`: the word of a loop at the transports of its
+  intervals is the character `χ(U(C))`.
+* `CoreLean.WilsonLoop.Ensemble.loopsWord_arcTransport_intervalTransport`: the word of the loops
+  at the transports of the intervals is the observable of the ensemble.
+* `CoreLean.WilsonLoop.Ensemble.familyLoopsWord_empty_arcTransport`,
+  `CoreLean.WilsonLoop.Ensemble.familyLoopsWord_empty_eq_observable`: the word of the empty family
   is the observable of the ensemble.
 
 ## Implementation notes
 
-* The arcs are any paths `γ_{c,j} : List (Bond m)`; the statements do not need them to be the arcs
-  of the loop `C_c` between the insertions, for which there is no Lean object yet.
-* The loops of an ensemble are indexed by `Fin E.loops.length`.
+* In `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_hol_le` the arcs are any paths
+  `γ_{c,j} : List (Bond m)`; the arcs of the loops between their intervals are the case
+  `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_arc_le`.
+* The loops of an ensemble are indexed by `Fin E.loops.length`, and read on the lattice of the
+  field as `CoreLean.WilsonLoop.refinePath r C.bonds`, whose transport is `C.hol r`.
 
 ## References
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `def:loop-ensemble`(iii), `eq:ensemble-observable`,
-  Section `sec:dressed-loops`(c), `eq:projective-norm` and `lem:word-norm`.
+  Section `sec:dressed-loops`(c), `eq:projective-norm`, `lem:word-norm` and `def:dressed-loop`.
 -/
 
 open Finset PiTensorProduct
@@ -65,6 +87,19 @@ theorem norm_familyLoopsWord_irrep_le (π : κ → Irrep G) (g : ∀ c, Fin (k c
   norm_familyLoopsWord_apply_le_of_norm_le_one (fun _ ↦ norm_ntrL_le_one)
     (fun c _ ↦ ((π c).norm_toHom _).le) Y
 
+/-- **The word of a loop at the transports of its intervals is the character**: for a splitting
+of a path `γ` into arcs `J_j` and intervals `I_j`, the word with the transports `π(U(J_j))` along
+the arcs and the operators `π(U(I_j))` at the intervals is `χ(U(γ))`, whatever the bond at which
+the reading begins. -/
+theorem ArcSplitting.loopWord_hol {m : ℕ} {γ : List (Bond m)} {k : ℕ} (S : ArcSplitting γ k)
+    (π : Irrep G) (V : GField G m) :
+    loopWord ntrL (fun j ↦ (π.toHom (V.hol (S.arc j)) : Matrix (Fin π.dim) (Fin π.dim) ℂ))
+        (fun j ↦ (π.toHom (V.hol (S.interval j)) : Matrix (Fin π.dim) (Fin π.dim) ℂ)) =
+      π.character (V.hol γ) := by
+  rw [loopWord_apply, ← π.character_hol_rotate V γ S.start, S.hol_rotate, Irrep.character,
+    ntrL_apply, map_mul, map_list_prod, List.map_ofFn]
+  simp [Function.comp_def]
+
 end Irrep
 
 namespace Ensemble
@@ -73,8 +108,8 @@ variable {n m : ℕ} (E : Ensemble n G)
 
 /-- **[WL] `lem:word-norm` for the loops of an ensemble**: with `k c` insertions on the loop `c`
 and the transports `π_c(V(γ_{c,j}))` of a gauge field `V` along any paths `γ_{c,j}` (in [WL] the
-arcs of `C_c` between the insertions), the word of a family is bounded by the product of the
-projective norms of its insertions. -/
+arcs of `C_c` between the insertions, `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_arc_le`),
+the word of a family is bounded by the product of the projective norms of its insertions. -/
 theorem norm_familyLoopsWord_hol_le (V : GField G m) {k : Fin E.loops.length → ℕ}
     (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {b : α → Finset (Σ c, Fin (k c))} {𝔐 : Finset α}
     (Y : ∀ a : 𝔐, ⨂[ℂ] p : b a,
@@ -83,6 +118,63 @@ theorem norm_familyLoopsWord_hol_le (V : GField G m) {k : Fin E.loops.length →
         Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) b 𝔐 Y‖ ≤ ∏ a, ‖Y a‖ :=
   norm_familyLoopsWord_irrep_le (κ := Fin E.loops.length) (k := k) (fun c ↦ E.loops[c].2)
     (fun c j ↦ V.hol (γ c j)) (b := b) (𝔐 := 𝔐) Y
+
+/-! ### The arcs of the loops between the intervals -/
+
+section Arcs
+
+variable {r : ℕ} {k : Fin E.loops.length → ℕ}
+  (S : ∀ c, ArcSplitting (refinePath r E.loops[c].1.bonds) (k c)) (V : GField G (r * n))
+
+/-- **The transports along the arcs outside the intervals** ([WL] Section `sec:dressed-loops`(c)):
+for a splitting `S c` of each loop `C_c`, read on the lattice of the field, at `k c` intervals,
+the matrices `π_c(U(J))` of the representation of the loop at the transports of `V` along its
+arcs `J = (S c).arc j` outside the intervals. -/
+noncomputable def arcTransport (c : Fin E.loops.length) (j : Fin (k c + 1)) :
+    Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ :=
+  E.loops[c].2.toHom (V.hol ((S c).arc j))
+
+/-- The transports along the intervals: the matrices `π_c(U(I))` of the representation of the loop
+at the transports of `V` along its intervals `I = (S c).interval j`, the insertions of a field
+without corrections.  It is indexed by the places `p = ⟨c, j⟩` of all the loops, as the operators
+of `CoreLean.WilsonLoop.loopsWord` are, while `CoreLean.WilsonLoop.Ensemble.arcTransport` takes
+`c` and `j` apart, as its transports are. -/
+noncomputable def intervalTransport (p : Σ c : Fin E.loops.length, Fin (k c)) :
+    Matrix (Fin E.loops[p.1].2.dim) (Fin E.loops[p.1].2.dim) ℂ :=
+  E.loops[p.1].2.toHom (V.hol ((S p.1).interval p.2))
+
+/-- **[WL] `lem:word-norm` for the arcs of the loops**: with the transports along the arcs
+outside the intervals, the word of a family is bounded by the product of the projective norms of
+its insertions, `|w(𝔅)| ≤ Π_{W ∈ 𝔅} ‖Y_W‖`. -/
+theorem norm_familyLoopsWord_arc_le {b : α → Finset (Σ c, Fin (k c))} {𝔐 : Finset α}
+    (Y : ∀ a : 𝔐, ⨂[ℂ] p : b a,
+      Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ) :
+    ‖familyLoopsWord (fun _ ↦ ntrL) (E.arcTransport S V) b 𝔐 Y‖ ≤ ∏ a, ‖Y a‖ :=
+  E.norm_familyLoopsWord_hol_le V (fun c j ↦ (S c).arc j) Y
+
+/-- **The word at the transports of the intervals is the observable**: putting at each interval
+the transport along it gives back `W_𝒞(U) = Π_i χ_i(U(C_i))` ([WL] `eq:ensemble-observable`),
+whatever the splittings of the loops. -/
+theorem loopsWord_arcTransport_intervalTransport :
+    loopsWord (fun _ ↦ ntrL) (E.arcTransport S V) (E.intervalTransport S V) =
+      E.observable r V := by
+  rw [loopsWord_apply, observable, ← Fin.prod_univ_fun_getElem]
+  exact Finset.prod_congr rfl fun c _ ↦ (S c).loopWord_hol E.loops[c].2 V
+
+/-- **The word of the empty family is the observable** ([WL] `sec:dressed-loops`(c),
+`w(∅) = Π_i f^{(i)}` with the leading words `f^{(i)} = χ_i(U(C_i))`): for splittings of the loops
+without intervals, the word of the empty family is `W_𝒞(U) = Π_i χ_i(U(C_i))`. -/
+theorem familyLoopsWord_empty_arcTransport
+    (S₀ : ∀ c : Fin E.loops.length, ArcSplitting (refinePath r E.loops[c].1.bonds) 0)
+    (b : α → Finset (Σ _ : Fin E.loops.length, Fin 0))
+    (Y : ∀ a : (∅ : Finset α), ⨂[ℂ] p : b a,
+      Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ) :
+    familyLoopsWord (n := fun _ ↦ 0) (fun _ ↦ ntrL) (E.arcTransport S₀ V) b ∅ Y =
+      E.observable r V := by
+  rw [familyLoopsWord_empty, ← E.loopsWord_arcTransport_intervalTransport S₀ V, loopsWord_apply]
+  simp
+
+end Arcs
 
 /-- **The word of the empty family is the observable** ([WL] `sec:dressed-loops`(c),
 `w(∅) = Π_i f^{(i)}` with the leading words `f^{(i)} = χ_i(U(C_i))`, and
@@ -94,9 +186,8 @@ theorem familyLoopsWord_empty_eq_observable (r : ℕ) (V : GField G (r * n))
       Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ) :
     familyLoopsWord (n := fun _ ↦ 0) (fun _ ↦ ntrL) (fun c _ ↦ (E.loops[c].2.toHom
         (E.loops[c].1.hol r V) : Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ))
-      b ∅ Y = E.observable r V := by
-  rw [familyLoopsWord_empty, observable, ← Fin.prod_univ_fun_getElem]
-  simp [ntrL_apply, Irrep.character]
+      b ∅ Y = E.observable r V :=
+  E.familyLoopsWord_empty_arcTransport V (fun _ ↦ ArcSplitting.whole _) b Y
 
 end Ensemble
 
