@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.OperationFactors
+import CoreLean.WilsonLoop.Core.StageLocality
 
 /-!
 # The invariance under the gauge fixings of the stages
@@ -232,20 +233,15 @@ variable (hX hL 𝔫)
 
 omit [CompactSpace G.carrier] in
 /-- **`ũ` is `id` off `Ω''_{j+1}`**: it is `u` on the blocks of order one of `T^{(j)}` of the
-points of `𝖯_j ⊂ D_j ⊂ Ω''_{j+1}`, which is a union of cells of `T^{(j+1)}`. -/
+points of `𝖯_j ⊂ D_j ⊂ Ω''_{j+1}`, which is a union of cells of `T^{(j+1)}`: the case
+`Z = Ω''_{j+1}` of `stageBlockGauge_eq_one_of_notMem_of_isUnion`. -/
 theorem stageBlockGauge_eq_one_of_notMem (hX : ℓ.IsSmallOld P.toOperationParams X) {j : ℕ}
     {hj : j < n} (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) {x : Site C.size}
     (hx : x ∉ ℓ.reducedΩ P.toOperationParams X (j + 1)) :
-    ℓ.stageBlockGauge P.toOperationParams X j hj u x = 1 := by
-  have hk : j + 1 ≤ C.k := hj.trans_le ℓ.ord_le
-  by_contra h
-  have hz : (C.cells j (by omega)).cubeOf x ∈ ℓ.stageGaugeSites P.toOperationParams X j hj := by
-    by_contra hz
-    exact h (Function.extend_apply' _ _ _ fun ⟨a, ha⟩ ↦ hz (ha ▸ a.2))
-  have hy := Finset.mem_filter.1 (Scales.mem_offCentrePoints.1 hz).1
-  rw [CubeGrid.parent_cubeOf (Scales.cells_side_dvd_cells (by omega) hk j.le_succ)] at hy
-  refine hx (((hX.isUnion_reducedΩ hk).of_dvd (C.cells_side_dvd_pi hk)).mem_iff_centre x |>.2 ?_)
-  exact (mem_sdiff.1 (mem_inter.1 (mem_inter.1 hy.2).1).2).1
+    ℓ.stageBlockGauge P.toOperationParams X j hj u x = 1 :=
+  stageBlockGauge_eq_one_of_notMem_of_isUnion
+    ((hX.isUnion_reducedΩ (hj.trans_le ℓ.ord_le)).of_dvd (C.cells_side_dvd_pi _))
+    (fun _ hy ↦ (mem_sdiff.1 (mem_inter.1 (mem_inter.1 hy).1).2).1) u hx
 
 /-- **The localised data of the sequence `l` do not see `𝒢_j` for `j < h + l`** (Core, the proof of
 `lem:stage-invariance`(iii)): `Ω^{(l)}_{j+1} = Ω''_{j+1}` contains the support of `ũ`
@@ -270,14 +266,9 @@ theorem stageLocalData_stageGaugeTransform_of_lt {l j : ℕ} {hj : j < n}
         rw [← stageΩ_of_le (by omega : j + 1 ≤ P.oldOrder n + l)]
         exact (hX.stageSeq hL l).Ω_anti (by omega)
       obtain ⟨-, h₁, h₂⟩ := (hX.stageSeq hL l).mem_layerBonds.1 hb
-      have e₁ : ℓ.stageBlockGauge _ X j hj u ((C.cells i hi).centre y) = 1 :=
-        stageBlockGauge_eq_one_of_notMem hX u fun h ↦ h₁ (hsub h)
-      have e₂ : ℓ.stageBlockGauge _ X j hj u ((C.cells i hi).centre (y + unit _ μ)) = 1 :=
-        stageBlockGauge_eq_one_of_notMem hX u fun h ↦ h₂ (hsub h)
-      rw [stageGaugeTransform, Data.gauge_apply_of_le _ _ hi]
-      change ℓ.stageBlockGauge _ X j hj u _ * W i μ y * (ℓ.stageBlockGauge _ X j hj u _)⁻¹ = _
-      rw [e₁, one_mul]
-      exact (congrArg (fun g ↦ W i μ y * g⁻¹) e₂).trans (by rw [inv_one, mul_one])
+      exact Data.gauge_apply_eq_self W hi
+        (stageBlockGauge_eq_one_of_notMem hX u fun h ↦ h₁ (hsub h))
+        (stageBlockGauge_eq_one_of_notMem hX u fun h ↦ h₂ (hsub h))
   · rw [hX.stageLocalData_of_notMem hL 𝔫 hi hb, hX.stageLocalData_of_notMem hL 𝔫 hi hb,
       stageGaugeTransform_apply_of_lt u W hj]
 

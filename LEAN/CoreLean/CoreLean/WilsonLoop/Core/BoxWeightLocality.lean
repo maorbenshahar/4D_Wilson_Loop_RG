@@ -45,9 +45,12 @@ only (`CubeTestParams.IsFreeLocal.boxBackground_congr`), and so do `w^r_X`, `ν^
 * `Label.resample_boxKernel_comm` (Core, the remark after `def:r-operation`): the resamplings of the
   boxes of distinct small and old components commute; `Label.rPrime_comm`,
   `Label.rPrimeGauge_comm`, `Label.rPrimeGauge_rPrime_comm`: for `𝐑'` and `𝐑̄'`.
-* `Label.IsSmallOld.treatedBoxBonds_subset_bondsWithin`: the bonds with an end in `Λ_X` are bonds
-  in `X`; `Label.IsSmallOld.disjoint_treatedBoxBonds_bondsWithin`: those of a second component `Y`
-  are not.
+* `Scales.bondsMeeting_subset_bondsWithin`: the bonds of `T^{(i)}` with an end in `A` lie within
+  a set `B ⊇ A` at the distance `≥ L^i` from its complement.
+* `Label.IsSmallOld.bondsMeeting_treatedBox_subset_bondsWithin`,
+  `Label.IsSmallOld.treatedBoxBonds_subset_bondsWithin`: the bonds of `T^{(i)}`, `i ≤ n`, with an
+  end in `Λ_X` are bonds in `X`; `Label.IsSmallOld.disjoint_treatedBoxBonds_bondsWithin`: those of
+  a second component `Y` are not.
 
 ## Implementation notes
 
@@ -251,6 +254,36 @@ theorem IsFreeLocal.boxBackground_congr (hloc : P.IsFreeLocal 𝔱 n hn Z)
 
 end CubeTestParams
 
+/-! ### Bonds near a set -/
+
+/-- **`L^i ≤ M R_i L^i`**: the side of the cells of `T^{(i)}` is at most that of the cubes of
+`𝗋_i`.  Belongs next to `CubeSystem.one_le_M_mul_R_mul_pow` (`Core/Scales.lean`). -/
+theorem CubeSystem.pow_le_M_mul_R_mul_pow (C : CubeSystem) (i : ℕ) :
+    C.L ^ i ≤ C.M * C.R i * C.L ^ i := by
+  have := C.L_pos
+  exact Nat.le_mul_of_pos_left _ (by simp only [CubeSystem.M, CubeSystem.R]; positivity)
+
+/-- **The bonds of `T^{(i)}` with an end in `A` lie within `B`** if `A ⊆ B` and `A` is at the
+distance `≥ L^i`, the side of the cells of `T^{(i)}`, from the complement of `B`.  Its home is next
+to `Scales.bondsMeeting` and `Scales.bondsWithin` (`Core/MinimalSequence.lean`). -/
+theorem Scales.bondsMeeting_subset_bondsWithin {S : Scales} {i : ℕ} (hi : i ≤ S.k)
+    {A B : Finset (Site S.size)} {D : ℕ} (hAB : A ⊆ B) (hD : DistGE D A Bᶜ)
+    (hside : S.L ^ i ≤ D) : S.bondsMeeting i hi A ⊆ S.bondsWithin i hi B := by
+  have hd (b : Fin 4 × Site (S.cellNum i)) :
+      Blocks.dinf ((S.cells i hi).centre b.2) ((S.cells i hi).centre (b.2 + unit _ b.1)) ≤
+        S.L ^ i :=
+    (S.cells i hi).dinf_centre_add_unit_le b.2 b.1
+  have hin {x y : Site S.size} (hx : x ∈ A) (hxy : Blocks.dinf x y ≤ S.L ^ i) : y ∈ B := by
+    by_contra hy
+    have h1 := hD x hx y (mem_compl.2 hy)
+    have h2 : 0 < S.L ^ i := (S.cells i hi).side_pos
+    omega
+  intro b hb
+  rw [Scales.mem_bondsWithin]
+  rcases Scales.mem_bondsMeeting.1 hb with h | h
+  · exact ⟨hAB h, hin h (hd b)⟩
+  · exact ⟨hin h (by rw [Blocks.dinf_comm]; exact hd b), hAB h⟩
+
 /-! ### The box of a small and old component -/
 
 namespace Label.IsSmallOld
@@ -258,32 +291,24 @@ namespace Label.IsSmallOld
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {X Y : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-- **The bonds with an end in `Λ_X` are bonds in `X`**: `Λ_X ⊂ X` lies at the distance
-`10 M R_n a_n > a_n` from the complement of `X` (`distGE_treatedBox_compl`). -/
+/-- **The bonds of `T^{(i)}`, `i ≤ n`, with an end in `Λ_X` lie within `X`**: `Λ_X` is at the
+distance `10 M R_n L^n ≥ L^i` from the complement of `X` (`distGE_treatedBox_compl`). -/
+theorem bondsMeeting_treatedBox_subset_bondsWithin (hX : ℓ.IsSmallOld P X) {i : ℕ} (hi : i ≤ C.k)
+    (hin : i ≤ n) :
+    C.bondsMeeting i hi (ℓ.treatedBox P X) ⊆
+      C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) := by
+  refine Scales.bondsMeeting_subset_bondsWithin hi hX.treatedBox_subset_unionSites
+    hX.distGE_treatedBox_compl ?_
+  calc C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hin
+    _ ≤ C.M * C.R n * C.L ^ n := C.pow_le_M_mul_R_mul_pow n
+    _ ≤ 10 * (C.M * C.R n * C.L ^ n) := Nat.le_mul_of_pos_left _ (by norm_num)
+
+/-- **The bonds with an end in `Λ_X` are bonds in `X`**: the case `i = n` of
+`bondsMeeting_treatedBox_subset_bondsWithin`. -/
 theorem treatedBoxBonds_subset_bondsWithin (hX : ℓ.IsSmallOld P X) :
     C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P X) ⊆
-      C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) := by
-  intro b hb
-  set g := C.cells n ℓ.ord_le
-  have hd : Blocks.dinf (g.centre b.2) (g.centre (b.2 + unit _ b.1)) ≤ C.L ^ n :=
-    g.dinf_centre_add_unit_le b.2 b.1
-  have hle : C.L ^ n ≤ C.M * C.R n * C.L ^ n := by
-    have := C.L_pos
-    refine Nat.le_mul_of_pos_left _ ?_
-    simp only [CubeSystem.M, CubeSystem.R]
-    positivity
-  have hin {x y : Site C.size} (hx : x ∈ ℓ.treatedBox P X) (hxy : Blocks.dinf x y ≤ C.L ^ n) :
-      y ∈ (C.pi n ℓ.ord_le).unionSites X := by
-    by_contra hy
-    have := hX.distGE_treatedBox_compl x hx y (mem_compl.2 hy)
-    have h1 := C.one_le_M_mul_R_mul_pow n
-    generalize C.M * C.R n * C.L ^ n = A at this hle h1
-    generalize Blocks.dinf x y = d at this hxy
-    omega
-  rw [Scales.mem_bondsWithin]
-  rcases Scales.mem_bondsMeeting.1 hb with h | h
-  · exact ⟨hX.treatedBox_subset_unionSites h, hin h hd⟩
-  · exact ⟨hin h (by rw [Blocks.dinf_comm]; exact hd), hX.treatedBox_subset_unionSites h⟩
+      C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) :=
+  hX.bondsMeeting_treatedBox_subset_bondsWithin ℓ.ord_le le_rfl
 
 /-- **Distinct small and old components are disjoint.** -/
 theorem disjoint_unionSites (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) :

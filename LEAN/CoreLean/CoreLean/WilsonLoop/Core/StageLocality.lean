@@ -12,7 +12,7 @@ This file gives the two halves of that remark in the language of `Data.DependsOn
 (`Core/DataBonds.lean`).
 
 * **What `𝒢^X_j` moves.**  The transformation `ũ` of `u ∈ 𝒢^X_j` (`lem:stage-invariance`) is `1`
-  off `W_j^{∼5}(X)`, hence off `X` for `h ≤ j < n`; it fixes the scales `> j`.  So it fixes the data
+  off `W_j^{∼5}(X)` and off `X`, for every `j < n`; it fixes the scales `> j`.  So it fixes the data
   on `B_Y = bondsUpTo n Y ∪ bondsFrom n`, the bonds of `Y` up to the scale `n` and all the bonds of
   the scales `≥ n` (`Label.readBonds`), for every other component `Y`: the bonds on which the
   functions of `Y` depend, as the locality of its factors shows.
@@ -30,27 +30,25 @@ The separation of `X` and `Y` is only that distinct components are disjoint
 
 ## Main statements
 
-* `Scales.bondsMeeting_subset_bondsWithin`: the bonds of `T^{(i)}` with an end in `A` lie within a
-  set `B ⊇ A` at the distance `≥ L^i` from the complement of `B`.
 * `Label.bondsMeeting_oldNbhd_subset_bondsWithin` (for `i ≤ j + 1`, `W_j^{∼k}` in `W_j^{∼(k+1)}`),
-  `Label.IsSmallOld.bondsMeeting_treatedBox_subset_bondsWithin` (for `i ≤ n`, `Λ_X` in `X`),
   `Label.IsSmallOld.bondsMeeting_stageDomain_subset_bondsWithin` (for `i ≤ j + 1`, `D_j` in `X`):
-  the geometry of the bonds of the stages.
-* `Label.stageBlockGauge_eq_one_of_notMem_oldNbhd`,
-  `Label.IsSmallOld.stageBlockGauge_eq_one_of_notMem_unionSites`: the support of `ũ`.
+  the geometry of the bonds of the stages, from `Scales.bondsMeeting_subset_bondsWithin`
+  (`Core/BoxWeightLocality.lean`).
+* `Label.stageBlockGauge_eq_one_of_notMem_of_isUnion`,
+  `Label.stageBlockGauge_eq_one_of_notMem_oldNbhd`,
+  `Label.IsSmallOld.stageBlockGauge_eq_one_of_notMem_unionSites`: the support of `ũ`, for every
+  `j < n`.
 * `Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`: `𝒢^X_j` fixes the data on `B_Y`, `Y ≠ X`.
 * `Label.IsSmallOld.eqOn_stageNext`, `Label.IsSmallOld.eqOn_stageData`: the successive data of `Y`
   carry agreement on `B_Y` to agreement on `B_Y`.
 
 ## Implementation notes
 
-* `Label.stageBlockGauge_eq_one_of_notMem_of_isUnion` is the common form of the support lemmas:
+* `Label.stageBlockGauge_eq_one_of_notMem_of_isUnion` is the common form of the support lemmas,
   `Label.IsSmallOld.stageBlockGauge_eq_one_of_notMem` (`Core/StageInvariance.lean`, the support in
-  `Ω''_{j+1}`) is its case `Z = Ω''_{j+1}`, and belongs to be restated through it.
-* `Scales.bondsMeeting_subset_bondsWithin` generalises the argument of
-  `Label.IsSmallOld.treatedBoxBonds_subset_bondsWithin` (`Core/BoxWeightLocality.lean`), the case
-  `i = n` of `Label.IsSmallOld.bondsMeeting_treatedBox_subset_bondsWithin`, which belongs to be
-  restated through it.
+  `Ω''_{j+1}`) among them.  The support lemmas and `Label.stageDomain_eq_empty_of_lt`, `_of_le`
+  belong next to `Label.stageBlockGauge` (`Core/StageTests.lean`) and `Label.stageDomain`
+  (`Core/SuccessiveSequences.lean`).
 
 ## References
 
@@ -68,34 +66,6 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-! ### Bonds near a set -/
-
-namespace Scales
-
-variable {S : Scales}
-
-/-- **The bonds of `T^{(i)}` with an end in `A` lie within `B`** if `A ⊆ B` and `A` is at the
-distance `≥ L^i`, the side of the cells of `T^{(i)}`, from the complement of `B`. -/
-theorem bondsMeeting_subset_bondsWithin {i : ℕ} (hi : i ≤ S.k) {A B : Finset (Site S.size)}
-    {D : ℕ} (hAB : A ⊆ B) (hD : DistGE D A Bᶜ) (hside : S.L ^ i ≤ D) :
-    S.bondsMeeting i hi A ⊆ S.bondsWithin i hi B := by
-  have hd (b : Fin 4 × Site (S.cellNum i)) :
-      Blocks.dinf ((S.cells i hi).centre b.2) ((S.cells i hi).centre (b.2 + unit _ b.1)) ≤
-        S.L ^ i :=
-    (S.cells i hi).dinf_centre_add_unit_le b.2 b.1
-  have hin {x y : Site S.size} (hx : x ∈ A) (hxy : Blocks.dinf x y ≤ S.L ^ i) : y ∈ B := by
-    by_contra hy
-    have h1 := hD x hx y (mem_compl.2 hy)
-    have h2 : 0 < S.L ^ i := (S.cells i hi).side_pos
-    omega
-  intro b hb
-  rw [mem_bondsWithin]
-  rcases mem_bondsMeeting.1 hb with h | h
-  · exact ⟨hAB h, hin h (hd b)⟩
-  · exact ⟨hin h (by rw [Blocks.dinf_comm]; exact hd b), hAB h⟩
-
-end Scales
-
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
@@ -110,10 +80,8 @@ theorem bondsMeeting_oldNbhd_subset_bondsWithin {i j : ℕ} (hi : i ≤ C.k) (hi
   by_cases hj : j < n
   · refine Scales.bondsMeeting_subset_bondsWithin hi (oldNbhd_mono k.le_succ)
       (distGE_oldNbhd hj k 1) ?_
-    have := C.L_pos
     rw [one_mul]
-    exact (Nat.pow_le_pow_right C.L_pos hij).trans
-      (Nat.le_mul_of_pos_left _ (by simp only [CubeSystem.M, CubeSystem.R]; positivity))
+    exact (Nat.pow_le_pow_right C.L_pos hij).trans (C.pow_le_M_mul_R_mul_pow _)
   · simp [oldNbhd, hj]
 
 /-- `D_j = ∅` for `j < h`: below the old order the reduced domains are those of the label. -/
@@ -170,19 +138,6 @@ theorem stageStarBonds_subset_bondsWithin (j : ℕ) (hj : j < n) :
       C.bondsWithin j (hj.trans_le ℓ.ord_le).le ((C.pi n ℓ.ord_le).unionSites X) :=
   (stageStarBonds_subset j hj).trans (hX.stageFineBonds_subset_bondsWithin j hj)
 
-/-- **The bonds of `T^{(i)}`, `i ≤ n`, with an end in `Λ_X` lie within `X`**: `Λ_X` is at the
-distance `10 M R_n L^n ≥ L^i` from the complement of `X` (`distGE_treatedBox_compl`). -/
-theorem bondsMeeting_treatedBox_subset_bondsWithin {i : ℕ} (hi : i ≤ C.k) (hin : i ≤ n) :
-    C.bondsMeeting i hi (ℓ.treatedBox P X) ⊆
-      C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) := by
-  refine Scales.bondsMeeting_subset_bondsWithin hi hX.treatedBox_subset_unionSites
-    hX.distGE_treatedBox_compl ?_
-  have := C.L_pos
-  calc C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hin
-    _ ≤ C.M * C.R n * C.L ^ n :=
-      Nat.le_mul_of_pos_left _ (by simp only [CubeSystem.M, CubeSystem.R]; positivity)
-    _ ≤ 10 * (C.M * C.R n * C.L ^ n) := Nat.le_mul_of_pos_left _ (by norm_num)
-
 end IsSmallOld
 
 /-! ### The bonds read by the functions of a component -/
@@ -190,11 +145,12 @@ end IsSmallOld
 variable (ℓ) in
 /-- **The bonds `B_Y` on which the functions of a component `Y` depend**: the bonds of the scales
 `≤ n` with both end-centres in `Y`, and all the bonds of the scales `≥ n`.  That the functions of
-`Y` read them only is shown factor by factor (the stage factors, `𝗀_jψ_j`, `θ̄_j`, `φ_Λ`); the groups of
-the other components fix the data on them (`Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`).
-This formalises the "different bonds" of the Core in the proof of `lem:r-decomposition`.  Not to be
-confused with `DensityTerm.componentBonds` (`Core/ComponentForm.lean`), the bonds of `T^{(n)}`
-which meet a component of a term and are not Haar distributed (`def:density`(iv)). -/
+`Y` read them only is shown factor by factor (the stage factors, `𝗀_jψ_j`, `θ̄_j`, `φ_Λ`); the
+groups of the other components fix the data on them
+(`Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`).  This formalises the "different bonds" of
+the Core in the proof of `lem:r-decomposition`.  Not to be confused with
+`DensityTerm.componentBonds` (`Core/ComponentForm.lean`), the bonds of `T^{(n)}` which meet a
+component of a term and are not Haar distributed (`def:density`(iv)). -/
 def readBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
   C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) ∪ C.bondsFrom n
 
@@ -232,13 +188,15 @@ theorem stageBlockGauge_eq_one_of_notMem_oldNbhd {j : ℕ} {hj : j < n}
   stageBlockGauge_eq_one_of_notMem_of_isUnion
     ((isUnion_oldNbhd hj 5).of_dvd (C.cells_side_dvd_r _)) inter_subset_right u hx
 
-/-- **`ũ` is `1` off `X`** for `h ≤ j < n`, `n₀ < j` included: `W_j^{∼5} ⊂ X`. -/
+/-- **`ũ` is `1` off `X`** (Core, `lem:stage-invariance`), for every `j < n`, `n₀ < j` included:
+the points of `𝖯_j` lie in `D_j ⊂ X`, a union of cells of `T^{(j+1)}`. -/
 theorem IsSmallOld.stageBlockGauge_eq_one_of_notMem_unionSites (hX : ℓ.IsSmallOld P X) {j : ℕ}
-    {hj : j < n} (hhj : P.oldOrder n ≤ j) (u : ℓ.stageGaugeSites P X j hj → G.carrier)
-    {x : Site C.size} (hx : x ∉ (C.pi n ℓ.ord_le).unionSites X) :
-    ℓ.stageBlockGauge P X j hj u x = 1 :=
-  stageBlockGauge_eq_one_of_notMem_oldNbhd u fun h ↦
-    hx (hX.oldNbhd_subset_unionSites hhj hj (by norm_num) h)
+    {hj : j < n} (u : ℓ.stageGaugeSites P X j hj → G.carrier) {x : Site C.size}
+    (hx : x ∉ (C.pi n ℓ.ord_le).unionSites X) : ℓ.stageBlockGauge P X j hj u x = 1 :=
+  stageBlockGauge_eq_one_of_notMem_of_isUnion
+    (hX.isUnion_r.of_dvd ((Scales.cells_side_dvd_cells (hj.trans_le ℓ.ord_le) ℓ.ord_le hj).trans
+      (C.cells_side_dvd_r _)))
+    (fun _ hy ↦ (mem_inter.1 (mem_inter.1 hy).1).1) u hx
 
 /-! ### What `𝒢^X_j` moves -/
 
@@ -257,26 +215,26 @@ theorem eqOn_stageGaugeTransform_bondsFrom {j : ℕ} {hj : j < n}
   fun b hb ↦ by simp only [Data.toBond_apply, stageGaugeTransform_apply_of_lt u W hb]
 
 /-- **`𝒢^X_j` fixes the data on the bonds `B_Y` of a second component `Y`** (Core, the proof of
-`lem:r-decomposition`: "the groups of different components acting on different bonds"), for
-`h ≤ j < n`, `n₀ < j` included.  The separation is that distinct components are disjoint
+`lem:r-decomposition`: "the groups of different components acting on different bonds"), for every
+`j < n`, `n₀ < j` included.  The separation is that distinct components are disjoint
 (`IsSmallOld.disjoint_unionSites`). -/
 theorem IsSmallOld.eqOn_stageGaugeTransform_readBonds (hX : ℓ.IsSmallOld P X)
-    (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j)
+    (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
     (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
-    Set.EqOn (ℓ.stageGaugeTransform P X j hj u W).toBond W.toBond (ℓ.readBonds Y) := by
-  refine Set.EqOn.union (eqOn_stageGaugeTransform_bondsUpTo u W n ?_)
+    Set.EqOn (ℓ.stageGaugeTransform P X j hj u W).toBond W.toBond (ℓ.readBonds Y) :=
+  Set.EqOn.union
+    (Data.eqOn_gauge_bondsUpTo W fun _ hx ↦ hX.stageBlockGauge_eq_one_of_notMem_unionSites u
+      (disjoint_right.1 (hX.disjoint_unionSites hY hXY) hx))
     ((eqOn_stageGaugeTransform_bondsFrom u W).mono (Scales.bondsFrom_anti hj))
-  exact (hX.disjoint_unionSites hY hXY).symm.mono_right
-    (hX.oldNbhd_subset_unionSites hhj hj (by norm_num))
 
 /-- **A function which reads `B_Y` only is invariant under `𝒢^X_j`, `X ≠ Y`** (Core, the proof of
-`lem:r-decomposition`), for `h ≤ j < n`. -/
+`lem:r-decomposition`), for every `j < n`, `n₀ < j` included. -/
 theorem IsSmallOld.apply_stageGaugeTransform_eq_of_dependsOnBonds {α : Type*}
     {F : Data G C.toScales → α} (hF : Data.DependsOnBonds F (ℓ.readBonds Y))
     (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
-    (hhj : P.oldOrder n ≤ j) (u : ℓ.stageGaugeSites P X j hj → G.carrier)
-    (W : Data G C.toScales) : F (ℓ.stageGaugeTransform P X j hj u W) = F W :=
-  hF (hX.eqOn_stageGaugeTransform_readBonds hY hXY hhj u W)
+    (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
+    F (ℓ.stageGaugeTransform P X j hj u W) = F W :=
+  hF (hX.eqOn_stageGaugeTransform_readBonds hY hXY u W)
 
 /-! ### The successive data of a component read the bonds in it -/
 
