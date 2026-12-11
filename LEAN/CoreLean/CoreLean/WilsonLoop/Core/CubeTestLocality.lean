@@ -45,6 +45,11 @@ function `χ_j(X)` of `def:soft-test` reads the field on the sets `□^{∼4}` o
 * `cubeSupport_subset_unionSites_of_mem_shrinkCubes`,
   `HistoryTests.regionTest_shrinkSites_congr`: for a cube of `𝗌_j` in
   `Ω^{∼-d}`, `d ≥ 1`, `□^{∼4}` lies in `Ω`; so `χ_j(Y^{∼-d})` reads the field in `Y` only.
+* `CubeSystem.cubeSupport_subset_unionSites_enlarge_cubeOf`,
+  `CubeSystem.disjoint_cubeSupport_unionSites`,
+  `HistoryTests.regionTest_sdiff_unionSites_enlarge_congr`: the outside form: for a cube `□` of
+  `𝗌_j` and `j ≤ i`, `□^{∼4}` lies in the cubes of `𝗋_i` touching that of `□`; so
+  `χ_n(X \ Ω^∼_{n+1})` reads `V_n` off the bonds meeting `Ω_{n+1}` only (`thm:step-identity`).
 
 ## Implementation notes
 
@@ -257,6 +262,86 @@ theorem HistoryTests.regionTest_shrinkSites_congr (H : HistoryTests C G)
     (by have := C.three_le_L; nlinarith)).trans (CubeGrid.unionSites_inner_subset Y)
 
 end TestProduct
+
+/-! ### The sets `□^{∼l}` outside a union of cubes of a coarser grid -/
+
+section Outside
+
+open Cubes CubeGrid
+
+/-- **`Y' ⊆ (cover Y)^∼`**: a cube of a coarser grid `G` which contains a cube of `g` touching `Y`
+touches the cube of `G` which contains that cube of `Y`, the parents of touching cubes touching
+(`CubeGrid.Touch.parent`).  Belongs next to `CubeGrid.meet` (`Core/CubeUnion.lean`). -/
+theorem CubeGrid.meet_subset_enlarge_cover {n : ℕ} [NeZero n] {g G : CubeGrid n}
+    (h : g.side ∣ G.side) (Y : Finset g.Idx) : meet g G Y ⊆ enlarge (cover g G Y) := fun Q hQ ↦ by
+  obtain ⟨q, rfl, c, hc, hcq⟩ := mem_meet.1 hQ
+  exact mem_enlarge.2 ⟨_, mem_cover.2 ⟨c, hc, rfl⟩, Touch.parent h hcq⟩
+
+/-- **Fields which agree off the bonds meeting `Y` agree on the bonds of a set `X` disjoint from
+`Y`**, the points of `T^{(j)}` in `X` being those whose centres lie in `X`. -/
+theorem Scales.eqOnBondsIn_pointsIn_of_disjoint {S : Scales} {j : ℕ} {hj : j ≤ S.k}
+    {X Y : Finset (Site S.size)} (hXY : Disjoint X Y) {α : Type*}
+    {U U' : Fin 4 → Site (S.cellNum j) → α}
+    (h : ∀ b ∉ S.bondsMeeting j hj Y, U b.1 b.2 = U' b.1 b.2) :
+    EqOnBondsIn ((S.cells j hj).pointsIn X) U U' := fun b hb ↦ by
+  obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+  refine h b (Scales.mem_bondsMeeting.not.2 (not_or.2 ⟨fun h' ↦ ?_, fun h' ↦ ?_⟩))
+  exacts [disjoint_left.1 hXY (mem_pointsIn.1 h₁) h', disjoint_left.1 hXY (mem_pointsIn.1 h₂) h']
+
+namespace CubeSystem
+
+variable {C : CubeSystem}
+
+/-- **`□^{∼l}` lies in the cubes of `𝗋_i` touching the cube of `𝗋_i` of the centre of `□`**, for
+a cube `□` of `𝗌_j`, `j ≤ i`, and `L + l ≤ L²`: for `i = j` this is
+`cubeSupport_subset_unionSites_enlarge`, and the grid `𝗋_j` is finer than `𝗋_i`
+(`CubeSystem.r_side_dvd_r_of_le`). -/
+theorem cubeSupport_subset_unionSites_enlarge_cubeOf {j i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k)
+    (c : (C.s j (hji.trans hi)).Idx) {l : ℕ} (hl : C.L + l ≤ C.L ^ 2) :
+    cubeSupport C j (hji.trans hi) c l ⊆
+      (C.r i hi).unionSites (enlarge {(C.r i hi).cubeOf ((C.s j (hji.trans hi)).centre c)}) := by
+  have hdvd := C.r_side_dvd_r_of_le hji hi
+  refine (cubeSupport_subset_unionSites_enlarge C j _ c hl).trans
+    ((unionSites_enlarge_subset_meet hdvd _).trans
+      (unionSites_mono ((meet_subset_enlarge_cover hdvd _).trans (enlarge_mono fun Q hQ ↦ ?_))))
+  obtain ⟨P, hP, rfl⟩ := mem_cover.1 hQ
+  rw [mem_singleton.1 hP, ← cubeOf_centre_eq_parent (C.s_side_dvd_r _), parent_cubeOf hdvd]
+  exact mem_singleton_self _
+
+/-- **`□^{∼l}` shares no site with a union `Z` of cubes of `𝗋_i` if the cube of `𝗋_i` of the centre
+of `□` touches no cube of `Z`**, for a cube `□` of `𝗌_j`, `j ≤ i`, and `L + l ≤ L²`: the
+"outside" form of `cubeSupport_subset_unionSites_of_mem_shrinkCubes`. -/
+theorem disjoint_cubeSupport_unionSites {j i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k)
+    (c : (C.s j (hji.trans hi)).Idx) {Z : Finset (C.r i hi).Idx}
+    (hc : (C.r i hi).cubeOf ((C.s j (hji.trans hi)).centre c) ∉ enlarge Z) {l : ℕ}
+    (hl : C.L + l ≤ C.L ^ 2) :
+    Disjoint (cubeSupport C j (hji.trans hi) c l) ((C.r i hi).unionSites Z) :=
+  disjoint_left.2 fun _ hx hxZ ↦ hc <| by
+    obtain ⟨Q, hQ, hQx⟩ :=
+      mem_enlarge.1 (mem_unionSites.1 (cubeSupport_subset_unionSites_enlarge_cubeOf hji hi c hl hx))
+    rw [mem_singleton.1 hQ] at hQx
+    exact mem_enlarge.2 ⟨_, mem_unionSites.1 hxZ, Near.symm hQx⟩
+
+end CubeSystem
+
+/-- **`χ_n(X \ Ω^∼_{n+1})` reads `V_n` off the bonds meeting `Ω_{n+1}` only** (Core,
+`thm:step-identity`, `def:soft-test`): for a cube `□` of `𝗌_n` outside `Ω^∼_{n+1}`, the set
+`□^{∼4}` lies in the cubes of `𝗋_{n+1}` touching that of `□`
+(`CubeSystem.disjoint_cubeSupport_unionSites`), none in `Ω_{n+1}`; the test reads the field there
+only (`HistoryTests.regionTest_congr`).  The "outside" form of `regionTest_shrinkSites_congr`. -/
+theorem HistoryTests.regionTest_sdiff_unionSites_enlarge_congr {G : GaugeGroup N}
+    [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G) {n : ℕ} (hk : n < C.k)
+    (Ω : Finset (C.r (n + 1) hk).Idx) (X : Finset (Site C.size)) {V V' : GField G (C.cellNum n)}
+    (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), V b.1 b.2 = V' b.1 b.2) :
+    H.regionTest n hk.le (X \ (C.r (n + 1) hk).unionSites (enlarge Ω)) V =
+      H.regionTest n hk.le (X \ (C.r (n + 1) hk).unionSites (enlarge Ω)) V' := by
+  refine H.regionTest_congr fun c hc ↦ Scales.eqOnBondsIn_pointsIn_of_disjoint
+    (CubeSystem.disjoint_cubeSupport_unionSites n.le_succ hk c ?_ ?_) h
+  · exact fun h' ↦ (mem_sdiff.1 (mem_inner.1 hc (centre_mem_sites c))).2 (mem_unionSites.2 h')
+  · have := C.three_le_L
+    nlinarith
+
+end Outside
 
 end WilsonLoop
 

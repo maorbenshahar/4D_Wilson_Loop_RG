@@ -60,8 +60,12 @@ the subject of the files which follow.
 * **The factors under the integral over `A`.**  The field `V_n` on the right is `eq:step-field`,
   which depends on `A`, and `ζ(Ω^c_{n+1})` and `χ_n(Ω_n \ Ω^∼_{n+1})` are functions of `V_n`; so
   they are factors of `stepFieldWeight`, under the integral over `A`, although the Core writes them
-  before it.  The integral over `W` is over `𝒲`, as in the Core's proof (and in
-  `integral_eq_integral_fluctCoord`); the field `V^{(n)}_W` of the Core is defined there only.
+  before it.  `χ_n(Ω_n \ Ω^∼_{n+1})` is a function of `V^{out}_n`, and `ζ(Ω^c_{n+1})` does not
+  depend on the inner fluctuation `A^in` of `def:step-operation` for `Λ ⊆ Ω^{∼-1}_{n+1}`; the
+  weight of the gauge fixing stays under the integral over `A^in`
+  (`HistoryTests.stepFieldWeight_stepField_innerOuterFluct`, `Core/StepFieldLocality.lean`).  The
+  integral over `W` is over `𝒲`, as in the Core's proof (and in `integral_eq_integral_fluctCoord`);
+  the field `V^{(n)}_W` of the Core is defined there only.
 * **The test functions of the order `n`.**  `χ_n(Ω_n)` and `χ_n(Ω_n \ Ω^∼_{n+1})` are those of
   `def:density`: they omit the cubes of `𝗌_n` in the sets `Y^{∼-6}` of the relic regions `(Y, n)`
   of the label (`labelTest`, `Label.densityTestRegion`).  These cubes lie in `Ω_n \ Ω^∼_{n+1}`

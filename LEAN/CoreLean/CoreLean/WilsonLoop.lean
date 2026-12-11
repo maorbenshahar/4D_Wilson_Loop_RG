@@ -238,6 +238,7 @@ import CoreLean.WilsonLoop.Core.StepData
 import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.StepFibre
 import CoreLean.WilsonLoop.Core.StepField
+import CoreLean.WilsonLoop.Core.StepFieldLocality
 import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
