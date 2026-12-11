@@ -22,8 +22,6 @@ a modified source (`lem:data-mean`(ii)).
 * `FluctuationData.IsKernelBounded`: the potentials are `½⟨A, 𝒬A⟩ + 𝐕''` with the kernels of `𝒬`
   bounded with `ε_𝒬` and the remainders with `ε_V` (the hypothesis of the second statement of
   `lem:data-mean`(i)).
-* `FibrePairing.IsComplexBilinear`: the pairing is the restriction of a complex bilinear form on
-  the complex values (the Core's `tr` on `𝔤^c`).
 
 ## Main statements
 
@@ -483,24 +481,6 @@ structure IsMean (ν : Seminorm ℝ F) (𝓛 : Set P) (t ηm : ℝ) (a : P → (
   /-- `ã` is holomorphic in `λ`. -/
   differentiableOn : DifferentiableOn ℂ
     (fun l ↦ c.fieldIncl (a l).1 + (I : ℂ) • c.fieldIncl (a l).2) 𝓛
-
-/-- **The pairing is the restriction of a complex bilinear form on the complex values** (Core,
-`def:fluctuation-activities`(iii): `tr X Z` for `X ∈ 𝔤`, `Z ∈ 𝔤^c`, the restriction of the complex
-bilinear `tr` of `𝔤^c`): `pair X Z = B (incl X) Z` with `B` complex bilinear.  The terms with a
-mean read `ã = μ + iμ'` through `Q(A, μ) + iQ(A, μ')` (`ContinuousLinearMap.complexDualMap`);
-with this form of the pairing it is a complex linear function of `incl μ + i incl μ'`, so that it
-is holomorphic in `λ` where the mean is (`IsMean.differentiableOn`), and `Q` is holomorphic where
-the operators are. -/
-def IsComplexBilinear : Prop :=
-  ∃ B : W →L[ℂ] W →L[ℂ] ℂ, ∀ X Z, c.pair X Z = B (c.incl X) Z
-
-variable {c}
-
-/-- The pairing is complex linear in the complex value. -/
-theorem IsComplexBilinear.pair_smul (h : c.IsComplexBilinear) (X : F) (z : ℂ) (Z : W) :
-    c.pair X (z • Z) = z * c.pair X Z := by
-  obtain ⟨B, hB⟩ := h
-  simp [hB]
 
 end FibrePairing
 

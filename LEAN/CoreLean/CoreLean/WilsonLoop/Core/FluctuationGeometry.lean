@@ -209,7 +209,7 @@ structure IsCoreGeometry [Fintype ι] (M κ C : ℝ) : Prop where
   isDomainSummable : K.IsDomainSummable κ C
 
 /-- The geometry of the Core's estimates gives the hypotheses on the domains of
-`lem:data-mean`(i) (`FluctuationData.IsData.isData_shift`). -/
+`lem:data-mean`(i) (`FluctuationData.IsMeanData.isData_shift`). -/
 theorem IsCoreGeometry.toDomainGeometry [Fintype ι] {K : FluctuationGeometry T ι 𝔊 Q}
     {M κ C : ℝ} (h : K.IsCoreGeometry M κ C) :
     K.toDomainGeometry.NonnegSize ∧ K.toDomainGeometry.IsBondBounded M :=

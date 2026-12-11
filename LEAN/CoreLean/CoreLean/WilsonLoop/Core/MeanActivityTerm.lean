@@ -18,8 +18,7 @@ identifies the activities with a real mean with those of the shifted data, and t
 * `IsMeanActivitySetting`: **the setting of `lem:data-mean`(iii)**: a mean `ã`
   (`FibrePairing.IsMean`), the setting of `lem:activity-term` for the data shifted by every real
   `μ` with `ν(μ(b)) ≤ t/3` at the threshold `4/3 t`, the comparison `‖X‖ ≤ C_ν ν(X)` of the norm
-  of the fibre with the norm `ν` of the data, and the Core's pairing
-  (`FibrePairing.IsComplexBilinear`).
+  of the fibre with the norm `ν` of the data.
 * `IsMeanTermConstants`: numbers `c_A ∈ (0, 1]`, `C_A ≥ 2` and `C_m ≥ 0` with the property of
   `lem:data-mean`(iii); its field `bound_mean` is `eq:activity-term-general` for the terms with the
   mean, with the factor `e^{C_m η_m² M⁴ #(Z₀)}`.
@@ -62,10 +61,11 @@ identifies the activities with a real mean with those of the shifted data, and t
   operator norm), and `C_m` may depend on `C_ν`, as on `γ_f` and `C_B`.
 * **The pairing and the bound of `Q`.**  The terms read the mean through
   `Q(A, Re ã) + iQ(A, Im ã)`; that this is holomorphic in `λ` where `ã` is needs the Core's
-  pairing, the restriction of a complex bilinear form (`FibrePairing.IsComplexBilinear`; a pairing
-  which is only real bilinear can make it antiholomorphic).  The step E of the mean uses
-  `‖Q‖₂ ≤ C` (the Core: "the step B and the bounds of the families"), a clause of the bounds of
-  the operators (`ConditioningOperators.IsWalkBoundedOn.norm_condForm_le`).
+  pairing, the restriction of a complex bilinear form, which every `FibrePairing` is
+  (`FibrePairing.pair_apply`; a pairing which is only real bilinear can make it antiholomorphic).
+  The step E of the mean uses `‖Q‖₂ ≤ C` (the Core: "the step B and the bounds of the families"),
+  a clause of the bounds of the operators
+  (`ConditioningOperators.IsWalkBoundedOn.norm_condForm_le`).
 * **`C_m` comes before `c_A`**: the Core's `C_m` depends on `L` and `G` only, so
   `exists_isMeanTermConstants` gives one `C_m` for all the small `c_A`.
 * **One proof, two sorries.**  `exists_isActivityTermConstants` and `exists_isMeanTermConstants`
@@ -94,11 +94,10 @@ the data (`FibrePairing.IsMean`, with `‖Re ã(b)‖ ≤ t/3` and `‖Im ã(b)�
 data), the setting of `lem:activity-term` (`IsActivitySetting`) for the data shifted by every real
 `μ` with `ν(μ(b)) ≤ t/3`, with the threshold `4/3 t` and constants `(κ, E₀, ε_V)` (the Core's
 `ε'_V`; `lem:data-mean`(i) gives `ε'_V = (1 + 2¹¹M⁸t²)ε_V`), the comparison `‖X‖ ≤ C_ν ν(X)`
-of the norm of the fibre with `ν`, which the bound of `Im ã` in the step E uses, and the pairing
-of the Core, the restriction of the complex bilinear `tr` of `𝔤^c`
-(`FibrePairing.IsComplexBilinear`), through which the terms read the mean as a holomorphic
-function of `ã`.  The setting is asked of all the small real shifts, as in
-`prop:mean-integral`. -/
+of the norm of the fibre with `ν`, which the bound of `Im ã` in the step E uses.  The terms read
+the mean as a holomorphic function of `ã` through the pairing, the restriction of the complex
+bilinear `tr` of `𝔤^c` (`FibrePairing.form`).  The setting is asked of all the small real shifts,
+as in `prop:mean-integral`. -/
 structure IsMeanActivitySetting {T F P ι 𝔊 E' Q W : Type*} {E : 𝔊 → Type*} [Fintype T]
     [Fintype ι] [Fintype 𝔊] [DecidableEq Q] [NormedAddCommGroup F] [NormedSpace ℝ F]
     [MeasurableSpace F] [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
@@ -109,8 +108,6 @@ structure IsMeanActivitySetting {T F P ι 𝔊 E' Q W : Type*} {E : 𝔊 → Typ
     (a : P → (T → F) × (T → F)) : Prop where
   /-- `ã` is a mean: `‖Re ã(b)‖ ≤ t/3`, `‖Im ã(b)‖ ≤ η_m`, holomorphic in `λ`. -/
   isMean : c.IsMean ν 𝓛 t ηm a
-  /-- The pairing is the restriction of a complex bilinear form (the Core's `tr` on `𝔤^c`). -/
-  isComplexBilinear : c.IsComplexBilinear
   /-- The norm of the fibre is at most `C_ν` times `ν`. -/
   norm_le_mul : ∀ X, ‖X‖ ≤ Cν * ν X
   /-- The setting of `lem:activity-term` for the data shifted by a real `μ` with

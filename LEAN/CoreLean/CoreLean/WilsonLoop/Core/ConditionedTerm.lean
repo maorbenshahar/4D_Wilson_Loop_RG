@@ -23,8 +23,9 @@ the real versions of walk families (`Core/StepWalks.lean`), are one instance, an
 
 ## Main definitions
 
-* `FibrePairing F W`: the real linear map `𝔤 → 𝔤^c` and the pairing `tr X Z` of `𝔤` with `𝔤^c`;
-  `FibrePairing.fieldIncl`, `FibrePairing.fieldPairing`: the same on the fields.
+* `FibrePairing F W`: the real linear map `𝔤 → 𝔤^c` and the complex bilinear form `tr` on `𝔤^c`;
+  `FibrePairing.pair`: the pairing `tr X Z` of `𝔤` with `𝔤^c`; `FibrePairing.fieldIncl`,
+  `FibrePairing.fieldPairing`: the same on the fields.
 * `restrictBonds W S'`: the projection `1_{S'}` on the functions on the bonds.
 * `ConditioningOperators T W`: the operators `Γ`, `T`, `Γ₀`.
 * `ConditioningOperators.condForm`: `Q`, the symmetric part (`ContinuousLinearMap.symmPart`) of
@@ -46,9 +47,14 @@ the real versions of walk families (`Core/StepWalks.lean`), are one instance, an
 * **The complex functions** on the bonds are `T → W`, `W` a complex normed space (the Core's
   `𝔤^c`), into which the real fields `T → F` map pointwise by a real linear map
   `FibrePairing.incl`.  The pairing of a real field with a complex one is
-  `Σ_b FibrePairing.pair (A b) (μ b)`.  The link of `pair ∘ incl` with the inner product of `F`
-  (the Euclidean structure of `μ₀` and of the Lebesgue measure) is not needed here; the identity of
-  `f(Z₀; 1)` with the conditioned integral (`lem:fluctuation-identity`(i)) will ask for it.
+  `Σ_b FibrePairing.pair (A b) (μ b)`, with `pair X Z = form (incl X) Z` for the complex bilinear
+  form `FibrePairing.form` on `W` (the Core's `tr`): a field of the structure, not a hypothesis,
+  since over a pairing which is only real bilinear `lem:activity-term` is false (an antilinear
+  pairing makes `Q(s)` antiholomorphic).  The link of `pair ∘ incl` with the inner product of `F`
+  (the Euclidean structure of `μ₀` and of the Lebesgue measure) is not a field: the identity of
+  `f(Z₀; 1)` with the conditioned integral (`lem:fluctuation-identity`(i)) is proved without it,
+  and it is carried by `IsBackgroundAt.norm_comp_sq`, to be met where `IsBackgroundAt` is
+  discharged.
 * **The forms and the sources are functionals on the real fields on `S₀`**, as the complex
   Gaussian integrals of `ForMathlib/Probability/ComplexGaussian.lean` take them; the fields on
   `S₀` enter the operators through the extension by zero (`ContinuousLinearMap.extendByZero`).
@@ -82,20 +88,36 @@ namespace CoreLean.WilsonLoop
 
 /-- **The complex values of the fields and their pairing** (Core,
 `def:fluctuation-activities`(iii)): a real linear map `incl : F → W` of the values of the real
-fields into the values of the complex ones (the Core's `𝔤 ⊂ 𝔤^c`), and the pairing `pair X Z` of a
-real value with a complex one (the Core's `tr X Z`, `X ∈ 𝔤`, `Z ∈ 𝔤^c`). -/
+fields into the values of the complex ones (the Core's `𝔤 ⊂ 𝔤^c`), and a complex bilinear form
+`form` on the complex values (the Core's `tr` on `𝔤^c`).  The pairing of a real value with a
+complex one is `pair X Z = form (incl X) Z` (`FibrePairing.pair`, the Core's `tr X Z`, `X ∈ 𝔤`,
+`Z ∈ 𝔤^c`); it is complex linear in `Z`, and complex linear in the complex extension
+`incl μ + i incl μ'` of the real value, which the terms with a mean use. -/
 @[ext]
 structure FibrePairing (F W : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup W] [NormedSpace ℂ W] where
   /-- The real values in the complex ones, `𝔤 ⊂ 𝔤^c`. -/
   incl : F →L[ℝ] W
-  /-- The pairing `tr X Z` of `X ∈ 𝔤` and `Z ∈ 𝔤^c`. -/
-  pair : F →L[ℝ] W →L[ℝ] ℂ
+  /-- The complex bilinear form `tr Z Z'` on `𝔤^c`. -/
+  form : W →L[ℂ] W →L[ℂ] ℂ
 
 namespace FibrePairing
 
 variable {T F W : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup W] [NormedSpace ℂ W] (c : FibrePairing F W)
+
+/-- **The pairing `tr X Z` of a real value `X ∈ 𝔤` with a complex one `Z ∈ 𝔤^c`**:
+`form (incl X) Z`, real bilinear. -/
+def pair : F →L[ℝ] W →L[ℝ] ℂ :=
+  (restrictScalarsL ℂ W ℂ ℝ ℝ).comp ((c.form.restrictScalars ℝ).comp c.incl)
+
+@[simp]
+theorem pair_apply (X : F) (Z : W) : c.pair X Z = c.form (c.incl X) Z :=
+  rfl
+
+/-- The pairing is complex linear in the complex value. -/
+theorem pair_smul (X : F) (z : ℂ) (Z : W) : c.pair X (z • Z) = z * c.pair X Z := by
+  simp
 
 /-- **The real fields as complex functions**: `A ↦ (b ↦ incl (A b))`. -/
 def fieldIncl : (T → F) →L[ℝ] (T → W) :=

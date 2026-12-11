@@ -701,7 +701,10 @@ through the sharper error bound of step B, `‖E_Q‖ + ‖E_B‖ ≤ (C'/C_A) c
 `C_A ≥ max(2C', 4C/c_A)`.  The steps D–E need only upper bounds of `c_A` (in terms of the
 dimension of `F`, `γ_f`, `C_B` and `c_dom`), and `C_A` enters them through
 `eq:activity-conditions` only (`IsActivityTermConstants.mono_CA`).  The property is not monotone
-in `c_A`, so the statement is for all small `c_A`. -/
+in `c_A`, so the statement is for all small `c_A`.  The pairing of every `FibrePairing` is the
+restriction `form (incl X) Z` of a complex bilinear form (the Core's `tr` on `𝔤^c`), so that `Q(s)`
+is holomorphic where `Γ₀(s)` is; over a pairing which is only real bilinear the statement would be
+false (with `pair X Z = X Z̄` on `F = ℝ`, `W = ℂ`, the term is antiholomorphic in `s`). -/
 theorem exists_isActivityTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 < γf) (CB : ℝ) :
     ∃ cA₀, 0 < cA₀ ∧ cA₀ ≤ 1 ∧ ∀ cA, 0 < cA → cA ≤ cA₀ → ∀ CA, 2 ≤ CA →
       IsActivityTermConstants.{u} c γf CB cA CA := by
