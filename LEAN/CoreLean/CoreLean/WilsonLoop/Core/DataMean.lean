@@ -19,6 +19,11 @@ a modified source (`lem:data-mean`(ii)).
   to `0` where `‖X‖ ≥ t`.
 * `FibrePairing.IsMean`: a mean for such data: a function of the parameters with the bounds
   `‖Re ã(b)‖ ≤ t/3`, `‖Im ã(b)‖ ≤ η_m`, holomorphic in `λ`.
+* `FluctuationData.IsKernelBounded`: the potentials are `½⟨A, 𝒬A⟩ + 𝐕''` with the kernels of `𝒬`
+  bounded with `ε_𝒬` and the remainders with `ε_V` (the hypothesis of the second statement of
+  `lem:data-mean`(i)).
+* `FibrePairing.IsComplexBilinear`: the pairing is the restriction of a complex bilinear form on
+  the complex values (the Core's `tr` on `𝔤^c`).
 
 ## Main statements
 
@@ -26,7 +31,10 @@ a modified source (`lem:data-mean`(ii)).
   at the shifted field, and the integral of the shifted data is the quotient of
   `eq:data-mean-integral`.
 * `FluctuationData.IsMeanData.isData_shift`: **`lem:data-mean`(i)**, the first statement, with the
-  cut-offs of `def:fluctuation-data`(i) equal to `1` where `ν X < t/2` (see below).
+  cut-offs of `def:fluctuation-data`(i) equal to `1` where `ν X < t/2` (see below);
+  `FluctuationData.IsMeanData.isData_shift_of_isKernelBounded`: the second statement,
+  `ε'_V = ε_V + 2¹¹M⁸t²ε_𝒬`; `FluctuationData.IsKernelBounded.shift`: the shifted potentials keep
+  their kernels.
 * `FluctuationData.IsMeanData.exists_cutoff_shift_eq_zero`: the evidence that the Core's
   `lem:data-mean`(i) is false with its non-strict cut-offs.
 * `FluctuationData.paramTerm_mean`, `paramTerm_mean_real`, `activity_paramTerm_mean`:
@@ -43,10 +51,12 @@ a modified source (`lem:data-mean`(ii)).
 * **The setting of `lem:data-mean`(i).**  The Core's proof uses `κ ≥ 1`, `E₀ ≥ 1`, `d_n(Y) ≥ 0`,
   the count `8M⁴#(Y)` of the bonds of a domain and the measurability of the translations of `𝔤`;
   the statement takes them as hypotheses (`NonnegSize`, `IsBondBounded`, `MeasurableSub`).
-* **Not stated:** the second statement of `lem:data-mean`(i) (the constant
-  `ε'_V = ε_V + 2¹¹M⁸t²ε_𝒬` when the kernels are bounded by `ε_𝒬 ≤ ε_V`), which needs `IsData`
-  with a separate constant for the kernels; `lem:data-mean`(iii) and the polymer sum of
-  `lem:data-mean`(ii), which need `lem:activity-term` and `lem:fluctuation-identity`.
+* **The kernels in `lem:data-mean`(i).**  `IsData` bounds the kernels and the remainders of the
+  potentials with one constant `ε_V`; the second statement asks the kernels to be bounded with a
+  separate `ε_𝒬`, the Prop `IsKernelBounded` (for `ε_𝒬 = ε_V` it is the clause of `IsData`,
+  `IsData.isKernelBounded`).
+* **Elsewhere:** `lem:data-mean`(iii) and the polymer sum of `lem:data-mean`(ii), which need
+  `lem:activity-term` and `lem:fluctuation-identity`, are in `Core/MeanActivityTerm.lean`.
 
 ## References
 
@@ -108,10 +118,17 @@ variable [Fintype T] [Fintype 𝔊] {Q : Type*} [DecidableEq Q] (K : Fluctuation
   [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)] {E' : Type*}
   [NormedAddCommGroup E'] [NormedSpace ℂ E'] (m : ContinuousMultilinearMap ℂ E E')
 
+omit [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)] in
+/-- The factor of the cut-offs of a pair of the shifted data is the factor at the shifted
+field. -/
+theorem cutoffFactor_shift (μ : T → F) (𝒟 : Finset ι) (B : Finset T) (A : T → F) :
+    (D.shift μ).cutoffFactor K 𝒟 B A = D.cutoffFactor K 𝒟 B (A - μ) := by
+  simp [cutoffFactor]
+
 /-- The term of a pair of the shifted data is the term at the shifted field. -/
 theorem pairTerm_shift (μ : T → F) (l : P) (𝒟 : Finset ι) (B : Finset T) (A : T → F) :
     (D.shift μ).pairTerm K m l 𝒟 B A = D.pairTerm K m l 𝒟 B (A - μ) := by
-  simp [pairTerm_def, cutoffFactor, mayerTerm_shift]
+  simp [pairTerm_def, cutoffFactor_shift, mayerTerm_shift]
 
 /-- **`𝖥(Z₀)` of the shifted data is `𝖥(Z₀)` at the shifted field.** -/
 theorem resummedTerm_shift [Fintype ι] [DecidableEq T] (μ : T → F) (l : P) (Z₀ : Finset Q)
@@ -181,39 +198,47 @@ private theorem half_card_sq_mul_exp_le {M κ d : ℝ} {N k : ℕ} (hN : (N : �
   nlinarith [mul_le_mul_of_nonneg_right h1 (mul_pos ha hb).le,
     mul_le_mul_of_nonneg_left h2 (mul_nonneg hM ha.le), mul_le_mul_of_nonneg_left h3 hM]
 
-/-! ### Data with a mean -/
+/-! ### The kernels of the potentials -/
 
 namespace FluctuationData
 
-variable {T F P ι 𝔊 : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCommGroup (E G)]
-  [∀ G, NormedSpace ℂ (E G)] [AddCommGroup F] [Module ℝ F] [NormedAddCommGroup P]
-  [NormedSpace ℂ P] [MeasurableSpace F] [∀ G, MeasurableSpace (E G)]
+variable {T F P ι 𝔊 : Type*} {E : 𝔊 → Type*} [AddCommGroup F] [Module ℝ F]
   (D : FluctuationData T F P ι 𝔊 E)
 
-/-- **Data for a fluctuation integral with a mean** (Core, `def:data-mean`): data whose
-potentials and marked factors are defined, with the properties and bounds of
-`def:fluctuation-data`, for the fields with `ν(A(b)) < 5/3 t` at their bonds (the conditions
-`IsData` at the threshold `5/3 t`), and whose cut-offs equal `1` where `ν X < t` and vanish where
-`ν X ≥ t`.  The cut-off clauses of `IsData` at `5/3 t` follow from these two. -/
-structure IsMeanData (Y : DomainGeometry T ι) (ν : Seminorm ℝ F) (𝓛 : Set P) (κ E₀ εV t : ℝ) :
-    Prop where
-  /-- The conditions of `def:fluctuation-data` for the fields with `ν(A(b)) < 5/3 t`. -/
-  isData_five_thirds : D.IsData Y ν 𝓛 κ E₀ εV (5 / 3 * t)
-  /-- A cut-off is `1` where `ν X < t`. -/
-  cutoff_eq_one_of_lt : ∀ b X, ν X < t → D.cutoff b X = 1
-  /-- A cut-off is `0` where `ν X ≥ t`. -/
-  cutoff_eq_zero : ∀ b X, t ≤ ν X → D.cutoff b X = 0
+/-- **The potentials with kernels bounded by `ε_𝒬`** (Core, `lem:data-mean`(i), the second
+statement): below the threshold `t` every potential is `𝐕(Y; A) = ½⟨A, 𝒬(Y; A)A⟩ + 𝐕''(Y; A)`,
+with the kernel of `𝒬` bounded as in `eq:data-potential-bounds` with `ε_𝒬` in the place of `ε_V`,
+`|𝒦(b, b')(X, X')| ≤ ε_𝒬 e^{-2κ(d_n(Y) + #(Y))} ν(X) ν(X')`, and
+`|𝐕''(Y; A)| ≤ E₀ ε_V e^{-4/5 κ d_n(Y)}`.  The kernel is existential, as in
+`def:fluctuation-data`(ii); for `ε_𝒬 = ε_V` this is the decomposition of the conditions `IsData`
+(`IsData.isKernelBounded`). -/
+def IsKernelBounded (Y : DomainGeometry T ι) (ν : Seminorm ℝ F) (𝓛 : Set P) (κ E₀ εV εQ t : ℝ) :
+    Prop :=
+  ∀ y, ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ Y.bonds y, ν (A b) < t) →
+    ∃ K : T → T → LinearMap.BilinMap ℝ F ℂ,
+      (∀ b b' X X', ‖K b b' X X'‖ ≤
+        εQ * Real.exp (-(2 * κ * (Y.size y + Y.numCubes y))) * ν X * ν X') ∧
+      ‖D.potential y l A - (1 / 2 : ℂ) * ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, K b b' (A b) (A b')‖ ≤
+        E₀ * εV * Real.exp (-(4 / 5 * κ * Y.size y))
 
-variable {D} {Y : DomainGeometry T ι} {ν : Seminorm ℝ F} {𝓛 : Set P} {κ E₀ εV t : ℝ}
+variable {D} {Y : DomainGeometry T ι} {ν : Seminorm ℝ F} {𝓛 : Set P} {κ E₀ εV εQ t : ℝ}
 
-/-- **Data with a mean are data at the threshold `t`** (Core, `def:data-mean`): the potentials and
-the marked factors have their properties below `5/3 t`, hence below `t`, and the cut-offs are `1`
-where `ν X < t/2 ≤ t`. -/
-theorem IsMeanData.isData (hD : D.IsMeanData Y ν 𝓛 κ E₀ εV t) : D.IsData Y ν 𝓛 κ E₀ εV t :=
-  hD.isData_five_thirds.of_threshold (fun X hX ↦ by linarith [apply_nonneg ν X])
-    (fun b X hX ↦ hD.cutoff_eq_one_of_lt b X (by linarith [apply_nonneg ν X])) hD.cutoff_eq_zero
+/-- **The data have kernels bounded by `ε_V`**: the decomposition of `def:fluctuation-data`(ii). -/
+theorem IsData.isKernelBounded [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)]
+    [NormedAddCommGroup P] [NormedSpace ℂ P] [MeasurableSpace F] [∀ G, MeasurableSpace (E G)]
+    (hD : D.IsData Y ν 𝓛 κ E₀ εV t) : D.IsKernelBounded Y ν 𝓛 κ E₀ εV εV t :=
+  hD.potential_decomposition
 
-omit [MeasurableSpace F] in
+/-- The bounds of the kernels and of the remainders hold with larger constants. -/
+theorem IsKernelBounded.mono (h : D.IsKernelBounded Y ν 𝓛 κ E₀ εV εQ t) {εV' εQ' : ℝ}
+    (hE₀ : 0 ≤ E₀) (hεV : εV ≤ εV') (hεQ : εQ ≤ εQ') : D.IsKernelBounded Y ν 𝓛 κ E₀ εV' εQ' t :=
+  fun y l hl A hA ↦ (h y l hl A hA).imp fun _ hK ↦
+    ⟨fun b b' X X' ↦ (hK.1 b b' X X').trans <| mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hεQ (Real.exp_pos _).le)
+        (apply_nonneg ν X)) (apply_nonneg ν X'),
+      hK.2.trans <| mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hεV hE₀)
+        (Real.exp_pos _).le⟩
+
 /-- **The bound of the shifted potentials** (the step of the proof of `lem:data-mean`(i)): for a
 kernel `𝒦` with entries bounded by `ε e ν(X) ν(X')`, fields `ν(A(b)) ≤ 4/3 t` and a shift
 `ν(μ(b)) ≤ t/3`, the quadratic forms at `A - μ` and at `A` differ by at most `½ N² ε e t²`, `N` the
@@ -260,6 +285,111 @@ theorem norm_quadratic_sub_le {B : Finset T} (Kq : T → T → LinearMap.BilinMa
   rw [show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num, mul_assoc]
   exact mul_le_mul_of_nonneg_left hs (by norm_num)
 
+/-- **The shifted potentials** (Core, the proof of `lem:data-mean`(i)): if the potentials have
+kernels bounded by `ε_𝒬 ≥ 0` below the threshold `5/3 t`, then the potentials of the data shifted by
+a real `μ` with `ν(μ(b)) ≤ t/3` have, below `4/3 t`, the same kernels, and remainders bounded with
+`ε_V + 2¹¹M⁸t²ε_𝒬`: `𝐕(Y; A - μ) = ½⟨A, 𝒬(Y; A - μ)A⟩ + 𝐕‴(Y; A)`, the terms of `𝐕‴` with `μ`
+being at most `2¹¹M⁸t²ε_𝒬 e^{-4/5 κ d_n(Y)}` (`norm_quadratic_sub_le`).  The setting is that of
+`IsMeanData.isData_shift`: `d_n(Y) ≥ 0`, at most `8M⁴#(Y)` bonds in a domain, `κ ≥ 1`, `E₀ ≥ 1`. -/
+theorem IsKernelBounded.shift (h : D.IsKernelBounded Y ν 𝓛 κ E₀ εV εQ (5 / 3 * t)) {M : ℝ}
+    (hY : Y.IsBondBounded M) (hd : Y.NonnegSize) (hκ : 1 ≤ κ) (hE₀ : 1 ≤ E₀) (hεQ : 0 ≤ εQ)
+    {μ : T → F} (hμ : ∀ b, ν (μ b) ≤ t / 3) :
+    (D.shift μ).IsKernelBounded Y ν 𝓛 κ E₀ (εV + 2 ^ 11 * M ^ 8 * t ^ 2 * εQ) εQ (4 / 3 * t) := by
+  intro y l hl A hA
+  obtain ⟨Kq, hKq, hV⟩ := h y l hl (A - μ) fun b hb ↦ by
+    simpa only [Pi.sub_apply] using (map_sub_le_add ν (A b) (μ b)).trans_lt
+      (by linarith [hμ b, hA b hb])
+  refine ⟨Kq, hKq, ?_⟩
+  set e := Real.exp (-(2 * κ * (Y.size y + Y.numCubes y)))
+  set e' := Real.exp (-(4 / 5 * κ * Y.size y))
+  have hq := norm_quadratic_sub_le Kq hKq (mul_nonneg hεQ (Real.exp_pos _).le)
+    (fun b hb ↦ (hA b hb).le) hμ
+  have hfin : 1 / 2 * ((Y.bonds y).card : ℝ) ^ 2 * (εQ * e * t ^ 2) ≤
+      32 * (M ^ 8 * t ^ 2 * εQ * e') := by
+    have := mul_le_mul_of_nonneg_right (half_card_sq_mul_exp_le (hY y) (hd y) hκ)
+      (mul_nonneg hεQ (sq_nonneg t))
+    nlinarith
+  have hX : 0 ≤ M ^ 8 * t ^ 2 * εQ * e' := by positivity
+  have hdiff := norm_sub_le_norm_sub_add_norm_sub (D.potential y l (A - μ))
+    ((1 / 2 : ℂ) * ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, Kq b b' ((A - μ) b) ((A - μ) b'))
+    ((1 / 2 : ℂ) * ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, Kq b b' (A b) (A b'))
+  change ‖D.potential y l (A - μ) - _‖ ≤ _
+  nlinarith
+
+end FluctuationData
+
+/-! ### Data with a mean -/
+
+namespace FluctuationData
+
+variable {T F P ι 𝔊 : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCommGroup (E G)]
+  [∀ G, NormedSpace ℂ (E G)] [AddCommGroup F] [Module ℝ F] [NormedAddCommGroup P]
+  [NormedSpace ℂ P] [MeasurableSpace F] [∀ G, MeasurableSpace (E G)]
+  (D : FluctuationData T F P ι 𝔊 E)
+
+/-- **Data for a fluctuation integral with a mean** (Core, `def:data-mean`): data whose
+potentials and marked factors are defined, with the properties and bounds of
+`def:fluctuation-data`, for the fields with `ν(A(b)) < 5/3 t` at their bonds (the conditions
+`IsData` at the threshold `5/3 t`), and whose cut-offs equal `1` where `ν X < t` and vanish where
+`ν X ≥ t`.  The cut-off clauses of `IsData` at `5/3 t` follow from these two. -/
+structure IsMeanData (Y : DomainGeometry T ι) (ν : Seminorm ℝ F) (𝓛 : Set P) (κ E₀ εV t : ℝ) :
+    Prop where
+  /-- The conditions of `def:fluctuation-data` for the fields with `ν(A(b)) < 5/3 t`. -/
+  isData_five_thirds : D.IsData Y ν 𝓛 κ E₀ εV (5 / 3 * t)
+  /-- A cut-off is `1` where `ν X < t`. -/
+  cutoff_eq_one_of_lt : ∀ b X, ν X < t → D.cutoff b X = 1
+  /-- A cut-off is `0` where `ν X ≥ t`. -/
+  cutoff_eq_zero : ∀ b X, t ≤ ν X → D.cutoff b X = 0
+
+variable {D} {Y : DomainGeometry T ι} {ν : Seminorm ℝ F} {𝓛 : Set P} {κ E₀ εV t : ℝ}
+
+/-- **Data with a mean are data at the threshold `t`** (Core, `def:data-mean`): the potentials and
+the marked factors have their properties below `5/3 t`, hence below `t`, and the cut-offs are `1`
+where `ν X < t/2 ≤ t`. -/
+theorem IsMeanData.isData (hD : D.IsMeanData Y ν 𝓛 κ E₀ εV t) : D.IsData Y ν 𝓛 κ E₀ εV t :=
+  hD.isData_five_thirds.of_threshold (fun X hX ↦ by linarith [apply_nonneg ν X])
+    (fun b X hX ↦ hD.cutoff_eq_one_of_lt b X (by linarith [apply_nonneg ν X])) hD.cutoff_eq_zero
+
+/-- **The data shifted by `μ` are data with `ε'_V` once their potentials have the decomposition**
+with `ε'_V` (Core, the proof of `lem:data-mean`(i)): for data with a mean and a real `μ` with
+`ν(μ(b)) ≤ t/3`, the cut-offs, the potentials below `4/3 t` and the marked factors of the shifted
+data have the properties of `def:fluctuation-data` at the threshold `4/3 t`, with the cut-offs of
+`def:fluctuation-data`(i) equal to `1` where `ν X < 2/3 t` (see `IsMeanData.isData_shift`); the
+bounds of the potentials are the hypothesis `IsKernelBounded`.  The measurability of the
+translations (`MeasurableSub F`) holds in the Core's setting. -/
+theorem IsMeanData.isData_shift_of_isKernelBounded_shift [MeasurableSub F]
+    (hD : D.IsMeanData Y ν 𝓛 κ E₀ εV t) {μ : T → F}
+    (hμ : ∀ b, ν (μ b) ≤ t / 3) {εV' : ℝ} (hεV' : 0 ≤ εV')
+    (hK : (D.shift μ).IsKernelBounded Y ν 𝓛 κ E₀ εV' εV' (4 / 3 * t)) :
+    (D.shift μ).IsData Y ν 𝓛 κ E₀ εV' (4 / 3 * t) := by
+  have h := hD.isData_five_thirds
+  have hlt : ∀ b X, ν X < 4 / 3 * t → ν (X - μ b) < 5 / 3 * t := fun b X hX ↦ by
+    linarith [map_sub_le_add ν X (μ b), hμ b]
+  have hmeas : Measurable fun A : T → F ↦ A - μ := measurable_id.sub_const μ
+  exact
+    { εV_nonneg := hεV'
+      measurable_cutoff := fun b ↦ (h.measurable_cutoff b).comp (measurable_id.sub_const _)
+      cutoff_mem_Icc := fun b X ↦ h.cutoff_mem_Icc b _
+      cutoff_eq_one := fun b X hX ↦ hD.cutoff_eq_one_of_lt b _ (by
+        linarith [map_sub_le_add ν X (μ b), hμ b])
+      cutoff_eq_zero := fun b X hX ↦ hD.cutoff_eq_zero b _ (by
+        have := map_add_le_add ν (X - μ b) (μ b)
+        rw [sub_add_cancel] at this
+        linarith [hμ b])
+      measurable_potential := fun y l hl ↦ (h.measurable_potential y l hl).comp hmeas
+      potential_congr := fun y l A A' hAA' ↦
+        h.potential_congr y l _ _ fun b hb ↦ by simp [hAA' b hb]
+      differentiableOn_potential := fun y A hA ↦
+        h.differentiableOn_potential y (A - μ) fun b hb ↦ hlt b _ (hA b hb)
+      potential_decomposition := hK
+      measurable_marked := fun G l hl ↦ (h.measurable_marked G l hl).comp hmeas
+      marked_congr := fun G l A A' hAA' ↦
+        h.marked_congr G l _ _ fun b hb ↦ by simp [hAA' b hb]
+      differentiableOn_marked := fun G A hA ↦
+        h.differentiableOn_marked G (A - μ) fun b hb ↦ hlt b _ (hA b hb)
+      bounded_marked := fun G ↦ (h.bounded_marked G).imp fun C hC l hl A hA ↦
+        hC l hl (A - μ) fun b hb ↦ hlt b _ (hA b hb) }
+
 /-- **`lem:data-mean`(i)**, the first statement (Core): the data shifted by a real `μ` with
 `ν(μ(b)) ≤ t/3` are data of a fluctuation integral with the threshold `4/3 t` and the constants
 `(κ, E₀, ε'_V)`, `ε'_V = (1 + 2¹¹M⁸t²) ε_V`.
@@ -278,59 +408,28 @@ theorem IsMeanData.isData_shift [MeasurableSub F] (hD : D.IsMeanData Y ν 𝓛 �
     (hY : Y.IsBondBounded M) (hd : Y.NonnegSize) (hκ : 1 ≤ κ) (hE₀ : 1 ≤ E₀) {μ : T → F}
     (hμ : ∀ b, ν (μ b) ≤ t / 3) :
     (D.shift μ).IsData Y ν 𝓛 κ E₀ ((1 + 2 ^ 11 * M ^ 8 * t ^ 2) * εV) (4 / 3 * t) := by
-  have h := hD.isData_five_thirds
-  have hlt : ∀ b X, ν X < 4 / 3 * t → ν (X - μ b) < 5 / 3 * t := fun b X hX ↦ by
-    linarith [map_sub_le_add ν X (μ b), hμ b]
-  have hmeas : Measurable fun A : T → F ↦ A - μ := measurable_id.sub_const μ
+  have hεV := hD.isData_five_thirds.εV_nonneg
   have hc : 0 ≤ 2 ^ 11 * M ^ 8 * t ^ 2 := by positivity
-  exact
-    { εV_nonneg := mul_nonneg (by linarith) h.εV_nonneg
-      measurable_cutoff := fun b ↦ (h.measurable_cutoff b).comp (measurable_id.sub_const _)
-      cutoff_mem_Icc := fun b X ↦ h.cutoff_mem_Icc b _
-      cutoff_eq_one := fun b X hX ↦ hD.cutoff_eq_one_of_lt b _ (by
-        linarith [map_sub_le_add ν X (μ b), hμ b])
-      cutoff_eq_zero := fun b X hX ↦ hD.cutoff_eq_zero b _ (by
-        have := map_add_le_add ν (X - μ b) (μ b)
-        rw [sub_add_cancel] at this
-        linarith [hμ b])
-      measurable_potential := fun y l hl ↦ (h.measurable_potential y l hl).comp hmeas
-      potential_congr := fun y l A A' hAA' ↦
-        h.potential_congr y l _ _ fun b hb ↦ by simp [hAA' b hb]
-      differentiableOn_potential := fun y A hA ↦
-        h.differentiableOn_potential y (A - μ) fun b hb ↦ hlt b _ (hA b hb)
-      potential_decomposition := fun y l hl A hA ↦ by
-        obtain ⟨Kq, hKq, hV⟩ :=
-          h.potential_decomposition y l hl (A - μ) fun b hb ↦ hlt b _ (hA b hb)
-        set e := Real.exp (-(2 * κ * (Y.size y + Y.numCubes y)))
-        have hεe : 0 ≤ εV * e := mul_nonneg h.εV_nonneg (Real.exp_pos _).le
-        refine ⟨Kq, fun b b' X X' ↦ (hKq b b' X X').trans ?_, ?_⟩
-        · have := mul_nonneg (mul_nonneg (mul_nonneg hc h.εV_nonneg) (Real.exp_pos
-            (-(2 * κ * (Y.size y + Y.numCubes y)))).le) (apply_nonneg ν X)
-          nlinarith [apply_nonneg ν X']
-        · have hq := norm_quadratic_sub_le Kq hKq hεe (fun b hb ↦ (hA b hb).le) hμ
-          have harith := half_card_sq_mul_exp_le (hY y) (hd y) hκ
-          have hdiff := norm_sub_le_norm_sub_add_norm_sub (D.potential y l (A - μ))
-            ((1 / 2 : ℂ) * ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, Kq b b' ((A - μ) b) ((A - μ) b'))
-            ((1 / 2 : ℂ) * ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, Kq b b' (A b) (A b'))
-          set e' := Real.exp (-(4 / 5 * κ * Y.size y))
-          have he' : 0 < e' := Real.exp_pos _
-          have hX : 0 ≤ M ^ 8 * t ^ 2 * εV * e' := by
-            have := h.εV_nonneg
-            positivity
-          have hfin : 1 / 2 * ((Y.bonds y).card : ℝ) ^ 2 * (εV * e * t ^ 2) ≤
-              32 * (M ^ 8 * t ^ 2 * εV * e') := by
-            have := mul_le_mul_of_nonneg_right harith
-              (mul_nonneg h.εV_nonneg (sq_nonneg t))
-            nlinarith
-          change ‖D.potential y l (A - μ) - _‖ ≤ _
-          nlinarith
-      measurable_marked := fun G l hl ↦ (h.measurable_marked G l hl).comp hmeas
-      marked_congr := fun G l A A' hAA' ↦
-        h.marked_congr G l _ _ fun b hb ↦ by simp [hAA' b hb]
-      differentiableOn_marked := fun G A hA ↦
-        h.differentiableOn_marked G (A - μ) fun b hb ↦ hlt b _ (hA b hb)
-      bounded_marked := fun G ↦ (h.bounded_marked G).imp fun C hC l hl A hA ↦
-        hC l hl (A - μ) fun b hb ↦ hlt b _ (hA b hb) }
+  refine hD.isData_shift_of_isKernelBounded_shift hμ (mul_nonneg (by linarith) hεV) ?_
+  exact (hD.isData_five_thirds.isKernelBounded.shift hY hd hκ hE₀ hεV hμ).mono (by linarith)
+    (le_of_eq (by ring)) (by nlinarith)
+
+/-- **`lem:data-mean`(i)**, the second statement (Core): if the kernels of the potentials are
+bounded with a number `0 ≤ ε_𝒬 ≤ ε_V` in the place of `ε_V` (`IsKernelBounded`, below the
+threshold `5/3 t` of the data with a mean), the data shifted by a real `μ` with
+`ν(μ(b)) ≤ t/3` are data with the threshold `4/3 t` and the constants `(κ, E₀, ε'_V)`,
+`ε'_V = ε_V + 2¹¹M⁸t²ε_𝒬`.  As the Core's proof notes, the shifted potentials keep their kernels,
+bounded with `ε_𝒬` (`IsKernelBounded.shift`).  The setting is that of `isData_shift`; the Core's
+`ε_𝒬` is a positive number. -/
+theorem IsMeanData.isData_shift_of_isKernelBounded [MeasurableSub F]
+    (hD : D.IsMeanData Y ν 𝓛 κ E₀ εV t) {εQ : ℝ}
+    (hQ : D.IsKernelBounded Y ν 𝓛 κ E₀ εV εQ (5 / 3 * t)) (hεQ : 0 ≤ εQ) (hεQV : εQ ≤ εV)
+    {M : ℝ} (hY : Y.IsBondBounded M) (hd : Y.NonnegSize) (hκ : 1 ≤ κ) (hE₀ : 1 ≤ E₀)
+    {μ : T → F} (hμ : ∀ b, ν (μ b) ≤ t / 3) :
+    (D.shift μ).IsData Y ν 𝓛 κ E₀ (εV + 2 ^ 11 * M ^ 8 * t ^ 2 * εQ) (4 / 3 * t) := by
+  have hc : 0 ≤ 2 ^ 11 * M ^ 8 * t ^ 2 * εQ := by positivity
+  exact hD.isData_shift_of_isKernelBounded_shift hμ (by linarith)
+    ((hQ.shift hY hd hκ hE₀ hεQ hμ).mono (by linarith) le_rfl (by linarith))
 
 end FluctuationData
 
@@ -384,6 +483,24 @@ structure IsMean (ν : Seminorm ℝ F) (𝓛 : Set P) (t ηm : ℝ) (a : P → (
   /-- `ã` is holomorphic in `λ`. -/
   differentiableOn : DifferentiableOn ℂ
     (fun l ↦ c.fieldIncl (a l).1 + (I : ℂ) • c.fieldIncl (a l).2) 𝓛
+
+/-- **The pairing is the restriction of a complex bilinear form on the complex values** (Core,
+`def:fluctuation-activities`(iii): `tr X Z` for `X ∈ 𝔤`, `Z ∈ 𝔤^c`, the restriction of the complex
+bilinear `tr` of `𝔤^c`): `pair X Z = B (incl X) Z` with `B` complex bilinear.  The terms with a
+mean read `ã = μ + iμ'` through `Q(A, μ) + iQ(A, μ')` (`ContinuousLinearMap.complexDualMap`);
+with this form of the pairing it is a complex linear function of `incl μ + i incl μ'`, so that it
+is holomorphic in `λ` where the mean is (`IsMean.differentiableOn`), and `Q` is holomorphic where
+the operators are. -/
+def IsComplexBilinear : Prop :=
+  ∃ B : W →L[ℂ] W →L[ℂ] ℂ, ∀ X Z, c.pair X Z = B (c.incl X) Z
+
+variable {c}
+
+/-- The pairing is complex linear in the complex value. -/
+theorem IsComplexBilinear.pair_smul (h : c.IsComplexBilinear) (X : F) (z : ℂ) (Z : W) :
+    c.pair X (z • Z) = z * c.pair X Z := by
+  obtain ⟨B, hB⟩ := h
+  simp [hB]
 
 end FibrePairing
 
@@ -442,28 +559,31 @@ variable {n : ℕ} [NeZero n] (g G : CubeGrid n) {E' : Type*} [NormedAddCommGrou
 
 /-- **`lem:data-mean`(ii) for the activities** (Core): the activities `𝖧(Z)` with the mean
 `ã = μ + iμ'` are those of the data shifted by `μ`, formed with the source `v(s; X) + iQ(s)μ'₀`.
-The terms `f(Z₀; ·)` agree where `Q(s) ∈ 𝒬` (`FluctuationData.paramTerm_mean`); here this holds on
-an open set `U` of the parameters which contains the box `[0, 1]^{cubes}` on which the
-coefficients `f_σ` are formed, and the terms with the mean are holomorphic there
-(`lem:data-mean`(iii) and `lem:activity-term` give both on the polydisc `|s(Δ)| < e^{κ₁+1}`). -/
+The terms `f(Z₀; ·)` agree where `Q(s) ∈ 𝒬` (`FluctuationData.paramTerm_mean`); here this holds,
+for the nonempty `Z₀` (those of the pairs `(Z, Z₀)`), on an open set `U Z₀` of the parameters which
+contains the box `[0, 1]^{cubes}` on which the coefficients `f_σ` are formed, and the terms with
+the mean are holomorphic there (`lem:data-mean`(iii) and `lem:activity-term` give both on the
+polydisc `|s(Δ)| < e^{κ₁+1}` of all the parameters outside the centre of `Z₀`). -/
 theorem activity_paramTerm_mean (hD : D.IsLocal K.toDomainGeometry) (hK : D.IsMarkedOn K)
     (m : ContinuousMultilinearMap ℂ E E') (c : FibrePairing F W)
     (O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W) (l : P) (μ μ' : T → F)
-    {U : Set (G.Idx → ℂ)} (hU : IsOpen U) (hbox : ParamExp.unitBox Finset.univ 0 ⊆ U)
-    (hf : ∀ Z₀, AnalyticOnNhd ℂ (D.paramTerm K m c O l (μ, μ') Z₀) U)
-    (hQ : ∀ Z₀, ∀ s ∈ U,
+    {U : Finset g.Idx → Set (G.Idx → ℂ)} (hU : ∀ Z₀, IsOpen (U Z₀))
+    (hbox : ∀ Z₀, ParamExp.unitBox Finset.univ 0 ⊆ U Z₀)
+    (hf : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
+      AnalyticOnNhd ℂ (D.paramTerm K m c O l (μ, μ') Z₀) (U Z₀))
+    (hQ : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty → ∀ s ∈ U Z₀,
       (O l Z₀ s).condForm c (K.bondsIn Z₀) ∈ complexGaussianForms (K.bondsIn Z₀ → F))
     (Z : Finset G.Idx) :
     activity g G (D.paramTerm K m c O l (μ, μ')) Z =
       activity g G ((D.shift μ).paramTerm K m c O l (0, μ')) Z := by
-  have hσ : ∀ σ, ParamExp.unitBox σ (0 : G.Idx → ℂ) ⊆ U := fun σ ↦
-    (ParamExp.unitBox_zero_mono (Finset.subset_univ σ)).trans hbox
-  refine activity_congr fun Z₀ _ ↦ ?_
-  have h : U.EqOn (D.paramTerm K m c O l (μ, μ') Z₀)
+  refine activity_congr fun Z₀ hZ₀ ↦ ?_
+  have hσ : ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) (0 : G.Idx → ℂ) ⊆ U Z₀ :=
+    (ParamExp.unitBox_zero_mono (Finset.subset_univ _)).trans (hbox Z₀)
+  have h : (U Z₀).EqOn (D.paramTerm K m c O l (μ, μ') Z₀)
       ((D.shift μ).paramTerm K m c O l (0, μ') Z₀) :=
-    fun s hs ↦ FluctuationData.paramTerm_mean m c O hD hK l μ μ' Z₀ s (hQ Z₀ s hs)
-  exact ParamExp.coeff_congr_of_eqOn ((hf Z₀).mono (hσ _))
-    (((hf Z₀).congr hU h).mono (hσ _)) (h.mono (hσ _))
+    fun s hs ↦ FluctuationData.paramTerm_mean m c O hD hK l μ μ' Z₀ s (hQ Z₀ hZ₀.nonempty s hs)
+  exact ParamExp.coeff_congr_of_eqOn ((hf Z₀ hZ₀.nonempty).mono hσ)
+    (((hf Z₀ hZ₀.nonempty).congr (hU Z₀) h).mono hσ) (h.mono hσ)
 
 end Activity
 
