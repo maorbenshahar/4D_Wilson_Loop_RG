@@ -493,6 +493,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
 import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
+import CoreLean.WilsonLoop.ForMathlib.Order.Partition.FinpartitionOfIndexed
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
@@ -515,6 +516,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
