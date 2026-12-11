@@ -344,11 +344,11 @@ variable {c : FibrePairing F W} {γf CB Cν cA CA Cm : ℝ}
   {Γ : QuadraticForm ℝ (T → F)} {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)} {Λ : Finset G.Idx}
   (hc : IsMeanTermConstants.{0} c γf CB Cν cA CA Cm) (hγ : 0 < γf)
   (hS : IsMeanActivitySetting K D m c ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA ηm Cν a)
-  (hA : IsActivitySumSetting g G K κ κ₁) (hK : K.IsProper) (hKc : K.IsConnected)
+  (hA : IsActivitySumSetting g G K κ κ₁) (hK : K.IsProper)
   (hm : ∀ x, m x = 1) (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l)
   (hΓ : Γ.PosDef) (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
   (hB : ∀ b, ¬Disjoint (CubeGrid.cover g G (K.endCubes b)) Λ) (hl : l ∈ 𝓛) (hre : (a l).2 = 0)
-include hc hγ hS hA hK hKc hm hO hΓ hY hB hl hre
+include hc hγ hS hA hK hm hO hΓ hY hB hl hre
 
 open scoped Classical in
 /-- **`prop:mean-integral`(ii), at any rate data** (Core, the proof of (ii), and of (v) for (ii)):
@@ -392,7 +392,8 @@ theorem mean_integral_logarithm_of_rate {ρ β ρD : ℝ} (hr : IsActivitySumRat
         (Cubes.isConn_of_mem_polymersMeeting Z.2) hl
   refine ⟨?_, hne, hL, hbd⟩
   have ha : a l = ((a l).1, 0) := Prod.ext rfl hre
-  rw [hc.integral_shift_eq_polymerSum hγ hS' hA.side_dvd hK hKc hm hO hl hΓ hY hB, ← ha]
+  rw [hc.integral_shift_eq_polymerSum hγ hS' hA.side_dvd hK hA.isGridGeometry.toIsConnected hm hO hl
+    hΓ hY hB, ← ha]
 
 open scoped Classical in
 /-- **`prop:mean-integral`(ii)**, `eq:mean-integral-logarithm` (Core): in the setting of (i), at the
@@ -423,7 +424,7 @@ theorem mean_integral_logarithm (hθ : Cm * ηm ^ 2 * M ^ 4 ≤ 1)
           κ E₀ εV cA (Cm * ηm ^ 2 * M ^ 4) t * Real.exp (-(κ * G.linSize X)) := by
   have hκ := hA.ten_kappa2_le
   have h2 := PolymerGrid.kappa2_nonneg
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := hc.mean_integral_logarithm_of_rate hγ hS hA hK hKc hm hO hΓ hY hB hl
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := hc.mean_integral_logarithm_of_rate hγ hS hA hK hm hO hΓ hY hB hl
     hre (.of_ten_kappa2_le hκ) (by linarith) hθ hε
     (hε'.trans_eq (by congr 2; ring))
   have hC : 0 ≤ PolymerGrid.C7 * (2 ^ 11 * Xsup * meanActivityConstant 377
@@ -466,7 +467,7 @@ theorem mean_integral_logarithm_sharp (hθ : Cm * ηm ^ 2 * M ^ 4 ≤ 1)
           Real.exp (-((5 / 4 * κ - PolymerGrid.kappa2) * G.linSize X)) := by
   have hκ := hA.ten_kappa2_le
   have h2 := PolymerGrid.kappa2_nonneg
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := hc.mean_integral_logarithm_of_rate hγ hS hA hK hKc hm hO hΓ hY hB hl
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := hc.mean_integral_logarithm_of_rate hγ hS hA hK hm hO hΓ hY hB hl
     hre (.sharp_of_ten_kappa2_le hκ) (by linarith) hθ hε (hε'.trans_eq (by congr 2; ring))
   exact ⟨h₁, h₂, h₃, fun X ↦ (h₄ X).trans_eq (by rw [neg_mul]; ring)⟩
 

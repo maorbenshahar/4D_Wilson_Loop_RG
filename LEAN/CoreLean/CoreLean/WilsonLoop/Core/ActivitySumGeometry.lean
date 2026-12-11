@@ -20,10 +20,12 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.FluctuationGeometry.IsConnected`: the cubes of every domain and of the ends
+  of every bond form a connected union.
 * `CoreLean.WilsonLoop.FluctuationGeometry.IsGridGeometry`: a cube geometry on a grid whose domains
   are distinct connected unions of cubes with sizes at least their linear sizes, and whose bonds
-  have at most two cubes, which form a connected union.  The geometry of a step has it
-  (`Scales.isGridGeometry_stepGeometry`).
+  have at most two cubes, which form a connected union (it extends `IsConnected`).  The geometry
+  of a step has it (`Scales.isGridGeometry_stepGeometry`).
 * `CoreLean.WilsonLoop.CubeGrid.parentGrid`: the grid of the parents on the indices of the cubes of
   a finer grid; `CubeGrid.parent_add_unit`: the parent of a neighbour is the parent or its
   neighbour.
@@ -339,27 +341,55 @@ end Counts
 
 variable {n : ℕ} [NeZero n]
 
+section Connected
+
+variable {g : CubeGrid n} (K : FluctuationGeometry T ι 𝔊 g.Idx)
+
+/-- **A connected cube geometry** (Core, `def:fluctuation-data` and the second fact of the proof
+of `lem:fluctuation-identity`: "a domain `Y ∈ 𝐃` is connected", "every bond of `Z₀` joins two
+points of one component of `Z₀`"): the cubes of every domain and the cubes of the ends of every
+bond form connected unions of cubes. -/
+structure IsConnected : Prop where
+  /-- A domain is a connected union of cubes. -/
+  isConn_domainCubes : ∀ y, Cubes.IsConn (K.domainCubes y)
+  /-- The cubes of the ends of a bond form a connected union. -/
+  isConn_endCubes : ∀ b, Cubes.IsConn (K.endCubes b)
+
+variable {K}
+
+omit [NeZero n] in
+/-- A geometry with relabelled marks is connected if the geometry is: the domains and the bonds
+are the same. -/
+theorem IsConnected.comapMarks {𝔊' : Type*} (hK : K.IsConnected) (f : 𝔊' → 𝔊) :
+    (K.comapMarks f).IsConnected :=
+  ⟨hK.isConn_domainCubes, hK.isConn_endCubes⟩
+
+end Connected
+
 /-- **A cube geometry on a grid** (Core, `def:fluctuation-data`, `def:localisation`(iv); the
-setting of `lem:activity-sum`): over the cubes of a grid `g` (the Core's `π_n`), the domains are
-connected unions of cubes (domains of `𝐃_n`), each counted once, whose sizes are at least their
-linear sizes `d_n(Y)`, and every bond has at most two cubes, those of its two ends (a site lies in
-exactly one cube, in the Core's geometry as in the model: no site lies on the boundary of a cube),
-which form a connected union (Core, the proof of `lem:marked-activity`: "the cubes which contain an
-end of a bond of `P` … being connected"; the ends are neighbours in the lattice of the cells,
-whose cubes are equal or share a wall).  The geometry of a step has it
-(`Scales.isGridGeometry_stepGeometry`); `eq:domain-sum` follows
-(`IsGridGeometry.isDomainSummable`). -/
-structure IsGridGeometry (g : CubeGrid n) (K : FluctuationGeometry T ι 𝔊 g.Idx) : Prop where
-  /-- The domains are connected unions of cubes. -/
-  isConn_domainCubes : ∀ y, IsConn (K.domainCubes y)
+setting of `lem:activity-sum`): over the cubes of a grid `g` (the Core's `π_n`), a connected
+geometry (`IsConnected`: the domains, and the cubes of the ends of a bond, form connected unions;
+the Core's second fact of the proof of `lem:fluctuation-identity`, "every bond of `Z₀` joins two
+points of one component of `Z₀`") whose domains (domains of `𝐃_n`) are counted once, with sizes
+at least their linear sizes `d_n(Y)`, and every bond has at most two cubes, those of its two ends
+(a site lies in exactly one cube, in the Core's geometry as in the model: no site lies on the
+boundary of a cube).  The geometry of a step has it (`Scales.isGridGeometry_stepGeometry`);
+`eq:domain-sum` follows (`IsGridGeometry.isDomainSummable`). -/
+structure IsGridGeometry (g : CubeGrid n) (K : FluctuationGeometry T ι 𝔊 g.Idx) : Prop
+    extends K.IsConnected where
   /-- The size of a domain is at least its linear size. -/
   linSize_domainCubes_le : ∀ y, g.linSize (K.domainCubes y) ≤ K.size y
   /-- A bond has at most two cubes, those of its ends. -/
   card_endCubes_le : ∀ b, #(K.endCubes b) ≤ 2
-  /-- The cubes of the ends of a bond form a connected union. -/
-  isConn_endCubes : ∀ b, IsConn (K.endCubes b)
   /-- Distinct indices are distinct domains: `𝐃_n` is a set of domains. -/
   injective_domainCubes : Function.Injective K.domainCubes
+
+/-- A geometry on a grid with relabelled marks is one: the domains and the bonds are the same. -/
+theorem IsGridGeometry.comapMarks {𝔊' : Type*} {g : CubeGrid n}
+    {K : FluctuationGeometry T ι 𝔊 g.Idx} (hK : IsGridGeometry g K) (f : 𝔊' → 𝔊) :
+    IsGridGeometry g (K.comapMarks f) :=
+  ⟨hK.toIsConnected.comapMarks f, hK.linSize_domainCubes_le, hK.card_endCubes_le,
+    hK.injective_domainCubes⟩
 
 namespace IsGridGeometry
 
@@ -531,7 +561,7 @@ theorem isGridGeometry_fluctuationGeometry (hg : (S.cells j hj).side ∣ g.side)
     (hinj : Function.Injective domainCubes) :
     FluctuationGeometry.IsGridGeometry g
       (S.fluctuationGeometry j hj g B₀ domainCubes size markedCubes) :=
-  ⟨hY, hsize, card_endCubes_fluctuationGeometry_le, isConn_endCubes_fluctuationGeometry hg, hinj⟩
+  ⟨⟨hY, isConn_endCubes_fluctuationGeometry hg⟩, hsize, card_endCubes_fluctuationGeometry_le, hinj⟩
 
 variable (S j hj g B₀ markedCubes) in
 /-- **The geometry of a step is a cube geometry on its grid** (Core, `lem:activity-sum`), for a

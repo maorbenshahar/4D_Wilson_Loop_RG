@@ -1,5 +1,5 @@
+import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 import CoreLean.WilsonLoop.Core.ConditionedActivities
-import CoreLean.WilsonLoop.Core.LinearSizeBounds
 import CoreLean.WilsonLoop.Core.ResummedTermUnion
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 
@@ -21,8 +21,6 @@ connected.
 
 * `CubeGrid.centredPart g G Z₀ X`: the cubes `q` of `Z₀` whose centre `{q}'` lies in `X`; for
   `Z'₀ ⊆ Z₁ ∪ Z₂` these are the Core's `Z¹₀`, `Z²₀`.
-* `FluctuationGeometry.IsConnected`: the cubes of every domain and of the ends of every bond form a
-  connected union.
 
 ## Main statements
 
@@ -34,7 +32,8 @@ connected.
 * `IsActivityPair.exists_activityCentre_singleton_subset`: a cube of a separated part of `Z` is
   linked in the part to the centre of a cube of `Z₀` centred in the part.
 * `FluctuationGeometry.IsConnected.isSeparated`: unions of cubes centred in separated parts are
-  separated for a connected geometry (`FluctuationGeometry.IsSeparated`): the Core's second fact.
+  separated for a connected geometry (`FluctuationGeometry.IsConnected`,
+  `Core/ActivitySumGeometry.lean`; `FluctuationGeometry.IsSeparated`): the Core's second fact.
 
 ## Implementation notes
 
@@ -348,26 +347,7 @@ theorem activity_union_of_activityTerm {E E₁ E₂ : Type*} [NormedAddCommGroup
 
 namespace FluctuationGeometry
 
-variable {T ι 𝔊 : Type*} (K : FluctuationGeometry T ι 𝔊 g.Idx)
-
-/-- **A connected cube geometry** (Core, `def:fluctuation-data` and the second fact of the proof
-of `lem:fluctuation-identity`: "a domain `Y ∈ 𝐃` is connected", "every bond of `Z₀` joins two
-points of one component of `Z₀`"): the cubes of every domain and the cubes of the ends of every
-bond form connected unions of cubes. -/
-structure IsConnected : Prop where
-  /-- A domain is a connected union of cubes. -/
-  isConn_domainCubes : ∀ y, Cubes.IsConn (K.domainCubes y)
-  /-- The cubes of the ends of a bond form a connected union. -/
-  isConn_endCubes : ∀ b, Cubes.IsConn (K.endCubes b)
-
-variable {K}
-
-omit [NeZero n] in
-/-- A geometry with relabelled marks is connected if the geometry is: the domains and the bonds
-are the same. -/
-theorem IsConnected.comapMarks {𝔊' : Type*} (hK : K.IsConnected) (f : 𝔊' → 𝔊) :
-    (K.comapMarks f).IsConnected :=
-  ⟨hK.isConn_domainCubes, hK.isConn_endCubes⟩
+variable {T ι 𝔊 : Type*} {K : FluctuationGeometry T ι 𝔊 g.Idx}
 
 /-- **Unions of cubes centred in separated parts are separated** in a connected geometry (Core,
 the second fact of the proof of `lem:fluctuation-identity`: "a domain `Y ∈ 𝐃` is connected and

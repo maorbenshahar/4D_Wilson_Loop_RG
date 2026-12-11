@@ -46,7 +46,7 @@ case `θ > 0`.
   family of marked polymers, but not for every marked polymer
   (`Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`).  The summation here does
   not need it: every pair `(𝐃, P)` of the sum has a domain or a bond in each of the `m` components
-  of `M` which miss `D'` (`FluctuationGeometry.IsGridGeometry.card_filter_components_disjoint_le`),
+  of `M` which miss `D'` (`FluctuationGeometry.IsConnected.card_filter_components_disjoint_le`),
   so the sum with the weights doubled, times `2^{-m}`, bounds it: it is at most `2^{-m} e^{2W}`.
   With `#(M) ≤ 81 #(D') + 324 d' + 81 m` (`CubeGrid.card_le_linSizeRel_add_card_components`,
   from `#(C) ≤ 81 + 324 d(C)` for a connected `C`) and `324 ε_M ≤ 1`,
@@ -272,7 +272,7 @@ the form "With a mean", for data whose marks are all those of `𝔊'`
 contains cubes of `D'`"; this fails for some marked polymers
 (`Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`).  Every pair has a domain or
 a bond in each of the `m` components of `M` which miss `D'`
-(`FluctuationGeometry.IsGridGeometry.card_filter_components_disjoint_le`), so that doubling the
+(`FluctuationGeometry.IsConnected.card_filter_components_disjoint_le`), so that doubling the
 weights costs a factor `2^{-m}` on each term: the sum is at most `2^{-m} e^{2W}`, with
 `#(M) ≤ 81 #(D') + 324 d' + 81 m` (`CubeGrid.card_le_linSizeRel_add_card_components`), and the
 term bound is taken with `τ = 9/10 κ + 2 ≤ 19/20 κ` in the place of the Core's `9/10 κ + 1`.  The

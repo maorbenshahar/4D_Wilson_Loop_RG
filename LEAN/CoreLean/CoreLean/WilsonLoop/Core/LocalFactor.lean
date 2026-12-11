@@ -447,6 +447,13 @@ theorem IsCoreGeometry.withMarks [Fintype T] [Fintype ι] [DecidableEq Q] {M κ 
     (h : K.IsCoreGeometry M κ C) (N : 𝔊' → Finset Q) : (K.withMarks N).IsCoreGeometry M κ C :=
   ⟨h.nonnegSize, h.isBondBounded, h.isDomainSummable⟩
 
+/-- A geometry on a grid with other marks is one: the domains and the bonds are the same. -/
+theorem IsGridGeometry.withMarks {n : ℕ} [NeZero n] {g : CubeGrid n}
+    {K : FluctuationGeometry T ι 𝔊 g.Idx} (hK : IsGridGeometry g K) (N : 𝔊' → Finset g.Idx) :
+    IsGridGeometry g (K.withMarks N) :=
+  ⟨⟨hK.isConn_domainCubes, hK.isConn_endCubes⟩, hK.linSize_domainCubes_le, hK.card_endCubes_le,
+    hK.injective_domainCubes⟩
+
 end FluctuationGeometry
 
 /-- **The setting of `lem:activity-sum` does not read the marks**: it holds for the geometry with
@@ -454,10 +461,7 @@ the sets `N G'`. -/
 theorem IsActivitySumSetting.withMarks {T ι 𝔊 𝔊' : Type*} {n : ℕ} [NeZero n] {g G : CubeGrid n}
     {K : FluctuationGeometry T ι 𝔊 g.Idx} {κ κ₁ : ℝ} (hA : IsActivitySumSetting g G K κ κ₁)
     (N : 𝔊' → Finset g.Idx) : IsActivitySumSetting g G (K.withMarks N) κ κ₁ where
-  isGridGeometry :=
-    ⟨hA.isGridGeometry.isConn_domainCubes, hA.isGridGeometry.linSize_domainCubes_le,
-      hA.isGridGeometry.card_endCubes_le, hA.isGridGeometry.isConn_endCubes,
-      hA.isGridGeometry.injective_domainCubes⟩
+  isGridGeometry := hA.isGridGeometry.withMarks N
   side_dvd := hA.side_dvd
   le_ratio := hA.le_ratio
   ten_kappa2_le := hA.ten_kappa2_le

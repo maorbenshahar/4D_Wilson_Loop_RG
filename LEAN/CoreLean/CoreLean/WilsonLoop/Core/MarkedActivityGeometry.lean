@@ -38,7 +38,7 @@ This file proves them, for unions of cubes of nested grids and for the cube geom
   the sets `D_G ⊆ M`, when every set `D_G` with cubes in `M` lies in `M`, as for the members of a
   family of marked polymers (`Cubes.IsMarkedFamily.subset_of_inter_nonempty`);
   `Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`: not for every marked polymer.
-* `FluctuationGeometry.IsGridGeometry.card_filter_components_disjoint_le`: at most `#𝐃 + #P`
+* `FluctuationGeometry.IsConnected.card_filter_components_disjoint_le`: at most `#𝐃 + #P`
   components of `M` miss `D'`, for a pair `(𝐃, P)` with `Z'₀ ⊆ M` every component of `M` meeting
   `Z'₀`: the patched "The sum" of `lem:marked-activity`.
 * `FluctuationGeometry.IsProper.inter_activityCentre_nonempty`,
@@ -63,7 +63,7 @@ This file proves them, for unions of cubes of nested grids and for the cube geom
   component misses the only set `D_{G₂} ⊆ M`.  The statement of `lem:marked-activity` is not
   shown false by it: the gap is in the step `W ≤ #(D') + d'` of its proof, which the summation
   `IsActivitySetting.norm_activity_pairSum_le_marked` patches with
-  `IsGridGeometry.card_filter_components_disjoint_le`.
+  `IsConnected.card_filter_components_disjoint_le`.
 
 ## References
 
@@ -280,19 +280,17 @@ theorem IsProper.inter_activityCentre_nonempty_of_isMarkedFamily (hK : K.IsPrope
   hK.inter_activityCentre_nonempty (h𝔐.isMarkedPolymer M hM)
     (fun _ ↦ h𝔐.subset_of_inter_nonempty hM) hC
 
-namespace IsGridGeometry
-
-variable (hK : IsGridGeometry g K)
-include hK
-
 /-- **The components of `M` which miss `D'` are reached by the domains and the bonds of a pair**
 (the count of the patched "The sum" of `lem:marked-activity`): for a pair `(𝐃, P)` with
 `Z'₀ ⊆ M`, `Z₀ = Z₀(𝐃, P)`, every component of `M` meeting `Z'₀`, at most `#𝐃 + #P` components of
 `M` miss `D' = (D^#)'₀`.  A component which misses `D'` meets `Y'₀` for a domain `Y ∈ 𝐃` or the set
 `(b)'₀` of the cubes of the ends of a bond `b ∈ P`, as `Z'₀` is the union of these sets and of `D'`;
-each of them is connected (`IsGridGeometry.isConn_endCubes`, `lem:contracted-geometry`(iii)) and
-lies in `M`, so it meets a single component of `M`. -/
-theorem card_filter_components_disjoint_le (h : g.side ∣ G.side) {𝒟 : Finset ι} {B : Finset T}
+each of them is connected (`IsConnected`, `lem:contracted-geometry`(iii)) and lies in `M`, so it
+meets a single component of `M`.  The count is per bond, by the Core's "every bond of `Z₀` joins
+two points of one component of `Z₀`" (the proof of `lem:fluctuation-identity`), where the Core's
+counts in "The linear size of `M`" go by the ends of the bonds (`2 #P`). -/
+theorem IsConnected.card_filter_components_disjoint_le (hK : K.IsConnected) (h : g.side ∣ G.side)
+    {𝒟 : Finset ι} {B : Finset T}
     (hZ₀M : CubeGrid.activityCentre g G (K.pairUnion 𝒟 B) ⊆ M)
     (hmeet : ∀ C ∈ components M, (C ∩ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B)).Nonempty) :
     #{C ∈ components M | Disjoint C (CubeGrid.activityCentre g G (K.markedUnion univ))} ≤
@@ -327,6 +325,11 @@ theorem card_filter_components_disjoint_le (h : g.side ∣ G.side) {𝒟 : Finse
         (card_filter_components_inter_biUnion_le B
           (fun b _ ↦ (hK.isConn_endCubes b).cover_enlargeIter h 3)
           fun b hb ↦ hsub _ ((subset_biUnion_of_mem _ hb).trans subset_union_right))
+
+namespace IsGridGeometry
+
+variable (hK : IsGridGeometry g K)
+include hK
 
 /-- **The cubes of `Z₀(𝐃, P)` with marked factors** (Core, the proof of `lem:marked-activity`,
 "The sum"): `#(Z₀) ≤ 2⁹ ∑_{Y ∈ 𝐃}(1 + d_n(Y)) + L⁴ #(D') + 2 #P`, `D' = (D^#)'₀`, by
