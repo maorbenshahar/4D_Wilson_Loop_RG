@@ -19,6 +19,12 @@ form a bounded family of terms
 
 ## Main statements
 
+* `FluctuationData.isBoundedActivityTermFamily_of_isFactorTermBoundedOn`,
+  `FluctuationData.activity_paramTerm_eq_of_isFactorTermBoundedOn`: for terms with a mean `a(λ)`
+  which are holomorphic and bounded on the domains of `lem:activity-term`
+  (`FluctuationData.IsFactorTermBoundedOn`), the family of the terms is bounded, and the activity
+  of `f(Z₀; ·)` with the mean is that of the sum of its terms `f_{𝐃,P}`; the forms at the mean `0`
+  below, and those with a mean of `Core/MeanActivityTerm.lean`, are their cases.
 * `IsActivityTermConstants.norm_activity_paramTermOfFactors_le`,
   `IsActivityTermConstants.differentiableOn_activity_paramTermOfFactors`:
   **`lem:activity-sum`(ii)**; `IsActivityTermConstants.norm_activity_paramTermOfFactors_le_sharp`:
@@ -97,6 +103,72 @@ theorem FluctuationGeometry.IsActivityFactor.nonneg {T F ι 𝔊 Q : Type*} [Fin
     {K : FluctuationGeometry T ι 𝔊 Q} {ν : Seminorm ℝ F} {𝒟 : Finset ι} {Z₀ : Finset Q}
     {t γ K𝔠 : ℝ} {𝔠 : (T → F) → ℂ} (h : K.IsActivityFactor ν 𝒟 Z₀ t γ K𝔠 𝔠) : 0 ≤ K𝔠 :=
   (mul_nonneg_iff_of_pos_right (Real.exp_pos _)).1 ((norm_nonneg _).trans (h.norm_le 0))
+
+/-! ### The terms with a mean, from the bounds of the terms -/
+
+namespace FluctuationData
+
+variable {T F P ι 𝔊 W E' : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCommGroup (E G)]
+  [∀ G, NormedSpace ℂ (E G)] [NormedAddCommGroup E'] [NormedSpace ℂ E'] [Fintype T]
+  [DecidableEq T] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W] [Fintype ι]
+  [Fintype 𝔊] [NormedAddCommGroup P] [NormedSpace ℂ P] {n : ℕ} [NeZero n] {g G : CubeGrid n}
+  {K : FluctuationGeometry T ι 𝔊 g.Idx} {D : FluctuationData T F P ι 𝔊 E}
+  {m : ContinuousMultilinearMap ℂ E E'} {c : FibrePairing F W}
+  {O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W} {κ₁ : ℝ} {𝓛 : Set P}
+  {a : P → (T → F) × (T → F)}
+
+omit [Fintype ι] in
+/-- **The terms `f_{𝐃,P,𝔠_{𝐃,P}}` with a mean `a(λ)` form a bounded family of terms** (Core, the
+proof of `lem:activity-sum`, and `lem:data-mean`(iii) for the terms with a mean) when every term
+of a pair with `Z₀(𝐃, P)` nonempty is holomorphic and bounded by `C 𝐃 P` on the domain of
+`lem:activity-term` (`IsFactorTermBoundedOn`). -/
+theorem isBoundedActivityTermFamily_of_isFactorTermBoundedOn
+    {𝔠 : Finset ι → Finset T → (T → F) → ℂ} {C : Finset ι → Finset T → ℝ}
+    (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → (K.pairUnion 𝒟 B).Nonempty →
+      D.IsFactorTermBoundedOn K m c O a (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B)
+        (CubeGrid.activityDomain g G (K.pairUnion 𝒟 B)
+          (CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))ᶜ κ₁ 𝓛) (C 𝒟 B)) :
+    IsBoundedActivityTermFamily g G K κ₁ 𝓛
+      (fun l 𝒟 B ↦ D.factorParamTerm K m c O l (a l) (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B)) C where
+  differentiableOn 𝒟 B hB hZ₀ := (h 𝒟 B hB hZ₀).differentiableOn
+  norm_le 𝒟 B hB hZ₀ x hx := (h 𝒟 B hB hZ₀).norm_le x.1 x.2 hx
+
+/-- **The activity `𝖧(Z)` with a mean is `𝖧_𝔠(Z)` for the factors of the cut-offs** (Core, the
+proof of `lem:activity-sum`(i), and `lem:data-mean`(iii) for the activities with a mean): where the
+terms `f_{𝐃,P}` with the mean `a(λ)` are holomorphic and bounded on the domains of
+`lem:activity-term` (`IsFactorTermBoundedOn`), `f(Z₀; ·)` with the mean is the sum of its terms on
+the polydisc (`paramTerm_eq_sum_pairParamTerm`), so that the two have the same coefficients. -/
+theorem activity_paramTerm_eq_of_isFactorTermBoundedOn [CompleteSpace E']
+    {C : Finset ι → Finset T → ℝ} (hκ₁ : -1 < κ₁)
+    (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → (K.pairUnion 𝒟 B).Nonempty →
+      D.IsFactorTermBoundedOn K m c O a (fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) 𝒟
+        (K.pairUnion 𝒟 B) (CubeGrid.activityDomain g G (K.pairUnion 𝒟 B)
+          (CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))ᶜ κ₁ 𝓛) (C 𝒟 B))
+    {l : P} (hl : l ∈ 𝓛) (Z : Finset G.Idx) :
+    activity g G (D.paramTerm K m c O l (a l)) Z =
+      activity g G
+        (D.paramTermOfFactors K m c O l (a l) fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z := by
+  refine activity_congr fun Z₀ hZ₀ ↦ ?_
+  have hZ₀' : Z₀.Nonempty := hZ₀.nonempty
+  set U := CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))
+  have hbox : ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0 ⊆ U :=
+    CubeGrid.unitBox_subset_activityPolydisc_compl Z₀ _ (Real.one_lt_exp_iff.2 (by linarith))
+  have hf : AnalyticOnNhd ℂ (D.paramTermOfFactors K m c O l (a l)
+      (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z₀) U :=
+    (isBoundedActivityTermFamily_of_isFactorTermBoundedOn h).analyticOnNhd_pairSum hZ₀' hl
+  have heq : Set.EqOn (D.paramTerm K m c O l (a l) Z₀)
+      (D.paramTermOfFactors K m c O l (a l) (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z₀) U :=
+    fun s hs ↦ by
+      rw [D.paramTerm_eq_sum_pairParamTerm K m c O l (a l) Z₀ s fun 𝒟 B hB hZ ↦ ?_,
+        paramTermOfFactors_cutoffFactor, FluctuationGeometry.pairSum_apply]
+      subst hZ
+      exact (h 𝒟 B hB hZ₀').isCondIntegrable s l ⟨hs, hl⟩
+  exact ParamExp.coeff_congr_of_eqOn
+    ((hf.congr (CubeGrid.isOpen_activityPolydisc_compl Z₀ _) heq.symm).mono hbox) (hf.mono hbox)
+    (heq.mono hbox)
+
+end FluctuationData
 
 namespace IsActivityTermConstants
 
@@ -177,7 +249,7 @@ omit [CompleteSpace E'] in
 `eq:activity-term-general`. -/
 theorem isFactorTermBoundedOn_factor (𝒟 : Finset ι) (B : Finset T) (hB : B ⊆ K.outerBonds 𝒟)
     (hZ₀ : (K.pairUnion 𝒟 B).Nonempty) :
-    D.IsFactorTermBoundedOn K m c O (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B)
+    D.IsFactorTermBoundedOn K m c O 0 (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B)
       (CubeGrid.activityDomain g G (K.pairUnion 𝒟 B)
         (CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))ᶜ κ₁ 𝓛)
       (activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA) :=
@@ -189,11 +261,9 @@ terms on the domains of the lemma, bounded by the right side of `eq:activity-ter
 theorem isBoundedActivityTermFamily_factorParamTerm :
     IsBoundedActivityTermFamily g G K κ₁ 𝓛
       (fun l 𝒟 B ↦ D.factorParamTerm K m c O l 0 (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B))
-      fun 𝒟 B ↦ activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA where
-  differentiableOn 𝒟 B hB hZ₀ :=
-    (hc.isFactorTermBoundedOn_factor hS hO h𝔠 𝒟 B hB hZ₀).differentiableOn
-  norm_le 𝒟 B hB hZ₀ x hx :=
-    (hc.isFactorTermBoundedOn_factor hS hO h𝔠 𝒟 B hB hZ₀).norm_le x.1 x.2 hx
+      fun 𝒟 B ↦ activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA :=
+  FluctuationData.isBoundedActivityTermFamily_of_isFactorTermBoundedOn
+    (hc.isFactorTermBoundedOn_factor hS hO h𝔠)
 
 /-- **The coefficient of `f(Z₀; ·)` with the factors `𝔠_{𝐃,P}` is the sum of those of its terms**
 (Core, the proof of `lem:activity-sum`, "The terms"): each term is holomorphic on the polydisc by
@@ -282,25 +352,16 @@ variable (hc : IsActivityTermConstants.{u} c γf CB cA CA)
 include hc hS hO
 
 /-- **The activity `𝖧(Z)` is `𝖧_𝔠(Z)` for the factors of the cut-offs** (Core, the proof of
-`lem:activity-sum`(i)): on the unit box of the parameters `f(Z₀; ·)` is the sum of its terms
-`f_{𝐃,P}` (`paramTerm_eq_sum_pairParamTerm`), and both sides are holomorphic there. -/
+`lem:activity-sum`(i)): on the polydisc of the parameters `f(Z₀; ·)` is the sum of its terms
+`f_{𝐃,P}` (`paramTerm_eq_sum_pairParamTerm`), and both sides are holomorphic there; the mean `0`
+of `FluctuationData.activity_paramTerm_eq_of_isFactorTermBoundedOn`. -/
 theorem activity_paramTerm_eq (hl : l ∈ 𝓛) (Z : Finset G.Idx) :
     activity g G (D.paramTerm K m c O l 0) Z =
       activity g G
-        (D.paramTermOfFactors K m c O l 0 fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z := by
-  refine activity_congr fun Z₀ hZ₀ ↦ ?_
-  have hZ₀' : Z₀.Nonempty := hZ₀.nonempty
-  have hbox :=
-    hS.unitBox_subset_activityPolydisc_compl (G := G) Z₀ (Z \ CubeGrid.activityCentre g G Z₀)
-  refine ParamExp.coeff_congr_of_eqOn (hc.analyticOnNhd_paramTerm hS hZ₀' (hO _) hl _) ?_
-    fun s hs ↦ ?_
-  · refine FluctuationGeometry.pairSum_induction (AnalyticOnNhd ℂ · _)
-      (fun _ _ ↦ AnalyticOnNhd.add) analyticOnNhd_const fun 𝒟 B hB hZ ↦ ?_
-    subst hZ
-    exact (hc.analyticOnNhd_factorParamTerm hS hB hZ₀' (hO _)
-      (hS.isActivityFactor_cutoffFactor _ _) hl).mono hbox
-  · rw [hc.paramTerm_eq_sum_pairParamTerm hS hZ₀' disjoint_compl_left (hO _) ⟨hbox hs, hl⟩,
-      FluctuationData.paramTermOfFactors_cutoffFactor, FluctuationGeometry.pairSum_apply]
+        (D.paramTermOfFactors K m c O l 0 fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z :=
+  FluctuationData.activity_paramTerm_eq_of_isFactorTermBoundedOn (a := 0)
+    (by linarith [hS.one_le_κ₁])
+    (hc.isFactorTermBoundedOn_factor hS hO fun 𝒟 B _ ↦ hS.isActivityFactor_cutoffFactor 𝒟 B) hl Z
 
 /-- **`lem:activity-sum`(i), the holomorphy** (Core): in the setting of `lem:activity-term`, the
 activity `𝖧(Z)` of `def:fluctuation-activities`(v) is holomorphic in `λ ∈ 𝓛`. -/

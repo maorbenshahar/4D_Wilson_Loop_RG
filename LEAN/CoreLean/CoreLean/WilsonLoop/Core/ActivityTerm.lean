@@ -29,8 +29,8 @@ with `γ₂ = c_A M⁻⁴`, `α₄ = c_A E₀ M⁻⁸`, `r = t/2`, `R_Y = α₄/
   numbers, and the setting of the lemma.
 * `activityBound`: the right side of `eq:activity-term-general`.
 * `cutoffWeight`: the weight `e^{-½γ₂r²}` of the cut-offs, `γ₂ = c_A M⁻⁴`, `r = t/2`.
-* `FluctuationData.IsFactorTermBoundedOn`: the conclusion of the lemma for one term: defined,
-  holomorphic, bounded.
+* `FluctuationData.IsFactorTermBoundedOn`: the conclusion of the lemma for one term, with a mean
+  `a(λ)` (`a = 0` here; `lem:data-mean`(iii) for others): defined, holomorphic, bounded.
 * `IsActivityTermConstants`: numbers `c_A ∈ (0, 1]`, `C_A ≥ 2` with the property of the lemma; its
   field `bound` is `eq:activity-term-general`.
 
@@ -232,7 +232,9 @@ with `B(x)Y = v(x; Y)`, the source `A ↦ ⟨A, v(x; Y)⟩`, and the norms `‖A
 * (C) `|Im Q(x)(A, A')| ≤ η ‖A‖ ‖A'‖` and `|Im ⟨A, v(x; Y)⟩| ≤ η ‖Y‖ ‖A‖` (the Core's
   `η, η' ≤ c_η M⁻⁴`: in the case (a) the quadruple is real, in the case (b) Cauchy's estimate);
 * (B) `|⟨A, v(x; Y)⟩| ≤ C_B ‖Y‖ ‖A‖` (the Core's `‖B(s)‖₂ ≤ C + 1`, from `eq:localised-difference`,
-  `lem:walk-expansion-parameters`(i), `lem:parameter-walks` and the test of Schur).
+  `lem:walk-expansion-parameters`(i), `lem:parameter-walks` and the test of Schur), and
+  `|Q(x)(A, A')| ≤ C_B ‖A‖ ‖A'‖` (`‖Q(s)‖₂ ≤ ‖Q_c‖₂ + ε_M ≤ C + 1` in the same way; the step E of
+  `lem:data-mean`(iii) uses it, "with `‖Q‖₂ ≤ C`").
 
 The Core proves them under `eq:activity-conditions`, with `γ = γ_f` and `C_B = C + 1` depending
 on `L` and `G`; the instance of the walk families of a step owes them. -/
@@ -250,6 +252,9 @@ structure IsWalkBoundedOn (c : FibrePairing F W) (S₀ : Finset T)
   /-- (C) `‖Im Q‖ ≤ η`. -/
   abs_im_condForm_le : ∀ x ∈ U, ∀ A A' : S₀ → F,
     |((O x).condForm c S₀ A A').im| ≤ η * ‖WithLp.toLp 2 A‖ * ‖WithLp.toLp 2 A'‖
+  /-- (B) `‖Q‖ ≤ C_B`. -/
+  norm_condForm_le : ∀ x ∈ U, ∀ A A' : S₀ → F,
+    ‖(O x).condForm c S₀ A A'‖ ≤ CB * ‖WithLp.toLp 2 A‖ * ‖WithLp.toLp 2 A'‖
   /-- (B) `‖B‖ ≤ C_B`. -/
   norm_source_le : ∀ x ∈ U, ∀ (Y : T → F) (A : S₀ → F),
     ‖(O x).source c S₀ Y A‖ ≤ CB * ‖WithLp.toLp 2 Y‖ * ‖WithLp.toLp 2 A‖
@@ -270,6 +275,7 @@ theorem mono (h : IsWalkBoundedOn c S₀ O U γ η CB) (hVU : V ⊆ U) :
   differentiableOn_gammaZero := h.differentiableOn_gammaZero.mono hVU
   re_condForm_ge x hx := h.re_condForm_ge x (hVU hx)
   abs_im_condForm_le x hx := h.abs_im_condForm_le x (hVU hx)
+  norm_condForm_le x hx := h.norm_condForm_le x (hVU hx)
   norm_source_le x hx := h.norm_source_le x (hVU hx)
   abs_im_source_le x hx := h.abs_im_source_le x (hVU hx)
 
@@ -283,6 +289,8 @@ theorem mono_consts (h : IsWalkBoundedOn c S₀ O U γ η CB) (hγ : γ' ≤ γ)
     mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
   abs_im_condForm_le x hx A A' := (h.abs_im_condForm_le x hx A A').trans <|
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hη (norm_nonneg _)) (norm_nonneg _)
+  norm_condForm_le x hx A A' := (h.norm_condForm_le x hx A A').trans <|
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCB (norm_nonneg _)) (norm_nonneg _)
   norm_source_le x hx Y A := (h.norm_source_le x hx Y A).trans <|
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCB (norm_nonneg _)) (norm_nonneg _)
   abs_im_source_le x hx Y A := (h.abs_im_source_le x hx Y A).trans <|
@@ -410,18 +418,23 @@ theorem paramTerm_eq_sum_pairParamTerm [Fintype ι] [Fintype 𝔊] (l : P) (a : 
     rw [pairParamTerm_def, hZ, paramIntegral_def]
   · exact FluctuationGeometry.forall_mem_pairsOf.2 h
 
-/-- **The conclusion of `lem:activity-term` for a term `f_{𝐃,P,𝔠}`** on a set `U` of `(s, λ)`:
-the term is defined (its integrals converge, `ConditioningOperators.IsCondIntegrable`), it is
-holomorphic in `(s, λ)`, and its norm is at most `C`. -/
-structure IsFactorTermBoundedOn [NormedAddCommGroup P] [NormedSpace ℂ P] (𝔠 : (T → F) → ℂ)
-    (𝒟 : Finset ι) (Z₀ : Finset Q) (U : Set ((Q' → ℂ) × P)) (C : ℝ) : Prop where
+/-- **The conclusion of `lem:activity-term` for a term `f_{𝐃,P,𝔠}`** on a set `U` of `(s, λ)`,
+with a mean `a(λ)` (`def:data-mean`(ii); `a = 0` for `lem:activity-term`, and the terms of
+`lem:data-mean`(iii) otherwise): the term is defined (its integrals converge,
+`ConditioningOperators.IsCondIntegrable`), it is holomorphic in `(s, λ)`, and its norm is at
+most `C`. -/
+structure IsFactorTermBoundedOn [NormedAddCommGroup P] [NormedSpace ℂ P]
+    (a : P → (T → F) × (T → F)) (𝔠 : (T → F) → ℂ) (𝒟 : Finset ι) (Z₀ : Finset Q)
+    (U : Set ((Q' → ℂ) × P)) (C : ℝ) : Prop where
   /-- The integrals of the term converge. -/
-  isCondIntegrable : ∀ s l, (s, l) ∈ U → (O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀) 0
+  isCondIntegrable : ∀ s l, (s, l) ∈ U → (O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀)
+    (Prod.map (K.bondsIn Z₀).restrict (K.bondsIn Z₀).restrict (a l))
     fun A ↦ D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)
   /-- The term is holomorphic in `(s, λ)`. -/
-  differentiableOn : DifferentiableOn ℂ (fun p ↦ D.factorParamTerm K m c O p.2 0 𝔠 𝒟 Z₀ p.1) U
+  differentiableOn :
+    DifferentiableOn ℂ (fun p ↦ D.factorParamTerm K m c O p.2 (a p.2) 𝔠 𝒟 Z₀ p.1) U
   /-- The bound of the term. -/
-  norm_le : ∀ s l, (s, l) ∈ U → ‖D.factorParamTerm K m c O l 0 𝔠 𝒟 Z₀ s‖ ≤ C
+  norm_le : ∀ s l, (s, l) ∈ U → ‖D.factorParamTerm K m c O l (a l) 𝔠 𝒟 Z₀ s‖ ≤ C
 
 variable {D} [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, MeasurableSpace (E G)] [Fintype 𝔊]
   {K}
@@ -674,7 +687,7 @@ structure IsActivityTermConstants (c : FibrePairing F W) (γf CB cA CA : ℝ) : 
     Disjoint σ (CubeGrid.activityCentre g G Z₀) →
     IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf (cA / M ^ 4) CB →
     K.IsActivityFactor ν 𝒟 Z₀ t (cA / M ^ 4) K𝔠 𝔠 →
-    D.IsFactorTermBoundedOn K m c O 𝔠 𝒟 Z₀ (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛)
+    D.IsFactorTermBoundedOn K m c O 0 𝔠 𝒟 Z₀ (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛)
       (activityBound K 𝒟 Z₀ κ E₀ εV M Xsup K𝔠 cA)
 
 /-- **`lem:activity-term`, steps D–E of the Core's proof**: for every fibre, every `γ_f > 0` and
@@ -730,8 +743,8 @@ include hc hS hB hZ₀ hσ hO
 As in the Core's proof (step D), it is `eq:activity-term-general` for the factor of the cut-offs
 (`IsActivitySetting.isActivityFactor_cutoffFactor`). -/
 theorem isFactorTermBoundedOn_pair :
-    D.IsFactorTermBoundedOn K m c O (fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) 𝒟 (K.pairUnion 𝒟 B)
-      (CubeGrid.activityDomain g G (K.pairUnion 𝒟 B) σ κ₁ 𝓛)
+    D.IsFactorTermBoundedOn K m c O 0 (fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) 𝒟
+      (K.pairUnion 𝒟 B) (CubeGrid.activityDomain g G (K.pairUnion 𝒟 B) σ κ₁ 𝓛)
       (activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (cutoffWeight cA M t ^ #B) cA) :=
   hc.bound hS hB rfl hZ₀ hσ hO (hS.isActivityFactor_cutoffFactor 𝒟 B)
 
