@@ -482,6 +482,16 @@ structure IsMean (ν : Seminorm ℝ F) (𝓛 : Set P) (t ηm : ℝ) (a : P → (
   differentiableOn : DifferentiableOn ℂ
     (fun l ↦ c.fieldIncl (a l).1 + (I : ℂ) • c.fieldIncl (a l).2) 𝓛
 
+/-- **A mean at parameters pulled back along a holomorphic map** `φ : P' → P` which maps `𝓛'` into
+`𝓛`: `λ' ↦ ã(φ λ')` is a mean on `𝓛'`. -/
+theorem IsMean.comp {c : FibrePairing F W} {ν : Seminorm ℝ F} {𝓛 : Set P} {t ηm : ℝ}
+    {a : P → (T → F) × (T → F)} (h : c.IsMean ν 𝓛 t ηm a) {P' : Type*} [NormedAddCommGroup P']
+    [NormedSpace ℂ P'] {𝓛' : Set P'} {φ : P' → P} (hφ : DifferentiableOn ℂ φ 𝓛')
+    (hmaps : Set.MapsTo φ 𝓛' 𝓛) : c.IsMean ν 𝓛' t ηm fun l ↦ a (φ l) where
+  re_le _ hl := h.re_le _ (hmaps hl)
+  im_le _ hl := h.im_le _ (hmaps hl)
+  differentiableOn := h.differentiableOn.comp hφ hmaps
+
 end FibrePairing
 
 /-! ### The activities with a mean -/

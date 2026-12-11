@@ -296,6 +296,20 @@ theorem mono_consts (h : IsWalkBoundedOn c S₀ O U γ η CB) (hγ : γ' ≤ γ)
   abs_im_source_le x hx Y A := (h.abs_im_source_le x hx Y A).trans <|
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hη (norm_nonneg _)) (norm_nonneg _)
 
+/-- **The bounds of the operators pulled back along a holomorphic map** `ψ : X' → X` of the
+parameters which maps `V` into `U`: the family `x' ↦ O(ψ x')` satisfies them on `V`. -/
+theorem comp {X' : Type*} [NormedAddCommGroup X'] [NormedSpace ℂ X'] {V' : Set X'}
+    (h : IsWalkBoundedOn c S₀ O U γ η CB) {ψ : X' → X} (hψ : DifferentiableOn ℂ ψ V')
+    (hmaps : Set.MapsTo ψ V' U) : IsWalkBoundedOn c S₀ (fun x ↦ O (ψ x)) V' γ η CB where
+  differentiableOn_gamma := h.differentiableOn_gamma.comp hψ hmaps
+  differentiableOn_invSqrt := h.differentiableOn_invSqrt.comp hψ hmaps
+  differentiableOn_gammaZero := h.differentiableOn_gammaZero.comp hψ hmaps
+  re_condForm_ge _ hx := h.re_condForm_ge _ (hmaps hx)
+  abs_im_condForm_le _ hx := h.abs_im_condForm_le _ (hmaps hx)
+  norm_condForm_le _ hx := h.norm_condForm_le _ (hmaps hx)
+  norm_source_le _ hx := h.norm_source_le _ (hmaps hx)
+  abs_im_source_le _ hx := h.abs_im_source_le _ (hmaps hx)
+
 /-- **`Q(x) ∈ 𝒬`** where the bounds of the operators hold with `γ > 0`: `Q(x)` is symmetric with
 a positive definite real part, so that the Gaussian integrals of `𝖦` are those of
 `lem:complex-gaussian`. -/
@@ -349,6 +363,16 @@ theorem IsActivityOperators.mono (h : IsActivityOperators c K O Z₀ σ κ₁ �
     {𝓛' : Set P} (h𝓛 : 𝓛' ⊆ 𝓛) : IsActivityOperators c K O Z₀ σ κ₁ 𝓛' γ η CB :=
   ConditioningOperators.IsWalkBoundedOn.mono h (Set.prod_mono subset_rfl h𝓛)
 
+/-- **The bounds of the operators at parameters pulled back along a holomorphic map**
+`φ : P' → P` which maps `𝓛'` into `𝓛`: the family `λ' ↦ O(φ λ')` satisfies them on `𝓛'`. -/
+theorem IsActivityOperators.comp {P' : Type*} [NormedAddCommGroup P'] [NormedSpace ℂ P']
+    {𝓛' : Set P'} (h : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γ η CB) {φ : P' → P}
+    (hφ : DifferentiableOn ℂ φ 𝓛') (hmaps : Set.MapsTo φ 𝓛' 𝓛) :
+    IsActivityOperators c K (fun l ↦ O (φ l)) Z₀ σ κ₁ 𝓛' γ η CB :=
+  ConditioningOperators.IsWalkBoundedOn.comp (ψ := Prod.map id φ) h
+    (differentiableOn_fst.prodMk (hφ.comp differentiableOn_snd fun _ hx ↦ hx.2))
+    fun _ hx ↦ ⟨hx.1, hmaps hx.2⟩
+
 /-- The bounds of the operators hold with a smaller `γ` and larger `η`, `C_B`. -/
 theorem IsActivityOperators.mono_consts (h : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γ η CB)
     {γ' η' CB' : ℝ} (hγ : γ' ≤ γ) (hη : η ≤ η') (hCB : CB ≤ CB') :
@@ -370,6 +394,14 @@ def IsBackgroundActivityOperators : Prop :=
 theorem IsBackgroundActivityOperators.mono (h : IsBackgroundActivityOperators c K O κ₁ 𝓛 γ η CB)
     {𝓛' : Set P} (h𝓛 : 𝓛' ⊆ 𝓛) : IsBackgroundActivityOperators c K O κ₁ 𝓛' γ η CB :=
   fun Z₀ hZ₀ ↦ (h Z₀ hZ₀).mono h𝓛
+
+/-- **The background bounds at parameters pulled back along a holomorphic map** `φ : P' → P`
+which maps `𝓛'` into `𝓛`. -/
+theorem IsBackgroundActivityOperators.comp {P' : Type*} [NormedAddCommGroup P'] [NormedSpace ℂ P']
+    {𝓛' : Set P'} (h : IsBackgroundActivityOperators c K O κ₁ 𝓛 γ η CB) {φ : P' → P}
+    (hφ : DifferentiableOn ℂ φ 𝓛') (hmaps : Set.MapsTo φ 𝓛' 𝓛) :
+    IsBackgroundActivityOperators c K (fun l ↦ O (φ l)) κ₁ 𝓛' γ η CB :=
+  fun Z₀ hZ₀ ↦ (h Z₀ hZ₀).comp hφ hmaps
 
 /-- The background bounds hold with a smaller `γ` and larger `η`, `C_B`. -/
 theorem IsBackgroundActivityOperators.mono_consts

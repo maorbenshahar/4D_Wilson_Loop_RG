@@ -110,6 +110,7 @@ import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 import CoreLean.WilsonLoop.Core.FluctuationPolymers
 import CoreLean.WilsonLoop.Core.FreeData
+import CoreLean.WilsonLoop.Core.FurtherPotentials
 import CoreLean.WilsonLoop.Core.GaugeTree
 import CoreLean.WilsonLoop.Core.GaussianConditioning
 import CoreLean.WilsonLoop.Core.GaussianConditioningPi

@@ -395,6 +395,14 @@ theorem IsActivityOperatorsOn.mono_consts (h : IsActivityOperatorsOn c K O Z κ�
     IsActivityOperatorsOn c K O Z κ₁ 𝓛 γ' η' CB' :=
   fun Z₀ hZ₀ ↦ (h Z₀ hZ₀).mono_consts hγ hη hCB
 
+/-- **The operators of the case (b) at parameters pulled back along a holomorphic map**
+`φ : P' → P` which maps `𝓛'` into `𝓛`. -/
+theorem IsActivityOperatorsOn.comp {P' : Type*} [NormedAddCommGroup P'] [NormedSpace ℂ P']
+    {𝓛' : Set P'} (h : IsActivityOperatorsOn c K O Z κ₁ 𝓛 γ η CB) {φ : P' → P}
+    (hφ : DifferentiableOn ℂ φ 𝓛') (hmaps : Set.MapsTo φ 𝓛' 𝓛) :
+    IsActivityOperatorsOn c K (fun l ↦ O (φ l)) Z κ₁ 𝓛' γ η CB :=
+  fun Z₀ hZ₀ ↦ (h Z₀ hZ₀).comp hφ hmaps
+
 /-- **The operators of the background are operators of the case (b) for every polymer `Z`**: the
 polydisc of the parameters of `Z \ Z'₀` lies in that of all the parameters outside `Z'₀`. -/
 theorem IsBackgroundActivityOperators.isActivityOperatorsOn

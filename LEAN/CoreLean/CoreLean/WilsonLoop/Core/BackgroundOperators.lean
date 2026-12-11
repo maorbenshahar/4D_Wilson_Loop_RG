@@ -134,6 +134,25 @@ variable {c : FibrePairing F W} {K : FluctuationGeometry T ι 𝔊 g.Idx}
   {γ η CB : ℝ} {Γ : QuadraticForm ℝ (T → F)} {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)}
   {l : P}
 
+/-- **The properties at a parameter, pulled back along a holomorphic map** `φ : P' → P` which maps
+`𝓛'` into `𝓛`: the family `λ' ↦ O(φ λ')` has them at `λ'` if `O` has them at `φ λ'`. -/
+theorem IsBackgroundExpansionOperatorsAt.comp {P' : Type*} [NormedAddCommGroup P']
+    [NormedSpace ℂ P'] {𝓛' : Set P'} {φ : P' → P} {l : P'}
+    (h : IsBackgroundExpansionOperatorsAt c K O κ₁ 𝓛 γ η CB Γ Tr (φ l))
+    (hφ : DifferentiableOn ℂ φ 𝓛') (hmaps : Set.MapsTo φ 𝓛' 𝓛) :
+    IsBackgroundExpansionOperatorsAt c K (fun l ↦ O (φ l)) κ₁ 𝓛' γ η CB Γ Tr l where
+  isBackgroundActivityOperators := h.isBackgroundActivityOperators.comp hφ hmaps
+  isParamLocal := h.isParamLocal
+  isBackgroundAt := h.isBackgroundAt
+
+/-- **The properties at a parameter, with the locality of the linked classes, pulled back** along
+a holomorphic map `φ : P' → P` which maps `𝓛'` into `𝓛`. -/
+theorem IsBackgroundOperatorsAt.comp {P' : Type*} [NormedAddCommGroup P'] [NormedSpace ℂ P']
+    {𝓛' : Set P'} {φ : P' → P} {l : P'} (h : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γ η CB Γ Tr (φ l))
+    (hφ : DifferentiableOn ℂ φ 𝓛') (hmaps : Set.MapsTo φ 𝓛' 𝓛) :
+    IsBackgroundOperatorsAt c K (fun l ↦ O (φ l)) κ₁ 𝓛' γ η CB Γ Tr l :=
+  { h.toIsBackgroundExpansionOperatorsAt.comp hφ hmaps with isClassLocal := h.isClassLocal }
+
 namespace IsBackgroundExpansionOperators
 
 variable (h : IsBackgroundExpansionOperators c K O κ₁ 𝓛 γ η CB Γ Tr)
@@ -158,6 +177,15 @@ theorem mono_consts {γ' η' CB' : ℝ} (hγ : γ' ≤ γ) (hη : η ≤ η') (h
   { h with
     isBackgroundActivityOperators := h.isBackgroundActivityOperators.mono_consts hγ hη hCB }
 
+/-- **The properties pulled back along a holomorphic map** `φ : P' → P` which maps `𝓛'` into
+`𝓛`. -/
+theorem comp {P' : Type*} [NormedAddCommGroup P'] [NormedSpace ℂ P'] {𝓛' : Set P'} {φ : P' → P}
+    (hφ : DifferentiableOn ℂ φ 𝓛') (hmaps : Set.MapsTo φ 𝓛' 𝓛) :
+    IsBackgroundExpansionOperators c K (fun l ↦ O (φ l)) κ₁ 𝓛' γ η CB Γ Tr where
+  isBackgroundActivityOperators := h.isBackgroundActivityOperators.comp hφ hmaps
+  isParamLocal _ hl := h.isParamLocal _ (hmaps hl)
+  isBackgroundAt _ hl := h.isBackgroundAt _ (hmaps hl)
+
 end IsBackgroundExpansionOperators
 
 namespace IsBackgroundOperators
@@ -178,6 +206,14 @@ theorem mono {𝓛' : Set P} (h𝓛 : 𝓛' ⊆ 𝓛) : IsBackgroundOperators c 
 theorem mono_consts {γ' η' CB' : ℝ} (hγ : γ' ≤ γ) (hη : η ≤ η') (hCB : CB ≤ CB') :
     IsBackgroundOperators c K O κ₁ 𝓛 γ' η' CB' Γ Tr :=
   { h.toIsBackgroundExpansionOperators.mono_consts hγ hη hCB with isClassLocal := h.isClassLocal }
+
+/-- **The properties pulled back along a holomorphic map** `φ : P' → P` which maps `𝓛'` into
+`𝓛`. -/
+theorem comp {P' : Type*} [NormedAddCommGroup P'] [NormedSpace ℂ P'] {𝓛' : Set P'} {φ : P' → P}
+    (hφ : DifferentiableOn ℂ φ 𝓛') (hmaps : Set.MapsTo φ 𝓛' 𝓛) :
+    IsBackgroundOperators c K (fun l ↦ O (φ l)) κ₁ 𝓛' γ η CB Γ Tr :=
+  { h.toIsBackgroundExpansionOperators.comp hφ hmaps with
+    isClassLocal := fun _ hl ↦ h.isClassLocal _ (hmaps hl) }
 
 end IsBackgroundOperators
 
