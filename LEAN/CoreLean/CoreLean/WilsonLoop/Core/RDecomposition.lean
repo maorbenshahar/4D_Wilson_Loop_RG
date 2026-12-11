@@ -365,16 +365,16 @@ theorem sum_toMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {
     fun 𝒳 ↦ t.isPositive_rDecompositionTerm P hL 𝔫 r s 𝒳 ht
   have hτm : ∀ 𝒳, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).mass ≠ ∞ := fun 𝒳 ↦
     (hτ 𝒳).integrable_iff.1 (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s 𝒳 hF)
-  have hfin : ∀ (τ : ExpansionTerm (GField G (C.cellNum n))), τ.mass ≠ ∞ →
-      ∀ A, τ.toMeasure A ≠ ∞ := fun τ hτ A ↦
-    have := τ.isFiniteMeasure_toMeasure hτ; measure_ne_top _ A
+  have := t.isFiniteMeasure_toMeasure hm
+  have (𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)) :=
+    (t.rDecompositionTerm P hL 𝔫 r s 𝒳).isFiniteMeasure_toMeasure (hτm 𝒳)
   ext A hA
   have key := congrArg (· A) (t.sum_complexMeasure_rDecompositionTerm P hL 𝔫 r s hset hG hF)
   simp only [FunLike.coe_sum, Finset.sum_apply, (hτ _).complexMeasure_apply (hτm _) hA,
     ht.complexMeasure_apply hm hA, ← Complex.ofReal_sum, Complex.ofReal_inj, Measure.real] at key
   rw [FunLike.coe_sum, Finset.sum_apply, ← ENNReal.toReal_eq_toReal_iff'
-    (ENNReal.sum_ne_top.2 fun 𝒳 _ ↦ hfin _ (hτm 𝒳) A) (hfin _ hm A),
-    ENNReal.toReal_sum fun 𝒳 _ ↦ hfin _ (hτm 𝒳) A, key]
+    (ENNReal.sum_ne_top.2 fun _ _ ↦ measure_ne_top _ A) (measure_ne_top _ A),
+    ENNReal.toReal_sum fun _ _ ↦ measure_ne_top _ A, key]
 
 /-- **The masses** (Core, `lem:r-decomposition` at `f = 1`, which the proof of `lem:r-integrals`
 uses for the total mass of `𝐑ϱ`): for a positive term `τ_t` of finite mass,

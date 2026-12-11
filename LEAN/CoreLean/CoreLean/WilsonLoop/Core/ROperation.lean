@@ -80,6 +80,45 @@ namespace Label
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {G : GaugeGroup N} [CompactSpace G.carrier]
   (P : ROperationParams) (𝔫 : StageNumbers C G) (s : ℝ)
 
+/-! ### The test functions of `eq:r-integrals` -/
+
+section Test
+
+variable {E : Type*} [NormedAddCommGroup E]
+
+omit [CompactSpace G.carrier] in
+/-- **The test functions of `eq:r-integrals`** (Core, `lem:r-integrals`) for a set `𝒳` of sets of
+cubes: the bounded strongly measurable functions `f` of the field `V_n` which do not read the field
+on the bonds with an end in a box `Λ_X`, `X ∈ 𝒳` (`treatedBoxBonds`): `f` is unchanged when the
+field on these bonds is replaced.  The Core's "bounded Borel function"; with values in a separable
+space, such as `ℂ`, strongly measurable is Borel. -/
+structure IsRIntegralsTest (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
+    (f : GField G (C.cellNum n) → E) : Prop where
+  /-- `f` is strongly measurable. -/
+  stronglyMeasurable : StronglyMeasurable f
+  /-- `f` is bounded. -/
+  bounded : ∃ c, ∀ W, ‖f W‖ ≤ c
+  /-- `f` does not read the field on the bonds with an end in a box `Λ_X`, `X ∈ 𝒳`. -/
+  glue_eq : ∀ X ∈ 𝒳, ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V
+
+variable {ℓ P}
+
+omit [CompactSpace G.carrier] in
+/-- A test function for `𝒳` is one for every subset of `𝒳`. -/
+theorem IsRIntegralsTest.mono {𝒳 𝒴 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    {f : GField G (C.cellNum n) → E} (hf : ℓ.IsRIntegralsTest P 𝒳 f) (h : 𝒴 ⊆ 𝒳) :
+    ℓ.IsRIntegralsTest P 𝒴 f :=
+  ⟨hf.stronglyMeasurable, hf.bounded, fun X hX ↦ hf.glue_eq X (h hX)⟩
+
+omit [CompactSpace G.carrier] in
+variable (ℓ P G) in
+/-- A constant is a test function for every `𝒳`; the case `f = 1` gives the total mass. -/
+theorem isRIntegralsTest_const (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (a : E) :
+    ℓ.IsRIntegralsTest P 𝒳 fun _ : GField G (C.cellNum n) ↦ a :=
+  ⟨stronglyMeasurable_const, ⟨‖a‖, fun _ ↦ le_rfl⟩, fun _ _ _ _ ↦ rfl⟩
+
+end Test
+
 /-! ### The parts of the product on a term -/
 
 section Term
@@ -226,14 +265,15 @@ theorem sum_complexIntegral_rComponentsTerm (hl : l.Nodup)
     (H : ∀ X ∈ l, ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ X ∈ l, t.AEOnSupport fun V ↦ ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0)
     (hF : Integrable t.integrand t.measure) {f : GField G (C.cellNum n) → E}
-    (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c)
-    (hfB : ∀ X ∈ l, ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
+    (hf : ℓ.IsRIntegralsTest P l.toFinset f) :
     ∑ 𝒳₁ ∈ l.toFinset.powerset, (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).complexIntegral f =
       t.complexIntegral f := by
+  obtain ⟨c, hfc⟩ := hf.bounded
   refine sum_rComponentsTerm_of_forall_rComponentTerm t (·.complexIntegral f)
     (fun X u ↦ Integrable u.integrand u.measure ∧
       u.AEOnSupport fun V ↦ ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) hl
-    (fun X hXl u hu ↦ sum_complexIntegral_rComponentTerm u (H X hXl) hu.2 hu.1 hf hfc (hfB X hXl))
+    (fun X hXl u hu ↦ sum_complexIntegral_rComponentTerm u (H X hXl) hu.2 hu.1
+      hf.stronglyMeasurable hfc (hf.glue_eq X (List.mem_toFinset.2 hXl)))
     (fun X hXl ↦ ⟨hF, hN X hXl⟩) fun X hXl Y hYl hXY b u hu ↦
       ⟨integrable_integrand_rComponentTerm u Y b hu.1,
         hu.2.boxNormaliser_rComponentTerm (hX X hXl) (hX Y hYl) hXY b⟩
@@ -245,12 +285,11 @@ theorem sum_complexIntegral_rComponentsTerm_toList (𝒳 : Finset (Finset (C.pi 
     (H : ∀ X ∈ 𝒳, ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ X ∈ 𝒳, t.AEOnSupport fun V ↦ ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0)
     (hF : Integrable t.integrand t.measure) {f : GField G (C.cellNum n) → E}
-    (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c)
-    (hfB : ∀ X ∈ 𝒳, ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
+    (hf : ℓ.IsRIntegralsTest P 𝒳 f) :
     ∑ 𝒳₁ ∈ 𝒳.powerset, (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t).complexIntegral f =
       t.complexIntegral f := by
   simpa using sum_complexIntegral_rComponentsTerm t 𝒳.nodup_toList (by simpa using hX)
-    (by simpa using H) (by simpa using hN) hF hf hfc (by simpa using hfB)
+    (by simpa using H) (by simpa using hN) hF (by simpa using hf)
 
 /-- **`Π_{X ∈ 𝒳} 𝐑_X` keeps the mass `∫ (Re F)⁺ dτ` of a term** (`ExpansionTerm.mass`, for every
 order `l` of `𝒳`), where `𝒩^r_X > 0` for every `r` and `X ∈ l` on the carrier of the term.  For a
@@ -389,9 +428,9 @@ theorem integral_rComponentsProd_toMeasure [NeZero N] {E : Type*} [NormedAddComm
     (H : ∀ X ∈ 𝒳, ℓ.IsBoxMeanMeasurable P X 𝔫 s)
     (hN : ∀ X ∈ 𝒳, t.AEOnSupport fun V ↦ ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0)
     (hF : Integrable t.integrand t.measure) {f : GField G (C.cellNum n) → E}
-    (hf : StronglyMeasurable f) {c : ℝ} (hfc : ∀ W, ‖f W‖ ≤ c)
-    (hfB : ∀ X ∈ 𝒳, ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
+    (hf : ℓ.IsRIntegralsTest P 𝒳 f) :
     ∫ V, f V ∂ℓ.rComponentsProd P 𝔫 s 𝒳 h𝒳 t.toMeasure = ∫ V, f V ∂t.toMeasure := by
+  obtain ⟨c, hfc⟩ := hf.bounded
   have hpos (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) :=
     isPositive_rComponentsTerm (ℓ := ℓ) (P := P) (𝔫 := 𝔫) (s := s) (l := 𝒳.toList) (𝒳₁ := 𝒳₁) ht
   have hfin (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) :
@@ -400,11 +439,12 @@ theorem integral_rComponentsProd_toMeasure [NeZero N] {E : Type*} [NormedAddComm
       ((hpos 𝒳₁).integrable_iff.1 (integrable_integrand_rComponentsTerm t hF))
   rw [← sum_toMeasure_rComponentsTerm_toList 𝒳 h𝒳 t,
     integral_finsetSum_measure fun 𝒳₁ _ ↦
-      have := hfin 𝒳₁; Integrable.of_bound hf.aestronglyMeasurable c (.of_forall hfc),
-    ← ht.complexIntegral_eq_integral hf.aestronglyMeasurable,
-    ← sum_complexIntegral_rComponentsTerm_toList t 𝒳 h𝒳 H hN hF hf hfc hfB]
+      have := hfin 𝒳₁
+      Integrable.of_bound hf.stronglyMeasurable.aestronglyMeasurable c (.of_forall hfc),
+    ← ht.complexIntegral_eq_integral hf.stronglyMeasurable.aestronglyMeasurable,
+    ← sum_complexIntegral_rComponentsTerm_toList t 𝒳 h𝒳 H hN hF hf]
   exact sum_congr rfl fun 𝒳₁ _ ↦
-    ((hpos 𝒳₁).complexIntegral_eq_integral hf.aestronglyMeasurable).symm
+    ((hpos 𝒳₁).complexIntegral_eq_integral hf.stronglyMeasurable.aestronglyMeasurable).symm
 
 end Measure
 
