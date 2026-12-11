@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.Core.StepTestsPass
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
 
 /-!
 # The factors of a step as functions of the outer variable
@@ -29,13 +30,21 @@ the fields and of their magnitudes, for a union `Λ` in the start of the cascade
   the outer bonds, each extended by zero (`extendFluct`): the split `A' = A^in + A'^out` of the
   variable of `lem:step-term`, and the split `A = A^in + A^out` of the field of
   `def:step-operation`.
+* `fluctSumEquiv`: for a partition `T = T₁ ⊔ T₂` of bonds, the functions on `T` as the pairs of
+  functions on `T₁` and on `T₂`, a continuous linear equivalence which preserves the volume
+  (`measurePreserving_fluctSumEquiv`).
+* `Label.StepChoice.innerBonds`, `Label.StepChoice.outerBonds`: `𝖡^in` and `𝖡^out` of a step;
+  `Label.StepChoice.innerOuterFluct`: `A^in + A'^out` on the bonds of the step;
+  `Label.StepChoice.innerOuterEquiv`: the split `(A'^out, A^in) ↦ A^in + A'^out`, which preserves
+  the volume.
 
 ## Main statements
 
 * `fluctPassProduct_mul_fluctPassProduct_eq_of_le`, `fluctPassProduct_eq_sdiff_mul_of_le`: the
   remark after `def:step-operation`, for magnitudes;
   `CubeSystem.fluctPassProduct_innerOuterFluct_eq_mul`: at the step,
-  `χ_t(Ω^{∼-1} \ 𝖱)(a) = χ_t((Ω^{∼-1} \ 𝖱) \ Λ)(a^out) χ_t(Λ)(a)`, for every threshold `t`.
+  `χ_t(X)(a) = χ_t(X \ Λ)(a^out) χ_t(Λ)(a)`, for every threshold `t` and every `X ⊇ Λ` (the
+  Core's `X` is `Ω^{∼-1} \ 𝖱`).
 * `CubeSystem.regionIndicator_innerOuterFluct`, `CubeSystem.fluctFailProduct_innerOuterFluct`,
   `Label.StepChoice.localDeviationProduct_innerOuterFluct`: `𝟏_Λ`, `χ^{(n)c}(𝖱)` and
   `χ'^{loc}_n(S_{n+1})` are functions of the outer variable.
@@ -43,7 +52,11 @@ the fields and of their magnitudes, for a union `Λ` in the start of the cascade
   `Ψ_{n+1}` commutes with the translations by the fields which vanish on `𝖲`, among them the
   inner fields; `HistoryTests.fderiv_stepChange_add_extendFluct`: its derivative is invariant
   under them; `HistoryTests.stepChange_innerOuterFluct`,
-  `HistoryTests.fderiv_stepChange_innerOuterFluct`: the same at `A^in + A'^out`.
+  `HistoryTests.fderiv_stepChange_innerOuterFluct`: the same at `A^in + A'^out`;
+  `HistoryTests.stepChange_apply_of_mem_innerBonds`: `Ψ_{n+1}` is the identity at inner bonds.
+* `Label.StepChoice.forall_innerOuterFluct_mem_iff`: a bound at every bond of `A^in + A'^out` is
+  the bound on `A^in` and on `A'^out` (for `𝒜`, `innerOuterFluct_mem_boundaryDomain_iff`, and for
+  the domain of `f`, `innerOuterFluct_mem_fluctDomain_iff`).
 
 ## Implementation notes
 
@@ -55,7 +68,7 @@ the fields and of their magnitudes, for a union `Λ` in the start of the cascade
 * The remark is stated for every threshold `t`; the Core's is `ϑ_n`.
 -/
 
-open Finset Function
+open Finset Function MeasureTheory
 
 open scoped ENNReal Matrix.Norms.L2Operator
 
@@ -103,6 +116,81 @@ theorem fluctPassProduct_eq_sdiff_mul_of_le (hYX : Y ⊆ X) (hle : a' ≤ a)
 
 end Remark
 
+/-! ### The functions on a disjoint union of bonds -/
+
+section Split
+
+variable {G : GaugeGroup N} {hG : G.LieInput} {m : ℕ} {T T₁ T₂ : Finset (Fin 4 × Site m)}
+
+/-- **The bonds of `T = T₁ ⊔ T₂` are the sum of the bonds of `T₁` and of `T₂`**
+(`Equiv.Finset.union`). -/
+def bondSumEquiv (hd : Disjoint T₁ T₂) (hT : T₁ ∪ T₂ = T) : T₁ ⊕ T₂ ≃ T :=
+  (Equiv.Finset.union T₁ T₂ hd).trans (Equiv.subtypeEquivProp (by rw [hT]))
+
+theorem subset_of_union_eq_left (hT : T₁ ∪ T₂ = T) : T₁ ⊆ T :=
+  hT ▸ subset_union_left
+
+theorem subset_of_union_eq_right (hT : T₁ ∪ T₂ = T) : T₂ ⊆ T :=
+  hT ▸ subset_union_right
+
+variable (hd : Disjoint T₁ T₂) (hT : T₁ ∪ T₂ = T)
+
+@[simp]
+theorem bondSumEquiv_inl (b : T₁) :
+    bondSumEquiv hd hT (.inl b) = bondInclusion (subset_of_union_eq_left hT) b :=
+  rfl
+
+@[simp]
+theorem bondSumEquiv_inr (b : T₂) :
+    bondSumEquiv hd hT (.inr b) = bondInclusion (subset_of_union_eq_right hT) b :=
+  rfl
+
+variable (hG) in
+/-- **The functions on `T = T₁ ⊔ T₂` with values in `𝔤` are the pairs of functions on `T₁` and on
+`T₂`**: `(A₁, A₂) ↦ A₁ + A₂`, each extended by zero (`fluctSumEquiv_apply`), the inverse of the
+splitting `ContinuousLinearEquiv.piSumSplit` along `bondSumEquiv`.  It preserves the volume
+(`measurePreserving_fluctSumEquiv`). -/
+def fluctSumEquiv : ((T₁ → LieSpace hG) × (T₂ → LieSpace hG)) ≃L[ℝ] (T → LieSpace hG) :=
+  (ContinuousLinearEquiv.piSumSplit (bondSumEquiv hd hT) ℝ (LieSpace hG)).symm
+
+/-- `(A₁, A₂) ↦ A₁ + A₂`, each extended by zero. -/
+theorem fluctSumEquiv_apply (p : (T₁ → LieSpace hG) × (T₂ → LieSpace hG)) :
+    fluctSumEquiv hG hd hT p = extendFluct hG (subset_of_union_eq_left hT) p.1 +
+      extendFluct hG (subset_of_union_eq_right hT) p.2 := by
+  rw [fluctSumEquiv, ContinuousLinearEquiv.piSumSplit_symm_apply_eq_add]
+  rfl
+
+@[simp]
+theorem fluctSumEquiv_apply_bondInclusion_left (p : (T₁ → LieSpace hG) × (T₂ → LieSpace hG))
+    (b : T₁) : fluctSumEquiv hG hd hT p (bondInclusion (subset_of_union_eq_left hT) b) = p.1 b :=
+  Equiv.piSumSplit_symm_apply_inl (e := bondSumEquiv hd hT) p b
+
+@[simp]
+theorem fluctSumEquiv_apply_bondInclusion_right (p : (T₁ → LieSpace hG) × (T₂ → LieSpace hG))
+    (b : T₂) : fluctSumEquiv hG hd hT p (bondInclusion (subset_of_union_eq_right hT) b) = p.2 b :=
+  Equiv.piSumSplit_symm_apply_inr (e := bondSumEquiv hd hT) p b
+
+/-- **`T₁ ⊔ T₂` splits the functions on `T` with the volumes**: the product of the volumes on the
+functions on `T₁` and on `T₂` is carried to the volume on the functions on `T`. -/
+theorem measurePreserving_fluctSumEquiv :
+    MeasurePreserving (fluctSumEquiv hG hd hT) volume volume :=
+  (volume_measurePreserving_piSumSplit (bondSumEquiv hd hT)).symm
+
+/-- **A condition at every bond holds for `A₁ + A₂` if and only if it holds for `A₁` and for
+`A₂`**: the sets of the functions with values in a set `s` at every bond, as the domains `𝒜`
+(`boundaryDomain`) and `{g ‖A‖_∞ ≤ a}` (`fluctDomain`), are products. -/
+theorem forall_fluctSumEquiv_mem_iff {s : Set (LieSpace hG)}
+    (p : (T₁ → LieSpace hG) × (T₂ → LieSpace hG)) :
+    (∀ b, fluctSumEquiv hG hd hT p b ∈ s) ↔ (∀ b, p.1 b ∈ s) ∧ (∀ b, p.2 b ∈ s) := by
+  refine ⟨fun h ↦ ⟨fun b ↦ ?_, fun b ↦ ?_⟩, fun h b ↦ ?_⟩
+  · simpa using h (bondInclusion (subset_of_union_eq_left hT) b)
+  · simpa using h (bondInclusion (subset_of_union_eq_right hT) b)
+  obtain ⟨i | i, rfl⟩ := (bondSumEquiv hd hT).surjective b
+  · simpa using h.1 i
+  · simpa using h.2 i
+
+end Split
+
 /-! ### The field of the inner and outer variables -/
 
 namespace Scales
@@ -140,6 +228,24 @@ def innerOuterFluct (Ω Λ : Finset (Site S.size)) (Ain : S.unitStarBondsIn n hn
 
 variable {Ω Λ : Finset (Site S.size)} (Ain : S.unitStarBondsIn n hn Ω Λ → LieSpace hG)
   (Aout : S.unitStarBondsOut n hn Ω Λ → LieSpace hG)
+
+/-- **At an inner bond `A^in + A^out` is `A^in`.** -/
+@[simp]
+theorem innerOuterFluct_apply_of_mem_in {b : S.unitStarBonds n hn Ω}
+    (hb : b.1 ∈ S.unitStarBondsIn n hn Ω Λ) :
+    S.innerOuterFluct n hn hG Ω Λ Ain Aout b = Ain ⟨b.1, hb⟩ := by
+  rw [innerOuterFluct, Pi.add_apply, extendFluct_apply_of_mem _ _ hb,
+    extendFluct_apply_of_notMem _ _
+      (disjoint_left.1 (S.disjoint_unitStarBondsIn_unitStarBondsOut n hn Ω Λ) hb), add_zero]
+
+/-- **At an outer bond `A^in + A^out` is `A^out`.** -/
+@[simp]
+theorem innerOuterFluct_apply_of_mem_out {b : S.unitStarBonds n hn Ω}
+    (hb : b.1 ∈ S.unitStarBondsOut n hn Ω Λ) :
+    S.innerOuterFluct n hn hG Ω Λ Ain Aout b = Aout ⟨b.1, hb⟩ := by
+  rw [innerOuterFluct, Pi.add_apply, extendFluct_apply_of_mem _ _ hb,
+    extendFluct_apply_of_notMem _ _
+      (disjoint_right.1 (S.disjoint_unitStarBondsIn_unitStarBondsOut n hn Ω Λ) hb), zero_add]
 
 /-- **At an outer bond the fluctuation is the outer variable**: off the bonds with both ends in
 `Λ`, `A^in + A^out` read on the bonds of `T^{(n)}` is `A^out` read there. -/
@@ -195,6 +301,105 @@ theorem unitBond_mem_unitStarBondsIn_of_fluctMagnitude_ne {g : ℝ}
 
 end Scales
 
+/-! ### The inner and outer variables of a step -/
+
+namespace Label.StepChoice
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (σ : ℓ.StepChoice hk)
+  {G : GaugeGroup N} (hG : G.LieInput) (Λ : Finset (C.r (n + 1) hk).Idx)
+
+/-- **The inner bonds `𝖡^in = 𝖻^*(Λ)` of a step** (Core, `def:step-operation`), for a union `Λ` of
+cubes of `𝗋_{n+1}`: the bonds of `𝖻^*(Ω_{n+1})` with both ends in `Λ`
+(`Scales.unitStarBondsIn`). -/
+abbrev innerBonds : Finset (Fin 4 × Site (C.L * C.cellNum (n + 1))) :=
+  C.unitStarBondsIn n hk ((C.r (n + 1) hk).unionSites σ.region) ((C.r (n + 1) hk).unionSites Λ)
+
+/-- **The outer bonds `𝖡^out = 𝖻^*(Ω_{n+1}) \ 𝖻^*(Λ)` of a step** (Core, `def:step-operation`,
+`def:component-weight`; `Scales.unitStarBondsOut`). -/
+abbrev outerBonds : Finset (Fin 4 × Site (C.L * C.cellNum (n + 1))) :=
+  C.unitStarBondsOut n hk ((C.r (n + 1) hk).unionSites σ.region) ((C.r (n + 1) hk).unionSites Λ)
+
+theorem innerBonds_subset_stepUnitBonds : σ.innerBonds Λ ⊆ ℓ.stepUnitBonds σ :=
+  C.unitStarBondsIn_subset n hk _ _
+
+theorem outerBonds_subset_stepUnitBonds : σ.outerBonds Λ ⊆ ℓ.stepUnitBonds σ :=
+  C.unitStarBondsOut_subset n hk _ _
+
+theorem disjoint_outerBonds_innerBonds : Disjoint (σ.outerBonds Λ) (σ.innerBonds Λ) :=
+  (C.disjoint_unitStarBondsIn_unitStarBondsOut n hk _ _).symm
+
+/-- **`𝖻^*(Ω_{n+1}) = 𝖡^out ⊔ 𝖡^in`.** -/
+theorem outerBonds_union_innerBonds : σ.outerBonds Λ ∪ σ.innerBonds Λ = ℓ.stepUnitBonds σ := by
+  rw [union_comm]
+  exact C.unitStarBondsIn_union_unitStarBondsOut n hk _ _
+
+/-- **The variable `A' = A^in + A'^out` of a step** (Core, the proof of `lem:step-term`, "The
+change of variables"): an inner function on `𝖡^in` and an outer function on `𝖡^out`, each
+extended by zero to `𝖻^*(Ω_{n+1})`; `Scales.innerOuterFluct` at the step, with the type of the
+variables of `Ψ_{n+1}` (`Label.stepUnitBonds`). -/
+def innerOuterFluct (Ain : σ.innerBonds Λ → LieSpace hG) (Aout : σ.outerBonds Λ → LieSpace hG) :
+    ℓ.stepUnitBonds σ → LieSpace hG :=
+  extendFluct hG (σ.innerBonds_subset_stepUnitBonds Λ) Ain +
+    extendFluct hG (σ.outerBonds_subset_stepUnitBonds Λ) Aout
+
+/-- **The split `𝖻^*(Ω_{n+1}) = 𝖡^out ⊔ 𝖡^in` of the variables of a step**, a continuous linear
+equivalence which preserves the volume (`measurePreserving_innerOuterEquiv`):
+`(A'^out, A^in) ↦ A^in + A'^out` (`innerOuterEquiv_apply`).  The outer variable comes first, so
+that Fubini's theorem (`MeasureTheory.setIntegral_prod`) integrates over `A^in` first and over
+`A'^out` last, as the Core does. -/
+def innerOuterEquiv :
+    ((σ.outerBonds Λ → LieSpace hG) × (σ.innerBonds Λ → LieSpace hG)) ≃L[ℝ]
+      (ℓ.stepUnitBonds σ → LieSpace hG) :=
+  fluctSumEquiv hG (σ.disjoint_outerBonds_innerBonds Λ) (σ.outerBonds_union_innerBonds Λ)
+
+variable {hG Λ}
+
+theorem innerOuterEquiv_apply
+    (p : (σ.outerBonds Λ → LieSpace hG) × (σ.innerBonds Λ → LieSpace hG)) :
+    σ.innerOuterEquiv hG Λ p = σ.innerOuterFluct hG Λ p.2 p.1 := by
+  rw [innerOuterEquiv, fluctSumEquiv_apply, innerOuterFluct]
+  exact add_comm _ _
+
+theorem measurePreserving_innerOuterEquiv :
+    MeasurePreserving (σ.innerOuterEquiv hG Λ) volume volume :=
+  measurePreserving_fluctSumEquiv ..
+
+/-- **`A^in + A'^out` is `Scales.innerOuterFluct`**, read with the type of the bonds of the
+region. -/
+theorem innerOuterFluct_eq (Ain : σ.innerBonds Λ → LieSpace hG)
+    (Aout : σ.outerBonds Λ → LieSpace hG) :
+    σ.innerOuterFluct hG Λ Ain Aout = C.innerOuterFluct n hk hG _ _ Ain Aout :=
+  rfl
+
+@[simp]
+theorem innerOuterFluct_zero_left (Aout : σ.outerBonds Λ → LieSpace hG) :
+    σ.innerOuterFluct hG Λ 0 Aout = extendFluct hG (σ.outerBonds_subset_stepUnitBonds Λ) Aout := by
+  rw [innerOuterFluct, map_zero, zero_add]
+
+/-- **A condition at every bond holds for `A^in + A'^out` if and only if it holds for `A^in` and
+for `A'^out`**: for the sets `𝒜` (`boundaryDomain`), `{g ‖A‖_∞ ≤ a}` (`fluctDomain`) and the ball
+`g ‖A'‖_∞ < 1/64` of `𝒜'` (`forall_fluctSumEquiv_mem_iff`). -/
+theorem forall_innerOuterFluct_mem_iff {s : Set (LieSpace hG)} {Ain : σ.innerBonds Λ → LieSpace hG}
+    {Aout : σ.outerBonds Λ → LieSpace hG} :
+    (∀ b, σ.innerOuterFluct hG Λ Ain Aout b ∈ s) ↔ (∀ b, Ain b ∈ s) ∧ (∀ b, Aout b ∈ s) := by
+  rw [← and_comm, ← forall_fluctSumEquiv_mem_iff (σ.disjoint_outerBonds_innerBonds Λ)
+    (σ.outerBonds_union_innerBonds Λ) (Aout, Ain)]
+  exact forall_congr' fun b ↦ by rw [← innerOuterEquiv, innerOuterEquiv_apply]
+
+theorem innerOuterFluct_mem_boundaryDomain_iff {g : ℝ} {Ain : σ.innerBonds Λ → LieSpace hG}
+    {Aout : σ.outerBonds Λ → LieSpace hG} :
+    σ.innerOuterFluct hG Λ Ain Aout ∈ boundaryDomain g ↔
+      Ain ∈ boundaryDomain g ∧ Aout ∈ boundaryDomain g :=
+  σ.forall_innerOuterFluct_mem_iff (s := {x | g * ‖LieSpace.val x‖ < 1 / 160})
+
+theorem innerOuterFluct_mem_fluctDomain_iff {g a : ℝ} {Ain : σ.innerBonds Λ → LieSpace hG}
+    {Aout : σ.outerBonds Λ → LieSpace hG} :
+    σ.innerOuterFluct hG Λ Ain Aout ∈ fluctDomain hG g a ↔
+      Ain ∈ fluctDomain hG g a ∧ Aout ∈ fluctDomain hG g a :=
+  σ.forall_innerOuterFluct_mem_iff (s := {x | g * ‖LieSpace.val x‖ ≤ a})
+
+end Label.StepChoice
+
 /-! ### The factors as functions of the outer variable -/
 
 namespace CubeSystem
@@ -206,21 +411,22 @@ variable {C : CubeSystem} {n : ℕ} {hk : n < C.k} {Ω Λ : Finset (C.r (n + 1) 
   (Aout : C.unitStarBondsOut n hk ((C.r (n + 1) hk).unionSites Ω)
     ((C.r (n + 1) hk).unionSites Λ) → LieSpace hG) (g : ℝ) (t : ℝ≥0∞)
 
-/-- **The remark after `def:step-operation`**: for a union `Λ` in the start of the cascade and a
-threshold `t`, `χ_t(Ω^{∼-1}_{n+1} \ 𝖱)` at the fluctuation `A^in + A^out` is
-`χ_t((Ω^{∼-1}_{n+1} \ 𝖱) \ Λ)` at the outer variable times `χ_t(Λ)` at the fluctuation: the
-factors of the cubes outside `Λ` may be read at the outer bonds only. The Core's threshold is
-`t = ϑ_n`. -/
-theorem fluctPassProduct_innerOuterFluct_eq_mul (hΛ : Λ ⊆ C.cascadeStart hk Ω R) :
+/-- **The remark after `def:step-operation`**: for a set `X` of cubes of `𝗌_{n+1}` which contains
+the cubes of `Λ` and a threshold `t`, `χ_t(X)` at the fluctuation `A^in + A^out` is `χ_t(X \ Λ)`
+at the outer variable times `χ_t(Λ)` at the fluctuation: the factors of the cubes outside `Λ` may
+be read at the outer bonds only.  The Core's set is `X = Ω^{∼-1}_{n+1} \ 𝖱`, which contains the
+cubes of a union `Λ` in the start of the cascade (`refine_subset_innerCubes_sdiff`), and its
+threshold is `t = ϑ_n`. -/
+theorem fluctPassProduct_innerOuterFluct_eq_mul {X : Finset (C.s (n + 1) hk).Idx}
+    (hX : refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ ⊆ X) :
     fluctPassProduct hk t
-        (fluctMagnitude g (C.fluctOnBonds n hk _ (C.innerOuterFluct n hk hG _ _ Ain Aout)))
-        (C.innerCubes hk Ω \ R) =
+        (fluctMagnitude g (C.fluctOnBonds n hk _ (C.innerOuterFluct n hk hG _ _ Ain Aout))) X =
       fluctPassProduct hk t (fluctMagnitude g (C.fluctOnBonds n hk _ Aout))
-          ((C.innerCubes hk Ω \ R) \ CubeGrid.refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) *
+          (X \ CubeGrid.refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) *
         fluctPassProduct hk t
           (fluctMagnitude g (C.fluctOnBonds n hk _ (C.innerOuterFluct n hk hG _ _ Ain Aout)))
           (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) :=
-  fluctPassProduct_eq_sdiff_mul_of_le (refine_subset_innerCubes_sdiff hΛ)
+  fluctPassProduct_eq_sdiff_mul_of_le hX
     (Scales.fluctMagnitude_outer_le_innerOuterFluct Ain Aout g) fun _ hb ↦
       have h := Scales.mem_unitStarBondsIn.1
         (Scales.unitBond_mem_unitStarBondsIn_of_fluctMagnitude_ne Ain Aout hb)
@@ -305,17 +511,27 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : Histo
   (hLR : 27 < 8 * C.L * C.R (n + 1)) (W : Finset (Site C.size)) (V : Data G C.toScales)
   (Vn : GField G (C.cellNum n)) (g : ℝ) {Λ : Finset (C.r (n + 1) hk).Idx}
 
+/-- **`Ψ_{n+1}` is the identity at the inner bonds** (Core, `def:step-operation`: the bonds of `𝖲`,
+the only ones which `Ψ_{n+1}` changes, are outer bonds), for a union `Λ` in the start of the
+cascade. -/
+theorem stepChange_apply_of_mem_innerBonds (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
+    (A' : ℓ.stepUnitBonds σ → LieSpace P.hG) {u : ℓ.stepUnitBonds σ} (hu : u.1 ∈ σ.innerBonds Λ) :
+    H.stepChange P ℓ σ hLR W V Vn g A' u = A' u := by
+  rw [stepChange, Scales.stepBoundaryChange]
+  refine boundaryChange_apply_of_notMem fun hS ↦ ?_
+  have hout := Label.unitBond_mem_unitStarBondsOut_of_mem_stepBoundaryBonds σ hLR hΛ hS
+  rw [Scales.unitBond_bondOfUnitBond] at hout
+  exact disjoint_left.1 (C.disjoint_unitStarBondsIn_unitStarBondsOut n hk _ _) hu hout
+
 /-- **`Ψ_{n+1}` commutes with the translations by the inner fields** (Core, `def:step-operation`:
 `Ψ_{n+1}` acts on the outer variable): for a union `Λ` in the start of the cascade and a field `v`
 on `𝖡^in = 𝖻^*(Λ)`, extended by zero, `Ψ_{n+1}(A' + v) = Ψ_{n+1}(A') + v`, since `𝖲 ⊆ 𝖡^out`. -/
 theorem stepChange_add_extendFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
-    (A' : ℓ.stepUnitBonds σ → LieSpace P.hG)
-    (v : C.unitStarBondsIn n hk ((C.r (n + 1) hk).unionSites σ.region)
-      ((C.r (n + 1) hk).unionSites Λ) → LieSpace P.hG) :
+    (A' : ℓ.stepUnitBonds σ → LieSpace P.hG) (v : σ.innerBonds Λ → LieSpace P.hG) :
     H.stepChange P ℓ σ hLR W V Vn g
-        (A' + extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsIn_subset n hk _ _) v) =
+        (A' + extendFluct P.hG (σ.innerBonds_subset_stepUnitBonds Λ) v) =
       H.stepChange P ℓ σ hLR W V Vn g A' +
-        extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsIn_subset n hk _ _) v := by
+        extendFluct P.hG (σ.innerBonds_subset_stepUnitBonds Λ) v := by
   refine boundaryChange_add_of_forall_mem_eq_zero (fun u hu ↦ ?_) A'
   have hout := Label.unitBond_mem_unitStarBondsOut_of_mem_stepBoundaryBonds σ hLR hΛ hu
   rw [Scales.unitBond_bondOfUnitBond] at hout
@@ -327,38 +543,33 @@ that the Jacobian `|det DΨ_{n+1}(A')|` is a function of the outer variable (Cor
 `lem:step-term`, "The change of variables"); no differentiability is needed
 (`fderiv_add_eq_of_forall_add`). -/
 theorem fderiv_stepChange_add_extendFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
-    (A' : ℓ.stepUnitBonds σ → LieSpace P.hG)
-    (v : C.unitStarBondsIn n hk ((C.r (n + 1) hk).unionSites σ.region)
-      ((C.r (n + 1) hk).unionSites Λ) → LieSpace P.hG) :
+    (A' : ℓ.stepUnitBonds σ → LieSpace P.hG) (v : σ.innerBonds Λ → LieSpace P.hG) :
     fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g)
-        (A' + extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsIn_subset n hk _ _) v) =
+        (A' + extendFluct P.hG (σ.innerBonds_subset_stepUnitBonds Λ) v) =
       fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g) A' :=
   fderiv_add_eq_of_forall_add (fun A ↦ H.stepChange_add_extendFluct P σ hLR W V Vn g hΛ A v) A'
 
-variable (Ain : C.unitStarBondsIn n hk ((C.r (n + 1) hk).unionSites σ.region)
-    ((C.r (n + 1) hk).unionSites Λ) → LieSpace P.hG)
-  (Aout : C.unitStarBondsOut n hk ((C.r (n + 1) hk).unionSites σ.region)
-    ((C.r (n + 1) hk).unionSites Λ) → LieSpace P.hG)
+variable (Ain : σ.innerBonds Λ → LieSpace P.hG) (Aout : σ.outerBonds Λ → LieSpace P.hG)
 
 /-- **`Ψ_{n+1}` at `A' = A^in + A'^out` is `Ψ_{n+1}(A'^out) + A^in`**, for a union `Λ` in the start
 of the cascade (Core, the proof of `lem:step-term`, "The change of variables"). -/
 theorem stepChange_innerOuterFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R) :
-    H.stepChange P ℓ σ hLR W V Vn g (C.innerOuterFluct n hk P.hG _ _ Ain Aout) =
+    H.stepChange P ℓ σ hLR W V Vn g (σ.innerOuterFluct P.hG Λ Ain Aout) =
       H.stepChange P ℓ σ hLR W V Vn g
-          (extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsOut_subset n hk _ _) Aout) +
-        extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsIn_subset n hk _ _) Ain :=
-  (congrArg (H.stepChange P ℓ σ hLR W V Vn g) (add_comm _ _)).trans
-    (H.stepChange_add_extendFluct P σ hLR W V Vn g hΛ _ Ain)
+          (extendFluct P.hG (σ.outerBonds_subset_stepUnitBonds Λ) Aout) +
+        extendFluct P.hG (σ.innerBonds_subset_stepUnitBonds Λ) Ain := by
+  rw [Label.StepChoice.innerOuterFluct, add_comm (extendFluct P.hG _ Ain)]
+  exact H.stepChange_add_extendFluct P σ hLR W V Vn g hΛ _ Ain
 
 /-- **The derivative of `Ψ_{n+1}` at `A' = A^in + A'^out` is its derivative at `A'^out`**, for a
 union `Λ` in the start of the cascade: the Jacobian `|det DΨ_{n+1}(A')|` is a function of the outer
 variable (Core, the proof of `lem:step-term`, "The change of variables"). -/
 theorem fderiv_stepChange_innerOuterFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R) :
-    fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g) (C.innerOuterFluct n hk P.hG _ _ Ain Aout) =
+    fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g) (σ.innerOuterFluct P.hG Λ Ain Aout) =
       fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g)
-        (extendFluct P.hG (T := ℓ.stepUnitBonds σ) (C.unitStarBondsOut_subset n hk _ _) Aout) :=
-  (congrArg (fderiv ℝ (H.stepChange P ℓ σ hLR W V Vn g)) (add_comm _ _)).trans
-    (H.fderiv_stepChange_add_extendFluct P σ hLR W V Vn g hΛ _ Ain)
+        (extendFluct P.hG (σ.outerBonds_subset_stepUnitBonds Λ) Aout) := by
+  rw [Label.StepChoice.innerOuterFluct, add_comm (extendFluct P.hG _ Ain)]
+  exact H.fderiv_stepChange_add_extendFluct P σ hLR W V Vn g hΛ _ Ain
 
 end HistoryTests
 
