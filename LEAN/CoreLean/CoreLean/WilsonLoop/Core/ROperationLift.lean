@@ -23,7 +23,11 @@ the operation (`def:history`(iii)).
 * `Label.RChoice.newData ρ V V_n`: the new data of an operation, `V` off the bonds of `T^{(n)}` with
   an end in `𝒵` and the field `V_n` on these bonds (`Data.piecewise`).
 * `CoreTerm.rOperationBase`: the projection of the fields of a part of `𝐑` on `τ_t` to the fields
-  of `τ_t` (`Label.rComponentsTermBase`), at which the old state is read.
+  of `τ_t` (`Label.rComponentsTermBase`), at which the old state is read; it is quasi measure
+  preserving (`CoreTerm.quasiMeasurePreserving_rOperationBase`,
+  `Label.quasiMeasurePreserving_rComponentsTermBase`), and off the bonds with an end in the boxes
+  the block field of the part is that of `τ_t` at it
+  (`CoreTerm.toBlock_rOperationTerm_of_forall_notMem`).
 * `CoreTerm.rOperationCoreTerm`: the part `ρ` of `𝐑` on `τ_t` as a `CoreTerm`: the labelled term
   `CoreTerm.rOperationTerm`, the new data at the old data of the base point and the block field,
   the background of the new label at the new data (`Label.background`), the boundary fields of
@@ -91,6 +95,8 @@ the operation (`def:history`(iii)).
 open Finset MeasureTheory
 
 noncomputable section
+
+universe u
 
 namespace CoreLean
 
@@ -160,6 +166,26 @@ theorem _root_.Measurable.rChoice_newData {C : CubeSystem} {n : ℕ} {ℓ : Labe
 
 /-! ### The base point of a part -/
 
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
+  (P : ROperationParams) (𝔫 : StageNumbers C G) (s : ℝ)
+
+/-- **The projection of the fields of a part of `Π_{X ∈ l} 𝐑_X` to the fields of the base term is
+quasi measure preserving** (Core, `def:box-weight`(iv), `def:r-operation`(iii)): each `𝐑_X` takes
+the measure `τ ⊗ κ(π ·)` of its pairs, whose first projection carries `τ`-null sets to null sets
+(`Measure.quasiMeasurePreserving_fst_compProd`).  So what holds for almost every field of the base
+term holds at the base point of almost every field of the part. -/
+theorem quasiMeasurePreserving_rComponentsTermBase (l : List (Finset (C.pi n ℓ.ord_le).Idx))
+    (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
+    QuasiMeasurePreserving (ℓ.rComponentsTermBase P 𝔫 s l 𝒳₁ t)
+      (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).measure t.measure := by
+  induction l with
+  | nil => exact QuasiMeasurePreserving.id _
+  | cons X l ih => exact ih.comp Measure.quasiMeasurePreserving_fst_compProd
+
+end Label
+
 namespace CoreTerm
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ} (t : CoreTerm C G n)
@@ -180,6 +206,25 @@ theorem measurable_rOperationBase (ρ : t.label.RChoice) :
     Measurable (t.rOperationBase P hL 𝔫 r s ρ) :=
   t.label.measurable_rComponentsTermBase ..
 
+/-- **The base point of a field of a part of `𝐑` is quasi measure preserving** to the fields of
+`τ_t` (`Label.quasiMeasurePreserving_rComponentsTermBase`): the term `τ_{t,𝒳}` has the measure of
+`τ_t`, its density multiplied by the factors of `def:r-operation`(ii). -/
+theorem quasiMeasurePreserving_rOperationBase (ρ : t.label.RChoice) :
+    QuasiMeasurePreserving (t.rOperationBase P hL 𝔫 r s ρ)
+      (t.rOperationTerm P hL 𝔫 r s ρ).measure t.measure :=
+  t.label.quasiMeasurePreserving_rComponentsTermBase P 𝔫 s _ _ _
+
+variable {t P hL 𝔫 r s} in
+/-- **Off the bonds with an end in the boxes, the block field of a part of `𝐑` is that of `τ_t` at
+the base point** (Core, `def:box-weight`(iv), `def:r-operation`(iii)): each `𝐑_X` resamples the
+field on the bonds with an end in its box `Λ_X` only.  No hypothesis on the choice. -/
+theorem toBlock_rOperationTerm_of_forall_notMem {ρ : t.label.RChoice}
+    (x : (t.rOperationTerm P hL 𝔫 r s ρ).Field) {μ : Fin 4} {y : Site (C.cellNum n)}
+    (h : ∀ X ∈ ρ.treated, (μ, y) ∉ t.label.treatedBoxBonds P X) :
+    (t.rOperationTerm P hL 𝔫 r s ρ).toBlock x μ y =
+      t.toBlock (t.rOperationBase P hL 𝔫 r s ρ x) μ y :=
+  t.label.toBlock_rComponentsTerm_of_notMem _ _ x fun X hX ↦ h X (mem_toList.1 hX)
+
 variable {t P hL 𝔫 r s} in
 /-- **Off the bonds with an end in `𝒵`, the block field of a part of `𝐑` is that of `τ_t` at the
 base point** (Core, `def:box-weight`(iv), `def:r-operation`(iii)), for a choice which treats small
@@ -190,8 +235,8 @@ theorem toBlock_rOperationTerm_of_notMem {ρ : t.label.RChoice}
     {μ : Fin 4} {y : Site (C.cellNum n)} (h : (μ, y) ∉ C.bondsMeeting n t.label.ord_le ρ.region) :
     (t.rOperationTerm P hL 𝔫 r s ρ).toBlock x μ y =
       t.toBlock (t.rOperationBase P hL 𝔫 r s ρ x) μ y :=
-  t.label.toBlock_rComponentsTerm_of_notMem _ _ x fun X hX hb ↦
-    h ((hρ X (mem_toList.1 hX)).treatedBoxBonds_subset_bondsMeeting_region (mem_toList.1 hX) hb)
+  toBlock_rOperationTerm_of_forall_notMem x fun X hX hb ↦
+    h ((hρ X hX).treatedBoxBonds_subset_bondsMeeting_region hX hb)
 
 /-! ### The lift -/
 
@@ -291,6 +336,16 @@ theorem formation_rOperationCoreTerm :
 theorem history_rOperationCoreTerm :
     (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).history =
       t.rOperationBase P hL 𝔫 r s ρ ⁻¹' (t.history ∩ {y | t.testFunction c y ≠ 0}) :=
+  rfl
+
+variable {t P hL 𝔫 r s c 𝔱 ρ} in
+/-- A field lies in the history set of a new term iff its base point lies in the history set of
+`τ_t` and `χ_n(Ω_n)` does not vanish there. -/
+theorem mem_history_rOperationCoreTerm {x : (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).Field} :
+    x ∈ (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).history ↔
+      t.rOperationBase P hL 𝔫 r s ρ x ∈ t.history ∧
+        t.testFunction c (t.rOperationBase P hL 𝔫 r s ρ x) ≠ 0 := by
+  rw [history_rOperationCoreTerm]
   rfl
 
 variable (x : (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).Field)
