@@ -1,4 +1,5 @@
 import Mathlib.MeasureTheory.Group.Integral
+import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.TorusStep
 
 /-!
@@ -15,12 +16,13 @@ normalised by the number `N^d` of momenta,
 
 * `CoreLean.WilsonLoop.momentumMultiples p`: the subgroup `ℤp + 2π ℤ^ι`, the momenta of the
   coset `ℤp` modulo `2π`.
-* `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand K s M`: the hypotheses of the lemma on `𝓜`,
-  joint continuity off the singular points and singularities of degree at most `s` at the points
-  `p' ≡ -kp`, `k ∈ K`, uniformly for `p` in compact sets.  The source's case is `K = {0, 1}`
-  (`CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.of_pair`).
 * `CoreLean.WilsonLoop.finiteVolumeSum M N p`: `Π^N(p)`.
 * `CoreLean.WilsonLoop.infiniteVolumeIntegral M p`: `∫_{[-π, π]^ι} 𝓜(p', p) dp' / (2π)^#ι`.
+
+The hypotheses of the lemma on `𝓜` are `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand K s M`
+(`Core/InfiniteVolumeIntegrand.lean`): joint continuity off the singular points and
+singularities of degree at most `s` at the points `p' ≡ -kp`, `k ∈ K`, uniformly for `p` in
+compact sets; the source's case is `K = {0, 1}`.
 
 ## Main statements
 
@@ -49,8 +51,9 @@ normalised by the number `N^d` of momenta,
   `‖𝓜(p', p)‖ ≤ C_L Σ_{k ∈ K} d(p' + kp)^{-s}` for `p` in a compact set `L` of momenta `p ≢ 0`
   and `p'` in the Brillouin zone off the singular points, with `d` the distance to `2π ℤ^d`
   (`CoreLean.WilsonLoop.momentumDist`).  With the joint continuity and `s ≥ 0` this is
-  equivalent to the local bounds near the singular points, since `𝓜` is bounded on the compact
-  set of the `(p', p)` at distance at least `r` from them.  No periodicity of `𝓜` in `p'` is
+  equivalent to the local bounds near the singular points
+  (`CoreLean.WilsonLoop.isInfiniteVolumeIntegrand_iff_local`), since `𝓜` is bounded on the
+  compact set of the `(p', p)` at distance at least `r` from them.  No periodicity of `𝓜` in `p'` is
   assumed: the momenta of the torus are taken in `(-π, π]^d` and the integral over `[-π, π]^d`.
 * **The proof.**  The limit is `CoreLean.WilsonLoop.tendsto_torusMean`, by dominated convergence
   for step functions.  The source's proof instead cuts out `r`-neighbourhoods of the singular
@@ -122,99 +125,8 @@ theorem countable_momentumMultiples [Finite ι] {N : ℕ} [NeZero N] {p : Euclid
     (momentumMultiples p : Set (EuclideanSpace ℝ ι)).Countable :=
   (countable_coe_iff.1 countable_cubicLattice).mono (momentumMultiples_le_torusMomenta hp)
 
-/-! ### The hypotheses on the integrand -/
-
 variable [Fintype ι]
 
-/-- **The hypotheses of `S-lem:infinite-volume`** on a one-loop integrand `𝓜(p', p)` (Balaban
-supplement), with singularities of degree at most `s` (`2` in the source) at the points
-`p' ≡ -kp`, `k ∈ K` (`K = {0, 1}` in the source, `IsInfiniteVolumeIntegrand.of_pair`).  With
-the joint continuity and `s ≥ 0` the global bound `exists_norm_le` is equivalent to bounds near
-the singular points only. -/
-structure IsInfiniteVolumeIntegrand (K : Finset ℤ) (s : ℝ)
-    (M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E) : Prop where
-  /-- `𝓜` is jointly continuous where `p ≢ 0` and `p' ≢ -kp` for `k ∈ K`, modulo `2π`. -/
-  continuousOn : ContinuousOn (uncurry M)
-    {x | 0 < momentumDist x.2 ∧ ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)}
-  /-- The singularities have degree at most `s`, uniformly for `p` in compact sets `L` of momenta
-  `p ≢ 0`: `‖𝓜(p', p)‖ ≤ C Σ_{k ∈ K} d(p' + kp)^{-s}` for `p ∈ L` and `p'` in the Brillouin zone
-  off the singular points, with `d` the distance to `2π ℤ^ι` (`momentumDist`). -/
-  exists_norm_le : ∀ L : Set (EuclideanSpace ℝ ι), IsCompact L →
-    (∀ p ∈ L, 0 < momentumDist p) → ∃ C, ∀ p ∈ L, ∀ q ∈ cube ι π,
-      (∀ k ∈ K, 0 < momentumDist (q + k • p)) →
-        ‖M q p‖ ≤ C * ∑ k ∈ K, momentumDist (q + k • p) ^ (-s)
-
-namespace IsInfiniteVolumeIntegrand
-
-variable {K : Finset ℤ} {s : ℝ} {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
-
-/-- **The hypotheses of `S-lem:infinite-volume` as the source states them**, with the singular
-points `p' ∈ {0, -p}`: joint continuity where `p ≢ 0` and `p' ∉ {0, -p}` modulo `2π`, and
-`‖𝓜(p', p)‖ ≤ C (d(p')^{-s} + d(p' + p)^{-s})` uniformly for `p` in compact sets of momenta
-`p ≢ 0`. -/
-theorem of_pair
-    (hc : ContinuousOn (uncurry M)
-      {x | 0 < momentumDist x.1 ∧ 0 < momentumDist (x.1 + x.2) ∧ 0 < momentumDist x.2})
-    (hb : ∀ L : Set (EuclideanSpace ℝ ι), IsCompact L → (∀ p ∈ L, 0 < momentumDist p) →
-      ∃ C, ∀ p ∈ L, ∀ q ∈ cube ι π, 0 < momentumDist q → 0 < momentumDist (q + p) →
-        ‖M q p‖ ≤ C * (momentumDist q ^ (-s) + momentumDist (q + p) ^ (-s))) :
-    IsInfiniteVolumeIntegrand {0, 1} s M where
-  continuousOn := hc.mono fun x hx ↦ by
-    simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp,
-      forall_eq, zero_smul, add_zero, one_smul] at hx
-    exact ⟨hx.2.1, hx.2.2, hx.1⟩
-  exists_norm_le L hL hL₀ := by
-    simpa [Finset.sum_pair (zero_ne_one (α := ℤ))] using hb L hL hL₀
-
-/-- `𝓜` is jointly continuous at each point off the singular set. -/
-theorem continuousAt (hM : IsInfiniteVolumeIntegrand K s M) {q p : EuclideanSpace ℝ ι}
-    (hp : 0 < momentumDist p) (hq : ∀ k ∈ K, 0 < momentumDist (q + k • p)) :
-    ContinuousAt (uncurry M) (q, p) := by
-  refine hM.continuousOn.continuousAt (Filter.Eventually.and ?_ ?_)
-  · exact (continuous_momentumDist.comp continuous_snd).continuousAt.eventually (lt_mem_nhds hp)
-  · exact eventually_forall_momentumDist_pos K
-      (f := fun k (x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) ↦ x.1 + k • x.2)
-      (fun k _ ↦ (continuous_fst.add (continuous_snd.const_smul k)).continuousAt) hq
-
-/-- `𝓜(·, p)` is continuous off the singular points. -/
-theorem continuousAt_left (hM : IsInfiniteVolumeIntegrand K s M) {q p : EuclideanSpace ℝ ι}
-    (hp : 0 < momentumDist p) (hq : ∀ k ∈ K, 0 < momentumDist (q + k • p)) :
-    ContinuousAt (M · p) q :=
-  (hM.continuousAt hp hq).comp (f := fun x ↦ (x, p)) (by fun_prop)
-
-/-- `𝓜(q, ·)` is continuous at the `p` for which `q` is off the singular points. -/
-theorem continuousAt_right (hM : IsInfiniteVolumeIntegrand K s M) {q p : EuclideanSpace ℝ ι}
-    (hp : 0 < momentumDist p) (hq : ∀ k ∈ K, 0 < momentumDist (q + k • p)) :
-    ContinuousAt (M q) p :=
-  (hM.continuousAt hp hq).comp (f := fun x ↦ (q, x)) (by fun_prop)
-
-/-- `𝓜(·, p)` is almost everywhere strongly measurable for `p ≢ 0`, being continuous off the
-countable set of the singular points. -/
-theorem aestronglyMeasurable (hM : IsInfiniteVolumeIntegrand K s M) {p : EuclideanSpace ℝ ι}
-    (hp : 0 < momentumDist p) : AEStronglyMeasurable (M · p) := by
-  have := nonempty_of_momentumDist_pos hp
-  set V := {q : EuclideanSpace ℝ ι | ∀ k ∈ K, 0 < momentumDist (q + k • p)}
-  have hV : IsOpen V := isOpen_iff_mem_nhds.2 fun q hq ↦
-    eventually_forall_momentumDist_pos K (f := fun k (q : EuclideanSpace ℝ ι) ↦ q + k • p)
-      (fun k _ ↦ (continuous_id.add continuous_const).continuousAt) hq
-  have h := ContinuousOn.aestronglyMeasurable (μ := volume) (s := V)
-    (fun q hq ↦ (hM.continuousAt_left hp hq).continuousWithinAt) hV.measurableSet
-  rwa [Measure.restrict_eq_self_of_ae_mem (ae_momentumDist_add_zsmul_pos K p)] at h
-
-/-- **`𝓜(·, p)` is integrable on the Brillouin zone** for `p ≢ 0`, being dominated there by
-`C Σ_{k ∈ K} d(p' + kp)^{-s}` with `s < #ι`. -/
-theorem integrableOn_cube (hM : IsInfiniteVolumeIntegrand K s M) (hs : s < Fintype.card ι)
-    {p : EuclideanSpace ℝ ι} (hp : 0 < momentumDist p) : IntegrableOn (M · p) (cube ι π) := by
-  have := nonempty_of_momentumDist_pos hp
-  obtain ⟨C, hC⟩ := hM.exists_norm_le {p} isCompact_singleton (by simpa)
-  refine Integrable.mono' (((locallyIntegrable_sum_rpow_neg_momentumDist_add hs K
-    (· • p)).integrableOn_isCompact isCompact_cube).const_mul C)
-      (hM.aestronglyMeasurable hp).restrict ?_
-  filter_upwards [ae_restrict_mem measurableSet_cube,
-    ae_restrict_of_ae (ae_momentumDist_add_zsmul_pos K p)] with q hq hqK
-  exact hC p rfl q hq hqK
-
-end IsInfiniteVolumeIntegrand
 
 /-! ### The limit -/
 

@@ -18,11 +18,14 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
 
 * `CoreLean.WilsonLoop.momentumDist_of_mem_cube`: `d(q) = |q|` on the Brillouin zone
   `[-π, π]^ι = EuclideanSpace.cube ι π`.
-* `CoreLean.WilsonLoop.momentumDist_add_of_mem`, `CoreLean.WilsonLoop.momentumDist_neg`: `d` is
-  periodic and even; `CoreLean.WilsonLoop.lipschitzWith_momentumDist`: it is `1`-Lipschitz,
+* `CoreLean.WilsonLoop.momentumDist_add_of_mem`, `CoreLean.WilsonLoop.momentumDist_neg`,
+  `CoreLean.WilsonLoop.momentumDist_add_le`: `d` is periodic, even and subadditive;
+  `CoreLean.WilsonLoop.lipschitzWith_momentumDist`: it is `1`-Lipschitz,
   `CoreLean.WilsonLoop.momentumDist_sub_norm_le`: `d(q) - |p| ≤ d(q + p)`.
 * `CoreLean.WilsonLoop.momentumDist_pos_iff`: `d(q) > 0` iff `q ∉ 2π ℤ^ι`;
-  `CoreLean.WilsonLoop.momentumDist_le`: `d(q) ≤ π √d`.
+  `CoreLean.WilsonLoop.momentumDist_le`: `d(q) ≤ π √d`, so that
+  `d(q)^{-b} ≤ (π √d)^{s - b} d(q)^{-s}` for `b ≤ s`
+  (`CoreLean.WilsonLoop.rpow_neg_momentumDist_le_mul_rpow_neg`).
 * `CoreLean.WilsonLoop.two_mul_pi_div_le_momentumDist`: a momentum `q ∈ (2π/N) ℤ^ι` of the torus
   of side `N` with `d(q) > 0` has `d(q) ≥ 2π/N`;
   `CoreLean.WilsonLoop.rpow_neg_momentumDist_le_of_sub_mem_cubeIco`: so that
@@ -30,7 +33,7 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
 * `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_momentumDist`,
   `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_momentumDist_add`: `d(q)^{-s}` and
   `d(q + p)^{-s}` are locally integrable for `s < d`, as `|q|^{-s}` is
-  (`locallyIntegrable_rpow_neg_norm`), and so are the sums
+  (`MeasureTheory.locallyIntegrable_rpow_neg_norm`), and so are the sums
   `Σ_k d(q + a_k)^{-s}` (`CoreLean.WilsonLoop.locallyIntegrable_sum_rpow_neg_momentumDist_add`).
 * `CoreLean.WilsonLoop.setIntegral_cube_comp_momentumDist_add`: for every function `φ`,
   `∫_{[-π, π]^ι} φ(d(q + p)) dq = ∫_{[-π, π]^ι} φ(|q|) dq`, with the corresponding statements for
@@ -93,6 +96,11 @@ theorem momentumDist_neg (q : EuclideanSpace ℝ ι) : momentumDist (-q) = momen
     (t := (cubicLattice ι π : Set (EuclideanSpace ℝ ι)))
   rwa [himage] at h
 
+/-- `d` is subadditive: `d(q + p) ≤ d(q) + d(p)`. -/
+theorem momentumDist_add_le (q p : EuclideanSpace ℝ ι) :
+    momentumDist (q + p) ≤ momentumDist q + momentumDist p :=
+  (cubicLattice ι π).infDist_add_le q p
+
 /-- `d(q) > 0` iff `q` is not a point of the lattice `2π ℤ^ι`. -/
 theorem momentumDist_pos_iff {q : EuclideanSpace ℝ ι} :
     0 < momentumDist q ↔ q ∉ cubicLattice ι π :=
@@ -102,6 +110,15 @@ theorem momentumDist_pos_iff {q : EuclideanSpace ℝ ι} :
 theorem momentumDist_le (q : EuclideanSpace ℝ ι) :
     momentumDist q ≤ π * √(Fintype.card ι) :=
   infDist_cubicLattice_le Real.pi_pos q
+
+/-- **Raising the degree of a singularity**: `d(q)^{-b} ≤ (π √d)^{s - b} d(q)^{-s}` for `b ≤ s`,
+as `d(q) ≤ π √d`. -/
+theorem rpow_neg_momentumDist_le_mul_rpow_neg {q : EuclideanSpace ℝ ι} (hq : 0 < momentumDist q)
+    {b s : ℝ} (hbs : b ≤ s) :
+    momentumDist q ^ (-b) ≤ (π * √(Fintype.card ι)) ^ (s - b) * momentumDist q ^ (-s) := by
+  rw [show -b = (s - b) + -s by ring, Real.rpow_add hq]
+  exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (momentumDist_nonneg _)
+    (momentumDist_le _) (sub_nonneg.2 hbs)) (Real.rpow_nonneg hq.le _)
 
 /-- **`d` is `1`-Lipschitz.** -/
 theorem lipschitzWith_momentumDist : LipschitzWith 1 (momentumDist (ι := ι)) :=

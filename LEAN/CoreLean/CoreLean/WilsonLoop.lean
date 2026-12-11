@@ -129,6 +129,7 @@ import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.HistoryFactor
 import CoreLean.WilsonLoop.Core.HistoryRegular
 import CoreLean.WilsonLoop.Core.InfiniteVolume
+import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.JacobianFactor
 import CoreLean.WilsonLoop.Core.Label
@@ -452,6 +453,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitti
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff

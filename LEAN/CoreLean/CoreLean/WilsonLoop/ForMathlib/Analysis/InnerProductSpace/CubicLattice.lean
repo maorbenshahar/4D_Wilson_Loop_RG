@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Module.ZLattice.Basic
 import Mathlib.Analysis.Convex.Measure
+import Mathlib.Analysis.Normed.Group.Quotient
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
@@ -25,8 +26,8 @@ singularities of the symbols.
 
 ## Main statements
 
-* `AddSubgroup.infDist_add_left_of_mem`: the distance to a subgroup is invariant under its
-  translations.
+* `AddSubgroup.infDist_add_left_of_mem`, `AddSubgroup.infDist_add_le`: the distance to a subgroup
+  is invariant under its translations and subadditive.
 * `EuclideanSpace.discreteTopology_cubicLattice`, `EuclideanSpace.isClosed_cubicLattice`: the
   lattice is discrete and closed.
 * `EuclideanSpace.infDist_cubicLattice_of_mem_cube`: on the cube the distance to the lattice is
@@ -80,6 +81,13 @@ theorem AddSubgroup.infDist_add_left_of_mem {E : Type*} [SeminormedAddCommGroup 
     exact S.add_mem hg hy
   have h := infDist_image (isometry_add_left g) (x := x) (t := (S : Set E))
   rwa [himage] at h
+
+/-- The distance to an additive subgroup is subadditive: it is the norm of the quotient
+`E ⧸ S` (`QuotientAddGroup.norm_mk`). -/
+theorem AddSubgroup.infDist_add_le {E : Type*} [SeminormedAddCommGroup E] (S : AddSubgroup E)
+    (x y : E) : infDist (x + y) (S : Set E) ≤ infDist x S + infDist y S := by
+  simpa only [← QuotientAddGroup.mk_add, QuotientAddGroup.norm_mk] using
+    norm_add_le (x : E ⧸ S) (y : E ⧸ S)
 
 namespace EuclideanSpace
 
