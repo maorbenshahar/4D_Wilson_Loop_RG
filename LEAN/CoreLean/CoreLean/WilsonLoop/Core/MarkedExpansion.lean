@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ActivityProduct
 import CoreLean.WilsonLoop.Core.VacuumBound
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
 
 /-!
@@ -210,11 +211,14 @@ open scoped Classical in
 `lem:marked-expansion`, with the tensor product of `lem:fluctuation-identity`(iii)):
 `inv_vacuumIntegral_smul_integral_eq_sum_glueAlong` for the splitting of the product `m` of the
 marked factors through the tensor products of the parts
-(`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct`), which exists for every `m`
-since the spaces of the marked factors are finite-dimensional.  The activity `𝖧_{𝔊(M)}(M)` is
-that of the data with the marked factors of `𝔊(M)` and their tensor product
-`tprodL : Π_{G ∈ 𝔊(M)} E G → ⨂_{G ∈ 𝔊(M)} E G`, and `⊗_{M ∈ 𝔐}` is `m` after the identification
-`⨂_{M ∈ 𝔐} ⨂_{G ∈ 𝔊(M)} E G ≅ ⨂_G E G`. -/
+(`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct`), which exists for every `m`;
+the spaces `⨂_{G ∈ 𝔊(M)} E G` are normed and complete since the spaces of the marked factors are
+finite-dimensional.  The activity `𝖧_{𝔊(M)}(M)` is that of the data with the marked factors of
+`𝔊(M)` and their tensor product `tprodL : Π_{G ∈ 𝔊(M)} E G → ⨂_{G ∈ 𝔊(M)} E G`, and
+`⊗_{M ∈ 𝔐}` is the continuous linear map `liftIsometry m : ⨂_G E G → E'` (of norm `‖m‖`) after
+the isometry `⨂_{M ∈ 𝔐} ⨂_{G ∈ 𝔊(M)} E G ≅ ⨂_G E G` of the projective norms.  The Core's case is
+`m = tprodL`, where `⊗_{M ∈ 𝔐}` is that isometry
+(`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct_tprodL_glue`). -/
 theorem inv_vacuumIntegral_smul_integral_eq_sum_piTensorProduct [DecidableEq 𝔊]
     (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
     (hκv : kappaVac ≤ κv)

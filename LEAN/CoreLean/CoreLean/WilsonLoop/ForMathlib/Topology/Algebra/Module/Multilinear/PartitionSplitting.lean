@@ -12,7 +12,7 @@ of its variables* if, for every set `S` of variables, there is a product `f_S` o
 multilinear map `J_𝔓` of the products of the parts, such that
 `m x = J_𝔓((f_S(x|S))_{S ∈ 𝔓})` for every partition `𝔓` and every `x`.
 
-The model is the tensor product: `E i` finite-dimensional, `F S = ⨂_{i ∈ S} E i`, `f_S` the tensor
+The model is the tensor product: `F S = ⨂_{i ∈ S} E i`, `f_S` the tensor
 product of the variables of `S`, `m` the tensor product of all the variables, and `J_𝔓` the
 identification of `⨂_{S ∈ 𝔓} ⨂_{i ∈ S} E i` with `⨂_i E i`.  The product of the variables in a
 commutative normed algebra is another (`PartitionSplitting.mkPiAlgebra`).
@@ -34,8 +34,9 @@ arise from the marked polymers of the Balaban Core; the map `PartitionSplitting.
   algebra splits over every partition into the products over the parts.
 * `ContinuousLinearMap.compPartitionSplitting`: a splitting of `L ∘ m` for a continuous linear
   map `L`; `ContinuousMultilinearMap.PartitionSplitting.ofEq`: a splitting
-  of a map equal to `m`.  The tensor product of finite-dimensional normed spaces splits, and with
-  it every continuous multilinear map of such spaces (`PartitionSplitting.tprodL`,
+  of a map equal to `m`.  The tensor product of seminormed spaces splits, with isometries for
+  the projective seminorms, and with it every continuous multilinear map of such spaces
+  (`PartitionSplitting.tprodL`,
   `PartitionSplitting.ofPiTensorProduct`, in
   `ForMathlib/Analysis/Normed/Module/PiTensorProduct/PartitionSplitting.lean`).
 

@@ -1,21 +1,24 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Isometry
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 
 /-!
 # The tensor product splits over the partitions of its factors
 
-For a finite family of finite-dimensional normed spaces `E i` over a complete field, the tensor
-product `tprodL : Π_i E i → ⨂_i E i` splits over the partitions of the factors
+For a finite family of seminormed spaces `E i`, the tensor product `tprodL : Π_i E i → ⨂_i E i`
+with the projective seminorms splits over the partitions of the factors
 (`ContinuousMultilinearMap.PartitionSplitting`): the product of the factors of a set `S` is the
 tensor product `⨂_{i ∈ S} E i`, and the map of the products of the parts of a partition `𝔓` is the
-identification `⨂_{S ∈ 𝔓} ⨂_{i ∈ S} E i ≅ ⨂_i E i` (`PiTensorProduct.finpartitionEquiv`), continuous
-in finite dimension.  Every continuous multilinear map `m` of the family is `L ∘ tprodL` for the
-continuous linear map `L = liftIsometry m` on the tensor product, and splits through it.
+identification `⨂_{S ∈ 𝔓} ⨂_{i ∈ S} E i ≅ ⨂_i E i`, an isometry
+(`PiTensorProduct.finpartitionIsometry`).  So the map of a partition has norm at most `1`
+(`PartitionSplitting.norm_tprodL_glue_le`).  Every continuous multilinear map `m` of the family is
+`L ∘ tprodL` for the continuous linear map `L = liftIsometry m` of norm `‖m‖`, and splits through
+it, with maps of norm at most `‖m‖` (`PartitionSplitting.norm_ofPiTensorProduct_glue_le`).
 
 This is the splitting of the Balaban Core's `lem:fluctuation-identity`(iii): "the tensor product
 of the spaces of all the factors being identified with the product over the classes of the
-products over `𝔊(C)`".
+products over `𝔊(C)`".  The Core's spaces are finite-dimensional, where the tensor products are
+normed and complete (`Analysis/Normed/Module/PiTensorProduct/FiniteDimensional.lean`).
 
 ## Main definitions
 
@@ -23,11 +26,19 @@ products over `𝔊(C)`".
 * `ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct`: the splitting of a continuous
   multilinear map through the tensor products of the parts.
 
+## Main statements
+
+* `ContinuousMultilinearMap.PartitionSplitting.norm_tprodL_glue_apply`:
+  `‖J_𝔓 (t_S)_S‖ = ‖⨂ₜ_S t_S‖ ≤ Π_S ‖t_S‖`; `norm_tprodL_glue_le`: `‖J_𝔓‖ ≤ 1`.
+* `ContinuousMultilinearMap.PartitionSplitting.norm_ofPiTensorProduct_glue_le`: `‖J_𝔓‖ ≤ ‖m‖`.
+* `ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct_tprodL_glue`: for `m = tprodL`
+  the maps of `ofPiTensorProduct` are those of `PartitionSplitting.tprodL`.
+
 ## References
 
 * The Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:fluctuation-identity`(iii)
   and (iv); [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`) `prop:marked-polymers`, whose marked factors
-  are tensors with one factor for each piece.
+  are tensors with one factor for each piece, and the bound `Π_M ‖Ĥ(M)‖` after it.
 -/
 
 open Finset PiTensorProduct
@@ -36,30 +47,54 @@ open scoped TensorProduct
 
 namespace ContinuousMultilinearMap.PartitionSplitting
 
-variable (𝕜 : Type*) {ι : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [Fintype ι]
-  [DecidableEq ι] (E : ι → Type*) [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)]
-  [∀ i, FiniteDimensional 𝕜 (E i)]
+variable (𝕜 : Type*) {ι : Type*} [NontriviallyNormedField 𝕜] [Fintype ι] [DecidableEq ι]
+  (E : ι → Type*) [∀ i, SeminormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)]
 
-/-- **The tensor product of finite-dimensional normed spaces splits over the partitions of its
-factors**: the products of the parts are their tensor products `⨂_{i ∈ S} E i`, and the map of a
-partition `𝔓` is the identification `⨂_{S ∈ 𝔓} ⨂_{i ∈ S} E i ≅ ⨂_i E i`. -/
+/-- **The tensor product splits over the partitions of its factors**: the products of the parts
+are their tensor products `⨂_{i ∈ S} E i`, and the map of a partition `𝔓` is the isometry
+`⨂_{S ∈ 𝔓} ⨂_{i ∈ S} E i ≅ ⨂_i E i` for the projective seminorms. -/
 @[simps]
 noncomputable def tprodL :
     (PiTensorProduct.tprodL 𝕜 : ContinuousMultilinearMap 𝕜 E (⨂[𝕜] i, E i)).PartitionSplitting
       fun S ↦ ⨂[𝕜] i : S, E i where
   blockProd _ := PiTensorProduct.tprodL 𝕜
-  glue 𝔓 := ((finpartitionEquiv 𝕜 E 𝔓).toContinuousLinearEquiv :
+  glue 𝔓 := ((finpartitionIsometry 𝕜 E 𝔓).toContinuousLinearEquiv :
     _ →L[𝕜] _).compContinuousMultilinearMap (PiTensorProduct.tprodL 𝕜)
   apply_eq_glue 𝔓 x := by
     simp only [ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply,
-      tprodL_toFun, ContinuousLinearEquiv.coe_coe, LinearEquiv.coe_toContinuousLinearEquiv',
-      finpartitionEquiv_tprod_tprod]
+      tprodL_toFun, ContinuousLinearEquiv.coe_coe, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+      coe_finpartitionIsometry, finpartitionEquiv_tprod_tprod]
 
-variable {𝕜 E} {G : Type*} [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
+variable {𝕜 E}
 
-/-- **A continuous multilinear map of finite-dimensional normed spaces splits over the partitions
-of its variables** through the tensor products of the parts: `m = L ∘ tprodL` for the continuous
-linear map `L = liftIsometry m` of the tensor product, and the maps of the partitions are
+/-- The map of a partition `𝔓` sends `(t_S)_S` to the image of `⨂ₜ_S t_S` under
+`⨂_{S ∈ 𝔓} ⨂_{i ∈ S} E i ≃ ⨂_i E i`. -/
+theorem tprodL_glue_apply (𝔓 : Finpartition (univ : Finset ι))
+    (t : ∀ S : 𝔓.parts, ⨂[𝕜] i : S.1, E i) :
+    (tprodL 𝕜 E).glue 𝔓 t = finpartitionEquiv 𝕜 E 𝔓 (⨂ₜ[𝕜] S, t S) :=
+  rfl
+
+/-- **The map of a partition preserves the projective norm of the tensor product of its
+arguments**: `‖J_𝔓 (t_S)_S‖ = ‖⨂ₜ_S t_S‖`. -/
+theorem norm_tprodL_glue_apply (𝔓 : Finpartition (univ : Finset ι))
+    (t : ∀ S : 𝔓.parts, ⨂[𝕜] i : S.1, E i) :
+    ‖(tprodL 𝕜 E).glue 𝔓 t‖ = ‖⨂ₜ[𝕜] S, t S‖ := by
+  rw [tprodL_glue_apply, norm_finpartitionEquiv]
+
+/-- **The map of a partition is a contraction**: `‖J_𝔓 (t_S)_S‖ ≤ Π_S ‖t_S‖`, that is,
+`‖J_𝔓‖ ≤ 1`. -/
+theorem norm_tprodL_glue_le (𝔓 : Finpartition (univ : Finset ι)) :
+    ‖(tprodL 𝕜 E).glue 𝔓‖ ≤ 1 :=
+  (ContinuousLinearMap.norm_compContinuousMultilinearMap_le _ _).trans <|
+    (mul_le_of_le_one_left (norm_nonneg _)
+      (finpartitionIsometry 𝕜 E 𝔓).toLinearIsometry.norm_toContinuousLinearMap_le).trans
+      (opNorm_tprodL_le 𝕜 _)
+
+variable {G : Type*} [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
+
+/-- **A continuous multilinear map splits over the partitions of its variables** through the
+tensor products of the parts: `m = L ∘ tprodL` for the continuous linear map `L = liftIsometry m`
+of the tensor product, and the maps of the partitions are
 `L ∘ (⨂_{S ∈ 𝔓} ⨂_{i ∈ S} E i ≅ ⨂_i E i)`. -/
 noncomputable def ofPiTensorProduct (m : ContinuousMultilinearMap 𝕜 E G) :
     m.PartitionSplitting fun S ↦ ⨂[𝕜] i : S, E i :=
@@ -77,5 +112,21 @@ theorem ofPiTensorProduct_glue (m : ContinuousMultilinearMap 𝕜 E G)
     (ofPiTensorProduct m).glue 𝔓 = (liftIsometry 𝕜 E G m).compContinuousMultilinearMap
       ((tprodL 𝕜 E).glue 𝔓) :=
   rfl
+
+/-- For `m = tprodL` the maps of `ofPiTensorProduct` are the identifications of
+`PartitionSplitting.tprodL`. -/
+theorem ofPiTensorProduct_tprodL_glue (𝔓 : Finpartition (univ : Finset ι)) :
+    (ofPiTensorProduct (PiTensorProduct.tprodL 𝕜 :
+      ContinuousMultilinearMap 𝕜 E (⨂[𝕜] i, E i))).glue 𝔓 = (tprodL 𝕜 E).glue 𝔓 := by
+  simp
+
+/-- **The maps of `ofPiTensorProduct m` have norm at most `‖m‖`**: `‖J_𝔓‖ ≤ ‖m‖`. -/
+theorem norm_ofPiTensorProduct_glue_le (m : ContinuousMultilinearMap 𝕜 E G)
+    (𝔓 : Finpartition (univ : Finset ι)) :
+    ‖(ofPiTensorProduct m).glue 𝔓‖ ≤ ‖m‖ := by
+  rw [ofPiTensorProduct_glue]
+  refine (ContinuousLinearMap.norm_compContinuousMultilinearMap_le _ _).trans ?_
+  rw [LinearIsometryEquiv.norm_map]
+  exact mul_le_of_le_one_right (norm_nonneg m) (norm_tprodL_glue_le 𝔓)
 
 end ContinuousMultilinearMap.PartitionSplitting
