@@ -45,6 +45,7 @@ import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxFluctuation
+import CoreLean.WilsonLoop.Core.BoxTests
 import CoreLean.WilsonLoop.Core.BoxWeight
 import CoreLean.WilsonLoop.Core.BoxWeightLocality
 import CoreLean.WilsonLoop.Core.BubbleIntegrand
@@ -221,6 +222,7 @@ import CoreLean.WilsonLoop.Core.SequenceNorms
 import CoreLean.WilsonLoop.Core.SequenceSupport
 import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 import CoreLean.WilsonLoop.Core.SequenceTruncate
+import CoreLean.WilsonLoop.Core.ShortBox
 import CoreLean.WilsonLoop.Core.SiteGraph
 import CoreLean.WilsonLoop.Core.SiteSets
 import CoreLean.WilsonLoop.Core.SmallOldComponents
