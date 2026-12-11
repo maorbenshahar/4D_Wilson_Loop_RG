@@ -74,6 +74,7 @@ import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.DataGauge
+import CoreLean.WilsonLoop.Core.DataLocality
 import CoreLean.WilsonLoop.Core.DataMean
 import CoreLean.WilsonLoop.Core.Density
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
