@@ -95,13 +95,16 @@ namespace HistoryTests.StepIdentitySetting
 variable {H : HistoryTests C G} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsConstants}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc n : ℕ}
   {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 open scoped Classical in
 /-- **The function under the operation of the new term of `(Ω_{n+1}, 𝖱, Λ_{n+1})` at a fibre**
 (Core, `lem:step-term`, the proof, "The Gaussian weight": the term of the region is "the
 operation `𝐓_{n+1}` of `def:step-operation` applied to
 `χ_{n+1}(Ω_{n+1}) e^{𝒲(U_{n+1}) − E + E₀(Ω_{n+1})} 𝖨`"), at a field `W`, a field `V^{out}_n` and
-an outer variable `A'^{out}`, for a function `Φ` of the old term: where `W ∈ 𝒲` and
+an outer variable `A'^{out}`, for a function `Φ` of the old term with values in a real normed
+space (the old term's `Φ` is complex; the real function `‖Φ‖` bounds it,
+`norm_stepTermIntegrand_le`): where `W ∈ 𝒲` and
 `A'^{out} ∈ 𝒜'_out`,
 
 `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · (outer factor)(A'^{out}) ·
@@ -116,9 +119,9 @@ Where the hypotheses of `lem:step-term` hold, the factors after `χ_{n+1} e^{E�
 `ζ χ_n e^{𝒲(U_{n+1}) − E} e^{-½ S(A^out)} 𝖨(A^out)` times the outer factor
 (`centralFactorIn_smul_regionChangeIntegral_eq`). -/
 def stepTermIntegrand (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
-    (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → ℂ)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
     (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
-    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) : ℂ :=
+    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) : E :=
   if w ∈ T.regularSet Ω Vout ∧
       Aout ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ then
     (H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout) *
@@ -130,7 +133,7 @@ def stepTermIntegrand (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
   else 0
 
 variable {T} {Ω : ℓ.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {t' : ℝ≥0∞}
-  {Λ : Finset (C.r (n + 1) hk).Idx} {Φ : GField G (C.cellNum n) → ℂ}
+  {Λ : Finset (C.r (n + 1) hk).Idx} {Φ : GField G (C.cellNum n) → E}
   {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} {Vout : ℓ.stepOutBonds Ω → G.carrier}
   {Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG}
 

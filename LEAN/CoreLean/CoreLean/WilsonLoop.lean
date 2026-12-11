@@ -286,6 +286,7 @@ import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Core.StepTermDensity
 import CoreLean.WilsonLoop.Core.StepTermExchange
 import CoreLean.WilsonLoop.Core.StepTermIdentity
+import CoreLean.WilsonLoop.Core.StepTermIntegrable
 import CoreLean.WilsonLoop.Core.StepTermIntegrand
 import CoreLean.WilsonLoop.Core.StepTermSum
 import CoreLean.WilsonLoop.Core.StepTests
