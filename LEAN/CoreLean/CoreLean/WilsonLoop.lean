@@ -268,6 +268,7 @@ import CoreLean.WilsonLoop.Core.StepReferenceFamily
 import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Core.StepTermExchange
+import CoreLean.WilsonLoop.Core.StepTermIntegrand
 import CoreLean.WilsonLoop.Core.StepTermSum
 import CoreLean.WilsonLoop.Core.StepTests
 import CoreLean.WilsonLoop.Core.StepTestsPass
