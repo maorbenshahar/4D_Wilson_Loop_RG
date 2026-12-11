@@ -35,10 +35,16 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   objects above take (`r_G`, the numbers of `thm:minimiser`, `M = L^e`, `R`), with the conditions
   of the setting of a step; `ZeroCouplingSetting.regime G L`: the filter of the settings with
   `a^v_1` small and `M` large.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.chainUnitData`,
-  `CoreLean.WilsonLoop.ZeroCouplingSetting.chainSets`: the data of the form of the step on the
-  torus `𝕋_m` of the chain at a configuration, and their sets `𝖼(𝕋)`, `𝖻^*(𝕋)`, which do not depend
-  on the configuration (`chainUnitData_sets`).
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiser`,
+  `CoreLean.WilsonLoop.ZeroCouplingSetting.levelNormalisation`,
+  `CoreLean.WilsonLoop.ZeroCouplingSetting.levelUnitData`,
+  `CoreLean.WilsonLoop.ZeroCouplingSetting.levelSets`: on the torus `𝕋_m` of the chain for the step
+  `n + 1`, at every level `j + 1 ≤ n + 1`, the moved minimiser `U_{j+1}(e^{iB})`, the normalisation
+  `Z^{(j)}`, the data of the form of the step at a configuration, and their sets `𝖼(𝕋)`, `𝖻^*(𝕋)`,
+  which do not depend on the configuration (`levelUnitData_sets`); `chainMinimiser` is the moved
+  minimiser of the last level `j = n`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelFunction`: the functional
+  `B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` of the level `j + 1`; `chainFunction` (`F_m`) is the last.
 * `CoreLean.WilsonLoop.zeroCouplingMoment P n m`: `β(F_m)`, the polarisation coefficient of the
   function on `𝕋_m`.
 * `CoreLean.WilsonLoop.zeroCouplingCoeff P n`: **`b_{n+1}`**, the limit of the moments.
@@ -52,21 +58,24 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   admits the step, the sequences of domains fit the numbers of `thm:minimiser` of the setting.
 * `CoreLean.WilsonLoop.DomainSeq.movedMinimiser_one_zero`,
   `CoreLean.WilsonLoop.torusMovedMinimiser_zero`,
-  `CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiser_zero`: `U(0) = U_0 = 1` at the trivial
+  `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiser_zero`: `U(0) = U_0 = 1` at the trivial
   base (Core `eq:moved-minimiser`, `def:polarisation`).
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.chainNormalisation_eq`: the closed form
-  `Z^{(n)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` on the tori of the chain, in a real setting.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelNormalisation_eq`: the closed form
+  `Z^{(j)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` on the tori of the chain, in a real setting.
 * Sorried, about the defined objects:
   - `exists_tendsto_zeroCouplingMoment`: the limit exists ([WL] `lem:infinite-volume`(iii));
   - `eventuallyConst_zeroCouplingCoeff`: `b` does not depend on the setting ([WL]
     `eq:beta-split`).
 * `CoreLean.WilsonLoop.tendsto_zeroCouplingMoment`: the moments converge to `b_{n+1}`.
 
-That `Z^{(n)}(U_{n+1}(e^{iB})) > 0` for `B` near `0`
-(`eventually_pos_gaussianNormalisation_torusMovedMinimiser`), so that the logarithm in `F_m` is
-that of a positive number, is in `Core/ZeroCouplingStep.lean`; that `F_m` is analytic at `0`
-(`analyticAt_zeroCouplingFunction`), in `Core/ZeroCouplingAnalytic.lean`; the symmetries of the
-function (the constant gauge transformations and the lattice symmetries of `T^{(n+1)}`), in
+The statements below are proved at every level `j + 1 ≤ n + 1` of the torus of the step `n + 1`,
+those about `F_m` being their last level.  That `Z^{(j)}(U_{j+1}(e^{iB})) > 0` for `B` near `0`
+(`eventually_pos_gaussianNormalisation_torusMovedMinimiser`), so that the logarithm in the
+functional of the level is that of a positive number, is in `Core/ZeroCouplingStep.lean`; that the
+functionals of the levels are analytic at `0` (`analyticAt_levelFunction`,
+`analyticAt_zeroCouplingFunction`), in `Core/ZeroCouplingAnalytic.lean`; their symmetries (the
+constant gauge transformations and the lattice symmetries of `T^{(j+1)}`,
+`levelFunction_comp_adField`, `levelFunction_comp_latticeSymm`), in
 `Core/ZeroCouplingCovariance.lean`; the one-loop window ([WL] `thm:one-loop-window`,
 `exists_abs_sum_zeroCouplingCoeff_sub_le`), in `Core/OneLoopWindow.lean`.
 
@@ -74,6 +83,13 @@ function (the constant gauge transformations and the lattice symmetries of `T^{(
 
 * **The chain.**  The tori of the chain are `Scales.torusChain` (`Core/TorusChain.lean`): the
   scales of `𝕋_m` with `k = n + 1` steps, shifted in `m`, which does not change the limit.
+* **The levels.**  The objects of the steps `j + 1 ≤ n + 1` live on the torus `𝕋_m` of the step
+  `n + 1`, as in the proof of Supplement `S-prop:gaussian-total`, which reads the polarisations of
+  all the levels on the same torus; the objects of the step `n + 1` are the last level.  The
+  objects (`levelMinimiser`, `levelNormalisation`, `levelUnitData`, `levelSets`) take the level as
+  `(j : ℕ) (hj : j ≤ n)`, as the general objects (`torusMovedMinimiser`, `gaussianNormalisation`)
+  do, so that the last level is `n le_rfl` on the nose; the functional `levelFunction` takes
+  `j : Fin (n + 1)`, the index of the sums over the levels (`gaussianTotal`).
 * **The axial gauge.**  The Core takes `U(B)` in the axial gauge of the base configuration `U_0`;
   here it is the minimiser in the axial gauge of a transport rule (`DomainSeq.stepBackground`).  The
   two agree at the trivial base `U_0 = 1` with the mean rule, the case of `def:polarisation` used
@@ -93,7 +109,7 @@ function (the constant gauge transformations and the lattice symmetries of `T^{(
   admitting torus to the limit (Core `eq:infinite-volume-coefficient`); only the existence of the
   limit is stated here.
 * **The group.**  The statements at the trivial base (`DomainSeq.movedMinimiser_one_zero`,
-  `torusMovedMinimiser_zero`, `ZeroCouplingSetting.chainMinimiser_zero`) do not assume the group
+  `torusMovedMinimiser_zero`, `ZeroCouplingSetting.levelMinimiser_zero`) do not assume the group
   connected.  The regime (`ZeroCouplingSetting.regime_neBot`), the limit of the moments
   (`exists_tendsto_zeroCouplingMoment`, `tendsto_zeroCouplingMoment`) and
   `eventuallyConst_zeroCouplingCoeff` keep the Core's compact connected group (`sec:group`), as the
@@ -289,67 +305,106 @@ instance : NeZero P.R := ⟨by have := P.twentySeven_le_R; omega⟩
 abbrev chainScales (n m : ℕ) : Scales :=
   Scales.torusChain L P.odd_L P.three_le_L n P.e m
 
+/-- **`U_{j+1}(e^{iB})` at the level `j + 1 ≤ n + 1`** on the torus `𝕋_m` of the chain for the step
+`n + 1` (`torusMovedMinimiser` with the torus sequence `𝕋 = Ω_1 = ⋯ = Ω_{j+1}`), at the numbers of
+the setting, for the unit fields `B` of `T^{(j+1)}`.  At `j = n` it is `chainMinimiser`. -/
+abbrev levelMinimiser (n m j : ℕ) (hj : j ≤ n)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    Config N (P.chainScales n m).size :=
+  torusMovedMinimiser P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.succ_le_succ hj) B
+
 /-- `U_{n+1}(e^{iB})` on the torus `𝕋_m` of the chain (`torusMovedMinimiser`), at the numbers of
-the setting. -/
+the setting: the moved minimiser of the last level (`levelMinimiser`). -/
 abbrev chainMinimiser (n m : ℕ)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     Config N (P.chainScales n m).size :=
-  torusMovedMinimiser P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n le_rfl B
+  P.levelMinimiser n m n le_rfl B
 
-/-- `Z^{(n)}` on the torus `𝕋_m` of the chain (`gaussianNormalisation`), at the numbers of the
-setting. -/
-abbrev chainNormalisation (n m : ℕ) (U : Config N (P.chainScales n m).size) : ℝ :=
+/-- **`Z^{(j)}` for `j ≤ n`** on the torus `𝕋_m` of the chain for the step `n + 1`
+(`gaussianNormalisation`, [WL] `eq:gaussian-normalisation`), at the numbers of the setting: the
+normalisation of the step from the scale `j` to `j + 1`, at a configuration of the fine lattice of
+the torus.  At `j = n` it is the normalisation `Z^{(n)}` of `F_m` (`chainFunction`). -/
+abbrev levelNormalisation (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) : ℝ :=
   gaussianNormalisation G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain
-    P.R P.r n le_rfl U
+    P.R P.r j (Nat.succ_le_succ hj) U
 
-/-- The data of the form of the unit lattice of the step `n` on the torus `𝕋_m` of the chain at a
-configuration `U` (`torusUnitData`), at the numbers of the setting: `Z^{(n)}(U)` is the Gaussian
-normalisation of these data (`chainNormalisation`). -/
-abbrev chainUnitData (n m : ℕ) (U : Config N (P.chainScales n m).size) :
-    UnitFormData N (P.chainScales n m).L ((P.chainScales n m).cellNum (n + 1)) :=
+/-- The data of the form of the unit lattice of the step `j ≤ n` on the torus `𝕋_m` of the chain at
+a configuration `U` (`torusUnitData`), at the numbers of the setting: `Z^{(j)}(U)` is the Gaussian
+normalisation of these data (`levelNormalisation`). -/
+abbrev levelUnitData (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    UnitFormData N (P.chainScales n m).L ((P.chainScales n m).cellNum (j + 1)) :=
   torusUnitData G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.r
-    n le_rfl U
+    j (Nat.succ_le_succ hj) U
 
-/-- The sets of the coordinates of the step `n` on the torus `𝕋_m` of the chain
-(`DomainSeq.stepCoordinateSets`): the bonds `𝖼(𝕋)` of `T^{(n+1)}` and the star bonds `𝖻^*(𝕋)`.  They
-are the sets of the data of the form at every configuration (`chainUnitData_sets`). -/
-abbrev chainSets (n m : ℕ) :
-    CoordinateSets (P.chainScales n m).L ((P.chainScales n m).cellNum (n + 1)) :=
-  (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-    le_rfl).stepCoordinateSets n le_rfl
+/-- The sets of the coordinates of the step `j ≤ n` on the torus `𝕋_m` of the chain
+(`DomainSeq.stepCoordinateSets`): the bonds `𝖼(𝕋)` of `T^{(j+1)}` and the star bonds `𝖻^*(𝕋)`.
+They are the sets of the data of the form at every configuration (`levelUnitData_sets`). -/
+abbrev levelSets (n m j : ℕ) (hj : j ≤ n) :
+    CoordinateSets (P.chainScales n m).L ((P.chainScales n m).cellNum (j + 1)) :=
+  (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
+    (Nat.succ_le_succ hj)).stepCoordinateSets j (Nat.succ_le_succ hj)
 
 /-- The sets of the data of the form do not depend on the configuration. -/
 @[simp]
-theorem chainUnitData_sets (n m : ℕ) (U : Config N (P.chainScales n m).size) :
-    (P.chainUnitData n m U).sets = P.chainSets n m :=
+theorem levelUnitData_sets (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).sets = P.levelSets n m j hj :=
   rfl
 
-/-- **The closed form of `Z^{(n)}` on the torus `𝕋_m` of the chain** ([WL], the proof of
+/-- **The closed form of `Z^{(j)}` on the torus `𝕋_m` of the chain** ([WL], the proof of
 `lem:zero-coupling-family`; `gaussianNormalisation_eq`): in a real setting,
-`Z^{(n)}(U) = ∏_{c ∈ 𝖼(𝕋)} |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA`, with `Γ = C^* Δ^{(n)}(U) C` on the
-functions on `𝖻^*(𝕋)` (the sets `chainSets`, `chainUnitData_sets`). -/
-theorem chainNormalisation_eq {n m : ℕ} {U : Config N (P.chainScales n m).size}
-    (hV : IsRealUnitAverage G P.r (P.chainScales n m).L (P.chainUnitData n m U).config
-      (P.chainSets n m).coarse) :
-    P.chainNormalisation n m U =
+`Z^{(j)}(U) = ∏_{c ∈ 𝖼(𝕋)} |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA`, with `Γ = C^* Δ^{(j)}(U) C` on the
+functions on `𝖻^*(𝕋)` (the sets `levelSets`, `levelUnitData_sets`). -/
+theorem levelNormalisation_eq {n m j : ℕ} {hj : j ≤ n} {U : Config N (P.chainScales n m).size}
+    (hV : IsRealUnitAverage G P.r (P.chainScales n m).L (P.levelUnitData n m j hj U).config
+      (P.levelSets n m j hj).coarse) :
+    P.levelNormalisation n m j hj U =
       centralFactor G.lieInput_of_compactSpace P.r (P.chainScales n m).L
-          (P.chainUnitData n m U).config (P.chainSets n m).coarse *
-        ∫ x, Real.exp (-unitRealForm G.lieInput_of_compactSpace (P.chainUnitData n m U)
-          (P.chainSets n m).starBonds x / 2) := by
+          (P.levelUnitData n m j hj U).config (P.levelSets n m j hj).coarse *
+        ∫ x, Real.exp (-unitRealForm G.lieInput_of_compactSpace (P.levelUnitData n m j hj U)
+          (P.levelSets n m j hj).starBonds x / 2) := by
   -- With the abbreviations folded, the unifier compares the two integrals by unfolding the sets
   -- of bonds and exceeds the recursion depth; on the unfolded terms the match is syntactic.
-  rw [← chainUnitData_sets P n m U]
-  unfold chainNormalisation chainUnitData
+  rw [← levelUnitData_sets P n m j hj U]
+  unfold levelNormalisation levelUnitData
   exact gaussianNormalisation_eq hV
 
 /-- **`F_m`**: the function `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))` on the torus `𝕋_m` of the chain
-(`zeroCouplingFunction`), at the numbers of the setting. -/
+(`zeroCouplingFunction`), at the numbers of the setting: the functional of the last level
+(`levelFunction_last`). -/
 abbrev chainFunction (n m : ℕ) :
     (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) →
       ℝ :=
   zeroCouplingFunction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n le_rfl
+
+/-- **The functional of the level `j + 1`** on the torus `𝕋_m` of the chain for the step `n + 1`:
+`f_{j+1}(B') = log Z^{(j)}(U_{j+1}(e^{iB'}))` for the unit fields `B'` of `T^{(j+1)}`
+(`zeroCouplingFunction` on the same torus; Supplement `S-lem:level-lift`(iv) with
+`F = log Z^{(j)}`).  It is `B' ↦ log Z^{(j)}(U_{j+1}(e^{iB'}))` with the objects of the level
+(`levelFunction_apply`), and at `j = n` it is `F_m = chainFunction` (`levelFunction_last`).
+
+As in the source (the proof of `S-prop:gaussian-total`: "`Π_j` the polarisation of the family
+`𝐄^{(j)}_0` on `𝕋`"), the functional of the level `j + 1` lives on the torus `𝕋 = 𝕋_m` of the step
+`n + 1`, whose top lattice is `T^{(n+1)}`; its symmetries and its analyticity are proved there at
+every level (`levelFunction_comp_latticeSymm`, `analyticAt_levelFunction`).  Only the coefficient
+`b_{j+1} = zeroCouplingCoeff P j` is defined on the chain of the step `j + 1` (ledger row 430),
+which matters where the moments of the level are compared with it
+(`exists_norm_levelSymbol_le_cube`). -/
+def levelFunction (n m : ℕ) (j : Fin (n + 1)) :
+    (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) →
+      ℝ :=
+  zeroCouplingFunction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.succ_le_succ j.is_le)
+
+theorem levelFunction_apply (n m : ℕ) (j : Fin (n + 1))
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    P.levelFunction n m j B =
+      Real.log (P.levelNormalisation n m j j.is_le (P.levelMinimiser n m j j.is_le B)) :=
+  rfl
+
+theorem levelFunction_last (n m : ℕ) : P.levelFunction n m (Fin.last n) = P.chainFunction n m :=
+  rfl
 
 /-- `2 B₃ a^v_1 > 0`. -/
 theorem two_mul_B₃_mul_a₁v_pos : 0 < 2 * P.K.B₃ * P.K.a₁v :=
@@ -437,14 +492,14 @@ theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L) :
           mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)
       _ = i.1 := mul_div_cancel₀ _ (by positivity)
 
-/-- **`U_{n+1}(e^{i0}) = 1` on the tori of the chain** which admit the step
+/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain** which admit the step
 (Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0` with `U_0 = id`;
 `torusMovedMinimiser_zero`): the sequences of the torus fit the numbers of the setting
 (`fitsBlock_of_admitsStep`), which gives the minimal orbit of the torus and `4L ≤ RM`. -/
-theorem chainMinimiser_zero {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) :
-    P.chainMinimiser n m 0 = 1 := by
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-      le_rfl) := P.fitsBlock_of_admitsStep h _
+theorem levelMinimiser_zero {n m j : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+    (hj : j ≤ n) : P.levelMinimiser n m j hj 0 = 1 := by
+  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
+      (Nat.succ_le_succ hj)) := P.fitsBlock_of_admitsStep h _
   exact torusMovedMinimiser_zero _ _ _ _ _ _ _ _ _ _ hK.two_mul_L_le
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₀v_pos.le P.K.a₁v_pos.le
 

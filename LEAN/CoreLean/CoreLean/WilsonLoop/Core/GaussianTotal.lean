@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelSums
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
+import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 
 /-!
 # The total of the Gaussian factors
@@ -20,23 +21,19 @@ steps, which are here named theorems:
 
 ## Main definitions
 
-* `ZeroCouplingSetting.chainNormalisationAt P n m j`: `Z^{(j)}`, `j ≤ n`, on the torus `𝕋_m` of
-  the chain for the step `n + 1`.
 * `ZeroCouplingSetting.gaussianTotal P n m`: `B ↦ Σ_{j ≤ n} log Z^{(j)}(U_{n+1}(e^{iB}))`, the
   function `ℒ_{n+1}` of `S-prop:gaussian-total` up to a constant.
-* `ZeroCouplingSetting.levelFunction P n m j`: `f_{j+1}(B') = log Z^{(j)}(U_{j+1}(e^{iB'}))` on
-  the fields `B'` of the level `j + 1` (`S-lem:level-lift`(iv) for `F = log Z^{(j)}`).
 * `ZeroCouplingSetting.levelSymbol P n m j`: the symbol
   `r_{j+1}(θ) = Π̂_{j+1}(θ) - b_{j+1} Δ̂_{j+1}(θ)` of the form `R_{j+1}` of the level `j + 1`.
 
 ## Main statements
 
-* `polarisation_levelFunction_bondGradient`, `levelFunction_comp_translateBond`,
-  `contDiffAt_levelFunction`: the polarisations of the levels vanish on the gradients (Core
-  `prop:polarisation`(iii)), the functionals of the levels are invariant under the translations
-  and of class `C²` (sorried).
+* `polarisation_levelFunction_bondGradient`: the polarisations of the levels vanish on the
+  gradients (Core `prop:polarisation`(iii); sorried).
 * `polarisationSymbol_levelFunction_annihilates`: `Π̂_{j+1}(θ) v(θ) = 0 = v(θ)^* Π̂_{j+1}(θ)`, the
-  first two relations `S-eq:level-symbols`, from the three (`polarisationSymbol_annihilates`).
+  first two relations `S-eq:level-symbols`, from `polarisation_levelFunction_bondGradient`,
+  `levelFunction_comp_translateBond` and `contDiffAt_levelFunction`, by
+  `polarisationSymbol_annihilates`.
 * `exists_norm_levelSymbol_le_cube`: `‖r_{j+1}(θ)‖ ≤ C |θ|³ + ε_𝕋` (sorried), and
   `exists_norm_levelSymbol_le`: `‖r_{j+1}(θ)‖ ≤ C_R |θ|^{5/2} + ε_𝕋`, the third relation.
 * `polarisationSymbol_gaussianTotal_eq_sum_symbolForm`: `S-lem:level-lift`(iv) for the Gaussian
@@ -54,7 +51,8 @@ steps, which are here named theorems:
 * **The family of order zero.**  The source's `Π_{j+1}` is the polarisation of the family
   `𝐄^{(j+1)}_0`; by [WL] `lem:zero-coupling-family`, `Σ_z 𝐄^{(j+1)}_0(U_{j+1}(e^{iB'}), z)` is
   `log Z^{(j)}(U_{j+1}(e^{iB'}))` up to a constant, which has the same polarisation
-  (`polarisationSymbol_add_const`).  `levelFunction` is that function.
+  (`polarisationSymbol_add_const`).  `ZeroCouplingSetting.levelFunction` is that function, on the
+  torus of the step `n + 1` (`Core/ZeroCoupling.lean`).
 * **The action.**  The symbol of the polarisation `Π^a_{j+1}` of the action at the scale `j + 1` is
   `Δ̂_{j+1}` (Core `lem:action-coefficient`(i), `prop:momentum-space`(iv)), taken in its closed form
   `minimalSymbol`, as in the statement of `S-prop:gaussian-total`.
@@ -87,19 +85,6 @@ open _root_.CoreLean.GaugeGroup
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L)
 
-/-- `Z^{(j)}` for `j ≤ n` on the torus `𝕋_m` of the chain for the step `n + 1`
-(`gaussianNormalisation`, [WL] `eq:gaussian-normalisation`), at the numbers of the setting: the
-normalisation of the step from the scale `j` to `j + 1`, at a configuration of the fine lattice of
-the same torus.  At `j = n` it is `chainNormalisation` (`chainNormalisationAt_self`). -/
-abbrev chainNormalisationAt (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
-    ℝ :=
-  gaussianNormalisation G.lieInput_of_compactSpace (P.chainScales n m) P.e
-    Scales.le_mT_torusChain P.R P.r j (Nat.succ_le_succ hj) U
-
-theorem chainNormalisationAt_self (n m : ℕ) :
-    P.chainNormalisationAt n m n le_rfl = P.chainNormalisation n m :=
-  rfl
-
 /-- **The Gaussian total** `B ↦ Σ_{j ≤ n} log Z^{(j)}(U_{n+1}(e^{iB}))` on the torus `𝕋_m` of the
 chain (Supplement `S-prop:gaussian-total`: `ℒ_k(B) = Σ_{j<k} log Z^{(j)}(U_k(e^{iB})) + const`
 for `k = n + 1`; the constant does not change the polarisation, `polarisationSymbol_add_const`).
@@ -107,29 +92,15 @@ Its last term is `F_m = chainFunction` (`gaussianTotal_eq`). -/
 def gaussianTotal (n m : ℕ)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     ℝ :=
-  ∑ j : Fin (n + 1), Real.log (P.chainNormalisationAt n m j j.is_le (P.chainMinimiser n m B))
+  ∑ j : Fin (n + 1), Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B))
 
 /-- The Gaussian total is the sum of the earlier steps and `F_m = log Z^{(n)}(U_{n+1}(e^{iB}))`. -/
 theorem gaussianTotal_eq (n m : ℕ)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.gaussianTotal n m B =
-      ∑ j : Fin n, Real.log (P.chainNormalisationAt n m j j.is_lt.le (P.chainMinimiser n m B)) +
+      ∑ j : Fin n, Real.log (P.levelNormalisation n m j j.is_lt.le (P.chainMinimiser n m B)) +
         P.chainFunction n m B := by
   rw [gaussianTotal, Fin.sum_univ_castSucc]
-  rfl
-
-/-- **The functional of the level `j + 1`** on the torus `𝕋_m` of the chain for the step `n + 1`:
-`f_{j+1}(B') = log Z^{(j)}(U_{j+1}(e^{iB'}))` for the fields `B'` of `T^{(j+1)}`
-(`zeroCouplingFunction` on the same torus; Supplement `S-lem:level-lift`(iv) with
-`F = log Z^{(j)}`).  Its polarisation is the source's `Π_{j+1}` (implementation notes).  At
-`j = n` it is `F_m = chainFunction` (`levelFunction_last`). -/
-def levelFunction (n m : ℕ) (j : Fin (n + 1)) :
-    (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) →
-      ℝ :=
-  zeroCouplingFunction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.succ_le_succ j.is_le)
-
-theorem levelFunction_last (n m : ℕ) : P.levelFunction n m (Fin.last n) = P.chainFunction n m :=
   rfl
 
 /-- **The symbol `r_{j+1}` of the form of the level `j + 1`** (the proof of Supplement
@@ -155,7 +126,17 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 the family `𝐄^{(j+1)}_0` of the level, which is a family of regular terms by
 `S-lem:zero-order-family`; the input of the proof of Supplement `S-prop:gaussian-total`, "The
 symbols"): in the regime, on every torus of the chain which admits the step `n + 1`, the
-polarisation of the functional of every level `j + 1 ≤ n + 1` has `Π_{j+1}(dλ, B) = 0`. -/
+polarisation of the functional of every level `j + 1 ≤ n + 1` has `Π_{j+1}(dλ, B) = 0`.
+
+The Core's proof: the functional is invariant under the gauge transformations `g` of `T^{(j+1)}`
+near `id` acting on the data `e^{iB}`.  For `ĝ` a gauge transformation of the fine lattice equal
+to `g` on `T^{(j+1)}`, `U_{j+1}(V)^ĝ` is minimal for `V^g` (Core `lem:problem-covariance`), hence
+in the orbit of `U_{j+1}(V^g)` under `𝒢_𝐁` (`thm:minimiser`(ii)), and `Z^{(j)}` is gauge invariant
+(`gaussianNormalisation_gauge`, used with `u ∈ 𝒢_𝐁` in `levelFunction_comp_latticeSymm`); then
+Core `lem:ward`(ii), the centre of the simple `𝔤` being trivial, gives `Π(dλ, B) = 0`.  The
+missing piece is `lem:problem-covariance` for `ĝ`: only the covariance of the minimiser under the
+constant gauge transformations is in Lean (`DomainSeq.stepBackground_gauge_const`,
+`levelFunction_comp_adField`). -/
 theorem polarisation_levelFunction_bondGradient [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -165,35 +146,14 @@ theorem polarisation_levelFunction_bondGradient [ConnectedSpace G.carrier]
           polarisation (P.levelFunction n m j) (bondGradient _ l) B = 0 := by
   sorry
 
-/-- **The functionals of the levels are invariant under the translations** near `0` (Core
-`prop:polarisation`(ii) for the translations, at every level `j + 1 ≤ n + 1` of the chain for the
-step `n + 1`).  At the last level `j = n` this is `zeroCouplingFunction_comp_translateBond`; the
-other levels need either the same proof at the step `j + 1` on the torus of the step `n + 1`, or
-the re-indexing of the functionals between the chains (ledger row 430). -/
-theorem levelFunction_comp_translateBond :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ (j : Fin (n + 1)) (a : Site ((P.chainScales n m).cellNum (j + 1))),
-          P.levelFunction n m j ∘ permField _ (translateBond a) 1 =ᶠ[𝓝 0]
-            P.levelFunction n m j := by
-  sorry
-
-/-- **The functionals of the levels are of class `C²` at `0`**, in the regime, at every level
-`j + 1 ≤ n + 1` of the chain for the step `n + 1`.  At the last level `j = n` this is
-`contDiffAt_zeroCouplingFunction`; the other levels need the same proof at the step `j + 1` on the
-torus of the step `n + 1` (or the re-indexing of ledger row 430). -/
-theorem contDiffAt_levelFunction [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ j : Fin (n + 1), ContDiffAt ℝ 2 (P.levelFunction n m j) 0 := by
-  sorry
-
 /-- **The polarisations of the levels annihilate the gradients** (the proof of Supplement
 `S-prop:gaussian-total`, "The symbols", the first two relations `S-eq:level-symbols` for `Π_{j+1}`):
 in the regime, on every torus of the chain which admits the step `n + 1`, the symbol of the
 polarisation of the functional of every level `j + 1 ≤ n + 1` has
 `Π̂_{j+1}(θ) v(θ) = 0` and `v(θ)^* Π̂_{j+1}(θ) = 0`, `v(θ) = (e^{iθ_μ} - 1)_μ`: from the vanishing
-on the gradients, the translation invariance and the symmetry (`polarisationSymbol_annihilates`). -/
+on the gradients (`polarisation_levelFunction_bondGradient`), the translation invariance
+(`levelFunction_comp_translateBond`) and the symmetry of the second derivative
+(`contDiffAt_levelFunction`) (`polarisationSymbol_annihilates`). -/
 theorem polarisationSymbol_levelFunction_annihilates [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
