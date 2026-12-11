@@ -179,6 +179,7 @@ import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
 import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
+import CoreLean.WilsonLoop.Core.RDecomposition
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.ROperation
 import CoreLean.WilsonLoop.Core.RealNearTrivial

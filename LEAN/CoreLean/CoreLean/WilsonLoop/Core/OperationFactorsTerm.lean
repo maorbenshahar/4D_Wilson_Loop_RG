@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.OperationFactors
+import CoreLean.WilsonLoop.Core.StageGaugeGroups
 import CoreLean.WilsonLoop.Core.OuterVariables
 import CoreLean.WilsonLoop.Core.TermConstruction
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
@@ -37,6 +38,9 @@ terms `τ_{t,𝒳}` (`CoreTerm.rDecompositionTerm`).
   under the hypotheses `Label.IsBoxMeasurable`.
 * `CoreTerm.operationAverageFactor_mem_Icc`, `.operationTestFactor_mem_Icc`,
   `.operationGaugeFactor_nonneg`: `P_X, Π_X ∈ [0, 1]` and `Π^Θ_X ≥ 0` (`lem:r-decomposition`).
+* `CoreTerm.operationGaugeFactor_le`, `.bddAbove_range_rDecompositionWeight`,
+  `.integrable_integrand_rDecompositionTerm`: `Π^Θ_X` is bounded, hence so is the factor of
+  `τ_{t,𝒳}`, whose density is integrable if that of `τ_t` is.
 * `CoreTerm.operationGaugeFactor_eq_mul`,
   `.operationTestFactor_ne_zero_of_operationGaugeFactor_ne_zero`,
   `.operationTestFactor_ne_zero_of_integrand_rDecompositionTerm_ne_zero`:
@@ -136,15 +140,20 @@ theorem labelFunction_of_measurable
     (f := fun x ↦ f (t.data x) (t.outerVariables x))
     (hf.comp (t.measurable_data.prodMk t.measurable_outerVariables))]
 
+/-- **The function on the fields of a function with values in a set `S ∋ 0` has values in
+`S`.** -/
+theorem labelFunction_mem {S : Set ℝ} (hf : ∀ V A, f V A ∈ S) (h0 : (0 : ℝ) ∈ S) (x : t.Field) :
+    t.labelFunction f x ∈ S :=
+  measurableOrConst_mem (fun _ ↦ hf _ _) h0 x
+
 /-- The function on the fields of a function with values in `[0, 1]` has values in `[0, 1]`. -/
 theorem labelFunction_mem_Icc (hf : ∀ V A, f V A ∈ Set.Icc (0 : ℝ) 1) (x : t.Field) :
     t.labelFunction f x ∈ Set.Icc (0 : ℝ) 1 :=
-  measurableOrConst_mem (fun _ ↦ hf _ _) unitInterval.zero_mem x
+  t.labelFunction_mem hf unitInterval.zero_mem x
 
 /-- The function on the fields of a nonnegative function is nonnegative. -/
 theorem labelFunction_nonneg (hf : ∀ V A, 0 ≤ f V A) (x : t.Field) : 0 ≤ t.labelFunction f x :=
-  Set.mem_Ici.1 (measurableOrConst_mem (f := fun x ↦ f (t.data x) (t.outerVariables x))
-    (s := Set.Ici 0) (fun _ ↦ Set.mem_Ici.2 (hf _ _)) (Set.mem_Ici.2 le_rfl) x)
+  t.labelFunction_mem (S := Set.Ici 0) hf (Set.mem_Ici.2 le_rfl) x
 
 /-- **The function on the fields is invariant under a map `φ` of the fields which leaves `f` at the
 data and the outer variables invariant**, with no measurability hypothesis (the invariances of
@@ -307,6 +316,26 @@ theorem operationGaugeFactor_nonneg (x : t.Field) : 0 ≤ t.operationGaugeFactor
   t.operationFactor_nonneg P hL 𝔫 _ (fun _ _ _ _ _ ↦ mul_nonneg
     (Label.stageGaugeFixing_nonneg _ _ _) (Label.IsSmallOld.stageTestFactor_mem_Icc ..).1) x
 
+/-- **`Π^Θ_X ≤ ∏_{m<N} z_{h+m}^{-(L⁴-1)#𝖯_{h+m}}`**, on the fields of a term, for a small and old
+component `X` (`Label.IsSmallOld.operationGaugeProduct_le`). -/
+theorem operationGaugeFactor_le (hX : t.label.IsSmallOld P.toOperationParams X) (x : t.Field) :
+    t.operationGaugeFactor P hL 𝔫 X R s x ≤
+      ∏ m : Fin P.depth, t.label.stageGaugeFixingBound P.toOperationParams X 𝔫
+        (P.oldOrder n + m) (hX.isActive.oldOrder_add_lt m.2) := by
+  rw [operationGaugeFactor, t.operationFactor_of_isSmallOld P hL 𝔫 _ hX]
+  exact (t.labelFunction_mem (S := Set.Iic _) (fun V A ↦ hX.operationGaugeProduct_le hL 𝔫 R s V A)
+    (prod_nonneg fun _ _ ↦ Label.stageGaugeFixingBound_nonneg _ _) x)
+
+/-- **`Π^Θ_X` is bounded** on the fields of a term (`operationGaugeFactor_le`; it is `0` at the
+sets of cubes which are not small and old). -/
+theorem bddAbove_range_operationGaugeFactor :
+    BddAbove (Set.range (t.operationGaugeFactor P hL 𝔫 X R s)) := by
+  by_cases hX : t.label.IsSmallOld P.toOperationParams X
+  · exact ⟨_, Set.forall_mem_range.2 (t.operationGaugeFactor_le P hL 𝔫 hX)⟩
+  · refine ⟨0, Set.forall_mem_range.2 fun x ↦ ?_⟩
+    rw [operationGaugeFactor, t.operationFactor_of_not_isSmallOld P hL 𝔫 _ hX]
+    rfl
+
 /-- `1 - P_X ∈ [0, 1]`, on the fields of a term. -/
 theorem one_sub_operationAverageFactor_mem_Icc (x : t.Field) :
     1 - t.operationAverageFactor P hL 𝔫 X R s x ∈ Set.Icc (0 : ℝ) 1 :=
@@ -368,6 +397,30 @@ theorem rDecompositionWeight_nonneg (x : t.Field) : 0 ≤ t.rDecompositionWeight
   mul_nonneg (prod_nonneg fun _ _ ↦ t.operationGaugeFactor_nonneg P hL 𝔫 x)
     (prod_nonneg fun _ _ ↦ (t.one_sub_operationAverageFactor_mem_Icc P hL 𝔫 x).1)
 
+/-- **The factor of `τ_{t,𝒳}` is bounded**: `Π^Θ_X` is (`bddAbove_range_operationGaugeFactor`) and
+`1 - P_X ∈ [0, 1]`. -/
+theorem bddAbove_range_rDecompositionWeight :
+    BddAbove (Set.range (t.rDecompositionWeight P hL 𝔫 r s 𝒳)) := by
+  choose c hc using fun X ↦
+    t.bddAbove_range_operationGaugeFactor P hL 𝔫 (X := X) (R := r X) (s := s)
+  refine ⟨∏ X ∈ 𝒳, c X, Set.forall_mem_range.2 fun x ↦ ?_⟩
+  exact (mul_le_of_le_one_right (prod_nonneg fun _ _ ↦ t.operationGaugeFactor_nonneg P hL 𝔫 x)
+    (prod_le_one₀ (fun _ _ ↦ (t.one_sub_operationAverageFactor_mem_Icc P hL 𝔫 x).1)
+      fun _ _ ↦ (t.one_sub_operationAverageFactor_mem_Icc P hL 𝔫 x).2)).trans
+    (prod_le_prod₀ (fun _ _ ↦ t.operationGaugeFactor_nonneg P hL 𝔫 x)
+      fun X _ ↦ hc X (Set.mem_range_self x))
+
+/-- **A function integrable against `τ_t` stays integrable when multiplied by the factor of
+`τ_{t,𝒳}`.** -/
+theorem integrable_rDecompositionWeight_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Φ : t.Field → E} (hΦ : Integrable Φ t.measure) :
+    Integrable (fun x ↦ t.rDecompositionWeight P hL 𝔫 r s 𝒳 x • Φ x) t.measure := by
+  obtain ⟨c, hc⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s 𝒳
+  exact hΦ.bdd_smul c (t.measurable_rDecompositionWeight P hL 𝔫 r s 𝒳).aestronglyMeasurable
+    (.of_forall fun x ↦ by
+      rw [Real.norm_of_nonneg (t.rDecompositionWeight_nonneg P hL 𝔫 r s 𝒳 x)]
+      exact hc (Set.mem_range_self x))
+
 /-- **The term `τ_{t,𝒳}`** (Core, `def:r-operation`(ii)) for a set `𝒳` of small and old components
 of the label of `τ_t`: the term `τ_t` with its density multiplied by `Π^Θ_X` for every `X ∈ 𝒳` and
 by `1 - P_X` for every small and old component `X ∉ 𝒳` (`rDecompositionWeight`), its label, state,
@@ -412,6 +465,18 @@ theorem history_rDecompositionTerm : (t.rDecompositionTerm P hL 𝔫 r s 𝒳).h
 theorem formation_rDecompositionTerm :
     (t.rDecompositionTerm P hL 𝔫 r s 𝒳).formation = t.formation :=
   rfl
+
+/-- **The density of `τ_{t,𝒳}` is integrable if that of `τ_t` is**: its factor is bounded. -/
+theorem integrable_integrand_rDecompositionTerm (hF : Integrable t.integrand t.measure) :
+    Integrable (t.rDecompositionTerm P hL 𝔫 r s 𝒳).integrand
+      (t.rDecompositionTerm P hL 𝔫 r s 𝒳).measure := by
+  obtain ⟨c, hc⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s 𝒳
+  exact hF.mul_bdd (Complex.measurable_ofReal.comp
+      (t.measurable_rDecompositionWeight P hL 𝔫 r s 𝒳)).aestronglyMeasurable
+    (.of_forall fun x ↦ by
+      rw [Complex.norm_real,
+        Real.norm_of_nonneg (t.rDecompositionWeight_nonneg P hL 𝔫 r s 𝒳 x)]
+      exact hc (Set.mem_range_self x))
 
 /-- **`τ_{t,𝒳}` is `τ_t` multiplied by `∏_{X ∈ 𝒳} Π^Θ_X`, then by `∏_{X ∉ 𝒳} (1 - P_X)`.** -/
 theorem rDecompositionTerm_eq_mulIntegrand_mulIntegrand :
