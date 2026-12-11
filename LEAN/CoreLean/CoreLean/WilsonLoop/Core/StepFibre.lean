@@ -19,12 +19,6 @@ The objects of the setting read `V^{out}_n` off `𝖻(Ω_{n+1})` only (the congr
 `GField.extensions`), and the average of the reference field of the fibre is `W` on `𝖼(Ω_{n+1})`
 (`thm:fluctuation-coordinates`(i) at `A = 0`).
 
-## Main definitions
-
-* `HistoryTests.StepIdentitySetting.fibreStep`: the step of `prop:boundary-change` at a choice
-  and the reference field of the fibre of `(W, V^{out}_n)`, the step at which the terms of a region
-  are formed (`StepIdentitySetting.regionChangeTerm`).
-
 ## Main statements
 
 * `Label.cast_mem_extensions_fine_stepCoordinateSets`: fields which agree off `𝖻(Ω_{n+1})` agree
@@ -233,15 +227,6 @@ namespace StepIdentitySetting
 variable {H} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
   (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
-
-/-- **The step of the fibre of `(W, V^{out}_n)`** (Core, the proof of `lem:step-term`, "The change
-of variables"): the step of `prop:boundary-change` at a choice `σ` and the reference field of the
-fibre (`fibreField`), the field `eq:step-field` at `A = 0`.  The terms of a region are formed at
-this step (`regionChangeTerm`, at the choice `Label.StepChoice.ofCascade Ω 𝖱 Λ`). -/
-abbrev fibreStep (σ : ℓ.StepChoice hk)
-    (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier)
-    (Vout : ℓ.stepOutBonds σ.region → G.carrier) : H.BoundaryChangeStep K.eM₁ K.R₂ :=
-  T.toBoundaryChangeStep σ (T.fibreField σ.region w (T.outField σ.region Vout))
 
 variable (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBonds σ.region → G.carrier}
   {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}

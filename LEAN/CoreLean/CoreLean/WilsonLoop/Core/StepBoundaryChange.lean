@@ -26,6 +26,9 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   step of `prop:boundary-change` at a choice and a field `V_n`.
 * `HistoryTests.StepIdentitySetting.fibreField`: the field `eq:step-field` at `A = 0`, the
   reference field of the fibre of `(V^{out}_n, W)`.
+* `HistoryTests.StepIdentitySetting.fibreStep`: the step of `prop:boundary-change` at a choice and
+  the reference field of the fibre of `(W, V^{out}_n)`, the step at which the terms of a region are
+  formed (`StepIdentitySetting.regionChangeTerm`).
 * `HistoryTests.StepIdentitySetting.fluctFactor`: the factor `stepFluctFactor` (`StepIdentity.lean`)
   in the setting: the function `F` of `eq:boundary-change-identity`.
 
@@ -572,6 +575,15 @@ theorem boundaryChangeParams {B : BoundaryChangeConstants} (hN : H.BoundaryChang
     H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈ :=
   { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with Λ_subset := hΛ }
 
+/-- **The step of the fibre of `(W, V^{out}_n)`** (Core, the proof of `lem:step-term`, "The change
+of variables"): the step of `prop:boundary-change` at a choice `σ` and the reference field of the
+fibre (`fibreField`), the field `eq:step-field` at `A = 0`.  The terms of a region are formed at
+this step (`regionChangeTerm`, at the choice `Label.StepChoice.ofCascade Ω 𝖱 Λ`). -/
+abbrev fibreStep (σ : ℓ.StepChoice hk)
+    (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier)
+    (Vout : ℓ.stepOutBonds σ.region → G.carrier) : H.BoundaryChangeStep K.eM₁ K.R₂ :=
+  T.toBoundaryChangeStep σ (T.fibreField σ.region w (T.outField σ.region Vout))
+
 /-- **The hypotheses of `prop:boundary-change` at the step of a term** (Core, `lem:step-term`,
 "The change of variables": "Proposition `prop:boundary-change`, whose hypotheses on the parameters
 are among ours, applies"): at a choice `σ`, a field `V^{out}_n` and a field `W ∈ 𝒲`, the
@@ -586,7 +598,7 @@ theorem hyp_toBoundaryChangeStep {B : BoundaryChangeConstants} (σ : ℓ.StepCho
     (hw : w ∈ T.regularSet σ.region Vout)
     (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region)
       (T.fibreField σ.region w (T.outField σ.region Vout)) ≠ 0) :
-    (T.toBoundaryChangeStep σ (T.fibreField σ.region w (T.outField σ.region Vout))).Hyp B O :=
+    (T.fibreStep σ w Vout).Hyp B O :=
   { hs, T.oldTestsNewRegular_fibreField σ hw with
     plaquetteTestProduct_ne_zero := hP }
 
