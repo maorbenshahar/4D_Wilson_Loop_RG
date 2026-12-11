@@ -5,6 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.Data.ZMod.ValMinAbs
 import CoreLean.PolarisationWard
 import CoreLean.WilsonLoop.Core.LieForm
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
@@ -42,6 +43,9 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
   (Core `def:symbols`(i)).
 * `CoreLean.WilsonLoop.polarisationSymbol F ψ`: the symbol `Π̂_{μν}(ψ) = Σ_x Π_{μν}(x) ψ(x)` of
   the kernel at a character `ψ` (Supplement `S-sec:k-step-total`, `S-eq:symbol-plane-wave`).
+* `CoreLean.WilsonLoop.bondGradient M λ`, `CoreLean.WilsonLoop.gradientSymbol ψ`: the gradient
+  `(dλ)(μ, y) = λ(y + e_μ) - λ(y)` of a function on the sites, and its symbol `ψ(e_μ) - 1` at a
+  character, `e^{ip_μ} - 1` at the plane wave of `p` (`gradientSymbol_planeWave`).
 * `CoreLean.WilsonLoop.permField E σ ε`, `CoreLean.WilsonLoop.adField hG β w`,
   `CoreLean.WilsonLoop.translateBond a`: the weighted permutations `B ↦ ε · B ∘ σ⁻¹` of the fields
   (the isometries of the torus), the constant gauge transformations `B ↦ Ad_w ∘ B`, and the
@@ -72,6 +76,10 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
   for a simple group and `F` invariant under the constant gauge transformations,
   `Π(B₁, B₂) = Σ_{b, b'} ⟨B₁(b), B₂(b')⟩ Π(b, b')`, with values in any real normed space.
 * `planeWave_apply_eq_exp`: the plane wave of `q` is `x ↦ e^{ip·x}` with `p = momentum q`.
+* `polarisationSymbol_mulVec_gradientSymbol`, `star_gradientSymbol_vecMul_polarisationSymbol`,
+  `polarisationSymbol_annihilates`: the symbol of a polarisation which vanishes on the gradients
+  (Core `prop:polarisation`(iii)) annihilates the symbol of the gradient on both sides, the first
+  two relations of Supplement `S-eq:level-symbols`.
 * `polarisationMoment_eq_m2`, `polarisationBeta_eq_m2`: the moments are upstream's
   `Polarisation.m2` of the lifted kernel, so that upstream's moment algebra
   (`Polarisation.polarisation_moments`, `Polarisation.second_moments_approx`) applies to them.
@@ -514,6 +522,14 @@ theorem momentum_eq_zero_iff {q : Fin d → ZMod n} : momentum q = 0 ↔ q = 0 :
   simp only [funext_iff, momentum, Pi.zero_apply, div_eq_zero_iff, mul_eq_zero, hn, or_false,
     Real.pi_ne_zero, OfNat.ofNat_ne_zero, false_or, Int.cast_eq_zero, ZMod.valMinAbs_eq_zero]
 
+/-- `|p|² > 0` at the momentum `p` of a label `q ≠ 0`. -/
+theorem sum_momentum_sq_pos {q : Fin d → ZMod n} (hq : q ≠ 0) : 0 < ∑ i, momentum q i ^ 2 := by
+  obtain ⟨i, hi⟩ : ∃ i, momentum q i ≠ 0 := by
+    by_contra! h
+    exact hq (momentum_eq_zero_iff.1 (funext h))
+  exact lt_of_lt_of_le (by positivity) (Finset.single_le_sum (fun j _ ↦ sq_nonneg (momentum q j))
+    (Finset.mem_univ i))
+
 /-- **The plane wave is `x ↦ e^{ip·x}`** with the momentum `p` of the label (`momentum`) and the
 representatives `x̃ = ZMod.valMinAbs x` of the sites. -/
 theorem planeWave_apply_eq_exp (q x : Fin d → ZMod n) :
@@ -565,6 +581,147 @@ theorem polarisationSymbol_add {F G : (Fin d × (Fin d → ZMod n) → E) → �
   ext μ ν
   simp only [polarisationSymbol_apply, Matrix.add_apply, polarisationKernel,
     polarisationCoeff_add hF hG, Complex.ofReal_add, add_mul, Finset.sum_add_distrib]
+
+/-! #### The gradients -/
+
+section Gradient
+
+variable (M : Type*) [AddCommGroup M] [Module ℝ M]
+
+omit [NeZero n] in
+/-- **The gradient** `(dλ)(μ, y) = λ(y + e_μ) - λ(y)` of a function `λ` on the sites of the torus
+`(ℤ/n)^d`, a field on the positive bonds (Supplement `S-lem:level-lift`(iii):
+`(dλ)(c) = λ(c_+) - λ(c_-)`; the gradients of Core `prop:polarisation`(iii)). -/
+def bondGradient : ((Fin d → ZMod n) → M) →ₗ[ℝ] Fin d × (Fin d → ZMod n) → M where
+  toFun l b := l (b.2 + Pi.single b.1 1) - l b.2
+  map_add' l l' := by ext b; simp only [Pi.add_apply]; abel
+  map_smul' c l := by ext b; simp [smul_sub]
+
+variable {M}
+
+omit [NeZero n] in
+theorem bondGradient_apply (l : (Fin d → ZMod n) → M) (b : Fin d × (Fin d → ZMod n)) :
+    bondGradient M l b = l (b.2 + Pi.single b.1 1) - l b.2 :=
+  rfl
+
+omit [NeZero n] in
+/-- The gradient of `X` at the site `z` is the sum over the directions `μ` of `X` on the bond
+`(μ, z - e_μ)` entering `z` minus `X` on the bond `(μ, z)` leaving it. -/
+theorem bondGradient_single (z : Fin d → ZMod n) (X : M) :
+    bondGradient M (Pi.single z X) =
+      ∑ μ, (Pi.single (μ, z - Pi.single μ 1) X - Pi.single (μ, z) X) := by
+  ext ⟨ν, y⟩
+  simp only [bondGradient_apply, Finset.sum_apply, Pi.sub_apply, Finset.sum_sub_distrib,
+    Pi.single_apply, Prod.mk.injEq, ite_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+    eq_sub_iff_add_eq]
+
+end Gradient
+
+/-- **The symbol of the gradient** at a character `ψ` of the torus: `v_μ(ψ) = ψ(e_μ) - 1`, so that
+the gradient of `λ = ψ` is `v_μ(ψ) ψ` on the bonds `(μ, ·)`.  At the plane wave of a momentum `p`
+it is `e^{ip_μ} - 1` (`gradientSymbol_planeWave`). -/
+def gradientSymbol (ψ : AddChar (Fin d → ZMod n) ℂ) (μ : Fin d) : ℂ :=
+  ψ (Pi.single μ 1) - 1
+
+/-- The plane wave of `q` takes the value `e^{ip_μ}` at `e_μ`. -/
+theorem planeWave_single (q : Fin d → ZMod n) (μ : Fin d) :
+    planeWave q (Pi.single μ 1) = Complex.exp (Complex.I * momentum q μ) := by
+  rw [planeWave_apply, dotProduct_single, mul_one, ← ZMod.coe_valMinAbs (q μ),
+    ZMod.stdAddChar_coe, momentum]
+  congr 1
+  push_cast
+  ring
+
+theorem gradientSymbol_planeWave (q : Fin d → ZMod n) (μ : Fin d) :
+    gradientSymbol (planeWave q) μ = Complex.exp (Complex.I * momentum q μ) - 1 := by
+  rw [gradientSymbol, planeWave_single]
+
+/-- **The vanishing on the gradients, read on the kernel** (Core `prop:polarisation`(iii)): if
+`Π(B, dλ) = 0` for all `B` and `λ`, then `Σ_ν (Π_{μν}(z - e_ν) - Π_{μν}(z)) = 0` at every site. -/
+theorem sum_polarisationKernel_sub_single {F : (Fin d × (Fin d → ZMod n) → E) → W}
+    (hF : ∀ B l, polarisation F B (bondGradient E l) = 0) (μ : Fin d) (z : Fin d → ZMod n) :
+    ∑ ν, (polarisationKernel F μ ν (z - Pi.single ν 1) - polarisationKernel F μ ν z) = 0 := by
+  simp only [polarisationKernel, polarisationCoeff, ← smul_sub, ← Finset.smul_sum,
+    ← Finset.sum_sub_distrib]
+  rw [Finset.sum_comm]
+  simp only [← map_sub, ← map_sum]
+  simp only [← bondGradient_single, hF, Finset.sum_const_zero, smul_zero]
+
+/-- **The vanishing on the gradients in the first argument, read on the kernel** (Core
+`prop:polarisation`(ii),(iii)): if `F` is invariant under the translations near `0` and
+`Π(dλ, B) = 0` for all `λ` and `B`, then `Σ_μ (Π_{μν}(x + e_μ) - Π_{μν}(x)) = 0` at every site. -/
+theorem sum_polarisationKernel_add_single {F : (Fin d × (Fin d → ZMod n) → E) → W}
+    (hT : ∀ a, F ∘ permField E (translateBond a) 1 =ᶠ[𝓝 0] F)
+    (hF : ∀ l B, polarisation F (bondGradient E l) B = 0) (ν : Fin d) (x : Fin d → ZMod n) :
+    ∑ μ, (polarisationKernel F μ ν (x + Pi.single μ 1) - polarisationKernel F μ ν x) = 0 := by
+  have h (μ : Fin d) : polarisationKernel F μ ν (x + Pi.single μ 1) =
+      polarisationCoeff F (μ, 0 - Pi.single μ 1) (ν, x) := by
+    rw [← polarisationCoeff_translate hT μ ν (0 - Pi.single μ 1)]
+    congr 2
+    abel
+  have h₀ (μ : Fin d) : polarisationKernel F μ ν x = polarisationCoeff F (μ, 0) (ν, x) := rfl
+  simp only [h, h₀, polarisationCoeff, ← smul_sub, ← Finset.smul_sum, ← Finset.sum_sub_distrib]
+  rw [Finset.sum_comm]
+  simp only [← sub_apply, ← map_sub, ← sum_apply,
+    ← map_sum, ← bondGradient_single, hF, Finset.sum_const_zero, smul_zero]
+
+open Matrix in
+/-- **The symbol of a polarisation which vanishes on the gradients annihilates the symbol of the
+gradient** (Supplement, proof of `S-prop:gaussian-total`, "The symbols", the first relation
+`S-eq:level-symbols`): if `Π(B, dλ) = 0` for all `B` and `λ`, then `Π̂(ψ) v(ψ) = 0` at every
+character `ψ`. -/
+theorem polarisationSymbol_mulVec_gradientSymbol {F : (Fin d × (Fin d → ZMod n) → E) → ℝ}
+    (hF : ∀ B l, polarisation F B (bondGradient E l) = 0) (ψ : AddChar (Fin d → ZMod n) ℂ) :
+    polarisationSymbol F ψ *ᵥ gradientSymbol ψ = 0 := by
+  ext μ
+  have key (ν : Fin d) : ∑ x, ((polarisationKernel F μ ν x : ℝ) : ℂ) * ψ x * gradientSymbol ψ ν =
+      ∑ z, (((polarisationKernel F μ ν (z - Pi.single ν 1) - polarisationKernel F μ ν z : ℝ) :
+        ℂ) * ψ z) := by
+    simp only [gradientSymbol, mul_sub, mul_one, mul_assoc, ← AddChar.map_add_eq_mul,
+      Finset.sum_sub_distrib, Complex.ofReal_sub, sub_mul]
+    congr 1
+    exact Fintype.sum_equiv (Equiv.addRight (Pi.single ν 1)) _ _ fun x ↦ by simp
+  simp only [mulVec, dotProduct, polarisationSymbol_apply, Finset.sum_mul, key, Pi.zero_apply]
+  rw [Finset.sum_comm]
+  simp only [← Finset.sum_mul, ← Complex.ofReal_sum, sum_polarisationKernel_sub_single hF,
+    Complex.ofReal_zero, zero_mul, Finset.sum_const_zero]
+
+open Matrix in
+/-- **The symbol of the gradient annihilates the symbol of a polarisation on the left** (Supplement,
+proof of `S-prop:gaussian-total`, "The symbols", the second relation `S-eq:level-symbols`): if `F`
+is invariant under the translations near `0` and `Π(dλ, B) = 0` for all `λ` and `B`, then
+`v(ψ)^* Π̂(ψ) = 0` at every character `ψ`. -/
+theorem star_gradientSymbol_vecMul_polarisationSymbol {F : (Fin d × (Fin d → ZMod n) → E) → ℝ}
+    (hT : ∀ a, F ∘ permField E (translateBond a) 1 =ᶠ[𝓝 0] F)
+    (hF : ∀ l B, polarisation F (bondGradient E l) B = 0) (ψ : AddChar (Fin d → ZMod n) ℂ) :
+    star (gradientSymbol ψ) ᵥ* polarisationSymbol F ψ = 0 := by
+  ext ν
+  have key (μ : Fin d) : star (gradientSymbol ψ) μ * ∑ x, ((polarisationKernel F μ ν x : ℝ) : ℂ) *
+      ψ x = ∑ z, (((polarisationKernel F μ ν (z + Pi.single μ 1) - polarisationKernel F μ ν z :
+        ℝ) : ℂ) * ψ z) := by
+    simp only [gradientSymbol, Pi.star_apply, star_sub, star_one, RCLike.star_def,
+      ← AddChar.map_neg_eq_conj, sub_mul, one_mul, Finset.mul_sum, Complex.ofReal_sub,
+      Finset.sum_sub_distrib]
+    congr 1
+    refine Fintype.sum_equiv (Equiv.addRight (-Pi.single μ 1)) _ _ fun x ↦ ?_
+    simp only [Equiv.coe_addRight, neg_add_cancel_right, AddChar.map_add_eq_mul]
+    ring
+  simp only [vecMul, dotProduct, polarisationSymbol_apply, Pi.zero_apply, key]
+  rw [Finset.sum_comm]
+  simp only [← Finset.sum_mul, ← Complex.ofReal_sum, sum_polarisationKernel_add_single hT hF,
+    Complex.ofReal_zero, zero_mul, Finset.sum_const_zero]
+
+open Matrix in
+/-- **The symbol of a polarisation which vanishes on the gradients annihilates the symbol of the
+gradient on both sides** (the first two relations `S-eq:level-symbols`), for `F` of class `C²` at
+`0`, invariant under the translations near `0`, with `Π(dλ, B) = 0` (Core `prop:polarisation`(ii),
+(iii); the second argument by the symmetry `polarisation_comm`). -/
+theorem polarisationSymbol_annihilates {F : (Fin d × (Fin d → ZMod n) → E) → ℝ}
+    (hF₂ : ContDiffAt ℝ 2 F 0) (hT : ∀ a, F ∘ permField E (translateBond a) 1 =ᶠ[𝓝 0] F)
+    (hF : ∀ l B, polarisation F (bondGradient E l) B = 0) (ψ : AddChar (Fin d → ZMod n) ℂ) :
+    (polarisationSymbol F ψ).Annihilates (gradientSymbol ψ) :=
+  ⟨polarisationSymbol_mulVec_gradientSymbol (fun B l ↦ by rw [polarisation_comm hF₂, hF]) ψ,
+    star_gradientSymbol_vecMul_polarisationSymbol hT hF ψ⟩
 
 /-! #### Upstream's moment algebra -/
 
