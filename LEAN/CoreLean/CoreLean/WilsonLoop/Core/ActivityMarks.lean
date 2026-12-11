@@ -318,6 +318,16 @@ theorem exists_comapMarks (h : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ�
   let ⟨_, hC⟩ := (h.isData.comapMarks f).exists_norm_map_marked_le (m := m')
   ⟨_, h.comapMarks f hC⟩
 
+/-- **The setting of `lem:activity-term` for a continuous linear map of the product of the marked
+factors**: it holds for `L ∘ m` with the bound `‖L‖ X_sup` if it holds for `m` with `X_sup`. -/
+theorem compContinuousMultilinearMap
+    (h : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (L : E' →L[ℂ] E'') :
+    IsActivitySetting K D (L.compContinuousMultilinearMap m) ν 𝓛 κ E₀ εV t κ₁ δI M (‖L‖ * Xsup)
+      cA CA :=
+  { h with
+    norm_marked_le := fun l hl A hA ↦ (L.le_opNorm _).trans
+      (mul_le_mul_of_nonneg_left (h.norm_marked_le l hl A hA) (norm_nonneg L)) }
+
 end IsActivitySetting
 
 end CoreLean.WilsonLoop

@@ -37,6 +37,9 @@ term `𝖦` and the integral `f = ∫ 𝖦 dμ₀` at one point are `Conditionin
   `s` outside `Z'₀` only.
 * The API of the activity: `activity_congr`, `activity_eq_zero`, `activity_induction`,
   `norm_activity_le`, stated on the pairs `(Z, Z₀)`.
+* `activity_comp_comm`: `𝖧(Z)` commutes with continuous linear maps, `𝖧[L ∘ f](Z) = L 𝖧[f](Z)`,
+  for functions `f(Z₀; ·)` analytic on the boxes of the parameters; `paramIntegral_comp_comm`,
+  `FluctuationData.paramTerm_compContinuousMultilinearMap` for `f(Z₀; s)`.
 
 ## Implementation notes
 
@@ -96,6 +99,19 @@ theorem paramIntegral_def (K : FluctuationGeometry T ι 𝔊 Q) (c : FibrePairin
         fun A ↦ Φ (extendByZero ℝ F (↑) A) :=
   rfl
 
+/-- **`f(Z₀; s)` commutes with continuous linear maps of the integrand**
+(`def:fluctuation-activities`(iv); used in `lem:fluctuation-identity`(iii)):
+`f[L ∘ Φ](Z₀; s) = L f[Φ](Z₀; s)` where the integrals of `f[Φ](Z₀; s)` converge. -/
+theorem paramIntegral_comp_comm [CompleteSpace E'] {E'' : Type*} [NormedAddCommGroup E'']
+    [NormedSpace ℂ E''] [CompleteSpace E''] (L : E' →L[ℂ] E'') {K : FluctuationGeometry T ι 𝔊 Q}
+    {c : FibrePairing F W} {O : Finset Q → (Q' → ℂ) → ConditioningOperators T W}
+    {a : (T → F) × (T → F)} {Z₀ : Finset Q} {Φ : (T → F) → E'} {s : Q' → ℂ}
+    (h : (O Z₀ s).IsCondIntegrable c (K.bondsIn Z₀)
+      (Prod.map (K.bondsIn Z₀).restrict (K.bondsIn Z₀).restrict a)
+      fun A ↦ Φ (extendByZero ℝ F (↑) A)) :
+    paramIntegral K c O a Z₀ (fun A ↦ L (Φ A)) s = L (paramIntegral K c O a Z₀ Φ s) :=
+  (O Z₀ s).condIntegral_comp_comm L h
+
 namespace FluctuationData
 
 variable {P : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)]
@@ -114,6 +130,21 @@ def paramTerm (l : P) (a : (T → F) × (T → F)) (Z₀ : Finset Q) (s : Q' →
 theorem paramTerm_def (l : P) (a : (T → F) × (T → F)) (Z₀ : Finset Q) (s : Q' → ℂ) :
     D.paramTerm K m c O l a Z₀ s = paramIntegral K c (O l) a Z₀ (D.resummedTerm K m l Z₀) s :=
   rfl
+
+/-- **`f(Z₀; s)` commutes with continuous linear maps of the product of the marked factors**
+(`def:fluctuation-activities`(iv), `eq:mayer-resummed`; used in `lem:fluctuation-identity`(iii)):
+`f(Z₀; s)` with `L ∘ m` is `L` of `f(Z₀; s)` with `m`, where the integrals of the latter
+converge. -/
+theorem paramTerm_compContinuousMultilinearMap [CompleteSpace E'] {E'' : Type*}
+    [NormedAddCommGroup E''] [NormedSpace ℂ E''] [CompleteSpace E''] (L : E' →L[ℂ] E'') {l : P}
+    {a : (T → F) × (T → F)} {Z₀ : Finset Q} {s : Q' → ℂ}
+    (h : (O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀)
+      (Prod.map (K.bondsIn Z₀).restrict (K.bondsIn Z₀).restrict a)
+      fun A ↦ D.resummedTerm K m l Z₀ (extendByZero ℝ F (↑) A)) :
+    D.paramTerm K (L.compContinuousMultilinearMap m) c O l a Z₀ s =
+      L (D.paramTerm K m c O l a Z₀ s) := by
+  rw [paramTerm_def, paramTerm_def, ← paramIntegral_comp_comm L h,
+    funext (D.resummedTerm_compContinuousMultilinearMap K m L l Z₀)]
 
 end FluctuationData
 
@@ -278,6 +309,31 @@ theorem activity_induction (p : E' → Prop) (hadd : ∀ a b, p a → p b → p 
 theorem norm_activity_le :
     ‖activity g G f Z‖ ≤ ∑ Z₀ ∈ activityPairs g G Z, ‖activityTerm g G f Z Z₀‖ :=
   norm_sum_le _ _
+
+section ContinuousLinearMap
+
+variable [CompleteSpace E'] {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℂ E'']
+  [CompleteSpace E''] {Z₀ : Finset g.Idx}
+
+/-- **`𝖧(Z, Z₀)` commutes with continuous linear maps** (`def:fluctuation-activities`(v); used in
+`lem:fluctuation-identity`(iii)): `𝖧[L ∘ f](Z, Z₀) = L 𝖧[f](Z, Z₀)` for `f(Z₀; ·)` analytic on the
+box of the parameters of `Z \ Z'₀`. -/
+theorem activityTerm_comp_comm (L : E' →L[ℂ] E'')
+    (hf : AnalyticOnNhd ℂ (f Z₀) (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0)) :
+    activityTerm g G (fun Z₀ s ↦ L (f Z₀ s)) Z Z₀ = L (activityTerm g G f Z Z₀) :=
+  (ParamExp.map_coeff L hf).symm
+
+/-- **`𝖧(Z)` commutes with continuous linear maps** (`def:fluctuation-activities`(v); used in
+`lem:fluctuation-identity`(iii)): `𝖧[L ∘ f](Z) = L 𝖧[f](Z)` for functions `f(Z₀; ·)` analytic on the
+boxes of the parameters of the pairs `(Z, Z₀)`. -/
+theorem activity_comp_comm (L : E' →L[ℂ] E'')
+    (hf : ∀ Z₀, IsActivityPair g G Z Z₀ →
+      AnalyticOnNhd ℂ (f Z₀) (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0)) :
+    activity g G (fun Z₀ s ↦ L (f Z₀ s)) Z = L (activity g G f Z) := by
+  rw [activity_def, activity_def, map_sum]
+  exact Finset.sum_congr rfl fun Z₀ hZ₀ ↦ activityTerm_comp_comm L (hf Z₀ (mem_activityPairs.1 hZ₀))
+
+end ContinuousLinearMap
 
 end Activity
 

@@ -387,6 +387,36 @@ theorem condIntegral_finsetSum {α : Type*} {a : (S₀ → F) × (S₀ → F)} (
   simp_rw [condIntegral_def, condTerm_finsetSum t fun i hi ↦ (h i hi).1 _]
   exact integral_finsetSum t fun i hi ↦ (h i hi).2
 
+section ContinuousLinearMap
+
+variable [CompleteSpace E'] {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℂ E'']
+  [CompleteSpace E''] {a : (S₀ → F) × (S₀ → F)} {Φ : (S₀ → F) → E'}
+
+/-- **`𝖦` commutes with continuous linear maps** (`eq:conditioned-term`; used in
+`lem:fluctuation-identity`(iii)): `𝖦[L ∘ Φ] = L 𝖦[Φ]`, for an integrand integrable against the
+tilted density. -/
+theorem condTerm_comp_comm (L : E' →L[ℂ] E'') {X : T → F}
+    (hΦ : ComplexGaussianIntegrable volume (O.condForm c S₀) fun A ↦
+      Complex.exp (-(O.source c S₀ X + (O.condForm c S₀).complexDualMap a) A) • Φ A) :
+    O.condTerm c S₀ a (fun A ↦ L (Φ A)) X = L (O.condTerm c S₀ a Φ X) :=
+  L.complexGaussianTiltedIntegral_comp_comm hΦ
+
+/-- **`f` commutes with continuous linear maps** (`def:fluctuation-activities`(iv); used in
+`lem:fluctuation-identity`(iii)): `f[L ∘ Φ] = L f[Φ]` where the integrals of `f[Φ]` converge. -/
+theorem condIntegral_comp_comm (L : E' →L[ℂ] E'') (h : O.IsCondIntegrable c S₀ a Φ) :
+    O.condIntegral c S₀ a (fun A ↦ L (Φ A)) = L (O.condIntegral c S₀ a Φ) := by
+  simp_rw [condIntegral_def, condTerm_comp_comm L (h.1 _)]
+  exact L.integral_comp_comm h.2
+
+/-- The integrals of `f` (`def:fluctuation-activities`(iv), `lem:activity-term`) for a continuous
+linear map of the integrand converge if those of `f` for the integrand do. -/
+theorem IsCondIntegrable.continuousLinearMap_comp (L : E' →L[ℂ] E'')
+    (h : O.IsCondIntegrable c S₀ a Φ) : O.IsCondIntegrable c S₀ a fun A ↦ L (Φ A) :=
+  ⟨fun X ↦ (L.complexGaussianIntegrable_comp (h.1 X)).congr (.of_forall fun _ ↦ map_smul L _ _),
+    (L.integrable_comp h.2).congr (.of_forall fun _ ↦ (condTerm_comp_comm L (h.1 _)).symm)⟩
+
+end ContinuousLinearMap
+
 variable (O c S₀)
 
 /-- **The real part of the mean is a translation**, for `f` (`condTerm_mean`). -/

@@ -212,6 +212,15 @@ theorem resummedTerm_eq_pairSum (l : P) (Z₀ : Finset Q) :
     D.resummedTerm K m l Z₀ = K.pairSum (D.pairTerm K m l) Z₀ :=
   funext fun A ↦ (FluctuationGeometry.pairSum_apply _ _ A).symm
 
+/-- **`𝖥(Z₀; A)` commutes with continuous linear maps of the product of the marked factors**
+(`eq:mayer-resummed`; used in `lem:fluctuation-identity`(iii)): `𝖥` with `L ∘ m` is `L` of `𝖥` with
+`m`. -/
+theorem resummedTerm_compContinuousMultilinearMap {E'' : Type*} [NormedAddCommGroup E'']
+    [NormedSpace ℂ E''] (L : E' →L[ℂ] E'') (l : P) (Z₀ : Finset Q) (A : T → F) :
+    D.resummedTerm K (L.compContinuousMultilinearMap m) l Z₀ A = L (D.resummedTerm K m l Z₀ A) := by
+  simp only [resummedTerm, FluctuationGeometry.pairSum_def, map_sum, pairTerm_def, map_smul,
+    ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply]
+
 /-- **`𝖥(Z₀) = 0` unless `D^# ⊆ Z₀`**: every set `Z₀(𝐃, P)` contains `D^#`. -/
 theorem resummedTerm_eq_zero_of_not_subset (l : P) {Z₀ : Finset Q}
     (hZ₀ : ¬K.markedUnion univ ⊆ Z₀) (A : T → F) : D.resummedTerm K m l Z₀ A = 0 :=
