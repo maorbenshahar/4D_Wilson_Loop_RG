@@ -72,7 +72,7 @@ theorem dependsOnBonds_bondsUpTo_iff :
 theorem apply_eq_of_eqOn_bondsUpTo {V V' : Data G S}
     (h : Set.EqOn V.toBond V'.toBond (S.bondsUpTo n W)) {i : ℕ} {hi : i ≤ S.k} (hin : i ≤ n)
     {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ S.bondsWithin i hi W) : V i b.1 b.2 = V' i b.1 b.2 :=
-  h (x := ⟨i, b⟩) (Scales.mem_bondsUpTo.2 ⟨hi, hin, Scales.mem_bondsWithin.1 hb⟩)
+  h (Scales.mk_mem_bondsUpTo hin hb)
 
 end EqOnBondsUpTo
 

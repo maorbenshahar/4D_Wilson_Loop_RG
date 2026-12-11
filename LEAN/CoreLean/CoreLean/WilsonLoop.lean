@@ -388,6 +388,7 @@ import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCoun
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
+import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties

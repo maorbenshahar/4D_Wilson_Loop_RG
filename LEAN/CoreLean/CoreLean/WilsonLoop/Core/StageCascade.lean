@@ -140,6 +140,13 @@ def IsStageRegular (m : ℕ) (W : Data G C.toScales) : Prop :=
   IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
     (hX.stageLocalData hL 𝔫 m W) 𝔫.cubeTest.a₁v
 
+/-- The data of `U^{(m)}_{n,X}` are `V^{(m)}` pieced with `M^i(Q^{s*}_n V_n)` along the layers of
+the `m`-th sequence. -/
+theorem stageLocalData_eq_piecewise (m : ℕ) (W : Data G C.toScales) :
+    hX.stageLocalData hL 𝔫 m W = Data.piecewise (fun i hi ↦ (hX.stageSeq hL m).layerBonds i hi) W
+      (cubeData C 𝔫.cubeTest.hr n ℓ.ord_le (W n)) :=
+  rfl
+
 theorem stageLocalData_of_mem {m i : ℕ} (hi : i ≤ C.k) {W : Data G C.toScales} {μ : Fin 4}
     {y : Site (C.cellNum i)} (h : (μ, y) ∈ (hX.stageSeq hL m).layerBonds i hi) :
     hX.stageLocalData hL 𝔫 m W i μ y = W i μ y :=

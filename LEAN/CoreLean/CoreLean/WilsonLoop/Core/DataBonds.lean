@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.VariationalCovariance
+import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
@@ -37,8 +38,9 @@ Core are of this kind: the measure of the box of a component reads the field in 
   precomposition with a map of data (`Data.DependsOnBonds.comp_data`,
   `Data.DependsOnBonds.comp_gauge`); the general facts are those of Mathlib's `DependsOn`
   (`ForMathlib/Logic/Function/DependsOn.lean`), carried over by the bridge.
-* `Data.piecewise_eqOn_bondSet`, `Data.piecewise_eqOn_compl_bondSet`, `Data.eqOn_piecewise`,
-  `Data.dependsOnBonds_piecewise`, `Data.DependsOnBonds.apply_piecewise`: data pieced together
+* `Data.toBond_piecewise`, `Data.piecewise_eqOn_bondSet`, `Data.piecewise_eqOn_compl_bondSet`,
+  `Data.eqOn_piecewise`, `Data.dependsOnBonds_piecewise`, `Data.DependsOnBonds.apply_piecewise`:
+  data pieced together
   (`Data.piecewise`) are the first data on the pieced bonds and the second elsewhere.
 * `Data.gauge_apply_eq_self`, `Data.eqOn_gauge_of_forall`, `Data.eqOn_gauge_bondsUpTo`: a gauge
   transformation fixes the data on the bonds at both of whose end-centres it is `1`;
@@ -105,6 +107,11 @@ theorem mem_bondsUpTo {b : S.Bond} :
       (S.cells b.1 hi).centre (b.2.2 + unit _ b.2.1) ∈ W :=
   exists_congr fun _ ↦ and_congr_right' <|
     mem_bondsIn.trans (and_congr CubeGrid.mem_pointsIn CubeGrid.mem_pointsIn)
+
+/-- A bond of `T^{(i)}`, `i ≤ n`, within `W` (`Scales.bondsWithin`) lies in `bondsUpTo n W`. -/
+theorem mk_mem_bondsUpTo {i : ℕ} {hi : i ≤ S.k} (hin : i ≤ n) {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.bondsWithin i hi W) : (⟨i, b⟩ : S.Bond) ∈ S.bondsUpTo n W :=
+  mem_bondsUpTo.2 ⟨hi, hin, mem_bondsWithin.1 hb⟩
 
 @[simp]
 theorem mem_bondsFrom {b : S.Bond} : b ∈ S.bondsFrom n ↔ n ≤ b.1 := Iff.rfl
@@ -265,31 +272,40 @@ theorem DependsOnBonds.comp_data (hF : DependsOnBonds F B) {T : Data G S → Dat
 
 variable {Bs : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
 
+/-- **Pieced data, as a function on the bonds, are the two functions pieced along the pieced
+bonds.** -/
+theorem toBond_piecewise [∀ b, Decidable (b ∈ S.bondSet Bs)] (W W' : Data G S) :
+    (piecewise Bs W W').toBond = (S.bondSet Bs).piecewise W.toBond W'.toBond := by
+  ext b : 1
+  by_cases hb : b ∈ S.bondSet Bs
+  · rw [Set.piecewise_eq_of_mem _ _ _ hb]
+    exact piecewise_apply_of_mem hb.1 hb.2
+  · rw [Set.piecewise_eq_of_notMem _ _ _ hb]
+    by_cases hi : b.1 ≤ S.k
+    · exact piecewise_apply_of_notMem hi fun h ↦ hb ⟨hi, h⟩
+    · simp only [toBond_apply, piecewise_apply_of_not_le W W' hi]
+
 /-- **Pieced data are the first data on the pieced bonds.** -/
 theorem piecewise_eqOn_bondSet (W W' : Data G S) :
-    Set.EqOn (piecewise Bs W W').toBond W.toBond (S.bondSet Bs) :=
-  fun _ ⟨hi, hb⟩ ↦ piecewise_apply_of_mem hi hb
+    Set.EqOn (piecewise Bs W W').toBond W.toBond (S.bondSet Bs) := by
+  classical
+  exact toBond_piecewise W W' ▸ Set.piecewise_eqOn _ _ _
 
 /-- **Pieced data are the second data off the pieced bonds.** -/
 theorem piecewise_eqOn_compl_bondSet (W W' : Data G S) :
     Set.EqOn (piecewise Bs W W').toBond W'.toBond (S.bondSet Bs)ᶜ := by
-  intro b hb
-  by_cases hi : b.1 ≤ S.k
-  · exact piecewise_apply_of_notMem hi fun h ↦ hb ⟨hi, h⟩
-  · simp only [toBond_apply, piecewise_apply_of_not_le W W' hi]
+  classical
+  exact toBond_piecewise W W' ▸ Set.piecewise_eqOn_compl _ _ _
 
 /-- **Pieced data agree on a set of bonds where their pieces do**: the first pieces on its pieced
-bonds, the second ones on the others. -/
+bonds, the second ones on the others (`Set.EqOn.piecewise`). -/
 theorem eqOn_piecewise {B : Set S.Bond} {W₁ W₁' W₂ W₂' : Data G S}
     (h₁ : Set.EqOn W₁.toBond W₁'.toBond (B ∩ S.bondSet Bs))
     (h₂ : Set.EqOn W₂.toBond W₂'.toBond (B \ S.bondSet Bs)) :
     Set.EqOn (piecewise Bs W₁ W₂).toBond (piecewise Bs W₁' W₂').toBond B := by
-  intro b hb
-  by_cases hbs : b ∈ S.bondSet Bs
-  · rw [piecewise_eqOn_bondSet W₁ W₂ hbs, piecewise_eqOn_bondSet W₁' W₂' hbs]
-    exact h₁ ⟨hb, hbs⟩
-  · rw [piecewise_eqOn_compl_bondSet W₁ W₂ hbs, piecewise_eqOn_compl_bondSet W₁' W₂' hbs]
-    exact h₂ ⟨hb, hbs⟩
+  classical
+  rw [toBond_piecewise, toBond_piecewise]
+  exact h₁.piecewise h₂
 
 /-- **`W ↦ piecewise B W W'` reads the pieced bonds only.** -/
 theorem dependsOnBonds_piecewise (W' : Data G S) :
