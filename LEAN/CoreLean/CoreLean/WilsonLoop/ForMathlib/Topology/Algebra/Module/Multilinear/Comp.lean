@@ -12,6 +12,11 @@ continuous multilinear in the variables `⟨i, j⟩ : Σ i, β i`.  This is the 
 
 * `ContinuousMultilinearMap.compContinuousMultilinearMap`: the composition `g ∘ (f i)ᵢ`.
 
+## Main statements
+
+* `ContinuousLinearMap.id_compContinuousMultilinearMap`: `id ∘ f = f` for Mathlib's
+  `ContinuousLinearMap.compContinuousMultilinearMap`.
+
 ## Implementation notes
 
 The underlying multilinear map is Mathlib's `MultilinearMap.compMultilinearMap`; continuity
@@ -46,3 +51,17 @@ theorem compContinuousMultilinearMap_apply (g : ContinuousMultilinearMap R M₂ 
   rfl
 
 end ContinuousMultilinearMap
+
+namespace ContinuousLinearMap
+
+variable {R ι : Type*} [Semiring R] {M₁ : ι → Type*} {M₂ : Type*} [∀ i, AddCommMonoid (M₁ i)]
+  [∀ i, Module R (M₁ i)] [∀ i, TopologicalSpace (M₁ i)] [AddCommMonoid M₂] [Module R M₂]
+  [TopologicalSpace M₂]
+
+/-- The identity after a continuous multilinear map is the map. -/
+@[simp]
+theorem id_compContinuousMultilinearMap (f : ContinuousMultilinearMap R M₁ M₂) :
+    (ContinuousLinearMap.id R M₂).compContinuousMultilinearMap f = f :=
+  rfl
+
+end ContinuousLinearMap
