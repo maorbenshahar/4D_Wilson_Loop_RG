@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Core.ActivitySumFactors
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 import CoreLean.WilsonLoop.Core.ActivityTerm
 import CoreLean.WilsonLoop.Core.ActivityVanishing
+import CoreLean.WilsonLoop.Core.AliasMinimiser
 import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.AverageCovariance
 import CoreLean.WilsonLoop.Core.AverageDomain
@@ -428,6 +429,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Interleave
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.PartitionSplitting

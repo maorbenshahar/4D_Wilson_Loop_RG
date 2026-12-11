@@ -1,6 +1,6 @@
 import CoreLean.BlockLattice
-import CoreLean.MomentumPhi
 import CoreLean.MomentumTorus
+import CoreLean.WilsonLoop.Core.AliasMinimiser
 import CoreLean.WilsonLoop.Core.SymbolForm
 import CoreLean.WilsonLoop.Core.MinimalSequence
 
@@ -11,35 +11,24 @@ Supplement `S-sec:k-step-total` reads the polarisations of the functionals of th
 on the fields `V_j = a_j Q_j H_k B` of the levels which a plane wave `B = b e^{ip·y}` of `T^{(k)}`
 induces (`S-lem:level-lift`), and sums them over the levels (`S-lem:level-sums`).  The fine field
 `H_k B` carried by the plane wave is a sum over the aliases `p + l`, `l = 2πm`, of its momentum,
-with the amplitudes of the minimiser of the proof of `S-lem:alias-summability`(ii); its curvature
-has the coefficients `ĉ(l)` of `S-eq:minimiser-curvature`, which are summable against
-`|p + l|^α` (`S-eq:alias-summability`).  This file defines these objects in momentum space, from
-upstream's symbols (`MomentumSymbols.uk`, `vs`, `dsym`, `Del`, `phi`, `d1sym`, `shift`, `box`), and
-proves `S-lem:level-sums` from `S-eq:alias-summability` and the bounds of the curvatures of the
-levels.
+with the amplitudes `aliasMinimiser` of the minimiser of the proof of
+`S-lem:alias-summability`(ii), whose curvature coefficients `ĉ(l)` are summable against
+`|p + l|^α` (`S-eq:alias-summability`, in `Core/AliasMinimiser.lean`).  This file lifts that field
+to the levels, bounds the curvature of each level, and proves `S-lem:level-sums`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.aliasSigma`, `aliasAmplitude`: `σ` and `λ̂` of `S-lem:alias-summability`(ii).
-* `CoreLean.WilsonLoop.aliasMinimiser r p c m`: the amplitude `â_*(l)` at the alias `p + 2πm` of
-  the minimiser `A_*` of the proof of `S-lem:alias-summability`(ii), for `L^k = 2r + 1`.
-* `CoreLean.WilsonLoop.aliasCurvature r p c m μ ν`: `ĉ_{μν}(l)` (`S-eq:minimiser-curvature`), and
-  its norm `aliasCurvatureNorm` (`‖ĉ(l)‖² = Σ_{μ<ν} |ĉ_{μν}(l)|²`).
-* `CoreLean.WilsonLoop.aliasConst α`: `C(α)` of `S-eq:alias-summability`.
 * `CoreLean.WilsonLoop.aliasLabel K' q m`: the label of the alias on a lattice of side `K'`.
 * `CoreLean.WilsonLoop.levelField S k i q c`: the transform `V̌_i` of the field
   `V_i = a_i Q_i A_*` of the level `i` (`S-lem:level-sums`).
 
 ## Main statements
 
-* `aliasCurvature_eq`: `ĉ(l)` is the curvature of `â_*(l)`.
-* `summable_aliasZeta`, `aliasConst_nonneg`: `Z(α)` converges for `α < 1`, and `C(α) ≥ 0`.
 * `aliasLabel_eq_Phi`, `castHom_aliasLabel`: the labels of the aliases are upstream's
   `MomentumTorus.Phi`, and reduce to `q`.
 * `levelField_zero`: the second assertion of `S-lem:level-sums`, `V̌_i(0) = 0`.
 * `star_dotProduct_minimalSymbol_mulVec_eq_symbolForm`: `S-lem:level-lift`(v) on the symbols
   (sorried).
-* `sum_rpow_mul_aliasCurvatureNorm_le`: **`S-lem:alias-summability`(iii)** (sorried).
 * `sum_rpow_mul_curvatureNormSq_levelField_le`, `sum_inv_mul_curvatureNormSq_levelField_le`: the
   curvature sums of a level, "the level `j`" in the proof of `S-lem:level-sums` (sorried).
 * `norm_symbolForm_levelField_le`: the bound of the form of one level, "the level `j`" in the proof
@@ -89,104 +78,6 @@ theorem Scales.L_pow_sub_mul_cellNum (S : Scales) {i k : ℕ} (hi : i ≤ k) (hk
   omega
 
 /-! ### The minimiser at the trivial background -/
-
-section Alias
-
-variable (r : ℕ) (p : Fin 4 → ℝ) (c : Fin 4 → ℂ)
-
-/-- **`σ`** of Supplement `S-lem:alias-summability`(ii):
-`σ = S⁻¹ Σ_λ \overline{∂¹_λ} φ_λ⁻¹ c_λ`, `S = Σ_λ |∂¹_λ|²/φ_λ`, with upstream's `φ_λ` (`phi`) and
-`∂¹_λ = e^{ip_λ} - 1` (`d1sym`), for `L^k = 2r + 1`. -/
-def aliasSigma : ℂ :=
-  (∑ l, starRingEnd ℂ (d1sym p l) * c l / phi r l p) / ((∑ l, ‖d1sym p l‖ ^ 2 / phi r l p : ℝ) : ℂ)
-
-/-- **`λ̂`** of Supplement `S-lem:alias-summability`(ii): `λ̂_μ = φ_μ⁻¹(c_μ - σ ∂¹_μ)`. -/
-def aliasAmplitude (μ : Fin 4) : ℂ :=
-  (c μ - aliasSigma r p c * d1sym p μ) / phi r μ p
-
-/-- **The amplitude `â_*(l)` of the minimiser** at the alias `p + l`, `l = 2πm` (the proof of
-Supplement `S-lem:alias-summability`(ii)):
-`â_*(l) = Δ(p + l)⁻¹ (\overline{w_μ(p + l)} λ̂_μ)_μ + s(l) ∂(p + l)`, with
-`w_μ = u_k v_μ`, `s(0) = σ/u_k(p)` and `s(l) = 0` for `l ≠ 0`; `∂`, `Δ`, `u_k`, `v_μ` are upstream's
-`dsym`, `Del`, `uk`, `vs` for `L^k = 2r + 1`.  The field `A_* = Σ_l â_*(l) e^{i(p+l)·x}` minimises
-`⟨∂A, ∂A⟩` under `Q_k A = c e^{ip·y}`. -/
-def aliasMinimiser (m : Fin 4 → ℤ) (μ : Fin 4) : ℂ :=
-  starRingEnd ℂ (uk (2 * r + 1) (shift p m) * vs (2 * r + 1) (shift p m μ)) *
-      aliasAmplitude r p c μ / Del (2 * r + 1) (shift p m) +
-    (if m = 0 then aliasSigma r p c / uk (2 * r + 1) p else 0) * dsym (2 * r + 1) (shift p m) μ
-
-/-- **The coefficients `ĉ_{μν}(l)` of the curvature of the minimiser** (Supplement
-`S-eq:minimiser-curvature`):
-`ĉ_{μν}(l) = (∂_μ(p + l) \overline{w_ν(p + l)} λ̂_ν - ∂_ν(p + l) \overline{w_μ(p + l)} λ̂_μ)
-/ Δ(p + l)`, `l = 2πm`. -/
-def aliasCurvature (m : Fin 4 → ℤ) (μ ν : Fin 4) : ℂ :=
-  (dsym (2 * r + 1) (shift p m) μ *
-        starRingEnd ℂ (uk (2 * r + 1) (shift p m) * vs (2 * r + 1) (shift p m ν)) *
-        aliasAmplitude r p c ν -
-      dsym (2 * r + 1) (shift p m) ν *
-        starRingEnd ℂ (uk (2 * r + 1) (shift p m) * vs (2 * r + 1) (shift p m μ)) *
-        aliasAmplitude r p c μ) / Del (2 * r + 1) (shift p m)
-
-/-- **`ĉ(l)` is the curvature of the minimiser**: `ĉ_{μν}(l) = ∂_μ â_{*,ν}(l) - ∂_ν â_{*,μ}(l)`, the
-gradient term `s(l) ∂` having the curvature zero (Supplement, the proof of
-`S-lem:alias-summability`(ii)). -/
-theorem aliasCurvature_eq (m : Fin 4 → ℤ) (μ ν : Fin 4) :
-    aliasCurvature r p c m μ ν = dsym (2 * r + 1) (shift p m) μ * aliasMinimiser r p c m ν -
-      dsym (2 * r + 1) (shift p m) ν * aliasMinimiser r p c m μ := by
-  simp only [aliasCurvature, aliasMinimiser]
-  ring
-
-/-- **`‖ĉ(l)‖`** (Supplement `S-eq:alias-summability`): `‖ĉ(l)‖² = Σ_{μ<ν} |ĉ_{μν}(l)|²`, which is
-`½ Σ_{μν}`, the coefficients being antisymmetric. -/
-def aliasCurvatureNorm (m : Fin 4 → ℤ) : ℝ :=
-  Real.sqrt (1 / 2 * ∑ μ, ∑ ν, ‖aliasCurvature r p c m μ ν‖ ^ 2)
-
-end Alias
-
-/-- `Z(α) = Σ_{n ∈ ℤ} (1 + |n|)^{-1-(1-α)/4}` of Supplement `S-lem:alias-summability`(iii). -/
-def aliasZeta (α : ℝ) : ℝ :=
-  ∑' n : ℤ, (1 + |(n : ℝ)|) ^ (-1 - (1 - α) / 4)
-
-/-- **`C(α)`** of Supplement `S-eq:alias-summability`:
-`C(α) = γ_0⁻¹ (π/2 (2π)^{1+α} + 2^{6-α} π^{2+α} Z(α)^4)`, with `γ_0 = (2/π)^{12}` of Core
-`prop:momentum-space`(iii) (`MomentumSymbols.phi_bounds`). -/
-def aliasConst (α : ℝ) : ℝ :=
-  ((2 / Real.pi) ^ 12)⁻¹ * (Real.pi / 2 * (2 * Real.pi) ^ (1 + α) +
-    2 ^ (6 - α) * Real.pi ^ (2 + α) * aliasZeta α ^ 4)
-
-/-- The series `Z(α)` converges for `α < 1`. -/
-theorem summable_aliasZeta {α : ℝ} (hα : α < 1) :
-    Summable fun n : ℤ ↦ (1 + |(n : ℝ)|) ^ (-1 - (1 - α) / 4) := by
-  have hb : 1 < 1 + (1 - α) / 4 := by linarith
-  refine Summable.of_nonneg_of_le (fun n ↦ by positivity) (fun n ↦ ?_)
-    ((Real.summable_abs_int_rpow hb).add (hasSum_ite_eq (0 : ℤ) (1 : ℝ)).summable)
-  rw [show -1 - (1 - α) / 4 = -(1 + (1 - α) / 4) by ring]
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp only [Int.cast_zero, abs_zero, add_zero, Real.one_rpow, ite_true]
-    linarith [Real.rpow_nonneg (le_refl (0 : ℝ)) (-(1 + (1 - α) / 4))]
-  · rw [ite_eq_right_of_eq_false _ _ (eq_false hn), add_zero]
-    exact Real.rpow_le_rpow_of_nonpos (abs_pos.2 (Int.cast_ne_zero.2 hn)) (by linarith)
-      (by linarith)
-
-theorem aliasZeta_nonneg (α : ℝ) : 0 ≤ aliasZeta α :=
-  tsum_nonneg fun n ↦ by positivity
-
-theorem aliasConst_nonneg (α : ℝ) : 0 ≤ aliasConst α := by
-  have := aliasZeta_nonneg α
-  unfold aliasConst
-  positivity
-
-/-- **The curvatures at the aliases are summable** (Supplement `S-lem:alias-summability`(iii),
-`S-eq:alias-summability`): for `α ∈ [0, 1)`, a momentum `p ∈ [-π, π]^4 \ {0}` and an amplitude `c`,
-`Σ_l ‖ĉ(l)‖ |p + l|^α ≤ C(α) ‖c‖`, the sum over the aliases `l = 2πm`, `m ∈ box r`.  The source
-takes `p` a momentum of `T^{(k)}` and `2r + 1 = L^k`; the statement holds for every `r`. -/
-theorem sum_rpow_mul_aliasCurvatureNorm_le (r : ℕ) {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α < 1)
-    {p : Fin 4 → ℝ} (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
-    ∑ m ∈ box r, (∑ μ, shift p m μ ^ 2) ^ (α / 2) * aliasCurvatureNorm r p c m ≤
-      aliasConst α * Real.sqrt (nsq c) := by
-  sorry
-
-/-! ### The fields of the levels -/
 
 /-- **The label of the alias `p + 2πm`** of the momentum of `q ∈ (ℤ/K)^4` on a lattice `(ℤ/K')^4`:
 the image of `q̃ + Km`, `q̃` the representatives of `q` in `(-K/2, K/2]`.  On the lattice `T^{(i)}`,
