@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.OperationLocality
 import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
 
@@ -320,6 +321,15 @@ theorem boxFactor_eq_mul_boxFluctuationFactor (R : SignedPerm (Fin 4)) (s : ℝ)
     hX.boxFactor hL 𝔫 R s W =
       ℓ.boxTestFactorAt P X 𝔫 (W n) * hX.boxFluctuationFactor hL 𝔫 R s W :=
   rfl
+
+/-- **`χ' χ_{h,1/2}` reads the data on `B_X` only** (`dependsOnBonds_boxFactor`), whether or not
+`Λ_X` wraps around the torus. -/
+theorem dependsOnBonds_boxFluctuationFactor (R : SignedPerm (Fin 4)) (s : ℝ) :
+    Data.DependsOnBonds (hX.boxFluctuationFactor hL 𝔫 R s) (ℓ.readBonds X) := by
+  classical
+  exact ((dependsOnBonds_apply_readBonds X).comp _).ite
+    (hX.dependsOnBonds_boxFluctuationTest_mul_boxHalfFactor hL 𝔫 R s)
+    (Data.dependsOnBonds_const 0)
 
 /-- **`lem:stage-invariance`(iii), the factor `χ' χ_{h,1/2}` of `φ_Λ`** (Core): for `h ≤ j < n`,
 `χ' χ_{h,1/2}`, as a function of the data of the label (through `V^{(N)}`), is invariant under

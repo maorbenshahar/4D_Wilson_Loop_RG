@@ -2,20 +2,22 @@ import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.MinimiserLocality
 
 /-!
-# The minimiser on a union of cells reads the bonds in it only
+# The minimiser and the regularity on a union of cells read the bonds in it only
 
 `Data.EqOnBondsUpTo n W` (`Core/MinimiserLocality.lean`), the agreement of data up to the order `n`
 on the bonds in `W`, is agreement on the bonds `Scales.bondsUpTo n W` (`Data.eqOn_bondsUpTo_iff`),
 in the language of `Data.DependsOnBonds` (`Core/DataBonds.lean`).  In that language the minimiser in
 the axial gauge on a union `W` of cells of `T^{(n)}` reads the data on `bondsUpTo n W` only (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:minimiser` on a support, `lem:average`(ii)), and so
-does its measurable form.
+do its measurable form and the regularity of the data on `W` (`def:regular-data`).
 
 ## Main statements
 
 * `Data.eqOn_bondsUpTo_iff`, `Data.dependsOnBonds_bondsUpTo_iff`: agreement on `bondsUpTo n W` is
   `Data.EqOnBondsUpTo n W`; `Data.apply_eq_of_eqOn_bondsUpTo`: it is agreement at the bonds within
   `W` (`Scales.bondsWithin`) of the scales `≤ n`.
+* `Data.dependsOnBonds_isRegularData`: the regularity on a union `W` of cells of `T^{(n)}` reads
+  the data on `bondsUpTo n W` only.
 * `Data.EqOnBondsUpTo.measurableAxialMinimiser_eq`, `Data.dependsOnBonds_measurableAxialMinimiser`:
   the measurable minimiser on a union `W` of cells of `T^{(n)}` reads the data on `bondsUpTo n W`
   only.
@@ -27,7 +29,7 @@ does its measurable form.
 
 ## References
 
-* Core, `thm:minimiser`, `lem:average`(ii), `def:support`.
+* Core, `thm:minimiser`, `lem:average`(ii), `def:support`, `def:regular-data`.
 -/
 
 /-- **`measurableOrConst f b` takes equal values where `f` does.**  Belongs next to
@@ -90,6 +92,14 @@ theorem EqOnBondsUpTo.measurableAxialMinimiser_eq {V V' : Data G S} (h : V.EqOnB
     measurableAxialMinimiser hr D W hG 𝔱 a₀v a₁v V =
       measurableAxialMinimiser hr D W hG 𝔱 a₀v a₁v V' :=
   measurableOrConst_apply_congr (h.axialMinimiser_eq hn hW hΩ1 hΩ)
+
+/-- **The regularity on a union `W` of cells of `T^{(n)}` reads the data on `bondsUpTo n W` only**
+(Core, `def:regular-data`, `lem:average`(ii)), if `Ω_{n+1} = ∅`:
+`Data.EqOnBondsUpTo.isRegularData_iff`. -/
+theorem dependsOnBonds_isRegularData (hn : n ≤ S.k) (hW : (S.cells n hn).IsUnion W)
+    (hΩ : D.Ω (n + 1) = ∅) (ε₁ : ℝ) :
+    DependsOnBonds (fun V ↦ IsRegularData hr D W V ε₁) (S.bondsUpTo n W) :=
+  dependsOnBonds_bondsUpTo_iff.2 fun _ _ h ↦ propext (h.isRegularData_iff hn hW hΩ)
 
 /-- **The measurable minimiser on a union `W` of cells of `T^{(n)}` reads the data on
 `bondsUpTo n W` only** (Core, `thm:minimiser` on a support, `lem:average`(ii)), if `Ω₁ ⊆ W` and

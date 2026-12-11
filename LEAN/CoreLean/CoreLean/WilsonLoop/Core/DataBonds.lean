@@ -125,6 +125,16 @@ theorem bondsUpTo_mono (hn : n ≤ n') (hW : W ⊆ W') : S.bondsUpTo n W ⊆ S.b
 theorem bondsFrom_anti (h : n ≤ n') : S.bondsFrom n' ⊆ S.bondsFrom n :=
   fun _ hb ↦ h.trans hb
 
+/-- A bond lies in `bondsUpTo n W` iff its scale is at most `n` and it is a bond within `W` of its
+lattice. -/
+theorem mem_bondsUpTo_iff_mem_bondsWithin {b : S.Bond} :
+    b ∈ S.bondsUpTo n W ↔ ∃ hi : b.1 ≤ S.k, b.1 ≤ n ∧ b.2 ∈ S.bondsWithin b.1 hi W :=
+  mem_bondsUpTo.trans <| exists_congr fun _ ↦ and_congr_right' mem_bondsWithin.symm
+
+theorem bondSet_mono {B B' : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
+    (h : ∀ i hi, B i hi ⊆ B' i hi) : S.bondSet B ⊆ S.bondSet B' :=
+  fun _ ⟨hi, hb⟩ ↦ ⟨hi, h _ hi hb⟩
+
 end Scales
 
 /-! ### The data as a function on the bonds -/
@@ -203,6 +213,10 @@ theorem dependsOnBonds_univ (F : Data G S → α) : DependsOnBonds F Set.univ :=
 /-- A constant reads no bond. -/
 theorem dependsOnBonds_const (a : α) : DependsOnBonds (fun _ : Data G S ↦ a) B :=
   fun _ _ _ ↦ rfl
+
+/-- **The field `V_i` of one scale reads the bonds of that scale only.** -/
+theorem dependsOnBonds_apply (i : ℕ) : DependsOnBonds (fun V : Data G S ↦ V i) {b | b.1 = i} :=
+  fun _ _ h ↦ funext₂ fun μ y ↦ h (x := ⟨i, μ, y⟩) rfl
 
 /-- A function which reads `B` only reads every larger set only. -/
 theorem DependsOnBonds.mono (hF : DependsOnBonds F B) (h : B ⊆ B') : DependsOnBonds F B' :=
