@@ -32,7 +32,8 @@ at the rate `11/10 κ`, and its part (iv) for (iii), at the rate `5/4 κ`, here,
 * `FluctuationGeometry.activityPairWeight`: the bound `K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))`
   of the numbers `K_𝔠` of (ii) and (iii).
 * `IsActivityTermFamily`, `IsBoundedActivityTermFamily`: **the families `f̃_{𝐃,P}` of (iii)**:
-  holomorphic in `(s, λ)` on the domains of `lem:activity-term`, and bounded there.
+  holomorphic in `(s, λ)` on the domains of `lem:activity-term`, and bounded there; their API
+  `mono` (in `𝓛`), `mono_bound`, `zero`, `add`, `analyticOnNhd_pairSum`.
 
 ## Main statements
 
@@ -64,14 +65,17 @@ at the rate `11/10 κ`, and its part (iv) for (iii), at the rate `5/4 κ`, here,
   precomposing the operators with the restriction of the parameters to the cubes of `Z`, and by
   filling the sets `Z₀` that are not those of activity pairs of `Z` with operators that satisfy the
   bounds (for example those of the case (a)); `𝖧(Z)` only sees the sets `Z₀` with `Z'₀ ⊆ Z` and the
-  parameters on `Z`.
+  parameters on `Z`.  For the terms the restriction is `activityRestrict` / `restrictTerms`
+  (`Core/ActivityRestrict.lean`), where the case-(b) forms of (i), (ii) and (iii) are stated, with
+  `hO` on the activity pairs of `Z` and `σ = Z \ Z'₀`; those of (iv) are not yet stated.
 * **The terms** are indexed by the pairs: `f̃ : P → Finset ι → Finset T → (G.Idx → ℂ) → E'`, and
   `f(Z₀; ·)` is their sum over `FluctuationGeometry.pairsOf Z₀` (`FluctuationGeometry.pairSum`).
   The summation asks of them `IsBoundedActivityTermFamily`: every term `f̃_{𝐃,P}` holomorphic and
   bounded on the polydisc of all the parameters outside `Z'₀`, for every pair, before `Z` is
   chosen, the scope of the operators in (i), (ii) (`hO`).  In the Core's case (b) the terms are
   given on the parameters of the polymer `Z` only; the hypotheses are reached as for the operators
-  (see the note on the setting above and the docstring of `IsActivityTermFamily`).
+  (see the note on the setting above and the docstring of `IsActivityTermFamily`), by
+  `IsBoundedActivityTermFamilyOn.restrictTerms` (`Core/ActivityRestrict.lean`).
 * **The numbers `K_𝔠`.**  (iii) asks of the terms the bound `eq:activity-term-general` with numbers
   `K_𝔠 ≤ K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))`; the Core asks them of factors `𝔠_{𝐃,P}` as in
   (ii), but only the numbers enter.  `K ≥ 0` is a hypothesis of the summation: without the pair
@@ -414,10 +418,12 @@ this of the terms `f_{𝐃,P,𝔠}`): for every pair `(𝐃, P)` with `Z₀ = Z�
 
 **The scope.**  The domain is the polydisc of all the parameters outside `Z'₀`, for every pair,
 before a polymer `Z` is chosen.  In the Core's case (b) of `lem:activity-term` the terms are given
-for one polymer `Z`, on its parameters only; that case is reached by precomposing the terms with
-the restriction of the parameters to the cubes of `Z`, and by putting `0` at the pairs whose union
-`Z₀` is not that of a pair `(Z, Z₀)` (`IsActivityPair`): `H̃(Z)` sees only those pairs and the
-parameters on `Z`. -/
+for one polymer `Z`, on its parameters only (`IsActivityTermFamilyOn`,
+`Core/ActivityRestrict.lean`); that case is reached by precomposing the terms with the restriction
+of the parameters to the cubes of `Z`, and by putting `0` at the pairs whose union `Z₀` is not that
+of a pair `(Z, Z₀)` (`IsActivityPair`): `FluctuationGeometry.restrictTerms`, a family of this kind
+by `IsActivityTermFamilyOn.restrictTerms`.  `H̃(Z)` sees only those pairs and the parameters on
+`Z`. -/
 structure IsActivityTermFamily (g G : CubeGrid n) (K : FluctuationGeometry T ι 𝔊 g.Idx) (κ₁ : ℝ)
     (𝓛 : Set P) (f : P → Finset ι → Finset T → (G.Idx → ℂ) → E') : Prop where
   /-- The term of every pair with `Z₀` nonempty is holomorphic in `(s, λ)` on the domain. -/
@@ -439,14 +445,62 @@ structure IsBoundedActivityTermFamily (g G : CubeGrid n) (K : FluctuationGeometr
     ∀ x ∈ CubeGrid.activityDomain g G (K.pairUnion 𝒟 B)
       (CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))ᶜ κ₁ 𝓛, ‖f x.2 𝒟 B x.1‖ ≤ C 𝒟 B
 
+variable {g G : CubeGrid n} {K : FluctuationGeometry T ι 𝔊 g.Idx} {κ₁ : ℝ} {𝓛 𝓛' : Set P}
+  {f f' : P → Finset ι → Finset T → (G.Idx → ℂ) → E'} {C C' : Finset ι → Finset T → ℝ}
+
+namespace IsActivityTermFamily
+
+/-- A family of terms on the domains of `𝓛` is one on the domains of every `𝓛' ⊆ 𝓛`. -/
+theorem mono (hf : IsActivityTermFamily g G K κ₁ 𝓛 f) (h : 𝓛' ⊆ 𝓛) :
+    IsActivityTermFamily g G K κ₁ 𝓛' f where
+  differentiableOn 𝒟 B hB hZ₀ := (hf.differentiableOn 𝒟 B hB hZ₀).mono (Set.prod_mono le_rfl h)
+
+variable (g G K κ₁ 𝓛) in
+/-- The terms `0` form a family of terms. -/
+theorem zero :
+    IsActivityTermFamily g G K κ₁ 𝓛 (0 : P → Finset ι → Finset T → (G.Idx → ℂ) → E') where
+  differentiableOn _ _ _ _ := differentiableOn_const 0
+
+/-- The sums `f̃_{𝐃,P} + f̃'_{𝐃,P}` of two families of terms form a family of terms. -/
+theorem add (hf : IsActivityTermFamily g G K κ₁ 𝓛 f) (hf' : IsActivityTermFamily g G K κ₁ 𝓛 f') :
+    IsActivityTermFamily g G K κ₁ 𝓛 (f + f') where
+  differentiableOn 𝒟 B hB hZ₀ :=
+    (hf.differentiableOn 𝒟 B hB hZ₀).add (hf'.differentiableOn 𝒟 B hB hZ₀)
+
+end IsActivityTermFamily
+
+namespace IsBoundedActivityTermFamily
+
 /-- A family bounded by `C` is bounded by every larger `C'`. -/
-theorem IsBoundedActivityTermFamily.mono {g G : CubeGrid n} {K : FluctuationGeometry T ι 𝔊 g.Idx}
-    {κ₁ : ℝ} {𝓛 : Set P} {f : P → Finset ι → Finset T → (G.Idx → ℂ) → E'}
-    {C C' : Finset ι → Finset T → ℝ} (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f C)
+theorem mono_bound (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f C)
     (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → (K.pairUnion 𝒟 B).Nonempty → C 𝒟 B ≤ C' 𝒟 B) :
     IsBoundedActivityTermFamily g G K κ₁ 𝓛 f C' where
   toIsActivityTermFamily := hf.toIsActivityTermFamily
   norm_le 𝒟 B hB hZ₀ x hx := (hf.norm_le 𝒟 B hB hZ₀ x hx).trans (h 𝒟 B hB hZ₀)
+
+/-- A family bounded by `C` on the domains of `𝓛` is one on the domains of every `𝓛' ⊆ 𝓛`. -/
+theorem mono (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f C) (h : 𝓛' ⊆ 𝓛) :
+    IsBoundedActivityTermFamily g G K κ₁ 𝓛' f C where
+  toIsActivityTermFamily := hf.toIsActivityTermFamily.mono h
+  norm_le 𝒟 B hB hZ₀ x hx := hf.norm_le 𝒟 B hB hZ₀ x (Set.prod_mono le_rfl h hx)
+
+variable (g G K κ₁ 𝓛) in
+/-- The terms `0` form a family of terms bounded by every `C ≥ 0`. -/
+theorem zero (hC : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → (K.pairUnion 𝒟 B).Nonempty → 0 ≤ C 𝒟 B) :
+    IsBoundedActivityTermFamily g G K κ₁ 𝓛 (0 : P → Finset ι → Finset T → (G.Idx → ℂ) → E') C where
+  toIsActivityTermFamily := .zero g G K κ₁ 𝓛
+  norm_le 𝒟 B hB hZ₀ _ _ := by simpa using hC 𝒟 B hB hZ₀
+
+/-- The sums of two families of terms bounded by `C` and by `C'` form a family bounded by
+`C + C'`. -/
+theorem add (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f C)
+    (hf' : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f' C') :
+    IsBoundedActivityTermFamily g G K κ₁ 𝓛 (f + f') (C + C') where
+  toIsActivityTermFamily := hf.toIsActivityTermFamily.add hf'.toIsActivityTermFamily
+  norm_le 𝒟 B hB hZ₀ x hx :=
+    (norm_add_le _ _).trans (add_le_add (hf.norm_le 𝒟 B hB hZ₀ x hx) (hf'.norm_le 𝒟 B hB hZ₀ x hx))
+
+end IsBoundedActivityTermFamily
 
 end TermFamily
 
@@ -468,6 +522,20 @@ theorem CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain
       (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
   (hF.curry_left_prod hl).analyticOnNhd_of_finiteDimensional
     (CubeGrid.isOpen_activityPolydisc_compl _ _)
+
+/-- **The sum over the pairs of a family of terms is analytic** on the polydisc of all the
+parameters outside the centre, at every `λ ∈ 𝓛`, for every nonempty `Z₀`. -/
+theorem IsActivityTermFamily.analyticOnNhd_pairSum {T ι 𝔊 : Type*} [Fintype T] [DecidableEq T]
+    [Fintype ι] [Fintype 𝔊] {K : FluctuationGeometry T ι 𝔊 g.Idx}
+    {f : P → Finset ι → Finset T → (G.Idx → ℂ) → E'} (hf : IsActivityTermFamily g G K κ₁ 𝓛 f)
+    (hZ₀ : Z₀.Nonempty) {l : P} (hl : l ∈ 𝓛) :
+    AnalyticOnNhd ℂ (K.pairSum (f l) Z₀) (CubeGrid.activityPolydisc g G Z₀
+      (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) := by
+  refine FluctuationGeometry.pairSum_induction (AnalyticOnNhd ℂ · _)
+    (fun _ _ ↦ AnalyticOnNhd.add) analyticOnNhd_const fun 𝒟 B hB hZ ↦ ?_
+  subst hZ
+  exact CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain (F := fun l ↦ f l 𝒟 B)
+    (hf.differentiableOn _ _ hB hZ₀) hl
 
 variable {κ δI M εV cA CA : ℝ} (h : ActivityConditions κ κ₁ δI M εV cA CA)
   (hF : DifferentiableOn ℂ (fun x ↦ F x.2 x.1)

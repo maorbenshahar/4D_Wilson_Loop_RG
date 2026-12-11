@@ -24,7 +24,8 @@ of `Z'₀ ∪ ⋃σ` contains one of `Z'₀` (`lem:fluctuation-identity`(ii)).
 
 * `IsActivityTermConstants.differentiableOn_paramTerm`: **`lem:fluctuation-identity`(i)**, first
   part: `f(Z₀; ·)` is holomorphic on the polydisc `|s(Δ)| < e^{κ₁+1}`, `Δ ∈ σ₀`, jointly in
-  `(s, λ)`; `differentiableOn_paramTerm_of_mem` at a fixed `λ`.
+  `(s, λ)`; `differentiableOn_paramTerm_of_mem` at a fixed `λ`;
+  `differentiableOn_paramTerm_of_disjoint` on the polydisc of any set `σ ⊆ σ₀` of parameters.
 * `FluctuationData.paramTerm_one_eq_integral`: **`lem:fluctuation-identity`(i)**, second part:
   `f(Z₀; (1, …, 1)) = ∫ 𝖥(Z₀; A) dμ_𝖢(A)`, from the conditioned integral at the background
   (`ConditioningOperators.IsBackgroundAt.condIntegral_eq_integral`,
@@ -156,28 +157,45 @@ variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteD
   {κ E₀ εV t κ₁ δI M Xsup : ℝ}
   {O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W} {Z₀ : Finset g.Idx} {l : P}
 
+/-- **`f(Z₀; ·)` is holomorphic on the domain of a set `σ` of parameters** (Core, the proof of
+`lem:fluctuation-identity`(i), for any `σ ⊆ σ₀` as in `lem:activity-term`): in the setting of
+`lem:activity-term`, with the bounds of the walk expansions on the polydisc `|s(Δ)| < e^{κ₁+1}`,
+`Δ ∈ σ`, of a set `σ` of cubes outside the centre (the parameters of the other cubes outside the
+centre vanishing), `f(Z₀; ·)` is holomorphic there, jointly in `(s, λ)` for `λ ∈ 𝓛`, for every
+nonempty `Z₀`: it is the finite sum of the terms `f_{𝐃,P}`, which are holomorphic and whose
+integrals converge by `lem:activity-term`.  The case `σ = σ₀` is
+`differentiableOn_paramTerm`; the case `σ = Z \ Z'₀` of a polymer `Z` is the Core's case (b)
+(`Core/ActivityRestrict.lean`). -/
+theorem differentiableOn_paramTerm_of_disjoint (hc : IsActivityTermConstants.{u} c γf CB cA CA)
+    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hZ₀ : Z₀.Nonempty)
+    {σ : Finset G.Idx} (hσ : Disjoint σ (CubeGrid.activityCentre g G Z₀))
+    (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf (cA / M ^ 4) CB) :
+    DifferentiableOn ℂ (fun p ↦ D.paramTerm K m c O p.2 0 Z₀ p.1)
+      (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) := by
+  have hsum : DifferentiableOn ℂ
+      (K.pairSum (fun 𝒟 B q ↦ D.pairParamTerm K m c O q.2 0 𝒟 B q.1) Z₀)
+      (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) :=
+    FluctuationGeometry.pairSum_induction (DifferentiableOn ℂ · _) (fun _ _ ↦ DifferentiableOn.add)
+      (differentiableOn_const 0) fun 𝒟 B hB hZ ↦ by
+        subst hZ
+        exact hc.differentiableOn_pairParamTerm hS hB hZ₀ hσ hO
+  refine hsum.congr fun q hq ↦ ?_
+  rw [FluctuationGeometry.pairSum_apply]
+  exact hc.paramTerm_eq_sum_pairParamTerm hS hZ₀ hσ hO hq
+
 /-- **`lem:fluctuation-identity`(i)**, first part (Core): in the setting of `lem:activity-term`,
 with the bounds of the walk expansions on the polydisc `|s(Δ)| < e^{κ₁+1}` of all the parameters
 `σ₀` outside the centre, `f(Z₀; ·)` is holomorphic on this polydisc, jointly in `(s, λ)` for
-`λ ∈ 𝓛`, for every nonempty `Z₀`: it is the finite sum of the terms `f_{𝐃,P}`, which are
-holomorphic and whose integrals converge by `lem:activity-term`.  The Core states the holomorphy
-in `s`; it uses the joint one later ("terms which are holomorphic in `(s, λ)`"). -/
+`λ ∈ 𝓛`, for every nonempty `Z₀` (`differentiableOn_paramTerm_of_disjoint` for `σ = σ₀`).  The
+Core states the holomorphy in `s`; it uses the joint one later ("terms which are holomorphic in
+`(s, λ)`"). -/
 theorem differentiableOn_paramTerm (hc : IsActivityTermConstants.{u} c γf CB cA CA)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hZ₀ : Z₀.Nonempty)
     (hO : IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf (cA / M ^ 4)
       CB) :
     DifferentiableOn ℂ (fun p ↦ D.paramTerm K m c O p.2 0 Z₀ p.1)
-      (CubeGrid.activityDomain g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛) := by
-  have hsum : DifferentiableOn ℂ
-      (K.pairSum (fun 𝒟 B q ↦ D.pairParamTerm K m c O q.2 0 𝒟 B q.1) Z₀)
       (CubeGrid.activityDomain g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛) :=
-    FluctuationGeometry.pairSum_induction (DifferentiableOn ℂ · _) (fun _ _ ↦ DifferentiableOn.add)
-      (differentiableOn_const 0) fun 𝒟 B hB hZ ↦ by
-        subst hZ
-        exact hc.differentiableOn_pairParamTerm hS hB hZ₀ disjoint_compl_left hO
-  refine hsum.congr fun q hq ↦ ?_
-  rw [FluctuationGeometry.pairSum_apply]
-  exact hc.paramTerm_eq_sum_pairParamTerm hS hZ₀ disjoint_compl_left hO hq
+  hc.differentiableOn_paramTerm_of_disjoint hS hZ₀ disjoint_compl_left hO
 
 /-- **`lem:fluctuation-identity`(i)**, first part, as the Core states it: `f(Z₀; ·)` is
 holomorphic on the polydisc `|s(Δ)| < e^{κ₁+1}`, `Δ ∈ σ₀`, at every `λ ∈ 𝓛`. -/

@@ -24,6 +24,8 @@ three forms.
   may read every parameter; only their values at the restricted points enter.
 * `ParamExp.analyticOnNhd_unitBox_union_of_dependsOn`, `ParamExp.analyticOnNhd_comp_piecewise`,
   `ParamExp.analyticOnNhd_unitBox_union_bilin`: the analyticity on the boxes which they need.
+* `ParamExp.coeff_comp_piecewise`: the coefficient of `τ` of `g` read at the points
+  `τ.piecewise p s` is that of `g`.
 
 ## Implementation notes
 
@@ -93,6 +95,15 @@ theorem analyticOnNhd_unitBox_union_bilin (J : E₁ →L[ℂ] E₂ →L[ℂ] E) 
 
 variable [CompleteSpace E] [CompleteSpace E₁] [CompleteSpace E₂]
 
+/-- **The coefficient of `τ` reads the parameters of `τ` only**: a function `g` analytic on the box
+of `τ` at `s`, read at the points `τ.piecewise p s` (`p` on `τ`, `s` elsewhere), has the coefficient
+of `τ` at `s` of `g`. -/
+theorem coeff_comp_piecewise {τ : Finset ι} {g : (ι → ℂ) → E} {s : ι → ℂ}
+    (hg : AnalyticOnNhd ℂ g (unitBox τ s)) :
+    coeff τ (fun p => g (τ.piecewise p s)) s = coeff τ g s :=
+  coeff_congr_of_eqOn (analyticOnNhd_comp_piecewise hg) hg fun p hp => by
+    simp only [piecewise_eq_of_mem_unitBox hp]
+
 /-- **The coefficient of a product in separate parameters is the product of the coefficients**
 (the proof of the Core's `lem:fluctuation-identity`(iii): "the derivatives in the parameters of
 `σ` factorise"): for disjoint `σ₁`, `σ₂`, a function `f₁` analytic on the box of `σ₁` which does
@@ -158,9 +169,7 @@ theorem coeff_eq_bilin_of_eqOn (J : E₁ →L[ℂ] E₂ →L[ℂ] E) {A₁ A₂ 
   have hJ := analyticOnNhd_unitBox_union_bilin J hdis hg₁ hg₂ hd₁ hd₂
   have key := coeff_union_bilin J hdis hg₁ hg₂ hd₁ hd₂
   rw [hu] at hJ key
-  rw [coeff_congr_of_eqOn hf hJ h, key,
-    coeff_congr_of_eqOn hg₁ hf₁ fun p hp => by simp only [piecewise_eq_of_mem_unitBox hp],
-    coeff_congr_of_eqOn hg₂ hf₂ fun p hp => by simp only [piecewise_eq_of_mem_unitBox hp]]
+  rw [coeff_congr_of_eqOn hf hJ h, key, coeff_comp_piecewise hf₁, coeff_comp_piecewise hf₂]
 
 end ParamExp
 

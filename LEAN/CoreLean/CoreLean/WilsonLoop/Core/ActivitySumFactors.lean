@@ -91,6 +91,13 @@ theorem paramTermOfFactors_cutoffFactor (l : P) (a : (T → F) × (T → F)) :
 
 end FluctuationData
 
+/-- **The number `K_𝔠` of a factor `𝔠` is nonnegative**: it bounds `|𝔠(0)|`. -/
+theorem FluctuationGeometry.IsActivityFactor.nonneg {T F ι 𝔊 Q : Type*} [Fintype T] [Fintype 𝔊]
+    [DecidableEq Q] [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F]
+    {K : FluctuationGeometry T ι 𝔊 Q} {ν : Seminorm ℝ F} {𝒟 : Finset ι} {Z₀ : Finset Q}
+    {t γ K𝔠 : ℝ} {𝔠 : (T → F) → ℂ} (h : K.IsActivityFactor ν 𝒟 Z₀ t γ K𝔠 𝔠) : 0 ≤ K𝔠 :=
+  (mul_nonneg_iff_of_pos_right (Real.exp_pos _)).1 ((norm_nonneg _).trans (h.norm_le 0))
+
 namespace IsActivityTermConstants
 
 variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
@@ -219,13 +226,10 @@ theorem norm_activity_paramTermOfFactors_le_of_rate [IsEmpty 𝔊]
     ‖activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z‖ ≤
       2 ^ 11 * (Xsup * Kc) * activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w *
         Real.exp (-(ρ * G.linSize Z)) := by
-  have hKc : 0 ≤ Kc := by
-    have h₁ := (norm_nonneg _).trans ((h𝔠 ∅ ∅ (empty_subset _)).norm_le 0)
-    have h₂ := hK𝔠 ∅ ∅ (empty_subset _)
-    rw [FluctuationGeometry.activityPairWeight_empty] at h₂
-    exact h₂.trans' ((mul_nonneg_iff_of_pos_right (Real.exp_pos _)).1 h₁)
+  have hKc : 0 ≤ Kc := (h𝔠 ∅ ∅ (empty_subset _)).nonneg.trans
+    ((hK𝔠 ∅ ∅ (empty_subset _)).trans_eq FluctuationGeometry.activityPairWeight_empty)
   have h := hS.norm_activity_pairSum_le_of_rate hA hr le_rfl zero_le_one
-    ((hc.isBoundedActivityTermFamily_factorParamTerm hS hO h𝔠).mono fun 𝒟 B _ _ ↦
+    ((hc.isBoundedActivityTermFamily_factorParamTerm hS hO h𝔠).mono_bound fun 𝒟 B _ _ ↦
       le_of_eq (by rw [zero_mul, Real.exp_zero, one_mul]))
     hKc hK𝔠 hw (by simpa using hε) hZ hl
   simp only [mul_zero, Real.exp_zero, one_mul] at h
