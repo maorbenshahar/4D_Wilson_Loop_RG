@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.StepIdentity
 
 /-!
-# The factor `𝒥 / 𝒥|_{A=0}` of the step identity is bounded uniformly
+# The factor `𝒥 / 𝒥|_{A=0}` of the step identity is positive and bounded uniformly
 
 The right side of `eq:step-identity` (Core, `thm:step-identity`) carries, at each region
 `Ω_{n+1}`, each field `V^{out}_n` and each field `W ∈ 𝒲`, the ratio `𝒥(W, g_n A) / 𝒥(W, 0)` of
@@ -22,6 +22,8 @@ reference field.
   an integrable function of the fibre needs.
 * `StepIdentitySetting.exists_forall_centralFactor_mul_abs_stepJacobianRatio_le`: the same for
   `z^{(n)}(V^{ref}_W) |𝒥(W, g_n A) / 𝒥(W, 0)|`.
+* `StepIdentitySetting.stepJacobianRatio_pos`: `𝒥(W, g_n A) / 𝒥(W, 0) > 0` there, so that its
+  logarithm (`eq:fluctuation-weight`) is defined.
 
 ## References
 
@@ -91,6 +93,27 @@ theorem exists_forall_abs_stepJacobianRatio_le (Ω : ℓ.newRegions hk) :
     H.cubeTest.hG H.cubeTest.hr C.odd_L (C.three_le_cellNum_succ hk) T.hyp.mul_stepRadius_le
   exact ⟨c, fun Vout w hw A hA ↦ hc _ _ ((T.isStepReferenceFamily Ω Vout).isCoordinateSetting w hw)
     _ (H.norm_lieForm_stepScaledFluct_le ℓ T.hLR Ω T.hyp.g_pos.le (H.stepRadius_nonneg O n) hA)⟩
+
+/-- **The factor `𝒥(W, g_n A) / 𝒥(W, 0)` of `eq:step-identity` is positive** (Core,
+`eq:jacobian`, `eq:fluctuation-weight`, whose logarithm it takes), at every field `V^{out}_n`,
+every field `W` of the regular set and every fluctuation `A` of the domain of the integral over
+`A`: both Jacobians are positive at the reference field `V^{ref}_W`, a coordinate setting by
+`isStepReferenceFamily` (`IsCoordinateSetting.fluctJacobian_pos`,
+`IsCoordinateSetting.le_fluctJacobian_zero`). -/
+theorem stepJacobianRatio_pos (Ω : ℓ.newRegions hk) {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout)
+    {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
+    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) :
+    0 < H.stepJacobianRatio ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout) := by
+  have hS := (T.isStepReferenceFamily Ω Vout).isCoordinateSetting w hw
+  have h3 := C.three_le_cellNum_succ hk
+  refine div_pos (hS.fluctJacobian_pos H.cubeTest.hr C.odd_L h3 T.hyp.mul_stepRadius_le
+    (H.norm_lieForm_stepScaledFluct_le ℓ T.hLR Ω T.hyp.g_pos.le (H.stepRadius_nonneg O n) hA))
+    (lt_of_lt_of_le ?_ (hS.le_fluctJacobian_zero H.cubeTest.hG H.cubeTest.hr C.odd_L h3
+      T.hyp.mul_stepRadius_le (H.stepRadius_nonneg O n)))
+  have := haarDensityZero_pos H.cubeTest.hG
+  have := C.odd_L.pos
+  positivity
 
 /-- **The factor `z^{(n)}(V^{ref}_W) · |𝒥(W, g_n A) / 𝒥(W, 0)|` of `eq:step-identity` is bounded
 uniformly** (Core, `thm:step-identity`, `lem:jacobian-factor`(ii),(iv)): the central factor at the

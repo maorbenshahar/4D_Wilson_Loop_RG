@@ -25,6 +25,7 @@ compact subset of the ball `‖X‖ < log 2` where it is continuous, and `σ(0) 
   the factor `z` of `𝖼'` at `Ψ(V, B̃)`.
 * `CoreLean.WilsonLoop.exists_fluctJacobian_le`, `IsCoordinateSetting.le_fluctJacobian_zero`:
   `𝒥(V, B̃)` is bounded above, and `𝒥(V, 0)` below, uniformly.
+* `CoreLean.WilsonLoop.IsCoordinateSetting.fluctJacobian_pos`: `𝒥(V, B̃) > 0`.
 * `CoreLean.WilsonLoop.exists_abs_fluctJacobian_div_le`: `|𝒥(V, B̃) / 𝒥(V, 0)| ≤ C` for every gauge
   field `V` forming a setting of the coordinates and every `‖B̃‖_∞ ≤ a_8`.
 * `CoreLean.WilsonLoop.exists_centralFactor_mul_abs_fluctJacobian_div_le`: the same for
@@ -143,6 +144,25 @@ theorem exists_fluctJacobian_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 3 ≤ 
   refine (Finset.prod_le_prod₀ (fun s _ ↦ haarDensity_nonneg hG _) fun s _ ↦
     hM _ ((norm_val_le_norm_lieForm B s).trans hB)).trans_eq ?_
   rw [Finset.prod_const, Finset.card_univ]
+
+/-- **`𝒥(V, B̃) > 0`** (Core, `thm:fluctuation-coordinates`(iii), `eq:jacobian`,
+`lem:jacobian-factor`(ii), (iv)), for a gauge field `V` forming a setting of the coordinates and
+`‖B̃‖_∞ ≤ a_8`: `𝒥(V, B̃) = ∏_b σ(B̃(b)) z(Ψ(V, B̃) ∪ F)`
+(`IsCoordinateSetting.fluctJacobian_eq_mul_centralFactor`), the density `σ` is positive on the
+ball `‖X‖ < log 2` (`haarDensity_pos`), and `z ≥ (L^{3d} e^{-d/3})^{#𝖼'}`
+(`IsCoordinateSetting.le_centralFactor_glue_fluctCoord`).  So the logarithm of the ratio
+`𝒥 / 𝒥|_{A=0}` of `eq:fluctuation-weight` is defined. -/
+theorem IsCoordinateSetting.fluctJacobian_pos (hr : G.IsLogRadius r) (hL : Odd L) (hm : 3 ≤ m)
+    (hS : IsCoordinateSetting G r S F.toConfig V.toConfig)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
+    {B : S.starBonds → LieSpace hG} (hB : ‖lieForm hG S.starBonds B‖ ≤ a₈) :
+    0 < fluctJacobian hG r L S V.toConfig B := by
+  rw [hS.fluctJacobian_eq_mul_centralFactor hr hL hm ha₈' hB]
+  refine mul_pos (Finset.prod_pos fun s _ ↦ haarDensity_pos ((mem_chartBall hG).2 ?_))
+    ((pow_pos (mul_pos (pow_pos (Nat.cast_pos.2 hL.pos) _) (Real.exp_pos _)) _).trans_le
+      (hS.le_centralFactor_glue_fluctCoord hr hL (by omega) ha₈' hB))
+  exact ((norm_val_le_norm_lieForm B s).trans hB).trans_lt
+    (lt_log_two_of_mul_le_unitFixedRadius hr.pos hL.pos ha₈')
 
 variable (hG) in
 /-- **`𝒥(V, 0)` is bounded below uniformly in the reference field** (Core,
