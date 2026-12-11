@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.MarkedPolymerSum
 import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 
 /-!
 # The activity of separated parts — `lem:fluctuation-identity`(iii)
@@ -35,11 +36,18 @@ the tensor products.  The product in a commutative algebra `𝔸` is the case `J
   `activity_eq_prod_linkedClasses`: the same for a product `m = Π_k f_k` with values in a complete
   normed commutative `ℂ`-algebra `𝔸`; `activity_sup_eq_prod_mkPiAlgebra` for marked factors with
   values in `𝔸` and their product.
-* `IsFluctuationIdentitySetting.integral_eq_sum_markedPairs_prod`: **`eq:marked-polymer-sum`**
-  with the Core's product `Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` over the marked polymers, for marked factors
-  with values in `𝔸`, with or without marks.
-* `IsFluctuationIdentitySetting.integral_eq_sum_xim_smul_prod`: the proof of
-  `lem:marked-expansion`, `𝖨 = Σ_𝔐 Ξ(𝔐) Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.
+* `IsActivityTermConstants.activity_sup_eq_glueAlong`: for a family `𝔐` of marked polymers
+  (`Cubes.IsMarkedFamily`) and a splitting `s` of `m` over the partitions of the marks
+  (`ContinuousMultilinearMap.PartitionSplitting`), `𝖧(⋃ 𝔐) = ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, the tensor
+  product being the map `J` of the partition `(𝔊(M))_{M ∈ 𝔐}`.
+* `IsFluctuationIdentitySetting.integral_eq_sum_markedPairs_glueAlong`:
+  **`eq:marked-polymer-sum`**, `𝖨 = Σ_{(𝔐, 𝒵)} (Π_{Z ∈ 𝒵} 𝖧_∅(Z)) ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, with or
+  without marks; `IsFluctuationIdentitySetting.integral_eq_sum_xim_smul_glueAlong`: the first
+  display of the proof of `lem:marked-expansion`, `𝖨 = Σ_𝔐 Ξ(𝔐) ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.
+* `IsFluctuationIdentitySetting.integral_eq_sum_markedPairs_prod`,
+  `IsFluctuationIdentitySetting.integral_eq_sum_xim_smul_prod`: the same with the product
+  `Π_{M ∈ 𝔐}` of a commutative algebra `𝔸`, for marked factors with values in `𝔸` and their
+  product, the splitting `ContinuousMultilinearMap.PartitionSplitting.mkPiAlgebra`.
 
 ## Implementation notes
 
@@ -63,6 +71,15 @@ the tensor products.  The product in a commutative algebra `𝔸` is the case `J
   the linked classes, the marks `𝔊` are not a sigma type and the sets `𝔊(M)` are read off the
   geometry, so `m` is any product of the marked factors with `m x = J((f_M(x|𝔊(M)))_M)`
   (`activity_sup_eq_comp_marksIn`, `activity_eq_comp_linkedClasses`).
+* **The tensor product over a family of marked polymers.**  In `eq:marked-polymer-sum` the family
+  `𝔐`, and with it the partition `(𝔊(M))_{M ∈ 𝔐}` of the marks, runs over a sum, so the
+  identification `J` of the tensor products is needed for every partition at once: it is a
+  splitting of `m` over the partitions of the marks (`ContinuousMultilinearMap.PartitionSplitting`:
+  products `f_S` of the marked factors of every set `S` of marks, and a map `J_𝔓` for every
+  partition `𝔓` with `m x = J_𝔓((f_S(x|S))_{S ∈ 𝔓})`), and the term of `𝔐` is
+  `glueAlong 𝔊(·) 𝔐`, the map `J` of the partition into the sets `𝔊(M)` with its variables
+  indexed by the members of `𝔐`.  That the sets `𝔊(M)` are an indexed partition of the marks
+  (Mathlib's `IndexedPartition`) is `Cubes.IsMarkedFamily.indexedPartition`.
 * **Parts without marks** are allowed: their factor `f_k` is a continuous multilinear map of no
   variables, a constant.  The blocks of parts are indexed by a type in `Type`, as the sets `𝔐` of
   unions of cubes are.
@@ -108,6 +125,34 @@ theorem prod_eq_prod_marksIn {α : Type*} [CommMonoid α]
   refine (prod_subset (subset_univ _) fun x _ hx ↦ (hx ?_).elim).symm
   obtain ⟨M, hM, hxM⟩ := hD x
   exact mem_biUnion.2 ⟨M, hM, mem_marksIn.2 hxM⟩
+
+/-- The set `𝔊(M)` of the marks of a member of a family of marked polymers is nonempty. -/
+theorem IsMarkedFamily.marksIn_nonempty (h𝔐 : IsMarkedFamily D 𝔐) {M : Finset (Fin 4 → ZMod m)}
+    (hM : M ∈ 𝔐) : (marksIn D M).Nonempty :=
+  marksIn_nonempty_iff.2 (h𝔐.isMarkedPolymer M hM).2
+
+/-- **The sets `𝔊(M)` of the marks of a family of marked polymers are an indexed partition of
+the marks** (`IndexedPartition`, Core `eq:marked-polymer-sum`: "whose sets `𝔊(M)` form a partition
+of `𝔊`"), indexed by the members of the family. -/
+noncomputable def IsMarkedFamily.indexedPartition (h𝔐 : IsMarkedFamily D 𝔐) :
+    IndexedPartition fun M : 𝔐 ↦ (marksIn D M : Set 𝔊) :=
+  .mk' _ (fun M M' hMM' ↦ Set.disjoint_left.2 fun x hx hx' ↦ hMM' <| Subtype.ext <|
+      (h𝔐.existsUnique_mem_marksIn x).unique ⟨M.2, hx⟩ ⟨M'.2, hx'⟩)
+    (fun M ↦ coe_nonempty.2 (h𝔐.marksIn_nonempty M.2)) fun x ↦
+    let ⟨M, ⟨hM, hx⟩, _⟩ := h𝔐.existsUnique_mem_marksIn x
+    ⟨⟨M, hM⟩, hx⟩
+
+/-- **The tensor product over a family of marked polymers in a commutative algebra is the
+product**: for the splitting of the product `Π_G` of a commutative normed algebra `A` into the
+products over the parts (`ContinuousMultilinearMap.PartitionSplitting.mkPiAlgebra`), `J` of the
+partition `(𝔊(M))_{M ∈ 𝔐}` is `Π_{M ∈ 𝔐}`. -/
+theorem IsMarkedFamily.mkPiAlgebra_glueAlong (𝕜 : Type*) {A : Type*} [NontriviallyNormedField 𝕜]
+    [NormedCommRing A] [NormedAlgebra 𝕜 A] [DecidableEq 𝔊] (h𝔐 : IsMarkedFamily D 𝔐)
+    (y : Finset (Fin 4 → ZMod m) → A) :
+    (ContinuousMultilinearMap.PartitionSplitting.mkPiAlgebra 𝕜 𝔊 A).glueAlong (marksIn D) 𝔐
+      (fun M ↦ y M) = ∏ M ∈ 𝔐, y M := by
+  rw [ContinuousMultilinearMap.PartitionSplitting.mkPiAlgebra_glueAlong_apply h𝔐.indexedPartition]
+  exact prod_coe_sort 𝔐 y
 
 end Cubes
 
@@ -459,6 +504,39 @@ theorem activity_eq_prod_linkedClasses (hc : IsActivityTermConstants.{u} c γf C
     ContinuousMultilinearMap.mkPiAlgebra_apply, prod_coe_sort _ fun C ↦ activity g G
       (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) C) (f C) c O l 0) C]
 
+/-- **`𝖧(⋃ 𝔐) = ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` for a family of marked polymers** (Core,
+`lem:fluctuation-identity`(iii), as used in (iv) and `eq:marked-polymer-sum`): for a splitting `s`
+of the product `m` of the marked factors over the partitions of the marks
+(`ContinuousMultilinearMap.PartitionSplitting`: products `f_S` of the marked factors of the sets
+`S` of marks, and the identifications `J_𝔓` of the tensor products), and a family `𝔐` of marked
+polymers whose sets `𝔊(M)` form a partition of the marks (`Cubes.IsMarkedFamily`), the activity of
+the union of the members of `𝔐` is `J` of the partition `(𝔊(M))_{M ∈ 𝔐}` at the activities
+`𝖧_{𝔊(M)}(M)` of the data with the marks of `𝔊(M)` and the product `f_{𝔊(M)}`, under the
+hypotheses of `activity_union_of_separated`.  The marks are nonempty: without them `𝔐 = ∅` and
+`𝖧(⋃ ∅) = 0`. -/
+theorem activity_sup_eq_glueAlong [DecidableEq 𝔊] [Nonempty 𝔊]
+    (hc : IsActivityTermConstants.{u} c γf CB cA CA) (hγ : 0 < γf) (hg : g.side ∣ G.side)
+    {m : ContinuousMultilinearMap ℂ E E'}
+    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hK : K.IsProper)
+    (hKc : K.IsConnected) (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
+    (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛) {V : Finset 𝔊 → Type u}
+    [∀ S, NormedAddCommGroup (V S)] [∀ S, NormedSpace ℂ (V S)] [∀ S, CompleteSpace (V S)]
+    (s : m.PartitionSplitting V) {𝔐 : Finset (Finset G.Idx)}
+    (h𝔐 : Cubes.IsMarkedFamily (K.markedCover g G) 𝔐) :
+    activity g G (D.paramTerm K m c O l 0) (𝔐.sup id) =
+      s.glueAlong (Cubes.marksIn (K.markedCover g G)) 𝔐 fun M ↦ activity g G
+        (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
+          (s.blockProd (Cubes.marksIn (K.markedCover g G) M)) c O l 0) M := by
+  obtain ⟨x⟩ := ‹Nonempty 𝔊›
+  obtain ⟨M₀, ⟨hM₀, -⟩, -⟩ := h𝔐.existsUnique_mem_marksIn x
+  refine hc.activity_sup_eq_comp_marksIn hγ hg hS hK hKc hO hcl hl h𝔐.pairwise_separated
+    ⟨M₀, hM₀⟩ (fun M hM ↦ ?_) (fun x ↦ ?_) _ _
+    (s.apply_eq_glueAlong h𝔐.indexedPartition)
+  · obtain ⟨y, hy⟩ := h𝔐.marksIn_nonempty hM
+    exact (hK.markedCover_nonempty y).mono (Cubes.mem_marksIn.1 hy)
+  · obtain ⟨M, ⟨hM, hx⟩, -⟩ := h𝔐.existsUnique_mem_marksIn x
+    exact ⟨M, hM, Cubes.mem_marksIn.1 hx⟩
+
 end Marks
 
 /-! ### Marked factors with values in a commutative algebra -/
@@ -514,19 +592,106 @@ theorem activity_sup_eq_prod_of_isMarkedFamily [Nonempty 𝔊]
         (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
           (ContinuousMultilinearMap.mkPiAlgebra ℂ (Cubes.marksIn (K.markedCover g G) M) 𝔸)
           c O l 0) M := by
-  have hD : ∀ x, ∃ M ∈ 𝔐, K.markedCover g G x ⊆ M := fun x ↦
-    let ⟨M, ⟨hM, hx⟩, _⟩ := h𝔐.existsUnique_mem_marksIn x
-    ⟨M, hM, Cubes.mem_marksIn.1 hx⟩
-  obtain ⟨x⟩ := ‹Nonempty 𝔊›
-  obtain ⟨M, hM, -⟩ := hD x
-  refine hc.activity_sup_eq_prod_mkPiAlgebra hγ hg hS hK hKc hO hcl hl h𝔐.pairwise_separated
-    ⟨M, hM⟩ (fun M hM ↦ ?_) hD
-  obtain ⟨y, hy⟩ := (h𝔐.isMarkedPolymer M hM).2
-  exact (hK.markedCover_nonempty y).mono hy
+  classical
+  rw [hc.activity_sup_eq_glueAlong hγ hg hS hK hKc hO hcl hl
+    (ContinuousMultilinearMap.PartitionSplitting.mkPiAlgebra ℂ 𝔊 𝔸) h𝔐,
+    ← h𝔐.mkPiAlgebra_glueAlong ℂ]
+  rfl
 
 end Algebra
 
 end IsActivityTermConstants
+
+/-! ### `eq:marked-polymer-sum` with the tensor product over the marked polymers -/
+
+namespace IsFluctuationIdentitySetting
+
+section Splitting
+
+variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
+  {c : FibrePairing F W} {γf CB cA CA : ℝ}
+  {T ι 𝔊 P : Type} {E : 𝔊 → Type} [Fintype T] [DecidableEq T] [Fintype ι] [Fintype 𝔊]
+  [DecidableEq 𝔊] [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
+  [∀ G, NormedSpace ℂ (E G)] [∀ G, FiniteDimensional ℂ (E G)] [∀ G, MeasurableSpace (E G)]
+  [∀ G, BorelSpace (E G)] {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℂ E'] [CompleteSpace E']
+  {n : ℕ} [NeZero n] {g G : CubeGrid n} {K : FluctuationGeometry T ι 𝔊 g.Idx}
+  {D : FluctuationData T F P ι 𝔊 E} {m : ContinuousMultilinearMap ℂ E E'} {ν : Seminorm ℝ F}
+  {𝓛 : Set P} {κ E₀ εV t κ₁ δI M Xsup : ℝ}
+  {O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W} {l : P}
+  {Γ : QuadraticForm ℝ (T → F)} {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)} {Λ : Finset G.Idx}
+  {V : Finset 𝔊 → Type} [∀ S, NormedAddCommGroup (V S)] [∀ S, NormedSpace ℂ (V S)]
+  [∀ S, CompleteSpace (V S)]
+
+/-- **`𝖧(⋃ 𝔐) = ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` in the setting of `lem:fluctuation-identity`**:
+`IsActivityTermConstants.activity_sup_eq_glueAlong` with the hypotheses of the setting. -/
+theorem activity_sup_eq_glueAlong [Nonempty 𝔊]
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (s : m.PartitionSplitting V) {𝔐 : Finset (Finset G.Idx)}
+    (h𝔐 : Cubes.IsMarkedFamily (K.markedCover g G) 𝔐) :
+    activity g G (D.paramTerm K m c O l 0) (𝔐.sup id) =
+      s.glueAlong (Cubes.marksIn (K.markedCover g G)) 𝔐 fun M ↦ activity g G
+        (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
+          (s.blockProd (Cubes.marksIn (K.markedCover g G) M)) c O l 0) M :=
+  h.isActivityTermConstants.activity_sup_eq_glueAlong h.γf_pos h.side_dvd h.toIsActivitySetting
+    h.isProper h.isConnected h.isBackgroundActivityOperators h.isClassLocal h.param_mem s h𝔐
+
+open scoped Classical in
+/-- **`𝖨 = Σ_𝔐 Ξ(𝔐) ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`** (Core, the first display of the proof of
+`lem:marked-expansion`), with upstream's `Ξ(𝔐)` (`CoreLean.PolymerGrid.Xim`), in the setting of
+`lem:fluctuation-identity`, for a splitting `s` of the product `m` of the marked factors over the
+partitions of the marks (`ContinuousMultilinearMap.PartitionSplitting`): the tensor product
+`⊗_{M ∈ 𝔐}` is the map `J` of the partition `(𝔊(M))_{M ∈ 𝔐}` of the marks
+(`ContinuousMultilinearMap.PartitionSplitting.glueAlong`), and `𝖧_{𝔊(M)}` the activity of the
+data with the marked factors of `𝔊(M)` and their product `f_{𝔊(M)}`.  With or without marks:
+without marks `𝔐 = ∅` is the only family, and its term is `Ξ(∅) • J_∅()`, the empty tensor
+product `J_∅() = m()`. -/
+theorem integral_eq_sum_xim_smul_glueAlong
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (s : m.PartitionSplitting V) :
+    D.integral m Γ l =
+      ∑ 𝔐 with Cubes.IsMarkedFamily (K.markedCover g G) 𝔐,
+        CoreLean.PolymerGrid.Xim (Cubes.polymersMeeting Λ)
+            (fun Z ↦ D.vacuumActivity g G K c O l 0 Z) 𝔐 •
+          s.glueAlong (Cubes.marksIn (K.markedCover g G)) 𝔐 fun M ↦ activity g G
+            (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
+              (s.blockProd (Cubes.marksIn (K.markedCover g G) M)) c O l 0) M := by
+  cases isEmpty_or_nonempty 𝔊
+  · rw [h.integral_eq_xim_empty_smul, Cubes.sum_isMarkedFamily_of_isEmpty,
+      s.apply_eq_glueAlong (Cubes.isMarkedFamily_iff_eq_empty.2 rfl).indexedPartition]
+    exact congrArg _ (congrArg _ (funext fun M ↦ (notMem_empty _ M.2).elim))
+  rw [h.integral_eq_sum_xim_smul]
+  exact sum_congr rfl fun 𝔐 h𝔐 ↦ by rw [h.activity_sup_eq_glueAlong s (mem_filter.1 h𝔐).2]
+
+open scoped Classical in
+/-- **`eq:marked-polymer-sum`** (Core, `lem:fluctuation-identity`(iv)): in the setting of
+`lem:fluctuation-identity`, for a splitting `s` of the product `m` of the marked factors over the
+partitions of the marks (`ContinuousMultilinearMap.PartitionSplitting`), the fluctuation integral
+at the background is the sum over the pairs `(𝔐, 𝒵)` of `integral_eq_sum_markedPairs` of
+`(Π_{Z ∈ 𝒵} 𝖧_∅(Z)) • ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, the tensor product `⊗_{M ∈ 𝔐}` being the map `J`
+of the partition `(𝔊(M))_{M ∈ 𝔐}` of the marks
+(`ContinuousMultilinearMap.PartitionSplitting.glueAlong`) and `𝖧_{𝔊(M)}` the activity of the
+data with the marked factors of `𝔊(M)` and their product `f_{𝔊(M)}`.  With or without marks:
+without marks `𝔐 = ∅` is the only family and the statement is `eq:fluctuation-polymers` times
+`m()`, as in the Core ("for `𝔊 = ∅` this is `eq:fluctuation-polymers`"). -/
+theorem integral_eq_sum_markedPairs_glueAlong
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (s : m.PartitionSplitting V) :
+    D.integral m Γ l =
+      ∑ 𝔐 with Cubes.IsMarkedFamily (K.markedCover g G) 𝔐,
+        ∑ 𝒵 ∈ (Cubes.polymersMeeting Λ).powerset with Cubes.IsCompatibleFamily 𝔐 𝒵,
+          (∏ Z ∈ 𝒵, D.vacuumActivity g G K c O l 0 Z) •
+            s.glueAlong (Cubes.marksIn (K.markedCover g G)) 𝔐 fun M ↦ activity g G
+              (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
+                (s.blockProd (Cubes.marksIn (K.markedCover g G) M)) c O l 0) M := by
+  rw [h.integral_eq_sum_xim_smul_glueAlong s]
+  refine sum_congr rfl fun 𝔐 _ ↦ ?_
+  rw [← sum_smul, Cubes.sum_isCompatibleFamily_eq_polymerSum _
+    fun _ ↦ Cubes.isConn_of_mem_polymersMeeting, Cubes.xim_eq_polymerSum_compatibleWith]
+
+end Splitting
+
+end IsFluctuationIdentitySetting
 
 /-! ### `eq:marked-polymer-sum` with the product over the marked polymers -/
 
@@ -578,12 +743,12 @@ theorem integral_eq_sum_xim_smul_prod
             (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
               (ContinuousMultilinearMap.mkPiAlgebra ℂ (Cubes.marksIn (K.markedCover g G) M) 𝔸)
               c O l 0) M := by
-  cases isEmpty_or_nonempty 𝔊
-  · rw [h.integral_eq_xim_empty_smul, Cubes.sum_isMarkedFamily_of_isEmpty, prod_empty]
-    simp
-  rw [h.integral_eq_sum_xim_smul]
+  classical
+  rw [h.integral_eq_sum_xim_smul_glueAlong
+    (ContinuousMultilinearMap.PartitionSplitting.mkPiAlgebra ℂ 𝔊 𝔸)]
   exact sum_congr rfl fun 𝔐 h𝔐 ↦ by
-    rw [h.activity_sup_eq_prod_of_isMarkedFamily (mem_filter.1 h𝔐).2]
+    rw [← (mem_filter.1 h𝔐).2.mkPiAlgebra_glueAlong ℂ]
+    rfl
 
 open scoped Classical in
 /-- **`eq:marked-polymer-sum` with the Core's product over the marked polymers** (Core,
@@ -606,10 +771,12 @@ theorem integral_eq_sum_markedPairs_prod
               (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
                 (ContinuousMultilinearMap.mkPiAlgebra ℂ (Cubes.marksIn (K.markedCover g G) M) 𝔸)
                 c O l 0) M := by
-  rw [h.integral_eq_sum_xim_smul_prod]
-  refine sum_congr rfl fun 𝔐 _ ↦ ?_
-  rw [← sum_smul, Cubes.sum_isCompatibleFamily_eq_polymerSum _
-    fun _ ↦ Cubes.isConn_of_mem_polymersMeeting, Cubes.xim_eq_polymerSum_compatibleWith]
+  classical
+  rw [h.integral_eq_sum_markedPairs_glueAlong
+    (ContinuousMultilinearMap.PartitionSplitting.mkPiAlgebra ℂ 𝔊 𝔸)]
+  exact sum_congr rfl fun 𝔐 h𝔐 ↦ sum_congr rfl fun _ _ ↦ by
+    rw [← (mem_filter.1 h𝔐).2.mkPiAlgebra_glueAlong ℂ]
+    rfl
 
 end IsFluctuationIdentitySetting
 

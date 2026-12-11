@@ -50,7 +50,9 @@ which vanish unless `C` meets `Λ`.  The bijection between the unions `Z` and th
   marks and `X` the union of those with marks.
 * `IsActivityTermConstants.sum_activity_eq_sum_markedClasses`: `Σ_Z 𝖧(Z)` as the sum of these
   products over the unions `Z ⊇ D^#` whose classes without marks meet `Λ`.
-* `IsFluctuationIdentitySetting.integral_eq_sum_markedPairs`: **`eq:marked-polymer-sum`**.
+* `IsFluctuationIdentitySetting.integral_eq_sum_markedPairs`: **`eq:marked-polymer-sum`**, with
+  `𝖧(⋃ 𝔐)` in the place of `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`; the form with the tensor product is in
+  `Core/ActivityProduct.lean`.
 * `IsFluctuationIdentitySetting.integral_eq_sum_polymerSum_smul`,
   `IsFluctuationIdentitySetting.integral_eq_sum_xim_smul`: `𝖨 = Σ_𝔐 Ξ(𝔐) 𝖧(⋃ 𝔐)`, with the
   polymer sum `Ξ(𝔐)` as `Cubes.polymerSum` and as upstream's `CoreLean.PolymerGrid.Xim`, the form
@@ -64,12 +66,13 @@ which vanish unless `C` meets `Λ`.  The bijection between the unions `Z` and th
   `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, which is `𝖧(⋃ 𝔐)` by `lem:fluctuation-identity`(iii), the tensor
   product of the spaces of the marked factors being identified with the product over the members
   of `𝔐`.  The statements here take `𝖧(⋃ 𝔐)`, the activity of the data with all its marked
-  factors, with values in the target `E'` of their product `m`.  For marked factors with values
-  in a commutative algebra the product `𝖧(⋃ 𝔐) = Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is
-  `IsActivityTermConstants.activity_sup_eq_prod_of_isMarkedFamily` (`Core/ActivityProduct.lean`),
-  which gives these representations with the Core's product; for any continuous multilinear `J`
-  in the place of `⊗`, `𝖧(⋃ 𝔐) = J((𝖧_{𝔊(M)}(M))_M)` is
-  `IsActivityTermConstants.activity_sup_eq_comp_marksIn`.
+  factors, with values in the target `E'` of their product `m`.  For a splitting of `m` over the
+  partitions of the marks (`ContinuousMultilinearMap.PartitionSplitting`, the identifications of
+  the tensor products), `𝖧(⋃ 𝔐) = ⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is
+  `IsActivityTermConstants.activity_sup_eq_glueAlong`, and the representations with the Core's
+  tensor product are `IsFluctuationIdentitySetting.integral_eq_sum_markedPairs_glueAlong` and
+  `IsFluctuationIdentitySetting.integral_eq_sum_xim_smul_glueAlong` (`Core/ActivityProduct.lean`),
+  with or without marks.
 * **`𝖧_∅`** is the activity of the data and the geometry with the marks of the empty subset of
   `𝔊` (`FluctuationData.restrictMarks`, `FluctuationGeometry.restrictMarks`), with values in `ℂ`
   and the empty product `1` of marked factors.
@@ -585,10 +588,8 @@ compatible polymers which meet `Λ` and are compatible with every member of `�
 (`Cubes.IsCompatibleFamily`), of `(Π_{Z ∈ 𝒵} 𝖧_∅(Z)) • 𝖧(⋃ 𝔐)`: `𝖧_∅` the activities of the
 data without marks (`FluctuationData.vacuumActivity`), `𝖧(⋃ 𝔐)` the activity of the union of
 the members of `𝔐`, in the place of the Core's `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, to which it is equal by
-`lem:fluctuation-identity`(iii).  For marked factors with values in a commutative algebra this is
-`integral_eq_sum_markedPairs_prod` (`Core/ActivityProduct.lean`); for any continuous multilinear
-`J` in the place of `⊗`, `𝖧(⋃ 𝔐) = J((𝖧_{𝔊(M)}(M))_M)` is
-`IsActivityTermConstants.activity_sup_eq_comp_marksIn`.
+`lem:fluctuation-identity`(iii).  The form with the Core's tensor product, with or without marks,
+is `integral_eq_sum_markedPairs_glueAlong` (`Core/ActivityProduct.lean`).
 
 The marks are nonempty: without marks `𝔐 = ∅` is the only family, and `𝖧(⋃ ∅) = 𝖧(∅) = 0`
 while the Core's empty tensor product is `1`.  The representation is then
@@ -620,11 +621,8 @@ open scoped Classical in
 in the setting of `lem:fluctuation-identity`, the fluctuation integral is the sum over the families
 `𝔐` of marked polymers of the polymer sum `Ξ(𝔐)` of the activities `𝖧_∅` over the polymers
 which meet `Λ` and are compatible with every member of `𝔐`, times `c(𝔐) = 𝖧(⋃ 𝔐)`.  The Core's
-`c(𝔐)` is `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.  For marked factors with values in a commutative algebra,
-`𝖧(⋃ 𝔐) = Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)` is
-`IsActivityTermConstants.activity_sup_eq_prod_of_isMarkedFamily` (`Core/ActivityProduct.lean`),
-and for any continuous multilinear `J` in the place of `⊗`, `𝖧(⋃ 𝔐) = J((𝖧_{𝔊(M)}(M))_M)` is
-`IsActivityTermConstants.activity_sup_eq_comp_marksIn`. -/
+`c(𝔐)` is `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`: that form, with or without marks, is
+`integral_eq_sum_xim_smul_glueAlong` (`Core/ActivityProduct.lean`). -/
 theorem integral_eq_sum_polymerSum_smul [Nonempty 𝔊]
     (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ) :
     D.integral m Γ l = ∑ 𝔐 with Cubes.IsMarkedFamily (K.markedCover g G) 𝔐,
