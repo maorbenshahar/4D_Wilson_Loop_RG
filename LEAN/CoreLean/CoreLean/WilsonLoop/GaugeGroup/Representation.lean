@@ -32,6 +32,7 @@ of a matrix is at most its operator norm (proof of `lem:flat-holonomy`).
 * `CoreLean.WilsonLoop.Irrep.norm_le_repConst_mul`: `‖dπ(iA)‖ ≤ c_π ‖A‖`.
 * `CoreLean.WilsonLoop.Irrep.norm_toHom_expU_sub_one_le`: `‖π(e^{iA}) - 1‖ ≤ c_π ‖A‖` for
   `A ∈ 𝔤`.
+* `CoreLean.WilsonLoop.Irrep.norm_toHom`: `‖π(g)‖ = 1`.
 * `CoreLean.WilsonLoop.Irrep.norm_toHom_conj_sub_one`: `‖π(gWg⁻¹) - 1‖ = ‖π(W) - 1‖`.
 * `CoreLean.WilsonLoop.Irrep.norm_character_sub_one_le`: `|χ(W) - 1| ≤ ‖π(W) - 1‖`.
 
@@ -221,6 +222,12 @@ theorem norm_toHom_expU_sub_one_le {A : Mat} (hA : A ∈ G.lie) :
 /-! ### Conjugation and characters -/
 
 variable (π)
+
+/-- **The matrices of a unitary representation have norm one** for the operator norm: the
+transports of [WL] `lem:word-norm` have norm one. -/
+theorem norm_toHom (g : G.carrier) : ‖(π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ)‖ = 1 :=
+  have : NeZero π.dim := ⟨π.dim_pos.ne'⟩
+  CStarRing.norm_coe_unitary (π.toHom g)
 
 /-- `‖π(g W g⁻¹) - 1‖ = ‖π(W) - 1‖`: the operator norm is invariant under unitary
 conjugation. -/

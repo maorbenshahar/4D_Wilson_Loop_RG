@@ -154,6 +154,7 @@ import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LoopWord
+import CoreLean.WilsonLoop.Core.LoopWordIrrep
 import CoreLean.WilsonLoop.Core.MarkedActivity
 import CoreLean.WilsonLoop.Core.MarkedActivityCases
 import CoreLean.WilsonLoop.Core.MarkedActivityConstants
@@ -568,6 +569,7 @@ import CoreLean.WilsonLoop.GaugeGroup.Polish
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Trace
+import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
 import CoreLean.WilsonLoop.Geometry
 import CoreLean.WilsonLoop.Lattice
 import CoreLean.WilsonLoop.Lattice.AxialGauge
