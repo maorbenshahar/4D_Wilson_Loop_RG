@@ -507,6 +507,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMa
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting

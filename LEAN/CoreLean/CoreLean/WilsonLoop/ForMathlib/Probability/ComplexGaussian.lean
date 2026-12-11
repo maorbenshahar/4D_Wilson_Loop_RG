@@ -570,6 +570,23 @@ theorem complexGaussianIntegral_finsetSum {α : Type*} {Q : E →L[ℝ] E →L[�
   simp_rw [complexGaussianIntegral, Finset.smul_sum,
     integral_finsetSum t fun i hi ↦ (hf i hi).integrable, Finset.smul_sum]
 
+/-- A continuous linear map of a function integrable against `ν_Q` is integrable against `ν_Q`. -/
+theorem _root_.ContinuousLinearMap.complexGaussianIntegrable_comp {F' : Type*}
+    [NormedAddCommGroup F'] [NormedSpace ℂ F'] (L : F →L[ℂ] F') {Q : E →L[ℝ] E →L[ℝ] ℂ}
+    {f : E → F} (hf : ComplexGaussianIntegrable μ Q f) :
+    ComplexGaussianIntegrable μ Q fun x ↦ L (f x) := by
+  simpa only [complexGaussianIntegrable_iff, map_smul] using L.integrable_comp hf.integrable
+
+/-- **`ν_Q` commutes with continuous linear maps**: `∫ L ∘ f dν_Q = L (∫ f dν_Q)` for `f`
+integrable against `ν_Q`. -/
+theorem _root_.ContinuousLinearMap.complexGaussianIntegral_comp_comm [CompleteSpace F]
+    {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℂ F'] [CompleteSpace F']
+    (L : F →L[ℂ] F') {Q : E →L[ℝ] E →L[ℝ] ℂ} {f : E → F} (hf : ComplexGaussianIntegrable μ Q f) :
+    complexGaussianIntegral μ Q (fun x ↦ L (f x)) = L (complexGaussianIntegral μ Q f) := by
+  rw [complexGaussianIntegral, complexGaussianIntegral, map_smul,
+    ← L.integral_comp_comm hf.integrable]
+  simp_rw [map_smul]
+
 variable (μ)
 
 /-- **The root scales inversely to the measure**: `root_{cμ}(Q) = c⁻¹ root_μ(Q)`. -/

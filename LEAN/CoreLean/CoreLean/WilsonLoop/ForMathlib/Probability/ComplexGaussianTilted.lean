@@ -117,6 +117,18 @@ theorem complexGaussianTiltedIntegral_finsetSum {α : Type*} {μ : Measure E}
   simp_rw [complexGaussianTiltedIntegral, Finset.smul_sum, complexGaussianIntegral_finsetSum t hF,
     Finset.smul_sum]
 
+/-- **The tilted integral commutes with continuous linear maps**: `Ψ[L ∘ F] = L Ψ[F]` when the
+integrand is integrable. -/
+theorem _root_.ContinuousLinearMap.complexGaussianTiltedIntegral_comp_comm [CompleteSpace G]
+    {G' : Type*} [NormedAddCommGroup G'] [NormedSpace ℂ G'] [CompleteSpace G'] (L : G →L[ℂ] G')
+    {μ : Measure E} {Q : E →L[ℝ] E →L[ℝ] ℂ} {w : E →L[ℝ] ℂ} {F : E → G}
+    (hF : ComplexGaussianIntegrable μ Q (fun x ↦ cexp (-w x) • F x)) :
+    complexGaussianTiltedIntegral μ Q w (fun x ↦ L (F x)) =
+      L (complexGaussianTiltedIntegral μ Q w F) := by
+  rw [complexGaussianTiltedIntegral, complexGaussianTiltedIntegral, map_smul,
+    ← L.complexGaussianIntegral_comp_comm hF]
+  simp_rw [map_smul]
+
 /-- **The tilted integral is measurable in the functional**: for a continuous linear family
 `y ↦ W y` of functionals and an a.e. strongly measurable `F`,
 `y ↦ ∫ F d(ν_Q tilted by W y)` is a.e. strongly measurable, for s-finite measures `μ` and `ν`. -/
