@@ -3,6 +3,7 @@ import CoreLean.ClusterSequences
 import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 
 /-!
 # Polymers on a grid of cubes and the logarithm of a polymer sum
@@ -51,6 +52,10 @@ as in `Cubes.IsConn`; two polymers are compatible if they are not `≁`.  The tr
   the `𝖤(X)` in parameters in an open subset of a complex normed space (the last sentence of
   `thm:polymer-logarithm`), from the general
   `CoreLean.TreeGraph.differentiableOn_polymer_log`.
+* `CoreLean.WilsonLoop.CubeGrid.norm_polymerLog_sub_le_of_ball`: for activities holomorphic in
+  `s ∈ B(0, ρ)` with the bound of `thm:polymer-logarithm` uniform there, the lemma of Schwarz
+  bounds `𝖤(X)` at a point `z` of the closed disc minus `𝖤(X)` at `0` by `2/ρ · |z|` times the
+  bound of `𝖤(X)` (the proof of `prop:mean-integral`(iv)).
 
 ## Implementation notes
 
@@ -166,6 +171,10 @@ theorem Xi_univ_map [Fintype Q] [DecidablePred (Compat inc)] (z : β → ℂ) :
   · exact hmap S (mem_powerset.1 (mem_filter.1 hS).1)
 
 end CoreLean.Cluster
+
+/-- The constant `C₇ = e^{3κ₂}/c₇` of `thm:polymer-logarithm` is positive. -/
+theorem CoreLean.PolymerGrid.C7_pos : 0 < CoreLean.PolymerGrid.C7 :=
+  div_pos (Real.exp_pos _) CoreLean.PolymerGrid.c7_pos
 
 namespace CoreLean.WilsonLoop
 
@@ -386,6 +395,36 @@ theorem polymer_logarithm_holomorphic {E : Type*} [NormedAddCommGroup E] [Normed
         exact bound_le_hbar hs P hκ hε0 Z)
       Subtype.val X).2
   exact ⟨hX, DifferentiableOn.fun_sum fun X _ ↦ hX X⟩
+
+open scoped Classical in
+/-- **The change of `𝖤(X)` along a disc of activities** (Core, the proof of
+`prop:mean-integral`(iv)): let the activities `H(s)` depend holomorphically on `s` in the disc
+`|s| < ρ`, with the bound `|H(s; Z)| ≤ ε e^{-κ d(Z)}` of `CubeGrid.polymer_logarithm` uniform
+there, and let `|z| ≤ ρ` with the same bound at `z`.  Then
+`|𝖤_{H(z)}(X) - 𝖤_{H(0)}(X)| ≤ 2 C₇ ε e^{-(κ - κ₂) d(X)} |z| / ρ`: `s ↦ 𝖤_{H(s)}(X)` is holomorphic
+(`polymer_logarithm_holomorphic`) and bounded by `C₇ ε e^{-(κ - κ₂) d(X)}`
+(`polymer_logarithm`), and the lemma of Schwarz applies on the closed disc
+(`Complex.norm_sub_le_div_mul_norm_sub_of_mapsTo_ball_of_mem_closedBall`), the point `z` being
+allowed on the boundary. -/
+theorem norm_polymerLog_sub_le_of_ball (P : Finset (Finset g.Idx))
+    (hP : ∀ Z ∈ P, Cubes.IsConn Z) {κ ε : ℝ} (hκ : kappa2 ≤ κ) (hε0 : 0 ≤ ε)
+    (hε : ε ≤ c7 * Real.exp (-3 * κ)) {ρ : ℝ} (H : ℂ → P → ℂ)
+    (hHd : ∀ Z, DifferentiableOn ℂ (fun s ↦ H s Z) (Metric.ball 0 ρ))
+    (hH : ∀ s ∈ Metric.ball (0 : ℂ) ρ, ∀ Z, ‖H s Z‖ ≤ ε * Real.exp (-κ * g.linSize Z.1))
+    {z : ℂ} (hz : z ∈ Metric.closedBall (0 : ℂ) ρ)
+    (hHz : ∀ Z, ‖H z Z‖ ≤ ε * Real.exp (-κ * g.linSize Z.1)) (X : Finset g.Idx) :
+    ‖Cubes.polymerLog P (H z) X - Cubes.polymerLog P (H 0) X‖ ≤
+      2 * (C7 * ε * Real.exp (-(κ - kappa2) * g.linSize X)) / ρ * ‖z‖ := by
+  have hbd : ∀ s, (∀ Z, ‖H s Z‖ ≤ ε * Real.exp (-κ * g.linSize Z.1)) →
+      ‖Cubes.polymerLog P (H s) X‖ ≤ C7 * ε * Real.exp (-(κ - kappa2) * g.linSize X) :=
+    fun s hs ↦ (polymer_logarithm P hP hκ hε0 hε (H s) hs).2.2.2.2 X
+  rcases le_or_gt ρ 0 with hρ | hρ
+  · have : z = 0 := norm_le_zero_iff.1 ((mem_closedBall_zero_iff.1 hz).trans hρ)
+    simp [this]
+  simpa only [sub_zero] using Complex.norm_sub_le_two_mul_div_mul_norm_sub_of_norm_le
+    (f := fun s ↦ Cubes.polymerLog P (H s) X)
+    ((polymer_logarithm_holomorphic P hP hκ hε0 hε Metric.isOpen_ball H hHd hH).1 X) hρ
+    (fun w hw ↦ hbd w (hH w hw)) hz (hbd z hHz)
 
 end CubeGrid
 
