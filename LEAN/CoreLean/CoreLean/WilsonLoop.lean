@@ -152,6 +152,7 @@ import CoreLean.WilsonLoop.Core.LocalFactor
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
+import CoreLean.WilsonLoop.Core.LoopWord
 import CoreLean.WilsonLoop.Core.MarkedActivity
 import CoreLean.WilsonLoop.Core.MarkedActivityCases
 import CoreLean.WilsonLoop.Core.MarkedActivityConstants
