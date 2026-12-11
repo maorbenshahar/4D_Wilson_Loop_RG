@@ -241,6 +241,7 @@ import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepGaussianWeight
 import CoreLean.WilsonLoop.Core.StepIdentity
+import CoreLean.WilsonLoop.Core.StepInnerIntegral
 import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 import CoreLean.WilsonLoop.Core.StepJacobianBound
@@ -272,6 +273,7 @@ import CoreLean.WilsonLoop.Core.SupportedTheorems
 import CoreLean.WilsonLoop.Core.SymbolBridges
 import CoreLean.WilsonLoop.Core.TermConstruction
 import CoreLean.WilsonLoop.Core.TermExpansion
+import CoreLean.WilsonLoop.Core.TermExponent
 import CoreLean.WilsonLoop.Core.TermResample
 import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TestFactorisation
