@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ROperation
+import CoreLean.WilsonLoop.Lattice.ResampleProd
 
 /-!
 # The parts of `Π_{X ∈ 𝒳} 𝐑_X` do not depend on the order of the components
@@ -149,13 +150,8 @@ theorem SameComplexIntegrals.resample {t : ExpansionTerm.{u} (GField G m)}
     (t.resample B κ).SameComplexIntegrals E (t'.resample B κ) := by
   intro f hf ⟨c, hfc⟩
   rw [complexIntegral_resample t B κ hF hf hfc, complexIntegral_resample t' B κ hF' hf hfc]
-  refine h _ (StronglyMeasurable.integral_kernel_prod_right
-    (f := fun V v ↦ f (GField.glue B v V)) (hf.comp_measurable GField.measurable_glue_swap))
-    ⟨max c 0 * κ.bound.toReal, fun V ↦ ?_⟩
-  refine (norm_integral_le_of_norm_le_const
-    (.of_forall fun v ↦ (hfc _).trans (le_max_left c 0))).trans ?_
-  exact mul_le_mul_of_nonneg_left (ENNReal.toReal_mono κ.bound_ne_top
-    (Kernel.measure_le_bound κ V Set.univ)) (le_max_right c 0)
+  exact h _ (GField.stronglyMeasurable_integral_glue κ hf)
+    ⟨_, GField.norm_integral_glue_le κ hfc⟩
 
 end SameComplexIntegrals
 
