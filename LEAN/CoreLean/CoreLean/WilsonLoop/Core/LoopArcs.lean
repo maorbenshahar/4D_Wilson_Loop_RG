@@ -1,3 +1,5 @@
+import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
+import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
 import CoreLean.WilsonLoop.Proof.Refine
 
 /-!
@@ -15,10 +17,22 @@ of `k + 1` arcs `J_j` outside the intervals and the `k` intervals `I_j`
 (`CoreLean.WilsonLoop.ArcSplitting`).  The reading may begin at any bond of the loop: the cyclic
 rotation of the loop which begins there is the concatenation, so an interval may contain the base
 point of the loop, and `J_k J_0` is then the arc outside the intervals through the bond
-`start`.  The parallel transport along
-the loop, read from that bond, is the ordered product of the transports along the pieces
-(`CoreLean.WilsonLoop.ArcSplitting.hol_rotate`), and the character of the transport does not
-depend on the bond at which the reading begins (`CoreLean.WilsonLoop.Irrep.character_hol_rotate`).
+`start`.  The parallel transport along the loop, read from that bond, is the ordered product of
+the transports along the pieces (`CoreLean.WilsonLoop.ArcSplitting.hol_rotate`), and the
+character of the transport does not depend on where the reading begins
+(`CoreLean.WilsonLoop.Irrep.character_hol_eq_of_isRotated`).
+
+A splitting is given by the interleaved list `[J_0, I_1, J_1, …, I_k, J_k]` of its arcs and
+intervals (`CoreLean.WilsonLoop.ArcSplitting.toList`, `CoreLean.WilsonLoop.ArcSplitting.ofList`),
+or by their lengths, the positions of the cuts (`CoreLean.WilsonLoop.ArcSplitting.ofLengths`);
+every splitting is of this form (`CoreLean.WilsonLoop.ArcSplitting.eq_ofLengths`).  A splitting of
+a path on a coarser lattice gives one of the path read on a finer lattice
+(`CoreLean.WilsonLoop.ArcSplitting.refine`, the case `f = refineBond r` of
+`CoreLean.WilsonLoop.ArcSplitting.flatMap`).  Applied to the bonds `C.bonds` of a loop, it gives
+the splittings cut at the bonds of the lattice of the loop; the arcs of traversals of [WL], bonds
+of the lattice of a step, come from the loop read at the lattice of the step, and composing with
+that reading needs the identification of `Bond (r * (s * n))` with `Bond ((r * s) * n)` (not
+done here).
 
 ## Main definitions
 
@@ -28,6 +42,13 @@ depend on the bond at which the reading begins (`CoreLean.WilsonLoop.Irrep.chara
   bond: the one arc is the whole path.
 * `CoreLean.WilsonLoop.ArcSplitting.pieces`: the pieces `J_0, I_1 J_1, …, I_k J_k`, whose
   concatenation is the path read from `start`.
+* `CoreLean.WilsonLoop.ArcSplitting.toList`: the interleaved list `[J_0, I_1, J_1, …, I_k, J_k]`.
+* `CoreLean.WilsonLoop.ArcSplitting.ofList`, `CoreLean.WilsonLoop.ArcSplitting.ofLengths`: the
+  splitting with the interleaved list `[J_0, I_1, J_1, …, I_k, J_k]`, or with pieces of given
+  lengths.
+* `CoreLean.WilsonLoop.ArcSplitting.copy`: the splitting of a path equal to the given one.
+* `CoreLean.WilsonLoop.ArcSplitting.flatMap`, `CoreLean.WilsonLoop.ArcSplitting.refine`: the
+  splitting of the image of a path under `List.flatMap f`, and of a path read on a finer lattice.
 
 ## Main statements
 
@@ -46,8 +67,18 @@ depend on the bond at which the reading begins (`CoreLean.WilsonLoop.Irrep.chara
   product of the transports.
 * `CoreLean.WilsonLoop.ArcSplitting.hol_rotate`: `U(γ) = U(J_0) U(I_1) U(J_1) ⋯ U(I_k) U(J_k)` for
   the path read from `start`.
-* `CoreLean.WilsonLoop.Irrep.character_hol_rotate`: `χ(U(γ))` does not depend on the bond at which
-  the reading of `γ` begins.
+* `CoreLean.WilsonLoop.Irrep.character_hol_eq_of_isRotated`,
+  `CoreLean.WilsonLoop.Irrep.character_hol_rotate`: `χ(U(γ))` does not depend on where the
+  reading of `γ` begins.
+* `CoreLean.WilsonLoop.refinePath_rotate`, `List.IsRotated.refinePath`: reading a rotated path on
+  a finer lattice is rotating the path read there.
+* `CoreLean.WilsonLoop.ArcSplitting.ofList_toList`,
+  `CoreLean.WilsonLoop.ArcSplitting.eq_ofLengths`: every splitting is the splitting with its
+  interleaved list, and with the lengths of its pieces.
+* `CoreLean.WilsonLoop.ArcSplitting.ofLengths_arc`,
+  `CoreLean.WilsonLoop.ArcSplitting.ofLengths_interval`: the pieces of the splitting at given
+  positions; `CoreLean.WilsonLoop.ArcSplitting.length_ofLengths_arc`,
+  `CoreLean.WilsonLoop.ArcSplitting.length_ofLengths_interval`: they have the given lengths.
 
 ## Implementation notes
 
@@ -75,6 +106,23 @@ namespace CoreLean.WilsonLoop
 
 variable {β : Type*}
 
+/-- The concatenation of `2k + 1` lists, grouped in pairs after the first:
+`l_0 ++ (l_1 ++ l_2) ++ ⋯ ++ (l_{2k-1} ++ l_{2k})`. -/
+private theorem flatten_eq_head_append_flatten_pairs {k : ℕ} (L : List (List β))
+    (h : L.length = 2 * k + 1) :
+    L.flatten = L[0] ++ (List.ofFn fun j : Fin k ↦
+      L[2 * j.1 + 1]'(by omega) ++ L[2 * j.1 + 2]'(by omega)).flatten := by
+  induction k generalizing L with
+  | zero =>
+    obtain ⟨l, rfl⟩ := List.length_eq_one_iff.1 h
+    simp
+  | succ k ih =>
+    match L, h with
+    | l₀ :: l₁ :: L, h =>
+      simp only [List.length_cons] at h
+      rw [List.flatten_cons, List.flatten_cons, ih L (by omega), List.ofFn_succ]
+      simp [Nat.mul_succ, List.append_assoc]
+
 /-- **A splitting of a cyclic path at `k` intervals** ([WL] Section `sec:dressed-loops`): the
 path `γ`, read from its bond number `start` (modulo its length), is the concatenation
 `J_0 I_1 J_1 ⋯ I_k J_k` of the `k + 1` arcs `J_j = arc j` outside the intervals and the `k`
@@ -100,7 +148,23 @@ theorem Loop.nodup_refinePath_bonds {n r : ℕ} [NeZero n] (C : Loop n) (hr : 0 
     (refinePath r C.bonds).Nodup :=
   (C.nodup_refinePath hr).of_map _
 
+/-- **Reading a rotated path on a finer lattice** is rotating the path read there by `r` times as
+many bonds. -/
+theorem refinePath_rotate {n : ℕ} (r : ℕ) (γ : List (Bond n)) (s : ℕ) :
+    refinePath r (γ.rotate s) = (refinePath r γ).rotate (r * (s % γ.length)) := by
+  rcases eq_or_ne γ [] with rfl | hγ
+  · simp [refinePath]
+  · rw [refinePath, List.flatMap_rotate, ← refinePath, ← refinePath, length_refinePath,
+      List.length_take_of_le (Nat.mod_lt _ (List.length_pos_iff.2 hγ)).le]
+
+/-- Reading two rotations of a path on a finer lattice gives two rotations of a path. -/
+theorem _root_.List.IsRotated.refinePath {n : ℕ} {γ γ' : List (Bond n)} (h : γ ~r γ') (r : ℕ) :
+    refinePath r γ ~r refinePath r γ' :=
+  h.flatMap _
+
 namespace ArcSplitting
+
+section Generic
 
 variable {γ : List β} {k : ℕ}
 
@@ -228,9 +292,210 @@ theorem disjoint_arc {i j : Fin (k + 1)} (hij : i ≠ j) : (S.arc i).Disjoint (S
 
 end Disjoint
 
+/-! ### Constructions -/
+
+section Constructions
+
+/-- **The interleaved list** `[J_0, I_1, J_1, …, I_k, J_k]` of the arcs outside the intervals
+and the intervals, in the order of the path read from `start`. -/
+def toList (S : ArcSplitting γ k) : List (List β) :=
+  List.ofFn fun i : Fin (2 * k + 1) ↦
+    if h : i.1 % 2 = 0 then S.arc ⟨i.1 / 2, by omega⟩ else S.interval ⟨i.1 / 2, by omega⟩
+
+@[simp] theorem length_toList (S : ArcSplitting γ k) : S.toList.length = 2 * k + 1 := by
+  simp [toList]
+
+/-- The entry `2 j` of the interleaved list is the arc `J_j`. -/
+@[simp] theorem getElem_toList_two_mul (S : ArcSplitting γ k) (j : Fin (k + 1)) :
+    S.toList[2 * j.1]'(by rw [length_toList]; omega) = S.arc j := by
+  simp only [toList, List.getElem_ofFn, show 2 * j.1 % 2 = 0 by omega, ↓reduceDIte]
+  congr
+  omega
+
+/-- The entry `2 j + 1` of the interleaved list is the interval `I_{j+1}`. -/
+@[simp] theorem getElem_toList_two_mul_add_one (S : ArcSplitting γ k) (j : Fin k) :
+    S.toList[2 * j.1 + 1]'(by rw [length_toList]; omega) = S.interval j := by
+  simp only [toList, List.getElem_ofFn, show (2 * j.1 + 1) % 2 ≠ 0 by omega, ↓reduceDIte]
+  congr
+  omega
+
+/-- The concatenation of the interleaved list is the path read from `start`. -/
+theorem flatten_toList (S : ArcSplitting γ k) : S.toList.flatten = γ.rotate S.start := by
+  rw [flatten_eq_head_append_flatten_pairs _ S.length_toList, S.rotate_eq]
+  have h0 := S.getElem_toList_two_mul 0
+  simp only [Fin.val_zero, Nat.mul_zero] at h0
+  simp only [h0, getElem_toList_two_mul_add_one]
+  congr
+  funext j
+  simpa [Nat.mul_succ] using S.getElem_toList_two_mul j.succ
+
+/-- The lengths of the pieces of the interleaved list add up to the length of the path. -/
+theorem sum_map_length_toList (S : ArcSplitting γ k) :
+    (S.toList.map List.length).sum = γ.length := by
+  rw [← List.length_flatten, S.flatten_toList, List.length_rotate]
+
+/-- **The splitting with a given interleaved list**: a list `[J_0, I_1, J_1, …, I_k, J_k]` of
+`2k + 1` lists whose concatenation is the path read from `s`. -/
+def ofList (s : ℕ) (L : List (List β)) (hlen : L.length = 2 * k + 1)
+    (hL : L.flatten = γ.rotate s) : ArcSplitting γ k where
+  start := s
+  arc j := L[2 * j.1]'(by omega)
+  interval j := L[2 * j.1 + 1]'(by omega)
+  rotate_eq := by
+    rw [← hL, flatten_eq_head_append_flatten_pairs L hlen]
+    simp [Nat.mul_succ]
+
+@[simp] theorem ofList_start (s : ℕ) (L : List (List β)) (hlen : L.length = 2 * k + 1)
+    (hL : L.flatten = γ.rotate s) : (ofList s L hlen hL).start = s := rfl
+
+@[simp] theorem ofList_arc (s : ℕ) (L : List (List β)) (hlen : L.length = 2 * k + 1)
+    (hL : L.flatten = γ.rotate s) (j : Fin (k + 1)) :
+    (ofList s L hlen hL).arc j = L[2 * j.1]'(by omega) := rfl
+
+@[simp] theorem ofList_interval (s : ℕ) (L : List (List β)) (hlen : L.length = 2 * k + 1)
+    (hL : L.flatten = γ.rotate s) (j : Fin k) :
+    (ofList s L hlen hL).interval j = L[2 * j.1 + 1]'(by omega) := rfl
+
+/-- **Every splitting is the splitting with its interleaved list.** -/
+@[simp] theorem ofList_toList (S : ArcSplitting γ k) :
+    ofList S.start S.toList S.length_toList S.flatten_toList = S := by
+  ext <;> simp
+
+variable (γ) in
+/-- **The splitting at given positions**: reading the path from its bond `s`, the pieces
+`J_0, I_1, J_1, …, I_k, J_k` have the lengths `sz = [|J_0|, |I_1|, …, |J_k|]`, which add up to
+the length of the path (`List.splitLengths`). -/
+def ofLengths (s : ℕ) (sz : List ℕ) (h : sz.length = 2 * k + 1) (hsum : sz.sum = γ.length) :
+    ArcSplitting γ k :=
+  ofList s (sz.splitLengths (γ.rotate s)) (by rw [List.length_splitLengths, h])
+    (List.flatten_splitLengths _ _ (by rw [List.length_rotate, hsum]))
+
+section OfLengths
+
+variable (s : ℕ) (sz : List ℕ) (h : sz.length = 2 * k + 1) (hsum : sz.sum = γ.length)
+
+@[simp] theorem ofLengths_start : (ofLengths γ s sz h hsum).start = s := rfl
+
+/-- The arc `J_j` of the splitting at given positions: the `sz[2 j]` bonds after the first
+`sz[0] + ⋯ + sz[2 j - 1]` of the path read from `s`. -/
+theorem ofLengths_arc (j : Fin (k + 1)) :
+    (ofLengths γ s sz h hsum).arc j =
+      ((γ.rotate s).drop (sz.take (2 * j.1)).sum).take (sz[2 * j.1]'(by omega)) :=
+  List.getElem_splitLengths _ _ _ _
+
+/-- The interval `I_{j+1}` of the splitting at given positions: the `sz[2 j + 1]` bonds after
+the first `sz[0] + ⋯ + sz[2 j]` of the path read from `s`. -/
+theorem ofLengths_interval (j : Fin k) :
+    (ofLengths γ s sz h hsum).interval j =
+      ((γ.rotate s).drop (sz.take (2 * j.1 + 1)).sum).take (sz[2 * j.1 + 1]'(by omega)) :=
+  List.getElem_splitLengths _ _ _ _
+
+/-- The arc `j` of the splitting at given positions has the length `sz[2 j]`. -/
+@[simp] theorem length_ofLengths_arc (j : Fin (k + 1)) :
+    ((ofLengths γ s sz h hsum).arc j).length = sz[2 * j.1]'(by omega) :=
+  List.splitLengths_length_getElem _ _ (by rw [List.length_rotate, hsum]) _ _
+
+/-- The interval `j` of the splitting at given positions has the length `sz[2 j + 1]`. -/
+@[simp] theorem length_ofLengths_interval (j : Fin k) :
+    ((ofLengths γ s sz h hsum).interval j).length = sz[2 * j.1 + 1]'(by omega) :=
+  List.splitLengths_length_getElem _ _ (by rw [List.length_rotate, hsum]) _ _
+
+end OfLengths
+
+/-- **Every splitting is the splitting at the positions of its cuts**: the splitting read from
+`start` with the lengths of its pieces. -/
+theorem eq_ofLengths (S : ArcSplitting γ k) :
+    S = ofLengths γ S.start (S.toList.map List.length) (by simp) S.sum_map_length_toList := by
+  have hsplit : (S.toList.map List.length).splitLengths (γ.rotate S.start) = S.toList := by
+    rw [← S.flatten_toList, List.splitLengths_map_length_flatten]
+  conv_lhs => rw [← S.ofList_toList]
+  unfold ofLengths
+  congr 1
+  exact hsplit.symm
+
+/-- The splitting without intervals is the splitting at the positions `[|γ|]`. -/
+theorem whole_eq_ofLengths (γ : List β) :
+    whole γ = ofLengths γ 0 [γ.length] rfl (by simp) := by
+  ext j
+  · rfl
+  · simp [ofLengths_arc, Fin.fin_one_eq_zero j]
+  · exact j.elim0
+
+/-- **The splitting of an equal path**, with the same arcs and intervals. -/
+def copy (S : ArcSplitting γ k) {γ' : List β} (h : γ = γ') : ArcSplitting γ' k where
+  start := S.start
+  arc := S.arc
+  interval := S.interval
+  rotate_eq := h ▸ S.rotate_eq
+
+@[simp] theorem copy_start (S : ArcSplitting γ k) {γ' : List β} (h : γ = γ') :
+    (S.copy h).start = S.start := rfl
+
+@[simp] theorem copy_arc (S : ArcSplitting γ k) {γ' : List β} (h : γ = γ') :
+    (S.copy h).arc = S.arc := rfl
+
+@[simp] theorem copy_interval (S : ArcSplitting γ k) {γ' : List β} (h : γ = γ') :
+    (S.copy h).interval = S.interval := rfl
+
+/-- **The splitting of the images**: replacing each element of the path by a list, the images of
+the arcs and the intervals split the image of the path, read from the image of the bond
+`start`.  For a path read on a finer lattice see `CoreLean.WilsonLoop.ArcSplitting.refine`. -/
+def flatMap {β' : Type*} (S : ArcSplitting γ k) (f : β → List β') :
+    ArcSplitting (γ.flatMap f) k where
+  start := ((γ.take (S.start % γ.length)).flatMap f).length
+  arc j := (S.arc j).flatMap f
+  interval j := (S.interval j).flatMap f
+  rotate_eq := by
+    rw [← List.flatMap_rotate, S.rotate_eq, List.flatMap_append, List.flatMap_flatten,
+      List.map_ofFn]
+    simp [Function.comp_def]
+
+variable {β' : Type*} (S : ArcSplitting γ k) (f : β → List β')
+
+@[simp] theorem flatMap_start :
+    (S.flatMap f).start = ((γ.take (S.start % γ.length)).flatMap f).length := rfl
+
+@[simp] theorem flatMap_arc (j : Fin (k + 1)) : (S.flatMap f).arc j = (S.arc j).flatMap f := rfl
+
+@[simp] theorem flatMap_interval (j : Fin k) :
+    (S.flatMap f).interval j = (S.interval j).flatMap f := rfl
+
+end Constructions
+
+end Generic
+
 section Refine
 
-variable {n r : ℕ} [NeZero n] {C : Loop n}
+variable {k n : ℕ} {γ : List (Bond n)}
+
+/-- **A splitting of a path read on a finer lattice**: a splitting of a path of the lattice with
+`n` sites per side gives one of the path read on the lattice with `r n` sites per side, whose
+arcs and intervals are those of the splitting read on that lattice.  Applied to the bonds of a
+loop it gives the splittings cut at the bonds of the lattice of the loop; the arcs of traversals
+of a step of [WL] Section `sec:dressed-loops` need the loop read at the lattice of the step and
+the identification of `Bond (r * (s * n))` with `Bond ((r * s) * n)` (not done here). -/
+def refine (S : ArcSplitting γ k) (r : ℕ) : ArcSplitting (refinePath r γ) k :=
+  S.flatMap (refineBond r)
+
+@[simp] theorem refine_arc (S : ArcSplitting γ k) (r : ℕ) (j : Fin (k + 1)) :
+    (S.refine r).arc j = refinePath r (S.arc j) := rfl
+
+@[simp] theorem refine_interval (S : ArcSplitting γ k) (r : ℕ) (j : Fin k) :
+    (S.refine r).interval j = refinePath r (S.interval j) := rfl
+
+/-- The reading of the refined path begins at the bond `r · m`, for the bond `m` of the path
+at which its reading begins (`start` modulo the length of the path, and `0` on the empty path). -/
+@[simp] theorem refine_start_eq (S : ArcSplitting γ k) (r : ℕ) :
+    (S.refine r).start = r * (γ.take (S.start % γ.length)).length :=
+  length_refinePath r _
+
+/-- The reading of the refined path of a nonempty path begins at the bond
+`r · (start % length)`. -/
+theorem refine_start (S : ArcSplitting γ k) (r : ℕ) (hγ : γ ≠ []) :
+    (S.refine r).start = r * (S.start % γ.length) := by
+  rw [refine_start_eq, List.length_take_of_le (Nat.mod_lt _ (List.length_pos_iff.2 hγ)).le]
+
+variable {r : ℕ} [NeZero n] {C : Loop n}
 
 /-- **The intervals of a splitting of a loop are pairwise disjoint** ([WL] Section
 `sec:dressed-loops`(a)): for a loop read on a lattice with `r ≥ 1` times as many sites per
@@ -268,13 +533,22 @@ theorem ArcSplitting.hol_rotate {γ : List (Bond m)} {k : ℕ} (S : ArcSplitting
   rw [S.rotate_eq, GField.hol_append, GField.hol_flatten, List.map_ofFn]
   simp only [Function.comp_def, GField.hol_append]
 
+/-- **The character of the transport along a cyclic path does not depend on where the reading
+begins**: for a rotation `γ'` of `γ` (`γ ~r γ'`), `χ(U(γ)) = χ(U(γ'))` ([WL] Section
+`sec:dressed-loops`(c) and `eq:pre-grouping`: the words are formed in the cyclic order of each
+loop). -/
+theorem Irrep.character_hol_eq_of_isRotated (π : Irrep G) (V : GField G m) {γ γ' : List (Bond m)}
+    (h : γ ~r γ') : π.character (V.hol γ) = π.character (V.hol γ') := by
+  obtain ⟨s, rfl⟩ := h
+  rw [List.rotate_eq_drop_append_take_mod, GField.hol_append, π.character_mul_comm,
+    ← GField.hol_append, List.take_append_drop]
+
 /-- **The character of the transport along a cyclic path does not depend on the bond at which the
 reading begins**: `χ(U(γ))` is unchanged when `γ` is rotated ([WL] Section `sec:dressed-loops`(c)
 and `eq:pre-grouping`: the words are formed in the cyclic order of each loop). -/
 theorem Irrep.character_hol_rotate (π : Irrep G) (V : GField G m) (γ : List (Bond m)) (s : ℕ) :
-    π.character (V.hol (γ.rotate s)) = π.character (V.hol γ) := by
-  rw [List.rotate_eq_drop_append_take_mod, GField.hol_append, π.character_mul_comm,
-    ← GField.hol_append, List.take_append_drop]
+    π.character (V.hol (γ.rotate s)) = π.character (V.hol γ) :=
+  π.character_hol_eq_of_isRotated V (List.IsRotated.forall γ s)
 
 end GField
 
