@@ -141,6 +141,12 @@ theorem PolymerGrid.two_pow_ten_le_kappa2 : (2 : ℝ) ^ 10 ≤ PolymerGrid.kappa
   unfold PolymerGrid.kappa2
   linarith
 
+/-- `κ₂ = 2⁹(6 log 2 + 2)`, the form of upstream's `ActivitySumArith` and `MarkedActivityArith`. -/
+theorem PolymerGrid.kappa2_eq_two_pow_nine_mul :
+    PolymerGrid.kappa2 = 2 ^ 9 * (6 * Real.log 2 + 2) := by
+  unfold PolymerGrid.kappa2
+  ring
+
 /-- **The rate data of `lem:activity-sum`** (Core, the proof, "The sum", "(iii)" and "(iv)"): the
 inequalities which the proof uses between `κ`, the rate `ρ` of the bound (`τ = ρ + 2`), the
 exponent `β` of the weight `w_P = e^{βκ + 32} w` of a bond and the rate `ρ_D` of the weight `w(Y)`
