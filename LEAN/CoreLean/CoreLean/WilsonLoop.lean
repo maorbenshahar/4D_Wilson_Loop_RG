@@ -247,9 +247,11 @@ import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 import CoreLean.WilsonLoop.Core.StepBoundaryChange
 import CoreLean.WilsonLoop.Core.StepCascade
+import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepData
 import CoreLean.WilsonLoop.Core.StepDataBridge
+import CoreLean.WilsonLoop.Core.StepDataMeasurability
 import CoreLean.WilsonLoop.Core.StepFibre
 import CoreLean.WilsonLoop.Core.StepFibreFactors
 import CoreLean.WilsonLoop.Core.StepField
@@ -373,6 +375,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
