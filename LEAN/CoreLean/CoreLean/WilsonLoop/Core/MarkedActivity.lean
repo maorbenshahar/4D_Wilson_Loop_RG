@@ -16,6 +16,12 @@ bounded there by `e^{θ #(Z₀)}` times the right side of `eq:activity-term-gene
 (`IsBoundedActivityTermFamily`), with numbers `K_𝔠 ≤ K w^{#P}`.  The part "With a mean" is the
 case `θ > 0`.
 
+## Main definitions
+
+* `FluctuationGeometry.markedCentre`: `D' = (D^#(𝔊'))'₀`.
+* `FluctuationGeometry.markedActivityBound`: the right side of `eq:marked-activity-bound`, with
+  the rate `θ` of the part "With a mean".
+
 ## Main statements
 
 * `exp_mul_activityBound_mul_exp_le_marked`: a term of `eq:marked-activity-terms`, with the factor
@@ -29,18 +35,19 @@ case `θ > 0`.
 ## Implementation notes
 
 * **The data.**  The marks of the data are those of `𝔊'`: `D = D^#` is `K.markedUnion univ`, which
-  every `Z₀ = Z₀(𝐃, P)` contains, and `D' = CubeGrid.activityCentre g G D`.  The setting is that
+  every `Z₀ = Z₀(𝐃, P)` contains, and `D' = K.markedCentre g G univ`.  The setting is that
   of `lem:activity-sum` (`IsActivitySumSetting`: `L ≥ 49`, `κ ≥ 10κ₂`, `κ₁ = 4κ`), which is that
   of `lem:marked-activity`; the marked factors are allowed (no `IsEmpty 𝔊`), and the factor
   `‖𝒳_{𝔊'}‖_sup` is the bound `X_sup` of `IsActivitySetting.norm_marked_le`.
 * **The components of `M` meet `D'`.**  The Core's step `W ≤ #(D') + d'` applies
   `lem:contracted-geometry`(v) to each component of `M`, "which contains cubes of `D'`".  This
-  holds for the members of a family of marked polymers
-  (`FluctuationGeometry.IsProper.inter_activityCentre_nonempty_of_isMarkedFamily`) but not for
-  every marked polymer (`Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`); it is
-  the hypothesis `hZ` of the summation, for any union `M` of cubes.  The Core's bound for a bare
-  marked polymer is not shown false by this: the gap is in a step of its proof, which a patched
-  "The sum" with a sharper count of cubes may close.
+  holds for a marked polymer every set `D_G` of which with cubes in `M` lies in `M`
+  (`FluctuationGeometry.IsProper.inter_activityCentre_nonempty`), as for the members of a family
+  of marked polymers, but not for every marked polymer
+  (`Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`); it is the hypothesis `hZ`
+  of the summation, for any union `M` of cubes.  The Core's bound for a bare marked polymer is not
+  shown false by this: the gap is in a step of its proof, which a patched "The sum" with a sharper
+  count of cubes may close.
 * **`(∅, ∅)`.**  With marked factors the pair `(∅, ∅)` may be one of the sum, and the sum over the
   pairs is bounded by `e^W` (`ActivityConditions.norm_activity_pairSum_le_mul_exp_weight`), not
   by `W e^W`.
@@ -61,6 +68,45 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open Cubes
+
+/-! ### The right side of `eq:marked-activity-bound` -/
+
+namespace FluctuationGeometry
+
+variable {T ι 𝔊 : Type*} {n : ℕ} [NeZero n] (g G : CubeGrid n)
+  (K : FluctuationGeometry T ι 𝔊 g.Idx)
+
+/-- **`D' = (D^#(𝔊'))'₀`** (Core, `lem:marked-activity`): the smallest union of cubes of `G`
+(`π_{n+1}`) which contains `D^{∼3}`, for `D = D^#(𝔊')` the union of the sets `D_G`, `G ∈ 𝔊'`
+(`CubeGrid.activityCentre`). -/
+def markedCentre (s : Finset 𝔊) : Finset G.Idx :=
+  CubeGrid.activityCentre g G (K.markedUnion s)
+
+/-- **The right side of `eq:marked-activity-bound`** (Core, `lem:marked-activity`), with a
+prefactor `X` and the rate `θ` of the part "With a mean":
+`X e^{((1 + θ)L⁴ + 1)#(D')} e^{15κ m_D} e^{-9/10 κ d_{n+1}(Z; D')}`, for `D = D^#(𝔊')` with `m_D`
+components, `D' = (D)'₀` (`markedCentre`) and `L` the ratio of the sides of `G` and `g`.  The
+Core's bound is the case `θ = 0`, `X = ‖𝒳_{𝔊'}‖_sup`. -/
+def markedActivityBound (s : Finset 𝔊) (θ κ X : ℝ) (Z : Finset G.Idx) : ℝ :=
+  X * Real.exp (((1 + θ) * ((G.side / g.side : ℕ) : ℝ) ^ 4 + 1) * #(K.markedCentre g G s)) *
+    Real.exp (15 * κ * #(components (K.markedUnion s))) *
+    Real.exp (-(9 / 10 * κ * G.linSizeRel Z (K.markedCentre g G s)))
+
+variable {g G K} {s : Finset 𝔊} {θ θ' κ X X' : ℝ} {Z : Finset G.Idx}
+
+/-- The bound is nonnegative for `X ≥ 0`. -/
+theorem markedActivityBound_nonneg (hX : 0 ≤ X) : 0 ≤ K.markedActivityBound g G s θ κ X Z := by
+  unfold markedActivityBound
+  positivity
+
+/-- The bound is monotone in the prefactor `X ≥ 0` and in the rate `θ`. -/
+theorem markedActivityBound_mono (hX : 0 ≤ X) (hXX' : X ≤ X') (hθ : θ ≤ θ') :
+    K.markedActivityBound g G s θ κ X Z ≤ K.markedActivityBound g G s θ' κ X' Z := by
+  unfold markedActivityBound
+  gcongr
+  exact hX.trans hXX'
+
+end FluctuationGeometry
 
 /-! ### A term of `eq:marked-activity-terms` against `e^{τ d'}` -/
 
@@ -88,13 +134,12 @@ theorem exp_mul_activityBound_mul_exp_le_marked :
     K.activityTermBound θ κ E₀ εV M Xsup (fun _ B ↦ Kc * w ^ #B) cA 𝒟 B *
         Real.exp (-(κ₁ * #(Z \ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B)))) ≤
       Xsup * Kc * Real.exp ((1 + θ) * ((G.side / g.side : ℕ) : ℝ) ^ 4 *
-          #(CubeGrid.activityCentre g G (K.markedUnion univ)) +
-          15 * κ * #(components (K.markedUnion univ))) *
-        Real.exp (-((9 / 10 * κ + 1) *
-          G.linSizeRel Z (CubeGrid.activityCentre g G (K.markedUnion univ)))) *
+          #(K.markedCentre g G univ) + 15 * κ * #(components (K.markedUnion univ))) *
+        Real.exp (-((9 / 10 * κ + 1) * G.linSizeRel Z (K.markedCentre g G univ))) *
         ((∏ y ∈ 𝒟, markedDomainWeight θ M κ E₀ εV cA (K.size y)) *
           ∏ _b ∈ B, activityBondWeight 390 κ (Real.exp (32 * θ) * w)) := by
   have hK := hA.isGridGeometry
+  unfold FluctuationGeometry.markedCentre
   rw [FluctuationGeometry.activityTermBound_eq,
     activityBound_eq_mul_prod K 𝒟 _ hE₀.ne' hεV.ne' hM.ne' hcA.ne', hA.κ₁_eq]
   simp only [markedDomainWeight, domainWeight, activityBondWeight]
@@ -213,32 +258,32 @@ formed from them as `𝖧(M)` is formed from `f(Z₀; ·)` satisfies
 `‖H̃(M)‖ ≤ X_sup K e^{((1 + θ)L⁴ + 1)#(D')} e^{15κ m_D} e^{-9/10 κ d_{n+1}(M; D')}`
 for every union `M` of cubes of `π_{n+1}` each component of which meets `D'`.
 
-With the data restricted to the marked factors of `𝔊' = 𝔊(M)`, `X_sup = ‖𝒳_{𝔊'}‖_sup`, the terms
-of `lem:activity-term` (`θ = 0`, `K_𝔠 = (e^{-½γ₂r²})^{#P}`, `K = 1`) and of the data with a mean
-(`θ = C_m η_m² M⁴`), it is `eq:marked-activity-bound` and its form "With a mean", once these
-families are shown to satisfy `IsBoundedActivityTermFamily` (MA-2b).  The hypothesis on the
-components of `M` is the Core's "each component `Mⁱ` of `M` contains cubes of `D'`", which holds
-for the members of a family of marked polymers
-(`FluctuationGeometry.IsProper.inter_activityCentre_nonempty_of_isMarkedFamily`) but not for every
-marked polymer (`Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`); the Core's
-bound for a bare marked polymer is not shown false by this.  The function
-is holomorphic in `λ` (`IsActivitySetting.differentiableOn_activity_pairSum`). -/
+With the data restricted to the marked factors of `𝔊' = 𝔊(M)`, `X_sup = ‖𝒳_{𝔊'}‖_sup` and the
+terms of `lem:activity-term` (`θ = 0`, `K_𝔠 = (e^{-½γ₂r²})^{#P}`, `K = 1`), it is
+`eq:marked-activity-bound` (`IsActivityTermConstants.norm_activity_restrictParamTerm_le_marked`,
+`Core/MarkedActivityCases.lean`); with the terms of the data with a mean (`θ = C_m η_m² M⁴`) it is
+the form "With a mean", for data whose marks are all those of `𝔊'`
+(`IsMeanTermConstants.norm_activity_paramTerm_le_marked`) and for the marks `𝔊(M)`
+(`IsMeanTermConstants.norm_activity_restrictParamTerm_le_marked`, through
+`IsMeanActivitySetting.comapMarks`).  The hypothesis on the components of `M` is the Core's "each
+component `Mⁱ` of `M` contains cubes of `D'`", which holds for a marked polymer every set `D_G` of
+which with cubes in `M` lies in `M` (`FluctuationGeometry.IsProper.inter_activityCentre_nonempty`),
+as for the members of a family of marked polymers, but not for every marked polymer
+(`Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`); the Core's bound for a bare
+marked polymer is not shown false by this
+(`IsActivityTermConstants.norm_activity_restrictParamTerm_le_marked_of_isMarkedPolymer`).
+The function is holomorphic in `λ` (`IsActivitySetting.differentiableOn_activity_pairSum`). -/
 theorem norm_activity_pairSum_le_marked (hA : IsActivitySumSetting g G K κ κ₁) (hθ₀ : 0 ≤ θ)
     (hθ₁ : θ ≤ 1)
     (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f (K.activityTermBound θ κ E₀ εV M Xsup K𝔠 cA))
     {Kc w : ℝ} (hKc : 0 ≤ Kc) (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ Kc * w ^ #B)
     (hw : 0 ≤ w)
     (hε : 324 * markedActivityConstant θ ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w ≤ 1)
-    {Z : Finset G.Idx}
-    (hZ : ∀ C ∈ components Z, (C ∩ CubeGrid.activityCentre g G (K.markedUnion univ)).Nonempty)
+    {Z : Finset G.Idx} (hZ : ∀ C ∈ components Z, (C ∩ K.markedCentre g G univ).Nonempty)
     {l : P} (hl : l ∈ 𝓛) :
-    ‖activity g G (K.pairSum (f l)) Z‖ ≤
-      Xsup * Kc * Real.exp (((1 + θ) * ((G.side / g.side : ℕ) : ℝ) ^ 4 + 1) *
-          #(CubeGrid.activityCentre g G (K.markedUnion univ))) *
-        Real.exp (15 * κ * #(components (K.markedUnion univ))) *
-        Real.exp (-(9 / 10 * κ *
-          G.linSizeRel Z (CubeGrid.activityCentre g G (K.markedUnion univ)))) := by
+    ‖activity g G (K.pairSum (f l)) Z‖ ≤ K.markedActivityBound g G univ θ κ (Xsup * Kc) Z := by
   classical
+  simp only [FluctuationGeometry.markedActivityBound, FluctuationGeometry.markedCentre] at hZ ⊢
   -- the numbers
   have hK := hA.isGridGeometry
   have hX : 0 ≤ Xsup := hS.Xsup_nonneg hl
