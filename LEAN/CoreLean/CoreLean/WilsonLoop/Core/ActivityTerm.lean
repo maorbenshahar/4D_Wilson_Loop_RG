@@ -397,10 +397,10 @@ theorem paramTerm_eq_sum_pairParamTerm [Fintype ι] [Fintype 𝔊] (l : P) (a : 
     D.paramTerm K m c O l a Z₀ s = K.pairSum (fun 𝒟 B ↦ D.pairParamTerm K m c O l a 𝒟 B s) Z₀ := by
   rw [paramTerm_def, paramIntegral_def]
   simp_rw [resummedTerm, FluctuationGeometry.pairSum_def]
-  rw [ConditioningOperators.condIntegral_finsetSum (K.pairsOf Z₀) fun p hp ↦
-    h p.1 p.2 (FluctuationGeometry.mem_pairsOf.1 hp).1 (FluctuationGeometry.mem_pairsOf.1 hp).2]
-  refine Finset.sum_congr rfl fun p hp ↦ ?_
-  rw [pairParamTerm_def, (FluctuationGeometry.mem_pairsOf.1 hp).2, paramIntegral_def]
+  rw [ConditioningOperators.condIntegral_finsetSum (K.pairsOf Z₀)
+    (FluctuationGeometry.forall_mem_pairsOf.2 h)]
+  refine Finset.sum_congr rfl fun q hq ↦ ?_
+  rw [pairParamTerm_def, (FluctuationGeometry.mem_pairsOf.1 hq).2, paramIntegral_def]
 
 /-- **The conclusion of `lem:activity-term` for a term `f_{𝐃,P,𝔠}`** on a set `U` of `(s, λ)`:
 the term is defined (its integrals converge, `ConditioningOperators.IsCondIntegrable`), it is

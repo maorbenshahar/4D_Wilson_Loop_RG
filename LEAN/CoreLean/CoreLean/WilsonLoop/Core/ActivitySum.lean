@@ -435,9 +435,11 @@ theorem ActivityConditions.coeff_pairSum {T ι 𝔊 : Type*} [Fintype T] [Decida
     ParamExp.coeff σ (K.pairSum (f l) Z₀) 0 =
       K.pairSum (fun 𝒟 B ↦ ParamExp.coeff σ (f l 𝒟 B) 0) Z₀ := by
   rw [FluctuationGeometry.pairSum_def, FluctuationGeometry.pairSum_def,
-    ParamExp.coeff_sum _ fun p hp ↦ ?_]
-  obtain ⟨hB, rfl⟩ := FluctuationGeometry.mem_pairsOf.1 hp
-  exact (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain (F := fun l ↦ f l p.1 p.2)
+    ParamExp.coeff_sum _ (FluctuationGeometry.forall_mem_pairsOf
+      (p := fun 𝒟 B ↦ AnalyticOnNhd ℂ (f l 𝒟 B) (ParamExp.unitBox σ 0)) |>.2
+        fun 𝒟 B hB hZ ↦ ?_)]
+  subst hZ
+  exact (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain (F := fun l ↦ f l 𝒟 B)
     (hfd _ _ hB hZ₀) hl).mono
     (h.unitBox_subset_activityPolydisc_compl _ σ)
 
@@ -489,10 +491,16 @@ theorem differentiableOn_activity_pairSum (Z : Finset G.Idx) :
   simp only [activity_def, activityTerm_def]
   refine DifferentiableOn.fun_sum fun Z₀ hZ₀ ↦ ?_
   have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.nonempty
-  refine DifferentiableOn.congr (DifferentiableOn.fun_sum fun p hp ↦ ?_)
-    fun l hl ↦ hS.coeff_pairSum hfd hZ₀' hl _
-  obtain ⟨hB, rfl⟩ := FluctuationGeometry.mem_pairsOf.1 hp
-  exact hS.differentiableOn_coeff_of_differentiableOn (F := fun l ↦ f l p.1 p.2) (hfd _ _ hB hZ₀') _
+  have h : DifferentiableOn ℂ (K.pairSum (fun 𝒟 B l ↦
+      ParamExp.coeff (Z \ CubeGrid.activityCentre g G Z₀) (f l 𝒟 B) 0) Z₀) 𝓛 :=
+    FluctuationGeometry.pairSum_induction (DifferentiableOn ℂ · 𝓛)
+      (fun _ _ ↦ DifferentiableOn.add) (differentiableOn_const 0) fun 𝒟 B hB hZ ↦ by
+        subst hZ
+        exact hS.differentiableOn_coeff_of_differentiableOn (F := fun l ↦ f l 𝒟 B)
+          (hfd _ _ hB hZ₀') _
+  refine h.congr fun l hl ↦ ?_
+  rw [FluctuationGeometry.pairSum_apply]
+  exact hS.coeff_pairSum hfd hZ₀' hl _
 
 /-- **The summation of `lem:activity-sum`** (Core, the proof of (ii), and its parts "(iii)" and
 "(iv)"): in the setting of `lem:activity-term`, without marked factors, in the setting of

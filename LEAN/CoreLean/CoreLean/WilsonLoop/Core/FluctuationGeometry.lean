@@ -49,7 +49,13 @@ supplies their cubes.
 * `FluctuationGeometry.markedUnion_subset_pairUnion`: every set `Z₀(𝐃, P)` contains `D^#`.
 * `FluctuationGeometry.sum_pairSum`, `.sum_univ_pairSum`: the sets `pairsOf Z₀` are the fibres of
   `(𝐃, P) ↦ Z₀(𝐃, P)`, so a sum over the `Z₀` of the sums over their pairs is a sum over the pairs;
-  `FluctuationGeometry.pairsOf_empty`: `(∅, ∅)` is the only pair of `∅` without marked factors.
+  `FluctuationGeometry.pairUnion_eq_empty_iff`, `.pairsOf_empty`: `(∅, ∅)` is the only pair of `∅`
+  without marked factors.
+* The API of the sum over the pairs: `FluctuationGeometry.forall_mem_pairsOf` (the hypotheses on
+  the pairs of `Z₀`), `.pairSum_congr`, `.map_pairSum`, `.pairSum_induction`, `.norm_pairSum_le`,
+  `.pairSum_le_pairSum`.
+* `FluctuationGeometry.IsDomainSummable.sum_filter_subset_le`: `eq:domain-sum` summed over the
+  cubes of a union.
 * `CubeGrid.activityCentre_union`: `(Z₀ ∪ Z₀')' = Z'₀ ∪ (Z₀')'`.
 
 ## Implementation notes
@@ -371,6 +377,13 @@ theorem mk_mem_pairsOf_pairUnion {𝒟 : Finset ι} {B : Finset T} (hB : B ⊆ K
     (𝒟, B) ∈ K.pairsOf (K.pairUnion 𝒟 B) :=
   mem_pairsOf.2 ⟨hB, rfl⟩
 
+/-- **A property of the pairs of `Z₀`**, stated on the pairs `(𝐃, P)` with `P ⊆ outerBonds 𝐃` and
+`Z₀(𝐃, P) = Z₀`: the form in which the hypotheses of the sums over the pairs are given. -/
+theorem forall_mem_pairsOf {Z₀ : Finset Q} {p : Finset ι → Finset T → Prop} :
+    (∀ q ∈ K.pairsOf Z₀, p q.1 q.2) ↔
+      ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ → p 𝒟 B := by
+  simp only [mem_pairsOf, Prod.forall, and_imp]
+
 /-- **`(∅, ∅)` is the only pair of `∅`** (Core, `def:fluctuation-activities`(ii): "if `𝔊 = ∅`, the
 pair `(∅, ∅)` has `Z₀ = ∅`"), without marked factors and for a proper geometry. -/
 theorem pairsOf_empty [IsEmpty 𝔊] (hK : K.IsProper) : K.pairsOf ∅ = {(∅, ∅)} := by
@@ -405,13 +418,13 @@ theorem pairSum_def (f : Finset ι → Finset T → M) (Z₀ : Finset Q) :
 theorem pairSum_congr
     (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ → f 𝒟 B = g 𝒟 B) :
     K.pairSum f Z₀ = K.pairSum g Z₀ :=
-  sum_congr rfl fun p hp ↦ h p.1 p.2 (mem_pairsOf.1 hp).1 (mem_pairsOf.1 hp).2
+  sum_congr rfl (forall_mem_pairsOf.2 h)
 
 /-- The sum over the pairs of `Z₀` vanishes if every term of a pair of `Z₀` does. -/
 theorem pairSum_eq_zero
     (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ → f 𝒟 B = 0) :
     K.pairSum f Z₀ = 0 :=
-  sum_eq_zero fun p hp ↦ h p.1 p.2 (mem_pairsOf.1 hp).1 (mem_pairsOf.1 hp).2
+  sum_eq_zero (forall_mem_pairsOf.2 h)
 
 /-- **A property of the sum over the pairs from one of its terms**: a property which holds for `0`
 and is stable under sums (holomorphy, analyticity, measurability, integrability) holds for the sum
@@ -419,7 +432,7 @@ over the pairs of `Z₀` if it holds for the term of every pair of `Z₀`. -/
 theorem pairSum_induction (p : M → Prop) (hadd : ∀ a b, p a → p b → p (a + b)) (hzero : p 0)
     (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ → p (f 𝒟 B)) :
     p (K.pairSum f Z₀) :=
-  sum_induction _ p hadd hzero fun q hq ↦ h q.1 q.2 (mem_pairsOf.1 hq).1 (mem_pairsOf.1 hq).2
+  sum_induction _ p hadd hzero (forall_mem_pairsOf.2 h)
 
 @[simp]
 theorem pairSum_zero : K.pairSum (fun _ _ ↦ (0 : M)) Z₀ = 0 :=
@@ -430,8 +443,10 @@ theorem pairSum_add (f g : Finset ι → Finset T → M) (Z₀ : Finset Q) :
   sum_add_distrib
 
 /-- **An additive map commutes with the sum over the pairs**: for instance an evaluation
-(`pairSum_apply`), a coefficient of the parameter expansion, an integral or a continuous linear
-map. -/
+(`pairSum_apply`) or a continuous linear map (such as `J.flip y` for a bilinear `J`).  Maps which
+are additive only under hypotheses on the terms (an integral, `condIntegral`, a coefficient of the
+parameter expansion) commute with it through `pairSum_def` and their `Finset` form
+(`integral_finset_sum`), with the hypotheses on the terms given by `forall_mem_pairsOf`. -/
 theorem map_pairSum {F : Type*} [FunLike F M N] [AddMonoidHomClass F M N] (φ : F)
     (f : Finset ι → Finset T → M) (Z₀ : Finset Q) :
     φ (K.pairSum f Z₀) = K.pairSum (fun 𝒟 B ↦ φ (f 𝒟 B)) Z₀ :=
@@ -449,10 +464,11 @@ theorem norm_pairSum_le {E : Type*} [SeminormedAddCommGroup E] (f : Finset ι �
   norm_sum_le _ _
 
 /-- The sum over the pairs of `Z₀` is monotone in the terms of the pairs of `Z₀`. -/
+@[gcongr]
 theorem pairSum_le_pairSum [PartialOrder M] [IsOrderedAddMonoid M]
     (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ → f 𝒟 B ≤ g 𝒟 B) :
     K.pairSum f Z₀ ≤ K.pairSum g Z₀ :=
-  sum_le_sum fun p hp ↦ h p.1 p.2 (mem_pairsOf.1 hp).1 (mem_pairsOf.1 hp).2
+  sum_le_sum (forall_mem_pairsOf.2 h)
 
 /-- **`pairSum` over `∅`** without marked factors, for a proper geometry: the term of `(∅, ∅)`. -/
 theorem pairSum_empty [IsEmpty 𝔊] (hK : K.IsProper) (f : Finset ι → Finset T → M) :
@@ -467,7 +483,7 @@ theorem sum_pairSum (f : Finset ι → Finset T → M) (t : Finset (Finset Q)) :
   sum_fiberwise_eq_sum_filter _ _ _ _
 
 /-- **The sum over all the unions `Z₀` of the sums over their pairs** is the sum over all the pairs
-(Core, `eq:mayer-resummed`). -/
+(Core, `eq:mayer-resummed`; the step "the integrand" of the proof of `lem:fluctuation-identity`). -/
 theorem sum_univ_pairSum [Fintype Q] (f : Finset ι → Finset T → M) :
     ∑ Z₀, K.pairSum f Z₀ = ∑ p ∈ K.pairs, f p.1 p.2 :=
   sum_fiberwise _ _ _
