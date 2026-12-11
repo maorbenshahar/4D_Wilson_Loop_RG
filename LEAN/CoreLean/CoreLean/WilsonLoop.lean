@@ -374,6 +374,7 @@ import CoreLean.WilsonLoop.Core.WalkTermFamily
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
+import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap

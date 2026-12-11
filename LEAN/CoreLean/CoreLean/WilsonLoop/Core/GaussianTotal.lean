@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LevelSums
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
+import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 
 /-!
 # The total of the Gaussian factors
@@ -178,9 +179,10 @@ torus in the units of `T^{(k)}`, which is `2L^{e+m+1}` for every step; the proof
 `lem:action-coefficient`(ii), `S-lem:zero-order-family`) and their moments of the orders `0, 1, 2`
 (Core `eq:polarisation-moments`, `lem:action-coefficient`(iii), [WL] `lem:infinite-volume`(iii)).
 The moments of the level `j + 1` on the torus of the step `n + 1` are compared with
-`b_{j+1} = zeroCouplingCoeff P j`, which is defined on the chain of the step `j + 1`: this needs the
-re-indexing of the functionals between the chains (ledger row 430, the same torus with
-`m' = m + n - j`). -/
+`b_{j+1} = zeroCouplingCoeff P j`, which is defined on the chain of the step `j + 1`, by
+[WL] `lem:infinite-volume`(iii) at every level of every torus of every chain, with an error which
+depends on `m` only (`exists_abs_levelMoment_sub_zeroCouplingCoeff_le_uniform`); the re-indexing
+between the chains is in its proof (`levelMoment_eq_zeroCouplingMoment`, ledger row 430). -/
 theorem exists_norm_levelSymbol_le_cube [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∃ ε : ℕ → ℝ,
       Tendsto ε atTop (𝓝 0) ∧ (∀ m, 0 ≤ ε m) ∧ ∀ n m : ℕ,

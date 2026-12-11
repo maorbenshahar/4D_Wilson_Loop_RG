@@ -23,6 +23,11 @@ earlier step.
   a step admits the earlier steps, and the step for a smaller block size.
 * `CoreLean.WilsonLoop.Scales.eventually_admitsStep_torusChain`: the tori of the chain eventually
   admit the step.
+* `CoreLean.WilsonLoop.Scales.cellNum_torusChain`,
+  `CoreLean.WilsonLoop.Scales.cellNum_succ_torusChain_le_cellNum`: the sides of `𝕋_m` in the
+  units of the levels `i ≤ n + 1`, at least the side `2L^{e+m+1}` in the units of the step;
+  `CoreLean.WilsonLoop.Scales.cellNum_torusChain_add_sub`: `𝕋_m` of the step `n + 1` is `𝕋_{m+n-j}`
+  of the step `j + 1`.
 
 ## Implementation notes
 
@@ -77,6 +82,29 @@ theorem le_mT_torusChain : e ≤ (torusChain L hL h3 n e m).mT := by
 theorem cellNum_succ_torusChain :
     (torusChain L hL h3 n e m).cellNum (n + 1) = 2 * L ^ (e + m + 1) := by
   simp [cellNum]
+
+/-- `T^{(i)}`, `i ≤ n + 1`, has `2L^{e+m+1+(n+1-i)}` points per side on `𝕋_m`. -/
+theorem cellNum_torusChain {i : ℕ} (hi : i ≤ n + 1) :
+    (torusChain L hL h3 n e m).cellNum i = 2 * L ^ (e + m + 1 + (n + 1 - i)) := by
+  simp only [cellNum, torusChain_k, torusChain_mT]
+  congr 2
+  omega
+
+/-- On `𝕋_m` every lattice `T^{(i)}`, `i ≤ n + 1`, has at least the `2L^{e+m+1}` points per side
+of `T^{(n+1)}`. -/
+theorem cellNum_succ_torusChain_le_cellNum {i : ℕ} (hi : i ≤ n + 1) :
+    2 * L ^ (e + m + 1) ≤ (torusChain L hL h3 n e m).cellNum i := by
+  rw [cellNum_torusChain hi]
+  exact Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by omega) (by omega))
+
+/-- **The torus `𝕋_m` of the step `n + 1` is the torus `𝕋_{m+n-j}` of the step `j + 1`**, `j ≤ n`:
+the lattices `T^{(i)}` have the same numbers of points per side on the two, since `m_𝕋 + k` is the
+same. -/
+theorem cellNum_torusChain_add_sub {j : ℕ} (hj : j ≤ n) (i : ℕ) :
+    (torusChain L hL h3 j e (m + (n - j))).cellNum i = (torusChain L hL h3 n e m).cellNum i := by
+  simp only [cellNum, torusChain_k, torusChain_mT]
+  congr 2
+  omega
 
 /-! ### The tori which admit a step -/
 

@@ -62,11 +62,8 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   base (Core `eq:moved-minimiser`, `def:polarisation`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelNormalisation_eq`: the closed form
   `Z^{(j)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` on the tori of the chain, in a real setting.
-* Sorried, about the defined objects:
-  - `exists_tendsto_zeroCouplingMoment`: the limit exists ([WL] `lem:infinite-volume`(iii));
-  - `eventuallyConst_zeroCouplingCoeff`: `b` does not depend on the setting ([WL]
-    `eq:beta-split`).
-* `CoreLean.WilsonLoop.tendsto_zeroCouplingMoment`: the moments converge to `b_{n+1}`.
+* Sorried, about the defined objects: `eventuallyConst_zeroCouplingCoeff`, `b` does not depend on
+  the setting ([WL] `eq:beta-split`).
 
 The statements below are proved at every level `j + 1 ≤ n + 1` of the torus of the step `n + 1`,
 those about `F_m` being their last level.  That `Z^{(j)}(U_{j+1}(e^{iB})) > 0` for `B` near `0`
@@ -76,8 +73,10 @@ functionals of the levels are analytic at `0` (`analyticAt_levelFunction`,
 `analyticAt_zeroCouplingFunction`), in `Core/ZeroCouplingAnalytic.lean`; their symmetries (the
 constant gauge transformations and the lattice symmetries of `T^{(j+1)}`,
 `levelFunction_comp_adField`, `levelFunction_comp_latticeSymm`), in
-`Core/ZeroCouplingCovariance.lean`; the one-loop window ([WL] `thm:one-loop-window`,
-`exists_abs_sum_zeroCouplingCoeff_sub_le`), in `Core/OneLoopWindow.lean`.
+`Core/ZeroCouplingCovariance.lean`; the limit of the moments and its rate ([WL]
+`lem:infinite-volume`(iii), `exists_abs_levelMoment_sub_zeroCouplingCoeff_le`,
+`tendsto_zeroCouplingMoment`), in `Core/ZeroCouplingLimit.lean`; the one-loop window ([WL]
+`thm:one-loop-window`, `exists_abs_sum_zeroCouplingCoeff_sub_le`), in `Core/OneLoopWindow.lean`.
 
 ## Implementation notes
 
@@ -105,13 +104,9 @@ constant gauge transformations and the lattice symmetries of `T^{(j+1)}`,
   regime where it is a Gaussian integral, and `log 0 = 0`.  The polarisation reads the germ of `F`
   at `0` only (`polarisation_congr`), so the statements about `F` are germs at `0`
   (`=ᶠ[𝓝 0]`, `AnalyticAt`).
-* **The rate.**  [WL] `lem:infinite-volume`(iii) also bounds the distance of the moment on an
-  admitting torus to the limit (Core `eq:infinite-volume-coefficient`); only the existence of the
-  limit is stated here.
 * **The group.**  The statements at the trivial base (`DomainSeq.movedMinimiser_one_zero`,
   `torusMovedMinimiser_zero`, `ZeroCouplingSetting.levelMinimiser_zero`) do not assume the group
-  connected.  The regime (`ZeroCouplingSetting.regime_neBot`), the limit of the moments
-  (`exists_tendsto_zeroCouplingMoment`, `tendsto_zeroCouplingMoment`) and
+  connected.  The regime (`ZeroCouplingSetting.regime_neBot`) and
   `eventuallyConst_zeroCouplingCoeff` keep the Core's compact connected group (`sec:group`), as the
   typeclass `[ConnectedSpace G.carrier]`.
 
@@ -388,9 +383,9 @@ As in the source (the proof of `S-prop:gaussian-total`: "`Π_j` the polarisation
 `𝐄^{(j)}_0` on `𝕋`"), the functional of the level `j + 1` lives on the torus `𝕋 = 𝕋_m` of the step
 `n + 1`, whose top lattice is `T^{(n+1)}`; its symmetries and its analyticity are proved there at
 every level (`levelFunction_comp_latticeSymm`, `analyticAt_levelFunction`).  Only the coefficient
-`b_{j+1} = zeroCouplingCoeff P j` is defined on the chain of the step `j + 1` (ledger row 430),
-which matters where the moments of the level are compared with it
-(`exists_norm_levelSymbol_le_cube`). -/
+`b_{j+1} = zeroCouplingCoeff P j` is defined on the chain of the step `j + 1`; the moments of the
+levels are compared with it on every torus of every chain, with the rate of [WL]
+`lem:infinite-volume`(iii), by `exists_abs_levelMoment_sub_zeroCouplingCoeff_le`. -/
 def levelFunction (n m : ℕ) (j : Fin (n + 1)) :
     (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) →
       ℝ :=
@@ -520,8 +515,8 @@ def zeroCouplingMoment (P : ZeroCouplingSetting G L) (n m : ℕ) : ℝ :=
 /-- **The coefficient `b_{n+1}` at zero coupling** ([WL] `eq:beta-split`, read through
 `lem:zero-coupling-family`): the limit along the chain `𝔗_∞` of the polarisation coefficients of
 `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))` (`zeroCouplingMoment`).  The index is shifted: `n` stands for
-the step `n + 1`.  The limit exists (`exists_tendsto_zeroCouplingMoment`); `limUnder` makes the
-definition total. -/
+the step `n + 1`.  The limit exists (`exists_tendsto_zeroCouplingMoment`, in
+`Core/ZeroCouplingLimit.lean`); `limUnder` makes the definition total. -/
 def zeroCouplingCoeff (P : ZeroCouplingSetting G L) (n : ℕ) : ℝ :=
   limUnder atTop (zeroCouplingMoment P n)
 
@@ -531,23 +526,6 @@ theorem zeroCouplingCoeff_eq_of_tendsto {P : ZeroCouplingSetting G L} {n : ℕ} 
   h.limUnder_eq
 
 /-! ### The results of [WL] about the coefficients -/
-
-/-- **The limit `b_{n+1}` exists** ([WL] `lem:infinite-volume`(iii) for the family of order zero,
-with Supplement `S-lem:zero-order-family`, Core `cor:infinite-volume-coefficient` and
-`lem:pair-terms`(iii)), in the regime: the moments `β(F_m)` converge along the chain.  The rate of
-[WL] (the moment on an admitting torus is within `2 C_* M^6 C_9 E_0 e^{-δ_4 ℓ_m/(4a_{n+1})}` of the
-limit, Core `eq:infinite-volume-coefficient`) is not stated. -/
-theorem exists_tendsto_zeroCouplingMoment [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
-      ∃ b : ℝ, Tendsto (zeroCouplingMoment P n) atTop (𝓝 b) := by
-  sorry
-
-/-- **The moments `β(F_m)` converge to `b_{n+1}`** along the chain, in the regime
-(`exists_tendsto_zeroCouplingMoment`). -/
-theorem tendsto_zeroCouplingMoment [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
-      Tendsto (zeroCouplingMoment P n) atTop (𝓝 (zeroCouplingCoeff P n)) :=
-  (exists_tendsto_zeroCouplingMoment).mono fun _ h n ↦ tendsto_nhds_limUnder (h n)
 
 /-- **`b` does not depend on the setting** ([WL] `eq:beta-split`: the coefficients at zero coupling
 are "determined by `L`, `G`, the averaging operations, and `k`, and they involve no coupling,
