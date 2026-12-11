@@ -466,7 +466,8 @@ theorem CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain
     {l : P} (hl : l ∈ 𝓛) :
     AnalyticOnNhd ℂ (F l)
       (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
-  (hF.curry_left hl).analyticOnNhd_of_finiteDimensional (CubeGrid.isOpen_activityPolydisc_compl _ _)
+  (hF.curry_left_prod hl).analyticOnNhd_of_finiteDimensional
+    (CubeGrid.isOpen_activityPolydisc_compl _ _)
 
 variable {κ δI M εV cA CA : ℝ} (h : ActivityConditions κ κ₁ δI M εV cA CA)
   (hF : DifferentiableOn ℂ (fun x ↦ F x.2 x.1)
@@ -481,7 +482,7 @@ theorem ActivityConditions.differentiableOn_coeff_of_differentiableOn (σ : Fins
   have hbox := h.unitBox_subset_activityPolydisc_compl (G := G) Z₀ σ
   refine ParamExp.differentiableOn_coeff
     (fun l hl ↦ (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain hF hl).mono hbox)
-    fun _ hq ↦ hF.curry_right (hbox hq)
+    fun _ hq ↦ hF.curry_right_prod (hbox hq)
 
 /-- **The coefficient of a term** (Core, the proof of `lem:activity-sum`, "The terms"):
 `lem:parameter-expansion` on the polydisc `|s(Δ)| < e^{κ₁+1}` of `lem:activity-term` bounds the

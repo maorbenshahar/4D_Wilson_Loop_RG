@@ -191,7 +191,7 @@ theorem differentiableOn_paramTerm_of_mem (hc : IsActivityTermConstants.{u} c γ
     (hl : l ∈ 𝓛) :
     DifferentiableOn ℂ (D.paramTerm K m c O l 0 Z₀)
       (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
-  (hc.differentiableOn_paramTerm hS hZ₀ hO).curry_left hl
+  (hc.differentiableOn_paramTerm hS hZ₀ hO).curry_left_prod hl
 
 /-- **`lem:fluctuation-identity`(ii)** (Core): in the setting of `lem:activity-term`, with the
 bounds of the walk expansions on the polydisc of all the parameters outside the centre and
