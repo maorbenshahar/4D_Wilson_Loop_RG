@@ -24,7 +24,8 @@ term `𝖦` and the integral `f = ∫ 𝖦 dμ₀` at one point are `Conditionin
 * `paramIntegral`, `FluctuationData.paramTerm`: `f(Z₀; s)` for any integrand, and for `𝖥(Z₀; ·)`.
 * `IsCentreIndependent`: the operators do not read the parameters of the cubes of `Z'₀`.
 * `Cubes.ComponentsMeet`: every connected component of `Z` contains one of `Y`.
-* `activityTerm`, `IsActivityPair`, `activity`: `𝖧(Z, Z₀)`, the pairs of (v), and `𝖧(Z)`.
+* `activityTerm`, `IsActivityPair`, `activityPairs`, `activity`: `𝖧(Z, Z₀)`, the pairs of (v),
+  the unions `Z₀` of the pairs of `Z`, and `𝖧(Z)`.
 
 ## Main statements
 
@@ -34,6 +35,8 @@ term `𝖦` and the integral `f = ∫ 𝖦 dμ₀` at one point are `Conditionin
   `σ` has its component disjoint from `Y`.
 * `paramIntegral_congr_of_isCentreIndependent`: for centre-independent operators, `f(Z₀; s)` reads
   `s` outside `Z'₀` only.
+* The API of the activity: `activity_congr`, `activity_eq_zero`, `activity_induction`,
+  `norm_activity_le`, stated on the pairs `(Z, Z₀)`.
 
 ## Implementation notes
 
@@ -222,15 +225,53 @@ structure IsActivityPair (Z : Finset G.Idx) (Z₀ : Finset g.Idx) : Prop where
 instance (Z : Finset G.Idx) : DecidablePred (IsActivityPair g G Z) := fun _ ↦
   decidable_of_iff _ (isActivityPair_iff g G Z _).symm
 
+/-- **The unions `Z₀` of the pairs `(Z, Z₀)`** of `def:fluctuation-activities`(v): the nonempty
+unions `Z₀` of cubes of `g` with `Z'₀ ⊆ Z` such that every connected component of `Z` contains one
+of `Z'₀` (`IsActivityPair`), over which `𝖧(Z)` sums. -/
+def activityPairs (Z : Finset G.Idx) : Finset (Finset g.Idx) :=
+  {Z₀ | IsActivityPair g G Z Z₀}
+
+variable {g G} in
+@[simp]
+theorem mem_activityPairs {Z : Finset G.Idx} {Z₀ : Finset g.Idx} :
+    Z₀ ∈ activityPairs g G Z ↔ IsActivityPair g G Z Z₀ := by
+  simp [activityPairs]
+
 /-- **`𝖧(Z)`** (Core, `def:fluctuation-activities`(v)): the sum of the terms `𝖧(Z, Z₀)` over the
 nonempty unions `Z₀` of cubes of `g` with `Z'₀ ⊆ Z` such that every connected component of `Z`
-contains one of `Z'₀` (`IsActivityPair`). -/
+contains one of `Z'₀` (`activityPairs`). -/
 def activity (f : Finset g.Idx → (G.Idx → ℂ) → E') (Z : Finset G.Idx) : E' :=
-  ∑ Z₀ : Finset g.Idx with IsActivityPair g G Z Z₀, activityTerm g G f Z Z₀
+  ∑ Z₀ ∈ activityPairs g G Z, activityTerm g G f Z Z₀
 
 theorem activity_def (f : Finset g.Idx → (G.Idx → ℂ) → E') (Z : Finset G.Idx) :
-    activity g G f Z = ∑ Z₀ : Finset g.Idx with IsActivityPair g G Z Z₀, activityTerm g G f Z Z₀ :=
+    activity g G f Z = ∑ Z₀ ∈ activityPairs g G Z, activityTerm g G f Z Z₀ :=
   rfl
+
+variable {g G} {f f' : Finset g.Idx → (G.Idx → ℂ) → E'} {Z : Finset G.Idx}
+
+/-- Two families whose terms `𝖧(Z, Z₀)` agree on the pairs `(Z, Z₀)` have the same activity
+`𝖧(Z)`. -/
+theorem activity_congr
+    (h : ∀ Z₀, IsActivityPair g G Z Z₀ → activityTerm g G f Z Z₀ = activityTerm g G f' Z Z₀) :
+    activity g G f Z = activity g G f' Z :=
+  Finset.sum_congr rfl fun Z₀ hZ₀ ↦ h Z₀ (mem_activityPairs.1 hZ₀)
+
+/-- The activity `𝖧(Z)` vanishes if its terms `𝖧(Z, Z₀)` do on the pairs `(Z, Z₀)`. -/
+theorem activity_eq_zero (h : ∀ Z₀, IsActivityPair g G Z Z₀ → activityTerm g G f Z Z₀ = 0) :
+    activity g G f Z = 0 :=
+  Finset.sum_eq_zero fun Z₀ hZ₀ ↦ h Z₀ (mem_activityPairs.1 hZ₀)
+
+/-- **A property of the activity from one of its terms**: a property which holds for `0` and is
+stable under sums holds for `𝖧(Z)` if it holds for the term `𝖧(Z, Z₀)` of every pair `(Z, Z₀)`. -/
+theorem activity_induction (p : E' → Prop) (hadd : ∀ a b, p a → p b → p (a + b)) (hzero : p 0)
+    (h : ∀ Z₀, IsActivityPair g G Z Z₀ → p (activityTerm g G f Z Z₀)) : p (activity g G f Z) :=
+  Finset.sum_induction _ p hadd hzero fun Z₀ hZ₀ ↦ h Z₀ (mem_activityPairs.1 hZ₀)
+
+/-- **The triangle inequality for the activity**: `‖𝖧(Z)‖ ≤ Σ_{Z₀} ‖𝖧(Z, Z₀)‖`, over the pairs
+`(Z, Z₀)`. -/
+theorem norm_activity_le :
+    ‖activity g G f Z‖ ≤ ∑ Z₀ ∈ activityPairs g G Z, ‖activityTerm g G f Z Z₀‖ :=
+  norm_sum_le _ _
 
 end Activity
 

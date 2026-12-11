@@ -27,7 +27,7 @@ connected.
 ## Main statements
 
 * `CubeGrid.isConn_activityCentre`: the centre `Z'₀` of a connected union is connected.
-* `IsActivityPair.union`, `IsActivityPair.centredPart`, `sum_isActivityPair_union`: **the pairs of
+* `IsActivityPair.union`, `IsActivityPair.centredPart`, `sum_activityPairs_union`: **the pairs of
   `Z₁ ∪ Z₂` are the unions of the pairs of `Z₁` and of `Z₂`**, as an identity of sums.
 * `activity_union_of_activityTerm`: **`𝖧(Z₁ ∪ Z₂) = J(𝖧₁(Z₁), 𝖧₂(Z₂))`** for any families
   `f(Z₀; ·)` whose terms `𝖧(Z, Z₀)` factorise.
@@ -261,12 +261,11 @@ theorem IsActivityPair.centredPart (hg : g.side ∣ G.side)
 identity of sums, for nonempty separated parts and nested grids: `Z₀ ↦ (Z¹₀, Z²₀)`, the cubes of
 `Z₀` centred in each part, is a bijection from the pairs of the union onto the pairs of pairs of
 the parts, with the inverse `(Z¹₀, Z²₀) ↦ Z¹₀ ∪ Z²₀`. -/
-theorem sum_isActivityPair_union (hg : g.side ∣ G.side)
+theorem sum_activityPairs_union (hg : g.side ∣ G.side)
     (hZ : (wallGraph (ZMod G.num)).Separated (Z₁ : Set G.Idx) Z₂) (hZ₁ : Z₁.Nonempty)
     (hZ₂ : Z₂.Nonempty) {M : Type*} [AddCommMonoid M] (φ : Finset g.Idx → M) :
-    ∑ Z₀ : Finset g.Idx with IsActivityPair g G (Z₁ ∪ Z₂) Z₀, φ Z₀ =
-      ∑ a : Finset g.Idx with IsActivityPair g G Z₁ a,
-        ∑ b : Finset g.Idx with IsActivityPair g G Z₂ b, φ (a ∪ b) := by
+    ∑ Z₀ ∈ activityPairs g G (Z₁ ∪ Z₂), φ Z₀ =
+      ∑ a ∈ activityPairs g G Z₁, ∑ b ∈ activityPairs g G Z₂, φ (a ∪ b) := by
   have hd := disjoint_coe.1 hZ.disjoint
   rw [← sum_product']
   symm
@@ -274,20 +273,20 @@ theorem sum_isActivityPair_union (hg : g.side ∣ G.side)
     (fun Z₀ ↦ (CubeGrid.centredPart g G Z₀ Z₁, CubeGrid.centredPart g G Z₀ Z₂)) ?_ ?_ ?_ ?_
     fun _ _ ↦ rfl
   · rintro ⟨a, b⟩ hp
-    simp only [mem_product, mem_filter, mem_univ, true_and] at hp ⊢
+    simp only [mem_product, mem_activityPairs] at hp ⊢
     exact hp.1.union hp.2
   · intro Z₀ hZ₀
-    simp only [mem_product, mem_filter, mem_univ, true_and] at hZ₀ ⊢
+    simp only [mem_product, mem_activityPairs] at hZ₀ ⊢
     exact ⟨hZ₀.centredPart hg hZ hZ₁, (union_comm Z₁ Z₂ ▸ hZ₀).centredPart hg hZ.symm hZ₂⟩
   · rintro ⟨a, b⟩ hp
-    simp only [mem_product, mem_filter, mem_univ, true_and] at hp
+    simp only [mem_product, mem_activityPairs] at hp
     refine Prod.ext (CubeGrid.centredPart_union_of_subset hd hp.1.activityCentre_subset
       hp.2.activityCentre_subset) ?_
     simpa only [union_comm a b] using
       CubeGrid.centredPart_union_of_subset hd.symm hp.2.activityCentre_subset
         hp.1.activityCentre_subset
   · intro Z₀ hZ₀
-    simp only [mem_filter, mem_univ, true_and] at hZ₀
+    rw [mem_activityPairs] at hZ₀
     exact CubeGrid.centredPart_union_centredPart hg hZ hZ₀.activityCentre_subset
 
 /-- **`𝖧(Z₁ ∪ Z₂) = J(𝖧₁(Z₁), 𝖧₂(Z₂))` from the factorisation of the terms** (Core, the proof of
@@ -305,11 +304,11 @@ theorem activity_union_of_activityTerm {E E₁ E₂ : Type*} [NormedAddCommGroup
       activityTerm g G f (Z₁ ∪ Z₂) (a ∪ b) =
         J (activityTerm g G f₁ Z₁ a) (activityTerm g G f₂ Z₂ b)) :
     activity g G f (Z₁ ∪ Z₂) = J (activity g G f₁ Z₁) (activity g G f₂ Z₂) := by
-  rw [activity_def, sum_isActivityPair_union hg hZ hZ₁ hZ₂, activity_def, activity_def]
+  rw [activity_def, sum_activityPairs_union hg hZ hZ₁ hZ₂, activity_def, activity_def]
   rw [map_sum J, sum_apply]
   refine sum_congr rfl fun a ha ↦ ?_
   rw [map_sum]
-  exact sum_congr rfl fun b hb ↦ h a b (mem_filter.1 ha).2 (mem_filter.1 hb).2
+  exact sum_congr rfl fun b hb ↦ h a b (mem_activityPairs.1 ha) (mem_activityPairs.1 hb)
 
 /-! ### The second fact on components -/
 

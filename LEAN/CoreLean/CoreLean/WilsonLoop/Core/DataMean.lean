@@ -458,7 +458,7 @@ theorem activity_paramTerm_mean (hD : D.IsLocal K.toDomainGeometry) (hK : D.IsMa
       activity g G ((D.shift μ).paramTerm K m c O l (0, μ')) Z := by
   have hσ : ∀ σ, ParamExp.unitBox σ (0 : G.Idx → ℂ) ⊆ U := fun σ ↦
     (ParamExp.unitBox_zero_mono (Finset.subset_univ σ)).trans hbox
-  refine Finset.sum_congr rfl fun Z₀ _ ↦ ?_
+  refine activity_congr fun Z₀ _ ↦ ?_
   have h : U.EqOn (D.paramTerm K m c O l (μ, μ') Z₀)
       ((D.shift μ).paramTerm K m c O l (0, μ') Z₀) :=
     fun s hs ↦ FluctuationData.paramTerm_mean m c O hD hK l μ μ' Z₀ s (hQ Z₀ s hs)

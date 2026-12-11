@@ -390,7 +390,7 @@ The hypotheses are those of `lem:activity-term` (the parts then have theirs,
 and the operator obligation `IsClassLocal`.  A union of linked classes of `Z` and the union of the
 others are such parts when `D^# ⊆ Z` (`Cubes.separated_of_mem_parts_linkedClasses`); otherwise
 `𝖧(Z) = 0` (`FluctuationData.activity_paramTerm_eq_zero_of_not_subset`).  The Core's proof:
-`Z₀ ↦ (Z¹₀, Z²₀)` is a bijection of the pairs (`sum_isActivityPair_union`), the integrand and the
+`Z₀ ↦ (Z¹₀, Z²₀)` is a bijection of the pairs (`sum_activityPairs_union`), the integrand and the
 operators of `Z¹₀ ∪ Z²₀` split (`paramTerm_union_of_isClassLocal`) at the parameters of
 `σ = Z \ (Z¹₀ ∪ Z²₀)'`, and the coefficients factorise (`activityTerm_union_of_eqOn`). -/
 theorem activity_union_of_separated (hc : IsActivityTermConstants.{u} c γf CB cA CA)

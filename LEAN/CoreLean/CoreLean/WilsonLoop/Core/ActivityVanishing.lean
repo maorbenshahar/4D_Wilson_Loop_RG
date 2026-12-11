@@ -78,9 +78,9 @@ the pairs `(Z, Z₀)`, with any mean. -/
 theorem activity_paramTerm_eq_zero_of_resummedTerm_eq_zero {Z : Finset G.Idx}
     (h : ∀ Z₀, IsActivityPair g G Z Z₀ → ∀ A, D.resummedTerm K m l Z₀ A = 0) :
     activity g G (D.paramTerm K m c O l μ) Z = 0 := by
-  refine sum_eq_zero fun Z₀ hZ₀ ↦ ?_
+  refine activity_eq_zero fun Z₀ hZ₀ ↦ ?_
   have h0 : D.paramTerm K m c O l μ Z₀ = 0 := funext fun s ↦ by
-    have : D.resummedTerm K m l Z₀ = fun _ ↦ 0 := funext (h Z₀ (mem_filter.1 hZ₀).2)
+    have : D.resummedTerm K m l Z₀ = fun _ ↦ 0 := funext (h Z₀ hZ₀)
     rw [paramTerm_def, this, paramIntegral_zero, Pi.zero_apply]
   rw [activityTerm_def, h0, ParamExp.coeff_zero]
 

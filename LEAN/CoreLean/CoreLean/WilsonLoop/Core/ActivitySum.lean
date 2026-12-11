@@ -475,7 +475,7 @@ theorem differentiableOn_activity_pairSum (Z : Finset G.Idx) :
     DifferentiableOn ℂ (fun l ↦ activity g G (K.pairSum (f l)) Z) 𝓛 := by
   simp only [activity_def, activityTerm_def]
   refine DifferentiableOn.fun_sum fun Z₀ hZ₀ ↦ ?_
-  have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.nonempty
+  have hZ₀' : Z₀.Nonempty := (mem_activityPairs.1 hZ₀).nonempty
   have h : DifferentiableOn ℂ (K.pairSum (fun 𝒟 B l ↦
       ParamExp.coeff (Z \ CubeGrid.activityCentre g G Z₀) (f l 𝒟 B) 0) Z₀) 𝓛 :=
     FluctuationGeometry.pairSum_induction (DifferentiableOn ℂ · 𝓛)
@@ -522,10 +522,10 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
   have hw' : 0 ≤ Real.exp (32 * θ) * w := by positivity
   have hdom := hK.isDomainSummable (hr.kappaC_le_sub hθ₁)
   -- the pairs `(𝐃, P)` of `eq:activity-sum-terms`, and their terms
-  set Zs : Finset (Finset g.Idx) := {Z₀ | IsActivityPair g G Z Z₀}
-  set S : Finset (Finset ι × Finset T) := {p ∈ K.pairs | K.pairUnion p.1 p.2 ∈ Zs}
+  set S : Finset (Finset ι × Finset T) :=
+    {p ∈ K.pairs | K.pairUnion p.1 p.2 ∈ activityPairs g G Z}
   have hS' : ∀ p ∈ S, p.2 ⊆ K.outerBonds p.1 ∧ IsActivityPair g G Z (K.pairUnion p.1 p.2) :=
-    fun p hp ↦ by simpa [S, Zs] using hp
+    fun p hp ↦ by simpa [S] using hp
   set b : Finset ι → Finset T → ℝ := fun 𝒟 B ↦ Real.exp (θ * #(K.pairUnion 𝒟 B)) *
     activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA *
     Real.exp (-(κ₁ * #(Z \ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))))
@@ -541,10 +541,9 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
   have hwP : ∀ b, 0 ≤ wP b := fun _ ↦ activityBondWeight_nonneg hw'
   -- "The terms": `eq:activity-sum-terms`
   have h₁ : ‖activity g G (K.pairSum (f l)) Z‖ ≤ ∑ p ∈ S, b p.1 p.2 := by
-    refine le_of_le_of_eq ?_ (FluctuationGeometry.sum_pairSum b Zs)
-    rw [activity_def]
-    refine (norm_sum_le _ _).trans (sum_le_sum fun Z₀ hZ₀ ↦ ?_)
-    have hZ₀' : Z₀.Nonempty := (mem_filter.1 hZ₀).2.nonempty
+    refine le_of_le_of_eq ?_ (FluctuationGeometry.sum_pairSum b (activityPairs g G Z))
+    refine norm_activity_le.trans (sum_le_sum fun Z₀ hZ₀ ↦ ?_)
+    have hZ₀' : Z₀.Nonempty := (mem_activityPairs.1 hZ₀).nonempty
     rw [activityTerm_def, hS.coeff_pairSum hfd hZ₀' hl]
     refine (FluctuationGeometry.norm_pairSum_le _ _).trans
       (FluctuationGeometry.pairSum_le_pairSum fun 𝒟 B hB hZ ↦ ?_)
