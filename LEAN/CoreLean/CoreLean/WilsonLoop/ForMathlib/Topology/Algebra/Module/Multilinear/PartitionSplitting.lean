@@ -32,6 +32,12 @@ arise from the marked polymers of the Balaban Core; the map `PartitionSplitting.
   a function of the finite set `𝔐`, with the junk value `0` if they are not an indexed partition.
 * `ContinuousMultilinearMap.PartitionSplitting.mkPiAlgebra`: the product in a commutative normed
   algebra splits over every partition into the products over the parts.
+* `ContinuousLinearMap.compPartitionSplitting`: a splitting of `L ∘ m` for a continuous linear
+  map `L`; `ContinuousMultilinearMap.PartitionSplitting.ofEq`: a splitting
+  of a map equal to `m`.  The tensor product of finite-dimensional normed spaces splits, and with
+  it every continuous multilinear map of such spaces (`PartitionSplitting.tprodL`,
+  `PartitionSplitting.ofPiTensorProduct`, in
+  `ForMathlib/Analysis/Normed/Module/PiTensorProduct/PartitionSplitting.lean`).
 
 ## Main statements
 
@@ -147,6 +153,41 @@ theorem apply_eq_glueAlong (P : IndexedPartition fun a : 𝔐 ↦ (b a : Set ι)
   exact s.apply_eq_glueOfIndexed P x
 
 end GlueAlong
+
+section Comp
+
+/-- **A splitting of a map equal to `m`**: the same products and maps of the parts. -/
+@[simps]
+def ofEq {m' : ContinuousMultilinearMap R E G} (h : m = m') : m'.PartitionSplitting F where
+  blockProd := s.blockProd
+  glue := s.glue
+  apply_eq_glue := h ▸ s.apply_eq_glue
+
+variable {G' : Type*} [AddCommMonoid G'] [Module R G'] [TopologicalSpace G']
+
+/-- **A splitting of `L ∘ m`** for a continuous linear map `L`: the same products of the parts,
+and the maps `L ∘ glue 𝔓` of the products of the parts. -/
+@[simps]
+def _root_.ContinuousLinearMap.compPartitionSplitting (L : G →L[R] G')
+    (s : m.PartitionSplitting F) : (L.compContinuousMultilinearMap m).PartitionSplitting F where
+  blockProd := s.blockProd
+  glue 𝔓 := L.compContinuousMultilinearMap (s.glue 𝔓)
+  apply_eq_glue 𝔓 x := congrArg L (s.apply_eq_glue 𝔓 x)
+
+/-- `glueAlong` of `L ∘ m` is `L ∘ glueAlong`, at every family, a partition or not. -/
+theorem _root_.ContinuousLinearMap.compPartitionSplitting_glueAlong (L : G →L[R] G')
+    (s : m.PartitionSplitting F) {κ : Type*} (b : κ → Finset ι) (𝔐 : Finset κ) :
+    (L.compPartitionSplitting s).glueAlong b 𝔐 =
+      L.compContinuousMultilinearMap (s.glueAlong b 𝔐) := by
+  by_cases h : Nonempty (IndexedPartition fun a : 𝔐 ↦ (b a : Set ι))
+  · obtain ⟨P⟩ := h
+    rw [glueAlong_eq_glueOfIndexed _ P, glueAlong_eq_glueOfIndexed _ P]
+    rfl
+  · rw [glueAlong_of_not _ h, glueAlong_of_not _ h]
+    ext
+    simp
+
+end Comp
 
 end PartitionSplitting
 

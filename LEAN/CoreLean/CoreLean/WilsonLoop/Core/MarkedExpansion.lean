@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ActivityProduct
 import CoreLean.WilsonLoop.Core.VacuumBound
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
 
 /-!
 # The expectation of marked factors — `lem:marked-expansion`
@@ -30,7 +31,10 @@ All in the setting of `lem:fluctuation-identity` (`IsFluctuationIdentitySetting`
 * `IsFluctuationIdentitySetting.inv_vacuumIntegral_smul_integral_eq_sum_glueAlong`:
   **`eq:marked-expansion`**, with the tensor product `⊗_{M ∈ 𝔐}` the map `J` of the partition
   `(𝔊(M))_{M ∈ 𝔐}` of a splitting of the product of the marked factors over the partitions of the
-  marks (`ContinuousMultilinearMap.PartitionSplitting`), with or without marks.
+  marks (`ContinuousMultilinearMap.PartitionSplitting`), with or without marks;
+  `IsFluctuationIdentitySetting.inv_vacuumIntegral_smul_integral_eq_sum_piTensorProduct`: the
+  same with the tensor products `⨂_{G ∈ 𝔊(M)} E G` of the marked factors, the Core's form, for
+  every product `m` of the marked factors.
 * `IsFluctuationIdentitySetting.inv_vacuumIntegral_smul_integral_eq_sum`: the same with
   `𝖧(⋃ 𝔐)`, the activity of the data with all marks, in the place of `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`;
   `IsFluctuationIdentitySetting.inv_vacuumIntegral_smul_integral_of_isEmpty`: without marks,
@@ -200,6 +204,33 @@ theorem inv_vacuumIntegral_smul_integral_eq_sum_glueAlong [DecidableEq 𝔊]
     hH.inv_xim_empty_smul_sum (fun _ ↦ Cubes.isConn_of_mem_polymersMeeting) hκv]
   refine sum_congr rfl fun 𝔐 _ ↦ ?_
   rw [ContinuousMultilinearMap.map_smul_univ, mul_smul, ← prod_coe_sort 𝔐]
+
+open scoped Classical in
+/-- **`eq:marked-expansion` with the tensor products of the marked factors** (Core,
+`lem:marked-expansion`, with the tensor product of `lem:fluctuation-identity`(iii)):
+`inv_vacuumIntegral_smul_integral_eq_sum_glueAlong` for the splitting of the product `m` of the
+marked factors through the tensor products of the parts
+(`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct`), which exists for every `m`
+since the spaces of the marked factors are finite-dimensional.  The activity `𝖧_{𝔊(M)}(M)` is
+that of the data with the marked factors of `𝔊(M)` and their tensor product
+`tprodL : Π_{G ∈ 𝔊(M)} E G → ⨂_{G ∈ 𝔊(M)} E G`, and `⊗_{M ∈ 𝔐}` is `m` after the identification
+`⨂_{M ∈ 𝔐} ⨂_{G ∈ 𝔊(M)} E G ≅ ⨂_G E G`. -/
+theorem inv_vacuumIntegral_smul_integral_eq_sum_piTensorProduct [DecidableEq 𝔊]
+    (h : IsFluctuationIdentitySetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (hκv : kappaVac ≤ κv)
+    (hH : G.IsVacuumBounded κv
+      fun Z : Cubes.polymersMeeting Λ ↦ D.vacuumActivity g G K c O l 0 Z) :
+    (D.vacuumIntegral Γ l)⁻¹ • D.integral m Γ l =
+      ∑ 𝔐 with Cubes.IsMarkedFamily (K.markedCover g G) 𝔐,
+        Qm (Cubes.polymersMeeting Λ) (fun Z ↦ D.vacuumActivity g G K c O l 0 Z) 𝔐 •
+          (ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct m).glueAlong
+            (Cubes.marksIn (K.markedCover g G)) 𝔐 fun M ↦
+            Complex.exp (-Psi (Cubes.polymersMeeting Λ)
+                (fun Z ↦ D.vacuumActivity g G K c O l 0 Z) M) •
+              activity g G (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
+                (PiTensorProduct.tprodL ℂ) c O l 0) M :=
+  h.inv_vacuumIntegral_smul_integral_eq_sum_glueAlong hκv hH
+    (ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct m)
 
 end IsFluctuationIdentitySetting
 
