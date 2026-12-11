@@ -1,6 +1,6 @@
+import CoreLean.WilsonLoop.Core.ActivityAnalytic
 import CoreLean.WilsonLoop.Core.ActivityMarks
 import CoreLean.WilsonLoop.Core.ActivityPairUnion
-import CoreLean.WilsonLoop.Core.ActivitySum
 import CoreLean.WilsonLoop.Core.ConditionedDirectSum
 import CoreLean.WilsonLoop.Core.FluctuationIdentity
 import CoreLean.WilsonLoop.Core.ParameterCoefficientProd

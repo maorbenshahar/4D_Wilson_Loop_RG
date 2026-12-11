@@ -1,9 +1,7 @@
+import CoreLean.WilsonLoop.Core.ActivityAnalytic
 import CoreLean.WilsonLoop.Core.ActivitySumConstants
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
-import CoreLean.WilsonLoop.Core.ActivityTerm
 import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
 /-!
 # The bound of the activities — `lem:activity-sum`
@@ -48,8 +46,6 @@ at the rate `11/10 κ`, and its part (iv) for (iii), at the rate `5/4 κ`, here,
 * `FluctuationGeometry.IsDomainSummable.domainBondWeight_le`, `sum_activityDomainWeight_add_le`:
   `W ≤ (L⁴ c_dom c + 8(LM)⁴ w_P) #(Z)`, and `W ≤ ε_H(w) #(Z)`, for the weight `W` of a union of
   cubes (`FluctuationGeometry.domainBondWeight`).
-* `ActivityConditions.analyticOnNhd_of_differentiableOn_activityDomain`: a function holomorphic on
-  the domain of `lem:activity-term` is analytic on the boxes of the coefficients.
 * `ActivityConditions.norm_coeff_le_of_differentiableOn`: the bound of the coefficient of a term
   holomorphic on the domain of `lem:activity-term` (`lem:parameter-expansion`; "The terms").
 * `ActivityConditions.norm_activity_pairSum_le_sum`: **"The terms"**, `eq:activity-sum-terms`:
@@ -642,17 +638,6 @@ variable {n : ℕ} [NeZero n] {g G : CubeGrid n} {P E' : Type*} [NormedAddCommGr
   [NormedSpace ℂ P] [NormedAddCommGroup E'] [NormedSpace ℂ E'] [CompleteSpace E']
   {Z₀ : Finset g.Idx} {κ₁ : ℝ} {𝓛 : Set P} {F : P → (G.Idx → ℂ) → E'}
 
-/-- **A function holomorphic in `(s, λ)` on the domain of `lem:activity-term` is analytic in `s`**
-on the polydisc of all the parameters outside the centre, at every `λ ∈ 𝓛`. -/
-theorem CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain
-    (hF : DifferentiableOn ℂ (fun x ↦ F x.2 x.1)
-      (CubeGrid.activityDomain g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛))
-    {l : P} (hl : l ∈ 𝓛) :
-    AnalyticOnNhd ℂ (F l)
-      (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
-  (hF.curry_left_prod hl).analyticOnNhd_of_finiteDimensional
-    (CubeGrid.isOpen_activityPolydisc_compl _ _)
-
 /-- **The sum over the pairs of a family of terms is analytic** on the polydisc of all the
 parameters outside the centre, at every `λ ∈ 𝓛`, for every nonempty `Z₀`. -/
 theorem IsActivityTermFamily.analyticOnNhd_pairSum {T ι 𝔊 : Type*} [Fintype T] [DecidableEq T]
@@ -671,14 +656,6 @@ variable {κ δI M εV cA CA : ℝ} (h : ActivityConditions κ κ₁ δI M εV c
   (hF : DifferentiableOn ℂ (fun x ↦ F x.2 x.1)
     (CubeGrid.activityDomain g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛))
 include h hF
-
-/-- **A function holomorphic in `(s, λ)` on the domain of `lem:activity-term` is analytic in `s`
-on every box of parameters at `0`**, at every `λ ∈ 𝓛`: the boxes lie in the polydisc of all the
-parameters outside the centre (`CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain`). -/
-theorem ActivityConditions.analyticOnNhd_of_differentiableOn_activityDomain {l : P} (hl : l ∈ 𝓛)
-    (σ : Finset G.Idx) : AnalyticOnNhd ℂ (F l) (ParamExp.unitBox σ 0) :=
-  (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain hF hl).mono
-    (h.unitBox_subset_activityPolydisc_compl Z₀ σ)
 
 /-- **The coefficient of a term is holomorphic in `λ`** (Core, the proof of `lem:activity-sum`,
 "Holomorphy"): for a function `F` holomorphic in `(s, λ)` on the domain of `lem:activity-term`,
