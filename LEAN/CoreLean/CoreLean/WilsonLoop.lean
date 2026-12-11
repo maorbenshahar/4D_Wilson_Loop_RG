@@ -184,6 +184,7 @@ import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RDecomposition
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.ROperation
+import CoreLean.WilsonLoop.Core.ROperationDensity
 import CoreLean.WilsonLoop.Core.RealNearTrivial
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.ReblockInvariance
@@ -425,6 +426,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
