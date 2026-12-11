@@ -245,6 +245,7 @@ import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepGaussianWeight
 import CoreLean.WilsonLoop.Core.StepIdentity
+import CoreLean.WilsonLoop.Core.StepInnerGaussian
 import CoreLean.WilsonLoop.Core.StepInnerIntegral
 import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
