@@ -218,6 +218,7 @@ import CoreLean.WilsonLoop.Core.StageData
 import CoreLean.WilsonLoop.Core.StageGaugeAction
 import CoreLean.WilsonLoop.Core.StageGaugeGroups
 import CoreLean.WilsonLoop.Core.StageInvariance
+import CoreLean.WilsonLoop.Core.StageLocality
 import CoreLean.WilsonLoop.Core.StageTests
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
