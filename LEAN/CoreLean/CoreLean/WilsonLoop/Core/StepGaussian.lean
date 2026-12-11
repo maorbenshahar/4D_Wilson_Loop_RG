@@ -46,9 +46,11 @@ the form of the unit lattice, where `C^in` is the covariance `C^{(n)}(Λ)` of `d
   `CoreLean.WilsonLoop.integral_exp_neg_half_eq_div_sqrt_det`: orthonormal coordinates preserve the
   Lebesgue measure, and `∫ e^{-Q/2} = (2π)^{#T dim F / 2} / √(det A)`.
 * `CoreLean.WilsonLoop.unitRealForm_extendFluct_add`: **`eq:gaussian-splitting`** at the unit
-  lattice, `unitInnerMean_eq_unitCovariance`: `a = C^{(n)}(T') Γ A`, and
-  `integral_exp_neg_half_unitRealForm_extendFluct_add(_eq)`: the integral over the inner field,
-  with the constant `det(2π C^{(n)}(T'))^{1/2}`.
+  lattice, `exp_neg_half_unitRealForm_extendFluct_add`: the splitting of the Gaussian weight,
+  `unitInnerMean_eq_unitCovariance`: `a = C^{(n)}(T') Γ A`,
+  `integral_smul_exp_neg_half_unitRealForm_extendFluct_add`: the weighted integral over the inner
+  field, and `integral_exp_neg_half_unitRealForm_extendFluct_add(_eq)`: the integral over the inner
+  field, with the constant `det(2π C^{(n)}(T'))^{1/2}`.
 
 ## Implementation notes
 
@@ -322,6 +324,32 @@ theorem unitOuterForm_extendFluct_add (hT : T' ⊆ T) (hQ : (unitRealForm hG d T
     unitOuterForm hG d hT (extendFluct hG hT Ain + A) = unitOuterForm hG d hT A := by
   rw [← unitRealForm_comp_extendFluct d hT] at hQ
   exact QuadraticForm.schurComplement_add_left hQ.nondegenerate_associated Ain A
+
+/-- **The splitting of the Gaussian weight of a step** (Core `lem:gaussian-splitting`):
+`exp(-½⟨A^in + A, Γ(A^in + A)⟩) = exp(-½⟨A, (Γ - Γ C^{(n)}(T') Γ) A⟩)
+exp(-½⟨A^in + a, Γ_{T'}(A^in + a)⟩)`, the first factor a function of `A` alone, for a form
+positive definite on `T'`. -/
+theorem exp_neg_half_unitRealForm_extendFluct_add (hT : T' ⊆ T)
+    (hQ : (unitRealForm hG d T').PosDef) (Ain : T' → LieSpace hG) (A : T → LieSpace hG) :
+    Real.exp (-unitRealForm hG d T (extendFluct hG hT Ain + A) / 2) =
+      Real.exp (-unitOuterForm hG d hT A / 2) *
+        Real.exp (-unitRealForm hG d T' (Ain + unitInnerMean hG d hT A) / 2) := by
+  rw [← unitRealForm_comp_extendFluct d hT] at hQ ⊢
+  exact QuadraticForm.exp_neg_half_apply_add hQ.nondegenerate_associated Ain A
+
+/-- **The weighted integral over the inner field** (Core `lem:gaussian-splitting`,
+`def:inner-integral`): for every measure `μ` on the functions on `T'`, every function `φ` of the
+inner field with values in a real normed space and a form positive definite on `T'`,
+`∫ exp(-½⟨A^in + A, Γ(A^in + A)⟩) φ(A^in) dμ = exp(-½⟨A, (Γ - Γ C^{(n)}(T') Γ) A⟩)
+∫ exp(-½⟨A^in + a, Γ_{T'}(A^in + a)⟩) φ(A^in) dμ`, with the mean `a = C^{(n)}(T') Γ A`. -/
+theorem integral_smul_exp_neg_half_unitRealForm_extendFluct_add (hT : T' ⊆ T)
+    (hQ : (unitRealForm hG d T').PosDef) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (μ : Measure (T' → LieSpace hG)) (φ : (T' → LieSpace hG) → F) (A : T → LieSpace hG) :
+    ∫ Ain, Real.exp (-unitRealForm hG d T (extendFluct hG hT Ain + A) / 2) • φ Ain ∂μ =
+      Real.exp (-unitOuterForm hG d hT A / 2) •
+        ∫ Ain, Real.exp (-unitRealForm hG d T' (Ain + unitInnerMean hG d hT A) / 2) • φ Ain ∂μ := by
+  rw [← unitRealForm_comp_extendFluct d hT] at hQ ⊢
+  exact QuadraticForm.integral_smul_exp_neg_half_apply_add hQ.nondegenerate_associated μ φ A
 
 /-- **The integral over the inner field** (Core `lem:gaussian-splitting`):
 `∫ exp(-½⟨A^in + A, Γ(A^in + A)⟩) dA^in = (∫ exp(-½⟨A^in, Γ_{T'} A^in⟩) dA^in)

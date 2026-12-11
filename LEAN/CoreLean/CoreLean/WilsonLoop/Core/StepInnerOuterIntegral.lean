@@ -61,8 +61,10 @@ Two conditions on the inner variable are dropped on the way (ledger #804):
 * `χ^{(n)}(Λ)` is read at `A' = A^in + A'^out`, as in `eq:step-operation` (the characteristic
   functions at `A'`, `prop:boundary-change`(iii)).  The integral `𝖨` of `def:inner-integral` and
   `lem:inner-mean` read it at the field `A = A^in + A^out`, with the outer field
-  `A^out = Ψ_{n+1}(A'^out)`; the passage from the reading at `A'` to that at `A` is left to the
-  integral over the inner variable (#805).
+  `A^out = Ψ_{n+1}(A'^out)`; for a union `Λ` in the start of the cascade and
+  `t ≤ ϑ_n ≤ (π/2) C₁₂ ε_n` (under `BoundaryChangeConstants.Holds` and `BoundaryChangeStep.Hyp`)
+  the two readings agree at every outer variable of `𝒜'_out`
+  (`BoundaryChangeConstants.Holds.regionInnerIntegral_eq`, `Core/StepGaussianWeight.lean`).
 * The function is `F = 𝟏_{g‖A‖_∞ ≤ r} f`, the form of the term of `(Ω_{n+1}, 𝖱, Λ)`
   (`StepIdentitySetting.regionChangeTerm`), with `f` integrable on the domain.
 
@@ -236,8 +238,11 @@ the proof of `lem:step-term`): at the outer variable `A'^out`,
 `∫ χ^{(n)}_t(Λ)(A^in + A'^out) f(A^in + A^out) dA^in`, over all `A^in` on `𝖡^in`, the function
 read at the field `A = A^in + A^out` with the outer field `A^out = Ψ_{n+1}(A'^out)`.  It is the
 form of `eq:step-operation`, which reads `χ^{(n)}(Λ)` at `A' = A^in + A'^out`; `def:inner-integral`
-and `lem:inner-mean` read it at the field `A = A^in + A^out`, and the passage between the two is
-left to the integral over the inner variable (#805). -/
+and `lem:inner-mean` read it at the field `A = A^in + A^out`.  For a union `Λ` in the start of
+the cascade and `t ≤ ϑ_n ≤ (π/2) C₁₂ ε_n` (under `BoundaryChangeConstants.Holds` and
+`BoundaryChangeStep.Hyp`) the two readings give the same integral at every outer variable of
+`𝒜'_out` (`BoundaryChangeConstants.Holds.regionInnerIntegral_eq`,
+`Core/StepGaussianWeight.lean`). -/
 def regionInnerIntegral (t : ℝ≥0∞) (f : (S.unitBonds → LieSpace S.P.hG) → E)
     (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) : E :=
   ∫ Ain, fluctPassProduct S.hk t
@@ -356,8 +361,9 @@ Two conditions on the inner variable are dropped (#804): the condition `g_n ‖A
 `g_n ‖A^in(b)‖ < t ≤ ϑ_n ≤ (π/2) C₁₂ ε_n < 1/160` at every inner bond
 (`CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero`); this is the only use of
 `ϑ_n ≤ (π/2) C₁₂ ε_n`.  `χ^{(n)}(Λ)` is read at `A' = A^in + A'^out`, as in `eq:step-operation`;
-`def:inner-integral` and `lem:inner-mean` read it at the field `A = A^in + A^out`, and the passage
-between the two is left to the integral over the inner variable (#805).
+`def:inner-integral` and `lem:inner-mean` read it at the field `A = A^in + A^out`, and under the
+hypotheses here the two readings give the same inner integral (`regionInnerIntegral_eq`,
+`Core/StepGaussianWeight.lean`).
 
 The unions outside the start of the cascade are covered at the Core's `R = 𝖱` by
 `regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain`. -/
