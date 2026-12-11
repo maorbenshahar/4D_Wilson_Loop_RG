@@ -506,6 +506,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHom
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset

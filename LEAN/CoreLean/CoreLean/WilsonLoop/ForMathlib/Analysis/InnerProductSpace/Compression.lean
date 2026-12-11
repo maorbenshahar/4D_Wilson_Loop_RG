@@ -35,6 +35,8 @@ minima, such as the forms of the levels of the Balaban Supplement (`S-def:level-
   compression is the compression to the image subspace.
 * `LinearMap.IsSymmetric.inner_add_apply_add_of_apply_eq_zero`: the form of a symmetric operator
   is invariant along its kernel.
+* `LinearMap.IsSymmetric.isPositive_of_le_ker`: a symmetric operator which vanishes on a subspace
+  and is nonnegative on its orthogonal complement is positive.
 * `LinearMap.IsSymmetric.inner_apply_eq_zero_of_forall_le`: **the first-order condition** at a
   minimum of a form along a line.
 * `LinearMap.IsPositive.apply_eq_zero_of_inner_self_eq_zero`: `⟪x, h x⟫ = 0` forces `h x = 0` for
@@ -183,6 +185,19 @@ theorem IsSymmetric.inner_add_apply_add_of_apply_eq_zero {𝕜 E : Type*} [RCLik
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] {h : E →ₗ[𝕜] E} (hh : h.IsSymmetric) {v : E}
     (hv : h v = 0) (x : E) : ⟪x + v, h (x + v)⟫_𝕜 = ⟪x, h x⟫_𝕜 := by
   rw [map_add, hv, add_zero, inner_add_left, ← hh v x, hv, inner_zero_left, add_zero]
+
+/-- **A symmetric operator which vanishes on a subspace and is nonnegative on its orthogonal
+complement is positive**: `x = u + v` with `u ∈ K ⊆ ker h` and `v ∈ Kᗮ` has
+`⟪x, h x⟫ = ⟪v, h v⟫`.  With `K = ran D`: a symmetric `h` with `h D = 0` whose form is
+nonnegative on `(ran D)^⊥` is positive. -/
+theorem IsSymmetric.isPositive_of_le_ker {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
+    [InnerProductSpace 𝕜 E] {h : E →ₗ[𝕜] E} (hh : h.IsSymmetric) {K : Submodule 𝕜 E}
+    [K.HasOrthogonalProjection] (hK : K ≤ ker h) (hpos : ∀ x ∈ Kᗮ, 0 ≤ RCLike.re ⟪x, h x⟫_𝕜) :
+    h.IsPositive := by
+  refine ⟨hh, fun x ↦ ?_⟩
+  obtain ⟨u, hu, v, hv, rfl⟩ := K.exists_add_mem_mem_orthogonal x
+  rw [hh, add_comm, hh.inner_add_apply_add_of_apply_eq_zero (hK hu)]
+  exact hpos v hv
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {h : E →ₗ[ℝ] E}
 
