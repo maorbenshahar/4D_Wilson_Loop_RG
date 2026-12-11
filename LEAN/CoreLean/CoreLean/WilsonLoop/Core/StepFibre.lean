@@ -21,9 +21,6 @@ The objects of the setting read `V^{out}_n` off `𝖻(Ω_{n+1})` only (the congr
 
 ## Main definitions
 
-* `HistoryTests.stepMinimiserAt`: the minimal configuration `U_{n+1}(W, V^{out}_n)` of the new
-  sequence at the data `stepNewData` of a fibre; `V^{(n)}_W` is its average
-  (`stepEvaluationFieldAt_eq_fieldAverage`).
 * `HistoryTests.StepIdentitySetting.fibreStep`: the step of `prop:boundary-change` at a choice
   and the reference field of the fibre of `(W, V^{out}_n)`, the step at which the terms of a region
   are formed (`StepIdentitySetting.regionChangeTerm`).
@@ -31,15 +28,13 @@ The objects of the setting read `V^{out}_n` off `𝖻(Ω_{n+1})` only (the congr
 ## Main statements
 
 * `Label.cast_mem_extensions_fine_stepCoordinateSets`: fields which agree off `𝖻(Ω_{n+1})` agree
-  off the fine bonds of the coordinates on the unit lattice of `T^{(n+1)}`;
-  `HistoryTests.stepField_mem_extensions`: the field `eq:step-field` is an extension of
-  `V^{out}_n` into `𝖻(Ω_{n+1})`.
+  off the fine bonds of the coordinates on the unit lattice of `T^{(n+1)}`.
 * `HistoryTests.stepReference_congr`, `stepField_congr`, `stepJacobianRatio_congr`,
-  `stepOuterWeight_congr`, `stepMinimiserAt_congr`: the objects of a fibre read `V^{out}_n` off
-  `𝖻(Ω_{n+1})` only.
-* `HistoryTests.stepMinimiser_eq_stepMinimiserAt`,
-  `HistoryTests.BoundaryChangeStep.background_eq_stepMinimiserAt`: the background `U_{n+1}` of
-  `lem:old-tests`(ii) at a field `V_n` is `U_{n+1}(M(V_n)|_{𝖼(Ω_{n+1})}, V_n)`.
+  `stepOuterWeight_congr`: the objects of a fibre read `V^{out}_n` off `𝖻(Ω_{n+1})` only, as
+  `U_{n+1}(W, V^{out}_n)` and `V^{(n)}_W` do (`stepMinimiserAt_congr`,
+  `stepEvaluationFieldAt_congr`, `Core/StepBoundaryChange.lean`).
+* `HistoryTests.BoundaryChangeStep.background_eq_stepMinimiserAt`: the background `U_{n+1}` of a
+  step is `U_{n+1}(M(V_n)|_{𝖼(Ω_{n+1})}, V_n)` (`stepMinimiser_eq_stepMinimiserAt`).
 * `HistoryTests.BoundaryChangeStep.stepReference_eq_of_mem_extensions`,
   `stepField_eq_of_mem_extensions`, `jacobianRatio_eq_of_mem_extensions`,
   `stepOuterWeight_eq_of_mem_extensions`, `background_eq_of_mem_extensions`: the objects of a step
@@ -129,13 +124,6 @@ variable {H} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {hLR : 27 < 8 * C.L * C.
   {Ω : ℓ.newRegions hk} {W : Finset (Site C.size)} {V : Data G C.toScales}
   {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier} {Vo Vo' : GField G (C.cellNum n)}
 
-/-- **The field `eq:step-field` is an extension of `V^{out}_n` into `𝖻(Ω_{n+1})`**
-(`stepField_apply_of_notMem`). -/
-theorem stepField_mem_extensions (g : ℝ) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG) :
-    H.stepField ℓ hLR Ω W V g A w Vo ∈
-      GField.extensions (C.stepBonds hk Ω) Vo :=
-  fun _ hb ↦ H.stepField_apply_of_notMem hb
-
 variable {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
   (S : (ℓ.stepSeq hLR Ω).Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂)
   (h : Vo' ∈ GField.extensions (C.stepBonds hk Ω) Vo)
@@ -176,64 +164,6 @@ theorem stepOuterWeight_congr (g : ℝ) :
     H.stepNewField_congr h]
 
 end Congr
-
-/-! ### The background `U_{n+1}` of a fibre -/
-
-section Minimiser
-
-variable {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (hLR : 27 < 8 * C.L * C.R (n + 1))
-  (Ω : ℓ.newRegions hk) (W : Finset (Site C.size)) (V : Data G C.toScales)
-
-/-- **The minimal configuration `U_{n+1}(W, V^{out}_n)` of a fibre** (Core, `thm:step-identity`,
-`lem:old-tests`(ii), `def:step-setting`(iii)): the axial minimiser of the new sequence on the
-support `W` for the data `stepNewData`, in which `w`, the field `W` on `𝖼(Ω_{n+1})`, and
-`V^{out}_n` are the fields of the layers `n + 1` and `n`, at the numbers of the tests, continued
-off the support by the datum `V₀` (`stepBackgroundField`).  At the data of a field `V_n` it is
-the background `U_{n+1}` of `lem:old-tests`(ii) (`stepMinimiser_eq_stepMinimiserAt`), and
-`V^{(n)}_W` is its average (`stepEvaluationFieldAt_eq_fieldAverage`). -/
-def stepMinimiserAt (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)
-    (Vo : GField G (C.cellNum n)) : GField G C.size :=
-  stepBackgroundField H.cubeTest.hr (ℓ.stepSeq hLR Ω) W H.cubeTest.hG H.𝔱 H.cubeTest.a₀v
-    H.cubeTest.a₁v (H.stepNewData ℓ hLR Ω V w Vo)
-
-/-- **`V^{(n)}_W` is the average of the order `n` of `U_{n+1}(W, V^{out}_n)`** (Core,
-`eq:evaluation-field`). -/
-theorem stepEvaluationFieldAt_eq_fieldAverage
-    (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) :
-    H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo =
-      fieldAverage C.toScales H.cubeTest.hr n hk.le (H.stepMinimiserAt ℓ hLR Ω W V w Vo) :=
-  evaluationField_eq_fieldAverage ..
-
-/-- **The background `U_{n+1}` of `lem:old-tests`(ii) at a field `V_n` is the minimal configuration
-of its fibre** `(M(V_n)|_{𝖼(Ω_{n+1})}, V_n)`: the data are those of `Data.afterStep`
-(`stepNewData_restrict_stepAverage`), and the sequence of the label of a choice is that of its
-region (`Label.toDomainSeq_step`). -/
-theorem stepMinimiser_eq_stepMinimiserAt (σ : ℓ.StepChoice hk) (Vn : GField G (C.cellNum n)) :
-    H.stepMinimiser ℓ σ hLR W V Vn =
-      H.stepMinimiserAt ℓ hLR σ.region W V
-        (GField.restrict (ℓ.stepCoordinateSets hLR σ.region).coarse
-          (stepAverage C.toScales H.cubeTest.hr n hk Vn)) Vn := by
-  rw [stepMinimiserAt, stepNewData_restrict_stepAverage, stepMinimiser, Label.toDomainSeq_step]
-
-variable {H ℓ hLR Ω V} {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier}
-  {Vo Vo' : GField G (C.cellNum n)}
-
-/-- **`U_{n+1}(W, V^{out}_n)` reads `V^{out}_n` off `𝖻(Ω_{n+1})` only** (Core,
-`thm:step-identity`), on a support of the new sequence: the data `stepNewData` agree where the
-variational problem reads them (`stepNewData_eqOnProblem`), and so do their regularity
-(`isRegularData_stepNewData_iff`) and their datum `V₀` off the support; so the minimisers agree
-(`axialMinimiser_congr`). -/
-theorem stepMinimiserAt_congr {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
-    (S : (ℓ.stepSeq hLR Ω).Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂)
-    (h : Vo' ∈ GField.extensions (C.stepBonds hk Ω) Vo) :
-    H.stepMinimiserAt ℓ hLR Ω S.sites V w Vo' = H.stepMinimiserAt ℓ hLR Ω S.sites V w Vo := by
-  have hP := H.stepNewData_eqOnProblem (w := w) (V := V) (h)
-    (S.containsΩOneBonds hR₂)
-  rw [stepMinimiserAt, stepMinimiserAt, stepBackgroundField, stepBackgroundField,
-    axialMinimiser_congr (H.isRegularData_stepNewData_iff h) hP,
-    SupportField.extend_congr_background hP.background]
-
-end Minimiser
 
 namespace BoundaryChangeStep
 
@@ -290,7 +220,7 @@ theorem stepOuterWeight_eq_of_mem_extensions (g : ℝ) :
 theorem background_eq_of_mem_extensions :
     S.background = H.stepMinimiserAt S.ℓ S.hLR S.σ.region S.W.sites S.V w Vo := by
   rw [background_eq_stepMinimiserAt, hw]
-  exact stepMinimiserAt_congr (S.W.congr (S.ℓ.toDomainSeq_step S.σ)) hR₂ hV
+  exact H.stepMinimiserAt_congr (S.W.congr (S.ℓ.toDomainSeq_step S.σ)) hR₂ hV
 
 end ofMemExtensions
 

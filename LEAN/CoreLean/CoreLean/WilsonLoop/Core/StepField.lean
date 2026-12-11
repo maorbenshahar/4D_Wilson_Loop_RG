@@ -24,6 +24,8 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 * `CoreLean.WilsonLoop.HistoryTests.stepNewField`: the field `(W, M(V^{out}_n))` of `T^{(n+1)}`;
   `stepNewData`: the data of `lem:old-tests`(ii) with `W` in the place of `V_{n+1}` on
   `𝖼(Ω_{n+1})`; `stepRegularSet`: the set `𝒲`; `stepEvaluationFieldAt`: the field `V^{(n)}_W`;
+  `stepMinimiserAt`: the minimal configuration `U_{n+1}(W, V^{out}_n)`, of which `V^{(n)}_W` is
+  the average (`stepEvaluationFieldAt_eq_fieldAverage`);
   `stepReference`: the reference field `V^{ref}_W`, `V^{(n)}_W` on `𝖻(Ω_{n+1})` completed by
   `V^{out}_n`.
 * `CoreLean.WilsonLoop.HistoryTests.stepField`: the field `eq:step-field`.
@@ -40,13 +42,15 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 * `HistoryTests.stepReference_apply_of_mem_fine`, `stepReference_apply_of_notMem_fine`,
   `restrict_fine_stepReference`: the reference field on and off `𝖻(Ω_{n+1})`.
 * `HistoryTests.stepField_apply_of_notMem`, `stepField_apply_of_mem_regionUnitBonds`,
-  `stepField_zero_apply`: the field `eq:step-field` is `V^{out}_n` off `𝖻(Ω_{n+1})`, and
-  `e^{i g A(b)} V^{(n)}_W(b)` on `𝖻^*(Ω_{n+1})`.
+  `stepField_zero_apply`: the field `eq:step-field` is `V^{out}_n` off `𝖻(Ω_{n+1})`
+  (`stepField_mem_extensions`), and `e^{i g A(b)} V^{(n)}_W(b)` on `𝖻^*(Ω_{n+1})`.
 * `HistoryTests.continuousOn_stepField`: the field is continuous in `(W, A)` on `𝒲` times the
   fluctuations with `g_n ‖A‖_∞ ≤ a ≤ a_8` (`thm:fluctuation-coordinates`(iii)).
 * `HistoryTests.stepNewData_restrict_stepAverage`,
-  `HistoryTests.stepEvaluationFieldAt_restrict_stepAverage`: at `W = M(V_n)` the data and the
-  field `V^{(n)}_W` are those of `lem:old-tests`(ii) (`Data.afterStep`).
+  `HistoryTests.stepEvaluationFieldAt_restrict_stepAverage`,
+  `HistoryTests.stepMinimiser_eq_stepMinimiserAt`: at `W = M(V_n)` the data, the field `V^{(n)}_W`
+  and the configuration `U_{n+1}(W, V^{out}_n)` are those of `lem:old-tests`(ii)
+  (`Data.afterStep`).
 * `HistoryTests.measurable_stepNewField`, `measurable_stepNewData`,
   `measurableSet_stepRegularSet`, `measurable_stepEvaluationFieldAt`: the field `(W, M(V^{out}_n))`,
   the data, the set `𝒲` and, in the setting of `thm:minimiser`, the field `V^{(n)}_W` depend
@@ -315,6 +319,37 @@ theorem stepEvaluationFieldAt_restrict_stepAverage (σ : ℓ.StepChoice hk)
   rw [stepEvaluationFieldAt, stepNewData_restrict_stepAverage, stepEvaluationField,
     Label.toDomainSeq_step]
 
+/-- **The minimal configuration `U_{n+1}(W, V^{out}_n)` of a fibre** (Core, `thm:step-identity`,
+`lem:old-tests`(ii), `def:step-setting`(iii)): the axial minimiser of the new sequence on the
+support `W` for the data `stepNewData`, in which `w`, the field `W` on `𝖼(Ω_{n+1})`, and
+`V^{out}_n` are the fields of the layers `n + 1` and `n`, at the numbers of the tests, continued
+off the support by the datum `V₀` (`stepBackgroundField`).  At the data of a field `V_n` it is
+the background `U_{n+1}` of `lem:old-tests`(ii) (`stepMinimiser_eq_stepMinimiserAt`), and
+`V^{(n)}_W` is its average (`stepEvaluationFieldAt_eq_fieldAverage`). -/
+def stepMinimiserAt (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)
+    (Vo : GField G (C.cellNum n)) : GField G C.size :=
+  stepBackgroundField H.cubeTest.hr (ℓ.stepSeq hLR Ω) W H.cubeTest.hG H.𝔱 H.cubeTest.a₀v
+    H.cubeTest.a₁v (H.stepNewData ℓ hLR Ω V w Vo)
+
+/-- **`V^{(n)}_W` is the average of the order `n` of `U_{n+1}(W, V^{out}_n)`** (Core,
+`eq:evaluation-field`). -/
+theorem stepEvaluationFieldAt_eq_fieldAverage
+    (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) (Vo : GField G (C.cellNum n)) :
+    H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo =
+      fieldAverage C.toScales H.cubeTest.hr n hk.le (H.stepMinimiserAt ℓ hLR Ω W V w Vo) :=
+  evaluationField_eq_fieldAverage ..
+
+/-- **The background `U_{n+1}` of `lem:old-tests`(ii) at a field `V_n` is the minimal configuration
+of its fibre** `(M(V_n)|_{𝖼(Ω_{n+1})}, V_n)`: the data are those of `Data.afterStep`
+(`stepNewData_restrict_stepAverage`), and the sequence of the label of a choice is that of its
+region (`Label.toDomainSeq_step`). -/
+theorem stepMinimiser_eq_stepMinimiserAt (σ : ℓ.StepChoice hk) (Vn : GField G (C.cellNum n)) :
+    H.stepMinimiser ℓ σ hLR W V Vn =
+      H.stepMinimiserAt ℓ hLR σ.region W V
+        (GField.restrict (ℓ.stepCoordinateSets hLR σ.region).coarse
+          (stepAverage C.toScales H.cubeTest.hr n hk Vn)) Vn := by
+  rw [stepMinimiserAt, stepNewData_restrict_stepAverage, stepMinimiser, Label.toDomainSeq_step]
+
 /-- **The reference field `V^{ref}_W` of a step** (Core, `thm:fluctuation-coordinates`, the case
 of a step: `V^{ref}_W = V^{(n)}_W`), on the unit lattice of `T^{(n+1)}`: the field `V^{(n)}_W` on
 `𝖻(Ω_{n+1})`, completed by the fixed field `V^{out}_n` (here `Vo`) on the other bonds.  The
@@ -397,6 +432,13 @@ theorem stepField_apply_of_notMem {b : Fin 4 × Site (C.cellNum n)}
   rw [C.unitBond_apply] at hfine
   rw [stepField, GField.cast_apply_eq, GField.glue_of_notMem hfine, GField.cast_apply_eq,
     Site.cast_symm_cast]
+
+variable {H} in
+/-- **The field `eq:step-field` is an extension of `V^{out}_n` into `𝖻(Ω_{n+1})`**
+(`stepField_apply_of_notMem`). -/
+theorem stepField_mem_extensions (g : ℝ) (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG) :
+    H.stepField ℓ hLR Ω W V g A w Vo ∈ GField.extensions (C.stepBonds hk Ω) Vo :=
+  fun _ hb ↦ H.stepField_apply_of_notMem hb
 
 /-- **The field `eq:step-field` is `e^{i g_n A(b)} V^{(n)}_W(b)` on `𝖻^*(Ω_{n+1})`** (Core, the
 proof of `thm:step-identity`): on the bonds which are not central the linearised configuration
