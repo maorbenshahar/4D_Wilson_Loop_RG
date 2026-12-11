@@ -48,6 +48,8 @@ at the rate `11/10 κ`, and its part (iv) for (iii), at the rate `5/4 κ`, here,
 * `FluctuationGeometry.IsDomainSummable.domainBondWeight_le`, `sum_activityDomainWeight_add_le`:
   `W ≤ (L⁴ c_dom c + 8(LM)⁴ w_P) #(Z)`, and `W ≤ ε_H(w) #(Z)`, for the weight `W` of a union of
   cubes (`FluctuationGeometry.domainBondWeight`).
+* `ActivityConditions.analyticOnNhd_of_differentiableOn_activityDomain`: a function holomorphic on
+  the domain of `lem:activity-term` is analytic on the boxes of the coefficients.
 * `ActivityConditions.norm_coeff_le_of_differentiableOn`: the bound of the coefficient of a term
   holomorphic on the domain of `lem:activity-term` (`lem:parameter-expansion`; "The terms").
 * `ActivityConditions.norm_activity_pairSum_le_sum`: **"The terms"**, `eq:activity-sum-terms`:
@@ -670,15 +672,22 @@ variable {κ δI M εV cA CA : ℝ} (h : ActivityConditions κ κ₁ δI M εV c
     (CubeGrid.activityDomain g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛))
 include h hF
 
+/-- **A function holomorphic in `(s, λ)` on the domain of `lem:activity-term` is analytic in `s`
+on every box of parameters at `0`**, at every `λ ∈ 𝓛`: the boxes lie in the polydisc of all the
+parameters outside the centre (`CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain`). -/
+theorem ActivityConditions.analyticOnNhd_of_differentiableOn_activityDomain {l : P} (hl : l ∈ 𝓛)
+    (σ : Finset G.Idx) : AnalyticOnNhd ℂ (F l) (ParamExp.unitBox σ 0) :=
+  (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain hF hl).mono
+    (h.unitBox_subset_activityPolydisc_compl Z₀ σ)
+
 /-- **The coefficient of a term is holomorphic in `λ`** (Core, the proof of `lem:activity-sum`,
 "Holomorphy"): for a function `F` holomorphic in `(s, λ)` on the domain of `lem:activity-term`,
 the coefficient `F_σ` is holomorphic in `λ ∈ 𝓛`. -/
 theorem ActivityConditions.differentiableOn_coeff_of_differentiableOn (σ : Finset G.Idx) :
     DifferentiableOn ℂ (fun l ↦ ParamExp.coeff σ (F l) 0) 𝓛 := by
-  have hbox := h.unitBox_subset_activityPolydisc_compl (G := G) Z₀ σ
-  refine ParamExp.differentiableOn_coeff
-    (fun l hl ↦ (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain hF hl).mono hbox)
-    fun _ hq ↦ hF.curry_right_prod (hbox hq)
+  exact ParamExp.differentiableOn_coeff
+    (fun _ hl ↦ h.analyticOnNhd_of_differentiableOn_activityDomain hF hl σ)
+    fun _ hq ↦ hF.curry_right_prod (h.unitBox_subset_activityPolydisc_compl Z₀ σ hq)
 
 /-- **The coefficient of a term** (Core, the proof of `lem:activity-sum`, "The terms"):
 `lem:parameter-expansion` on the polydisc `|s(Δ)| < e^{κ₁+1}` of `lem:activity-term` bounds the

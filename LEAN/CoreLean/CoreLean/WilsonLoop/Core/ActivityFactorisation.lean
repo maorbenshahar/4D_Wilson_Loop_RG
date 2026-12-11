@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ActivityMarks
 import CoreLean.WilsonLoop.Core.ActivityPairUnion
+import CoreLean.WilsonLoop.Core.ActivitySum
 import CoreLean.WilsonLoop.Core.ConditionedDirectSum
 import CoreLean.WilsonLoop.Core.FluctuationIdentity
 import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
@@ -322,9 +323,8 @@ theorem analyticOnNhd_paramTerm (hc : IsActivityTermConstants.{u} c γf CB cA CA
       CB)
     (hl : l ∈ 𝓛) (σ : Finset G.Idx) :
     AnalyticOnNhd ℂ (D.paramTerm K m c O l 0 Z₀) (ParamExp.unitBox σ 0) :=
-  ((hc.differentiableOn_paramTerm_of_mem hS hZ₀ hO hl).analyticOnNhd_of_finiteDimensional
-    (CubeGrid.isOpen_activityPolydisc_compl Z₀ _)).mono
-    (hS.unitBox_subset_activityPolydisc_compl Z₀ σ)
+  hS.analyticOnNhd_of_differentiableOn_activityDomain
+    (F := fun l ↦ D.paramTerm K m c O l 0 Z₀) (hc.differentiableOn_paramTerm hS hZ₀ hO) hl σ
 
 variable {𝔊₁ 𝔊₂ E₁ E₂ : Type u} [Fintype 𝔊₁] [Fintype 𝔊₂] {e : 𝔊₁ ⊕ 𝔊₂ ≃ 𝔊}
   [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [CompleteSpace E₁] [NormedAddCommGroup E₂]

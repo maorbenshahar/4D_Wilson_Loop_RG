@@ -34,7 +34,9 @@ identifies the activities with a real mean with those of the shifted data, and t
   `prop:mean-integral`(i) sums them.
 * `IsMeanTermConstants.activity_paramTerm_eq`: the activity with the mean is the activity of the
   sum of its terms (`lem:activity-sum`(i) with a mean);
-  `IsMeanTermConstants.differentiableOn_activity_paramTerm`: it is holomorphic in `λ`.
+  `IsMeanTermConstants.differentiableOn_activity_paramTerm`: it is holomorphic in `λ`;
+  `IsMeanTermConstants.analyticOnNhd_paramTerm`: `f(Z₀; ·)` with the mean is analytic on the boxes
+  of the coefficients.
 * `IsActivityTermConstants.activity_paramTerm_mean_real`: **`lem:data-mean`(ii)**, the second
   statement: the activities with a real mean `μ` are those of the data shifted by `μ`;
   `IsActivityTermConstants.integral_shift_eq_polymerSum`: at the background the quotient
@@ -308,6 +310,18 @@ theorem activity_paramTerm_eq [CompleteSpace E'] {l : P} (hl : l ∈ 𝓛) (Z : 
     (by linarith [(hS.isActivitySetting hl).one_le_κ₁])
     (fun _ _ hB hZ₀ ↦ hc.isFactorTermBoundedOn_pair hS hB hZ₀ disjoint_compl_left (hO _ hZ₀)) hl Z
 
+/-- **`f(Z₀; ·)` with a mean `ã(λ)` is analytic on every box of parameters at `0`** (Core,
+`lem:data-mean`(iii) with `lem:fluctuation-identity`(i)), at every `λ ∈ 𝓛`, for every nonempty
+`Z₀`: on the polydisc of all the parameters outside the centre it is the sum of its terms
+(`FluctuationData.analyticOnNhd_paramTerm_of_isFactorTermBoundedOn`); the counterpart of
+`IsActivityTermConstants.analyticOnNhd_paramTerm` for the terms with a mean. -/
+theorem analyticOnNhd_paramTerm [CompleteSpace E'] {Z₀ : Finset g.Idx} (hZ₀ : Z₀.Nonempty) {l : P}
+    (hl : l ∈ 𝓛) (σ : Finset G.Idx) :
+    AnalyticOnNhd ℂ (D.paramTerm K m c O l (a l) Z₀) (ParamExp.unitBox σ 0) :=
+  (FluctuationData.analyticOnNhd_paramTerm_of_isFactorTermBoundedOn
+    (fun _ _ hB hZ₀ ↦ hc.isFactorTermBoundedOn_pair hS hB hZ₀ disjoint_compl_left (hO _ hZ₀))
+    hZ₀ hl).mono ((hS.isActivitySetting hl).unitBox_subset_activityPolydisc_compl Z₀ σ)
+
 /-- **The activity `𝖧(Z)` with a mean is holomorphic in `λ ∈ 𝓛`** (Core, `lem:data-mean`(iii) and
 `lem:activity-sum`; `prop:mean-integral`(iii) uses it), for every union `Z` of cubes of
 `π_{n+1}`. -/
@@ -359,9 +373,10 @@ theorem activity_paramTerm_mean_real {E' : Type u} [NormedAddCommGroup E'] [Norm
   refine activity_paramTerm_mean g G hD hS.isMarkedOn m c O l μ 0
     (fun Z₀ ↦ CubeGrid.isOpen_activityPolydisc_compl Z₀ _)
     (fun Z₀ ↦ hS.unitBox_subset_activityPolydisc_compl Z₀ _) (fun Z₀ hZ₀ ↦ ?_) hQ Z
-  have hU := CubeGrid.isOpen_activityPolydisc_compl (G := G) Z₀ (Real.exp (κ₁ + 1))
-  refine (DifferentiableOn.analyticOnNhd_of_finiteDimensional
-    (hc.differentiableOn_paramTerm_of_mem hS hZ₀ (hO Z₀ hZ₀) hl) hU).congr hU fun s hs ↦ ?_
+  refine (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain
+    (F := fun l ↦ (D.shift μ).paramTerm K m c O l 0 Z₀)
+    (hc.differentiableOn_paramTerm hS hZ₀ (hO Z₀ hZ₀)) hl).congr
+    (CubeGrid.isOpen_activityPolydisc_compl Z₀ _) fun s hs ↦ ?_
   exact (FluctuationData.paramTerm_mean_real m c O hD hS.isMarkedOn l μ Z₀ s (hQ Z₀ hZ₀ s hs)).symm
 
 end IsActivityTermConstants

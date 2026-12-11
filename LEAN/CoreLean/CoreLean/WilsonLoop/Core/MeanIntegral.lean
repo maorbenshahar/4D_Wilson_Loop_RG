@@ -310,19 +310,14 @@ variable (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) C
 include hO
 
 /-- **At the background the restriction to `Z` does not change the activity with a mean** (Core,
-`lem:activity-sum`, the two cases): the operators of the background are operators of the case (b)
-for every polymer `Z` (`IsBackgroundActivityOperators.isActivityOperatorsOn`), and the activity
-`𝖧^ã(Z)` formed from the terms restricted to `Z` is the activity formed from the terms, which are
-holomorphic on the polydisc of all the parameters outside the centre
-(`ActivityConditions.activity_pairSum_restrictTerms`). -/
+`lem:activity-sum`, the two cases): `f(Z₀; ·)` with the mean `ã(λ)` is analytic on the boxes of the
+coefficients (`analyticOnNhd_paramTerm`), so that `activity_activityRestrict` applies, as for the
+activity without a mean
+(`IsActivityTermConstants.activity_activityRestrict_paramTerm_eq_activity`). -/
 theorem activity_activityRestrict_paramTerm_eq_activity (hl : l ∈ 𝓛) :
     activity g G (activityRestrict g G Z (D.paramTerm K m c O l (a l))) Z =
-      activity g G (D.paramTerm K m c O l (a l)) Z := by
-  rw [hc.activity_activityRestrict_paramTerm_eq hS (hO.isActivityOperatorsOn Z) hl,
-    (hS.isActivitySetting hl).toActivityConditions.activity_pairSum_restrictTerms
-      (hc.isBoundedActivityTermFamily_pairParamTerm hS hO).toIsActivityTermFamily hl,
-    hc.activity_paramTerm_eq hS hO hl]
-  rfl
+      activity g G (D.paramTerm K m c O l (a l)) Z :=
+  activity_activityRestrict fun _ h ↦ hc.analyticOnNhd_paramTerm hS hO h.nonempty hl _
 
 end BackgroundRestrict
 

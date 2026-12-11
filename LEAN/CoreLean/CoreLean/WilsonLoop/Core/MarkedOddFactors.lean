@@ -331,7 +331,8 @@ theorem activity_activityRestrict_paramTerm_singleMark_add
       CubeGrid.activityDomain g G Z₀ (Z \ CubeGrid.activityCentre g G Z₀) κ₁ 𝓛 :=
     ⟨CubeGrid.mapsTo_piecewise_activityPolydisc_compl Z₀ _ _
       (hS.unitBox_subset_activityPolydisc_compl Z₀ _ hs), hl⟩
-  simp only [Pi.add_apply, activityRestrict_of_isActivityPair h]
+  rw [← Pi.add_apply (activityRestrict g G Z _), ← activityRestrict_add,
+    activityRestrict_of_isActivityPair h, activityRestrict_of_isActivityPair h]
   exact paramTerm_singleMark_add K₁ S X X' c O
     (hc.isCondIntegrable_resummedTerm hS h.nonempty sdiff_disjoint (hO _ h) hp)
     (hc.isCondIntegrable_resummedTerm hS' h.nonempty sdiff_disjoint (hO _ h) hp)
