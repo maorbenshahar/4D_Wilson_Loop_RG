@@ -27,12 +27,12 @@ with marked factors of `lem:marked-expansion`, this applies to the data without 
 * `IsActivityTermConstants.isActivityBounded_activity_paramTerm_of_rate`: `lem:activity-sum`(i),
   at any rate data, as a bound `CubeGrid.IsActivityBounded` of the family of the activities of
   connected polymers.
-* `IsActivityTermConstants.isVacuumBounded_activity_vacuumParamTerm_of_rate`, and its cases
-  `isVacuumBounded_activity_vacuumParamTerm` (the rate `11/10 κ`, (i)) and
-  `isVacuumBounded_activity_vacuumParamTerm_sharp` (the rate `5/4 κ`, (iv)): **the activities
+* `IsActivityTermConstants.isVacuumBounded_vacuumActivity_of_rate`, and its cases
+  `isVacuumBounded_vacuumActivity` (the rate `11/10 κ`, (i)) and
+  `isVacuumBounded_vacuumActivity_sharp` (the rate `5/4 κ`, (iv)): **the activities
   `𝖧_∅` satisfy `eq:vacuum-activity-bound`** when `2¹¹ ε_H ≤ e^{-5κ}`.
-* `IsActivityTermConstants.vacuumIntegral_ne_zero_of_activitySum`,
-  `IsActivityTermConstants.inv_vacuumIntegral_smul_integral_eq_sum_of_activitySum`:
+* `IsMarkedPolymerSetting.vacuumIntegral_ne_zero_of_activitySum`,
+  `IsMarkedPolymerSetting.inv_vacuumIntegral_smul_integral_eq_sum_of_activitySum`:
   **`lem:marked-expansion` applies**: `𝖨_∅ ≠ 0` and `eq:marked-expansion`.
 
 ## Implementation notes
@@ -148,7 +148,7 @@ of `cor:step-kp`, at any rate data): in the setting of `lem:activity-term` and o
 follows from `2¹¹ ε_H ≤ e^{-5κ} ≤ 1`.  The Core's `C₁₁ ε^f ≤ e^{-5κ}` implies `2¹¹ ε_H ≤ e^{-5κ}`,
 by `ε_H ≤ C_H ε^f` (`eq:step-activity-constant`) and `C₁₁ ≥ 2¹¹ C_H` (the definition of `C₁₁` in
 the proof of `thm:fluctuation-integral`). -/
-theorem isVacuumBounded_activity_vacuumParamTerm_of_rate
+theorem isVacuumBounded_vacuumActivity_of_rate
     (hc : IsActivityTermConstants.{0} c γf CB cA CA)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
@@ -156,7 +156,7 @@ theorem isVacuumBounded_activity_vacuumParamTerm_of_rate
     (hε : 2 ^ 11 * activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
       (cutoffWeight cA M t) ≤ Real.exp (-5 * κ))
     (hl : l ∈ 𝓛) {Ps : Finset (Finset G.Idx)} (hPs : ∀ Z ∈ Ps, Cubes.IsConn Z) :
-    G.IsVacuumBounded κ fun Z : Ps ↦ activity g G (D.vacuumParamTerm K c O l 0) Z := by
+    G.IsVacuumBounded κ fun Z : Ps ↦ D.vacuumActivity g G K c O l 0 Z := by
   set εH := activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA (cutoffWeight cA M t)
   have hexp : Real.exp (-5 * κ) ≤ 1 :=
     Real.exp_le_one_iff.2 (by linarith [hr.kappa_nonneg])
@@ -174,7 +174,7 @@ any set of connected unions of cubes of `π_{n+1}` satisfy `eq:vacuum-activity-b
 rate `κ`: `eq:activity-sum` has the rate `11/10 κ ≥ κ`.  The Core's `C₁₁ ε^f ≤ e^{-5κ}` implies
 the hypothesis, by `ε_H ≤ C_H ε^f` (`eq:step-activity-constant`) and `C₁₁ ≥ 2¹¹ C_H` (the
 definition of `C₁₁` in the proof of `thm:fluctuation-integral`). -/
-theorem isVacuumBounded_activity_vacuumParamTerm
+theorem isVacuumBounded_vacuumActivity
     (hc : IsActivityTermConstants.{0} c γf CB cA CA)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
@@ -182,18 +182,18 @@ theorem isVacuumBounded_activity_vacuumParamTerm
     (hε : 2 ^ 11 * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
       (cutoffWeight cA M t) ≤ Real.exp (-5 * κ))
     (hl : l ∈ 𝓛) {Ps : Finset (Finset G.Idx)} (hPs : ∀ Z ∈ Ps, Cubes.IsConn Z) :
-    G.IsVacuumBounded κ fun Z : Ps ↦ activity g G (D.vacuumParamTerm K c O l 0) Z :=
+    G.IsVacuumBounded κ fun Z : Ps ↦ D.vacuumActivity g G K c O l 0 Z :=
   have hr := IsActivitySumRate.of_ten_kappa2_le hA.ten_kappa2_le
-  hc.isVacuumBounded_activity_vacuumParamTerm_of_rate hS hO hA hr
+  hc.isVacuumBounded_vacuumActivity_of_rate hS hO hA hr
     (by linarith [hr.kappa_nonneg]) hε hl hPs
 
 /-- **The activities `𝖧_∅` satisfy the vacuum bound, at the higher rate** (Core, `cor:step-kp`
-for the activities of `lem:activity-sum`(iv) for (i)): `isVacuumBounded_activity_vacuumParamTerm`
+for the activities of `lem:activity-sum`(iv) for (i)): `isVacuumBounded_vacuumActivity`
 with `ε^♯_H` (the bond exponent `393`) in the place of `ε_H`; the rate `5/4 κ ≥ κ`.  For
 `κ, w ≥ 0` its hypothesis implies the one with `β = 377` (`activitySumConstant` increases in `β`),
-so that it is dominated by `isVacuumBounded_activity_vacuumParamTerm` for the vacuum bound; it is
+so that it is dominated by `isVacuumBounded_vacuumActivity` for the vacuum bound; it is
 kept as the literal reading of (iv). -/
-theorem isVacuumBounded_activity_vacuumParamTerm_sharp
+theorem isVacuumBounded_vacuumActivity_sharp
     (hc : IsActivityTermConstants.{0} c γf CB cA CA)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
@@ -201,64 +201,70 @@ theorem isVacuumBounded_activity_vacuumParamTerm_sharp
     (hε : 2 ^ 11 * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
       (cutoffWeight cA M t) ≤ Real.exp (-5 * κ))
     (hl : l ∈ 𝓛) {Ps : Finset (Finset G.Idx)} (hPs : ∀ Z ∈ Ps, Cubes.IsConn Z) :
-    G.IsVacuumBounded κ fun Z : Ps ↦ activity g G (D.vacuumParamTerm K c O l 0) Z :=
+    G.IsVacuumBounded κ fun Z : Ps ↦ D.vacuumActivity g G K c O l 0 Z :=
   have hr := IsActivitySumRate.sharp_of_ten_kappa2_le hA.ten_kappa2_le
-  hc.isVacuumBounded_activity_vacuumParamTerm_of_rate hS hO hA hr
+  hc.isVacuumBounded_vacuumActivity_of_rate hS hO hA hr
     (by linarith [hr.kappa_nonneg]) hε hl hPs
+
+end IsActivityTermConstants
 
 /-! ### `lem:marked-expansion` applies -/
 
-variable {Γ : QuadraticForm ℝ (T → F)} {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)}
+namespace IsMarkedPolymerSetting
 
-/-- **`𝖨_∅ ≠ 0` under the hypotheses of `lem:activity-sum`(i)** (Core, `cor:step-kp`:
-"`lem:marked-expansion` applies"): under the hypotheses of `vacuumIntegral_ne_zero` without `hg`,
-`hκv` and the vacuum bound, which the setting of `lem:activity-sum` supplies, if
-`2¹¹ ε_H ≤ e^{-5κ}`, the fluctuation integral `𝖨_∅` of the data without marked factors does not
-vanish: the activities `𝖧_∅` satisfy `eq:vacuum-activity-bound`
-(`isVacuumBounded_activity_vacuumParamTerm`) and `κ ≥ κ_vac`. -/
-theorem vacuumIntegral_ne_zero_of_activitySum (hc : IsActivityTermConstants.{0} c γf CB cA CA)
-    (hγ : 0 < γf) (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
-    (hA : IsActivitySumSetting g G K κ κ₁) (hK : K.IsProper) (hKc : K.IsConnected)
-    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
-    (hΓ : Γ.PosDef) {Λ : Finset G.Idx}
-    (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
-    (hB : ∀ b, ¬Disjoint (CubeGrid.cover g G (K.endCubes b)) Λ)
+variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
+  {c : FibrePairing F W} {γf CB cA CA : ℝ}
+  {T ι 𝔊 P : Type} {E : 𝔊 → Type} [Fintype T] [DecidableEq T] [Fintype ι] [Fintype 𝔊]
+  [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
+  [∀ G, NormedSpace ℂ (E G)] [∀ G, FiniteDimensional ℂ (E G)] [∀ G, MeasurableSpace (E G)]
+  [∀ G, BorelSpace (E G)] {n : ℕ} [NeZero n] {g G : CubeGrid n}
+  {K : FluctuationGeometry T ι 𝔊 g.Idx} {D : FluctuationData T F P ι 𝔊 E} {ν : Seminorm ℝ F}
+  {𝓛 : Set P} {κ E₀ εV t κ₁ δI M Xsup : ℝ}
+  {O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W} {l : P}
+  {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℂ E'] {m : ContinuousMultilinearMap ℂ E E'}
+  {Γ : QuadraticForm ℝ (T → F)} {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)} {Λ : Finset G.Idx}
+
+/-- **`𝖨_∅ ≠ 0` in the setting of `lem:activity-sum`(i)** (Core, `cor:step-kp`:
+"`lem:marked-expansion` applies"): in the setting of `eq:marked-polymer-sum` and of
+`lem:activity-sum`, if `2¹¹ ε_H ≤ e^{-5κ}`, the fluctuation integral `𝖨_∅` of the data without
+marked factors does not vanish (`vacuumIntegral_ne_zero`): the activities `𝖧_∅` satisfy
+`eq:vacuum-activity-bound` (`IsActivityTermConstants.isVacuumBounded_vacuumActivity`) and
+`κ ≥ κ_vac`. -/
+theorem vacuumIntegral_ne_zero_of_activitySum
+    (h : IsMarkedPolymerSetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (hA : IsActivitySumSetting g G K κ κ₁)
     (hε : 2 ^ 11 * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
       (cutoffWeight cA M t) ≤ Real.exp (-5 * κ)) :
     D.vacuumIntegral Γ l ≠ 0 :=
-  hc.vacuumIntegral_ne_zero hγ hS hA.side_dvd hK hKc hO hl hΓ hY hB hA.kappaVac_le
-    (hc.isVacuumBounded_activity_vacuumParamTerm hS hO.isBackgroundActivityOperators hA hε hl
+  h.vacuumIntegral_ne_zero hA.kappaVac_le
+    (h.isActivityTermConstants.isVacuumBounded_vacuumActivity h.toIsActivitySetting
+      h.isBackgroundActivityOperators hA hε h.param_mem
       fun _ ↦ Cubes.isConn_of_mem_polymersMeeting)
 
 open scoped Classical in
-/-- **`eq:marked-expansion` under the hypotheses of `lem:activity-sum`(i)** (Core, `cor:step-kp`:
-"`lem:marked-expansion` applies to the data with marked factors added"): at the background, for
-data with marked factors, under the hypotheses of `inv_vacuumIntegral_smul_integral_eq_sum` without
-`hg`, `hκv` and the vacuum bound, which the setting of `lem:activity-sum` supplies, if
-`2¹¹ ε_H ≤ e^{-5κ}`, then `𝖨 / 𝖨_∅ = Σ_𝔐 Q(𝔐) Π_{M ∈ 𝔐} e^{-Ψ(M)} 𝖧(⋃ 𝔐)`, with `Ψ(M)` and
-`Q(𝔐)` formed from the clusters of the polymers which meet `Λ` with the activities `𝖧_∅` of the
-data without marked factors. -/
+/-- **`eq:marked-expansion` in the setting of `lem:activity-sum`(i)** (Core, `cor:step-kp`:
+"`lem:marked-expansion` applies to the data with marked factors added"): in the setting of
+`eq:marked-polymer-sum` and of `lem:activity-sum`, for data with marked factors, if
+`2¹¹ ε_H ≤ e^{-5κ}`, then `𝖨 / 𝖨_∅ = Σ_𝔐 Q(𝔐) Π_{M ∈ 𝔐} e^{-Ψ(M)} 𝖧(⋃ 𝔐)`
+(`inv_vacuumIntegral_smul_integral_eq_sum`), with `Ψ(M)` and `Q(𝔐)` formed from the clusters of
+the polymers which meet `Λ` with the activities `𝖧_∅` of the data without marked factors. -/
 theorem inv_vacuumIntegral_smul_integral_eq_sum_of_activitySum [CompleteSpace E'] [Nonempty 𝔊]
-    (hc : IsActivityTermConstants.{0} c γf CB cA CA) (hγ : 0 < γf)
-    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
-    (hA : IsActivitySumSetting g G K κ κ₁) (hK : K.IsProper) (hKc : K.IsConnected)
-    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
-    (hΓ : Γ.PosDef) {Λ : Finset G.Idx}
-    (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
-    (hB : ∀ b, ¬Disjoint (CubeGrid.cover g G (K.endCubes b)) Λ)
+    (h : IsMarkedPolymerSetting c γf CB cA CA K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup O Γ Tr l Λ)
+    (hA : IsActivitySumSetting g G K κ κ₁)
     (hε : 2 ^ 11 * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
       (cutoffWeight cA M t) ≤ Real.exp (-5 * κ)) :
     (D.vacuumIntegral Γ l)⁻¹ • D.integral m Γ l =
       ∑ 𝔐 with Cubes.IsMarkedFamily (K.markedCover g G) 𝔐,
-        (Qm (Cubes.polymersMeeting Λ)
-              (fun Z ↦ activity g G (D.vacuumParamTerm K c O l 0) Z) 𝔐 *
+        (Qm (Cubes.polymersMeeting Λ) (fun Z ↦ D.vacuumActivity g G K c O l 0 Z) 𝔐 *
             ∏ M ∈ 𝔐, Complex.exp (-Psi (Cubes.polymersMeeting Λ)
-              (fun Z ↦ activity g G (D.vacuumParamTerm K c O l 0) Z) M)) •
+              (fun Z ↦ D.vacuumActivity g G K c O l 0 Z) M)) •
           activity g G (D.paramTerm K m c O l 0) (𝔐.sup id) :=
-  hc.inv_vacuumIntegral_smul_integral_eq_sum hγ hS hA.side_dvd hK hKc hO hl hΓ hY hB
-    hA.kappaVac_le (hc.isVacuumBounded_activity_vacuumParamTerm hS
-      hO.isBackgroundActivityOperators hA hε hl fun _ ↦ Cubes.isConn_of_mem_polymersMeeting)
+  h.inv_vacuumIntegral_smul_integral_eq_sum hA.kappaVac_le
+    (h.isActivityTermConstants.isVacuumBounded_vacuumActivity h.toIsActivitySetting
+      h.isBackgroundActivityOperators hA hε h.param_mem
+      fun _ ↦ Cubes.isConn_of_mem_polymersMeeting)
 
-end IsActivityTermConstants
+end IsMarkedPolymerSetting
 
 end CoreLean.WilsonLoop

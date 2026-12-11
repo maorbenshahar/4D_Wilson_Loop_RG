@@ -125,6 +125,16 @@ theorem compatibleWith_subset : compatibleWith P 𝔐 ⊆ P := fun _ h ↦ (mem_
 theorem compatibleWith_empty : compatibleWith P ∅ = P := by
   ext; simp
 
+/-- **Without marks the only family of marked polymers is `∅`** (Core, `eq:marked-polymer-sum`:
+"for `𝔊 = ∅` this is `eq:fluctuation-polymers`"): a marked polymer has a nonempty set of
+marks. -/
+theorem isMarkedFamily_iff_eq_empty [IsEmpty 𝔊] : IsMarkedFamily D 𝔐 ↔ 𝔐 = ∅ := by
+  refine ⟨fun h ↦ eq_empty_of_forall_notMem fun M hM ↦ ?_, ?_⟩
+  · obtain ⟨x, -⟩ := (h.isMarkedPolymer M hM).2
+    exact isEmptyElim x
+  · rintro rfl
+    exact ⟨by simp, by simp, isEmptyElim⟩
+
 theorem mem_markedClasses :
     C ∈ markedClasses D Z ↔ C ∈ (linkedClasses D Z).parts ∧ (marksIn D C).Nonempty :=
   mem_filter
