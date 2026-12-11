@@ -176,6 +176,7 @@ import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.OldTests
+import CoreLean.WilsonLoop.Core.OneLoopCosets
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.OperationFactors
