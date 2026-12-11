@@ -49,8 +49,8 @@ supplies their cubes.
 * `FluctuationGeometry.markedUnion_subset_pairUnion`: every set `Z₀(𝐃, P)` contains `D^#`.
 * `FluctuationGeometry.sum_pairSum`, `.sum_univ_pairSum`: the sets `pairsOf Z₀` are the fibres of
   `(𝐃, P) ↦ Z₀(𝐃, P)`, so a sum over the `Z₀` of the sums over their pairs is a sum over the pairs;
-  `FluctuationGeometry.pairUnion_eq_empty_iff`, `.pairsOf_empty`: `(∅, ∅)` is the only pair of `∅`
-  without marked factors.
+  `FluctuationGeometry.pairUnion_eq_empty_iff`, `.pairsOf_empty_of_markedUnion_eq_empty`: `(∅, ∅)`
+  is the only pair of `∅` if `D^# = ∅`, in particular without marked factors (`.pairsOf_empty`).
 * The API of the sum over the pairs: `FluctuationGeometry.forall_mem_pairsOf` (the hypotheses on
   the pairs of `Z₀`), `.pairSum_congr`, `.map_pairSum`, `.pairSum_induction`, `.norm_pairSum_le`,
   `.pairSum_le_pairSum`.
@@ -251,6 +251,11 @@ theorem mem_markedUnion {𝔊' : Finset 𝔊} {c : Q} :
 theorem markedUnion_empty : K.markedUnion ∅ = ∅ :=
   biUnion_empty
 
+/-- Without marked factors, `D^#(𝔊') = ∅`. -/
+@[simp]
+theorem markedUnion_of_isEmpty [IsEmpty 𝔊] (𝔊' : Finset 𝔊) : K.markedUnion 𝔊' = ∅ := by
+  rw [eq_empty_of_isEmpty 𝔊', markedUnion_empty]
+
 theorem markedCubes_subset_markedUnion {𝔊' : Finset 𝔊} {G : 𝔊} (hG : G ∈ 𝔊') :
     K.markedCubes G ⊆ K.markedUnion 𝔊' :=
   subset_biUnion_of_mem _ hG
@@ -386,16 +391,23 @@ theorem forall_mem_pairsOf {Z₀ : Finset Q} {p : Finset ι × Finset T → Prop
       ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ → p (𝒟, B) := by
   simp only [mem_pairsOf, Prod.forall, and_imp]
 
-/-- **`(∅, ∅)` is the only pair of `∅`** (Core, `def:fluctuation-activities`(ii): "if `𝔊 = ∅`, the
-pair `(∅, ∅)` has `Z₀ = ∅`"), without marked factors and for a proper geometry. -/
-theorem pairsOf_empty [IsEmpty 𝔊] (hK : K.IsProper) : K.pairsOf ∅ = {(∅, ∅)} := by
+/-- **`(∅, ∅)` is the only pair of `∅`** if `D^# = ∅`, for a proper geometry (Core,
+`def:fluctuation-activities`(ii): "if `𝔊 = ∅`, the pair `(∅, ∅)` has `Z₀ = ∅`"; the marked
+factors may be present, with empty sets `D_G`). -/
+theorem pairsOf_empty_of_markedUnion_eq_empty (hK : K.IsProper) (hM : K.markedUnion univ = ∅) :
+    K.pairsOf ∅ = {(∅, ∅)} := by
   ext ⟨𝒟, B⟩
   simp only [mem_pairsOf, pairUnion_eq_empty_iff hK, mem_singleton, Prod.mk.injEq]
   constructor
   · rintro ⟨-, h𝒟, hB, -⟩
     exact ⟨h𝒟, hB⟩
   · rintro ⟨rfl, rfl⟩
-    simp
+    simp [hM]
+
+/-- **`(∅, ∅)` is the only pair of `∅`** (Core, `def:fluctuation-activities`(ii): "if `𝔊 = ∅`, the
+pair `(∅, ∅)` has `Z₀ = ∅`"), without marked factors and for a proper geometry. -/
+theorem pairsOf_empty [IsEmpty 𝔊] (hK : K.IsProper) : K.pairsOf ∅ = {(∅, ∅)} :=
+  pairsOf_empty_of_markedUnion_eq_empty hK (markedUnion_of_isEmpty univ)
 
 variable (K) in
 /-- **The sum over the pairs of a union** (Core, the proof of `lem:activity-term` and
@@ -472,10 +484,15 @@ theorem pairSum_le_pairSum [PartialOrder M] [IsOrderedAddMonoid M]
     K.pairSum f Z₀ ≤ K.pairSum g Z₀ :=
   sum_le_sum (forall_mem_pairsOf.2 h)
 
+/-- **`pairSum` over `∅`** if `D^# = ∅`, for a proper geometry: the term of `(∅, ∅)`. -/
+theorem pairSum_empty_of_markedUnion_eq_empty (hK : K.IsProper) (hM : K.markedUnion univ = ∅)
+    (f : Finset ι → Finset T → M) : K.pairSum f ∅ = f ∅ ∅ := by
+  rw [pairSum_def, pairsOf_empty_of_markedUnion_eq_empty hK hM, sum_singleton]
+
 /-- **`pairSum` over `∅`** without marked factors, for a proper geometry: the term of `(∅, ∅)`. -/
 theorem pairSum_empty [IsEmpty 𝔊] (hK : K.IsProper) (f : Finset ι → Finset T → M) :
-    K.pairSum f ∅ = f ∅ ∅ := by
-  rw [pairSum_def, pairsOf_empty hK, sum_singleton]
+    K.pairSum f ∅ = f ∅ ∅ :=
+  pairSum_empty_of_markedUnion_eq_empty hK (markedUnion_of_isEmpty univ) f
 
 /-- **The sum over the unions `Z₀` of a set `t` of the sums over their pairs** is the sum over the
 pairs whose union lies in `t` (Core, the proof of `lem:activity-sum`, "The terms"): the sets

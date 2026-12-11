@@ -721,14 +721,14 @@ include hc hS hB hZ₀ hσ hO
 /-- **`eq:activity-term`** (Core, `lem:activity-term`): in the setting of the lemma, the term
 `f_{𝐃,P}(s)` is defined, holomorphic in `(s, λ)`, and
 `‖f_{𝐃,P}(s)‖ ≤ X_sup e^{-½γ₂r²#P} e^{#(Z₀)} Π_{Y ∈ 𝐃} 4e^{α₄}/R_Y`, with `γ₂ = c_A M⁻⁴`,
-`r = t/2`.  As in the Core's proof (step D), it is `eq:activity-term-general` for the factor of
-the cut-offs (`FluctuationData.IsData.isActivityFactor_cutoffFactor`). -/
+`r = t/2`; the factor `e^{-½γ₂r²#P}` is `(e^{-½γ₂r²})^{#P}` (`cutoffWeight`, `cutoffWeight_pow`).
+As in the Core's proof (step D), it is `eq:activity-term-general` for the factor of the cut-offs
+(`IsActivitySetting.isActivityFactor_cutoffFactor`). -/
 theorem isFactorTermBoundedOn_pair :
     D.IsFactorTermBoundedOn K m c O (fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) 𝒟 (K.pairUnion 𝒟 B)
       (CubeGrid.activityDomain g G (K.pairUnion 𝒟 B) σ κ₁ 𝓛)
-      (activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup
-        (Real.exp (-(1 / 2 * (cA / M ^ 4) * (t / 2) ^ 2 * B.card))) cA) :=
-  hc.bound hS hB rfl hZ₀ hσ hO (cutoffWeight_pow B.card ▸ hS.isActivityFactor_cutoffFactor 𝒟 B)
+      (activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (cutoffWeight cA M t ^ #B) cA) :=
+  hc.bound hS hB rfl hZ₀ hσ hO (hS.isActivityFactor_cutoffFactor 𝒟 B)
 
 variable {s : G.Idx → ℂ} {l : P}
 
@@ -749,8 +749,7 @@ theorem differentiableOn_pairParamTerm :
 theorem norm_pairParamTerm_le
     (hp : (s, l) ∈ CubeGrid.activityDomain g G (K.pairUnion 𝒟 B) σ κ₁ 𝓛) :
     ‖D.pairParamTerm K m c O l 0 𝒟 B s‖ ≤
-      activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup
-        (Real.exp (-(1 / 2 * (cA / M ^ 4) * (t / 2) ^ 2 * B.card))) cA :=
+      activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (cutoffWeight cA M t ^ #B) cA :=
   (hc.isFactorTermBoundedOn_pair hS hB hZ₀ hσ hO).norm_le s l hp
 
 end Pair
