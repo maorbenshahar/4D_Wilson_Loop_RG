@@ -27,9 +27,9 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.IsRDecompositionSetting`: the hypotheses of `lem:r-decomposition` on
-  the small and old components of a label: those of `thm:minimiser` on the localised sequences of
-  the stages and of the box, a box `Λ_X` which does not wrap around the torus, and the
-  measurability of the factor of the box.
+  the small and old components of a label, `Label.IsSmallOld.RDecompositionSetting` in each:
+  those of `thm:minimiser` on the localised sequences of the stages and of the box, a box `Λ_X`
+  which does not wrap around the torus, and the measurability of the factor of the box.
 
 ## Main statements
 
@@ -54,11 +54,12 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
   integrable, in particular every bounded strongly measurable `f` for an integrable `F`
   (`ExpansionTerm.integrable_smul_comp_toBlock`); the image measures follow for the positive terms.
 * **The hypotheses.**  (ii) of `lem:stage-invariance` is the hypothesis
-  `CoreTerm.StagesGaugeInvariant` (the action of `𝒢_j` on the fields of a term is not defined in
-  Lean).  The hypotheses of `thm:minimiser`, the box which does not wrap and the measurability of
-  the factor of the box are bundled in `Label.IsRDecompositionSetting`.  The invariance of `φ_Λ`
-  and of the factors of the other components rest on named theorems of
-  `Core/StageGaugeGroups.lean` which are not yet proved.  All are recorded in the deviation ledger.
+  `CoreTerm.IsStagesGaugeInvariant` (the action of `𝒢_j` on the fields of a term is not defined in
+  Lean; deviation ledger #477, #518).  The hypotheses of `thm:minimiser` (#817), the box which does
+  not wrap (#815, #481) and the measurability of the factor of the box (#629) are bundled in
+  `Label.IsSmallOld.RDecompositionSetting`, in each component, and `Label.IsRDecompositionSetting`
+  for all of them.  The invariance of `φ_Λ` and of the factors of the other components rest on
+  named theorems of `Core/StageGaugeGroups.lean` which are not yet proved.
 * **`F` integrable**: the terms of the Core are finite measures.
 
 ## References
@@ -84,28 +85,15 @@ namespace Label
 variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
 /-- **The hypotheses of `lem:r-decomposition` on the small and old components of a label** (Core):
-for every small and old component `X`,
-* the hypotheses of `thm:minimiser` on the localised sequences of its stages
-  (`IsSmallOld.StagesMinimal`) and on the sequence of its box (`BoxHalfMinimal`), under which
-  `lem:stage-invariance`(iii) holds, at a number `B₃`;
-* its box `Λ_X` does not wrap around the torus, which the Core assumes tacitly;
-* the factor of its box, with the isometry `r X` and the number `s`, is a Borel function
-  (`IsBoxMeasurable`), which the Core assumes implicitly.
-
-Recorded in the deviation ledger: `StagesMinimal` and `BoxHalfMinimal` are of the kind of
-`MinimalOrbit`, carried by all the Core files; `InShortBox` and `IsBoxMeasurable` are debts. -/
-structure IsRDecompositionSetting (ℓ : Label C n) (P : ROperationParams) (hL : 28 ≤ C.L)
+`IsSmallOld.RDecompositionSetting` in every small and old component `X`, with the isometry `r X`
+and the number `s` of its box, and one constant `B₃` of `thm:minimiser` (Core, l.5611): the
+hypotheses of `thm:minimiser` on the stages and the box (deviation ledger #817), a box `Λ_X` which
+does not wrap around the torus (#815, #481), and the measurability of the factor of the box
+(#629). -/
+def IsRDecompositionSetting (ℓ : Label C n) (P : ROperationParams) (hL : 28 ≤ C.L)
     (𝔫 : StageNumbers C G) (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
-    (B₃ : ℝ) : Prop where
-  /-- The hypotheses of `thm:minimiser` on the localised sequences of the stages. -/
-  stagesMinimal : ∀ X (hX : ℓ.IsSmallOld P.toOperationParams X), hX.StagesMinimal hL 𝔫 B₃
-  /-- The hypotheses of `thm:minimiser` on the sequence of the box. -/
-  boxHalfMinimal : ∀ X, ℓ.IsSmallOld P.toOperationParams X → ℓ.BoxHalfMinimal P X 𝔫 B₃
-  /-- The box `Λ_X` does not wrap around the torus. -/
-  inShortBox : ∀ X, ℓ.IsSmallOld P.toOperationParams X →
-    Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X)
-  /-- The factor of the box is a Borel function of the data. -/
-  isBoxMeasurable : ∀ X, ℓ.IsSmallOld P.toOperationParams X → ℓ.IsBoxMeasurable P X 𝔫 (r X) s
+    (B₃ : ℝ) : Prop :=
+  ∀ X (hX : ℓ.IsSmallOld P.toOperationParams X), hX.RDecompositionSetting hL 𝔫 (r X) s B₃
 
 end Label
 
@@ -235,7 +223,7 @@ theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
           (Nat.le_add_right _ _),
         (a X hX m hm).operationAverageFactor_act_of_ne hL 𝔫 hX (hne Y hY)
           (Nat.le_add_right _ _)]
-    have hB := hset.isBoxMeasurable X hX
+    have hB := (hset X hX).isBoxMeasurable
     have hG : ∀ x, t.operationGaugeFactor P hL 𝔫 X (r X) s x • Ψ x =
         hX.operationGaugeProduct hL 𝔫 (r X) s (t.data x) (t.outerVariables x) • Ψ x :=
       fun x ↦ by rw [t.operationGaugeFactor_eq P hL 𝔫 hX hB]
@@ -266,8 +254,7 @@ theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
             t.integrable_operationPartialAverageProduct_smul hX hL 𝔫 hB 0 hΨi
       _ = ∫ x, t.operationAverageFactor P hL 𝔫 X (r X) s x • Ψ x ∂t.measure +
           ∫ x, (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x) • Ψ x ∂t.measure := by
-          rw [t.integral_operationGaugeProduct_smul_eq hX hL 𝔫 (hset.stagesMinimal X hX)
-            (hset.boxHalfMinimal X hX) (hset.inShortBox X hX) hB (a X hX) hΨ_act hΨi]
+          rw [t.integral_operationGaugeProduct_smul_eq hX hL 𝔫 (hset X hX) (a X hX) hΨ_act hΨi]
           simp only [hA]
       _ = ∫ x, Ψ x ∂t.measure := by
           rw [← integral_add hPi h1Pi]
@@ -296,13 +283,13 @@ the integrals against their complex measures: `∑_𝒳 ∫ f d𝐓[τ_{t,𝒳}]
 for which `F · f(V_n)` is integrable (every bounded strongly measurable `f` for an integrable `F`,
 `ExpansionTerm.integrable_smul_comp_toBlock`).
 
-The hypotheses: (ii) of `lem:stage-invariance` (`StagesGaugeInvariant`) and those of
+The hypotheses: (ii) of `lem:stage-invariance` (`IsStagesGaugeInvariant`) and those of
 `Label.IsRDecompositionSetting`, at every isometry `r` and every number `s`.  The statement rests on
 the theorems of `lem:stage-invariance`(iii) which are not yet proved, and on the invariance of the
 factors of a component under the groups of another
 (`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`). -/
 theorem sum_complexIntegral_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.StagesGaugeInvariant P)
+    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : GField G (C.cellNum n) → E}
     (hFf : Integrable (fun x ↦ t.integrand x • f (t.toBlock x)) t.measure) :
     ∑ 𝒳 ∈ (t.smallOldComponents P).powerset,
@@ -311,14 +298,15 @@ theorem sum_complexIntegral_rDecompositionTerm [NeZero N] [ConnectedSpace G.carr
     ← integral_finsetSum _ fun 𝒳 _ ↦ t.integrable_rDecompositionWeight_smul P hL 𝔫 r s 𝒳 hFf,
     ExpansionTerm.complexIntegral,
     ← t.integral_prod_operationGaugeFactor_add_one_sub_smul P hL 𝔫 r s hset
-      (fun X hX m hm ↦ (hG X hX m hm).some) (fun X hX m hm u x ↦ by simp) hFf subset_rfl]
+      (fun X hX m hm ↦ (hG X hX m hm).some)
+      (fun X hX m hm ↦ (hG X hX m hm).some.integrand_smul_toBlock_act f) hFf subset_rfl]
   refine integral_congr_ae (.of_forall fun x ↦ ?_)
   simp only [← sum_smul, t.sum_rDecompositionWeight P hL 𝔫 r s x]
 
 /-- **`lem:r-decomposition` for the complex measures** (Core): `∑_𝒳 𝐓[τ_{t,𝒳}] = 𝐓[τ_t]`, for an
 integrable density `F` (`sum_complexIntegral_rDecompositionTerm` at the indicators). -/
 theorem sum_complexMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.StagesGaugeInvariant P)
+    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
     (hF : Integrable t.integrand t.measure) :
     ∑ 𝒳 ∈ (t.smallOldComponents P).powerset, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).complexMeasure =
       t.complexMeasure := by
@@ -332,10 +320,11 @@ theorem sum_complexMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carri
       (c := 1) fun W ↦ ?_)
   by_cases hW : W ∈ A <;> simp [hW]
 
-/-- **`lem:r-decomposition`** (Core), as stated: for a positive term `τ_t` of finite mass, the
-measures `τ_t` and `∑_𝒳 τ_{t,𝒳}` have the same image under the map to the field `V_n`. -/
+/-- **`lem:r-decomposition`** (Core), the Core's image-measure form, for a positive term `τ_t` of
+finite mass: the measures `τ_t` and `∑_𝒳 τ_{t,𝒳}` have the same image under the map to the field
+`V_n`.  For every term it is `sum_complexMeasure_rDecompositionTerm`. -/
 theorem sum_toMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.StagesGaugeInvariant P)
+    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
     (ht : t.IsPositive) (hm : t.mass ≠ ∞) :
     ∑ 𝒳 ∈ (t.smallOldComponents P).powerset, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).toMeasure =
       t.toMeasure := by
@@ -359,7 +348,7 @@ theorem sum_toMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {
 uses for the total mass of `𝐑ϱ`): for a positive term `τ_t` of finite mass,
 `∑_𝒳 mass τ_{t,𝒳} = mass τ_t`. -/
 theorem sum_mass_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.StagesGaugeInvariant P)
+    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
     (ht : t.IsPositive) (hm : t.mass ≠ ∞) :
     ∑ 𝒳 ∈ (t.smallOldComponents P).powerset, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).mass =
       t.mass := by
