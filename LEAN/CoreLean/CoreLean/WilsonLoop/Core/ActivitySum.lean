@@ -43,7 +43,7 @@ at the rate `11/10 κ`, and its part (iv) for (iii), at the rate `5/4 κ`, here,
 * `sum_prod_mul_prod_le_prod_one_add`, `sum_prod_mul_prod_le_exp`,
   `sum_prod_mul_prod_le_mul_exp`: `Σ_{(𝐃,P)} Π w ≤ Π(1 + w) ≤ e^W`, and
   `Σ_{(𝐃,P) ≠ (∅,∅)} Π w ≤ W e^W`.
-* `FluctuationGeometry.IsDomainSummable.sum_mul_exp_add_sum_bondsIn_le`,
+* `FluctuationGeometry.IsDomainSummable.sum_domainWeight_add_sum_bondsIn_le`,
   `sum_activityDomainWeight_add_le`: `W ≤ (L⁴ c_dom c + 8(LM)⁴ w_P) #(Z)`, and `W ≤ ε_H(w) #(Z)`.
 * `ActivityConditions.norm_coeff_le_of_differentiableOn`: the bound of the coefficient of a term
   holomorphic on the domain of `lem:activity-term` (`lem:parameter-expansion`; "The terms").
@@ -244,7 +244,7 @@ theorem activityBound_mul_exp_le :
   have hK := hA.isGridGeometry
   rw [activityBound_eq_mul_prod K 𝒟 _ hE₀.ne' hεV.ne' hM.ne' hcA.ne', hA.κ₁_eq,
     FluctuationGeometry.activityPairWeight]
-  simp only [activityDomainWeight, activityBondWeight]
+  simp only [activityDomainWeight, domainWeight, activityBondWeight]
   have he₁0 := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV.le hcA.le
   set c : ℝ := 2 ^ 12 * M ^ 4 with hc
   set e₁ := activityEpsOne M E₀ εV cA
@@ -392,37 +392,36 @@ theorem sum_prod_mul_prod_le_mul_exp {α β : Type*}
 
 /-- **The weights of the domains and of the bonds in a union of cubes** (Core, the proofs of
 `lem:activity-sum` and of `lem:marked-activity`, "The sum"): for a union `Z` of cubes of the
-coarser grid `G` (`π_{n+1}`), the weights `c e^{-ρ d_n(Y)}` of the domains `Y ⊆ Z` and `w_P` of the
-bonds with both ends in `Z` sum to at most `(L⁴ c_dom c + 8(LM)⁴ w_P) #(Z)`, `c, w_P ≥ 0`: `Z` is
-the union of `L⁴ #(Z)` cubes of `g` (`π_n`), which carry at most `8 M⁴` bonds each, and
-`eq:domain-sum` at the rate `ρ` bounds the sum over the domains through each of them by
-`c_dom`. -/
-theorem FluctuationGeometry.IsDomainSummable.sum_mul_exp_add_sum_bondsIn_le {T ι 𝔊 : Type*}
+coarser grid `G` (`π_{n+1}`), the weights `c e^{-ρ d_n(Y)}` (`domainWeight`) of the domains `Y ⊆ Z`
+and `w_P` of the bonds with both ends in `Z` sum to at most `(L⁴ c_dom c + 8(LM)⁴ w_P) #(Z)`
+(`domainBondConstant`), `c, w_P ≥ 0`: `Z` is the union of `L⁴ #(Z)` cubes of `g` (`π_n`), which
+carry at most `8 M⁴` bonds each, and `eq:domain-sum` at the rate `ρ` bounds the sum over the
+domains through each of them by `c_dom`. -/
+theorem FluctuationGeometry.IsDomainSummable.sum_domainWeight_add_sum_bondsIn_le {T ι 𝔊 : Type*}
     [Fintype T] [Fintype ι] {n : ℕ} [NeZero n] {g G : CubeGrid n}
     {K : FluctuationGeometry T ι 𝔊 g.Idx} {ρ cdom c M wP : ℝ} (hdom : K.IsDomainSummable ρ cdom)
     (hne : ∀ y, (K.domainCubes y).Nonempty) (hbond : K.IsBondBounded M) (hg : g.side ∣ G.side)
     (Z : Finset G.Idx) (hc : 0 ≤ c) (hwP : 0 ≤ wP) :
-    ∑ y with K.domainCubes y ⊆ CubeGrid.refine g G Z, c * Real.exp (-(ρ * K.size y)) +
+    ∑ y with K.domainCubes y ⊆ CubeGrid.refine g G Z, domainWeight c ρ (K.size y) +
       ∑ _b ∈ K.bondsIn (CubeGrid.refine g G Z), wP ≤
-      (((G.side / g.side : ℕ) : ℝ) ^ 4 * cdom * c +
-        8 * (((G.side / g.side : ℕ) : ℝ) * M) ^ 4 * wP) * #Z := by
+      domainBondConstant ((G.side / g.side : ℕ) : ℝ) M cdom c wP * #Z := by
   have hR : (#(CubeGrid.refine g G Z) : ℝ) = #Z * ((G.side / g.side : ℕ) : ℝ) ^ 4 := by
     exact_mod_cast CubeGrid.card_refine hg Z
   calc _ = c * ∑ y with K.domainCubes y ⊆ CubeGrid.refine g G Z, Real.exp (-(ρ * K.size y)) +
         #(K.bondsIn (CubeGrid.refine g G Z)) * wP := by
-        rw [← mul_sum, sum_const, nsmul_eq_mul]
+        simp only [domainWeight, ← mul_sum, sum_const, nsmul_eq_mul]
     _ ≤ c * (cdom * #(CubeGrid.refine g G Z)) + 8 * M ^ 4 * #(CubeGrid.refine g G Z) * wP :=
         add_le_add (mul_le_mul_of_nonneg_left (hdom.sum_filter_subset_le hne _) hc)
           (mul_le_mul_of_nonneg_right (hbond _) hwP)
     _ = _ := by
-        rw [hR]
+        rw [hR, domainBondConstant]
         ring
 
 /-- **`W ≤ a ε_H(w) #(Z)`** (Core, the proof of `lem:activity-sum`, "The sum" and "(iii)"): the
 weights `a w(Y)` of the domains `Y ⊆ Z`, `a ≥ 1`, and `w_P` of the bonds with both ends in `Z`, for
 a union `Z` of cubes of the coarser grid `G` (`π_{n+1}`), sum to at most `a ε_H(w) #(Z)`
-(`FluctuationGeometry.IsDomainSummable.sum_mul_exp_add_sum_bondsIn_le`).  The Core's (iii) takes
-`a = e^{2⁹θ}`. -/
+(`FluctuationGeometry.IsDomainSummable.sum_domainWeight_add_sum_bondsIn_le`).  The Core's (iii)
+takes `a = e^{2⁹θ}`. -/
 theorem sum_activityDomainWeight_add_le {T ι 𝔊 : Type*} [Fintype T] [Fintype ι] {n : ℕ}
     [NeZero n] {g G : CubeGrid n} {K : FluctuationGeometry T ι 𝔊 g.Idx} {a β M κ ρ E₀ εV cA w : ℝ}
     (ha : 1 ≤ a) (hdom : K.IsDomainSummable ρ PolymerGrid.D7)
@@ -434,15 +433,9 @@ theorem sum_activityDomainWeight_add_le {T ι 𝔊 : Type*} [Fintype T] [Fintype
       a * activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w * #Z := by
   have he₁ := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV hcA
   have hwP := activityBondWeight_nonneg (β := β) (κ := κ) hw
-  have h := hdom.sum_mul_exp_add_sum_bondsIn_le hne hbond hg Z
-    (c := a * (activityEpsOne M E₀ εV cA * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9)))
-    (by positivity) hwP
-  simp only [activityDomainWeight, ← mul_assoc] at h ⊢
-  refine h.trans (mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _))
-  have hN : 0 ≤ 8 * (((G.side / g.side : ℕ) : ℝ) * M) ^ 4 * activityBondWeight β κ w := by
-    positivity
-  rw [activitySumConstant]
-  nlinarith [PolymerGrid.D7_pos]
+  simp only [activityDomainWeight, mul_domainWeight]
+  refine (hdom.sum_domainWeight_add_sum_bondsIn_le hne hbond hg Z (by positivity) hwP).trans
+    (mul_le_mul_of_nonneg_right (domainBondConstant_mul_le ha hwP) (Nat.cast_nonneg _))
 
 /-! ### The families of terms of `lem:activity-sum` -/
 

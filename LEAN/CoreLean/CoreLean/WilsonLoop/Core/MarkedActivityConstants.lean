@@ -60,8 +60,9 @@ namespace CoreLean.WilsonLoop
 `w = e^{-½γ₂r²}` (`markedActivityConstant_zero_eq`), and in general the Core's `ε^θ_M`
 (`markedActivityConstant_eq`). -/
 def markedActivityConstant (θ L M κ E₀ εV cA w : ℝ) : ℝ :=
-  L ^ 4 * PolymerGrid.D7 * Real.exp (15 * κ + 2 ^ 9 + 2 ^ 9 * θ) * activityEpsOne M E₀ εV cA +
-    8 * (L * M) ^ 4 * activityBondWeight 390 κ (Real.exp (32 * θ) * w)
+  domainBondConstant L M PolymerGrid.D7
+    (activityEpsOne M E₀ εV cA * Real.exp (15 * κ + 2 ^ 9 + 2 ^ 9 * θ))
+    (activityBondWeight 390 κ (Real.exp (32 * θ) * w))
 
 section MarkedActivityConstant
 
@@ -74,7 +75,7 @@ theorem markedActivityConstant_eq :
       4 * L ^ 4 * PolymerGrid.D7 * Real.exp (15 * κ + 2 ^ 9 + 2 ^ 9 * θ + cA * E₀ / M ^ 8) *
           (M ^ 8 * εV / cA) +
         8 * (L * M) ^ 4 * Real.exp (390 * κ + 32 + 32 * θ) * w := by
-  rw [markedActivityConstant, activityEpsOne, activityBondWeight,
+  rw [markedActivityConstant, domainBondConstant, activityEpsOne, activityBondWeight,
     Real.exp_add (15 * κ + 2 ^ 9 + 2 ^ 9 * θ), Real.exp_add (390 * κ + 32)]
   ring
 
@@ -88,22 +89,28 @@ theorem markedActivityConstant_zero_eq :
         8 * (L * M) ^ 4 * Real.exp (390 * κ + 32) * w := by
   simp [markedActivityConstant_eq]
 
+/-- `ε^θ_M` is the constant of the weights `w(Y) = ε₁ e^{15κ + 2⁹ + 2⁹θ} e^{-ρ d}`
+(`markedDomainWeight`) and `w_P = e^{390κ + 32 + 32θ} w`. -/
+theorem markedActivityConstant_eq_domainBondConstant :
+    markedActivityConstant θ L M κ E₀ εV cA w =
+      domainBondConstant L M PolymerGrid.D7
+        (activityEpsOne M E₀ εV cA * Real.exp (15 * κ + 2 ^ 9 + 2 ^ 9 * θ))
+        (activityBondWeight 390 κ (Real.exp (32 * θ) * w)) :=
+  rfl
+
 /-- `ε^θ_M ≥ 0`. -/
 theorem markedActivityConstant_nonneg (hεV : 0 ≤ εV) (hcA : 0 ≤ cA) (hw : 0 ≤ w) :
     0 ≤ markedActivityConstant θ L M κ E₀ εV cA w := by
-  have := PolymerGrid.D7_pos
   have := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV hcA
-  have := activityBondWeight_nonneg (β := 390) (κ := κ) (w := Real.exp (32 * θ) * w)
-    (by positivity)
-  unfold markedActivityConstant
-  positivity
+  exact domainBondConstant_nonneg PolymerGrid.D7_pos.le (by positivity)
+    (activityBondWeight_nonneg (by positivity))
 
 variable (θ L M κ E₀ εV cA) in
 /-- `ε^θ_M` grows with `w`. -/
 theorem markedActivityConstant_mono : Monotone (markedActivityConstant θ L M κ E₀ εV cA) :=
   fun w w' h ↦ by
     unfold markedActivityConstant activityBondWeight
-    gcongr
+    exact domainBondConstant_le_domainBondConstant PolymerGrid.D7_pos.le le_rfl (by gcongr)
 
 variable (L M κ E₀ εV cA w) in
 /-- `ε^θ_M` grows with `θ`: `ε_M ≤ ε^θ_M` for `θ ≥ 0`. -/
@@ -111,9 +118,8 @@ theorem markedActivityConstant_mono_left (hεV : 0 ≤ εV) (hcA : 0 ≤ cA) (hw
     Monotone fun θ ↦ markedActivityConstant θ L M κ E₀ εV cA w :=
   fun θ θ' h ↦ by
     have := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV hcA
-    have := PolymerGrid.D7_pos
     simp only [markedActivityConstant, activityBondWeight]
-    gcongr
+    exact domainBondConstant_le_domainBondConstant PolymerGrid.D7_pos.le (by gcongr) (by gcongr)
 
 end MarkedActivityConstant
 
@@ -124,15 +130,22 @@ end MarkedActivityConstant
 the Core's `w(Y) = ε₁ e^{15κ + 2⁹} e^{-(κ/6 - 2⁹) d_n(Y)}` is the case `θ = 0`, and
 `e^{2⁹θ} e^{2⁹θ d_n(Y)} w(Y)` of "With a mean" is the weight at `θ`. -/
 def markedDomainWeight (θ M κ E₀ εV cA d : ℝ) : ℝ :=
-  activityEpsOne M E₀ εV cA * Real.exp (15 * κ + 2 ^ 9 + 2 ^ 9 * θ) *
-    Real.exp (-((κ / 6 - 2 ^ 9 - 2 ^ 9 * θ) * d))
+  domainWeight (activityEpsOne M E₀ εV cA * Real.exp (15 * κ + 2 ^ 9 + 2 ^ 9 * θ))
+    (κ / 6 - 2 ^ 9 - 2 ^ 9 * θ) d
+
+/-- `w(Y)` is the weight of the coefficient `ε₁ e^{15κ + 2⁹ + 2⁹θ}` at the rate
+`κ/6 - 2⁹ - 2⁹θ`. -/
+theorem markedDomainWeight_eq_domainWeight (θ M κ E₀ εV cA d : ℝ) :
+    markedDomainWeight θ M κ E₀ εV cA d =
+      domainWeight (activityEpsOne M E₀ εV cA * Real.exp (15 * κ + 2 ^ 9 + 2 ^ 9 * θ))
+        (κ / 6 - 2 ^ 9 - 2 ^ 9 * θ) d :=
+  rfl
 
 /-- The weight of a domain is nonnegative. -/
 theorem markedDomainWeight_nonneg {M κ E₀ εV cA : ℝ} (hεV : 0 ≤ εV) (hcA : 0 ≤ cA) (θ d : ℝ) :
     0 ≤ markedDomainWeight θ M κ E₀ εV cA d := by
   have := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV hcA
-  unfold markedDomainWeight
-  positivity
+  exact domainWeight_nonneg (by positivity) _ d
 
 /-- **The rate of the weight of a domain** (Core, the proof of `lem:marked-activity`, "The sum"):
 for `κ ≥ 6κ₂`, `κ/6 - 2⁹ ≥ 2⁹(6 log 2 + 1) = κ_c`, so that `eq:domain-sum` applies at it.  It is

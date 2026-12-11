@@ -95,7 +95,7 @@ theorem exp_mul_activityBound_mul_exp_le_marked :
           ∏ _b ∈ B, activityBondWeight 390 κ (Real.exp (32 * θ) * w)) := by
   have hK := hA.isGridGeometry
   rw [activityBound_eq_mul_prod K 𝒟 _ hE₀.ne' hεV.ne' hM.ne' hcA.ne', hA.κ₁_eq]
-  simp only [markedDomainWeight, activityBondWeight]
+  simp only [markedDomainWeight, domainWeight, activityBondWeight]
   set N : ℝ := (#(K.pairUnion 𝒟 B) : ℝ)
   set σ : ℝ := (#(Z \ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B)) : ℝ)
   set d := G.linSizeRel Z (CubeGrid.activityCentre g G (K.markedUnion univ))
@@ -181,10 +181,8 @@ theorem sum_markedDomainWeight_add_le {T ι 𝔊 : Type*} [Fintype T] [Fintype �
       ∑ _b ∈ K.bondsIn (CubeGrid.refine g G Z), activityBondWeight 390 κ (Real.exp (32 * θ) * w) ≤
       markedActivityConstant θ ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w * #Z := by
   have := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV hcA
-  refine (hdom.sum_mul_exp_add_sum_bondsIn_le hne hbond hg Z (by positivity)
-    (activityBondWeight_nonneg (by positivity))).trans_eq ?_
-  rw [markedActivityConstant]
-  ring
+  exact hdom.sum_domainWeight_add_sum_bondsIn_le hne hbond hg Z (by positivity)
+    (activityBondWeight_nonneg (by positivity))
 
 /-! ### The summation -/
 

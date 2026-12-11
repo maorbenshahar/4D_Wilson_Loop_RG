@@ -15,6 +15,8 @@ higher rate `5/4 κ` of (iv), with the exponents `377` and `393` of `w_P` and th
 * `activityEpsOne`, `activityBondWeight`, `activityDomainWeight`: the numbers `ε₁`, `w_P` and `w(Y)`
   of the proof; the weight `e^{-½γ₂r²}` of the cut-offs is `cutoffWeight`
   (`Core/ActivityTerm.lean`).
+* `domainBondConstant`, `domainWeight`: the shapes `L⁴ c_dom c + 8(LM)⁴ w_P` and `c e^{-ρ d}` of
+  the constants and of the weights of the domains of `lem:activity-sum` and `lem:marked-activity`.
 * `activitySumConstant`: `ε_H(w)` of `eq:activity-sum-constant`, and `ε^♯_H(w)` of
   `lem:activity-sum`(iv), as the same definition at the bond exponents `377` and `393`.
 * `IsActivitySumRate κ ρ β ρ_D`: the inequalities between the rate `ρ` of the bound, the exponent
@@ -36,6 +38,69 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+/-! ### The shape of the constants and of the weights -/
+
+/-- **The constant of the weights of the domains and the bonds in a union of cubes** (Core, the
+proofs of `lem:activity-sum` and of `lem:marked-activity`, "The sum"): `L⁴ c_dom c + 8(LM)⁴ w_P`.
+It bounds, per cube of `π_{n+1}`, the sum of the weights `c e^{-ρ d_n(Y)}` of the domains
+(`domainWeight`), `c_dom` bounding the sum of `e^{-ρ d_n(Y)}` over the domains through a cube of
+`π_n` (`eq:domain-sum`), and of the weights `w_P` of the bonds, at most `8M⁴` per cube of `π_n`
+(`FluctuationGeometry.IsDomainSummable.sum_domainWeight_add_sum_bondsIn_le`).  The constants
+`ε_H(w)` of `lem:activity-sum` and `ε^θ_M` of `lem:marked-activity` are its cases
+(`activitySumConstant_eq_domainBondConstant`, `markedActivityConstant_eq_domainBondConstant`). -/
+def domainBondConstant (L M cdom c wP : ℝ) : ℝ :=
+  L ^ 4 * cdom * c + 8 * (L * M) ^ 4 * wP
+
+/-- **The weight `c e^{-ρ d}` of a domain** of linear size `d` (Core, the proofs of
+`lem:activity-sum` and of `lem:marked-activity`, "The sum"), with the rate `ρ`; the weights `w(Y)`
+of the two proofs are its cases (`activityDomainWeight_eq_domainWeight`,
+`markedDomainWeight_eq_domainWeight`). -/
+def domainWeight (c ρ d : ℝ) : ℝ :=
+  c * Real.exp (-(ρ * d))
+
+section DomainBondConstant
+
+variable {L M cdom c c' wP wP' : ℝ}
+
+/-- The constant is nonnegative. -/
+theorem domainBondConstant_nonneg (hcdom : 0 ≤ cdom) (hc : 0 ≤ c) (hwP : 0 ≤ wP) :
+    0 ≤ domainBondConstant L M cdom c wP := by
+  unfold domainBondConstant
+  positivity
+
+/-- The constant grows with the coefficients `c` and `w_P` of the weights. -/
+theorem domainBondConstant_le_domainBondConstant (hcdom : 0 ≤ cdom) (hc : c ≤ c')
+    (hwP : wP ≤ wP') : domainBondConstant L M cdom c wP ≤ domainBondConstant L M cdom c' wP' := by
+  unfold domainBondConstant
+  gcongr
+
+/-- **A factor `a ≥ 1` of the weights of the domains** costs at most the factor `a` of the
+constant (Core, the proof of `lem:activity-sum`, "(iii)", with `a = e^{2⁹θ}`). -/
+theorem domainBondConstant_mul_le {a : ℝ} (ha : 1 ≤ a) (hwP : 0 ≤ wP) :
+    domainBondConstant L M cdom (a * c) wP ≤ a * domainBondConstant L M cdom c wP := by
+  have : 8 * (L * M) ^ 4 * wP ≤ a * (8 * (L * M) ^ 4 * wP) :=
+    le_mul_of_one_le_left (by positivity) ha
+  unfold domainBondConstant
+  linarith
+
+/-- The weight of a domain is nonnegative. -/
+theorem domainWeight_nonneg (hc : 0 ≤ c) (ρ d : ℝ) : 0 ≤ domainWeight c ρ d := by
+  unfold domainWeight
+  positivity
+
+/-- A factor of the weight of a domain is a factor of its coefficient. -/
+theorem mul_domainWeight (a c ρ d : ℝ) : a * domainWeight c ρ d = domainWeight (a * c) ρ d := by
+  simp only [domainWeight, mul_assoc]
+
+/-- A factor `e^{a d}` lowers the rate of the weight of a domain by `a`. -/
+theorem exp_mul_domainWeight (a c ρ d : ℝ) :
+    Real.exp (a * d) * domainWeight c ρ d = domainWeight c (ρ - a) d := by
+  simp only [domainWeight]
+  rw [mul_left_comm, ← Real.exp_add]
+  ring_nf
+
+end DomainBondConstant
+
 /-! ### The constant `ε_H(w)` -/
 
 /-- **`ε₁`** (Core, the proof of `lem:activity-sum`, "The terms"): `ε₁ = 4 e^{α₄} M⁸ ε_V / c_A`,
@@ -56,9 +121,9 @@ Core's `ε_H(w) = 4L⁴(2^{6·2¹⁰} + 1)(1 + 2¹²M⁴) e^{19κ + 2⁹ + α₄
 (`activitySumConstant_eq`), and at `β = 393` the number `ε^♯_H(w)` of `lem:activity-sum`(iv).  The
 Core's `ε_H` is `ε_H(e^{-½γ₂r²})`. -/
 def activitySumConstant (β L M κ E₀ εV cA w : ℝ) : ℝ :=
-  L ^ 4 * PolymerGrid.D7 * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9) *
-      activityEpsOne M E₀ εV cA +
-    8 * (L * M) ^ 4 * activityBondWeight β κ w
+  domainBondConstant L M PolymerGrid.D7
+    (activityEpsOne M E₀ εV cA * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9))
+    (activityBondWeight β κ w)
 
 section ActivitySumConstant
 
@@ -81,24 +146,33 @@ theorem activitySumConstant_eq :
       4 * L ^ 4 * PolymerGrid.D7 * (1 + 2 ^ 12 * M ^ 4) *
           Real.exp (19 * κ + 2 ^ 9 + cA * E₀ / M ^ 8) * (M ^ 8 * εV / cA) +
         8 * (L * M) ^ 4 * Real.exp (β * κ + 32) * w := by
-  rw [activitySumConstant, activityEpsOne, activityBondWeight, Real.exp_add (19 * κ + 2 ^ 9)]
+  rw [activitySumConstant, domainBondConstant, activityEpsOne, activityBondWeight,
+    Real.exp_add (19 * κ + 2 ^ 9)]
   ring
+
+/-- `ε_H(w)` is the constant of the weights `w(Y) = ε₁(1 + 2¹²M⁴) e^{19κ + 2⁹} e^{-ρ d}`
+(`activityDomainWeight`) and `w_P = e^{βκ + 32} w`. -/
+theorem activitySumConstant_eq_domainBondConstant :
+    activitySumConstant β L M κ E₀ εV cA w =
+      domainBondConstant L M PolymerGrid.D7
+        (activityEpsOne M E₀ εV cA * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9))
+        (activityBondWeight β κ w) :=
+  rfl
 
 /-- `ε_H(w) ≥ 0`. -/
 theorem activitySumConstant_nonneg (hεV : 0 ≤ εV) (hcA : 0 ≤ cA) (hw : 0 ≤ w) :
     0 ≤ activitySumConstant β L M κ E₀ εV cA w := by
   have := PolymerGrid.D7_pos
   have := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV hcA
-  have := activityBondWeight_nonneg (β := β) (κ := κ) hw
-  unfold activitySumConstant
-  positivity
+  exact domainBondConstant_nonneg PolymerGrid.D7_pos.le (by positivity)
+    (activityBondWeight_nonneg hw)
 
 variable (β L M κ E₀ εV cA) in
 /-- `ε_H(w)` grows with `w`. -/
 theorem activitySumConstant_mono : Monotone (activitySumConstant β L M κ E₀ εV cA) :=
   fun w w' h ↦ by
     unfold activitySumConstant activityBondWeight
-    gcongr
+    exact domainBondConstant_le_domainBondConstant PolymerGrid.D7_pos.le le_rfl (by gcongr)
 
 end ActivitySumConstant
 
@@ -107,24 +181,27 @@ end ActivitySumConstant
 `ρ = κ/5 - 2⁹ - 1` in (i), (ii), `ρ = κ/5 - 2⁹(1 + θ) - 1` in (iii) and `ρ = 7κ/40 - 2⁹ - 2` in
 (iv). -/
 def activityDomainWeight (M κ E₀ εV cA ρ d : ℝ) : ℝ :=
-  activityEpsOne M E₀ εV cA * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9) *
-    Real.exp (-(ρ * d))
+  domainWeight (activityEpsOne M E₀ εV cA * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9)) ρ d
+
+/-- `w(Y)` is the weight of the coefficient `ε₁(1 + 2¹²M⁴) e^{19κ + 2⁹}`. -/
+theorem activityDomainWeight_eq_domainWeight (M κ E₀ εV cA ρ d : ℝ) :
+    activityDomainWeight M κ E₀ εV cA ρ d =
+      domainWeight (activityEpsOne M E₀ εV cA * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9))
+        ρ d :=
+  rfl
 
 /-- The weight of a domain is nonnegative. -/
 theorem activityDomainWeight_nonneg {M κ E₀ εV cA : ℝ} (hεV : 0 ≤ εV) (hcA : 0 ≤ cA) (ρ d : ℝ) :
     0 ≤ activityDomainWeight M κ E₀ εV cA ρ d := by
   have := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV hcA
-  unfold activityDomainWeight
-  positivity
+  exact domainWeight_nonneg (by positivity) ρ d
 
 /-- A factor `e^{a d}` lowers the rate of the weight of a domain by `a` (Core, the proof of
 `lem:activity-sum`, "(iii)": `e^{2⁹θ d_n(Y)} w(Y)` has the rate `κ/5 - 2⁹(1 + θ) - 1`). -/
 theorem exp_mul_activityDomainWeight (M κ E₀ εV cA a ρ d : ℝ) :
     Real.exp (a * d) * activityDomainWeight M κ E₀ εV cA ρ d =
-      activityDomainWeight M κ E₀ εV cA (ρ - a) d := by
-  simp only [activityDomainWeight]
-  rw [mul_left_comm, ← Real.exp_add]
-  ring_nf
+      activityDomainWeight M κ E₀ εV cA (ρ - a) d :=
+  exp_mul_domainWeight a _ ρ d
 
 /-- A factor of the weight of a bond is a factor of `w` (Core, the proof of `lem:activity-sum`,
 "(iii)": `e^{32θ} w_P` is `w_P` with `e^{32θ} w` in the place of `w`). -/
@@ -136,13 +213,14 @@ theorem mul_activityBondWeight (β κ a w : ℝ) :
 /-! ### The rates -/
 
 /-- `κ₂ ≥ 2¹⁰`: `κ₂ = 2¹⁰(3 log 2 + 1)`. -/
-theorem PolymerGrid.two_pow_ten_le_kappa2 : (2 : ℝ) ^ 10 ≤ PolymerGrid.kappa2 := by
+theorem _root_.CoreLean.PolymerGrid.two_pow_ten_le_kappa2 :
+    (2 : ℝ) ^ 10 ≤ PolymerGrid.kappa2 := by
   have := Real.log_nonneg (one_le_two : (1 : ℝ) ≤ 2)
   unfold PolymerGrid.kappa2
   linarith
 
 /-- `κ₂ = 2⁹(6 log 2 + 2)`, the form of upstream's `ActivitySumArith` and `MarkedActivityArith`. -/
-theorem PolymerGrid.kappa2_eq_two_pow_nine_mul :
+theorem _root_.CoreLean.PolymerGrid.kappa2_eq_two_pow_nine_mul :
     PolymerGrid.kappa2 = 2 ^ 9 * (6 * Real.log 2 + 2) := by
   unfold PolymerGrid.kappa2
   ring
