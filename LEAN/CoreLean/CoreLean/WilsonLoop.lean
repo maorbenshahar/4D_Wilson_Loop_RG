@@ -451,6 +451,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determi
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff

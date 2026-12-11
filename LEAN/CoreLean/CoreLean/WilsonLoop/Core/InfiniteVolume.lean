@@ -137,21 +137,7 @@ theorem neBot_atTop_inf_principal_mem_cubicLattice {p : EuclideanSpace ℝ ι}
 
 /-! ### The hypotheses on the integrand -/
 
-/-- The points at which `d(f_k(x)) > 0` for all `k ∈ K`, with `f_k` continuous at `x₀`, form a
-neighbourhood of `x₀` if `x₀` is one of them. -/
-theorem eventually_forall_momentumDist_pos [Fintype ι] {X : Type*} [TopologicalSpace X]
-    {κ : Type*} (K : Finset κ) {f : κ → X → EuclideanSpace ℝ ι} {x₀ : X}
-    (hf : ∀ k ∈ K, ContinuousAt (f k) x₀) (hx₀ : ∀ k ∈ K, 0 < momentumDist (f k x₀)) :
-    ∀ᶠ x in 𝓝 x₀, ∀ k ∈ K, 0 < momentumDist (f k x) :=
-  (eventually_all_finset K).2 fun k hk ↦
-    (continuous_momentumDist.continuousAt.comp (hf k hk)).eventually (lt_mem_nhds (hx₀ k hk))
-
 variable [Fintype ι]
-
-/-- For almost every `q`, `q` is off the points `-kp`, `k ∈ K`, modulo `2π`. -/
-theorem ae_momentumDist_add_zsmul_pos [Nonempty ι] (K : Finset ℤ) (p : EuclideanSpace ℝ ι) :
-    ∀ᵐ q, ∀ k ∈ K, 0 < momentumDist (q + k • p) :=
-  (eventually_all_finset K).2 fun k _ ↦ ae_momentumDist_add_pos (k • p)
 
 /-- **The hypotheses of `S-lem:infinite-volume`** on a one-loop integrand `𝓜(p', p)` (Balaban
 supplement), with singularities of degree at most `s` (`2` in the source) at the points

@@ -186,7 +186,7 @@ omit [Nonempty ι] in
 private theorem integrable_indicator_rpow_norm {s : ℝ} (hs : s < Fintype.card ι) (ϱ : ℝ) :
     Integrable fun q : EuclideanSpace ℝ ι ↦ (Iic ϱ).indicator (fun r : ℝ ↦ r ^ (-s)) ‖q‖ := by
   rw [indicator_Iic_rpow_norm]
-  exact ((locallyIntegrable_rpow_neg_norm hs).integrableOn_isCompact
+  exact ((locallyIntegrable_rpow_neg_norm (by simpa using hs)).integrableOn_isCompact
     (isCompact_closedBall 0 ϱ)).integrable_indicator measurableSet_closedBall
 
 /-- `∫_{[-π, π]^ι} 1_{|q| ≤ ϱ} |q|^{-s} dq ≤ |S^{d-1}| ϱ^{d-s} / (d - s)` for `s < d`
@@ -234,7 +234,7 @@ omit [Nonempty ι] in
 /-- `q ↦ |q|^{-s}` is integrable on the Brillouin zone, for `s < d`. -/
 private theorem integrableOn_cube_rpow_norm {s : ℝ} (hs : s < Fintype.card ι) :
     IntegrableOn (fun q : EuclideanSpace ℝ ι ↦ ‖q‖ ^ (-s)) (cube ι π) :=
-  (locallyIntegrable_rpow_neg_norm hs).integrableOn_isCompact isCompact_cube
+  (locallyIntegrable_rpow_neg_norm (by simpa using hs)).integrableOn_isCompact isCompact_cube
 
 /-- `∫_{[-π, π]^ι} |q|^{-s} dq ≤ |S^{d-1}| R^{d-s} / (d - s)` for `s < d`, `R = π √d`. -/
 private theorem setIntegral_cube_rpow_norm_le {s : ℝ} (hs : s < Fintype.card ι) :
@@ -301,8 +301,9 @@ private theorem ae_norm_le [Nonempty ι] (h : IsOneLoopIntegrand a b M f) (ha : 
 private theorem integrableOn_bound [Nonempty ι] {s : ℝ} (hs : s < Fintype.card ι) (M : ℝ)
     (p : EuclideanSpace ℝ ι) :
     IntegrableOn (fun q ↦ M * (‖q‖ ^ (-s) + momentumDist (q + p) ^ (-s))) (cube ι π) :=
-  (((locallyIntegrable_rpow_neg_norm hs).add (locallyIntegrable_rpow_neg_momentumDist_add hs p)
-    ).integrableOn_isCompact isCompact_cube).const_mul M
+  (((locallyIntegrable_rpow_neg_norm (by simpa using hs)).add
+    (locallyIntegrable_rpow_neg_momentumDist_add hs p)).integrableOn_isCompact isCompact_cube
+      ).const_mul M
 
 /-- **A one-loop integrand is integrable on the Brillouin zone** when `a + b < d`: the
 integrability of `q ↦ f(q, p)` follows from the bound `eq:lipschitz-hypotheses` (Balaban

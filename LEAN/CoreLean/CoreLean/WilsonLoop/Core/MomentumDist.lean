@@ -1,4 +1,4 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 
 /-!
@@ -27,16 +27,18 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
   of side `N` with `d(q) > 0` has `d(q) ≥ 2π/N`;
   `CoreLean.WilsonLoop.rpow_neg_momentumDist_le_of_sub_mem_cubeIco`: so that
   `d(q)^{-s} ≤ (1 + √d)^s d(x)^{-s}` on the cell `q + [-π/N, π/N)^ι` of `q`.
-* `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_norm`,
-  `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_momentumDist`,
-  `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_momentumDist_add`: `|q|^{-s}`, `d(q)^{-s}` and
-  `d(q + p)^{-s}` are locally integrable for `s < d`, and so are the sums
+* `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_momentumDist`,
+  `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_momentumDist_add`: `d(q)^{-s}` and
+  `d(q + p)^{-s}` are locally integrable for `s < d`, as `|q|^{-s}` is
+  (`locallyIntegrable_rpow_neg_norm`), and so are the sums
   `Σ_k d(q + a_k)^{-s}` (`CoreLean.WilsonLoop.locallyIntegrable_sum_rpow_neg_momentumDist_add`).
 * `CoreLean.WilsonLoop.setIntegral_cube_comp_momentumDist_add`: for every function `φ`,
   `∫_{[-π, π]^ι} φ(d(q + p)) dq = ∫_{[-π, π]^ι} φ(|q|) dq`, with the corresponding statements for
   the integrability (`integrableOn_cube_comp_momentumDist_add_iff`) and for the points with
   `d(q + p) > 0` (`ae_restrict_cube_momentumDist_add_pos`, and `ae_momentumDist_add_pos` on the
-  whole space).
+  whole space); `CoreLean.WilsonLoop.ae_momentumDist_add_zsmul_pos`: almost every `q` is off the
+  points `-kp`, `k ∈ K`, and `CoreLean.WilsonLoop.eventually_forall_momentumDist_pos`: the points
+  off finitely many continuously moving singular points form an open set.
 
 ## References
 
@@ -159,6 +161,20 @@ theorem ae_restrict_cube_momentumDist_add_pos [Nonempty ι] (p : EuclideanSpace 
     ∀ᵐ q ∂volume.restrict (cube ι π), 0 < momentumDist (q + p) :=
   ae_restrict_of_ae (ae_momentumDist_add_pos p)
 
+/-- For almost every `q`, `q` is off the points `-kp`, `k ∈ K`, modulo `2π`. -/
+theorem ae_momentumDist_add_zsmul_pos [Nonempty ι] (K : Finset ℤ) (p : EuclideanSpace ℝ ι) :
+    ∀ᵐ q, ∀ k ∈ K, 0 < momentumDist (q + k • p) :=
+  (Filter.eventually_all_finset K).2 fun k _ ↦ ae_momentumDist_add_pos (k • p)
+
+/-- The points at which `d(f_k(x)) > 0` for all `k ∈ K`, with `f_k` continuous at `x₀`, form a
+neighbourhood of `x₀` if `x₀` is one of them. -/
+theorem eventually_forall_momentumDist_pos {X : Type*} [TopologicalSpace X] {κ : Type*}
+    (K : Finset κ) {f : κ → X → EuclideanSpace ℝ ι} {x₀ : X}
+    (hf : ∀ k ∈ K, ContinuousAt (f k) x₀) (hx₀ : ∀ k ∈ K, 0 < momentumDist (f k x₀)) :
+    ∀ᶠ x in nhds x₀, ∀ k ∈ K, 0 < momentumDist (f k x) :=
+  (Filter.eventually_all_finset K).2 fun k hk ↦
+    (continuous_momentumDist.continuousAt.comp (hf k hk)).eventually (lt_mem_nhds (hx₀ k hk))
+
 /-- **A momentum of the torus of side `N` off the lattice `2π ℤ^ι` is at distance at least `2π/N`
 from it**: `d(q) ≥ 2π/N` for `q ∈ (2π/N) ℤ^ι` with `d(q) > 0`. -/
 theorem two_mul_pi_div_le_momentumDist {N : ℕ} {q : EuclideanSpace ℝ ι}
@@ -170,20 +186,6 @@ theorem two_mul_pi_div_le_momentumDist {N : ℕ} {q : EuclideanSpace ℝ ι}
     hq (momentumDist_pos_iff.1 hq₀)
   rwa [abs_of_nonneg (by positivity), ← mul_div_assoc] at h
 
-/-- `q ↦ |q|^{-s}` is locally integrable for `s < d` (Mathlib's
-`locallyIntegrable_of_norm_le_rpow`). -/
-theorem locallyIntegrable_rpow_neg_norm {s : ℝ} (hs : s < Fintype.card ι) :
-    LocallyIntegrable fun q : EuclideanSpace ℝ ι ↦ ‖q‖ ^ (-s) := by
-  rcases isEmpty_or_nonempty ι with hι | hι
-  · have : (fun q : EuclideanSpace ℝ ι ↦ ‖q‖ ^ (-s)) = fun _ ↦ ‖(0 : EuclideanSpace ℝ ι)‖ ^ (-s) :=
-      funext fun q ↦ by rw [Subsingleton.elim q 0]
-    rw [this]
-    exact locallyIntegrable_const _
-  exact locallyIntegrable_of_norm_le_rpow (by rw [finrank_euclideanSpace]; exact Fintype.card_pos)
-    (by rwa [finrank_euclideanSpace]) (C := 1)
-    (.of_forall fun q ↦ by rw [one_mul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg q) _)])
-    (measurable_norm.pow_const _).aestronglyMeasurable
-
 /-- **`q ↦ d(q + p)^{-s}` is locally integrable** for `s < d`: it is periodic, and on the
 Brillouin zone it is integrable as `|q|^{-s}` is. -/
 theorem locallyIntegrable_rpow_neg_momentumDist_add {s : ℝ} (hs : s < Fintype.card ι)
@@ -191,7 +193,8 @@ theorem locallyIntegrable_rpow_neg_momentumDist_add {s : ℝ} (hs : s < Fintype.
   locallyIntegrable_of_periodic Real.pi_pos
     (fun g hg q ↦ by rw [add_assoc, momentumDist_add_of_mem hg])
     ((integrableOn_cube_comp_momentumDist_add_iff (fun r : ℝ ↦ r ^ (-s)) p).2
-      ((locallyIntegrable_rpow_neg_norm hs).integrableOn_isCompact isCompact_cube))
+      ((locallyIntegrable_rpow_neg_norm (by simpa using hs)).integrableOn_isCompact
+        isCompact_cube))
 
 /-- **`q ↦ d(q)^{-s}` is locally integrable** for `s < d`. -/
 theorem locallyIntegrable_rpow_neg_momentumDist {s : ℝ} (hs : s < Fintype.card ι) :
