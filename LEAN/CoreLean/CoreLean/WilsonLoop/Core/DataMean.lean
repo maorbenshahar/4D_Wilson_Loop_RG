@@ -90,6 +90,12 @@ theorem shift_zero : D.shift 0 = D := by
   cases D
   simp [shift]
 
+/-- **Shifting commutes with relabelling the marks**: the data with the marks `f G'` of the shifted
+data are the shifted data with the marks `f G'`. -/
+theorem comapMarks_shift {𝔊' : Type*} (μ : T → F) (f : 𝔊' → 𝔊) :
+    (D.shift μ).comapMarks f = (D.comapMarks f).shift μ :=
+  rfl
+
 /-- Shifting twice is shifting by the sum. -/
 theorem shift_shift (μ μ' : T → F) : (D.shift μ).shift μ' = D.shift (μ + μ') := by
   simp only [shift, sub_add_eq_sub_sub_swap, Pi.add_apply]

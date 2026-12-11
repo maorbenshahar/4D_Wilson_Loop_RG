@@ -430,6 +430,20 @@ theorem IsBackgroundActivityOperators.isActivityOperatorsOn
     IsActivityOperatorsOn c K O Z κ₁ 𝓛 γ η CB := fun Z₀ hZ₀ ↦
   (h Z₀ hZ₀.nonempty).of_compl _
 
+/-- **The bounds of the operators of the background do not read the marks**: they hold for the
+geometry with the marks `f G'` (`FluctuationGeometry.comapMarks`). -/
+theorem IsBackgroundActivityOperators.comapMarks {𝔊' : Type*}
+    (h : IsBackgroundActivityOperators c K O κ₁ 𝓛 γ η CB) (f : 𝔊' → 𝔊) :
+    IsBackgroundActivityOperators c (K.comapMarks f) O κ₁ 𝓛 γ η CB :=
+  h
+
+/-- **The bounds of the operators of the case (b) do not read the marks**: they hold for the
+geometry with the marks `f G'` (`FluctuationGeometry.comapMarks`). -/
+theorem IsActivityOperatorsOn.comapMarks {𝔊' : Type*}
+    (h : IsActivityOperatorsOn c K O Z κ₁ 𝓛 γ η CB) (f : 𝔊' → 𝔊) :
+    IsActivityOperatorsOn c (K.comapMarks f) O Z κ₁ 𝓛 γ η CB :=
+  h
+
 end Operators
 
 namespace FluctuationData

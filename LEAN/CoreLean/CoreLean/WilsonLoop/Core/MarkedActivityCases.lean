@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.MarkedActivity
 import CoreLean.WilsonLoop.Core.MeanIntegral
+import CoreLean.WilsonLoop.Core.VacuumActivityBound
 
 /-!
 # The activity of a marked polymer — the forms of `lem:marked-activity`
@@ -26,11 +27,25 @@ of the data.
   `IsMeanTermConstants.norm_activity_activityRestrict_paramTerm_le_marked`: **"With a mean"**,
   `θ = C_m η_m² M⁴`, at the background and in the case (b), for data whose marks are all those of
   `𝔊'`.
+* `IsActivityTermConstants.norm_activity_restrictParamTerm_le_marked`,
+  `IsMeanTermConstants.norm_activity_restrictParamTerm_le_marked` and their forms in the case (b):
+  **the bound of the activities `𝖧_{𝔊(M)}(M)`** of a marked polymer `M` every set `D_G` of which
+  with cubes in `M` lies in `M`, in particular of a member of a family of marked polymers
+  (`..._of_isMarkedFamily`).
+* `IsActivityTermConstants.norm_activity_restrictParamTerm_le_marked_of_isMarkedPolymer`,
+  `norm_activity_activityRestrict_restrictParamTerm_le_marked_of_isMarkedPolymer`: the Core's
+  statement for every marked polymer, not proved (see the implementation notes).
 
 ## Implementation notes
 
-* **The data.**  The forms are stated for data whose marks are all those of `𝔊'`: `D = D^#` is
-  `K.markedUnion univ` and `X_sup` bounds the product of all the marked factors.
+* **The data.**  The forms `..._paramTerm_le_marked` are stated for data whose marks are all those
+  of `𝔊'`: `D = D^#` is `K.markedUnion univ` and `X_sup` bounds the product of all the marked
+  factors.  The forms for a marked polymer `M` restrict the data to the marks `𝔊(M)`
+  (`FluctuationData.restrictParamTerm`, the activities `𝖧_{𝔊(M)}(M)` of `eq:marked-polymer-sum`),
+  with any product `m'` of their factors bounded by `X'_sup` below the threshold, the Core's
+  `‖𝒳_{𝔊'}‖_sup`, through `IsActivitySetting.comapMarks` and `IsMeanActivitySetting.comapMarks`.
+  The setting of the data with all the marks enters only through the parts which do not read the
+  marks: its product `m` of the marked factors and its bound `X_sup` are not used.
 * **The holomorphy** of the activities is that of `lem:activity-sum`, which does not use the
   absence of marked factors: `IsActivityTermConstants.differentiableOn_activity_paramTerm`,
   `differentiableOn_activity_activityRestrict_paramTerm`, and their forms with a mean
@@ -40,7 +55,11 @@ of the data.
   polymer `M` every set `D_G` of which with cubes in `M` lies in `M`
   (`FluctuationGeometry.IsProper.inter_activityCentre_nonempty`), as for the members of a family of
   marked polymers, but not for every marked polymer
-  (`Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`).
+  (`Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`).  The Core bounds
+  `W ≤ ε_M #(M) ≤ #(D') + d'` by `lem:contracted-geometry`(v) on each component of `M`, which
+  needs each component to meet `D'`; the bound for a bare marked polymer is stated as a theorem
+  without proof, at the background and in the case (b).  Its forms "With a mean" are owed with
+  them: the same patched summation gives all four.
 
 ## References
 
@@ -57,6 +76,41 @@ universe u
 namespace CoreLean.WilsonLoop
 
 open Cubes
+
+/-! ### The marks `𝔊(M)` of a marked polymer -/
+
+namespace FluctuationGeometry
+
+variable {T ι 𝔊 : Type*} {n : ℕ} [NeZero n] {g G : CubeGrid n}
+  {K : FluctuationGeometry T ι 𝔊 g.Idx}
+
+/-- `D'` of the geometry with the marks of a finite set `𝔊'` of marks is `D'` of `D^#(𝔊')`. -/
+theorem markedCentre_univ_restrictMarks (s : Finset 𝔊) :
+    (K.restrictMarks (s : Set 𝔊)).markedCentre g G univ = K.markedCentre g G s := by
+  rw [markedCentre, markedCentre, markedUnion_univ_restrictMarks]
+
+/-- The bound of `eq:marked-activity-bound` for the geometry with the marks of a finite set `𝔊'`
+of marks is that of `D^#(𝔊')`. -/
+theorem markedActivityBound_univ_restrictMarks (s : Finset 𝔊) (θ κ X : ℝ) (Z : Finset G.Idx) :
+    (K.restrictMarks (s : Set 𝔊)).markedActivityBound g G univ θ κ X Z =
+      K.markedActivityBound g G s θ κ X Z := by
+  rw [markedActivityBound, markedActivityBound, markedCentre_univ_restrictMarks,
+    markedUnion_univ_restrictMarks]
+
+/-- **Every component of a marked polymer `M` meets `D'` of the geometry with the marks `𝔊(M)`**
+(Core, the proof of `lem:marked-activity`, "The sum"), for a proper geometry, when every set `D_G`
+with cubes in `M` lies in `M` (`IsProper.inter_activityCentre_nonempty`): the hypothesis of the
+summation `IsActivitySetting.norm_activity_pairSum_le_marked` for the data with the marks
+`𝔊(M)`. -/
+theorem IsProper.inter_markedCentre_restrictMarks_nonempty [Fintype 𝔊] (hK : K.IsProper)
+    {M : Finset G.Idx} (hM : IsMarkedPolymer (K.markedCover g G) M)
+    (hD : ∀ x, (K.markedCover g G x ∩ M).Nonempty → K.markedCover g G x ⊆ M) :
+    ∀ C ∈ components M, (C ∩ (K.restrictMarks (marksIn (K.markedCover g G) M : Set 𝔊)).markedCentre
+      g G univ).Nonempty := fun _ hC ↦ by
+  rw [markedCentre_univ_restrictMarks]
+  exact hK.inter_activityCentre_nonempty hM hD hC
+
+end FluctuationGeometry
 
 /-! ### The summation in the case (b) -/
 
@@ -204,6 +258,153 @@ theorem norm_activity_activityRestrict_paramTerm_le_marked (hA : IsActivitySumSe
 
 end CaseB
 
+section MarkedPolymer
+
+variable {E'' : Type u} [NormedAddCommGroup E''] [NormedSpace ℂ E''] [CompleteSpace E'']
+  {𝔐 : Finset (Finset G.Idx)}
+  {m' : ContinuousMultilinearMap ℂ (fun x : (marksIn (K.markedCover g G) Z : Set 𝔊) ↦ E x) E''}
+  {Xsup' : ℝ}
+include hc hS
+
+omit [CompleteSpace E'] in
+/-- **`lem:marked-activity`** (Core), `eq:marked-activity-bound`, for the activity `𝖧_{𝔊'}(M)` of
+the data with the marks `𝔊' = 𝔊(M)` of a marked polymer `M` every set `D_G` of which with cubes
+in `M` lies in `M`, at the background: in the setting of `lem:activity-term` for the data, in
+that of `lem:marked-activity` (`IsActivitySumSetting`), for a proper geometry, with a product `m'`
+of the marked factors of `𝔊(M)` bounded by `X'_sup` below the threshold (the Core's
+`‖𝒳_{𝔊'}‖_sup`), if `324 ε_M ≤ 1` for `ε_M = ε_M(e^{-½γ₂r²})`,
+`‖𝖧_{𝔊'}(M)‖ ≤ X'_sup e^{(L⁴ + 1)#(D')} e^{15κ m_D} e^{-9/10 κ d_{n+1}(M; D')}`,
+`D = D^#(𝔊')`, `D' = (D)'₀`.  For a bare marked polymer see
+`norm_activity_restrictParamTerm_le_marked_of_isMarkedPolymer`. -/
+theorem norm_activity_restrictParamTerm_le_marked
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (hM : IsMarkedPolymer (K.markedCover g G) Z)
+    (hD : ∀ x, (K.markedCover g G x ∩ Z).Nonempty → K.markedCover g G x ⊆ Z)
+    (hm' : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ x : (marksIn (K.markedCover g G) Z : Set 𝔊), ∀ b ∈ D.markedBonds x, ν (A b) < t) →
+        ‖m' fun x ↦ D.marked x l A‖ ≤ Xsup')
+    (hε : 324 * markedActivityConstant 0 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    (hl : l ∈ 𝓛) :
+    ‖activity g G (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l 0) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) 0 κ Xsup' Z := by
+  have h := hc.norm_activity_paramTerm_le_marked (hS.comapMarks Subtype.val hm')
+    (hO.comapMarks Subtype.val) (hA.comapMarks Subtype.val) hε
+    (hK.inter_markedCentre_restrictMarks_nonempty hM hD) hl
+  rwa [FluctuationGeometry.markedActivityBound_univ_restrictMarks] at h
+
+omit [CompleteSpace E'] in
+/-- **`lem:marked-activity` in the case (b)** (Core), `eq:marked-activity-bound`, for the activity
+`𝖧_{𝔊(M)}(M)` of a marked polymer `M` every set `D_G` of which with cubes in `M` lies in `M`: the
+bound of `norm_activity_restrictParamTerm_le_marked` for the activity formed at a quadruple of
+the case (b) for `M`. -/
+theorem norm_activity_activityRestrict_restrictParamTerm_le_marked
+    (hO : IsActivityOperatorsOn c K O Z κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (hM : IsMarkedPolymer (K.markedCover g G) Z)
+    (hD : ∀ x, (K.markedCover g G x ∩ Z).Nonempty → K.markedCover g G x ⊆ Z)
+    (hm' : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ x : (marksIn (K.markedCover g G) Z : Set 𝔊), ∀ b ∈ D.markedBonds x, ν (A b) < t) →
+        ‖m' fun x ↦ D.marked x l A‖ ≤ Xsup')
+    (hε : 324 * markedActivityConstant 0 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    (hl : l ∈ 𝓛) :
+    ‖activity g G (activityRestrict g G Z
+        (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l 0)) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) 0 κ Xsup' Z := by
+  have h := hc.norm_activity_activityRestrict_paramTerm_le_marked (hS.comapMarks Subtype.val hm')
+    (hO.comapMarks Subtype.val) (hA.comapMarks Subtype.val) hε
+    (hK.inter_markedCentre_restrictMarks_nonempty hM hD) hl
+  rwa [FluctuationGeometry.markedActivityBound_univ_restrictMarks] at h
+
+omit [CompleteSpace E'] in
+/-- **`lem:marked-activity` for a member `M` of a family of marked polymers** (Core), at the
+background: `norm_activity_restrictParamTerm_le_marked`, every set `D_G` with cubes in `M` lying
+in `M` (`Cubes.IsMarkedFamily.subset_of_inter_nonempty`). -/
+theorem norm_activity_restrictParamTerm_le_marked_of_isMarkedFamily
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (h𝔐 : IsMarkedFamily (K.markedCover g G) 𝔐)
+    (hM : Z ∈ 𝔐)
+    (hm' : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ x : (marksIn (K.markedCover g G) Z : Set 𝔊), ∀ b ∈ D.markedBonds x, ν (A b) < t) →
+        ‖m' fun x ↦ D.marked x l A‖ ≤ Xsup')
+    (hε : 324 * markedActivityConstant 0 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    (hl : l ∈ 𝓛) :
+    ‖activity g G (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l 0) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) 0 κ Xsup' Z :=
+  hc.norm_activity_restrictParamTerm_le_marked hS hO hK hA (h𝔐.isMarkedPolymer Z hM)
+    (fun _ ↦ h𝔐.subset_of_inter_nonempty hM) hm' hε hl
+
+omit [CompleteSpace E'] in
+/-- **`lem:marked-activity` in the case (b) for a member `M` of a family of marked polymers**
+(Core): `norm_activity_activityRestrict_restrictParamTerm_le_marked`, every set `D_G` with cubes
+in `M` lying in `M` (`Cubes.IsMarkedFamily.subset_of_inter_nonempty`). -/
+theorem norm_activity_activityRestrict_restrictParamTerm_le_marked_of_isMarkedFamily
+    (hO : IsActivityOperatorsOn c K O Z κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (h𝔐 : IsMarkedFamily (K.markedCover g G) 𝔐)
+    (hM : Z ∈ 𝔐)
+    (hm' : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ x : (marksIn (K.markedCover g G) Z : Set 𝔊), ∀ b ∈ D.markedBonds x, ν (A b) < t) →
+        ‖m' fun x ↦ D.marked x l A‖ ≤ Xsup')
+    (hε : 324 * markedActivityConstant 0 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    (hl : l ∈ 𝓛) :
+    ‖activity g G (activityRestrict g G Z
+        (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l 0)) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) 0 κ Xsup' Z :=
+  hc.norm_activity_activityRestrict_restrictParamTerm_le_marked hS hO hK hA
+    (h𝔐.isMarkedPolymer Z hM) (fun _ ↦ h𝔐.subset_of_inter_nonempty hM) hm' hε hl
+
+omit [CompleteSpace E'] in
+/-- **`lem:marked-activity`** (Core), `eq:marked-activity-bound`, for the activity `𝖧_{𝔊(M)}(M)`
+of a **marked polymer** `M`, at the background: the bound of
+`norm_activity_restrictParamTerm_le_marked` without asking that every set `D_G` with cubes in `M`
+lie in `M`.
+
+Not proved.  The Core bounds `W ≤ ε_M #(M) ≤ #(D') + d'`, `d' = d_{n+1}(M; D')`, by
+`lem:contracted-geometry`(v) on each component of `M`, which needs each component to meet `D'`;
+this fails for some marked polymers
+(`Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`).  The statement is not shown
+false: suspected gap in the Core's proof (tentative).  A proof would bound a component of `M`
+which misses `D'` through the domains and the bonds of the pairs which reach it, with a sharper
+count of the cubes of `π_{n+1}` near a component. -/
+theorem norm_activity_restrictParamTerm_le_marked_of_isMarkedPolymer
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (hM : IsMarkedPolymer (K.markedCover g G) Z)
+    (hm' : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ x : (marksIn (K.markedCover g G) Z : Set 𝔊), ∀ b ∈ D.markedBonds x, ν (A b) < t) →
+        ‖m' fun x ↦ D.marked x l A‖ ≤ Xsup')
+    (hε : 324 * markedActivityConstant 0 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    (hl : l ∈ 𝓛) :
+    ‖activity g G (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l 0) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) 0 κ Xsup' Z := by
+  sorry
+
+omit [CompleteSpace E'] in
+/-- **`lem:marked-activity` in the case (b)** (Core), `eq:marked-activity-bound`, for the activity
+`𝖧_{𝔊(M)}(M)` of a **marked polymer** `M`: the bound of
+`norm_activity_activityRestrict_restrictParamTerm_le_marked` without asking that every set `D_G`
+with cubes in `M` lie in `M`.
+
+Not proved, for the reason given at `norm_activity_restrictParamTerm_le_marked_of_isMarkedPolymer`
+(suspected gap in the Core's proof, tentative). -/
+theorem norm_activity_activityRestrict_restrictParamTerm_le_marked_of_isMarkedPolymer
+    (hO : IsActivityOperatorsOn c K O Z κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (hM : IsMarkedPolymer (K.markedCover g G) Z)
+    (hm' : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ x : (marksIn (K.markedCover g G) Z : Set 𝔊), ∀ b ∈ D.markedBonds x, ν (A b) < t) →
+        ‖m' fun x ↦ D.marked x l A‖ ≤ Xsup')
+    (hε : 324 * markedActivityConstant 0 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    (hl : l ∈ 𝓛) :
+    ‖activity g G (activityRestrict g G Z
+        (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l 0)) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) 0 κ Xsup' Z := by
+  sorry
+
+end MarkedPolymer
+
 end IsActivityTermConstants
 
 /-! ### "With a mean" -/
@@ -233,7 +434,8 @@ shifted by `Re ã`), in that of `lem:marked-activity` (`IsActivitySumSetting`), 
 activity `𝖧^ã(M)` with the mean satisfies
 `‖𝖧^ã(M)‖ ≤ X_sup e^{((1 + θ)L⁴ + 1)#(D')} e^{15κ m_D} e^{-9/10 κ d_{n+1}(M; D')}` for every union
 `M` of cubes of `π_{n+1}` each component of which meets `D'`.  The families of the terms with the
-mean are bounded (`isBoundedActivityTermFamily_pairParamTerm`), so the summation applies. -/
+mean are bounded (`isBoundedActivityTermFamily_pairParamTerm`), so the summation applies.  The
+form for the marks `𝔊(M)` is `norm_activity_restrictParamTerm_le_marked`. -/
 theorem norm_activity_paramTerm_le_marked
     (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
     (hA : IsActivitySumSetting g G K κ κ₁) (hθ : Cm * ηm ^ 2 * M ^ 4 ≤ 1)
@@ -266,6 +468,68 @@ theorem norm_activity_activityRestrict_paramTerm_le_marked
   rw [mul_one] at h
   rw [hc.activity_activityRestrict_paramTerm_eq hS hO hl]
   exact h
+
+section MarkedPolymer
+
+variable {E'' : Type u} [NormedAddCommGroup E''] [NormedSpace ℂ E''] [CompleteSpace E'']
+  {m' : ContinuousMultilinearMap ℂ (fun x : (marksIn (K.markedCover g G) Z : Set 𝔊) ↦ E x) E''}
+  {Xsup' : ℝ}
+
+omit [CompleteSpace E'] in
+/-- **`lem:marked-activity`, "With a mean"** (Core), for the activity `𝖧^ã_{𝔊'}(M)` with the mean
+of the data with the marks `𝔊' = 𝔊(M)` of a marked polymer `M` every set `D_G` of which with cubes
+in `M` lies in `M`, at the background: in the setting of `IsMeanActivitySetting` for the data,
+for a proper geometry, with a product `m'` of the marked factors of `𝔊(M)` of every shifted data
+bounded by `X'_sup` below the threshold `4/3 t` (`IsMeanActivitySetting.comapMarks`), with
+`θ = C_m η_m² M⁴ ≤ 1` and `324 ε^θ_M ≤ 1`,
+`‖𝖧^ã_{𝔊'}(M)‖ ≤ X'_sup e^{((1 + θ)L⁴ + 1)#(D')} e^{15κ m_D} e^{-9/10 κ d_{n+1}(M; D')}`,
+`D = D^#(𝔊')`.  For a member of a family of marked polymers, `hD` is
+`Cubes.IsMarkedFamily.subset_of_inter_nonempty`. -/
+theorem norm_activity_restrictParamTerm_le_marked
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (hM : IsMarkedPolymer (K.markedCover g G) Z)
+    (hD : ∀ x, (K.markedCover g G x ∩ Z).Nonempty → K.markedCover g G x ⊆ Z)
+    (hm' : ∀ μ : T → F, (∀ b, ν (μ b) ≤ t / 3) → ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ x : (marksIn (K.markedCover g G) Z : Set 𝔊), ∀ b ∈ D.markedBonds x,
+        ν (A b) < 4 / 3 * t) → ‖m' fun x ↦ D.marked x l (A - μ)‖ ≤ Xsup')
+    (hθ : Cm * ηm ^ 2 * M ^ 4 ≤ 1)
+    (hε : 324 * markedActivityConstant (Cm * ηm ^ 2 * M ^ 4) ((G.side / g.side : ℕ) : ℝ) M κ E₀
+      εV cA (cutoffWeight cA M (4 / 3 * t)) ≤ 1)
+    (hl : l ∈ 𝓛) :
+    ‖activity g G (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l (a l)) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) (Cm * ηm ^ 2 * M ^ 4) κ Xsup'
+        Z := by
+  have h := hc.norm_activity_paramTerm_le_marked (hS.comapMarks Subtype.val hm')
+    (hO.comapMarks Subtype.val) (hA.comapMarks Subtype.val) hθ hε
+    (hK.inter_markedCentre_restrictMarks_nonempty hM hD) hl
+  rwa [FluctuationGeometry.markedActivityBound_univ_restrictMarks] at h
+
+omit [CompleteSpace E'] in
+/-- **`lem:marked-activity`, "With a mean", in the case (b)** (Core), for the activity
+`𝖧^ã_{𝔊(M)}(M)` of a marked polymer `M` every set `D_G` of which with cubes in `M` lies in `M`:
+the bound of `norm_activity_restrictParamTerm_le_marked` for the activity formed at a quadruple of
+the case (b) for `M`. -/
+theorem norm_activity_activityRestrict_restrictParamTerm_le_marked
+    (hO : IsActivityOperatorsOn c K O Z κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (hM : IsMarkedPolymer (K.markedCover g G) Z)
+    (hD : ∀ x, (K.markedCover g G x ∩ Z).Nonempty → K.markedCover g G x ⊆ Z)
+    (hm' : ∀ μ : T → F, (∀ b, ν (μ b) ≤ t / 3) → ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ x : (marksIn (K.markedCover g G) Z : Set 𝔊), ∀ b ∈ D.markedBonds x,
+        ν (A b) < 4 / 3 * t) → ‖m' fun x ↦ D.marked x l (A - μ)‖ ≤ Xsup')
+    (hθ : Cm * ηm ^ 2 * M ^ 4 ≤ 1)
+    (hε : 324 * markedActivityConstant (Cm * ηm ^ 2 * M ^ 4) ((G.side / g.side : ℕ) : ℝ) M κ E₀
+      εV cA (cutoffWeight cA M (4 / 3 * t)) ≤ 1)
+    (hl : l ∈ 𝓛) :
+    ‖activity g G (activityRestrict g G Z
+        (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l (a l))) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) (Cm * ηm ^ 2 * M ^ 4) κ Xsup'
+        Z := by
+  have h := hc.norm_activity_activityRestrict_paramTerm_le_marked (hS.comapMarks Subtype.val hm')
+    (hO.comapMarks Subtype.val) (hA.comapMarks Subtype.val) hθ hε
+    (hK.inter_markedCentre_restrictMarks_nonempty hM hD) hl
+  rwa [FluctuationGeometry.markedActivityBound_univ_restrictMarks] at h
+
+end MarkedPolymer
 
 end IsMeanTermConstants
 

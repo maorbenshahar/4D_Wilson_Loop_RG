@@ -25,7 +25,8 @@ passes to every relabelling of the marks.
 * `FluctuationGeometry.baseUnion_withMarks`, `pairUnion_withMarks`, `outerBonds_withMarks`,
   `pairsOf_withMarks`: the sets of the expansion and the pairs of a union depend on the marks
   through `D^#` only; `baseUnion_comapMarks`, …, `pairsOf_comapMarks`: they do not change under a
-  surjective relabelling of the marks.
+  surjective relabelling of the marks; `markedUnion_univ_restrictMarks`: `D^#` of the data with
+  the marks of `𝔊'` is `D^#(𝔊')`.
 * `FluctuationData.resummedTerm_withMarks`, `FluctuationData.paramTerm_withMarks`: nor do
   `𝖥(Z₀; A)` and `f(Z₀; s)`, for the same `D^#` and the same product of the marked factors;
   `resummedTerm_comapMarks`, `paramTerm_comapMarks`: the case of a surjective relabelling.
@@ -112,6 +113,13 @@ theorem markedUnion_univ_comapMarks {f : 𝔊' → 𝔊} (hf : Surjective f) :
   rw [comapMarks_eq_withMarks, markedUnion_withMarks, markedUnion]
   ext
   simp [hf.exists]
+
+omit [Fintype T] [Fintype 𝔊] in
+/-- **`D^#` of the geometry with the marks of a finite set `𝔊'` of marks is `D^#(𝔊')`.** -/
+theorem markedUnion_univ_restrictMarks (s : Finset 𝔊) :
+    (K.restrictMarks (s : Set 𝔊)).markedUnion univ = K.markedUnion s := by
+  classical
+  simp [markedUnion_comapMarks]
 
 variable {f : 𝔊' → 𝔊}
 

@@ -139,6 +139,22 @@ theorem mono_CA {CA' : ℝ} (hCA : CA' ≤ CA) :
     IsMeanActivitySetting K D m c ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA' ηm Cν a :=
   { h with isActivitySetting_shift := fun μ hμ ↦ (h.isActivitySetting_shift μ hμ).mono_CA hCA }
 
+/-- **The setting of `lem:data-mean`(iii) for the data with the marked factors `𝒳_{f G'}`**
+(Core, `lem:marked-activity`, "With a mean", for the marked factors of `𝔊'` only): it holds if it
+holds for the data and the product `m'` of these marked factors of every shifted data is bounded
+by `X'_sup` below the threshold `4/3 t` (`IsActivitySetting.comapMarks`). -/
+theorem comapMarks {𝔊' E'' : Type*} [Fintype 𝔊'] [NormedAddCommGroup E''] [NormedSpace ℂ E'']
+    (f : 𝔊' → 𝔊) {m' : ContinuousMultilinearMap ℂ (fun x ↦ E (f x)) E''} {Xsup' : ℝ}
+    (hm' : ∀ μ : T → F, (∀ b, ν (μ b) ≤ t / 3) → ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ G, ∀ b ∈ D.markedBonds (f G), ν (A b) < 4 / 3 * t) →
+        ‖m' fun G ↦ D.marked (f G) l (A - μ)‖ ≤ Xsup') :
+    IsMeanActivitySetting (K.comapMarks f) (D.comapMarks f) m' c ν 𝓛 κ E₀ εV t κ₁ δI M Xsup' cA
+      CA ηm Cν a where
+  isMean := h.isMean
+  norm_le_mul := h.norm_le_mul
+  isActivitySetting_shift μ hμ :=
+    D.comapMarks_shift μ f ▸ (h.isActivitySetting_shift μ hμ).comapMarks f (hm' μ hμ)
+
 end IsMeanActivitySetting
 
 /-- **The factor of the cut-offs of a pair, in the coordinates of the shifted data, is a factor of
