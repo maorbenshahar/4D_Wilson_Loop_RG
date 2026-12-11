@@ -37,7 +37,7 @@ Core are of this kind: the measure of the box of a component reads the field in 
   precomposition with a map of data (`Data.DependsOnBonds.comp_data`,
   `Data.DependsOnBonds.comp_gauge`); the general facts are those of Mathlib's `DependsOn`
   (`ForMathlib/Logic/Function/DependsOn.lean`), carried over by the bridge.
-* `Data.piecewise_eqOn_bondSet`, `Data.piecewise_eqOn_compl_bondSet`,
+* `Data.piecewise_eqOn_bondSet`, `Data.piecewise_eqOn_compl_bondSet`, `Data.eqOn_piecewise`,
   `Data.dependsOnBonds_piecewise`, `Data.DependsOnBonds.apply_piecewise`: data pieced together
   (`Data.piecewise`) are the first data on the pieced bonds and the second elsewhere.
 * `Data.gauge_apply_eq_self`, `Data.eqOn_gauge_of_forall`, `Data.eqOn_gauge_bondsUpTo`: a gauge
@@ -278,14 +278,24 @@ theorem piecewise_eqOn_compl_bondSet (W W' : Data G S) :
   · exact piecewise_apply_of_notMem hi fun h ↦ hb ⟨hi, h⟩
   · simp only [toBond_apply, piecewise_apply_of_not_le W W' hi]
 
+/-- **Pieced data agree on a set of bonds where their pieces do**: the first pieces on its pieced
+bonds, the second ones on the others. -/
+theorem eqOn_piecewise {B : Set S.Bond} {W₁ W₁' W₂ W₂' : Data G S}
+    (h₁ : Set.EqOn W₁.toBond W₁'.toBond (B ∩ S.bondSet Bs))
+    (h₂ : Set.EqOn W₂.toBond W₂'.toBond (B \ S.bondSet Bs)) :
+    Set.EqOn (piecewise Bs W₁ W₂).toBond (piecewise Bs W₁' W₂').toBond B := by
+  intro b hb
+  by_cases hbs : b ∈ S.bondSet Bs
+  · rw [piecewise_eqOn_bondSet W₁ W₂ hbs, piecewise_eqOn_bondSet W₁' W₂' hbs]
+    exact h₁ ⟨hb, hbs⟩
+  · rw [piecewise_eqOn_compl_bondSet W₁ W₂ hbs, piecewise_eqOn_compl_bondSet W₁' W₂' hbs]
+    exact h₂ ⟨hb, hbs⟩
+
 /-- **`W ↦ piecewise B W W'` reads the pieced bonds only.** -/
 theorem dependsOnBonds_piecewise (W' : Data G S) :
-    DependsOnBonds (fun W ↦ piecewise Bs W W') (S.bondSet Bs) := by
-  intro V V' h
-  refine toBond_injective (funext fun b ↦ ?_)
-  by_cases hb : b ∈ S.bondSet Bs
-  · rw [piecewise_eqOn_bondSet V W' hb, piecewise_eqOn_bondSet V' W' hb, h hb]
-  · rw [piecewise_eqOn_compl_bondSet V W' hb, piecewise_eqOn_compl_bondSet V' W' hb]
+    DependsOnBonds (fun W ↦ piecewise Bs W W') (S.bondSet Bs) := fun _ _ h ↦
+  toBond_injective <| funext fun _ ↦
+    eqOn_piecewise (B := Set.univ) (fun _ hb ↦ h hb.2) (fun _ _ ↦ rfl) (Set.mem_univ _)
 
 /-- **At data pieced on bonds which `F` does not read, `F` takes the value at the second data.** -/
 theorem DependsOnBonds.apply_piecewise (hF : DependsOnBonds F B) (h : Disjoint B (S.bondSet Bs))

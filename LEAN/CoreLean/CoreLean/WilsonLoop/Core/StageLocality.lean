@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Core.DataLocality
 import CoreLean.WilsonLoop.Core.StageTests
 
 /-!
-# The groups of a stage move the data near their component only
+# The groups of a stage move the data near their component only, and its functions read it there
 
 The proof of `lem:r-decomposition` in the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) lets the
 groups `𝒢^X_j` of a small and old component `X` act on the functions of another component `Y`, and
@@ -18,7 +18,10 @@ This file gives the two halves of that remark in the language of `Data.DependsOn
   functions of `Y` depend, as the locality of its factors shows.
 * **What the stages of `Y` read.**  The bonds of a stage of `Y` (`def:preparatory-tests`) lie within
   `Y`, so the successive data `V^{(m)}` of `Y` (`def:successive-sequences`(ii)) carry agreement on
-  `B_Y` to agreement on `B_Y`, by the locality of the averages (`lem:average`(ii)).
+  `B_Y` to agreement on `B_Y`, by the locality of the averages (`lem:average`(ii)).  The functions
+  of the stages of `Y` read the data in `Y` up to the scale `n` only, `bondsUpTo n Y ⊆ B_Y`: the
+  functions `χ^{(m)}_Y` of the cascade (`def:cascade`), the factors `φ_m` (`eq:stage-factors`), the
+  weights `𝗀_jψ_j` and their averages `θ̄_j` over `𝒢^Y_j` (`def:r-operation`(i)).
 
 The separation of `X` and `Y` is only that distinct components are disjoint
 (`Label.IsSmallOld.disjoint_unionSites`); the freeness `def:treated-components`(v) is not used.
@@ -41,6 +44,18 @@ The separation of `X` and `Y` is only that distinct components are disjoint
 * `Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`: `𝒢^X_j` fixes the data on `B_Y`, `Y ≠ X`.
 * `Label.IsSmallOld.eqOn_stageNext`, `Label.IsSmallOld.eqOn_stageData`: the successive data of `Y`
   carry agreement on `B_Y` to agreement on `B_Y`.
+* `Label.IsSmallOld.dependsOnBonds_stageMinimiser`, `.dependsOnBonds_isStageRegular`,
+  `.dependsOnBonds_cascadeFunction`, `.dependsOnBonds_stageFactor`,
+  `.dependsOnBonds_stageReferenceField_apply`, `.dependsOnBonds_stageDeviation`,
+  `.dependsOnBonds_stageDeviationTest`, `.dependsOnBonds_stageCoordinateTest`,
+  `.dependsOnBonds_stageTestFactor`, `.dependsOnBonds_stageWeight`,
+  `.dependsOnBonds_stageGaugeAverage`: the functions of the stages of `Y` read the data in `Y` up to
+  the scale `n` only; the `_readBonds` forms state it on `B_Y`.
+* `Label.dependsOnBonds_stageGaugeFixing`: the gauge fixing `𝗀_j` of a stage reads the data of the
+  scale `j` in `W_j^{∼5}` only, with no hypothesis on the component.
+* `TransportRule.gaugeFixingWeight_congr`, `SupportField.fieldAverage_extend_apply_eq`,
+  `bondsDeviation_congr`, `bondLog_congr`: the pieces of these functions read their arguments
+  locally.
 
 ## Implementation notes
 
@@ -49,11 +64,22 @@ The separation of `X` and `Y` is only that distinct components are disjoint
   `Ω''_{j+1}`) among them.  The support lemmas and `Label.stageDomain_eq_empty_of_lt`, `_of_le`
   belong next to `Label.stageBlockGauge` (`Core/StageTests.lean`) and `Label.stageDomain`
   (`Core/SuccessiveSequences.lean`).
+* **The data of `U^{(m)}_{n,Y}` are not local.**  The layer `0` of the localised sequence holds
+  every bond off `Ω₁`, those in other components included, so the data `stageLocalData` of `Y` read
+  the data far from `Y`.  Only their bonds in `Y` are read by the functions of `Y`: they carry
+  agreement on `bondsUpTo n Y` to agreement there
+  (`Label.IsSmallOld.eqOn_stageLocalData_bondsUpTo`), and the locality of the functions goes through
+  that agreement.
+* The congruences of the section `Congruences` belong next to the objects they are about
+  (`Core/SiteSets.lean`, `Core/DeviationTest.lean`, `Core/StepWeights.lean`,
+  `Core/FieldAverageLocality.lean`), modules with many downstream modules; each docstring says
+  where.
 
 ## References
 
 * Core, `def:treated-components`, `def:successive-sequences`, `def:preparatory-tests`,
-  `lem:stage-invariance`, `lem:average`(ii), `lem:r-decomposition`.
+  `def:cascade`, `eq:stage-factors`, `def:r-operation`, `lem:stage-invariance`, `lem:average`(ii),
+  `lem:r-decomposition`.
 -/
 
 open Finset
@@ -145,7 +171,8 @@ end IsSmallOld
 variable (ℓ) in
 /-- **The bonds `B_Y` on which the functions of a component `Y` depend**: the bonds of the scales
 `≤ n` with both end-centres in `Y`, and all the bonds of the scales `≥ n`.  That the functions of
-`Y` read them only is shown factor by factor (the stage factors, `𝗀_jψ_j`, `θ̄_j`, `φ_Λ`); the
+`Y` read them only is shown factor by factor (the stage factors, `𝗀_jψ_j`, `θ̄_j`:
+`IsSmallOld.dependsOnBonds_stageFactor_readBonds` and its neighbours; `φ_Λ`); the
 groups of the other components fix the data on them
 (`Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`).  This formalises the "different bonds" of
 the Core in the proof of `lem:r-decomposition`.  Not to be confused with
@@ -255,9 +282,7 @@ theorem IsSmallOld.eqOn_stageNext (hX : ℓ.IsSmallOld P X) {j : ℕ} {hj : j < 
     by_cases hc : (μ, y) ∈ ℓ.stageCoarseBonds P X j hj
     · rw [stageNext_of_mem _ hc, stageNext_of_mem _ hc]
       obtain ⟨hy, hy'⟩ := Scales.mem_bondsWithin.1 (hX.stageCoarseBonds_subset_bondsWithin j hj hc)
-      have hV : EqOnBondsIn ((C.cells j (hj.trans_le ℓ.ord_le).le).pointsIn
-          ((C.pi n ℓ.ord_le).unionSites X)) (W j) (W' j) := fun b hb ↦
-        h (hB (a := ⟨j, b⟩) ⟨(hj.trans_le ℓ.ord_le).le, le_rfl, hb⟩)
+      have hV := Data.eqOn_bondsUpTo_iff.1 (h.mono hB) j (hj.trans_le ℓ.ord_le).le le_rfl
       exact stepAverage_apply_congr hr ℓ.ord_le (hX.isUnion_r.of_dvd (C.cells_side_dvd_r _))
         hj hy hy' (eqOnBondsIn_toConfig_iff.2 hV)
     · rw [stageNext_of_notMem _ hc, stageNext_of_notMem _ hc]
@@ -288,6 +313,329 @@ theorem IsSmallOld.dependsOnBonds_comp_stageData {α : Type*} (hX : ℓ.IsSmallO
     {F : Data G C.toScales → α} (hF : Data.DependsOnBonds F B) (m : ℕ) :
     Data.DependsOnBonds (fun V ↦ F (ℓ.stageData P X hr V m)) B :=
   hF.comp_data fun _ _ h ↦ hX.eqOn_stageData hB h m
+
+/-- **A function of the next data of `X` which reads a set `B` of bonds containing the bonds in `X`
+of the scales `≤ j` only, as a function of the data, reads `B` only.** -/
+theorem IsSmallOld.dependsOnBonds_comp_stageNext {α : Type*} (hX : ℓ.IsSmallOld P X) {j : ℕ}
+    {hj : j < n} {B : Set C.toScales.Bond}
+    (hB : C.bondsUpTo j ((C.pi n ℓ.ord_le).unionSites X) ⊆ B) {F : Data G C.toScales → α}
+    (hF : Data.DependsOnBonds F B) :
+    Data.DependsOnBonds (fun V ↦ F (ℓ.stageNext P X hr j hj V)) B :=
+  hF.comp_data fun _ _ h ↦ hX.eqOn_stageNext hB h
+
+end Label
+
+/-! ### The pieces of the functions of a stage read their arguments locally -/
+
+section Congruences
+
+variable {G : GaugeGroup N}
+
+/-- **The centre of a cell lies in a union of cells of a coarser grid iff the centre of its parent
+does.**  Belongs next to `CubeGrid.IsUnion.mem_iff_centre` (`Core/SiteSets.lean`). -/
+theorem CubeGrid.IsUnion.centre_mem_iff_centre_parent_mem {m : ℕ} [NeZero m] {g g' : CubeGrid m}
+    {Z : Finset (Site m)} (hZ : g'.IsUnion Z) (h : g.side ∣ g'.side) (c : g.Idx) :
+    g.centre c ∈ Z ↔ g'.centre (CubeGrid.parent g g' c) ∈ Z := by
+  rw [hZ.mem_iff_centre, CubeGrid.cubeOf_centre_eq_parent h]
+
+/-- **The deviation at a bond reads the two fields at the bond only.**  Belongs next to
+`bondDeviation` (`Core/DeviationTest.lean`). -/
+theorem bondDeviation_congr {m : ℕ} {V V' W W' : GField G m} {b : Fin 4 × Site m}
+    (hV : V b.1 b.2 = V' b.1 b.2) (hW : W b.1 b.2 = W' b.1 b.2) :
+    bondDeviation V W b = bondDeviation V' W' b := by
+  rw [bondDeviation, bondDeviation, hV, hW]
+
+/-- **The largest deviation on a set of bonds reads the two fields on it only.**  Belongs next to
+`bondsDeviation` (`Core/DeviationTest.lean`). -/
+theorem bondsDeviation_congr {m : ℕ} {B : Finset (Fin 4 × Site m)} {V V' W W' : GField G m}
+    (hV : ∀ b ∈ B, V b.1 b.2 = V' b.1 b.2) (hW : ∀ b ∈ B, W b.1 b.2 = W' b.1 b.2) :
+    bondsDeviation B V W = bondsDeviation B V' W' :=
+  Finset.sup_congr rfl fun b hb ↦ bondDeviation_congr (hV b hb) (hW b hb)
+
+/-- **The logarithm of the deviation at a bond reads the two fields at the bond only.**  Belongs
+next to `bondLog` (`Core/DeviationTest.lean`). -/
+theorem bondLog_congr {m : ℕ} {V V' W W' : GField G m} {b : Fin 4 × Site m}
+    (hV : V b.1 b.2 = V' b.1 b.2) (hW : W b.1 b.2 = W' b.1 b.2) :
+    bondLog V W b = bondLog V' W' b := by
+  rw [bondLog, bondLog, hV, hW]
+
+/-- **The weight of the gauge fixing reads the field on the blocks of the points of `𝖯'` only**
+(Core, `def:transports`, `eq:gauge-fixing-function`): it is a function of the transports
+`V(y, x)`, `x ∈ 𝖯'`, each of which reads the field on the block of `x` only
+(`TransportRule.transport_congr`).  Belongs next to `TransportRule.gaugeFixingWeight`
+(`Core/StepWeights.lean`). -/
+theorem TransportRule.gaugeFixingWeight_congr [CompactSpace G.carrier] {S : Scales}
+    (𝔱 : TransportRule G S) {j : ℕ}
+    {hj : j + 1 ≤ S.k} (g ε : ℝ) (P : Finset (S.cells (j + 1) hj).Idx)
+    {V V' : GField G (S.cellNum j)} (h : ∀ z ∈ S.offCentrePoints j hj P, S.EqOnBlock hj z V V') :
+    𝔱.gaugeFixingWeight j hj g ε P V = 𝔱.gaugeFixingWeight j hj g ε P V' := by
+  have ht (z) (hz : z ∈ S.offCentrePoints j hj P) := 𝔱.transport_congr j hj V V' z (h z hz)
+  rw [gaugeFixingWeight, gaugeFixingWeight, axialCutoff, axialCutoff, gaugeFixingFunction,
+    gaugeFixingFunction, prod_congr rfl fun z hz ↦ by rw [ht z hz],
+    sum_congr rfl fun z hz ↦ by rw [ht z hz]]
+
+/-- **The averages of a field on a union `Z` of cells, continued off `Z` by a background, do not
+see the background** at the bonds with both end-centres in `Z` (Core, `def:average`,
+`lem:average`(ii)): `fieldAverage_apply_congr`.  Belongs next to `fieldAverage_apply_congr`
+(`Core/FieldAverageLocality.lean`). -/
+theorem SupportField.fieldAverage_extend_apply_eq [CompactSpace G.carrier] {S : Scales} {r : ℝ}
+    (hr : G.IsLogRadius r) {Z : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hZ : (S.cells j hj).IsUnion Z) (U : SupportField G Z) (B B' : GField G S.size) {i : ℕ}
+    (hij : i ≤ j) (μ : Fin 4) (y : Site (S.cellNum i)) (hy : (S.cells i (by omega)).centre y ∈ Z)
+    (hy' : (S.cells i (by omega)).centre (y + unit _ μ) ∈ Z) :
+    fieldAverage S hr i (by omega) (U.extend B) μ y =
+      fieldAverage S hr i (by omega) (U.extend B') μ y :=
+  fieldAverage_apply_congr S hr hj hZ
+    (fun _ _ hx hx' ↦ extend_congr B B' U (mem_bondsIn.2 ⟨hx, hx'⟩)) hij μ y hy hy'
+
+end Congruences
+
+/-! ### The functions of the stages of a component read the data in it only -/
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- **The gauge fixing `𝗀_j` of a stage of `X` reads the data of the scale `j` on a union `Z` of
+cells of `T^{(j+1)}` which contains `D_j ∩ W_j^{∼5}` only** (Core, `def:preparatory-tests`(ii)):
+it reads `V_j` on the blocks of order one of the points of `𝖯_j`, which lie in `D_j ∩ W_j^{∼5}`
+(`TransportRule.gaugeFixingWeight_congr`). -/
+theorem dependsOnBonds_stageGaugeFixing_of_isUnion (𝔫 : StageNumbers C G) {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} {j : ℕ} {hj : j < n} {Z : Finset (Site C.size)}
+    (hZ : (C.cells (j + 1) (hj.trans_le ℓ.ord_le)).IsUnion Z)
+    (hDZ : ℓ.stageDomain P X j ∩ ℓ.oldNbhd X j 5 ⊆ Z) :
+    Data.DependsOnBonds (ℓ.stageGaugeFixing P X 𝔫 j hj) (C.bondsUpTo j Z) := by
+  intro V V' h
+  have hk : j + 1 ≤ C.k := hj.trans_le ℓ.ord_le
+  have hdvd := Scales.cells_side_dvd_cells (S := C.toScales) (by omega) hk j.le_succ
+  refine 𝔫.𝔱.gaugeFixingWeight_congr _ _ _ fun z hz ↦
+    (Scales.eqOnBlock_iff hk).2 fun μ w hw hw' ↦ ?_
+  have hy := hDZ (Finset.mem_filter.1 (Scales.mem_offCentrePoints.1 hz).1).2
+  refine h (x := ⟨j, μ, w⟩) (Scales.mem_bondsUpTo.2 ⟨Nat.le_of_succ_le hk, le_rfl, ?_, ?_⟩)
+  · exact (hZ.centre_mem_iff_centre_parent_mem hdvd w).2 (hw ▸ hy)
+  · exact (hZ.centre_mem_iff_centre_parent_mem hdvd _).2 (hw' ▸ hy)
+
+/-- **The gauge fixing `𝗀_j` of a stage of `X` reads the data of the scale `j` in `W_j^{∼5}`
+only** (Core, `def:preparatory-tests`(ii)), for every `j < n`. -/
+theorem dependsOnBonds_stageGaugeFixing (𝔫 : StageNumbers C G) {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} {j : ℕ} {hj : j < n} :
+    Data.DependsOnBonds (ℓ.stageGaugeFixing P X 𝔫 j hj) (C.bondsUpTo j (ℓ.oldNbhd X j 5)) :=
+  dependsOnBonds_stageGaugeFixing_of_isUnion 𝔫
+    ((isUnion_oldNbhd hj 5).of_dvd (C.cells_side_dvd_r _)) inter_subset_right
+
+namespace IsSmallOld
+
+/-! #### The localised configuration and the cascade -/
+
+section LocalData
+
+variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
+  (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+
+/-- **The data of `U^{(m)}_{n,X}` carry agreement on the bonds of the scales `≤ n` in a union `Z`
+of cells of `T^{(n)}` to agreement there** (Core, `def:successive-sequences`(iii)): on the bonds of
+the layers they are the data, elsewhere the averages `M^i(Q^{s*}_n V_n)`, which read `V_n` in `Z`
+only (`EqOnBondsIn.eqOnBondsUpTo_cubeData`).  The data of `U^{(m)}_{n,X}` do not read the data in
+`X` only: the layer `0` of the localised sequence holds every bond off `Ω₁`. -/
+theorem eqOn_stageLocalData_bondsUpTo (m : ℕ) {Z : Finset (Site C.size)}
+    (hZ : (C.cells n ℓ.ord_le).IsUnion Z) {W W' : Data G C.toScales}
+    (h : Set.EqOn W.toBond W'.toBond (C.bondsUpTo n Z)) :
+    Set.EqOn (hX.stageLocalData hL 𝔫 m W).toBond (hX.stageLocalData hL 𝔫 m W').toBond
+      (C.bondsUpTo n Z) :=
+  Data.eqOn_piecewise (h.mono Set.inter_subset_left)
+    ((Data.eqOn_bondsUpTo_iff.2 ((Data.eqOn_bondsUpTo_iff.1 h n ℓ.ord_le
+      le_rfl).eqOnBondsUpTo_cubeData 𝔫.cubeTest.hr hZ)).mono Set.sdiff_subset)
+
+/-- **The regularity on `X` of the data of `U^{(m)}_{n,X}`, with any constant, reads the data in
+`X` up to the scale `n` only** (Core, `def:regular-data`, `lem:average`(ii)). -/
+theorem dependsOnBonds_isRegularData_stageLocalData (m : ℕ) (ε₁ : ℝ) :
+    Data.DependsOnBonds (fun W ↦ IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
+        ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 m W) ε₁)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := fun _ _ h ↦
+  have hU := (CubeGrid.isUnion_unionSites _).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
+  propext <| (Data.eqOn_bondsUpTo_iff.1 (hX.eqOn_stageLocalData_bondsUpTo hL 𝔫 m hU
+    h)).isRegularData_iff ℓ.ord_le hU (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)
+
+/-- **Whether `U^{(m)}_{n,X}` is defined reads the data in `X` up to the scale `n` only.** -/
+theorem dependsOnBonds_isStageRegular (m : ℕ) :
+    Data.DependsOnBonds (hX.IsStageRegular hL 𝔫 m)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) :=
+  hX.dependsOnBonds_isRegularData_stageLocalData hL 𝔫 m _
+
+/-- **`U^{(m)}_{n,X}` reads the data in `X` up to the scale `n` only** (Core,
+`def:successive-sequences`(iii), `thm:minimiser` on a support, `lem:average`(ii)). -/
+theorem dependsOnBonds_stageMinimiser (m : ℕ) :
+    Data.DependsOnBonds (hX.stageMinimiser hL 𝔫 m)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) :=
+  have hU := (CubeGrid.isUnion_unionSites _).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
+  (Data.dependsOnBonds_measurableAxialMinimiser ℓ.ord_le hU DomainSeq.localisedSeq_Ω_one_subset
+    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)).comp_data
+      fun _ _ h ↦ hX.eqOn_stageLocalData_bondsUpTo hL 𝔫 m hU h
+
+end LocalData
+
+section Cascade
+
+variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+  (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+
+/-- **The tests `f^{(m)}_□` of the cascade read the data in `X` up to the scale `n` only** (Core,
+`def:cascade`). -/
+theorem dependsOnBonds_cascadeTest (m i : ℕ) (hi : i ≤ C.k) (c : (C.s i hi).Idx) :
+    Data.DependsOnBonds (hX.cascadeTest hL 𝔫 m i hi c)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := by
+  classical
+  refine (hX.dependsOnBonds_isStageRegular hL 𝔫 m).ite (fun V V' h ↦ ?_)
+    (Data.dependsOnBonds_const _)
+  simp only [hX.dependsOnBonds_stageMinimiser hL 𝔫 m h]
+
+/-- **The functions `χ^{(m)}_X` of the cascade read the data in `X` up to the scale `n` only**
+(Core, `def:cascade`, `eq:cascade`). -/
+theorem dependsOnBonds_cascadeFunction (m : ℕ) :
+    Data.DependsOnBonds (hX.cascadeFunction hL 𝔫 m)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) :=
+  Data.dependsOnBonds_finsetProd _ fun _ _ ↦
+    (Data.dependsOnBonds_pi fun c ↦ hX.dependsOnBonds_cascadeTest hL 𝔫 m _ _ c).comp
+      fun f ↦ softProduct _ _ f _
+
+end Cascade
+
+/-! #### The factors, the tests and the weights of a stage -/
+
+section Stage
+
+variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+  (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+
+/-- **The indicator `𝟏^{(m+1)}_X` of a stage reads the data in `X` up to the scale `n` only**
+(Core, `def:preparatory-tests`(i)). -/
+theorem dependsOnBonds_stageRegularIndicator (m : ℕ) (hm : P.oldOrder n + m < n) :
+    Data.DependsOnBonds (hX.stageRegularIndicator hL 𝔫 m hm)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := by
+  classical
+  exact (hX.dependsOnBonds_comp_stageNext (Scales.bondsUpTo_mono hm.le Subset.rfl)
+    (hX.dependsOnBonds_isRegularData_stageLocalData hL 𝔫 (m + 1) _)).ite
+      (Data.dependsOnBonds_const _) (Data.dependsOnBonds_const _)
+
+/-- **The factor `φ_m = χ^{(m+1)}_X 𝟏^{(m+1)}_X` of a stage reads the data in `X` up to the scale
+`n` only** (Core, `eq:stage-factors`, `def:preparatory-tests`). -/
+theorem dependsOnBonds_stageFactor (m : ℕ) (hm : P.oldOrder n + m < n) :
+    Data.DependsOnBonds (hX.stageFactor hL 𝔫 m hm)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) :=
+  (hX.dependsOnBonds_comp_stageNext (Scales.bondsUpTo_mono hm.le Subset.rfl)
+    (hX.dependsOnBonds_cascadeFunction hL 𝔫 (m + 1))).mul
+      (hX.dependsOnBonds_stageRegularIndicator hL 𝔫 m hm)
+
+/-- **The reference field `V^{(j)}_X` at a bond in `X` reads the data in `X` up to the scale `n`
+only** (Core, `def:preparatory-tests`(iii), `lem:average`(ii)): there the average of the continued
+`U^{(m+1)}_{n,X}` does not see the continuation (`SupportField.fieldAverage_extend_apply_eq`). -/
+theorem dependsOnBonds_stageReferenceField_apply (m : ℕ) (hm : P.oldOrder n + m < n)
+    {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
+    (hb : b ∈ C.bondsWithin _ (hm.trans_le ℓ.ord_le).le ((C.pi n ℓ.ord_le).unionSites X)) :
+    Data.DependsOnBonds (fun W ↦ hX.stageReferenceField hL 𝔫 m hm W b.1 b.2)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := fun V V' h ↦ by
+  have hU := ((C.pi n ℓ.ord_le).isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
+  obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1 hb
+  simp only [stageReferenceField, hX.dependsOnBonds_comp_stageNext
+    (Scales.bondsUpTo_mono hm.le Subset.rfl) (hX.dependsOnBonds_stageMinimiser hL 𝔫 (m + 1)) h]
+  exact SupportField.fieldAverage_extend_apply_eq _ ℓ.ord_le hU _ _ _ hm.le _ _ hb₁ hb₂
+
+/-- **The deviation `f'_j` of a stage reads the data in `X` up to the scale `n` only** (Core,
+`def:preparatory-tests`(iii)): it reads `V^{(m)}_j` and `V^{(j)}_X` on `D*_j`, which lies within
+`X` (`IsSmallOld.stageStarBonds_subset_bondsWithin`). -/
+theorem dependsOnBonds_stageDeviation (m : ℕ) (hm : P.oldOrder n + m < n) :
+    Data.DependsOnBonds (hX.stageDeviation hL 𝔫 m hm)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := fun _ _ h ↦
+  bondsDeviation_congr
+    (fun _ hb ↦ Data.apply_eq_of_eqOn_bondsUpTo h hm.le
+      (hX.stageStarBonds_subset_bondsWithin _ hm hb))
+    fun _ hb ↦ hX.dependsOnBonds_stageReferenceField_apply hL 𝔫 m hm
+      (hX.stageStarBonds_subset_bondsWithin _ hm hb) h
+
+/-- **The test `χ'_j` of the deviation of a stage reads the data in `X` up to the scale `n` only**
+(Core, `def:preparatory-tests`(iii)). -/
+theorem dependsOnBonds_stageDeviationTest (m : ℕ) (hm : P.oldOrder n + m < n) :
+    Data.DependsOnBonds (hX.stageDeviationTest hL 𝔫 m hm)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := by
+  classical
+  exact (hX.dependsOnBonds_comp_stageNext (Scales.bondsUpTo_mono hm.le Subset.rfl)
+    (hX.dependsOnBonds_isStageRegular hL 𝔫 (m + 1))).ite
+      ((hX.dependsOnBonds_stageDeviation hL 𝔫 m hm).comp fun t ↦ softChi _ (t / _))
+      (Data.dependsOnBonds_const _)
+
+/-- **The test `χ'^{(j)}` of the coordinates of a stage reads the data in `X` up to the scale `n`
+only** (Core, `def:preparatory-tests`(v)). -/
+theorem dependsOnBonds_stageCoordinateTest (m : ℕ) (hm : P.oldOrder n + m < n) :
+    Data.DependsOnBonds (hX.stageCoordinateTest hL 𝔫 m hm)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := fun V V' h ↦ by
+  have hlog : ∀ b ∈ ℓ.stageStarBonds P.toOperationParams X (P.oldOrder n + m) hm,
+      bondLog (V (P.oldOrder n + m)) (hX.stageReferenceField hL 𝔫 m hm V) b =
+        bondLog (V' (P.oldOrder n + m)) (hX.stageReferenceField hL 𝔫 m hm V') b := fun _ hb ↦
+    have hb' := hX.stageStarBonds_subset_bondsWithin _ hm hb
+    bondLog_congr (Data.apply_eq_of_eqOn_bondsUpTo h hm.le hb')
+      (hX.dependsOnBonds_stageReferenceField_apply hL 𝔫 m hm hb' h)
+  unfold stageCoordinateTest
+  exact if_congr (and_congr (by rw [hX.dependsOnBonds_stageDeviationTest hL 𝔫 m hm h])
+    (forall₂_congr fun b hb ↦ by rw [hlog b hb])) rfl rfl
+
+/-- **The factor `ψ_j` of a stage reads the data in `X` up to the scale `n` only** (Core,
+`eq:stage-factors`). -/
+theorem dependsOnBonds_stageTestFactor (m : ℕ) (hm : P.oldOrder n + m < n)
+    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
+    Data.DependsOnBonds (fun W ↦ hX.stageTestFactor hL 𝔫 m hm W A)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) :=
+  ((hX.dependsOnBonds_stageDeviationTest hL 𝔫 m hm).mul (Data.dependsOnBonds_const _)).mul
+    (hX.dependsOnBonds_stageCoordinateTest hL 𝔫 m hm)
+
+/-- **The weight `𝗀_jψ_j` of a stage reads the data in `X` up to the scale `n` only** (Core,
+`def:r-operation`(i); the remark after `def:preparatory-tests`: the reference field is formed from
+the localised configuration, "so that the coordinates, and with them the factor of the component,
+are functions of the fields of the component"). -/
+theorem dependsOnBonds_stageWeight (m : ℕ) (hm : P.oldOrder n + m < n)
+    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
+    Data.DependsOnBonds (fun W ↦ hX.stageWeight hL 𝔫 m hm W A)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) :=
+  ((dependsOnBonds_stageGaugeFixing 𝔫).mono (Scales.bondsUpTo_mono hm.le
+    (hX.oldNbhd_subset_unionSites (Nat.le_add_right _ _) hm (by norm_num)))).mul
+      (hX.dependsOnBonds_stageTestFactor hL 𝔫 m hm A)
+
+/-- **The average `θ̄_j` of a stage reads the data in `X` up to the scale `n` only** (Core,
+`def:r-operation`(i)): a gauge transformation preserves agreement on every set of bonds
+(`Data.DependsOnBonds.comp_gauge`). -/
+theorem dependsOnBonds_stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n)
+    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
+    Data.DependsOnBonds (fun W ↦ hX.stageGaugeAverage hL 𝔫 m hm W A)
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) :=
+  Data.dependsOnBonds_integral _ fun u ↦
+    (hX.dependsOnBonds_stageWeight hL 𝔫 m hm A).comp_gauge (ℓ.stageBlockGauge _ X _ hm u)
+
+/-! #### On the bonds `B_X` -/
+
+/-- **`χ^{(m)}_X` reads the data on `B_X` only** (`Label.readBonds`). -/
+theorem dependsOnBonds_cascadeFunction_readBonds (m : ℕ) :
+    Data.DependsOnBonds (hX.cascadeFunction hL 𝔫 m) (ℓ.readBonds X) :=
+  (hX.dependsOnBonds_cascadeFunction hL 𝔫 m).mono (bondsUpTo_subset_readBonds le_rfl)
+
+/-- **`φ_m` reads the data on `B_X` only** (`Label.readBonds`). -/
+theorem dependsOnBonds_stageFactor_readBonds (m : ℕ) (hm : P.oldOrder n + m < n) :
+    Data.DependsOnBonds (hX.stageFactor hL 𝔫 m hm) (ℓ.readBonds X) :=
+  (hX.dependsOnBonds_stageFactor hL 𝔫 m hm).mono (bondsUpTo_subset_readBonds le_rfl)
+
+/-- **`𝗀_jψ_j` reads the data on `B_X` only** (`Label.readBonds`). -/
+theorem dependsOnBonds_stageWeight_readBonds (m : ℕ) (hm : P.oldOrder n + m < n)
+    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
+    Data.DependsOnBonds (fun W ↦ hX.stageWeight hL 𝔫 m hm W A) (ℓ.readBonds X) :=
+  (hX.dependsOnBonds_stageWeight hL 𝔫 m hm A).mono (bondsUpTo_subset_readBonds le_rfl)
+
+/-- **`θ̄_j` reads the data on `B_X` only** (`Label.readBonds`). -/
+theorem dependsOnBonds_stageGaugeAverage_readBonds (m : ℕ) (hm : P.oldOrder n + m < n)
+    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
+    Data.DependsOnBonds (fun W ↦ hX.stageGaugeAverage hL 𝔫 m hm W A) (ℓ.readBonds X) :=
+  (hX.dependsOnBonds_stageGaugeAverage hL 𝔫 m hm A).mono (bondsUpTo_subset_readBonds le_rfl)
+
+end Stage
+
+end IsSmallOld
 
 end Label
 

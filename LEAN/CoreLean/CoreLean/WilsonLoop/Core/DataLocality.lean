@@ -14,7 +14,8 @@ does its measurable form.
 ## Main statements
 
 * `Data.eqOn_bondsUpTo_iff`, `Data.dependsOnBonds_bondsUpTo_iff`: agreement on `bondsUpTo n W` is
-  `Data.EqOnBondsUpTo n W`.
+  `Data.EqOnBondsUpTo n W`; `Data.apply_eq_of_eqOn_bondsUpTo`: it is agreement at the bonds within
+  `W` (`Scales.bondsWithin`) of the scales `≤ n`.
 * `Data.EqOnBondsUpTo.measurableAxialMinimiser_eq`, `Data.dependsOnBonds_measurableAxialMinimiser`:
   the measurable minimiser on a union `W` of cells of `T^{(n)}` reads the data on `bondsUpTo n W`
   only.
@@ -66,6 +67,12 @@ the order `n` on the bonds in `W`.** -/
 theorem dependsOnBonds_bondsUpTo_iff :
     DependsOnBonds F (S.bondsUpTo n W) ↔ ∀ ⦃V V'⦄, V.EqOnBondsUpTo n W V' → F V = F V' :=
   forall₂_congr fun _ _ ↦ imp_congr_left eqOn_bondsUpTo_iff
+
+/-- **Data which agree on `bondsUpTo n W` agree at the bonds within `W` of the scales `i ≤ n`.** -/
+theorem apply_eq_of_eqOn_bondsUpTo {V V' : Data G S}
+    (h : Set.EqOn V.toBond V'.toBond (S.bondsUpTo n W)) {i : ℕ} {hi : i ≤ S.k} (hin : i ≤ n)
+    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ S.bondsWithin i hi W) : V i b.1 b.2 = V' i b.1 b.2 :=
+  h (x := ⟨i, b⟩) (Scales.mem_bondsUpTo.2 ⟨hi, hin, Scales.mem_bondsWithin.1 hb⟩)
 
 end EqOnBondsUpTo
 
