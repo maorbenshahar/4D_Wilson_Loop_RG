@@ -60,8 +60,9 @@ states (i) and (iii).
   invariant as soon as they are invariant as functions of `V^{(l)}`.
 * **`lem:stage-invariance`(ii)** concerns the measure of a term and the terms of its effective
   action at its background.  The group `𝒢_j` acts on the fields of the term, whose space is the
-  abstract type `DensityTerm.Field`; the action on it is not defined in Lean, so (ii) is not
-  stated here.
+  abstract type `DensityTerm.Field`; the action on it is not defined in Lean, so (ii) is stated
+  as a hypothesis on the term, `CoreTerm.StageGaugeAction` (`Core/StageGaugeAction.lean`), where
+  the averaging of the proof of `lem:r-decomposition` uses it.
   For the functions of the data of the label (`CoreTerm.data`), which is how the factors of the
   operation read the fields, the invariance is `IsStageInvariant`.
 * **`lem:stage-invariance`(i) in part.**  (i) is stated for the configurations `U^{(l)}_{n,X}`
