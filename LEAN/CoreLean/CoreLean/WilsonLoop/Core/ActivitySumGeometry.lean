@@ -26,10 +26,11 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Cubes.sum_components_sum_filter_subset`: a sum over a family of connected
-  parts of a union is the sum over its components of the sums over the parts in them.
-* `CoreLean.WilsonLoop.CubeGrid.sum_linSize_components_le`: `∑_c d(Z^c) ≤ ∑_{Y ∈ 𝐃} d(Y) + 3 #𝐃 +
-  18 #(Z₀ \ Y₀)` over the components `Z^c` of `Z₀` (`lem:contracted-geometry`(i),(ii)).
+* `CoreLean.WilsonLoop.CubeGrid.sum_linSizeRel_components_le`: `∑_c d(Z^c; D) ≤ ∑_{Y ∈ 𝐃} d(Y) +
+  3 #𝐃 + 3 m_D + 18 #(Z₀ \ Y₀)` over the components `Z^c` of `Z₀`, `Y₀ = ⋃ 𝐃 ∪ D`
+  (`lem:contracted-geometry`(i),(ii)); `CubeGrid.sum_linSize_components_le` for `D = ∅`.
+* `CoreLean.WilsonLoop.CubeGrid.linSizeRel_activityCentre_le_sum_components`:
+  `d(M; D') ≤ ∑_c d((Z^c)'_3; (D ∩ Z^c)'_3) + 3 #σ + 3 (m_Z - m_M)` (`lem:contracted-geometry`(iv)).
 * `CoreLean.WilsonLoop.CubeGrid.linSize_le_sum_linSize_add_of_activityCentre_subset`: the general
   form of `eq:activity-sum-geometry`, with the counts left as they are.
 * `FluctuationGeometry.card_pairUnion_sdiff_baseUnion_le`,
@@ -39,8 +40,9 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
   the number of the components of `Z₀` and `m_#` that of `D^#` (`0` without marked factors).
 * `FluctuationGeometry.IsGridGeometry.isDomainSummable`: `eq:domain-sum` for `κ ≥ κ_c`
   (`lem:cube-count`).
-* `FluctuationGeometry.IsGridGeometry.card_pairUnion_le`:
-  `#(Z₀) ≤ 2⁹ Σ_{Y ∈ 𝐃}(1 + d_n(Y)) + 2 #P` without marked factors.
+* `FluctuationGeometry.IsGridGeometry.card_pairUnion_le_add_card_markedUnion`,
+  `FluctuationGeometry.IsGridGeometry.card_pairUnion_le`:
+  `#(Z₀) ≤ 2⁹ Σ_{Y ∈ 𝐃}(1 + d_n(Y)) + #(D^#) + 2 #P`, and without marked factors.
 * `FluctuationGeometry.IsGridGeometry.linSize_le_of_activityCentre_subset`:
   `eq:activity-sum-geometry`.
 
@@ -56,7 +58,10 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
 * **The marked factors.**  `lem:activity-sum` takes data without marked factors; the bound of the
   linear size assumes `IsEmpty 𝔊`, the counts do not.
 * **The step `(iii)`.**  The bound uses `lem:contracted-geometry`(iii) for `l = 3` layers in its
-  absolute form, `CubeGrid.linSize_cover_enlargeIter_le` (`Core/LinearSizeBounds.lean`).
+  absolute form, `CubeGrid.linSize_activityCentre_le` (`Core/LinearSizeBounds.lean`).
+* **Relative to `D`.**  The bounds over the components of `Z₀` are stated relative to a union
+  `D ⊆ Z₀` of cubes, for `lem:marked-activity` (`Core/MarkedActivityGeometry.lean`), and
+  specialised to `D = ∅` here.
 
 ## References
 
@@ -69,35 +74,6 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
-/-! ### Sums over the components -/
-
-namespace Cubes
-
-variable {m : ℕ}
-
-/-- **A sum over connected parts of a union, by components**: if the sets `A y`, `y ∈ 𝒟`, are
-connected parts of `X`, each lies in exactly one component of `X`, so that the sum of `f` over `𝒟`
-is the sum over the components `C` of `X` of the sums over the `y` with `A y ⊆ C`. -/
-theorem sum_components_sum_filter_subset {ι M : Type*} [AddCommMonoid M]
-    (X : Finset (Fin 4 → ZMod m)) (𝒟 : Finset ι) (A : ι → Finset (Fin 4 → ZMod m))
-    (hA : ∀ y ∈ 𝒟, IsConn (A y)) (hAX : ∀ y ∈ 𝒟, A y ⊆ X) (f : ι → M) :
-    ∑ C ∈ components X, ∑ y ∈ 𝒟 with A y ⊆ C, f y = ∑ y ∈ 𝒟, f y := by
-  classical
-  rw [← sum_biUnion]
-  · congr 1
-    ext y
-    simp only [mem_biUnion, mem_filter]
-    refine ⟨fun ⟨_, _, hy, _⟩ ↦ hy, fun hy ↦ ?_⟩
-    obtain ⟨c, hc⟩ := (hA y hy).nonempty
-    exact ⟨component X c, mem_components.2 ⟨c, hAX y hy hc, rfl⟩, hy,
-      (hA y hy).subset_component (hAX y hy) hc⟩
-  · intro C hC C' hC' hCC'
-    refine disjoint_filter.2 fun y hy hyC hyC' ↦ ?_
-    obtain ⟨c, hc⟩ := (hA y hy).nonempty
-    exact disjoint_left.1 (disjoint_of_mem_components hC hC' hCC') (hyC hc) (hyC' hc)
-
-end Cubes
-
 /-! ### The linear size of a polymer around a union of domains -/
 
 namespace CubeGrid
@@ -106,38 +82,63 @@ open Cubes
 
 variable {n : ℕ} [NeZero n] {g G : CubeGrid n}
 
-/-- A component `Y` of the union of the connected sets `A y` is the union of those in it, so that
-`d(Y) ≤ ∑_{A y ⊆ Y} d(A y) + 3 #{y | A y ⊆ Y}` (`lem:contracted-geometry`(i), `D = ∅`). -/
-theorem linSize_le_sum_filter_subset {ι : Type*} (𝒟 : Finset ι) (A : ι → Finset g.Idx)
-    (hA : ∀ y ∈ 𝒟, IsConn (A y)) {Y : Finset g.Idx} (hY : Y ∈ components (𝒟.biUnion A)) :
-    g.linSize Y ≤ ∑ y ∈ 𝒟 with A y ⊆ Y, g.linSize (A y) + 3 * #{y ∈ 𝒟 | A y ⊆ Y} := by
+/-- A component `Y` of the union of the connected sets `A y` and of a union `D` of cubes is the
+union of the sets `A y` and of the components of `D` in it, so that
+`d(Y; D) ≤ ∑_{A y ⊆ Y} d(A y) + 3 (#{y | A y ⊆ Y} + #{E | E ⊆ Y})` over the components `E` of `D`
+(`lem:contracted-geometry`(i)). -/
+theorem linSizeRel_le_sum_filter_subset {ι : Type*} (𝒟 : Finset ι) (A : ι → Finset g.Idx)
+    (hA : ∀ y ∈ 𝒟, IsConn (A y)) (D : Finset g.Idx) {Y : Finset g.Idx}
+    (hY : Y ∈ components (𝒟.biUnion A ∪ D)) :
+    g.linSizeRel Y D ≤ ∑ y ∈ 𝒟 with A y ⊆ Y, g.linSize (A y) +
+      3 * ((#{y ∈ 𝒟 | A y ⊆ Y} : ℝ) + #{E ∈ components D | E ⊆ Y}) := by
   classical
-  have hcov : Y = ((𝒟.filter (A · ⊆ Y)).image A).biUnion id ∪ ∅ := by
-    rw [union_empty]
-    refine Subset.antisymm (fun c hc ↦ ?_) (biUnion_subset.2 fun Y' hY' ↦ ?_)
-    · obtain ⟨y, hy, hcy⟩ := mem_biUnion.1 (subset_of_mem_components hY hc)
-      have hyY := (hA y hy).subset_of_mem_components (subset_biUnion_of_mem A hy) hY
-        ⟨c, mem_inter.2 ⟨hcy, hc⟩⟩
-      exact mem_biUnion.2 ⟨A y, mem_image_of_mem _ (mem_filter.2 ⟨hy, hyY⟩), hcy⟩
+  -- a connected part of the union which meets `Y` lies in `Y`
+  have hin : ∀ W, IsConn W → W ⊆ 𝒟.biUnion A ∪ D → ∀ c ∈ W, c ∈ Y → W ⊆ Y :=
+    fun W hW hWU c hcW hcY ↦ hW.subset_of_mem_components hWU hY ⟨c, mem_inter.2 ⟨hcW, hcY⟩⟩
+  have hAU : ∀ y ∈ 𝒟, A y ⊆ 𝒟.biUnion A ∪ D := fun y hy ↦
+    (subset_biUnion_of_mem A hy).trans subset_union_left
+  have hcov : Y = ((𝒟.filter (A · ⊆ Y)).image A).biUnion id ∪ D ∩ Y := by
+    refine Subset.antisymm (fun c hc ↦ ?_)
+      (union_subset (biUnion_subset.2 fun Y' hY' ↦ ?_) inter_subset_right)
+    · rcases mem_union.1 (subset_of_mem_components hY hc) with hcA | hcD
+      · obtain ⟨y, hy, hcy⟩ := mem_biUnion.1 hcA
+        exact mem_union_left _ (mem_biUnion.2 ⟨A y, mem_image_of_mem _
+          (mem_filter.2 ⟨hy, hin _ (hA y hy) (hAU y hy) c hcy hc⟩), hcy⟩)
+      · exact mem_union_right _ (mem_inter.2 ⟨hcD, hc⟩)
     · obtain ⟨y, hy, rfl⟩ := mem_image.1 hY'
       exact (mem_filter.1 hy).2
   have h := linSizeRel_le_sum_linSize_add (isConn_of_mem_components hY) _
     (fun Y' hY' ↦ by
       obtain ⟨y, hy, rfl⟩ := mem_image.1 hY'
       exact hA y (mem_filter.1 hy).1) hcov
-  rw [components_empty, card_empty, Nat.cast_zero, add_zero] at h
+  rw [linSizeRel_inter_right_self] at h
+  -- `D ∩ Y` is the union of the components of `D` in `Y`
+  have hDY : D ∩ Y = {E ∈ components D | E ⊆ Y}.biUnion id := by
+    refine Subset.antisymm (fun c hc ↦ ?_) (biUnion_subset.2 fun E hE ↦ ?_)
+    · obtain ⟨hcD, hcY⟩ := mem_inter.1 hc
+      exact mem_biUnion.2 ⟨component D c, mem_filter.2 ⟨mem_components.2 ⟨c, hcD, rfl⟩,
+        hin _ (isConn_component hcD) ((component_subset D c).trans subset_union_right) c
+          (self_mem_component hcD) hcY⟩, self_mem_component hcD⟩
+    · obtain ⟨hE, hEY⟩ := mem_filter.1 hE
+      exact subset_inter (subset_of_mem_components hE) hEY
+  have hcomp : (#(components (D ∩ Y)) : ℝ) ≤ #{E ∈ components D | E ⊆ Y} := by
+    rw [hDY]
+    refine Nat.cast_le.2 ((card_components_biUnion_le _ _).trans ?_)
+    rw [card_eq_sum_ones]
+    exact sum_le_sum fun E hE ↦
+      (card_components_of_isConn (isConn_of_mem_components (mem_filter.1 hE).1)).le
   have hsum := sum_image_le_of_nonneg (s := 𝒟.filter (A · ⊆ Y)) (g := A)
     (f := fun Y' ↦ g.linSize Y') fun Y' _ ↦ linSize_nonneg Y'
   have hcard : ((#((𝒟.filter (A · ⊆ Y)).image A) : ℕ) : ℝ) ≤ #(𝒟.filter (A · ⊆ Y)) := by
     exact_mod_cast card_image_le
-  exact h.trans (by linarith)
+  linarith
 
-/-- A component `C` of `Z₀ ⊇ Y₀` is joined by the components of `Y₀` in it and by its cubes
-outside `Y₀`: `d(C) ≤ ∑_{Y ⊆ C} d(Y) + 18 #(C \ Y₀)` over the components `Y` of `Y₀`
-(`lem:contracted-geometry`(ii), `D = ∅`). -/
-theorem linSize_le_sum_components_filter_subset {Y₀ Z₀ C : Finset g.Idx} (hY₀Z₀ : Y₀ ⊆ Z₀)
-    (hC : C ∈ components Z₀) :
-    g.linSize C ≤ ∑ Y ∈ components Y₀ with Y ⊆ C, g.linSize Y + 18 * #(C \ Y₀) := by
+/-- A component `C` of `Z₀ ⊇ Y₀ ⊇ D` is joined by the components of `Y₀` in it and by its cubes
+outside `Y₀`: `d(C; D) ≤ ∑_{Y ⊆ C} d(Y; D) + 18 #(C \ Y₀)` over the components `Y` of `Y₀`
+(`lem:contracted-geometry`(ii)). -/
+theorem linSizeRel_le_sum_components_filter_subset {Y₀ Z₀ C D : Finset g.Idx} (hY₀Z₀ : Y₀ ⊆ Z₀)
+    (hDY₀ : D ⊆ Y₀) (hC : C ∈ components Z₀) :
+    g.linSizeRel C D ≤ ∑ Y ∈ components Y₀ with Y ⊆ C, g.linSizeRel Y D + 18 * #(C \ Y₀) := by
   classical
   set s := (components Y₀).filter (· ⊆ C)
   have hsep : (s : Set (Finset g.Idx)).Pairwise fun Y Y' ↦
@@ -147,21 +148,60 @@ theorem linSize_le_sum_components_filter_subset {Y₀ Z₀ C : Finset g.Idx} (hY
     have hY' := (mem_filter.1 (mem_coe.1 hY')).1
     rw [components_eq_parts_componentsIn] at hY hY'
     exact SimpleGraph.separated_of_mem_parts hY hY' hYY'
+  -- a cube of `C ∩ Y₀` lies in its component in `Y₀`, which lies in `C`
+  have hmem : ∀ c ∈ C, c ∈ Y₀ → c ∈ s.biUnion fun Y ↦ Y := fun c hcC hcY₀ ↦
+    mem_biUnion.2 ⟨component Y₀ c, mem_filter.2 ⟨mem_components.2 ⟨c, hcY₀, rfl⟩,
+      (isConn_component hcY₀).subset_of_mem_components ((component_subset Y₀ c).trans hY₀Z₀) hC
+        ⟨c, mem_inter.2 ⟨self_mem_component hcY₀, hcC⟩⟩⟩, self_mem_component hcY₀⟩
   have h := linSizeRel_le_sum_linSizeRel_of_separated s (isConn_of_mem_components hC)
     (fun Y ↦ Y) (fun Y hY ↦ isConn_of_mem_components (mem_filter.1 hY).1)
-    (fun Y hY ↦ (mem_filter.1 hY).2) hsep (empty_subset _)
-  beta_reduce at h
-  simp only [empty_inter] at h
-  -- a cube of `C ∩ Y₀` lies in its component in `Y₀`, which lies in `C`
-  have hsub : C \ s.biUnion (fun Y ↦ Y) ⊆ C \ Y₀ := by
-    intro c hc
+    (fun Y hY ↦ (mem_filter.1 hY).2) hsep (D := D ∩ C)
+    fun c hc ↦ hmem c (mem_inter.1 hc).2 (hDY₀ (mem_inter.1 hc).1)
+  rw [linSizeRel_inter_right_self] at h
+  have hsub : C \ s.biUnion (fun Y ↦ Y) ⊆ C \ Y₀ := fun c hc ↦ by
     rw [mem_sdiff] at hc ⊢
-    refine ⟨hc.1, fun hcY₀ ↦ hc.2 (mem_biUnion.2 ⟨component Y₀ c, mem_filter.2
-      ⟨mem_components.2 ⟨c, hcY₀, rfl⟩, ?_⟩, self_mem_component hcY₀⟩)⟩
-    exact (isConn_component hcY₀).subset_of_mem_components
-      ((component_subset Y₀ c).trans hY₀Z₀) hC ⟨c, mem_inter.2 ⟨self_mem_component hcY₀, hc.1⟩⟩
-  refine h.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left ?_ (by norm_num)))
-  exact_mod_cast card_le_card hsub
+    exact ⟨hc.1, fun hcY₀ ↦ hc.2 (hmem c hc.1 hcY₀)⟩
+  refine h.trans (add_le_add (le_of_eq (sum_congr rfl fun Y hY ↦ ?_))
+    (mul_le_mul_of_nonneg_left (by exact_mod_cast card_le_card hsub) (by norm_num)))
+  rw [inter_assoc, inter_eq_right.2 (mem_filter.1 hY).2, linSizeRel_inter_right_self]
+
+/-- **The linear sizes of the components of `Z₀` relative to `D`** (Core, the proofs of
+`lem:activity-sum`, "The linear size of `Z`", and of `lem:marked-activity`, "The linear size of
+`M`"): if `Y₀ = ⋃_{y ∈ 𝒟} A y ∪ D ⊆ Z₀`, the sets `A y` connected, the components `Z^c` of `Z₀`
+satisfy `∑_c d(Z^c; D) ≤ ∑_{y ∈ 𝒟} d(A y) + 3 #𝒟 + 3 m_D + 18 #(Z₀ \ Y₀)`, `m_D` the number of
+the components of `D`. -/
+theorem sum_linSizeRel_components_le {ι : Type*} (𝒟 : Finset ι) (A : ι → Finset g.Idx)
+    (hA : ∀ y ∈ 𝒟, IsConn (A y)) {Z₀ D : Finset g.Idx} (hAZ₀ : ∀ y ∈ 𝒟, A y ⊆ Z₀)
+    (hDZ₀ : D ⊆ Z₀) :
+    ∑ C ∈ components Z₀, g.linSizeRel C D ≤ ∑ y ∈ 𝒟, g.linSize (A y) + 3 * #𝒟 +
+      3 * #(components D) + 18 * #(Z₀ \ (𝒟.biUnion A ∪ D)) := by
+  classical
+  set Y₀ := 𝒟.biUnion A ∪ D
+  have hY₀Z₀ : Y₀ ⊆ Z₀ := union_subset (biUnion_subset.2 hAZ₀) hDZ₀
+  have hcompY : ∀ Y ∈ components Y₀, IsConn Y ∧ Y ⊆ Z₀ := fun Y hY ↦
+    ⟨isConn_of_mem_components hY, (subset_of_mem_components hY).trans hY₀Z₀⟩
+  have hAY : ∀ y ∈ 𝒟, A y ⊆ Y₀ := fun y hy ↦ (subset_biUnion_of_mem A hy).trans subset_union_left
+  have hEY : ∀ E ∈ components D, E ⊆ Y₀ := fun E hE ↦
+    (subset_of_mem_components hE).trans subset_union_right
+  have hcard𝒟 := sum_components_sum_filter_subset Y₀ 𝒟 A hA hAY fun _ ↦ (1 : ℝ)
+  have hcardD := sum_components_sum_filter_subset Y₀ (components D) id
+    (fun E hE ↦ isConn_of_mem_components hE) hEY fun _ ↦ (1 : ℝ)
+  simp only [sum_const, nsmul_eq_mul, mul_one, id] at hcard𝒟 hcardD
+  calc ∑ C ∈ components Z₀, g.linSizeRel C D
+      ≤ ∑ C ∈ components Z₀,
+          (∑ Y ∈ components Y₀ with Y ⊆ C, g.linSizeRel Y D + 18 * #(C \ Y₀)) :=
+        sum_le_sum fun C hC ↦ linSizeRel_le_sum_components_filter_subset hY₀Z₀ subset_union_right hC
+    _ = ∑ Y ∈ components Y₀, g.linSizeRel Y D + 18 * #(Z₀ \ Y₀) := by
+        rw [sum_add_distrib, ← mul_sum, ← Nat.cast_sum, sum_card_sdiff_components,
+          sum_components_sum_filter_subset Z₀ (components Y₀) (fun Y ↦ Y)
+            (fun Y hY ↦ (hcompY Y hY).1) (fun Y hY ↦ (hcompY Y hY).2)]
+    _ ≤ ∑ Y ∈ components Y₀, (∑ y ∈ 𝒟 with A y ⊆ Y, g.linSize (A y) +
+          3 * ((#{y ∈ 𝒟 | A y ⊆ Y} : ℝ) + #{E ∈ components D | E ⊆ Y})) + 18 * #(Z₀ \ Y₀) :=
+        add_le_add (sum_le_sum fun Y hY ↦ linSizeRel_le_sum_filter_subset 𝒟 A hA D hY) le_rfl
+    _ = ∑ y ∈ 𝒟, g.linSize (A y) + 3 * #𝒟 + 3 * #(components D) + 18 * #(Z₀ \ Y₀) := by
+        rw [sum_add_distrib, ← mul_sum, sum_add_distrib, hcard𝒟, hcardD,
+          sum_components_sum_filter_subset Y₀ 𝒟 A hA hAY fun y ↦ g.linSize (A y)]
+        ring
 
 /-- **The linear sizes of the components of `Z₀`** (Core, the proof of `lem:activity-sum`, "The
 linear size of `Z`"): if `Y₀ = ⋃_{y ∈ 𝒟} A y ⊆ Z₀` is a union of connected sets, the components
@@ -170,68 +210,36 @@ theorem sum_linSize_components_le {ι : Type*} (𝒟 : Finset ι) (A : ι → Fi
     (hA : ∀ y ∈ 𝒟, IsConn (A y)) {Z₀ : Finset g.Idx} (hAZ₀ : ∀ y ∈ 𝒟, A y ⊆ Z₀) :
     ∑ C ∈ components Z₀, g.linSize C ≤
       ∑ y ∈ 𝒟, g.linSize (A y) + 3 * #𝒟 + 18 * #(Z₀ \ 𝒟.biUnion A) := by
-  classical
-  set Y₀ := 𝒟.biUnion A
-  have hY₀Z₀ : Y₀ ⊆ Z₀ := biUnion_subset.2 hAZ₀
-  have hcompY : ∀ Y ∈ components Y₀, IsConn Y ∧ Y ⊆ Z₀ := fun Y hY ↦
-    ⟨isConn_of_mem_components hY, (subset_of_mem_components hY).trans hY₀Z₀⟩
-  -- the cubes outside `Y₀`, by components
-  have hout : ∑ C ∈ components Z₀, (#(C \ Y₀) : ℝ) = #(Z₀ \ Y₀) := by
-    have := sum_components_sum_filter_subset Z₀ (Z₀ \ Y₀) (fun c ↦ {c})
-      (fun c _ ↦ isConn_singleton c) (fun c hc ↦ singleton_subset_iff.2 (mem_sdiff.1 hc).1)
-      fun _ ↦ (1 : ℝ)
-    simp only [sum_const, nsmul_eq_mul, mul_one, singleton_subset_iff] at this
-    rw [← this]
-    refine sum_congr rfl fun C hC ↦ ?_
-    congr 2
-    ext c
-    simp only [mem_sdiff, mem_filter]
-    exact ⟨fun h ↦ ⟨⟨subset_of_mem_components hC h.1, h.2⟩, h.1⟩,
-      fun h ↦ ⟨h.2, h.1.2⟩⟩
-  calc ∑ C ∈ components Z₀, g.linSize C
-      ≤ ∑ C ∈ components Z₀,
-          (∑ Y ∈ components Y₀ with Y ⊆ C, g.linSize Y + 18 * #(C \ Y₀)) :=
-        sum_le_sum fun C hC ↦ linSize_le_sum_components_filter_subset hY₀Z₀ hC
-    _ = ∑ Y ∈ components Y₀, g.linSize Y + 18 * #(Z₀ \ Y₀) := by
-        have := sum_components_sum_filter_subset Z₀ (components Y₀) (fun Y ↦ Y)
-          (fun Y hY ↦ (hcompY Y hY).1) (fun Y hY ↦ (hcompY Y hY).2) fun Y ↦ g.linSize Y
-        beta_reduce at this
-        rw [sum_add_distrib, ← mul_sum, hout, this]
-    _ ≤ ∑ Y ∈ components Y₀,
-          (∑ y ∈ 𝒟 with A y ⊆ Y, g.linSize (A y) + 3 * #{y ∈ 𝒟 | A y ⊆ Y}) +
-          18 * #(Z₀ \ Y₀) :=
-        add_le_add (sum_le_sum fun Y hY ↦ linSize_le_sum_filter_subset 𝒟 A hA hY) le_rfl
-    _ = ∑ y ∈ 𝒟, g.linSize (A y) + 3 * #𝒟 + 18 * #(Z₀ \ Y₀) := by
-        have hAY : ∀ y ∈ 𝒟, A y ⊆ Y₀ := fun y hy ↦ subset_biUnion_of_mem A hy
-        have hcard := sum_components_sum_filter_subset Y₀ 𝒟 A hA hAY fun _ ↦ (1 : ℝ)
-        simp only [sum_const, nsmul_eq_mul, mul_one] at hcard
-        rw [sum_add_distrib, ← mul_sum, hcard,
-          sum_components_sum_filter_subset Y₀ 𝒟 A hA hAY fun y ↦ g.linSize (A y)]
+  have h := sum_linSizeRel_components_le 𝒟 A hA hAZ₀ (empty_subset Z₀)
+  rw [components_empty, card_empty, Nat.cast_zero, mul_zero, add_zero, union_empty] at h
+  exact h
 
-/-- `(1 + 324 l / L) / L ≤ 1/2` and `162 l / L ≤ 10` for `l = 3` and `L ≥ 49`: the linear size of
-`Z'_3` (Core, the proof of `lem:activity-sum`). -/
-theorem linSize_cover_enlargeIter_three_le (h : g.side ∣ G.side) (hL : 49 ≤ G.side / g.side)
-    {Z : Finset g.Idx} (hZ : IsConn Z) :
-    G.linSize (cover g G (enlargeIter 3 Z)) ≤ g.linSize Z / 2 + 10 := by
-  have h3 := linSize_cover_enlargeIter_le h (l := 3) (by omega) hZ
-  set L : ℝ := ((G.side / g.side : ℕ) : ℝ)
-  have hL' : (49 : ℝ) ≤ L := by simp only [L]; exact_mod_cast hL
-  have hL0 : 0 < L := by linarith
-  have hd := linSize_nonneg (g := g) Z
-  have hc : 1 + 324 * ((3 : ℕ) : ℝ) / L ≤ L / 2 := by
-    rw [← sub_nonneg]
-    have : L / 2 - (1 + 324 * ((3 : ℕ) : ℝ) / L) = (L * L - 2 * L - 1944) / (2 * L) := by
-      field_simp
-      push_cast
-      ring
-    rw [this]
-    exact div_nonneg (by nlinarith) (by positivity)
-  have h1 : (1 + 324 * ((3 : ℕ) : ℝ) / L) * g.linSize Z ≤ L / 2 * g.linSize Z :=
-    mul_le_mul_of_nonneg_right hc hd
-  have h2 : L * G.linSize (cover g G (enlargeIter 3 Z)) ≤ L * (g.linSize Z / 2 + 10) := by
-    push_cast at h3 h1 ⊢
-    nlinarith
-  exact le_of_mul_le_mul_left h2 hL0
+/-- **The linear size of `M` relative to `D'` by the components of `Z₀`** (Core, the proofs of
+`lem:activity-sum` and `lem:marked-activity`: `lem:contracted-geometry`(iv) for the sets
+`(Z^c)'_3`): for nested grids, a union `M` of cubes of the coarser grid `G` (a polymer, or a marked
+polymer, of `π_{n+1}`), a union `Z₀` of cubes of `g` (`π_n`) with `Z'₀ ⊆ M`, and `D ⊆ Z₀`,
+`d(M; D') ≤ ∑_c d((Z^c)'_3; (D ∩ Z^c)'_3) + 3 #(M \ Z'₀) + 3 (m_Z - m_M)` over the components
+`Z^c` of `Z₀`, `m_Z` and `m_M` the numbers of the components of `Z₀` and `M`. -/
+theorem linSizeRel_activityCentre_le_sum_components (h : g.side ∣ G.side) {M : Finset G.Idx}
+    {Z₀ D : Finset g.Idx} (hZ₀M : activityCentre g G Z₀ ⊆ M) (hDZ₀ : D ⊆ Z₀) :
+    G.linSizeRel M (activityCentre g G D) ≤
+      ∑ C ∈ components Z₀, G.linSizeRel (activityCentre g G C) (activityCentre g G (D ∩ C)) +
+        3 * #(M \ activityCentre g G Z₀) + 3 * ((#(components Z₀) : ℝ) - #(components M)) := by
+  classical
+  have hZ : activityCentre g G Z₀ = (components Z₀).biUnion (activityCentre g G) := by
+    conv_lhs => rw [← biUnion_components Z₀]
+    exact activityCentre_biUnion g G _ id
+  have hD : activityCentre g G D =
+      (components Z₀).biUnion fun C ↦ activityCentre g G (D ∩ C) := by
+    have hD : D = D ∩ (components Z₀).biUnion id := by
+      rw [biUnion_components, inter_eq_left.2 hDZ₀]
+    conv_lhs => rw [hD, inter_biUnion]
+    exact activityCentre_biUnion g G _ _
+  rw [hD, hZ]
+  exact linSizeRel_le_sum_linSizeRel_sub_card_components _ M _
+    (fun C hC ↦ (isConn_of_mem_components hC).cover_enlargeIter h 3)
+    (fun C hC ↦ (activityCentre_mono (subset_of_mem_components hC)).trans hZ₀M) _
+    fun _ _ ↦ activityCentre_mono inter_subset_right
 
 /-- **The linear size of a polymer around `Z'₀`** (Core, the proof of `lem:activity-sum`, "The
 linear size of `Z`", before the counts): for nested grids of the ratio `L ≥ 49`, a connected union
@@ -249,32 +257,18 @@ theorem linSize_le_sum_linSize_add_of_activityCentre_subset (h : g.side ∣ G.si
     G.linSize Z ≤ 1 / 2 * ∑ y ∈ 𝒟, g.linSize (A y) + 3 / 2 * #𝒟 + 9 * #(Z₀ \ 𝒟.biUnion A) +
       10 * #(components Z₀) + 3 * ((#(components Z₀) : ℝ) - 1) +
       3 * #(Z \ activityCentre g G Z₀) := by
-  classical
-  set 𝒞 := components Z₀
-  set Zc : Finset g.Idx → Finset G.Idx := fun C ↦ cover g G (enlargeIter 3 C)
-  -- `Z'₀` is the union of the sets `(Z^c)'_3`
-  have hcentre : activityCentre g G Z₀ = 𝒞.biUnion Zc := by
-    conv_lhs => rw [← biUnion_components Z₀]
-    exact activityCentre_biUnion g G 𝒞 id
-  have hZcZ : ∀ C ∈ 𝒞, Zc C ⊆ Z := fun C hC ↦
-    (cover_mono (enlargeIter_mono (subset_of_mem_components hC) 3)).trans hZ₀Z
   -- `lem:contracted-geometry`(iv) for `Z` and the sets `(Z^c)'_3`
-  have h4 := linSizeRel_le_sum_linSizeRel_of_subset 𝒞 hZ Zc
-    (fun C hC ↦ (isConn_of_mem_components hC).cover_enlargeIter h 3) hZcZ
-    (fun _ ↦ ∅) fun _ _ ↦ empty_subset _
-  have hbU : (𝒞.biUnion fun _ ↦ (∅ : Finset G.Idx)) = ∅ :=
-    eq_empty_of_forall_notMem fun _ hQ ↦ by simp at hQ
-  rw [hbU, ← hcentre] at h4
-  change G.linSize Z ≤ ∑ C ∈ 𝒞, G.linSize (Zc C) + _ + _ at h4
+  have h4 := linSizeRel_activityCentre_le_sum_components h hZ₀Z (empty_subset Z₀)
+  simp only [empty_inter, activityCentre_empty, card_components_of_isConn hZ, Nat.cast_one]
+    at h4
+  change G.linSize Z ≤ ∑ C ∈ components Z₀, G.linSize (activityCentre g G C) + _ + _ at h4
   -- `lem:contracted-geometry`(iii) for `l = 3`
-  have h3 : ∑ C ∈ 𝒞, G.linSize (Zc C) ≤ 1 / 2 * ∑ C ∈ 𝒞, g.linSize C + 10 * #𝒞 := by
-    calc ∑ C ∈ 𝒞, G.linSize (Zc C) ≤ ∑ C ∈ 𝒞, (1 / 2 * g.linSize C + 10) :=
-          sum_le_sum fun C hC ↦ by
-            have := linSize_cover_enlargeIter_three_le h hL (isConn_of_mem_components hC)
-            linarith
-      _ = 1 / 2 * ∑ C ∈ 𝒞, g.linSize C + 10 * #𝒞 := by
-          rw [sum_add_distrib, sum_const, nsmul_eq_mul, mul_sum]
-          ring
+  have h3 : ∑ C ∈ components Z₀, G.linSize (activityCentre g G C) ≤
+      1 / 2 * ∑ C ∈ components Z₀, g.linSize C + 10 * #(components Z₀) := by
+    rw [mul_sum, mul_comm, ← nsmul_eq_mul, ← sum_const, ← sum_add_distrib]
+    exact sum_le_sum fun C hC ↦ by
+      have := linSize_activityCentre_le h hL (isConn_of_mem_components hC)
+      linarith
   have hcomp := sum_linSize_components_le 𝒟 A hA hAZ₀
   linarith
 
@@ -393,27 +387,35 @@ theorem card_components_pairUnion_le (𝒟 : Finset ι) (P : Finset T) :
   · rw [mul_comm, ← smul_eq_mul, ← sum_const]
     exact sum_le_sum fun b _ ↦ (card_components_le_card _).trans (hK.card_endCubes_le b)
 
-/-- **The cubes of `Z₀(𝐃, P)` on a grid**, without marked factors (Core, the proof of
-`lem:activity-sum`, "The sum"): `#(Z₀) ≤ Σ_{Y ∈ 𝐃} #(Y) + #(Z₀ \ Y₀) ≤ 2⁹ Σ_{Y ∈ 𝐃}(1 + d_n(Y)) +
-2 #P`, by `lem:cube-count` and `eq:activity-sum-counts` (the Core: `32 #P`). -/
-theorem card_pairUnion_le [IsEmpty 𝔊] (𝒟 : Finset ι) (B : Finset T) :
-    (#(K.pairUnion 𝒟 B) : ℝ) ≤ 2 ^ 9 * ∑ y ∈ 𝒟, (1 + K.size y) + 2 * #B := by
+/-- **The cubes of `Z₀(𝐃, P)` on a grid** (Core, the proofs of `lem:activity-sum` and
+`lem:marked-activity`, "The sum"): `#(Z₀) ≤ Σ_{Y ∈ 𝐃} #(Y) + #(D^#) + #(Z₀ \ Y₀) ≤
+2⁹ Σ_{Y ∈ 𝐃}(1 + d_n(Y)) + #(D^#) + 2 #P`, by `lem:cube-count` and `eq:activity-sum-counts` (the
+Core: `32 #P`). -/
+theorem card_pairUnion_le_add_card_markedUnion (𝒟 : Finset ι) (B : Finset T) :
+    (#(K.pairUnion 𝒟 B) : ℝ) ≤
+      2 ^ 9 * ∑ y ∈ 𝒟, (1 + K.size y) + #(K.markedUnion univ) + 2 * #B := by
   classical
-  have hbase : K.baseUnion 𝒟 = 𝒟.biUnion K.domainCubes := by
-    simp [baseUnion, univ_eq_empty]
   have h₁ : (#(K.pairUnion 𝒟 B) : ℝ) ≤
       #(K.pairUnion 𝒟 B \ K.baseUnion 𝒟) + #(K.baseUnion 𝒟) := by
     exact_mod_cast card_le_card_sdiff_add_card
   have h₂ : (#(K.pairUnion 𝒟 B \ K.baseUnion 𝒟) : ℝ) ≤ 2 * #B := by
     exact_mod_cast hK.card_pairUnion_sdiff_baseUnion_le 𝒟 B
-  have h₃ : (#(K.baseUnion 𝒟) : ℝ) ≤ ∑ y ∈ 𝒟, (#(K.domainCubes y) : ℝ) := by
-    rw [hbase]
-    exact_mod_cast card_biUnion_le
+  have h₃ : (#(K.baseUnion 𝒟) : ℝ) ≤
+      ∑ y ∈ 𝒟, (#(K.domainCubes y) : ℝ) + #(K.markedUnion univ) := by
+    have : #(K.baseUnion 𝒟) ≤ ∑ y ∈ 𝒟, #(K.domainCubes y) + #(K.markedUnion univ) :=
+      (card_union_le (𝒟.biUnion K.domainCubes) _).trans (Nat.add_le_add_right card_biUnion_le _)
+    exact_mod_cast this
   have h₄ : ∑ y ∈ 𝒟, (#(K.domainCubes y) : ℝ) ≤ 2 ^ 9 * ∑ y ∈ 𝒟, (1 + K.size y) := by
     rw [mul_sum]
     exact sum_le_sum fun y _ ↦ (CubeGrid.card_le_two_pow_nine_mul g (hK.isConn_domainCubes y)).trans
       (by gcongr; exact hK.linSize_domainCubes_le y)
   linarith
+
+/-- **The cubes of `Z₀(𝐃, P)` on a grid**, without marked factors (Core, the proof of
+`lem:activity-sum`, "The sum"): `#(Z₀) ≤ 2⁹ Σ_{Y ∈ 𝐃}(1 + d_n(Y)) + 2 #P` (the Core: `32 #P`). -/
+theorem card_pairUnion_le [IsEmpty 𝔊] (𝒟 : Finset ι) (B : Finset T) :
+    (#(K.pairUnion 𝒟 B) : ℝ) ≤ 2 ^ 9 * ∑ y ∈ 𝒟, (1 + K.size y) + 2 * #B := by
+  simpa using hK.card_pairUnion_le_add_card_markedUnion 𝒟 B
 
 /-- **`eq:activity-sum-geometry`** (Core, the proof of `lem:activity-sum`): for data without
 marked factors on a grid `g` (the Core's `π_n`), nested in a grid `G` (`π_{n+1}`) of the ratio

@@ -480,6 +480,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
+import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
