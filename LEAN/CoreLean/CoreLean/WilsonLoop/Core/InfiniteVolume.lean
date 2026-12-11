@@ -30,11 +30,10 @@ normalised by the number `N^d` of momenta,
   case `S = ℤp + 2π ℤ^ι` (`S-lem:infinite-volume`, the limit).
 * `CoreLean.WilsonLoop.continuousOn_infiniteVolumeIntegral`: the limit is continuous in
   `p ≢ 0` (`S-lem:infinite-volume`, the continuity).
-* `CoreLean.WilsonLoop.eqOn_of_eqOn_iUnion_cubicLattice`: an identity between continuous
+* `CoreLean.WilsonLoop.eqOn_of_eqOn_iUnion_torusMomenta`: an identity between continuous
   functions of `p ≢ 0` which holds at the momenta of all the tori holds for every `p ≢ 0`
-  (`S-lem:infinite-volume`, the consequence);
-  `CoreLean.WilsonLoop.neBot_atTop_inf_principal_mem_cubicLattice`: at those momenta the filter
-  of the limit is not trivial.
+  (`S-lem:infinite-volume`, the consequence).  At those momenta the filter `torusSides {p}` of
+  the limit is not trivial (`CoreLean.WilsonLoop.torusSides_singleton_neBot`).
 
 ## Implementation notes
 
@@ -105,35 +104,23 @@ theorem momentumDist_add_zsmul_pos_of_notMem_momentumMultiples [Fintype ι]
 
 /-- For a momentum `p` of the torus of side `N`, the multiples of `p` modulo `2π` are momenta of
 the torus. -/
-theorem momentumMultiples_le_cubicLattice {N : ℕ} [NeZero N] {p : EuclideanSpace ℝ ι}
-    (hp : p ∈ cubicLattice ι (π / N)) : momentumMultiples p ≤ cubicLattice ι (π / N) :=
+theorem momentumMultiples_le_torusMomenta {N : ℕ} [NeZero N] {p : EuclideanSpace ℝ ι}
+    (hp : p ∈ torusMomenta ι N) : momentumMultiples p ≤ torusMomenta ι N :=
   sup_le (AddSubgroup.zmultiples_le.2 hp) (cubicLattice_le_cubicLattice_div_natCast N)
 
 /-- For a momentum `p` of a torus, `ℤp + 2π ℤ^ι` is closed, as a subset of the discrete lattice
 `(2π/N) ℤ^ι`. -/
 theorem isClosed_momentumMultiples [Finite ι] {N : ℕ} [NeZero N] {p : EuclideanSpace ℝ ι}
-    (hp : p ∈ cubicLattice ι (π / N)) :
+    (hp : p ∈ torusMomenta ι N) :
     IsClosed (momentumMultiples p : Set (EuclideanSpace ℝ ι)) :=
-  isClosed_of_subset_discrete_closed (momentumMultiples_le_cubicLattice hp)
+  isClosed_of_subset_discrete_closed (momentumMultiples_le_torusMomenta hp)
     (isDiscrete_iff_discreteTopology.2 discreteTopology_cubicLattice) isClosed_cubicLattice
 
 /-- For a momentum `p` of a torus, `ℤp + 2π ℤ^ι` is countable. -/
 theorem countable_momentumMultiples [Finite ι] {N : ℕ} [NeZero N] {p : EuclideanSpace ℝ ι}
-    (hp : p ∈ cubicLattice ι (π / N)) :
+    (hp : p ∈ torusMomenta ι N) :
     (momentumMultiples p : Set (EuclideanSpace ℝ ι)).Countable :=
-  (countable_coe_iff.1 countable_cubicLattice).mono (momentumMultiples_le_cubicLattice hp)
-
-/-- **The filter of `S-lem:infinite-volume` is not trivial** at a momentum `p` of some torus: a
-momentum of the torus of side `N₀` is one of the tori of the sides `m N₀`. -/
-theorem neBot_atTop_inf_principal_mem_cubicLattice {p : EuclideanSpace ℝ ι}
-    (hp : p ∈ ⋃ N : ℕ+, (cubicLattice ι (π / N) : Set (EuclideanSpace ℝ ι))) :
-    (atTop ⊓ 𝓟 {N : ℕ+ | p ∈ cubicLattice ι (π / N)}).NeBot := by
-  obtain ⟨N₀, hN₀⟩ := mem_iUnion.1 hp
-  refine frequently_mem_iff_neBot.1 (frequently_atTop.2 fun m ↦ ⟨N₀ * m, ?_, ?_⟩)
-  · exact le_mul_of_one_le_left' one_le
-  · have h := cubicLattice_le_cubicLattice_div_natCast (ι := ι) (a := π / N₀) (m : ℕ) hN₀
-    rw [div_div] at h
-    simpa using h
+  (countable_coe_iff.1 countable_cubicLattice).mono (momentumMultiples_le_torusMomenta hp)
 
 /-! ### The hypotheses on the integrand -/
 
@@ -253,13 +240,13 @@ form used in `prop:top-level` (e) and Step 2 of `prop:one-loop-window`): for an 
 with singularities of degree at most `s < #ι` (`IsInfiniteVolumeIntegrand`), a momentum `p ≢ 0`
 and a closed countable set `S ⊇ ℤp + 2π ℤ^ι`, the mean `N^{-#ι} Σ_{p' ∉ S} 𝓜(p', p)` over the
 momenta of the torus of side `N` tends to `∫_{[-π, π]^ι} 𝓜(p', p) dp' / (2π)^#ι` as `N → ∞`
-through the `N` with `p ∈ (2π/N) ℤ^ι`. -/
+through the `N` with `p ∈ (2π/N) ℤ^ι` (`torusSides {p}`). -/
 theorem IsInfiniteVolumeIntegrand.tendsto_torusMean [DecidableEq ι] [CompleteSpace E]
     (hM : IsInfiniteVolumeIntegrand K s M) (hs₀ : 0 ≤ s) (hs : s < Fintype.card ι)
     {p : EuclideanSpace ℝ ι} (hp : 0 < momentumDist p) {S : Set (EuclideanSpace ℝ ι)}
     (hS : IsClosed S) (hSc : S.Countable) (hpS : (momentumMultiples p : Set _) ⊆ S) :
     Tendsto (fun N : ℕ+ ↦ torusMean S (M · p) N)
-      (atTop ⊓ 𝓟 {N : ℕ+ | p ∈ cubicLattice ι (π / N)}) (𝓝 (infiniteVolumeIntegral M p)) := by
+      (torusSides {p}) (𝓝 (infiniteVolumeIntegral M p)) := by
   have := nonempty_of_momentumDist_pos hp
   have hSK (q) (hq : q ∉ S) (k : ℤ) : 0 < momentumDist (q + k • p) :=
     momentumDist_add_zsmul_pos_of_notMem_momentumMultiples (fun h ↦ hq (hpS h)) k
@@ -267,20 +254,24 @@ theorem IsInfiniteVolumeIntegrand.tendsto_torusMean [DecidableEq ι] [CompleteSp
   exact (WilsonLoop.tendsto_torusMean (a := (· • p)) hs₀ hs hS hSc
     (fun q hq k _ ↦ hSK q hq k) (fun q hq ↦ hM.continuousAt_left hp fun k _ ↦ hSK q hq k)
     (fun q hq hqS ↦ hC p rfl q hq fun k _ ↦ hSK q hqS k)).mono_left
-      (inf_le_inf_left _ (principal_mono.2 fun N hN k _ ↦ zsmul_mem hN k))
+      (torusSides_le_of_subset_closure <| image_subset_iff.2 fun k _ ↦
+        zsmul_mem (AddSubgroup.subset_closure rfl) k)
 
 /-- **`S-lem:infinite-volume`, the limit** (Balaban supplement): for an integrand `𝓜` with
 singularities of degree at most `s < #ι` (`IsInfiniteVolumeIntegrand`) and a momentum `p ≢ 0`,
 `Π^N(p) = N^{-#ι} Σ_{p' ∉ ℤp} 𝓜(p', p) → ∫_{[-π, π]^ι} 𝓜(p', p) dp' / (2π)^#ι` as `N → ∞`
-through the `N` with `p ∈ (2π/N) ℤ^ι`.  (If there is no such `N`, the filter is `⊥` and the
-statement is empty; otherwise it is not, `neBot_atTop_inf_principal_mem_cubicLattice`.) -/
+through the `N` with `p ∈ (2π/N) ℤ^ι` (`torusSides {p}`).  (If there is no such `N`, the filter
+is `⊥` and the statement is empty; otherwise it is not, `torusSides_singleton_neBot`.) -/
 theorem tendsto_finiteVolumeSum [DecidableEq ι] [CompleteSpace E]
     (hM : IsInfiniteVolumeIntegrand K s M) (hs₀ : 0 ≤ s) (hs : s < Fintype.card ι)
     {p : EuclideanSpace ℝ ι} (hp : 0 < momentumDist p) :
     Tendsto (fun N : ℕ+ ↦ finiteVolumeSum M N p)
-      (atTop ⊓ 𝓟 {N : ℕ+ | p ∈ cubicLattice ι (π / N)}) (𝓝 (infiniteVolumeIntegral M p)) := by
-  obtain he | ⟨N₀, hN₀⟩ := {N : ℕ+ | p ∈ cubicLattice ι (π / N)}.eq_empty_or_nonempty
-  · simp [he]
+      (torusSides {p}) (𝓝 (infiniteVolumeIntegral M p)) := by
+  rcases (torusSides {p}).eq_or_neBot with h | h
+  · rw [h]
+    exact tendsto_bot
+  obtain ⟨N₀, hN₀⟩ := torusSides_neBot_iff.1 h
+  rw [singleton_subset_iff] at hN₀
   exact hM.tendsto_torusMean hs₀ hs hp (isClosed_momentumMultiples hN₀)
     (countable_momentumMultiples hN₀) subset_rfl
 
@@ -476,10 +467,10 @@ end Continuity
 `p ≢ 0` (such as the limits `infiniteVolumeIntegral`, `continuousOn_infiniteVolumeIntegral`)
 which holds at the momenta `p ≢ 0` of all the tori, `p ∈ ⋃_N (2π/N) ℤ^ι`, holds for every
 `p ≢ 0`, these momenta being dense (`EuclideanSpace.dense_iUnion_cubicLattice_div`). -/
-theorem eqOn_of_eqOn_iUnion_cubicLattice {Y : Type*} [TopologicalSpace Y] [T2Space Y]
+theorem eqOn_of_eqOn_iUnion_torusMomenta {Y : Type*} [TopologicalSpace Y] [T2Space Y]
     {f g : EuclideanSpace ℝ ι → Y} (hf : ContinuousOn f {p | 0 < momentumDist p})
     (hg : ContinuousOn g {p | 0 < momentumDist p})
-    (h : EqOn f g ({p | 0 < momentumDist p} ∩ ⋃ N : ℕ+, (cubicLattice ι (π / N) : Set _))) :
+    (h : EqOn f g ({p | 0 < momentumDist p} ∩ ⋃ N : ℕ+, (torusMomenta ι N : Set _))) :
     EqOn f g {p | 0 < momentumDist p} :=
   h.of_subset_closure hf hg inter_subset_left
     ((dense_iUnion_cubicLattice_div Real.pi_pos).open_subset_closure_inter
