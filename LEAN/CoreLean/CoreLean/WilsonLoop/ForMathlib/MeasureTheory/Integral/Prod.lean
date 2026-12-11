@@ -13,6 +13,9 @@ import Mathlib.MeasureTheory.Integral.Prod
   the sections `Prod.mk x ⁻¹' s` of `s`.  Mathlib's `setIntegral_prod` is the case of a rectangle
   `s ×ˢ t`.  So a finite sum may be taken out of an iterated integral over the sections of `s`
   once each summand is integrable on `s`.
+* **Tonelli for an integrable function on a measurable set.**  For a real function `k` integrable
+  on a measurable set `s` and nonnegative there, the iterated lower integral of `ofReal ∘ k` on `s`
+  is `ofReal` of the iterated integral of `k` over the sections of `s`.
 
 ## Main statements
 
@@ -20,9 +23,12 @@ import Mathlib.MeasureTheory.Integral.Prod
 * `MeasureTheory.setIntegral_prod_eq_integral_setIntegral`: Fubini on a measurable set `s`.
 * `MeasureTheory.integral_setIntegral_finsetSum`: a finite sum out of the iterated integral over
   the sections of `s`.
+* `MeasureTheory.lintegral_lintegral_indicator_ofReal`: Tonelli for a function integrable on `s`.
 -/
 
 open MeasureTheory
+
+open scoped ENNReal
 
 namespace MeasureTheory.AEStronglyMeasurable
 
@@ -65,5 +71,22 @@ theorem integral_setIntegral_finsetSum {ι : Type*} (S : Finset ι) (hs : Measur
   rw [← setIntegral_prod_eq_integral_setIntegral hs (integrable_finsetSum S hf),
     integral_finsetSum S hf]
   exact Finset.sum_congr rfl fun i hi ↦ setIntegral_prod_eq_integral_setIntegral hs (hf i hi)
+
+/-- **The iterated lower integral of a nonnegative function integrable on a measurable set of a
+product** is `ofReal` of its iterated integral over the sections of the set: for `k` integrable on
+a measurable set `s` for `μ.prod ν` and nonnegative on `s`,
+
+`∫⁻ x, ∫⁻ y, 𝟏_s ofReal (k (x, y)) dν dμ = ofReal (∫ x, ∫ y in Prod.mk x ⁻¹' s, k (x, y) dν dμ)`.
+
+Tonelli's theorem (`lintegral_prod`), `ofReal_integral_eq_lintegral_ofReal` and Fubini's theorem
+on `s` (`setIntegral_prod_eq_integral_setIntegral`). -/
+theorem lintegral_lintegral_indicator_ofReal (hs : MeasurableSet s) {k : α × β → ℝ}
+    (hk : IntegrableOn k s (μ.prod ν)) (h0 : ∀ z ∈ s, 0 ≤ k z) :
+    ∫⁻ x, ∫⁻ y, s.indicator (fun z ↦ ENNReal.ofReal (k z)) (x, y) ∂ν ∂μ =
+      ENNReal.ofReal (∫ x, ∫ y in Prod.mk x ⁻¹' s, k (x, y) ∂ν ∂μ) := by
+  rw [← lintegral_prod _ ((aemeasurable_indicator_iff hs).2 hk.aemeasurable.ennreal_ofReal),
+    lintegral_indicator hs,
+    ← ofReal_integral_eq_lintegral_ofReal hk (ae_restrict_of_forall_mem hs h0),
+    setIntegral_prod_eq_integral_setIntegral hs hk]
 
 end MeasureTheory

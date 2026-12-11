@@ -468,6 +468,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.PiDependsOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod

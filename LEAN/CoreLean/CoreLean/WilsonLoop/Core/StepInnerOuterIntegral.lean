@@ -48,11 +48,21 @@ Two conditions on the inner variable are dropped on the way (ledger #804):
   `A^in + A'^out` is the outer factor times `χ^{(n)}(Λ) f`.
 * `BoundaryChangeConstants.Holds.integrableOn_regionChangeIntegrand`: the integrand is integrable on
   `𝒜'` (from `prop:boundary-change`(ii) and the change of variables).
-* `HistoryTests.BoundaryChangeStep.setIntegral_preDomain_eq_setIntegral_outerPreDomain`: Fubini's
-  theorem on `𝒜'_out × 𝒜`.
+* `HistoryTests.BoundaryChangeStep.setIntegral_preDomain_eq_setIntegral_outerPreDomain`,
+  `BoundaryChangeStep.integrableOn_setIntegral_boundaryDomain`: Fubini's theorem on `𝒜'_out × 𝒜`.
+* `HistoryTests.BoundaryChangeStep.regionOuterFactor_nonneg`,
+  `BoundaryChangeStep.regionChangeIntegral_nonneg`,
+  `BoundaryChangeStep.norm_regionInnerIntegral_le`,
+  `BoundaryChangeStep.regionInnerIntegral_nonneg`: the outer factor and the term of a region at a
+  nonnegative function are nonnegative, and the integral over the inner variable is monotone in the
+  norm.
+* `HistoryTests.BoundaryChangeStep.Hyp.setIntegral_regionChangeIntegrand_innerOuterFluct`: the
+  integral over the inner variable of the integrand is the outer factor times
+  `regionInnerIntegral`.
 * `BoundaryChangeConstants.Holds.regionChangeIntegral_eq_setIntegral_outerPreDomain`: **the term
   of a region as an integral over the outer variable of an integral over the inner variable**, for
-  a union `Λ` in the start of the cascade and any set `R`;
+  a union `Λ` in the start of the cascade and any set `R`, whose integrand is integrable on `𝒜'_out`
+  (`Holds.integrableOn_regionOuterFactor_smul_regionInnerIntegral`);
   `Holds.regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain`: the same for every union `Λ`,
   at the set `𝖱` of the step (the Core's form).
 
@@ -250,6 +260,36 @@ def regionInnerIntegral (t : ℝ≥0∞) (f : (S.unitBonds → LieSpace S.P.hG) 
       (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) •
     f (S.σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))
 
+/-- The factor of the term of a region which reads only the outer variable is nonnegative: a
+Jacobian in absolute value, a weight in `[0, 1]` and an indicator. -/
+theorem regionOuterFactor_nonneg (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx) (r : ℝ)
+    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) : 0 ≤ S.regionOuterFactor Λ t t' X R r Aout :=
+  mul_nonneg (mul_nonneg (abs_nonneg _) (S.regionChangeWeight_mem_Icc ..).1)
+    (Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _)
+
+/-- The term of a region at a nonnegative real function is nonnegative: the Jacobian is taken in
+absolute value and the weight `regionChangeWeight` lies in `[0, 1]`. -/
+theorem regionChangeIntegral_nonneg (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
+    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) {F : (S.unitBonds → LieSpace S.P.hG) → ℝ}
+    (hF : ∀ A, 0 ≤ F A) : 0 ≤ S.regionChangeIntegral t t' X R Λ F :=
+  integral_nonneg fun _ ↦ smul_nonneg (abs_nonneg _)
+    (smul_nonneg (S.regionChangeWeight_mem_Icc ..).1 (hF _))
+
+/-- **The norm of the integral over the inner variable is at most the integral of the norm of the
+function**, `χ^{(n)}(Λ)` taking its values in `[0, 1]`. -/
+theorem norm_regionInnerIntegral_le (t : ℝ≥0∞) (f : (S.unitBonds → LieSpace S.P.hG) → E)
+    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+    ‖S.regionInnerIntegral Λ t f Aout‖ ≤ S.regionInnerIntegral Λ t (fun A ↦ ‖f A‖) Aout := by
+  refine (norm_integral_le_integral_norm _).trans_eq (integral_congr_ae (ae_of_all _ fun Ain ↦ ?_))
+  dsimp only
+  rw [norm_smul, Real.norm_of_nonneg (fluctPassProduct_mem_Icc ..).1, smul_eq_mul]
+
+/-- The integral over the inner variable of a nonnegative function is nonnegative. -/
+theorem regionInnerIntegral_nonneg (t : ℝ≥0∞) {f : (S.unitBonds → LieSpace S.P.hG) → ℝ}
+    (hf : ∀ A, 0 ≤ f A) (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+    0 ≤ S.regionInnerIntegral Λ t f Aout :=
+  integral_nonneg fun _ ↦ smul_nonneg (fluctPassProduct_mem_Icc ..).1 (hf _)
+
 include hΛ in
 /-- **The integrand at `A' = A^in + A'^out` is the outer factor times `χ^{(n)}(Λ) f`** (Core,
 `def:step-operation` and the remark after it, the proof of `lem:step-term`), for a union `Λ` in
@@ -319,7 +359,65 @@ theorem setIntegral_preDomain_eq_setIntegral_outerPreDomain
   · rw [← Measure.volume_eq_prod, ← S.innerOuterEquiv_preimage_preDomain hΛ]
     exact (he.integrableOn_comp_preimage hemb).2 hφ
 
+include hΛ in
+/-- **The integral over the inner variable of a function integrable on `𝒜'` is integrable on
+`𝒜'_out`** (Fubini's theorem on the rectangle `𝒜' = 𝒜'_out × 𝒜`), for a union `Λ` in the start of
+the cascade: the integrability half of `setIntegral_preDomain_eq_setIntegral_outerPreDomain`. -/
+theorem integrableOn_setIntegral_boundaryDomain {φ : (S.unitBonds → LieSpace S.P.hG) → E}
+    (hφ : IntegrableOn φ S.preDomain) :
+    IntegrableOn (fun Aout ↦ ∫ Ain in boundaryDomain S.g,
+      φ (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)) (S.outerPreDomain Λ) := by
+  have he := S.σ.measurePreserving_innerOuterEquiv (hG := S.P.hG) (Λ := Λ)
+  have h := (he.integrableOn_comp_preimage
+    (S.σ.innerOuterEquiv S.P.hG Λ).toHomeomorph.measurableEmbedding).2 hφ
+  rw [S.innerOuterEquiv_preimage_preDomain hΛ, IntegrableOn, Measure.volume_eq_prod,
+    ← Measure.prod_restrict] at h
+  change Integrable _ _
+  simpa only [Function.comp_def, Label.StepChoice.innerOuterEquiv_apply] using h.integral_prod_left
+
 end HistoryTests.BoundaryChangeStep
+
+namespace HistoryTests.BoundaryChangeStep.Hyp
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
+  {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ}
+  {S : H.BoundaryChangeStep eM₁ R₂}
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- **The integral over the inner variable of the integrand of the term of a region is the outer
+factor times the integral over the inner variable** (Core, the proof of `lem:step-term`, "The
+change of variables"), at every outer variable, for a union `Λ` in the start of the cascade, a
+threshold `t ≤ ϑ_n ≤ (π/2) C₁₂ ε_n` of the tests, a set `X ⊇ Λ` and the function
+`F = 𝟏_{g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n} f`: the integrand is the outer factor times `χ^{(n)}(Λ) f`
+(`regionChangeIntegrand_innerOuterFluct`), and where `χ^{(n)}(Λ) ≠ 0` the inner variable lies in
+`𝒜` (`CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero`). -/
+theorem setIntegral_regionChangeIntegrand_innerOuterFluct (hS : S.Hyp B O)
+    {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R)
+    {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n)
+    (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n)) (t' : ℝ≥0∞)
+    {X : Finset (C.s (S.n + 1) S.hk).Idx}
+    (hX : refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ ⊆ X)
+    (R : Finset (C.s (S.n + 1) S.hk).Idx) (f : (S.unitBonds → LieSpace S.P.hG) → E)
+    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+    ∫ Ain in boundaryDomain S.g, S.regionChangeIntegrand t t' X R Λ
+        ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator f)
+        (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) =
+      S.regionOuterFactor Λ t t' X R (H.stepRadius O S.n) Aout •
+        S.regionInnerIntegral Λ t f Aout := by
+  have htr := ht.trans hϑ
+  simp only [S.regionChangeIntegrand_innerOuterFluct hΛ _ Aout htr t' hX R f]
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun Ain hAin ↦ ?_, integral_smul,
+    HistoryTests.BoundaryChangeStep.regionInnerIntegral]
+  have hχ : fluctPassProduct S.hk t
+      (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+      (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) = 0 := by
+    by_contra hχ
+    rw [S.fluct_innerOuterFluct] at hχ
+    exact hAin (hS.fluctDomain_subset_boundaryDomain
+      (CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero htr hχ))
+  rw [hχ, zero_smul, smul_zero]
+
+end HistoryTests.BoundaryChangeStep.Hyp
 
 namespace BoundaryChangeConstants.Holds
 
@@ -377,25 +475,36 @@ theorem regionChangeIntegral_eq_setIntegral_outerPreDomain {Λ : Finset (C.r (S.
     S.regionChangeIntegral t t' X R Λ ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator f) =
       ∫ Aout in S.outerPreDomain Λ, S.regionOuterFactor Λ t t' X R (H.stepRadius O S.n) Aout •
         S.regionInnerIntegral Λ t f Aout := by
-  have htr := ht.trans hϑ
   have hF : IntegrableOn ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator f)
       (boundaryDomain S.g) :=
     ((integrable_indicator_iff (measurableSet_fluctDomain _ _)).2 hf).integrableOn
   rw [HistoryTests.BoundaryChangeStep.regionChangeIntegral,
     S.setIntegral_preDomain_eq_setIntegral_outerPreDomain hΛ
       (h.integrableOn_regionChangeIntegrand hS t t' X R Λ hF)]
-  congr 1 with Aout
-  simp only [S.regionChangeIntegrand_innerOuterFluct hΛ _ Aout htr t' hX R f]
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun Ain hAin ↦ ?_, integral_smul,
-    HistoryTests.BoundaryChangeStep.regionInnerIntegral]
-  have hχ : fluctPassProduct S.hk t
-      (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-      (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) = 0 := by
-    by_contra hχ
-    rw [S.fluct_innerOuterFluct] at hχ
-    exact hAin (hS.fluctDomain_subset_boundaryDomain
-      (CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero htr hχ))
-  rw [hχ, zero_smul, smul_zero]
+  simp only [hS.setIntegral_regionChangeIntegrand_innerOuterFluct hΛ ht hϑ t' hX R f]
+
+/-- **The integrand over the outer variable of the term of a region is integrable on `𝒜'_out`**
+(Core, implicit in the proof of `lem:step-term`, which integrates over the outer variable last),
+under the hypotheses of `regionChangeIntegral_eq_setIntegral_outerPreDomain`: the integrand over
+`A'` is integrable on `𝒜'` (`integrableOn_regionChangeIntegrand`), its integral over the inner
+variable is integrable on `𝒜'_out` (`integrableOn_setIntegral_boundaryDomain`), and it is the
+outer factor times the integral over the inner variable
+(`Hyp.setIntegral_regionChangeIntegrand_innerOuterFluct`). -/
+theorem integrableOn_regionOuterFactor_smul_regionInnerIntegral
+    {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R)
+    {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n) (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n))
+    (t' : ℝ≥0∞) {X : Finset (C.s (S.n + 1) S.hk).Idx}
+    (hX : refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ ⊆ X)
+    (R : Finset (C.s (S.n + 1) S.hk).Idx) {f : (S.unitBonds → LieSpace S.P.hG) → E}
+    (hf : IntegrableOn f (fluctDomain S.P.hG S.g (H.stepRadius O S.n))) :
+    IntegrableOn (fun Aout ↦ S.regionOuterFactor Λ t t' X R (H.stepRadius O S.n) Aout •
+      S.regionInnerIntegral Λ t f Aout) (S.outerPreDomain Λ) := by
+  have hF : IntegrableOn ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator f)
+      (boundaryDomain S.g) :=
+    ((integrable_indicator_iff (measurableSet_fluctDomain _ _)).2 hf).integrableOn
+  simpa only [hS.setIntegral_regionChangeIntegrand_innerOuterFluct hΛ ht hϑ t' hX R f] using
+    S.integrableOn_setIntegral_boundaryDomain hΛ
+      (h.integrableOn_regionChangeIntegrand hS t t' X R Λ hF)
 
 /-- **The term of a region as an integral over the outer variable of an integral over the inner
 variable, for every union `Λ`** (Core, `def:step-operation`, `eq:step-operation`: "a union
