@@ -22,6 +22,10 @@ together with `lem:cube-count`, and counts the components of unions of cubes.
   many components as its pieces together; `Cubes.card_components_le_card`.
 * `Cubes.sum_components_sum_filter_subset`, `Cubes.sum_card_inter_components`,
   `Cubes.sum_card_sdiff_components`, `Cubes.sum_card_components`: sums and counts by components.
+* `Cubes.card_filter_components_inter_biUnion_le`: `s` connected parts of a union meet at most `s`
+  of its components; `Cubes.isConn_pair_add_unit`: a cube and its neighbour are connected.
+* `CoreLean.Contracted.Grid.d_le_d_of_subset`, `CubeGrid.linSizeRel_anti`: `d(X; D)` is antitone
+  in `D`.
 * `CubeGrid.linSizeRel_le_sum_linSize_add` (`lem:contracted-geometry`(i)),
   `CubeGrid.linSizeRel_le_sum_linSizeRel_of_separated` ((ii)),
   `CubeGrid.linSizeRel_le_sum_linSizeRel_of_subset` ((iv)), `CubeGrid.card_le_linSizeRel` ((v)):
@@ -29,6 +33,9 @@ together with `lem:cube-count`, and counts the components of unions of cubes.
 * `CubeGrid.linSizeRel_le_sum_linSizeRel_sub_card_components`,
   `CubeGrid.card_le_linSizeRel_of_forall_components`: (iv) and (v) for unions which need not be
   connected, component by component.
+* `CubeGrid.card_le_eightyOne_add_linSize`: (v) without `D`, `#(X) ≤ 81 + 324 d(X)`;
+  `CubeGrid.card_le_linSizeRel_add_card_components`: `#(X) ≤ 81 #(D ∩ X) + 324 d(X; D) + 81 m`,
+  `m` the number of the components of `X` which miss `D`.
 * `CubeGrid.card_le_linSize`, `CubeGrid.card_le_two_pow_nine_mul`: `lem:cube-count`,
   `#X ≤ 2⁸(2 + d(X)) ≤ 2⁹(1 + d(X))`, from upstream's `CoreLean.card_le_size`.
 * `Cubes.enlargeIter_biUnion`, `CubeGrid.cover_biUnion`, `CubeGrid.activityCentre_biUnion`: the
@@ -183,7 +190,69 @@ theorem sum_card_components (X : Finset (Fin 4 → ZMod m)) :
     ∑ C ∈ components X, #C = #X := by
   rw [components_eq_parts_componentsIn, Finpartition.sum_card_parts]
 
+/-- **`s` connected parts of a union meet at most `s` of its components**: each lies in a single
+component (`IsConn.subset_of_mem_components`). -/
+theorem card_filter_components_inter_biUnion_le {ι : Type*} (s : Finset ι)
+    {A : ι → Finset (Fin 4 → ZMod m)} (hA : ∀ i ∈ s, IsConn (A i)) (hAX : ∀ i ∈ s, A i ⊆ X) :
+    #{C ∈ components X | (C ∩ s.biUnion A).Nonempty} ≤ #s := by
+  classical
+  calc #{C ∈ components X | (C ∩ s.biUnion A).Nonempty}
+      ≤ #(s.biUnion fun i ↦ {C ∈ components X | (A i ∩ C).Nonempty}) := by
+        refine card_le_card fun C hC ↦ ?_
+        obtain ⟨hC, c, hc⟩ := mem_filter.1 hC
+        obtain ⟨hcC, i, hi, hci⟩ := by simpa only [mem_inter, mem_biUnion] using hc
+        exact mem_biUnion.2 ⟨i, hi, mem_filter.2 ⟨hC, c, mem_inter.2 ⟨hci, hcC⟩⟩⟩
+    _ ≤ ∑ i ∈ s, #{C ∈ components X | (A i ∩ C).Nonempty} := card_biUnion_le
+    _ ≤ ∑ _i ∈ s, 1 := sum_le_sum fun i hi ↦ card_le_one.2 fun C hC C' hC' ↦ by
+        obtain ⟨hC, hiC⟩ := mem_filter.1 hC
+        obtain ⟨hC', hiC'⟩ := mem_filter.1 hC'
+        by_contra hne
+        obtain ⟨c, hc⟩ := (hA i hi).nonempty
+        exact disjoint_left.1 (disjoint_of_mem_components hC hC' hne)
+          ((hA i hi).subset_of_mem_components (hAX i hi) hC hiC hc)
+          ((hA i hi).subset_of_mem_components (hAX i hi) hC' hiC' hc)
+    _ = #s := by rw [sum_const, smul_eq_mul, mul_one]
+
+/-- **A cube and its neighbour in a direction form a connected union.** -/
+theorem isConn_pair_add_unit (c : Fin 4 → ZMod m) (μ : Fin 4) : IsConn {c, c + unit m μ} := by
+  by_cases h : c + unit m μ = c
+  · rw [h, insert_eq_of_mem (mem_singleton_self c)]
+    exact isConn_singleton c
+  · unfold IsConn
+    rw [coe_pair]
+    exact SimpleGraph.induce_pair_connected_of_adj ⟨Ne.symm h, (μ, true), by simp [wallNbr, unit]⟩
+
 end Cubes
+
+/-! ### The linear size is antitone in `D` -/
+
+section Antitone
+
+open Contracted Contracted.Grid in
+/-- **An admissible family for `D` is admissible for every `D' ⊇ D` within `X`**
+(`eq:contracted-size`): it meets every cube of `X`, so the cubes of `D'` join its union
+(`CoreLean.Contracted.isPreconnected_hub`). -/
+theorem _root_.CoreLean.Contracted.Grid.Adm.mono {g : Contracted.Grid} {X D D' : Finset g.Idx}
+    {S : Finset Contracted.Seg} (h : g.Adm X D S) (hD : D ⊆ D') (hD'X : D' ⊆ X) :
+    g.Adm X D' S := by
+  refine ⟨h.1, h.2.1, ?_⟩
+  have := isPreconnected_hub h.2.2 D' g.cube (fun c _ ↦ isPreconnected_cube c) fun c hc ↦ by
+    obtain ⟨σ, hσ, x, hxσ, hxc⟩ := h.2.1 c (hD'X hc)
+    exact ⟨x, hxc, Or.inl (Set.mem_biUnion hσ hxσ)⟩
+  rwa [Set.union_assoc, ← Grid.cubes, Set.union_eq_right.2 (cubes_mono hD)] at this
+
+open Contracted.Grid in
+/-- **The linear size `d(X; D)` of `eq:contracted-size` decreases as `D ⊆ X` grows**, for a
+connected `X`: every family admissible for `D` is admissible for `D' ⊇ D` (`Adm.mono`), and its
+length outside `D'` is at most that outside `D` (`CoreLean.Contracted.lenOut_anti`). -/
+theorem _root_.CoreLean.Contracted.Grid.d_le_d_of_subset {g : Contracted.Grid}
+    {X D D' : Finset g.Idx} (hX : ((wallGraph (ZMod g.n)).induce (X : Set g.Idx)).Connected)
+    (hD : D ⊆ D') (hD'X : D' ⊆ X) : g.d X D' ≤ g.d X D := by
+  refine le_of_mul_le_mul_left (le_a_mul_d (exists_adm hX (hD.trans hD'X)) fun S hS ↦ ?_) g.ha
+  exact (a_mul_d_le (hS.mono hD hD'X)).trans
+    (sum_le_sum fun σ _ ↦ Contracted.lenOut_anti (cubes_mono hD) σ)
+
+end Antitone
 
 /-! ### The inequalities (i), (ii) and (iv) -/
 
@@ -345,6 +414,51 @@ theorem card_le_linSizeRel {X D : Finset g.Idx} (hX : IsConn X) (hDX : D ⊆ X)
   rw [linSizeRel_of_isConn hX, inter_eq_left.2 hDX]
   exact Contracted.Grid.contracted_v hX hDX hD
 
+/-- **The linear size relative to `D` is antitone in `D`**: `d(X; D') ≤ d(X; D)` for `D ⊆ D'`,
+on each component of `X` (`CoreLean.Contracted.Grid.d_le_d_of_subset`). -/
+theorem linSizeRel_anti (X : Finset g.Idx) {D D' : Finset g.Idx} (h : D ⊆ D') :
+    g.linSizeRel X D' ≤ g.linSizeRel X D :=
+  sum_le_sum fun _ hC ↦ Contracted.Grid.d_le_d_of_subset (isConn_of_mem_components hC)
+    (inter_subset_inter h subset_rfl) inter_subset_right
+
+/-- `d(X; D) ≤ d(X)`. -/
+theorem linSizeRel_le_linSize (X D : Finset g.Idx) : g.linSizeRel X D ≤ g.linSize X :=
+  linSizeRel_anti X (empty_subset D)
+
+/-- **`lem:contracted-geometry`(v) without `D`**: a connected union `X` of cubes has
+`#(X) ≤ 81 + 324 d(X)`, by (v) for a single cube `c` of `X` and `d(X; {c}) ≤ d(X)`. -/
+theorem card_le_eightyOne_add_linSize {X : Finset g.Idx} (hX : IsConn X) :
+    (#X : ℝ) ≤ 81 + 324 * g.linSize X := by
+  obtain ⟨c, hc⟩ := hX.nonempty
+  have h := card_le_linSizeRel hX (singleton_subset_iff.2 hc) (singleton_nonempty c)
+  have h' := linSizeRel_le_linSize (g := g) X {c}
+  rw [card_singleton, Nat.cast_one] at h
+  linarith
+
+/-- **`lem:contracted-geometry`(v) component by component**: for any union `X` of cubes and any
+`D`, `#(X) ≤ 81 #(D ∩ X) + 324 d(X; D) + 81 m`, `m` the number of the components of `X` which
+miss `D`: (v) on each component which meets `D` (Core, the proof of `lem:marked-activity`, "The
+sum"), and `#(C) ≤ 81 + 324 d(C)` on the others (`card_le_eightyOne_add_linSize`). -/
+theorem card_le_linSizeRel_add_card_components (X D : Finset g.Idx) :
+    (#X : ℝ) ≤ 81 * #(D ∩ X) + 324 * g.linSizeRel X D +
+      81 * #{C ∈ components X | Disjoint C D} := by
+  rw [← sum_card_components X, ← sum_card_inter_components X D, linSizeRel, card_filter,
+    Nat.cast_sum, Nat.cast_sum, Nat.cast_sum, mul_sum, mul_sum, mul_sum, ← sum_add_distrib,
+    ← sum_add_distrib]
+  refine sum_le_sum fun C hC ↦ ?_
+  have hCc := isConn_of_mem_components hC
+  by_cases hCD : Disjoint C D
+  · have h := card_le_eightyOne_add_linSize hCc
+    rw [linSize_of_isConn hCc] at h
+    rw [disjoint_iff_inter_eq_empty.1 hCD.symm, ite_eq_left hCD, card_empty, Nat.cast_zero,
+      Nat.cast_one]
+    linarith
+  · have h := card_le_linSizeRel hCc inter_subset_right
+      (inter_comm C D ▸ not_disjoint_iff_nonempty_inter.1 hCD)
+    rw [linSizeRel_of_isConn hCc, inter_assoc, inter_self] at h
+    rw [ite_eq_right hCD, Nat.cast_zero, mul_zero, add_zero]
+    exact h
+
 /-- **`lem:contracted-geometry`(v) for a union `X` every component of which meets `D`**:
 `#(X) ≤ 81 #(D ∩ X) + 324 d(X; D)`, (v) for each component (Core, the proof of
 `lem:marked-activity`, "The sum": "applied to each component `Mⁱ` of `M`, which contains cubes of
@@ -352,12 +466,9 @@ theorem card_le_linSizeRel {X D : Finset g.Idx} (hX : IsConn X) (hDX : D ⊆ X)
 theorem card_le_linSizeRel_of_forall_components {X D : Finset g.Idx}
     (hD : ∀ C ∈ components X, (C ∩ D).Nonempty) :
     (#X : ℝ) ≤ 81 * #(D ∩ X) + 324 * g.linSizeRel X D := by
-  rw [← sum_card_components X, ← sum_card_inter_components X D, linSizeRel, Nat.cast_sum,
-    Nat.cast_sum, mul_sum, mul_sum, ← sum_add_distrib]
-  refine sum_le_sum fun C hC ↦ ?_
-  have h := card_le_linSizeRel (isConn_of_mem_components hC) inter_subset_right
-    (inter_comm C D ▸ hD C hC)
-  rwa [linSizeRel_of_isConn (isConn_of_mem_components hC), inter_assoc, inter_self] at h
+  have h := card_le_linSizeRel_add_card_components (g := g) X D
+  rwa [filter_false_of_mem fun C hC ↦ not_disjoint_iff_nonempty_inter.2 (hD C hC), card_empty,
+    Nat.cast_zero, mul_zero, add_zero] at h
 
 /-! ### `Z'_l` and the inequality (iii) -/
 

@@ -16,7 +16,9 @@ contains `D^{∼3}`.  Its geometric steps are:
 * the count `#(Z₀) ≤ 2⁹ ∑_{Y ∈ 𝐃}(1 + d_n(Y)) + L⁴ #(D') + 32 #P` of "The sum";
 * "each component `Mⁱ` of `M` contains cubes of `D'`" (for the members of a family of marked
   polymers; see below), which with `lem:contracted-geometry`(v)
-  (`CubeGrid.card_le_linSizeRel_of_forall_components`) gives `#(M) ≤ 81 #(D') + 324 d'`.
+  (`CubeGrid.card_le_linSizeRel_of_forall_components`) gives `#(M) ≤ 81 #(D') + 324 d'`; for the
+  patched step, the count of the components of `M` which miss `D'` by the domains and the bonds
+  of a pair.
 
 This file proves them, for unions of cubes of nested grids and for the cube geometry
 `FluctuationGeometry` of the data on a grid.
@@ -36,6 +38,9 @@ This file proves them, for unions of cubes of nested grids and for the cube geom
   the sets `D_G ⊆ M`, when every set `D_G` with cubes in `M` lies in `M`, as for the members of a
   family of marked polymers (`Cubes.IsMarkedFamily.subset_of_inter_nonempty`);
   `Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty`: not for every marked polymer.
+* `FluctuationGeometry.IsGridGeometry.card_filter_components_disjoint_le`: at most `#𝐃 + #P`
+  components of `M` miss `D'`, for a pair `(𝐃, P)` with `Z'₀ ⊆ M` every component of `M` meeting
+  `Z'₀`: the patched "The sum" of `lem:marked-activity`.
 * `FluctuationGeometry.IsProper.inter_activityCentre_nonempty`,
   `FluctuationGeometry.IsProper.inter_activityCentre_nonempty_of_isMarkedFamily`: every component
   of such a marked polymer `M` meets `D' = (D^#(𝔊(M)))'₀`.
@@ -56,7 +61,9 @@ This file proves them, for unions of cubes of nested grids and for the cube geom
   `Cubes.not_forall_isMarkedPolymer_inter_biUnion_marksIn_nonempty` is a marked polymer of
   `(ℤ / 10 ℤ)⁴`, two cubes linked through a set `D_{G₁}` which is not inside it, whose second
   component misses the only set `D_{G₂} ⊆ M`.  The statement of `lem:marked-activity` is not
-  shown false by it: the gap is in the step `W ≤ #(D') + d'` of its proof.
+  shown false by it: the gap is in the step `W ≤ #(D') + d'` of its proof, which the summation
+  `IsActivitySetting.norm_activity_pairSum_le_marked` patches with
+  `IsGridGeometry.card_filter_components_disjoint_le`.
 
 ## References
 
@@ -277,6 +284,49 @@ namespace IsGridGeometry
 
 variable (hK : IsGridGeometry g K)
 include hK
+
+/-- **The components of `M` which miss `D'` are reached by the domains and the bonds of a pair**
+(the count of the patched "The sum" of `lem:marked-activity`): for a pair `(𝐃, P)` with
+`Z'₀ ⊆ M`, `Z₀ = Z₀(𝐃, P)`, every component of `M` meeting `Z'₀`, at most `#𝐃 + #P` components of
+`M` miss `D' = (D^#)'₀`.  A component which misses `D'` meets `Y'₀` for a domain `Y ∈ 𝐃` or the set
+`(b)'₀` of the cubes of the ends of a bond `b ∈ P`, as `Z'₀` is the union of these sets and of `D'`;
+each of them is connected (`IsGridGeometry.isConn_endCubes`, `lem:contracted-geometry`(iii)) and
+lies in `M`, so it meets a single component of `M`. -/
+theorem card_filter_components_disjoint_le (h : g.side ∣ G.side) {𝒟 : Finset ι} {B : Finset T}
+    (hZ₀M : CubeGrid.activityCentre g G (K.pairUnion 𝒟 B) ⊆ M)
+    (hmeet : ∀ C ∈ components M, (C ∩ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B)).Nonempty) :
+    #{C ∈ components M | Disjoint C (CubeGrid.activityCentre g G (K.markedUnion univ))} ≤
+      #𝒟 + #B := by
+  classical
+  set A := fun y ↦ CubeGrid.activityCentre g G (K.domainCubes y)
+  set A' := fun b ↦ CubeGrid.activityCentre g G (K.endCubes b)
+  have hcentre : CubeGrid.activityCentre g G (K.pairUnion 𝒟 B) =
+      𝒟.biUnion A ∪ CubeGrid.activityCentre g G (K.markedUnion univ) ∪ B.biUnion A' := by
+    rw [pairUnion, baseUnion, CubeGrid.activityCentre_union, CubeGrid.activityCentre_union,
+      CubeGrid.activityCentre_biUnion, CubeGrid.activityCentre_biUnion]
+  have hsub : ∀ X ⊆ K.pairUnion 𝒟 B, CubeGrid.activityCentre g G X ⊆ M :=
+    fun X hX ↦ (CubeGrid.activityCentre_mono hX).trans hZ₀M
+  calc #{C ∈ components M | Disjoint C (CubeGrid.activityCentre g G (K.markedUnion univ))}
+      ≤ #({C ∈ components M | (C ∩ 𝒟.biUnion A).Nonempty} ∪
+          {C ∈ components M | (C ∩ B.biUnion A').Nonempty}) := by
+        refine card_le_card fun C hC ↦ ?_
+        obtain ⟨hC, hCD⟩ := mem_filter.1 hC
+        obtain ⟨c, hc⟩ := hmeet C hC
+        obtain ⟨hcC, hc⟩ := mem_inter.1 hc
+        rw [hcentre, mem_union, mem_union] at hc
+        rcases hc with (hc | hc) | hc
+        · exact mem_union_left _ (mem_filter.2 ⟨hC, c, mem_inter.2 ⟨hcC, hc⟩⟩)
+        · exact absurd hc (disjoint_left.1 hCD hcC)
+        · exact mem_union_right _ (mem_filter.2 ⟨hC, c, mem_inter.2 ⟨hcC, hc⟩⟩)
+    _ ≤ _ := card_union_le _ _
+    _ ≤ #𝒟 + #B := add_le_add
+        (card_filter_components_inter_biUnion_le 𝒟
+          (fun y _ ↦ (hK.isConn_domainCubes y).cover_enlargeIter h 3)
+          fun y hy ↦ hsub _ ((subset_biUnion_of_mem _ hy).trans
+            ((subset_union_left).trans (baseUnion_subset_pairUnion 𝒟 B))))
+        (card_filter_components_inter_biUnion_le B
+          (fun b _ ↦ (hK.isConn_endCubes b).cover_enlargeIter h 3)
+          fun b hb ↦ hsub _ ((subset_biUnion_of_mem _ hb).trans subset_union_right))
 
 /-- **The cubes of `Z₀(𝐃, P)` with marked factors** (Core, the proof of `lem:marked-activity`,
 "The sum"): `#(Z₀) ≤ 2⁹ ∑_{Y ∈ 𝐃}(1 + d_n(Y)) + L⁴ #(D') + 2 #P`, `D' = (D^#)'₀`, by

@@ -92,7 +92,8 @@ theorem comapMarks (hA : IsActivitySumSetting g G K κ κ₁) (f : 𝔊' → �
     IsActivitySumSetting g G (K.comapMarks f) κ κ₁ where
   isGridGeometry :=
     ⟨hA.isGridGeometry.isConn_domainCubes, hA.isGridGeometry.linSize_domainCubes_le,
-      hA.isGridGeometry.card_endCubes_le, hA.isGridGeometry.injective_domainCubes⟩
+      hA.isGridGeometry.card_endCubes_le, hA.isGridGeometry.isConn_endCubes,
+      hA.isGridGeometry.injective_domainCubes⟩
   side_dvd := hA.side_dvd
   le_ratio := hA.le_ratio
   ten_kappa2_le := hA.ten_kappa2_le

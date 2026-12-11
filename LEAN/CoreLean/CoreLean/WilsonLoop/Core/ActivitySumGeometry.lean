@@ -22,7 +22,11 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
 
 * `CoreLean.WilsonLoop.FluctuationGeometry.IsGridGeometry`: a cube geometry on a grid whose domains
   are distinct connected unions of cubes with sizes at least their linear sizes, and whose bonds
-  have at most two cubes.  The geometry of a step has it (`Scales.isGridGeometry_stepGeometry`).
+  have at most two cubes, which form a connected union.  The geometry of a step has it
+  (`Scales.isGridGeometry_stepGeometry`).
+* `CoreLean.WilsonLoop.CubeGrid.parentGrid`: the grid of the parents on the indices of the cubes of
+  a finer grid; `CubeGrid.parent_add_unit`: the parent of a neighbour is the parent or its
+  neighbour.
 
 ## Main statements
 
@@ -272,6 +276,31 @@ theorem linSize_le_sum_linSize_add_of_activityCentre_subset (h : g.side ∣ G.si
   have hcomp := sum_linSize_components_le 𝒟 A hA hAZ₀
   linarith
 
+/-! ### The parent cubes of neighbours -/
+
+/-- **The grid of the parents** on the torus `ℤ / g.num ℤ` of the indices of the cubes of `g`, for
+a grid `G` whose side is a multiple of that of `g`: arcs of `L = G.side / g.side` indices, `G.num`
+in each direction.  Its map `cubeOf` is `parent g G` (`cubeOf_parentGrid`). -/
+def parentGrid (h : g.side ∣ G.side) : CubeGrid g.num where
+  side := G.side / g.side
+  num := G.num
+  odd_side := odd_div_side h
+  side_mul_num := div_side_mul_num h
+
+omit [NeZero n] in
+/-- The cube of the grid of the parents which contains a cube of `g` is its parent. -/
+@[simp]
+theorem cubeOf_parentGrid (h : g.side ∣ G.side) (c : g.Idx) :
+    (parentGrid h).cubeOf c = parent g G c :=
+  rfl
+
+/-- **The parent of the neighbour `c + e_μ` of a cube is the parent of `c` or the next one in the
+direction `μ`** (the sibling of `cubeOf_add_unit`). -/
+theorem parent_add_unit (h : g.side ∣ G.side) (c : g.Idx) (μ : Fin 4) :
+    parent g G (c + unit g.num μ) = parent g G c ∨
+      parent g G (c + unit g.num μ) = parent g G c + unit G.num μ :=
+  (parentGrid h).cubeOf_add_unit c μ
+
 end CubeGrid
 
 /-! ### The cube geometry of the data on a grid -/
@@ -314,8 +343,11 @@ variable {n : ℕ} [NeZero n]
 setting of `lem:activity-sum`): over the cubes of a grid `g` (the Core's `π_n`), the domains are
 connected unions of cubes (domains of `𝐃_n`), each counted once, whose sizes are at least their
 linear sizes `d_n(Y)`, and every bond has at most two cubes, those of its two ends (a site lies in
-exactly one cube, in the Core's geometry as in the model: no site lies on the boundary of a cube).
-The geometry of a step has it (`Scales.isGridGeometry_stepGeometry`); `eq:domain-sum` follows
+exactly one cube, in the Core's geometry as in the model: no site lies on the boundary of a cube),
+which form a connected union (Core, the proof of `lem:marked-activity`: "the cubes which contain an
+end of a bond of `P` … being connected"; the ends are neighbours in the lattice of the cells,
+whose cubes are equal or share a wall).  The geometry of a step has it
+(`Scales.isGridGeometry_stepGeometry`); `eq:domain-sum` follows
 (`IsGridGeometry.isDomainSummable`). -/
 structure IsGridGeometry (g : CubeGrid n) (K : FluctuationGeometry T ι 𝔊 g.Idx) : Prop where
   /-- The domains are connected unions of cubes. -/
@@ -324,6 +356,8 @@ structure IsGridGeometry (g : CubeGrid n) (K : FluctuationGeometry T ι 𝔊 g.I
   linSize_domainCubes_le : ∀ y, g.linSize (K.domainCubes y) ≤ K.size y
   /-- A bond has at most two cubes, those of its ends. -/
   card_endCubes_le : ∀ b, #(K.endCubes b) ≤ 2
+  /-- The cubes of the ends of a bond form a connected union. -/
+  isConn_endCubes : ∀ b, IsConn (K.endCubes b)
   /-- Distinct indices are distinct domains: `𝐃_n` is a set of domains. -/
   injective_domainCubes : Function.Injective K.domainCubes
 
@@ -468,21 +502,45 @@ theorem card_endCubes_fluctuationGeometry_le (b : B₀) :
     g.cubeOf ((S.cells j hj).centre (b.1.2 + unit _ b.1.1))}) fun c hc ↦ ?_).trans card_le_two
   rcases mem_endCubes_fluctuationGeometry.1 hc with rfl | rfl <;> simp
 
+/-- **The cubes of the ends of a bond form a connected union**, for a grid `g` whose side is a
+multiple of that of the cells: the cube of the second end is that of the first end or its
+neighbour in the direction of the bond (`CubeGrid.parent_add_unit`).  Geometrically
+`cells.side ≤ g.side` would do; the divisibility, which holds for the grids `π_n`
+(`CubeSystem.cells_side_dvd_pi`), makes the cube of a cell its parent. -/
+theorem isConn_endCubes_fluctuationGeometry (hg : (S.cells j hj).side ∣ g.side) (b : B₀) :
+    Cubes.IsConn ((S.fluctuationGeometry j hj g B₀ domainCubes size markedCubes).endCubes b) := by
+  have key (y : (S.cells j hj).Idx) (μ : Fin 4) : Cubes.IsConn
+      {g.cubeOf ((S.cells j hj).centre y),
+        g.cubeOf ((S.cells j hj).centre (y + unit (S.cells j hj).num μ))} := by
+    rw [CubeGrid.cubeOf_centre_eq_parent hg, CubeGrid.cubeOf_centre_eq_parent hg]
+    rcases CubeGrid.parent_add_unit hg y μ with h | h
+    · rw [h, insert_eq_of_mem (mem_singleton_self _)]
+      exact Cubes.isConn_singleton _
+    · rw [h]
+      exact Cubes.isConn_pair_add_unit _ _
+  convert key b.1.2 b.1.1 using 1
+  ext c
+  rw [mem_endCubes_fluctuationGeometry, mem_insert, mem_singleton, @eq_comm _ c, @eq_comm _ c]
+  rfl
+
 /-- **The geometry of a grid is a cube geometry on the grid** when its domains are connected,
-distinct, and their sizes are at least their linear sizes. -/
-theorem isGridGeometry_fluctuationGeometry (hY : ∀ y, Cubes.IsConn (domainCubes y))
-    (hsize : ∀ y, g.linSize (domainCubes y) ≤ size y) (hinj : Function.Injective domainCubes) :
+distinct, and their sizes are at least their linear sizes, and the side of the grid is a multiple
+of that of the cells. -/
+theorem isGridGeometry_fluctuationGeometry (hg : (S.cells j hj).side ∣ g.side)
+    (hY : ∀ y, Cubes.IsConn (domainCubes y)) (hsize : ∀ y, g.linSize (domainCubes y) ≤ size y)
+    (hinj : Function.Injective domainCubes) :
     FluctuationGeometry.IsGridGeometry g
       (S.fluctuationGeometry j hj g B₀ domainCubes size markedCubes) :=
-  ⟨hY, hsize, card_endCubes_fluctuationGeometry_le, hinj⟩
+  ⟨hY, hsize, card_endCubes_fluctuationGeometry_le, isConn_endCubes_fluctuationGeometry hg, hinj⟩
 
 variable (S j hj g B₀ markedCubes) in
-/-- **The geometry of a step is a cube geometry on its grid** (Core, `lem:activity-sum`): its
-domains are the domains `𝐃` of the grid, with their linear sizes. -/
-theorem isGridGeometry_stepGeometry :
+/-- **The geometry of a step is a cube geometry on its grid** (Core, `lem:activity-sum`), for a
+grid whose side is a multiple of that of the cells: its domains are the domains `𝐃` of the grid,
+with their linear sizes. -/
+theorem isGridGeometry_stepGeometry (hg : (S.cells j hj).side ∣ g.side) :
     FluctuationGeometry.IsGridGeometry g (S.stepGeometry j hj g B₀ markedCubes) := by
   rw [stepGeometry_eq_fluctuationGeometry]
-  exact isGridGeometry_fluctuationGeometry (fun Y ↦ Cubes.mem_domains.1 Y.2) (fun _ ↦ le_rfl)
+  exact isGridGeometry_fluctuationGeometry hg (fun Y ↦ Cubes.mem_domains.1 Y.2) (fun _ ↦ le_rfl)
     Subtype.val_injective
 
 end Scales

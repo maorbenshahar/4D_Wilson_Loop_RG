@@ -149,7 +149,7 @@ theorem CubeSystem.isActivitySumSetting_stepGeometry (C : CubeSystem) {n : ℕ} 
     IsActivitySumSetting (C.pi n (Nat.le_of_succ_le hn)) (C.pi (n + 1) hn)
       (C.stepGeometry n (Nat.le_of_succ_le hn) (C.pi n (Nat.le_of_succ_le hn)) B₀ markedCubes)
       κ (4 * κ) where
-  isGridGeometry := Scales.isGridGeometry_stepGeometry _ _ _ _ _ _
+  isGridGeometry := Scales.isGridGeometry_stepGeometry _ _ _ _ _ _ (C.cells_side_dvd_pi _)
   side_dvd := C.pi_side_dvd_pi_of_le (Nat.le_succ n) hn
   le_ratio := by
     rwa [C.pi_side, C.pi_side, pow_succ, ← mul_assoc,
@@ -475,6 +475,12 @@ theorem domainBondWeight_eq (Z : Finset G.Idx) :
 theorem domainBondWeight_nonneg (hwY : ∀ y, 0 ≤ wY y) (hwP : ∀ b, 0 ≤ wP b) (Z : Finset G.Idx) :
     0 ≤ K.domainBondWeight g G wY wP Z :=
   add_nonneg (sum_nonneg fun y _ ↦ hwY y) (sum_nonneg fun b _ ↦ hwP b)
+
+/-- `W` is linear in the weights: the weights `c w(Y)` and `c w_P(b)` give `c W`. -/
+theorem domainBondWeight_const_mul (c : ℝ) (Z : Finset G.Idx) :
+    K.domainBondWeight g G (fun y ↦ c * wY y) (fun b ↦ c * wP b) Z =
+      c * K.domainBondWeight g G wY wP Z := by
+  simp only [domainBondWeight, ← mul_sum, mul_add]
 
 end FluctuationGeometry
 
