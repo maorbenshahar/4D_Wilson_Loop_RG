@@ -7,7 +7,7 @@ import CoreLean.WilsonLoop.Core.SingleMark
 # Odd marked factors — `lem:odd-factors`
 
 The Core's `lem:odd-factors` (`Continuum Limit Drafts/BALABAN_CORE.tex`): in the setting of
-`lem:marked-activity`, at the background, let the cut-offs be even, the
+`lem:marked-activity`, at the background or in the case (b), let the cut-offs be even, the
 potentials `𝐕 = 𝐕^ev + 𝐕^od` with `𝐕^ev` even and `𝐕^od` odd under `A ↦ -A`, and `R' > R ≥ 1`
 such that the potentials `𝐕^ev + u𝐕^od` satisfy `eq:data-potential-bounds` with the same
 constants for every `|u| < R'`.  Then `eq:marked-activity-bound` holds with
@@ -45,6 +45,10 @@ holomorphic and bounded by the right side `B` of `eq:marked-activity-bound`; it 
   for the activity `𝖧_{𝔊(M)}(M)` of a marked polymer `M` every set `D_G` of which with cubes in `M`
   lies in `M`; `..._of_isMarkedPolymer`: for every marked polymer, not proved (as
   `norm_activity_restrictParamTerm_le_marked_of_isMarkedPolymer`).
+* `IsActivityTermConstants.norm_activity_activityRestrict_paramTerm_le_marked_odd`:
+  **`lem:odd-factors` in the case (b)**, not proved here, and its forms
+  `norm_activity_activityRestrict_restrictParamTerm_le_marked_odd` (proved from it) and
+  `..._of_isMarkedPolymer` (not proved) for the activity `𝖧_{𝔊(M)}(M)`.
 
 ## Implementation notes
 
@@ -493,6 +497,107 @@ theorem norm_activity_restrictParamTerm_le_marked_odd_of_isMarkedPolymer
   sorry
 
 end MarkedPolymer
+
+/-! ### The case (b) -/
+
+section CaseB
+
+/-- **`lem:odd-factors` in the case (b)** (Core), for data whose marks are all those of `𝔊'`: the
+bound of `norm_activity_paramTerm_le_marked_odd` for the activity `𝖧(M)` formed at a quadruple of
+the case (b) for `M` whose operators do not depend on the parameter `u` (`IsActivityOperatorsOn`,
+the operators of the data with the parameter `u` being `O(λ)` at `(λ, u)`).
+
+Not proved here.  The proof is that of `norm_activity_paramTerm_le_marked_odd`, with
+`norm_activity_activityRestrict_paramTerm_le_marked`,
+`differentiableOn_activity_activityRestrict_paramTerm` and the additivity of the restricted
+activity in a single factor. -/
+theorem norm_activity_activityRestrict_paramTerm_le_marked_odd
+    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
+    (hO : IsActivityOperatorsOn c K O Z κ₁ 𝓛 γf (cA / M ^ 4) CB)
+    (hA : IsActivitySumSetting g G K κ κ₁)
+    (hε : 324 * markedActivityConstant 0 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    (hZ : ∀ C ∈ components Z, (C ∩ K.markedCentre g G univ).Nonempty) (hl : l ∈ 𝓛)
+    {Vev Vod : ι → P → (T → F) → ℂ} {R R' : ℝ}
+    (hV : D.IsEvenOddSplitting K.toDomainGeometry ν 𝓛 κ E₀ εV t Vev Vod R') (hR : 1 ≤ R)
+    (hRR' : R < R')
+    {Xev Xod : ℝ}
+    (hXev : ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ K.bondsIn (K.markedUnion univ), ν (A b) < t) →
+      ‖evenPart (fun A ↦ m fun G ↦ D.marked G l A) A‖ ≤ Xev)
+    (hXod : ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ K.bondsIn (K.markedUnion univ), ν (A b) < t) →
+      ‖oddPart (fun A ↦ m fun G ↦ D.marked G l A) A‖ ≤ Xod) :
+    ‖activity g G (activityRestrict g G Z (D.paramTerm K m c O l 0)) Z‖ ≤
+      K.markedActivityBound g G univ 0 κ (Xev + R⁻¹ * Xod) Z := by
+  sorry
+
+variable {E'' : Type u} [NormedAddCommGroup E''] [NormedSpace ℂ E''] [FiniteDimensional ℂ E'']
+  [MeasurableSpace E''] [BorelSpace E'']
+  {m' : ContinuousMultilinearMap ℂ (fun x : (marksIn (K.markedCover g G) Z : Set 𝔊) ↦ E x) E''}
+
+omit [FiniteDimensional ℂ E'] [MeasurableSpace E'] [BorelSpace E'] in
+/-- **`lem:odd-factors` in the case (b)** (Core), for the activity `𝖧_{𝔊(M)}(M)` of a marked
+polymer `M` every set `D_G` of which with cubes in `M` lies in `M`: the bound of
+`norm_activity_restrictParamTerm_le_marked_odd` for the activity formed at a quadruple of the
+case (b) for `M`.  For a bare marked polymer see
+`norm_activity_activityRestrict_restrictParamTerm_le_marked_odd_of_isMarkedPolymer`. -/
+theorem norm_activity_activityRestrict_restrictParamTerm_le_marked_odd
+    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
+    (hO : IsActivityOperatorsOn c K O Z κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (hM : IsMarkedPolymer (K.markedCover g G) Z)
+    (hD : ∀ x, (K.markedCover g G x ∩ Z).Nonempty → K.markedCover g G x ⊆ Z)
+    (hε : 324 * markedActivityConstant 0 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    (hl : l ∈ 𝓛) {Vev Vod : ι → P → (T → F) → ℂ} {R R' : ℝ}
+    (hV : D.IsEvenOddSplitting K.toDomainGeometry ν 𝓛 κ E₀ εV t Vev Vod R') (hR : 1 ≤ R)
+    (hRR' : R < R')
+    {Xev Xod : ℝ}
+    (hXev : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ b ∈ K.bondsIn (K.markedUnion (marksIn (K.markedCover g G) Z)), ν (A b) < t) →
+        ‖evenPart (fun A ↦ m' fun x ↦ D.marked x l A) A‖ ≤ Xev)
+    (hXod : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ b ∈ K.bondsIn (K.markedUnion (marksIn (K.markedCover g G) Z)), ν (A b) < t) →
+        ‖oddPart (fun A ↦ m' fun x ↦ D.marked x l A) A‖ ≤ Xod) :
+    ‖activity g G (activityRestrict g G Z
+        (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l 0)) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) 0 κ (Xev + R⁻¹ * Xod) Z := by
+  obtain ⟨_, hS'⟩ := hS.exists_comapMarks Subtype.val m'
+  have hU := FluctuationGeometry.markedUnion_univ_restrictMarks (K := K)
+    (marksIn (K.markedCover g G) Z)
+  have h := hc.norm_activity_activityRestrict_paramTerm_le_marked_odd hS'
+    (hO.comapMarks Subtype.val) (hA.comapMarks Subtype.val) hε
+    (hK.inter_markedCentre_restrictMarks_nonempty hM hD) hl (hV.comapMarks _) hR hRR'
+    (fun l hl A hA ↦ hXev l hl A (hU ▸ hA)) (fun l hl A hA ↦ hXod l hl A (hU ▸ hA))
+  rwa [FluctuationGeometry.markedActivityBound_univ_restrictMarks] at h
+
+omit [FiniteDimensional ℂ E'] [MeasurableSpace E'] [BorelSpace E'] in
+/-- **`lem:odd-factors` in the case (b)** (Core), for the activity `𝖧_{𝔊(M)}(M)` of a **marked
+polymer** `M`: the bound of `norm_activity_activityRestrict_restrictParamTerm_le_marked_odd`
+without asking that every set `D_G` with cubes in `M` lie in `M`.
+
+Not proved, for the reason given at
+`norm_activity_restrictParamTerm_le_marked_odd_of_isMarkedPolymer`. -/
+theorem norm_activity_activityRestrict_restrictParamTerm_le_marked_odd_of_isMarkedPolymer
+    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
+    (hO : IsActivityOperatorsOn c K O Z κ₁ 𝓛 γf (cA / M ^ 4) CB) (hK : K.IsProper)
+    (hA : IsActivitySumSetting g G K κ κ₁) (hM : IsMarkedPolymer (K.markedCover g G) Z)
+    (hε : 324 * markedActivityConstant 0 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
+      (cutoffWeight cA M t) ≤ 1)
+    (hl : l ∈ 𝓛) {Vev Vod : ι → P → (T → F) → ℂ} {R R' : ℝ}
+    (hV : D.IsEvenOddSplitting K.toDomainGeometry ν 𝓛 κ E₀ εV t Vev Vod R') (hR : 1 ≤ R)
+    (hRR' : R < R')
+    {Xev Xod : ℝ}
+    (hXev : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ b ∈ K.bondsIn (K.markedUnion (marksIn (K.markedCover g G) Z)), ν (A b) < t) →
+        ‖evenPart (fun A ↦ m' fun x ↦ D.marked x l A) A‖ ≤ Xev)
+    (hXod : ∀ l ∈ 𝓛, ∀ A : T → F,
+      (∀ b ∈ K.bondsIn (K.markedUnion (marksIn (K.markedCover g G) Z)), ν (A b) < t) →
+        ‖oddPart (fun A ↦ m' fun x ↦ D.marked x l A) A‖ ≤ Xod) :
+    ‖activity g G (activityRestrict g G Z
+        (D.restrictParamTerm K (marksIn (K.markedCover g G) Z) m' c O l 0)) Z‖ ≤
+      K.markedActivityBound g G (marksIn (K.markedCover g G) Z) 0 κ (Xev + R⁻¹ * Xod) Z := by
+  sorry
+
+end CaseB
 
 end IsActivityTermConstants
 
