@@ -1,4 +1,4 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 
 /-!
@@ -23,10 +23,20 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
   `CoreLean.WilsonLoop.momentumDist_sub_norm_le`: `d(q) - |p| ≤ d(q + p)`.
 * `CoreLean.WilsonLoop.momentumDist_pos_iff`: `d(q) > 0` iff `q ∉ 2π ℤ^ι`;
   `CoreLean.WilsonLoop.momentumDist_le`: `d(q) ≤ π √d`.
+* `CoreLean.WilsonLoop.two_mul_pi_div_le_momentumDist`: a momentum `q ∈ (2π/N) ℤ^ι` of the torus
+  of side `N` with `d(q) > 0` has `d(q) ≥ 2π/N`;
+  `CoreLean.WilsonLoop.rpow_neg_momentumDist_le_of_sub_mem_cubeIco`: so that
+  `d(q)^{-s} ≤ (1 + √d)^s d(x)^{-s}` on the cell `q + [-π/N, π/N)^ι` of `q`.
+* `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_norm`,
+  `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_momentumDist`,
+  `CoreLean.WilsonLoop.locallyIntegrable_rpow_neg_momentumDist_add`: `|q|^{-s}`, `d(q)^{-s}` and
+  `d(q + p)^{-s}` are locally integrable for `s < d`, and so are the sums
+  `Σ_k d(q + a_k)^{-s}` (`CoreLean.WilsonLoop.locallyIntegrable_sum_rpow_neg_momentumDist_add`).
 * `CoreLean.WilsonLoop.setIntegral_cube_comp_momentumDist_add`: for every function `φ`,
   `∫_{[-π, π]^ι} φ(d(q + p)) dq = ∫_{[-π, π]^ι} φ(|q|) dq`, with the corresponding statements for
   the integrability (`integrableOn_cube_comp_momentumDist_add_iff`) and for the points with
-  `d(q + p) > 0` (`ae_restrict_cube_momentumDist_add_pos`).
+  `d(q + p) > 0` (`ae_restrict_cube_momentumDist_add_pos`, and `ae_momentumDist_add_pos` on the
+  whole space).
 
 ## References
 
@@ -126,17 +136,103 @@ theorem integrableOn_cube_comp_momentumDist_add_iff {F : Type*} [NormedAddCommGr
   exact integrableOn_congr_fun (fun q hq ↦ by rw [momentumDist_of_mem_cube hq])
     measurableSet_cube
 
+/-- A momentum with `d(p) > 0` exists only in positive dimension. -/
+theorem nonempty_of_momentumDist_pos {p : EuclideanSpace ℝ ι} (hp : 0 < momentumDist p) :
+    Nonempty ι := by
+  by_contra h
+  rw [not_nonempty_iff] at h
+  rw [Subsingleton.elim p 0, momentumDist_zero] at hp
+  exact lt_irrefl _ hp
+
+/-- For almost every `q`, `q + p` is not a point of the lattice: `d(q + p) > 0`. -/
+theorem ae_momentumDist_add_pos [Nonempty ι] (p : EuclideanSpace ℝ ι) :
+    ∀ᵐ q, 0 < momentumDist (q + p) := by
+  have hc : ((· - p) '' (cubicLattice ι π : Set (EuclideanSpace ℝ ι))).Countable :=
+    (countable_coe_iff.1 (countable_cubicLattice (ι := ι) (a := π))).image _
+  rw [ae_iff]
+  refine measure_mono_null (fun q hq ↦ ?_) (hc.measure_zero volume)
+  exact ⟨q + p, not_not.1 fun h ↦ hq (momentumDist_pos_iff.2 h), add_sub_cancel_right q p⟩
+
 /-- For almost every `q` of the Brillouin zone, `q + p` is not a point of the lattice:
 `d(q + p) > 0`. -/
 theorem ae_restrict_cube_momentumDist_add_pos [Nonempty ι] (p : EuclideanSpace ℝ ι) :
-    ∀ᵐ q ∂volume.restrict (cube ι π), 0 < momentumDist (q + p) := by
-  rw [ae_restrict_cube_comp_add_iff Real.pi_pos (P := fun q ↦ 0 < momentumDist q)
-    (isOpen_lt continuous_const continuous_momentumDist).measurableSet
-    (fun g hg q ↦ by rw [momentumDist_add_of_mem hg]) p]
-  filter_upwards [ae_restrict_mem measurableSet_cube,
-    ae_restrict_of_ae (compl_mem_ae_iff.2 (measure_singleton (0 : EuclideanSpace ℝ ι)))]
-    with q hq hq₀
-  rw [momentumDist_of_mem_cube hq]
-  exact norm_pos_iff.2 hq₀
+    ∀ᵐ q ∂volume.restrict (cube ι π), 0 < momentumDist (q + p) :=
+  ae_restrict_of_ae (ae_momentumDist_add_pos p)
+
+/-- **A momentum of the torus of side `N` off the lattice `2π ℤ^ι` is at distance at least `2π/N`
+from it**: `d(q) ≥ 2π/N` for `q ∈ (2π/N) ℤ^ι` with `d(q) > 0`. -/
+theorem two_mul_pi_div_le_momentumDist {N : ℕ} {q : EuclideanSpace ℝ ι}
+    (hq : q ∈ cubicLattice ι (π / N)) (hq₀ : 0 < momentumDist q) : 2 * π / N ≤ momentumDist q := by
+  rcases eq_or_ne N 0 with rfl | hN
+  · simpa using hq₀.le
+  have : NeZero N := ⟨hN⟩
+  have h := two_mul_abs_le_infDist_of_mem_cubicLattice (cubicLattice_le_cubicLattice_div_natCast N)
+    hq (momentumDist_pos_iff.1 hq₀)
+  rwa [abs_of_nonneg (by positivity), ← mul_div_assoc] at h
+
+/-- `q ↦ |q|^{-s}` is locally integrable for `s < d` (Mathlib's
+`locallyIntegrable_of_norm_le_rpow`). -/
+theorem locallyIntegrable_rpow_neg_norm {s : ℝ} (hs : s < Fintype.card ι) :
+    LocallyIntegrable fun q : EuclideanSpace ℝ ι ↦ ‖q‖ ^ (-s) := by
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · have : (fun q : EuclideanSpace ℝ ι ↦ ‖q‖ ^ (-s)) = fun _ ↦ ‖(0 : EuclideanSpace ℝ ι)‖ ^ (-s) :=
+      funext fun q ↦ by rw [Subsingleton.elim q 0]
+    rw [this]
+    exact locallyIntegrable_const _
+  exact locallyIntegrable_of_norm_le_rpow (by rw [finrank_euclideanSpace]; exact Fintype.card_pos)
+    (by rwa [finrank_euclideanSpace]) (C := 1)
+    (.of_forall fun q ↦ by rw [one_mul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg q) _)])
+    (measurable_norm.pow_const _).aestronglyMeasurable
+
+/-- **`q ↦ d(q + p)^{-s}` is locally integrable** for `s < d`: it is periodic, and on the
+Brillouin zone it is integrable as `|q|^{-s}` is. -/
+theorem locallyIntegrable_rpow_neg_momentumDist_add {s : ℝ} (hs : s < Fintype.card ι)
+    (p : EuclideanSpace ℝ ι) : LocallyIntegrable fun q ↦ momentumDist (q + p) ^ (-s) :=
+  locallyIntegrable_of_periodic Real.pi_pos
+    (fun g hg q ↦ by rw [add_assoc, momentumDist_add_of_mem hg])
+    ((integrableOn_cube_comp_momentumDist_add_iff (fun r : ℝ ↦ r ^ (-s)) p).2
+      ((locallyIntegrable_rpow_neg_norm hs).integrableOn_isCompact isCompact_cube))
+
+/-- **`q ↦ d(q)^{-s}` is locally integrable** for `s < d`. -/
+theorem locallyIntegrable_rpow_neg_momentumDist {s : ℝ} (hs : s < Fintype.card ι) :
+    LocallyIntegrable fun q : EuclideanSpace ℝ ι ↦ momentumDist q ^ (-s) := by
+  simpa using locallyIntegrable_rpow_neg_momentumDist_add hs 0
+
+/-- **Singularities of degree `s < d` at finitely many points**:
+`q ↦ Σ_{k ∈ K} d(q + a_k)^{-s}` is locally integrable, the dominating function of the one-loop
+integrands. -/
+theorem locallyIntegrable_sum_rpow_neg_momentumDist_add {s : ℝ} (hs : s < Fintype.card ι)
+    {κ : Type*} (K : Finset κ) (a : κ → EuclideanSpace ℝ ι) :
+    LocallyIntegrable fun q ↦ ∑ k ∈ K, momentumDist (q + a k) ^ (-s) :=
+  locallyIntegrable_finsetSum K fun k _ ↦ locallyIntegrable_rpow_neg_momentumDist_add hs (a k)
+
+/-- **A bound on `d^{-s}` at a point of the lattice `(2π/N) ℤ^ι` by `d^{-s}` in its cell**: if
+`g ∈ (2π/N) ℤ^ι` has `d(g) > 0` and `x - g ∈ [-π/N, π/N)^ι`, then
+`d(g)^{-s} ≤ (1 + √d)^s d(x)^{-s}` for `s ≥ 0`, as `d(x) ≤ d(g) + (π/N) √d` and
+`d(g) ≥ 2π/N`. -/
+theorem rpow_neg_momentumDist_le_of_sub_mem_cubeIco {N : ℕ} {s : ℝ} (hs : 0 ≤ s)
+    {x g : EuclideanSpace ℝ ι} (hg : g ∈ cubicLattice ι (π / N)) (hg₀ : 0 < momentumDist g)
+    (hx₀ : 0 < momentumDist x) (hx : x - g ∈ cubeIco ι (π / N)) :
+    momentumDist g ^ (-s) ≤ (1 + √(Fintype.card ι)) ^ s * momentumDist x ^ (-s) := by
+  set K := 1 + √(Fintype.card ι : ℝ)
+  have hK : 0 < K := by positivity
+  have h₁ : 2 * (π / N) ≤ momentumDist g := by
+    rw [← mul_div_assoc]; exact two_mul_pi_div_le_momentumDist hg hg₀
+  have h₂ : ‖x - g‖ ≤ π / N * √(Fintype.card ι) :=
+    mem_closedBall_zero_iff.1 (cube_subset_closedBall (cubeIco_subset_cube hx))
+  have h₃ : momentumDist x ≤ momentumDist g + ‖x - g‖ := by
+    have := momentumDist_sub_norm_le x (g - x)
+    rw [add_sub_cancel, norm_sub_rev] at this
+    linarith
+  have h₄ : momentumDist x ≤ K * momentumDist g := by
+    have := mul_le_mul_of_nonneg_right (by linarith : π / N ≤ momentumDist g)
+      (Real.sqrt_nonneg (Fintype.card ι : ℝ))
+    nlinarith
+  calc momentumDist g ^ (-s) = K ^ s * (K * momentumDist g) ^ (-s) := by
+        rw [Real.mul_rpow hK.le hg₀.le, Real.rpow_neg hK.le, ← mul_assoc,
+          mul_inv_cancel₀ (Real.rpow_pos_of_pos hK s).ne', one_mul]
+    _ ≤ K ^ s * momentumDist x ^ (-s) :=
+        mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hx₀ h₄ (neg_nonpos.2 hs))
+          (Real.rpow_nonneg hK.le s)
 
 end CoreLean.WilsonLoop
