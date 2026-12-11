@@ -3,6 +3,7 @@ import CoreLean.MomentumTorus
 import CoreLean.WilsonLoop.Core.AliasMinimiser
 import CoreLean.WilsonLoop.Core.SymbolForm
 import CoreLean.WilsonLoop.Core.MinimalSequence
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 
 /-!
 # The minimiser at the trivial background, its lifts to the levels, and the sums over the levels
@@ -26,11 +27,20 @@ to the levels, bounds the curvature of each level, and proves `S-lem:level-sums`
 
 * `aliasLabel_eq_Phi`, `castHom_aliasLabel`: the labels of the aliases are upstream's
   `MomentumTorus.Phi`, and reduce to `q`.
+* `exists_momentum_aliasLabel_eq`, `div_mul_abs_momentum_le_abs_momentum_aliasLabel`,
+  `sum_momentum_aliasLabel_sq_le`, `sq_mul_sum_momentum_sq_le_sum_momentum_aliasLabel_sq`: the
+  momentum `θ(m)` of the label of the alias `p + 2πm` is `a_i (p + 2πm)` modulo `2π`, so
+  `|θ(m)| ≤ a_i |p + 2πm|`, and `|θ(m)| ≥ a_i |p|`.
 * `levelField_zero`: the second assertion of `S-lem:level-sums`, `V̌_i(0) = 0`.
 * `star_dotProduct_minimalSymbol_mulVec_eq_symbolForm`: `S-lem:level-lift`(v) on the symbols
   (sorried).
+* `curvatureVector_dotProduct_levelField`, `sqrt_curvatureNormSq_levelField_le`: the curvature of
+  the field of a level is `a_i²` times the average of the curvatures `ĉ(l)` of its aliases
+  (`S-eq:plaquette-average`).
+* `sum_sq_mul_curvatureNormSq_levelField_le`: the weighted curvature sum of a level, collected by
+  the labels of the aliases.
 * `sum_rpow_mul_curvatureNormSq_levelField_le`, `sum_inv_mul_curvatureNormSq_levelField_le`: the
-  curvature sums of a level, "the level `j`" in the proof of `S-lem:level-sums` (sorried).
+  curvature sums of a level, "the level `j`" in the proof of `S-lem:level-sums`.
 * `norm_symbolForm_levelField_le`: the bound of the form of one level, "the level `j`" in the proof
   of `S-lem:level-sums`.
 * `norm_sum_symbolForm_levelField_le`: **`S-lem:level-sums`**, `S-eq:level-sums`.
@@ -77,7 +87,12 @@ theorem Scales.L_pow_sub_mul_cellNum (S : Scales) {i k : ℕ} (hi : i ≤ k) (hk
   congr 2
   omega
 
-/-! ### The minimiser at the trivial background -/
+/-- The side of `T^{(k)}` divides that of `T^{(i)}`, `i ≤ k ≤ m_𝕋 + k_𝕋`. -/
+theorem Scales.cellNum_dvd_cellNum (S : Scales) {i k : ℕ} (hi : i ≤ k) (hk : k ≤ S.mT + S.k) :
+    S.cellNum k ∣ S.cellNum i :=
+  ⟨_, (S.L_pow_sub_mul_cellNum hi hk).symm.trans (mul_comm _ _)⟩
+
+/-! ### The fields of the levels -/
 
 /-- **The label of the alias `p + 2πm`** of the momentum of `q ∈ (ℤ/K)^4` on a lattice `(ℤ/K')^4`:
 the image of `q̃ + Km`, `q̃` the representatives of `q` in `(-K/2, K/2]`.  On the lattice `T^{(i)}`,
@@ -99,6 +114,101 @@ theorem castHom_aliasLabel {K K' : ℕ} (h : K ∣ K') (q : Site K) (m : Fin 4 �
   rw [aliasLabel, map_intCast]
   push_cast
   rw [ZMod.natCast_self, zero_mul, add_zero]
+
+/-! ### The momenta of the aliases on a finer lattice -/
+
+section AliasMomenta
+
+variable {K K' : ℕ} [NeZero K] [NeZero K']
+
+/-- **The momentum of the label of an alias**: on the lattice `(ℤ/K')^4` the label of the alias
+`p + 2πm` of the momentum `p` of `q ∈ (ℤ/K)^4` has the momentum `θ = (K/K')(p + 2πm)` modulo `2π`
+(the proof of Supplement `S-lem:level-sums`, "The level `j`": `θ(l)` is `a_j(p + l)` reduced into
+`[-π, π]`, `a_j = K/K'`). -/
+theorem exists_momentum_aliasLabel_eq (q : Site K) (m : Fin 4 → ℤ) (μ : Fin 4) :
+    ∃ t : ℤ, momentum (aliasLabel K' q m) μ =
+      (K : ℝ) / K' * shift (momentum q) m μ + t * (2 * Real.pi) := by
+  set z : ℤ := (q μ).valMinAbs + K * m μ
+  have hz : aliasLabel K' q m μ = (z : ZMod K') := rfl
+  obtain ⟨t, ht⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub z
+    (aliasLabel K' q m μ).valMinAbs K').1 (by rw [ZMod.coe_valMinAbs, hz])
+  refine ⟨t, ?_⟩
+  have hK : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne K)
+  have hK' : (K' : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne K')
+  have hv : ((aliasLabel K' q m μ).valMinAbs : ℝ) = (q μ).valMinAbs + K * m μ + K' * t := by
+    rw [show (aliasLabel K' q m μ).valMinAbs = z + K' * t by rw [← ht]; ring]
+    push_cast [z]
+    ring
+  rw [momentum, hv, shift, momentum]
+  field_simp
+
+/-- **The momentum of an alias is at most its rescaled momentum**: `|θ_μ| ≤ (K/K') |p + 2πm|_μ`, the
+momentum `θ ∈ [-π, π]^4` of the label being the representative of least modulus (the proof of
+Supplement `S-lem:level-sums`: `|θ(l)| ≤ a_j |p + l|`). -/
+theorem abs_momentum_aliasLabel_le (q : Site K) (m : Fin 4 → ℤ) (μ : Fin 4) :
+    |momentum (aliasLabel K' q m) μ| ≤ (K : ℝ) / K' * |shift (momentum q) m μ| := by
+  obtain ⟨t, ht⟩ := exists_momentum_aliasLabel_eq (K' := K') q m μ
+  calc |momentum (aliasLabel K' q m) μ|
+      ≤ |momentum (aliasLabel K' q m) μ - 2 * Real.pi * t| :=
+        abs_le_abs_sub_mul_of_abs_le_half
+          (by linarith [abs_momentum_le (aliasLabel K' q m) μ]) t
+    _ = (K : ℝ) / K' * |shift (momentum q) m μ| := by
+        rw [ht, add_sub_assoc, mul_comm (t : ℝ), sub_self, add_zero, abs_mul,
+          abs_of_nonneg (by positivity : (0 : ℝ) ≤ K / K')]
+
+/-- **The momentum of an alias is at least the rescaled coarse momentum**: for `K ∣ K'`,
+`(K/K') |p_μ| ≤ |θ_μ|`, since `θ = (K/K')(p + 2πj)` for an integer vector `j` and `p ∈ [-π, π]^4`
+(the proof of Supplement `S-lem:level-sums`: `|θ(l)| ≥ a_j |p|`). -/
+theorem div_mul_abs_momentum_le_abs_momentum_aliasLabel (h : K ∣ K') (q : Site K)
+    (m : Fin 4 → ℤ) (μ : Fin 4) :
+    (K : ℝ) / K' * |momentum q μ| ≤ |momentum (aliasLabel K' q m) μ| := by
+  obtain ⟨d, rfl⟩ := h
+  obtain ⟨t, ht⟩ := exists_momentum_aliasLabel_eq (K' := K * d) q m μ
+  have hK : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne K)
+  have hd : (d : ℝ) ≠ 0 := by
+    have := NeZero.ne (K * d)
+    exact Nat.cast_ne_zero.2 (right_ne_zero_of_mul this)
+  have hθ : momentum (aliasLabel (K * d) q m) μ =
+      (K : ℝ) / (K * d : ℕ) * (momentum q μ - 2 * Real.pi * ((-(m μ + d * t) : ℤ) : ℝ)) := by
+    rw [ht, shift]
+    push_cast
+    field_simp
+    ring
+  have hp : |momentum q μ| ≤ 2 * Real.pi / 2 := by linarith [abs_momentum_le q μ]
+  rw [hθ, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (K : ℝ) / (K * d : ℕ))]
+  exact mul_le_mul_of_nonneg_left (abs_le_abs_sub_mul_of_abs_le_half hp _) (by positivity)
+
+/-- `|θ|² ≤ (K/K')² |p + 2πm|²` (`abs_momentum_aliasLabel_le`). -/
+theorem sum_momentum_aliasLabel_sq_le (q : Site K) (m : Fin 4 → ℤ) :
+    ∑ μ, momentum (aliasLabel K' q m) μ ^ 2 ≤
+      ((K : ℝ) / K') ^ 2 * ∑ μ, shift (momentum q) m μ ^ 2 := by
+  rw [mul_sum]
+  refine sum_le_sum fun μ _ ↦ ?_
+  rw [← sq_abs, ← sq_abs (shift _ _ _), ← mul_pow]
+  exact pow_le_pow_left₀ (abs_nonneg _) (abs_momentum_aliasLabel_le q m μ) 2
+
+/-- `(K/K')² |p|² ≤ |θ|²` for `K ∣ K'` (`div_mul_abs_momentum_le_abs_momentum_aliasLabel`). -/
+theorem sq_mul_sum_momentum_sq_le_sum_momentum_aliasLabel_sq (h : K ∣ K') (q : Site K)
+    (m : Fin 4 → ℤ) :
+    ((K : ℝ) / K') ^ 2 * ∑ μ, momentum q μ ^ 2 ≤ ∑ μ, momentum (aliasLabel K' q m) μ ^ 2 := by
+  rw [mul_sum]
+  refine sum_le_sum fun μ _ ↦ ?_
+  rw [← sq_abs (momentum q μ), ← sq_abs (momentum (aliasLabel K' q m) μ), ← mul_pow]
+  exact pow_le_pow_left₀ (by positivity)
+    (div_mul_abs_momentum_le_abs_momentum_aliasLabel h q m μ) 2
+
+/-- **The plane wave of an alias on the finer lattice**: `e^{iθ_μ} = e^{i(K/K')(p + 2πm)_μ}`, the
+momentum `θ` of the label being `(K/K')(p + 2πm)` modulo `2π`. -/
+theorem exp_momentum_aliasLabel (q : Site K) (m : Fin 4 → ℤ) (μ : Fin 4) :
+    Complex.exp (Complex.I * (momentum (aliasLabel K' q m) μ : ℝ)) =
+      Complex.exp (Complex.I * ((K : ℝ) / K' * shift (momentum q) m μ : ℝ)) := by
+  obtain ⟨t, ht⟩ := exists_momentum_aliasLabel_eq (K' := K') q m μ
+  rw [ht, Complex.ofReal_add, mul_add, Complex.exp_add]
+  push_cast
+  rw [show Complex.I * (t * (2 * Real.pi)) = t * (2 * Real.pi * Complex.I) by ring,
+    Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
+end AliasMomenta
 
 /-- **The transform `V̌_i` of the field of the level `i`** (Supplement `S-lem:level-sums`,
 `V_i = a_i Q_i H_k B`) for the plane wave `B = c e^{ip·y}` of the label `q` of `T^{(k)}`, on the
@@ -136,33 +246,221 @@ theorem star_dotProduct_minimalSymbol_mulVec_eq_symbolForm (S : Scales) {k i : �
 multiple of `K_i = L^{k-i}K`. -/
 theorem levelField_zero (S : Scales) {k i : ℕ} (hi : i ≤ k) (hk : k ≤ S.mT + S.k)
     {q : Site (S.cellNum k)} (hq : q ≠ 0) (c : Fin 4 → ℂ) : levelField S k i q c 0 = 0 := by
-  have hdvd : S.cellNum k ∣ S.cellNum i :=
-    ⟨_, ((S.L_pow_sub_mul_cellNum hi hk).symm.trans (mul_comm _ _))⟩
+  have hdvd := S.cellNum_dvd_cellNum hi hk
   ext μ
   rw [levelField, Pi.zero_apply, Finset.filter_false_of_mem, Finset.sum_empty, mul_zero]
   intro m _ hm
   exact hq (funext fun ν ↦ by rw [← castHom_aliasLabel hdvd q m ν, hm]; simp)
+
+/-! ### The curvature of the field of a level -/
+
+/-- The spacing of the level `i` in the units of `T^{(k)}`: `|T^{(k)}|^{1/4} / |T^{(i)}|^{1/4} =
+L^{-(k-i)} = a_i`. -/
+theorem Scales.cellNum_div_cellNum (S : Scales) {i k : ℕ} (hi : i ≤ k) (hk : k ≤ S.mT + S.k) :
+    (S.cellNum k : ℝ) / S.cellNum i = ((S.L : ℝ) ^ (k - i))⁻¹ := by
+  rw [← S.L_pow_sub_mul_cellNum hi hk, Nat.cast_mul, Nat.cast_pow, div_mul_cancel_right₀
+    (Nat.cast_ne_zero.2 (NeZero.ne _))]
+
+/-- The ratios of the levels: `a_i L^k = L^i`, `a_i = L^{-(k-i)}`. -/
+theorem Scales.inv_L_pow_sub_mul_L_pow (S : Scales) {i k : ℕ} (hi : i ≤ k) :
+    ((S.L : ℝ) ^ (k - i))⁻¹ * ((S.L ^ k : ℕ) : ℝ) = ((S.L ^ i : ℕ) : ℝ) := by
+  have hL : (S.L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 S.L_pos.ne'
+  push_cast
+  rw [← Nat.sub_add_cancel hi, pow_add, Nat.add_sub_cancel]
+  field_simp
+
+/-- **The curvature of the field of a level** (Supplement `S-eq:plaquette-average` and "The level
+`j`" in the proof of `S-lem:level-sums`): the transform of the curvature of `V_i = a_i Q_i A_*` is
+`(dV_i)ˇ_{μν}(θ) = |T^{(i)}| Σ_{l : θ(l) = θ} a_i² P̂_{μν}(p + l) ĉ_{μν}(l)` with the factor
+`P̂_{μν} = u_i v^{(i)}_μ v^{(i)}_ν` of the plaquette average, `a_i = L^{-(k-i)}`: on the alias `l`,
+`v_μ(θ(l)) = v^{(i)}_μ(a_i(p + l)) a_i ∂_μ(p + l)` (`vs_mul_dsym`), and `ĉ(l)` is the curvature of
+`â_*(l)` (`aliasCurvature_eq`).  The curvature amplitude `v_μ x_ν - v_ν x_μ` is
+`curvatureVector (momentum θ) μ ν ⬝ᵥ x`. -/
+theorem curvatureVector_dotProduct_levelField (S : Scales) {k i : ℕ} (hi : i ≤ k)
+    (hk : k ≤ S.mT + S.k) (q : Site (S.cellNum k)) (c : Fin 4 → ℂ) (θ : Site (S.cellNum i))
+    (μ ν : Fin 4) :
+    curvatureVector (momentum θ) μ ν ⬝ᵥ levelField S k i q c θ =
+      (S.cellNum i : ℂ) ^ 4 * ∑ m ∈ box (Blocks.half S.L k) with aliasLabel (S.cellNum i) q m = θ,
+        ((((S.L : ℝ) ^ (k - i))⁻¹ ^ 2 *
+            uk (S.L ^ i) (((S.L : ℝ) ^ (k - i))⁻¹ • shift (momentum q) m) : ℝ) : ℂ) *
+          (vs (S.L ^ i) (((S.L : ℝ) ^ (k - i))⁻¹ * shift (momentum q) m μ) *
+            vs (S.L ^ i) (((S.L : ℝ) ^ (k - i))⁻¹ * shift (momentum q) m ν)) *
+          aliasCurvature (Blocks.half S.L k) (momentum q) c m μ ν := by
+  have hn : 1 ≤ S.L ^ i := Nat.one_le_pow _ _ S.L_pos
+  have hN : S.L ^ k ≠ 0 := pow_ne_zero _ S.L_pos.ne'
+  have hd1 (m : Fin 4 → ℤ) (ρ : Fin 4) :
+      d1sym (momentum (aliasLabel (S.cellNum i) q m)) ρ =
+        vs (S.L ^ i) (((S.L : ℝ) ^ (k - i))⁻¹ * shift (momentum q) m ρ) *
+          ((((S.L : ℝ) ^ (k - i))⁻¹ : ℝ) * dsym (S.L ^ k) (shift (momentum q) m) ρ) := by
+    rw [vs_mul_dsym hn hN (S.inv_L_pow_sub_mul_L_pow hi), d1sym, exp_momentum_aliasLabel,
+      S.cellNum_div_cellNum hi hk]
+  simp only [curvatureVector_dotProduct, levelField, mul_sum, ← sum_sub_distrib]
+  refine sum_congr rfl fun m hm ↦ ?_
+  obtain ⟨-, rfl⟩ := mem_filter.1 hm
+  rw [hd1, hd1, aliasCurvature_eq, Blocks.two_half_add_one S.odd_L]
+  simp only [Complex.ofReal_mul, Complex.ofReal_pow]
+  ring
+
+/-- **The curvature of the field of a level is at most the sum of the curvatures of its aliases**
+(the proof of Supplement `S-lem:level-sums`, "The level `j`", by the triangle inequality):
+`‖(dV_i)ˇ(θ)‖ ≤ |T^{(i)}| a_i² Σ_{l : θ(l) = θ} ‖ĉ(l)‖`, the factors `P̂_{μν}` of the plaquette
+average having modulus at most one (`abs_uk_le_one`, `vs_norm_le_one`). -/
+theorem sqrt_curvatureNormSq_levelField_le (S : Scales) {k i : ℕ} (hi : i ≤ k)
+    (hk : k ≤ S.mT + S.k) (q : Site (S.cellNum k)) (c : Fin 4 → ℂ) (θ : Site (S.cellNum i)) :
+    √(curvatureNormSq (momentum θ) (levelField S k i q c θ)) ≤
+      (S.cellNum i : ℝ) ^ 4 * ((S.L : ℝ) ^ (k - i))⁻¹ ^ 2 *
+        ∑ m ∈ box (Blocks.half S.L k) with aliasLabel (S.cellNum i) q m = θ,
+          aliasCurvatureNorm (Blocks.half S.L k) (momentum q) c m := by
+  set a : ℝ := ((S.L : ℝ) ^ (k - i))⁻¹
+  set Kᵢ : ℝ := (S.cellNum i : ℝ)
+  set r := Blocks.half S.L k
+  set s := (box r).filter fun m ↦ aliasLabel (S.cellNum i) q m = θ
+  have hn : 1 ≤ S.L ^ i := Nat.one_le_pow _ _ S.L_pos
+  have ha : 0 ≤ a := by positivity
+  -- the summands, indexed by the pairs `(μ, ν)`
+  set z : (Fin 4 → ℤ) → Fin 4 × Fin 4 → ℂ := fun m x ↦ (S.cellNum i : ℂ) ^ 4 *
+    (((a ^ 2 * uk (S.L ^ i) (a • shift (momentum q) m) : ℝ) : ℂ) *
+      (vs (S.L ^ i) (a * shift (momentum q) m x.1) * vs (S.L ^ i) (a * shift (momentum q) m x.2)) *
+      aliasCurvature r (momentum q) c m x.1 x.2)
+  have hcurv : curvatureNormSq (momentum θ) (levelField S k i q c θ) =
+      1 / 2 * ∑ x : Fin 4 × Fin 4, ‖∑ m ∈ s, z m x‖ ^ 2 := by
+    rw [curvatureNormSq, ← Fintype.sum_prod_type']
+    refine congrArg (1 / 2 * ·) (sum_congr rfl fun x _ ↦ ?_)
+    rw [← curvatureVector_dotProduct, curvatureVector_dotProduct_levelField S hi hk, mul_sum]
+  have hz (m : Fin 4 → ℤ) (x : Fin 4 × Fin 4) :
+      ‖z m x‖ ≤ Kᵢ ^ 4 * a ^ 2 * ‖aliasCurvature r (momentum q) c m x.1 x.2‖ := by
+    have hu := abs_uk_le_one hn (a • shift (momentum q) m)
+    have hv₁ := vs_norm_le_one _ hn (a * shift (momentum q) m x.1)
+    have hv₂ := vs_norm_le_one _ hn (a * shift (momentum q) m x.2)
+    simp only [z, norm_mul, norm_pow, Complex.norm_real, Complex.norm_natCast, Real.norm_eq_abs,
+      abs_of_nonneg ha]
+    calc Kᵢ ^ 4 * (a ^ 2 * |uk (S.L ^ i) (a • shift (momentum q) m)| *
+          (‖vs (S.L ^ i) (a * shift (momentum q) m x.1)‖ *
+            ‖vs (S.L ^ i) (a * shift (momentum q) m x.2)‖) *
+          ‖aliasCurvature r (momentum q) c m x.1 x.2‖)
+        ≤ Kᵢ ^ 4 * (a ^ 2 * 1 * (1 * 1) * ‖aliasCurvature r (momentum q) c m x.1 x.2‖) := by
+          gcongr
+      _ = _ := by ring
+  rw [hcurv, Real.sqrt_mul (by norm_num), mul_sum]
+  calc √(1 / 2) * √(∑ x, ‖∑ m ∈ s, z m x‖ ^ 2)
+      ≤ √(1 / 2) * ∑ m ∈ s, √(∑ x, ‖z m x‖ ^ 2) := by
+        gcongr
+        exact sqrt_sum_norm_sum_sq_le s z
+    _ ≤ √(1 / 2) * ∑ m ∈ s,
+          √(∑ x : Fin 4 × Fin 4,
+            (Kᵢ ^ 4 * a ^ 2 * ‖aliasCurvature r (momentum q) c m x.1 x.2‖) ^ 2) := by
+        gcongr with m _ x
+        exact hz m x
+    _ = _ := by
+        rw [mul_sum]
+        refine sum_congr rfl fun m _ ↦ ?_
+        simp only [mul_pow, ← mul_sum]
+        rw [Real.sqrt_mul (by positivity), show (Kᵢ ^ 4) ^ 2 * (a ^ 2) ^ 2 = (Kᵢ ^ 4 * a ^ 2) ^ 2 by
+          ring, Real.sqrt_sq (by positivity), aliasCurvatureNorm, Real.sqrt_mul (by norm_num),
+          ← Fintype.sum_prod_type']
+        ring
+
+/-- **The weighted curvature sums of a level** (the proof of Supplement `S-lem:level-sums`, "The
+level `j`"): for a weight `g ≥ 0` on the momenta of `T^{(i)}` with `g(θ(l)) ≤ G(l)` at every alias,
+`Σ_θ g(θ)² ‖(dV_i)ˇ(θ)‖² ≤ |T^{(i)}|² a_i⁴ (Σ_l G(l) ‖ĉ(l)‖)²`, by
+`sqrt_curvatureNormSq_levelField_le`, collecting the aliases with the same `θ`, and
+`Σ_θ b_θ² ≤ (Σ_θ b_θ)²` for `b_θ ≥ 0`.  The weights `|θ|^α` and `|θ|⁻¹` give the two sums of the
+source. -/
+theorem sum_sq_mul_curvatureNormSq_levelField_le (S : Scales) {k i : ℕ} (hi : i ≤ k)
+    (hk : k ≤ S.mT + S.k) (q : Site (S.cellNum k)) (c : Fin 4 → ℂ)
+    {g : Site (S.cellNum i) → ℝ} {G : (Fin 4 → ℤ) → ℝ} (hg : ∀ θ, 0 ≤ g θ)
+    (hgG : ∀ m ∈ box (Blocks.half S.L k), g (aliasLabel (S.cellNum i) q m) ≤ G m) :
+    ∑ θ, g θ ^ 2 * curvatureNormSq (momentum θ) (levelField S k i q c θ) ≤
+      ((S.cellNum i : ℝ) ^ 4) ^ 2 * (((S.L : ℝ) ^ (k - i))⁻¹ ^ 2) ^ 2 *
+        (∑ m ∈ box (Blocks.half S.L k),
+          G m * aliasCurvatureNorm (Blocks.half S.L k) (momentum q) c m) ^ 2 := by
+  set a : ℝ := ((S.L : ℝ) ^ (k - i))⁻¹
+  set Kᵢ : ℝ := (S.cellNum i : ℝ)
+  set r := Blocks.half S.L k
+  set Y : (Fin 4 → ℤ) → ℝ := aliasCurvatureNorm r (momentum q) c
+  have hY (m : Fin 4 → ℤ) : 0 ≤ Y m := aliasCurvatureNorm_nonneg _ _ _ _
+  have hG (m : Fin 4 → ℤ) (hm : m ∈ box r) : 0 ≤ G m := (hg _).trans (hgG m hm)
+  set b : Site (S.cellNum i) → ℝ := fun θ ↦
+    Kᵢ ^ 4 * a ^ 2 * ∑ m ∈ box r with aliasLabel (S.cellNum i) q m = θ, G m * Y m
+  have hb (θ : Site (S.cellNum i)) : 0 ≤ b θ :=
+    mul_nonneg (by positivity : (0 : ℝ) ≤ Kᵢ ^ 4 * a ^ 2)
+      (sum_nonneg fun m hm ↦ mul_nonneg (hG m (mem_filter.1 hm).1) (hY m))
+  -- one momentum: `g(θ) ‖(dV_i)ˇ(θ)‖ ≤ b(θ)`
+  have hθ (θ : Site (S.cellNum i)) :
+      g θ ^ 2 * curvatureNormSq (momentum θ) (levelField S k i q c θ) ≤ b θ ^ 2 := by
+    rw [← Real.sq_sqrt (curvatureNormSq_nonneg _ _), ← mul_pow]
+    refine pow_le_pow_left₀ (mul_nonneg (hg θ) (Real.sqrt_nonneg _)) ?_ 2
+    calc g θ * √(curvatureNormSq (momentum θ) (levelField S k i q c θ))
+        ≤ g θ * (Kᵢ ^ 4 * a ^ 2 * ∑ m ∈ box r with aliasLabel (S.cellNum i) q m = θ, Y m) :=
+          mul_le_mul_of_nonneg_left (sqrt_curvatureNormSq_levelField_le S hi hk q c θ) (hg θ)
+      _ = Kᵢ ^ 4 * a ^ 2 *
+            ∑ m ∈ box r with aliasLabel (S.cellNum i) q m = θ, g (aliasLabel _ q m) * Y m := by
+          rw [mul_left_comm, mul_sum]
+          congr 1
+          refine sum_congr rfl fun m hm ↦ ?_
+          rw [(mem_filter.1 hm).2]
+      _ ≤ b θ := mul_le_mul_of_nonneg_left (sum_le_sum fun m hm ↦
+          mul_le_mul_of_nonneg_right (hgG m (mem_filter.1 hm).1) (hY m)) (by positivity)
+  calc ∑ θ, g θ ^ 2 * curvatureNormSq (momentum θ) (levelField S k i q c θ)
+      ≤ ∑ θ, b θ ^ 2 := sum_le_sum fun θ _ ↦ hθ θ
+    _ ≤ (∑ θ, b θ) ^ 2 := sum_sq_le_sq_sum_of_nonneg fun θ _ ↦ hb θ
+    _ = _ := by
+        simp only [b, ← mul_sum]
+        rw [sum_fiberwise_of_maps_to fun m _ ↦ mem_univ _]
+        ring
 
 /-- **The curvature of a level, against `|θ|^{2α}`** (the proof of Supplement `S-lem:level-sums`,
 "The curvature of the average" and "The level `j`"): with `a_i = L^{-(k-i)}`,
 `Σ_{θ ≠ 0} |θ|^{2α} ‖(dV_i)ˇ(θ)‖² ≤ |T^{(i)}|² a_i^{4+2α} (Σ_l |p + l|^α ‖ĉ(l)‖)²`.  The
 curvature of `a_i Q_i A` is `a_i²` times an average of the curvature of `A`
 (`S-eq:plaquette-average`), the alias `l` is seen at the momentum `θ(l)` with
-`|θ(l)| ≤ a_i |p + l|`, and the aliases with the same `θ` are collected. -/
+`|θ(l)| ≤ a_i |p + l|`, and the aliases with the same `θ` are collected
+(`sum_sq_mul_curvatureNormSq_levelField_le` with the weight `|θ|^α`). -/
 theorem sum_rpow_mul_curvatureNormSq_levelField_le (S : Scales) {k i : ℕ} (hi : i ≤ k)
-    (hk : k ≤ S.mT + S.k) {q : Site (S.cellNum k)} (hq : q ≠ 0) (c : Fin 4 → ℂ) {α : ℝ}
-    (hα : 0 ≤ α) :
+    (hk : k ≤ S.mT + S.k) (q : Site (S.cellNum k)) (c : Fin 4 → ℂ) {α : ℝ} (hα : 0 ≤ α) :
     ∑ θ with θ ≠ 0, (∑ μ, momentum θ μ ^ 2) ^ α *
         curvatureNormSq (momentum θ) (levelField S k i q c θ) ≤
       ((S.cellNum i : ℝ) ^ 4) ^ 2 * (((S.L : ℝ) ^ (k - i))⁻¹) ^ (4 + 2 * α) *
         (∑ m ∈ box (Blocks.half S.L k), (∑ μ, shift (momentum q) m μ ^ 2) ^ (α / 2) *
           aliasCurvatureNorm (Blocks.half S.L k) (momentum q) c m) ^ 2 := by
-  sorry
+  have hKa := S.cellNum_div_cellNum hi hk
+  have ha : 0 < ((S.L : ℝ) ^ (k - i))⁻¹ := inv_pos.2 (pow_pos (Nat.cast_pos.2 S.L_pos) _)
+  -- the weight `|θ|^α`, at most `a_i^α |p + l|^α` at the alias `l`
+  have hgG (m : Fin 4 → ℤ) (_ : m ∈ box (Blocks.half S.L k)) :
+      (∑ μ, momentum (aliasLabel (S.cellNum i) q m) μ ^ 2) ^ (α / 2) ≤
+        ((S.L : ℝ) ^ (k - i))⁻¹ ^ α * (∑ μ, shift (momentum q) m μ ^ 2) ^ (α / 2) := by
+    rw [← hKa] at ha ⊢
+    refine (Real.rpow_le_rpow (by positivity) (sum_momentum_aliasLabel_sq_le q m)
+      (by positivity)).trans_eq ?_
+    rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast,
+      ← Real.rpow_mul ha.le]
+    congr 2
+    push_cast
+    ring
+  have h := sum_sq_mul_curvatureNormSq_levelField_le S hi hk q c
+    (fun θ ↦ by positivity : ∀ θ, 0 ≤ (∑ μ, momentum θ μ ^ 2) ^ (α / 2)) hgG
+  generalize ((S.L : ℝ) ^ (k - i))⁻¹ = a at ha h ⊢
+  have e : a ^ (4 + 2 * α) = (a ^ 2) ^ 2 * (a ^ α) ^ 2 := by
+    rw [Real.rpow_add ha, mul_comm 2 α, Real.rpow_mul ha.le, Real.rpow_ofNat, Real.rpow_ofNat]
+    ring
+  calc ∑ θ with θ ≠ 0, (∑ μ, momentum θ μ ^ 2) ^ α *
+        curvatureNormSq (momentum θ) (levelField S k i q c θ)
+      = ∑ θ with θ ≠ 0, ((∑ μ, momentum θ μ ^ 2) ^ (α / 2)) ^ 2 *
+          curvatureNormSq (momentum θ) (levelField S k i q c θ) := by
+        refine sum_congr rfl fun θ _ ↦ ?_
+        rw [← Real.rpow_mul_natCast (by positivity), Nat.cast_ofNat, div_mul_cancel₀ α two_ne_zero]
+    _ ≤ _ := (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun θ _ _ ↦
+        mul_nonneg (sq_nonneg _) (curvatureNormSq_nonneg _ _)).trans h
+    _ = _ := by
+        simp only [mul_assoc, ← mul_sum]
+        rw [e]
+        ring
 
 /-- **The curvature of a level, against `|θ|⁻²`** (the proof of Supplement `S-lem:level-sums`,
 "The level `j`", "in the same way"): every momentum `θ(l)` of the field of the level `i` has
 `|θ(l)| ≥ a_i |p|`, so that
-`Σ_{θ ≠ 0} |θ|⁻² ‖(dV_i)ˇ(θ)‖² ≤ |T^{(i)}|² a_i² |p|⁻² (Σ_l ‖ĉ(l)‖)²`. -/
+`Σ_{θ ≠ 0} |θ|⁻² ‖(dV_i)ˇ(θ)‖² ≤ |T^{(i)}|² a_i² |p|⁻² (Σ_l ‖ĉ(l)‖)²`
+(`sum_sq_mul_curvatureNormSq_levelField_le` with the weight `|θ|⁻¹`). -/
 theorem sum_inv_mul_curvatureNormSq_levelField_le (S : Scales) {k i : ℕ} (hi : i ≤ k)
     (hk : k ≤ S.mT + S.k) {q : Site (S.cellNum k)} (hq : q ≠ 0) (c : Fin 4 → ℂ) :
     ∑ θ with θ ≠ 0, (∑ μ, momentum θ μ ^ 2)⁻¹ *
@@ -171,7 +469,36 @@ theorem sum_inv_mul_curvatureNormSq_levelField_le (S : Scales) {k i : ℕ} (hi :
         (∑ μ, momentum q μ ^ 2)⁻¹ *
         (∑ m ∈ box (Blocks.half S.L k),
           aliasCurvatureNorm (Blocks.half S.L k) (momentum q) c m) ^ 2 := by
-  sorry
+  have hKa := S.cellNum_div_cellNum hi hk
+  have ha : 0 < ((S.L : ℝ) ^ (k - i))⁻¹ := inv_pos.2 (pow_pos (Nat.cast_pos.2 S.L_pos) _)
+  have hs := sum_momentum_sq_pos hq
+  have ht : 0 < √(∑ μ, momentum q μ ^ 2) := Real.sqrt_pos.2 hs
+  -- the weight `|θ|⁻¹`, at most `a_i⁻¹ |p|⁻¹` at every alias
+  have hgG (m : Fin 4 → ℤ) (_ : m ∈ box (Blocks.half S.L k)) :
+      (√(∑ μ, momentum (aliasLabel (S.cellNum i) q m) μ ^ 2))⁻¹ ≤
+        (((S.L : ℝ) ^ (k - i))⁻¹)⁻¹ * (√(∑ μ, momentum q μ ^ 2))⁻¹ := by
+    rw [← mul_inv]
+    refine inv_anti₀ (by positivity) ?_
+    rw [← Real.sqrt_sq ha.le, ← Real.sqrt_mul (sq_nonneg _), ← hKa]
+    exact Real.sqrt_le_sqrt
+      (sq_mul_sum_momentum_sq_le_sum_momentum_aliasLabel_sq (S.cellNum_dvd_cellNum hi hk) q m)
+  have h := sum_sq_mul_curvatureNormSq_levelField_le S hi hk q c
+    (fun θ ↦ by positivity : ∀ θ, 0 ≤ (√(∑ μ, momentum θ μ ^ 2))⁻¹) hgG
+  rw [show (∑ μ, momentum q μ ^ 2)⁻¹ = ((√(∑ μ, momentum q μ ^ 2)) ^ 2)⁻¹ by
+    rw [Real.sq_sqrt hs.le]]
+  generalize ((S.L : ℝ) ^ (k - i))⁻¹ = a at ha h ⊢
+  generalize √(∑ μ, momentum q μ ^ 2) = t at ht h ⊢
+  calc ∑ θ with θ ≠ 0, (∑ μ, momentum θ μ ^ 2)⁻¹ *
+        curvatureNormSq (momentum θ) (levelField S k i q c θ)
+      = ∑ θ with θ ≠ 0, ((√(∑ μ, momentum θ μ ^ 2))⁻¹) ^ 2 *
+          curvatureNormSq (momentum θ) (levelField S k i q c θ) := by
+        refine sum_congr rfl fun θ _ ↦ ?_
+        rw [inv_pow, Real.sq_sqrt (by positivity)]
+    _ ≤ _ := (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun θ _ _ ↦
+        mul_nonneg (sq_nonneg _) (curvatureNormSq_nonneg _ _)).trans h
+    _ = _ := by
+        simp only [mul_assoc, ← mul_sum]
+        field_simp
 
 /-! ### The sum over the levels -/
 
@@ -234,7 +561,7 @@ theorem norm_symbolForm_levelField_le (S : Scales) {k i : ℕ} (hi : i ≤ k) (h
     field_simp
     ring
   refine (hr.norm_symbolForm_le_of_sum_le hCR hε
-    (sum_rpow_mul_curvatureNormSq_levelField_le S hi hk hq c hα₀)
+    (sum_rpow_mul_curvatureNormSq_levelField_le S hi hk q c hα₀)
     (sum_inv_mul_curvatureNormSq_levelField_le S hi hk hq c)).trans ?_
   calc Real.pi ^ 2 / 4 * (Kᵢ ^ 4)⁻¹ * (CR * ((Kᵢ ^ 4) ^ 2 * a ^ (4 + 2 * α) * X ^ 2) +
         ε * ((Kᵢ ^ 4) ^ 2 * a ^ 2 * s⁻¹ * X₀ ^ 2))

@@ -55,6 +55,11 @@ theorem curvatureVector_dotProduct (p : Fin 4 → ℝ) (μ ν : Fin 4) (c : Fin 
 def curvatureNormSq (p : Fin 4 → ℝ) (c : Fin 4 → ℂ) : ℝ :=
   1 / 2 * ∑ μ, ∑ ν, ‖d1sym p μ * c ν - d1sym p ν * c μ‖ ^ 2
 
+/-- `|∂¹b|² ≥ 0`. -/
+theorem curvatureNormSq_nonneg (p : Fin 4 → ℝ) (c : Fin 4 → ℂ) : 0 ≤ curvatureNormSq p c := by
+  unfold curvatureNormSq
+  positivity
+
 /-- At the momentum `(t, 0, 0, 0)` and the amplitude `e₂`, `|∂¹b|² = |e^{it} - 1|²`. -/
 theorem curvatureNormSq_single_zero_single_one (t : ℝ) :
     curvatureNormSq (Pi.single 0 t) (Pi.single 1 1) = ‖Complex.exp (Complex.I * t) - 1‖ ^ 2 := by

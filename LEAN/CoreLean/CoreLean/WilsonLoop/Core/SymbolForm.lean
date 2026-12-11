@@ -216,7 +216,7 @@ theorem norm_star_dotProduct_mulVec_le {r : Site K → Matrix (Fin 4) (Fin 4) �
   have hv : 4 / Real.pi ^ 2 * s ≤ nsq (d1sym (momentum θ)) :=
     (Del0_bounds fun μ ↦ abs_momentum_le θ μ).1
   have hv0 : 0 < nsq (d1sym (momentum θ)) := lt_of_lt_of_le (by positivity) hv
-  have hc : 0 ≤ curvatureNormSq (momentum θ) x := by unfold curvatureNormSq; positivity
+  have hc := curvatureNormSq_nonneg (momentum θ) x
   have key := norm_star_dotProduct_mulVec_mul_le (h.annihilates θ) x
   have hrpow : s ^ (1 + α) = s * s ^ α := by rw [Real.rpow_add hs, Real.rpow_one]
   have hle : ‖star x ⬝ᵥ (r θ *ᵥ x)‖ ≤
