@@ -177,6 +177,14 @@ theorem unitBox_subset_activityPolydisc (Z₀ : Finset g.Idx) (σ : Finset G.Idx
     exact ht.2.trans_lt hR,
     fun hΔ ↦ hp.2 Δ hΔ⟩
 
+/-- The points at which the coefficient `f_σ` reads `f` lie in the polydisc of all the parameters
+outside the centre, of a radius `R > 1`. -/
+theorem unitBox_subset_activityPolydisc_compl (Z₀ : Finset g.Idx) (σ : Finset G.Idx)
+    (hR : 1 < R) :
+    ParamExp.unitBox σ 0 ⊆ activityPolydisc g G Z₀ (activityCentre g G Z₀)ᶜ R :=
+  (unitBox_subset_activityPolydisc Z₀ σ hR).trans
+    (activityPolydisc_subset_compl Z₀ σ (zero_lt_one.trans hR))
+
 variable (g G) in
 /-- **The domain of `lem:activity-term`** in `(s, λ)`: the polydisc `|s(Δ)| < e^{κ₁+1}`, `Δ ∈ σ`,
 times the set `𝓛` of the parameters `λ`. -/
@@ -397,10 +405,10 @@ theorem paramTerm_eq_sum_pairParamTerm [Fintype ι] [Fintype 𝔊] (l : P) (a : 
     D.paramTerm K m c O l a Z₀ s = K.pairSum (fun 𝒟 B ↦ D.pairParamTerm K m c O l a 𝒟 B s) Z₀ := by
   rw [paramTerm_def, paramIntegral_def]
   simp_rw [resummedTerm, FluctuationGeometry.pairSum_def]
-  rw [ConditioningOperators.condIntegral_finsetSum (K.pairsOf Z₀)
-    (FluctuationGeometry.forall_mem_pairsOf.2 h)]
-  refine Finset.sum_congr rfl fun q hq ↦ ?_
-  rw [pairParamTerm_def, (FluctuationGeometry.mem_pairsOf.1 hq).2, paramIntegral_def]
+  rw [ConditioningOperators.condIntegral_finsetSum _ ?_]
+  · refine Finset.sum_congr rfl (FluctuationGeometry.forall_mem_pairsOf.2 fun 𝒟 B _ hZ ↦ ?_)
+    rw [pairParamTerm_def, hZ, paramIntegral_def]
+  · exact FluctuationGeometry.forall_mem_pairsOf.2 h
 
 /-- **The conclusion of `lem:activity-term` for a term `f_{𝐃,P,𝔠}`** on a set `U` of `(s, λ)`:
 the term is defined (its integrals converge, `ConditioningOperators.IsCondIntegrable`), it is
@@ -478,6 +486,15 @@ theorem ActivityConditions.M_pos {κ κ₁ δI M εV cA CA : ℝ}
 theorem ActivityConditions.one_lt_exp {κ κ₁ δI M εV cA CA : ℝ}
     (h : ActivityConditions κ κ₁ δI M εV cA CA) : 1 < Real.exp (κ₁ + 1) :=
   Real.one_lt_exp_iff.2 (by linarith [h.one_le_κ₁])
+
+/-- The points of the unit box at `0` lie in the polydisc of all the parameters outside the
+centre, of the radius `e^{κ₁+1}` of `lem:activity-term`. -/
+theorem ActivityConditions.unitBox_subset_activityPolydisc_compl {κ κ₁ δI M εV cA CA : ℝ}
+    (h : ActivityConditions κ κ₁ δI M εV cA CA) {n : ℕ} [NeZero n] {g G : CubeGrid n}
+    (Z₀ : Finset g.Idx) (σ : Finset G.Idx) :
+    ParamExp.unitBox σ 0 ⊆ CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ
+      (Real.exp (κ₁ + 1)) :=
+  CubeGrid.unitBox_subset_activityPolydisc_compl Z₀ σ h.one_lt_exp
 
 /-- The conditions on the numbers hold for every smaller `C_A`. -/
 theorem ActivityConditions.mono_CA {κ κ₁ δI M εV cA CA CA' : ℝ}

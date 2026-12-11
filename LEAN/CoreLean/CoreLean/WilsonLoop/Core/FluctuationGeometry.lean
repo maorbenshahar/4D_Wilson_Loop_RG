@@ -378,10 +378,12 @@ theorem mk_mem_pairsOf_pairUnion {𝒟 : Finset ι} {B : Finset T} (hB : B ⊆ K
   mem_pairsOf.2 ⟨hB, rfl⟩
 
 /-- **A property of the pairs of `Z₀`**, stated on the pairs `(𝐃, P)` with `P ⊆ outerBonds 𝐃` and
-`Z₀(𝐃, P) = Z₀`: the form in which the hypotheses of the sums over the pairs are given. -/
-theorem forall_mem_pairsOf {Z₀ : Finset Q} {p : Finset ι → Finset T → Prop} :
-    (∀ q ∈ K.pairsOf Z₀, p q.1 q.2) ↔
-      ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ → p 𝒟 B := by
+`Z₀(𝐃, P) = Z₀`: the form in which the hypotheses of the sums over the pairs are given.  The
+property is a predicate on the pairs `q`, so that it is found from the left side (for instance
+`fun q ↦ AnalyticOnNhd ℂ (f q.1 q.2) U` from the hypothesis of `ParamExp.coeff_sum`). -/
+theorem forall_mem_pairsOf {Z₀ : Finset Q} {p : Finset ι × Finset T → Prop} :
+    (∀ q ∈ K.pairsOf Z₀, p q) ↔
+      ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ → p (𝒟, B) := by
   simp only [mem_pairsOf, Prod.forall, and_imp]
 
 /-- **`(∅, ∅)` is the only pair of `∅`** (Core, `def:fluctuation-activities`(ii): "if `𝔊 = ∅`, the

@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.ActivitySumConstants
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 import CoreLean.WilsonLoop.Core.ActivityTerm
 import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
 /-!
@@ -359,16 +360,6 @@ theorem sum_activityDomainWeight_add_le {T ι 𝔊 : Type*} [Fintype T] [Fintype
         rw [hR, activitySumConstant]
         ring
 
-/-- The points of the unit box at `0` lie in the polydisc of all the parameters outside the
-centre, of the radius `e^{κ₁+1}` of `lem:activity-term`. -/
-theorem ActivityConditions.unitBox_subset_activityPolydisc_compl {κ κ₁ δI M εV cA CA : ℝ}
-    (h : ActivityConditions κ κ₁ δI M εV cA CA) {n : ℕ} [NeZero n] {g G : CubeGrid n}
-    (Z₀ : Finset g.Idx) (σ : Finset G.Idx) :
-    ParamExp.unitBox σ 0 ⊆ CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ
-      (Real.exp (κ₁ + 1)) :=
-  (CubeGrid.unitBox_subset_activityPolydisc _ σ h.one_lt_exp).trans
-    (CubeGrid.activityPolydisc_subset_compl _ σ (zero_lt_one.trans h.one_lt_exp))
-
 /-! ### The coefficient of a term holomorphic on the domain of `lem:activity-term` -/
 
 section Coefficient
@@ -385,8 +376,7 @@ theorem CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain
     {l : P} (hl : l ∈ 𝓛) :
     AnalyticOnNhd ℂ (F l)
       (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
-  (hF.comp (differentiableOn_id.prodMk (differentiableOn_const l)) fun _ hs ↦ ⟨hs, hl⟩)
-    |>.analyticOnNhd_of_finiteDimensional (CubeGrid.isOpen_activityPolydisc_compl _ _)
+  (hF.curry_left hl).analyticOnNhd_of_finiteDimensional (CubeGrid.isOpen_activityPolydisc_compl _ _)
 
 variable {κ δI M εV cA CA : ℝ} (h : ActivityConditions κ κ₁ δI M εV cA CA)
   (hF : DifferentiableOn ℂ (fun x ↦ F x.2 x.1)
@@ -401,10 +391,7 @@ theorem ActivityConditions.differentiableOn_coeff_of_differentiableOn (σ : Fins
   have hbox := h.unitBox_subset_activityPolydisc_compl (G := G) Z₀ σ
   refine ParamExp.differentiableOn_coeff
     (fun l hl ↦ (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain hF hl).mono hbox)
-    fun q hq ↦ ?_
-  have hq' : DifferentiableOn ℂ (fun l : P ↦ ((q, l) : (G.Idx → ℂ) × P)) 𝓛 :=
-    (differentiableOn_const q).prodMk differentiableOn_id
-  exact (hF.comp hq' fun l hl ↦ ⟨hbox hq, hl⟩ :)
+    fun _ hq ↦ hF.curry_right (hbox hq)
 
 /-- **The coefficient of a term** (Core, the proof of `lem:activity-sum`, "The terms"):
 `lem:parameter-expansion` on the polydisc `|s(Δ)| < e^{κ₁+1}` of `lem:activity-term` bounds the
@@ -435,9 +422,7 @@ theorem ActivityConditions.coeff_pairSum {T ι 𝔊 : Type*} [Fintype T] [Decida
     ParamExp.coeff σ (K.pairSum (f l) Z₀) 0 =
       K.pairSum (fun 𝒟 B ↦ ParamExp.coeff σ (f l 𝒟 B) 0) Z₀ := by
   rw [FluctuationGeometry.pairSum_def, FluctuationGeometry.pairSum_def,
-    ParamExp.coeff_sum _ (FluctuationGeometry.forall_mem_pairsOf
-      (p := fun 𝒟 B ↦ AnalyticOnNhd ℂ (f l 𝒟 B) (ParamExp.unitBox σ 0)) |>.2
-        fun 𝒟 B hB hZ ↦ ?_)]
+    ParamExp.coeff_sum _ (FluctuationGeometry.forall_mem_pairsOf.2 fun 𝒟 B hB hZ ↦ ?_)]
   subst hZ
   exact (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain (F := fun l ↦ f l 𝒟 B)
     (hfd _ _ hB hZ₀) hl).mono

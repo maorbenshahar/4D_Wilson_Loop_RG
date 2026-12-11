@@ -308,16 +308,11 @@ theorem isCondIntegrable_resummedTerm (hc : IsActivityTermConstants.{u} c γf CB
     (hp : (s, l) ∈ CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) :
     (O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀) 0
       fun A ↦ D.resummedTerm K m l Z₀ (extendByZero ℝ F (↑) A) := by
-  have h : (O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀) 0
-      (K.pairSum (fun 𝒟 B A ↦ D.pairTerm K m l 𝒟 B (extendByZero ℝ F (↑) A)) Z₀) :=
-    FluctuationGeometry.pairSum_induction ((O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀) 0)
-      (fun _ _ ↦ ConditioningOperators.IsCondIntegrable.add)
-      (ConditioningOperators.isCondIntegrable_zero 0) fun 𝒟 B hB hZ ↦ by
-        subst hZ
-        exact hc.isCondIntegrable_pairTerm hS hB hZ₀ hσ hO hp
-  convert h using 1
-  ext A
-  rw [FluctuationGeometry.pairSum_apply, FluctuationData.resummedTerm]
+  simp_rw [FluctuationData.resummedTerm, FluctuationGeometry.pairSum_def]
+  refine ConditioningOperators.IsCondIntegrable.finsetSum _
+    (FluctuationGeometry.forall_mem_pairsOf.2 fun 𝒟 B hB hZ ↦ ?_)
+  subst hZ
+  exact hc.isCondIntegrable_pairTerm hS hB hZ₀ hσ hO hp
 
 /-- **`f(Z₀; ·)` is analytic on every box of parameters at `0`** (`lem:fluctuation-identity`(i)),
 in the setting of `lem:activity-term`. -/
@@ -329,8 +324,7 @@ theorem analyticOnNhd_paramTerm (hc : IsActivityTermConstants.{u} c γf CB cA CA
     AnalyticOnNhd ℂ (D.paramTerm K m c O l 0 Z₀) (ParamExp.unitBox σ 0) :=
   ((hc.differentiableOn_paramTerm_of_mem hS hZ₀ hO hl).analyticOnNhd_of_finiteDimensional
     (CubeGrid.isOpen_activityPolydisc_compl Z₀ _)).mono
-    ((CubeGrid.unitBox_subset_activityPolydisc Z₀ σ hS.one_lt_exp).trans
-      (CubeGrid.activityPolydisc_subset_compl Z₀ σ (zero_lt_one.trans hS.one_lt_exp)))
+    (hS.unitBox_subset_activityPolydisc_compl Z₀ σ)
 
 variable {𝔊₁ 𝔊₂ E₁ E₂ : Type u} [Fintype 𝔊₁] [Fintype 𝔊₂] {e : 𝔊₁ ⊕ 𝔊₂ ≃ 𝔊}
   [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [CompleteSpace E₁] [NormedAddCommGroup E₂]
