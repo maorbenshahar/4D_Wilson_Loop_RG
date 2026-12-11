@@ -35,7 +35,8 @@ sets `Y₀(𝐃)`, `Z₀`, and `Z` nor the terms."  This file formalises the two
 
 ## Implementation notes
 
-* **The marks of a single factor** are indexed by `Unit`, the space of the factor is its target
+* **The marks of a single factor** are indexed by `PUnit` (in every universe, so that the single
+  factor's data live in the universe of the settings), the space of the factor is its target
   `E'`, and its product is the identity, `FluctuationData.singleProd E'`.
 * **The bonds of the product factor** are the bonds of `S` in `D^#`, so that the product factor is
   marked on its set (`FluctuationData.isMarkedOn_prodMarks`); they contain the bonds of the factors
@@ -49,6 +50,8 @@ sets `Y₀(𝐃)`, `Z₀`, and `Z` nor the terms."  This file formalises the two
 open MeasureTheory ContinuousLinearMap Finset
 
 noncomputable section
+
+universe v
 
 namespace CoreLean.WilsonLoop
 
@@ -76,12 +79,12 @@ namespace FluctuationGeometry
 variable {T ι 𝔊 Q : Type*} (K : FluctuationGeometry T ι 𝔊 Q)
 
 /-- **The geometry with a single mark**, whose set is `X`, and the domains and the bonds of `K`. -/
-abbrev singleMark (X : Finset Q) : FluctuationGeometry T ι Unit Q :=
+abbrev singleMark (X : Finset Q) : FluctuationGeometry T ι PUnit.{v + 1} Q :=
   K.withMarks fun _ ↦ X
 
 /-- **The geometry of the product of the marked factors** (Core, the proof of `lem:odd-factors`):
 a single mark, whose set is `D^# = ⋃_G D_G`. -/
-abbrev prodMarks [Fintype 𝔊] [DecidableEq Q] : FluctuationGeometry T ι Unit Q :=
+abbrev prodMarks [Fintype 𝔊] [DecidableEq Q] : FluctuationGeometry T ι PUnit.{v + 1} Q :=
   K.singleMark (K.markedUnion univ)
 
 /-- The union `D^#` of the geometry with a single mark is its set. -/
@@ -96,11 +99,17 @@ end FluctuationGeometry
 
 namespace FluctuationData
 
-/-- **The product of a single marked factor**: the multilinear map of the one mark `() : Unit`
+/-- **The product of a single marked factor**: the multilinear map of the one mark `PUnit.unit`
 which is the identity of the space `E'` of the factor. -/
 abbrev singleProd (E' : Type*) [NormedAddCommGroup E'] [NormedSpace ℂ E'] :
-    ContinuousMultilinearMap ℂ (fun _ : Unit ↦ E') E' :=
-  ContinuousMultilinearMap.ofSubsingleton ℂ E' E' () (.id ℂ E')
+    ContinuousMultilinearMap ℂ (fun _ : PUnit.{v + 1} ↦ E') E' :=
+  ContinuousMultilinearMap.ofSubsingleton ℂ E' E' PUnit.unit (.id ℂ E')
+
+/-- The product of a single marked factor is the factor. -/
+@[simp]
+theorem singleProd_apply {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E']
+    (x : PUnit.{v + 1} → E') : singleProd E' x = x PUnit.unit :=
+  rfl
 
 section Product
 
@@ -111,14 +120,14 @@ variable {T F P ι 𝔊 Q E' : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddComm
 /-- **The data with a single marked factor** `X` on the bonds `S`, and the cut-offs and the
 potentials of `D`. -/
 abbrev singleMark (S : Finset T) (X : P → (T → F) → E') :
-    FluctuationData T F P ι Unit fun _ ↦ E' :=
+    FluctuationData T F P ι PUnit.{v + 1} fun _ ↦ E' :=
   D.withMarks (fun _ ↦ S) fun _ ↦ X
 
 /-- **The product of the marked factors as a single factor** (Core, the proof of `lem:odd-factors`:
 "a single factor with the support `D` and the values `𝒳_{𝔊'}`"): the factor
 `𝒳(λ, A) = m (𝒳_G(λ, A))_G` on the bonds of `S` in `D^#`. -/
 abbrev prodMarks [Fintype T] [Fintype 𝔊] [DecidableEq Q] (K : FluctuationGeometry T ι 𝔊 Q)
-    (m : ContinuousMultilinearMap ℂ E E') : FluctuationData T F P ι Unit fun _ ↦ E' :=
+    (m : ContinuousMultilinearMap ℂ E E') : FluctuationData T F P ι PUnit.{v + 1} fun _ ↦ E' :=
   D.singleMark (K.bondsIn (K.markedUnion univ)) fun l A ↦ m fun G ↦ D.marked G l A
 
 variable [Fintype T] [Fintype 𝔊] [DecidableEq Q] (K : FluctuationGeometry T ι 𝔊 Q)
@@ -157,7 +166,7 @@ section Linear
 
 variable {T F P ι 𝔊 Q E' : Type*} {E : 𝔊 → Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E']
   {D : FluctuationData T F P ι 𝔊 E} [Fintype T] [DecidableEq Q]
-  (K₁ : FluctuationGeometry T ι Unit Q) (S : Finset T) (X X' : P → (T → F) → E')
+  (K₁ : FluctuationGeometry T ι PUnit.{v + 1} Q) (S : Finset T) (X X' : P → (T → F) → E')
 
 /-- The term of a pair is additive in the single factor. -/
 theorem pairTerm_singleMark_add (l : P) (𝒟 : Finset ι) (B : Finset T) (A : T → F) :
