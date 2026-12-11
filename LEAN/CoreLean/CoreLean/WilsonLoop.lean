@@ -155,6 +155,7 @@ import CoreLean.WilsonLoop.Core.MarkedActivityConstants
 import CoreLean.WilsonLoop.Core.MarkedActivityGeometry
 import CoreLean.WilsonLoop.Core.MarkedExpansion
 import CoreLean.WilsonLoop.Core.MarkedFamilies
+import CoreLean.WilsonLoop.Core.MarkedOddFactors
 import CoreLean.WilsonLoop.Core.MarkedPolymerSum
 import CoreLean.WilsonLoop.Core.MeanActivityTerm
 import CoreLean.WilsonLoop.Core.MeanChainsRegular
