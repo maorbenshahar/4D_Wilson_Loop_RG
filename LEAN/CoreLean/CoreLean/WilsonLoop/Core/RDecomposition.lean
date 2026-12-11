@@ -167,20 +167,15 @@ variable (P : ROperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
 /-- `Π^Θ_X • Φ` is integrable for an integrable `Φ`: `Π^Θ_X` is bounded
 (`bddAbove_range_operationGaugeFactor`). -/
 theorem integrable_operationGaugeFactor_smul (hΦ : Integrable Φ t.measure) :
-    Integrable (fun x ↦ t.operationGaugeFactor P hL 𝔫 X R s x • Φ x) t.measure := by
-  obtain ⟨c, hc⟩ := t.bddAbove_range_operationGaugeFactor P hL 𝔫 (X := X) (R := R) (s := s)
-  refine hΦ.bdd_smul c (t.measurable_operationGaugeFactor P hL 𝔫).aestronglyMeasurable
-    (.of_forall fun x ↦ ?_)
-  rw [Real.norm_of_nonneg (t.operationGaugeFactor_nonneg P hL 𝔫 x)]
-  exact hc (Set.mem_range_self x)
+    Integrable (fun x ↦ t.operationGaugeFactor P hL 𝔫 X R s x • Φ x) t.measure :=
+  hΦ.smul_of_nonneg_of_bddAbove (t.measurable_operationGaugeFactor P hL 𝔫).aestronglyMeasurable
+    (t.operationGaugeFactor_nonneg P hL 𝔫) (t.bddAbove_range_operationGaugeFactor P hL 𝔫)
 
 /-- `P_X • Φ` is integrable for an integrable `Φ`: `P_X ∈ [0, 1]`. -/
 theorem integrable_operationAverageFactor_smul (hΦ : Integrable Φ t.measure) :
     Integrable (fun x ↦ t.operationAverageFactor P hL 𝔫 X R s x • Φ x) t.measure :=
-  hΦ.bdd_smul 1 (t.measurable_operationAverageFactor P hL 𝔫).aestronglyMeasurable
-    (.of_forall fun x ↦ by
-      rw [Real.norm_of_nonneg (t.operationAverageFactor_mem_Icc P hL 𝔫 x).1]
-      exact (t.operationAverageFactor_mem_Icc P hL 𝔫 x).2)
+  hΦ.smul_of_mem_Icc (t.measurable_operationAverageFactor P hL 𝔫).aestronglyMeasurable
+    (.of_forall (t.operationAverageFactor_mem_Icc P hL 𝔫))
 
 /-- `(1 - P_X) • Φ` is integrable for an integrable `Φ`. -/
 theorem integrable_one_sub_operationAverageFactor_smul (hΦ : Integrable Φ t.measure) :
@@ -233,15 +228,13 @@ theorem integrable_prod_operationGaugeFactor_add_one_sub_smul
     (S : Finset (Finset (C.pi n t.label.ord_le).Idx)) {Φ : t.Field → E}
     (hΦ : Integrable Φ t.measure) :
     Integrable (fun x ↦ (∏ X ∈ S, (t.operationGaugeFactor P hL 𝔫 X (r X) s x +
-      (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x))) • Φ x) t.measure := by
-  obtain ⟨c, hc⟩ := t.bddAbove_range_prod_operationGaugeFactor_add_one_sub P hL 𝔫 r s S
-  refine hΦ.bdd_smul c (Finset.measurable_fun_prod _ fun X _ ↦
+      (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x))) • Φ x) t.measure :=
+  hΦ.smul_of_nonneg_of_bddAbove (Finset.measurable_fun_prod _ fun _ _ ↦
       (t.measurable_operationGaugeFactor P hL 𝔫).add
         (measurable_const.sub (t.measurable_operationAverageFactor P hL 𝔫))).aestronglyMeasurable
-    (.of_forall fun x ↦ ?_)
-  rw [Real.norm_of_nonneg (prod_nonneg fun X _ ↦ add_nonneg
-    (t.operationGaugeFactor_nonneg P hL 𝔫 x) (t.one_sub_operationAverageFactor_mem_Icc P hL 𝔫 x).1)]
-  exact hc (Set.mem_range_self x)
+    (fun x ↦ prod_nonneg fun _ _ ↦ add_nonneg (t.operationGaugeFactor_nonneg P hL 𝔫 x)
+      (t.one_sub_operationAverageFactor_mem_Icc P hL 𝔫 x).1)
+    (t.bddAbove_range_prod_operationGaugeFactor_add_one_sub P hL 𝔫 r s S)
 
 /-- **The replacement in all the components** (Core, the proof of `lem:r-decomposition`: "the
 product over the small and old components of `Π^Θ_X + (1 - P_X)`, expanded into the sum over `𝒳`,

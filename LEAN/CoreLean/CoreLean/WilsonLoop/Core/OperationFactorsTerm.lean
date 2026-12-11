@@ -407,12 +407,11 @@ theorem bddAbove_range_rDecompositionWeight :
 `τ_{t,𝒳}`.** -/
 theorem integrable_rDecompositionWeight_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : t.Field → E} (hΦ : Integrable Φ t.measure) :
-    Integrable (fun x ↦ t.rDecompositionWeight P hL 𝔫 r s 𝒳 x • Φ x) t.measure := by
-  obtain ⟨c, hc⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s 𝒳
-  exact hΦ.bdd_smul c (t.measurable_rDecompositionWeight P hL 𝔫 r s 𝒳).aestronglyMeasurable
-    (.of_forall fun x ↦ by
-      rw [Real.norm_of_nonneg (t.rDecompositionWeight_nonneg P hL 𝔫 r s 𝒳 x)]
-      exact hc (Set.mem_range_self x))
+    Integrable (fun x ↦ t.rDecompositionWeight P hL 𝔫 r s 𝒳 x • Φ x) t.measure :=
+  hΦ.smul_of_nonneg_of_bddAbove
+    (t.measurable_rDecompositionWeight P hL 𝔫 r s 𝒳).aestronglyMeasurable
+    (t.rDecompositionWeight_nonneg P hL 𝔫 r s 𝒳)
+    (t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s 𝒳)
 
 /-- **The term `τ_{t,𝒳}`** (Core, `def:r-operation`(ii)) for a set `𝒳` of small and old components
 of the label of `τ_t`: the term `τ_t` with its density multiplied by `Π^Θ_X` for every `X ∈ 𝒳` and
@@ -462,14 +461,9 @@ theorem formation_rDecompositionTerm :
 /-- **The density of `τ_{t,𝒳}` is integrable if that of `τ_t` is**: its factor is bounded. -/
 theorem integrable_integrand_rDecompositionTerm (hF : Integrable t.integrand t.measure) :
     Integrable (t.rDecompositionTerm P hL 𝔫 r s 𝒳).integrand
-      (t.rDecompositionTerm P hL 𝔫 r s 𝒳).measure := by
-  obtain ⟨c, hc⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s 𝒳
-  exact hF.mul_bdd (Complex.measurable_ofReal.comp
-      (t.measurable_rDecompositionWeight P hL 𝔫 r s 𝒳)).aestronglyMeasurable
-    (.of_forall fun x ↦ by
-      rw [Complex.norm_real,
-        Real.norm_of_nonneg (t.rDecompositionWeight_nonneg P hL 𝔫 r s 𝒳 x)]
-      exact hc (Set.mem_range_self x))
+      (t.rDecompositionTerm P hL 𝔫 r s 𝒳).measure :=
+  (t.integrable_rDecompositionWeight_smul P hL 𝔫 r s 𝒳 hF).congr
+    (.of_forall fun _ ↦ Complex.real_smul.trans (mul_comm ..))
 
 /-- **`τ_{t,𝒳}` is `τ_t` multiplied by `∏_{X ∈ 𝒳} Π^Θ_X`, then by `∏_{X ∉ 𝒳} (1 - P_X)`.** -/
 theorem rDecompositionTerm_eq_mulIntegrand_mulIntegrand :

@@ -399,11 +399,10 @@ theorem integrable_operationPartialAverageProduct_smul (H : t.label.IsBoxMeasura
     (k : ℕ) {Φ : t.Field → E} (hΦ : Integrable Φ t.measure) :
     Integrable (fun x ↦ hX.operationPartialAverageProduct hL 𝔫 k R s (t.data x)
       (t.outerVariables x) • Φ x) t.measure :=
-  hΦ.bdd_smul _ ((hX.measurable_operationPartialAverageProduct hL 𝔫 k H).comp
+  hΦ.smul_of_mem_Icc ((hX.measurable_operationPartialAverageProduct hL 𝔫 k H).comp
       (t.measurable_data.prodMk t.measurable_outerVariables)).aestronglyMeasurable
-    (.of_forall fun x ↦ by
-      rw [Real.norm_of_nonneg (hX.operationPartialAverageProduct_nonneg hL 𝔫 k R s _ _)]
-      exact hX.operationPartialAverageProduct_le hL 𝔫 k R s _ _)
+    (.of_forall fun _ ↦ ⟨hX.operationPartialAverageProduct_nonneg hL 𝔫 k R s _ _,
+      hX.operationPartialAverageProduct_le hL 𝔫 k R s _ _⟩)
 
 /-- **One stage of the replacement in a component**: `∫ H_k • Φ = ∫ H_{k+1} • Φ` for an integrable
 `Φ` invariant under `𝒢_{h+k}`, since `H_k = q_k 𝗀_{h+k} ψ_{h+k}`, `H_{k+1} = q_k θ̄_{h+k}` and `q_k`

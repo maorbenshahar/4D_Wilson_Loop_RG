@@ -121,14 +121,12 @@ theorem integral_eq_integral_gaugeFixingWeight_smul {g ε : ℝ}
       measurable_fst).smul measurable_snd)
     (.of_forall fun u ↦ (measurePreserving_smul_bonds B _).map_eq)
     (.of_forall fun v ↦ ?_) (.of_forall fun v ↦ .of_forall fun u ↦ ?_)
-    (hint.bdd_smul (gaugeNormalisation G g ε ^ ((S.L ^ 4 - 1) * #P))⁻¹ hm.aestronglyMeasurable
-      (.of_forall fun v ↦ ?_))
+    (hint.smul_of_mem_Icc hm.aestronglyMeasurable
+      (.of_forall fun v ↦ ⟨𝔱.gaugeFixingWeight_nonneg .., 𝔱.gaugeFixingWeight_le ..⟩))
   · simp_rw [hT]
     exact 𝔱.integral_gaugeFixingWeight_gauge_extendOne hz _
   · rw [hT]
     exact hΦ u _ (GField.glue_mem_extensions B v V)
-  · rw [Real.norm_of_nonneg (𝔱.gaugeFixingWeight_nonneg ..)]
-    exact 𝔱.gaugeFixingWeight_le ..
 
 /-- **The gauge fixing in the integral of an invariant function**, for `ε > 0`
 (`gaugeNormalisation_pos`), the case of the Core, where `0 < ε_n`. -/

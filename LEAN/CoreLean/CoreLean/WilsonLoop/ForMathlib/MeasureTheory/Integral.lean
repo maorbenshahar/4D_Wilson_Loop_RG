@@ -21,6 +21,8 @@ operation `𝐑` (`lem:r-decomposition`).
 * `MeasureTheory.integral_mul_mem_Icc`
 * `MeasureTheory.Integrable.smul_of_mem_Icc`: an integrable function times a weight with values
   in `[0, c]` is integrable.
+* `MeasureTheory.Integrable.smul_of_nonneg_of_bddAbove`: the same for a nonnegative weight with
+  bounded range.
 
 ## Implementation notes
 
@@ -60,5 +62,14 @@ theorem Integrable.smul_of_mem_Icc {α E : Type*} [MeasurableSpace α] {μ : Mea
     (hf : Integrable f μ) (hw : AEStronglyMeasurable w μ) (h : ∀ᵐ x ∂μ, w x ∈ Set.Icc 0 c) :
     Integrable (w • f) μ :=
   hf.bdd_smul c hw (h.mono fun _ hx ↦ (Real.norm_of_nonneg hx.1).trans_le hx.2)
+
+/-- **An integrable function times a nonnegative weight with bounded range is integrable**: the
+form of `Integrable.smul_of_mem_Icc` for a weight `w ≥ 0` given with `BddAbove (Set.range w)`. -/
+theorem Integrable.smul_of_nonneg_of_bddAbove {α E : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {f : α → E} {w : α → ℝ} (hf : Integrable f μ)
+    (hw : AEStronglyMeasurable w μ) (h₀ : 0 ≤ w) (hb : BddAbove (Set.range w)) :
+    Integrable (w • f) μ := by
+  obtain ⟨_, hc⟩ := hb
+  exact hf.smul_of_mem_Icc hw (.of_forall fun x ↦ ⟨h₀ x, hc (Set.mem_range_self x)⟩)
 
 end MeasureTheory
