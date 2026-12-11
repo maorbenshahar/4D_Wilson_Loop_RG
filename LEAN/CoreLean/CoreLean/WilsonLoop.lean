@@ -121,6 +121,7 @@ import CoreLean.WilsonLoop.Core.GaussianConditioningPi
 import CoreLean.WilsonLoop.Core.GaussianFormBridge
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
 import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
+import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.Grid
 import CoreLean.WilsonLoop.Core.GridSymmetry
 import CoreLean.WilsonLoop.Core.History

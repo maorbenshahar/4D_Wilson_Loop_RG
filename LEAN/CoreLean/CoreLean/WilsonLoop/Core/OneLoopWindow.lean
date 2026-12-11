@@ -1,6 +1,5 @@
 import CoreLean.MomentumTorus
-import CoreLean.WilsonLoop.Core.MinimalSymbol
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+import CoreLean.WilsonLoop.Core.GaussianTotal
 
 /-!
 # The one-loop window: the reduction to the estimates of the symbols
@@ -21,19 +20,14 @@ from three estimates of symbols:
 * (c) **the lower bound of the symbol of the action** (`S-eq:coarse-action-bounds`, Core
   `prop:momentum-space`(iv)): `Δ̂_k(p₀)_{22} ≥ γ'_0`.
 
-The symbol `Δ̂_k` of the action is defined in `Core/MinimalSymbol.lean` (`minimalSymbol`).  This
-file defines the other objects of these estimates, proves (c) from upstream's bounds of the
-symbols `σ_{μν}` (`MomentumSymbols.sigma_bounds`), states (a) and (b) as theorems about the defined
-objects, and proves the window from them by the arithmetic of Steps 3–4
-(`S-eq:window-estimate`).
+The symbol `Δ̂_k` of the action is defined in `Core/MinimalSymbol.lean` (`minimalSymbol`), the
+Gaussian total and (a) are in `Core/GaussianTotal.lean` (`gaussianTotal`,
+`exists_gaussianTotal_symbol_sub_le`).  This file proves (c) from upstream's bounds of the symbols
+`σ_{μν}` (`MomentumSymbols.sigma_bounds`), states (b) as a theorem about the defined objects, and
+proves the window from (a), (b), (c) by the arithmetic of Steps 3–4 (`S-eq:window-estimate`).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.chainNormalisationAt P n m j`: `Z^{(j)}`, `j ≤ n`, on
-  the torus `𝕋_m` of the chain for the step `n + 1`.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.gaussianTotal P n m`: the Gaussian total
-  `B ↦ Σ_{j ≤ n} log Z^{(j)}(U_{n+1}(e^{iB}))`, the function `ℒ_{n+1}` of `S-prop:gaussian-total`
-  up to a constant.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.windowMomentum P`, `windowLabel P n m`,
   `windowAmplitude`, `windowMomenta`: the momentum `p₀ = (2πn₀/ℓ, 0, 0, 0)`, its label on the tori
   of the chain, the amplitude `b = e₂`, and the compact set `𝒦 = [π/3, 2π/3] × 0` of
@@ -44,13 +38,12 @@ objects, and proves the window from them by the arithmetic of Steps 3–4
 * `momentum_eq_pk`, `planeWave_apply_eq_ch`: on `(ℤ/K)^4` the momenta and plane waves are
   upstream's `MomentumTorus.pk` and `TorusFourier.ch`.
 * `minimalFormLowerConst_le_re_windowForm`: **(c)**, `Δ̂_k(p₀)_{22} ≥ γ'_0`.
-* `exists_gaussianTotal_symbol_sub_le`: **(a)**, `S-prop:gaussian-total` (sorried).
 * `exists_gaussianTotal_symbol_sub_oneLoop_le`: **(b)**, Steps 1–3 of `S-prop:one-loop-window`
   (sorried).
 * `abs_sub_le_of_eventually_norm_sub_le`, `abs_sum_Ico_sub_mul_le`: the arithmetic of Steps 3–4
   and of the reduction to the partial sums.
 * `exists_abs_sum_zeroCouplingCoeff_sub_le`: **the one-loop window** ([WL]
-  `thm:one-loop-window`), from (a), (b), (c).
+  `thm:one-loop-window`), from (a) (`exists_gaussianTotal_symbol_sub_le`), (b), (c).
 
 ## Implementation notes
 
@@ -59,17 +52,16 @@ objects, and proves the window from them by the arithmetic of Steps 3–4
   `q ∈ (ℤ/ℓ_m)^4` with the momentum `p = 2πq̃/ℓ_m` (`momentum`) and the plane wave `e^{ip·y}`
   (`planeWave`); `S-eq:symbol-plane-wave` reads the polarisation at a plane wave through the
   symbol `polarisationSymbol`.
-* **Amplitudes.**  The source's amplitudes are `b ∈ (𝔤^c)^4` with `‖b‖² = Σ_μ tr(b_μ^* b_μ)`.  The
-  symbols are matrices of trace-form coefficients (`polarisationKernel`), so the source's form is
-  `Σ_a star c^a ⬝ᵥ Π̂ c^a` over the components `c^a ∈ ℂ^4` of `b` in an orthonormal basis of `𝔤`;
-  the estimates for every `c ∈ ℂ^4` with `‖c‖² = Σ_μ |c_μ|²` are therefore equivalent to the
-  source's.
+* **Amplitudes.**  The estimates are stated for every `c ∈ ℂ^4`, one component of the source's
+  amplitude `b ∈ (𝔤^c)^4` in an orthonormal basis of `𝔤`; they are equivalent to the source's
+  (`Core/GaussianTotal.lean`, implementation notes).
 * **The symbol of the action.**  `Δ̂_k` is defined by its closed form, Core `eq:minimal-form`,
   which is upstream's `MomentumTorus.minimal_form` on upstream's torus `Tor (NN r K)` and
   `MomentumSymbols.fibre_minimum` on one fibre.  Its identification with the symbol of the
   polarisation of the action on our lattice (Core `lem:action-coefficient`(i),
   `prop:momentum-space`(iv) through a bridge `Site ↔ Tor`, modelled on `SFBounds.tr`) belongs to
-  the proofs of (a) and (b), and is not needed for the reduction.
+  the proofs of (a) (`polarisationSymbol_gaussianTotal_sub_eq_sum_symbolForm`) and (b), and is not
+  needed for the reduction.
 * **The momentum `p₀`.**  The Supplement takes `p₀ = 2πn₀/ℓ_*` on the smallest torus `𝕋_{m_*}` of
   the chain which admits the step; any torus of the chain serves, since the later sides are
   multiples of the earlier ones.  Here the torus `𝕋_0` of side `ℓ_0 = 2L^{e+1} ≥ 6` is taken,
@@ -172,7 +164,7 @@ theorem planeWave_apply_eq_ch {K : ℕ} [NeZero K] (q x : Fin 4 → ZMod K) :
   simp [TorusFourier.ch, dotProduct, Fin.sum_univ_four, Fin.prod_univ_four,
     AddChar.map_add_eq_mul]
 
-/-! ### The Gaussian total and the window momentum -/
+/-! ### The window momentum -/
 
 namespace ZeroCouplingSetting
 
@@ -180,37 +172,6 @@ open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L)
-
-/-- `Z^{(j)}` for `j ≤ n` on the torus `𝕋_m` of the chain for the step `n + 1`
-(`gaussianNormalisation`, [WL] `eq:gaussian-normalisation`), at the numbers of the setting: the
-normalisation of the step from the scale `j` to `j + 1`, at a configuration of the fine lattice of
-the same torus.  At `j = n` it is `chainNormalisation` (`chainNormalisationAt_self`). -/
-abbrev chainNormalisationAt (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
-    ℝ :=
-  gaussianNormalisation G.lieInput_of_compactSpace (P.chainScales n m) P.e
-    Scales.le_mT_torusChain P.R P.r j (Nat.succ_le_succ hj) U
-
-theorem chainNormalisationAt_self (n m : ℕ) :
-    P.chainNormalisationAt n m n le_rfl = P.chainNormalisation n m :=
-  rfl
-
-/-- **The Gaussian total** `B ↦ Σ_{j ≤ n} log Z^{(j)}(U_{n+1}(e^{iB}))` on the torus `𝕋_m` of the
-chain (Supplement `S-prop:gaussian-total`: `ℒ_k(B) = Σ_{j<k} log Z^{(j)}(U_k(e^{iB})) + const`
-for `k = n + 1`; the constant does not change the polarisation, `polarisationSymbol_add_const`).
-Its last term is `F_m = chainFunction` (`gaussianTotal_eq`). -/
-def gaussianTotal (n m : ℕ)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    ℝ :=
-  ∑ j : Fin (n + 1), Real.log (P.chainNormalisationAt n m j j.is_le (P.chainMinimiser n m B))
-
-/-- The Gaussian total is the sum of the earlier steps and `F_m = log Z^{(n)}(U_{n+1}(e^{iB}))`. -/
-theorem gaussianTotal_eq (n m : ℕ)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    P.gaussianTotal n m B =
-      ∑ j : Fin n, Real.log (P.chainNormalisationAt n m j j.is_lt.le (P.chainMinimiser n m B)) +
-        P.chainFunction n m B := by
-  rw [gaussianTotal, Fin.sum_univ_castSucc]
-  rfl
 
 /-- `n₀ = ⌈ℓ_0/6⌉` with `ℓ_0 = 2L^{e+1}`, the side of `T^{(n+1)}` on the torus `𝕋_0` of the chain:
 the index of the window momentum (Supplement `S-prop:one-loop-window`, "the momentum"). -/
@@ -319,32 +280,6 @@ theorem abs_sum_Ico_sub_mul_le {b : ℕ → ℝ} {a C : ℝ}
 open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
-
-/-- **(a) The Gaussian total** (Supplement `S-prop:gaussian-total`): in the regime, there are a
-number `C_G ≥ 0` and numbers `ε(m) → 0` along the chain, both independent of the step, such that
-for every step `n + 1`
-`|star c ⬝ᵥ (Π̂(p) - Φ_{n+1} Δ̂_{n+1}(p)) c| ≤ (C_G + L^{2(n+1)} ε(m)/|p|²) |c|²`
-on every torus `𝕋_m` of the chain which admits the step, for every momentum `p ≠ 0` of `T^{(n+1)}`
-and every amplitude `c ∈ ℂ^4`.  Here `Π̂(p)` is the symbol of the polarisation of the Gaussian total
-`Σ_{j ≤ n} log Z^{(j)}(U_{n+1}(e^{iB}))` (`gaussianTotal`, `polarisationSymbol`) at the plane wave
-of `p`, `Φ_{n+1} = Σ_{j=1}^{n+1} b_j` (`zeroCouplingCoeff P j = b_{j+1}`), and `Δ̂_{n+1}` the symbol
-of the action (`minimalSymbol`, `2r + 1 = L^{n+1}`).  The source's error is
-`ε_k(p) = π² C(0)² L^{2k} ε_𝕋 / (4(1 - L^{-2}) |p|²)`, where `ε_𝕋 → 0` along the chain depends on
-the side `ℓ_𝕋` of the torus in the units of `T^{(k)}` and not on `j` or `k` (end of the proof of
-`S-prop:gaussian-total`); that side is `2L^{e+m+1}` on `𝕋_m` for every step, so
-`ε(m) = π² C(0)² ε_{𝕋_m} / (4(1 - L^{-2}))` is one sequence for all steps, and the factor
-`L^{2k}` is kept explicit.  By `S-eq:symbol-plane-wave` and the
-trace-form decomposition the bound for every `c ∈ ℂ^4` is the source's bound for every
-`b ∈ (𝔤^c)^4` (implementation notes). -/
-theorem exists_gaussianTotal_symbol_sub_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ CG : ℝ, 0 ≤ CG ∧ ∃ ε : ℕ → ℝ,
-      Tendsto ε atTop (𝓝 0) ∧ ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-          ‖star c ⬝ᵥ ((polarisationSymbol (P.gaussianTotal n m) (planeWave q) -
-              (∑ j ∈ Finset.range (n + 1), zeroCouplingCoeff P j) •
-                minimalSymbol (Blocks.half L (n + 1)) (momentum q)) *ᵥ c)‖ ≤
-            (CG + (L : ℝ) ^ (2 * (n + 1)) * ε m / ∑ i, momentum q i ^ 2) * ∑ μ, ‖c μ‖ ^ 2 := by
-  sorry
 
 /-- **(b) The one-loop total** (Supplement `S-prop:one-loop-window`, Steps 1–3): in the regime,
 for every compact set `𝒦` of momenta with `p ≢ 0` and `2p ≢ 0` modulo `2π`, there is a number
