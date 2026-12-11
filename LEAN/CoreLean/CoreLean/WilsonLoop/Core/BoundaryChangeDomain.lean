@@ -140,6 +140,10 @@ theorem isCompact_fluctDomain {g : ℝ} (hg : 0 < g) (a : ℝ) :
   rw [e]
   exact isCompact_univ_pi fun _ ↦ hK
 
+/-- The set `𝒜` contains `A = 0`. -/
+theorem zero_mem_boundaryDomain (g : ℝ) : (0 : β → LieSpace hG) ∈ boundaryDomain g :=
+  fun _ ↦ by simp
+
 /-- The domain contains `A = 0` for `a ≥ 0`. -/
 theorem zero_mem_fluctDomain {a : ℝ} (ha : 0 ≤ a) : (0 : β → LieSpace hG) ∈ fluctDomain hG g a :=
   fun _ ↦ by simpa using ha

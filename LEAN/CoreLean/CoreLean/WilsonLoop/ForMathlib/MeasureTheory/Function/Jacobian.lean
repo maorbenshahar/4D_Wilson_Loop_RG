@@ -16,7 +16,8 @@ space.  A Mathlib candidate, for `Mathlib/MeasureTheory/Function/Jacobian.lean`.
 ## Main statements
 
 * `IsDiffeomorphOn.integral_image`: `∫_t g = ∫_s |det Df| g ∘ f`;
-  `IsDiffeomorphOn.integrableOn_iff`: one side is integrable if and only if the other is.
+  `IsDiffeomorphOn.integrableOn_iff_abs_det_fderiv_smul`: one side is integrable if and only if
+  the other is.
 * `IsDiffeomorphOn.integral_eq_setIntegral`: the same for the integral over the whole space of a
   function which vanishes off `t`.
 * `IsDiffeomorphOn.integral_smul_eq_setIntegral`: the same with weights `w` on `t` and `w'` on `s`
@@ -42,8 +43,8 @@ theorem integral_image (h : IsDiffeomorphOn ℝ n f s t) (hn : n ≠ 0) (μ : Me
 
 /-- **Integrability under a diffeomorphism of open sets**: `g` is integrable on `t` if and only if
 `|det Df(x)| g(f(x))` is integrable on `s`, for an additive Haar measure `μ` and any `g`. -/
-theorem integrableOn_iff (h : IsDiffeomorphOn ℝ n f s t) (hn : n ≠ 0) (μ : Measure E)
-    [μ.IsAddHaarMeasure] (g : E → F) :
+theorem integrableOn_iff_abs_det_fderiv_smul (h : IsDiffeomorphOn ℝ n f s t) (hn : n ≠ 0)
+    (μ : Measure E) [μ.IsAddHaarMeasure] (g : E → F) :
     IntegrableOn g t μ ↔ IntegrableOn (fun x ↦ |(fderiv ℝ f x).det| • g (f x)) s μ := by
   rw [← h.image_eq]
   exact integrableOn_image_iff_integrableOn_abs_det_fderiv_smul μ h.isOpen.measurableSet

@@ -473,7 +473,8 @@ theorem regionChangeIntegral_setFail (t t' : ℝ≥0∞) (X R : Finset (C.s (n +
     (Φ : (ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) → E) :
     (T.toBoundaryChangeStep (σ.setFail F) Vn).regionChangeIntegral t t' X R Λ Φ =
       (T.toBoundaryChangeStep σ Vn).regionChangeIntegral t t' X R Λ Φ := by
-  dsimp only [BoundaryChangeStep.regionChangeIntegral, toBoundaryChangeStep_preDomain,
+  dsimp only [BoundaryChangeStep.regionChangeIntegral, BoundaryChangeStep.regionChangeIntegrand,
+    BoundaryChangeStep.regionChangeWeight, toBoundaryChangeStep_preDomain,
     toBoundaryChangeStep_change, toBoundaryChangeStep_localisedField]
   rw [stepPreDomain_setFail h, stepChange_setFail h, stepLocalisedField_setFail h]
   rfl

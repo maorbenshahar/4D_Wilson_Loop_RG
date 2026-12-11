@@ -127,22 +127,16 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {m : ℕ} {T T₁ T₂ : Finset (F
 def bondSumEquiv (hd : Disjoint T₁ T₂) (hT : T₁ ∪ T₂ = T) : T₁ ⊕ T₂ ≃ T :=
   (Equiv.Finset.union T₁ T₂ hd).trans (Equiv.subtypeEquivProp (by rw [hT]))
 
-theorem subset_of_union_eq_left (hT : T₁ ∪ T₂ = T) : T₁ ⊆ T :=
-  hT ▸ subset_union_left
-
-theorem subset_of_union_eq_right (hT : T₁ ∪ T₂ = T) : T₂ ⊆ T :=
-  hT ▸ subset_union_right
-
 variable (hd : Disjoint T₁ T₂) (hT : T₁ ∪ T₂ = T)
 
 @[simp]
 theorem bondSumEquiv_inl (b : T₁) :
-    bondSumEquiv hd hT (.inl b) = bondInclusion (subset_of_union_eq_left hT) b :=
+    bondSumEquiv hd hT (.inl b) = bondInclusion (union_subset_left hT.subset) b :=
   rfl
 
 @[simp]
 theorem bondSumEquiv_inr (b : T₂) :
-    bondSumEquiv hd hT (.inr b) = bondInclusion (subset_of_union_eq_right hT) b :=
+    bondSumEquiv hd hT (.inr b) = bondInclusion (union_subset_right hT.subset) b :=
   rfl
 
 variable (hG) in
@@ -155,19 +149,19 @@ def fluctSumEquiv : ((T₁ → LieSpace hG) × (T₂ → LieSpace hG)) ≃L[ℝ]
 
 /-- `(A₁, A₂) ↦ A₁ + A₂`, each extended by zero. -/
 theorem fluctSumEquiv_apply (p : (T₁ → LieSpace hG) × (T₂ → LieSpace hG)) :
-    fluctSumEquiv hG hd hT p = extendFluct hG (subset_of_union_eq_left hT) p.1 +
-      extendFluct hG (subset_of_union_eq_right hT) p.2 := by
+    fluctSumEquiv hG hd hT p = extendFluct hG (union_subset_left hT.subset) p.1 +
+      extendFluct hG (union_subset_right hT.subset) p.2 := by
   rw [fluctSumEquiv, ContinuousLinearEquiv.piSumSplit_symm_apply_eq_add]
   rfl
 
 @[simp]
 theorem fluctSumEquiv_apply_bondInclusion_left (p : (T₁ → LieSpace hG) × (T₂ → LieSpace hG))
-    (b : T₁) : fluctSumEquiv hG hd hT p (bondInclusion (subset_of_union_eq_left hT) b) = p.1 b :=
+    (b : T₁) : fluctSumEquiv hG hd hT p (bondInclusion (union_subset_left hT.subset) b) = p.1 b :=
   Equiv.piSumSplit_symm_apply_inl (e := bondSumEquiv hd hT) p b
 
 @[simp]
 theorem fluctSumEquiv_apply_bondInclusion_right (p : (T₁ → LieSpace hG) × (T₂ → LieSpace hG))
-    (b : T₂) : fluctSumEquiv hG hd hT p (bondInclusion (subset_of_union_eq_right hT) b) = p.2 b :=
+    (b : T₂) : fluctSumEquiv hG hd hT p (bondInclusion (union_subset_right hT.subset) b) = p.2 b :=
   Equiv.piSumSplit_symm_apply_inr (e := bondSumEquiv hd hT) p b
 
 /-- **`T₁ ⊔ T₂` splits the functions on `T` with the volumes**: the product of the volumes on the
@@ -181,13 +175,8 @@ theorem measurePreserving_fluctSumEquiv :
 (`boundaryDomain`) and `{g ‖A‖_∞ ≤ a}` (`fluctDomain`), are products. -/
 theorem forall_fluctSumEquiv_mem_iff {s : Set (LieSpace hG)}
     (p : (T₁ → LieSpace hG) × (T₂ → LieSpace hG)) :
-    (∀ b, fluctSumEquiv hG hd hT p b ∈ s) ↔ (∀ b, p.1 b ∈ s) ∧ (∀ b, p.2 b ∈ s) := by
-  refine ⟨fun h ↦ ⟨fun b ↦ ?_, fun b ↦ ?_⟩, fun h b ↦ ?_⟩
-  · simpa using h (bondInclusion (subset_of_union_eq_left hT) b)
-  · simpa using h (bondInclusion (subset_of_union_eq_right hT) b)
-  obtain ⟨i | i, rfl⟩ := (bondSumEquiv hd hT).surjective b
-  · simpa using h.1 i
-  · simpa using h.2 i
+    (∀ b, fluctSumEquiv hG hd hT p b ∈ s) ↔ (∀ b, p.1 b ∈ s) ∧ (∀ b, p.2 b ∈ s) :=
+  ContinuousLinearEquiv.forall_piSumSplit_symm_apply_mem_iff p
 
 end Split
 
@@ -466,14 +455,11 @@ proof of `lem:step-term`: "`χ'^{loc}_n(S_{n+1})` … are functions of the outer
 union `Λ` in the start of the cascade: the local tests of `def:boundary-field`(v) of the cubes of
 `S_{n+1}` read the field on `S_{n+1}^{∼2}`, which shares no site with `Λ`. -/
 theorem localDeviationProduct_innerOuterFluct (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
-    (Ain : C.unitStarBondsIn n hk ((C.r (n + 1) hk).unionSites σ.region)
-      ((C.r (n + 1) hk).unionSites Λ) → LieSpace hG)
-    (Aout : C.unitStarBondsOut n hk ((C.r (n + 1) hk).unionSites σ.region)
-      ((C.r (n + 1) hk).unionSites Λ) → LieSpace hG)
+    (Ain : σ.innerBonds Λ → LieSpace hG) (Aout : σ.outerBonds Λ → LieSpace hG)
     (κ : ℝ) (ϑ : ℝ≥0∞) (g : ℝ) (VY : GField G (C.cellNum n))
     (Vref : (C.s (n + 1) hk).Idx → GField G (C.cellNum n)) :
     localDeviationProduct hk κ ϑ g
-        (C.fluctOnBonds n hk _ (C.innerOuterFluct n hk hG _ _ Ain Aout)) VY Vref
+        (C.fluctOnBonds n hk _ (σ.innerOuterFluct hG Λ Ain Aout)) VY Vref
         ((C.s (n + 1) hk).inner σ.newS) =
       localDeviationProduct hk κ ϑ g (C.fluctOnBonds n hk _ Aout) VY Vref
         ((C.s (n + 1) hk).inner σ.newS) :=

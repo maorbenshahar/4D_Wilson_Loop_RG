@@ -21,6 +21,8 @@ by zero to `β`; this file adds its companion on `σ`, so that the splitting
 * `ContinuousLinearEquiv.piSumSplit_symm_apply_eq_add`: **every function on `β` is the sum of the
   extensions by zero of its two restrictions**,
   `(piSumSplit e).symm (f, g) = piInl e f + piInr e g`.
+* `ContinuousLinearEquiv.forall_piSumSplit_symm_apply_mem_iff`: a function on `β` takes its
+  values in a set `s` iff both of its restrictions do.
 
 ## Implementation notes
 
@@ -95,5 +97,11 @@ theorem piSumSplit_symm_apply_eq_add (p : (σ → F) × (κ → F)) :
       ContinuousLinearMap.piInl e R F p.1 + ContinuousLinearMap.piInr e R F p.2 := by
   rw [← piSumSplit_symm_mk_zero, ← piSumSplit_symm_zero, ← map_add, Prod.mk_add_mk, add_zero,
     zero_add]
+
+/-- **A function on `β ≃ σ ⊕ κ` takes its values in a set iff both of its restrictions do.** -/
+theorem forall_piSumSplit_symm_apply_mem_iff {s : Set F} (p : (σ → F) × (κ → F)) :
+    (∀ b, (piSumSplit e R F).symm p b ∈ s) ↔ (∀ i, p.1 i ∈ s) ∧ ∀ j, p.2 j ∈ s := by
+  rw [← e.forall_congr_right, Sum.forall]
+  simp [Equiv.piSumSplit_symm_apply_inl, Equiv.piSumSplit_symm_apply_inr]
 
 end ContinuousLinearEquiv

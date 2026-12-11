@@ -19,6 +19,8 @@ operation `𝐑` (`lem:r-decomposition`).
 
 * `MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable`
 * `MeasureTheory.integral_mul_mem_Icc`
+* `MeasureTheory.Integrable.smul_of_mem_Icc`: an integrable function times a weight with values
+  in `[0, c]` is integrable.
 
 ## Implementation notes
 
@@ -50,5 +52,13 @@ theorem integral_mul_mem_Icc {α : Type*} [MeasurableSpace α] {μ : Measure α}
         integral_mono_of_nonneg h0 hint
           (by filter_upwards [hg, hψ] with a h1 h2 using mul_le_of_le_one_right h1 h2.2)
     _ = 1 := h
+
+/-- **An integrable function times a bounded nonnegative weight is integrable**: for a real
+weight `w` with values in `[0, c]` almost everywhere, `w • f` is integrable with `f`. -/
+theorem Integrable.smul_of_mem_Icc {α E : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {f : α → E} {w : α → ℝ} {c : ℝ}
+    (hf : Integrable f μ) (hw : AEStronglyMeasurable w μ) (h : ∀ᵐ x ∂μ, w x ∈ Set.Icc 0 c) :
+    Integrable (w • f) μ :=
+  hf.bdd_smul c hw (h.mono fun _ hx ↦ (Real.norm_of_nonneg hx.1).trans_le hx.2)
 
 end MeasureTheory
