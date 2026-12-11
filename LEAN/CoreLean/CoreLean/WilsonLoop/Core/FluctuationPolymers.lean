@@ -242,7 +242,7 @@ theorem integral_eq_integral_empty_add_sum_activity
       absurd (mem_filter.1 hZ).2.nonempty (by simp), zero_add]
   refine congrArg _ (sum_congr rfl fun Z₀ hZ₀ ↦ ?_)
   have hne : Z₀.Nonempty := nonempty_iff_ne_empty.2 (ne_of_mem_erase hZ₀)
-  rw [← FluctuationData.paramTerm_one_eq_integral m K c O hS.isData hS.isMarkedOn hl hne hΓ
+  rw [← FluctuationData.paramTerm_one_eq_integral m K c O hS.isData hS.isMarkedOn hl hΓ
     (hbg Z₀ hne)]
   refine apply_one_eq_sum_activityTerm hne hS.one_lt_exp
     (hc.differentiableOn_paramTerm_of_mem hS hne (hO Z₀ hne) hl)

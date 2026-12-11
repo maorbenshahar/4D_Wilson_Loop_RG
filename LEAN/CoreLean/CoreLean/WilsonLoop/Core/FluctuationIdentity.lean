@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ActivityTerm
+import CoreLean.WilsonLoop.Core.BackgroundConditioning
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
@@ -18,10 +19,6 @@ of `Z'₀ ∪ ⋃σ` contains one of `Z'₀` (`lem:fluctuation-identity`(ii)).
   `Z₀`, through which `f(Z₀; s)` reads the operators, do not depend on the parameters of a
   component of `Z'₀ ∪ σ` which contains no cube of `Z'₀` (the Core's first fact on components,
   from the walk expansions); `IsParamLocal`: with `IsCentreIndependent`.
-* `ConditioningOperators.IsBackgroundAt`: the operators are those of the background: `Γ(s)` and
-  `Γ₀(s)` pair real fields through the polar form of a quadratic form `Γ` on the real fields, and
-  `T(s)` maps them to real fields through a map `T` with `T Tᵀ = Γ⁻¹`
-  (`lem:walk-expansion-parameters`(iii) at `s = (1, …, 1)`).
 
 ## Main statements
 
@@ -29,16 +26,16 @@ of `Z'₀ ∪ ⋃σ` contains one of `Z'₀` (`lem:fluctuation-identity`(ii)).
   part: `f(Z₀; ·)` is holomorphic on the polydisc `|s(Δ)| < e^{κ₁+1}`, `Δ ∈ σ₀`, jointly in
   `(s, λ)`; `differentiableOn_paramTerm_of_mem` at a fixed `λ`.
 * `FluctuationData.paramTerm_one_eq_integral`: **`lem:fluctuation-identity`(i)**, second part:
-  `f(Z₀; (1, …, 1)) = ∫ 𝖥(Z₀; A) dμ_𝖢(A)` (sorried).
+  `f(Z₀; (1, …, 1)) = ∫ 𝖥(Z₀; A) dμ_𝖢(A)`, from the conditioned integral at the background
+  (`ConditioningOperators.IsBackgroundAt.condIntegral_eq_integral`,
+  `CoreLean/WilsonLoop/Core/BackgroundConditioning.lean`).
 * `coeff_paramIntegral_eq_zero`: (ii) for any integrand, for analytic `f(Z₀; ·)`;
   `IsActivityTermConstants.coeff_paramTerm_eq_zero`: **`lem:fluctuation-identity`(ii)**.
 
 ## Implementation notes
 
-* **The background** is a named Prop (`IsBackgroundAt`) on the operators at `s = (1, …, 1)`,
-  owed by the walk families of a step (`lem:background-admissible`, `lem:walk-expansion-parameters`
-  (iii), `lem:real-walk-families`(ii)).  It pairs the complex values through the pairing of the
-  fibre directly, so that the pairing need not be the inner product of `F`.
+* **The background** is the named Prop `ConditioningOperators.IsBackgroundAt` of
+  `CoreLean/WilsonLoop/Core/BackgroundConditioning.lean`, owed by the walk families of a step.
 * **The locality of the operators** (`IsComponentLocal`) is the Core's first fact on components
   together with the support of the walk terms (the remark after `lem:walk-expansion-parameters`);
   the walk families of a step owe it.  It is stated for what `f(Z₀; s)` reads, the form `Q(s)`
@@ -215,36 +212,6 @@ end IsActivityTermConstants
 
 /-! ### The background and `lem:fluctuation-identity`(i), second part -/
 
-namespace ConditioningOperators
-
-variable {T F W : Type*} [Fintype T] [DecidableEq T] [NormedAddCommGroup F]
-  [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [NormedAddCommGroup W] [NormedSpace ℂ W]
-
-/-- **The operators of the background** (Core, the proof of `lem:fluctuation-identity`(i), from
-`lem:walk-expansion-parameters`(iii) at `s = (1, …, 1)`): for a quadratic form `Γ` on the real
-fields (the Core's `Γ`, with `𝖢 = Γ⁻¹`), the bonds `S₀` and a real linear map `T` from the
-Euclidean fields (the Core's `Γ^{-1/2}` on the real fields),
-
-* `Γ(s)` is `Γ` on the real fields: `⟨A, Γ(s) Y⟩ = Γ(A, Y)`, the polar form of `Γ`;
-* `Γ₀(s)` is the restriction of `Γ` to the fields on `S₀`;
-* `T(s)` maps the real fields to the real fields as `T` does, and `T Tᵀ = Γ⁻¹`, in the form of
-  `ProbabilityTheory.integral_comp_fst_gaussianOfForm_eq_integral_stdGaussian`. -/
-structure IsBackgroundAt (O : ConditioningOperators T W) (c : FibrePairing F W) (S₀ : Finset T)
-    (Γ : QuadraticForm ℝ (T → F)) (Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)) : Prop where
-  /-- `Γ(s) = Γ` on the real fields. -/
-  fieldPairing_gamma : ∀ A Y : T → F,
-    c.fieldPairing A (O.gamma (c.fieldIncl Y)) = (QuadraticMap.associated Γ A Y : ℂ)
-  /-- `Γ₀(s)` is the restriction of `Γ` to the fields on `S₀`. -/
-  gammaForm_eq : ∀ A A' : S₀ → F,
-    O.gammaForm c S₀ A A' = (QuadraticMap.associated Γ (extendByZero ℝ F (↑) A)
-      (extendByZero ℝ F (↑) A') : ℂ)
-  /-- `T(s)` maps the real fields to the real fields as `T` does. -/
-  invSqrt_fieldIncl : ∀ X, O.invSqrt (c.fieldIncl (WithLp.ofLp X)) = c.fieldIncl (Tr X)
-  /-- `T Tᵀ = Γ⁻¹`. -/
-  norm_comp_sq : ∀ ℓ : StrongDual ℝ (T → F), ‖ℓ ∘L Tr‖ ^ 2 = Γ.invBilinDual ℓ ℓ
-
-end ConditioningOperators
-
 namespace FluctuationData
 
 variable {T F P ι 𝔊 Q Q' W : Type*} {E : 𝔊 → Type*} [Fintype T] [DecidableEq T] [Fintype ι]
@@ -259,18 +226,27 @@ variable {T F P ι 𝔊 Q Q' W : Type*} {E : 𝔊 → Type*} [Fintype T] [Decida
 /-- **`lem:fluctuation-identity`(i)**, second part (Core): at `s = (1, …, 1)`, where the operators
 are those of the background (`ConditioningOperators.IsBackgroundAt`) for a positive definite form
 `Γ`, `f(Z₀; (1, …, 1)) = ∫ 𝖥(Z₀; A) dμ_𝖢(A)`, `μ_𝖢` the Gaussian measure of covariance `Γ⁻¹`, for
-every nonempty `Z₀` and `λ ∈ 𝓛`.  The Core's proof is `lem:gaussian-conditioning`
-(`ProbabilityTheory.integral_comp_fst_gaussianOfForm_eq_integral_stdGaussian`) for the splitting of
-the fields into those on `S₀` and on `S₁`. -/
+every `Z₀` (the Core forms `S₀(Z₀)` and `f(Z₀; s)` for nonempty `Z₀` only) and `λ ∈ 𝓛`.  The
+Core's proof is `lem:gaussian-conditioning` for the splitting of the fields into those on `S₀`
+and on `S₁` (`ConditioningOperators.IsBackgroundAt.condIntegral_eq_integral`), with `𝖥(Z₀; ·)`
+bounded, measurable and a function of the field on `S₀` only. -/
 theorem paramTerm_one_eq_integral (m : ContinuousMultilinearMap ℂ E E')
     (K : FluctuationGeometry T ι 𝔊 Q) (c : FibrePairing F W)
     (O : P → Finset Q → (Q' → ℂ) → ConditioningOperators T W)
     (hD : D.IsData K.toDomainGeometry ν 𝓛 κ E₀ εV t) (hK : D.IsMarkedOn K) {l : P} (hl : l ∈ 𝓛)
-    {Z₀ : Finset Q} (hZ₀ : Z₀.Nonempty) {Γ : QuadraticForm ℝ (T → F)} (hΓ : Γ.PosDef)
+    {Z₀ : Finset Q} {Γ : QuadraticForm ℝ (T → F)} (hΓ : Γ.PosDef)
     {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)}
     (hO : (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr) :
     D.paramTerm K m c O l 0 Z₀ 1 = ∫ A, D.resummedTerm K m l Z₀ A ∂gaussianOfForm Γ := by
-  sorry
+  obtain ⟨C, hC⟩ := hD.exists_norm_resummedTerm_le m hK Z₀
+  have hm : AEStronglyMeasurable
+      (fun A : K.bondsIn Z₀ → F ↦ D.resummedTerm K m l Z₀ (extendByZero ℝ F (↑) A)) volume :=
+    ((hD.stronglyMeasurable_resummedTerm (K := K) m hl Z₀).comp_measurable
+      (extendByZero ℝ F _).continuous.measurable).aestronglyMeasurable
+  rw [paramTerm_def, paramIntegral_def]
+  refine (hO.condIntegral_eq_integral hΓ hm fun A ↦ hC l hl _).trans
+    (integral_congr_ae (Filter.Eventually.of_forall fun A ↦ ?_))
+  exact hD.isLocal.resummedTerm_congr m hK l Z₀ fun b hb ↦ by simp [hb]
 
 end FluctuationData
 

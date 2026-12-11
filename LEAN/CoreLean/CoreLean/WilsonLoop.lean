@@ -25,6 +25,7 @@ import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.AxialTree
+import CoreLean.WilsonLoop.Core.BackgroundConditioning
 import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageLocality
@@ -108,6 +109,7 @@ import CoreLean.WilsonLoop.Core.FluctuationPolymers
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.GaugeTree
 import CoreLean.WilsonLoop.Core.GaussianConditioning
+import CoreLean.WilsonLoop.Core.GaussianConditioningPi
 import CoreLean.WilsonLoop.Core.GaussianFormBridge
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
 import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
