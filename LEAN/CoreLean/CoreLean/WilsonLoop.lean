@@ -169,6 +169,7 @@ import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.MinimalSequence
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
+import CoreLean.WilsonLoop.Core.MinimalSymbol
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.MinimiserExistence
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
