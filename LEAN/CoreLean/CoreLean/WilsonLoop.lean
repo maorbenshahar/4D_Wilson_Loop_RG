@@ -197,6 +197,7 @@ import CoreLean.WilsonLoop.Core.ROperationDensity
 import CoreLean.WilsonLoop.Core.ROperationHistory
 import CoreLean.WilsonLoop.Core.ROperationLift
 import CoreLean.WilsonLoop.Core.ROperationOrder
+import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.RealNearTrivial
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.ReblockInvariance
