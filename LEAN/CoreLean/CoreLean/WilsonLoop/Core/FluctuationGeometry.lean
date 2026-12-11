@@ -260,6 +260,14 @@ theorem markedCubes_subset_markedUnion {𝔊' : Finset 𝔊} {G : 𝔊} (hG : G 
     K.markedCubes G ⊆ K.markedUnion 𝔊' :=
   subset_biUnion_of_mem _ hG
 
+/-- **`D^#(𝔊') = ∅` iff `𝔊' = ∅`**, for a proper geometry, whose sets `D_G` are nonempty; for
+`𝔊' = univ`, `D^# = ∅` iff there are no marks (`Finset.univ_eq_empty_iff`). -/
+theorem IsProper.markedUnion_eq_empty_iff (hK : K.IsProper) {𝔊' : Finset 𝔊} :
+    K.markedUnion 𝔊' = ∅ ↔ 𝔊' = ∅ := by
+  simp only [← not_nonempty_iff_eq_empty, markedUnion, biUnion_nonempty, hK.markedCubes_nonempty,
+    and_true]
+  rfl
+
 variable [Fintype 𝔊]
 
 @[simp]

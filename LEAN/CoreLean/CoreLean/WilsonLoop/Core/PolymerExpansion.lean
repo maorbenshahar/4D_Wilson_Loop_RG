@@ -35,6 +35,7 @@ as in `Cubes.IsConn`; two polymers are compatible if they are not `≁`.  The tr
   sum over sequences (`Cubes.polymerSum_eq_sum_sequences`), and the sum over the subsets of `P`
   which are families of components in the graph of the walls
   (`Cubes.polymerSum_eq_sum_isComponentFamily`).
+* `CoreLean.WilsonLoop.Cubes.polymersMeeting Λ`: the polymers which meet a union `Λ` of cubes.
 * `CoreLean.WilsonLoop.Cubes.polymerLog P H X`: the term `𝖤(X)` of `eq:polymer-logarithm`,
   upstream's `CoreLean.TreeGraph.EX`: `Σ_{m ≥ 1} (1/m!) Σ_{⋃ Z_i = X} ρ^T(Z_1, …, Z_m) Π H(Z_i)`.
 
@@ -214,6 +215,37 @@ theorem polymerSum_eq_sum_sequences (P : Finset (Finset (Fin 4 → ZMod m))) (hP
     polymerSum P H = ∑ k ∈ range (Fintype.card P + 1),
       ((k.factorial : ℂ))⁻¹ * En (inc := incP P) H k :=
   Xi_eq_sequences (incP_refl_of_empty_notMem hP) (fun _ _ ↦ notSim_symm) H
+
+/-- **The polymers which meet `Λ`** (Core, `eq:fluctuation-polymers`, `thm:fluctuation-integral`:
+"every polymer `Z` of the grid `π_{n+1}` which meets `Λ`"): the connected unions of cubes
+(`Cubes.domains`) which share a cube with the union `Λ` of cubes. -/
+noncomputable def polymersMeeting (Λ : Finset (Fin 4 → ZMod m)) :
+    Finset (Finset (Fin 4 → ZMod m)) :=
+  (domains m).filter (¬Disjoint · Λ)
+
+@[simp]
+theorem mem_polymersMeeting {Λ Z : Finset (Fin 4 → ZMod m)} :
+    Z ∈ polymersMeeting Λ ↔ IsConn Z ∧ ¬Disjoint Z Λ := by
+  rw [polymersMeeting, mem_filter, mem_domains]
+
+theorem polymersMeeting_subset_domains (Λ : Finset (Fin 4 → ZMod m)) :
+    polymersMeeting Λ ⊆ domains m :=
+  filter_subset _ _
+
+/-- The set of the polymers which meet `Λ` grows with `Λ`. -/
+theorem polymersMeeting_mono {Λ Λ' : Finset (Fin 4 → ZMod m)} (h : Λ ⊆ Λ') :
+    polymersMeeting Λ ⊆ polymersMeeting Λ' := fun _ hZ ↦
+  mem_polymersMeeting.2 ⟨(mem_polymersMeeting.1 hZ).1,
+    fun hd ↦ (mem_polymersMeeting.1 hZ).2 (hd.mono_right h)⟩
+
+/-- A polymer which meets `Λ` is connected. -/
+theorem isConn_of_mem_polymersMeeting {Λ Z : Finset (Fin 4 → ZMod m)}
+    (hZ : Z ∈ polymersMeeting Λ) : IsConn Z :=
+  (mem_polymersMeeting.1 hZ).1
+
+/-- The empty union is not a polymer which meets `Λ`. -/
+theorem empty_notMem_polymersMeeting {Λ : Finset (Fin 4 → ZMod m)} : ∅ ∉ polymersMeeting Λ :=
+  fun h ↦ (mem_polymersMeeting.1 h).2 (disjoint_empty_left Λ)
 
 omit [NeZero m] in
 /-- **Two unions of cubes are compatible** (not `≁`, `def:polymers`) iff they are separated in the

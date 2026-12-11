@@ -84,6 +84,15 @@ theorem parent_mem_activityCentre_singleton (q : g.Idx) :
 theorem activityCentre_singleton_nonempty (q : g.Idx) : (activityCentre g G {q}).Nonempty :=
   ⟨_, parent_mem_activityCentre_singleton q⟩
 
+/-- **The centre `Z'₀` is nonempty iff `Z₀` is**: it contains the cubes of `G` which contain a
+cube of `Z₀`, and `∅' = ∅`. -/
+theorem activityCentre_nonempty_iff {Z₀ : Finset g.Idx} :
+    (activityCentre g G Z₀).Nonempty ↔ Z₀.Nonempty := by
+  refine ⟨fun h ↦ nonempty_iff_ne_empty.2 ?_, fun h ↦
+    (h.image _).mono (cover_subset_activityCentre Z₀)⟩
+  rintro rfl
+  simp [activityCentre, cover, Function.iterate_fixed Cubes.enlarge_empty, Cubes.enlargeIter] at h
+
 /-- **The centre `Z'₀` of a connected union of cubes is connected**, for nested grids. -/
 theorem isConn_activityCentre (hg : g.side ∣ G.side) {Z₀ : Finset g.Idx} (h : Cubes.IsConn Z₀) :
     Cubes.IsConn (activityCentre g G Z₀) :=
@@ -179,6 +188,31 @@ theorem disjoint_of_cover_subset_of_activityCentre_subset {W : Finset g.Idx}
       (parent_mem_activityCentre_singleton q)))
 
 end CubeGrid
+
+/-! ### The pairs of the empty union -/
+
+section Empty
+
+variable {n : ℕ} [NeZero n] {g G : CubeGrid n} {E' : Type*} [NormedAddCommGroup E']
+  [NormedSpace ℂ E']
+
+/-- The union `Z` of a pair `(Z, Z₀)` is nonempty: it contains the centre `Z'₀ ≠ ∅`. -/
+theorem IsActivityPair.nonempty_left {Z : Finset G.Idx} {Z₀ : Finset g.Idx}
+    (h : IsActivityPair g G Z Z₀) : Z.Nonempty :=
+  (CubeGrid.activityCentre_nonempty_iff.2 h.nonempty).mono h.activityCentre_subset
+
+/-- **The empty union has no pairs** `(∅, Z₀)`. -/
+@[simp]
+theorem activityPairs_empty : activityPairs g G ∅ = ∅ :=
+  eq_empty_of_forall_notMem fun _ h ↦ (mem_activityPairs.1 h).nonempty_left.ne_empty rfl
+
+/-- **`𝖧(∅) = 0`**: the empty union has no pairs (Core, `def:fluctuation-activities`(v), where
+the activities are those of the nonempty unions). -/
+@[simp]
+theorem activity_empty (f : Finset g.Idx → (G.Idx → ℂ) → E') : activity g G f ∅ = 0 :=
+  activity_eq_zero fun _ h ↦ absurd h.nonempty_left (by simp)
+
+end Empty
 
 /-! ### The pairs `(Z, Z₀)` of a union of separated parts -/
 
