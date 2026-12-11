@@ -8,7 +8,9 @@ import CoreLean.WilsonLoop.Core.ActivityFactorisation
 and (iv) for them: the activities formed from the terms `f_{𝐃,P,𝔠}` of `lem:activity-term`.  They
 are the cases `θ = 0`, `f̃_{𝐃,P} = f_{𝐃,P,𝔠_{𝐃,P}}` of the summation of `Core/ActivitySum.lean`
 (`IsActivitySetting.norm_activity_pairSum_le_of_rate`), the holomorphy and the bound of the terms
-being those of `lem:activity-term` (`IsActivityTermConstants.isFactorTermBoundedOn_factor`).
+being those of `lem:activity-term` (`IsActivityTermConstants.isFactorTermBoundedOn_factor`): they
+form a bounded family of terms
+(`IsActivityTermConstants.isBoundedActivityTermFamily_factorParamTerm`).
 
 ## Main definitions
 
@@ -174,6 +176,18 @@ theorem isFactorTermBoundedOn_factor (𝒟 : Finset ι) (B : Finset T) (hB : B �
       (activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA) :=
   hc.bound hS hB rfl hZ₀ disjoint_compl_left (hO _) (h𝔠 _ _ hB)
 
+omit [CompleteSpace E'] in
+/-- **`lem:activity-term` for the family of the terms `f_{𝐃,P,𝔠_{𝐃,P}}`**: they form a family of
+terms on the domains of the lemma, bounded by the right side of `eq:activity-term-general`. -/
+theorem isBoundedActivityTermFamily_factorParamTerm :
+    IsBoundedActivityTermFamily g G K κ₁ 𝓛
+      (fun l 𝒟 B ↦ D.factorParamTerm K m c O l 0 (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B))
+      fun 𝒟 B ↦ activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA where
+  differentiableOn 𝒟 B hB hZ₀ :=
+    (hc.isFactorTermBoundedOn_factor hS hO h𝔠 𝒟 B hB hZ₀).differentiableOn
+  norm_le 𝒟 B hB hZ₀ x hx :=
+    (hc.isFactorTermBoundedOn_factor hS hO h𝔠 𝒟 B hB hZ₀).norm_le x.1 x.2 hx
+
 /-- **The coefficient of `f(Z₀; ·)` with the factors `𝔠_{𝐃,P}` is the sum of those of its terms**
 (Core, the proof of `lem:activity-sum`, "The terms"): each term is holomorphic on the polydisc by
 `lem:activity-term`. -/
@@ -182,8 +196,7 @@ theorem coeff_paramTermOfFactors {Z₀ : Finset g.Idx} (hZ₀ : Z₀.Nonempty) (
     ParamExp.coeff σ (D.paramTermOfFactors K m c O l 0 𝔠 Z₀) 0 =
       K.pairSum (fun 𝒟 B ↦
         ParamExp.coeff σ (D.factorParamTerm K m c O l 0 (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B)) 0) Z₀ :=
-  hS.coeff_pairSum (f := fun l 𝒟 B ↦ D.factorParamTerm K m c O l 0 (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B))
-    (fun 𝒟 B hB hZ₀ ↦ (hc.isFactorTermBoundedOn_factor hS hO h𝔠 𝒟 B hB hZ₀).differentiableOn)
+  hS.coeff_pairSum (hc.isBoundedActivityTermFamily_factorParamTerm hS hO h𝔠).toIsActivityTermFamily
     hZ₀ hl σ
 
 /-- **`lem:activity-sum`(ii), the holomorphy** (Core): in the setting of `lem:activity-term`, with
@@ -192,8 +205,7 @@ holomorphic in `λ ∈ 𝓛`, for every union `Z` of cubes of `π_{n+1}`. -/
 theorem differentiableOn_activity_paramTermOfFactors (Z : Finset G.Idx) :
     DifferentiableOn ℂ (fun l ↦ activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z) 𝓛 :=
   hS.differentiableOn_activity_pairSum
-    (f := fun l 𝒟 B ↦ D.factorParamTerm K m c O l 0 (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B))
-    (fun 𝒟 B hB hZ₀ ↦ (hc.isFactorTermBoundedOn_factor hS hO h𝔠 𝒟 B hB hZ₀).differentiableOn) Z
+    (hc.isBoundedActivityTermFamily_factorParamTerm hS hO h𝔠).toIsActivityTermFamily Z
 
 /-- **`lem:activity-sum`(ii), at any rate data** (Core; (iv) for (ii)): the case `θ = 0` and
 `f̃_{𝐃,P} = f_{𝐃,P,𝔠_{𝐃,P}}` of `IsActivitySetting.norm_activity_pairSum_le_of_rate`; `K ≥ 0`
@@ -201,9 +213,7 @@ follows from the factor `𝔠_{∅,∅}`. -/
 theorem norm_activity_paramTermOfFactors_le_of_rate [IsEmpty 𝔊]
     (hA : IsActivitySumSetting g G K κ κ₁) {ρ β ρD : ℝ} (hr : IsActivitySumRate κ ρ β ρD)
     {Kc w : ℝ}
-    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 →
-      K𝔠 𝒟 B ≤ Kc * w ^ #B * ∏ y ∈ 𝒟, (1 + 2 ^ 12 * M ^ 4 * (1 + K.size y)))
-    (hw : 0 ≤ w)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.pairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w ≤ 1)
     {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) (hl : l ∈ 𝓛) :
     ‖activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z‖ ≤
@@ -212,15 +222,11 @@ theorem norm_activity_paramTermOfFactors_le_of_rate [IsEmpty 𝔊]
   have hKc : 0 ≤ Kc := by
     have h₁ := (norm_nonneg _).trans ((h𝔠 ∅ ∅ (empty_subset _)).norm_le 0)
     have h₂ := hK𝔠 ∅ ∅ (empty_subset _)
-    simp only [card_empty, pow_zero, prod_empty, mul_one] at h₂
+    rw [FluctuationGeometry.pairWeight_empty] at h₂
     exact h₂.trans' ((mul_nonneg_iff_of_pos_right (Real.exp_pos _)).1 h₁)
-  have h := hS.norm_activity_pairSum_le_of_rate
-    (f := fun l 𝒟 B ↦ D.factorParamTerm K m c O l 0 (𝔠 𝒟 B) 𝒟 (K.pairUnion 𝒟 B))
-    (fun 𝒟 B hB hZ₀ ↦ (hc.isFactorTermBoundedOn_factor hS hO h𝔠 𝒟 B hB hZ₀).differentiableOn)
-    hA hr le_rfl zero_le_one
-    (fun 𝒟 B hB hZ₀ x hx ↦ by
-      rw [zero_mul, Real.exp_zero, one_mul]
-      exact (hc.isFactorTermBoundedOn_factor hS hO h𝔠 𝒟 B hB hZ₀).norm_le x.1 x.2 hx)
+  have h := hS.norm_activity_pairSum_le_of_rate hA hr le_rfl zero_le_one
+    ((hc.isBoundedActivityTermFamily_factorParamTerm hS hO h𝔠).mono fun 𝒟 B _ _ ↦ by
+      rw [zero_mul, Real.exp_zero, one_mul])
     hKc hK𝔠 hw (by simpa using hε) hZ hl
   simp only [mul_zero, Real.exp_zero, one_mul] at h
   exact h
@@ -235,9 +241,7 @@ every polymer `Z` of `π_{n+1}`, `|𝖧_𝔠(Z)| ≤ 2¹¹ X_sup K ε_H(w) e^{-1
 The values lie in a complete space `E'` (`[CompleteSpace E']`). -/
 theorem norm_activity_paramTermOfFactors_le [IsEmpty 𝔊] (hA : IsActivitySumSetting g G K κ κ₁)
     {Kc w : ℝ}
-    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 →
-      K𝔠 𝒟 B ≤ Kc * w ^ #B * ∏ y ∈ 𝒟, (1 + 2 ^ 12 * M ^ 4 * (1 + K.size y)))
-    (hw : 0 ≤ w)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.pairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w ≤ 1)
     {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) (hl : l ∈ 𝓛) :
     ‖activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z‖ ≤
@@ -251,9 +255,7 @@ theorem norm_activity_paramTermOfFactors_le [IsEmpty 𝔊] (hA : IsActivitySumSe
 and in the bound, and the rate `5/4 κ`. -/
 theorem norm_activity_paramTermOfFactors_le_sharp [IsEmpty 𝔊]
     (hA : IsActivitySumSetting g G K κ κ₁) {Kc w : ℝ}
-    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 →
-      K𝔠 𝒟 B ≤ Kc * w ^ #B * ∏ y ∈ 𝒟, (1 + 2 ^ 12 * M ^ 4 * (1 + K.size y)))
-    (hw : 0 ≤ w)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.pairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w ≤ 1)
     {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) (hl : l ∈ 𝓛) :
     ‖activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z‖ ≤
@@ -314,16 +316,11 @@ theorem norm_activity_paramTerm_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSet
     ‖activity g G (D.paramTerm K m c O l 0) Z‖ ≤
       2 ^ 11 * Xsup * activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA
         (cutoffWeight cA M t) * Real.exp (-(ρ * G.linSize Z)) := by
-  have hK𝔠 : ∀ (𝒟 : Finset ι) (B : Finset T), B ⊆ K.outerBonds 𝒟 →
-      cutoffWeight cA M t ^ #B ≤
-        1 * cutoffWeight cA M t ^ #B * ∏ y ∈ 𝒟, (1 + 2 ^ 12 * M ^ 4 * (1 + K.size y)) :=
-    fun 𝒟 B _ ↦ by
-      rw [one_mul]
-      exact le_mul_of_one_le_right (pow_nonneg cutoffWeight_pos.le _)
-        (one_le_prod₀ fun y _ ↦ le_add_of_nonneg_right
-          (by have := hA.isGridGeometry.size_nonneg y; positivity))
   have h := hc.norm_activity_paramTermOfFactors_le_of_rate hS hO
-    (fun 𝒟 B _ ↦ hS.isActivityFactor_cutoffFactor 𝒟 B) hA hr hK𝔠 cutoffWeight_pos.le hε hZ hl
+    (fun 𝒟 B _ ↦ hS.isActivityFactor_cutoffFactor 𝒟 B) hA hr
+    (fun 𝒟 B _ ↦ FluctuationGeometry.pow_card_le_pairWeight hA.isGridGeometry.size_nonneg
+      cutoffWeight_pos.le)
+    cutoffWeight_pos.le hε hZ hl
   rwa [mul_one, ← hc.activity_paramTerm_eq hS hO hl] at h
 
 /-- **`lem:activity-sum`(i)** (Core): in the setting of `lem:activity-term`, without marked
