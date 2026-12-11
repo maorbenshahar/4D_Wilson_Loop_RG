@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.MarkedPolymerSum
+import CoreLean.WilsonLoop.Core.ActivityProduct
 import CoreLean.WilsonLoop.Core.VacuumBound
 
 /-!
@@ -26,6 +26,8 @@ from `lem:fluctuation-kp`); on the polymers, which are connected, that size is t
 
 * `IsActivityTermConstants.vacuumIntegral_ne_zero`: `𝖨_∅ ≠ 0`.
 * `IsActivityTermConstants.inv_vacuumIntegral_smul_integral_eq_sum`: **`eq:marked-expansion`**.
+* `IsActivityTermConstants.inv_vacuumIntegral_smul_integral_eq_sum_prod`: the same with the Core's
+  product `Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, for marked factors with values in a commutative algebra.
 
 The vacuum bound (`CubeGrid.IsVacuumBounded`), the absolute convergence of `Ψ(M)` and `Ψ_≥(T)`
 over the individual clusters, their bounds `c #(M)` and the ratio `Ξ(𝔐) / Ξ(∅)` are in
@@ -37,9 +39,11 @@ over the individual clusters, their bounds `c #(M)` and the ratio `Ξ(𝔐) / Ξ
   `Q(𝔐) ⊗_{M ∈ 𝔐} e^{-Ψ(M)} 𝖧_{𝔊(M)}(M)`, that is `Q(𝔐) Π_M e^{-Ψ(M)}` times
   `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`.  The statements here take `𝖧(⋃ 𝔐)`, the activity of the data with
   all its marked factors, with values in the target `E'` of their product `m`, in the place of
-  `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`; they are equal by `lem:fluctuation-identity`(iii), but the n-ary
-  identification is not yet formalised; only the binary
-  `IsActivityTermConstants.activity_union_of_separated` exists (ledger #775).
+  `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`; they are equal by `lem:fluctuation-identity`(iii).  For marked factors
+  with values in a commutative algebra and their product, the product form is
+  `inv_vacuumIntegral_smul_integral_eq_sum_prod`, from
+  `IsActivityTermConstants.activity_sup_eq_prod_of_isMarkedFamily` (`Core/ActivityProduct.lean`);
+  the general multilinear `⊗_{M ∈ 𝔐}` is not yet formalised (ledger #775).
 * **The rate of the vacuum bound** is a number `κ' ≥ κ_vac` independent of the constant `κ` of
   the data; the Core's reading `κ' = κ` is a special case.
 * **The clusters.**  `Ψ(M)`, `Ψ_≥(T)` and `Q(𝔐)` are upstream's `CoreLean.PolymerGrid.Psi`,
@@ -119,8 +123,9 @@ divides `integral_eq_sum_xim_smul` by `integral_vacuum_eq_xim_empty` and applies
 
 The term of `𝔐` carries `𝖧(⋃ 𝔐)`, the activity of the union of the members of `𝔐` for the data
 with all marks, in the place of the Core's `⊗_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, to which it is equal by
-`lem:fluctuation-identity`(iii); the n-ary identification is not yet formalised, only the binary
-`activity_union_of_separated` (ledger #775). -/
+`lem:fluctuation-identity`(iii): for marked factors with values in a commutative algebra this is
+`inv_vacuumIntegral_smul_integral_eq_sum_prod`; the general multilinear `⊗_{M ∈ 𝔐}` is not yet
+formalised (ledger #775). -/
 theorem inv_vacuumIntegral_smul_integral_eq_sum [Nonempty 𝔊]
     (hc : IsActivityTermConstants.{0} c γf CB cA CA) (hγ : 0 < γf)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hg : g.side ∣ G.side)
@@ -141,6 +146,58 @@ theorem inv_vacuumIntegral_smul_integral_eq_sum [Nonempty 𝔊]
   rw [hc.integral_vacuum_eq_xim_empty hγ hS hg hK hKc hO hl hΓ hY hB,
     hc.integral_eq_sum_xim_smul hγ hS hg hK hKc hO hl hΓ hY hB]
   exact hH.inv_xim_empty_smul_sum (fun _ ↦ Cubes.isConn_of_mem_polymersMeeting) hκv _ _
+
+end IsActivityTermConstants
+
+/-! ### `eq:marked-expansion` with the product over the marked polymers -/
+
+namespace IsActivityTermConstants
+
+variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
+  {c : FibrePairing F W} {γf CB cA CA : ℝ}
+  {T ι 𝔊 P 𝔸 : Type} [Fintype T] [DecidableEq T] [Fintype ι] [Fintype 𝔊] [NormedAddCommGroup P]
+  [NormedSpace ℂ P] [NormedCommRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸]
+  [FiniteDimensional ℂ 𝔸] [MeasurableSpace 𝔸] [BorelSpace 𝔸] {n : ℕ} [NeZero n]
+  {g G : CubeGrid n} {K : FluctuationGeometry T ι 𝔊 g.Idx}
+  {D : FluctuationData T F P ι 𝔊 fun _ ↦ 𝔸} {ν : Seminorm ℝ F} {𝓛 : Set P}
+  {κ E₀ εV t κ₁ δI M Xsup κv : ℝ}
+  {O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W} {l : P}
+  {Γ : QuadraticForm ℝ (T → F)} {Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)}
+
+open scoped Classical in
+/-- **`eq:marked-expansion` with the Core's product over the marked polymers** (Core,
+`lem:marked-expansion`): for marked factors with values in a finite-dimensional complete normed
+commutative `ℂ`-algebra `𝔸` and their product `m = Π_G`, under the hypotheses of
+`inv_vacuumIntegral_smul_integral_eq_sum`,
+`𝖨 / 𝖨_∅ = Σ_𝔐 (Q(𝔐) Π_{M ∈ 𝔐} e^{-Ψ(M)}) • Π_{M ∈ 𝔐} 𝖧_{𝔊(M)}(M)`, the Core's
+`Σ_𝔐 Q(𝔐) ⊗_{M ∈ 𝔐} e^{-Ψ(M)} 𝖧_{𝔊(M)}(M)` with the tensor product the product of `𝔸`
+(`activity_sup_eq_prod_of_isMarkedFamily`). -/
+theorem inv_vacuumIntegral_smul_integral_eq_sum_prod [Nonempty 𝔊]
+    (hc : IsActivityTermConstants.{0} c γf CB cA CA) (hγ : 0 < γf)
+    (hS : IsActivitySetting K D (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) ν 𝓛 κ E₀ εV t κ₁ δI M
+      Xsup cA CA)
+    (hg : g.side ∣ G.side) (hK : K.IsProper) (hKc : K.IsConnected)
+    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
+    (hΓ : Γ.PosDef) {Λ : Finset G.Idx}
+    (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
+    (hB : ∀ b, ¬Disjoint (CubeGrid.cover g G (K.endCubes b)) Λ) (hκv : kappaVac ≤ κv)
+    (hH : G.IsVacuumBounded κv
+      fun Z : Cubes.polymersMeeting Λ ↦ activity g G (D.vacuumParamTerm K c O l 0) Z) :
+    (D.vacuumIntegral Γ l)⁻¹ • D.integral (ContinuousMultilinearMap.mkPiAlgebra ℂ 𝔊 𝔸) Γ l =
+      ∑ 𝔐 with Cubes.IsMarkedFamily (K.markedCover g G) 𝔐,
+        (Qm (Cubes.polymersMeeting Λ)
+              (fun Z ↦ activity g G (D.vacuumParamTerm K c O l 0) Z) 𝔐 *
+            ∏ M ∈ 𝔐, Complex.exp (-Psi (Cubes.polymersMeeting Λ)
+              (fun Z ↦ activity g G (D.vacuumParamTerm K c O l 0) Z) M)) •
+          ∏ M ∈ 𝔐, activity g G
+            (D.restrictParamTerm K (Cubes.marksIn (K.markedCover g G) M)
+              (ContinuousMultilinearMap.mkPiAlgebra ℂ (Cubes.marksIn (K.markedCover g G) M) 𝔸)
+              c O l 0) M := by
+  rw [hc.inv_vacuumIntegral_smul_integral_eq_sum hγ hS hg hK hKc hO hl hΓ hY hB hκv hH]
+  refine sum_congr rfl fun 𝔐 h𝔐 ↦ ?_
+  rw [hc.activity_sup_eq_prod_of_isMarkedFamily hγ hg hS hK hKc hO.isBackgroundActivityOperators
+    hO.isClassLocal hl (mem_filter.1 h𝔐).2]
 
 end IsActivityTermConstants
 
