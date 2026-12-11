@@ -27,6 +27,7 @@ Bochner integral for an integrable function and as `0` otherwise.
 * `measurableOrConst_mem`: its values lie in a set which contains the values of `f` and `b`.
 * `measurableOrConst_apply_eq_of_comp`: it is invariant under a map `φ` under which `f` is, with
   no measurability of `φ`.
+* `measurableOrConst_apply_congr`: it takes equal values where `f` does.
 -/
 
 variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
@@ -76,6 +77,14 @@ measurability hypothesis on `f` or `φ`. -/
 theorem measurableOrConst_apply_eq_of_comp {f : α → β} {b : β} {φ : α → α}
     (h : ∀ x, f (φ x) = f x) (x : α) :
     measurableOrConst f b (φ x) = measurableOrConst f b x := by
+  by_cases hf : Measurable f
+  · simp only [measurableOrConst_of_measurable hf, h]
+  · simp only [measurableOrConst_of_not_measurable hf]
+
+/-- **`measurableOrConst f b` takes equal values where `f` does**, with no measurability
+hypothesis on `f`. -/
+theorem measurableOrConst_apply_congr {f : α → β} {b : β} {x y : α} (h : f x = f y) :
+    measurableOrConst f b x = measurableOrConst f b y := by
   by_cases hf : Measurable f
   · simp only [measurableOrConst_of_measurable hf, h]
   · simp only [measurableOrConst_of_not_measurable hf]

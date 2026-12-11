@@ -46,7 +46,8 @@ only (`CubeTestParams.IsFreeLocal.boxBackground_congr`), and so do `w^r_X`, `ν^
   boxes of distinct small and old components commute; `Label.rPrime_comm`,
   `Label.rPrimeGauge_comm`, `Label.rPrimeGauge_rPrime_comm`: for `𝐑'` and `𝐑̄'`.
 * `Scales.bondsMeeting_subset_bondsWithin`: the bonds of `T^{(i)}` with an end in `A` lie within
-  a set `B ⊇ A` at the distance `≥ L^i` from its complement.
+  a set `B ⊇ A` at the distance `≥ L^i` from its complement;
+  `Scales.mem_bondsMeeting_of_mem_bondEnds`: a bond with an end whose centre lies in `A` meets `A`.
 * `Label.IsSmallOld.bondsMeeting_treatedBox_subset_bondsWithin`,
   `Label.IsSmallOld.treatedBoxBonds_subset_bondsWithin`: the bonds of `T^{(i)}`, `i ≤ n`, with an
   end in `Λ_X` are bonds in `X`; `Label.IsSmallOld.disjoint_treatedBoxBonds_bondsWithin`: those of
@@ -85,18 +86,21 @@ the tree of `h(Q)` has its bonds in `h(Q)` and its root bond ends there. -/
 theorem exists_mem_bondEnds_of_mem_gaugeTree {m : ℕ} [NeZero m]
     {h : LatticeSymm m} {Q : Finset (Site m)} {b : Fin 4 × Site m} (hb : b ∈ gaugeTree h Q) :
     ∃ y ∈ bondEnds b, y ∈ Q := by
-  obtain ⟨y', hy', hyQ⟩ : ∃ y' ∈ bondEnds (h.imageBond b), y' ∈ Q.image h.site := by
-    rcases mem_union.1 (mem_gaugeTree.1 hb) with hT | hR
-    · exact ⟨_, Sym2.mem_mk_left _ _, (mem_axialTree.1 hT).1⟩
-    · obtain ⟨h0, hQ, -⟩ := mem_axialRoot.1 hR
-      exact ⟨_, h0 ▸ Sym2.mem_mk_right _ _, hQ⟩
-  rw [h.bondEnds_imageBond, Sym2.mem_map] at hy'
-  obtain ⟨y, hy, rfl⟩ := hy'
-  exact ⟨y, hy, h.site_mem_image_site.1 hyQ⟩
+  obtain ⟨y', hy', hyQ⟩ := (mem_union.1 (mem_gaugeTree.1 hb)).elim
+    exists_mem_bondEnds_of_mem_axialTree exists_mem_bondEnds_of_mem_axialRoot
+  exact h.exists_mem_bondEnds_of_mem_image hy' hyQ
 
 namespace Scales
 
 variable {S : Scales} {n : ℕ} {hn : n ≤ S.k} {G : GaugeGroup N}
+
+/-- **A bond with an end whose centre lies in `Λ` meets `Λ`.** -/
+theorem mem_bondsMeeting_of_mem_bondEnds {Λ : Finset (Site S.size)}
+    {b : Fin 4 × Site (S.cellNum n)} {y : Site (S.cellNum n)} (hy : y ∈ bondEnds b)
+    (hyΛ : (S.cells n hn).centre y ∈ Λ) : b ∈ S.bondsMeeting n hn Λ := by
+  rw [bondEnds, Sym2.mem_iff] at hy
+  rcases hy with rfl | rfl
+  exacts [mem_bondsMeeting.2 (.inl hyΛ), mem_bondsMeeting.2 (.inr hyΛ)]
 
 /-- The bonds `bondsWithin Λ` are the bonds of the points of `T^{(n)}` in `Λ`. -/
 theorem mem_bondsWithin_iff_mem_bondsIn {Λ : Finset (Site S.size)}
@@ -126,10 +130,7 @@ theorem gaugeTree_pointsIn_subset_bondsMeeting (h : LatticeSymm (S.cellNum n))
     (Λ : Finset (Site S.size)) :
     gaugeTree h ((S.cells n hn).pointsIn Λ) ⊆ S.bondsMeeting n hn Λ := fun b hb ↦ by
   obtain ⟨y, hy, hyΛ⟩ := exists_mem_bondEnds_of_mem_gaugeTree hb
-  rw [bondEnds, Sym2.mem_iff] at hy
-  refine mem_bondsMeeting.2 ?_
-  rcases hy with rfl | rfl
-  exacts [.inl (CubeGrid.mem_pointsIn.1 hyΛ), .inr (CubeGrid.mem_pointsIn.1 hyΛ)]
+  exact mem_bondsMeeting_of_mem_bondEnds hy (CubeGrid.mem_pointsIn.1 hyΛ)
 
 end Scales
 

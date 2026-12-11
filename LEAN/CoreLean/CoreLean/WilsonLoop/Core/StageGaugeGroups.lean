@@ -19,8 +19,6 @@ and `𝒢_j` which the proof needs.  The bounds which make the factors of the op
 * `CoreLean.WilsonLoop.Label.stageGaugeConjFactor`, `.stageGaugeConj`: the conjugation of `𝒢_i` by
   `v ∈ 𝒢_j`, `i < j`, `u ↦ u'`, `u'(y) = ṽ(c_y) u(y) ṽ(c_y)⁻¹`, `c_y` the centre of the cell `y` of
   `T^{(i)}`: the conjugation `MulAut.conj` by the values `ṽ(c_y)`.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationFactor`: the factor `χ' χ_{h,1/2}` of
-  `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}`.
 
 ## Main statements
 
@@ -36,8 +34,9 @@ and `𝒢_j` which the proof needs.  The bounds which make the factors of the op
   assertion), under the hypotheses of `thm:minimiser` (`IsSmallOld.StagesMinimal`,
   `BoxHalfMinimal`) and for a box `Λ_X` which does not wrap around the torus.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`,
-  `.isStageInvariant_operationAverageProduct_of_ne` (**`sorry`**): `Π^Θ_Y` and `P_Y` of another
-  component `Y` are invariant under the groups of `X`.
+  `.isStageInvariant_operationAverageProduct_of_ne`: `Π^Θ_Y` and `P_Y` of another component `Y`
+  are invariant under the groups `𝒢_j` of `X`, for every `j < n`, since they read the data on the
+  bonds `B_Y` only (`Label.readBonds`), which the groups of `X` fix.
 
 ## Implementation notes
 
@@ -54,9 +53,14 @@ and `𝒢_j` which the proof needs.  The bounds which make the factors of the op
   does not wrap around the torus (`Cubes.InShortBox`, `IsSmallOld.existsUnique_isBoxTreeGauge`).
   The Core assumes this tacitly; the invariance of `φ_Λ` and `P_X` takes it as a hypothesis, as the
   whole API of `χ'` does.
-* **The range of `j`.**  The invariance of `θ̄_i` holds for every `j < n`.  That of `φ_Λ` and `P_X`
-  is stated for `h ≤ j < n`, as in the Core: for `j < h` the Lean set `𝖯'_j` is not known to be
-  empty.
+* **The other components.**  The invariance of `Π^Θ_Y` and `P_Y` under the groups of `X ≠ Y` is
+  locality (`Core/StageLocality.lean`, `Core/OperationLocality.lean`): it needs neither the freeness
+  `def:treated-components`(v) nor a commutation of the groups of `X` and `Y`, only that distinct
+  components are disjoint, and no hypothesis that `Λ_Y` does not wrap around the torus.
+* **The range of `j`.**  The invariance of `θ̄_i` holds for every `j < n`, and so do those of
+  `Π^Θ_Y` and `P_Y` under the groups of `X ≠ Y`, which are stated for every `j < n` (the Core
+  states `h ≤ j < n`).  That of `φ_Λ` and `P_X` is stated for `h ≤ j < n`, as in the Core: for
+  `j < h` the Lean set `𝖯'_j` is not known to be empty.
 
 ## References
 
@@ -304,33 +308,6 @@ theorem isStageInvariant_stageGaugeAverage [NeZero N] [ConnectedSpace G.carrier]
 
 /-! ### The invariance of `φ_Λ` -/
 
-open Classical in
-/-- **The factor `χ' χ_{h,1/2}` of `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}`** (Core, `def:box-fluctuation`(iv),
-(v), `def:r-operation`(i)), at the data `W = V^{(N)}`: the tests `χ'` and `χ_{h,1/2}` of the
-fluctuation field of the box at the averages of `U^r_0`, where `U^r_0` is defined, and `0` where it
-is not. -/
-def boxFluctuationFactor (R : SignedPerm (Fin 4)) (s : ℝ) (W : Data G C.toScales) : ℝ :=
-  if ℓ.IsBoxDefinedAt P X 𝔫 R s (W n) then
-    hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W *
-      ℓ.boxHalfFactor P X 𝔫 R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W
-  else 0
-
-/-- `φ_Λ = χ_{n,Λ} · χ' χ_{h,1/2}`. -/
-theorem boxFactor_eq_mul_boxFluctuationFactor (R : SignedPerm (Fin 4)) (s : ℝ)
-    (W : Data G C.toScales) :
-    hX.boxFactor hL 𝔫 R s W =
-      ℓ.boxTestFactorAt P X 𝔫 (W n) * hX.boxFluctuationFactor hL 𝔫 R s W :=
-  rfl
-
-/-- **`χ' χ_{h,1/2}` reads the data on `B_X` only** (`dependsOnBonds_boxFactor`), whether or not
-`Λ_X` wraps around the torus. -/
-theorem dependsOnBonds_boxFluctuationFactor (R : SignedPerm (Fin 4)) (s : ℝ) :
-    Data.DependsOnBonds (hX.boxFluctuationFactor hL 𝔫 R s) (ℓ.readBonds X) := by
-  classical
-  exact ((dependsOnBonds_apply_readBonds X).comp _).ite
-    (hX.dependsOnBonds_boxFluctuationTest_mul_boxHalfFactor hL 𝔫 R s)
-    (Data.dependsOnBonds_const 0)
-
 /-- **`lem:stage-invariance`(iii), the factor `χ' χ_{h,1/2}` of `φ_Λ`** (Core): for `h ≤ j < n`,
 `χ' χ_{h,1/2}`, as a function of the data of the label (through `V^{(N)}`), is invariant under
 `𝒢_j`, if the box `Λ_X` does not wrap around the torus.
@@ -416,33 +393,50 @@ theorem isStageInvariant_operationAverageProduct [NeZero N] [ConnectedSpace G.ca
 
 variable {Y : Finset (C.pi n ℓ.ord_le).Idx}
 
+omit [CompactSpace G.carrier] in
+include hX in
+/-- **A function which reads the bonds `B_Y` of a second small and old component `Y` only is
+invariant under the groups `𝒢_j` of `X`**, for every `j < n` (Core, the proof of
+`lem:r-decomposition`: "the groups of different components acting on different bonds";
+`IsSmallOld.apply_stageGaugeTransform_eq_of_dependsOnBonds`). -/
+theorem isStageInvariant_of_dependsOnBonds {α : Type*} {F : Data G C.toScales → α}
+    (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
+    (hF : Data.DependsOnBonds F (ℓ.readBonds Y)) :
+    ℓ.IsStageInvariant P.toOperationParams X j hj F :=
+  hX.apply_stageGaugeTransform_eq_of_dependsOnBonds hF hY hXY
+
 include hX in
 /-- **`Π^Θ_Y` of a small and old component `Y ≠ X` is invariant under the groups `𝒢_j` of the small
-and old component `X`**, `h ≤ j < n` (Core, `lem:r-decomposition`, proof: "the groups of different
-components acting on different bonds").  The transformations `ũ` of `𝒢_j` of `X` are `id` off the
-blocks of the points of `𝖯'_j`, near `X`, which `def:treated-components`(v) (`IsSmallOld.free`)
-keeps away from `Y`, and `𝒢_j` commutes with the passage to the successive data of `Y`
-(`stageData_gauge`); what is missing is the locality of the functions of `Y`: that they read the
-data near `Y` only. -/
+and old component `X`**, for every `j < n` (Core, `lem:r-decomposition`, proof: "the groups of
+different components acting on different bonds").  The transformations `ũ` of `𝒢_j` of `X` are
+`1` off `X`, and distinct components are disjoint (`IsSmallOld.disjoint_unionSites`), so they fix
+the data on the bonds `B_Y` (`IsSmallOld.eqOn_stageGaugeTransform_readBonds`); `Π^Θ_Y` reads the
+data there only (`dependsOnBonds_operationProduct`, `dependsOnBonds_stageWeight_readBonds`),
+whether or not `Λ_Y` wraps around the torus.  The freeness `def:treated-components`(v) is not
+used, and the Core's range `h ≤ j` is not needed. -/
 theorem isStageInvariant_operationGaugeProduct_of_ne (hY : ℓ.IsSmallOld P.toOperationParams Y)
-    (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j) (R : SignedPerm (Fin 4)) (s : ℝ)
+    (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (R : SignedPerm (Fin 4)) (s : ℝ)
     (A : (j : ℕ) → Form1 N (C.cellNum j)) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
-      hY.operationGaugeProduct hL 𝔫 R s V A := by
-  sorry
+      hY.operationGaugeProduct hL 𝔫 R s V A :=
+  hX.isStageInvariant_of_dependsOnBonds hY hXY <|
+    hY.dependsOnBonds_operationProduct hL 𝔫 (hY.dependsOnBonds_stageWeight_readBonds hL 𝔫) R s A
 
 include hX in
 /-- **`P_Y` of a small and old component `Y ≠ X` is invariant under the groups `𝒢_j` of the small
-and old component `X`**, `h ≤ j < n` (Core, `lem:r-decomposition`, proof: "the groups of different
-components acting on different bonds"), as `isStageInvariant_operationGaugeProduct_of_ne`; the
-averages `θ̄^Y_i` need, in addition, that the groups of `Y` commute with those of `X`, their
-transformations being `id` off disjoint sets. -/
+and old component `X`**, for every `j < n` (Core, `lem:r-decomposition`, proof: "the groups of
+different components acting on different bonds"), as
+`isStageInvariant_operationGaugeProduct_of_ne`: the averages `θ̄^Y_i` read the data on `B_Y` only,
+since `𝗀_iψ_i` does and agreement on a set of bonds survives a common gauge transformation
+(`dependsOnBonds_stageGaugeAverage_readBonds`); no commutation of the groups of `X` and `Y` is
+needed. -/
 theorem isStageInvariant_operationAverageProduct_of_ne (hY : ℓ.IsSmallOld P.toOperationParams Y)
-    (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (hhj : P.oldOrder n ≤ j) (R : SignedPerm (Fin 4)) (s : ℝ)
+    (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (R : SignedPerm (Fin 4)) (s : ℝ)
     (A : (j : ℕ) → Form1 N (C.cellNum j)) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
-      hY.operationAverageProduct hL 𝔫 R s V A := by
-  sorry
+      hY.operationAverageProduct hL 𝔫 R s V A :=
+  hX.isStageInvariant_of_dependsOnBonds hY hXY <| hY.dependsOnBonds_operationProduct hL 𝔫
+    (hY.dependsOnBonds_stageGaugeAverage_readBonds hL 𝔫) R s A
 
 end IsSmallOld
 

@@ -32,7 +32,8 @@ is the pull-back along `r` of the tree and the root bond of the box `r(Λ_X)`
 * `CoreLean.WilsonLoop.LatticeSymm.image_site_box`: a symmetry of the lattice maps a box onto a
   box, with the sides permuted.
 * `CoreLean.WilsonLoop.LatticeSymm.bondEnds_imageBond`: a symmetry maps the ends of a bond onto
-  the ends of its image.
+  the ends of its image; `LatticeSymm.exists_mem_bondEnds_of_mem_image`: so a bond whose image has
+  an end in `h(Q)` has an end in `Q`.
 * `CoreLean.WilsonLoop.existsUnique_smul_eq_one_on_gaugeTree`: the remark after
   `def:box-background`.
 
@@ -68,6 +69,16 @@ theorem bondEnds_imageBond (b : Fin 4 × Site m) :
   · simp only [imageBond, hs, Bool.false_eq_true, ↓reduceIte, bondEnds_mk, Sym2.map_mk]
     rw [Sym2.eq_swap]
     simp [site_add_unit, eps, hs]
+
+omit [NeZero m] in
+/-- **A bond whose image under a symmetry `h` of the lattice has an end in `h(Q)` has an end in
+`Q`.** -/
+theorem exists_mem_bondEnds_of_mem_image {Q : Finset (Site m)} {b : Fin 4 × Site m} {y' : Site m}
+    (hy' : y' ∈ bondEnds (h.imageBond b)) (hyQ : y' ∈ Q.image h.site) :
+    ∃ y ∈ bondEnds b, y ∈ Q := by
+  rw [h.bondEnds_imageBond, Sym2.mem_map] at hy'
+  obtain ⟨y, hy, rfl⟩ := hy'
+  exact ⟨y, hy, h.site_mem_image_site.1 hyQ⟩
 
 /-- **A symmetry of the lattice maps a box onto a box**: `h` maps the box
 `{x₀ + t | 0 ≤ t_μ < ℓ_μ}` onto the box with the sides `ℓ_{σ⁻¹ ν}` and the corner `h(x₀ + c)`,

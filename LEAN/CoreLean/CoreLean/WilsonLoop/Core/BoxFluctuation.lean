@@ -48,6 +48,12 @@ box, and `χ'` tests that it is small.  This file defines these objects.
 ## Main results
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxShell_succ_subset`: the sets `P_q` decrease.
+* `CoreLean.WilsonLoop.Label.exists_mem_bondEnds_of_mem_boxTree`: a bond of `T^r_0` of the scale
+  `i` has an end in `P_{n-i}` or `P_{n-i+1}`.
+* `CoreLean.WilsonLoop.Label.boxTreeGaugeOfUnique_eq_of_forall_iff`,
+  `CoreLean.WilsonLoop.Label.boxGaugedData_congr`,
+  `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationTest_congr`: the gauge of (iv) and `χ'` read
+  the reference data only on `T^r_0` and `𝐁₀`, whether or not the gauge is unique.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.existsUnique_isBoxTreeGauge` (**`sorry`**): the gauge of
   (iv) exists and is unique if `Λ_X` does not wrap around the torus, the remark after
   `def:box-fluctuation` that `T^r_0` is a spanning tree of the points of the layers in
@@ -308,6 +314,29 @@ theorem mem_boxTree {R : SignedPerm (Fin 4)} {i : ℕ} {hi : i ≤ C.k}
     or_assoc]
   refine or_congr Iff.rfl (or_congr ?_ ?_) <;> split_ifs with h <;> simp [h]
 
+variable {ℓ P X} in
+/-- **A bond of `T^r_0` of the scale `i` has an end in `P_{n-i}` or in `P_{n-i+1}`** (Core,
+`def:box-fluctuation`(iii)): the bonds of the tree of `(P_q, P_{q+1})` have their ends in `P_q`, the
+bond at the root of the tree of `(P_0, P_1)` has an end in `P_0`, and the bond `e_{q+1}` an end in
+`P_{q+1}`. -/
+theorem exists_mem_bondEnds_of_mem_boxTree {R : SignedPerm (Fin 4)} {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ ℓ.boxTree P X R i hi) :
+    ∃ y ∈ bondEnds b, (C.cells i hi).centre y ∈ ℓ.boxShell P X (n - i) ∨
+      (C.cells i hi).centre y ∈ ℓ.boxShell P X (n - i + 1) := by
+  by_cases hih : P.oldOrder n ≤ i ∧ i ≤ n
+  swap
+  · simp [boxTree_eq_empty_of_not hih] at hb
+  set h := (LatticeSymm.ofSignedPerm R : LatticeSymm (C.cellNum i))
+  have key : ∀ q, (∃ y' ∈ bondEnds (h.imageBond b), y' ∈ ℓ.boxPointsImage P X R i hi q) →
+      ∃ y ∈ bondEnds b, (C.cells i hi).centre y ∈ ℓ.boxShell P X q := fun q ⟨y', hy', hyQ⟩ ↦
+    let ⟨y, hy, hyP⟩ := h.exists_mem_bondEnds_of_mem_image hy' hyQ
+    ⟨y, hy, mem_boxPoints.1 hyP⟩
+  rcases (mem_boxTree hih.1 hih.2).1 hb with hT | ⟨-, hR⟩ | ⟨-, hR⟩
+  · exact (key _ ⟨_, Sym2.mem_mk_left _ _, (mem_sdiff.1 (fst_mem_of_mem_shellTree hT)).1⟩).imp
+      fun _ ↦ And.imp_right .inl
+  · exact (key _ (exists_mem_bondEnds_of_mem_axialRoot hR)).imp fun _ ↦ And.imp_right .inl
+  · exact (key _ (exists_mem_bondEnds_of_mem_axialRoot hR)).imp fun _ ↦ And.imp_right .inr
+
 /-! ### The gauge of `def:box-fluctuation`(iv) -/
 
 variable {G : GaugeGroup N}
@@ -398,6 +427,18 @@ theorem measurable_boxFluctuation (R : SignedPerm (Fin 4))
 
 variable {ℓ P X}
 
+/-- **The unique gauge of `def:box-fluctuation`(iv) is the same at two pairs of reference data and
+data which have the same transformations in this gauge.** -/
+theorem boxTreeGaugeOfUnique_eq_of_forall_iff {R : SignedPerm (Fin 4)}
+    {p p' : Data G C.toScales × Data G C.toScales}
+    (h : ∀ u, ℓ.IsBoxTreeGauge P X R p.1 p.2 u ↔ ℓ.IsBoxTreeGauge P X R p'.1 p'.2 u) :
+    ℓ.boxTreeGaugeOfUnique P X R p = ℓ.boxTreeGaugeOfUnique P X R p' := by
+  classical
+  unfold boxTreeGaugeOfUnique
+  exact congrArg (fun Q : (Site C.size → G.carrier) → Prop ↦
+    if h : ∃! u, Q u then h.exists.choose else (1 : Site C.size → G.carrier))
+    (funext fun u ↦ propext (h u))
+
 /-- The gauge of `def:box-fluctuation`(iv) reads the reference data only on `T^r_0`. -/
 theorem isBoxTreeGauge_congr {R : SignedPerm (Fin 4)} {W₀ W₀' W : Data G C.toScales}
     {u : Site C.size → G.carrier}
@@ -419,15 +460,8 @@ theorem IsBoxTreeGauge.mul {R : SignedPerm (Fin 4)}
 /-- The unique gauge of `def:box-fluctuation`(iv) reads the reference data only on `T^r_0`. -/
 theorem boxTreeGaugeOfUnique_congr {R : SignedPerm (Fin 4)} {W₀ W₀' W : Data G C.toScales}
     (h : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P X R i hi, W₀ i b.1 b.2 = W₀' i b.1 b.2) :
-    ℓ.boxTreeGaugeOfUnique P X R (W₀, W) = ℓ.boxTreeGaugeOfUnique P X R (W₀', W) := by
-  have hP : ∀ u, ℓ.IsBoxTreeGauge P X R W₀ W u ↔ ℓ.IsBoxTreeGauge P X R W₀' W u :=
-    fun _ ↦ isBoxTreeGauge_congr h
-  by_cases h1 : ∃! u, ℓ.IsBoxTreeGauge P X R W₀ W u
-  · have h2 := (existsUnique_congr hP).1 h1
-    simp only [boxTreeGaugeOfUnique, h1, h2, ↓reduceDIte]
-    exact h2.unique ((hP _).1 h1.exists.choose_spec) h2.exists.choose_spec
-  · have h2 : ¬∃! u, ℓ.IsBoxTreeGauge P X R W₀' W u := fun h2 ↦ h1 ((existsUnique_congr hP).2 h2)
-    simp only [boxTreeGaugeOfUnique, h1, h2, ↓reduceDIte]
+    ℓ.boxTreeGaugeOfUnique P X R (W₀, W) = ℓ.boxTreeGaugeOfUnique P X R (W₀', W) :=
+  boxTreeGaugeOfUnique_eq_of_forall_iff fun _ ↦ isBoxTreeGauge_congr h
 
 variable [CompactSpace G.carrier]
 
@@ -457,14 +491,14 @@ theorem isBoxTreeGauge_boxTreeGauge {R : SignedPerm (Fin 4)}
   simp only [boxTreeGaugeOfUnique, H W₀ W, ↓reduceDIte]
   exact (H W₀ W).exists.choose_spec
 
+omit [CompactSpace G.carrier] in
 /-- **The data in the gauge of `def:box-fluctuation`(iv) read the reference data only on
-`T^r_0`**, where this gauge exists and is unique for all data. -/
-theorem boxGaugedData_congr {R : SignedPerm (Fin 4)}
-    (H : ∀ W₀ W : Data G C.toScales, ∃! u, ℓ.IsBoxTreeGauge P X R W₀ W u)
-    {W₀ W₀' W : Data G C.toScales}
+`T^r_0`**, whether or not this gauge is unique. -/
+theorem boxGaugedData_congr {R : SignedPerm (Fin 4)} {W₀ W₀' W : Data G C.toScales}
     (h : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P X R i hi, W₀ i b.1 b.2 = W₀' i b.1 b.2) :
     ℓ.boxGaugedData P X R W₀ W = ℓ.boxGaugedData P X R W₀' W := by
-  rw [boxGaugedData_def, boxGaugedData_def, boxTreeGauge_eq H, boxTreeGaugeOfUnique_congr h]
+  rw [boxGaugedData_def, boxGaugedData_def]
+  exact congrArg W.gauge (measurableOrConst_apply_congr (boxTreeGaugeOfUnique_congr h))
 
 /-- **A gauge transformation of the reference data at the points of the layers transforms the
 data in the gauge of `def:box-fluctuation`(iv)** in the same way, where this gauge exists and is
@@ -649,18 +683,18 @@ theorem boxFluctuationTest_eq_of_forall_iff {R : SignedPerm (Fin 4)}
   unfold boxFluctuationTest
   exact if_congr (forall₂_congr fun i hi ↦ forall₂_congr (h i hi)) rfl rfl
 
-/-- **`χ'` reads the reference data only on `T^r_0` and `𝐁₀`**, if `Λ_X` does not wrap around the
-torus. -/
-theorem boxFluctuationTest_congr (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X))
+omit [CompactSpace G.carrier] in
+/-- **`χ'` reads the reference data only on `T^r_0` and `𝐁₀`**, whether or not `Λ_X` wraps around
+the torus. -/
+theorem boxFluctuationTest_congr
     {R : SignedPerm (Fin 4)} {W₀ W₀' : Data G C.toScales} (W : Data G C.toScales)
     (hT : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
       W₀ i b.1 b.2 = W₀' i b.1 b.2)
     (hB : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, W₀ i b.1 b.2 = W₀' i b.1 b.2) :
     hX.boxFluctuationTest hL R W₀ W = hX.boxFluctuationTest hL R W₀' W := by
   refine hX.boxFluctuationTest_eq_of_forall_iff hL fun i hi b hb ↦ ?_
-  rw [IsBoxBondSmall, IsBoxBondSmall, boxFluctuation, boxFluctuation,
-    boxGaugedData_congr (hX.existsUnique_isBoxTreeGauge hL hΛ R) hT]
-  simp only [bondDeviation, bondLog, hB i hi b hb]
+  rw [IsBoxBondSmall, IsBoxBondSmall, boxFluctuation, boxFluctuation, boxGaugedData_congr hT,
+    bondDeviation_congr rfl (hB i hi b hb), bondLog_congr rfl (hB i hi b hb)]
 
 /-- **`χ'` does not change under a gauge transformation of the reference data at the points of
 the layers**, if `Λ_X` does not wrap around the torus (`V'` is conjugated on `𝐁₀`). -/
@@ -700,7 +734,7 @@ theorem boxFluctuationTest_gauge_reference_of_treatedBox
     rw [Data.gauge_apply_of_le _ _ hi, Data.gauge_apply_of_le _ _ hi]
     simp only [GField.gauge, hend i hi b hb b.2 (Or.inl rfl),
       hend i hi b hb (b.2 + unit _ b.1) (Or.inr rfl)]
-  rw [hX.boxFluctuationTest_congr hL hΛ W (fun i hi b hb ↦ hagree i hi b (Or.inl hb))
+  rw [hX.boxFluctuationTest_congr hL W (fun i hi b hb ↦ hagree i hi b (Or.inl hb))
     fun i hi b hb ↦ hagree i hi b (Or.inr hb)]
   exact hX.boxFluctuationTest_gauge_reference hL hΛ R W₀ W fun x hx ↦ by simp [hw', hx]
 

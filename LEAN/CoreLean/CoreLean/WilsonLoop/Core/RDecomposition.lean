@@ -60,8 +60,13 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
   Lean; deviation ledger #477, #518).  The hypotheses of `thm:minimiser` (#817), the box which does
   not wrap (#815, #481) and the measurability of the factor of the box (#629) are bundled in
   `Label.IsSmallOld.RDecompositionSetting`, in each component, and `Label.IsRDecompositionSetting`
-  for all of them.  The invariance of `φ_Λ` and of the factors of the other components rest on
-  named theorems of `Core/StageGaugeGroups.lean` which are not yet proved.
+  for all of them.  The invariance of the factors of the other components is proved
+  (`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`, by locality).  What remains
+  open is `lem:stage-invariance`(iii) (`Label.IsSmallOld.isStageInvariant_cascadeFunction_of_ge`,
+  `.isStageInvariant_stageFactor_of_gt`, `.isStageInvariant_stageWeight_of_gt`,
+  `Core/StageInvariance.lean`) and the invariance of `φ_Λ` under the groups of its own component
+  (`Label.IsSmallOld.isStageInvariant_boxFluctuationFactor`, `Core/StageGaugeGroups.lean`): four
+  named theorems with `sorry`.
 * **`F` integrable**: the terms of the Core are finite measures.
 
 ## References
@@ -129,25 +134,25 @@ theorem operationFactor_act
   · simp only [t.operationFactor_of_not_isSmallOld P hL 𝔫 F hY, Pi.zero_apply]
 
 /-- **`Π^Θ_Y` of a small and old component `Y ≠ X` is invariant under the maps of the groups
-`𝒢_j`, `h ≤ j < n`, of `X`** (Core, the proof of `lem:r-decomposition`: "the groups of different
-components acting on different bonds";
+`𝒢_j` of `X`, for every `j < n`** (Core, the proof of `lem:r-decomposition`: "the groups of
+different components acting on different bonds";
 `Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`). -/
 theorem operationGaugeFactor_act_of_ne (hX : t.label.IsSmallOld P.toOperationParams X)
-    {Y : Finset (C.pi n t.label.ord_le).Idx} (hXY : X ≠ Y) (hhj : P.oldOrder n ≤ j)
+    {Y : Finset (C.pi n t.label.ord_le).Idx} (hXY : X ≠ Y)
     (R : SignedPerm (Fin 4)) (s : ℝ) (u) (x : t.Field) :
     t.operationGaugeFactor P hL 𝔫 Y R s (a.act u x) = t.operationGaugeFactor P hL 𝔫 Y R s x :=
   a.operationFactor_act hL 𝔫 (fun _ hY ↦ hY.stageWeight hL 𝔫)
-    (fun hY A ↦ hX.isStageInvariant_operationGaugeProduct_of_ne hL 𝔫 hY hXY hhj R s A) u x
+    (fun hY A ↦ hX.isStageInvariant_operationGaugeProduct_of_ne hL 𝔫 hY hXY R s A) u x
 
 /-- **`P_Y` of a small and old component `Y ≠ X` is invariant under the maps of the groups
-`𝒢_j`, `h ≤ j < n`, of `X`** (Core, the proof of `lem:r-decomposition`;
+`𝒢_j` of `X`, for every `j < n`** (Core, the proof of `lem:r-decomposition`;
 `Label.IsSmallOld.isStageInvariant_operationAverageProduct_of_ne`). -/
 theorem operationAverageFactor_act_of_ne (hX : t.label.IsSmallOld P.toOperationParams X)
-    {Y : Finset (C.pi n t.label.ord_le).Idx} (hXY : X ≠ Y) (hhj : P.oldOrder n ≤ j)
+    {Y : Finset (C.pi n t.label.ord_le).Idx} (hXY : X ≠ Y)
     (R : SignedPerm (Fin 4)) (s : ℝ) (u) (x : t.Field) :
     t.operationAverageFactor P hL 𝔫 Y R s (a.act u x) = t.operationAverageFactor P hL 𝔫 Y R s x :=
   a.operationFactor_act hL 𝔫 (fun _ hY ↦ hY.stageGaugeAverage hL 𝔫)
-    (fun hY A ↦ hX.isStageInvariant_operationAverageProduct_of_ne hL 𝔫 hY hXY hhj R s A) u x
+    (fun hY A ↦ hX.isStageInvariant_operationAverageProduct_of_ne hL 𝔫 hY hXY R s A) u x
 
 end StageGaugeAction
 
@@ -273,10 +278,8 @@ theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
       simp only [hΨ, hΦ]
       congr 1
       refine prod_congr rfl fun Y hY ↦ ?_
-      rw [(a X hX m hm).operationGaugeFactor_act_of_ne hL 𝔫 hX (hne Y hY)
-          (Nat.le_add_right _ _),
-        (a X hX m hm).operationAverageFactor_act_of_ne hL 𝔫 hX (hne Y hY)
-          (Nat.le_add_right _ _)]
+      rw [(a X hX m hm).operationGaugeFactor_act_of_ne hL 𝔫 hX (hne Y hY),
+        (a X hX m hm).operationAverageFactor_act_of_ne hL 𝔫 hX (hne Y hY)]
     calc ∫ x, (∏ Y ∈ insert X S, (t.operationGaugeFactor P hL 𝔫 Y (r Y) s x +
           (1 - t.operationAverageFactor P hL 𝔫 Y (r Y) s x))) • Φ x ∂t.measure
         = ∫ x, t.operationGaugeFactor P hL 𝔫 X (r X) s x • Ψ x +
@@ -316,10 +319,12 @@ for which `F · f(V_n)` is integrable (every bounded strongly measurable `f` for
 `ExpansionTerm.integrable_smul_comp_toBlock`).
 
 The hypotheses: (ii) of `lem:stage-invariance` (`IsStagesGaugeInvariant`) and those of
-`Label.IsRDecompositionSetting`, at every isometry `r` and every number `s`.  The statement rests on
-the theorems of `lem:stage-invariance`(iii) which are not yet proved, and on the invariance of the
-factors of a component under the groups of another
-(`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`). -/
+`Label.IsRDecompositionSetting`, at every isometry `r` and every number `s`.  The invariance of the
+factors of a component under the groups of another is proved
+(`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`); the statement rests on four
+theorems which are not yet proved: `lem:stage-invariance`(iii) (three, in
+`Core/StageInvariance.lean`) and the invariance of `φ_Λ` under the groups of its own component
+(`Label.IsSmallOld.isStageInvariant_boxFluctuationFactor`). -/
 theorem sum_complexIntegral_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
     (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : GField G (C.cellNum n) → E}

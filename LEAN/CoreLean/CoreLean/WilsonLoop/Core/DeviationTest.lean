@@ -47,7 +47,9 @@ of the cube, on the support `□'^{∼4}` and in the axial gauge (`def:cube-mini
   deviation at a bond and on `(□'^{∼2})^*`, and the bound of the test through an intermediate
   field.
 * `CoreLean.WilsonLoop.bondDeviation_gauge`, `CoreLean.WilsonLoop.norm_bondLog_gauge`: the
-  deviation of two fields at a bond, and the norm of its logarithm, are gauge invariant.
+  deviation of two fields at a bond, and the norm of its logarithm, are gauge invariant;
+  `bondDeviation_congr`, `bondsDeviation_congr`, `bondLog_congr`: they read the two fields at the
+  bond only.
 * `CoreLean.WilsonLoop.continuous_bondDeviation`, `CoreLean.WilsonLoop.measurable_bondsDeviation`,
   `CoreLean.WilsonLoop.CubeTestParams.measurable_deviationTest`: the deviation is continuous in the
   two fields, and the test is a Borel function of `V_n` where the minimiser of the cube is
@@ -236,6 +238,27 @@ theorem norm_bondLog_gauge {m : ℕ} (V W : GField G m) (u : Site m → G.carrie
   rw [GField.gauge_apply_mul_inv_gauge_apply]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, Average.logU_conj, norm_smul,
     SmallPlaquettes.norm_Ad_unitary G (u b.2).2]
+
+omit [CompactSpace G.carrier] in
+/-- **The deviation at a bond reads the two fields at the bond only.** -/
+theorem bondDeviation_congr {m : ℕ} {V V' W W' : GField G m} {b : Fin 4 × Site m}
+    (hV : V b.1 b.2 = V' b.1 b.2) (hW : W b.1 b.2 = W' b.1 b.2) :
+    bondDeviation V W b = bondDeviation V' W' b := by
+  rw [bondDeviation, bondDeviation, hV, hW]
+
+omit [CompactSpace G.carrier] in
+/-- **The largest deviation on a set of bonds reads the two fields on it only.** -/
+theorem bondsDeviation_congr {m : ℕ} {B : Finset (Fin 4 × Site m)} {V V' W W' : GField G m}
+    (hV : ∀ b ∈ B, V b.1 b.2 = V' b.1 b.2) (hW : ∀ b ∈ B, W b.1 b.2 = W' b.1 b.2) :
+    bondsDeviation B V W = bondsDeviation B V' W' :=
+  Finset.sup_congr rfl fun b hb ↦ bondDeviation_congr (hV b hb) (hW b hb)
+
+omit [CompactSpace G.carrier] in
+/-- **The logarithm of the deviation at a bond reads the two fields at the bond only.** -/
+theorem bondLog_congr {m : ℕ} {V V' W W' : GField G m} {b : Fin 4 × Site m}
+    (hV : V b.1 b.2 = V' b.1 b.2) (hW : W b.1 b.2 = W' b.1 b.2) :
+    bondLog V W b = bondLog V' W' b := by
+  rw [bondLog, bondLog, hV, hW]
 
 /-- The bonds `(□'^{∼2})^*` of the deviation test of a cube `□'` of `𝗌_{n+1}` (Core,
 `def:step-regions`(iii)): the bonds `𝖻^*(□'^{∼2})` of `T^{(n)}` of the step of the order `n`

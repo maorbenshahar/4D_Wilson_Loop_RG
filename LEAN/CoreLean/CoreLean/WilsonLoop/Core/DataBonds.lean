@@ -108,10 +108,16 @@ theorem mem_bondsUpTo {b : S.Bond} :
   exists_congr fun _ ↦ and_congr_right' <|
     mem_bondsIn.trans (and_congr CubeGrid.mem_pointsIn CubeGrid.mem_pointsIn)
 
+/-- A bond lies in `bondsUpTo n W` iff its scale is at most `n` and it is a bond within `W` of its
+lattice. -/
+theorem mem_bondsUpTo_iff_mem_bondsWithin {b : S.Bond} :
+    b ∈ S.bondsUpTo n W ↔ ∃ hi : b.1 ≤ S.k, b.1 ≤ n ∧ b.2 ∈ S.bondsWithin b.1 hi W :=
+  mem_bondsUpTo.trans <| exists_congr fun _ ↦ and_congr_right' mem_bondsWithin.symm
+
 /-- A bond of `T^{(i)}`, `i ≤ n`, within `W` (`Scales.bondsWithin`) lies in `bondsUpTo n W`. -/
 theorem mk_mem_bondsUpTo {i : ℕ} {hi : i ≤ S.k} (hin : i ≤ n) {b : Fin 4 × Site (S.cellNum i)}
     (hb : b ∈ S.bondsWithin i hi W) : (⟨i, b⟩ : S.Bond) ∈ S.bondsUpTo n W :=
-  mem_bondsUpTo.2 ⟨hi, hin, mem_bondsWithin.1 hb⟩
+  mem_bondsUpTo_iff_mem_bondsWithin.2 ⟨hi, hin, hb⟩
 
 @[simp]
 theorem mem_bondsFrom {b : S.Bond} : b ∈ S.bondsFrom n ↔ n ≤ b.1 := Iff.rfl
@@ -124,12 +130,6 @@ theorem bondsUpTo_mono (hn : n ≤ n') (hW : W ⊆ W') : S.bondsUpTo n W ⊆ S.b
 
 theorem bondsFrom_anti (h : n ≤ n') : S.bondsFrom n' ⊆ S.bondsFrom n :=
   fun _ hb ↦ h.trans hb
-
-/-- A bond lies in `bondsUpTo n W` iff its scale is at most `n` and it is a bond within `W` of its
-lattice. -/
-theorem mem_bondsUpTo_iff_mem_bondsWithin {b : S.Bond} :
-    b ∈ S.bondsUpTo n W ↔ ∃ hi : b.1 ≤ S.k, b.1 ≤ n ∧ b.2 ∈ S.bondsWithin b.1 hi W :=
-  mem_bondsUpTo.trans <| exists_congr fun _ ↦ and_congr_right' mem_bondsWithin.symm
 
 theorem bondSet_mono {B B' : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
     (h : ∀ i hi, B i hi ⊆ B' i hi) : S.bondSet B ⊆ S.bondSet B' :=

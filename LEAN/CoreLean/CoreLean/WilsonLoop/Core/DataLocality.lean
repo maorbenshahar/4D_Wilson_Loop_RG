@@ -22,24 +22,10 @@ do its measurable form and the regularity of the data on `W` (`def:regular-data`
   the measurable minimiser on a union `W` of cells of `T^{(n)}` reads the data on `bondsUpTo n W`
   only.
 
-## Implementation notes
-
-`measurableOrConst_apply_congr` belongs next to `measurableOrConst`
-(`ForMathlib/MeasureTheory/MeasurableOrConst.lean`), which has many downstream modules.
-
 ## References
 
 * Core, `thm:minimiser`, `lem:average`(ii), `def:support`, `def:regular-data`.
 -/
-
-/-- **`measurableOrConst f b` takes equal values where `f` does.**  Belongs next to
-`measurableOrConst` (`ForMathlib/MeasureTheory/MeasurableOrConst.lean`). -/
-theorem measurableOrConst_apply_congr {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    {f : α → β} {b : β} {x y : α} (h : f x = f y) :
-    measurableOrConst f b x = measurableOrConst f b y := by
-  by_cases hf : Measurable f
-  · simp only [measurableOrConst_of_measurable hf, h]
-  · simp only [measurableOrConst_of_not_measurable hf]
 
 noncomputable section
 

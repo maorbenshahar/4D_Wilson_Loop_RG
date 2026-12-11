@@ -61,9 +61,9 @@ The separation of `X` and `Y` is only that distinct components are disjoint
 * `TransportRule.gaugeFixingFunction_congr`, `TransportRule.axialCutoff_congr`,
   `TransportRule.gaugeFixingWeight_congr_of_transport`: the gauge fixing reads the transports only;
   `TransportRule.gaugeFixingWeight_congr`: so it reads the field on the blocks of `𝖯'` only.
-* `CubeGrid.IsUnion.centre_mem_iff_centre_parent_mem`, `SupportField.fieldAverage_extend_apply_eq`,
-  `bondDeviation_congr`, `bondsDeviation_congr`, `bondLog_congr`: the pieces of these functions
-  read their arguments locally.
+* `CubeGrid.IsUnion.centre_mem_iff_centre_parent_mem`, `SupportField.fieldAverage_extend_apply_eq`:
+  the pieces of these functions read their arguments locally (with `bondDeviation_congr`,
+  `bondsDeviation_congr`, `bondLog_congr` of `Core/DeviationTest.lean`).
 
 ## Implementation notes
 
@@ -180,7 +180,9 @@ variable (ℓ) in
 /-- **The bonds `B_Y` on which the functions of a component `Y` depend**: the bonds of the scales
 `≤ n` with both end-centres in `Y`, and all the bonds of the scales `≥ n`.  That the functions of
 `Y` read them only is shown factor by factor; here for the functions of the stages (`χ^{(m)}_Y`,
-`φ_m`, `𝗀_jψ_j`, `θ̄_j`: `IsSmallOld.dependsOnBonds_stageFactor_readBonds` and its neighbours).
+`φ_m`, `𝗀_jψ_j`, `θ̄_j`: `IsSmallOld.dependsOnBonds_stageFactor_readBonds` and its neighbours),
+for the box factor `φ_Λ` (`IsSmallOld.dependsOnBonds_boxFactor`, `Core/OperationLocality.lean`)
+and for the whole product `𝐑_Y` (`IsSmallOld.dependsOnBonds_operationProduct`, there).
 The groups of the other components fix the data on them
 (`Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`).  This formalises the "different bonds" of
 the Core in the proof of `lem:r-decomposition`.  Not to be confused with
@@ -346,27 +348,6 @@ theorem CubeGrid.IsUnion.centre_mem_iff_centre_parent_mem {m : ℕ} [NeZero m] {
     g.centre c ∈ Z ↔ g'.centre (CubeGrid.parent g g' c) ∈ Z := by
   rw [hZ.mem_iff_centre, CubeGrid.cubeOf_centre_eq_parent h]
 
-/-- **The deviation at a bond reads the two fields at the bond only.**  Belongs next to
-`bondDeviation` (`Core/DeviationTest.lean`). -/
-theorem bondDeviation_congr {m : ℕ} {V V' W W' : GField G m} {b : Fin 4 × Site m}
-    (hV : V b.1 b.2 = V' b.1 b.2) (hW : W b.1 b.2 = W' b.1 b.2) :
-    bondDeviation V W b = bondDeviation V' W' b := by
-  rw [bondDeviation, bondDeviation, hV, hW]
-
-/-- **The largest deviation on a set of bonds reads the two fields on it only.**  Belongs next to
-`bondsDeviation` (`Core/DeviationTest.lean`). -/
-theorem bondsDeviation_congr {m : ℕ} {B : Finset (Fin 4 × Site m)} {V V' W W' : GField G m}
-    (hV : ∀ b ∈ B, V b.1 b.2 = V' b.1 b.2) (hW : ∀ b ∈ B, W b.1 b.2 = W' b.1 b.2) :
-    bondsDeviation B V W = bondsDeviation B V' W' :=
-  Finset.sup_congr rfl fun b hb ↦ bondDeviation_congr (hV b hb) (hW b hb)
-
-/-- **The logarithm of the deviation at a bond reads the two fields at the bond only.**  Belongs
-next to `bondLog` (`Core/DeviationTest.lean`). -/
-theorem bondLog_congr {m : ℕ} {V V' W W' : GField G m} {b : Fin 4 × Site m}
-    (hV : V b.1 b.2 = V' b.1 b.2) (hW : W b.1 b.2 = W' b.1 b.2) :
-    bondLog V W b = bondLog V' W' b := by
-  rw [bondLog, bondLog, hV, hW]
-
 /-- **The gauge-fixing function `𝐆(𝖯, V)` reads the transports `V(y, x)`, `x ∈ 𝖯'`, only** (Core,
 `eq:gauge-fixing-function`).  Belongs next to `TransportRule.gaugeFixingFunction`
 (`Core/StepWeights.lean`). -/
@@ -493,10 +474,11 @@ theorem eqOn_stageLocalData_bondsUpTo (m : ℕ) {Z : Finset (Site C.size)}
 theorem dependsOnBonds_isRegularData_stageLocalData (m : ℕ) (ε₁ : ℝ) :
     Data.DependsOnBonds (fun W ↦ IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
         ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 m W) ε₁)
-      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := fun _ _ h ↦
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) :=
   have hU := (CubeGrid.isUnion_unionSites _).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
-  propext <| (Data.eqOn_bondsUpTo_iff.1 (hX.eqOn_stageLocalData_bondsUpTo hL 𝔫 m hU
-    h)).isRegularData_iff ℓ.ord_le hU (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)
+  (Data.dependsOnBonds_isRegularData ℓ.ord_le hU
+    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) ε₁).comp_data
+    fun _ _ ↦ hX.eqOn_stageLocalData_bondsUpTo hL 𝔫 m hU
 
 /-- **Whether `U^{(m)}_{n,X}` is defined reads the data in `X` up to the scale `n` only.** -/
 theorem dependsOnBonds_isStageRegular (m : ℕ) :

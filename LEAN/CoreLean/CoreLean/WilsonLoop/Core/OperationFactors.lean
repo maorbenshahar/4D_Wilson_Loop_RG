@@ -35,7 +35,9 @@ functions of the stages and of the box.  This file defines the last test of the 
   of `X`.
 * `CoreLean.WilsonLoop.Label.boxReferenceData`: the averages of all orders of `U^r_0`.
 * `CoreLean.WilsonLoop.Label.stageGaugeFixingBound`: the bound `z_j^{-(L⁴-1)#𝖯_j}` of `𝗀_j`.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.boxFactor`: `φ_Λ`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.boxFactor`: `φ_Λ`;
+  `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationFactor`: its factor `χ' χ_{h,1/2}`
+  (`boxFactor_eq_mul_boxFluctuationFactor`).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.operationProduct`: the product
   `χ^{(0)}_X ∏_{m<N} φ_m F_m · φ_Λ` for a family `F` of functions of the stages, and its instances
   `.operationGaugeProduct`, `.operationAverageProduct`, `.operationTestProduct`: `Π^Θ_X`, `P_X` and
@@ -369,6 +371,24 @@ def boxFactor (R : SignedPerm (Fin 4)) (s : ℝ) (W : Data G C.toScales) : ℝ :
       hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W *
         ℓ.boxHalfFactor P X 𝔫 R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W
     else 0
+
+open Classical in
+/-- **The factor `χ' χ_{h,1/2}` of `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}`** (Core, `def:box-fluctuation`(iv),
+(v), `def:r-operation`(i)), at the data `W = V^{(N)}`: the tests `χ'` and `χ_{h,1/2}` of the
+fluctuation field of the box at the averages of `U^r_0`, where `U^r_0` is defined, and `0` where it
+is not. -/
+def boxFluctuationFactor (R : SignedPerm (Fin 4)) (s : ℝ) (W : Data G C.toScales) : ℝ :=
+  if ℓ.IsBoxDefinedAt P X 𝔫 R s (W n) then
+    hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W *
+      ℓ.boxHalfFactor P X 𝔫 R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W
+  else 0
+
+/-- `φ_Λ = χ_{n,Λ} · χ' χ_{h,1/2}`. -/
+theorem boxFactor_eq_mul_boxFluctuationFactor (R : SignedPerm (Fin 4)) (s : ℝ)
+    (W : Data G C.toScales) :
+    hX.boxFactor hL 𝔫 R s W =
+      ℓ.boxTestFactorAt P X 𝔫 (W n) * hX.boxFluctuationFactor hL 𝔫 R s W :=
+  rfl
 
 variable {hX hL 𝔫}
 

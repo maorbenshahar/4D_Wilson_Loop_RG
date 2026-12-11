@@ -38,6 +38,9 @@ plaquettes in the box is close to `1` on the bonds of the box (Core, `lem:box-ga
   the corner; `exists_mem_axialTree_union_axialRoot_add_unit_eq`,
   `eq_of_add_unit_eq_of_mem_axialTree_union_axialRoot`: every point of the box is the end of
   exactly one bond of the tree or of the root bond.
+* `CoreLean.WilsonLoop.exists_mem_bondEnds_of_mem_axialTree`,
+  `CoreLean.WilsonLoop.exists_mem_bondEnds_of_mem_axialRoot`: the bonds of the tree and the root
+  bond have an end in the set.
 * `CoreLean.WilsonLoop.GField.hs_sub_one_le_of_eq_one_on_axialTree`,
   `GField.norm_sub_one_le_of_eq_one_on_axialTree`: `lem:box-gauges`(i).
 
@@ -80,6 +83,17 @@ theorem mem_axialTree {Q : Finset (Site m)} {b : Fin 4 × Site m} :
 theorem mem_axialRoot {Q : Finset (Site m)} {b : Fin 4 × Site m} :
     b ∈ axialRoot Q ↔ b.1 = 0 ∧ b.2 + unit m 0 ∈ Q ∧ ∀ μ, b.2 + unit m 0 - unit m μ ∉ Q := by
   simp [axialRoot]
+
+/-- **A bond of the tree has an end in the set**: its origin. -/
+theorem exists_mem_bondEnds_of_mem_axialTree {Q : Finset (Site m)} {b : Fin 4 × Site m}
+    (hb : b ∈ axialTree Q) : ∃ y ∈ bondEnds b, y ∈ Q :=
+  ⟨_, Sym2.mem_mk_left _ _, (mem_axialTree.1 hb).1⟩
+
+/-- **The root bond has an end in the set**: the root. -/
+theorem exists_mem_bondEnds_of_mem_axialRoot {Q : Finset (Site m)} {b : Fin 4 × Site m}
+    (hb : b ∈ axialRoot Q) : ∃ y ∈ bondEnds b, y ∈ Q :=
+  let ⟨h0, hQ, _⟩ := mem_axialRoot.1 hb
+  ⟨_, h0 ▸ Sym2.mem_mk_right _ _, hQ⟩
 
 /-- The bonds of the tree have both ends in the set. -/
 theorem axialTree_subset_bondsIn (Q : Finset (Site m)) : axialTree Q ⊆ bondsIn Q := fun _ hb ↦
