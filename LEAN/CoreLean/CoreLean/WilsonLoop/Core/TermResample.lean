@@ -180,6 +180,12 @@ instance : SFinite t.weighted := by
   unfold weighted
   infer_instance
 
+-- TODO: move next to `ExpansionTerm.isFiniteMeasure_weighted` in `Core/TermExpansion.lean` (kept
+-- here because that module has many downstream modules).
+/-- **A term of finite mass has a finite measure `𝐓[F]`.** -/
+theorem isFiniteMeasure_toMeasure (h : t.mass ≠ ∞) : IsFiniteMeasure t.toMeasure :=
+  ⟨by rw [toMeasure_apply_univ]; exact h.lt_top⟩
+
 /-- **A bounded function is integrable against the complex measure of a term with an integrable
 integrand**: `F · (f ∘ π)` is integrable. -/
 theorem integrable_smul_comp_toBlock (hF : Integrable t.integrand t.measure) {f : V → E}

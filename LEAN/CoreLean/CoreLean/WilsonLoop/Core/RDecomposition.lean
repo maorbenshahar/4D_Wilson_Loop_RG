@@ -36,6 +36,8 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
 * `CoreTerm.StageGaugeAction.operationGaugeFactor_act_of_ne`,
   `.operationAverageFactor_act_of_ne`: the factors of the other components are invariant under
   the groups of a component.
+* `CoreTerm.integral_operationGaugeFactor_smul_eq`: `∫ Π^Θ_X • Φ = ∫ P_X • Φ` on the fields of a
+  term, for every integrable `Φ` invariant under the groups of the component `X`.
 * `CoreTerm.integral_prod_operationGaugeFactor_add_one_sub_smul`:
   `∫ ∏_{X ∈ S} (Π^Θ_X + (1 - P_X)) • Φ = ∫ Φ` for every set `S` of small and old components and
   every integrable `Φ` invariant under their groups.
@@ -149,6 +151,58 @@ theorem operationAverageFactor_act_of_ne (hX : t.label.IsSmallOld P.toOperationP
 
 end StageGaugeAction
 
+/-! ### The replacement in one component, on the fields of a term -/
+
+section Component
+
+variable (P : ROperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+  {X : Finset (C.pi n t.label.ord_le).Idx} {R : SignedPerm (Fin 4)} {s : ℝ}
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Φ : t.Field → E}
+
+/-- `Π^Θ_X • Φ` is integrable for an integrable `Φ`: `Π^Θ_X` is bounded
+(`bddAbove_range_operationGaugeFactor`). -/
+theorem integrable_operationGaugeFactor_smul (hΦ : Integrable Φ t.measure) :
+    Integrable (fun x ↦ t.operationGaugeFactor P hL 𝔫 X R s x • Φ x) t.measure := by
+  obtain ⟨c, hc⟩ := t.bddAbove_range_operationGaugeFactor P hL 𝔫 (X := X) (R := R) (s := s)
+  refine hΦ.bdd_smul c (t.measurable_operationGaugeFactor P hL 𝔫).aestronglyMeasurable
+    (.of_forall fun x ↦ ?_)
+  rw [Real.norm_of_nonneg (t.operationGaugeFactor_nonneg P hL 𝔫 x)]
+  exact hc (Set.mem_range_self x)
+
+/-- `P_X • Φ` is integrable for an integrable `Φ`: `P_X ∈ [0, 1]`. -/
+theorem integrable_operationAverageFactor_smul (hΦ : Integrable Φ t.measure) :
+    Integrable (fun x ↦ t.operationAverageFactor P hL 𝔫 X R s x • Φ x) t.measure :=
+  hΦ.bdd_smul 1 (t.measurable_operationAverageFactor P hL 𝔫).aestronglyMeasurable
+    (.of_forall fun x ↦ by
+      rw [Real.norm_of_nonneg (t.operationAverageFactor_mem_Icc P hL 𝔫 x).1]
+      exact (t.operationAverageFactor_mem_Icc P hL 𝔫 x).2)
+
+/-- `(1 - P_X) • Φ` is integrable for an integrable `Φ`. -/
+theorem integrable_one_sub_operationAverageFactor_smul (hΦ : Integrable Φ t.measure) :
+    Integrable (fun x ↦ (1 - t.operationAverageFactor P hL 𝔫 X R s x) • Φ x) t.measure := by
+  simp only [sub_smul, one_smul]
+  exact hΦ.sub (t.integrable_operationAverageFactor_smul P hL 𝔫 hΦ)
+
+/-- **The replacement in one component, on the fields of a term** (Core, the proof of
+`lem:r-decomposition`): `∫ Π^Θ_X • Φ = ∫ P_X • Φ` for every integrable function `Φ` of the fields
+invariant under the maps `a` of the groups `𝒢_j`, `h ≤ j < n`, of a small and old component `X`,
+under the hypotheses `RDecompositionSetting` of the component;
+`integral_operationGaugeProduct_smul_eq` for the factors on the fields
+(`operationGaugeFactor_eq`, `operationAverageFactor_eq`). -/
+theorem integral_operationGaugeFactor_smul_eq [NeZero N] [ConnectedSpace G.carrier]
+    (hX : t.label.IsSmallOld P.toOperationParams X) {B₃ : ℝ}
+    (H : hX.RDecompositionSetting hL 𝔫 R s B₃)
+    (a : ∀ m (hm : P.oldOrder n + m < n), t.StageGaugeAction P.toOperationParams X
+      (P.oldOrder n + m) hm)
+    (hΦ : ∀ m hm u x, Φ ((a m hm).act u x) = Φ x) (hΦi : Integrable Φ t.measure) :
+    ∫ x, t.operationGaugeFactor P hL 𝔫 X R s x • Φ x ∂t.measure =
+      ∫ x, t.operationAverageFactor P hL 𝔫 X R s x • Φ x ∂t.measure := by
+  simp only [t.operationGaugeFactor_eq P hL 𝔫 hX H.isBoxMeasurable,
+    t.operationAverageFactor_eq P hL 𝔫 hX H.isBoxMeasurable]
+  exact t.integral_operationGaugeProduct_smul_eq hX hL 𝔫 H a hΦ hΦi
+
+end Component
+
 /-! ### The replacement in all the components -/
 
 variable (P : ROperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
@@ -223,41 +277,19 @@ theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
           (Nat.le_add_right _ _),
         (a X hX m hm).operationAverageFactor_act_of_ne hL 𝔫 hX (hne Y hY)
           (Nat.le_add_right _ _)]
-    have hB := (hset X hX).isBoxMeasurable
-    have hG : ∀ x, t.operationGaugeFactor P hL 𝔫 X (r X) s x • Ψ x =
-        hX.operationGaugeProduct hL 𝔫 (r X) s (t.data x) (t.outerVariables x) • Ψ x :=
-      fun x ↦ by rw [t.operationGaugeFactor_eq P hL 𝔫 hX hB]
-    have hA : ∀ x, t.operationAverageFactor P hL 𝔫 X (r X) s x • Ψ x =
-        hX.operationAverageProduct hL 𝔫 (r X) s (t.data x) (t.outerVariables x) • Ψ x :=
-      fun x ↦ by rw [t.operationAverageFactor_eq P hL 𝔫 hX hB]
-    have hint : ∀ {g : t.Field → ℝ}, Measurable g → (∀ x, g x ∈ Set.Icc (0 : ℝ) 1) →
-        Integrable (fun x ↦ g x • Ψ x) t.measure := fun hg hg1 ↦
-      hΨi.bdd_smul 1 hg.aestronglyMeasurable (.of_forall fun x ↦ by
-        rw [Real.norm_of_nonneg (hg1 x).1]
-        exact (hg1 x).2)
-    have hPi := hint (g := t.operationAverageFactor P hL 𝔫 X (r X) s)
-      (t.measurable_operationAverageFactor P hL 𝔫) (t.operationAverageFactor_mem_Icc P hL 𝔫)
-    have h1Pi := hint (g := fun x ↦ 1 - t.operationAverageFactor P hL 𝔫 X (r X) s x)
-      (measurable_const.sub (t.measurable_operationAverageFactor P hL 𝔫))
-      (t.one_sub_operationAverageFactor_mem_Icc P hL 𝔫)
     calc ∫ x, (∏ Y ∈ insert X S, (t.operationGaugeFactor P hL 𝔫 Y (r Y) s x +
           (1 - t.operationAverageFactor P hL 𝔫 Y (r Y) s x))) • Φ x ∂t.measure
         = ∫ x, t.operationGaugeFactor P hL 𝔫 X (r X) s x • Ψ x +
             (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x) • Ψ x ∂t.measure := by
           simp only [prod_insert hXS, hΨ, mul_smul, add_smul]
-      _ = ∫ x, hX.operationGaugeProduct hL 𝔫 (r X) s (t.data x) (t.outerVariables x) • Ψ x
-            ∂t.measure +
-          ∫ x, (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x) • Ψ x ∂t.measure := by
-          simp only [hG]
-          refine integral_add ?_ h1Pi
-          simpa only [hX.operationPartialAverageProduct_zero hL 𝔫] using
-            t.integrable_operationPartialAverageProduct_smul hX hL 𝔫 hB 0 hΨi
       _ = ∫ x, t.operationAverageFactor P hL 𝔫 X (r X) s x • Ψ x ∂t.measure +
           ∫ x, (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x) • Ψ x ∂t.measure := by
-          rw [t.integral_operationGaugeProduct_smul_eq hX hL 𝔫 (hset X hX) (a X hX) hΨ_act hΨi]
-          simp only [hA]
+          rw [integral_add (t.integrable_operationGaugeFactor_smul P hL 𝔫 hΨi)
+            (t.integrable_one_sub_operationAverageFactor_smul P hL 𝔫 hΨi),
+            t.integral_operationGaugeFactor_smul_eq P hL 𝔫 hX (hset X hX) (a X hX) hΨ_act hΨi]
       _ = ∫ x, Ψ x ∂t.measure := by
-          rw [← integral_add hPi h1Pi]
+          rw [← integral_add (t.integrable_operationAverageFactor_smul P hL 𝔫 hΨi)
+            (t.integrable_one_sub_operationAverageFactor_smul P hL 𝔫 hΨi)]
           simp only [← add_smul, add_sub_cancel, one_smul]
       _ = ∫ x, Φ x ∂t.measure := ih hS'
 
@@ -334,8 +366,8 @@ theorem sum_toMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {
   have hτm : ∀ 𝒳, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).mass ≠ ∞ := fun 𝒳 ↦
     (hτ 𝒳).integrable_iff.1 (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s 𝒳 hF)
   have hfin : ∀ (τ : ExpansionTerm (GField G (C.cellNum n))), τ.mass ≠ ∞ →
-      ∀ A, τ.toMeasure A ≠ ∞ := fun τ hτ A ↦ ne_top_of_le_ne_top
-    (by rwa [← τ.toMeasure_apply_univ] at hτ) (measure_mono (Set.subset_univ A))
+      ∀ A, τ.toMeasure A ≠ ∞ := fun τ hτ A ↦
+    have := τ.isFiniteMeasure_toMeasure hτ; measure_ne_top _ A
   ext A hA
   have key := congrArg (· A) (t.sum_complexMeasure_rDecompositionTerm P hL 𝔫 r s hset hG hF)
   simp only [FunLike.coe_sum, Finset.sum_apply, (hτ _).complexMeasure_apply (hτm _) hA,

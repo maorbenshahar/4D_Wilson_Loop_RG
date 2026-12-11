@@ -25,9 +25,9 @@ which the single `𝐑_X` lives, and connects them.
 ## Main definitions
 
 * `Label.rComponentsTerm`: the parts of `Π_{X ∈ l} 𝐑_X` on a term.
-* `Label.rComponentsProd`: `Π_{X ∈ 𝒳} 𝐑_X` on measures (`def:r-operation`(iv)).  The name
-  `rOperation` is kept for the operation `𝐑ϱ = Σ_t Σ_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` of
-  `def:r-operation`(iv) on a density.
+* `Label.rComponentsProd`: `Π_{X ∈ 𝒳} 𝐑_X` on measures (`def:r-operation`(iv)).  The
+  operation `𝐑ϱ = Σ_t Σ_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` of `def:r-operation`(iv) on a density is
+  `Density.rOperation` (`Core/ROperationDensity.lean`).
 
 ## Main statements
 
@@ -55,7 +55,7 @@ which the single `𝐑_X` lives, and connects them.
   one-component hypotheses (`Label.sum_complexIntegral_rComponentTerm`) for every member, and that
   the list has no duplicates.
 * The total mass of `𝐑ϱ` (the last claim of `lem:r-integrals`) needs `lem:r-decomposition` as
-  well, and is not stated here.
+  well; it is `Density.toMeasure_rOperation_apply_univ` (`Core/ROperationDensity.lean`).
 
 ## References
 
@@ -219,8 +219,8 @@ function which does not read the field on the bonds with an end in the boxes `Λ
 
 For the term `τ_{t,𝒳}` the Core asks `𝒩^r_X > 0` "wherever `Π_X` does not vanish".
 `Π^Θ_X = Π_X · Π_m 𝗀_{h+m}` is a factor of the integrand of `τ_{t,𝒳}`, which therefore vanishes
-where `Π_X` does; so the Core's hypothesis gives `hN` for `τ_{t,𝒳}` (to be derived with
-`τ_{t,𝒳}`'s operation on densities). -/
+where `Π_X` does; so the Core's hypothesis gives `hN` for `τ_{t,𝒳}`
+(`CoreTerm.BoxNormaliserNeZero.aeOnSupport_rDecompositionTerm`). -/
 theorem sum_complexIntegral_rComponentsTerm (hl : l.Nodup)
     (hX : ∀ X ∈ l, ℓ.IsSmallOld P.toOperationParams X)
     (H : ∀ X ∈ l, ℓ.IsBoxMeanMeasurable P X 𝔫 s)
@@ -288,8 +288,8 @@ variable (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
 /-- **The product `Π_{X ∈ 𝒳} 𝐑_X` on measures** (Core, `def:r-operation`(iv)), for a set `𝒳` of
 small and old components: the product of the endomorphisms `𝐑_X` (`rComponentEnd`), which is
 independent of the order since the `𝐑_X` commute (`commute_rComponentEnd`, the remark after
-`def:r-operation`).  The name `rOperation` is kept for the operation
-`𝐑ϱ = Σ_t Σ_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` of `def:r-operation`(iv) on a density. -/
+`def:r-operation`).  The operation `𝐑ϱ = Σ_t Σ_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` of
+`def:r-operation`(iv) on a density is `Density.rOperation`. -/
 def rComponentsProd : AddMonoid.End (Measure (GField G (C.cellNum n))) :=
   𝒳.noncommProd (fun X ↦ ℓ.rComponentEnd P X 𝔫 s) fun X hX Y hY hXY ↦
     commute_rComponentEnd (h𝒳 X hX) (h𝒳 Y hY) hXY
@@ -396,9 +396,8 @@ theorem integral_rComponentsProd_toMeasure [NeZero N] {E : Type*} [NormedAddComm
     isPositive_rComponentsTerm (ℓ := ℓ) (P := P) (𝔫 := 𝔫) (s := s) (l := 𝒳.toList) (𝒳₁ := 𝒳₁) ht
   have hfin (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) :
       IsFiniteMeasure (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t).toMeasure :=
-    ⟨by
-      rw [ExpansionTerm.toMeasure_apply_univ, lt_top_iff_ne_top]
-      exact (hpos 𝒳₁).integrable_iff.1 (integrable_integrand_rComponentsTerm t hF)⟩
+    ExpansionTerm.isFiniteMeasure_toMeasure _
+      ((hpos 𝒳₁).integrable_iff.1 (integrable_integrand_rComponentsTerm t hF))
   rw [← sum_toMeasure_rComponentsTerm_toList 𝒳 h𝒳 t,
     integral_finsetSum_measure fun 𝒳₁ _ ↦
       have := hfin 𝒳₁; Integrable.of_bound hf.aestronglyMeasurable c (.of_forall hfc),
