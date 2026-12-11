@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.BackgroundConditioning
 import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
+import CoreLean.WilsonLoop.Core.BackgroundOperators
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageLocality
 import CoreLean.WilsonLoop.Core.BlockAverageNearOne

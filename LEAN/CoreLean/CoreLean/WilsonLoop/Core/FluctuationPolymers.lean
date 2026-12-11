@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.ActivityFactorisation
 import CoreLean.WilsonLoop.Core.ActivityVanishing
+import CoreLean.WilsonLoop.Core.BackgroundOperators
 
 /-!
 # The polymer representation of the fluctuation integral — `lem:fluctuation-identity`(iv)
@@ -48,18 +48,18 @@ the unions `Z` becomes the polymer sum (`Cubes.sum_prod_components_eq_polymerSum
 * **The sums run over all the unions `Z`**: `𝖧(∅) = 0` (`activity_empty`), so this is the Core's
   sum over the nonempty unions.
 * **The hypotheses on the operators** are the obligations of the walk families of a step: the
-  bounds of the walk expansions (`IsActivityOperators`), the background at `s = (1, …, 1)`
-  (`ConditioningOperators.IsBackgroundAt`), the locality in the parameters (`IsParamLocal`) and,
-  for the factorisation, the locality of the linked classes (`IsClassLocal`).  The forms without
-  marks which use the factorisation (`activity_eq_prod_components`) ask for the bounds of the walk
-  expansions at every `Z₀`, `Z₀ = ∅` included, as that lemma does; the Core forms the operators
-  for nonempty `Z₀` only.
+  bounds of the walk expansions (`IsBackgroundActivityOperators`), the background at
+  `s = (1, …, 1)` (`ConditioningOperators.IsBackgroundAt`), the locality in the parameters
+  (`IsParamLocal`) and, for the factorisation, the locality of the linked classes
+  (`IsClassLocal`): the bounds and the background for the nonempty `Z₀`, for which the Core forms
+  the operators; the locality for all the unions.  The bounds are asked on all of `𝓛`, the others
+  at the `λ` of the statement: `IsBackgroundExpansionOperatorsAt` for the expansion, and
+  `IsBackgroundOperatorsAt` for the forms without marks which use the factorisation.
 * **Universes.**  `IsActivityTermConstants.{u}` puts the target space `E'` of the activities and
   the types of the setting in one universe `u`.  The polymer sum has values in `ℂ : Type`
   (`Cubes.polymerSum`, upstream's `Cluster.Xi`), so the three forms with `Cubes.polymerSum` are
   stated in `Type`; the other statements are universe-polymorphic.
-* `lem:fluctuation-identity`(i), second part (`FluctuationData.paramTerm_one_eq_integral`), is
-  still `sorry`; the statements here rest on it.
+* `lem:fluctuation-identity`(i), second part, is `FluctuationData.paramTerm_one_eq_integral`.
 
 ## Not in this file
 
@@ -221,17 +221,13 @@ against `μ_𝖢 = gaussianOfForm Γ` is `𝖨 = ∫ 𝖥(∅) dμ_𝖢 + Σ_Z �
 The constant `∫ 𝖥(∅) dμ_𝖢` is the Core's `1` without marks (`integral_eq_one_add_sum_activity`)
 and `0` when a set `D_G` is nonempty (`integral_eq_sum_activity_of_markedUnion_ne_empty`); the sum
 runs over all the unions `Z`, `𝖧(∅)` being `0` (`activity_empty`).  The operator hypotheses are
-obligations of the walk families of a step.  The proof uses
-`FluctuationData.paramTerm_one_eq_integral` (`lem:fluctuation-identity`(i), second part), which
-is still `sorry`. -/
+obligations of the walk families of a step (`IsBackgroundExpansionOperatorsAt`).  The proof uses
+`FluctuationData.paramTerm_one_eq_integral` (`lem:fluctuation-identity`(i), second part). -/
 theorem integral_eq_integral_empty_add_sum_activity
     (hc : IsActivityTermConstants.{u} c γf CB cA CA)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
-    (hO : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty → IsActivityOperators c K O Z₀
-      (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf (cA / M ^ 4) CB)
-    (hloc : IsParamLocal g G K c (O l)) (hl : l ∈ 𝓛) (hΓ : Γ.PosDef)
-    (hbg : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-      (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr) :
+    (hO : IsBackgroundExpansionOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
+    (hΓ : Γ.PosDef) :
     D.integral m Γ l = ∫ A, D.resummedTerm K m l ∅ A ∂gaussianOfForm Γ +
       ∑ Z : Finset G.Idx, activity g G (D.paramTerm K m c O l 0) Z := by
   classical
@@ -243,13 +239,14 @@ theorem integral_eq_integral_empty_add_sum_activity
   refine congrArg _ (sum_congr rfl fun Z₀ hZ₀ ↦ ?_)
   have hne : Z₀.Nonempty := nonempty_iff_ne_empty.2 (ne_of_mem_erase hZ₀)
   rw [← FluctuationData.paramTerm_one_eq_integral m K c O hS.isData hS.isMarkedOn hl hΓ
-    (hbg Z₀ hne)]
+    (hO.isBackgroundAt Z₀ hne)]
   refine apply_one_eq_sum_activityTerm hne hS.one_lt_exp
-    (hc.differentiableOn_paramTerm_of_mem hS hne (hO Z₀ hne) hl)
-    (fun σ _ h ↦ hc.coeff_paramTerm_eq_zero hS hne (hO Z₀ hne) hloc.componentLocal hl h)
+    (hc.differentiableOn_paramTerm_of_mem hS hne (hO.isBackgroundActivityOperators Z₀ hne) hl)
+    (fun σ _ h ↦ hc.coeff_paramTerm_eq_zero hS hne (hO.isBackgroundActivityOperators Z₀ hne)
+      hO.isParamLocal.componentLocal hl h)
     fun s s' h ↦ ?_
   rw [FluctuationData.paramTerm_def, FluctuationData.paramTerm_def,
-    paramIntegral_congr_of_isCentreIndependent g G hloc.centreIndependent K c 0 Z₀ _
+    paramIntegral_congr_of_isCentreIndependent g G hO.isParamLocal.centreIndependent K c 0 Z₀ _
       fun Δ hΔ ↦ h Δ (mem_coe.2 (mem_compl.2 hΔ))]
 
 /-- **`𝖨 = Σ_Z 𝖧(Z)` when a set `D_G` is nonempty** (Core, `lem:fluctuation-identity`(iv): "`𝖨` is
@@ -258,13 +255,10 @@ hypotheses of `integral_eq_integral_empty_add_sum_activity`. -/
 theorem integral_eq_sum_activity_of_markedUnion_ne_empty
     (hc : IsActivityTermConstants.{u} c γf CB cA CA)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
-    (hO : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty → IsActivityOperators c K O Z₀
-      (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf (cA / M ^ 4) CB)
-    (hloc : IsParamLocal g G K c (O l)) (hl : l ∈ 𝓛) (hΓ : Γ.PosDef)
-    (hbg : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-      (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr) (hM : K.markedUnion univ ≠ ∅) :
+    (hO : IsBackgroundExpansionOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
+    (hΓ : Γ.PosDef) (hM : K.markedUnion univ ≠ ∅) :
     D.integral m Γ l = ∑ Z : Finset G.Idx, activity g G (D.paramTerm K m c O l 0) Z := by
-  rw [hc.integral_eq_integral_empty_add_sum_activity hS hO hloc hl hΓ hbg,
+  rw [hc.integral_eq_integral_empty_add_sum_activity hS hO hl hΓ,
     D.integral_resummedTerm_empty_eq_zero m l _ hM, zero_add]
 
 end AnyMarks
@@ -283,14 +277,11 @@ theorem integral_eq_one_add_sum_activity {𝔸 : Type u} [NormedRing 𝔸] [Norm
     (hc : IsActivityTermConstants.{u} c γf CB cA CA)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hK : K.IsProper)
     (hm : ∀ x, m x = 1)
-    (hO : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty → IsActivityOperators c K O Z₀
-      (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf (cA / M ^ 4) CB)
-    (hloc : IsParamLocal g G K c (O l)) (hl : l ∈ 𝓛) (hΓ : Γ.PosDef)
-    (hbg : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-      (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr) :
+    (hO : IsBackgroundExpansionOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
+    (hΓ : Γ.PosDef) :
     D.integral m Γ l = 1 + ∑ Z : Finset G.Idx, activity g G (D.paramTerm K m c O l 0) Z := by
   have := isProbabilityMeasure_gaussianOfForm hΓ
-  rw [hc.integral_eq_integral_empty_add_sum_activity hS hO hloc hl hΓ hbg,
+  rw [hc.integral_eq_integral_empty_add_sum_activity hS hO hl hΓ,
     D.integral_resummedTerm_empty_of_isEmpty m l _ hK, hm]
 
 /-- **`𝖨 = Σ_Z Π_C 𝖧(C)` without marks** (Core, the proof of `lem:fluctuation-identity`(iv) for
@@ -298,29 +289,24 @@ theorem integral_eq_one_add_sum_activity {𝔸 : Type u} [NormedRing 𝔸] [Norm
 products of the activities of the components of `Z`, the empty union giving the term `1`, with
 values in a complete normed commutative `ℂ`-algebra (`ℂ` for the Core), by
 `integral_eq_one_add_sum_activity` and the factorisation `activity_eq_prod_components`
-(`lem:fluctuation-identity`(iii)).  It takes the hypotheses of both; in particular, as
-`activity_eq_prod_components` does, the bounds of the walk expansions `hO` at every `Z₀`, `Z₀ = ∅`
-included, where the Core forms the operators for nonempty `Z₀` only. -/
+(`lem:fluctuation-identity`(iii)).  It takes the hypotheses of both, the four on the operators
+together (`IsBackgroundOperators`). -/
 theorem integral_eq_sum_prod_components {𝔸 : Type u} [NormedCommRing 𝔸] [NormedAlgebra ℂ 𝔸]
     [CompleteSpace 𝔸] {m : ContinuousMultilinearMap ℂ E 𝔸}
     (hc : IsActivityTermConstants.{u} c γf CB cA CA) (hγ : 0 < γf)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hg : g.side ∣ G.side) (hK : K.IsProper) (hKc : K.IsConnected) (hm : ∀ x, m x = 1)
-    (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-      (cA / M ^ 4) CB)
-    (hloc : IsParamLocal g G K c (O l)) (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛)
-    (hΓ : Γ.PosDef)
-    (hbg : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-      (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr) :
+    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
+    (hΓ : Γ.PosDef) :
     D.integral m Γ l = ∑ Z : Finset G.Idx,
       ∏ C ∈ Cubes.components Z, activity g G (D.paramTerm K m c O l 0) C := by
   classical
-  rw [hc.integral_eq_one_add_sum_activity hS hK hm (fun Z₀ _ ↦ hO Z₀) hloc hl hΓ hbg,
+  rw [hc.integral_eq_one_add_sum_activity hS hK hm hO.toIsBackgroundExpansionOperatorsAt hl hΓ,
     ← add_sum_erase _ _ (mem_univ ∅), ← add_sum_erase _ _ (mem_univ ∅), activity_empty, zero_add,
     Cubes.components_empty, prod_empty]
   refine congrArg _ (sum_congr rfl fun Z hZ ↦ ?_)
-  exact hc.activity_eq_prod_components hγ hS hg hK hKc hm hO hcl hl
-    (nonempty_iff_ne_empty.2 (ne_of_mem_erase hZ))
+  exact hc.activity_eq_prod_components hγ hS hg hK hKc hm hO.isBackgroundActivityOperators
+    hO.isClassLocal hl (nonempty_iff_ne_empty.2 (ne_of_mem_erase hZ))
 
 end NoMarks
 
@@ -344,22 +330,18 @@ variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteD
 
 /-- **`eq:fluctuation-polymers` over all the polymers**: without marks, `𝖨` is the polymer sum
 `Ξ` (`Cubes.polymerSum`) of the activities on the set `Cubes.domains` of all the polymers (the
-connected unions of cubes of `π_{n+1}`), under the hypotheses of `integral_eq_sum_prod_components`
-(`hO` at every `Z₀`, `Z₀ = ∅` included).  The Core's sum runs over the polymers which meet `Λ`
+connected unions of cubes of `π_{n+1}`), under the hypotheses of
+`integral_eq_sum_prod_components`.  The Core's sum runs over the polymers which meet `Λ`
 (`integral_eq_polymerSum`); the activities of the others vanish. -/
 theorem integral_eq_polymerSum_domains (hc : IsActivityTermConstants.{0} c γf CB cA CA)
     (hγ : 0 < γf) (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hg : g.side ∣ G.side) (hK : K.IsProper) (hKc : K.IsConnected) (hm : ∀ x, m x = 1)
-    (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-      (cA / M ^ 4) CB)
-    (hloc : IsParamLocal g G K c (O l)) (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛)
-    (hΓ : Γ.PosDef)
-    (hbg : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-      (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr) :
+    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
+    (hΓ : Γ.PosDef) :
     D.integral m Γ l = Cubes.polymerSum (Cubes.domains G.num)
       fun Z ↦ activity g G (D.paramTerm K m c O l 0) Z.1 := by
   rw [← Cubes.sum_prod_components_eq_polymerSum _ fun Z ↦ Cubes.mem_domains.1,
-    hc.integral_eq_sum_prod_components hγ hS hg hK hKc hm hO hloc hcl hl hΓ hbg]
+    hc.integral_eq_sum_prod_components hγ hS hg hK hKc hm hO hl hΓ]
   exact (sum_filter_of_ne fun Z _ _ C hC ↦
     Cubes.mem_domains.2 (Cubes.isConn_of_mem_components hC)).symm
 
@@ -368,28 +350,25 @@ marks, `𝖨` is the polymer sum `Ξ` (`Cubes.polymerSum`, the sum over the pair
 of polymers) of the activities on the set of the polymers of `π_{n+1}` which meet `Λ`
 (`Cubes.polymersMeeting`), for a union `Λ` of cubes of `π_{n+1}` which the cover of every domain
 and of the ends of every bond meets (`def:fluctuation-data`), under the hypotheses of
-`integral_eq_sum_prod_components` (`hO` at every `Z₀`, `Z₀ = ∅` included).  A union with a
+`integral_eq_sum_prod_components`.  A union with a
 component which misses `Λ` has the activity `0`
 (`FluctuationData.activity_paramTerm_eq_zero_of_disjoint`).  The Core's sum over sequences with
 the weights `1/m!` is `integral_eq_sum_sequences`. -/
 theorem integral_eq_polymerSum (hc : IsActivityTermConstants.{0} c γf CB cA CA) (hγ : 0 < γf)
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hg : g.side ∣ G.side)
     (hK : K.IsProper) (hKc : K.IsConnected) (hm : ∀ x, m x = 1)
-    (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-      (cA / M ^ 4) CB)
-    (hloc : IsParamLocal g G K c (O l)) (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛)
+    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
     (hΓ : Γ.PosDef)
-    (hbg : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-      (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr)
     {Λ : Finset G.Idx} (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
     (hB : ∀ b, ¬Disjoint (CubeGrid.cover g G (K.endCubes b)) Λ) :
     D.integral m Γ l = Cubes.polymerSum (Cubes.polymersMeeting Λ)
       fun Z ↦ activity g G (D.paramTerm K m c O l 0) Z.1 := by
   rw [← Cubes.sum_prod_components_eq_polymerSum _ fun Z ↦ Cubes.isConn_of_mem_polymersMeeting,
-    hc.integral_eq_sum_prod_components hγ hS hg hK hKc hm hO hloc hcl hl hΓ hbg]
+    hc.integral_eq_sum_prod_components hγ hS hg hK hKc hm hO hl hΓ]
   refine (sum_filter_of_ne fun Z _ hZ C hC ↦ Cubes.mem_polymersMeeting.2
     ⟨Cubes.isConn_of_mem_components hC, fun hCΛ ↦ hZ ?_⟩).symm
-  rw [← hc.activity_eq_prod_components hγ hS hg hK hKc hm hO hcl hl
+  rw [← hc.activity_eq_prod_components hγ hS hg hK hKc hm hO.isBackgroundActivityOperators
+    hO.isClassLocal hl
     (nonempty_of_ne_empty fun h ↦ by simp [h, Cubes.components_empty] at hC)]
   refine D.activity_paramTerm_eq_zero_of_disjoint K m c O l 0 hg hKc hY hB isEmptyElim ?_ hCΛ
   rwa [Cubes.parts_linkedClasses_of_isEmpty]
@@ -401,18 +380,14 @@ vanish), under the hypotheses of `integral_eq_polymerSum`. -/
 theorem integral_eq_sum_sequences (hc : IsActivityTermConstants.{0} c γf CB cA CA)
     (hγ : 0 < γf) (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hg : g.side ∣ G.side) (hK : K.IsProper) (hKc : K.IsConnected) (hm : ∀ x, m x = 1)
-    (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-      (cA / M ^ 4) CB)
-    (hloc : IsParamLocal g G K c (O l)) (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛)
+    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
     (hΓ : Γ.PosDef)
-    (hbg : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-      (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr)
     {Λ : Finset G.Idx} (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
     (hB : ∀ b, ¬Disjoint (CubeGrid.cover g G (K.endCubes b)) Λ) :
     D.integral m Γ l = ∑ k ∈ range (Fintype.card (Cubes.polymersMeeting Λ) + 1),
       ((k.factorial : ℂ))⁻¹ * TreeGraph.En (inc := PolymerGrid.incP (Cubes.polymersMeeting Λ))
         (fun Z ↦ activity g G (D.paramTerm K m c O l 0) Z.1) k := by
-  rw [hc.integral_eq_polymerSum hγ hS hg hK hKc hm hO hloc hcl hl hΓ hbg hY hB,
+  rw [hc.integral_eq_polymerSum hγ hS hg hK hKc hm hO hl hΓ hY hB,
     Cubes.polymerSum_eq_sum_sequences _ Cubes.empty_notMem_polymersMeeting]
 
 end PolymerSum

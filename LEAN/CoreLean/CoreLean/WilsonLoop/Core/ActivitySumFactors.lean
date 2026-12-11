@@ -236,8 +236,7 @@ section Activity
 variable {𝔠 : Finset ι → Finset T → (T → F) → ℂ} {K𝔠 : Finset ι → Finset T → ℝ}
   (hc : IsActivityTermConstants.{u} c γf CB cA CA)
   (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
-  (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-    (cA / M ^ 4) CB)
+  (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
   (h𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 →
     K.IsActivityFactor ν 𝒟 (K.pairUnion 𝒟 B) t (cA / M ^ 4) (K𝔠 𝒟 B) (𝔠 𝒟 B))
 
@@ -253,7 +252,7 @@ theorem isFactorTermBoundedOn_factor (𝒟 : Finset ι) (B : Finset T) (hB : B �
       (CubeGrid.activityDomain g G (K.pairUnion 𝒟 B)
         (CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))ᶜ κ₁ 𝓛)
       (activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA) :=
-  hc.bound hS hB rfl hZ₀ disjoint_compl_left (hO _) (h𝔠 _ _ hB)
+  hc.bound hS hB rfl hZ₀ disjoint_compl_left (hO _ hZ₀) (h𝔠 _ _ hB)
 
 omit [CompleteSpace E'] in
 /-- **`lem:activity-term` for the family of the terms `f_{𝐃,P,𝔠_{𝐃,P}}`**: they form a family of
@@ -346,8 +345,7 @@ section Cutoff
 
 variable (hc : IsActivityTermConstants.{u} c γf CB cA CA)
   (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
-  (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-    (cA / M ^ 4) CB)
+  (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
 
 include hc hS hO
 

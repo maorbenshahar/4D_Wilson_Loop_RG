@@ -346,8 +346,7 @@ theorem paramTerm_union_of_isClassLocal (hc : IsActivityTermConstants.{u} c γf 
     (hd₁ : ∀ i, Disjoint (K.markedCubes (e (.inl i))) b)
     (hd₂ : ∀ j, Disjoint (K.markedCubes (e (.inr j))) a)
     (hm : ∀ x, m x = J (m₁ fun i ↦ x (e (.inl i))) (m₂ fun j ↦ x (e (.inr j))))
-    (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-      (cA / M ^ 4) CB)
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
     (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛) {σ₁ σ₂ : Finset G.Idx} {s : G.Idx → ℂ}
     (hs : ∀ Δ, ‖s Δ‖ ≤ 1) (hs₀ : ∀ Δ ∉ σ₁ ∪ σ₂, s Δ = 0)
     (hsep : (wallGraph (ZMod G.num)).Separated
@@ -361,20 +360,20 @@ theorem paramTerm_union_of_isClassLocal (hc : IsActivityTermConstants.{u} c γf 
   obtain ⟨_, hS₂⟩ := hS.exists_comapMarks (e ∘ Sum.inr) m₂
   have hpw : ∀ σ : Finset G.Idx, ∀ Δ, ‖σ.piecewise s 0 Δ‖ ≤ 1 := fun σ Δ ↦ by
     by_cases hΔ : Δ ∈ σ <;> simp [hΔ, hs Δ]
-  have hQ : ∀ {Z₀ : Finset g.Idx} {σ : Finset G.Idx},
+  have hQ : ∀ {Z₀ : Finset g.Idx} {σ : Finset G.Idx}, Z₀.Nonempty →
       ((O l Z₀ (σ.piecewise s 0)).condForm c (K.bondsIn Z₀)).complexDualMap.IsInvertible :=
-    fun {Z₀ σ} ↦ by
+    fun {Z₀ σ} hZ₀ ↦ by
       obtain ⟨h₁, h₂⟩ := ProbabilityTheory.mem_complexGaussianForms.1
-        ((hO Z₀).condForm_mem_complexGaussianForms hγ
+        ((hO Z₀ hZ₀).condForm_mem_complexGaussianForms hγ
           (CubeGrid.mk_mem_activityDomain_compl_of_norm_le_one hS.one_lt_exp (hpw σ) hl))
       exact isInvertible_complexDualMap h₁ h₂
-  exact paramIntegral_union_of_isClassLocal hcl hK hab hs hs₀ hsep hQ hQ J 0
+  exact paramIntegral_union_of_isClassLocal hcl hK hab hs hs₀ hsep (hQ ha) (hQ hb) J 0
     (FluctuationData.resummedTerm_union_of_disjoint hK hab hd₁ hd₂ hm l)
     (fun A A' h ↦ hS₁.isData.isLocal.resummedTerm_congr m₁ hS₁.isMarkedOn l a h)
     (fun A A' h ↦ hS₂.isData.isLocal.resummedTerm_congr m₂ hS₂.isMarkedOn l b h)
-    (hc.isCondIntegrable_resummedTerm hS₁ ha disjoint_compl_left (hO a)
+    (hc.isCondIntegrable_resummedTerm hS₁ ha disjoint_compl_left (hO a ha)
       (CubeGrid.mk_mem_activityDomain_compl_of_norm_le_one hS₁.one_lt_exp (hpw σ₁) hl))
-    (hc.isCondIntegrable_resummedTerm hS₂ hb disjoint_compl_left (hO b)
+    (hc.isCondIntegrable_resummedTerm hS₂ hb disjoint_compl_left (hO b hb)
       (CubeGrid.mk_mem_activityDomain_compl_of_norm_le_one hS₂.one_lt_exp (hpw σ₂) hl))
 
 /-- **`lem:fluctuation-identity`(iii), the factorisation (Core: "if `Z = C¹ ∪ ⋯ ∪ Cᵏ` with linked
@@ -400,8 +399,7 @@ theorem activity_union_of_separated (hc : IsActivityTermConstants.{u} c γf CB c
     (hZ₂ : Z₂.Nonempty) (he₁ : ∀ i, K.markedCover g G (e (.inl i)) ⊆ Z₁)
     (he₂ : ∀ j, K.markedCover g G (e (.inr j)) ⊆ Z₂)
     (hm : ∀ x, m x = J (m₁ fun i ↦ x (e (.inl i))) (m₂ fun j ↦ x (e (.inr j))))
-    (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-      (cA / M ^ 4) CB)
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
     (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛) :
     activity g G (D.paramTerm K m c O l 0) (Z₁ ∪ Z₂) =
       J (activity g G
@@ -415,9 +413,10 @@ theorem activity_union_of_separated (hc : IsActivityTermConstants.{u} c γf CB c
   have ha' := ha.activityCentre_subset
   have hb' := hb.activityCentre_subset
   refine activityTerm_union_of_eqOn J hd ha' hb'
-    (hc.analyticOnNhd_paramTerm hS (ha.nonempty.mono subset_union_left) (hO _) hl _)
-    (hc.analyticOnNhd_paramTerm hS₁ ha.nonempty (hO a) hl _)
-    (hc.analyticOnNhd_paramTerm hS₂ hb.nonempty (hO b) hl _) fun p hp ↦ ?_
+    (hc.analyticOnNhd_paramTerm hS (ha.nonempty.mono subset_union_left)
+      (hO _ (ha.nonempty.mono subset_union_left)) hl _)
+    (hc.analyticOnNhd_paramTerm hS₁ ha.nonempty (hO a ha.nonempty) hl _)
+    (hc.analyticOnNhd_paramTerm hS₂ hb.nonempty (hO b hb.nonempty) hl _) fun p hp ↦ ?_
   rw [union_sdiff_activityCentre_union hd ha' hb'] at hp
   refine hc.paramTerm_union_of_isClassLocal hγ hS hK (hKc.isSeparated hg hZ ha' hb') ha.nonempty
     hb.nonempty (fun i ↦ CubeGrid.disjoint_of_cover_subset_of_activityCentre_subset (he₁ i) hd hb')
@@ -454,8 +453,7 @@ theorem activity_union_of_isEmpty (hc : IsActivityTermConstants.{u} c γf CB cA 
     (hK : K.IsProper) (hKc : K.IsConnected) {Z₁ Z₂ : Finset G.Idx}
     (hZ : (wallGraph (ZMod G.num)).Separated (Z₁ : Set G.Idx) Z₂) (hZ₁ : Z₁.Nonempty)
     (hZ₂ : Z₂.Nonempty) (hm : ∀ x, m x = 1)
-    (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-      (cA / M ^ 4) CB)
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
     (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛) :
     activity g G (D.paramTerm K m c O l 0) (Z₁ ∪ Z₂) =
       activity g G (D.paramTerm K m c O l 0) Z₁ * activity g G (D.paramTerm K m c O l 0) Z₂ := by
@@ -486,8 +484,7 @@ values in a complete normed commutative `ℂ`-algebra and `m = 1`, under the hyp
 theorem activity_eq_prod_components (hc : IsActivityTermConstants.{u} c γf CB cA CA)
     (hγ : 0 < γf) (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hg : g.side ∣ G.side) (hK : K.IsProper) (hKc : K.IsConnected) (hm : ∀ x, m x = 1)
-    (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-      (cA / M ^ 4) CB)
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
     (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛) {Z : Finset G.Idx} (hZ : Z.Nonempty) :
     activity g G (D.paramTerm K m c O l 0) Z =
       ∏ C ∈ Cubes.components Z, activity g G (D.paramTerm K m c O l 0) C := by

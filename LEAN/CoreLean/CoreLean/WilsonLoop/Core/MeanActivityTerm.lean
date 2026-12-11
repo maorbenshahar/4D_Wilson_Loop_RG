@@ -20,8 +20,9 @@ identifies the activities with a real mean with those of the shifted data, and t
   `μ` with `ν(μ(b)) ≤ t/3` at the threshold `4/3 t`, the comparison `‖X‖ ≤ C_ν ν(X)` of the norm
   of the fibre with the norm `ν` of the data.
 * `IsMeanTermConstants`: numbers `c_A ∈ (0, 1]`, `C_A ≥ 2` and `C_m ≥ 0` with the property of
-  `lem:data-mean`(iii); its field `bound_mean` is `eq:activity-term-general` for the terms with the
-  mean, with the factor `e^{C_m η_m² M⁴ #(Z₀)}`.
+  `lem:data-mean`(iii) and of `lem:activity-term` (`IsActivityTermConstants`, which it extends);
+  its field `bound_mean` is `eq:activity-term-general` for the terms with the mean, with the factor
+  `e^{C_m η_m² M⁴ #(Z₀)}`.
 
 ## Main statements
 
@@ -183,14 +184,11 @@ mean `ã` is defined, holomorphic in `(s, λ)`, and
 
 The terms with the mean are the terms of the data with the mean `a(λ)`, the factor `𝔠` in the
 coordinates of the data; in those of the data shifted by `Re ã` it is `A ↦ 𝔠(A - Re ã)` (see the
-module docstring).  The types of the setting are quantified in a universe `u`. -/
-structure IsMeanTermConstants (c : FibrePairing F W) (γf CB Cν cA CA Cm : ℝ) : Prop where
-  /-- `c_A > 0`. -/
-  cA_pos : 0 < cA
-  /-- `c_A ≤ 1`. -/
-  cA_le_one : cA ≤ 1
-  /-- `C_A ≥ 2`. -/
-  two_le_CA : 2 ≤ CA
+module docstring).  The numbers have the property of `lem:activity-term`
+(`IsActivityTermConstants`), its case `ã = 0`, as well: the two rest on one proof of the Core, and
+`prop:mean-integral` uses both.  The types of the setting are quantified in a universe `u`. -/
+structure IsMeanTermConstants (c : FibrePairing F W) (γf CB Cν cA CA Cm : ℝ) : Prop
+    extends IsActivityTermConstants.{u} c γf CB cA CA where
   /-- `C_m ≥ 0`. -/
   Cm_nonneg : 0 ≤ Cm
   /-- `eq:activity-term-general` for the terms with the mean, with the factor
@@ -220,8 +218,10 @@ there are `C_m ≥ 0` and `c_{A,0} ∈ (0, 1]` such that every `c_A ∈ (0, c_{A
 `lem:activity-term` for the shifted data, whose steps A–D are unchanged, with the source
 `w = B(s)X + iQ(s)ν₀` in the step E: `‖iQν₀‖₂² ≤ C' η_m² M⁴ #(Z₀)` gives the factor
 `e^{C_m η_m² M⁴ #(Z₀)}`.  It rests on the same proof as `exists_isActivityTermConstants`, whose
-statement is its case `ã = 0` in substance (in Lean neither implies the other: the setting here
-asks for the data shifted by all the small real `μ`); the numbers enter as there. -/
+statement is its case `ã = 0` in substance, and its numbers have that property too
+(`IsMeanTermConstants` extends `IsActivityTermConstants`: the mean setting asks for the data
+shifted by all the small real `μ`, so that the case `ã = 0` of `bound_mean` does not give the
+property of `lem:activity-term`); the numbers enter as there. -/
 theorem exists_isMeanTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 < γf) (CB Cν : ℝ) :
     ∃ cA₀ Cm, 0 < cA₀ ∧ cA₀ ≤ 1 ∧ ∀ cA, 0 < cA → cA ≤ cA₀ → ∀ CA, 2 ≤ CA →
       IsMeanTermConstants.{u} c γf CB Cν cA CA Cm := by
@@ -244,8 +244,9 @@ variable {c : FibrePairing F W} {γf CB Cν cA CA Cm : ℝ}
 hypothesis `C_A e^{32(κ₁+1)} e^{-c_A M} ≤ c_A M⁻⁴` of `eq:activity-conditions`. -/
 theorem mono_CA {CA' : ℝ} (hc : IsMeanTermConstants.{u} c γf CB Cν cA CA Cm) (hCA : CA ≤ CA') :
     IsMeanTermConstants.{u} c γf CB Cν cA CA' Cm :=
-  ⟨hc.cA_pos, hc.cA_le_one, hc.two_le_CA.trans hCA, hc.Cm_nonneg,
-    fun hS ↦ hc.bound_mean (hS.mono_CA hCA)⟩
+  { hc.toIsActivityTermConstants.mono_CA hCA with
+    Cm_nonneg := hc.Cm_nonneg
+    bound_mean := fun hS ↦ hc.bound_mean (hS.mono_CA hCA) }
 
 variable (hc : IsMeanTermConstants.{u} c γf CB Cν cA CA Cm)
   (hS : IsMeanActivitySetting K D m c ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA ηm Cν a)
@@ -265,8 +266,7 @@ theorem isFactorTermBoundedOn_pair (hB : B ⊆ K.outerBonds 𝒟) (hZ₀ : (K.pa
         (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (cutoffWeight cA M (4 / 3 * t) ^ #B) cA) :=
   hc.bound_mean hS hB rfl hZ₀ hσ hO fun _ hμ ↦ hS.isActivityFactor_cutoffFactor 𝒟 B hμ
 
-variable (hO : ∀ Z₀, Z₀.Nonempty → IsActivityOperators c K O Z₀
-  (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf (cA / M ^ 4) CB)
+variable (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
 include hO
 
 /-- **The terms `f_{𝐃,P}` with a mean form a family of terms of `lem:activity-sum`(iii)** (Core,
@@ -329,8 +329,7 @@ theorem activity_paramTerm_mean_real {E' : Type u} [NormedAddCommGroup E'] [Norm
     [CompleteSpace E'] {m : ContinuousMultilinearMap ℂ E E'}
     (hc : IsActivityTermConstants.{u} c γf CB cA CA) (hγ : 0 < γf)
     (hS : IsActivitySetting K (D.shift μ) m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
-    (hO : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty → IsActivityOperators c K O Z₀
-      (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf (cA / M ^ 4) CB)
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB)
     (hl : l ∈ 𝓛) (Z : Finset G.Idx) :
     activity g G (D.paramTerm K m c O l (μ, 0)) Z =
       activity g G ((D.shift μ).paramTerm K m c O l 0) Z := by
@@ -383,20 +382,16 @@ threshold `4/3 t` with `ε'_V`, and the obligations of the walk families at the 
 theorem integral_shift_eq_polymerSum (hc : IsActivityTermConstants.{0} c γf CB cA CA)
     (hγ : 0 < γf) (hS : IsActivitySetting K (D.shift μ) m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hg : g.side ∣ G.side) (hK : K.IsProper) (hKc : K.IsConnected) (hm : ∀ x, m x = 1)
-    (hO : ∀ Z₀, IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γf
-      (cA / M ^ 4) CB)
-    (hloc : IsParamLocal g G K c (O l)) (hcl : IsClassLocal g G K c (O l)) (hl : l ∈ 𝓛)
-    (hΓ : Γ.PosDef)
-    (hbg : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-      (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr)
-    {Λ : Finset G.Idx} (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
+    (hO : IsBackgroundOperatorsAt c K O κ₁ 𝓛 γf (cA / M ^ 4) CB Γ Tr l) (hl : l ∈ 𝓛)
+    (hΓ : Γ.PosDef) {Λ : Finset G.Idx}
+    (hY : ∀ y, ¬Disjoint (CubeGrid.cover g G (K.domainCubes y)) Λ)
     (hB : ∀ b, ¬Disjoint (CubeGrid.cover g G (K.endCubes b)) Λ) :
     (∫ A, Real.exp (-Γ A / 2))⁻¹ • ∫ A, Real.exp (-Γ (A + μ) / 2) • D.integrand m l A =
       Cubes.polymerSum (Cubes.polymersMeeting Λ)
         fun Z ↦ activity g G (D.paramTerm K m c O l (μ, 0)) Z.1 := by
-  rw [← FluctuationData.integral_shift, hc.integral_eq_polymerSum hγ hS hg hK hKc hm hO hloc hcl hl
-    hΓ hbg hY hB]
-  simp_rw [hc.activity_paramTerm_mean_real hγ hS (fun Z₀ _ ↦ hO Z₀) hl]
+  rw [← FluctuationData.integral_shift,
+    hc.integral_eq_polymerSum hγ hS hg hK hKc hm hO hl hΓ hY hB]
+  simp_rw [hc.activity_paramTerm_mean_real hγ hS hO.isBackgroundActivityOperators hl]
 
 end IsActivityTermConstants
 

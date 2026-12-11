@@ -344,6 +344,39 @@ theorem IsActivityOperators.condForm_mem_complexGaussianForms
   ConditioningOperators.IsWalkBoundedOn.condForm_mem_complexGaussianForms
     (O := fun p : (G.Idx → ℂ) × P ↦ O p.2 Z₀ p.1) (x := (s, l)) h hγ hp
 
+/-- The bounds of the operators hold on a smaller set of parameters `λ`. -/
+theorem IsActivityOperators.mono (h : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γ η CB)
+    {𝓛' : Set P} (h𝓛 : 𝓛' ⊆ 𝓛) : IsActivityOperators c K O Z₀ σ κ₁ 𝓛' γ η CB :=
+  ConditioningOperators.IsWalkBoundedOn.mono h (Set.prod_mono subset_rfl h𝓛)
+
+/-- The bounds of the operators hold with a smaller `γ` and larger `η`, `C_B`. -/
+theorem IsActivityOperators.mono_consts (h : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γ η CB)
+    {γ' η' CB' : ℝ} (hγ : γ' ≤ γ) (hη : η ≤ η') (hCB : CB ≤ CB') :
+    IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γ' η' CB' :=
+  ConditioningOperators.IsWalkBoundedOn.mono_consts h hγ hη hCB
+
+variable (c K O κ₁ 𝓛 γ η CB) in
+/-- **The operators of the background quadruple satisfy the bounds of the walk expansions**
+(Core, `lem:activity-term`, the case (a), and `def:fluctuation-activities`(iii)): for every
+nonempty union `Z₀` of cubes of `π_n`, for which the Core forms the operators, `IsActivityOperators`
+on the polydisc `|s(Δ)| < e^{κ₁+1}` of all the parameters outside the centre `Z'₀`, times `𝓛`.
+The walk families of a step owe it; `IsActivityOperatorsOn` is its counterpart at a quadruple of
+the case (b). -/
+def IsBackgroundActivityOperators : Prop :=
+  ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
+    IsActivityOperators c K O Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 γ η CB
+
+/-- The background bounds hold on a smaller set of parameters `λ`. -/
+theorem IsBackgroundActivityOperators.mono (h : IsBackgroundActivityOperators c K O κ₁ 𝓛 γ η CB)
+    {𝓛' : Set P} (h𝓛 : 𝓛' ⊆ 𝓛) : IsBackgroundActivityOperators c K O κ₁ 𝓛' γ η CB :=
+  fun Z₀ hZ₀ ↦ (h Z₀ hZ₀).mono h𝓛
+
+/-- The background bounds hold with a smaller `γ` and larger `η`, `C_B`. -/
+theorem IsBackgroundActivityOperators.mono_consts
+    (h : IsBackgroundActivityOperators c K O κ₁ 𝓛 γ η CB) {γ' η' CB' : ℝ} (hγ : γ' ≤ γ)
+    (hη : η ≤ η') (hCB : CB ≤ CB') : IsBackgroundActivityOperators c K O κ₁ 𝓛 γ' η' CB' :=
+  fun Z₀ hZ₀ ↦ (h Z₀ hZ₀).mono_consts hγ hη hCB
+
 end Operators
 
 /-! ### The terms of an activity -/
