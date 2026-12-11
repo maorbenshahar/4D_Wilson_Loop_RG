@@ -275,8 +275,8 @@ include hO
 `IsActivitySetting.norm_activity_pairSum_le` sums them. -/
 theorem isBoundedActivityTermFamily_pairParamTerm :
     IsBoundedActivityTermFamily g G K κ₁ 𝓛 (fun l ↦ D.pairParamTerm K m c O l (a l))
-      fun 𝒟 B ↦ Real.exp (Cm * ηm ^ 2 * M ^ 4 * #(K.pairUnion 𝒟 B)) * activityBound K 𝒟
-        (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (cutoffWeight cA M (4 / 3 * t) ^ #B) cA :=
+      (K.activityTermBound (Cm * ηm ^ 2 * M ^ 4) κ E₀ εV M Xsup
+        (fun _ B ↦ cutoffWeight cA M (4 / 3 * t) ^ #B) cA) :=
   FluctuationData.isBoundedActivityTermFamily_of_isFactorTermBoundedOn
     (𝔠 := fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) fun _ _ hB hZ₀ ↦
       hc.isFactorTermBoundedOn_pair hS hB hZ₀ disjoint_compl_left (hO _ hZ₀)

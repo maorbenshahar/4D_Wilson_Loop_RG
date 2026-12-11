@@ -299,7 +299,7 @@ theorem norm_activity_paramTermOfFactors_le_of_rate [IsEmpty 𝔊]
     ((hK𝔠 ∅ ∅ (empty_subset _)).trans_eq FluctuationGeometry.activityPairWeight_empty)
   have h := hS.norm_activity_pairSum_le_of_rate hA hr le_rfl zero_le_one
     ((hc.isBoundedActivityTermFamily_factorParamTerm hS hO h𝔠).mono_bound fun 𝒟 B _ _ ↦
-      le_of_eq (by rw [zero_mul, Real.exp_zero, one_mul]))
+      FluctuationGeometry.activityTermBound_zero.ge)
     hKc hK𝔠 hw (by simpa using hε) hZ hl
   simp only [mul_zero, Real.exp_zero, one_mul] at h
   exact h

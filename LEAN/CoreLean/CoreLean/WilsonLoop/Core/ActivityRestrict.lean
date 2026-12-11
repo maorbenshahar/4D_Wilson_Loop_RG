@@ -538,9 +538,8 @@ numbers. -/
 theorem norm_activity_pairSum_restrictTerms_le_of_rate [IsEmpty 𝔊]
     (hA : IsActivitySumSetting g G K κ κ₁) {ρ β ρD : ℝ} (hr : IsActivitySumRate κ ρ β ρD)
     (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
-    (hf : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f fun 𝒟 B ↦
-      Real.exp (θ * #(K.pairUnion 𝒟 B)) *
-        activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA)
+    (hf : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f
+      (K.activityTermBound θ κ E₀ εV M Xsup K𝔠 cA))
     {Kc w : ℝ} (hKc : 0 ≤ Kc)
     (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.activityPairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * (Real.exp (2 ^ 9 * θ) * activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ
@@ -556,17 +555,15 @@ theorem norm_activity_pairSum_restrictTerms_le_of_rate [IsEmpty 𝔊]
   -- the numbers of the pairs which are not those of activity pairs of `Z`
   let K𝔠' : Finset ι → Finset T → ℝ := fun 𝒟 B ↦
     if IsActivityPair g G Z (K.pairUnion 𝒟 B) then K𝔠 𝒟 B else K.activityPairWeight M Kc w 𝒟 B
-  have hf' : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f fun 𝒟 B ↦
-      Real.exp (θ * #(K.pairUnion 𝒟 B)) *
-        activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠' 𝒟 B) cA :=
-    hf.mono_bound fun 𝒟 B _ hp ↦ by simp [K𝔠', hp]
+  have hf' : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f
+      (K.activityTermBound θ κ E₀ εV M Xsup K𝔠' cA) :=
+    hf.mono_bound fun 𝒟 B _ hp ↦ by simp [FluctuationGeometry.activityTermBound_eq, K𝔠', hp]
   refine hS.norm_activity_pairSum_le_of_rate hA hr hθ₀ hθ₁ (hf'.restrictTerms fun 𝒟 B hB _ ↦ ?_)
     hKc (fun 𝒟 B hB ↦ ?_) hw hε hZ hl
   · by_cases hp : IsActivityPair g G Z (K.pairUnion 𝒟 B)
     · exact hf'.nonneg hl hB hp
-    · simp only [K𝔠', hp, ite_false]
-      exact mul_nonneg (Real.exp_pos _).le (activityBound_nonneg K 𝒟 _ (hS.Xsup_nonneg hl)
-        (hW 𝒟 B) hS.cA_pos.le hS.E₀_pos.le hS.εV_pos.le)
+    · exact FluctuationGeometry.activityTermBound_nonneg (hS.Xsup_nonneg hl)
+        (by simpa [K𝔠', hp] using hW 𝒟 B) hS.cA_pos.le hS.E₀_pos.le hS.εV_pos.le
   · by_cases hp : IsActivityPair g G Z (K.pairUnion 𝒟 B)
     · simpa [K𝔠', hp] using hK𝔠 𝒟 B hB
     · simp [K𝔠', hp]
@@ -583,9 +580,8 @@ restricted to `Z`, `FluctuationGeometry.restrictTerms`) satisfies
 `‖𝒳‖_sup = X_sup = 1`. -/
 theorem norm_activity_pairSum_restrictTerms_le [IsEmpty 𝔊] (hA : IsActivitySumSetting g G K κ κ₁)
     (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
-    (hf : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f fun 𝒟 B ↦
-      Real.exp (θ * #(K.pairUnion 𝒟 B)) *
-        activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA)
+    (hf : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f
+      (K.activityTermBound θ κ E₀ εV M Xsup K𝔠 cA))
     {Kc w : ℝ} (hKc : 0 ≤ Kc)
     (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.activityPairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * (Real.exp (2 ^ 9 * θ) * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ
@@ -603,9 +599,8 @@ theorem norm_activity_pairSum_restrictTerms_le [IsEmpty 𝔊] (hA : IsActivitySu
 and in the bound, and the rate `5/4 κ`. -/
 theorem norm_activity_pairSum_restrictTerms_le_sharp [IsEmpty 𝔊]
     (hA : IsActivitySumSetting g G K κ κ₁) (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
-    (hf : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f fun 𝒟 B ↦
-      Real.exp (θ * #(K.pairUnion 𝒟 B)) *
-        activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA)
+    (hf : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f
+      (K.activityTermBound θ κ E₀ εV M Xsup K𝔠 cA))
     {Kc w : ℝ} (hKc : 0 ≤ Kc)
     (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.activityPairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * (Real.exp (2 ^ 9 * θ) * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ
@@ -722,7 +717,7 @@ theorem norm_activity_activityRestrict_paramTermOfFactors_le [IsEmpty 𝔊]
     ((hK𝔠 ∅ ∅ (empty_subset _)).trans_eq FluctuationGeometry.activityPairWeight_empty)
   have h := hS.norm_activity_pairSum_restrictTerms_le hA le_rfl zero_le_one
     ((hc.isBoundedActivityTermFamilyOn_factorParamTerm hS hO h𝔠).mono_bound fun 𝒟 B _ _ ↦
-      le_of_eq (by rw [zero_mul, Real.exp_zero, one_mul]))
+      FluctuationGeometry.activityTermBound_zero.ge)
     hKc hK𝔠 hw (by simpa using hε) hZ hl
   simp only [mul_zero, Real.exp_zero, one_mul] at h
   rwa [FluctuationData.activityRestrict_paramTermOfFactors]

@@ -42,7 +42,8 @@ case `θ > 0`.
   marked polymer is not shown false by this: the gap is in a step of its proof, which a patched
   "The sum" with a sharper count of cubes may close.
 * **`(∅, ∅)`.**  With marked factors the pair `(∅, ∅)` may be one of the sum, and the sum over the
-  pairs is bounded by `e^W` (`sum_prod_mul_prod_le_exp`), not by `W e^W`.
+  pairs is bounded by `e^W` (`ActivityConditions.norm_activity_pairSum_le_mul_exp_weight`), not
+  by `W e^W`.
 * **Sharper intermediates.**  As in `lem:activity-sum`, the coefficient of a term is bounded by
   `e^{-κ₁ #σ}` and `#(Z₀ \ Y₀) ≤ 2 #P`; the statements keep the Core's constants.
 
@@ -223,8 +224,7 @@ bound for a bare marked polymer is not shown false by this.  The function
 is holomorphic in `λ` (`IsActivitySetting.differentiableOn_activity_pairSum`). -/
 theorem norm_activity_pairSum_le_marked (hA : IsActivitySumSetting g G K κ κ₁) (hθ₀ : 0 ≤ θ)
     (hθ₁ : θ ≤ 1)
-    (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f fun 𝒟 B ↦ Real.exp (θ * #(K.pairUnion 𝒟 B)) *
-      activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA)
+    (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f (K.activityTermBound θ κ E₀ εV M Xsup K𝔠 cA))
     {Kc w : ℝ} (hKc : 0 ≤ Kc) (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ Kc * w ^ #B)
     (hw : 0 ≤ w)
     (hε : 324 * markedActivityConstant θ ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w ≤ 1)
@@ -247,64 +247,38 @@ theorem norm_activity_pairSum_le_marked (hA : IsActivitySumSetting g G K κ κ�
   set d := G.linSizeRel Z D'
   set a := (1 + θ) * L ^ 4 * #D' + 15 * κ * #(components (K.markedUnion univ))
   set εM := markedActivityConstant θ L M κ E₀ εV cA w
-  -- the pairs `(𝐃, P)` of `eq:marked-activity-terms`, and their terms
-  set S : Finset (Finset ι × Finset T) :=
-    {p ∈ K.pairs | K.pairUnion p.1 p.2 ∈ activityPairs g G Z}
-  have hS' : ∀ p ∈ S, p.2 ⊆ K.outerBonds p.1 ∧ IsActivityPair g G Z (K.pairUnion p.1 p.2) :=
-    fun p hp ↦ by simpa [S] using hp
-  set b : Finset ι → Finset T → ℝ := fun 𝒟 B ↦ Real.exp (θ * #(K.pairUnion 𝒟 B)) *
-    activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA *
-    Real.exp (-(κ₁ * #(Z \ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))))
+  -- the weights of the domains and of the bonds
   set wY : ι → ℝ := fun y ↦ markedDomainWeight θ M κ E₀ εV cA (K.size y)
   set wP : T → ℝ := fun _ ↦ activityBondWeight 390 κ (Real.exp (32 * θ) * w)
-  set A : Finset ι := {y | K.domainCubes y ⊆ CubeGrid.refine g G Z}
-  set C : Finset T := K.bondsIn (CubeGrid.refine g G Z)
-  set W := ∑ y ∈ A, wY y + ∑ b ∈ C, wP b
-  have hwY : ∀ y, 0 ≤ wY y := fun y ↦ markedDomainWeight_nonneg hS.εV_pos.le hS.cA_pos.le _ _
-  have hwP : ∀ b, 0 ≤ wP b := fun _ ↦ activityBondWeight_nonneg hw'
-  -- "The terms": `eq:marked-activity-terms`
-  have h₁ : ‖activity g G (K.pairSum (f l)) Z‖ ≤ ∑ p ∈ S, b p.1 p.2 :=
-    hS.norm_activity_pairSum_le_sum hf hl Z
-  -- each term against `e^{τ d'}`
-  have h₂ : ∀ p ∈ S, b p.1 p.2 ≤
-      Xsup * Kc * Real.exp a * Real.exp (-((9 / 10 * κ + 1) * d)) *
-        ((∏ y ∈ p.1, wY y) * ∏ b ∈ p.2, wP b) := by
-    intro p hp
-    obtain ⟨hB, hpair⟩ := hS' p hp
-    refine le_trans ?_ (exp_mul_activityBound_mul_exp_le_marked hA hpair.activityCentre_subset
-      hθ₀ hS.E₀_pos hS.εV_pos hS.M_pos hS.cA_pos hX hKc hw)
-    dsimp only [b]
-    gcongr
-    exact activityBound_mono K _ _ hX hS.cA_pos.le hS.E₀_pos.le hS.εV_pos.le (hK𝔠 _ _ hB)
-  -- the sum over the pairs, `(∅, ∅)` included
-  have h₃ : ∑ p ∈ S, (∏ y ∈ p.1, wY y) * ∏ b ∈ p.2, wP b ≤ Real.exp W := by
-    refine sum_prod_mul_prod_le_exp hwY hwP fun p hp ↦ ?_
-    have hZ₀ := (hS' p hp).2.subset_refine
-    exact ⟨fun y hy ↦ mem_filter.2 ⟨mem_univ _, K.domainCubes_subset_of_pairUnion_subset hZ₀ hy⟩,
-      K.subset_bondsIn_of_pairUnion_subset hZ₀⟩
+  set W := ∑ y with K.domainCubes y ⊆ CubeGrid.refine g G Z, wY y +
+    ∑ b ∈ K.bondsIn (CubeGrid.refine g G Z), wP b
+  -- "The sum": each term against `e^{τ d'}`, and the sum over the pairs, `(∅, ∅)` included
+  have hH : ‖activity g G (K.pairSum (f l)) Z‖ ≤
+      Xsup * Kc * Real.exp a * Real.exp (-((9 / 10 * κ + 1) * d)) * Real.exp W :=
+    hS.norm_activity_pairSum_le_mul_exp_weight hf hl Z (by positivity)
+      (fun y ↦ markedDomainWeight_nonneg hS.εV_pos.le hS.cA_pos.le _ _)
+      (fun _ ↦ activityBondWeight_nonneg hw') fun 𝒟 B hB hpair ↦ by
+        refine le_trans ?_ (exp_mul_activityBound_mul_exp_le_marked hA
+          hpair.activityCentre_subset hθ₀ hS.E₀_pos hS.εV_pos hS.M_pos hS.cA_pos hX hKc hw)
+        rw [FluctuationGeometry.activityTermBound_eq]
+        gcongr
+        exact activityBound_mono K _ _ hX hS.cA_pos.le hS.E₀_pos.le hS.εV_pos.le (hK𝔠 _ _ hB)
   -- `W ≤ ε_M #(M)`, by `eq:domain-sum`
   have hW : W ≤ εM * #Z := sum_markedDomainWeight_add_le
     (hK.isDomainSummable (kappaC_le_markedDomainRate_sub hA.ten_kappa2_le hθ₁))
     hK.domainCubes_nonempty hS.isBondBounded hA.side_dvd Z hS.εV_pos.le hS.cA_pos.le hw
   -- `#(M) ≤ 81 #(D') + 324 d'`, by `lem:contracted-geometry`(v)
   have hcount : (#Z : ℝ) ≤ 81 * #D' + 324 * d := by
-    have h := CubeGrid.card_le_linSizeRel_of_forall_components
-      fun C hC ↦ (inter_comm D' C ▸ hZ C hC)
+    have h := CubeGrid.card_le_linSizeRel_of_forall_components hZ
     have hD'Z : (#(D' ∩ Z) : ℝ) ≤ #D' := by exact_mod_cast card_le_card inter_subset_left
     linarith
   have h := markedActivity_le_of_le_mul_exp (H := ‖activity g G (K.pairSum (f l)) Z‖) (a := a)
     (ρ := 9 / 10 * κ) (mul_nonneg hX hKc)
     (markedActivityConstant_nonneg hS.εV_pos.le hS.cA_pos.le hw) (Nat.cast_nonneg _)
-    (CubeGrid.linSizeRel_nonneg Z D') hW hcount hε ?_
-  · refine h.trans_eq ?_
-    rw [show a + #D' = ((1 + θ) * L ^ 4 + 1) * #D' + 15 * κ * #(components (K.markedUnion univ))
-      by simp only [a]; ring, Real.exp_add, ← mul_assoc]
-  calc _ ≤ _ := h₁
-    _ ≤ ∑ p ∈ S, Xsup * Kc * Real.exp a * Real.exp (-((9 / 10 * κ + 1) * d)) *
-          ((∏ y ∈ p.1, wY y) * ∏ b ∈ p.2, wP b) := sum_le_sum h₂
-    _ ≤ _ := by
-        rw [← mul_sum]
-        exact mul_le_mul_of_nonneg_left h₃ (by positivity)
+    (CubeGrid.linSizeRel_nonneg Z D') hW hcount hε hH
+  refine h.trans_eq ?_
+  rw [show a + #D' = ((1 + θ) * L ^ 4 + 1) * #D' + 15 * κ * #(components (K.markedUnion univ))
+    by simp only [a]; ring, Real.exp_add, ← mul_assoc]
 
 end IsActivitySetting
 

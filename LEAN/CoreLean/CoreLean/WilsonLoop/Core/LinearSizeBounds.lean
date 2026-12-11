@@ -350,12 +350,13 @@ theorem card_le_linSizeRel {X D : Finset g.Idx} (hX : IsConn X) (hDX : D ⊆ X)
 `lem:marked-activity`, "The sum": "applied to each component `Mⁱ` of `M`, which contains cubes of
 `D'`"). -/
 theorem card_le_linSizeRel_of_forall_components {X D : Finset g.Idx}
-    (hD : ∀ C ∈ components X, (D ∩ C).Nonempty) :
+    (hD : ∀ C ∈ components X, (C ∩ D).Nonempty) :
     (#X : ℝ) ≤ 81 * #(D ∩ X) + 324 * g.linSizeRel X D := by
   rw [← sum_card_components X, ← sum_card_inter_components X D, linSizeRel, Nat.cast_sum,
     Nat.cast_sum, mul_sum, mul_sum, ← sum_add_distrib]
   refine sum_le_sum fun C hC ↦ ?_
-  have h := card_le_linSizeRel (isConn_of_mem_components hC) inter_subset_right (hD C hC)
+  have h := card_le_linSizeRel (isConn_of_mem_components hC) inter_subset_right
+    (inter_comm C D ▸ hD C hC)
   rwa [linSizeRel_of_isConn (isConn_of_mem_components hC), inter_assoc, inter_self] at h
 
 /-! ### `Z'_l` and the inequality (iii) -/
