@@ -1,6 +1,6 @@
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import CoreLean.WilsonLoop.Core.MomentumDist
+import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
 
 /-!
@@ -36,6 +36,12 @@ For `h : IsOneLoopIntegrand a b M f`, `a, b ≥ 0`:
   `f_j`, with `(a_j, b_j, M_j)` varying, the bounds hold with `C_I ∑_j M_j`; with the same `M`
   for the `n` terms this is `n C_I M` (`norm_integral_sum_le_card`,
   `norm_integral_sum_sub_integral_sum_le_card`).
+* `IsOneLoopIntegrand.norm_le_add`: `|f(q, p)| ≤ M (d(q)^{-(a + b)} + d(q + p)^{-(a + b)})`.
+* `IsOneLoopIntegrand.isInfiniteVolumeIntegrand`: a one-loop integrand which is jointly
+  continuous off its singular points is an integrand of `S-lem:infinite-volume`
+  (`CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand`) with the singular points `{0, -p}` and the
+  degree `max(a, b)`, as Step 2 of `prop:one-loop-window` uses it for the integrands of
+  `prop:current-terms`.
 
 ## Implementation notes
 
@@ -51,7 +57,8 @@ For `h : IsOneLoopIntegrand a b M f`, `a, b ≥ 0`:
 
 ## References
 
-* Balaban supplement, `lem:one-loop-lipschitz` and `eq:lipschitz-hypotheses`.
+* Balaban supplement, `lem:one-loop-lipschitz`, `eq:lipschitz-hypotheses`,
+  `lem:infinite-volume` and `prop:one-loop-window`.
 -/
 
 open Set Metric MeasureTheory EuclideanSpace Module
@@ -285,6 +292,20 @@ private theorem norm_le_min [Nonempty ι] (h : IsOneLoopIntegrand a b M f) (ha :
   rw [momentumDist_of_mem_cube hq, mul_assoc] at hle
   exact hle.trans (mul_le_mul_of_nonneg_left (rpow_neg_mul_rpow_neg_le hq₀ hqp ha hb) h.nonneg)
 
+/-- **`|f(q, p)| ≤ M (d(q)^{-(a + b)} + d(q + p)^{-(a + b)})`**: the singularities of degrees
+`a` at `q ≡ 0` and `b` at `q ≡ -p` have the degree `a + b` each. -/
+theorem norm_le_add (h : IsOneLoopIntegrand a b M f) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    {q p : EuclideanSpace ℝ ι} (hq : q ∈ cube ι π) (hq₀ : 0 < momentumDist q)
+    (hqp : 0 < momentumDist (q + p)) :
+    ‖f q p‖ ≤ M * (momentumDist q ^ (-(a + b)) + momentumDist (q + p) ^ (-(a + b))) := by
+  have := nonempty_of_momentumDist_pos hq₀
+  have hle := h.norm_le_min ha hb hq (by rwa [← momentumDist_of_mem_cube hq]) hqp
+  rw [← momentumDist_of_mem_cube hq] at hle
+  refine hle.trans (mul_le_mul_of_nonneg_left ?_ h.nonneg)
+  rcases min_choice (momentumDist q) (momentumDist (q + p)) with hm | hm <;> rw [hm]
+  · exact le_add_of_nonneg_right (Real.rpow_nonneg hqp.le _)
+  · exact le_add_of_nonneg_left (Real.rpow_nonneg hq₀.le _)
+
 /-- The bound of `|f(q, p)|` by an integrable function, almost everywhere on the Brillouin
 zone. -/
 private theorem ae_norm_le [Nonempty ι] (h : IsOneLoopIntegrand a b M f) (ha : 0 ≤ a)
@@ -292,10 +313,8 @@ private theorem ae_norm_le [Nonempty ι] (h : IsOneLoopIntegrand a b M f) (ha : 
     ∀ᵐ q ∂volume.restrict (cube ι π),
       ‖f q p‖ ≤ M * (‖q‖ ^ (-(a + b)) + momentumDist (q + p) ^ (-(a + b))) := by
   filter_upwards [ae_mem_and_pos p] with q ⟨hq, hq₀, hqp⟩
-  refine (h.norm_le_min ha hb hq hq₀ hqp).trans (mul_le_mul_of_nonneg_left ?_ h.nonneg)
-  rcases min_choice ‖q‖ (momentumDist (q + p)) with hm | hm <;> rw [hm]
-  · exact le_add_of_nonneg_right (Real.rpow_nonneg hqp.le _)
-  · exact le_add_of_nonneg_left (Real.rpow_nonneg hq₀.le _)
+  have hle := h.norm_le_add ha hb hq (by rwa [momentumDist_of_mem_cube hq]) hqp
+  rwa [momentumDist_of_mem_cube hq] at hle
 
 /-- The dominating function of `ae_norm_le` is integrable on the Brillouin zone. -/
 private theorem integrableOn_bound [Nonempty ι] {s : ℝ} (hs : s < Fintype.card ι) (M : ℝ)
@@ -596,6 +615,23 @@ theorem norm_integral_sum_sub_integral_sum_le_card {M : ℝ}
   ring
 
 end Sum
+
+/-- **A one-loop integrand which is jointly continuous off its singular points is an integrand of
+`S-lem:infinite-volume`**, with the singular points `{0, -p}` and the degree `max(a, b)`
+(`IsInfiniteVolumeIntegrand.of_pair_rpow`).  Step 2 of `prop:one-loop-window` of the Balaban
+supplement applies `lem:infinite-volume` to the integrands of `prop:current-terms`, which satisfy
+`eq:lipschitz-hypotheses` with `a + b ≤ 2`.  (The symbols of `prop:bare-polarisation`, with terms
+`d^{-a} d'^{-b}`, `a, b ≤ 3`, `a + b = 4`, do not satisfy them; they are integrands of degree `3`
+by `IsInfiniteVolumeIntegrand.of_pair_rpow` directly.)  The joint continuity is a hypothesis of
+`lem:infinite-volume` which `eq:lipschitz-hypotheses` does not contain ("the symbols to which the
+lemma is applied are products of the singular and the regular factors, which are jointly
+continuous away from the singular points"). -/
+theorem isInfiniteVolumeIntegrand (h : IsOneLoopIntegrand a b M f)
+    (hc : ContinuousOn (Function.uncurry f)
+      {x | 0 < momentumDist x.1 ∧ 0 < momentumDist (x.1 + x.2) ∧ 0 < momentumDist x.2}) :
+    IsInfiniteVolumeIntegrand {0, 1} (max a b) f :=
+  .of_pair_rpow (le_max_left a b) (le_max_right a b) hc fun _ _ _ ↦
+    ⟨M, fun _ _ q hq hq₀ hqp ↦ (h.norm_le q hq _ hq₀ hqp).trans_eq (mul_assoc _ _ _)⟩
 
 end IsOneLoopIntegrand
 
