@@ -385,6 +385,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
@@ -440,6 +441,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
