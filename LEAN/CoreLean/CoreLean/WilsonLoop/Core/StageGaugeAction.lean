@@ -36,8 +36,6 @@ component (`CoreTerm.integral_operationGaugeProduct_smul_eq`).
   integrable `Φ` invariant under `𝒢_j` (the proof of `lem:r-decomposition`, one stage).
 * `CoreTerm.integral_operationGaugeProduct_smul_eq`: `∫ Π^Θ_X • Φ = ∫ P_X • Φ` for every integrable
   `Φ` invariant under the groups of `X` (the proof of `lem:r-decomposition`, one component).
-* `Label.IsSmallOld.operationProduct_le`, `.operationProduct_eq_mul`: the products of the operation
-  are bounded by the bounds of their functions of the stages, and split off one stage.
 
 ## Implementation notes
 
@@ -80,45 +78,6 @@ namespace IsSmallOld
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
   {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-
-/-- **The products of the operation are bounded by the products of the bounds of their functions
-of the stages**: the other factors `χ^{(0)}_X`, `φ_m` and `φ_Λ` have values in `[0, 1]`. -/
-theorem operationProduct_le
-    {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
-      Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ} {K : (m : ℕ) → P.oldOrder n + m < n → ℝ}
-    (hF : ∀ m hm W A, F m hm W A ∈ Set.Icc 0 (K m hm)) (R : SignedPerm (Fin 4)) (s : ℝ)
-    (V : Data G C.toScales) (A : (j : ℕ) → Form1 N (C.cellNum j)) :
-    hX.operationProduct hL 𝔫 F R s V A ≤
-      ∏ m : Fin P.depth, K m (hX.isActive.oldOrder_add_lt m.2) := by
-  have hprod : 0 ≤ ∏ m : Fin P.depth,
-      hX.stageFactor hL 𝔫 m (hX.isActive.oldOrder_add_lt m.2)
-          (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) *
-        F m (hX.isActive.oldOrder_add_lt m.2)
-          (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) (A (P.oldOrder n + m)) :=
-    prod_nonneg fun _ _ ↦ mul_nonneg (hX.stageFactor_mem_Icc hL 𝔫 _ _ _).1 (hF _ _ _ _).1
-  refine (mul_le_of_le_one_right (mul_nonneg (hX.cascadeFunction_mem_Icc hL 𝔫 0 V).1 hprod)
-    (hX.boxFactor_mem_Icc hL 𝔫 R s _).2).trans <|
-    (mul_le_of_le_one_left hprod (hX.cascadeFunction_mem_Icc hL 𝔫 0 V).2).trans <|
-    prod_le_prod₀ (fun _ _ ↦ mul_nonneg (hX.stageFactor_mem_Icc hL 𝔫 _ _ _).1 (hF _ _ _ _).1)
-      fun _ _ ↦ (mul_le_of_le_one_left (hF _ _ _ _).1 (hX.stageFactor_mem_Icc hL 𝔫 _ _ _).2).trans
-        (hF _ _ _ _).2
-
-/-- **A product of the operation splits off the function of one stage `k`**: it is the product
-with the function `1` at the stage `k`, times the function of the stage `k`. -/
-theorem operationProduct_eq_mul
-    (F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
-      Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ)
-    (k : Fin P.depth) (R : SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.toScales)
-    (A : (j : ℕ) → Form1 N (C.cellNum j)) :
-    hX.operationProduct hL 𝔫 F R s V A =
-      hX.operationProduct hL 𝔫 (fun m hm ↦ if m = k then fun _ _ ↦ 1 else F m hm) R s V A *
-        F k (hX.isActive.oldOrder_add_lt k.2)
-          (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V k) (A (P.oldOrder n + k)) := by
-  simp only [operationProduct]
-  rw [Fintype.prod_eq_mul_prod_compl k, Fintype.prod_eq_mul_prod_compl k, ite_eq_left rfl]
-  conv_rhs => rw [prod_congr rfl fun m hm ↦ by
-    rw [ite_eq_right (Fin.val_injective.ne (by simpa using hm))]]
-  ring
 
 /-- **The functions of the stages after the first `k` replacements** (Core, the proof of
 `lem:r-decomposition`, "applying this to `j = h, …, n - 1` in turn"): the average `θ̄_{h+m}` for

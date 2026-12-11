@@ -34,6 +34,7 @@ functions of the stages and of the box.  This file defines the last test of the 
 * `CoreLean.WilsonLoop.Label.boxTestFactorAt`, `.boxMinimiserAt`: `χ_{n,Λ}` and `U^r_0` of the box
   of `X`.
 * `CoreLean.WilsonLoop.Label.boxReferenceData`: the averages of all orders of `U^r_0`.
+* `CoreLean.WilsonLoop.Label.stageGaugeFixingBound`: the bound `z_j^{-(L⁴-1)#𝖯_j}` of `𝗀_j`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxFactor`: `φ_Λ`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.operationProduct`: the product
   `χ^{(0)}_X ∏_{m<N} φ_m F_m · φ_Λ` for a family `F` of functions of the stages, and its instances
@@ -44,7 +45,9 @@ functions of the stages and of the box.  This file defines the last test of the 
 
 * `boxHalfFactor_mem_Icc`, `boxFactor_mem_Icc`, `operationProduct_mem_Icc`,
   `operationAverageProduct_mem_Icc`, `operationTestProduct_mem_Icc`,
-  `operationGaugeProduct_nonneg`: the values.
+  `operationGaugeProduct_nonneg`: the values; `operationProduct_le`, `stageGaugeFixing_le`,
+  `stageWeight_le`, `operationGaugeProduct_le`: the bounds, `𝗀_j ≤ z_j^{-(L⁴-1)#𝖯_j}`.
+* `operationProduct_eq_mul`: a product of the operation splits off the function of one stage.
 * `isBoxHalfRegular_iff_of_aStar_le`: for `a_⋆ ≤ a^v_1`, `U_{h,1/2}` is defined exactly where the
   Core says.
 * `boxHalfFactor_of_not_isBoxHalfRegular`, `boxFactor_of_not_isBoxDefinedAt`,
@@ -77,8 +80,8 @@ functions of the stages and of the box.  This file defines the last test of the 
 ## References
 
 * Core, `def:box-fluctuation`(v), `def:r-operation`(i), `eq:operation-factors`,
-  `def:box-background`, `def:localised-sequence`, `eq:stage-factors`, `lem:r-decomposition`,
-  `eq:a-star`.
+  `eq:preparatory-gauge`, `def:box-background`, `def:localised-sequence`, `eq:stage-factors`,
+  `lem:r-decomposition`, `eq:a-star`.
 -/
 
 open MeasureTheory Finset
@@ -311,6 +314,31 @@ theorem measurable_boxReferenceData {R : SignedPerm (Fin 4)} {s : ℝ}
 
 end Box
 
+/-! ### The bound of the gauge fixing -/
+
+section GaugeFixingBound
+
+variable (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : StageNumbers C G)
+
+/-- **The bound `z_j^{-(L⁴-1)#𝖯_j}` of the gauge fixing of a stage** (Core,
+`eq:preparatory-gauge`): the normalisation of `𝗀_j`, with `z_j = z(g_j, ε_j)`. -/
+def stageGaugeFixingBound (j : ℕ) (hj : j < n) : ℝ :=
+  (gaugeNormalisation G (𝔫.g j) (𝔫.ε j).toReal ^
+    ((C.L ^ 4 - 1) * #(ℓ.stageGaugePoints P X j hj)))⁻¹
+
+variable {ℓ P X 𝔫}
+
+theorem stageGaugeFixingBound_nonneg (j : ℕ) (hj : j < n) :
+    0 ≤ ℓ.stageGaugeFixingBound P X 𝔫 j hj :=
+  inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg G _ _) _)
+
+/-- **`𝗀_j ≤ z_j^{-(L⁴-1)#𝖯_j}`**: the other factors of `𝗀_j` are at most one. -/
+theorem stageGaugeFixing_le (j : ℕ) (hj : j < n) (W : Data G C.toScales) :
+    ℓ.stageGaugeFixing P X 𝔫 j hj W ≤ ℓ.stageGaugeFixingBound P X 𝔫 j hj :=
+  TransportRule.gaugeFixingWeight_le ..
+
+end GaugeFixingBound
+
 namespace IsSmallOld
 
 variable {ℓ} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
@@ -471,18 +499,6 @@ def operationTestProduct (R : SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.toScal
 
 /-! ### Their values -/
 
-/-- **The products of the operation with functions of the stages in `[0, 1]` are in `[0, 1]`.** -/
-theorem operationProduct_mem_Icc
-    {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
-      Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ}
-    (hF : ∀ m hm W A, F m hm W A ∈ Set.Icc (0 : ℝ) 1) (R : SignedPerm (Fin 4)) (s : ℝ)
-    (V : Data G C.toScales) (A : (j : ℕ) → Form1 N (C.cellNum j)) :
-    hX.operationProduct hL 𝔫 F R s V A ∈ Set.Icc (0 : ℝ) 1 :=
-  unitInterval.mul_mem (unitInterval.mul_mem (hX.cascadeFunction_mem_Icc hL 𝔫 0 V)
-    (unitInterval.prod_mem fun _ _ ↦ unitInterval.mul_mem (hX.stageFactor_mem_Icc hL 𝔫 _ _ _)
-      (hF _ _ _ _)))
-    (hX.boxFactor_mem_Icc hL 𝔫 R s _)
-
 /-- **The products of the operation with nonnegative functions of the stages are
 nonnegative.** -/
 theorem operationProduct_nonneg
@@ -494,6 +510,55 @@ theorem operationProduct_nonneg
   mul_nonneg (mul_nonneg (hX.cascadeFunction_mem_Icc hL 𝔫 0 V).1
     (prod_nonneg fun _ _ ↦ mul_nonneg (hX.stageFactor_mem_Icc hL 𝔫 _ _ _).1 (hF _ _ _ _)))
     (hX.boxFactor_mem_Icc hL 𝔫 R s _).1
+
+/-- **The products of the operation are bounded by the products of the bounds of their functions
+of the stages**: the other factors `χ^{(0)}_X`, `φ_m` and `φ_Λ` have values in `[0, 1]`. -/
+theorem operationProduct_le
+    {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
+      Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ} {K : (m : ℕ) → P.oldOrder n + m < n → ℝ}
+    (hF : ∀ m hm W A, F m hm W A ∈ Set.Icc 0 (K m hm)) (R : SignedPerm (Fin 4)) (s : ℝ)
+    (V : Data G C.toScales) (A : (j : ℕ) → Form1 N (C.cellNum j)) :
+    hX.operationProduct hL 𝔫 F R s V A ≤
+      ∏ m : Fin P.depth, K m (hX.isActive.oldOrder_add_lt m.2) := by
+  have hprod : 0 ≤ ∏ m : Fin P.depth,
+      hX.stageFactor hL 𝔫 m (hX.isActive.oldOrder_add_lt m.2)
+          (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) *
+        F m (hX.isActive.oldOrder_add_lt m.2)
+          (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) (A (P.oldOrder n + m)) :=
+    prod_nonneg fun _ _ ↦ mul_nonneg (hX.stageFactor_mem_Icc hL 𝔫 _ _ _).1 (hF _ _ _ _).1
+  refine (mul_le_of_le_one_right (mul_nonneg (hX.cascadeFunction_mem_Icc hL 𝔫 0 V).1 hprod)
+    (hX.boxFactor_mem_Icc hL 𝔫 R s _).2).trans <|
+    (mul_le_of_le_one_left hprod (hX.cascadeFunction_mem_Icc hL 𝔫 0 V).2).trans <|
+    prod_le_prod₀ (fun _ _ ↦ mul_nonneg (hX.stageFactor_mem_Icc hL 𝔫 _ _ _).1 (hF _ _ _ _).1)
+      fun _ _ ↦ (mul_le_of_le_one_left (hF _ _ _ _).1 (hX.stageFactor_mem_Icc hL 𝔫 _ _ _).2).trans
+        (hF _ _ _ _).2
+
+/-- **The products of the operation with functions of the stages in `[0, 1]` are in `[0, 1]`.** -/
+theorem operationProduct_mem_Icc
+    {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
+      Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ}
+    (hF : ∀ m hm W A, F m hm W A ∈ Set.Icc (0 : ℝ) 1) (R : SignedPerm (Fin 4)) (s : ℝ)
+    (V : Data G C.toScales) (A : (j : ℕ) → Form1 N (C.cellNum j)) :
+    hX.operationProduct hL 𝔫 F R s V A ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨hX.operationProduct_nonneg hL 𝔫 (fun m hm W A ↦ (hF m hm W A).1) R s V A,
+    (hX.operationProduct_le hL 𝔫 (K := fun _ _ ↦ 1) hF R s V A).trans_eq prod_const_one⟩
+
+/-- **A product of the operation splits off the function of one stage `k`**: it is the product
+with the function `1` at the stage `k`, times the function of the stage `k`. -/
+theorem operationProduct_eq_mul
+    (F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
+      Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ)
+    (k : Fin P.depth) (R : SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.toScales)
+    (A : (j : ℕ) → Form1 N (C.cellNum j)) :
+    hX.operationProduct hL 𝔫 F R s V A =
+      hX.operationProduct hL 𝔫 (fun m hm ↦ if m = k then fun _ _ ↦ 1 else F m hm) R s V A *
+        F k (hX.isActive.oldOrder_add_lt k.2)
+          (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V k) (A (P.oldOrder n + k)) := by
+  simp only [operationProduct]
+  rw [Fintype.prod_eq_mul_prod_compl k, Fintype.prod_eq_mul_prod_compl k, ite_eq_left rfl]
+  conv_rhs => rw [prod_congr rfl fun m hm ↦ by
+    rw [ite_eq_right (Fin.val_injective.ne (by simpa using hm))]]
+  ring
 
 /-- **`P_X ∈ [0, 1]`** (Core, `lem:r-decomposition`, the first assertion). -/
 theorem operationAverageProduct_mem_Icc (R : SignedPerm (Fin 4)) (s : ℝ)
@@ -513,6 +578,23 @@ theorem operationGaugeProduct_nonneg (R : SignedPerm (Fin 4)) (s : ℝ)
     0 ≤ hX.operationGaugeProduct hL 𝔫 R s V A :=
   hX.operationProduct_nonneg hL 𝔫 (fun _ _ _ _ ↦ mul_nonneg (stageGaugeFixing_nonneg _ _ _)
     (hX.stageTestFactor_mem_Icc hL 𝔫 _ _ _ _).1) R s V A
+
+/-- **`𝗀_j ψ_j ≤ z_j^{-(L⁴-1)#𝖯_j}`**: `0 ≤ 𝗀_j` and `ψ_j ≤ 1`. -/
+theorem stageWeight_le (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
+    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
+    hX.stageWeight hL 𝔫 m hm W A ≤
+      ℓ.stageGaugeFixingBound P.toOperationParams X 𝔫 (P.oldOrder n + m) hm :=
+  (mul_le_of_le_one_right (stageGaugeFixing_nonneg _ hm W)
+    (hX.stageTestFactor_mem_Icc hL 𝔫 m hm W A).2).trans (stageGaugeFixing_le _ hm W)
+
+/-- **`Π^Θ_X ≤ ∏_{m<N} z_{h+m}^{-(L⁴-1)#𝖯_{h+m}}`** (`operationProduct_le`, `stageWeight_le`). -/
+theorem operationGaugeProduct_le (R : SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.toScales)
+    (A : (j : ℕ) → Form1 N (C.cellNum j)) :
+    hX.operationGaugeProduct hL 𝔫 R s V A ≤
+      ∏ m : Fin P.depth, ℓ.stageGaugeFixingBound P.toOperationParams X 𝔫
+        (P.oldOrder n + m) (hX.isActive.oldOrder_add_lt m.2) :=
+  hX.operationProduct_le hL 𝔫 (fun m hm W A ↦ ⟨mul_nonneg (stageGaugeFixing_nonneg _ hm W)
+    (hX.stageTestFactor_mem_Icc hL 𝔫 m hm W A).1, hX.stageWeight_le hL 𝔫 m hm W A⟩) R s V A
 
 /-- **`Π^Θ_X = Π_X ∏_{m<N} 𝗀_{h+m}`**: `Π_X` is `Π^Θ_X` without the gauge fixings. -/
 theorem operationGaugeProduct_eq (R : SignedPerm (Fin 4)) (s : ℝ)

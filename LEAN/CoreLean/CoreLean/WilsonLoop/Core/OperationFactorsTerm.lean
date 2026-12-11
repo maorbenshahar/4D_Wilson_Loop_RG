@@ -1,8 +1,6 @@
 import CoreLean.WilsonLoop.Core.OperationFactors
-import CoreLean.WilsonLoop.Core.StageGaugeGroups
 import CoreLean.WilsonLoop.Core.OuterVariables
 import CoreLean.WilsonLoop.Core.TermConstruction
-import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 
 /-!
@@ -50,14 +48,9 @@ terms `τ_{t,𝒳}` (`CoreTerm.rDecompositionTerm`).
   measurability.
 * `CoreTerm.isPositive_rDecompositionTerm`: `τ_{t,𝒳}` is positive for a positive `τ_t`
   (`lem:r-integrals`, the positivity of the factors).
-* `CoreTerm.sum_integrand_rDecompositionTerm`: the densities of the `τ_{t,𝒳}` sum to the density
-  of `τ_t` times `∏_X (Π^Θ_X + (1 - P_X))`, the product which the proof of `lem:r-decomposition`
-  expands into the sum over `𝒳`.
-* `CoreTerm.sum_prod_operationAverageFactor_mul_prod_one_sub`:
-  `∑_𝒳 ∏_{X ∈ 𝒳} P_X ∏_{X ∉ 𝒳} (1 - P_X) = 1`, the expansion of `∏_X (P_X + (1 - P_X)) = 1`
-  which ends the proof of `lem:r-decomposition`; its terms are those of the partition of unity
-  `Finset.powersetWeight` of the weights `1 - P_X`
-  (`CoreTerm.prod_operationAverageFactor_mul_prod_one_sub`).
+* `CoreTerm.sum_rDecompositionWeight`: the factors of the `τ_{t,𝒳}` sum to
+  `∏_X (Π^Θ_X + (1 - P_X))`, the product which the proof of `lem:r-decomposition` expands into the
+  sum over `𝒳` (`CoreTerm.sum_complexIntegral_rDecompositionTerm`, `Core/RDecomposition.lean`).
 
 ## Implementation notes
 
@@ -518,32 +511,6 @@ theorem operationTestFactor_ne_zero_of_integrand_rDecompositionTerm_ne_zero
 
 /-! ### The expansion over the sets `𝒳` -/
 
-/-- **`∏_{X ∈ 𝒳} P_X ∏_{X ∉ 𝒳} (1 - P_X)` is the term `𝒳` of the partition of unity of the
-weights `1 - P_X`** over the small and old components (`Finset.powersetWeight`), so that the soft
-decompositions of `ForMathlib/MeasureTheory/SoftPartition.lean`
-(`MeasureTheory.sum_integral_powersetWeight_smul`, …) apply to the sum over `𝒳`. -/
-theorem prod_operationAverageFactor_mul_prod_one_sub
-    (h𝒳 : 𝒳 ⊆ t.smallOldComponents P) (x : t.Field) :
-    (∏ X ∈ 𝒳, t.operationAverageFactor P hL 𝔫 X (r X) s x) *
-        ∏ X ∈ t.smallOldComponents P \ 𝒳,
-          (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x) =
-      (t.smallOldComponents P).powersetWeight
-        (fun X ↦ 1 - t.operationAverageFactor P hL 𝔫 X (r X) s x) 𝒳 := by
-  simp only [powersetWeight_eq_prod_mul_prod_sdiff _ h𝒳, sub_sub_cancel]
-
-/-- **`∑_𝒳 ∏_{X ∈ 𝒳} P_X ∏_{X ∉ 𝒳} (1 - P_X) = 1`**, the sum over the sets `𝒳` of small and old
-components of the label (Core, the proof of `lem:r-decomposition`: "since `1 = P_X + (1 - P_X)`
-for each component, the product … expanded into the sum over `𝒳`"); the partition of unity
-`Finset.sum_powersetWeight` of the weights `1 - P_X`. -/
-theorem sum_prod_operationAverageFactor_mul_prod_one_sub (x : t.Field) :
-    ∑ 𝒳 ∈ (t.smallOldComponents P).powerset,
-      (∏ X ∈ 𝒳, t.operationAverageFactor P hL 𝔫 X (r X) s x) *
-        ∏ X ∈ t.smallOldComponents P \ 𝒳,
-          (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x) = 1 :=
-  (sum_congr rfl fun 𝒳 h𝒳 ↦
-    t.prod_operationAverageFactor_mul_prod_one_sub P hL 𝔫 r s 𝒳 (mem_powerset.1 h𝒳) x).trans
-    (sum_powersetWeight _ _)
-
 /-- **The factors of the `τ_{t,𝒳}` sum to `∏_X (Π^Θ_X + (1 - P_X))`**, the product over the small
 and old components (Core, the proof of `lem:r-decomposition`; `Finset.prod_add`). -/
 theorem sum_rDecompositionWeight (x : t.Field) :
@@ -553,18 +520,6 @@ theorem sum_rDecompositionWeight (x : t.Field) :
         (t.operationGaugeFactor P hL 𝔫 X (r X) s x +
           (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x)) :=
   (prod_add _ _ _).symm
-
-/-- **The densities of the `τ_{t,𝒳}` sum to the density of `τ_t` times
-`∏_X (Π^Θ_X + (1 - P_X))`** (Core, the proof of `lem:r-decomposition`, which replaces `Π^Θ_X` by
-`P_X` under the integral and concludes with `sum_prod_operationAverageFactor_mul_prod_one_sub`). -/
-theorem sum_integrand_rDecompositionTerm (x : t.Field) :
-    ∑ 𝒳 ∈ (t.smallOldComponents P).powerset,
-      (t.rDecompositionTerm P hL 𝔫 r s 𝒳).integrand x =
-      t.integrand x * ((∏ X ∈ t.smallOldComponents P,
-        (t.operationGaugeFactor P hL 𝔫 X (r X) s x +
-          (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x)) : ℝ) : ℂ) := by
-  simp only [integrand_rDecompositionTerm, ← mul_sum, ← Complex.ofReal_sum,
-    t.sum_rDecompositionWeight P hL 𝔫 r s x]
 
 end CoreTerm
 

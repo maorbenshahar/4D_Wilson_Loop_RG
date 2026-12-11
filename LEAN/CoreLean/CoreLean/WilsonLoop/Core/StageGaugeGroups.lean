@@ -9,14 +9,15 @@ in a small and old component `X`, the gauge fixings `𝗀_j ψ_j` of the stages 
 `θ̄_j` over the groups `𝒢_j` of `lem:stage-invariance`.  The first assertion of
 `lem:r-decomposition` is that `θ̄_j` and `P_X` are invariant under the groups `𝒢_i`, `h ≤ i < n`.
 This file proves it from `lem:stage-invariance`(iii), with the relation between two groups `𝒢_i`
-and `𝒢_j` which the proof needs, and the bounds which make the factors of the operation integrable.
+and `𝒢_j` which the proof needs.  The bounds which make the factors of the operation integrable
+(`Label.stageGaugeFixingBound`, `Label.IsSmallOld.operationGaugeProduct_le`) are in
+`Core/OperationFactors.lean`.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.stageGaugeConjFactor`, `.stageGaugeConj`: the conjugation of `𝒢_i` by
   `v ∈ 𝒢_j`, `i < j`, `u ↦ u'`, `u'(y) = ṽ(c_y) u(y) ṽ(c_y)⁻¹`, `c_y` the centre of the cell `y` of
   `T^{(i)}`: the conjugation `MulAut.conj` by the values `ṽ(c_y)`.
-* `CoreLean.WilsonLoop.Label.stageGaugeFixingBound`: the bound `z_j^{-(L⁴-1)#𝖯_j}` of `𝗀_j`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationFactor`: the factor `χ' χ_{h,1/2}` of
   `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}`.
 
@@ -36,8 +37,6 @@ and `𝒢_j` which the proof needs, and the bounds which make the factors of the
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`,
   `.isStageInvariant_operationAverageProduct_of_ne` (**`sorry`**): `Π^Θ_Y` and `P_Y` of another
   component `Y` are invariant under the groups of `X`.
-* `CoreLean.WilsonLoop.Label.stageGaugeFixing_le`, `.IsSmallOld.stageWeight_le`,
-  `.IsSmallOld.operationGaugeProduct_le`: `𝗀_j`, `𝗀_j ψ_j` and `Π^Θ_X` are bounded.
 
 ## Implementation notes
 
@@ -215,58 +214,10 @@ theorem integral_stageGaugeConj [CompactSpace G.carrier] {E : Type*} [NormedAddC
       ∫ u, f u ∂(Measure.pi fun _ ↦ haar G) :=
   integral_mul_mul_inv_eq_self _ f _
 
-/-! ### The bound of the gauge fixing -/
-
-section Bound
-
-variable [CompactSpace G.carrier] (ℓ P X) (𝔫 : StageNumbers C G)
-
-/-- **The bound `z_j^{-(L⁴-1)#𝖯_j}` of the gauge fixing of a stage** (Core,
-`eq:preparatory-gauge`): the normalisation of `𝗀_j`, with `z_j = z(g_j, ε_j)`. -/
-def stageGaugeFixingBound (j : ℕ) (hj : j < n) : ℝ :=
-  (gaugeNormalisation G (𝔫.g j) (𝔫.ε j).toReal ^
-    ((C.L ^ 4 - 1) * #(ℓ.stageGaugePoints P X j hj)))⁻¹
-
-variable {ℓ P X 𝔫}
-
-theorem stageGaugeFixingBound_nonneg (j : ℕ) (hj : j < n) :
-    0 ≤ ℓ.stageGaugeFixingBound P X 𝔫 j hj :=
-  inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg G _ _) _)
-
-/-- **`𝗀_j ≤ z_j^{-(L⁴-1)#𝖯_j}`**: the other factors of `𝗀_j` are at most one. -/
-theorem stageGaugeFixing_le (j : ℕ) (hj : j < n) (W : Data G C.toScales) :
-    ℓ.stageGaugeFixing P X 𝔫 j hj W ≤ ℓ.stageGaugeFixingBound P X 𝔫 j hj :=
-  TransportRule.gaugeFixingWeight_le ..
-
-end Bound
-
 namespace IsSmallOld
 
 variable [CompactSpace G.carrier] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-
-/-! ### The bounds of the weights and of `Π^Θ_X` -/
-
-/-- **`𝗀_j ψ_j ≤ z_j^{-(L⁴-1)#𝖯_j}`**: `0 ≤ 𝗀_j` and `ψ_j ≤ 1`. -/
-theorem stageWeight_le (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
-    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
-    hX.stageWeight hL 𝔫 m hm W A ≤
-      ℓ.stageGaugeFixingBound P.toOperationParams X 𝔫 (P.oldOrder n + m) hm :=
-  (mul_le_of_le_one_right (stageGaugeFixing_nonneg _ hm W)
-    (hX.stageTestFactor_mem_Icc hL 𝔫 m hm W A).2).trans (stageGaugeFixing_le _ hm W)
-
-/-- **`Π^Θ_X ≤ ∏_{m<N} z_{h+m}^{-(L⁴-1)#𝖯_{h+m}}`**: `Π^Θ_X = Π_X ∏_m 𝗀_{h+m}` with `Π_X ≤ 1`
-(`operationGaugeProduct_eq`). -/
-theorem operationGaugeProduct_le (R : SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.toScales)
-    (A : (j : ℕ) → Form1 N (C.cellNum j)) :
-    hX.operationGaugeProduct hL 𝔫 R s V A ≤
-      ∏ m : Fin P.depth, ℓ.stageGaugeFixingBound P.toOperationParams X 𝔫
-        (P.oldOrder n + m) (hX.isActive.oldOrder_add_lt m.2) := by
-  rw [operationGaugeProduct_eq]
-  exact (mul_le_of_le_one_left (prod_nonneg fun _ _ ↦ stageGaugeFixing_nonneg _ _ _)
-    (hX.operationTestProduct_mem_Icc hL 𝔫 R s V A).2).trans
-    (prod_le_prod₀ (fun _ _ ↦ stageGaugeFixing_nonneg _ _ _)
-      fun _ _ ↦ stageGaugeFixing_le _ _ _)
 
 /-! ### The invariance of `θ̄_j` -/
 
