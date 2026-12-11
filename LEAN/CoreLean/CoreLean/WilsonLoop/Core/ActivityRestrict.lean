@@ -358,6 +358,26 @@ theorem IsBoundedActivityTermFamilyOn.restrictTerms
   norm_le 𝒟 B hB hZ₀ _ hx :=
     norm_activityRestrict_le (F := fun l _ ↦ f l 𝒟 B) (hC 𝒟 B hB hZ₀) (hf.norm_le 𝒟 B hB) hx
 
+/-- **A family of the case (b) bounded by `e^{θ #(Z₀)}` times the right side of
+`eq:activity-term-general`, restricted to `Z`, is a bounded family of terms of
+`lem:activity-sum`**, with any numbers `K'_𝔠 ≥ 0` which are at least `K_𝔠` at the pairs of the
+activity pairs of `Z` (Core, the case (b) of `lem:activity-sum`(iii) and of
+`lem:marked-activity`): `H̃(Z)` does not read the numbers of the other pairs, where the restricted
+terms vanish. -/
+theorem IsBoundedActivityTermFamilyOn.restrictTerms_activityTermBound
+    {θ κ E₀ εV M Xsup cA : ℝ} {K𝔠 K𝔠' : Finset ι → Finset T → ℝ}
+    (hf : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f
+      (K.activityTermBound θ κ E₀ εV M Xsup K𝔠 cA))
+    (hX : 0 ≤ Xsup) (hcA : 0 ≤ cA) (hE₀ : 0 ≤ E₀) (hεV : 0 ≤ εV)
+    (hK𝔠' : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → 0 ≤ K𝔠' 𝒟 B)
+    (hle : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → IsActivityPair g G Z (K.pairUnion 𝒟 B) →
+      K𝔠 𝒟 B ≤ K𝔠' 𝒟 B) :
+    IsBoundedActivityTermFamily g G K κ₁ 𝓛 (K.restrictTerms g G Z f)
+      (K.activityTermBound θ κ E₀ εV M Xsup K𝔠' cA) :=
+  (hf.mono_bound fun 𝒟 B hB hp ↦ FluctuationGeometry.activityTermBound_mono hX hcA hE₀ hεV
+    (hle 𝒟 B hB hp)).restrictTerms fun 𝒟 B hB _ ↦
+      FluctuationGeometry.activityTermBound_nonneg hX (hK𝔠' 𝒟 B hB) hcA hE₀ hεV
+
 end TermFamilyOn
 
 /-! ### The operators and the terms with a mean in the case (b) -/
@@ -531,10 +551,9 @@ theorem differentiableOn_activity_pairSum_restrictTerms
 /-- **The summation of `lem:activity-sum` in the case (b)**, at any rate data: for a family of
 terms of the case (b) for a polymer `Z`, bounded at the pairs of the activity pairs of `Z` by
 `e^{θ #(Z₀)}` times the right side of `eq:activity-term-general`, the activity `H̃(Z)` of the terms
-restricted to `Z` satisfies the bound of `IsActivitySetting.norm_activity_pairSum_le_of_rate`.
-The numbers `K_𝔠` of the other pairs, which `H̃(Z)` does not read, are replaced by the bound
-`K w^{#P} Π(𝐃)` of the hypothesis, so that the restricted family is bounded with nonnegative
-numbers. -/
+restricted to `Z` satisfies the bound of `IsActivitySetting.norm_activity_pairSum_le_of_rate`:
+the restricted family is bounded with the numbers `K w^{#P} Π(𝐃)` of the hypothesis
+(`IsBoundedActivityTermFamilyOn.restrictTerms_activityTermBound`). -/
 theorem norm_activity_pairSum_restrictTerms_le_of_rate [IsEmpty 𝔊]
     (hA : IsActivitySumSetting g G K κ κ₁) {ρ β ρD : ℝ} (hr : IsActivitySumRate κ ρ β ρD)
     (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
@@ -548,25 +567,12 @@ theorem norm_activity_pairSum_restrictTerms_le_of_rate [IsEmpty 𝔊]
     ‖activity g G (K.pairSum (K.restrictTerms g G Z f l)) Z‖ ≤
       2 ^ 11 * (Xsup * Kc) * (Real.exp (2 ^ 9 * θ) * activitySumConstant β
         ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA (Real.exp (32 * θ) * w)) *
-        Real.exp (-(ρ * G.linSize Z)) := by
-  classical
-  have hW : ∀ 𝒟 B, 0 ≤ K.activityPairWeight M Kc w 𝒟 B := fun _ _ ↦
-    FluctuationGeometry.activityPairWeight_nonneg hA.isGridGeometry.size_nonneg hKc hw
-  -- the numbers of the pairs which are not those of activity pairs of `Z`
-  let K𝔠' : Finset ι → Finset T → ℝ := fun 𝒟 B ↦
-    if IsActivityPair g G Z (K.pairUnion 𝒟 B) then K𝔠 𝒟 B else K.activityPairWeight M Kc w 𝒟 B
-  have hf' : IsBoundedActivityTermFamilyOn g G K κ₁ 𝓛 Z f
-      (K.activityTermBound θ κ E₀ εV M Xsup K𝔠' cA) :=
-    hf.mono_bound fun 𝒟 B _ hp ↦ by simp [FluctuationGeometry.activityTermBound_eq, K𝔠', hp]
-  refine hS.norm_activity_pairSum_le_of_rate hA hr hθ₀ hθ₁ (hf'.restrictTerms fun 𝒟 B hB _ ↦ ?_)
-    hKc (fun 𝒟 B hB ↦ ?_) hw hε hZ hl
-  · by_cases hp : IsActivityPair g G Z (K.pairUnion 𝒟 B)
-    · exact hf'.nonneg hl hB hp
-    · exact FluctuationGeometry.activityTermBound_nonneg (hS.Xsup_nonneg hl)
-        (by simpa [K𝔠', hp] using hW 𝒟 B) hS.cA_pos.le hS.E₀_pos.le hS.εV_pos.le
-  · by_cases hp : IsActivityPair g G Z (K.pairUnion 𝒟 B)
-    · simpa [K𝔠', hp] using hK𝔠 𝒟 B hB
-    · simp [K𝔠', hp]
+        Real.exp (-(ρ * G.linSize Z)) :=
+  hS.norm_activity_pairSum_le_of_rate hA hr hθ₀ hθ₁
+    (hf.restrictTerms_activityTermBound (hS.Xsup_nonneg hl) hS.cA_pos.le hS.E₀_pos.le
+      hS.εV_pos.le (fun _ _ _ ↦ FluctuationGeometry.activityPairWeight_nonneg
+        hA.isGridGeometry.size_nonneg hKc hw) fun 𝒟 B hB _ ↦ hK𝔠 𝒟 B hB)
+    hKc (fun _ _ _ ↦ le_rfl) hw hε hZ hl
 
 /-- **`lem:activity-sum`(iii) in the case (b)**, `eq:activity-sum-mean` (Core): in the setting of
 `lem:activity-term`, without marked factors, in the setting of `lem:activity-sum`, let `θ ∈ [0, 1]`

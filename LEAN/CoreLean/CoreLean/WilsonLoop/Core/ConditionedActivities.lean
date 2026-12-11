@@ -262,6 +262,18 @@ theorem IsActivityPair.subset_refine {Z : Finset G.Idx} {Z₀ : Finset g.Idx}
     (h : IsActivityPair g G Z Z₀) : Z₀ ⊆ CubeGrid.refine g G Z :=
   (CubeGrid.subset_refine_activityCentre Z₀).trans (CubeGrid.refine_mono h.activityCentre_subset)
 
+variable {g G} in
+/-- **The domains and the bonds of a pair `(Z, Z₀(𝐃, P))` lie in `Z`**: the domains of `𝐃` and
+the bonds of `P` lie in the union of the cubes of `g` (`π_n`) in `Z`. -/
+theorem IsActivityPair.subset_domains_and_bondsIn {T ι 𝔊 : Type*} [Fintype T] [Fintype ι]
+    [Fintype 𝔊] {K : FluctuationGeometry T ι 𝔊 g.Idx} {Z : Finset G.Idx} {𝒟 : Finset ι}
+    {B : Finset T} (h : IsActivityPair g G Z (K.pairUnion 𝒟 B)) :
+    𝒟 ⊆ ({y | K.domainCubes y ⊆ CubeGrid.refine g G Z} : Finset ι) ∧
+      B ⊆ K.bondsIn (CubeGrid.refine g G Z) :=
+  ⟨fun _ hy ↦ Finset.mem_filter.2
+    ⟨Finset.mem_univ _, K.domainCubes_subset_of_pairUnion_subset h.subset_refine hy⟩,
+    K.subset_bondsIn_of_pairUnion_subset h.subset_refine⟩
+
 /-- **The unions `Z₀` of the pairs `(Z, Z₀)`** of `def:fluctuation-activities`(v): the nonempty
 unions `Z₀` of cubes of `g` with `Z'₀ ⊆ Z` such that every connected component of `Z` contains one
 of `Z'₀` (`IsActivityPair`), over which `𝖧(Z)` sums. -/

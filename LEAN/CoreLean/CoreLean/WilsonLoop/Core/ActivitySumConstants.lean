@@ -45,7 +45,7 @@ proofs of `lem:activity-sum` and of `lem:marked-activity`, "The sum"): `L⁴ c_d
 It bounds, per cube of `π_{n+1}`, the sum of the weights `c e^{-ρ d_n(Y)}` of the domains
 (`domainWeight`), `c_dom` bounding the sum of `e^{-ρ d_n(Y)}` over the domains through a cube of
 `π_n` (`eq:domain-sum`), and of the weights `w_P` of the bonds, at most `8M⁴` per cube of `π_n`
-(`FluctuationGeometry.IsDomainSummable.sum_domainWeight_add_sum_bondsIn_le`).  The constants
+(`FluctuationGeometry.IsDomainSummable.domainBondWeight_le`).  The constants
 `ε_H(w)` of `lem:activity-sum` and `ε^θ_M` of `lem:marked-activity` are its cases
 (`activitySumConstant_eq_domainBondConstant`, `markedActivityConstant_eq_domainBondConstant`). -/
 def domainBondConstant (L M cdom c wP : ℝ) : ℝ :=
