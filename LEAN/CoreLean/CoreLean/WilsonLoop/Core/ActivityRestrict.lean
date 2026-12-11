@@ -26,7 +26,9 @@ activity (`activity_activityRestrict`, `ActivityConditions.activity_pairSum_rest
 
 * `activityRestrict`: a family `f(Z₀; ·)` read on the parameters of a polymer `Z`;
   `activityRestrictLinearMap`, the restriction as a linear map (`activityRestrict_add`,
-  `activityRestrict_smul`, …, from `activityRestrict_comp` and `activityRestrict_comp₂`).
+  `activityRestrict_smul`, …, from `activityRestrict_comp_of_zero` and
+  `activityRestrict_comp_of_zero₂`); `activityRestrict_eq_indicator`, the restriction as an
+  indicator function (`Set.indicator`).
 * `FluctuationGeometry.restrictTerms`: the same for the terms `f̃_{𝐃,P}` of the pairs.
 * `IsActivityTermFamilyOn`, `IsBoundedActivityTermFamilyOn`: **the families of terms of the case
   (b)**: for the pairs `(𝐃, P)` whose union is that of an activity pair of `Z`, holomorphic in
@@ -122,9 +124,23 @@ theorem activityRestrict_of_not_isActivityPair (h : ¬IsActivityPair g G Z Z₀)
     activityRestrict g G Z f Z₀ = 0 :=
   funext fun _ ↦ ite_eq_right h
 
+/-- **The restriction is an indicator function**: that of the unions `Z₀` of the activity pairs
+of `Z`, of `Z₀ ↦ f(Z₀; (Z \ Z'₀).piecewise · 0)`; the lemmas below are those of
+`Set.indicator` (`Set.indicator_comp_of_zero`, `Set.indicator_add`, …), with weaker hypotheses on
+the values. -/
+theorem activityRestrict_eq_indicator (f : Finset g.Idx → (G.Idx → ℂ) → E') :
+    activityRestrict g G Z f = {Z₀ | IsActivityPair g G Z Z₀}.indicator
+      fun Z₀ s ↦ f Z₀ ((Z \ CubeGrid.activityCentre g G Z₀).piecewise s 0) := by
+  funext Z₀
+  by_cases h : IsActivityPair g G Z Z₀
+  · rw [Set.indicator_of_mem (s := {Z₀ | IsActivityPair g G Z Z₀}) h]
+    exact funext (activityRestrict_of_isActivityPair h)
+  · rw [Set.indicator_of_notMem (s := {Z₀ | IsActivityPair g G Z Z₀}) h,
+      activityRestrict_of_not_isActivityPair h]
+
 /-- **The restriction commutes with a map `φ` with `φ 0 = 0`**, applied to the values. -/
-theorem activityRestrict_comp {E₁ E₂ : Type*} [Zero E₁] [Zero E₂] (φ : E₁ → E₂) (hφ : φ 0 = 0)
-    (f : Finset g.Idx → (G.Idx → ℂ) → E₁) :
+theorem activityRestrict_comp_of_zero {E₁ E₂ : Type*} [Zero E₁] [Zero E₂] (φ : E₁ → E₂)
+    (hφ : φ 0 = 0) (f : Finset g.Idx → (G.Idx → ℂ) → E₁) :
     activityRestrict g G Z (fun Z₀ s ↦ φ (f Z₀ s)) =
       fun Z₀ s ↦ φ (activityRestrict g G Z f Z₀ s) := by
   funext Z₀ s
@@ -133,7 +149,7 @@ theorem activityRestrict_comp {E₁ E₂ : Type*} [Zero E₁] [Zero E₂] (φ : 
   · simp only [activityRestrict_of_not_isActivityPair h, Pi.zero_apply, hφ]
 
 /-- **The restriction commutes with a map `φ` of two values with `φ 0 0 = 0`.** -/
-theorem activityRestrict_comp₂ {E₁ E₂ E₃ : Type*} [Zero E₁] [Zero E₂] [Zero E₃]
+theorem activityRestrict_comp_of_zero₂ {E₁ E₂ E₃ : Type*} [Zero E₁] [Zero E₂] [Zero E₃]
     (φ : E₁ → E₂ → E₃) (hφ : φ 0 0 = 0) (f : Finset g.Idx → (G.Idx → ℂ) → E₁)
     (f' : Finset g.Idx → (G.Idx → ℂ) → E₂) :
     activityRestrict g G Z (fun Z₀ s ↦ φ (f Z₀ s) (f' Z₀ s)) =
@@ -147,7 +163,7 @@ theorem activityRestrict_comp₂ {E₁ E₂ E₃ : Type*} [Zero E₁] [Zero E₂
 theorem activityRestrict_smul {R : Type*} [SMulZeroClass R E'] (c : R)
     (f : Finset g.Idx → (G.Idx → ℂ) → E') :
     activityRestrict g G Z (c • f) = c • activityRestrict g G Z f :=
-  activityRestrict_comp (c • ·) (smul_zero c) f
+  activityRestrict_comp_of_zero (c • ·) (smul_zero c) f
 
 end Restrict
 
@@ -160,19 +176,19 @@ variable {n : ℕ} [NeZero n] {g G : CubeGrid n} {Z : Finset G.Idx} {E₁ : Type
 @[simp]
 theorem activityRestrict_zero [Zero E₁] :
     activityRestrict g G Z (0 : Finset g.Idx → (G.Idx → ℂ) → E₁) = 0 :=
-  activityRestrict_comp (fun _ : E₁ ↦ (0 : E₁)) rfl 0
+  activityRestrict_comp_of_zero (fun _ : E₁ ↦ (0 : E₁)) rfl 0
 
 theorem activityRestrict_add [AddZeroClass E₁] (f f' : Finset g.Idx → (G.Idx → ℂ) → E₁) :
     activityRestrict g G Z (f + f') = activityRestrict g G Z f + activityRestrict g G Z f' :=
-  activityRestrict_comp₂ (· + ·) (add_zero 0) f f'
+  activityRestrict_comp_of_zero₂ (· + ·) (add_zero 0) f f'
 
 theorem activityRestrict_neg [NegZeroClass E₁] (f : Finset g.Idx → (G.Idx → ℂ) → E₁) :
     activityRestrict g G Z (-f) = -activityRestrict g G Z f :=
-  activityRestrict_comp (-·) neg_zero f
+  activityRestrict_comp_of_zero (-·) neg_zero f
 
 theorem activityRestrict_sub [SubNegZeroMonoid E₁] (f f' : Finset g.Idx → (G.Idx → ℂ) → E₁) :
     activityRestrict g G Z (f - f') = activityRestrict g G Z f - activityRestrict g G Z f' :=
-  activityRestrict_comp₂ (· - ·) (sub_zero 0) f f'
+  activityRestrict_comp_of_zero₂ (· - ·) (sub_zero 0) f f'
 
 variable (g G) in
 /-- **The restriction to `Z` as a linear map** of the families `f(Z₀; ·)`. -/
