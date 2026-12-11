@@ -55,7 +55,10 @@ activity (`activity_activityRestrict`, `ActivityConditions.activity_pairSum_rest
 * `IsActivityTermConstants.differentiableOn_activityRestrict_paramTerm`: **`lem:activity-term`(b),
   summed over the pairs** (the proof of `lem:activity-sum`, "The terms"): `f(Z₀; ·)` restricted to
   `Z` is holomorphic on the polydisc of all the parameters outside the centre.  It extends
-  `lem:fluctuation-identity`(i), which the Core states at the background only.
+  `lem:fluctuation-identity`(i), which the Core states at the background only;
+  `analyticOnNhd_activityRestrict_paramTerm` is its form at a fixed `λ`.
+* `IsActivityTermConstants.activity_activityRestrict_paramTerm_eq_activity`: at the background the
+  restriction does not change the activity `𝖧(Z)`.
 * `IsActivitySetting.norm_activity_pairSum_restrictTerms_le`: **`lem:activity-sum`(iii) in the case
   (b)**, and `_sharp`, (iv) for it;
   `IsActivityTermConstants.norm_activity_activityRestrict_paramTermOfFactors_le`: **(ii) in the
@@ -116,6 +119,15 @@ theorem activityRestrict_of_isActivityPair (h : IsActivityPair g G Z Z₀) (s : 
 theorem activityRestrict_of_not_isActivityPair (h : ¬IsActivityPair g G Z Z₀) :
     activityRestrict g G Z f Z₀ = 0 :=
   funext fun _ ↦ ite_eq_right h
+
+/-- **The restriction commutes with scalar multiplication.** -/
+theorem activityRestrict_smul {R : Type*} [SMulZeroClass R E'] (c : R)
+    (f : Finset g.Idx → (G.Idx → ℂ) → E') :
+    activityRestrict g G Z (c • f) = c • activityRestrict g G Z f := by
+  funext Z₀ s
+  by_cases h : IsActivityPair g G Z Z₀
+  · simp only [activityRestrict_of_isActivityPair h, Pi.smul_apply]
+  · simp only [activityRestrict_of_not_isActivityPair h, Pi.smul_apply, Pi.zero_apply, smul_zero]
 
 end Restrict
 
@@ -685,6 +697,32 @@ theorem differentiableOn_activityRestrict_paramTerm (Z₀ : Finset g.Idx) :
     hc.differentiableOn_paramTerm_of_disjoint hS h.nonempty sdiff_disjoint (hO _ h)
 
 variable [CompleteSpace E'] {l : P}
+
+/-- **`f(Z₀; ·)` restricted to `Z` is analytic on every box of parameters at `0`** in the case
+(b), at every `λ ∈ 𝓛` (Core, `lem:activity-term`(b), and `lem:fluctuation-identity`(i), first part,
+which the Core states at the background only): the counterpart of `analyticOnNhd_paramTerm` for
+the operators of the activity pairs of `Z`, from `differentiableOn_activityRestrict_paramTerm`. -/
+theorem analyticOnNhd_activityRestrict_paramTerm (hl : l ∈ 𝓛) (Z₀ : Finset g.Idx)
+    (σ : Finset G.Idx) :
+    AnalyticOnNhd ℂ (activityRestrict g G Z (D.paramTerm K m c O l 0) Z₀)
+      (ParamExp.unitBox σ 0) :=
+  (CubeGrid.analyticOnNhd_of_differentiableOn_activityDomain
+    (F := fun l ↦ activityRestrict g G Z (D.paramTerm K m c O l 0) Z₀)
+    (hc.differentiableOn_activityRestrict_paramTerm hS hO Z₀) hl).mono
+    (hS.unitBox_subset_activityPolydisc_compl Z₀ σ)
+
+omit hO in
+/-- **At the background the restriction to `Z` does not change the activity** (Core,
+`lem:activity-sum`, the two cases): the operators of the background are operators of the case (b)
+for every polymer `Z` (`IsBackgroundActivityOperators.isActivityOperatorsOn`), and `f(Z₀; ·)` is
+analytic on the boxes of the coefficients (`analyticOnNhd_paramTerm`), so that
+`activity_activityRestrict` applies. -/
+theorem activity_activityRestrict_paramTerm_eq_activity
+    (hO : IsBackgroundActivityOperators c K O κ₁ 𝓛 γf (cA / M ^ 4) CB) (hl : l ∈ 𝓛) :
+    activity g G (activityRestrict g G Z (D.paramTerm K m c O l 0)) Z =
+      activity g G (D.paramTerm K m c O l 0) Z :=
+  activity_activityRestrict fun _ h ↦
+    hc.analyticOnNhd_paramTerm hS h.nonempty (hO _ h.nonempty) hl _
 
 omit hc hS hO [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, FiniteDimensional ℂ (E G)]
   [∀ G, MeasurableSpace (E G)] [∀ G, BorelSpace (E G)] [CompleteSpace E'] in

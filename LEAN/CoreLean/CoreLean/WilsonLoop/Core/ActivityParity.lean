@@ -25,7 +25,8 @@ coefficients of these functions and sums of them, follow.
 ## Main statements
 
 * `ParamExp.coeff_const_smul`, `activity_const_smul`, `activity_add`: the coefficients and the
-  activity are linear in the family `f(Z₀; ·)` (the scalar multiples without holomorphy).
+  activity are linear in the family `f(Z₀; ·)` (the scalar multiples without holomorphy);
+  `activity_add_of_eqOn`, for families with `f = f₁ + f₂` on the boxes of the coefficients only.
 * `ConditioningOperators.condTerm_neg_comp_neg`,
   `ConditioningOperators.condIntegral_neg_comp_neg`, `paramIntegral_neg_comp_neg`: the conditioned
   term and `f(Z₀; s)` are unchanged when the integrand and the mean are reflected.
@@ -34,7 +35,8 @@ coefficients of these functions and sums of them, follow.
 * `FluctuationData.IsParityCompatible.paramTerm_eq_smul`,
   `FluctuationData.IsParityCompatible.activity_paramTerm_eq_smul`,
   `FluctuationData.IsParityCompatible.activity_restrictParamTerm_eq_smul`,
-  `FluctuationData.activity_restrictParamTerm_comp_eq_smul`:
+  `FluctuationData.activity_restrictParamTerm_comp_eq_smul`,
+  `FluctuationData.IsParityCompatible.activity_activityRestrict_paramTerm_eq_smul` (the case (b)):
   **`lem:activity-parameters`(i)**, `f(Z₀; s; λ') = Π_G ε_G f(Z₀; s; λ)` and
   `𝖧_{𝔊'}(Z; λ') = Π_{G ∈ 𝔊'} ε_G 𝖧_{𝔊'}(Z; λ)`; the last in the Core's form, for a map `ι` of
   the parameters, at every `λ ∈ 𝓛`, without a mean.
@@ -138,6 +140,23 @@ theorem activity_add {f f' : Finset g.Idx → (G.Idx → ℂ) → E'} {Z : Finse
   refine sum_congr rfl fun Z₀ hZ₀ ↦ ?_
   have h := mem_activityPairs.1 hZ₀
   exact ParamExp.coeff_add (hf Z₀ h) (hf' Z₀ h)
+
+/-- **The activity is additive** in families `f(Z₀; ·)` analytic near the unit boxes of the pairs
+`(Z, Z₀)` (at the parameters `0` on the centres) where `f = f₁ + f₂` on these boxes. -/
+theorem activity_add_of_eqOn {f f₁ f₂ : Finset g.Idx → (G.Idx → ℂ) → E'} {Z : Finset G.Idx}
+    (hf : ∀ Z₀, IsActivityPair g G Z Z₀ →
+      AnalyticOnNhd ℂ (f Z₀) (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0))
+    (hf₁ : ∀ Z₀, IsActivityPair g G Z Z₀ →
+      AnalyticOnNhd ℂ (f₁ Z₀) (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0))
+    (hf₂ : ∀ Z₀, IsActivityPair g G Z Z₀ →
+      AnalyticOnNhd ℂ (f₂ Z₀) (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0))
+    (h : ∀ Z₀, IsActivityPair g G Z Z₀ →
+      Set.EqOn (f Z₀) (f₁ Z₀ + f₂ Z₀) (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0)) :
+    activity g G f Z = activity g G f₁ Z + activity g G f₂ Z := by
+  rw [← activity_add hf₁ hf₂]
+  refine activity_congr fun Z₀ hZ₀ ↦ ?_
+  rw [activityTerm_def, activityTerm_def]
+  exact ParamExp.coeff_congr_of_eqOn (hf Z₀ hZ₀) ((hf₁ Z₀ hZ₀).add (hf₂ Z₀ hZ₀)) (h Z₀ hZ₀)
 
 end Activity
 
@@ -365,6 +384,16 @@ theorem IsParityCompatible.activity_paramTerm_eq_smul [Fintype 𝔊]
     activity g G (D.paramTerm K m c O l' (-a)) Z =
       (∏ i, ε i) • activity g G (D.paramTerm K m c O l a) Z := by
   rw [h.paramTerm_eq_smul K m c hO, activity_const_smul]
+
+/-- **`lem:activity-parameters`(i) in the case (b)**: `𝖧(Z; λ') = Π_G ε_G 𝖧(Z; λ)` for the
+activity formed at a quadruple of the case (b) for `Z` (of `f(Z₀; ·)` restricted to `Z`,
+`activityRestrict`), for operators with `O(λ') = O(λ)`, with the mean reflected. -/
+theorem IsParityCompatible.activity_activityRestrict_paramTerm_eq_smul [Fintype 𝔊]
+    (m : ContinuousMultilinearMap ℂ E E') (h : D.IsParityCompatible l l' ε) (hO : O l' = O l)
+    (a : (T → F) × (T → F)) (Z : Finset G.Idx) :
+    activity g G (activityRestrict g G Z (D.paramTerm K m c O l' (-a))) Z =
+      (∏ i, ε i) • activity g G (activityRestrict g G Z (D.paramTerm K m c O l a)) Z := by
+  rw [h.paramTerm_eq_smul K m c hO, activityRestrict_smul, activity_const_smul]
 
 /-- **`lem:activity-parameters`(i)**, for every sub-family `𝔊'` of the marks:
 `𝖧_{𝔊'}(Z; λ') = Π_{G ∈ 𝔊'} ε_G 𝖧_{𝔊'}(Z; λ)` for any product `f` of the marked factors of `𝔊'`
