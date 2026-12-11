@@ -213,7 +213,7 @@ follows from the factor `𝔠_{∅,∅}`. -/
 theorem norm_activity_paramTermOfFactors_le_of_rate [IsEmpty 𝔊]
     (hA : IsActivitySumSetting g G K κ κ₁) {ρ β ρD : ℝ} (hr : IsActivitySumRate κ ρ β ρD)
     {Kc w : ℝ}
-    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.pairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.activityPairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w ≤ 1)
     {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) (hl : l ∈ 𝓛) :
     ‖activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z‖ ≤
@@ -222,11 +222,11 @@ theorem norm_activity_paramTermOfFactors_le_of_rate [IsEmpty 𝔊]
   have hKc : 0 ≤ Kc := by
     have h₁ := (norm_nonneg _).trans ((h𝔠 ∅ ∅ (empty_subset _)).norm_le 0)
     have h₂ := hK𝔠 ∅ ∅ (empty_subset _)
-    rw [FluctuationGeometry.pairWeight_empty] at h₂
+    rw [FluctuationGeometry.activityPairWeight_empty] at h₂
     exact h₂.trans' ((mul_nonneg_iff_of_pos_right (Real.exp_pos _)).1 h₁)
   have h := hS.norm_activity_pairSum_le_of_rate hA hr le_rfl zero_le_one
-    ((hc.isBoundedActivityTermFamily_factorParamTerm hS hO h𝔠).mono fun 𝒟 B _ _ ↦ by
-      rw [zero_mul, Real.exp_zero, one_mul])
+    ((hc.isBoundedActivityTermFamily_factorParamTerm hS hO h𝔠).mono fun 𝒟 B _ _ ↦
+      le_of_eq (by rw [zero_mul, Real.exp_zero, one_mul]))
     hKc hK𝔠 hw (by simpa using hε) hZ hl
   simp only [mul_zero, Real.exp_zero, one_mul] at h
   exact h
@@ -241,7 +241,7 @@ every polymer `Z` of `π_{n+1}`, `|𝖧_𝔠(Z)| ≤ 2¹¹ X_sup K ε_H(w) e^{-1
 The values lie in a complete space `E'` (`[CompleteSpace E']`). -/
 theorem norm_activity_paramTermOfFactors_le [IsEmpty 𝔊] (hA : IsActivitySumSetting g G K κ κ₁)
     {Kc w : ℝ}
-    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.pairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.activityPairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w ≤ 1)
     {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) (hl : l ∈ 𝓛) :
     ‖activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z‖ ≤
@@ -255,7 +255,7 @@ theorem norm_activity_paramTermOfFactors_le [IsEmpty 𝔊] (hA : IsActivitySumSe
 and in the bound, and the rate `5/4 κ`. -/
 theorem norm_activity_paramTermOfFactors_le_sharp [IsEmpty 𝔊]
     (hA : IsActivitySumSetting g G K κ κ₁) {Kc w : ℝ}
-    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.pairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.activityPairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w ≤ 1)
     {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) (hl : l ∈ 𝓛) :
     ‖activity g G (D.paramTermOfFactors K m c O l 0 𝔠) Z‖ ≤
@@ -318,7 +318,7 @@ theorem norm_activity_paramTerm_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSet
         (cutoffWeight cA M t) * Real.exp (-(ρ * G.linSize Z)) := by
   have h := hc.norm_activity_paramTermOfFactors_le_of_rate hS hO
     (fun 𝒟 B _ ↦ hS.isActivityFactor_cutoffFactor 𝒟 B) hA hr
-    (fun 𝒟 B _ ↦ FluctuationGeometry.pow_card_le_pairWeight hA.isGridGeometry.size_nonneg
+    (fun 𝒟 B _ ↦ FluctuationGeometry.pow_card_le_activityPairWeight hA.isGridGeometry.size_nonneg
       cutoffWeight_pos.le)
     cutoffWeight_pos.le hε hZ hl
   rwa [mul_one, ← hc.activity_paramTerm_eq hS hO hl] at h

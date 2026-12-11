@@ -29,8 +29,8 @@ at the rate `11/10 κ`, and its part (iv) for (iii), at the rate `5/4 κ`, here,
 * `IsActivitySumSetting`: the setting of `lem:activity-sum`: a cube geometry on a grid nested in
   a grid of ratio `L ≥ 49`, `κ ≥ 10κ₂`, `κ₁ = 4κ`; `CubeSystem.isActivitySumSetting_stepGeometry`:
   the geometry of a step is one.
-* `FluctuationGeometry.pairWeight`: the bound `K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))` of the
-  numbers `K_𝔠` of (ii) and (iii).
+* `FluctuationGeometry.activityPairWeight`: the bound `K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))`
+  of the numbers `K_𝔠` of (ii) and (iii).
 * `IsActivityTermFamily`, `IsBoundedActivityTermFamily`: **the families `f̃_{𝐃,P}` of (iii)**:
   holomorphic in `(s, λ)` on the domains of `lem:activity-term`, and bounded there.
 
@@ -180,26 +180,26 @@ variable {T ι 𝔊 Q : Type*} (K : FluctuationGeometry T ι 𝔊 Q)
 
 /-- **The bound `K w^{#P} Π(𝐃)` of the numbers `K_𝔠`** (Core, `lem:activity-sum`(ii)): for a pair
 `(𝐃, P)`, `K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))`, the product being the Core's `Π(𝐃)`. -/
-def pairWeight (M Kc w : ℝ) (𝒟 : Finset ι) (B : Finset T) : ℝ :=
+def activityPairWeight (M Kc w : ℝ) (𝒟 : Finset ι) (B : Finset T) : ℝ :=
   Kc * w ^ #B * ∏ y ∈ 𝒟, (1 + 2 ^ 12 * M ^ 4 * (1 + K.size y))
 
 variable {K} {M Kc w : ℝ} {𝒟 : Finset ι} {B : Finset T}
 
 /-- The bound of the pair `(∅, ∅)` is `K`. -/
 @[simp]
-theorem pairWeight_empty : K.pairWeight M Kc w ∅ ∅ = Kc := by
-  simp [pairWeight]
+theorem activityPairWeight_empty : K.activityPairWeight M Kc w ∅ ∅ = Kc := by
+  simp [activityPairWeight]
 
 /-- The bound is nonnegative for `K, w ≥ 0` and domains of nonnegative sizes. -/
-theorem pairWeight_nonneg (hs : ∀ y, 0 ≤ K.size y) (hKc : 0 ≤ Kc) (hw : 0 ≤ w) :
-    0 ≤ K.pairWeight M Kc w 𝒟 B :=
+theorem activityPairWeight_nonneg (hs : ∀ y, 0 ≤ K.size y) (hKc : 0 ≤ Kc) (hw : 0 ≤ w) :
+    0 ≤ K.activityPairWeight M Kc w 𝒟 B :=
   mul_nonneg (by positivity) (prod_nonneg fun y _ ↦ by have := hs y; positivity)
 
 /-- **`w^{#P} ≤ w^{#P} Π(𝐃)`**: numbers `K_𝔠 = w^{#P}` satisfy the hypothesis of
 `lem:activity-sum`(ii) with `K = 1` (Core, the proofs of (i) and of `prop:mean-integral`(i)). -/
-theorem pow_card_le_pairWeight (hs : ∀ y, 0 ≤ K.size y) (hw : 0 ≤ w) :
-    w ^ #B ≤ K.pairWeight M 1 w 𝒟 B := by
-  rw [pairWeight, one_mul]
+theorem pow_card_le_activityPairWeight (hs : ∀ y, 0 ≤ K.size y) (hw : 0 ≤ w) :
+    w ^ #B ≤ K.activityPairWeight M 1 w 𝒟 B := by
+  rw [activityPairWeight, one_mul]
   exact le_mul_of_one_le_right (pow_nonneg hw _)
     (one_le_prod₀ fun y _ ↦ le_add_of_nonneg_right (by have := hs y; positivity))
 
@@ -225,7 +225,7 @@ with `K_𝔠 = K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))`, times the f
 `ρ_D` of `w(Y)` and the exponent `β` of `w_P`.  It combines `eq:activity-sum-geometry`,
 `lem:cube-count` and `eq:activity-sum-counts`. -/
 theorem activityBound_mul_exp_le :
-    activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K.pairWeight M Kc w 𝒟 B) cA *
+    activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K.activityPairWeight M Kc w 𝒟 B) cA *
         Real.exp (-(κ₁ * #(Z \ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B)))) ≤
       Xsup * Kc * Real.exp (-((ρ + 2) * G.linSize Z)) *
         ((∏ y ∈ 𝒟, activityDomainWeight M κ E₀ εV cA ρD (K.size y)) *
@@ -236,7 +236,7 @@ theorem activityBound_mul_exp_le :
   set τ := ρ + 2 with hτ
   have hK := hA.isGridGeometry
   rw [activityBound_eq_mul_prod K 𝒟 _ hE₀.ne' hεV.ne' hM.ne' hcA.ne', hA.κ₁_eq,
-    FluctuationGeometry.pairWeight]
+    FluctuationGeometry.activityPairWeight]
   simp only [activityDomainWeight, activityBondWeight]
   have he₁0 := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV.le hcA.le
   set c : ℝ := 2 ^ 12 * M ^ 4 with hc
@@ -293,7 +293,7 @@ times `e^{θ #(Z₀)}` is at most `X_sup K e^{-τ d} Π_{Y ∈ 𝐃} e^{2⁹θ} 
 with the rate `ρ_D - 2⁹θ` of `w_θ(Y)`. -/
 theorem exp_mul_activityBound_mul_exp_le {θ : ℝ} (hθ : 0 ≤ θ) :
     Real.exp (θ * #(K.pairUnion 𝒟 B)) * activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup
-        (K.pairWeight M Kc w 𝒟 B) cA *
+        (K.activityPairWeight M Kc w 𝒟 B) cA *
         Real.exp (-(κ₁ * #(Z \ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B)))) ≤
       Xsup * Kc * Real.exp (-((ρ + 2) * G.linSize Z)) *
         ((∏ y ∈ 𝒟, Real.exp (2 ^ 9 * θ) *
@@ -302,10 +302,10 @@ theorem exp_mul_activityBound_mul_exp_le {θ : ℝ} (hθ : 0 ≤ θ) :
   have hwD := fun y ↦ activityDomainWeight_nonneg (M := M) (κ := κ) (E₀ := E₀) hεV.le hcA.le
     ρD (K.size y)
   have hwP := activityBondWeight_nonneg (β := β) (κ := κ) hw
-  have hK𝔠 := FluctuationGeometry.pairWeight_nonneg (M := M) (𝒟 := 𝒟) (B := B)
+  have hK𝔠 := FluctuationGeometry.activityPairWeight_nonneg (M := M) (𝒟 := 𝒟) (B := B)
     hA.isGridGeometry.size_nonneg hKc hw
   calc _ = Real.exp (θ * #(K.pairUnion 𝒟 B)) * (activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M
-          Xsup (K.pairWeight M Kc w 𝒟 B) cA *
+          Xsup (K.activityPairWeight M Kc w 𝒟 B) cA *
           Real.exp (-(κ₁ * #(Z \ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B))))) :=
         mul_assoc _ _ _
     _ ≤ ((∏ y ∈ 𝒟, Real.exp (2 ^ 9 * θ * (1 + K.size y))) * ∏ _b ∈ B, Real.exp (2 * θ)) *
@@ -602,9 +602,9 @@ theorem differentiableOn_activity_pairSum (hf : IsActivityTermFamily g G K κ₁
 `θ ∈ [0, 1]` and let `f̃_{𝐃,P}` be functions holomorphic in `(s, λ)` on the domains of
 `lem:activity-term` and bounded there by `e^{θ #(Z₀)}` times the right side of
 `eq:activity-term-general` (`IsBoundedActivityTermFamily`) with numbers
-`K_𝔠 ≤ K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))` (`FluctuationGeometry.pairWeight`), `K ≥ 0`,
-`w ≥ 0`.  If `2⁹ e^{2⁹θ} ε_H(e^{32θ}w) ≤ 1`, with `ε_H` at the bond exponent `β`, the function
-`H̃(Z)` formed from them as `𝖧(Z)` is formed from `f(Z₀; ·)` satisfies
+`K_𝔠 ≤ K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))` (`FluctuationGeometry.activityPairWeight`),
+`K ≥ 0`, `w ≥ 0`.  If `2⁹ e^{2⁹θ} ε_H(e^{32θ}w) ≤ 1`, with `ε_H` at the bond exponent `β`, the
+function `H̃(Z)` formed from them as `𝖧(Z)` is formed from `f(Z₀; ·)` satisfies
 `|H̃(Z)| ≤ 2¹¹ X_sup K e^{2⁹θ} ε_H(e^{32θ}w) e^{-ρ d_{n+1}(Z)}` for every polymer `Z` of
 `π_{n+1}`; the Core's `‖𝒳‖_sup = X_sup = 1`.  Its cases are `lem:activity-sum`(i)–(iv).  The
 proof is the Core's: "The terms" (`ActivityConditions.norm_activity_pairSum_le_sum`), each term
@@ -615,7 +615,7 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
     (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f fun 𝒟 B ↦ Real.exp (θ * #(K.pairUnion 𝒟 B)) *
       activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA)
     {Kc w : ℝ} (hKc : 0 ≤ Kc)
-    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.pairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.activityPairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * (Real.exp (2 ^ 9 * θ) * activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ
       E₀ εV cA (Real.exp (32 * θ) * w)) ≤ 1)
     {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) {l : P} (hl : l ∈ 𝓛) :
@@ -663,14 +663,9 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
   -- the sum over the pairs
   have h₃ : ∑ p ∈ S, (∏ y ∈ p.1, wY y) * ∏ b ∈ p.2, wP b ≤ W * Real.exp W := by
     refine sum_prod_mul_prod_le_mul_exp hwY hwP (fun p hp ↦ ?_) fun h ↦ ?_
-    · have hZ₀ : K.pairUnion p.1 p.2 ⊆ CubeGrid.refine g G Z :=
-        (CubeGrid.subset_refine_activityCentre _).trans
-          (CubeGrid.refine_mono (hS' p hp).2.activityCentre_subset)
-      exact ⟨fun y hy ↦ mem_filter.2 ⟨mem_univ _,
-          ((K.domainCubes_subset_baseUnion hy).trans (K.baseUnion_subset_pairUnion _ _)).trans
-            hZ₀⟩,
-        fun b hb ↦ FluctuationGeometry.mem_bondsIn.2
-          ((K.endCubes_subset_pairUnion hb).trans hZ₀)⟩
+    · have hZ₀ := (hS' p hp).2.subset_refine
+      exact ⟨fun y hy ↦ mem_filter.2 ⟨mem_univ _, K.domainCubes_subset_of_pairUnion_subset hZ₀ hy⟩,
+        K.subset_bondsIn_of_pairUnion_subset hZ₀⟩
     · obtain ⟨q, hq⟩ := (hS' _ h).2.nonempty
       simp at hq
   have hW : W ≤ Real.exp (2 ^ 9 * θ) *
@@ -694,7 +689,7 @@ theorem norm_activity_pairSum_le_of_rate [IsEmpty 𝔊] (hA : IsActivitySumSetti
 and let `f̃_{𝐃,P}` be functions holomorphic in `(s, λ)` on the domains of `lem:activity-term` and
 bounded there by `e^{θ #(Z₀)}` times the right side of `eq:activity-term-general`
 (`IsBoundedActivityTermFamily`) with numbers `K_𝔠 ≤ K w^{#P} Π_{Y ∈ 𝐃}(1 + 2¹²M⁴(1 + d_n(Y)))`
-(`FluctuationGeometry.pairWeight`), `K ≥ 0`, `w ≥ 0`.  If
+(`FluctuationGeometry.activityPairWeight`), `K ≥ 0`, `w ≥ 0`.  If
 `2⁹ e^{2⁹θ} ε_H(e^{32θ}w) ≤ 1`, the function `H̃(Z)` formed from them as `𝖧_𝔠(Z)` is formed from
 the terms `f_{𝐃,P,𝔠}` satisfies
 `|H̃(Z)| ≤ 2¹¹ X_sup K e^{2⁹θ} ε_H(e^{32θ}w) e^{-11/10 κ d_{n+1}(Z)}`
@@ -702,13 +697,13 @@ for every polymer `Z` of `π_{n+1}`; the Core's `‖𝒳‖_sup = X_sup = 1`.  I
 (`differentiableOn_activity_pairSum`).  The Core asks the numbers `K_𝔠` of factors `𝔠_{𝐃,P}` as
 in (ii), and `K > 0`, `w ∈ (0, 1]`; only the numbers enter, and `K ≥ 0`, `w ≥ 0` suffice.  It is
 the form in which `prop:mean-integral`(i) bounds the activities with a mean, with
-`K_𝔠 = w^{#P}`, `K = 1` (`FluctuationGeometry.pow_card_le_pairWeight`). -/
+`K_𝔠 = w^{#P}`, `K = 1` (`FluctuationGeometry.pow_card_le_activityPairWeight`). -/
 theorem norm_activity_pairSum_le [IsEmpty 𝔊] (hA : IsActivitySumSetting g G K κ κ₁) (hθ₀ : 0 ≤ θ)
     (hθ₁ : θ ≤ 1)
     (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f fun 𝒟 B ↦ Real.exp (θ * #(K.pairUnion 𝒟 B)) *
       activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA)
     {Kc w : ℝ} (hKc : 0 ≤ Kc)
-    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.pairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.activityPairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * (Real.exp (2 ^ 9 * θ) * activitySumConstant 377 ((G.side / g.side : ℕ) : ℝ) M κ
       E₀ εV cA (Real.exp (32 * θ) * w)) ≤ 1)
     {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) {l : P} (hl : l ∈ 𝓛) :
@@ -728,7 +723,7 @@ theorem norm_activity_pairSum_le_sharp [IsEmpty 𝔊] (hA : IsActivitySumSetting
     (hf : IsBoundedActivityTermFamily g G K κ₁ 𝓛 f fun 𝒟 B ↦ Real.exp (θ * #(K.pairUnion 𝒟 B)) *
       activityBound K 𝒟 (K.pairUnion 𝒟 B) κ E₀ εV M Xsup (K𝔠 𝒟 B) cA)
     {Kc w : ℝ} (hKc : 0 ≤ Kc)
-    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.pairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
+    (hK𝔠 : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K𝔠 𝒟 B ≤ K.activityPairWeight M Kc w 𝒟 B) (hw : 0 ≤ w)
     (hε : 2 ^ 9 * (Real.exp (2 ^ 9 * θ) * activitySumConstant 393 ((G.side / g.side : ℕ) : ℝ) M κ
       E₀ εV cA (Real.exp (32 * θ) * w)) ≤ 1)
     {Z : Finset G.Idx} (hZ : Cubes.IsConn Z) {l : P} (hl : l ∈ 𝓛) :

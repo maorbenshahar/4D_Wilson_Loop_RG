@@ -298,6 +298,11 @@ theorem endCubes_subset_pairUnion {𝒟 : Finset ι} {P : Finset T} {b : T} (hb 
     K.endCubes b ⊆ K.pairUnion 𝒟 P :=
   (subset_biUnion_of_mem _ hb).trans subset_union_right
 
+/-- If `Z₀(𝐃, P) ⊆ X`, the cubes of every domain of `𝐃` lie in `X`. -/
+theorem domainCubes_subset_of_pairUnion_subset {𝒟 : Finset ι} {P : Finset T} {X : Finset Q}
+    (h : K.pairUnion 𝒟 P ⊆ X) {y : ι} (hy : y ∈ 𝒟) : K.domainCubes y ⊆ X :=
+  ((domainCubes_subset_baseUnion hy).trans (baseUnion_subset_pairUnion 𝒟 P)).trans h
+
 /-- **Every set `Z₀(𝐃, P)` contains `D^#`** (Core, `def:fluctuation-activities`(ii)). -/
 theorem markedUnion_subset_pairUnion (𝒟 : Finset ι) (P : Finset T) :
     K.markedUnion univ ⊆ K.pairUnion 𝒟 P :=
@@ -339,6 +344,11 @@ theorem bondsIn_baseUnion_subset_bondsIn_pairUnion (𝒟 : Finset ι) (P : Finse
 theorem subset_bondsIn_pairUnion (𝒟 : Finset ι) (P : Finset T) :
     P ⊆ K.bondsIn (K.pairUnion 𝒟 P) :=
   fun _ hb ↦ mem_bondsIn.2 (endCubes_subset_pairUnion hb)
+
+/-- If `Z₀(𝐃, P) ⊆ X`, the bonds of `P` have both ends in `X`. -/
+theorem subset_bondsIn_of_pairUnion_subset {𝒟 : Finset ι} {P : Finset T} {X : Finset Q}
+    (h : K.pairUnion 𝒟 P ⊆ X) : P ⊆ K.bondsIn X :=
+  (subset_bondsIn_pairUnion 𝒟 P).trans (bondsIn_mono h)
 
 end Fintype
 

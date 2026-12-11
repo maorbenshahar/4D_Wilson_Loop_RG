@@ -225,6 +225,12 @@ structure IsActivityPair (Z : Finset G.Idx) (Z₀ : Finset g.Idx) : Prop where
 instance (Z : Finset G.Idx) : DecidablePred (IsActivityPair g G Z) := fun _ ↦
   decidable_of_iff _ (isActivityPair_iff g G Z _).symm
 
+variable {g G} in
+/-- **The union `Z₀` of a pair `(Z, Z₀)` lies in `Z`**: `Z₀ ⊆ Z'₀ ⊆ Z`. -/
+theorem IsActivityPair.subset_refine {Z : Finset G.Idx} {Z₀ : Finset g.Idx}
+    (h : IsActivityPair g G Z Z₀) : Z₀ ⊆ CubeGrid.refine g G Z :=
+  (CubeGrid.subset_refine_activityCentre Z₀).trans (CubeGrid.refine_mono h.activityCentre_subset)
+
 /-- **The unions `Z₀` of the pairs `(Z, Z₀)`** of `def:fluctuation-activities`(v): the nonempty
 unions `Z₀` of cubes of `g` with `Z'₀ ⊆ Z` such that every connected component of `Z` contains one
 of `Z'₀` (`IsActivityPair`), over which `𝖧(Z)` sums. -/

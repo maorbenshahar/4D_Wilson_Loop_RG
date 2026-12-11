@@ -534,29 +534,6 @@ structure IsActivitySetting {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*} [F
   norm_marked_le : ∀ l ∈ 𝓛, ∀ A : T → F, (∀ G, ∀ b ∈ D.markedBonds G, ν (A b) < t) →
     ‖m fun G ↦ D.marked G l A‖ ≤ Xsup
 
-/-- The setting of `lem:activity-term` holds for every smaller `C_A`. -/
-theorem IsActivitySetting.mono_CA {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*} [Fintype T]
-    [Fintype ι] [Fintype 𝔊] [DecidableEq Q] [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [MeasurableSpace F] [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
-    [∀ G, NormedSpace ℂ (E G)] [∀ G, MeasurableSpace (E G)] [NormedAddCommGroup E']
-    [NormedSpace ℂ E'] {K : FluctuationGeometry T ι 𝔊 Q} {D : FluctuationData T F P ι 𝔊 E}
-    {m : ContinuousMultilinearMap ℂ E E'} {ν : Seminorm ℝ F} {𝓛 : Set P}
-    {κ E₀ εV t κ₁ δI M Xsup cA CA CA' : ℝ}
-    (h : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hCA : CA' ≤ CA) :
-    IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA' :=
-  { h with toActivityConditions := h.toActivityConditions.mono_CA hCA }
-
-/-- `c_A > 0`: `2 ε_V M⁸ ≤ c_A` (`eq:activity-conditions`) with `ε_V, M > 0`. -/
-theorem IsActivitySetting.cA_pos {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*} [Fintype T]
-    [Fintype ι] [Fintype 𝔊] [DecidableEq Q] [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [MeasurableSpace F] [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
-    [∀ G, NormedSpace ℂ (E G)] [∀ G, MeasurableSpace (E G)] [NormedAddCommGroup E']
-    [NormedSpace ℂ E'] {K : FluctuationGeometry T ι 𝔊 Q} {D : FluctuationData T F P ι 𝔊 E}
-    {m : ContinuousMultilinearMap ℂ E E'} {ν : Seminorm ℝ F} {𝓛 : Set P}
-    {κ E₀ εV t κ₁ δI M Xsup cA CA : ℝ}
-    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) : 0 < cA :=
-  lt_of_lt_of_le (by have := hS.εV_pos; have := hS.M_pos; positivity) hS.εV_le
-
 /-- **The bound of `lem:activity-term`**, the right side of `eq:activity-term-general`:
 `X_sup K_𝔠 e^{#(Z₀)} Π_{Y ∈ 𝐃} 4e^{α₄}/R_Y`, `α₄ = c_A E₀ M⁻⁸`,
 `R_Y = α₄/(E₀ ε_V) e^{4/5 κ d_n(Y)}`. -/
@@ -610,25 +587,53 @@ theorem cutoffWeight_pow {M cA t : ℝ} (k : ℕ) :
   rw [cutoffWeight, ← Real.exp_nat_mul]
   ring_nf
 
+namespace IsActivitySetting
+
+variable {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*} [Fintype T] [Fintype ι] [Fintype 𝔊]
+  [DecidableEq Q] [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
+  [∀ G, NormedSpace ℂ (E G)] [∀ G, MeasurableSpace (E G)] [NormedAddCommGroup E']
+  [NormedSpace ℂ E'] {K : FluctuationGeometry T ι 𝔊 Q} {m : ContinuousMultilinearMap ℂ E E'}
+  {𝓛 : Set P} {κ E₀ εV t κ₁ δI M Xsup cA CA : ℝ}
+
+section Normed
+
+variable [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F]
+  {D : FluctuationData T F P ι 𝔊 E} {ν : Seminorm ℝ F}
+  (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
+include hS
+
+/-- The setting of `lem:activity-term` holds for every smaller `C_A`. -/
+theorem mono_CA {CA' : ℝ} (hCA : CA' ≤ CA) :
+    IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA' :=
+  { hS with toActivityConditions := hS.toActivityConditions.mono_CA hCA }
+
+/-- `c_A > 0`: `2 ε_V M⁸ ≤ c_A` (`eq:activity-conditions`) with `ε_V, M > 0`. -/
+theorem cA_pos : 0 < cA :=
+  lt_of_lt_of_le (by have := hS.εV_pos; have := hS.M_pos; positivity) hS.εV_le
+
+end Normed
+
+section Inner
+
+variable [NormedAddCommGroup F] [InnerProductSpace ℝ F] [MeasurableSpace F]
+  {D : FluctuationData T F P ι 𝔊 E} {ν : Seminorm ℝ F}
+  (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
+include hS
+
 /-- **The factor of the cut-offs of a pair is a factor `𝔠` of `lem:activity-term`** (Core, step D
 of its proof), with `K_𝔠 = (e^{-½γ₂r²})^{#P}`, `γ₂ = c_A M⁻⁴`, `r = t/2`
 (`FluctuationData.IsData.isActivityFactor_cutoffFactor`). -/
-theorem IsActivitySetting.isActivityFactor_cutoffFactor {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*}
-    [Fintype T] [Fintype ι] [Fintype 𝔊] [DecidableEq Q] [NormedAddCommGroup F]
-    [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
-    [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
-    [∀ G, NormedSpace ℂ (E G)] [∀ G, MeasurableSpace (E G)] [NormedAddCommGroup E']
-    [NormedSpace ℂ E'] {K : FluctuationGeometry T ι 𝔊 Q} {D : FluctuationData T F P ι 𝔊 E}
-    {m : ContinuousMultilinearMap ℂ E E'} {ν : Seminorm ℝ F} {𝓛 : Set P}
-    {κ E₀ εV t κ₁ δI M Xsup cA CA : ℝ}
-    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (𝒟 : Finset ι)
-    (B : Finset T) :
+theorem isActivityFactor_cutoffFactor (𝒟 : Finset ι) (B : Finset T) :
     K.IsActivityFactor ν 𝒟 (K.pairUnion 𝒟 B) t (cA / M ^ 4) (cutoffWeight cA M t ^ #B)
       fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ) := by
   classical
   rw [cutoffWeight_pow]
   exact hS.isData.isActivityFactor_cutoffFactor hS.le_norm hS.t_pos
     (div_nonneg hS.cA_pos.le (by positivity)) 𝒟 B
+
+end Inner
+
+end IsActivitySetting
 
 variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F] [NormedAddCommGroup W] [NormedSpace ℂ W]
