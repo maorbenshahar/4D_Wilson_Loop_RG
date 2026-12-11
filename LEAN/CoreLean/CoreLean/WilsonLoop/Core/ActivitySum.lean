@@ -40,8 +40,11 @@ at the rate `11/10 κ`, and its part (iv) for (iii), at the rate `5/4 κ`, here,
 * `activityBound_mul_exp_le`, `exp_mul_activityBound_mul_exp_le`: a term of
   `eq:activity-sum-terms`, with the factor `e^{θ #(Z₀)}` of (iii), times `e^{τ d}` is at most
   `Π_{b ∈ P} w_P Π_{Y ∈ 𝐃} w(Y)` (the Core's "The sum", first step).
-* `sum_prod_mul_prod_le_mul_exp`: `Σ_{(𝐃,P) ≠ (∅,∅)} Π w ≤ W e^W`.
-* `sum_activityDomainWeight_add_le`: `W ≤ ε_H(w) #(Z)`.
+* `sum_prod_mul_prod_le_prod_one_add`, `sum_prod_mul_prod_le_exp`,
+  `sum_prod_mul_prod_le_mul_exp`: `Σ_{(𝐃,P)} Π w ≤ Π(1 + w) ≤ e^W`, and
+  `Σ_{(𝐃,P) ≠ (∅,∅)} Π w ≤ W e^W`.
+* `FluctuationGeometry.IsDomainSummable.sum_mul_exp_add_sum_bondsIn_le`,
+  `sum_activityDomainWeight_add_le`: `W ≤ (L⁴ c_dom c + 8(LM)⁴ w_P) #(Z)`, and `W ≤ ε_H(w) #(Z)`.
 * `ActivityConditions.norm_coeff_le_of_differentiableOn`: the bound of the coefficient of a term
   holomorphic on the domain of `lem:activity-term` (`lem:parameter-expansion`; "The terms").
 * `ActivityConditions.norm_activity_pairSum_le_sum`: **"The terms"**, `eq:activity-sum-terms`:
@@ -340,6 +343,36 @@ theorem exp_mul_activityBound_mul_exp_le {θ : ℝ} (hθ : 0 ≤ θ) :
 
 end Terms
 
+/-- **The sum over the pairs, as a product** (Core, the proofs of `lem:activity-sum` and of
+`lem:marked-activity`, "The sum": "expanding the product"): for nonnegative weights `f` and `g`,
+the sum of `Π_{a ∈ 𝐃} f(a) Π_{b ∈ P} g(b)` over any set of pairs `(𝐃, P)` with `𝐃 ⊆ A` and
+`P ⊆ C` is at most `Π_A (1 + f) Π_C (1 + g)`, the sum over all such pairs. -/
+theorem sum_prod_mul_prod_le_prod_one_add {α β : Type*}
+    {S : Finset (Finset α × Finset β)} {A : Finset α} {C : Finset β} {f : α → ℝ} {g : β → ℝ}
+    (hf : ∀ a, 0 ≤ f a) (hg : ∀ b, 0 ≤ g b) (hS : ∀ p ∈ S, p.1 ⊆ A ∧ p.2 ⊆ C) :
+    ∑ p ∈ S, (∏ a ∈ p.1, f a) * ∏ b ∈ p.2, g b ≤
+      (∏ a ∈ A, (1 + f a)) * ∏ b ∈ C, (1 + g b) := by
+  classical
+  calc ∑ p ∈ S, (∏ a ∈ p.1, f a) * ∏ b ∈ p.2, g b
+      ≤ ∑ p ∈ A.powerset ×ˢ C.powerset, (∏ a ∈ p.1, f a) * ∏ b ∈ p.2, g b :=
+        sum_le_sum_of_subset_of_nonneg (fun p hp ↦
+          mem_product.2 ⟨mem_powerset.2 (hS p hp).1, mem_powerset.2 (hS p hp).2⟩)
+          fun p _ _ ↦ mul_nonneg (prod_nonneg fun a _ ↦ hf a) (prod_nonneg fun b _ ↦ hg b)
+    _ = _ := by rw [sum_product, prod_one_add, prod_one_add, sum_mul_sum]
+
+/-- **The sum over the pairs, `(∅, ∅)` included** (Core, the proof of `lem:marked-activity`, "The
+sum"): for nonnegative weights `f` and `g`, the sum of `Π_{a ∈ 𝐃} f(a) Π_{b ∈ P} g(b)` over pairs
+`(𝐃, P)` with `𝐃 ⊆ A` and `P ⊆ C` is at most `Π_A (1 + f) Π_C (1 + g) ≤ e^W`,
+`W = Σ_A f + Σ_C g`. -/
+theorem sum_prod_mul_prod_le_exp {α β : Type*}
+    {S : Finset (Finset α × Finset β)} {A : Finset α} {C : Finset β} {f : α → ℝ} {g : β → ℝ}
+    (hf : ∀ a, 0 ≤ f a) (hg : ∀ b, 0 ≤ g b) (hS : ∀ p ∈ S, p.1 ⊆ A ∧ p.2 ⊆ C) :
+    ∑ p ∈ S, (∏ a ∈ p.1, f a) * ∏ b ∈ p.2, g b ≤ Real.exp (∑ a ∈ A, f a + ∑ b ∈ C, g b) := by
+  rw [Real.exp_add]
+  exact (sum_prod_mul_prod_le_prod_one_add hf hg hS).trans
+    (mul_le_mul (Real.prod_one_add_le_exp_sum A hf) (Real.prod_one_add_le_exp_sum C hg)
+      (prod_nonneg fun b _ ↦ by linarith [hg b]) (Real.exp_pos _).le)
+
 /-- **The sum over the pairs** (Core, the proof of `lem:activity-sum`, "The sum"): for nonnegative
 weights `f` and `g`, the sum of `Π_{a ∈ 𝐃} f(a) Π_{b ∈ P} g(b)` over pairs `(𝐃, P) ≠ (∅, ∅)` with
 `𝐃 ⊆ A` and `P ⊆ C` is at most `Π_A (1 + f) Π_C (1 + g) - 1 ≤ W e^W`, `W = Σ_A f + Σ_C g`. -/
@@ -350,28 +383,46 @@ theorem sum_prod_mul_prod_le_mul_exp {α β : Type*}
     ∑ p ∈ S, (∏ a ∈ p.1, f a) * ∏ b ∈ p.2, g b ≤
       (∑ a ∈ A, f a + ∑ b ∈ C, g b) * Real.exp (∑ a ∈ A, f a + ∑ b ∈ C, g b) := by
   classical
-  have hmem : ((∅, ∅) : Finset α × Finset β) ∈ A.powerset ×ˢ C.powerset := by simp
-  calc ∑ p ∈ S, (∏ a ∈ p.1, f a) * ∏ b ∈ p.2, g b
-      ≤ ∑ p ∈ (A.powerset ×ˢ C.powerset).erase (∅, ∅), (∏ a ∈ p.1, f a) * ∏ b ∈ p.2, g b :=
-        sum_le_sum_of_subset_of_nonneg (fun p hp ↦ mem_erase.2 ⟨fun h ↦ h0 (h ▸ hp),
-          mem_product.2 ⟨mem_powerset.2 (hS p hp).1, mem_powerset.2 (hS p hp).2⟩⟩)
-          fun p _ _ ↦ mul_nonneg (prod_nonneg fun a _ ↦ hf a) (prod_nonneg fun b _ ↦ hg b)
-    _ = (∏ a ∈ A, (1 + f a)) * (∏ b ∈ C, (1 + g b)) - 1 := by
-        rw [sum_erase_eq_sub hmem, sum_product, prod_one_add, prod_one_add, sum_mul_sum]
-        simp
-    _ = ∏ i ∈ A.disjSum C, (1 + Sum.elim f g i) - 1 := by rw [prod_disjSum]; rfl
-    _ ≤ _ := by
-        have h := ActivitySumArith.prod_sub_one_le (A.disjSum C) (Sum.elim f g)
-          fun i ↦ i.rec hf hg
-        rw [sum_disjSum] at h
-        exact h.1.trans h.2
+  have h := sum_prod_mul_prod_le_prod_one_add (S := insert (∅, ∅) S) hf hg
+    (forall_mem_insert _ _ _ |>.2 ⟨⟨empty_subset _, empty_subset _⟩, hS⟩)
+  rw [sum_insert h0, prod_empty, prod_empty, one_mul] at h
+  have h' := ActivitySumArith.prod_sub_one_le (A.disjSum C) (Sum.elim f g) fun i ↦ i.rec hf hg
+  simp only [prod_disjSum, sum_disjSum, Sum.elim_inl, Sum.elim_inr] at h'
+  linarith [h'.1, h'.2]
+
+/-- **The weights of the domains and of the bonds in a union of cubes** (Core, the proofs of
+`lem:activity-sum` and of `lem:marked-activity`, "The sum"): for a union `Z` of cubes of the
+coarser grid `G` (`π_{n+1}`), the weights `c e^{-ρ d_n(Y)}` of the domains `Y ⊆ Z` and `w_P` of the
+bonds with both ends in `Z` sum to at most `(L⁴ c_dom c + 8(LM)⁴ w_P) #(Z)`, `c, w_P ≥ 0`: `Z` is
+the union of `L⁴ #(Z)` cubes of `g` (`π_n`), which carry at most `8 M⁴` bonds each, and
+`eq:domain-sum` at the rate `ρ` bounds the sum over the domains through each of them by
+`c_dom`. -/
+theorem FluctuationGeometry.IsDomainSummable.sum_mul_exp_add_sum_bondsIn_le {T ι 𝔊 : Type*}
+    [Fintype T] [Fintype ι] {n : ℕ} [NeZero n] {g G : CubeGrid n}
+    {K : FluctuationGeometry T ι 𝔊 g.Idx} {ρ cdom c M wP : ℝ} (hdom : K.IsDomainSummable ρ cdom)
+    (hne : ∀ y, (K.domainCubes y).Nonempty) (hbond : K.IsBondBounded M) (hg : g.side ∣ G.side)
+    (Z : Finset G.Idx) (hc : 0 ≤ c) (hwP : 0 ≤ wP) :
+    ∑ y with K.domainCubes y ⊆ CubeGrid.refine g G Z, c * Real.exp (-(ρ * K.size y)) +
+      ∑ _b ∈ K.bondsIn (CubeGrid.refine g G Z), wP ≤
+      (((G.side / g.side : ℕ) : ℝ) ^ 4 * cdom * c +
+        8 * (((G.side / g.side : ℕ) : ℝ) * M) ^ 4 * wP) * #Z := by
+  have hR : (#(CubeGrid.refine g G Z) : ℝ) = #Z * ((G.side / g.side : ℕ) : ℝ) ^ 4 := by
+    exact_mod_cast CubeGrid.card_refine hg Z
+  calc _ = c * ∑ y with K.domainCubes y ⊆ CubeGrid.refine g G Z, Real.exp (-(ρ * K.size y)) +
+        #(K.bondsIn (CubeGrid.refine g G Z)) * wP := by
+        rw [← mul_sum, sum_const, nsmul_eq_mul]
+    _ ≤ c * (cdom * #(CubeGrid.refine g G Z)) + 8 * M ^ 4 * #(CubeGrid.refine g G Z) * wP :=
+        add_le_add (mul_le_mul_of_nonneg_left (hdom.sum_filter_subset_le hne _) hc)
+          (mul_le_mul_of_nonneg_right (hbond _) hwP)
+    _ = _ := by
+        rw [hR]
+        ring
 
 /-- **`W ≤ a ε_H(w) #(Z)`** (Core, the proof of `lem:activity-sum`, "The sum" and "(iii)"): the
 weights `a w(Y)` of the domains `Y ⊆ Z`, `a ≥ 1`, and `w_P` of the bonds with both ends in `Z`, for
-a union `Z` of cubes of the coarser grid `G` (`π_{n+1}`), sum to at most `a ε_H(w) #(Z)`: `Z` is the
-union of `L⁴ #(Z)` cubes of `g` (`π_n`), which carry at most `8 M⁴` bonds each, and `eq:domain-sum`
-at the rate `ρ` of `w(Y)` bounds the sum over the domains through each of them by `c_dom`.  The
-Core's (iii) takes `a = e^{2⁹θ}`. -/
+a union `Z` of cubes of the coarser grid `G` (`π_{n+1}`), sum to at most `a ε_H(w) #(Z)`
+(`FluctuationGeometry.IsDomainSummable.sum_mul_exp_add_sum_bondsIn_le`).  The Core's (iii) takes
+`a = e^{2⁹θ}`. -/
 theorem sum_activityDomainWeight_add_le {T ι 𝔊 : Type*} [Fintype T] [Fintype ι] {n : ℕ}
     [NeZero n] {g G : CubeGrid n} {K : FluctuationGeometry T ι 𝔊 g.Idx} {a β M κ ρ E₀ εV cA w : ℝ}
     (ha : 1 ≤ a) (hdom : K.IsDomainSummable ρ PolymerGrid.D7)
@@ -381,26 +432,17 @@ theorem sum_activityDomainWeight_add_le {T ι 𝔊 : Type*} [Fintype T] [Fintype
         a * activityDomainWeight M κ E₀ εV cA ρ (K.size y) +
       ∑ _b ∈ K.bondsIn (CubeGrid.refine g G Z), activityBondWeight β κ w ≤
       a * activitySumConstant β ((G.side / g.side : ℕ) : ℝ) M κ E₀ εV cA w * #Z := by
-  have hR : (#(CubeGrid.refine g G Z) : ℝ) = #Z * ((G.side / g.side : ℕ) : ℝ) ^ 4 := by
-    exact_mod_cast CubeGrid.card_refine hg Z
   have he₁ := activityEpsOne_nonneg (M := M) (E₀ := E₀) hεV hcA
   have hwP := activityBondWeight_nonneg (β := β) (κ := κ) hw
-  have hN : 0 ≤ 8 * M ^ 4 * #(CubeGrid.refine g G Z) * activityBondWeight β κ w :=
-    mul_nonneg ((Nat.cast_nonneg _).trans (hbond _)) hwP
-  calc _ = a * (activityEpsOne M E₀ εV cA * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9) *
-          ∑ y with K.domainCubes y ⊆ CubeGrid.refine g G Z, Real.exp (-(ρ * K.size y))) +
-        #(K.bondsIn (CubeGrid.refine g G Z)) * activityBondWeight β κ w := by
-        simp only [activityDomainWeight]
-        rw [← mul_sum, ← mul_sum, sum_const, nsmul_eq_mul]
-    _ ≤ a * (activityEpsOne M E₀ εV cA * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9) *
-          (PolymerGrid.D7 * #(CubeGrid.refine g G Z))) +
-        a * (8 * M ^ 4 * #(CubeGrid.refine g G Z) * activityBondWeight β κ w) :=
-        add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-          (hdom.sum_filter_subset_le hne _) (by positivity)) (zero_le_one.trans ha))
-          ((mul_le_mul_of_nonneg_right (hbond _) hwP).trans (le_mul_of_one_le_left hN ha))
-    _ = _ := by
-        rw [hR, activitySumConstant]
-        ring
+  have h := hdom.sum_mul_exp_add_sum_bondsIn_le hne hbond hg Z
+    (c := a * (activityEpsOne M E₀ εV cA * (1 + 2 ^ 12 * M ^ 4) * Real.exp (19 * κ + 2 ^ 9)))
+    (by positivity) hwP
+  simp only [activityDomainWeight, ← mul_assoc] at h ⊢
+  refine h.trans (mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _))
+  have hN : 0 ≤ 8 * (((G.side / g.side : ℕ) : ℝ) * M) ^ 4 * activityBondWeight β κ w := by
+    positivity
+  rw [activitySumConstant]
+  nlinarith [PolymerGrid.D7_pos]
 
 /-! ### The families of terms of `lem:activity-sum` -/
 
@@ -621,9 +663,10 @@ variable {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*} [Fintype T] [Fintype 
   (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
 include hS
 
-/-- Without marked factors, `X_sup ≥ 0`: it bounds the norm of the constant `m()`. -/
-theorem Xsup_nonneg [IsEmpty 𝔊] {l : P} (hl : l ∈ 𝓛) : 0 ≤ Xsup :=
-  (norm_nonneg _).trans (hS.norm_marked_le l hl 0 fun G ↦ isEmptyElim G)
+/-- `X_sup ≥ 0`: it bounds the norm of the marked factors at the field `0`, which lies below the
+threshold `t > 0`. -/
+theorem Xsup_nonneg {l : P} (hl : l ∈ 𝓛) : 0 ≤ Xsup :=
+  (norm_nonneg _).trans (hS.norm_marked_le l hl 0 fun _ _ _ ↦ by simpa using hS.t_pos)
 
 end IsActivitySetting
 
