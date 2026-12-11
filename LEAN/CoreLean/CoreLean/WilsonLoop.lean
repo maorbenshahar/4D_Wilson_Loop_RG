@@ -235,6 +235,7 @@ import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepIdentity
 import CoreLean.WilsonLoop.Core.StepInnerOuter
+import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 import CoreLean.WilsonLoop.Core.StepJacobianBound
 import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.Core.StepMeanTransports
