@@ -15,9 +15,12 @@ symmetric, so that the blocks are mutually orthogonal
 A map `f` which commutes with the translations `T_p = ker ψ₀` (`Representation.IsKerIntertwining`)
 maps each block `X_𝒪` into the block of the same pair; its block `f_𝒪 : X_𝒪 → Y_𝒪`
 (`Representation.blochBlockMap`, defined as a compression) is its restriction.  Blocks compose,
-the block of the identity is the identity, and the block of the adjoint is the adjoint of the
-block.  This is what Supplement `S-sec:symbols`, "Cosets", uses when it applies the identities of
-`S-sec:exact-decomposition`, which are stated with transposes, to the blocks `X_𝒪`, `Y_𝒪`.
+the block of the identity is the identity, the block of the adjoint is the adjoint of the block,
+and the determinant of an endomorphism is the product of the determinants of its blocks: the
+block of the coset `ℤψ₀` times the blocks of the cosets `𝒪 ≠ ℤψ₀`.  This is what Supplement
+`S-sec:symbols`, "Cosets", uses when it applies the identities of `S-sec:exact-decomposition`,
+which are stated with transposes and determinants, to the blocks `X_𝒪`, `Y_𝒪`, and when Step 1 of
+`S-prop:one-loop-window` writes `log Z^{(j)}` as the sum of its restrictions to the cosets.
 
 ## Main definitions
 
@@ -35,6 +38,10 @@ block.  This is what Supplement `S-sec:symbols`, "Cosets", uses when it applies 
   `Representation.adjoint_blochBlockMap`,
   `Representation.IsKerIntertwining.injective_blochBlockMap`,
   `Representation.IsKerIntertwining.surjective_blochBlockMap`.
+* `Representation.IsKerIntertwining.det_eq_mul_prod_nonzeroBlochPairs`,
+  `Representation.IsKerIntertwining.log_det_eq_add_sum_nonzeroBlochPairs`: **the determinant of an
+  operator which commutes with `T_p` is the determinant of its block on `ℤψ₀` times those of its
+  blocks on the cosets `𝒪 ≠ ℤψ₀`.**
 
 ## Implementation notes
 
@@ -212,6 +219,42 @@ theorem IsKerIntertwining.adjoint [FiniteDimensional ℝ V] {f : V →ₗ[ℝ] W
     (hf : ρ.IsKerIntertwining σ ψ₀ f) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
     σ.IsKerIntertwining ρ ψ₀ f.adjoint :=
   IsIntertwiningMap.adjoint hf (hρ.comp _) (hσ.comp _)
+
+/-! ### Determinants over the blocks -/
+
+variable [FiniteDimensional ℝ V]
+
+/-- **The determinant of an operator which commutes with `T_p` is the product of the
+determinants of its blocks**, one for each pair `{𝒪, -𝒪}` (`det_eq_prod_det_realBloch` with the
+blocks as compressions). -/
+theorem IsKerIntertwining.det_eq_prod_det_blochBlockMap {f : V →ₗ[ℝ] V}
+    (hf : ρ.IsKerIntertwining ρ ψ₀ f) :
+    LinearMap.det f =
+      ∏ j ∈ univ.image ψ₀.blochPair, LinearMap.det (blochBlockMap ρ ρ ψ₀ f j) := by
+  rw [ρ.det_eq_prod_det_realBloch ψ₀ (isKerIntertwining_iff_commute.1 hf)]
+  exact prod_congr rfl fun j _ ↦ by rw [hf.blochBlockMap_eq_restrict]
+
+/-- **The determinant of an operator which commutes with `T_p` is that of its block on the coset
+`ℤψ₀` times those of its blocks on the cosets `𝒪 ≠ ℤψ₀`** (Supplement `S-sec:symbols`, "Cosets":
+"every such operator is block-diagonal in the cosets"). -/
+theorem IsKerIntertwining.det_eq_mul_prod_nonzeroBlochPairs {f : V →ₗ[ℝ] V}
+    (hf : ρ.IsKerIntertwining ρ ψ₀ f) :
+    LinearMap.det f = LinearMap.det (blochBlockMap ρ ρ ψ₀ f (ψ₀.blochPair 0)) *
+      ∏ j ∈ ψ₀.nonzeroBlochPairs, LinearMap.det (blochBlockMap ρ ρ ψ₀ f j) := by
+  rw [hf.det_eq_prod_det_blochBlockMap, AddChar.prod_image_blochPair]
+
+/-- **The logarithm of the determinant of an invertible operator which commutes with `T_p` is the
+sum of its restrictions to the cosets**: that of the block on `ℤψ₀` plus those of the blocks on
+the cosets `𝒪 ≠ ℤψ₀` (Supplement `S-prop:one-loop-window`, Step 1: "each `log Z^{(j)}` is the sum
+of its restrictions to the fields of the cosets", for normalisations which are determinants). -/
+theorem IsKerIntertwining.log_det_eq_add_sum_nonzeroBlochPairs {f : V →ₗ[ℝ] V}
+    (hf : ρ.IsKerIntertwining ρ ψ₀ f) (hdet : LinearMap.det f ≠ 0) :
+    Real.log (LinearMap.det f) =
+      Real.log (LinearMap.det (blochBlockMap ρ ρ ψ₀ f (ψ₀.blochPair 0))) +
+        ∑ j ∈ ψ₀.nonzeroBlochPairs, Real.log (LinearMap.det (blochBlockMap ρ ρ ψ₀ f j)) := by
+  rw [hf.det_eq_mul_prod_nonzeroBlochPairs] at hdet ⊢
+  rw [Real.log_mul (left_ne_zero_of_mul hdet) (right_ne_zero_of_mul hdet),
+    Real.log_prod fun j hj ↦ prod_ne_zero_iff.1 (right_ne_zero_of_mul hdet) j hj]
 
 end BlockMap
 

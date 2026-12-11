@@ -27,7 +27,8 @@ the pairs `{O, -O}` of such cosets (`AddChar.blochPair`).
 * `AddChar.ker_le_ker_iff`: `ker ψ ≤ ker ψ' ↔ ψ' ∈ zmultiples ψ`.
 * `AddChar.compAddMonoidHom_ker_subtype_eq_iff`: two characters agree on `ker ψ` exactly when
   they lie in the same coset of `zmultiples ψ`.
-* `AddChar.blochPair_eq_blochPair_iff`.
+* `AddChar.blochPair_eq_blochPair_iff`, `AddChar.blochPair_mem_nonzeroBlochPairs_iff`,
+  `AddChar.prod_image_blochPair`.
 
 ## Implementation notes
 
@@ -141,6 +142,29 @@ variable {ψ₀}
 theorem mem_nonzeroBlochPairs {j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)} :
     j ∈ ψ₀.nonzeroBlochPairs ↔ j ≠ ψ₀.blochPair 0 ∧ ∃ ψ, ψ₀.blochPair ψ = j := by
   simp [nonzeroBlochPairs]
+
+/-- **The pair of `ψ` is a pair of cosets `O ≠ ℤψ₀` exactly when `ψ ∉ ℤψ₀`.** -/
+theorem blochPair_mem_nonzeroBlochPairs_iff {ψ : AddChar G ℂ} :
+    ψ₀.blochPair ψ ∈ ψ₀.nonzeroBlochPairs ↔ ψ ∉ AddSubgroup.zmultiples ψ₀ := by
+  rw [mem_nonzeroBlochPairs, and_iff_left ⟨ψ, rfl⟩, ne_eq, blochPair_eq_blochPair_iff]
+  simp [QuotientAddGroup.eq_zero_iff]
+
+variable (ψ₀)
+
+/-- The pairs `{O, -O}` are that of `ℤψ₀` and those of the cosets `O ≠ ℤψ₀`. -/
+theorem insert_nonzeroBlochPairs :
+    insert (ψ₀.blochPair 0) ψ₀.nonzeroBlochPairs = Finset.univ.image ψ₀.blochPair :=
+  Finset.insert_erase (Finset.mem_image_of_mem _ (Finset.mem_univ _))
+
+/-- A product over the pairs `{O, -O}` is the factor of `ℤψ₀` times the product over the cosets
+`O ≠ ℤψ₀`. -/
+@[to_additive /-- A sum over the pairs `{O, -O}` is the term of `ℤψ₀` plus the sum over the
+cosets `O ≠ ℤψ₀`. -/]
+theorem prod_image_blochPair {M : Type*} [CommMonoid M]
+    (f : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) → M) :
+    ∏ j ∈ Finset.univ.image ψ₀.blochPair, f j =
+      f (ψ₀.blochPair 0) * ∏ j ∈ ψ₀.nonzeroBlochPairs, f j :=
+  (Finset.mul_prod_erase _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))).symm
 
 end Nonzero
 

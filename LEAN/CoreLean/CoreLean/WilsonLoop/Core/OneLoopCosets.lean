@@ -58,7 +58,9 @@ with `T_p = ker ψ₀`.  The operators of the construction on the tori of the ch
   with `T_p` and makes the definitions total.
 * **The normalisations.**  The normalisation `Z^{(j)}` of the paper is a constrained Gaussian
   integral over the fields of the step `j + 1`, whose spaces are not those of the levels; its
-  restriction to the blocks is an input here (`logZ`).
+  restriction to the blocks is an input here (`logZ`).  For a normalisation which is a
+  determinant of an operator commuting with `T_p`, the logarithm is the sum of its restrictions to
+  the cosets (`Representation.IsKerIntertwining.log_det_eq_add_sum_nonzeroBlochPairs`).
 * **Not here.**  The rest of `S-eq:window-identity` (`𝓛_k = Σ_j log Z^{(j)} + const` from
   `S-prop:gaussian-total`, the restriction of `log Z^{(j)}` to the cosets, and the term of `ℤp`)
   waits on the operators of the construction on the tori of the chain and on the configuration
