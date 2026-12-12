@@ -21,37 +21,37 @@ For a unitary representation `π` of `G`, [WL] uses three properties of the diff
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Irrep.lieDifferential π hG`: `X ↦ dπ(iX)` as a homomorphism of real Lie
+* `CoreLean.WilsonLoop.UnitaryRep.lieDifferential π hG`: `X ↦ dπ(iX)` as a homomorphism of real Lie
   algebras from `𝔤` (with the bracket `⁅X, Y⁆ = i[X, Y]` of `GaugeGroup.LieSpace`) to the
-  matrices of size `dim π` (with the commutator).
-* `CoreLean.WilsonLoop.Irrep.differentialTraceForm π hG`: the real bilinear form
+  matrices of size `n` (with the commutator).
+* `CoreLean.WilsonLoop.UnitaryRep.differentialTraceForm π hG`: the real bilinear form
   `(Y, Z) ↦ tr(π_*(Y) π_*(Z))` on `𝔤`.
-* `CoreLean.WilsonLoop.Irrep.casimirNumber π hG`: the Casimir number `C₂(π)`, the trace of
+* `CoreLean.WilsonLoop.UnitaryRep.casimirNumber π hG`: the Casimir number `C₂(π)`, the trace of
   `differentialTraceForm` relative to the scalar product of `𝔤`.
 
 ## Main statements
 
 * `CoreLean.GaugeGroup.IsSimple.derivedSeries_one_eq_top`: the Lie algebra of a simple group is
   perfect.
-* `CoreLean.WilsonLoop.Irrep.toHom_expChart_smul`: `π(e^{itZ}) = e^{t dπ(iZ)}`.
-* `CoreLean.WilsonLoop.Irrep.differentialₗ_adHom`: `dπ(i Ad_g X) = Ad_{π(g)} dπ(iX)` on `𝔤`.
-* `CoreLean.WilsonLoop.Irrep.differentialₗ_lie`: `dπ(i⁅X, Y⁆) = [dπ(iX), dπ(iY)]`.
-* `CoreLean.WilsonLoop.Irrep.trace_complexDifferential_of_mem_lie`,
-  `Irrep.trace_complexDifferential`: **[WL] `lem:near-one`, first claim**: `Tr π_*(Y) = 0` for
+* `CoreLean.WilsonLoop.UnitaryRep.apply_expChart_smul`: `π(e^{itZ}) = e^{t dπ(iZ)}`.
+* `CoreLean.WilsonLoop.UnitaryRep.differentialₗ_adHom`: `dπ(i Ad_g X) = Ad_{π(g)} dπ(iX)` on `𝔤`.
+* `CoreLean.WilsonLoop.UnitaryRep.differentialₗ_lie`: `dπ(i⁅X, Y⁆) = [dπ(iX), dπ(iY)]`.
+* `CoreLean.WilsonLoop.UnitaryRep.trace_complexDifferential_of_mem_lie`,
+  `UnitaryRep.trace_complexDifferential`: **[WL] `lem:near-one`, first claim**: `Tr π_*(Y) = 0` for
   `Y ∈ 𝔤`, and for `Y ∈ 𝔤^c`, if `G` is simple; the `_of_derivedSeries` versions assume only
   that `𝔤` is perfect.
-* `CoreLean.WilsonLoop.Irrep.im_ntr_complexDifferential_mul`: `tr(π_*(Y) π_*(Z))` is real.
-* `CoreLean.WilsonLoop.Irrep.differentialTraceForm_adHom`: the trace form is `Ad`-invariant.
-* `CoreLean.WilsonLoop.Irrep.casimirNumber_eq_sum`: `C₂(π) = ∑_α tr(π_*(t_α)²)` for every
+* `CoreLean.WilsonLoop.UnitaryRep.im_ntr_complexDifferential_mul`: `tr(π_*(Y) π_*(Z))` is real.
+* `CoreLean.WilsonLoop.UnitaryRep.differentialTraceForm_adHom`: the trace form is `Ad`-invariant.
+* `CoreLean.WilsonLoop.UnitaryRep.casimirNumber_eq_sum`: `C₂(π) = ∑_α tr(π_*(t_α)²)` for every
   orthonormal basis `(t_α)` of `𝔤`.
-* `CoreLean.WilsonLoop.Irrep.ntr_complexDifferential_mul_eq_casimirNumber_mul`: **the second
+* `CoreLean.WilsonLoop.UnitaryRep.ntr_complexDifferential_mul_eq_casimirNumber_mul`: **the second
   identity of [WL] `eq:casimir-number`**: `tr(π_*(Y) π_*(Z)) = (C₂(π)/d_𝔤) tr(YZ)` for
   `Y, Z ∈ 𝔤`, if `G` is simple.
 
 ## Implementation notes
 
 * [WL] takes for granted that `dπ` is a homomorphism of Lie algebras.  Here it is proved from the
-  equivariance `dπ(i Ad_g X) = π(g) dπ(iX) π(g)⁻¹` (`Irrep.IsDifferential.Ad`) at
+  equivariance `dπ(i Ad_g X) = π(g) dπ(iX) π(g)⁻¹` (`UnitaryRep.IsDifferential.Ad`) at
   `g = e^{itZ}`, differentiated at `t = 0`: the left side has the derivative `dπ(i⁅Z, X⁆)`
   (`GaugeGroup.LieSpace.hasDerivAt_adHom_expChart`), the right side, `π(e^{itZ}) = e^{t dπ(iZ)}`,
   the commutator `[dπ(iZ), dπ(iX)]` (`GaugeGroup.hasDerivAt_Ad_expU_smul`).
@@ -64,8 +64,10 @@ For a unitary representation `π` of `G`, [WL] uses three properties of the diff
   the scalar product, divided by `d_𝔤` (`LinearMap.BilinForm.relTrace_div_finrank_of_eq`), so
   that the first identity (Schur's lemma) is not needed.  The first identity and `C₂(π) > 0` are
   in `GaugeGroup/CasimirOperator.lean` (`Irrep.casimirOperator_eq_smul_one`,
-  `Irrep.casimirNumber_pos`).
-* The statements are for `Irrep`, which also records irreducibility; none of them uses it.
+  `UnitaryRep.casimirNumber_pos`).
+* The statements are for every continuous unitary representation `π : UnitaryRep G n`; [WL]
+  states them for an irreducible `π`, and irreducibility is not used.  Claims 2 and 3 of
+  `lem:near-one` (`det π = 1` and the character near one) are in `GaugeGroup/NearOne.lean`.
 
 ## References
 
@@ -102,11 +104,11 @@ theorem im_ntr_mul_of_isHermitian {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℂ} (
     (hB : B.IsHermitian) : (ntr (A * B)).im = 0 := by
   rw [ntr, ← ofReal_natCast, ← ofReal_inv, im_ofReal_mul, hA.im_trace_mul hB, mul_zero]
 
-namespace Irrep
+namespace UnitaryRep
 
 open GaugeGroup.LieSpace
 
-variable (π : Irrep G) (hG : G.LieInput)
+variable {n : ℕ} (π : UnitaryRep G n) (hG : G.LieInput)
 
 /-! ### The differential as a homomorphism of Lie algebras -/
 
@@ -115,7 +117,7 @@ section LieHom
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-- **`dπ` is equivariant on `𝔤`**: `dπ(i Ad_g X) = Ad_{π(g)} dπ(iX)` for `g ∈ G`
-(`Irrep.IsDifferential.Ad`). -/
+(`UnitaryRep.IsDifferential.Ad`). -/
 theorem differentialₗ_adHom (g : G.carrier) (X : GaugeGroup.LieSpace hG) :
     π.differentialₗ hG (adHom hG g X) = Ad (π.toGL g) (π.differentialₗ hG X) := by
   have h : π.IsDifferential (val (adHom hG g X)) (Ad (π.toGL g) (π.differentialₗ hG X)) :=
@@ -123,14 +125,14 @@ theorem differentialₗ_adHom (g : G.carrier) (X : GaugeGroup.LieSpace hG) :
   exact (h.eq_differential (val_mem _)).symm
 
 /-- **`π(e^{itZ}) = e^{t dπ(iZ)}`** for `Z ∈ 𝔤` and real `t`. -/
-theorem toHom_expChart_smul (Z : GaugeGroup.LieSpace hG) (t : ℝ) :
-    (π.toHom (expChart (t • Z)) : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
+theorem apply_expChart_smul (Z : GaugeGroup.LieSpace hG) (t : ℝ) :
+    (π (expChart (t • Z)) : Matrix (Fin n) (Fin n) ℂ) =
       NormedSpace.exp (t • π.differentialₗ hG Z) := by
   have hZ := (π.isDifferential_differential (val_mem Z)) t
   rw [differentialₗ_apply, ← hZ (by
     rw [← coe_expChart_smul]
     exact (expChart (t • Z)).2)]
-  exact congrArg (fun g ↦ (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ))
+  exact congrArg (fun g ↦ (π g : Matrix (Fin n) (Fin n) ℂ))
     (Subtype.ext (coe_expChart_smul t Z))
 
 /-- **`dπ` is a homomorphism of Lie algebras** (Hall, Theorem 3.28; [WL] `lem:near-one`):
@@ -155,15 +157,15 @@ theorem differentialₗ_lie (Z X : GaugeGroup.LieSpace hG) :
     rw [differentialₗ_adHom]
     congr 1
     ext1
-    rw [coe_toGL, toHom_expChart_smul, expU_val, hs]
+    rw [coe_toGL, apply_expChart_smul, expU_val, hs]
   simp only [LinearMap.coe_toContinuousLinearMap'] at h₁
   rw [show (⇑(π.differentialₗ hG) ∘ fun t : ℝ ↦ adHom hG (expChart (t • Z)) X) = _ from e] at h₁
   rw [h₁.unique h₂, Ring.lie_def]
 
 /-- **The differential of `π` as a homomorphism of real Lie algebras**, `X ↦ dπ(iX)` from `𝔤` to
-the matrices of size `dim π` with the commutator (`Irrep.differentialₗ_lie`).  The Lie ring of the
-matrices is `LieRing.ofAssociativeRing`, a local instance in Mathlib, as here. -/
-def lieDifferential : GaugeGroup.LieSpace hG →ₗ⁅ℝ⁆ Matrix (Fin π.dim) (Fin π.dim) ℂ :=
+the matrices of size `n` with the commutator (`UnitaryRep.differentialₗ_lie`).  The Lie ring of
+the matrices is `LieRing.ofAssociativeRing`, a local instance in Mathlib, as here. -/
+def lieDifferential : GaugeGroup.LieSpace hG →ₗ⁅ℝ⁆ Matrix (Fin n) (Fin n) ℂ :=
   { π.differentialₗ hG with map_lie' := fun {Z X} ↦ π.differentialₗ_lie hG Z X }
 
 @[simp]
@@ -186,7 +188,7 @@ theorem trace_differentialₗ_of_derivedSeries
     (hL : LieAlgebra.derivedSeries ℝ (GaugeGroup.LieSpace hG) 1 = ⊤)
     (X : GaugeGroup.LieSpace hG) : (π.differentialₗ hG X).trace = 0 :=
   LinearMap.congr_fun (LinearMap.eq_zero_of_map_lie_of_derivedSeries hL
-    (Matrix.traceLinearMap (Fin π.dim) ℝ ℂ ∘ₗ π.differentialₗ hG)
+    (Matrix.traceLinearMap (Fin n) ℝ ℂ ∘ₗ π.differentialₗ hG)
     fun Z X ↦ π.trace_differentialₗ_lie hG Z X) X
 
 /-- `Tr π_*(Y) = 0` for `Y ∈ 𝔤`, if `𝔤` is perfect. -/
@@ -231,11 +233,11 @@ theorem im_ntr_complexDifferential_mul {A B : Mat} (hA : A ∈ G.lie) (hB : B �
     (π.isHermitian_complexDifferential_of_mem_lie hG hB)
 
 /-- **The trace form of `π` on `𝔤`** ([WL] `eq:casimir-number`): the real bilinear form
-`(Y, Z) ↦ tr(π_*(Y) π_*(Z))`, with the normalised trace `tr = (dim π)⁻¹ Tr`; it is the scalar
+`(Y, Z) ↦ tr(π_*(Y) π_*(Z))`, with the normalised trace `tr = n⁻¹ Tr`; it is the scalar
 product `Re tr(π_*(Y)^* π_*(Z))` (`CoreLean.traceForm`) of the Hermitian matrices `π_*(Y)`,
 `π_*(Z)`. -/
 def differentialTraceForm : LinearMap.BilinForm ℝ (GaugeGroup.LieSpace hG) :=
-  (traceForm π.dim).compl₁₂ ((π.complexDifferential hG).toLinearMap.restrictScalars ℝ ∘ₗ val)
+  (traceForm n).compl₁₂ ((π.complexDifferential hG).toLinearMap.restrictScalars ℝ ∘ₗ val)
     ((π.complexDifferential hG).toLinearMap.restrictScalars ℝ ∘ₗ val)
 
 /-- The trace form of `π` at `Y, Z ∈ 𝔤` is `Re tr(π_*(Y) π_*(Z))`. -/
@@ -260,7 +262,7 @@ theorem differentialTraceForm_isSymm : (π.differentialTraceForm hG).IsSymm :=
       Matrix.trace_mul_comm]⟩
 
 /-- **The trace form of `π` is `Ad`-invariant**: `tr(π_*(Ad_g Y) π_*(Ad_g Z)) = tr(π_*(Y) π_*(Z))`
-for `g ∈ G` (`Irrep.complexDifferential_Ad`). -/
+for `g ∈ G` (`UnitaryRep.complexDifferential_Ad`). -/
 theorem differentialTraceForm_adHom (g : G.carrier) (Y Z : GaugeGroup.LieSpace hG) :
     π.differentialTraceForm hG (adHom hG g Y) (adHom hG g Z) = π.differentialTraceForm hG Y Z := by
   rw [← ofReal_inj, ← ntr_complexDifferential_mul, ← ntr_complexDifferential_mul]
@@ -271,8 +273,9 @@ theorem differentialTraceForm_adHom (g : G.carrier) (Y Z : GaugeGroup.LieSpace h
 /-! ### The Casimir number -/
 
 /-- **The Casimir number `C₂(π)`** ([WL] `eq:casimir-number`): `∑_α tr(π_*(t_α)²)` for an
-orthonormal basis `(t_α)` of `𝔤` (`Irrep.casimirNumber_eq_sum`), defined basis-free as the trace of
-the trace form of `π` relative to the scalar product of `𝔤` (`LinearMap.BilinForm.relTrace`). -/
+orthonormal basis `(t_α)` of `𝔤` (`UnitaryRep.casimirNumber_eq_sum`), defined basis-free as the
+trace of the trace form of `π` relative to the scalar product of `𝔤`
+(`LinearMap.BilinForm.relTrace`). -/
 def casimirNumber : ℝ :=
   (π.differentialTraceForm hG).relTrace (innerₗ (GaugeGroup.LieSpace hG))
 
@@ -306,7 +309,7 @@ theorem ntr_complexDifferential_mul_eq_casimirNumber_mul (hsimple : G.IsSimple) 
   rw [val_mk, val_mk] at this
   rw [this, hc, GaugeGroup.LieSpace.inner_eq_re_ntr, val_mk, val_mk, hC, ofReal_mul, ← hAB]
 
-end Irrep
+end UnitaryRep
 
 end WilsonLoop
 

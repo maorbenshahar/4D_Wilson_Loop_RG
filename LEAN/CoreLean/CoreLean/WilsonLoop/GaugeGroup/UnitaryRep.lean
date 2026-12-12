@@ -30,8 +30,8 @@ Mathlib's sense (`UnitaryRep.toRepresentation`).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.UnitaryRep.continuous_toMatrix`: `g ↦ π(g)` is continuous as a map to the
-  matrices.
+* `CoreLean.WilsonLoop.UnitaryRep.continuous_toMatrix`, `Irrep.continuous_toMatrix`:
+  `g ↦ π(g)` is continuous as a map to the matrices.
 * `CoreLean.WilsonLoop.UnitaryRep.isContinuous_toRepresentation`: `π.toRepresentation` is a
   continuous representation (`Representation.IsContinuous`).
 * `CoreLean.WilsonLoop.Irrep.toUnitaryRep_eq_one_iff`: `π.toUnitaryRep` is trivial exactly when
@@ -147,6 +147,20 @@ theorem isContinuous_toRepresentation : π.toRepresentation.IsContinuous :=
   ⟨π.continuous_toRepresentation_apply⟩
 
 end UnitaryRep
+
+namespace Irrep
+
+variable {G : GaugeGroup N} (π : Irrep G)
+
+/-- **A representation is continuous as a map to the matrices**: `g ↦ π(g)`, the field
+`Irrep.continuous_toHom` read in `Matrix (Fin π.dim) (Fin π.dim) ℂ` rather than in the unitary
+group. -/
+@[continuity, fun_prop]
+theorem continuous_toMatrix :
+    Continuous fun g : G.carrier ↦ (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) :=
+  π.toUnitaryRep.continuous_toMatrix
+
+end Irrep
 
 end WilsonLoop
 

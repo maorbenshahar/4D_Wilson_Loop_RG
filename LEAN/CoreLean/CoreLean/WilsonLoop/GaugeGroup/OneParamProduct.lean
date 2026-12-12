@@ -8,7 +8,7 @@ For `A, B ∈ 𝔤` with `A + B ∈ 𝔤`, the one-parameter subgroups of `G` sa
 (Trotter) formula `(e^{itA/n} e^{itB/n})ⁿ → e^{it(A + B)}` in `G`: upstream's
 `CoreLean.lie_product`, which holds in every Banach algebra, read in the subgroup `G` of
 `GL(N, ℂ)`.  It is the step from the group to the additivity of the differentials of the
-representations of `G` (`CoreLean.WilsonLoop.Irrep.IsDifferential.add`).
+representations of `G` (`CoreLean.WilsonLoop.UnitaryRep.IsDifferential.add`).
 
 ## Main statements
 

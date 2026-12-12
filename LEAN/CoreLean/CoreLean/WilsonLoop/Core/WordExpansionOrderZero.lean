@@ -92,15 +92,16 @@ theorem bondTransportC_congr (V : GField G n) {Bs Bs' : List (Fin 4 → Site n �
       Bs'.map fun B ↦ B t.posCoord.1 t.posCoord.2) :
     π.bondTransportC hG V Bs t = π.bondTransportC hG V Bs' t := by
   obtain ⟨x, μ, _ | _⟩ := t
-  · have h' := congrArg (fun l ↦ (l.reverse.map fun X ↦ π.complexExp hG (-X)).prod) h
+  · have h' := congrArg
+      (fun l ↦ (l.reverse.map fun X ↦ π.toUnitaryRep.complexExp hG (-X)).prod) h
     simp only [Bond.posCoord_mk_false, List.map_reverse, List.map_map, Function.comp_def] at h'
     simp only [bondTransportC, Bool.false_eq_true, ↓reduceIte, linkTransportCInv, List.map_reverse]
     rw [h']
-  · have h' := congrArg (fun l ↦ (l.map (π.complexExp hG)).prod) h
+  · have h' := congrArg (fun l ↦ (l.map (π.toUnitaryRep.complexExp hG)).prod) h
     simp only [Bond.posCoord_mk_true, List.map_map] at h'
     simp only [bondTransportC, ↓reduceIte, linkTransportC]
-    rw [show (fun B : Fin 4 → Site n → Mat ↦ π.complexExp hG (B μ x)) =
-      π.complexExp hG ∘ fun B ↦ B μ x from rfl, h']
+    rw [show (fun B : Fin 4 → Site n → Mat ↦ π.toUnitaryRep.complexExp hG (B μ x)) =
+      π.toUnitaryRep.complexExp hG ∘ fun B ↦ B μ x from rfl, h']
 
 /-- **A zero move does not change the transport along a bond**: `π_c(e^{i0}) = 1`. -/
 @[simp]

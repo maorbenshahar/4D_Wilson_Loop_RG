@@ -10,7 +10,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 of the compact connected simple group `G`, of dimension `n_π` and with the normalised character
 `χ`:
 
-* `Tr π_*(Y) = 0` for `Y ∈ 𝔤` (`CoreLean.WilsonLoop.Irrep.trace_complexDifferential`, in
+* `Tr π_*(Y) = 0` for `Y ∈ 𝔤` (`CoreLean.WilsonLoop.UnitaryRep.trace_complexDifferential`, in
   `GaugeGroup/LieDifferential.lean`);
 * `det π(U) = 1` for `U ∈ G`;
 * `|χ(U) - 1| ≤ (3/5) h²` if `h = ‖π(U) - 1‖ ≤ 2/n_π` (`eq:near-one`).
@@ -76,14 +76,15 @@ namespace Irrep
 
 /-- **`det π(e^{iX}) = 1` for `X ∈ 𝔤`, if `𝔤` is perfect** ([WL], proof of `lem:near-one`):
 `det π(e^{iX}) = det e^{dπ(iX)} = e^{Tr dπ(iX)}` (`Matrix.det_exp`), and `Tr dπ(iX) = 0`
-(`Irrep.trace_differentialₗ_of_derivedSeries`). -/
+(`UnitaryRep.trace_differentialₗ_of_derivedSeries`). -/
 theorem det_toHom_expChart_of_derivedSeries (π : Irrep G) (hG : G.LieInput)
     (hL : LieAlgebra.derivedSeries ℝ (GaugeGroup.LieSpace hG) 1 = ⊤)
     (X : GaugeGroup.LieSpace hG) :
     (π.toHom (GaugeGroup.LieSpace.expChart X) : Matrix (Fin π.dim) (Fin π.dim) ℂ).det = 1 := by
-  have h := π.toHom_expChart_smul hG X 1
+  have h := π.toUnitaryRep.apply_expChart_smul hG X 1
   rw [one_smul, one_smul] at h
-  rw [h, det_exp, π.trace_differentialₗ_of_derivedSeries hG hL, NormedSpace.exp_zero]
+  rw [← toUnitaryRep_apply, h, det_exp, π.toUnitaryRep.trace_differentialₗ_of_derivedSeries hG hL,
+    NormedSpace.exp_zero]
 
 /-- **`det π(g) = 1` on a compact connected `G` with perfect `𝔤`**: the determinant is a
 homomorphism which is `1` on the exponentials (`Irrep.det_toHom_expChart_of_derivedSeries`), and
@@ -192,8 +193,9 @@ theorem toHom_eq_one_of_dim_eq_one (hsimple : G.IsSimple) (hd : π.dim = 1) (U :
   rw [det_unique] at hU
   apply Subtype.ext
   ext i j
-  rw [Subsingleton.elim i default, Subsingleton.elim j default, hU]
-  simp
+  convert hU using 1
+  · exact congrArg₂ _ (Subsingleton.elim _ _) (Subsingleton.elim _ _)
+  · simp [Subsingleton.elim i j]
 
 /-- **The character near one, with the constant `π²/18`**: if `h = ‖π(U) - 1‖ ≤ 1` and
 `n_π h < 6`, then `|χ(U) - 1| ≤ (π²/18) h²`, for `G` compact, connected and simple
