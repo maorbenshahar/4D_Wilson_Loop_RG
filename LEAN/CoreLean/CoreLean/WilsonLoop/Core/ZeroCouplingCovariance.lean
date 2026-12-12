@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.AverageLatticeSymm
+import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
@@ -34,8 +35,12 @@ The constant gauge transformations are proved here.  For `w ∈ G`:
 
 The transports at `U_{j+1}(e^{iB})` are means for `B` near `0`
 (`eventually_hasMeanTransports_levelUnitData_levelMinimiser`): the point of the step at the data
-`e^{iB}` (`ZeroCouplingSetting.levelStepPoint`) is then in the setting of a step, where
-`lem:group-mean` holds at the background (`Core/StepMeanTransports.lean`).
+`e^{iB}` (`ZeroCouplingSetting.levelStepPoint`) is then in the setting of a step
+(`ZeroCouplingSetting.exists_eventually_levelStepPoint`), where `lem:group-mean` holds at the
+background (`Core/StepMeanTransports.lean`).  There the loops of the average `V^{(j)}` lie strictly
+inside the ball as well (`eventually_avgLoopsLtIn_levelUnitData_levelMinimiser`,
+`lem:average-domain`(i), `lem:unit-average-bond`), the regime of the invariance of `Z^{(j)}` under
+the symmetries of the lattice.
 
 The invariance under the symmetries `h` of `T^{(j+1)}` (`levelFunction_comp_latticeSymm`) is
 proved as in the proof of Core `prop:polarisation`(ii), `ĥ` being the lift of `h` to the fine
@@ -55,8 +60,12 @@ case (`levelFunction_comp_translateBond`).
 * `CoreLean.WilsonLoop.Data.expLayer_adField`: `e^{i Ad_w B} = (e^{iB})^w` on a layer `j ≤ k`.
 * `CoreLean.WilsonLoop.torusMovedMinimiser_adField`, `ZeroCouplingSetting.levelMinimiser_adField`:
   `U_{j+1}(e^{i Ad_w B}) = U_{j+1}(e^{iB})^w`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_eventually_levelStepPoint`: a property of the
+  steps with small regular data holds at the point of the step at the data `e^{iB}`, `B` near `0`.
 * `CoreLean.WilsonLoop.eventually_hasMeanTransports_levelUnitData_levelMinimiser`: the transports
-  read by the form are means at `U_{j+1}(e^{iB})`, for `B` near `0`.
+  read by the form are means at `U_{j+1}(e^{iB})`, for `B` near `0`;
+  `eventually_avgLoopsLtIn_levelUnitData_levelMinimiser`: the loops of `V^{(j)}` lie strictly
+  inside the ball there.
 * `CoreLean.WilsonLoop.levelFunction_comp_adField`: `f_{j+1} ∘ Ad_w = f_{j+1}` near `0`;
   `zeroCouplingFunction_comp_adField`: the same for `F_m`.
 * `CoreLean.WilsonLoop.LatticeSymm.expChart_fieldEquiv`, `Data.expLayer_fieldEquiv`: `e^{i hB}` is
@@ -322,26 +331,21 @@ end ZeroCouplingSetting
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
-/-- **The transports read by the form of the step are means at `U_{j+1}(e^{iB})`, for `B` near
-`0`** (Core `def:unit-form`, `lem:moved-transports`(iii), `lem:group-mean` at the background of the
-data `e^{iB}`), for every setting, at every level `j + 1 ≤ n + 1` of every torus of the chain which
-admits the step `n + 1`: the hypothesis of the gauge invariance of `Z^{(j)}`
-(`gaussianNormalisation_gauge`).  The data `e^{iB}` are regular with every constant `ε > 0` for `B`
-near `0`, so the point of the step at the data `e^{iB}` (`ZeroCouplingSetting.levelStepPoint`),
-with `ε` so small that `4 B₃ ε ≤ a^v_1` and `2 B₃ ε ≤ α`, is in the setting of a step for
-`M_c = L^e` (`ZeroCouplingSetting.eventually_isStepSetting_levelStepPoint`), where the transports
-of the pair and of the blocks of `Γ_{j+1}` are means (the explicit forms of
-`DomainSeq.stepBackgroundData_pair_hasMeanTransports_of_le` and
-`DomainSeq.hasBlockMeanTransports_stepBackground_of_le`).  The number `α` depends on `r = P.r`;
-the neighbourhood of `0` depends on the setting, which is all the statement asks. -/
-theorem eventually_hasMeanTransports_levelUnitData_levelMinimiser (P : ZeroCouplingSetting G L)
+/-- **A property of the steps with small regular data holds at the point of the step at the data
+`e^{iB}`, for `B` near `0`** (Core, `def:step-setting`, `def:polarisation`): for every setting, at
+every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`, a property
+which holds eventually along `StepPoint.smallRegularSteps` holds at the point of the step at the
+data `e^{iB}` (`ZeroCouplingSetting.levelStepPoint`) for `B` near `0`, for some constant `ε` of the
+regularity of the data.  The data `e^{iB}` are regular with every constant `ε > 0` for `B` near
+`0`, and with `ε` so small that `4 B₃ ε ≤ a^v_1` and `2 B₃ ε ≤ α`, `α` the number of the property,
+that point is in the setting of a step for `M_c = L^e`
+(`ZeroCouplingSetting.eventually_isStepSetting_levelStepPoint`). -/
+theorem ZeroCouplingSetting.exists_eventually_levelStepPoint (P : ZeroCouplingSetting G L)
+    {Q : StepPoint G → Prop}
+    (hQ : ∀ᶠ p in StepPoint.smallRegularSteps P.isLogRadius G.lieInput_of_compactSpace L, Q p)
     {n m j : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
-    ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).HasMeanTransports := by
-  obtain ⟨α, hα, h⟩ := StepPoint.eventually_smallRegularSteps_iff.1
-    ((DomainSeq.stepBackgroundData_pair_hasMeanTransports_of_le P.isLogRadius
-      G.lieInput_of_compactSpace L).and
-    (DomainSeq.hasBlockMeanTransports_stepBackground_of_le P.isLogRadius
-      G.lieInput_of_compactSpace L))
+    ∃ ε : ℝ, ∀ᶠ B in 𝓝 0, Q (P.levelStepPoint n m j hj B ε) := by
+  obtain ⟨α, hα, h⟩ := StepPoint.eventually_smallRegularSteps_iff.1 hQ
   have hB₃ : 0 < P.K.B₃ := P.K.B₃_pos
   -- the constant of the regularity of the data
   set ε := min (P.K.a₁v / (4 * P.K.B₃)) (α / (2 * P.K.B₃))
@@ -355,12 +359,60 @@ theorem eventually_hasMeanTransports_levelUnitData_levelMinimiser (P : ZeroCoupl
     rw [le_div_iff₀ (by positivity)] at this
     linarith
   have hLe : L ≤ L ^ P.e := Nat.le_self_pow (by have := P.eM₁_le; have := P.K.two_le_eM₁; omega) L
+  refine ⟨ε, ?_⟩
   filter_upwards [P.eventually_isStepSetting_levelStepPoint hm hj le_rfl hε h₄] with B hB
   have hεa : ε ≤ P.K.a₁v := by nlinarith [P.K.one_le_B₃]
-  obtain ⟨hpair, hblock⟩ := h (P.levelStepPoint n m j hj B ε) rfl _ hB hLe hB₃.le hεa h₂
+  exact h (P.levelStepPoint n m j hj B ε) rfl _ hB hLe hB₃.le hεa h₂
+
+/-- **The transports read by the form of the step are means at `U_{j+1}(e^{iB})`, for `B` near
+`0`** (Core `def:unit-form`, `lem:moved-transports`(iii), `lem:group-mean` at the background of the
+data `e^{iB}`), for every setting, at every level `j + 1 ≤ n + 1` of every torus of the chain which
+admits the step `n + 1`: the hypothesis of the gauge invariance of `Z^{(j)}`
+(`gaussianNormalisation_gauge`).  For `B` near `0` the point of the step at the data `e^{iB}` is in
+the setting of a step with small regular data
+(`ZeroCouplingSetting.exists_eventually_levelStepPoint`), where the transports of the pair and of
+the blocks of `Γ_{j+1}` are means (the explicit forms of
+`DomainSeq.stepBackgroundData_pair_hasMeanTransports_of_le` and
+`DomainSeq.hasBlockMeanTransports_stepBackground_of_le`).  The neighbourhood of `0` depends on the
+setting, which is all the statement asks. -/
+theorem eventually_hasMeanTransports_levelUnitData_levelMinimiser (P : ZeroCouplingSetting G L)
+    {n m j : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+    ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).HasMeanTransports := by
+  obtain ⟨ε, h⟩ := P.exists_eventually_levelStepPoint
+    ((DomainSeq.stepBackgroundData_pair_hasMeanTransports_of_le P.isLogRadius
+      G.lieInput_of_compactSpace L).and
+    (DomainSeq.hasBlockMeanTransports_stepBackground_of_le P.isLogRadius
+      G.lieInput_of_compactSpace L)) hm hj
+  filter_upwards [h] with B ⟨hpair, hblock⟩
   exact ⟨hpair, hblock _ fun _ hy ↦ ⟨0, by
     rw [DomainSeq.coarse_stepCoordinateSets, Scales.mem_bondsMeeting]
     exact Or.inl (Finset.mem_sdiff.1 ((P.levelStepPoint n m j hj B ε).D.mem_layer.1 hy)).1⟩⟩
+
+/-- **The loops of the average `V^{(j)}` of `U_{j+1}(e^{iB})` lie strictly inside the ball, for `B`
+near `0`** (Core `lem:average-domain`(i), `lem:unit-average-bond` at the background of the data
+`e^{iB}`, the regime of `lem:permuted-grid-maps`), for every setting, at every level
+`j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`: the hypothesis of the
+invariance of `Z^{(j)}` under the symmetries of the lattice (`gaussianNormalisation_latticeSymm`).
+For `B` near `0` the point of the step at the data `e^{iB}` is in the setting of a step with small
+regular data (`ZeroCouplingSetting.exists_eventually_levelStepPoint`), where at every bond of
+`𝖼(𝕋)`, which are all the bonds of `T^{(j+1)}`, the average `V^{(j)}` satisfies the hypothesis of
+`lem:unit-average-bond` (`DomainSeq.exists_isNearTrivialWith_stepBackground_of_le`), so that its
+loops lie strictly inside the ball (`IsNearTrivialWith.avgLoopsLtAt`). -/
+theorem eventually_avgLoopsLtIn_levelUnitData_levelMinimiser (P : ZeroCouplingSetting G L)
+    {n m j : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+    ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).config.AvgLoopsLtIn
+      P.r (P.chainScales n m).L := by
+  obtain ⟨ε, h⟩ := P.exists_eventually_levelStepPoint
+    (DomainSeq.exists_isNearTrivialWith_stepBackground_of_le P.isLogRadius
+      G.lieInput_of_compactSpace L) hm hj
+  filter_upwards [h] with B hB μ y
+  obtain ⟨u, A, hnear, -⟩ := hB (μ, y) (by
+    rw [DomainSeq.coarse_stepCoordinateSets]
+    erw [DomainSeq.torus_Ω_of_le le_rfl, Scales.bondsMeeting_univ]
+    exacts [Finset.mem_univ _, (P.levelStepPoint n m j hj B ε).succ_le_k])
+  exact hnear.avgLoopsLtAt P.isLogRadius (P.chainScales n m).odd_L
+    ((P.chainScales n m).two_le_cellNum _)
+    (unitNearRadius_le_unitRadius P.isLogRadius.pos (P.chainScales n m).L_pos)
 
 /-- **The functionals of the levels are invariant under the constant gauge transformations** near
 `0`, in the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step

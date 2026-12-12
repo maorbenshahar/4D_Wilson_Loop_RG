@@ -26,6 +26,7 @@ import CoreLean.WilsonLoop.Core.AverageCovariance
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
+import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
@@ -117,6 +118,7 @@ import CoreLean.WilsonLoop.Core.FluctuationJacobian
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 import CoreLean.WilsonLoop.Core.FluctuationPolymers
+import CoreLean.WilsonLoop.Core.FormPullback
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FurtherPotentials
 import CoreLean.WilsonLoop.Core.GaugeTree
