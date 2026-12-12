@@ -24,13 +24,16 @@ empty, and its word is the product of the leading words `Π_c ntr π_c(U(γ_c))`
 an ensemble the observable `W_𝒞` (`Ensemble.prod_ntrL_toHom_hol_eq_observable`).  So the
 expansion holds at the step from order zero with nothing assumed: the product of the leading words
 at the configuration of integration `e^{iB'}U_1` is `Σ_𝔜 w(∅, 𝔜)`
-(`prod_ntrL_move_hol_eq_sum`), the term of `𝔜 = ∅` being the product at `U_1`
-(`glue_factorGroups_empty_orderZeroTransport`).
+(`prod_ntrL_move_hol_eq_sum`; for the observable of an ensemble,
+`Ensemble.observable_move_eq_sum`), the term of `𝔜 = ∅` being the product at `U_1`
+(`IsArcFamily.expansionTerm_orderZeroTransport_empty`).
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.orderZeroTransport`: the transports `π_c(e^{i𝐇(s, B')}U(b))` of the step
   from order zero.
+* `CoreLean.WilsonLoop.Ensemble.noIntervals`: the intervals of the empty family on the loops of an
+  ensemble.
 
 ## Main statements
 
@@ -45,8 +48,12 @@ at the configuration of integration `e^{iB'}U_1` is `Σ_𝔜 w(∅, 𝔜)`
   are local and entire.
 * `CoreLean.WilsonLoop.prod_ntrL_move_hol_eq_sum`: [WL] `lem:word-expansion` and
   `eq:word-expansion` at the step from order zero.
-* `CoreLean.WilsonLoop.glue_factorGroups_empty_orderZeroTransport`: its term of `𝔜 = ∅` is the
-  product of the leading words at `U_1`, those of the step `1`.
+* `CoreLean.WilsonLoop.Ensemble.observable_move_eq_sum`: the same for the observable of an
+  ensemble, at the canonical empty family `Ensemble.noIntervals`.
+* `CoreLean.WilsonLoop.IsArcFamily.expansionTerm_orderZeroTransport_empty`: its term of `𝔜 = ∅` is
+  the product of the leading words at `U_1`, those of the step `1`;
+  `CoreLean.WilsonLoop.IsArcFamily.paramExp_expansionTerm_orderZeroTransport_empty`: the same for
+  any graph of the components and any sets of the factors.
 
 ## Implementation notes
 
@@ -247,19 +254,9 @@ theorem prod_ntrL_move_hol_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComp
     (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
       Matrix (Fin (π I.1.1).dim) (Fin (π I.1.1).dim) ℂ) :
     ∏ c, ntrL ((π c).toHom ((U.move B' hB').hol (γ c)) : Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ) =
-      ∑ 𝔜 with (wallGraph (ZMod g.num)).IsComponentFamily 𝔜 ∧
-          ∀ Z ∈ 𝔜, ¬Disjoint Z ((familyFactors ints ∅).biUnion
-            (g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ (γ x.1).get x.2) dep)),
-        (ofPiTensorProduct (familyLoopsWord (𝒜 := fun c ↦ Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ)
-          (fun _ ↦ ntrL) 1 (familyFactorPlaces ints ∅)
-            (familyFactors ints ∅))).glue
-          (ParamExp.factorGroups (wallGraph (ZMod g.num)) (𝔜.sup id) fun a ↦
-            g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ (γ x.1).get x.2) dep a)
-          fun G ↦ ParamExp.coeff ((wallGraph (ZMod g.num)).touchingPart (𝔜.sup id)
-              (G.1.biUnion fun a ↦
-                g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ (γ x.1).get x.2) dep a))
-            (fun s ↦ tprodL ℂ fun a : G.1 ↦
-              h.factorTensor (orderZeroTransport hG g U B' π s) (Y s) a) 0 := by
+      ∑ 𝔜 ∈ g.activeFamilies ints ∅ dep,
+        h.expansionTerm g dep (𝒜 := fun c ↦ Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ)
+          (fun _ ↦ ntrL) (orderZeroTransport hG g U B' π) Y 𝔜 := by
   rw [← h.word_one_eq_sum g dep (fun _ ↦ ntrL)
       (fun c _ ↦ dependsOnTouching_orderZeroTransport hG g U B' π c _)
       (fun W ↦ (notMem_empty _ W.2).elim) one_lt_two
@@ -272,23 +269,73 @@ theorem prod_ntrL_move_hol_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComp
 /-- **The term of `𝔜 = ∅` at the step from order zero is the product of the leading words at
 `U`** ([WL] `lem:word-expansion`: "the term `𝔜 = ∅` is the word of `𝔅` at `U_{k+1}`; for `𝔅 = ∅`
 it is the product of the leading words of the step `k + 1`"): over no component every transport
-has its value at `s = 0`, the transport of `U`, and the term is `Π_c ntr π_c(U(γ_c))`. -/
-theorem glue_factorGroups_empty_orderZeroTransport (h : IsArcFamily ints (∅ : Finset Q))
-    (Γ : SimpleGraph g.Idx) (D : familyFactors ints ∅ → Finset g.Idx)
+has its value at `s = 0`, the transport of `U`, and the term is `Π_c ntr π_c(U(γ_c))`, for any
+graph `Γ` of the components and any sets `D a` of the factors.  At the graph of the walls and the
+cubes of the factors this is `IsArcFamily.expansionTerm_orderZeroTransport_empty`. -/
+theorem IsArcFamily.paramExp_expansionTerm_orderZeroTransport_empty
+    (h : IsArcFamily ints (∅ : Finset Q)) (Γ : SimpleGraph g.Idx)
+    (D : familyFactors ints ∅ → Finset g.Idx)
     (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
       Matrix (Fin (π I.1.1).dim) (Fin (π I.1.1).dim) ℂ) :
-    (ofPiTensorProduct (familyLoopsWord (𝒜 := fun c ↦ Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ)
-          (fun _ ↦ ntrL) 1 (familyFactorPlaces ints ∅)
-        (familyFactors ints ∅))).glue (ParamExp.factorGroups Γ ∅ D)
-      (fun G ↦ ParamExp.coeff (Γ.touchingPart ∅ (G.1.biUnion D))
-        (fun s ↦ tprodL ℂ fun a : G.1 ↦
-          h.factorTensor (orderZeroTransport hG g U B' π s) (Y s) a) 0) =
+    ParamExp.expansionTerm Γ (ofPiTensorProduct (familyLoopsWord
+        (𝒜 := fun c ↦ Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ) (fun _ ↦ ntrL) 1
+        (familyFactorPlaces ints ∅) (familyFactors ints ∅))) D
+      (fun a s ↦ h.factorTensor (orderZeroTransport hG g U B' π s) (Y s) a) ∅ =
       ∏ c, ntrL ((π c).toHom (U.hol (γ c)) : Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ) := by
-  rw [h.glue_factorGroups_empty_factorTensor_empty g Γ D]
+  rw [h.paramExp_expansionTerm_empty_eq_prod g Γ D]
   simp only [Irrep.coe_toHom_hol]
   refine prod_congr rfl fun c _ ↦ congrArg (fun l ↦ ntrL (List.prod l)) ?_
   exact List.map_congr_left fun b _ ↦ orderZeroTransport_zero hG g U B' π c b
 
+/-- **The term `w(∅, ∅)` at the step from order zero is the product of the leading words at `U`**
+([WL] `lem:word-expansion`: "for `𝔅 = ∅` it is the product of the leading words of the step
+`k + 1`"): `Π_c ntr π_c(U(γ_c))`, those of the step `1`. -/
+theorem IsArcFamily.expansionTerm_orderZeroTransport_empty (h : IsArcFamily ints (∅ : Finset Q))
+    (dep : Q → Finset (Site m))
+    (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
+      Matrix (Fin (π I.1.1).dim) (Fin (π I.1.1).dim) ℂ) :
+    h.expansionTerm g dep (𝒜 := fun c ↦ Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ)
+        (fun _ ↦ ntrL) (orderZeroTransport hG g U B' π) Y ∅ =
+      ∏ c, ntrL ((π c).toHom (U.hol (γ c)) : Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ) :=
+  IsArcFamily.paramExp_expansionTerm_orderZeroTransport_empty hG g U B' π h _ _ Y
+
 end OrderZero
+
+/-! ### The observable of an ensemble -/
+
+namespace Ensemble
+
+variable {r : ℕ} [NeZero (r * n)] (hG : G.LieInput) (E : Ensemble n G) (g : CubeGrid (r * n))
+  (U : GField G (r * n)) (B' : Fin 4 → Site (r * n) → Matrix (Fin N) (Fin N) ℂ)
+
+/-- **No intervals on the loops of an ensemble**: the intervals of the members of a family without
+members, the canonical empty family of the steps from order zero. -/
+abbrev noIntervals : Empty → Finset (Σ c : Fin E.loops.length,
+    CyclicArc (refinePath r E.loops[c].1.bonds).length) :=
+  fun _ ↦ ∅
+
+/-- **[WL] `lem:word-expansion` at the step from order zero, for the observable of an ensemble**
+([WL] `sec:localisation-expansion`, "The step from order zero", and `eq:ensemble-observable`): the
+observable `W_𝒞 = Π_i χ_i` at the configuration of integration `e^{iB'}U`, for a field `B'` with
+values in `𝔤`, is `Σ_𝔜 w(∅, 𝔜)`, the sum over the families `𝔜` of connected, pairwise separated
+unions of cubes of the grid `g` which meet a cube of a fine bond of a loop, of the terms of the
+empty family at the transports `π_c(e^{i𝐇(s, B')}U(b))` of the field `𝐇(s, B')(μ, x) =
+s(Δ_x)B'(μ, x)` of the step (`prod_ntrL_move_hol_eq_sum` at the canonical empty family
+`Ensemble.noIntervals`).  Its term of `𝔜 = ∅` is the observable at `U`
+(`IsArcFamily.expansionTerm_orderZeroTransport_empty`,
+`Ensemble.prod_ntrL_toHom_hol_eq_observable`). -/
+theorem observable_move_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
+    (hB' : ∀ μ x, B' μ x ∈ G.lie) :
+    E.observable r (U.move B' hB') =
+      ∑ 𝔜 ∈ g.activeFamilies E.noIntervals ∅ (fun _ ↦ ∅),
+        (isArcFamily_empty (ints := E.noIntervals)).expansionTerm g (fun _ ↦ ∅)
+          (𝒜 := fun c ↦ Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ) (fun _ ↦ ntrL)
+          (orderZeroTransport hG g U B' fun c : Fin E.loops.length ↦ E.loops[c].2)
+          (fun _ W ↦ isEmptyElim W) 𝔜 := by
+  rw [← E.prod_ntrL_toHom_hol_eq_observable]
+  exact prod_ntrL_move_hol_eq_sum hG g U B' (fun c : Fin E.loops.length ↦ E.loops[c].2) hB'
+    isArcFamily_empty _ _
+
+end Ensemble
 
 end CoreLean.WilsonLoop

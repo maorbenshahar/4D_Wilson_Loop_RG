@@ -28,6 +28,10 @@ two linkings agree when the sets of the factors other than the members are cliqu
 * `ParamExp.factorGroups Γ S D`: the partition of the factors by the class of `Γ ⊔ fromSets D` in
   `S` which they touch (`SimpleGraph.touchingPart`): the factors touched by each group, and the
   untouched factors (those whose sets miss `S`), which form one part if there are any.
+* `ParamExp.groupTensor Γ sp D g S`: the tensors `Y_G` of the groups, the coefficients over `G`
+  of the products of the factors which `G` touches.
+* `ParamExp.expansionTerm Γ sp D g S`: the term of the expansion, the word formed from the tensors
+  `Y_G` and the untouched factors at the base point (`[WL]`'s `w(𝔅, 𝔜)` for `S = ⋃𝔜`).
 
 ## Main statements
 
@@ -37,14 +41,13 @@ two linkings agree when the sets of the factors other than the members are cliqu
 * `ParamExp.pairwise_disjoint_touchingPart_factorGroups`: the groups touch disjoint parts of `S`;
   `ParamExp.touchingPart_biUnion_factorGroups_eq`: if every component of `S` is active, the part of
   `S` touched by the factors of a group is a class of `Γ ⊔ fromSets D` in `S`, the group `G`.
-* `ParamExp.coeff_eq_glue_factorGroups`: if every component of `S` is active,
-  `Φ_S = J((Y_G)_G, (g k)(0)_{k untouched})`, `Y_G` the coefficient over `G` of the product of the
-  factors which `G` touches.
-* `ParamExp.apply_one_eq_sum_glue_factorGroups`, `ParamExp.apply_one_eq_sum_isComponentFamily_glue`:
-  **the abstract `lem:word-expansion`**, `Φ(1) = Σ_𝔜 w(𝔜)`, the sum over the families `𝔜` of
-  connected, pairwise separated, active sets of vertices, `w(𝔜)` the word formed from the `Y_G` of
-  the groups of `⋃𝔜` and the untouched factors at `0`.
-* `ParamExp.glue_factorGroups_empty`: the term of `𝔜 = ∅` is the word at the base point.
+* `ParamExp.coeff_eq_expansionTerm`: if every component of `S` is active,
+  `Φ_S = J((Y_G)_G, (g k)(0)_{k untouched})`, the term of `S`.
+* `ParamExp.apply_one_eq_sum_expansionTerm`,
+  `ParamExp.apply_one_eq_sum_componentFamiliesMeeting`: **the abstract `lem:word-expansion`**,
+  `Φ(1) = Σ_𝔜 w(𝔜)`, the sum over the families `𝔜` of connected, pairwise separated, active sets
+  of vertices (`SimpleGraph.componentFamiliesMeeting`), `w(𝔜)` the term of `⋃𝔜`.
+* `ParamExp.expansionTerm_empty`: the term of `𝔜 = ∅` is the word at the base point.
 * `ParamExp.touchingPart_biUnion_mem_parts`: the groups are classes of `Γ ⊔ fromSets D` in `S`;
   `ParamExp.touchingPart_biUnion_part_factorGroups_eq_empty_iff`: the untouched factors are those
   whose sets miss `S`.
@@ -245,18 +248,65 @@ theorem coeff_touchingPart_eq_glue (sp : m.PartitionSplitting B)
 
 variable {D : K → Finset ι} {g : ∀ k, (ι → ℂ) → E k}
 
+section Term
+
+omit [Fintype ι] [CompleteSpace F]
+
+/-- **The tensor `Y_G` of a group** (`[WL]`, "Arcs and groups" before `lem:word-expansion`: "we
+define the tensor `Y_G` by applying the operations `Π_{Y ∈ G} Π_{Δ ⊂ Y} ∫_0^1 ds(Δ) ∂_{s(Δ)}` to
+the ordered products … of the insertions … and of the transports … at `s(Δ) = 0` for every cube
+outside the components of `G`"): for a part `P` of the groups of factors over `S`, the coefficient
+at the base point `0`, over the part of `S` which the factors of `P` touch, of the product
+`sp.blockProd P` of these factors.  For the part of the untouched factors it is their product at
+the base point (`ParamExp.groupTensor_eq_of_touchingPart_eq_empty`).
+
+A block of `factorGroups` holds every factor whose set `D k` meets the class, for instance a
+transport whose bond has only one end's cube in the group, so the tensor can differ from [WL]'s
+`Y_G`, whose block holds the factors on the pieces of the group; the term `w(𝔅, 𝔜)` they form
+(`ParamExp.expansionTerm`) is the same. -/
+def groupTensor (sp : m.PartitionSplitting B) (D : K → Finset ι) (g : ∀ k, (ι → ℂ) → E k)
+    (S : Finset ι) (P : (factorGroups Γ S D).parts) : B P :=
+  coeff (Γ.touchingPart S (P.1.biUnion D)) (fun p ↦ sp.blockProd P fun i ↦ g i p) 0
+
+/-- **The term of the expansion over a set of parameters** (`[WL]` `lem:word-expansion`, the term
+`w(𝔅, 𝔜)` for `S = ⋃𝔜`): the word `J` of the splitting, over the partition of the factors into
+the groups over `S`, formed from the tensors `Y_G` of the groups (`ParamExp.groupTensor`) and the
+product of the untouched factors at the base point.  It is defined for every set `S`; [WL]'s term
+of a family `𝔜` is the term of `S = ⋃𝔜`. -/
+def expansionTerm (sp : m.PartitionSplitting B) (D : K → Finset ι) (g : ∀ k, (ι → ℂ) → E k)
+    (S : Finset ι) : F :=
+  sp.glue (factorGroups Γ S D) (groupTensor Γ sp D g S)
+
+/-- The tensor of a part which touches no parameter of `S` is the product of its factors at the
+base point. -/
+theorem groupTensor_eq_of_touchingPart_eq_empty (sp : m.PartitionSplitting B) {S : Finset ι}
+    {P : (factorGroups Γ S D).parts}
+    (hP : Γ.touchingPart S (P.1.biUnion D) = ∅) :
+    groupTensor Γ sp D g S P = sp.blockProd P fun i ↦ g i 0 := by
+  rw [groupTensor, hP, coeff_empty]
+
+variable (D g) in
+/-- **The term of the empty family** (`[WL]`, `lem:word-expansion`: "the term `𝔜 = ∅` is the
+word of `𝔅` at `U_{k+1}`", the base point): over `S = ∅` every factor is untouched, and the term
+is the word `m((g k)(0))_k`, whatever the graph `Γ` and the sets `D k`. -/
+theorem expansionTerm_empty (sp : m.PartitionSplitting B) :
+    expansionTerm Γ sp D g ∅ = m fun k ↦ g k 0 := by
+  rw [expansionTerm, sp.apply_eq_glue (factorGroups Γ ∅ D) fun k ↦ g k 0]
+  exact congrArg _ (funext fun P ↦
+    groupTensor_eq_of_touchingPart_eq_empty Γ sp (subset_empty.1 touchingPart_subset))
+
+end Term
+
 /-- **The coefficient of the word over a set of active components** (`[WL]`, the proof of
 `lem:word-expansion`): if every component of `S` meets a set `D k`, the coefficient of
-`Φ = m ∘ (g k)_k` over `S` is the word `J` formed from the tensors `Y_G`, the coefficients over the
-groups `G` of the products of the factors which they touch
-(`ParamExp.touchingPart_biUnion_factorGroups_eq`), and the product of the untouched factors at
-the base point. -/
-theorem coeff_eq_glue_factorGroups (sp : m.PartitionSplitting B) {S : Finset ι}
+`Φ = m ∘ (g k)_k` over `S` is the term `ParamExp.expansionTerm`, the word `J` formed from the
+tensors `Y_G`, the coefficients over the groups `G` of the products of the factors which they
+touch (`ParamExp.touchingPart_biUnion_factorGroups_eq`), and the product of the untouched factors
+at the base point. -/
+theorem coeff_eq_expansionTerm (sp : m.PartitionSplitting B) {S : Finset ι}
     (hg : ∀ k, DependsOnTouching Γ (D k) (g k)) (hga : ∀ k, AnalyticOnNhd ℂ (g k) (unitBox S 0))
     (hS : Γ.ComponentsMeet S (univ.biUnion D)) :
-    coeff S (fun p ↦ m fun k ↦ g k p) 0 =
-      sp.glue (factorGroups Γ S D) fun P ↦
-        coeff (Γ.touchingPart S (P.1.biUnion D)) (fun p ↦ sp.blockProd P fun i ↦ g i p) 0 := by
+    coeff S (fun p ↦ m fun k ↦ g k p) 0 = expansionTerm Γ sp D g S := by
   have h := coeff_touchingPart_eq_glue Γ sp _ hg hga pairwise_disjoint_touchingPart_factorGroups
   rwa [touchingPart_eq_self_iff.2 hS] at h
 
@@ -264,47 +314,35 @@ theorem coeff_eq_glue_factorGroups (sp : m.PartitionSplitting B) {S : Finset ι}
 `g k` analytic on the open polydisc of a radius `r > 1`,
 `Φ(1) = Σ_S J((Y_G)_G, (g k)(0)_{k untouched})`, the sum over the sets `S` of vertices every
 component of which meets a set `D k`.  The term of `S = ∅` is the word at the base point
-(`ParamExp.glue_factorGroups_empty`). -/
-theorem apply_one_eq_sum_glue_factorGroups (sp : m.PartitionSplitting B)
+(`ParamExp.expansionTerm_empty`). -/
+theorem apply_one_eq_sum_expansionTerm (sp : m.PartitionSplitting B)
     (hg : ∀ k, DependsOnTouching Γ (D k) (g k)) {r : ℝ} (hr : 1 < r)
     (hga : ∀ k, AnalyticOnNhd ℂ (g k) (ball 0 r)) :
-    m (fun k ↦ g k 1) = ∑ S with Γ.ComponentsMeet S (univ.biUnion D),
-      sp.glue (factorGroups Γ S D) fun P ↦
-        coeff (Γ.touchingPart S (P.1.biUnion D)) (fun p ↦ sp.blockProd P fun i ↦ g i p) 0 := by
+    m (fun k ↦ g k 1) =
+      ∑ S with Γ.ComponentsMeet S (univ.biUnion D), expansionTerm Γ sp D g S := by
   have hΦ : AnalyticOnNhd ℂ (fun p ↦ m fun k ↦ g k p) (ball 0 r) := fun p hp ↦
     (m.analyticOnNhd _ (Set.mem_univ _)).comp (AnalyticAt.pi fun k ↦ hga k p hp)
   have h0 : (0 : ι → ℂ) ∈ ball (0 : ι → ℂ) r := mem_ball_self (by linarith)
   rw [(DependsOnTouching.comp hg fun x ↦ m x).apply_one_eq_sum_coeff hr hΦ]
-  refine sum_congr rfl fun S hS ↦ coeff_eq_glue_factorGroups Γ sp hg
+  refine sum_congr rfl fun S hS ↦ coeff_eq_expansionTerm Γ sp hg
     (fun k ↦ (hga k).mono (unitBox_subset_ball hr h0)) (mem_filter.1 hS).2
 
 /-- **The abstract `lem:word-expansion`** (`[WL]`, `eq:word-expansion`): `Φ(1) = Σ_𝔜 w(𝔜)`, the
 sum over the families `𝔜` of connected, pairwise separated sets of vertices of `Γ` each of which
-meets a set `D k` (is active), `w(𝔜)` the word formed from the tensors `Y_G` of the groups of
-`⋃𝔜` and the untouched factors at the base point.
+meets a set `D k` (is active, `SimpleGraph.componentFamiliesMeeting`), `w(𝔜)` the word formed from
+the tensors `Y_G` of the groups of `⋃𝔜` and the untouched factors at the base point
+(`ParamExp.expansionTerm`).
 
 Of the lemma, this is `eq:word-expansion`; the term of `𝔜 = ∅` is the word at the base point
-(`ParamExp.glue_factorGroups_empty`), and `Y_G` depends only on the parameters of `G` by
-construction, being a coefficient over `G`. -/
-theorem apply_one_eq_sum_isComponentFamily_glue [DecidablePred Γ.IsComponentFamily]
+(`ParamExp.expansionTerm_empty`), and `Y_G` depends only on the parameters of `G` by
+construction, being a coefficient over `G` (`ParamExp.groupTensor`). -/
+theorem apply_one_eq_sum_componentFamiliesMeeting [DecidablePred Γ.IsComponentFamily]
     (sp : m.PartitionSplitting B) (hg : ∀ k, DependsOnTouching Γ (D k) (g k)) {r : ℝ}
     (hr : 1 < r) (hga : ∀ k, AnalyticOnNhd ℂ (g k) (ball 0 r)) :
-    m (fun k ↦ g k 1) = ∑ 𝔜 with Γ.IsComponentFamily 𝔜 ∧ ∀ Y ∈ 𝔜, ¬Disjoint Y (univ.biUnion D),
-      sp.glue (factorGroups Γ (𝔜.sup id) D) fun P ↦
-        coeff (Γ.touchingPart (𝔜.sup id) (P.1.biUnion D))
-          (fun p ↦ sp.blockProd P fun i ↦ g i p) 0 := by
-  rw [apply_one_eq_sum_glue_factorGroups Γ sp hg hr hga, sum_componentsMeet]
-
-omit [Fintype ι] [CompleteSpace F] in
-/-- **The term of the empty family** (`[WL]`, `lem:word-expansion`: "the term `𝔜 = ∅` is the
-word of `𝔅` at `U_{k+1}`", the base point): over `S = ∅` every factor is untouched, and the term
-is the word `m((g k)(0))_k`. -/
-theorem glue_factorGroups_empty (sp : m.PartitionSplitting B) :
-    sp.glue (factorGroups Γ ∅ D) (fun P ↦
-      coeff (Γ.touchingPart ∅ (P.1.biUnion D)) (fun p ↦ sp.blockProd P fun i ↦ g i p) 0) =
-      m fun k ↦ g k 0 := by
-  simp only [subset_empty.1 touchingPart_subset, coeff_empty]
-  exact (sp.apply_eq_glue (factorGroups Γ ∅ D) fun k ↦ g k 0).symm
+    m (fun k ↦ g k 1) =
+      ∑ 𝔜 ∈ Γ.componentFamiliesMeeting (univ.biUnion D), expansionTerm Γ sp D g (𝔜.sup id) := by
+  rw [apply_one_eq_sum_expansionTerm Γ sp hg hr hga,
+    Γ.sum_componentsMeet_eq_sum_componentFamiliesMeeting]
 
 end Analytic
 

@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.ParameterCoefficient
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
+import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
 
 /-!
 # The expansion in localisation parameters over families of active components
@@ -181,8 +181,8 @@ vertices of `Γ` (for cubes: no cube and no wall in common) each of which meets 
 theorem apply_one_eq_sum_isComponentFamily [Fintype ι] [DecidablePred Γ.IsComponentFamily]
     [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F] (hg : DependsOnTouching Γ D g)
     {r : ℝ} (hr : 1 < r) (hga : AnalyticOnNhd ℂ g (ball 0 r)) :
-    g 1 = ∑ 𝔜 with Γ.IsComponentFamily 𝔜 ∧ ∀ Y ∈ 𝔜, ¬Disjoint Y D, coeff (𝔜.sup id) g 0 := by
-  rw [hg.apply_one_eq_sum_coeff hr hga, SimpleGraph.sum_componentsMeet]
+    g 1 = ∑ 𝔜 ∈ Γ.componentFamiliesMeeting D, coeff (𝔜.sup id) g 0 := by
+  rw [hg.apply_one_eq_sum_coeff hr hga, Γ.sum_componentsMeet_eq_sum_componentFamiliesMeeting]
 
 end DependsOnTouching
 

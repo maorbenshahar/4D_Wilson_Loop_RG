@@ -18,7 +18,7 @@ remark after `eq:parameter-expansion`): the bond of a transport, and the depende
 a member `W`.  These are the cubes of `π_k` which meet the bond (`CubeGrid.bondCubes`) and the
 cubes which share a site with `X^+_W` (`CubeGrid.meeting`) (`CubeGrid.wordFactorCubes`).
 
-The abstract expansion `ParamExp.apply_one_eq_sum_isComponentFamily_glue` applies to the word of
+The abstract expansion `ParamExp.apply_one_eq_sum_componentFamiliesMeeting` applies to the word of
 the family as a multilinear map of its factors, with the splitting of the word through the tensor
 products of the groups of factors, and gives [WL] `eq:word-expansion`:
 `Φ(1) = Σ_𝔜 w(𝔅, 𝔜)`, the sum over the finite sets `𝔜` of connected unions of cubes of `π_k`
@@ -263,7 +263,7 @@ and the untouched factors at the base point: `Y_G` is the coefficient over the c
 of the tensor product of the factors of `G`, and the word formed from such tensors is the word of
 the loops on products of elementary tensors
 (`CoreLean.WilsonLoop.ofPiTensorProduct_familyLoopsWord_glue_tprod_tprod`).  The term of `𝔜 = ∅`
-is the word at the base point (`ParamExp.glue_factorGroups_empty`).
+is the word at the base point (`ParamExp.expansionTerm_empty`).
 
 The family's factors and their places are a parameter here, with their dependence on the
 parameters as a hypothesis (`ParamExp.DependsOnTouching`), which [WL] derives from property (b) of
@@ -279,15 +279,12 @@ theorem familyLoopsWord_apply_one_eq_sum [DecidablePred (wallGraph (ZMod g.num))
       (g.wordFactorCubes bond dep a) (y a))
     {r : ℝ} (hr : 1 < r) (hya : ∀ a, AnalyticOnNhd ℂ (y a) (ball 0 r)) :
     familyLoopsWord τ T b 𝔐 (fun a ↦ y a 1) =
-      ∑ 𝔜 with (wallGraph (ZMod g.num)).IsComponentFamily 𝔜 ∧
-          ∀ Y ∈ 𝔜, ¬Disjoint Y (𝔐.biUnion (g.wordFactorCubes bond dep)),
-        (ofPiTensorProduct (familyLoopsWord τ T b 𝔐)).glue
-          (ParamExp.factorGroups (wallGraph (ZMod g.num)) (𝔜.sup id)
-            fun a : 𝔐 ↦ g.wordFactorCubes bond dep a)
-          fun G ↦ ParamExp.coeff ((wallGraph (ZMod g.num)).touchingPart (𝔜.sup id)
-              (G.1.biUnion fun a ↦ g.wordFactorCubes bond dep a))
-            (fun s ↦ tprodL ℂ fun a : G.1 ↦ y a s) 0 := by
-  have h := ParamExp.apply_one_eq_sum_isComponentFamily_glue (wallGraph (ZMod g.num))
+      ∑ 𝔜 ∈ (wallGraph (ZMod g.num)).componentFamiliesMeeting
+          (𝔐.biUnion (g.wordFactorCubes bond dep)),
+        ParamExp.expansionTerm (wallGraph (ZMod g.num))
+          (ofPiTensorProduct (familyLoopsWord τ T b 𝔐)) (fun a : 𝔐 ↦ g.wordFactorCubes bond dep a) y
+          (𝔜.sup id) := by
+  have h := ParamExp.apply_one_eq_sum_componentFamiliesMeeting (wallGraph (ZMod g.num))
     (ofPiTensorProduct (familyLoopsWord τ T b 𝔐)) hy hr hya
   have e : (univ : Finset 𝔐).biUnion (fun a ↦ g.wordFactorCubes bond dep a) =
       𝔐.biUnion (g.wordFactorCubes bond dep) := by
@@ -307,14 +304,12 @@ theorem loopsWord_apply_one_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (�
     (hx : ∀ p, ParamExp.DependsOnTouching Γ (D p) (x p)) {r : ℝ} (hr : 1 < r)
     (hxa : ∀ p, AnalyticOnNhd ℂ (x p) (ball 0 r)) :
     loopsWord τ T (fun p ↦ x p 1) =
-      ∑ 𝔜 with Γ.IsComponentFamily 𝔜 ∧ ∀ Y ∈ 𝔜, ¬Disjoint Y (univ.biUnion D),
+      ∑ 𝔜 ∈ Γ.componentFamiliesMeeting (univ.biUnion D),
         familyLoopsWord τ T id (ParamExp.factorGroups Γ (𝔜.sup id) D).parts
-          fun G ↦ ParamExp.coeff (Γ.touchingPart (𝔜.sup id) (G.1.biUnion D))
-            (fun s ↦ tprodL ℂ fun p : G.1 ↦ x p s) 0 := by
-  rw [ParamExp.apply_one_eq_sum_isComponentFamily_glue Γ (ofPiTensorProduct (loopsWord τ T)) hx hr
-    hxa]
-  simp only [ofPiTensorProduct_loopsWord_glue]
-  rfl
+          (ParamExp.groupTensor Γ (ofPiTensorProduct (loopsWord τ T)) D x (𝔜.sup id)) := by
+  rw [ParamExp.apply_one_eq_sum_componentFamiliesMeeting Γ (ofPiTensorProduct (loopsWord τ T)) hx
+    hr hxa]
+  simp only [ParamExp.expansionTerm, ofPiTensorProduct_loopsWord_glue]
 
 end Expansion
 
