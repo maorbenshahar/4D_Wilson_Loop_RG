@@ -292,7 +292,8 @@ namespace BoundaryChangeStep
 variable {H} {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
   (S : H.BoundaryChangeStep eM₁ R₂ σ)
 
-/-- The bonds `𝖻^*(Ω_{n+1})` of the fluctuation of the step. -/
+/-- The bonds `𝖻^*(Ω_{n+1})` of the fluctuation of the step.  They depend on the choice `σ` only;
+the step is an argument for dot notation (`S.unitBonds`). -/
 abbrev unitBonds (_ : H.BoundaryChangeStep eM₁ R₂ σ) :
     Finset (Fin 4 × Site (C.L * C.cellNum (n + 1))) :=
   ℓ.stepUnitBonds σ
@@ -325,11 +326,13 @@ abbrev fluct (A : S.unitBonds → LieSpace S.P.hG) : Fin 4 × Site (C.cellNum n)
 abbrev referenceField (c : (C.s (n + 1) hk).Idx) : GField G (C.cellNum n) :=
   H.stepReferenceField n hk c S.Vn
 
-/-- The cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`, the cubes of the tests of the fluctuation. -/
+/-- The cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`, the cubes of the tests of the fluctuation.  They
+depend on the choice `σ` only; the step is an argument for dot notation (`S.innerCubes`). -/
 abbrev innerCubes (_ : H.BoundaryChangeStep eM₁ R₂ σ) : Finset (C.s (n + 1) hk).Idx :=
   ℓ.stepInnerCubes σ
 
-/-- The cubes of `𝗌_{n+1}` in `S_{n+1}`, the cubes of the tests of the deviation. -/
+/-- The cubes of `𝗌_{n+1}` in `S_{n+1}`, the cubes of the tests of the deviation.  They depend on
+the choice `σ` only; the step is an argument for dot notation (`S.testCubes`). -/
 abbrev testCubes (_ : H.BoundaryChangeStep eM₁ R₂ σ) : Finset (C.s (n + 1) hk).Idx :=
   (C.s (n + 1) hk).inner σ.newS
 

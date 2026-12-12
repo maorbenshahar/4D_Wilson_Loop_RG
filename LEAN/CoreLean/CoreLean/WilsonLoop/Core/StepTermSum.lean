@@ -369,8 +369,9 @@ theorem regionChangeTerm_eq_zero_of_not_exists (h : ¬∃ F, C.cascadeRegion hk 
     T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
   (T.fibreStep (.ofCascade Ω R Λ) w Vout).regionChangeIntegral_eq_zero_of_not_exists h ..
 
-/-- **The term of a union `Λ` outside the start of the cascade vanishes**: no failing bonds give it
-(`regionChangeTerm_eq_zero_of_not_exists`, `CubeSystem.cascadeRegion_subset_cascadeStart`). -/
+/-- **The term of a union `Λ` outside the start of the cascade vanishes** (Core, the remark after
+`def:step-operation`): no failing bonds give it (`regionChangeTerm_eq_zero_of_not_exists`,
+`CubeSystem.cascadeRegion_subset_cascadeStart`). -/
 theorem regionChangeTerm_eq_zero_of_not_subset (h : ¬Λ ⊆ C.cascadeStart hk Ω R) :
     T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
   T.regionChangeTerm_eq_zero_of_not_exists t' Φ fun ⟨_, hF⟩ ↦
