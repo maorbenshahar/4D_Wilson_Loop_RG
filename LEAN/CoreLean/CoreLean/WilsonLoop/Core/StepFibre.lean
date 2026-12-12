@@ -247,8 +247,8 @@ include hw
 `thm:fluctuation-coordinates`(i) at `A = 0`), for `W ∈ 𝒲`: the average of the reference field of
 the fibre is `(W, M(V^{out}_n))` (`stepAverage_stepField`). -/
 theorem coarseField_fibreStep : (T.fibreStep σ w Vout).coarseField = w := by
-  have h := H.stepAverage_stepField (T.isStepReferenceFamily σ.region Vout)
-    T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
+  have h := H.stepAverage_stepField (T.isStepCoordinatePoint_stepRadius hw)
+    (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
   rw [BoundaryChangeStep.coarseField, toBoundaryChangeStep_Vn, h, stepNewField,
     GField.restrict_glue]
 

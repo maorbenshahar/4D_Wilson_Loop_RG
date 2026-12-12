@@ -246,26 +246,25 @@ end Bounds
 variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {hLR : 27 < 8 * C.L * C.R (n + 1)}
   {Ω : ℓ.newRegions hk} {W : Finset (Site C.size)} {V : Data G C.toScales} in
 /-- **The factor `𝒥 / 𝒥|_{A=0}` of `eq:step-identity` is continuous in `A`** on the fluctuations
-with `g ‖A‖_∞ ≤ a`, at a field `W ∈ 𝒲` of a reference family (`IsStepReferenceFamily`), for
-`0 ≤ a ≤ a_8` with `(2 + 4 L³ C_ul) a_8 ≤ a_7` (the first condition of
-`eq:coordinates-constant`): the Jacobian is continuous on the domain of the coordinates
-(`continuousOn_fluctJacobian`), into which `A ↦ (V^{ref}_W, g A)` maps the fluctuations, and the
-denominator does not depend on `A`. -/
-theorem continuousOn_stepJacobianRatio {ε : ℝ} {Vo : GField G (C.cellNum n)}
-    (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo) {a₈ : ℝ}
-    (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤
-      unitFixedRadius H.cubeTest.r C.L) {g a : ℝ} (hg : 0 ≤ g) (ha : 0 ≤ a) (haa₈ : a ≤ a₈)
+with `g ‖A‖_∞ ≤ a`, at a point `(W, V^{out}_n)` in the coordinate setting at `a_8`
+(`IsStepCoordinatePoint`: `W ∈ 𝒲` of a reference family and the first condition
+`(2 + 4 L³ C_ul) a_8 ≤ a_7` of `eq:coordinates-constant`), for `0 ≤ a ≤ a_8`: the Jacobian is
+continuous on the domain of the coordinates (`continuousOn_fluctJacobian`), into which
+`A ↦ (V^{ref}_W, g A)` maps the fluctuations, and the denominator does not depend on `A`. -/
+theorem continuousOn_stepJacobianRatio {ε a₈ : ℝ} {Vo : GField G (C.cellNum n)}
     {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier}
-    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo) :
+    (hp : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a₈ w Vo) {g a : ℝ} (hg : 0 ≤ g) (ha : 0 ≤ a)
+    (haa₈ : a ≤ a₈) :
     ContinuousOn (fun A ↦ H.stepJacobianRatio ℓ hLR Ω W V g A w Vo)
       (fluctDomain H.cubeTest.hG g a) := by
   refine ContinuousOn.div_const ?_ _
   have hm : Set.MapsTo (fun A ↦ (H.stepReference ℓ hLR Ω W V w Vo, H.stepScaledFluct ℓ hLR Ω g A))
       (fluctDomain H.cubeTest.hG g a)
       (fluctChartDomain H.cubeTest.hG H.cubeTest.r (ℓ.stepCoordinateSets hLR Ω) a₈) :=
-    fun A hA ↦ (hfam.isCoordinateSetting w hw).mk_mem_fluctChartDomain
+    fun A hA ↦ hp.isCoordinateSetting.mk_mem_fluctChartDomain
       ((H.norm_lieForm_stepScaledFluct_le ℓ hLR Ω hg ha hA).trans haa₈)
-  exact ((continuousOn_fluctJacobian H.cubeTest.hr C.odd_L (C.three_le_cellNum_succ hk) ha₈).comp
+  exact ((continuousOn_fluctJacobian H.cubeTest.hr C.odd_L (C.three_le_cellNum_succ hk)
+    hp.a₈_le).comp
     (continuous_const.prodMk (H.continuous_stepScaledFluct ℓ hLR Ω g)).continuousOn hm :)
 
 namespace StepIdentitySetting
@@ -291,11 +290,9 @@ theorem fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero (Ω : ℓ.newRegions
     (Φ : GField G (C.cellNum n) → E) {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
     (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) :
     T.fluctFactor Ω Φ A w (T.outField Ω Vout) = 0 := by
-  have hfam := T.isStepReferenceFamily Ω Vout
-  have e := H.stepAverage_stepField hfam T.hyp.mul_stepRadius_le hw
-    (T.norm_lieForm_stepScaledFluct_le Ω hA)
-  have e₀ := H.stepAverage_stepField hfam T.hyp.mul_stepRadius_le hw
-    (T.norm_lieForm_stepScaledFluct_zero_le Ω)
+  have hp := T.isStepCoordinatePoint_stepRadius hw
+  have e := H.stepAverage_stepField hp (T.norm_lieForm_stepScaledFluct_le Ω hA)
+  have e₀ := H.stepAverage_stepField hp (T.norm_lieForm_stepScaledFluct_zero_le Ω)
   have hP' : H.plaquetteTestProduct n hk (ℓ.stepTestRegion Ω)
       (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) = 0 := by
     rw [plaquetteTestProduct, e, ← e₀]

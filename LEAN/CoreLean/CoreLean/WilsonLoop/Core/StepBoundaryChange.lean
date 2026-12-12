@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
+import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 import CoreLean.WilsonLoop.Core.StepIdentity
 
 /-!
@@ -34,7 +35,10 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 
 ## Main statements
 
-* `HistoryTests.stepAverage_stepField`: `M(V_n) = (W, M(V^{out}_n))` at the field `eq:step-field`.
+* `HistoryTests.stepAverage_stepField`: `M(V_n) = (W, M(V^{out}_n))` at the field `eq:step-field`,
+  at a point `(W, V^{out}_n)` in the coordinate setting (`IsStepCoordinatePoint`), which the
+  setting of `thm:step-identity` gives at the radius of the fluctuations
+  (`StepIdentitySetting.isStepCoordinatePoint_stepRadius`).
 * `HistoryTests.isRegularData_stepNewData_iff`, `HistoryTests.stepNewData_eqOnProblem`: the
   regularity of the data `stepNewData` and the data where the problem of the new sequence reads them
   do not change with `V^{out}_n` on `𝖻(Ω_{n+1})`.
@@ -149,17 +153,16 @@ theorem stepAverage_apply_congr_of_notMem_coarse {Vo' : GField G (C.cellNum n)}
   exact stepAverage_apply_congr_of_notMem_bondsMeeting H.cubeTest.hr hk hU h hy
 
 /-- **`thm:fluctuation-coordinates`(i) on the torus** (Core, `thm:step-identity`): the average
-`M(V_n)` of the field `eq:step-field` is `(W, M(V^{out}_n))`, for `W ∈ 𝒲` and
-`‖g_n A‖_∞ ≤ a` under the hypothesis of the theorem on `a`.  On `𝖼(Ω_{n+1})` it is
+`M(V_n)` of the field `eq:step-field` is `(W, M(V^{out}_n))`, at a point `(W, V^{out}_n)` in the
+coordinate setting at `a` (`IsStepCoordinatePoint`) and for `‖g_n A‖_∞ ≤ a`.  On `𝖼(Ω_{n+1})` it is
 `coarseAverage_glue_fluctCoord`; off it the average reads bonds with no end in `Ω_{n+1}`
 (`stepAverage_apply_congr`), where the field is `V^{out}_n`. -/
-theorem stepAverage_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo)
-    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
-    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
+theorem stepAverage_stepField (hp : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a w Vo)
     (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a) :
     stepAverage C.toScales H.cubeTest.hr n hk (H.stepField ℓ hLR Ω W V g A w Vo) =
       H.stepNewField ℓ hLR Ω w Vo := by
-  have hc := coarseAverage_glue_fluctCoord C.odd_L (C.three_le_cellNum_succ hk) hfam ha hw hA
+  have hc := coarseAverage_glue_fluctCoord C.odd_L (C.three_le_cellNum_succ hk)
+    hp.isStepReferenceFamily hp.a₈_le hp.mem_stepRegularSet hA
   funext μ y
   rw [stepNewField]
   by_cases hμy : (μ, y) ∈ (ℓ.stepCoordinateSets hLR Ω).coarse
@@ -259,13 +262,11 @@ end Congr
 /-- **The data after the step at the field `eq:step-field` are the new data at `W`** (Core, the
 proof of `thm:step-identity`): `M(V_n) = (W, M(V^{out}_n))` (`stepAverage_stepField`), and the field
 `V_n` is `V^{out}_n` off `𝖻(Ω_{n+1})` (`stepNewField_congr`). -/
-theorem afterStep_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo)
-    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
-    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
+theorem afterStep_stepField (hp : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a w Vo)
     (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a) :
     Data.afterStep H.cubeTest.hr n hk V (H.stepField ℓ hLR Ω W V g A w Vo) =
       H.stepNewData ℓ hLR Ω V w (H.stepField ℓ hLR Ω W V g A w Vo) := by
-  rw [Data.afterStep, H.stepAverage_stepField hfam ha hw hA, stepNewData,
+  rw [Data.afterStep, H.stepAverage_stepField hp hA, stepNewData,
     H.stepNewField_congr (stepField_mem_extensions g A)]
 
 /-- **At the field `eq:step-field` the data of the new sequence are regular** (Core, the proofs of
@@ -274,16 +275,14 @@ gives"): they are the data `stepNewData` at `W` (`afterStep_stepField`), whose r
 not read the field on `𝖻(Ω_{n+1})` (`isRegularData_stepNewData_iff`) and is `W ∈ 𝒲` at
 `V^{out}_n`.  Here it comes from `W ∈ 𝒲`, not from `1_reg`, which reads only the layers up to
 `n`. -/
-theorem isRegularData_afterStep_stepField (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo)
-    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
-    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
+theorem isRegularData_afterStep_stepField (hp : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a w Vo)
     (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a) :
     IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W
       (Data.afterStep H.cubeTest.hr n hk V (H.stepField ℓ hLR Ω W V g A w Vo))
       (H.newDataConstant ε) := by
-  rw [H.afterStep_stepField hfam ha hw hA,
+  rw [H.afterStep_stepField hp hA,
     H.isRegularData_stepNewData_iff (stepField_mem_extensions g A)]
-  exact hw
+  exact hp.mem_stepRegularSet
 
 /-! ### The field `V^{(n)}_W` reads `V^{out}_n` only -/
 
@@ -324,13 +323,11 @@ theorem stepEvaluationField_stepField (σ : ℓ.StepChoice hk) {eM₁ : ℕ}
     {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ} (W : (ℓ.stepSeq hLR σ.region).Support eM₁ heM₁ R₂)
     (hR₂ : 0 < R₂) {w : (ℓ.stepCoordinateSets hLR σ.region).coarse → G.carrier}
     {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
-    (hfam : H.IsStepReferenceFamily ℓ hLR σ.region W.sites V ε Vo)
-    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
-    (hw : w ∈ H.stepRegularSet ℓ hLR σ.region W.sites V ε Vo)
+    (hp : H.IsStepCoordinatePoint ℓ hLR σ.region W.sites V ε a w Vo)
     (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR σ.region g A)‖ ≤ a) :
     H.stepEvaluationField ℓ σ hLR W.sites V (H.stepField ℓ hLR σ.region W.sites V g A w Vo) =
       H.stepEvaluationFieldAt ℓ hLR σ.region W.sites V w Vo := by
-  have h₁ := H.stepAverage_stepField (Ω := σ.region) (W := W.sites) (A := A) (w := w) hfam ha hw hA
+  have h₁ := H.stepAverage_stepField (Ω := σ.region) (W := W.sites) (A := A) (w := w) hp hA
   rw [← H.stepEvaluationFieldAt_restrict_stepAverage ℓ hLR W.sites V σ, h₁, stepNewField,
     GField.restrict_glue]
   exact H.stepEvaluationFieldAt_congr W hR₂ (stepField_mem_extensions g A)
@@ -345,20 +342,18 @@ the averages agree (`stepAverage_stepField`); on `𝖲 ⊆ 𝖻^*(Ω_{n+1})`
 theorem stepField_isStepField (σ : ℓ.StepChoice hk) {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k}
     {R₂ : ℕ} (W : (ℓ.stepSeq hLR σ.region).Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂)
     {w : (ℓ.stepCoordinateSets hLR σ.region).coarse → G.carrier}
-    (hfam : H.IsStepReferenceFamily ℓ hLR σ.region W.sites V ε Vo)
-    (ha : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
-    (hw : w ∈ H.stepRegularSet ℓ hLR σ.region W.sites V ε Vo)
+    (hp : H.IsStepCoordinatePoint ℓ hLR σ.region W.sites V ε a w Vo)
     {A₀ A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
     (hA₀ : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR σ.region g A₀)‖ ≤ a)
     (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR σ.region g A)‖ ≤ a) :
     H.IsStepField ℓ σ hLR W.sites V (H.stepField ℓ hLR σ.region W.sites V g A₀ w Vo) g
       (ℓ.regionFluct σ.region A) (H.stepField ℓ hLR σ.region W.sites V g A w Vo) where
   stepAverage_eq := by
-    rw [H.stepAverage_stepField hfam ha hw hA, H.stepAverage_stepField hfam ha hw hA₀]
+    rw [H.stepAverage_stepField hp hA, H.stepAverage_stepField hp hA₀]
   apply_of_mem b hb := by
     have hb' := ℓ.unitBond_mem_stepUnitBonds σ hLR hb
     rw [H.stepField_apply_of_mem_regionUnitBonds hb',
-      H.stepEvaluationField_stepField σ W hR₂ hfam ha hw hA₀, Label.regionFluct_apply,
+      H.stepEvaluationField_stepField σ W hR₂ hp hA₀, Label.regionFluct_apply,
       Scales.fluctOnBonds_of_mem _ hb']
   apply_of_notMem b hb := by
     rw [H.stepField_apply_of_notMem (Ω := σ.region) (A := A) hb,
@@ -497,6 +492,18 @@ theorem norm_lieForm_stepScaledFluct_zero_le (Ω : ℓ.newRegions hk) :
     ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ T.hLR Ω T.g 0)‖ ≤ H.stepRadius O n :=
   T.norm_lieForm_stepScaledFluct_le Ω (zero_mem_fluctDomain (H.stepRadius_nonneg O n))
 
+/-- **A fibre `(W, V^{out}_n)` with `W ∈ 𝒲` is in the coordinate setting at the radius
+`(π/2)C₁₂ε_n` of the fluctuations** (Core, `thm:step-identity`, `thm:fluctuation-coordinates`):
+the setting has the case of a step at `V^{out}_n` and `(2 + 4L³C_ul)(π/2)C₁₂ε_n ≤ a_7`
+(`FluctuationScaleHyp.mul_stepRadius_le`).  The same at the number `a_8` of the setting is
+`StepIdentitySetting.isStepCoordinatePoint`. -/
+theorem isStepCoordinatePoint_stepRadius {Ω : ℓ.newRegions hk}
+    {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
+    (hw : w ∈ T.regularSet Ω Vout) :
+    H.IsStepCoordinatePoint ℓ T.hLR Ω (T.W Ω).sites T.V T.ε (H.stepRadius O n) w
+      (T.outField Ω Vout) :=
+  ⟨T.isStepReferenceFamily Ω Vout, hw, T.hyp.mul_stepRadius_le⟩
+
 /-- **The field `eq:step-field` has the properties which `prop:boundary-change` reads in the
 setting** (`HistoryTests.stepField_isStepField`), at the reference field of the fibre of
 `(V^{out}_n, W)`, `W ∈ 𝒲`, and a fluctuation with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`. -/
@@ -507,8 +514,8 @@ theorem stepField_isStepField (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBonds 
     H.IsStepField ℓ σ T.hLR (T.W σ.region).sites T.V
       (T.fibreField σ.region w (T.outField σ.region Vout)) T.g (ℓ.regionFluct σ.region A)
       (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w (T.outField σ.region Vout)) :=
-  H.stepField_isStepField σ (T.W σ.region) K.R₂_pos (T.isStepReferenceFamily σ.region Vout)
-    T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
+  H.stepField_isStepField σ (T.W σ.region) K.R₂_pos (T.isStepCoordinatePoint_stepRadius hw)
+    (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
     (T.norm_lieForm_stepScaledFluct_le σ.region hA)
 
 /-- **The regularity of the new data at the field `eq:step-field`** (Core, the proofs of
@@ -527,8 +534,8 @@ theorem oldTestsNewRegular_stepField (σ : ℓ.StepChoice hk)
   toOldTestsParams := T.oldTestsParams σ
   isRegularData := by
     rw [support_sites, Label.toDomainSeq_step]
-    exact H.isRegularData_afterStep_stepField (T.isStepReferenceFamily σ.region Vout)
-      T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_le σ.region hA)
+    exact H.isRegularData_afterStep_stepField (T.isStepCoordinatePoint_stepRadius hw)
+      (T.norm_lieForm_stepScaledFluct_le σ.region hA)
 
 /-- **The regularity of `prop:boundary-change` at the reference field of the fibre** (Core, the
 proofs of `lem:old-tests`(iii) and of `lem:step-term`: the regularity which (iii) uses, "which

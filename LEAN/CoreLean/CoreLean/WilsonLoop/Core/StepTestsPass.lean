@@ -395,9 +395,9 @@ theorem stepTestsPass_stepField (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBond
     (hF : T.fluctIntegrand σ.region σ.R Φ A w (T.outField σ.region Vout) ≠ 0) :
     H.StepTestsPass ℓ σ (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
       (T.outField σ.region Vout)) := by
-  have hfam := T.isStepReferenceFamily σ.region Vout
+  have hp := T.isStepCoordinatePoint_stepRadius hw
   have hA' := T.norm_lieForm_stepScaledFluct_le σ.region hA
-  have hM := H.stepAverage_stepField hfam T.hyp.mul_stepRadius_le hw hA'
+  have hM := H.stepAverage_stepField hp hA'
   rw [fluctIntegrand, stepFluctIntegrand, smul_ne_zero_iff, stepFluctFactor, smul_ne_zero_iff]
     at hF
   obtain ⟨hχ', hW, -⟩ := hF
@@ -405,8 +405,7 @@ theorem stepTestsPass_stepField (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBond
   rw [← hM] at hχ hζ
   refine T.holds.stepTestsPass T.hyp.numbers (T.oldTestsNewRegular_stepField σ hw hA)
     (mul_ne_zero hχ hζ) hχ' fun c hc b hb ↦ ?_
-  rw [support_sites, H.stepEvaluationField_stepField σ (T.W σ.region) K.R₂_pos hfam
-    T.hyp.mul_stepRadius_le hw hA']
+  rw [support_sites, H.stepEvaluationField_stepField σ (T.W σ.region) K.R₂_pos hp hA']
   exact H.bondDeviation_stepField_le T.hyp.g_pos.le
     (CubeSystem.deviationBonds_subset_fluctTestBonds (mem_sdiff.1 hc).1 hb)
 
