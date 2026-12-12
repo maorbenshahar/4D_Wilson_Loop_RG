@@ -26,6 +26,8 @@ Core are of this kind: the measure of the box of a component reads the field in 
   `Data.piecewise` takes them.
 * `CoreLean.WilsonLoop.Data.toBond`, `Data.ofBond`, `Data.bondEquiv`: the data as a function on the
   bonds of all the scales.
+* `CoreLean.WilsonLoop.Data.EqOnBondsUpTo n W`: data which agree up to the order `n` on the bonds
+  in `W`, the agreement on `Scales.bondsUpTo n W`; `Data.eqOnBondsUpTo_iff`: order by order.
 * `CoreLean.WilsonLoop.Data.DependsOnBonds F B`: `F` reads the data on the bonds of `B` only.
 
 ## Main statements
@@ -54,9 +56,9 @@ Core are of this kind: the measure of the box of a component reads the field in 
   `DependsOn F (s : Set ℕ)` already means "`F` reads the scales in `s`"; hence the name
   `DependsOnBonds`.  It is stated with `Set.EqOn V.toBond V'.toBond B`, so the whole API of
   `Set.EqOn` (`mono`, `union`, `symm`, `trans`) applies to the agreement.
-* `Data.EqOnBondsUpTo` (`Core/MinimiserLocality.lean`) is agreement on `Scales.bondsUpTo`
-  (`Data.eqOn_bondsUpTo_iff`, `Core/DataLocality.lean`); its redefinition as that `Set.EqOn` is
-  planned.
+* `Data.EqOnBondsUpTo` is defined as the agreement `Set.EqOn V.toBond V'.toBond` on
+  `Scales.bondsUpTo n W`, so that it has one encoding with the predicate; its form order by order
+  is `Data.eqOnBondsUpTo_iff`.
 
 ## References
 
@@ -86,7 +88,7 @@ the lattices of all the scales. -/
 abbrev Bond : Type := Σ i, Fin 4 × Site (S.cellNum i)
 
 /-- **The bonds of the scales `i ≤ n` with both end-centres in `W`**: the bonds on which data which
-agree up to the order `n` on the bonds in `W` agree (`Data.eqOn_bondsUpTo_iff`). -/
+agree up to the order `n` on the bonds in `W` agree (`Data.EqOnBondsUpTo`). -/
 def bondsUpTo (n : ℕ) (W : Finset (Site S.size)) : Set S.Bond :=
   {b | ∃ hi : b.1 ≤ S.k, b.1 ≤ n ∧ b.2 ∈ bondsIn ((S.cells b.1 hi).pointsIn W)}
 
@@ -187,6 +189,59 @@ theorem toBond_gauge_of_le (V : Data G S) (w : Site S.size → G.carrier) {b : S
 theorem toBond_gauge_of_not_le (V : Data G S) (w : Site S.size → G.carrier) {b : S.Bond}
     (hi : ¬b.1 ≤ S.k) : (V.gauge w).toBond b = V.toBond b := by
   rw [toBond_apply, gauge_apply_of_not_le _ _ hi, toBond_apply]
+
+/-! ### Data which agree up to an order on the bonds in a set -/
+
+section EqOnBondsUpTo
+
+variable {n : ℕ} {W : Finset (Site S.size)} {V V' V'' : Data G S}
+
+variable (n W) in
+/-- **Data which agree up to the order `n` on the bonds in `W`**: they agree on the bonds
+`Scales.bondsUpTo n W` of the scales `i ≤ n` with both end-centres in `W`, that is, for every
+`i ≤ n` the data `V_i` and `V'_i` agree on the bonds of `T^{(i)}` with both ends at centres of
+cells in `W` (`Data.eqOnBondsUpTo_iff`).  It is a `Set.EqOn`, so its whole API applies.  On a union
+`W` of cells of `T^{(n)}` which contains `Ω₁`, for a sequence with `Ω_{n+1} = ∅`, the minimiser in
+the axial gauge on `W` reads the data only there (`Data.EqOnBondsUpTo.axialMinimiser_eq`). -/
+def EqOnBondsUpTo (V V' : Data G S) : Prop :=
+  Set.EqOn V.toBond V'.toBond (S.bondsUpTo n W)
+
+/-- **Agreement up to the order `n` on the bonds in `W`, order by order**: for every `i ≤ n`, `V_i`
+and `V'_i` agree on the bonds of `T^{(i)}` with both ends at centres of cells in `W`. -/
+theorem eqOnBondsUpTo_iff : V.EqOnBondsUpTo n W V' ↔ ∀ i (hi : i ≤ S.k), i ≤ n →
+    EqOnBondsIn (n := S.cellNum i) ((S.cells i hi).pointsIn W) (V i) (V' i) :=
+  ⟨fun h i hi hin b hb ↦ h (x := ⟨i, b⟩) ⟨hi, hin, hb⟩,
+    fun h b ⟨hi, hin, hb⟩ ↦ h b.1 hi hin b.2 hb⟩
+
+namespace EqOnBondsUpTo
+
+/-- Data which agree up to the order `n` on the bonds in `W` agree at every order `i ≤ n` on the
+bonds of `T^{(i)}` in `W`. -/
+theorem eqOnBondsIn (h : V.EqOnBondsUpTo n W V') {i : ℕ} (hi : i ≤ S.k) (hin : i ≤ n) :
+    EqOnBondsIn (n := S.cellNum i) ((S.cells i hi).pointsIn W) (V i) (V' i) :=
+  eqOnBondsUpTo_iff.1 h i hi hin
+
+variable (n W V) in
+@[refl]
+theorem refl : V.EqOnBondsUpTo n W V := Set.eqOn_refl _ _
+
+@[symm]
+theorem symm (h : V.EqOnBondsUpTo n W V') : V'.EqOnBondsUpTo n W V :=
+  Set.EqOn.symm h
+
+theorem trans (h : V.EqOnBondsUpTo n W V') (h' : V'.EqOnBondsUpTo n W V'') :
+    V.EqOnBondsUpTo n W V'' :=
+  Set.EqOn.trans h h'
+
+/-- Agreement up to the order `n` on the bonds in `W` gives agreement up to every smaller order
+on the bonds in every smaller set. -/
+theorem mono {m : ℕ} {W' : Finset (Site S.size)} (h : V.EqOnBondsUpTo n W V') (hm : m ≤ n)
+    (hW : W' ⊆ W) : V.EqOnBondsUpTo m W' V' :=
+  Set.EqOn.mono (Scales.bondsUpTo_mono hm hW) h
+
+end EqOnBondsUpTo
+
+end EqOnBondsUpTo
 
 /-! ### The predicate -/
 

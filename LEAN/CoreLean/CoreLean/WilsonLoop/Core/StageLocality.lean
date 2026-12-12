@@ -292,7 +292,7 @@ theorem IsSmallOld.eqOn_stageNext (hX : ℓ.IsSmallOld P X) {j : ℕ} {hj : j < 
     by_cases hc : (μ, y) ∈ ℓ.stageCoarseBonds P X j hj
     · rw [stageNext_of_mem _ hc, stageNext_of_mem _ hc]
       obtain ⟨hy, hy'⟩ := Scales.mem_bondsWithin.1 (hX.stageCoarseBonds_subset_bondsWithin j hj hc)
-      have hV := Data.eqOn_bondsUpTo_iff.1 (h.mono hB) j (hj.trans_le ℓ.ord_le).le le_rfl
+      have hV := Data.eqOnBondsUpTo_iff.1 (h.mono hB) j (hj.trans_le ℓ.ord_le).le le_rfl
       exact stepAverage_apply_congr hr ℓ.ord_le (hX.isUnion_r.of_dvd (C.cells_side_dvd_r _))
         hj hy hy' (eqOnBondsIn_toConfig_iff.2 hV)
     · rw [stageNext_of_notMem _ hc, stageNext_of_notMem _ hc]
@@ -466,8 +466,8 @@ theorem eqOn_stageLocalData_bondsUpTo (m : ℕ) {Z : Finset (Site C.size)}
       (C.bondsUpTo n Z) := by
   rw [hX.stageLocalData_eq_piecewise hL 𝔫 m W, hX.stageLocalData_eq_piecewise hL 𝔫 m W']
   exact Data.eqOn_piecewise (h.mono Set.inter_subset_left)
-    ((Data.eqOn_bondsUpTo_iff.2 ((Data.eqOn_bondsUpTo_iff.1 h n ℓ.ord_le
-      le_rfl).eqOnBondsUpTo_cubeData 𝔫.cubeTest.hr hZ)).mono Set.sdiff_subset)
+    (Set.EqOn.mono Set.sdiff_subset ((Data.eqOnBondsUpTo_iff.1 h n ℓ.ord_le
+      le_rfl).eqOnBondsUpTo_cubeData 𝔫.cubeTest.hr hZ))
 
 /-- **The regularity on `X` of the data of `U^{(m)}_{n,X}`, with any constant, reads the data in
 `X` up to the scale `n` only** (Core, `def:regular-data`, `lem:average`(ii)). -/

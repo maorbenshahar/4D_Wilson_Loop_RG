@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
 import CoreLean.WilsonLoop.Core.ConstraintLocality
+import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.FreeData
 
 /-!
@@ -11,7 +12,8 @@ reads its data `V` through the regularity of `V` on `W`, the constraints `𝔙_W
 gauge of the fields on `W`.  The axial gauge reads a field on any `W ⊇ Ω₁` only.  If `W` is a
 union of cells of `T^{(n)}` which contains `Ω₁`, and the sequence has no domain of the order
 `n + 1`, the regularity and the constraints read the data of the orders `i ≤ n` on the bonds of
-`T^{(i)}` in `W` only (`CoreLean.WilsonLoop.Data.EqOnBondsUpTo`), by the locality of the averages
+`T^{(i)}` in `W` only (`CoreLean.WilsonLoop.Data.EqOnBondsUpTo`, `Core/DataBonds.lean`), by the
+locality of the averages
 (`lem:average`(ii)).  Hence so does the minimiser in the axial gauge
 (`CoreLean.WilsonLoop.Data.EqOnBondsUpTo.axialMinimiser_eq`); no uniqueness of the minimiser is
 used.
@@ -21,11 +23,6 @@ this way (`CoreLean.WilsonLoop.EqOnBondsIn.eqOnBondsUpTo_cubeData`): the minimis
 `U_{n,Z}` reads `V_n` on the bonds of `T^{(n)}` in `Z` only
 (`CoreLean.WilsonLoop.CubeTestParams.isFreeLocal`, `Core/BoxWeightLocality.lean`), which the Core
 takes as the definition (`sec:free-data`).
-
-## Main definitions
-
-* `CoreLean.WilsonLoop.Data.EqOnBondsUpTo`: data which agree up to the order `n` on the bonds in
-  `W`.
 
 ## Main statements
 
@@ -83,37 +80,9 @@ theorem DomainSeq.le_of_mem_Ω {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ
 
 namespace Data
 
-variable {G : GaugeGroup N} {S : Scales} {n : ℕ} {W : Finset (Site S.size)}
-  {V V' V'' : Data G S}
-
-variable (n W) in
-/-- **Data which agree up to the order `n` on the bonds in `W`**: for every `i ≤ n`, the data `V_i`
-and `V'_i` agree on the bonds of `T^{(i)}` with both ends at centres of cells in `W`.  On a union
-`W` of cells of `T^{(n)}` which contains `Ω₁`, for a sequence with `Ω_{n+1} = ∅`, the minimiser in
-the axial gauge on `W` reads the data only there (`Data.EqOnBondsUpTo.axialMinimiser_eq`). -/
-def EqOnBondsUpTo (V V' : Data G S) : Prop :=
-  ∀ i (hi : i ≤ S.k), i ≤ n →
-    EqOnBondsIn (n := S.cellNum i) ((S.cells i hi).pointsIn W) (V i) (V' i)
+variable {G : GaugeGroup N} {S : Scales} {n : ℕ} {W : Finset (Site S.size)} {V V' : Data G S}
 
 namespace EqOnBondsUpTo
-
-variable (n W V) in
-@[refl]
-theorem refl : V.EqOnBondsUpTo n W V := fun _ _ _ ↦ .refl _ _
-
-@[symm]
-theorem symm (h : V.EqOnBondsUpTo n W V') : V'.EqOnBondsUpTo n W V :=
-  fun i hi hin ↦ (h i hi hin).symm
-
-theorem trans (h : V.EqOnBondsUpTo n W V') (h' : V'.EqOnBondsUpTo n W V'') :
-    V.EqOnBondsUpTo n W V'' :=
-  fun i hi hin ↦ (h i hi hin).trans (h' i hi hin)
-
-/-- Agreement up to the order `n` on the bonds in `W` gives agreement up to every smaller order
-on the bonds in every smaller set. -/
-theorem mono {m : ℕ} {W' : Finset (Site S.size)} (h : V.EqOnBondsUpTo n W V') (hm : m ≤ n)
-    (hW : W' ⊆ W) : V.EqOnBondsUpTo m W' V' :=
-  fun i hi him ↦ (h i hi (him.trans hm)).mono (CubeGrid.pointsIn_mono hW)
 
 variable {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
 
@@ -121,7 +90,8 @@ variable {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
 `Ω_{n+1} = ∅`: the layers of the orders above `n` have no bonds. -/
 theorem eqOnLayers (h : V.EqOnBondsUpTo n W V') (hΩ : D.Ω (n + 1) = ∅) :
     V.EqOnLayers D W V' :=
-  ⟨fun j hj b hb h₁ h₂ ↦ h j hj (not_lt.1 fun hnj ↦ D.notMem_layerBonds_of_lt hΩ hj hnj b hb) b
+  ⟨fun _ hj b hb h₁ h₂ ↦ h.eqOnBondsIn hj
+    (not_lt.1 fun hnj ↦ D.notMem_layerBonds_of_lt hΩ hj hnj b hb) b
     (mem_bondsIn.2 ⟨CubeGrid.mem_pointsIn.2 h₁, CubeGrid.mem_pointsIn.2 h₂⟩)⟩
 
 variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
@@ -138,15 +108,16 @@ theorem eqOnBondsIn_dataPlaqField (h : V.EqOnBondsUpTo n W V') (hn : n ≤ S.k)
   intro b hb
   obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
   cases j with
-  | zero => exact h 0 hj hjn b hb
+  | zero => exact h.eqOnBondsIn hj hjn b hb
   | succ i =>
     by_cases hΩ : (S.cells (i + 1) hj).centre b.2 ∈ D.Ω (i + 1) ∨
         (S.cells (i + 1) hj).centre (b.2 + unit _ b.1) ∈ D.Ω (i + 1)
     · rw [dataPlaqField_apply_of_mem hr D V hj hΩ, dataPlaqField_apply_of_mem hr D V' hj hΩ]
-      exact h _ hj hjn b hb
+      exact h.eqOnBondsIn hj hjn b hb
     · exact dataPlaqField_succ_apply_congr_of_notMem hr D hj
         (hW.of_dvd (Scales.cells_side_dvd_cells hj hn hjn)) hΩ (CubeGrid.mem_pointsIn.1 hb₁)
-        (CubeGrid.mem_pointsIn.1 hb₂) (eqOnBondsIn_toConfig_iff.2 (h i (by omega) (by omega)))
+        (CubeGrid.mem_pointsIn.1 hb₂)
+        (eqOnBondsIn_toConfig_iff.2 (h.eqOnBondsIn (by omega) (by omega)))
 
 end EqOnBondsUpTo
 
@@ -306,7 +277,8 @@ variable [CompactSpace G.carrier] {r : ℝ}
 on the bonds in `Z` agree up to the order `n` on the bonds in `Z` (`fieldAverage_apply_congr`). -/
 theorem EqOnBondsIn.eqOnBondsUpTo_averages {F F' : GField G S.size} (h : EqOnBondsIn Z F F')
     (hr : G.IsLogRadius r) (hZ : (S.cells n hn).IsUnion Z) :
-    (Data.averages hr F).EqOnBondsUpTo n Z (Data.averages hr F') := fun i hi hin b hb ↦ by
+    (Data.averages hr F).EqOnBondsUpTo n Z (Data.averages hr F') :=
+  Data.eqOnBondsUpTo_iff.2 fun i hi hin b hb ↦ by
   obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
   rw [Data.averages_apply_of_le hr F hi, Data.averages_apply_of_le hr F' hi]
   exact fieldAverage_apply_congr S hr hn hZ (fun μ x hx hx' ↦ h (μ, x) (mem_bondsIn.2 ⟨hx, hx'⟩))
