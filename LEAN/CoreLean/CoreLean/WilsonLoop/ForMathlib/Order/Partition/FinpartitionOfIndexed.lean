@@ -18,6 +18,8 @@ A Mathlib candidate, for `Mathlib/Order/Partition/Finpartition.lean`.
 
 * `Finpartition.ofIndexed`: the finite partition of `univ` into the sets `t a`.
 * `Finpartition.equivPartsOfIndexed`: the bijection `a ↦ t a` of the index type onto the parts.
+* `Finpartition.toIndexedPartition`: conversely, the parts of a finite partition of `univ` as an
+  indexed partition, indexed by themselves.
 
 ## Main statements
 
@@ -61,5 +63,20 @@ noncomputable def equivPartsOfIndexed (P : IndexedPartition fun a ↦ (t a : Set
 theorem coe_equivPartsOfIndexed_apply (P : IndexedPartition fun a ↦ (t a : Set α)) (a : κ) :
     (equivPartsOfIndexed P a : Finset α) = t a :=
   rfl
+
+/-- **The indexed partition of a finite partition**: the parts of a finite partition of `univ`,
+indexed by themselves; the index of an element is its part. -/
+noncomputable def toIndexedPartition (P : Finpartition (univ : Finset α)) :
+    IndexedPartition fun S : P.parts ↦ (S.1 : Set α) :=
+  .mk' _ (fun S S' h ↦ disjoint_coe.2 (P.disjoint S.2 S'.2 (Subtype.coe_ne_coe.2 h)))
+    (fun S ↦ coe_nonempty.2 (P.nonempty_of_mem_parts S.2))
+    fun x ↦ ⟨⟨_, P.part_mem.2 (mem_univ x)⟩, P.mem_part_self.2 (mem_univ x)⟩
+
+/-- The finite partition of the indexed partition of a finite partition is the partition. -/
+@[simp]
+theorem ofIndexed_toIndexedPartition (P : Finpartition (univ : Finset α)) :
+    ofIndexed P.toIndexedPartition = P := by
+  ext S
+  simp
 
 end Finpartition

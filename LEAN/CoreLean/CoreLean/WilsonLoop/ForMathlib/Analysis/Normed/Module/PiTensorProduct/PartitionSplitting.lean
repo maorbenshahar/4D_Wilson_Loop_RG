@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.PartitionSplitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Isometry
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.MultilinearExt
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 
@@ -37,6 +38,12 @@ normed and complete (`Analysis/Normed/Module/PiTensorProduct/FiniteDimensional.l
   of an indexed partition is bounded by `‖m‖ Π_a ‖y_a‖` ([WL] `lem:word-norm`).
 * `ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct_tprodL_glue`: for `m = tprodL`
   the maps of `ofPiTensorProduct` are those of `PartitionSplitting.tprodL`.
+* `ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct_glueAlong_parts`: the map of a
+  partition is the contraction along its parts, `glueAlong id 𝔓.parts`.
+* `ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct_glueAlong_glue_tprod_tprod`: for
+  the contraction `m_b` of `m` along an indexed partition `b`, the map of a partition `𝔓` of the
+  parts of `b` is `m` on the products of elementary tensors,
+  `J_𝔓((⨂ₜ_{a ∈ S} ⨂ₜ_{i ∈ b a} x i)_S) = m x`.
 
 ## References
 
@@ -154,5 +161,37 @@ theorem norm_ofPiTensorProduct_glueAlong_apply_le (m : ContinuousMultilinearMap 
     {κ : Type*} {b : κ → Finset ι} {𝔐 : Finset κ} (y : ∀ a : 𝔐, ⨂[𝕜] i : b a, E i) :
     ‖(ofPiTensorProduct m).glueAlong b 𝔐 y‖ ≤ ‖m‖ * ∏ a, ‖y a‖ :=
   (ofPiTensorProduct m).norm_glueAlong_apply_le (norm_ofPiTensorProduct_glue_le m) y
+
+/-- **The map of a partition is the contraction along its parts**: for `ofPiTensorProduct m`, the
+map `J_𝔓` of a partition `𝔓` is the contraction `glueAlong` of `m` with tensors on the parts of
+`𝔓`, indexed by themselves (`Finpartition.toIndexedPartition`).  Both are `m` on elementary
+tensors, and they are determined by these values. -/
+theorem ofPiTensorProduct_glueAlong_parts (m : ContinuousMultilinearMap 𝕜 E G)
+    (𝔓 : Finpartition (univ : Finset ι)) :
+    (ofPiTensorProduct m).glueAlong id 𝔓.parts = (ofPiTensorProduct m).glue 𝔓 := by
+  refine toMultilinearMap_injective <| PiTensorProduct.multilinearMap_ext fun x ↦ ?_
+  obtain ⟨y, rfl⟩ : ∃ y : ∀ i, E i, x = fun (S : 𝔓.parts) (i : S.1) ↦ y i := by
+    refine ⟨fun i ↦ x ⟨_, 𝔓.part_mem.2 (mem_univ i)⟩ ⟨i, 𝔓.mem_part_self.2 (mem_univ i)⟩,
+      funext fun ⟨S, hS⟩ ↦ funext fun ⟨i, hi⟩ ↦ ?_⟩
+    obtain rfl := 𝔓.part_eq_of_mem hS hi
+    rfl
+  exact ((ofPiTensorProduct m).apply_eq_glueAlong 𝔓.toIndexedPartition y).symm.trans
+    ((ofPiTensorProduct m).apply_eq_glue 𝔓 y)
+
+/-- **The contraction along the groups of an indexed partition, on elementary tensors**: for an
+indexed partition of the variables into the sets `b a`, `a ∈ 𝔐`, and a partition `𝔓` of `𝔐`, the
+map `J_𝔓` of the splitting of the contraction `m_b = (ofPiTensorProduct m).glueAlong b 𝔐` is `m`
+on the products over the parts of `𝔓` of the elementary tensors over the sets `b a`:
+`J_𝔓((⨂ₜ_{a ∈ S} ⨂ₜ_{i ∈ b a} x i)_{S ∈ 𝔓}) = m x`.  In [WL] `lem:word-expansion`, `m_b` is the word
+of a family as a function of its factors, and `J_𝔓` the word formed from the tensors of the
+groups `𝔓` of factors. -/
+theorem ofPiTensorProduct_glueAlong_glue_tprod_tprod (m : ContinuousMultilinearMap 𝕜 E G)
+    {κ : Type*} [DecidableEq κ] {b : κ → Finset ι} {𝔐 : Finset κ}
+    (P : IndexedPartition fun a : 𝔐 ↦ (b a : Set ι)) (𝔓 : Finpartition (univ : Finset 𝔐))
+    (x : ∀ i, E i) :
+    (ofPiTensorProduct ((ofPiTensorProduct m).glueAlong b 𝔐)).glue 𝔓
+      (fun S ↦ ⨂ₜ[𝕜] a : S.1, ⨂ₜ[𝕜] i : b a, x i) = m x :=
+  ((ofPiTensorProduct _).apply_eq_glue 𝔓 fun a ↦ ⨂ₜ[𝕜] i : b a, x i).symm.trans
+    ((ofPiTensorProduct m).apply_eq_glueAlong P x).symm
 
 end ContinuousMultilinearMap.PartitionSplitting

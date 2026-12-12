@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.SiteSets
 
 /-!
-# Neighbourhoods of sets of sites, and the cubes which meet a bond
+# Neighbourhoods of sets of sites, and the cubes which meet a set or a bond
 
 Two pieces of the geometry of the groups of [WL] Section `sec:dressed-loops`(a) and the remark
 before `def:dressed-loop`, on the fine lattice `(ℤ / n ℤ)⁴`:
@@ -13,11 +13,16 @@ before `def:dressed-loop`, on the fine lattice `(ℤ / n ℤ)⁴`:
   the union `X_W^∼` of the cubes which touch `X_W`
   (`CoreLean.WilsonLoop.CubeGrid.siteNbhd_unionSites_subset_enlarge`);
 * the domain `X_W` contains the cubes of `π_j` which *meet a fine bond* of the intervals of the
-  group (`CoreLean.WilsonLoop.CubeGrid.bondCubes`).
+  group (`CoreLean.WilsonLoop.CubeGrid.bondCubes`), and in the expansion of the words of [WL]
+  `sec:localisation-expansion` a component of cubes of `π_k` *touches* a group if its interior meets
+  `X^+_W` (`CoreLean.WilsonLoop.CubeGrid.meeting`).  The cubes which meet a fine bond share a wall
+  if they are distinct (`CoreLean.WilsonLoop.CubeGrid.isClique_bondCubes`).
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.siteNbhd S ρ`: the sites within the `ℓ^∞`-distance `ρ` of a site of `S`.
+* `CoreLean.WilsonLoop.CubeGrid.meeting g S`: the cubes of the grid `g` which share a site with
+  the set `S`, the cubes which meet the interior of the union of the fine cells of `S`.
 * `CoreLean.WilsonLoop.CubeGrid.bondCubes g b`: the cubes of the grid `g` which meet the fine bond
   `b`, the cubes of its two ends.
 
@@ -29,6 +34,11 @@ before `def:dressed-loop`, on the fine lattice `(ℤ / n ℤ)⁴`:
   radius at most `s r` of a union `X` of cubes of side `s` lies in `X^{∼r}`;
   `CoreLean.WilsonLoop.CubeGrid.siteNbhd_unionSites_subset_enlarge`: of radius at most `s`, in
   `X^∼`.
+* `CoreLean.WilsonLoop.CubeGrid.bondCubes_eq_meeting`: the cubes which meet a bond are those which
+  share a site with it.
+* `CoreLean.WilsonLoop.CubeGrid.wallGraph_adj_cubeOf_add_unit`,
+  `CoreLean.WilsonLoop.CubeGrid.isClique_bondCubes`: the cubes of two neighbouring sites are equal
+  or share a wall; the cubes which meet a fine bond form a clique of the graph of the walls.
 
 ## Implementation notes
 
@@ -147,6 +157,34 @@ theorem siteNbhd_unionSites_subset_enlarge {X : Finset g.Idx} {ρ : ℕ} (hρ : 
     siteNbhd (g.unionSites X) ρ ⊆ g.unionSites (Cubes.enlarge X) :=
   g.siteNbhd_unionSites_subset_enlargeIter (r := 1) (by rwa [mul_one])
 
+/-! ### The cubes which meet a set of sites -/
+
+/-- The cubes of the grid which share a site with the set `S`: for a union `S` of fine cells, the
+cubes which meet its interior. -/
+def meeting (S : Finset (Site n)) : Finset g.Idx := univ.filter fun c ↦ ¬ Disjoint (g.sites c) S
+
+variable {g} in
+@[simp]
+theorem mem_meeting {S : Finset (Site n)} {c : g.Idx} :
+    c ∈ g.meeting S ↔ ¬ Disjoint (g.sites c) S := by
+  simp [meeting]
+
+variable {g} in
+/-- A cube shares a site with `S` iff the cube of a site of `S` is that cube. -/
+theorem mem_meeting_iff_exists_cubeOf_eq {S : Finset (Site n)} {c : g.Idx} :
+    c ∈ g.meeting S ↔ ∃ x ∈ S, g.cubeOf x = c := by
+  simp only [mem_meeting, not_disjoint_iff, mem_sites]
+  exact ⟨fun ⟨x, hx, hxS⟩ ↦ ⟨x, hxS, hx⟩, fun ⟨x, hxS, hx⟩ ↦ ⟨x, hx, hxS⟩⟩
+
+variable {g} in
+/-- A set lies in the union of the cubes which meet it. -/
+theorem subset_unionSites_meeting (S : Finset (Site n)) : S ⊆ g.unionSites (g.meeting S) :=
+  fun x hx ↦ mem_unionSites.2 (mem_meeting.2 (not_disjoint_iff.2 ⟨x, mem_sites_cubeOf x, hx⟩))
+
+variable {g} in
+theorem meeting_mono {S S' : Finset (Site n)} (h : S ⊆ S') : g.meeting S ⊆ g.meeting S' :=
+  fun _ hc ↦ mem_meeting.2 fun hd ↦ mem_meeting.1 hc (hd.mono_right h)
+
 /-! ### The cubes which meet a bond -/
 
 omit [NeZero n]
@@ -174,6 +212,39 @@ theorem bondCubes_nonempty (b : Bond n) : (g.bondCubes b).Nonempty :=
 theorem bondCubes_rev [NeZero n] (b : Bond n) : g.bondCubes b.rev = g.bondCubes b := by
   ext c
   rw [mem_bondCubes, mem_bondCubes, Bond.rev_site, Bond.rev_plus, or_comm]
+
+/-- **The cubes which meet a bond are the cubes which share a site with its ends.** -/
+theorem bondCubes_eq_meeting [NeZero n] (b : Bond n) :
+    g.bondCubes b = g.meeting {b.site, b.plus} := by
+  ext c
+  rw [mem_bondCubes, mem_meeting_iff_exists_cubeOf_eq]
+  simp [eq_comm]
+
+/-- **The cubes of two neighbouring sites share a wall if they are distinct** (the walls of a
+grid: `CoreLean.wallGraph`): the cube of `x + e_μ` is the cube of `x` or the next one in the
+direction `μ` (`CubeGrid.cubeOf_add_unit`). -/
+theorem wallGraph_adj_cubeOf_add_unit [NeZero n] {x : Site n} {μ : Fin 4}
+    (h : g.cubeOf x ≠ g.cubeOf (x + unit n μ)) :
+    (wallGraph (ZMod g.num)).Adj (g.cubeOf x) (g.cubeOf (x + unit n μ)) := by
+  refine ⟨h, (μ, true), ?_⟩
+  rcases g.cubeOf_add_unit x μ with he | he
+  · exact absurd he.symm h
+  · rw [he]
+    rfl
+
+/-- **The cubes which meet a fine bond form a clique of the graph of the walls.**  This is our
+reduction of the linking of [WL] `lem:word-expansion` to the linking through the members alone:
+the cubes containing the two sites of a fine bond share a wall. -/
+theorem isClique_bondCubes [NeZero n] (b : Bond n) :
+    (wallGraph (ZMod g.num)).IsClique (g.bondCubes b : Set g.Idx) := by
+  rw [bondCubes, coe_pair, SimpleGraph.isClique_pair]
+  intro h
+  obtain ⟨x, μ, s⟩ := b
+  cases s
+  · obtain ⟨y, rfl⟩ : ∃ y, x = y + unit n μ := ⟨x - unit n μ, (sub_add_cancel x _).symm⟩
+    simp only [Bond.plus, Bool.false_eq_true, ite_false, add_sub_cancel_right] at h ⊢
+    exact (g.wallGraph_adj_cubeOf_add_unit h.symm).symm
+  · exact g.wallGraph_adj_cubeOf_add_unit h
 
 end CubeGrid
 

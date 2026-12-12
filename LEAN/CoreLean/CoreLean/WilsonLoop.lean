@@ -175,6 +175,7 @@ import CoreLean.WilsonLoop.Core.LoopWord
 import CoreLean.WilsonLoop.Core.LoopWordArcTransportC
 import CoreLean.WilsonLoop.Core.LoopWordContinuity
 import CoreLean.WilsonLoop.Core.LoopWordDeriv
+import CoreLean.WilsonLoop.Core.LoopWordExpansion
 import CoreLean.WilsonLoop.Core.LoopWordIntegral
 import CoreLean.WilsonLoop.Core.LoopWordIrrep
 import CoreLean.WilsonLoop.Core.LoopWordTransportC
