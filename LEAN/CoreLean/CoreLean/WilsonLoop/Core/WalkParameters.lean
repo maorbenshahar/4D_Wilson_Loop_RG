@@ -20,7 +20,8 @@ reads its input on `Y(σ)` only.
 Upstream states the lemma as the Prop `WalkFamilies.WalkExpansionParametersStatement` and does not
 prove it.  This file proves (i) and the parts of (ii) listed above for the operators with
 parameters `WalkTermFamily.opParam` of our families, which are upstream's `WalkFamilies.opParam`
-(`WalkTermFamily.opParam_def`); (iii) is `WalkTermFamily.IsExpansion.opParamWith_one`.
+(`WalkTermFamily.opParam_def`); (iii) is `WalkTermFamily.IsExpansion.opParamWith_one` and
+`WalkTermFamily.paramDefined_univ`.
 
 ## Main definitions
 
@@ -52,7 +53,7 @@ parameters `WalkTermFamily.opParam` of our families, which are upstream's `WalkF
   unboundedly many scales, so that `N_𝒟` is not a bound of their number.  The statements here
   take `ObjKind.IsContinuousBlockSeminorm` on the outputs, `ObjKind.RestCompat` on the inputs
   (`Core/BlockSeminorm.lean`), `[CompleteSpace E₂]` and `ParamSetting`.
-* The holomorphy and the covariance of (ii) are not proved here.
+* The holomorphy and the covariance of (ii) are in `Core/WalkParametersHolomorphy.lean`.
 
 ## References
 

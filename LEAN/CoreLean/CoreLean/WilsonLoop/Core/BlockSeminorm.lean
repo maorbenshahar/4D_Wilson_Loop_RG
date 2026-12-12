@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.WalkTermFamily
 
 /-!
-# Block norms which are continuous seminorms — `def:block-bounds`
+# Continuous block seminorms and linear gauge actions — `def:block-bounds`
 
 The kinds of objects of the walk expansions (upstream's `WalkFamilies.ObjKind`: sources, fields and
 data) carry block norms `[f]_y` at the points `y` of `𝐁`, a restriction `1_X` to a set of sites, and
@@ -21,6 +21,10 @@ terms use, each as its own predicate, so that every statement takes only what it
 * `WalkFamilies.ObjKind.IsContinuousBlockSeminorm`: block seminorms bounded by a multiple of the
   norm at each point, hence continuous.
 * `WalkFamilies.ObjKind.RestCompat`: `1_X 1_Y = 1_X` for `X ⊆ Y`.
+* `WalkFamilies.ObjKind.IsLocallyUniform`: block norms whose constants `[f]_y ≤ C‖f‖` and
+  `‖f‖ ≤ CΣ_y[f]_y` are locally uniform in the configuration.
+* `WalkFamilies.ObjKind.IsLinearAction`, `WalkFamilies.ObjKind.IsLinearAction.toCLM`: gauge
+  transformations acting by continuous linear maps.
 
 ## Main statements
 
@@ -107,5 +111,52 @@ theorem IsBlockNorm.summable_of_summable_blk [CompleteSpace E] (h : κ.IsBlockNo
     (ht : ∀ y, Summable fun i ↦ κ.blk U (t i) y) : Summable t := by
   obtain ⟨C, hC⟩ := h.dominates U
   exact Summable.of_norm_bounded ((summable_sum fun y _ ↦ ht y).mul_left C) fun i ↦ hC (t i)
+
+/-! ### Constants which are locally uniform in the configuration -/
+
+open Filter Topology in
+/-- **Block norms with constants which are locally uniform in the configuration** (Core,
+`def:block-bounds`: the block norms of the fields are formed with the transports and the covariant
+differences of the configuration, which are continuous in it; those of the sources and the data do
+not depend on it): near every configuration `U₀` there are constants with `[f]_y ≤ C‖f‖` and
+`‖f‖ ≤ C Σ_y [f]_y`.  The holomorphy of an operator with parameters in the moved field `A'`
+(`lem:walk-expansion-parameters`(ii)) bounds its terms in the norm through the block norms at the
+moved configurations `e^{ia₀A'}U`, which needs these bounds uniformly near the configuration. -/
+structure IsLocallyUniform (κ : ObjKind (N := N) (S := S) E) : Prop where
+  /-- `[f]_y ≤ C‖f‖` near `U₀`. -/
+  le_norm : ∀ U₀ : Config N (SequenceAverages.N0 S), ∃ C : ℝ, ∀ᶠ U in 𝓝 U₀, ∀ f y,
+    κ.blk U f y ≤ C * ‖f‖
+  /-- `‖f‖ ≤ C Σ_y [f]_y` near `U₀`. -/
+  dominates : ∀ U₀ : Config N (SequenceAverages.N0 S), ∃ C : ℝ, ∀ᶠ U in 𝓝 U₀, ∀ f,
+    ‖f‖ ≤ C * ∑ y, κ.blk U f y
+
+/-- **Block norms which do not depend on the configuration** have locally uniform constants if
+they are bounded by a multiple of the norm and dominate it at one configuration. -/
+theorem IsLocallyUniform.of_blk_eq (hU : ∀ U U' f y, κ.blk U f y = κ.blk U' f y)
+    (U₁ : Config N (SequenceAverages.N0 S)) {C : ℝ} (hle : ∀ f y, κ.blk U₁ f y ≤ C * ‖f‖)
+    (hdom : ∀ f, ‖f‖ ≤ C * ∑ y, κ.blk U₁ f y) : κ.IsLocallyUniform where
+  le_norm _ := ⟨C, Filter.Eventually.of_forall fun U f y ↦ hU U U₁ f y ▸ hle f y⟩
+  dominates _ := ⟨C, Filter.Eventually.of_forall fun U f ↦ by
+    simpa only [hU U U₁] using hdom f⟩
+
+/-! ### Gauge transformations acting linearly -/
+
+/-- **The gauge transformations act by continuous linear maps** (Core, `def:walk-expansion` (W2):
+the adjoint action `f ↦ Ad_u f` at the sites of the lattices concerned).  The covariance of an
+operator with parameters (`lem:walk-expansion-parameters`(ii)) carries the covariance of its terms
+through the series, which needs the action to be additive and continuous. -/
+structure IsLinearAction (κ : ObjKind (N := N) (S := S) E) : Prop where
+  map_add : ∀ u f g, κ.act u (f + g) = κ.act u f + κ.act u g
+  map_smul : ∀ u (c : ℂ) f, κ.act u (c • f) = c • κ.act u f
+  continuous : ∀ u, Continuous (κ.act u)
+
+/-- The action of a gauge transformation as a continuous linear map. -/
+@[simps]
+def IsLinearAction.toCLM (h : κ.IsLinearAction)
+    (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) : E →L[ℂ] E where
+  toFun := κ.act u
+  map_add' := h.map_add u
+  map_smul' := h.map_smul u
+  cont := h.continuous u
 
 end CoreLean.WalkFamilies.ObjKind
