@@ -158,6 +158,7 @@ import CoreLean.WilsonLoop.Core.LocalDensity
 import CoreLean.WilsonLoop.Core.LocalDeviationTest
 import CoreLean.WilsonLoop.Core.LocalFactor
 import CoreLean.WilsonLoop.Core.Localisation
+import CoreLean.WilsonLoop.Core.LocalisationExpansion
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LoopArcs
@@ -222,6 +223,7 @@ import CoreLean.WilsonLoop.Core.Pairs
 import CoreLean.WilsonLoop.Core.ParameterBoxDiff
 import CoreLean.WilsonLoop.Core.ParameterCoefficient
 import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
+import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
 import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 import CoreLean.WilsonLoop.Core.ParameterExpansion

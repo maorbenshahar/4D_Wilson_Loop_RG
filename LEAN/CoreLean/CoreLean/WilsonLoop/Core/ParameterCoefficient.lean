@@ -96,6 +96,18 @@ theorem unitBox_zero_mono {σ τ : Finset ι} (h : σ ⊆ τ) : unitBox σ (0 : 
   by_cases hiσ : i ∈ σ
   exacts [hp.1 i hiσ, ⟨0, by simp, by simp [hp.2 i hiσ]⟩]
 
+omit [DecidableEq ι] in
+/-- Resetting the variables outside `τ` to `0` keeps a point in the box of `σ` at `0`. -/
+theorem piecewise_zero_mem_unitBox (τ : Finset ι) [∀ i, Decidable (i ∈ τ)] {σ : Finset ι}
+    {p : ι → ℂ} (hp : p ∈ unitBox σ 0) : τ.piecewise p 0 ∈ unitBox σ 0 := by
+  refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+  · by_cases hiτ : i ∈ τ
+    · simpa [hiτ] using hp.1 i hi
+    · exact ⟨0, by simp, by simp [hiτ]⟩
+  · by_cases hiτ : i ∈ τ
+    · simpa [hiτ] using hp.2 i hi
+    · simp [hiτ]
+
 /-- The corners of the box lie in it. -/
 theorem piecewise_mem_unitBox {σ τ : Finset ι} (hτ : τ ⊆ σ) (s : ι → ℂ) :
     τ.piecewise (1 : ι → ℂ) (σ.piecewise 0 s) ∈ unitBox σ s := by
@@ -160,6 +172,32 @@ theorem unitBox_update_subset {σ : Finset ι} {a : ι} (ha : a ∉ σ) (s : ι 
   · have hia : i ≠ a := fun h => hi (h ▸ Finset.mem_insert_self _ _)
     rw [hp' i fun h => hi (Finset.mem_insert_of_mem h), update_of_ne hia]
 
+/-- Moving a variable of `σ` to a real number of `[0, 1]` keeps a point in the box of `σ`. -/
+theorem update_ofReal_mem_unitBox {σ : Finset ι} {s p : ι → ℂ} (hp : p ∈ unitBox σ s) {a : ι}
+    (ha : a ∈ σ) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : update p a (t : ℂ) ∈ unitBox σ s := by
+  refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+  · rcases eq_or_ne i a with rfl | hia
+    · exact ⟨t, ht, update_self ..⟩
+    · rw [update_of_ne hia]
+      exact hp.1 i hi
+  · rw [update_of_ne (ne_of_mem_of_not_mem ha hi).symm, hp.2 i hi]
+
+omit [DecidableEq ι] in
+/-- The coordinates of a point of the box in the variables of `σ` have norm at most `1`. -/
+theorem norm_apply_le_one_of_mem_unitBox {σ : Finset ι} {s p : ι → ℂ} (hp : p ∈ unitBox σ s)
+    {i : ι} (hi : i ∈ σ) : ‖p i‖ ≤ 1 := by
+  obtain ⟨t, ht, e⟩ := hp.1 i hi
+  rw [e, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht.1]
+  exact ht.2
+
+omit [DecidableEq ι] in
+/-- The coordinates of a point of a box at the base point `0` have norm at most `1`. -/
+theorem norm_apply_le_one_of_mem_unitBox_zero {σ : Finset ι} {p : ι → ℂ}
+    (hp : p ∈ unitBox σ 0) (i : ι) : ‖p i‖ ≤ 1 := by
+  by_cases hi : i ∈ σ
+  · exact norm_apply_le_one_of_mem_unitBox hp hi
+  · simp [hp.2 i hi]
+
 omit [DecidableEq ι] in
 /-- On the open polydisc of a radius `r > 1`, the box at a point of the polydisc lies in it. -/
 theorem unitBox_subset_ball [Fintype ι] {σ : Finset ι} {r : ℝ} (hr : 1 < r) {s : ι → ℂ}
@@ -168,9 +206,7 @@ theorem unitBox_subset_ball [Fintype ι] {σ : Finset ι} {r : ℝ} (hr : 1 < r)
   rw [mem_ball_zero_iff] at hs ⊢
   refine (pi_norm_lt_iff (by linarith)).2 fun i => ?_
   by_cases hi : i ∈ σ
-  · obtain ⟨t, ht, e⟩ := hp i hi
-    rw [e, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht.1]
-    linarith [ht.2]
+  · linarith [norm_apply_le_one_of_mem_unitBox ⟨hp, hp'⟩ hi]
   · rw [hp' i hi]
     exact (norm_le_pi_norm s i).trans_lt hs
 

@@ -24,12 +24,17 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 ## Main definitions
 
 * `SimpleGraph.Separated Γ s t`: `s` and `t` are disjoint and no edge of `Γ` joins them.
+* `SimpleGraph.componentsMeeting Γ s t`, `SimpleGraph.touchingPart Γ s t`: the components of `s`
+  which meet `t`, and their union; `SimpleGraph.ComponentsMeet Γ s t`: every component of `s`
+  meets `t` (`SimpleGraph.touchingPart_eq_self_iff`).
 * `SimpleGraph.IsComponentFamily Γ S`: a family of connected, pairwise separated sets.
 * `SimpleGraph.fromSets D`: the graph of a family of sets (or of finite sets).
 * `SimpleGraph.LinkedThrough Γ s D`: two components of `s` meet a common set `D i`.
 
 ## Main statements
 
+* `SimpleGraph.sum_componentsMeet`: a sum over the finite sets all of whose components meet `t`
+  is a sum over the families of components which meet `t`.
 * `SimpleGraph.parts_componentsIn_eq_iff`: the components of `s` are a family `S` iff `S` is a
   family of components with union `s`; `SimpleGraph.componentsInEquiv`: the bijection between
   finite sets and families of components.
@@ -246,6 +251,117 @@ theorem sum_parts_componentsIn [Fintype α] [DecidablePred Γ.IsComponentFamily]
   · exact parts_componentsIn_sup (mem_filter.1 hS).2
 
 end Components
+
+/-! ### The components which meet a set -/
+
+section Meeting
+
+variable [DecidableEq α] {s t t' : Finset α} {a : α}
+
+variable (Γ) in
+/-- **The components of `s` which meet `t`.**  For the cubes of a grid with the graph of their
+walls, these are the components of a set `𝔖` of cubes which a factor depending on the cubes of
+`t` reads ([WL] `sec:localisation-expansion`). -/
+noncomputable def componentsMeeting (s t : Finset α) : Finset (Finset α) :=
+  {C ∈ (Γ.componentsIn s).parts | ¬Disjoint C t}
+
+variable (Γ) in
+/-- **The union of the components of `s` which meet `t`.** -/
+noncomputable def touchingPart (s t : Finset α) : Finset α :=
+  (Γ.componentsMeeting s t).sup id
+
+variable (Γ) in
+/-- **Every component of `s` meets `t`.** -/
+def ComponentsMeet (s t : Finset α) : Prop :=
+  ∀ C ∈ (Γ.componentsIn s).parts, ¬Disjoint C t
+
+noncomputable instance : Decidable (Γ.ComponentsMeet s t) :=
+  inferInstanceAs (Decidable (∀ C ∈ (Γ.componentsIn s).parts, ¬Disjoint C t))
+
+@[simp]
+theorem mem_componentsMeeting {C : Finset α} :
+    C ∈ Γ.componentsMeeting s t ↔ C ∈ (Γ.componentsIn s).parts ∧ ¬Disjoint C t :=
+  mem_filter
+
+/-- The components which meet `t` are components. -/
+theorem componentsMeeting_subset : Γ.componentsMeeting s t ⊆ (Γ.componentsIn s).parts :=
+  filter_subset _ _
+
+/-- A vertex lies in the part of `s` touching `t` iff it lies in `s` and its component meets
+`t`. -/
+@[simp]
+theorem mem_touchingPart :
+    a ∈ Γ.touchingPart s t ↔ a ∈ s ∧ ¬Disjoint ((Γ.componentsIn s).part a) t := by
+  simp only [touchingPart, mem_sup, mem_componentsMeeting, id]
+  constructor
+  · rintro ⟨C, ⟨hC, hCt⟩, ha⟩
+    exact ⟨(Γ.componentsIn s).le hC ha, (Γ.componentsIn s).part_eq_of_mem hC ha ▸ hCt⟩
+  · rintro ⟨ha, ht⟩
+    exact ⟨_, ⟨(Γ.componentsIn s).part_mem.2 ha, ht⟩, (Γ.componentsIn s).mem_part ha⟩
+
+/-- The part of `s` touching `t` lies in `s`. -/
+theorem touchingPart_subset : Γ.touchingPart s t ⊆ s := fun _ h ↦ (mem_touchingPart.1 h).1
+
+/-- The part touching `t` grows with `t`. -/
+theorem touchingPart_mono (h : t ⊆ t') : Γ.touchingPart s t ⊆ Γ.touchingPart s t' :=
+  fun _ ha ↦ by
+    rw [mem_touchingPart] at ha ⊢
+    exact ⟨ha.1, fun hd ↦ ha.2 (hd.mono_right h)⟩
+
+/-- The part touching `t` grows with the graph, whose components are larger. -/
+theorem touchingPart_mono_graph (h : Γ ≤ Γ') : Γ.touchingPart s t ⊆ Γ'.touchingPart s t :=
+  fun a ha ↦ by
+    rw [mem_touchingPart] at ha ⊢
+    exact ⟨ha.1, fun hd ↦ ha.2 (hd.mono_left (part_componentsIn_mono h a))⟩
+
+/-- The part touching `t ∪ t'` is the union of the parts touching `t` and `t'`. -/
+theorem touchingPart_union :
+    Γ.touchingPart s (t ∪ t') = Γ.touchingPart s t ∪ Γ.touchingPart s t' := by
+  ext a
+  simp only [mem_union, mem_touchingPart, disjoint_union_right, not_and_or]
+  tauto
+
+/-- A vertex of `s ∩ t` lies in the part touching `t`: its own component meets `t`. -/
+theorem mem_touchingPart_of_mem (has : a ∈ s) (hat : a ∈ t) : a ∈ Γ.touchingPart s t :=
+  mem_touchingPart.2 ⟨has, not_disjoint_iff.2 ⟨a, (Γ.componentsIn s).mem_part has, hat⟩⟩
+
+/-- A component of `s` which does not meet `t` is disjoint from the part touching `t`. -/
+theorem disjoint_touchingPart {C : Finset α} (hC : C ∈ (Γ.componentsIn s).parts)
+    (hCt : Disjoint C t) : Disjoint C (Γ.touchingPart s t) :=
+  Finset.disjoint_left.2 fun _ haC ha ↦
+    (mem_touchingPart.1 ha).2 ((Γ.componentsIn s).part_eq_of_mem hC haC ▸ hCt)
+
+/-- **The part touching `t` is all of `s` iff every component of `s` meets `t`.** -/
+theorem touchingPart_eq_self_iff : Γ.touchingPart s t = s ↔ Γ.ComponentsMeet s t := by
+  refine ⟨fun h C hC hCt ↦ ?_, fun h ↦ touchingPart_subset.antisymm fun a ha ↦
+    mem_touchingPart.2 ⟨ha, h _ ((Γ.componentsIn s).part_mem.2 ha)⟩⟩
+  obtain ⟨a, ha⟩ := (Γ.componentsIn s).nonempty_of_mem_parts hC
+  have has : a ∈ s := (Γ.componentsIn s).le hC ha
+  exact Finset.disjoint_left.1 (disjoint_touchingPart hC hCt) ha (h.symm ▸ has)
+
+/-- A component of `s` which misses `t` exists unless every component meets `t`. -/
+theorem exists_disjoint_of_not_componentsMeet (h : ¬Γ.ComponentsMeet s t) :
+    ∃ C ∈ (Γ.componentsIn s).parts, Disjoint C t := by
+  simpa [ComponentsMeet] using h
+
+/-- For a family of components `S`, every component of its union meets `t` iff every member
+does. -/
+theorem IsComponentFamily.componentsMeet_sup_iff {S : Finset (Finset α)}
+    (hS : Γ.IsComponentFamily S) : Γ.ComponentsMeet (S.sup id) t ↔ ∀ C ∈ S, ¬Disjoint C t := by
+  rw [ComponentsMeet, parts_componentsIn_sup hS]
+
+/-- **A sum over the finite sets all of whose components meet `t` is a sum over the families of
+components which meet `t`.** -/
+theorem sum_componentsMeet [Fintype α] [DecidablePred Γ.IsComponentFamily] {M : Type*}
+    [AddCommMonoid M] (t : Finset α) (f : Finset α → M) :
+    ∑ s with Γ.ComponentsMeet s t, f s =
+      ∑ S with Γ.IsComponentFamily S ∧ ∀ C ∈ S, ¬Disjoint C t, f (S.sup id) := by
+  rw [← filter_filter, sum_filter, sum_filter, ← sum_parts_componentsIn_univ]
+  refine sum_congr rfl fun s _ ↦ ?_
+  simp only [ComponentsMeet, (Γ.componentsIn s).sup_parts]
+  congr 1
+
+end Meeting
 
 /-! ### The graph of a family of sets -/
 

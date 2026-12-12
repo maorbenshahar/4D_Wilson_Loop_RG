@@ -122,19 +122,10 @@ theorem coeff_paramIntegral_eq_zero {K : FluctuationGeometry T ι 𝔊 g.Idx} {c
     ParamExp.coeff σ (paramIntegral K c O a Z₀ Φ) 0 = 0 := by
   obtain ⟨Δ, hΔσ, hdisj⟩ := Cubes.exists_disjoint_component_of_not_componentsMeet h
   refine ParamExp.coeff_eq_zero_of_update hΔσ hf fun p hp ↦ ?_
-  have hp0 : ∀ Δ' ∉ σ, update p Δ 0 Δ' = 0 := fun Δ' hΔ' ↦ by
-    rw [update_of_ne (by rintro rfl; exact hΔ' hΔσ), (ParamExp.mem_unitBox.1 hp).2 Δ' hΔ',
-      Pi.zero_apply]
-  have hp1 : ∀ Δ', ‖update p Δ 0 Δ'‖ ≤ 1 := fun Δ' ↦ by
-    rcases eq_or_ne Δ' Δ with rfl | hne
-    · simp
-    rw [update_of_ne hne]
-    by_cases hσ : Δ' ∈ σ
-    · obtain ⟨t, ht, hpt⟩ := (ParamExp.mem_unitBox.1 hp).1 Δ' hσ
-      rw [hpt, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht.1]
-      exact ht.2
-    · simp [(ParamExp.mem_unitBox.1 hp).2 Δ' hσ]
-  obtain ⟨hQ, hv⟩ := hO Z₀ σ _ Δ 1 hp1 (by simp) hp0 hΔσ hdisj
+  have hu : update p Δ 0 ∈ ParamExp.unitBox σ 0 := by
+    simpa using ParamExp.update_ofReal_mem_unitBox hp hΔσ (t := 0) (by simp)
+  obtain ⟨hQ, hv⟩ := hO Z₀ σ _ Δ 1 (ParamExp.norm_apply_le_one_of_mem_unitBox_zero hu)
+    (by simp) hu.2 hΔσ hdisj
   rw [update_idem] at hQ hv
   rw [paramIntegral_def, paramIntegral_def, ConditioningOperators.condIntegral_congr hQ hv]
 
