@@ -29,7 +29,8 @@ families of active components.
 * `ParamExp.DependsOnTouching.of_dependsOn`: a function of the parameters of `D` alone is local
   for `D`; `ParamExp.DependsOnTouching.mono`, `ParamExp.DependsOnTouching.mono_graph`: locality
   for `D` and `Γ` gives it for larger sets and graphs.
-* `ParamExp.DependsOnTouching.comp`: a function of finitely many local factors is local for the
+* `ParamExp.DependsOnTouching.comp_left`: a function of a local factor is local for its set;
+  `ParamExp.DependsOnTouching.comp`: a function of finitely many local factors is local for the
   union of their sets; in particular a word, multilinear in its factors.
 * `ParamExp.DependsOnTouching.coeff_eq_zero`: the coefficient of `S` vanishes unless every
   component of `S` meets `D`.
@@ -120,6 +121,11 @@ theorem const (D : Finset ι) (c : F) : DependsOnTouching Γ D fun _ ↦ c :=
 /-- A factor local for `D` is local for every larger set. -/
 theorem mono (hg : DependsOnTouching Γ D g) (h : D ⊆ D') : DependsOnTouching Γ D' g :=
   fun _ _ hp ↦ hg.apply_eq_piecewise (SimpleGraph.touchingPart_mono h) hp
+
+/-- **A function of a local factor is local** for the same set. -/
+theorem comp_left (hg : DependsOnTouching Γ D g) {F' : Type*} (f : F → F') :
+    DependsOnTouching Γ D fun p ↦ f (g p) :=
+  fun S p hp ↦ congrArg f (hg S p hp)
 
 /-- A factor local for the components in `Γ` is local for the components in every larger graph,
 which are unions of components in `Γ`. -/

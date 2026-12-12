@@ -54,8 +54,9 @@ multilinearity, as the words of [WL] `sec:dressed-loops`(c).
   transport are a clique of the graph of the walls (a single cube, or the cubes which meet a fine
   bond, `CubeGrid.isClique_bondCubes`).
 * `CoreLean.WilsonLoop.familyLoopsWord_apply_one_eq_sum`: `eq:word-expansion` of [WL]
-  `lem:word-expansion`, for abstract local analytic factors (the instance at the factors of
-  `Φ_𝔅(s)` and the lemma's locality conclusion on `Y_G` are owed);
+  `lem:word-expansion`, for abstract local analytic factors (the instance at the factors of a
+  family is `IsArcFamily.word_one_eq_sum`, at the transports of a local field
+  `IsArcFamily.word_moveTransport_one_eq_sum`);
   `CoreLean.WilsonLoop.loopsWord_apply_one_eq_sum`: when every factor is one
   operator, the terms are the words of the families of the groups of places (`familyLoopsWord`).
 
@@ -270,9 +271,11 @@ is the word at the base point (`ParamExp.expansionTerm_empty`).
 
 The family's factors and their places are a parameter here, with their dependence on the
 parameters as a hypothesis (`ParamExp.DependsOnTouching`), which [WL] derives from property (b) of
-the parameters and `def:dressed-loop`(iii): the instance at the factors of `Φ_𝔅(s)` is not built
-yet, and the lemma's last assertion (the dependence of `Y_G` on the fluctuation field and on
-`U_{k+1}`) is not stated here.  A set of cubes is active if it meets the cubes `D t` of a
+the parameters and `def:dressed-loop`(iii): the instance at the factors of a family is
+`IsArcFamily.word_one_eq_sum`, and at the transports of a local field
+`IsArcFamily.word_moveTransport_one_eq_sum`, where the lemma's last assertion is proved for the
+fluctuation field (`IsArcFamily.groupTensor_moveTransport_congr_right`; the dependence on `U_{k+1}`
+is not stated).  A set of cubes is active if it meets the cubes `D t` of a
 transport or touches a member (`CubeGrid.not_disjoint_biUnion_wordFactorCubes_iff`). -/
 theorem familyLoopsWord_apply_one_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
     (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (T : ∀ c, Fin (q c + 1) → 𝒜 c)

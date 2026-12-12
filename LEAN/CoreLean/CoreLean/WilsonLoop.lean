@@ -422,6 +422,7 @@ import CoreLean.WilsonLoop.Core.WalkParameters
 import CoreLean.WilsonLoop.Core.WalkTermFamily
 import CoreLean.WilsonLoop.Core.WallGraph
 import CoreLean.WilsonLoop.Core.WordExpansionOrderZero
+import CoreLean.WilsonLoop.Core.WordExpansionStep
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance

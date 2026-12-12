@@ -54,6 +54,9 @@ expansion.
   positive bond carrying a bond `b`, on the components touching the cubes of `b`.
 * `CoreLean.WilsonLoop.LocalisationField.isLocal_ofCube`: the field `s(Δ_b)B'(b)` of the step from
   order zero is local.
+* `CoreLean.WilsonLoop.CubeGrid.cubeOf_posCoord_mem_bondCubes`: on a grid, the cube of a bond in
+  the convention of the locality, that of the initial site of its positive bond, is a cube of the
+  bond.
 
 ## Implementation notes
 
@@ -101,6 +104,16 @@ open scoped Matrix.Norms.L2Operator
 noncomputable section
 
 namespace CoreLean.WilsonLoop
+
+/-- **The cube of the positive bond carrying a bond is a cube of the bond**: the initial site of
+`t.posCoord`, the positive bond which carries `t`, is an end of `t`.  So the cube of a bond in the
+convention of `LocalisationField.IsLocal` on a grid, the cube of the initial site of its positive
+bond, is one of the cubes which meet the bond (`CubeGrid.bondCubes`). -/
+theorem CubeGrid.cubeOf_posCoord_mem_bondCubes {n : ℕ} (g : CubeGrid n) (t : Bond n) :
+    g.cubeOf t.posCoord.2 ∈ g.bondCubes t := by
+  obtain ⟨x, μ, _ | _⟩ := t
+  · simp [Bond.plus]
+  · simp
 
 namespace LocalisationField
 
@@ -160,6 +173,15 @@ theorem mem_domain_of_norm_le {s s' : ι → ℂ} {B B' : Fin 4 → Site n → M
     (hp : (s, B) ∈ H.domain) (hs : ‖s'‖ ≤ ‖s‖) (hB : ‖B'‖ ≤ ‖B‖) : (s', B') ∈ H.domain := by
   rw [mem_domain] at hp ⊢
   exact ⟨hs.trans_lt hp.1, hB.trans_lt hp.2⟩
+
+variable {H} in
+/-- **The unit box lies in the polydisc**: the parameters in `[0, 1]` on a set of cubes and `0`
+elsewhere (`ParamExp.unitBox`), the points at which the expansion in the parameters reads its
+factors, lie in the polydisc with every field `‖B'‖ < ε`, since `1 < R`. -/
+theorem mk_mem_domain_of_mem_unitBox {S : Finset ι} {p : ι → ℂ} (hp : p ∈ ParamExp.unitBox S 0)
+    {B' : Fin 4 → Site n → Mat} (hB' : ‖B'‖ < H.fieldRadius) : (p, B') ∈ H.domain :=
+  H.mem_domain.2 ⟨mem_ball_zero_iff.1 (ParamExp.unitBox_subset_ball H.one_lt_paramRadius
+    (mem_ball_self (zero_lt_one.trans H.one_lt_paramRadius)) hp), hB'⟩
 
 variable [DecidableEq ι]
 
@@ -282,9 +304,7 @@ the cube `Δ μ x` only, and none if `Δ μ x ∉ 𝔖`. -/
 theorem dependsOnTouching (hH : H.IsLocal Γ Δ) (hB' : ‖B'‖ < H.fieldRadius) (μ : Fin 4)
     (x : Site n) : ParamExp.DependsOnTouching Γ {Δ μ x} fun s ↦ H s B' μ x := by
   intro S p hp
-  have hpd : (p, B') ∈ H.domain := H.mem_domain.2
-    ⟨mem_ball_zero_iff.1 (ParamExp.unitBox_subset_ball H.one_lt_paramRadius
-      (mem_ball_self (zero_lt_one.trans H.one_lt_paramRadius)) hp), hB'⟩
+  have hpd : (p, B') ∈ H.domain := mk_mem_domain_of_mem_unitBox hp hB'
   have hps : ∀ i ∉ S, p i = 0 := hp.2
   by_cases hx : Δ μ x ∈ S
   · rw [SimpleGraph.touchingPart_eq_part_of_isClique (by simp) hx (mem_singleton_self _)]
@@ -305,12 +325,9 @@ theorem dependsOnTouching_bondCubes {g : CubeGrid n} {H : LocalisationField G n 
     (hH : H.IsLocal (wallGraph (ZMod g.num)) fun _ x ↦ g.cubeOf x) (hB' : ‖B'‖ < H.fieldRadius)
     (b : Bond n) :
     ParamExp.DependsOnTouching (wallGraph (ZMod g.num)) (g.bondCubes b)
-      fun s ↦ H s B' b.posCoord.1 b.posCoord.2 := by
-  refine (hH.dependsOnTouching hB' b.posCoord.1 b.posCoord.2).mono (singleton_subset_iff.2 ?_)
-  -- This is `CubeGrid.cubeOf_posCoord_mem_bondCubes` (Core/WordExpansionOrderZero.lean).
-  obtain ⟨x, μ, _ | _⟩ := b
-  · simp [Bond.plus]
-  · simp
+      fun s ↦ H s B' b.posCoord.1 b.posCoord.2 :=
+  (hH.dependsOnTouching hB' b.posCoord.1 b.posCoord.2).mono
+    (singleton_subset_iff.2 (g.cubeOf_posCoord_mem_bondCubes b))
 
 end IsLocal
 

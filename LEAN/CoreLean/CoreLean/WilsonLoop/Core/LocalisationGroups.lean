@@ -48,6 +48,8 @@ two linkings agree when the sets of the factors other than the members are cliqu
   `Φ(1) = Σ_𝔜 w(𝔜)`, the sum over the families `𝔜` of connected, pairwise separated, active sets
   of vertices (`SimpleGraph.componentFamiliesMeeting`), `w(𝔜)` the term of `⋃𝔜`.
 * `ParamExp.expansionTerm_empty`: the term of `𝔜 = ∅` is the word at the base point.
+* `ParamExp.groupTensor_congr`: the tensor `Y_G` reads its factors on the box of the components
+  of `G` only.
 * `ParamExp.touchingPart_biUnion_mem_parts`: the groups are classes of `Γ ⊔ fromSets D` in `S`;
   `ParamExp.touchingPart_biUnion_part_factorGroups_eq_empty_iff`: the untouched factors are those
   whose sets miss `S`.
@@ -296,6 +298,27 @@ theorem expansionTerm_empty (sp : m.PartitionSplitting B) :
     groupTensor_eq_of_touchingPart_eq_empty Γ sp (subset_empty.1 touchingPart_subset))
 
 end Term
+
+omit [CompleteSpace F] in
+/-- **The tensor of a group reads its factors on the box of its components only** (`[WL]`
+`lem:word-expansion`: "each `Y_G` depends on the fluctuation field and on the parameters only on
+the components of `G`"): two families of factors which agree, at the factors of the part `P`, on
+the unit box at `0` of the union `T` of the components of `S` which `P` touches (the parameters in
+`[0, 1]` on `T` and `0` elsewhere), and are analytic there, give the same tensor `Y_G`.  For
+factors which depend on further variables, such as the fluctuation field, this is the locality of
+`Y_G` in them, given that of the factors at parameters vanishing outside `T`. -/
+theorem groupTensor_congr (sp : m.PartitionSplitting B) {S : Finset ι}
+    {P : (factorGroups Γ S D).parts} {g' : ∀ k, (ι → ℂ) → E k}
+    (hga : ∀ k ∈ P.1, AnalyticOnNhd ℂ (g k) (unitBox (Γ.touchingPart S (P.1.biUnion D)) 0))
+    (hga' : ∀ k ∈ P.1, AnalyticOnNhd ℂ (g' k) (unitBox (Γ.touchingPart S (P.1.biUnion D)) 0))
+    (h : ∀ k ∈ P.1, Set.EqOn (g k) (g' k) (unitBox (Γ.touchingPart S (P.1.biUnion D)) 0)) :
+    groupTensor Γ sp D g S P = groupTensor Γ sp D g' S P :=
+  coeff_congr_of_eqOn
+    (fun p hp ↦ ((sp.blockProd P).analyticOnNhd _ (Set.mem_univ _)).comp
+      (AnalyticAt.pi fun i ↦ hga i i.2 p hp))
+    (fun p hp ↦ ((sp.blockProd P).analyticOnNhd _ (Set.mem_univ _)).comp
+      (AnalyticAt.pi fun i ↦ hga' i i.2 p hp))
+    fun _ hp ↦ congrArg (sp.blockProd P) (funext fun i ↦ h i i.2 hp)
 
 /-- **The coefficient of the word over a set of active components** (`[WL]`, the proof of
 `lem:word-expansion`): if every component of `S` meets a set `D k`, the coefficient of
