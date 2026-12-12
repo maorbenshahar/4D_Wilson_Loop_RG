@@ -171,11 +171,12 @@ theorem coarseField_mem_stepRegularSet_iff :
 /-- **In the setting of a step (`def:step-setting`) `M(V_n) ∈ 𝒲`**: the data after the step are
 regular on the torus with a constant `ε₁ ≤ ε'` (`DomainSeq.IsStepSetting.isRegularData`), hence on
 the support of the step with the constant `ε'` (`coarseField_mem_stepRegularSet_iff`). -/
-theorem coarseField_mem_stepRegularSet_of_isStepSetting [NeZero (C.R (n + 1))] {hG : G.LieInput}
-    {a₀v a₁v B₃ ε₁ : ℝ} {Mc : ℕ}
+theorem coarseField_mem_stepRegularSet_of_isStepSetting {hG : G.LieInput} {a₀v a₁v B₃ ε₁ : ℝ}
+    {Mc : ℕ}
     (hset : (ℓ.step σ S.hLR).toDomainSeq.IsStepSetting H.cubeTest.hr hG a₀v a₁v B₃ Mc n
       (Data.afterStep H.cubeTest.hr n hk S.V S.Vn) ε₁) (hε : ε₁ ≤ H.newDataConstant ε) :
     S.coarseField ∈ H.stepRegularSet ℓ S.hLR σ.region S.W.sites S.V ε S.Vn := by
+  have : NeZero (C.R (n + 1)) := ⟨fun h ↦ by have := S.hLR; rw [h] at this; omega⟩
   rw [coarseField_mem_stepRegularSet_iff, ← Label.toDomainSeq_step]
   exact IsRegularData.mono (fun j hj p hp _ ↦ hset.isRegularData j hj p hp (Finset.subset_univ _))
     hε
