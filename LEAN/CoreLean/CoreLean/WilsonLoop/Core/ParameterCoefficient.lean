@@ -37,6 +37,9 @@ gives the API its users need.
   `ParamExp.continuous_coeff`: it is linear in `f`, commutes with continuous linear maps and with
   integrals in an outer variable, and is continuous in an outer variable;
   `ParamExp.coeff_map_equiv`: relabelling the parameters along an equivalence `ι ≃ κ`.
+* `ParamExp.coeff_comp_piecewise`: the coefficient of `τ` of `g` read at the points
+  `τ.piecewise p s` is that of `g`; `ParamExp.analyticOnNhd_unitBox_union_of_dependsOn`: a function
+  blind to the parameters of `σ₂` is analytic on the box of `σ₁ ∪ σ₂` if it is on that of `σ₁`.
 * `ParamExp.analyticOnNhd_coeff_of_ball`, `ParamExp.norm_coeff_le_of_ball`: on the open polydisc,
   `f_σ` is analytic in the base point, and bounded by `F e^{-(κ₁ - 1)#σ}`.
 * `ParamExp.expansion_coeff_of_ball`, `ParamExp.parameter_expansion_coeff_of_ball`: the expansion
@@ -462,6 +465,44 @@ theorem coeff_congr_of_eqOn {σ : Finset ι} {f g : (ι → ℂ) → E} {s : ι 
     (h : EqOn f g (unitBox σ s)) : coeff σ f s = coeff σ g s := by
   rw [coeff_eq_boxDiff hf, coeff_eq_boxDiff hg, boxDiff_congr_of_eqOn h]
 
+omit [CompleteSpace E] in
+/-- **A function blind to the parameters of `σ₂` is analytic on the box of `σ₁ ∪ σ₂`** if it is
+analytic on the box of `σ₁`, for `σ₂` disjoint from `σ₁`: it is its composition with the affine
+map `p ↦ σ₂.piecewise s p`, which resets the parameters of `σ₂` to the base point and maps the box
+of `σ₁ ∪ σ₂` into that of `σ₁`. -/
+theorem analyticOnNhd_unitBox_union_of_dependsOn {σ₁ σ₂ : Finset ι} (hσ : Disjoint σ₁ σ₂)
+    {f : (ι → ℂ) → E} {s : ι → ℂ} (hd : DependsOn f (↑σ₂)ᶜ)
+    (hf : AnalyticOnNhd ℂ f (unitBox σ₁ s)) : AnalyticOnNhd ℂ f (unitBox (σ₁ ∪ σ₂) s) := by
+  have he : f = fun p => f (σ₂.piecewise s p) :=
+    funext fun p => (hd.apply_piecewise disjoint_compl_left s p).symm
+  intro p hp
+  rw [he]
+  refine (hf _ ⟨fun i hi => ?_, fun i hi => ?_⟩).comp
+    (analyticAt_const.finsetPiecewise analyticAt_id)
+  · have h₂ : i ∉ σ₂ := Finset.disjoint_left.1 hσ hi
+    simpa [h₂] using hp.1 i (Finset.mem_union_left _ hi)
+  · by_cases h₂ : i ∈ σ₂
+    · simp [h₂]
+    · simpa [h₂] using hp.2 i (by simp [hi, h₂])
+
+omit [CompleteSpace E] in
+/-- A function analytic on the box of `τ` at `s`, read at the points `τ.piecewise p s` (`p` on `τ`,
+`s` elsewhere), is analytic on the box. -/
+theorem analyticOnNhd_comp_piecewise {τ : Finset ι} {g : (ι → ℂ) → E} {s : ι → ℂ}
+    (hg : AnalyticOnNhd ℂ g (unitBox τ s)) :
+    AnalyticOnNhd ℂ (fun p => g (τ.piecewise p s)) (unitBox τ s) := fun p hp =>
+  (hg _ (by rwa [piecewise_eq_of_mem_unitBox hp])).comp
+    (analyticAt_id.finsetPiecewise analyticAt_const)
+
+/-- **The coefficient of `τ` reads the parameters of `τ` only**: a function `g` analytic on the box
+of `τ` at `s`, read at the points `τ.piecewise p s` (`p` on `τ`, `s` elsewhere), has the coefficient
+of `τ` at `s` of `g`. -/
+theorem coeff_comp_piecewise {τ : Finset ι} {g : (ι → ℂ) → E} {s : ι → ℂ}
+    (hg : AnalyticOnNhd ℂ g (unitBox τ s)) :
+    coeff τ (fun p => g (τ.piecewise p s)) s = coeff τ g s :=
+  coeff_congr_of_eqOn (analyticOnNhd_comp_piecewise hg) hg fun p hp => by
+    simp only [piecewise_eq_of_mem_unitBox hp]
+
 /-- `lem:parameter-expansion`, the last statement, for the coefficient at any base point: if, on
 the box, `f` does not depend on `s(Δ)` for some `Δ ∈ σ` (it takes the same values at
 `s(Δ) = 1` and `s(Δ) = 0`), then `f_σ = 0`. -/
@@ -546,6 +587,16 @@ theorem map_coeff {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E'] [Com
     (hf : AnalyticOnNhd ℂ f (unitBox σ s)) : L (coeff σ f s) = coeff σ (fun p => L (f p)) s := by
   rw [coeff_eq_boxDiff hf, coeff_eq_boxDiff (f := fun p => L (f p))
     ((L.analyticOnNhd univ).comp hf (mapsTo_univ _ _)), map_boxDiff]
+
+/-- The coefficient of a pair of functions is the pair of their coefficients. -/
+theorem coeff_prodMk {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E'] [CompleteSpace E']
+    {σ : Finset ι} {f : (ι → ℂ) → E} {g : (ι → ℂ) → E'} {s : ι → ℂ}
+    (hf : AnalyticOnNhd ℂ f (unitBox σ s)) (hg : AnalyticOnNhd ℂ g (unitBox σ s)) :
+    coeff σ (fun p => (f p, g p)) s = (coeff σ f s, coeff σ g s) := by
+  have h : AnalyticOnNhd ℂ (fun p => (f p, g p)) (unitBox σ s) := fun p hp =>
+    (hf p hp).prod (hg p hp)
+  exact Prod.ext (map_coeff (ContinuousLinearMap.fst ℂ E E') h)
+    (map_coeff (ContinuousLinearMap.snd ℂ E E') h)
 
 omit [Fintype ι] [CompleteSpace E] in
 /-- The integral in an outer variable of the alternating sum is the alternating sum of the

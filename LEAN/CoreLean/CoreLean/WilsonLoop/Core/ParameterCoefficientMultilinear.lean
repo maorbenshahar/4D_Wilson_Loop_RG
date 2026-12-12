@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
+import CoreLean.WilsonLoop.Core.ParameterCoefficient
 
 /-!
 # The coefficient of a multilinear map of factors in separate parameters
@@ -10,12 +10,11 @@ of `σ k`, then its coefficient of `σ` in the expansion in parameters (Core,
 `(J ∘ (f k)_k)_σ = J(((f k)_{σ k})_k)`.  This is the step of `[WL]` `lem:word-expansion` in which
 "the operations `∫_0^1 ds(Δ) ∂_{s(Δ)}` of the cubes of a component act only on the factors of its
 group, and the word is multilinear in its factors"; it generalises the Core's
-`lem:fluctuation-identity`(iii) (`ParamExp.coeff_union_bilin`), the bilinear case.
+`lem:fluctuation-identity`(iii), whose bilinear case `ParamExp.coeff_union_bilin` is derived from
+it in `CoreLean.WilsonLoop.Core.ParameterCoefficientProd`.
 
 ## Main statements
 
-* `ParamExp.boxDiff_biUnion_multilinear`: the algebraic identity for the alternating sums over the
-  corners of the boxes, for any multilinear map over a commutative ring.
 * `ParamExp.analyticOnNhd_unitBox_biUnion_of_dependsOn`: a factor blind to the other parameters is
   analytic on the box of `σ` if it is analytic on the box of its own parameters;
   `ParamExp.analyticOnNhd_unitBox_biUnion_multilinear`: so is a continuous multilinear map of such
@@ -31,7 +30,7 @@ group, and the word is multilinear in its factors"; it generalises the Core's
 The coefficient is the alternating sum over the corners of the box (`ParamExp.coeff_eq_boxDiff`);
 the corners of the box of `σ = ⋃_k σ k` are the families of corners of the boxes of the `σ k`, and
 the sign of a corner is the product of the signs of its parts, so the identity is the expansion of
-`J` of sums (`MultilinearMap.map_sum_finset`).
+`J` of sums (`ParamExp.boxDiff_biUnion_multilinear`, by `MultilinearMap.map_sum_finset`).
 
 ## References
 
@@ -46,85 +45,6 @@ open Function Finset
 noncomputable section
 
 namespace CoreLean.ParamExp
-
-/-! ### The alternating sums -/
-
-section BoxDiff
-
-variable {ι R : Type*} [DecidableEq ι] [Zero R] [One R] {K : Type*} [Fintype K]
-  {𝕜 : Type*} [CommRing 𝕜] {G : K → Type*} [∀ k, AddCommGroup (G k)] [∀ k, Module 𝕜 (G k)]
-  {H : Type*} [AddCommGroup H] [Module 𝕜 H] {σ : K → Finset ι}
-
-/-- For pairwise disjoint sets `σ k` and `r k ⊆ σ k`, `(⋃_l r l) ∩ σ k = r k`. -/
-private theorem biUnion_inter_eq (hσ : Pairwise (Disjoint on σ)) {r : K → Finset ι}
-    (hr : ∀ k, r k ⊆ σ k) (k : K) : univ.biUnion r ∩ σ k = r k := by
-  ext i
-  rw [Finset.mem_inter, mem_biUnion]
-  refine ⟨fun ⟨⟨l, _, hl⟩, hk⟩ ↦ ?_, fun h ↦ ⟨⟨k, mem_univ k, h⟩, hr k h⟩⟩
-  obtain rfl : l = k := by
-    by_contra hlk
-    exact disjoint_left.1 (hσ hlk) (hr l hl) hk
-  exact hl
-
-/-- **The alternating sum of a multilinear map of factors in separate parameters** is the map of
-the alternating sums of the factors: for pairwise disjoint `σ k` and factors `f k` blind to the
-parameters of `⋃_l σ l` outside `σ k`,
-`boxDiff (⋃_k σ k) (J ∘ (f k)_k) s = J((boxDiff (σ k) (f k) s)_k)`. -/
-theorem boxDiff_biUnion_multilinear (J : (Π k, G k) →ₘₗ[𝕜] H)
-    (hσ : Pairwise (Disjoint on σ)) {f : ∀ k, (ι → R) → G k}
-    (hf : ∀ k, DependsOn (f k) (↑(univ.biUnion σ \ σ k))ᶜ) (s : ι → R) :
-    boxDiff (univ.biUnion σ) (fun p ↦ J fun k ↦ f k p) s =
-      J fun k ↦ boxDiff (σ k) (f k) s := by
-  classical
-  set S := univ.biUnion σ
-  simp_rw [boxDiff_eq_sum_smul 𝕜, J.map_sum_finset, J.map_smul_univ]
-  symm
-  refine sum_nbij' (fun r ↦ univ.biUnion r) (fun τ k ↦ τ ∩ σ k) ?_ ?_ ?_ ?_ ?_
-  · intro r hr
-    simp only [Fintype.mem_piFinset, Finset.mem_powerset] at hr
-    exact Finset.mem_powerset.2 (biUnion_subset_biUnion_of_subset_left _ (subset_univ _) |>.trans
-      (biUnion_mono fun k _ ↦ hr k))
-  · intro τ _
-    simp
-  · intro r hr
-    simp only [Fintype.mem_piFinset, Finset.mem_powerset] at hr
-    exact funext (biUnion_inter_eq hσ hr)
-  · intro τ hτ
-    rw [Finset.mem_powerset] at hτ
-    rw [← inter_biUnion, inter_eq_left.2 hτ]
-  · intro r hr
-    simp only [Fintype.mem_piFinset, Finset.mem_powerset] at hr
-    -- the sign of the corner is the product of the signs of its parts
-    have hsd : S \ univ.biUnion r = univ.biUnion fun k ↦ σ k \ r k := by
-      ext i
-      simp only [S, mem_sdiff, mem_biUnion, mem_univ, true_and, not_exists]
-      refine ⟨fun ⟨⟨k, hk⟩, h⟩ ↦ ⟨k, hk, h k⟩, fun ⟨k, hk, hr'⟩ ↦ ⟨⟨k, hk⟩, fun l hl ↦ ?_⟩⟩
-      rcases eq_or_ne l k with rfl | hlk
-      · exact hr' hl
-      · exact disjoint_left.1 (hσ hlk) (hr l hl) hk
-    have hcard : (S \ univ.biUnion r).card = ∑ k, (σ k \ r k).card := by
-      rw [hsd, card_biUnion fun k _ l _ hkl ↦
-        (hσ hkl).mono sdiff_subset sdiff_subset]
-    rw [hcard, ← Finset.prod_pow_eq_pow_sum]
-    simp only [RingHom.id_apply]
-    congr 1
-    refine congrArg J (funext fun k ↦ hf k fun i hi ↦ ?_)
-    -- the corners agree on the parameters of `σ k` and outside `⋃_l σ l`
-    simp only [Set.mem_compl_iff, mem_coe, mem_sdiff, not_and, not_not] at hi
-    by_cases hik : i ∈ σ k
-    · have : i ∈ univ.biUnion r ↔ i ∈ r k := by
-        rw [← biUnion_inter_eq hσ hr k, Finset.mem_inter, and_iff_left hik]
-      by_cases hir : i ∈ r k
-      · simp [piecewise_eq_of_mem _ _ _ (this.2 hir), hir]
-      · simp [piecewise_eq_of_notMem _ _ _ (mt this.1 hir), hir, hik, S,
-          mem_biUnion.2 ⟨k, mem_univ k, hik⟩]
-    · have hiS : i ∉ S := fun h ↦ hik (hi h)
-      have hir : i ∉ univ.biUnion r := fun h ↦ hiS
-        (biUnion_mono (fun k _ ↦ hr k) h)
-      simp [piecewise_eq_of_notMem _ _ _ hir, piecewise_eq_of_notMem _ _ _ hiS,
-        piecewise_eq_of_notMem _ _ _ hik, piecewise_eq_of_notMem _ _ _ (fun h ↦ hik (hr k h))]
-
-end BoxDiff
 
 /-! ### The coefficients -/
 

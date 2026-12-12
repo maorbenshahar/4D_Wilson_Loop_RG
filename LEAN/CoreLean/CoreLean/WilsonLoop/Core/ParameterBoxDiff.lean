@@ -2,6 +2,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Data.Finset.Piecewise
+import Mathlib.LinearAlgebra.Multilinear.Basic
 import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 
 /-!
@@ -28,9 +29,9 @@ algebra.
 * `ParamExp.boxDiff_map_equiv`: relabelling the variables along an equivalence.
 * `ParamExp.boxDiff_add`, `…_sum`, `…_smul`, `ParamExp.map_boxDiff`: it is additive in `f`, and
   commutes with additive maps.
-* `ParamExp.boxDiff_union_bilin`: **the difference of a product in separate variables** is the
-  product of the differences: over disjoint `σ₁ ∪ σ₂`, of `p ↦ J (f₁ p) (f₂ p)` for a biadditive
-  `J`, `f₁` blind to the variables of `σ₂` and `f₂` to those of `σ₁`.
+* `ParamExp.boxDiff_biUnion_multilinear`: **the difference of a multilinear map of factors in
+  separate variables** is the map of the differences: over pairwise disjoint `σ k`, of
+  `p ↦ J ((f k) p)_k` for a multilinear `J`, each `f k` blind to the variables of the other sets.
 
 ## Implementation notes
 
@@ -173,33 +174,86 @@ theorem boxDiff_map_equiv {κ : Type*} [DecidableEq κ] (e : ι ≃ κ) (σ : Fi
     simp only [comp_apply, Finset.piecewise, Finset.mem_map_equiv, Pi.one_apply, Pi.zero_apply,
       Equiv.apply_symm_apply]
 
-/-! ### Products in separate variables -/
+/-! ### Multilinear maps of factors in separate variables -/
 
-/-- **The alternating sum of a product in separate variables is the product of the alternating
-sums** (the factorisation of the derivatives in the proof of the Core's
-`lem:fluctuation-identity`(iii)): for disjoint `σ₁`, `σ₂`, a function `f₁` which does not depend on
-the variables of `σ₂`, a function `f₂` which does not depend on those of `σ₁`, and a biadditive
-`J`, the alternating sum over `σ₁ ∪ σ₂` of `p ↦ J (f₁ p) (f₂ p)` is `J` of the alternating sum of
-`f₁` over `σ₁` and that of `f₂` over `σ₂`. -/
-theorem boxDiff_union_bilin {H K : Type*} [AddCommGroup H] [AddCommGroup K] (J : G →+ H →+ K)
-    {σ₁ σ₂ : Finset ι} (hσ : Disjoint σ₁ σ₂) {f₁ : (ι → R) → G} {f₂ : (ι → R) → H}
-    (hf₁ : DependsOn f₁ (↑σ₂)ᶜ) (hf₂ : DependsOn f₂ (↑σ₁)ᶜ) (s : ι → R) :
-    boxDiff (σ₁ ∪ σ₂) (fun p => J (f₁ p) (f₂ p)) s = J (boxDiff σ₁ f₁ s) (boxDiff σ₂ f₂ s) := by
-  induction σ₁ using Finset.induction_on generalizing f₁ f₂ with
-  | empty =>
-    -- `f₁` is constant on the corners of the box of `σ₂`
-    rw [Finset.empty_union, boxDiff_empty, map_boxDiff (J (f₁ s))]
-    refine boxDiff_congr fun τ hτ => ?_
-    rw [hf₁.apply_piecewise (disjoint_compl_left.mono_right (Finset.coe_subset.2 hτ)),
-      hf₁.apply_piecewise disjoint_compl_left]
-  | insert a σ₁ ha ih =>
-    have haσ : a ∉ σ₂ := Finset.disjoint_left.1 hσ (Finset.mem_insert_self a σ₁)
-    have ha₂ : a ∉ (↑(insert a σ₁) : Set ι)ᶜ := by simp
-    rw [Finset.insert_union, boxDiff_insert (by simp [ha, haσ]), boxDiff_insert ha]
-    simp_rw [hf₂.apply_update_of_notMem ha₂, ← AddMonoidHom.sub_apply, ← map_sub]
-    refine ih (Finset.disjoint_insert_left.1 hσ).2 ?_ (hf₂.mono ?_)
-    · exact ((hf₁.update_diff a 1).comp₂ (hf₁.update_diff a 0) (· - ·)).mono Set.sdiff_subset
-    · exact Set.compl_subset_compl.2 (by simp [Set.subset_insert])
+section Multilinear
+
+open Finset
+
+variable {K : Type*} [Fintype K]
+  {𝕜 : Type*} [CommRing 𝕜] {M : K → Type*} [∀ k, AddCommGroup (M k)] [∀ k, Module 𝕜 (M k)]
+  {H : Type*} [AddCommGroup H] [Module 𝕜 H] {σ : K → Finset ι}
+
+/-- For pairwise disjoint sets `σ k` and `r k ⊆ σ k`, `(⋃_l r l) ∩ σ k = r k`. -/
+private theorem biUnion_inter_eq (hσ : Pairwise (Disjoint on σ)) {r : K → Finset ι}
+    (hr : ∀ k, r k ⊆ σ k) (k : K) : univ.biUnion r ∩ σ k = r k := by
+  ext i
+  rw [Finset.mem_inter, mem_biUnion]
+  refine ⟨fun ⟨⟨l, _, hl⟩, hk⟩ ↦ ?_, fun h ↦ ⟨⟨k, mem_univ k, h⟩, hr k h⟩⟩
+  obtain rfl : l = k := by
+    by_contra hlk
+    exact disjoint_left.1 (hσ hlk) (hr l hl) hk
+  exact hl
+
+/-- **The alternating sum of a multilinear map of factors in separate parameters** is the map of
+the alternating sums of the factors: for pairwise disjoint `σ k` and factors `f k` blind to the
+parameters of `⋃_l σ l` outside `σ k`,
+`boxDiff (⋃_k σ k) (J ∘ (f k)_k) s = J((boxDiff (σ k) (f k) s)_k)`. -/
+theorem boxDiff_biUnion_multilinear (J : (Π k, M k) →ₘₗ[𝕜] H)
+    (hσ : Pairwise (Disjoint on σ)) {f : ∀ k, (ι → R) → M k}
+    (hf : ∀ k, DependsOn (f k) (↑(univ.biUnion σ \ σ k))ᶜ) (s : ι → R) :
+    boxDiff (univ.biUnion σ) (fun p ↦ J fun k ↦ f k p) s =
+      J fun k ↦ boxDiff (σ k) (f k) s := by
+  classical
+  set S := univ.biUnion σ
+  simp_rw [boxDiff_eq_sum_smul 𝕜, J.map_sum_finset, J.map_smul_univ]
+  symm
+  refine sum_nbij' (fun r ↦ univ.biUnion r) (fun τ k ↦ τ ∩ σ k) ?_ ?_ ?_ ?_ ?_
+  · intro r hr
+    simp only [Fintype.mem_piFinset, Finset.mem_powerset] at hr
+    exact Finset.mem_powerset.2 (biUnion_subset_biUnion_of_subset_left _ (subset_univ _) |>.trans
+      (biUnion_mono fun k _ ↦ hr k))
+  · intro τ _
+    simp
+  · intro r hr
+    simp only [Fintype.mem_piFinset, Finset.mem_powerset] at hr
+    exact funext (biUnion_inter_eq hσ hr)
+  · intro τ hτ
+    rw [Finset.mem_powerset] at hτ
+    rw [← inter_biUnion, inter_eq_left.2 hτ]
+  · intro r hr
+    simp only [Fintype.mem_piFinset, Finset.mem_powerset] at hr
+    -- the sign of the corner is the product of the signs of its parts
+    have hsd : S \ univ.biUnion r = univ.biUnion fun k ↦ σ k \ r k := by
+      ext i
+      simp only [S, mem_sdiff, mem_biUnion, mem_univ, true_and, not_exists]
+      refine ⟨fun ⟨⟨k, hk⟩, h⟩ ↦ ⟨k, hk, h k⟩, fun ⟨k, hk, hr'⟩ ↦ ⟨⟨k, hk⟩, fun l hl ↦ ?_⟩⟩
+      rcases eq_or_ne l k with rfl | hlk
+      · exact hr' hl
+      · exact disjoint_left.1 (hσ hlk) (hr l hl) hk
+    have hcard : (S \ univ.biUnion r).card = ∑ k, (σ k \ r k).card := by
+      rw [hsd, card_biUnion fun k _ l _ hkl ↦
+        (hσ hkl).mono sdiff_subset sdiff_subset]
+    rw [hcard, ← Finset.prod_pow_eq_pow_sum]
+    simp only [RingHom.id_apply]
+    congr 1
+    refine congrArg J (funext fun k ↦ hf k fun i hi ↦ ?_)
+    -- the corners agree on the parameters of `σ k` and outside `⋃_l σ l`
+    simp only [Set.mem_compl_iff, mem_coe, mem_sdiff, not_and, not_not] at hi
+    by_cases hik : i ∈ σ k
+    · have : i ∈ univ.biUnion r ↔ i ∈ r k := by
+        rw [← biUnion_inter_eq hσ hr k, Finset.mem_inter, and_iff_left hik]
+      by_cases hir : i ∈ r k
+      · simp [piecewise_eq_of_mem _ _ _ (this.2 hir), hir]
+      · simp [piecewise_eq_of_notMem _ _ _ (mt this.1 hir), hir, hik, S,
+          mem_biUnion.2 ⟨k, mem_univ k, hik⟩]
+    · have hiS : i ∉ S := fun h ↦ hik (hi h)
+      have hir : i ∉ univ.biUnion r := fun h ↦ hiS
+        (biUnion_mono (fun k _ ↦ hr k) h)
+      simp [piecewise_eq_of_notMem _ _ _ hir, piecewise_eq_of_notMem _ _ _ hiS,
+        piecewise_eq_of_notMem _ _ _ hik, piecewise_eq_of_notMem _ _ _ (fun h ↦ hik (hr k h))]
+
+end Multilinear
 
 end ParamExp
 

@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.ParameterCoefficient
+import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
 
 /-!
 # The coefficient of a product in separate parameters — Core `lem:fluctuation-identity`(iii)
@@ -22,16 +22,17 @@ three forms.
   `f(p) = J(f₁(pⁱ), f₂(p²))` at the points `p` of the box of `σ`, where `pⁱ` is `p` on `σ ∩ Aᵢ` and
   the base point elsewhere, then `f_σ = J((f₁)_{σ ∩ A₁}, (f₂)_{σ ∩ A₂})`.  The factors themselves
   may read every parameter; only their values at the restricted points enter.
-* `ParamExp.analyticOnNhd_unitBox_union_of_dependsOn`, `ParamExp.analyticOnNhd_comp_piecewise`,
-  `ParamExp.analyticOnNhd_unitBox_union_bilin`: the analyticity on the boxes which they need.
-* `ParamExp.coeff_comp_piecewise`: the coefficient of `τ` of `g` read at the points
-  `τ.piecewise p s` is that of `g`.
+* `ParamExp.analyticOnNhd_unitBox_union_bilin`: the product is analytic on the box of the union.
 
 ## Implementation notes
 
-The coefficient is the alternating sum over the corners of the box (`ParamExp.coeff_eq_boxDiff`),
-so the product formula is the algebraic `ParamExp.boxDiff_union_bilin`; no Fubini on the box and no
-mixed derivatives are needed.  The analyticity is asked of each factor on its own box only.
+All three forms are the case `K = Fin 2` of the multilinear statements of
+`CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear` (`ParamExp.coeff_biUnion_multilinear`,
+`ParamExp.coeff_eq_multilinear_of_eqOn`), applied to the multilinear form
+`J.uncurryBilinear : E₁ × E₂ [×2]→L[ℂ] E`, `m ↦ J (m 0).1 (m 1).2`, and to the factors
+`p ↦ (f₁ p, 0)` and `p ↦ (0, f₂ p)`.  The coefficient is the alternating sum over the corners of
+the box (`ParamExp.coeff_eq_boxDiff`), so no Fubini on the box and no mixed derivatives are needed;
+the analyticity is asked of each factor on its own box only.
 
 ## References
 
@@ -50,34 +51,59 @@ variable {ι : Type*} [DecidableEq ι] [Fintype ι] {E E₁ E₂ : Type*} [Norme
   [NormedSpace ℂ E] [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [NormedAddCommGroup E₂]
   [NormedSpace ℂ E₂]
 
-/-! ### Analyticity on the boxes -/
+/-! ### The two factors as a family over `Fin 2` -/
 
-/-- **A function blind to the parameters of `σ₂` is analytic on the box of `σ₁ ∪ σ₂`** if it is
-analytic on the box of `σ₁`, for `σ₂` disjoint from `σ₁`: it is its composition with the affine
-map `p ↦ σ₂.piecewise s p`, which resets the parameters of `σ₂` to the base point and maps the box
-of `σ₁ ∪ σ₂` into that of `σ₁`. -/
-theorem analyticOnNhd_unitBox_union_of_dependsOn {σ₁ σ₂ : Finset ι} (hσ : Disjoint σ₁ σ₂)
-    {f : (ι → ℂ) → E} {s : ι → ℂ} (hd : DependsOn f (↑σ₂)ᶜ)
-    (hf : AnalyticOnNhd ℂ f (unitBox σ₁ s)) : AnalyticOnNhd ℂ f (unitBox (σ₁ ∪ σ₂) s) := by
-  have he : f = fun p => f (σ₂.piecewise s p) :=
-    funext fun p => (hd.apply_piecewise disjoint_compl_left s p).symm
-  intro p hp
-  rw [he]
-  refine (hf _ ⟨fun i hi => ?_, fun i hi => ?_⟩).comp
-    (analyticAt_const.finsetPiecewise analyticAt_id)
-  · have h₂ : i ∉ σ₂ := Finset.disjoint_left.1 hσ hi
-    simpa [h₂] using hp.1 i (Finset.mem_union_left _ hi)
-  · by_cases h₂ : i ∈ σ₂
-    · simp [h₂]
-    · simpa [h₂] using hp.2 i (by simp [hi, h₂])
+section FinTwo
 
-/-- A function analytic on the box of `τ` at `s`, read at the points `τ.piecewise p s` (`p` on `τ`,
-`s` elsewhere), is analytic on the box. -/
-theorem analyticOnNhd_comp_piecewise {τ : Finset ι} {g : (ι → ℂ) → E} {s : ι → ℂ}
-    (hg : AnalyticOnNhd ℂ g (unitBox τ s)) :
-    AnalyticOnNhd ℂ (fun p => g (τ.piecewise p s)) (unitBox τ s) := fun p hp =>
-  (hg _ (by rwa [piecewise_eq_of_mem_unitBox hp])).comp
-    (analyticAt_id.finsetPiecewise analyticAt_const)
+variable {σ₁ σ₂ : Finset ι}
+
+omit [DecidableEq ι] [Fintype ι] in
+/-- Two disjoint sets as a pairwise disjoint family over `Fin 2`. -/
+private theorem pairwise_disjoint_vecCons (hσ : Disjoint σ₁ σ₂) :
+    Pairwise (Disjoint on ![σ₁, σ₂]) := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> simp_all [onFun, hσ.symm]
+
+omit [Fintype ι] in
+private theorem biUnion_vecCons : Finset.univ.biUnion ![σ₁, σ₂] = σ₁ ∪ σ₂ := by
+  ext
+  simp [Fin.exists_fin_two]
+
+/-- Two factors as a family over `Fin 2` with values in `E₁ × E₂`, on which the multilinear form
+`J.uncurryBilinear` of a bilinear `J` is `J` of the factors. -/
+private def pairFactors (f₁ : (ι → ℂ) → E₁) (f₂ : (ι → ℂ) → E₂) : Fin 2 → (ι → ℂ) → E₁ × E₂ :=
+  ![fun p => (f₁ p, 0), fun p => (0, f₂ p)]
+
+omit [DecidableEq ι] [Fintype ι] in
+private theorem uncurryBilinear_pairFactors (J : E₁ →L[ℂ] E₂ →L[ℂ] E) (f₁ : (ι → ℂ) → E₁)
+    (f₂ : (ι → ℂ) → E₂) (q : Fin 2 → ι → ℂ) :
+    (J.uncurryBilinear fun k => pairFactors f₁ f₂ k (q k)) = J (f₁ (q 0)) (f₂ (q 1)) := by
+  simp [pairFactors, ContinuousLinearMap.uncurryBilinear_apply]
+
+omit [DecidableEq ι] in
+/-- The two factors are analytic on their boxes if `f₁` and `f₂` are. -/
+private theorem analyticOnNhd_pairFactors {f₁ : (ι → ℂ) → E₁} {f₂ : (ι → ℂ) → E₂} {s : ι → ℂ}
+    (hf₁ : AnalyticOnNhd ℂ f₁ (unitBox σ₁ s)) (hf₂ : AnalyticOnNhd ℂ f₂ (unitBox σ₂ s)) :
+    ∀ k, AnalyticOnNhd ℂ (pairFactors f₁ f₂ k) (unitBox (![σ₁, σ₂] k) s) :=
+  Fin.forall_fin_two.2 ⟨fun p hp => (hf₁ p hp).prod analyticAt_const,
+    fun p hp => analyticAt_const.prod (hf₂ p hp)⟩
+
+omit [Fintype ι] [NormedSpace ℂ E₁] [NormedSpace ℂ E₂] in
+/-- Each of the two factors is blind to the parameters of the other set. -/
+private theorem dependsOn_pairFactors (hσ : Disjoint σ₁ σ₂) {f₁ : (ι → ℂ) → E₁}
+    {f₂ : (ι → ℂ) → E₂} (hd₁ : DependsOn f₁ (↑σ₂)ᶜ) (hd₂ : DependsOn f₂ (↑σ₁)ᶜ) :
+    ∀ k, DependsOn (pairFactors f₁ f₂ k)
+      (↑(Finset.univ.biUnion ![σ₁, σ₂] \ ![σ₁, σ₂] k))ᶜ := by
+  rw [biUnion_vecCons, Fin.forall_fin_two]
+  refine ⟨fun x y h => ?_, fun x y h => ?_⟩
+  · rw [Matrix.cons_val_zero, Finset.union_sdiff_cancel_left hσ] at h
+    exact Prod.ext (hd₁ h) rfl
+  · rw [Matrix.cons_val_one, Matrix.cons_val_fin_one, Finset.union_sdiff_cancel_right hσ] at h
+    exact Prod.ext rfl (hd₂ h)
+
+end FinTwo
+
+/-! ### Analyticity on the box of the union -/
 
 /-- **The product of functions of separate parameters is analytic on the box of the union**, each
 factor being analytic on its own box. -/
@@ -86,23 +112,24 @@ theorem analyticOnNhd_unitBox_union_bilin (J : E₁ →L[ℂ] E₂ →L[ℂ] E) 
     (hf₁ : AnalyticOnNhd ℂ f₁ (unitBox σ₁ s)) (hf₂ : AnalyticOnNhd ℂ f₂ (unitBox σ₂ s))
     (hd₁ : DependsOn f₁ (↑σ₂)ᶜ) (hd₂ : DependsOn f₂ (↑σ₁)ᶜ) :
     AnalyticOnNhd ℂ (fun p => J (f₁ p) (f₂ p)) (unitBox (σ₁ ∪ σ₂) s) := by
-  have h₁ := analyticOnNhd_unitBox_union_of_dependsOn hσ hd₁ hf₁
-  have h₂ := analyticOnNhd_unitBox_union_of_dependsOn hσ.symm hd₂ hf₂
-  rw [Finset.union_comm] at h₂
-  exact fun p hp => (J.analyticAt_bilinear _).comp ((h₁ p hp).prod (h₂ p hp))
+  have h := analyticOnNhd_unitBox_biUnion_multilinear J.uncurryBilinear
+    (dependsOn_pairFactors hσ hd₁ hd₂) (analyticOnNhd_pairFactors hf₁ hf₂)
+  simpa only [biUnion_vecCons, uncurryBilinear_pairFactors] using h
 
 /-! ### The coefficient of a product -/
 
 variable [CompleteSpace E] [CompleteSpace E₁] [CompleteSpace E₂]
 
-/-- **The coefficient of `τ` reads the parameters of `τ` only**: a function `g` analytic on the box
-of `τ` at `s`, read at the points `τ.piecewise p s` (`p` on `τ`, `s` elsewhere), has the coefficient
-of `τ` at `s` of `g`. -/
-theorem coeff_comp_piecewise {τ : Finset ι} {g : (ι → ℂ) → E} {s : ι → ℂ}
-    (hg : AnalyticOnNhd ℂ g (unitBox τ s)) :
-    coeff τ (fun p => g (τ.piecewise p s)) s = coeff τ g s :=
-  coeff_congr_of_eqOn (analyticOnNhd_comp_piecewise hg) hg fun p hp => by
-    simp only [piecewise_eq_of_mem_unitBox hp]
+omit [CompleteSpace E] in
+/-- The coefficients of the two factors as a family over `Fin 2`, under `J.uncurryBilinear`. -/
+private theorem uncurryBilinear_coeff_pairFactors (J : E₁ →L[ℂ] E₂ →L[ℂ] E) {σ₁ σ₂ : Finset ι}
+    {f₁ : (ι → ℂ) → E₁} {f₂ : (ι → ℂ) → E₂} {s : ι → ℂ} (hf₁ : AnalyticOnNhd ℂ f₁ (unitBox σ₁ s))
+    (hf₂ : AnalyticOnNhd ℂ f₂ (unitBox σ₂ s)) :
+    (J.uncurryBilinear fun k => coeff (![σ₁, σ₂] k) (pairFactors f₁ f₂ k) s) =
+      J (coeff σ₁ f₁ s) (coeff σ₂ f₂ s) := by
+  simp [pairFactors, ContinuousLinearMap.uncurryBilinear_apply,
+    coeff_prodMk hf₁ (g := fun _ => (0 : E₂)) analyticOnNhd_const,
+    coeff_prodMk (f := fun _ => (0 : E₁)) analyticOnNhd_const hf₂]
 
 /-- **The coefficient of a product in separate parameters is the product of the coefficients**
 (the proof of the Core's `lem:fluctuation-identity`(iii): "the derivatives in the parameters of
@@ -115,10 +142,10 @@ theorem coeff_union_bilin (J : E₁ →L[ℂ] E₂ →L[ℂ] E) {σ₁ σ₂ : F
     (hf₁ : AnalyticOnNhd ℂ f₁ (unitBox σ₁ s)) (hf₂ : AnalyticOnNhd ℂ f₂ (unitBox σ₂ s))
     (hd₁ : DependsOn f₁ (↑σ₂)ᶜ) (hd₂ : DependsOn f₂ (↑σ₁)ᶜ) :
     coeff (σ₁ ∪ σ₂) (fun p => J (f₁ p) (f₂ p)) s = J (coeff σ₁ f₁ s) (coeff σ₂ f₂ s) := by
-  rw [coeff_eq_boxDiff (analyticOnNhd_unitBox_union_bilin J hσ hf₁ hf₂ hd₁ hd₂),
-    coeff_eq_boxDiff hf₁, coeff_eq_boxDiff hf₂]
-  exact boxDiff_union_bilin (AddMonoidHom.mk' (fun x => (J x).toLinearMap.toAddMonoidHom)
-    fun x y => by ext; simp) hσ hd₁ hd₂ s
+  have h := coeff_biUnion_multilinear J.uncurryBilinear (pairwise_disjoint_vecCons hσ)
+    (dependsOn_pairFactors hσ hd₁ hd₂) (analyticOnNhd_pairFactors hf₁ hf₂)
+  simpa only [biUnion_vecCons, uncurryBilinear_pairFactors,
+    uncurryBilinear_coeff_pairFactors J hf₁ hf₂] using h
 
 /-- **The coefficient of a product of functions of disjoint sets of parameters** (the proof of the
 Core's `lem:fluctuation-identity`(iii)): if `f₁` reads only the parameters of `A₁` and `f₂` only
@@ -156,20 +183,14 @@ theorem coeff_eq_bilin_of_eqOn (J : E₁ →L[ℂ] E₂ →L[ℂ] E) {A₁ A₂ 
     (h : ∀ p ∈ unitBox σ s,
       f p = J (f₁ ((σ ∩ A₁).piecewise p s)) (f₂ ((σ ∩ A₂).piecewise p s))) :
     coeff σ f s = J (coeff (σ ∩ A₁) f₁ s) (coeff (σ ∩ A₂) f₂ s) := by
-  have hdis : Disjoint (σ ∩ A₁) (σ ∩ A₂) :=
-    hA.mono Finset.inter_subset_right Finset.inter_subset_right
-  have hu : σ ∩ A₁ ∪ σ ∩ A₂ = σ := by
-    rw [← Finset.inter_union_distrib_left, Finset.inter_eq_left.2 hσ]
-  -- the factors read at the restricted points
-  have hg₁ := analyticOnNhd_comp_piecewise hf₁
-  have hg₂ := analyticOnNhd_comp_piecewise hf₂
-  have hd₁ := (dependsOn_comp_piecewise f₁ s).mono (Finset.disjoint_coe.2 hdis).subset_compl_right
-  have hd₂ :=
-    (dependsOn_comp_piecewise f₂ s).mono (Finset.disjoint_coe.2 hdis.symm).subset_compl_right
-  have hJ := analyticOnNhd_unitBox_union_bilin J hdis hg₁ hg₂ hd₁ hd₂
-  have key := coeff_union_bilin J hdis hg₁ hg₂ hd₁ hd₂
-  rw [hu] at hJ key
-  rw [coeff_congr_of_eqOn hf hJ h, key, coeff_comp_piecewise hf₁, coeff_comp_piecewise hf₂]
+  have hu : Finset.univ.biUnion ![σ ∩ A₁, σ ∩ A₂] = σ := by
+    rw [biUnion_vecCons, ← Finset.inter_union_distrib_left, Finset.inter_eq_left.2 hσ]
+  have key := coeff_eq_multilinear_of_eqOn J.uncurryBilinear
+    (pairwise_disjoint_vecCons (hA.mono Finset.inter_subset_right Finset.inter_subset_right))
+    (hu ▸ hf) (analyticOnNhd_pairFactors hf₁ hf₂) fun p hp => by
+      rw [uncurryBilinear_pairFactors]
+      exact h p (hu ▸ hp)
+  rwa [hu, uncurryBilinear_coeff_pairFactors J hf₁ hf₂] at key
 
 end ParamExp
 
