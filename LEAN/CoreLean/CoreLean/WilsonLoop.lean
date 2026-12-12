@@ -521,6 +521,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.MultilinearExt
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
@@ -559,6 +560,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
