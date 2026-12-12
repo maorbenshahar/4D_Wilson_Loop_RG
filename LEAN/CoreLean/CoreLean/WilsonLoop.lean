@@ -243,6 +243,7 @@ import CoreLean.WilsonLoop.Core.OperationFactorsTerm
 import CoreLean.WilsonLoop.Core.OperationLocality
 import CoreLean.WilsonLoop.Core.OrientedValBridge
 import CoreLean.WilsonLoop.Core.OuterVariables
+import CoreLean.WilsonLoop.Core.PairAction
 import CoreLean.WilsonLoop.Core.PairConcreteBridge
 import CoreLean.WilsonLoop.Core.PairConcreteCongr
 import CoreLean.WilsonLoop.Core.PairConeAverages
