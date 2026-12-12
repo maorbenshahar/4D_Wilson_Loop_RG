@@ -20,7 +20,8 @@ matrix whose form is `½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|�
 
 ## Main statements
 
-* `minimalSymbol_form`: `star c ⬝ᵥ Δ̂_k(p) c = ½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|²`.
+* `minimalSymbol_form`: `star c ⬝ᵥ Δ̂_k(p) c = ½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|²`, the
+  weighted wedge norm `weightedWedgeNormSq σ(p) ∂¹(p) c`.
 * `minimalFormLowerConst_mul_curvatureNormSq_le`, `re_minimalSymbol_form_le`: the bounds
   `γ'_0 |∂¹b|² ≤ Δ̂_k(p)[b] ≤ γ'_1 |∂¹b|²` (`S-eq:coarse-action-bounds`).
 * `minimalSymbol_mulVec_d1sym`, `star_d1sym_vecMul_minimalSymbol`: `Δ̂_k(p)` annihilates the
@@ -83,13 +84,14 @@ def minimalSymbol (r : ℕ) (p : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
     vecMulVec (star (curvatureVector p μ ν)) (curvatureVector p μ ν)
 
 /-- **The form of the symbol of the action** (Core `eq:minimal-form` on one fibre):
-`star c ⬝ᵥ Δ̂_k(p) c = ½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|²`. -/
+`star c ⬝ᵥ Δ̂_k(p) c = ½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|²`, the weighted wedge norm of
+`∂¹(p)` and `c` with the weights `σ_{μν}(p)` (`weightedWedgeNormSq`). -/
 theorem minimalSymbol_form (r : ℕ) (p : Fin 4 → ℝ) (c : Fin 4 → ℂ) :
     star c ⬝ᵥ (minimalSymbol r p *ᵥ c) =
-      ((1 / 2 * ∑ μ, ∑ ν, sigma r μ ν p * ‖d1sym p μ * c ν - d1sym p ν * c μ‖ ^ 2 : ℝ) : ℂ) := by
-  simp only [minimalSymbol, sum_mulVec, dotProduct_sum, smul_mulVec, vecMulVec_mulVec,
-    dotProduct_smul, star_dotProduct_star, curvatureVector_dotProduct, op_smul_eq_smul,
-    smul_eq_mul, Complex.star_def, Complex.mul_conj', Complex.real_smul]
+      (weightedWedgeNormSq (fun μ ν ↦ sigma r μ ν p) (d1sym p) c : ℂ) := by
+  simp only [minimalSymbol, weightedWedgeNormSq, sum_mulVec, dotProduct_sum, smul_mulVec,
+    vecMulVec_mulVec, dotProduct_smul, star_dotProduct_star, curvatureVector_dotProduct,
+    op_smul_eq_smul, smul_eq_mul, Complex.star_def, Complex.mul_conj', Complex.real_smul]
   push_cast [Finset.mul_sum]
   refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun ν _ ↦ ?_
   ring
@@ -115,22 +117,22 @@ theorem minimalFormUpperConst_pos : 0 < minimalFormUpperConst := by
   positivity
 
 /-- **The lower bound of `S-eq:coarse-action-bounds`** at one momentum:
-`γ'_0 |∂¹b|² ≤ Δ̂_k(p)[b]` for `p ∈ [-π, π]^4 \ {0}` (Core `prop:momentum-space`(iv)): upstream's
-`MomentumSymbols.fibre_comparison` through `minimalSymbol_form`. -/
+`γ'_0 |∂¹b|² ≤ Δ̂_k(p)[b]` for `p ∈ [-π, π]^4 \ {0}` (Core `prop:momentum-space`(iv)), from
+`γ'_0 ≤ σ_{μν}(p)` (upstream's `MomentumSymbols.sigma_bounds`; as in its `fibre_comparison`). -/
 theorem minimalFormLowerConst_mul_curvatureNormSq_le (r : ℕ) {p : Fin 4 → ℝ}
     (hp : ∀ i, |p i| ≤ Real.pi) (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
     minimalFormLowerConst * curvatureNormSq p c ≤ (star c ⬝ᵥ (minimalSymbol r p *ᵥ c)).re := by
   rw [minimalSymbol_form, Complex.ofReal_re]
-  exact (fibre_comparison r hp hp0 c).1
+  exact mul_wedgeNormSq_le_weightedWedgeNormSq (fun μ ν ↦ (sigma_bounds r μ ν hp hp0).1) _ _
 
 /-- **The upper bound of `S-eq:coarse-action-bounds`** at one momentum:
-`Δ̂_k(p)[b] ≤ γ'_1 |∂¹b|²` for `p ∈ [-π, π]^4 \ {0}` (Core `prop:momentum-space`(iv)): upstream's
-`MomentumSymbols.fibre_comparison` through `minimalSymbol_form`. -/
+`Δ̂_k(p)[b] ≤ γ'_1 |∂¹b|²` for `p ∈ [-π, π]^4 \ {0}` (Core `prop:momentum-space`(iv)), from
+`σ_{μν}(p) ≤ γ'_1` (upstream's `MomentumSymbols.sigma_bounds`; as in its `fibre_comparison`). -/
 theorem re_minimalSymbol_form_le (r : ℕ) {p : Fin 4 → ℝ} (hp : ∀ i, |p i| ≤ Real.pi)
     (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
     (star c ⬝ᵥ (minimalSymbol r p *ᵥ c)).re ≤ minimalFormUpperConst * curvatureNormSq p c := by
   rw [minimalSymbol_form, Complex.ofReal_re]
-  exact (fibre_comparison r hp hp0 c).2
+  exact weightedWedgeNormSq_le_mul_wedgeNormSq (fun μ ν ↦ (sigma_bounds r μ ν hp hp0).2) _ _
 
 /-- The curvature of a gradient vanishes: `w^{μν}(p) ⬝ᵥ ∂¹(p) = 0`. -/
 @[simp]

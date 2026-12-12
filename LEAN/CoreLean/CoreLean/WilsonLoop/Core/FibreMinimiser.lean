@@ -380,7 +380,7 @@ theorem fibreEnergy_aliasMinimiser (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p �
       (u := fun l : box r ↦ uk (2 * r + 1) (shift p l)) (l0 := ⟨0, zero_mem_box r⟩) (b := c)
       (nsq_aliasDsym_pos r hp hp0) (phiF_aliasDsym_aliasWeight_pos r hp hp0)
       (SF_aliasDsym_aliasWeight_pos r hp hp0) aliasWeight_mul_aliasDsym a ha
-    rw [minimalSymbol_form, Complex.ofReal_re, ← hval, fibreEnergy_eq_Fq]
+    rw [minimalSymbol_form, Complex.ofReal_re, weightedWedgeNormSq, ← hval, fibreEnergy_eq_Fq]
     convert h using 2
     · exact funext fun l ↦ aliasMinimiser_eq_fibreMinimiser c l.2
     · rfl
