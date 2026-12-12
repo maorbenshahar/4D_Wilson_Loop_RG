@@ -133,7 +133,6 @@ admissible families (the dual-vector argument of upstream's `fibre_min`): with
 theorem Fq_fibreMinimiser_le (hΔ : ∀ l, 0 < nsq (D l)) (hφ : ∀ μ, 0 < phiF D w μ)
     (hS : 0 < SF D w d) (hwd : ∀ l μ, w l μ * D l μ = (u l : ℂ) * d μ) (a : ι → Fin 4 → ℂ)
     (ha : Adm w b a) : Fq D (fibreMinimiser D w d b u l0) ≤ Fq D a := by
-  have hΔC (l : ι) : (nsq (D l) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (hΔ l).ne'
   set φ := phiF D w
   set τ := fibreTau D w d b
   set c := fibreAmp D w d b
@@ -176,31 +175,18 @@ theorem Fq_fibreMinimiser_le (hΔ : ∀ l, 0 < nsq (D l)) (hφ : ∀ μ, 0 < phi
     exact sum_congr rfl fun l _ ↦ by simp only [nsq]; ring
   -- `F(a_*) = Q`
   have hval : Fq D (fibreMinimiser D w d b u l0) = Q := by
-    rw [← hsum2]
-    have hterm (l : ι) (μ ν : Fin 4) :
-        ‖D l μ * fibreMinimiser D w d b u l0 l ν - D l ν * fibreMinimiser D w d b u l0 l μ‖ ^ 2 =
-          ‖D l μ * v l ν - D l ν * v l μ‖ ^ 2 / nsq (D l) ^ 2 := by
-      have e : D l μ * fibreMinimiser D w d b u l0 l ν - D l ν * fibreMinimiser D w d b u l0 l μ =
-          (D l μ * v l ν - D l ν * v l μ) / (nsq (D l) : ℂ) := by
-        simp only [fibreMinimiser, v]
-        have := hΔC l
-        field_simp
-        ring
-      rw [e, norm_div, Complex.norm_real, Real.norm_of_nonneg (nsq_nonneg _), div_pow]
-    have hl (l : ι) : ∑ μ, ∑ ν, ‖D l μ * v l ν - D l ν * v l μ‖ ^ 2 / nsq (D l) ^ 2 =
-        2 * (nsq (v l) / nsq (D l)) := by
-      have h := lagrange (D l) (v l)
-      rw [hDv l, norm_zero] at h
-      have h' : ∑ μ, ∑ ν, ‖D l μ * v l ν - D l ν * v l μ‖ ^ 2 = 2 * (nsq (D l) * nsq (v l)) := by
-        linarith
-      simp only [← sum_div]
-      rw [h']
-      have := hΔ l
-      field_simp
-    unfold Fq
-    simp only [hterm]
-    rw [sum_congr rfl fun l _ ↦ hl l, ← mul_sum]
-    ring
+    rw [← hsum2, Fq_eq_sum_wedgeNormSq]
+    refine sum_congr rfl fun l _ ↦ ?_
+    -- `a_*(l) = Δ(l)⁻¹ v(l) + α(l) ∂(l)`, and the wedge norm does not see the multiples of `∂(l)`
+    have e : fibreMinimiser D w d b u l0 l = (nsq (D l) : ℂ)⁻¹ • v l +
+        (if l = l0 then τ / (u l0 : ℂ) else 0) • D l := by
+      ext μ
+      simp only [fibreMinimiser, v, c, τ, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    rw [e, wedgeNormSq_add_smul_right, wedgeNormSq_smul_right, wedgeNormSq_eq_nsq_mul_nsq (hDv l),
+      norm_inv, Complex.norm_real, Real.norm_of_nonneg (nsq_nonneg _)]
+    have := (hΔ l).ne'
+    field_simp
   -- `Q ≤ F(a)`
   rw [hval, Fq_eq]
   have hsum1 : ∑ l, ip (v l) (a l) = ip c b := by
@@ -237,12 +223,11 @@ def fibreAverage (a : (Fin 4 → ℤ) → Fin 4 → ℂ) (μ : Fin 4) : ℂ :=
   ∑ m ∈ box r, (uk (2 * r + 1) (shift p m) : ℂ) * vs (2 * r + 1) (shift p m μ) * a m μ
 
 /-- **The energy of a family of amplitudes at the aliases of `p`** (Core `prop:momentum-space`(iv)):
-`F(a) = ½ Σ_l Σ_{μν} |∂_μ(p + l) a_ν(l) - ∂_ν(p + l) a_μ(l)|²` over the aliases `l = 2πm`,
-`m ∈ box r`, of `p`, for `L^k = 2r + 1`: `⟨∂A, ∂A⟩` per unit volume for
-`A = Σ_l a(l) e^{i(p+l)·x}`. -/
+`F(a) = ½ Σ_l Σ_{μν} |∂_μ(p + l) a_ν(l) - ∂_ν(p + l) a_μ(l)|² = Σ_l ‖∂(p + l) ∧ a(l)‖²` over the
+aliases `l = 2πm`, `m ∈ box r`, of `p`, for `L^k = 2r + 1` (`wedgeNormSq`): `⟨∂A, ∂A⟩` per unit
+volume for `A = Σ_l a(l) e^{i(p+l)·x}`. -/
 def fibreEnergy (a : (Fin 4 → ℤ) → Fin 4 → ℂ) : ℝ :=
-  1 / 2 * ∑ m ∈ box r, ∑ μ, ∑ ν,
-    ‖dsym (2 * r + 1) (shift p m) μ * a m ν - dsym (2 * r + 1) (shift p m) ν * a m μ‖ ^ 2
+  ∑ m ∈ box r, wedgeNormSq (dsym (2 * r + 1) (shift p m)) (a m)
 
 /-- The difference symbols `∂(p + l)` at the aliases `l = 2πm`, `m ∈ box r`, of `p`: the symbols
 `D` of the fibre of `p` as an abstract fibre of `MomentumMinimal`. -/
@@ -264,9 +249,8 @@ theorem fibreAverage_congr {a a' : (Fin 4 → ℤ) → Fin 4 → ℂ} (h : ∀ m
 
 /-- The energy depends only on the amplitudes at the aliases `m ∈ box r`. -/
 theorem fibreEnergy_congr {a a' : (Fin 4 → ℤ) → Fin 4 → ℂ} (h : ∀ m ∈ box r, a m = a' m) :
-    fibreEnergy r p a = fibreEnergy r p a' := by
-  rw [fibreEnergy, fibreEnergy]
-  exact congrArg _ (sum_congr rfl fun m hm ↦ by rw [h m hm])
+    fibreEnergy r p a = fibreEnergy r p a' :=
+  sum_congr rfl fun m hm ↦ by rw [h m hm]
 
 /-- The average as the sum `Σ_l w(l) a(l)` of the abstract fibre (`MomentumMinimal.Adm`). -/
 theorem fibreAverage_eq_sum (a : (Fin 4 → ℤ) → Fin 4 → ℂ) (μ : Fin 4) :
@@ -277,7 +261,7 @@ theorem fibreAverage_eq_sum (a : (Fin 4 → ℤ) → Fin 4 → ℂ) (μ : Fin 4)
 /-- The energy as the energy `F(a)` of the abstract fibre (`MomentumMinimal.Fq`). -/
 theorem fibreEnergy_eq_Fq (a : (Fin 4 → ℤ) → Fin 4 → ℂ) :
     fibreEnergy r p a = Fq (aliasDsym r p) fun l ↦ a l := by
-  rw [fibreEnergy, Fq, ← sum_coe_sort]
+  rw [fibreEnergy, Fq_eq_sum_wedgeNormSq, ← sum_coe_sort]
   rfl
 
 /-- `|∂(p + l)|² = Δ(p + l)`. -/
@@ -366,7 +350,7 @@ theorem re_minimalSymbol_form_le_fibreEnergy (hp : ∀ μ, |p μ| ≤ Real.pi) (
       fibreEnergy r p a := by
   have h := (fibre_minimum r hp hp0 (fibreAverage r p a)).1 (fun l ↦ a l) fun μ ↦
     (fibreAverage_eq_sum a μ).symm
-  rw [minimalSymbol_form, Complex.ofReal_re, fibreEnergy, ← sum_coe_sort (box r)]
+  rw [minimalSymbol_form, Complex.ofReal_re, fibreEnergy_eq_Fq]
   exact h
 
 variable (r) in

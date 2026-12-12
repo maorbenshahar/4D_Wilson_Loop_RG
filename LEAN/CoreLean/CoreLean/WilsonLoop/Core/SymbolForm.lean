@@ -1,5 +1,6 @@
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.Core.MinimalSymbol
+import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 import CoreLean.WilsonLoop.Core.Polarisation
 
 /-!
@@ -25,8 +26,8 @@ the transform of the curvature of the field, which is where the sum over the lev
 * `gradientSymbol_planeWave_eq_d1sym`, `minimalSymbol_annihilates`: the symbol of the gradients
   at a plane wave is `v(θ)`, and `Δ̂_k` annihilates it on both sides.
 * `norm_star_dotProduct_mulVec_mul_le`: for a matrix `r` with `r v = 0 = v^* r`,
-  `|x^* r x| |v|² ≤ ‖r‖ ½ Σ_{μν} |v_μ x_ν - v_ν x_μ|²` (the transversality argument of the proof of
-  `S-lem:level-sums`, with Lagrange's identity).
+  `|x^* r x| |v|² ≤ ‖r‖ ‖v ∧ x‖²`, `‖v ∧ x‖² = ½ Σ_{μν} |v_μ x_ν - v_ν x_μ|²` (`wedgeNormSq`; the
+  transversality argument of the proof of `S-lem:level-sums`, with Lagrange's identity).
 * `symbolForm_add_smul_d1sym`: the first assertion of `S-lem:level-sums`, `R(V + dλ) = R(V)`, read
   on the transforms: `(dλ)ˇ(θ) = λ̌(θ) v(θ)`.
 * `symbolForm_add`, `symbolForm_sub`, `symbolForm_smul`, `symbolForm_sum`: the form is linear in
@@ -86,12 +87,11 @@ theorem norm_star_dotProduct_mulVec_le (r : Matrix (Fin 4) (Fin 4) ℂ) (x : Fin
 /-- **The transversality bound** (the proof of Supplement `S-lem:level-sums`, "Gradients and
 transversality"): if `r v = 0` and `v^* r = 0`, the form `x^* r x` depends only on the component of
 `x` orthogonal to `v`, whose squared norm times `|v|²` is, by Lagrange's identity, the squared norm
-`½ Σ_{μν} |v_μ x_ν - v_ν x_μ|²` of the curvature; so
-`|x^* r x| |v|² ≤ ‖r‖ ½ Σ_{μν} |v_μ x_ν - v_ν x_μ|²`. -/
+`‖v ∧ x‖² = ½ Σ_{μν} |v_μ x_ν - v_ν x_μ|²` of the curvature (`wedgeNormSq`); so
+`|x^* r x| |v|² ≤ ‖r‖ ‖v ∧ x‖²`. -/
 theorem norm_star_dotProduct_mulVec_mul_le {r : Matrix (Fin 4) (Fin 4) ℂ} {v : Fin 4 → ℂ}
     (hr : r.Annihilates v) (x : Fin 4 → ℂ) :
-    ‖star x ⬝ᵥ (r *ᵥ x)‖ * nsq v ≤
-      ‖r‖ * (1 / 2 * ∑ μ, ∑ ν, ‖v μ * x ν - v ν * x μ‖ ^ 2) := by
+    ‖star x ⬝ᵥ (r *ᵥ x)‖ * nsq v ≤ ‖r‖ * wedgeNormSq v x := by
   rcases (nsq_nonneg v).eq_or_lt with hv | hv
   · rw [← hv, mul_zero]
     positivity
@@ -112,12 +112,7 @@ theorem norm_star_dotProduct_mulVec_mul_le {r : Matrix (Fin 4) (Fin 4) ℂ} {v :
   have hxy : star x ⬝ᵥ (r *ᵥ y) = star y ⬝ᵥ (r *ᵥ y) := by
     rw [show x = y + t • v by simp [y], star_add, add_dotProduct, star_smul, smul_dotProduct,
       dotProduct_mulVec (star v), hr.star_vecMul_eq_zero, zero_dotProduct, smul_zero, add_zero]
-  have hcurv (μ ν : Fin 4) : v μ * x ν - v ν * x μ = v μ * y ν - v ν * y μ := by
-    simp only [y, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    ring
-  have hlag := lagrange v y
-  rw [hip, norm_zero, sq, mul_zero, sub_zero] at hlag
-  simp only [hcurv, hlag, hry, hxy]
+  rw [← wedgeNormSq_sub_smul_right v x t, wedgeNormSq_eq_nsq_mul_nsq hip, hry, hxy]
   calc ‖star y ⬝ᵥ (r *ᵥ y)‖ * nsq v ≤ ‖r‖ * nsq y * nsq v := by
         gcongr
         exact norm_star_dotProduct_mulVec_le r y

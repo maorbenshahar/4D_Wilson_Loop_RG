@@ -307,7 +307,7 @@ theorem sqrt_curvatureNormSq_levelField_le (S : Scales) {k i : ℕ} (hi : i ≤ 
       aliasCurvature r (momentum q) c m x.1 x.2)
   have hcurv : curvatureNormSq (momentum θ) (levelField S k i q c θ) =
       1 / 2 * ∑ x : Fin 4 × Fin 4, ‖∑ m ∈ s, z m x‖ ^ 2 := by
-    rw [curvatureNormSq, ← Fintype.sum_prod_type']
+    rw [curvatureNormSq, wedgeNormSq, ← Fintype.sum_prod_type']
     refine congrArg (1 / 2 * ·) (sum_congr rfl fun x _ ↦ ?_)
     rw [← curvatureVector_dotProduct, curvatureVector_dotProduct_levelField S hi hk, mul_sum]
   have hz (m : Fin 4 → ℤ) (x : Fin 4 × Fin 4) :

@@ -103,27 +103,15 @@ theorem fibreAverage_add_mul (a : (Fin 4 → ℤ) → Fin 4 → ℂ) :
 
 /-- **The energy over a fibre of two scales**: for the ratio `N n`, `N = 2s + 1`, `n = 2t + 1`,
 the energy over the fibre of `p` is `N²` times the sum of the energies over the fibres of the
-momenta `θ(m₁)` of its aliases for the ratio `n`: `∂^{(Nn)}(P) = N ∂^{(n)}(N⁻¹ P)` (`dsym_mul`). -/
+momenta `θ(m₁)` of its aliases for the ratio `n`: `∂^{(Nn)}(P) = N ∂^{(n)}(N⁻¹ P)`
+(`dsym_mul_eq_smul`), and the wedge norm is homogeneous (`wedgeNormSq_smul_left`). -/
 theorem fibreEnergy_add_mul (a : (Fin 4 → ℤ) → Fin 4 → ℂ) :
     fibreEnergy (s + (2 * s + 1) * t) p a = ((2 * s + 1 : ℕ) : ℝ) ^ 2 *
       ∑ m₁ ∈ box s, fibreEnergy t (aliasMomentum s p m₁)
         fun l ↦ a (m₁ + ((2 * s + 1 : ℕ) : ℤ) • l) := by
-  have h (m₁ l : Fin 4 → ℤ) (μ ν : Fin 4) :
-      ‖dsym (2 * (s + (2 * s + 1) * t) + 1) (shift p (m₁ + ((2 * s + 1 : ℕ) : ℤ) • l)) μ *
-            a (m₁ + ((2 * s + 1 : ℕ) : ℤ) • l) ν -
-          dsym (2 * (s + (2 * s + 1) * t) + 1) (shift p (m₁ + ((2 * s + 1 : ℕ) : ℤ) • l)) ν *
-            a (m₁ + ((2 * s + 1 : ℕ) : ℤ) • l) μ‖ ^ 2 =
-        ((2 * s + 1 : ℕ) : ℝ) ^ 2 *
-          ‖dsym (2 * t + 1) (shift (aliasMomentum s p m₁) l) μ *
-              a (m₁ + ((2 * s + 1 : ℕ) : ℤ) • l) ν -
-            dsym (2 * t + 1) (shift (aliasMomentum s p m₁) l) ν *
-              a (m₁ + ((2 * s + 1 : ℕ) : ℤ) • l) μ‖ ^ 2 := by
-    rw [two_mul_add_mul_add_one, dsym_mul, dsym_mul, ← aliasMomentum, aliasMomentum_add_nsmul,
-      ← mul_pow, ← Complex.norm_natCast, ← norm_mul]
-    congr 2
-    ring
-  simp only [fibreEnergy, sum_box_add_mul, h, ← mul_sum]
-  ring
+  simp only [fibreEnergy, sum_box_add_mul, two_mul_add_mul_add_one, dsym_mul_eq_smul,
+    wedgeNormSq_smul_left, Complex.norm_natCast, ← mul_sum]
+  simp only [← aliasMomentum.eq_1, aliasMomentum_add_nsmul]
 
 variable {p}
 

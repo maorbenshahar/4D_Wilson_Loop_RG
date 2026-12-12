@@ -1,4 +1,5 @@
 import CoreLean.MomentumFibre
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 
 /-!
 # The symbol of the minimal form
@@ -13,7 +14,7 @@ matrix whose form is `½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|�
 * `CoreLean.WilsonLoop.curvatureVector p μ ν`: the vector `w^{μν}(p)` of the curvature of a plane
   wave in the plane `μν`.
 * `CoreLean.WilsonLoop.curvatureNormSq p c`: `|∂¹b|² = ½ Σ_{μν} |∂¹_μ c_ν - ∂¹_ν c_μ|²`, the symbol
-  of `⟨∂¹B, ∂¹B⟩`.
+  of `⟨∂¹B, ∂¹B⟩`, the wedge norm `wedgeNormSq (d1sym p) c`.
 * `CoreLean.WilsonLoop.minimalSymbol r p`: `Δ̂_k(p)` for `2r + 1 = L^k`.
 * `CoreLean.WilsonLoop.minimalFormLowerConst`, `minimalFormUpperConst`: `γ'_0`, `γ'_1`.
 
@@ -51,19 +52,19 @@ theorem curvatureVector_dotProduct (p : Fin 4 → ℝ) (μ ν : Fin 4) (c : Fin 
   simp [curvatureVector, sub_dotProduct, single_dotProduct]
 
 /-- **The symbol of `⟨∂¹B, ∂¹B⟩`** at the plane wave `c e^{ip·y}`:
-`|∂¹b|² = ½ Σ_{μν} |∂¹_μ c_ν - ∂¹_ν c_μ|²` per site (upstream's `MomentumTorus.energy1`). -/
+`|∂¹b|² = ½ Σ_{μν} |∂¹_μ c_ν - ∂¹_ν c_μ|²` per site (upstream's `MomentumTorus.energy1`), the
+squared norm of the curl, the wedge norm `‖∂¹(p) ∧ c‖²`. -/
 def curvatureNormSq (p : Fin 4 → ℝ) (c : Fin 4 → ℂ) : ℝ :=
-  1 / 2 * ∑ μ, ∑ ν, ‖d1sym p μ * c ν - d1sym p ν * c μ‖ ^ 2
+  wedgeNormSq (d1sym p) c
 
 /-- `|∂¹b|² ≥ 0`. -/
-theorem curvatureNormSq_nonneg (p : Fin 4 → ℝ) (c : Fin 4 → ℂ) : 0 ≤ curvatureNormSq p c := by
-  unfold curvatureNormSq
-  positivity
+theorem curvatureNormSq_nonneg (p : Fin 4 → ℝ) (c : Fin 4 → ℂ) : 0 ≤ curvatureNormSq p c :=
+  wedgeNormSq_nonneg _ _
 
 /-- At the momentum `(t, 0, 0, 0)` and the amplitude `e₂`, `|∂¹b|² = |e^{it} - 1|²`. -/
 theorem curvatureNormSq_single_zero_single_one (t : ℝ) :
     curvatureNormSq (Pi.single 0 t) (Pi.single 1 1) = ‖Complex.exp (Complex.I * t) - 1‖ ^ 2 := by
-  simp [curvatureNormSq, d1sym, Fin.sum_univ_four, Pi.single_apply]
+  simp [curvatureNormSq, wedgeNormSq, d1sym, Fin.sum_univ_four, Pi.single_apply]
   ring
 
 /-- **The symbol `Δ̂_k(p)` of the minimal form** (Core `prop:momentum-space`(iv),

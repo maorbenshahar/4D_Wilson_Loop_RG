@@ -137,6 +137,11 @@ theorem dsym_mul {N n : ℕ} (p : Fin 4 → ℝ) (μ : Fin 4) :
   push_cast
   field_simp
 
+/-- **`∂` of two scales**, as vectors: `∂^{(Nn)}(p) = N ∂^{(n)}(N⁻¹ p)`. -/
+theorem dsym_mul_eq_smul {N n : ℕ} (p : Fin 4 → ℝ) :
+    dsym (N * n) p = (N : ℂ) • dsym n ((N : ℝ)⁻¹ • p) :=
+  funext fun μ ↦ dsym_mul p μ
+
 /-! ### The periodicity of the symbols of the ratio `N` -/
 
 /-- **One factor of `u` is `2πn`-periodic** for an odd ratio `n`. -/

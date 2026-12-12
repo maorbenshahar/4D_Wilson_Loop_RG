@@ -1,4 +1,5 @@
 import Mathlib.Analysis.PSeries
+import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 
@@ -103,13 +104,28 @@ theorem aliasCurvature_eq (m : Fin 4 → ℤ) (μ ν : Fin 4) :
   ring
 
 /-- **`‖ĉ(l)‖`** (Supplement `S-eq:alias-summability`): `‖ĉ(l)‖² = Σ_{μ<ν} |ĉ_{μν}(l)|²`, which is
-`½ Σ_{μν}`, the coefficients being antisymmetric. -/
+`½ Σ_{μν}`, the coefficients being antisymmetric.  As `ĉ(l)` is the curvature of `â_*(l)`
+(`aliasCurvature_eq`), this is the wedge norm `‖∂(p + l) ∧ â_*(l)‖`
+(`aliasCurvatureNorm_eq_sqrt_wedgeNormSq`). -/
 def aliasCurvatureNorm (m : Fin 4 → ℤ) : ℝ :=
   Real.sqrt (1 / 2 * ∑ μ, ∑ ν, ‖aliasCurvature r p c m μ ν‖ ^ 2)
 
 /-- `‖ĉ(l)‖ ≥ 0`. -/
 theorem aliasCurvatureNorm_nonneg (m : Fin 4 → ℤ) : 0 ≤ aliasCurvatureNorm r p c m :=
   Real.sqrt_nonneg _
+
+/-- **`‖ĉ(l)‖ = ‖∂(p + l) ∧ â_*(l)‖`**: `ĉ(l)` is the curvature of the minimiser
+(`aliasCurvature_eq`). -/
+theorem aliasCurvatureNorm_eq_sqrt_wedgeNormSq (m : Fin 4 → ℤ) :
+    aliasCurvatureNorm r p c m =
+      √(wedgeNormSq (dsym (2 * r + 1) (shift p m)) (aliasMinimiser r p c m)) := by
+  simp only [aliasCurvatureNorm, wedgeNormSq, aliasCurvature_eq]
+
+/-- `‖ĉ(l)‖² = ‖∂(p + l) ∧ â_*(l)‖²`. -/
+theorem sq_aliasCurvatureNorm (m : Fin 4 → ℤ) :
+    aliasCurvatureNorm r p c m ^ 2 =
+      wedgeNormSq (dsym (2 * r + 1) (shift p m)) (aliasMinimiser r p c m) := by
+  rw [aliasCurvatureNorm_eq_sqrt_wedgeNormSq, Real.sq_sqrt (wedgeNormSq_nonneg _ _)]
 
 end Alias
 
@@ -194,8 +210,8 @@ theorem nsq_aliasAmplitude_le (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) 
 
 /-- **`‖ĉ(l)‖² ≤ |u_k(p + l)|² ‖λ̂‖² / Δ(p + l)`** (the proof of Supplement
 `S-lem:alias-summability`(iii)): `ĉ_{μν}(l) = (∂_μ y_ν - ∂_ν y_μ)/Δ` with
-`y_ν = \overline{w_ν} λ̂_ν`, and by Lagrange's identity (`MomentumMinimal.lagrange`)
-`Σ_{μ<ν} |∂_μ y_ν - ∂_ν y_μ|² ≤ |∂|² |y|² = Δ |y|²`, with `|v_ν| ≤ 1`. -/
+`y_ν = \overline{w_ν} λ̂_ν`: `â_*(l) = Δ⁻¹ y + s(l) ∂`, and by Lagrange's identity
+`‖∂ ∧ y‖² ≤ |∂|² |y|² = Δ |y|²` (`wedgeNormSq_le`), with `|v_ν| ≤ 1`. -/
 theorem aliasCurvatureNorm_sq_le (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) :
     aliasCurvatureNorm r p c m ^ 2 ≤
       uk (2 * r + 1) (shift p m) ^ 2 * nsq (aliasAmplitude r p c) /
@@ -206,11 +222,13 @@ theorem aliasCurvatureNorm_sq_le (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) :
   set Δ := Del n (shift p m)
   set y : Fin 4 → ℂ := fun ν ↦
     starRingEnd ℂ (uk n (shift p m) * vs n (shift p m ν)) * aliasAmplitude r p c ν
-  have hΔ : 0 ≤ Δ := by
-    rw [show Δ = nsq x from (nsq_dsym n hn _).symm]
-    exact nsq_nonneg _
-  have hc (μ ν : Fin 4) : aliasCurvature r p c m μ ν = (x μ * y ν - x ν * y μ) / Δ := by
-    simp only [aliasCurvature, x, y, Δ, mul_assoc, n]
+  have hΔ : nsq x = Δ := nsq_dsym n hn _
+  -- `â_*(l) = Δ⁻¹ y + s(l) ∂`, and the wedge norm does not see the multiples of `∂`
+  have hmin : aliasMinimiser r p c m =
+      (Δ : ℂ)⁻¹ • y + (if m = 0 then aliasSigma r p c / uk n p else 0) • x := by
+    ext μ
+    simp only [aliasMinimiser, Pi.add_apply, Pi.smul_apply, smul_eq_mul, x, y, Δ, n]
+    ring
   have hy : nsq y ≤ uk n (shift p m) ^ 2 * nsq (aliasAmplitude r p c) := by
     rw [nsq, nsq, mul_sum]
     refine sum_le_sum fun ν _ ↦ ?_
@@ -220,17 +238,18 @@ theorem aliasCurvatureNorm_sq_le (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) :
     calc uk n (shift p m) ^ 2 * ‖vs n (shift p m ν)‖ ^ 2 * ‖aliasAmplitude r p c ν‖ ^ 2
         ≤ uk n (shift p m) ^ 2 * 1 * ‖aliasAmplitude r p c ν‖ ^ 2 := by gcongr
       _ = _ := by ring
-  rw [aliasCurvatureNorm, Real.sq_sqrt (by positivity)]
-  simp only [hc, norm_div, Complex.norm_real, Real.norm_of_nonneg hΔ, div_pow, ← sum_div,
-    ← mul_div_assoc]
-  calc (1 / 2 * ∑ μ, ∑ ν, ‖x μ * y ν - x ν * y μ‖ ^ 2) / Δ ^ 2 ≤ Δ * nsq y / Δ ^ 2 := by
-        refine div_le_div_of_nonneg_right ?_ (sq_nonneg _)
-        rw [lagrange, nsq_dsym n hn]
-        exact sub_le_self _ (sq_nonneg _)
-    _ ≤ Δ * (uk n (shift p m) ^ 2 * nsq (aliasAmplitude r p c)) / Δ ^ 2 := by gcongr
+  rw [sq_aliasCurvatureNorm, hmin, wedgeNormSq_add_smul_right, wedgeNormSq_smul_right, norm_inv,
+    Complex.norm_real, Real.norm_eq_abs, inv_pow, sq_abs]
+  calc (Δ ^ 2)⁻¹ * wedgeNormSq x y ≤ (Δ ^ 2)⁻¹ * (Δ * nsq y) := by
+        gcongr
+        rw [← hΔ]
+        exact wedgeNormSq_le_nsq_mul_nsq x y
+    _ ≤ (Δ ^ 2)⁻¹ * (Δ * (uk n (shift p m) ^ 2 * nsq (aliasAmplitude r p c))) := by
+        have : 0 ≤ Δ := hΔ ▸ nsq_nonneg x
+        gcongr
     _ = _ := by
-        rcases hΔ.eq_or_lt with h | h
-        · simp [← h]
+        rcases eq_or_ne Δ 0 with h | h
+        · simp [h]
         · field_simp
 
 /-- **`‖ĉ(l)‖ ≤ π/2 |p + l|⁻¹ |u_k(p + l)| γ_0⁻¹ |p|² ‖B̂‖`** for `p ∈ [-π, π]^4 \ {0}` and an
@@ -247,7 +266,7 @@ theorem aliasCurvatureNorm_le (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) 
   have hs : 0 < s := Fintype.sum_sq_pos_iff.2 (shift_ne_zero hp hp0 m)
   have hΔ : 4 / Real.pi ^ 2 * s ≤ Del n (shift p m) :=
     Del_ge n (by omega) fun μ ↦ by simpa [n] using shift_range hp hm μ
-  have hΔ₀ : 0 < Del n (shift p m) := lt_of_lt_of_le (by positivity) hΔ
+  have hΔ₀ : 0 < Del n (shift p m) := Del_shift_pos r hp hp0 hm
   have hamp := nsq_aliasAmplitude_le r c hp hp0
   have hc := nsq_nonneg c
   rw [← Real.sqrt_sq (aliasCurvatureNorm_nonneg r p c m)]
