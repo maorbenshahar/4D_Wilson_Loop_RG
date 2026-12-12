@@ -150,6 +150,7 @@ import CoreLean.WilsonLoop.Core.HistoryRegular
 import CoreLean.WilsonLoop.Core.InfiniteVolume
 import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.InitialDensity
+import CoreLean.WilsonLoop.Core.InsertionCovariance
 import CoreLean.WilsonLoop.Core.InsertionGroups
 import CoreLean.WilsonLoop.Core.JacobianFactor
 import CoreLean.WilsonLoop.Core.KernelSymbol
