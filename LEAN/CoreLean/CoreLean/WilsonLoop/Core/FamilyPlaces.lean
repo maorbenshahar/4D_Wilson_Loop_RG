@@ -68,7 +68,9 @@ places and the dependence sets `X^+_W` of the members.
   the loop.  If an arc contains the base point and does not begin there, its place comes last, at
   its first position, and the positions of the arc before it are skipped: the collapsed loop is
   then read from the place after that arc, which is again a reading of the loop in its cyclic
-  order.  The words of [WL] are traces, formed in the cyclic order of each loop.
+  order.  The words of [WL] are traces, formed in the cyclic order of each loop.  The words of
+  the collapsed loops are those of [WL] (`Core/FamilyWord.lean`,
+  `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.loopsWord_one_collapsedFactor`).
 * **The members are of any type** `Q` with their intervals `ints W`; for the groups of a term,
   made at several steps, `Q = Σ j, InsertionGroup (π j) γ` (`IsInsertionFamily.isArcFamily`).  The
   places of the members are those of the family of their intervals `𝔅.biUnion ints`.
