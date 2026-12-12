@@ -352,7 +352,7 @@ theorem exists_abs_sum_zeroCouplingCoeff_sub_le [ConnectedSpace G.carrier] (hsim
     obtain ⟨δ, hδ, hδγ⟩ : ∃ δ : ℝ, star windowAmplitude ⬝ᵥ
         (minimalSymbol (Blocks.half L (n + 1)) P.windowMomentum *ᵥ windowAmplitude) = δ ∧
           minimalFormLowerConst ≤ δ :=
-      ⟨_, by rw [minimalSymbol_form, Complex.ofReal_re],
+      ⟨_, (ofReal_re_minimalSymbol_form _ _ _).symm,
         minimalFormLowerConst_le_re_windowForm _ P.windowMomentum_mem⟩
     have hc : ∑ μ, ‖windowAmplitude μ‖ ^ 2 = 1 := by
       simp [windowAmplitude, Fin.sum_univ_four, Pi.single_apply]

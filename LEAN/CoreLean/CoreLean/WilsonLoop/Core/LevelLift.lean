@@ -141,7 +141,7 @@ theorem re_minimalSymbol_form_le_sum_of_fibreAverage_eq (hp : ∀ μ, |p μ| ≤
     refine fibreAverage_congr fun m₁ hm₁ ↦ ?_
     rw [aliasAverage, ha hm₁, fibreAverage_aliasMinimiser t (hθ hm₁) (hθ0 m₁)]
   calc (star c ⬝ᵥ (minimalSymbol r p *ᵥ c)).re ≤ fibreEnergy r p a := by
-        simpa only [hav] using re_minimalSymbol_form_le_fibreEnergy r hp hp0 a
+        simpa only [hav] using re_minimalSymbol_form_le_fibreEnergy r hp a
     _ = _ := by
         rw [fibreEnergy_add_mul]
         refine congrArg _ (sum_congr rfl fun m₁ hm₁ ↦ ?_)
@@ -165,8 +165,7 @@ theorem re_minimalSymbol_form_eq_sum_aliasAverage (hp : ∀ μ, |p μ| ≤ Real.
   · rw [← fibreAverage_add_mul, fibreAverage_aliasMinimiser _ hp hp0]
   · rw [← fibreEnergy_aliasMinimiser _ hp hp0 c, fibreEnergy_add_mul]
     gcongr with m₁ hm₁
-    exact re_minimalSymbol_form_le_fibreEnergy t (abs_aliasMomentum_le hp hm₁)
-      (aliasMomentum_ne_zero s hp hp0 m₁) _
+    exact re_minimalSymbol_form_le_fibreEnergy t (abs_aliasMomentum_le hp hm₁) _
 
 end TwoScales
 
