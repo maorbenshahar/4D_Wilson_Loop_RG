@@ -2,7 +2,7 @@ import CoreLean.RetainedBlockSize
 import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 import CoreLean.WilsonLoop.Core.LayerCubes
 import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.StepBlockField
+import CoreLean.WilsonLoop.Core.StepMoveField
 import CoreLean.WilsonLoop.Core.StepPoint
 import CoreLean.WilsonLoop.Core.WordExpansionStep
 
@@ -44,6 +44,9 @@ This file states the existence of such a field, as the Core states it, with its 
 * `HistoryTests.BoundaryChangeStep.IsLocalisationField.prod_ntrL_hol_eq_sum`: [WL]
   `lem:word-expansion` for the empty family at the step: the product of the leading words of
   closed loops at the minimal configuration at the block field is `Σ_𝔜 w(∅, 𝔜)`.
+* `HistoryTests.BoundaryChangeStep.IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum`: the
+  same at the configuration of integration `U_n(A)` of a fluctuation `A`, the minimal
+  configuration at the block field of `B'(A)` (`oldBackground_eq_blockBackground`).
 * `HistoryTests.BoundaryChangeStep.IsLocalisationField.norm_Dfw_le_norm_cubeIndicator`: the local
   bound `|∇_{U_{n+1}}𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y` of `eq:localised-h-bound`.
 
@@ -371,6 +374,32 @@ theorem IsLocalisationField.prod_ntrL_hol_eq_sum (hF : S.IsLocalisationField R �
   obtain ⟨hmem, u, hu⟩ := hF.exists_move_eq_smul B' hB' hB'ε
   exact h.prod_ntrL_hol_eq_sum_of_move_eq_smul hG (C.pi n hk.le) _ S.background π _
     hF.isLocal (hF.fieldRadius_eq ▸ hB'ε) (fun _ ↦ mem_singleton_self _) hγ hmem hu
+
+/-- **[WL] `lem:word-expansion` for the empty family at the configuration of integration** ([WL]
+`sec:localisation-expansion`, "The expansion of a word", with `𝔅 = ∅`): for a field `𝐇` of the
+localisation expansion of the step, closed loops `γ_c` of the fine lattice with representations
+`π_c` and a fluctuation `A` of the step whose field `B'(A) = g_nCA - hD̃(g_nCA)` (`moveField`) has
+`‖B'(A)‖ < ε`, the product `Π_c ntr π_c(U_n(A)(γ_c))` of the leading words at the configuration of
+integration `U_n(A)` (`oldBackground`) is `Σ_𝔜 w(∅, 𝔜)`, with the transports
+`π_c(e^{iη𝐇(s, B'(A))}U_{n+1}(b))`.  The configuration of integration is the minimal configuration
+at the block field of `B'(A)` (`oldBackground_eq_blockBackground`), at which
+`prod_ntrL_hol_eq_sum` expands the words. -/
+theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum
+    (hF : S.IsLocalisationField R ε CH F) (hG : G.LieInput)
+    [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
+    {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
+    {Q : Type*} [DecidableEq Q] {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
+    (h : IsArcFamily ints (∅ : Finset Q)) (A : S.unitBonds → GaugeGroup.LieSpace S.P.hG)
+    (hA : ‖S.moveField A‖ < ε) :
+    ∏ c, ntrL (π c ((S.oldBackground A).hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) =
+      ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints ∅
+          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅),
+        h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅)
+          (fun _ ↦ ntrL) (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
+          (fun _ W ↦ isEmptyElim W) 𝔜 := by
+  rw [S.oldBackground_eq_blockBackground A]
+  exact hF.prod_ntrL_hol_eq_sum hG π hγ h _ (S.moveField_mem_lie A) hA
 
 /-- **The local bound of the covariant differences** ([WL] `sec:localisation-expansion`(c), the
 second bound of `eq:localised-h-bound`: `|∇_{U_{n+1}}𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y`): on the polydisc,

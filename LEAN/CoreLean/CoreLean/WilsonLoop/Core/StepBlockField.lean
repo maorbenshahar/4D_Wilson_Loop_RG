@@ -33,9 +33,11 @@ In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S` of the order 
   field on and off `𝖻(Ω_{n+1})`.
 * `blockField_congr`: it reads `B'` on `𝖻(Ω_{n+1})` only.
 * `blockField_zero`: at `B' = 0` it is `V^{(n)}` on `𝖻(Ω_{n+1})`, completed by `V_n`.
-* `oldBackground_eq_blockBackground`: the configuration of integration `U_n(A)` is the minimal
-  configuration at the block field of the field `B'` whose block field is the field
-  `eq:step-field` of `A`.
+* `oldBackground_eq_blockBackground_of_stepField_eq`: the configuration of integration `U_n(A)`
+  is the minimal configuration at the block field of any field `B'` whose block field is the field
+  `eq:step-field` of `A`.  The field `B'(A) = g_nCA - hD̃(g_nCA)` is one
+  (`HistoryTests.BoundaryChangeStep.stepField_eq_blockField`,
+  `HistoryTests.BoundaryChangeStep.oldBackground_eq_blockBackground`, `Core/StepMoveField.lean`).
 
 ## Implementation notes
 
@@ -165,8 +167,10 @@ variable {B' hB'}
 
 /-- **The configuration of integration is a minimal configuration at a block field**: if the field
 `eq:step-field` of a fluctuation `A` is the block field of `B'`, the configuration `U_n(A)`
-(`oldBackground`) is the minimal configuration at that block field. -/
-theorem oldBackground_eq_blockBackground {A : S.unitBonds → LieSpace S.P.hG}
+(`oldBackground`) is the minimal configuration at that block field.  The field `eq:step-field` of
+every `A` is the block field of its field `B'(A)` (`stepField_eq_blockField`,
+`oldBackground_eq_blockBackground`, `Core/StepMoveField.lean`). -/
+theorem oldBackground_eq_blockBackground_of_stepField_eq {A : S.unitBonds → LieSpace S.P.hG}
     (h : S.stepField A = S.blockField B' hB') : S.oldBackground A = S.blockBackground B' hB' := by
   rw [oldBackground, blockBackground, fieldData, blockData, h]
 
