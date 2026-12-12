@@ -39,7 +39,8 @@ places and the dependence sets `X^+_W` of the members.
   the word of a family and their places on the collapsed loops.
 * `CoreLean.WilsonLoop.IsArcFamily.indexedPartition`: the places of the factors partition the
   places of the collapsed loops.
-* `CoreLean.WilsonLoop.IsArcFamily.intervalPlaceEquiv`: the places of a member are its intervals.
+* `CoreLean.WilsonLoop.IsArcFamily.collapsedIntervalPlaceEquiv`: the places of a member on the
+  collapsed loops are its intervals.
 
 ## Main statements
 
@@ -438,10 +439,10 @@ noncomputable def IsArcFamily.indexedPartition (h : IsArcFamily ints 𝔅) :
     (fun a ↦ coe_nonempty.2 (h.familyFactorPlaces_nonempty a.2))
     fun i ↦ (exists_mem_familyFactorPlaces i).elim fun a ha ↦ ⟨⟨a, ha.1⟩, ha.2⟩
 
-/-- **The places of a member are its intervals**: the place of an interval `I` of a member
-`W ∈ 𝔅` is the place of the collapsed loops which leads at its first place. -/
-noncomputable def IsArcFamily.intervalPlaceEquiv (h : IsArcFamily ints 𝔅) {W : Q} (hW : W ∈ 𝔅) :
-    ints W ≃ familyFactorPlaces ints 𝔅 (.inr W) :=
+/-- **The places of a member on the collapsed loops are its intervals**: the place of an interval
+`I` of a member `W ∈ 𝔅` is the place of the collapsed loops which leads at its first place. -/
+noncomputable def IsArcFamily.collapsedIntervalPlaceEquiv (h : IsArcFamily ints 𝔅) {W : Q}
+    (hW : W ∈ 𝔅) : ints W ≃ familyFactorPlaces ints 𝔅 (.inr W) :=
   .ofBijective (fun I ↦ ⟨(headPlaceEquiv _).symm ⟨head I.1, isHead_head
       (mem_biUnion.2 ⟨W, hW, I.2⟩)⟩, mem_familyFactorPlaces_inr.2 ⟨I.1, I.2, by simp⟩⟩)
     ⟨fun I I' he ↦ Subtype.ext (h.eq_of_head_eq hW hW I.2 I'.2 (by
@@ -452,15 +453,15 @@ noncomputable def IsArcFamily.intervalPlaceEquiv (h : IsArcFamily ints 𝔅) {W 
 
 /-- The place of an interval leads at the first place of the interval. -/
 @[simp]
-theorem IsArcFamily.headPlace_intervalPlaceEquiv (h : IsArcFamily ints 𝔅) {W : Q} (hW : W ∈ 𝔅)
-    (I : ints W) : headPlace _ (h.intervalPlaceEquiv hW I).1 = head I.1 :=
+theorem IsArcFamily.headPlace_collapsedIntervalPlaceEquiv (h : IsArcFamily ints 𝔅) {W : Q}
+    (hW : W ∈ 𝔅) (I : ints W) : headPlace _ (h.collapsedIntervalPlaceEquiv hW I).1 = head I.1 :=
   headPlace_headPlaceEquiv_symm _ _
 
 /-- The place of an interval lies on the loop of the interval. -/
 @[simp]
-theorem IsArcFamily.fst_intervalPlaceEquiv (h : IsArcFamily ints 𝔅) {W : Q} (hW : W ∈ 𝔅)
-    (I : ints W) : (h.intervalPlaceEquiv hW I).1.1 = I.1.1 := by
-  rw [← headPlace_fst, h.headPlace_intervalPlaceEquiv]
+theorem IsArcFamily.fst_collapsedIntervalPlaceEquiv (h : IsArcFamily ints 𝔅) {W : Q}
+    (hW : W ∈ 𝔅) (I : ints W) : (h.collapsedIntervalPlaceEquiv hW I).1.1 = I.1.1 := by
+  rw [← headPlace_fst, h.headPlace_collapsedIntervalPlaceEquiv]
   rfl
 
 end Family

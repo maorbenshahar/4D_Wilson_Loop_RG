@@ -25,6 +25,8 @@ A Mathlib candidate, for `Mathlib/LinearAlgebra/PiTensorProduct/Basic.lean`, nex
 * `PiTensorProduct.reindexOver_tprod`: `reindexOver (⨂ₜ_i x (f i)) = ⨂ₜ_j x (g j)`.
 * `PiTensorProduct.reindexOver_eq_symm_reindex`: for `f = g ∘ e`, `reindexOver` is
   `(reindex e.symm).symm`.
+* `PiTensorProduct.reindexOver_refl`, `PiTensorProduct.reindexOver_trans`,
+  `PiTensorProduct.reindexOver_symm`: `reindexOver` is functorial in the equivalence.
 
 ## Implementation notes
 
@@ -69,5 +71,34 @@ theorem reindexOver_eq_symm_reindex (e : ι ≃ ι₂) :
     reindexOver R s (f := fun i ↦ g (e i)) e (fun _ ↦ rfl) =
       (reindex R (fun j ↦ s (g j)) e.symm).symm :=
   rfl
+
+/-- **`reindexOver` along the identity is the identity.** -/
+@[simp]
+theorem reindexOver_refl :
+    reindexOver R s (Equiv.refl ι) (f := f) (g := f) (fun _ ↦ rfl) = LinearEquiv.refl R _ :=
+  reindex_refl
+
+/-- **`reindexOver` along a composite is the composite.** -/
+theorem reindexOver_trans {ι₃ : Type*} {h : ι₃ → κ} (e : ι ≃ ι₂) (e' : ι₂ ≃ ι₃)
+    (he : ∀ i, g (e i) = f i) (he' : ∀ j, h (e' j) = g j) :
+    reindexOver R s e he ≪≫ₗ reindexOver R s e' he' =
+      reindexOver R s (e.trans e') fun i ↦ (he' (e i)).trans (he i) := by
+  obtain rfl : g = fun j ↦ h (e' j) := (funext he').symm
+  obtain rfl : f = fun i ↦ h (e' (e i)) := (funext he).symm
+  exact congr(($(reindex_trans (R := R) (s := fun k ↦ s (h k)) e'.symm e.symm)).symm)
+
+/-- **`reindexOver` along an equivalence equal to the identity is the identity.** -/
+theorem reindexOver_eq_refl {e : ι ≃ ι} (he : ∀ i, f (e i) = f i) (hee : e = Equiv.refl ι) :
+    reindexOver R s e he = LinearEquiv.refl R _ := by
+  subst hee
+  exact reindexOver_refl
+
+/-- **The inverse of `reindexOver e` is `reindexOver e.symm`.** -/
+theorem reindexOver_symm (e : ι ≃ ι₂) (he : ∀ i, g (e i) = f i) :
+    (reindexOver R s e he).symm =
+      reindexOver R s e.symm fun j ↦ by rw [← he, e.apply_symm_apply] := by
+  ext y
+  rw [LinearEquiv.symm_apply_eq, ← LinearEquiv.trans_apply, reindexOver_trans]
+  exact congr($(reindexOver_eq_refl (R := R) (s := s) (f := g) _ e.symm_trans_self) y).symm
 
 end PiTensorProduct

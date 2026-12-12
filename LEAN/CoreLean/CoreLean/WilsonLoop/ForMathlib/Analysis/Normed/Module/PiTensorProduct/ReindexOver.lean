@@ -18,6 +18,8 @@ its norm.  A Mathlib candidate.
 ## Main statements
 
 * `PiTensorProduct.norm_reindexOver`: `‖reindexOver e x‖ = ‖x‖`.
+* `PiTensorProduct.reindexOverIsometry_symm`, `PiTensorProduct.reindexOverIsometry_trans`: the
+  inverse and the composites.
 
 ## References
 
@@ -51,5 +53,23 @@ noncomputable def reindexOverIsometry (e : ι ≃ ι₂) (he : ∀ i, g (e i) = 
 theorem coe_reindexOverIsometry (e : ι ≃ ι₂) (he : ∀ i, g (e i) = f i) :
     ⇑(reindexOverIsometry 𝕜 s e he) = reindexOver 𝕜 s e he :=
   rfl
+
+@[simp]
+theorem toLinearEquiv_reindexOverIsometry (e : ι ≃ ι₂) (he : ∀ i, g (e i) = f i) :
+    (reindexOverIsometry 𝕜 s e he).toLinearEquiv = reindexOver 𝕜 s e he :=
+  rfl
+
+/-- **The inverse of `reindexOverIsometry e` is `reindexOverIsometry e.symm`.** -/
+theorem reindexOverIsometry_symm (e : ι ≃ ι₂) (he : ∀ i, g (e i) = f i) :
+    (reindexOverIsometry 𝕜 s e he).symm =
+      reindexOverIsometry 𝕜 s e.symm fun j ↦ by rw [← he, e.apply_symm_apply] :=
+  LinearIsometryEquiv.ext fun x ↦ congr($(reindexOver_symm (R := 𝕜) (s := s) e he) x)
+
+/-- **`reindexOverIsometry` along a composite is the composite.** -/
+theorem reindexOverIsometry_trans {ι₃ : Type*} [Fintype ι₃] {h : ι₃ → κ} (e : ι ≃ ι₂)
+    (e' : ι₂ ≃ ι₃) (he : ∀ i, g (e i) = f i) (he' : ∀ j, h (e' j) = g j) :
+    (reindexOverIsometry 𝕜 s e he).trans (reindexOverIsometry 𝕜 s e' he') =
+      reindexOverIsometry 𝕜 s (e.trans e') fun i ↦ (he' (e i)).trans (he i) :=
+  LinearIsometryEquiv.ext fun x ↦ congr($(reindexOver_trans (R := 𝕜) (s := s) e e' he he') x)
 
 end PiTensorProduct
