@@ -19,7 +19,7 @@ of `k + 1` arcs `J_j` outside the intervals and the `k` intervals `I_j`
 rotation of the loop which begins there is the concatenation, so an interval may contain the base
 point of the loop, and `J_k J_0` is then the arc outside the intervals through the bond
 `start`.  The parallel transport along the loop, read from that bond, is the ordered product of
-the transports along the pieces (`CoreLean.WilsonLoop.ArcSplitting.hol_rotate`), and the
+the transports along the pieces (`CoreLean.WilsonLoop.ArcSplitting.prod_map_rotate`), and the
 character of the transport does not depend on where the reading begins
 (`CoreLean.WilsonLoop.Irrep.character_hol_eq_of_isRotated`).
 
@@ -47,6 +47,8 @@ done here).
 * `CoreLean.WilsonLoop.ArcSplitting.ofList`, `CoreLean.WilsonLoop.ArcSplitting.ofLengths`: the
   splitting with the interleaved list `[J_0, I_1, J_1, …, I_k, J_k]`, or with pieces of given
   lengths.
+* `CoreLean.WilsonLoop.ArcSplitting.arcTransport`: the ordered product `f(J)` of the values in a
+  monoid along an arc outside the intervals; in [WL] the transports `π_i(U(J))`.
 * `CoreLean.WilsonLoop.ArcSplitting.copy`: the splitting of a path equal to the given one.
 * `CoreLean.WilsonLoop.ArcSplitting.ofTokens`: the splitting of a path read as a sequence of
   tokens, bonds outside the intervals and intervals; the arcs are the runs of bonds between the
@@ -69,8 +71,10 @@ done here).
   (`CoreLean.WilsonLoop.ArcSplitting.disjoint_interval_refinePath`).
 * `CoreLean.WilsonLoop.GField.hol_flatten`: the transport along a concatenation of paths is the
   product of the transports.
-* `CoreLean.WilsonLoop.ArcSplitting.hol_rotate`: `U(γ) = U(J_0) U(I_1) U(J_1) ⋯ U(I_k) U(J_k)` for
-  the path read from `start`.
+* `CoreLean.WilsonLoop.ArcSplitting.prod_map_rotate`: `f(γ) = f(J_0) f(I_1) f(J_1) ⋯ f(I_k) f(J_k)`
+  for the path read from `start`, with the transports along the arcs (for a gauge field,
+  `CoreLean.WilsonLoop.ArcSplitting.hol_rotate` in `LoopWordIrrep`:
+  `U(γ) = U(J_0) U(I_1) U(J_1) ⋯ U(I_k) U(J_k)`).
 * `CoreLean.WilsonLoop.Irrep.character_hol_eq_of_isRotated`,
   `CoreLean.WilsonLoop.Irrep.character_hol_rotate`: `χ(U(γ))` does not depend on where the
   reading of `γ` begins.
@@ -298,6 +302,51 @@ theorem disjoint_arc {i j : Fin (k + 1)} (hij : i ≠ j) : (S.arc i).Disjoint (S
 
 end Disjoint
 
+/-! ### The transports along the arcs -/
+
+section Transport
+
+variable {M : Type*} [Monoid M]
+
+/-- **The transport along an arc of a splitting** ([WL] Section `sec:dressed-loops`(c): the
+transport `π_i(U(J))` along an arc `J` outside the intervals, `U(J)` the product of the transports
+along its bonds): for values `f b` of the elements of the path in a monoid, the ordered product
+`f(J_j) = f(b₁) ⋯ f(b_l)` of the values along the arc `J_j = S.arc j`. -/
+def arcTransport (S : ArcSplitting γ k) (f : β → M) (j : Fin (k + 1)) : M :=
+  ((S.arc j).map f).prod
+
+/-- The transport along the arc of the splitting without intervals is the product along the
+path. -/
+@[simp]
+theorem whole_arcTransport (γ : List β) (f : β → M) (j : Fin 1) :
+    (whole γ).arcTransport f j = (γ.map f).prod :=
+  rfl
+
+/-- Without intervals, the transport along the one arc is the product along the path read from
+`start`. -/
+theorem arcTransport_zero_eq_rotate (S : ArcSplitting γ 0) (f : β → M) :
+    S.arcTransport f 0 = ((γ.rotate S.start).map f).prod := by
+  rw [arcTransport, S.arc_zero_eq_rotate]
+
+/-- **The transports along the arcs commute with monoid homomorphisms**: `φ(f(J)) = (φ ∘ f)(J)`. -/
+theorem map_arcTransport {N F : Type*} [Monoid N] [FunLike F M N] [MonoidHomClass F M N]
+    (φ : F) (S : ArcSplitting γ k) (f : β → M) (j : Fin (k + 1)) :
+    φ (S.arcTransport f j) = S.arcTransport (φ ∘ f) j := by
+  rw [arcTransport, arcTransport, map_list_prod, List.map_map]
+
+/-- **The product along the path is the ordered product along the splitting**: for the path read
+from `start`, `f(γ) = f(J_0) f(I_1) f(J_1) ⋯ f(I_k) f(J_k)`, with the transports `f(J)` along the
+arcs outside the intervals and the products `f(I)` along the intervals. -/
+theorem prod_map_rotate (S : ArcSplitting γ k) (f : β → M) :
+    ((γ.rotate S.start).map f).prod =
+      S.arcTransport f 0 *
+        (List.ofFn fun j ↦ ((S.interval j).map f).prod * S.arcTransport f j.succ).prod := by
+  rw [S.rotate_eq, List.map_append, List.prod_append, List.map_flatten, List.prod_flatten,
+    List.map_ofFn, List.map_ofFn]
+  simp [Function.comp_def, arcTransport]
+
+end Transport
+
 /-! ### Constructions -/
 
 section Constructions
@@ -506,12 +555,12 @@ having the product of the values along `F a`, is `f(J_0) g(I_1) f(J_1) ⋯ g(I_k
 products `f(J)` of the values along the arcs. -/
 theorem prod_map_ofTokens {M : Type*} [Monoid M] (f : β → M) (g : δ → M) :
     (t.map (Sum.elim (fun a ↦ ((F a).map f).prod) g)).prod =
-      (((ofTokens s t F G ht).arc 0).map f).prod *
+      (ofTokens s t F G ht).arcTransport f 0 *
         (List.ofFn fun j ↦ g (t.filterMap Sum.getRight?)[j] *
-          (((ofTokens s t F G ht).arc j.succ).map f).prod).prod := by
+          (ofTokens s t F G ht).arcTransport f j.succ).prod := by
   rw [List.prod_map_elim_eq_splitAtInr,
     List.map_splitAtInr_snd_eq_ofFn (H := fun d r ↦ g d * (r.map fun a ↦ ((F a).map f).prod).prod)]
-  simp [List.flatMap_def, List.prod_flatten, Function.comp_def]
+  simp [List.flatMap_def, List.prod_flatten, Function.comp_def, arcTransport]
 
 end Tokens
 
@@ -575,16 +624,6 @@ theorem GField.hol_flatten (V : GField G m) (L : List (List (Bond m))) :
   induction L with
   | nil => rfl
   | cons γ L ih => rw [List.flatten_cons, GField.hol_append, ih, List.map_cons, List.prod_cons]
-
-/-- **The transport along a loop is the ordered product of the transports along its pieces**:
-for the path read from `start`, `U(γ) = U(J_0) U(I_1) U(J_1) ⋯ U(I_k) U(J_k)` ([WL] Section
-`sec:dressed-loops`(c), the ordered product along the loop). -/
-theorem ArcSplitting.hol_rotate {γ : List (Bond m)} {k : ℕ} (S : ArcSplitting γ k)
-    (V : GField G m) :
-    V.hol (γ.rotate S.start) =
-      V.hol (S.arc 0) * (List.ofFn fun j ↦ V.hol (S.interval j) * V.hol (S.arc j.succ)).prod := by
-  rw [S.rotate_eq, GField.hol_append, GField.hol_flatten, List.map_ofFn]
-  simp only [Function.comp_def, GField.hol_append]
 
 /-- **The character of the transport along a cyclic path does not depend on where the reading
 begins**: for a rotation `γ'` of `γ` (`γ ~r γ'`), `χ(U(γ)) = χ(U(γ'))` ([WL] Section

@@ -43,6 +43,14 @@ intervals, the word of the empty family is the observable ([WL] `sec:dressed-loo
 * `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_arc_le`: the same for the transports along
   the arcs of the loops outside the intervals.
 * `CoreLean.WilsonLoop.Irrep.coe_toHom_hol`: `π(U(γ)) = π(U(b₁)) ⋯ π(U(b_k))`.
+* `CoreLean.WilsonLoop.ArcSplitting.arcTransport_val`: the transport of a gauge field along an arc
+  is its parallel transport `U(J)`; `CoreLean.WilsonLoop.ArcSplitting.hol_rotate`: the transport
+  along the loop read from `start` is `U(γ) = U(J_0) U(I_1) U(J_1) ⋯ U(I_k) U(J_k)`.
+* `CoreLean.WilsonLoop.ArcSplitting.arcTransport_toHom_val`: the transport of a gauge field along
+  an arc of a splitting, in a representation, is the representation of its parallel transport,
+  `π(U(b₁)) ⋯ π(U(b_l)) = π(U(J))`; hence
+  `CoreLean.WilsonLoop.Ensemble.arcTransport_eq_arcSplitting_arcTransport`: the transports along
+  the arcs of the loops of an ensemble are those of the splittings.
 * `CoreLean.WilsonLoop.ArcSplitting.loopWord_hol`: the word of a loop at the transports of its
   intervals is the character `χ(U(C))`.
 * `CoreLean.WilsonLoop.Ensemble.loopsWord_arcTransport_intervalTransport`: the word of the loops
@@ -100,6 +108,31 @@ theorem Irrep.coe_toHom_hol {m : ℕ} (π : Irrep G) (V : GField G m) (γ : List
     List.map_map]
   rfl
 
+/-- **The transport of a gauge field along an arc is its parallel transport** `U(J)`. -/
+@[simp]
+theorem ArcSplitting.arcTransport_val {m : ℕ} {γ : List (Bond m)} {k : ℕ} (S : ArcSplitting γ k)
+    (V : GField G m) (j : Fin (k + 1)) : S.arcTransport V.val j = V.hol (S.arc j) :=
+  (V.hol_eq_prod _).symm
+
+/-- **The transport along a loop is the ordered product of the transports along its pieces**:
+for the path read from `start`, `U(γ) = U(J_0) U(I_1) U(J_1) ⋯ U(I_k) U(J_k)` ([WL] Section
+`sec:dressed-loops`(c), the ordered product along the loop; `ArcSplitting.prod_map_rotate` at the
+transports `U(b)` of the bonds). -/
+theorem ArcSplitting.hol_rotate {m : ℕ} {γ : List (Bond m)} {k : ℕ} (S : ArcSplitting γ k)
+    (V : GField G m) :
+    V.hol (γ.rotate S.start) =
+      V.hol (S.arc 0) * (List.ofFn fun j ↦ V.hol (S.interval j) * V.hol (S.arc j.succ)).prod := by
+  simp only [V.hol_eq_prod, S.prod_map_rotate, ArcSplitting.arcTransport]
+
+/-- **The transport along an arc in a representation** is the representation of the parallel
+transport: `π(U(b₁)) ⋯ π(U(b_l)) = π(U(J))` for the arc `J = b₁ ⋯ b_l`. -/
+@[simp]
+theorem ArcSplitting.arcTransport_toHom_val {m : ℕ} {γ : List (Bond m)} {k : ℕ}
+    (S : ArcSplitting γ k) (π : Irrep G) (V : GField G m) (j : Fin (k + 1)) :
+    S.arcTransport (fun b ↦ (π.toHom (V.val b) : Matrix (Fin π.dim) (Fin π.dim) ℂ)) j =
+      π.toHom (V.hol (S.arc j)) :=
+  (π.coe_toHom_hol V _).symm
+
 /-- **The word of a loop at the transports of its intervals is the character**: for a splitting
 of a path `γ` into arcs `J_j` and intervals `I_j`, the word with the transports `π(U(J_j))` along
 the arcs and the operators `π(U(I_j))` at the intervals is `χ(U(γ))`, whatever the bond at which
@@ -154,10 +187,19 @@ variable {r : ℕ} {k : Fin E.loops.length → ℕ}
 /-- **The transports along the arcs outside the intervals** ([WL] Section `sec:dressed-loops`(c)):
 for a splitting `S c` of each loop `C_c`, read on the lattice of the field, at `k c` intervals,
 the matrices `π_c(U(J))` of the representation of the loop at the transports of `V` along its
-arcs `J = (S c).arc j` outside the intervals. -/
+arcs `J = (S c).arc j` outside the intervals.  They are the transports of the splittings
+(`ArcSplitting.arcTransport`) at the matrices `π_c(U(b))` of the bonds
+(`Ensemble.arcTransport_eq_arcSplitting_arcTransport`). -/
 noncomputable def arcTransport (c : Fin E.loops.length) (j : Fin (k c + 1)) :
     Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ :=
   E.loops[c].2.toHom (V.hol ((S c).arc j))
+
+/-- **The transports along the arcs are those of the splittings** (`ArcSplitting.arcTransport`):
+the ordered products of the matrices `π_c(U(b))` of the transports along the bonds of the arcs. -/
+theorem arcTransport_eq_arcSplitting_arcTransport :
+    E.arcTransport S V = fun c ↦ (S c).arcTransport fun b ↦ (E.loops[c].2.toHom (V.val b) :
+      Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ) :=
+  funext fun c ↦ funext fun j ↦ ((S c).arcTransport_toHom_val _ V j).symm
 
 /-- The transports along the intervals: the matrices `π_c(U(I))` of the representation of the loop
 at the transports of `V` along its intervals `I = (S c).interval j`, the insertions of a field

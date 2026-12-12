@@ -431,11 +431,17 @@ variable {𝒳 : κ → Type*} [∀ c, Monoid (𝒳 c)]
 
 /-- **The transports along the arcs of the splitting** ([WL] `sec:dressed-loops`(c): the
 transport `π_i(U(J))` along an arc `J` outside the intervals, `U(J)` the product of the transports
-along its fine bonds): on the loop `c`, the ordered product `u(J_j)` of the values `u_c(b)` of the
-elements `b` of the `j`-th arc `J_j` of the splitting of the loop at the arcs of `𝓘`. -/
+along its fine bonds): on the loop `c`, the transport `u(J_j)` (`ArcSplitting.arcTransport`), the
+ordered product of the values `u_c(b)` of the elements `b` of the `j`-th arc `J_j` of the splitting
+of the loop at the arcs of `𝓘`. -/
 noncomputable def IsDisjointArcs.arcTransport (u : ∀ c, β → 𝒳 c) (c : κ)
     (j : Fin ((arcsOn 𝓘 c).length + 1)) : 𝒳 c :=
-  (((h.arcSplitting c).arc j).map (u c)).prod
+  (h.arcSplitting c).arcTransport (u c) j
+
+theorem IsDisjointArcs.arcTransport_apply (u : ∀ c, β → 𝒳 c) (c : κ)
+    (j : Fin ((arcsOn 𝓘 c).length + 1)) :
+    h.arcTransport u c j = (h.arcSplitting c).arcTransport (u c) j :=
+  rfl
 
 /-- **Without arcs, the transport along the arc is the transport around the loop**: for `𝓘 = ∅`
 the splitting has one arc, the loop read from its first position, and its transport is the
@@ -451,7 +457,7 @@ theorem IsDisjointArcs.arcTransport_of_eq_empty (h𝓘 : 𝓘 = ∅) (u : ∀ c,
   have hS := (h.arcSplitting c).rotate_eq
   rw [arcSplitting_start, firstHead_empty, List.rotate_zero,
     List.ofFn_eq_nil_iff.2 (by simp), List.flatten_nil, List.append_nil] at hS
-  rw [arcTransport, ← hS]
+  rw [arcTransport, ArcSplitting.arcTransport, ← hS]
 
 end Splitting
 
@@ -586,12 +592,8 @@ theorem loopsWord_one_collapsedFactor_eq_arcTransport
         Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) B) =
       loopsWord (fun _ ↦ ntrL) (E.arcTransport h.arcSplitting V)
         fun p ↦ B ⟨p.1, (arcsOn 𝓘 p.1)[p.2]⟩ := by
-  have hT : h.arcTransport (fun c b ↦ (E.loops[c].2.toHom (V.val b) :
-      Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) =
-      E.arcTransport h.arcSplitting V := by
-    funext c j
-    rw [arcTransport, IsDisjointArcs.arcTransport, Irrep.coe_toHom_hol]
-  rw [h.loopsWord_one_collapsedFactor, hT]
+  rw [h.loopsWord_one_collapsedFactor, E.arcTransport_eq_arcSplitting_arcTransport]
+  rfl
 
 include h in
 /-- **The word of the collapsed loops at the transports is the observable**: with the transports

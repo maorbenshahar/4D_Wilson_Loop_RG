@@ -27,7 +27,8 @@ This file defines these transports along the arcs, and proves the two analyticit
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Ensemble.arcTransportC`: the transports `π_c((e^{iB¹}⋯e^{iBᵐ}V)(J))` along
-  the arcs `J` of the loops outside the intervals.
+  the arcs `J` of the loops outside the intervals, the transports of the splittings
+  (`ArcSplitting.arcTransport`) at the transports along the bonds.
 
 ## Main statements
 
@@ -82,12 +83,21 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 /-- **The transports along the arcs at a complexified configuration** ([WL]
 `sec:localisation-expansion` and the proof of `lem:tensor-size`): for a splitting `S c` of each
 loop and moves `B¹, …, Bᵐ`, the matrices `π_c((e^{iB¹}⋯e^{iBᵐ}V)(J))` of the representation of the
-loop along its arcs `J = (S c).arc j` outside the intervals
-(`CoreLean.WilsonLoop.Irrep.transportC`). -/
+loop along its arcs `J = (S c).arc j` outside the intervals: the transports of the splitting
+(`ArcSplitting.arcTransport`) at the transports along the bonds
+(`CoreLean.WilsonLoop.Irrep.bondTransportC`), that is, the transports along the arcs
+(`Ensemble.arcTransportC_apply`, `CoreLean.WilsonLoop.Irrep.transportC`). -/
 def arcTransportC (V : GField G (r * n)) (Bs : List (Fin 4 → Site (r * n) → Mat))
     (c : Fin E.loops.length) (j : Fin (k c + 1)) :
     Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ :=
-  E.loops[c].2.transportC hG V Bs ((S c).arc j)
+  (S c).arcTransport (E.loops[c].2.bondTransportC hG V Bs) j
+
+/-- The transports along the arcs at a complexified configuration are the transports
+`Irrep.transportC` along the arcs. -/
+theorem arcTransportC_apply (V : GField G (r * n)) (Bs : List (Fin 4 → Site (r * n) → Mat))
+    (c : Fin E.loops.length) (j : Fin (k c + 1)) :
+    E.arcTransportC hG S V Bs c j = E.loops[c].2.transportC hG V Bs ((S c).arc j) :=
+  rfl
 
 /-- **Without moves the transports along the arcs are those of the gauge field**,
 `CoreLean.WilsonLoop.Ensemble.arcTransport` (`Irrep.transportC_nil_left`). -/
