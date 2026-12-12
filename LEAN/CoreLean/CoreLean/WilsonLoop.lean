@@ -322,6 +322,7 @@ import CoreLean.WilsonLoop.Core.StepBoundaryChange
 import CoreLean.WilsonLoop.Core.StepCascade
 import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
+import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepData
 import CoreLean.WilsonLoop.Core.StepDataBridge

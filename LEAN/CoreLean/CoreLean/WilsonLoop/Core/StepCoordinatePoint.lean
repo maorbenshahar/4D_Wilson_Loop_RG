@@ -1,32 +1,28 @@
 import CoreLean.WilsonLoop.Core.StepFibre
+import CoreLean.WilsonLoop.Core.StepMoveField
 import CoreLean.WilsonLoop.Core.StepReferenceFamily
 
 /-!
-# The coordinate setting of a step at `a_8`
+# The coordinate setting of a step at `a_8`: congruences and constructors
 
 The coordinates `Ψ(W, B̃) = e^{iB'_W(B̃)}V^{ref}_W` of the fluctuation (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:fluctuation-coordinates`) are defined, in the case
 of a step, at a field `W` of the set `𝒲` of the fields on `𝖼(Ω_{n+1})` whose data are regular
 (`def:step-setting`(iii)), for the reference fields `V^{ref}_W = V^{(n)}_W` of a fixed field
 `V^{out}_n`, and for `‖B̃‖_∞ ≤ a_8` under the first condition `(2 + 4L³C_ul)a_8 ≤ a_7` of
-`eq:coordinates-constant`.  This file names this situation, for a point `(W, V^{out}_n)` and for
-a step (`HistoryTests.BoundaryChangeStep`) at its own data `W = M(V_n)`, `V^{out}_n = V_n`, and
-derives it from the settings in which the Core works.
-
-## Main definitions
-
-* `HistoryTests.IsStepCoordinatePoint`: the point `(W, V^{out}_n)` is in the coordinate setting of
-  the step at `a_8`: the case of a step of `thm:fluctuation-coordinates` holds at `V^{out}_n`
-  (`IsStepReferenceFamily`), `W ∈ 𝒲`, and `(2 + 4L³C_ul)a_8 ≤ a_7`.
-* `HistoryTests.BoundaryChangeStep.IsCoordinateStep`: the same at the data of a step,
-  `W = M(V_n)` on `𝖼(Ω_{n+1})` (`coarseField`) and `V^{out}_n = V_n`.
+`eq:coordinates-constant`: the point `(W, V^{out}_n)` is in the coordinate setting at `a_8`
+(`HistoryTests.IsStepCoordinatePoint`, `Core/StepCoordinatePointDefs.lean`), and a step
+(`HistoryTests.BoundaryChangeStep`) is, at its own data `W = M(V_n)`, `V^{out}_n = V_n`
+(`HistoryTests.BoundaryChangeStep.IsCoordinateStep`, `Core/StepMoveField.lean`).  This file shows
+that the coordinate setting reads `V^{out}_n` off `𝖻(Ω_{n+1})` only, and derives it from the
+settings in which the Core works.
 
 ## Main statements
 
 * `IsCoordinateSetting.congr_fixed`, `IsReferenceFamily.congr_fixed`: a setting of the coordinates
   reads the fixed field on `𝖿'` only.
 * `HistoryTests.stepRegularSet_congr`, `HistoryTests.isStepReferenceFamily_congr`,
-  `HistoryTests.IsStepCoordinatePoint.congr`: the set `𝒲`, the case of a step and the coordinate
+  `HistoryTests.isStepCoordinatePoint_congr`: the set `𝒲`, the case of a step and the coordinate
   setting read `V^{out}_n` off `𝖻(Ω_{n+1})` only.
 * `HistoryTests.BoundaryChangeStep.coarseField_mem_stepRegularSet_iff`: `M(V_n) ∈ 𝒲` at `V_n` is the
   regularity of the data after the step (`def:step-setting`(iii)).
@@ -39,14 +35,12 @@ derives it from the settings in which the Core works.
 * `HistoryTests.StepIdentitySetting.isCoordinateStep_toBoundaryChangeStep`,
   `StepIdentitySetting.isCoordinateStep_fibreStep`: the step of `prop:boundary-change` at such a
   field with regular data after the step, and the step of a fibre `(W, V^{out}_n)` with `W ∈ 𝒲`,
-  are in the coordinate setting at the number `a_8` of the setting.
+  are in the coordinate setting at the number `a_8` of the setting;
+  `StepIdentitySetting.isCoordinateStep_toBoundaryChangeStep_of_oldTestsRegular`: the same from the
+  hypotheses of `lem:old-tests`(ii) at `V_n`, through its conclusion (`OldTestsConstants.Holds`).
 
 ## Implementation notes
 
-* **Free numbers.**  The predicates take the number `ε̂` of the set `𝒲` and the number `a_8` as
-  parameters, not the fields `ε`, `a₈` of the step: the statements which use them hold for every
-  such pair, and the setting of `thm:step-identity` supplies its own (`T.ε`, `T.a₈`, or the radius
-  `(π/2)C₁₂ε_n` of the fluctuations, `FluctuationScaleHyp.mul_stepRadius_le`).
 * **The field `V_n` of a step and `V^{out}_n`.**  The setting of `thm:step-identity` states the
   case of a step at the fields `V^{out}_n` continued by its fixed field `F`
   (`StepIdentitySetting.outField`).  The field `V_n` of a step is such a field off `𝖻(Ω_{n+1})`
@@ -110,50 +104,8 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : Histo
   {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (hLR : 27 < 8 * C.L * C.R (n + 1))
   (Ω : ℓ.newRegions hk) (W : Finset (Site C.size)) (V : Data G C.toScales)
 
-/-! ### The coordinate setting at a point -/
-
-/-- **The point `(W, V^{out}_n)` is in the coordinate setting of the step at `a_8`** (Core,
-`thm:fluctuation-coordinates`, the case of a step, and `eq:coordinates-constant`): for the number
-`ε̂` of the set `𝒲`,
-* the case of a step of `thm:fluctuation-coordinates` holds at `V^{out}_n`
-  (`IsStepReferenceFamily`);
-* `W ∈ 𝒲`: the data with `W` on `𝖼(Ω_{n+1})` are regular with the constant `ε'`
-  (`stepRegularSet`);
-* the first condition `(2 + 4L³C_ul)a_8 ≤ a_7` of `eq:coordinates-constant`.
-
-Then the coordinates `Ψ(W, B̃)` are defined for `‖B̃‖_∞ ≤ a_8`, and `B'_W(B̃)` is bounded by
-`(7/6)(1 + 2L³C_ul)‖B̃‖_∞` (`HistoryTests.norm_stepMoveField_le`). -/
-structure IsStepCoordinatePoint (ε a₈ : ℝ) (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)
-    (Vo : GField G (C.cellNum n)) : Prop where
-  /-- The case of a step of `thm:fluctuation-coordinates` at `V^{out}_n`. -/
-  isStepReferenceFamily : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo
-  /-- `W ∈ 𝒲`. -/
-  mem_stepRegularSet : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo
-  /-- The first condition `(2 + 4L³C_ul)a_8 ≤ a_7` of `eq:coordinates-constant`. -/
-  a₈_le : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L
-
 variable {H ℓ hLR Ω W V} {ε a₈ : ℝ} {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier}
   {Vo Vo' : GField G (C.cellNum n)}
-
-/-- **The coordinate setting at `a_8` is the coordinate setting at every `a ≤ a_8`.** -/
-theorem IsStepCoordinatePoint.mono (h : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a₈ w Vo) {a : ℝ}
-    (ha : a ≤ a₈) : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a w Vo where
-  isStepReferenceFamily := h.isStepReferenceFamily
-  mem_stepRegularSet := h.mem_stepRegularSet
-  a₈_le := by
-    have := unitConst_pos H.cubeTest.hr.pos C.odd_L.pos
-    exact (mul_le_mul_of_nonneg_left ha (by positivity)).trans h.a₈_le
-
-/-- **The coordinate setting at `a_8 = 0`** is the case of a step with `W ∈ 𝒲`: the condition
-`(2 + 4L³C_ul) · 0 ≤ a_7` holds. -/
-theorem IsStepCoordinatePoint.of_zero (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo)
-    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo) :
-    H.IsStepCoordinatePoint ℓ hLR Ω W V ε 0 w Vo where
-  isStepReferenceFamily := hfam
-  mem_stepRegularSet := hw
-  a₈_le := by
-    rw [mul_zero]
-    exact (unitFixedRadius_pos H.cubeTest.hr.pos C.odd_L.pos).le
 
 /-! ### The coordinate setting reads `V^{out}_n` off `𝖻(Ω_{n+1})` only -/
 
@@ -190,7 +142,7 @@ theorem isStepReferenceFamily_congr :
 
 /-- **The coordinate setting at a point reads `V^{out}_n` off `𝖻(Ω_{n+1})` only**
 (`isStepReferenceFamily_congr`, `stepRegularSet_congr`), on a support of the new sequence. -/
-theorem IsStepCoordinatePoint.congr :
+theorem isStepCoordinatePoint_congr :
     H.IsStepCoordinatePoint ℓ hLR Ω S.sites V ε a₈ w Vo' ↔
       H.IsStepCoordinatePoint ℓ hLR Ω S.sites V ε a₈ w Vo := by
   refine ⟨fun hp ↦ ⟨(isStepReferenceFamily_congr h S hR₂).1 hp.1, ?_, hp.3⟩,
@@ -205,15 +157,6 @@ end Congr
 namespace BoundaryChangeStep
 
 variable {eM₁ R₂ : ℕ} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
-
-/-- **The step is in the coordinate setting at `a_8`** (Core, `thm:fluctuation-coordinates`, the
-case of a step, with `W = M(V_n)`, as the proof of `lem:step-term` applies it; and
-`eq:coordinates-constant`): the point `(W, V^{out}_n) = (M(V_n)|_{𝖼(Ω_{n+1})}, V_n)` of the data
-of the step is in the coordinate setting at `a_8` for the number `ε̂` (`IsStepCoordinatePoint`):
-the case of a step holds at `V_n`, `M(V_n) ∈ 𝒲` (the data after the step are regular,
-`coarseField_mem_stepRegularSet_iff`) and `(2 + 4L³C_ul)a_8 ≤ a_7`. -/
-abbrev IsCoordinateStep (ε a₈ : ℝ) : Prop :=
-  H.IsStepCoordinatePoint ℓ S.hLR σ.region S.W.sites S.V ε a₈ S.coarseField S.Vn
 
 /-- **`M(V_n) ∈ 𝒲` at `V^{out}_n = V_n` is the regularity of the data after the step** (Core,
 `def:step-setting`(iii), with `V_{n+1} = M(V_n)`): the data with `M(V_n)` on `𝖼(Ω_{n+1})` and
@@ -323,18 +266,36 @@ theorem isCoordinateStep_toBoundaryChangeStep (σ : ℓ.StepChoice hk) {Vn : GFi
   ⟨T.isStepReferenceFamily_of_mem_extensions σ.region hVn,
     (T.toBoundaryChangeStep σ Vn).coarseField_mem_stepRegularSet_iff.2 hreg, T.hyp.a₈_le⟩
 
+/-- **The step of `prop:boundary-change` at a field `V_n` is in the coordinate setting at `a_8`,
+under the hypotheses of `lem:old-tests`(ii)** (Core, `thm:step-identity`, `lem:old-tests`(ii),
+`thm:fluctuation-coordinates`): for `V_n` which carries the fixed fields of the setting, passes
+the plaquette tests of `Ω^∼_{n+1}` (`plaquetteTestProduct ≠ 0`) and has regular data of the label
+on the support of the region (`oldTestsRegular`), the data after the step are regular with the
+constant `ε'` (the first assertion of `lem:old-tests`(ii), `OldTestsConstants.Holds.isRegularData`,
+which holds in the setting), and `isCoordinateStep_toBoundaryChangeStep` applies. -/
+theorem isCoordinateStep_toBoundaryChangeStep_of_oldTestsRegular (σ : ℓ.StepChoice hk)
+    {Vn : GField G (C.cellNum n)} (hVn : Vn ∈ GField.extensions ℓ.haarBonds T.F)
+    (hp : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0)
+    (hreg : IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
+      (Function.update T.V n Vn) (H.newDataConstant T.ε)) :
+    (T.toBoundaryChangeStep σ Vn).IsCoordinateStep T.ε T.a₈ := by
+  refine T.isCoordinateStep_toBoundaryChangeStep σ hVn ?_
+  have h := T.holds.isRegularData n hk ℓ σ T.hLR Vn T.V _ (T.support σ) T.ε T.hyp.numbers hp
+    (T.oldTestsRegular σ hreg)
+  rwa [support_sites, Label.toDomainSeq_step] at h
+
 /-- **The step of a fibre `(W, V^{out}_n)` with `W ∈ 𝒲` is in the coordinate setting at `a_8`**
 (Core, the proof of `lem:step-term`): its field `W` is that of the fibre (`coarseField_fibreStep`),
 and its field `V_n`, the field `eq:step-field` at `A = 0`, is `V^{out}_n` off `𝖻(Ω_{n+1})`
 (`fibreField_mem_extensions`), where the coordinate setting reads it
-(`IsStepCoordinatePoint.congr`). -/
+(`isStepCoordinatePoint_congr`). -/
 theorem isCoordinateStep_fibreStep {σ : ℓ.StepChoice hk}
     {Vout : ℓ.stepOutBonds σ.region → G.carrier}
     {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
     (hw : w ∈ T.regularSet σ.region Vout) :
     (T.fibreStep σ w Vout).IsCoordinateStep T.ε T.a₈ := by
   rw [BoundaryChangeStep.IsCoordinateStep, T.coarseField_fibreStep hw]
-  exact (IsStepCoordinatePoint.congr (T.fibreField_mem_extensions σ) (T.W σ.region)
+  exact (isStepCoordinatePoint_congr (T.fibreField_mem_extensions σ) (T.W σ.region)
     K.R₂_pos).2 (T.isStepCoordinatePoint hw)
 
 end StepIdentitySetting

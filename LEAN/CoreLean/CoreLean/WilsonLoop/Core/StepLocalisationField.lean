@@ -2,7 +2,7 @@ import CoreLean.RetainedBlockSize
 import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 import CoreLean.WilsonLoop.Core.LayerCubes
 import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.StepMoveField
+import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 import CoreLean.WilsonLoop.Core.StepPoint
 import CoreLean.WilsonLoop.Core.WordExpansionStep
 

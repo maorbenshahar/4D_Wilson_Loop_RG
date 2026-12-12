@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.StepBlockField
-import CoreLean.WilsonLoop.Core.StepCoordinatePoint
+import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 
 /-!
 # The field `B'(A)` of a fluctuation, and the configuration of integration as a block field
@@ -23,6 +23,8 @@ expands the words of the dressed loop.
   carried by `𝖻(Ω_{n+1})`.
 * `HistoryTests.BoundaryChangeStep.moveField`: the field `B'(A)` at the data of a step,
   `W = M(V_n)` and `V^{out}_n = V_n`.
+* `HistoryTests.BoundaryChangeStep.IsCoordinateStep`: the step is in the coordinate setting at
+  `a_8` (`HistoryTests.IsStepCoordinatePoint` at its data `W = M(V_n)`, `V^{out}_n = V_n`).
 
 ## Main statements
 
@@ -31,7 +33,7 @@ expands the words of the dressed loop.
   `𝖻(Ω_{n+1})` and is `g_nA` on `𝖻^*(Ω_{n+1})`.
 * `HistoryTests.stepMoveField_eq_cast_linearisedForm`: in the setting of
   `thm:fluctuation-coordinates` (`HistoryTests.IsStepCoordinatePoint`, at a step
-  `HistoryTests.BoundaryChangeStep.IsCoordinateStep`, `Core/StepCoordinatePoint.lean`), for
+  `HistoryTests.BoundaryChangeStep.IsCoordinateStep`), for
   `‖g_nA‖_∞ ≤ a_8`, `B'` is the form
   `g_nCA - hD̃(g_nCA)` of `eq:fluctuation-coordinates` (`linearisedForm`) itself.
 * `HistoryTests.norm_stepMoveField_le`, `norm_stepMoveField_le_of_mem_fluctDomain`: in that
@@ -198,7 +200,7 @@ theorem stepMoveField_eq_cast_linearisedForm {ε a₈ : ℝ}
         (linearisedForm H.cubeTest.hG H.cubeTest.r C.L (ℓ.stepCoordinateSets hLR Ω)
           (H.stepReference ℓ hLR Ω W V w Vo).toConfig (H.stepScaledFluct ℓ hLR Ω g A)) := by
   have hm := C.three_le_cellNum_succ hk
-  have hS := h.isStepReferenceFamily.isCoordinateSetting w h.mem_stepRegularSet
+  have hS := h.isCoordinateSetting
   have hC := hS.norm_unitProj_le_unitFixedRadius_div_two H.cubeTest.hr C.odd_L (by omega) h.a₈_le hA
   have hpos := (unitFixedRadius_pos H.cubeTest.hr.pos C.odd_L.pos).le
   rw [stepMoveField, (IsRealCoordinateSetting.of_gField hS).lieForm_linearisedField
@@ -238,7 +240,7 @@ theorem norm_stepMoveField_le {ε a₈ : ℝ} (h : H.IsStepCoordinatePoint ℓ h
       7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) *
         ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ := by
   have hm := C.three_le_cellNum_succ hk
-  have hS := h.isStepReferenceFamily.isCoordinateSetting w h.mem_stepRegularSet
+  have hS := h.isCoordinateSetting
   have hC := hS.norm_unitProj_le_unitFixedRadius_div_two H.cubeTest.hr C.odd_L (by omega) h.a₈_le hA
   have hpos := (unitFixedRadius_pos H.cubeTest.hr.pos C.odd_L.pos).le
   rw [H.stepMoveField_eq_cast_linearisedForm h hA, Form1.norm_cast]
@@ -280,6 +282,17 @@ namespace HistoryTests.BoundaryChangeStep
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
   (S : H.BoundaryChangeStep eM₁ R₂ σ)
+
+/-- **The step is in the coordinate setting at `a_8`** (Core, `thm:fluctuation-coordinates`, the
+case of a step, with `W = M(V_n)`, as the proof of `lem:step-term` applies it; and
+`eq:coordinates-constant`): the point `(W, V^{out}_n) = (M(V_n)|_{𝖼(Ω_{n+1})}, V_n)` of the data
+of the step is in the coordinate setting at `a_8` for the number `ε̂` (`IsStepCoordinatePoint`):
+the case of a step holds at `V_n`, `M(V_n) ∈ 𝒲` (the data after the step are regular,
+`coarseField_mem_stepRegularSet_iff`) and `(2 + 4L³C_ul)a_8 ≤ a_7`.  It is stated here, not with
+`IsStepCoordinatePoint`, because it reads the field `W = M(V_n)` of the step (`coarseField`); the
+constructors are in `Core/StepCoordinatePoint.lean`. -/
+abbrev IsCoordinateStep (ε a₈ : ℝ) : Prop :=
+  H.IsStepCoordinatePoint ℓ S.hLR σ.region S.W.sites S.V ε a₈ S.coarseField S.Vn
 
 /-- **The field `B'(A) = g_nCA - hD̃(g_nCA)` of a fluctuation at a step** (Core, `eq:step-field`,
 `prop:action-fluctuation`): the field `B'_W(g_nA)` of the coordinates
