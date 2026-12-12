@@ -548,10 +548,11 @@ theorem planeWave_apply_eq_exp (q x : Fin d → ZMod n) :
 `S-sec:k-step-total`, before `S-eq:symbol-plane-wave`): the matrix
 `Π̂_{μν}(ψ) = Σ_x Π_{μν}(x) ψ(x)` of the kernel `Π_{μν}` (`polarisationKernel`); at the plane wave
 `ψ = planeWave q` of the momentum `p` it is `Σ_x Π_{μν}(x) e^{ip·x}`.  For a function which is
-invariant under the translations and the constant gauge transformations, the polarisation at the
-plane wave `B = b e^{ip·y}` should be `Π(B^*, B) = |T| Σ_{μν} tr(b_μ^* b_ν) Π̂_{μν}(p)`
-(`S-eq:symbol-plane-wave`); that identity is owed (from `polarisation_eq_sum` and
-`polarisationCoeff_translate`). -/
+invariant under the translations, the polarisation at the plane wave `B = b e^{ip·y}` is
+`Π(B^*, B) = |T| Σ_{μν} tr(b_μ^* b_ν) Π̂_{μν}(p)` (`S-eq:symbol-plane-wave`):
+`polarisationForm_planeWaveField` (`Core/PolarisationFourier.lean`), for each component of `b` in
+an orthonormal basis of `𝔤`, which `polarisationForm_ofReal` relates to the polarisation for a
+function invariant under the constant gauge transformations. -/
 def polarisationSymbol (F : (Fin d × (Fin d → ZMod n) → E) → ℝ)
     (ψ : AddChar (Fin d → ZMod n) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun μ ν ↦ ∑ x, ((polarisationKernel F μ ν x : ℝ) : ℂ) * ψ x

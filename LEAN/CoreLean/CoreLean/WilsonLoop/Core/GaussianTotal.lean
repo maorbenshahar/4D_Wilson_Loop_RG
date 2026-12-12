@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LevelLift
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
+import CoreLean.WilsonLoop.Core.PolarisationFourier
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
@@ -41,10 +42,14 @@ steps, which are here named theorems:
   symbols of the levels and of the action (`Core/LevelPolarisation.lean`,
   `Core/MinimalSymbolTaylor.lean`), and
   `exists_norm_levelSymbol_le`: `‖r_{j+1}(θ)‖ ≤ C_R |θ|^{5/2} + ε_𝕋`, the third relation.
-* `polarisationSymbol_gaussianTotal_eq_sum_symbolForm`: `S-lem:level-lift`(iv) for the Gaussian
-  total, read on the symbols (sorried); `polarisationSymbol_gaussianTotal_sub_eq_sum_symbolForm`:
-  the reduction, from it and `S-lem:level-lift`(v) on the symbols
-  (`star_dotProduct_minimalSymbol_mulVec_eq_symbolForm`).
+* `gaussianTotal_comp_latticeSymm`: `ℒ_{n+1}` is invariant under the symmetries of `T^{(n+1)}`
+  (stronger than the source's use of it; sorried).
+* `polarisationForm_gaussianTotal_planeWaveField`: `S-lem:level-lift`(iv) for the Gaussian total on
+  a plane wave, `Π_ℒ(B^*, B) = Σ_j Π_{j+1}(V_{j+1}^*, V_{j+1})` (sorried).
+* `polarisationSymbol_gaussianTotal_eq_sum_symbolForm`: the same read on the symbols, by
+  `S-eq:symbol-plane-wave` and `S-eq:level-form-symbol` (`Core/PolarisationFourier.lean`);
+  `polarisationSymbol_gaussianTotal_sub_eq_sum_symbolForm`: the reduction, from it and
+  `S-lem:level-lift`(v) on the symbols (`star_dotProduct_minimalSymbol_mulVec_eq_symbolForm`).
 * `exists_gaussianTotal_symbol_sub_le`: **`S-prop:gaussian-total`**, from the three and
   `S-lem:level-sums`.
 
@@ -290,6 +295,75 @@ theorem exists_isLevelSymbol_levelSymbol [ConnectedSpace G.carrier] (hsimple : G
 
 /-! ### The reduction to the levels -/
 
+/-- **The Gaussian total is invariant under the symmetries of `T^{(n+1)}`** near `0`, in the
+regime, on every torus of the chain which admits the step `n + 1`: for every isometry `h` of the
+lattice `T^{(n+1)}` (`LatticeSymm`), `ℒ_{n+1} ∘ h = ℒ_{n+1}` near `0`.  This is the invariance of
+the function itself, stronger than the source's use of it: the proof of Supplement
+`S-prop:gaussian-total` reads `Π_ℒ` on its symbol by `S-eq:symbol-plane-wave`, which needs only
+the invariance of `Π_ℒ` under the translations (`IsTranslationInvariantCoeff`).  The source's
+support for it is that of the terms of the levels: Supplement `S-lem:zero-order-family`, property
+(iv) (the isometries which preserve `T^{(j)}`), Core `lem:minimal-sums`(iii) and [WL]
+`lem:zero-coupling-family`, as for `levelFunction_comp_latticeSymm`.
+
+The proof is that of `levelFunction_comp_latticeSymm`, at every term `log Z^{(j)}(U_{n+1}(e^{iB}))`:
+`U_{n+1}(e^{i hB}) = (ĥ⁻¹ U_{n+1}(e^{iB}))^u` (`ZeroCouplingSetting.levelMinimiser_latticeSymm`),
+`Z^{(j)}` is gauge invariant at `U_{n+1}(e^{iB})` for `B` near `0` (`gaussianNormalisation_gauge`;
+the transports of the step `j` at `U_{n+1}(e^{iB})` must be seen to be means) and invariant under
+the lift `ĥ` of `h` to the fine lattice, which is the lift of a symmetry of `T^{(j+1)}` (the
+refinement of `h`; `gaussianNormalisation_latticeSymm`). -/
+theorem gaussianTotal_comp_latticeSymm :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ h : LatticeSymm ((P.chainScales n m).cellNum (n + 1)),
+          P.gaussianTotal n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
+            P.gaussianTotal n m := by
+  sorry
+
+/-- **The Gaussian total is invariant under the translations of `T^{(n+1)}`** near `0`, in the
+regime, on every torus of the chain which admits the step `n + 1`: the hypothesis of
+`polarisationForm_planeWaveField` (`IsTranslationInvariantCoeff.of_comp_translateBond`); the
+case of the translations of `gaussianTotal_comp_latticeSymm` (`LatticeSymm.fieldEquiv_translation`).
+-/
+theorem gaussianTotal_comp_translateBond :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ a : Site ((P.chainScales n m).cellNum (n + 1)),
+          P.gaussianTotal n m ∘ permField _ (translateBond a) 1 =ᶠ[𝓝 0] P.gaussianTotal n m :=
+  gaussianTotal_comp_latticeSymm.mono fun _ hP n m hm a ↦ by
+    simpa only [LatticeSymm.fieldEquiv_translation] using hP n m hm (LatticeSymm.translation a)
+
+/-- **The Gaussian total on a plane wave is the sum of the levels on their fields** (the proof of
+Supplement `S-prop:gaussian-total`, "The reduction", from `S-lem:level-lift`(i),(iv)): in the
+regime, on every torus `𝕋_m` of the chain which admits the step `n + 1`, for every momentum
+`q ≠ 0` of `T^{(n+1)}` and every amplitude `c`,
+`Π_ℒ(B^*, B) = Σ_{j ≤ n} Π_{j+1}(V_{j+1}^*, V_{j+1})` for the plane wave `B = c e^{ip·y}`
+(`planeWaveField`), with the polarisations of the functionals of the levels (`levelFunction`) on
+the complex fields (`polarisationForm`) and the fields
+`V_{j+1} = a_{j+1} Q_{j+1} H_{n+1} B` of `T^{(j+1)}`, given by their transforms (`bondField`,
+`levelField`).
+
+The source: `Σ_z 𝐄^{(j+1)}_0(U_{n+1}(e^{iB}), z) = 𝗌_{j+1}(B_{j+1}(B))` (`S-lem:level-lift`(i),
+Core `lem:minimal-sums`), whose first derivative at `0` vanishes (it is invariant under the
+constant gauge transformations, Core `lem:problem-covariance`, and the centre of `𝔤` is trivial)
+and whose second derivative `Π_{j+1}` vanishes on the gradients (Core `prop:polarisation`(iii));
+so `S-lem:level-lift`(iv) gives `Π_ℒ(B₁, B₂) = Σ_j Π_{j+1}(a_{j+1} Q_{j+1} H_{n+1} B₁,
+a_{j+1} Q_{j+1} H_{n+1} B₂)`, which at `B₁ = B^*`, `B₂ = B` is the statement, the operators being
+real.  The transform of `a_{j+1} Q_{j+1} H_{n+1} B` is `levelField` up to the transform of a
+gradient (`S-lem:alias-summability`(ii), Core `eq:average-symbols`), on which `Π_{j+1}` vanishes
+(`polarisation_levelFunction_bondGradient`, a dependency of the proof).
+The Landau operator `H_{n+1}`, the averages `Q_{j+1}` and the maps `B_{j+1}` of `S-lem:level-lift`
+are not yet defined on our lattice; a split of this statement into the parts of
+`S-lem:level-lift` needs them. -/
+theorem polarisationForm_gaussianTotal_planeWaveField [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+          polarisationForm (P.gaussianTotal n m) (planeWaveField q c) =
+            ∑ j : Fin (n + 1), polarisationForm (P.levelFunction n m j)
+              (bondField (levelField (P.chainScales n m) (n + 1) (j + 1) q c)) := by
+  sorry
+
 /-- **The Gaussian total, read on the levels** (the proof of Supplement `S-prop:gaussian-total`,
 "The reduction" and "The symbols", from `S-lem:level-lift`(iv)): in the regime, on every torus
 `𝕋_m` of the chain which admits the step `n + 1`, for every momentum `q ≠ 0` of `T^{(n+1)}` and
@@ -298,17 +372,13 @@ of the symbols `Π̂_{j+1}` of the polarisations of the functionals of the level
 `levelFunction`) and the fields `V_{j+1} = a_{j+1} Q_{j+1} H_{n+1} B` of the plane wave
 `B = c e^{ip·y}` (`levelField`).
 
-The source: `Σ_z 𝐄^{(j+1)}_0(U_{n+1}(e^{iB}), z) = 𝗌_{j+1}(B_{j+1}(B))` (`S-lem:level-lift`(i),
-Core `lem:minimal-sums`), whose first derivative vanishes (the centre of `𝔤` is trivial) and whose
-second derivative `Π_{j+1}` vanishes on the gradients (Core `prop:polarisation`(iii)); so
-`S-lem:level-lift`(iv) gives `Π_ℒ(B₁, B₂) = Σ_j Π_{j+1}(V_{j+1}(B₁), V_{j+1}(B₂))`, and at
-`B₁ = B^*`, `B₂ = B` the two sides are read on the symbols (`S-eq:symbol-plane-wave` on
-`T^{(n+1)}` and on `T^{(j+1)}`; the fields of the levels have no zero mode, `levelField_zero`).
-The statement composes these steps with the identification of the field
-`a_{j+1} Q_{j+1} H_{n+1} B` up to a gradient with `levelField` (`S-lem:alias-summability`(ii), Core
-`eq:average-symbols`); the Landau operator `H_{n+1}`, the averages `Q_{j+1}` and the maps `B_{j+1}`
-of `S-lem:level-lift` are not yet defined on our lattice, which a split of this statement into the
-parts of `S-lem:level-lift` needs. -/
+The left side is `|T^{(n+1)}|⁻¹ Π_ℒ(B^*, B)` (`S-eq:symbol-plane-wave`,
+`polarisationForm_planeWaveField`, with `gaussianTotal_comp_translateBond`), which is
+`|T^{(n+1)}|⁻¹ Σ_j Π_{j+1}(V_{j+1}^*, V_{j+1})`
+(`polarisationForm_gaussianTotal_planeWaveField`); and each `Π_{j+1}(V_{j+1}^*, V_{j+1})` is the
+form of the symbol (`S-eq:level-form-symbol` on `T^{(j+1)}`,
+`polarisationForm_bondField_eq_symbolForm`, with `levelFunction_comp_translateBond`), the fields
+of the levels having no zero mode (`levelField_zero`). -/
 theorem polarisationSymbol_gaussianTotal_eq_sum_symbolForm [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -319,7 +389,15 @@ theorem polarisationSymbol_gaussianTotal_eq_sum_symbolForm [ConnectedSpace G.car
               ∑ j : Fin (n + 1),
                 symbolForm (fun θ ↦ polarisationSymbol (P.levelFunction n m j) (planeWave θ))
                   (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
-  sorry
+  filter_upwards [polarisationForm_gaussianTotal_planeWaveField hsimple,
+    gaussianTotal_comp_translateBond, levelFunction_comp_translateBond]
+    with P hred htr hlev n m h q hq c
+  rw [star_dotProduct_polarisationSymbol_mulVec_eq_inv_mul
+    (.of_comp_translateBond (htr n m h)), hred n m h q hq c]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ ↦ polarisationForm_bondField_eq_symbolForm
+    (.of_comp_translateBond (hlev n m h j)) ?_
+  exact levelField_zero _ (Nat.succ_le_succ j.is_le) (Nat.le_add_left _ _) hq c
 
 /-- **The reduction to the levels** (the proof of Supplement `S-prop:gaussian-total`, "The
 reduction", from `S-lem:level-lift`(iv),(v)): in the regime, on every torus `𝕋_m` of the chain

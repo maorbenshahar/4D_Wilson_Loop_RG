@@ -35,8 +35,8 @@ proves the window from (a), (b), (c) by the arithmetic of Steps 3–4 (`S-eq:win
 
 ## Main statements
 
-* `momentum_eq_pk`, `planeWave_apply_eq_ch`: on `(ℤ/K)^4` the momenta and plane waves are
-  upstream's `MomentumTorus.pk` and `TorusFourier.ch`.
+* `momentum_eq_pk`: on `(ℤ/K)^4` the momenta are upstream's `MomentumTorus.pk` (the plane waves
+  are upstream's `TorusFourier.ch`, `planeWave_apply_eq_ch` in `Core/PolarisationFourier.lean`).
 * `minimalFormLowerConst_le_re_windowForm`: **(c)**, `Δ̂_k(p₀)_{22} ≥ γ'_0`.
 * `exists_gaussianTotal_symbol_sub_oneLoop_le`: **(b)**, Steps 1–3 of `S-prop:one-loop-window`
   (sorried).
@@ -157,12 +157,6 @@ theorem minimalFormLowerConst_le_re_windowForm (r : ℕ) {p : Fin 4 → ℝ} (hp
 theorem momentum_eq_pk {K : ℕ} [NeZero K] (q : Fin 4 → ZMod K) :
     momentum q = MomentumTorus.pk K q :=
   rfl
-
-/-- On the torus `(ℤ/K)^4`, the plane waves are upstream's characters `TorusFourier.ch`. -/
-theorem planeWave_apply_eq_ch {K : ℕ} [NeZero K] (q x : Fin 4 → ZMod K) :
-    planeWave q x = TorusFourier.ch q x := by
-  simp [TorusFourier.ch, dotProduct, Fin.sum_univ_four, Fin.prod_univ_four,
-    AddChar.map_add_eq_mul]
 
 /-! ### The window momentum -/
 
