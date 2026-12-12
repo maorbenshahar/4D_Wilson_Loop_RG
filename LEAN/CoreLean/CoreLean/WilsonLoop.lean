@@ -230,6 +230,7 @@ import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
+import CoreLean.WilsonLoop.Core.PolarisationComp
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
