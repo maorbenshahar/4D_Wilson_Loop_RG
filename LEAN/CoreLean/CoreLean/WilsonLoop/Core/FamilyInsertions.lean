@@ -64,6 +64,8 @@ word of the collapsed loops at the transports along the free bonds and at the in
   `CoreLean.WilsonLoop.IsArcFamily.word_empty`,
   `CoreLean.WilsonLoop.Ensemble.word_empty_eq_observable`: `w(∅)` is the product of the leading
   words, for an ensemble the observable `W_𝒞`.
+* `CoreLean.WilsonLoop.Ensemble.prod_ntrL_toHom_hol_eq_observable`: the observable is the
+  product of the leading words.
 * `CoreLean.WilsonLoop.IsArcFamily.norm_word_apply_le`,
   `CoreLean.WilsonLoop.IsArcFamily.norm_word_apply_le_of_norm_le_one`: the bounds of `w(𝔅)` by the
   projective norms of the insertions ([WL] `lem:word-norm`).
@@ -543,6 +545,15 @@ open scoped Matrix.Norms.L2Operator
 variable {N n r : ℕ} {G : GaugeGroup N} (E : Ensemble n G) (V : GField G (r * n)) {Q : Type*}
   {ints : Q → Finset (Σ c : Fin E.loops.length, CyclicArc (refinePath r E.loops[c].1.bonds).length)}
 
+/-- **The observable is the product of the leading words** ([WL] `eq:ensemble-observable`,
+`sec:dressed-loops`(c)): `W_𝒞(U) = Π_c ntr π_c(U(C_c))`, the loops read on the lattice of the
+field. -/
+theorem prod_ntrL_toHom_hol_eq_observable :
+    ∏ c : Fin E.loops.length, ntrL (E.loops[c].2.toHom (V.hol (refinePath r E.loops[c].1.bonds)) :
+      Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ) = E.observable r V :=
+  (familyLoopsWord_empty _ _ (fun _ : Empty ↦ ∅) fun W ↦ (notMem_empty _ W.2).elim).symm.trans
+    (E.familyLoopsWord_empty_eq_observable r V _ _)
+
 /-- **The word of the empty family is the observable** ([WL] `sec:dressed-loops`(c),
 `w(∅) = Π_i f^{(i)}` with the leading words `f^{(i)} = χ_i(U(C_i))`, and
 `eq:ensemble-observable`): with the normalised traces and the transports `π_c(U(b))` along the
@@ -553,9 +564,8 @@ theorem word_empty_eq_observable (h : IsArcFamily ints (∅ : Finset Q))
     h.word (fun _ ↦ ntrL) (fun c b ↦ (E.loops[c].2.toHom (V.val b) :
         Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) Y =
       E.observable r V := by
-  rw [h.word_empty, ← E.familyLoopsWord_empty_eq_observable r V (fun _ : Q ↦ ∅)
-    (fun W ↦ (notMem_empty _ W.2).elim), familyLoopsWord_empty]
-  simp only [Irrep.coe_toHom_hol, Loop.hol]
+  rw [h.word_empty, ← E.prod_ntrL_toHom_hol_eq_observable V]
+  simp only [Irrep.coe_toHom_hol]
 
 end Ensemble
 
