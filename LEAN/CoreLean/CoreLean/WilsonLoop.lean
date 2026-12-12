@@ -135,6 +135,7 @@ import CoreLean.WilsonLoop.Core.InfiniteVolume
 import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.JacobianFactor
+import CoreLean.WilsonLoop.Core.KernelSymbol
 import CoreLean.WilsonLoop.Core.Label
 import CoreLean.WilsonLoop.Core.LabelBackground
 import CoreLean.WilsonLoop.Core.LabelBoundaryCovariance
@@ -409,6 +410,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
@@ -472,6 +474,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
