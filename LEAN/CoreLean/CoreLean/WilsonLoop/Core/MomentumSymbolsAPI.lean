@@ -9,6 +9,11 @@ Facts about upstream's symbols `MomentumSymbols.phi`, `uk`, `vs`, `dsym`, `shift
 and which the minimiser of Supplement `S-lem:alias-summability` and the levels of
 `S-lem:level-sums` use again.  They are stated in upstream's namespace `CoreLean.MomentumSymbols`.
 
+## Main definitions
+
+* `phiTerm r μ p m`: the term `|u_k|²|v_μ|²/Δ` of `φ_μ(p)` at the alias `p + 2πm` (Core
+  `eq:phi-symbol`).
+
 ## Main statements
 
 * `Del0_pos`, `Del_shift_pos`, `uk_ne_zero`: the positivity of `Δ₀(p)`, of `Δ` at the aliases
@@ -20,6 +25,12 @@ and which the minimiser of Supplement `S-lem:alias-summability` and the levels o
   `|p + 2πm|² ≥ π² |m|²` for `p ∈ [-π, π]^4`.
 * `vs_mul_dsym`: `v_n(a P_μ) · a ∂_μ(P) = e^{i a P_μ} - 1`, the symbols of two scales
   (upstream's `vs_mul_diff` at the momentum of a coarser lattice).
+* `sum_box_prod_eq`, `sum_box_prod_le_of_hasSum`: a sum over the aliases `m ∈ box r` of a product
+  `∏_μ f(m_μ)` is the fourth power of a sum over `|j| ≤ r` (Mathlib's `Finset.sum_pow'`), so at
+  most `(Σ_{j ∈ ℤ} f(j))^4`.
+* `phi_eq_sum_phiTerm`, `phiTerm_nonneg`, `phi_eq_phiTerm_zero_add_sum_erase`: `φ_μ` is the sum
+  of its terms, which are nonnegative.
+* `sum_norm_d1sym_sq_div_Del0`: the weights `|∂¹_λ|²/Δ₀` of `σ_{μν}` sum to one.
 
 ## Implementation notes
 
@@ -129,5 +140,53 @@ theorem pi_sq_mul_sum_sq_le_sum_shift_sq {p : Fin 4 → ℝ} (hp : ∀ ν, |p ν
   refine sum_le_sum fun μ _ ↦ ?_
   have := pow_le_pow_left₀ (by positivity) (pi_mul_abs_le_abs_shift hp m μ) 2
   rwa [mul_pow, sq_abs, sq_abs] at this
+
+/-- **A product over the aliases is a power**: `Σ_{m ∈ box r} ∏_μ f(m_μ) = (Σ_{|j| ≤ r} f(j))^4`,
+Mathlib's `Finset.sum_pow'` for the box. -/
+theorem sum_box_prod_eq {M : Type*} [CommSemiring M] (r : ℕ) (f : ℤ → M) :
+    ∑ m ∈ box r, ∏ μ, f (m μ) = (∑ j ∈ Icc (-(r : ℤ)) r, f j) ^ 4 :=
+  (sum_pow' _ f 4).symm
+
+/-- `Σ_{m ∈ box r} ∏_μ f(m_μ) ≤ (Σ_{j ∈ ℤ} f(j))^4` for `f ≥ 0` (`sum_box_prod_eq`): the sums
+over the aliases of a product weight are bounded uniformly in `r`. -/
+theorem sum_box_prod_le_of_hasSum (r : ℕ) {f : ℤ → ℝ} {a : ℝ} (hf : ∀ j, 0 ≤ f j)
+    (h : HasSum f a) : ∑ m ∈ box r, ∏ μ, f (m μ) ≤ a ^ 4 := by
+  rw [sum_box_prod_eq]
+  exact pow_le_pow_left₀ (sum_nonneg fun _ _ ↦ hf _) (sum_le_hasSum _ (fun j _ ↦ hf j) h) 4
+
+/-! ### The terms of `φ_μ` and the weights of `σ_{μν}` -/
+
+/-- **The term of `φ_μ` at the alias `p + 2πm`** (Core `eq:phi-symbol`), for `n = 2r + 1`:
+`|u_k(p + 2πm)|² |v_μ(p + 2πm)|² / Δ(p + 2πm)`; `φ_μ(p)` is their sum over `m ∈ box r`
+(`phi_eq_sum_phiTerm`). -/
+def phiTerm (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) : ℝ :=
+  uk (2 * r + 1) (shift p m) ^ 2 * ‖vs (2 * r + 1) (shift p m μ)‖ ^ 2 / Del (2 * r + 1) (shift p m)
+
+/-- `φ_μ(p) = Σ_{m ∈ box r}` of its terms (the definition of `phi`). -/
+theorem phi_eq_sum_phiTerm (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) :
+    phi r μ p = ∑ m ∈ box r, phiTerm r μ p m :=
+  rfl
+
+/-- The term of `φ_μ` at `p` itself, the alias `m = 0`. -/
+theorem phiTerm_zero (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) :
+    phiTerm r μ p 0 = uk (2 * r + 1) p ^ 2 * ‖vs (2 * r + 1) (p μ)‖ ^ 2 / Del (2 * r + 1) p := by
+  rw [phiTerm, shift_zero]
+
+/-- The terms of `φ_μ` are nonnegative. -/
+theorem phiTerm_nonneg (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) :
+    0 ≤ phiTerm r μ p m :=
+  div_nonneg (by positivity) (by unfold Del; positivity)
+
+/-- `φ_μ(p)` is its term at `p` plus the terms at the aliases `m ≠ 0`. -/
+theorem phi_eq_phiTerm_zero_add_sum_erase (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) :
+    phi r μ p = phiTerm r μ p 0 + ∑ m ∈ (box r).erase 0, phiTerm r μ p m := by
+  rw [phi_eq_sum_phiTerm, add_sum_erase _ _ (zero_mem_box r)]
+
+/-- **The weights of `σ_{μν}` sum to one**: `Σ_λ |∂¹_λ(p)|²/Δ₀(p) = 1` where `Δ₀(p) ≠ 0`, since
+`Δ₀ = Σ_λ |∂¹_λ|²` (Core `eq:minimal-form`; the proof of `sigma_bounds`). -/
+theorem sum_norm_d1sym_sq_div_Del0 {p : Fin 4 → ℝ} (h : Del0 p ≠ 0) :
+    ∑ l, ‖d1sym p l‖ ^ 2 / Del0 p = 1 := by
+  rw [← sum_div]
+  exact div_self h
 
 end CoreLean.MomentumSymbols

@@ -327,11 +327,9 @@ theorem sqrt_sum_sq_rpow_le {m : Fin 4 → ℤ} (hm : m ≠ 0) {α : ℝ} (hα :
 
 /-- `Σ_{m ∈ box r} ∏_μ (1 + |m_μ|)^{-1-(1-α)/4} ≤ Z(α)^4` for `α < 1`. -/
 theorem sum_box_prod_le_aliasZeta_pow (r : ℕ) {α : ℝ} (hα : α < 1) :
-    ∑ m ∈ box r, ∏ μ, (1 + |(m μ : ℝ)|) ^ (-1 - (1 - α) / 4) ≤ aliasZeta α ^ 4 := by
-  rw [box, ← prod_univ_sum (fun _ ↦ Icc (-(r : ℤ)) r)
-    (fun _ j ↦ (1 + |(j : ℝ)|) ^ (-1 - (1 - α) / 4)), prod_const, card_univ, Fintype.card_fin]
-  exact pow_le_pow_left₀ (sum_nonneg fun _ _ ↦ by positivity)
-    ((summable_aliasZeta hα).sum_le_tsum _ fun _ _ ↦ by positivity) 4
+    ∑ m ∈ box r, ∏ μ, (1 + |(m μ : ℝ)|) ^ (-1 - (1 - α) / 4) ≤ aliasZeta α ^ 4 :=
+  sum_box_prod_le_of_hasSum r (f := fun j : ℤ ↦ (1 + |(j : ℝ)|) ^ (-1 - (1 - α) / 4))
+    (fun _ ↦ by positivity) (summable_aliasZeta hα).hasSum
 
 /-- **The curvatures at the aliases are summable** (Supplement `S-lem:alias-summability`(iii),
 `S-eq:alias-summability`): for `α ∈ [0, 1)`, a momentum `p ∈ [-π, π]^4 \ {0}` and an amplitude `c`,

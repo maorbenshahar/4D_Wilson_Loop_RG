@@ -2,7 +2,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# The Taylor polynomials of `x ↦ e^{ix}`
+# The Taylor polynomials of `x ↦ e^{ix}`, and the chord `‖e^{ix} - 1‖`
 
 For real `x`, the Taylor polynomial of order `n - 1` of `x ↦ e^{ix}` at `0` approximates it with
 the error `|x|^n / n!`, for every `x`, not only near `0`:
@@ -17,6 +17,9 @@ with the factor `e^{‖x‖}` (`Complex.norm_exp_sub_sum_le_norm_mul_exp`), whic
 * `Real.norm_exp_I_mul_ofReal_sub_sum_le`: the bound above.
 * `Real.norm_exp_I_mul_ofReal_sub_one_sub_le`, `Real.norm_exp_I_mul_ofReal_sub_quadratic_le`: the
   orders `2` and `3`, `‖e^{ix} - 1 - ix‖ ≤ x²/2` and `‖e^{ix} - (1 + ix - x²/2)‖ ≤ |x|³/6`.
+* `Real.norm_sub_norm_pow_three_div_le_norm_exp_I_mul_ofReal_sub_one`: the chord
+  `‖e^{ix} - 1‖ = |2 sin(x/2)|` is at least `‖x‖ - ‖x‖³/24`, the lower partner of Mathlib's
+  `Real.norm_exp_I_mul_ofReal_sub_one_le`, from `|y - sin y| ≤ |y|³/6` (`Real.abs_sub_sin_le`).
 
 ## Implementation notes
 
@@ -116,5 +119,19 @@ theorem norm_exp_I_mul_ofReal_sub_quadratic_le (x : ℝ) :
     simp [sum_range_succ, mul_pow, Nat.factorial]
     ring
   rwa [e, show ((Nat.factorial 3 : ℕ) : ℝ) = 6 by norm_num [Nat.factorial]] at h
+
+/-- **The chord `‖e^{ix} - 1‖` is at least `‖x‖ - ‖x‖³/24`**, for every real `x`; the constant
+`1/24` is that of the Taylor expansion `2 sin(x/2) = x - x³/24 + O(x⁵)`. -/
+theorem norm_sub_norm_pow_three_div_le_norm_exp_I_mul_ofReal_sub_one (x : ℝ) :
+    ‖x‖ - ‖x‖ ^ 3 / 24 ≤ ‖cexp (I * x) - 1‖ := by
+  rw [Complex.norm_exp_I_mul_ofReal_sub_one, Real.norm_eq_abs, Real.norm_eq_abs]
+  have h := abs_sub_sin_le (x / 2)
+  rw [abs_div, abs_two] at h
+  have h' : |x| - |2 * sin (x / 2)| ≤ |x - 2 * sin (x / 2)| := by
+    simpa using abs_sub_abs_le_abs_sub x (2 * sin (x / 2))
+  have e : |x - 2 * sin (x / 2)| = 2 * |x / 2 - sin (x / 2)| := by
+    rw [← abs_two, ← abs_mul, abs_two]
+    ring_nf
+  linarith
 
 end Real
