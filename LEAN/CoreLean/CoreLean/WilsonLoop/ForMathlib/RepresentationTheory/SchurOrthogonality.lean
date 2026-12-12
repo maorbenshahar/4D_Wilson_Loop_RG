@@ -122,8 +122,8 @@ theorem IsContinuous.trace_average_linHomCLM_self [IsFiniteMeasure μ] [NeZero �
     (hρ : ρ.IsContinuous) (A : V →L[ℂ] V) :
     LinearMap.trace ℂ V ((ρ.linHomCLM ρ).average μ A : V →ₗ[ℂ] V) =
       LinearMap.trace ℂ V (A : V →ₗ[ℂ] V) := by
-  rw [(hρ.linHomCLM hρ).average_apply, average_eq', ← LinearMap.integral_trace
-    ((hρ.linHomCLM hρ).integrable_apply A)]
+  refine ((hρ.linHomCLM hρ).map_average (μ := μ)
+    (LinearMap.trace ℂ V ∘ₗ ContinuousLinearMap.coeLM ℂ ∘ₗ LinearMap.applyₗ A)).trans ?_
   simp [trace_linHomCLM_self_apply]
 
 /-- **The average of `ρ g ∘ A ∘ ρ g⁻¹` is `(Tr A / dim V) 1`** for an irreducible `ρ` and a
@@ -162,13 +162,10 @@ theorem IsContinuous.inner_average_linHomCLM_smulRight (hρ : ρ.IsContinuous)
     (hσ : σ.IsContinuous) (hρu : ρ.IsUnitary) (v w : W) (v' w' : V) :
     ⟪v, (ρ.linHomCLM σ).average μ ((innerSL ℂ w').smulRight w) v'⟫_ℂ =
       ⨍ g, ⟪v, σ g w⟫_ℂ * conj ⟪v', ρ g w'⟫_ℂ ∂μ := by
-  have hi := (hρ.linHomCLM hσ).integrable_apply (μ := (μ Set.univ)⁻¹ • μ)
-    ((innerSL ℂ w').smulRight w)
-  rw [(hρ.linHomCLM hσ).average_apply, average_eq', average_eq',
-    ContinuousLinearMap.integral_apply hi, ← innerSL_apply_apply ℂ,
-    ← (innerSL ℂ v).integral_comp_comm (hi.apply_continuousLinearMap v')]
-  refine integral_congr_ae (.of_forall fun g ↦ ?_)
-  simp [← hρu.inner_apply_left, mul_comm]
+  refine ((hρ.linHomCLM hσ).map_average (μ := μ) ((innerₛₗ ℂ v ∘ₗ
+    (ContinuousLinearMap.apply ℂ W v' : (V →L[ℂ] W) →ₗ[ℂ] W)) ∘ₗ
+      LinearMap.applyₗ ((innerSL ℂ w').smulRight w))).trans (congrArg _ (funext fun g ↦ ?_))
+  simp [← hρu.inner_apply_left, inner_smul_right, mul_comm]
 
 /-- **Schur orthogonality for inequivalent representations**: the matrix coefficients of
 inequivalent irreducible continuous representations `ρ`, `σ` of a compact group, `ρ` unitary,

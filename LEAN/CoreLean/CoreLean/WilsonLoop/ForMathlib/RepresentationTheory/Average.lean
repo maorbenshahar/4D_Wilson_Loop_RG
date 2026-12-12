@@ -1,7 +1,6 @@
 import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Integral.Average
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.RepresentationTheory.Character
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 
@@ -38,8 +37,8 @@ lemma, over `ℂ`, are in `ForMathlib/RepresentationTheory/SchurOrthogonality.le
 * `Representation.average_mem_invariants`, `Representation.IsContinuous.average_apply`,
   `Representation.IsContinuous.isProj_average`: the average is a projection onto the invariants,
   `ρ.average μ u = ⨍ ρ g u dμ(g)`.
-* `Representation.IsContinuous.apply_average`: `ℓ (ρ.average μ) = ⨍ ℓ (ρ g) dμ(g)` for every
-  linear functional `ℓ` on the endomorphisms.
+* `Representation.IsContinuous.map_average`: `L (ρ.average μ) = ⨍ L (ρ g) dμ(g)` for every
+  linear map `L` from the endomorphisms to a normed space.
 * `Representation.IsContinuous.trace_average`,
   `Representation.IsContinuous.average_char_eq_finrank_invariants`:
   `⨍ ρ.character dμ = Tr (ρ.average μ) = dim ρ.invariants`.
@@ -54,12 +53,14 @@ lemma, over `ℂ`, are in `ForMathlib/RepresentationTheory/SchurOrthogonality.le
 * The average is a mean, `⨍ = (μ G)⁻¹ ∫`, so that it is a projection for every finite nonzero
   left-invariant measure; for a probability measure it is the integral (`average_eq_integral`).
   Since the mean is an integral against the finite measure `(μ G)⁻¹ μ`, no finiteness of `μ` is
-  needed for its formulas.  The norm of `U` only serves to define the integral: all norms on `U`
-  are equivalent, and the average does not depend on the choice
-  (`Representation.IsContinuous.average_apply`).
+  needed for its formulas.  A linear map of the average is the mean of its values
+  (`Representation.IsContinuous.map_average`, from `LinearMap.average_comp_comm`); the evaluations,
+  the trace and the matrix entries of the average are read off it.  The norm of `U` only serves
+  to define the integral: all norms on `U` are equivalent, and the average does not depend on the
+  choice (`Representation.IsContinuous.average_apply`).
 * Continuity is the predicate `Representation.IsContinuous`.  The invariance of the values of the
-  average needs only a left-invariant measure, through `ContinuousLinearEquiv.integral_comp_comm`,
-  which asks no integrability.
+  average needs only a left-invariant measure, through `ContinuousLinearEquiv.average_comp_comm`,
+  which asks no integrability, and `MeasureTheory.average_mul_left_eq_self`.
 * The name `Representation.average` is used with dot notation, `ρ.average μ`; Mathlib's
   `MeasureTheory.average` is written `⨍`.
 * Mathlib candidates, next to `Mathlib/RepresentationTheory/Invariants.lean` and
@@ -80,8 +81,7 @@ theorem LinearMap.integral_trace {𝕜 X U : Type*} [RCLike 𝕜] [MeasurableSpa
     [NormedAddCommGroup U] [NormedSpace 𝕜 U] [NormedSpace ℝ U] [IsScalarTower ℝ 𝕜 U]
     [FiniteDimensional 𝕜 U] {F : X → U →L[𝕜] U} (hF : Integrable F μ) :
     ∫ x, trace 𝕜 U (F x : U →ₗ[𝕜] U) ∂μ = trace 𝕜 U ((∫ x, F x ∂μ : U →L[𝕜] U) : U →ₗ[𝕜] U) :=
-  have := FiniteDimensional.completeSpace 𝕜 U
-  (toContinuousLinearMap (trace 𝕜 U ∘ₗ ContinuousLinearMap.coeLM 𝕜)).integral_comp_comm hF
+  (trace 𝕜 U ∘ₗ ContinuousLinearMap.coeLM 𝕜).integral_comp_comm hF
 
 namespace Representation
 
@@ -114,25 +114,35 @@ theorem average_mem_invariants [MeasurableMul G] [μ.IsMulLeftInvariant] (u : U)
     (LinearMap.GeneralLinearGroup.generalLinearEquiv 𝕜 U
       (ρ.asGroupHom h)).toContinuousLinearEquiv
   have hL (X : U →L[𝕜] U) (v : U) : L X v = ρ h (X v) := rfl
-  have hint : ∫ g, L (LinearMap.toContinuousLinearMap (ρ g)) ∂(μ Set.univ)⁻¹ • μ =
-      ∫ g, LinearMap.toContinuousLinearMap (ρ g) ∂(μ Set.univ)⁻¹ • μ := by
-    refine (integral_congr_ae (.of_forall fun g ↦ ?_)).trans
-      (integral_mul_left_eq_self (fun g ↦ LinearMap.toContinuousLinearMap (ρ g)) h)
+  have hint : ⨍ g, L (LinearMap.toContinuousLinearMap (ρ g)) ∂μ =
+      ⨍ g, LinearMap.toContinuousLinearMap (ρ g) ∂μ := by
+    refine (congrArg (MeasureTheory.average μ) (funext fun g ↦ ?_)).trans
+      (average_mul_left_eq_self (fun g ↦ LinearMap.toContinuousLinearMap (ρ g)) h)
     ext v
     simp [hL]
-  have := congrArg (fun X : U →L[𝕜] U ↦ X u) ((L.integral_comp_comm _).symm.trans hint)
+  have := congrArg (fun X : U →L[𝕜] U ↦ X u) ((L.average_comp_comm _).symm.trans hint)
   simp only [hL] at this
   exact this
 
 variable {ρ} [TopologicalSpace G] [OpensMeasurableSpace G] [CompactSpace G]
 
+/-- **A linear map of the average is the mean of its values**:
+`L (⨍ ρ g dμ(g)) = ⨍ L (ρ g) dμ(g)` for every linear map `L` from the endomorphisms of `U` to a
+complete normed space, for a continuous representation of a compact group and every measure. -/
+theorem IsContinuous.map_average {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    [NormedSpace ℝ F] [CompleteSpace F] (hρ : ρ.IsContinuous) (L : Module.End 𝕜 U →ₗ[𝕜] F) :
+    L (ρ.average μ) = ⨍ g, L (ρ g) ∂μ := by
+  by_cases hμ : IsFiniteMeasure μ
+  · exact ((L ∘ₗ ContinuousLinearMap.coeLM 𝕜).average_comp_comm
+      hρ.integrable_toContinuousLinearMap).symm
+  · simp [Representation.average, average_of_not_isFiniteMeasure hμ]
+
 /-- **The average acts by averaging the orbit**: `ρ.average μ u = ⨍ ρ g u dμ(g)` for a
 continuous representation of a compact group. -/
 theorem IsContinuous.average_apply (hρ : ρ.IsContinuous) (u : U) :
-    ρ.average μ u = ⨍ g, ρ g u ∂μ := by
-  rw [← LinearMap.coe_toContinuousLinearMap', toContinuousLinearMap_average, average_eq',
-    ContinuousLinearMap.integral_apply hρ.integrable_toContinuousLinearMap, average_eq']
-  simp
+    ρ.average μ u = ⨍ g, ρ g u ∂μ :=
+  have := FiniteDimensional.completeSpace 𝕜 U
+  hρ.map_average (LinearMap.applyₗ u)
 
 /-- **The average fixes the invariants**, for a finite nonzero measure. -/
 theorem IsContinuous.average_eq_self_of_mem_invariants [IsFiniteMeasure μ] [NeZero μ]
@@ -149,22 +159,10 @@ theorem IsContinuous.isProj_average [MeasurableMul G] [μ.IsMulLeftInvariant] [I
     [NeZero μ] (hρ : ρ.IsContinuous) : LinearMap.IsProj ρ.invariants (ρ.average μ) :=
   ⟨ρ.average_mem_invariants, fun _ ↦ hρ.average_eq_self_of_mem_invariants⟩
 
-/-- **A linear functional of the average is the mean of its values**:
-`ℓ (⨍ ρ g dμ(g)) = ⨍ ℓ (ρ g) dμ(g)` for every linear functional `ℓ` on the endomorphisms of `U`,
-for a continuous representation of a compact group. -/
-theorem IsContinuous.apply_average (hρ : ρ.IsContinuous) (ℓ : Module.Dual 𝕜 (Module.End 𝕜 U)) :
-    ℓ (ρ.average μ) = ⨍ g, ℓ (ρ g) ∂μ := by
-  unfold Representation.average
-  have := FiniteDimensional.completeSpace 𝕜 (U →L[𝕜] U)
-  rw [average_eq', average_eq']
-  simpa using (LinearMap.toContinuousLinearMap
-    (ℓ ∘ₗ ContinuousLinearMap.coeLM 𝕜)).integral_comp_comm
-      (hρ.integrable_toContinuousLinearMap (μ := (μ Set.univ)⁻¹ • μ)) |>.symm
-
 /-- **The trace of the average is the mean of the character.** -/
 theorem IsContinuous.trace_average (hρ : ρ.IsContinuous) :
     LinearMap.trace 𝕜 U (ρ.average μ) = ⨍ g, ρ.character g ∂μ :=
-  hρ.apply_average _
+  hρ.map_average _
 
 /-- **The mean of the character is the dimension of the invariants**, for a continuous
 representation of a compact group and a finite nonzero left-invariant measure: the compact-group
@@ -244,10 +242,10 @@ variable [TopologicalSpace G] [ContinuousInv G] [OpensMeasurableSpace G] [Compac
 /-- **The averaged operator**: `(⨍ σ g ∘ A ∘ ρ g⁻¹ dμ(g)) v = ⨍ σ g (A (ρ g⁻¹ v)) dμ(g)`. -/
 theorem IsContinuous.average_linHomCLM_apply (hρ : ρ.IsContinuous) (hσ : σ.IsContinuous)
     (A : V →L[𝕜] W) (v : V) :
-    (ρ.linHomCLM σ).average μ A v = ⨍ g, σ g (A (ρ g⁻¹ v)) ∂μ := by
-  rw [(hρ.linHomCLM hσ).average_apply, average_eq', average_eq',
-    ContinuousLinearMap.integral_apply ((hρ.linHomCLM hσ).integrable_apply A)]
-  rfl
+    (ρ.linHomCLM σ).average μ A v = ⨍ g, σ g (A (ρ g⁻¹ v)) ∂μ :=
+  have := FiniteDimensional.completeSpace 𝕜 W
+  (hρ.linHomCLM hσ).map_average
+    ((ContinuousLinearMap.apply 𝕜 W v : (V →L[𝕜] W) →ₗ[𝕜] W) ∘ₗ LinearMap.applyₗ A)
 
 /-- **The mean of `χ_σ(g) χ_ρ(g⁻¹)` is the dimension of the intertwining maps** from `ρ` to `σ`,
 for continuous representations of a compact group and a finite nonzero left-invariant measure;

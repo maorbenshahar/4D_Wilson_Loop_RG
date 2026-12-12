@@ -24,9 +24,10 @@ convolution of class functions, and `0` for the characters of inequivalent repre
 
 ## Main statements
 
-* `Representation.IsContinuous.average_trace_comp_linHomCLM_apply`,
-  `Representation.IsContinuous.average_trace_comp_conj`,
-  `Representation.IsContinuous.integral_trace_comp_conj_eq_zero`: the traces of the conjugates.
+* `Representation.IsContinuous.average_trace_comp_eq_trace_comp_average`,
+  `Representation.IsContinuous.average_trace_comp_comp_comp_inv`,
+  `Representation.IsContinuous.integral_trace_comp_comp_comp_inv_eq_zero`: the traces of the
+  conjugates.
 * `Representation.trace_comp_mul_trace_comp`,
   `Representation.IsContinuous.average_trace_comp_mul_trace_comp_eq_trace`,
   `Representation.IsContinuous.average_trace_comp_mul_trace_comp`,
@@ -40,11 +41,12 @@ convolution of class functions, and `0` for the characters of inequivalent repre
 
 * A product of two traces is one trace on the space of linear maps,
   `Tr (A σ(g)) Tr (ρ(g⁻¹) B) = Tr (X ↦ A σ(g) X ρ(g⁻¹) B)` (`LinearMap.trace_llcomp_comp_lcomp`),
-  that is the trace of `X ↦ A X B` composed with Mathlib's `Representation.linHom ρ σ g`; its mean
-  is the trace of `X ↦ A X̄ B` with the average `X̄` of `X`
-  (`Representation.IsContinuous.average_trace_comp_mul_trace_comp_eq_trace`), and Schur's lemma
-  evaluates it.  The means of linear functionals of `g ↦ ρ g` are the functionals of the average
-  (`Representation.IsContinuous.apply_average`).
+  that is the trace of `X ↦ A X B` composed with Mathlib's `Representation.linHom ρ σ g`, or
+  with its transport `Representation.linHomCLM ρ σ g` to the operators `V →L W`
+  (`LinearMap.trace_conj'`); its mean is the trace of `X ↦ A X̄ B` on `V →L W` with the average
+  `X̄` of `X` (`Representation.IsContinuous.average_trace_comp_mul_trace_comp_eq_trace`), and
+  Schur's lemma evaluates it.  The means of linear functions of `g ↦ ρ g` are the functions of
+  the average (`Representation.IsContinuous.map_average`).
 * No unitarity is used: the inverse `ρ(g⁻¹)` appears instead of the adjoint `ρ(g)^*`.  For
   unitary representations `χ(g⁻¹) = conj χ(g)`, which gives the forms with complex conjugates.
 * The relations which vanish are stated with the integral, for every finite measure; the others
@@ -70,15 +72,15 @@ variable {G V W : Type*} [Group G] [TopologicalSpace G] [ContinuousInv G] [Measu
 
 /-! ### The traces of the conjugates -/
 
-section Conj
+section Conjugate
 
 /-- **The mean of `Tr (B σ(g) A ρ(g⁻¹))`** is `Tr (B Ā)` for the average
 `Ā = ⨍ σ g ∘ A ∘ ρ g⁻¹ dμ(g)`. -/
-theorem IsContinuous.average_trace_comp_linHomCLM_apply (hρ : ρ.IsContinuous)
+theorem IsContinuous.average_trace_comp_eq_trace_comp_average (hρ : ρ.IsContinuous)
     (hσ : σ.IsContinuous) (A : V →L[ℂ] W) (B : W →ₗ[ℂ] V) :
     ⨍ g, LinearMap.trace ℂ V (B ∘ₗ σ g ∘ₗ (A : V →ₗ[ℂ] W) ∘ₗ ρ g⁻¹) ∂μ =
       LinearMap.trace ℂ V (B ∘ₗ ((ρ.linHomCLM σ).average μ A : V →ₗ[ℂ] W)) :=
-  ((hρ.linHomCLM hσ).apply_average ((LinearMap.trace ℂ V ∘ₗ LinearMap.llcomp ℂ V W V B ∘ₗ
+  ((hρ.linHomCLM hσ).map_average ((LinearMap.trace ℂ V ∘ₗ LinearMap.llcomp ℂ V W V B ∘ₗ
     ContinuousLinearMap.coeLM ℂ) ∘ₗ LinearMap.applyₗ A)).symm
 
 variable [MeasurableMul G] [μ.IsMulLeftInvariant]
@@ -86,7 +88,7 @@ variable [MeasurableMul G] [μ.IsMulLeftInvariant]
 /-- **The traces of the conjugates by inequivalent representations average to zero**:
 `∫ Tr (B σ(g) A ρ(g⁻¹)) dμ(g) = 0` for inequivalent irreducible continuous representations `ρ`,
 `σ` of a compact group and every finite left-invariant measure. -/
-theorem IsContinuous.integral_trace_comp_conj_eq_zero [IsFiniteMeasure μ] [IsIrreducible ρ]
+theorem IsContinuous.integral_trace_comp_comp_comp_inv_eq_zero [IsFiniteMeasure μ] [IsIrreducible ρ]
     [IsIrreducible σ] (hρ : ρ.IsContinuous) (hσ : σ.IsContinuous) (h : IsEmpty (ρ.Equiv σ))
     (A : V →ₗ[ℂ] W) (B : W →ₗ[ℂ] V) :
     ∫ g, LinearMap.trace ℂ V (B ∘ₗ σ g ∘ₗ A ∘ₗ ρ g⁻¹) ∂μ = 0 := by
@@ -94,24 +96,24 @@ theorem IsContinuous.integral_trace_comp_conj_eq_zero [IsFiniteMeasure μ] [IsIr
   · simp
   have : NeZero μ := ⟨hμ⟩
   rw [← measure_smul_average,
-    ← LinearMap.coe_toContinuousLinearMap A, hρ.average_trace_comp_linHomCLM_apply hσ,
+    ← LinearMap.coe_toContinuousLinearMap A, hρ.average_trace_comp_eq_trace_comp_average hσ,
     average_linHomCLM_eq_zero h]
   simp
 
 /-- **The mean of the trace of a conjugate**: `⨍ Tr (B ρ(g) A ρ(g⁻¹)) dμ(g) = Tr A Tr B / dim V`
 for an irreducible continuous representation `ρ` of a compact group and a finite nonzero
 left-invariant measure. -/
-theorem IsContinuous.average_trace_comp_conj [IsFiniteMeasure μ] [NeZero μ] [IsIrreducible ρ]
-    (hρ : ρ.IsContinuous) (A B : V →ₗ[ℂ] V) :
+theorem IsContinuous.average_trace_comp_comp_comp_inv [IsFiniteMeasure μ] [NeZero μ]
+    [IsIrreducible ρ] (hρ : ρ.IsContinuous) (A B : V →ₗ[ℂ] V) :
     ⨍ g, LinearMap.trace ℂ V (B ∘ₗ ρ g ∘ₗ A ∘ₗ ρ g⁻¹) ∂μ =
       LinearMap.trace ℂ V A * LinearMap.trace ℂ V B / finrank ℂ V := by
-  rw [← LinearMap.coe_toContinuousLinearMap A, hρ.average_trace_comp_linHomCLM_apply hρ,
+  rw [← LinearMap.coe_toContinuousLinearMap A, hρ.average_trace_comp_eq_trace_comp_average hρ,
     hρ.average_linHomCLM_self]
   simp only [ContinuousLinearMap.toLinearMap_smul, ContinuousLinearMap.toLinearMap_one,
     LinearMap.comp_smul, Module.End.one_eq_id, LinearMap.comp_id, map_smul, smul_eq_mul]
   ring
 
-end Conj
+end Conjugate
 
 /-! ### The products of two traces -/
 
@@ -129,18 +131,24 @@ theorem trace_comp_mul_trace_comp (A : W →ₗ[ℂ] W) (B : V →ₗ[ℂ] V) (g
   rw [← LinearMap.trace_llcomp_comp_lcomp]
   rfl
 
-/-- **The mean of a product of two traces** is a trace on the space of linear maps:
-`⨍ Tr (A σ(g)) Tr (ρ(g⁻¹) B) dμ(g)` is the trace of `X ↦ A X̄ B` on `V →ₗ W`, `X̄` being the
-average of `σ g ∘ X ∘ ρ g⁻¹`, transported to `V →ₗ W`. -/
+/-- **The mean of a product of two traces** is a trace on the space of operators:
+`⨍ Tr (A σ(g)) Tr (ρ(g⁻¹) B) dμ(g)` is the trace of `X ↦ A X̄ B` on `V →L W`, `X̄` being the
+average of `σ g ∘ X ∘ ρ g⁻¹`. -/
 theorem IsContinuous.average_trace_comp_mul_trace_comp_eq_trace (hρ : ρ.IsContinuous)
-    (hσ : σ.IsContinuous) (A : W →ₗ[ℂ] W) (B : V →ₗ[ℂ] V) :
+    (hσ : σ.IsContinuous) (A : W →L[ℂ] W) (B : V →L[ℂ] V) :
     ⨍ g, LinearMap.trace ℂ W (A ∘ₗ σ g) * LinearMap.trace ℂ V (ρ g⁻¹ ∘ₗ B) ∂μ =
-      LinearMap.trace ℂ (V →ₗ[ℂ] W) (LinearMap.llcomp ℂ V W W A ∘ₗ LinearMap.lcomp ℂ W B ∘ₗ
-        LinearMap.toContinuousLinearMap.symm.conj ((ρ.linHomCLM σ).average μ)) := by
-  simp_rw [trace_comp_mul_trace_comp]
-  exact ((hρ.linHomCLM hσ).apply_average (LinearMap.trace ℂ (V →ₗ[ℂ] W) ∘ₗ
-    LinearMap.mulLeft ℂ (LinearMap.llcomp ℂ V W W A ∘ₗ LinearMap.lcomp ℂ W B) ∘ₗ
-      LinearMap.toContinuousLinearMap.symm.conj.toLinearMap)).symm
+      LinearMap.trace ℂ (V →L[ℂ] W)
+        ((ContinuousLinearMap.compL ℂ V W W A ∘L (ContinuousLinearMap.compL ℂ V V W).flip B :
+          (V →L[ℂ] W) →L[ℂ] V →L[ℂ] W) ∘ₗ (ρ.linHomCLM σ).average μ) := by
+  set T : (V →L[ℂ] W) →L[ℂ] V →L[ℂ] W :=
+    ContinuousLinearMap.compL ℂ V W W A ∘L (ContinuousLinearMap.compL ℂ V V W).flip B
+  have key (g : G) : LinearMap.trace ℂ W (A ∘ₗ σ g) * LinearMap.trace ℂ V (ρ g⁻¹ ∘ₗ B) =
+      LinearMap.trace ℂ (V →L[ℂ] W) ((T : (V →L[ℂ] W) →ₗ[ℂ] V →L[ℂ] W) ∘ₗ ρ.linHomCLM σ g) := by
+    rw [trace_comp_mul_trace_comp, ← LinearMap.trace_conj' _ LinearMap.toContinuousLinearMap]
+    rfl
+  simp_rw [key]
+  exact ((hρ.linHomCLM hσ).map_average (LinearMap.trace ℂ (V →L[ℂ] W) ∘ₗ
+    LinearMap.mulLeft ℂ (T : (V →L[ℂ] W) →ₗ[ℂ] V →L[ℂ] W))).symm
 
 variable [MeasurableMul G] [μ.IsMulLeftInvariant]
 
@@ -155,7 +163,8 @@ theorem IsContinuous.integral_trace_comp_mul_trace_comp_eq_zero [IsFiniteMeasure
   · simp
   have : NeZero μ := ⟨hμ⟩
   have h0 : (ρ.linHomCLM σ).average μ = 0 := LinearMap.ext (average_linHomCLM_eq_zero h)
-  rw [← measure_smul_average, hρ.average_trace_comp_mul_trace_comp_eq_trace hσ, h0]
+  rw [← measure_smul_average, ← LinearMap.coe_toContinuousLinearMap A,
+    ← LinearMap.coe_toContinuousLinearMap B, hρ.average_trace_comp_mul_trace_comp_eq_trace hσ, h0]
   simp
 
 /-- **The mean of a product of two traces**: `⨍ Tr (A ρ(g)) Tr (ρ(g⁻¹) B) dμ(g) = Tr (A B) / dim V`
@@ -165,13 +174,18 @@ theorem IsContinuous.average_trace_comp_mul_trace_comp [IsFiniteMeasure μ] [NeZ
     [IsIrreducible ρ] (hρ : ρ.IsContinuous) (A B : V →ₗ[ℂ] V) :
     ⨍ g, LinearMap.trace ℂ V (A ∘ₗ ρ g) * LinearMap.trace ℂ V (ρ g⁻¹ ∘ₗ B) ∂μ =
       LinearMap.trace ℂ V (A ∘ₗ B) / finrank ℂ V := by
-  have h : LinearMap.llcomp ℂ V V V A ∘ₗ LinearMap.lcomp ℂ V B ∘ₗ
-      LinearMap.toContinuousLinearMap.symm.conj ((ρ.linHomCLM ρ).average μ) =
-        ((finrank ℂ V : ℂ)⁻¹ • LinearMap.trace ℂ V).smulRight (A ∘ₗ B) := by
+  rw [← LinearMap.coe_toContinuousLinearMap A, ← LinearMap.coe_toContinuousLinearMap B,
+    hρ.average_trace_comp_mul_trace_comp_eq_trace hρ]
+  set A' := LinearMap.toContinuousLinearMap A
+  set B' := LinearMap.toContinuousLinearMap B
+  have h : ((ContinuousLinearMap.compL ℂ V V V A' ∘L (ContinuousLinearMap.compL ℂ V V V).flip B' :
+      (V →L[ℂ] V) →L[ℂ] V →L[ℂ] V) : (V →L[ℂ] V) →ₗ[ℂ] V →L[ℂ] V) ∘ₗ
+        (ρ.linHomCLM ρ).average μ =
+      ((finrank ℂ V : ℂ)⁻¹ • (LinearMap.trace ℂ V ∘ₗ ContinuousLinearMap.coeLM ℂ)).smulRight
+        (A' ∘L B') := by
     ext X : 1
-    simp [LinearEquiv.conj_apply, hρ.average_linHomCLM_self, div_eq_inv_mul, mul_smul,
-      LinearMap.lcomp_apply', LinearMap.llcomp_apply', Module.End.one_eq_id]
-  rw [hρ.average_trace_comp_mul_trace_comp_eq_trace hρ, h, LinearMap.trace_smulRight]
+    simp [hρ.average_linHomCLM_self, div_eq_inv_mul, mul_smul, ContinuousLinearMap.one_def]
+  rw [h, LinearMap.trace_smulRight]
   simp [div_eq_inv_mul]
 
 end Product
@@ -188,7 +202,7 @@ theorem IsContinuous.average_char_mul_mul_mul_inv [IsFiniteMeasure μ] [NeZero �
     [IsIrreducible ρ] (hρ : ρ.IsContinuous) (x y : G) :
     ⨍ g, ρ.character (x * g * y * g⁻¹) ∂μ = ρ.character x * ρ.character y / finrank ℂ V := by
   simpa [character, Module.End.mul_eq_comp, LinearMap.comp_assoc, mul_comm] using
-    hρ.average_trace_comp_conj (μ := μ) (ρ y) (ρ x)
+    hρ.average_trace_comp_comp_comp_inv (μ := μ) (ρ y) (ρ x)
 
 /-- **The convolution of a character with itself**: `⨍ χ(x g) χ(g⁻¹ y) dμ(g) = χ(x y) / dim V`
 for the character of an irreducible continuous representation of a compact group and a finite

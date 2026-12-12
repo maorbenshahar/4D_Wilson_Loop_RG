@@ -86,9 +86,8 @@ theorem toContinuousLinearMap_toLin'_average_toHom_mul_mul_toHom_inv
         (LinearMap.toContinuousLinearMap (Matrix.toLin' A)) := by
   let e : Matrix (Fin σ.dim) (Fin π.dim) ℂ ≃L[ℂ] ((Fin π.dim → ℂ) →L[ℂ] (Fin σ.dim → ℂ)) :=
     (Matrix.toLin'.trans LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
-  rw [(π.isContinuous_toRepresentation.linHomCLM σ.isContinuous_toRepresentation).average_apply,
-    average_eq', average_eq']
-  refine (e.integral_comp_comm _).symm.trans ?_
+  rw [(π.isContinuous_toRepresentation.linHomCLM σ.isContinuous_toRepresentation).average_apply]
+  refine (e.average_comp_comm _).symm.trans ?_
   congr 1
   ext g v : 2
   simp [e, toRepresentation_apply_apply, Matrix.mulVec_mulVec, Matrix.mul_assoc]
@@ -144,7 +143,7 @@ theorem integral_ntr_mul_toHom_mul_mul_toHom_inv_eq_zero [IsFiniteMeasure μ]
     (X : Matrix (Fin π.dim) (Fin σ.dim) ℂ) (Y : Matrix (Fin σ.dim) (Fin π.dim) ℂ) :
     ∫ g, ntr (X * (σ.toHom g : Matrix (Fin σ.dim) (Fin σ.dim) ℂ) * Y *
       (π.toHom g⁻¹ : Matrix (Fin π.dim) (Fin π.dim) ℂ)) ∂μ = 0 := by
-  have := π.isContinuous_toRepresentation.integral_trace_comp_conj_eq_zero (μ := μ)
+  have := π.isContinuous_toRepresentation.integral_trace_comp_comp_comp_inv_eq_zero (μ := μ)
     σ.isContinuous_toRepresentation h (Matrix.toLin' Y) (Matrix.toLin' X)
   simp only [toRepresentation_apply, ← Matrix.toLin'_mul, Matrix.trace_toLin'_eq] at this
   simp only [ntr, integral_const_mul, Matrix.mul_assoc, this, mul_zero]
@@ -156,7 +155,7 @@ theorem average_ntr_mul_toHom_mul_mul_toHom_inv [IsFiniteMeasure μ] [NeZero μ]
     (X Y : Matrix (Fin π.dim) (Fin π.dim) ℂ) :
     ⨍ g, ntr (X * (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) * Y *
       (π.toHom g⁻¹ : Matrix (Fin π.dim) (Fin π.dim) ℂ)) ∂μ = ntr X * ntr Y := by
-  have := π.isContinuous_toRepresentation.average_trace_comp_conj (μ := μ)
+  have := π.isContinuous_toRepresentation.average_trace_comp_comp_comp_inv (μ := μ)
     (Matrix.toLin' Y) (Matrix.toLin' X)
   simp only [toRepresentation_apply, ← Matrix.toLin'_mul, Matrix.trace_toLin'_eq,
     Module.finrank_fin_fun] at this
