@@ -1,9 +1,10 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Interleave
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
-# Continuity of continuous multilinear maps in their data
+# Continuity and smoothness of continuous multilinear maps in their data
 
 Continuity, for the operator norms, of the constructions of continuous multilinear maps of
 seminormed spaces used for the words of the loops:
@@ -14,11 +15,12 @@ seminormed spaces used for the words of the loops:
   `ContinuousMultilinearMap.compContinuousLinearMapLRight` is for linear maps `f i`;
 * relabelling the variables (`ContinuousMultilinearMap.domDomCongr'`) is a linear isometry
   equivalence (`ContinuousMultilinearMap.domDomCongr'ₗᵢ`);
-* the interleaved product `(a_j)_j ↦ T_0 a_1 T_1 ⋯ a_n T_n` depends continuously on the fixed
-  factors `T_j` (`ContinuousMultilinearMap.continuous_mkPiAlgebraFinInterleave`);
-* the maps of the splitting of a continuous multilinear map through the tensor products of the
-  parts of an indexed family depend continuously on the map
-  (`ContinuousMultilinearMap.PartitionSplitting.continuous_ofPiTensorProduct_glueAlong`).
+* the interleaved product `(a_j)_j ↦ T_0 a_1 T_1 ⋯ a_n T_n` depends smoothly, indeed
+  analytically, on the fixed factors `T_j`
+  (`ContinuousMultilinearMap.contDiff_mkPiAlgebraFinInterleave`);
+* the contraction of a continuous multilinear map with tensors on the parts of an indexed family
+  is continuous linear in the map, of norm at most one
+  (`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL`).
 
 ## Main definitions
 
@@ -26,11 +28,14 @@ seminormed spaces used for the words of the loops:
   continuous multilinear map.
 * `ContinuousMultilinearMap.domDomCongr'ₗᵢ`: `f ↦ f.domDomCongr' e` as a linear isometry
   equivalence, the dependent version of Mathlib's `ContinuousMultilinearMap.domDomCongrₗᵢ`.
+* `ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL`:
+  `m ↦ (ofPiTensorProduct m).glueAlong b 𝔐` as a continuous linear map.
 
 ## Main statements
 
-* `ContinuousMultilinearMap.continuous_mkPiAlgebraFinInterleave`: `T ↦ (a ↦ T_0 a_1 T_1 ⋯ a_n T_n)`
-  is continuous.
+* `ContinuousMultilinearMap.contDiff_mkPiAlgebraFinInterleave`,
+  `ContinuousMultilinearMap.continuous_mkPiAlgebraFinInterleave`:
+  `T ↦ (a ↦ T_0 a_1 T_1 ⋯ a_n T_n)` is `C^m` for every `m`, including `m = ω`, and continuous.
 * `ContinuousMultilinearMap.PartitionSplitting.continuous_ofPiTensorProduct_glueAlong`:
   `m ↦ (ofPiTensorProduct m).glueAlong b 𝔐` is continuous.
 
@@ -46,6 +51,8 @@ next to `ContinuousMultilinearMap.compContinuousLinearMapLRight`.  No finite dim
 -/
 
 open Finset PiTensorProduct
+
+open scoped TensorProduct
 
 namespace ContinuousMultilinearMap
 
@@ -136,20 +143,28 @@ section Interleave
 variable {A : Type*} [NormedRing A] [NormedAlgebra 𝕜 A] {n : ℕ}
 
 variable (𝕜) in
+/-- **The interleaved product depends smoothly, indeed analytically, on the fixed factors**:
+`T ↦ ((a_j)_j ↦ T_0 a_1 T_1 ⋯ a_n T_n)` is `C^m` for every `m`, including `m = ω`, for the
+operator norm. -/
+theorem contDiff_mkPiAlgebraFinInterleave {m : WithTop ℕ∞} :
+    ContDiff 𝕜 m (mkPiAlgebraFinInterleave 𝕜 : (Fin (n + 1) → A) → _) := by
+  have hL : ContDiff 𝕜 m fun T : Fin (n + 1) → A ↦
+      fun j : Fin n ↦ (ContinuousLinearMap.mul 𝕜 A).flip (T j.succ) :=
+    contDiff_pi.2 fun j ↦
+      (ContinuousLinearMap.mul 𝕜 A).flip.contDiff.comp (contDiff_apply 𝕜 (fun _ ↦ A) j.succ)
+  have h0 : ContDiff 𝕜 m fun T : Fin (n + 1) → A ↦
+      (ContinuousMultilinearMap.mkPiAlgebraFin 𝕜 (n + 1) A).curryLeft (T 0) :=
+    ((ContinuousMultilinearMap.mkPiAlgebraFin 𝕜 (n + 1) A).curryLeft).contDiff.comp
+      (contDiff_apply 𝕜 (fun _ ↦ A) 0)
+  exact ((compContinuousLinearMapContinuousMultilinear 𝕜 _ _ A).contDiff.comp hL).clm_apply h0
+
+variable (𝕜) in
 /-- **The interleaved product depends continuously on the fixed factors**:
 `T ↦ ((a_j)_j ↦ T_0 a_1 T_1 ⋯ a_n T_n)` is continuous for the operator norm. -/
 @[continuity, fun_prop]
 theorem continuous_mkPiAlgebraFinInterleave :
-    Continuous (mkPiAlgebraFinInterleave 𝕜 : (Fin (n + 1) → A) → _) := by
-  have hL : Continuous fun T : Fin (n + 1) → A ↦
-      fun j : Fin n ↦ (ContinuousLinearMap.mul 𝕜 A).flip (T j.succ) :=
-    continuous_pi fun j ↦ (ContinuousLinearMap.mul 𝕜 A).flip.continuous.comp (continuous_apply _)
-  have h0 : Continuous fun T : Fin (n + 1) → A ↦
-      (ContinuousMultilinearMap.mkPiAlgebraFin 𝕜 (n + 1) A).curryLeft (T 0) :=
-    ((ContinuousMultilinearMap.mkPiAlgebraFin 𝕜 (n + 1) A).curryLeft).continuous.comp
-      (continuous_apply 0)
-  exact (isBoundedBilinearMap_apply (𝕜 := 𝕜)).continuous.comp₂
-    ((compContinuousLinearMapContinuousMultilinear 𝕜 _ _ A).coe_continuous.comp hL) h0
+    Continuous (mkPiAlgebraFinInterleave 𝕜 : (Fin (n + 1) → A) → _) :=
+  (contDiff_mkPiAlgebraFinInterleave 𝕜 (m := 0)).continuous
 
 end Interleave
 
@@ -169,21 +184,52 @@ theorem ofPiTensorProduct_glueOfIndexed {κ : Type*} [Fintype κ] {b : κ → Fi
           (Finpartition.equivPartsOfIndexed P).symm :=
   rfl
 
+variable (𝕜 E G) in
+/-- **The contraction with tensors on the parts of an indexed family, as a continuous linear map**
+of the map: `m ↦ (ofPiTensorProduct m).glueAlong b 𝔐`
+(`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL_apply`), of norm at most
+one (`ContinuousMultilinearMap.PartitionSplitting.norm_ofPiTensorProductGlueAlongL_le`).  For an
+indexed partition `P` into the sets `b a` it is `domDomCongr'ₗᵢ ∘ (· ∘ (tprodL)_P) ∘ liftIsometry`,
+and `0` if there is none. -/
+noncomputable def ofPiTensorProductGlueAlongL {κ : Type*} (b : κ → Finset ι) (𝔐 : Finset κ) :
+    ContinuousMultilinearMap 𝕜 E G →L[𝕜]
+      ContinuousMultilinearMap 𝕜 (fun a : 𝔐 ↦ ⨂[𝕜] i : b a, E i) G :=
+  open scoped Classical in
+  if h : Nonempty (IndexedPartition fun a : 𝔐 ↦ (b a : Set ι)) then
+    let P := h.some
+    ContinuousLinearMap.comp (M₃ := ContinuousMultilinearMap 𝕜 (fun a : 𝔐 ↦ ⨂[𝕜] i : b a, E i) G)
+      ((domDomCongr'ₗᵢ 𝕜 _ G (Finpartition.equivPartsOfIndexed P).symm).toContinuousLinearEquiv
+        |>.toContinuousLinearMap) <|
+      ((ContinuousLinearMap.compContinuousMultilinearMapL 𝕜 _ _ G).flip
+        ((tprodL 𝕜 E).glue (.ofIndexed P))) ∘L
+      ((liftIsometry 𝕜 E G).toContinuousLinearEquiv : _ →L[𝕜] _)
+  else 0
+
+@[simp]
+theorem ofPiTensorProductGlueAlongL_apply {κ : Type*} (b : κ → Finset ι) (𝔐 : Finset κ)
+    (m : ContinuousMultilinearMap 𝕜 E G) :
+    ofPiTensorProductGlueAlongL 𝕜 E G b 𝔐 m = (ofPiTensorProduct m).glueAlong b 𝔐 := by
+  by_cases h : Nonempty (IndexedPartition fun a : 𝔐 ↦ (b a : Set ι))
+  · rw [ofPiTensorProductGlueAlongL, dite_eq_left_of_eq_true (eq_true h),
+      glueAlong_eq_glueOfIndexed _ h.some, ofPiTensorProduct_glueOfIndexed]
+    rfl
+  · rw [ofPiTensorProductGlueAlongL, dite_eq_right_of_eq_false (eq_false h), glueAlong_of_not _ h,
+      zero_apply]
+
+/-- The contraction with tensors on the parts has norm at most one. -/
+theorem norm_ofPiTensorProductGlueAlongL_le {κ : Type*} (b : κ → Finset ι) (𝔐 : Finset κ) :
+    ‖ofPiTensorProductGlueAlongL 𝕜 E G b 𝔐‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun m ↦ by
+    rw [ofPiTensorProductGlueAlongL_apply, one_mul]
+    exact norm_ofPiTensorProduct_glueAlong_le m b 𝔐
+
 /-- **The contraction with tensors on the parts of an indexed family depends continuously on the
 map**: `m ↦ (ofPiTensorProduct m).glueAlong b 𝔐` is continuous for the operator norms. -/
 @[continuity, fun_prop]
 theorem continuous_ofPiTensorProduct_glueAlong {κ : Type*} (b : κ → Finset ι) (𝔐 : Finset κ) :
-    Continuous fun m : ContinuousMultilinearMap 𝕜 E G ↦ (ofPiTensorProduct m).glueAlong b 𝔐 := by
-  by_cases h : Nonempty (IndexedPartition fun a : 𝔐 ↦ (b a : Set ι))
-  · obtain ⟨P⟩ := h
-    refine ((domDomCongr'ₗᵢ 𝕜 _ G (Finpartition.equivPartsOfIndexed P).symm).continuous.comp <|
-      ((ContinuousLinearMap.compContinuousMultilinearMapL 𝕜 _ _ G).flip
-        ((tprodL 𝕜 E).glue (.ofIndexed P))).continuous.comp
-          (liftIsometry 𝕜 E G).continuous).congr fun m ↦ ?_
-    rw [glueAlong_eq_glueOfIndexed _ P, ofPiTensorProduct_glueOfIndexed]
-    rfl
-  · simp only [glueAlong_of_not _ h]
-    exact continuous_const
+    Continuous fun m : ContinuousMultilinearMap 𝕜 E G ↦ (ofPiTensorProduct m).glueAlong b 𝔐 :=
+  (ofPiTensorProductGlueAlongL 𝕜 E G b 𝔐).continuous.congr
+    (ofPiTensorProductGlueAlongL_apply b 𝔐)
 
 end PartitionSplitting
 

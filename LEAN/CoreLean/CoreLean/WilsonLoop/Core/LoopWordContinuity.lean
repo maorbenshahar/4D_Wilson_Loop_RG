@@ -4,12 +4,13 @@ import CoreLean.WilsonLoop.Lattice.GField
 import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 
 /-!
-# Continuity of the words of the loops in the transports and the insertions
+# Continuity and smoothness of the words of the loops in the transports and the insertions
 
 The words of `Core/LoopWord.lean` depend continuously, for the operator norms, on the transports
 of the arcs: the word of a loop (`CoreLean.WilsonLoop.continuous_loopWord`), the word of the loops
 (`CoreLean.WilsonLoop.continuous_loopsWord`) and the word of a family
-(`CoreLean.WilsonLoop.continuous_familyLoopsWord`).  Hence the word of a family is jointly
+(`CoreLean.WilsonLoop.continuous_familyLoopsWord`); they are even analytic, `C^ω`, in the
+transports (`CoreLean.WilsonLoop.contDiff_familyLoopsWord`).  Hence the word of a family is jointly
 continuous in the transports and the insertions
 (`Continuous.familyLoopsWord_apply`), and strongly measurable at strongly measurable transports
 and insertions (`MeasureTheory.AEStronglyMeasurable.familyLoopsWord_apply`), as the integrals of
@@ -22,6 +23,9 @@ insertions which are only measurable, as some are in [WL] `sec:large-field-step`
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.contDiff_loopWord`, `CoreLean.WilsonLoop.contDiff_loopsWord`,
+  `CoreLean.WilsonLoop.contDiff_familyLoopsWord`: the words are `C^m` in the transports for every
+  `m`, including `m = ω`.
 * `CoreLean.WilsonLoop.continuous_loopWord`, `CoreLean.WilsonLoop.continuous_loopsWord`,
   `CoreLean.WilsonLoop.continuous_familyLoopsWord`: the words are continuous in the transports.
 * `Continuous.familyLoopsWord_apply`: `x ↦ w_{T x}(Y x)` is continuous for continuous transports
@@ -43,11 +47,12 @@ insertions which are only measurable, as some are in [WL] `sec:large-field-step`
 ## Implementation notes
 
 * The algebras are any normed algebras, as in `Core/LoopWord.lean`; no finite dimension is used.
-* The continuity in the transports rests on that of the interleaved product
-  (`ContinuousMultilinearMap.continuous_mkPiAlgebraFinInterleave`), of the composition of
-  continuous multilinear maps in the inner maps
-  (`ContinuousMultilinearMap.compContinuousMultilinearMapLRight`) and of the contraction with the
-  insertions (`ContinuousMultilinearMap.PartitionSplitting.continuous_ofPiTensorProduct_glueAlong`).
+* The smoothness in the transports rests on that of the interleaved product
+  (`ContinuousMultilinearMap.contDiff_mkPiAlgebraFinInterleave`), on the composition of
+  continuous multilinear maps being continuous multilinear in the inner maps
+  (`ContinuousMultilinearMap.compContinuousMultilinearMapLRight`) and on the contraction with the
+  insertions being continuous linear
+  (`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL`).
 * `PiTensorProduct` carries no `MeasurableSpace`, so measurability of tensor-valued insertions is
   strong measurability, which for second-countable spaces is Borel measurability.
 
@@ -68,12 +73,18 @@ section LoopWord
 
 variable {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra 𝕜 𝒜] {n : ℕ}
 
+/-- **The word of a loop depends smoothly, indeed analytically, on the transports**: it is `C^m`
+for every `m`, including `m = ω`, for the operator norm. -/
+theorem contDiff_loopWord (τ : 𝒜 →L[𝕜] 𝕜) {m : WithTop ℕ∞} :
+    ContDiff 𝕜 m (loopWord τ : (Fin (n + 1) → 𝒜) → _) :=
+  (ContinuousLinearMap.compContinuousMultilinearMapL 𝕜 _ 𝒜 𝕜 τ).contDiff.comp
+    (ContinuousMultilinearMap.contDiff_mkPiAlgebraFinInterleave 𝕜)
+
 /-- **The word of a loop depends continuously on the transports**, for the operator norm. -/
 @[continuity, fun_prop]
 theorem continuous_loopWord (τ : 𝒜 →L[𝕜] 𝕜) :
     Continuous (loopWord τ : (Fin (n + 1) → 𝒜) → _) :=
-  (ContinuousLinearMap.compContinuousMultilinearMapL 𝕜 _ 𝒜 𝕜 τ).continuous.comp
-    (ContinuousMultilinearMap.continuous_mkPiAlgebraFinInterleave 𝕜)
+  (contDiff_loopWord τ (m := 0)).continuous
 
 end LoopWord
 
@@ -82,22 +93,40 @@ section LoopsWord
 variable {κ : Type*} [Fintype κ] {n : κ → ℕ} {𝒜 : κ → Type*} [∀ c, NormedRing (𝒜 c)]
   [∀ c, NormedAlgebra 𝕜 (𝒜 c)]
 
+/-- **The word of the loops depends smoothly, indeed analytically, on the transports.** -/
+theorem contDiff_loopsWord (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) {m : WithTop ℕ∞} :
+    ContDiff 𝕜 m (loopsWord τ : (∀ c, Fin (n c + 1) → 𝒜 c) → _) :=
+  (ContinuousMultilinearMap.compContinuousMultilinearMapLRight
+    (ContinuousMultilinearMap.mkPiAlgebra 𝕜 κ 𝕜)).contDiff.comp <|
+    contDiff_pi.2 fun c ↦ (contDiff_loopWord (τ c)).comp (contDiff_apply 𝕜 _ c)
+
 /-- **The word of the loops depends continuously on the transports**, for the operator norm. -/
 @[continuity, fun_prop]
 theorem continuous_loopsWord (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) :
     Continuous (loopsWord τ : (∀ c, Fin (n c + 1) → 𝒜 c) → _) :=
-  (ContinuousMultilinearMap.compContinuousMultilinearMapLRight
-    (ContinuousMultilinearMap.mkPiAlgebra 𝕜 κ 𝕜)).coe_continuous.comp <|
-    continuous_pi fun c ↦ (continuous_loopWord (τ c)).comp (continuous_apply c)
+  (contDiff_loopsWord τ (m := 0)).continuous
 
 variable [DecidableEq κ] {α : Type*}
+
+/-- **The word of a family depends smoothly, indeed analytically, on the transports**: it is the
+word of the loops followed by the continuous linear contraction with the insertions
+(`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL`). -/
+theorem contDiff_familyLoopsWord (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (b : α → Finset (Σ c, Fin (n c)))
+    (𝔐 : Finset α) {m : WithTop ℕ∞} :
+    ContDiff 𝕜 m fun T : ∀ c, Fin (n c + 1) → 𝒜 c ↦ familyLoopsWord τ T b 𝔐 := by
+  have h (T : ∀ c, Fin (n c + 1) → 𝒜 c) : familyLoopsWord τ T b 𝔐 =
+      ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL 𝕜
+        (fun p : Σ c, Fin (n c) ↦ 𝒜 p.1) 𝕜 b 𝔐 (loopsWord τ T) :=
+    (ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL_apply b 𝔐 _).symm
+  simp only [h]
+  exact (ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL 𝕜 _ 𝕜 b
+    𝔐).contDiff.comp (contDiff_loopsWord τ)
 
 /-- **The word of a family depends continuously on the transports**, for the operator norm. -/
 @[continuity, fun_prop]
 theorem continuous_familyLoopsWord (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (b : α → Finset (Σ c, Fin (n c)))
     (𝔐 : Finset α) : Continuous fun T : ∀ c, Fin (n c + 1) → 𝒜 c ↦ familyLoopsWord τ T b 𝔐 :=
-  (ContinuousMultilinearMap.PartitionSplitting.continuous_ofPiTensorProduct_glueAlong b 𝔐).comp
-    (continuous_loopsWord τ)
+  (contDiff_familyLoopsWord τ b 𝔐 (m := 0)).continuous
 
 /-- **The word of a family is jointly continuous in the transports and the insertions**: for
 transports `T x` and insertions `Y x` depending continuously on a parameter `x`, the word

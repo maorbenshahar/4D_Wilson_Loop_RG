@@ -161,6 +161,7 @@ import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LoopArcs
 import CoreLean.WilsonLoop.Core.LoopWord
 import CoreLean.WilsonLoop.Core.LoopWordContinuity
+import CoreLean.WilsonLoop.Core.LoopWordIntegral
 import CoreLean.WilsonLoop.Core.LoopWordIrrep
 import CoreLean.WilsonLoop.Core.MarkedActivity
 import CoreLean.WilsonLoop.Core.MarkedActivityCases
