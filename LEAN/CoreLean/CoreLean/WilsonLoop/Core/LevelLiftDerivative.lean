@@ -48,8 +48,9 @@ statement for the lifts `B'_{j+1}(B) = (1/i) log M^{j+1}(U_{n+1}(e^{iB}))` of
   `D B'_{j+1}(0) = (L^{j+1} Q_{j+1} - d Λ) ∘ D B'_0(0)`.
 * `ZeroCouplingSetting.fderiv_levelLift_smul`, `ZeroCouplingSetting.fderiv_fineLift_smul`: the
   derivatives act on the components alike.
-* `Scales.piScalarPart_levelAverage`: the scalar part of `Q_j` on the fields with values in `𝔤` is
-  `Q_j` on the real fields.
+* `Scales.levelAverage_eq_piExtend`, `Scales.piScalarPart_levelAverage`: `Q_j` on the fields with
+  values in a vector space `E` is the extension `Q_j ⊗ id_E` of `Q_j` on the real fields, which is
+  its scalar part.
 
 ## Implementation notes
 
@@ -116,15 +117,25 @@ theorem logField_one_gauge_const (V : GField G n) (w : G.carrier) :
 
 end Covariance
 
+/-- **The average `Q_i` is the extension of the average of the real fields**: `Q_i` acts on the
+fields with values in a real vector space `E` on the components alike, `Q_i(v X) = (Q_i v) X`
+(`Scales.comp_levelAverage`; Supplement, before `S-lem:alias-summability`), so it is
+`Q_i ⊗ id_E` (`LinearMap.piExtend`).  For `E = ℂ` the average of the complex fields is the
+complexification of that of the real fields. -/
+theorem Scales.levelAverage_eq_piExtend (S : Scales) (E : Type*) [AddCommGroup E] [Module ℝ E]
+    {i : ℕ} (hi : i ≤ S.mT + S.k) :
+    S.levelAverage E i hi = LinearMap.piExtend E (S.levelAverage ℝ i hi) :=
+  LinearMap.eq_piExtend_of_forall_smul_const fun v X ↦
+    (S.comp_levelAverage (LinearMap.toSpanSingleton ℝ E X) hi v).symm
+
 /-- **The scalar part of the average `Q_i` is the average of the real fields**: `Q_i` acts on the
-fields with values in a finite-dimensional real vector space `E ≠ 0` on the components alike,
-`Q_i(v X) = (Q_i v) X` (`Scales.comp_levelAverage`), so its scalar part
-(`LinearMap.piScalarPart`) is `Q_i` on the real fields. -/
+fields with values in a finite-dimensional real vector space `E ≠ 0` on the components alike
+(`Scales.levelAverage_eq_piExtend`), so its scalar part (`LinearMap.piScalarPart`) is `Q_i` on the
+real fields. -/
 theorem Scales.piScalarPart_levelAverage (S : Scales) {E : Type*} [AddCommGroup E] [Module ℝ E]
     [FiniteDimensional ℝ E] [Nontrivial E] {i : ℕ} (hi : i ≤ S.mT + S.k) :
-    LinearMap.piScalarPart (S.levelAverage E i hi) = S.levelAverage ℝ i hi :=
-  LinearMap.piScalarPart_eq_of_forall_smul fun v X ↦
-    (S.comp_levelAverage (LinearMap.toSpanSingleton ℝ E X) hi v).symm
+    LinearMap.piScalarPart (S.levelAverage E i hi) = S.levelAverage ℝ i hi := by
+  rw [S.levelAverage_eq_piExtend E hi, LinearMap.piScalarPart_piExtend]
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 

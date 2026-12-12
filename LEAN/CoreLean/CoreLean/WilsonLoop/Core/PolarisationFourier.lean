@@ -30,7 +30,8 @@ readings, for polarisations invariant under the translations of the torus.
 
 * `polarisationForm_ofReal`: on a real field `v X` with `‖X‖ = 1`, the form is the polarisation
   `Π(vX, vX)`, for a gauge invariant function and a simple group (Core `def:polarisation`(ii)).
-* `polarisationForm_add`: the form is additive on the functions of class `C²`.
+* `polarisationForm_add`, `polarisationForm_sum`: the form is additive on the functions of class
+  `C²`; `polarisationForm_congr`: it depends only on the function near `0`.
 * `im_polarisationForm`, `isSelfAdjoint_polarisationForm`, `polarisationForm_smul`: the form is
   real and quadratic.
 * `annihilates_polarisationMatrix_bondGradient`: the matrix of a polarisation which vanishes on the
@@ -99,6 +100,33 @@ theorem polarisationForm_add {F G : (β → E) → ℝ} (hF : ContDiffAt ℝ 2 F
     polarisationForm (F + G) V = polarisationForm F V + polarisationForm G V := by
   simp only [polarisationForm, polarisationCoeff_add hF hG, Complex.ofReal_add, mul_add, add_mul,
     sum_add_distrib]
+
+/-- **The form depends only on `F` near `0`** (`polarisation_congr`). -/
+theorem polarisationForm_congr {F G : (β → E) → ℝ} (h : F =ᶠ[𝓝 0] G) :
+    polarisationForm F = polarisationForm G := by
+  funext V
+  simp only [polarisationForm, polarisationCoeff, polarisation_congr h]
+
+/-- The form of the function `0` vanishes. -/
+@[simp]
+theorem polarisationForm_zero (V : β → ℂ) : polarisationForm (0 : (β → E) → ℝ) V = 0 := by
+  have h : polarisation (0 : (β → E) → ℝ) = 0 := by
+    rw [polarisation, fderiv_zero, fderiv_zero, Pi.zero_apply]
+  simp [polarisationForm, polarisationCoeff, h]
+
+/-- The form is additive on the finite sums of functions of class `C²` at `0`
+(`polarisationForm_add`). -/
+theorem polarisationForm_sum {ι : Type*} (s : Finset ι) {F : ι → (β → E) → ℝ}
+    (hF : ∀ i ∈ s, ContDiffAt ℝ 2 (F i) 0) (V : β → ℂ) :
+    polarisationForm (∑ i ∈ s, F i) V = ∑ i ∈ s, polarisationForm (F i) V := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert i s hi ih =>
+    have hs : ContDiffAt ℝ 2 (∑ j ∈ s, F j) 0 := by
+      simpa only [sum_fn] using ContDiffAt.sum fun j hj ↦ hF j (mem_insert_of_mem hj)
+    rw [sum_insert hi, sum_insert hi, polarisationForm_add (hF i (mem_insert_self i s)) hs,
+      ih fun j hj ↦ hF j (mem_insert_of_mem hj)]
 
 /-- A constant does not change the form. -/
 @[simp]
