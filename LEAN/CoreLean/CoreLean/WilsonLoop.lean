@@ -316,6 +316,7 @@ import CoreLean.WilsonLoop.Core.StageLocality
 import CoreLean.WilsonLoop.Core.StageTests
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
+import CoreLean.WilsonLoop.Core.StepBlockField
 import CoreLean.WilsonLoop.Core.StepBonds
 import CoreLean.WilsonLoop.Core.StepBoundaryChange
 import CoreLean.WilsonLoop.Core.StepCascade
