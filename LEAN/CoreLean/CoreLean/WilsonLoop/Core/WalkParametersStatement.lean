@@ -41,7 +41,7 @@ Against upstream's `WalkExpansionParametersStatement`:
 * **The covariance** is stated for every `s` vanishing off `σ`, as in upstream's statement; the
   Core states the lemma under its standing hypothesis `|s(Δ)| ≤ e^{κ₁}`, but in its setting that
   bound only sets the constant of the block bound, and the series converges for every `s`
-  (`WalkTermFamily.IsFamily.summable_opParam_of_nonneg`).  The proof uses complete outputs and a
+  (`WalkTermFamily.IsFamily.summable_opParam`).  The proof uses complete outputs and a
   continuous linear action.  A sufficient condition which needs neither completeness nor block
   norms is a linear group action on the outputs (`ObjKind.IsMulAction`, which every concrete kind
   has): `IsWalkFamily.opParam_gauge_YSigma_of_isMulAction`.
@@ -136,13 +136,13 @@ theorem IsWalkFamily.walk_expansion_parameters {G : GaugeGroup N} {m n : ℕ}
   replace hκ₂ := hκ₂u.isContinuousBlockSeminorm hκ₂
   refine ⟨fun Y Φ f y ↦ hFF.exists_majorant_opParam hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM Y Φ f y,
     fun s hs Y Φ hdef ↦ ⟨hFF.summable_walkParam_smul_term hκ₁ (hκ₁u.exists_le_mul_norm Φ.U)
-      hκ₂.toIsBlockNorm hP hκ hδ hδM hs hdef,
-      hFF.summable_opParam hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM hs hdef,
+      hκ₂.toIsBlockNorm hP.sep hδ.le hdef,
+      hFF.summable_opParam hκ₁ hκ₂.toIsBlockNorm hP.sep hδ.le hdef,
       hFF.hasBlockBound_opParam hκ₁ hκ₁r hκ₂ hP hκ hδ hδM hs hdef⟩,
     fun σ ↦ ⟨fun s hσ ↦ ⟨fun ι h ↦ RWalk.X_subset_YSigma hσ h, fun Φ hΦ ↦
       ⟨F.paramDefined_YSigma hσ hΦ, (hFF.opParam_YSigma hκ₁r hκ₂ hσ hΦ).1,
         (hFF.opParam_YSigma hκ₁r hκ₂ hσ hΦ).2, fun u hu hΦu f ↦
-          hFF.opParam_gauge_YSigma hκ₁ hκ₂.toIsBlockNorm hκ₂a hP hδ.le hσ hΦ hu hΦu f⟩⟩,
+          hFF.opParam_gauge_YSigma hκ₁ hκ₂.toIsBlockNorm hκ₂a hP.sep hδ.le hσ hΦ hu hΦu f⟩⟩,
       fun U t v W _ _ φ ht hφ hadm ↦
         ⟨hFF.analyticAt_opParamCLM h𝔔 hκ₁ hκ₁u hκ₂.toIsBlockNorm hκ₂u hP hκ hδ hδM ht hφ hadm,
           hFF.analyticAt_opParam h𝔔 hκ₁ hκ₁u hκ₂.toIsBlockNorm hκ₂u hP hκ hδ hδM ht hφ hadm⟩⟩,
@@ -160,7 +160,9 @@ and every `s` vanishing on the cubes of `σ₀` outside `σ`, `K(s)` is covarian
 gauge transformations which map a quadruple admissible on `Y(σ)` to one admissible on `Y(σ)`.
 There is no bound on `s`, as in upstream's statement, and no hypothesis on the outputs or the
 block norms: where the series diverge both sides are `0` (`WalkTermFamily.IsFamily.opParam_gauge`).
-For complete outputs `walk_expansion_parameters` gives the same under a continuous linear action. -/
+For complete outputs, the minimal form of the same covariance under a continuous linear action is
+`WalkTermFamily.IsFamily.opParam_gauge_YSigma` (block norms dominating the norm, the separation
+of the old sequence and `δ ≥ 0`); `walk_expansion_parameters` contains it. -/
 theorem IsWalkFamily.opParam_gauge_YSigma_of_isMulAction {G : GaugeGroup N} {m n : ℕ}
     {Yc : Set (Tor (ellT S.L S.mT))} {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] {κ₁ : ObjKind (N := N) (S := S) E₁}

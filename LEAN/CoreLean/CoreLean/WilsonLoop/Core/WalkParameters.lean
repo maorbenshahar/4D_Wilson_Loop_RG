@@ -37,9 +37,8 @@ parameters `WalkTermFamily.opParam` of our families, which are upstream's `WalkF
   `WalkFamilies.norm_walkParam_mul_exp_le`;
   `WalkTermFamily.IsFamily.exists_majorant_opParam`: one summable majorant for all `s`.
 * `WalkTermFamily.IsFamily.summable_opParam`, `WalkTermFamily.IsFamily.hasBlockBound_opParam`:
-  `lem:walk-expansion-parameters`(i).
-* `WalkTermFamily.IsFamily.summable_opParam_of_nonneg`: the series of `K(s)f` converges for every
-  `s` at which `K(s)` is defined, the bound `|s(Δ)| ≤ e^{κ₁}` setting only the constant
+  `lem:walk-expansion-parameters`(i).  The series of `K(s)f` converges for every `s` at which
+  `K(s)` is defined, the bound `|s(Δ)| ≤ e^{κ₁}` setting only the constant of the block bound
   (`WalkFamilies.norm_walkParam_mul_exp_le_prod_max`).
 * `WalkTermFamily.paramDefined_YSigma`, `WalkTermFamily.IsFamily.blk_opParam_eq_zero`,
   `WalkTermFamily.IsFamily.opParam_rest`: `lem:walk-expansion-parameters`(ii) (the support, the
@@ -199,9 +198,9 @@ defined, if `|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y')` for all `y'`, with `w ≥
 theorem IsFamily.blk_walkParam_smul_term_le_of_weight (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) {Y : Set Fine} {Φ : Quad S N}
     (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) (ι : F.Idx) (f : E₁) (y : WalkLocal.Bp S)
-    {w : WalkLocal.Bp S → ℝ} (hw0 : ∀ y', 0 ≤ w y')
+    {w : WalkLocal.Bp S → ℝ}
     (hw : ∀ y', ‖walkParam m n Yc s (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤
-      w y') :
+      w y') (hw0 : ∀ y', 0 ≤ w y') :
     κ₂.blk Φ.U (walkParam m n Yc s (F.walk ι) • F.term ι Φ f) y ≤
       (if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
         (vectorBlockSpacing S y.1 ^ p *
@@ -261,8 +260,9 @@ theorem IsFamily.blk_walkParam_smul_term_le (hF : F.IsFamily G κ₁ κ₂ 𝔔 
         (Real.exp (16 * κ) * vectorBlockSpacing S y.1 ^ p *
           ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
             Real.exp (-(δ / 2 * S.dF y.1 y'.1)) * κ₁.blk Φ.U f y') := by
-  refine (hF.blk_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y (fun _ ↦ by positivity)
-    fun y' ↦ norm_walkParam_mul_exp_le hP hκ hδ hδM hs _ y.1 y'.1).trans_eq ?_
+  refine (hF.blk_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y
+    (fun y' ↦ norm_walkParam_mul_exp_le hP hκ hδ hδM hs _ y.1 y'.1)
+    fun _ ↦ by positivity).trans_eq ?_
   simp only [Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
@@ -283,8 +283,8 @@ theorem IsFamily.blk_walkParam_smul_term_le_prod_max (hF : F.IsFamily G κ₁ κ
             (∏ c ∈ (finite_paramCubes (S := S) m n Yc).toFinset, max 1 ‖s c‖) *
               κ₁.blk Φ.U f y') :=
   hF.blk_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y
-    (fun _ ↦ Finset.prod_nonneg fun _ _ ↦ zero_le_one.trans (le_max_left _ _)) fun _ ↦
-      norm_walkParam_mul_exp_le_prod_max m n Yc s hδ _ _ _
+    (fun _ ↦ norm_walkParam_mul_exp_le_prod_max m n Yc s hδ _ _ _) fun _ ↦
+      Finset.prod_nonneg fun _ _ ↦ zero_le_one.trans (le_max_left _ _)
 
 theorem opParam_apply (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT))) (s : Tor (ellT S.L S.mT) → ℂ)
     (Φ : Quad S N) (f : E₁) :
@@ -306,39 +306,31 @@ theorem IsFamily.exists_majorant_opParam (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p
   ⟨_, (IsWalkFamily.tsum_bound_le hF hP.sep y.1).1.mul_right _, fun _ hs hdef ι ↦
     hF.blk_walkParam_smul_term_le hκ₁ hκ₂ hP hκ hδ hδM hs hdef ι f y⟩
 
-/-- The series of the block norms of the terms of `K(s)f` converges. -/
+/-- **The series of the block norms of the terms of `K(s)f` converges** for every `s` at which
+`K(s)` is defined (Core, `lem:walk-expansion-parameters`(i): the bound `|s(Δ)| ≤ e^{κ₁}` only
+sets the constant of the block bound), the old sequence being separated (`ParamSetting.sep`):
+`|s_ι|` is bounded uniformly in `ι`, `σ₀` being finite (`norm_walkParam_le_prod_max`), and
+`e^{-δd_ω} ≤ 1`. -/
 theorem IsFamily.summable_blk_walkParam_smul_term (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
-    (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) (hP : ParamSetting S RW m n) {κ : ℝ}
-    (hκ : 0 ≤ κ) (hδ : 0 < δ) (hδM : 2 ^ 14 * κ ≤ δ * (S.L : ℝ) ^ m)
-    (hs : ∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) {Y : Set Fine} {Φ : Quad S N}
-    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) (f : E₁) (y : WalkLocal.Bp S) :
+    (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
+    (hδ : 0 ≤ δ) {Y : Set Fine} {Φ : Quad S N} (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ)
+    (f : E₁) (y : WalkLocal.Bp S) :
     Summable fun ι ↦ κ₂.blk Φ.U (walkParam m n Yc s (F.walk ι) • F.term ι Φ f) y :=
-  Summable.of_nonneg_of_le (fun _ ↦ hκ₂.nonneg _ _ _)
-    (fun ι ↦ hF.blk_walkParam_smul_term_le hκ₁ hκ₂ hP hκ hδ hδM hs hdef ι f y)
-    ((IsWalkFamily.tsum_bound_le hF hP.sep y.1).1.mul_right _)
+  .of_nonneg_of_le (fun _ ↦ hκ₂.nonneg _ _ _)
+    (fun ι ↦ hF.blk_walkParam_smul_term_le_prod_max hκ₁ hκ₂ hδ hdef ι f y)
+    ((IsWalkFamily.tsum_bound_le hF hsep y.1).1.mul_right _)
 
-/-- **The series of `K(s)f` converges** (Core, `lem:walk-expansion-parameters`(i)), the outputs
-forming a complete space: the series of the block norms converge, and they dominate the norm. -/
+/-- **The series of `K(s)f` converges** (Core, `lem:walk-expansion-parameters`(i)) for every `s`
+at which `K(s)` is defined, the outputs forming a complete space: the series of the block norms
+converge (`IsFamily.summable_blk_walkParam_smul_term`), and they dominate the norm.  The bound
+`|s(Δ)| ≤ e^{κ₁}` of the Core only sets the constant of the block bound. -/
 theorem IsFamily.summable_opParam [CompleteSpace E₂] (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
-    (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) (hP : ParamSetting S RW m n) {κ : ℝ}
-    (hκ : 0 ≤ κ) (hδ : 0 < δ) (hδM : 2 ^ 14 * κ ≤ δ * (S.L : ℝ) ^ m)
-    (hs : ∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) {Y : Set Fine} {Φ : Quad S N}
-    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) (f : E₁) :
+    (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
+    (hδ : 0 ≤ δ) {Y : Set Fine} {Φ : Quad S N} (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ)
+    (f : E₁) :
     Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ f :=
   hκ₂.summable_of_summable_blk Φ.U fun y ↦
-    hF.summable_blk_walkParam_smul_term hκ₁ hκ₂ hP hκ hδ hδM hs hdef f y
-
-/-- **The series of `K(s)f` converges for every `s`** at which `K(s)` is defined (Core,
-`lem:walk-expansion-parameters`(i): the bound `|s(Δ)| ≤ e^{κ₁}` only sets the constant of the
-block bound), the outputs forming a complete space: `|s_ι|` is bounded uniformly in `ι`, `σ₀`
-being finite (`norm_walkParam_le_prod_max`), and `e^{-δd_ω} ≤ 1`. -/
-theorem IsFamily.summable_opParam_of_nonneg [CompleteSpace E₂] (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
-    (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) (hP : ParamSetting S RW m n) (hδ : 0 ≤ δ)
-    {Y : Set Fine} {Φ : Quad S N} (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) (f : E₁) :
-    Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ f :=
-  hκ₂.summable_of_summable_blk Φ.U fun y ↦ .of_nonneg_of_le (fun _ ↦ hκ₂.nonneg _ _ _)
-    (fun ι ↦ hF.blk_walkParam_smul_term_le_prod_max hκ₁ hκ₂ hδ hdef ι f y)
-    ((IsWalkFamily.tsum_bound_le hF hP.sep y.1).1.mul_right _)
+    hF.summable_blk_walkParam_smul_term hκ₁ hκ₂ hsep hδ hdef f y
 
 open Classical in
 /-- **The block bound of `K(s)` at a point** (Core, `lem:walk-expansion-parameters`(i)):
@@ -360,7 +352,7 @@ theorem IsFamily.blk_opParam_le (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (zpow_pos (vectorBlockSpacing_pos S y.1) _).le) (Finset.sum_nonneg fun y' _ ↦
       mul_nonneg (Real.exp_pos _).le (hκ₁.nonneg _ _ _))
   have hsum := IsWalkFamily.tsum_bound_le hF hP.sep y.1
-  have hblk := hF.summable_blk_walkParam_smul_term hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM hs hdef f y
+  have hblk := hF.summable_blk_walkParam_smul_term hκ₁ hκ₂.toIsBlockNorm hP.sep hδ.le hdef f y
   rw [opParam_apply]
   calc κ₂.blk Φ.U (∑' ι, walkParam m n Yc s (F.walk ι) • F.term ι Φ f) y
       ≤ ∑' ι, κ₂.blk Φ.U (walkParam m n Yc s (F.walk ι) • F.term ι Φ f) y :=
