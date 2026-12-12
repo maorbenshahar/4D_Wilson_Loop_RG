@@ -64,8 +64,9 @@ along the splitting (`ArcSplitting.prod_map_ofTokens`), and the two words agree
 * The operators at the arcs are indexed by all the arcs, `B : ∀ I, 𝒜 I.1`; for a family with
   elementary insertions `Y_W = ⨂_I A_{W,I}`, `B I = A_{W,I}` for the member `W` of the interval
   `I`.  The word of a family with arbitrary insertions follows by multilinearity
-  (`CoreLean.WilsonLoop.eq_familyLoopsWord_of_tprod`); identifying the insertions on the two sets
-  of places needs the reindexing of their tensors, which is not done here.
+  (`CoreLean.WilsonLoop.eq_familyLoopsWord_of_tprod`): the insertions are moved from the places of
+  the splitting to the collapsed loops in `Core/FamilyInsertions.lean`
+  (`CoreLean.WilsonLoop.IsArcFamily.familyLoopsWord_one_factorTensor`).
 * The splitting reads the loop from its first leading position, so that no arc of `𝓘` contains
   the first bond of the reading.  [WL]'s words are normalised traces of the cyclic product,
   which do not depend on where the reading starts (for the observable,

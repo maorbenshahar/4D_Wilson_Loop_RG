@@ -45,7 +45,8 @@ contracted with the other insertions, is such a word.
   `CoreLean.WilsonLoop.norm_loopsWord_le_of_le`,
   `CoreLean.WilsonLoop.norm_familyLoopsWord_le_of_le`: the same with bounds `K_{c,j}` on the
   transports.
-* `CoreLean.WilsonLoop.familyLoopsWord_tprod`, `CoreLean.WilsonLoop.eq_familyLoopsWord_of_tprod`:
+* `CoreLean.WilsonLoop.familyLoopsWord_tprod`, `CoreLean.WilsonLoop.eq_familyLoopsWord_of_tprod`,
+  `CoreLean.WilsonLoop.eq_toMultilinearMap_familyLoopsWord_of_tprod`:
   on elementary tensors the word of a family is the word at their factors, and this determines it.
 * `CoreLean.WilsonLoop.familyLoopsWord_empty`: the word of the empty family is the product of the
   leading words `τ_c(T_{c,0})`.
@@ -187,6 +188,23 @@ theorem familyLoopsWord_tprod (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (T : ∀ c, F
     (loopsWord τ T)).apply_eq_glueAlong P A).symm
 
 /-- **The word of a family is defined by multilinearity** ([WL] `sec:dressed-loops`(c)): for an
+indexed partition of the places into the sets `b a`, `a ∈ 𝔐`, a multilinear map of the insertions
+which is the word of the loops at the factors of elementary tensors is the word of the family. -/
+theorem eq_toMultilinearMap_familyLoopsWord_of_tprod (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (T : ∀ c, Fin (n c + 1) → 𝒜 c) {b : α → Finset (Σ c, Fin (n c))} {𝔐 : Finset α}
+    (P : IndexedPartition fun a : 𝔐 ↦ (b a : Set (Σ c, Fin (n c))))
+    {w : (Π a : 𝔐, ⨂[𝕜] p : b a, 𝒜 p.1.1) →ₘₗ[𝕜] 𝕜}
+    (h : ∀ A : ∀ p : Σ c, Fin (n c), 𝒜 p.1, (w fun a ↦ ⨂ₜ[𝕜] p : b a, A p) = loopsWord τ T A) :
+    w = (familyLoopsWord τ T b 𝔐).toMultilinearMap :=
+  multilinearMap_ext fun m ↦ by
+    obtain ⟨A, rfl⟩ : ∃ A : ∀ p : Σ c, Fin (n c), 𝒜 p.1, m = fun (a : 𝔐) (p : b a) ↦ A p := by
+      refine ⟨fun p ↦ m (P.index p) ⟨p, P.mem_index p⟩, funext fun a ↦ funext fun q ↦ ?_⟩
+      obtain ⟨q, hq⟩ := q
+      obtain rfl : P.index q = a := P.mem_iff_index_eq.1 hq
+      rfl
+    exact (h A).trans (familyLoopsWord_tprod τ T P A).symm
+
+/-- **The word of a family is defined by multilinearity** ([WL] `sec:dressed-loops`(c)): for an
 indexed partition of the places into the sets `b a`, `a ∈ 𝔐`, a continuous multilinear map of
 the insertions which is the word of the loops at the factors of elementary tensors is the word of
 the family. -/
@@ -196,13 +214,8 @@ theorem eq_familyLoopsWord_of_tprod (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (T : �
     {w : ContinuousMultilinearMap 𝕜 (fun a : 𝔐 ↦ ⨂[𝕜] p : b a, 𝒜 p.1.1) 𝕜}
     (h : ∀ A : ∀ p : Σ c, Fin (n c), 𝒜 p.1, (w fun a ↦ ⨂ₜ[𝕜] p : b a, A p) = loopsWord τ T A) :
     w = familyLoopsWord τ T b 𝔐 :=
-  ContinuousMultilinearMap.toMultilinearMap_injective <| multilinearMap_ext fun m ↦ by
-    obtain ⟨A, rfl⟩ : ∃ A : ∀ p : Σ c, Fin (n c), 𝒜 p.1, m = fun (a : 𝔐) (p : b a) ↦ A p := by
-      refine ⟨fun p ↦ m (P.index p) ⟨p, P.mem_index p⟩, funext fun a ↦ funext fun q ↦ ?_⟩
-      obtain ⟨q, hq⟩ := q
-      obtain rfl : P.index q = a := P.mem_iff_index_eq.1 hq
-      rfl
-    exact (h A).trans (familyLoopsWord_tprod τ T P A).symm
+  ContinuousMultilinearMap.toMultilinearMap_injective <|
+    eq_toMultilinearMap_familyLoopsWord_of_tprod τ T P h
 
 /-- **The word of the empty family** ([WL] `sec:dressed-loops`(c)): without insertions there are
 no places, and the word is the product `Π_c τ_c(T_{c,0})` of the leading words. -/
