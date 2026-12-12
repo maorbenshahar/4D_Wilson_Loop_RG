@@ -608,6 +608,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Subrepresentation
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
@@ -658,6 +659,7 @@ import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
 import CoreLean.WilsonLoop.GaugeGroup.Polish
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 import CoreLean.WilsonLoop.GaugeGroup.Schur
+import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
 import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Trace
 import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
