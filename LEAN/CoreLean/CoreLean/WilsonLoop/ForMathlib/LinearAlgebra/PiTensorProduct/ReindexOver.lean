@@ -28,6 +28,8 @@ A Mathlib candidate, for `Mathlib/LinearAlgebra/PiTensorProduct/Basic.lean`, nex
 * `PiTensorProduct.reindexOver_refl`, `PiTensorProduct.reindexOver_trans`,
   `PiTensorProduct.reindexOver_reindexOver`, `PiTensorProduct.reindexOver_symm`: `reindexOver` is
   functorial in the equivalence.
+* `PiTensorProduct.reindexOver_map`: `reindexOver` commutes with the tensor maps of maps of the
+  family over the base.
 
 ## Implementation notes
 
@@ -111,5 +113,14 @@ theorem reindexOver_symm (e : ι ≃ ι₂) (he : ∀ i, g (e i) = f i) :
   ext y
   rw [LinearEquiv.symm_apply_eq, ← LinearEquiv.trans_apply, reindexOver_trans]
   exact congr($(reindexOver_eq_refl (R := R) (s := s) (f := g) _ e.symm_trans_self) y).symm
+
+/-- **`reindexOver` commutes with the tensor maps of maps over the base**: for linear maps
+`φ k : s k → t k`, reindexing `(⨂_i φ (f i)) x` is applying `⨂_j φ (g j)` to the reindexed `x`. -/
+theorem reindexOver_map {t : κ → Type*} [∀ k, AddCommMonoid (t k)] [∀ k, Module R (t k)]
+    (φ : ∀ k, s k →ₗ[R] t k) (e : ι ≃ ι₂) (he : ∀ i, g (e i) = f i) (x : ⨂[R] i, s (f i)) :
+    reindexOver R t e he (map (fun i ↦ φ (f i)) x) =
+      map (fun j ↦ φ (g j)) (reindexOver R s e he x) := by
+  obtain rfl : f = fun i ↦ g (e i) := (funext he).symm
+  exact (map_reindex_symm (fun j ↦ φ (g j)) e.symm x).symm
 
 end PiTensorProduct

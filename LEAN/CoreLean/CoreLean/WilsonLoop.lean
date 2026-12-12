@@ -442,6 +442,7 @@ import CoreLean.WilsonLoop.Core.WalkTermFamily
 import CoreLean.WilsonLoop.Core.WallGraph
 import CoreLean.WilsonLoop.Core.WordExpansionOrderZero
 import CoreLean.WilsonLoop.Core.WordExpansionStep
+import CoreLean.WilsonLoop.Core.WordGauge
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
@@ -451,6 +452,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical

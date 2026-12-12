@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LoopWord
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
 
 /-!
@@ -24,8 +25,8 @@ loop is closed, `s_{c,0} = e_{c,n c}`.
 ## Main statements
 
 * `CoreLean.WilsonLoop.loopWord_units_conj`: the word of a loop at
-  `s_j T_j e_j⁻¹` and `e_j A_{j+1} s_{j+1}⁻¹` is the word at `T` and `A`, for a functional `τ`
-  invariant under conjugation by units and `s_0 = e_n`.
+  `s_j T_j e_j⁻¹` and `e_j A_{j+1} s_{j+1}⁻¹` is the word at `T` and `A`, for a class function `τ`
+  and `s_0 = e_n`.
 * `CoreLean.WilsonLoop.loopsWord_units_conj`: the same for the word of the loops.
 * `CoreLean.WilsonLoop.familyLoopsWord_units_conj`: the same for the word of a family, each
   factor of each insertion being conjugated (`PiTensorProduct.unitsConjL`).
@@ -33,9 +34,9 @@ loop is closed, `s_{c,0} = e_{c,n c}`.
 ## Implementation notes
 
 * The algebras are any normed algebras and the conjugations are by any units; the functionals need
-  only be invariant under conjugation by units, `τ(g a g⁻¹) = τ(a)`.  In [WL] the units are the
-  values `π_c(v(x))` of a gauge transformation in the representation of the loop, and `τ_c` is the
-  normalised trace.
+  only be class functions (`IsClassFunction`), invariant under conjugation by units,
+  `τ(g a g⁻¹) = τ(a)`.  In [WL] the units are the values `π_c(v(x))` of a gauge transformation in
+  the representation of the loop, and `τ_c` is the normalised trace.
 * The word of a family is `0` unless its sets of places are an indexed partition of the places
   (`CoreLean.WilsonLoop.familyLoopsWord_of_not`), so the invariance of the word of a family needs no
   hypothesis on them.
@@ -62,10 +63,9 @@ variable {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra 𝕜 𝒜] {n : ℕ}
 `sec:localisation-expansion`, from `eq:covariance-law`): if the transport `T_j` is conjugated to
 `s_j T_j e_j⁻¹` and the operator `A_{j+1}` between the transports `j` and `j + 1` to
 `e_j A_{j+1} s_{j+1}⁻¹`, and the loop closes, `s_0 = e_n`, then the word is unchanged, for a
-functional `τ` invariant under conjugation by units. -/
-theorem loopWord_units_conj {τ : 𝒜 →L[𝕜] 𝕜}
-    (hτ : ∀ (g : 𝒜ˣ) (a : 𝒜), τ (g * a * ↑g⁻¹) = τ a) (T : Fin (n + 1) → 𝒜) (A : Fin n → 𝒜)
-    (s e : Fin (n + 1) → 𝒜ˣ) (hse : s 0 = e (Fin.last n)) :
+class function `τ` (`IsClassFunction`: invariant under conjugation by units). -/
+theorem loopWord_units_conj {τ : 𝒜 →L[𝕜] 𝕜} (hτ : IsClassFunction τ) (T : Fin (n + 1) → 𝒜)
+    (A : Fin n → 𝒜) (s e : Fin (n + 1) → 𝒜ˣ) (hse : s 0 = e (Fin.last n)) :
     loopWord τ (fun j ↦ s j * T j * ↑(e j)⁻¹) (fun j ↦ e j.castSucc * A j * ↑(s j.succ)⁻¹) =
       loopWord τ T A := by
   have h (j : Fin n) : (e j.castSucc : 𝒜) * A j * ↑(s j.succ)⁻¹ *
@@ -74,7 +74,8 @@ theorem loopWord_units_conj {τ : 𝒜 →L[𝕜] 𝕜}
   rw [loopWord_apply, loopWord_apply]
   simp only [h]
   rw [List.prod_ofFn_units_mul_mul_inv (g := e), ← hse]
-  simpa [mul_assoc] using hτ (s 0) (T 0 * (List.ofFn fun j ↦ A j * T j.succ).prod)
+  simpa [mul_assoc] using
+    hτ.apply_units_mul_mul_inv (s 0) (T 0 * (List.ofFn fun j ↦ A j * T j.succ).prod)
 
 end LoopWord
 
@@ -87,7 +88,7 @@ variable {κ : Type*} [Fintype κ] {n : κ → ℕ} {𝒜 : κ → Type*} [∀ c
 `sec:localisation-expansion`): on each loop `c` the transport `T_{c,j}` is conjugated to
 `s_{c,j} T_{c,j} e_{c,j}⁻¹` and the operator at the place `j` to
 `e_{c,j} A_{c,j} s_{c,j+1}⁻¹`, with `s_{c,0} = e_{c,n c}`. -/
-theorem loopsWord_units_conj (hτ : ∀ c (g : (𝒜 c)ˣ) (a : 𝒜 c), τ c (g * a * ↑g⁻¹) = τ c a)
+theorem loopsWord_units_conj (hτ : ∀ c, IsClassFunction (τ c))
     (T : ∀ c, Fin (n c + 1) → 𝒜 c) (A : ∀ p : Σ c, Fin (n c), 𝒜 p.1)
     (s e : ∀ c, Fin (n c + 1) → (𝒜 c)ˣ) (hse : ∀ c, s c 0 = e c (Fin.last (n c))) :
     loopsWord τ (fun c j ↦ s c j * T c j * ↑(e c j)⁻¹)
@@ -105,8 +106,7 @@ invariant"): if the transports are conjugated as in `loopsWord_units_conj` and e
 insertion `Y_a ∈ ⨂_{p ∈ b a} 𝒜_p` at the place `p = (c, j)` is conjugated,
 `A ↦ e_{c,j} A s_{c,j+1}⁻¹` (`PiTensorProduct.unitsConjL`; [WL] `eq:covariance-law`: "each factor
 of the tensor is transformed in this way"), the word of the family is unchanged. -/
-theorem familyLoopsWord_units_conj
-    (hτ : ∀ c (g : (𝒜 c)ˣ) (a : 𝒜 c), τ c (g * a * ↑g⁻¹) = τ c a)
+theorem familyLoopsWord_units_conj (hτ : ∀ c, IsClassFunction (τ c))
     (T : ∀ c, Fin (n c + 1) → 𝒜 c) (s e : ∀ c, Fin (n c + 1) → (𝒜 c)ˣ)
     (hse : ∀ c, s c 0 = e c (Fin.last (n c))) (b : α → Finset (Σ c, Fin (n c))) (𝔐 : Finset α)
     (Y : ∀ a : 𝔐, ⨂[𝕜] p : b a, 𝒜 p.1.1) :

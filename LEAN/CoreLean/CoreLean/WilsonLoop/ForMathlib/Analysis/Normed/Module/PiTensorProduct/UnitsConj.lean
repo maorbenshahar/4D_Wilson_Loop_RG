@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Normed.Module.PiTensorProduct.ProjectiveSeminorm
 import Mathlib.Analysis.Normed.Operator.Mul
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.ReindexOver
 
 /-!
 # Factorwise conjugation of a projective tensor product of normed algebras by units
@@ -32,6 +33,8 @@ loops by conjugating the factor of each interval by its values at the endpoints 
   `‖unitsConjL l r Y‖ ≤ (Π_i ‖l_i‖ ‖r_i⁻¹‖) ‖Y‖`, with no hypothesis on the units;
   `PiTensorProduct.norm_unitsConjL_apply_le_of_norm_le_one`,
   `PiTensorProduct.norm_unitsConjL_apply`: the cases of norms at most one, and of unitary units.
+* `PiTensorProduct.reindexOver_unitsConjL`: reindexing over a base commutes with the conjugations
+  by units given over the base.
 -/
 
 open scoped TensorProduct
@@ -139,5 +142,22 @@ theorem norm_unitsConjL_apply {l r : ∀ i, (A i)ˣ} (hl : ∀ i, ‖(l i : A i)
   refine (norm_unitsConjL_apply_le_of_norm_le_one hl hr' Y).antisymm ?_
   conv_lhs => rw [← unitsConjL_inv_apply l r Y]
   exact norm_unitsConjL_apply_le_of_norm_le_one (l := l⁻¹) (r := r⁻¹) hl' (by simpa using hr) _
+
+section ReindexOver
+
+variable {ι₂ κ : Type*} [Fintype ι₂] {s : κ → Type*} [∀ k, SeminormedRing (s k)]
+  [∀ k, NormedAlgebra 𝕜 (s k)] {f : ι → κ} {g : ι₂ → κ}
+
+/-- **Reindexing over a base commutes with the conjugations by units over the base**: for units
+`l k`, `r k` of the algebras of the base, reindexing the conjugate of `x` by `l ∘ f`, `r ∘ f` is
+conjugating the reindexed `x` by `l ∘ g`, `r ∘ g`. -/
+theorem reindexOver_unitsConjL (l r : ∀ k, (s k)ˣ) (e : ι ≃ ι₂) (he : ∀ i, g (e i) = f i)
+    (x : ⨂[𝕜] i, s (f i)) :
+    reindexOver 𝕜 s e he (unitsConjL 𝕜 (fun i ↦ l (f i)) (fun i ↦ r (f i)) x) =
+      unitsConjL 𝕜 (fun j ↦ l (g j)) (fun j ↦ r (g j)) (reindexOver 𝕜 s e he x) := by
+  rw [unitsConjL_apply, unitsConjL_apply]
+  exact reindexOver_map (fun k ↦ LinearMap.mulLeftRight 𝕜 ((l k : s k), (↑(r k)⁻¹ : s k))) e he x
+
+end ReindexOver
 
 end PiTensorProduct

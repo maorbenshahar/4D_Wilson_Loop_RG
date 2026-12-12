@@ -7,9 +7,11 @@ Complements to `CoreLean.WilsonLoop.IsPathFromTo` (`Sanity/Gauge.lean`): a conca
 if and only if it is a path followed by a path (`CoreLean.WilsonLoop.isPathFromTo_append`), a
 flatten of lists is a path if and only if the lists are paths between consecutive sites
 (`CoreLean.WilsonLoop.isPathFromTo_flatten`), and the end of a path is determined by its beginning
-(`CoreLean.WilsonLoop.IsPathFromTo.right_unique`).  On a closed path each bond ends where the next
+(`CoreLean.WilsonLoop.IsPathFromTo.right_unique`), and the beginning of a nonempty path by its bonds
+(`CoreLean.WilsonLoop.IsPathFromTo.left_unique`).  On a closed path each bond ends where the next
 one begins, cyclically (`CoreLean.WilsonLoop.IsPathFromTo.plus_getElem`), and the path read from
-any of its bonds is closed (`CoreLean.WilsonLoop.IsPathFromTo.rotate`).  The loops of [WL] are
+any of its bonds is closed (`CoreLean.WilsonLoop.IsPathFromTo.rotate`,
+`CoreLean.WilsonLoop.IsPathFromTo.exists_rotate`).  The loops of [WL] are
 cut into arcs and intervals (`sec:dressed-loops`(a), (c)); these lemmas give the sites between the
 pieces.
 
@@ -47,6 +49,13 @@ theorem IsPathFromTo.right_unique {x y y' : Site n} {γ : List (Bond n)} (h : Is
   induction γ generalizing x with
   | nil => exact (isPathFromTo_nil.1 h).symm.trans (isPathFromTo_nil.1 h')
   | cons b γ ih => exact ih (isPathFromTo_cons.1 h).2 (isPathFromTo_cons.1 h').2
+
+/-- The beginning of a nonempty path is determined by its bonds: it is the initial site of the
+first bond. -/
+theorem IsPathFromTo.left_unique {x x' y y' : Site n} {γ : List (Bond n)}
+    (h : IsPathFromTo x γ y) (h' : IsPathFromTo x' γ y') (hγ : γ ≠ []) : x = x' := by
+  obtain ⟨b, γ, rfl⟩ := List.exists_cons_of_ne_nil hγ
+  exact (isPathFromTo_cons.1 h).1.symm.trans (isPathFromTo_cons.1 h').1
 
 /-- **A concatenation is a path** from `x` to `z` if and only if it is a path from `x` to some
 `y` followed by a path from `y` to `z`. -/
@@ -100,6 +109,15 @@ theorem IsPathFromTo.rotate {x : Site n} {γ : List (Bond n)} (h : IsPathFromTo 
     exact (isPathFromTo_cons.1 h₂).1
   rw [hy, List.rotate_eq_drop_append_take hk.le]
   exact h₂.append h₁
+
+/-- **A closed path read from any position is closed**: for every `k`, the rotation of a closed
+path by `k` is a path from some site to itself. -/
+theorem IsPathFromTo.exists_rotate {x : Site n} {γ : List (Bond n)} (h : IsPathFromTo x γ x)
+    (k : ℕ) : ∃ y, IsPathFromTo y (γ.rotate k) y := by
+  rcases eq_or_ne γ [] with rfl | hγ
+  · exact ⟨x, by simp⟩
+  · rw [← List.rotate_mod]
+    exact ⟨_, h.rotate (Nat.mod_lt _ (List.length_pos_iff.2 hγ))⟩
 
 /-- **Gauge covariance of products along a path**: for units `g` at the sites and factors `u` at
 the bonds of a path `γ` from `x` to `y`, `∏_{b ∈ γ} g(b₋) u(b) g(b₊)⁻¹ = g(x) (∏_{b ∈ γ} u(b))
