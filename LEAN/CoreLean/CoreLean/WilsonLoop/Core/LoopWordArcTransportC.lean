@@ -85,37 +85,38 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 loop and moves `B¹, …, Bᵐ`, the matrices `π_c((e^{iB¹}⋯e^{iBᵐ}V)(J))` of the representation of the
 loop along its arcs `J = (S c).arc j` outside the intervals: the transports of the splitting
 (`ArcSplitting.arcTransport`) at the transports along the bonds
-(`CoreLean.WilsonLoop.Irrep.bondTransportC`), that is, the transports along the arcs
-(`Ensemble.arcTransportC_apply`, `CoreLean.WilsonLoop.Irrep.transportC`). -/
+(`CoreLean.WilsonLoop.UnitaryRep.bondTransportC` of `π_c.toUnitaryRep`), that is, the transports
+along the arcs (`Ensemble.arcTransportC_apply`, `CoreLean.WilsonLoop.UnitaryRep.transportC`). -/
 def arcTransportC (V : GField G (r * n)) (Bs : List (Fin 4 → Site (r * n) → Mat))
     (c : Fin E.loops.length) (j : Fin (k c + 1)) :
     Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ :=
-  (S c).arcTransport (E.loops[c].2.bondTransportC hG V Bs) j
+  (S c).arcTransport (E.loops[c].2.toUnitaryRep.bondTransportC hG V Bs) j
 
 /-- The transports along the arcs at a complexified configuration are the transports
-`Irrep.transportC` along the arcs. -/
+`UnitaryRep.transportC` along the arcs. -/
 theorem arcTransportC_apply (V : GField G (r * n)) (Bs : List (Fin 4 → Site (r * n) → Mat))
     (c : Fin E.loops.length) (j : Fin (k c + 1)) :
-    E.arcTransportC hG S V Bs c j = E.loops[c].2.transportC hG V Bs ((S c).arc j) :=
+    E.arcTransportC hG S V Bs c j =
+      E.loops[c].2.toUnitaryRep.transportC hG V Bs ((S c).arc j) :=
   rfl
 
 /-- **Without moves the transports along the arcs are those of the gauge field**,
-`CoreLean.WilsonLoop.Ensemble.arcTransport` (`Irrep.transportC_nil_left`). -/
+`CoreLean.WilsonLoop.Ensemble.arcTransport` (`UnitaryRep.transportC_nil_left`). -/
 @[simp]
 theorem arcTransportC_nil [NeZero (r * n)] (V : GField G (r * n)) :
     E.arcTransportC hG S V [] = E.arcTransport S V := by
   funext c j
-  exact E.loops[c].2.transportC_nil_left hG V _
+  exact E.loops[c].2.toUnitaryRep.transportC_nil_left hG V _
 
 variable [NeZero (r * n)] {ι : Type*} [Fintype ι]
 
 /-- **The transports along the arcs are holomorphic in holomorphic families of moves**
-(`Irrep.differentiableOn_transportC_comp`). -/
+(`UnitaryRep.differentiableOn_transportC_comp`). -/
 theorem differentiableOn_arcTransportC_comp {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℂ Z]
     (V : GField G (r * n)) {Bs : List (Z → Fin 4 → Site (r * n) → Mat)} {t : Set Z}
     (hBs : ∀ B ∈ Bs, DifferentiableOn ℂ B t) (c : Fin E.loops.length) (j : Fin (k c + 1)) :
     DifferentiableOn ℂ (fun z ↦ E.arcTransportC hG S V (Bs.map (· z)) c j) t :=
-  E.loops[c].2.differentiableOn_transportC_comp hG V _ hBs
+  E.loops[c].2.toUnitaryRep.differentiableOn_transportC_comp hG V _ hBs
 
 /-- **The transports along the arcs at `e^{iη𝐇(s, B')}e^{iηa'}V` are analytic** in the parameters
 `s`, the field `B'` and the complex part `a'`, on the polydisc of the field `𝐇` ([WL] the proof of
@@ -196,7 +197,8 @@ theorem differentiableOn_integral_familyLoopsWord_arcTransportC
       ha'_diff.const_smul η⟩
   -- the moves are bounded uniformly near each point, the insertions by `C`
   refine (differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves hG
-    (fun c ↦ E.loops[c].2) (fun _ ↦ ntrL) hU (fun c j ↦ (S c).arc j) hV hmeas hmem hdiff hY_meas
+    (fun c ↦ E.loops[c].2.toUnitaryRep) (fun _ ↦ ntrL) hU (fun c j ↦ (S c).arc j) hV hmeas hmem
+    hdiff hY_meas
     hY_diff :) fun z hz ↦ ?_
   obtain ⟨t, ht, C, hC, hYC⟩ := hY_bound z hz
   have ha' : ∀ᶠ w in 𝓝 z, ‖a' w‖ < ‖a' z‖ + 1 :=

@@ -12,17 +12,19 @@ the words of the loops at the transports `π_c(𝐔(γ))` of the complexified co
 parameters.  This file reads the holomorphy of the words and of their integrals
 (`Core/LoopWordDeriv.lean`) at these transports.
 
-The transports are those of `Lattice/ComplexTransport.lean`: for a gauge field `V` with values in
-`G` and an ordered list of moves `B¹, …, Bᵐ` (`1`-forms with values in `𝔤^c`), the transport of
-`π` at `e^{iB¹}⋯e^{iBᵐ}V` along a path, `CoreLean.WilsonLoop.Irrep.transportC`.  Here the gauge
+The transports are those of `Lattice/ComplexTransport.lean`: for a continuous unitary
+representation `π`, irreducible or not, a gauge field `V` with values in `G` and an ordered list of
+moves `B¹, …, Bᵐ` (`1`-forms with values in `𝔤^c`), the transport of `π` at `e^{iB¹}⋯e^{iBᵐ}V`
+along a path, `CoreLean.WilsonLoop.UnitaryRep.transportC`; the loops of an ensemble carry
+irreducible representations `π_c`, read as `π_c.toUnitaryRep`.  Here the gauge
 field and the moves depend on a point `x` of a measure space (in [WL] the fields integrated over),
 and the moves on a complex parameter `z` (in [WL] `(s, t)` and the outer fields): [WL]'s
 configuration is the list `[ηH(s,t), ηa']` over `U`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Irrep.aestronglyMeasurable_transportC`: the transport at a measurable gauge
-  field and measurable moves is measurable.
+* `CoreLean.WilsonLoop.UnitaryRep.aestronglyMeasurable_transportC`: the transport at a measurable
+  gauge field and measurable moves is measurable.
 * `CoreLean.WilsonLoop.differentiableOn_familyLoopsWord_transportC`: the word at the transports of
   moves holomorphic in `z` is holomorphic in `z`.
 * `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_dominated`,
@@ -41,7 +43,8 @@ configuration is the list `[ηH(s,t), ηa']` over `U`.
 ## Implementation notes
 
 The bound on the transports which the integral lemmas need comes from the bound
-`‖π_c(𝐔(γ))‖ ≤ e^{2c_π (Σ_j ‖Bʲ‖)|γ|}` (`CoreLean.WilsonLoop.Irrep.norm_transportC_le_sum_norm`).
+`‖π_c(𝐔(γ))‖ ≤ e^{2c_π (Σ_j ‖Bʲ‖)|γ|}`
+(`CoreLean.WilsonLoop.UnitaryRep.norm_transportC_le_sum_norm`).
 
 The measure is fixed.  The source's integrals over the fluctuation fields have Gaussian or
 Lebesgue densities depending on the parameter (through the potentials and the mean), and
@@ -69,14 +72,15 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-! ### Measurability of the transports -/
 
-namespace Irrep
+namespace UnitaryRep
 
-variable (π : Irrep G) (hG : G.LieInput) {X : Type*} [MeasurableSpace X] {μ : Measure X}
+variable {d : ℕ} (π : UnitaryRep G d) (hG : G.LieInput) {X : Type*} [MeasurableSpace X]
+  {μ : Measure X}
 
 /-- **The transport at a measurable gauge field and measurable moves is measurable**: for
 `x ↦ V x` and moves `x ↦ Bʲ x` almost everywhere strongly measurable, so is
 `x ↦ π_c((e^{iB¹(x)}⋯e^{iBᵐ(x)}V(x))(γ))`, the transport being continuous in the field and the
-moves jointly (`CoreLean.WilsonLoop.Irrep.continuous_transportC`). -/
+moves jointly (`CoreLean.WilsonLoop.UnitaryRep.continuous_transportC`). -/
 theorem aestronglyMeasurable_transportC {V : X → GField G m} (hV : AEStronglyMeasurable V μ)
     {Bs : List (X → Fin 4 → Site m → Mat)} (hBs : ∀ B ∈ Bs, AEStronglyMeasurable B μ)
     (γ : List (Bond m)) :
@@ -87,11 +91,12 @@ theorem aestronglyMeasurable_transportC {V : X → GField G m} (hV : AEStronglyM
   simp_rw [← List.ofFn_getElem_eq_map]
   exact this
 
-end Irrep
+end UnitaryRep
 
 /-! ### The words at the complexified transports -/
 
-variable [NeZero m] (hG : G.LieInput) {κ : Type*} [Fintype κ] [DecidableEq κ] (π : κ → Irrep G)
+variable [NeZero m] (hG : G.LieInput) {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ}
+  (π : ∀ c, UnitaryRep G (d c))
   {k : κ → ℕ} {α : Type*} {b : α → Finset (Σ c, Fin (k c))} {𝔐 : Finset α}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
@@ -100,10 +105,10 @@ variable [NeZero m] (hG : G.LieInput) {κ : Type*} [Fintype κ] [DecidableEq κ]
 `z ↦ Bʲ(z)` holomorphic on `s` and insertions `z ↦ Y(z)` holomorphic on `s`, the word
 `w_{π_c(𝐔_z(γ_{c,j}))}(Y(z))` at `𝐔_z = e^{iB¹(z)}⋯e^{iBᵐ(z)}V` is holomorphic on `s`. -/
 theorem differentiableOn_familyLoopsWord_transportC
-    (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (V : GField G m)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ) (V : GField G m)
     (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {Bs : List (F → Fin 4 → Site m → Mat)} {s : Set F}
     (hBs : ∀ B ∈ Bs, DifferentiableOn ℂ B s)
-    {Y : F → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (π p.1.1).dim) (Fin (π p.1.1).dim) ℂ}
+    {Y : F → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (d p.1.1)) (Fin (d p.1.1)) ℂ}
     (hY : DifferentiableOn ℂ Y s) :
     DifferentiableOn ℂ (fun z ↦ familyLoopsWord τ
       (fun c j ↦ (π c).transportC hG V (Bs.map (· z)) (γ c j)) b 𝔐 (Y z)) s :=
@@ -121,9 +126,10 @@ holomorphic in `z` on the open set `U` and with values in `𝔤^c`, and `Y(z, x)
 measurable in `x` and holomorphic in `z` on `U`.  Suppose that near each point of `U`,
 `‖Bʲ(z, x)‖ ≤ g(x)` and `‖Y_a(z, x)‖ ≤ C_a(x)` with `e^{L g(x)} Π_a C_a(x)` integrable, where
 `L = 2|Bs| Σ_c c_{π_c} Σ_j |γ_{c,j}|` is the exponent of the bound
-`‖π_c(𝐔(γ))‖ ≤ e^{2c_π (Σ_j ‖Bʲ‖)|γ|}` (`CoreLean.WilsonLoop.Irrep.norm_transportC_le_sum_norm`)
-summed over the transports of the word.  Then `z ↦ ∫ w(z, x) dμ(x)` is holomorphic on `U`, `w(z, x)`
-the word at the transports `π_c((e^{iB¹(z,x)}⋯e^{iBᵐ(z,x)}V(x))(γ_{c,j}))`.
+`‖π_c(𝐔(γ))‖ ≤ e^{2c_π (Σ_j ‖Bʲ‖)|γ|}`
+(`CoreLean.WilsonLoop.UnitaryRep.norm_transportC_le_sum_norm`) summed over the transports of the
+word.  Then `z ↦ ∫ w(z, x) dμ(x)` is holomorphic on `U`, `w(z, x)` the word at the transports
+`π_c((e^{iB¹(z,x)}⋯e^{iBᵐ(z,x)}V(x))(γ_{c,j}))`.
 
 The source's integrals fit these hypotheses directly, with the Gaussian or Lebesgue densities
 depending on the parameter (through the potentials and the mean) and the cut-offs folded into the
@@ -132,13 +138,13 @@ Gaussian density makes `e^{L g} Π_a C_a` integrable.  With the cut-offs restric
 bounded set, constant bounds over a finite measure suffice
 (`CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC`). -/
 theorem differentiableOn_integral_familyLoopsWord_transportC_of_dominated
-    (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
     (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {V : X → GField G m}
     (hV : AEStronglyMeasurable V μ) {Bs : List (F → X → Fin 4 → Site m → Mat)}
     (hBs_meas : ∀ z ∈ U, ∀ B ∈ Bs, AEStronglyMeasurable (B z) μ)
     (hBs_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ B ∈ Bs, ∀ ν y, B z x ν y ∈ G.lieC)
     (hBs_diff : ∀ᵐ x ∂μ, ∀ B ∈ Bs, DifferentiableOn ℂ (B · x) U)
-    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (π p.1.1).dim) (Fin (π p.1.1).dim) ℂ}
+    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (d p.1.1)) (Fin (d p.1.1)) ℂ}
     (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
     (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U)
     (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (g : X → ℝ) (C : X → 𝔐 → ℝ),
@@ -185,13 +191,13 @@ theorem differentiableOn_integral_familyLoopsWord_transportC_of_dominated
 dominating function**, under the hypotheses of
 `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_dominated`. -/
 theorem analyticOnNhd_integral_familyLoopsWord_transportC_of_dominated
-    (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
     (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {V : X → GField G m}
     (hV : AEStronglyMeasurable V μ) {Bs : List (F → X → Fin 4 → Site m → Mat)}
     (hBs_meas : ∀ z ∈ U, ∀ B ∈ Bs, AEStronglyMeasurable (B z) μ)
     (hBs_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ B ∈ Bs, ∀ ν y, B z x ν y ∈ G.lieC)
     (hBs_diff : ∀ᵐ x ∂μ, ∀ B ∈ Bs, DifferentiableOn ℂ (B · x) U)
-    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (π p.1.1).dim) (Fin (π p.1.1).dim) ℂ}
+    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (d p.1.1)) (Fin (d p.1.1)) ℂ}
     (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
     (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U)
     (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (g : X → ℝ) (C : X → 𝔐 → ℝ),
@@ -210,13 +216,13 @@ moves bounded by a constant `M` near each point of `U`, uniformly in `x`, only t
 of the insertions need `Π_a C_a` integrable.  This is the case of moves which a cut-off,
 or the domain of holomorphy of a field, keeps bounded. -/
 theorem differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves
-    (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
     (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {V : X → GField G m}
     (hV : AEStronglyMeasurable V μ) {Bs : List (F → X → Fin 4 → Site m → Mat)}
     (hBs_meas : ∀ z ∈ U, ∀ B ∈ Bs, AEStronglyMeasurable (B z) μ)
     (hBs_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ B ∈ Bs, ∀ ν y, B z x ν y ∈ G.lieC)
     (hBs_diff : ∀ᵐ x ∂μ, ∀ B ∈ Bs, DifferentiableOn ℂ (B · x) U)
-    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (π p.1.1).dim) (Fin (π p.1.1).dim) ℂ}
+    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (d p.1.1)) (Fin (d p.1.1)) ℂ}
     (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
     (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U)
     (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (M : ℝ) (C : X → 𝔐 → ℝ),
@@ -233,13 +239,13 @@ theorem differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves
 hypotheses of
 `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves`. -/
 theorem analyticOnNhd_integral_familyLoopsWord_transportC_of_bounded_moves
-    (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
     (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {V : X → GField G m}
     (hV : AEStronglyMeasurable V μ) {Bs : List (F → X → Fin 4 → Site m → Mat)}
     (hBs_meas : ∀ z ∈ U, ∀ B ∈ Bs, AEStronglyMeasurable (B z) μ)
     (hBs_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ B ∈ Bs, ∀ ν y, B z x ν y ∈ G.lieC)
     (hBs_diff : ∀ᵐ x ∂μ, ∀ B ∈ Bs, DifferentiableOn ℂ (B · x) U)
-    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (π p.1.1).dim) (Fin (π p.1.1).dim) ℂ}
+    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (d p.1.1)) (Fin (d p.1.1)) ℂ}
     (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
     (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U)
     (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (M : ℝ) (C : X → 𝔐 → ℝ),
@@ -261,14 +267,14 @@ the same properties, `z ↦ ∫ w(z, x) dμ(x)` is holomorphic on `U`, `w(z, x)`
 transports `π_c((e^{iB¹(z,x)}⋯e^{iBᵐ(z,x)}V(x))(γ_{c,j}))`.  The case of constant bounds of
 `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves`. -/
 theorem differentiableOn_integral_familyLoopsWord_transportC
-    (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
     (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {V : X → GField G m}
     (hV : AEStronglyMeasurable V μ) {Bs : List (F → X → Fin 4 → Site m → Mat)}
     (hBs_meas : ∀ z ∈ U, ∀ B ∈ Bs, AEStronglyMeasurable (B z) μ)
     (hBs_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ B ∈ Bs, ∀ ν y, B z x ν y ∈ G.lieC)
     (hBs_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ M : ℝ, ∀ᵐ x ∂μ, ∀ w ∈ s, ∀ B ∈ Bs, ‖B w x‖ ≤ M)
     (hBs_diff : ∀ᵐ x ∂μ, ∀ B ∈ Bs, DifferentiableOn ℂ (B · x) U)
-    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (π p.1.1).dim) (Fin (π p.1.1).dim) ℂ}
+    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (d p.1.1)) (Fin (d p.1.1)) ℂ}
     (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
     (hY_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ C : 𝔐 → ℝ, ∀ᵐ x ∂μ, ∀ w ∈ s, ∀ a, ‖Y w x a‖ ≤ C a)
     (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U) :
@@ -284,14 +290,14 @@ theorem differentiableOn_integral_familyLoopsWord_transportC
 /-- **The integral of the word at the transports of holomorphic moves is analytic**, under the
 hypotheses of `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC`. -/
 theorem analyticOnNhd_integral_familyLoopsWord_transportC
-    (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
     (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {V : X → GField G m}
     (hV : AEStronglyMeasurable V μ) {Bs : List (F → X → Fin 4 → Site m → Mat)}
     (hBs_meas : ∀ z ∈ U, ∀ B ∈ Bs, AEStronglyMeasurable (B z) μ)
     (hBs_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ B ∈ Bs, ∀ ν y, B z x ν y ∈ G.lieC)
     (hBs_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ M : ℝ, ∀ᵐ x ∂μ, ∀ w ∈ s, ∀ B ∈ Bs, ‖B w x‖ ≤ M)
     (hBs_diff : ∀ᵐ x ∂μ, ∀ B ∈ Bs, DifferentiableOn ℂ (B · x) U)
-    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (π p.1.1).dim) (Fin (π p.1.1).dim) ℂ}
+    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (d p.1.1)) (Fin (d p.1.1)) ℂ}
     (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
     (hY_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ C : 𝔐 → ℝ, ∀ᵐ x ∂μ, ∀ w ∈ s, ∀ a, ‖Y w x a‖ ≤ C a)
     (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U) :

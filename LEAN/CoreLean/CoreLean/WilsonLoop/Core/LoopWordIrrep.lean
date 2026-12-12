@@ -42,7 +42,8 @@ intervals, the word of the empty family is the observable ([WL] `sec:dressed-loo
   insertions.
 * `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_arc_le`: the same for the transports along
   the arcs of the loops outside the intervals.
-* `CoreLean.WilsonLoop.Irrep.coe_toHom_hol`: `π(U(γ)) = π(U(b₁)) ⋯ π(U(b_k))`.
+* `CoreLean.WilsonLoop.UnitaryRep.coe_apply_hol`, `Irrep.coe_toHom_hol`:
+  `π(U(γ)) = π(U(b₁)) ⋯ π(U(b_k))`.
 * `CoreLean.WilsonLoop.ArcSplitting.arcTransport_val`: the transport of a gauge field along an arc
   is its parallel transport `U(J)`; `CoreLean.WilsonLoop.ArcSplitting.hol_rotate`: the transport
   along the loop read from `start` is `U(γ) = U(J_0) U(I_1) U(J_1) ⋯ U(I_k) U(J_k)`.
@@ -100,13 +101,21 @@ theorem norm_familyLoopsWord_irrep_le (π : κ → Irrep G) (g : ∀ c, Fin (k c
     (fun c _ ↦ ((π c).norm_toHom _).le) Y
 
 /-- **The transport along a path in a representation** is the ordered product of the transports
-along its bonds: `π(U(γ)) = π(U(b₁)) ⋯ π(U(b_k))`. -/
-theorem Irrep.coe_toHom_hol {m : ℕ} (π : Irrep G) (V : GField G m) (γ : List (Bond m)) :
-    (π.toHom (V.hol γ) : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
-      (γ.map fun b ↦ (π.toHom (V.val b) : Matrix (Fin π.dim) (Fin π.dim) ℂ)).prod := by
+along its bonds: `π(U(γ)) = π(U(b₁)) ⋯ π(U(b_k))`, for any continuous unitary representation. -/
+theorem UnitaryRep.coe_apply_hol {m d : ℕ} (π : UnitaryRep G d) (V : GField G m)
+    (γ : List (Bond m)) :
+    (π (V.hol γ) : Matrix (Fin d) (Fin d) ℂ) =
+      (γ.map fun b ↦ (π (V.val b) : Matrix (Fin d) (Fin d) ℂ)).prod := by
   rw [GField.hol_eq_prod, map_list_prod, SubmonoidClass.coe_list_prod, List.map_map,
     List.map_map]
   rfl
+
+/-- **The transport along a path in a representation** is the ordered product of the transports
+along its bonds: `π(U(γ)) = π(U(b₁)) ⋯ π(U(b_k))` (`UnitaryRep.coe_apply_hol`). -/
+theorem Irrep.coe_toHom_hol {m : ℕ} (π : Irrep G) (V : GField G m) (γ : List (Bond m)) :
+    (π.toHom (V.hol γ) : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
+      (γ.map fun b ↦ (π.toHom (V.val b) : Matrix (Fin π.dim) (Fin π.dim) ℂ)).prod :=
+  π.toUnitaryRep.coe_apply_hol V γ
 
 /-- **The transport of a gauge field along an arc is its parallel transport** `U(J)`. -/
 @[simp]

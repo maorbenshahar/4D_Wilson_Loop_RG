@@ -10,10 +10,10 @@ import CoreLean.WilsonLoop.Core.LocalisationField
 domain of the factors", from the property (c)).  For the transports along the bonds of the loops
 both follow from the same properties of the field `𝐇`, link by link: the transport along a bond
 at `e^{iB¹}⋯e^{iBᵐ}U` reads the moves at the positive bond which carries it only
-(`Irrep.bondTransportC_congr`), so that the transport at moves which, at that positive bond,
+(`UnitaryRep.bondTransportC_congr`), so that the transport at moves which, at that positive bond,
 depend only on the components touching a set `D` of cubes, depends only on those components
-(`Irrep.dependsOnTouching_bondTransportC`), and it is analytic where the moves are
-(`Irrep.analyticAt_bondTransportC_comp`).
+(`UnitaryRep.dependsOnTouching_bondTransportC`), and it is analytic where the moves are
+(`UnitaryRep.analyticAt_bondTransportC_comp`).
 
 At the step from order zero ([WL] `sec:localisation-expansion`, "The step from order zero") the
 field is `𝐇(s, B')(b) = s(Δ_b)B'(b)`, `Δ_b` the cube of `π_0` which contains the initial site of
@@ -37,10 +37,9 @@ at the configuration of integration `e^{iB'}U_1` is `Σ_𝔜 w(∅, 𝔜)`
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Irrep.bondTransportC_congr`,
-  `CoreLean.WilsonLoop.Irrep.dependsOnTouching_bondTransportC`,
-  `CoreLean.WilsonLoop.Irrep.analyticAt_bondTransportC_comp`: the transports along a bond are local
-  and analytic at local analytic moves.
+* `CoreLean.WilsonLoop.UnitaryRep.dependsOnTouching_bondTransportC`: the transports along a bond
+  at local moves are local.  (With `UnitaryRep.analyticAt_bondTransportC_comp` of
+  `Lattice/ComplexTransport.lean` they are local and analytic at local analytic moves.)
 * `CoreLean.WilsonLoop.LocalisationField.dependsOnTouching_ofCube`: the field of the step from
   order zero is local.
 * `CoreLean.WilsonLoop.dependsOnTouching_orderZeroTransport`,
@@ -57,8 +56,9 @@ at the configuration of integration `e^{iB'}U_1` is `Σ_𝔜 w(∅, 𝔜)`
 
 ## Implementation notes
 
-* The loops are any paths `γ_c` with representations `π_c` (for an ensemble, the loops read on the
-  fine lattice and their representations).  The parameters are those of the cubes of any grid `g`
+* The loops are any paths `γ_c` with continuous unitary representations `π_c`, irreducible or not
+  (for an ensemble, the loops read on the fine lattice and their irreducible representations,
+  `π_c.toUnitaryRep`).  The parameters are those of the cubes of any grid `g`
   of the fine lattice (in [WL] `π_0`), with the cube `g.cubeOf x` of the initial site `x` of each
   positive bond `(μ, x)`.  The field is the function `s ↦ (μ, x) ↦ s(g.cubeOf x)B'(μ, x)` of
   `LocalisationField.ofCube` (`ofCube_apply`), written out, since it needs no radii: it is entire
@@ -87,37 +87,10 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-! ### The transports along a bond at local moves -/
 
-namespace Irrep
+namespace UnitaryRep
 
-variable (π : Irrep G) (hG : G.LieInput)
-
-/-- **The transport along a bond reads the moves at its positive bond only**: two lists of moves
-with the same values at the positive bond `t.posCoord` which carries `t` give the same transport
-along `t`. -/
-theorem bondTransportC_congr (V : GField G n) {Bs Bs' : List (Fin 4 → Site n → Mat)} (t : Bond n)
-    (h : Bs.map (fun B ↦ B t.posCoord.1 t.posCoord.2) =
-      Bs'.map fun B ↦ B t.posCoord.1 t.posCoord.2) :
-    π.bondTransportC hG V Bs t = π.bondTransportC hG V Bs' t := by
-  obtain ⟨x, μ, _ | _⟩ := t
-  · have h' := congrArg
-      (fun l ↦ (l.reverse.map fun X ↦ π.toUnitaryRep.complexExp hG (-X)).prod) h
-    simp only [Bond.posCoord_mk_false, List.map_reverse, List.map_map, Function.comp_def] at h'
-    simp only [bondTransportC, Bool.false_eq_true, ↓reduceIte, linkTransportCInv, List.map_reverse]
-    rw [h']
-  · have h' := congrArg (fun l ↦ (l.map (π.toUnitaryRep.complexExp hG)).prod) h
-    simp only [Bond.posCoord_mk_true, List.map_map] at h'
-    simp only [bondTransportC, ↓reduceIte, linkTransportC]
-    rw [show (fun B : Fin 4 → Site n → Mat ↦ π.toUnitaryRep.complexExp hG (B μ x)) =
-      π.toUnitaryRep.complexExp hG ∘ fun B ↦ B μ x from rfl, h']
-
-/-- **A zero move does not change the transport along a bond**: `π_c(e^{i0}) = 1`. -/
-@[simp]
-theorem bondTransportC_zero_cons (V : GField G n) (Bs : List (Fin 4 → Site n → Mat))
-    (t : Bond n) : π.bondTransportC hG V (0 :: Bs) t = π.bondTransportC hG V Bs t := by
-  obtain ⟨x, μ, _ | _⟩ := t <;>
-    simp [bondTransportC, linkTransportC, linkTransportCInv, List.reverse_cons]
-
-variable {ι : Type*} [DecidableEq ι] (Γ : SimpleGraph ι)
+variable {d : ℕ} (π : UnitaryRep G d) (hG : G.LieInput) {ι : Type*} [DecidableEq ι]
+  (Γ : SimpleGraph ι)
 
 /-- **The transport along a bond at local moves is local** ([WL] `sec:localisation-expansion`,
 the remark after `eq:parameter-expansion`: a transport "has its value at `U_{k+1}` unless the
@@ -132,16 +105,7 @@ theorem dependsOnTouching_bondTransportC (V : GField G n)
     simp only [List.map_map]
     exact List.map_congr_left fun B hB ↦ hBs B hB S p hp
 
-/-- **The transport along a bond is analytic at analytic moves**: for a list of families
-`z ↦ Bʲ(z)` of moves, each analytic at `z`, the transport along `t` at `e^{iB¹(z)}⋯e^{iBᵐ(z)}V` is
-analytic at `z` (`Irrep.analyticAt_transportC_comp` along the path `[t]`). -/
-theorem analyticAt_bondTransportC_comp [NeZero n] {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] (V : GField G n) (t : Bond n) {Bs : List (E → Fin 4 → Site n → Mat)}
-    {z : E} (hBs : ∀ B ∈ Bs, AnalyticAt ℂ B z) :
-    AnalyticAt ℂ (fun z ↦ π.bondTransportC hG V (Bs.map (· z)) t) z := by
-  simpa [transportC_cons] using π.analyticAt_transportC_comp hG V [t] hBs
-
-end Irrep
+end UnitaryRep
 
 /-! ### The field of the step from order zero -/
 
@@ -176,14 +140,15 @@ section OrderZero
 open CyclicArc
 
 variable {m : ℕ} [NeZero m] (hG : G.LieInput) (g : CubeGrid m) (U : GField G m)
-  (B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ) {κ : Type*} (π : κ → Irrep G)
+  (B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ) {κ : Type*} {d : κ → ℕ}
+  (π : ∀ c, UnitaryRep G (d c))
 
 /-- **The transports of the step from order zero** ([WL] `sec:localisation-expansion`, "The step
 from order zero"): on the loop `c`, with the representation `π_c`, the transport
 `π_c(e^{i𝐇(s, B')}U(b))` along the fine bond `b`, at the field `𝐇(s, B')(μ, x) = s(Δ_x)B'(μ, x)`
 of `LocalisationField.ofCube` with `Δ_x` the cube of the grid `g` which contains `x`. -/
 noncomputable def orderZeroTransport (s : g.Idx → ℂ) (c : κ) (b : Bond m) :
-    Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ :=
+    Matrix (Fin (d c)) (Fin (d c)) ℂ :=
   (π c).bondTransportC hG U [fun μ x ↦ s (g.cubeOf x) • B' μ x] b
 
 /-- **The transports of the step from order zero are local**: along each bond they read the
@@ -215,21 +180,24 @@ theorem analyticAt_orderZeroTransport (c : κ) (b : Bond m) (s : g.Idx → ℂ) 
 /-- At the parameters `1` the field of the step from order zero is `B'`, and the transports of the
 step are those of the configuration of integration `e^{iB'}U` ([WL] property (a)). -/
 theorem orderZeroTransport_one (hB' : ∀ μ x, B' μ x ∈ G.lie) (c : κ) (b : Bond m) :
-    orderZeroTransport hG g U B' π 1 c b = (π c).toHom ((U.move B' hB').val b) := by
+    orderZeroTransport hG g U B' π 1 c b =
+      (π c ((U.move B' hB').val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ) := by
   have := (π c).transportC_singleton hG U hB' [b]
-  simp only [Irrep.transportC_cons, Irrep.transportC_nil, mul_one, GField.hol_eq_prod] at this
+  simp only [UnitaryRep.transportC_cons, UnitaryRep.transportC_nil, mul_one,
+    GField.hol_eq_prod] at this
   simpa [orderZeroTransport] using this
 
 /-- At the parameters `0` the field of the step from order zero vanishes, and the transports of
 the step are those of `U` ([WL] property (a)). -/
 theorem orderZeroTransport_zero (c : κ) (b : Bond m) :
-    orderZeroTransport hG g U B' π 0 c b = (π c).toHom (U.val b) := by
+    orderZeroTransport hG g U B' π 0 c b = (π c (U.val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ) := by
   have := (π c).transportC_nil_left hG U [b]
-  simp only [Irrep.transportC_cons, Irrep.transportC_nil, mul_one, GField.hol_eq_prod] at this
+  simp only [UnitaryRep.transportC_cons, UnitaryRep.transportC_nil, mul_one,
+    GField.hol_eq_prod] at this
   have h0 : (fun μ x ↦ (0 : g.Idx → ℂ) (g.cubeOf x) • B' μ x) = 0 := by
     funext μ x
     simp
-  rw [orderZeroTransport, h0, Irrep.bondTransportC_zero_cons]
+  rw [orderZeroTransport, h0, UnitaryRep.bondTransportC_zero_cons]
   simpa using this
 
 variable [Fintype κ] [DecidableEq κ] {γ : κ → List (Bond m)} {Q : Type*} [DecidableEq Q]
@@ -252,17 +220,17 @@ insertions `Y` and dependence sets `dep` (there are none). -/
 theorem prod_ntrL_move_hol_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
     (hB' : ∀ μ x, B' μ x ∈ G.lie) (h : IsArcFamily ints (∅ : Finset Q)) (dep : Q → Finset (Site m))
     (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
-      Matrix (Fin (π I.1.1).dim) (Fin (π I.1.1).dim) ℂ) :
-    ∏ c, ntrL ((π c).toHom ((U.move B' hB').hol (γ c)) : Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ) =
+      Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
+    ∏ c, ntrL (π c ((U.move B' hB').hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) =
       ∑ 𝔜 ∈ g.activeFamilies ints ∅ dep,
-        h.expansionTerm g dep (𝒜 := fun c ↦ Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ)
+        h.expansionTerm g dep (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
           (fun _ ↦ ntrL) (orderZeroTransport hG g U B' π) Y 𝔜 := by
   rw [← h.word_one_eq_sum g dep (fun _ ↦ ntrL)
       (fun c _ ↦ dependsOnTouching_orderZeroTransport hG g U B' π c _)
       (fun W ↦ (notMem_empty _ W.2).elim) one_lt_two
       (fun c _ s _ ↦ analyticAt_orderZeroTransport hG g U B' π c _ s)
       (fun W ↦ (notMem_empty _ W.2).elim), h.word_empty]
-  simp only [Irrep.coe_toHom_hol]
+  simp only [UnitaryRep.coe_apply_hol]
   refine prod_congr rfl fun c _ ↦ congrArg (fun l ↦ ntrL (List.prod l)) ?_
   exact List.map_congr_left fun b _ ↦ (orderZeroTransport_one hG g U B' π hB' c b).symm
 
@@ -276,14 +244,14 @@ theorem IsArcFamily.paramExp_expansionTerm_orderZeroTransport_empty
     (h : IsArcFamily ints (∅ : Finset Q)) (Γ : SimpleGraph g.Idx)
     (D : familyFactors ints ∅ → Finset g.Idx)
     (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
-      Matrix (Fin (π I.1.1).dim) (Fin (π I.1.1).dim) ℂ) :
+      Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
     ParamExp.expansionTerm Γ (ofPiTensorProduct (familyLoopsWord
-        (𝒜 := fun c ↦ Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ) (fun _ ↦ ntrL) 1
+        (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ) (fun _ ↦ ntrL) 1
         (familyFactorPlaces ints ∅) (familyFactors ints ∅))) D
       (fun a s ↦ h.factorTensor (orderZeroTransport hG g U B' π s) (Y s) a) ∅ =
-      ∏ c, ntrL ((π c).toHom (U.hol (γ c)) : Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ) := by
+      ∏ c, ntrL (π c (U.hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) := by
   rw [h.paramExp_expansionTerm_empty_eq_prod g Γ D]
-  simp only [Irrep.coe_toHom_hol]
+  simp only [UnitaryRep.coe_apply_hol]
   refine prod_congr rfl fun c _ ↦ congrArg (fun l ↦ ntrL (List.prod l)) ?_
   exact List.map_congr_left fun b _ ↦ orderZeroTransport_zero hG g U B' π c b
 
@@ -293,10 +261,10 @@ theorem IsArcFamily.paramExp_expansionTerm_orderZeroTransport_empty
 theorem IsArcFamily.expansionTerm_orderZeroTransport_empty (h : IsArcFamily ints (∅ : Finset Q))
     (dep : Q → Finset (Site m))
     (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
-      Matrix (Fin (π I.1.1).dim) (Fin (π I.1.1).dim) ℂ) :
-    h.expansionTerm g dep (𝒜 := fun c ↦ Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ)
+      Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
+    h.expansionTerm g dep (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
         (fun _ ↦ ntrL) (orderZeroTransport hG g U B' π) Y ∅ =
-      ∏ c, ntrL ((π c).toHom (U.hol (γ c)) : Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ) :=
+      ∏ c, ntrL (π c (U.hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) :=
   IsArcFamily.paramExp_expansionTerm_orderZeroTransport_empty hG g U B' π h _ _ Y
 
 end OrderZero
@@ -330,10 +298,11 @@ theorem observable_move_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsCompone
       ∑ 𝔜 ∈ g.activeFamilies E.noIntervals ∅ (fun _ ↦ ∅),
         (isArcFamily_empty (ints := E.noIntervals)).expansionTerm g (fun _ ↦ ∅)
           (𝒜 := fun c ↦ Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ) (fun _ ↦ ntrL)
-          (orderZeroTransport hG g U B' fun c : Fin E.loops.length ↦ E.loops[c].2)
+          (orderZeroTransport hG g U B' fun c : Fin E.loops.length ↦ E.loops[c].2.toUnitaryRep)
           (fun _ W ↦ isEmptyElim W) 𝔜 := by
   rw [← E.prod_ntrL_toHom_hol_eq_observable]
-  exact prod_ntrL_move_hol_eq_sum hG g U B' (fun c : Fin E.loops.length ↦ E.loops[c].2) hB'
+  exact prod_ntrL_move_hol_eq_sum hG g U B' (fun c : Fin E.loops.length ↦ E.loops[c].2.toUnitaryRep)
+    hB'
     isArcFamily_empty _ _
 
 end Ensemble

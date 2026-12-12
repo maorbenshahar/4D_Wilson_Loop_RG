@@ -53,8 +53,8 @@ of the word (`hasFDerivAt_integral_of_dominated_of_differentiableOn`).
 ## Implementation notes
 
 The transports at the complexified configurations `e^{iB¹}⋯e^{iBᵐ}V` of [WL] are
-`CoreLean.WilsonLoop.Irrep.transportC` (`Lattice/ComplexTransport.lean`), and these statements are
-read at them in `Core/LoopWordTransportC.lean`.
+`CoreLean.WilsonLoop.UnitaryRep.transportC` (`Lattice/ComplexTransport.lean`), and these
+statements are read at them in `Core/LoopWordTransportC.lean`.
 -/
 
 open Filter MeasureTheory Set Topology

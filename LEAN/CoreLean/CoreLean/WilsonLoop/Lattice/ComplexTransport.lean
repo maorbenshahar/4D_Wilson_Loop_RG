@@ -12,60 +12,71 @@ from the transports `π(𝐔(γ))` of the loops at the complexified configuratio
 `1`-forms with values in `𝔤^c`.  They are holomorphic in the parameters, and bounded bond by bond,
 `‖π(𝐔(b))‖ ≤ e^{c'_π η(|H(b)| + |a'(b)|)}`, hence by `e^{c'_π‖a'‖_∞|γ|}` for `H = 0`.
 
-This file defines these transports for a gauge field `V` with values in `G` and an ordered list
+This file defines these transports for a continuous unitary representation `π : G → U(d)`
+(`CoreLean.WilsonLoop.UnitaryRep`), a gauge field `V` with values in `G` and an ordered list
 `Bs = [B¹, …, Bᵐ]` of `1`-forms with matrix values, the configuration `e^{iB¹}⋯e^{iBᵐ}V`.  On a
 positive bond `b` the transport is `π_c(e^{iB¹(b)})⋯π_c(e^{iBᵐ(b)}) π(V(b))`, with the
-complexified exponential `π_c(e^{iX}) = e^{iπ_*(X)}` (`UnitaryRep.complexExp`), and on the reversed
-bond it is the inverse `π(V(b))⁻¹ π_c(e^{-iBᵐ(b)})⋯π_c(e^{-iB¹(b)})`; along a path it is the ordered
-product over the bonds.
+complexified exponential `π_c(e^{iX}) = e^{iπ_*(X)}` (`UnitaryRep.complexExp`), and on the
+reversed bond it is the inverse `π(V(b))⁻¹ π_c(e^{-iBᵐ(b)})⋯π_c(e^{-iB¹(b)})`; along a path it is
+the ordered product over the bonds.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Irrep.linkTransportC`, `Irrep.linkTransportCInv`: the transport along a
-  positive bond and along its reverse.
-* `CoreLean.WilsonLoop.Irrep.bondTransportC`, `Irrep.transportC`: the transports along a bond and
-  along a path.
+* `CoreLean.WilsonLoop.UnitaryRep.linkTransportC`, `UnitaryRep.linkTransportCInv`: the transport
+  along a positive bond and along its reverse.
+* `CoreLean.WilsonLoop.UnitaryRep.bondTransportC`, `UnitaryRep.transportC`: the transports along a
+  bond and along a path.
 * `CoreLean.WilsonLoop.GField.move V B hB`: the gauge field `e^{iB}V` for `B` with values in `𝔤`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Irrep.bondTransportC_rev_mul`, `Irrep.transportC_reverse_mul`: the
-  transport along the reversed bond or path is the inverse.
-* `CoreLean.WilsonLoop.Irrep.transportC_nil_left`: without moves, `π(V(γ))`.
-* `CoreLean.WilsonLoop.Irrep.transportC_append_singleton`: a last move by a `1`-form with values in
-  `𝔤` is a move of the gauge field, `e^{iBᵐ}V`; hence `Irrep.transportC_singleton`: for one move
-  with values in `𝔤`, the transport is `π((e^{iB}V)(γ))`, the transport of upstream's moved
-  configuration `CoreLean.AverageHolo.moveC V B` (`GField.toConfig_move`).
-* `CoreLean.WilsonLoop.Irrep.analyticAt_transportC`: the transport is entire in the moves;
-  `Irrep.analyticAt_transportC_comp`, `Irrep.differentiableAt_transportC_comp`,
-  `Irrep.differentiableOn_transportC_comp`: it is analytic, resp. holomorphic, along a list of
-  analytic, resp. holomorphic, families of moves.
-* `CoreLean.WilsonLoop.Irrep.continuous_transportC`: it is continuous in the gauge field and the
-  moves jointly; `Irrep.continuous_transportC_comp`: along continuous families of them.
-* `CoreLean.WilsonLoop.Irrep.norm_bondTransportC_le_of_norm_complexExp_le`,
-  `Irrep.norm_transportC_le_of_norm_complexExp_le`: from any even bound `e^{f(X)}` on
+* `CoreLean.WilsonLoop.UnitaryRep.bondTransportC_rev_mul`, `UnitaryRep.transportC_reverse_mul`:
+  the transport along the reversed bond or path is the inverse.
+* `CoreLean.WilsonLoop.UnitaryRep.bondTransportC_congr`: the transport along a bond reads the moves
+  at the positive bond which carries it only; `UnitaryRep.bondTransportC_zero_cons`: a zero move
+  does not change it.
+* `CoreLean.WilsonLoop.UnitaryRep.transportC_nil_left`: without moves, `π(V(γ))`.
+* `CoreLean.WilsonLoop.UnitaryRep.transportC_append_singleton`: a last move by a `1`-form with
+  values in `𝔤` is a move of the gauge field, `e^{iBᵐ}V`; hence `UnitaryRep.transportC_singleton`:
+  for one move with values in `𝔤`, the transport is `π((e^{iB}V)(γ))`, the transport of upstream's
+  moved configuration `CoreLean.AverageHolo.moveC V B` (`GField.toConfig_move`).
+* `CoreLean.WilsonLoop.UnitaryRep.analyticAt_transportC`: the transport is entire in the moves;
+  `UnitaryRep.analyticAt_transportC_comp`, `UnitaryRep.analyticAt_bondTransportC_comp`,
+  `UnitaryRep.differentiableAt_transportC_comp`, `UnitaryRep.differentiableOn_transportC_comp`: it
+  is analytic, resp. holomorphic, along a list of analytic, resp. holomorphic, families of moves.
+* `CoreLean.WilsonLoop.UnitaryRep.continuous_transportC`: it is continuous in the gauge field and
+  the moves jointly; `UnitaryRep.continuous_transportC_comp`: along continuous families of them.
+* `CoreLean.WilsonLoop.UnitaryRep.norm_bondTransportC_le_of_norm_complexExp_le`,
+  `UnitaryRep.norm_transportC_le_of_norm_complexExp_le`: from any even bound `e^{f(X)}` on
   `π_c(e^{iX})`, the bound `e^{Σ_j f(Bʲ(b))}` bond by bond and its product along a path;
-  `Irrep.norm_bondTransportC_le_add`, `Irrep.norm_transportC_le_add`: with
+  `UnitaryRep.norm_bondTransportC_le_add`, `UnitaryRep.norm_transportC_le_add`: with
   `f(X) = c_π(‖ℜX‖ + ‖ℑX‖)`.
-* `CoreLean.WilsonLoop.Irrep.norm_bondTransportC_le`, `Irrep.norm_transportC_le`: for moves with
-  values in `𝔤^c` on the bonds of `γ`, `‖π_c(𝐔(b))‖ ≤ e^{2c_π Σ_j ‖Bʲ(b)‖}` bond by bond, and
-  `‖π_c(𝐔(γ))‖ ≤ e^{2c_π Σ_{b ∈ γ} Σ_j ‖Bʲ(b)‖}`; `Irrep.norm_transportC_le_of_forall_le`: with
-  `Σ_j ‖Bʲ(b)‖ ≤ a` on the bonds of `γ`, `e^{2c_π a |γ|}`, `|γ|` the number of bonds;
-  `Irrep.norm_transportC_le_sum_norm`: with the suprema `‖Bʲ‖`, `e^{2c_π (Σ_j ‖Bʲ‖)|γ|}`.
+* `CoreLean.WilsonLoop.UnitaryRep.norm_bondTransportC_le`, `UnitaryRep.norm_transportC_le`: for
+  moves with values in `𝔤^c` on the bonds of `γ`, `‖π_c(𝐔(b))‖ ≤ e^{2c_π Σ_j ‖Bʲ(b)‖}` bond by
+  bond, and `‖π_c(𝐔(γ))‖ ≤ e^{2c_π Σ_{b ∈ γ} Σ_j ‖Bʲ(b)‖}`;
+  `UnitaryRep.norm_transportC_le_of_forall_le`: with `Σ_j ‖Bʲ(b)‖ ≤ a` on the bonds of `γ`,
+  `e^{2c_π a |γ|}`, `|γ|` the number of bonds; `UnitaryRep.norm_transportC_le_sum_norm`: with the
+  suprema `‖Bʲ‖`, `e^{2c_π (Σ_j ‖Bʲ‖)|γ|}`.
 * `CoreLean.AverageHolo.norm_Yb`: the exponents of upstream's `moveC U B` have the norms of `B` at
   the positive bonds carrying them.
 
 ## Implementation notes
 
+* The transports are defined for every continuous unitary representation, irreducible or not:
+  nothing here uses irreducibility.  The transports of an irreducible representation `π`
+  (`CoreLean.WilsonLoop.Irrep`, as the loops of an ensemble carry) are those of
+  `π.toUnitaryRep`, and every statement below specialises to it as it stands; there is no second
+  copy of the transports for `Irrep`.
 * The transport is a function of the representative `(V, B¹, …, Bᵐ)` of the configuration, not of
   its matrices `e^{iB¹(b)}⋯e^{iBᵐ(b)}V(b)` alone: see the implementation notes of
   `GaugeGroup/ComplexRepresentation.lean`.  For real moves it is the transport of `π` at the moved
-  gauge field (`Irrep.transportC_append_singleton`).
+  gauge field (`UnitaryRep.transportC_append_singleton`).
 * [WL]'s configuration `e^{iηH(s,t)}e^{iηa'}U` is `Bs = [ηH(s,t), ηa']` over `V = U`, the factor
   `η` absorbed into the moves; its bound `e^{c'_π η(|H(b)| + |a'(b)|)}` per bond is
-  `Irrep.norm_bondTransportC_le` with `2c_π‖X‖ ≤ c'_π|X|`.  Writing the product of the two moves as
-  a single move `e^{iB}` would need the logarithm of the Core (`lem:product`), the multiplicativity
-  of `π_c` on `G^c`, and a worse bound `‖log(e^{iX}e^{iY})‖` in place of `‖X‖ + ‖Y‖`.
+  `UnitaryRep.norm_bondTransportC_le` with `2c_π‖X‖ ≤ c'_π|X|`.  Writing the product of the two
+  moves as a single move `e^{iB}` would need the logarithm of the Core (`lem:product`), the
+  multiplicativity of `π_c` on `G^c`, and a worse bound `‖log(e^{iX}e^{iY})‖` in place of
+  `‖X‖ + ‖Y‖`.
 
 ## References
 
@@ -126,24 +137,25 @@ theorem GField.move_apply_eq_expChartAt (hG : G.LieInput) (V : GField G n)
       (fun p ↦ GaugeGroup.LieSpace.mk (hG := hG) (B p.1 p.2) (hB p.1 p.2)) (μ, x) :=
   rfl
 
-namespace Irrep
+namespace UnitaryRep
 
-variable (π : Irrep G) (hG : G.LieInput)
+variable {d : ℕ} (π : UnitaryRep G d) (hG : G.LieInput)
 
 /-! ### The transports -/
 
 /-- **The transport of `π` along the positive bond `(μ, x)` at `e^{iB¹}⋯e^{iBᵐ}V`**:
 `π_c(e^{iB¹(μ,x)})⋯π_c(e^{iBᵐ(μ,x)}) π(V(μ,x))`. -/
 def linkTransportC (V : GField G n) (Bs : List (Fin 4 → Site n → Mat)) (μ : Fin 4) (x : Site n) :
-    Matrix (Fin π.dim) (Fin π.dim) ℂ :=
-  (Bs.map fun B ↦ π.toUnitaryRep.complexExp hG (B μ x)).prod * π.toHom (V μ x)
+    Matrix (Fin d) (Fin d) ℂ :=
+  (Bs.map fun B ↦ π.complexExp hG (B μ x)).prod * (π (V μ x) : Matrix (Fin d) (Fin d) ℂ)
 
 /-- **The transport of `π` along the reverse of the positive bond `(μ, x)`**:
-`π(V(μ,x))⁻¹ π_c(e^{-iBᵐ(μ,x)})⋯π_c(e^{-iB¹(μ,x)})`, the inverse of `Irrep.linkTransportC`
-(`Irrep.linkTransportC_mul_inv`). -/
+`π(V(μ,x))⁻¹ π_c(e^{-iBᵐ(μ,x)})⋯π_c(e^{-iB¹(μ,x)})`, the inverse of `UnitaryRep.linkTransportC`
+(`UnitaryRep.linkTransportC_mul_inv`). -/
 def linkTransportCInv (V : GField G n) (Bs : List (Fin 4 → Site n → Mat)) (μ : Fin 4)
-    (x : Site n) : Matrix (Fin π.dim) (Fin π.dim) ℂ :=
-  π.toHom (V μ x)⁻¹ * (Bs.reverse.map fun B ↦ π.toUnitaryRep.complexExp hG (-B μ x)).prod
+    (x : Site n) : Matrix (Fin d) (Fin d) ℂ :=
+  (π (V μ x)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *
+    (Bs.reverse.map fun B ↦ π.complexExp hG (-B μ x)).prod
 
 /-- `(f a₁ ⋯ f aₘ)(g aₘ ⋯ g a₁) = 1` if `f a * g a = 1` for each `a`. -/
 private theorem prod_map_mul_prod_map_reverse {ι M : Type*} [Monoid M] {f g : ι → M}
@@ -156,36 +168,37 @@ private theorem prod_map_mul_prod_map_reverse {ι M : Type*} [Monoid M] {f g : �
 
 theorem linkTransportC_mul_inv (V : GField G n) (Bs : List (Fin 4 → Site n → Mat)) (μ : Fin 4)
     (x : Site n) : π.linkTransportC hG V Bs μ x * π.linkTransportCInv hG V Bs μ x = 1 := by
-  have h (M : Matrix (Fin π.dim) (Fin π.dim) ℂ) :
-      M * π.toHom (V μ x) * π.toHom (V μ x)⁻¹ = M := by
-    rw [mul_assoc, ← Submonoid.coe_mul, ← map_mul, mul_inv_cancel, MonoidHom.map_one,
-      OneMemClass.coe_one, mul_one]
+  have h (M : Matrix (Fin d) (Fin d) ℂ) :
+      M * (π (V μ x) : Matrix (Fin d) (Fin d) ℂ) * (π (V μ x)⁻¹ : Matrix (Fin d) (Fin d) ℂ) =
+        M := by
+    rw [mul_assoc, ← Submonoid.coe_mul, ← map_mul, mul_inv_cancel, map_one, OneMemClass.coe_one,
+      mul_one]
   simp only [linkTransportC, linkTransportCInv, ← mul_assoc, h]
-  exact prod_map_mul_prod_map_reverse (M := Matrix (Fin π.dim) (Fin π.dim) ℂ)
-    (f := fun B : Fin 4 → Site n → Mat ↦ π.toUnitaryRep.complexExp hG (B μ x))
-    (g := fun B ↦ π.toUnitaryRep.complexExp hG (-B μ x))
-    (fun B ↦ π.toUnitaryRep.complexExp_mul_neg hG (B μ x)) Bs
+  exact prod_map_mul_prod_map_reverse (M := Matrix (Fin d) (Fin d) ℂ)
+    (f := fun B : Fin 4 → Site n → Mat ↦ π.complexExp hG (B μ x))
+    (g := fun B ↦ π.complexExp hG (-B μ x))
+    (fun B ↦ π.complexExp_mul_neg hG (B μ x)) Bs
 
 theorem linkTransportCInv_mul (V : GField G n) (Bs : List (Fin 4 → Site n → Mat)) (μ : Fin 4)
     (x : Site n) : π.linkTransportCInv hG V Bs μ x * π.linkTransportC hG V Bs μ x = 1 := by
-  have hQP : (Bs.reverse.map fun B ↦ π.toUnitaryRep.complexExp hG (-B μ x)).prod *
-      (Bs.map fun B ↦ π.toUnitaryRep.complexExp hG (B μ x)).prod = 1 := by
-    have := prod_map_mul_prod_map_reverse (M := Matrix (Fin π.dim) (Fin π.dim) ℂ)
-      (f := fun B : Fin 4 → Site n → Mat ↦ π.toUnitaryRep.complexExp hG (-B μ x))
-      (g := fun B ↦ π.toUnitaryRep.complexExp hG (B μ x))
-      (fun B ↦ π.toUnitaryRep.complexExp_neg_mul hG (B μ x)) Bs.reverse
+  have hQP : (Bs.reverse.map fun B ↦ π.complexExp hG (-B μ x)).prod *
+      (Bs.map fun B ↦ π.complexExp hG (B μ x)).prod = 1 := by
+    have := prod_map_mul_prod_map_reverse (M := Matrix (Fin d) (Fin d) ℂ)
+      (f := fun B : Fin 4 → Site n → Mat ↦ π.complexExp hG (-B μ x))
+      (g := fun B ↦ π.complexExp hG (B μ x))
+      (fun B ↦ π.complexExp_neg_mul hG (B μ x)) Bs.reverse
     rw [List.reverse_reverse] at this
     exact this
-  have e (a b c d : Matrix (Fin π.dim) (Fin π.dim) ℂ) : a * b * (c * d) = a * (b * c) * d := by
+  have e (a b c f : Matrix (Fin d) (Fin d) ℂ) : a * b * (c * f) = a * (b * c) * f := by
     simp only [mul_assoc]
   rw [linkTransportC, linkTransportCInv, e, hQP, mul_one, ← Submonoid.coe_mul, ← map_mul,
-    inv_mul_cancel, MonoidHom.map_one, OneMemClass.coe_one]
+    inv_mul_cancel, map_one, OneMemClass.coe_one]
 
 /-- **The transport of `π` along a bond at `e^{iB¹}⋯e^{iBᵐ}V`** ([WL] `lem:tensor-size`):
-`Irrep.linkTransportC` on a positive bond, `Irrep.linkTransportCInv` on a negative one, read at
-the positive bond which carries it (as `CoreLean.Config.val`). -/
+`UnitaryRep.linkTransportC` on a positive bond, `UnitaryRep.linkTransportCInv` on a negative one,
+read at the positive bond which carries it (as `CoreLean.Config.val`). -/
 def bondTransportC (V : GField G n) (Bs : List (Fin 4 → Site n → Mat)) (t : Bond n) :
-    Matrix (Fin π.dim) (Fin π.dim) ℂ :=
+    Matrix (Fin d) (Fin d) ℂ :=
   if t.pos then π.linkTransportC hG V Bs t.dir t.site
   else π.linkTransportCInv hG V Bs t.dir (t.site - unit n t.dir)
 
@@ -206,9 +219,9 @@ theorem bondTransportC_mul_rev (V : GField G n) (Bs : List (Fin 4 → Site n →
 
 /-- **The transport of `π` along a path at the configuration `e^{iB¹}⋯e^{iBᵐ}V`** ([WL]
 `lem:tensor-size`: the transports `π(𝐔(γ))` at `𝐔 = e^{iηH}e^{iηa'}U`): the ordered product of
-the transports along its bonds (`Irrep.bondTransportC`). -/
+the transports along its bonds (`UnitaryRep.bondTransportC`). -/
 def transportC (V : GField G n) (Bs : List (Fin 4 → Site n → Mat)) (γ : List (Bond n)) :
-    Matrix (Fin π.dim) (Fin π.dim) ℂ :=
+    Matrix (Fin d) (Fin d) ℂ :=
   (γ.map (π.bondTransportC hG V Bs)).prod
 
 @[simp]
@@ -238,11 +251,39 @@ theorem transportC_reverse_mul (V : GField G n) (Bs : List (Fin 4 → Site n →
       transportC_cons, transportC_nil, mul_one, mul_assoc, ← mul_assoc (π.bondTransportC hG V Bs _),
       bondTransportC_rev_mul, one_mul, ih]
 
+/-! ### The moves read by a bond -/
+
+/-- **The transport along a bond reads the moves at its positive bond only**: two lists of moves
+with the same values at the positive bond `t.posCoord` which carries `t` give the same transport
+along `t`. -/
+theorem bondTransportC_congr (V : GField G n) {Bs Bs' : List (Fin 4 → Site n → Mat)} (t : Bond n)
+    (h : Bs.map (fun B ↦ B t.posCoord.1 t.posCoord.2) =
+      Bs'.map fun B ↦ B t.posCoord.1 t.posCoord.2) :
+    π.bondTransportC hG V Bs t = π.bondTransportC hG V Bs' t := by
+  obtain ⟨x, μ, _ | _⟩ := t
+  · have h' := congrArg (fun l ↦ (l.reverse.map fun X ↦ π.complexExp hG (-X)).prod) h
+    simp only [Bond.posCoord_mk_false, List.map_reverse, List.map_map, Function.comp_def] at h'
+    simp only [bondTransportC, Bool.false_eq_true, ↓reduceIte, linkTransportCInv, List.map_reverse]
+    rw [h']
+  · have h' := congrArg (fun l ↦ (l.map (π.complexExp hG)).prod) h
+    simp only [Bond.posCoord_mk_true, List.map_map] at h'
+    simp only [bondTransportC, ↓reduceIte, linkTransportC]
+    rw [show (fun B : Fin 4 → Site n → Mat ↦ π.complexExp hG (B μ x)) =
+      π.complexExp hG ∘ fun B ↦ B μ x from rfl, h']
+
+/-- **A zero move does not change the transport along a bond**: `π_c(e^{i0}) = 1`. -/
+@[simp]
+theorem bondTransportC_zero_cons (V : GField G n) (Bs : List (Fin 4 → Site n → Mat))
+    (t : Bond n) : π.bondTransportC hG V (0 :: Bs) t = π.bondTransportC hG V Bs t := by
+  obtain ⟨x, μ, _ | _⟩ := t <;>
+    simp [bondTransportC, linkTransportC, linkTransportCInv, List.reverse_cons]
+
 /-! ### Real moves -/
 
 /-- The transport of `π` along a bond of a gauge field with values in `G`: `π(V(t))`. -/
 private theorem bondTransportC_nil [NeZero n] (V : GField G n) (t : Bond n) :
-    π.bondTransportC hG V [] t = π.toHom ⟨V.toConfig.val t, V.val_mem t⟩ := by
+    π.bondTransportC hG V [] t =
+      (π ⟨V.toConfig.val t, V.val_mem t⟩ : Matrix (Fin d) (Fin d) ℂ) := by
   obtain ⟨x, μ, s⟩ := t
   cases s
   · simp only [bondTransportC, linkTransportCInv, Bool.false_eq_true, ↓reduceIte,
@@ -253,9 +294,9 @@ private theorem bondTransportC_nil [NeZero n] (V : GField G n) (t : Bond n) :
 
 /-- **Without moves the transport is `π(V(γ))`**. -/
 theorem transportC_nil_left [NeZero n] (V : GField G n) (γ : List (Bond n)) :
-    π.transportC hG V [] γ = π.toHom (V.hol γ) := by
+    π.transportC hG V [] γ = (π (V.hol γ) : Matrix (Fin d) (Fin d) ℂ) := by
   induction γ with
-  | nil => exact (congrArg Subtype.val (map_one π.toHom)).symm
+  | nil => exact (congrArg Subtype.val (map_one π)).symm
   | cons t γ ih =>
     have e : V.hol (t :: γ) = ⟨V.toConfig.val t, V.val_mem t⟩ * V.hol γ :=
       Subtype.ext (by simp [GField.hol, Config.hol])
@@ -275,16 +316,14 @@ theorem transportC_append_singleton (V : GField G n) (Bs : List (Fin 4 → Site 
       List.reverse_append, List.reverse_singleton, List.map_cons, List.singleton_append,
       List.prod_cons, ← mul_assoc]
     congr 1
-    rw [π.toUnitaryRep.complexExp_of_mem_lie hG (G.neg_mem_lie (hB _ _)), toUnitaryRep_apply,
-      ← Submonoid.coe_mul, ← map_mul]
+    rw [π.complexExp_of_mem_lie hG (G.neg_mem_lie (hB _ _)), ← Submonoid.coe_mul, ← map_mul]
     congr 2
     refine Subtype.ext ?_
     simp [GField.coe_move_apply, expU_inv]
   · simp only [bondTransportC, linkTransportC, ↓reduceIte, List.map_append, List.map_singleton,
       List.prod_append, List.prod_singleton, mul_assoc]
     congr 1
-    rw [π.toUnitaryRep.complexExp_of_mem_lie hG (hB _ _), toUnitaryRep_apply, ← Submonoid.coe_mul,
-      ← map_mul]
+    rw [π.complexExp_of_mem_lie hG (hB _ _), ← Submonoid.coe_mul, ← map_mul]
     rfl
 
 /-- **For one move with values in `𝔤`, the transport is that of the moved gauge field**:
@@ -292,7 +331,7 @@ theorem transportC_append_singleton (V : GField G n) (Bs : List (Fin 4 → Site 
 `CoreLean.AverageHolo.moveC V B` (`GField.toConfig_move`). -/
 theorem transportC_singleton [NeZero n] (V : GField G n) {B : Fin 4 → Site n → Mat}
     (hB : ∀ μ x, B μ x ∈ G.lie) (γ : List (Bond n)) :
-    π.transportC hG V [B] γ = π.toHom ((V.move B hB).hol γ) := by
+    π.transportC hG V [B] γ = (π ((V.move B hB).hol γ) : Matrix (Fin d) (Fin d) ℂ) := by
   rw [← List.nil_append [B], transportC_append_singleton, transportC_nil_left]
 
 /-! ### Analyticity in the moves -/
@@ -312,12 +351,12 @@ theorem analyticAt_transportC [NeZero n] {m : ℕ} (V : GField G n) (γ : List (
           (φ := fun _ : Fin m ↦ Fin 4 → Site n → Mat) j))).analyticAt Bs₀
   have hprod (μ : Fin 4) (x : Site n) (ε : ℂ) (l : List (Fin m)) :
       AnalyticAt ℂ (fun Bs : Fin m → Fin 4 → Site n → Mat ↦
-        (l.map fun j ↦ π.toUnitaryRep.complexExp hG (ε • Bs j μ x)).prod) Bs₀ := by
+        (l.map fun j ↦ π.complexExp hG (ε • Bs j μ x)).prod) Bs₀ := by
     induction l with
     | nil => simpa using analyticAt_const
     | cons j l ih =>
       simp only [List.map_cons, List.prod_cons]
-      exact ((π.toUnitaryRep.analyticAt_complexExp hG _).comp
+      exact ((π.analyticAt_complexExp hG _).comp
         ((hev j μ x).const_smul (c := ε))).mul ih
   induction γ with
   | nil => simpa using analyticAt_const
@@ -335,7 +374,7 @@ theorem analyticAt_transportC [NeZero n] {m : ℕ} (V : GField G n) (γ : List (
 
 /-- **The transport along a holomorphic family of moves is analytic**: for a list of families
 `z ↦ Bʲ(z)` of moves, each analytic at `z`, the transport at `e^{iB¹(z)}⋯e^{iBᵐ(z)}V` is analytic
-at `z` (`Irrep.analyticAt_transportC` composed with the families). -/
+at `z` (`UnitaryRep.analyticAt_transportC` composed with the families). -/
 theorem analyticAt_transportC_comp [NeZero n] {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] (V : GField G n) (γ : List (Bond n))
     {Bs : List (E → Fin 4 → Site n → Mat)} {z : E} (hBs : ∀ B ∈ Bs, AnalyticAt ℂ B z) :
@@ -343,6 +382,15 @@ theorem analyticAt_transportC_comp [NeZero n] {E : Type*} [NormedAddCommGroup E]
   simp_rw [← List.ofFn_getElem_eq_map]
   exact (π.analyticAt_transportC hG V γ _).comp
     (analyticAt_pi_iff.2 fun j ↦ hBs _ (List.getElem_mem _))
+
+/-- **The transport along a bond is analytic at analytic moves**: for a list of families
+`z ↦ Bʲ(z)` of moves, each analytic at `z`, the transport along `t` at `e^{iB¹(z)}⋯e^{iBᵐ(z)}V` is
+analytic at `z` (`UnitaryRep.analyticAt_transportC_comp` along the path `[t]`). -/
+theorem analyticAt_bondTransportC_comp [NeZero n] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (V : GField G n) (t : Bond n) {Bs : List (E → Fin 4 → Site n → Mat)}
+    {z : E} (hBs : ∀ B ∈ Bs, AnalyticAt ℂ B z) :
+    AnalyticAt ℂ (fun z ↦ π.bondTransportC hG V (Bs.map (· z)) t) z := by
+  simpa [transportC_cons] using π.analyticAt_transportC_comp hG V [t] hBs
 
 /-- **The transport along a holomorphic family of moves is holomorphic**: for a list of families
 `z ↦ Bʲ(z)` of moves, each differentiable at `z`, the transport at `e^{iB¹(z)}⋯e^{iBᵐ(z)}V` is
@@ -384,16 +432,16 @@ theorem continuous_transportC {m : ℕ} (γ : List (Bond n)) :
       List.ofFn_eq_map, List.map_map, Function.comp_def, ← List.map_reverse]
     exact (π.continuous_toMatrix.comp (hV _ _).inv).mul
       (continuous_list_prod _ fun j _ ↦
-        (π.toUnitaryRep.continuous_complexExp hG).comp (hB j _ _).neg)
+        (π.continuous_complexExp hG).comp (hB j _ _).neg)
   · simp only [bondTransportC, linkTransportC, ↓reduceIte, List.ofFn_eq_map, List.map_map,
       Function.comp_def]
     exact (continuous_list_prod _ fun j _ ↦
-      (π.toUnitaryRep.continuous_complexExp hG).comp (hB j _ _)).mul
+      (π.continuous_complexExp hG).comp (hB j _ _)).mul
         (π.continuous_toMatrix.comp (hV _ _))
 
 /-- **The transport along continuous families of a gauge field and moves is continuous**: for a
 gauge field `z ↦ V(z)` and a list of moves `z ↦ Bʲ(z)`, all continuous,
-`z ↦ π_c((e^{iB¹(z)}⋯e^{iBᵐ(z)}V(z))(γ))` is continuous (`Irrep.continuous_transportC`). -/
+`z ↦ π_c((e^{iB¹(z)}⋯e^{iBᵐ(z)}V(z))(γ))` is continuous (`UnitaryRep.continuous_transportC`). -/
 theorem continuous_transportC_comp {Z : Type*} [TopologicalSpace Z] {V : Z → GField G n}
     (hV : Continuous V) {Bs : List (Z → Fin 4 → Site n → Mat)} (hBs : ∀ B ∈ Bs, Continuous B)
     (γ : List (Bond n)) :
@@ -408,12 +456,12 @@ theorem continuous_transportC_comp {Z : Type*} [TopologicalSpace Z] {V : Z → G
 
 /-- **The size of the transport along a bond, for any bound on the complexified exponential**: if
 `‖π_c(e^{iX})‖ ≤ e^{f(X)}` on `𝔤^c` for an `f` even on `𝔤^c`, then for moves with values in
-`𝔤^c` at the positive bond `t⁺ = t.posCoord` carrying `t`, `‖π_c(𝐔(t))‖ ≤ e^{Σ_j f(Bʲ(t⁺))}`, by
-`‖π(g)‖ = 1`.
-`Irrep.norm_bondTransportC_le` and `Irrep.norm_bondTransportC_le_add` are the cases
+`𝔤^c` at the positive bond `t⁺ = t.posCoord` carrying `t`, `‖π_c(𝐔(t))‖ ≤ e^{Σ_j f(Bʲ(t⁺))}`,
+multiplication by the unitary `π(g)` preserving the norm.
+`UnitaryRep.norm_bondTransportC_le` and `UnitaryRep.norm_bondTransportC_le_add` are the cases
 `f(X) = 2c_π‖X‖` and `f(X) = c_π(‖ℜX‖ + ‖ℑX‖)`. -/
 theorem norm_bondTransportC_le_of_norm_complexExp_le (V : GField G n) {f : Mat → ℝ}
-    (hf : ∀ X ∈ G.lieC, ‖π.toUnitaryRep.complexExp hG X‖ ≤ Real.exp (f X))
+    (hf : ∀ X ∈ G.lieC, ‖π.complexExp hG X‖ ≤ Real.exp (f X))
     (hf_neg : ∀ X ∈ G.lieC, f (-X) = f X)
     {Bs : List (Fin 4 → Site n → Mat)} {t : Bond n}
     (hBs : ∀ B ∈ Bs, B t.posCoord.1 t.posCoord.2 ∈ G.lieC) :
@@ -423,22 +471,20 @@ theorem norm_bondTransportC_le_of_norm_complexExp_le (V : GField G n) {f : Mat �
   cases s
   · simp only [Bond.posCoord_mk_false] at hBs ⊢
     simp only [bondTransportC, linkTransportCInv, Bool.false_eq_true, ↓reduceIte]
-    refine (norm_mul_le _ _).trans ?_
-    rw [π.norm_toHom, one_mul, ← List.sum_reverse, ← List.map_reverse]
+    rw [CStarRing.norm_coe_unitary_mul, ← List.sum_reverse, ← List.map_reverse]
     refine List.norm_prod_map_le_exp_sum norm_one_mat_le fun B hB ↦ ?_
     rw [← hf_neg _ (hBs B (List.mem_reverse.1 hB))]
     exact hf _ (AverageHolo.lieC_neg (hBs B (List.mem_reverse.1 hB)))
   · simp only [Bond.posCoord_mk_true] at hBs ⊢
     simp only [bondTransportC, linkTransportC, ↓reduceIte]
-    refine (norm_mul_le _ _).trans ?_
-    rw [π.norm_toHom, mul_one]
+    rw [CStarRing.norm_mul_coe_unitary]
     exact List.norm_prod_map_le_exp_sum norm_one_mat_le fun B hB ↦ hf _ (hBs B hB)
 
 /-- **The size of the transport along a path, for any bound on the complexified exponential**:
 `‖π_c(𝐔(γ))‖ ≤ e^{Σ_{t ∈ γ} Σ_j f(Bʲ(t⁺))}` under the hypotheses of
-`Irrep.norm_bondTransportC_le_of_norm_complexExp_le` on the bonds of `γ`. -/
+`UnitaryRep.norm_bondTransportC_le_of_norm_complexExp_le` on the bonds of `γ`. -/
 theorem norm_transportC_le_of_norm_complexExp_le (V : GField G n) {f : Mat → ℝ}
-    (hf : ∀ X ∈ G.lieC, ‖π.toUnitaryRep.complexExp hG X‖ ≤ Real.exp (f X))
+    (hf : ∀ X ∈ G.lieC, ‖π.complexExp hG X‖ ≤ Real.exp (f X))
     (hf_neg : ∀ X ∈ G.lieC, f (-X) = f X)
     {Bs : List (Fin 4 → Site n → Mat)} {γ : List (Bond n)}
     (hBs : ∀ t ∈ γ, ∀ B ∈ Bs, B t.posCoord.1 t.posCoord.2 ∈ G.lieC) :
@@ -457,7 +503,7 @@ theorem norm_bondTransportC_le (V : GField G n) {Bs : List (Fin 4 → Site n →
       Real.exp (2 * π.repConst * (Bs.map fun B ↦ ‖B t.posCoord.1 t.posCoord.2‖).sum) := by
   rw [← List.sum_map_mul_left]
   exact π.norm_bondTransportC_le_of_norm_complexExp_le hG V
-    (fun X hX ↦ π.toUnitaryRep.norm_complexExp_le hG hX) (fun X _ ↦ by rw [norm_neg]) hBs
+    (fun X hX ↦ π.norm_complexExp_le hG hX) (fun X _ ↦ by rw [norm_neg]) hBs
 
 /-- **The size of the transport along a bond, by the real and imaginary parts of the moves**
 ([WL], the proof of `lem:tensor-size`, with `‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)`): for moves with values
@@ -470,7 +516,7 @@ theorem norm_bondTransportC_le_add (V : GField G n) {Bs : List (Fin 4 → Site n
         ‖(ℑ (B t.posCoord.1 t.posCoord.2) : Mat)‖).sum) := by
   rw [← List.sum_map_mul_left]
   exact π.norm_bondTransportC_le_of_norm_complexExp_le hG V
-    (fun X hX ↦ π.toUnitaryRep.norm_complexExp_le_add hG hX) (fun X _ ↦ by simp [map_neg]) hBs
+    (fun X hX ↦ π.norm_complexExp_le_add hG hX) (fun X _ ↦ by simp [map_neg]) hBs
 
 /-- **The size of the transport along a path**: for moves with values in `𝔤^c` on the bonds of
 `γ`, `‖π_c(𝐔(γ))‖ ≤ e^{2c_π Σ_{t ∈ γ} Σ_j ‖Bʲ(t⁺)‖}`, `t⁺` the positive bond carrying `t`.  Only
@@ -481,7 +527,7 @@ theorem norm_transportC_le (V : GField G n) {Bs : List (Fin 4 → Site n → Mat
       (γ.map fun t ↦ (Bs.map fun B ↦ ‖B t.posCoord.1 t.posCoord.2‖).sum).sum) := by
   simp_rw [← List.sum_map_mul_left]
   exact π.norm_transportC_le_of_norm_complexExp_le hG V
-    (fun X hX ↦ π.toUnitaryRep.norm_complexExp_le hG hX) (fun X _ ↦ by rw [norm_neg]) hBs
+    (fun X hX ↦ π.norm_complexExp_le hG hX) (fun X _ ↦ by rw [norm_neg]) hBs
 
 /-- **The size of the transport along a path, by the real and imaginary parts of the moves**:
 `‖π_c(𝐔(γ))‖ ≤ e^{c_π Σ_{t ∈ γ} Σ_j (‖ℜBʲ(t⁺)‖ + ‖ℑBʲ(t⁺)‖)}`. -/
@@ -492,7 +538,7 @@ theorem norm_transportC_le_add (V : GField G n) {Bs : List (Fin 4 → Site n →
         ‖(ℑ (B t.posCoord.1 t.posCoord.2) : Mat)‖).sum).sum) := by
   simp_rw [← List.sum_map_mul_left]
   exact π.norm_transportC_le_of_norm_complexExp_le hG V
-    (fun X hX ↦ π.toUnitaryRep.norm_complexExp_le_add hG hX) (fun X _ ↦ by simp [map_neg]) hBs
+    (fun X hX ↦ π.norm_complexExp_le_add hG hX) (fun X _ ↦ by simp [map_neg]) hBs
 
 /-- **The size of the transport along a path, with a bound on the moves along it** ([WL]
 `lem:tensor-size`: `e^{c'_π‖a'‖_∞|I(G)|}`, the sup over the bonds of the path): if
@@ -520,7 +566,7 @@ theorem norm_transportC_le_sum_norm [NeZero n] (V : GField G n) {Bs : List (Fin 
   π.norm_transportC_le_of_forall_le hG V (fun _ _ B hB ↦ hBs B hB _ _) fun _ _ ↦
     List.sum_le_sum fun B _ ↦ (norm_le_pi_norm (B _) _).trans (norm_le_pi_norm B _)
 
-end Irrep
+end UnitaryRep
 
 end WilsonLoop
 
