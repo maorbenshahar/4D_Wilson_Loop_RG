@@ -22,8 +22,6 @@ local analytic factors (`IsArcFamily.dependsOnTouching_factorTensor`,
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeGrid.familyFactorCubes`: the cubes on which the factors of the word of a
-  family depend.
 * `CoreLean.WilsonLoop.CubeGrid.activeFamilies`: the families `𝔜` of the sum, connected, pairwise
   separated and meeting the cubes of a factor; for the cube in which each bond lies, [WL]'s
   families active for `𝔅` (`CubeGrid.mem_activeFamilies_singleton_iff`).
@@ -85,41 +83,6 @@ variable {n : ℕ} [NeZero n] (g : CubeGrid n) {κ : Type*} [Fintype κ] [Decida
   {γ : κ → List (Bond n)} {𝒜 : κ → Type*} [∀ c, NormedRing (𝒜 c)] [∀ c, NormedAlgebra ℂ (𝒜 c)]
   [∀ c, FiniteDimensional ℂ (𝒜 c)] {Q : Type*} {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
   {𝔅 : Finset Q} (bc : Bond n → Finset g.Idx) (dep : Q → Finset (Site n))
-
-/-! ### The cubes of the factors -/
-
-section FactorCubes
-
-omit [Fintype κ] [DecidableEq κ]
-
-variable (γ) in
-/-- **The cubes on which the factors of the word of a family depend** ([WL]
-`sec:localisation-expansion`, the remark after `eq:parameter-expansion`): the factors of the
-collapsed word of a family of arcs of the loops `γ_c` are the transports along the free bonds
-`(γ c).get j` and the insertions of the members `W`; the transport along a bond `b` depends on the
-cubes `bc b` (in [WL] the cube in which the bond lies), the insertion of `W` on the cubes which
-meet its dependence set `dep W` (`CubeGrid.wordFactorCubes`). -/
-def CubeGrid.familyFactorCubes : (Σ c, Fin (γ c).length) ⊕ Q → Finset g.Idx :=
-  g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep
-
-/-- The cubes of the factors of a family are those of `CubeGrid.wordFactorCubes`, at the cubes
-`bc b` of the transports along the bonds of the loops. -/
-theorem CubeGrid.familyFactorCubes_eq :
-    g.familyFactorCubes γ bc dep =
-      g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep :=
-  rfl
-
-@[simp]
-theorem CubeGrid.familyFactorCubes_inl (x : Σ c, Fin (γ c).length) :
-    g.familyFactorCubes γ bc dep (.inl x) = bc ((γ x.1).get x.2) :=
-  rfl
-
-@[simp]
-theorem CubeGrid.familyFactorCubes_inr (W : Q) :
-    g.familyFactorCubes γ bc dep (.inr W) = g.meeting (dep W) :=
-  rfl
-
-end FactorCubes
 
 omit [∀ c, FiniteDimensional ℂ (𝒜 c)] in
 /-- **The factors of the word of a family are local** ([WL] `sec:localisation-expansion`, the
@@ -207,7 +170,7 @@ theorem CubeGrid.mem_activeFamilies {𝔜 : Finset (Finset g.Idx)} :
 pairwise separated sets of cubes each of which meets the cubes `bc b` of a fine bond `b` of a loop
 or touches a member (shares a cube with the cubes which meet its dependence set), when the cubes of
 the bonds of the intervals of each member touch it
-(`CubeGrid.not_disjoint_biUnion_wordFactorCubes_familyFactors_iff`).  For `bc b` the cube in which
+(`CubeGrid.not_disjoint_biUnion_familyFactorCubes_iff`).  For `bc b` the cube in which
 the bond lies, this is [WL]'s range: the components contain a fine bond of a loop or touch a
 member. -/
 theorem CubeGrid.mem_activeFamilies_iff
@@ -216,8 +179,7 @@ theorem CubeGrid.mem_activeFamilies_iff
     𝔜 ∈ g.activeFamilies ints 𝔅 bc dep ↔ (wallGraph (ZMod g.num)).IsComponentFamily 𝔜 ∧
       ∀ Z ∈ 𝔜, (∃ x : Σ c, Fin (γ c).length, ¬Disjoint Z (bc ((γ x.1).get x.2))) ∨
         ∃ W ∈ 𝔅, ¬Disjoint Z (g.meeting (dep W)) := by
-  simp only [g.mem_activeFamilies, g.familyFactorCubes_eq,
-    g.not_disjoint_biUnion_wordFactorCubes_familyFactors_iff hdep]
+  simp only [g.mem_activeFamilies, g.not_disjoint_biUnion_familyFactorCubes_iff hdep]
 
 /-- **[WL]'s active families** (`lem:word-expansion`, "active: contains a fine bond of a loop or
 touches a member"): for the transports along each bond `b` reading the single cube `Δ b` in which
