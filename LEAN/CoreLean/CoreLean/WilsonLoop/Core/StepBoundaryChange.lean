@@ -384,19 +384,15 @@ abbrev fibreField (Ω : ℓ.newRegions hk) (w : (ℓ.stepCoordinateSets T.hLR Ω
 /-- **The step of `prop:boundary-change`** at a choice `σ` and a field `V_n` (Core,
 `lem:step-term`, "The change of variables"): the numbers of the boundary field of the setting
 (`MinimiserSetting.boundaryParams`), the label, the support of the choice (`support`), and the
-numbers `ε̂`, `g_n`, `a_8` of the setting.  The order, the label, the choice and the support are
-dependent fields, whose rewriting lemmas would not be type correct; a goal with them is reduced by
-`dsimp only [toBoundaryChangeStep]`. -/
+numbers `ε̂`, `g_n`, `a_8` of the setting.  The support is a dependent field, whose rewriting
+lemma would not be type correct; a goal with it is reduced by `dsimp only [toBoundaryChangeStep]`.
+-/
 @[simps -fullyApplied Vn V ε g a₈]
 def toBoundaryChangeStep (σ : ℓ.StepChoice hk) (Vn : GField G (C.cellNum n)) :
-    H.BoundaryChangeStep K.eM₁ K.R₂ where
+    H.BoundaryChangeStep K.eM₁ K.R₂ σ where
   P := T.minimiserSetting.boundaryParams
   toCubeTestParams_eq := rfl
   𝔱_eq := rfl
-  n := n
-  hk := hk
-  ℓ := ℓ
-  σ := σ
   hLR := T.hLR
   Vn := Vn
   V := T.V
@@ -581,7 +577,7 @@ fibre (`fibreField`), the field `eq:step-field` at `A = 0`.  The terms of a regi
 this step (`regionChangeTerm`, at the choice `Label.StepChoice.ofCascade Ω 𝖱 Λ`). -/
 abbrev fibreStep (σ : ℓ.StepChoice hk)
     (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier)
-    (Vout : ℓ.stepOutBonds σ.region → G.carrier) : H.BoundaryChangeStep K.eM₁ K.R₂ :=
+    (Vout : ℓ.stepOutBonds σ.region → G.carrier) : H.BoundaryChangeStep K.eM₁ K.R₂ σ :=
   T.toBoundaryChangeStep σ (T.fibreField σ.region w (T.outField σ.region Vout))
 
 /-- **The hypotheses of `prop:boundary-change` at the step of a term** (Core, `lem:step-term`,

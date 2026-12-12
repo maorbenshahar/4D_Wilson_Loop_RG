@@ -109,7 +109,8 @@ theorem exists_forall_norm_norm_le {α E : Type*} [SeminormedAddGroup E] {Φ : �
 
 namespace HistoryTests.BoundaryChangeStep
 
-variable {H : HistoryTests C G} {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
   {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
 
 /-- **Where the outer factor does not vanish, the integral over the inner variable reads its
@@ -362,7 +363,8 @@ theorem outerFactor_smul_regionChangeTerm_eq_integral {B : BoundaryChangeConstan
   by_cases hΛ : Λ ⊆ C.cascadeStart hk Ω R
   swap
   · rw [show T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 from
-      BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset _ hΛ _ _ _ _, smul_zero,
+      BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset (σ := .ofCascade Ω R Λ) _ hΛ ..,
+      smul_zero,
       integral_eq_zero_of_ae (Filter.Eventually.of_forall fun Aout ↦
         stepTermIntegrand_eq_zero_of_not_subset hΛ Φ Aout), smul_zero]
   have hS : (T.fibreStep (.ofCascade Ω R Λ) w Vout).Hyp B O :=

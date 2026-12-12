@@ -366,7 +366,7 @@ variable {Ω : ℓ.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {Λ : Finset
 that the sum over `Λ` runs in effect over the regions of the cascade. -/
 theorem regionChangeTerm_eq_zero_of_not_exists (h : ¬∃ F, C.cascadeRegion hk Ω R F = Λ) :
     T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
-  BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_exists _ h _ _ _ _
+  BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_exists (σ := .ofCascade Ω R Λ) _ h ..
 
 variable {Φ} in
 /-- **The term of `(Ω_{n+1}, 𝖱, Λ)` vanishes where the other factors of the integrand over `A`

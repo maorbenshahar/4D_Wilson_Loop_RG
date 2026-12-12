@@ -76,7 +76,8 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
 
 namespace HistoryTests.BoundaryChangeStep
 
-variable {H : HistoryTests C G} {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
   {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
 
 /-- **The integral over the inner variable reads its function where `χ^{(n)}_t(Λ)` does not

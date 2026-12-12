@@ -136,7 +136,8 @@ end CubeSystem
 namespace HistoryTests.BoundaryChangeStep
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
-  {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂) (Λ : Finset (C.r (S.n + 1) S.hk).Idx)
+  {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  (S : H.BoundaryChangeStep eM₁ R₂ σ) (Λ : Finset (C.r (S.n + 1) S.hk).Idx)
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### The outer field -/
@@ -381,7 +382,7 @@ namespace HistoryTests.BoundaryChangeStep.Hyp
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ}
-  {S : H.BoundaryChangeStep eM₁ R₂}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} {S : H.BoundaryChangeStep eM₁ R₂ σ}
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The integral over the inner variable of the integrand of the term of a region is the outer
@@ -423,7 +424,8 @@ namespace BoundaryChangeConstants.Holds
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ}
-  (h : B.Holds O H eM₁ R₂) {S : H.BoundaryChangeStep eM₁ R₂} (hS : S.Hyp B O)
+  (h : B.Holds O H eM₁ R₂) {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  {S : H.BoundaryChangeStep eM₁ R₂ σ} (hS : S.Hyp B O)
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 include h hS
 

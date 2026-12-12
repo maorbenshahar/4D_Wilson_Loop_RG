@@ -338,7 +338,8 @@ end HistoryTests
 namespace HistoryTests.BoundaryChangeStep
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
-  {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+  {eM₁ R₂ : ℕ}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The weight of a region `Λ`** at a field `A` on the bonds of `T^{(n)}` (Core,
@@ -436,7 +437,8 @@ namespace BoundaryChangeConstants.Holds
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ}
-  (h : B.Holds O H eM₁ R₂) {S : H.BoundaryChangeStep eM₁ R₂} (hS : S.Hyp B O)
+  (h : B.Holds O H eM₁ R₂) {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  {S : H.BoundaryChangeStep eM₁ R₂ σ} (hS : S.Hyp B O)
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 include h hS
 

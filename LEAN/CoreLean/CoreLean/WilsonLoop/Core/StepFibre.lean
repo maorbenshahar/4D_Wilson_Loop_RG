@@ -54,11 +54,12 @@ The objects of the setting read `V^{out}_n` off `𝖻(Ω_{n+1})` only (the congr
   diagonal `(M(V_n)|_{𝖼(Ω_{n+1})}, V_n)` such objects would combine the background at `V_n` with
   another fibre.  The fibre is reached through the step of the fibre and the transfers of this
   file.
-* **Rewriting.**  The objects of the step of a fibre have the types of the step (`S.n`, `S.g`,
-  `S.unitBonds`), which agree with those of the setting by definition but not reducibly, so that a
-  lemma stated at a step does not rewrite a goal stated in the setting.  The transfers of this file
-  are stated in the terms of the setting (its order, coupling and fluctuations), with the objects
-  of the step applied to them; `fibreStep` is reducible, so that they rewrite the step
+* **Rewriting.**  The order, the label and the choice of a step are parameters of its type
+  (`BoundaryChangeStep`), so that the objects of the step of a fibre have the types of the setting
+  and the definitions of a step unfold by `rw` in goals stated in the setting.  Its coupling `S.g`
+  is a field, which is `T.g` by `toBoundaryChangeStep_g`.  The transfers of this file are stated in
+  the terms of the setting, with the objects of the step applied to them; `fibreStep` is
+  reducible, so that they rewrite the step
   `T.toBoundaryChangeStep σ (T.fibreField σ.region w (T.outField σ.region Vout))` at every choice
   `σ`.
 * **The supports.**  The background of a step and `U_{n+1}(W, V^{out}_n)` are minimisers on the
@@ -161,7 +162,8 @@ end Congr
 
 namespace BoundaryChangeStep
 
-variable {H} {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+variable {H} {eM₁ R₂ : ℕ}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
 
 /-- **The background of a step is the minimal configuration of its own fibre**
 `(M(V_n)|_{𝖼(Ω_{n+1})}, V_n)` (`stepMinimiser_eq_stepMinimiserAt`). -/
@@ -247,9 +249,8 @@ the fibre is `(W, M(V^{out}_n))` (`stepAverage_stepField`). -/
 theorem coarseField_fibreStep : (T.fibreStep σ w Vout).coarseField = w := by
   have h := H.stepAverage_stepField (T.isStepReferenceFamily σ.region Vout)
     T.hyp.mul_stepRadius_le hw (T.norm_lieForm_stepScaledFluct_zero_le σ.region)
-  change GField.restrict _ (stepAverage C.toScales H.cubeTest.hr n hk
-    (T.fibreField σ.region w (T.outField σ.region Vout))) = w
-  rw [h, stepNewField, GField.restrict_glue]
+  rw [BoundaryChangeStep.coarseField, toBoundaryChangeStep_Vn, h, stepNewField,
+    GField.restrict_glue]
 
 /-- **The reference field `V^{ref}` of the step of a fibre is `V^{ref}_W` of the fibre**
 (`coarseField_fibreStep`, `BoundaryChangeStep.stepReference_eq_of_mem_extensions`). -/
@@ -312,10 +313,7 @@ theorem centralFactorIn_fibreStep (Λ : Finset (C.r (n + 1) hk).Idx) :
         (H.stepReference ℓ T.hLR σ.region (T.W σ.region).sites T.V w
           (T.outField σ.region Vout)).toConfig
         ((C.r (n + 1) hk).unionSites σ.region) ((C.r (n + 1) hk).unionSites Λ) := by
-  change C.centralFactorIn n hk H.cubeTest.hG H.cubeTest.r
-    (T.fibreStep σ w Vout).stepReference.toConfig _ _ = _
-  rw [T.stepReference_fibreStep hw]
-  rfl
+  rw [BoundaryChangeStep.centralFactorIn, T.stepReference_fibreStep hw]
 
 /-- **`z^{(n)}_out` of the step of a fibre is read at `V^{ref}_W` of the fibre**
 (`stepReference_fibreStep`). -/
@@ -325,10 +323,7 @@ theorem centralFactorOut_fibreStep (Λ : Finset (C.r (n + 1) hk).Idx) :
         (H.stepReference ℓ T.hLR σ.region (T.W σ.region).sites T.V w
           (T.outField σ.region Vout)).toConfig
         ((C.r (n + 1) hk).unionSites σ.region) ((C.r (n + 1) hk).unionSites Λ) := by
-  change C.centralFactorOut n hk H.cubeTest.hG H.cubeTest.r
-    (T.fibreStep σ w Vout).stepReference.toConfig _ _ = _
-  rw [T.stepReference_fibreStep hw]
-  rfl
+  rw [BoundaryChangeStep.centralFactorOut, T.stepReference_fibreStep hw]
 
 /-- **The background `U_{n+1}` of the step of a fibre is the minimal configuration
 `U_{n+1}(W, V^{out}_n)` of the fibre** (`coarseField_fibreStep`,
@@ -424,7 +419,6 @@ theorem outerFactor_eq_fibreStep (f : GField G (C.cellNum (n + 1)) → ℝ)
   rw [outerFactor, stepOuterFactor, T.stepOuterWeight_fibreStep hw,
     BoundaryChangeStep.stepOuterWeight_eq_mul_centralFactorIn_mul_centralFactorOut,
     T.stepNewField_fibreStep hw]
-  rfl
 
 end StepIdentitySetting
 

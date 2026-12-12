@@ -45,6 +45,11 @@ statement of the proposition are in `Core/BoundaryChangeProp.lean`.
   predicates.  So the right side `changeIntegral` of the identity is named without a proof of the
   hypotheses, and a sum or an integral of such sides over the regions, the sets `𝖱` and the fields
   needs no dependent sum.
+* **Parameters and fields.**  The order `n`, the label `ℓ` and the choice `σ` of a step are
+  parameters of its type, `H.BoundaryChangeStep eM₁ R₂ σ`; the rest of the data are fields.  So
+  the objects of a step have the types of its label, and a lemma on a step rewrites a goal stated
+  at the label (for instance in `Core/StepFibre.lean`).  `S.n`, `S.hk`, `S.ℓ` and `S.σ` are
+  reducible abbreviations of the parameters.
 * **The field `V_n`.**  As in `lem:old-tests`, the field `V_n` of the step is a field of
   `T^{(n)}` whose average is the field `(W, M(V^{out}_n))` of the term and which is `V^{out}_n` on
   the bonds with no end in `Ω_{n+1}` (for instance `eq:step-field` at `A = 0`): the objects of
@@ -173,6 +178,8 @@ end Scales
 
 namespace HistoryTests
 
+section Objects
+
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
   (P : BoundaryParams C G) {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
   (hLR : 27 < 8 * C.L * C.R (n + 1)) (W : Finset (Site C.size)) (V : Data G C.toScales)
@@ -239,31 +246,30 @@ structure IsStepField {hG : G.LieInput} (g : ℝ) (A : Fin 4 × Site (C.cellNum 
   apply_of_notMem : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites σ.region),
     V' b.1 b.2 = Vn b.1 b.2
 
+end Objects
+
 /-! ### The data of a step -/
 
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
+
 /-- **The data of a step of `prop:boundary-change`** (Core), for the numbers `M₁ = L^{eM₁}`, `R₂`
-of the supports: the numbers `P` of the boundary field, which are those of the tests `H`; the step
-of the label `ℓ` of the order `n` with the choice `σ`; the field `V_n` of `T^{(n)}`, the data `V`
+of the supports, at the step of a label `ℓ` of the order `n` with the choice `σ`: the numbers `P`
+of the boundary field, which are those of the tests `H`; the field `V_n` of `T^{(n)}`, the data `V`
 of the label and the support `W` of the new sequence; the numbers `ε̂`, `g = g_n` and `a_8`.  The
 hypotheses of the proposition at the step are `BoundaryChangeStep.Hyp`
 (`Core/BoundaryChangeProp.lean`), apart from the data, so that the objects of the step
 (`BoundaryChangeStep.change`, ..., `BoundaryChangeStep.changeIntegral`) are defined on the data
-alone. -/
-structure BoundaryChangeStep (eM₁ R₂ : ℕ) where
+alone.  The order, the label and the choice are parameters, not fields: the objects of a step
+then have the types of the label (`Finset (C.r (n + 1) hk).Idx`, ...), and the lemmas on a step
+rewrite goals stated at the label. -/
+structure BoundaryChangeStep (eM₁ R₂ : ℕ) {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    (σ : ℓ.StepChoice hk) where
   /-- The numbers of the boundary field. -/
   P : BoundaryParams C G
   /-- The numbers of the boundary field extend those of the plaquette tests. -/
   toCubeTestParams_eq : P.toCubeTestParams = H.cubeTest
   /-- The transport rule of the boundary field is that of the tests. -/
   𝔱_eq : P.𝔱 = H.𝔱
-  /-- The order `n` of the label. -/
-  n : ℕ
-  /-- The step goes to the order `n + 1 ≤ k`. -/
-  hk : n < C.k
-  /-- The label. -/
-  ℓ : Label C n
-  /-- The choice of the step. -/
-  σ : ℓ.StepChoice hk
   /-- The separation condition of the step. -/
   hLR : 27 < 8 * C.L * C.R (n + 1)
   /-- The field `V_n` of `T^{(n)}`. -/
@@ -283,7 +289,26 @@ structure BoundaryChangeStep (eM₁ R₂ : ℕ) where
 
 namespace BoundaryChangeStep
 
-variable {H} {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+section Accessors
+
+variable {H} {eM₁ R₂ m : ℕ} {l : Label C m} {hm : m < C.k} {c : l.StepChoice hm}
+
+/-- The order `n` of the label of a step. -/
+abbrev n (_ : H.BoundaryChangeStep eM₁ R₂ c) : ℕ := m
+
+/-- The step goes to the order `n + 1 ≤ k`. -/
+abbrev hk (_ : H.BoundaryChangeStep eM₁ R₂ c) : m < C.k := hm
+
+/-- The label of a step. -/
+abbrev ℓ (_ : H.BoundaryChangeStep eM₁ R₂ c) : Label C m := l
+
+/-- The choice of a step. -/
+abbrev σ (_ : H.BoundaryChangeStep eM₁ R₂ c) : l.StepChoice hm := c
+
+end Accessors
+
+variable {H} {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  (S : H.BoundaryChangeStep eM₁ R₂ σ)
 
 /-- The bonds `𝖻^*(Ω_{n+1})` of the fluctuation of the step. -/
 abbrev unitBonds : Finset (Fin 4 × Site (C.L * C.cellNum (S.n + 1))) :=

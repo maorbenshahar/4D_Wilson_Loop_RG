@@ -86,7 +86,8 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
 
 namespace HistoryTests.BoundaryChangeStep
 
-variable [NeZero N] {H : HistoryTests C G} {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+variable [NeZero N] {H : HistoryTests C G} {eM₁ R₂ : ℕ}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
   {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
 
 /-- **The integral over the inner fluctuation at an outer field is the inner integral** (Core, the
@@ -134,7 +135,8 @@ end HistoryTests.BoundaryChangeStep
 namespace BoundaryChangeConstants.Holds
 
 variable [NeZero N] {H : HistoryTests C G} {B : BoundaryChangeConstants} {O : OldTestsConstants}
-  {eM₁ R₂ : ℕ} (h : B.Holds O H eM₁ R₂) {S : H.BoundaryChangeStep eM₁ R₂} (hS : S.Hyp B O)
+  {eM₁ R₂ : ℕ} (h : B.Holds O H eM₁ R₂) {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  {S : H.BoundaryChangeStep eM₁ R₂ σ} (hS : S.Hyp B O)
 include h hS
 
 omit [NeZero N] in
@@ -242,7 +244,8 @@ points of a step (`StepPoint`) with data regular on the torus; both are corollar
 `DomainSeq.exists_unitLattice_positivity_of_mem_regularFields`. -/
 theorem exists_le_unitRealForm [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
     ∃ γ₀ > (0 : ℝ), ∃ Mc ≥ L, ∀ {r : ℝ}, G.IsLogRadius r → ∃ a₉ > (0 : ℝ),
-      ∀ {C : CubeSystem} {H : HistoryTests C G} {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂),
+      ∀ {C : CubeSystem} {H : HistoryTests C G} {eM₁ R₂ n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+        {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ),
         C.L = L → H.cubeTest.r = r → Mc ≤ C.M → ∀ {α : ℝ}, 0 ≤ α → (C.M : ℝ) * α ≤ a₉ →
         SupportField.restrict univ S.background ∈
           regularFields (S.ℓ.step S.σ S.hLR).toDomainSeq univ S.P.hG α →
@@ -251,11 +254,11 @@ theorem exists_le_unitRealForm [ConnectedSpace G.carrier] (hG : G.LieInput) (L :
   obtain ⟨γ₀, hγ₀, Mc, hLMc, h⟩ := DomainSeq.exists_unitLattice_positivity_of_mem_regularFields hG L
   refine ⟨γ₀, hγ₀, Mc, hLMc, fun {r} hr ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h hr
-  refine ⟨a₉, ha₉, fun {C H eM₁ R₂} S hL hr' hMc α hα hMα hU T hT B ↦ ?_⟩
+  refine ⟨a₉, ha₉, fun {C H eM₁ R₂ n ℓ hk σ} S hL hr' hMc α hα hMα hU T hT B ↦ ?_⟩
   subst hr'
-  have hΩ : (S.ℓ.step S.σ S.hLR).toDomainSeq.Ω (S.n + 2) = ∅ := by
-    change (S.ℓ.step S.σ S.hLR).Ω (S.n + 2) = ∅
-    rw [Label.step_Ω_of_ne _ _ (by omega), S.ℓ.Ω_of_lt _ (by omega)]
+  have hΩ : (ℓ.step σ S.hLR).toDomainSeq.Ω (n + 2) = ∅ := by
+    change (ℓ.step σ S.hLR).Ω (n + 2) = ∅
+    rw [Label.step_Ω_of_ne _ _ (by omega), ℓ.Ω_of_lt _ (by omega)]
   have hT' := hT.trans (Label.stepUnitBonds_eq_starBonds_stepCoordinateSets S.ℓ S.σ S.hLR).subset
   rw [DomainSeq.starBonds_stepCoordinateSets] at hT'
   have hle := h hL (S.ℓ.step S.σ S.hLR).toDomainSeq S.hk le_rfl hMc hΩ hα hMα S.background hU T
@@ -274,7 +277,8 @@ positive definite on the functions on every set `T ⊆ 𝖻^*(Ω_{n+1})`; at `T 
 a step lies in `𝔘(α)` on the torus is owed (see the module docstring). -/
 theorem exists_posDef_unitRealForm [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
     ∃ Mc ≥ L, ∀ {r : ℝ}, G.IsLogRadius r → ∃ a₉ > (0 : ℝ),
-      ∀ {C : CubeSystem} {H : HistoryTests C G} {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂),
+      ∀ {C : CubeSystem} {H : HistoryTests C G} {eM₁ R₂ n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+        {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ),
         C.L = L → H.cubeTest.r = r → Mc ≤ C.M → ∀ {α : ℝ}, 0 ≤ α → (C.M : ℝ) * α ≤ a₉ →
         SupportField.restrict univ S.background ∈
           regularFields (S.ℓ.step S.σ S.hLR).toDomainSeq univ S.P.hG α →

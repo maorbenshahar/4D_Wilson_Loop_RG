@@ -121,7 +121,8 @@ end Label
 namespace HistoryTests.BoundaryChangeStep
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
-  {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+  {eM₁ R₂ : ℕ}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
 
 /-! ### The form `Γ` at the background of the step -/
 
@@ -357,7 +358,8 @@ namespace BoundaryChangeConstants.Holds
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ}
-  (h : B.Holds O H eM₁ R₂) {S : H.BoundaryChangeStep eM₁ R₂} (hS : S.Hyp B O)
+  (h : B.Holds O H eM₁ R₂) {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  {S : H.BoundaryChangeStep eM₁ R₂ σ} (hS : S.Hyp B O)
   {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R)
   {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n) (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n))
   {Aout : S.σ.outerBonds Λ → LieSpace S.P.hG} (hA : Aout ∈ S.outerPreDomain Λ)

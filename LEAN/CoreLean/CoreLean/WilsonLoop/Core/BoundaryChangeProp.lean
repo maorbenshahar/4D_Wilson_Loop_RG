@@ -348,7 +348,8 @@ end BoundaryChangeParams
 variable {H} in
 /-- **The hypotheses of `prop:boundary-change` at a step** (Core), for the numbers `B` of the
 proposition and the numbers `O` of `lem:old-tests`: `BoundaryChangeHyp` at the data of the step. -/
-abbrev BoundaryChangeStep.Hyp {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+abbrev BoundaryChangeStep.Hyp {eM₁ R₂ : ℕ}
+    {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
     (B : BoundaryChangeConstants) (O : OldTestsConstants) : Prop :=
   H.BoundaryChangeHyp B O S.ℓ S.σ S.hLR S.Vn S.V S.W S.ε S.g S.a₈
 
@@ -365,13 +366,15 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
 hypotheses of the proposition, `‖𝐇^{(n)}(b)‖ ≤ C₁₃ ε̂ e^{-δ₂ M₂ R_{n+1}}` at the bonds `b` of
 `𝖲`. -/
 def NormBoundaryFieldLe : Prop :=
-  ∀ S : H.BoundaryChangeStep eM₁ R₂, S.Hyp B O → ∀ b ∈ S.boundaryBonds,
+  ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃hk : n < C.k⦄ ⦃σ : ℓ.StepChoice hk⦄
+    (S : H.BoundaryChangeStep eM₁ R₂ σ), S.Hyp B O → ∀ b ∈ S.boundaryBonds,
     ‖val (S.boundaryField b)‖ ≤ B.fieldBound O C (S.n + 1) S.ε
 
 /-- **`prop:boundary-change`(ii)** at the numbers `B`, `O` (Core): at every step under the
 hypotheses of the proposition, `Ψ_{n+1}` is a `C^∞` diffeomorphism of `𝒜'` onto `𝒜`. -/
 def IsDiffeomorphOnStepChange : Prop :=
-  ∀ S : H.BoundaryChangeStep eM₁ R₂, S.Hyp B O →
+  ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃hk : n < C.k⦄ ⦃σ : ℓ.StepChoice hk⦄
+    (S : H.BoundaryChangeStep eM₁ R₂ σ), S.Hyp B O →
     IsDiffeomorphOn ℝ ∞ S.change S.preDomain (boundaryDomain S.g)
 
 /-- **`prop:boundary-change`(iii), the tests of the deviation** at the numbers `B`, `O` (Core): at
@@ -382,7 +385,8 @@ that of `e^{i g_n A'} V^{(n)}_𝖸` from the reference field `V^{(n)}_{□''}` o
 both at most `2 ϑ_n`.  The Core proves that the factors of `□''` in `χ'_n(S_{n+1})` and
 `χ'^{loc}_n(S_{n+1})` agree from this (`Holds.deviationTestProduct_eq`). -/
 def DeviationEqOrLe : Prop :=
-  ∀ S : H.BoundaryChangeStep eM₁ R₂, S.Hyp B O → ∀ A' ∈ S.preDomain,
+  ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃hk : n < C.k⦄ ⦃σ : ℓ.StepChoice hk⦄
+    (S : H.BoundaryChangeStep eM₁ R₂ σ), S.Hyp B O → ∀ A' ∈ S.preDomain,
     ∀ V' : GField G (C.cellNum S.n),
     S.IsStepField (S.fluct (S.change A')) V' → ∀ c ∈ S.testCubes, ∀ b ∈ deviationBonds S.n S.hk c,
       bondDeviation V' (S.referenceField c) b =
@@ -430,7 +434,8 @@ namespace BoundaryChangeConstants.Holds
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ}
-  (h : B.Holds O H eM₁ R₂) (S : H.BoundaryChangeStep eM₁ R₂) (hS : S.Hyp B O)
+  (h : B.Holds O H eM₁ R₂) {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  (S : H.BoundaryChangeStep eM₁ R₂ σ) (hS : S.Hyp B O)
 include h hS
 
 /-- **`prop:boundary-change`(i)** (Core): `‖𝐇^{(n)}(b)‖ ≤ C₁₃ ε̂ e^{-δ₂ M₂ R_{n+1}}` on `𝖲`. -/
@@ -666,7 +671,7 @@ theorem exists_isBoundaryChangeConstants (hO : K.IsOldTestsConstants hr hG eMc O
     (le_max_right _ _).trans (le_max_right _ _)⟩
   refine ⟨δ, hδ, hle, B, fun C H hL heMc hP ↦ ?_⟩
   have hi := hC₀ B (le_max_left _ _) C H hL heMc hP
-  refine ⟨hi, fun S hS ↦ ?_, BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
+  refine ⟨hi, fun _ _ _ _ S hS ↦ ?_, BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
     ((hO C H hL heMc hP).of_δ₂_le hδ hle) hi⟩
   -- (ii) from (i) and `exists_isDiffeomorphOn_boundaryChange`
   have hη := B.fieldBound_nonneg (O.withδ₂ δ hδ) C (S.n + 1) hS.ε_pos.le

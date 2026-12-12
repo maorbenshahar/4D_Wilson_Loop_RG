@@ -320,7 +320,7 @@ theorem outerFactor_smul_regionChangeTerm_eq {B : BoundaryChangeConstants}
           ring
       _ = _ := congrArg _ (congrArg _ key)
   · have h₁ : T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
-      BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset _ hΛ _ _ _ _
+      BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset (σ := .ofCascade Ω R Λ) _ hΛ ..
     have h₂ : T.regionInnerTerm Ω R t' Λ t c D x w Vout = 0 :=
       smul_eq_zero_of_right _ (integral_eq_zero_of_ae (ae_of_all _ fun Aout ↦
         smul_eq_zero_of_left ((T.fibreStep (.ofCascade Ω R Λ) w

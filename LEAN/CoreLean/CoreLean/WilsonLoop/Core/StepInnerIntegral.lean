@@ -103,7 +103,8 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
 
 namespace HistoryTests.BoundaryChangeStep
 
-variable {H : HistoryTests C G} {eM₁ R₂ : ℕ} (S : H.BoundaryChangeStep eM₁ R₂)
+variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
 
 /-- **The field `eq:step-field` of a step** (Core, `thm:step-identity`): `V_n(A)`, the field
 `exp(i[g_n C A - h D̃(g_n C A)]) V^{(n)}` on `𝖻(Ω_{n+1})`, `V_n` off it
@@ -304,7 +305,8 @@ end HistoryTests.BoundaryChangeStep
 
 namespace CoreTerm
 
-variable [NeZero N] {H : HistoryTests C G} {eM₁ R₂ : ℕ} {S : H.BoundaryChangeStep eM₁ R₂}
+variable [NeZero N] {H : HistoryTests C G} {eM₁ R₂ : ℕ}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} {S : H.BoundaryChangeStep eM₁ R₂ σ}
   {t : CoreTerm C G S.n} {c : DensityConstants C G} {D : DensityCouplings N C}
   {Sp : DensitySpaces N C}
 

@@ -66,29 +66,30 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
 
 namespace HistoryTests.BoundaryChangeStep
 
-variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
+variable {H : HistoryTests C G} {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+  {σ : ℓ.StepChoice hk}
 
 /-- **The step with the data `V` and the field `V_n`**, its numbers, label, choice, support and
 parameters kept. -/
-def withData (S : H.BoundaryChangeStep eM₁ R₂) (V : Data G C.toScales)
-    (Vn : GField G (C.cellNum S.n)) : H.BoundaryChangeStep eM₁ R₂ :=
+def withData (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
+    (Vn : GField G (C.cellNum S.n)) : H.BoundaryChangeStep eM₁ R₂ σ :=
   { S with V := V, Vn := Vn }
 
 omit [CompactSpace G.carrier] in
-@[simp] theorem withData_V (S : H.BoundaryChangeStep eM₁ R₂) (V : Data G C.toScales)
+@[simp] theorem withData_V (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
     (Vn : GField G (C.cellNum S.n)) : (S.withData V Vn).V = V := rfl
 
 omit [CompactSpace G.carrier] in
-@[simp] theorem withData_Vn (S : H.BoundaryChangeStep eM₁ R₂) (V : Data G C.toScales)
+@[simp] theorem withData_Vn (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
     (Vn : GField G (C.cellNum S.n)) : (S.withData V Vn).Vn = Vn := rfl
 
 omit [CompactSpace G.carrier] in
 /-- The step with its own data and field is the step. -/
-@[simp] theorem withData_self (S : H.BoundaryChangeStep eM₁ R₂) : S.withData S.V S.Vn = S := rfl
+@[simp] theorem withData_self (S : H.BoundaryChangeStep eM₁ R₂ σ) : S.withData S.V S.Vn = S := rfl
 
 /-- **The weight of a region of the step with the data `V` and the field `V_n`**: it reads the
 localised field and the reference fields of `V` and `V_n` (`regionChangeWeight`). -/
-theorem regionChangeWeight_withData (S : H.BoundaryChangeStep eM₁ R₂) (V : Data G C.toScales)
+theorem regionChangeWeight_withData (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
     (Vn : GField G (C.cellNum S.n)) (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
     (Λ : Finset (C.r (S.n + 1) S.hk).Idx) (A : Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG) :
     (S.withData V Vn).regionChangeWeight t t' X R Λ A =
@@ -103,7 +104,7 @@ theorem regionChangeWeight_withData (S : H.BoundaryChangeStep eM₁ R₂) (V : D
 /-- **The outer factor of a region of the step with the data `V` and the field `V_n`**:
 `|det DΨ_{n+1}|` of the change of variables of `V` and `V_n`, the weight of the region, and the
 indicator of the domain at the outer field (`regionOuterFactor`). -/
-theorem regionOuterFactor_withData (S : H.BoundaryChangeStep eM₁ R₂) (V : Data G C.toScales)
+theorem regionOuterFactor_withData (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
     (Vn : GField G (C.cellNum S.n)) {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (t t' : ℝ≥0∞)
     (X R : Finset (C.s (S.n + 1) S.hk).Idx) (ρ : ℝ) (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
     (S.withData V Vn).regionOuterFactor Λ t t' X R ρ Aout =
@@ -119,7 +120,7 @@ theorem regionOuterFactor_withData (S : H.BoundaryChangeStep eM₁ R₂) (V : Da
 
 variable [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {eMc : ℕ} (hS : H.MinimiserSetting K hr hG eMc)
-  (S : H.BoundaryChangeStep K.eM₁ K.R₂) {α : Type*} [MeasurableSpace α]
+  (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {α : Type*} [MeasurableSpace α]
   {V : α → Data G C.toScales} {Vn : α → GField G (C.cellNum S.n)}
   (hV : Measurable V) (hVn : Measurable Vn)
 include hS hV hVn
