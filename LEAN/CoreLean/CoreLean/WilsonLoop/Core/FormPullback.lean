@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 
 /-!
 # The pull-back of `1`-forms along the symmetries of the lattice
@@ -49,14 +50,20 @@ symmetries of the lattice (the proof of Core `prop:polarisation`(ii)).
   `LatticeSymm.measurePreserving_lieFormPullback`: the pull-back of the functions with values in
   `𝔤` is the pull-back of their `1`-forms, and it preserves the Lebesgue measure;
   `LatticeSymm.pullbackWeight_proj`: its weights commute with the projection onto `𝔤`.
+* `CoreLean.WilsonLoop.LatticeSymm.formPullback_one_apply_val`: at `V = 1` the pull-back of a field
+  with values in `𝔤` is the action `LatticeSymm.fieldEquiv` of `h⁻¹`.
+* `CoreLean.WilsonLoop.LatticeSymm.act_bond_apply`: the pulled-back configuration on the positive
+  bonds.
+* `CoreLean.WilsonLoop.PairOn.transport_ofConfig`, `PairOn.transport_ofCurrent`: the transport
+  `r_* q` of `def:grid-maps`(iii) of the pair of a configuration on a finite set is the pair of its
+  pull-back along `h⁻¹`.
 
 ## Implementation notes
 
 * **Conventions.**  The pull-back `(hV)(b) = V(hb)` is upstream's `AverageHolo.act h.bond`, the
   convention of `LatticeSymm.pullback` and of `[WL] lem:lattice-invariance`; the Core's `r_* q` of
   `def:grid-maps`(iii) is the push-forward, the pull-back along `r⁻¹` (`PairOn.transport`, on the
-  pairs on a finite set of sites).  The lemma which identifies the two on the whole lattice is not
-  yet stated.
+  pairs on a finite set of sites; `PairOn.transport_ofConfig` identifies the two).
 * **The configuration** enters only through the weights at the reversed bonds, and the pull-back
   is defined for every configuration; the isometries need its values in `G`.
 
@@ -125,6 +132,16 @@ theorem orientedForm_smul (V : Config N n) (c : ℂ) (B : Form1 N n) (b : Bond n
   split_ifs
   · rfl
   · simp [Ad_smul]
+
+/-- An additive map commutes with the extension `B(b⁻¹) = -B(b)` of a field to the oriented
+bonds. -/
+theorem map_orientedVal {E F M : Type*} [AddGroup E] [AddGroup F] [FunLike M E F]
+    [AddMonoidHomClass M E F] (f : M) (B : Fin 4 × Site n → E) (b : Bond n) :
+    f (orientedVal B b) = orientedVal (fun c ↦ f (B c)) b := by
+  unfold orientedVal
+  split_ifs
+  · rfl
+  · exact map_neg f _
 
 /-- **At the trivial configuration the rule of the reversed bonds is `B(b⁻¹) = -B(b)`**:
 `orientedForm 1` is the extension `orientedVal` of the proof of Core `prop:polarisation`(ii). -/
@@ -218,7 +235,76 @@ theorem current_act [NeZero n] [NeZero N] (a : ℂ) (hG : G.LieInput) {U : Confi
     current a hG (AverageHolo.act h.bond U) = h.formPullback U (current a hG U) :=
   h.current_pullback a hG (GField.ofConfig U hU)
 
+/-- **At the trivial configuration the pull-back of a field with values in `𝔤` is the action of
+`h⁻¹` on the fields** (`LatticeSymm.fieldEquiv`, the proof of Core `prop:polarisation`(ii)): for
+`B` with values in `𝔤`, read as a `1`-form through the coercion `LieSpace.val`,
+`h^*_1 B = h⁻¹ B`.  At `V = 1` the rule of the reversed bonds is `B(b⁻¹) = -B(b)`
+(`orientedForm_one`), the convention of `fieldEquiv`. -/
+theorem formPullback_one_apply_val [NeZero n] (hG : G.LieInput) (B : Fin 4 × Site n → LieSpace hG)
+    (μ : Fin 4) (x : Site n) :
+    h.formPullback 1 (fun ν y ↦ LieSpace.val (B (ν, y))) μ x =
+      LieSpace.val (h⁻¹.fieldEquiv (LieSpace hG) B (μ, x)) := by
+  rw [formPullback_apply_eq_orientedForm, orientedForm_one,
+    ← orientedVal_mk_true (h⁻¹.fieldEquiv (LieSpace hG) B) x μ, ← h.inv_bond_bond ⟨x, μ, true⟩,
+    orientedVal_fieldEquiv_bond, map_orientedVal, h.bond_inv_bond]
+
+/-- **The pulled-back configuration on the positive bonds**: `(hV)(b) = V(h_* b)` where `h` keeps
+the orientation of `b`, and `V(h_* b)⁻¹` where it reverses it, `h_* = imageBond`. -/
+theorem act_bond_apply (V : Config N n) (b : Fin 4 × Site n) :
+    AverageHolo.act h.bond V b.1 b.2 = if h.sign b.1 then V (h.imageBond b).1 (h.imageBond b).2
+      else (V (h.imageBond b).1 (h.imageBond b).2)⁻¹ := by
+  change V.val (h.bond ⟨b.2, b.1, true⟩) = _
+  rw [h.imageBond_eq_posCoord_bond]
+  by_cases hs : h.sign b.1 <;> simp [bond, hs, Config.val, Bond.posCoord]
+
+-- `imageBond_inv` and `preBond_inv` belong in `Core/LatticeTransport.lean`, next to
+-- `bondPerm_inv`; they stay here only to avoid rebuilding its downstream modules.
+
+/-- The action of `h⁻¹` on the positive bonds is the pre-image under `h`. -/
+@[simp]
+theorem imageBond_inv (b : Fin 4 × Site n) : h⁻¹.imageBond b = h.preBond b := by
+  rw [← bondPerm_apply, bondPerm_inv]
+  rfl
+
+/-- The pre-image of a positive bond under `h⁻¹` is its image under `h`. -/
+@[simp]
+theorem preBond_inv (b : Fin 4 × Site n) : h⁻¹.preBond b = h.imageBond b := by
+  rw [← bondPerm_symm_apply, bondPerm_inv]
+  rfl
+
 end LatticeSymm
+
+/-! ### The transport of the pairs -/
+
+namespace PairOn
+
+variable [NeZero n] {X Y : Finset (Site n)} (h : LatticeSymm n) (hY : Y = X.image h.site)
+
+/-- **The transport of the pair of a configuration is the pair of its pull-back along `h⁻¹`**
+(Core `def:grid-maps`(iii)): the transport `r_* q` of the restriction to the bonds of `X` of a
+pair `(U, J)` of the torus is the restriction to the bonds of `Y = h(X)` of
+`(h⁻¹ U, (h⁻¹)^*_U J)` (`AverageHolo.act`, `LatticeSymm.formPullback`).  The transport of a pair on
+a finite set is the push-forward, the pull-back along `h⁻¹` on the whole lattice. -/
+theorem transport_ofConfig (U : Config N n) (J : Form1 N n) :
+    (ofConfig X U J).transport h hY =
+      ofConfig Y (AverageHolo.act h⁻¹.bond U) (h⁻¹.formPullback U J) := by
+  ext b : 2
+  · rw [transport_U, ofConfig_U, ofConfig_U, h⁻¹.act_bond_apply U b.1, LatticeSymm.imageBond_inv,
+      LatticeSymm.sign_inv]
+    rfl
+  · rw [transport_J, ofConfig_J, ofConfig_J, h⁻¹.formPullback_apply U J b.1,
+      LatticeSymm.imageBond_inv, LatticeSymm.sign_inv]
+    rfl
+
+/-- **The transport of the pair of a configuration with its current is the pair of the pull-back
+along `h⁻¹`** (Core `def:grid-maps`(iii), `eq:current`), for a configuration with values in `G`:
+`r_*(U|_X, J(U)|_X) = (h⁻¹U|_Y, J(h⁻¹U)|_Y)` (`transport_ofConfig`, `LatticeSymm.current_act`). -/
+theorem transport_ofCurrent [NeZero N] {G : GaugeGroup N} (a : ℂ) (hG : G.LieInput)
+    {U : Config N n} (hU : LatticeKappa.IsGField G U) :
+    (ofCurrent a hG X U).transport h hY = ofCurrent a hG Y (AverageHolo.act h⁻¹.bond U) := by
+  rw [ofCurrent, transport_ofConfig, ofCurrent, h⁻¹.current_act a hG hU]
+
+end PairOn
 
 /-! ### The pull-back of the functions with values in `𝔤` -/
 
@@ -269,13 +355,15 @@ theorem pullbackWeight_proj (b : Fin 4 × Site n) (X : Mat) :
 /-- **The pull-back `B ↦ h^*_V B` of the functions with values in `𝔤`**, from those on a set `T`
 of positive bonds to those on its pre-image `T'` under `h_*`, `V` having its values in `G`:
 `(h^*_V B)(b) = B(h_* b)` where `h` keeps the orientation of `b`, and `-Ad_{V(h_* b)}⁻¹ B(h_* b)`
-where it reverses it (Core `def:grid-maps`(iii)).  It is the pull-back of the `1`-forms
-(`lieForm_lieFormPullback`) and it preserves the Lebesgue measure
-(`measurePreserving_lieFormPullback`).  The two sets are given separately, related by `hT`, so that
-`T` and `T'` may be sets which are equal without being so by definition. -/
+where it reverses it (Core `def:grid-maps`(iii)): the weighted permutation
+(`LinearEquiv.piCongr`) along `h_*` with the weights `LatticeSymm.pullbackWeight`.  It is the
+pull-back of the `1`-forms (`lieForm_lieFormPullback`) and it preserves the Lebesgue measure
+(`measurePreserving_lieFormPullback`, `LinearIsometryEquiv.volume_preserving_piCongr`).  The two
+sets are given separately, related by `hT`, so that `T` and `T'` may be sets which are equal without
+being so by definition. -/
 def lieFormPullback : (T → LieSpace hG) ≃ₗ[ℝ] (T' → LieSpace hG) :=
-  (LinearEquiv.funCongrLeft ℝ (LieSpace hG) (h.bondPermOn T T' hT)).trans
-    (LinearEquiv.piCongrRight fun b ↦ (h.pullbackWeight hG hV b).toLinearEquiv)
+  LinearEquiv.piCongr (h.bondPermOn T T' hT) fun b ↦
+    (h.pullbackWeight hG hV b).toLinearEquiv
 
 variable {hG h hV T T' hT}
 
@@ -306,15 +394,8 @@ variable (hG h hV T T' hT) in
 /-- **The pull-back preserves the Lebesgue measures** of the functions with values in `𝔤`: it
 permutes the bonds and acts at each bond by an isometry of `𝔤` (Core `lem:norms`(iii)). -/
 theorem measurePreserving_lieFormPullback :
-    MeasurePreserving (h.lieFormPullback hG hV T T' hT) volume volume := by
-  have hperm : MeasurePreserving (fun B : T → LieSpace hG ↦ B ∘ h.bondPermOn T T' hT)
-      volume volume :=
-    volume_preserving_arrowCongr' (h.bondPermOn T T' hT).symm (MeasurableEquiv.refl _)
-      (MeasurePreserving.id volume)
-  have hw : MeasurePreserving
-      (fun (B : T' → LieSpace hG) (b : T') ↦ h.pullbackWeight hG hV b (B b)) volume volume :=
-    volume_preserving_pi fun b ↦ (h.pullbackWeight hG hV b).measurePreserving
-  exact hw.comp hperm
+    MeasurePreserving (h.lieFormPullback hG hV T T' hT) volume volume :=
+  LinearIsometryEquiv.volume_preserving_piCongr _ _
 
 end LatticeSymm
 
