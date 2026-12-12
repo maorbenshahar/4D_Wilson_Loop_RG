@@ -224,11 +224,9 @@ theorem exists_isStepReferenceFamily [ConnectedSpace G.carrier] (K : MinimiserCo
   have hK' := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
   have hε₁ : H.newDataConstant ε ≤ H.cubeTest.a₁v :=
     hS.a₁v_eq ▸ hε.trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hB₃ : K.B₃ * max (H.newDataConstant ε) 0 ≤ β := by
-    have h₁ := (le_div_iff₀' K.B₃_pos).1 (hε.trans ((min_le_left _ _).trans (min_le_right _ _)))
-    rcases le_total (H.newDataConstant ε) 0 with h | h
-    · rw [max_eq_right h, mul_zero]; exact hβ.le
-    · rwa [max_eq_left h]
+  have hB₃ : K.B₃ * max (H.newDataConstant ε) 0 ≤ β :=
+    (le_div_iff₀' K.B₃_pos).1 (max_le (hε.trans ((min_le_left _ _).trans (min_le_right _ _)))
+      (div_nonneg hβ.le K.B₃_nonneg))
   refine IsReferenceFamily.glue_restrict (F := Vo.cast (C.L_mul_cellNum_succ (by omega)).symm)
     (Vref := fun w ↦ (H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
       (C.L_mul_cellNum_succ (by omega)).symm)

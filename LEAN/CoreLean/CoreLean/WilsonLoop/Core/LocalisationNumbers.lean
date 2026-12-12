@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 import CoreLean.WilsonLoop.Core.StepLocalisationField
 
@@ -36,7 +37,7 @@ discharges the coordinate setting of the step in the setting of the localisation
   are numbers for which the field exists and whose threshold gives the coordinate setting.
 * `LocalisationNumbers.IsCoordinateThreshold.isCoordinateStep_div`: a step in the setting is in
   the coordinate setting at `ε̂ = ε₁/(2L²(1 + κ_s))`, through `HistoryTests.newDataConstant_div_eq`
-  (`ε' = 2L²(1 + κ_s)ε̂` takes every value).
+  (`ε' = 2L²(1 + κ_s)ε̂` takes every value, `Core/NewDataConstant.lean`).
 
 ## Implementation notes
 
@@ -55,9 +56,6 @@ discharges the coordinate setting of the step in the setting of the localisation
   `‖B'‖ < ε` open.  Nothing is lost: `c₁₂` is existential, and the conclusion for `c₁₂` follows
   from the Core's for any larger number.  The number `a₈` of `prop:action-fluctuation`
   (`‖B'‖_∞ ≤ a₈`) depends on `L` and `G` only and is absorbed into `c₁₂`.
-* **The constant `ε'`.**  `HistoryTests.newDataConstant_div_eq` belongs with
-  `HistoryTests.newDataConstant` (`Core/OldTests.lean`), but that file has some fifty downstream
-  modules, so it stays here, next to its use.
 
 ## References
 
@@ -100,20 +98,9 @@ theorem summationC1_pos {L : ℕ} (hL : 1 ≤ L) {α δ : ℝ} (h : 0 < α * δ)
   unfold summationC1
   positivity
 
-variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-! ### The constant `ε'` -/
-
-omit [CompactSpace G.carrier] in
-/-- **`ε' = 2L²(1 + κ_s)ε̂` takes every value**: at `ε̂ = ε/(2L²(1 + κ_s))`, for `κ_s ≥ 0`. -/
-theorem HistoryTests.newDataConstant_div_eq (H : HistoryTests C G) (hκ : 0 ≤ H.κs) (ε : ℝ) :
-    H.newDataConstant (ε / (2 * C.L ^ 2 * (1 + H.κs))) = ε := by
-  have hL : (C.L : ℝ) ≠ 0 := by exact_mod_cast C.odd_L.pos.ne'
-  have hκ' : 1 + H.κs ≠ 0 := by positivity
-  rw [HistoryTests.newDataConstant]
-  field_simp
-
 /-! ### The numbers of the localisation expansion -/
+
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **The numbers of the localisation expansion** (Core `def:block-size`, `prop:parameter-field`),
 for the group `G`, the radius `r` and the scale factor `L`: the rates `ρ` of `def:block-size` with
@@ -218,15 +205,16 @@ theorem IsCoordinateThreshold.isCoordinateStep (h : P.IsCoordinateThreshold hr h
     S.IsCoordinateStep ε a₈ :=
   h K eMc S hS hε₁ hε ha₈
 
-/-- **A step in the setting is in the coordinate setting at the number `ε̂ = ε₁/(2L²(1 + κ_s))`**,
-for which `ε' = ε₁` (`HistoryTests.newDataConstant_div_eq`, with `κ_s ≥ 0`), below the threshold
+/-- **A step in the setting is in the coordinate setting at the number `ε̂ = ε₁/(2L²(1 + κ_s))`**
+(`HistoryTests.newDataFactor`), for which `ε' = ε₁` (`HistoryTests.newDataConstant_div_eq`, with
+`κ_s ≥ 0`), below the threshold
 (`IsLocalisationSetting.le_threshold`): in the Core the data are regular with the constant
 `ε₁ = ε'` of `lem:old-tests`. -/
 theorem IsCoordinateThreshold.isCoordinateStep_div (h : P.IsCoordinateThreshold hr hG)
     (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁) {a₈ : ℝ}
     (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L) :
-    S.IsCoordinateStep (ε₁ / (2 * C.L ^ 2 * (1 + H.κs))) a₈ :=
-  have he := H.newDataConstant_div_eq hS.κs_nonneg ε₁
+    S.IsCoordinateStep (ε₁ / H.newDataFactor) a₈ :=
+  have he := H.newDataConstant_div_eq (by linarith [hS.κs_nonneg]) ε₁
   h.isCoordinateStep hS he.ge (he.trans_le (hS.le_threshold (P.threshold_pos K eMc).le)) ha₈
 
 end LocalisationNumbers

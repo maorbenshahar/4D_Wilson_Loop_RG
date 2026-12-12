@@ -65,7 +65,7 @@ and the expansion of the words of the empty family at the step derived from it i
   transports are used, `𝔱 = m`"), and `κ_s ≥ 0`, a standing condition of the Core as well
   (`def:parameters`: `κ_s ∈ (0, 1]`), through which the constant `ε₁` of the regularity is a
   constant `ε' = 2L²(1 + κ_s)ε̂` of `lem:old-tests` (`HistoryTests.newDataConstant_div_eq`,
-  `Core/LocalisationNumbers.lean`).
+  `Core/NewDataConstant.lean`).
 * **The field `B'`** is a `1`-form on all the bonds of `T^{(n)}`; the Core's constraint field
   `𝔟` is `a_n⁻¹B'` on `𝖻(Ω_{n+1})` and `0` on the other bonds of the layers, so that `𝐇` and the
   block field (`HistoryTests.BoundaryChangeStep.blockField`) read `B'` on `𝖻(Ω_{n+1})` only.
