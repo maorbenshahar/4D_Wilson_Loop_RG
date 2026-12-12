@@ -53,8 +53,9 @@ with values in any real vector space, as the straight average `blockLineAverage`
   background `U` (Core `def:relative-average-order`, `eq:composite-linear-part`), and the block
   and path mean above is a result about it at `U = 1` (Core `prop:momentum-space`(i)).  Here
   `Q_i = Q_i(id)` is defined by that closed form, upstream's `MomentumTorus.Qop`.  Its
-  identification with the linear part of `M^i` (`fieldAverage`) at the trivial field, the
-  derivative of `fieldAverage` at `1`, is not proved yet.
+  identification with the linear part of `M^i` (`fieldAverage`) at the trivial field, up to a
+  gradient, is `Scales.exists_hasFDerivAt_logField_fieldAverage_expField`
+  (`Core/FieldAverageLinear.lean`).
 
 ## References
 

@@ -106,6 +106,7 @@ import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
+import CoreLean.WilsonLoop.Core.FieldAverageLinear
 import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.Filling
 import CoreLean.WilsonLoop.Core.FittingSequences
