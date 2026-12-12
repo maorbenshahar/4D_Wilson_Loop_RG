@@ -11,7 +11,8 @@ irreducible unitary representations `π`, `σ` of [WL] `def:loop-ensemble`(iii)
 (`CoreLean.WilsonLoop.Irrep`) this file proves the **Schur orthogonality relations** of the matrix
 coefficients,
 `∫ π(g)_{ij} conj σ(g)_{kl} dμ(g) = 0` if `π` and `σ` are not equivalent, and
-`⨍ π(g)_{ij} conj π(g)_{kl} dμ(g) = δ_{ik} δ_{jl} / dim π`,
+`⨍ π(g)_{ij} conj π(g)_{kl} dμ(g) = δ_{ik} δ_{jl} / dim π`, with their form against the inverse,
+`⨍ π(g)_{ij} π(g⁻¹)_{kl} dμ(g) = δ_{il} δ_{jk} / dim π`,
 and the **orthogonality of the normalised characters** `χ_π = (dim π)⁻¹ Tr π`:
 `∫ χ_π conj χ_σ dμ = 0` if `π` and `σ` are not equivalent, and `1 / (dim π)²` if they are and `μ`
 is a probability measure.  With Mathlib's (unnormalised) characters the latter reads
@@ -23,6 +24,9 @@ is a probability measure.  With Mathlib's (unnormalised) characters the latter r
 * `CoreLean.WilsonLoop.Irrep.integral_toHom_mul_conj_toHom_eq_zero`,
   `CoreLean.WilsonLoop.Irrep.average_toHom_mul_conj_toHom`,
   `CoreLean.WilsonLoop.Irrep.integral_toHom_mul_conj_toHom`: the matrix coefficients.
+* `CoreLean.WilsonLoop.Irrep.average_toHom_mul_toHom_inv`,
+  `CoreLean.WilsonLoop.Irrep.integral_toHom_mul_toHom_inv`: the matrix coefficients against those
+  of the inverse, with no unitarity.
 * `CoreLean.WilsonLoop.Irrep.average_character_toRepresentation_mul_conj`,
   `CoreLean.WilsonLoop.Irrep.integral_character_toRepresentation_mul_conj`: Mathlib's characters
   are orthonormal.
@@ -128,6 +132,30 @@ theorem integral_toHom_mul_conj_toHom [IsProbabilityMeasure μ] (i j k l : Fin �
       conj ((π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) k l) ∂μ =
         if i = k ∧ j = l then (π.dim : ℂ)⁻¹ else 0 := by
   rw [← average_eq_integral, average_toHom_mul_conj_toHom]
+
+variable (π) in
+/-- **The matrix coefficients against those of the inverse**:
+`⨍ π(g)_{ij} π(g⁻¹)_{kl} dμ(g) = δ_{il} δ_{jk} / dim π`, for every finite nonzero left-invariant
+measure.  No unitarity is used. -/
+theorem average_toHom_mul_toHom_inv [IsFiniteMeasure μ] [NeZero μ] (i j k l : Fin π.dim) :
+    ⨍ g, (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) i j *
+      (π.toHom g⁻¹ : Matrix (Fin π.dim) (Fin π.dim) ℂ) k l ∂μ =
+        if i = l ∧ j = k then (π.dim : ℂ)⁻¹ else 0 := by
+  have := π.isContinuous_toRepresentation.average_apply_mul_apply_inv (μ := μ)
+    (LinearMap.proj i) (LinearMap.proj k) (Pi.single j 1) (Pi.single l 1)
+  simp only [toRepresentation_apply_apply, LinearMap.coe_proj, Function.eval,
+    Module.finrank_fin_fun, Matrix.mulVec_single_one, Matrix.col_apply] at this
+  rw [this]
+  by_cases hil : i = l <;> by_cases hjk : j = k <;> simp [hil, hjk, eq_comm]
+
+variable (π) in
+/-- **The matrix coefficients against those of the inverse**, for a left-invariant probability
+measure such as `haar G`: `∫ π(g)_{ij} π(g⁻¹)_{kl} dμ(g) = δ_{il} δ_{jk} / dim π`. -/
+theorem integral_toHom_mul_toHom_inv [IsProbabilityMeasure μ] (i j k l : Fin π.dim) :
+    ∫ g, (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) i j *
+      (π.toHom g⁻¹ : Matrix (Fin π.dim) (Fin π.dim) ℂ) k l ∂μ =
+        if i = l ∧ j = k then (π.dim : ℂ)⁻¹ else 0 := by
+  rw [← average_eq_integral, average_toHom_mul_toHom_inv]
 
 /-! ### Characters -/
 

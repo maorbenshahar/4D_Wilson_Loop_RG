@@ -26,11 +26,16 @@ orthogonality relations** for the matrix coefficients:
 * `⨍ ⟪v, ρ g w⟫ conj ⟪v', ρ g w'⟫ dμ(g) = ⟪w', w⟫ ⟪v, v'⟫ / dim V`
   (`Representation.IsContinuous.average_inner_mul_conj_inner`).
 
+With no unitarity, the rank-one operator `x ↦ ℓ' x v` gives the relation against the inverse,
+`⨍ ℓ (ρ g v) ℓ' (ρ g⁻¹ w) dμ(g) = ℓ' v ℓ w / dim V` for linear functionals `ℓ`, `ℓ'`
+(`Representation.IsContinuous.average_apply_mul_apply_inv`).
+
 ## Main statements
 
 * `Representation.IsContinuous.average_char_orthonormal`,
   `Representation.IsContinuous.integral_char_mul_char_inv_eq_zero`: orthogonality of characters.
 * `Representation.average_linHomCLM_eq_zero`, `Representation.IsContinuous.average_linHomCLM_self`.
+* `Representation.IsContinuous.average_apply_mul_apply_inv`: the coefficients against the inverse.
 * `Representation.IsContinuous.integral_inner_mul_conj_inner_eq_zero`,
   `Representation.IsContinuous.average_inner_mul_conj_inner`.
 
@@ -134,15 +139,26 @@ theorem IsContinuous.average_linHomCLM_self [MeasurableMul G] [μ.IsMulLeftInvar
     [IsFiniteMeasure μ] [NeZero μ] [IsIrreducible ρ] (hρ : ρ.IsContinuous) (A : V →L[ℂ] V) :
     (ρ.linHomCLM ρ).average μ A =
       (LinearMap.trace ℂ V (A : V →ₗ[ℂ] V) / finrank ℂ V : ℂ) • (1 : V →L[ℂ] V) := by
-  obtain ⟨c, hc⟩ := IsIrreducible.exists_eq_smul_one_of_commute (ρ := ρ)
+  have h := IsIrreducible.eq_trace_div_finrank_smul_one_of_commute (ρ := ρ)
     (isIntertwiningMap_iff_commute.1 (isIntertwiningMap_average_linHomCLM (μ := μ) A))
-  have := IsIrreducible.nontrivial ρ
-  have hd : (finrank ℂ V : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Module.finrank_pos.ne'
-  have htr := hρ.trace_average_linHomCLM_self (μ := μ) A
-  rw [hc, map_smul, LinearMap.trace_one, smul_eq_mul] at htr
-  rw [← htr, mul_div_cancel_right₀ _ hd]
+  rw [hρ.trace_average_linHomCLM_self] at h
   ext v
-  simpa using congr($hc v)
+  simpa using congr($h v)
+
+/-- **Schur orthogonality against the inverse**: for an irreducible continuous representation `ρ`
+of a compact group, a finite nonzero left-invariant measure, linear functionals `ℓ`, `ℓ'` and
+vectors `v`, `w`, `⨍ ℓ (ρ g v) ℓ' (ρ g⁻¹ w) dμ(g) = ℓ' v ℓ w / dim V`.  No unitarity is used: it
+is the average of `ρ g ∘ A ∘ ρ g⁻¹` for the rank-one `A x = ℓ' x v`, evaluated at `w` and read by
+`ℓ`. -/
+theorem IsContinuous.average_apply_mul_apply_inv [MeasurableMul G] [μ.IsMulLeftInvariant]
+    [IsFiniteMeasure μ] [NeZero μ] [IsIrreducible ρ] (hρ : ρ.IsContinuous)
+    (ℓ ℓ' : Module.Dual ℂ V) (v w : V) :
+    ⨍ g, ℓ (ρ g v) * ℓ' (ρ g⁻¹ w) ∂μ = ℓ' v * ℓ w / finrank ℂ V := by
+  refine ((congrArg _ (funext fun g ↦ ?_)).trans ((hρ.linHomCLM hρ).map_average (μ := μ) ((ℓ ∘ₗ
+    (ContinuousLinearMap.apply ℂ V w : (V →L[ℂ] V) →ₗ[ℂ] V)) ∘ₗ
+      LinearMap.applyₗ (LinearMap.toContinuousLinearMap (ℓ'.smulRight v)))).symm).trans ?_
+  · simp [mul_comm]
+  · simp [hρ.average_linHomCLM_self, mul_div_assoc, mul_comm]
 
 end Average
 

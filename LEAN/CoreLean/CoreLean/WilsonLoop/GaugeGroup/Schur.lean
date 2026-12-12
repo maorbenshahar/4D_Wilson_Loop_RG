@@ -14,6 +14,8 @@ or invertible.
   commuting with `π(G)` is `ω 1`.
 * `CoreLean.WilsonLoop.Irrep.eq_ntr_smul_one_of_commute`: then `A = tr(A) 1`, with the
   normalised trace `tr`.
+* `CoreLean.WilsonLoop.Irrep.eq_ntr_smul_one_of_toHom_mul_mul_toHom_inv_eq`: a matrix `Y` with
+  `π(u) Y π(u⁻¹) = Y` for all `u` is `tr(Y) 1`, the flat value of [WL] `sec:small-field-map`.
 * `CoreLean.WilsonLoop.Irrep.bijective_mulVec_or_eq_zero`: **Schur's lemma for two
   representations**: a matrix `A` with `A π(g) = σ(g) A` is `0` or bijective.
 * `CoreLean.WilsonLoop.Irrep.equivOfIntertwining`: a nonzero such `A` is an equivalence of the
@@ -28,13 +30,16 @@ or invertible.
 (`Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed`, through
 `Representation.IsIrreducible.exists_eq_smul_one_of_commute`), applied to the representation
 `Irrep.toRepresentation`, which is irreducible (`Irrep.isIrreducible_toRepresentation`); a matrix
-commuting with `π(G)` is an intertwining map of it (`Irrep.isIntertwiningMap_toLin'_iff`).  It was
+commuting with `π(G)` is an intertwining map of it (`Irrep.isIntertwiningMap_toLin'_iff`), and the
+multiple is the normalised trace by
+`Representation.IsIrreducible.eq_trace_div_finrank_smul_one_of_commute`.  It was
 first written for the centre of `G`, whose case is `Irrep.toHom_center_eq_character_smul`
 (`Proof/CentreSymmetry.lean`), through `Irrep.commute_toHom_center`.
 
 ## References
 
-* [WL] `rem:winding` (the centre), `eq:casimir-number` (the Casimir operator).
+* [WL] `rem:winding` (the centre), `eq:casimir-number` (the Casimir operator),
+  `sec:small-field-map` (the flat parts) and `sec:reference-gas` (the flat values `c_W`).
 -/
 
 namespace CoreLean
@@ -45,27 +50,37 @@ namespace Irrep
 
 variable {N : ℕ} {G : GaugeGroup N} (π : Irrep G)
 
-/-- **Schur's lemma**: a matrix which commutes with every `π(g)` of an irreducible
-representation `π` is a multiple of the identity. -/
-theorem exists_eq_smul_one_of_commute {A : Matrix (Fin π.dim) (Fin π.dim) ℂ}
-    (hA : ∀ g : G.carrier, Commute A (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ)) :
-    ∃ ω : ℂ, A = ω • 1 := by
-  obtain ⟨ω, hω⟩ := Representation.IsIrreducible.exists_eq_smul_one_of_commute
-    (ρ := π.toRepresentation) (f := Matrix.toLin' A) <|
-      Representation.isIntertwiningMap_iff_commute.1 <|
-        isIntertwiningMap_toLin'_iff.2 fun g ↦ (hA g).eq
-  refine ⟨ω, Matrix.toLin'.injective ?_⟩
-  rw [hω, map_smul, Matrix.toLin'_one, Module.End.one_eq_id]
-
 /-- **Schur's lemma, with the multiple**: a matrix `A` which commutes with every `π(g)` is
 `tr(A) 1`, with the normalised trace `tr = (dim π)⁻¹ Tr`. -/
 theorem eq_ntr_smul_one_of_commute {A : Matrix (Fin π.dim) (Fin π.dim) ℂ}
     (hA : ∀ g : G.carrier, Commute A (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ)) :
     A = ntr A • 1 := by
-  obtain ⟨ω, rfl⟩ := π.exists_eq_smul_one_of_commute hA
-  have h : (π.dim : ℂ) ≠ 0 := Nat.cast_ne_zero.2 π.dim_pos.ne'
-  rw [ntr, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul, mul_comm ω,
-    inv_mul_cancel_left₀ h]
+  refine Matrix.toLin'.injective <|
+    (Representation.IsIrreducible.eq_trace_div_finrank_smul_one_of_commute
+      (ρ := π.toRepresentation) (f := Matrix.toLin' A) <|
+        Representation.isIntertwiningMap_iff_commute.1 <|
+          isIntertwiningMap_toLin'_iff.2 fun g ↦ (hA g).eq).trans ?_
+  simp [ntr, Matrix.trace_toLin'_eq, div_eq_inv_mul, Module.End.one_eq_id]
+
+/-- **Schur's lemma**: a matrix which commutes with every `π(g)` of an irreducible
+representation `π` is a multiple of the identity. -/
+theorem exists_eq_smul_one_of_commute {A : Matrix (Fin π.dim) (Fin π.dim) ℂ}
+    (hA : ∀ g : G.carrier, Commute A (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ)) :
+    ∃ ω : ℂ, A = ω • 1 :=
+  ⟨ntr A, π.eq_ntr_smul_one_of_commute hA⟩
+
+/-- **The flat value is a scalar**: a matrix `Y` with `π(u) Y π(u⁻¹) = Y` for every `u ∈ G` is
+`tr(Y) 1`, with the normalised trace `tr`.  This is [WL] `sec:small-field-map` ("The flat
+parts"): the flat value of a group on one loop, the insertion at the trivial background, is
+invariant under the constant gauge transformations, which fix that background, and by Schur's
+lemma it is the multiple `c_W id` of the identity, `c_W` being its normalised trace (the activities
+of the reference gas, [WL] `sec:reference-gas`). -/
+theorem eq_ntr_smul_one_of_toHom_mul_mul_toHom_inv_eq {Y : Matrix (Fin π.dim) (Fin π.dim) ℂ}
+    (hY : ∀ u : G.carrier, (π.toHom u : Matrix (Fin π.dim) (Fin π.dim) ℂ) * Y * π.toHom u⁻¹ = Y) :
+    Y = ntr Y • 1 :=
+  π.eq_ntr_smul_one_of_commute fun u ↦
+    calc Y * π.toHom u = π.toHom u * Y * π.toHom u⁻¹ * π.toHom u := by rw [hY u]
+      _ = π.toHom u * Y := by simp [Matrix.mul_assoc]
 
 /-- **Schur's lemma for two irreducible representations**: a matrix `A` with `A π(g) = σ(g) A` for
 every `g` is `0`, or it is bijective (so that `π` and `σ` are equivalent). -/

@@ -1,3 +1,5 @@
+import Mathlib.LinearAlgebra.Trace
+import Mathlib.RepresentationTheory.Invariants
 import Mathlib.RepresentationTheory.Irreducible
 import Mathlib.RepresentationTheory.Submodule
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
@@ -17,7 +19,10 @@ invariant submodule is `⊥` or `⊤` (`Representation.isIrreducible_iff`).  Sch
 Mathlib states for the bundled intertwining maps
 (`Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed`), is restated
 for an endomorphism which commutes with every `ρ g`
-(`Representation.IsIrreducible.exists_eq_smul_one_of_commute`).
+(`Representation.IsIrreducible.exists_eq_smul_one_of_commute`); in characteristic zero the multiple
+is the normalised trace (`Representation.IsIrreducible.eq_trace_div_finrank_smul_one_of_commute`),
+in particular for an endomorphism which is invariant under the conjugation by every `ρ g`
+(`Representation.IsIrreducible.eq_trace_div_finrank_smul_one_of_mem_invariants_linHom`).
 
 ## Main statements
 
@@ -32,6 +37,10 @@ for an endomorphism which commutes with every `ρ g`
 * `Representation.IsIrreducible.exists_eq_smul_one_of_commute`: **Schur's lemma** over an
   algebraically closed field, for an endomorphism of a finite-dimensional irreducible
   representation which commutes with the action.
+* `Representation.IsIrreducible.eq_trace_div_finrank_smul_one_of_commute`,
+  `Representation.IsIrreducible.eq_trace_div_finrank_smul_one_of_mem_invariants_linHom`: the
+  multiple is `Tr f / dim V` in characteristic zero; the second form is the flat value of [WL]
+  `sec:small-field-map`.
 * `Representation.Equiv.isIrreducible_iff`: equivalent representations are irreducible together,
   since an equivalence identifies their subrepresentations (`Subrepresentation.orderIsoMapComap`).
 
@@ -113,6 +122,30 @@ theorem IsIrreducible.exists_eq_smul_one_of_commute [ρ.IsIrreducible] [FiniteDi
     (f.intertwiningMap_of_isIntertwiningMap ρ ρ (isIntertwiningMap_iff_commute.2 hf).1)
   refine ⟨c, LinearMap.ext fun v ↦ ?_⟩
   simpa using (DFunLike.congr_fun hc v).symm
+
+/-- **Schur's lemma, with the multiple**: over an algebraically closed field of characteristic
+zero, an endomorphism `f` of a finite-dimensional irreducible representation which commutes with
+every `ρ g` is `(Tr f / dim V) • 1`. -/
+theorem IsIrreducible.eq_trace_div_finrank_smul_one_of_commute [ρ.IsIrreducible]
+    [FiniteDimensional k V] [IsAlgClosed k] [CharZero k] {f : Module.End k V}
+    (hf : ∀ g, Commute f (ρ g)) : f = (LinearMap.trace k V f / Module.finrank k V) • 1 := by
+  obtain ⟨c, rfl⟩ := exists_eq_smul_one_of_commute hf
+  have := IsIrreducible.nontrivial ρ
+  have hd : (Module.finrank k V : k) ≠ 0 := Nat.cast_ne_zero.2 Module.finrank_pos.ne'
+  rw [map_smul, LinearMap.trace_one, smul_eq_mul, mul_div_cancel_right₀ _ hd]
+
+/-- **An endomorphism invariant under conjugation is a scalar**: over an algebraically closed
+field of characteristic zero, an endomorphism `f` of a finite-dimensional irreducible
+representation with `ρ g ∘ f ∘ ρ g⁻¹ = f` for every `g` (`f` invariant under Mathlib's
+`linHom ρ ρ`) is `(Tr f / dim V) • 1`.  This is how [WL] `sec:small-field-map` ("The flat parts")
+finds the flat value of a group: invariant under the constant gauge transformations, it is
+`c_W id` by Schur's lemma. -/
+theorem IsIrreducible.eq_trace_div_finrank_smul_one_of_mem_invariants_linHom {G : Type*}
+    [Group G] {ρ : Representation k G V} [ρ.IsIrreducible] [FiniteDimensional k V]
+    [IsAlgClosed k] [CharZero k] {f : Module.End k V} (hf : f ∈ (linHom ρ ρ).invariants) :
+    f = (LinearMap.trace k V f / Module.finrank k V) • 1 :=
+  eq_trace_div_finrank_smul_one_of_commute <| isIntertwiningMap_iff_commute.1 <|
+    (mem_linHom_invariants_iff_isIntertwining f).1 hf
 
 /-! ### Equivalent representations -/
 
