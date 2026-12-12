@@ -181,6 +181,7 @@ spacing there). -/
 def IsUniformlyDominating (κ : ObjKind (N := N) (S := S) E) : Prop :=
   ∃ C, ∀ U f, ‖f‖ ≤ C * ∑ y, κ.blk U f y
 
+/-- A dominating constant for all the configurations is one at each configuration. -/
 theorem IsUniformlyDominating.dominates (h : κ.IsUniformlyDominating)
     (U : Config N (SequenceAverages.N0 S)) : ∃ C, ∀ f, ‖f‖ ≤ C * ∑ y, κ.blk U f y :=
   h.imp fun _ hC ↦ hC U

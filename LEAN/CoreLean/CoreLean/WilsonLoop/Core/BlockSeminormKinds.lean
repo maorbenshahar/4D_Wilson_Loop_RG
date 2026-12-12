@@ -65,6 +65,7 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 
 /-! ### Families of matrices at sites -/
 
+/-- The data on the layers are families of matrices at the sites of the layers. -/
 theorem dataKind_isPointwise :
     (dataKind (N := N) S).IsPointwise (BlockFormDirichlet.LayerBump.initialFine S) LinearMap.id :=
   ⟨Function.injective_id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
@@ -73,25 +74,31 @@ theorem dataKind_isPointwise :
 abbrev form1Values : Form1 N (SequenceAverages.N0 S) →ₗ[ℂ] Fin 4 × Fine → Mat :=
   (LinearEquiv.curry ℂ Mat (Fin 4) Fine).symm.toLinearMap
 
+/-- The sources (`1`-forms) are families of matrices at the pairs `(μ, x)`. -/
 theorem sourceKind1_isPointwise :
     (sourceKind1 (N := N) (S := S)).IsPointwise Prod.snd form1Values :=
   ⟨(LinearEquiv.curry ℂ Mat (Fin 4) Fine).symm.injective, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
+/-- The fields (`1`-forms) are families of matrices at the pairs `(μ, x)`. -/
 theorem fieldKind1_isPointwise (β : ℝ) :
     (fieldKind1 (N := N) (S := S) β).IsPointwise Prod.snd form1Values :=
   ⟨(LinearEquiv.curry ℂ Mat (Fin 4) Fine).symm.injective, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
+/-- The sources (`0`-forms) are families of matrices at the sites. -/
 theorem sourceKind_isPointwise : (sourceKind (N := N) (S := S)).IsPointwise id LinearMap.id :=
   ⟨Function.injective_id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
+/-- The fields (`0`-forms) are families of matrices at the sites. -/
 theorem fieldKind_isPointwise (β : ℝ) :
     (fieldKind (N := N) (S := S) β).IsPointwise id LinearMap.id :=
   ⟨Function.injective_id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
+/-- The fields with their Laplacians are families of matrices at the sites. -/
 theorem fieldLapKind_isPointwise (β : ℝ) :
     (fieldLapKind (N := N) (S := S) β).IsPointwise id LinearMap.id :=
   ⟨Function.injective_id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
+/-- The data on `𝐁`, in upstream's form, are families of matrices at all the sites. -/
 theorem pointDataKind_isPointwise : (pointDataKind (N := N) (S := S)).IsPointwise id LinearMap.id :=
   ⟨Function.injective_id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
@@ -117,6 +124,7 @@ def divValues :
   map_add' _ _ := funext fun | .inl _ => rfl | .inr (.inl _) => rfl | .inr (.inr _) => rfl
   map_smul' _ _ := funext fun | .inl _ => rfl | .inr (.inl _) => rfl | .inr (.inr _) => rfl
 
+/-- The sources in divergence form are families of matrices at the positions `DivPos`. -/
 theorem divKind_isPointwise (β : ℝ) :
     (divKind (N := N) (S := S) β).IsPointwise DivPos.site divValues where
   injective _ _ h := Prod.ext (funext₃ fun μ ν x ↦ congrFun h (.inl (μ, ν, x)))
@@ -253,6 +261,8 @@ section FieldLap
 variable (β : ℝ)
 
 omit [NeZero N] in
+/-- The block norm of a field with its Laplacian: `N_y(u) + a_j‖Δ_𝐔u‖_{∞,Δ(y)}`, the spacing
+`a_j = a₀L^{j(y)}` (`def:divergence-kinds`(v)). -/
 theorem fieldLapKind_blk (U : Config N (SequenceAverages.N0 S)) (u : Fine → Mat) (y : Bp S) :
     (fieldLapKind (N := N) (S := S) β).blk U u y = retainedBlockNorm U β (.field 1) (fun _ ↦ u) y +
       a0 S * aB S y * supSet (fun _ : Unit ↦ Lap (PairConcrete.aC S) U u) (blockOf y) :=
@@ -305,6 +315,9 @@ section Div
 variable (β : ℝ)
 
 omit [NeZero N] in
+/-- The block norm of a source in divergence form: `‖p'‖_{∞,Δ(y)} + a_j⁻¹(‖K'‖_{∞,Δ̃(y)} +
+[K']_{β;y} + ‖ψ'‖_{∞,Δ̃(y)} + [ψ']_{β;y})`, the spacing `a_j = a₀L^{j(y)}`
+(`def:divergence-kinds`(iv)). -/
 theorem divKind_blk (U : Config N (SequenceAverages.N0 S))
     (s : Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
       Form1 N (SequenceAverages.N0 S)) (y : Bp S) :

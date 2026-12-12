@@ -96,7 +96,9 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 
 /-! ### The block of a site -/
 
-/-- **The point of `𝐁` whose block contains a site**: its block centre `bc(x)`. -/
+/-- **The point of `𝐁` whose block contains a site** (Core, the remark after `def:sequence`: the
+point `y(x)` of `𝐁` with `x ∈ Δ(y(x))`, the blocks `Δ(y)` of `eq:cells`): its block centre
+`bc(x)`. -/
 def blockPoint (x : Fine) : Bp S := ⟨bc S.toDomSeq x, bc_mem_detB S x⟩
 
 @[simp]
