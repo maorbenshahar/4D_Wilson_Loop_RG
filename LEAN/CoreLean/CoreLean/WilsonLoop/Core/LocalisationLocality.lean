@@ -36,6 +36,9 @@ expansion.
   set `𝔖` of cubes, the field vanishes at the positive bonds outside `Z(𝔖)`.
 * `CoreLean.WilsonLoop.LocalisationField.IsLocal H Γ Δ Δ'`: [WL] property (b), with `Z(𝔖)`
   replaced by the bonds `Y(𝔖)` whose cube lies in `𝔖`.
+* `CoreLean.WilsonLoop.cubeIndicator Δ' Y B`: the restriction of a field `B` to the bonds whose
+  cube `Δ'` lies in a set `Y` of cubes, extended by zero; its norm is the supremum `|B|_Y`
+  (`norm_cubeIndicator_le_iff`).
 
 ## Main statements
 
@@ -47,9 +50,12 @@ expansion.
 * `CoreLean.WilsonLoop.LocalisationField.IsLocal.toFun_congr_of_mem_parts`: the field `𝐇_Y` on a
   component `Y` does not depend on the other components: two sets `𝔖`, `𝔖'` having `Y` as a
   common component give the same field on `Y`.
-* `CoreLean.WilsonLoop.LocalisationField.IsLocal.norm_toFun_le_on`: the bound
-  `|𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y` of `eq:localised-h-bound`, by any `r ≥ 0` bounding `B'` on the bonds
-  of `B'` whose cube `Δ'` lies in `Y` (so `𝐇` vanishes on `Y` when there are none).
+* `CoreLean.WilsonLoop.LocalisationField.IsLocal.toFun_cubeIndicator`: on a component `Y`, the
+  field at `B'` is the field at the restriction of `B'` to `Y`.
+* `CoreLean.WilsonLoop.LocalisationField.IsLocal.norm_toFun_le_norm_cubeIndicator`: the bound
+  `|𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y` of `eq:localised-h-bound`, with `|B'|_Y` the norm of the restriction
+  of `B'` to the bonds of `B'` whose cube `Δ'` lies in `Y`;
+  `LocalisationField.IsLocal.norm_toFun_le_on`: the same by any `r ≥ 0` bounding `B'` there.
 * `CoreLean.WilsonLoop.LocalisationField.IsLocal.toFun_congr_right`: for parameters vanishing
   outside `𝔖`, the field reads `B'` at the bonds of `Y(𝔖)` only.
 * `CoreLean.WilsonLoop.LocalisationField.IsLocal.dependsOnTouching`: at the positive bond `(μ, x)`
@@ -93,7 +99,8 @@ expansion.
 * **The local bound.**  The structure bounds the field by the supremum `‖B'‖` of `B'` on all the
   bonds; the bound `|𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y` of `eq:localised-h-bound` by its supremum on the
   bonds of `B'` whose cube `Δ'` lies in `Y` follows from the locality, by replacing `B'` with its
-  extension by zero from those bonds (`IsLocal.norm_toFun_le_on`).
+  extension by zero from those bonds (`cubeIndicator`, `IsLocal.toFun_cubeIndicator`,
+  `IsLocal.norm_toFun_le_norm_cubeIndicator`).
 * **The domain.**  The field of the structure is a total function, defined by the source on the
   polydisc only; the locality is asked on the polydisc `H.domain`, where the source states it.
 * **The pair.**  The structure is a field at a fixed pair `(U_{k+1}, J(U_{k+1}))`, so the dependence
@@ -124,6 +131,105 @@ theorem CubeGrid.cubeOf_posCoord_mem_bondCubes {n : ℕ} (g : CubeGrid n) (t : B
   obtain ⟨x, μ, _ | _⟩ := t
   · simp [Bond.plus]
   · simp
+
+/-! ### The restriction of a field to the bonds of a set of cubes -/
+
+section CubeIndicator
+
+variable {m : ℕ} {ι E : Type*} (Δ' : Fin 4 → Site m → ι)
+
+/-- **The restriction of a field to the bonds of a set of cubes**, extended by zero to the other
+bonds ([WL] `sec:localisation-expansion`(c): the field `B'` on the bonds of `Y`, whose supremum is
+`|B'|_Y`): for an assignment `Δ' μ x` of a cube to every positive bond `(μ, x)`, the field which is
+`B μ x` at the bonds whose cube lies in `Y` and `0` at the others, the indicator
+(`Set.indicator`) of these bonds at each direction. -/
+def cubeIndicator [Zero E] (Y : Set ι) (B : Fin 4 → Site m → E) : Fin 4 → Site m → E :=
+  fun μ ↦ {x | Δ' μ x ∈ Y}.indicator (B μ)
+
+variable {Δ'} {Y Y' : Set ι} {μ : Fin 4} {x : Site m}
+
+section Zero
+
+variable [Zero E] {B B' : Fin 4 → Site m → E}
+
+theorem cubeIndicator_apply [Decidable (Δ' μ x ∈ Y)] :
+    cubeIndicator Δ' Y B μ x = if Δ' μ x ∈ Y then B μ x else 0 := by
+  split_ifs with h
+  · exact Set.indicator_of_mem (s := {x | Δ' μ x ∈ Y}) h _
+  · exact Set.indicator_of_notMem (s := {x | Δ' μ x ∈ Y}) h _
+
+@[simp]
+theorem cubeIndicator_of_mem (h : Δ' μ x ∈ Y) : cubeIndicator Δ' Y B μ x = B μ x :=
+  Set.indicator_of_mem (s := {x | Δ' μ x ∈ Y}) h _
+
+@[simp]
+theorem cubeIndicator_of_notMem (h : Δ' μ x ∉ Y) : cubeIndicator Δ' Y B μ x = 0 :=
+  Set.indicator_of_notMem (s := {x | Δ' μ x ∈ Y}) h _
+
+@[simp]
+theorem cubeIndicator_univ : cubeIndicator Δ' Set.univ B = B := by
+  funext μ x
+  simp
+
+@[simp]
+theorem cubeIndicator_empty : cubeIndicator Δ' ∅ B = 0 := by
+  funext μ x
+  simp
+
+@[simp]
+theorem cubeIndicator_zero : cubeIndicator Δ' Y (0 : Fin 4 → Site m → E) = 0 := by
+  funext μ x
+  by_cases h : Δ' μ x ∈ Y <;> simp [h]
+
+/-- Restricting twice restricts to the intersection. -/
+@[simp]
+theorem cubeIndicator_cubeIndicator :
+    cubeIndicator Δ' Y (cubeIndicator Δ' Y' B) = cubeIndicator Δ' (Y ∩ Y') B := by
+  funext μ x
+  by_cases h : Δ' μ x ∈ Y <;> by_cases h' : Δ' μ x ∈ Y' <;> simp [h, h']
+
+/-- The restriction to `Y` reads the field at the bonds of `Y` only. -/
+theorem cubeIndicator_congr (h : ∀ μ x, Δ' μ x ∈ Y → B μ x = B' μ x) :
+    cubeIndicator Δ' Y B = cubeIndicator Δ' Y B' := by
+  funext μ x
+  by_cases hx : Δ' μ x ∈ Y
+  · simp [hx, h μ x hx]
+  · simp [hx]
+
+end Zero
+
+section Norm
+
+variable [NeZero m] [SeminormedAddGroup E] {B : Fin 4 → Site m → E}
+
+/-- The restriction to a set of cubes has at most the supremum norm of the field. -/
+theorem norm_cubeIndicator_le : ‖cubeIndicator Δ' Y B‖ ≤ ‖B‖ :=
+  Pi.norm_mono fun μ ↦ Pi.norm_mono fun x ↦ by
+    by_cases h : Δ' μ x ∈ Y <;> simp [h]
+
+/-- **The supremum `|B|_Y`**: a bound `r ≥ 0` of the field at the bonds of `Y` bounds its
+restriction to `Y`. -/
+theorem norm_cubeIndicator_le_of_forall {r : ℝ} (hr₀ : 0 ≤ r)
+    (hr : ∀ μ x, Δ' μ x ∈ Y → ‖B μ x‖ ≤ r) : ‖cubeIndicator Δ' Y B‖ ≤ r :=
+  (pi_norm_le_iff_of_nonneg hr₀).2 fun μ ↦ (pi_norm_le_iff_of_nonneg hr₀).2 fun x ↦ by
+    by_cases h : Δ' μ x ∈ Y
+    · simpa [h] using hr μ x h
+    · simpa [h] using hr₀
+
+/-- The restriction to `Y` bounds the field at every bond of `Y`. -/
+theorem norm_apply_le_norm_cubeIndicator (h : Δ' μ x ∈ Y) : ‖B μ x‖ ≤ ‖cubeIndicator Δ' Y B‖ := by
+  rw [← cubeIndicator_of_mem (B := B) h]
+  exact (norm_le_pi_norm (cubeIndicator Δ' Y B μ) x).trans (norm_le_pi_norm _ μ)
+
+/-- **`|B|_Y ≤ r` iff `‖B‖ ≤ r` at the bonds of `Y`**, for `r ≥ 0`. -/
+theorem norm_cubeIndicator_le_iff {r : ℝ} (hr₀ : 0 ≤ r) :
+    ‖cubeIndicator Δ' Y B‖ ≤ r ↔ ∀ μ x, Δ' μ x ∈ Y → ‖B μ x‖ ≤ r :=
+  ⟨fun h _ _ hx ↦ (norm_apply_le_norm_cubeIndicator hx).trans h,
+    norm_cubeIndicator_le_of_forall hr₀⟩
+
+end Norm
+
+end CubeIndicator
 
 namespace LocalisationField
 
@@ -288,13 +394,40 @@ theorem toFun_congr_right (hH : H.IsLocal Γ Δ Δ') (hB : (s, B) ∈ H.domain)
       ((Γ.componentsIn S).mem_part hx)
   · rw [hH.toFun_eq_zero hB hs hx, hH.toFun_eq_zero hB' hs hx]
 
+/-- **The field on a component is the field at the restriction of `B'`** ([WL]
+`sec:localisation-expansion`(b), (c): `𝐇_Y(s, B')` is the field at the restriction of `B'` to the
+bonds of `Y`): on the polydisc, for parameters vanishing outside `𝔖` and a component `Y` of `𝔖`,
+the field at `B'` and at its restriction to the bonds of `B'` whose cube `Δ'` lies in `Y`
+(`cubeIndicator`) agree at the bonds of `𝐇` whose cube `Δ` lies in `Y`. -/
+theorem toFun_cubeIndicator (hH : H.IsLocal Γ Δ Δ') (hp : (s, B') ∈ H.domain)
+    (hs : ∀ i ∉ S, s i = 0) {Y : Finset ι} (hY : Y ∈ (Γ.componentsIn S).parts) {μ : Fin 4}
+    {x : Site n} (hx : Δ μ x ∈ Y) : H s (cubeIndicator Δ' (Y : Set ι) B') μ x = H s B' μ x :=
+  (hH.toFun_congr (mem_domain_of_norm_le hp le_rfl norm_cubeIndicator_le) hp hs hs hY
+    (fun _ _ ↦ rfl) (fun _ _ h ↦ cubeIndicator_of_mem (Finset.mem_coe.2 h)) μ x hx)
+
 /-- **The local bound of the field** ([WL] `sec:localisation-expansion`(c), the first bound of
 `eq:localised-h-bound`: `|𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y`, with the supremum `|B'|_Y` of `B'` over the
 bonds of `Y`, as used in `lem:tensor-size`): on the polydisc, for parameters vanishing outside `𝔖`
-and a component `Y` of `𝔖`, if `‖B'‖ ≤ r` at the bonds of `B'` whose cube `Δ'` lies in `Y` then
-`‖𝐇(s, B')‖ ≤ C_𝐇 r` at the bonds of `𝐇` whose cube `Δ` lies in `Y`.  It follows from the global
-bound `LocalisationField.norm_le` at the extension of `B'` by zero from the bonds of `Y`, at which
-the field on `Y` is the same (`toFun_congr`).
+and a component `Y` of `𝔖`, at the bonds of `𝐇` whose cube `Δ` lies in `Y`,
+`‖𝐇(s, B')‖ ≤ C_𝐇‖B'_Y‖`, with the restriction `B'_Y` of `B'` to the bonds of `B'` whose cube `Δ'`
+lies in `Y` (`cubeIndicator`), whose norm is `|B'|_Y`.  It is the global bound
+`LocalisationField.norm_le` at the restriction, at which the field on `Y` is the same
+(`toFun_cubeIndicator`). -/
+theorem norm_toFun_le_norm_cubeIndicator (hH : H.IsLocal Γ Δ Δ') (hp : (s, B') ∈ H.domain)
+    (hs : ∀ i ∉ S, s i = 0) {Y : Finset ι} (hY : Y ∈ (Γ.componentsIn S).parts) {μ : Fin 4}
+    {x : Site n} (hx : Δ μ x ∈ Y) :
+    ‖H s B' μ x‖ ≤ H.normConst * ‖cubeIndicator Δ' (Y : Set ι) B'‖ := by
+  rw [← hH.toFun_cubeIndicator hp hs hY hx]
+  have hBY := H.mem_domain.1 <|
+    mem_domain_of_norm_le hp le_rfl (norm_cubeIndicator_le (Δ' := Δ') (Y := (Y : Set ι)))
+  exact (norm_le_pi_norm (H s _ μ) x).trans <| (norm_le_pi_norm (H s _) μ).trans <|
+    H.norm_le s _ hBY.1 hBY.2
+
+/-- **The local bound of the field, by a bound of `B'` on `Y`** ([WL]
+`sec:localisation-expansion`(c), the first bound of `eq:localised-h-bound`): on the polydisc, for
+parameters vanishing outside `𝔖` and a component `Y` of `𝔖`, if `‖B'‖ ≤ r` at the bonds of `B'`
+whose cube `Δ'` lies in `Y` then `‖𝐇(s, B')‖ ≤ C_𝐇 r` at the bonds of `𝐇` whose cube `Δ` lies in
+`Y` (`norm_toFun_le_norm_cubeIndicator` with `norm_cubeIndicator_le_of_forall`).
 
 The number `r` bounds the supremum `|B'|_Y ≥ 0` of the source, and is taken nonnegative: when `B'`
 lives on another lattice than `𝐇`, the component `Y` may contain no bond of `B'`, and the field
@@ -303,17 +436,10 @@ follows from the bound of `B'` at the bond `(μ, x)` itself. -/
 theorem norm_toFun_le_on (hH : H.IsLocal Γ Δ Δ') (hp : (s, B') ∈ H.domain) (hs : ∀ i ∉ S, s i = 0)
     {Y : Finset ι} (hY : Y ∈ (Γ.componentsIn S).parts) {r : ℝ} (hr₀ : 0 ≤ r)
     (hr : ∀ μ x, Δ' μ x ∈ Y → ‖B' μ x‖ ≤ r) {μ : Fin 4} {x : Site n} (hx : Δ μ x ∈ Y) :
-    ‖H s B' μ x‖ ≤ H.normConst * r := by
-  set BY : Fin 4 → Site m → Mat := fun μ x ↦ if Δ' μ x ∈ Y then B' μ x else 0
-  have hBY : (s, BY) ∈ H.domain := mem_domain_of_norm_le hp le_rfl <| Pi.norm_mono fun μ ↦
-    Pi.norm_mono fun x ↦ by by_cases h : Δ' μ x ∈ Y <;> simp [BY, h]
-  have hBYr : ‖BY‖ ≤ r := (pi_norm_le_iff_of_nonneg hr₀).2 fun μ ↦
-    (pi_norm_le_iff_of_nonneg hr₀).2 fun x ↦ by
-      by_cases h : Δ' μ x ∈ Y <;> simp [BY, h, hr μ x, hr₀]
-  rw [hH.toFun_congr hp hBY hs hs hY (fun _ _ ↦ rfl) (fun μ x h ↦ by simp [BY, h]) μ x hx]
-  have hBY' := H.mem_domain.1 hBY
-  exact (norm_le_pi_norm (H s BY μ) x).trans <| (norm_le_pi_norm (H s BY) μ).trans <|
-    (H.norm_le s BY hBY'.1 hBY'.2).trans (mul_le_mul_of_nonneg_left hBYr H.normConst_nonneg)
+    ‖H s B' μ x‖ ≤ H.normConst * r :=
+  (hH.norm_toFun_le_norm_cubeIndicator hp hs hY hx).trans <| mul_le_mul_of_nonneg_left
+    (norm_cubeIndicator_le_of_forall hr₀ fun μ x h ↦ hr μ x (Finset.mem_coe.1 h))
+    H.normConst_nonneg
 
 /-- **The field at a bond depends on the parameters of the component of its cube only** ([WL]
 `sec:localisation-expansion`(b), as used in the remark after `eq:parameter-expansion`): at a field
