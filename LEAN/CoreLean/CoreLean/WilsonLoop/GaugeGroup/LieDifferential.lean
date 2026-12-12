@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Lie.OfAssociative
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
 import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
@@ -63,7 +63,8 @@ For a unitary representation `π` of `G`, [WL] uses three properties of the diff
   `eq:casimir-number`, `∑_α π_*(t_α)² = C₂(π)`; here it is the trace of the trace form relative to
   the scalar product, divided by `d_𝔤` (`LinearMap.BilinForm.relTrace_div_finrank_of_eq`), so
   that the first identity (Schur's lemma) is not needed.  The first identity and `C₂(π) > 0` are
-  not proved here.
+  in `GaugeGroup/CasimirOperator.lean` (`Irrep.casimirOperator_eq_smul_one`,
+  `Irrep.casimirNumber_pos`).
 * The statements are for `Irrep`, which also records irreducibility; none of them uses it.
 
 ## References
@@ -279,11 +280,8 @@ def casimirNumber : ℝ :=
 theorem casimirNumber_eq_sum {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ (GaugeGroup.LieSpace hG)) :
     (π.casimirNumber hG : ℂ) = ∑ α, ntr (π.complexDifferential hG (val (b α)) ^ 2) := by
-  classical
-  have hb : ∀ i j, innerₗ _ (b.toBasis i) (b.toBasis j) = if i = j then (1 : ℝ) else 0 := by
-    simpa [orthonormal_iff_ite] using b.orthonormal
-  rw [casimirNumber, LinearMap.BilinForm.relTrace_eq_sum_of_orthonormal _ hb, ofReal_sum]
-  simp only [OrthonormalBasis.coe_toBasis, ← ntr_complexDifferential_mul, sq]
+  rw [casimirNumber, LinearMap.BilinForm.relTrace_innerₗ_eq_sum _ b, ofReal_sum]
+  simp only [← ntr_complexDifferential_mul, sq]
 
 /-- **The second identity of [WL] `eq:casimir-number`**: for a simple group,
 `tr(π_*(Y) π_*(Z)) = (C₂(π)/d_𝔤) tr(YZ)` for `Y, Z ∈ 𝔤`.  The trace form of `π` is a multiple

@@ -52,8 +52,9 @@ an `Ad`-invariant inner product.  Then:
   `NormedAddCommGroup L` and a `LieRing L` would carry two unrelated additive groups.  The two
   statements which need the Euclidean structure (a `B`-orthonormal basis, and an eigenvector of a
   `B`-symmetric operator) build it locally from `B` (`IsInvariantInner.core`), over the additive
-  group of `L`.  For the same reason `killingOperator` is `symmCompOfNondegenerate`, the
-  bilinear-form version of `InnerProductSpace.continuousLinearMapOfBilin`.
+  group of `L`.  For the same reason `killingOperator` is `LinearMap.BilinForm.relOperator`,
+  built on `symmCompOfNondegenerate`, the bilinear-form version of
+  `InnerProductSpace.continuousLinearMapOfBilin`.
 * The proof that an invariant form is a multiple of `B` reduces to symmetric forms
   (`isSymm_of_lieInvariant`), and then follows
   `YM.Gauge.invariant_scalar` of OpenAI's Lean Yang–Mills release (`YM/Gauge/Casimir.lean`,
@@ -169,8 +170,7 @@ variable (B : LinearMap.BilinForm ℝ L)
 /-- The operator `S` with `B (S x) y = K(x, y)`, which represents the Killing form in the inner
 product `B` (and is `0` if `B` is degenerate). -/
 def killingOperator [FiniteDimensional ℝ L] : L →ₗ[ℝ] L :=
-  open scoped Classical in
-  if h : B.Nondegenerate then (killingForm ℝ L).symmCompOfNondegenerate B h else 0
+  (killingForm ℝ L).relOperator B
 
 /-- **The constant `κ` of the Killing form relative to `B`**: minus the mean of the eigenvalues
 of the operator `S` which represents the Killing form, `κ = -Tr S / dim L`.  When `K = -c B`
@@ -181,9 +181,8 @@ def killingConstant [FiniteDimensional ℝ L] : ℝ :=
 
 /-- `κ` is minus the trace of the Killing form relative to `B`, divided by `dim L`. -/
 theorem killingConstant_eq_relTrace [FiniteDimensional ℝ L] :
-    killingConstant B = -(killingForm ℝ L).relTrace B / finrank ℝ L := by
-  unfold killingConstant killingOperator LinearMap.BilinForm.relTrace
-  split_ifs <;> simp
+    killingConstant B = -(killingForm ℝ L).relTrace B / finrank ℝ L :=
+  rfl
 
 namespace IsInvariantInner
 
@@ -219,8 +218,8 @@ abbrev core : InnerProductSpace.Core ℝ L where
 variable [FiniteDimensional ℝ L]
 
 /-- The operator `S` represents the Killing form: `B (S x) y = K(x, y)`. -/
-theorem killingOperator_apply_left (x y : L) : B (killingOperator B x) y = killingForm ℝ L x y := by
-  simp [killingOperator, hB.nondegenerate]
+theorem killingOperator_apply_left (x y : L) : B (killingOperator B x) y = killingForm ℝ L x y :=
+  (killingForm ℝ L).relOperator_left_apply hB.nondegenerate x y
 
 /-- `L` has a `B`-orthonormal basis. -/
 theorem exists_orthonormal :

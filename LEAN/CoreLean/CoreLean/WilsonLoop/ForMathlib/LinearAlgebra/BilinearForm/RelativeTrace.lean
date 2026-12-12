@@ -16,6 +16,8 @@ Killing form.
 
 ## Main definitions
 
+* `LinearMap.BilinForm.relOperator Φ B`: the operator `S` with `B (S v) w = Φ v w` (`0` if `B`
+  is degenerate).
 * `LinearMap.BilinForm.relTrace Φ B`: the trace of `Φ` relative to `B` (`0` if `B` is
   degenerate).
 
@@ -26,6 +28,8 @@ Killing form.
 * `LinearMap.BilinForm.trace_eq_sum_of_orthonormal`: `Tr T = ∑ᵢ B bᵢ (T bᵢ)` for a
   `B`-orthonormal basis `(bᵢ)` (Mathlib's `LinearMap.trace_eq_sum_inner` for an inner product).
 * `LinearMap.BilinForm.relTrace_eq_sum_of_orthonormal`: `relTrace Φ B = ∑ᵢ Φ bᵢ bᵢ`.
+* `LinearMap.BilinForm.sum_apply_self_eq_of_orthonormal`: for a bilinear map `β` with values in
+  any vector space, `∑ᵢ β bᵢ bᵢ` is the same for all `B`-orthonormal bases.
 * `LinearMap.BilinForm.relTrace_smul_self`, `LinearMap.BilinForm.relTrace_div_finrank_of_eq`:
   if `Φ = c B`, the relative trace is `c dim V`, and `c` is the relative trace divided by
   `dim V`.
@@ -87,18 +91,34 @@ end Orthonormal
 
 variable [FiniteDimensional K V]
 
-/-- **The trace of `Φ` relative to `B`**: the trace of the operator `S` with `B (S v) w = Φ v w`
-if `B` is nondegenerate, and `0` otherwise.  For a `B`-orthonormal basis it is `∑ᵢ Φ bᵢ bᵢ`
-(`LinearMap.BilinForm.relTrace_eq_sum_of_orthonormal`); for `Φ = c B` it is `c dim V`
-(`LinearMap.BilinForm.relTrace_smul_self`). -/
-noncomputable def relTrace (Φ B : BilinForm K V) : K :=
+/-- **The operator of `Φ` relative to `B`**: the operator `S` with `B (S v) w = Φ v w`
+(`LinearMap.BilinForm.symmCompOfNondegenerate`) if `B` is nondegenerate, and `0` otherwise. -/
+noncomputable def relOperator (Φ B : BilinForm K V) : V →ₗ[K] V :=
   open scoped Classical in
-  if h : B.Nondegenerate then LinearMap.trace K V (Φ.symmCompOfNondegenerate B h) else 0
+  if h : B.Nondegenerate then Φ.symmCompOfNondegenerate B h else 0
+
+/-- For a nondegenerate `B`, the operator of `Φ` relative to `B` is `symmCompOfNondegenerate`. -/
+@[simp]
+theorem relOperator_of_nondegenerate (Φ : BilinForm K V) {B : BilinForm K V}
+    (hB : B.Nondegenerate) : relOperator Φ B = Φ.symmCompOfNondegenerate B hB := by
+  simp [relOperator, hB]
+
+/-- The operator of `Φ` relative to a nondegenerate `B` represents `Φ`: `B (S v) w = Φ v w`. -/
+theorem relOperator_left_apply (Φ : BilinForm K V) {B : BilinForm K V} (hB : B.Nondegenerate)
+    (v w : V) : B (relOperator Φ B v) w = Φ v w := by
+  rw [relOperator_of_nondegenerate Φ hB, symmCompOfNondegenerate_left_apply]
+
+/-- **The trace of `Φ` relative to `B`**: the trace of the operator `S` with `B (S v) w = Φ v w`
+(`LinearMap.BilinForm.relOperator`), `0` if `B` is degenerate.  For a `B`-orthonormal basis it is
+`∑ᵢ Φ bᵢ bᵢ` (`LinearMap.BilinForm.relTrace_eq_sum_of_orthonormal`); for `Φ = c B` it is
+`c dim V` (`LinearMap.BilinForm.relTrace_smul_self`). -/
+noncomputable def relTrace (Φ B : BilinForm K V) : K :=
+  LinearMap.trace K V (relOperator Φ B)
 
 theorem relTrace_of_nondegenerate (Φ : BilinForm K V) {B : BilinForm K V}
     (hB : B.Nondegenerate) :
     relTrace Φ B = LinearMap.trace K V (Φ.symmCompOfNondegenerate B hB) := by
-  simp [relTrace, hB]
+  rw [relTrace, relOperator_of_nondegenerate Φ hB]
 
 /-- **The relative trace in an orthonormal basis**: `relTrace Φ B = ∑ᵢ Φ bᵢ bᵢ` for a
 `B`-orthonormal basis `(bᵢ)`. -/
@@ -109,6 +129,21 @@ theorem relTrace_eq_sum_of_orthonormal (Φ : BilinForm K V) {B : BilinForm K V} 
   rw [relTrace_of_nondegenerate Φ (nondegenerate_of_orthonormal hb),
     trace_eq_sum_of_orthonormal (flip_orthonormal_iff.2 hb)]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [flip_apply, symmCompOfNondegenerate_left_apply]
+
+/-- **A sum over a `B`-orthonormal basis does not depend on the basis**: `∑ᵢ β bᵢ bᵢ` is the same
+for all `B`-orthonormal bases `(bᵢ)`, for a bilinear map `β` with values in any vector space `W`.
+Each linear form `ℓ` of it is `relTrace (ℓ ∘ β) B` (`relTrace_eq_sum_of_orthonormal`). -/
+theorem sum_apply_self_eq_of_orthonormal {W : Type*} [AddCommGroup W] [Module K W]
+    (β : V →ₗ[K] V →ₗ[K] W) {B : BilinForm K V} {ι ι' : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype ι'] [DecidableEq ι'] {b : Basis ι K V} {b' : Basis ι' K V}
+    (hb : ∀ i j, B (b i) (b j) = if i = j then 1 else 0)
+    (hb' : ∀ i j, B (b' i) (b' j) = if i = j then 1 else 0) :
+    ∑ i, β (b i) (b i) = ∑ i, β (b' i) (b' i) := by
+  rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff K]
+  intro ℓ
+  have h := (relTrace_eq_sum_of_orthonormal (β.compr₂ ℓ) hb).symm.trans
+    (relTrace_eq_sum_of_orthonormal (β.compr₂ ℓ) hb')
+  simpa [map_sum, sub_eq_zero] using h
 
 /-- **The trace of `c B` relative to `B` is `c dim V`.** -/
 theorem relTrace_smul_self {B : BilinForm K V} (hB : B.Nondegenerate) (c : K) :
