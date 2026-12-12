@@ -551,6 +551,20 @@ theorem eventually_mem_regularFields_stepBackgroundField [NeZero N] :
   exact ⟨hset.two_mul_L_le hLMc, mul_nonneg hB₃ hset.nonneg, by linarith,
     hset.mem_regularFields_stepBackgroundField hLMc hε₁ p.𝔱⟩
 
+/-- **At the steps with small regular data the plaquettes of the background are small** (Core,
+`thm:minimiser`(i), `def:regular-fields`(i), `def:step-setting`): for every `a > 0`, eventually at
+the steps with small regular data, `2L ≤ RM` (`IsStepSetting.two_mul_L_le`) and the plaquettes of
+the background `U_{n+1}` with corners in `Ω_i` are at most `a (a₀/a_i)²` at every order `i ≤ k`
+(`IsStepSetting.hasSmallPlaquettes_stepBackgroundField`, with `B₃ ε₁ ≤ a` from
+`2 B₃ ε₁ ≤ 2a`): the hypotheses of the statements about the fields with small plaquettes, which so
+apply to the background at every step of the order at most `n` (`Ω_i` for `i ≤ n`). -/
+theorem eventually_hasSmallPlaquettes_stepBackgroundField [NeZero N] {a : ℝ} (ha : 0 < a) :
+    ∀ᶠ p in smallRegularSteps hr hG L, 2 * p.S.L ≤ p.R * p.S.L ^ p.e ∧ ∀ i ≤ p.S.k,
+      p.D.HasSmallPlaquettes i (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V) a :=
+  eventually_smallRegularSteps_iff.2 ⟨2 * a, by positivity, fun p _ _ hset hLMc hB₃ hε₁ hα ↦
+    ⟨hset.two_mul_L_le hLMc, fun _ hi ↦
+      (hset.hasSmallPlaquettes_stepBackgroundField hLMc hB₃ hε₁ p.𝔱 hi).mono (by linarith)⟩⟩
+
 /-- **A property at the steps with small data holds at the steps with data small on the scale of
 the blocks with `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`**, for a number `α > 0`: the bound `M_c ≥ L` of
 `blockSmallSteps` gives the condition `L ≤ M_c` of `smallSteps`.  This combines the statements of
