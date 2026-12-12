@@ -183,8 +183,8 @@ theorem prod_ntrL_move_hol_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComp
 it is the product of the leading words of the step `k + 1`"): over no component every transport
 has its value at `s = 0`, the transport of `U`, and the term is `Π_c ntr π_c(U(γ_c))`, for any
 graph `Γ` of the components and any sets `D a` of the factors
-(`IsArcFamily.expansionTerm_moveTransport_empty_eq_prod`).  At the graph of the walls and the
-cubes of the factors this is `IsArcFamily.expansionTerm_orderZeroTransport_empty`. -/
+(`IsArcFamily.paramExp_expansionTerm_moveTransport_empty_eq_prod`).  At the graph of the walls
+and the cubes of the factors this is `IsArcFamily.expansionTerm_orderZeroTransport_empty`. -/
 theorem IsArcFamily.paramExp_expansionTerm_orderZeroTransport_empty
     (h : IsArcFamily ints (∅ : Finset Q)) (Γ : SimpleGraph g.Idx)
     (D : familyFactors ints ∅ → Finset g.Idx)
@@ -197,7 +197,7 @@ theorem IsArcFamily.paramExp_expansionTerm_orderZeroTransport_empty
       ∏ c, ntrL (π c (U.hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) := by
   have hε : 0 < ‖B'‖ + 1 := by positivity
   rw [orderZeroTransport_eq_moveTransport hG g U B' π one_lt_two hε]
-  exact h.expansionTerm_moveTransport_empty_eq_prod hG g 1 U π (by simp) Γ D _ Y
+  exact h.paramExp_expansionTerm_moveTransport_empty_eq_prod hG g 1 U π (by simp) Γ D _ Y
 
 /-- **The term `w(∅, ∅)` at the step from order zero is the product of the leading words at `U`**
 ([WL] `lem:word-expansion`: "for `𝔅 = ∅` it is the product of the leading words of the step

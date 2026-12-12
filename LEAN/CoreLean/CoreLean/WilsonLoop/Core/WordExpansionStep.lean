@@ -42,7 +42,10 @@ the fluctuation field which `lem:word-expansion` asserts.
   `eq:word-expansion`, at a local field.
 * `CoreLean.WilsonLoop.IsArcFamily.expansionTerm_moveTransport_empty`,
   `CoreLean.WilsonLoop.IsArcFamily.expansionTerm_moveTransport_empty_eq_prod`: its term of
-  `𝔜 = ∅` is the word of the family at `U`, for the empty family the product of the leading words.
+  `𝔜 = ∅` is the word of the family at `U`, for the empty family the product of the leading words;
+  `CoreLean.WilsonLoop.IsArcFamily.paramExp_expansionTerm_moveTransport_empty`,
+  `CoreLean.WilsonLoop.IsArcFamily.paramExp_expansionTerm_moveTransport_empty_eq_prod`: the same
+  for any graph of the components and any sets of the factors.
 * `CoreLean.WilsonLoop.IsArcFamily.groupTensor_moveTransport_congr_right`: the tensor `Y_G` of a
   group reads `B'` on the bonds of the components of `G` only.
 
@@ -266,11 +269,11 @@ theorem IsArcFamily.expansionTerm_moveTransport_empty (h : IsArcFamily ints 𝔅
       h.word τ (fun c b ↦ (π c (U.val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ)) (Y 0) :=
   h.paramExp_expansionTerm_moveTransport_empty hG g η U π hB' _ _ τ Y
 
-/-- **For the empty family the term of `𝔜 = ∅` is the product of the leading words at `U`**
-([WL] `lem:word-expansion`: "for `𝔅 = ∅` it is the product of the leading words of the step
-`k + 1`"), for any graph `Γ` of the components and any sets `D a` of the factors:
-`Π_c τ_c(π_c(U(γ_c)))`. -/
-theorem IsArcFamily.expansionTerm_moveTransport_empty_eq_prod
+/-- **For the empty family the term of `𝔜 = ∅` is the product of the leading words at `U`**,
+for any graph `Γ` of the components and any sets `D a` of the factors:
+`Π_c τ_c(π_c(U(γ_c)))` ([WL] `lem:word-expansion`).  At the graph of the walls and the cubes of
+the factors this is `IsArcFamily.expansionTerm_moveTransport_empty_eq_prod`. -/
+theorem IsArcFamily.paramExp_expansionTerm_moveTransport_empty_eq_prod
     (h : IsArcFamily ints (∅ : Finset Q)) (hB' : ‖B'‖ < H.fieldRadius) (Γ : SimpleGraph g.Idx)
     (D : familyFactors ints ∅ → Finset g.Idx) (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ)
     (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
@@ -284,13 +287,26 @@ theorem IsArcFamily.expansionTerm_moveTransport_empty_eq_prod
   refine prod_congr rfl fun c _ ↦ congrArg (fun l ↦ τ c (List.prod l)) ?_
   exact List.map_congr_left fun b _ ↦ H.moveTransport_zero_left hG η U π hB' c b
 
+/-- **For the empty family the term of `𝔜 = ∅` is the product of the leading words at `U`**
+([WL] `lem:word-expansion`: "for `𝔅 = ∅` it is the product of the leading words of the step
+`k + 1`"): `w(∅, ∅) = Π_c τ_c(π_c(U(γ_c)))`. -/
+theorem IsArcFamily.expansionTerm_moveTransport_empty_eq_prod
+    (h : IsArcFamily ints (∅ : Finset Q)) (hB' : ‖B'‖ < H.fieldRadius)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ)
+    (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
+      Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
+    h.expansionTerm g bc dep τ (H.moveTransport hG η U B' π) Y ∅ =
+      ∏ c, τ c (π c (U.hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) :=
+  h.paramExp_expansionTerm_moveTransport_empty_eq_prod hG g η U π hB' _ _ τ Y
+
 /-- **The tensors `Y_G` read the fluctuation field on the components of their group only** ([WL]
 `lem:word-expansion`: "each `Y_G` depends on the fluctuation field and on the parameters only on
 the components of `G`"): at a local field, for two fields `‖B₁‖, ‖B₂‖ < ε` which agree at the
 bonds whose cube lies in the union `T` of the components of `S` touched by a group `P` of factors
-(`ParamExp.factorGroups`), the tensors of `P` formed with the transports at `e^{iη𝐇(s, B₁)}U` and
-at `e^{iη𝐇(s, B₂)}U` are the same (`ParamExp.groupTensor_congr`).  The insertions `Y_W(s)` are the
-same functions of the parameters on both sides, analytic on a polydisc of a radius `r > 1`. -/
+(`ParamExp.factorGroups`), the tensors `Y_P` (`IsArcFamily.groupTensor`) formed with the
+transports at `e^{iη𝐇(s, B₁)}U` and at `e^{iη𝐇(s, B₂)}U` are the same
+(`ParamExp.groupTensor_congr`).  The insertions `Y_W(s)` are the same functions of the parameters
+on both sides, analytic on a polydisc of a radius `r > 1`. -/
 theorem IsArcFamily.groupTensor_moveTransport_congr_right (h : IsArcFamily ints 𝔅)
     (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ) {B₁ B₂ : Fin 4 → Site m → Mat}
     (hB₁ : ‖B₁‖ < H.fieldRadius) (hB₂ : ‖B₂‖ < H.fieldRadius)
@@ -298,21 +314,11 @@ theorem IsArcFamily.groupTensor_moveTransport_congr_right (h : IsArcFamily ints 
     {Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ}
     {r : ℝ} (hr : 1 < r) (hYa : ∀ W : 𝔅, AnalyticOnNhd ℂ (fun s ↦ Y s W) (ball 0 r))
     {S : Finset g.Idx} (P : (ParamExp.factorGroups (wallGraph (ZMod g.num)) S
-      fun a : familyFactors ints 𝔅 ↦
-        g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep a).parts)
-    (hB : ∀ μ x, Δ μ x ∈ (wallGraph (ZMod g.num)).touchingPart S (P.1.biUnion fun a ↦
-      g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep a) →
-        B₁ μ x = B₂ μ x) :
-    ParamExp.groupTensor (wallGraph (ZMod g.num))
-        (ofPiTensorProduct (familyLoopsWord τ 1 (familyFactorPlaces ints 𝔅)
-          (familyFactors ints 𝔅)))
-        (fun a ↦ g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep a)
-        (fun a s ↦ h.factorTensor (H.moveTransport hG η U B₁ π s) (Y s) a) S P =
-      ParamExp.groupTensor (wallGraph (ZMod g.num))
-        (ofPiTensorProduct (familyLoopsWord τ 1 (familyFactorPlaces ints 𝔅)
-          (familyFactors ints 𝔅)))
-        (fun a ↦ g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep a)
-        (fun a s ↦ h.factorTensor (H.moveTransport hG η U B₂ π s) (Y s) a) S P := by
+      fun a : familyFactors ints 𝔅 ↦ g.familyFactorCubes γ bc dep a).parts)
+    (hB : ∀ μ x, Δ μ x ∈ (wallGraph (ZMod g.num)).touchingPart S
+      (P.1.biUnion fun a ↦ g.familyFactorCubes γ bc dep a) → B₁ μ x = B₂ μ x) :
+    h.groupTensor g bc dep τ (H.moveTransport hG η U B₁ π) Y S P =
+      h.groupTensor g bc dep τ (H.moveTransport hG η U B₂ π) Y S P := by
   have hbox {T : Finset g.Idx} : ParamExp.unitBox T 0 ⊆ ball 0 (min r H.paramRadius) :=
     ParamExp.unitBox_subset_ball (lt_min hr H.one_lt_paramRadius)
       (mem_ball_self (zero_lt_one.trans (lt_min hr H.one_lt_paramRadius)))
