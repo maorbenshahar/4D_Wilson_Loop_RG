@@ -58,8 +58,9 @@ The sum over `Λ` is taken out of the integrals over `W` and `V^{out}_n` in
 * `HistoryTests.StepIdentitySetting.regionChangeTerm_eq_regionChangeIntegral`: the term of
   `(Ω_{n+1}, 𝖱, Λ)` is the integral of the region `Λ` at the step of every choice with the region
   `Ω_{n+1}`, the set `𝖱` and `Λ_{n+1} = Λ`;
-  `StepIdentitySetting.regionChangeTerm_eq_zero_of_not_exists`: it vanishes for a `Λ` which no
-  failing bonds give.
+  `StepIdentitySetting.regionChangeTerm_eq_zero_of_not_exists`,
+  `StepIdentitySetting.regionChangeTerm_eq_zero_of_not_subset`: it vanishes for a `Λ` which no
+  failing bonds give, in particular for a `Λ` outside the start of the cascade.
 * `StepIdentitySetting.norm_fluctIntegrand_le`,
   `StepIdentitySetting.exists_forall_norm_fluctIntegrand_le`,
   `StepIdentitySetting.integrableOn_fluctIntegrand`: the integrand over `A` is bounded uniformly on
@@ -366,7 +367,14 @@ variable {Ω : ℓ.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {Λ : Finset
 that the sum over `Λ` runs in effect over the regions of the cascade. -/
 theorem regionChangeTerm_eq_zero_of_not_exists (h : ¬∃ F, C.cascadeRegion hk Ω R F = Λ) :
     T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
-  BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_exists (σ := .ofCascade Ω R Λ) _ h ..
+  (T.fibreStep (.ofCascade Ω R Λ) w Vout).regionChangeIntegral_eq_zero_of_not_exists h ..
+
+/-- **The term of a union `Λ` outside the start of the cascade vanishes**: no failing bonds give it
+(`regionChangeTerm_eq_zero_of_not_exists`, `CubeSystem.cascadeRegion_subset_cascadeStart`). -/
+theorem regionChangeTerm_eq_zero_of_not_subset (h : ¬Λ ⊆ C.cascadeStart hk Ω R) :
+    T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
+  T.regionChangeTerm_eq_zero_of_not_exists t' Φ fun ⟨_, hF⟩ ↦
+    h (hF ▸ CubeSystem.cascadeRegion_subset_cascadeStart)
 
 variable {Φ} in
 /-- **The term of `(Ω_{n+1}, 𝖱, Λ)` vanishes where the other factors of the integrand over `A`

@@ -88,7 +88,7 @@ namespace HistoryTests.BoundaryChangeStep
 
 variable [NeZero N] {H : HistoryTests C G} {eM₁ R₂ : ℕ}
   {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
-  {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
+  {Λ : Finset (C.r (n + 1) hk).Idx}
 
 /-- **The integral over the inner fluctuation at an outer field is the inner integral** (Core, the
 proof of `lem:step-term`, "The Gaussian weight", with `lem:gaussian-splitting` and
@@ -105,26 +105,26 @@ outer form `outerForm`.  At the outer variable `A'^out` of a step the outer fiel
 (`BoundaryChangeConstants.Holds.centralFactorIn_smul_regionInnerIntegral_eq`). -/
 theorem centralFactorIn_smul_integral_eq_innerIntegral (hΓ : (S.innerGaussForm Λ).PosDef)
     (t : ℝ≥0∞) (Θ : (S.unitBonds → LieSpace S.P.hG) → ℂ) {F : (S.unitBonds → LieSpace S.P.hG) → ℂ}
-    (hF : ∀ Ain Aout, F (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) =
-      F (S.σ.innerOuterFluct S.P.hG Λ 0 Aout))
-    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
-    S.centralFactorIn Λ • ∫ Ain, fluctPassProduct S.hk t
-        (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-        (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) •
-      (F (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) *
-        Complex.exp (-(S.gaussForm (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) : ℂ) / 2 +
-          Θ (S.σ.innerOuterFluct S.P.hG Λ Ain Aout))) =
-      F (S.σ.innerOuterFluct S.P.hG Λ 0 Aout) * Complex.exp (-(S.outerForm Λ Aout : ℂ) / 2) *
+    (hF : ∀ Ain Aout, F (σ.innerOuterFluct S.P.hG Λ Ain Aout) =
+      F (σ.innerOuterFluct S.P.hG Λ 0 Aout))
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
+    S.centralFactorIn Λ • ∫ Ain, fluctPassProduct hk t
+        (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) •
+      (F (σ.innerOuterFluct S.P.hG Λ Ain Aout) *
+        Complex.exp (-(S.gaussForm (σ.innerOuterFluct S.P.hG Λ Ain Aout) : ℂ) / 2 +
+          Θ (σ.innerOuterFluct S.P.hG Λ Ain Aout))) =
+      F (σ.innerOuterFluct S.P.hG Λ 0 Aout) * Complex.exp (-(S.outerForm Λ Aout : ℂ) / 2) *
         S.innerIntegral Λ t Θ Aout := by
-  have hsplit (Ain : S.σ.innerBonds Λ → LieSpace S.P.hG) :
-      F (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) *
-          Complex.exp (-(S.gaussForm (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) : ℂ) / 2 +
-            Θ (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)) =
-        F (S.σ.innerOuterFluct S.P.hG Λ 0 Aout) * Complex.exp (-(S.outerForm Λ Aout : ℂ) / 2) *
+  have hsplit (Ain : σ.innerBonds Λ → LieSpace S.P.hG) :
+      F (σ.innerOuterFluct S.P.hG Λ Ain Aout) *
+          Complex.exp (-(S.gaussForm (σ.innerOuterFluct S.P.hG Λ Ain Aout) : ℂ) / 2 +
+            Θ (σ.innerOuterFluct S.P.hG Λ Ain Aout)) =
+        F (σ.innerOuterFluct S.P.hG Λ 0 Aout) * Complex.exp (-(S.outerForm Λ Aout : ℂ) / 2) *
           Complex.exp (-(S.innerGaussForm Λ (Ain + S.innerMean Λ Aout) : ℂ) / 2 +
-            Θ (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)) := by
+            Θ (σ.innerOuterFluct S.P.hG Λ Ain Aout)) := by
     rw [hF, S.gaussForm_innerOuterFluct hΓ, mul_assoc, ← Complex.exp_add]
-    exact congrArg (F (S.σ.innerOuterFluct S.P.hG Λ 0 Aout) * Complex.exp ·) (by push_cast; ring)
+    exact congrArg (F (σ.innerOuterFluct S.P.hG Λ 0 Aout) * Complex.exp ·) (by push_cast; ring)
   simp_rw [hsplit, ← mul_smul_comm]
   rw [integral_const_mul, innerIntegral, ← mul_smul_comm]
 
@@ -142,7 +142,7 @@ include h hS
 omit [NeZero N] in
 /-- **The set `𝒜'_out` of the outer variables is open**: it is the preimage of the open set `𝒜'`
 (`prop:boundary-change`(ii)) under the extension by zero. -/
-theorem isOpen_outerPreDomain (Λ : Finset (C.r (S.n + 1) S.hk).Idx) :
+theorem isOpen_outerPreDomain (Λ : Finset (C.r (n + 1) hk).Idx) :
     IsOpen (S.outerPreDomain Λ) :=
   (h.isDiffeomorphOn S hS).isOpen.preimage (LinearMap.continuous_of_finiteDimensional _)
 
@@ -160,16 +160,16 @@ the left side `regionInnerIntegral` of `eq:step-operation`, with the field `A = 
 the outer field `A^out = Ψ_{n+1}(A'^out)` (`outerField`).  The Core writes `𝖨` and the outer form
 at `A^out`; they are read at `S.outerField Λ A'^out` here.  `χ^{(n)}(Λ)` at `A'` is `χ^{(n)}(Λ)`
 at `A` (`regionInnerIntegral_eq`). -/
-theorem centralFactorIn_smul_regionInnerIntegral_eq {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
-    (hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R) (hΓ : (S.innerGaussForm Λ).PosDef)
-    {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n) (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n))
+theorem centralFactorIn_smul_regionInnerIntegral_eq {Λ : Finset (C.r (n + 1) hk).Idx}
+    (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R) (hΓ : (S.innerGaussForm Λ).PosDef)
+    {t : ℝ≥0∞} (ht : t ≤ H.ϑ n) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
     (Θ : (S.unitBonds → LieSpace S.P.hG) → ℂ) {F : (S.unitBonds → LieSpace S.P.hG) → ℂ}
-    (hF : ∀ Ain Aout, F (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) =
-      F (S.σ.innerOuterFluct S.P.hG Λ 0 Aout))
-    {Aout : S.σ.outerBonds Λ → LieSpace S.P.hG} (hA : Aout ∈ S.outerPreDomain Λ) :
+    (hF : ∀ Ain Aout, F (σ.innerOuterFluct S.P.hG Λ Ain Aout) =
+      F (σ.innerOuterFluct S.P.hG Λ 0 Aout))
+    {Aout : σ.outerBonds Λ → LieSpace S.P.hG} (hA : Aout ∈ S.outerPreDomain Λ) :
     S.centralFactorIn Λ • S.regionInnerIntegral Λ t
         (fun A ↦ F A * Complex.exp (-(S.gaussForm A : ℂ) / 2 + Θ A)) Aout =
-      F (S.σ.innerOuterFluct S.P.hG Λ 0 (S.outerField Λ Aout)) *
+      F (σ.innerOuterFluct S.P.hG Λ 0 (S.outerField Λ Aout)) *
         Complex.exp (-(S.outerForm Λ (S.outerField Λ Aout) : ℂ) / 2) *
         S.innerIntegral Λ t Θ (S.outerField Λ Aout) := by
   rw [h.regionInnerIntegral_eq hS hΛ ht hϑ hA]
@@ -189,28 +189,28 @@ with the outer field `A^out = Ψ_{n+1}(A'^out)` and the outer factor `regionOute
 (`regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain` and
 `centralFactorIn_smul_regionInnerIntegral_eq`; for `Λ` outside the start of the cascade both
 sides vanish). -/
-theorem centralFactorIn_smul_regionChangeIntegral_stepR_eq (Λ : Finset (C.r (S.n + 1) S.hk).Idx)
-    (hΓ : (S.innerGaussForm Λ).PosDef) {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n)
-    (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n)) (t' : ℝ≥0∞)
-    {X : Finset (C.s (S.n + 1) S.hk).Idx}
-    (hX : refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ ⊆ X)
+theorem centralFactorIn_smul_regionChangeIntegral_stepR_eq (Λ : Finset (C.r (n + 1) hk).Idx)
+    (hΓ : (S.innerGaussForm Λ).PosDef) {t : ℝ≥0∞} (ht : t ≤ H.ϑ n)
+    (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) (t' : ℝ≥0∞)
+    {X : Finset (C.s (n + 1) hk).Idx}
+    (hX : refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ ⊆ X)
     (Θ : (S.unitBonds → LieSpace S.P.hG) → ℂ) {F : (S.unitBonds → LieSpace S.P.hG) → ℂ}
-    (hF : ∀ Ain Aout, F (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) =
-      F (S.σ.innerOuterFluct S.P.hG Λ 0 Aout))
+    (hF : ∀ Ain Aout, F (σ.innerOuterFluct S.P.hG Λ Ain Aout) =
+      F (σ.innerOuterFluct S.P.hG Λ 0 Aout))
     (hf : IntegrableOn (fun A ↦ F A * Complex.exp (-(S.gaussForm A : ℂ) / 2 + Θ A))
-      (fluctDomain S.P.hG S.g (H.stepRadius O S.n))) :
-    S.centralFactorIn Λ • S.regionChangeIntegral t t' X S.σ.R Λ
-        ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator
+      (fluctDomain S.P.hG S.g (H.stepRadius O n))) :
+    S.centralFactorIn Λ • S.regionChangeIntegral t t' X σ.R Λ
+        ((fluctDomain S.P.hG S.g (H.stepRadius O n)).indicator
           fun A ↦ F A * Complex.exp (-(S.gaussForm A : ℂ) / 2 + Θ A)) =
       ∫ Aout in S.outerPreDomain Λ,
-        S.regionOuterFactor Λ t t' X S.σ.R (H.stepRadius O S.n) Aout •
-          (F (S.σ.innerOuterFluct S.P.hG Λ 0 (S.outerField Λ Aout)) *
+        S.regionOuterFactor Λ t t' X σ.R (H.stepRadius O n) Aout •
+          (F (σ.innerOuterFluct S.P.hG Λ 0 (S.outerField Λ Aout)) *
             Complex.exp (-(S.outerForm Λ (S.outerField Λ Aout) : ℂ) / 2) *
             S.innerIntegral Λ t Θ (S.outerField Λ Aout)) := by
   rw [h.regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain hS Λ ht hϑ t' hX hf,
     ← integral_smul]
   refine setIntegral_congr_fun (h.isOpen_outerPreDomain hS Λ).measurableSet fun Aout hA ↦ ?_
-  by_cases hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R
+  by_cases hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R
   · rw [smul_comm, h.centralFactorIn_smul_regionInnerIntegral_eq hS hΛ hΓ ht hϑ Θ hF hA]
   · simp [HistoryTests.BoundaryChangeStep.regionOuterFactor,
       HistoryTests.BoundaryChangeStep.regionChangeWeight,
@@ -248,7 +248,7 @@ theorem exists_le_unitRealForm [ConnectedSpace G.carrier] (hG : G.LieInput) (L :
         {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ),
         C.L = L → H.cubeTest.r = r → Mc ≤ C.M → ∀ {α : ℝ}, 0 ≤ α → (C.M : ℝ) * α ≤ a₉ →
         SupportField.restrict univ S.background ∈
-          regularFields (S.ℓ.step S.σ S.hLR).toDomainSeq univ S.P.hG α →
+          regularFields (ℓ.step σ S.hLR).toDomainSeq univ S.P.hG α →
         ∀ T ⊆ S.unitBonds, ∀ B : T → LieSpace S.P.hG,
           γ₀ * fluctPairing T (LieSpace S.P.hG) B B ≤ unitRealForm S.P.hG S.unitData T B := by
   obtain ⟨γ₀, hγ₀, Mc, hLMc, h⟩ := DomainSeq.exists_unitLattice_positivity_of_mem_regularFields hG L
@@ -259,9 +259,9 @@ theorem exists_le_unitRealForm [ConnectedSpace G.carrier] (hG : G.LieInput) (L :
   have hΩ : (ℓ.step σ S.hLR).toDomainSeq.Ω (n + 2) = ∅ := by
     change (ℓ.step σ S.hLR).Ω (n + 2) = ∅
     rw [Label.step_Ω_of_ne _ _ (by omega), ℓ.Ω_of_lt _ (by omega)]
-  have hT' := hT.trans (Label.stepUnitBonds_eq_starBonds_stepCoordinateSets S.ℓ S.σ S.hLR).subset
+  have hT' := hT.trans (Label.stepUnitBonds_eq_starBonds_stepCoordinateSets ℓ σ S.hLR).subset
   rw [DomainSeq.starBonds_stepCoordinateSets] at hT'
-  have hle := h hL (S.ℓ.step S.σ S.hLR).toDomainSeq S.hk le_rfl hMc hΩ hα hMα S.background hU T
+  have hle := h hL (ℓ.step σ S.hLR).toDomainSeq hk le_rfl hMc hΩ hα hMα S.background hU T
     hT' B
   have hre := (Complex.le_def.1 hle).1
   rw [Complex.ofReal_re] at hre
@@ -281,7 +281,7 @@ theorem exists_posDef_unitRealForm [ConnectedSpace G.carrier] (hG : G.LieInput) 
         {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ),
         C.L = L → H.cubeTest.r = r → Mc ≤ C.M → ∀ {α : ℝ}, 0 ≤ α → (C.M : ℝ) * α ≤ a₉ →
         SupportField.restrict univ S.background ∈
-          regularFields (S.ℓ.step S.σ S.hLR).toDomainSeq univ S.P.hG α →
+          regularFields (ℓ.step σ S.hLR).toDomainSeq univ S.P.hG α →
         ∀ T ⊆ S.unitBonds, (unitRealForm S.P.hG S.unitData T).PosDef := by
   obtain ⟨γ₀, hγ₀, Mc, hLMc, h⟩ := exists_le_unitRealForm hG L
   refine ⟨Mc, hLMc, fun {r} hr ↦ ?_⟩

@@ -111,7 +111,7 @@ namespace HistoryTests.BoundaryChangeStep
 
 variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
   {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
-  {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
+  {Λ : Finset (C.r (n + 1) hk).Idx}
 
 /-- **Where the outer factor does not vanish, the integral over the inner variable reads its
 function on the domain only**: for a threshold `t ≤ r` of the tests, at the fields
@@ -121,15 +121,15 @@ vanish `g ‖A^out‖ ≤ r` (`mem_fluctDomain_of_regionOuterFactor_ne_zero`); s
 restriction to the domain `g ‖A‖_∞ ≤ r` have the same integral (`regionInnerIntegral_congr`). -/
 theorem regionOuterFactor_smul_regionInnerIntegral_indicator {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {t t' : ℝ≥0∞} {r : ℝ} (htr : t ≤ ENNReal.ofReal r)
-    (X R : Finset (C.s (S.n + 1) S.hk).Idx) (f : (S.unitBonds → LieSpace S.P.hG) → E)
-    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+    (X R : Finset (C.s (n + 1) hk).Idx) (f : (S.unitBonds → LieSpace S.P.hG) → E)
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.regionOuterFactor Λ t t' X R r Aout •
         S.regionInnerIntegral Λ t ((fluctDomain S.P.hG S.g r).indicator f) Aout =
       S.regionOuterFactor Λ t t' X R r Aout • S.regionInnerIntegral Λ t f Aout := by
   rcases eq_or_ne (S.regionOuterFactor Λ t t' X R r Aout) 0 with h0 | h0
   · rw [h0, zero_smul, zero_smul]
   refine congrArg _ (S.regionInnerIntegral_congr fun Ain hχ ↦ Set.indicator_of_mem ?_ _)
-  exact S.σ.innerOuterFluct_mem_fluctDomain_iff.2
+  exact σ.innerOuterFluct_mem_fluctDomain_iff.2
     ⟨CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero htr hχ,
       S.mem_fluctDomain_of_regionOuterFactor_ne_zero h0⟩
 
@@ -362,9 +362,7 @@ theorem outerFactor_smul_regionChangeTerm_eq_integral {B : BoundaryChangeConstan
       T.fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero Ω hw hP hχ Φ hA, smul_zero]
   by_cases hΛ : Λ ⊆ C.cascadeStart hk Ω R
   swap
-  · rw [show T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 from
-      BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset (σ := .ofCascade Ω R Λ) _ hΛ ..,
-      smul_zero,
+  · rw [T.regionChangeTerm_eq_zero_of_not_subset t' Φ hΛ, smul_zero,
       integral_eq_zero_of_ae (Filter.Eventually.of_forall fun Aout ↦
         stepTermIntegrand_eq_zero_of_not_subset hΛ Φ Aout), smul_zero]
   have hS : (T.fibreStep (.ofCascade Ω R Λ) w Vout).Hyp B O :=

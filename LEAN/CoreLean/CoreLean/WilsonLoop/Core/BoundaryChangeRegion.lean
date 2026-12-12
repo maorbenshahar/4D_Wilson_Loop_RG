@@ -347,29 +347,29 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 thresholds `t` of the tests and `t'` of the region and sets `X`, `R` of cubes of `Ω^{∼-1}_{n+1}`.
 The integral of the region reads it at `A = A'` on the bonds of the step
 (`regionChangeIntegrand`). -/
-def regionChangeWeight (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) (A : Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG) :
+def regionChangeWeight (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (A : Fin 4 × Site (C.cellNum n) → LieSpace S.P.hG) :
     ℝ :=
-  C.regionIndicator S.hk S.σ.region R t' Λ (fluctMagnitude S.g A) *
-    (fluctPassProduct S.hk t (fluctMagnitude S.g A) X *
-      fluctFailProduct S.hk t (fluctMagnitude S.g A) R *
-      localDeviationProduct S.hk H.κs (H.ϑ S.n) S.g A S.localisedField S.referenceField
+  C.regionIndicator hk σ.region R t' Λ (fluctMagnitude S.g A) *
+    (fluctPassProduct hk t (fluctMagnitude S.g A) X *
+      fluctFailProduct hk t (fluctMagnitude S.g A) R *
+      localDeviationProduct hk H.κs (H.ϑ n) S.g A S.localisedField S.referenceField
         S.testCubes)
 
 /-- The weight of a region is a Borel function of the field. -/
-theorem measurable_regionChangeWeight (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) : Measurable (S.regionChangeWeight t t' X R Λ) := by
-  have ha (b : Fin 4 × Site (C.cellNum S.n)) :
-      Measurable fun A : Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG ↦ fluctMagnitude S.g A b :=
+theorem measurable_regionChangeWeight (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) : Measurable (S.regionChangeWeight t t' X R Λ) := by
+  have ha (b : Fin 4 × Site (C.cellNum n)) :
+      Measurable fun A : Fin 4 × Site (C.cellNum n) → LieSpace S.P.hG ↦ fluctMagnitude S.g A b :=
     (continuous_fluctMagnitude_apply S.g b).measurable
   exact (CubeSystem.measurable_regionIndicator _ R ha t' Λ).mul
     (((measurable_fluctPassProduct ha t X).mul (measurable_fluctFailProduct ha t R)).mul
-      (measurable_localDeviationProduct (H.ϑ S.n) S.g measurable_pi_apply measurable_const
+      (measurable_localDeviationProduct (H.ϑ n) S.g measurable_pi_apply measurable_const
         measurable_const _))
 
 /-- The weight of a region takes its values in `[0, 1]`. -/
-theorem regionChangeWeight_mem_Icc (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) (A : Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG) :
+theorem regionChangeWeight_mem_Icc (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (A : Fin 4 × Site (C.cellNum n) → LieSpace S.P.hG) :
     S.regionChangeWeight t t' X R Λ A ∈ Set.Icc 0 1 :=
   unitInterval.mul_mem ⟨CubeSystem.regionIndicator_nonneg, CubeSystem.regionIndicator_le_one⟩
     (unitInterval.mul_mem
@@ -379,8 +379,8 @@ theorem regionChangeWeight_mem_Icc (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n +
 /-- **The integrand of the term of a region** (`regionChangeIntegral`):
 `|det DΨ_{n+1}(A')| 𝟏_Λ(A') χ^{(n)}(X)(A') χ^{(n)c}(R)(A') χ'^{loc}_n(S_{n+1})(A')
 F(Ψ_{n+1}(A'))`, the weight `regionChangeWeight` read at `A'`. -/
-def regionChangeIntegrand (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E)
+def regionChangeIntegrand (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E)
     (A' : S.unitBonds → LieSpace S.P.hG) : E :=
   |(fderiv ℝ S.change A').det| • S.regionChangeWeight t t' X R Λ (S.fluct A') • F (S.change A')
 
@@ -400,23 +400,23 @@ yet `eq:step-operation` itself, and it claims nothing about the following, which
 split of `χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱)` into the factors of the cubes in and outside `Λ`; the
 Gaussian weight of the outer field (the integrand keeps `e^{-g⁻² 𝐆}` and the Jacobian ratio of
 `thm:step-identity` in `F`); `𝟏_reg`; and the split of `z^{(n)}` into `z^{(n)}_in z^{(n)}_out`. -/
-def regionChangeIntegral (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) : E :=
+def regionChangeIntegral (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) : E :=
   ∫ A' in S.preDomain, S.regionChangeIntegrand t t' X R Λ F A'
 
 /-- The integral of a region vanishes at the function `F = 0`. -/
 @[simp]
-theorem regionChangeIntegral_zero (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) :
+theorem regionChangeIntegral_zero (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) :
     S.regionChangeIntegral t t' X R Λ (0 : (S.unitBonds → LieSpace S.P.hG) → E) = 0 := by
   simp [regionChangeIntegral, regionChangeIntegrand]
 
 /-- **The integral of a region `Λ` which no failing bonds give vanishes**: its indicator is zero
 (`CubeSystem.regionIndicator_eq_zero_of_not_exists`). -/
-theorem regionChangeIntegral_eq_zero_of_not_exists {R : Finset (C.s (S.n + 1) S.hk).Idx}
-    {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
-    (h : ¬∃ F, C.cascadeRegion S.hk S.σ.region R F = Λ) (t t' : ℝ≥0∞)
-    (X : Finset (C.s (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
+theorem regionChangeIntegral_eq_zero_of_not_exists {R : Finset (C.s (n + 1) hk).Idx}
+    {Λ : Finset (C.r (n + 1) hk).Idx}
+    (h : ¬∃ F, C.cascadeRegion hk σ.region R F = Λ) (t t' : ℝ≥0∞)
+    (X : Finset (C.s (n + 1) hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
     S.regionChangeIntegral t t' X R Λ F = 0 := by
   simp [regionChangeIntegral, regionChangeIntegrand, regionChangeWeight,
     CubeSystem.regionIndicator_eq_zero_of_not_exists h]
@@ -424,9 +424,9 @@ theorem regionChangeIntegral_eq_zero_of_not_exists {R : Finset (C.s (S.n + 1) S.
 /-- **The integral of a union `Λ` outside the start of the cascade vanishes**: no failing bonds give
 it. So the facts of the split into inner and outer variables (`Core/StepInnerOuter.lean`), which
 hold for the unions in the start, cover every term of the sum over `Λ`. -/
-theorem regionChangeIntegral_eq_zero_of_not_subset {R : Finset (C.s (S.n + 1) S.hk).Idx}
-    {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (hΛ : ¬Λ ⊆ C.cascadeStart S.hk S.σ.region R)
-    (t t' : ℝ≥0∞) (X : Finset (C.s (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
+theorem regionChangeIntegral_eq_zero_of_not_subset {R : Finset (C.s (n + 1) hk).Idx}
+    {Λ : Finset (C.r (n + 1) hk).Idx} (hΛ : ¬Λ ⊆ C.cascadeStart hk σ.region R)
+    (t t' : ℝ≥0∞) (X : Finset (C.s (n + 1) hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
     S.regionChangeIntegral t t' X R Λ F = 0 :=
   S.regionChangeIntegral_eq_zero_of_not_exists
     (fun ⟨_, hF⟩ ↦ hΛ (hF ▸ CubeSystem.cascadeRegion_subset_cascadeStart)) t t' X F
@@ -445,10 +445,10 @@ include h hS
 /-- **`𝟏_Λ` moves from `Ψ_{n+1}(A')` to `A'`** (Core, the remark after `def:step-operation`, by
 `prop:boundary-change`(iii)): the right side of `eq:boundary-change-identity` at `𝟏_Λ F` is the
 integral of the region `Λ`, for a threshold `t' ≤ ϑ_n` of the region (the Core's `ϑ_n/K_m`). -/
-theorem changeIntegral_regionIndicator_smul {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ S.n) (t : ℝ≥0∞)
-    (X R : Finset (C.s (S.n + 1) S.hk).Idx) (Λ : Finset (C.r (S.n + 1) S.hk).Idx)
+theorem changeIntegral_regionIndicator_smul {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n) (t : ℝ≥0∞)
+    (X R : Finset (C.s (n + 1) hk).Idx) (Λ : Finset (C.r (n + 1) hk).Idx)
     (F : (S.unitBonds → LieSpace S.P.hG) → E) :
-    S.changeIntegral t X R (fun A ↦ C.regionIndicator S.hk S.σ.region R t' Λ
+    S.changeIntegral t X R (fun A ↦ C.regionIndicator hk σ.region R t' Λ
         (fluctMagnitude S.g (S.fluct A)) • F A) = S.regionChangeIntegral t t' X R Λ F := by
   refine setIntegral_congr_fun (h.isDiffeomorphOn S hS).isOpen.measurableSet fun A' hA' ↦ ?_
   beta_reduce
@@ -467,19 +467,19 @@ of the region and a union `Λ` of cubes of `𝗋_{n+1}`,
 The Core's thresholds are `ϑ_n` for the tests and `ϑ_n/K_m` for the region (`K_m ≥ 1` is not
 formalised); the statement holds for every pair of thresholds at most `ϑ_n`.  It needs no
 measurability of `F`. -/
-theorem integral_regionIndicator_smul_eq {t t' : ℝ≥0∞} (ht : t ≤ H.ϑ S.n) (ht' : t' ≤ H.ϑ S.n)
-    {X R : Finset (C.s (S.n + 1) S.hk).Idx} (hX : X ⊆ S.innerCubes) (hR : R ⊆ S.innerCubes)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E)
-    (hF : ∀ A, C.regionIndicator S.hk S.σ.region R t' Λ
+theorem integral_regionIndicator_smul_eq {t t' : ℝ≥0∞} (ht : t ≤ H.ϑ n) (ht' : t' ≤ H.ϑ n)
+    {X R : Finset (C.s (n + 1) hk).Idx} (hX : X ⊆ S.innerCubes) (hR : R ⊆ S.innerCubes)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E)
+    (hF : ∀ A, C.regionIndicator hk σ.region R t' Λ
         (fluctMagnitude S.g (S.fluct A)) • F A ≠ 0 →
-      A ∈ fluctDomain S.P.hG S.g (H.stepRadius O S.n))
-    (V' : (S.unitBonds → LieSpace S.P.hG) → GField G (C.cellNum S.n))
-    (hV' : ∀ A, C.regionIndicator S.hk S.σ.region R t' Λ
+      A ∈ fluctDomain S.P.hG S.g (H.stepRadius O n))
+    (V' : (S.unitBonds → LieSpace S.P.hG) → GField G (C.cellNum n))
+    (hV' : ∀ A, C.regionIndicator hk σ.region R t' Λ
         (fluctMagnitude S.g (S.fluct A)) • F A ≠ 0 → S.IsStepField (S.fluct A) (V' A)) :
-    ∫ A, (fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct A)) X *
-        fluctFailProduct S.hk t (fluctMagnitude S.g (S.fluct A)) R *
-        H.deviationTestProduct S.n S.hk S.σ.newS (V' A)) •
-        (C.regionIndicator S.hk S.σ.region R t' Λ
+    ∫ A, (fluctPassProduct hk t (fluctMagnitude S.g (S.fluct A)) X *
+        fluctFailProduct hk t (fluctMagnitude S.g (S.fluct A)) R *
+        H.deviationTestProduct n hk σ.newS (V' A)) •
+        (C.regionIndicator hk σ.region R t' Λ
           (fluctMagnitude S.g (S.fluct A)) • F A) =
       S.regionChangeIntegral t t' X R Λ F :=
   (h.integral_eq hS ht hX hR _ hF V' hV').trans

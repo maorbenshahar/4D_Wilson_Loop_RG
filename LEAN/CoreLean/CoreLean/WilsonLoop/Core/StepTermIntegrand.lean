@@ -183,7 +183,7 @@ theorem centralFactorIn_smul_regionChangeIntegral_eq {B : BoundaryChangeConstant
     (CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero hϑ hχΛ)
   have hmem := (Set.ext_iff.1 ((T.fibreStep σ w Vout).innerOuterEquiv_preimage_preDomain hΛ)
     (Aout, Ain)).2 ⟨hAout, hAin⟩
-  have hA' : (T.fibreStep σ w Vout).σ.innerOuterFluct (T.fibreStep σ w Vout).P.hG Λ Ain Aout ∈
+  have hA' : σ.innerOuterFluct (T.fibreStep σ w Vout).P.hG Λ Ain Aout ∈
       (T.fibreStep σ w Vout).preDomain :=
     (congrArg (· ∈ (T.fibreStep σ w Vout).preDomain)
       (Label.StepChoice.innerOuterEquiv_apply _ (Aout, Ain))).mp hmem
@@ -320,7 +320,7 @@ theorem outerFactor_smul_regionChangeTerm_eq {B : BoundaryChangeConstants}
           ring
       _ = _ := congrArg _ (congrArg _ key)
   · have h₁ : T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
-      BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset (σ := .ofCascade Ω R Λ) _ hΛ ..
+      T.regionChangeTerm_eq_zero_of_not_subset t' Φ hΛ
     have h₂ : T.regionInnerTerm Ω R t' Λ t c D x w Vout = 0 :=
       smul_eq_zero_of_right _ (integral_eq_zero_of_ae (ae_of_all _ fun Aout ↦
         smul_eq_zero_of_left ((T.fibreStep (.ofCascade Ω R Λ) w

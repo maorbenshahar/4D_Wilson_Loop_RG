@@ -169,54 +169,54 @@ variable {H} {eM₁ R₂ : ℕ}
 `(M(V_n)|_{𝖼(Ω_{n+1})}, V_n)` (`stepMinimiser_eq_stepMinimiserAt`). -/
 theorem background_eq_stepMinimiserAt :
     S.background =
-      H.stepMinimiserAt S.ℓ S.hLR S.σ.region S.W.sites S.V S.coarseField S.Vn :=
+      H.stepMinimiserAt ℓ S.hLR σ.region S.W.sites S.V S.coarseField S.Vn :=
   H.stepMinimiser_eq_stepMinimiserAt ..
 
 /-! ### The objects of a step at another point of its fibre -/
 
 section ofMemExtensions
 
-variable {S} (hR₂ : 0 < R₂) {w : (S.ℓ.stepCoordinateSets S.hLR S.σ.region).coarse → G.carrier}
-  {Vo : GField G (C.cellNum S.n)} (hw : S.coarseField = w)
-  (hV : S.Vn ∈ GField.extensions (C.stepBonds S.hk S.σ.region) Vo)
+variable {S} (hR₂ : 0 < R₂) {w : (ℓ.stepCoordinateSets S.hLR σ.region).coarse → G.carrier}
+  {Vo : GField G (C.cellNum n)} (hw : S.coarseField = w)
+  (hV : S.Vn ∈ GField.extensions (C.stepBonds hk σ.region) Vo)
 include hR₂ hw hV
 
 /-- **The reference field of a step is `V^{ref}_W` at every point `(W, V^{out}_n)` of its fibre**:
 for `W = M(V_n)` on `𝖼(Ω_{n+1})` and `V^{out}_n` equal to `V_n` off `𝖻(Ω_{n+1})`, the reference
 field `V^{ref}` of the step is `V^{ref}_W` at `(W, V^{out}_n)` (`stepReference_congr`). -/
 theorem stepReference_eq_of_mem_extensions :
-    S.stepReference = H.stepReference S.ℓ S.hLR S.σ.region S.W.sites S.V w Vo := by
+    S.stepReference = H.stepReference ℓ S.hLR σ.region S.W.sites S.V w Vo := by
   rw [stepReference, hw]
-  exact stepReference_congr (S.W.congr (S.ℓ.toDomainSeq_step S.σ)) hR₂ hV
+  exact stepReference_congr (S.W.congr (ℓ.toDomainSeq_step σ)) hR₂ hV
 
 /-- **The field `eq:step-field` of a step is `V_n(A; W, V^{out}_n)` at every point of its fibre**
 (`stepField_congr`). -/
 theorem stepField_eq_of_mem_extensions (A : S.unitBonds → LieSpace S.P.hG) :
-    S.stepField A = H.stepField S.ℓ S.hLR S.σ.region S.W.sites S.V S.g A w Vo := by
+    S.stepField A = H.stepField ℓ S.hLR σ.region S.W.sites S.V S.g A w Vo := by
   rw [stepField, hw]
-  exact stepField_congr (S.W.congr (S.ℓ.toDomainSeq_step S.σ)) hR₂ hV S.g A
+  exact stepField_congr (S.W.congr (ℓ.toDomainSeq_step σ)) hR₂ hV S.g A
 
 /-- **The Jacobian ratio `𝒥 / 𝒥|_{A=0}` of a step is that of every point of its fibre**
 (`stepJacobianRatio_congr`). -/
 theorem jacobianRatio_eq_of_mem_extensions (A : S.unitBonds → LieSpace S.P.hG) :
-    S.jacobianRatio A = H.stepJacobianRatio S.ℓ S.hLR S.σ.region S.W.sites S.V S.g A w Vo := by
+    S.jacobianRatio A = H.stepJacobianRatio ℓ S.hLR σ.region S.W.sites S.V S.g A w Vo := by
   rw [jacobianRatio, hw]
-  exact stepJacobianRatio_congr (S.W.congr (S.ℓ.toDomainSeq_step S.σ)) hR₂ hV S.g A
+  exact stepJacobianRatio_congr (S.W.congr (ℓ.toDomainSeq_step σ)) hR₂ hV S.g A
 
 /-- **The factors `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` at the data of a step are those of every point
 of its fibre** (`stepOuterWeight_congr`). -/
 theorem stepOuterWeight_eq_of_mem_extensions (g : ℝ) :
-    H.stepOuterWeight S.ℓ S.hLR S.σ.region S.W.sites S.V g S.coarseField S.Vn =
-      H.stepOuterWeight S.ℓ S.hLR S.σ.region S.W.sites S.V g w Vo := by
+    H.stepOuterWeight ℓ S.hLR σ.region S.W.sites S.V g S.coarseField S.Vn =
+      H.stepOuterWeight ℓ S.hLR σ.region S.W.sites S.V g w Vo := by
   rw [hw]
-  exact stepOuterWeight_congr (S.W.congr (S.ℓ.toDomainSeq_step S.σ)) hR₂ hV g
+  exact stepOuterWeight_congr (S.W.congr (ℓ.toDomainSeq_step σ)) hR₂ hV g
 
 /-- **The background `U_{n+1}` of a step is `U_{n+1}(W, V^{out}_n)` at every point of its fibre**
 (`background_eq_stepMinimiserAt`, `stepMinimiserAt_congr`). -/
 theorem background_eq_of_mem_extensions :
-    S.background = H.stepMinimiserAt S.ℓ S.hLR S.σ.region S.W.sites S.V w Vo := by
+    S.background = H.stepMinimiserAt ℓ S.hLR σ.region S.W.sites S.V w Vo := by
   rw [background_eq_stepMinimiserAt, hw]
-  exact H.stepMinimiserAt_congr (S.W.congr (S.ℓ.toDomainSeq_step S.σ)) hR₂ hV
+  exact H.stepMinimiserAt_congr (S.W.congr (ℓ.toDomainSeq_step σ)) hR₂ hV
 
 end ofMemExtensions
 
@@ -337,8 +337,7 @@ theorem background_fibreStep :
 /-- **The field `(W, M(V^{out}_n))` of the step of a fibre is that of the fibre**
 (`coarseField_fibreStep`, `stepNewField_congr`). -/
 theorem stepNewField_fibreStep :
-    H.stepNewField (T.fibreStep σ w Vout).ℓ (T.fibreStep σ w Vout).hLR
-        (T.fibreStep σ w Vout).σ.region (T.fibreStep σ w Vout).coarseField
+    H.stepNewField ℓ (T.fibreStep σ w Vout).hLR σ.region (T.fibreStep σ w Vout).coarseField
         (T.fibreStep σ w Vout).Vn =
       H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout) := by
   rw [T.coarseField_fibreStep hw]
@@ -350,9 +349,8 @@ where `BoundaryChangeStep.stepOuterWeight_eq_mul_centralFactorIn_mul_centralFact
 `z^{(n)}`. -/
 theorem stepOuterWeight_fibreStep (g : ℝ) :
     H.stepOuterWeight ℓ T.hLR σ.region (T.W σ.region).sites T.V g w (T.outField σ.region Vout) =
-      H.stepOuterWeight (T.fibreStep σ w Vout).ℓ (T.fibreStep σ w Vout).hLR
-        (T.fibreStep σ w Vout).σ.region (T.fibreStep σ w Vout).W.sites (T.fibreStep σ w Vout).V g
-        (T.fibreStep σ w Vout).coarseField (T.fibreStep σ w Vout).Vn :=
+      H.stepOuterWeight ℓ (T.fibreStep σ w Vout).hLR σ.region (T.fibreStep σ w Vout).W.sites
+        (T.fibreStep σ w Vout).V g (T.fibreStep σ w Vout).coarseField (T.fibreStep σ w Vout).Vn :=
   ((T.fibreStep σ w Vout).stepOuterWeight_eq_of_mem_extensions K.R₂_pos
     (T.coarseField_fibreStep hw) (T.fibreField_mem_extensions σ) g).symm
 

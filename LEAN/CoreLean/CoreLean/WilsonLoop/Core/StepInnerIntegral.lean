@@ -75,7 +75,7 @@ In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S`:
   `S.outerField Λ A'^out` (`BoundaryChangeConstants.Holds.regionInnerIntegral_eq`).  The threshold
   `ϑ` of the characteristic functions is a parameter (the Core: `ϑ_n`).
 * **The couplings.**  The step carries its coupling `S.g`, the density its couplings `D.coupling`;
-  the identity asks `S.g² = g_n²` (`D.coupling S.n`), which the Core's notation makes implicit.
+  the identity asks `S.g² = g_n²` (`D.coupling n`), which the Core's notation makes implicit.
 
 ## References
 
@@ -110,24 +110,24 @@ variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
 `exp(i[g_n C A - h D̃(g_n C A)]) V^{(n)}` on `𝖻(Ω_{n+1})`, `V_n` off it
 (`HistoryTests.stepField`), at the field `W = M(V_n)` on `𝖼(Ω_{n+1})` (`coarseField`) and the
 field `V^{out}_n = V_n` of the step. -/
-def stepField (A : S.unitBonds → LieSpace S.P.hG) : GField G (C.cellNum S.n) :=
-  HistoryTests.stepField H S.ℓ S.hLR S.σ.region S.W.sites S.V S.g A S.coarseField S.Vn
+def stepField (A : S.unitBonds → LieSpace S.P.hG) : GField G (C.cellNum n) :=
+  HistoryTests.stepField H ℓ S.hLR σ.region S.W.sites S.V S.g A S.coarseField S.Vn
 
 /-- **The data of a step at the field `eq:step-field`**: the data `V` of the step with the field
 `V_n(A)` (`stepField`) on the layer `n`. -/
 def fieldData (A : S.unitBonds → LieSpace S.P.hG) : Data G C.toScales :=
-  Function.update S.V S.n (S.stepField A)
+  Function.update S.V n (S.stepField A)
 
 theorem fieldData_eq (A : S.unitBonds → LieSpace S.P.hG) :
-    S.fieldData A = Function.update S.V S.n (S.stepField A) :=
+    S.fieldData A = Function.update S.V n (S.stepField A) :=
   rfl
 
 @[simp]
-theorem fieldData_self (A : S.unitBonds → LieSpace S.P.hG) : S.fieldData A S.n = S.stepField A :=
+theorem fieldData_self (A : S.unitBonds → LieSpace S.P.hG) : S.fieldData A n = S.stepField A :=
   Function.update_self ..
 
 @[simp]
-theorem fieldData_of_ne (A : S.unitBonds → LieSpace S.P.hG) {k : ℕ} (hk : k ≠ S.n) :
+theorem fieldData_of_ne (A : S.unitBonds → LieSpace S.P.hG) {k : ℕ} (hk : k ≠ n) :
     S.fieldData A k = S.V k :=
   Function.update_of_ne hk ..
 
@@ -140,25 +140,25 @@ background of its label at its data has the background `U_n(A)` at a field whose
 the step with `V_n(A)` on the layer `n` (`CoreTerm.IsDensityTerm.backgroundField_eq_oldBackground`).
 -/
 def oldBackground (A : S.unitBonds → LieSpace S.P.hG) : GField G C.size :=
-  S.ℓ.backgroundField H.cubeTest H.𝔱 (S.fieldData A)
+  ℓ.backgroundField H.cubeTest H.𝔱 (S.fieldData A)
 
 /-- **The gauge-fixing function `𝐆(Γ_{n+1}, V_n(A))` of a step** (Core, `eq:gauge-fixing-function`,
 `eq:step-identity`): at the points `Γ_{n+1}` of `T^{(n+1)}` in `Ω_{n+1}` and the field
 `eq:step-field`; `stepFieldWeight` carries `e^{-g_n^{-2} 𝐆}`. -/
 def gaugeFixing (A : S.unitBonds → LieSpace S.P.hG) : ℝ :=
-  H.𝔱.gaugeFixingFunction S.n S.hk
-    ((C.cells (S.n + 1) S.hk).pointsIn ((C.r (S.n + 1) S.hk).unionSites S.σ.region))
+  H.𝔱.gaugeFixingFunction n hk
+    ((C.cells (n + 1) hk).pointsIn ((C.r (n + 1) hk).unionSites σ.region))
     (S.stepField A)
 
 /-- The weight `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)}` of
 `eq:step-identity` at the field `eq:step-field` of a step carries `e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n(A))}`
 (`gaugeFixing`). -/
 theorem stepFieldWeight_stepField (A : S.unitBonds → LieSpace S.P.hG)
-    (V' : GField G (C.cellNum (S.n + 1))) :
-    H.stepFieldWeight S.ℓ S.σ.region S.g (S.stepField A) V' =
-      H.stepZeta S.ℓ S.hk S.g S.σ.region (S.stepField A) V' *
-        H.regionTest S.n S.hk.le
-          (S.ℓ.densityTestRegion \ (C.r (S.n + 1) S.hk).unionSites (enlarge S.σ.region))
+    (V' : GField G (C.cellNum (n + 1))) :
+    H.stepFieldWeight ℓ σ.region S.g (S.stepField A) V' =
+      H.stepZeta ℓ hk S.g σ.region (S.stepField A) V' *
+        H.regionTest n hk.le
+          (ℓ.densityTestRegion \ (C.r (n + 1) hk).unionSites (enlarge σ.region))
           (S.stepField A) *
         Real.exp (-(1 / S.g ^ 2) * S.gaugeFixing A) :=
   rfl
@@ -166,7 +166,7 @@ theorem stepFieldWeight_stepField (A : S.unitBonds → LieSpace S.P.hG)
 /-- **The Jacobian ratio `𝒥 / 𝒥|_{A=0}` of a step** (Core, `eq:jacobian`, `eq:step-identity`):
 `stepJacobianRatio` at the field `W = M(V_n)` (`coarseField`) and `V^{out}_n = V_n`. -/
 def jacobianRatio (A : S.unitBonds → LieSpace S.P.hG) : ℝ :=
-  H.stepJacobianRatio S.ℓ S.hLR S.σ.region S.W.sites S.V S.g A S.coarseField S.Vn
+  H.stepJacobianRatio ℓ S.hLR σ.region S.W.sites S.V S.g A S.coarseField S.Vn
 
 section Gaussian
 
@@ -213,7 +213,7 @@ theorem im_fluctRemainder (A : S.unitBonds → LieSpace S.P.hG) : (S.fluctRemain
     exact im_weightedAction_eq_zero _ U.isGaugeField_toConfig
   simp [fluctRemainder, h, -Complex.ofReal_pow]
 
-variable (t : CoreTerm C G S.n) (c : DensityConstants C G) (D : DensityCouplings N C)
+variable (t : CoreTerm C G n) (c : DensityConstants C G) (D : DensityCouplings N C)
 
 /-- **The exponent `Θ(A)` of the inner integral of a term** (Core, `eq:inner-exponent`):
 `Θ(A) = 𝐏^{(n)}(g_n; A) + 𝒲_n(U_n(A)) - 𝒲_n(U_{n+1})`, with the remainder `fluctRemainder`, the
@@ -233,7 +233,7 @@ variable {t c D}
 from `eq:fluctuation-weight` (`neg_half_gaussForm_add_fluctRemainder`) and
 `𝒲_n = 𝒲 + g_n⁻² A` (`CoreTerm.reducedExponentAt_eq`): the actions at the coupling `g_n` cancel. -/
 theorem neg_half_gaussForm_add_innerExponent (x : t.Field) (A : S.unitBonds → LieSpace S.P.hG)
-    (hg : S.g ^ 2 = D.coupling S.n ^ 2) :
+    (hg : S.g ^ 2 = D.coupling n ^ 2) :
     -(S.gaussForm A : ℂ) / 2 + S.innerExponent t c D x A =
       t.exponentAt c D x (S.oldBackground A) - t.exponentAt c D x S.background +
         ((-(1 / S.g ^ 2) * S.gaugeFixing A + Real.log (S.jacobianRatio A) : ℝ) : ℂ) := by
@@ -257,7 +257,7 @@ The factor `e^{𝒲(U_n(A)) - E}` is the function `Φ(V_n)` of the term where it
 defined as the remainder of `eq:fluctuation-weight` this is algebra
 (`neg_half_gaussForm_add_innerExponent`) and `exp ∘ log` on the Jacobian ratio. -/
 theorem stepGaussian_eq (x : t.Field) (A : S.unitBonds → LieSpace S.P.hG)
-    (hg : S.g ^ 2 = D.coupling S.n ^ 2) (hJ : 0 < S.jacobianRatio A) :
+    (hg : S.g ^ 2 = D.coupling n ^ 2) (hJ : 0 < S.jacobianRatio A) :
     Complex.exp (t.exponentAt c D x (S.oldBackground A)) *
         (Real.exp (-(1 / S.g ^ 2) * S.gaugeFixing A) * S.jacobianRatio A : ℝ) =
       Complex.exp (t.exponentAt c D x S.background) *
@@ -274,7 +274,7 @@ end Gaussian
 
 section InnerIntegral
 
-variable [NeZero N] (Λ : Finset (C.r (S.n + 1) S.hk).Idx)
+variable [NeZero N] (Λ : Finset (C.r (n + 1) hk).Idx)
 
 /-- **The inner integral `𝖨` of a step** (Core, `def:inner-integral`, `eq:inner-integral`), for a
 union `Λ = Λ_{n+1}` of cubes of `𝗋_{n+1}`, a threshold `ϑ` (the Core: `ϑ_n`), an exponent `Θ` of
@@ -290,12 +290,12 @@ the definition is stated for every `Θ`, so that the Gaussian algebra does not d
 the outer variable `A'^out` of a step the outer field is `S.outerField Λ A'^out`
 (`BoundaryChangeConstants.Holds.regionInnerIntegral_eq`). -/
 def innerIntegral (ϑ : ℝ≥0∞) (Θ : (S.unitBonds → LieSpace S.P.hG) → ℂ)
-    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) : ℂ :=
-  S.centralFactorIn Λ • ∫ Ain, fluctPassProduct S.hk ϑ
-      (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-      (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) •
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) : ℂ :=
+  S.centralFactorIn Λ • ∫ Ain, fluctPassProduct hk ϑ
+      (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+      (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) •
     Complex.exp (-(S.innerGaussForm Λ (Ain + S.innerMean Λ Aout) : ℂ) / 2 +
-      Θ (S.σ.innerOuterFluct S.P.hG Λ Ain Aout))
+      Θ (σ.innerOuterFluct S.P.hG Λ Ain Aout))
 
 end InnerIntegral
 
@@ -307,7 +307,7 @@ namespace CoreTerm
 
 variable [NeZero N] {H : HistoryTests C G} {eM₁ R₂ : ℕ}
   {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} {S : H.BoundaryChangeStep eM₁ R₂ σ}
-  {t : CoreTerm C G S.n} {c : DensityConstants C G} {D : DensityCouplings N C}
+  {t : CoreTerm C G n} {c : DensityConstants C G} {D : DensityCouplings N C}
   {Sp : DensitySpaces N C}
 
 /-- **`U_n(A)` is the background of the old term at the field `eq:step-field`** (Core,
@@ -318,7 +318,7 @@ gauge of the rule of the tests, with the numbers of the tests, at a field whose 
 the step with the field `V_n(A)` on the layer `n` (`fieldData`), the background is `U_n(A)`
 (`oldBackground`). -/
 theorem IsDensityTerm.backgroundField_eq_oldBackground (ht : t.IsDensityTerm c D Sp)
-    (hax : t.HasAxialBackground c H.𝔱) (hℓ : t.label = S.ℓ) (hP : c.cubeTest = H.cubeTest)
+    (hax : t.HasAxialBackground c H.𝔱) (hℓ : t.label = ℓ) (hP : c.cubeTest = H.cubeTest)
     {x : t.Field} {A : S.unitBonds → LieSpace S.P.hG} (hx : t.data x = S.fieldData A) :
     t.backgroundField x = S.oldBackground A := by
   rw [hax.backgroundField_eq ht, hℓ, hP, hx, HistoryTests.BoundaryChangeStep.oldBackground]
@@ -327,7 +327,7 @@ theorem IsDensityTerm.backgroundField_eq_oldBackground (ht : t.IsDensityTerm c D
 proof of `lem:step-term`: `Φ(V_n) = e^{𝒲(U_n) - E}` where it does not vanish), under the hypotheses
 of `backgroundField_eq_oldBackground`. -/
 theorem IsDensityTerm.exponent_eq_exponentAt_oldBackground (ht : t.IsDensityTerm c D Sp)
-    (hax : t.HasAxialBackground c H.𝔱) (hℓ : t.label = S.ℓ) (hP : c.cubeTest = H.cubeTest)
+    (hax : t.HasAxialBackground c H.𝔱) (hℓ : t.label = ℓ) (hP : c.cubeTest = H.cubeTest)
     {x : t.Field} {A : S.unitBonds → LieSpace S.P.hG} (hx : t.data x = S.fieldData A) :
     t.exponent c D x = t.exponentAt c D x (S.oldBackground A) := by
   rw [ht.exponent_eq_exponentAt, ht.backgroundField_eq_oldBackground hax hℓ hP hx]

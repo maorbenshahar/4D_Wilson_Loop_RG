@@ -78,7 +78,7 @@ namespace HistoryTests.BoundaryChangeStep
 
 variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
   {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
-  {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
+  {Λ : Finset (C.r (n + 1) hk).Idx}
 
 /-- **The integral over the inner variable reads its function where `χ^{(n)}_t(Λ)` does not
 vanish**: two functions which agree at the fields `A^in + A^out`, `A^out = Ψ_{n+1}(A'^out)` the
@@ -86,33 +86,33 @@ outer field, wherever `χ^{(n)}_t(Λ)` does not vanish at the variable `A^in + A
 same integral over the inner variable at `A'^out`. -/
 theorem regionInnerIntegral_congr {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {t : ℝ≥0∞} {f f' : (S.unitBonds → LieSpace S.P.hG) → E}
-    {Aout : S.σ.outerBonds Λ → LieSpace S.P.hG}
-    (h : ∀ Ain, fluctPassProduct S.hk t
-        (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-        (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) ≠ 0 →
-      f (S.σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout)) =
-        f' (S.σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))) :
+    {Aout : σ.outerBonds Λ → LieSpace S.P.hG}
+    (h : ∀ Ain, fluctPassProduct hk t
+        (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) ≠ 0 →
+      f (σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout)) =
+        f' (σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))) :
     S.regionInnerIntegral Λ t f Aout = S.regionInnerIntegral Λ t f' Aout := by
   refine integral_congr_ae (Filter.Eventually.of_forall fun Ain ↦ ?_)
   dsimp only
-  rcases eq_or_ne (fluctPassProduct S.hk t
-      (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-      (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ)) 0 with hχ | hχ
+  rcases eq_or_ne (fluctPassProduct hk t
+      (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+      (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ)) 0 with hχ | hχ
   · rw [hχ, zero_smul, zero_smul]
   · rw [h Ain hχ]
 
 /-- **The outer factor of a union outside the start of the cascade vanishes**: its indicator
 `𝟏_Λ` is zero (`CubeSystem.regionIndicator_eq_zero_of_not_subset`). -/
-theorem regionOuterFactor_eq_zero_of_not_subset {R : Finset (C.s (S.n + 1) S.hk).Idx}
-    (hΛ : ¬Λ ⊆ C.cascadeStart S.hk S.σ.region R) (t t' : ℝ≥0∞)
-    (X : Finset (C.s (S.n + 1) S.hk).Idx) (r : ℝ) (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+theorem regionOuterFactor_eq_zero_of_not_subset {R : Finset (C.s (n + 1) hk).Idx}
+    (hΛ : ¬Λ ⊆ C.cascadeStart hk σ.region R) (t t' : ℝ≥0∞)
+    (X : Finset (C.s (n + 1) hk).Idx) (r : ℝ) (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.regionOuterFactor Λ t t' X R r Aout = 0 := by
   simp [regionOuterFactor, regionChangeWeight, CubeSystem.regionIndicator_eq_zero_of_not_subset hΛ]
 
 /-- **Where the outer factor does not vanish, the outer field lies in the domain**
 `g_n ‖A^out‖_∞ ≤ r`: the outer factor carries its indicator. -/
 theorem mem_fluctDomain_of_regionOuterFactor_ne_zero {t t' : ℝ≥0∞}
-    {X R : Finset (C.s (S.n + 1) S.hk).Idx} {r : ℝ} {Aout : S.σ.outerBonds Λ → LieSpace S.P.hG}
+    {X R : Finset (C.s (n + 1) hk).Idx} {r : ℝ} {Aout : σ.outerBonds Λ → LieSpace S.P.hG}
     (h : S.regionOuterFactor Λ t t' X R r Aout ≠ 0) :
     S.outerField Λ Aout ∈ fluctDomain S.P.hG S.g r :=
   Set.mem_of_indicator_ne_zero (right_ne_zero_of_mul h)
@@ -130,9 +130,9 @@ are read, a radius `r` and a function `Φ` of the gauge fields of `T^{(n)}`: at 
 (`StepIdentitySetting.centralFactorIn_smul_regionChangeIntegral_eq`); the function `Φ` of a fibre
 of a term satisfies it when the history set of the term is complete on the fibre
 (`CoreTerm.IsDensityTerm.isExpExponentAtStepField_componentFibre`). -/
-def IsExpExponentAtStepField (t : CoreTerm C G S.n) (c : DensityConstants C G)
-    (D : DensityCouplings N C) (x : t.Field) (r : ℝ) (Φ : GField G (C.cellNum S.n) → ℂ) : Prop :=
-  ∀ A ∈ fluctDomain S.P.hG S.g r, H.labelTest S.ℓ (S.stepField A) ≠ 0 →
+def IsExpExponentAtStepField (t : CoreTerm C G n) (c : DensityConstants C G)
+    (D : DensityCouplings N C) (x : t.Field) (r : ℝ) (Φ : GField G (C.cellNum n) → ℂ) : Prop :=
+  ∀ A ∈ fluctDomain S.P.hG S.g r, H.labelTest ℓ (S.stepField A) ≠ 0 →
     Φ (S.stepField A) = Complex.exp (t.exponentAt c D x (S.oldBackground A))
 
 end HistoryTests.BoundaryChangeStep
@@ -440,8 +440,8 @@ theorem exists_innerFormsPosDef [ConnectedSpace G.carrier] (hG : G.LieInput) (L 
   obtain ⟨a₉, ha₉, h⟩ := h hr
   refine ⟨a₉, ha₉, fun T hL hr' hM α hα hMα hU σ Vout w hw Λ ↦ ?_⟩
   exact h (T.fibreStep σ w Vout) hL hr' hM hα hMα (hU σ Vout w hw)
-    ((T.fibreStep σ w Vout).σ.innerBonds Λ)
-    ((T.fibreStep σ w Vout).σ.innerBonds_subset_stepUnitBonds Λ)
+    (σ.innerBonds Λ)
+    (σ.innerBonds_subset_stepUnitBonds Λ)
 
 end HistoryTests.StepIdentitySetting
 
