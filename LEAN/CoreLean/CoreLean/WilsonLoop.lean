@@ -408,6 +408,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
 import CoreLean.WilsonLoop.Core.UnitAverageLieC
 import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
+import CoreLean.WilsonLoop.Core.UnitAverageLocality
 import CoreLean.WilsonLoop.Core.UnitAverageLoops
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
 import CoreLean.WilsonLoop.Core.UnitAverageReal
