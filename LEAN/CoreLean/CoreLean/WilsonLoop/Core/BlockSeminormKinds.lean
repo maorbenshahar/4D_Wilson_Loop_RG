@@ -19,7 +19,7 @@ properties of `Core/BlockSeminorm.lean` which the statements on operators with p
 
 * Every kind is a family of matrices at sites (`ObjKind.IsPointwise`), so that its restrictions
   are compatible with the inclusions (`RestCompat`) and the gauge transformations act by
-  continuous linear maps (`IsLinearAction`).
+  continuous linear maps (`IsLinearAction`) and by a group action (`IsMulAction`).
 * The block norms of `dataKind`, `sourceKind`, `sourceKind1`, `fieldKind`, `fieldKind1`,
   `fieldLapKind` and `divKind` are continuous seminorms (`IsContinuousBlockSeminorm`) with
   constants which are locally uniform in the configuration (`IsLocallyUniform`): those of the data
@@ -40,8 +40,8 @@ properties of `Core/BlockSeminorm.lean` which the statements on operators with p
 * `fieldKind_isBlockSeminorm`, `fieldLapKind_isBlockSeminorm`, `divKind_isBlockSeminorm`,
   `sourceKind_isBlockSeminorm`: the block norms which upstream does not treat are seminorms which
   dominate the norm.
-* `*_isContinuousBlockSeminorm`, `*_restCompat`, `*_isLinearAction` for every kind (except the
-  first for `pointDataKind`).
+* `*_isContinuousBlockSeminorm`, `*_restCompat`, `*_isLinearAction`, `*_isMulAction` for every
+  kind (except the first for `pointDataKind`).
 * `pointDataKind_isBlockNorm_iff`, `pointDataKind_isLocallyUniform_iff`,
   `pointDataKind_isBlockNorm_iff_sc_eq_zero`, `pointDataKind_isLocallyUniform_iff_sc_eq_zero`.
 
@@ -182,6 +182,30 @@ theorem fieldLapKind_isLinearAction (β : ℝ) :
 
 theorem divKind_isLinearAction (β : ℝ) : (divKind (N := N) (S := S) β).IsLinearAction :=
   (divKind_isPointwise β).isLinearAction
+
+theorem dataKind_isMulAction : (dataKind (N := N) S).IsMulAction :=
+  dataKind_isPointwise.isMulAction
+
+theorem sourceKind1_isMulAction : (sourceKind1 (N := N) (S := S)).IsMulAction :=
+  sourceKind1_isPointwise.isMulAction
+
+theorem fieldKind1_isMulAction (β : ℝ) : (fieldKind1 (N := N) (S := S) β).IsMulAction :=
+  (fieldKind1_isPointwise β).isMulAction
+
+theorem sourceKind_isMulAction : (sourceKind (N := N) (S := S)).IsMulAction :=
+  sourceKind_isPointwise.isMulAction
+
+theorem fieldKind_isMulAction (β : ℝ) : (fieldKind (N := N) (S := S) β).IsMulAction :=
+  (fieldKind_isPointwise β).isMulAction
+
+theorem pointDataKind_isMulAction : (pointDataKind (N := N) (S := S)).IsMulAction :=
+  pointDataKind_isPointwise.isMulAction
+
+theorem fieldLapKind_isMulAction (β : ℝ) : (fieldLapKind (N := N) (S := S) β).IsMulAction :=
+  (fieldLapKind_isPointwise β).isMulAction
+
+theorem divKind_isMulAction (β : ℝ) : (divKind (N := N) (S := S) β).IsMulAction :=
+  (divKind_isPointwise β).isMulAction
 
 variable [NeZero N]
 

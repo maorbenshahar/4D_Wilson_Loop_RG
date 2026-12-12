@@ -30,6 +30,9 @@ terms use, each as its own predicate, so that every statement takes only what it
   and acted on position by position.
 * `WalkFamilies.ObjKind.IsLinearAction`, `WalkFamilies.ObjKind.IsLinearAction.actCLM`: gauge
   transformations acting by continuous linear maps.
+* `WalkFamilies.ObjKind.IsMulAction`: gauge transformations acting by a group action;
+  `WalkFamilies.ObjKind.IsLinearAction.actCLE`: a linear group action as continuous linear
+  equivalences.
 * `WalkFamilies.ObjKind.IsPointwise.actLinearMap`, `WalkFamilies.ObjKind.IsPointwise.actCLE`: the
   gauge action on families of matrices at sites, as a linear map and as a continuous linear
   equivalence.
@@ -52,8 +55,10 @@ terms use, each as its own predicate, so that every statement takes only what it
   `IsPointwise.isUniformlyDominating`: for families of matrices at finitely many positions, the
   restrictions are compatible with the inclusions, the gauge actions are continuous and linear,
   and a bound of each value by a block norm makes the block norms uniformly dominating.
-* `WalkFamilies.ObjKind.IsPointwise.act_one`, `IsPointwise.act_mul`: on families of matrices at
-  sites the gauge transformations act by a group action.
+* `WalkFamilies.ObjKind.IsLinearAction.map_tsum_of_isMulAction`: a linear group action commutes
+  with every `tsum`, convergent or not.
+* `WalkFamilies.ObjKind.IsPointwise.isMulAction`: on families of matrices at sites the gauge
+  transformations act by a group action.
 
 ## References
 
@@ -265,6 +270,77 @@ theorem map_tsum {ι : Type*} {f : ι → E} (hf : Summable f) :
 
 end IsLinearAction
 
+/-! ### Gauge transformations acting by a group action -/
+
+/-- **The gauge transformations act by a group action** (Core, `def:walk-expansion` (W2): the
+adjoint action, `Ad_1 = 1` and `Ad_{uv} = Ad_u Ad_v` at every site): the trivial gauge
+transformation acts trivially, and a product acts as the composition.  Every gauge transformation
+then acts bijectively, with inverse the action of `u⁻¹` (`IsMulAction.act_inv_act`); together
+with `IsLinearAction` the action is a continuous linear equivalence (`IsLinearAction.actCLE`).
+This is what carries a covariance through a series which need not converge. -/
+structure IsMulAction (κ : ObjKind (N := N) (S := S) E) : Prop where
+  /-- The trivial gauge transformation acts trivially. -/
+  act_one : ∀ f, κ.act 1 f = f
+  /-- A product of gauge transformations acts as the composition of their actions. -/
+  act_mul : ∀ u v f, κ.act (u * v) f = κ.act u (κ.act v f)
+
+namespace IsMulAction
+
+variable (h : κ.IsMulAction) (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+include h
+
+theorem act_inv_act (f : E) : κ.act u⁻¹ (κ.act u f) = f := by
+  rw [← h.act_mul, inv_mul_cancel, h.act_one]
+
+theorem act_act_inv (f : E) : κ.act u (κ.act u⁻¹ f) = f := by
+  rw [← h.act_mul, mul_inv_cancel, h.act_one]
+
+theorem act_bijective : Function.Bijective (κ.act u) :=
+  ⟨Function.LeftInverse.injective (h.act_inv_act u),
+    Function.RightInverse.surjective (h.act_act_inv u)⟩
+
+end IsMulAction
+
+namespace IsLinearAction
+
+variable (h : κ.IsLinearAction) (hm : κ.IsMulAction)
+  (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+
+/-- **The action of a gauge transformation as a continuous linear equivalence**, for a linear
+group action, with inverse the action of `u⁻¹`. -/
+def actCLE : E ≃L[ℂ] E where
+  __ := h.actCLM u
+  invFun := κ.act u⁻¹
+  left_inv := hm.act_inv_act u
+  right_inv := hm.act_act_inv u
+  continuous_toFun := h.continuous u
+  continuous_invFun := h.continuous u⁻¹
+
+@[simp]
+theorem coe_actCLE : ⇑(h.actCLE hm u) = κ.act u :=
+  rfl
+
+@[simp]
+theorem coe_actCLE_symm : ⇑(h.actCLE hm u).symm = κ.act u⁻¹ :=
+  rfl
+
+theorem actCLE_apply (f : E) : h.actCLE hm u f = κ.act u f :=
+  rfl
+
+@[simp]
+theorem toContinuousLinearMap_actCLE : (h.actCLE hm u : E →L[ℂ] E) = h.actCLM u :=
+  rfl
+
+include h hm in
+/-- **A gauge transformation acts on every series termwise** for a linear group action, whether
+the series converges or not (a divergent series and its transform, which diverges too, both have
+the `tsum` `0`). -/
+theorem map_tsum_of_isMulAction {ι : Type*} (f : ι → E) :
+    κ.act u (∑' i, f i) = ∑' i, κ.act u (f i) :=
+  (h.actCLE hm u).map_tsum
+
+end IsLinearAction
+
 /-! ### Objects which are families of matrices at sites -/
 
 /-- **Objects which are families of matrices at sites** (Core, `def:block-bounds`: the sources, the
@@ -314,36 +390,18 @@ theorem isLinearAction [Finite ι] : κ.IsLinearAction :=
   have := h.finiteDimensional
   .of_continuousLinearMap (fun u ↦ (h.actLinearMap u).toContinuousLinearMap) fun _ ↦ rfl
 
-/-- The trivial gauge transformation acts trivially. -/
-@[simp]
-theorem act_one (f : E) : κ.act 1 f = f :=
-  h.injective <| funext fun c ↦ by rw [h.act_apply, Pi.one_apply, Ad_one]
-
-/-- **The gauge action is an action**: `Ad_{uv} = Ad_u Ad_v` at every position. -/
-theorem act_mul (u v : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (f : E) :
-    κ.act (u * v) f = κ.act u (κ.act v f) :=
-  h.injective <| funext fun c ↦ by rw [h.act_apply, h.act_apply, h.act_apply, Pi.mul_apply, Ad_mul]
-
-@[simp]
-theorem act_inv_act (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (f : E) :
-    κ.act u⁻¹ (κ.act u f) = f := by
-  rw [← h.act_mul, inv_mul_cancel, h.act_one]
-
-@[simp]
-theorem act_act_inv (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (f : E) :
-    κ.act u (κ.act u⁻¹ f) = f := by
-  rw [← h.act_mul, mul_inv_cancel, h.act_one]
+/-- **The gauge action on families of matrices at sites is a group action**: `Ad_1 = 1` and
+`Ad_{uv} = Ad_u Ad_v` at every position. -/
+theorem isMulAction : κ.IsMulAction where
+  act_one f := h.injective <| funext fun c ↦ by rw [h.act_apply, Pi.one_apply, Ad_one]
+  act_mul u v f := h.injective <| funext fun c ↦ by
+    rw [h.act_apply, h.act_apply, h.act_apply, Pi.mul_apply, Ad_mul]
 
 /-- **The gauge action on families of matrices at finitely many positions, as a continuous linear
 equivalence**, with inverse the action of `u⁻¹`. -/
 def actCLE [Finite ι] (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
     E ≃L[ℂ] E :=
-  have := h.finiteDimensional
-  LinearEquiv.toContinuousLinearEquiv
-    { h.actLinearMap u with
-      invFun := κ.act u⁻¹
-      left_inv := h.act_inv_act u
-      right_inv := h.act_act_inv u }
+  h.isLinearAction.actCLE h.isMulAction u
 
 @[simp]
 theorem coe_actCLE [Finite ι] (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) :

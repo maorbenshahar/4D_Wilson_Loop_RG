@@ -34,8 +34,12 @@ pair.
 * `WalkTermFamily.IsFamily.analyticAt_opParamCLM`: `lem:walk-expansion-parameters`(ii), the
   holomorphy of the operator `K(s)`; `WalkTermFamily.IsFamily.analyticAt_opParam`: the same for
   `K(s)f`.
-* `WalkTermFamily.IsFamily.opParam_gauge`, `WalkTermFamily.IsFamily.opParam_gauge_YSigma`:
-  `lem:walk-expansion-parameters`(ii), the covariance.
+* `WalkTermFamily.IsFamily.opParam_gauge_YSigma`: `lem:walk-expansion-parameters`(ii), the
+  covariance, for `|s(Δ)| ≤ e^{κ₁}` (`IsFamily.opParam_gauge_of_summable`);
+  `WalkTermFamily.IsFamily.opParam_gauge_YSigma_of_isMulAction`: the same for every `s` vanishing
+  off `σ`, for a group action on the outputs (`IsFamily.opParam_gauge`);
+  `WalkTermFamily.IsFamily.opParamCLM_gauge`: the covariance of the operator,
+  `K(s)(Φ^u) = Ad_u K(s)(Φ) Ad_u⁻¹`, for every `s`.
 * `WalkTermFamily.paramDefined_univ`: `lem:walk-expansion-parameters`(iii), `K(s)` is defined at
   an admissible quadruple on the torus for every `s`.
 
@@ -59,6 +63,14 @@ pair.
   upstream's kinds of data, sources, fields and sources in divergence form, and shows that
   `pointDataKind` has it only if every site is a point of `𝐁`).  The covariance needs the gauge
   action on the outputs to be continuous and linear (`ObjKind.IsLinearAction`).
+* **The covariance for every `s`.**  The Core states the covariance under its standing hypothesis
+  `|s(Δ)| ≤ e^{κ₁}`, where the series converges; upstream's statement asks it for every `s`
+  vanishing off `σ`, with `opParam` the `tsum`, `0` where the series diverges.  The terms are
+  covariant for every `s`; if the gauge transformations act by a group action
+  (`ObjKind.IsMulAction`, which every family of matrices at sites has), `Ad_u` is a continuous
+  linear equivalence, so that the series at `Φ^u` converges exactly when the series at `Φ` does,
+  and the covariance holds for every `s`, the junk values `0` corresponding.  For a linear action
+  which is not invertible it may fail where the series diverges.
 
 ## References
 
@@ -166,27 +178,57 @@ theorem paramDefined_univ (F : WalkTermFamily hD RW N E₁ E₂) {Φ : Quad S N}
 
 /-! ### The covariance -/
 
-/-- **`K(s)` is covariant** (Core, proof of `lem:walk-expansion-parameters`(ii): "the numbers `s_ι`
-do not depend on the pair, and the terms are covariant by (W2)"): if `K(s)` is defined at `Φ` and
-the gauge transform `Φ^u` by a complex gauge transformation is admissible on the same set, then
-`K(s)(Φ^u)(Ad_uf) = Ad_u(K(s)(Φ)f)`, the series at `Φ` converging. -/
-theorem IsFamily.opParam_gauge (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ₂ : κ₂.IsLinearAction)
-    {Y : Set Fine} {Φ : Quad S N} (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ)
-    {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.complexified)
-    (hΦu : WalkFamilies.Admissible hD RW 𝔔 Y (Φ.gauge u)) (f : E₁)
-    (hsum : Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ f) :
-    F.opParam m n Yc s (Φ.gauge u) (κ₁.act u f) = κ₂.act u (F.opParam m n Yc s Φ f) := by
-  rw [opParam_apply, opParam_apply, hκ₂.map_tsum u hsum]
-  refine tsum_congr fun ι ↦ ?_
+/-- **A term of `K(s)` is covariant** (Core, proof of `lem:walk-expansion-parameters`(ii): "the
+numbers `s_ι` do not depend on the pair, and the terms are covariant by (W2)"): if `K(s)` is
+defined at `Φ` on the bonds of `Y` and the gauge transform `Φ^u` by a complex gauge
+transformation is admissible on `Y`, then `s_ιK_ι(Φ^u)(Ad_uf) = Ad_u(s_ιK_ι(Φ)f)` for every
+index `ι`. -/
+theorem IsFamily.walkParam_smul_term_gauge (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    (hκ₂ : κ₂.IsLinearAction) {Y : Set Fine} {Φ : Quad S N}
+    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.complexified) (hΦu : WalkFamilies.Admissible hD RW 𝔔 Y (Φ.gauge u))
+    (ι : F.Idx) (f : E₁) :
+    walkParam m n Yc s (F.walk ι) • F.term ι (Φ.gauge u) (κ₁.act u f) =
+      κ₂.act u (walkParam m n Yc s (F.walk ι) • F.term ι Φ f) := by
   by_cases h : walkParam m n Yc s (F.walk ι) = 0
   · rw [h, zero_smul, zero_smul, hκ₂.map_zero]
   rw [hF.covariant ι Φ u hu (hdef.1.mono (hdef.2 ι h)) (hΦu.mono (hdef.2 ι h)) f,
     hκ₂.map_smul]
 
+/-- **`K(s)` is covariant where its series converges** (Core, proof of
+`lem:walk-expansion-parameters`(ii)): if `K(s)` is defined at `Φ` and the gauge transform `Φ^u`
+by a complex gauge transformation is admissible on the same set, then
+`K(s)(Φ^u)(Ad_uf) = Ad_u(K(s)(Φ)f)`, the series at `Φ` converging.  For a group action the
+convergence is not needed (`IsFamily.opParam_gauge`). -/
+theorem IsFamily.opParam_gauge_of_summable (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    (hκ₂ : κ₂.IsLinearAction) {Y : Set Fine} {Φ : Quad S N}
+    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.complexified) (hΦu : WalkFamilies.Admissible hD RW 𝔔 Y (Φ.gauge u))
+    (f : E₁) (hsum : Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ f) :
+    F.opParam m n Yc s (Φ.gauge u) (κ₁.act u f) = κ₂.act u (F.opParam m n Yc s Φ f) := by
+  rw [opParam_apply, opParam_apply, hκ₂.map_tsum u hsum]
+  exact tsum_congr fun ι ↦ hF.walkParam_smul_term_gauge hκ₂ hdef hu hΦu ι f
+
+/-- **`K(s)` is covariant** (Core, proof of `lem:walk-expansion-parameters`(ii)), for every `s`:
+if `K(s)` is defined at `Φ`, the gauge transform `Φ^u` by a complex gauge transformation is
+admissible on the same set, and the gauge transformations act on the outputs by a linear group
+action, then `K(s)(Φ^u)(Ad_uf) = Ad_u(K(s)(Φ)f)`.  The series need not converge: `Ad_u` is then a
+continuous linear equivalence, so that the series at `Φ^u` converges if and only if the series at
+`Φ` does, and both sides are `0` if they do not. -/
+theorem IsFamily.opParam_gauge (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ₂ : κ₂.IsLinearAction)
+    (hκ₂m : κ₂.IsMulAction) {Y : Set Fine} {Φ : Quad S N}
+    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.complexified) (hΦu : WalkFamilies.Admissible hD RW 𝔔 Y (Φ.gauge u))
+    (f : E₁) :
+    F.opParam m n Yc s (Φ.gauge u) (κ₁.act u f) = κ₂.act u (F.opParam m n Yc s Φ f) := by
+  rw [opParam_apply, opParam_apply, hκ₂.map_tsum_of_isMulAction hκ₂m u]
+  exact tsum_congr fun ι ↦ hF.walkParam_smul_term_gauge hκ₂ hdef hu hΦu ι f
+
 /-- **`lem:walk-expansion-parameters`(ii), the covariance** (Core, l. 9743): if `s` vanishes on the
 cubes of `σ₀` outside `σ`, with `|s(Δ)| ≤ e^{κ₁}` and `δM ≥ 2¹⁴κ₁`, then `K(s)` is covariant under
 the complex gauge transformations which map a quadruple admissible on `Y(σ)` to one admissible on
-`Y(σ)`. -/
+`Y(σ)`.  For a group action on the outputs the bound on `s` is not needed
+(`IsFamily.opParam_gauge_YSigma_of_isMulAction`). -/
 theorem IsFamily.opParam_gauge_YSigma [CompleteSpace E₂] (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) (hκ₂a : κ₂.IsLinearAction)
     (hP : ParamSetting S RW m n) {κ : ℝ} (hκ : 0 ≤ κ) (hδ : 0 < δ)
@@ -197,8 +239,23 @@ theorem IsFamily.opParam_gauge_YSigma [CompleteSpace E₂] (hF : F.IsFamily G κ
     {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.complexified)
     (hΦu : WalkFamilies.Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) (Φ.gauge u)) (f : E₁) :
     F.opParam m n Yc s (Φ.gauge u) (κ₁.act u f) = κ₂.act u (F.opParam m n Yc s Φ f) :=
-  hF.opParam_gauge hκ₂a (F.paramDefined_YSigma hσ hΦ) hu hΦu f
+  hF.opParam_gauge_of_summable hκ₂a (F.paramDefined_YSigma hσ hΦ) hu hΦu f
     (hF.summable_opParam hκ₁ hκ₂ hP hκ hδ hδM hs (F.paramDefined_YSigma hσ hΦ) f)
+
+/-- **`lem:walk-expansion-parameters`(ii), the covariance, for every `s` vanishing off `σ`**
+(Core, l. 9743, in the form of upstream's `WalkExpansionParametersStatement`): if the gauge
+transformations act on the outputs by a linear group action, `K(s)` is covariant under the
+complex gauge transformations which map a quadruple admissible on `Y(σ)` to one admissible on
+`Y(σ)`, for every `s` which vanishes on the cubes of `σ₀` outside `σ`, without a bound on `s`
+(both sides being `0` where the series diverge). -/
+theorem IsFamily.opParam_gauge_YSigma_of_isMulAction (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    (hκ₂ : κ₂.IsLinearAction) (hκ₂m : κ₂.IsMulAction) {σ : Set (Tor (ellT S.L S.mT))}
+    (hσ : ∀ c ∈ paramCubes (S := S) m n Yc, c ∉ σ → s c = 0) {Φ : Quad S N}
+    (hΦ : WalkFamilies.Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) Φ)
+    {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.complexified)
+    (hΦu : WalkFamilies.Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) (Φ.gauge u)) (f : E₁) :
+    F.opParam m n Yc s (Φ.gauge u) (κ₁.act u f) = κ₂.act u (F.opParam m n Yc s Φ f) :=
+  hF.opParam_gauge hκ₂ hκ₂m (F.paramDefined_YSigma hσ hΦ) hu hΦu f
 
 /-! ### The operator with parameters as a continuous linear map -/
 
@@ -311,6 +368,37 @@ theorem IsFamily.opParamCLM_apply [CompleteSpace E₂] (hF : F.IsFamily G κ₁ 
     F.opParamCLM m n Yc s Φ f = F.opParam m n Yc s Φ f :=
   opParamCLM_apply_of_summable
     (hF.summable_walkParam_smul_term hκ₁ hC₁ hκ₂ hP hκ hδ hδM hs hdef) f
+
+/-- **`lem:walk-expansion-parameters`(ii), the covariance of the operator** (Core, l. 9743), for
+every `s`: if `K(s)` is defined at `Φ`, the gauge transform `Φ^u` by a complex gauge
+transformation is admissible on the same set, and the gauge transformations act on the inputs and
+on the outputs by linear group actions, then `K(s)(Φ^u) = Ad_u K(s)(Φ) Ad_u⁻¹`, the operators
+being the sums of the series of operators.  The series need not converge: conjugation by `Ad_u`
+is a continuous linear equivalence of the spaces of operators. -/
+theorem IsFamily.opParamCLM_gauge (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    (hκ₁ : κ₁.IsLinearAction) (hκ₁m : κ₁.IsMulAction) (hκ₂ : κ₂.IsLinearAction)
+    (hκ₂m : κ₂.IsMulAction) {Y : Set Fine} {Φ : Quad S N}
+    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.complexified) (hΦu : WalkFamilies.Admissible hD RW 𝔔 Y (Φ.gauge u)) :
+    F.opParamCLM m n Yc s (Φ.gauge u) =
+      (hκ₁.actCLE hκ₁m u).arrowCongr (hκ₂.actCLE hκ₂m u) (F.opParamCLM m n Yc s Φ) := by
+  simp only [opParamCLM, opParamWithCLM, ContinuousLinearEquiv.map_tsum]
+  refine tsum_congr fun ι ↦ ContinuousLinearMap.ext fun x ↦ ?_
+  rw [ContinuousLinearEquiv.arrowCongr_apply, ObjKind.IsLinearAction.coe_actCLE_symm,
+    ObjKind.IsLinearAction.coe_actCLE, smul_apply, smul_apply,
+    ← hF.walkParam_smul_term_gauge hκ₂ hdef hu hΦu ι, hκ₁m.act_act_inv]
+
+/-- **`lem:walk-expansion-parameters`(ii), the covariance of the operator, composed**:
+`K(s)(Φ^u) Ad_u = Ad_u K(s)(Φ)` (`IsFamily.opParamCLM_gauge`). -/
+theorem IsFamily.opParamCLM_gauge_comp (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    (hκ₁ : κ₁.IsLinearAction) (hκ₁m : κ₁.IsMulAction) (hκ₂ : κ₂.IsLinearAction)
+    (hκ₂m : κ₂.IsMulAction) {Y : Set Fine} {Φ : Quad S N}
+    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.complexified) (hΦu : WalkFamilies.Admissible hD RW 𝔔 Y (Φ.gauge u)) :
+    (F.opParamCLM m n Yc s (Φ.gauge u)).comp (hκ₁.actCLM u) =
+      (hκ₂.actCLM u).comp (F.opParamCLM m n Yc s Φ) := by
+  ext x
+  simp [hF.opParamCLM_gauge hκ₁ hκ₁m hκ₂ hκ₂m hdef hu hΦu, hκ₁m.act_inv_act]
 
 end CLM
 
