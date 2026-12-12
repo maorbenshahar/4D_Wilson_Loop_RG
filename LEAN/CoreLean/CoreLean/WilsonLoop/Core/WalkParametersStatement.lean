@@ -1,0 +1,135 @@
+import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
+
+/-!
+# `lem:walk-expansion-parameters` in the form of upstream's statement
+
+Upstream states Core `lem:walk-expansion-parameters` (`Continuum Limit Drafts/BALABAN_CORE.tex`,
+§12.1) as the Prop `WalkFamilies.WalkExpansionParametersStatement`
+(`CoreLean/WalkLemmaStatements.lean`), without a proof.  This file states the same conclusions for
+upstream's families `(ω, b, K)` (`WalkFamilies.IsWalkFamily`) and derives them from
+`Core/WalkParameters.lean` and `Core/WalkParametersHolomorphy.lean`, with the hypotheses which the
+Core's setting provides and upstream's statement lacks, and with the holomorphy in the form of
+upstream's (W2).
+
+## Main statements
+
+* `WalkFamilies.IsWalkFamily.walk_expansion_parameters`.
+
+## Implementation notes
+
+Against upstream's `WalkExpansionParametersStatement`:
+* **Added hypotheses**, all in the Core's setting (`def:block-bounds`, `def:walk-expansion`,
+  `def:parameter-operators`(i)): the separation `27(20 + 2R_W)L ≤ R` of the old sequence (in
+  `ParamSetting`), complete outputs, block norms of the outputs which are continuous seminorms with
+  locally uniform constants, restrictions of the inputs compatible with the inclusions, block norms
+  of the inputs with locally uniform constants, gauge actions on the outputs which are continuous
+  and linear, and local domains which are open (`IsLocalDomains`).  `Core/BlockSeminormKinds.lean`
+  proves some of them for upstream's kinds of objects: continuous seminorms for `dataKind`,
+  `sourceKind1` and `fieldKind1`, locally uniform constants only for `dataKind` and `sourceKind1`
+  (not yet for the kinds of fields), and compatible restrictions and linear actions for every kind
+  except `divKind`, which is not treated.
+* **The holomorphy** is stated as upstream's (W2) states that of a term: along every complex-linear
+  family `w ↦ v + φw` of entries with values in `𝔤^c`.  Upstream's statement asks it in all
+  matrix-valued entries, which (W2) does not give.
+* **The covariance** is stated for the parameters with `|s(Δ)| ≤ e^{κ₁}`, the standing hypothesis
+  of the Core's lemma; upstream's statement asks it for all parameters vanishing off `σ`.
+
+## References
+
+* Core, `def:parameter-operators`, `def:walk-expansion`, `lem:walk-expansion-parameters`.
+-/
+
+noncomputable section
+
+namespace CoreLean.WalkFamilies
+
+open Lattices SeqDom SequenceAverages WalkBridge WalkLocal WilsonLoop
+
+variable {N : ℕ} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} {RW : ℕ}
+
+/-- **`lem:walk-expansion-parameters`** (Core, l. 9743), with the conclusions of upstream's
+`WalkExpansionParametersStatement`: in the setting of `def:parameter-operators`(i), for a family of
+walk terms `(ω, b, K)` on local domains `𝔔` with the constants `(B, p, δ)`, `κ₁ ≥ 0` and
+`δM ≥ 2¹⁴κ₁`,
+(i) at every quadruple on the bonds of `Y` the block norms of the terms of `K(s)f` have one
+summable majorant for all the `s` with `|s(Δ)| ≤ e^{κ₁}` at which `K(s)` is defined, and for each
+such `s` the series of `K(s)` converges and `K(s)` has the block bound `(e^{16κ₁}N_𝒟B, p, δ/2)`
+in `Y`;
+(ii) if `s` vanishes off `σ ⊆ σ₀`, every term with `s_ι ≠ 0` has `X(ω(ι)) ⊆ Y(σ)`, and at every
+admissible quadruple on `Y(σ)` `K(s)` is defined, its outputs vanish off `Y(σ)`, it reads its input
+on `Y(σ)`, and for `|s(Δ)| ≤ e^{κ₁}` it is covariant; `K(s)f` is holomorphic in the parameters
+`|t(Δ)| < e^{κ₁}` on `σ` and in the entries with values in `𝔤^c`;
+(iii) if the family is an expansion of `K` at an admissible quadruple on the torus, `K(s)` is
+defined there for every `s`, and `K(1, …, 1) = K`.
+See the module docstring for the hypotheses beyond upstream's statement. -/
+theorem IsWalkFamily.walk_expansion_parameters {G : GaugeGroup N} {m n : ℕ}
+    (hP : ParamSetting S RW m n) (Yc : Set (Tor (ellT S.L S.mT))) {E₁ E₂ : Type}
+    [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂]
+    [CompleteSpace E₂] {κ₁ : ObjKind (N := N) (S := S) E₁} {κ₂ : ObjKind (N := N) (S := S) E₂}
+    (hκ₁ : κ₁.IsBlockNorm) (hκ₁r : κ₁.RestCompat) (hκ₁u : κ₁.IsLocallyUniform)
+    (hκ₂ : κ₂.IsContinuousBlockSeminorm) (hκ₂u : κ₂.IsLocallyUniform)
+    (hκ₂a : κ₂.IsLinearAction) {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
+    (h𝔔 : IsLocalDomains G 𝔔) {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {b : I → ℝ} {K : I → Quad S N → E₁ →L[ℂ] E₂} (hF : IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K)
+    {κ : ℝ} (hκ : 0 ≤ κ) (hδ : 0 < δ) (hδM : 2 ^ 14 * κ ≤ δ * (S.L : ℝ) ^ m) :
+    -- (i)
+    (∀ (Y : Set (Site (SequenceAverages.N0 S))) (Φ : Quad S N) f (y : WalkLocal.Bp S),
+      ∃ maj : I → ℝ, Summable maj ∧ ∀ s : Tor (ellT S.L S.mT) → ℂ,
+        (∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) →
+        ParamDefined m n Yc 𝔔 ω s Y Φ →
+          ∀ ι, κ₂.blk Φ.U (walkParam m n Yc s (ω ι) • K ι Φ f) y ≤ maj ι) ∧
+    (∀ s : Tor (ellT S.L S.mT) → ℂ, (∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) →
+      ∀ (Y : Set (Site (SequenceAverages.N0 S))) (Φ : Quad S N), ParamDefined m n Yc 𝔔 ω s Y Φ →
+        (∀ f, Summable fun ι ↦ walkParam m n Yc s (ω ι) • K ι Φ f) ∧
+        HasBlockBound κ₁ κ₂ Φ.U (opParam m n Yc ω K s Φ) Y (Real.exp (16 * κ) * countND RW * B)
+          p (δ / 2)) ∧
+    -- (ii)
+    (∀ σ : Finset (Tor (ellT S.L S.mT)),
+      (∀ s : Tor (ellT S.L S.mT) → ℂ, (∀ c ∈ paramCubes (S := S) m n Yc, c ∉ σ → s c = 0) →
+        (∀ ι, walkParam m n Yc s (ω ι) ≠ 0 → (ω ι).X ⊆ YSigma (S := S) m n Yc σ) ∧
+        ∀ Φ, Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) Φ →
+          ParamDefined m n Yc 𝔔 ω s (YSigma (S := S) m n Yc σ) Φ ∧
+          (∀ f (y : WalkLocal.Bp S), y.1 ∉ YSigma (S := S) m n Yc σ →
+            κ₂.blk Φ.U (opParam m n Yc ω K s Φ f) y = 0) ∧
+          (∀ f, opParam m n Yc ω K s Φ f =
+            opParam m n Yc ω K s Φ (κ₁.rest (YSigma (S := S) m n Yc σ) f)) ∧
+          ((∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) →
+            ∀ u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+              (∀ x, u x ∈ G.complexified) →
+              Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) (Φ.gauge u) → ∀ f,
+                opParam m n Yc ω K s (Φ.gauge u) (κ₁.act u f) =
+                  κ₂.act u (opParam m n Yc ω K s Φ f))) ∧
+      ∀ (U : Config N (SequenceAverages.N0 S)) (t : σ → ℂ)
+        (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
+          Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))
+        {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W]
+        (φ : W →L[ℂ] (Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
+          Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))) (f : E₁),
+        (∀ c, ‖t c‖ < Real.exp κ) → (∀ w, LieCQuad G (v + φ w)) →
+        Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) (Quad.move U v) →
+        AnalyticAt ℂ (fun q : (σ → ℂ) × W ↦
+          opParam m n Yc ω K (extendParam σ q.1) (Quad.move U (v + φ q.2)) f) (t, 0)) ∧
+    -- (iii)
+    ∀ (Φ : Quad S N) (Kop : E₁ →L[ℂ] E₂), Admissible hD RW 𝔔 Set.univ Φ →
+      IsWalkExpansion K Φ Kop →
+        (∀ s, ParamDefined m n Yc 𝔔 ω s Set.univ Φ) ∧
+          ∀ f, opParam m n Yc ω K (fun _ ↦ 1) Φ f = Kop f := by
+  let F : WalkTermFamily hD RW N E₁ E₂ := ⟨I, ω, b, K⟩
+  have hFF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ := hF
+  refine ⟨fun Y Φ f y ↦ hFF.exists_majorant_opParam hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM Y Φ f y,
+    fun s hs Y Φ hdef ↦ ⟨hFF.summable_opParam hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM hs hdef,
+      hFF.hasBlockBound_opParam hκ₁ hκ₁r hκ₂ hP hκ hδ hδM hs hdef⟩,
+    fun σ ↦ ⟨fun s hσ ↦ ⟨fun ι h ↦ RWalk.X_subset_YSigma hσ h, fun Φ hΦ ↦
+      ⟨F.paramDefined_YSigma hσ hΦ, (hFF.opParam_YSigma hκ₁r hκ₂ hσ hΦ).1,
+        (hFF.opParam_YSigma hκ₁r hκ₂ hσ hΦ).2, fun hs u hu hΦu f ↦
+          hFF.opParam_gauge_YSigma hκ₁ hκ₂.toIsBlockNorm hκ₂a hP hκ hδ hδM hs hσ hΦ hu hΦu f⟩⟩,
+      fun U t v W _ _ φ f ht hφ hadm ↦ hFF.analyticAt_opParam h𝔔 hκ₁ hκ₁u hκ₂.toIsBlockNorm hκ₂u
+        hP hκ hδ hδM σ ht U φ hφ hadm f⟩,
+    fun Φ Kop hΦ hK ↦ ⟨F.paramDefined_univ hΦ, ?_⟩⟩
+  intro f
+  rw [← WalkTermFamily.IsExpansion.opParamWith_one (F := F) hK f]
+  simp only [opParam, WalkTermFamily.opParamWith, walkParam_one]
+  rfl
+
+end CoreLean.WalkFamilies
