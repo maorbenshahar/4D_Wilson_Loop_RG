@@ -50,7 +50,9 @@ their normalised characters are the characters of Mathlib divided by the dimensi
   (`Matrix.UnitaryGroup.embeddingGL`); the representation is defined through that action.  The
   unitarity of `π` in the sense of an inner product (`Representation.IsUnitary` of
   `ForMathlib/RepresentationTheory/Unitary.lean`, `IsContinuousUnitary` of upstream's `PeterWeyl`
-  library) needs the Euclidean space `EuclideanSpace ℂ (Fin (dim π))`, and is not stated here.
+  library) needs the Euclidean space `EuclideanSpace ℂ (Fin (dim π))`; it is stated for the
+  transport of `π.toRepresentation` there, `Irrep.toEuclideanRepresentation`, in
+  `GaugeGroup/IrrepUnitary.lean`.
 * Schur's lemma for `π`, `Irrep.exists_eq_smul_one_of_commute`, is proved from Mathlib's
   through `Irrep.isIntertwiningMap_toLin'_iff` in `GaugeGroup/Schur.lean`.
 

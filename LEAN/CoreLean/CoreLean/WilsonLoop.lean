@@ -638,6 +638,7 @@ import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
 import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
+import CoreLean.WilsonLoop.GaugeGroup.IrrepUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 import CoreLean.WilsonLoop.GaugeGroup.LieProduct
