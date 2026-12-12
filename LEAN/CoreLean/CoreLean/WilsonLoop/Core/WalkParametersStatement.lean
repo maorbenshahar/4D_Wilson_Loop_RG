@@ -32,7 +32,9 @@ Against upstream's `WalkExpansionParametersStatement`:
   `𝐁`.
 * **The holomorphy** is stated as upstream's (W2) states that of a term: along every complex-linear
   family `w ↦ v + φw` of entries with values in `𝔤^c`.  Upstream's statement asks it in all
-  matrix-valued entries, which (W2) does not give.
+  matrix-valued entries, which (W2) does not give.  It is stated for the operator `K(s)`, as in the
+  Core, the series of operators summed in the operator norm, and for `K(s)f`, as in upstream's
+  statement.
 * **The covariance** is stated for the parameters with `|s(Δ)| ≤ e^{κ₁}`, the standing hypothesis
   of the Core's lemma; upstream's statement asks it for all parameters vanishing off `σ`.
 
@@ -56,12 +58,13 @@ walk terms `(ω, b, K)` on local domains `𝔔` with the constants `(B, p, δ)`,
 `δM ≥ 2¹⁴κ₁`,
 (i) at every quadruple on the bonds of `Y` the block norms of the terms of `K(s)f` have one
 summable majorant for all the `s` with `|s(Δ)| ≤ e^{κ₁}` at which `K(s)` is defined, and for each
-such `s` the series of `K(s)` converges and `K(s)` has the block bound `(e^{16κ₁}N_𝒟B, p, δ/2)`
-in `Y`;
+such `s` the series of `K(s)` converges in the operator norm and at every input, and `K(s)` has
+the block bound `(e^{16κ₁}N_𝒟B, p, δ/2)` in `Y`;
 (ii) if `s` vanishes off `σ ⊆ σ₀`, every term with `s_ι ≠ 0` has `X(ω(ι)) ⊆ Y(σ)`, and at every
 admissible quadruple on `Y(σ)` `K(s)` is defined, its outputs vanish off `Y(σ)`, it reads its input
-on `Y(σ)`, and for `|s(Δ)| ≤ e^{κ₁}` it is covariant; `K(s)f` is holomorphic in the parameters
-`|t(Δ)| < e^{κ₁}` on `σ` and in the entries with values in `𝔤^c`;
+on `Y(σ)`, and for `|s(Δ)| ≤ e^{κ₁}` it is covariant; the operator `K(s)`, the sum of the series
+of operators, and `K(s)f` are holomorphic in the parameters `|t(Δ)| < e^{κ₁}` on `σ` and in the
+entries with values in `𝔤^c`;
 (iii) if the family is an expansion of `K` at an admissible quadruple on the torus, `K(s)` is
 defined there for every `s`, and `K(1, …, 1) = K`.
 See the module docstring for the hypotheses beyond upstream's statement. -/
@@ -83,6 +86,7 @@ theorem IsWalkFamily.walk_expansion_parameters {G : GaugeGroup N} {m n : ℕ}
           ∀ ι, κ₂.blk Φ.U (walkParam m n Yc s (ω ι) • K ι Φ f) y ≤ maj ι) ∧
     (∀ s : Tor (ellT S.L S.mT) → ℂ, (∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) →
       ∀ (Y : Set (Site (SequenceAverages.N0 S))) (Φ : Quad S N), ParamDefined m n Yc 𝔔 ω s Y Φ →
+        Summable (fun ι ↦ walkParam m n Yc s (ω ι) • K ι Φ) ∧
         (∀ f, Summable fun ι ↦ walkParam m n Yc s (ω ι) • K ι Φ f) ∧
         HasBlockBound κ₁ κ₂ Φ.U (opParam m n Yc ω K s Φ) Y (Real.exp (16 * κ) * countND RW * B)
           p (δ / 2)) ∧
@@ -107,10 +111,12 @@ theorem IsWalkFamily.walk_expansion_parameters {G : GaugeGroup N} {m n : ℕ}
           Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))
         {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W]
         (φ : W →L[ℂ] (Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
-          Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))) (f : E₁),
+          Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
         (∀ c, ‖t c‖ < Real.exp κ) → (∀ w, LieCQuad G (v + φ w)) →
         Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) (Quad.move U v) →
-        AnalyticAt ℂ (fun q : (σ → ℂ) × W ↦
+        AnalyticAt ℂ (fun q : (σ → ℂ) × W ↦ ∑' ι,
+          walkParam m n Yc (extendParam σ q.1) (ω ι) • K ι (Quad.move U (v + φ q.2))) (t, 0) ∧
+        ∀ f, AnalyticAt ℂ (fun q : (σ → ℂ) × W ↦
           opParam m n Yc ω K (extendParam σ q.1) (Quad.move U (v + φ q.2)) f) (t, 0)) ∧
     -- (iii)
     ∀ (Φ : Quad S N) (Kop : E₁ →L[ℂ] E₂), Admissible hD RW 𝔔 Set.univ Φ →
@@ -121,14 +127,17 @@ theorem IsWalkFamily.walk_expansion_parameters {G : GaugeGroup N} {m n : ℕ}
   have hFF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ := hF
   replace hκ₂ := hκ₂u.isContinuousBlockSeminorm hκ₂
   refine ⟨fun Y Φ f y ↦ hFF.exists_majorant_opParam hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM Y Φ f y,
-    fun s hs Y Φ hdef ↦ ⟨hFF.summable_opParam hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM hs hdef,
+    fun s hs Y Φ hdef ↦ ⟨hFF.summable_walkParam_smul_term hκ₁ (hκ₁u.exists_le_mul_norm Φ.U)
+      hκ₂.toIsBlockNorm hP hκ hδ hδM hs hdef,
+      hFF.summable_opParam hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM hs hdef,
       hFF.hasBlockBound_opParam hκ₁ hκ₁r hκ₂ hP hκ hδ hδM hs hdef⟩,
     fun σ ↦ ⟨fun s hσ ↦ ⟨fun ι h ↦ RWalk.X_subset_YSigma hσ h, fun Φ hΦ ↦
       ⟨F.paramDefined_YSigma hσ hΦ, (hFF.opParam_YSigma hκ₁r hκ₂ hσ hΦ).1,
         (hFF.opParam_YSigma hκ₁r hκ₂ hσ hΦ).2, fun hs u hu hΦu f ↦
           hFF.opParam_gauge_YSigma hκ₁ hκ₂.toIsBlockNorm hκ₂a hP hκ hδ hδM hs hσ hΦ hu hΦu f⟩⟩,
-      fun U t v W _ _ φ f ht hφ hadm ↦ hFF.analyticAt_opParam h𝔔 hκ₁ hκ₁u hκ₂.toIsBlockNorm hκ₂u
-        hP hκ hδ hδM σ ht U φ hφ hadm f⟩,
+      fun U t v W _ _ φ ht hφ hadm ↦
+        ⟨hFF.analyticAt_opParamCLM h𝔔 hκ₁ hκ₁u hκ₂.toIsBlockNorm hκ₂u hP hκ hδ hδM ht hφ hadm,
+          hFF.analyticAt_opParam h𝔔 hκ₁ hκ₁u hκ₂.toIsBlockNorm hκ₂u hP hκ hδ hδM ht hφ hadm⟩⟩,
     fun Φ Kop hΦ hK ↦ ⟨F.paramDefined_univ hΦ, ?_⟩⟩
   intro f
   rw [← WalkTermFamily.IsExpansion.opParamWith_one (F := F) hK f]

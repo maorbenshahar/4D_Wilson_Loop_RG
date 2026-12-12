@@ -163,11 +163,16 @@ structure IsLocallyUniform (κ : ObjKind (N := N) (S := S) E) : Prop where
   dominates : ∀ U₀ : Config N (SequenceAverages.N0 S), ∃ C : ℝ, ∀ᶠ U in 𝓝 U₀, ∀ f,
     ‖f‖ ≤ C * ∑ y, κ.blk U f y
 
+/-- **One constant for all the points at a configuration**: `[f]_y ≤ C‖f‖` for every `y ∈ 𝐁`. -/
+theorem IsLocallyUniform.exists_le_mul_norm (hu : κ.IsLocallyUniform)
+    (U : Config N (SequenceAverages.N0 S)) : ∃ C : ℝ, ∀ f y, κ.blk U f y ≤ C * ‖f‖ :=
+  (hu.le_norm U).imp fun _ hC ↦ hC.self_of_nhds
+
 /-- **Block seminorms with locally uniform constants are continuous.** -/
 theorem IsLocallyUniform.isContinuousBlockSeminorm (hu : κ.IsLocallyUniform)
     (h : κ.IsBlockSeminorm) : κ.IsContinuousBlockSeminorm where
   toIsBlockSeminorm := h
-  le_norm U y := (hu.le_norm U).imp fun _ hC f ↦ hC.self_of_nhds f y
+  le_norm U y := (hu.exists_le_mul_norm U).imp fun _ hC f ↦ hC f y
 
 /-- **A dominating constant which does not depend on the configuration**: `‖f‖ ≤ C Σ_y [f]_y` with
 one `C` for all the configurations (Core, `def:block-bounds`: the norm of a source or a field at a
