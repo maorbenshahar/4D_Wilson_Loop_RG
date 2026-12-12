@@ -1,8 +1,8 @@
 import CoreLean.BlockExtensionFinal
 import CoreLean.BlockWalksLong
 import CoreLean.WalkProductII
+import CoreLean.WilsonLoop.Core.BlockSeminorm
 import CoreLean.WilsonLoop.Core.WalkParameterBound
-import CoreLean.WilsonLoop.Core.WalkTermFamily
 
 /-!
 # The operator with parameters of a family of walk terms — `lem:walk-expansion-parameters`
@@ -24,14 +24,11 @@ parameters `WalkTermFamily.opParam` of our families, which are upstream's `WalkF
 
 ## Main definitions
 
-* `WalkFamilies.ObjKind.IsLocalBlockSeminorm`: block norms which are seminorms, bounded by the
-  norm at each point, and compatible with the restrictions (`1_X1_Y = 1_X` for `X ⊆ Y`).
 * `WalkFamilies.ParamSetting S R_W m n`: the setting of `def:parameter-operators`(i) for the walk
   sequence `S`, the radii `≤ R_W`, the block size `M = L^m` and the layer `n`.
 
 ## Main statements
 
-* `WalkFamilies.ObjKind.IsLocalBlockSeminorm.blk_tsum_le`: `[Σ_ι f_ι]_y ≤ Σ_ι [f_ι]_y`.
 * `WalkFamilies.IsWalkFamily.tsum_bound_le`: `Σ_ι b_ι ≤ N_𝒟B` over the indices whose first
   enlarged cube contains a given site (the count before `lem:walk-expansion-product` and (W3)).
 * `WalkTermFamily.IsFamily.blk_walkParam_smul_term_le`: the bound of a term of `K(s)`;
@@ -53,7 +50,8 @@ parameters `WalkTermFamily.opParam` of our families, which are upstream's `WalkF
   its terms, without completeness the series need not converge, and without the separation
   `27M/M_w ≥ R_1` of `def:parameter-operators`(i) a site may lie in the enlarged cubes of
   unboundedly many scales, so that `N_𝒟` is not a bound of their number.  The statements here
-  take `ObjKind.IsLocalBlockSeminorm`, `[CompleteSpace E₂]` and `ParamSetting`.
+  take `ObjKind.IsContinuousBlockSeminorm` on the outputs, `ObjKind.RestCompat` on the inputs
+  (`Core/BlockSeminorm.lean`), `[CompleteSpace E₂]` and `ParamSetting`.
 * The holomorphy and the covariance of (ii) are not proved here.
 
 ## References
@@ -72,76 +70,6 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal
 
 variable {N : ℕ} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
   {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} {RW : ℕ}
-
-/-! ### Block norms which are local seminorms -/
-
-/-- **Block norms with the properties of the Core** (`def:block-bounds`: maxima of norms of the
-values on a block and its neighbourhood, on finite-dimensional spaces): seminorms
-(`ObjKind.IsBlockSeminorm`), bounded by a multiple of the norm at each point (hence continuous),
-and compatible with the restrictions, `1_X1_Y = 1_X` for `X ⊆ Y`.  Upstream's module docstring of
-`WalkLemmaStatements` lists these properties; its `ObjKind.IsBlockNorm` contains three of them. -/
-structure ObjKind.IsLocalBlockSeminorm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (κ : ObjKind (N := N) (S := S) E) : Prop extends κ.IsBlockSeminorm where
-  /-- `[f]_y ≤ C‖f‖`. -/
-  le_norm : ∀ U y, ∃ C : ℝ, ∀ f, κ.blk U f y ≤ C * ‖f‖
-  /-- `1_X(1_Y f) = 1_X f` for `X ⊆ Y`. -/
-  rest_rest : ∀ X Y f, X ⊆ Y → κ.rest X (κ.rest Y f) = κ.rest X f
-
-namespace ObjKind
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {κ : ObjKind (N := N) (S := S) E}
-
-/-- The block norm at a point as a seminorm. -/
-def IsBlockSeminorm.seminorm (h : κ.IsBlockSeminorm) (U : Config N (SequenceAverages.N0 S))
-    (y : WalkLocal.Bp S) : Seminorm ℂ E :=
-  Seminorm.of (fun f ↦ κ.blk U f y) (fun f g ↦ h.add_le U f g y) (fun c f ↦ h.smul U c f y)
-
-@[simp]
-theorem IsBlockSeminorm.seminorm_apply (h : κ.IsBlockSeminorm)
-    (U : Config N (SequenceAverages.N0 S)) (y : WalkLocal.Bp S) (f : E) :
-    h.seminorm U y f = κ.blk U f y :=
-  rfl
-
-namespace IsLocalBlockSeminorm
-
-variable (h : κ.IsLocalBlockSeminorm) (U : Config N (SequenceAverages.N0 S)) (y : WalkLocal.Bp S)
-include h
-
-/-- **The block norm at a point is continuous.** -/
-theorem continuous_blk : Continuous fun f ↦ κ.blk U f y := by
-  obtain ⟨C, hC⟩ := h.le_norm U y
-  refine (LipschitzWith.of_dist_le_mul (K := C.toNNReal) fun f g ↦ ?_).continuous
-  rw [Real.dist_eq, dist_eq_norm]
-  calc |κ.blk U f y - κ.blk U g y| ≤ κ.blk U (f - g) y :=
-        abs_sub_map_le_sub (h.toIsBlockSeminorm.seminorm U y) f g
-    _ ≤ C * ‖f - g‖ := hC _
-    _ ≤ C.toNNReal * ‖f - g‖ := by gcongr; exact Real.le_coe_toNNReal C
-
-/-- **The block norm of a series is at most the series of the block norms**
-(`[Σ_ι f_ι]_y ≤ Σ_ι [f_ι]_y`); if the series does not converge, its sum is `0`. -/
-theorem blk_tsum_le {ι : Type*} {t : ι → E} (ht : Summable fun i ↦ κ.blk U (t i) y) :
-    κ.blk U (∑' i, t i) y ≤ ∑' i, κ.blk U (t i) y := by
-  by_cases hs : Summable t
-  · refine le_of_tendsto ((h.continuous_blk U y).continuousAt.tendsto.comp hs.hasSum)
-      (Filter.Eventually.of_forall fun u ↦ ?_)
-    calc κ.blk U (∑ i ∈ u, t i) y ≤ ∑ i ∈ u, κ.blk U (t i) y :=
-          Finset.le_sum_of_subadditive (fun f ↦ κ.blk U f y) (blk_zero h.toIsBlockNorm U y).le
-            (fun f g ↦ h.add_le U f g y) u t
-      _ ≤ ∑' i, κ.blk U (t i) y := ht.sum_le_tsum u fun i _ ↦ h.nonneg U (t i) y
-  · rw [tsum_eq_zero_of_not_summable hs, blk_zero h.toIsBlockNorm]
-    exact tsum_nonneg fun i ↦ h.nonneg U (t i) y
-
-end IsLocalBlockSeminorm
-
-/-- **A series converges if the series of its block norms converge** (in a complete space), the
-block norms dominating the norm. -/
-theorem IsBlockNorm.summable_of_summable_blk [CompleteSpace E] (h : κ.IsBlockNorm)
-    (U : Config N (SequenceAverages.N0 S)) {ι : Type*} {t : ι → E}
-    (ht : ∀ y, Summable fun i ↦ κ.blk U (t i) y) : Summable t := by
-  obtain ⟨C, hC⟩ := h.dominates U
-  exact Summable.of_norm_bounded ((summable_sum fun y _ ↦ ht y).mul_left C) fun i ↦ hC (t i)
-
-end ObjKind
 
 /-- **The enlarged cubes `□̃^{r+4}` of the cubes of a walk lie in `X(ω)`.** -/
 theorem RWalk.enl_subset_X (ω : RWalk hD RW) {c : Cube S hM hR × ℕ} (hc : c ∈ ω.cubes) :
@@ -172,7 +100,7 @@ variable {G : GaugeGroup N} {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [Norme
   {K : I → Quad S N → E₁ →L[ℂ] E₂}
 
 /-- (W3) at the empty set: `B ≥ 0`. -/
-theorem IsWalkFamily.bound_nonneg (h : IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K) : 0 ≤ B := by
+theorem IsWalkFamily.majorant_nonneg (h : IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K) : 0 ≤ B := by
   simpa using h.majorant ⟨0, 0⟩ 0 ∅ (by simp)
 
 open Classical in
@@ -188,7 +116,7 @@ theorem IsWalkFamily.sum_bound_le (h : IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω
         Finset.sum_le_sum fun k _ ↦ h.majorant k.1 k.2 _ fun ι hι ↦ by
           rw [← (Finset.mem_filter.1 hι).2]; rfl
     _ = (pointKeys hD x).card * B := by rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ countND RW * B := mul_le_mul_of_nonneg_right (card_pointKeys_le hsep x) h.bound_nonneg
+    _ ≤ countND RW * B := mul_le_mul_of_nonneg_right (card_pointKeys_le hsep x) h.majorant_nonneg
 
 open Classical in
 /-- **`Σ_ι b_ι ≤ N_𝒟B` over the indices whose first enlarged cube contains a site**, the series
@@ -348,7 +276,8 @@ open Classical in
 /-- **The block bound of `K(s)` at a point** (Core, `lem:walk-expansion-parameters`(i)):
 `[K(s)f]_y ≤ e^{16κ₁}N_𝒟Ba_{j(y)}^p Σ_{y' ∈ Y} e^{-δd(y, y')/2}[f]_{y'}`. -/
 theorem IsFamily.blk_opParam_le (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
-    (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsLocalBlockSeminorm) (hP : ParamSetting S RW m n) {κ : ℝ}
+    (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsContinuousBlockSeminorm) (hP : ParamSetting S RW m n)
+    {κ : ℝ}
     (hκ : 0 ≤ κ) (hδ : 0 < δ) (hδM : 2 ^ 14 * κ ≤ δ * (S.L : ℝ) ^ m)
     (hs : ∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) {Y : Set Fine} {Φ : Quad S N}
     (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) (f : E₁) (y : WalkLocal.Bp S) :
@@ -381,7 +310,7 @@ theorem IsFamily.blk_opParam_le (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
 at a quadruple on the bonds of `Y` at which `K(s)` is defined, `[K(s)f]_y = 0` for `y ∉ Y`, for
 every `s`; the terms with `s_ι ≠ 0` vanish outside their first enlarged cubes, which lie in `Y`. -/
 theorem IsFamily.blk_opParam_eq_zero (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
-    (hκ₂ : κ₂.IsLocalBlockSeminorm) {Y : Set Fine} {Φ : Quad S N}
+    (hκ₂ : κ₂.IsContinuousBlockSeminorm) {Y : Set Fine} {Φ : Quad S N}
     (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) (f : E₁) {y : WalkLocal.Bp S} (hy : y.1 ∉ Y) :
     κ₂.blk Φ.U (F.opParam m n Yc s Φ f) y = 0 := by
   have h0 : ∀ ι, κ₂.blk Φ.U (walkParam m n Yc s (F.walk ι) • F.term ι Φ f) y = 0 := fun ι ↦ by
@@ -399,7 +328,7 @@ theorem IsFamily.blk_opParam_eq_zero (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
 quadruple on the bonds of `Y` at which `K(s)` is defined, `K(s)f = K(s)(1_Yf)`, for every `s`; the
 terms with `s_ι ≠ 0` read their inputs on their last enlarged cubes, which lie in `Y`. -/
 theorem IsFamily.opParam_rest (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
-    (hκ₁ : κ₁.IsLocalBlockSeminorm) {Y : Set Fine} {Φ : Quad S N}
+    (hκ₁ : κ₁.RestCompat) {Y : Set Fine} {Φ : Quad S N}
     (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) (f : E₁) :
     F.opParam m n Yc s Φ f = F.opParam m n Yc s Φ (κ₁.rest Y f) := by
   simp only [opParam_apply]
@@ -408,25 +337,27 @@ theorem IsFamily.opParam_rest (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
   · simp [h]
   have hXY := hdef.2 ι h
   have hadm := hdef.1.mono hXY
-  rw [hF.reads_last ι Φ hadm f, hF.reads_last ι Φ hadm (κ₁.rest Y f), hκ₁.rest_rest _ _ f
+  rw [hF.reads_last ι Φ hadm f, hF.reads_last ι Φ hadm (κ₁.rest Y f), hκ₁ _ _ f
     (((F.walk ι).enl_subset_X (F.walk ι).last_mem).trans hXY)]
 
 /-- **`lem:walk-expansion-parameters`(i)** (Core, l. 9743): in the setting of
 `def:parameter-operators`(i), for a family of walk terms on `𝔔` with the constants `(B, p, δ)`
-between kinds of objects whose block norms are local seminorms, for `κ₁ ≥ 0`, `δM ≥ 2¹⁴κ₁` and
+from a kind of objects whose restrictions are compatible with the inclusions to one whose block
+norms are continuous seminorms, for `κ₁ ≥ 0`, `δM ≥ 2¹⁴κ₁` and
 `|s(Δ)| ≤ e^{κ₁}` on `σ₀`, at every quadruple on the bonds of `Y` at which `K(s)` is defined, the
 operator with parameters `K(s)` has the block bound `(e^{16κ₁}N_𝒟B, p, δ/2)` in `Y`.  The
 convergence of its series is `IsFamily.summable_opParam`, the uniform majorant
 `IsFamily.exists_majorant_opParam`. -/
 theorem IsFamily.hasBlockBound_opParam (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
-    (hκ₁ : κ₁.IsLocalBlockSeminorm) (hκ₂ : κ₂.IsLocalBlockSeminorm) (hP : ParamSetting S RW m n)
+    (hκ₁ : κ₁.IsBlockNorm) (hκ₁r : κ₁.RestCompat) (hκ₂ : κ₂.IsContinuousBlockSeminorm)
+    (hP : ParamSetting S RW m n)
     {κ : ℝ} (hκ : 0 ≤ κ) (hδ : 0 < δ) (hδM : 2 ^ 14 * κ ≤ δ * (S.L : ℝ) ^ m)
     (hs : ∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) {Y : Set Fine} {Φ : Quad S N}
     (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) :
     HasBlockBound κ₁ κ₂ Φ.U (F.opParam m n Yc s Φ) Y (Real.exp (16 * κ) * countND RW * B) p
       (δ / 2) :=
-  ⟨hF.opParam_rest hκ₁ hdef, fun f _ hy ↦ hF.blk_opParam_eq_zero hκ₂ hdef f hy, fun f y _ ↦
-    hF.blk_opParam_le hκ₁.toIsBlockNorm hκ₂ hP hκ hδ hδM hs hdef f y⟩
+  ⟨hF.opParam_rest hκ₁r hdef, fun f _ hy ↦ hF.blk_opParam_eq_zero hκ₂ hdef f hy, fun f y _ ↦
+    hF.blk_opParam_le hκ₁ hκ₂ hP hκ hδ hδM hs hdef f y⟩
 
 /-! ### `lem:walk-expansion-parameters`(ii) -/
 
@@ -445,7 +376,7 @@ vanishes on the cubes of `σ₀` outside `σ`, then at every quadruple on the bo
 for `𝔔`, `[K(s)f]_y = 0` for the points `y` outside `Y(σ)`, and `K(s)f` depends on `f` on `Y(σ)`
 only. -/
 theorem IsFamily.opParam_YSigma (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
-    (hκ₁ : κ₁.IsLocalBlockSeminorm) (hκ₂ : κ₂.IsLocalBlockSeminorm)
+    (hκ₁ : κ₁.RestCompat) (hκ₂ : κ₂.IsContinuousBlockSeminorm)
     {σ : Set (Tor (ellT S.L S.mT))} (hσ : ∀ c ∈ paramCubes (S := S) m n Yc, c ∉ σ → s c = 0)
     {Φ : Quad S N} (hΦ : WalkFamilies.Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) Φ) :
     (∀ f (y : WalkLocal.Bp S), y.1 ∉ YSigma (S := S) m n Yc σ →
