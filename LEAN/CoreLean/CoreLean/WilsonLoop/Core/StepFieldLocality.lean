@@ -312,11 +312,11 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : Histo
 `T^{(n+1)}` outside `Ω_{n+1}`, whose blocks lie outside `Ω_{n+1}`
 (`TransportRule.axialCutoff_congr`, `TransportRule.gaugeFixingFunction_congr`). -/
 theorem zetaTerm_congr (P Q : Finset (C.s (n + 1) hk).Idx) {V V' : GField G (C.cellNum n)}
-    (h : ∀ b ∉ C.stepBonds hk (shrink 1 Ω),
-      V b.1 b.2 = V' b.1 b.2) (W : GField G (C.cellNum (n + 1))) :
-    H.zetaTerm ℓ hk g Ω P Q V W = H.zetaTerm ℓ hk g Ω P Q V' W := by
+    (h : V' ∈ GField.extensions (C.stepBonds hk (shrink 1 Ω)) V)
+    (W : GField G (C.cellNum (n + 1))) :
+    H.zetaTerm ℓ hk g Ω P Q V' W = H.zetaTerm ℓ hk g Ω P Q V W := by
   have hdev (c) (hc : c ∉ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) :
-      H.deviation n hk c V = H.deviation n hk c V' := by
+      H.deviation n hk c V' = H.deviation n hk c V := by
     refine H.cubeTest.deviationTest_congr H.𝔱 (Scales.eqOnBondsIn_pointsIn_of_disjoint
       (CubeSystem.disjoint_cubeSupport_unionSites le_rfl hk c ?_ ?_) h)
     · rw [cubeOf_centre_eq_parent (C.s_side_dvd_r hk)]
@@ -324,14 +324,14 @@ theorem zetaTerm_congr (P Q : Finset (C.s (n + 1) hk).Idx) {V V' : GField G (C.c
     · have := C.three_le_L
       nlinarith
   have htr (z) (hz : z ∈ C.offCentrePoints n hk (ℓ.gaugePointsOff hk P Ω)) :
-      H.𝔱.transport n hk V z = H.𝔱.transport n hk V' z := by
-    refine H.𝔱.transport_congr n hk V V' z
+      H.𝔱.transport n hk V' z = H.𝔱.transport n hk V z := by
+    refine H.𝔱.transport_congr n hk V' V z
       (Scales.eqOnBlock_of_forall_notMem_bondsMeeting
         ((isUnion_unionSites _).of_dvd (C.cells_side_dvd_r hk)) (fun h' ↦ ?_) h)
     have hy := (mem_filter.1 (Scales.mem_offCentrePoints.1 hz).1).2
     exact hy (unionSites_mono (shrink_subset _ _) h')
   simp only [zetaTerm]
-  rw [softTerm_congr (f' := fun c ↦ H.deviation n hk c V') fun c hc ↦ hdev c ?_,
+  rw [softTerm_congr (f' := fun c ↦ H.deviation n hk c V) fun c hc ↦ hdev c ?_,
     H.𝔱.axialCutoff_congr _ _ htr, H.𝔱.gaugeFixingFunction_congr _ htr]
   rcases mem_union.1 hc with hc | hc <;> exact (mem_sdiff.1 hc).2
 
@@ -339,9 +339,9 @@ theorem zetaTerm_congr (P Q : Finset (C.s (n + 1) hk).Idx) {V V' : GField G (C.c
 `def:step-weights`(i); `zetaTerm_congr`): two fields of `T^{(n)}` which agree at the bonds with no
 end in `Ω^{∼-1}_{n+1}` have the same weight, at every field of `T^{(n+1)}`. -/
 theorem stepZeta_congr {V V' : GField G (C.cellNum n)}
-    (h : ∀ b ∉ C.stepBonds hk (shrink 1 Ω),
-      V b.1 b.2 = V' b.1 b.2) (W : GField G (C.cellNum (n + 1))) :
-    H.stepZeta ℓ hk g Ω V W = H.stepZeta ℓ hk g Ω V' W :=
+    (h : V' ∈ GField.extensions (C.stepBonds hk (shrink 1 Ω)) V)
+    (W : GField G (C.cellNum (n + 1))) :
+    H.stepZeta ℓ hk g Ω V' W = H.stepZeta ℓ hk g Ω V W :=
   sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ H.zetaTerm_congr ℓ hk g Ω _ _ h W
 
 end HistoryTests
@@ -475,7 +475,7 @@ theorem stepZeta_stepField_innerOuterFluct (hΛ : Λ ⊆ shrink 1 σ.region.1) (
       H.stepZeta ℓ hk g' σ.region
         (H.stepField ℓ hLR σ.region W V g (σ.innerOuterFluct H.cubeTest.hG Λ 0 Aout) w Vo) W' :=
   H.stepZeta_congr ℓ hk g' _ (fun _ hb ↦ H.stepField_innerOuterFluct_apply_of_notMem σ Ain Aout
-    fun hbΛ ↦ hb (C.bondsMeeting_mono (unionSites_mono hΛ) hbΛ)) W'
+    fun hbΛ ↦ hb (CubeSystem.stepBonds_mono hΛ hbΛ)) W'
 
 /-- **The weight `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)}` at the field
 `eq:step-field`** (Core, `thm:step-identity` for the weight, `def:step-operation`), for a union

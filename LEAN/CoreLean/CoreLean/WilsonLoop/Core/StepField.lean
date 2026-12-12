@@ -116,11 +116,13 @@ abbrev stepBonds (Ω : Finset (C.r (n + 1) hk).Idx) : Finset (Fin 4 × Site (C.c
 
 variable {C hk}
 
+/-- A bond is in `𝖻(Ω_{n+1})` if and only if one of its ends is in the region. -/
 theorem mem_stepBonds {Ω : Finset (C.r (n + 1) hk).Idx} {b : Fin 4 × Site (C.cellNum n)} :
     b ∈ C.stepBonds hk Ω ↔ (C.cells n hk.le).centre b.2 ∈ (C.r (n + 1) hk).unionSites Ω ∨
       (C.cells n hk.le).centre (b.2 + unit _ b.1) ∈ (C.r (n + 1) hk).unionSites Ω :=
   Scales.mem_bondsMeeting
 
+/-- `𝖻(Ω_{n+1})` grows with the region. -/
 theorem stepBonds_mono {Ω Ω' : Finset (C.r (n + 1) hk).Idx} (h : Ω ⊆ Ω') :
     C.stepBonds hk Ω ⊆ C.stepBonds hk Ω' :=
   Scales.bondsMeeting_mono (CubeGrid.unionSites_mono h)
