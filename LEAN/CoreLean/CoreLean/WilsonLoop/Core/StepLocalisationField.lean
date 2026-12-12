@@ -33,18 +33,24 @@ This file states the existence of such a field, as the Core states it, with its 
   `e^{iη𝐇(1, B')}U_{n+1}` is a gauge transform of the minimal configuration at the block field.
 * `HistoryTests.BoundaryChangeStep.IsLocalisationSetting`: the hypotheses of Core
   `prop:parameter-field` and `prop:action-fluctuation` at the step, on the term without large-field
-  regions, with the mean transports; `IsLocalisationSetting.mono` in the threshold.
+  regions, with the mean transports and `κ_s ≥ 0`; `IsLocalisationSetting.mono` in the threshold.
+* `LocalisationNumbers G r L`: the numbers of the localisation expansion (the rates of the block
+  size, `c₁₂`, `C₁₉`, and the data of the block size and the threshold of the setting for the
+  numbers `K` of `thm:minimiser` and `M_c`); `LocalisationNumbers.Holds`: the field of the
+  localisation expansion exists for them; `LocalisationNumbers.IsCoordinateThreshold`: their
+  threshold gives the coordinate setting of the step.
 
 ## Main statements
 
 * `HistoryTests.BoundaryChangeStep.evaluationField_apply_of_notMem`: `V^{(n)} = V_n` off
   `𝖻(Ω_{n+1})` (Core, the remark after `def:step-setting`, and `thm:minimiser`).
 * `exists_stepLocalisationField`: Core `prop:parameter-field`, `lem:step-field` and
-  `prop:action-fluctuation`, in the form [WL] uses them (cited, `sorry`).
+  `prop:action-fluctuation`, in the form [WL] uses them: there are numbers of the localisation
+  expansion for which the field exists (cited, `sorry`).
 * `exists_isCoordinateStep_of_isLocalisationSetting`: in the setting of the localisation expansion
   a step is in the coordinate setting (`IsCoordinateStep`) for `ε₁ ≤ ε' ≤ c`, with `c` depending on
-  the numbers of `thm:minimiser` only; `exists_stepLocalisationField_isCoordinateStep` gives the
-  field of the localisation expansion and the coordinate setting at one threshold.
+  the numbers of `thm:minimiser` only; `exists_localisationNumbers_isCoordinateThreshold`: there
+  are numbers for which the field exists and whose threshold gives the coordinate setting.
 * `HistoryTests.BoundaryChangeStep.IsLocalisationField.prod_ntrL_hol_eq_sum`: [WL]
   `lem:word-expansion` for the empty family at the step: the product of the leading words of
   closed loops at the minimal configuration at the block field is `Σ_𝔜 w(∅, 𝔜)`.
@@ -52,8 +58,9 @@ This file states the existence of such a field, as the Core states it, with its 
   same at the configuration of integration `U_n(A)` of a fluctuation `A`, the minimal
   configuration at the block field of `B'(A)` (`oldBackground_eq_blockBackground`).
   `prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain` takes the bound `g_n‖A‖_∞ ≤ a` in place
-  of `‖B'(A)‖_∞ < ε`, and `exists_stepLocalisationField_prod_ntrL_hol_oldBackground_eq_sum` states
-  it in the setting of the localisation expansion, at any step.
+  of `‖B'(A)‖_∞ < ε`, and
+  `LocalisationNumbers.IsCoordinateThreshold.prod_ntrL_hol_oldBackground_eq_sum` states it in the
+  setting of the localisation expansion, at any step.
 * `HistoryTests.StepIdentitySetting.prod_ntrL_hol_oldBackground_fibreStep_eq_sum`: the same in the
   setting of `thm:step-identity`, at the step of a fibre `(W, V^{out}_n)` with `W ∈ 𝒲` and on the
   domain `g_n‖A‖_∞ ≤ (π/2)C₁₂ε_n` of the integral over `A`, the coordinate setting of the step
@@ -65,7 +72,8 @@ This file states the existence of such a field, as the Core states it, with its 
 
 * **The numbers.**  The rates `δ_D`, `δ₅` and the other numbers of Core `def:block-size` are not
   located in the Lean; they enter through upstream's `RetainedSmallField.BlockSizeData`, whose
-  rates are parameters, and are existential in `exists_stepLocalisationField`, with
+  rates are parameters, and are existential in `exists_stepLocalisationField`
+  (`LocalisationNumbers`), with
   `δ₅ = 2⁻²¹δ_D` (Core `prop:parameter-field`) and the number `M_c = L^{eMc}` of the cube tests.
   As in the Core, the rates and the numbers `c₁₂`, `C₁₉` depend on the group and `L` only, and come
   before the numbers `K` of `thm:minimiser` and `M_c`; the other data of the block size and the
@@ -88,10 +96,13 @@ This file states the existence of such a field, as the Core states it, with its 
   the setting of the step, `M ≥ M_*(κ₁)` and the smallness of `ε₁`: `M ε₁ ≤ c` (for
   `eq:background-admissible` and `thm:background-field`) and `ε₁ ≤ c e^{-112κ₁}` (for
   `L³B₃ε₁ < γ ≤ c₁₂e^{-112κ₁}`), with a threshold `c` given by the theorem.  The walk families and
-  `γ` are internal to the proof.  The Core uses the mean transports `𝔱 = m` throughout the section
-  of the step (`sec:fluctuation-field`, where `def:step-setting` and `prop:action-fluctuation`
-  stand), so the setting asks them (`UsesMeanTransports`), as `exists_isStepReferenceFamily`
-  does: this is a standing condition of the Core, not a new hypothesis.
+  `γ` are internal to the proof.  The setting asks the mean transports (`UsesMeanTransports`), as
+  `exists_isStepReferenceFamily` does, as a standing condition of the Core (`def:transports`: the
+  rule is "fixed throughout an argument"; `sec:fluctuation-field`, where `def:step-setting` and
+  `prop:action-fluctuation` stand: "the mean transports are used, `𝔱 = m`"), and `κ_s ≥ 0`, a
+  standing condition of the Core as well (`def:parameters`: `κ_s ∈ (0, 1]`), through which the
+  constant `ε₁` of the regularity is a constant `ε' = 2L²(1 + κ_s)ε̂` of `lem:old-tests`
+  (`HistoryTests.newDataConstant_div_eq`).
 * **The ball.**  The source's condition `e^{112κ₁}|B'|_∞ ≤ c₁₂` is closed and the field's domain
   `‖B'‖ < ε` open.  Nothing is lost: `c₁₂` is existential, and the conclusion for `c₁₂` follows
   from the Core's for any larger number.  The number `a₈` of `prop:action-fluctuation`
@@ -222,8 +233,10 @@ numbers `K` of `thm:minimiser` with the block size `M_c = L^{eMc}` of the cubes,
 the block size, a threshold `c`, the parameter `κ₁` of Core `def:block-size` and the constant `ε₁`
 of the regularity of the data:
 * the setting of `thm:minimiser` for the tests (`HistoryTests.MinimiserSetting`);
-* the mean transports, `𝔱 = m` (`HistoryTests.UsesMeanTransports`), which the Core uses throughout
-  the section of the step (`sec:fluctuation-field`, before `def:step-setting`);
+* the mean transports, `𝔱 = m` (`HistoryTests.UsesMeanTransports`), as a standing condition of the
+  Core (`def:transports`: the rule is fixed throughout an argument; `sec:fluctuation-field`, before
+  `def:step-setting`: the mean transports are used);
+* `κ_s ≥ 0`, a standing condition of the Core (`def:parameters`: `κ_s ∈ (0, 1]`);
 * [WL]'s term: the label of the step has no large-field regions (`Label.NoLargeFields`);
 * the setting of the step (Core `def:step-setting`, `DomainSeq.IsStepSetting`) for the new
   sequence and the data of the step after it, with the numbers of the tests and `B₃` of `K`:
@@ -235,9 +248,11 @@ structure IsLocalisationSetting (K : MinimiserConstants G r L) (hr : G.IsLogRadi
     (hG : G.LieInput) (eMc : ℕ) (D : RetainedSmallField.BlockSizeData) (c κ₁ ε₁ : ℝ) : Prop where
   /-- The setting of `thm:minimiser` for the tests. -/
   minimiserSetting : H.MinimiserSetting K hr hG eMc
-  /-- The tests use the mean transports (Core, `sec:fluctuation-field`: "the mean transports are
-  used, `𝔱 = m`"). -/
+  /-- The tests use the mean transports (Core `def:transports`: the rule is "fixed throughout an
+  argument"; `sec:fluctuation-field`: "the mean transports are used, `𝔱 = m`"). -/
   usesMeanTransports : H.UsesMeanTransports
+  /-- The softness of the tests is nonnegative (Core `def:parameters`: `κ_s ∈ (0, 1]`). -/
+  κs_nonneg : 0 ≤ H.κs
   /-- The label of the step has no large-field regions. -/
   noLargeFields : ℓ.NoLargeFields
   /-- The setting of the step (Core `def:step-setting`). -/
@@ -264,6 +279,13 @@ theorem IsLocalisationSetting.mono (h : S.IsLocalisationSetting K hr hG eMc D c'
   { h with
     M_mul_le := h.M_mul_le.trans hc
     le_mul_exp := h.le_mul_exp.trans (mul_le_mul_of_nonneg_right hc (Real.exp_pos _).le) }
+
+/-- **In the setting of the localisation expansion `ε₁ ≤ c`** for a threshold `c ≥ 0`:
+`ε₁ ≤ c e^{-112κ₁}` and `κ₁ ≥ 1`. -/
+theorem IsLocalisationSetting.le_threshold (h : S.IsLocalisationSetting K hr hG eMc D c κ₁ ε₁)
+    (hc : 0 ≤ c) : ε₁ ≤ c :=
+  h.le_mul_exp.trans (mul_le_of_le_one_right hc
+    (Real.exp_le_one_iff.2 (by linarith [h.one_le_κ₁])))
 
 end HistoryTests.BoundaryChangeStep
 
@@ -327,21 +349,149 @@ theorem evaluationField_apply_of_notMem (S : H.BoundaryChangeStep K.eM₁ K.R₂
 
 end HistoryTests.BoundaryChangeStep
 
+/-! ### The constant `ε'` -/
+
+omit [CompactSpace G.carrier] in
+/-- **`ε' = 2L²(1 + κ_s)ε̂` takes every value**: at `ε̂ = ε/(2L²(1 + κ_s))`, for `κ_s ≥ 0`. -/
+theorem HistoryTests.newDataConstant_div_eq (H : HistoryTests C G) (hκ : 0 ≤ H.κs) (ε : ℝ) :
+    H.newDataConstant (ε / (2 * C.L ^ 2 * (1 + H.κs))) = ε := by
+  have hL : (C.L : ℝ) ≠ 0 := by exact_mod_cast C.odd_L.pos.ne'
+  have hκ' : 1 + H.κs ≠ 0 := by positivity
+  rw [HistoryTests.newDataConstant]
+  field_simp
+
+/-! ### The numbers of the localisation expansion -/
+
+/-- **The numbers of the localisation expansion** (Core `def:block-size`, `prop:parameter-field`),
+for the group `G`, the radius `r` and the scale factor `L`: the rates `ρ` of `def:block-size` with
+`δ₅ = 2⁻²¹δ_D`, the numbers `c₁₂ > 0` and `C₁₉ ≥ 0` of `prop:parameter-field`, which depend on `L`
+and the group only, and for the numbers `K` of `thm:minimiser` and the block size `M_c = L^{eMc}`
+of the cube tests the data `D(K, eMc)` of the block size with these rates (the numbers of the
+theorems which `def:block-size` cites) and a threshold `c(K, eMc) > 0` of the setting
+(`HistoryTests.BoundaryChangeStep.IsLocalisationSetting`).  That the field of the localisation
+expansion exists for them is `LocalisationNumbers.Holds`. -/
+structure LocalisationNumbers (G : GaugeGroup N) [CompactSpace G.carrier] [NeZero N] (r : ℝ)
+    (L : ℕ) where
+  /-- The rates `ρ` of `def:block-size`. -/
+  rates : RetainedSmallField.BlockSizeRates
+  /-- The number `c₁₂` of `prop:parameter-field`. -/
+  c₁₂ : ℝ
+  /-- The number `C₁₉` of `prop:parameter-field`. -/
+  C₁₉ : ℝ
+  /-- `δ₅ = 2⁻²¹δ_D`. -/
+  δ₅_eq : rates.δ₅ = 2⁻¹ ^ 21 * rates.δD
+  c₁₂_pos : 0 < c₁₂
+  C₁₉_nonneg : 0 ≤ C₁₉
+  /-- The data `D(K, eMc)` of the block size. -/
+  data : MinimiserConstants G r L → ℕ → RetainedSmallField.BlockSizeData
+  /-- The threshold `c(K, eMc)` of the setting. -/
+  threshold : MinimiserConstants G r L → ℕ → ℝ
+  data_rates (K : MinimiserConstants G r L) (eMc : ℕ) : (data K eMc).rates = rates
+  data_L (K : MinimiserConstants G r L) (eMc : ℕ) : (data K eMc).L = L
+  data_Mc (K : MinimiserConstants G r L) (eMc : ℕ) : (data K eMc).Mc = (L : ℝ) ^ eMc
+  threshold_pos (K : MinimiserConstants G r L) (eMc : ℕ) : 0 < threshold K eMc
+
+namespace LocalisationNumbers
+
+variable [NeZero N] {r : ℝ} {L : ℕ} (P : LocalisationNumbers G r L)
+
+/-- The radius `ε = c₁₂e^{-112κ₁}` of the fields of the localisation expansion. -/
+def fieldRadius (κ₁ : ℝ) : ℝ :=
+  P.c₁₂ * Real.exp (-(112 * κ₁))
+
+/-- The constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}` of the bound of the field. -/
+def fieldConst (κ₁ : ℝ) : ℝ :=
+  4 * P.C₁₉ * summationC1 L (1 / 2) P.rates.δ₅ * Real.exp (112 * κ₁)
+
+/-- **The field of the localisation expansion exists for the numbers `P`** (Core
+`prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation`; [WL]
+`sec:localisation-expansion` (a)–(c)): in the setting of the localisation expansion with the data
+`D(K, eMc)` and the threshold `c(K, eMc)` at any step whose support has the numbers `M₁`, `R₂` of
+`K`, there is a field `F` (in [WL] `𝐇`) of the localisation expansion of the step with the radii
+`R = e^{κ₁}`, `ε = c₁₂e^{-112κ₁}` and the constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}`
+(`HistoryTests.BoundaryChangeStep.IsLocalisationField`). -/
+def Holds (hr : G.IsLogRadius r) (hG : G.LieInput) : Prop :=
+  ∀ (K : MinimiserConstants G r L) (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G} {n : ℕ}
+    {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
+    {κ₁ ε₁ : ℝ}, S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁ →
+      ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.fieldConst κ₁) F
+
+/-- **The threshold of `P` gives the coordinate setting** (Core `def:step-setting`(iii),
+`thm:fluctuation-coordinates`, the case of a step): in the setting of the localisation expansion
+with the numbers `P`, the step is in the coordinate setting at `a_8` for every number `ε̂` with
+`ε₁ ≤ ε' = 2L²(1 + κ_s)ε̂ ≤ c(K, eMc)` and every `a_8` with `(2 + 4L³C_ul)a_8 ≤ a_7`
+(`HistoryTests.BoundaryChangeStep.IsCoordinateStep`).  Numbers with this property and
+`LocalisationNumbers.Holds` exist (`exists_localisationNumbers_isCoordinateThreshold`). -/
+def IsCoordinateThreshold (hr : G.IsLogRadius r) (hG : G.LieInput) : Prop :=
+  ∀ (K : MinimiserConstants G r L) (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G} {n : ℕ}
+    {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
+    {κ₁ ε₁ : ℝ}, S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁ →
+      ∀ ⦃ε a₈ : ℝ⦄, ε₁ ≤ H.newDataConstant ε → H.newDataConstant ε ≤ P.threshold K eMc →
+        (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L →
+        S.IsCoordinateStep ε a₈
+
+/-- **The numbers `P` with the threshold `min (c(K, eMc), c'(K))`**, for positive numbers `c'(K)`:
+the setting with the smaller threshold is a setting with the threshold of `P`
+(`IsLocalisationSetting.mono`, `Holds.capThreshold`). -/
+@[simps! data threshold]
+def capThreshold (c : MinimiserConstants G r L → ℝ) (hc : ∀ K, 0 < c K) :
+    LocalisationNumbers G r L :=
+  { P with
+    threshold := fun K eMc ↦ min (P.threshold K eMc) (c K)
+    threshold_pos := fun K eMc ↦ lt_min (P.threshold_pos K eMc) (hc K) }
+
+variable {P} {hr : G.IsLogRadius r} {hG : G.LieInput}
+
+/-- The field of the localisation expansion exists for the numbers with a smaller threshold. -/
+theorem Holds.capThreshold (h : P.Holds hr hG) {c : MinimiserConstants G r L → ℝ}
+    (hc : ∀ K, 0 < c K) : (P.capThreshold c hc).Holds hr hG :=
+  fun K eMc _ _ _ _ _ _ S _ _ hS ↦ h K eMc S (hS.mono (min_le_left _ _))
+
+variable {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G}
+  {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  {S : H.BoundaryChangeStep K.eM₁ K.R₂ σ} {κ₁ ε₁ : ℝ}
+
+/-- **The field of the localisation expansion of a step in the setting** (`Holds`). -/
+theorem Holds.exists_isLocalisationField (h : P.Holds hr hG)
+    (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁) :
+    ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.fieldConst κ₁) F :=
+  h K eMc S hS
+
+/-- **A step in the setting is in the coordinate setting** (`IsCoordinateThreshold`). -/
+theorem IsCoordinateThreshold.isCoordinateStep (h : P.IsCoordinateThreshold hr hG)
+    (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁) {ε a₈ : ℝ}
+    (hε₁ : ε₁ ≤ H.newDataConstant ε) (hε : H.newDataConstant ε ≤ P.threshold K eMc)
+    (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L) :
+    S.IsCoordinateStep ε a₈ :=
+  h K eMc S hS hε₁ hε ha₈
+
+/-- **A step in the setting is in the coordinate setting at the number `ε̂ = ε₁/(2L²(1 + κ_s))`**,
+for which `ε' = ε₁` (`HistoryTests.newDataConstant_div_eq`, with `κ_s ≥ 0`), below the threshold
+(`IsLocalisationSetting.le_threshold`): in the Core the data are regular with the constant
+`ε₁ = ε'` of `lem:old-tests`. -/
+theorem IsCoordinateThreshold.isCoordinateStep_div (h : P.IsCoordinateThreshold hr hG)
+    (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁) {a₈ : ℝ}
+    (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L) :
+    S.IsCoordinateStep (ε₁ / (2 * C.L ^ 2 * (1 + H.κs))) a₈ :=
+  have he := H.newDataConstant_div_eq hS.κs_nonneg ε₁
+  h.isCoordinateStep hS he.ge (he.trans_le (hS.le_threshold (P.threshold_pos K eMc).le)) ha₈
+
+end LocalisationNumbers
+
 /-! ### The existence of the field -/
 
 /-- **The field of the localisation expansion of a step exists** (Core `prop:parameter-field`,
 `lem:step-field`, `prop:action-fluctuation` and `thm:background-field`(iii), in the form of [WL]
 `sec:localisation-expansion` (a)–(c)).  For the scale factor `L ≥ 28` (Core `def:walk-cubes`, used
-by `lem:parameter-walks`) there are rates `ρ` of Core `def:block-size` with `δ₅ = 2⁻²¹δ_D` and
-numbers `c₁₂ > 0`, `C₁₉ ≥ 0` (Core `prop:parameter-field`), which depend on `L` and the group
-only, such that for the numbers `K` of `thm:minimiser` and the block size `M_c = L^{eMc}` of the
-cube tests there are data `D` of the block size with these rates (the numbers of the theorems which
-`def:block-size` cites, with `M_c = L^{eMc}`) and a threshold `c > 0` for which, in the setting of
-the localisation expansion at any step `S` of the order `n` whose support has the numbers `M₁`,
-`R₂` of `K` (`HistoryTests.BoundaryChangeStep.IsLocalisationSetting`), there is a field `F` (in
-[WL] `𝐇`) of the localisation expansion of the step with the radii `R = e^{κ₁}`,
-`ε = c₁₂e^{-112κ₁}` and the constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}`
-(`HistoryTests.BoundaryChangeStep.IsLocalisationField`).
+by `lem:parameter-walks`) there are numbers of the localisation expansion (`LocalisationNumbers`:
+rates `ρ` of Core `def:block-size` with `δ₅ = 2⁻²¹δ_D` and numbers `c₁₂ > 0`, `C₁₉ ≥ 0` of Core
+`prop:parameter-field`, which depend on `L` and the group only, and for the numbers `K` of
+`thm:minimiser` and the block size `M_c = L^{eMc}` of the cube tests data `D` of the block size
+with these rates and a threshold `c > 0`) for which, in the setting of the localisation expansion
+at any step `S` of the order `n` whose support has the numbers `M₁`, `R₂` of `K`
+(`HistoryTests.BoundaryChangeStep.IsLocalisationSetting`), there is a field `F` (in [WL] `𝐇`) of
+the localisation expansion of the step with the radii `R = e^{κ₁}`, `ε = c₁₂e^{-112κ₁}` and the
+constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}` (`LocalisationNumbers.Holds`).
 
 The proof is cited from the Core: (b) is `prop:parameter-field`(iii), (iv); (c) and the bounds are
 `lem:step-field`(i), (ii) at the top layer, applied by (b) to the restriction of `𝔟` to a
@@ -354,16 +504,7 @@ component; the field reads `B'` through `𝔟` only; (a′) is (a), `prop:action
 `k = 0`. -/
 theorem exists_stepLocalisationField [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∃ (ρ : RetainedSmallField.BlockSizeRates) (c₁₂ C₁₉ : ℝ),
-      ρ.δ₅ = 2⁻¹ ^ 21 * ρ.δD ∧ 0 < c₁₂ ∧ 0 ≤ C₁₉ ∧
-      ∀ (K : MinimiserConstants G r L) (eMc : ℕ),
-        ∃ (D : RetainedSmallField.BlockSizeData) (c : ℝ),
-          D.rates = ρ ∧ D.L = L ∧ D.Mc = (L : ℝ) ^ eMc ∧ 0 < c ∧
-          ∀ {C : CubeSystem} {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
-            {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {κ₁ ε₁ : ℝ},
-            S.IsLocalisationSetting K hr hG eMc D c κ₁ ε₁ →
-            ∃ F, S.IsLocalisationField (Real.exp κ₁) (c₁₂ * Real.exp (-(112 * κ₁)))
-              (4 * C₁₉ * summationC1 L (1 / 2) ρ.δ₅ * Real.exp (112 * κ₁)) F := by
+    ∃ P : LocalisationNumbers G r L, P.Holds hr hG := by
   sorry
 
 /-- **In the setting of the localisation expansion a step is in the coordinate setting** (Core,
@@ -393,38 +534,21 @@ theorem exists_isCoordinateStep_of_isLocalisationSetting [NeZero N] [ConnectedSp
     (S.coarseField_mem_stepRegularSet_iff.1
       (S.coarseField_mem_stepRegularSet_of_isStepSetting hset.isStepSetting hε₁)) ha₈
 
-/-- **The field of the localisation expansion of a step exists, and the step is in the coordinate
-setting** (`exists_stepLocalisationField` and `exists_isCoordinateStep_of_isLocalisationSetting`
-together, with the smaller of their two thresholds; Core `prop:parameter-field`,
+/-- **Numbers of the localisation expansion whose threshold gives the coordinate setting**
+(`exists_stepLocalisationField` and `exists_isCoordinateStep_of_isLocalisationSetting`, with the
+smaller of the two thresholds, `LocalisationNumbers.capThreshold`; Core `prop:parameter-field`,
 `lem:step-field`, `prop:action-fluctuation`, `def:step-setting`(iii) and
-`thm:fluctuation-coordinates`): with the numbers of `exists_stepLocalisationField`, in the setting
-of the localisation expansion at the threshold `c` there is a field `F` of the localisation
-expansion of the step, and the step is in the coordinate setting at `a_8` for every `ε̂` with
-`ε₁ ≤ 2L²(1 + κ_s)ε̂ ≤ c` and every `a_8` with `(2 + 4L³C_ul)a_8 ≤ a_7`.  These are the two
-hypotheses of the expansion of the words at the configuration of integration
-(`IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain`). -/
-theorem exists_stepLocalisationField_isCoordinateStep [NeZero N] [ConnectedSpace G.carrier]
+`thm:fluctuation-coordinates`): for `L ≥ 28` there are numbers of the localisation expansion for
+which the field exists (`LocalisationNumbers.Holds`) and whose threshold gives the coordinate
+setting (`LocalisationNumbers.IsCoordinateThreshold`). -/
+theorem exists_localisationNumbers_isCoordinateThreshold [NeZero N] [ConnectedSpace G.carrier]
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∃ (ρ : RetainedSmallField.BlockSizeRates) (c₁₂ C₁₉ : ℝ),
-      ρ.δ₅ = 2⁻¹ ^ 21 * ρ.δD ∧ 0 < c₁₂ ∧ 0 ≤ C₁₉ ∧
-      ∀ (K : MinimiserConstants G r L) (eMc : ℕ),
-        ∃ (D : RetainedSmallField.BlockSizeData) (c : ℝ),
-          D.rates = ρ ∧ D.L = L ∧ D.Mc = (L : ℝ) ^ eMc ∧ 0 < c ∧
-          ∀ {C : CubeSystem} {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
-            {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {κ₁ ε₁ : ℝ},
-            S.IsLocalisationSetting K hr hG eMc D c κ₁ ε₁ →
-            ∃ F, S.IsLocalisationField (Real.exp κ₁) (c₁₂ * Real.exp (-(112 * κ₁)))
-              (4 * C₁₉ * summationC1 L (1 / 2) ρ.δ₅ * Real.exp (112 * κ₁)) F ∧
-              ∀ ⦃ε a₈ : ℝ⦄, ε₁ ≤ H.newDataConstant ε → H.newDataConstant ε ≤ c →
-                (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤
-                  unitFixedRadius H.cubeTest.r C.L → S.IsCoordinateStep ε a₈ := by
-  obtain ⟨ρ, c₁₂, C₁₉, hρ, hc₁₂, hC₁₉, hF⟩ := exists_stepLocalisationField hr hG hL
-  refine ⟨ρ, c₁₂, C₁₉, hρ, hc₁₂, hC₁₉, fun K eMc ↦ ?_⟩
-  obtain ⟨D, c₀, hD, hDL, hDM, hc₀, hF⟩ := hF K eMc
-  obtain ⟨c₁, hc₁, hcoord⟩ := exists_isCoordinateStep_of_isLocalisationSetting K hr hG
-  refine ⟨D, min c₀ c₁, hD, hDL, hDM, lt_min hc₀ hc₁, fun S κ₁ ε₁ hS ↦ ?_⟩
-  obtain ⟨F, hF⟩ := hF S (hS.mono (min_le_left _ _))
-  exact ⟨F, hF, fun ε a₈ hε₁ hε ha₈ ↦ hcoord S hS hε₁ (hε.trans (min_le_right _ _)) ha₈⟩
+    ∃ P : LocalisationNumbers G r L, P.Holds hr hG ∧ P.IsCoordinateThreshold hr hG := by
+  obtain ⟨P, hP⟩ := exists_stepLocalisationField hr hG hL
+  choose c hc hcoord using fun K : MinimiserConstants G r L ↦
+    exists_isCoordinateStep_of_isLocalisationSetting K hr hG
+  exact ⟨P.capThreshold c hc, hP.capThreshold hc, fun K _ _ _ _ _ _ _ S _ _ hS _ _ hε₁ hε ha₈ ↦
+    hcoord K S hS hε₁ (hε.trans (min_le_right _ _)) ha₈⟩
 
 /-! ### The expansion of the words at the step -/
 
@@ -543,61 +667,46 @@ end HistoryTests.BoundaryChangeStep
 
 /-! ### The expansion of the words in the setting of the localisation expansion -/
 
+namespace LocalisationNumbers.IsCoordinateThreshold
+
+variable [NeZero N] {r : ℝ} {L : ℕ} {P : LocalisationNumbers G r L} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {K : MinimiserConstants G r L} {eMc : ℕ} {H : HistoryTests C G} {n : ℕ}
+  {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} {S : H.BoundaryChangeStep K.eM₁ K.R₂ σ}
+  {κ₁ ε₁ R ε CH : ℝ} {F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx}
+
 /-- **[WL] `lem:word-expansion` for the empty family at the configuration of integration, in the
 setting of the localisation expansion** ([WL] `sec:localisation-expansion`, "The expansion of a
-word", with `𝔅 = ∅`; Core `prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation`,
-`thm:fluctuation-coordinates`): with the numbers of `exists_stepLocalisationField`, in the setting
-of the localisation expansion at the threshold `c` at any step of the order `n` (not only the step
-of a fibre of `thm:step-identity`) there is a field `𝐇` of the localisation expansion of the step
-such that for every `ε̂` with `ε₁ ≤ 2L²(1 + κ_s)ε̂ ≤ c`, every `a ≥ 0` with
-`(2 + 4L³C_ul)a ≤ a_7` and `(7/6)(1 + 2L³C_ul)a < c₁₂e^{-112κ₁}`, `g_n ≥ 0`, closed loops `γ_c` of
-the fine lattice with representations `π_c` and every fluctuation `A` with `g_n‖A‖_∞ ≤ a`, the
-product `Π_c ntr π_c(U_n(A)(γ_c))` of the leading words at the configuration of integration is
+word", with `𝔅 = ∅`; Core `thm:fluctuation-coordinates`): at any step of the order `n` (not only
+the step of a fibre of `thm:step-identity`) in the setting of the localisation expansion with
+numbers `P` whose threshold gives the coordinate setting, for a field `𝐇` of the localisation
+expansion of the step (`Holds.exists_isLocalisationField`), `g_n ≥ 0`, closed loops `γ_c` of the
+fine lattice with representations `π_c`, a number `a ≥ 0` with `(2 + 4L³C_ul)a ≤ a_7` and
+`(7/6)(1 + 2L³C_ul)a < ε`, and a fluctuation `A` with `g_n‖A‖_∞ ≤ a`, the product
+`Π_c ntr π_c(U_n(A)(γ_c))` of the leading words at the configuration of integration is
 `Σ_𝔜 w(∅, 𝔜)`, with the transports `π_c(e^{iη𝐇(s, B'(A))}U_{n+1}(b))`.  The step is in the
-coordinate setting at `a` (`exists_stepLocalisationField_isCoordinateStep`), and
+coordinate setting at `a` (`isCoordinateStep_div`), and
 `IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain` applies. -/
-theorem exists_stepLocalisationField_prod_ntrL_hol_oldBackground_eq_sum [NeZero N]
-    [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
-    (hL : 28 ≤ L) :
-    ∃ (ρ : RetainedSmallField.BlockSizeRates) (c₁₂ C₁₉ : ℝ),
-      ρ.δ₅ = 2⁻¹ ^ 21 * ρ.δD ∧ 0 < c₁₂ ∧ 0 ≤ C₁₉ ∧
-      ∀ (K : MinimiserConstants G r L) (eMc : ℕ),
-        ∃ (D : RetainedSmallField.BlockSizeData) (c : ℝ),
-          D.rates = ρ ∧ D.L = L ∧ D.Mc = (L : ℝ) ^ eMc ∧ 0 < c ∧
-          ∀ {C : CubeSystem} {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
-            {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {κ₁ ε₁ : ℝ},
-            S.IsLocalisationSetting K hr hG eMc D c κ₁ ε₁ →
-            ∃ F, S.IsLocalisationField (Real.exp κ₁) (c₁₂ * Real.exp (-(112 * κ₁)))
-              (4 * C₁₉ * summationC1 L (1 / 2) ρ.δ₅ * Real.exp (112 * κ₁)) F ∧
-              ∀ ⦃ε a : ℝ⦄, ε₁ ≤ H.newDataConstant ε → H.newDataConstant ε ≤ c → 0 ≤ a →
-                (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤
-                  unitFixedRadius H.cubeTest.r C.L →
-                7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a <
-                  c₁₂ * Real.exp (-(112 * κ₁)) → 0 ≤ S.g →
-                ∀ [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
-                  {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ}
-                  (π : ∀ c, UnitaryRep G (d c)) {γ : κ → List (Bond C.size)}
-                  {x : κ → Site C.size}, (∀ c, IsPathFromTo (x c) (γ c) (x c)) →
-                ∀ {Q : Type*} [DecidableEq Q] {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
-                  (h : IsArcFamily ints (∅ : Finset Q))
-                  {A : S.unitBonds → GaugeGroup.LieSpace S.P.hG},
-                  A ∈ fluctDomain S.P.hG S.g a →
-                  ∏ c, ntrL (π c ((S.oldBackground A).hol (γ c)) :
-                      Matrix (Fin (d c)) (Fin (d c)) ℂ) =
-                    ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints ∅
-                        (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅),
-                      h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2})
-                        (fun _ ↦ ∅) (fun _ ↦ ntrL)
-                        (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
-                        (fun _ W ↦ isEmptyElim W) 𝔜 := by
-  obtain ⟨ρ, c₁₂, C₁₉, hρ, hc₁₂, hC₁₉, hF⟩ := exists_stepLocalisationField_isCoordinateStep hr hG hL
-  refine ⟨ρ, c₁₂, C₁₉, hρ, hc₁₂, hC₁₉, fun K eMc ↦ ?_⟩
-  obtain ⟨D, c, hD, hDL, hDM, hc, hF⟩ := hF K eMc
-  refine ⟨D, c, hD, hDL, hDM, hc, fun S κ₁ ε₁ hS ↦ ?_⟩
-  obtain ⟨F, hF, hcoord⟩ := hF S hS
-  exact ⟨F, hF, fun ε a hε₁ hε ha ha₇ haε hg _ _ _ _ _ π _ _ hγ _ _ _ h _ hA ↦
-    hF.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain hG π hγ h (hcoord hε₁ hε ha₇) hg ha
-      le_rfl haε hA⟩
+theorem prod_ntrL_hol_oldBackground_eq_sum (hP : P.IsCoordinateThreshold hr hG)
+    (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁)
+    (hF : S.IsLocalisationField R ε CH F) (hG' : G.LieInput)
+    [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
+    {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
+    {Q : Type*} [DecidableEq Q] {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
+    (h : IsArcFamily ints (∅ : Finset Q)) {a : ℝ} (hg : 0 ≤ S.g) (ha : 0 ≤ a)
+    (ha₇ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤ unitFixedRadius H.cubeTest.r C.L)
+    (haε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a < ε)
+    {A : S.unitBonds → GaugeGroup.LieSpace S.P.hG} (hA : A ∈ fluctDomain S.P.hG S.g a) :
+    ∏ c, ntrL (π c ((S.oldBackground A).hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) =
+      ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints ∅
+          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅),
+        h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅)
+          (fun _ ↦ ntrL) (F.moveTransport hG' ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
+          (fun _ W ↦ isEmptyElim W) 𝔜 :=
+  hF.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain hG' π hγ h
+    (hP.isCoordinateStep_div hS ha₇) hg ha le_rfl haε hA
+
+end LocalisationNumbers.IsCoordinateThreshold
 
 /-! ### The expansion of the words in the setting of the step identity -/
 
