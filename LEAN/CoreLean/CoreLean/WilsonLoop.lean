@@ -468,6 +468,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
@@ -596,6 +597,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
 import CoreLean.WilsonLoop.GaugeGroup.Polish
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary

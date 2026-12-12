@@ -58,6 +58,8 @@ of Lie theory are behind this.
   `‖D‖ ≤ π/δ` (`norm_le_pi_div_of_forall_norm_exp_smul_sub_one_lt`): the spectrum of `tD`
   would otherwise reach `±iπ`, where `e^{tD}` has the eigenvalue `-1`.  Hence `c_π ≤ π/δ`, and
   the statements about `c_π` hold for every gauge group, compact or not.
+* The linearity of `A ↦ dπ(iA)` itself is proved in `GaugeGroup/ComplexRepresentation.lean`
+  (`Irrep.IsDifferential.add`, by the Lie product formula; `Irrep.differentialₗ` on `𝔤`).
 -/
 
 open Complex

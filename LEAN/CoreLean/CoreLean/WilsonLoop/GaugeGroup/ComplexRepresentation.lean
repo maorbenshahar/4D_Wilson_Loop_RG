@@ -1,6 +1,7 @@
 import CoreLean.LieAlgebra
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 
 /-!
@@ -16,9 +17,9 @@ differential and the bound `‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)`, `X
   (`Irrep.IsDifferential.add`), by the Lie product formula on both sides of `π`, hence real-linear
   on `𝔤` (`Irrep.differentialₗ`); [WL] and the Core take this for granted (Hall, Theorem 3.28).
 * `π_*` is its complex-linear extension to `𝔤^c = 𝔤 ⊕ i𝔤` (`Irrep.complexDifferential`), with
-  `‖π_*(X)‖ ≤ 2c_π‖X‖` on `𝔤^c` in the operator norm.
+  [WL]'s `‖π_*(X)‖ ≤ c_π(‖ℜX‖ + ‖ℑX‖)` on `𝔤^c` in the operator norm, hence `≤ 2c_π‖X‖`.
 * `π_c(e^{iX}) := e^{iπ_*(X)}` (`Irrep.complexExp`) is entire in `X`, equals `π(e^{iX})` for
-  `X ∈ 𝔤`, and has norm at most `e^{2c_π‖X‖}` on `𝔤^c`.
+  `X ∈ 𝔤`, and has norm at most `e^{c_π(‖ℜX‖ + ‖ℑX‖)} ≤ e^{2c_π‖X‖}` on `𝔤^c`.
 
 ## Main definitions
 
@@ -31,9 +32,11 @@ differential and the bound `‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)`, `X
 ## Main statements
 
 * `CoreLean.WilsonLoop.Irrep.IsDifferential.add`: `dπ(i(A + B)) = dπ(iA) + dπ(iB)`.
-* `CoreLean.WilsonLoop.Irrep.norm_complexDifferential_le`: `‖π_*(X)‖ ≤ 2c_π‖X‖` for `X ∈ 𝔤^c`.
+* `CoreLean.WilsonLoop.Irrep.norm_complexDifferential_le_add`,
+  `Irrep.norm_complexDifferential_le`: `‖π_*(X)‖ ≤ c_π(‖ℜX‖ + ‖ℑX‖) ≤ 2c_π‖X‖` for `X ∈ 𝔤^c`.
 * `CoreLean.WilsonLoop.Irrep.complexExp_of_mem_lie`: `π_c(e^{iA}) = π(e^{iA})` for `A ∈ 𝔤`.
-* `CoreLean.WilsonLoop.Irrep.norm_complexExp_le`: `‖π_c(e^{iX})‖ ≤ e^{2c_π‖X‖}` for `X ∈ 𝔤^c`.
+* `CoreLean.WilsonLoop.Irrep.norm_complexExp_le_add`, `Irrep.norm_complexExp_le`:
+  `‖π_c(e^{iX})‖ ≤ e^{c_π(‖ℜX‖ + ‖ℑX‖)} ≤ e^{2c_π‖X‖}` for `X ∈ 𝔤^c`.
 * `CoreLean.WilsonLoop.Irrep.analyticAt_complexExp`: `X ↦ π_c(e^{iX})` is entire.
 
 ## Implementation notes
@@ -46,16 +49,18 @@ differential and the bound `‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)`, `X
   exponents of their bonds (`Lattice/ComplexTransport.lean`).
 * `π_*` is defined on all of `M_N(ℂ)` (`LinearMap.extendSelfAdjoint` of `A ↦ -i dπ(i proj A)` on
   the Hermitian matrices, `proj` the orthogonal projection onto `𝔤`), so that it is a continuous
-  linear map of `M_N(ℂ)` with the analytic API of Mathlib; its values off `𝔤^c` are not used.
+  linear map of `M_N(ℂ)` with the analytic API of Mathlib; on `𝔤^c` it is the complex-linear
+  extension of `A ↦ -i dπ(iA)`, and its values off `𝔤^c` are not used.
 * The bounds are in the operator norm.  [WL] states `‖π(e^{iX})‖ ≤ e^{c'_π|X|}` with
-  `c'_π = 2√N c_π` and the Hilbert–Schmidt norm `|X|` of the test functions; it follows from
-  `norm_complexExp_le` by `‖X‖ ≤ √N|X|` (`GaugeGroup.LieSpace.norm_val_le`).
+  `c'_π = 2√N c_π` and the norm `|X|` of the test functions; it follows from
+  `Irrep.norm_complexExp_le_add` as in [WL], by `‖X_j‖ ≤ √N|X_j|` for the parts `X_j ∈ 𝔤`
+  (`GaugeGroup.LieSpace.norm_val_le`) and `|X_j| ≤ |X|`.
 
 ## References
 
 * [WL] `eq:representation-constant`; the paragraph before `eq:tensor-size-condition` (proof of
   `lem:tensor-size`).
-* B. C. Hall, *Lie Groups, Lie Algebras, and Representations*, Theorems 2.14, 3.28.
+* B. C. Hall, *Lie Groups, Lie Algebras, and Representations*, Theorems 2.11, 2.14, 3.28.
 -/
 
 open Complex Filter Topology
@@ -74,36 +79,19 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace Irrep
 
-/-- The one-parameter subgroups of `G` at `t / n`, read as `e^{n⁻¹ (itA)}`. -/
-theorem coe_oneParam_div {A : Mat} (hA : A ∈ G.lie) (t : ℝ) (n : ℕ) :
-    ((G.oneParam hA (t / n) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) =
-      NormedSpace.exp ((n : ℂ)⁻¹ • ((I * t) • A)) := by
-  rw [GaugeGroup.coe_oneParam, expU_val, smul_smul]
-  congr 2
-  push_cast
-  ring
-
 /-- **The differential is additive** ([WL] uses that `dπ` is linear on `Lie G`, Hall,
 Theorem 3.28): if `π(e^{itA}) = e^{tD}` and `π(e^{itB}) = e^{tD'}`, then
 `π(e^{it(A + B)}) = e^{t(D + D')}`, by the Lie product formula
-`(e^{itA/n} e^{itB/n})ⁿ → e^{it(A + B)}` (upstream's `CoreLean.lie_product`) on both sides of `π`
-and the continuity of `π`. -/
+`(e^{itA/n} e^{itB/n})ⁿ → e^{it(A + B)}` in `G` (`GaugeGroup.tendsto_oneParam_mul_pow`) and in the
+matrices of size `dim π` (upstream's `CoreLean.lie_product`), and the continuity of `π`. -/
 theorem IsDifferential.add {π : Irrep G} {A B : Mat} (hA : A ∈ G.lie) (hB : B ∈ G.lie)
     (hAB : A + B ∈ G.lie) {D D' : Matrix (Fin π.dim) (Fin π.dim) ℂ} (h : π.IsDifferential A D)
     (h' : π.IsDifferential B D') : π.IsDifferential (A + B) (D + D') := by
   rw [isDifferential_iff hAB]
   intro t
   set g : ℕ → G.carrier := fun n ↦ (G.oneParam hA (t / n) * G.oneParam hB (t / n)) ^ n
-  have hg : Tendsto g atTop (𝓝 (G.oneParam hAB t)) := by
-    refine tendsto_subtype_rng.2 <| Units.isOpenEmbedding_val.isInducing.tendsto_nhds_iff.2 ?_
-    have e : (fun n ↦ (((g n : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)) = fun n : ℕ ↦
-        (NormedSpace.exp ((n : ℂ)⁻¹ • ((I * t) • A)) *
-          NormedSpace.exp ((n : ℂ)⁻¹ • ((I * t) • B))) ^ n := by
-      funext n
-      simp only [g, SubgroupClass.coe_pow, Subgroup.coe_mul, Units.val_pow_eq_pow_val,
-        Units.val_mul, coe_oneParam_div]
-    rw [Function.comp_def, e, GaugeGroup.coe_oneParam, expU_val, smul_add]
-    exact lie_product norm_one_mat_le _ _
+  have hg : Tendsto g atTop (𝓝 (G.oneParam hAB t)) :=
+    GaugeGroup.tendsto_oneParam_mul_pow hA hB hAB t
   have h1 := (π.continuous_toMatrix.tendsto _).comp hg
   have h2 : (fun n ↦ (π.toHom (g n) : Matrix (Fin π.dim) (Fin π.dim) ℂ)) = fun n : ℕ ↦
       (NormedSpace.exp ((n : ℂ)⁻¹ • (t • D)) * NormedSpace.exp ((n : ℂ)⁻¹ • (t • D'))) ^ n := by
@@ -162,14 +150,18 @@ Hermitian matrices, with the orthogonal projection `proj` onto `𝔤`; only its 
 are meaningful. -/
 def complexDifferential : Mat →L[ℂ] Matrix (Fin π.dim) (Fin π.dim) ℂ :=
   LinearMap.toContinuousLinearMap
-    ((-I) • (π.differentialₗ hG ∘ₗ GaugeGroup.LieSpace.proj hG)).extendSelfAdjoint
+    ((-I) • (π.differentialₗ hG ∘ₗ GaugeGroup.LieSpace.proj hG ∘ₗ
+      (selfAdjoint.submodule ℝ Mat).subtype)).extendSelfAdjoint
 
 /-- `π_*(A) = -i dπ(iA)` for `A ∈ 𝔤`. -/
 theorem complexDifferential_of_mem_lie {A : Mat} (hA : A ∈ G.lie) :
     π.complexDifferential hG A = -I • π.differential hA := by
-  rw [complexDifferential, LinearMap.coe_toContinuousLinearMap',
-    LinearMap.extendSelfAdjoint_apply_of_isSelfAdjoint _ hA.1]
-  simp [GaugeGroup.LieSpace.proj_eq_mk hA]
+  have e := (((-I) • (π.differentialₗ hG ∘ₗ GaugeGroup.LieSpace.proj hG ∘ₗ
+      (selfAdjoint.submodule ℝ Mat).subtype))).extendSelfAdjoint_apply_coe ⟨A, hA.1⟩
+  rw [complexDifferential, LinearMap.coe_toContinuousLinearMap']
+  refine e.trans ?_
+  change -I • π.differentialₗ hG (GaugeGroup.LieSpace.proj hG A) = _
+  rw [GaugeGroup.LieSpace.proj_eq_mk hA, differentialₗ_mk]
 
 /-- `‖π_*(A)‖ ≤ c_π ‖A‖` for `A ∈ 𝔤` ([WL] `eq:representation-constant`). -/
 theorem norm_complexDifferential_le_of_mem_lie {A : Mat} (hA : A ∈ G.lie) :
@@ -177,22 +169,26 @@ theorem norm_complexDifferential_le_of_mem_lie {A : Mat} (hA : A ∈ G.lie) :
   rw [π.complexDifferential_of_mem_lie hG hA, norm_smul, norm_neg, norm_I, one_mul]
   exact norm_le_repConst_mul hA (π.isDifferential_differential hA)
 
-/-- **`‖π_*(X)‖ ≤ 2 c_π ‖X‖` for `X ∈ 𝔤^c`** ([WL], before `eq:tensor-size-condition`): with
-`X = ℜX + iℑX`, `ℜX, ℑX ∈ 𝔤` of operator norms at most `‖X‖`, and `‖π_*(A)‖ ≤ c_π ‖A‖` on `𝔤`.
-[WL] writes the bound as `c_π (‖X₁‖ + ‖X₂‖)` and then bounds the parts in the norm `|X|` of the
-test functions, `‖X_j‖ ≤ √N |X_j| ≤ √N |X|`, whence `c'_π = 2√N c_π`. -/
-theorem norm_complexDifferential_le {X : Mat} (hX : X ∈ G.lieC) :
-    ‖π.complexDifferential hG X‖ ≤ 2 * π.repConst * ‖X‖ := by
-  have h₁ := GaugeGroup.realPart_mem_lie hX
-  have h₂ := GaugeGroup.imaginaryPart_mem_lie hX
+/-- **`‖π_*(X)‖ ≤ c_π (‖ℜX‖ + ‖ℑX‖)` for `X ∈ 𝔤^c`** ([WL], before `eq:tensor-size-condition`:
+`‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)` for `X = X₁ + iX₂`, `X₁, X₂ ∈ 𝔤`): `π_*` is complex-linear, the real
+and imaginary parts of `X` lie in `𝔤`, and `‖π_*(A)‖ ≤ c_π ‖A‖` on `𝔤`. -/
+theorem norm_complexDifferential_le_add {X : Mat} (hX : X ∈ G.lieC) :
+    ‖π.complexDifferential hG X‖ ≤ π.repConst * (‖(ℜ X : Mat)‖ + ‖(ℑ X : Mat)‖) := by
   conv_lhs => rw [← realPart_add_I_smul_imaginaryPart X, map_add, map_smul]
   refine (norm_add_le _ _).trans ?_
-  rw [norm_smul, norm_I, one_mul]
-  have e₁ := (π.norm_complexDifferential_le_of_mem_lie hG h₁).trans
-    (mul_le_mul_of_nonneg_left (realPart.norm_le X) π.repConst_nonneg)
-  have e₂ := (π.norm_complexDifferential_le_of_mem_lie hG h₂).trans
-    (mul_le_mul_of_nonneg_left (imaginaryPart.norm_le X) π.repConst_nonneg)
-  linarith
+  rw [norm_smul, norm_I, one_mul, mul_add]
+  exact add_le_add (π.norm_complexDifferential_le_of_mem_lie hG (GaugeGroup.realPart_mem_lie hX))
+    (π.norm_complexDifferential_le_of_mem_lie hG (GaugeGroup.imaginaryPart_mem_lie hX))
+
+/-- **`‖π_*(X)‖ ≤ 2 c_π ‖X‖` for `X ∈ 𝔤^c`**: `Irrep.norm_complexDifferential_le_add` with
+`‖ℜX‖, ‖ℑX‖ ≤ ‖X‖`.  [WL] bounds the parts instead in the norm `|X|` of the test functions,
+`‖X_j‖ ≤ √N |X_j| ≤ √N |X|`, whence `c'_π = 2√N c_π`. -/
+theorem norm_complexDifferential_le {X : Mat} (hX : X ∈ G.lieC) :
+    ‖π.complexDifferential hG X‖ ≤ 2 * π.repConst * ‖X‖ := by
+  refine (π.norm_complexDifferential_le_add hG hX).trans ?_
+  have h₁ : ‖(ℜ X : Mat)‖ ≤ ‖X‖ := realPart.norm_le X
+  have h₂ : ‖(ℑ X : Mat)‖ ≤ ‖X‖ := imaginaryPart.norm_le X
+  nlinarith [π.repConst_nonneg]
 
 /-! ### The exponential `π(e^{iX}) = e^{iπ_*(X)}` -/
 
@@ -231,9 +227,19 @@ theorem complexExp_neg_mul (X : Mat) : π.complexExp hG (-X) * π.complexExp hG 
 theorem complexExp_mul_neg (X : Mat) : π.complexExp hG X * π.complexExp hG (-X) = 1 := by
   simpa using π.complexExp_neg_mul hG (-X)
 
-/-- **`‖π(e^{iX})‖ ≤ e^{2c_π‖X‖}` for `X ∈ 𝔤^c`** ([WL], before `eq:tensor-size-condition`, in
-the operator norm; [WL]'s `‖π(e^{iX})‖ ≤ e^{c'_π|X|}`, `c'_π = 2√N c_π`, follows by
-`‖X‖ ≤ √N |X|`, `GaugeGroup.LieSpace.norm_val_le`). -/
+/-- **`‖π(e^{iX})‖ ≤ e^{c_π(‖ℜX‖ + ‖ℑX‖)}` for `X ∈ 𝔤^c`** ([WL], before
+`eq:tensor-size-condition`), in the operator norm, from `‖e^Y‖ ≤ e^{‖Y‖}` and
+`Irrep.norm_complexDifferential_le_add`. -/
+theorem norm_complexExp_le_add {X : Mat} (hX : X ∈ G.lieC) :
+    ‖π.complexExp hG X‖ ≤ Real.exp (π.repConst * (‖(ℜ X : Mat)‖ + ‖(ℑ X : Mat)‖)) := by
+  refine (norm_exp_le_of_one norm_one_mat_le _).trans (Real.exp_le_exp.2 ?_)
+  rw [norm_smul, norm_I, one_mul]
+  exact π.norm_complexDifferential_le_add hG hX
+
+/-- **`‖π(e^{iX})‖ ≤ e^{2c_π‖X‖}` for `X ∈ 𝔤^c`**, in the operator norm, from
+`Irrep.norm_complexExp_le_add` and `‖ℜX‖, ‖ℑX‖ ≤ ‖X‖`.  [WL]'s `‖π(e^{iX})‖ ≤ e^{c'_π|X|}`,
+`c'_π = 2√N c_π`, follows from `Irrep.norm_complexExp_le_add` instead, by `‖X_j‖ ≤ √N|X_j|` for
+the parts `X_j ∈ 𝔤` (`GaugeGroup.LieSpace.norm_val_le`) and `|X_j| ≤ |X|`. -/
 theorem norm_complexExp_le {X : Mat} (hX : X ∈ G.lieC) :
     ‖π.complexExp hG X‖ ≤ Real.exp (2 * π.repConst * ‖X‖) := by
   refine (norm_exp_le_of_one norm_one_mat_le _).trans (Real.exp_le_exp.2 ?_)
