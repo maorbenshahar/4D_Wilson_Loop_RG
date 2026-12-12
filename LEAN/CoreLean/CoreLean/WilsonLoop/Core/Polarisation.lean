@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
 import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 
 /-!
@@ -223,18 +224,17 @@ variable {β : Type*} (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
 `ε`: `(A B)(b) = ε(b) B(σ⁻¹ b)`.  The isometries of the torus which preserve the lattice act on the
 fields on the positive bonds in this way, with the signs `ε(b) = -1` where the image of a positive
 bond is negative (`B(b⁻¹) = -B(b)`); these are `LatticeSymm.fieldEquiv`
-(`Core/PolarisationSymmetry.lean`). -/
+(`Core/PolarisationSymmetry.lean`).  It is `ContinuousLinearEquiv.piCongr` along `σ⁻¹` with the
+weights `ε(b)`. -/
 def permField (σ : Equiv.Perm β) (ε : β → ℝˣ) : (β → E) ≃L[ℝ] (β → E) :=
-  (ContinuousLinearEquiv.piCongrLeft ℝ (fun _ ↦ E) σ).trans
-    (ContinuousLinearEquiv.piCongrRight fun b ↦ ContinuousLinearEquiv.smulLeft (ε b))
+  ContinuousLinearEquiv.piCongr σ.symm fun b ↦ ContinuousLinearEquiv.smulLeft (ε b)
 
 variable {E}
 
 @[simp]
 theorem permField_apply (σ : Equiv.Perm β) (ε : β → ℝˣ) (B : β → E) (b : β) :
-    permField E σ ε B b = (ε b : ℝ) • B (σ.symm b) := by
-  simp [permField, ContinuousLinearEquiv.piCongrLeft, Equiv.piCongrLeft_apply_eq_cast,
-    Units.smul_def]
+    permField E σ ε B b = (ε b : ℝ) • B (σ.symm b) :=
+  rfl
 
 /-- The trivial weighted permutation is the identity. -/
 @[simp]
@@ -336,10 +336,12 @@ variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type*} [Fintype β
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {F : (β → LieSpace hG) → W}
 
 /-- `Ad_w` applied to the values of a field, `B ↦ Ad_w ∘ B`: the constant gauge transformation by
-`w` of the unit fields. -/
+`w` of the unit fields: `ContinuousLinearEquiv.piCongr` along the identity with the weights
+`Ad_w`. -/
 def adField (hG : G.LieInput) (β : Type*) (w : G.carrier) :
     (β → LieSpace hG) ≃L[ℝ] (β → LieSpace hG) :=
-  ContinuousLinearEquiv.piCongrRight fun _ ↦ (LieSpace.adHom hG w).toContinuousLinearEquiv
+  ContinuousLinearEquiv.piCongr (Equiv.refl β) fun _ ↦
+    (LieSpace.adHom hG w).toContinuousLinearEquiv
 
 omit [Fintype β] [DecidableEq β] in
 @[simp]

@@ -133,16 +133,6 @@ theorem orientedForm_smul (V : Config N n) (c : ℂ) (B : Form1 N n) (b : Bond n
   · rfl
   · simp [Ad_smul]
 
-/-- An additive map commutes with the extension `B(b⁻¹) = -B(b)` of a field to the oriented
-bonds. -/
-theorem map_orientedVal {E F M : Type*} [AddGroup E] [AddGroup F] [FunLike M E F]
-    [AddMonoidHomClass M E F] (f : M) (B : Fin 4 × Site n → E) (b : Bond n) :
-    f (orientedVal B b) = orientedVal (fun c ↦ f (B c)) b := by
-  unfold orientedVal
-  split_ifs
-  · rfl
-  · exact map_neg f _
-
 /-- **At the trivial configuration the rule of the reversed bonds is `B(b⁻¹) = -B(b)`**:
 `orientedForm 1` is the extension `orientedVal` of the proof of Core `prop:polarisation`(ii). -/
 theorem orientedForm_one (B : Form1 N n) (b : Bond n) :

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 
 /-!
 # Functions on sets of bonds with values in `𝔤`
@@ -236,10 +237,10 @@ variable {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} (T : Finset (Fin 4 × Si
 /-- **The adjoint action of a gauge transformation with values in `G` on the functions on a set
 `T` of bonds with values in `𝔤`**: `(Ad_v B̃)(b) = Ad_{v(b_-)} B̃(b)`, by the isometries
 `LieSpace.adIsometry`; its extension by zero is the gauge transform of the extension of `B̃`
-(`lieForm_lieAd`). -/
+(`lieForm_lieAd`).  It is `LinearEquiv.piCongr` along the identity with these weights. -/
 def lieAd {v : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hv : ∀ x, v x ∈ G.carrier) :
     (T → LieSpace hG) ≃ₗ[ℝ] (T → LieSpace hG) :=
-  LinearEquiv.piCongrRight fun b ↦ (LieSpace.adIsometry hG (hv b.1.2)).toLinearEquiv
+  LinearEquiv.piCongr (Equiv.refl T) fun b ↦ (LieSpace.adIsometry hG (hv b.1.2)).toLinearEquiv
 
 variable {hG T} {v : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} {hv : ∀ x, v x ∈ G.carrier}
 
@@ -266,11 +267,8 @@ variable (hG T) in
 at each bond by an isometry of `𝔤` (Core `lem:norms`(iii), `LieSpace.adIsometry`). -/
 theorem measurePreserving_lieAd (hv : ∀ x, v x ∈ G.carrier) :
     MeasureTheory.MeasurePreserving (lieAd hG T hv : (T → LieSpace hG) → T → LieSpace hG)
-      MeasureTheory.volume MeasureTheory.volume := by
-  rw [show ⇑(lieAd hG T hv) = fun B b ↦ LieSpace.adIsometry hG (hv b.1.2) (B b) from
-    funext fun B ↦ funext fun b ↦ lieAd_apply B b]
-  exact MeasureTheory.volume_preserving_pi fun b ↦
-    (LieSpace.adIsometry hG (hv b.1.2)).measurePreserving
+      MeasureTheory.volume MeasureTheory.volume :=
+  LinearIsometryEquiv.volume_preserving_piCongr _ _
 
 end LieAd
 

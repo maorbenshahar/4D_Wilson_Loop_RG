@@ -25,6 +25,8 @@ satisfy `Π(hb, hb') = Π(b, b')` (Core `prop:polarisation`(ii)), with the exten
 
 ## Main statements
 
+* `map_orientedVal`: an additive map commutes with the extension `orientedVal` to the oriented
+  bonds.
 * `LatticeSymm.orientedVal_fieldEquiv_bond`: `(hB)(hb) = B(b)` on every oriented bond.
 * `LatticeSymm.fieldEquiv_mul`, `LatticeSymm.fieldEquiv_one`, `LatticeSymm.fieldEquivHom`: the
   action is a left action of the group of the symmetries, a homomorphism into the automorphisms.
@@ -125,6 +127,16 @@ theorem orientedVal_const_smul {R : Type*} [Monoid R] [AddGroup E] [DistribMulAc
     (B : Fin 4 × Site n → E) (b : Bond n) : orientedVal (a • B) b = a • orientedVal B b := by
   unfold orientedVal; split_ifs <;> simp [smul_neg]
 
+/-- An additive map commutes with the extension `B(b⁻¹) = -B(b)` of a field to the oriented
+bonds. -/
+theorem map_orientedVal {F M : Type*} [AddGroup E] [AddGroup F] [FunLike M E F]
+    [AddMonoidHomClass M E F] (f : M) (B : Fin 4 × Site n → E) (b : Bond n) :
+    f (orientedVal B b) = orientedVal (fun c ↦ f (B c)) b := by
+  unfold orientedVal
+  split_ifs
+  · rfl
+  · exact map_neg f _
+
 end OrientedVal
 
 section OrientedValL
@@ -177,7 +189,7 @@ variable {E}
 /-- `(hB)(b) = ε(b) B(h⁻¹ b)` on the positive bonds. -/
 theorem fieldEquiv_apply (B : Fin 4 × Site n → E) (b : Fin 4 × Site n) :
     h.fieldEquiv E B b = (h.bondSign b : ℝ) • B (h.preBond b) :=
-  permField_apply _ _ _ _
+  rfl
 
 /-- `(hB)(h_* b) = ε_μ B(b)` on the positive bonds `b = (μ, x)`. -/
 @[simp]
