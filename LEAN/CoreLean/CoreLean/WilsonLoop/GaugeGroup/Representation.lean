@@ -19,6 +19,8 @@ of a matrix is at most its operator norm (proof of `lem:flat-holonomy`).
 * `CoreLean.WilsonLoop.Irrep.IsDifferential.unique`: for `A ∈ 𝔤` there is at most one `dπ(iA)`.
 * `CoreLean.WilsonLoop.Irrep.isDifferential_zero`: `dπ(0) = 0`, so that the set whose supremum
   is `c_π` is not empty.
+* `CoreLean.WilsonLoop.Irrep.continuous_toMatrix`: `g ↦ π(g)` is continuous as a map to the
+  matrices.
 * `CoreLean.WilsonLoop.Irrep.continuous_toHom_expU`: `X ↦ π(e^X)` is continuous on the
   matrices `X` with `e^X ∈ G`.
 * `CoreLean.WilsonLoop.Irrep.isDifferential_iff`: `D = dπ(iA)` if and only if `π(e^{itA}) = e^{tD}`
@@ -90,11 +92,19 @@ theorem isDifferential_zero (π : Irrep G) : π.IsDifferential 0 0 := by
   rw [h1]
   simp
 
+/-- **A representation is continuous as a map to the matrices**: `g ↦ π(g)`, the field
+`Irrep.continuous_toHom` read in `Matrix (Fin π.dim) (Fin π.dim) ℂ` rather than in the unitary
+group. -/
+@[continuity, fun_prop]
+theorem continuous_toMatrix (π : Irrep G) :
+    Continuous fun g : G.carrier ↦ (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) :=
+  continuous_subtype_val.comp π.continuous_toHom
+
 /-- `X ↦ π(e^X)` is continuous on the set of the matrices `X` with `e^X ∈ G`. -/
 theorem continuous_toHom_expU (π : Irrep G) :
     Continuous fun X : {X : Mat // expU X ∈ G.carrier} ↦
       (π.toHom ⟨expU X, X.2⟩ : Matrix (Fin π.dim) (Fin π.dim) ℂ) :=
-  continuous_subtype_val.comp <| π.continuous_toHom.comp <|
+  π.continuous_toMatrix.comp <|
     (continuous_expU.comp continuous_subtype_val).subtype_mk _
 
 /-- `D = dπ(iA)` if and only if `π(e^{itA}) = e^{tD}` along the one-parameter subgroup
@@ -114,7 +124,7 @@ theorem exists_isDifferential (π : Irrep G) {A : Mat} (hA : A ∈ G.lie) :
     ∃ D, π.IsDifferential A D := by
   obtain ⟨D, hD⟩ := exists_eq_exp_smul_of_continuous_of_map_add
     (φ := fun t ↦ (π.toHom (G.oneParam hA t) : Matrix (Fin π.dim) (Fin π.dim) ℂ))
-    (continuous_subtype_val.comp (π.continuous_toHom.comp (G.continuous_oneParam hA)))
+    (π.continuous_toMatrix.comp (G.continuous_oneParam hA))
     (by simp only [GaugeGroup.oneParam_zero, map_one, OneMemClass.coe_one])
     (fun s t ↦ by simp only [GaugeGroup.oneParam_add, map_mul, MulMemClass.coe_mul])
   exact ⟨D, (isDifferential_iff hA).2 hD⟩

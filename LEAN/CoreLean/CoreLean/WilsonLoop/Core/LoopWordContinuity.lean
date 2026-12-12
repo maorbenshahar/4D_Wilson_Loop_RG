@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LoopWordIrrep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Continuity
 import CoreLean.WilsonLoop.Lattice.GField
+import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 
 /-!
 # Continuity of the words of the loops in the transports and the insertions
@@ -10,20 +11,34 @@ of the arcs: the word of a loop (`CoreLean.WilsonLoop.continuous_loopWord`), the
 (`CoreLean.WilsonLoop.continuous_loopsWord`) and the word of a family
 (`CoreLean.WilsonLoop.continuous_familyLoopsWord`).  Hence the word of a family is jointly
 continuous in the transports and the insertions
-(`CoreLean.WilsonLoop.continuous_familyLoopsWord_apply`), as the integrals of [WL]
-`eq:pre-grouping` over the fields need.  At the data of [WL], with the transports of a gauge field
-along the arcs of the loops, the word is a continuous function of the field and of insertions
-which depend continuously on it (`CoreLean.WilsonLoop.Ensemble.continuous_familyLoopsWord_arc`).
+(`Continuous.familyLoopsWord_apply`), and strongly measurable at strongly measurable transports
+and insertions (`MeasureTheory.AEStronglyMeasurable.familyLoopsWord_apply`), as the integrals of
+[WL] `eq:pre-grouping` over the fields need.  At the data of [WL], with the transports of a gauge
+field along paths (in [WL] the arcs of the loops), the word is a continuous function of the field
+for insertions which depend continuously on it
+(`CoreLean.WilsonLoop.Ensemble.continuous_familyLoopsWord_hol`), and a measurable one for
+insertions which are only measurable, as some are in [WL] `sec:large-field-step`
+(`CoreLean.WilsonLoop.Ensemble.aestronglyMeasurable_familyLoopsWord_hol`).
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.continuous_loopWord`, `CoreLean.WilsonLoop.continuous_loopsWord`,
   `CoreLean.WilsonLoop.continuous_familyLoopsWord`: the words are continuous in the transports.
-* `CoreLean.WilsonLoop.continuous_familyLoopsWord_apply`: `x ↦ w_{T x}(Y x)` is continuous for
-  continuous transports `T` and insertions `Y`.
+* `Continuous.familyLoopsWord_apply`: `x ↦ w_{T x}(Y x)` is continuous for continuous transports
+  `T` and insertions `Y`.
+* `MeasureTheory.StronglyMeasurable.familyLoopsWord_apply`,
+  `MeasureTheory.AEStronglyMeasurable.familyLoopsWord_apply`: the same for (almost everywhere)
+  strongly measurable `T` and `Y`.
+* `CoreLean.WilsonLoop.Ensemble.continuous_toHom_hol`,
+  `CoreLean.WilsonLoop.Ensemble.continuous_familyLoopsWord_hol`: the transports along paths, and
+  the word with them, depend continuously on the gauge field;
+  `CoreLean.WilsonLoop.Ensemble.aestronglyMeasurable_familyLoopsWord_hol`,
+  `CoreLean.WilsonLoop.Ensemble.measurable_familyLoopsWord_hol`: the word is measurable in the
+  field for measurable insertions.
 * `CoreLean.WilsonLoop.Ensemble.continuous_arcTransport`,
-  `CoreLean.WilsonLoop.Ensemble.continuous_familyLoopsWord_arc`: the transports along the arcs,
-  and the word with them, depend continuously on the gauge field.
+  `CoreLean.WilsonLoop.Ensemble.continuous_familyLoopsWord_arc`,
+  `CoreLean.WilsonLoop.Ensemble.aestronglyMeasurable_familyLoopsWord_arc`: the same along the arcs
+  of the loops between the intervals.
 
 ## Implementation notes
 
@@ -33,6 +48,8 @@ which depend continuously on it (`CoreLean.WilsonLoop.Ensemble.continuous_family
   continuous multilinear maps in the inner maps
   (`ContinuousMultilinearMap.compContinuousMultilinearMapLRight`) and of the contraction with the
   insertions (`ContinuousMultilinearMap.PartitionSplitting.continuous_ofPiTensorProduct_glueAlong`).
+* `PiTensorProduct` carries no `MeasurableSpace`, so measurability of tensor-valued insertions is
+  strong measurability, which for second-countable spaces is Borel measurability.
 
 ## References
 
@@ -86,37 +103,135 @@ theorem continuous_familyLoopsWord (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (b : α 
 transports `T x` and insertions `Y x` depending continuously on a parameter `x`, the word
 `w_{T x}(Y x)` depends continuously on `x` ([WL] `eq:pre-grouping`: the words are integrated over
 the fields). -/
-theorem continuous_familyLoopsWord_apply {X : Type*} [TopologicalSpace X]
-    (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) {b : α → Finset (Σ c, Fin (n c))} {𝔐 : Finset α}
-    {T : X → ∀ c, Fin (n c + 1) → 𝒜 c} {Y : X → ∀ a : 𝔐, ⨂[𝕜] p : b a, 𝒜 p.1.1}
-    (hT : Continuous T) (hY : Continuous Y) :
+@[fun_prop]
+theorem _root_.Continuous.familyLoopsWord_apply {X : Type*} [TopologicalSpace X]
+    {T : X → ∀ c, Fin (n c + 1) → 𝒜 c} (hT : Continuous T) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    {b : α → Finset (Σ c, Fin (n c))} {𝔐 : Finset α}
+    {Y : X → ∀ a : 𝔐, ⨂[𝕜] p : b a, 𝒜 p.1.1} (hY : Continuous Y) :
     Continuous fun x ↦ familyLoopsWord τ (T x) b 𝔐 (Y x) :=
   ((continuous_familyLoopsWord τ b 𝔐).comp hT).eval hY
 
+/-! #### Measurability
+
+The insertions of [WL] are not always continuous in the field: of the dependence of some bound
+groups on the field "we know only that it is measurable" ([WL] `sec:large-field-step`).  The word
+is then strongly measurable, by the joint continuity.  `PiTensorProduct` carries no
+`MeasurableSpace`, so the measurability of tensor-valued insertions is stated as strong
+measurability; for second-countable spaces it is Borel measurability
+(`Measurable.stronglyMeasurable`, `StronglyMeasurable.measurable`). -/
+
+variable {X : Type*} [MeasurableSpace X] {T : X → ∀ c, Fin (n c + 1) → 𝒜 c}
+  {b : α → Finset (Σ c, Fin (n c))} {𝔐 : Finset α} {Y : X → ∀ a : 𝔐, ⨂[𝕜] p : b a, 𝒜 p.1.1}
+
+/-- The word of a family as a function of the pair (transports, insertions) is continuous. -/
+theorem continuous_familyLoopsWord_uncurry (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (b : α → Finset (Σ c, Fin (n c))) (𝔐 : Finset α) :
+    Continuous fun p : (∀ c, Fin (n c + 1) → 𝒜 c) × (∀ a : 𝔐, ⨂[𝕜] p : b a, 𝒜 p.1.1) ↦
+      familyLoopsWord τ p.1 b 𝔐 p.2 :=
+  continuous_fst.familyLoopsWord_apply τ continuous_snd
+
+/-- **The word of a family at strongly measurable transports and insertions is strongly
+measurable.** -/
+theorem _root_.MeasureTheory.StronglyMeasurable.familyLoopsWord_apply
+    (hT : MeasureTheory.StronglyMeasurable T) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (hY : MeasureTheory.StronglyMeasurable Y) :
+    MeasureTheory.StronglyMeasurable fun x ↦ familyLoopsWord τ (T x) b 𝔐 (Y x) :=
+  (continuous_familyLoopsWord_uncurry τ b 𝔐).comp_stronglyMeasurable (f := fun x ↦ (T x, Y x))
+    (hT.prodMk hY)
+
+/-- **The word of a family at almost everywhere strongly measurable transports and insertions is
+almost everywhere strongly measurable** ([WL] `eq:pre-grouping`, with insertions that are only
+measurable in the field). -/
+@[fun_prop]
+theorem _root_.MeasureTheory.AEStronglyMeasurable.familyLoopsWord_apply
+    {μ : MeasureTheory.Measure X} (hT : MeasureTheory.AEStronglyMeasurable T μ)
+    (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (hY : MeasureTheory.AEStronglyMeasurable Y μ) :
+    MeasureTheory.AEStronglyMeasurable (fun x ↦ familyLoopsWord τ (T x) b 𝔐 (Y x)) μ :=
+  (continuous_familyLoopsWord_uncurry τ b 𝔐).comp_aestronglyMeasurable (f := fun x ↦ (T x, Y x))
+    (hT.prodMk hY)
+
 end LoopsWord
 
-/-! ### At the data of [WL]: the transports of a gauge field along the arcs -/
+/-! ### At the data of [WL]: the transports of a gauge field along paths -/
 
 namespace Ensemble
 
+open MeasureTheory
+
 open scoped Matrix.Norms.L2Operator
 
-variable {N n r : ℕ} {G : GaugeGroup N} (E : Ensemble n G) {k : Fin E.loops.length → ℕ}
-  (S : ∀ c, ArcSplitting (refinePath r E.loops[c].1.bonds) (k c))
+variable {N n m : ℕ} {G : GaugeGroup N} (E : Ensemble n G) {k : Fin E.loops.length → ℕ}
+  {α : Type*} {b : α → Finset (Σ c, Fin (k c))} {𝔐 : Finset α}
+
+/-- **The transports along paths depend continuously on the gauge field**: `V ↦ π_c(V(γ_{c,j}))`
+for paths `γ_{c,j}`. -/
+@[continuity]
+theorem continuous_toHom_hol (γ : ∀ c, Fin (k c + 1) → List (Bond m)) :
+    Continuous fun (V : GField G m) (c : Fin E.loops.length) (j : Fin (k c + 1)) ↦
+      (E.loops[c].2.toHom (V.hol (γ c j)) :
+        Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ) :=
+  continuous_pi fun c ↦ continuous_pi fun _ ↦
+    E.loops[c].2.continuous_toMatrix.comp (GField.continuous_hol _)
+
+/-- **The word with the transports of a gauge field along paths is continuous in the field**,
+for insertions `Y V` depending continuously on the field ([WL] `eq:pre-grouping`; in [WL] the
+paths are the arcs of the loops between the insertions,
+`CoreLean.WilsonLoop.Ensemble.continuous_familyLoopsWord_arc`). -/
+theorem continuous_familyLoopsWord_hol (γ : ∀ c, Fin (k c + 1) → List (Bond m))
+    {Y : GField G m → ∀ a : 𝔐, ⨂[ℂ] p : b a,
+      Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ} (hY : Continuous Y) :
+    Continuous fun V ↦ familyLoopsWord (fun _ ↦ ntrL) (fun c j ↦ (E.loops[c].2.toHom
+      (V.hol (γ c j)) : Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) b 𝔐 (Y V) :=
+  (E.continuous_toHom_hol γ).familyLoopsWord_apply _ hY
+
+/-- **The word with the transports of a gauge field along paths is almost everywhere strongly
+measurable in the field**, for insertions which are ([WL] `eq:pre-grouping`, with the insertions of
+`sec:large-field-step` that are only measurable in the field). -/
+theorem aestronglyMeasurable_familyLoopsWord_hol [OpensMeasurableSpace (GField G m)]
+    {μ : Measure (GField G m)} (γ : ∀ c, Fin (k c + 1) → List (Bond m))
+    {Y : GField G m → ∀ a : 𝔐, ⨂[ℂ] p : b a,
+      Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ}
+    (hY : AEStronglyMeasurable Y μ) :
+    AEStronglyMeasurable (fun V ↦ familyLoopsWord (fun _ ↦ ntrL) (fun c j ↦ (E.loops[c].2.toHom
+      (V.hol (γ c j)) : Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) b 𝔐 (Y V)) μ :=
+  (E.continuous_toHom_hol γ).aestronglyMeasurable.familyLoopsWord_apply _ hY
+
+/-- **The word with the transports of a gauge field along paths is measurable in the field**, for
+strongly measurable insertions. -/
+theorem measurable_familyLoopsWord_hol [OpensMeasurableSpace (GField G m)]
+    (γ : ∀ c, Fin (k c + 1) → List (Bond m))
+    {Y : GField G m → ∀ a : 𝔐, ⨂[ℂ] p : b a,
+      Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ}
+    (hY : StronglyMeasurable Y) :
+    Measurable fun V ↦ familyLoopsWord (fun _ ↦ ntrL) (fun c j ↦ (E.loops[c].2.toHom
+      (V.hol (γ c j)) : Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) b 𝔐 (Y V) :=
+  ((E.continuous_toHom_hol γ).stronglyMeasurable.familyLoopsWord_apply _ hY).measurable
+
+/-! #### The arcs of the loops between the intervals -/
+
+variable {r : ℕ} (S : ∀ c, ArcSplitting (refinePath r E.loops[c].1.bonds) (k c))
 
 /-- **The transports along the arcs depend continuously on the gauge field.** -/
 @[continuity, fun_prop]
 theorem continuous_arcTransport : Continuous fun V : GField G (r * n) ↦ E.arcTransport S V :=
-  continuous_pi fun c ↦ continuous_pi fun j ↦ continuous_subtype_val.comp <|
-    E.loops[c].2.continuous_toHom.comp (GField.continuous_hol _)
+  E.continuous_toHom_hol fun c j ↦ (S c).arc j
 
 /-- **The word with the transports along the arcs is continuous in the gauge field**, for
 insertions `Y V` depending continuously on the field ([WL] `eq:pre-grouping`). -/
-theorem continuous_familyLoopsWord_arc {α : Type*} {b : α → Finset (Σ c, Fin (k c))}
-    {𝔐 : Finset α} {Y : GField G (r * n) → ∀ a : 𝔐, ⨂[ℂ] p : b a,
+theorem continuous_familyLoopsWord_arc {Y : GField G (r * n) → ∀ a : 𝔐, ⨂[ℂ] p : b a,
       Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ} (hY : Continuous Y) :
     Continuous fun V ↦ familyLoopsWord (fun _ ↦ ntrL) (E.arcTransport S V) b 𝔐 (Y V) :=
-  continuous_familyLoopsWord_apply _ (E.continuous_arcTransport S) hY
+  E.continuous_familyLoopsWord_hol (fun c j ↦ (S c).arc j) hY
+
+/-- **The word with the transports along the arcs is almost everywhere strongly measurable in the
+gauge field**, for insertions which are ([WL] `eq:pre-grouping`, `sec:large-field-step`). -/
+theorem aestronglyMeasurable_familyLoopsWord_arc [OpensMeasurableSpace (GField G (r * n))]
+    {μ : Measure (GField G (r * n))} {Y : GField G (r * n) → ∀ a : 𝔐, ⨂[ℂ] p : b a,
+      Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ}
+    (hY : AEStronglyMeasurable Y μ) :
+    AEStronglyMeasurable (fun V ↦ familyLoopsWord (fun _ ↦ ntrL) (E.arcTransport S V) b 𝔐 (Y V))
+      μ :=
+  E.aestronglyMeasurable_familyLoopsWord_hol (fun c j ↦ (S c).arc j) hY
 
 end Ensemble
 

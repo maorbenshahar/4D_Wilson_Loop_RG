@@ -12,8 +12,8 @@ seminormed spaces used for the words of the loops:
   continuous multilinear in the maps `f i`, of norm at most `‖g‖`
   (`ContinuousMultilinearMap.compContinuousMultilinearMapLRight`), as Mathlib's
   `ContinuousMultilinearMap.compContinuousLinearMapLRight` is for linear maps `f i`;
-* relabelling the variables (`ContinuousMultilinearMap.domDomCongr'`) is a continuous linear map of
-  norm at most one (`ContinuousMultilinearMap.domDomCongr'L`);
+* relabelling the variables (`ContinuousMultilinearMap.domDomCongr'`) is a linear isometry
+  equivalence (`ContinuousMultilinearMap.domDomCongr'ₗᵢ`);
 * the interleaved product `(a_j)_j ↦ T_0 a_1 T_1 ⋯ a_n T_n` depends continuously on the fixed
   factors `T_j` (`ContinuousMultilinearMap.continuous_mkPiAlgebraFinInterleave`);
 * the maps of the splitting of a continuous multilinear map through the tensor products of the
@@ -24,7 +24,8 @@ seminormed spaces used for the words of the loops:
 
 * `ContinuousMultilinearMap.compContinuousMultilinearMapLRight`: `(f i)ᵢ ↦ g ∘ (f i)ᵢ` as a
   continuous multilinear map.
-* `ContinuousMultilinearMap.domDomCongr'L`: `f ↦ f.domDomCongr' e` as a continuous linear map.
+* `ContinuousMultilinearMap.domDomCongr'ₗᵢ`: `f ↦ f.domDomCongr' e` as a linear isometry
+  equivalence, the dependent version of Mathlib's `ContinuousMultilinearMap.domDomCongrₗᵢ`.
 
 ## Main statements
 
@@ -44,7 +45,7 @@ next to `ContinuousMultilinearMap.compContinuousLinearMapLRight`.  No finite dim
   the words are integrated over the fields.
 -/
 
-open Finset
+open Finset PiTensorProduct
 
 namespace ContinuousMultilinearMap
 
@@ -89,6 +90,10 @@ theorem compContinuousMultilinearMapLRight_apply (g : ContinuousMultilinearMap �
     compContinuousMultilinearMapLRight g f = g.compContinuousMultilinearMap f :=
   rfl
 
+theorem norm_compContinuousMultilinearMapLRight_le (g : ContinuousMultilinearMap 𝕜 M₂ M₃) :
+    ‖compContinuousMultilinearMapLRight (M₁ := M₁) g‖ ≤ ‖g‖ :=
+  MultilinearMap.mkContinuous_norm_le _ (norm_nonneg _) _
+
 end Comp
 
 section DomDomCongr
@@ -98,22 +103,30 @@ variable {ι ι' : Type*} [Fintype ι] [Fintype ι'] {E : ι → Type*}
   [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
 
 variable (𝕜 E G) in
-/-- **Relabelling the variables as a continuous linear map**, `f ↦ f.domDomCongr' e`, of norm at
-most one (it preserves the norm, `ContinuousMultilinearMap.norm_domDomCongr'`). -/
-noncomputable def domDomCongr'L (e : ι ≃ ι') :
-    ContinuousMultilinearMap 𝕜 E G →L[𝕜]
-      ContinuousMultilinearMap 𝕜 (fun i' ↦ E (e.symm i')) G :=
-  LinearMap.mkContinuous
-    { toFun := domDomCongr' e
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl }
-    1 fun f ↦ by
-      change ‖f.domDomCongr' e‖ ≤ 1 * ‖f‖
-      rw [norm_domDomCongr', one_mul]
+/-- **Relabelling the variables is a linear isometry equivalence**: `f ↦ f.domDomCongr' e`, with
+inverse `g ↦ (x ↦ g (fun i' ↦ x (e.symm i')))`.  The dependent version of
+`ContinuousMultilinearMap.domDomCongrₗᵢ`. -/
+noncomputable def domDomCongr'ₗᵢ (e : ι ≃ ι') :
+    ContinuousMultilinearMap 𝕜 E G ≃ₗᵢ[𝕜] ContinuousMultilinearMap 𝕜 (fun i' ↦ E (e.symm i')) G
+    where
+  toFun := domDomCongr' e
+  invFun g :=
+    { toMultilinearMap :=
+        (MultilinearMap.domDomCongrLinearEquiv' ℕ (RingHom.id 𝕜) E G e).symm g.toMultilinearMap
+      cont := g.cont.comp <| continuous_pi fun _ ↦ continuous_apply _ }
+  left_inv f := toMultilinearMap_injective <|
+    (MultilinearMap.domDomCongrLinearEquiv' ℕ (RingHom.id 𝕜) E G e).symm_apply_apply
+      f.toMultilinearMap
+  right_inv g := toMultilinearMap_injective <|
+    (MultilinearMap.domDomCongrLinearEquiv' ℕ (RingHom.id 𝕜) E G e).apply_symm_apply
+      g.toMultilinearMap
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  norm_map' := norm_domDomCongr' e
 
 @[simp]
-theorem domDomCongr'L_apply (e : ι ≃ ι') (f : ContinuousMultilinearMap 𝕜 E G) :
-    domDomCongr'L 𝕜 E G e f = f.domDomCongr' e :=
+theorem domDomCongr'ₗᵢ_apply (e : ι ≃ ι') (f : ContinuousMultilinearMap 𝕜 E G) :
+    domDomCongr'ₗᵢ 𝕜 E G e f = f.domDomCongr' e :=
   rfl
 
 end DomDomCongr
@@ -146,6 +159,16 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*}
   [∀ i, SeminormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)] {G : Type*}
   [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
 
+/-- The map `J_P` of the splitting through the tensor products, for an indexed partition `P`:
+the relabelled composition of `liftIsometry m` with the maps `tprodL` of the parts. -/
+theorem ofPiTensorProduct_glueOfIndexed {κ : Type*} [Fintype κ] {b : κ → Finset ι}
+    (m : ContinuousMultilinearMap 𝕜 E G) (P : IndexedPartition fun a ↦ (b a : Set ι)) :
+    (ofPiTensorProduct m).glueOfIndexed P =
+      ((liftIsometry 𝕜 E G m).compContinuousMultilinearMap
+        ((tprodL 𝕜 E).glue (.ofIndexed P))).domDomCongr'
+          (Finpartition.equivPartsOfIndexed P).symm :=
+  rfl
+
 /-- **The contraction with tensors on the parts of an indexed family depends continuously on the
 map**: `m ↦ (ofPiTensorProduct m).glueAlong b 𝔐` is continuous for the operator norms. -/
 @[continuity, fun_prop]
@@ -153,10 +176,12 @@ theorem continuous_ofPiTensorProduct_glueAlong {κ : Type*} (b : κ → Finset �
     Continuous fun m : ContinuousMultilinearMap 𝕜 E G ↦ (ofPiTensorProduct m).glueAlong b 𝔐 := by
   by_cases h : Nonempty (IndexedPartition fun a : 𝔐 ↦ (b a : Set ι))
   · obtain ⟨P⟩ := h
-    simp only [glueAlong_eq_glueOfIndexed _ P, glueOfIndexed, ofPiTensorProduct_glue]
-    refine (domDomCongr'L 𝕜 _ G _).continuous.comp ?_
-    exact ((ContinuousLinearMap.compContinuousMultilinearMapL 𝕜 _ _ G).flip
-      ((tprodL 𝕜 E).glue _)).continuous.comp (PiTensorProduct.liftIsometry 𝕜 E G).continuous
+    refine ((domDomCongr'ₗᵢ 𝕜 _ G (Finpartition.equivPartsOfIndexed P).symm).continuous.comp <|
+      ((ContinuousLinearMap.compContinuousMultilinearMapL 𝕜 _ _ G).flip
+        ((tprodL 𝕜 E).glue (.ofIndexed P))).continuous.comp
+          (liftIsometry 𝕜 E G).continuous).congr fun m ↦ ?_
+    rw [glueAlong_eq_glueOfIndexed _ P, ofPiTensorProduct_glueOfIndexed]
+    rfl
   · simp only [glueAlong_of_not _ h]
     exact continuous_const
 
