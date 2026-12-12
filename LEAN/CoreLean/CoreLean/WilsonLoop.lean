@@ -416,6 +416,7 @@ import CoreLean.WilsonLoop.Core.VacuumBound
 import CoreLean.WilsonLoop.Core.VanishingTerms
 import CoreLean.WilsonLoop.Core.Variational
 import CoreLean.WilsonLoop.Core.VariationalCovariance
+import CoreLean.WilsonLoop.Core.WalkParameterBound
 import CoreLean.WilsonLoop.Core.WalkParameterCubes
 import CoreLean.WilsonLoop.Core.WalkTermFamily
 import CoreLean.WilsonLoop.Core.WallGraph
