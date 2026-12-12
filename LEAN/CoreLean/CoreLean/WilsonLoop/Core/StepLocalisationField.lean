@@ -47,6 +47,8 @@ This file states the existence of such a field, as the Core states it, with its 
 * `HistoryTests.BoundaryChangeStep.IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum`: the
   same at the configuration of integration `U_n(A)` of a fluctuation `A`, the minimal
   configuration at the block field of `B'(A)` (`oldBackground_eq_blockBackground`).
+  `prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain` takes the bound `g_n‖A‖_∞ ≤ a` in place
+  of `‖B'(A)‖_∞ < ε`.
 * `HistoryTests.BoundaryChangeStep.IsLocalisationField.norm_Dfw_le_norm_cubeIndicator`: the local
   bound `|∇_{U_{n+1}}𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y` of `eq:localised-h-bound`.
 
@@ -400,6 +402,35 @@ theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum
           (fun _ W ↦ isEmptyElim W) 𝔜 := by
   rw [S.oldBackground_eq_blockBackground A]
   exact hF.prod_ntrL_hol_eq_sum hG π hγ h _ (S.moveField_mem_lie A) hA
+
+/-- **[WL] `lem:word-expansion` for the empty family at the configuration of integration, on the
+fluctuations with `g_n‖A‖_∞ ≤ a`** ([WL] `sec:localisation-expansion`: `g_n‖A‖_∞` small enough
+that `‖B'(A)‖_∞ < ε`): for a reference family of the step whose set `𝒲` contains `W = M(V_n)`,
+under the first condition `(2 + 4L³C_ul)a_8 ≤ a_7` of `eq:coordinates-constant`, for `g_n ≥ 0`,
+`0 ≤ a ≤ a_8` with `(7/6)(1 + 2L³C_ul)a < ε` and a fluctuation `A` with `g_n‖A‖_∞ ≤ a`, the bound
+`‖B'(A)‖_∞ ≤ (7/6)(1 + 2L³C_ul)a` (`norm_moveField_le`) gives the hypothesis of
+`prod_ntrL_hol_oldBackground_eq_sum`. -/
+theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain
+    (hF : S.IsLocalisationField R ε CH F) (hG : G.LieInput)
+    [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
+    {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
+    {Q : Type*} [DecidableEq Q] {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
+    (h : IsArcFamily ints (∅ : Finset Q)) {ε' a a₈ : ℝ}
+    (hfam : H.IsStepReferenceFamily ℓ S.hLR σ.region S.W.sites S.V ε' S.Vn)
+    (hw : S.coarseField ∈ H.stepRegularSet ℓ S.hLR σ.region S.W.sites S.V ε' S.Vn)
+    (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤
+      unitFixedRadius H.cubeTest.r C.L) (hg : 0 ≤ S.g) (ha : 0 ≤ a) (haa₈ : a ≤ a₈)
+    (haε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a < ε)
+    {A : S.unitBonds → GaugeGroup.LieSpace S.P.hG} (hA : A ∈ fluctDomain S.P.hG S.g a) :
+    ∏ c, ntrL (π c ((S.oldBackground A).hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) =
+      ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints ∅
+          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅),
+        h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅)
+          (fun _ ↦ ntrL) (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
+          (fun _ W ↦ isEmptyElim W) 𝔜 :=
+  hF.prod_ntrL_hol_oldBackground_eq_sum hG π hγ h A
+    ((S.norm_moveField_le hfam hw ha₈ hg ha haa₈ hA).trans_lt haε)
 
 /-- **The local bound of the covariant differences** ([WL] `sec:localisation-expansion`(c), the
 second bound of `eq:localised-h-bound`: `|∇_{U_{n+1}}𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y`): on the polydisc,
