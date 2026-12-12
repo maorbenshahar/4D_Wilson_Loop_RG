@@ -146,6 +146,7 @@ import CoreLean.WilsonLoop.Core.LatticeTransport
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.LevelLift
+import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelSums
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.LinearSize
@@ -186,6 +187,7 @@ import CoreLean.WilsonLoop.Core.MinimalSequence
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 import CoreLean.WilsonLoop.Core.MinimalSymbol
+import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.MinimiserExistence
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm

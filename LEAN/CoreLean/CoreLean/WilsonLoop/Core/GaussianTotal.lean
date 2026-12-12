@@ -1,4 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelLift
+import CoreLean.WilsonLoop.Core.LevelPolarisation
+import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
@@ -35,7 +37,9 @@ steps, which are here named theorems:
   first two relations `S-eq:level-symbols`, from `polarisation_levelFunction_bondGradient`,
   `levelFunction_comp_translateBond` and `contDiffAt_levelFunction`, by
   `polarisationSymbol_annihilates`.
-* `exists_norm_levelSymbol_le_cube`: `‖r_{j+1}(θ)‖ ≤ C |θ|³ + ε_𝕋` (sorried), and
+* `exists_norm_levelSymbol_le_cube`: `‖r_{j+1}(θ)‖ ≤ C |θ|³ + ε_𝕋`, from the expansions of the
+  symbols of the levels and of the action (`Core/LevelPolarisation.lean`,
+  `Core/MinimalSymbolTaylor.lean`), and
   `exists_norm_levelSymbol_le`: `‖r_{j+1}(θ)‖ ≤ C_R |θ|^{5/2} + ε_𝕋`, the third relation.
 * `polarisationSymbol_gaussianTotal_eq_sum_symbolForm`: `S-lem:level-lift`(iv) for the Gaussian
   total, read on the symbols (sorried); `polarisationSymbol_gaussianTotal_sub_eq_sum_symbolForm`:
@@ -178,18 +182,68 @@ torus in the units of `T^{(k)}`, which is `2L^{e+m+1}` for every step; the proof
 `e^{iθ·n}` to the second order, with the decay of the kernels (Core `prop:polarisation`(i),
 `lem:action-coefficient`(ii), `S-lem:zero-order-family`) and their moments of the orders `0, 1, 2`
 (Core `eq:polarisation-moments`, `lem:action-coefficient`(iii), [WL] `lem:infinite-volume`(iii)).
-The moments of the level `j + 1` on the torus of the step `n + 1` are compared with
-`b_{j+1} = zeroCouplingCoeff P j`, which is defined on the chain of the step `j + 1`, by
-[WL] `lem:infinite-volume`(iii) at every level of every torus of every chain, with an error which
-depends on `m` only (`exists_abs_levelMoment_sub_zeroCouplingCoeff_le_uniform`); the re-indexing
-between the chains is in its proof (`levelMoment_eq_zeroCouplingMoment`, ledger row 430). -/
+
+The Lean proof instead expands `Π_{j+1}` and `b_{j+1} Π^a_{j+1}` separately, and reads `Π^a` on
+the closed form of its symbol, with `σ_{μν}(p) = 1 + O(|p|²)` (`exists_abs_sigma_sub_one_le`) in
+place of `lem:action-coefficient`(ii),(iii):
+`r_{j+1} = (Π̂_{j+1} - β_{j+1} T) + (β_{j+1} - b_{j+1}) T - b_{j+1}(Δ̂_{j+1} - T)` with
+`T = |θ|² δ_{μν} - θ_μ θ_ν` (`transverseSymbol`) and the coefficient `β_{j+1}` of the level
+(`levelMoment`): the first term is the expansion of the kernel of the level
+(`exists_norm_polarisationSymbol_levelFunction_sub_le`), the last the expansion of the symbol of
+the action, read on its closed form (`exists_norm_minimalSymbol_sub_transverseSymbol_le`), with
+`|b_{j+1}| ≤ C_b` (`exists_abs_zeroCouplingCoeff_le`).  The moments of the level `j + 1` on the
+torus of the step `n + 1` are compared with `b_{j+1} = zeroCouplingCoeff P j`, which is defined on
+the chain of the step `j + 1`, by [WL] `lem:infinite-volume`(iii) at every level of every torus of
+every chain, with an error which depends on `m` only
+(`exists_abs_levelMoment_sub_zeroCouplingCoeff_le_uniform`); the re-indexing between the chains is
+in its proof (`levelMoment_eq_zeroCouplingMoment`, ledger row 430). -/
 theorem exists_norm_levelSymbol_le_cube [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∃ ε : ℕ → ℝ,
       Tendsto ε atTop (𝓝 0) ∧ (∀ m, 0 ≤ ε m) ∧ ∀ n m : ℕ,
         (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
           ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))), θ ≠ 0 →
             ‖P.levelSymbol n m j θ‖ ≤ C * (∑ μ, momentum θ μ ^ 2) ^ (3 / 2 : ℝ) + ε m := by
-  sorry
+  filter_upwards [exists_norm_polarisationSymbol_levelFunction_sub_le hsimple,
+    exists_abs_zeroCouplingCoeff_le hsimple,
+    exists_abs_levelMoment_sub_zeroCouplingCoeff_le_uniform hsimple] with
+    P ⟨C₁, hC₁, ε₁, hε₁, hε₁₀, h₁⟩ ⟨Cb, hCb, hb⟩ ⟨C₃, hC₃, h₃⟩
+  obtain ⟨Ca, hCa, ha⟩ := exists_norm_minimalSymbol_sub_transverseSymbol_le
+  set η : ℕ → ℝ := fun m ↦ C₃ * Real.exp (-((L : ℝ) ^ (m + 1) / 8))
+  have hη : Tendsto η atTop (𝓝 0) := by
+    have h := (P.tendsto_exp_neg_mul_pow_div_two (by norm_num : (0 : ℝ) < 1 / 4)).const_mul C₃
+    rw [mul_zero] at h
+    refine h.congr fun m ↦ ?_
+    simp only [η]
+    ring_nf
+  refine ⟨C₁ + Cb * Ca, by positivity, fun m ↦ ε₁ m + 32 * Real.pi ^ 2 * η m, ?_,
+    fun m ↦ by have := hε₁₀ m; positivity, fun n m h j θ _ ↦ ?_⟩
+  · simpa using hε₁.add (hη.const_mul (32 * Real.pi ^ 2))
+  set p := momentum θ
+  set T := transverseSymbol p
+  set β := P.levelMoment n m j
+  set b := zeroCouplingCoeff P j
+  set ρ := ∑ μ, p μ ^ 2
+  have e : P.levelSymbol n m j θ =
+      (polarisationSymbol (P.levelFunction n m j) (planeWave θ) - (β : ℂ) • T) +
+        ((β - b : ℝ) : ℂ) • T - (b : ℂ) • (minimalSymbol (Blocks.half L (j + 1)) p - T) := by
+    simp only [ZeroCouplingSetting.levelSymbol, Complex.ofReal_sub, sub_smul, smul_sub, p, b]
+    abel
+  have hT : ‖T‖ ≤ 32 * Real.pi ^ 2 := by
+    refine (norm_transverseSymbol_le p).trans ?_
+    have := sum_momentum_sq_le θ
+    push_cast at this ⊢
+    nlinarith
+  have hρ : 0 ≤ ρ ^ (3 / 2 : ℝ) := by positivity
+  rw [e]
+  refine (norm_sub_le _ _).trans ((add_le_add (norm_add_le _ _) le_rfl).trans ?_)
+  rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_real,
+    Real.norm_eq_abs]
+  have h₂ : |β - b| * ‖T‖ ≤ η m * (32 * Real.pi ^ 2) :=
+    mul_le_mul (h₃ n m h j) hT (norm_nonneg _) (by positivity)
+  have h₄ : |b| * ‖minimalSymbol (Blocks.half L (j + 1)) p - T‖ ≤ Cb * (Ca * ρ ^ (3 / 2 : ℝ)) :=
+    mul_le_mul (hb j) (ha _ p (abs_momentum_le θ)) (norm_nonneg _) hCb
+  have h₅ := h₁ n m h j θ
+  nlinarith
 
 /-- `|θ|³ ≤ (2π)^{1/2} |θ|^{5/2}` on the momenta, `|θ| ≤ 2π`. -/
 theorem sum_momentum_sq_rpow_three_halves_le {K : ℕ} [NeZero K] (θ : Site K) :
@@ -197,10 +251,7 @@ theorem sum_momentum_sq_rpow_three_halves_le {K : ℕ} [NeZero K] (θ : Site K) 
       (4 * Real.pi ^ 2) ^ (1 / 4 : ℝ) * (∑ μ, momentum θ μ ^ 2) ^ (5 / 4 : ℝ) := by
   set s := ∑ μ, momentum θ μ ^ 2
   have hs : 0 ≤ s := by positivity
-  have hs₁ : s ≤ 4 * Real.pi ^ 2 := by
-    calc s ≤ ∑ _μ : Fin 4, Real.pi ^ 2 := Finset.sum_le_sum fun μ _ ↦ by
-          rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (abs_momentum_le θ μ) 2
-      _ = 4 * Real.pi ^ 2 := by simp
+  have hs₁ : s ≤ 4 * Real.pi ^ 2 := by exact_mod_cast sum_momentum_sq_le θ
   rw [show (3 / 2 : ℝ) = 1 / 4 + 5 / 4 by norm_num, Real.rpow_add' hs (by norm_num)]
   gcongr
 
