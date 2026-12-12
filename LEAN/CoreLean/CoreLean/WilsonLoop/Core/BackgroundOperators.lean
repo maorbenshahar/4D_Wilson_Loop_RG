@@ -12,8 +12,8 @@ of their properties, which the walk families of a step owe:
 * the bounds of the walk expansions for the nonempty `Z₀` (`IsBackgroundActivityOperators`, the
   steps A–C of `lem:activity-term`);
 * the locality in the parameters (`IsParamLocal`, `lem:fluctuation-identity`(ii));
-* at `s = (1, …, 1)`, the operators of the background quadruple
-  (`ConditioningOperators.IsBackgroundAt`, `lem:fluctuation-identity`(i));
+* at `s = (1, …, 1)`, the operators of the background quadruple (`IsBackgroundFamily`, from
+  `ConditioningOperators.IsBackgroundAt`, `lem:fluctuation-identity`(i));
 * the locality of the linked classes (`IsClassLocal`, `lem:fluctuation-identity`(iii)).
 
 The first three give the expansion of the fluctuation integral in the activities, the fourth their
@@ -21,6 +21,8 @@ factorisation.  This file bundles them, at one parameter `λ` and at all of them
 
 ## Main definitions
 
+* `IsBackgroundFamily`: at `s = (1, …, 1)`, the operators of the background quadruple for every
+  nonempty `Z₀` (`lem:fluctuation-identity`(i)).
 * `IsBackgroundExpansionOperatorsAt`, `IsBackgroundOperatorsAt`: **the operators at the background
   quadruple, at a parameter `λ`**: the bounds on the domain of all the parameters `𝓛`, and at `λ`
   the locality in the parameters and the background (`lem:fluctuation-identity`(i), (ii)), and the
@@ -59,6 +61,19 @@ variable {n : ℕ} [NeZero n] {g G : CubeGrid n} {T F W ι 𝔊 P : Type*} [Fint
   [DecidableEq T] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [NormedAddCommGroup W] [NormedSpace ℂ W] [NormedAddCommGroup P] [NormedSpace ℂ P]
 
+/-! ### The background -/
+
+/-- **The family of the operators of the background quadruple** (Core, the proof of
+`lem:fluctuation-identity`(i), from `lem:walk-expansion-parameters`(iii) at `s = (1, …, 1)`): for
+every nonempty union `Z₀` of cubes, the operators `O(Z₀; 1)` at the parameters `s = (1, …, 1)` are
+those of the background quadruple on the bonds of `Z₀`, for the form `Γ` and the root `Tr`
+(`ConditioningOperators.IsBackgroundAt`).  The Core forms the operators for nonempty `Z₀` only.
+The walk families of a step owe it at every parameter `λ`. -/
+def IsBackgroundFamily {Q Q' : Type*} [DecidableEq Q] (c : FibrePairing F W)
+    (K : FluctuationGeometry T ι 𝔊 Q) (O : Finset Q → (Q' → ℂ) → ConditioningOperators T W)
+    (Γ : QuadraticForm ℝ (T → F)) (Tr : PiLp 2 (fun _ : T ↦ F) →L[ℝ] (T → F)) : Prop :=
+  ∀ Z₀ : Finset Q, Z₀.Nonempty → (O Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr
+
 /-! ### At one parameter -/
 
 /-- **The operators of the expansion at the background quadruple, at a parameter `λ`** (Core,
@@ -71,7 +86,7 @@ A–C of `lem:activity-term`): the family `O(λ'; Z₀; s)` of the conditioning 
 * at `λ`, does not read the parameters of the centre, and `f(Z₀; ·)` does not read those of a
   component without a cube of the centre (`IsParamLocal`);
 * at `λ` and `s = (1, …, 1)`, is the operators of the background quadruple for the form `Γ` and the
-  root `Tr` (`ConditioningOperators.IsBackgroundAt`), for every nonempty `Z₀`.
+  root `Tr`, for every nonempty `Z₀` (`IsBackgroundFamily`).
 
 These are the hypotheses on the operators of the expansion `𝖨 = ∫ 𝖥(∅) dμ_𝖢 + Σ_Z 𝖧(Z)` of
 `lem:fluctuation-identity`(iv). -/
@@ -85,8 +100,7 @@ structure IsBackgroundExpansionOperatorsAt (c : FibrePairing F W)
   /-- The locality in the parameters at `λ`. -/
   isParamLocal : IsParamLocal g G K c (O l)
   /-- The operators of the background quadruple at `λ` and `s = (1, …, 1)`. -/
-  isBackgroundAt : ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-    (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr
+  isBackgroundAt : IsBackgroundFamily c K (O l) Γ Tr
 
 /-- **The operators of the walk families at the background quadruple, at a parameter `λ`** (Core,
 the proofs of `lem:fluctuation-identity`(i)–(iii)): `IsBackgroundExpansionOperatorsAt`, and at `λ`
@@ -115,8 +129,7 @@ structure IsBackgroundExpansionOperators (c : FibrePairing F W)
   /-- The locality in the parameters. -/
   isParamLocal : ∀ l ∈ 𝓛, IsParamLocal g G K c (O l)
   /-- The operators of the background quadruple at `s = (1, …, 1)`. -/
-  isBackgroundAt : ∀ l ∈ 𝓛, ∀ Z₀ : Finset g.Idx, Z₀.Nonempty →
-    (O l Z₀ 1).IsBackgroundAt c (K.bondsIn Z₀) Γ Tr
+  isBackgroundAt : ∀ l ∈ 𝓛, IsBackgroundFamily c K (O l) Γ Tr
 
 /-- **The operators of the walk families at the background quadruple** (Core,
 `def:fluctuation-activities`(iii), the proofs of `lem:fluctuation-identity`(i)–(iii) and the steps
