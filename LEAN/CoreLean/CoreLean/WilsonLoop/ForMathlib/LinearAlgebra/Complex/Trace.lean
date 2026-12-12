@@ -27,7 +27,8 @@ Killing form of the real Lie algebra `𝔰𝔲(N)` from that of `𝔤𝔩(N, ℂ
 * `LinearMap.re_trace_eq_trace_restrict_selfAdjoint`: `Re Tr_ℂ T = Tr_ℝ (T|_{selfAdjoint V})`.
 * `LinearMap.re_trace_eq_trace_restrict_of_le`: the same with a real subspace `W` of
   `selfAdjoint V` into which `T` maps every self-adjoint element.
-* `Matrix.IsHermitian.im_trace`: the trace of a complex Hermitian matrix is real.
+* `Matrix.IsHermitian.im_trace`, `Matrix.IsHermitian.im_trace_mul`: the trace of a complex
+  Hermitian matrix, and that of a product of two, is real.
 -/
 
 open scoped ComplexStarModule
@@ -150,5 +151,13 @@ namespace Matrix
 theorem IsHermitian.im_trace {n : Type*} [Fintype n] {A : Matrix n n ℂ} (hA : A.IsHermitian) :
     A.trace.im = 0 :=
   Complex.conj_eq_iff_im.1 hA.isSelfAdjoint_trace
+
+/-- **The trace of a product of two complex Hermitian matrices is real**: its conjugate is
+`Tr (AB)ᴴ = Tr (BA) = Tr (AB)`. -/
+theorem IsHermitian.im_trace_mul {n : Type*} [Fintype n] {A B : Matrix n n ℂ}
+    (hA : A.IsHermitian) (hB : B.IsHermitian) : (A * B).trace.im = 0 := by
+  refine Complex.conj_eq_iff_im.1 ?_
+  change star _ = _
+  rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hA.eq, hB.eq, Matrix.trace_mul_comm]
 
 end Matrix
