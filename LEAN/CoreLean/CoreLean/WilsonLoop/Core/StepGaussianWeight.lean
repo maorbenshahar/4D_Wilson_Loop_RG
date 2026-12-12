@@ -129,7 +129,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : Histo
 /-- **The background `U_{n+1}` of a step** (Core, `def:step-setting`(iii), `lem:old-tests`(ii)):
 the axial minimiser on the support `W` for the data of the new sequence (`stepMinimiser`). -/
 abbrev background : GField G C.size :=
-  H.stepMinimiser S.ℓ S.σ S.hLR S.W.sites S.V S.Vn
+  H.stepMinimiser ℓ σ S.hLR S.W.sites S.V S.Vn
 
 section GaussForm
 
@@ -138,8 +138,8 @@ variable [NeZero N]
 /-- **The data of the form of the unit lattice of a step** (Core, `def:unit-form`,
 `eq:step-gaussian`): the data of the new sequence (`DomainSeq.stepData`) at the pair
 `(U_{n+1}, J(U_{n+1}))` of the background and its current. -/
-def unitData : UnitFormData N C.L (C.cellNum (S.n + 1)) :=
-  (S.ℓ.step S.σ S.hLR).toDomainSeq.stepData H.cubeTest.r S.n S.hk S.background.toConfig
+def unitData : UnitFormData N C.L (C.cellNum (n + 1)) :=
+  (ℓ.step σ S.hLR).toDomainSeq.stepData H.cubeTest.r n hk S.background.toConfig
     (current (C.spacing 0 : ℂ) S.P.hG S.background.toConfig)
 
 /-- **The form `Γ = C^*Δ^{(n)}C` of a step** (Core, `eq:step-gaussian`, `def:step-operation`): the
@@ -147,14 +147,14 @@ form of the unit lattice at the background, on the functions on `𝖻^*(Ω_{n+1}
 abbrev gaussForm : QuadraticForm ℝ (S.unitBonds → LieSpace S.P.hG) :=
   unitRealForm S.P.hG S.unitData S.unitBonds
 
-variable (Λ : Finset (C.r (S.n + 1) S.hk).Idx)
+variable (Λ : Finset (C.r (n + 1) hk).Idx)
 
 /-- **The form `Γ` on the inner fields** (Core, `def:inner-integral`, `lem:gaussian-splitting`):
 the form of the unit lattice at the background on the functions on `𝖡^in = 𝖻^*(Λ)`, the
 restriction of `gaussForm` (`gaussForm_comp_extendFluct`).  Its inverse is the covariance
 `C^{(n)}(Λ)` (`unitCovariance`). -/
-abbrev innerGaussForm : QuadraticForm ℝ (S.σ.innerBonds Λ → LieSpace S.P.hG) :=
-  unitRealForm S.P.hG S.unitData (S.σ.innerBonds Λ)
+abbrev innerGaussForm : QuadraticForm ℝ (σ.innerBonds Λ → LieSpace S.P.hG) :=
+  unitRealForm S.P.hG S.unitData (σ.innerBonds Λ)
 
 /-- **The mean `a = C^{(n)}(Λ) Γ A^out` of the inner field** (Core, `lem:gaussian-splitting`,
 `def:inner-integral`, `lem:inner-mean`), a linear map of the outer fields on `𝖡^out`: the shift of
@@ -162,37 +162,37 @@ the Schur complement of `Γ` along the inner fields (`unitInnerMean`), at the ou
 by zero (`innerMean_eq_unitCovariance`).  At the outer variable `A'^out` of a step the outer field
 is `S.outerField Λ A'^out`. -/
 def innerMean :
-    (S.σ.outerBonds Λ → LieSpace S.P.hG) →ₗ[ℝ] S.σ.innerBonds Λ → LieSpace S.P.hG :=
-  unitInnerMean S.P.hG S.unitData (S.σ.innerBonds_subset_stepUnitBonds Λ) ∘ₗ
-    extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ)
+    (σ.outerBonds Λ → LieSpace S.P.hG) →ₗ[ℝ] σ.innerBonds Λ → LieSpace S.P.hG :=
+  unitInnerMean S.P.hG S.unitData (σ.innerBonds_subset_stepUnitBonds Λ) ∘ₗ
+    extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ)
 
 /-- **The form `⟨A^out, (Γ - Γ C^{(n)}(Λ) Γ) A^out⟩` of the outer field** (Core,
 `lem:gaussian-splitting`, `eq:step-operation`), a quadratic form of the outer fields on `𝖡^out`:
 the Schur complement of `Γ` along the inner fields (`unitOuterForm`), at the outer field extended
 by zero (`outerForm_eq`).  At the outer variable `A'^out` of a step the outer field is
 `S.outerField Λ A'^out`. -/
-def outerForm : QuadraticForm ℝ (S.σ.outerBonds Λ → LieSpace S.P.hG) :=
-  (unitOuterForm S.P.hG S.unitData (S.σ.innerBonds_subset_stepUnitBonds Λ)).comp
-    (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ))
+def outerForm : QuadraticForm ℝ (σ.outerBonds Λ → LieSpace S.P.hG) :=
+  (unitOuterForm S.P.hG S.unitData (σ.innerBonds_subset_stepUnitBonds Λ)).comp
+    (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ))
 
 /-- The mean at an outer field is the shift of the form at the field extended by zero. -/
-theorem innerMean_apply (A : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+theorem innerMean_apply (A : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.innerMean Λ A =
-      unitInnerMean S.P.hG S.unitData (S.σ.innerBonds_subset_stepUnitBonds Λ)
-        (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) A) :=
+      unitInnerMean S.P.hG S.unitData (σ.innerBonds_subset_stepUnitBonds Λ)
+        (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) :=
   rfl
 
 /-- The outer form at an outer field is the Schur complement at the field extended by zero. -/
-theorem outerForm_apply (A : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+theorem outerForm_apply (A : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.outerForm Λ A =
-      unitOuterForm S.P.hG S.unitData (S.σ.innerBonds_subset_stepUnitBonds Λ)
-        (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) A) := by
+      unitOuterForm S.P.hG S.unitData (σ.innerBonds_subset_stepUnitBonds Λ)
+        (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) := by
   rw [outerForm, QuadraticMap.comp_apply]
 
 /-- **`Γ` on the inner fields is the restriction of `Γ`**: `⟨C B̃, Δ^{(n)} C B̃⟩` reads an inner
 field extended by zero (`unitRealForm_comp_extendFluct`). -/
 theorem gaussForm_comp_extendFluct :
-    S.gaussForm.comp (extendFluct S.P.hG (S.σ.innerBonds_subset_stepUnitBonds Λ)) =
+    S.gaussForm.comp (extendFluct S.P.hG (σ.innerBonds_subset_stepUnitBonds Λ)) =
       S.innerGaussForm Λ :=
   unitRealForm_comp_extendFluct _ _
 
@@ -202,42 +202,42 @@ include hΓ
 /-- **The mean of the inner field is `a = C^{(n)}(Λ) Γ A^out`** (Core, `lem:gaussian-splitting`,
 `lem:inner-mean`), for `Γ` positive definite on the inner fields (`thm:unit-lattice`(i)): the
 covariance `C^{(n)}(Λ)` of the inner bonds applied to `Γ A^out` read at the inner bonds. -/
-theorem innerMean_eq_unitCovariance (A : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+theorem innerMean_eq_unitCovariance (A : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.innerMean Λ A =
-      unitCovariance S.P.hG S.unitData (S.σ.innerBonds Λ)
+      unitCovariance S.P.hG S.unitData (σ.innerBonds Λ)
         (unitGamma S.P.hG S.unitData S.unitBonds
-            (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) A) ∘
-          bondInclusion (S.σ.innerBonds_subset_stepUnitBonds Λ)) := by
+            (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) ∘
+          bondInclusion (σ.innerBonds_subset_stepUnitBonds Λ)) := by
   rw [innerMean_apply]
   exact unitInnerMean_eq_unitCovariance _ hΓ _
 
 /-- **The form of the outer field is `⟨A^out, Γ A^out⟩ - ⟨Γ A^out, C^{(n)}(Λ) Γ A^out⟩`** (Core,
 `lem:gaussian-splitting`, `eq:step-operation`: `⟨A^out, (Γ - Γ C^{(n)}(Λ) Γ) A^out⟩`), for `Γ`
 positive definite on the inner fields, the second pairing on the inner bonds. -/
-theorem outerForm_eq (A : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+theorem outerForm_eq (A : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.outerForm Λ A =
       fluctPairing S.unitBonds _
           (unitGamma S.P.hG S.unitData S.unitBonds
-            (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) A))
-          (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) A) -
-        fluctPairing (S.σ.innerBonds Λ) _
+            (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A))
+          (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) -
+        fluctPairing (σ.innerBonds Λ) _
           (unitGamma S.P.hG S.unitData S.unitBonds
-              (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) A) ∘
-            bondInclusion (S.σ.innerBonds_subset_stepUnitBonds Λ))
-          (unitCovariance S.P.hG S.unitData (S.σ.innerBonds Λ)
+              (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) ∘
+            bondInclusion (σ.innerBonds_subset_stepUnitBonds Λ))
+          (unitCovariance S.P.hG S.unitData (σ.innerBonds Λ)
             (unitGamma S.P.hG S.unitData S.unitBonds
-                (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) A) ∘
-              bondInclusion (S.σ.innerBonds_subset_stepUnitBonds Λ))) := by
+                (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) ∘
+              bondInclusion (σ.innerBonds_subset_stepUnitBonds Λ))) := by
   rw [outerForm_apply, unitOuterForm_apply _ hΓ]
 
-variable (Ain : S.σ.innerBonds Λ → LieSpace S.P.hG) (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG)
+variable (Ain : σ.innerBonds Λ → LieSpace S.P.hG) (Aout : σ.outerBonds Λ → LieSpace S.P.hG)
 
 /-- **`eq:gaussian-splitting` at a step** (Core, `lem:gaussian-splitting`, `def:step-operation`,
 the proof of `lem:step-term`, "The Gaussian weight"): at `A = A^in + A^out`,
 `⟨A, Γ A⟩ = ⟨A^in + a, Γ (A^in + a)⟩ + ⟨A^out, (Γ - Γ C^{(n)}(Λ) Γ) A^out⟩`, for `Γ` positive
 definite on the inner fields. -/
 theorem gaussForm_innerOuterFluct :
-    S.gaussForm (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) =
+    S.gaussForm (σ.innerOuterFluct S.P.hG Λ Ain Aout) =
       S.innerGaussForm Λ (Ain + S.innerMean Λ Aout) + S.outerForm Λ Aout := by
   rw [Label.StepChoice.innerOuterFluct, innerMean_apply, outerForm_apply,
     unitRealForm_extendFluct_add _ hΓ]
@@ -246,7 +246,7 @@ theorem gaussForm_innerOuterFluct :
 `e^{-½⟨A, Γ A⟩} = e^{-½⟨A^out, (Γ - Γ C^{(n)}(Λ) Γ) A^out⟩} e^{-½⟨A^in + a, Γ (A^in + a)⟩}`, the
 first factor a function of the outer field alone. -/
 theorem exp_neg_half_gaussForm_innerOuterFluct :
-    Real.exp (-S.gaussForm (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) / 2) =
+    Real.exp (-S.gaussForm (σ.innerOuterFluct S.P.hG Λ Ain Aout) / 2) =
       Real.exp (-S.outerForm Λ Aout / 2) *
         Real.exp (-S.innerGaussForm Λ (Ain + S.innerMean Λ Aout) / 2) := by
   rw [Label.StepChoice.innerOuterFluct, innerMean_apply, outerForm_apply,
@@ -262,9 +262,9 @@ measure and `φ(A^in) = χ^{(n)}(Λ)(A) e^{Θ(A)}` at `A = A^in + A^out`, the in
 is `𝖨 / z^{(n)}_in`, the inner integral of `eq:inner-integral` without its factor
 `z^{(n)}_in`. -/
 theorem integral_smul_exp_neg_half_gaussForm_innerOuterFluct {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] (μ : Measure (S.σ.innerBonds Λ → LieSpace S.P.hG))
-    (φ : (S.σ.innerBonds Λ → LieSpace S.P.hG) → F) :
-    ∫ Ain, Real.exp (-S.gaussForm (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) / 2) • φ Ain ∂μ =
+    [NormedSpace ℝ F] (μ : Measure (σ.innerBonds Λ → LieSpace S.P.hG))
+    (φ : (σ.innerBonds Λ → LieSpace S.P.hG) → F) :
+    ∫ Ain, Real.exp (-S.gaussForm (σ.innerOuterFluct S.P.hG Λ Ain Aout) / 2) • φ Ain ∂μ =
       Real.exp (-S.outerForm Λ Aout / 2) •
         ∫ Ain, Real.exp (-S.innerGaussForm Λ (Ain + S.innerMean Λ Aout) / 2) • φ Ain ∂μ := by
   simp only [Label.StepChoice.innerOuterFluct, innerMean_apply, outerForm_apply]
@@ -278,15 +278,15 @@ end GaussForm
 `thm:step-identity`: the field `W` of the step at the field `V_n`): the average `M(V_n)` read on
 the bonds of `𝖼(Ω_{n+1})`.  It is `coarseAverage` of the coordinates of the step at `V_n` read on
 the unit lattice of `T^{(n+1)}` (`coarseField_eq_coarseAverage`). -/
-def coarseField : (S.ℓ.stepCoordinateSets S.hLR S.σ.region).coarse → G.carrier :=
-  GField.restrict (S.ℓ.stepCoordinateSets S.hLR S.σ.region).coarse
-    (stepAverage C.toScales H.cubeTest.hr S.n S.hk S.Vn)
+def coarseField : (ℓ.stepCoordinateSets S.hLR σ.region).coarse → G.carrier :=
+  GField.restrict (ℓ.stepCoordinateSets S.hLR σ.region).coarse
+    (stepAverage C.toScales H.cubeTest.hr n hk S.Vn)
 
 /-- `W = M(V_n)` is the average `coarseAverage` of the coordinates of the step at `V_n`. -/
 theorem coarseField_eq_coarseAverage :
     S.coarseField =
-      coarseAverage H.cubeTest.hr (S.ℓ.stepCoordinateSets S.hLR S.σ.region)
-        (S.Vn.cast (C.L_mul_cellNum_succ (by have := S.hk; omega)).symm) :=
+      coarseAverage H.cubeTest.hr (ℓ.stepCoordinateSets S.hLR σ.region)
+        (S.Vn.cast (C.L_mul_cellNum_succ (by have := hk; omega)).symm) :=
   rfl
 
 /-- **The reference field `V^{ref}` of the coordinates of a step** (Core,
@@ -298,8 +298,8 @@ reads the factor `z^{(n)}` of the central bonds at this field
 (`stepOuterWeight_eq_mul_centralFactorIn_mul_centralFactorOut`).  It is one field of the unit
 lattice of `T^{(n+1)}`, not the reference fields `V^{(n)}_{□''}` of the cubes of the tests of the
 deviation (`referenceField`). -/
-def stepReference : GField G (C.L * C.cellNum (S.n + 1)) :=
-  HistoryTests.stepReference H S.ℓ S.hLR S.σ.region S.W.sites S.V S.coarseField S.Vn
+def stepReference : GField G (C.L * C.cellNum (n + 1)) :=
+  HistoryTests.stepReference H ℓ S.hLR σ.region S.W.sites S.V S.coarseField S.Vn
 
 /-- **The reference field of a step is `V^{(n)}` on `𝖻(Ω_{n+1})`, completed by `V_n`**: the field
 `V^{(n)}_W` at `W = M(V_n)` is the field `V^{(n)}` of `lem:old-tests`(ii)
@@ -307,10 +307,10 @@ def stepReference : GField G (C.L * C.cellNum (S.n + 1)) :=
 (`stepEvaluationField_eq`). -/
 theorem stepReference_eq :
     S.stepReference =
-      GField.glue (S.ℓ.stepCoordinateSets S.hLR S.σ.region).fine
-        (GField.restrict _ ((H.stepEvaluationField S.ℓ S.σ S.hLR S.W.sites S.V S.Vn).cast
-          (C.L_mul_cellNum_succ (by have := S.hk; omega)).symm))
-        (S.Vn.cast (C.L_mul_cellNum_succ (by have := S.hk; omega)).symm) := by
+      GField.glue (ℓ.stepCoordinateSets S.hLR σ.region).fine
+        (GField.restrict _ ((H.stepEvaluationField ℓ σ S.hLR S.W.sites S.V S.Vn).cast
+          (C.L_mul_cellNum_succ (by have := hk; omega)).symm))
+        (S.Vn.cast (C.L_mul_cellNum_succ (by have := hk; omega)).symm) := by
   rw [stepReference, coarseField, HistoryTests.stepReference,
     stepEvaluationFieldAt_restrict_stepAverage]
 
@@ -320,33 +320,33 @@ variable (Λ)
 `z^{(n)}` of the bonds `c ∈ 𝖼(Ω_{n+1})` with both ends in `Λ` (`Scales.centralFactorIn`), at the
 reference field of the step. -/
 def centralFactorIn : ℝ :=
-  C.centralFactorIn S.n S.hk H.cubeTest.hG H.cubeTest.r S.stepReference.toConfig
-    ((C.r (S.n + 1) S.hk).unionSites S.σ.region) ((C.r (S.n + 1) S.hk).unionSites Λ)
+  C.centralFactorIn n hk H.cubeTest.hG H.cubeTest.r S.stepReference.toConfig
+    ((C.r (n + 1) hk).unionSites σ.region) ((C.r (n + 1) hk).unionSites Λ)
 
 /-- **`z^{(n)}_out`** (Core, `def:step-operation`): the product of the factors of `z^{(n)}` of the
 bonds `c ∈ 𝖼(Ω_{n+1})` with an end outside `Λ` (`Scales.centralFactorOut`), at the reference field
 of the step. -/
 def centralFactorOut : ℝ :=
-  C.centralFactorOut S.n S.hk H.cubeTest.hG H.cubeTest.r S.stepReference.toConfig
-    ((C.r (S.n + 1) S.hk).unionSites S.σ.region) ((C.r (S.n + 1) S.hk).unionSites Λ)
+  C.centralFactorOut n hk H.cubeTest.hG H.cubeTest.r S.stepReference.toConfig
+    ((C.r (n + 1) hk).unionSites σ.region) ((C.r (n + 1) hk).unionSites Λ)
 
 /-- **`z^{(n)} = z^{(n)}_in z^{(n)}_out`** at the reference field of a step (Core, the proof of
 `lem:step-term`, "The Gaussian weight"): the factor `z^{(n)}` of `stepOuterWeight`. -/
 theorem centralFactorIn_mul_centralFactorOut :
     S.centralFactorIn Λ * S.centralFactorOut Λ =
       centralFactor H.cubeTest.hG H.cubeTest.r C.L S.stepReference.toConfig
-        (S.ℓ.stepCoordinateSets S.hLR S.σ.region).coarse :=
-  (S.ℓ.centralFactor_coarse_stepCoordinateSets S.hLR S.σ.region Λ _ _ _).symm
+        (ℓ.stepCoordinateSets S.hLR σ.region).coarse :=
+  (ℓ.centralFactor_coarse_stepCoordinateSets S.hLR σ.region Λ _ _ _).symm
 
 /-- **The factors `χ_{n+1}(Ω_{n+1}) e^{E₀^{(n)}(Ω_{n+1})} z^{(n)}` at the data of a step, with
 `z^{(n)} = z^{(n)}_in z^{(n)}_out`** (Core, `def:step-weights`(iii), the proof of `lem:step-term`):
 `stepOuterWeight` at `W = M(V_n)` and `V^{out}_n = V_n`. -/
 theorem stepOuterWeight_eq_mul_centralFactorIn_mul_centralFactorOut (g : ℝ) :
-    H.stepOuterWeight S.ℓ S.hLR S.σ.region S.W.sites S.V g S.coarseField S.Vn =
-      H.regionTest (S.n + 1) S.hk ((C.r (S.n + 1) S.hk).unionSites S.σ.region)
-          (H.stepNewField S.ℓ S.hLR S.σ.region S.coarseField S.Vn) *
-        Real.exp (stepConstant H.cubeTest.hG C.toScales S.n S.hk g (H.ε S.n).toReal
-          ((C.r (S.n + 1) S.hk).unionSites S.σ.region)) *
+    H.stepOuterWeight ℓ S.hLR σ.region S.W.sites S.V g S.coarseField S.Vn =
+      H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
+          (H.stepNewField ℓ S.hLR σ.region S.coarseField S.Vn) *
+        Real.exp (stepConstant H.cubeTest.hG C.toScales n hk g (H.ε n).toReal
+          ((C.r (n + 1) hk).unionSites σ.region)) *
         (S.centralFactorIn Λ * S.centralFactorOut Λ) := by
   rw [stepOuterWeight, centralFactorIn_mul_centralFactorOut, stepReference]
 
@@ -360,9 +360,9 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : Histo
   {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ}
   (h : B.Holds O H eM₁ R₂) {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
   {S : H.BoundaryChangeStep eM₁ R₂ σ} (hS : S.Hyp B O)
-  {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R)
-  {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n) (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n))
-  {Aout : S.σ.outerBonds Λ → LieSpace S.P.hG} (hA : Aout ∈ S.outerPreDomain Λ)
+  {Λ : Finset (C.r (n + 1) hk).Idx} (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
+  {t : ℝ≥0∞} (ht : t ≤ H.ϑ n) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
+  {Aout : σ.outerBonds Λ → LieSpace S.P.hG} (hA : Aout ∈ S.outerPreDomain Λ)
 include h hS hΛ ht hϑ hA
 
 /-- **`χ^{(n)}(Λ)` at `A = A^in + A^out` is `χ^{(n)}(Λ)` at `A' = A^in + A'^out`** (Core,
@@ -375,26 +375,26 @@ a threshold `t ≤ ϑ_n` and `ϑ_n ≤ (π/2) C₁₂ ε_n`.  Both vanish unless
 (`change_innerOuterFluct`), and `χ^{(n)}` is the same at `A` and at `A'`
 (`prop:boundary-change`(iii), `fluctPassProduct_stepChange`, the cubes of `Λ` lying in
 `Ω^{∼-1}_{n+1}`). -/
-theorem fluctPassProduct_innerOuterFluct_outerField (Ain : S.σ.innerBonds Λ → LieSpace S.P.hG) :
-    fluctPassProduct S.hk t
-        (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))))
-        (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) =
-      fluctPassProduct S.hk t
-        (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-        (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) := by
+theorem fluctPassProduct_innerOuterFluct_outerField (Ain : σ.innerBonds Λ → LieSpace S.P.hG) :
+    fluctPassProduct hk t
+        (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))))
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) =
+      fluctPassProduct hk t
+        (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) := by
   by_cases hin : Ain ∈ boundaryDomain S.g
-  · have hA' : S.σ.innerOuterFluct S.P.hG Λ Ain Aout ∈ S.preDomain := by
-      have hp : (Aout, Ain) ∈ S.σ.innerOuterEquiv S.P.hG Λ ⁻¹' S.preDomain := by
+  · have hA' : σ.innerOuterFluct S.P.hG Λ Ain Aout ∈ S.preDomain := by
+      have hp : (Aout, Ain) ∈ σ.innerOuterEquiv S.P.hG Λ ⁻¹' S.preDomain := by
         rw [S.innerOuterEquiv_preimage_preDomain hΛ]
         exact ⟨hA, hin⟩
       rwa [Set.mem_preimage, Label.StepChoice.innerOuterEquiv_apply] at hp
     rw [← S.change_innerOuterFluct hΛ]
     exact h.fluctPassProduct_stepChange hS hA' ht
       ((CubeSystem.refine_subset_innerCubes_sdiff hΛ).trans sdiff_subset)
-  · have h0 : ∀ A : S.σ.outerBonds Λ → LieSpace S.P.hG,
-        fluctPassProduct S.hk t
-          (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain A)))
-          (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) = 0 := fun A ↦ by
+  · have h0 : ∀ A : σ.outerBonds Λ → LieSpace S.P.hG,
+        fluctPassProduct hk t
+          (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain A)))
+          (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) = 0 := fun A ↦ by
       by_contra hχ
       rw [S.fluct_innerOuterFluct] at hχ
       exact hin (hS.fluctDomain_subset_boundaryDomain
@@ -412,11 +412,11 @@ Core passes from one reading to the other tacitly; the passage holds at every ou
 theorem regionInnerIntegral_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : (S.unitBonds → LieSpace S.P.hG) → E) :
     S.regionInnerIntegral Λ t f Aout =
-      ∫ Ain, fluctPassProduct S.hk t
+      ∫ Ain, fluctPassProduct hk t
           (fluctMagnitude S.g
-            (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))))
-          (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) •
-        f (S.σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout)) := by
+            (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))))
+          (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) •
+        f (σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout)) := by
   simp only [HistoryTests.BoundaryChangeStep.regionInnerIntegral,
     h.fluctPassProduct_innerOuterFluct_outerField hS hΛ ht hϑ hA]
 

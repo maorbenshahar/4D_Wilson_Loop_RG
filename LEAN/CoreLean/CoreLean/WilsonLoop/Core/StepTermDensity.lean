@@ -495,9 +495,11 @@ theorem measurable_domRestrict_stepTermIntegrand (ht : t.IsDensityTerm c D S)
     c.historyTests.measurable_stepOuterWeight_comp T.minimiserSetting (T.W Ω) hfam hwt hV hw hVo
       T.g
   set S₀ := T.toBoundaryChangeStep (.ofCascade Ω R Λ) 1
-  have hd : ∀ y : P, DifferentiableAt ℝ (c.historyTests.stepChange S₀.P S₀.ℓ S₀.σ S₀.hLR
-      S₀.W.sites (f.fibreData (stepTermFibre y.1)) (t.stepTermFibreField c f T Ω R Λ y.1) S₀.g)
-      (extendFluct S₀.P.hG (S₀.σ.outerBonds_subset_stepUnitBonds Λ) (stepTermAout y.1)) :=
+  have hd : ∀ y : P, DifferentiableAt ℝ (c.historyTests.stepChange S₀.P t.label (.ofCascade Ω R Λ)
+      S₀.hLR S₀.W.sites (f.fibreData (stepTermFibre y.1)) (t.stepTermFibreField c f T Ω R Λ y.1)
+      S₀.g)
+      (extendFluct S₀.P.hG ((Label.StepChoice.ofCascade Ω R Λ).outerBonds_subset_stepUnitBonds Λ)
+        (stepTermAout y.1)) :=
     fun y ↦ by
       have hS := (T.componentFibre hT f (stepTermFibre y.1)).hyp_toBoundaryChangeStep
         (.ofCascade Ω R Λ) ((T.componentFibre hT f (stepTermFibre y.1)).boundaryChangeParams hN _

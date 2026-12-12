@@ -290,24 +290,6 @@ structure BoundaryChangeStep (eM₁ R₂ : ℕ) {n : ℕ} {ℓ : Label C n} {hk 
 
 namespace BoundaryChangeStep
 
-section Accessors
-
-variable {H} {eM₁ R₂ m : ℕ} {l : Label C m} {hm : m < C.k} {c : l.StepChoice hm}
-
-/-- The order `n` of the label of a step. -/
-abbrev n (_ : H.BoundaryChangeStep eM₁ R₂ c) : ℕ := m
-
-/-- The step goes to the order `n + 1 ≤ k`. -/
-abbrev hk (_ : H.BoundaryChangeStep eM₁ R₂ c) : m < C.k := hm
-
-/-- The label of a step. -/
-abbrev ℓ (_ : H.BoundaryChangeStep eM₁ R₂ c) : Label C m := l
-
-/-- The choice of a step. -/
-abbrev σ (_ : H.BoundaryChangeStep eM₁ R₂ c) : l.StepChoice hm := c
-
-end Accessors
-
 variable {H} {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
   (S : H.BoundaryChangeStep eM₁ R₂ σ)
 

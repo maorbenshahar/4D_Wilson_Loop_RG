@@ -137,7 +137,7 @@ namespace HistoryTests.BoundaryChangeStep
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
-  (S : H.BoundaryChangeStep eM₁ R₂ σ) (Λ : Finset (C.r (S.n + 1) S.hk).Idx)
+  (S : H.BoundaryChangeStep eM₁ R₂ σ) (Λ : Finset (C.r (n + 1) hk).Idx)
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### The outer field -/
@@ -145,37 +145,37 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- **The outer field `A^out = Ψ_{n+1}(A'^out)`** of a step (Core, `def:step-operation`), on the
 outer bonds `𝖡^out`: `Ψ_{n+1}` at the outer variable extended by zero, read at the outer bonds.
 It vanishes nowhere else (`change_extendFluct_outer`). -/
-def outerField (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) : S.σ.outerBonds Λ → LieSpace S.P.hG :=
-  fun u ↦ S.change (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) Aout)
-    (bondInclusion (S.σ.outerBonds_subset_stepUnitBonds Λ) u)
+def outerField (Aout : σ.outerBonds Λ → LieSpace S.P.hG) : σ.outerBonds Λ → LieSpace S.P.hG :=
+  fun u ↦ S.change (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) Aout)
+    (bondInclusion (σ.outerBonds_subset_stepUnitBonds Λ) u)
 
-variable {Λ} (hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R)
+variable {Λ} (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
 include hΛ
 
 /-- **`Ψ_{n+1}` maps the outer variables to the outer fields**: `Ψ_{n+1}(A'^out) = A^out`, both
 extended by zero, for a union `Λ` in the start of the cascade (`Ψ_{n+1}` is the identity at the
 inner bonds). -/
-theorem change_extendFluct_outer (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
-    S.change (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) Aout) =
-      extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) (S.outerField Λ Aout) := by
+theorem change_extendFluct_outer (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
+    S.change (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) Aout) =
+      extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) (S.outerField Λ Aout) := by
   funext u
-  by_cases hu : u.1 ∈ S.σ.innerBonds Λ
-  · have hout : u.1 ∉ S.σ.outerBonds Λ :=
-      disjoint_left.1 (C.disjoint_unitStarBondsIn_unitStarBondsOut S.n S.hk _ _) hu
-    rw [change, stepChange_apply_of_mem_innerBonds H S.P S.σ S.hLR _ _ _ _ hΛ _ hu,
+  by_cases hu : u.1 ∈ σ.innerBonds Λ
+  · have hout : u.1 ∉ σ.outerBonds Λ :=
+      disjoint_left.1 (C.disjoint_unitStarBondsIn_unitStarBondsOut n hk _ _) hu
+    rw [change, stepChange_apply_of_mem_innerBonds H S.P σ S.hLR _ _ _ _ hΛ _ hu,
       extendFluct_apply_of_notMem _ _ hout, extendFluct_apply_of_notMem _ _ hout]
-  · rw [extendFluct_apply_of_mem _ _ (show u.1 ∈ S.σ.outerBonds Λ from mem_sdiff.2 ⟨u.2, hu⟩)]
+  · rw [extendFluct_apply_of_mem _ _ (show u.1 ∈ σ.outerBonds Λ from mem_sdiff.2 ⟨u.2, hu⟩)]
     rfl
 
-variable (Ain : S.σ.innerBonds Λ → LieSpace S.P.hG) (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG)
+variable (Ain : σ.innerBonds Λ → LieSpace S.P.hG) (Aout : σ.outerBonds Λ → LieSpace S.P.hG)
 
 /-- **`Ψ_{n+1}(A^in + A'^out) = A^in + A^out`** (Core, the proof of `lem:step-term`, "The change of
 variables": "`A = A^in + A^out` with `A^out = Ψ_{n+1}(A')` on the other bonds"), for a union `Λ`
 in the start of the cascade. -/
 theorem change_innerOuterFluct :
-    S.change (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) =
-      S.σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout) := by
-  rw [change, stepChange_innerOuterFluct H S.P S.σ S.hLR _ _ _ _ _ _ hΛ, ← change,
+    S.change (σ.innerOuterFluct S.P.hG Λ Ain Aout) =
+      σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout) := by
+  rw [change, stepChange_innerOuterFluct H S.P σ S.hLR _ _ _ _ _ _ hΛ, ← change,
     S.change_extendFluct_outer hΛ,
     Label.StepChoice.innerOuterFluct, add_comm (extendFluct S.P.hG _ Ain)]
 
@@ -186,8 +186,8 @@ omit [CompactSpace G.carrier] in
 the bonds of the region, the form in which the factors of a step are split
 (`Core/StepOuterFactors.lean`). -/
 theorem fluct_innerOuterFluct :
-    S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) =
-      C.fluctOnBonds S.n S.hk _ (C.innerOuterFluct S.n S.hk S.P.hG _ _ Ain Aout) :=
+    S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout) =
+      C.fluctOnBonds n hk _ (C.innerOuterFluct n hk S.P.hG _ _ Ain Aout) :=
   rfl
 
 /-! ### The set `𝒜'` as a rectangle -/
@@ -196,8 +196,8 @@ variable (Λ) in
 /-- **The set `𝒜'_out` of the outer variables of `𝒜'`**: the `A'^out` on `𝖡^out` whose extension
 by zero lies in `𝒜'`.  With `A^in` in `𝒜`, these are the points of `𝒜'`
 (`innerOuterEquiv_preimage_preDomain`). -/
-def outerPreDomain : Set (S.σ.outerBonds Λ → LieSpace S.P.hG) :=
-  extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) ⁻¹' S.preDomain
+def outerPreDomain : Set (σ.outerBonds Λ → LieSpace S.P.hG) :=
+  extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) ⁻¹' S.preDomain
 
 include hΛ in
 /-- **`𝒜'` is the rectangle `𝒜'_out × 𝒜`** in the variables `(A'^out, A^in)` (Core,
@@ -205,11 +205,11 @@ include hΛ in
 cascade: at an inner bond `Ψ_{n+1}(A')` is `A^in`, and the condition `g_n ‖A^in(b)‖ < 1/160` of
 `𝒜` implies the condition `g_n ‖A'(b)‖ < 1/64`. -/
 theorem innerOuterEquiv_preimage_preDomain :
-    S.σ.innerOuterEquiv S.P.hG Λ ⁻¹' S.preDomain = S.outerPreDomain Λ ×ˢ boundaryDomain S.g := by
-  have h64 : ∀ {Ain : S.σ.innerBonds Λ → LieSpace S.P.hG} {Aout : S.σ.outerBonds Λ → _},
-      (∀ u, S.g * ‖val (S.σ.innerOuterFluct S.P.hG Λ Ain Aout u)‖ < 1 / 64) ↔
+    σ.innerOuterEquiv S.P.hG Λ ⁻¹' S.preDomain = S.outerPreDomain Λ ×ˢ boundaryDomain S.g := by
+  have h64 : ∀ {Ain : σ.innerBonds Λ → LieSpace S.P.hG} {Aout : σ.outerBonds Λ → _},
+      (∀ u, S.g * ‖val (σ.innerOuterFluct S.P.hG Λ Ain Aout u)‖ < 1 / 64) ↔
         (∀ u, S.g * ‖val (Ain u)‖ < 1 / 64) ∧ ∀ u, S.g * ‖val (Aout u)‖ < 1 / 64 :=
-    S.σ.forall_innerOuterFluct_mem_iff (s := {x | S.g * ‖val x‖ < 1 / 64})
+    σ.forall_innerOuterFluct_mem_iff (s := {x | S.g * ‖val x‖ < 1 / 64})
   ext ⟨Aout, Ain⟩
   rw [Set.mem_preimage, Label.StepChoice.innerOuterEquiv_apply, Set.mem_prod, outerPreDomain,
     Set.mem_preimage, ← Label.StepChoice.innerOuterFluct_zero_left]
@@ -219,7 +219,7 @@ theorem innerOuterEquiv_preimage_preDomain :
     Label.StepChoice.innerOuterFluct_mem_boundaryDomain_iff,
     Label.StepChoice.innerOuterFluct_mem_boundaryDomain_iff]
   simp only [Set.mem_ofPred_eq, h64]
-  have h0' : ∀ u, S.g * ‖val ((0 : S.σ.innerBonds Λ → LieSpace S.P.hG) u)‖ < 1 / 64 := by simp
+  have h0' : ∀ u, S.g * ‖val ((0 : σ.innerBonds Λ → LieSpace S.P.hG) u)‖ < 1 / 64 := by simp
   exact ⟨fun ⟨⟨_, ho⟩, hi, hf⟩ ↦ ⟨⟨⟨h0', ho⟩, zero_mem_boundaryDomain S.g, hf⟩, hi⟩,
     fun ⟨⟨⟨_, ho⟩, _, hf⟩, hi⟩ ↦ ⟨⟨fun u ↦ (hi u).trans (by norm_num), ho⟩, hi, hf⟩⟩
 
@@ -236,11 +236,11 @@ Core carries it tacitly, in the restriction of the domain in "The change of vari
 bound `g_n ‖A^out‖_∞ ≤ (π/2) C₁₂ ε_n` used in "The inner integral".  The Core's set is
 `X = Ω^{∼-1}_{n+1} \ 𝖱`, its thresholds `t = ϑ_n`, `t' = ϑ_n/K_m`, and its radius
 `r = (π/2) C₁₂ ε_n`. -/
-def regionOuterFactor (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx) (r : ℝ)
-    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) : ℝ :=
-  |(fderiv ℝ S.change (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) Aout)).det| *
-    S.regionChangeWeight t t' (X \ refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) R Λ
-      (C.fluctOnBonds S.n S.hk _ Aout) *
+def regionOuterFactor (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx) (r : ℝ)
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) : ℝ :=
+  |(fderiv ℝ S.change (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) Aout)).det| *
+    S.regionChangeWeight t t' (X \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) R Λ
+      (C.fluctOnBonds n hk _ Aout) *
     (fluctDomain S.P.hG S.g r).indicator 1 (S.outerField Λ Aout)
 
 variable (Λ) in
@@ -255,23 +255,23 @@ the cascade and `t ≤ ϑ_n ≤ (π/2) C₁₂ ε_n` (under `BoundaryChangeConst
 `𝒜'_out` (`BoundaryChangeConstants.Holds.regionInnerIntegral_eq`,
 `Core/StepGaussianWeight.lean`). -/
 def regionInnerIntegral (t : ℝ≥0∞) (f : (S.unitBonds → LieSpace S.P.hG) → E)
-    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) : E :=
-  ∫ Ain, fluctPassProduct S.hk t
-      (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-      (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) •
-    f (S.σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) : E :=
+  ∫ Ain, fluctPassProduct hk t
+      (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+      (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) •
+    f (σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))
 
 /-- The factor of the term of a region which reads only the outer variable is nonnegative: a
 Jacobian in absolute value, a weight in `[0, 1]` and an indicator. -/
-theorem regionOuterFactor_nonneg (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx) (r : ℝ)
-    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) : 0 ≤ S.regionOuterFactor Λ t t' X R r Aout :=
+theorem regionOuterFactor_nonneg (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx) (r : ℝ)
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) : 0 ≤ S.regionOuterFactor Λ t t' X R r Aout :=
   mul_nonneg (mul_nonneg (abs_nonneg _) (S.regionChangeWeight_mem_Icc ..).1)
     (Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _)
 
 /-- The term of a region at a nonnegative real function is nonnegative: the Jacobian is taken in
 absolute value and the weight `regionChangeWeight` lies in `[0, 1]`. -/
-theorem regionChangeIntegral_nonneg (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) {F : (S.unitBonds → LieSpace S.P.hG) → ℝ}
+theorem regionChangeIntegral_nonneg (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) {F : (S.unitBonds → LieSpace S.P.hG) → ℝ}
     (hF : ∀ A, 0 ≤ F A) : 0 ≤ S.regionChangeIntegral t t' X R Λ F :=
   integral_nonneg fun _ ↦ smul_nonneg (abs_nonneg _)
     (smul_nonneg (S.regionChangeWeight_mem_Icc ..).1 (hF _))
@@ -279,7 +279,7 @@ theorem regionChangeIntegral_nonneg (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n 
 /-- **The norm of the integral over the inner variable is at most the integral of the norm of the
 function**, `χ^{(n)}(Λ)` taking its values in `[0, 1]`. -/
 theorem norm_regionInnerIntegral_le (t : ℝ≥0∞) (f : (S.unitBonds → LieSpace S.P.hG) → E)
-    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
     ‖S.regionInnerIntegral Λ t f Aout‖ ≤ S.regionInnerIntegral Λ t (fun A ↦ ‖f A‖) Aout := by
   refine (norm_integral_le_integral_norm _).trans_eq (integral_congr_ae (ae_of_all _ fun Ain ↦ ?_))
   dsimp only
@@ -287,7 +287,7 @@ theorem norm_regionInnerIntegral_le (t : ℝ≥0∞) (f : (S.unitBonds → LieSp
 
 /-- The integral over the inner variable of a nonnegative function is nonnegative. -/
 theorem regionInnerIntegral_nonneg (t : ℝ≥0∞) {f : (S.unitBonds → LieSpace S.P.hG) → ℝ}
-    (hf : ∀ A, 0 ≤ f A) (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+    (hf : ∀ A, 0 ≤ f A) (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
     0 ≤ S.regionInnerIntegral Λ t f Aout :=
   integral_nonneg fun _ ↦ smul_nonneg (fluctPassProduct_mem_Icc ..).1 (hf _)
 
@@ -299,33 +299,33 @@ threshold `t ≤ r`: the factors but `χ^{(n)}(Λ)` read the outer variable
 (`Core/StepOuterFactors.lean`), and where `χ^{(n)}(Λ) ≠ 0` the inner half of the indicator is one
 (`CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero`). -/
 theorem regionChangeIntegrand_innerOuterFluct {t : ℝ≥0∞} {r : ℝ} (htr : t ≤ ENNReal.ofReal r)
-    (t' : ℝ≥0∞) {X : Finset (C.s (S.n + 1) S.hk).Idx}
-    (hX : refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ ⊆ X)
-    (R : Finset (C.s (S.n + 1) S.hk).Idx) (f : (S.unitBonds → LieSpace S.P.hG) → E) :
+    (t' : ℝ≥0∞) {X : Finset (C.s (n + 1) hk).Idx}
+    (hX : refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ ⊆ X)
+    (R : Finset (C.s (n + 1) hk).Idx) (f : (S.unitBonds → LieSpace S.P.hG) → E) :
     S.regionChangeIntegrand t t' X R Λ ((fluctDomain S.P.hG S.g r).indicator f)
-        (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) =
+        (σ.innerOuterFluct S.P.hG Λ Ain Aout) =
       S.regionOuterFactor Λ t t' X R r Aout •
-        (fluctPassProduct S.hk t
-            (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-            (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) •
-          f (S.σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))) := by
+        (fluctPassProduct hk t
+            (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+            (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) •
+          f (σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))) := by
   classical
   rw [regionChangeIntegrand, regionChangeWeight, S.change_innerOuterFluct hΛ, change,
-    fderiv_stepChange_innerOuterFluct H S.P S.σ S.hLR _ _ _ _ _ _ hΛ, S.fluct_innerOuterFluct,
+    fderiv_stepChange_innerOuterFluct H S.P σ S.hLR _ _ _ _ _ _ hΛ, S.fluct_innerOuterFluct,
     CubeSystem.regionIndicator_innerOuterFluct,
     CubeSystem.fluctPassProduct_innerOuterFluct_eq_mul _ _ _ _ hX,
-    show localDeviationProduct S.hk H.κs (H.ϑ S.n) S.g
-        (C.fluctOnBonds S.n S.hk _ (C.innerOuterFluct S.n S.hk S.P.hG _ _ Ain Aout))
+    show localDeviationProduct hk H.κs (H.ϑ n) S.g
+        (C.fluctOnBonds n hk _ (C.innerOuterFluct n hk S.P.hG _ _ Ain Aout))
         S.localisedField S.referenceField S.testCubes = _ from
-      S.σ.localDeviationProduct_innerOuterFluct hΛ Ain Aout ..]
-  rcases eq_or_ne (C.regionIndicator S.hk S.σ.region R t' Λ
-    (fluctMagnitude S.g (C.fluctOnBonds S.n S.hk _ Aout))) 0 with hi | hi
+      σ.localDeviationProduct_innerOuterFluct hΛ Ain Aout ..]
+  rcases eq_or_ne (C.regionIndicator hk σ.region R t' Λ
+    (fluctMagnitude S.g (C.fluctOnBonds n hk _ Aout))) 0 with hi | hi
   · simp [regionOuterFactor, regionChangeWeight, hi]
   rw [CubeSystem.fluctFailProduct_innerOuterFluct _ _ _ _
     (CubeSystem.subset_cascadeStart_of_regionIndicator_ne_zero hi)]
-  rcases eq_or_ne (fluctPassProduct S.hk t
-    (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-    (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ)) 0 with hχ | hχ <;>
+  rcases eq_or_ne (fluctPassProduct hk t
+    (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+    (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ)) 0 with hχ | hχ <;>
     rw [S.fluct_innerOuterFluct] at hχ
   · simp [hχ]
   have hin := CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero htr hχ
@@ -351,9 +351,9 @@ theorem setIntegral_preDomain_eq_setIntegral_outerPreDomain
     {φ : (S.unitBonds → LieSpace S.P.hG) → E} (hφ : IntegrableOn φ S.preDomain) :
     ∫ A' in S.preDomain, φ A' =
       ∫ Aout in S.outerPreDomain Λ, ∫ Ain in boundaryDomain S.g,
-        φ (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) := by
-  have he := S.σ.measurePreserving_innerOuterEquiv (hG := S.P.hG) (Λ := Λ)
-  have hemb := (S.σ.innerOuterEquiv S.P.hG Λ).toHomeomorph.measurableEmbedding
+        φ (σ.innerOuterFluct S.P.hG Λ Ain Aout) := by
+  have he := σ.measurePreserving_innerOuterEquiv (hG := S.P.hG) (Λ := Λ)
+  have hemb := (σ.innerOuterEquiv S.P.hG Λ).toHomeomorph.measurableEmbedding
   rw [← he.setIntegral_preimage_emb hemb, S.innerOuterEquiv_preimage_preDomain hΛ,
     Measure.volume_eq_prod, setIntegral_prod]
   · simp only [Label.StepChoice.innerOuterEquiv_apply]
@@ -367,10 +367,10 @@ the cascade: the integrability half of `setIntegral_preDomain_eq_setIntegral_out
 theorem integrableOn_setIntegral_boundaryDomain {φ : (S.unitBonds → LieSpace S.P.hG) → E}
     (hφ : IntegrableOn φ S.preDomain) :
     IntegrableOn (fun Aout ↦ ∫ Ain in boundaryDomain S.g,
-      φ (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)) (S.outerPreDomain Λ) := by
-  have he := S.σ.measurePreserving_innerOuterEquiv (hG := S.P.hG) (Λ := Λ)
+      φ (σ.innerOuterFluct S.P.hG Λ Ain Aout)) (S.outerPreDomain Λ) := by
+  have he := σ.measurePreserving_innerOuterEquiv (hG := S.P.hG) (Λ := Λ)
   have h := (he.integrableOn_comp_preimage
-    (S.σ.innerOuterEquiv S.P.hG Λ).toHomeomorph.measurableEmbedding).2 hφ
+    (σ.innerOuterEquiv S.P.hG Λ).toHomeomorph.measurableEmbedding).2 hφ
   rw [S.innerOuterEquiv_preimage_preDomain hΛ, IntegrableOn, Measure.volume_eq_prod,
     ← Measure.prod_restrict] at h
   change Integrable _ _
@@ -393,25 +393,25 @@ threshold `t ≤ ϑ_n ≤ (π/2) C₁₂ ε_n` of the tests, a set `X ⊇ Λ` an
 (`regionChangeIntegrand_innerOuterFluct`), and where `χ^{(n)}(Λ) ≠ 0` the inner variable lies in
 `𝒜` (`CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero`). -/
 theorem setIntegral_regionChangeIntegrand_innerOuterFluct (hS : S.Hyp B O)
-    {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R)
-    {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n)
-    (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n)) (t' : ℝ≥0∞)
-    {X : Finset (C.s (S.n + 1) S.hk).Idx}
-    (hX : refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ ⊆ X)
-    (R : Finset (C.s (S.n + 1) S.hk).Idx) (f : (S.unitBonds → LieSpace S.P.hG) → E)
-    (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+    {Λ : Finset (C.r (n + 1) hk).Idx} (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
+    {t : ℝ≥0∞} (ht : t ≤ H.ϑ n)
+    (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) (t' : ℝ≥0∞)
+    {X : Finset (C.s (n + 1) hk).Idx}
+    (hX : refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ ⊆ X)
+    (R : Finset (C.s (n + 1) hk).Idx) (f : (S.unitBonds → LieSpace S.P.hG) → E)
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
     ∫ Ain in boundaryDomain S.g, S.regionChangeIntegrand t t' X R Λ
-        ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator f)
-        (S.σ.innerOuterFluct S.P.hG Λ Ain Aout) =
-      S.regionOuterFactor Λ t t' X R (H.stepRadius O S.n) Aout •
+        ((fluctDomain S.P.hG S.g (H.stepRadius O n)).indicator f)
+        (σ.innerOuterFluct S.P.hG Λ Ain Aout) =
+      S.regionOuterFactor Λ t t' X R (H.stepRadius O n) Aout •
         S.regionInnerIntegral Λ t f Aout := by
   have htr := ht.trans hϑ
   simp only [S.regionChangeIntegrand_innerOuterFluct hΛ _ Aout htr t' hX R f]
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun Ain hAin ↦ ?_, integral_smul,
     HistoryTests.BoundaryChangeStep.regionInnerIntegral]
-  have hχ : fluctPassProduct S.hk t
-      (fluctMagnitude S.g (S.fluct (S.σ.innerOuterFluct S.P.hG Λ Ain Aout)))
-      (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) = 0 := by
+  have hχ : fluctPassProduct hk t
+      (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+      (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) = 0 := by
     by_contra hχ
     rw [S.fluct_innerOuterFluct] at hχ
     exact hAin (hS.fluctDomain_subset_boundaryDomain
@@ -434,8 +434,8 @@ of `lem:step-term`, which integrates over the inner variable first), for a funct
 integrable on `𝒜`: `|det DΨ_{n+1}| F ∘ Ψ_{n+1}` is integrable on `𝒜'` by the change of variables
 under the diffeomorphism `Ψ_{n+1}` of `𝒜'` onto `𝒜` (`prop:boundary-change`(ii)), and the other
 weight `regionChangeWeight` is a Borel function with values in `[0, 1]`. -/
-theorem integrableOn_regionChangeIntegrand (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) {F : (S.unitBonds → LieSpace S.P.hG) → E}
+theorem integrableOn_regionChangeIntegrand (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) {F : (S.unitBonds → LieSpace S.P.hG) → E}
     (hF : IntegrableOn F (boundaryDomain S.g)) :
     IntegrableOn (S.regionChangeIntegrand t t' X R Λ F) S.preDomain := by
   have hd := ((h.isDiffeomorphOn S hS).integrableOn_iff_abs_det_fderiv_smul (by simp) volume F).1
@@ -467,17 +467,17 @@ hypotheses here the two readings give the same inner integral (`regionInnerInteg
 
 The unions outside the start of the cascade are covered at the Core's `R = 𝖱` by
 `regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain`. -/
-theorem regionChangeIntegral_eq_setIntegral_outerPreDomain {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
-    (hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R) {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n)
-    (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n)) (t' : ℝ≥0∞)
-    {X : Finset (C.s (S.n + 1) S.hk).Idx}
-    (hX : refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ ⊆ X)
-    (R : Finset (C.s (S.n + 1) S.hk).Idx) {f : (S.unitBonds → LieSpace S.P.hG) → E}
-    (hf : IntegrableOn f (fluctDomain S.P.hG S.g (H.stepRadius O S.n))) :
-    S.regionChangeIntegral t t' X R Λ ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator f) =
-      ∫ Aout in S.outerPreDomain Λ, S.regionOuterFactor Λ t t' X R (H.stepRadius O S.n) Aout •
+theorem regionChangeIntegral_eq_setIntegral_outerPreDomain {Λ : Finset (C.r (n + 1) hk).Idx}
+    (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R) {t : ℝ≥0∞} (ht : t ≤ H.ϑ n)
+    (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) (t' : ℝ≥0∞)
+    {X : Finset (C.s (n + 1) hk).Idx}
+    (hX : refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ ⊆ X)
+    (R : Finset (C.s (n + 1) hk).Idx) {f : (S.unitBonds → LieSpace S.P.hG) → E}
+    (hf : IntegrableOn f (fluctDomain S.P.hG S.g (H.stepRadius O n))) :
+    S.regionChangeIntegral t t' X R Λ ((fluctDomain S.P.hG S.g (H.stepRadius O n)).indicator f) =
+      ∫ Aout in S.outerPreDomain Λ, S.regionOuterFactor Λ t t' X R (H.stepRadius O n) Aout •
         S.regionInnerIntegral Λ t f Aout := by
-  have hF : IntegrableOn ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator f)
+  have hF : IntegrableOn ((fluctDomain S.P.hG S.g (H.stepRadius O n)).indicator f)
       (boundaryDomain S.g) :=
     ((integrable_indicator_iff (measurableSet_fluctDomain _ _)).2 hf).integrableOn
   rw [HistoryTests.BoundaryChangeStep.regionChangeIntegral,
@@ -493,15 +493,15 @@ variable is integrable on `𝒜'_out` (`integrableOn_setIntegral_boundaryDomain`
 outer factor times the integral over the inner variable
 (`Hyp.setIntegral_regionChangeIntegrand_innerOuterFluct`). -/
 theorem integrableOn_regionOuterFactor_smul_regionInnerIntegral
-    {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R)
-    {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n) (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n))
-    (t' : ℝ≥0∞) {X : Finset (C.s (S.n + 1) S.hk).Idx}
-    (hX : refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ ⊆ X)
-    (R : Finset (C.s (S.n + 1) S.hk).Idx) {f : (S.unitBonds → LieSpace S.P.hG) → E}
-    (hf : IntegrableOn f (fluctDomain S.P.hG S.g (H.stepRadius O S.n))) :
-    IntegrableOn (fun Aout ↦ S.regionOuterFactor Λ t t' X R (H.stepRadius O S.n) Aout •
+    {Λ : Finset (C.r (n + 1) hk).Idx} (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
+    {t : ℝ≥0∞} (ht : t ≤ H.ϑ n) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
+    (t' : ℝ≥0∞) {X : Finset (C.s (n + 1) hk).Idx}
+    (hX : refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ ⊆ X)
+    (R : Finset (C.s (n + 1) hk).Idx) {f : (S.unitBonds → LieSpace S.P.hG) → E}
+    (hf : IntegrableOn f (fluctDomain S.P.hG S.g (H.stepRadius O n))) :
+    IntegrableOn (fun Aout ↦ S.regionOuterFactor Λ t t' X R (H.stepRadius O n) Aout •
       S.regionInnerIntegral Λ t f Aout) (S.outerPreDomain Λ) := by
-  have hF : IntegrableOn ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator f)
+  have hF : IntegrableOn ((fluctDomain S.P.hG S.g (H.stepRadius O n)).indicator f)
       (boundaryDomain S.g) :=
     ((integrable_indicator_iff (measurableSet_fluctDomain _ _)).2 hf).integrableOn
   simpa only [hS.setIntegral_regionChangeIntegrand_innerOuterFluct hΛ ht hϑ t' hX R f] using
@@ -516,18 +516,18 @@ outside the start of the cascade both sides vanish, by `𝟏_Λ ≡ 0` (#803):
 `regionChangeIntegral_eq_zero_of_not_subset`, and `CubeSystem.regionIndicator_eq_zero_of_not_subset`
 in the outer factor. -/
 theorem regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) {t : ℝ≥0∞} (ht : t ≤ H.ϑ S.n)
-    (hϑ : H.ϑ S.n ≤ ENNReal.ofReal (H.stepRadius O S.n)) (t' : ℝ≥0∞)
-    {X : Finset (C.s (S.n + 1) S.hk).Idx}
-    (hX : refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ ⊆ X)
+    (Λ : Finset (C.r (n + 1) hk).Idx) {t : ℝ≥0∞} (ht : t ≤ H.ϑ n)
+    (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) (t' : ℝ≥0∞)
+    {X : Finset (C.s (n + 1) hk).Idx}
+    (hX : refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ ⊆ X)
     {f : (S.unitBonds → LieSpace S.P.hG) → E}
-    (hf : IntegrableOn f (fluctDomain S.P.hG S.g (H.stepRadius O S.n))) :
-    S.regionChangeIntegral t t' X S.σ.R Λ
-        ((fluctDomain S.P.hG S.g (H.stepRadius O S.n)).indicator f) =
+    (hf : IntegrableOn f (fluctDomain S.P.hG S.g (H.stepRadius O n))) :
+    S.regionChangeIntegral t t' X σ.R Λ
+        ((fluctDomain S.P.hG S.g (H.stepRadius O n)).indicator f) =
       ∫ Aout in S.outerPreDomain Λ,
-        S.regionOuterFactor Λ t t' X S.σ.R (H.stepRadius O S.n) Aout •
+        S.regionOuterFactor Λ t t' X σ.R (H.stepRadius O n) Aout •
           S.regionInnerIntegral Λ t f Aout := by
-  by_cases hΛ : Λ ⊆ C.cascadeStart S.hk S.σ.region S.σ.R
+  by_cases hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R
   · exact h.regionChangeIntegral_eq_setIntegral_outerPreDomain hS hΛ ht hϑ t' hX _ hf
   rw [S.regionChangeIntegral_eq_zero_of_not_subset hΛ, eq_comm]
   refine integral_eq_zero_of_ae (ae_of_all _ fun Aout ↦ ?_)

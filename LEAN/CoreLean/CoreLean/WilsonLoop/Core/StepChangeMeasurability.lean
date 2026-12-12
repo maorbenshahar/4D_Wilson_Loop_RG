@@ -72,16 +72,16 @@ variable {H : HistoryTests C G} {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {
 /-- **The step with the data `V` and the field `V_n`**, its numbers, label, choice, support and
 parameters kept. -/
 def withData (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
-    (Vn : GField G (C.cellNum S.n)) : H.BoundaryChangeStep eM₁ R₂ σ :=
+    (Vn : GField G (C.cellNum n)) : H.BoundaryChangeStep eM₁ R₂ σ :=
   { S with V := V, Vn := Vn }
 
 omit [CompactSpace G.carrier] in
 @[simp] theorem withData_V (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
-    (Vn : GField G (C.cellNum S.n)) : (S.withData V Vn).V = V := rfl
+    (Vn : GField G (C.cellNum n)) : (S.withData V Vn).V = V := rfl
 
 omit [CompactSpace G.carrier] in
 @[simp] theorem withData_Vn (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
-    (Vn : GField G (C.cellNum S.n)) : (S.withData V Vn).Vn = Vn := rfl
+    (Vn : GField G (C.cellNum n)) : (S.withData V Vn).Vn = Vn := rfl
 
 omit [CompactSpace G.carrier] in
 /-- The step with its own data and field is the step. -/
@@ -90,38 +90,38 @@ omit [CompactSpace G.carrier] in
 /-- **The weight of a region of the step with the data `V` and the field `V_n`**: it reads the
 localised field and the reference fields of `V` and `V_n` (`regionChangeWeight`). -/
 theorem regionChangeWeight_withData (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
-    (Vn : GField G (C.cellNum S.n)) (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx) (A : Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG) :
+    (Vn : GField G (C.cellNum n)) (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (A : Fin 4 × Site (C.cellNum n) → LieSpace S.P.hG) :
     (S.withData V Vn).regionChangeWeight t t' X R Λ A =
-      C.regionIndicator S.hk S.σ.region R t' Λ (fluctMagnitude S.g A) *
-        (fluctPassProduct S.hk t (fluctMagnitude S.g A) X *
-          fluctFailProduct S.hk t (fluctMagnitude S.g A) R *
-          localDeviationProduct S.hk H.κs (H.ϑ S.n) S.g A
-            (H.stepLocalisedField S.P S.ℓ S.σ S.hLR S.W.sites V Vn)
-            (fun c ↦ H.stepReferenceField S.n S.hk c Vn) S.testCubes) :=
+      C.regionIndicator hk σ.region R t' Λ (fluctMagnitude S.g A) *
+        (fluctPassProduct hk t (fluctMagnitude S.g A) X *
+          fluctFailProduct hk t (fluctMagnitude S.g A) R *
+          localDeviationProduct hk H.κs (H.ϑ n) S.g A
+            (H.stepLocalisedField S.P ℓ σ S.hLR S.W.sites V Vn)
+            (fun c ↦ H.stepReferenceField n hk c Vn) S.testCubes) :=
   rfl
 
 /-- **The outer factor of a region of the step with the data `V` and the field `V_n`**:
 `|det DΨ_{n+1}|` of the change of variables of `V` and `V_n`, the weight of the region, and the
 indicator of the domain at the outer field (`regionOuterFactor`). -/
 theorem regionOuterFactor_withData (S : H.BoundaryChangeStep eM₁ R₂ σ) (V : Data G C.toScales)
-    (Vn : GField G (C.cellNum S.n)) {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (t t' : ℝ≥0∞)
-    (X R : Finset (C.s (S.n + 1) S.hk).Idx) (ρ : ℝ) (Aout : S.σ.outerBonds Λ → LieSpace S.P.hG) :
+    (Vn : GField G (C.cellNum n)) {Λ : Finset (C.r (n + 1) hk).Idx} (t t' : ℝ≥0∞)
+    (X R : Finset (C.s (n + 1) hk).Idx) (ρ : ℝ) (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
     (S.withData V Vn).regionOuterFactor Λ t t' X R ρ Aout =
-      |(fderiv ℝ (H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites V Vn S.g)
-        (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) Aout)).det| *
+      |(fderiv ℝ (H.stepChange S.P ℓ σ S.hLR S.W.sites V Vn S.g)
+        (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) Aout)).det| *
       (S.withData V Vn).regionChangeWeight t t'
-        (X \ refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) R Λ
-        (C.fluctOnBonds S.n S.hk (S.σ.outerBonds Λ) Aout) *
-      (fluctDomain S.P.hG S.g ρ).indicator 1 fun u ↦ H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites
-        V Vn S.g (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) Aout)
-        (bondInclusion (S.σ.outerBonds_subset_stepUnitBonds Λ) u) :=
+        (X \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) R Λ
+        (C.fluctOnBonds n hk (σ.outerBonds Λ) Aout) *
+      (fluctDomain S.P.hG S.g ρ).indicator 1 fun u ↦ H.stepChange S.P ℓ σ S.hLR S.W.sites
+        V Vn S.g (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) Aout)
+        (bondInclusion (σ.outerBonds_subset_stepUnitBonds Λ) u) :=
   rfl
 
 variable [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {eMc : ℕ} (hS : H.MinimiserSetting K hr hG eMc)
   (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {α : Type*} [MeasurableSpace α]
-  {V : α → Data G C.toScales} {Vn : α → GField G (C.cellNum S.n)}
+  {V : α → Data G C.toScales} {Vn : α → GField G (C.cellNum n)}
   (hV : Measurable V) (hVn : Measurable Vn)
 include hS hV hVn
 
@@ -129,8 +129,8 @@ include hS hV hVn
 the data after the step are (`Measurable.data_withStep`), and the minimiser is a Borel function of
 them (`MinimiserSetting.measurable_axialMinimiser`). -/
 theorem measurable_stepMinimiser_comp :
-    Measurable fun a ↦ H.stepMinimiser S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a) := by
-  have hd : Measurable fun a ↦ Data.afterStep H.cubeTest.hr S.n S.hk (V a) (Vn a) :=
+    Measurable fun a ↦ H.stepMinimiser ℓ σ S.hLR S.W.sites (V a) (Vn a) := by
+  have hd : Measurable fun a ↦ Data.afterStep H.cubeTest.hr n hk (V a) (Vn a) :=
     Measurable.data_withStep hV hVn ((measurable_stepAverage _ _ _ _).comp hVn)
   exact ((Data.continuous_background.measurable.comp hd).supportFieldExtend
     ((hS.measurable_axialMinimiser _ S.W).comp hd) :)
@@ -138,13 +138,13 @@ theorem measurable_stepMinimiser_comp :
 /-- **The boundary field `𝐇^{(n)}` of the step is Borel in the data and the field `V_n`**
 (`Label.measurable_stepBoundaryFieldLie`). -/
 theorem measurable_boundaryField_comp :
-    Measurable fun a ↦ H.stepBoundaryChangeField S.P S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a) :=
+    Measurable fun a ↦ H.stepBoundaryChangeField S.P ℓ σ S.hLR S.W.sites (V a) (Vn a) :=
   (Label.measurable_stepBoundaryFieldLie _ _ _ _).comp (S.measurable_stepMinimiser_comp hS hV hVn)
 
 /-- **The change of variables `Ψ_{n+1}` is Borel in the data, the field `V_n` and the variable**
 (`Scales.measurable_stepBoundaryChange`). -/
 theorem measurable_stepChange_comp {A : α → S.unitBonds → LieSpace S.P.hG} (hA : Measurable A) :
-    Measurable fun a ↦ H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a) S.g (A a) := by
+    Measurable fun a ↦ H.stepChange S.P ℓ σ S.hLR S.W.sites (V a) (Vn a) S.g (A a) := by
   exact ((Scales.measurable_stepBoundaryChange _ _ _ _).comp
     ((S.measurable_boundaryField_comp hS hV hVn).prodMk hA) :)
 
@@ -162,50 +162,50 @@ theorem measurableSet_preDomain_comp {A : α → S.unitBonds → LieSpace S.P.hG
 
 /-- **The outer field `A^out = Ψ_{n+1}(A'^out)` is Borel in the data, the field `V_n` and the outer
 variable.** -/
-theorem measurable_outerField_comp {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
-    {Aout : α → S.σ.outerBonds Λ → LieSpace S.P.hG} (hAout : Measurable Aout) :
-    Measurable fun a (u : S.σ.outerBonds Λ) ↦ H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a)
-      S.g (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) (Aout a))
-      (bondInclusion (S.σ.outerBonds_subset_stepUnitBonds Λ) u) :=
+theorem measurable_outerField_comp {Λ : Finset (C.r (n + 1) hk).Idx}
+    {Aout : α → σ.outerBonds Λ → LieSpace S.P.hG} (hAout : Measurable Aout) :
+    Measurable fun a (u : σ.outerBonds Λ) ↦ H.stepChange S.P ℓ σ S.hLR S.W.sites (V a) (Vn a)
+      S.g (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) (Aout a))
+      (bondInclusion (σ.outerBonds_subset_stepUnitBonds Λ) u) :=
   measurable_pi_iff.2 fun _ ↦ (measurable_pi_apply _).comp (S.measurable_stepChange_comp hS hV hVn
     ((LinearMap.continuous_of_finiteDimensional
-      (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ))).measurable.comp hAout))
+      (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ))).measurable.comp hAout))
 
 /-- **The set of the parameters at which the outer variable lies in `𝒜'_out` is Borel.** -/
-theorem measurableSet_outerPreDomain_comp {Λ : Finset (C.r (S.n + 1) S.hk).Idx}
-    {Aout : α → S.σ.outerBonds Λ → LieSpace S.P.hG} (hAout : Measurable Aout) :
+theorem measurableSet_outerPreDomain_comp {Λ : Finset (C.r (n + 1) hk).Idx}
+    {Aout : α → σ.outerBonds Λ → LieSpace S.P.hG} (hAout : Measurable Aout) :
     MeasurableSet {a | Aout a ∈ (S.withData (V a) (Vn a)).outerPreDomain Λ} :=
   S.measurableSet_preDomain_comp hS hV hVn
     ((LinearMap.continuous_of_finiteDimensional
-      (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ))).measurable.comp hAout)
+      (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ))).measurable.comp hAout)
 
 /-- **The weight of a region is Borel in the data, the field `V_n` and the field it reads**:
 `χ'^{loc}_n(S_{n+1})` reads the field `V^{(n)}_𝖸` (`DomainSeq.measurable_localisedField`) and the
 reference fields of the cubes (`measurable_evaluationField`), Borel functions of `U_{n+1}` and of
 `V_n`. -/
-theorem measurable_regionChangeWeight_comp (t t' : ℝ≥0∞) (X R : Finset (C.s (S.n + 1) S.hk).Idx)
-    (Λ : Finset (C.r (S.n + 1) S.hk).Idx)
-    {B : α → Fin 4 × Site (C.cellNum S.n) → LieSpace S.P.hG} (hB : Measurable B) :
+theorem measurable_regionChangeWeight_comp (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx)
+    {B : α → Fin 4 × Site (C.cellNum n) → LieSpace S.P.hG} (hB : Measurable B) :
     Measurable fun a ↦ (S.withData (V a) (Vn a)).regionChangeWeight t t' X R Λ (B a) := by
-  have ha (b : Fin 4 × Site (C.cellNum S.n)) :
+  have ha (b : Fin 4 × Site (C.cellNum n)) :
       Measurable fun a ↦ fluctMagnitude S.g (B a) b :=
     (continuous_fluctMagnitude_apply S.g b).measurable.comp hB
   have hU := S.measurable_stepMinimiser_comp hS hV hVn
-  have hY : Measurable fun a ↦ H.stepLocalisedField S.P S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a) := by
-    exact ((DomainSeq.measurable_localisedField (S.ℓ.step S.σ S.hLR).toDomainSeq
-      S.P.toBoundaryNumbers ((S.ℓ.step S.σ S.hLR).boundaryRegion S.n) S.n S.hk).comp
-      (((measurable_fieldAverage C.toScales S.P.hr (S.n + 1) S.hk).comp hU).prodMk
-        ((measurable_fieldAverage C.toScales S.P.hr S.n S.hk.le).comp hU)) :)
-  have hR : Measurable fun a (c : (C.s (S.n + 1) S.hk).Idx) ↦
-      H.stepReferenceField S.n S.hk c (Vn a) :=
-    measurable_pi_iff.2 fun c ↦ (measurable_evaluationField S.n S.hk
-      (hS.measurable_cubeMinimiser S.hk c)).comp ((Measurable.of_eval
-        (measurable_cubeData C H.cubeTest.hr (S.n + 1) S.hk)).comp
+  have hY : Measurable fun a ↦ H.stepLocalisedField S.P ℓ σ S.hLR S.W.sites (V a) (Vn a) := by
+    exact ((DomainSeq.measurable_localisedField (ℓ.step σ S.hLR).toDomainSeq
+      S.P.toBoundaryNumbers ((ℓ.step σ S.hLR).boundaryRegion n) n hk).comp
+      (((measurable_fieldAverage C.toScales S.P.hr (n + 1) hk).comp hU).prodMk
+        ((measurable_fieldAverage C.toScales S.P.hr n hk.le).comp hU)) :)
+  have hR : Measurable fun a (c : (C.s (n + 1) hk).Idx) ↦
+      H.stepReferenceField n hk c (Vn a) :=
+    measurable_pi_iff.2 fun c ↦ (measurable_evaluationField n hk
+      (hS.measurable_cubeMinimiser hk c)).comp ((Measurable.of_eval
+        (measurable_cubeData C H.cubeTest.hr (n + 1) hk)).comp
           ((measurable_stepAverage _ _ _ _).comp hVn))
-  have hD : Measurable fun a ↦ localDeviationProduct S.hk H.κs (H.ϑ S.n) S.g (B a)
-      (H.stepLocalisedField S.P S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a))
-      (fun c ↦ H.stepReferenceField S.n S.hk c (Vn a)) S.testCubes :=
-    measurable_localDeviationProduct (H.ϑ S.n) S.g (fun b ↦ (measurable_pi_apply b).comp hB)
+  have hD : Measurable fun a ↦ localDeviationProduct hk H.κs (H.ϑ n) S.g (B a)
+      (H.stepLocalisedField S.P ℓ σ S.hLR S.W.sites (V a) (Vn a))
+      (fun c ↦ H.stepReferenceField n hk c (Vn a)) S.testCubes :=
+    measurable_localDeviationProduct (H.ϑ n) S.g (fun b ↦ (measurable_pi_apply b).comp hB)
       hY hR _
   rw [funext fun a ↦ S.regionChangeWeight_withData (V a) (Vn a) t t' X R Λ (B a)]
   exact (CubeSystem.measurable_regionIndicator _ R ha t' Λ).mul
@@ -216,12 +216,12 @@ differentiable** (`measurable_det_fderiv_comp`, the family `Ψ_{n+1}` being Bore
 `measurable_stepChange_comp`). -/
 theorem measurable_det_fderiv_stepChange_comp {A : α → S.unitBonds → LieSpace S.P.hG}
     (hA : Measurable A)
-    (hd : ∀ a, DifferentiableAt ℝ (H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a) S.g)
+    (hd : ∀ a, DifferentiableAt ℝ (H.stepChange S.P ℓ σ S.hLR S.W.sites (V a) (Vn a) S.g)
       (A a)) :
     Measurable fun a ↦
-      (fderiv ℝ (H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a) S.g) (A a)).det := by
+      (fderiv ℝ (H.stepChange S.P ℓ σ S.hLR S.W.sites (V a) (Vn a) S.g) (A a)).det := by
   have hf : Measurable (Function.uncurry
-      fun a ↦ H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a) S.g) :=
+      fun a ↦ H.stepChange S.P ℓ σ S.hLR S.W.sites (V a) (Vn a) S.g) :=
     S.measurable_stepChange_comp hS (hV.comp measurable_fst) (hVn.comp measurable_fst)
       measurable_snd
   exact measurable_det_fderiv_comp (𝕜 := ℝ) hf hA hd
@@ -231,27 +231,27 @@ variable where `Ψ_{n+1}` is differentiable at the outer variable**: `|det DΨ_{
 (`measurable_det_fderiv_stepChange_comp`), the weight of the region
 (`measurable_regionChangeWeight_comp`) and the indicator of the domain at the outer field
 (`measurable_outerField_comp`). -/
-theorem measurable_regionOuterFactor_comp {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (t t' : ℝ≥0∞)
-    (X R : Finset (C.s (S.n + 1) S.hk).Idx) (ρ : ℝ)
-    {Aout : α → S.σ.outerBonds Λ → LieSpace S.P.hG} (hAout : Measurable Aout)
-    (hd : ∀ a, DifferentiableAt ℝ (H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites (V a) (Vn a) S.g)
-      (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) (Aout a))) :
+theorem measurable_regionOuterFactor_comp {Λ : Finset (C.r (n + 1) hk).Idx} (t t' : ℝ≥0∞)
+    (X R : Finset (C.s (n + 1) hk).Idx) (ρ : ℝ)
+    {Aout : α → σ.outerBonds Λ → LieSpace S.P.hG} (hAout : Measurable Aout)
+    (hd : ∀ a, DifferentiableAt ℝ (H.stepChange S.P ℓ σ S.hLR S.W.sites (V a) (Vn a) S.g)
+      (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) (Aout a))) :
     Measurable fun a ↦ (S.withData (V a) (Vn a)).regionOuterFactor Λ t t' X R ρ (Aout a) := by
   have hext : Measurable fun a ↦
-      extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) (Aout a) :=
+      extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) (Aout a) :=
     (LinearMap.continuous_of_finiteDimensional
-      (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ))).measurable.comp hAout
-  have hfl : Measurable fun a ↦ C.fluctOnBonds S.n S.hk (S.σ.outerBonds Λ) (Aout a) :=
+      (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ))).measurable.comp hAout
+  have hfl : Measurable fun a ↦ C.fluctOnBonds n hk (σ.outerBonds Λ) (Aout a) :=
     measurable_pi_iff.2 fun b ↦ (Scales.continuous_fluctOnBonds_apply b).measurable.comp hAout
   rw [funext fun a ↦ S.regionOuterFactor_withData (V a) (Vn a) t t' X R ρ (Aout a)]
   have h₁ := (S.measurable_det_fderiv_stepChange_comp hS hV hVn hext hd).abs
   have h₂ := S.measurable_regionChangeWeight_comp hS hV hVn t t'
-    (X \ refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) R Λ hfl
+    (X \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) R Λ hfl
   have h₃ : Measurable fun a ↦ (fluctDomain S.P.hG S.g ρ).indicator
-      (1 : (S.σ.outerBonds Λ → LieSpace S.P.hG) → ℝ) fun u ↦ H.stepChange S.P S.ℓ S.σ S.hLR
+      (1 : (σ.outerBonds Λ → LieSpace S.P.hG) → ℝ) fun u ↦ H.stepChange S.P ℓ σ S.hLR
         S.W.sites (V a) (Vn a) S.g
-        (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) (Aout a))
-        (bondInclusion (S.σ.outerBonds_subset_stepUnitBonds Λ) u) :=
+        (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) (Aout a))
+        (bondInclusion (σ.outerBonds_subset_stepUnitBonds Λ) u) :=
     (Measurable.indicator measurable_const (measurableSet_fluctDomain _ _)).comp
       (S.measurable_outerField_comp hS hV hVn hAout)
   exact (h₁.mul h₂).mul h₃
@@ -263,27 +263,27 @@ inner variable (`measurable_outerField_comp`, `measurable_fluctPassProduct`), an
 integral (`StronglyMeasurable.integral_prod_right'`). -/
 theorem measurable_regionInnerIntegral_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
-    {Λ : Finset (C.r (S.n + 1) S.hk).Idx} (t : ℝ≥0∞) {f : α → (S.unitBonds → LieSpace S.P.hG) → E}
-    (hf : Measurable (Function.uncurry f)) {Aout : α → S.σ.outerBonds Λ → LieSpace S.P.hG}
+    {Λ : Finset (C.r (n + 1) hk).Idx} (t : ℝ≥0∞) {f : α → (S.unitBonds → LieSpace S.P.hG) → E}
+    (hf : Measurable (Function.uncurry f)) {Aout : α → σ.outerBonds Λ → LieSpace S.P.hG}
     (hAout : Measurable Aout) :
     Measurable fun a ↦ (S.withData (V a) (Vn a)).regionInnerIntegral Λ t (f a) (Aout a) := by
-  have hio : Continuous fun p : (S.σ.innerBonds Λ → LieSpace S.P.hG) ×
-      (S.σ.outerBonds Λ → LieSpace S.P.hG) ↦ S.σ.innerOuterFluct S.P.hG Λ p.1 p.2 :=
+  have hio : Continuous fun p : (σ.innerBonds Λ → LieSpace S.P.hG) ×
+      (σ.outerBonds Λ → LieSpace S.P.hG) ↦ σ.innerOuterFluct S.P.hG Λ p.1 p.2 :=
     ((LinearMap.continuous_of_finiteDimensional
-        (extendFluct S.P.hG (S.σ.innerBonds_subset_stepUnitBonds Λ))).comp continuous_fst).add
+        (extendFluct S.P.hG (σ.innerBonds_subset_stepUnitBonds Λ))).comp continuous_fst).add
       ((LinearMap.continuous_of_finiteDimensional
-        (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ))).comp continuous_snd)
-  have hχ : Measurable fun p : α × (S.σ.innerBonds Λ → LieSpace S.P.hG) ↦
-      fluctPassProduct S.hk t (fluctMagnitude S.g (S.fluct
-        (S.σ.innerOuterFluct S.P.hG Λ p.2 (Aout p.1))))
-        (refine (C.s (S.n + 1) S.hk) (C.r (S.n + 1) S.hk) Λ) :=
+        (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ))).comp continuous_snd)
+  have hχ : Measurable fun p : α × (σ.innerBonds Λ → LieSpace S.P.hG) ↦
+      fluctPassProduct hk t (fluctMagnitude S.g (S.fluct
+        (σ.innerOuterFluct S.P.hG Λ p.2 (Aout p.1))))
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) :=
     measurable_fluctPassProduct (fun b ↦ (continuous_fluctMagnitude_apply S.g b).measurable.comp
       ((measurable_pi_iff.2 fun b' ↦ (Scales.continuous_fluctOnBonds_apply b').measurable).comp
         (hio.measurable.comp (measurable_snd.prodMk (hAout.comp measurable_fst))))) t _
-  have hF : Measurable fun p : α × (S.σ.innerBonds Λ → LieSpace S.P.hG) ↦
-      f p.1 (S.σ.innerOuterFluct S.P.hG Λ p.2 fun u ↦ H.stepChange S.P S.ℓ S.σ S.hLR S.W.sites
-        (V p.1) (Vn p.1) S.g (extendFluct S.P.hG (S.σ.outerBonds_subset_stepUnitBonds Λ) (Aout p.1))
-        (bondInclusion (S.σ.outerBonds_subset_stepUnitBonds Λ) u)) :=
+  have hF : Measurable fun p : α × (σ.innerBonds Λ → LieSpace S.P.hG) ↦
+      f p.1 (σ.innerOuterFluct S.P.hG Λ p.2 fun u ↦ H.stepChange S.P ℓ σ S.hLR S.W.sites
+        (V p.1) (Vn p.1) S.g (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) (Aout p.1))
+        (bondInclusion (σ.outerBonds_subset_stepUnitBonds Λ) u)) :=
     hf.comp (measurable_fst.prodMk (hio.measurable.comp (measurable_snd.prodMk
       ((S.measurable_outerField_comp hS hV hVn hAout).comp measurable_fst))))
   exact ((hχ.smul hF).stronglyMeasurable.integral_prod_right' (ν := volume)).measurable

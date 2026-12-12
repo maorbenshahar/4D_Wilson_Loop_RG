@@ -407,25 +407,6 @@ section toBoundaryChangeStep
 variable (σ : ℓ.StepChoice hk) (Vn : GField G (C.cellNum n))
 
 @[simp]
-theorem toBoundaryChangeStep_fluct (A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG) :
-    (T.toBoundaryChangeStep σ Vn).fluct A = ℓ.regionFluct σ.region A :=
-  rfl
-
-@[simp]
-theorem toBoundaryChangeStep_newS : (T.toBoundaryChangeStep σ Vn).σ.newS = σ.newS :=
-  rfl
-
-@[simp]
-theorem toBoundaryChangeStep_testCubes :
-    (T.toBoundaryChangeStep σ Vn).testCubes = (C.s (n + 1) hk).inner σ.newS :=
-  rfl
-
-@[simp]
-theorem toBoundaryChangeStep_innerCubes :
-    (T.toBoundaryChangeStep σ Vn).innerCubes = ℓ.stepInnerCubes σ :=
-  rfl
-
-@[simp]
 theorem toBoundaryChangeStep_preDomain :
     (T.toBoundaryChangeStep σ Vn).preDomain =
       H.stepPreDomain T.minimiserSetting.boundaryParams ℓ σ T.hLR (T.W σ.region).sites T.V Vn
