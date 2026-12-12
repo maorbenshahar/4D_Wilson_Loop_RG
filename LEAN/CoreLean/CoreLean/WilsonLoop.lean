@@ -38,6 +38,7 @@ import CoreLean.WilsonLoop.Core.BackgroundOperators
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageLocality
 import CoreLean.WilsonLoop.Core.BlockAverageNearOne
+import CoreLean.WilsonLoop.Core.BlockLineAverage
 import CoreLean.WilsonLoop.Core.BlockMeanTransports
 import CoreLean.WilsonLoop.Core.BlocksPatches
 import CoreLean.WilsonLoop.Core.BondLoops
@@ -412,6 +413,7 @@ import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
