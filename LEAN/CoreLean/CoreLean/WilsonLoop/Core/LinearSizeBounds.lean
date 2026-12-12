@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.LinkedClasses
+import CoreLean.WilsonLoop.Core.WallGraph
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
 import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
 
@@ -220,7 +221,7 @@ theorem isConn_pair_add_unit (c : Fin 4 → ZMod m) (μ : Fin 4) : IsConn {c, c 
     exact isConn_singleton c
   · unfold IsConn
     rw [coe_pair]
-    exact SimpleGraph.induce_pair_connected_of_adj ⟨Ne.symm h, (μ, true), by simp [wallNbr, unit]⟩
+    exact SimpleGraph.induce_pair_connected_of_adj (wallGraph_adj_add_unit h)
 
 end Cubes
 

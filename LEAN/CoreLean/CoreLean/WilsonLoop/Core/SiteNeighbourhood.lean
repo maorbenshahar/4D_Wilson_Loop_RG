@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.SiteSets
+import CoreLean.WilsonLoop.Core.WallGraph
 
 /-!
 # Neighbourhoods of sets of sites, and the cubes which meet a set or a bond
@@ -226,11 +227,10 @@ direction `μ` (`CubeGrid.cubeOf_add_unit`). -/
 theorem wallGraph_adj_cubeOf_add_unit [NeZero n] {x : Site n} {μ : Fin 4}
     (h : g.cubeOf x ≠ g.cubeOf (x + unit n μ)) :
     (wallGraph (ZMod g.num)).Adj (g.cubeOf x) (g.cubeOf (x + unit n μ)) := by
-  refine ⟨h, (μ, true), ?_⟩
   rcases g.cubeOf_add_unit x μ with he | he
   · exact absurd he.symm h
-  · rw [he]
-    rfl
+  · rw [he] at h ⊢
+    exact wallGraph_adj_add_unit (Ne.symm h)
 
 /-- **The cubes which meet a fine bond form a clique of the graph of the walls.**  This is our
 reduction of the linking of [WL] `lem:word-expansion` to the linking through the members alone:
