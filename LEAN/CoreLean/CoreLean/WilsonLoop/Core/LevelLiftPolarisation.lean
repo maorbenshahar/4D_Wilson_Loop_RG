@@ -1,0 +1,426 @@
+import CoreLean.WilsonLoop.Core.AliasField
+import CoreLean.WilsonLoop.Core.LevelLiftDerivative
+import CoreLean.WilsonLoop.Core.PolarisationComp
+
+/-!
+# The polarisations of the functions of the gauge fields, read on the levels
+
+Supplement `S-lem:level-lift`(iv): a function `F` of the gauge fields of the fine lattice which is
+invariant under the gauge transformations with values in `G` is read, at the configuration
+`U_k(e^{iB})`, on every level `j ≤ k`: `F(U_k(e^{iB})) = 𝔣_j(B_j(B))` with
+`𝔣_j(B') = F(U_j(e^{iB'}))`, and if `𝔣_j` is of class `C²` near `0`, with a vanishing derivative
+at `0` and a second derivative `Π_j` which vanishes on the gradients, then
+`Π_F(B₁, B₂) = Π_j(a_j Q_j H_k B₁, a_j Q_j H_k B₂)`.  This file proves it for the levels
+`j + 1 ≤ n + 1` of the tori of the chain, for every complex field with the derivative
+`D B'_{j+1}(0)` of the lift in place of `a_j Q_j H_k` (`polarisationForm_comp_chainMinimiser`), and
+on the plane waves `B = c e^{ip·y}`, `p ≠ 0`, of `T^{(n+1)}` with the fields `a_j Q_j A_*` of the
+levels (`polarisationForm_comp_chainMinimiser_planeWaveField`), from two cited statements of the
+sources which are not proved in Lean, the first used by both, the second by the plane waves only:
+
+* `eventually_exists_chainMinimiser_eq_gauge_levelMinimiser` (`S-lem:level-lift`(i), its second
+  assertion; Core `lem:minimal-sums`(ii)): `U_{n+1}(e^{iB})` is a gauge transform of
+  `U_{j+1}(e^{iB'_{j+1}(B)})`;
+* `exists_piExtend_linearFineLift_planeWaveField` (`S-lem:level-lift`(ii) with
+  `S-lem:alias-summability`(i),(ii)): the derivative of the fine lift, on the plane wave, is
+  `a₀ A_*` up to a gradient.
+
+## Main definitions
+
+* `ZeroCouplingSetting.linearFineLift P n m`, `ZeroCouplingSetting.linearLevelLift P n m j`: the
+  derivatives at `0` of the lifts `B'_0` and `B'_{j+1}` on one component of `𝔤`, linear maps of
+  the real fields (the scalar parts of the derivatives).
+
+## Main statements
+
+* `bondGradient_eq_piExtend`: the gradient of the functions with values in a vector space is the
+  extension of the gradient of the real functions.
+* `exists_linearLevelLift_eq`: **`S-lem:level-lift`(iii) on one component**,
+  `D B'_{j+1}(0) = (L^{j+1} Q_{j+1} - d λ) ∘ D B'_0(0)` on the real fields.
+* `exists_piExtend_linearLevelLift_planeWaveField`: on the plane wave `B = c e^{ip·y}`,
+  `D B'_{j+1}(0) B = V_{j+1} + dω` with the field `V_{j+1} = a_{j+1} Q_{j+1} A_*` of the level
+  (`levelField`).
+* `comp_chainMinimiser_eventuallyEq`: `F(U_{n+1}(e^{iB})) = 𝔣_{j+1}(B'_{j+1}(B))` near `0`, for `F`
+  invariant under the gauge transformations with values in `G` at the minimal configurations.
+* `polarisationForm_comp_chainMinimiser`: **`S-lem:level-lift`(iv)**,
+  `Π_F(V^*, V) = Π_{j+1}((AV)^*, AV)` for every complex field `V`, with `A = D B'_{j+1}(0)`.
+* `polarisationForm_comp_chainMinimiser_planeWaveField`: **`S-lem:level-lift`(iv) on the plane
+  waves**, `Π_F(B^*, B) = Π_{j+1}(V_{j+1}^*, V_{j+1})`.
+
+## Implementation notes
+
+* **The lifts from the moved minimiser.**  As in `Core/LevelLiftField.lean`, the lifts are those
+  of the moved minimiser `U_{n+1}(e^{iB}) = (e^{ia₀ℋ_{n+1}(B)})^{w_B}`, whose derivatives differ
+  from the source's `a_j Q_j H_k - dΛ_j` by gradients, which the polarisations of the levels do
+  not see.
+* **The components.**  The source's plane waves have amplitudes in `(𝔤^c)^4`, and its operators
+  act on the components of `𝔤` alike.  Here the derivatives of the lifts are read on one
+  component: they are the extensions `A ⊗ id_𝔤` of their scalar parts `A`
+  (`fderiv_eq_piExtend`, for a simple group), and the complex plane waves of one component are
+  moved by the complexifications `LinearMap.piExtend ℂ A`.
+* **The level `0`.**  `S-lem:level-lift`(iv) at `j = 0` (functions `F(e^{iB'})` of the fields of
+  the fine lattice, read on `a₀ H_k B`) is not stated here; it is the same argument with the fine
+  lift in place of `B'_{j+1}` and no gradient to drop.
+
+## References
+
+* Supplement `S-lem:level-lift`, `S-lem:alias-summability`, `S-lem:level-sums`, the proof of
+  `S-prop:gaussian-total` ("The reduction").
+* Core `lem:minimal-sums`(ii), `thm:minimiser`(ii), `thm:background-field`, `eq:moved-minimiser`,
+  `prop:polarisation`(iii), `def:polarisation`.
+-/
+
+open Filter LinearMap
+open scoped Topology Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-- **The gradient is the extension of the gradient of the real functions**: `d` acts on the
+functions with values in a real vector space `E` on the components alike, `d(λ X) = (dλ) X`, so it
+is `d ⊗ id_E` (`LinearMap.piExtend`); for `E = ℂ`, the complexification. -/
+theorem bondGradient_eq_piExtend {d n : ℕ} [NeZero n] (E : Type*) [AddCommGroup E] [Module ℝ E] :
+    (bondGradient E : ((Fin d → ZMod n) → E) →ₗ[ℝ] _) = piExtend E (bondGradient ℝ) :=
+  eq_piExtend_of_forall_smul_const fun v X ↦ funext fun b ↦ by
+    simp only [bondGradient_apply, sub_smul]
+
+variable {N : ℕ}
+
+open _root_.CoreLean.GaugeGroup
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+
+namespace ZeroCouplingSetting
+
+variable (P : ZeroCouplingSetting G L)
+
+/-- **The derivative of the fine lift on one component**: the scalar part of `D B'_0(0)`
+(`LinearMap.piScalarPart`), a linear map from the real fields of `T^{(n+1)}` to those of the fine
+lattice.  For a simple group `D B'_0(0)` is its extension (`fderiv_fineLift_eq_piExtend`).  In the
+source it is `a₀ H_{n+1}` (Supplement `S-lem:level-lift`(ii),(iii)), here up to the gradient from
+`w_B` (`exists_piExtend_linearFineLift_planeWaveField`). -/
+def linearFineLift (n m : ℕ) :
+    (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℝ) →ₗ[ℝ]
+      (Fin 4 × Site (P.chainScales n m).size → ℝ) :=
+  piScalarPart (fderiv ℝ (P.fineLift n m) 0 :
+    (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
+      (Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace))
+
+/-- **The derivative of the lift to the level `j + 1` on one component**: the scalar part of
+`D B'_{j+1}(0)` (`LinearMap.piScalarPart`), a linear map from the real fields of `T^{(n+1)}` to
+those of `T^{(j+1)}`.  For a simple group `D B'_{j+1}(0)` is its extension
+(`fderiv_levelLift_eq_piExtend`).  In the source it is `a_{j+1} Q_{j+1} H_{n+1} - dΛ_{j+1}`
+(Supplement `S-lem:level-lift`(iii); `exists_linearLevelLift_eq`). -/
+def linearLevelLift (n m : ℕ) (j : Fin (n + 1)) :
+    (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℝ) →ₗ[ℝ]
+      (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → ℝ) :=
+  piScalarPart (fderiv ℝ (P.levelLift n m j) 0 :
+    (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
+      (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace))
+
+/-- **`D B'_0(0)` is the extension of its scalar part**, for a simple group, on a torus of the
+chain which admits the step (`fineLift_adField`, `fderiv_eq_piExtend`). -/
+theorem fderiv_fineLift_eq_piExtend (hsimple : G.IsSimple) {n m : ℕ}
+    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) :
+    (fderiv ℝ (P.fineLift n m) 0 : _ →ₗ[ℝ] _) =
+      piExtend (LieSpace G.lieInput_of_compactSpace) (P.linearFineLift n m) :=
+  fderiv_eq_piExtend hsimple fun w ↦ Eventually.of_forall fun B ↦ P.fineLift_adField h w B
+
+/-- **`D B'_{j+1}(0)` is the extension of its scalar part**, for a simple group, on a torus of the
+chain which admits the step (`levelLift_adField`, `fderiv_eq_piExtend`). -/
+theorem fderiv_levelLift_eq_piExtend (hsimple : G.IsSimple) {n m : ℕ}
+    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : Fin (n + 1)) :
+    (fderiv ℝ (P.levelLift n m j) 0 : _ →ₗ[ℝ] _) =
+      piExtend (LieSpace G.lieInput_of_compactSpace) (P.linearLevelLift n m j) :=
+  fderiv_eq_piExtend hsimple fun w ↦ Eventually.of_forall fun B ↦ P.levelLift_adField h j w B
+
+end ZeroCouplingSetting
+
+/-! ### The derivatives of the lifts on the plane waves -/
+
+/-- **The derivative of the fine lift on a plane wave is `a₀ A_*` up to a gradient** (Supplement
+`S-lem:level-lift`(ii), with `S-lem:alias-summability`(i),(ii) and Core
+`thm:background-field`(iii); cited, not proved): in the regime, on every torus `𝕋_m` of the chain
+which admits the step `n + 1`, for every momentum `q ≠ 0` of `T^{(n+1)}` and every amplitude
+`c ∈ ℂ^4`, if `𝔤 ≠ 0`, the derivative at `0` of the fine lift
+`B'_0(B) = (1/i) log U_{n+1}(e^{iB})`, on one component (`ZeroCouplingSetting.linearFineLift`)
+and extended to the complex fields (`LinearMap.piExtend ℂ`), maps the plane wave
+`B = c e^{ip·y}` (`planeWaveField`) to `a₀ A_* + dω`: `a₀ = L^{-(n+1)}`, `A_*` the minimiser of
+`⟨∂A, ∂A⟩` under `Q_{n+1} A = B` on the fibre of `p` (`Scales.aliasMinimiserField`), and `ω` a
+complex function of the sites of the fine lattice.
+
+The source: `U_{n+1}(e^{iB}) = (e^{ia₀ℋ_{n+1}(B)})^{w_B}` with `ℋ_{n+1}` and `w_B` holomorphic in
+`B`, `ℋ_{n+1}(0) = 0`, `w_0 = id` (Core `thm:background-field`(ii),(iii), `eq:moved-minimiser`),
+so `D B'_0(0) = a₀ Dℋ_{n+1}(0) - dΩ` with `Ω` the derivative of `(1/i) log w_B` at `0`;
+`Dℋ_{n+1}(0) = H_{n+1}` (`S-lem:level-lift`(ii)), the operator `H` of Core
+`def:landau-operators`(ii) at the trivial pair, which acts on the components of `𝔤` alike;
+`H_{n+1} B` minimises `⟨∂A, ∂A⟩` under `Q_{n+1} A = B` and every minimiser has its curvature
+(`S-lem:alias-summability`(i)); `A_*` is a minimiser for the plane wave
+(`S-lem:alias-summability`(ii), its proof); and two fields of the fine lattice with the same
+curvature whose modes lie at the aliases `p + l ≠ 0` of `p` differ by a gradient (Supplement, the
+proof of `S-lem:top-taylor`, "The gauge parameter").  The Landau operator `H_{n+1}` is not defined
+on our lattice (upstream's `CoreLean.PairConcrete.H0` is the route); the statement is the
+consequence of the three which `S-lem:level-sums` and `S-prop:gaussian-total` use.
+
+The hypothesis `𝔤 ≠ 0` is needed: for the trivial group the scalar part of every map is `0`
+(`LinearMap.piScalarPart` normalises the trace by `dim 𝔤 = 0`), and `a₀ A_* + dω = 0` fails,
+`Q_{n+1}` mapping it to the plane wave plus a gradient (for `c = (1, 0, 0, 0)` and `p₁ = 0 ≠ p₂`,
+say).  For `𝔤 ≠ 0`, `D B'_0(0) = a₀ H_{n+1} ⊗ id_𝔤 - dΩ` has the scalar part
+`a₀ H_{n+1} - d (piScalarPart Ω)` (`LinearMap.piScalarPart_piExtend`,
+`LinearMap.piScalarPart_piExtend_comp`); simplicity is not needed. -/
+theorem exists_piExtend_linearFineLift_planeWaveField [ConnectedSpace G.carrier]
+    [Nontrivial (LieSpace G.lieInput_of_compactSpace)] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+          ∃ ω : Site (P.chainScales n m).size → ℂ,
+            piExtend ℂ (P.linearFineLift n m) (planeWaveField q c) =
+              (((L : ℝ) ^ (n + 1))⁻¹ : ℂ) •
+                  (P.chainScales n m).aliasMinimiserField (n + 1) q c +
+                bondGradient ℂ ω := by
+  sorry
+
+/-- **`S-lem:level-lift`(iii) on one component**: in the regime, for a simple group, on every
+torus of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, there is a
+linear map `λ` from the real fields of the fine lattice to the real functions of the sites of
+`T^{(j+1)}` with `D B'_{j+1}(0) = (L^{j+1} Q_{j+1} - d λ) ∘ D B'_0(0)` on the real fields
+(`ZeroCouplingSetting.linearLevelLift`, `ZeroCouplingSetting.linearFineLift`): the scalar part of
+`exists_hasFDerivAt_levelLift`, `D B'_0(0)` acting on the components alike
+(`ZeroCouplingSetting.fderiv_fineLift_smul`, `LinearMap.piScalarPart_comp`), as do the average
+(`Scales.piScalarPart_levelAverage`) and the gradient (`bondGradient_eq_piExtend`,
+`LinearMap.piScalarPart_piExtend_comp`). -/
+theorem exists_linearLevelLift_eq [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+        ∃ l : (Fin 4 × Site (P.chainScales n m).size → ℝ) →ₗ[ℝ]
+            (Site ((P.chainScales n m).cellNum (j + 1)) → ℝ),
+          P.linearLevelLift n m j =
+            ((((P.chainScales n m).L ^ ((j : ℕ) + 1) : ℕ) : ℝ) •
+                (P.chainScales n m).levelAverage ℝ ((j : ℕ) + 1)
+                  (by have := P.succ_le_chainScales_k m j; omega) -
+              bondGradient ℝ ∘ₗ l) ∘ₗ P.linearFineLift n m := by
+  filter_upwards [exists_hasFDerivAt_levelLift] with P hP n m h j
+  obtain ⟨Λ, hΛ⟩ := hP n m h j
+  have := hsimple.nontrivial_lieSpace G.lieInput_of_compactSpace
+  refine ⟨piScalarPart Λ, ?_⟩
+  rw [ZeroCouplingSetting.linearLevelLift, hΛ.fderiv, ZeroCouplingSetting.linearFineLift,
+    ← Scales.piScalarPart_levelAverage (E := LieSpace G.lieInput_of_compactSpace),
+    ← piScalarPart_piExtend_comp (bondGradient ℝ) Λ, ← bondGradient_eq_piExtend, ← map_smul,
+    ← map_sub]
+  exact piScalarPart_comp _ (P.fderiv_fineLift_smul hsimple h)
+
+/-- **The derivative of the lift to a level on a plane wave is the field of the level, up to a
+gradient** (Supplement `S-lem:level-lift`(iii), as `S-lem:level-sums` reads it): in the regime,
+for a simple group, on every torus `𝕋_m` of the chain which admits the step `n + 1`, at every level
+`j + 1 ≤ n + 1`, for every momentum `q ≠ 0` of `T^{(n+1)}` and every amplitude `c ∈ ℂ^4`,
+`D B'_{j+1}(0)`, on one component and extended to the complex fields, maps the plane wave
+`B = c e^{ip·y}` to `V_{j+1} + dω`, with the field `V_{j+1} = a_{j+1} Q_{j+1} A_*` of the level
+(`bondField`, `levelField`, `Scales.bondField_levelField`) and a complex function `ω` of the sites
+of `T^{(j+1)}`: `exists_linearLevelLift_eq` after `exists_piExtend_linearFineLift_planeWaveField`,
+the averages mapping gradients to gradients (`Scales.levelAverage_bondGradient`) and
+`L^{j+1} a₀ = a_{j+1}`. -/
+theorem exists_piExtend_linearLevelLift_planeWaveField [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+          ∃ ω : Site ((P.chainScales n m).cellNum (j + 1)) → ℂ,
+            piExtend ℂ (P.linearLevelLift n m j) (planeWaveField q c) =
+              bondField (levelField (P.chainScales n m) (n + 1) (j + 1) q c) +
+                bondGradient ℂ ω := by
+  have := hsimple.nontrivial_lieSpace G.lieInput_of_compactSpace
+  filter_upwards [exists_linearLevelLift_eq hsimple,
+    exists_piExtend_linearFineLift_planeWaveField] with P hlev hfine n m h j q hq c
+  obtain ⟨l, hl⟩ := hlev n m h j
+  obtain ⟨ω₀, hω₀⟩ := hfine n m h q hq c
+  have hj : (j : ℕ) + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k := by
+    have := P.succ_le_chainScales_k m j; omega
+  set A := (P.chainScales n m).aliasMinimiserField (n + 1) q c
+  have hA : ((((L : ℝ) ^ (n + 1))⁻¹ : ℂ) • A) = (((L : ℝ) ^ (n + 1))⁻¹ : ℝ) • A := by
+    ext b
+    simp
+  refine ⟨(P.chainScales n m).levelBlockMean ℂ ((j : ℕ) + 1) hj ω₀ -
+    piExtend ℂ l (piExtend ℂ (P.linearFineLift n m) (planeWaveField q c)), ?_⟩
+  rw [hl, piExtend_comp, comp_apply, map_sub, map_smul, LinearMap.sub_apply,
+    LinearMap.smul_apply, piExtend_comp, comp_apply, ← Scales.levelAverage_eq_piExtend,
+    ← bondGradient_eq_piExtend, map_sub (bondGradient ℂ), hω₀, hA, map_add, map_smul,
+    Scales.levelAverage_bondGradient, smul_add, smul_smul, smul_smul,
+    (P.chainScales n m).bondField_levelField (Nat.succ_le_succ j.is_le) (Nat.le_add_left _ _)]
+  have hL : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (P.chainScales n m).L_pos.ne'
+  have hc : (((P.chainScales n m).L ^ ((j : ℕ) + 1) : ℕ) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.2 (pow_pos (P.chainScales n m).L_pos _).ne'
+  have ha : (((P.chainScales n m).L ^ ((j : ℕ) + 1) : ℕ) : ℝ) * ((L : ℝ) ^ (n + 1))⁻¹ =
+      ((L : ℝ) ^ (n.succ - (j : ℕ).succ))⁻¹ := by
+    rw [show (P.chainScales n m).L = L from rfl, Nat.cast_pow,
+      pow_sub₀ _ hL (Nat.succ_le_succ j.is_le), mul_inv, inv_inv, mul_comm]
+  rw [mul_inv_cancel₀ hc, one_smul, ha, add_sub_assoc]
+  congr 1
+  ext b
+  simp only [Pi.smul_apply, Complex.real_smul, smul_eq_mul, Complex.ofReal_inv,
+    Complex.ofReal_pow]
+  rfl
+
+/-! ### `S-lem:level-lift`(i) and (iv) -/
+
+/-- **`Z^{(j)}` is gauge invariant at the minimal configurations of its level** near `0`: on every
+torus of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, for the fields
+`B'` of `T^{(j+1)}` near `0` and every gauge transformation `u` of the fine lattice with values in
+`G`, `Z^{(j)}(U_{j+1}(e^{iB'})^u) = Z^{(j)}(U_{j+1}(e^{iB'}))`: the transports of the form of the
+step are means there (`eventually_hasMeanTransports_levelUnitData_levelMinimiser`), and then
+`Z^{(j)}` is gauge invariant (`gaussianNormalisation_gauge`).  The hypothesis on `F` of
+`comp_chainMinimiser_eventuallyEq` for `F = log Z^{(j)}`. -/
+theorem ZeroCouplingSetting.eventually_levelNormalisation_gauge_levelMinimiser
+    (P : ZeroCouplingSetting G L) {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+    (j : Fin (n + 1)) :
+    ∀ᶠ B' in 𝓝 0, ∀ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+      (∀ x, u x ∈ G.carrier) →
+        P.levelNormalisation n m j j.is_le ((P.levelMinimiser n m j j.is_le B').gauge u) =
+          P.levelNormalisation n m j j.is_le (P.levelMinimiser n m j j.is_le B') := by
+  filter_upwards [eventually_hasMeanTransports_levelUnitData_levelMinimiser P h j.is_le]
+    with B' hB' u hu
+  exact gaussianNormalisation_gauge _ hB' hu
+
+/-- **`U_{n+1}(e^{iB})` is a gauge transform of `U_{j+1}(e^{iB'_{j+1}(B)})`** (Supplement
+`S-lem:level-lift`(i), its second assertion; Core `lem:minimal-sums`(ii); cited, not proved): in
+the regime, on every torus of the chain which admits the step `n + 1` and at every level
+`j + 1 ≤ n + 1`, for the real fields `B` of `T^{(n+1)}` near `0` there is a gauge transformation
+`u` of the fine lattice with values in `G` such that the moved minimiser `U_{n+1}(e^{iB})`
+(`chainMinimiser`) is the transform by `u` of the moved minimiser `U_{j+1}(e^{iB'})` of the level
+(`levelMinimiser`) at the lift `B' = B'_{j+1}(B)` (`levelLift`).
+
+The source: `U_{n+1}(e^{iB})` is a minimal configuration of the sequence `𝖲_{n+1}` for the data
+`e^{iB}`; its averages of the order `j + 1` are the data `e^{iB'}` (the definition of the lift),
+which are small with `B`; a minimal configuration of `𝖲_{n+1}` is a minimal configuration of
+`𝖲_{j+1}` for its averages of the order `j + 1` (Core `prop:comparison`(i), in the proof of
+`lem:minimal-sums`(ii)); and the minimal configurations of `𝖲_{j+1}` for given data form one
+orbit of `𝒢_𝐁`, whose transformations have their values in `G` (Core `thm:minimiser`(ii)).  The
+source states it for the lift `B_{j+1}` of `e^{ia₀ℋ_{n+1}(B)}`; the lift `B'_{j+1}` of the moved
+minimiser differs by the gauge transformation `w_B` (Core `lem:problem-covariance`). -/
+theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+        ∀ᶠ B in 𝓝 (0 : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+            LieSpace G.lieInput_of_compactSpace),
+          ∃ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+            (∀ x, u x ∈ G.carrier) ∧
+              P.chainMinimiser n m B =
+                (P.levelMinimiser n m j j.is_le (P.levelLift n m j B)).gauge u := by
+  sorry
+
+/-- **`F(U_{n+1}(e^{iB})) = 𝔣_{j+1}(B'_{j+1}(B))`** (Supplement `S-lem:level-lift`(iv), the first
+step of its proof): in the regime, on every torus of the chain which admits the step `n + 1` and
+at every level `j + 1 ≤ n + 1`, for every function `F` of the configurations of the fine lattice
+which is invariant under the gauge transformations with values in `G` at the minimal
+configurations `U_{j+1}(e^{iB'})` of the level, `B'` near `0`: near `B = 0`, `F(U_{n+1}(e^{iB}))`
+is `𝔣_{j+1}(B') = F(U_{j+1}(e^{iB'}))` at the lift `B' = B'_{j+1}(B)`
+(`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`; the lift is continuous at `0`,
+`analyticAt_levelLift`, with `B'_{j+1}(0) = 0`). -/
+theorem comp_chainMinimiser_eventuallyEq [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : Fin (n + 1)) {α : Type*}
+        (F : Config N (P.chainScales n m).size → α),
+        (∀ᶠ B' in 𝓝 0, ∀ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+          (∀ x, u x ∈ G.carrier) → F ((P.levelMinimiser n m j j.is_le B').gauge u) =
+            F (P.levelMinimiser n m j j.is_le B')) →
+          (fun B ↦ F (P.chainMinimiser n m B)) =ᶠ[𝓝 0]
+            (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) ∘ P.levelLift n m j := by
+  filter_upwards [eventually_exists_chainMinimiser_eq_gauge_levelMinimiser, analyticAt_levelLift]
+    with P hgauge hlift n m h j α F hF
+  have ht : Tendsto (P.levelLift n m j) (𝓝 0) (𝓝 0) := by
+    simpa only [P.levelLift_zero h j] using (hlift n m h j).continuousAt.tendsto
+  filter_upwards [hgauge n m h j, ht.eventually hF] with B ⟨u, hu, hB⟩ hF'
+  rw [Function.comp_apply, hB, hF' u hu]
+
+/-- **`B ↦ F(U_{n+1}(e^{iB}))` is of class `C²` at `0`** if `𝔣_{j+1}(B') = F(U_{j+1}(e^{iB'}))`
+is, for some level `j + 1 ≤ n + 1`, and `F` is invariant under the gauge transformations with
+values in `G` at the minimal configurations of that level: it is `𝔣_{j+1}` after the lift
+`B'_{j+1}`, which is analytic at `0` (`comp_chainMinimiser_eventuallyEq`, `analyticAt_levelLift`).
+-/
+theorem contDiffAt_comp_chainMinimiser [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : Fin (n + 1))
+        (F : Config N (P.chainScales n m).size → ℝ),
+        (∀ᶠ B' in 𝓝 0, ∀ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+          (∀ x, u x ∈ G.carrier) → F ((P.levelMinimiser n m j j.is_le B').gauge u) =
+            F (P.levelMinimiser n m j j.is_le B')) →
+        ContDiffAt ℝ 2 (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) 0 →
+          ContDiffAt ℝ 2 (fun B ↦ F (P.chainMinimiser n m B)) 0 := by
+  filter_upwards [comp_chainMinimiser_eventuallyEq, analyticAt_levelLift]
+    with P heq hlift n m h j F hF hf
+  refine ContDiffAt.congr_of_eventuallyEq ?_ (heq n m h j F hF)
+  rw [← P.levelLift_zero h j] at hf
+  exact hf.comp 0 (hlift n m h j).contDiffAt
+
+/-- **`S-lem:level-lift`(iv)**: in the regime, for a simple group, on every torus `𝕋_m` of the
+chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, let `F` be a real function
+of the configurations of the fine lattice which is invariant under the gauge transformations with
+values in `G` at the minimal configurations `U_{j+1}(e^{iB'})` of the level, `B'` near `0`, and
+suppose that `𝔣_{j+1}(B') = F(U_{j+1}(e^{iB'}))` is of class `C²` at `0`.  Then the polarisation
+`Π_F` of `B ↦ F(U_{n+1}(e^{iB}))` is `Π_F(V^*, V) = Π_{j+1}((AV)^*, AV)` for every complex field
+`V` of `T^{(n+1)}`, with the derivative `A = D B'_{j+1}(0)` of the lift on one component
+(`ZeroCouplingSetting.linearLevelLift`), extended to the complex fields (`LinearMap.piExtend ℂ`).
+In the source `A = a_{j+1} Q_{j+1} H_{n+1} - dΛ_{j+1}` (`S-lem:level-lift`(iii),
+`exists_linearLevelLift_eq`), and the gradient drops out when `Π_{j+1}` vanishes on the gradients
+(`polarisationForm_comp_chainMinimiser_planeWaveField`).
+
+The source assumes moreover that the derivative of `𝔣_{j+1}` at `0` vanishes; for a simple group
+this follows from the invariance under the constant gauge transformations
+(`fderiv_eq_zero_of_comp_adField`), as in the proof of `S-prop:gaussian-total`.  The proof is the
+source's: `F(U_{n+1}(e^{iB})) = 𝔣_{j+1}(B'_{j+1}(B))` (`comp_chainMinimiser_eventuallyEq`) and the
+chain rule of the second order (`polarisationForm_comp`). -/
+theorem polarisationForm_comp_chainMinimiser [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : Fin (n + 1))
+        (F : Config N (P.chainScales n m).size → ℝ),
+        (∀ᶠ B' in 𝓝 0, ∀ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+          (∀ x, u x ∈ G.carrier) → F ((P.levelMinimiser n m j j.is_le B').gauge u) =
+            F (P.levelMinimiser n m j j.is_le B')) →
+        ContDiffAt ℝ 2 (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) 0 →
+          ∀ V : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℂ,
+            polarisationForm (fun B ↦ F (P.chainMinimiser n m B)) V =
+              polarisationForm (fun B' ↦ F (P.levelMinimiser n m j j.is_le B'))
+                (piExtend ℂ (P.linearLevelLift n m j) V) := by
+  filter_upwards [comp_chainMinimiser_eventuallyEq, analyticAt_levelLift]
+    with P heq hlift n m h j F hF hf V
+  have hfinv (w : G.carrier) : (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) ∘
+      adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
+        fun B' ↦ F (P.levelMinimiser n m j j.is_le B') := by
+    filter_upwards [hF] with B' hB'
+    rw [Function.comp_apply, P.levelMinimiser_adField h j.is_le]
+    exact hB' _ fun _ ↦ w.2
+  rw [polarisationForm_congr (heq n m h j F hF)]
+  exact polarisationForm_comp hsimple hf (hlift n m h j).contDiffAt (P.levelLift_zero h j) hfinv
+    (fun w ↦ Eventually.of_forall fun B ↦ P.levelLift_adField h j w B) V
+
+/-- **`S-lem:level-lift`(iv) on the plane waves**: in the setting of
+`polarisationForm_comp_chainMinimiser`, if moreover the polarisation `Π_{j+1}` of
+`𝔣_{j+1}(B') = F(U_{j+1}(e^{iB'}))` vanishes on the gradients (`VanishesOnGradients`), then, for
+every momentum `q ≠ 0` of `T^{(n+1)}` and every amplitude `c ∈ ℂ^4`,
+`Π_F(B^*, B) = Π_{j+1}(V_{j+1}^*, V_{j+1})` on the plane wave `B = c e^{ip·y}`
+(`planeWaveField`), with the field `V_{j+1} = a_{j+1} Q_{j+1} A_*` of the level (`bondField`,
+`levelField`; the source's `a_{j+1} Q_{j+1} H_{n+1} B` up to a gradient): the derivative of the
+lift maps the plane wave to `V_{j+1}` plus a gradient
+(`exists_piExtend_linearLevelLift_planeWaveField`), which drops out
+(`polarisationForm_add_bondGradient`). -/
+theorem polarisationForm_comp_chainMinimiser_planeWaveField [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : Fin (n + 1))
+        (F : Config N (P.chainScales n m).size → ℝ),
+        (∀ᶠ B' in 𝓝 0, ∀ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+          (∀ x, u x ∈ G.carrier) → F ((P.levelMinimiser n m j j.is_le B').gauge u) =
+            F (P.levelMinimiser n m j j.is_le B')) →
+        ContDiffAt ℝ 2 (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) 0 →
+        VanishesOnGradients (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) →
+          ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+            polarisationForm (fun B ↦ F (P.chainMinimiser n m B)) (planeWaveField q c) =
+              polarisationForm (fun B' ↦ F (P.levelMinimiser n m j j.is_le B'))
+                (bondField (levelField (P.chainScales n m) (n + 1) (j + 1) q c)) := by
+  filter_upwards [polarisationForm_comp_chainMinimiser hsimple,
+    exists_piExtend_linearLevelLift_planeWaveField hsimple]
+    with P hcomp hplane n m h j F hF hf hgrad q hq c
+  obtain ⟨ω, hω⟩ := hplane n m h j q hq c
+  rw [hcomp n m h j F hF hf, hω]
+  exact polarisationForm_add_bondGradient hf hgrad _ ω
+
+end CoreLean.WilsonLoop

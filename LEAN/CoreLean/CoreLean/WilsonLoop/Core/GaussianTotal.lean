@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LevelLift
+import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 import CoreLean.WilsonLoop.Core.PolarisationFourier
@@ -45,7 +46,8 @@ steps, which are here named theorems:
 * `gaussianTotal_comp_latticeSymm`: `ℒ_{n+1}` is invariant under the symmetries of `T^{(n+1)}`
   (stronger than the source's use of it; sorried).
 * `polarisationForm_gaussianTotal_planeWaveField`: `S-lem:level-lift`(iv) for the Gaussian total on
-  a plane wave, `Π_ℒ(B^*, B) = Σ_j Π_{j+1}(V_{j+1}^*, V_{j+1})` (sorried).
+  a plane wave, `Π_ℒ(B^*, B) = Σ_j Π_{j+1}(V_{j+1}^*, V_{j+1})`, from its form for one level
+  (`polarisationForm_comp_chainMinimiser_planeWaveField`, `Core/LevelLiftPolarisation.lean`).
 * `polarisationSymbol_gaussianTotal_eq_sum_symbolForm`: the same read on the symbols, by
   `S-eq:symbol-plane-wave` and `S-eq:level-form-symbol` (`Core/PolarisationFourier.lean`);
   `polarisationSymbol_gaussianTotal_sub_eq_sum_symbolForm`: the reduction, from it and
@@ -351,14 +353,17 @@ a_{j+1} Q_{j+1} H_{n+1} B₂)`, which at `B₁ = B^*`, `B₂ = B` is the stateme
 real.  The field `bondField (levelField …)` is `a_{j+1} Q_{j+1} A_*`
 (`Scales.bondField_levelField`, `Core/AliasField.lean`), with the minimiser `A_*` of
 `S-lem:alias-summability`(ii) in place of `H_{n+1} B`, from which it differs by a gradient, on
-which `Π_{j+1}` vanishes (`polarisation_levelFunction_bondGradient`, to be used in the proof).
-The averages `Q_{j+1}` (`Scales.levelAverage`), the lifts `B_{j+1}` (`levelLift`, moved by `w_B`)
-and the chain-rule part of `S-lem:level-lift`(iii) (`exists_hasFDerivAt_levelLift`) are defined
-and proved.  The Landau operator `H_{n+1}` is not defined on our lattice: the split of this
-statement into the parts of `S-lem:level-lift` needs the derivative `D B'_0(0)` of the fine lift
-(`fineLift`), applied componentwise to the plane wave `c e^{ip·y}`, to be `a_0 A_*` up to a
-gradient (`S-lem:level-lift`(ii) with `S-lem:alias-summability`(i),(ii)), and the second-order
-chain rule through `levelLift` of `S-lem:level-lift`(iv), neither of which is proved yet. -/
+which `Π_{j+1}` vanishes (`polarisation_levelFunction_bondGradient`).
+
+The proof: `ℒ_{n+1}` is the sum over the levels of `log Z^{(j)}(U_{n+1}(e^{iB}))`, each of class
+`C²` at `0` (`contDiffAt_comp_chainMinimiser`), so its polarisation is the sum of theirs
+(`polarisationForm_sum`); `Z^{(j)}` is gauge invariant at the minimal configurations of its level
+(`ZeroCouplingSetting.eventually_levelNormalisation_gauge_levelMinimiser`), and each term is
+`S-lem:level-lift`(iv) on the plane wave (`polarisationForm_comp_chainMinimiser_planeWaveField`).
+That rests on two cited statements of `Core/LevelLiftPolarisation.lean`:
+`S-lem:level-lift`(i) (`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`) and
+`S-lem:level-lift`(ii) with `S-lem:alias-summability`(i),(ii) on the plane wave
+(`exists_piExtend_linearFineLift_planeWaveField`). -/
 theorem polarisationForm_gaussianTotal_planeWaveField [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -367,7 +372,22 @@ theorem polarisationForm_gaussianTotal_planeWaveField [ConnectedSpace G.carrier]
           polarisationForm (P.gaussianTotal n m) (planeWaveField q c) =
             ∑ j : Fin (n + 1), polarisationForm (P.levelFunction n m j)
               (bondField (levelField (P.chainScales n m) (n + 1) (j + 1) q c)) := by
-  sorry
+  filter_upwards [contDiffAt_comp_chainMinimiser, contDiffAt_levelFunction,
+    polarisation_levelFunction_bondGradient hsimple,
+    polarisationForm_comp_chainMinimiser_planeWaveField hsimple]
+    with P hC hf hgrad hlevel n m h q hq c
+  -- the term of the level `j + 1`, as a function of the configurations of the fine lattice
+  let F (j : Fin (n + 1)) (U : Config N (P.chainScales n m).size) : ℝ :=
+    Real.log (P.levelNormalisation n m j j.is_le U)
+  have hsum : P.gaussianTotal n m = ∑ j, fun B ↦ F j (P.chainMinimiser n m B) := by
+    ext B
+    simp only [F, ZeroCouplingSetting.gaussianTotal, Finset.sum_apply]
+  have hinv (j : Fin (n + 1)) := (P.eventually_levelNormalisation_gauge_levelMinimiser h j).mono
+    fun B' hB' u hu ↦ congrArg Real.log (hB' u hu)
+  rw [hsum, polarisationForm_sum (F := fun j B ↦ F j (P.chainMinimiser n m B)) _
+    fun j _ ↦ hC n m h j (F j) (hinv j) (hf n m h j)]
+  exact Finset.sum_congr rfl fun j _ ↦ hlevel n m h j (F j) (hinv j) (hf n m h j)
+    (vanishesOnGradients_of_polarisation fun l B ↦ hgrad n m h j l B) q hq c
 
 /-- **The Gaussian total, read on the levels** (the proof of Supplement `S-prop:gaussian-total`,
 "The reduction" and "The symbols", from `S-lem:level-lift`(iv)): in the regime, on every torus

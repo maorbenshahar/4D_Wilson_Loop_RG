@@ -62,7 +62,9 @@ statement for the lifts `B'_{j+1}(B) = (1/i) log M^{j+1}(U_{n+1}(e^{iB}))` of
   `D B'_0(0) = a₀ H_k` up to the gradient of the derivative of `(1/i) log w_B` (if `w_B` is
   differentiable in `B` with `w_0 = 1`, as its axial gauge suggests); it is not proved here.  A
   gradient would not matter to the forms of the levels (`polarisationForm_add_bondGradient`), the
-  averages mapping gradients to gradients (`Scales.levelAverage_bondGradient`).
+  averages mapping gradients to gradients (`Scales.levelAverage_bondGradient`).  What the forms of
+  the levels use of it, `D B'_0(0)` on the plane waves, is stated as a cited theorem,
+  `exists_piExtend_linearFineLift_planeWaveField` (`Core/LevelLiftPolarisation.lean`).
 * **The components.**  The componentwise action is derived from the covariance under the constant
   gauge transformations and Schur's lemma (it needs a simple group), not from the operators: the
   averages `Q_j` act on the components alike by definition (`Scales.piScalarPart_levelAverage`),
