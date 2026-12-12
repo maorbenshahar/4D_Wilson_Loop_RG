@@ -428,14 +428,14 @@ theorem stepField_apply_congr {Y : Finset (Site C.size)} (hY : (C.cells (n + 1) 
 
 /-- **`χ_n(X \ Ω^∼_{n+1})` at the field `eq:step-field` is its value at `V^{out}_n`** (Core,
 `thm:step-identity`, where it stands before the integral over `A`): the field is `V^{out}_n` off
-`𝖻(Ω_{n+1})` (`stepField_apply_of_notMem`), and the test reads it there only
+`𝖻(Ω_{n+1})` (`stepField_mem_extensions`), and the test reads it there only
 (`regionTest_sdiff_unionSites_enlarge_congr`).  So it depends neither on `A` nor on `W`. -/
 theorem regionTest_sdiff_unionSites_enlarge_stepField (X : Finset (Site C.size))
     (A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG) :
     H.regionTest n hk.le (X \ (C.r (n + 1) hk).unionSites (enlarge Ω))
         (H.stepField ℓ hLR Ω W V g A w Vo) =
       H.regionTest n hk.le (X \ (C.r (n + 1) hk).unionSites (enlarge Ω)) Vo :=
-  H.regionTest_sdiff_unionSites_enlarge_congr hk Ω X fun _ hb ↦ H.stepField_apply_of_notMem hb
+  H.regionTest_sdiff_unionSites_enlarge_congr hk Ω X (H.stepField_mem_extensions g A)
 
 end Region
 

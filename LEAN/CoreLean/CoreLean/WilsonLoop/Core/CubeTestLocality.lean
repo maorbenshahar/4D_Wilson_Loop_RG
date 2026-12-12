@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.MinimiserLocality
+import CoreLean.WilsonLoop.Core.StepBonds
 
 /-!
 # The plaquette test of a cube reads the field on `□^{∼4}` only
@@ -332,9 +333,9 @@ only (`HistoryTests.regionTest_congr`).  The "outside" form of `regionTest_shrin
 theorem HistoryTests.regionTest_sdiff_unionSites_enlarge_congr {G : GaugeGroup N}
     [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G) {n : ℕ} (hk : n < C.k)
     (Ω : Finset (C.r (n + 1) hk).Idx) (X : Finset (Site C.size)) {V V' : GField G (C.cellNum n)}
-    (h : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω), V b.1 b.2 = V' b.1 b.2) :
-    H.regionTest n hk.le (X \ (C.r (n + 1) hk).unionSites (enlarge Ω)) V =
-      H.regionTest n hk.le (X \ (C.r (n + 1) hk).unionSites (enlarge Ω)) V' := by
+    (h : V' ∈ GField.extensions (C.stepBonds hk Ω) V) :
+    H.regionTest n hk.le (X \ (C.r (n + 1) hk).unionSites (enlarge Ω)) V' =
+      H.regionTest n hk.le (X \ (C.r (n + 1) hk).unionSites (enlarge Ω)) V := by
   refine H.regionTest_congr fun c hc ↦ Scales.eqOnBondsIn_pointsIn_of_disjoint
     (CubeSystem.disjoint_cubeSupport_unionSites n.le_succ hk c ?_ ?_) h
   · exact fun h' ↦ (mem_sdiff.1 (mem_inner.1 hc (centre_mem_sites c))).2 (mem_unionSites.2 h')

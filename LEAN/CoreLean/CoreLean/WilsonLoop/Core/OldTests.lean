@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.Minimiser
+import CoreLean.WilsonLoop.Core.StepBonds
 import CoreLean.WilsonLoop.Core.StepTests
 
 /-!
@@ -532,7 +533,7 @@ structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
     (heM₁ : eM₁ ≤ C.mT + C.k) (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
     H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn → H.OldTestsRegular O ℓ σ hLR Vn V W ε →
-    ∀ b ∈ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites σ.region),
+    ∀ b ∈ C.stepBonds hk σ.region,
       bondDeviation Vn (H.stepEvaluationField ℓ σ hLR W.sites V Vn) b ≤
         ENNReal.ofReal O.C₁₂ * H.ε n
   /-- (iii), first claim: `‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂` for

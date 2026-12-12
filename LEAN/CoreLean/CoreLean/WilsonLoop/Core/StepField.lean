@@ -16,7 +16,6 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeSystem.stepBonds`: the bonds `𝖻(Ω_{n+1})` with an end in the region.
 * `CoreLean.WilsonLoop.Label.stepOutBonds`: the bonds of `V^{out}_n`;
   `Label.stepCoordinateSets`: the sets `𝖼(Ω_{n+1})`, `𝖻(Ω_{n+1})` of the coordinates.
 * `CoreLean.WilsonLoop.Label.IsStepGaugeInvariant`: the invariance of the factor `Φ` of the
@@ -101,33 +100,6 @@ namespace WilsonLoop
 open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
 variable {N : ℕ}
-
-/-! ### The bonds of a step to a region -/
-
-namespace CubeSystem
-
-variable (C : CubeSystem) {n : ℕ} (hk : n < C.k)
-
-/-- **The bonds `𝖻(Ω_{n+1})` of a step to a region** (Core, `def:step-setting`(ii),
-`thm:step-identity`): the bonds of `T^{(n)}` with an end in the region `Ω_{n+1}`, a union of cubes
-of `𝗋_{n+1}` (`Scales.bondsMeeting`).  The field `eq:step-field` is `V^{out}_n` off them. -/
-abbrev stepBonds (Ω : Finset (C.r (n + 1) hk).Idx) : Finset (Fin 4 × Site (C.cellNum n)) :=
-  C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites Ω)
-
-variable {C hk}
-
-/-- A bond is in `𝖻(Ω_{n+1})` if and only if one of its ends is in the region. -/
-theorem mem_stepBonds {Ω : Finset (C.r (n + 1) hk).Idx} {b : Fin 4 × Site (C.cellNum n)} :
-    b ∈ C.stepBonds hk Ω ↔ (C.cells n hk.le).centre b.2 ∈ (C.r (n + 1) hk).unionSites Ω ∨
-      (C.cells n hk.le).centre (b.2 + unit _ b.1) ∈ (C.r (n + 1) hk).unionSites Ω :=
-  Scales.mem_bondsMeeting
-
-/-- `𝖻(Ω_{n+1})` grows with the region. -/
-theorem stepBonds_mono {Ω Ω' : Finset (C.r (n + 1) hk).Idx} (h : Ω ⊆ Ω') :
-    C.stepBonds hk Ω ⊆ C.stepBonds hk Ω' :=
-  Scales.bondsMeeting_mono (CubeGrid.unionSites_mono h)
-
-end CubeSystem
 
 namespace Label
 

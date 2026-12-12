@@ -244,8 +244,7 @@ structure IsStepField {hG : G.LieInput} (g : ℝ) (A : Fin 4 × Site (C.cellNum 
   apply_of_mem : ∀ b ∈ (ℓ.step σ hLR).stepBoundaryBonds n hk,
     V' b.1 b.2 = expChart (g • A b) * H.stepEvaluationField ℓ σ hLR W V Vn b.1 b.2
   /-- `V'(b) = V_n(b)` at the bonds with no end in `Ω_{n+1}`. -/
-  apply_of_notMem : ∀ b ∉ C.bondsMeeting n hk.le ((C.r (n + 1) hk).unionSites σ.region),
-    V' b.1 b.2 = Vn b.1 b.2
+  apply_of_notMem : ∀ b ∉ C.stepBonds hk σ.region, V' b.1 b.2 = Vn b.1 b.2
 
 end Objects
 
