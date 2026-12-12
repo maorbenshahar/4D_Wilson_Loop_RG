@@ -178,6 +178,7 @@ import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisationExpansion
 import CoreLean.WilsonLoop.Core.LocalisationField
 import CoreLean.WilsonLoop.Core.LocalisationGroups
+import CoreLean.WilsonLoop.Core.LocalisationLocality
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LoopArcs
@@ -487,6 +488,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
