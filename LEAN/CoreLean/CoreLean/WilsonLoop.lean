@@ -163,6 +163,7 @@ import CoreLean.WilsonLoop.Core.LocalFactor
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisationExpansion
 import CoreLean.WilsonLoop.Core.LocalisationField
+import CoreLean.WilsonLoop.Core.LocalisationGroups
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LoopArcs
@@ -564,6 +565,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
 import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
 import CoreLean.WilsonLoop.ForMathlib.Order.Partition.FinpartitionOfIndexed
+import CoreLean.WilsonLoop.ForMathlib.Order.Setoid.Basic
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted

@@ -36,6 +36,11 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 
 * `SimpleGraph.sum_componentsMeet`: a sum over the finite sets all of whose components meet `t`
   is a sum over the families of components which meet `t`.
+* `SimpleGraph.touchingPart_eq_part_of_isClique`,
+  `SimpleGraph.touchingPart_eq_or_disjoint_of_isClique`: the part of `s` touching a clique is one
+  component or empty, so the parts touching two cliques are equal or disjoint.
+* `SimpleGraph.sup_fromSets_eq_of_isClique`: the sets of a family which are cliques of `Γ` do not
+  change `Γ ⊔ fromSets D`.
 * `SimpleGraph.parts_componentsIn_eq_iff`: the components of `s` are a family `S` iff `S` is a
   family of components with union `s`; `SimpleGraph.componentsInEquiv`: the bijection between
   finite sets and families of components.
@@ -332,6 +337,56 @@ theorem disjoint_touchingPart {C : Finset α} (hC : C ∈ (Γ.componentsIn s).pa
   Finset.disjoint_left.2 fun _ haC ha ↦
     (mem_touchingPart.1 ha).2 ((Γ.componentsIn s).part_eq_of_mem hC haC ▸ hCt)
 
+/-- The part touching a union of sets is the union of the parts touching them. -/
+theorem touchingPart_biUnion {κ : Type*} (u : Finset κ) (t : κ → Finset α) :
+    Γ.touchingPart s (u.biUnion t) = u.biUnion fun k ↦ Γ.touchingPart s (t k) := by
+  ext a
+  simp only [mem_touchingPart, mem_biUnion, disjoint_biUnion_right, not_forall]
+  exact ⟨fun ⟨ha, k, hk, h⟩ ↦ ⟨k, hk, ha, h⟩, fun ⟨k, hk, ha, h⟩ ↦ ⟨ha, k, hk, h⟩⟩
+
+/-- **Nothing of `s` touches a set disjoint from `s`.** -/
+@[simp]
+theorem touchingPart_eq_empty_iff : Γ.touchingPart s t = ∅ ↔ Disjoint s t := by
+  refine ⟨fun h ↦ Finset.disjoint_left.2 fun a has hat ↦ ?_, fun h ↦ ?_⟩
+  · simpa [h] using mem_touchingPart_of_mem (Γ := Γ) has hat
+  · refine eq_empty_of_forall_notMem fun a ha ↦ (mem_touchingPart.1 ha).2 ?_
+    exact Finset.disjoint_of_subset_left ((Γ.componentsIn s).part_subset a) h
+
+/-- **The part of `s` touching a clique is the component of any of its vertices in `s`.** -/
+theorem touchingPart_eq_part_of_isClique (ht : Γ.IsClique (t : Set α)) (has : a ∈ s)
+    (hat : a ∈ t) : Γ.touchingPart s t = (Γ.componentsIn s).part a := by
+  have hts : s ∩ t ⊆ (Γ.componentsIn s).part a := subset_part_componentsIn_of_isClique
+    (ht.subset (coe_subset.2 inter_subset_right)) inter_subset_left (mem_inter.2 ⟨has, hat⟩)
+  ext b
+  rw [mem_touchingPart]
+  refine ⟨fun ⟨hbs, hbt⟩ ↦ ?_, fun hb ↦ ⟨(Γ.componentsIn s).part_subset a hb, ?_⟩⟩
+  · obtain ⟨c, hcb, hct⟩ := not_disjoint_iff.1 hbt
+    have hcs : c ∈ s := (Γ.componentsIn s).part_subset b hcb
+    have hc : (Γ.componentsIn s).part c = (Γ.componentsIn s).part a :=
+      (Γ.componentsIn s).part_eq_of_mem ((Γ.componentsIn s).part_mem.2 has)
+        (hts (mem_inter.2 ⟨hcs, hct⟩))
+    rw [← hc, (Γ.componentsIn s).part_eq_of_mem ((Γ.componentsIn s).part_mem.2 hbs) hcb]
+    exact (Γ.componentsIn s).mem_part_self.2 hbs
+  · rw [(Γ.componentsIn s).part_eq_of_mem ((Γ.componentsIn s).part_mem.2 has) hb]
+    exact not_disjoint_iff.2 ⟨a, (Γ.componentsIn s).mem_part_self.2 has, hat⟩
+
+/-- **The parts touching two cliques are equal or disjoint**: each is empty or one component. -/
+theorem touchingPart_eq_or_disjoint_of_isClique {t' : Finset α} (ht : Γ.IsClique (t : Set α))
+    (ht' : Γ.IsClique (t' : Set α)) :
+    Γ.touchingPart s t = Γ.touchingPart s t' ∨
+      Disjoint (Γ.touchingPart s t) (Γ.touchingPart s t') := by
+  by_cases h : Disjoint s t
+  · exact Or.inr (by simp [touchingPart_eq_empty_iff.2 h])
+  by_cases h' : Disjoint s t'
+  · exact Or.inr (by simp [touchingPart_eq_empty_iff.2 h'])
+  obtain ⟨a, has, hat⟩ := not_disjoint_iff.1 h
+  obtain ⟨b, hbs, hbt⟩ := not_disjoint_iff.1 h'
+  rw [touchingPart_eq_part_of_isClique ht has hat, touchingPart_eq_part_of_isClique ht' hbs hbt]
+  by_cases hab : (Γ.componentsIn s).part a = (Γ.componentsIn s).part b
+  · exact Or.inl hab
+  · exact Or.inr ((Γ.componentsIn s).disjoint ((Γ.componentsIn s).part_mem.2 has)
+      ((Γ.componentsIn s).part_mem.2 hbs) hab)
+
 /-- **The part touching `t` is all of `s` iff every component of `s` meets `t`.** -/
 theorem touchingPart_eq_self_iff : Γ.touchingPart s t = s ↔ Γ.ComponentsMeet s t := by
   refine ⟨fun h C hC hCt ↦ ?_, fun h ↦ touchingPart_subset.antisymm fun a ha ↦
@@ -411,6 +466,10 @@ theorem fromSets_le_iff : fromSets D ≤ Γ ↔ ∀ i, Γ.IsClique {a | a ∈ D 
 theorem isClique_fromSets (i : ι) : (fromSets D).IsClique {a | a ∈ D i} :=
   fromSets_le_iff.1 le_rfl i
 
+/-- Every set of the family is a clique of `Γ ⊔ fromSets D`. -/
+theorem isClique_sup_fromSets (i : ι) : (Γ ⊔ fromSets D).IsClique {a | a ∈ D i} :=
+  (isClique_fromSets i).mono le_sup_right
+
 /-- The graph of a family of sets grows with the sets. -/
 theorem fromSets_mono (h : ∀ i, ∀ a, a ∈ D i → a ∈ D' i) : fromSets D ≤ fromSets D' :=
   fromSets_le_iff.2 fun i _ ha _ hb hab ↦ (isClique_fromSets i) (h i _ ha) (h i _ hb) hab
@@ -448,6 +507,18 @@ theorem separated_sup_fromSets_iff :
     refine ⟨(h a ha b hb).1, fun hab ↦ hab.elim (h a ha b hb).2 fun hab ↦ ?_⟩
     obtain ⟨-, i, hia, hib⟩ := fromSets_adj.1 hab
     exact hD i ⟨⟨a, ha, hia⟩, ⟨b, hb, hib⟩⟩
+
+/-- **The sets which are cliques of `Γ` do not change `Γ ⊔ fromSets D`**: if every `D i` outside
+a subfamily `p` is a clique of `Γ`, the graph is that of the subfamily. -/
+theorem sup_fromSets_eq_of_isClique {p : ι → Prop}
+    (h : ∀ i, ¬p i → Γ.IsClique {a | a ∈ D i}) :
+    Γ ⊔ fromSets D = Γ ⊔ fromSets fun i : {i // p i} ↦ D i := by
+  refine le_antisymm (sup_le le_sup_left fun a b hab ↦ ?_)
+    (sup_le_sup_left (fromSets_le_iff.2 fun i : {i // p i} ↦ isClique_fromSets (D := D) i.1) Γ)
+  obtain ⟨hne, i, ha, hb⟩ := fromSets_adj.1 hab
+  by_cases hi : p i
+  · exact Or.inr (fromSets_adj.2 ⟨hne, ⟨i, hi⟩, ha, hb⟩)
+  · exact Or.inl (h i hi ha hb hne)
 
 end FromSets
 
