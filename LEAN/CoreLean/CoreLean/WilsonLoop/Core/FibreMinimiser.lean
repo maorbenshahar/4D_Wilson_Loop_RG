@@ -15,27 +15,41 @@ that it is one:
 
 * `MomentumMinimal.fibreMinimiser`: the explicit minimiser `a_*(l) = Δ(l)⁻¹ \overline{w(l)} λ̂ +
   α(l) ∂(l)` of the proof of `fibre_min` (Supplement `S-lem:alias-summability`(ii)), with
-  `MomentumMinimal.adm_fibreMinimiser` (it is admissible) and `Fq_fibreMinimiser_le` (it minimises
-  `F`), on an abstract fibre;
+  `MomentumMinimal.adm_fibreMinimiser` (it is admissible), `Fq_fibreMinimiser_le` (it minimises
+  `F`) and `Fq_fibreMinimiser` (`F(a_*) = V`), on an abstract fibre;
+* `MomentumMinimal.isLeast_Fq`: upstream's `fibre_min` as a least element, `V` the least value of
+  `F` on the admissible families;
+* `WilsonLoop.isLeast_Fq_aliasDsym`, `WilsonLoop.VF_aliasDsym_aliasWeight`: upstream's
+  `fibre_minimum` as a least element, with the least value the weighted wedge norm
+  `½ Σ_{μν} σ_{μν}(p) |∂¹_μ(p) b_ν - ∂¹_ν(p) b_μ|²` (`weightedWedgeNormSq`), and so `V` for the
+  fibre of `p` is that weighted wedge norm;
 * `WilsonLoop.fibreAverage r p a`, `WilsonLoop.fibreEnergy r p a`: the average and the energy of a
   family of amplitudes at the aliases `m ∈ box r` of `p`, for `L^k = 2r + 1`;
-* `WilsonLoop.re_minimalSymbol_form_le_fibreEnergy`: `Δ̂_k(p)[b] ≤ F(a)` for every `a` with the
-  average `b` (upstream's `fibre_minimum`);
+* `WilsonLoop.weightedWedgeNormSq_le_fibreEnergy`: `½ Σ_{μν} σ_{μν}(p) |∂¹_μ b_ν - ∂¹_ν b_μ|² ≤
+  F(a)` for every `a` with the average `b`;
 * `WilsonLoop.aliasMinimiser_eq_fibreMinimiser`: the minimiser `â_*` of
   `S-lem:alias-summability`(ii) (`aliasMinimiser`) is `fibreMinimiser` for the fibre of `p`
   (`aliasDsym`, `aliasWeight`);
-* `WilsonLoop.fibreAverage_aliasMinimiser`, `WilsonLoop.fibreEnergy_aliasMinimiser`: `â_*` has the
-  average `b` and the energy `Δ̂_k(p)[b]`: it is upstream's minimiser of `fibre_minimum`, named;
-* `WilsonLoop.isLeast_fibreEnergy`: `Δ̂_k(p)[b]` is the least energy of the families with the
-  average `b`.
+* `WilsonLoop.fibreAverage_aliasMinimiser`,
+  `WilsonLoop.fibreEnergy_aliasMinimiser_eq_weightedWedgeNormSq`: `â_*` has the average `b` and the
+  energy `½ Σ_{μν} σ_{μν}(p) |∂¹_μ b_ν - ∂¹_ν b_μ|²`: it is upstream's minimiser of
+  `fibre_minimum`, named;
+* `WilsonLoop.isLeast_fibreEnergy_weightedWedgeNormSq`: the weighted wedge norm is the least energy
+  of the families with the average `b` (Core `eq:minimal-form` on one fibre).
+
+The statements `re_minimalSymbol_form_le_fibreEnergy`, `fibreEnergy_aliasMinimiser` and
+`isLeast_fibreEnergy` are the same with the value written `Δ̂_k(p)[b] = Re (b^* Δ̂_k(p) b)`
+(`re_minimalSymbol_form`).
 
 ## Implementation notes
 
 The proof of `Fq_fibreMinimiser_le` is the dual-vector argument of upstream's `fibre_min`, which
-proves the same facts inside an existential; restating `fibre_min` with the explicit minimiser
-(an upstream candidate) would make the two one proof.  The minimality is proved directly, so the
-value `VF` of `fibre_min` is not needed here: the value of the minimiser follows from upstream's
-`fibre_minimum`.
+proves the same facts inside an existential.  It is not derived from `fibre_min`: that would add
+the hypothesis `u(l₀) ≠ 0`, which the minimality does not need.  Restating `fibre_min` with the
+explicit minimiser (an upstream candidate) would make the two one proof.  The value `F(a_*) = V`
+and the value `V = ½ Σ σ_{μν} |∂¹_μ b_ν - ∂¹_ν b_μ|²` of the fibre of `p` follow from the
+uniqueness of least elements, against upstream's `fibre_min` and `fibre_minimum`, rather than by
+computation.
 
 ## References
 
@@ -201,6 +215,26 @@ theorem Fq_fibreMinimiser_le (hΔ : ∀ l, 0 < nsq (D l)) (hφ : ∀ μ, 0 < phi
         rw [sum_sub_distrib, ← mul_sum, ← Complex.re_sum, hsum1, hsum2]
     _ ≤ _ := sum_le_sum fun l _ ↦ key (D l) (a l) (v l) (hΔ l) (hDv l)
 
+omit [DecidableEq ι] in
+/-- **The minimum on a fibre** (Core `prop:momentum-space`(iv); upstream's `fibre_min` as a least
+element): `V = ½ Σ_{μν} |∂¹_μ b_ν - ∂¹_ν b_μ|² / (S φ_μ φ_ν)` (`VF`) is the least value of `F` on
+the admissible families. -/
+theorem isLeast_Fq (hΔ : ∀ l, 0 < nsq (D l)) (hφ : ∀ μ, 0 < phiF D w μ) (hS : 0 < SF D w d)
+    (hwd : ∀ l μ, w l μ * D l μ = (u l : ℂ) * d μ) (hu0 : u l0 ≠ 0) :
+    IsLeast (Fq D '' {a | Adm w b a}) (VF D w d b) := by
+  classical
+  obtain ⟨hle, a, ha, hval⟩ := fibre_min D w d b u hΔ hφ hS hwd l0 hu0
+  exact ⟨⟨a, ha, hval⟩, by rintro _ ⟨a, ha, rfl⟩; exact hle a ha⟩
+
+/-- **The value of the minimiser** (Core `prop:momentum-space`(iv)): `F(a_*) = V`. -/
+theorem Fq_fibreMinimiser (hΔ : ∀ l, 0 < nsq (D l)) (hφ : ∀ μ, 0 < phiF D w μ)
+    (hS : 0 < SF D w d) (hwd : ∀ l μ, w l μ * D l μ = (u l : ℂ) * d μ) (hu0 : u l0 ≠ 0) :
+    Fq D (fibreMinimiser D w d b u l0) = VF D w d b := by
+  have h := isLeast_Fq (b := b) l0 hΔ hφ hS hwd hu0
+  obtain ⟨a, ha, hval⟩ := h.1
+  exact le_antisymm (hval ▸ Fq_fibreMinimiser_le l0 hΔ hφ hS hwd a ha)
+    (h.2 ⟨_, adm_fibreMinimiser l0 hΔ hφ hwd hu0, rfl⟩)
+
 end Minimiser
 
 end CoreLean.MomentumMinimal
@@ -333,6 +367,37 @@ theorem SF_aliasDsym_aliasWeight_pos (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p 
   exact sum_pos' (fun μ _ ↦ div_nonneg (sq_nonneg _) (hφ μ).le)
     ⟨ν, mem_univ _, div_pos (by positivity) (hφ ν)⟩
 
+variable (r) in
+/-- `u_k(p) ≠ 0` for `p ∈ [-π, π]^4` (`uk_ne_zero`), at the alias `l₀ = 0` of `p`: the hypothesis
+`hu0` of `MomentumMinimal.fibre_min` for the fibre of `p`. -/
+theorem uk_shift_zero_ne_zero (hp : ∀ μ, |p μ| ≤ Real.pi) : uk (2 * r + 1) (shift p 0) ≠ 0 := by
+  rw [shift_zero]
+  exact uk_ne_zero (by omega) hp
+
+variable (r) in
+/-- **The minimum on the fibre of `p`** (Core `prop:momentum-space`(iv), `eq:minimal-form` on one
+fibre; upstream's `fibre_minimum` as a least element): for `p ∈ [-π, π]^4 \ {0}`, the least energy
+`F(a)` of the families `a` of amplitudes at the aliases `l ∈ box r` of `p` with the average `b` is
+`½ Σ_{μν} σ_{μν}(p) |∂¹_μ(p) b_ν - ∂¹_ν(p) b_μ|²`, the weighted wedge norm of `∂¹(p)` and `b`. -/
+theorem isLeast_Fq_aliasDsym (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) (b : Fin 4 → ℂ) :
+    IsLeast (Fq (aliasDsym r p) '' {a | Adm (aliasWeight r p) b a})
+      (weightedWedgeNormSq (fun μ ν ↦ sigma r μ ν p) (d1sym p) b) := by
+  obtain ⟨hle, a, ha, hval⟩ := fibre_minimum r hp hp0 b
+  exact ⟨⟨a, ha, hval⟩, by rintro _ ⟨a, ha, rfl⟩; exact hle a ha⟩
+
+variable (r) in
+/-- **The value `V` of the fibre of `p`** (the proof of Core `prop:momentum-space`(iv), with
+`σ_{μν} = (S φ_μ φ_ν)⁻¹`): `V = ½ Σ_{μν} σ_{μν}(p) |∂¹_μ(p) b_ν - ∂¹_ν(p) b_μ|²` for
+`p ∈ [-π, π]^4 \ {0}`.  Both are the least energy (`MomentumMinimal.isLeast_Fq`,
+`isLeast_Fq_aliasDsym`). -/
+theorem VF_aliasDsym_aliasWeight (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) (b : Fin 4 → ℂ) :
+    VF (aliasDsym r p) (aliasWeight r p) (d1sym p) b =
+      weightedWedgeNormSq (fun μ ν ↦ sigma r μ ν p) (d1sym p) b :=
+  (isLeast_Fq (u := fun l : box r ↦ uk (2 * r + 1) (shift p l)) ⟨0, zero_mem_box r⟩
+    (nsq_aliasDsym_pos r hp hp0) (phiF_aliasDsym_aliasWeight_pos r hp hp0)
+    (SF_aliasDsym_aliasWeight_pos r hp hp0) aliasWeight_mul_aliasDsym
+    (uk_shift_zero_ne_zero r hp)).unique (isLeast_Fq_aliasDsym r hp hp0 b)
+
 variable (r p) in
 /-- The minimal form is real: `star c ⬝ᵥ Δ̂_k(p) c` is the real number `Δ̂_k(p)[c]`
 (`minimalSymbol_form`). -/
@@ -342,16 +407,24 @@ theorem ofReal_re_minimalSymbol_form (c : Fin 4 → ℂ) :
 
 variable (r) in
 /-- **The minimal form is at most the energy** (Core `prop:momentum-space`(iv), upstream's
-`fibre_minimum`): `Δ̂_k(p)[b] ≤ F(a)` for every family `a` of amplitudes at the aliases of
-`p ∈ [-π, π]^4 \ {0}` with the average `b`. -/
+`fibre_minimum`): `½ Σ_{μν} σ_{μν}(p) |∂¹_μ(p) b_ν - ∂¹_ν(p) b_μ|² ≤ F(a)` for every family `a` of
+amplitudes at the aliases of `p ∈ [-π, π]^4 \ {0}` with the average `b`. -/
+theorem weightedWedgeNormSq_le_fibreEnergy (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0)
+    (a : (Fin 4 → ℤ) → Fin 4 → ℂ) :
+    weightedWedgeNormSq (fun μ ν ↦ sigma r μ ν p) (d1sym p) (fibreAverage r p a) ≤
+      fibreEnergy r p a := by
+  rw [fibreEnergy_eq_Fq]
+  exact (isLeast_Fq_aliasDsym r hp hp0 _).2 ⟨_, fun μ ↦ (fibreAverage_eq_sum a μ).symm, rfl⟩
+
+variable (r) in
+/-- **The minimal form is at most the energy**, in the form `Δ̂_k(p)[b] ≤ F(a)`
+(`weightedWedgeNormSq_le_fibreEnergy`, `re_minimalSymbol_form`). -/
 theorem re_minimalSymbol_form_le_fibreEnergy (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0)
     (a : (Fin 4 → ℤ) → Fin 4 → ℂ) :
     (star (fibreAverage r p a) ⬝ᵥ (minimalSymbol r p *ᵥ fibreAverage r p a)).re ≤
       fibreEnergy r p a := by
-  have h := (fibre_minimum r hp hp0 (fibreAverage r p a)).1 (fun l ↦ a l) fun μ ↦
-    (fibreAverage_eq_sum a μ).symm
-  rw [minimalSymbol_form, Complex.ofReal_re, fibreEnergy_eq_Fq]
-  exact h
+  rw [re_minimalSymbol_form]
+  exact weightedWedgeNormSq_le_fibreEnergy r hp hp0 a
 
 variable (r) in
 /-- **The minimiser has the average `b`** (the proof of Supplement `S-lem:alias-summability`(ii)):
@@ -360,45 +433,60 @@ variable (r) in
 theorem fibreAverage_aliasMinimiser (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
     fibreAverage r p (aliasMinimiser r p c) = c := by
   have h := adm_fibreMinimiser (D := aliasDsym r p) (w := aliasWeight r p)
-    (u := fun l : box r ↦ uk (2 * r + 1) (shift p l)) (l0 := ⟨0, zero_mem_box r⟩) (b := c)
+    (u := fun l : box r ↦ uk (2 * r + 1) (shift p l)) (b := c) ⟨0, zero_mem_box r⟩
     (nsq_aliasDsym_pos r hp hp0) (phiF_aliasDsym_aliasWeight_pos r hp hp0)
-    aliasWeight_mul_aliasDsym (by rw [shift_zero]; exact uk_ne_zero (by omega) hp)
+    aliasWeight_mul_aliasDsym (uk_shift_zero_ne_zero r hp)
   ext μ
   rw [fibreAverage_eq_sum, ← h μ]
   exact sum_congr rfl fun l _ ↦ by rw [aliasMinimiser_eq_fibreMinimiser c l.2]
 
 variable (r) in
-/-- **The minimiser has the energy `Δ̂_k(p)[c]`** (Core `prop:momentum-space`(iv), the proof of
-Supplement `S-lem:alias-summability`(ii)): `F(â_*) = Δ̂_k(p)[c]` for `p ∈ [-π, π]^4 \ {0}`.  With
-`fibreAverage_aliasMinimiser` and `re_minimalSymbol_form_le_fibreEnergy`, `â_*` is the minimiser
-of upstream's `fibre_minimum`. -/
+/-- **The minimiser has the energy `½ Σ_{μν} σ_{μν}(p) |∂¹_μ(p) c_ν - ∂¹_ν(p) c_μ|²`** (Core
+`prop:momentum-space`(iv), the proof of Supplement `S-lem:alias-summability`(ii)) for
+`p ∈ [-π, π]^4 \ {0}`: `F(â_*) = V` (`MomentumMinimal.Fq_fibreMinimiser`,
+`VF_aliasDsym_aliasWeight`).  With `fibreAverage_aliasMinimiser` and
+`weightedWedgeNormSq_le_fibreEnergy`, `â_*` is the minimiser of upstream's `fibre_minimum`. -/
+theorem fibreEnergy_aliasMinimiser_eq_weightedWedgeNormSq (hp : ∀ μ, |p μ| ≤ Real.pi)
+    (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
+    fibreEnergy r p (aliasMinimiser r p c) =
+      weightedWedgeNormSq (fun μ ν ↦ sigma r μ ν p) (d1sym p) c := by
+  rw [fibreEnergy_eq_Fq, ← VF_aliasDsym_aliasWeight r hp hp0,
+    ← Fq_fibreMinimiser (u := fun l : box r ↦ uk (2 * r + 1) (shift p l)) ⟨0, zero_mem_box r⟩
+      (nsq_aliasDsym_pos r hp hp0) (phiF_aliasDsym_aliasWeight_pos r hp hp0)
+      (SF_aliasDsym_aliasWeight_pos r hp hp0) aliasWeight_mul_aliasDsym
+      (uk_shift_zero_ne_zero r hp)]
+  exact congrArg _ (funext fun l ↦ aliasMinimiser_eq_fibreMinimiser c l.2)
+
+variable (r) in
+/-- **The minimiser has the energy `Δ̂_k(p)[c]`**
+(`fibreEnergy_aliasMinimiser_eq_weightedWedgeNormSq`, `re_minimalSymbol_form`). -/
 theorem fibreEnergy_aliasMinimiser (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
     fibreEnergy r p (aliasMinimiser r p c) = (star c ⬝ᵥ (minimalSymbol r p *ᵥ c)).re := by
-  refine le_antisymm ?_ ?_
-  · obtain ⟨a, ha, hval⟩ := (fibre_minimum r hp hp0 c).2
-    have h := Fq_fibreMinimiser_le (D := aliasDsym r p) (w := aliasWeight r p)
-      (u := fun l : box r ↦ uk (2 * r + 1) (shift p l)) (l0 := ⟨0, zero_mem_box r⟩) (b := c)
-      (nsq_aliasDsym_pos r hp hp0) (phiF_aliasDsym_aliasWeight_pos r hp hp0)
-      (SF_aliasDsym_aliasWeight_pos r hp hp0) aliasWeight_mul_aliasDsym a ha
-    rw [minimalSymbol_form, Complex.ofReal_re, weightedWedgeNormSq, ← hval, fibreEnergy_eq_Fq]
-    convert h using 2
-    · exact funext fun l ↦ aliasMinimiser_eq_fibreMinimiser c l.2
-    · rfl
-  · simpa only [fibreAverage_aliasMinimiser r hp hp0 c] using
-      re_minimalSymbol_form_le_fibreEnergy r hp hp0 (aliasMinimiser r p c)
+  rw [re_minimalSymbol_form]
+  exact fibreEnergy_aliasMinimiser_eq_weightedWedgeNormSq r hp hp0 c
 
 variable (r) in
 /-- **The minimal form is the least energy** (Core `prop:momentum-space`(iv), `eq:minimal-form` on
-one fibre): for `p ∈ [-π, π]^4 \ {0}`, `Δ̂_k(p)[c]` is the least energy `F(a)` of the families
-`a` of amplitudes at the aliases of `p` with the average `c`, attained at the minimiser
-`aliasMinimiser r p c`. -/
+one fibre): for `p ∈ [-π, π]^4 \ {0}`, `½ Σ_{μν} σ_{μν}(p) |∂¹_μ(p) c_ν - ∂¹_ν(p) c_μ|²` is the
+least energy `F(a)` of the families `a` of amplitudes at the aliases of `p` with the average `c`,
+attained at the minimiser `aliasMinimiser r p c`. -/
+theorem isLeast_fibreEnergy_weightedWedgeNormSq (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0)
+    (c : Fin 4 → ℂ) :
+    IsLeast (fibreEnergy r p '' {a | fibreAverage r p a = c})
+      (weightedWedgeNormSq (fun μ ν ↦ sigma r μ ν p) (d1sym p) c) := by
+  refine ⟨⟨aliasMinimiser r p c, fibreAverage_aliasMinimiser r hp hp0 c,
+    fibreEnergy_aliasMinimiser_eq_weightedWedgeNormSq r hp hp0 c⟩, ?_⟩
+  rintro _ ⟨a, rfl, rfl⟩
+  exact weightedWedgeNormSq_le_fibreEnergy r hp hp0 a
+
+variable (r) in
+/-- **The minimal form is the least energy**, in the form `Δ̂_k(p)[c]`
+(`isLeast_fibreEnergy_weightedWedgeNormSq`, `re_minimalSymbol_form`). -/
 theorem isLeast_fibreEnergy (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
     IsLeast (fibreEnergy r p '' {a | fibreAverage r p a = c})
       (star c ⬝ᵥ (minimalSymbol r p *ᵥ c)).re := by
-  refine ⟨⟨aliasMinimiser r p c, fibreAverage_aliasMinimiser r hp hp0 c,
-    fibreEnergy_aliasMinimiser r hp hp0 c⟩, ?_⟩
-  rintro _ ⟨a, rfl, rfl⟩
-  exact re_minimalSymbol_form_le_fibreEnergy r hp hp0 a
+  rw [re_minimalSymbol_form]
+  exact isLeast_fibreEnergy_weightedWedgeNormSq r hp hp0 c
 
 end Fibre
 

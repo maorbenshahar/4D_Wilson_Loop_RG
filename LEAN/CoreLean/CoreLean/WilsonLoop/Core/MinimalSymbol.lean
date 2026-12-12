@@ -21,7 +21,7 @@ matrix whose form is `½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|�
 ## Main statements
 
 * `minimalSymbol_form`: `star c ⬝ᵥ Δ̂_k(p) c = ½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|²`, the
-  weighted wedge norm `weightedWedgeNormSq σ(p) ∂¹(p) c`.
+  weighted wedge norm `weightedWedgeNormSq σ(p) ∂¹(p) c`; `re_minimalSymbol_form`, its real part.
 * `minimalFormLowerConst_mul_curvatureNormSq_le`, `re_minimalSymbol_form_le`: the bounds
   `γ'_0 |∂¹b|² ≤ Δ̂_k(p)[b] ≤ γ'_1 |∂¹b|²` (`S-eq:coarse-action-bounds`).
 * `minimalSymbol_mulVec_d1sym`, `star_d1sym_vecMul_minimalSymbol`: `Δ̂_k(p)` annihilates the
@@ -96,6 +96,13 @@ theorem minimalSymbol_form (r : ℕ) (p : Fin 4 → ℝ) (c : Fin 4 → ℂ) :
   refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun ν _ ↦ ?_
   ring
 
+/-- **The minimal form as a real number** (Core `eq:minimal-form` on one fibre):
+`Re (star c ⬝ᵥ Δ̂_k(p) c) = ½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|²`. -/
+theorem re_minimalSymbol_form (r : ℕ) (p : Fin 4 → ℝ) (c : Fin 4 → ℂ) :
+    (star c ⬝ᵥ (minimalSymbol r p *ᵥ c)).re =
+      weightedWedgeNormSq (fun μ ν ↦ sigma r μ ν p) (d1sym p) c := by
+  rw [minimalSymbol_form, Complex.ofReal_re]
+
 /-- **`γ'_0`** of Core `prop:momentum-space`(iv): `γ_0 γ_1^{-2}`, the lower bound of the symbols
 `σ_{μν}` (`MomentumSymbols.sigma_bounds`). -/
 def minimalFormLowerConst : ℝ :=
@@ -122,7 +129,7 @@ theorem minimalFormUpperConst_pos : 0 < minimalFormUpperConst := by
 theorem minimalFormLowerConst_mul_curvatureNormSq_le (r : ℕ) {p : Fin 4 → ℝ}
     (hp : ∀ i, |p i| ≤ Real.pi) (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
     minimalFormLowerConst * curvatureNormSq p c ≤ (star c ⬝ᵥ (minimalSymbol r p *ᵥ c)).re := by
-  rw [minimalSymbol_form, Complex.ofReal_re]
+  rw [re_minimalSymbol_form]
   exact mul_wedgeNormSq_le_weightedWedgeNormSq (fun μ ν ↦ (sigma_bounds r μ ν hp hp0).1) _ _
 
 /-- **The upper bound of `S-eq:coarse-action-bounds`** at one momentum:
@@ -131,7 +138,7 @@ theorem minimalFormLowerConst_mul_curvatureNormSq_le (r : ℕ) {p : Fin 4 → �
 theorem re_minimalSymbol_form_le (r : ℕ) {p : Fin 4 → ℝ} (hp : ∀ i, |p i| ≤ Real.pi)
     (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
     (star c ⬝ᵥ (minimalSymbol r p *ᵥ c)).re ≤ minimalFormUpperConst * curvatureNormSq p c := by
-  rw [minimalSymbol_form, Complex.ofReal_re]
+  rw [re_minimalSymbol_form]
   exact weightedWedgeNormSq_le_mul_wedgeNormSq (fun μ ν ↦ (sigma_bounds r μ ν hp hp0).2) _ _
 
 /-- The curvature of a gradient vanishes: `w^{μν}(p) ⬝ᵥ ∂¹(p) = 0`. -/
