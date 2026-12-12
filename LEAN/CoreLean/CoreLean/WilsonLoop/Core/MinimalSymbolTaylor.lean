@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.KernelSymbol
 import CoreLean.WilsonLoop.Core.MinimalSymbol
+import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -14,14 +15,13 @@ kernel (Core `lem:action-coefficient`(ii),(iii): the moments of `Π^a` are those
 Here it is read on the closed form of the symbol.  Its entries are
 `Δ̂_{ab}(p) = δ_{ab} Σ_μ σ_{aμ}(p) |∂¹_μ|² - σ_{ab}(p) ∂¹_a conj ∂¹_b` (`minimalSymbol_apply`), with
 `∂¹_μ = e^{ip_μ} - 1 = ip_μ + O(p_μ²)`; so the bound reduces to `σ_{μν}(p) = 1 + O(|p|²)`
-uniformly in `k` (`exists_abs_sigma_sub_one_le`, sorried).
+uniformly in `k` (`MomentumSymbols.abs_sigma_sub_one_le`, `Core/MomentumSigma.lean`).
 
 ## Main statements
 
 * `MomentumSymbols.sigma_comm`: `σ_{μν} = σ_{νμ}`.
 * `minimalSymbol_zero`: `Δ̂_k(0) = 0`.
 * `minimalSymbol_apply`: the entries of `Δ̂_k(p)`.
-* `exists_abs_sigma_sub_one_le` (sorried): `|σ_{μν}(p) - 1| ≤ C|p|²`, uniformly in `k`.
 * `exists_norm_minimalSymbol_sub_transverseSymbol_le`: `‖Δ̂_k(p) - (|p|² - ppᵀ)‖ ≤ C|p|³`, uniformly
   in `k`.
 
@@ -66,27 +66,15 @@ theorem minimalSymbol_apply (r : ℕ) (p : Fin 4 → ℝ) (a b : Fin 4) :
   fin_cases a <;> fin_cases b <;>
     simp [vecMulVec_apply, h10, h20, h30, h21, h31, h32] <;> ring
 
-/-- **The symbols `σ_{μν}` at small momenta** (what the proof of Supplement `S-prop:gaussian-total`
-uses of Core `lem:action-coefficient`(iii), read on the closed form of the symbol of the action):
-there is a number `C ≥ 0` such that `|σ_{μν}(p) - 1| ≤ C|p|²` for every `r`, all `μ, ν` and every
-`p ∈ [-π, π]^4 \ {0}`.  Each `Δ₀ φ_μ` is `1 + O(|p|²)`, the alias `l = 0` giving
-`|u_k|²|v_μ|² Δ₀/Δ = 1 + O(|p|²)` and the others `O(|p|²)` uniformly in `k` (adapting the
-argument of upstream's `MomentumSymbols.phi_bounds`, which bounds them by `O(1)` through
-`Δ₀ ≤ 4π²`, keeping the factor `Δ₀(p') ≤ |p'|²`), and `Σ_λ |∂¹_λ|²/Δ₀ = 1`. -/
-theorem exists_abs_sigma_sub_one_le :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (r : ℕ) (μ ν : Fin 4) (p : Fin 4 → ℝ), (∀ i, |p i| ≤ Real.pi) →
-      p ≠ 0 → |sigma r μ ν p - 1| ≤ C * ∑ i, p i ^ 2 := by
-  sorry
-
 /-- **The symbol of the action at small momenta** (the proof of Supplement `S-prop:gaussian-total`,
 "The symbols", for the part `Π^a_j` of `R_j = Π_j - b_j Π^a_j`; Core `lem:action-coefficient`):
 there is a number `C ≥ 0` such that `‖Δ̂_k(p) - (|p|² δ_{μν} - p_μ p_ν)‖ ≤ C|p|³` for every
 scale `k` (`2r + 1 = L^k`) and every `p ∈ [-π, π]^4`.  From `σ_{μν} = 1 + O(|p|²)`
-(`exists_abs_sigma_sub_one_le`) and `|e^{ip_μ} - 1 - ip_μ| ≤ p_μ²/2`. -/
+(`MomentumSymbols.exists_abs_sigma_sub_one_le_sum_sq`) and `|e^{ip_μ} - 1 - ip_μ| ≤ p_μ²/2`. -/
 theorem exists_norm_minimalSymbol_sub_transverseSymbol_le :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (r : ℕ) (p : Fin 4 → ℝ), (∀ i, |p i| ≤ Real.pi) →
       ‖minimalSymbol r p - transverseSymbol p‖ ≤ C * (∑ i, p i ^ 2) ^ (3 / 2 : ℝ) := by
-  obtain ⟨Cσ, hCσ, hσ⟩ := exists_abs_sigma_sub_one_le
+  obtain ⟨Cσ, hCσ, hσ⟩ := exists_abs_sigma_sub_one_le_sum_sq
   set K := 2 * Real.pi * Cσ + 1
   have hK : 0 ≤ K := by positivity
   refine ⟨20 * K, by positivity, fun r p hp ↦ ?_⟩

@@ -184,8 +184,8 @@ torus in the units of `T^{(k)}`, which is `2L^{e+m+1}` for every step; the proof
 (Core `eq:polarisation-moments`, `lem:action-coefficient`(iii), [WL] `lem:infinite-volume`(iii)).
 
 The Lean proof instead expands `Π_{j+1}` and `b_{j+1} Π^a_{j+1}` separately, and reads `Π^a` on
-the closed form of its symbol, with `σ_{μν}(p) = 1 + O(|p|²)` (`exists_abs_sigma_sub_one_le`) in
-place of `lem:action-coefficient`(ii),(iii):
+the closed form of its symbol, with `σ_{μν}(p) = 1 + O(|p|²)`
+(`MomentumSymbols.abs_sigma_sub_one_le`) in place of `lem:action-coefficient`(ii),(iii):
 `r_{j+1} = (Π̂_{j+1} - β_{j+1} T) + (β_{j+1} - b_{j+1}) T - b_{j+1}(Δ̂_{j+1} - T)` with
 `T = |θ|² δ_{μν} - θ_μ θ_ν` (`transverseSymbol`) and the coefficient `β_{j+1}` of the level
 (`levelMoment`): the first term is the expansion of the kernel of the level
