@@ -185,6 +185,13 @@ theorem unitBox_subset_activityPolydisc_compl (Z₀ : Finset g.Idx) (σ : Finset
   (unitBox_subset_activityPolydisc Z₀ σ hR).trans
     (activityPolydisc_subset_compl Z₀ σ (zero_lt_one.trans hR))
 
+/-- The points at which the coefficient `f_σ` reads `f` lie in the polydisc of all the parameters
+outside the centre of the radius `e^{κ₁+1}` of `lem:activity-term`, for `κ₁ > -1`. -/
+theorem unitBox_subset_activityPolydisc_compl_of_neg_one_lt (Z₀ : Finset g.Idx)
+    (σ : Finset G.Idx) {κ₁ : ℝ} (hκ₁ : -1 < κ₁) :
+    ParamExp.unitBox σ 0 ⊆ activityPolydisc g G Z₀ (activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1)) :=
+  unitBox_subset_activityPolydisc_compl Z₀ σ (Real.one_lt_exp_iff.2 (by linarith))
+
 variable (g G) in
 /-- **The domain of `lem:activity-term`** in `(s, λ)`: the polydisc `|s(Δ)| < e^{κ₁+1}`, `Δ ∈ σ`,
 times the set `𝓛` of the parameters `λ`. -/

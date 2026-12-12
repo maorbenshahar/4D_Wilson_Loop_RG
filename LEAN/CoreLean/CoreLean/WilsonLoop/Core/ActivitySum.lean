@@ -102,8 +102,6 @@ open Finset
 
 noncomputable section
 
-universe u
-
 namespace CoreLean.WilsonLoop
 
 /-! ### The families of terms of `lem:activity-sum` -/

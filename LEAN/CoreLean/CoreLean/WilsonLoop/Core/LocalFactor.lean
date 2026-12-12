@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.ActivityMarks
-import CoreLean.WilsonLoop.Core.ActivitySum
+import CoreLean.WilsonLoop.Core.ActivitySumBounds
 import CoreLean.WilsonLoop.Core.FurtherPotentials
 
 /-!

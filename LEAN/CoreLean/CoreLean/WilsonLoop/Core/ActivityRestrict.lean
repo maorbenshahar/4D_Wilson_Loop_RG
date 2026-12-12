@@ -576,7 +576,7 @@ polydisc** (Core, the proof of `lem:activity-sum`(i) in the case (b), and `lem:d
 at an activity pair `(Z, Z₀)`, where the terms with the mean are holomorphic and bounded on the
 polydiscs of the parameters of `Z \ Z'₀`, their integrals converge at the parameters forgotten
 outside `Z \ Z'₀`, so that `f(Z₀; ·)` restricted to `Z` is there that with the factors of the
-cut-offs (`paramTerm_eq_sum_pairParamTerm`). -/
+cut-offs (`paramTerm_eq_paramTermOfFactors_cutoffFactor`). -/
 theorem eqOn_activityRestrict_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn
     (hZ₀ : IsActivityPair g G Z Z₀) (hl : l ∈ 𝓛) :
     Set.EqOn (activityRestrict g G Z (D.paramTerm K m c O l (a l)) Z₀)
@@ -584,9 +584,8 @@ theorem eqOn_activityRestrict_paramTerm_paramTermOfFactors_of_isFactorTermBounde
         (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ))) Z₀)
       (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
   fun s hs ↦ by
-    rw [activityRestrict_of_isActivityPair hZ₀, activityRestrict_of_isActivityPair hZ₀,
-      D.paramTerm_eq_sum_pairParamTerm K m c O l (a l) Z₀ _ fun 𝒟 B hB hZ ↦ ?_,
-      paramTermOfFactors_cutoffFactor, FluctuationGeometry.pairSum_apply]
+    rw [activityRestrict_of_isActivityPair hZ₀, activityRestrict_of_isActivityPair hZ₀]
+    refine D.paramTerm_eq_paramTermOfFactors_cutoffFactor K m c O l (a l) Z₀ _ fun 𝒟 B hB hZ ↦ ?_
     subst hZ
     exact (h 𝒟 B hB hZ₀).isCondIntegrable _ l
       ⟨CubeGrid.mapsTo_piecewise_activityPolydisc_compl _ _ _ hs, hl⟩
@@ -628,9 +627,7 @@ theorem activity_activityRestrict_paramTerm_eq_of_isFactorTermBoundedOn [Complet
     activity g G (activityRestrict g G Z (D.paramTerm K m c O l (a l))) Z =
       activity g G (activityRestrict g G Z
         (D.paramTermOfFactors K m c O l (a l) fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ))) Z :=
-  activity_congr_of_eqOn_of_isOpen (fun Z₀ _ ↦ CubeGrid.isOpen_activityPolydisc_compl Z₀ _)
-    (fun Z₀ _ ↦ CubeGrid.unitBox_subset_activityPolydisc_compl Z₀ _
-      (Real.one_lt_exp_iff.2 (by linarith)))
+  activity_congr_of_eqOn_activityPolydisc hκ₁
     (fun _ hZ₀ ↦ analyticOnNhd_activityRestrict_paramTerm_of_isFactorTermBoundedOn h hZ₀ hl)
     fun _ hZ₀ ↦ eqOn_activityRestrict_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn h hZ₀ hl
 

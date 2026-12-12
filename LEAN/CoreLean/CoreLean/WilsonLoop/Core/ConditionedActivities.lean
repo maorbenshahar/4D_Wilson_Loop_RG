@@ -37,7 +37,8 @@ term `𝖦` and the integral `f = ∫ 𝖦 dμ₀` at one point are `Conditionin
   `s` outside `Z'₀` only.
 * The API of the activity: `activity_congr`, `activity_eq_zero`, `activity_induction`,
   `norm_activity_le`, stated on the pairs `(Z, Z₀)`; `activity_congr_of_eqOn`,
-  `activity_congr_of_eqOn_of_isOpen`: the activity reads the families on the boxes only.
+  `activity_congr_of_eventuallyEq`, `activity_congr_of_eqOn_of_isOpen`: the activity reads the
+  families on the boxes only (`lem:parameter-expansion`).
 * `activity_comp_comm`: `𝖧(Z)` commutes with continuous linear maps, `𝖧[L ∘ f](Z) = L 𝖧[f](Z)`,
   for functions `f(Z₀; ·)` analytic on the boxes of the parameters; `paramIntegral_comp_comm`,
   `FluctuationData.paramTerm_compContinuousMultilinearMap` for `f(Z₀; s)`.
@@ -327,9 +328,10 @@ section Locality
 
 variable [CompleteSpace E']
 
-/-- **The activity reads the families on the boxes only**: two families `f(Z₀; ·)`, `f'(Z₀; ·)`
-analytic near the boxes of the parameters of `Z \ Z'₀` and equal there, at every pair `(Z, Z₀)`,
-have the same activity `𝖧(Z)` (`ParamExp.coeff_congr_of_eqOn`). -/
+/-- **The activity reads the families on the boxes only** (Core, `def:fluctuation-activities`(v),
+from `lem:parameter-expansion`): two families `f(Z₀; ·)`, `f'(Z₀; ·)` analytic near the boxes of
+the parameters of `Z \ Z'₀` and equal there, at every pair `(Z, Z₀)`, have the same activity
+`𝖧(Z)` (`ParamExp.coeff_congr_of_eqOn`). -/
 theorem activity_congr_of_eqOn
     (hf : ∀ Z₀, IsActivityPair g G Z Z₀ →
       AnalyticOnNhd ℂ (f Z₀) (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0))
@@ -340,10 +342,26 @@ theorem activity_congr_of_eqOn
     activity g G f Z = activity g G f' Z :=
   activity_congr fun Z₀ hZ₀ ↦ ParamExp.coeff_congr_of_eqOn (hf Z₀ hZ₀) (hf' Z₀ hZ₀) (h Z₀ hZ₀)
 
-/-- **The activity reads the families on the boxes only**, from open sets: if, at every pair
-`(Z, Z₀)`, `f(Z₀; ·)` is analytic on an open set `U Z₀` which contains the box of the parameters of
-`Z \ Z'₀`, and `f'(Z₀; ·) = f(Z₀; ·)` there, then `f` and `f'` have the same activity `𝖧(Z)`; the
-analyticity of `f'` follows. -/
+open scoped Topology in
+/-- **The activity reads the families near the boxes only** (Core, `def:fluctuation-activities`(v),
+from `lem:parameter-expansion`): if, at every pair `(Z, Z₀)`, `f(Z₀; ·)` is analytic near the box
+of the parameters of `Z \ Z'₀`, and `f'(Z₀; ·) = f(Z₀; ·)` in a neighbourhood of the box, then `f`
+and `f'` have the same activity `𝖧(Z)`; the analyticity of `f'` follows
+(`AnalyticOnNhd.congr'`). -/
+theorem activity_congr_of_eventuallyEq
+    (hf : ∀ Z₀, IsActivityPair g G Z Z₀ →
+      AnalyticOnNhd ℂ (f Z₀) (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0))
+    (h : ∀ Z₀, IsActivityPair g G Z Z₀ →
+      f Z₀ =ᶠ[𝓝ˢ (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0)] f' Z₀) :
+    activity g G f Z = activity g G f' Z :=
+  activity_congr_of_eqOn hf (fun Z₀ hZ₀ ↦ (hf Z₀ hZ₀).congr' (h Z₀ hZ₀))
+    fun Z₀ hZ₀ ↦ (h Z₀ hZ₀).self_of_nhdsSet
+
+/-- **The activity reads the families on the boxes only**, from open sets (Core,
+`def:fluctuation-activities`(v), from `lem:parameter-expansion`): if, at every pair `(Z, Z₀)`,
+`f(Z₀; ·)` is analytic on an open set `U Z₀` which contains the box of the parameters of
+`Z \ Z'₀`, and `f'(Z₀; ·) = f(Z₀; ·)` there, then `f` and `f'` have the same activity `𝖧(Z)`
+(`activity_congr_of_eventuallyEq`). -/
 theorem activity_congr_of_eqOn_of_isOpen {U : Finset g.Idx → Set (G.Idx → ℂ)}
     (hU : ∀ Z₀, IsActivityPair g G Z Z₀ → IsOpen (U Z₀))
     (hbox : ∀ Z₀, IsActivityPair g G Z Z₀ →
@@ -351,9 +369,8 @@ theorem activity_congr_of_eqOn_of_isOpen {U : Finset g.Idx → Set (G.Idx → �
     (hf : ∀ Z₀, IsActivityPair g G Z Z₀ → AnalyticOnNhd ℂ (f Z₀) (U Z₀))
     (h : ∀ Z₀, IsActivityPair g G Z Z₀ → Set.EqOn (f Z₀) (f' Z₀) (U Z₀)) :
     activity g G f Z = activity g G f' Z :=
-  activity_congr_of_eqOn (fun Z₀ hZ₀ ↦ (hf Z₀ hZ₀).mono (hbox Z₀ hZ₀))
-    (fun Z₀ hZ₀ ↦ ((hf Z₀ hZ₀).congr (hU Z₀ hZ₀) (h Z₀ hZ₀)).mono (hbox Z₀ hZ₀))
-    fun Z₀ hZ₀ ↦ (h Z₀ hZ₀).mono (hbox Z₀ hZ₀)
+  activity_congr_of_eventuallyEq (fun Z₀ hZ₀ ↦ (hf Z₀ hZ₀).mono (hbox Z₀ hZ₀))
+    fun Z₀ hZ₀ ↦ Filter.eventuallyEq_of_mem ((hU Z₀ hZ₀).mem_nhdsSet.2 (hbox Z₀ hZ₀)) (h Z₀ hZ₀)
 
 end Locality
 

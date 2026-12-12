@@ -15,7 +15,9 @@ form a bounded family of terms
 ## Main definitions
 
 * `FluctuationData.paramTermOfFactors`: `f(Z₀; ·)` with the factors `𝔠_{𝐃,P}`, the sum of the terms
-  `f_{𝐃,P,𝔠_{𝐃,P}}` over the pairs; its activity is the Core's `𝖧_𝔠(Z)`.
+  `f_{𝐃,P,𝔠_{𝐃,P}}` over the pairs; its activity is the Core's `𝖧_𝔠(Z)`;
+  `FluctuationData.paramTerm_eq_paramTermOfFactors_cutoffFactor`: with the factors of the cut-offs
+  it is `f(Z₀; s)` where the integrals of the terms converge.
 
 ## Main statements
 
@@ -98,6 +100,20 @@ theorem paramTermOfFactors_cutoffFactor (l : P) (a : (T → F) × (T → F)) :
       K.pairSum (D.pairParamTerm K m c O l a) :=
   rfl
 
+/-- **`f(Z₀; s)` is `f(Z₀; s)` with the factors of the cut-offs** where the integrals of the terms
+`f_{𝐃,P}(s)` of the pairs of `Z₀` converge: both are the sum of these terms
+(`paramTerm_eq_sum_pairParamTerm`; Core, the proof of `lem:activity-sum`(i)). -/
+theorem paramTerm_eq_paramTermOfFactors_cutoffFactor (l : P) (a : (T → F) × (T → F))
+    (Z₀ : Finset Q) (s : Q' → ℂ)
+    (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → K.pairUnion 𝒟 B = Z₀ →
+      (O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀)
+        (Prod.map (K.bondsIn Z₀).restrict (K.bondsIn Z₀).restrict a)
+        fun A ↦ D.pairTerm K m l 𝒟 B (ContinuousLinearMap.extendByZero ℝ F (↑) A)) :
+    D.paramTerm K m c O l a Z₀ s =
+      D.paramTermOfFactors K m c O l a (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z₀ s := by
+  rw [D.paramTerm_eq_sum_pairParamTerm K m c O l a Z₀ s h, paramTermOfFactors_cutoffFactor,
+    FluctuationGeometry.pairSum_apply]
+
 end FluctuationData
 
 /-- **The number `K_𝔠` of a factor `𝔠` is nonnegative**: it bounds `|𝔠(0)|`. -/
@@ -151,18 +167,15 @@ include h
 proof of `lem:activity-sum`(i), and `lem:data-mean`(iii) for the terms with a mean): where the
 terms with the mean are holomorphic and bounded on the domains of `lem:activity-term`
 (`IsFactorTermBoundedOn`), their integrals converge, so that `f(Z₀; ·)` is the sum over the pairs
-of its terms (`paramTerm_eq_sum_pairParamTerm`), which is `f(Z₀; ·)` with the factors of the
-cut-offs. -/
+of its terms, which is `f(Z₀; ·)` with the factors of the cut-offs
+(`paramTerm_eq_paramTermOfFactors_cutoffFactor`). -/
 theorem eqOn_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn (hZ₀ : Z₀.Nonempty)
     (hl : l ∈ 𝓛) :
     Set.EqOn (D.paramTerm K m c O l (a l) Z₀)
       (D.paramTermOfFactors K m c O l (a l) (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z₀)
       (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
-  fun s hs ↦ by
-    rw [D.paramTerm_eq_sum_pairParamTerm K m c O l (a l) Z₀ s fun 𝒟 B hB hZ ↦ ?_,
-      paramTermOfFactors_cutoffFactor, FluctuationGeometry.pairSum_apply]
-    subst hZ
-    exact (h 𝒟 B hB hZ₀).isCondIntegrable s l ⟨hs, hl⟩
+  fun s hs ↦ D.paramTerm_eq_paramTermOfFactors_cutoffFactor K m c O l (a l) Z₀ s
+    fun 𝒟 B hB hZ ↦ by subst hZ; exact (h 𝒟 B hB hZ₀).isCondIntegrable s l ⟨hs, hl⟩
 
 variable [CompleteSpace E']
 
@@ -195,9 +208,7 @@ theorem activity_paramTerm_eq_of_isFactorTermBoundedOn [CompleteSpace E']
     activity g G (D.paramTerm K m c O l (a l)) Z =
       activity g G
         (D.paramTermOfFactors K m c O l (a l) fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z :=
-  activity_congr_of_eqOn_of_isOpen (fun Z₀ _ ↦ CubeGrid.isOpen_activityPolydisc_compl Z₀ _)
-    (fun Z₀ _ ↦ CubeGrid.unitBox_subset_activityPolydisc_compl Z₀ _
-      (Real.one_lt_exp_iff.2 (by linarith)))
+  activity_congr_of_eqOn_activityPolydisc hκ₁
     (fun _ hZ₀ ↦ analyticOnNhd_paramTerm_of_isFactorTermBoundedOn h hZ₀.nonempty hl)
     fun _ hZ₀ ↦ eqOn_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn h hZ₀.nonempty hl
 
