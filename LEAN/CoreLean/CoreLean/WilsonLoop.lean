@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.Core.ActivityParity
 import CoreLean.WilsonLoop.Core.ActivityProduct
 import CoreLean.WilsonLoop.Core.ActivityRestrict
 import CoreLean.WilsonLoop.Core.ActivitySum
+import CoreLean.WilsonLoop.Core.ActivitySumBounds
 import CoreLean.WilsonLoop.Core.ActivitySumConstants
 import CoreLean.WilsonLoop.Core.ActivitySumFactors
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
