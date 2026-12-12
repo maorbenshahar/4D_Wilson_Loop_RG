@@ -156,6 +156,7 @@ import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.LevelAverage
 import CoreLean.WilsonLoop.Core.LevelLift
+import CoreLean.WilsonLoop.Core.LevelLiftDerivative
 import CoreLean.WilsonLoop.Core.LevelLiftField
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelSums
