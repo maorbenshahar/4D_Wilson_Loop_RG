@@ -28,9 +28,10 @@ This file proves both at the generality of the words of `Core/LoopWord.lean`: fo
 * the word `w_{T z x}(Y z x)` is differentiable, resp. analytic, in `z` where `T · x` and `Y · x`
   are (over any nontrivially normed field);
 * for a complex parameter in a finite-dimensional space, `T · x` and `Y · x` holomorphic on an
-  open set `U` for almost every `x`, measurable in `x`, and bounded locally uniformly in `z`, the
-  integral `z ↦ ∫ w_{T z x}(Y z x) dμ(x)` over a finite measure is holomorphic and analytic on
-  `U`, and its derivative is the integral of the derivatives.
+  open set `U` for almost every `x`, measurable in `x`, and bounded locally uniformly in `z` by
+  functions of `x` whose products are integrable, the integral `z ↦ ∫ w_{T z x}(Y z x) dμ(x)` is
+  holomorphic and analytic on `U`; over a finite measure constant bounds suffice, and the
+  derivative is the integral of the derivatives.
 
 No bound on the derivatives is asked: the Cauchy estimate of order one bounds them by the bound
 of the word (`hasFDerivAt_integral_of_dominated_of_differentiableOn`).
@@ -42,16 +43,18 @@ of the word (`hasFDerivAt_integral_of_dominated_of_differentiableOn`).
   differentiable, resp. analytic, transports and insertions.
 * `CoreLean.WilsonLoop.hasFDerivAt_integral_familyLoopsWord_apply`: differentiation under the
   integral sign at a point.
+* `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_apply_of_dominated`,
+  `CoreLean.WilsonLoop.analyticOnNhd_integral_familyLoopsWord_apply_of_dominated`: the integral is
+  holomorphic and analytic, under a dominating function.
 * `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_apply`,
-  `CoreLean.WilsonLoop.analyticOnNhd_integral_familyLoopsWord_apply`: the integral is holomorphic
-  and analytic.
+  `CoreLean.WilsonLoop.analyticOnNhd_integral_familyLoopsWord_apply`: the same over a finite
+  measure with constant bounds.
 
 ## Implementation notes
 
-The transports at the complexified configurations of [WL] are `π_c(𝐔(γ))` for the holomorphic
-extension `π_c` of an irreducible representation to the complexified group `G^c`; the
-representations of `CoreLean.WilsonLoop.Irrep` are defined on `G` only, so that the application
-of these statements to the fields of [WL] waits for that extension.
+The transports at the complexified configurations `e^{iB¹}⋯e^{iBᵐ}V` of [WL] are
+`CoreLean.WilsonLoop.Irrep.transportC` (`Lattice/ComplexTransport.lean`), and these statements are
+read at them in `Core/LoopWordTransportC.lean`.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -115,7 +118,7 @@ variable {κ : Type*} [Fintype κ] [DecidableEq κ] {n : κ → ℕ} {𝒜 : κ 
   [∀ c, NormedRing (𝒜 c)] [∀ c, NormedAlgebra ℂ (𝒜 c)] [∀ c, FiniteDimensional ℂ (𝒜 c)] {α : Type*}
   {b : α → Finset (Σ c, Fin (n c))} {𝔐 : Finset α} {E : Type*} [NormedAddCommGroup E]
   [NormedSpace ℂ E] [FiniteDimensional ℂ E] {X : Type*} [MeasurableSpace X] {μ : Measure X}
-  [IsFiniteMeasure μ] {T : E → X → ∀ c, Fin (n c + 1) → 𝒜 c}
+  {T : E → X → ∀ c, Fin (n c + 1) → 𝒜 c}
   {Y : E → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, 𝒜 p.1.1} {z₀ : E} {s U : Set E}
 
 /-- **Differentiation under the integral sign of the words of the loops** (towards [WL]
@@ -125,7 +128,8 @@ near `z₀`, holomorphic in `z` on a neighbourhood `s` of `z₀` for almost ever
 there by `‖T_{c,j}‖ ≤ K_{c,j}` and `‖Y_a‖ ≤ C_a`, the derivatives of the words are integrable for
 the finite measure `μ` and `z ↦ ∫ w_{T z x}(Y z x) dμ(x)` has the derivative
 `∫ D_z w_{T z x}(Y z x) dμ(x)` at `z₀` (`hasFDerivAt_integral_of_dominated_of_differentiableOn`). -/
-theorem hasFDerivAt_integral_familyLoopsWord_apply (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (hs : s ∈ 𝓝 z₀)
+theorem hasFDerivAt_integral_familyLoopsWord_apply [IsFiniteMeasure μ] (τ : ∀ c, 𝒜 c →L[ℂ] ℂ)
+    (hs : s ∈ 𝓝 z₀)
     (hT_meas : ∀ᶠ z in 𝓝 z₀, AEStronglyMeasurable (T z) μ)
     (hY_meas : ∀ᶠ z in 𝓝 z₀, AEStronglyMeasurable (Y z) μ)
     {K : ∀ c, Fin (n c + 1) → ℝ} (hTK : ∀ᵐ x ∂μ, ∀ z ∈ s, ∀ c j, ‖T z x c j‖ ≤ K c j)
@@ -141,13 +145,60 @@ theorem hasFDerivAt_integral_familyLoopsWord_apply (τ : ∀ c, 𝒜 c →L[ℂ]
       (h.2 z hz)) (integrable_const _)
     (hT_diff.and hY_diff |>.mono fun _ h ↦ h.1.familyLoopsWord_apply τ h.2)
 
+/-- **The integral of the words of the loops is holomorphic in the parameters, under a
+dominating function** (towards [WL] `prop:old-regions`(iii), (iv), where the measure also depends
+on the parameter): for transports `T z x` and insertions `Y z x` almost everywhere strongly
+measurable in `x` for `z` in the open set `U`, holomorphic in `z` on `U` for almost every `x`, and
+bounded locally uniformly in `z` by functions of `x`, `‖T_{c,j}‖ ≤ K_{c,j}(x)` and
+`‖Y_a‖ ≤ C_a(x)` on a neighbourhood of each point of `U` with `Π_{c,j} K_{c,j} · Π_a C_a`
+integrable, the integral `z ↦ ∫ w_{T z x}(Y z x) dμ(x)` is holomorphic on `U`
+(`differentiableOn_integral_of_dominated`, with
+`CoreLean.WilsonLoop.norm_familyLoopsWord_apply_le_of_le`).
+A density of the measure depending on the parameter is folded into the insertions `Y`. -/
+theorem differentiableOn_integral_familyLoopsWord_apply_of_dominated (τ : ∀ c, 𝒜 c →L[ℂ] ℂ)
+    (hU : IsOpen U) (hT_meas : ∀ z ∈ U, AEStronglyMeasurable (T z) μ)
+    (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
+    (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (K : X → ∀ c, Fin (n c + 1) → ℝ) (C : X → 𝔐 → ℝ),
+      Integrable (fun x ↦ (∏ c, ∏ j, K x c j) * ∏ a, C x a) μ ∧
+      ∀ᵐ x ∂μ, ∀ w ∈ s, (∀ c j, ‖T w x c j‖ ≤ K x c j) ∧ ∀ a, ‖Y w x a‖ ≤ C x a)
+    (hT_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (T · x) U)
+    (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U) :
+    DifferentiableOn ℂ (fun z ↦ ∫ x, familyLoopsWord τ (T z x) b 𝔐 (Y z x) ∂μ) U :=
+  differentiableOn_integral_of_dominated hU
+    (fun z hz ↦ (hT_meas z hz).familyLoopsWord_apply τ (hY_meas z hz))
+    (fun z hz ↦ by
+      obtain ⟨s, hs, K, C, hKC, h⟩ := h_bound z hz
+      refine ⟨s, hs, _, hKC.const_mul (∏ c, ‖τ c‖), h.mono fun x h w hw ↦ ?_⟩
+      refine (norm_familyLoopsWord_apply_le_of_le τ (h w hw).1 (h w hw).2).trans_eq ?_
+      rw [Finset.prod_mul_distrib, mul_assoc])
+    (hT_diff.and hY_diff |>.mono fun _ h ↦ h.1.familyLoopsWord_apply τ h.2)
+
+/-- **The integral of the words of the loops is analytic in the parameters, under a dominating
+function**: under the hypotheses of
+`CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_apply_of_dominated`, the integral
+`z ↦ ∫ w_{T z x}(Y z x) dμ(x)` is analytic on `U`. -/
+theorem analyticOnNhd_integral_familyLoopsWord_apply_of_dominated (τ : ∀ c, 𝒜 c →L[ℂ] ℂ)
+    (hU : IsOpen U) (hT_meas : ∀ z ∈ U, AEStronglyMeasurable (T z) μ)
+    (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
+    (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (K : X → ∀ c, Fin (n c + 1) → ℝ) (C : X → 𝔐 → ℝ),
+      Integrable (fun x ↦ (∏ c, ∏ j, K x c j) * ∏ a, C x a) μ ∧
+      ∀ᵐ x ∂μ, ∀ w ∈ s, (∀ c j, ‖T w x c j‖ ≤ K x c j) ∧ ∀ a, ‖Y w x a‖ ≤ C x a)
+    (hT_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (T · x) U)
+    (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U) :
+    AnalyticOnNhd ℂ (fun z ↦ ∫ x, familyLoopsWord τ (T z x) b 𝔐 (Y z x) ∂μ) U :=
+  (differentiableOn_integral_familyLoopsWord_apply_of_dominated τ hU hT_meas hY_meas h_bound
+    hT_diff hY_diff).analyticOnNhd_of_finiteDimensional hU
+
 /-- **The integral of the words of the loops is holomorphic in the parameters** (towards [WL]
 `prop:old-regions`(iii), (iv), where the measure also depends on the parameter): for
 transports `T z x` and insertions `Y z x` almost everywhere strongly measurable in `x` for `z` in
 the open set `U`, holomorphic in `z` on `U` for almost every `x`, and bounded locally uniformly in
 `z`, `‖T_{c,j}‖ ≤ K_{c,j}` and `‖Y_a‖ ≤ C_a` on a neighbourhood of each point of `U`, the integral
-`z ↦ ∫ w_{T z x}(Y z x) dμ(x)` over a finite measure is holomorphic on `U`. -/
-theorem differentiableOn_integral_familyLoopsWord_apply (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (hU : IsOpen U)
+`z ↦ ∫ w_{T z x}(Y z x) dμ(x)` over a finite measure is holomorphic on `U`
+(`CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_apply_of_dominated` with constant
+bounds). -/
+theorem differentiableOn_integral_familyLoopsWord_apply [IsFiniteMeasure μ]
+    (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (hU : IsOpen U)
     (hT_meas : ∀ z ∈ U, AEStronglyMeasurable (T z) μ)
     (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
     (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (K : ∀ c, Fin (n c + 1) → ℝ) (C : 𝔐 → ℝ),
@@ -155,18 +206,17 @@ theorem differentiableOn_integral_familyLoopsWord_apply (τ : ∀ c, 𝒜 c →L
     (hT_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (T · x) U)
     (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U) :
     DifferentiableOn ℂ (fun z ↦ ∫ x, familyLoopsWord τ (T z x) b 𝔐 (Y z x) ∂μ) U :=
-  differentiableOn_integral_of_dominated hU
-    (fun z hz ↦ (hT_meas z hz).familyLoopsWord_apply τ (hY_meas z hz))
+  differentiableOn_integral_familyLoopsWord_apply_of_dominated τ hU hT_meas hY_meas
     (fun z hz ↦ by
       obtain ⟨s, hs, K, C, h⟩ := h_bound z hz
-      exact ⟨s, hs, _, integrable_const _, h.mono fun _ h w hw ↦
-        norm_familyLoopsWord_apply_le_of_le τ (h w hw).1 (h w hw).2⟩)
-    (hT_diff.and hY_diff |>.mono fun _ h ↦ h.1.familyLoopsWord_apply τ h.2)
+      exact ⟨s, hs, fun _ ↦ K, fun _ ↦ C, integrable_const _, h⟩)
+    hT_diff hY_diff
 
 /-- **The integral of the words of the loops is analytic in the parameters**: under the
 hypotheses of `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_apply`, the integral
 `z ↦ ∫ w_{T z x}(Y z x) dμ(x)` is analytic on `U` (towards [WL] `prop:old-regions`(iii), (iv)). -/
-theorem analyticOnNhd_integral_familyLoopsWord_apply (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (hU : IsOpen U)
+theorem analyticOnNhd_integral_familyLoopsWord_apply [IsFiniteMeasure μ]
+    (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (hU : IsOpen U)
     (hT_meas : ∀ z ∈ U, AEStronglyMeasurable (T z) μ)
     (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
     (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (K : ∀ c, Fin (n c + 1) → ℝ) (C : 𝔐 → ℝ),

@@ -167,6 +167,7 @@ import CoreLean.WilsonLoop.Core.LoopWordContinuity
 import CoreLean.WilsonLoop.Core.LoopWordDeriv
 import CoreLean.WilsonLoop.Core.LoopWordIntegral
 import CoreLean.WilsonLoop.Core.LoopWordIrrep
+import CoreLean.WilsonLoop.Core.LoopWordTransportC
 import CoreLean.WilsonLoop.Core.MarkedActivity
 import CoreLean.WilsonLoop.Core.MarkedActivityCases
 import CoreLean.WilsonLoop.Core.MarkedActivityConstants
@@ -521,6 +522,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSpace.Con
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDomain

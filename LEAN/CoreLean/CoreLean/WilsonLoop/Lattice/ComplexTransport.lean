@@ -36,8 +36,17 @@ product over the bonds.
   `𝔤` is a move of the gauge field, `e^{iBᵐ}V`; hence `Irrep.transportC_singleton`: for one move
   with values in `𝔤`, the transport is `π((e^{iB}V)(γ))`, the transport of upstream's moved
   configuration `CoreLean.AverageHolo.moveC V B` (`GField.toConfig_move`).
-* `CoreLean.WilsonLoop.Irrep.analyticAt_transportC`: the transport is entire in the moves, so that
-  it is holomorphic in the parameters of holomorphic families of moves (by `AnalyticAt.comp`).
+* `CoreLean.WilsonLoop.Irrep.analyticAt_transportC`: the transport is entire in the moves;
+  `Irrep.analyticAt_transportC_comp`, `Irrep.differentiableAt_transportC_comp`,
+  `Irrep.differentiableOn_transportC_comp`: it is analytic, resp. holomorphic, along a list of
+  analytic, resp. holomorphic, families of moves.
+* `CoreLean.WilsonLoop.Irrep.continuous_transportC`: it is continuous in the gauge field and the
+  moves jointly; `Irrep.continuous_transportC_comp`: along continuous families of them.
+* `CoreLean.WilsonLoop.Irrep.norm_bondTransportC_le_of_norm_complexExp_le`,
+  `Irrep.norm_transportC_le_of_norm_complexExp_le`: from any even bound `e^{f(X)}` on
+  `π_c(e^{iX})`, the bound `e^{Σ_j f(Bʲ(b))}` bond by bond and its product along a path;
+  `Irrep.norm_bondTransportC_le_add`, `Irrep.norm_transportC_le_add`: with
+  `f(X) = c_π(‖ℜX‖ + ‖ℑX‖)`.
 * `CoreLean.WilsonLoop.Irrep.norm_bondTransportC_le`, `Irrep.norm_transportC_le`: for moves with
   values in `𝔤^c` on the bonds of `γ`, `‖π_c(𝐔(b))‖ ≤ e^{2c_π Σ_j ‖Bʲ(b)‖}` bond by bond, and
   `‖π_c(𝐔(γ))‖ ≤ e^{2c_π Σ_{b ∈ γ} Σ_j ‖Bʲ(b)‖}`; `Irrep.norm_transportC_le_of_forall_le`: with
@@ -66,7 +75,7 @@ product over the bonds.
 
 open Complex
 
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator ComplexStarModule
 
 noncomputable section
 
@@ -319,17 +328,90 @@ theorem analyticAt_transportC [NeZero n] {m : ℕ} (V : GField G n) (γ : List (
       refine AnalyticAt.mul analyticAt_const ?_
       simpa using hprod t.dir (t.site - unit n t.dir) (-1) (List.finRange m).reverse
 
+/-- **The transport along a holomorphic family of moves is analytic**: for a list of families
+`z ↦ Bʲ(z)` of moves, each analytic at `z`, the transport at `e^{iB¹(z)}⋯e^{iBᵐ(z)}V` is analytic
+at `z` (`Irrep.analyticAt_transportC` composed with the families). -/
+theorem analyticAt_transportC_comp [NeZero n] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (V : GField G n) (γ : List (Bond n))
+    {Bs : List (E → Fin 4 → Site n → Mat)} {z : E} (hBs : ∀ B ∈ Bs, AnalyticAt ℂ B z) :
+    AnalyticAt ℂ (fun z ↦ π.transportC hG V (Bs.map (· z)) γ) z := by
+  simp_rw [← List.ofFn_getElem_eq_map]
+  exact (π.analyticAt_transportC hG V γ _).comp
+    (analyticAt_pi_iff.2 fun j ↦ hBs _ (List.getElem_mem _))
+
+/-- **The transport along a holomorphic family of moves is holomorphic**: for a list of families
+`z ↦ Bʲ(z)` of moves, each differentiable at `z`, the transport at `e^{iB¹(z)}⋯e^{iBᵐ(z)}V` is
+differentiable at `z`. -/
+theorem differentiableAt_transportC_comp [NeZero n] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (V : GField G n) (γ : List (Bond n))
+    {Bs : List (E → Fin 4 → Site n → Mat)} {z : E} (hBs : ∀ B ∈ Bs, DifferentiableAt ℂ B z) :
+    DifferentiableAt ℂ (fun z ↦ π.transportC hG V (Bs.map (· z)) γ) z := by
+  simp_rw [← List.ofFn_getElem_eq_map]
+  exact (π.analyticAt_transportC hG V γ _).differentiableAt.comp z
+    (differentiableAt_pi.2 fun j ↦ hBs _ (List.getElem_mem _))
+
+/-- **The transport along a family of moves holomorphic on a set is holomorphic there**. -/
+theorem differentiableOn_transportC_comp [NeZero n] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (V : GField G n) (γ : List (Bond n))
+    {Bs : List (E → Fin 4 → Site n → Mat)} {s : Set E} (hBs : ∀ B ∈ Bs, DifferentiableOn ℂ B s) :
+    DifferentiableOn ℂ (fun z ↦ π.transportC hG V (Bs.map (· z)) γ) s := by
+  simp_rw [← List.ofFn_getElem_eq_map]
+  exact fun z hz ↦ (π.analyticAt_transportC hG V γ _).differentiableAt.comp_differentiableWithinAt
+    z (differentiableWithinAt_pi.2 fun j ↦ hBs _ (List.getElem_mem _) z hz)
+
+/-! ### Continuity in the gauge field and the moves -/
+
+/-- **The transport is continuous in the gauge field and the moves jointly**, for moves
+`(B¹, …, Bᵐ)` indexed by `Fin m`. -/
+theorem continuous_transportC {m : ℕ} (γ : List (Bond n)) :
+    Continuous fun p : GField G n × (Fin m → Fin 4 → Site n → Mat) ↦
+      π.transportC hG p.1 (List.ofFn p.2) γ := by
+  have hV (μ : Fin 4) (x : Site n) :
+      Continuous fun p : GField G n × (Fin m → Fin 4 → Site n → Mat) ↦ p.1 μ x :=
+    (continuous_apply x).comp ((continuous_apply μ).comp continuous_fst)
+  have hB (j : Fin m) (μ : Fin 4) (x : Site n) :
+      Continuous fun p : GField G n × (Fin m → Fin 4 → Site n → Mat) ↦ p.2 j μ x :=
+    (continuous_apply x).comp ((continuous_apply μ).comp ((continuous_apply j).comp continuous_snd))
+  refine continuous_list_prod γ fun t _ ↦ ?_
+  obtain ⟨x, μ, s⟩ := t
+  cases s
+  · simp only [bondTransportC, linkTransportCInv, Bool.false_eq_true, ↓reduceIte,
+      List.ofFn_eq_map, List.map_map, Function.comp_def, ← List.map_reverse]
+    exact (π.continuous_toMatrix.comp (hV _ _).inv).mul
+      (continuous_list_prod _ fun j _ ↦ (π.continuous_complexExp hG).comp (hB j _ _).neg)
+  · simp only [bondTransportC, linkTransportC, ↓reduceIte, List.ofFn_eq_map, List.map_map,
+      Function.comp_def]
+    exact (continuous_list_prod _ fun j _ ↦ (π.continuous_complexExp hG).comp (hB j _ _)).mul
+      (π.continuous_toMatrix.comp (hV _ _))
+
+/-- **The transport along continuous families of a gauge field and moves is continuous**: for a
+gauge field `z ↦ V(z)` and a list of moves `z ↦ Bʲ(z)`, all continuous,
+`z ↦ π_c((e^{iB¹(z)}⋯e^{iBᵐ(z)}V(z))(γ))` is continuous (`Irrep.continuous_transportC`). -/
+theorem continuous_transportC_comp {Z : Type*} [TopologicalSpace Z] {V : Z → GField G n}
+    (hV : Continuous V) {Bs : List (Z → Fin 4 → Site n → Mat)} (hBs : ∀ B ∈ Bs, Continuous B)
+    (γ : List (Bond n)) :
+    Continuous fun z ↦ π.transportC hG (V z) (Bs.map (· z)) γ := by
+  have hB : Continuous fun z (j : Fin Bs.length) ↦ Bs[(j : ℕ)] z :=
+    continuous_pi fun j ↦ hBs _ (List.getElem_mem _)
+  simp_rw [← List.ofFn_getElem_eq_map]
+  have := (π.continuous_transportC hG (m := Bs.length) γ).comp (hV.prodMk hB)
+  exact this
+
 /-! ### The size of the transports -/
 
-/-- **The size of the transport along a bond** ([WL], the proof of `lem:tensor-size`:
-`‖π(𝐔(b))‖ ≤ e^{c'_π η(|H(b)| + |a'(b)|)}`): for moves with values in `𝔤^c` at the positive bond
-`b⁺ = t.posCoord` carrying `t`, `‖π_c(𝐔(t))‖ ≤ e^{2c_π Σ_j ‖Bʲ(b⁺)‖}`, from
-`‖π_c(e^{±iX})‖ ≤ e^{2c_π‖X‖}` (`Irrep.norm_complexExp_le`) and `‖π(g)‖ = 1`. -/
-theorem norm_bondTransportC_le (V : GField G n) {Bs : List (Fin 4 → Site n → Mat)} {t : Bond n}
+/-- **The size of the transport along a bond, for any bound on the complexified exponential**: if
+`‖π_c(e^{iX})‖ ≤ e^{f(X)}` on `𝔤^c` for an `f` even on `𝔤^c`, then for moves with values in
+`𝔤^c` at the positive bond `t⁺ = t.posCoord` carrying `t`, `‖π_c(𝐔(t))‖ ≤ e^{Σ_j f(Bʲ(t⁺))}`, by
+`‖π(g)‖ = 1`.
+`Irrep.norm_bondTransportC_le` and `Irrep.norm_bondTransportC_le_add` are the cases
+`f(X) = 2c_π‖X‖` and `f(X) = c_π(‖ℜX‖ + ‖ℑX‖)`. -/
+theorem norm_bondTransportC_le_of_norm_complexExp_le (V : GField G n) {f : Mat → ℝ}
+    (hf : ∀ X ∈ G.lieC, ‖π.complexExp hG X‖ ≤ Real.exp (f X))
+    (hf_neg : ∀ X ∈ G.lieC, f (-X) = f X)
+    {Bs : List (Fin 4 → Site n → Mat)} {t : Bond n}
     (hBs : ∀ B ∈ Bs, B t.posCoord.1 t.posCoord.2 ∈ G.lieC) :
     ‖π.bondTransportC hG V Bs t‖ ≤
-      Real.exp (2 * π.repConst * (Bs.map fun B ↦ ‖B t.posCoord.1 t.posCoord.2‖).sum) := by
-  rw [← List.sum_map_mul_left]
+      Real.exp (Bs.map fun B ↦ f (B t.posCoord.1 t.posCoord.2)).sum := by
   obtain ⟨x, μ, s⟩ := t
   cases s
   · simp only [Bond.posCoord_mk_false] at hBs ⊢
@@ -337,14 +419,51 @@ theorem norm_bondTransportC_le (V : GField G n) {Bs : List (Fin 4 → Site n →
     refine (norm_mul_le _ _).trans ?_
     rw [π.norm_toHom, one_mul, ← List.sum_reverse, ← List.map_reverse]
     refine List.norm_prod_map_le_exp_sum norm_one_mat_le fun B hB ↦ ?_
-    have := π.norm_complexExp_le hG (AverageHolo.lieC_neg (hBs B (List.mem_reverse.1 hB)))
-    simpa [norm_neg] using this
+    rw [← hf_neg _ (hBs B (List.mem_reverse.1 hB))]
+    exact hf _ (AverageHolo.lieC_neg (hBs B (List.mem_reverse.1 hB)))
   · simp only [Bond.posCoord_mk_true] at hBs ⊢
     simp only [bondTransportC, linkTransportC, ↓reduceIte]
     refine (norm_mul_le _ _).trans ?_
     rw [π.norm_toHom, mul_one]
-    exact List.norm_prod_map_le_exp_sum norm_one_mat_le fun B hB ↦
-      π.norm_complexExp_le hG (hBs B hB)
+    exact List.norm_prod_map_le_exp_sum norm_one_mat_le fun B hB ↦ hf _ (hBs B hB)
+
+/-- **The size of the transport along a path, for any bound on the complexified exponential**:
+`‖π_c(𝐔(γ))‖ ≤ e^{Σ_{t ∈ γ} Σ_j f(Bʲ(t⁺))}` under the hypotheses of
+`Irrep.norm_bondTransportC_le_of_norm_complexExp_le` on the bonds of `γ`. -/
+theorem norm_transportC_le_of_norm_complexExp_le (V : GField G n) {f : Mat → ℝ}
+    (hf : ∀ X ∈ G.lieC, ‖π.complexExp hG X‖ ≤ Real.exp (f X))
+    (hf_neg : ∀ X ∈ G.lieC, f (-X) = f X)
+    {Bs : List (Fin 4 → Site n → Mat)} {γ : List (Bond n)}
+    (hBs : ∀ t ∈ γ, ∀ B ∈ Bs, B t.posCoord.1 t.posCoord.2 ∈ G.lieC) :
+    ‖π.transportC hG V Bs γ‖ ≤
+      Real.exp (γ.map fun t ↦ (Bs.map fun B ↦ f (B t.posCoord.1 t.posCoord.2)).sum).sum :=
+  List.norm_prod_map_le_exp_sum norm_one_mat_le fun t ht ↦
+    π.norm_bondTransportC_le_of_norm_complexExp_le hG V hf hf_neg (hBs t ht)
+
+/-- **The size of the transport along a bond** ([WL], the proof of `lem:tensor-size`:
+`‖π(𝐔(b))‖ ≤ e^{c'_π η(|H(b)| + |a'(b)|)}`): for moves with values in `𝔤^c` at the positive bond
+`t⁺ = t.posCoord` carrying `t`, `‖π_c(𝐔(t))‖ ≤ e^{2c_π Σ_j ‖Bʲ(t⁺)‖}`, from
+`‖π_c(e^{iX})‖ ≤ e^{2c_π‖X‖}` (`Irrep.norm_complexExp_le`). -/
+theorem norm_bondTransportC_le (V : GField G n) {Bs : List (Fin 4 → Site n → Mat)} {t : Bond n}
+    (hBs : ∀ B ∈ Bs, B t.posCoord.1 t.posCoord.2 ∈ G.lieC) :
+    ‖π.bondTransportC hG V Bs t‖ ≤
+      Real.exp (2 * π.repConst * (Bs.map fun B ↦ ‖B t.posCoord.1 t.posCoord.2‖).sum) := by
+  rw [← List.sum_map_mul_left]
+  exact π.norm_bondTransportC_le_of_norm_complexExp_le hG V
+    (fun X hX ↦ π.norm_complexExp_le hG hX) (fun X _ ↦ by rw [norm_neg]) hBs
+
+/-- **The size of the transport along a bond, by the real and imaginary parts of the moves**
+([WL], the proof of `lem:tensor-size`, with `‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)`): for moves with values
+in `𝔤^c` at `t⁺`, `‖π_c(𝐔(t))‖ ≤ e^{c_π Σ_j (‖ℜBʲ(t⁺)‖ + ‖ℑBʲ(t⁺)‖)}`
+(`Irrep.norm_complexExp_le_add`). -/
+theorem norm_bondTransportC_le_add (V : GField G n) {Bs : List (Fin 4 → Site n → Mat)}
+    {t : Bond n} (hBs : ∀ B ∈ Bs, B t.posCoord.1 t.posCoord.2 ∈ G.lieC) :
+    ‖π.bondTransportC hG V Bs t‖ ≤ Real.exp (π.repConst * (Bs.map fun B ↦
+      ‖(ℜ (B t.posCoord.1 t.posCoord.2) : Mat)‖ +
+        ‖(ℑ (B t.posCoord.1 t.posCoord.2) : Mat)‖).sum) := by
+  rw [← List.sum_map_mul_left]
+  exact π.norm_bondTransportC_le_of_norm_complexExp_le hG V
+    (fun X hX ↦ π.norm_complexExp_le_add hG hX) (fun X _ ↦ by simp [map_neg]) hBs
 
 /-- **The size of the transport along a path**: for moves with values in `𝔤^c` on the bonds of
 `γ`, `‖π_c(𝐔(γ))‖ ≤ e^{2c_π Σ_{t ∈ γ} Σ_j ‖Bʲ(t⁺)‖}`, `t⁺` the positive bond carrying `t`.  Only
@@ -353,9 +472,20 @@ theorem norm_transportC_le (V : GField G n) {Bs : List (Fin 4 → Site n → Mat
     {γ : List (Bond n)} (hBs : ∀ t ∈ γ, ∀ B ∈ Bs, B t.posCoord.1 t.posCoord.2 ∈ G.lieC) :
     ‖π.transportC hG V Bs γ‖ ≤ Real.exp (2 * π.repConst *
       (γ.map fun t ↦ (Bs.map fun B ↦ ‖B t.posCoord.1 t.posCoord.2‖).sum).sum) := by
-  rw [← List.sum_map_mul_left]
-  exact List.norm_prod_map_le_exp_sum norm_one_mat_le fun t ht ↦
-    π.norm_bondTransportC_le hG V (hBs t ht)
+  simp_rw [← List.sum_map_mul_left]
+  exact π.norm_transportC_le_of_norm_complexExp_le hG V
+    (fun X hX ↦ π.norm_complexExp_le hG hX) (fun X _ ↦ by rw [norm_neg]) hBs
+
+/-- **The size of the transport along a path, by the real and imaginary parts of the moves**:
+`‖π_c(𝐔(γ))‖ ≤ e^{c_π Σ_{t ∈ γ} Σ_j (‖ℜBʲ(t⁺)‖ + ‖ℑBʲ(t⁺)‖)}`. -/
+theorem norm_transportC_le_add (V : GField G n) {Bs : List (Fin 4 → Site n → Mat)}
+    {γ : List (Bond n)} (hBs : ∀ t ∈ γ, ∀ B ∈ Bs, B t.posCoord.1 t.posCoord.2 ∈ G.lieC) :
+    ‖π.transportC hG V Bs γ‖ ≤ Real.exp (π.repConst * (γ.map fun t ↦ (Bs.map fun B ↦
+      ‖(ℜ (B t.posCoord.1 t.posCoord.2) : Mat)‖ +
+        ‖(ℑ (B t.posCoord.1 t.posCoord.2) : Mat)‖).sum).sum) := by
+  simp_rw [← List.sum_map_mul_left]
+  exact π.norm_transportC_le_of_norm_complexExp_le hG V
+    (fun X hX ↦ π.norm_complexExp_le_add hG hX) (fun X _ ↦ by simp [map_neg]) hBs
 
 /-- **The size of the transport along a path, with a bound on the moves along it** ([WL]
 `lem:tensor-size`: `e^{c'_π‖a'‖_∞|I(G)|}`, the sup over the bonds of the path): if
