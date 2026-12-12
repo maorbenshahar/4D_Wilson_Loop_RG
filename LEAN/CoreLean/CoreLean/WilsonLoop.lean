@@ -138,6 +138,7 @@ import CoreLean.WilsonLoop.Core.HistoryRegular
 import CoreLean.WilsonLoop.Core.InfiniteVolume
 import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.InitialDensity
+import CoreLean.WilsonLoop.Core.InsertionGroups
 import CoreLean.WilsonLoop.Core.JacobianFactor
 import CoreLean.WilsonLoop.Core.KernelSymbol
 import CoreLean.WilsonLoop.Core.Label
@@ -285,6 +286,7 @@ import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.ShortBox
 import CoreLean.WilsonLoop.Core.SingleMark
 import CoreLean.WilsonLoop.Core.SiteGraph
+import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.SiteSets
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Core.StageCascade
