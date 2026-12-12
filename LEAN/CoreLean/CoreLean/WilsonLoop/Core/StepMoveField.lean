@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.StepBlockField
+import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 
 /-!
 # The field `B'(A)` of a fluctuation, and the configuration of integration as a block field
@@ -29,7 +30,9 @@ expands the words of the dressed loop.
   `stepMoveField_apply_of_mem_regionUnitBonds`: `B'` has values in `𝔤`, vanishes off
   `𝖻(Ω_{n+1})` and is `g_nA` on `𝖻^*(Ω_{n+1})`.
 * `HistoryTests.stepMoveField_eq_cast_linearisedForm`: in the setting of
-  `thm:fluctuation-coordinates`, for `‖g_nA‖_∞ ≤ a_8`, `B'` is the form
+  `thm:fluctuation-coordinates` (`HistoryTests.IsStepCoordinatePoint`, at a step
+  `HistoryTests.BoundaryChangeStep.IsCoordinateStep`, `Core/StepCoordinatePoint.lean`), for
+  `‖g_nA‖_∞ ≤ a_8`, `B'` is the form
   `g_nCA - hD̃(g_nCA)` of `eq:fluctuation-coordinates` (`linearisedForm`) itself.
 * `HistoryTests.norm_stepMoveField_le`, `norm_stepMoveField_le_of_mem_fluctDomain`: in that
   setting `‖B'‖_∞ ≤ (7/6)(1 + 2L³C_ul)‖g_nA‖_∞`, from the general bound
@@ -181,23 +184,22 @@ theorem stepMoveField_apply_of_mem_regionUnitBonds
     linearisedField_apply_of_mem_starBonds _ _ _ hstar, stepScaledFluct_apply]
 
 /-- **`B'` is the form `g_nCA - hD̃(g_nCA)` of `eq:fluctuation-coordinates`** (Core,
-`thm:fluctuation-coordinates`, the case of a step): for a field `W` of the set `𝒲` of a reference
-family of the step (`IsStepReferenceFamily`), under the first condition
-`(2 + 4L³C_ul)a_8 ≤ a_7` of `eq:coordinates-constant` and for `‖g_nA‖_∞ ≤ a_8`, the field `B'` is
-the form `B'_W(g_nA)` (`linearisedForm`) transported to `T^{(n)}`: its values lie in `𝔤`
-(`IsRealCoordinateSetting.lieForm_linearisedField`), so the projection onto `𝔤` changes nothing. -/
+`thm:fluctuation-coordinates`, the case of a step): at a point `(W, V^{out}_n)` in the coordinate
+setting at `a_8` (`IsStepCoordinatePoint`: `W` in the set `𝒲` of a reference family of the step,
+and the first condition `(2 + 4L³C_ul)a_8 ≤ a_7` of `eq:coordinates-constant`), for
+`‖g_nA‖_∞ ≤ a_8`, the field `B'` is the form `B'_W(g_nA)` (`linearisedForm`) transported to
+`T^{(n)}`: its values lie in `𝔤` (`IsRealCoordinateSetting.lieForm_linearisedField`), so the
+projection onto `𝔤` changes nothing. -/
 theorem stepMoveField_eq_cast_linearisedForm {ε a₈ : ℝ}
-    (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo) (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
-    (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤
-      unitFixedRadius H.cubeTest.r C.L)
+    (h : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a₈ w Vo)
     (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a₈) :
     H.stepMoveField ℓ hLR Ω W V g A w Vo =
       Form1.cast (C.L_mul_cellNum_succ (by omega))
         (linearisedForm H.cubeTest.hG H.cubeTest.r C.L (ℓ.stepCoordinateSets hLR Ω)
           (H.stepReference ℓ hLR Ω W V w Vo).toConfig (H.stepScaledFluct ℓ hLR Ω g A)) := by
   have hm := C.three_le_cellNum_succ hk
-  have hS := hfam.isCoordinateSetting w hw
-  have hC := hS.norm_unitProj_le_unitFixedRadius_div_two H.cubeTest.hr C.odd_L (by omega) ha₈ hA
+  have hS := h.isStepReferenceFamily.isCoordinateSetting w h.mem_stepRegularSet
+  have hC := hS.norm_unitProj_le_unitFixedRadius_div_two H.cubeTest.hr C.odd_L (by omega) h.a₈_le hA
   have hpos := (unitFixedRadius_pos H.cubeTest.hr.pos C.odd_L.pos).le
   rw [stepMoveField, (IsRealCoordinateSetting.of_gField hS).lieForm_linearisedField
     H.cubeTest.hr C.odd_L (by omega) (hC.trans (half_le_self hpos))]
@@ -226,54 +228,48 @@ theorem stepField_eq_glue_move :
   · rw [GField.glue_of_notMem hb]
     exact H.stepField_apply_of_notMem (b := (μ, x)) hb
 
-/-- **The bound of `B'`** (Core, the proof of `thm:fluctuation-coordinates`): for a field `W` of the
-set `𝒲` of a reference family of the step, under the first condition `(2 + 4L³C_ul)a_8 ≤ a_7` of
-`eq:coordinates-constant` and for `‖g_nA‖_∞ ≤ a_8`,
-`‖B'‖_∞ ≤ (7/6)(1 + 2L³C_ul)‖g_nA‖_∞` (`IsCoordinateSetting.norm_linearisedForm_le_mul`). -/
-theorem norm_stepMoveField_le {ε a₈ : ℝ}
-    (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo) (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
-    (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤
-      unitFixedRadius H.cubeTest.r C.L)
+/-- **The bound of `B'`** (Core, the proof of `thm:fluctuation-coordinates`): at a point
+`(W, V^{out}_n)` in the coordinate setting at `a_8` (`IsStepCoordinatePoint`), for
+`‖g_nA‖_∞ ≤ a_8`, `‖B'‖_∞ ≤ (7/6)(1 + 2L³C_ul)‖g_nA‖_∞`
+(`IsCoordinateSetting.norm_linearisedForm_le_mul`). -/
+theorem norm_stepMoveField_le {ε a₈ : ℝ} (h : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a₈ w Vo)
     (hA : ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a₈) :
     ‖H.stepMoveField ℓ hLR Ω W V g A w Vo‖ ≤
       7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) *
         ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ := by
   have hm := C.three_le_cellNum_succ hk
-  have hS := hfam.isCoordinateSetting w hw
-  have hC := hS.norm_unitProj_le_unitFixedRadius_div_two H.cubeTest.hr C.odd_L (by omega) ha₈ hA
+  have hS := h.isStepReferenceFamily.isCoordinateSetting w h.mem_stepRegularSet
+  have hC := hS.norm_unitProj_le_unitFixedRadius_div_two H.cubeTest.hr C.odd_L (by omega) h.a₈_le hA
   have hpos := (unitFixedRadius_pos H.cubeTest.hr.pos C.odd_L.pos).le
-  rw [H.stepMoveField_eq_cast_linearisedForm hfam hw ha₈ hA, Form1.norm_cast]
+  rw [H.stepMoveField_eq_cast_linearisedForm h hA, Form1.norm_cast]
   exact hS.norm_linearisedForm_le_mul H.cubeTest.hr C.odd_L (by omega)
     (hC.trans (half_le_self hpos))
 
-/-- **The bound of `B'` on the fluctuations with `g_n‖A‖_∞ ≤ a`**: for `g_n ≥ 0` and
-`0 ≤ a ≤ a_8`, `‖B'‖_∞ ≤ (7/6)(1 + 2L³C_ul)a` (`norm_stepMoveField_le`). -/
+/-- **The bound of `B'` on the fluctuations with `g_n‖A‖_∞ ≤ a`**: at a point in the coordinate
+setting at `a_8`, for `g_n ≥ 0` and `0 ≤ a ≤ a_8`, `‖B'‖_∞ ≤ (7/6)(1 + 2L³C_ul)a`
+(`norm_stepMoveField_le`). -/
 theorem norm_stepMoveField_le_of_mem_fluctDomain {ε a a₈ : ℝ}
-    (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo) (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo)
-    (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤
-      unitFixedRadius H.cubeTest.r C.L) (hg : 0 ≤ g) (ha : 0 ≤ a) (haa₈ : a ≤ a₈)
+    (h : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a₈ w Vo) (hg : 0 ≤ g) (ha : 0 ≤ a) (haa₈ : a ≤ a₈)
     (hA : A ∈ fluctDomain H.cubeTest.hG g a) :
     ‖H.stepMoveField ℓ hLR Ω W V g A w Vo‖ ≤
       7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a := by
   have hA' := H.norm_lieForm_stepScaledFluct_le ℓ hLR Ω hg ha hA
   have hC := (unitConst_pos H.cubeTest.hr.pos C.odd_L.pos).le
-  refine (H.norm_stepMoveField_le hfam hw ha₈ (hA'.trans haa₈)).trans ?_
+  refine (H.norm_stepMoveField_le h (hA'.trans haa₈)).trans ?_
   gcongr
 
-/-- **`B'` vanishes at `A = 0`** (Core: `C_W0 = 0` and `D̃_W(0) = 0`), for a field `W` of the set
-`𝒲` of a reference family of the step: `‖B'‖_∞ ≤ (7/6)(1 + 2L³C_ul)‖g_n0‖_∞ = 0`
-(`norm_stepMoveField_le`). -/
-theorem stepMoveField_zero {ε : ℝ} (hfam : H.IsStepReferenceFamily ℓ hLR Ω W V ε Vo)
-    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W V ε Vo) : H.stepMoveField ℓ hLR Ω W V g 0 w Vo = 0 := by
+/-- **`B'` vanishes at `A = 0`** (Core: `C_W0 = 0` and `D̃_W(0) = 0`), at a point in the coordinate
+setting at some `a_8`, that is, for a field `W` of the set `𝒲` of a reference family of the step
+(the number `a_8` plays no role: `IsStepCoordinatePoint.of_zero`):
+`‖B'‖_∞ ≤ (7/6)(1 + 2L³C_ul)‖g_n0‖_∞ = 0` (`norm_stepMoveField_le`). -/
+theorem stepMoveField_zero {ε a₈ : ℝ} (h : H.IsStepCoordinatePoint ℓ hLR Ω W V ε a₈ w Vo) :
+    H.stepMoveField ℓ hLR Ω W V g 0 w Vo = 0 := by
   have h0 : H.stepScaledFluct ℓ hLR Ω g 0 = 0 :=
     funext fun b ↦ by rw [stepScaledFluct_apply, Pi.zero_apply, smul_zero, Pi.zero_apply]
-  have ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * 0 ≤
-      unitFixedRadius H.cubeTest.r C.L := by
-    rw [mul_zero]
-    exact (unitFixedRadius_pos H.cubeTest.hr.pos C.odd_L.pos).le
-  have h := H.norm_stepMoveField_le hfam hw ha₈ (by rw [h0, map_zero, norm_zero])
-  rw [h0, map_zero, norm_zero, mul_zero] at h
-  exact norm_le_zero_iff.1 h
+  have hle := H.norm_stepMoveField_le (.of_zero h.isStepReferenceFamily h.mem_stepRegularSet)
+    (by rw [h0, map_zero, norm_zero])
+  rw [h0, map_zero, norm_zero, mul_zero] at hle
+  exact norm_le_zero_iff.1 hle
 
 end HistoryTests
 
@@ -316,27 +312,20 @@ theorem moveField_zero_apply_of_mem_unitBonds (hb : C.unitBond n hk (μ, x) ∈ 
     S.moveField 0 μ x = 0 := by
   rw [S.moveField_apply_of_mem_unitBonds hb, Pi.zero_apply, smul_zero, map_zero]
 
-/-- **The bound of `B'(A)`** (Core, the proof of `thm:fluctuation-coordinates`): for a reference
-family of the step whose set `𝒲` contains the field `W = M(V_n)` of the step, under the first
-condition `(2 + 4L³C_ul)a_8 ≤ a_7` of `eq:coordinates-constant`, for `g_n ≥ 0` and the
-fluctuations with `g_n‖A‖_∞ ≤ a ≤ a_8`, `‖B'(A)‖_∞ ≤ (7/6)(1 + 2L³C_ul)a`
-(`HistoryTests.norm_stepMoveField_le_of_mem_fluctDomain`). -/
-theorem norm_moveField_le {ε a a₈ : ℝ}
-    (hfam : H.IsStepReferenceFamily ℓ S.hLR σ.region S.W.sites S.V ε S.Vn)
-    (hw : S.coarseField ∈ H.stepRegularSet ℓ S.hLR σ.region S.W.sites S.V ε S.Vn)
-    (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤
-      unitFixedRadius H.cubeTest.r C.L) (hg : 0 ≤ S.g) (ha : 0 ≤ a) (haa₈ : a ≤ a₈)
-    (hA : A ∈ fluctDomain S.P.hG S.g a) :
+/-- **The bound of `B'(A)`** (Core, the proof of `thm:fluctuation-coordinates`): for a step in the
+coordinate setting at `a_8` (`IsCoordinateStep`: a reference family of the step whose set `𝒲`
+contains the field `W = M(V_n)` of the step, and the first condition `(2 + 4L³C_ul)a_8 ≤ a_7` of
+`eq:coordinates-constant`), for `g_n ≥ 0` and the fluctuations with `g_n‖A‖_∞ ≤ a ≤ a_8`,
+`‖B'(A)‖_∞ ≤ (7/6)(1 + 2L³C_ul)a` (`HistoryTests.norm_stepMoveField_le_of_mem_fluctDomain`). -/
+theorem norm_moveField_le {ε a a₈ : ℝ} (hS : S.IsCoordinateStep ε a₈) (hg : 0 ≤ S.g) (ha : 0 ≤ a)
+    (haa₈ : a ≤ a₈) (hA : A ∈ fluctDomain S.P.hG S.g a) :
     ‖S.moveField A‖ ≤ 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a :=
-  H.norm_stepMoveField_le_of_mem_fluctDomain hfam hw ha₈ hg ha haa₈ hA
+  H.norm_stepMoveField_le_of_mem_fluctDomain hS hg ha haa₈ hA
 
-/-- **`B'(0) = 0`**, for a reference family of the step whose set `𝒲` contains `W = M(V_n)`
-(`HistoryTests.stepMoveField_zero`). -/
-theorem moveField_zero {ε : ℝ}
-    (hfam : H.IsStepReferenceFamily ℓ S.hLR σ.region S.W.sites S.V ε S.Vn)
-    (hw : S.coarseField ∈ H.stepRegularSet ℓ S.hLR σ.region S.W.sites S.V ε S.Vn) :
-    S.moveField 0 = 0 :=
-  H.stepMoveField_zero hfam hw
+/-- **`B'(0) = 0`**, for a step in the coordinate setting at some `a_8`, that is, for a reference
+family of the step whose set `𝒲` contains `W = M(V_n)` (`HistoryTests.stepMoveField_zero`). -/
+theorem moveField_zero {ε a₈ : ℝ} (hS : S.IsCoordinateStep ε a₈) : S.moveField 0 = 0 :=
+  H.stepMoveField_zero hS
 
 variable (A)
 

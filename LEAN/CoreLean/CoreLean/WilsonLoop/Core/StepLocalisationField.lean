@@ -49,6 +49,10 @@ This file states the existence of such a field, as the Core states it, with its 
   configuration at the block field of `B'(A)` (`oldBackground_eq_blockBackground`).
   `prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain` takes the bound `g_n‖A‖_∞ ≤ a` in place
   of `‖B'(A)‖_∞ < ε`.
+* `HistoryTests.StepIdentitySetting.prod_ntrL_hol_oldBackground_fibreStep_eq_sum`: the same in the
+  setting of `thm:step-identity`, at the step of a fibre `(W, V^{out}_n)` with `W ∈ 𝒲` and on the
+  domain `g_n‖A‖_∞ ≤ (π/2)C₁₂ε_n` of the integral over `A`, the coordinate setting of the step
+  discharged (`StepIdentitySetting.isCoordinateStep_fibreStep`).
 * `HistoryTests.BoundaryChangeStep.IsLocalisationField.norm_Dfw_le_norm_cubeIndicator`: the local
   bound `|∇_{U_{n+1}}𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y` of `eq:localised-h-bound`.
 
@@ -405,8 +409,9 @@ theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum
 
 /-- **[WL] `lem:word-expansion` for the empty family at the configuration of integration, on the
 fluctuations with `g_n‖A‖_∞ ≤ a`** ([WL] `sec:localisation-expansion`: `g_n‖A‖_∞` small enough
-that `‖B'(A)‖_∞ < ε`): for a reference family of the step whose set `𝒲` contains `W = M(V_n)`,
-under the first condition `(2 + 4L³C_ul)a_8 ≤ a_7` of `eq:coordinates-constant`, for `g_n ≥ 0`,
+that `‖B'(A)‖_∞ < ε`): for a step in the coordinate setting at `a_8` (`IsCoordinateStep`: a
+reference family of the step whose set `𝒲` contains `W = M(V_n)`, and the first condition
+`(2 + 4L³C_ul)a_8 ≤ a_7` of `eq:coordinates-constant`), for `g_n ≥ 0`,
 `0 ≤ a ≤ a_8` with `(7/6)(1 + 2L³C_ul)a < ε` and a fluctuation `A` with `g_n‖A‖_∞ ≤ a`, the bound
 `‖B'(A)‖_∞ ≤ (7/6)(1 + 2L³C_ul)a` (`norm_moveField_le`) gives the hypothesis of
 `prod_ntrL_hol_oldBackground_eq_sum`. -/
@@ -416,11 +421,8 @@ theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomai
     {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
     {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
     {Q : Type*} [DecidableEq Q] {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
-    (h : IsArcFamily ints (∅ : Finset Q)) {ε' a a₈ : ℝ}
-    (hfam : H.IsStepReferenceFamily ℓ S.hLR σ.region S.W.sites S.V ε' S.Vn)
-    (hw : S.coarseField ∈ H.stepRegularSet ℓ S.hLR σ.region S.W.sites S.V ε' S.Vn)
-    (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤
-      unitFixedRadius H.cubeTest.r C.L) (hg : 0 ≤ S.g) (ha : 0 ≤ a) (haa₈ : a ≤ a₈)
+    (h : IsArcFamily ints (∅ : Finset Q)) {ε' a a₈ : ℝ} (hS : S.IsCoordinateStep ε' a₈)
+    (hg : 0 ≤ S.g) (ha : 0 ≤ a) (haa₈ : a ≤ a₈)
     (haε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a < ε)
     {A : S.unitBonds → GaugeGroup.LieSpace S.P.hG} (hA : A ∈ fluctDomain S.P.hG S.g a) :
     ∏ c, ntrL (π c ((S.oldBackground A).hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) =
@@ -430,7 +432,7 @@ theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomai
           (fun _ ↦ ntrL) (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
   hF.prod_ntrL_hol_oldBackground_eq_sum hG π hγ h A
-    ((S.norm_moveField_le hfam hw ha₈ hg ha haa₈ hA).trans_lt haε)
+    ((S.norm_moveField_le hS hg ha haa₈ hA).trans_lt haε)
 
 /-- **The local bound of the covariant differences** ([WL] `sec:localisation-expansion`(c), the
 second bound of `eq:localised-h-bound`: `|∇_{U_{n+1}}𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y`): on the polydisc,
@@ -453,6 +455,51 @@ theorem IsLocalisationField.norm_Dfw_le_norm_cubeIndicator (hF : S.IsLocalisatio
   exact hF.norm_Dfw_le hpY μ ν x
 
 end HistoryTests.BoundaryChangeStep
+
+/-! ### The expansion of the words in the setting of the step identity -/
+
+namespace HistoryTests.StepIdentitySetting
+
+variable [NeZero N] {r : ℝ} {L : ℕ} {H : HistoryTests C G} {O : OldTestsConstants}
+  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc n : ℕ}
+  {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
+  {σ : ℓ.StepChoice hk} {Vout : ℓ.stepOutBonds σ.region → G.carrier}
+  {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
+  {R ε CH : ℝ} {F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx}
+
+/-- **[WL] `lem:word-expansion` for the empty family at the configuration of integration, in the
+setting of `thm:step-identity`** ([WL] `sec:localisation-expansion`; Core, the proof of
+`lem:step-term`): at the step of a fibre `(W, V^{out}_n)` with `W ∈ 𝒲` (`fibreStep`), for a field
+`𝐇` of the localisation expansion of that step and a fluctuation `A` of the domain of the integral
+over `A` of `eq:step-identity`, `g_n‖A‖_∞ ≤ (π/2)C₁₂ε_n`, the product of the leading words at the
+configuration of integration `U_n(A)` is `Σ_𝔜 w(∅, 𝔜)`, if `(7/6)(1 + 2L³C_ul)(π/2)C₁₂ε_n < ε`.
+The step is in the coordinate setting (`isCoordinateStep_fibreStep`) at the radius `(π/2)C₁₂ε_n`
+(`FluctuationScaleHyp.mul_stepRadius_le`), and
+`IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain` applies. -/
+theorem prod_ntrL_hol_oldBackground_fibreStep_eq_sum (hw : w ∈ T.regularSet σ.region Vout)
+    (hF : (T.fibreStep σ w Vout).IsLocalisationField R ε CH F) (hG' : G.LieInput)
+    [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
+    {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
+    {Q : Type*} [DecidableEq Q] {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
+    (h : IsArcFamily ints (∅ : Finset Q))
+    (hε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * H.stepRadius O n < ε)
+    {A : ℓ.regionUnitBonds σ.region → GaugeGroup.LieSpace H.cubeTest.hG}
+    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) :
+    ∏ c, ntrL (π c (((T.fibreStep σ w Vout).oldBackground A).hol (γ c)) :
+        Matrix (Fin (d c)) (Fin (d c)) ℂ) =
+      ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints ∅
+          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅),
+        h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅)
+          (fun _ ↦ ntrL) (F.moveTransport hG' ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background
+            ((T.fibreStep σ w Vout).moveField A) π)
+          (fun _ W ↦ isEmptyElim W) 𝔜 :=
+  have hS := T.isCoordinateStep_fibreStep hw
+  hF.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain hG' π hγ h
+    ⟨hS.isStepReferenceFamily, hS.mem_stepRegularSet, T.hyp.mul_stepRadius_le⟩ T.hyp.g_pos.le
+    (H.stepRadius_nonneg O n) le_rfl hε hA
+
+end HistoryTests.StepIdentitySetting
 
 end WilsonLoop
 
