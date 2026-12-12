@@ -249,6 +249,7 @@ import CoreLean.WilsonLoop.Core.RetainedTildeNeg
 import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 import CoreLean.WilsonLoop.Core.RetainedVariationalData
 import CoreLean.WilsonLoop.Core.SFCovBridge
+import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
 import CoreLean.WilsonLoop.Core.Scales
 import CoreLean.WilsonLoop.Core.SecondDiffClass
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
