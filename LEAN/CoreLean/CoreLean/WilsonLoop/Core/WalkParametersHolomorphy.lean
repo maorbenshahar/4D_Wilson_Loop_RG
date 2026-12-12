@@ -168,12 +168,12 @@ theorem IsFamily.opParam_gauge (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ�
     (hΦu : WalkFamilies.Admissible hD RW 𝔔 Y (Φ.gauge u)) (f : E₁)
     (hsum : Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ f) :
     F.opParam m n Yc s (Φ.gauge u) (κ₁.act u f) = κ₂.act u (F.opParam m n Yc s Φ f) := by
-  rw [opParam_apply, opParam_apply, ← hκ₂.toCLM_apply u, ContinuousLinearMap.map_tsum _ hsum]
+  rw [opParam_apply, opParam_apply, hκ₂.map_tsum u hsum]
   refine tsum_congr fun ι ↦ ?_
   by_cases h : walkParam m n Yc s (F.walk ι) = 0
-  · rw [h, zero_smul, zero_smul, map_zero]
+  · rw [h, zero_smul, zero_smul, hκ₂.map_zero]
   rw [hF.covariant ι Φ u hu (hdef.1.mono (hdef.2 ι h)) (hΦu.mono (hdef.2 ι h)) f,
-    hκ₂.toCLM_apply, hκ₂.map_smul]
+    hκ₂.map_smul]
 
 /-- **`lem:walk-expansion-parameters`(ii), the covariance** (Core, l. 9743): if `s` vanishes on the
 cubes of `σ₀` outside `σ`, with `|s(Δ)| ≤ e^{κ₁}` and `δM ≥ 2¹⁴κ₁`, then `K(s)` is covariant under

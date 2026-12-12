@@ -28,8 +28,11 @@ terms use, each as its own predicate, so that every statement takes only what it
   configurations.
 * `WalkFamilies.ObjKind.IsPointwise`: objects which are families of matrices at sites, restricted
   and acted on position by position.
-* `WalkFamilies.ObjKind.IsLinearAction`, `WalkFamilies.ObjKind.IsLinearAction.toCLM`: gauge
+* `WalkFamilies.ObjKind.IsLinearAction`, `WalkFamilies.ObjKind.IsLinearAction.actCLM`: gauge
   transformations acting by continuous linear maps.
+* `WalkFamilies.ObjKind.IsPointwise.actLinearMap`, `WalkFamilies.ObjKind.IsPointwise.actCLE`: the
+  gauge action on families of matrices at sites, as a linear map and as a continuous linear
+  equivalence.
 
 ## Main statements
 
@@ -49,6 +52,8 @@ terms use, each as its own predicate, so that every statement takes only what it
   `IsPointwise.isUniformlyDominating`: for families of matrices at finitely many positions, the
   restrictions are compatible with the inclusions, the gauge actions are continuous and linear,
   and a bound of each value by a block norm makes the block norms uniformly dominating.
+* `WalkFamilies.ObjKind.IsPointwise.act_one`, `IsPointwise.act_mul`: on families of matrices at
+  sites the gauge transformations act by a group action.
 
 ## References
 
@@ -207,20 +212,52 @@ theorem IsContinuousBlockSeminorm.isLocallyUniform (h : κ.IsContinuousBlockSemi
 /-- **The gauge transformations act by continuous linear maps** (Core, `def:walk-expansion` (W2):
 the adjoint action `f ↦ Ad_u f` at the sites of the lattices concerned).  The covariance of an
 operator with parameters (`lem:walk-expansion-parameters`(ii)) carries the covariance of its terms
-through the series, which needs the action to be additive and continuous. -/
+through the series, which needs the action to be linear and continuous.  The action as a
+continuous linear map is `IsLinearAction.actCLM`. -/
 structure IsLinearAction (κ : ObjKind (N := N) (S := S) E) : Prop where
-  map_add : ∀ u f g, κ.act u (f + g) = κ.act u f + κ.act u g
-  map_smul : ∀ u (c : ℂ) f, κ.act u (c • f) = c • κ.act u f
+  /-- The action of a gauge transformation is linear. -/
+  isLinearMap : ∀ u, IsLinearMap ℂ (κ.act u)
+  /-- The action of a gauge transformation is continuous. -/
   continuous : ∀ u, Continuous (κ.act u)
 
-/-- The action of a gauge transformation as a continuous linear map. -/
-@[simps]
-def IsLinearAction.toCLM (h : κ.IsLinearAction)
-    (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) : E →L[ℂ] E where
-  toFun := κ.act u
-  map_add' := h.map_add u
-  map_smul' := h.map_smul u
-  cont := h.continuous u
+namespace IsLinearAction
+
+variable (h : κ.IsLinearAction) (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+
+/-- **The action of a gauge transformation as a continuous linear map.** -/
+def actCLM : E →L[ℂ] E :=
+  ⟨(h.isLinearMap u).mk', h.continuous u⟩
+
+@[simp]
+theorem coe_actCLM : ⇑(h.actCLM u) = κ.act u :=
+  rfl
+
+theorem actCLM_apply (f : E) : h.actCLM u f = κ.act u f :=
+  rfl
+
+/-- Gauge actions given by continuous linear maps are linear actions. -/
+theorem of_continuousLinearMap (L : (Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) →
+    E →L[ℂ] E) (hL : ∀ u, ⇑(L u) = κ.act u) : κ.IsLinearAction where
+  isLinearMap u := hL u ▸ (L u).toLinearMap.isLinear
+  continuous u := hL u ▸ (L u).continuous
+
+include h
+
+theorem map_add (f g : E) : κ.act u (f + g) = κ.act u f + κ.act u g :=
+  (h.actCLM u).map_add f g
+
+theorem map_smul (c : ℂ) (f : E) : κ.act u (c • f) = c • κ.act u f :=
+  (h.actCLM u).map_smul c f
+
+theorem map_zero : κ.act u 0 = 0 :=
+  (h.actCLM u).map_zero
+
+/-- **A gauge transformation acts on a series termwise**, the series converging. -/
+theorem map_tsum {ι : Type*} {f : ι → E} (hf : Summable f) :
+    κ.act u (∑' i, f i) = ∑' i, κ.act u (f i) :=
+  (h.actCLM u).map_tsum hf
+
+end IsLinearAction
 
 /-! ### Objects which are families of matrices at sites -/
 
@@ -246,19 +283,72 @@ theorem restCompat : κ.RestCompat := fun X Y f hXY ↦ h.injective <| by
   rw [h.rest_apply, h.rest_apply, h.rest_apply, Set.indicator_indicator,
     Set.inter_eq_left.2 (Set.preimage_mono hXY)]
 
+/-- Families of matrices at finitely many positions form a finite-dimensional space. -/
 theorem finiteDimensional [Finite ι] : FiniteDimensional ℂ E :=
   Module.Finite.of_injective e h.injective
 
+/-- **The gauge action on families of matrices at sites, as a linear map**: `Ad_{u(π c)}` at
+every position `c`. -/
+def actLinearMap (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    E →ₗ[ℂ] E where
+  toFun := κ.act u
+  map_add' f g := h.injective <| funext fun c ↦ by
+    simp only [map_add, Pi.add_apply, h.act_apply, Ad_add]
+  map_smul' a f := h.injective <| funext fun c ↦ by
+    simp only [map_smul, Pi.smul_apply, h.act_apply, Ad_smul, RingHom.id_apply]
+
+@[simp]
+theorem coe_actLinearMap (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    ⇑(h.actLinearMap u) = κ.act u :=
+  rfl
+
 /-- Gauge transformations act on families of matrices at finitely many positions by continuous
 linear maps. -/
-theorem isLinearAction [Finite ι] : κ.IsLinearAction := by
+theorem isLinearAction [Finite ι] : κ.IsLinearAction :=
   have := h.finiteDimensional
-  have hadd (u) (f g : E) : κ.act u (f + g) = κ.act u f + κ.act u g :=
-    h.injective <| funext fun c ↦ by simp only [map_add, Pi.add_apply, h.act_apply, Ad_add]
-  have hsmul (u) (a : ℂ) (f : E) : κ.act u (a • f) = a • κ.act u f :=
-    h.injective <| funext fun c ↦ by simp only [map_smul, Pi.smul_apply, h.act_apply, Ad_smul]
-  exact ⟨hadd, hsmul, fun u ↦ LinearMap.continuous_of_finiteDimensional
-    { toFun := κ.act u, map_add' := hadd u, map_smul' := hsmul u }⟩
+  .of_continuousLinearMap (fun u ↦ (h.actLinearMap u).toContinuousLinearMap) fun _ ↦ rfl
+
+/-- The trivial gauge transformation acts trivially. -/
+@[simp]
+theorem act_one (f : E) : κ.act 1 f = f :=
+  h.injective <| funext fun c ↦ by rw [h.act_apply, Pi.one_apply, Ad_one]
+
+/-- **The gauge action is an action**: `Ad_{uv} = Ad_u Ad_v` at every position. -/
+theorem act_mul (u v : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (f : E) :
+    κ.act (u * v) f = κ.act u (κ.act v f) :=
+  h.injective <| funext fun c ↦ by rw [h.act_apply, h.act_apply, h.act_apply, Pi.mul_apply, Ad_mul]
+
+@[simp]
+theorem act_inv_act (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (f : E) :
+    κ.act u⁻¹ (κ.act u f) = f := by
+  rw [← h.act_mul, inv_mul_cancel, h.act_one]
+
+@[simp]
+theorem act_act_inv (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (f : E) :
+    κ.act u (κ.act u⁻¹ f) = f := by
+  rw [← h.act_mul, mul_inv_cancel, h.act_one]
+
+/-- **The gauge action on families of matrices at finitely many positions, as a continuous linear
+equivalence**, with inverse the action of `u⁻¹`. -/
+def actCLE [Finite ι] (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    E ≃L[ℂ] E :=
+  have := h.finiteDimensional
+  LinearEquiv.toContinuousLinearEquiv
+    { h.actLinearMap u with
+      invFun := κ.act u⁻¹
+      left_inv := h.act_inv_act u
+      right_inv := h.act_act_inv u }
+
+@[simp]
+theorem coe_actCLE [Finite ι] (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    ⇑(h.actCLE u) = κ.act u :=
+  rfl
+
+@[simp]
+theorem coe_actCLE_symm [Finite ι]
+    (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    ⇑(h.actCLE u).symm = κ.act u⁻¹ :=
+  rfl
 
 /-- **A dominating constant which does not depend on the configuration**: if at every
 configuration each value `e f c` is at most `C_y [f]_y` at some point `y` of `𝐁`, then
