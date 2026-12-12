@@ -222,6 +222,7 @@ import CoreLean.WilsonLoop.Core.ParameterBoxDiff
 import CoreLean.WilsonLoop.Core.ParameterCoefficient
 import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
 import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
+import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
