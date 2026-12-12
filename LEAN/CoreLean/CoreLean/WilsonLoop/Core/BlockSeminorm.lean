@@ -24,6 +24,10 @@ terms use, each as its own predicate, so that every statement takes only what it
 * `WalkFamilies.ObjKind.RestCompat`: `1_X 1_Y = 1_X` for `X ⊆ Y`.
 * `WalkFamilies.ObjKind.IsLocallyUniform`: block norms whose constants `[f]_y ≤ C‖f‖` and
   `‖f‖ ≤ CΣ_y[f]_y` are locally uniform in the configuration.
+* `WalkFamilies.ObjKind.IsUniformlyDominating`: `‖f‖ ≤ CΣ_y[f]_y` with one `C` for all the
+  configurations.
+* `WalkFamilies.ObjKind.IsPointwise`: objects which are families of matrices at sites, restricted
+  and acted on position by position.
 * `WalkFamilies.ObjKind.IsLinearAction`, `WalkFamilies.ObjKind.IsLinearAction.toCLM`: gauge
   transformations acting by continuous linear maps.
 
@@ -36,11 +40,22 @@ terms use, each as its own predicate, so that every statement takes only what it
   block seminorms are continuous.
 * `WalkFamilies.ObjKind.IsContinuousBlockSeminorm.isLocallyUniform`: block norms which do not
   depend on the configuration have locally uniform constants.
+* `WalkFamilies.ObjKind.IsBlockSeminorm.isLocallyUniform_of_continuous`: block seminorms on a
+  finite-dimensional space which are continuous in the configuration and uniformly dominating
+  have locally uniform constants.
+* `WalkFamilies.ObjKind.IsLocallyUniform.isContinuousBlockSeminorm`: block seminorms with locally
+  uniform constants are continuous.
+* `WalkFamilies.ObjKind.IsPointwise.restCompat`, `IsPointwise.isLinearAction`,
+  `IsPointwise.isUniformlyDominating`: for families of matrices at finitely many positions, the
+  restrictions are compatible with the inclusions, the gauge actions are continuous and linear,
+  and a bound of each value by a block norm makes the block norms uniformly dominating.
 
 ## References
 
 * Core, `def:block-bounds`, `lem:walk-expansion-parameters`.
 -/
+
+open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -83,14 +98,9 @@ variable (h : κ.IsContinuousBlockSeminorm) (U : Config N (SequenceAverages.N0 S
 include h
 
 /-- **The block norm at a point is continuous.** -/
-theorem continuous_blk : Continuous fun f ↦ κ.blk U f y := by
-  obtain ⟨C, hC⟩ := h.le_norm U y
-  refine (LipschitzWith.of_dist_le_mul (K := C.toNNReal) fun f g ↦ ?_).continuous
-  rw [Real.dist_eq, dist_eq_norm]
-  calc |κ.blk U f y - κ.blk U g y| ≤ κ.blk U (f - g) y :=
-        abs_sub_map_le_sub (h.toIsBlockSeminorm.seminorm U y) f g
-    _ ≤ C * ‖f - g‖ := hC _
-    _ ≤ C.toNNReal * ‖f - g‖ := by gcongr; exact Real.le_coe_toNNReal C
+theorem continuous_blk : Continuous fun f ↦ κ.blk U f y :=
+  let ⟨_, hC⟩ := h.le_norm U y
+  (h.toIsBlockSeminorm.seminorm U y).continuous_of_le_mul_norm hC
 
 /-- **The block norm of a series is at most the series of the block norms**
 (`[Σ_ι f_ι]_y ≤ Σ_ι [f_ι]_y`); if the series does not converge, its sum is `0`. -/
@@ -110,9 +120,8 @@ theorem blk_tsum_le {ι : Type*} {t : ι → E} (ht : Summable fun i ↦ κ.blk 
 /-- **One constant for all the points**: `[f]_y ≤ C‖f‖` for every `y ∈ 𝐁`, `𝐁` being finite. -/
 theorem exists_le_mul_norm : ∃ C : ℝ, ∀ f y, κ.blk U f y ≤ C * ‖f‖ := by
   choose C hC using h.le_norm U
-  refine ⟨∑ y, |C y|, fun f y ↦ (hC y f).trans ?_⟩
-  exact mul_le_mul_of_nonneg_right ((le_abs_self _).trans
-    (Finset.single_le_sum (fun y _ ↦ abs_nonneg (C y)) (Finset.mem_univ y))) (norm_nonneg f)
+  obtain ⟨M, hM⟩ := Finite.bddAbove_range C
+  exact ⟨M, fun f y ↦ (hC y f).trans (mul_le_mul_of_nonneg_right (hM ⟨y, rfl⟩) (norm_nonneg f))⟩
 
 end IsContinuousBlockSeminorm
 
@@ -149,6 +158,41 @@ structure IsLocallyUniform (κ : ObjKind (N := N) (S := S) E) : Prop where
   dominates : ∀ U₀ : Config N (SequenceAverages.N0 S), ∃ C : ℝ, ∀ᶠ U in 𝓝 U₀, ∀ f,
     ‖f‖ ≤ C * ∑ y, κ.blk U f y
 
+/-- **Block seminorms with locally uniform constants are continuous.** -/
+theorem IsLocallyUniform.isContinuousBlockSeminorm (hu : κ.IsLocallyUniform)
+    (h : κ.IsBlockSeminorm) : κ.IsContinuousBlockSeminorm where
+  toIsBlockSeminorm := h
+  le_norm U y := (hu.le_norm U).imp fun _ hC f ↦ hC.self_of_nhds f y
+
+/-- **A dominating constant which does not depend on the configuration**: `‖f‖ ≤ C Σ_y [f]_y` with
+one `C` for all the configurations (Core, `def:block-bounds`: the norm of a source or a field at a
+site is bounded by its block norm at the point of `𝐁` whose block contains the site, times the
+spacing there). -/
+def IsUniformlyDominating (κ : ObjKind (N := N) (S := S) E) : Prop :=
+  ∃ C, ∀ U f, ‖f‖ ≤ C * ∑ y, κ.blk U f y
+
+theorem IsUniformlyDominating.dominates (h : κ.IsUniformlyDominating)
+    (U : Config N (SequenceAverages.N0 S)) : ∃ C, ∀ f, ‖f‖ ≤ C * ∑ y, κ.blk U f y :=
+  h.imp fun _ hC ↦ hC U
+
+open Filter Topology in
+/-- **Block seminorms which are continuous in the configuration** (the fields of
+`def:block-bounds`(ii), formed with the transports and the covariant differences of the
+configuration), on a finite-dimensional space and with a dominating constant which does not depend
+on the configuration, have locally uniform constants: `[f]_y ≤ C‖f‖` near a configuration follows
+from the continuity at the vectors of a basis (`Seminorm.exists_eventually_le_mul_norm`). -/
+theorem IsBlockSeminorm.isLocallyUniform_of_continuous [FiniteDimensional ℂ E]
+    (h : κ.IsBlockSeminorm) (hc : ∀ f y, Continuous fun U ↦ κ.blk U f y)
+    (hd : κ.IsUniformlyDominating) : κ.IsLocallyUniform where
+  le_norm U₀ := by
+    choose C hC using fun y ↦ Seminorm.exists_eventually_le_mul_norm (l := 𝓝 U₀)
+      (fun U ↦ h.seminorm U y) fun f ↦ ⟨κ.blk U₀ f y + 1,
+        ((hc f y).continuousAt.eventually (gt_mem_nhds (lt_add_one _))).mono fun _ ↦ le_of_lt⟩
+    obtain ⟨M, hM⟩ := Finite.bddAbove_range C
+    exact ⟨M, (eventually_all.2 hC).mono fun U hU f y ↦
+      (hU y f).trans (mul_le_mul_of_nonneg_right (hM ⟨y, rfl⟩) (norm_nonneg f))⟩
+  dominates _ := hd.imp fun _ hC ↦ Eventually.of_forall hC
+
 /-- **Continuous block seminorms which do not depend on the configuration** (the sources and the
 data of `def:block-bounds`) have locally uniform constants. -/
 theorem IsContinuousBlockSeminorm.isLocallyUniform (h : κ.IsContinuousBlockSeminorm)
@@ -177,5 +221,67 @@ def IsLinearAction.toCLM (h : κ.IsLinearAction)
   map_add' := h.map_add u
   map_smul' := h.map_smul u
   cont := h.continuous u
+
+/-! ### Objects which are families of matrices at sites -/
+
+/-- **Objects which are families of matrices at sites** (Core, `def:block-bounds`: the sources, the
+fields and the data are functions on sites or on bonds with values in `M_N(ℂ)`; `1_X` sets the
+values off `X` to zero, and a gauge transformation `u` acts by `Ad_{u(x)}` at the site `x`): an
+injective linear map `e : E → (ι → M_N(ℂ))` to the values at positions `c ∈ ι` lying at the sites
+`π c`, through which the restrictions and the gauge actions act position by position. -/
+structure IsPointwise (κ : ObjKind (N := N) (S := S) E) {ι : Type*}
+    (π : ι → Site (SequenceAverages.N0 S)) (e : E →ₗ[ℂ] ι → Matrix (Fin N) (Fin N) ℂ) : Prop where
+  injective : Function.Injective e
+  rest_apply : ∀ X f, e (κ.rest X f) = (π ⁻¹' X).indicator (e f)
+  act_apply : ∀ u f c, e (κ.act u f) c = Ad (u (π c)) (e f c)
+
+namespace IsPointwise
+
+variable {ι : Type*} {π : ι → Site (SequenceAverages.N0 S)}
+  {e : E →ₗ[ℂ] ι → Matrix (Fin N) (Fin N) ℂ} (h : κ.IsPointwise π e)
+include h
+
+/-- The restrictions of families of matrices at sites are compatible with the inclusions. -/
+theorem restCompat : κ.RestCompat := fun X Y f hXY ↦ h.injective <| by
+  rw [h.rest_apply, h.rest_apply, h.rest_apply, Set.indicator_indicator,
+    Set.inter_eq_left.2 (Set.preimage_mono hXY)]
+
+theorem finiteDimensional [Finite ι] : FiniteDimensional ℂ E :=
+  Module.Finite.of_injective e h.injective
+
+/-- Gauge transformations act on families of matrices at finitely many positions by continuous
+linear maps. -/
+theorem isLinearAction [Finite ι] : κ.IsLinearAction := by
+  have := h.finiteDimensional
+  have hadd (u) (f g : E) : κ.act u (f + g) = κ.act u f + κ.act u g :=
+    h.injective <| funext fun c ↦ by simp only [map_add, Pi.add_apply, h.act_apply, Ad_add]
+  have hsmul (u) (a : ℂ) (f : E) : κ.act u (a • f) = a • κ.act u f :=
+    h.injective <| funext fun c ↦ by simp only [map_smul, Pi.smul_apply, h.act_apply, Ad_smul]
+  exact ⟨hadd, hsmul, fun u ↦ LinearMap.continuous_of_finiteDimensional
+    { toFun := κ.act u, map_add' := hadd u, map_smul' := hsmul u }⟩
+
+/-- **A dominating constant which does not depend on the configuration**: if at every
+configuration each value `e f c` is at most `C_y [f]_y` at some point `y` of `𝐁`, then
+`‖f‖ ≤ C' Σ_y [f]_y` with one constant `C'`. -/
+theorem isUniformlyDominating [Finite ι] (hnn : ∀ U f y, 0 ≤ κ.blk U f y)
+    (C : WalkLocal.Bp S → ℝ) (hC : ∀ U f c, ∃ y, ‖e f c‖ ≤ C y * κ.blk U f y) :
+    κ.IsUniformlyDominating := by
+  have := h.finiteDimensional
+  have := Fintype.ofFinite ι
+  obtain ⟨K, -, hK⟩ := e.exists_antilipschitzWith (LinearMap.ker_eq_bot.2 h.injective)
+  obtain ⟨M, hM⟩ := Finite.bddAbove_range C
+  refine ⟨K * max M 0, fun U f ↦ (hK.le_mul_norm (map_zero e) f).trans ?_⟩
+  have hs : 0 ≤ ∑ y, κ.blk U f y := Finset.sum_nonneg fun y _ ↦ hnn U f y
+  rw [mul_assoc]
+  refine mul_le_mul_of_nonneg_left ((pi_norm_le_iff_of_nonneg
+    (mul_nonneg (le_max_right _ _) hs)).2 fun c ↦ ?_) K.coe_nonneg
+  obtain ⟨y, hy⟩ := hC U f c
+  calc ‖e f c‖ ≤ C y * κ.blk U f y := hy
+    _ ≤ max M 0 * κ.blk U f y :=
+      mul_le_mul_of_nonneg_right ((hM ⟨y, rfl⟩).trans (le_max_left _ _)) (hnn U f y)
+    _ ≤ max M 0 * ∑ y, κ.blk U f y := mul_le_mul_of_nonneg_left
+      (Finset.single_le_sum (fun y _ ↦ hnn U f y) (Finset.mem_univ y)) (le_max_right _ _)
+
+end IsPointwise
 
 end CoreLean.WalkFamilies.ObjKind

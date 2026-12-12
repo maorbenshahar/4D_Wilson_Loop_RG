@@ -652,6 +652,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
