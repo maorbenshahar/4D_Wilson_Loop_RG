@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.AverageLatticeSymm
-import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
+import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
@@ -50,7 +50,8 @@ lattice (`CubeGrid.liftSymm`), from
   (`torusMovedMinimiser_latticeSymm`: the data `e^{i hB}` are the pull-back of `e^{iB}` along
   `h⁻¹`, `Data.expLayer_fieldEquiv`, and the problem of the torus sequence is symmetric,
   `DomainSeq.torus_stepBackgroundField_pullback`, `Core/MinimiserLatticeSymm.lean`);
-* `Z^{(j)}(ĥU) = Z^{(j)}(U)` (`gaussianNormalisation_latticeSymm`, owed);
+* `Z^{(j)}(ĥU) = Z^{(j)}(U)` (`gaussianNormalisation_latticeSymm`, from three owed statements of
+  `Core/GaussianNormalisationLatticeSymm.lean`);
 
 with the gauge invariance of `Z^{(j)}` at `U_{j+1}(e^{i hB})`.  The translations are its special
 case (`levelFunction_comp_translateBond`).
@@ -72,9 +73,11 @@ case (`levelFunction_comp_translateBond`).
   the pull-back of `e^{iB}` along `h⁻¹`.
 * `CoreLean.WilsonLoop.torusMovedMinimiser_latticeSymm`,
   `ZeroCouplingSetting.levelMinimiser_latticeSymm`: `U_{j+1}(e^{i hB}) = (ĥ⁻¹U_{j+1}(e^{iB}))^u`.
-* `CoreLean.WilsonLoop.gaussianNormalisation_latticeSymm` (owed): `Z^{(n)}(ĥU) = Z^{(n)}(U)`.
+* `CoreLean.WilsonLoop.gaussianNormalisation_latticeSymm`: `Z^{(n)}(ĥU) = Z^{(n)}(U)`, for a
+  compact group and a logarithm radius, where the loops of `V^{(n)}(U)` lie strictly inside the
+  ball.
 * `CoreLean.WilsonLoop.levelFunction_comp_latticeSymm`: `f_{j+1} ∘ h = f_{j+1}` near `0` for the
-  symmetries `h` of `T^{(j+1)}`, from the owed `gaussianNormalisation_latticeSymm`;
+  symmetries `h` of `T^{(j+1)}`, from `gaussianNormalisation_latticeSymm`;
   `levelFunction_comp_translateBond`: the translations; `zeroCouplingFunction_comp_latticeSymm`,
   `zeroCouplingFunction_comp_translateBond`: the same for `F_m`.
 
@@ -254,34 +257,60 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} 
 the covariance of the terms in the proof of `prop:polarisation`(ii)): for every symmetry `h` of
 `T^{(n+1)}`, lifted to the fine lattice as `ĥ = (S.cells (n + 1)).liftSymm h`,
 `Z^{(n)}(ĥU) = Z^{(n)}(U)` at every gauge field `U` with values in `G` at which the transports
-read by the form are means.  The torus sequence, its layer `Γ_{n+1} = T^{(n+1)}` and the set
+read by the form are means and the loops of the average `V^{(n)}(U)` lie strictly inside the ball
+of `def:average`.  The torus sequence, its layer `Γ_{n+1} = T^{(n+1)}` and the set
 `𝖼(𝕋)` are invariant under `ĥ`, and the averages of all orders `j ≤ n + 1` are symmetric
 (`fieldAverage_pullback_refineSymm`).
 
-Owed.  The argument: the data of the form at `ĥU` (`torusUnitData`) are the transport of those at
-`U` (the averages `Q'`, `Q`, `𝖢^{(2)}` of the pair, its operators, `C̃`, `h`, `C`, `𝐆^{(2)}` and the
-current are covariant under `ĥ`, as under the gauge transformations in
-`unitGaussianNormalisation_gauge`), and the change of variables `B ↦ h_*B`, the weighted
-permutation of the bonds of `T^{(n)}` with `-Ad_{V(b)}⁻¹` on the reversed bonds
-(`PairOn.transport`, Core `def:grid-maps`(iii)), preserves the measures.  The transports at `ĥU`
-are means because those at `U` are: the transport of `def:grid-maps`(iii) carries the cone
-conditions at the positive bonds to those at the bonds `ĥb`, and the reflections turn some of these
-into conditions at reversed bonds, which `HasMeanTransports` must be seen to cover.  The grids
-`π^M_j` of the torus sequence do not enter: its domains are `𝕋` or `∅`, and the parameters
-`M = L^e` and `R` of upstream's old sequence are read by no definition but `RetainedUnit.oldSeq`,
-which copies them (ledger #243).
+The group is compact and the radius `r` of the averages is a logarithm radius of it
+(`G.IsLogRadius r`): this is the standing setting of the source, in which `Z^{(n)}` is defined
+(the Core takes `G` compact and connected and `r = r_G`, `def:average`, `lem:logarithm`; here, as
+in the setting `ZeroCouplingSetting`, `P.isLogRadius`).  Then the averages of `U` take their
+values in `G` (`isGField_config_torusUnitData`), and the proof is the change of variables
+`B ↦ k^*_V B` of `def:grid-maps`(iii), `k = h.scale L`, `V = V^{(n)}(U)`: the average is covariant
+(`config_torusUnitData_act`), the weighted permutation of the bonds of `T^{(n)}`, with
+`-Ad_{V(b)}⁻¹` on the reversed bonds, preserves the measures
+(`LatticeSymm.measurePreserving_lieFormPullback`) and carries the constraint at `U` to that at
+`ĥU` (`unitConstraint_lieFormPullback`, from the owed `unitQ_pullback`), the transports are means
+at `ĥU` (`hasMeanTransports_torusUnitData_act`, owed), and the form is invariant
+(`unitForm_torusUnitData_act`, owed); so `Z' = Z` (`unitGaussianNormalisation_eq_of_pullback`).
+
+The loops of `V^{(n)}(U)` strictly inside the ball (`Config.AvgLoopsLtIn`) are the regime of the
+source's statement: the Core states the covariance of the averages and of the operators of a step
+under the permuted grid maps at the real pairs only (`lem:permuted-grid-maps`, the remark after
+`def:grid-maps`), whose loops lie within `r_G/2` of `1` (`lem:average-domain`(i)); the user
+`levelFunction_comp_latticeSymm` has them for `B` near `0`
+(`eventually_avgLoopsLtIn_levelUnitData_levelMinimiser`).  The grids `π^M_j` of the torus
+sequence do not enter: its domains are `𝕋` or `∅`, and the parameters `M = L^e` and `R` of
+upstream's old sequence are read by no definition but `RetainedUnit.oldSeq`, which copies them
+(ledger #243).
 
 It is used at every level `j + 1 ≤ n + 1` of the torus of the step `n + 1`
-(`levelFunction_comp_latticeSymm`), that is with `n + 1 < S.k` as well: its proof must not assume
+(`levelFunction_comp_latticeSymm`), that is with `n + 1 < S.k` as well: the proof does not assume
 `S.k = n + 1`.  The normalisation reads no scale above `n + 1` (the old sequence empties the
-domains above `n`, and the layers and the sets of the step are at the scales `≤ n + 1`). -/
-theorem gaussianNormalisation_latticeSymm {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
+domains above `n`, and the layers and the sets of the step are at the scales `≤ n + 1`).
+
+Implementation note (tentative): without the two hypotheses the statement may fail, and the proof
+above does not apply.  Without `G.IsLogRadius r` the averages of `U` need not take their values in
+`G`, the weights `-Ad_{V(b)}⁻¹` then do not preserve `𝔤`, and the symmetry of the averages in the
+direction of a reflected bond (`lem:average`(i), `log W⁻¹ = -log W`) is not available; a finite
+cyclic group `G`, with the principal logarithm read beyond its radius, is a candidate for a
+counterexample, not checked. -/
+theorem gaussianNormalisation_latticeSymm [CompactSpace G.carrier] (hr : G.IsLogRadius r)
+    {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
+    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (h : LatticeSymm (S.cellNum (n + 1))) :
     gaussianNormalisation hG S e he R r n hn
         (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U) =
-      gaussianNormalisation hG S e he R r n hn U := by
-  sorry
+      gaussianNormalisation hG S e he R r n hn U :=
+  unitGaussianNormalisation_eq_of_pullback (d := torusUnitData hG S e he R r n hn U)
+    (d' := torusUnitData hG S e he R r n hn
+      (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U))
+    hG hr (isGField_config_torusUnitData hG hr hU) hl h
+    (by simp) (by simp) rfl (config_torusUnitData_act hG hr hU h)
+    (unitForm_torusUnitData_act hG hr hU hl hd h
+      (hasMeanTransports_torusUnitData_act hG hr hU hd h))
 
 end Normalisation
 
@@ -459,7 +488,7 @@ are centred at the multiples of `L^i` (`L` odd), which the lift preserves (`Cube
 The proof is the Core's: `U_{j+1}(e^{i hB}) = (ĥ⁻¹U_{j+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`
 (`ZeroCouplingSetting.levelMinimiser_latticeSymm`), `Z^{(j)}` is gauge invariant
 (`gaussianNormalisation_gauge`, at `U_{j+1}(e^{i hB})`, where the transports are means since `hB`
-is near `0`) and invariant under `ĥ⁻¹` (`gaussianNormalisation_latticeSymm`, owed, at
+is near `0`) and invariant under `ĥ⁻¹` (`gaussianNormalisation_latticeSymm`, at
 `U_{j+1}(e^{iB})`).  The translations need no independence of `Z^{(j)}` from the placement of
 the grids `π^M_j` (ledger #243): the domains of the torus sequence are `𝕋` or `∅`.  As in the
 source (the proof of Supplement `S-prop:gaussian-total`), the level `j + 1` lives on the torus `𝕋`
@@ -474,7 +503,8 @@ theorem levelFunction_comp_latticeSymm :
   have hmean := eventually_hasMeanTransports_levelUnitData_levelMinimiser P hm j.is_le
   have hcont : Tendsto (h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)) (𝓝 0) (𝓝 0) := by
     simpa using (h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)).continuous.tendsto 0
-  filter_upwards [hmean, hcont.eventually hmean] with B h₁ h₂
+  filter_upwards [hmean, hcont.eventually hmean,
+    eventually_avgLoopsLtIn_levelUnitData_levelMinimiser P hm j.is_le] with B h₁ h₂ h₃
   obtain ⟨u, -, hU⟩ := P.levelMinimiser_latticeSymm hm j.is_le h B
   simp only [Function.comp_apply, ZeroCouplingSetting.levelFunction_apply]
   refine congrArg Real.log ?_
@@ -488,7 +518,7 @@ theorem levelFunction_comp_latticeSymm :
   rw [show (((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ j.is_le)).liftSymm h)⁻¹ =
       ((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ j.is_le)).liftSymm h⁻¹ from
     (CubeGrid.liftSymm_inv ((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ j.is_le)) h).symm]
-  exact gaussianNormalisation_latticeSymm _ (GField.isGField_toConfig _) h₁ h⁻¹
+  exact gaussianNormalisation_latticeSymm _ P.isLogRadius (GField.isGField_toConfig _) h₁ h₃ h⁻¹
 
 /-- **`F_m` is invariant under the symmetries of `T^{(n+1)}`** near `0`, in the regime, on every
 torus of the chain which admits the step `n + 1`: the last level of
