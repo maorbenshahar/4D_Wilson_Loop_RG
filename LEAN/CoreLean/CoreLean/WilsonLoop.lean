@@ -160,6 +160,7 @@ import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LoopArcs
 import CoreLean.WilsonLoop.Core.LoopWord
+import CoreLean.WilsonLoop.Core.LoopWordContinuity
 import CoreLean.WilsonLoop.Core.LoopWordIrrep
 import CoreLean.WilsonLoop.Core.MarkedActivity
 import CoreLean.WilsonLoop.Core.MarkedActivityCases
@@ -442,6 +443,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Continuity
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Interleave
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.PartitionSplitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
