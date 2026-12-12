@@ -1,4 +1,5 @@
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
 
@@ -29,8 +30,9 @@ stated.
   `Matrix.toEuclideanLin`.
 * `CoreLean.WilsonLoop.Irrep.isUnitary_toEuclideanRepresentation`: the representation is unitary.
 * `CoreLean.WilsonLoop.Irrep.adjoint_toEuclideanRepresentation`: `π(g)^* = π(g⁻¹)`.
-* `CoreLean.WilsonLoop.Irrep.continuous_toEuclideanRepresentation_apply`: the orbit maps are
-  continuous.
+* `CoreLean.WilsonLoop.Irrep.isContinuous_toRepresentation`,
+  `CoreLean.WilsonLoop.Irrep.isContinuous_toEuclideanRepresentation`: both representations are
+  continuous (`Representation.IsContinuous`).
 * `CoreLean.WilsonLoop.Irrep.isIrreducible_toEuclideanRepresentation` (an instance): the
   representation is irreducible.
 * `CoreLean.WilsonLoop.Irrep.inner_single_toEuclideanRepresentation_single`: the matrix
@@ -47,7 +49,7 @@ stated.
   Its action is `Matrix.toEuclideanLin (π g)` by definition.
 * Unitarity comes from the unitarity of the matrices `π(g)` through the star-algebra isomorphism
   `Matrix.toEuclideanCLM`, which maps unitary matrices to unitary operators.
-* The pair `continuous_toEuclideanRepresentation_apply`, `isUnitary_toEuclideanRepresentation` is
+* The pair `isContinuous_toEuclideanRepresentation`, `isUnitary_toEuclideanRepresentation` is
   the structure `IsContinuousUnitary` of upstream's library `PeterWeyl`
   (`LEAN/Libraries/PeterWeyl/PeterWeyl/Basic.lean`), and `EuclideanSpace ℂ (Fin (dim π))` lies in
   `Type`, as its `FDUnitaryRep` asks.  That library is not a dependency of `CoreLean` (it is built
@@ -143,6 +145,15 @@ theorem norm_toEuclideanRepresentation_apply (g : G.carrier) (v : EuclideanSpace
 theorem continuous_toEuclideanRepresentation_apply (v : EuclideanSpace ℂ (Fin π.dim)) :
     Continuous fun g ↦ π.toEuclideanRepresentation g v :=
   (PiLp.continuous_toLp 2 _).comp (π.continuous_toRepresentation_apply (WithLp.ofLp v))
+
+/-- `π.toRepresentation` is a continuous representation.  (Stated here rather than next to
+`Irrep.continuous_toRepresentation_apply`, whose file many modules import.) -/
+theorem isContinuous_toRepresentation : π.toRepresentation.IsContinuous :=
+  ⟨π.continuous_toRepresentation_apply⟩
+
+/-- The Euclidean representation is a continuous representation. -/
+theorem isContinuous_toEuclideanRepresentation : π.toEuclideanRepresentation.IsContinuous :=
+  ⟨π.continuous_toEuclideanRepresentation_apply⟩
 
 /-- **The matrix coefficients**: `⟪e_i, π(g) e_j⟫ = π(g)_{ij}` for the standard orthonormal basis
 `e_i = EuclideanSpace.single i 1`. -/
