@@ -47,8 +47,10 @@ pair.
   (`IsLocalDomains`), which upstream's `IsWalkFamily` does not contain.  The bound of (i) is in the
   block norms at the configuration `e^{ia₀A'}U` of the quadruple; carrying it to the norm uniformly
   near a quadruple needs the constants of the block norms to be locally uniform in the
-  configuration (`ObjKind.IsLocallyUniform`).  The covariance needs the gauge action on the outputs
-  to be continuous and linear (`ObjKind.IsLinearAction`).
+  configuration (`ObjKind.IsLocallyUniform`; `Core/BlockSeminormKinds.lean` proves it for
+  upstream's kinds of data, sources, fields and sources in divergence form, and shows that
+  `pointDataKind` has it only if every site is a point of `𝐁`).  The covariance needs the gauge
+  action on the outputs to be continuous and linear (`ObjKind.IsLinearAction`).
 
 ## References
 

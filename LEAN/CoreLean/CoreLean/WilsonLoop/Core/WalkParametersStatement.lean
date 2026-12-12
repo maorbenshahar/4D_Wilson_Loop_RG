@@ -20,14 +20,16 @@ upstream's (W2).
 Against upstream's `WalkExpansionParametersStatement`:
 * **Added hypotheses**, all in the Core's setting (`def:block-bounds`, `def:walk-expansion`,
   `def:parameter-operators`(i)): the separation `27(20 + 2R_W)L ≤ R` of the old sequence (in
-  `ParamSetting`), complete outputs, block norms of the outputs which are continuous seminorms with
-  locally uniform constants, restrictions of the inputs compatible with the inclusions, block norms
-  of the inputs with locally uniform constants, gauge actions on the outputs which are continuous
-  and linear, and local domains which are open (`IsLocalDomains`).  `Core/BlockSeminormKinds.lean`
-  proves some of them for upstream's kinds of objects: continuous seminorms for `dataKind`,
-  `sourceKind1` and `fieldKind1`, locally uniform constants only for `dataKind` and `sourceKind1`
-  (not yet for the kinds of fields), and compatible restrictions and linear actions for every kind
-  except `divKind`, which is not treated.
+  `ParamSetting`), complete outputs, block norms of the outputs which are seminorms with locally
+  uniform constants, restrictions of the inputs compatible with the inclusions, block norms of the
+  inputs with locally uniform constants, gauge actions on the outputs which are continuous and
+  linear, and local domains which are open (`IsLocalDomains`).  `Core/BlockSeminormKinds.lean`
+  proves the hypotheses on the kinds for `dataKind`, `sourceKind`, `sourceKind1`, `fieldKind`,
+  `fieldKind1`, `fieldLapKind` and `divKind`.  For `pointDataKind` it proves compatible
+  restrictions and linear actions, and that its block norms dominate the norm (`IsBlockNorm`) only
+  if every site is a point of `𝐁` (`pointDataKind_isBlockNorm_iff`), so that the theorem does not
+  apply to the families with inputs or outputs in `pointDataKind` unless every site is a point of
+  `𝐁`.
 * **The holomorphy** is stated as upstream's (W2) states that of a term: along every complex-linear
   family `w ↦ v + φw` of entries with values in `𝔤^c`.  Upstream's statement asks it in all
   matrix-valued entries, which (W2) does not give.
@@ -68,7 +70,7 @@ theorem IsWalkFamily.walk_expansion_parameters {G : GaugeGroup N} {m n : ℕ}
     [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂]
     [CompleteSpace E₂] {κ₁ : ObjKind (N := N) (S := S) E₁} {κ₂ : ObjKind (N := N) (S := S) E₂}
     (hκ₁ : κ₁.IsBlockNorm) (hκ₁r : κ₁.RestCompat) (hκ₁u : κ₁.IsLocallyUniform)
-    (hκ₂ : κ₂.IsContinuousBlockSeminorm) (hκ₂u : κ₂.IsLocallyUniform)
+    (hκ₂ : κ₂.IsBlockSeminorm) (hκ₂u : κ₂.IsLocallyUniform)
     (hκ₂a : κ₂.IsLinearAction) {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
     (h𝔔 : IsLocalDomains G 𝔔) {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
     {b : I → ℝ} {K : I → Quad S N → E₁ →L[ℂ] E₂} (hF : IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K)
@@ -117,6 +119,7 @@ theorem IsWalkFamily.walk_expansion_parameters {G : GaugeGroup N} {m n : ℕ}
           ∀ f, opParam m n Yc ω K (fun _ ↦ 1) Φ f = Kop f := by
   let F : WalkTermFamily hD RW N E₁ E₂ := ⟨I, ω, b, K⟩
   have hFF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ := hF
+  replace hκ₂ := hκ₂u.isContinuousBlockSeminorm hκ₂
   refine ⟨fun Y Φ f y ↦ hFF.exists_majorant_opParam hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM Y Φ f y,
     fun s hs Y Φ hdef ↦ ⟨hFF.summable_opParam hκ₁ hκ₂.toIsBlockNorm hP hκ hδ hδM hs hdef,
       hFF.hasBlockBound_opParam hκ₁ hκ₁r hκ₂ hP hκ hδ hδM hs hdef⟩,
