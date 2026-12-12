@@ -332,6 +332,26 @@ theorem unionSites_domain_subset_dependenceSet (ρ : ℕ) :
 theorem dependenceSet_mono {ρ ρ' : ℕ} (h : ρ ≤ ρ') : W.dependenceSet ρ ⊆ W.dependenceSet ρ' :=
   siteNbhd_mono subset_rfl h
 
+/-- **The ends of a fine bond of an interval lie in the dependence set**: they lie in the cubes
+of the domain which meet the bond. -/
+theorem ends_subset_dependenceSet {q : Σ c, Fin (γ c).length} (hq : q ∈ W.places) (ρ : ℕ) :
+    {((γ q.1).get q.2).site, ((γ q.1).get q.2).plus} ⊆ W.dependenceSet ρ := by
+  refine insert_subset_iff.2 ⟨?_, singleton_subset_iff.2 ?_⟩ <;>
+    refine W.unionSites_domain_subset_dependenceSet ρ (CubeGrid.mem_unionSites.2 <|
+      W.bondCubes_subset_domain hq ?_)
+  exacts [CubeGrid.cubeOf_site_mem_bondCubes _, CubeGrid.cubeOf_plus_mem_bondCubes _]
+
+/-- **The cubes of any grid which meet a fine bond of an interval touch the group** ([WL]
+`sec:localisation-expansion`, "Arcs and groups": a component which contains a bond of an
+interval of `W` touches `W`): on a grid `g'` (in [WL] the grid `π_k` of the parameters), the
+cubes which meet a fine bond of an interval of `W` share a site with its dependence set `X^+_W`
+(`CubeGrid.meeting`), for every radius. -/
+theorem bondCubes_subset_meeting_dependenceSet (g' : CubeGrid n) {q : Σ c, Fin (γ c).length}
+    (hq : q ∈ W.places) (ρ : ℕ) :
+    g'.bondCubes ((γ q.1).get q.2) ⊆ g'.meeting (W.dependenceSet ρ) := by
+  rw [CubeGrid.bondCubes_eq_meeting]
+  exact CubeGrid.meeting_mono (W.ends_subset_dependenceSet hq ρ)
+
 /-- **A cube which meets the dependence set touches the domain**, for a radius at most the side
 of the cubes: in [WL] the radius `8M` is less than the side of the cubes of every grid `π_j`,
 `j ≥ 1`. -/

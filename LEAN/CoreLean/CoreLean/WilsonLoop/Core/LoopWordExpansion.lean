@@ -41,7 +41,10 @@ multilinearity, as the words of [WL] `sec:dressed-loops`(c).
 * `CoreLean.WilsonLoop.ofPiTensorProduct_familyLoopsWord_glue_tprod_tprod`: the word formed from
   tensors on the groups of factors is, on products of elementary tensors, the word of the loops at
   their factors; `CoreLean.WilsonLoop.norm_ofPiTensorProduct_familyLoopsWord_glue_apply_le`: it is
-  bounded by `Π_c ‖τ_c‖ Π_j ‖T_{c,j}‖ Π_G ‖Y_G‖` ([WL] `lem:word-norm`).
+  bounded by `Π_c ‖τ_c‖ Π_j ‖T_{c,j}‖ Π_G ‖Y_G‖`, and by `Π_G ‖Y_G‖` for functionals and
+  transports of norm at most one
+  (`CoreLean.WilsonLoop.norm_ofPiTensorProduct_familyLoopsWord_glue_apply_le_of_norm_le_one`, [WL]
+  `lem:word-norm`).
 * `CoreLean.WilsonLoop.CubeGrid.not_disjoint_biUnion_wordFactorCubes_iff`: a set of cubes is
   *active* iff it meets the cubes of a bond of a transport or touches a member.
 * `CoreLean.WilsonLoop.CubeGrid.mem_part_factorGroups_wordFactorCubes_iff`: the groups of factors
@@ -62,7 +65,8 @@ multilinearity, as the words of [WL] `sec:dressed-loops`(c).
   `familyLoopsWord τ T b 𝔐` as a function of them.  A transport is a factor on one place.  The word
   of [WL] is the case `T = 1`, every transport between two places being a factor of its own; the
   statements hold for all `T`.  The places of a family, its loops read on the fine lattice with
-  the intervals of its members collapsed, are not built here.
+  the intervals of its members collapsed, are built in `Core/FamilyPlaces.lean`
+  (`CoreLean.WilsonLoop.familyFactorPlaces`).
 * **Active.**  [WL] calls a component active if it "contains a fine bond of a loop or touches a
   member".  The term of a set of cubes whose components do not all meet the set of a factor
   vanishes because the word does not depend on their parameters; for this a factor must be counted
@@ -137,6 +141,17 @@ theorem norm_ofPiTensorProduct_familyLoopsWord_glue_apply_le (τ : ∀ c, 𝒜 c
   ContinuousMultilinearMap.le_mul_prod_of_opNorm_le_of_le
     (((norm_ofPiTensorProduct_glue_le _ 𝔓).trans (norm_familyLoopsWord_le τ T b 𝔐)).trans
       (norm_loopsWord_le τ T)) fun _ ↦ le_rfl
+
+/-- **[WL] `lem:word-norm` for the words formed from the tensors of groups of factors**: if the
+functionals and the transports have norm at most one, `|J_𝔓((Y_G)_G)| ≤ Π_G ‖Y_G‖`. -/
+theorem norm_ofPiTensorProduct_familyLoopsWord_glue_apply_le_of_norm_le_one
+    {τ : ∀ c, 𝒜 c →L[𝕜] 𝕜} {T : ∀ c, Fin (q c + 1) → 𝒜 c} (hτ : ∀ c, ‖τ c‖ ≤ 1)
+    (hT : ∀ c j, ‖T c j‖ ≤ 1) (𝔓 : Finpartition (univ : Finset 𝔐))
+    (Y : ∀ G : 𝔓.parts, ⨂[𝕜] a : G.1, ⨂[𝕜] p : b a, 𝒜 p.1.1) :
+    ‖(ofPiTensorProduct (familyLoopsWord τ T b 𝔐)).glue 𝔓 Y‖ ≤ ∏ G, ‖Y G‖ := by
+  simpa using ContinuousMultilinearMap.le_mul_prod_of_opNorm_le_of_le
+    (((norm_ofPiTensorProduct_glue_le _ 𝔓).trans (norm_familyLoopsWord_le τ T b 𝔐)).trans
+      (norm_loopsWord_le_one hτ hT)) fun G ↦ le_refl ‖Y G‖
 
 end Words
 

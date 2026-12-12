@@ -24,6 +24,8 @@ A Mathlib candidate, for `Mathlib/Order/Partition/Finpartition.lean`.
 ## Main statements
 
 * `IndexedPartition.injective`: the sets of an indexed partition are distinct.
+* `Finpartition.toIndexedPartition_index`: in the indexed partition of a finite partition, the
+  index of an element is its part.
 -/
 
 open Finset
@@ -71,6 +73,13 @@ noncomputable def toIndexedPartition (P : Finpartition (univ : Finset α)) :
   .mk' _ (fun S S' h ↦ disjoint_coe.2 (P.disjoint S.2 S'.2 (Subtype.coe_ne_coe.2 h)))
     (fun S ↦ coe_nonempty.2 (P.nonempty_of_mem_parts S.2))
     fun x ↦ ⟨⟨_, P.part_mem.2 (mem_univ x)⟩, P.mem_part_self.2 (mem_univ x)⟩
+
+/-- The index of an element in the indexed partition of a finite partition is its part. -/
+@[simp]
+theorem toIndexedPartition_index (P : Finpartition (univ : Finset α)) (x : α) :
+    (P.toIndexedPartition.index x : Finset α) = P.part x :=
+  (P.part_eq_of_mem (P.toIndexedPartition.index x).2
+    (mem_coe.1 (P.toIndexedPartition.mem_index x))).symm
 
 /-- The finite partition of the indexed partition of a finite partition is the partition. -/
 @[simp]
