@@ -30,16 +30,19 @@ pair.
   `WalkTermFamily.IsFamily.exists_summable_majorant_nhds_move`: one summable majorant near a
   parameter and a pair.
 * `WalkTermFamily.IsFamily.opParamCLM_apply`: `K(s)` is the continuous linear map
-  `WalkTermFamily.opParamCLM`, the sum of its series of operators.
+  `WalkTermFamily.opParamCLM`, the sum of its series of operators;
+  `WalkTermFamily.IsFamily.summable_walkParam_smul_term_of_nonneg`,
+  `WalkTermFamily.IsFamily.opParamCLM_apply_of_nonneg`: the same for every `s`.
 * `WalkTermFamily.IsFamily.analyticAt_opParamCLM`: `lem:walk-expansion-parameters`(ii), the
   holomorphy of the operator `K(s)`; `WalkTermFamily.IsFamily.analyticAt_opParam`: the same for
   `K(s)f`.
 * `WalkTermFamily.IsFamily.opParam_gauge_YSigma`: `lem:walk-expansion-parameters`(ii), the
-  covariance, for `|s(Δ)| ≤ e^{κ₁}` (`IsFamily.opParam_gauge_of_summable`);
-  `WalkTermFamily.IsFamily.opParam_gauge_YSigma_of_isMulAction`: the same for every `s` vanishing
-  off `σ`, for a group action on the outputs (`IsFamily.opParam_gauge`);
+  covariance, for every `s` vanishing off `σ`, complete outputs and a continuous linear action
+  (`IsFamily.opParam_gauge_of_summable`);
+  `WalkTermFamily.IsFamily.opParam_gauge_YSigma_of_isMulAction`: the same for outputs which need
+  not be complete, under a linear group action (`IsFamily.opParam_gauge`);
   `WalkTermFamily.IsFamily.opParamCLM_gauge`: the covariance of the operator,
-  `K(s)(Φ^u) = Ad_u K(s)(Φ) Ad_u⁻¹`, for every `s`.
+  `K(s)(Φ^u) = Ad_u K(s)(Φ) Ad_u⁻¹`, for every `s`, under linear group actions.
 * `WalkTermFamily.paramDefined_univ`: `lem:walk-expansion-parameters`(iii), `K(s)` is defined at
   an admissible quadruple on the torus for every `s`.
 
@@ -63,14 +66,18 @@ pair.
   upstream's kinds of data, sources, fields and sources in divergence form, and shows that
   `pointDataKind` has it only if every site is a point of `𝐁`).  The covariance needs the gauge
   action on the outputs to be continuous and linear (`ObjKind.IsLinearAction`).
-* **The covariance for every `s`.**  The Core states the covariance under its standing hypothesis
-  `|s(Δ)| ≤ e^{κ₁}`, where the series converges; upstream's statement asks it for every `s`
-  vanishing off `σ`, with `opParam` the `tsum`, `0` where the series diverges.  The terms are
-  covariant for every `s`; if the gauge transformations act by a group action
-  (`ObjKind.IsMulAction`, which every family of matrices at sites has), `Ad_u` is a continuous
-  linear equivalence, so that the series at `Φ^u` converges exactly when the series at `Φ` does,
-  and the covariance holds for every `s`, the junk values `0` corresponding.  For a linear action
-  which is not invertible it may fail where the series diverges.
+* **The covariance for every `s`.**  The Core states the lemma under the standing hypothesis
+  `|s(Δ)| ≤ e^{κ₁}`; upstream's statement asks the covariance for every `s` vanishing off `σ`,
+  with `opParam` the `tsum`, `0` where the series diverges.  In the Core's setting the bound on
+  `s` only sets the constant of the block bound: `σ₀` being finite, `|s_ι|` is bounded uniformly
+  in `ι` (`WalkFamilies.norm_walkParam_le_prod_max`), so that the series converges for every `s`
+  at which `K(s)` is defined (`IsFamily.summable_opParam_of_nonneg`,
+  `IsFamily.summable_walkParam_smul_term_of_nonneg`), and the covariance holds for every `s`
+  (`IsFamily.opParam_gauge_YSigma`).  This uses complete outputs.  A sufficient condition which
+  needs no completeness and no block norms is a group action on the outputs
+  (`ObjKind.IsMulAction`, which every family of matrices at sites has): `Ad_u` is then a
+  continuous linear equivalence, the series at `Φ^u` converges exactly when the series at `Φ`
+  does, and the junk values `0` correspond (`IsFamily.opParam_gauge`).
 
 ## References
 
@@ -198,8 +205,9 @@ theorem IsFamily.walkParam_smul_term_gauge (hF : F.IsFamily G κ₁ κ₂ 𝔔 B
 /-- **`K(s)` is covariant where its series converges** (Core, proof of
 `lem:walk-expansion-parameters`(ii)): if `K(s)` is defined at `Φ` and the gauge transform `Φ^u`
 by a complex gauge transformation is admissible on the same set, then
-`K(s)(Φ^u)(Ad_uf) = Ad_u(K(s)(Φ)f)`, the series at `Φ` converging.  For a group action the
-convergence is not needed (`IsFamily.opParam_gauge`). -/
+`K(s)(Φ^u)(Ad_uf) = Ad_u(K(s)(Φ)f)`, the series at `Φ` converging (which it does in the Core's
+setting, `IsFamily.summable_opParam_of_nonneg`).  For a group action the convergence is not
+needed (`IsFamily.opParam_gauge`). -/
 theorem IsFamily.opParam_gauge_of_summable (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (hκ₂ : κ₂.IsLinearAction) {Y : Set Fine} {Φ : Quad S N}
     (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -209,12 +217,13 @@ theorem IsFamily.opParam_gauge_of_summable (hF : F.IsFamily G κ₁ κ₂ 𝔔 B
   rw [opParam_apply, opParam_apply, hκ₂.map_tsum u hsum]
   exact tsum_congr fun ι ↦ hF.walkParam_smul_term_gauge hκ₂ hdef hu hΦu ι f
 
-/-- **`K(s)` is covariant** (Core, proof of `lem:walk-expansion-parameters`(ii)), for every `s`:
-if `K(s)` is defined at `Φ`, the gauge transform `Φ^u` by a complex gauge transformation is
-admissible on the same set, and the gauge transformations act on the outputs by a linear group
-action, then `K(s)(Φ^u)(Ad_uf) = Ad_u(K(s)(Φ)f)`.  The series need not converge: `Ad_u` is then a
-continuous linear equivalence, so that the series at `Φ^u` converges if and only if the series at
-`Φ` does, and both sides are `0` if they do not. -/
+/-- **`K(s)` is covariant under a group action** (Core, proof of
+`lem:walk-expansion-parameters`(ii)): if `K(s)` is defined at `Φ`, the gauge transform `Φ^u` by a
+complex gauge transformation is admissible on the same set, and the gauge transformations act on
+the outputs by a linear group action, then `K(s)(Φ^u)(Ad_uf) = Ad_u(K(s)(Φ)f)`, with no
+hypothesis on the convergence: `Ad_u` is then a continuous linear equivalence, so that the series
+at `Φ^u` converges if and only if the series at `Φ` does, and both sides are `0` if they do
+not. -/
 theorem IsFamily.opParam_gauge (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ₂ : κ₂.IsLinearAction)
     (hκ₂m : κ₂.IsMulAction) {Y : Set Fine} {Φ : Quad S N}
     (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -225,29 +234,29 @@ theorem IsFamily.opParam_gauge (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ�
   exact tsum_congr fun ι ↦ hF.walkParam_smul_term_gauge hκ₂ hdef hu hΦu ι f
 
 /-- **`lem:walk-expansion-parameters`(ii), the covariance** (Core, l. 9743): if `s` vanishes on the
-cubes of `σ₀` outside `σ`, with `|s(Δ)| ≤ e^{κ₁}` and `δM ≥ 2¹⁴κ₁`, then `K(s)` is covariant under
-the complex gauge transformations which map a quadruple admissible on `Y(σ)` to one admissible on
-`Y(σ)`.  For a group action on the outputs the bound on `s` is not needed
-(`IsFamily.opParam_gauge_YSigma_of_isMulAction`). -/
+cubes of `σ₀` outside `σ`, then `K(s)` is covariant under the complex gauge transformations which
+map a quadruple admissible on `Y(σ)` to one admissible on `Y(σ)`, the gauge transformations acting
+on the outputs, which form a complete space, by continuous linear maps.  No bound on `s` is
+needed: the series converges for every `s` (`IsFamily.summable_opParam_of_nonneg`).  For
+outputs which need not be complete, `IsFamily.opParam_gauge_YSigma_of_isMulAction` gives the same
+under a group action. -/
 theorem IsFamily.opParam_gauge_YSigma [CompleteSpace E₂] (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) (hκ₂a : κ₂.IsLinearAction)
-    (hP : ParamSetting S RW m n) {κ : ℝ} (hκ : 0 ≤ κ) (hδ : 0 < δ)
-    (hδM : 2 ^ 14 * κ ≤ δ * (S.L : ℝ) ^ m)
-    (hs : ∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) {σ : Set (Tor (ellT S.L S.mT))}
+    (hP : ParamSetting S RW m n) (hδ : 0 ≤ δ) {σ : Set (Tor (ellT S.L S.mT))}
     (hσ : ∀ c ∈ paramCubes (S := S) m n Yc, c ∉ σ → s c = 0) {Φ : Quad S N}
     (hΦ : WalkFamilies.Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) Φ)
     {u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.complexified)
     (hΦu : WalkFamilies.Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) (Φ.gauge u)) (f : E₁) :
     F.opParam m n Yc s (Φ.gauge u) (κ₁.act u f) = κ₂.act u (F.opParam m n Yc s Φ f) :=
   hF.opParam_gauge_of_summable hκ₂a (F.paramDefined_YSigma hσ hΦ) hu hΦu f
-    (hF.summable_opParam hκ₁ hκ₂ hP hκ hδ hδM hs (F.paramDefined_YSigma hσ hΦ) f)
+    (hF.summable_opParam_of_nonneg hκ₁ hκ₂ hP hδ (F.paramDefined_YSigma hσ hΦ) f)
 
-/-- **`lem:walk-expansion-parameters`(ii), the covariance, for every `s` vanishing off `σ`**
-(Core, l. 9743, in the form of upstream's `WalkExpansionParametersStatement`): if the gauge
-transformations act on the outputs by a linear group action, `K(s)` is covariant under the
+/-- **`lem:walk-expansion-parameters`(ii), the covariance, for outputs which need not be
+complete** (Core, l. 9743, in the form of upstream's `WalkExpansionParametersStatement`): if the
+gauge transformations act on the outputs by a linear group action, `K(s)` is covariant under the
 complex gauge transformations which map a quadruple admissible on `Y(σ)` to one admissible on
-`Y(σ)`, for every `s` which vanishes on the cubes of `σ₀` outside `σ`, without a bound on `s`
-(both sides being `0` where the series diverge). -/
+`Y(σ)`, for every `s` which vanishes on the cubes of `σ₀` outside `σ`.  No completeness and no
+bound on the block norms is used: where the series diverge both sides are `0`. -/
 theorem IsFamily.opParam_gauge_YSigma_of_isMulAction (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (hκ₂ : κ₂.IsLinearAction) (hκ₂m : κ₂.IsMulAction) {σ : Set (Tor (ellT S.L S.mT))}
     (hσ : ∀ c ∈ paramCubes (S := S) m n Yc, c ∉ σ → s c = 0) {Φ : Quad S N}
@@ -292,6 +301,49 @@ theorem opParamCLM_apply_of_summable {Φ : Quad S N}
   opParamWithCLM_apply_of_summable h f
 
 open Classical in
+/-- **The operator norm of a term of `K(s)` by a weight** (Core, proof of
+`lem:walk-expansion-parameters`(ii)): at a quadruple `Φ` on the bonds of `Y` at which `K(s)` is
+defined, if `|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y, y')` with `w ≥ 0`, `[f]_y ≤ C₁‖f‖` and
+`‖g‖ ≤ C₂Σ_y[g]_y` at the configuration of `Φ`, then
+`‖s_ιK_ι(Φ)‖ ≤ C₂C₁Σ_y b_ι[y ∈ □̃_0^{r_0+4}] a_{j(y)}^p Σ_{y' ∈ Y} w(y, y')`
+(`IsFamily.blk_walkParam_smul_term_le_of_weight`). -/
+theorem IsFamily.norm_walkParam_smul_term_le_of_weight (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) {Y : Set Fine} {Φ : Quad S N}
+    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {C₁ C₂ : ℝ}
+    (hC₁ : ∀ f y, κ₁.blk Φ.U f y ≤ C₁ * ‖f‖) (hC₁0 : 0 ≤ C₁)
+    (hC₂ : ∀ g, ‖g‖ ≤ C₂ * ∑ y, κ₂.blk Φ.U g y) (hC₂0 : 0 ≤ C₂) (ι : F.Idx)
+    {w : WalkLocal.Bp S → WalkLocal.Bp S → ℝ} (hw0 : ∀ y y', 0 ≤ w y y')
+    (hw : ∀ y y', ‖walkParam m n Yc s (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤
+      w y y') :
+    ‖walkParam m n Yc s (F.walk ι) • F.term ι Φ‖ ≤
+      C₂ * C₁ * ∑ y : WalkLocal.Bp S,
+        (if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
+          (vectorBlockSpacing S y.1 ^ p *
+            ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y), w y y') := by
+  set W : WalkLocal.Bp S → ℝ := fun y ↦
+    (if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
+      (vectorBlockSpacing S y.1 ^ p *
+        ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y), w y y')
+  have hW : ∀ y, 0 ≤ W y := fun y ↦ mul_nonneg (by split_ifs; exacts [hF.b_nonneg ι, le_rfl])
+    (mul_nonneg (zpow_pos (vectorBlockSpacing_pos S y.1) _).le
+      (Finset.sum_nonneg fun _ _ ↦ hw0 _ _))
+  refine ContinuousLinearMap.opNorm_le_bound _
+    (mul_nonneg (mul_nonneg hC₂0 hC₁0) (Finset.sum_nonneg fun y _ ↦ hW y)) fun f ↦ ?_
+  have hblk (y : WalkLocal.Bp S) :
+      κ₂.blk Φ.U ((walkParam m n Yc s (F.walk ι) • F.term ι Φ) f) y ≤ W y * (C₁ * ‖f‖) := by
+    refine (hF.blk_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y (hw0 y) (hw y)).trans ?_
+    simp only [W, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+    gcongr with y'
+    · split_ifs; exacts [hF.b_nonneg ι, le_rfl]
+    · exact (zpow_pos (vectorBlockSpacing_pos S y.1) _).le
+    · exact hw0 _ _
+    · exact hC₁ f y'
+  calc ‖(walkParam m n Yc s (F.walk ι) • F.term ι Φ) f‖
+      ≤ C₂ * ∑ y, W y * (C₁ * ‖f‖) :=
+        (hC₂ _).trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y _ ↦ hblk y) hC₂0)
+    _ = C₂ * C₁ * (∑ y, W y) * ‖f‖ := by rw [← Finset.sum_mul]; ring
+
+open Classical in
 /-- **The operator norm of a term of `K(s)`** (Core, proof of `lem:walk-expansion-parameters`(ii):
 "the bound of (i) does not depend on `s` or on the pair"): at a quadruple `Φ` on the bonds of `Y`
 at which `K(s)` is defined, if `[f]_y ≤ C₁‖f‖` and `‖g‖ ≤ C₂Σ_y[g]_y` at the configuration of `Φ`,
@@ -310,28 +362,34 @@ theorem IsFamily.norm_walkParam_smul_term_le (hF : F.IsFamily G κ₁ κ₂ 𝔔
           (Real.exp (16 * κ) * vectorBlockSpacing S y.1 ^ p *
             ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
               Real.exp (-(δ / 2 * S.dF y.1 y'.1))) := by
-  set w : WalkLocal.Bp S → ℝ := fun y ↦
-    (if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
-      (Real.exp (16 * κ) * vectorBlockSpacing S y.1 ^ p *
-        ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
-          Real.exp (-(δ / 2 * S.dF y.1 y'.1)))
-  have hw : ∀ y, 0 ≤ w y := fun y ↦ mul_nonneg (by split_ifs; exacts [hF.b_nonneg ι, le_rfl])
-    (mul_nonneg (mul_nonneg (Real.exp_pos _).le (zpow_pos (vectorBlockSpacing_pos S y.1) _).le)
-      (Finset.sum_nonneg fun _ _ ↦ (Real.exp_pos _).le))
-  refine ContinuousLinearMap.opNorm_le_bound _
-    (mul_nonneg (mul_nonneg hC₂0 hC₁0) (Finset.sum_nonneg fun y _ ↦ hw y)) fun f ↦ ?_
-  have hblk (y : WalkLocal.Bp S) :
-      κ₂.blk Φ.U ((walkParam m n Yc s (F.walk ι) • F.term ι Φ) f) y ≤ w y * (C₁ * ‖f‖) := by
-    refine (hF.blk_walkParam_smul_term_le hκ₁ hκ₂ hP hκ hδ hδM hs hdef ι f y).trans ?_
-    simp only [w, Finset.mul_sum, Finset.sum_mul, mul_assoc]
-    gcongr with y'
-    · split_ifs; exacts [hF.b_nonneg ι, le_rfl]
-    · exact (zpow_pos (vectorBlockSpacing_pos S y.1) _).le
-    · exact hC₁ f y'
-  calc ‖(walkParam m n Yc s (F.walk ι) • F.term ι Φ) f‖
-      ≤ C₂ * ∑ y, w y * (C₁ * ‖f‖) :=
-        (hC₂ _).trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y _ ↦ hblk y) hC₂0)
-    _ = C₂ * C₁ * (∑ y, w y) * ‖f‖ := by rw [← Finset.sum_mul]; ring
+  refine (hF.norm_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef hC₁ hC₁0 hC₂ hC₂0 ι
+    (fun _ _ ↦ by positivity)
+    fun y y' ↦ norm_walkParam_mul_exp_le hP hκ hδ hδM hs _ y.1 y'.1).trans_eq ?_
+  simp only [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
+/-- **The series of operators of `K(s)` converges, by a weight**: at a quadruple at which `K(s)` is
+defined, if `|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y, y')` for every index `ι`, with `w ≥ 0` independent
+of `ι`, the block norms of the inputs at its configuration are bounded by a multiple of the norm
+and those of the outputs dominate it. -/
+theorem IsFamily.summable_walkParam_smul_term_of_weight [CompleteSpace E₂]
+    (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ₁ : κ₁.IsBlockNorm) {Φ : Quad S N}
+    (hC₁ : ∃ C : ℝ, ∀ f y, κ₁.blk Φ.U f y ≤ C * ‖f‖) (hκ₂ : κ₂.IsBlockNorm)
+    (hP : ParamSetting S RW m n) {Y : Set Fine} (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ)
+    {w : WalkLocal.Bp S → WalkLocal.Bp S → ℝ} (hw0 : ∀ y y', 0 ≤ w y y')
+    (hw : ∀ ι y y', ‖walkParam m n Yc s (F.walk ι)‖ *
+      Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤ w y y') :
+    Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ := by
+  obtain ⟨C₁, hC₁⟩ := hC₁
+  obtain ⟨C₂, hC₂⟩ := hκ₂.dominates Φ.U
+  have hκ₂0 (g : E₂) : 0 ≤ ∑ y, κ₂.blk Φ.U g y := Finset.sum_nonneg fun y _ ↦ hκ₂.nonneg _ _ _
+  refine .of_norm_bounded ((summable_sum fun y _ ↦
+    (IsWalkFamily.tsum_bound_le hF hP.sep y.1).1.mul_right _).mul_left (max C₂ 0 * max C₁ 0))
+    fun ι ↦ hF.norm_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef
+      (fun f y ↦ (hC₁ f y).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg f)))
+      (le_max_right _ _)
+      (fun g ↦ (hC₂ g).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (hκ₂0 g)))
+      (le_max_right _ _) ι hw0 (hw ι)
 
 /-- **The series of operators of `K(s)` converges** at a quadruple at which `K(s)` is defined,
 if the block norms of the inputs at its configuration are bounded by a multiple of the norm
@@ -344,17 +402,23 @@ theorem IsFamily.summable_walkParam_smul_term [CompleteSpace E₂]
     (hδM : 2 ^ 14 * κ ≤ δ * (S.L : ℝ) ^ m)
     (hs : ∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) {Y : Set Fine}
     (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) :
-    Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ := by
-  obtain ⟨C₁, hC₁⟩ := hC₁
-  obtain ⟨C₂, hC₂⟩ := hκ₂.dominates Φ.U
-  have hκ₂0 (g : E₂) : 0 ≤ ∑ y, κ₂.blk Φ.U g y := Finset.sum_nonneg fun y _ ↦ hκ₂.nonneg _ _ _
-  refine .of_norm_bounded ((summable_sum fun y _ ↦
-    (IsWalkFamily.tsum_bound_le hF hP.sep y.1).1.mul_right _).mul_left (max C₂ 0 * max C₁ 0))
-    fun ι ↦ hF.norm_walkParam_smul_term_le hκ₁ hκ₂ hP hκ hδ hδM hs hdef
-      (fun f y ↦ (hC₁ f y).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg f)))
-      (le_max_right _ _)
-      (fun g ↦ (hC₂ g).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (hκ₂0 g)))
-      (le_max_right _ _) ι
+    Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ :=
+  hF.summable_walkParam_smul_term_of_weight hκ₁ hC₁ hκ₂ hP hdef (fun _ _ ↦ by positivity)
+    fun _ y y' ↦ norm_walkParam_mul_exp_le hP hκ hδ hδM hs _ y.1 y'.1
+
+/-- **The series of operators of `K(s)` converges for every `s`** at which `K(s)` is defined (Core,
+`lem:walk-expansion-parameters`(i),(ii): the bound on `s` only sets the constants), with `δ ≥ 0`:
+`|s_ι| ≤ Π_{Δ ∈ σ₀} max(1, |s(Δ)|)` uniformly in `ι` (`norm_walkParam_le_prod_max`) and
+`e^{-δd_ω} ≤ 1`. -/
+theorem IsFamily.summable_walkParam_smul_term_of_nonneg [CompleteSpace E₂]
+    (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ₁ : κ₁.IsBlockNorm) {Φ : Quad S N}
+    (hC₁ : ∃ C : ℝ, ∀ f y, κ₁.blk Φ.U f y ≤ C * ‖f‖) (hκ₂ : κ₂.IsBlockNorm)
+    (hP : ParamSetting S RW m n) (hδ : 0 ≤ δ) {Y : Set Fine}
+    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) :
+    Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ :=
+  hF.summable_walkParam_smul_term_of_weight hκ₁ hC₁ hκ₂ hP hdef
+    (fun _ _ ↦ Finset.prod_nonneg fun _ _ ↦ zero_le_one.trans (le_max_left _ _)) fun _ _ _ ↦
+      norm_walkParam_mul_exp_le_prod_max m n Yc s hδ _ _ _
 
 /-- **`K(s)` is the continuous linear map `opParamCLM`** at a quadruple at which it is defined
 (Core, `lem:walk-expansion-parameters`(i)): the series of operators converges, and its sum acts
@@ -368,6 +432,16 @@ theorem IsFamily.opParamCLM_apply [CompleteSpace E₂] (hF : F.IsFamily G κ₁ 
     F.opParamCLM m n Yc s Φ f = F.opParam m n Yc s Φ f :=
   opParamCLM_apply_of_summable
     (hF.summable_walkParam_smul_term hκ₁ hC₁ hκ₂ hP hκ hδ hδM hs hdef) f
+
+/-- **`K(s)` is the continuous linear map `opParamCLM` for every `s`** at which it is defined
+(Core, `lem:walk-expansion-parameters`(i), without the bound on `s`), with `δ ≥ 0`. -/
+theorem IsFamily.opParamCLM_apply_of_nonneg [CompleteSpace E₂] (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    (hκ₁ : κ₁.IsBlockNorm) {Φ : Quad S N} (hC₁ : ∃ C : ℝ, ∀ f y, κ₁.blk Φ.U f y ≤ C * ‖f‖)
+    (hκ₂ : κ₂.IsBlockNorm) (hP : ParamSetting S RW m n) (hδ : 0 ≤ δ) {Y : Set Fine}
+    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) (f : E₁) :
+    F.opParamCLM m n Yc s Φ f = F.opParam m n Yc s Φ f :=
+  opParamCLM_apply_of_summable
+    (hF.summable_walkParam_smul_term_of_nonneg hκ₁ hC₁ hκ₂ hP hδ hdef) f
 
 /-- **`lem:walk-expansion-parameters`(ii), the covariance of the operator** (Core, l. 9743), for
 every `s`: if `K(s)` is defined at `Φ`, the gauge transform `Φ^u` by a complex gauge

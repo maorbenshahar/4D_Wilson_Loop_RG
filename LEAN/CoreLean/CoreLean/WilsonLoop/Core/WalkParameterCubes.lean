@@ -24,6 +24,7 @@ and `s_ω` a `finprod`.  This file gives them their basic API.
 * `WalkFamilies.walkParam_eq_prod`, `WalkFamilies.walkParam_ne_zero_iff`,
   `WalkFamilies.norm_walkParam`: `s_ω` is the finite product of the `s(Δ)`, `Δ` meeting `X(ω)`;
   it vanishes iff one of them does.
+* `WalkFamilies.norm_walkParam_le_prod_max`: `|s_ω| ≤ Π_{Δ ∈ σ₀} max(1, |s(Δ)|)` for every walk.
 * `WalkFamilies.walkParam_one`: `s_ω = 1` at the parameters `1` (`lem:walk-expansion-parameters`
   (iii)).
 * `WalkFamilies.RWalk.X_subset_YSigma`: `lem:walk-expansion-parameters`(ii), the support: if `s`
@@ -107,6 +108,17 @@ theorem norm_walkParam (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT)))
     (s : Tor (ellT S.L S.mT) → ℂ) (ω : RWalk hD RW) :
     ‖walkParam m n Yc s ω‖ = ∏ c ∈ (finite_walkParamCubes m n Yc ω).toFinset, ‖s c‖ := by
   rw [walkParam_eq_prod, norm_prod]
+
+/-- **`|s_ω|` is bounded uniformly in the walk**: `|s_ω| ≤ Π_{Δ ∈ σ₀} max(1, |s(Δ)|)`, `σ₀` being
+finite. -/
+theorem norm_walkParam_le_prod_max (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT)))
+    (s : Tor (ellT S.L S.mT) → ℂ) (ω : RWalk hD RW) :
+    ‖walkParam m n Yc s ω‖ ≤ ∏ c ∈ (finite_paramCubes m n Yc).toFinset, max 1 ‖s c‖ := by
+  rw [norm_walkParam]
+  exact (Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun _ _ ↦ le_max_right _ _).trans
+    (Finset.prod_le_prod_of_subset_of_one_le₀
+      (Set.Finite.toFinset_subset_toFinset.2 (walkParamCubes_subset m n Yc ω))
+      (fun _ _ ↦ zero_le_one.trans (le_max_left _ _)) fun _ _ _ ↦ le_max_left _ _)
 
 /-- **`s_ω ≠ 0` iff the parameter of every cube of `σ₀` meeting `X(ω)` is nonzero.** -/
 theorem walkParam_ne_zero_iff {m n : ℕ} {Yc : Set (Tor (ellT S.L S.mT))}

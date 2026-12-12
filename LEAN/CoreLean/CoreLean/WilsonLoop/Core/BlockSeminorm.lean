@@ -272,12 +272,12 @@ end IsLinearAction
 
 /-! ### Gauge transformations acting by a group action -/
 
-/-- **The gauge transformations act by a group action** (Core, `def:walk-expansion` (W2): the
-adjoint action, `Ad_1 = 1` and `Ad_{uv} = Ad_u Ad_v` at every site): the trivial gauge
+/-- **The gauge transformations act by a group action** (Core, `def:walk-expansion`: the adjoint
+action of (W2), `Ad_1 = 1` and `Ad_{uv} = Ad_u Ad_v` at every site): the trivial gauge
 transformation acts trivially, and a product acts as the composition.  Every gauge transformation
 then acts bijectively, with inverse the action of `u⁻¹` (`IsMulAction.act_inv_act`); together
 with `IsLinearAction` the action is a continuous linear equivalence (`IsLinearAction.actCLE`).
-This is what carries a covariance through a series which need not converge. -/
+This carries a covariance through a series which need not converge. -/
 structure IsMulAction (κ : ObjKind (N := N) (S := S) E) : Prop where
   /-- The trivial gauge transformation acts trivially. -/
   act_one : ∀ f, κ.act 1 f = f

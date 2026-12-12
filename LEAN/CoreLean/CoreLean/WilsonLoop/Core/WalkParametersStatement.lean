@@ -15,7 +15,7 @@ upstream's (W2).
 
 * `WalkFamilies.IsWalkFamily.walk_expansion_parameters`.
 * `WalkFamilies.IsWalkFamily.opParam_gauge_YSigma_of_isMulAction`: the covariance clause of
-  upstream's statement, for every `s` vanishing off `σ`.
+  upstream's statement for outputs which need not be complete, under a linear group action.
 
 ## Implementation notes
 
@@ -38,13 +38,13 @@ Against upstream's `WalkExpansionParametersStatement`:
   matrix-valued entries, which (W2) does not give.  It is stated for the operator `K(s)`, as in the
   Core, the series of operators summed in the operator norm, and for `K(s)f`, as in upstream's
   statement.
-* **The covariance** is stated in `walk_expansion_parameters` for the parameters with
-  `|s(Δ)| ≤ e^{κ₁}`, the standing hypothesis of the Core's lemma, for every linear action on the
-  outputs.  Upstream's statement asks it for all parameters vanishing off `σ`, where the series
-  may diverge and `opParam` is then `0`.  This holds if the gauge transformations act on the
-  outputs by a linear group action (`ObjKind.IsMulAction`, which every concrete kind has), and is
-  `IsWalkFamily.opParam_gauge_YSigma_of_isMulAction`, which needs no other hypothesis of the
-  lemma.  For a linear action which is not invertible it may fail where the series diverges.
+* **The covariance** is stated for every `s` vanishing off `σ`, as in upstream's statement; the
+  Core states the lemma under its standing hypothesis `|s(Δ)| ≤ e^{κ₁}`, but in its setting that
+  bound only sets the constant of the block bound, and the series converges for every `s`
+  (`WalkTermFamily.IsFamily.summable_opParam_of_nonneg`).  The proof uses complete outputs and a
+  continuous linear action.  A sufficient condition which needs neither completeness nor block
+  norms is a linear group action on the outputs (`ObjKind.IsMulAction`, which every concrete kind
+  has): `IsWalkFamily.opParam_gauge_YSigma_of_isMulAction`.
 
 ## References
 
@@ -70,10 +70,10 @@ such `s` the series of `K(s)` converges in the operator norm and at every input,
 the block bound `(e^{16κ₁}N_𝒟B, p, δ/2)` in `Y`;
 (ii) if `s` vanishes off `σ ⊆ σ₀`, every term with `s_ι ≠ 0` has `X(ω(ι)) ⊆ Y(σ)`, and at every
 admissible quadruple on `Y(σ)` `K(s)` is defined, its outputs vanish off `Y(σ)`, it reads its input
-on `Y(σ)`, and for `|s(Δ)| ≤ e^{κ₁}` it is covariant (for every `s` vanishing off `σ` if the
-action on the outputs is a group action: `IsWalkFamily.opParam_gauge_YSigma_of_isMulAction`);
-the operator `K(s)`, the sum of the series of operators, and `K(s)f` are holomorphic in the
-parameters `|t(Δ)| < e^{κ₁}` on `σ` and in the entries with values in `𝔤^c`;
+on `Y(σ)`, and it is covariant, with no bound on `s` (for outputs which need not be complete:
+`IsWalkFamily.opParam_gauge_YSigma_of_isMulAction`); the operator `K(s)`, the sum of the series
+of operators, and `K(s)f` are holomorphic in the parameters `|t(Δ)| < e^{κ₁}` on `σ` and in the
+entries with values in `𝔤^c`;
 (iii) if the family is an expansion of `K` at an admissible quadruple on the torus, `K(s)` is
 defined there for every `s`, and `K(1, …, 1) = K`.
 See the module docstring for the hypotheses beyond upstream's statement. -/
@@ -109,12 +109,11 @@ theorem IsWalkFamily.walk_expansion_parameters {G : GaugeGroup N} {m n : ℕ}
             κ₂.blk Φ.U (opParam m n Yc ω K s Φ f) y = 0) ∧
           (∀ f, opParam m n Yc ω K s Φ f =
             opParam m n Yc ω K s Φ (κ₁.rest (YSigma (S := S) m n Yc σ) f)) ∧
-          ((∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) →
-            ∀ u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ,
-              (∀ x, u x ∈ G.complexified) →
-              Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) (Φ.gauge u) → ∀ f,
-                opParam m n Yc ω K s (Φ.gauge u) (κ₁.act u f) =
-                  κ₂.act u (opParam m n Yc ω K s Φ f))) ∧
+          ∀ u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+            (∀ x, u x ∈ G.complexified) →
+            Admissible hD RW 𝔔 (YSigma (S := S) m n Yc σ) (Φ.gauge u) → ∀ f,
+              opParam m n Yc ω K s (Φ.gauge u) (κ₁.act u f) =
+                κ₂.act u (opParam m n Yc ω K s Φ f)) ∧
       ∀ (U : Config N (SequenceAverages.N0 S)) (t : σ → ℂ)
         (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
           Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))
@@ -142,8 +141,8 @@ theorem IsWalkFamily.walk_expansion_parameters {G : GaugeGroup N} {m n : ℕ}
       hFF.hasBlockBound_opParam hκ₁ hκ₁r hκ₂ hP hκ hδ hδM hs hdef⟩,
     fun σ ↦ ⟨fun s hσ ↦ ⟨fun ι h ↦ RWalk.X_subset_YSigma hσ h, fun Φ hΦ ↦
       ⟨F.paramDefined_YSigma hσ hΦ, (hFF.opParam_YSigma hκ₁r hκ₂ hσ hΦ).1,
-        (hFF.opParam_YSigma hκ₁r hκ₂ hσ hΦ).2, fun hs u hu hΦu f ↦
-          hFF.opParam_gauge_YSigma hκ₁ hκ₂.toIsBlockNorm hκ₂a hP hκ hδ hδM hs hσ hΦ hu hΦu f⟩⟩,
+        (hFF.opParam_YSigma hκ₁r hκ₂ hσ hΦ).2, fun u hu hΦu f ↦
+          hFF.opParam_gauge_YSigma hκ₁ hκ₂.toIsBlockNorm hκ₂a hP hδ.le hσ hΦ hu hΦu f⟩⟩,
       fun U t v W _ _ φ ht hφ hadm ↦
         ⟨hFF.analyticAt_opParamCLM h𝔔 hκ₁ hκ₁u hκ₂.toIsBlockNorm hκ₂u hP hκ hδ hδM ht hφ hadm,
           hFF.analyticAt_opParam h𝔔 hκ₁ hκ₁u hκ₂.toIsBlockNorm hκ₂u hP hκ hδ hδM ht hφ hadm⟩⟩,
@@ -159,8 +158,9 @@ whose gauge transformations act on the outputs by a linear group action (every k
 `Core/BlockSeminormKinds.lean`: `*_isLinearAction`, `*_isMulAction`), for every set `σ` of cubes
 and every `s` vanishing on the cubes of `σ₀` outside `σ`, `K(s)` is covariant under the complex
 gauge transformations which map a quadruple admissible on `Y(σ)` to one admissible on `Y(σ)`.
-There is no bound on `s`, as in upstream's statement: where the series diverge both sides are `0`
-(`WalkTermFamily.IsFamily.opParam_gauge`). -/
+There is no bound on `s`, as in upstream's statement, and no hypothesis on the outputs or the
+block norms: where the series diverge both sides are `0` (`WalkTermFamily.IsFamily.opParam_gauge`).
+For complete outputs `walk_expansion_parameters` gives the same under a continuous linear action. -/
 theorem IsWalkFamily.opParam_gauge_YSigma_of_isMulAction {G : GaugeGroup N} {m n : ℕ}
     {Yc : Set (Tor (ellT S.L S.mT))} {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] {κ₁ : ObjKind (N := N) (S := S) E₁}
