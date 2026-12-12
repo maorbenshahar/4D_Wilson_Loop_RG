@@ -41,7 +41,8 @@ of the localisation expansion and of `thm:step-identity`.
   `n + 1` (`IsArcFamily.expansionTerm_moveTransport_empty_eq_prod`).
 * **Families with insertions.**  The statements for every family `𝔅` with covariant insertions
   are in `Core/StepWordExpansion.lean`; each statement of this file is its counterpart there at
-  `𝔅 = ∅`, with no insertions, through `IsArcFamily.prod_ntrL_hol_eq_sum_of_word_eq_sum`.
+  `𝔅 = ∅`, with the zero insertions `0` (`CovariantInsertionFamily.instZero`), through
+  `IsArcFamily.prod_ntrL_hol_eq_sum_of_word_eq_sum`.
 
 ## References
 
@@ -102,8 +103,8 @@ theorem IsLocalisationField.prod_ntrL_hol_eq_sum (hF : S.IsLocalisationField R �
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
   h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
     hF.word_blockBackground_eq_sum hG π hγ h
-      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
-      (by simp) (by simp) one_lt_two B' hB' hB'ε (by simp)
+      (fun _ ↦ isClassFunction_ntrL) 0 0 one_lt_two B' hB' hB'ε
+      CovariantInsertionFamily.analyticOnMovedPairs_zero
 
 /-- **[WL] `lem:word-expansion` for the empty family at the configuration of integration** ([WL]
 `sec:localisation-expansion`, "The expansion of a word", with `𝔅 = ∅`): for a field `𝐇` of the
@@ -130,8 +131,8 @@ theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
   h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
     hF.word_oldBackground_eq_sum hG π hγ h
-      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
-      (by simp) (by simp) one_lt_two A hA (by simp)
+      (fun _ ↦ isClassFunction_ntrL) 0 0 one_lt_two A hA
+      CovariantInsertionFamily.analyticOnMovedPairs_zero
 
 /-- **[WL] `lem:word-expansion` for the empty family at the configuration of integration, on the
 fluctuations with `g_n‖A‖_∞ ≤ a`** ([WL] `sec:localisation-expansion`: `g_n‖A‖_∞` small enough
@@ -159,9 +160,8 @@ theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomai
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
   h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
     hF.word_oldBackground_eq_sum_of_mem_fluctDomain hG π hγ h
-      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
-      (by simp) (by simp) one_lt_two hS hg ha haa₈
-      haε hA (by simp)
+      (fun _ ↦ isClassFunction_ntrL) 0 0 one_lt_two hS hg ha haa₈ haε hA
+      CovariantInsertionFamily.analyticOnMovedPairs_zero
 
 end HistoryTests.BoundaryChangeStep
 
@@ -205,9 +205,8 @@ theorem prod_ntrL_hol_oldBackground_eq_sum (hP : P.IsCoordinateThreshold hr hG)
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
   h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
     hP.word_oldBackground_eq_sum π hγ h
-      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
-      (by simp) (by simp) one_lt_two hS hF hg ha ha₇
-      haε hA (by simp)
+      (fun _ ↦ isClassFunction_ntrL) 0 0 one_lt_two hS hF hg ha ha₇ haε hA
+      CovariantInsertionFamily.analyticOnMovedPairs_zero
 
 end LocalisationNumbers.IsCoordinateThreshold
 
@@ -251,9 +250,8 @@ theorem prod_ntrL_hol_oldBackground_fibreStep_eq_sum (hw : w ∈ T.regularSet σ
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
   h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
     T.word_oldBackground_fibreStep_eq_sum π hγ h
-      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
-      (by simp) (by simp) one_lt_two hw hF hε
-      hA (by simp)
+      (fun _ ↦ isClassFunction_ntrL) 0 0 one_lt_two hw hF hε hA
+      CovariantInsertionFamily.analyticOnMovedPairs_zero
 
 end HistoryTests.StepIdentitySetting
 

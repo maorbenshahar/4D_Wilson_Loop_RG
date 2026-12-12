@@ -18,12 +18,14 @@ law at every pair of the set (`IsCovariantInsertion.map_gauge_of_isGaugeInvarian
 insertions are closed under the linear operations (`IsCovariantInsertion.add`,
 `IsCovariantInsertion.smul`), the restriction of the domain (`IsCovariantInsertion.mono`) and the
 composition with the restriction of pairs to a smaller set (`IsCovariantInsertion.comp_restrict`).
+The insertions of the members of a family `𝔅`, with their dependence sets and their gauge
+invariant domains, form a `CovariantInsertionFamily`.
 
 The pair of a configuration and its current transforms as the pair under the gauge transformations
 with values in `G` (`PairOn.ofCurrent_toConfig_smul`, Core `eq:current-covariance`), so the word
 of a family whose insertions are covariant, at a gauge field `V` and the pairs of `V`, is gauge
 invariant (`IsArcFamily.word_ofCurrent_smul`,
-`IsArcFamily.word_ofCurrent_smul_of_isGaugeInvariant`): this is [WL]
+`CovariantInsertionFamily.word_ofCurrent_smul`): this is [WL]
 `sec:localisation-expansion`, "by the covariance of its factors the word of `𝔅` is gauge
 invariant", by which the word at the configuration of integration is the word at a gauge transform
 of the minimal configuration.
@@ -34,6 +36,11 @@ of the minimal configuration.
   the representations of the loops.
 * `CoreLean.WilsonLoop.IsCovariantInsertion`: an insertion covariant under the gauge
   transformations with values in `G` ([WL] `eq:covariance-law`).
+* `CoreLean.WilsonLoop.CovariantInsertionFamily`: the insertions of a family of arcs, with their
+  dependence sets `X_W` and their gauge invariant domains `D_W` ([WL] `def:dressed-loop`(iii));
+  the zero insertions `0`, canonical for the empty family, `CovariantInsertionFamily.mono`, the
+  insertions of a subfamily, and `CovariantInsertionFamily.atPairs`, the insertions at the pairs
+  of a configuration.
 
 ## Main statements
 
@@ -42,8 +49,8 @@ of the minimal configuration.
 * `CoreLean.WilsonLoop.IsArcFamily.word_gauge`: the word of a family at the transports of `v • V`
   and the covariant insertions at the transformed pairs is the word at `V` and the pairs.
 * `CoreLean.WilsonLoop.IsArcFamily.word_ofCurrent_smul`,
-  `CoreLean.WilsonLoop.IsArcFamily.word_ofCurrent_smul_of_isGaugeInvariant`: **the word of a family
-  with covariant insertions at a gauge field and its pairs is gauge invariant**.
+  `CoreLean.WilsonLoop.CovariantInsertionFamily.word_ofCurrent_smul`: **the word of a family with
+  covariant insertions at a gauge field and its pairs is gauge invariant**.
 
 ## Implementation notes
 
@@ -56,6 +63,12 @@ of the minimal configuration.
 * The representations are any homomorphisms `ρ_c : G → 𝒜_cˣ` to the units of any normed algebras,
   the transports along the bonds of the loops are `ρ_c(V(b))`, and the functionals any class
   functions; [WL]'s case is `𝒜_c = End(V_{π_c})`, `ρ_c = π_c` and the normalised traces.
+* A `CovariantInsertionFamily` holds the covariance and the gauge invariance of the domains, the
+  conditions of `def:dressed-loop`(iii) which do not depend on the step.  The holomorphy of the
+  insertions is asked along the moved pairs of the step, by a separate predicate
+  (`CovariantInsertionFamily.AnalyticOnMovedPairs`, `Core/StepWordExpansion.lean`).  The data are
+  indexed by all the groups `W : Q`, the conditions asked of the members `W ∈ 𝔅` only, as in the
+  words (`IsArcFamily.word`) and their expansions.
 
 ## References
 
@@ -191,6 +204,105 @@ end IsCovariantInsertion
 
 end Covariant
 
+/-! ### Families of covariant insertions -/
+
+section Family
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {κ : Type*} {γ : κ → List (Bond n)}
+  {𝒜 : κ → Type*} [∀ c, NormedRing (𝒜 c)] [∀ c, NormedAlgebra 𝕜 (𝒜 c)]
+  {ρ : ∀ c, G.carrier →* (𝒜 c)ˣ} {Q : Type*} {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
+  {𝔅 𝔅' : Finset Q}
+
+variable (𝕜 γ) in
+/-- **The insertions of a family of arcs** ([WL] `def:dressed-loop`(iii)): for a family `𝔅` of
+groups with the intervals `ints W` of the loops `γ`, the data of the insertion of each group `W`:
+its dependence set `X_W` (in [WL] `X^+_W`), the set `D_W` of pairs on the bonds of `X_W` on which
+it is defined (in [WL] `𝒟_W` of `eq:production-space`), and the insertion
+`Y_W : PairOn N X_W → ⨂_{I ∈ ints W} 𝒜_I` itself, such that for every member `W ∈ 𝔅` the set
+`D_W` is gauge invariant (`PairOn.IsGaugeInvariant`) and `Y_W` is covariant on it
+(`IsCovariantInsertion`, [WL] `eq:covariance-law`, for the representations `ρ_c : G → 𝒜_cˣ` of
+the loops).
+
+The holomorphy of the insertions ([WL] `def:dressed-loop`(iii), "they extend analytically") is not
+a field: it is asked along the moved pairs of a localisation field
+(`CovariantInsertionFamily.AnalyticOnMovedPairs`, `Core/StepWordExpansion.lean`), which depend on
+the step. -/
+structure CovariantInsertionFamily (ρ : ∀ c, G.carrier →* (𝒜 c)ˣ)
+    (ints : Q → Finset (Σ c, CyclicArc (γ c).length)) (𝔅 : Finset Q) where
+  /-- The dependence set `X_W` of the insertion of a group (in [WL] `X^+_W`). -/
+  X : Q → Finset (Site n)
+  /-- The set `D_W` of pairs on which the insertion of a group is defined (in [WL] `𝒟_W`,
+  `eq:production-space`). -/
+  D : ∀ W, Set (PairOn N (X W))
+  /-- The insertion `Y_W` of a group, a function of the pairs on its dependence set with values in
+  the tensors over its intervals. -/
+  Y : ∀ W, PairOn N (X W) → ⨂[𝕜] I : ints W, 𝒜 I.1.1
+  /-- The insertion of a member is covariant on its domain ([WL] `eq:covariance-law`). -/
+  isCovariant : ∀ W ∈ 𝔅, IsCovariantInsertion 𝕜 γ ρ (ints W) (D W) (Y W)
+  /-- The domain of the insertion of a member is gauge invariant. -/
+  isGaugeInvariant : ∀ W ∈ 𝔅, PairOn.IsGaugeInvariant G (D W)
+
+namespace CovariantInsertionFamily
+
+variable (ℐ : CovariantInsertionFamily 𝕜 γ ρ ints 𝔅)
+
+/-- **The covariance law of an insertion of a member** ([WL] `eq:covariance-law` on `𝒟_W`):
+`Y_W(q^v) = ρ(v(x_I)) Y_W(q) ρ(v(x'_I))⁻¹` factorwise at every pair `q` of `D_W`
+(`IsCovariantInsertion.map_gauge_of_isGaugeInvariant`). -/
+theorem map_gauge {W : Q} (hW : W ∈ 𝔅) (v : GaugeTransform G.carrier n) {q : PairOn N (ℐ.X W)}
+    (hq : q ∈ ℐ.D W) :
+    ℐ.Y W (GaugeTransform.map G.carrier.subtype v • q) =
+      insertionConj 𝕜 γ (v.repUnits ρ) (ints W) (ℐ.Y W q) :=
+  (ℐ.isCovariant W hW).map_gauge_of_isGaugeInvariant (ℐ.isGaugeInvariant W hW) v hq
+
+/-- A pair lies in the domain of a member iff its gauge transforms do
+(`PairOn.IsGaugeInvariant.smul_mem_iff`). -/
+theorem smul_mem_D_iff {W : Q} (hW : W ∈ 𝔅) (v : GaugeTransform G.carrier n)
+    {q : PairOn N (ℐ.X W)} : GaugeTransform.map G.carrier.subtype v • q ∈ ℐ.D W ↔ q ∈ ℐ.D W :=
+  (ℐ.isGaugeInvariant W hW).smul_mem_iff v
+
+/-- **The zero insertions**: the insertions `Y_W = 0` on the empty dependence sets, defined on all
+the pairs.  For the empty family `𝔅 = ∅` this is the canonical family of insertions: a statement
+about every family with insertions specialises through it to the words of closed loops. -/
+@[simps]
+instance : Zero (CovariantInsertionFamily 𝕜 γ ρ ints 𝔅) where
+  zero :=
+    { X _ := ∅
+      D _ := Set.univ
+      Y _ _ := 0
+      isCovariant _ _ := IsCovariantInsertion.zero
+      isGaugeInvariant _ _ := PairOn.isGaugeInvariant_univ }
+
+instance : Inhabited (CovariantInsertionFamily 𝕜 γ ρ ints 𝔅) :=
+  ⟨0⟩
+
+/-- **The insertions of a subfamily**: the insertions of a family `𝔅` are insertions of every
+subfamily `𝔅' ⊆ 𝔅` (in [WL] `lem:word-expansion`, the subfamilies `𝔅(G)` of the members which a
+group `G` of components touches). -/
+@[simps]
+def mono (h : 𝔅' ⊆ 𝔅) : CovariantInsertionFamily 𝕜 γ ρ ints 𝔅' where
+  X := ℐ.X
+  D := ℐ.D
+  Y := ℐ.Y
+  isCovariant W hW := ℐ.isCovariant W (h hW)
+  isGaugeInvariant W hW := ℐ.isGaugeInvariant W (h hW)
+
+/-- **The insertions at the pairs of a configuration** ([WL] `def:dressed-loop`(iii): the
+insertions of the word at a configuration `U` are taken at its pairs `(U, J(U))`): the insertion
+`Y_W(U|_{X_W}, J(U)|_{X_W})` of each member `W ∈ 𝔅`, for the current at the spacing `a`. -/
+noncomputable def atPairs (a : ℂ) (hG : G.LieInput) (U : Config N n) :
+    ∀ W : 𝔅, ⨂[𝕜] I : ints W, 𝒜 I.1.1 :=
+  fun W ↦ ℐ.Y W (PairOn.ofCurrent a hG (ℐ.X W) U)
+
+@[simp]
+theorem atPairs_apply (a : ℂ) (hG : G.LieInput) (U : Config N n) (W : 𝔅) :
+    ℐ.atPairs a hG U W = ℐ.Y W (PairOn.ofCurrent a hG (ℐ.X W) U) :=
+  rfl
+
+end CovariantInsertionFamily
+
+end Family
+
 /-! ### The gauge invariance of the word of a family with covariant insertions -/
 
 section Word
@@ -253,24 +365,20 @@ theorem IsArcFamily.word_ofCurrent_smul (hγ : ∀ c, IsPathFromTo (x c) (γ c) 
   rw [hY']
   exact h.word_gauge (q := fun W ↦ PairOn.ofCurrent a hG (X W) V.toConfig) hγ hτ hY v V hV hV''
 
-/-- **The word of a family with insertions covariant on gauge invariant sets, at a gauge field and
-its pairs, is gauge invariant** ([WL] `sec:localisation-expansion`; the insertions are defined
-on the gauge invariant sets `𝒟_W`): as `IsArcFamily.word_ofCurrent_smul`, with the pairs of `V`
-in the sets `D_W` only. -/
-theorem IsArcFamily.word_ofCurrent_smul_of_isGaugeInvariant
-    (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c)) (h : IsArcFamily ints 𝔅)
-    (hτ : ∀ c, IsClassFunction (τ c))
-    (hY : ∀ W ∈ 𝔅, IsCovariantInsertion 𝕜 γ ρ (ints W) (D W) (Y W))
-    (hD : ∀ W ∈ 𝔅, PairOn.IsGaugeInvariant G (D W)) (a : ℂ) (hG : G.LieInput)
+/-- **The word of a family with its insertions, at a gauge field and its pairs, is gauge
+invariant** ([WL] `sec:localisation-expansion`; the insertions are defined on the gauge invariant
+sets `𝒟_W`, `CovariantInsertionFamily`): as `IsArcFamily.word_ofCurrent_smul`, with the pairs of
+`V` in the domains `D_W` only. -/
+theorem CovariantInsertionFamily.word_ofCurrent_smul
+    (ℐ : CovariantInsertionFamily 𝕜 γ ρ ints 𝔅) (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
+    (h : IsArcFamily ints 𝔅) (hτ : ∀ c, IsClassFunction (τ c)) (a : ℂ) (hG : G.LieInput)
     (v : GaugeTransform G.carrier n) {V : GField G n}
-    (hV : ∀ W ∈ 𝔅, PairOn.ofCurrent a hG (X W) V.toConfig ∈ D W) :
-    h.word τ (fun c b ↦ (ρ c ((v • V).val b) : 𝒜 c))
-        (fun W ↦ Y W (PairOn.ofCurrent a hG (X W) (v • V).toConfig)) =
-      h.word τ (fun c b ↦ (ρ c (V.val b) : 𝒜 c))
-        fun W ↦ Y W (PairOn.ofCurrent a hG (X W) V.toConfig) :=
-  h.word_ofCurrent_smul hγ hτ hY a hG v hV fun W hW ↦ by
-    rw [PairOn.ofCurrent_toConfig_smul]
-    exact hD W hW v _ (hV W hW)
+    (hV : ∀ W ∈ 𝔅, PairOn.ofCurrent a hG (ℐ.X W) V.toConfig ∈ ℐ.D W) :
+    h.word τ (fun c b ↦ (ρ c ((v • V).val b) : 𝒜 c)) (ℐ.atPairs a hG (v • V).toConfig) =
+      h.word τ (fun c b ↦ (ρ c (V.val b) : 𝒜 c)) (ℐ.atPairs a hG V.toConfig) :=
+  h.word_ofCurrent_smul hγ hτ ℐ.isCovariant a hG v hV fun W hW ↦ by
+    rw [PairOn.ofCurrent_toConfig_smul, ℐ.smul_mem_D_iff hW]
+    exact hV W hW
 
 end Word
 

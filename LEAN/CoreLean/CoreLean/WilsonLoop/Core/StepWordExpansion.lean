@@ -26,7 +26,12 @@ the configuration of integration).
   configuration `𝐔_s = e^{iη𝐇(s, B')}U` and its current.
 * `CoreLean.WilsonLoop.LocalisationField.AnalyticOnMovedPairs`: the moved pairs on a polydisc lie
   in the domain of an insertion, along which it is analytic (the consequence of
-  `def:dressed-loop`(iii) and `eq:expansion-condition` which `lem:word-expansion` uses).
+  `def:dressed-loop`(iii) and `eq:expansion-condition` which `lem:word-expansion` uses);
+  `CoreLean.WilsonLoop.CovariantInsertionFamily.AnalyticOnMovedPairs`: the same for the insertion
+  of every member of a family (`CovariantInsertionFamily`).
+* `CoreLean.WilsonLoop.CovariantInsertionFamily.atMovedPairs`: the insertions of a family at the
+  moved pairs; `CoreLean.WilsonLoop.CovariantInsertionFamily.nbhd`: the neighbourhoods
+  `siteNbhd X_W 1` of the dependence sets, the sets of the insertions in the expansion.
 
 ## Main statements
 
@@ -37,9 +42,12 @@ the configuration of integration).
   field the moved pair on `X` reads the components touching the cubes which meet `siteNbhd X 1`.
 * `CoreLean.WilsonLoop.IsArcFamily.word_eq_sum_of_move_eq_smul`: [WL] `lem:word-expansion` for a
   family with covariant insertions, at a gauge field of which the moved field is a gauge
-  transform; `CoreLean.WilsonLoop.IsArcFamily.prod_ntrL_hol_eq_sum_of_move_eq_smul`: its case
-  `𝔅 = ∅`, through `CoreLean.WilsonLoop.IsArcFamily.prod_ntrL_hol_eq_sum_of_word_eq_sum`, by
-  which every statement for `𝔅 = ∅` is derived;
+  transform, and `CoreLean.WilsonLoop.CovariantInsertionFamily.word_eq_sum_of_move_eq_smul`: the
+  same for the insertions of a family on gauge invariant domains;
+  `CoreLean.WilsonLoop.IsArcFamily.prod_ntrL_hol_eq_sum_of_move_eq_smul`: its case `𝔅 = ∅`, with
+  the zero insertions `0` (`CovariantInsertionFamily.instZero`), through
+  `CoreLean.WilsonLoop.IsArcFamily.prod_ntrL_hol_eq_sum_of_word_eq_sum`, by which every statement
+  for `𝔅 = ∅` is derived;
   `CoreLean.WilsonLoop.IsArcFamily.expansionTerm_movedPair_empty`: the term of `𝔜 = ∅`
   is the word at `U` and its pairs.
 * `HistoryTests.BoundaryChangeStep.IsLocalisationField.word_blockBackground_eq_sum`,
@@ -65,7 +73,11 @@ the configuration of integration).
   Neither the space of the step nor the analyticity of the moved pairs is formalised yet.
 * **The domains.**  The insertions are covariant on sets `D_W` of pairs (`IsCovariantInsertion`);
   at the step these sets are gauge invariant (`PairOn.IsGaugeInvariant`), as [WL]'s `𝒟_W`, so
-  that the pairs of the minimal configuration lie in `D_W` with the moved pair at `s = 1`.
+  that the pairs of the minimal configuration lie in `D_W` with the moved pair at `s = 1`
+  (`AnalyticOnMovedPairs.ofCurrent_mem_of_move_eq_smul`).  The statements at the step take the
+  insertions as one `CovariantInsertionFamily`; the general
+  `IsArcFamily.word_eq_sum_of_move_eq_smul` takes them loose, with covariant insertions on any
+  sets `D_W` containing the pairs of `V`.
 * **The locality of the tensors `Y_G`**, the last sentence of `lem:word-expansion`, is not stated
   for the insertions; it is an open debt (for the transports alone,
   `IsArcFamily.groupTensor_moveTransport_congr_right`).
@@ -202,6 +214,19 @@ theorem AnalyticOnMovedPairs.movedPair_one_mem {r : ℝ} {D : Set (PairOn N X)} 
     H.movedPair a hG η U B' X 1 ∈ D :=
   hY.mapsTo <| mem_ball_zero_iff.2 <| (pi_norm_const_le (1 : ℂ)).trans_lt (by simpa using hr)
 
+/-- **The pair of a gauge field of which the moved field is a gauge transform lies in a gauge
+invariant domain** ([WL] `sec:localisation-expansion`, "The expansion of a word"): if the moved
+field `e^{iη𝐇(1, B')}U` is a gauge transform `u • V` and the moved pairs on a polydisc of a radius
+`r > 1` lie in a gauge invariant set `D`, then so does the pair of `V`. -/
+theorem AnalyticOnMovedPairs.ofCurrent_mem_of_move_eq_smul {r : ℝ} {D : Set (PairOn N X)}
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {Y : PairOn N X → E}
+    (hY : H.AnalyticOnMovedPairs a hG η U B' r D Y) (hr : 1 < r) (hD : PairOn.IsGaugeInvariant G D)
+    (hmem : ∀ μ x, (η • H 1 B') μ x ∈ G.lie) {V : GField G n} {u : GaugeTransform G.carrier n}
+    (hV : U.move (η • H 1 B') hmem = u • V) : PairOn.ofCurrent a hG X V.toConfig ∈ D := by
+  have h₁ := hY.movedPair_one_mem hr
+  rwa [H.movedPair_eq_move a hG η U hmem, hV, PairOn.ofCurrent_toConfig_smul,
+    hD.smul_mem_iff] at h₁
+
 variable (a hG η U) [DecidableEq ι] {Γ : SimpleGraph ι} {Δ : Fin 4 → Site n → ι}
   {Δ' : Fin 4 → Site m → ι}
 
@@ -247,6 +272,84 @@ theorem IsLocal.dependsOnTouching_movedPair_meeting {g : CubeGrid n}
   hH.dependsOnTouching_movedPair a hG η U hB' fun _ _ hy ↦ CubeGrid.cubeOf_mem_meeting hy
 
 end LocalisationField
+
+/-! ### The insertions of a family at the moved pairs -/
+
+namespace CovariantInsertionFamily
+
+section Moved
+
+variable [NeZero n] {m : ℕ} [NeZero m] {ι : Type*} [Fintype ι] {𝕜 : Type*}
+  [NontriviallyNormedField 𝕜] {κ : Type*} {γ : κ → List (Bond n)} {𝒜 : κ → Type*}
+  [∀ c, NormedRing (𝒜 c)] [∀ c, NormedAlgebra 𝕜 (𝒜 c)] {ρ : ∀ c, G.carrier →* (𝒜 c)ˣ}
+  {Q : Type*} {ints : Q → Finset (Σ c, CyclicArc (γ c).length)} {𝔅 : Finset Q}
+  (ℐ : CovariantInsertionFamily 𝕜 γ ρ ints 𝔅)
+
+/-- **The neighbourhoods of the dependence sets**: the sites `siteNbhd X_W 1` within the distance
+`1` of the dependence set of each group, which the moved pair on `X_W` reads
+(`LocalisationField.IsLocal.dependsOnTouching_movedPair_meeting`); the cubes which meet them are
+those of the insertion of `W` in the expansion of the word. -/
+def nbhd : Q → Finset (Site n) :=
+  fun W ↦ siteNbhd (ℐ.X W) 1
+
+@[simp]
+theorem nbhd_apply (W : Q) : ℐ.nbhd W = siteNbhd (ℐ.X W) 1 :=
+  rfl
+
+/-- **The insertions at the moved pairs** ([WL] `sec:localisation-expansion`, "The expansion of a
+word": the factors of `Φ_𝔅(s)` are evaluated at `e^{iη𝐇(s, B')}U` with its current): at the
+parameters `s`, the insertion of each member `W ∈ 𝔅` at the moved pair on `X_W`
+(`LocalisationField.movedPair`). -/
+noncomputable def atMovedPairs (H : LocalisationField G n m ι) (a : ℂ) (hG : G.LieInput) (η : ℂ)
+    (U : GField G n) (B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ) :
+    (ι → ℂ) → ∀ W : 𝔅, ⨂[𝕜] I : ints W, 𝒜 I.1.1 :=
+  fun s W ↦ ℐ.Y W (H.movedPair a hG η U B' (ℐ.X W) s)
+
+@[simp]
+theorem atMovedPairs_apply (H : LocalisationField G n m ι) (a : ℂ) (hG : G.LieInput) (η : ℂ)
+    (U : GField G n) (B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ) (s : ι → ℂ) (W : 𝔅) :
+    ℐ.atMovedPairs H a hG η U B' s W = ℐ.Y W (H.movedPair a hG η U B' (ℐ.X W) s) :=
+  rfl
+
+end Moved
+
+/-! ### Families of insertions analytic along the moved pairs -/
+
+variable [NeZero n] {m : ℕ} [NeZero m] {ι : Type*} [Fintype ι] {κ : Type*}
+  {γ : κ → List (Bond n)} {𝒜 : κ → Type*} [∀ c, NormedRing (𝒜 c)] [∀ c, NormedAlgebra ℂ (𝒜 c)]
+  [∀ c, FiniteDimensional ℂ (𝒜 c)] {ρ : ∀ c, G.carrier →* (𝒜 c)ˣ} {Q : Type*}
+  {ints : Q → Finset (Σ c, CyclicArc (γ c).length)} {𝔅 𝔅' : Finset Q}
+  {ℐ : CovariantInsertionFamily ℂ γ ρ ints 𝔅} {H : LocalisationField G n m ι} {a : ℂ}
+  {hG : G.LieInput} {η : ℂ} {U : GField G n} {B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ}
+  {r : ℝ}
+
+/-- **The insertions of a family analytic along the moved pairs** ([WL] `def:dressed-loop`(iii)
+and the hypothesis `eq:expansion-condition` of `lem:word-expansion`): the insertion of every
+member is analytic along the moved pairs on its dependence set, on the polydisc `‖s‖ < r`
+(`LocalisationField.AnalyticOnMovedPairs`, `analyticOnMovedPairs_iff`).  This is a debt, as
+there: in [WL] it is derived from the holomorphy of the insertions on the space of the step. -/
+def AnalyticOnMovedPairs (ℐ : CovariantInsertionFamily ℂ γ ρ ints 𝔅)
+    (H : LocalisationField G n m ι) (a : ℂ) (hG : G.LieInput) (η : ℂ) (U : GField G n)
+    (B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ) (r : ℝ) : Prop :=
+  ∀ W ∈ 𝔅, H.AnalyticOnMovedPairs a hG η U B' r (ℐ.D W) (ℐ.Y W)
+
+theorem analyticOnMovedPairs_iff :
+    ℐ.AnalyticOnMovedPairs H a hG η U B' r ↔
+      ∀ W ∈ 𝔅, H.AnalyticOnMovedPairs a hG η U B' r (ℐ.D W) (ℐ.Y W) :=
+  Iff.rfl
+
+/-- The zero insertions are analytic along the moved pairs. -/
+theorem analyticOnMovedPairs_zero :
+    (0 : CovariantInsertionFamily ℂ γ ρ ints 𝔅).AnalyticOnMovedPairs H a hG η U B' r :=
+  analyticOnMovedPairs_iff.2 fun _ _ ↦
+    ⟨fun _ _ ↦ Set.mem_univ _, by simpa using analyticOnNhd_const⟩
+
+/-- The insertions of a subfamily are analytic along the moved pairs if those of the family are. -/
+theorem AnalyticOnMovedPairs.mono (hℐ : ℐ.AnalyticOnMovedPairs H a hG η U B' r) (h : 𝔅' ⊆ 𝔅) :
+    (ℐ.mono h).AnalyticOnMovedPairs H a hG η U B' r :=
+  analyticOnMovedPairs_iff.2 fun W hW ↦ analyticOnMovedPairs_iff.1 hℐ W (h hW)
+
+end CovariantInsertionFamily
 
 /-! ### The expansion of the word of a family with covariant insertions -/
 
@@ -323,6 +426,36 @@ theorem IsArcFamily.word_eq_sum_of_move_eq_smul
   · funext W
     rw [hmove]
 
+/-- **[WL] `lem:word-expansion` for a family with its insertions, at a gauge transform of the
+moved field** ([WL] `sec:localisation-expansion`, "The expansion of a word", `eq:word-expansion`):
+`IsArcFamily.word_eq_sum_of_move_eq_smul` for the insertions `ℐ` of the family
+(`CovariantInsertionFamily`), on gauge invariant domains `D_W` as [WL]'s `𝒟_W`.  The pairs of `V`
+lie in the domains, since the moved pairs at `s = 1` do and `V` is a gauge transform of the moved
+field (`LocalisationField.AnalyticOnMovedPairs.ofCurrent_mem_of_move_eq_smul`).
+
+The locality clause of the last sentence of `lem:word-expansion` is not stated here, and is an
+open debt. -/
+theorem CovariantInsertionFamily.word_eq_sum_of_move_eq_smul
+    [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily] (h : IsArcFamily ints 𝔅)
+    (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ Δ') (hB' : ‖B'‖ < H.fieldRadius)
+    (hbc : ∀ b, Δ b.posCoord.1 b.posCoord.2 ∈ bc b) {x : κ → Site n}
+    (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
+    {τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ} (hτ : ∀ c, IsClassFunction (τ c)) (a : ℂ)
+    (ℐ : CovariantInsertionFamily ℂ γ (fun c ↦ (π c).toGL) ints 𝔅)
+    (hdep : ∀ W ∈ 𝔅, ∀ μ y, y ∈ ℐ.nbhd W → Δ μ y ∈ g.meeting (dep W)) {r : ℝ}
+    (hr : 1 < r) (hYa : ℐ.AnalyticOnMovedPairs H a hG η U B' r) {V : GField G n}
+    {u : GaugeTransform G.carrier n} (hmem : ∀ μ x, (η • H 1 B') μ x ∈ G.lie)
+    (hV : U.move (η • H 1 B') hmem = u • V) :
+    h.word τ (fun c b ↦ (π c (V.val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ))
+        (ℐ.atPairs a hG V.toConfig) =
+      ∑ 𝔜 ∈ g.activeFamilies ints 𝔅 bc dep,
+        h.expansionTerm g bc dep τ (H.moveTransport hG η U B' π)
+          (ℐ.atMovedPairs H a hG η U B') 𝔜 :=
+  have hYa := CovariantInsertionFamily.analyticOnMovedPairs_iff.1 hYa
+  h.word_eq_sum_of_move_eq_smul hG g η U π bc dep hH hB' hbc hγ hτ a ℐ.isCovariant hdep hr hYa
+    hmem hV fun W hW ↦
+      (hYa W hW).ofCurrent_mem_of_move_eq_smul hr (ℐ.isGaugeInvariant W hW) hmem hV
+
 /-- **The term of `𝔜 = ∅` is the word at `U` and its pairs** ([WL] `lem:word-expansion`: "the
 term `𝔜 = ∅` is the word of `𝔅` at `U_{k+1}`"): with the insertions at the moved pairs, the term
 of no component is the word at the transports `π_c(U(b))` and the insertions at the pairs
@@ -368,7 +501,8 @@ theorem IsArcFamily.prod_ntrL_hol_eq_sum_of_word_eq_sum
 field `e^{iη𝐇(1, B')}U` is a gauge transform `u • V` of a gauge field `V` (at the step `k`, `V` the
 minimal configuration at the block field `e^{iB'}V^{(k)}` and `U = U_{k+1}`), the product
 `Π_c ntr π_c(V(γ_c))` of the leading words of closed loops `γ_c` at `V` is `Σ_𝔜 w(∅, 𝔜)`.  This is
-`IsArcFamily.word_eq_sum_of_move_eq_smul` for the empty family (`IsArcFamily.word_empty`). -/
+`CovariantInsertionFamily.word_eq_sum_of_move_eq_smul` for the empty family with the zero
+insertions `0` (`CovariantInsertionFamily.instZero`, `IsArcFamily.word_empty`). -/
 theorem IsArcFamily.prod_ntrL_hol_eq_sum_of_move_eq_smul
     [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
     (h : IsArcFamily ints (∅ : Finset Q)) (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ Δ')
@@ -381,9 +515,9 @@ theorem IsArcFamily.prod_ntrL_hol_eq_sum_of_move_eq_smul
         h.expansionTerm g bc (fun _ ↦ ∅) (fun _ ↦ ntrL) (H.moveTransport hG η U B' π)
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
   h.prod_ntrL_hol_eq_sum_of_word_eq_sum g π bc (fun _ ↦ ∅) <|
-    h.word_eq_sum_of_move_eq_smul hG g η U π bc (fun _ ↦ ∅) hH hB' hbc hγ
-      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ)
-      (Y := fun _ _ ↦ 0) (by simp) (by simp) one_lt_two (by simp) hmem hV (by simp)
+    (0 : CovariantInsertionFamily ℂ γ _ ints ∅).word_eq_sum_of_move_eq_smul hG g η U π bc
+      (fun _ ↦ ∅) h hH hB' hbc hγ (fun _ ↦ isClassFunction_ntrL) 0 (by simp) one_lt_two
+      CovariantInsertionFamily.analyticOnMovedPairs_zero hmem hV
 
 end Expansion
 
@@ -401,33 +535,32 @@ variable {C : CubeSystem} [CompactSpace G.carrier] {H : HistoryTests C G} {eM₁
   {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
   {Q : Type*} [DecidableEq Q] {ints : Q → Finset (Σ c, CyclicArc (γ c).length)} {𝔅 : Finset Q}
   (h : IsArcFamily ints 𝔅) {τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ}
-  (hτ : ∀ c, IsClassFunction (τ c)) (a : ℂ) {X : Q → Finset (Site C.size)}
-  {D : ∀ W, Set (PairOn N (X W))}
-  {Y : ∀ W, PairOn N (X W) → ⨂[ℂ] I : ints W, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ}
-  (hY : ∀ W ∈ 𝔅, IsCovariantInsertion ℂ γ (fun c ↦ (π c).toGL) (ints W) (D W) (Y W))
-  (hD : ∀ W ∈ 𝔅, PairOn.IsGaugeInvariant G (D W)) {r : ℝ} (hr : 1 < r)
+  (hτ : ∀ c, IsClassFunction (τ c)) (a : ℂ)
+  (ℐ : CovariantInsertionFamily ℂ γ (fun c ↦ (π c).toGL) ints 𝔅) {r : ℝ} (hr : 1 < r)
 
-include hγ hτ hY hD hr
+include hγ hτ hr
 
 /-- **[WL] `lem:word-expansion` at the step `n`, for a family with insertions** ([WL]
 `sec:localisation-expansion`, "The expansion of a word", `eq:word-expansion`): for a field `𝐇`
 of the localisation expansion of the step (`IsLocalisationField`), a family `𝔅` of arcs of closed
 loops `γ_c` of the fine lattice with representations `π_c` and class functions `τ_c`, insertions
 `Y_W` of the pairs on the sets `X_W` (the dependence sets `X^+_W`) covariant on gauge invariant
-sets `D_W` of pairs ([WL] `def:dressed-loop`(iii), `eq:production-space`, `eq:covariance-law`),
-and a field `B'` with values in `𝔤`, `‖B'‖ < ε`, at which the insertions are analytic along the
-moved pairs on a polydisc of a radius `r > 1` (`LocalisationField.AnalyticOnMovedPairs`, owed to
-`eq:expansion-condition`): the word of `𝔅` at the minimal configuration `U` at the block field
-`e^{iB'}V^{(n)}`, with the insertions at the pairs `(U, J(U))` on the sets `X_W`, is
+sets `D_W` of pairs (`CovariantInsertionFamily`; [WL] `def:dressed-loop`(iii),
+`eq:production-space`, `eq:covariance-law`), and a field `B'` with values in `𝔤`, `‖B'‖ < ε`, at
+which the insertions are analytic along the moved pairs on a polydisc of a radius `r > 1`
+(`CovariantInsertionFamily.AnalyticOnMovedPairs`, owed to `eq:expansion-condition`): the word of
+`𝔅` at the minimal configuration `U` at the block field `e^{iB'}V^{(n)}`, with the insertions at
+the pairs `(U, J(U))` on the sets `X_W` (`CovariantInsertionFamily.atPairs`), is
 `Σ_𝔜 w(𝔅, 𝔜)`.  The sum runs over the families `𝔜` of connected, pairwise separated unions of
 cubes of `π_n` each of which contains the initial site of the positive bond carrying a fine bond
 of a loop or meets the neighbourhood `siteNbhd X_W 1` of a member (`CubeGrid.activeFamilies`;
 [WL]'s range, with `X^+_W` enlarged by one, `IsLocal.dependsOnTouching_movedPair_meeting`); the
 terms are formed with the transports `π_c(e^{iη𝐇(s, B')}U_{n+1}(b))`, `η = L^{-n}`, and the
 insertions at the moved pairs (`LocalisationField.movedPair`).  (a′) identifies `U` with
-`e^{iη𝐇(1, B')}U_{n+1}` up to a gauge transformation, and `IsArcFamily.word_eq_sum_of_move_eq_smul`
-applies.  Its term of `𝔜 = ∅` is the word at `U_{n+1}` and its pairs
-(`IsArcFamily.expansionTerm_moveTransport_empty`, `LocalisationField.movedPair_zero_left`).
+`e^{iη𝐇(1, B')}U_{n+1}` up to a gauge transformation, and
+`CovariantInsertionFamily.word_eq_sum_of_move_eq_smul` applies.  Its term of `𝔜 = ∅` is the word
+at `U_{n+1}` and its pairs (`IsArcFamily.expansionTerm_moveTransport_empty`,
+`LocalisationField.movedPair_zero_left`).
 
 The locality clause of the last sentence of `lem:word-expansion` (each `Y_G` reads the
 fluctuation field and `U_{k+1}` only on the components of `G`, its pieces and the dependence sets
@@ -435,22 +568,19 @@ of `𝔅(G)`) is not stated here, and is an open debt. -/
 theorem IsLocalisationField.word_blockBackground_eq_sum (hF : S.IsLocalisationField R ε CH F)
     (B' : Fin 4 → Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ) (hB' : ∀ μ x, B' μ x ∈ G.lie)
     (hB'ε : ‖B'‖ < ε)
-    (hYa : ∀ W ∈ 𝔅, F.AnalyticOnMovedPairs a hG ((C.L : ℂ) ^ n)⁻¹ S.background B' r (D W) (Y W)) :
+    (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background B' r) :
     h.word τ (fun c b ↦ (π c ((S.blockBackground B' hB').val b) :
           Matrix (Fin (d c)) (Fin (d c)) ℂ))
-        (fun W ↦ Y W (PairOn.ofCurrent a hG (X W) (S.blockBackground B' hB').toConfig)) =
+        (ℐ.atPairs a hG (S.blockBackground B' hB').toConfig) =
       ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints 𝔅
-          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun W ↦ siteNbhd (X W) 1),
+          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) ℐ.nbhd,
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2})
-          (fun W ↦ siteNbhd (X W) 1) τ (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background B' π)
-          (fun s W ↦ Y W (F.movedPair a hG ((C.L : ℂ) ^ n)⁻¹ S.background B' (X W) s)) 𝔜 := by
+          ℐ.nbhd τ (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background B' π)
+          (ℐ.atMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background B') 𝔜 := by
   obtain ⟨hmem, u, hu⟩ := hF.exists_move_eq_smul B' hB' hB'ε
-  refine h.word_eq_sum_of_move_eq_smul hG _ _ S.background π _ _ hF.isLocal
-    (hF.fieldRadius_eq ▸ hB'ε) (fun _ ↦ mem_singleton_self _) hγ hτ a hY
-    (fun _ _ _ _ hy ↦ cubeOf_mem_meeting hy) hr hYa hmem hu fun W hW ↦ ?_
-  have h₁ := (hYa W hW).movedPair_one_mem hr
-  rwa [F.movedPair_eq_move a hG _ _ hmem, hu, PairOn.ofCurrent_toConfig_smul,
-    (hD W hW).smul_mem_iff] at h₁
+  exact ℐ.word_eq_sum_of_move_eq_smul hG _ _ S.background π _ _ h hF.isLocal
+    (hF.fieldRadius_eq ▸ hB'ε) (fun _ ↦ mem_singleton_self _) hγ hτ a
+    (fun _ _ _ _ hy ↦ cubeOf_mem_meeting hy) hr hYa hmem hu
 
 /-- **[WL] `lem:word-expansion` at the configuration of integration, for a family with
 insertions** ([WL] `sec:localisation-expansion`, "The expansion of a word"): as
@@ -464,19 +594,17 @@ fluctuation field and `U_{k+1}` only on the components of `G`, its pieces and th
 of `𝔅(G)`) is not stated here, and is an open debt. -/
 theorem IsLocalisationField.word_oldBackground_eq_sum (hF : S.IsLocalisationField R ε CH F)
     (A : S.unitBonds → GaugeGroup.LieSpace S.P.hG) (hA : ‖S.moveField A‖ < ε)
-    (hYa : ∀ W ∈ 𝔅,
-      F.AnalyticOnMovedPairs a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) r (D W) (Y W)) :
+    (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) r) :
     h.word τ (fun c b ↦ (π c ((S.oldBackground A).val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ))
-        (fun W ↦ Y W (PairOn.ofCurrent a hG (X W) (S.oldBackground A).toConfig)) =
+        (ℐ.atPairs a hG (S.oldBackground A).toConfig) =
       ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints 𝔅
-          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun W ↦ siteNbhd (X W) 1),
+          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) ℐ.nbhd,
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2})
-          (fun W ↦ siteNbhd (X W) 1) τ
+          ℐ.nbhd τ
           (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
-          (fun s W ↦ Y W (F.movedPair a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) (X W)
-            s)) 𝔜 := by
+          (ℐ.atMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A)) 𝔜 := by
   rw [S.oldBackground_eq_blockBackground A]
-  exact hF.word_blockBackground_eq_sum hG π hγ h hτ a hY hD hr _ (S.moveField_mem_lie A) hA hYa
+  exact hF.word_blockBackground_eq_sum hG π hγ h hτ a ℐ hr _ (S.moveField_mem_lie A) hA hYa
 
 /-- **[WL] `lem:word-expansion` at the configuration of integration, for a family with
 insertions, on the fluctuations with `g_n‖A‖_∞ ≤ a'`** ([WL] `sec:localisation-expansion`): for a
@@ -493,18 +621,16 @@ theorem IsLocalisationField.word_oldBackground_eq_sum_of_mem_fluctDomain
     (hg : 0 ≤ S.g) (ha : 0 ≤ a') (haa₈ : a' ≤ a₈)
     (haε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a' < ε)
     {A : S.unitBonds → GaugeGroup.LieSpace S.P.hG} (hA : A ∈ fluctDomain S.P.hG S.g a')
-    (hYa : ∀ W ∈ 𝔅,
-      F.AnalyticOnMovedPairs a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) r (D W) (Y W)) :
+    (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) r) :
     h.word τ (fun c b ↦ (π c ((S.oldBackground A).val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ))
-        (fun W ↦ Y W (PairOn.ofCurrent a hG (X W) (S.oldBackground A).toConfig)) =
+        (ℐ.atPairs a hG (S.oldBackground A).toConfig) =
       ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints 𝔅
-          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun W ↦ siteNbhd (X W) 1),
+          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) ℐ.nbhd,
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2})
-          (fun W ↦ siteNbhd (X W) 1) τ
+          ℐ.nbhd τ
           (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
-          (fun s W ↦ Y W (F.movedPair a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) (X W)
-            s)) 𝔜 :=
-  hF.word_oldBackground_eq_sum hG π hγ h hτ a hY hD hr A
+          (ℐ.atMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A)) 𝔜 :=
+  hF.word_oldBackground_eq_sum hG π hγ h hτ a ℐ hr A
     ((S.norm_moveField_le hS hg ha haa₈ hA).trans_lt haε) hYa
 
 end HistoryTests.BoundaryChangeStep
@@ -523,13 +649,10 @@ variable {C : CubeSystem} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ
   {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
   {Q : Type*} [DecidableEq Q] {ints : Q → Finset (Σ c, CyclicArc (γ c).length)} {𝔅 : Finset Q}
   (h : IsArcFamily ints 𝔅) {τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ}
-  (hτ : ∀ c, IsClassFunction (τ c)) (a : ℂ) {X : Q → Finset (Site C.size)}
-  {D : ∀ W, Set (PairOn N (X W))}
-  {Y : ∀ W, PairOn N (X W) → ⨂[ℂ] I : ints W, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ}
-  (hY : ∀ W ∈ 𝔅, IsCovariantInsertion ℂ γ (fun c ↦ (π c).toGL) (ints W) (D W) (Y W))
-  (hD : ∀ W ∈ 𝔅, PairOn.IsGaugeInvariant G (D W)) {ρ : ℝ} (hρ : 1 < ρ)
+  (hτ : ∀ c, IsClassFunction (τ c)) (a : ℂ)
+  (ℐ : CovariantInsertionFamily ℂ γ (fun c ↦ (π c).toGL) ints 𝔅) {ρ : ℝ} (hρ : 1 < ρ)
 
-include hγ hτ hY hD hρ
+include hγ hτ hρ
 
 /-- **[WL] `lem:word-expansion` at the configuration of integration, for a family with
 insertions, in the setting of the localisation expansion** ([WL] `sec:localisation-expansion`,
@@ -554,18 +677,16 @@ theorem LocalisationNumbers.IsCoordinateThreshold.word_oldBackground_eq_sum
       unitFixedRadius H.cubeTest.r C.L)
     (haε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a' < ε)
     {A : S.unitBonds → GaugeGroup.LieSpace S.P.hG} (hA : A ∈ fluctDomain S.P.hG S.g a')
-    (hYa : ∀ W ∈ 𝔅, F.AnalyticOnMovedPairs a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A)
-      ρ (D W) (Y W)) :
+    (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) ρ) :
     h.word τ (fun c b ↦ (π c ((S.oldBackground A).val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ))
-        (fun W ↦ Y W (PairOn.ofCurrent a hG (X W) (S.oldBackground A).toConfig)) =
+        (ℐ.atPairs a hG (S.oldBackground A).toConfig) =
       ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints 𝔅
-          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun W ↦ siteNbhd (X W) 1),
+          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) ℐ.nbhd,
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2})
-          (fun W ↦ siteNbhd (X W) 1) τ
+          ℐ.nbhd τ
           (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
-          (fun s W ↦ Y W (F.movedPair a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) (X W)
-            s)) 𝔜 :=
-  hF.word_oldBackground_eq_sum_of_mem_fluctDomain hG π hγ h hτ a hY hD hρ
+          (ℐ.atMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A)) 𝔜 :=
+  hF.word_oldBackground_eq_sum_of_mem_fluctDomain hG π hγ h hτ a ℐ hρ
     (hP.isCoordinateStep_div hS ha₇) hg ha le_rfl haε hA hYa
 
 /-- **[WL] `lem:word-expansion` at the configuration of integration, for a family with
@@ -591,22 +712,21 @@ theorem HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum
     (hε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * H.stepRadius O n < ε)
     {A : ℓ.regionUnitBonds σ.region → GaugeGroup.LieSpace H.cubeTest.hG}
     (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))
-    (hYa : ∀ W ∈ 𝔅, F.AnalyticOnMovedPairs a hG ((C.L : ℂ) ^ n)⁻¹
-      (T.fibreStep σ w Vout).background ((T.fibreStep σ w Vout).moveField A) ρ (D W) (Y W)) :
+    (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background
+      ((T.fibreStep σ w Vout).moveField A) ρ) :
     h.word τ (fun c b ↦ (π c (((T.fibreStep σ w Vout).oldBackground A).val b) :
           Matrix (Fin (d c)) (Fin (d c)) ℂ))
-        (fun W ↦ Y W (PairOn.ofCurrent a hG (X W)
-          ((T.fibreStep σ w Vout).oldBackground A).toConfig)) =
+        (ℐ.atPairs a hG ((T.fibreStep σ w Vout).oldBackground A).toConfig) =
       ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints 𝔅
-          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun W ↦ siteNbhd (X W) 1),
+          (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) ℐ.nbhd,
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2})
-          (fun W ↦ siteNbhd (X W) 1) τ
+          ℐ.nbhd τ
           (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background
             ((T.fibreStep σ w Vout).moveField A) π)
-          (fun s W ↦ Y W (F.movedPair a hG ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background
-            ((T.fibreStep σ w Vout).moveField A) (X W) s)) 𝔜 :=
+          (ℐ.atMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background
+            ((T.fibreStep σ w Vout).moveField A)) 𝔜 :=
   have hS := T.isCoordinateStep_fibreStep hw
-  hF.word_oldBackground_eq_sum_of_mem_fluctDomain hG π hγ h hτ a hY hD hρ
+  hF.word_oldBackground_eq_sum_of_mem_fluctDomain hG π hγ h hτ a ℐ hρ
     ⟨hS.isStepReferenceFamily, hS.mem_stepRegularSet, T.hyp.mul_stepRadius_le⟩ T.hyp.g_pos.le
     (H.stepRadius_nonneg O n) le_rfl hε hA hYa
 
