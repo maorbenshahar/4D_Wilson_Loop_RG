@@ -211,6 +211,13 @@ theorem ofCube_apply (hG : G.LieInput) (Δ : Fin 4 → Site n → ι) {R ε : �
     ofCube hG Δ hR hε s B' μ x = s (Δ μ x) • B' μ x :=
   rfl
 
+/-- At the parameters `1` the field of order zero is `B'`. -/
+@[simp]
+theorem ofCube_one (hG : G.LieInput) (Δ : Fin 4 → Site n → ι) {R ε : ℝ} (hR : 1 < R)
+    (hε : 0 < ε) (B' : Fin 4 → Site n → Mat) : ofCube hG Δ hR hε 1 B' = B' := by
+  funext μ x
+  simp
+
 @[simp]
 theorem ofCube_paramRadius (hG : G.LieInput) (Δ : Fin 4 → Site n → ι) {R ε : ℝ} (hR : 1 < R)
     (hε : 0 < ε) : (ofCube hG Δ hR hε).paramRadius = R :=

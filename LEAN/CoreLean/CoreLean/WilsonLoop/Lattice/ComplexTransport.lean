@@ -125,6 +125,14 @@ theorem GField.coe_move_apply (V : GField G n) (B : Fin 4 → Site n → Mat)
     ((V.move B hB μ x : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) = expU (I • B μ x) * V μ x :=
   rfl
 
+/-- The moved gauge field depends on the move only, not on the proof that its values lie in `𝔤`:
+two equal moves give the same field. -/
+theorem GField.move_congr (V : GField G n) {B₁ B₂ : Fin 4 → Site n → Mat} (h : B₁ = B₂)
+    (hB₁ : ∀ μ x, B₁ μ x ∈ G.lie) (hB₂ : ∀ μ x, B₂ μ x ∈ G.lie) :
+    V.move B₁ hB₁ = V.move B₂ hB₂ := by
+  subst h
+  rfl
+
 theorem GField.toConfig_move [NeZero n] (V : GField G n) (B : Fin 4 → Site n → Mat)
     (hB : ∀ μ x, B μ x ∈ G.lie) : (V.move B hB).toConfig = AverageHolo.moveC V.toConfig B :=
   rfl

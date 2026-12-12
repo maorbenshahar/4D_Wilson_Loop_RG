@@ -40,6 +40,12 @@ the fluctuation field which `lem:word-expansion` asserts.
   vanishing outside `𝔖`, the transports read `B'` on the bonds of `Y(𝔖)` only.
 * `CoreLean.WilsonLoop.IsArcFamily.word_moveTransport_one_eq_sum`: [WL] `lem:word-expansion`,
   `eq:word-expansion`, at a local field.
+* `CoreLean.WilsonLoop.IsArcFamily.prod_ntrL_move_hol_eq_sum`: for the empty family, the product
+  of the leading words at the moved gauge field `e^{iη𝐇(1, B')}U`
+  (`CoreLean.WilsonLoop.LocalisationField.moveTransport_eq_move`), and
+  `CoreLean.WilsonLoop.IsArcFamily.prod_ntrL_hol_eq_sum_of_move_eq_smul`: at any gauge field of
+  which the moved field is a gauge transform, the words of closed loops being gauge invariant
+  (`CoreLean.WilsonLoop.UnitaryRep.ntrL_apply_mul_mul_inv`).
 * `CoreLean.WilsonLoop.IsArcFamily.expansionTerm_moveTransport_empty`,
   `CoreLean.WilsonLoop.IsArcFamily.expansionTerm_moveTransport_empty_eq_prod`: its term of
   `𝔜 = ∅` is the word of the family at `U`, for the empty family the product of the leading words;
@@ -58,7 +64,7 @@ the fluctuation field which `lem:word-expansion` asserts.
   the field `𝐇` on the fine lattice.  The field of the step from order zero is the instance
   `LocalisationField.ofCube` (`Core/WordExpansionOrderZero.lean`).  For `k ≥ 1` the field is the
   field of Core `lem:step-field` with the operators with parameters, whose existence with (a)–(c)
-  is not formalised yet.
+  is cited (`exists_stepLocalisationField`, `Core/StepLocalisationField.lean`).
 * **The range.**  The cubes `bc b` of the transport along `b` are any sets containing the cube
   `Δ_b` of the positive bond carrying `b`: for `bc b = {Δ_b}` the range of the sum is [WL]'s, the
   components containing a fine bond of a loop or touching a member, and the groups' tensors hold
@@ -66,8 +72,9 @@ the fluctuation field which `lem:word-expansion` asserts.
   cube of the initial site) the range is the larger one of the components meeting a cube of a bond.
 * **The identification with the configuration of integration.**  The left side is the word at
   `e^{iη𝐇(1, B')}U`.  That this is the word at the configuration of integration is [WL] (a) and
-  the gauge invariance of the word, with Core `thm:background-field`(iii) for `k ≥ 1`; at the
-  step from order zero it is `UnitaryRep.transportC_singleton`.
+  the gauge invariance of the word, with Core `thm:background-field`(iii) for `k ≥ 1`
+  (`IsArcFamily.prod_ntrL_hol_eq_sum_of_move_eq_smul` for the empty family, the identification
+  being a hypothesis); at the step from order zero it is `UnitaryRep.transportC_singleton`.
 * **The insertions** are given as functions `Y(s)` of the parameters, local and analytic, as in
   `IsArcFamily.word_one_eq_sum`: their evaluation at the moved pair of the step (`def:dressed-loop`
   (iii) and "The domain of the factors") is not formalised.  Accordingly the locality of `Y_G` in
@@ -111,6 +118,17 @@ theorem dependsOnTouching_bondTransportC (V : GField G n)
     simp only [List.map_map]
     exact List.map_congr_left fun B hB ↦ hBs B hB S p hp
 
+omit [DecidableEq ι] in
+/-- **The normalised character of a representation is a class function**:
+`ntr π(a g a⁻¹) = ntr π(g)`. -/
+theorem ntrL_apply_mul_mul_inv (a g : G.carrier) :
+    ntrL (π (a * g * a⁻¹) : Matrix (Fin d) (Fin d) ℂ) = ntrL (π g : Matrix (Fin d) (Fin d) ℂ) := by
+  have h : ((π a⁻¹ : Matrix (Fin d) (Fin d) ℂ)) * π a = 1 := by
+    rw [← Matrix.UnitaryGroup.mul_val, ← map_mul, inv_mul_cancel, map_one]
+    rfl
+  rw [map_mul, map_mul, Matrix.UnitaryGroup.mul_val, Matrix.UnitaryGroup.mul_val, ntrL_apply,
+    ntrL_apply, ntr_mul_comm, ← mul_assoc, h, one_mul]
+
 end UnitaryRep
 
 /-! ### The transports at the moved configurations -/
@@ -140,6 +158,20 @@ theorem moveTransport_zero_left (hB' : ‖B'‖ < H.fieldRadius) (c : κ) (b : B
   simp only [UnitaryRep.transportC_cons, UnitaryRep.transportC_nil, mul_one,
     GField.hol_eq_prod] at this
   rw [moveTransport, H.toFun_zero_left B' hB', smul_zero, UnitaryRep.bondTransportC_zero_cons]
+  simpa using this
+
+/-- **Where the move has values in `𝔤`, the transports are those of the moved gauge field** ([WL]
+(a′): at `s = 1` the configuration `e^{iη𝐇(1, B')}U_{k+1}` is a gauge field): if `η𝐇(s, B')` has
+values in `𝔤`, the transport along `b` is `π_c((e^{iη𝐇(s, B')}U)(b))`, the representation of the
+gauge field `U` moved by `η𝐇(s, B')` (`UnitaryRep.transportC_singleton`). -/
+theorem moveTransport_eq_move {s : ι → ℂ} (hmem : ∀ μ x, (η • H s B') μ x ∈ G.lie) (c : κ)
+    (b : Bond n) :
+    H.moveTransport hG η U B' π s c b =
+      (π c ((U.move (η • H s B') hmem).val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ) := by
+  have := (π c).transportC_singleton hG U hmem [b]
+  simp only [UnitaryRep.transportC_cons, UnitaryRep.transportC_nil, mul_one,
+    GField.hol_eq_prod] at this
+  rw [moveTransport]
   simpa using this
 
 /-- **The transports are analytic in the parameters** on the polydisc `‖s‖ < R`, at every field
@@ -248,6 +280,55 @@ theorem IsArcFamily.word_moveTransport_one_eq_sum
     (fun _ _ ↦ (H.analyticOnNhd_moveTransport hG η U π hB' _ _).mono
       (ball_subset_ball (min_le_right _ _)))
     (fun W ↦ (hYa W).mono (ball_subset_ball (min_le_left _ _)))
+
+/-- **[WL] `lem:word-expansion` for the empty family at the moved gauge field** ([WL]
+`sec:localisation-expansion`, `eq:word-expansion` with `𝔅 = ∅`): for a local field `𝐇`, a field
+`‖B'‖ < ε` at which the move `η𝐇(1, B')` has values in `𝔤`, and loops `γ_c` with representations
+`π_c`, the product `Π_c ntr π_c((e^{iη𝐇(1, B')}U)(γ_c))` of the leading words at the moved gauge
+field is `Σ_𝔜 w(∅, 𝔜)`, the sum over the active families `𝔜` of components (the sets `bc b`
+containing the cube `Δ_b` of the positive bond carrying `b`) of the terms formed with the transports
+`π_c(e^{iη𝐇(s, B')}U(b))`.  The family has no members: the insertions are the empty function
+and the dependence sets `∅`, neither of which enters.  This is
+`IsArcFamily.word_moveTransport_one_eq_sum` with the word of the empty family
+(`IsArcFamily.word_empty`) and the transports at `s = 1`
+(`LocalisationField.moveTransport_eq_move`). -/
+theorem IsArcFamily.prod_ntrL_move_hol_eq_sum
+    [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
+    (h : IsArcFamily ints (∅ : Finset Q)) (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ Δ')
+    (hB' : ‖B'‖ < H.fieldRadius) (hmem : ∀ μ x, (η • H 1 B') μ x ∈ G.lie)
+    (hbc : ∀ b, Δ b.posCoord.1 b.posCoord.2 ∈ bc b) :
+    ∏ c, ntrL (π c ((U.move (η • H 1 B') hmem).hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) =
+      ∑ 𝔜 ∈ g.activeFamilies ints ∅ bc (fun _ ↦ ∅),
+        h.expansionTerm g bc (fun _ ↦ ∅) (fun _ ↦ ntrL) (H.moveTransport hG η U B' π)
+          (fun _ W ↦ isEmptyElim W) 𝔜 := by
+  rw [← h.word_moveTransport_one_eq_sum hG g η U π bc _ hH hB' hbc (fun _ ↦ ntrL)
+      (fun W ↦ (notMem_empty _ W.2).elim) one_lt_two (fun W ↦ (notMem_empty _ W.2).elim),
+    h.word_empty]
+  simp only [UnitaryRep.coe_apply_hol]
+  refine prod_congr rfl fun c _ ↦ congrArg (fun l ↦ ntrL (List.prod l)) ?_
+  exact List.map_congr_left fun b _ ↦ (H.moveTransport_eq_move hG η U π hmem c b).symm
+
+/-- **[WL] `lem:word-expansion` for the empty family at a gauge transform of the moved field**
+([WL] `sec:localisation-expansion`, (a′) and `eq:word-expansion` with `𝔅 = ∅`): if the moved
+field `e^{iη𝐇(1, B')}U` is a gauge transform `u • V` of a gauge field `V` (at the step `k`, `V` the
+minimal configuration at the block field `e^{iB'}V^{(k)}` and `U = U_{k+1}`), the product
+`Π_c ntr π_c(V(γ_c))` of the leading words of closed loops `γ_c` at `V` is `Σ_𝔜 w(∅, 𝔜)`: the words
+of closed loops are gauge invariant (`GField.hol_smul`, `UnitaryRep.ntrL_apply_mul_mul_inv`), and
+`IsArcFamily.prod_ntrL_move_hol_eq_sum` applies. -/
+theorem IsArcFamily.prod_ntrL_hol_eq_sum_of_move_eq_smul
+    [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
+    (h : IsArcFamily ints (∅ : Finset Q)) (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ Δ')
+    (hB' : ‖B'‖ < H.fieldRadius) (hbc : ∀ b, Δ b.posCoord.1 b.posCoord.2 ∈ bc b)
+    {x : κ → Site n} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c)) {V : GField G n}
+    {u : GaugeTransform G.carrier n} (hmem : ∀ μ x, (η • H 1 B') μ x ∈ G.lie)
+    (hV : U.move (η • H 1 B') hmem = u • V) :
+    ∏ c, ntrL (π c (V.hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) =
+      ∑ 𝔜 ∈ g.activeFamilies ints ∅ bc (fun _ ↦ ∅),
+        h.expansionTerm g bc (fun _ ↦ ∅) (fun _ ↦ ntrL) (H.moveTransport hG η U B' π)
+          (fun _ W ↦ isEmptyElim W) 𝔜 := by
+  rw [← h.prod_ntrL_move_hol_eq_sum hG g η U π bc hH hB' hmem hbc, hV]
+  refine prod_congr rfl fun c _ ↦ ?_
+  rw [GField.hol_smul u V (hγ c), UnitaryRep.ntrL_apply_mul_mul_inv]
 
 /-- **The term of `𝔜 = ∅` is the word at `U`**, for any graph `Γ` of the components and any sets
 `D a` of the factors: over no component every transport has its value at `s = 0`, the transport

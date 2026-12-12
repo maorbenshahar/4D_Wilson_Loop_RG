@@ -124,15 +124,11 @@ step are those of the configuration of integration `e^{iB'}U` ([WL] property (a)
 theorem orderZeroTransport_one (hB' : ∀ μ x, B' μ x ∈ G.lie) (c : κ) (b : Bond m) :
     orderZeroTransport hG g U B' π 1 c b =
       (π c ((U.move B' hB').val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ) := by
-  have := (π c).transportC_singleton hG U hB' [b]
-  simp only [UnitaryRep.transportC_cons, UnitaryRep.transportC_nil, mul_one,
-    GField.hol_eq_prod] at this
   have e : (1 : ℂ) • LocalisationField.ofCube hG (fun _ x ↦ g.cubeOf x) one_lt_two one_pos 1 B' =
       B' := by
-    funext μ x
-    simp
-  rw [orderZeroTransport, LocalisationField.moveTransport, e]
-  simpa using this
+    rw [LocalisationField.ofCube_one, one_smul]
+  rw [orderZeroTransport, LocalisationField.moveTransport_eq_move _ hG 1 U π
+    (by rw [e]; exact hB'), U.move_congr e _ hB']
 
 /-- At the parameters `0` the field of the step from order zero vanishes, and the transports of
 the step are those of `U` ([WL] property (a)). -/
@@ -161,26 +157,23 @@ alone the range is [WL]'s, the components which contain a fine bond of a loop; f
 assumed: this is `IsArcFamily.word_moveTransport_one_eq_sum` at the local field
 `LocalisationField.ofCube` (`LocalisationField.isLocal_ofCube`), the case of `B'` on the fine
 lattice and `Δ' = Δ`.  The family is any empty family `∅ : Finset Q` of groups with intervals
-`ints`, with any insertions `Y` and dependence sets `dep` (there are none). -/
+`ints`; it has no insertions and the dependence sets `∅`, which do not enter. -/
 theorem prod_ntrL_move_hol_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
     (hB' : ∀ μ x, B' μ x ∈ G.lie)
     (h : IsArcFamily ints (∅ : Finset Q)) (bc : Bond m → Finset g.Idx)
-    (hbc : ∀ b, g.cubeOf b.posCoord.2 ∈ bc b) (dep : Q → Finset (Site m))
-    (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
-      Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
+    (hbc : ∀ b, g.cubeOf b.posCoord.2 ∈ bc b) :
     ∏ c, ntrL (π c ((U.move B' hB').hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) =
-      ∑ 𝔜 ∈ g.activeFamilies ints ∅ bc dep,
-        h.expansionTerm g bc dep (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
-          (fun _ ↦ ntrL) (orderZeroTransport hG g U B' π) Y 𝔜 := by
+      ∑ 𝔜 ∈ g.activeFamilies ints ∅ bc (fun _ ↦ ∅),
+        h.expansionTerm g bc (fun _ ↦ ∅) (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
+          (fun _ ↦ ntrL) (orderZeroTransport hG g U B' π) (fun _ W ↦ isEmptyElim W) 𝔜 := by
   have hε : 0 < ‖B'‖ + 1 := by positivity
+  have e : (1 : ℂ) • LocalisationField.ofCube hG (fun _ x ↦ g.cubeOf x) one_lt_two hε 1 B' =
+      B' := by
+    rw [LocalisationField.ofCube_one, one_smul]
   rw [orderZeroTransport_eq_moveTransport hG g U B' π one_lt_two hε,
-    ← h.word_moveTransport_one_eq_sum hG g 1 U π bc dep
-      (LocalisationField.isLocal_ofCube hG _ _ hε _) (by simp) hbc (fun _ ↦ ntrL)
-      (fun W ↦ (notMem_empty _ W.2).elim) one_lt_two (fun W ↦ (notMem_empty _ W.2).elim),
-    h.word_empty]
-  simp only [UnitaryRep.coe_apply_hol]
-  refine prod_congr rfl fun c _ ↦ congrArg (fun l ↦ ntrL (List.prod l)) ?_
-  exact List.map_congr_left fun b _ ↦ (orderZeroTransport_one hG g U B' π hB' c b).symm
+    ← U.move_congr e (by rw [e]; exact hB') hB']
+  exact h.prod_ntrL_move_hol_eq_sum hG g 1 U π bc
+    (LocalisationField.isLocal_ofCube hG _ _ hε _) (by simp) _ hbc
 
 /-- **The term of `𝔜 = ∅` at the step from order zero is the product of the leading words at
 `U`** ([WL] `lem:word-expansion`: "the term `𝔜 = ∅` is the word of `𝔅` at `U_{k+1}`; for `𝔅 = ∅`
@@ -253,7 +246,7 @@ theorem observable_move_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsCompone
           (fun _ W ↦ isEmptyElim W) 𝔜 := by
   rw [← E.prod_ntrL_toHom_hol_eq_observable]
   exact prod_ntrL_move_hol_eq_sum hG g U B' (fun c : Fin E.loops.length ↦ E.loops[c].2.toUnitaryRep)
-    hB' isArcFamily_empty bc hbc _ _
+    hB' isArcFamily_empty bc hbc
 
 end Ensemble
 
