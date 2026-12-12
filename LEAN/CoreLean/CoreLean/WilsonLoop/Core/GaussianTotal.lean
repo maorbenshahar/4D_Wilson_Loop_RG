@@ -174,10 +174,11 @@ theorem polarisationSymbol_levelFunction_annihilates [ConnectedSpace G.carrier]
         ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))),
           (polarisationSymbol (P.levelFunction n m j) (planeWave θ)).Annihilates
             (d1sym (momentum θ)) := by
-  filter_upwards [polarisation_levelFunction_bondGradient hsimple, levelFunction_comp_translateBond,
-    contDiffAt_levelFunction] with P hgrad htr hC n m h j θ
+  filter_upwards [polarisation_levelFunction_bondGradient hsimple, contDiffAt_levelFunction]
+    with P hgrad hC n m h j θ
   rw [← gradientSymbol_planeWave_eq_d1sym]
-  exact polarisationSymbol_annihilates (hC n m h j) (htr n m h j) (hgrad n m h j) _
+  exact polarisationSymbol_annihilates (hC n m h j) (levelFunction_comp_translateBond P h j)
+    (hgrad n m h j) _
 
 /-- **The symbols of the levels are small at small momenta** (the proof of Supplement
 `S-prop:gaussian-total`, "The symbols", the third relation `S-eq:level-symbols` before its
@@ -298,8 +299,8 @@ theorem exists_isLevelSymbol_levelSymbol [ConnectedSpace G.carrier] (hsimple : G
 
 /-! ### The reduction to the levels -/
 
-/-- **The Gaussian total is invariant under the symmetries of `T^{(n+1)}`** near `0`, in the
-regime, on every torus of the chain which admits the step `n + 1`: for every isometry `h` of the
+/-- **The Gaussian total is invariant under the symmetries of `T^{(n+1)}`** near `0`, for every
+setting, on every torus of the chain which admits the step `n + 1`: for every isometry `h` of the
 lattice `T^{(n+1)}` (`LatticeSymm`), `ℒ_{n+1} ∘ h = ℒ_{n+1}` near `0`.  This is the invariance of
 the function itself, stronger than the source's use of it: the proof of Supplement
 `S-prop:gaussian-total` reads `Π_ℒ` on its symbol by `S-eq:symbol-plane-wave`, which needs only
@@ -316,13 +317,11 @@ the transports of the step `j` are means there,
 `eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le`) and invariant under the lift `ĥ`
 of `h` to the fine lattice, which is the lift of a symmetry of `T^{(j+1)}` (the refinement of `h⁻¹`,
 `CubeGrid.liftSymm_refineSymm`; `gaussianNormalisation_latticeSymm`). -/
-theorem gaussianTotal_comp_latticeSymm :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ h : LatticeSymm ((P.chainScales n m).cellNum (n + 1)),
-          P.gaussianTotal n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
-            P.gaussianTotal n m := by
-  refine Eventually.of_forall fun P n m hm h ↦ ?_
+theorem gaussianTotal_comp_latticeSymm (P : ZeroCouplingSetting G L) {n m : ℕ}
+    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+    (h : LatticeSymm ((P.chainScales n m).cellNum (n + 1))) :
+    P.gaussianTotal n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
+      P.gaussianTotal n m := by
   filter_upwards [eventually_all.2 fun j : Fin (n + 1) ↦
     levelNormalisation_levelMinimiser_comp_latticeSymm P hm le_rfl j.is_le h] with B hB
   simp only [Function.comp_apply, ZeroCouplingSetting.gaussianTotal]
@@ -332,18 +331,17 @@ theorem gaussianTotal_comp_latticeSymm :
   rw [Function.comp_apply] at this
   exact this
 
-/-- **The Gaussian total is invariant under the translations of `T^{(n+1)}`** near `0`, in the
-regime, on every torus of the chain which admits the step `n + 1`: the hypothesis of
+/-- **The Gaussian total is invariant under the translations of `T^{(n+1)}`** near `0`, for every
+setting, on every torus of the chain which admits the step `n + 1`: the hypothesis of
 `polarisationForm_planeWaveField` (`IsTranslationInvariantCoeff.of_comp_translateBond`); the
 case of the translations of `gaussianTotal_comp_latticeSymm` (`LatticeSymm.fieldEquiv_translation`).
 -/
-theorem gaussianTotal_comp_translateBond :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ a : Site ((P.chainScales n m).cellNum (n + 1)),
-          P.gaussianTotal n m ∘ permField _ (translateBond a) 1 =ᶠ[𝓝 0] P.gaussianTotal n m :=
-  gaussianTotal_comp_latticeSymm.mono fun _ hP n m hm a ↦ by
-    simpa only [LatticeSymm.fieldEquiv_translation] using hP n m hm (LatticeSymm.translation a)
+theorem gaussianTotal_comp_translateBond (P : ZeroCouplingSetting G L) {n m : ℕ}
+    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+    (a : Site ((P.chainScales n m).cellNum (n + 1))) :
+    P.gaussianTotal n m ∘ permField _ (translateBond a) 1 =ᶠ[𝓝 0] P.gaussianTotal n m := by
+  simpa only [LatticeSymm.fieldEquiv_translation] using
+    gaussianTotal_comp_latticeSymm P hm (LatticeSymm.translation a)
 
 /-- **The Gaussian total on a plane wave is the sum of the levels on their fields** (the proof of
 Supplement `S-prop:gaussian-total`, "The reduction", from `S-lem:level-lift`(i),(iv)): in the
@@ -425,14 +423,13 @@ theorem polarisationSymbol_gaussianTotal_eq_sum_symbolForm [ConnectedSpace G.car
               ∑ j : Fin (n + 1),
                 symbolForm (fun θ ↦ polarisationSymbol (P.levelFunction n m j) (planeWave θ))
                   (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
-  filter_upwards [polarisationForm_gaussianTotal_planeWaveField hsimple,
-    gaussianTotal_comp_translateBond, levelFunction_comp_translateBond]
-    with P hred htr hlev n m h q hq c
+  filter_upwards [polarisationForm_gaussianTotal_planeWaveField hsimple]
+    with P hred n m h q hq c
   rw [star_dotProduct_polarisationSymbol_mulVec_eq_inv_mul
-    (.of_comp_translateBond (htr n m h)), hred n m h q hq c]
+    (.of_comp_translateBond (gaussianTotal_comp_translateBond P h)), hred n m h q hq c]
   congr 1
   refine Finset.sum_congr rfl fun j _ ↦ polarisationForm_bondField_eq_symbolForm
-    (.of_comp_translateBond (hlev n m h j)) ?_
+    (.of_comp_translateBond (levelFunction_comp_translateBond P h j)) ?_
   exact levelField_zero _ (Nat.succ_le_succ j.is_le) (Nat.le_add_left _ _) hq c
 
 /-- **The reduction to the levels** (the proof of Supplement `S-prop:gaussian-total`, "The

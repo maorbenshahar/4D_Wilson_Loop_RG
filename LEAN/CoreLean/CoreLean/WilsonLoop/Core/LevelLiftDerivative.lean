@@ -40,7 +40,6 @@ statement for the lifts `B'_{j+1}(B) = (1/i) log M^{j+1}(U_{n+1}(e^{iB}))` of
 
 * `logField_gauge`: `(1/i) log` of the fields is covariant under the gauge transformations;
   `logField_gauge_const`, `logField_one_gauge_const`: the constant ones.
-* `ZeroCouplingSetting.chainMinimiserField_adField`: `U_{n+1}(e^{i Ad_w B}) = U_{n+1}(e^{iB})^w`.
 * `ZeroCouplingSetting.levelLift_eq_logField`, `ZeroCouplingSetting.levelLift_adField`,
   `ZeroCouplingSetting.fineLift_adField`: the lifts and their covariance.
 * `analyticAt_fineLift`: the fine lift is analytic at `0`.
@@ -144,22 +143,6 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L)
-
-/-- **`U_{n+1}(e^{i Ad_w B}) = U_{n+1}(e^{iB})^w`** for `w ∈ G`, as gauge fields, on a torus of the
-chain which admits the step (Core, the remark after `def:polarisation`;
-`Data.expLayer_adField`, `DomainSeq.stepBackgroundField_gauge_const`). -/
-theorem chainMinimiserField_adField {n m : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (w : G.carrier)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    P.chainMinimiserField n m (adField G.lieInput_of_compactSpace _ w B) =
-      (P.chainMinimiserField n m B).gauge fun _ ↦ w := by
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-      le_rfl) := P.fitsBlock_of_admitsStep h _
-  rw [chainMinimiserField, chainMinimiserField,
-    Data.expLayer_adField (S := P.chainScales n m) (j := n + 1) _ le_rfl]
-  exact DomainSeq.stepBackgroundField_gauge_const hK.two_mul_L_le
-    DomainSeq.containsLayerBlocks_univ DomainSeq.containsΩOneBonds_univ
-    (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₁v_pos.le _ w
 
 /-- **The lift to the fine lattice**: `B'_0(B) = (1/i) log U_{n+1}(e^{iB})`, bond by bond on the
 fine lattice of the torus `𝕋_m` of the chain for the step `n + 1` (Supplement `S-lem:level-lift`,

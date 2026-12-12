@@ -43,6 +43,8 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   `Z^{(j)}`, the data of the form of the step at a configuration, and their sets `𝖼(𝕋)`, `𝖻^*(𝕋)`,
   which do not depend on the configuration (`levelUnitData_sets`); `chainMinimiser` is the moved
   minimiser of the last level `j = n`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiserField`: `U_{j+1}(e^{iB})` as a gauge field
+  (`toConfig_levelMinimiserField`); `chainMinimiserField` is that of the last level.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelFunction`: the functional
   `B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` of the level `j + 1`; `chainFunction` (`F_m`) is the last.
 * `CoreLean.WilsonLoop.zeroCouplingMoment P n m`: `β(F_m)`, the polarisation coefficient of the
@@ -58,8 +60,11 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   admits the step, the sequences of domains fit the numbers of `thm:minimiser` of the setting.
 * `CoreLean.WilsonLoop.DomainSeq.movedMinimiser_one_zero`,
   `CoreLean.WilsonLoop.torusMovedMinimiser_zero`,
+  `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiserField_zero`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiser_zero`: `U(0) = U_0 = 1` at the trivial
   base (Core `eq:moved-minimiser`, `def:polarisation`).
+* `CoreLean.WilsonLoop.DomainSeq.coarse_stepCoordinateSets_torus`: on the torus sequence the bonds
+  `𝖼(𝕋)` of the step are all the bonds of `T^{(n+1)}`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelNormalisation_eq`: the closed form
   `Z^{(j)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` on the tori of the chain, in a real setting.
 * Sorried, about the defined objects: `eventuallyConst_zeroCouplingCoeff`, `b` does not depend on
@@ -210,6 +215,20 @@ theorem movedMinimiser_one_zero (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ}
 
 end DomainSeq
 
+namespace DomainSeq
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+
+/-- **On the torus sequence the bonds `𝖼(𝕋)` of a step are all the bonds of `T^{(n+1)}`**: the
+domain `Ω_{n+1}` of the torus sequence of an order `p ≥ n + 1` is the torus
+(`DomainSeq.torus_Ω_of_le`), and every bond meets it (`Scales.bondsMeeting_univ`). -/
+@[simp]
+theorem coarse_stepCoordinateSets_torus {p : ℕ} {hp : p ≤ S.k} {n : ℕ} (hn : n + 1 ≤ S.k)
+    (h : n + 1 ≤ p) : ((torus S e he R p hp).stepCoordinateSets n hn).coarse = Finset.univ := by
+  rw [coarse_stepCoordinateSets, torus_Ω_of_le h, Scales.bondsMeeting_univ]
+
+end DomainSeq
+
 section Moved
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
@@ -315,6 +334,41 @@ abbrev chainMinimiser (n m : ℕ)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     Config N (P.chainScales n m).size :=
   P.levelMinimiser n m n le_rfl B
+
+/-- **`U_{j+1}(e^{iB})` as a gauge field** of the fine lattice of the torus `𝕋_m` of the chain for
+the step `n + 1`, at the level `j + 1 ≤ n + 1` (Core `def:polarisation`, `eq:moved-minimiser` at
+the trivial base): `stepBackgroundField` of the torus sequence `𝕋 = Ω_1 = ⋯ = Ω_{j+1}` with the
+mean rule, at the numbers of the setting and the data `e^{iB}` of the layer `j + 1`
+(`Data.expLayer`).  Its configuration is `levelMinimiser` (`toConfig_levelMinimiserField`); the
+statements about fields (their plaquettes, averages and logarithms) are read on it. -/
+def levelMinimiserField (n m j : ℕ) (hj : j ≤ n)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    GField G (P.chainScales n m).size :=
+  stepBackgroundField P.isLogRadius
+    (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
+      (Nat.succ_le_succ hj)) Finset.univ G.lieInput_of_compactSpace
+    (TransportRule.mean (P.chainScales n m) P.isLogRadius G.lieInput_of_compactSpace)
+    P.K.a₀v P.K.a₁v (Data.expLayer G.lieInput_of_compactSpace (j + 1) B)
+
+/-- The configuration of `levelMinimiserField` is `levelMinimiser`. -/
+@[simp]
+theorem toConfig_levelMinimiserField (n m j : ℕ) (hj : j ≤ n)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    (P.levelMinimiserField n m j hj B).toConfig = P.levelMinimiser n m j hj B :=
+  rfl
+
+/-- **`U_{n+1}(e^{iB})` as a gauge field** on the torus `𝕋_m` of the chain for the step `n + 1`: the
+field of the last level (`levelMinimiserField`), whose configuration is `chainMinimiser`. -/
+abbrev chainMinimiserField (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    GField G (P.chainScales n m).size :=
+  P.levelMinimiserField n m n le_rfl B
+
+/-- The configuration of `chainMinimiserField` is `chainMinimiser`. -/
+theorem toConfig_chainMinimiserField (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    (P.chainMinimiserField n m B).toConfig = P.chainMinimiser n m B :=
+  rfl
 
 /-- **`Z^{(j)}` for `j ≤ n`** on the torus `𝕋_m` of the chain for the step `n + 1`
 (`gaussianNormalisation`, [WL] `eq:gaussian-normalisation`), at the numbers of the setting: the
@@ -497,6 +551,20 @@ theorem levelMinimiser_zero {n m j : ℕ} (h : (P.chainScales n m).AdmitsStep (L
       (Nat.succ_le_succ hj)) := P.fitsBlock_of_admitsStep h _
   exact torusMovedMinimiser_zero _ _ _ _ _ _ _ _ _ _ hK.two_mul_L_le
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₀v_pos.le P.K.a₁v_pos.le
+
+/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain** which admit the step, as a
+gauge field (`levelMinimiser_zero`). -/
+theorem levelMinimiserField_zero {n m j : ℕ}
+    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+    P.levelMinimiserField n m j hj 0 = 1 :=
+  GField.toConfig_injective <| by
+    rw [toConfig_levelMinimiserField, P.levelMinimiser_zero h hj, GField.toConfig_one]
+
+/-- **`U_{n+1}(e^{i0}) = 1`** on a torus of the chain which admits the step, as a gauge field: the
+last level of `levelMinimiserField_zero`. -/
+theorem chainMinimiserField_zero {n m : ℕ}
+    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) : P.chainMinimiserField n m 0 = 1 :=
+  P.levelMinimiserField_zero h le_rfl
 
 end ZeroCouplingSetting
 

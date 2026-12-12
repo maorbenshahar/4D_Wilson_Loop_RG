@@ -15,12 +15,11 @@ the moved minimiser itself:
 `B'_{j+1}(B) = (1/i) log M^{j+1}(U_{n+1}(e^{iB}))`,
 
 and proves that they vanish at `0` and are analytic there (the first assertions of
-`S-lem:level-lift`(i)).
+`S-lem:level-lift`(i)).  The moved minimiser is read as a gauge field,
+`ZeroCouplingSetting.chainMinimiserField` (`Core/ZeroCoupling.lean`).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.chainMinimiserField P n m B`: `U_{n+1}(e^{iB})` as a
-  gauge field of the fine lattice (`chainMinimiser` is its configuration).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelLift P n m j B`: the lift `B'_{j+1}(B)`, a field of
   `T^{(j+1)}` with values in `𝔤`.
 
@@ -66,35 +65,6 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L)
-
-/-- **`U_{n+1}(e^{iB})` as a gauge field** of the fine lattice of the torus `𝕋_m` of the chain for
-the step `n + 1` (`stepBackgroundField` of the torus sequence, at the numbers of the setting): its
-configuration is `chainMinimiser` (`toConfig_chainMinimiserField`). -/
-def chainMinimiserField (n m : ℕ)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    GField G (P.chainScales n m).size :=
-  stepBackgroundField P.isLogRadius
-    (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1) le_rfl)
-    Finset.univ G.lieInput_of_compactSpace
-    (TransportRule.mean (P.chainScales n m) P.isLogRadius G.lieInput_of_compactSpace)
-    P.K.a₀v P.K.a₁v (Data.expLayer G.lieInput_of_compactSpace (n + 1) B)
-
-/-- The configuration of `chainMinimiserField` is `chainMinimiser`. -/
-theorem toConfig_chainMinimiserField (n m : ℕ)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    (P.chainMinimiserField n m B).toConfig = P.chainMinimiser n m B :=
-  rfl
-
-/-- **`U_{n+1}(e^{i0}) = 1`** on a torus of the chain which admits the step
-(`ZeroCouplingSetting.levelMinimiser_zero`). -/
-theorem chainMinimiserField_zero {n m : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) : P.chainMinimiserField n m 0 = 1 := by
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-      le_rfl) := P.fitsBlock_of_admitsStep h _
-  rw [chainMinimiserField, Data.expLayer_zero]
-  exact stepBackgroundField_one hK.two_mul_L_le DomainSeq.containsLayerBlocks_univ
-    DomainSeq.containsΩOneBonds_univ (P.isMinimalOrbit.minimalOrbit_univ hK)
-    P.K.a₀v_pos.le P.K.a₁v_pos.le (TransportRule.mean_transportsOne _ _)
 
 /-- The levels `j + 1 ≤ n + 1` are orders of averages of the torus of the step `n + 1`. -/
 theorem succ_le_chainScales_k {n : ℕ} (m : ℕ) (j : Fin (n + 1)) :
