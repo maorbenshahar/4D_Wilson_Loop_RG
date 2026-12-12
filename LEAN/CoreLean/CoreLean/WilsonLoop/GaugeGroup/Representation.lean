@@ -27,6 +27,10 @@ of a matrix is at most its operator norm (proof of `lem:flat-holonomy`).
   along the one-parameter subgroup `CoreLean.GaugeGroup.oneParam`.
 * `CoreLean.WilsonLoop.Irrep.exists_isDifferential`: the differential `dπ(iA)` exists for every
   `A ∈ 𝔤`; `CoreLean.WilsonLoop.Irrep.differential` chooses it.
+* `CoreLean.WilsonLoop.Irrep.IsDifferential.mem_skewAdjoint`: `dπ(iA)` is skew-adjoint.
+* `CoreLean.WilsonLoop.Irrep.IsDifferential.Ad`: `dπ(i Ad_g A) = Ad_{π(g)} dπ(iA)`, with
+  `CoreLean.WilsonLoop.Irrep.toGL`, `π` as a homomorphism to `GL(dim π, ℂ)`.
+* `CoreLean.WilsonLoop.Irrep.IsDifferential.norm_exp_sub_one_le`: `‖e^{dπ(iA)} - 1‖ ≤ ‖dπ(iA)‖`.
 * `CoreLean.WilsonLoop.Irrep.exists_pos_forall_norm_toHom_expU_sub_one_lt`: the continuity of `π`
   at `1`, read through the exponential.
 * `CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`: the set whose supremum is `c_π` is bounded,
@@ -77,6 +81,26 @@ variable {N : ℕ} {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace Irrep
+
+/-! ### The representation as a homomorphism to the invertible matrices -/
+
+/-- The representation `g ↦ π(g)` as a homomorphism to the invertible matrices
+`GL(dim π, ℂ)`, so that the conjugation `M ↦ π(g) M π(g)⁻¹` is the adjoint action
+`CoreLean.Ad (π.toGL g)`. -/
+def toGL (π : Irrep G) : G.carrier →* (Matrix (Fin π.dim) (Fin π.dim) ℂ)ˣ :=
+  Unitary.toUnits.comp π.toHom
+
+@[simp]
+theorem coe_toGL (π : Irrep G) (g : G.carrier) :
+    (π.toGL g : Matrix (Fin π.dim) (Fin π.dim) ℂ) = π.toHom g :=
+  rfl
+
+/-- `Ad_{π(g)} M = π(g) M π(g⁻¹)`. -/
+theorem Ad_toGL (π : Irrep G) (g : G.carrier) (M : Matrix (Fin π.dim) (Fin π.dim) ℂ) :
+    Ad (π.toGL g) M =
+      (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) * M *
+        (π.toHom g⁻¹ : Matrix (Fin π.dim) (Fin π.dim) ℂ) := by
+  simp [Ad, ← map_inv]
 
 /-! ### The differential -/
 
@@ -165,6 +189,39 @@ theorem IsDifferential.exp_mem_unitary {π : Irrep G} {A : Mat} (hA : A ∈ G.li
   rw [← h t (hA.2 t)]
   exact (π.toHom _).2
 
+/-- **`‖e^{dπ(iA)} - 1‖ ≤ ‖dπ(iA)‖`**: `e^{dπ(iA)} = π(e^{iA})` is the end point of the unitary
+one-parameter group `t ↦ e^{t dπ(iA)}`, which moves at speed `‖dπ(iA)‖`. -/
+theorem IsDifferential.norm_exp_sub_one_le {π : Irrep G} {A : Mat} (hA : A ∈ G.lie)
+    {D : Matrix (Fin π.dim) (Fin π.dim) ℂ} (h : π.IsDifferential A D) :
+    ‖NormedSpace.exp D - 1‖ ≤ ‖D‖ :=
+  norm_exp_sub_one_le_of_forall_mem_unitary fun t _ ↦ h.exp_mem_unitary hA t
+
+/-- **A differential is skew-adjoint**: `dπ(iA)`, the generator of the unitary one-parameter group
+`t ↦ π(e^{itA}) = e^{t dπ(iA)}`, lies in the Lie algebra of the unitary group (the conventions of
+[WL] `app:conventions`: `π_*(A) = -i dπ(iA)` is Hermitian). -/
+theorem IsDifferential.mem_skewAdjoint {π : Irrep G} {A : Mat} (hA : A ∈ G.lie)
+    {D : Matrix (Fin π.dim) (Fin π.dim) ℂ} (h : π.IsDifferential A D) :
+    D ∈ skewAdjoint (Matrix (Fin π.dim) (Fin π.dim) ℂ) :=
+  mem_skewAdjoint_of_forall_exp_smul_mem_unitary (h.exp_mem_unitary hA)
+
+/-- **The differential is equivariant**: if `D = dπ(iA)`, then `dπ(i Ad_g A) = Ad_{π(g)} D`, that
+is `π(g) D π(g)⁻¹` (`Irrep.Ad_toGL`), for `g ∈ G` ([WL] uses `π_*(gXg⁻¹) = π(g)π_*(X)π(g)⁻¹` in
+the proofs of `lem:lasso` and of `eq:casimir-number`), since
+`π(g e^{itA} g⁻¹) = π(g) e^{tD} π(g)⁻¹ = e^{t π(g) D π(g)⁻¹}`. -/
+theorem IsDifferential.Ad {π : Irrep G} {A : Mat} {D : Matrix (Fin π.dim) (Fin π.dim) ℂ}
+    (h : π.IsDifferential A D) (g : G.carrier) :
+    π.IsDifferential (Ad g A) (Ad (π.toGL g) D) := by
+  intro t ht
+  have e : expU ((I * t) • CoreLean.Ad g A) = g * expU ((I * t) • A) * (g⁻¹ : G.carrier) := by
+    rw [Subgroup.coe_inv, expU_conj, Ad_smul]
+  have h₀ : expU ((I * t) • A) ∈ G.carrier := by
+    simpa [e, mul_assoc] using G.carrier.mul_mem (G.carrier.mul_mem (g⁻¹).2 ht) g.2
+  have he : (⟨_, ht⟩ : G.carrier) = g * ⟨_, h₀⟩ * g⁻¹ := Subtype.ext e
+  have hs : t • CoreLean.Ad (π.toGL g) D = CoreLean.Ad (π.toGL g) (t • D) := by
+    simpa only [Complex.coe_smul] using (Ad_smul (π.toGL g) (t : ℂ) D).symm
+  rw [he, map_mul, map_mul, Submonoid.coe_mul, Submonoid.coe_mul, h t h₀, ← Ad_toGL, hs]
+  exact (Matrix.exp_units_conj (π.toGL g) (t • D)).symm
+
 /-! ### The constant `c_π` -/
 
 variable (π : Irrep G)
@@ -193,8 +250,8 @@ theorem bddAbove_repConstSet : BddAbove π.repConstSet := by
   obtain ⟨δ, hδ, hc⟩ := π.exists_pos_forall_norm_toHom_expU_sub_one_lt two_pos
   refine ⟨Real.pi / δ, ?_⟩
   rintro _ ⟨A, hA, hA1, D, hD, rfl⟩
-  refine norm_le_pi_div_of_forall_norm_exp_smul_sub_one_lt
-    (mem_skewAdjoint_of_forall_exp_smul_mem_unitary (hD.exp_mem_unitary hA)) hδ fun t ht ↦ ?_
+  refine norm_le_pi_div_of_forall_norm_exp_smul_sub_one_lt (hD.mem_skewAdjoint hA) hδ
+    fun t ht ↦ ?_
   rw [← hD t (hA.2 t)]
   refine hc _ (hA.2 t) ?_
   rw [norm_smul, norm_mul, norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht.1]
@@ -228,8 +285,7 @@ theorem norm_toHom_expU_sub_one_le {A : Mat} (hA : A ∈ G.lie) :
   have e : (⟨expU (I • A), by simpa using hA.2 1⟩ : G.carrier) = ⟨_, hA.2 1⟩ :=
     Subtype.ext (by simp)
   rw [e, hD 1 (hA.2 1), one_smul]
-  exact (norm_exp_sub_one_le_of_forall_mem_unitary fun t _ ↦ hD.exp_mem_unitary hA t).trans
-    (norm_le_repConst_mul hA hD)
+  exact (hD.norm_exp_sub_one_le hA).trans (norm_le_repConst_mul hA hD)
 
 /-! ### Conjugation and characters -/
 

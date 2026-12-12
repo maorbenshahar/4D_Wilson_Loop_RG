@@ -20,6 +20,9 @@ differential and the bound `‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)`, `X
   [WL]'s `‖π_*(X)‖ ≤ c_π(‖ℜX‖ + ‖ℑX‖)` on `𝔤^c` in the operator norm, hence `≤ 2c_π‖X‖`.
 * `π_c(e^{iX}) := e^{iπ_*(X)}` (`Irrep.complexExp`) is entire in `X`, equals `π(e^{iX})` for
   `X ∈ 𝔤`, and has norm at most `e^{c_π(‖ℜX‖ + ‖ℑX‖)} ≤ e^{2c_π‖X‖}` on `𝔤^c`.
+* `π_*(Y)` is Hermitian for `Y ∈ 𝔤` ([WL] `app:conventions`), and `π_*` and `π_c` are
+  equivariant, `π_*(Ad_g X) = π(g)π_*(X)π(g)⁻¹` on `𝔤^c` (the proofs of `lem:lasso` and of
+  `eq:casimir-number`; the covariance in the proof of `lem:new-insertions`).
 
 ## Main definitions
 
@@ -34,7 +37,16 @@ differential and the bound `‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)`, `X
 * `CoreLean.WilsonLoop.Irrep.IsDifferential.add`: `dπ(i(A + B)) = dπ(iA) + dπ(iB)`.
 * `CoreLean.WilsonLoop.Irrep.norm_complexDifferential_le_add`,
   `Irrep.norm_complexDifferential_le`: `‖π_*(X)‖ ≤ c_π(‖ℜX‖ + ‖ℑX‖) ≤ 2c_π‖X‖` for `X ∈ 𝔤^c`.
+* `CoreLean.WilsonLoop.Irrep.isHermitian_complexDifferential_of_mem_lie`: `π_*(A)` is Hermitian for
+  `A ∈ 𝔤`; `Irrep.complexDifferential_conjTranspose`: `π_*(X^*) = π_*(X)^*`.
+* `CoreLean.WilsonLoop.Irrep.complexDifferential_Ad`, `Irrep.complexExp_Ad`:
+  `π_*(Ad_g X) = Ad_{π(g)} π_*(X)` and `π_c(e^{i Ad_g X}) = Ad_{π(g)} π_c(e^{iX})` for `g ∈ G`,
+  `X ∈ 𝔤^c`.
+* `CoreLean.WilsonLoop.Irrep.conjTranspose_complexExp`: `π_c(e^{iX})^* = π_c(e^{-iX^*})`.
 * `CoreLean.WilsonLoop.Irrep.complexExp_of_mem_lie`: `π_c(e^{iA}) = π(e^{iA})` for `A ∈ 𝔤`.
+* `CoreLean.WilsonLoop.Irrep.norm_complexExp_of_mem_lie`,
+  `Irrep.norm_complexExp_sub_one_le_of_mem_lie`, `Irrep.norm_complexExp_sub_one_le_repConst_mul`:
+  `‖π(e^{iA})‖ = 1` and `‖π(e^{iA}) - 1‖ ≤ ‖π_*(A)‖ ≤ c_π‖A‖` for `A ∈ 𝔤`.
 * `CoreLean.WilsonLoop.Irrep.norm_complexExp_le_add`, `Irrep.norm_complexExp_le`:
   `‖π_c(e^{iX})‖ ≤ e^{c_π(‖ℜX‖ + ‖ℑX‖)} ≤ e^{2c_π‖X‖}` for `X ∈ 𝔤^c`.
 * `CoreLean.WilsonLoop.Irrep.analyticAt_complexExp`: `X ↦ π_c(e^{iX})` is entire.
@@ -59,13 +71,14 @@ differential and the bound `‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)`, `X
 ## References
 
 * [WL] `eq:representation-constant`; the paragraph before `eq:tensor-size-condition` (proof of
-  `lem:tensor-size`).
+  `lem:tensor-size`); `app:conventions` ("The Lie algebra"); the conventions after `eq:average`
+  in `sec:coarse-loop`; the proofs of `lem:lasso` and of `eq:casimir-number`.
 * B. C. Hall, *Lie Groups, Lie Algebras, and Representations*, Theorems 2.11, 2.14, 3.28.
 -/
 
 open Complex Filter Topology
 
-open scoped Matrix.Norms.L2Operator ComplexStarModule
+open scoped Matrix Matrix.Norms.L2Operator ComplexStarModule
 
 noncomputable section
 
@@ -190,6 +203,73 @@ theorem norm_complexDifferential_le {X : Mat} (hX : X ∈ G.lieC) :
   have h₂ : ‖(ℑ X : Mat)‖ ≤ ‖X‖ := imaginaryPart.norm_le X
   nlinarith [π.repConst_nonneg]
 
+/-! ### Hermitian values and equivariance of `π_*` -/
+
+/-- **`π_*(A)` is Hermitian for `A ∈ 𝔤`** ([WL] `app:conventions`: for a unitary representation
+`π` and `Y ∈ 𝔤`, `π_*(Y) = -i dπ(iY)` is a Hermitian matrix): `dπ(iA)` is skew-adjoint
+(`Irrep.IsDifferential.mem_skewAdjoint`). -/
+theorem isHermitian_complexDifferential_of_mem_lie {A : Mat} (hA : A ∈ G.lie) :
+    (π.complexDifferential hG A).IsHermitian := by
+  have hD : star (π.differential hA) = -π.differential hA :=
+    skewAdjoint.mem_iff.1 ((π.isDifferential_differential hA).mem_skewAdjoint hA)
+  rw [π.complexDifferential_of_mem_lie hG hA, Matrix.IsHermitian, Matrix.conjTranspose_smul,
+    ← Matrix.star_eq_conjTranspose, hD, star_neg, Complex.star_def, Complex.conj_I, neg_neg,
+    smul_neg, neg_smul]
+
+/-- On a Hermitian matrix `H`, `π_*(H) = π_*(proj H)`, with the orthogonal projection `proj` onto
+`𝔤`: the definition of `π_*` as the complex-linear extension of `H ↦ -i dπ(i proj H)`. -/
+theorem complexDifferential_coe_selfAdjoint (H : selfAdjoint Mat) :
+    π.complexDifferential hG H =
+      π.complexDifferential hG (GaugeGroup.LieSpace.val (GaugeGroup.LieSpace.proj hG H)) := by
+  have e := (((-I) • (π.differentialₗ hG ∘ₗ GaugeGroup.LieSpace.proj hG ∘ₗ
+      (selfAdjoint.submodule ℝ Mat).subtype))).extendSelfAdjoint_apply_coe H
+  rw [π.complexDifferential_of_mem_lie hG (GaugeGroup.LieSpace.val_mem _), complexDifferential,
+    LinearMap.coe_toContinuousLinearMap']
+  exact e
+
+/-- **`π_*` commutes with the adjoint**: `π_*(X^*) = π_*(X)^*`.  On `𝔤^c` this is the
+complex-linearity of `π_*` and its Hermitian values on `𝔤`
+(`Irrep.isHermitian_complexDifferential_of_mem_lie`); off `𝔤^c` it is read through the extension
+which defines `π_*` (`Irrep.complexDifferential_coe_selfAdjoint`), whose values there are not
+used by [WL]. -/
+@[simp]
+theorem complexDifferential_conjTranspose (X : Mat) :
+    π.complexDifferential hG Xᴴ = (π.complexDifferential hG X)ᴴ := by
+  have hH (H : selfAdjoint Mat) :
+      (π.complexDifferential hG H)ᴴ = π.complexDifferential hG H := by
+    rw [complexDifferential_coe_selfAdjoint]
+    exact (π.isHermitian_complexDifferential_of_mem_lie hG (GaugeGroup.LieSpace.val_mem _)).eq
+  have h₁ : (ℜ X : Mat)ᴴ = ℜ X := (ℜ X).2.star_eq
+  have h₂ : (ℑ X : Mat)ᴴ = ℑ X := (ℑ X).2.star_eq
+  conv_lhs => rw [← realPart_add_I_smul_imaginaryPart X]
+  conv_rhs => rw [← realPart_add_I_smul_imaginaryPart X]
+  rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, h₁, h₂, map_add, map_smul, map_add,
+    map_smul, Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hH, hH]
+
+/-- **`π_*(A)` is Hermitian for every Hermitian `A`**: `Irrep.complexDifferential_conjTranspose`.
+For `A ∈ 𝔤` this is `Irrep.isHermitian_complexDifferential_of_mem_lie`, the statement of [WL]. -/
+theorem isHermitian_complexDifferential {A : Mat} (hA : A.IsHermitian) :
+    (π.complexDifferential hG A).IsHermitian := by
+  rw [Matrix.IsHermitian, ← complexDifferential_conjTranspose, hA.eq]
+
+/-- **`π_*` is equivariant on `𝔤`**: `π_*(Ad_g A) = Ad_{π(g)} π_*(A)` for `g ∈ G` and `A ∈ 𝔤`
+(`Irrep.IsDifferential.Ad`). -/
+theorem complexDifferential_Ad_of_mem_lie (g : G.carrier) {A : Mat} (hA : A ∈ G.lie) :
+    π.complexDifferential hG (Ad g A) = Ad (π.toGL g) (π.complexDifferential hG A) := by
+  rw [π.complexDifferential_of_mem_lie hG (G.Ad_mem_lie g.2 hA),
+    π.complexDifferential_of_mem_lie hG hA,
+    ← ((π.isDifferential_differential hA).Ad g).eq_differential, Ad_smul]
+
+/-- **`π_*` is equivariant on `𝔤^c`** ([WL]: `π(g)π_*(X)π(g)⁻¹ = π_*(Ad(g)X)`, in the proofs of
+`lem:lasso` and of `eq:casimir-number`): `π_*(Ad_g X) = Ad_{π(g)} π_*(X)`, that is
+`π(g) π_*(X) π(g)⁻¹` (`Irrep.Ad_toGL`), for `g ∈ G` and `X ∈ 𝔤^c`, by complex linearity from
+`Irrep.complexDifferential_Ad_of_mem_lie`. -/
+theorem complexDifferential_Ad (g : G.carrier) {X : Mat} (hX : X ∈ G.lieC) :
+    π.complexDifferential hG (Ad g X) = Ad (π.toGL g) (π.complexDifferential hG X) := by
+  obtain ⟨A, hA, B, hB, rfl⟩ := hX
+  rw [Ad_add, Ad_smul, map_add, map_smul, π.complexDifferential_Ad_of_mem_lie hG g hA,
+    π.complexDifferential_Ad_of_mem_lie hG g hB, map_add, map_smul, Ad_add, Ad_smul]
+
 /-! ### The exponential `π(e^{iX}) = e^{iπ_*(X)}` -/
 
 /-- **The transport `π(e^{iX}) = e^{iπ_*(X)}` at `X ∈ 𝔤^c`** ([WL], before
@@ -226,6 +306,55 @@ theorem complexExp_neg_mul (X : Mat) : π.complexExp hG (-X) * π.complexExp hG 
 /-- `π_c(e^{iX}) π_c(e^{-iX}) = 1`. -/
 theorem complexExp_mul_neg (X : Mat) : π.complexExp hG X * π.complexExp hG (-X) = 1 := by
   simpa using π.complexExp_neg_mul hG (-X)
+
+/-- **The complexified exponential is equivariant**: `π_c(e^{i Ad_g X}) = Ad_{π(g)} π_c(e^{iX})`,
+that is `π(g) π_c(e^{iX}) π(g)⁻¹` (`Irrep.Ad_toGL`), for `g ∈ G` and `X ∈ 𝔤^c`: the covariance of
+the transports at complex fields under the gauge transformations with values in `G` ([WL] the
+proof of `lem:new-insertions`, "Covariance"). -/
+theorem complexExp_Ad (g : G.carrier) {X : Mat} (hX : X ∈ G.lieC) :
+    π.complexExp hG (Ad g X) = Ad (π.toGL g) (π.complexExp hG X) := by
+  rw [complexExp_def, complexExp_def, π.complexDifferential_Ad hG g hX, ← Ad_smul]
+  exact Matrix.exp_units_conj (π.toGL g) _
+
+/-- **The adjoint of a transport at a complex field**: `π_c(e^{iX})^* = π_c(e^{-iX^*})`. -/
+theorem conjTranspose_complexExp (X : Mat) :
+    (π.complexExp hG X)ᴴ = π.complexExp hG (-Xᴴ) := by
+  rw [complexExp_def, complexExp_def, ← Matrix.exp_conjTranspose, Matrix.conjTranspose_smul,
+    map_neg, complexDifferential_conjTranspose, smul_neg, ← neg_smul, Complex.star_def,
+    Complex.conj_I]
+
+/-- **`π_c(e^{iA})` is unitary for `A ∈ 𝔤`**: it is `π(e^{iA})` (`Irrep.complexExp_of_mem_lie`);
+the transports at real fields ([WL] `lem:tensor-size`, `lem:new-insertions`). -/
+theorem complexExp_mem_unitary_of_mem_lie {A : Mat} (hA : A ∈ G.lie) :
+    π.complexExp hG A ∈ unitary (Matrix (Fin π.dim) (Fin π.dim) ℂ) := by
+  rw [π.complexExp_of_mem_lie hG hA]
+  exact (π.toHom _).2
+
+/-- **`‖π(e^{iA})‖ = 1` for `A ∈ 𝔤`**, in the operator norm (the transports at real fields in
+[WL] `lem:tensor-size`): `π_c(e^{iA}) = π(e^{iA})` is unitary. -/
+theorem norm_complexExp_of_mem_lie {A : Mat} (hA : A ∈ G.lie) : ‖π.complexExp hG A‖ = 1 := by
+  rw [π.complexExp_of_mem_lie hG hA]
+  exact π.norm_toHom _
+
+/-- **`‖π(e^{iA}) - 1‖ ≤ ‖π_*(A)‖` for `A ∈ 𝔤`** ([WL] `sec:coarse-loop`, the conventions after
+`eq:average`: `‖π(e^{iY}) - 1‖ ≤ ‖π_*(Y)‖ ≤ c_π‖Y‖`): `e^{iπ_*(A)}` is the end point of the unitary
+one-parameter group `t ↦ e^{itπ_*(A)}`, which moves at speed `‖π_*(A)‖`. -/
+theorem norm_complexExp_sub_one_le_of_mem_lie {A : Mat} (hA : A ∈ G.lie) :
+    ‖π.complexExp hG A - 1‖ ≤ ‖π.complexDifferential hG A‖ := by
+  have e : I • π.complexDifferential hG A = π.differential hA := by
+    rw [π.complexDifferential_of_mem_lie hG hA, smul_smul, mul_neg, I_mul_I, neg_neg, one_smul]
+  have hn : ‖π.complexDifferential hG A‖ = ‖I • π.complexDifferential hG A‖ := by
+    rw [norm_smul, norm_I, one_mul]
+  rw [complexExp_def, hn, e]
+  exact (π.isDifferential_differential hA).norm_exp_sub_one_le hA
+
+/-- **`‖π(e^{iA}) - 1‖ ≤ c_π‖A‖` for `A ∈ 𝔤`** ([WL] `sec:coarse-loop`, the conventions after
+`eq:average`), from `Irrep.norm_complexExp_sub_one_le_of_mem_lie` and
+`Irrep.norm_complexDifferential_le_of_mem_lie`. -/
+theorem norm_complexExp_sub_one_le_repConst_mul {A : Mat} (hA : A ∈ G.lie) :
+    ‖π.complexExp hG A - 1‖ ≤ π.repConst * ‖A‖ :=
+  (π.norm_complexExp_sub_one_le_of_mem_lie hG hA).trans
+    (π.norm_complexDifferential_le_of_mem_lie hG hA)
 
 /-- **`‖π(e^{iX})‖ ≤ e^{c_π(‖ℜX‖ + ‖ℑX‖)}` for `X ∈ 𝔤^c`** ([WL], before
 `eq:tensor-size-condition`), in the operator norm, from `‖e^Y‖ ≤ e^{‖Y‖}` and
