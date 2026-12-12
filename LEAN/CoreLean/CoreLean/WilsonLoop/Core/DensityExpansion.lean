@@ -252,10 +252,6 @@ def HasLocalFormOffRelics [CompactSpace G.carrier] : Prop :=
 /-- The integral `Z_ℓ` of a term ([WL] `eq:term-integral`). -/
 abbrev mass : ℝ≥0∞ := t.toExpansionTerm.mass
 
-/-- The region of large fields of the term at its order is empty, `Z_n = ∅`: the term `ℓ₀` of
-[WL] `sec:identity`, which by the nesting of the domains has `Ω_j = Λ_j = 𝕋` for `j ≤ n`. -/
-def NoLargeFields : Prop := t.label.Z n = ∅
-
 end DensityTerm
 
 /-- **An expansion of a measure on the gauge fields of `T^{(n)}` into terms of the order `n`**
