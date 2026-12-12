@@ -18,7 +18,10 @@ operations on `r`.
 
 * `Matrix.annihilates_zero`, `Matrix.annihilates_zero_right`, `Matrix.Annihilates.add`,
   `Matrix.Annihilates.neg`, `Matrix.Annihilates.sub`, `Matrix.Annihilates.smul`,
-  `Matrix.Annihilates.sum`: the closure properties.
+  `Matrix.Annihilates.sum`, `Matrix.Annihilates.smul_right`: the closure properties.
+* `Matrix.Annihilates.star_add_dotProduct_mulVec_add`: **the form of `r` does not see `v`**,
+  `(w + v)^* r (w + v) = w^* r w` (the blindness of the forms to the gradients, Supplement
+  `S-lem:level-sums`).
 -/
 
 namespace Matrix
@@ -69,6 +72,20 @@ theorem annihilates_zero_right (r : Matrix n n R) : r.Annihilates 0 :=
 
 end StarAddMonoid
 
+section NonUnitalSemiring
+
+variable [NonUnitalSemiring R] [StarAddMonoid R]
+
+/-- **The form of a matrix does not see a vector it annihilates on both sides**:
+`(w + v)^* r (w + v) = w^* r w`. -/
+theorem Annihilates.star_add_dotProduct_mulVec_add {r : Matrix n n R} {v : n → R}
+    (h : r.Annihilates v) (w : n → R) :
+    star (w + v) ⬝ᵥ (r *ᵥ (w + v)) = star w ⬝ᵥ (r *ᵥ w) := by
+  rw [mulVec_add, h.mulVec_eq_zero, add_zero, star_add, add_dotProduct,
+    dotProduct_mulVec (star v), h.star_vecMul_eq_zero, zero_dotProduct, add_zero]
+
+end NonUnitalSemiring
+
 section Ring
 
 variable [NonUnitalNonAssocRing R] [Star R]
@@ -92,5 +109,16 @@ theorem Annihilates.smul {r : Matrix n n R} {v : n → R} (hr : r.Annihilates v)
   ⟨by rw [smul_mulVec, hr.1, smul_zero], by rw [vecMul_smul, hr.2, smul_zero]⟩
 
 end CommSemiring
+
+section StarRing
+
+variable [CommSemiring R] [StarRing R]
+
+/-- A matrix which annihilates `v` annihilates the multiples of `v`. -/
+theorem Annihilates.smul_right {r : Matrix n n R} {v : n → R} (hr : r.Annihilates v) (c : R) :
+    r.Annihilates (c • v) :=
+  ⟨by rw [mulVec_smul, hr.1, smul_zero], by rw [star_smul, smul_vecMul, hr.2, smul_zero]⟩
+
+end StarRing
 
 end Matrix

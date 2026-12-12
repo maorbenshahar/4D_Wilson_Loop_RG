@@ -106,13 +106,10 @@ theorem norm_star_dotProduct_mulVec_mul_le {r : Matrix (Fin 4) (Fin 4) ℂ} {v :
         Finset.mul_sum]
       exact congrArg _ (Finset.sum_congr rfl fun μ _ ↦ by ring)
     rw [this, ← hnsq, div_mul_cancel₀ _ (Complex.ofReal_ne_zero.2 hv.ne'), sub_self]
-  have hry : r *ᵥ x = r *ᵥ y := by
-    rw [show x = y + t • v by simp [y], mulVec_add, mulVec_smul, hr.mulVec_eq_zero, smul_zero,
-      add_zero]
-  have hxy : star x ⬝ᵥ (r *ᵥ y) = star y ⬝ᵥ (r *ᵥ y) := by
-    rw [show x = y + t • v by simp [y], star_add, add_dotProduct, star_smul, smul_dotProduct,
-      dotProduct_mulVec (star v), hr.star_vecMul_eq_zero, zero_dotProduct, smul_zero, add_zero]
-  rw [← wedgeNormSq_sub_smul_right v x t, wedgeNormSq_eq_nsq_mul_nsq hip, hry, hxy]
+  have hxy : star x ⬝ᵥ (r *ᵥ x) = star y ⬝ᵥ (r *ᵥ y) := by
+    rw [show x = y + t • v by simp [y]]
+    exact (hr.smul_right t).star_add_dotProduct_mulVec_add y
+  rw [← wedgeNormSq_sub_smul_right v x t, wedgeNormSq_eq_nsq_mul_nsq hip, hxy]
   calc ‖star y ⬝ᵥ (r *ᵥ y)‖ * nsq v ≤ ‖r‖ * nsq y * nsq v := by
         gcongr
         exact norm_star_dotProduct_mulVec_le r y
@@ -165,10 +162,7 @@ theorem symbolForm_add_smul_d1sym {r : Site K → Matrix (Fin 4) (Fin 4) ℂ}
     symbolForm r (fun θ ↦ W θ + l θ • d1sym (momentum θ)) = symbolForm r W := by
   unfold symbolForm
   refine congrArg _ (Finset.sum_congr rfl fun θ hθ ↦ ?_)
-  have hθ := hr θ (Finset.mem_filter.1 hθ).2
-  rw [mulVec_add, mulVec_smul, hθ.mulVec_eq_zero, smul_zero, add_zero, star_add, add_dotProduct,
-    star_smul, smul_dotProduct, dotProduct_mulVec (star (d1sym _)), hθ.star_vecMul_eq_zero,
-    zero_dotProduct, smul_zero, add_zero]
+  exact ((hr θ (Finset.mem_filter.1 hθ).2).smul_right (l θ)).star_add_dotProduct_mulVec_add (W θ)
 
 /-- The form is additive in the symbol. -/
 theorem symbolForm_add (r s : Site K → Matrix (Fin 4) (Fin 4) ℂ) (W : Site K → Fin 4 → ℂ) :

@@ -16,6 +16,9 @@ readings, for polarisations invariant under the translations of the torus.
 
 * `CoreLean.WilsonLoop.polarisationForm F V`: `Π(V^*, V) = Σ_{b, b'} \overline{V(b)} Π(b, b') V(b')`
   for a complex field `V` on the bonds (one component in an orthonormal basis of `𝔤`).
+* `CoreLean.WilsonLoop.polarisationMatrix F`: the Hermitian matrix of the coefficients, with
+  `Π(V^*, V) = V^* Π V` (`polarisationForm_eq_star_dotProduct_mulVec`).
+* `CoreLean.WilsonLoop.bondTransformEquiv`: the transform as a linear equivalence.
 * `CoreLean.WilsonLoop.bondTransform V`, `CoreLean.WilsonLoop.bondField W`: the transform
   `V̌_μ(θ) = Σ_y e^{-iθ·y} V(μ, y)` of a field on the positive bonds of the torus `(ℤ/K)^4` and its
   inverse (upstream's `TorusFourier.hat`, `TorusFourier.inv`, in each direction `μ`).
@@ -28,6 +31,16 @@ readings, for polarisations invariant under the translations of the torus.
 * `polarisationForm_ofReal`: on a real field `v X` with `‖X‖ = 1`, the form is the polarisation
   `Π(vX, vX)`, for a gauge invariant function and a simple group (Core `def:polarisation`(ii)).
 * `polarisationForm_add`: the form is additive on the functions of class `C²`.
+* `im_polarisationForm`, `isSelfAdjoint_polarisationForm`, `polarisationForm_smul`: the form is
+  real and quadratic.
+* `annihilates_polarisationMatrix_bondGradient`: the matrix of a polarisation which vanishes on the
+  real gradients (`VanishesOnGradients`, Core `prop:polarisation`(iii)) annihilates the complex
+  ones on both sides; the position-space counterpart of `polarisationSymbol_annihilates`.
+* `polarisationForm_add_bondGradient`: **the form does not see the complex gradients** (the
+  gradients `dΛ_j B` of Supplement `S-lem:level-lift`(iii)).
+* `bondTransform_bondGradient`, `bondTransform_add_bondGradient`: the transform of a gradient is
+  `λ̌(θ) v(θ)`, so `(V + dλ)ˇ(θ) = V̌(θ) + λ̌(θ) v(θ)`; `symbolForm_bondTransform_add_bondGradient`:
+  the form of a level does not see the gradients (Supplement `S-lem:level-sums`).
 * `sum_star_mul_mul_add_eq_sum_bondTransform`: a Toeplitz form `Σ \overline{V} k V` is
   `|T|⁻¹ Σ_θ V̌(θ)^* k̂(θ) V̌(θ)` (`TorusFourier.sum_star_hat_mul_mul_hat`).
 * `polarisationForm_eq_sum_bondTransform`: **the form read on the transforms**,
@@ -94,7 +107,95 @@ theorem polarisationForm_add_const (F : (β → E) → ℝ) (c : ℝ) :
   funext V
   simp [polarisationForm]
 
+/-- **The matrix of the coefficients** `(Π(b, b'))_{b, b'}`, the matrix of the form
+`polarisationForm` (`polarisationForm_eq_star_dotProduct_mulVec`); it is Hermitian, real and
+symmetric, for `F` of class `C²` at `0` (`isHermitian_polarisationMatrix`). -/
+def polarisationMatrix (F : (β → E) → ℝ) : Matrix β β ℂ :=
+  Matrix.of fun b b' ↦ ((polarisationCoeff F b b' : ℝ) : ℂ)
+
+@[simp]
+theorem polarisationMatrix_apply (F : (β → E) → ℝ) (b b' : β) :
+    polarisationMatrix F b b' = ((polarisationCoeff F b b' : ℝ) : ℂ) :=
+  rfl
+
+/-- The form is `V^* Π V` with the matrix of the coefficients. -/
+theorem polarisationForm_eq_star_dotProduct_mulVec (F : (β → E) → ℝ) (V : β → ℂ) :
+    polarisationForm F V = star V ⬝ᵥ (polarisationMatrix F *ᵥ V) := by
+  simp only [polarisationForm, dotProduct, mulVec, polarisationMatrix_apply, Pi.star_apply,
+    mul_sum, mul_assoc]
+
+/-- The matrix of the coefficients is Hermitian for `F` of class `C²` at `0`
+(`polarisationCoeff_comm`). -/
+theorem isHermitian_polarisationMatrix {F : (β → E) → ℝ} (hF : ContDiffAt ℝ 2 F 0) :
+    (polarisationMatrix F).IsHermitian := by
+  ext b b'
+  simp [polarisationCoeff_comm hF b' b]
+
+/-- **The form is real** for `F` of class `C²` at `0`, as the source's `Π(B^*, B)` is: the form
+of a Hermitian matrix (`Matrix.IsHermitian.im_star_dotProduct_mulVec_self`). -/
+theorem im_polarisationForm {F : (β → E) → ℝ} (hF : ContDiffAt ℝ 2 F 0) (V : β → ℂ) :
+    (polarisationForm F V).im = 0 := by
+  rw [polarisationForm_eq_star_dotProduct_mulVec]
+  exact (isHermitian_polarisationMatrix hF).im_star_dotProduct_mulVec_self V
+
+/-- **The form is real** for `F` of class `C²` at `0`: `Π(V^*, V)` is its own conjugate. -/
+theorem isSelfAdjoint_polarisationForm {F : (β → E) → ℝ} (hF : ContDiffAt ℝ 2 F 0)
+    (V : β → ℂ) : IsSelfAdjoint (polarisationForm F V) :=
+  Complex.conj_eq_iff_im.2 (im_polarisationForm hF V)
+
+/-- The form is quadratic: `Π((aV)^*, aV) = |a|² Π(V^*, V)`. -/
+theorem polarisationForm_smul (F : (β → E) → ℝ) (a : ℂ) (V : β → ℂ) :
+    polarisationForm F (a • V) = (star a * a) * polarisationForm F V := by
+  simp only [polarisationForm_eq_star_dotProduct_mulVec, mulVec_smul, star_smul, smul_dotProduct,
+    dotProduct_smul, smul_eq_mul]
+  ring
+
 end Form
+
+/-! ### The form does not see the gradients -/
+
+section Gradient
+
+variable {d n : ℕ} [NeZero n] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {F : (Fin d × (Fin d → ZMod n) → E) → ℝ}
+
+/-- **A polarisation which vanishes on the real gradients vanishes on the complex ones**
+(Core `prop:polarisation`(iii), on the complex functions): `(dλ)^T Π = 0`, that is
+`Σ_b (dλ)(b) Π(b, b') = 0` for every bond `b'` and every complex function `λ` of the sites. -/
+theorem VanishesOnGradients.bondGradient_vecMul_polarisationMatrix (hF : VanishesOnGradients F)
+    (l : (Fin d → ZMod n) → ℂ) : bondGradient ℂ l ᵥ* polarisationMatrix F = 0 := by
+  ext b'
+  simp only [vecMul, dotProduct, polarisationMatrix_apply, Pi.zero_apply]
+  apply Complex.ext
+  · simpa [Complex.re_sum, bondGradient_apply] using hF (fun z ↦ (l z).re) b'
+  · simpa [Complex.im_sum, bondGradient_apply] using hF (fun z ↦ (l z).im) b'
+
+/-- **The matrix of a polarisation which vanishes on the gradients annihilates them on both sides**
+(Core `prop:polarisation`(ii),(iii), on the complex functions): `Π dλ = 0` and `(dλ)^* Π = 0` for
+`F` of class `C²` at `0`.  This is the position-space counterpart of
+`polarisationSymbol_annihilates`. -/
+theorem annihilates_polarisationMatrix_bondGradient (hF₂ : ContDiffAt ℝ 2 F 0)
+    (hF : VanishesOnGradients F) (l : (Fin d → ZMod n) → ℂ) :
+    (polarisationMatrix F).Annihilates (bondGradient ℂ l) := by
+  have hl : star (bondGradient ℂ l) ᵥ* polarisationMatrix F = 0 := by
+    rw [star_bondGradient]
+    exact hF.bondGradient_vecMul_polarisationMatrix _
+  refine ⟨?_, hl⟩
+  rw [← star_star (polarisationMatrix F *ᵥ _), star_mulVec,
+    (isHermitian_polarisationMatrix hF₂).eq, hl, star_zero]
+
+/-- **The form does not see the gradients** (Core `prop:polarisation`(iii), on the complex fields;
+the gradients `dΛ_j B` of Supplement `S-lem:level-lift`(iii) drop out): for `F` of class `C²` at
+`0` whose polarisation vanishes on the gradients, `Π((V + dλ)^*, V + dλ) = Π(V^*, V)` for every
+complex function `λ` of the sites. -/
+theorem polarisationForm_add_bondGradient (hF₂ : ContDiffAt ℝ 2 F 0)
+    (hF : VanishesOnGradients F) (V : Fin d × (Fin d → ZMod n) → ℂ)
+    (l : (Fin d → ZMod n) → ℂ) :
+    polarisationForm F (V + bondGradient ℂ l) = polarisationForm F V := by
+  simp only [polarisationForm_eq_star_dotProduct_mulVec]
+  exact (annihilates_polarisationMatrix_bondGradient hF₂ hF l).star_add_dotProduct_mulVec_add V
+
+end Gradient
 
 section Gauge
 
@@ -153,6 +254,69 @@ theorem bondTransform_bondField (W : Site K → Fin 4 → ℂ) : bondTransform (
 theorem bondField_bondTransform (V : Fin 4 × Site K → ℂ) : bondField (bondTransform V) = V := by
   funext b
   exact congrFun (TorusFourier.inv_hat fun y ↦ V (b.1, y)) b.2
+
+/-- **The transform of the fields of the torus as a linear equivalence**, with the inverse
+`bondField`. -/
+def bondTransformEquiv : (Fin 4 × Site K → ℂ) ≃ₗ[ℂ] (Site K → Fin 4 → ℂ) where
+  toFun := bondTransform
+  invFun := bondField
+  map_add' V V' := by
+    funext θ μ
+    simp [bondTransform, TorusFourier.hat, mul_add, sum_add_distrib]
+  map_smul' a V := by
+    funext θ μ
+    exact congrFun (TorusFourier.hat_smul a fun y ↦ V (μ, y)) θ
+  left_inv := bondField_bondTransform
+  right_inv := bondTransform_bondField
+
+@[simp]
+theorem coe_bondTransformEquiv : ⇑(bondTransformEquiv (K := K)) = bondTransform :=
+  rfl
+
+@[simp]
+theorem coe_bondTransformEquiv_symm : ⇑(bondTransformEquiv (K := K)).symm = bondField :=
+  rfl
+
+/-- The transform is additive. -/
+theorem bondTransform_add (V V' : Fin 4 × Site K → ℂ) :
+    bondTransform (V + V') = bondTransform V + bondTransform V' :=
+  bondTransformEquiv.map_add V V'
+
+/-- The transform is homogeneous. -/
+theorem bondTransform_smul (a : ℂ) (V : Fin 4 × Site K → ℂ) :
+    bondTransform (a • V) = a • bondTransform V :=
+  bondTransformEquiv.map_smul a V
+
+/-- **The transform of a gradient** is the transform of the function times the symbol of the
+gradient (the proof of Supplement `S-lem:level-sums`): `(dλ)ˇ(θ) = λ̌(θ) v(θ)`,
+`v_μ(θ) = e^{iθ_μ} - 1` (`gradientSymbol`). -/
+theorem bondTransform_bondGradient (l : Site K → ℂ) (θ : Site K) :
+    bondTransform (bondGradient ℂ l) θ = TorusFourier.hat l θ • gradientSymbol (planeWave θ) := by
+  funext μ
+  have h : (fun y ↦ bondGradient ℂ l (μ, y)) = fun y ↦ (fun y ↦ l (y + Pi.single μ 1)) y - l y :=
+    rfl
+  simp only [bondTransform, h, TorusFourier.hat_sub, TorusFourier.hat_shift, Pi.smul_apply,
+    gradientSymbol, planeWave_apply_eq_ch, smul_eq_mul]
+  ring
+
+/-- **The transform of a field plus a gradient** (the proof of Supplement `S-lem:level-sums`):
+`(V + dλ)ˇ(θ) = V̌(θ) + λ̌(θ) v(θ)` with `v(θ) = (e^{iθ_μ} - 1)_μ` written as `d1sym (momentum θ)`,
+the form read by `symbolForm_add_smul_d1sym`. -/
+theorem bondTransform_add_bondGradient (V : Fin 4 × Site K → ℂ) (l : Site K → ℂ) :
+    bondTransform (V + bondGradient ℂ l) =
+      fun θ ↦ bondTransform V θ + TorusFourier.hat l θ • MomentumSymbols.d1sym (momentum θ) := by
+  funext θ
+  rw [bondTransform_add, Pi.add_apply, bondTransform_bondGradient,
+    gradientSymbol_planeWave_eq_d1sym]
+
+/-- **The form of a level is blind to the gradients** (Supplement `S-lem:level-sums`, first
+assertion, on the fields): `R(V + dλ) = R(V)` for a symbol `r` which annihilates
+`v(θ) = d1sym (momentum θ)` on both sides. -/
+theorem symbolForm_bondTransform_add_bondGradient {r : Site K → Matrix (Fin 4) (Fin 4) ℂ}
+    (hr : ∀ θ ≠ 0, (r θ).Annihilates (MomentumSymbols.d1sym (momentum θ)))
+    (V : Fin 4 × Site K → ℂ) (l : Site K → ℂ) :
+    symbolForm r (bondTransform (V + bondGradient ℂ l)) = symbolForm r (bondTransform V) := by
+  rw [bondTransform_add_bondGradient, symbolForm_add_smul_d1sym hr]
 
 /-- **The plane wave** `(μ, y) ↦ c_μ e^{ip·y}` of the label `q` with the amplitude `c ∈ ℂ^4`
 (Supplement `S-sec:k-step-total`: `B = b e^{ip·y}`, for one component of `b`). -/

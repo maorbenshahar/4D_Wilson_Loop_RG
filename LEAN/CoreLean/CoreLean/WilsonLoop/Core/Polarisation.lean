@@ -46,6 +46,8 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
 * `CoreLean.WilsonLoop.bondGradient M λ`, `CoreLean.WilsonLoop.gradientSymbol ψ`: the gradient
   `(dλ)(μ, y) = λ(y + e_μ) - λ(y)` of a function on the sites, and its symbol `ψ(e_μ) - 1` at a
   character, `e^{ip_μ} - 1` at the plane wave of `p` (`gradientSymbol_planeWave`).
+* `CoreLean.WilsonLoop.VanishesOnGradients F`: the identity `prop:polarisation`(iii),
+  `Σ_b Π(b, b') (dλ)(b) = 0` for every real function `λ` on the sites, as a predicate.
 * `CoreLean.WilsonLoop.permField E σ ε`, `CoreLean.WilsonLoop.adField hG β w`,
   `CoreLean.WilsonLoop.translateBond a`: the weighted permutations `B ↦ ε · B ∘ σ⁻¹` of the fields
   (the isometries of the torus), the constant gauge transformations `B ↦ Ad_w ∘ B`, and the
@@ -76,6 +78,9 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
   for a simple group and `F` invariant under the constant gauge transformations,
   `Π(B₁, B₂) = Σ_{b, b'} ⟨B₁(b), B₂(b')⟩ Π(b, b')`, with values in any real normed space.
 * `planeWave_apply_eq_exp`: the plane wave of `q` is `x ↦ e^{ip·x}` with `p = momentum q`.
+* `vanishesOnGradients_of_polarisation`: the vanishing `Π(dλ, B) = 0` of the polarisation gives
+  `prop:polarisation`(iii); `VanishesOnGradients.sum_smul_polarisationCoeff_right`: (iii) in the
+  second argument, by the symmetry (ii).
 * `polarisationSymbol_mulVec_gradientSymbol`, `star_gradientSymbol_vecMul_polarisationSymbol`,
   `polarisationSymbol_annihilates`: the symbol of a polarisation which vanishes on the gradients
   (Core `prop:polarisation`(iii)) annihilates the symbol of the gradient on both sides, the first
@@ -616,6 +621,13 @@ theorem bondGradient_single (z : Fin d → ZMod n) (X : M) :
     Pi.single_apply, Prod.mk.injEq, ite_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
     eq_sub_iff_add_eq]
 
+omit [NeZero n] in
+/-- The conjugate of a gradient is the gradient of the conjugate. -/
+theorem star_bondGradient [StarAddMonoid M] (l : (Fin d → ZMod n) → M) :
+    star (bondGradient M l) = bondGradient M (star l) := by
+  ext b
+  simp [bondGradient_apply, star_sub]
+
 end Gradient
 
 /-- **The symbol of the gradient** at a character `ψ` of the torus: `v_μ(ψ) = ψ(e_μ) - 1`, so that
@@ -637,16 +649,68 @@ theorem gradientSymbol_planeWave (q : Fin d → ZMod n) (μ : Fin d) :
     gradientSymbol (planeWave q) μ = Complex.exp (Complex.I * momentum q μ) - 1 := by
   rw [gradientSymbol, planeWave_single]
 
+/-- **The polarisation vanishes on the gradients** (Core `prop:polarisation`(iii), as stated
+there): `Σ_b Π(b, b') (dλ)(b) = 0` for every real function `λ` on the sites of the torus and every
+bond `b'`, with the coefficients `Π(b, b')` of the bonds (`polarisationCoeff`).  It follows from
+the vanishing `Π(dλ, B) = 0` of the polarisation itself (`vanishesOnGradients_of_polarisation`;
+the Ward identity Core `lem:ward`(ii)), and with the symmetry (ii) it holds in the second argument
+(`VanishesOnGradients.sum_smul_polarisationCoeff_right`). -/
+def VanishesOnGradients (F : (Fin d × (Fin d → ZMod n) → E) → W) : Prop :=
+  ∀ (l : (Fin d → ZMod n) → ℝ) (b' : Fin d × (Fin d → ZMod n)),
+    ∑ b, bondGradient ℝ l b • polarisationCoeff F b b' = 0
+
+/-- **A polarisation which vanishes on the gradients in the first argument vanishes on them in the
+sense of the coefficients**: `Π(dλ, B) = 0` for all `λ` and `B` gives
+`Σ_b Π(b, b') (dλ)(b) = 0` (Core `prop:polarisation`(iii), from the Ward identity). -/
+theorem vanishesOnGradients_of_polarisation {F : (Fin d × (Fin d → ZMod n) → E) → W}
+    (hF : ∀ l B, polarisation F (bondGradient E l) B = 0) : VanishesOnGradients F := by
+  intro l b'
+  have h (X : E) : ∑ b, bondGradient ℝ l b • Pi.single b X = bondGradient E (fun z ↦ l z • X) := by
+    ext b
+    simp [bondGradient_apply, sub_smul, Finset.sum_apply, Pi.single_apply]
+  have h' (X : E) (Y : Fin d × (Fin d → ZMod n) → E) :
+      ∑ b, bondGradient ℝ l b • polarisation F (Pi.single b X) Y = 0 := by
+    rw [← hF (fun z ↦ l z • X) Y, ← h]
+    simp
+  simp only [polarisationCoeff, Finset.smul_sum,
+    smul_comm (bondGradient ℝ l _) ((finrank ℝ E : ℝ)⁻¹)]
+  rw [Finset.sum_comm]
+  simp only [← Finset.smul_sum, h', smul_zero, Finset.sum_const_zero]
+
+/-- `vanishesOnGradients_of_polarisation` from the vanishing in the second argument, for `F` of
+class `C²` at `0` (the symmetry Core `prop:polarisation`(ii)). -/
+theorem vanishesOnGradients_of_polarisation_right {F : (Fin d × (Fin d → ZMod n) → E) → W}
+    (hF₂ : ContDiffAt ℝ 2 F 0) (hF : ∀ B l, polarisation F B (bondGradient E l) = 0) :
+    VanishesOnGradients F :=
+  vanishesOnGradients_of_polarisation fun l B ↦ by rw [polarisation_comm hF₂, hF]
+
+/-- **The vanishing on the gradients in the second argument** (Core `prop:polarisation`(ii),(iii)):
+`Σ_{b'} Π(b, b') (dλ)(b') = 0`, for `F` of class `C²` at `0`. -/
+theorem VanishesOnGradients.sum_smul_polarisationCoeff_right
+    {F : (Fin d × (Fin d → ZMod n) → E) → W} (h : VanishesOnGradients F)
+    (hF₂ : ContDiffAt ℝ 2 F 0) (l : (Fin d → ZMod n) → ℝ) (b : Fin d × (Fin d → ZMod n)) :
+    ∑ b', bondGradient ℝ l b' • polarisationCoeff F b b' = 0 := by
+  simpa only [polarisationCoeff_comm hF₂ b] using h l b
+
+/-- **The vanishing on the gradients, read on the coefficients at each site** (Core
+`prop:polarisation`(iii), with the sum over the second argument; the source sums over the first,
+and the two agree by the symmetry (ii)): if `Π(B, dλ) = 0` for all `B` and `λ`, then
+`Σ_ν (Π(b, ⟨z - e_ν, z⟩) - Π(b, ⟨z, z + e_ν⟩)) = 0` for every bond `b` and every site `z`. -/
+theorem sum_polarisationCoeff_sub_single {F : (Fin d × (Fin d → ZMod n) → E) → W}
+    (hF : ∀ B l, polarisation F B (bondGradient E l) = 0) (b : Fin d × (Fin d → ZMod n))
+    (z : Fin d → ZMod n) :
+    ∑ ν, (polarisationCoeff F b (ν, z - Pi.single ν 1) - polarisationCoeff F b (ν, z)) = 0 := by
+  simp only [polarisationCoeff, ← smul_sub, ← Finset.smul_sum, ← Finset.sum_sub_distrib]
+  rw [Finset.sum_comm]
+  simp only [← map_sub, ← map_sum]
+  simp only [← bondGradient_single, hF, Finset.sum_const_zero, smul_zero]
+
 /-- **The vanishing on the gradients, read on the kernel** (Core `prop:polarisation`(iii)): if
 `Π(B, dλ) = 0` for all `B` and `λ`, then `Σ_ν (Π_{μν}(z - e_ν) - Π_{μν}(z)) = 0` at every site. -/
 theorem sum_polarisationKernel_sub_single {F : (Fin d × (Fin d → ZMod n) → E) → W}
     (hF : ∀ B l, polarisation F B (bondGradient E l) = 0) (μ : Fin d) (z : Fin d → ZMod n) :
-    ∑ ν, (polarisationKernel F μ ν (z - Pi.single ν 1) - polarisationKernel F μ ν z) = 0 := by
-  simp only [polarisationKernel, polarisationCoeff, ← smul_sub, ← Finset.smul_sum,
-    ← Finset.sum_sub_distrib]
-  rw [Finset.sum_comm]
-  simp only [← map_sub, ← map_sum]
-  simp only [← bondGradient_single, hF, Finset.sum_const_zero, smul_zero]
+    ∑ ν, (polarisationKernel F μ ν (z - Pi.single ν 1) - polarisationKernel F μ ν z) = 0 :=
+  sum_polarisationCoeff_sub_single hF (μ, 0) z
 
 /-- **The vanishing on the gradients in the first argument, read on the kernel** (Core
 `prop:polarisation`(ii),(iii)): if `F` is invariant under the translations near `0` and
