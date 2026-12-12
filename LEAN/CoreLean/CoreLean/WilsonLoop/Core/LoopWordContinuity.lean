@@ -74,7 +74,8 @@ section LoopWord
 variable {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra 𝕜 𝒜] {n : ℕ}
 
 /-- **The word of a loop depends smoothly, indeed analytically, on the transports**: it is `C^m`
-for every `m`, including `m = ω`, for the operator norm. -/
+for every `m`, including `m = ω`, for the operator norm (`ContDiff.analyticOnNhd` gives
+`AnalyticOnNhd` from the case `m = ω`). -/
 theorem contDiff_loopWord (τ : 𝒜 →L[𝕜] 𝕜) {m : WithTop ℕ∞} :
     ContDiff 𝕜 m (loopWord τ : (Fin (n + 1) → 𝒜) → _) :=
   (ContinuousLinearMap.compContinuousMultilinearMapL 𝕜 _ 𝒜 𝕜 τ).contDiff.comp
@@ -110,7 +111,8 @@ variable [DecidableEq κ] {α : Type*}
 
 /-- **The word of a family depends smoothly, indeed analytically, on the transports**: it is the
 word of the loops followed by the continuous linear contraction with the insertions
-(`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL`). -/
+(`ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProductGlueAlongL`).  For `m = ω`,
+`ContDiff.analyticOnNhd` gives `AnalyticOnNhd 𝕜 (fun T ↦ familyLoopsWord τ T b 𝔐) Set.univ`. -/
 theorem contDiff_familyLoopsWord (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (b : α → Finset (Σ c, Fin (n c)))
     (𝔐 : Finset α) {m : WithTop ℕ∞} :
     ContDiff 𝕜 m fun T : ∀ c, Fin (n c + 1) → 𝒜 c ↦ familyLoopsWord τ T b 𝔐 := by

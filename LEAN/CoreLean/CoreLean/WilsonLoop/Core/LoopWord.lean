@@ -41,13 +41,18 @@ contracted with the other insertions, is such a word.
 ## Main statements
 
 * `CoreLean.WilsonLoop.norm_loopWord_le`, `CoreLean.WilsonLoop.norm_loopsWord_le`: the norm of the
-  word is at most the product of the norms of the functionals and of the transports.
+  word is at most the product of the norms of the functionals and of the transports;
+  `CoreLean.WilsonLoop.norm_loopsWord_le_of_le`,
+  `CoreLean.WilsonLoop.norm_familyLoopsWord_le_of_le`: the same with bounds `K_{c,j}` on the
+  transports.
 * `CoreLean.WilsonLoop.familyLoopsWord_tprod`, `CoreLean.WilsonLoop.eq_familyLoopsWord_of_tprod`:
   on elementary tensors the word of a family is the word at their factors, and this determines it.
 * `CoreLean.WilsonLoop.familyLoopsWord_empty`: the word of the empty family is the product of the
   leading words `τ_c(T_{c,0})`.
 * `CoreLean.WilsonLoop.norm_familyLoopsWord_apply_le`:
   `|w(𝔅)| ≤ Π_c ‖τ_c‖ Π_j ‖T_{c,j}‖ · Π_{W ∈ 𝔅} ‖Y_W‖`;
+  `CoreLean.WilsonLoop.norm_familyLoopsWord_apply_le_of_le`: the same with bounds `K_{c,j}` and
+  `C_W` on the transports and the insertions;
   `CoreLean.WilsonLoop.norm_familyLoopsWord_apply_le_of_norm_le_one`: [WL] `lem:word-norm`,
   `|w(𝔅)| ≤ Π_{W ∈ 𝔅} ‖Y_W‖` for transports and functionals of norm at most one.
 
@@ -141,6 +146,15 @@ theorem norm_loopsWord_le (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (T : ∀ c, Fin (
     rw [ContinuousMultilinearMap.norm_mkPiAlgebra, one_mul]
     exact prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun c _ ↦ norm_loopWord_le _ _
 
+/-- **The word of the loops at bounded transports**: if `‖T_{c,j}‖ ≤ K_{c,j}`, then
+`‖w_T‖ ≤ Π_c ‖τ_c‖ Π_j K_{c,j}` in operator norm. -/
+theorem norm_loopsWord_le_of_le (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) {T : ∀ c, Fin (n c + 1) → 𝒜 c}
+    {K : ∀ c, Fin (n c + 1) → ℝ} (hT : ∀ c j, ‖T c j‖ ≤ K c j) :
+    ‖loopsWord τ T‖ ≤ ∏ c, (‖τ c‖ * ∏ j, K c j) :=
+  (norm_loopsWord_le τ T).trans <| prod_le_prod₀ (fun _ _ ↦ by positivity) fun c _ ↦
+    mul_le_mul_of_nonneg_left (prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun j _ ↦ hT c j)
+      (norm_nonneg _)
+
 /-- **The word of the loops has norm at most one** if the functionals and the transports have norm
 at most one (in [WL], the normalised traces and unitary transports). -/
 theorem norm_loopsWord_le_one {τ : ∀ c, 𝒜 c →L[𝕜] 𝕜} {T : ∀ c, Fin (n c + 1) → 𝒜 c}
@@ -229,6 +243,24 @@ theorem norm_familyLoopsWord_apply_le (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (T : 
   (ContinuousMultilinearMap.PartitionSplitting.norm_ofPiTensorProduct_glueAlong_apply_le
     (loopsWord τ T) Y).trans <|
     mul_le_mul_of_nonneg_right (norm_loopsWord_le τ T) (prod_nonneg fun a _ ↦ norm_nonneg (Y a))
+
+/-- **The word of a family at bounded transports**: if `‖T_{c,j}‖ ≤ K_{c,j}`, then
+`‖w_T‖ ≤ Π_c ‖τ_c‖ Π_j K_{c,j}` in operator norm, uniformly in the family. -/
+theorem norm_familyLoopsWord_le_of_le (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) {T : ∀ c, Fin (n c + 1) → 𝒜 c}
+    {K : ∀ c, Fin (n c + 1) → ℝ} (hT : ∀ c j, ‖T c j‖ ≤ K c j) (b : α → Finset (Σ c, Fin (n c)))
+    (𝔐 : Finset α) : ‖familyLoopsWord τ T b 𝔐‖ ≤ ∏ c, (‖τ c‖ * ∏ j, K c j) :=
+  (norm_familyLoopsWord_le τ T b 𝔐).trans (norm_loopsWord_le_of_le τ hT)
+
+/-- **The word of a family at bounded transports and insertions**: if `‖T_{c,j}‖ ≤ K_{c,j}` and
+`‖Y_a‖ ≤ C_a`, then `|w_T(Y)| ≤ Π_c ‖τ_c‖ Π_j K_{c,j} · Π_a C_a` (the remark after [WL]
+`lem:word-norm`, with bounds in place of the norms). -/
+theorem norm_familyLoopsWord_apply_le_of_le (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    {T : ∀ c, Fin (n c + 1) → 𝒜 c} {K : ∀ c, Fin (n c + 1) → ℝ} (hT : ∀ c j, ‖T c j‖ ≤ K c j)
+    {b : α → Finset (Σ c, Fin (n c))} {𝔐 : Finset α} {Y : ∀ a : 𝔐, ⨂[𝕜] p : b a, 𝒜 p.1.1}
+    {C : 𝔐 → ℝ} (hY : ∀ a, ‖Y a‖ ≤ C a) :
+    ‖familyLoopsWord τ T b 𝔐 Y‖ ≤ (∏ c, (‖τ c‖ * ∏ j, K c j)) * ∏ a, C a :=
+  ContinuousMultilinearMap.le_mul_prod_of_opNorm_le_of_le
+    (norm_familyLoopsWord_le_of_le τ hT b 𝔐) hY
 
 /-- **[WL] `lem:word-norm`**: if the functionals and the transports have norm at most one, the
 word of a family is bounded by the product of the projective norms (`eq:projective-norm`) of its

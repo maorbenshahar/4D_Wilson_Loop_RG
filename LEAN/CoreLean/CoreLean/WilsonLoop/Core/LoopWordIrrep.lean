@@ -36,7 +36,9 @@ intervals, the word of the empty family is the observable ([WL] `sec:dressed-loo
 * `CoreLean.WilsonLoop.norm_familyLoopsWord_irrep_le`: [WL] `lem:word-norm` for normalised traces
   and transports `π_c(g_{c,j})`.
 * `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_hol_le`: the same for the loops of an
-  ensemble and the transports `π_c(V(γ_{c,j}))` of a gauge field along paths `γ_{c,j}`.
+  ensemble and the transports `π_c(V(γ_{c,j}))` of a gauge field along paths `γ_{c,j}`;
+  `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_hol_apply_le_of_le`: with bounds `C_W` on the
+  insertions.
 * `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_arc_le`: the same for the transports along
   the arcs of the loops outside the intervals.
 * `CoreLean.WilsonLoop.ArcSplitting.loopWord_hol`: the word of a loop at the transports of its
@@ -118,6 +120,18 @@ theorem norm_familyLoopsWord_hol_le (V : GField G m) {k : Fin E.loops.length →
         Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) b 𝔐 Y‖ ≤ ∏ a, ‖Y a‖ :=
   norm_familyLoopsWord_irrep_le (κ := Fin E.loops.length) (k := k) (fun c ↦ E.loops[c].2)
     (fun c j ↦ V.hol (γ c j)) (b := b) (𝔐 := 𝔐) Y
+
+/-- **[WL] `lem:word-norm` for the loops of an ensemble, at bounded insertions**: with the
+transports of a gauge field along any paths, `|w(𝔅)| ≤ Π_{W ∈ 𝔅} C_W` if `‖Y_W‖ ≤ C_W`. -/
+theorem norm_familyLoopsWord_hol_apply_le_of_le (V : GField G m) {k : Fin E.loops.length → ℕ}
+    (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {b : α → Finset (Σ c, Fin (k c))} {𝔐 : Finset α}
+    {Y : ∀ a : 𝔐, ⨂[ℂ] p : b a,
+      Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ} {C : 𝔐 → ℝ}
+    (hY : ∀ a, ‖Y a‖ ≤ C a) :
+    ‖familyLoopsWord (fun _ ↦ ntrL) (fun c j ↦ (E.loops[c].2.toHom (V.hol (γ c j)) :
+        Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) b 𝔐 Y‖ ≤ ∏ a, C a :=
+  (E.norm_familyLoopsWord_hol_le V γ Y).trans <|
+    prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun a _ ↦ hY a
 
 /-! ### The arcs of the loops between the intervals -/
 

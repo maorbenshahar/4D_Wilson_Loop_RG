@@ -36,8 +36,9 @@ seminormed spaces used for the words of the loops:
 * `ContinuousMultilinearMap.contDiff_mkPiAlgebraFinInterleave`,
   `ContinuousMultilinearMap.continuous_mkPiAlgebraFinInterleave`:
   `T ↦ (a ↦ T_0 a_1 T_1 ⋯ a_n T_n)` is `C^m` for every `m`, including `m = ω`, and continuous.
-* `ContinuousMultilinearMap.PartitionSplitting.continuous_ofPiTensorProduct_glueAlong`:
-  `m ↦ (ofPiTensorProduct m).glueAlong b 𝔐` is continuous.
+* `ContinuousMultilinearMap.PartitionSplitting.norm_ofPiTensorProductGlueAlongL_le`,
+  `ContinuousMultilinearMap.PartitionSplitting.continuous_ofPiTensorProduct_glueAlong`:
+  `m ↦ (ofPiTensorProduct m).glueAlong b 𝔐` has norm at most one and is continuous.
 
 ## Implementation notes
 
@@ -145,7 +146,7 @@ variable {A : Type*} [NormedRing A] [NormedAlgebra 𝕜 A] {n : ℕ}
 variable (𝕜) in
 /-- **The interleaved product depends smoothly, indeed analytically, on the fixed factors**:
 `T ↦ ((a_j)_j ↦ T_0 a_1 T_1 ⋯ a_n T_n)` is `C^m` for every `m`, including `m = ω`, for the
-operator norm. -/
+operator norm; `ContDiff.analyticOnNhd` turns the case `m = ω` into `AnalyticOnNhd`. -/
 theorem contDiff_mkPiAlgebraFinInterleave {m : WithTop ℕ∞} :
     ContDiff 𝕜 m (mkPiAlgebraFinInterleave 𝕜 : (Fin (n + 1) → A) → _) := by
   have hL : ContDiff 𝕜 m fun T : Fin (n + 1) → A ↦
@@ -184,6 +185,7 @@ theorem ofPiTensorProduct_glueOfIndexed {κ : Type*} [Fintype κ] {b : κ → Fi
           (Finpartition.equivPartsOfIndexed P).symm :=
   rfl
 
+open scoped Classical in
 variable (𝕜 E G) in
 /-- **The contraction with tensors on the parts of an indexed family, as a continuous linear map**
 of the map: `m ↦ (ofPiTensorProduct m).glueAlong b 𝔐`
@@ -194,7 +196,6 @@ and `0` if there is none. -/
 noncomputable def ofPiTensorProductGlueAlongL {κ : Type*} (b : κ → Finset ι) (𝔐 : Finset κ) :
     ContinuousMultilinearMap 𝕜 E G →L[𝕜]
       ContinuousMultilinearMap 𝕜 (fun a : 𝔐 ↦ ⨂[𝕜] i : b a, E i) G :=
-  open scoped Classical in
   if h : Nonempty (IndexedPartition fun a : 𝔐 ↦ (b a : Set ι)) then
     let P := h.some
     ContinuousLinearMap.comp (M₃ := ContinuousMultilinearMap 𝕜 (fun a : 𝔐 ↦ ⨂[𝕜] i : b a, E i) G)
