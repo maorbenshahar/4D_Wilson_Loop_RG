@@ -1,5 +1,5 @@
 import CoreLean.KindsBlockNorm
-import CoreLean.LocalUnitsEnvelopes
+import CoreLean.WilsonLoop.Core.BlockNormParts
 import CoreLean.WilsonLoop.Core.BlockSeminorm
 import CoreLean.WilsonLoop.Core.StepData
 
@@ -29,7 +29,6 @@ and every property of `divKind`, are not proved yet.
 * `dataKind_isLinearAction`, `sourceKind1_isLinearAction`, `fieldKind1_isLinearAction`, and the
   same for `sourceKind`, `fieldKind`, `pointDataKind`, `fieldLapKind`.
 * `dataKind_isLocallyUniform`, `sourceKind1_isLocallyUniform`.
-* `localHolder_add_le`: the local Hölder modulus is subadditive.
 
 ## References
 
@@ -66,24 +65,6 @@ theorem sSup_le_sSup_add_sSup {α : Type*} {P : α → Prop} {g g₁ g₂ : α �
     (le_csSup hb₁ ⟨a, ha, rfl⟩) (le_csSup hb₂ ⟨a, ha, rfl⟩))) (add_nonneg ?_ ?_)
   · exact Real.sSup_nonneg fun t ⟨a, _, ht⟩ ↦ ht ▸ h₁ a
   · exact Real.sSup_nonneg fun t ⟨a, _, ht⟩ ↦ ht ▸ h₂ a
-
-/-- **The local Hölder modulus is subadditive**: `[F + F']_{β;y} ≤ [F]_{β;y} + [F']_{β;y}`. -/
-theorem localHolder_add_le {ι : Type*} [Finite ι] (U : Config N (SequenceAverages.N0 S)) (β : ℝ)
-    (F F' : ι → Fine → Mat) (y : WalkLocal.Bp S) :
-    localHolder U β (F + F') y ≤ localHolder U β F y + localHolder U β F' y := by
-  refine Real.sSup_le (fun t ⟨j, x, x', γ, hx, hx', hne, hγ, ht⟩ ↦ ht ▸ ?_)
-    (add_nonneg (localHolder_nonneg U β F y) (localHolder_nonneg U β F' y))
-  have hw : 0 ≤ ((Blocks.d1 x x' : ℝ) / WalkLocal.aB S y) ^ (-β) :=
-    Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (WalkLocal.aB_pos S y).le) _
-  have e : Ad (U.hol γ) ((F + F') j x') - (F + F') j x =
-      (Ad (U.hol γ) (F j x') - F j x) + (Ad (U.hol γ) (F' j x') - F' j x) := by
-    simp only [Pi.add_apply, Ad_add]; abel
-  rw [e]
-  refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) hw).trans ?_
-  rw [mul_add]
-  exact add_le_add (le_csSup (localHolder_set_finite U β F y).bddAbove ⟨j, x, x', γ, hx, hx', hne,
-    hγ, rfl⟩) (le_csSup (localHolder_set_finite U β F' y).bddAbove ⟨j, x, x', γ, hx, hx', hne,
-    hγ, rfl⟩)
 
 /-- **The block norms of the data are continuous seminorms.** -/
 theorem dataKind_isContinuousBlockSeminorm :
