@@ -13,8 +13,7 @@ gauge of the fields on `W`.  The axial gauge reads a field on any `W ⊇ Ω₁` 
 union of cells of `T^{(n)}` which contains `Ω₁`, and the sequence has no domain of the order
 `n + 1`, the regularity and the constraints read the data of the orders `i ≤ n` on the bonds of
 `T^{(i)}` in `W` only (`CoreLean.WilsonLoop.Data.EqOnBondsUpTo`, `Core/DataBonds.lean`), by the
-locality of the averages
-(`lem:average`(ii)).  Hence so does the minimiser in the axial gauge
+locality of the averages (`lem:average`(ii)).  Hence so does the minimiser in the axial gauge
 (`CoreLean.WilsonLoop.Data.EqOnBondsUpTo.axialMinimiser_eq`); no uniqueness of the minimiser is
 used.
 

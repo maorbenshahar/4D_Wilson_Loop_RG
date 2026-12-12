@@ -461,13 +461,12 @@ only (`EqOnBondsIn.eqOnBondsUpTo_cubeData`).  The data of `U^{(m)}_{n,X}` do not
 off `Ω^{(m)}_1`, so every bond off `Ω₁` outside `X`. -/
 theorem eqOn_stageLocalData_bondsUpTo (m : ℕ) {Z : Finset (Site C.size)}
     (hZ : (C.cells n ℓ.ord_le).IsUnion Z) {W W' : Data G C.toScales}
-    (h : Set.EqOn W.toBond W'.toBond (C.bondsUpTo n Z)) :
-    Set.EqOn (hX.stageLocalData hL 𝔫 m W).toBond (hX.stageLocalData hL 𝔫 m W').toBond
-      (C.bondsUpTo n Z) := by
+    (h : W.EqOnBondsUpTo n Z W') :
+    (hX.stageLocalData hL 𝔫 m W).EqOnBondsUpTo n Z (hX.stageLocalData hL 𝔫 m W') := by
   rw [hX.stageLocalData_eq_piecewise hL 𝔫 m W, hX.stageLocalData_eq_piecewise hL 𝔫 m W']
   exact Data.eqOn_piecewise (h.mono Set.inter_subset_left)
-    (Set.EqOn.mono Set.sdiff_subset ((Data.eqOnBondsUpTo_iff.1 h n ℓ.ord_le
-      le_rfl).eqOnBondsUpTo_cubeData 𝔫.cubeTest.hr hZ))
+    (((h.eqOnBondsIn ℓ.ord_le le_rfl).eqOnBondsUpTo_cubeData 𝔫.cubeTest.hr hZ).mono
+      Set.sdiff_subset)
 
 /-- **The regularity on `X` of the data of `U^{(m)}_{n,X}`, with any constant, reads the data in
 `X` up to the scale `n` only** (Core, `def:regular-data`, `lem:average`(ii)). -/
@@ -571,7 +570,7 @@ theorem dependsOnBonds_stageDeviation (m : ℕ) (hm : P.oldOrder n + m < n) :
     Data.DependsOnBonds (hX.stageDeviation hL 𝔫 m hm)
       (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := fun _ _ h ↦
   bondsDeviation_congr
-    (fun _ hb ↦ Data.apply_eq_of_eqOn_bondsUpTo h hm.le
+    (fun _ hb ↦ Data.EqOnBondsUpTo.apply_eq h hm.le
       (hX.stageStarBonds_subset_bondsWithin _ hm hb))
     fun _ hb ↦ hX.dependsOnBonds_stageReferenceField_apply hL 𝔫 m hm
       (hX.stageStarBonds_subset_bondsWithin _ hm hb) h
@@ -598,7 +597,7 @@ theorem dependsOnBonds_stageCoordinateTest (m : ℕ) (hm : P.oldOrder n + m < n)
         (fun W ↦ bondLog (W (P.oldOrder n + m)) (hX.stageReferenceField hL 𝔫 m hm W) b)
         (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites X)) := fun _ _ h ↦
     have hb' := hX.stageStarBonds_subset_bondsWithin _ hm hb
-    bondLog_congr (Data.apply_eq_of_eqOn_bondsUpTo h hm.le hb')
+    bondLog_congr (Data.EqOnBondsUpTo.apply_eq h hm.le hb')
       (hX.dependsOnBonds_stageReferenceField_apply hL 𝔫 m hm hb' h)
   exact (((hX.dependsOnBonds_stageDeviationTest hL 𝔫 m hm).comp (· ≠ 0)).comp₂
     (fun _ _ h ↦ propext <| forall₂_congr fun b hb ↦ by

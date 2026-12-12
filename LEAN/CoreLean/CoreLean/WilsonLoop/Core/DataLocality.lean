@@ -5,18 +5,14 @@ import CoreLean.WilsonLoop.Core.MinimiserLocality
 # The minimiser and the regularity on a union of cells read the bonds in it only
 
 `Data.EqOnBondsUpTo n W` (`Core/DataBonds.lean`), the agreement of data up to the order `n` on the
-bonds in `W`, is by definition agreement on the bonds `Scales.bondsUpTo n W`
-(`Data.eqOn_bondsUpTo_iff`), in the language of `Data.DependsOnBonds`.  In that language the
-minimiser in the axial gauge on a union `W` of cells of `T^{(n)}` reads the data on
-`bondsUpTo n W` only (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:minimiser` on a
-support, `lem:average`(ii)), and so do its measurable form and the regularity of the data on `W`
-(`def:regular-data`).
+bonds in `W`, is by definition agreement on the bonds `Scales.bondsUpTo n W`, in the language of
+`Data.DependsOnBonds` (`Data.dependsOnBonds_bondsUpTo_iff`).  In that language the minimiser in the
+axial gauge on a union `W` of cells of `T^{(n)}` reads the data on `bondsUpTo n W` only (Core,
+`Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:minimiser` on a support, `lem:average`(ii)), and so
+do its measurable form and the regularity of the data on `W` (`def:regular-data`).
 
 ## Main statements
 
-* `Data.eqOn_bondsUpTo_iff`, `Data.dependsOnBonds_bondsUpTo_iff`: agreement on `bondsUpTo n W` is
-  `Data.EqOnBondsUpTo n W`; `Data.apply_eq_of_eqOn_bondsUpTo`: it is agreement at the bonds within
-  `W` (`Scales.bondsWithin`) of the scales `≤ n`.
 * `Data.dependsOnBonds_isRegularData`: the regularity on a union `W` of cells of `T^{(n)}` reads
   the data on `bondsUpTo n W` only.
 * `Data.EqOnBondsUpTo.measurableAxialMinimiser_eq`, `Data.dependsOnBonds_measurableAxialMinimiser`:
@@ -37,32 +33,6 @@ namespace WilsonLoop
 variable {N : ℕ}
 
 namespace Data
-
-/-! ### Agreement up to an order on the bonds in a set -/
-
-section EqOnBondsUpTo
-
-variable {G : GaugeGroup N} {S : Scales} {α : Type*} {F : Data G S → α} {n : ℕ}
-  {W : Finset (Site S.size)}
-
-/-- **Agreement on `bondsUpTo n W` is `Data.EqOnBondsUpTo n W`**, by definition. -/
-theorem eqOn_bondsUpTo_iff {V V' : Data G S} :
-    Set.EqOn V.toBond V'.toBond (S.bondsUpTo n W) ↔ V.EqOnBondsUpTo n W V' :=
-  Iff.rfl
-
-/-- **A function reads `bondsUpTo n W` only iff it takes the same value at data which agree up to
-the order `n` on the bonds in `W`**, by definition. -/
-theorem dependsOnBonds_bondsUpTo_iff :
-    DependsOnBonds F (S.bondsUpTo n W) ↔ ∀ ⦃V V'⦄, V.EqOnBondsUpTo n W V' → F V = F V' :=
-  Iff.rfl
-
-/-- **Data which agree on `bondsUpTo n W` agree at the bonds within `W` of the scales `i ≤ n`.** -/
-theorem apply_eq_of_eqOn_bondsUpTo {V V' : Data G S}
-    (h : Set.EqOn V.toBond V'.toBond (S.bondsUpTo n W)) {i : ℕ} {hi : i ≤ S.k} (hin : i ≤ n)
-    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ S.bondsWithin i hi W) : V i b.1 b.2 = V' i b.1 b.2 :=
-  h (Scales.mk_mem_bondsUpTo hin hb)
-
-end EqOnBondsUpTo
 
 /-! ### The minimiser on a union of cells -/
 

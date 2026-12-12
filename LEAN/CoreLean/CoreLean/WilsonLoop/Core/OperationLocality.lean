@@ -202,12 +202,11 @@ omit [CompactSpace G.carrier] in
 `≤ h` within `W_h^{∼2}` only** (Core, `def:box-fluctuation`(v)): they are `W'` on the bonds with an
 end in `W_h^{∼1}`, which lie within `W_h^{∼2}`, and `1` elsewhere. -/
 theorem eqOn_boxHalfData {X : Finset (C.pi n ℓ.ord_le).Idx} {W W' : Data G C.toScales}
-    (h : Set.EqOn W.toBond W'.toBond
-      (C.bondsUpTo (P.oldOrder n) (ℓ.oldNbhd X (P.oldOrder n) 2))) :
-    Set.EqOn (ℓ.boxHalfData P X W).toBond (ℓ.boxHalfData P X W').toBond
-      (C.bondsUpTo (P.oldOrder n) (ℓ.oldNbhd X (P.oldOrder n) 3)) :=
-  Data.eqOn_piecewise (fun _ ⟨⟨_, hih, _⟩, hi, hm⟩ ↦ h (Scales.mk_mem_bondsUpTo hih
-    (bondsMeeting_oldNbhd_subset_bondsWithin hi (by omega) 1 hm))) fun _ _ ↦ rfl
+    (h : W.EqOnBondsUpTo (P.oldOrder n) (ℓ.oldNbhd X (P.oldOrder n) 2) W') :
+    (ℓ.boxHalfData P X W).EqOnBondsUpTo (P.oldOrder n) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      (ℓ.boxHalfData P X W') :=
+  Data.eqOn_piecewise (fun _ ⟨⟨_, hih, _⟩, hi, hm⟩ ↦ h.apply_eq hih
+    (bondsMeeting_oldNbhd_subset_bondsWithin hi (by omega) 1 hm)) fun _ _ ↦ rfl
 
 variable (P X) in
 /-- **`f_{h,1/2}` reads the data `W'` at the scales `≤ h` within `W_h^{∼2}` only** (Core,

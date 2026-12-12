@@ -27,7 +27,9 @@ Core are of this kind: the measure of the box of a component reads the field in 
 * `CoreLean.WilsonLoop.Data.toBond`, `Data.ofBond`, `Data.bondEquiv`: the data as a function on the
   bonds of all the scales.
 * `CoreLean.WilsonLoop.Data.EqOnBondsUpTo n W`: data which agree up to the order `n` on the bonds
-  in `W`, the agreement on `Scales.bondsUpTo n W`; `Data.eqOnBondsUpTo_iff`: order by order.
+  in `W`, the agreement on `Scales.bondsUpTo n W`; `Data.eqOnBondsUpTo_iff`: order by order;
+  `Data.EqOnBondsUpTo.apply_eq`: at a bond; `Data.dependsOnBonds_bondsUpTo_iff`: reading
+  `bondsUpTo n W` only is respecting it.
 * `CoreLean.WilsonLoop.Data.DependsOnBonds F B`: `F` reads the data on the bonds of `B` only.
 
 ## Main statements
@@ -200,7 +202,8 @@ variable (n W) in
 /-- **Data which agree up to the order `n` on the bonds in `W`**: they agree on the bonds
 `Scales.bondsUpTo n W` of the scales `i ≤ n` with both end-centres in `W`, that is, for every
 `i ≤ n` the data `V_i` and `V'_i` agree on the bonds of `T^{(i)}` with both ends at centres of
-cells in `W` (`Data.eqOnBondsUpTo_iff`).  It is a `Set.EqOn`, so its whole API applies.  On a union
+cells in `W` (`Data.eqOnBondsUpTo_iff`).  It is a `Set.EqOn`, so its whole API applies
+(`h.mono`, `h.union`, …); `Scales.bondsUpTo_mono` gives the smaller orders and sets.  On a union
 `W` of cells of `T^{(n)}` which contains `Ω₁`, for a sequence with `Ω_{n+1} = ∅`, the minimiser in
 the axial gauge on `W` reads the data only there (`Data.EqOnBondsUpTo.axialMinimiser_eq`). -/
 def EqOnBondsUpTo (V V' : Data G S) : Prop :=
@@ -221,23 +224,26 @@ theorem eqOnBondsIn (h : V.EqOnBondsUpTo n W V') {i : ℕ} (hi : i ≤ S.k) (hin
     EqOnBondsIn (n := S.cellNum i) ((S.cells i hi).pointsIn W) (V i) (V' i) :=
   eqOnBondsUpTo_iff.1 h i hi hin
 
+/-- **Data which agree up to the order `n` on the bonds in `W` agree at the bonds within `W` of the
+scales `i ≤ n`** (`Scales.bondsWithin`). -/
+theorem apply_eq (h : V.EqOnBondsUpTo n W V') {i : ℕ} {hi : i ≤ S.k} (hin : i ≤ n)
+    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ S.bondsWithin i hi W) : V i b.1 b.2 = V' i b.1 b.2 :=
+  h (Scales.mk_mem_bondsUpTo hin hb)
+
 variable (n W V) in
+/-- Data agree with themselves up to every order on the bonds in every set. -/
 @[refl]
 theorem refl : V.EqOnBondsUpTo n W V := Set.eqOn_refl _ _
 
+/-- Agreement up to an order on the bonds in a set is symmetric. -/
 @[symm]
 theorem symm (h : V.EqOnBondsUpTo n W V') : V'.EqOnBondsUpTo n W V :=
   Set.EqOn.symm h
 
+/-- Agreement up to an order on the bonds in a set is transitive. -/
 theorem trans (h : V.EqOnBondsUpTo n W V') (h' : V'.EqOnBondsUpTo n W V'') :
     V.EqOnBondsUpTo n W V'' :=
   Set.EqOn.trans h h'
-
-/-- Agreement up to the order `n` on the bonds in `W` gives agreement up to every smaller order
-on the bonds in every smaller set. -/
-theorem mono {m : ℕ} {W' : Finset (Site S.size)} (h : V.EqOnBondsUpTo n W V') (hm : m ≤ n)
-    (hW : W' ⊆ W) : V.EqOnBondsUpTo m W' V' :=
-  Set.EqOn.mono (Scales.bondsUpTo_mono hm hW) h
 
 end EqOnBondsUpTo
 
@@ -252,6 +258,12 @@ def DependsOnBonds (F : Data G S → α) (B : Set S.Bond) : Prop :=
   ∀ ⦃V V' : Data G S⦄, Set.EqOn V.toBond V'.toBond B → F V = F V'
 
 variable {F F' : Data G S → α} {B B' : Set S.Bond}
+
+/-- **A function reads `bondsUpTo n W` only iff it takes the same value at data which agree up to
+the order `n` on the bonds in `W`**, by definition. -/
+theorem dependsOnBonds_bondsUpTo_iff {n : ℕ} {W : Finset (Site S.size)} :
+    DependsOnBonds F (S.bondsUpTo n W) ↔ ∀ ⦃V V'⦄, V.EqOnBondsUpTo n W V' → F V = F V' :=
+  Iff.rfl
 
 /-- **`Data.DependsOnBonds` is Mathlib's `DependsOn`** for the data as a function on the bonds. -/
 theorem dependsOnBonds_iff_dependsOn_comp_ofBond :
