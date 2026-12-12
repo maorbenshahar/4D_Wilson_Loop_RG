@@ -54,9 +54,11 @@ to the levels, bounds the curvature of each level, and proves `S-lem:level-sums`
   `T^{(i)}` the momentum `θ(m) = a_i(p + 2πm)` modulo `2π`, the momentum of the label `q̃ + Km` of
   the lattice `(ℤ/K_i)^4` (`aliasLabel`, upstream's `MomentumTorus.Phi` for `K_i = (2r + 1)K`).
 * **The field of a level.**  The Supplement's field is `V_i = a_i Q_i H_k B`.  The Landau
-  operator `H_k` at the trivial pair is not defined on our lattice; `levelField` is defined from the
-  minimiser `A_*` of the proof of `S-lem:alias-summability`(ii), which has the curvature of `H_k B`
-  and differs from it by a gradient (the proof of `S-lem:top-taylor`, "The gauge parameter").  The
+  operator `H_k` at the trivial pair is not defined on our lattice; `levelField` is defined in
+  momentum space from the minimiser `A_*` of the proof of `S-lem:alias-summability`(ii), which has
+  the curvature of `H_k B` and differs from it by a gradient (the proof of `S-lem:top-taylor`, "The
+  gauge parameter").  It is the transform of `a_i Q_i A_*` with `A_*` on the fine lattice
+  (`Scales.levelField_eq_bondTransform`, `Core/AliasField.lean`).  The
   averages map gradients to gradients (Core `prop:momentum-space`(i)), and the forms of the levels
   are blind to gradients (`symbolForm_add_smul_d1sym`), so the forms of `S-lem:level-sums` are the
   same.  The averages `Q_i` act on the modes by their symbols `u_i v^{(i)}_μ` (Core
@@ -216,7 +218,9 @@ lattice `T^{(i)}` of the scales `S`:
 `V̌_{i,μ}(θ) = |T^{(i)}| Σ_{l : θ(l) = θ} a_i u_i(a_i(p + l)) v^{(i)}_μ(a_i(p + l)) â_{*,μ}(l)`,
 with `a_i = L^{-(k-i)}`, the symbols `u_i`, `v^{(i)}` of the average `Q_i` (upstream's `uk`,
 `vs` for the ratio `L^i`), and the amplitudes `â_*` of the minimiser (`aliasMinimiser`) for
-`2r + 1 = L^k`.  The minimiser differs from `H_k B` by a gradient (implementation notes). -/
+`2r + 1 = L^k`.  It is the transform of `a_i Q_i A_*` for the minimiser `A_*` on the fine lattice
+(`Scales.levelField_eq_bondTransform`, `Scales.bondField_levelField` in `Core/AliasField.lean`),
+which differs from `H_k B` by a gradient (implementation notes). -/
 def levelField (S : Scales) (k i : ℕ) (q : Site (S.cellNum k)) (c : Fin 4 → ℂ)
     (θ : Site (S.cellNum i)) (μ : Fin 4) : ℂ :=
   ((S.cellNum i : ℂ) ^ 4) * ∑ m ∈ box (Blocks.half S.L k) with aliasLabel (S.cellNum i) q m = θ,

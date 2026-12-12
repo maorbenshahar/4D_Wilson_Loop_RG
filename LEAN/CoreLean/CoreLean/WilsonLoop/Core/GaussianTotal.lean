@@ -348,12 +348,17 @@ constant gauge transformations, Core `lem:problem-covariance`, and the centre of
 and whose second derivative `Π_{j+1}` vanishes on the gradients (Core `prop:polarisation`(iii));
 so `S-lem:level-lift`(iv) gives `Π_ℒ(B₁, B₂) = Σ_j Π_{j+1}(a_{j+1} Q_{j+1} H_{n+1} B₁,
 a_{j+1} Q_{j+1} H_{n+1} B₂)`, which at `B₁ = B^*`, `B₂ = B` is the statement, the operators being
-real.  The transform of `a_{j+1} Q_{j+1} H_{n+1} B` is `levelField` up to the transform of a
-gradient (`S-lem:alias-summability`(ii), Core `eq:average-symbols`), on which `Π_{j+1}` vanishes
-(`polarisation_levelFunction_bondGradient`, a dependency of the proof).
-The Landau operator `H_{n+1}`, the averages `Q_{j+1}` and the maps `B_{j+1}` of `S-lem:level-lift`
-are not yet defined on our lattice; a split of this statement into the parts of
-`S-lem:level-lift` needs them. -/
+real.  The field `bondField (levelField …)` is `a_{j+1} Q_{j+1} A_*`
+(`Scales.bondField_levelField`, `Core/AliasField.lean`), with the minimiser `A_*` of
+`S-lem:alias-summability`(ii) in place of `H_{n+1} B`, from which it differs by a gradient, on
+which `Π_{j+1}` vanishes (`polarisation_levelFunction_bondGradient`, to be used in the proof).
+The averages `Q_{j+1}` (`Scales.levelAverage`), the lifts `B_{j+1}` (`levelLift`, moved by `w_B`)
+and the chain-rule part of `S-lem:level-lift`(iii) (`exists_hasFDerivAt_levelLift`) are defined
+and proved.  The Landau operator `H_{n+1}` is not defined on our lattice: the split of this
+statement into the parts of `S-lem:level-lift` needs the derivative `D B'_0(0)` of the fine lift
+(`fineLift`), applied componentwise to the plane wave `c e^{ip·y}`, to be `a_0 A_*` up to a
+gradient (`S-lem:level-lift`(ii) with `S-lem:alias-summability`(i),(ii)), and the second-order
+chain rule through `levelLift` of `S-lem:level-lift`(iv), neither of which is proved yet. -/
 theorem polarisationForm_gaussianTotal_planeWaveField [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,

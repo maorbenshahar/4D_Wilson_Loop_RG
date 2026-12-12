@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 import CoreLean.WilsonLoop.Core.ActivityTerm
 import CoreLean.WilsonLoop.Core.ActivityVanishing
 import CoreLean.WilsonLoop.Core.AdEquivariant
+import CoreLean.WilsonLoop.Core.AliasField
 import CoreLean.WilsonLoop.Core.AliasMinimiser
 import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.AverageCovariance
