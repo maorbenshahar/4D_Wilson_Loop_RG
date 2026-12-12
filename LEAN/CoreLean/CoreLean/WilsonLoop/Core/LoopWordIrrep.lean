@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.LoopArcs
 import CoreLean.WilsonLoop.Core.LoopWord
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
+import CoreLean.WilsonLoop.Lattice.GField
 
 /-!
 # The words of the loops at the data of [WL]: normalised traces and unitary transports
@@ -41,6 +42,7 @@ intervals, the word of the empty family is the observable ([WL] `sec:dressed-loo
   insertions.
 * `CoreLean.WilsonLoop.Ensemble.norm_familyLoopsWord_arc_le`: the same for the transports along
   the arcs of the loops outside the intervals.
+* `CoreLean.WilsonLoop.Irrep.coe_toHom_hol`: `π(U(γ)) = π(U(b₁)) ⋯ π(U(b_k))`.
 * `CoreLean.WilsonLoop.ArcSplitting.loopWord_hol`: the word of a loop at the transports of its
   intervals is the character `χ(U(C))`.
 * `CoreLean.WilsonLoop.Ensemble.loopsWord_arcTransport_intervalTransport`: the word of the loops
@@ -88,6 +90,15 @@ theorem norm_familyLoopsWord_irrep_le (π : κ → Irrep G) (g : ∀ c, Fin (k c
       ∏ a, ‖Y a‖ :=
   norm_familyLoopsWord_apply_le_of_norm_le_one (fun _ ↦ norm_ntrL_le_one)
     (fun c _ ↦ ((π c).norm_toHom _).le) Y
+
+/-- **The transport along a path in a representation** is the ordered product of the transports
+along its bonds: `π(U(γ)) = π(U(b₁)) ⋯ π(U(b_k))`. -/
+theorem Irrep.coe_toHom_hol {m : ℕ} (π : Irrep G) (V : GField G m) (γ : List (Bond m)) :
+    (π.toHom (V.hol γ) : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
+      (γ.map fun b ↦ (π.toHom (V.val b) : Matrix (Fin π.dim) (Fin π.dim) ℂ)).prod := by
+  rw [GField.hol_eq_prod, map_list_prod, SubmonoidClass.coe_list_prod, List.map_map,
+    List.map_map]
+  rfl
 
 /-- **The word of a loop at the transports of its intervals is the character**: for a splitting
 of a path `γ` into arcs `J_j` and intervals `I_j`, the word with the transports `π(U(J_j))` along

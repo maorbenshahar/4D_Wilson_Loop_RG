@@ -518,6 +518,7 @@ import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
+import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
 import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
 import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic

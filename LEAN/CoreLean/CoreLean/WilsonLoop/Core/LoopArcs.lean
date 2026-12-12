@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
+import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
 import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
 import CoreLean.WilsonLoop.Proof.Refine
 
@@ -47,6 +48,9 @@ done here).
   splitting with the interleaved list `[J_0, I_1, J_1, …, I_k, J_k]`, or with pieces of given
   lengths.
 * `CoreLean.WilsonLoop.ArcSplitting.copy`: the splitting of a path equal to the given one.
+* `CoreLean.WilsonLoop.ArcSplitting.ofTokens`: the splitting of a path read as a sequence of
+  tokens, bonds outside the intervals and intervals; the arcs are the runs of bonds between the
+  intervals (`List.splitAtInr`).
 * `CoreLean.WilsonLoop.ArcSplitting.flatMap`, `CoreLean.WilsonLoop.ArcSplitting.refine`: the
   splitting of the image of a path under `List.flatMap f`, and of a path read on a finer lattice.
 
@@ -72,6 +76,8 @@ done here).
   reading of `γ` begins.
 * `CoreLean.WilsonLoop.refinePath_rotate`, `List.IsRotated.refinePath`: reading a rotated path on
   a finer lattice is rotating the path read there.
+* `CoreLean.WilsonLoop.ArcSplitting.prod_map_ofTokens`: the product along the tokens is the
+  product `f(J_0) g(I_1) f(J_1) ⋯ g(I_k) f(J_k)` along the splitting.
 * `CoreLean.WilsonLoop.ArcSplitting.ofList_toList`,
   `CoreLean.WilsonLoop.ArcSplitting.eq_ofLengths`: every splitting is the splitting with its
   interleaved list, and with the lengths of its pieces.
@@ -461,6 +467,53 @@ variable {β' : Type*} (S : ArcSplitting γ k) (f : β → List β')
     (S.flatMap f).interval j = (S.interval j).flatMap f := rfl
 
 end Constructions
+
+/-! ### The splitting of a sequence of tokens -/
+
+section Tokens
+
+variable {α δ : Type*} (s : ℕ) (t : List (α ⊕ δ)) (F : α → List β) (G : δ → List β)
+  (ht : t.flatMap (Sum.elim F G) = γ.rotate s)
+
+/-- **The splitting of a sequence of tokens**: the path `γ`, read from its bond `s`, is a
+sequence `t` of tokens, `inl a` standing for the bonds `F a` outside the intervals and `inr d`
+for an interval with the bonds `G d`.  The intervals are the `inr`s of `t` in order, and the arcs
+outside them are the runs of `inl`s between them (`List.splitAtInr`).  In [WL] a loop with the
+intervals of a family collapsed is such a sequence, of fine bonds and of intervals. -/
+def ofTokens : ArcSplitting γ (t.filterMap Sum.getRight?).length where
+  start := s
+  arc := Fin.cases (t.splitAtInr.1.flatMap F) fun j ↦ (t.splitAtInr.2[j.1]'(by simp)).2.flatMap F
+  interval j := G (t.filterMap Sum.getRight?)[j]
+  rotate_eq := by
+    rw [← ht, List.flatMap_elim_eq_splitAtInr, List.flatMap_def (l := t.splitAtInr.2),
+      List.map_splitAtInr_snd_eq_ofFn (H := fun d r ↦ G d ++ r.flatMap F)]
+    rfl
+
+@[simp] theorem ofTokens_start : (ofTokens s t F G ht).start = s := rfl
+
+@[simp] theorem ofTokens_arc_zero : (ofTokens s t F G ht).arc 0 = t.splitAtInr.1.flatMap F := rfl
+
+@[simp] theorem ofTokens_arc_succ (j : Fin (t.filterMap Sum.getRight?).length) :
+    (ofTokens s t F G ht).arc j.succ = (t.splitAtInr.2[j.1]'(by simp)).2.flatMap F := rfl
+
+/-- The intervals of the splitting of a sequence of tokens are those of its `inr`s, in order. -/
+@[simp] theorem ofTokens_interval (j : Fin (t.filterMap Sum.getRight?).length) :
+    (ofTokens s t F G ht).interval j = G (t.filterMap Sum.getRight?)[j] := rfl
+
+/-- **The product along the tokens is the product along the splitting**: for values `f` of the
+bonds and `g` of the intervals in a monoid, the product of the values of the tokens, an `inl a`
+having the product of the values along `F a`, is `f(J_0) g(I_1) f(J_1) ⋯ g(I_k) f(J_k)`, with the
+products `f(J)` of the values along the arcs. -/
+theorem prod_map_ofTokens {M : Type*} [Monoid M] (f : β → M) (g : δ → M) :
+    (t.map (Sum.elim (fun a ↦ ((F a).map f).prod) g)).prod =
+      (((ofTokens s t F G ht).arc 0).map f).prod *
+        (List.ofFn fun j ↦ g (t.filterMap Sum.getRight?)[j] *
+          (((ofTokens s t F G ht).arc j.succ).map f).prod).prod := by
+  rw [List.prod_map_elim_eq_splitAtInr,
+    List.map_splitAtInr_snd_eq_ofFn (H := fun d r ↦ g d * (r.map fun a ↦ ((F a).map f).prod).prod)]
+  simp [List.flatMap_def, List.prod_flatten, Function.comp_def]
+
+end Tokens
 
 end Generic
 

@@ -22,8 +22,8 @@ run of consecutive positions of its list (`CoreLean.WilsonLoop.CyclicArc`).
 ## Main definitions
 
 * `CoreLean.WilsonLoop.CyclicArc P`: the `len ≤ P` consecutive positions from `start` of a cyclic
-  sequence of `P` positions; `CyclicArc.positions`, and `CyclicArc.elems γ a`, the elements of a
-  cyclic list along the arc.
+  sequence of `P` positions; `CyclicArc.positions`, `CyclicArc.toList` (the positions in order),
+  and `CyclicArc.elems γ a`, the elements of a cyclic list along the arc.
 * `CoreLean.WilsonLoop.InsertionGroup g γ`: a group on the grid `g` (`π_j`) and the loops `γ`.
 * `InsertionGroup.loops` (`𝕃(W)`), `InsertionGroup.IsCross` (a *cross group*, `|𝕃(W)| ≥ 2`),
   `InsertionGroup.places` (the positions of the intervals on the loops).
@@ -36,7 +36,7 @@ run of consecutive positions of its list (`CoreLean.WilsonLoop.CyclicArc`).
 ## Main statements
 
 * `CyclicArc.card_positions`, `CyclicArc.mem_elems`: an arc has `len` positions, and its elements
-  are those of the list at its positions.
+  are those of the list at its positions; `CyclicArc.elems_eq_map_get`: in order.
 * `InsertionGroup.card_places`: the intervals of a group have `Σ_I |I|` positions.
 * `InsertionGroup.exists_intervals_eq_singleton`: a group which is not a cross group has one
   interval, its arc.
@@ -108,6 +108,10 @@ variable {P : ℕ} (a : CyclicArc P)
 /-- The position `start + i` modulo `P`, the `i`-th position of the arc for `i < len`. -/
 def pos (i : ℕ) : Fin P := ⟨(a.start + i) % P, Nat.mod_lt _ a.start.pos⟩
 
+@[simp]
+theorem pos_zero : a.pos 0 = a.start :=
+  Fin.ext (by simp [pos, Nat.mod_eq_of_lt a.start.isLt])
+
 /-- The positions of the arc. -/
 def positions : Finset (Fin P) := (range a.len).image a.pos
 
@@ -156,6 +160,31 @@ theorem mem_elems {β : Type*} {γ : List β} {a : CyclicArc γ.length} {b : β}
     simp [pos, add_comm]
   · rw [← h, ← hp]
     simp [pos, add_comm]
+
+variable (a) in
+/-- **The positions of an arc, in order**: `start, start + 1, …, start + len - 1` modulo `P`. -/
+def toList : List (Fin P) := (List.range a.len).map a.pos
+
+@[simp]
+theorem length_toList : a.toList.length = a.len := by
+  simp [toList]
+
+@[simp]
+theorem getElem_toList {i : ℕ} (hi : i < a.toList.length) : a.toList[i] = a.pos i := by
+  simp [toList]
+
+@[simp]
+theorem mem_toList {p : Fin P} : p ∈ a.toList ↔ p ∈ a.positions := by
+  simp [toList, mem_positions]
+
+theorem nodup_toList : a.toList.Nodup :=
+  List.nodup_range.map_on fun _ hi _ hj h ↦ injOn_pos (by simpa using hi) (by simpa using hj) h
+
+/-- **The elements of a cyclic list along an arc** are its elements at the positions of the arc,
+in order. -/
+theorem elems_eq_map_get {β : Type*} (γ : List β) (a : CyclicArc γ.length) :
+    elems γ a = a.toList.map γ.get :=
+  List.ext_getElem (by simp) fun i _ _ ↦ by simp [elems, List.getElem_rotate, pos, add_comm]
 
 /-- **The places of an arc on one of several cyclic sequences**: the positions of the arc `a` on
 the sequence `c`, as places `(c, p)`. -/
