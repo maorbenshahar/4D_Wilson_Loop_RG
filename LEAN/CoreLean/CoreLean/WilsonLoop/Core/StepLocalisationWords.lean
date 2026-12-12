@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.LocalisationNumbers
-import CoreLean.WilsonLoop.Core.WordExpansionStep
+import CoreLean.WilsonLoop.Core.StepWordExpansion
 
 /-!
 # The expansion of the words at the step `n`
@@ -40,6 +39,9 @@ of the localisation expansion and of `thm:step-identity`.
   of a loop ([WL]'s range): the cubes of the transport along `b` are `{Δ_b}`.
 * **The term of `𝔜 = ∅`** is the product of the leading words at `U_{n+1}`, those of the step
   `n + 1` (`IsArcFamily.expansionTerm_moveTransport_empty_eq_prod`).
+* **Families with insertions.**  The statements for every family `𝔅` with covariant insertions
+  are in `Core/StepWordExpansion.lean`; each statement of this file is its counterpart there at
+  `𝔅 = ∅`, with no insertions, through `IsArcFamily.prod_ntrL_hol_eq_sum_of_word_eq_sum`.
 
 ## References
 
@@ -97,10 +99,11 @@ theorem IsLocalisationField.prod_ntrL_hol_eq_sum (hF : S.IsLocalisationField R �
           (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅),
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅)
           (fun _ ↦ ntrL) (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background B' π)
-          (fun _ W ↦ isEmptyElim W) 𝔜 := by
-  obtain ⟨hmem, u, hu⟩ := hF.exists_move_eq_smul B' hB' hB'ε
-  exact h.prod_ntrL_hol_eq_sum_of_move_eq_smul hG (C.pi n hk.le) _ S.background π _
-    hF.isLocal (hF.fieldRadius_eq ▸ hB'ε) (fun _ ↦ mem_singleton_self _) hγ hmem hu
+          (fun _ W ↦ isEmptyElim W) 𝔜 :=
+  h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
+    hF.word_blockBackground_eq_sum hG π hγ h
+      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
+      (by simp) (by simp) one_lt_two B' hB' hB'ε (by simp)
 
 /-- **[WL] `lem:word-expansion` for the empty family at the configuration of integration** ([WL]
 `sec:localisation-expansion`, "The expansion of a word", with `𝔅 = ∅`): for a field `𝐇` of the
@@ -124,9 +127,11 @@ theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum
           (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅),
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅)
           (fun _ ↦ ntrL) (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
-          (fun _ W ↦ isEmptyElim W) 𝔜 := by
-  rw [S.oldBackground_eq_blockBackground A]
-  exact hF.prod_ntrL_hol_eq_sum hG π hγ h _ (S.moveField_mem_lie A) hA
+          (fun _ W ↦ isEmptyElim W) 𝔜 :=
+  h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
+    hF.word_oldBackground_eq_sum hG π hγ h
+      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
+      (by simp) (by simp) one_lt_two A hA (by simp)
 
 /-- **[WL] `lem:word-expansion` for the empty family at the configuration of integration, on the
 fluctuations with `g_n‖A‖_∞ ≤ a`** ([WL] `sec:localisation-expansion`: `g_n‖A‖_∞` small enough
@@ -152,8 +157,11 @@ theorem IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomai
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅)
           (fun _ ↦ ntrL) (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
-  hF.prod_ntrL_hol_oldBackground_eq_sum hG π hγ h A
-    ((S.norm_moveField_le hS hg ha haa₈ hA).trans_lt haε)
+  h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
+    hF.word_oldBackground_eq_sum_of_mem_fluctDomain hG π hγ h
+      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
+      (by simp) (by simp) one_lt_two hS hg ha haa₈
+      haε hA (by simp)
 
 end HistoryTests.BoundaryChangeStep
 
@@ -180,7 +188,7 @@ coordinate setting at `a` (`isCoordinateStep_div`), and
 `IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain` applies. -/
 theorem prod_ntrL_hol_oldBackground_eq_sum (hP : P.IsCoordinateThreshold hr hG)
     (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁)
-    (hF : S.IsLocalisationField R ε CH F) (hG' : G.LieInput)
+    (hF : S.IsLocalisationField R ε CH F)
     [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
     {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
     {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
@@ -193,10 +201,13 @@ theorem prod_ntrL_hol_oldBackground_eq_sum (hP : P.IsCoordinateThreshold hr hG)
       ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints ∅
           (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅),
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅)
-          (fun _ ↦ ntrL) (F.moveTransport hG' ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
+          (fun _ ↦ ntrL) (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
-  hF.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain hG' π hγ h
-    (hP.isCoordinateStep_div hS ha₇) hg ha le_rfl haε hA
+  h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
+    hP.word_oldBackground_eq_sum π hγ h
+      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
+      (by simp) (by simp) one_lt_two hS hF hg ha ha₇
+      haε hA (by simp)
 
 end LocalisationNumbers.IsCoordinateThreshold
 
@@ -221,7 +232,7 @@ The step is in the coordinate setting (`isCoordinateStep_fibreStep`) at the radi
 (`FluctuationScaleHyp.mul_stepRadius_le`), and
 `IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain` applies. -/
 theorem prod_ntrL_hol_oldBackground_fibreStep_eq_sum (hw : w ∈ T.regularSet σ.region Vout)
-    (hF : (T.fibreStep σ w Vout).IsLocalisationField R ε CH F) (hG' : G.LieInput)
+    (hF : (T.fibreStep σ w Vout).IsLocalisationField R ε CH F)
     [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
     {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
     {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
@@ -235,13 +246,14 @@ theorem prod_ntrL_hol_oldBackground_fibreStep_eq_sum (hw : w ∈ T.regularSet σ
       ∑ 𝔜 ∈ (C.pi n hk.le).activeFamilies ints ∅
           (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅),
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2}) (fun _ ↦ ∅)
-          (fun _ ↦ ntrL) (F.moveTransport hG' ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background
+          (fun _ ↦ ntrL) (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background
             ((T.fibreStep σ w Vout).moveField A) π)
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
-  have hS := T.isCoordinateStep_fibreStep hw
-  hF.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain hG' π hγ h
-    ⟨hS.isStepReferenceFamily, hS.mem_stepRegularSet, T.hyp.mul_stepRadius_le⟩ T.hyp.g_pos.le
-    (H.stepRadius_nonneg O n) le_rfl hε hA
+  h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
+    T.word_oldBackground_fibreStep_eq_sum π hγ h
+      (fun _ ↦ isClassFunction_ntrL) 0 (X := fun _ ↦ ∅) (D := fun _ ↦ Set.univ) (Y := fun _ _ ↦ 0)
+      (by simp) (by simp) one_lt_two hw hF hε
+      hA (by simp)
 
 end HistoryTests.StepIdentitySetting
 

@@ -33,9 +33,9 @@ under the `G`-valued gauge transformations"), and so are the sets `𝒟_W` of
   `CoreLean.WilsonLoop.PairOn.ofCurrent_smul`, `CoreLean.WilsonLoop.PairOn.ofCurrent_toConfig_smul`:
   the pair of a gauge transform of a configuration, by a gauge transformation with values in `G`,
   is the transform of its pair.
-* `CoreLean.WilsonLoop.PairOn.isGaugeInvariant_univ`, `PairOn.IsGaugeInvariant.inter`,
-  `PairOn.IsGaugeInvariant.preimage_restrict`, `PairOn.isGaugeInvariant_setOf_isReal`: gauge
-  invariant sets.
+* `CoreLean.WilsonLoop.PairOn.IsGaugeInvariant.smul_mem_iff`, `PairOn.isGaugeInvariant_univ`,
+  `PairOn.IsGaugeInvariant.inter`, `PairOn.IsGaugeInvariant.preimage_restrict`,
+  `PairOn.isGaugeInvariant_setOf_isReal`: gauge invariant sets.
 
 ## Implementation notes
 
@@ -121,6 +121,14 @@ steps on `X^+_W`, and the sets `𝒟_W` of `eq:production-space` on which the in
 defined, are gauge invariant ([WL], the proof of `prop:one-carried`, "(ii), the gauge"). -/
 def IsGaugeInvariant (D : Set (PairOn N X)) : Prop :=
   ∀ v : GaugeTransform G.carrier n, ∀ q ∈ D, GaugeTransform.map G.carrier.subtype v • q ∈ D
+
+/-- **A pair lies in a gauge invariant set iff its transforms do.** -/
+theorem IsGaugeInvariant.smul_mem_iff {D : Set (PairOn N X)} (hD : IsGaugeInvariant G D)
+    (v : GaugeTransform G.carrier n) {q : PairOn N X} :
+    GaugeTransform.map G.carrier.subtype v • q ∈ D ↔ q ∈ D := by
+  refine ⟨fun h ↦ ?_, hD v q⟩
+  have := hD v⁻¹ _ h
+  rwa [← mul_smul, ← map_mul, inv_mul_cancel, map_one, one_smul] at this
 
 /-- The set of all the pairs is gauge invariant. -/
 theorem isGaugeInvariant_univ : IsGaugeInvariant G (Set.univ : Set (PairOn N X)) :=

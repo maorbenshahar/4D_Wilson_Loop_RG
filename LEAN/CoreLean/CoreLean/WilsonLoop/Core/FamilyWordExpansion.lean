@@ -42,6 +42,10 @@ local analytic factors (`IsArcFamily.dependsOnTouching_factorTensor`,
   `CoreLean.WilsonLoop.IsArcFamily.paramExp_expansionTerm_empty`,
   `CoreLean.WilsonLoop.IsArcFamily.paramExp_expansionTerm_empty_eq_prod`: the same for any graph
   of the components and any sets of the factors.
+* `CoreLean.WilsonLoop.CubeGrid.activeFamilies_congr`,
+  `CoreLean.WilsonLoop.IsArcFamily.expansionTerm_congr_dep`: the range and the terms read the
+  dependence sets of the members only; `CoreLean.WilsonLoop.IsArcFamily.expansionTerm_empty_family`:
+  for the empty family the terms read neither the dependence sets nor the insertions.
 * `CoreLean.WilsonLoop.CubeGrid.mem_activeFamilies_iff`: the families of the sum in the terms of
   [WL]'s dependence sets; `CoreLean.WilsonLoop.CubeGrid.mem_activeFamilies_singleton_iff`: for the
   single cube in which each bond lies, [WL]'s range.
@@ -136,6 +140,16 @@ theorem IsArcFamily.analyticOnNhd_factorTensor (h : IsArcFamily ints 𝔅)
       (inr_mem_familyFactors.1 ha)).toLinearIsometry.toContinuousLinearMap _).comp
       (hY ⟨W, inr_mem_familyFactors.1 ha⟩ s hs)
 
+/-- **The cubes of the factors read the dependence sets of the members only**: two assignments
+of dependence sets which agree on the members give the same cubes to the factors of the word. -/
+theorem CubeGrid.familyFactorCubes_congr {dep' : Q → Finset (Site n)}
+    (hdep : ∀ W ∈ 𝔅, dep W = dep' W) {a : (Σ c, Fin (γ c).length) ⊕ Q}
+    (ha : a ∈ familyFactors ints 𝔅) :
+    g.familyFactorCubes γ bc dep a = g.familyFactorCubes γ bc dep' a := by
+  obtain x | W := a
+  · rfl
+  · simp only [familyFactorCubes_inr, hdep W (inr_mem_familyFactors.1 ha)]
+
 /-! ### The term of a family of components -/
 
 section Term
@@ -196,6 +210,13 @@ theorem CubeGrid.mem_activeFamilies_singleton_iff {Δ : Bond n → g.Idx}
   rw [g.mem_activeFamilies_iff (fun b ↦ {Δ b}) dep fun W hW I hI x hx ↦
     singleton_subset_iff.2 (hdep W hW I hI x hx)]
   simp only [disjoint_singleton_right, not_not]
+
+/-- The active families read the dependence sets of the members only. -/
+theorem CubeGrid.activeFamilies_congr {dep' : Q → Finset (Site n)}
+    (hdep : ∀ W ∈ 𝔅, dep W = dep' W) :
+    g.activeFamilies ints 𝔅 bc dep = g.activeFamilies ints 𝔅 bc dep' := by
+  rw [activeFamilies, activeFamilies,
+    biUnion_congr rfl fun a ha ↦ g.familyFactorCubes_congr bc dep hdep ha]
 
 /-- The empty family is active: the term of `𝔜 = ∅` is in the sum. -/
 @[simp]
@@ -271,6 +292,28 @@ theorem IsArcFamily.expansionTerm_eq_glue (h : IsArcFamily ints 𝔅) (τ : ∀ 
           fun a : familyFactors ints 𝔅 ↦ g.familyFactorCubes γ bc dep a)
         (h.groupTensor g bc dep τ u Y (𝔜.sup id)) :=
   rfl
+
+/-- **The term reads the dependence sets of the members only**: two assignments of dependence
+sets which agree on the members give the same term `w(𝔅, 𝔜)`. -/
+theorem IsArcFamily.expansionTerm_congr_dep (h : IsArcFamily ints 𝔅) {dep' : Q → Finset (Site n)}
+    (hdep : ∀ W ∈ 𝔅, dep W = dep' W) (τ : ∀ c, 𝒜 c →L[ℂ] ℂ)
+    (u : (g.Idx → ℂ) → ∀ c, Bond n → 𝒜 c) (Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, 𝒜 I.1.1)
+    (𝔜 : Finset (Finset g.Idx)) :
+    h.expansionTerm g bc dep τ u Y 𝔜 = h.expansionTerm g bc dep' τ u Y 𝔜 := by
+  have hD : (fun a : familyFactors ints 𝔅 ↦ g.familyFactorCubes γ bc dep a) =
+      fun a : familyFactors ints 𝔅 ↦ g.familyFactorCubes γ bc dep' a :=
+    funext fun a ↦ g.familyFactorCubes_congr bc dep hdep a.2
+  rw [expansionTerm, expansionTerm, hD]
+
+/-- **For the empty family the term reads neither the dependence sets nor the insertions**: the
+family has no members. -/
+theorem IsArcFamily.expansionTerm_empty_family (h : IsArcFamily ints (∅ : Finset Q))
+    (dep' : Q → Finset (Site n)) (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (u : (g.Idx → ℂ) → ∀ c, Bond n → 𝒜 c)
+    (Y Y' : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W, 𝒜 I.1.1)
+    (𝔜 : Finset (Finset g.Idx)) :
+    h.expansionTerm g bc dep τ u Y 𝔜 = h.expansionTerm g bc dep' τ u Y' 𝔜 := by
+  rw [h.expansionTerm_congr_dep g bc dep (dep' := dep') (by simp),
+    show Y = Y' from funext fun _ ↦ funext fun W ↦ isEmptyElim W]
 
 end Groups
 

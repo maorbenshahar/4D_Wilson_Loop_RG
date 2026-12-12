@@ -375,6 +375,7 @@ import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 import CoreLean.WilsonLoop.Core.StepWalks
 import CoreLean.WilsonLoop.Core.StepWalksExistence
 import CoreLean.WilsonLoop.Core.StepWeights
+import CoreLean.WilsonLoop.Core.StepWordExpansion
 import CoreLean.WilsonLoop.Core.StraightAverages
 import CoreLean.WilsonLoop.Core.SuccessiveSequences
 import CoreLean.WilsonLoop.Core.SupportBridge
