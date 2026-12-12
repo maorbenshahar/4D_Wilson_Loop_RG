@@ -44,7 +44,8 @@ steps, which are here named theorems:
   `Core/MinimalSymbolTaylor.lean`), and
   `exists_norm_levelSymbol_le`: `‖r_{j+1}(θ)‖ ≤ C_R |θ|^{5/2} + ε_𝕋`, the third relation.
 * `gaussianTotal_comp_latticeSymm`: `ℒ_{n+1}` is invariant under the symmetries of `T^{(n+1)}`
-  (stronger than the source's use of it; sorried).
+  (stronger than the source's use of it), from the invariance of every term
+  (`levelNormalisation_levelMinimiser_comp_latticeSymm`).
 * `polarisationForm_gaussianTotal_planeWaveField`: `S-lem:level-lift`(iv) for the Gaussian total on
   a plane wave, `Π_ℒ(B^*, B) = Σ_j Π_{j+1}(V_{j+1}^*, V_{j+1})`, from its form for one level
   (`polarisationForm_comp_chainMinimiser_planeWaveField`, `Core/LevelLiftPolarisation.lean`).
@@ -307,19 +308,29 @@ support for it is that of the terms of the levels: Supplement `S-lem:zero-order-
 (iv) (the isometries which preserve `T^{(j)}`), Core `lem:minimal-sums`(iii) and [WL]
 `lem:zero-coupling-family`, as for `levelFunction_comp_latticeSymm`.
 
-The proof is that of `levelFunction_comp_latticeSymm`, at every term `log Z^{(j)}(U_{n+1}(e^{iB}))`:
+The proof is that of `levelFunction_comp_latticeSymm`, at every term `log Z^{(j)}(U_{n+1}(e^{iB}))`
+(`levelNormalisation_levelMinimiser_comp_latticeSymm` at the level `n + 1` and the step `j`):
 `U_{n+1}(e^{i hB}) = (ĥ⁻¹ U_{n+1}(e^{iB}))^u` (`ZeroCouplingSetting.levelMinimiser_latticeSymm`),
 `Z^{(j)}` is gauge invariant at `U_{n+1}(e^{iB})` for `B` near `0` (`gaussianNormalisation_gauge`;
-the transports of the step `j` at `U_{n+1}(e^{iB})` must be seen to be means) and invariant under
-the lift `ĥ` of `h` to the fine lattice, which is the lift of a symmetry of `T^{(j+1)}` (the
-refinement of `h`; `gaussianNormalisation_latticeSymm`). -/
+the transports of the step `j` are means there,
+`eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le`) and invariant under the lift `ĥ`
+of `h` to the fine lattice, which is the lift of a symmetry of `T^{(j+1)}` (the refinement of `h⁻¹`,
+`CubeGrid.liftSymm_refineSymm`; `gaussianNormalisation_latticeSymm`). -/
 theorem gaussianTotal_comp_latticeSymm :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ h : LatticeSymm ((P.chainScales n m).cellNum (n + 1)),
           P.gaussianTotal n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
             P.gaussianTotal n m := by
-  sorry
+  refine Eventually.of_forall fun P n m hm h ↦ ?_
+  filter_upwards [eventually_all.2 fun j : Fin (n + 1) ↦
+    levelNormalisation_levelMinimiser_comp_latticeSymm P hm le_rfl j.is_le h] with B hB
+  simp only [Function.comp_apply, ZeroCouplingSetting.gaussianTotal]
+  refine Finset.sum_congr rfl fun j _ ↦ congrArg Real.log ?_
+  -- `exact congrArg Real.log (hB j)` hits the maximum recursion depth: unfold the composition
+  have := hB j
+  rw [Function.comp_apply] at this
+  exact this
 
 /-- **The Gaussian total is invariant under the translations of `T^{(n+1)}`** near `0`, in the
 regime, on every torus of the chain which admits the step `n + 1`: the hypothesis of
