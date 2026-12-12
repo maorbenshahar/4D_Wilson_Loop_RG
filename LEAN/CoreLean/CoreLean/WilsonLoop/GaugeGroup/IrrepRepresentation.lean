@@ -17,6 +17,8 @@ their normalised characters are the characters of Mathlib divided by the dimensi
 
 * `CoreLean.WilsonLoop.Irrep.toRepresentation`: `π` as a `Representation ℂ G (Fin (dim π) → ℂ)`,
   `g ↦ (v ↦ π(g) v)`.
+* `CoreLean.WilsonLoop.Irrep.intertwiningMapOfMatrix`: a matrix `A` with `A π(g) = σ(g) A` as an
+  intertwining map `v ↦ A v` from `π.toRepresentation` to `σ.toRepresentation`.
 
 ## Main statements
 
@@ -26,6 +28,8 @@ their normalised characters are the characters of Mathlib divided by the dimensi
 * `CoreLean.WilsonLoop.Irrep.continuous_toRepresentation_apply`: the orbit maps are continuous.
 * `CoreLean.WilsonLoop.Irrep.isIntertwiningMap_toLin'_iff`: a matrix `A` intertwines two
   representations `π`, `σ` if and only if `A π(g) = σ(g) A` for every `g`.
+* `CoreLean.WilsonLoop.Irrep.intertwiningMapOfMatrix_eq_zero_iff`: the intertwining map of `A` is
+  `0` if and only if `A = 0`.
 * `CoreLean.WilsonLoop.Irrep.isIrreducible_toRepresentation` (an instance): `π.toRepresentation`
   is irreducible.
 * `CoreLean.WilsonLoop.Irrep.character_eq_inv_dim_mul_toRepresentation_character`: the
@@ -103,6 +107,40 @@ theorem isIntertwiningMap_toLin'_iff {σ : Irrep G} {A : Matrix (Fin σ.dim) (Fi
         (σ.toHom g : Matrix (Fin σ.dim) (Fin σ.dim) ℂ) * A := by
   simp only [Representation.isIntertwiningMap_iff_comp, toRepresentation_apply,
     ← Matrix.toLin'_mul, (EmbeddingLike.injective Matrix.toLin').eq_iff]
+
+/-- A matrix `A` with `A π(g) = σ(g) A` for every `g`, as the intertwining map `v ↦ A v` from
+`π.toRepresentation` to `σ.toRepresentation`. -/
+noncomputable def intertwiningMapOfMatrix {σ : Irrep G} {A : Matrix (Fin σ.dim) (Fin π.dim) ℂ}
+    (hA : ∀ g : G.carrier, A * (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
+      (σ.toHom g : Matrix (Fin σ.dim) (Fin σ.dim) ℂ) * A) :
+    π.toRepresentation.IntertwiningMap σ.toRepresentation :=
+  (Matrix.toLin' A).intertwiningMap_of_isIntertwiningMap _ _ (isIntertwiningMap_toLin'_iff.2 hA).1
+
+section IntertwiningMapOfMatrix
+
+variable {σ : Irrep G} {A : Matrix (Fin σ.dim) (Fin π.dim) ℂ}
+  (hA : ∀ g : G.carrier, A * (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
+    (σ.toHom g : Matrix (Fin σ.dim) (Fin σ.dim) ℂ) * A)
+
+@[simp]
+theorem toLinearMap_intertwiningMapOfMatrix :
+    (intertwiningMapOfMatrix hA).toLinearMap = Matrix.toLin' A :=
+  rfl
+
+@[simp]
+theorem coe_intertwiningMapOfMatrix : ⇑(intertwiningMapOfMatrix hA) = A.mulVec :=
+  rfl
+
+theorem intertwiningMapOfMatrix_apply (v : Fin π.dim → ℂ) :
+    intertwiningMapOfMatrix hA v = A.mulVec v :=
+  rfl
+
+@[simp]
+theorem intertwiningMapOfMatrix_eq_zero_iff : intertwiningMapOfMatrix hA = 0 ↔ A = 0 := by
+  rw [← Matrix.toLin'.injective.eq_iff, map_zero, ← toLinearMap_intertwiningMapOfMatrix hA]
+  exact ⟨congrArg _, fun h ↦ Representation.IntertwiningMap.ext h⟩
+
+end IntertwiningMapOfMatrix
 
 variable (π)
 

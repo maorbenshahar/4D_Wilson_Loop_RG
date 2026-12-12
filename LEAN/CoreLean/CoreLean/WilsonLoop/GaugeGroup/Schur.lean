@@ -16,6 +16,8 @@ or invertible.
   normalised trace `tr`.
 * `CoreLean.WilsonLoop.Irrep.bijective_mulVec_or_eq_zero`: **Schur's lemma for two
   representations**: a matrix `A` with `A π(g) = σ(g) A` is `0` or bijective.
+* `CoreLean.WilsonLoop.Irrep.equivOfIntertwining`: a nonzero such `A` is an equivalence of the
+  representations.
 * `CoreLean.WilsonLoop.Irrep.commute_toHom_center`: the image of a central element commutes with
   `π(G)`.
 
@@ -70,12 +72,24 @@ every `g` is `0`, or it is bijective (so that `π` and `σ` are equivalent). -/
 theorem bijective_mulVec_or_eq_zero {σ : Irrep G} {A : Matrix (Fin σ.dim) (Fin π.dim) ℂ}
     (hA : ∀ g : G.carrier, A * (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
       (σ.toHom g : Matrix (Fin σ.dim) (Fin σ.dim) ℂ) * A) :
-    Function.Bijective A.mulVec ∨ A = 0 := by
-  refine (Representation.IsIrreducible.bijective_or_eq_zero
-    ((Matrix.toLin' A).intertwiningMap_of_isIntertwiningMap π.toRepresentation
-      σ.toRepresentation (isIntertwiningMap_toLin'_iff.2 hA).1)).imp id fun h ↦ ?_
-  exact Matrix.toLin'.injective <|
-    (congrArg Representation.IntertwiningMap.toLinearMap h).trans (map_zero Matrix.toLin').symm
+    Function.Bijective A.mulVec ∨ A = 0 :=
+  (Representation.IsIrreducible.bijective_or_eq_zero (intertwiningMapOfMatrix hA)).imp id
+    (intertwiningMapOfMatrix_eq_zero_iff hA).1
+
+/-- **Schur's lemma for two irreducible representations**: a nonzero matrix `A` with
+`A π(g) = σ(g) A` for every `g` is an equivalence of `π` with `σ`, `v ↦ A v`. -/
+noncomputable def equivOfIntertwining {σ : Irrep G} {A : Matrix (Fin σ.dim) (Fin π.dim) ℂ}
+    (hA : ∀ g : G.carrier, A * (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
+      (σ.toHom g : Matrix (Fin σ.dim) (Fin σ.dim) ℂ) * A) (hA0 : A ≠ 0) :
+    π.toRepresentation.Equiv σ.toRepresentation :=
+  (intertwiningMapOfMatrix hA).ofBijective ((π.bijective_mulVec_or_eq_zero hA).resolve_right hA0)
+
+@[simp]
+theorem equivOfIntertwining_apply {σ : Irrep G} {A : Matrix (Fin σ.dim) (Fin π.dim) ℂ}
+    (hA : ∀ g : G.carrier, A * (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
+      (σ.toHom g : Matrix (Fin σ.dim) (Fin σ.dim) ℂ) * A) (hA0 : A ≠ 0) (v : Fin π.dim → ℂ) :
+    π.equivOfIntertwining hA hA0 v = A.mulVec v :=
+  rfl
 
 /-- The image of a central element commutes with `π(G)`. -/
 theorem commute_toHom_center (z : Subgroup.center G.carrier) (g : G.carrier) :

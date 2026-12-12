@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.Proof.LatticeInvariance
 import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.RGConstruction
-import CoreLean.WilsonLoop.GaugeGroup.Schur
+import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 
 /-!
 # The centre symmetry and loops which wind around the torus
@@ -99,11 +99,6 @@ variable {G : GaugeGroup N}
 namespace Irrep
 
 variable (π : Irrep G)
-
-/-- The normalised character of the identity is `1`. -/
-theorem character_one : π.character 1 = 1 := by
-  have h : (π.dim : ℂ) ≠ 0 := Nat.cast_ne_zero.2 π.dim_pos.ne'
-  simp [character, ntr, h]
 
 /-- **Schur's lemma for the centre**: the normalised character on a central element is the
 scalar by which the element acts ([WL] `rem:winding`; `Irrep.eq_ntr_smul_one_of_commute`). -/
