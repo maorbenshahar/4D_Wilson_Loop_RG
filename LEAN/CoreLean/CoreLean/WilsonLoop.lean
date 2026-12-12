@@ -159,10 +159,12 @@ import CoreLean.WilsonLoop.Core.LocalDeviationTest
 import CoreLean.WilsonLoop.Core.LocalFactor
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisationExpansion
+import CoreLean.WilsonLoop.Core.LocalisationField
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LoopArcs
 import CoreLean.WilsonLoop.Core.LoopWord
+import CoreLean.WilsonLoop.Core.LoopWordArcTransportC
 import CoreLean.WilsonLoop.Core.LoopWordContinuity
 import CoreLean.WilsonLoop.Core.LoopWordDeriv
 import CoreLean.WilsonLoop.Core.LoopWordIntegral
@@ -525,6 +527,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSpace.Con
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj

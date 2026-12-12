@@ -31,6 +31,9 @@ configuration is the list `[ηH(s,t), ηa']` over `U`.
   insertions holomorphic in `z` and bounded by `C_a(x)`, with `e^{L g} Π_a C_a` integrable for the
   exponent `L` of the bound on the transports, the integral of the word is holomorphic and
   analytic in `z`.
+* `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves`,
+  `CoreLean.WilsonLoop.analyticOnNhd_integral_familyLoopsWord_transportC_of_bounded_moves`: the case
+  of moves bounded by a constant near each point, where only `Π_a C_a` need be integrable.
 * `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC`,
   `CoreLean.WilsonLoop.analyticOnNhd_integral_familyLoopsWord_transportC`: the case of constant
   bounds over a finite measure.
@@ -200,6 +203,53 @@ theorem analyticOnNhd_integral_familyLoopsWord_transportC_of_dominated
   (differentiableOn_integral_familyLoopsWord_transportC_of_dominated hG π τ hU γ hV hBs_meas
     hBs_mem hBs_diff hY_meas hY_diff h_bound).analyticOnNhd_of_finiteDimensional hU
 
+/-- **The integral of the word at the transports of locally bounded moves is holomorphic**: under
+the hypotheses of
+`CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_dominated` with the
+moves bounded by a constant `M` near each point of `U`, uniformly in `x`, only the bounds `C_a(x)`
+of the insertions need `Π_a C_a` integrable.  This is the case of moves which a cut-off,
+or the domain of holomorphy of a field, keeps bounded. -/
+theorem differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves
+    (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
+    (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {V : X → GField G m}
+    (hV : AEStronglyMeasurable V μ) {Bs : List (F → X → Fin 4 → Site m → Mat)}
+    (hBs_meas : ∀ z ∈ U, ∀ B ∈ Bs, AEStronglyMeasurable (B z) μ)
+    (hBs_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ B ∈ Bs, ∀ ν y, B z x ν y ∈ G.lieC)
+    (hBs_diff : ∀ᵐ x ∂μ, ∀ B ∈ Bs, DifferentiableOn ℂ (B · x) U)
+    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (π p.1.1).dim) (Fin (π p.1.1).dim) ℂ}
+    (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
+    (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U)
+    (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (M : ℝ) (C : X → 𝔐 → ℝ),
+      Integrable (fun x ↦ ∏ a, C x a) μ ∧
+      ∀ᵐ x ∂μ, ∀ w ∈ s, (∀ B ∈ Bs, ‖B w x‖ ≤ M) ∧ ∀ a, ‖Y w x a‖ ≤ C x a) :
+    DifferentiableOn ℂ (fun z ↦ ∫ x, familyLoopsWord τ
+      (fun c j ↦ (π c).transportC hG (V x) (Bs.map (· z x)) (γ c j)) b 𝔐 (Y z x) ∂μ) U :=
+  differentiableOn_integral_familyLoopsWord_transportC_of_dominated hG π τ hU γ hV hBs_meas
+    hBs_mem hBs_diff hY_meas hY_diff fun z hz ↦ by
+      obtain ⟨s, hs, M, C, hC, h⟩ := h_bound z hz
+      exact ⟨s, hs, fun _ ↦ M, C, hC.const_mul _, h⟩
+
+/-- **The integral of the word at the transports of locally bounded moves is analytic**, under the
+hypotheses of
+`CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves`. -/
+theorem analyticOnNhd_integral_familyLoopsWord_transportC_of_bounded_moves
+    (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
+    (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {V : X → GField G m}
+    (hV : AEStronglyMeasurable V μ) {Bs : List (F → X → Fin 4 → Site m → Mat)}
+    (hBs_meas : ∀ z ∈ U, ∀ B ∈ Bs, AEStronglyMeasurable (B z) μ)
+    (hBs_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ B ∈ Bs, ∀ ν y, B z x ν y ∈ G.lieC)
+    (hBs_diff : ∀ᵐ x ∂μ, ∀ B ∈ Bs, DifferentiableOn ℂ (B · x) U)
+    {Y : F → X → ∀ a : 𝔐, ⨂[ℂ] p : b a, Matrix (Fin (π p.1.1).dim) (Fin (π p.1.1).dim) ℂ}
+    (hY_meas : ∀ z ∈ U, AEStronglyMeasurable (Y z) μ)
+    (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U)
+    (h_bound : ∀ z ∈ U, ∃ s ∈ 𝓝 z, ∃ (M : ℝ) (C : X → 𝔐 → ℝ),
+      Integrable (fun x ↦ ∏ a, C x a) μ ∧
+      ∀ᵐ x ∂μ, ∀ w ∈ s, (∀ B ∈ Bs, ‖B w x‖ ≤ M) ∧ ∀ a, ‖Y w x a‖ ≤ C x a) :
+    AnalyticOnNhd ℂ (fun z ↦ ∫ x, familyLoopsWord τ
+      (fun c j ↦ (π c).transportC hG (V x) (Bs.map (· z x)) (γ c j)) b 𝔐 (Y z x) ∂μ) U :=
+  (differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves hG π τ hU γ hV hBs_meas
+    hBs_mem hBs_diff hY_meas hY_diff h_bound).analyticOnNhd_of_finiteDimensional hU
+
 variable [IsFiniteMeasure μ]
 
 /-- **The integral of the word at the transports of holomorphic moves is holomorphic, over a
@@ -209,7 +259,7 @@ of a finite measure space, measurable in `x`, holomorphic in `z` on the open set
 `𝔤^c` and bounded uniformly in `x` and locally uniformly in `z`, and for insertions `Y(z, x)` with
 the same properties, `z ↦ ∫ w(z, x) dμ(x)` is holomorphic on `U`, `w(z, x)` the word at the
 transports `π_c((e^{iB¹(z,x)}⋯e^{iBᵐ(z,x)}V(x))(γ_{c,j}))`.  The case of constant bounds of
-`CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_dominated`. -/
+`CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves`. -/
 theorem differentiableOn_integral_familyLoopsWord_transportC
     (τ : ∀ c, Matrix (Fin (π c).dim) (Fin (π c).dim) ℂ →L[ℂ] ℂ) (hU : IsOpen U)
     (γ : ∀ c, Fin (k c + 1) → List (Bond m)) {V : X → GField G m}
@@ -224,11 +274,11 @@ theorem differentiableOn_integral_familyLoopsWord_transportC
     (hY_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (Y · x) U) :
     DifferentiableOn ℂ (fun z ↦ ∫ x, familyLoopsWord τ
       (fun c j ↦ (π c).transportC hG (V x) (Bs.map (· z x)) (γ c j)) b 𝔐 (Y z x) ∂μ) U :=
-  differentiableOn_integral_familyLoopsWord_transportC_of_dominated hG π τ hU γ hV hBs_meas hBs_mem
-    hBs_diff hY_meas hY_diff fun z hz ↦ by
+  differentiableOn_integral_familyLoopsWord_transportC_of_bounded_moves hG π τ hU γ hV hBs_meas
+    hBs_mem hBs_diff hY_meas hY_diff fun z hz ↦ by
       obtain ⟨s, hs, M, hM⟩ := hBs_bound z hz
       obtain ⟨s', hs', C, hC⟩ := hY_bound z hz
-      exact ⟨s ∩ s', inter_mem hs hs', fun _ ↦ M, fun _ ↦ C, integrable_const _,
+      exact ⟨s ∩ s', inter_mem hs hs', M, fun _ ↦ C, integrable_const _,
         (hM.and hC).mono fun x h w hw ↦ ⟨h.1 w hw.1, h.2 w hw.2⟩⟩
 
 /-- **The integral of the word at the transports of holomorphic moves is analytic**, under the
