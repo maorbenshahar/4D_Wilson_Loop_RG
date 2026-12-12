@@ -64,7 +64,7 @@ the fluctuation field which `lem:word-expansion` asserts.
   the field `𝐇` on the fine lattice.  The field of the step from order zero is the instance
   `LocalisationField.ofCube` (`Core/WordExpansionOrderZero.lean`).  For `k ≥ 1` the field is the
   field of Core `lem:step-field` with the operators with parameters, whose existence with (a)–(c)
-  is cited (`exists_stepLocalisationField`, `Core/StepLocalisationField.lean`).
+  is cited (`exists_stepLocalisationField`, `Core/LocalisationNumbers.lean`).
 * **The range.**  The cubes `bc b` of the transport along `b` are any sets containing the cube
   `Δ_b` of the positive bond carrying `b`: for `bc b = {Δ_b}` the range of the sum is [WL]'s, the
   components containing a fine bond of a loop or touching a member, and the groups' tensors hold
