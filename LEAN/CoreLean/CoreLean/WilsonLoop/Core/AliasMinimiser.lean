@@ -74,7 +74,8 @@ Supplement `S-lem:alias-summability`(ii)):
 `â_*(l) = Δ(p + l)⁻¹ (\overline{w_μ(p + l)} λ̂_μ)_μ + s(l) ∂(p + l)`, with
 `w_μ = u_k v_μ`, `s(0) = σ/u_k(p)` and `s(l) = 0` for `l ≠ 0`; `∂`, `Δ`, `u_k`, `v_μ` are upstream's
 `dsym`, `Del`, `uk`, `vs` for `L^k = 2r + 1`.  The field `A_* = Σ_l â_*(l) e^{i(p+l)·x}` minimises
-`⟨∂A, ∂A⟩` under `Q_k A = c e^{ip·y}`. -/
+`⟨∂A, ∂A⟩` under `Q_k A = c e^{ip·y}`: it is the minimiser of upstream's `fibre_minimum`
+(`fibreAverage_aliasMinimiser`, `fibreEnergy_aliasMinimiser` in `Core/FibreMinimiser.lean`). -/
 def aliasMinimiser (m : Fin 4 → ℤ) (μ : Fin 4) : ℂ :=
   starRingEnd ℂ (uk (2 * r + 1) (shift p m) * vs (2 * r + 1) (shift p m μ)) *
       aliasAmplitude r p c μ / Del (2 * r + 1) (shift p m) +

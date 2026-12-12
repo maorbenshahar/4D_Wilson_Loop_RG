@@ -11,6 +11,8 @@ and which the minimiser of Supplement `S-lem:alias-summability` and the levels o
 
 ## Main statements
 
+* `Del0_pos`, `Del_shift_pos`, `uk_ne_zero`: the positivity of `Δ₀(p)`, of `Δ` at the aliases
+  of `p`, and of `|u_k(p)|`, for `p ∈ [-π, π]^4 \ {0}` (Core `prop:momentum-space`(i), (ii)).
 * `phi_pos`, `inv_phi_le`: `φ_μ(p) > 0` and `φ_μ(p)⁻¹ ≤ γ_0⁻¹ Δ₀(p)`, `γ_0 = (2/π)^{12}`, for
   `p ∈ [-π, π]^4 \ {0}` (Core `prop:momentum-space`(iii), from `phi_bounds`).
 * `abs_uk_le_one`: `|u_k(p)| ≤ 1` (Core `prop:momentum-space`(i)).
@@ -40,13 +42,33 @@ noncomputable section
 
 namespace CoreLean.MomentumSymbols
 
+/-- `Δ₀(p) > 0` for `p ∈ [-π, π]^4 \ {0}` (`Del0_bounds`). -/
+theorem Del0_pos {p : Fin 4 → ℝ} (hp : ∀ ν, |p ν| ≤ Real.pi) (hp0 : p ≠ 0) : 0 < Del0 p :=
+  lt_of_lt_of_le (by have := Real.pi_pos; have := Fintype.sum_sq_pos_iff.2 hp0; positivity)
+    (Del0_bounds hp).1
+
+/-- `Δ(p + 2πm) > 0` at the aliases `m ∈ box r` of `p ∈ [-π, π]^4 \ {0}`, for `n = 2r + 1` (Core
+`prop:momentum-space`(ii), `Del_ge`). -/
+theorem Del_shift_pos (r : ℕ) {p : Fin 4 → ℝ} (hp : ∀ ν, |p ν| ≤ Real.pi) (hp0 : p ≠ 0)
+    {m : Fin 4 → ℤ} (hm : m ∈ box r) : 0 < Del (2 * r + 1) (shift p m) :=
+  lt_of_lt_of_le
+    (by have := Real.pi_pos; have := Fintype.sum_sq_pos_iff.2 (shift_ne_zero hp hp0 m); positivity)
+    (Del_ge _ (by omega) fun μ ↦ by simpa using shift_range hp hm μ)
+
+/-- `u_k(p) ≠ 0` for `p ∈ [-π, π]^4`: `|u_k(p)| ≥ (2/π)^4` (Core `prop:momentum-space`(i),
+`uf_lower`). -/
+theorem uk_ne_zero {n : ℕ} (hn : 1 ≤ n) {p : Fin 4 → ℝ} (hp : ∀ ν, |p ν| ≤ Real.pi) :
+    uk n p ≠ 0 :=
+  prod_ne_zero_iff.2 fun ν _ h ↦ by
+    have := uf_lower n hn (hp ν)
+    rw [h, abs_zero] at this
+    exact (div_pos two_pos Real.pi_pos).not_ge this
+
 /-- `φ_μ(p) > 0` for `p ∈ [-π, π]^4 \ {0}` (Core `prop:momentum-space`(iii), `phi_bounds`). -/
 theorem phi_pos (r : ℕ) (μ : Fin 4) {p : Fin 4 → ℝ} (hp : ∀ ν, |p ν| ≤ Real.pi) (hp0 : p ≠ 0) :
-    0 < phi r μ p := by
-  have hD0 : 0 < Del0 p :=
-    lt_of_lt_of_le (by have := Real.pi_pos; have := Fintype.sum_sq_pos_iff.2 hp0; positivity)
-      (Del0_bounds hp).1
-  exact pos_of_mul_pos_right (lt_of_lt_of_le (by positivity) (phi_bounds r μ hp hp0).1) hD0.le
+    0 < phi r μ p :=
+  pos_of_mul_pos_right (lt_of_lt_of_le (by positivity) (phi_bounds r μ hp hp0).1)
+    (Del0_pos hp hp0).le
 
 /-- **`φ_μ(p)⁻¹ ≤ γ_0⁻¹ Δ₀(p)`** for `p ∈ [-π, π]^4 \ {0}`, with `γ_0 = (2/π)^{12}` (Core
 `prop:momentum-space`(iii), `phi_bounds`). -/
