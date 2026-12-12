@@ -2,6 +2,7 @@ import CoreLean.KindsBlockNorm
 import CoreLean.LocalUnitsIIIFamily
 import CoreLean.WilsonLoop.Core.BlockNormParts
 import CoreLean.WilsonLoop.Core.BlockSeminorm
+import CoreLean.WilsonLoop.Core.DeterminingSet
 import CoreLean.WilsonLoop.Core.StepData
 
 /-!
@@ -28,7 +29,9 @@ properties of `Core/BlockSeminorm.lean` which the statements on operators with p
 * The block norm `‖μ(y)‖` of `pointDataKind` sees the values at the points of `𝐁` only, and
   `pointDataKind` is a family of matrices at all the sites: its block norms dominate the norm, and
   have locally uniform constants, if and only if every site is a point of `𝐁`
-  (`pointDataKind_isBlockNorm_iff`, `pointDataKind_isLocallyUniform_iff`).
+  (`pointDataKind_isBlockNorm_iff`, `pointDataKind_isLocallyUniform_iff`), that is, if and only if
+  every block is a single site (`pointDataKind_isBlockNorm_iff_sc_eq_zero`): they fail as soon as
+  the domain `Ω_1` contains a site of the fine lattice.
 
 ## Main statements
 
@@ -39,7 +42,8 @@ properties of `Core/BlockSeminorm.lean` which the statements on operators with p
   dominate the norm.
 * `*_isContinuousBlockSeminorm`, `*_restCompat`, `*_isLinearAction` for every kind (except the
   first for `pointDataKind`).
-* `pointDataKind_isBlockNorm_iff`, `pointDataKind_isLocallyUniform_iff`.
+* `pointDataKind_isBlockNorm_iff`, `pointDataKind_isLocallyUniform_iff`,
+  `pointDataKind_isBlockNorm_iff_sc_eq_zero`, `pointDataKind_isLocallyUniform_iff_sc_eq_zero`.
 
 ## References
 
@@ -454,5 +458,18 @@ theorem pointDataKind_isLocallyUniform_iff :
   obtain ⟨C, hC⟩ := h.dominates fun _ _ ↦ 1
   obtain ⟨U, hU⟩ := hC.exists
   exact (pointDataKind_dominates_iff U).1 ⟨C, hU⟩
+
+/-- **`pointDataKind` satisfies `IsBlockNorm` if and only if every block is a single site**, that
+is, every site has the scale `0` (`SmallFieldBlocks.forall_mem_detB_iff`); it fails as soon as
+`Ω_1` contains a site of the fine lattice (`SmallFieldBlocks.exists_notMem_detB_iff`). -/
+theorem pointDataKind_isBlockNorm_iff_sc_eq_zero :
+    (pointDataKind (N := N) (S := S)).IsBlockNorm ↔ ∀ x : Fine, S.toDomSeq.sc x = 0 :=
+  pointDataKind_isBlockNorm_iff.trans (forall_mem_detB_iff _)
+
+/-- **`pointDataKind` has locally uniform constants if and only if every block is a single
+site.** -/
+theorem pointDataKind_isLocallyUniform_iff_sc_eq_zero :
+    (pointDataKind (N := N) (S := S)).IsLocallyUniform ↔ ∀ x : Fine, S.toDomSeq.sc x = 0 :=
+  pointDataKind_isLocallyUniform_iff.trans (forall_mem_detB_iff _)
 
 end CoreLean.WalkFamilies

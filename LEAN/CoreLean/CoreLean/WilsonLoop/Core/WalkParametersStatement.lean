@@ -27,9 +27,10 @@ Against upstream's `WalkExpansionParametersStatement`:
   proves the hypotheses on the kinds for `dataKind`, `sourceKind`, `sourceKind1`, `fieldKind`,
   `fieldKind1`, `fieldLapKind` and `divKind`.  For `pointDataKind` it proves compatible
   restrictions and linear actions, and that its block norms dominate the norm (`IsBlockNorm`) only
-  if every site is a point of `𝐁` (`pointDataKind_isBlockNorm_iff`), so that the theorem does not
-  apply to the families with inputs or outputs in `pointDataKind` unless every site is a point of
-  `𝐁`.
+  if every site is a point of `𝐁` (`pointDataKind_isBlockNorm_iff`), that is, if every block is a
+  single site (`pointDataKind_isBlockNorm_iff_sc_eq_zero`), so that the theorem does not apply to
+  the families with inputs or outputs in `pointDataKind` as soon as the domain `Ω_1` contains a
+  site of the fine lattice.
 * **The holomorphy** is stated as upstream's (W2) states that of a term: along every complex-linear
   family `w ↦ v + φw` of entries with values in `𝔤^c`.  Upstream's statement asks it in all
   matrix-valued entries, which (W2) does not give.  It is stated for the operator `K(s)`, as in the

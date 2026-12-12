@@ -99,6 +99,7 @@ import CoreLean.WilsonLoop.Core.Density
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.DerivedCondition
+import CoreLean.WilsonLoop.Core.DeterminingSet
 import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 import CoreLean.WilsonLoop.Core.DeviationTest
 import CoreLean.WilsonLoop.Core.DirichletTorus
