@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
 import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 
@@ -5,7 +6,8 @@ import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 # The spectral angles and the argument of a unitary near `1`
 
 Let `u` be a unitary of a unital C⋆-algebra with `‖u - 1‖ ≤ 1`.  Every point `z` of its spectrum
-lies on the unit circle within `‖u - 1‖` of `1`, so that its angle is bounded by
+lies on the unit circle, and within `‖u - 1‖` of `1` (`spectrum.norm_sub_one_le_norm_sub_one`, for
+any element of a complete normed algebra), so that its angle is bounded by
 `|arg z| ≤ (π/3) ‖u - 1‖` (`Complex.abs_arg_le_pi_div_three_mul_norm_sub_one`).  The argument
 `arg u = Unitary.argSelfAdjoint u` of the continuous functional calculus, the principal logarithm
 `log u = i arg u`, obeys the same bound, `‖arg u‖ ≤ (π/3) ‖u - 1‖`.  For matrices with the operator
@@ -16,15 +18,14 @@ norm (`Matrix.Norms.L2Operator`), the points of the spectrum are the eigenvalues
 
 ## Main statements
 
-* `Unitary.norm_sub_one_le_of_mem_spectrum`: `‖z - 1‖ ≤ ‖u - 1‖` for `z ∈ σ(u)`.
 * `Unitary.abs_arg_le_of_mem_spectrum`: `|arg z| ≤ (π/3) ‖u - 1‖` for `z ∈ σ(u)`, if
   `‖u - 1‖ ≤ 1`.
-* `Unitary.norm_argSelfAdjoint_le`: `‖arg u‖ ≤ (π/3) ‖u - 1‖`, if `‖u - 1‖ ≤ 1`.
+* `Unitary.norm_argSelfAdjoint_le_pi_div_three_mul`: `‖arg u‖ ≤ (π/3) ‖u - 1‖`, if
+  `‖u - 1‖ ≤ 1`.
 
 ## Implementation notes
 
-The bound on the spectrum is Mathlib's `Unitary.two_mul_one_sub_le_norm_sub_one_sq`,
-`2 (1 - Re z) ≤ ‖u - 1‖²`, read on the unit circle, where `‖z - 1‖² = 2 (1 - Re z)`; the norm of
+The bound on the spectrum is `spectrum.norm_sub_one_le_norm_sub_one`; the norm of
 the argument is Mathlib's `Unitary.two_mul_one_sub_cos_norm_argSelfAdjoint`,
 `2 (1 - cos ‖arg u‖) = ‖u - 1‖²`, which says that `‖u - 1‖` is the chord of the angle
 `‖arg u‖ ∈ [0, π]`.  Both reduce to the scalar bound
@@ -43,19 +44,15 @@ namespace Unitary
 
 variable {A : Type*} [CStarAlgebra A]
 
-/-- **The spectrum of a unitary `u` lies within `‖u - 1‖` of `1`**: `‖z - 1‖ ≤ ‖u - 1‖` for
-`z ∈ σ(u)`. -/
-theorem norm_sub_one_le_of_mem_spectrum {u : A} (hu : u ∈ unitary A) {z : ℂ}
-    (hz : z ∈ spectrum ℂ u) : ‖z - 1‖ ≤ ‖u - 1‖ := by
-  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _),
-    norm_sub_one_sq_eq_of_norm_eq_one (spectrum.norm_eq_one_of_unitary hu hz)]
-  exact two_mul_one_sub_le_norm_sub_one_sq hu hz
-
 /-- **The spectral angles of a unitary near `1`** ([WL], proof of `lem:near-one`): if
 `‖u - 1‖ ≤ 1`, every `z ∈ σ(u)` has `|arg z| ≤ (π/3) ‖u - 1‖`. -/
 theorem abs_arg_le_of_mem_spectrum {u : A} (hu : u ∈ unitary A) (h : ‖u - 1‖ ≤ 1) {z : ℂ}
     (hz : z ∈ spectrum ℂ u) : |arg z| ≤ π / 3 * ‖u - 1‖ := by
-  have hz₁ := norm_sub_one_le_of_mem_spectrum hu hz
+  have : Nontrivial A := by
+    by_contra hA
+    rw [not_nontrivial_iff_subsingleton] at hA
+    simp [spectrum.of_subsingleton] at hz
+  have hz₁ := spectrum.norm_sub_one_le_norm_sub_one hz
   calc |arg z| ≤ π / 3 * ‖z - 1‖ :=
         abs_arg_le_pi_div_three_mul_norm_sub_one (spectrum.norm_eq_one_of_unitary hu hz)
           (hz₁.trans h)
@@ -64,7 +61,7 @@ theorem abs_arg_le_of_mem_spectrum {u : A} (hu : u ∈ unitary A) (h : ‖u - 1�
 /-- **The argument of a unitary near `1`** ([WL] `sec:shape-term`): if `‖u - 1‖ ≤ 1`, the
 argument `arg u` of the continuous functional calculus (so that `log u = i arg u`) has
 `‖arg u‖ ≤ (π/3) ‖u - 1‖`. -/
-theorem norm_argSelfAdjoint_le (u : unitary A) (h : ‖(u - 1 : A)‖ ≤ 1) :
+theorem norm_argSelfAdjoint_le_pi_div_three_mul (u : unitary A) (h : ‖(u - 1 : A)‖ ≤ 1) :
     ‖argSelfAdjoint u‖ ≤ π / 3 * ‖(u - 1 : A)‖ := by
   set θ := ‖argSelfAdjoint u‖
   have hθ : |θ| ≤ π := by rw [abs_norm]; exact norm_argSelfAdjoint_le_pi u

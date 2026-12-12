@@ -485,6 +485,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
@@ -518,6 +519,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
+import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
@@ -542,6 +544,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef

@@ -1,7 +1,8 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.ArgBound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
@@ -22,8 +23,6 @@ where `n h ≤ 2` and the angles are bounded by `1.05 h`; here `π/3 < 1.05` and
 
 ## Main statements
 
-* `Matrix.card_roots_charpoly`: a complex `n × n` matrix has `n` eigenvalues with multiplicity;
-  `Matrix.sum_map_roots_charpoly_le`: a bound at each eigenvalue bounds the sum by `n` times it.
 * `Matrix.norm_eq_one_of_mem_roots_charpoly`, `Matrix.exp_I_mul_arg_of_mem_roots_charpoly`: the
   eigenvalues of a unitary matrix are `e^{iω}` with `ω = arg z`.
 * `Matrix.abs_arg_le_of_mem_roots_charpoly`: `|ω_j| ≤ (π/3) ‖U - 1‖` for a unitary `U` with
@@ -38,8 +37,8 @@ where `n h ≤ 2` and the angles are bounded by `1.05 h`; here `π/3 < 1.05` and
 ## Implementation notes
 
 The eigenvalues are the multiset `U.charpoly.roots`, whose product is `det U`
-(`Matrix.det_eq_prod_roots_charpoly`) and whose sum is `Tr U`
-(`Matrix.trace_eq_sum_roots_charpoly`); each lies in the spectrum
+(`Matrix.det_eq_prod_roots_charpoly`), whose sum is `Tr U` (`Matrix.trace_eq_sum_roots_charpoly`)
+and whose number is `n` (`Matrix.card_roots_charpoly`); each lies in the spectrum
 (`Matrix.mem_spectrum_iff_isRoot_charpoly`), on which the C⋆-algebra bounds of `Unitary` act.
 No diagonalisation is needed.
 
@@ -52,30 +51,9 @@ open Complex Real Polynomial
 
 open scoped Matrix.Norms.L2Operator
 
-/-- The cast `ℝ → ℂ` commutes with the sums over multisets. -/
-@[simp, norm_cast]
-theorem Complex.ofReal_multiset_sum (s : Multiset ℝ) :
-    ((s.sum : ℝ) : ℂ) = (s.map ((↑) : ℝ → ℂ)).sum :=
-  map_multiset_sum ofRealHom s
-
 namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- **A complex `n × n` matrix has `n` eigenvalues**, counted with multiplicity: the roots of its
-characteristic polynomial. -/
-theorem card_roots_charpoly (A : Matrix n n ℂ) : A.charpoly.roots.card = Fintype.card n := by
-  rw [IsAlgClosed.card_roots_eq_natDegree, charpoly_natDegree_eq_dim]
-
-/-- A bound on a real function at the eigenvalues of a complex `n × n` matrix bounds its sum over
-the eigenvalues, counted with multiplicity, by `n` times the bound. -/
-theorem sum_map_roots_charpoly_le (A : Matrix n n ℂ) {f : ℂ → ℝ} {c : ℝ}
-    (hf : ∀ z ∈ A.charpoly.roots, f z ≤ c) :
-    (A.charpoly.roots.map f).sum ≤ Fintype.card n * c := by
-  rw [← card_roots_charpoly A, ← Multiset.card_map f, ← nsmul_eq_mul]
-  exact Multiset.sum_le_card_nsmul _ _ fun x hx ↦ by
-    obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.1 hx
-    exact hf z hz
 
 /-- The eigenvalues of a unitary matrix have modulus one. -/
 theorem norm_eq_one_of_mem_roots_charpoly {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ) {z : ℂ}
@@ -112,7 +90,8 @@ theorem sum_arg_roots_charpoly_eq_zero {U : Matrix n n ℂ} (hU : U ∈ specialU
           simpa [Multiset.map_map] using
             Multiset.abs_sum_le_sum_abs (s := U.charpoly.roots.map arg)
       _ ≤ Fintype.card n * (π / 3 * ‖U - 1‖) :=
-          sum_map_roots_charpoly_le U fun z hz ↦ abs_arg_le_of_mem_roots_charpoly hU.1 h hz
+          (sum_map_roots_charpoly_le U fun z hz ↦
+            abs_arg_le_of_mem_roots_charpoly hU.1 h hz).trans_eq (nsmul_eq_mul _ _)
       _ < 2 * π := by nlinarith [pi_pos]
   obtain ⟨k, hk⟩ := exp_eq_one_iff.1 hexp
   have hk' : S = k * (2 * π) := by simpa using congrArg Complex.im hk
@@ -148,11 +127,11 @@ theorem norm_trace_sub_card_le {U : Matrix n n ℂ} (hU : U ∈ specialUnitaryGr
         simpa [Multiset.map_map] using norm_multiset_sum_le
           (U.charpoly.roots.map fun z ↦ cexp (I * arg z) - 1 - I * arg z)
     _ ≤ Fintype.card n * ((π / 3 * ‖U - 1‖) ^ 2 / 2) :=
-        sum_map_roots_charpoly_le U fun z hz ↦
+        (sum_map_roots_charpoly_le U fun z hz ↦
           (Real.norm_exp_I_mul_ofReal_sub_one_sub_le (arg z)).trans <| by
             rw [← sq_abs (arg z)]
             gcongr
-            exact abs_arg_le_of_mem_roots_charpoly hU.1 h hz
+            exact abs_arg_le_of_mem_roots_charpoly hU.1 h hz).trans_eq (nsmul_eq_mul _ _)
     _ = π ^ 2 / 18 * Fintype.card n * ‖U - 1‖ ^ 2 := by ring
 
 end Matrix
