@@ -1,0 +1,114 @@
+import Mathlib.RepresentationTheory.Irreducible
+import Mathlib.RepresentationTheory.Submodule
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
+
+/-!
+# Irreducible representations through their invariant submodules
+
+Complements to `Mathlib/RepresentationTheory/Irreducible.lean`.  Mathlib defines a representation
+`ρ : Representation k G V` to be irreducible when the lattice of its subrepresentations is simple
+(`Representation.IsIrreducible`), and has the sublattice `ρ.invtSubmodule` of the submodules of
+`V` invariant under every `ρ g` (`Mathlib/RepresentationTheory/Submodule.lean`).  The two lattices
+are isomorphic (`Representation.Subrepresentation.orderIsoInvtSubmodule`), so that `ρ` is
+irreducible if and only if `ρ.invtSubmodule` is a simple order
+(`Representation.isIrreducible_iff_isSimpleOrder_invtSubmodule`): `V` is nontrivial and every
+invariant submodule is `⊥` or `⊤` (`Representation.isIrreducible_iff`).  Schur's lemma, which
+Mathlib states for the bundled intertwining maps
+(`Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed`), is restated
+for an endomorphism which commutes with every `ρ g`
+(`Representation.IsIrreducible.exists_eq_smul_one_of_commute`).
+
+## Main statements
+
+* `Representation.mem_invtSubmodule_iff_forall_mem_of_mem`: `p` is invariant if and only if
+  `ρ g v ∈ p` for all `g` and `v ∈ p`.
+* `Representation.Subrepresentation.orderIsoInvtSubmodule`: the subrepresentations of `ρ` are its
+  invariant submodules.
+* `Representation.isIrreducible_iff_isSimpleOrder_invtSubmodule`,
+  `Representation.IsIrreducible.nontrivial`, `Representation.IsIrreducible.eq_bot_or_eq_top`,
+  `Representation.IsIrreducible.of_forall_eq_bot_or_eq_top`, `Representation.isIrreducible_iff`:
+  irreducibility through the invariant submodules.
+* `Representation.IsIrreducible.exists_eq_smul_one_of_commute`: **Schur's lemma** over an
+  algebraically closed field, for an endomorphism of a finite-dimensional irreducible
+  representation which commutes with the action.
+
+## Implementation notes
+
+Mathlib candidates, next to `Representation.irreducible_iff_isSimpleModule_asModule` and
+`Representation.mapSubmodule`.
+-/
+
+namespace Representation
+
+variable {G k V : Type*} [Monoid G] [Field k] [AddCommGroup V] [Module k V]
+  {ρ : Representation k G V}
+
+/-- A submodule is invariant under `ρ` if and only if it contains `ρ g v` for all `g` and all of
+its elements `v`. -/
+theorem mem_invtSubmodule_iff_forall_mem_of_mem {p : Submodule k V} :
+    p ∈ ρ.invtSubmodule ↔ ∀ g, ∀ v ∈ p, ρ g v ∈ p :=
+  ρ.mem_invtSubmodule
+
+variable (ρ) in
+/-- The subrepresentations of `ρ` are its invariant submodules. -/
+def Subrepresentation.orderIsoInvtSubmodule : Subrepresentation ρ ≃o ρ.invtSubmodule where
+  toFun σ := ⟨σ.toSubmodule, mem_invtSubmodule_iff_forall_mem_of_mem.2 σ.apply_mem_toSubmodule⟩
+  invFun p := ⟨p, fun g _ hv ↦ mem_invtSubmodule_iff_forall_mem_of_mem.1 p.2 g _ hv⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_rel_iff' := Iff.rfl
+
+@[simp]
+theorem Subrepresentation.coe_orderIsoInvtSubmodule_apply (σ : Subrepresentation ρ) :
+    (Subrepresentation.orderIsoInvtSubmodule ρ σ : Submodule k V) = σ.toSubmodule :=
+  rfl
+
+/-- **A representation is irreducible if and only if its lattice of invariant submodules is
+simple.** -/
+theorem isIrreducible_iff_isSimpleOrder_invtSubmodule :
+    ρ.IsIrreducible ↔ IsSimpleOrder ρ.invtSubmodule :=
+  (Subrepresentation.orderIsoInvtSubmodule ρ).isSimpleOrder_iff
+
+namespace IsIrreducible
+
+/-- The space of an irreducible representation is nontrivial. -/
+theorem nontrivial (ρ : Representation k G V) [h : ρ.IsIrreducible] : Nontrivial V :=
+  have := isIrreducible_iff_isSimpleOrder_invtSubmodule.1 h
+  (invtSubmodule.nontrivial_iff ρ).1 inferInstance
+
+/-- A submodule which is invariant under an irreducible representation is `⊥` or `⊤`. -/
+theorem eq_bot_or_eq_top [ρ.IsIrreducible] {W : Submodule k V} (hW : ∀ g, ∀ v ∈ W, ρ g v ∈ W) :
+    W = ⊥ ∨ W = ⊤ :=
+  (IsSimpleOrder.eq_bot_or_eq_top (⟨W, hW⟩ : Subrepresentation ρ)).imp
+    (congrArg Subrepresentation.toSubmodule) (congrArg Subrepresentation.toSubmodule)
+
+end IsIrreducible
+
+/-- A representation on a nontrivial space whose invariant submodules are `⊥` and `⊤` is
+irreducible. -/
+theorem IsIrreducible.of_forall_eq_bot_or_eq_top [Nontrivial V]
+    (h : ∀ W : Submodule k V, (∀ g, ∀ v ∈ W, ρ g v ∈ W) → W = ⊥ ∨ W = ⊤) : ρ.IsIrreducible :=
+  isIrreducible_iff_isSimpleOrder_invtSubmodule.2
+    { eq_bot_or_eq_top := fun p ↦
+        (h p (mem_invtSubmodule_iff_forall_mem_of_mem.1 p.2)).imp Subtype.ext Subtype.ext }
+
+/-- **A representation is irreducible if and only if its space is nontrivial and every invariant
+submodule is `⊥` or `⊤`.** -/
+theorem isIrreducible_iff :
+    ρ.IsIrreducible ↔
+      Nontrivial V ∧ ∀ W : Submodule k V, (∀ g, ∀ v ∈ W, ρ g v ∈ W) → W = ⊥ ∨ W = ⊤ :=
+  ⟨fun _ ↦ ⟨IsIrreducible.nontrivial ρ, fun _ ↦ IsIrreducible.eq_bot_or_eq_top⟩,
+    fun ⟨_, h⟩ ↦ IsIrreducible.of_forall_eq_bot_or_eq_top h⟩
+
+/-- **Schur's lemma**: an endomorphism of a finite-dimensional irreducible representation over an
+algebraically closed field which commutes with every `ρ g` is a multiple of the identity.  This is
+`Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed` read for the
+unbundled intertwining map `f`. -/
+theorem IsIrreducible.exists_eq_smul_one_of_commute [ρ.IsIrreducible] [FiniteDimensional k V]
+    [IsAlgClosed k] {f : Module.End k V} (hf : ∀ g, Commute f (ρ g)) : ∃ c : k, f = c • 1 := by
+  obtain ⟨c, hc⟩ := algebraMap_intertwiningMap_bijective_of_isAlgClosed.2
+    (f.intertwiningMap_of_isIntertwiningMap ρ ρ (isIntertwiningMap_iff_commute.2 hf).1)
+  refine ⟨c, LinearMap.ext fun v ↦ ?_⟩
+  simpa using (DFunLike.congr_fun hc v).symm
+
+end Representation
