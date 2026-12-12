@@ -191,6 +191,7 @@ import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LoopArcs
 import CoreLean.WilsonLoop.Core.LoopWord
 import CoreLean.WilsonLoop.Core.LoopWordArcTransportC
+import CoreLean.WilsonLoop.Core.LoopWordConj
 import CoreLean.WilsonLoop.Core.LoopWordContinuity
 import CoreLean.WilsonLoop.Core.LoopWordDeriv
 import CoreLean.WilsonLoop.Core.LoopWordExpansion
@@ -258,6 +259,7 @@ import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
 import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 import CoreLean.WilsonLoop.Core.ParameterExpansion
+import CoreLean.WilsonLoop.Core.PathFlatten
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
 import CoreLean.WilsonLoop.Core.PolarisationComp
@@ -444,6 +446,7 @@ import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
@@ -521,6 +524,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Fin
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Isometry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.ReindexOver
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
