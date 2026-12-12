@@ -15,8 +15,10 @@ partition of the places: one place for a transport, the places of the intervals 
 insertion.  A component of a set of cubes of the grid `π_k` of the parameters changes a factor only
 if its interior meets the set on which the factor depends (property (b) of the parameters and the
 remark after `eq:parameter-expansion`): the bond of a transport, and the dependence set `X^+_W` of
-a member `W`.  These are the cubes of `π_k` which meet the bond (`CubeGrid.bondCubes`) and the
-cubes which share a site with `X^+_W` (`CubeGrid.meeting`) (`CubeGrid.wordFactorCubes`).
+a member `W`.  For a member these are the cubes which share a site with `X^+_W`
+(`CubeGrid.meeting`); for a transport they are a set `D t` of cubes given with it, in [WL] the cube
+in which its bond lies, or more generously the cubes which meet the bond (`CubeGrid.bondCubes`)
+(`CubeGrid.wordFactorCubes`).
 
 The abstract expansion `ParamExp.apply_one_eq_sum_componentFamiliesMeeting` applies to the word of
 the family as a multilinear map of its factors, with the splitting of the word through the tensor
@@ -31,7 +33,7 @@ multilinearity, as the words of [WL] `sec:dressed-loops`(c).
 ## Main definitions
 
 * `CoreLean.WilsonLoop.CubeGrid.wordFactorCubes`: the cubes of `π_k` on which the factors of the
-  word of a family depend: the cubes which meet the bond of a transport, and those which meet the
+  word of a family depend: a given set of cubes for each transport, and the cubes which meet the
   dependence set of a member.
 
 ## Main statements
@@ -46,10 +48,11 @@ multilinearity, as the words of [WL] `sec:dressed-loops`(c).
   (`CoreLean.WilsonLoop.norm_ofPiTensorProduct_familyLoopsWord_glue_apply_le_of_norm_le_one`, [WL]
   `lem:word-norm`).
 * `CoreLean.WilsonLoop.CubeGrid.not_disjoint_biUnion_wordFactorCubes_iff`: a set of cubes is
-  *active* iff it meets the cubes of a bond of a transport or touches a member.
+  *active* iff it meets the cubes of a transport or touches a member.
 * `CoreLean.WilsonLoop.CubeGrid.mem_part_factorGroups_wordFactorCubes_iff`: the groups of factors
-  are those of [WL], the components being linked through the members alone (the cubes which meet a
-  fine bond share a wall, `CubeGrid.isClique_bondCubes`).
+  are those of [WL], the components being linked through the members alone, when the cubes of each
+  transport are a clique of the graph of the walls (a single cube, or the cubes which meet a fine
+  bond, `CubeGrid.isClique_bondCubes`).
 * `CoreLean.WilsonLoop.familyLoopsWord_apply_one_eq_sum`: `eq:word-expansion` of [WL]
   `lem:word-expansion`, for abstract local analytic factors (the instance at the factors of
   `Φ_𝔅(s)` and the lemma's locality conclusion on `Y_G` are owed);
@@ -69,12 +72,13 @@ multilinearity, as the words of [WL] `sec:dressed-loops`(c).
   (`CoreLean.WilsonLoop.familyFactorPlaces`).
 * **Active.**  [WL] calls a component active if it "contains a fine bond of a loop or touches a
   member".  The term of a set of cubes whose components do not all meet the set of a factor
-  vanishes because the word does not depend on their parameters; for this a factor must be counted
-  as soon as the interior of the component meets the set on which it depends, the closed bond of
-  a transport.  So a set is active here if it meets the cubes of the two ends of a bond of a
-  transport (`CubeGrid.not_disjoint_biUnion_wordFactorCubes_iff`); a component which contains a
-  bond of a loop is active in this sense.  The sum may contain more terms than [WL]'s; they vanish
-  if every transport depends only on the parameters of the components which contain its bond.
+  vanishes because the word does not depend on their parameters, so the range of the sum is fixed
+  by the sets `D t` of cubes whose parameters the transports read.  These are a parameter: a set
+  is active if it meets the cubes `D t` of a transport or touches a member
+  (`CubeGrid.not_disjoint_biUnion_wordFactorCubes_iff`).  For transports at a field local in [WL]'s
+  sense (b), which reads at a bond the parameters of the component containing the bond, `D t` is
+  the cube in which the bond lies, and the range is [WL]'s; for transports which may read every
+  cube meeting their closed bond it is `CubeGrid.bondCubes`, a larger range.
 * **The linking.**  The abstract expansion links two components through the sets of all the
   factors; for the transports these are cliques of the graph of the walls, so the linking is that
   of [WL], through the members (`CubeGrid.sup_fromSets_wordFactorCubes`).
@@ -159,52 +163,50 @@ end Words
 
 namespace CubeGrid
 
-variable {n : ℕ} [NeZero n] (g : CubeGrid n) {β μ : Type*} (bond : β → Bond n)
+variable {n : ℕ} [NeZero n] (g : CubeGrid n) {β μ : Type*} (D : β → Finset g.Idx)
   (dep : μ → Finset (Site n))
 
 /-- **The cubes on which the factors of the word of a family depend** ([WL]
 `sec:localisation-expansion`, the remark after `eq:parameter-expansion`): the factors are the
-transports along the fine bonds `bond t`, `t : β`, and the insertions of the members `W : μ`, which
-depend on the configuration on their dependence sets `dep W` (`X^+_W`).  A component of cubes of
-the grid changes a factor if its interior meets the set on which the factor depends: for a
-transport, if it contains a cube which meets the bond (`CubeGrid.bondCubes`), and for a member, if
+transports `t : β` along fine bonds, and the insertions of the members `W : μ`, which depend on
+the configuration on their dependence sets `dep W` (`X^+_W`).  A component of cubes of the grid
+changes a factor if its interior meets the set on which the factor depends: for a transport, if it
+contains a cube of the set `D t` of cubes whose parameters the transport reads (in [WL] the cube in
+which its bond lies; `CubeGrid.bondCubes` for the cubes which meet the bond), and for a member, if
 it contains a cube which shares a site with `X^+_W` (`CubeGrid.meeting`), that is, if it *touches*
 the member. -/
 def wordFactorCubes : β ⊕ μ → Finset g.Idx :=
-  Sum.elim (fun t ↦ g.bondCubes (bond t)) fun W ↦ g.meeting (dep W)
+  Sum.elim D fun W ↦ g.meeting (dep W)
 
 @[simp]
-theorem wordFactorCubes_inl (t : β) : g.wordFactorCubes bond dep (.inl t) = g.bondCubes (bond t) :=
+theorem wordFactorCubes_inl (t : β) : g.wordFactorCubes D dep (.inl t) = D t :=
   rfl
 
 @[simp]
-theorem wordFactorCubes_inr (W : μ) : g.wordFactorCubes bond dep (.inr W) = g.meeting (dep W) :=
+theorem wordFactorCubes_inr (W : μ) : g.wordFactorCubes D dep (.inr W) = g.meeting (dep W) :=
   rfl
 
-/-- The cubes on which a transport depends form a clique of the graph of the walls. -/
-theorem isClique_wordFactorCubes_inl (t : β) :
-    (wallGraph (ZMod g.num)).IsClique (g.wordFactorCubes bond dep (.inl t) : Set g.Idx) :=
-  g.isClique_bondCubes (bond t)
-
-variable {g bond dep}
+variable {g D dep}
 
 /-- **Active sets of cubes** ([WL] `sec:localisation-expansion`: a component is *active* for `𝔅`
 if it contains a fine bond of a loop or touches a member of `𝔅`): a set `Y` of cubes meets the
-cubes on which a factor depends iff it meets the cubes of the bond of a transport or touches a
-member, that is, shares a cube with the cubes which meet its dependence set. -/
+cubes on which a factor depends iff it meets the cubes `D t` of a transport or touches a member,
+that is, shares a cube with the cubes which meet its dependence set. -/
 theorem not_disjoint_biUnion_wordFactorCubes_iff {𝔐 : Finset (β ⊕ μ)} {Y : Finset g.Idx} :
-    ¬Disjoint Y (𝔐.biUnion (g.wordFactorCubes bond dep)) ↔
-      (∃ t, .inl t ∈ 𝔐 ∧ ¬Disjoint Y (g.bondCubes (bond t))) ∨
+    ¬Disjoint Y (𝔐.biUnion (g.wordFactorCubes D dep)) ↔
+      (∃ t, .inl t ∈ 𝔐 ∧ ¬Disjoint Y (D t)) ∨
         ∃ W, .inr W ∈ 𝔐 ∧ ¬Disjoint Y (g.meeting (dep W)) := by
   simp only [disjoint_biUnion_right, not_forall, exists_prop, Sum.exists, wordFactorCubes_inl,
     wordFactorCubes_inr]
 
 /-- **The components are linked through the members** (the proof of [WL] `lem:word-expansion`:
-"two active components are linked if they touch a common member of `𝔅`"): the cubes on which a
-transport depends are a clique of the graph of the walls, so the linking through the sets of all
-the factors is the linking through the sets of the members. -/
-theorem sup_fromSets_wordFactorCubes (𝔐 : Finset (β ⊕ μ)) :
-    wallGraph (ZMod g.num) ⊔ fromSets (fun a : 𝔐 ↦ g.wordFactorCubes bond dep a) =
+"two active components are linked if they touch a common member of `𝔅`"): if the cubes on which
+each transport depends are a clique of the graph of the walls (a single cube, or the cubes which
+meet a fine bond, `CubeGrid.isClique_bondCubes`), the linking through the sets of all the factors
+is the linking through the sets of the members. -/
+theorem sup_fromSets_wordFactorCubes
+    (hD : ∀ t, (wallGraph (ZMod g.num)).IsClique (D t : Set g.Idx)) (𝔐 : Finset (β ⊕ μ)) :
+    wallGraph (ZMod g.num) ⊔ fromSets (fun a : 𝔐 ↦ g.wordFactorCubes D dep a) =
       wallGraph (ZMod g.num) ⊔ fromSets fun W : {W // Sum.inr W ∈ 𝔐} ↦ g.meeting (dep W) := by
   rw [sup_fromSets_eq_of_isClique (p := fun a : 𝔐 ↦ a.1.isRight)]
   · congr 1
@@ -217,23 +219,24 @@ theorem sup_fromSets_wordFactorCubes (𝔐 : Finset (β ⊕ μ)) :
     · rintro ⟨W, hW, hx, hy⟩
       exact ⟨.inr W, hW, rfl, hx, hy⟩
   · rintro ⟨a | W, ha⟩ hr
-    · exact g.isClique_wordFactorCubes_inl bond dep _
+    · exact hD a
     · simp at hr
 
 /-- **The groups of factors** ([WL] sec:localisation-expansion, the paragraph "Arcs and groups"
 before `lem:word-expansion`: "the groups `G` of the term are the classes of the equivalence
-relation which this generates"): two factors lie in one
-group iff they touch the same class of components of `S` linked through the members. -/
+relation which this generates"): if the cubes on which each transport depends are a clique of
+the graph of the walls, two factors lie in one group iff they touch the same class of components
+of `S` linked through the members. -/
 theorem mem_part_factorGroups_wordFactorCubes_iff [DecidableEq β] [DecidableEq μ]
-    {𝔐 : Finset (β ⊕ μ)} {S : Finset g.Idx}
-    {a a' : 𝔐} :
+    (hD : ∀ t, (wallGraph (ZMod g.num)).IsClique (D t : Set g.Idx)) {𝔐 : Finset (β ⊕ μ)}
+    {S : Finset g.Idx} {a a' : 𝔐} :
     a' ∈ (ParamExp.factorGroups (wallGraph (ZMod g.num)) S
-        fun a : 𝔐 ↦ g.wordFactorCubes bond dep a).part a ↔
+        fun a : 𝔐 ↦ g.wordFactorCubes D dep a).part a ↔
       (wallGraph (ZMod g.num) ⊔ fromSets fun W : {W // Sum.inr W ∈ 𝔐} ↦ g.meeting (dep W)
-        ).touchingPart S (g.wordFactorCubes bond dep a) =
+        ).touchingPart S (g.wordFactorCubes D dep a) =
       (wallGraph (ZMod g.num) ⊔ fromSets fun W : {W // Sum.inr W ∈ 𝔐} ↦ g.meeting (dep W)
-        ).touchingPart S (g.wordFactorCubes bond dep a') := by
-  rw [ParamExp.mem_part_factorGroups, sup_fromSets_wordFactorCubes]
+        ).touchingPart S (g.wordFactorCubes D dep a') := by
+  rw [ParamExp.mem_part_factorGroups, sup_fromSets_wordFactorCubes hD]
 
 end CubeGrid
 
@@ -241,7 +244,7 @@ end CubeGrid
 
 section Expansion
 
-variable {n : ℕ} [NeZero n] (g : CubeGrid n) {β μ : Type*} (bond : β → Bond n)
+variable {n : ℕ} [NeZero n] (g : CubeGrid n) {β μ : Type*} (D : β → Finset g.Idx)
   (dep : μ → Finset (Site n)) {κ : Type*} [Fintype κ] [DecidableEq κ] {q : κ → ℕ}
   {𝒜 : κ → Type*} [∀ c, NormedRing (𝒜 c)] [∀ c, NormedAlgebra ℂ (𝒜 c)]
   [∀ c, FiniteDimensional ℂ (𝒜 c)] [DecidableEq β] [DecidableEq μ]
@@ -254,10 +257,10 @@ of the grid `π_k` (`g`) which are active for `𝔅` and pairwise separated (no 
 wall in common), the empty set included.
 
 The word is that of the loops, `familyLoopsWord τ T b 𝔐`, as a function of its factors
-`y a (s) ∈ ⨂_{p ∈ b a} 𝒜_p`, `a ∈ 𝔐`: the transports along the fine bonds `bond t` and the
-insertions of the members `W`, which depend on the parameters `s` of the components touching the
-cubes of their bonds and of their dependence sets `dep W` (`CubeGrid.wordFactorCubes`), and are
-analytic on the polydisc of a radius `r > 1`.  The term `w(𝔅, 𝔜)` is the word formed from the
+`y a (s) ∈ ⨂_{p ∈ b a} 𝒜_p`, `a ∈ 𝔐`: the transports `t` and the insertions of the members `W`,
+which depend on the parameters `s` of the components touching their sets `D t` of cubes and the
+cubes meeting their dependence sets `dep W` (`CubeGrid.wordFactorCubes`), and are analytic on the
+polydisc of a radius `r > 1`.  The term `w(𝔅, 𝔜)` is the word formed from the
 tensors `Y_G` of the groups `G` of factors (`CubeGrid.mem_part_factorGroups_wordFactorCubes_iff`)
 and the untouched factors at the base point: `Y_G` is the coefficient over the components of `G`
 of the tensor product of the factors of `G`, and the word formed from such tensors is the word of
@@ -269,25 +272,24 @@ The family's factors and their places are a parameter here, with their dependenc
 parameters as a hypothesis (`ParamExp.DependsOnTouching`), which [WL] derives from property (b) of
 the parameters and `def:dressed-loop`(iii): the instance at the factors of `Φ_𝔅(s)` is not built
 yet, and the lemma's last assertion (the dependence of `Y_G` on the fluctuation field and on
-`U_{k+1}`) is not stated here.  A set of cubes is active if it meets the cubes of the
-two ends of a bond of a transport or touches a member
-(`CubeGrid.not_disjoint_biUnion_wordFactorCubes_iff`). -/
+`U_{k+1}`) is not stated here.  A set of cubes is active if it meets the cubes `D t` of a
+transport or touches a member (`CubeGrid.not_disjoint_biUnion_wordFactorCubes_iff`). -/
 theorem familyLoopsWord_apply_one_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
     (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (T : ∀ c, Fin (q c + 1) → 𝒜 c)
     {y : ∀ a : 𝔐, (g.Idx → ℂ) → ⨂[ℂ] p : b a, 𝒜 p.1.1}
     (hy : ∀ a : 𝔐, ParamExp.DependsOnTouching (wallGraph (ZMod g.num))
-      (g.wordFactorCubes bond dep a) (y a))
+      (g.wordFactorCubes D dep a) (y a))
     {r : ℝ} (hr : 1 < r) (hya : ∀ a, AnalyticOnNhd ℂ (y a) (ball 0 r)) :
     familyLoopsWord τ T b 𝔐 (fun a ↦ y a 1) =
       ∑ 𝔜 ∈ (wallGraph (ZMod g.num)).componentFamiliesMeeting
-          (𝔐.biUnion (g.wordFactorCubes bond dep)),
+          (𝔐.biUnion (g.wordFactorCubes D dep)),
         ParamExp.expansionTerm (wallGraph (ZMod g.num))
-          (ofPiTensorProduct (familyLoopsWord τ T b 𝔐)) (fun a : 𝔐 ↦ g.wordFactorCubes bond dep a) y
+          (ofPiTensorProduct (familyLoopsWord τ T b 𝔐)) (fun a : 𝔐 ↦ g.wordFactorCubes D dep a) y
           (𝔜.sup id) := by
   have h := ParamExp.apply_one_eq_sum_componentFamiliesMeeting (wallGraph (ZMod g.num))
     (ofPiTensorProduct (familyLoopsWord τ T b 𝔐)) hy hr hya
-  have e : (univ : Finset 𝔐).biUnion (fun a ↦ g.wordFactorCubes bond dep a) =
-      𝔐.biUnion (g.wordFactorCubes bond dep) := by
+  have e : (univ : Finset 𝔐).biUnion (fun a ↦ g.wordFactorCubes D dep a) =
+      𝔐.biUnion (g.wordFactorCubes D dep) := by
     ext
     simp
   simp only [e] at h

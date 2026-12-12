@@ -222,10 +222,10 @@ theorem prod_ntrL_move_hol_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComp
     (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
       Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
     ∏ c, ntrL (π c ((U.move B' hB').hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) =
-      ∑ 𝔜 ∈ g.activeFamilies ints ∅ dep,
-        h.expansionTerm g dep (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
+      ∑ 𝔜 ∈ g.activeFamilies ints ∅ g.bondCubes dep,
+        h.expansionTerm g g.bondCubes dep (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
           (fun _ ↦ ntrL) (orderZeroTransport hG g U B' π) Y 𝔜 := by
-  rw [← h.word_one_eq_sum g dep (fun _ ↦ ntrL)
+  rw [← h.word_one_eq_sum g g.bondCubes dep (fun _ ↦ ntrL)
       (fun c _ ↦ dependsOnTouching_orderZeroTransport hG g U B' π c _)
       (fun W ↦ (notMem_empty _ W.2).elim) one_lt_two
       (fun c _ s _ ↦ analyticAt_orderZeroTransport hG g U B' π c _ s)
@@ -262,7 +262,7 @@ theorem IsArcFamily.expansionTerm_orderZeroTransport_empty (h : IsArcFamily ints
     (dep : Q → Finset (Site m))
     (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
       Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
-    h.expansionTerm g dep (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
+    h.expansionTerm g g.bondCubes dep (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
         (fun _ ↦ ntrL) (orderZeroTransport hG g U B' π) Y ∅ =
       ∏ c, ntrL (π c (U.hol (γ c)) : Matrix (Fin (d c)) (Fin (d c)) ℂ) :=
   IsArcFamily.paramExp_expansionTerm_orderZeroTransport_empty hG g U B' π h _ _ Y
@@ -295,8 +295,8 @@ s(Δ_x)B'(μ, x)` of the step (`prod_ntrL_move_hol_eq_sum` at the canonical empt
 theorem observable_move_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
     (hB' : ∀ μ x, B' μ x ∈ G.lie) :
     E.observable r (U.move B' hB') =
-      ∑ 𝔜 ∈ g.activeFamilies E.noIntervals ∅ (fun _ ↦ ∅),
-        (isArcFamily_empty (ints := E.noIntervals)).expansionTerm g (fun _ ↦ ∅)
+      ∑ 𝔜 ∈ g.activeFamilies E.noIntervals ∅ g.bondCubes (fun _ ↦ ∅),
+        (isArcFamily_empty (ints := E.noIntervals)).expansionTerm g g.bondCubes (fun _ ↦ ∅)
           (𝒜 := fun c ↦ Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ) (fun _ ↦ ntrL)
           (orderZeroTransport hG g U B' fun c : Fin E.loops.length ↦ E.loops[c].2.toUnitaryRep)
           (fun _ W ↦ isEmptyElim W) 𝔜 := by

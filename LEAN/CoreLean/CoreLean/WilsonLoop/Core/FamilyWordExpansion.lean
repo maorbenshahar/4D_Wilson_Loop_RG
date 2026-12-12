@@ -9,12 +9,13 @@ import CoreLean.WilsonLoop.Core.FamilyInsertions
 the transports
 `u_c(b)` along the free bonds `b` and the insertions `Y_W ∈ ⨂_{I ∈ 𝓘(W)} 𝒜_I` of the members.  When
 these depend on the localisation parameters `s` of the components of cubes of a grid `π_k`, the
-transport along a bond on the components which touch the cubes of the bond and the insertion of a
-member on those which touch its dependence set `X^+_W`, and analytically on a polydisc of radius
-`r > 1`, the factors of the collapsed word are local analytic factors
-(`IsArcFamily.dependsOnTouching_factorTensor`, `IsArcFamily.analyticOnNhd_factorTensor`), and the
-abstract expansion `familyLoopsWord_apply_one_eq_sum` applies: [WL]'s word of `𝔅` at `s = 1` is
-`Σ_𝔜 w(𝔅, 𝔜)` (`IsArcFamily.word_one_eq_sum`), the sum over the active families of components
+transport along a bond `b` on the components which touch a set `bc b` of cubes (in [WL] the cube in
+which the bond lies) and the insertion of a member on those which touch its dependence set
+`X^+_W`, and analytically on a polydisc of radius `r > 1`, the factors of the collapsed word are
+local analytic factors (`IsArcFamily.dependsOnTouching_factorTensor`,
+`IsArcFamily.analyticOnNhd_factorTensor`), and the abstract expansion
+`familyLoopsWord_apply_one_eq_sum` applies: [WL]'s word of `𝔅` at `s = 1` is `Σ_𝔜 w(𝔅, 𝔜)`
+(`IsArcFamily.word_one_eq_sum`), the sum over the active families of components
 (`CubeGrid.activeFamilies`) of the terms `w(𝔅, 𝔜)` (`IsArcFamily.expansionTerm`).  The term of
 `𝔜 = ∅` is [WL]'s word of `𝔅` at the base point `s = 0` (`IsArcFamily.expansionTerm_empty`), for
 `𝔅 = ∅` the product of the leading words (`IsArcFamily.expansionTerm_empty_eq_prod`).
@@ -22,7 +23,8 @@ abstract expansion `familyLoopsWord_apply_one_eq_sum` applies: [WL]'s word of `�
 ## Main definitions
 
 * `CoreLean.WilsonLoop.CubeGrid.activeFamilies`: the families `𝔜` of the sum, connected, pairwise
-  separated and meeting the cubes of a factor; they contain [WL]'s families active for `𝔅`.
+  separated and meeting the cubes of a factor; for the cube in which each bond lies, [WL]'s
+  families active for `𝔅`.
 * `CoreLean.WilsonLoop.IsArcFamily.expansionTerm`: [WL]'s term `w(𝔅, 𝔜)`.
 
 ## Main statements
@@ -48,13 +50,14 @@ abstract expansion `familyLoopsWord_apply_one_eq_sum` applies: [WL]'s word of `�
   the loops only.  The localisation hypotheses are those of `familyLoopsWord_apply_one_eq_sum`,
   stated on the transports and the insertions instead of on the factors.
 * The sum runs over the families `𝔜` of components which meet the cubes of a factor; with the
-  dependence sets of [WL] these are the components which meet a cube of a fine bond of a loop
-  (a cube of either end of the bond, `CubeGrid.bondCubes`) or touch a member
-  (`CubeGrid.mem_activeFamilies_iff`).  This range contains [WL]'s, whose active components
-  contain a fine bond of a loop or touch a member: the identity is proved over the larger range,
-  under the weaker locality of the transports asked here, and its extra terms vanish only under
-  [WL]'s stronger locality (a transport reading only the components which contain its bond),
-  which is not assumed.
+  dependence sets of [WL] these are the components which meet the cubes `bc b` of a fine bond `b`
+  of a loop or touch a member (`CubeGrid.mem_activeFamilies_iff`).  The sets `bc b` are a
+  parameter, fixed by the locality of the transports.  For transports at a field with [WL]'s
+  locality (b), which read at a bond the component containing the bond, `bc b` is the single cube
+  in which the bond lies (the cube of the initial site of the positive bond carrying it), and the
+  range is [WL]'s: the components which contain a fine bond of a loop or touch a member.  For
+  transports which may read every cube meeting their closed bond, `bc b` is `CubeGrid.bondCubes b`
+  and the range is larger.
 * The term `w(𝔅, 𝔜)` is defined for every family `𝔜`, through the union `⋃𝔜`; it is [WL]'s
   term on the families of the sum.  Its tensors `Y_G` may differ from [WL]'s (a block holds
   every factor whose set meets the group, `ParamExp.groupTensor`), the term being the same.
@@ -76,14 +79,14 @@ open CyclicArc
 variable {n : ℕ} [NeZero n] (g : CubeGrid n) {κ : Type*} [Fintype κ] [DecidableEq κ]
   {γ : κ → List (Bond n)} {𝒜 : κ → Type*} [∀ c, NormedRing (𝒜 c)] [∀ c, NormedAlgebra ℂ (𝒜 c)]
   [∀ c, FiniteDimensional ℂ (𝒜 c)] {Q : Type*} {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
-  {𝔅 : Finset Q} (dep : Q → Finset (Site n))
+  {𝔅 : Finset Q} (bc : Bond n → Finset g.Idx) (dep : Q → Finset (Site n))
 
 omit [∀ c, FiniteDimensional ℂ (𝒜 c)] in
 /-- **The factors of the word of a family are local** ([WL] `sec:localisation-expansion`, the
 remark after `eq:parameter-expansion`: "a factor of the word therefore has its value at `U_{k+1}`
 unless the interior of a component meets the set on which it depends: for a transport, the bonds
 of its arc, and for the insertion of a member `W`, the dependence set `X^+_W`"): if the transport
-along each bond of a loop depends only on the components touching the cubes of the bond, and the
+along each bond `b` of a loop depends only on the components touching the cubes `bc b`, and the
 insertion of each member only on the components touching the cubes which meet its dependence set,
 then each factor of the collapsed word depends only on the components touching its cubes
 (`CubeGrid.wordFactorCubes`). -/
@@ -91,12 +94,12 @@ theorem IsArcFamily.dependsOnTouching_factorTensor (h : IsArcFamily ints 𝔅)
     {u : (g.Idx → ℂ) → ∀ c, Bond n → 𝒜 c}
     {Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, 𝒜 I.1.1}
     (hu : ∀ c (j : Fin (γ c).length), ParamExp.DependsOnTouching (wallGraph (ZMod g.num))
-      (g.bondCubes ((γ c).get j)) fun s ↦ u s c ((γ c).get j))
+      (bc ((γ c).get j)) fun s ↦ u s c ((γ c).get j))
     (hY : ∀ W : 𝔅, ParamExp.DependsOnTouching (wallGraph (ZMod g.num)) (g.meeting (dep W))
       fun s ↦ Y s W)
     (a : familyFactors ints 𝔅) :
     ParamExp.DependsOnTouching (wallGraph (ZMod g.num))
-      (g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ (γ x.1).get x.2) dep a)
+      (g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep a)
       fun s ↦ h.factorTensor (u s) (Y s) a := by
   obtain ⟨x | W, ha⟩ := a
   · simp only [h.factorTensor_inl]
@@ -142,46 +145,44 @@ variable (ints 𝔅) in
 finite sets `𝔜` of connected unions of cubes of `π_k` which are active for `𝔅` and no two of which
 have a cube or a wall in common, the empty set included"): the families of components of the graph
 of the walls of the grid each of which meets the cubes on which a factor of the word of `𝔅`
-depends (`CubeGrid.wordFactorCubes`).  With the dependence sets of [WL] these are the components
-which meet a cube of a fine bond of a loop, a cube of either end of the bond
-(`CubeGrid.bondCubes`), or touch a member (`CubeGrid.mem_activeFamilies_iff`).
+depends (`CubeGrid.wordFactorCubes`), for the sets `bc b` of cubes of the transports along the
+bonds `b`.  With the dependence sets of [WL] these are the components which meet the cubes `bc b`
+of a fine bond of a loop or touch a member (`CubeGrid.mem_activeFamilies_iff`).
 
-This range contains [WL]'s, which asks of an active component that it *contain* a fine bond of a
-loop or touch a member.  The expansion `IsArcFamily.word_one_eq_sum` is proved over the larger
-range; its extra terms vanish only under [WL]'s stronger locality of the transports, which is not
-assumed there. -/
+For `bc b` the cube in which the bond lies (the cube of the initial site of the positive bond
+carrying it), the locality of the transports at a field with [WL]'s property (b), this is [WL]'s
+range: an active component *contains* a fine bond of a loop or touches a member.  For
+`bc = CubeGrid.bondCubes`, the cubes of the two ends of each bond, the range is larger. -/
 def CubeGrid.activeFamilies : Finset (Finset (Finset g.Idx)) :=
   (wallGraph (ZMod g.num)).componentFamiliesMeeting ((familyFactors ints 𝔅).biUnion
-    (g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ (γ x.1).get x.2) dep))
+    (g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep))
 
 /-- A family is active iff it is a family of components each of which meets the cubes on which a
 factor of the word depends. -/
 theorem CubeGrid.mem_activeFamilies {𝔜 : Finset (Finset g.Idx)} :
-    𝔜 ∈ g.activeFamilies ints 𝔅 dep ↔ (wallGraph (ZMod g.num)).IsComponentFamily 𝔜 ∧
+    𝔜 ∈ g.activeFamilies ints 𝔅 bc dep ↔ (wallGraph (ZMod g.num)).IsComponentFamily 𝔜 ∧
       ∀ Z ∈ 𝔜, ¬Disjoint Z ((familyFactors ints 𝔅).biUnion
-        (g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ (γ x.1).get x.2) dep)) :=
+        (g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep)) :=
   SimpleGraph.mem_componentFamiliesMeeting
 
 /-- **The active families of components, at [WL]'s dependence sets**: a family of connected,
-pairwise separated sets of cubes each of which meets a cube of a fine bond of a loop (a cube of
-either end of the bond, `CubeGrid.bondCubes`) or touches a member (shares a cube with the cubes
-which meet its dependence set), when the bonds of the intervals of each member meet only cubes
-which touch it (`CubeGrid.not_disjoint_biUnion_wordFactorCubes_familyFactors_iff`).
-
-This range contains [WL]'s, whose active components *contain* a fine bond of a loop or touch a
-member; the extra families give terms which vanish only under [WL]'s stronger locality of the
-transports. -/
+pairwise separated sets of cubes each of which meets the cubes `bc b` of a fine bond `b` of a loop
+or touches a member (shares a cube with the cubes which meet its dependence set), when the cubes of
+the bonds of the intervals of each member touch it
+(`CubeGrid.not_disjoint_biUnion_wordFactorCubes_familyFactors_iff`).  For `bc b` the cube in which
+the bond lies, this is [WL]'s range: the components contain a fine bond of a loop or touch a
+member. -/
 theorem CubeGrid.mem_activeFamilies_iff
-    (hdep : ∀ W ∈ 𝔅, ∀ I ∈ ints W, ∀ x ∈ places I,
-      g.bondCubes ((γ x.1).get x.2) ⊆ g.meeting (dep W)) {𝔜 : Finset (Finset g.Idx)} :
-    𝔜 ∈ g.activeFamilies ints 𝔅 dep ↔ (wallGraph (ZMod g.num)).IsComponentFamily 𝔜 ∧
-      ∀ Z ∈ 𝔜, (∃ x : Σ c, Fin (γ c).length, ¬Disjoint Z (g.bondCubes ((γ x.1).get x.2))) ∨
+    (hdep : ∀ W ∈ 𝔅, ∀ I ∈ ints W, ∀ x ∈ places I, bc ((γ x.1).get x.2) ⊆ g.meeting (dep W))
+    {𝔜 : Finset (Finset g.Idx)} :
+    𝔜 ∈ g.activeFamilies ints 𝔅 bc dep ↔ (wallGraph (ZMod g.num)).IsComponentFamily 𝔜 ∧
+      ∀ Z ∈ 𝔜, (∃ x : Σ c, Fin (γ c).length, ¬Disjoint Z (bc ((γ x.1).get x.2))) ∨
         ∃ W ∈ 𝔅, ¬Disjoint Z (g.meeting (dep W)) := by
   simp only [g.mem_activeFamilies, g.not_disjoint_biUnion_wordFactorCubes_familyFactors_iff hdep]
 
 /-- The empty family is active: the term of `𝔜 = ∅` is in the sum. -/
 @[simp]
-theorem CubeGrid.empty_mem_activeFamilies : ∅ ∈ g.activeFamilies ints 𝔅 dep :=
+theorem CubeGrid.empty_mem_activeFamilies : ∅ ∈ g.activeFamilies ints 𝔅 bc dep :=
   SimpleGraph.empty_mem_componentFamiliesMeeting
 
 end Term
@@ -195,19 +196,22 @@ functions of the localisation parameters `s` of the cubes of the grid `g`, the t
 collapsed loops at the transports `1` between their places
 (`IsArcFamily.familyLoopsWord_one_factorTensor`) formed from the tensors `Y_G` of the groups `G` of
 the factors over `⋃𝔜` (`ParamExp.groupTensor`), the factors being linked through the cubes on which
-they depend (`CubeGrid.wordFactorCubes`), and the untouched factors at the base point `s = 0`.
+they depend (`CubeGrid.wordFactorCubes`, with the cubes `bc b` of the transports along the bonds
+`b`), and the untouched factors at the base point `s = 0`.
 
 The term is defined for every family `𝔜`, through the union `⋃𝔜`; it is [WL]'s `w(𝔅, 𝔜)` for the
 families of the sum (`CubeGrid.activeFamilies`).  A group's tensor (`ParamExp.groupTensor`) holds
-every factor whose set of cubes meets the group, for instance a transport along a bond with only
-one end's cube in it, so it can differ from [WL]'s `Y_G`; the term `w(𝔅, 𝔜)` is still the same. -/
+every factor whose set of cubes meets the group; for `bc b` the cube in which the bond lies these
+are the transports along the bonds which lie in the group, as in [WL], while for
+`bc = CubeGrid.bondCubes` it also holds the transports along bonds with only one end's cube in
+the group, and can differ from [WL]'s `Y_G`, the term `w(𝔅, 𝔜)` being the same. -/
 noncomputable def IsArcFamily.expansionTerm [DecidableEq Q] (h : IsArcFamily ints 𝔅)
     (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (u : (g.Idx → ℂ) → ∀ c, Bond n → 𝒜 c)
     (Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, 𝒜 I.1.1) (𝔜 : Finset (Finset g.Idx)) : ℂ :=
   ParamExp.expansionTerm (wallGraph (ZMod g.num))
     (ofPiTensorProduct (familyLoopsWord τ 1 (familyFactorPlaces ints 𝔅) (familyFactors ints 𝔅)))
     (fun a : familyFactors ints 𝔅 ↦
-      g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ (γ x.1).get x.2) dep a)
+      g.wordFactorCubes (fun x : Σ c, Fin (γ c).length ↦ bc ((γ x.1).get x.2)) dep a)
     (fun a s ↦ h.factorTensor (u s) (Y s) a) (𝔜.sup id)
 
 /-- **[WL] `eq:word-expansion` for the word of a family** ([WL] `lem:word-expansion` at the factors
@@ -218,25 +222,27 @@ finite sets `𝔜` of connected unions of cubes of the grid `π_k` which meet th
 and are pairwise separated, the empty set included (`CubeGrid.activeFamilies`); its term of
 `𝔜 = ∅` is [WL]'s word at the base point (`IsArcFamily.expansionTerm_empty`).
 
-The transport along each bond of a loop depends only on the components touching the cubes of the
-bond and the insertion of each member only on those touching the cubes which meet its dependence
-set `dep W` ([WL]: property (b) of the parameters and `def:dressed-loop`(iii)), analytically on the
-polydisc of a radius `r > 1`. -/
+The transport along each bond `b` of a loop depends only on the components touching the cubes
+`bc b` (in [WL] the cube in which the bond lies, which gives [WL]'s range) and the insertion of
+each member only on those touching the cubes which meet its dependence set `dep W` ([WL]: property
+(b) of the parameters and `def:dressed-loop`(iii)), analytically on the polydisc of a radius
+`r > 1`. -/
 theorem IsArcFamily.word_one_eq_sum [DecidableEq Q]
     [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily] (h : IsArcFamily ints 𝔅)
     (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) {u : (g.Idx → ℂ) → ∀ c, Bond n → 𝒜 c}
     {Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, 𝒜 I.1.1}
     (hu : ∀ c (j : Fin (γ c).length), ParamExp.DependsOnTouching (wallGraph (ZMod g.num))
-      (g.bondCubes ((γ c).get j)) fun s ↦ u s c ((γ c).get j))
+      (bc ((γ c).get j)) fun s ↦ u s c ((γ c).get j))
     (hY : ∀ W : 𝔅, ParamExp.DependsOnTouching (wallGraph (ZMod g.num)) (g.meeting (dep W))
       fun s ↦ Y s W)
     {r : ℝ} (hr : 1 < r)
     (hua : ∀ c (j : Fin (γ c).length), AnalyticOnNhd ℂ (fun s ↦ u s c ((γ c).get j)) (ball 0 r))
     (hYa : ∀ W : 𝔅, AnalyticOnNhd ℂ (fun s ↦ Y s W) (ball 0 r)) :
-    h.word τ (u 1) (Y 1) = ∑ 𝔜 ∈ g.activeFamilies ints 𝔅 dep, h.expansionTerm g dep τ u Y 𝔜 :=
+    h.word τ (u 1) (Y 1) =
+      ∑ 𝔜 ∈ g.activeFamilies ints 𝔅 bc dep, h.expansionTerm g bc dep τ u Y 𝔜 :=
   (h.familyLoopsWord_one_factorTensor τ (u 1) (Y 1)).symm.trans <|
     familyLoopsWord_apply_one_eq_sum g _ dep τ 1
-      (h.dependsOnTouching_factorTensor g dep hu hY) hr (h.analyticOnNhd_factorTensor g hua hYa)
+      (h.dependsOnTouching_factorTensor g bc dep hu hY) hr (h.analyticOnNhd_factorTensor g hua hYa)
 
 omit [NeZero n] in
 /-- **The term of `𝔜 = ∅` is [WL]'s word of the family at the base point**, for any graph `Γ` of
@@ -276,7 +282,7 @@ every factor is untouched, and `w(𝔅, ∅)` is [WL]'s word at the transports a
 theorem IsArcFamily.expansionTerm_empty [DecidableEq Q] (h : IsArcFamily ints 𝔅)
     (τ : ∀ c, 𝒜 c →L[ℂ] ℂ) (u : (g.Idx → ℂ) → ∀ c, Bond n → 𝒜 c)
     (Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, 𝒜 I.1.1) :
-    h.expansionTerm g dep τ u Y ∅ = h.word τ (u 0) (Y 0) :=
+    h.expansionTerm g bc dep τ u Y ∅ = h.word τ (u 0) (Y 0) :=
   h.paramExp_expansionTerm_empty g _ _ τ u Y
 
 /-- **For the empty family the term of `𝔜 = ∅` is the product of the leading words** ([WL]
@@ -288,7 +294,7 @@ theorem IsArcFamily.expansionTerm_empty_eq_prod [DecidableEq Q]
     (h : IsArcFamily ints (∅ : Finset Q)) (τ : ∀ c, 𝒜 c →L[ℂ] ℂ)
     (u : (g.Idx → ℂ) → ∀ c, Bond n → 𝒜 c)
     (Y : (g.Idx → ℂ) → ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W, 𝒜 I.1.1) :
-    h.expansionTerm g dep τ u Y ∅ = ∏ c, τ c ((γ c).map (u 0 c)).prod :=
+    h.expansionTerm g bc dep τ u Y ∅ = ∏ c, τ c ((γ c).map (u 0 c)).prod :=
   h.paramExp_expansionTerm_empty_eq_prod g _ _ τ u Y
 
 end CoreLean.WilsonLoop

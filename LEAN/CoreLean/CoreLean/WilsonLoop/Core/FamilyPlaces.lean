@@ -62,10 +62,10 @@ places and the dependence sets `X^+_W` of the members.
   collapsed loops.
 * `CoreLean.WilsonLoop.CubeGrid.not_disjoint_biUnion_wordFactorCubes_familyFactors_iff`,
   `CoreLean.WilsonLoop.CubeGrid.not_disjoint_biUnion_wordFactorCubes_insertionFamily_iff`: a set of
-  cubes is *active* for the factors of a family iff it meets the cubes of a fine bond of a loop or
-  touches a member ([WL] `sec:localisation-expansion`), the bonds of the intervals of a member
-  meeting only cubes which touch it
-  (`CoreLean.WilsonLoop.InsertionGroup.bondCubes_subset_meeting_dependenceSet`).
+  cubes is *active* for the factors of a family iff it meets the cubes of a fine bond of a loop
+  (in [WL], the cube in which the bond lies) or touches a member ([WL]
+  `sec:localisation-expansion`), the bonds of the intervals of a member meeting only cubes which
+  touch it (`CoreLean.WilsonLoop.InsertionGroup.bondCubes_subset_meeting_dependenceSet`).
 
 ## Implementation notes
 
@@ -501,16 +501,18 @@ variable {n : ℕ} [NeZero n] (g : CubeGrid n) {κ : Type*} [Fintype κ] [Decida
   {𝔅 : Finset Q}
 
 /-- **Active sets of cubes for the factors of a family** ([WL] `sec:localisation-expansion`: a
-component is *active* for `𝔅` if it contains a fine bond of a loop or touches a member of `𝔅`): if
-the cubes which meet a fine bond of an interval of a member touch the member, a set `Y` of cubes
+component is *active* for `𝔅` if it contains a fine bond of a loop or touches a member of `𝔅`): for
+the sets `bc b` of cubes of the transports along the bonds `b` (in [WL] the cube in which the bond
+lies), if the cubes of a fine bond of an interval of a member touch the member, a set `Y` of cubes
 meets the cubes on which a factor of the word of `𝔅` depends (`CubeGrid.wordFactorCubes`) iff it
 meets the cubes of a fine bond of a loop, outside the intervals or not, or touches a member. -/
-theorem not_disjoint_biUnion_wordFactorCubes_familyFactors_iff {dep : Q → Finset (Site n)}
-    (hdep : ∀ W ∈ 𝔅, ∀ I ∈ ints W, ∀ x ∈ places I,
-      g.bondCubes ((γ x.1).get x.2) ⊆ g.meeting (dep W)) {Y : Finset g.Idx} :
+theorem not_disjoint_biUnion_wordFactorCubes_familyFactors_iff {bc : Bond n → Finset g.Idx}
+    {dep : Q → Finset (Site n)}
+    (hdep : ∀ W ∈ 𝔅, ∀ I ∈ ints W, ∀ x ∈ places I, bc ((γ x.1).get x.2) ⊆ g.meeting (dep W))
+    {Y : Finset g.Idx} :
     ¬Disjoint Y ((familyFactors ints 𝔅).biUnion
-        (g.wordFactorCubes (fun x ↦ (γ x.1).get x.2) dep)) ↔
-      (∃ x : Σ c, Fin (γ c).length, ¬Disjoint Y (g.bondCubes ((γ x.1).get x.2))) ∨
+        (g.wordFactorCubes (fun x ↦ bc ((γ x.1).get x.2)) dep)) ↔
+      (∃ x : Σ c, Fin (γ c).length, ¬Disjoint Y (bc ((γ x.1).get x.2))) ∨
         ∃ W ∈ 𝔅, ¬Disjoint Y (g.meeting (dep W)) := by
   rw [not_disjoint_biUnion_wordFactorCubes_iff]
   simp only [inl_mem_familyFactors, inr_mem_familyFactors]
@@ -523,16 +525,19 @@ theorem not_disjoint_biUnion_wordFactorCubes_familyFactors_iff {dep : Q → Fins
 
 /-- **Active sets of cubes for the factors of a family of groups** ([WL]
 `sec:localisation-expansion`): for the groups of a term, made at the steps `j` on the grids `π j`,
-with their dependence sets `X^+_W` of any radius `ρ`, a set of cubes meets the cubes on which a
-factor of the word depends iff it meets the cubes of a fine bond of a loop or touches a member. -/
+with their dependence sets `X^+_W` of any radius `ρ`, and for sets `bc b` of cubes of the
+transports which meet their bonds (in [WL] the cube in which the bond lies), a set of cubes meets
+the cubes on which a factor of the word depends iff it meets the cubes of a fine bond of a loop or
+touches a member. -/
 theorem not_disjoint_biUnion_wordFactorCubes_insertionFamily_iff {ι : Type*} {π : ι → CubeGrid n}
-    (𝔅 : Finset (Σ j, InsertionGroup (π j) γ)) (ρ : ℕ) {Y : Finset g.Idx} :
+    (𝔅 : Finset (Σ j, InsertionGroup (π j) γ)) (ρ : ℕ) {bc : Bond n → Finset g.Idx}
+    (hbc : ∀ b, bc b ⊆ g.bondCubes b) {Y : Finset g.Idx} :
     ¬Disjoint Y ((familyFactors (fun W ↦ W.2.intervals) 𝔅).biUnion
-        (g.wordFactorCubes (fun x ↦ (γ x.1).get x.2) fun W ↦ W.2.dependenceSet ρ)) ↔
-      (∃ x : Σ c, Fin (γ c).length, ¬Disjoint Y (g.bondCubes ((γ x.1).get x.2))) ∨
+        (g.wordFactorCubes (fun x ↦ bc ((γ x.1).get x.2)) fun W ↦ W.2.dependenceSet ρ)) ↔
+      (∃ x : Σ c, Fin (γ c).length, ¬Disjoint Y (bc ((γ x.1).get x.2))) ∨
         ∃ W ∈ 𝔅, ¬Disjoint Y (g.meeting (W.2.dependenceSet ρ)) :=
   g.not_disjoint_biUnion_wordFactorCubes_familyFactors_iff fun W _ _ hI _ hx ↦
-    W.2.bondCubes_subset_meeting_dependenceSet g (W.2.places_subset_of_mem hI hx) ρ
+    (hbc _).trans (W.2.bondCubes_subset_meeting_dependenceSet g (W.2.places_subset_of_mem hI hx) ρ)
 
 end CubeGrid
 
