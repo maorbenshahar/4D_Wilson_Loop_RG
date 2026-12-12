@@ -494,6 +494,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
@@ -583,6 +584,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 import CoreLean.WilsonLoop.GaugeGroup
 import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
+import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
 import CoreLean.WilsonLoop.GaugeGroup.Connected
 import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
@@ -602,6 +604,7 @@ import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
 import CoreLean.WilsonLoop.Geometry
 import CoreLean.WilsonLoop.Lattice
 import CoreLean.WilsonLoop.Lattice.AxialGauge
+import CoreLean.WilsonLoop.Lattice.ComplexTransport
 import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
