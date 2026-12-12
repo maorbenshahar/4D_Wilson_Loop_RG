@@ -16,7 +16,7 @@ file shows that the two agree.
 
 The collapsed sequence `c` lists the leading positions of `c` (`CyclicArc.heads`); a leading
 position stands for one position, if it is free, or for the arc which begins there
-(`CyclicArc.token`, `CyclicArc.leadArc`).  Read from its first leading position
+(`CyclicArc.collapsedToken`, `CyclicArc.leadArc`).  Read from its first leading position
 (`CyclicArc.firstHead`), the sequence is the concatenation of the arcs which the leading positions
 stand for (`CyclicArc.IsDisjointArcs.flatMap_toList_leadArc_heads`).  So the tokens split the loop
 `γ c` at the arcs of `𝓘` on it (`CyclicArc.IsDisjointArcs.arcSplitting`, an instance of the
@@ -28,7 +28,7 @@ along the splitting (`ArcSplitting.prod_map_ofTokens`), and the two words agree
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CyclicArc.token`, `CoreLean.WilsonLoop.CyclicArc.leadArc`: a leading
+* `CoreLean.WilsonLoop.CyclicArc.collapsedToken`, `CoreLean.WilsonLoop.CyclicArc.leadArc`: a leading
   position stands for itself or for the arc which begins there.
 * `CoreLean.WilsonLoop.CyclicArc.firstHead`: the first leading position of a sequence.
 * `CoreLean.WilsonLoop.CyclicArc.arcsOn`: the arcs on a sequence, in the order of the sequence.
@@ -41,7 +41,8 @@ along the splitting (`ArcSplitting.prod_map_ofTokens`), and the two words agree
 
 * `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.flatMap_toList_leadArc_heads`: the collapsed
   sequence, with each leading position replaced by the positions of its arc, is the sequence read
-  from its first leading position; `CyclicArc.IsDisjointArcs.flatMap_token_heads_elems`: the same
+  from its first leading position;
+  `CyclicArc.IsDisjointArcs.flatMap_collapsedToken_heads_elems`: the same
   for the elements of the loop.
 * `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.arcSplitting_interval`: the intervals of the
   splitting are the bonds along the arcs; `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.mem_arcsOn`:
@@ -96,22 +97,22 @@ open scoped Classical in
 /-- **The token of a position** `p` of the sequence `c`: the arc of `𝓘` which begins at `p`, if
 there is one, and `p` itself otherwise.  At a leading position, it is what the position stands
 for in the collapsed sequence. -/
-noncomputable def token (c : κ) (p : Fin (P c)) : Fin (P c) ⊕ CyclicArc (P c) :=
+noncomputable def collapsedToken (c : κ) (p : Fin (P c)) : Fin (P c) ⊕ CyclicArc (P c) :=
   if h : ∃ a, ⟨c, a⟩ ∈ 𝓘 ∧ a.start = p then .inr h.choose else .inl p
 
 /-- **The arc of a position** `p` of the sequence `c`: the arc of `𝓘` which begins at `p`, if
 there is one, and the arc of `p` alone otherwise. -/
 noncomputable def leadArc (c : κ) (p : Fin (P c)) : CyclicArc (P c) :=
-  (token 𝓘 c p).elim (fun q ↦ ⟨q, 1, q.pos⟩) id
+  (collapsedToken 𝓘 c p).elim (fun q ↦ ⟨q, 1, q.pos⟩) id
 
 variable {𝓘} {c : κ}
 
 /-- The token of a position is an arc of `𝓘` which begins there, or the position, at which no arc
 of `𝓘` begins. -/
-theorem token_cases (p : Fin (P c)) :
-    (∃ a, token 𝓘 c p = .inr a ∧ ⟨c, a⟩ ∈ 𝓘 ∧ a.start = p) ∨
-      (token 𝓘 c p = .inl p ∧ ∀ a, ⟨c, a⟩ ∈ 𝓘 → a.start ≠ p) := by
-  unfold token
+theorem collapsedToken_cases (p : Fin (P c)) :
+    (∃ a, collapsedToken 𝓘 c p = .inr a ∧ ⟨c, a⟩ ∈ 𝓘 ∧ a.start = p) ∨
+      (collapsedToken 𝓘 c p = .inl p ∧ ∀ a, ⟨c, a⟩ ∈ 𝓘 → a.start ≠ p) := by
+  unfold collapsedToken
   split_ifs with h
   · exact .inl ⟨_, rfl, h.choose_spec⟩
   · exact .inr ⟨rfl, fun a ha he ↦ h ⟨a, ha, he⟩⟩
@@ -119,30 +120,31 @@ theorem token_cases (p : Fin (P c)) :
 /-- The arc of a position begins there. -/
 @[simp]
 theorem leadArc_start (p : Fin (P c)) : (leadArc 𝓘 c p).start = p := by
-  rcases token_cases (𝓘 := 𝓘) p with ⟨a, ha, -, rfl⟩ | ⟨ha, -⟩ <;> simp [leadArc, ha]
+  rcases collapsedToken_cases (𝓘 := 𝓘) p with ⟨a, ha, -, rfl⟩ | ⟨ha, -⟩ <;> simp [leadArc, ha]
 
 /-- The positions which a position stands for are those of its arc. -/
-theorem elim_token (p : Fin (P c)) :
-    (token 𝓘 c p).elim (fun q ↦ [q]) toList = (leadArc 𝓘 c p).toList := by
-  rcases token_cases (𝓘 := 𝓘) p with ⟨a, ha, -⟩ | ⟨ha, -⟩
+theorem elim_collapsedToken (p : Fin (P c)) :
+    (collapsedToken 𝓘 c p).elim (fun q ↦ [q]) toList = (leadArc 𝓘 c p).toList := by
+  rcases collapsedToken_cases (𝓘 := 𝓘) p with ⟨a, ha, -⟩ | ⟨ha, -⟩
   · simp [leadArc, ha]
   · simp [leadArc, ha, toList]
 
 /-- The arc of a position is nonempty. -/
 theorem IsDisjointArcs.len_pos_leadArc (h : IsDisjointArcs 𝓘) (p : Fin (P c)) :
     0 < (leadArc 𝓘 c p).len := by
-  rcases token_cases (𝓘 := 𝓘) p with ⟨a, ha, haI, -⟩ | ⟨ha, -⟩
+  rcases collapsedToken_cases (𝓘 := 𝓘) p with ⟨a, ha, haI, -⟩ | ⟨ha, -⟩
   · simpa [leadArc, ha] using h.len_pos _ haI
   · simp [leadArc, ha]
 
 /-- Distinct positions have distinct tokens. -/
-theorem token_injective : Function.Injective (token 𝓘 c) := fun p p' he ↦ by
+theorem collapsedToken_injective : Function.Injective (collapsedToken 𝓘 c) := fun p p' he ↦ by
   rw [← leadArc_start (𝓘 := 𝓘) p, ← leadArc_start (𝓘 := 𝓘) p', leadArc, leadArc, he]
 
 /-- **The token of the first position of an arc** of a set of disjoint arcs is the arc. -/
-theorem IsDisjointArcs.token_start (h : IsDisjointArcs 𝓘) {a : CyclicArc (P c)} (ha : ⟨c, a⟩ ∈ 𝓘) :
-    token 𝓘 c a.start = .inr a := by
-  rcases token_cases (𝓘 := 𝓘) a.start with ⟨b, hb, hbI, hbs⟩ | ⟨-, hfree⟩
+theorem IsDisjointArcs.collapsedToken_start (h : IsDisjointArcs 𝓘) {a : CyclicArc (P c)}
+    (ha : ⟨c, a⟩ ∈ 𝓘) :
+    collapsedToken 𝓘 c a.start = .inr a := by
+  rcases collapsedToken_cases (𝓘 := 𝓘) a.start with ⟨b, hb, hbI, hbs⟩ | ⟨-, hfree⟩
   · rw [hb, eq_of_heq (Sigma.mk.inj_iff.1 (h.eq_of_mem_places hbI ha
       (mem_places_mk.2 (hbs ▸ start_mem_positions (h.len_pos _ hbI)))
       (mem_places_mk.2 (start_mem_positions (h.len_pos _ ha))))).2]
@@ -160,7 +162,7 @@ def firstHead (c : κ) : ℕ :=
 
 /-- **The arcs on the sequence `c`**, in the order of their first positions. -/
 noncomputable def arcsOn (c : κ) : List (CyclicArc (P c)) :=
-  ((heads 𝓘 c).map (token 𝓘 c)).filterMap Sum.getRight?
+  ((heads 𝓘 c).map (collapsedToken 𝓘 c)).filterMap Sum.getRight?
 
 variable {𝓘} {c : κ}
 
@@ -204,26 +206,21 @@ theorem filter_rotate_firstHead :
     List.nil_append, List.take_append_drop]
 
 /-- The token of a position which no arc covers is the position. -/
-theorem IsDisjointArcs.token_of_notMem (h : IsDisjointArcs 𝓘) {p : Fin (P c)}
-    (hp : (⟨c, p⟩ : Σ c, Fin (P c)) ∉ 𝓘.biUnion places) : token 𝓘 c p = .inl p := by
-  rcases token_cases (𝓘 := 𝓘) p with ⟨a, -, haI, rfl⟩ | ⟨hb, -⟩
+theorem IsDisjointArcs.collapsedToken_of_notMem (h : IsDisjointArcs 𝓘) {p : Fin (P c)}
+    (hp : (⟨c, p⟩ : Σ c, Fin (P c)) ∉ 𝓘.biUnion places) : collapsedToken 𝓘 c p = .inl p := by
+  rcases collapsedToken_cases (𝓘 := 𝓘) p with ⟨a, -, haI, rfl⟩ | ⟨hb, -⟩
   · exact absurd (mem_biUnion.2 ⟨_, haI, mem_places_mk.2 (start_mem_positions (h.len_pos _ haI))⟩)
       hp
   · exact hb
 
 /-- Each arc of `𝓘` on a sequence is listed once. -/
 theorem nodup_arcsOn (c : κ) : (arcsOn 𝓘 c).Nodup :=
-  ((nodup_heads 𝓘 c).map token_injective).filterMap fun x x' _ hx hx' ↦ by
+  ((nodup_heads 𝓘 c).map collapsedToken_injective).filterMap fun x x' _ hx hx' ↦ by
     cases x <;> cases x' <;> simp_all
 
 end FirstHead
 
 /-! ### The collapsed sequence is the sequence -/
-
-private theorem getElem_rotate_finRange {n : ℕ} (s j : ℕ)
-    (hj : j < ((List.finRange n).rotate s).length) :
-    ((List.finRange n).rotate s)[j] = ⟨(j + s) % n, Nat.mod_lt _ (by simp at hj; omega)⟩ := by
-  simp [List.getElem_rotate]
 
 section Flatten
 
@@ -235,7 +232,7 @@ include h
 the arc of `p` are covered by an arc of `𝓘` which does not begin there. -/
 theorem IsDisjointArcs.not_isHead_pos_leadArc (p : Fin (P c)) {j : ℕ} (hj₀ : 0 < j)
     (hj : j < (leadArc 𝓘 c p).len) : ¬IsHead 𝓘 ⟨c, (leadArc 𝓘 c p).pos j⟩ := by
-  rcases token_cases (𝓘 := 𝓘) p with ⟨a, ha, haI, -⟩ | ⟨ha, -⟩
+  rcases collapsedToken_cases (𝓘 := 𝓘) p with ⟨a, ha, haI, -⟩ | ⟨ha, -⟩
   · simp only [leadArc, ha, Sum.elim_inr, id] at hj ⊢
     rw [h.isHead_iff haI (mem_places_mk.2 (pos_mem_positions hj)), head_mk]
     intro he
@@ -269,7 +266,7 @@ theorem IsDisjointArcs.isHead_pos_len_leadArc {p : Fin (P c)} (hp : IsHead 𝓘 
       show A.start.1 + (A.len - 1) + 1 = A.start + A.len by omega, this]
   have hqA : (⟨c, A.pos (A.len - 1)⟩ : Σ c, Fin (P c)) ∈ places ⟨c, b⟩ :=
     mem_places_mk.2 (mem_positions.2 ⟨i - 1, by omega, Fin.ext hmod⟩)
-  rcases token_cases (𝓘 := 𝓘) p with ⟨a, ha, haI, -⟩ | ⟨ha, hfree⟩
+  rcases collapsedToken_cases (𝓘 := 𝓘) p with ⟨a, ha, haI, -⟩ | ⟨ha, hfree⟩
   · have hAa : A = a := by simp [hA, leadArc, ha]
     rw [hAa] at hqA hbi hℓ
     obtain rfl : a = b := eq_of_heq (Sigma.mk.inj_iff.1 (h.eq_of_mem_places haI hbI
@@ -316,11 +313,11 @@ theorem IsDisjointArcs.flatMap_toList_leadArc_heads (c : κ) :
   · intro a ha
     rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by simp; omega)] at ha
     obtain rfl := Option.some.inj ha
-    simpa [getElem_rotate_finRange, Nat.mod_eq_of_lt hs] using isHead_firstHead hs
+    simpa [List.getElem_rotate_finRange, Nat.mod_eq_of_lt hs] using isHead_firstHead hs
   have hRl : ((List.finRange (P c)).rotate (firstHead 𝓘 c)).length = P c := by simp
   generalize hx : ((List.finRange (P c)).rotate (firstHead 𝓘 c))[j] = x at hjh ⊢
   have hxh : IsHead 𝓘 ⟨c, x⟩ := of_decide_eq_true hjh
-  have hxv : (x : ℕ) = (j + firstHead 𝓘 c) % P c := by rw [← hx, getElem_rotate_finRange]
+  have hxv : (x : ℕ) = (j + firstHead 𝓘 c) % P c := by rw [← hx, List.getElem_rotate_finRange]
   rw [h.filter_toList_leadArc hxh]
   have hB {i : ℕ} (hi₀ : 0 < i) (hi : i < (leadArc 𝓘 c x).len) :
       ¬IsHead 𝓘 ⟨c, (leadArc 𝓘 c x).pos i⟩ :=
@@ -334,7 +331,7 @@ theorem IsDisjointArcs.flatMap_toList_leadArc_heads (c : κ) :
     omega
   have hpos (i : ℕ) (hi : j + i < ((List.finRange (P c)).rotate (firstHead 𝓘 c)).length) :
       ((List.finRange (P c)).rotate (firstHead 𝓘 c))[j + i] = A.pos i :=
-    Fin.ext (by rw [getElem_rotate_finRange, hposv])
+    Fin.ext (by rw [List.getElem_rotate_finRange, hposv])
   -- the arc of `x` does not run past the end of the reading, where the first head is
   have hwrap : j + A.len ≤ P c := by
     by_contra hlt
@@ -354,18 +351,18 @@ theorem IsDisjointArcs.flatMap_toList_leadArc_heads (c : κ) :
 
 /-- **The collapsed sequence is the sequence**, in tokens: replacing each token of the collapsed
 sequence by its positions gives the sequence read from its first leading position. -/
-theorem IsDisjointArcs.flatMap_token_heads (c : κ) :
-    ((heads 𝓘 c).map (token 𝓘 c)).flatMap (Sum.elim (fun q ↦ [q]) toList) =
+theorem IsDisjointArcs.flatMap_collapsedToken_heads (c : κ) :
+    ((heads 𝓘 c).map (collapsedToken 𝓘 c)).flatMap (Sum.elim (fun q ↦ [q]) toList) =
       (List.finRange (P c)).rotate (firstHead 𝓘 c) := by
   rw [List.flatMap_map, ← h.flatMap_toList_leadArc_heads c]
-  exact List.flatMap_congr fun p _ ↦ elim_token p
+  exact List.flatMap_congr fun p _ ↦ elim_collapsedToken p
 
 /-- **The arcs on a sequence are the arcs of `𝓘` on it.** -/
 theorem IsDisjointArcs.mem_arcsOn {a : CyclicArc (P c)} : a ∈ arcsOn 𝓘 c ↔ ⟨c, a⟩ ∈ 𝓘 := by
   simp only [arcsOn, List.mem_filterMap, List.mem_map, mem_heads]
-  refine ⟨?_, fun ha ↦ ⟨_, ⟨a.start, isHead_head ha, h.token_start ha⟩, rfl⟩⟩
+  refine ⟨?_, fun ha ↦ ⟨_, ⟨a.start, isHead_head ha, h.collapsedToken_start ha⟩, rfl⟩⟩
   rintro ⟨_, ⟨p, -, rfl⟩, ht⟩
-  rcases token_cases (𝓘 := 𝓘) p with ⟨b, hb, hbI, -⟩ | ⟨hb, -⟩ <;> rw [hb] at ht
+  rcases collapsedToken_cases (𝓘 := 𝓘) p with ⟨b, hb, hbI, -⟩ | ⟨hb, -⟩ <;> rw [hb] at ht
   · simpa [Option.some.inj ht] using hbI
   · cases ht
 
@@ -382,22 +379,25 @@ include h
 /-- **The loop read through its collapsed sequence**: replacing each free position of the
 collapsed loop by the element of the loop there, and each arc by the elements along it, gives the
 loop read from its first leading position. -/
-theorem IsDisjointArcs.flatMap_token_heads_elems (c : κ) :
-    ((heads 𝓘 c).map (token 𝓘 c)).flatMap (Sum.elim (fun p ↦ [(γ c).get p]) (elems (γ c))) =
+theorem IsDisjointArcs.flatMap_collapsedToken_heads_elems (c : κ) :
+    ((heads 𝓘 c).map (collapsedToken 𝓘 c)).flatMap
+        (Sum.elim (fun p ↦ [(γ c).get p]) (elems (γ c))) =
       (γ c).rotate (firstHead 𝓘 c) := by
   have : Sum.elim (fun p ↦ [(γ c).get p]) (elems (γ c)) =
       fun x ↦ (Sum.elim (fun q ↦ [q]) toList x).map (γ c).get := by
     funext x
     cases x <;> simp [elems_eq_map_get]
-  rw [this, ← List.map_flatMap, h.flatMap_token_heads, List.map_rotate, List.map_get_finRange]
+  rw [this, ← List.map_flatMap, h.flatMap_collapsedToken_heads, List.map_rotate,
+    List.map_get_finRange]
 
 /-- **The splitting of a loop at a set of disjoint arcs** ([WL] `sec:dressed-loops`(c)): the loop
 `γ c`, read from its first leading position, splits into the arcs `J_j` of the elements outside
 the arcs of `𝓘` and the intervals `I_j`, the elements along the arcs of `𝓘` on the loop, in their
 order along the loop. -/
 noncomputable def IsDisjointArcs.arcSplitting (c : κ) : ArcSplitting (γ c) (arcsOn 𝓘 c).length :=
-  .ofTokens (firstHead 𝓘 c) ((heads 𝓘 c).map (token 𝓘 c)) (fun p ↦ [(γ c).get p]) (elems (γ c))
-    (h.flatMap_token_heads_elems c)
+  .ofTokens (firstHead 𝓘 c) ((heads 𝓘 c).map (collapsedToken 𝓘 c)) (fun p ↦ [(γ c).get p])
+    (elems (γ c))
+    (h.flatMap_collapsedToken_heads_elems c)
 
 @[simp]
 theorem IsDisjointArcs.arcSplitting_start (c : κ) : (h.arcSplitting c).start = firstHead 𝓘 c :=
@@ -425,7 +425,8 @@ bond); at a place which leads at the first position of an arc, the value `B` of 
 operator of the insertion at the interval). -/
 noncomputable def collapsedFactor (u : ∀ c, β → 𝒳 c) (B : ∀ I : Σ c, CyclicArc (γ c).length, 𝒳 I.1)
     (i : Σ c, Fin (heads 𝓘 c).length) : 𝒳 i.1 :=
-  (token 𝓘 i.1 ((heads 𝓘 i.1)[i.2])).elim (fun p ↦ u i.1 ((γ i.1).get p)) fun a ↦ B ⟨i.1, a⟩
+  (collapsedToken 𝓘 i.1 ((heads 𝓘 i.1)[i.2])).elim (fun p ↦ u i.1 ((γ i.1).get p))
+    fun a ↦ B ⟨i.1, a⟩
 
 variable {𝓘 : Finset (Σ c, CyclicArc (γ c).length)} (h : IsDisjointArcs 𝓘)
   (u : ∀ c, β → 𝒳 c) (B : ∀ I : Σ c, CyclicArc (γ c).length, 𝒳 I.1)
@@ -435,14 +436,14 @@ include h
 theorem IsDisjointArcs.collapsedFactor_of_notMem {c : κ} {i : Fin (heads 𝓘 c).length}
     (hi : (⟨c, (heads 𝓘 c)[i]⟩ : Σ c, Fin (γ c).length) ∉ 𝓘.biUnion places) :
     collapsedFactor 𝓘 u B ⟨c, i⟩ = u c ((γ c).get (heads 𝓘 c)[i]) := by
-  rw [collapsedFactor, h.token_of_notMem hi]
+  rw [collapsedFactor, h.collapsedToken_of_notMem hi]
   rfl
 
 /-- At a place which leads at the first position of an arc, the factor is the value of the arc. -/
 theorem IsDisjointArcs.collapsedFactor_of_mem {c : κ} {i : Fin (heads 𝓘 c).length}
     {a : CyclicArc (γ c).length} (ha : ⟨c, a⟩ ∈ 𝓘) (hi : (heads 𝓘 c)[i] = a.start) :
     collapsedFactor 𝓘 u B ⟨c, i⟩ = B ⟨c, a⟩ := by
-  simp [collapsedFactor, hi, h.token_start ha]
+  simp [collapsedFactor, hi, h.collapsedToken_start ha]
 
 /-- **The product along a collapsed loop is the product along the splitting**: the product of the
 factors at the places of the collapsed loop `c` is `u(J_0) B(I_1) u(J_1) ⋯ B(I_k) u(J_k)`, with
@@ -451,8 +452,9 @@ theorem IsDisjointArcs.prod_ofFn_collapsedFactor [∀ c, Monoid (𝒳 c)] (c : �
     (List.ofFn fun i : Fin (heads 𝓘 c).length ↦ collapsedFactor 𝓘 u B ⟨c, i⟩).prod =
       (((h.arcSplitting c).arc 0).map (u c)).prod * (List.ofFn fun j ↦
         B ⟨c, (arcsOn 𝓘 c)[j]⟩ * (((h.arcSplitting c).arc j.succ).map (u c)).prod).prod := by
-  have key := ArcSplitting.prod_map_ofTokens (firstHead 𝓘 c) ((heads 𝓘 c).map (token 𝓘 c))
-    (fun p ↦ [(γ c).get p]) (elems (γ c)) (h.flatMap_token_heads_elems c) (u c) fun a ↦ B ⟨c, a⟩
+  have key := ArcSplitting.prod_map_ofTokens (firstHead 𝓘 c) ((heads 𝓘 c).map (collapsedToken 𝓘 c))
+    (fun p ↦ [(γ c).get p]) (elems (γ c)) (h.flatMap_collapsedToken_heads_elems c) (u c)
+    fun a ↦ B ⟨c, a⟩
   simp only [List.map_cons, List.map_nil, List.prod_singleton, List.map_map] at key
   rw [← List.ofFn_getElem_eq_map] at key
   exact key

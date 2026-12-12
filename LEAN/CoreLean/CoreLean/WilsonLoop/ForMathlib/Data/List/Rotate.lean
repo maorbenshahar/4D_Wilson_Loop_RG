@@ -1,3 +1,4 @@
+import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.Rotate
 
 /-!
@@ -14,6 +15,7 @@ list of the images by the length of the images of the elements moved to the end
   `(l.rotate n).flatMap f = (l.flatMap f).rotate ((l.take (n % l.length)).flatMap f).length`.
 * `List.IsRotated.flatMap`: `l ~r l' → l.flatMap f ~r l'.flatMap f`.
 * `List.flatMap_flatten`: `L.flatten.flatMap f = (L.map (·.flatMap f)).flatten`.
+* `List.getElem_rotate_finRange`: `((finRange n).rotate s)[j] = (j + s) % n`.
 
 A Mathlib candidate, for `Mathlib/Data/List/Rotate.lean` (`List.flatMap_flatten` for
 `Init/Data/List/Lemmas.lean`, next to `List.flatten_flatten`).
@@ -49,5 +51,10 @@ theorem IsRotated.flatMap {l l' : List α} (h : l ~r l') (f : α → List β) :
     l.flatMap f ~r l'.flatMap f := by
   obtain ⟨n, rfl⟩ := h
   exact ⟨_, (flatMap_rotate l f n).symm⟩
+
+/-- **The positions of `0, …, n - 1` read from `s`**: the `j`-th is `(j + s) % n`. -/
+theorem getElem_rotate_finRange {n : ℕ} (s j : ℕ) (hj : j < ((finRange n).rotate s).length) :
+    ((finRange n).rotate s)[j] = ⟨(j + s) % n, Nat.mod_lt _ (by simp at hj; omega)⟩ := by
+  simp [getElem_rotate]
 
 end List

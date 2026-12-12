@@ -24,8 +24,8 @@ A Mathlib candidate, for `Mathlib/Data/List/` (the second statement next to `Lis
 
 ## Main statements
 
-* `List.flatMap_elim_eq_splitAtInr`, `List.prod_map_elim_eq_splitAtInr`: a list of `inl`s and
-  `inr`s read through its runs.
+* `List.splitAtInr_spec`: a list of `inl`s and `inr`s is rebuilt from its runs;
+  `List.flatMap_elim_eq_splitAtInr`, `List.prod_map_elim_eq_splitAtInr`: read through its runs.
 * `List.map_fst_splitAtInr_snd`: the `inr`s of the runs are those of the list, in order;
   `List.map_splitAtInr_snd_eq_ofFn`: the runs after them, indexed by them.
 * `List.flatMap_filter_eq_self`: a list cut at the elements satisfying a predicate.
@@ -65,24 +65,30 @@ theorem splitAtInr_cons_inr (b : β) (l : List (α ⊕ β)) :
     (.inr b :: l).splitAtInr = ([], (b, l.splitAtInr.1) :: l.splitAtInr.2) :=
   rfl
 
+/-- **A list of `inl`s and `inr`s is rebuilt from its runs**:
+`l = inl r₀ ++ inr b₁ :: inl r₁ ++ ⋯ ++ inr b_k :: inl r_k`. -/
+theorem splitAtInr_spec (l : List (α ⊕ β)) :
+    l.splitAtInr.1.map .inl ++ l.splitAtInr.2.flatMap (fun x ↦ .inr x.1 :: x.2.map .inl) = l := by
+  induction l with
+  | nil => rfl
+  | cons x l ih => cases x <;> (conv_rhs => rw [← ih]) <;> simp
+
 /-- **A list of `inl`s and `inr`s read through its runs**: replacing each `inl a` by `f a` and
 each `inr b` by `g b` is concatenating the images of the leading run, then of each `b` and the run
 after it. -/
 theorem flatMap_elim_eq_splitAtInr (l : List (α ⊕ β)) (f : α → List γ) (g : β → List γ) :
     l.flatMap (Sum.elim f g) =
       l.splitAtInr.1.flatMap f ++ l.splitAtInr.2.flatMap fun x ↦ g x.1 ++ x.2.flatMap f := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => cases x <;> simp [ih]
+  conv_lhs => rw [← l.splitAtInr_spec]
+  simp [flatMap_assoc, flatMap_map]
 
 /-- **The product along a list of `inl`s and `inr`s, read through its runs.** -/
 theorem prod_map_elim_eq_splitAtInr {M : Type*} [Monoid M] (l : List (α ⊕ β)) (f : α → M)
     (g : β → M) :
     (l.map (Sum.elim f g)).prod =
       (l.splitAtInr.1.map f).prod * (l.splitAtInr.2.map fun x ↦ g x.1 * (x.2.map f).prod).prod := by
-  induction l with
-  | nil => simp
-  | cons x l ih => cases x <;> simp [ih, mul_assoc]
+  conv_lhs => rw [← l.splitAtInr_spec]
+  simp [flatMap_def, prod_flatten, Function.comp_def]
 
 /-- The `inr`s of the runs of a list are its `inr`s, in order. -/
 @[simp]

@@ -33,7 +33,8 @@ places and the dependence sets `X^+_W` of the members.
   sequences, and the leading place of a place of the collapsed sequences.
 * `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs`: a set of nonempty, pairwise disjoint arcs.
 * `CoreLean.WilsonLoop.IsArcFamily`: the intervals of the members of a family are nonempty sets of
-  nonempty, pairwise disjoint arcs ([WL] `sec:dressed-loops`(a)).
+  arcs, no arc is an interval of two members, and the intervals are disjoint arcs ([WL]
+  `sec:dressed-loops`(a)).
 * `CoreLean.WilsonLoop.familyFactors`, `CoreLean.WilsonLoop.familyFactorPlaces`: the factors of
   the word of a family and their places on the collapsed loops.
 * `CoreLean.WilsonLoop.IsArcFamily.indexedPartition`: the places of the factors partition the
@@ -49,9 +50,12 @@ places and the dependence sets `X^+_W` of the members.
   without arcs nothing collapses, and a collapsed sequence is empty iff the sequence is.
 * `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.isHead_iff`: a place of a disjoint arc leads iff it
   is the first place of the arc.
+* `CoreLean.WilsonLoop.isArcFamily_iff`: a family of arcs is a family of nonempty sets of
+  nonempty arcs whose pairs `(W, I)` are pairwise disjoint.
 * `CoreLean.WilsonLoop.isArcFamily_empty`, `CoreLean.WilsonLoop.IsArcFamily.mono`: the empty
   family and the subfamilies of a family of arcs are families of arcs;
-  `CoreLean.WilsonLoop.IsArcFamily.isDisjointArcs`: their intervals are disjoint arcs.
+  `CoreLean.WilsonLoop.CyclicArc.isDisjointArcs_empty`,
+  `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.mono`: the same for sets of disjoint arcs.
 * `CoreLean.WilsonLoop.IsInsertionFamily.isArcFamily`: a family of groups is a family of arcs.
 * `CoreLean.WilsonLoop.familyFactorPlaces_inl_of_notMem`: a free place is one place of the
   collapsed loops.
@@ -124,6 +128,16 @@ theorem IsDisjointArcs.eq_of_mem_places {𝓘 : Finset (Σ c, CyclicArc (P c))}
     (h : IsDisjointArcs 𝓘) {I J : Σ c, CyclicArc (P c)} (hI : I ∈ 𝓘) (hJ : J ∈ 𝓘)
     {x : Σ c, Fin (P c)} (hxI : x ∈ places I) (hxJ : x ∈ places J) : I = J :=
   by_contra fun hne ↦ disjoint_left.1 (h.pairwiseDisjoint hI hJ hne) hxI hxJ
+
+/-- The empty set of arcs is a set of disjoint arcs. -/
+@[simp]
+theorem isDisjointArcs_empty : IsDisjointArcs (∅ : Finset (Σ c, CyclicArc (P c))) :=
+  ⟨by simp, by simp⟩
+
+/-- **A subset of a set of disjoint arcs is a set of disjoint arcs.** -/
+theorem IsDisjointArcs.mono {𝓘 𝓙 : Finset (Σ c, CyclicArc (P c))} (h : IsDisjointArcs 𝓘)
+    (h' : 𝓙 ⊆ 𝓘) : IsDisjointArcs 𝓙 :=
+  ⟨fun I hI ↦ h.len_pos I (h' hI), h.pairwiseDisjoint.subset (coe_subset.2 h')⟩
 
 variable [DecidableEq κ] (𝓘 : Finset (Σ c, CyclicArc (P c)))
 
@@ -239,19 +253,21 @@ section Family
 
 open CyclicArc
 
-variable {κ : Type*} {P : κ → ℕ} {Q : Type*} (ints : Q → Finset (Σ c, CyclicArc (P c)))
+variable {κ : Type*} [DecidableEq κ] {P : κ → ℕ} {Q : Type*}
+  (ints : Q → Finset (Σ c, CyclicArc (P c)))
 
 /-- **The intervals of a family of groups** ([WL] `sec:dressed-loops`(a)): each member `W ∈ 𝔅`
-has a nonempty set `ints W` of nonempty arcs, and the arcs of all the members are pairwise
-disjoint (the intervals of a group are pairwise disjoint, and the intervals of a family too). -/
+has a nonempty set `ints W` of arcs, no arc is an interval of two members, and the intervals of
+all the members are nonempty and pairwise disjoint (the intervals of a group are pairwise
+disjoint, and the intervals of a family too).  `isArcFamily_iff` states it with the pairwise
+disjointness of the pairs `(W, I)`. -/
 structure IsArcFamily (𝔅 : Finset Q) : Prop where
   /-- Every member has an interval. -/
   nonempty : ∀ W ∈ 𝔅, (ints W).Nonempty
-  /-- The intervals are nonempty. -/
-  len_pos : ∀ W ∈ 𝔅, ∀ I ∈ ints W, 0 < I.2.len
-  /-- The intervals of the members are pairwise disjoint. -/
-  pairwiseDisjoint : (𝔅.sigma ints : Set (Σ _ : Q, Σ c, CyclicArc (P c))).PairwiseDisjoint
-    fun x ↦ places x.2
+  /-- No arc is an interval of two members. -/
+  pairwiseDisjoint_ints : (𝔅 : Set Q).PairwiseDisjoint ints
+  /-- The intervals of the members are nonempty and pairwise disjoint. -/
+  isDisjointArcs : IsDisjointArcs (𝔅.biUnion ints)
 
 variable {ints} {𝔅 : Finset Q}
 
@@ -259,49 +275,67 @@ variable {ints} {𝔅 : Finset Q}
 theorem IsArcFamily.eq_of_not_disjoint (h : IsArcFamily ints 𝔅) {W W' : Q} (hW : W ∈ 𝔅)
     (hW' : W' ∈ 𝔅) {I I' : Σ c, CyclicArc (P c)} (hI : I ∈ ints W) (hI' : I' ∈ ints W')
     (hd : ¬Disjoint (places I) (places I')) : W = W' ∧ I = I' := by
-  by_contra hne
-  refine hd (h.pairwiseDisjoint (x := ⟨W, I⟩) (y := ⟨W', I'⟩) (by simp [hW, hI])
-    (by simp [hW', hI']) fun he ↦ hne ?_)
-  simp_all
+  obtain ⟨x, hx, hx'⟩ := not_disjoint_iff.1 hd
+  obtain rfl := h.isDisjointArcs.eq_of_mem_places (mem_biUnion.2 ⟨W, hW, hI⟩)
+    (mem_biUnion.2 ⟨W', hW', hI'⟩) hx hx'
+  exact ⟨by_contra fun hne ↦ disjoint_left.1 (h.pairwiseDisjoint_ints hW hW' hne) hI hI', rfl⟩
 
 /-- **Two arcs of a family with the same first place are the same arc of the same member.** -/
 theorem IsArcFamily.eq_of_head_eq (h : IsArcFamily ints 𝔅) {W W' : Q} (hW : W ∈ 𝔅)
     (hW' : W' ∈ 𝔅) {I I' : Σ c, CyclicArc (P c)} (hI : I ∈ ints W) (hI' : I' ∈ ints W')
     (he : head I = head I') : W = W' ∧ I = I' :=
   h.eq_of_not_disjoint hW hW' hI hI' <| not_disjoint_iff.2
-    ⟨head I, head_mem_places (h.len_pos W hW I hI), he ▸ head_mem_places (h.len_pos W' hW' I' hI')⟩
+    ⟨head I, head_mem_places (h.isDisjointArcs.len_pos I (mem_biUnion.2 ⟨W, hW, hI⟩)),
+      he ▸ head_mem_places (h.isDisjointArcs.len_pos I' (mem_biUnion.2 ⟨W', hW', hI'⟩))⟩
+
+/-- **A family of arcs, with the disjointness of the pairs `(W, I)`**: the members have nonempty
+sets of nonempty arcs, and the places of the arcs `I ∈ ints W` of distinct pairs `(W, I)` are
+disjoint. -/
+theorem isArcFamily_iff : IsArcFamily ints 𝔅 ↔ (∀ W ∈ 𝔅, (ints W).Nonempty) ∧
+    (∀ W ∈ 𝔅, ∀ I ∈ ints W, 0 < I.2.len) ∧
+    (𝔅.sigma ints : Set (Σ _ : Q, Σ c, CyclicArc (P c))).PairwiseDisjoint fun x ↦ places x.2 := by
+  refine ⟨fun h ↦ ⟨h.nonempty, fun W hW I hI ↦ h.isDisjointArcs.len_pos I
+      (mem_biUnion.2 ⟨W, hW, hI⟩), ?_⟩, fun ⟨hne, hlen, hd⟩ ↦ ⟨hne, ?_, ⟨?_, ?_⟩⟩⟩
+  · rintro ⟨W, I⟩ hx ⟨W', I'⟩ hx' hne
+    simp only [coe_sigma, Set.mem_sigma_iff, mem_coe] at hx hx'
+    by_cases hII : I = I'
+    · subst hII
+      exact absurd (disjoint_left.1 (h.pairwiseDisjoint_ints hx.1 hx'.1 fun he ↦ hne (by
+        rw [he])) hx.2 hx'.2) (by simp)
+    · exact h.isDisjointArcs.pairwiseDisjoint (mem_biUnion.2 ⟨W, hx.1, hx.2⟩)
+        (mem_biUnion.2 ⟨W', hx'.1, hx'.2⟩) hII
+  · refine fun W hW W' hW' hne ↦ disjoint_left.2 fun I hI hI' ↦ ?_
+    have hI₀ := head_mem_places (hlen W hW I hI)
+    exact disjoint_left.1 (hd (x := ⟨W, I⟩) (y := ⟨W', I⟩) (by simp [hW, hI])
+      (by simp [hW', hI']) fun he ↦ hne congr($he.1)) hI₀ hI₀
+  · intro I hI
+    obtain ⟨W, hW, hI⟩ := mem_biUnion.1 hI
+    exact hlen W hW I hI
+  · intro I hI J hJ hne
+    obtain ⟨W, hW, hI⟩ := mem_biUnion.1 (mem_coe.1 hI)
+    obtain ⟨W', hW', hJ⟩ := mem_biUnion.1 (mem_coe.1 hJ)
+    exact hd (x := ⟨W, I⟩) (y := ⟨W', J⟩) (by simp [hW, hI]) (by simp [hW', hJ])
+      fun he ↦ hne congr($he.2)
 
 /-- The empty family is a family of arcs. -/
 @[simp]
 theorem isArcFamily_empty : IsArcFamily ints ∅ where
   nonempty := by simp
-  len_pos := by simp
-  pairwiseDisjoint := by simp
+  pairwiseDisjoint_ints := by simp
+  isDisjointArcs := by simp
 
 /-- **A subfamily of a family of arcs is a family of arcs.** -/
 theorem IsArcFamily.mono (h : IsArcFamily ints 𝔅) {𝔅' : Finset Q} (h' : 𝔅' ⊆ 𝔅) :
     IsArcFamily ints 𝔅' where
   nonempty W hW := h.nonempty W (h' hW)
-  len_pos W hW := h.len_pos W (h' hW)
-  pairwiseDisjoint := h.pairwiseDisjoint.subset <| coe_subset.2 <| sigma_mono h' fun _ ↦ subset_rfl
-
-variable [DecidableEq κ]
-
-/-- **The intervals of a family of arcs are disjoint arcs.** -/
-theorem IsArcFamily.isDisjointArcs (h : IsArcFamily ints 𝔅) : IsDisjointArcs (𝔅.biUnion ints) where
-  len_pos I hI := by
-    obtain ⟨W, hW, hI⟩ := mem_biUnion.1 hI
-    exact h.len_pos W hW I hI
-  pairwiseDisjoint I hI J hJ hne := by
-    obtain ⟨W, hW, hI⟩ := mem_biUnion.1 (mem_coe.1 hI)
-    obtain ⟨W', hW', hJ⟩ := mem_biUnion.1 (mem_coe.1 hJ)
-    exact h.pairwiseDisjoint (x := ⟨W, I⟩) (y := ⟨W', J⟩) (by simp [hW, hI]) (by simp [hW', hJ])
-      fun he ↦ hne congr($he.2)
+  pairwiseDisjoint_ints := h.pairwiseDisjoint_ints.subset (coe_subset.2 h')
+  isDisjointArcs := h.isDisjointArcs.mono (biUnion_subset_biUnion_of_subset_left _ h')
 
 /-- The first place of an arc of a family is covered by the arcs of the family. -/
 theorem IsArcFamily.head_mem_biUnion (h : IsArcFamily ints 𝔅) {W : Q} (hW : W ∈ 𝔅)
     {I : Σ c, CyclicArc (P c)} (hI : I ∈ ints W) : head I ∈ (𝔅.biUnion ints).biUnion places :=
-  mem_biUnion.2 ⟨I, mem_biUnion.2 ⟨W, hW, hI⟩, head_mem_places (h.len_pos W hW I hI)⟩
+  have hI : I ∈ 𝔅.biUnion ints := mem_biUnion.2 ⟨W, hW, hI⟩
+  mem_biUnion.2 ⟨I, hI, head_mem_places (h.isDisjointArcs.len_pos I hI)⟩
 
 /-! ### The factors of the word of a family and their places -/
 
@@ -443,17 +477,15 @@ term, made at the steps `j` on the grids `π j`, have nonempty sets of pairwise 
 intervals, and the intervals of a family are pairwise disjoint. -/
 theorem IsInsertionFamily.isArcFamily [DecidableEq κ] {𝔅 : Finset (Σ j, InsertionGroup (π j) γ)}
     (h : IsInsertionFamily Incompatible (fun W ↦ W.2.places) 𝔅) :
-    IsArcFamily (fun W ↦ W.2.intervals) 𝔅 where
-  nonempty W _ := W.2.intervals_nonempty
-  len_pos W _ := W.2.len_pos
-  pairwiseDisjoint := by
+    IsArcFamily (fun W ↦ W.2.intervals) 𝔅 :=
+  isArcFamily_iff.2 ⟨fun W _ ↦ W.2.intervals_nonempty, fun W _ ↦ W.2.len_pos, by
     rintro ⟨W, I⟩ hx ⟨W', I'⟩ hx' hne
     simp only [coe_sigma, Set.mem_sigma_iff, mem_coe] at hx hx'
     by_cases hWW : W = W'
     · subst hWW
       exact W.2.pairwiseDisjoint_places hx.2 hx'.2 fun he ↦ hne (by rw [he])
     · exact (h.pairwiseDisjoint hx.1 hx'.1 hWW).mono (W.2.places_subset_of_mem hx.2)
-        (W'.2.places_subset_of_mem hx'.2)
+        (W'.2.places_subset_of_mem hx'.2)⟩
 
 end Groups
 
