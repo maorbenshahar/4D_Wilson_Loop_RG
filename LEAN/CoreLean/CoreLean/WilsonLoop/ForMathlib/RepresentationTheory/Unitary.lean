@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
 
 /-!
 # Unitary representations on inner product spaces
@@ -23,6 +24,8 @@ product.  Then `(ρ g)^* = ρ g⁻¹` (`Representation.IsUnitary.adjoint_eq`), s
 ## Main statements
 
 * `Representation.IsUnitary.adjoint_eq`: `(ρ g)^* = ρ g⁻¹`.
+* `Representation.isUnitary_transport_iff`, `Representation.IsUnitary.transport`: the transport
+  along a linear isometry equivalence is unitary exactly when the representation is.
 * `Representation.IsIntertwiningMap.adjoint`.
 * `Representation.IsUnitary.isSymmetric_asAlgebraHom`,
   `Representation.IsUnitary.isSymmetric_realIsotypicProj`.
@@ -75,6 +78,20 @@ theorem adjoint_eq [FiniteDimensional 𝕜 V] (hρ : ρ.IsUnitary) (g : G) :
   ((eq_adjoint_iff (ρ g⁻¹) (ρ g)).2 fun v w ↦ by rw [hρ.inner_apply_left, inv_inv]).symm
 
 end IsUnitary
+
+/-- **The transport of a representation along a linear isometry equivalence is unitary if and only
+if the representation is.** -/
+@[simp]
+theorem isUnitary_transport_iff (e : V ≃ₗᵢ[𝕜] W) :
+    (ρ.transport e.toLinearEquiv).IsUnitary ↔ ρ.IsUnitary := by
+  refine ⟨fun h g v w ↦ ?_, fun h g v w ↦ ?_⟩
+  · simpa [LinearIsometryEquiv.inner_map_map] using h g (e v) (e w)
+  · simp [LinearIsometryEquiv.inner_map_map, h.inner_map_map]
+
+/-- The transport of a unitary representation along a linear isometry equivalence is unitary. -/
+theorem IsUnitary.transport (hρ : ρ.IsUnitary) (e : V ≃ₗᵢ[𝕜] W) :
+    (ρ.transport e.toLinearEquiv).IsUnitary :=
+  (isUnitary_transport_iff e).2 hρ
 
 /-- **The adjoint of an intertwining map of unitary representations is intertwining**: if
 `f ∘ ρ g = σ g ∘ f` for all `g`, then `f^* ∘ σ g = ρ g ∘ f^*`. -/

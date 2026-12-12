@@ -1,6 +1,7 @@
 import Mathlib.RepresentationTheory.Irreducible
 import Mathlib.RepresentationTheory.Submodule
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Subrepresentation
 
 /-!
 # Irreducible representations through their invariant submodules
@@ -9,7 +10,7 @@ Complements to `Mathlib/RepresentationTheory/Irreducible.lean`.  Mathlib defines
 `ρ : Representation k G V` to be irreducible when the lattice of its subrepresentations is simple
 (`Representation.IsIrreducible`), and has the sublattice `ρ.invtSubmodule` of the submodules of
 `V` invariant under every `ρ g` (`Mathlib/RepresentationTheory/Submodule.lean`).  The two lattices
-are isomorphic (`Representation.Subrepresentation.orderIsoInvtSubmodule`), so that `ρ` is
+are isomorphic (`Subrepresentation.orderIsoInvtSubmodule`), so that `ρ` is
 irreducible if and only if `ρ.invtSubmodule` is a simple order
 (`Representation.isIrreducible_iff_isSimpleOrder_invtSubmodule`): `V` is nontrivial and every
 invariant submodule is `⊥` or `⊤` (`Representation.isIrreducible_iff`).  Schur's lemma, which
@@ -22,7 +23,7 @@ for an endomorphism which commutes with every `ρ g`
 
 * `Representation.mem_invtSubmodule_iff_forall_mem_of_mem`: `p` is invariant if and only if
   `ρ g v ∈ p` for all `g` and `v ∈ p`.
-* `Representation.Subrepresentation.orderIsoInvtSubmodule`: the subrepresentations of `ρ` are its
+* `Subrepresentation.orderIsoInvtSubmodule`: the subrepresentations of `ρ` are its
   invariant submodules.
 * `Representation.isIrreducible_iff_isSimpleOrder_invtSubmodule`,
   `Representation.IsIrreducible.nontrivial`, `Representation.IsIrreducible.eq_bot_or_eq_top`,
@@ -31,6 +32,8 @@ for an endomorphism which commutes with every `ρ g`
 * `Representation.IsIrreducible.exists_eq_smul_one_of_commute`: **Schur's lemma** over an
   algebraically closed field, for an endomorphism of a finite-dimensional irreducible
   representation which commutes with the action.
+* `Representation.Equiv.isIrreducible_iff`: equivalent representations are irreducible together,
+  since an equivalence identifies their subrepresentations (`Subrepresentation.orderIsoMapComap`).
 
 ## Implementation notes
 
@@ -51,7 +54,7 @@ theorem mem_invtSubmodule_iff_forall_mem_of_mem {p : Submodule k V} :
 
 variable (ρ) in
 /-- The subrepresentations of `ρ` are its invariant submodules. -/
-def Subrepresentation.orderIsoInvtSubmodule : Subrepresentation ρ ≃o ρ.invtSubmodule where
+def _root_.Subrepresentation.orderIsoInvtSubmodule : Subrepresentation ρ ≃o ρ.invtSubmodule where
   toFun σ := ⟨σ.toSubmodule, mem_invtSubmodule_iff_forall_mem_of_mem.2 σ.apply_mem_toSubmodule⟩
   invFun p := ⟨p, fun g _ hv ↦ mem_invtSubmodule_iff_forall_mem_of_mem.1 p.2 g _ hv⟩
   left_inv _ := rfl
@@ -59,7 +62,7 @@ def Subrepresentation.orderIsoInvtSubmodule : Subrepresentation ρ ≃o ρ.invtS
   map_rel_iff' := Iff.rfl
 
 @[simp]
-theorem Subrepresentation.coe_orderIsoInvtSubmodule_apply (σ : Subrepresentation ρ) :
+theorem _root_.Subrepresentation.coe_orderIsoInvtSubmodule_apply (σ : Subrepresentation ρ) :
     (Subrepresentation.orderIsoInvtSubmodule ρ σ : Submodule k V) = σ.toSubmodule :=
   rfl
 
@@ -110,5 +113,17 @@ theorem IsIrreducible.exists_eq_smul_one_of_commute [ρ.IsIrreducible] [FiniteDi
     (f.intertwiningMap_of_isIntertwiningMap ρ ρ (isIntertwiningMap_iff_commute.2 hf).1)
   refine ⟨c, LinearMap.ext fun v ↦ ?_⟩
   simpa using (DFunLike.congr_fun hc v).symm
+
+/-! ### Equivalent representations -/
+
+section Equiv
+
+variable {W : Type*} [AddCommGroup W] [Module k W] {σ : Representation k G W}
+
+/-- **Equivalent representations are irreducible together.** -/
+theorem Equiv.isIrreducible_iff (φ : ρ.Equiv σ) : ρ.IsIrreducible ↔ σ.IsIrreducible :=
+  (Subrepresentation.orderIsoMapComap φ).isSimpleOrder_iff
+
+end Equiv
 
 end Representation
