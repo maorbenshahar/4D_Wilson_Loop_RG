@@ -26,7 +26,8 @@ A Mathlib candidate, for `Mathlib/LinearAlgebra/PiTensorProduct/Basic.lean`, nex
 * `PiTensorProduct.reindexOver_eq_symm_reindex`: for `f = g ∘ e`, `reindexOver` is
   `(reindex e.symm).symm`.
 * `PiTensorProduct.reindexOver_refl`, `PiTensorProduct.reindexOver_trans`,
-  `PiTensorProduct.reindexOver_symm`: `reindexOver` is functorial in the equivalence.
+  `PiTensorProduct.reindexOver_reindexOver`, `PiTensorProduct.reindexOver_symm`: `reindexOver` is
+  functorial in the equivalence.
 
 ## Implementation notes
 
@@ -87,6 +88,14 @@ theorem reindexOver_trans {ι₃ : Type*} {h : ι₃ → κ} (e : ι ≃ ι₂) 
   obtain rfl : f = fun i ↦ h (e' (e i)) := (funext he).symm
   exact congr(($(reindex_trans (R := R) (s := fun k ↦ s (h k)) e'.symm e.symm)).symm)
 
+/-- **`reindexOver` along a composite is the composite**, applied to a tensor. -/
+@[simp]
+theorem reindexOver_reindexOver {ι₃ : Type*} {h : ι₃ → κ} (e : ι ≃ ι₂) (e' : ι₂ ≃ ι₃)
+    (he : ∀ i, g (e i) = f i) (he' : ∀ j, h (e' j) = g j) (x : ⨂[R] i, s (f i)) :
+    reindexOver R s e' he' (reindexOver R s e he x) =
+      reindexOver R s (e.trans e') (fun i ↦ (he' (e i)).trans (he i)) x :=
+  congr($(reindexOver_trans e e' he he') x)
+
 /-- **`reindexOver` along an equivalence equal to the identity is the identity.** -/
 theorem reindexOver_eq_refl {e : ι ≃ ι} (he : ∀ i, f (e i) = f i) (hee : e = Equiv.refl ι) :
     reindexOver R s e he = LinearEquiv.refl R _ := by
@@ -94,9 +103,11 @@ theorem reindexOver_eq_refl {e : ι ≃ ι} (he : ∀ i, f (e i) = f i) (hee : e
   exact reindexOver_refl
 
 /-- **The inverse of `reindexOver e` is `reindexOver e.symm`.** -/
+@[simp]
 theorem reindexOver_symm (e : ι ≃ ι₂) (he : ∀ i, g (e i) = f i) :
     (reindexOver R s e he).symm =
-      reindexOver R s e.symm fun j ↦ by rw [← he, e.apply_symm_apply] := by
+      reindexOver R s e.symm fun j ↦
+        (he (e.symm j)).symm.trans (congrArg g (e.apply_symm_apply j)) := by
   ext y
   rw [LinearEquiv.symm_apply_eq, ← LinearEquiv.trans_apply, reindexOver_trans]
   exact congr($(reindexOver_eq_refl (R := R) (s := s) (f := g) _ e.symm_trans_self) y).symm

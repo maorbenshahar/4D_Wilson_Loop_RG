@@ -19,14 +19,17 @@ place `p` carries the arc `CyclicArc.arcAt 𝓘 p`, and these are all the arcs o
 insertion of a member `W` is a tensor `Y_W ∈ ⨂_{I ∈ 𝓘(W)} 𝒜_I` on its intervals ([WL]
 `sec:dressed-loops`(b)).  In [WL]'s word it sits on the places which carry the intervals of `W`
 (`intervalPlaces`, in bijection with them by `IsArcFamily.arcAtEquiv`); on the collapsed loops, on
-the places which lead at their first places (`IsArcFamily.collapsedIntervalPlaceEquiv`), each of
-which stands for its interval (`IsArcFamily.leadArcAt_collapsedIntervalPlaceEquiv`).  The tensor
-is read on either set of places along these equivalences (`IsArcFamily.intervalInsertion`,
-`IsArcFamily.collapsedInsertion`, instances of `PiTensorProduct.reindexOver`, the factor at a place
-being an operator on the space of its loop), which preserve the projective norms
-(`IsArcFamily.norm_factorTensor_inr`).  The word of the collapsed loops at the transports along the
-free bonds and at the insertions is [WL]'s word at the insertions
-(`IsArcFamily.familyLoopsWord_one_factorTensor`).
+the places which lead at the first places of the intervals
+(`IsArcFamily.collapsedIntervalPlaceEquiv`), each of which stands for its interval
+(`IsArcFamily.leadArcAt_collapsedIntervalPlaceEquiv`).  The tensor is read on either set of places
+along these equivalences (`IsArcFamily.intervalInsertion`, `IsArcFamily.collapsedInsertion`,
+instances of `PiTensorProduct.reindexOver`, the factor at a place being an operator on the space of
+its loop), which preserve the projective norms (`IsArcFamily.norm_factorTensor_inr`).
+
+[WL]'s word of the family, `w(𝔅)`, is the continuous multilinear map of the insertions
+`IsArcFamily.word`: the word on the places of the splitting at the insertions read there.  The
+word of the collapsed loops at the transports along the free bonds and at the insertions is
+`w(𝔅)` (`IsArcFamily.familyLoopsWord_one_factorTensor`).
 
 ## Main definitions
 
@@ -43,6 +46,8 @@ free bonds and at the insertions is [WL]'s word at the insertions
   on the places of [WL]'s word and on the places of the collapsed loops, isometrically.
 * `CoreLean.WilsonLoop.IsArcFamily.factorTensor`: the factors of the word of the collapsed loops,
   from the transports along the free bonds and the insertions.
+* `CoreLean.WilsonLoop.IsArcFamily.word`: [WL]'s word `w(𝔅)` of a family, a continuous
+  multilinear map of the insertions.
 
 ## Main statements
 
@@ -54,6 +59,14 @@ free bonds and at the insertions is [WL]'s word at the insertions
 * `CoreLean.WilsonLoop.IsArcFamily.factorTensor_tprod`: at elementary tensors the factors are
   those of `collapsedFactor`; `CoreLean.WilsonLoop.IsArcFamily.norm_factorTensor_inr`: the
   insertions keep their projective norms.
+* `CoreLean.WilsonLoop.IsArcFamily.word_tprod`: at elementary insertions, `w(𝔅)` is the word in
+  which the transports along the arcs alternate with the operators at the intervals;
+  `CoreLean.WilsonLoop.IsArcFamily.word_empty`,
+  `CoreLean.WilsonLoop.Ensemble.word_empty_eq_observable`: `w(∅)` is the product of the leading
+  words, for an ensemble the observable `W_𝒞`.
+* `CoreLean.WilsonLoop.IsArcFamily.norm_word_apply_le`,
+  `CoreLean.WilsonLoop.IsArcFamily.norm_word_apply_le_of_norm_le_one`: the bounds of `w(𝔅)` by the
+  projective norms of the insertions ([WL] `lem:word-norm`).
 * `CoreLean.WilsonLoop.IsArcFamily.familyLoopsWord_one_factorTensor`: **the word of the collapsed
   loops is [WL]'s word**, for arbitrary insertions ([WL] `sec:dressed-loops`(c)).
 
@@ -262,8 +275,8 @@ noncomputable def IsArcFamily.intervalInsertion (h : IsArcFamily ints 𝔅) {W :
 variable (𝕜 𝒜) in
 /-- **An insertion on the places of its intervals on the collapsed loops**: a tensor
 `Y_W ∈ ⨂_{I ∈ 𝓘(W)} 𝒜_I` on the intervals of a member, read on the places of the collapsed loops
-which lead at their first places (`IsArcFamily.collapsedIntervalPlaceEquiv`), with the same
-projective norm. -/
+which lead at the first places of the intervals (`IsArcFamily.collapsedIntervalPlaceEquiv`), with
+the same projective norm. -/
 noncomputable def IsArcFamily.collapsedInsertion (h : IsArcFamily ints 𝔅) {W : Q} (hW : W ∈ 𝔅) :
     (⨂[𝕜] I : ints W, 𝒜 I.1.1) ≃ₗᵢ[𝕜] ⨂[𝕜] i : familyFactorPlaces ints 𝔅 (.inr W), 𝒜 i.1.1 :=
   reindexOverIsometry 𝕜 (fun I : Σ c, CyclicArc (P c) ↦ 𝒜 I.1) (f := fun I : ints W ↦ I.1)
@@ -323,6 +336,15 @@ noncomputable def IsArcFamily.factorTensor (h : IsArcFamily ints 𝔅) (u : ∀ 
   | ⟨.inl _, _⟩ => ⨂ₜ[𝕜] i, u i.1.1 ((γ i.1.1).get (heads _ i.1.1)[i.1.2])
   | ⟨.inr _, hW⟩ => h.collapsedInsertion 𝕜 𝒜 (inr_mem_familyFactors.1 hW)
       (Y ⟨_, inr_mem_familyFactors.1 hW⟩)
+
+/-- At a free place, the factor is the transport of the bond there. -/
+theorem IsArcFamily.factorTensor_inl (h : IsArcFamily ints 𝔅) (u : ∀ c, β → 𝒜 c)
+    (Y : ∀ W : 𝔅, ⨂[𝕜] I : ints W, 𝒜 I.1.1) {x : Σ c, Fin (γ c).length}
+    (hx : .inl x ∈ familyFactors ints 𝔅) :
+    h.factorTensor u Y ⟨.inl x, hx⟩ =
+      ⨂ₜ[𝕜] i : familyFactorPlaces ints 𝔅 (.inl x),
+        u i.1.1 ((γ i.1.1).get (heads _ i.1.1)[i.1.2]) :=
+  rfl
 
 /-- At a member, the factor is its insertion, on its places on the collapsed loops. -/
 theorem IsArcFamily.factorTensor_inr (h : IsArcFamily ints 𝔅) (u : ∀ c, β → 𝒜 c)
@@ -388,7 +410,7 @@ theorem IsArcFamily.factorTensor_tprod (h : IsArcFamily ints 𝔅) (u : ∀ c, �
 
 end Factors
 
-/-! ### The word of a family with arbitrary insertions -/
+/-! ### [WL]'s word of a family -/
 
 section Word
 
@@ -399,19 +421,96 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {κ : Type*} [Fintype κ]
   [∀ c, NormedAlgebra 𝕜 (𝒜 c)] {Q : Type*} {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
   {𝔅 : Finset Q}
 
+/-- **[WL]'s word of a family** `w_k(𝔅)` ([WL] `sec:dressed-loops`(c)): for the functionals `τ_c`
+(in [WL] the normalised traces) and the transports `u_c(b)` along the bonds of the loops, the
+continuous multilinear map of the insertions `Y_W ∈ ⨂_{I ∈ 𝓘(W)} 𝒜_I` of the members which, at
+elementary insertions `Y_W = ⨂_I A_{W,I}`, is the product over the loops of `τ_c` of the ordered
+products in which the transports `u(J)` along the arcs `J` outside the intervals alternate with
+the operators `A_{W,I}` at the intervals (`IsArcFamily.word_tprod`), and which is defined from
+these by multilinearity.  It is the word of the family on the places of the splitting of the
+loops at the intervals (`familyLoopsWord`), at the insertions read there
+(`IsArcFamily.intervalInsertion`). -/
+noncomputable def IsArcFamily.word (h : IsArcFamily ints 𝔅) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (u : ∀ c, β → 𝒜 c) : ContinuousMultilinearMap 𝕜 (fun W : 𝔅 ↦ ⨂[𝕜] I : ints W, 𝒜 I.1.1) 𝕜 :=
+  (familyLoopsWord τ (h.isDisjointArcs.arcTransport u) (intervalPlaces ints 𝔅)
+    𝔅).compContinuousLinearMap fun W ↦
+      (h.intervalInsertion 𝕜 𝒜 W.2 : (⨂[𝕜] I : ints W, 𝒜 I.1.1) →L[𝕜] _)
+
+/-- [WL]'s word of a family is the word on the places of the splitting at the insertions read
+there. -/
+theorem IsArcFamily.word_apply (h : IsArcFamily ints 𝔅) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (u : ∀ c, β → 𝒜 c) (Y : ∀ W : 𝔅, ⨂[𝕜] I : ints W, 𝒜 I.1.1) :
+    h.word τ u Y = familyLoopsWord τ (h.isDisjointArcs.arcTransport u) (intervalPlaces ints 𝔅) 𝔅
+      fun W ↦ h.intervalInsertion 𝕜 𝒜 W.2 (Y W) :=
+  rfl
+
+/-- **[WL]'s word of a family at elementary insertions** ([WL] `sec:dressed-loops`(c)): for
+insertions `Y_W = ⨂ₜ_I B_I` of the operators `B I` at the intervals, the word is the word of the
+loops in which the transports along the arcs of the splitting alternate with the operators at the
+intervals. -/
+@[simp]
+theorem IsArcFamily.word_tprod (h : IsArcFamily ints 𝔅) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (u : ∀ c, β → 𝒜 c) (B : ∀ I : Σ c, CyclicArc (γ c).length, 𝒜 I.1) :
+    h.word τ u (fun W ↦ ⨂ₜ[𝕜] I : ints W, B I.1) =
+      loopsWord τ (h.isDisjointArcs.arcTransport u)
+        fun p ↦ B ⟨p.1, (arcsOn (𝔅.biUnion ints) p.1)[p.2]⟩ := by
+  simp only [word_apply, intervalInsertion_tprod]
+  exact familyLoopsWord_tprod τ _ h.intervalIndexedPartition fun p ↦ B (arcAt _ p)
+
+/-- **The word of the empty family is the product of the leading words** ([WL]
+`sec:dressed-loops`(c): `w_k(∅) = Π_i f^{(i)}_k`): without members, the word is
+`Π_c τ_c(u(γ_c))`, the transport `u(γ_c)` around each loop.  For the loops of an ensemble this is
+the observable (`Ensemble.word_empty_eq_observable`). -/
+theorem IsArcFamily.word_empty (h : IsArcFamily ints (∅ : Finset Q)) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (u : ∀ c, β → 𝒜 c) (Y : ∀ W : (∅ : Finset Q), ⨂[𝕜] I : ints W, 𝒜 I.1.1) :
+    h.word τ u Y = ∏ c, τ c ((γ c).map (u c)).prod := by
+  rw [show Y = fun W : (∅ : Finset Q) ↦ ⨂ₜ[𝕜] I : ints W, (1 : 𝒜 I.1.1) from
+    funext fun W ↦ (notMem_empty _ W.2).elim, h.word_tprod τ u fun _ ↦ 1, loopsWord_apply]
+  refine prod_congr rfl fun c _ ↦ ?_
+  rw [loopWord_apply, List.ofFn_eq_nil_iff.2 (by simp), List.prod_nil, mul_one,
+    h.isDisjointArcs.arcTransport_of_eq_empty biUnion_empty]
+
+/-- **The norm of [WL]'s word of a family** is that of the word on the places of the splitting:
+reading the insertions there is isometric. -/
+theorem IsArcFamily.norm_word (h : IsArcFamily ints 𝔅) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (u : ∀ c, β → 𝒜 c) :
+    ‖h.word τ u‖ =
+      ‖familyLoopsWord τ (h.isDisjointArcs.arcTransport u) (intervalPlaces ints 𝔅) 𝔅‖ :=
+  ContinuousMultilinearMap.norm_compContinuous_linearIsometryEquiv _ _
+
+/-- **[WL]'s word of a family is bounded by the norms of the functionals, the transports along
+the arcs and the insertions** (the remark after [WL] `lem:word-norm`, `eq:projective-norm`):
+`|w(𝔅)| ≤ Π_c ‖τ_c‖ Π_j ‖u(J_{c,j})‖ · Π_{W ∈ 𝔅} ‖Y_W‖`. -/
+theorem IsArcFamily.norm_word_apply_le (h : IsArcFamily ints 𝔅) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (u : ∀ c, β → 𝒜 c) (Y : ∀ W : 𝔅, ⨂[𝕜] I : ints W, 𝒜 I.1.1) :
+    ‖h.word τ u Y‖ ≤
+      (∏ c, (‖τ c‖ * ∏ j, ‖h.isDisjointArcs.arcTransport u c j‖)) * ∏ W, ‖Y W‖ := by
+  simpa only [word_apply, LinearIsometryEquiv.norm_map] using
+    norm_familyLoopsWord_apply_le τ (h.isDisjointArcs.arcTransport u)
+      fun W ↦ h.intervalInsertion 𝕜 𝒜 W.2 (Y W)
+
+/-- **[WL] `lem:word-norm`**: if the functionals and the transports along the arcs outside the
+intervals have norm at most one (in [WL], normalised traces and unitary transports), the word of
+a family is bounded by the product of the projective norms of its insertions,
+`|w(𝔅)| ≤ Π_{W ∈ 𝔅} ‖Y_W‖`. -/
+theorem IsArcFamily.norm_word_apply_le_of_norm_le_one (h : IsArcFamily ints 𝔅)
+    {τ : ∀ c, 𝒜 c →L[𝕜] 𝕜} {u : ∀ c, β → 𝒜 c} (hτ : ∀ c, ‖τ c‖ ≤ 1)
+    (hu : ∀ c j, ‖h.isDisjointArcs.arcTransport u c j‖ ≤ 1)
+    (Y : ∀ W : 𝔅, ⨂[𝕜] I : ints W, 𝒜 I.1.1) : ‖h.word τ u Y‖ ≤ ∏ W, ‖Y W‖ := by
+  simpa only [word_apply, LinearIsometryEquiv.norm_map] using
+    norm_familyLoopsWord_apply_le_of_norm_le_one hτ hu fun W ↦ h.intervalInsertion 𝕜 𝒜 W.2 (Y W)
+
 /-- **The word of the collapsed loops is [WL]'s word, for arbitrary insertions**
 ([WL] `sec:dressed-loops`(c): the word of a family with elementary insertions is linear in each
 factor, and the word of a family with arbitrary insertions is defined from it by multilinearity):
 the word of the loops with the intervals of the members collapsed, at the transports `1` between
 the places and at the factors `factorTensor` (the transport `u` of the bond at a free place, the
-insertion `Y_W ∈ ⨂_{I ∈ 𝓘(W)} 𝒜_I` at the places of a member), is the word of the family at the
-transports along the arcs outside the intervals of the splitting of the loops at the intervals,
-at the insertions `Y_W` read on the places of their intervals (`IsArcFamily.intervalInsertion`). -/
+insertion `Y_W ∈ ⨂_{I ∈ 𝓘(W)} 𝒜_I` at the places of a member), is [WL]'s word of the family
+`w(𝔅)(Y)` (`IsArcFamily.word`). -/
 theorem IsArcFamily.familyLoopsWord_one_factorTensor (h : IsArcFamily ints 𝔅)
     (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (u : ∀ c, β → 𝒜 c) (Y : ∀ W : 𝔅, ⨂[𝕜] I : ints W, 𝒜 I.1.1) :
     familyLoopsWord τ 1 (familyFactorPlaces ints 𝔅) (familyFactors ints 𝔅) (h.factorTensor u Y) =
-      familyLoopsWord τ (fun c j ↦ (((h.isDisjointArcs.arcSplitting c).arc j).map (u c)).prod)
-        (intervalPlaces ints 𝔅) 𝔅 fun W ↦ h.intervalInsertion 𝕜 𝒜 W.2 (Y W) := by
+      h.word τ u Y := by
   classical
   let ι W := (h.intervalInsertion 𝕜 𝒜 (Subtype.prop W)).symm
   let w : (Π W : 𝔅, ⨂[𝕜] p : intervalPlaces ints 𝔅 W, 𝒜 p.1.1) →ₘₗ[𝕜] 𝕜 :=
@@ -432,5 +531,32 @@ theorem IsArcFamily.familyLoopsWord_one_factorTensor (h : IsArcFamily ints 𝔅)
   simp only [w, ι, MultilinearMap.coe_mk, LinearIsometryEquiv.symm_apply_apply]
 
 end Word
+
+/-! ### The loops of an ensemble -/
+
+namespace Ensemble
+
+open CyclicArc
+
+open scoped Matrix.Norms.L2Operator
+
+variable {N n r : ℕ} {G : GaugeGroup N} (E : Ensemble n G) (V : GField G (r * n)) {Q : Type*}
+  {ints : Q → Finset (Σ c : Fin E.loops.length, CyclicArc (refinePath r E.loops[c].1.bonds).length)}
+
+/-- **The word of the empty family is the observable** ([WL] `sec:dressed-loops`(c),
+`w(∅) = Π_i f^{(i)}` with the leading words `f^{(i)} = χ_i(U(C_i))`, and
+`eq:ensemble-observable`): with the normalised traces and the transports `π_c(U(b))` along the
+fine bonds, [WL]'s word of the empty family is `W_𝒞(U) = Π_i χ_i(U(C_i))`. -/
+theorem word_empty_eq_observable (h : IsArcFamily ints (∅ : Finset Q))
+    (Y : ∀ W : (∅ : Finset Q), ⨂[ℂ] I : ints W,
+      Matrix (Fin E.loops[I.1.1].2.dim) (Fin E.loops[I.1.1].2.dim) ℂ) :
+    h.word (fun _ ↦ ntrL) (fun c b ↦ (E.loops[c].2.toHom (V.val b) :
+        Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) Y =
+      E.observable r V := by
+  rw [h.word_empty, ← E.familyLoopsWord_empty_eq_observable r V (fun _ : Q ↦ ∅)
+    (fun W ↦ (notMem_empty _ W.2).elim), familyLoopsWord_empty]
+  simp only [Irrep.coe_toHom_hol, Loop.hol]
+
+end Ensemble
 
 end CoreLean.WilsonLoop

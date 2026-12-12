@@ -60,9 +60,11 @@ theorem toLinearEquiv_reindexOverIsometry (e : ι ≃ ι₂) (he : ∀ i, g (e i
   rfl
 
 /-- **The inverse of `reindexOverIsometry e` is `reindexOverIsometry e.symm`.** -/
+@[simp]
 theorem reindexOverIsometry_symm (e : ι ≃ ι₂) (he : ∀ i, g (e i) = f i) :
     (reindexOverIsometry 𝕜 s e he).symm =
-      reindexOverIsometry 𝕜 s e.symm fun j ↦ by rw [← he, e.apply_symm_apply] :=
+      reindexOverIsometry 𝕜 s e.symm fun j ↦
+        (he (e.symm j)).symm.trans (congrArg g (e.apply_symm_apply j)) :=
   LinearIsometryEquiv.ext fun x ↦ congr($(reindexOver_symm (R := 𝕜) (s := s) e he) x)
 
 /-- **`reindexOverIsometry` along a composite is the composite.** -/

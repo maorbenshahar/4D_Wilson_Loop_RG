@@ -33,7 +33,8 @@ along the splitting (`ArcSplitting.prod_map_ofTokens`), and the two words agree
 * `CoreLean.WilsonLoop.CyclicArc.firstHead`: the first leading position of a sequence.
 * `CoreLean.WilsonLoop.CyclicArc.arcsOn`: the arcs on a sequence, in the order of the sequence.
 * `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.arcSplitting`: the splitting of a loop at the arcs
-  of a set of disjoint arcs.
+  of a set of disjoint arcs; `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.arcTransport`: the
+  transports `u(J)` along its arcs outside the arcs of the set.
 * `CoreLean.WilsonLoop.CyclicArc.collapsedFactor`: the operators at the places of the collapsed
   loops: the transport of the bond at a free place, the operator of the arc at its first place.
 
@@ -47,6 +48,8 @@ along the splitting (`ArcSplitting.prod_map_ofTokens`), and the two words agree
 * `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.arcSplitting_interval`: the intervals of the
   splitting are the bonds along the arcs; `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.mem_arcsOn`:
   they are the arcs of `𝓘` on the loop.
+* `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.arcTransport_of_eq_empty`: without arcs, the
+  transport along the one arc is the transport around the loop.
 * `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.prod_ofFn_collapsedFactor`: the product along a
   collapsed loop is the product along the splitting.
 * `CoreLean.WilsonLoop.CyclicArc.IsDisjointArcs.loopsWord_one_collapsedFactor`: the word of the
@@ -213,6 +216,19 @@ theorem IsDisjointArcs.collapsedToken_of_notMem (h : IsDisjointArcs 𝓘) {p : F
   · exact absurd (mem_biUnion.2 ⟨_, haI, mem_places_mk.2 (start_mem_positions (h.len_pos _ haI))⟩)
       hp
   · exact hb
+
+/-- Without arcs, the first leading position is `0`. -/
+@[simp]
+theorem firstHead_empty (c : κ) : firstHead (∅ : Finset (Σ c, CyclicArc (P c))) c = 0 :=
+  Nat.eq_zero_of_not_pos fun h ↦ not_isHead_of_lt_firstHead (p := ⟨0, h.trans_le firstHead_le⟩) h
+    (isHead_of_notMem (by simp))
+
+/-- Without arcs, there is no arc on a sequence. -/
+@[simp]
+theorem arcsOn_empty (c : κ) : arcsOn (∅ : Finset (Σ c, CyclicArc (P c))) c = [] :=
+  List.filterMap_eq_nil_iff.2 fun x hx ↦ by
+    obtain ⟨p, -, rfl⟩ := List.mem_map.1 hx
+    simp [collapsedToken]
 
 /-- Each arc of `𝓘` on a sequence is listed once. -/
 theorem nodup_arcsOn (c : κ) : (arcsOn 𝓘 c).Nodup :=
@@ -411,6 +427,32 @@ theorem IsDisjointArcs.arcSplitting_interval (c : κ) (j : Fin (arcsOn 𝓘 c).l
     (h.arcSplitting c).interval j = elems (γ c) (arcsOn 𝓘 c)[j] :=
   rfl
 
+variable {𝒳 : κ → Type*} [∀ c, Monoid (𝒳 c)]
+
+/-- **The transports along the arcs of the splitting** ([WL] `sec:dressed-loops`(c): the
+transport `π_i(U(J))` along an arc `J` outside the intervals, `U(J)` the product of the transports
+along its fine bonds): on the loop `c`, the ordered product `u(J_j)` of the values `u_c(b)` of the
+elements `b` of the `j`-th arc `J_j` of the splitting of the loop at the arcs of `𝓘`. -/
+noncomputable def IsDisjointArcs.arcTransport (u : ∀ c, β → 𝒳 c) (c : κ)
+    (j : Fin ((arcsOn 𝓘 c).length + 1)) : 𝒳 c :=
+  (((h.arcSplitting c).arc j).map (u c)).prod
+
+/-- **Without arcs, the transport along the arc is the transport around the loop**: for `𝓘 = ∅`
+the splitting has one arc, the loop read from its first position, and its transport is the
+ordered product `u(γ_c)` of the values along the loop. -/
+theorem IsDisjointArcs.arcTransport_of_eq_empty (h𝓘 : 𝓘 = ∅) (u : ∀ c, β → 𝒳 c) (c : κ)
+    (j : Fin ((arcsOn 𝓘 c).length + 1)) : h.arcTransport u c j = ((γ c).map (u c)).prod := by
+  subst h𝓘
+  obtain rfl : j = 0 := Fin.ext <| by
+    rw [Fin.val_zero]
+    have := j.isLt
+    simp only [arcsOn_empty, List.length_nil] at this
+    omega
+  have hS := (h.arcSplitting c).rotate_eq
+  rw [arcSplitting_start, firstHead_empty, List.rotate_zero,
+    List.ofFn_eq_nil_iff.2 (by simp), List.flatten_nil, List.append_nil] at hS
+  rw [arcTransport, ← hS]
+
 end Splitting
 
 /-! ### The word of the collapsed loops -/
@@ -451,8 +493,8 @@ factors at the places of the collapsed loop `c` is `u(J_0) B(I_1) u(J_1) ⋯ B(I
 the products `u(J)` of the values along the arcs of the splitting outside the arcs of `𝓘`. -/
 theorem IsDisjointArcs.prod_ofFn_collapsedFactor [∀ c, Monoid (𝒳 c)] (c : κ) :
     (List.ofFn fun i : Fin (heads 𝓘 c).length ↦ collapsedFactor 𝓘 u B ⟨c, i⟩).prod =
-      (((h.arcSplitting c).arc 0).map (u c)).prod * (List.ofFn fun j ↦
-        B ⟨c, (arcsOn 𝓘 c)[j]⟩ * (((h.arcSplitting c).arc j.succ).map (u c)).prod).prod := by
+      h.arcTransport u c 0 *
+        (List.ofFn fun j ↦ B ⟨c, (arcsOn 𝓘 c)[j]⟩ * h.arcTransport u c j.succ).prod := by
   have key := ArcSplitting.prod_map_ofTokens (firstHead 𝓘 c) ((heads 𝓘 c).map (collapsedToken 𝓘 c))
     (fun p ↦ [(γ c).get p]) (elems (γ c)) (h.flatMap_collapsedToken_heads_elems c) (u c)
     fun a ↦ B ⟨c, a⟩
@@ -479,8 +521,7 @@ the arc at its first place, is the word in which the transports along the arcs o
 `𝓘` alternate with the operators at the arcs, for the splitting of the loops at `𝓘`. -/
 theorem IsDisjointArcs.loopsWord_one_collapsedFactor :
     loopsWord τ 1 (collapsedFactor 𝓘 u B) =
-      loopsWord τ (fun c j ↦ (((h.arcSplitting c).arc j).map (u c)).prod)
-        fun p ↦ B ⟨p.1, (arcsOn 𝓘 p.1)[p.2]⟩ := by
+      loopsWord τ (h.arcTransport u) fun p ↦ B ⟨p.1, (arcsOn 𝓘 p.1)[p.2]⟩ := by
   simp only [loopsWord_apply]
   refine Finset.prod_congr rfl fun c _ ↦ ?_
   simp only [loopWord_apply, Pi.one_apply, one_mul, mul_one]
@@ -512,7 +553,7 @@ theorem IsArcFamily.familyLoopsWord_one_tprod_collapsedFactor (h : IsArcFamily i
     (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (u : ∀ c, β → 𝒜 c) (B : ∀ I : Σ c, CyclicArc (γ c).length, 𝒜 I.1) :
     familyLoopsWord τ 1 (familyFactorPlaces ints 𝔅) (familyFactors ints 𝔅)
         (fun a ↦ ⨂ₜ[𝕜] p : familyFactorPlaces ints 𝔅 a, collapsedFactor (𝔅.biUnion ints) u B p) =
-      loopsWord τ (fun c j ↦ (((h.isDisjointArcs.arcSplitting c).arc j).map (u c)).prod)
+      loopsWord τ (h.isDisjointArcs.arcTransport u)
         fun p ↦ B ⟨p.1, (arcsOn (𝔅.biUnion ints) p.1)[p.2]⟩ :=
   (familyLoopsWord_tprod τ 1 h.indexedPartition _).trans
     (h.isDisjointArcs.loopsWord_one_collapsedFactor τ u B)
@@ -545,11 +586,11 @@ theorem loopsWord_one_collapsedFactor_eq_arcTransport
         Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) B) =
       loopsWord (fun _ ↦ ntrL) (E.arcTransport h.arcSplitting V)
         fun p ↦ B ⟨p.1, (arcsOn 𝓘 p.1)[p.2]⟩ := by
-  have hT : (fun c j ↦ (((h.arcSplitting c).arc j).map fun b ↦ (E.loops[c].2.toHom (V.val b) :
-      Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)).prod) =
+  have hT : h.arcTransport (fun c b ↦ (E.loops[c].2.toHom (V.val b) :
+      Matrix (Fin E.loops[c].2.dim) (Fin E.loops[c].2.dim) ℂ)) =
       E.arcTransport h.arcSplitting V := by
     funext c j
-    rw [arcTransport, Irrep.coe_toHom_hol]
+    rw [arcTransport, IsDisjointArcs.arcTransport, Irrep.coe_toHom_hol]
   rw [h.loopsWord_one_collapsedFactor, hT]
 
 include h in
