@@ -549,6 +549,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
 import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
 import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
@@ -606,6 +607,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Average
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
@@ -654,6 +656,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+import CoreLean.WilsonLoop.GaugeGroup.LinkIntegrals
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 import CoreLean.WilsonLoop.GaugeGroup.LogChartCovariance
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm

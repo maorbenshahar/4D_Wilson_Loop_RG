@@ -38,6 +38,8 @@ lemma, over `ℂ`, are in `ForMathlib/RepresentationTheory/SchurOrthogonality.le
 * `Representation.average_mem_invariants`, `Representation.IsContinuous.average_apply`,
   `Representation.IsContinuous.isProj_average`: the average is a projection onto the invariants,
   `ρ.average μ u = ⨍ ρ g u dμ(g)`.
+* `Representation.IsContinuous.apply_average`: `ℓ (ρ.average μ) = ⨍ ℓ (ρ g) dμ(g)` for every
+  linear functional `ℓ` on the endomorphisms.
 * `Representation.IsContinuous.trace_average`,
   `Representation.IsContinuous.average_char_eq_finrank_invariants`:
   `⨍ ρ.character dμ = Tr (ρ.average μ) = dim ρ.invariants`.
@@ -147,13 +149,22 @@ theorem IsContinuous.isProj_average [MeasurableMul G] [μ.IsMulLeftInvariant] [I
     [NeZero μ] (hρ : ρ.IsContinuous) : LinearMap.IsProj ρ.invariants (ρ.average μ) :=
   ⟨ρ.average_mem_invariants, fun _ ↦ hρ.average_eq_self_of_mem_invariants⟩
 
+/-- **A linear functional of the average is the mean of its values**:
+`ℓ (⨍ ρ g dμ(g)) = ⨍ ℓ (ρ g) dμ(g)` for every linear functional `ℓ` on the endomorphisms of `U`,
+for a continuous representation of a compact group. -/
+theorem IsContinuous.apply_average (hρ : ρ.IsContinuous) (ℓ : Module.Dual 𝕜 (Module.End 𝕜 U)) :
+    ℓ (ρ.average μ) = ⨍ g, ℓ (ρ g) ∂μ := by
+  unfold Representation.average
+  have := FiniteDimensional.completeSpace 𝕜 (U →L[𝕜] U)
+  rw [average_eq', average_eq']
+  simpa using (LinearMap.toContinuousLinearMap
+    (ℓ ∘ₗ ContinuousLinearMap.coeLM 𝕜)).integral_comp_comm
+      (hρ.integrable_toContinuousLinearMap (μ := (μ Set.univ)⁻¹ • μ)) |>.symm
+
 /-- **The trace of the average is the mean of the character.** -/
 theorem IsContinuous.trace_average (hρ : ρ.IsContinuous) :
-    LinearMap.trace 𝕜 U (ρ.average μ) = ⨍ g, ρ.character g ∂μ := by
-  unfold Representation.average
-  rw [average_eq', ← LinearMap.integral_trace hρ.integrable_toContinuousLinearMap, average_eq']
-  simp only [LinearMap.coe_toContinuousLinearMap]
-  rfl
+    LinearMap.trace 𝕜 U (ρ.average μ) = ⨍ g, ρ.character g ∂μ :=
+  hρ.apply_average _
 
 /-- **The mean of the character is the dimension of the invariants**, for a continuous
 representation of a compact group and a finite nonzero left-invariant measure: the compact-group
