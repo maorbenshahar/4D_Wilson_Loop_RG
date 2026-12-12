@@ -146,10 +146,10 @@ theorem continuous_toEuclideanRepresentation_apply (v : EuclideanSpace ℂ (Fin 
     Continuous fun g ↦ π.toEuclideanRepresentation g v :=
   (PiLp.continuous_toLp 2 _).comp (π.continuous_toRepresentation_apply (WithLp.ofLp v))
 
-/-- `π.toRepresentation` is a continuous representation.  (Stated here rather than next to
-`Irrep.continuous_toRepresentation_apply`, whose file many modules import.) -/
+/-- `π.toRepresentation` is a continuous representation
+(`UnitaryRep.isContinuous_toRepresentation`). -/
 theorem isContinuous_toRepresentation : π.toRepresentation.IsContinuous :=
-  ⟨π.continuous_toRepresentation_apply⟩
+  π.toUnitaryRep.isContinuous_toRepresentation
 
 /-- The Euclidean representation is a continuous representation. -/
 theorem isContinuous_toEuclideanRepresentation : π.toEuclideanRepresentation.IsContinuous :=

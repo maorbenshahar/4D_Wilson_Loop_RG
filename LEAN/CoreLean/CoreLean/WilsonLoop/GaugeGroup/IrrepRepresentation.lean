@@ -1,6 +1,6 @@
 import Mathlib.RepresentationTheory.Character
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
-import CoreLean.WilsonLoop.Lattice
+import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
 
 /-!
 # An irreducible unitary representation as a Mathlib representation
@@ -38,6 +38,9 @@ their normalised characters are the characters of Mathlib divided by the dimensi
 
 ## Implementation notes
 
+* `π.toRepresentation` is `UnitaryRep.toRepresentation` for the continuous unitary
+  representation `π.toUnitaryRep` (`GaugeGroup/UnitaryRep.lean`), which also gives the action and
+  its continuity; only irreducibility and the intertwining maps are proper to `Irrep`.
 * `Representation` rather than `FDRep`: Mathlib's irreducibility, Schur lemma and characters are
   stated for `Representation`, and `FDRep.of π.toRepresentation` gives the categorical form when
   it is needed.  Mathlib relates the simple objects of `FDRep` to `IsIrreducible` only through
@@ -71,9 +74,15 @@ namespace Irrep
 variable {N : ℕ} {G : GaugeGroup N} (π : Irrep G)
 
 /-- An irreducible unitary representation `π` ([WL] `def:loop-ensemble`(iii)) as a representation
-in Mathlib's sense: `G` acts on `Fin (dim π) → ℂ` by `v ↦ π(g) v`. -/
+in Mathlib's sense: `G` acts on `Fin (dim π) → ℂ` by `v ↦ π(g) v`.  It is
+`UnitaryRep.toRepresentation` for `π.toUnitaryRep`. -/
 noncomputable def toRepresentation : Representation ℂ G.carrier (Fin π.dim → ℂ) :=
-  (Units.coeHom _).comp (Matrix.UnitaryGroup.embeddingGL.comp π.toHom)
+  π.toUnitaryRep.toRepresentation
+
+/-- `π.toRepresentation` is the representation of the continuous unitary representation
+`π.toUnitaryRep` (`UnitaryRep.toRepresentation`), so that the `UnitaryRep` API applies to it. -/
+theorem toRepresentation_eq : π.toRepresentation = π.toUnitaryRep.toRepresentation :=
+  rfl
 
 /-- `π.toRepresentation g` is the linear map `v ↦ π(g) v` of the matrix `π(g)`. -/
 theorem toRepresentation_apply (g : G.carrier) :
@@ -95,9 +104,8 @@ theorem toMatrix'_toRepresentation (g : G.carrier) :
 /-- The orbit maps `g ↦ π(g) v` are continuous. -/
 @[fun_prop]
 theorem continuous_toRepresentation_apply (v : Fin π.dim → ℂ) :
-    Continuous fun g ↦ π.toRepresentation g v := by
-  simp only [toRepresentation_apply_apply]
-  exact (continuous_subtype_val.comp π.continuous_toHom).matrix_mulVec continuous_const
+    Continuous fun g ↦ π.toRepresentation g v :=
+  π.toUnitaryRep.continuous_toRepresentation_apply v
 
 variable {π}
 
