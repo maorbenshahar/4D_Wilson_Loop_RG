@@ -103,6 +103,7 @@ import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 import CoreLean.WilsonLoop.Core.FibreMinimiser
+import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
 import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.Filling
@@ -148,7 +149,9 @@ import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 import CoreLean.WilsonLoop.Core.LatticeTransport
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.LayerPairSpace
+import CoreLean.WilsonLoop.Core.LevelAverage
 import CoreLean.WilsonLoop.Core.LevelLift
+import CoreLean.WilsonLoop.Core.LevelLiftField
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelSums
 import CoreLean.WilsonLoop.Core.LieForm
@@ -611,6 +614,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
 import CoreLean.WilsonLoop.GaugeGroup.Polish
