@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.LevelSums
+import CoreLean.WilsonLoop.Core.LevelLift
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
@@ -297,7 +297,7 @@ theorem polarisationSymbol_gaussianTotal_sub_eq_sum_symbolForm [ConnectedSpace G
       (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
         symbolForm (fun θ ↦ minimalSymbol (Blocks.half L (j + 1)) (momentum θ))
         (levelField (P.chainScales n m) (n + 1) (j + 1) q c) :=
-    star_dotProduct_minimalSymbol_mulVec_eq_symbolForm (P.chainScales n m) (Nat.le_add_left 1 j)
+    star_dotProduct_minimalSymbol_mulVec_eq_symbolForm (P.chainScales n m)
       (Nat.succ_le_succ j.is_le) (Nat.le_add_left _ _) hq c
   have hr (j : Fin (n + 1)) : P.levelSymbol n m j =
       (fun θ ↦ polarisationSymbol (P.levelFunction n m j) (planeWave θ)) -

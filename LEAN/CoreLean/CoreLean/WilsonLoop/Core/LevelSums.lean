@@ -16,6 +16,8 @@ with the amplitudes `aliasMinimiser` of the minimiser of the proof of
 `S-lem:alias-summability`(ii), whose curvature coefficients `ĉ(l)` are summable against
 `|p + l|^α` (`S-eq:alias-summability`, in `Core/AliasMinimiser.lean`).  This file lifts that field
 to the levels, bounds the curvature of each level, and proves `S-lem:level-sums`.
+`S-lem:level-lift`(v), the minimal form read on the fields of the levels, is in
+`Core/LevelLift.lean`.
 
 ## Main definitions
 
@@ -32,8 +34,6 @@ to the levels, bounds the curvature of each level, and proves `S-lem:level-sums`
   momentum `θ(m)` of the label of the alias `p + 2πm` is `a_i (p + 2πm)` modulo `2π`, so
   `|θ(m)| ≤ a_i |p + 2πm|`, and `|θ(m)| ≥ a_i |p|`.
 * `levelField_zero`: the second assertion of `S-lem:level-sums`, `V̌_i(0) = 0`.
-* `star_dotProduct_minimalSymbol_mulVec_eq_symbolForm`: `S-lem:level-lift`(v) on the symbols
-  (sorried).
 * `curvatureVector_dotProduct_levelField`, `sqrt_curvatureNormSq_levelField_le`: the curvature of
   the field of a level is `a_i²` times the average of the curvatures `ĉ(l)` of its aliases
   (`S-eq:plaquette-average`).
@@ -223,23 +223,6 @@ def levelField (S : Scales) (k i : ℕ) (q : Site (S.cellNum k)) (c : Fin 4 → 
     (((S.L : ℝ) ^ (k - i))⁻¹ * uk (S.L ^ i) (((S.L : ℝ) ^ (k - i))⁻¹ • shift (momentum q) m) : ℝ) *
       vs (S.L ^ i) (((S.L : ℝ) ^ (k - i))⁻¹ * shift (momentum q) m μ) *
       aliasMinimiser (Blocks.half S.L k) (momentum q) c m μ
-
-/-- **The action, read on the levels** (Supplement `S-lem:level-lift`(v) on the symbols): for a
-level `1 ≤ i ≤ k`, the minimal form of the plane wave `B = c e^{ip·y}`, `p ≠ 0`, of `T^{(k)}` is
-the minimal form at the scale `i` of the field `V_i` of the level:
-`star c ⬝ᵥ Δ̂_k(p) c = |T^{(k)}|⁻¹ R^a_i(V_i)` with the form `R^a_i` of the symbol `Δ̂_i` on
-`T^{(i)}` (`symbolForm`), that is `⟨B^*, Δ_k B⟩ = Π^a_i(V_i^*, V_i)` with
-`⟨B^*, Δ_k B⟩ = |T^{(k)}| star c ⬝ᵥ Δ̂_k(p) c`.  The source proves (v) from the minimality of the
-minimiser of the averages `Q_i H_k B` (Core `lem:minimal-sums`, `lem:action-coefficient`(i)); in
-momentum space it is the minimality of `a_i Q_i A_*` among the fields of `T^{(i)}` with the
-average `B`, read on the fibres of the aliases (upstream's `MomentumMinimal.fibre_min`). -/
-theorem star_dotProduct_minimalSymbol_mulVec_eq_symbolForm (S : Scales) {k i : ℕ} (hi₀ : 1 ≤ i)
-    (hi : i ≤ k) (hk : k ≤ S.mT + S.k) {q : Site (S.cellNum k)} (hq : q ≠ 0) (c : Fin 4 → ℂ) :
-    star c ⬝ᵥ (minimalSymbol (Blocks.half S.L k) (momentum q) *ᵥ c) =
-      ((S.cellNum k : ℂ) ^ 4)⁻¹ *
-        symbolForm (fun θ ↦ minimalSymbol (Blocks.half S.L i) (momentum θ))
-          (levelField S k i q c) := by
-  sorry
 
 /-- **The field of a level has no zero mode** (Supplement `S-lem:level-sums`, second assertion):
 `V̌_i(0) = 0` for a momentum `p ≠ 0` of `T^{(k)}`, since no alias `q̃ + Km` of `q ≠ 0` is a
