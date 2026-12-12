@@ -53,6 +53,9 @@ This file defines these transports along the arcs, and proves the two analyticit
   folded into the insertions `Y`; on the support of the cut-offs `|B'| ≤ 2b_k` lies in the polydisc.
 * The background `V(x)` may depend on the point `x` of the measure space; in [WL] it is the fixed
   background `U_{k+1}` of the inner integral.
+* The field `B'` lives on a lattice `Site m` of its own, the lattice `T^{(k)}` of the step in
+  [WL], while the background, the moves `η𝐇(s, B')`, `ηa'` and the loops live on the fine lattice
+  `Site (r * n)` (`LocalisationField`).
 * In the proof of `lem:new-insertions` the field `𝐇(s, B')` is formed at the pair `(U, J)`, which
   moves with the parameter, and so does the configuration.  Here `𝐇` and the background are fixed
   in the parameter, so that only the dependence through `B'` and `a'` is covered; a field `𝐇`
@@ -108,7 +111,7 @@ theorem arcTransportC_nil [NeZero (r * n)] (V : GField G (r * n)) :
   funext c j
   exact E.loops[c].2.toUnitaryRep.transportC_nil_left hG V _
 
-variable [NeZero (r * n)] {ι : Type*} [Fintype ι]
+variable [NeZero (r * n)] {m : ℕ} [NeZero m] {ι : Type*} [Fintype ι]
 
 /-- **The transports along the arcs are holomorphic in holomorphic families of moves**
 (`UnitaryRep.differentiableOn_transportC_comp`). -/
@@ -123,14 +126,14 @@ theorem differentiableOn_arcTransportC_comp {Z : Type*} [NormedAddCommGroup Z] [
 `lem:tensor-size`, the transports being entire functions of the moves).  The source states that
 `Φ` is analytic in `(s, t)`, with `𝐇_Y(s, Σ_Y t_Y 1_Y B')` in the tensors: this follows by
 composition with the linear map `t ↦ Σ_Y t_Y 1_Y B'`, and the identification of the moves with
-the `𝐇_Y` needs the locality (b), which `LocalisationField` does not record. -/
-theorem analyticOnNhd_arcTransportC_localisation (H : LocalisationField G (r * n) ι) (η : ℂ)
+the `𝐇_Y` needs the locality (b), `LocalisationField.IsLocal`. -/
+theorem analyticOnNhd_arcTransportC_localisation (H : LocalisationField G (r * n) m ι) (η : ℂ)
     (V : GField G (r * n)) (c : Fin E.loops.length) (j : Fin (k c + 1)) :
-    AnalyticOnNhd ℂ (fun q : ((ι → ℂ) × (Fin 4 → Site (r * n) → Mat)) ×
+    AnalyticOnNhd ℂ (fun q : ((ι → ℂ) × (Fin 4 → Site m → Mat)) ×
         (Fin 4 → Site (r * n) → Mat) ↦
       E.arcTransportC hG S V [η • H q.1.1 q.1.2, η • q.2] c j) (H.domain ×ˢ univ) := by
   refine DifferentiableOn.analyticOnNhd_of_finiteDimensional ?_ (H.isOpen_domain.prod isOpen_univ)
-  let Q := ((ι → ℂ) × (Fin 4 → Site (r * n) → Mat)) × (Fin 4 → Site (r * n) → Mat)
+  let Q := ((ι → ℂ) × (Fin 4 → Site m → Mat)) × (Fin 4 → Site (r * n) → Mat)
   have hH : DifferentiableOn ℂ (fun q : Q ↦ η • H q.1.1 q.1.2) (H.domain ×ˢ univ) :=
     (H.differentiableOn.comp differentiableOn_fst
       fun (q : Q) (hq : q ∈ H.domain ×ˢ univ) ↦ (mem_prod.1 hq).1).const_smul η
@@ -157,9 +160,9 @@ the measure space.  For insertions `Y(z, x)` holomorphic in `z`, with `‖Y_a(z,
 each point of `U` and `Π_a C_a` integrable, the integral over `x` of the word at the transports
 along the arcs of `e^{iη𝐇(s(z), B'(z,x))}e^{iηa'(z)}V(x)` is holomorphic on `U`. -/
 theorem differentiableOn_integral_familyLoopsWord_arcTransportC
-    (H : LocalisationField G (r * n) ι) (η : ℂ) (hU : IsOpen U) {V : X → GField G (r * n)}
+    (H : LocalisationField G (r * n) m ι) (η : ℂ) (hU : IsOpen U) {V : X → GField G (r * n)}
     (hV : AEStronglyMeasurable V μ) {s : F → ι → ℂ} (hs : DifferentiableOn ℂ s U)
-    {B' : F → X → Fin 4 → Site (r * n) → Mat}
+    {B' : F → X → Fin 4 → Site m → Mat}
     (hB'_meas : ∀ z ∈ U, AEStronglyMeasurable (B' z) μ)
     (hB'_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ ν y, B' z x ν y ∈ G.lieC)
     (hB'_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (B' · x) U)
@@ -219,9 +222,9 @@ under the hypotheses of
 ([WL] `prop:old-regions`(iii), and the dependence through `B'` and `a'` in the proof of
 `lem:new-insertions`). -/
 theorem analyticOnNhd_integral_familyLoopsWord_arcTransportC
-    (H : LocalisationField G (r * n) ι) (η : ℂ) (hU : IsOpen U) {V : X → GField G (r * n)}
+    (H : LocalisationField G (r * n) m ι) (η : ℂ) (hU : IsOpen U) {V : X → GField G (r * n)}
     (hV : AEStronglyMeasurable V μ) {s : F → ι → ℂ} (hs : DifferentiableOn ℂ s U)
-    {B' : F → X → Fin 4 → Site (r * n) → Mat}
+    {B' : F → X → Fin 4 → Site m → Mat}
     (hB'_meas : ∀ z ∈ U, AEStronglyMeasurable (B' z) μ)
     (hB'_mem : ∀ᵐ x ∂μ, ∀ z ∈ U, ∀ ν y, B' z x ν y ∈ G.lieC)
     (hB'_diff : ∀ᵐ x ∂μ, DifferentiableOn ℂ (B' · x) U)

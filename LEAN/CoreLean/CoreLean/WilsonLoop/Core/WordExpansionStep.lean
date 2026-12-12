@@ -52,8 +52,10 @@ the fluctuation field which `lem:word-expansion` asserts.
 ## Implementation notes
 
 * **The field.**  Everything is stated for any `LocalisationField` with the locality
-  `LocalisationField.IsLocal`, on any grid with the graph of its walls and any assignment `Δ` of a
-  cube to each positive bond.  The field of the step from order zero is the instance
+  `LocalisationField.IsLocal`, on any grid with the graph of its walls and any assignments `Δ`, `Δ'`
+  of a cube to each positive bond of the fine lattice and of the lattice of `B'`: at the step `k`
+  the field `B'` lives on the bonds of the lattice `T^{(k)}`, and the loops, the background `U` and
+  the field `𝐇` on the fine lattice.  The field of the step from order zero is the instance
   `LocalisationField.ofCube` (`Core/WordExpansionOrderZero.lean`).  For `k ≥ 1` the field is the
   field of Core `lem:step-field` with the operators with parameters, whose existence with (a)–(c)
   is not formalised yet.
@@ -115,9 +117,9 @@ end UnitaryRep
 
 namespace LocalisationField
 
-variable [NeZero n] {ι : Type*} [Fintype ι] (H : LocalisationField G n ι) (hG : G.LieInput)
-  (η : ℂ) (U : GField G n) (B' : Fin 4 → Site n → Matrix (Fin N) (Fin N) ℂ) {κ : Type*}
-  {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
+variable [NeZero n] {m : ℕ} [NeZero m] {ι : Type*} [Fintype ι] (H : LocalisationField G n m ι)
+  (hG : G.LieInput) (η : ℂ) (U : GField G n) (B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ)
+  {κ : Type*} {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
 
 /-- **The transports at the moved configurations** ([WL] `sec:localisation-expansion`, "The domain
 of the factors" and "The expansion of a word": the words are evaluated at the configurations
@@ -160,12 +162,13 @@ theorem analyticOnNhd_moveTransport (hB' : ‖B'‖ < H.fieldRadius) (c : κ) (b
   fun _ hs ↦ H.analyticAt_moveTransport hG η U π (mem_ball_zero_iff.1 hs) hB' c b
 
 variable {H} [DecidableEq ι] {Γ : SimpleGraph ι} {Δ : Fin 4 → Site n → ι}
+  {Δ' : Fin 4 → Site m → ι}
 
 /-- **At a local field the transport along a bond is local** ([WL] `sec:localisation-expansion`,
 property (b) of the parameters and the remark after `eq:parameter-expansion`): at a field
 `‖B'‖ < ε`, the transport along `b` at `e^{iη𝐇(s, B')}U` depends on the parameters of the
 component containing the cube `Δ_b` of the positive bond carrying `b` only. -/
-theorem IsLocal.dependsOnTouching_moveTransport (hH : H.IsLocal Γ Δ)
+theorem IsLocal.dependsOnTouching_moveTransport (hH : H.IsLocal Γ Δ Δ')
     (hB' : ‖B'‖ < H.fieldRadius) (c : κ) (b : Bond n) :
     ParamExp.DependsOnTouching Γ {Δ b.posCoord.1 b.posCoord.2}
       fun s ↦ H.moveTransport hG η U B' π s c b :=
@@ -175,20 +178,20 @@ theorem IsLocal.dependsOnTouching_moveTransport (hH : H.IsLocal Γ Δ)
 
 /-- **At a local field the transports read `B'` on `Y(𝔖)` only** ([WL]
 `sec:localisation-expansion`(b)): on the polydisc, at parameters vanishing outside `𝔖`, two fields
-`B₁`, `B₂` which agree at the bonds whose cube is in `𝔖` give the same transports
+`B₁`, `B₂` which agree at the bonds whose cube `Δ'` is in `𝔖` give the same transports
 (`LocalisationField.IsLocal.toFun_congr_right`). -/
-theorem IsLocal.moveTransport_congr_right (hH : H.IsLocal Γ Δ) {s : ι → ℂ}
-    {B₁ B₂ : Fin 4 → Site n → Mat} (hB₁ : (s, B₁) ∈ H.domain) (hB₂ : (s, B₂) ∈ H.domain)
-    {S : Finset ι} (hs : ∀ i ∉ S, s i = 0) (hB : ∀ μ x, Δ μ x ∈ S → B₁ μ x = B₂ μ x) :
+theorem IsLocal.moveTransport_congr_right (hH : H.IsLocal Γ Δ Δ') {s : ι → ℂ}
+    {B₁ B₂ : Fin 4 → Site m → Mat} (hB₁ : (s, B₁) ∈ H.domain) (hB₂ : (s, B₂) ∈ H.domain)
+    {S : Finset ι} (hs : ∀ i ∉ S, s i = 0) (hB : ∀ μ x, Δ' μ x ∈ S → B₁ μ x = B₂ μ x) :
     H.moveTransport hG η U B₁ π s = H.moveTransport hG η U B₂ π s := by
   unfold moveTransport
   rw [hH.toFun_congr_right hB₁ hB₂ hs hB]
 
 /-- At a local field, on the unit box of a set `T` of cubes (the parameters in `[0, 1]` on `T` and
-`0` elsewhere), the transports read `B'` at the bonds whose cube is in `T` only. -/
-theorem IsLocal.eqOn_moveTransport (hH : H.IsLocal Γ Δ) {B₁ B₂ : Fin 4 → Site n → Mat}
+`0` elsewhere), the transports read `B'` at the bonds whose cube `Δ'` is in `T` only. -/
+theorem IsLocal.eqOn_moveTransport (hH : H.IsLocal Γ Δ Δ') {B₁ B₂ : Fin 4 → Site m → Mat}
     (hB₁ : ‖B₁‖ < H.fieldRadius) (hB₂ : ‖B₂‖ < H.fieldRadius) {T : Finset ι}
-    (hB : ∀ μ x, Δ μ x ∈ T → B₁ μ x = B₂ μ x) :
+    (hB : ∀ μ x, Δ' μ x ∈ T → B₁ μ x = B₂ μ x) :
     Set.EqOn (H.moveTransport hG η U B₁ π) (H.moveTransport hG η U B₂ π) (ParamExp.unitBox T 0) :=
   fun _ hp ↦ hH.moveTransport_congr_right hG η U π (mk_mem_domain_of_mem_unitBox hp hB₁)
     (mk_mem_domain_of_mem_unitBox hp hB₂) hp.2 hB
@@ -201,16 +204,18 @@ section Expansion
 
 open CyclicArc
 
-variable {m : ℕ} [NeZero m] (hG : G.LieInput) (g : CubeGrid m) {H : LocalisationField G m g.Idx}
-  (η : ℂ) (U : GField G m) {B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ} {κ : Type*}
-  [Fintype κ] [DecidableEq κ]
-  {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c)) {γ : κ → List (Bond m)} {Q : Type*} [DecidableEq Q]
+variable [NeZero n] {m : ℕ} [NeZero m] (hG : G.LieInput) (g : CubeGrid n)
+  {H : LocalisationField G n m g.Idx} (η : ℂ) (U : GField G n)
+  {B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ} {κ : Type*} [Fintype κ] [DecidableEq κ]
+  {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c)) {γ : κ → List (Bond n)} {Q : Type*} [DecidableEq Q]
   {ints : Q → Finset (Σ c, CyclicArc (γ c).length)} {𝔅 : Finset Q}
-  (bc : Bond m → Finset g.Idx) (dep : Q → Finset (Site m)) {Δ : Fin 4 → Site m → g.Idx}
+  (bc : Bond n → Finset g.Idx) (dep : Q → Finset (Site n)) {Δ : Fin 4 → Site n → g.Idx}
+  {Δ' : Fin 4 → Site m → g.Idx}
 
 /-- **[WL] `lem:word-expansion` at a local field** ([WL] `sec:localisation-expansion`,
 `eq:parameter-expansion`, `eq:word-expansion`): for a field `𝐇` with the locality (b) for the
-walls of the grid `g` and the cubes `Δ` of the positive bonds, and a field `‖B'‖ < ε`, the word
+walls of the grid `g`, the cubes `Δ` of the positive bonds of the fine lattice and `Δ'` of those of
+the lattice of `B'`, and a field `‖B'‖ < ε`, the word
 `Φ_𝔅(1)` of a family `𝔅` of arcs of the loops `γ_c` (any functionals `τ_c`) at the transports
 `π_c(e^{iη𝐇(1, B')}U(b))` is `Σ_𝔜 w(𝔅, 𝔜)`, the sum over the finite sets `𝔜` of connected unions
 of cubes of `g` which are pairwise separated, the empty set included, and active: each meets the
@@ -227,7 +232,7 @@ analyticity of the transports are proved (`IsLocal.dependsOnTouching_moveTranspo
 `LocalisationField.analyticOnNhd_moveTransport`). -/
 theorem IsArcFamily.word_moveTransport_one_eq_sum
     [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily] (h : IsArcFamily ints 𝔅)
-    (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ) (hB' : ‖B'‖ < H.fieldRadius)
+    (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ Δ') (hB' : ‖B'‖ < H.fieldRadius)
     (hbc : ∀ b, Δ b.posCoord.1 b.posCoord.2 ∈ bc b)
     (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ)
     {Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ}
@@ -302,20 +307,20 @@ theorem IsArcFamily.expansionTerm_moveTransport_empty_eq_prod
 /-- **The tensors `Y_G` read the fluctuation field on the components of their group only** ([WL]
 `lem:word-expansion`: "each `Y_G` depends on the fluctuation field and on the parameters only on
 the components of `G`"): at a local field, for two fields `‖B₁‖, ‖B₂‖ < ε` which agree at the
-bonds whose cube lies in the union `T` of the components of `S` touched by a group `P` of factors
-(`ParamExp.factorGroups`), the tensors `Y_P` (`IsArcFamily.groupTensor`) formed with the
+bonds whose cube `Δ'` lies in the union `T` of the components of `S` touched by a group `P` of
+factors (`ParamExp.factorGroups`), the tensors `Y_P` (`IsArcFamily.groupTensor`) formed with the
 transports at `e^{iη𝐇(s, B₁)}U` and at `e^{iη𝐇(s, B₂)}U` are the same
 (`ParamExp.groupTensor_congr`).  The insertions `Y_W(s)` are the same functions of the parameters
 on both sides, analytic on a polydisc of a radius `r > 1`. -/
 theorem IsArcFamily.groupTensor_moveTransport_congr_right (h : IsArcFamily ints 𝔅)
-    (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ) {B₁ B₂ : Fin 4 → Site m → Mat}
+    (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ Δ') {B₁ B₂ : Fin 4 → Site m → Mat}
     (hB₁ : ‖B₁‖ < H.fieldRadius) (hB₂ : ‖B₂‖ < H.fieldRadius)
     (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ)
     {Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ}
     {r : ℝ} (hr : 1 < r) (hYa : ∀ W : 𝔅, AnalyticOnNhd ℂ (fun s ↦ Y s W) (ball 0 r))
     {S : Finset g.Idx} (P : (ParamExp.factorGroups (wallGraph (ZMod g.num)) S
       fun a : familyFactors ints 𝔅 ↦ g.familyFactorCubes γ bc dep a).parts)
-    (hB : ∀ μ x, Δ μ x ∈ (wallGraph (ZMod g.num)).touchingPart S
+    (hB : ∀ μ x, Δ' μ x ∈ (wallGraph (ZMod g.num)).touchingPart S
       (P.1.biUnion fun a ↦ g.familyFactorCubes γ bc dep a) → B₁ μ x = B₂ μ x) :
     h.groupTensor g bc dep τ (H.moveTransport hG η U B₁ π) Y S P =
       h.groupTensor g bc dep τ (H.moveTransport hG η U B₂ π) Y S P := by

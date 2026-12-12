@@ -5,16 +5,20 @@ import CoreLean.WilsonLoop.Core.WordExpansionStep
 
 [WL] `sec:localisation-expansion`, "The step from order zero": at `k = 0` the field is
 `𝐇(s, B')(b) = s(Δ_b)B'(b)`, `Δ_b` the cube of `π_0` which contains the initial site of `b`, and
-`η = 1` (`LocalisationField.ofCube`).  It has the locality (b) for every graph of the cubes
-(`LocalisationField.isLocal_ofCube`), so that the expansion of the words at a local field
-(`Core/WordExpansionStep.lean`) applies to it.  The words of the step `0` consist of transports
-alone: the family is empty, and its word is the product of the leading words
-`Π_c ntr π_c(U(γ_c))`, for the loops of an ensemble the observable `W_𝒞`
-(`Ensemble.prod_ntrL_toHom_hol_eq_observable`).  So the expansion holds at the step from order zero
-with nothing assumed: the product of the leading words at the configuration of integration
-`e^{iB'}U_1` is `Σ_𝔜 w(∅, 𝔜)` (`prod_ntrL_move_hol_eq_sum`; for the observable of an ensemble,
-`Ensemble.observable_move_eq_sum`), over [WL]'s active families or any larger range, the term of
-`𝔜 = ∅` being the product at `U_1` (`IsArcFamily.expansionTerm_orderZeroTransport_empty`).
+`η = 1` (`LocalisationField.ofCube`).  At this step the field `B'` lives on the fine lattice, as
+the background and the loops do: the field is a `LocalisationField G n n ι`, the case of
+the fields of the steps, whose `B'` lives on the lattice `T^{(k)}` of the step.  It has the
+locality (b) for every graph of the cubes, with the same cube `Δ' = Δ` for the bonds of `B'` and
+of `𝐇` (`LocalisationField.isLocal_ofCube`), so that the expansion of the words at a local field
+(`Core/WordExpansionStep.lean`) applies to it, with `B'` on the fine lattice and `Δ' = Δ`.  The
+words of the step `0` consist of transports alone: the family is empty, and its word is the
+product of the leading words `Π_c ntr π_c(U(γ_c))`, for the loops of an ensemble the observable
+`W_𝒞` (`Ensemble.prod_ntrL_toHom_hol_eq_observable`).  So the expansion holds at the step from
+order zero with nothing assumed: the product of the leading words at the configuration of
+integration `e^{iB'}U_1` is `Σ_𝔜 w(∅, 𝔜)` (`prod_ntrL_move_hol_eq_sum`; for the observable of an
+ensemble, `Ensemble.observable_move_eq_sum`), over [WL]'s active families or any larger range,
+the term of `𝔜 = ∅` being the product at `U_1`
+(`IsArcFamily.expansionTerm_orderZeroTransport_empty`).
 
 ## Main definitions
 
@@ -155,9 +159,9 @@ any sets containing the cube of the initial site of the positive bond carrying `
 alone the range is [WL]'s, the components which contain a fine bond of a loop; for
 `bc = CubeGrid.bondCubes`, the components which meet a cube of a bond of a loop.  Nothing is
 assumed: this is `IsArcFamily.word_moveTransport_one_eq_sum` at the local field
-`LocalisationField.ofCube` (`LocalisationField.isLocal_ofCube`).  The family is any empty family
-`∅ : Finset Q` of groups with intervals `ints`, with any insertions `Y` and dependence sets `dep`
-(there are none). -/
+`LocalisationField.ofCube` (`LocalisationField.isLocal_ofCube`), the case of `B'` on the fine
+lattice and `Δ' = Δ`.  The family is any empty family `∅ : Finset Q` of groups with intervals
+`ints`, with any insertions `Y` and dependence sets `dep` (there are none). -/
 theorem prod_ntrL_move_hol_eq_sum [DecidablePred (wallGraph (ZMod g.num)).IsComponentFamily]
     (hB' : ∀ μ x, B' μ x ∈ G.lie)
     (h : IsArcFamily ints (∅ : Finset Q)) (bc : Bond m → Finset g.Idx)
