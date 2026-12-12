@@ -346,13 +346,13 @@ theorem pullbackWeight_proj (b : Fin 4 × Site n) (X : Mat) :
 of positive bonds to those on its pre-image `T'` under `h_*`, `V` having its values in `G`:
 `(h^*_V B)(b) = B(h_* b)` where `h` keeps the orientation of `b`, and `-Ad_{V(h_* b)}⁻¹ B(h_* b)`
 where it reverses it (Core `def:grid-maps`(iii)): the weighted permutation
-(`LinearEquiv.piCongr`) along `h_*` with the weights `LatticeSymm.pullbackWeight`.  It is the
-pull-back of the `1`-forms (`lieForm_lieFormPullback`) and it preserves the Lebesgue measure
-(`measurePreserving_lieFormPullback`, `LinearIsometryEquiv.volume_preserving_piCongr`).  The two
-sets are given separately, related by `hT`, so that `T` and `T'` may be sets which are equal without
-being so by definition. -/
+(`LinearEquiv.piCongr'`) along `h_*⁻¹` with the weights `LatticeSymm.pullbackWeight`.  It is
+the pull-back of the `1`-forms (`lieForm_lieFormPullback`) and it preserves the Lebesgue measure
+(`measurePreserving_lieFormPullback`, `LinearIsometryEquiv.volume_preserving_piCongr'`).  The
+two sets are given separately, related by `hT`, so that `T` and `T'` may be sets which are equal
+without being so by definition. -/
 def lieFormPullback : (T → LieSpace hG) ≃ₗ[ℝ] (T' → LieSpace hG) :=
-  LinearEquiv.piCongr (h.bondPermOn T T' hT) fun b ↦
+  LinearEquiv.piCongr' (h.bondPermOn T T' hT).symm fun b ↦
     (h.pullbackWeight hG hV b).toLinearEquiv
 
 variable {hG h hV T T' hT}
@@ -385,7 +385,7 @@ variable (hG h hV T T' hT) in
 permutes the bonds and acts at each bond by an isometry of `𝔤` (Core `lem:norms`(iii)). -/
 theorem measurePreserving_lieFormPullback :
     MeasurePreserving (h.lieFormPullback hG hV T T' hT) volume volume :=
-  LinearIsometryEquiv.volume_preserving_piCongr _ _
+  LinearIsometryEquiv.volume_preserving_piCongr' _ _
 
 end LatticeSymm
 

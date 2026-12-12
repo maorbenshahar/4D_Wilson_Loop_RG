@@ -237,10 +237,11 @@ variable {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} (T : Finset (Fin 4 × Si
 /-- **The adjoint action of a gauge transformation with values in `G` on the functions on a set
 `T` of bonds with values in `𝔤`**: `(Ad_v B̃)(b) = Ad_{v(b_-)} B̃(b)`, by the isometries
 `LieSpace.adIsometry`; its extension by zero is the gauge transform of the extension of `B̃`
-(`lieForm_lieAd`).  It is `LinearEquiv.piCongr` along the identity with these weights. -/
+(`lieForm_lieAd`).  It is `LinearEquiv.piCongr'` along the identity with these weights
+(`LinearEquiv.piCongr'_refl_left`). -/
 def lieAd {v : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hv : ∀ x, v x ∈ G.carrier) :
     (T → LieSpace hG) ≃ₗ[ℝ] (T → LieSpace hG) :=
-  LinearEquiv.piCongr (Equiv.refl T) fun b ↦ (LieSpace.adIsometry hG (hv b.1.2)).toLinearEquiv
+  LinearEquiv.piCongrRight fun b ↦ (LieSpace.adIsometry hG (hv b.1.2)).toLinearEquiv
 
 variable {hG T} {v : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} {hv : ∀ x, v x ∈ G.carrier}
 
@@ -268,7 +269,8 @@ at each bond by an isometry of `𝔤` (Core `lem:norms`(iii), `LieSpace.adIsomet
 theorem measurePreserving_lieAd (hv : ∀ x, v x ∈ G.carrier) :
     MeasureTheory.MeasurePreserving (lieAd hG T hv : (T → LieSpace hG) → T → LieSpace hG)
       MeasureTheory.volume MeasureTheory.volume :=
-  LinearIsometryEquiv.volume_preserving_piCongr _ _
+  LinearIsometryEquiv.volume_preserving_piCongr' (φ := fun _ ↦ LieSpace hG)
+    (ψ := fun _ ↦ LieSpace hG) (Equiv.refl T) fun b ↦ LieSpace.adIsometry hG (hv b.1.2)
 
 end LieAd
 
