@@ -571,15 +571,11 @@ theorem activity_paramTerm_mean (hD : D.IsLocal K.toDomainGeometry) (hK : D.IsMa
       (O l Z₀ s).condForm c (K.bondsIn Z₀) ∈ complexGaussianForms (K.bondsIn Z₀ → F))
     (Z : Finset G.Idx) :
     activity g G (D.paramTerm K m c O l (μ, μ')) Z =
-      activity g G ((D.shift μ).paramTerm K m c O l (0, μ')) Z := by
-  refine activity_congr fun Z₀ hZ₀ ↦ ?_
-  have hσ : ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) (0 : G.Idx → ℂ) ⊆ U Z₀ :=
-    (ParamExp.unitBox_zero_mono (Finset.subset_univ _)).trans (hbox Z₀)
-  have h : (U Z₀).EqOn (D.paramTerm K m c O l (μ, μ') Z₀)
-      ((D.shift μ).paramTerm K m c O l (0, μ') Z₀) :=
-    fun s hs ↦ FluctuationData.paramTerm_mean m c O hD hK l μ μ' Z₀ s (hQ Z₀ hZ₀.nonempty s hs)
-  exact ParamExp.coeff_congr_of_eqOn ((hf Z₀ hZ₀.nonempty).mono hσ)
-    (((hf Z₀ hZ₀.nonempty).congr (hU Z₀) h).mono hσ) (h.mono hσ)
+      activity g G ((D.shift μ).paramTerm K m c O l (0, μ')) Z :=
+  activity_congr_of_eqOn_of_isOpen (fun Z₀ _ ↦ hU Z₀)
+    (fun Z₀ _ ↦ (ParamExp.unitBox_zero_mono (Finset.subset_univ _)).trans (hbox Z₀))
+    (fun Z₀ hZ₀ ↦ hf Z₀ hZ₀.nonempty) fun Z₀ hZ₀ s hs ↦
+      FluctuationData.paramTerm_mean m c O hD hK l μ μ' Z₀ s (hQ Z₀ hZ₀.nonempty s hs)
 
 end Activity
 

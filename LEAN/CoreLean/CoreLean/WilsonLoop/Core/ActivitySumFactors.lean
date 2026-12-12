@@ -194,16 +194,12 @@ theorem activity_paramTerm_eq_of_isFactorTermBoundedOn [CompleteSpace E']
     {l : P} (hl : l ∈ 𝓛) (Z : Finset G.Idx) :
     activity g G (D.paramTerm K m c O l (a l)) Z =
       activity g G
-        (D.paramTermOfFactors K m c O l (a l) fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z := by
-  refine activity_congr fun Z₀ hZ₀ ↦ ?_
-  have hbox : ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0 ⊆
-      CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1)) :=
-    CubeGrid.unitBox_subset_activityPolydisc_compl Z₀ _ (Real.one_lt_exp_iff.2 (by linarith))
-  exact ParamExp.coeff_congr_of_eqOn
-    ((analyticOnNhd_paramTerm_of_isFactorTermBoundedOn h hZ₀.nonempty hl).mono hbox)
-    (((isBoundedActivityTermFamily_of_isFactorTermBoundedOn h).analyticOnNhd_pairSum
-      hZ₀.nonempty hl).mono hbox)
-    ((eqOn_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn h hZ₀.nonempty hl).mono hbox)
+        (D.paramTermOfFactors K m c O l (a l) fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) Z :=
+  activity_congr_of_eqOn_of_isOpen (fun Z₀ _ ↦ CubeGrid.isOpen_activityPolydisc_compl Z₀ _)
+    (fun Z₀ _ ↦ CubeGrid.unitBox_subset_activityPolydisc_compl Z₀ _
+      (Real.one_lt_exp_iff.2 (by linarith)))
+    (fun _ hZ₀ ↦ analyticOnNhd_paramTerm_of_isFactorTermBoundedOn h hZ₀.nonempty hl)
+    fun _ hZ₀ ↦ eqOn_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn h hZ₀.nonempty hl
 
 end FluctuationData
 

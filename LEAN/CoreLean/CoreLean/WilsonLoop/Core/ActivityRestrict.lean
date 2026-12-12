@@ -53,6 +53,10 @@ activity (`activity_activityRestrict`, `ActivityConditions.activity_pairSum_rest
   one of the case (b), and the activity with the mean in the case (b) is that of the sum of its
   restricted terms; the forms at the mean `0` below, and those with a mean of
   `Core/MeanIntegral.lean`, are their cases.
+* `FluctuationData.eqOn_activityRestrict_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn`,
+  `FluctuationData.analyticOnNhd_activityRestrict_paramTerm_of_isFactorTermBoundedOn`: for such
+  terms `f(Z₀; ·)` with the mean, restricted to `Z`, is the sum of its restricted terms on the
+  polydisc at an activity pair, and analytic there.
 * `IsActivityTermConstants.isBoundedActivityTermFamilyOn_factorParamTerm`: **`lem:activity-term`
   in the case (b)**: with the bounds of the operators of the activity pairs of `Z` on the
   polydiscs of `Z \ Z'₀`, the terms `f_{𝐃,P,𝔠}` form a family of the case (b).
@@ -557,6 +561,56 @@ theorem isBoundedActivityTermFamilyOn_of_isFactorTermBoundedOn
   differentiableOn 𝒟 B hB hp := (h 𝒟 B hB hp).differentiableOn
   norm_le 𝒟 B hB hp x hx := (h 𝒟 B hB hp).norm_le x.1 x.2 hx
 
+section FactorTermBoundedOn
+
+variable
+  (h : ∀ 𝒟 B, B ⊆ K.outerBonds 𝒟 → IsActivityPair g G Z (K.pairUnion 𝒟 B) →
+    D.IsFactorTermBoundedOn K m c O a (fun A ↦ (D.cutoffFactor K 𝒟 B A : ℂ)) 𝒟
+      (K.pairUnion 𝒟 B) (CubeGrid.activityDomain g G (K.pairUnion 𝒟 B)
+        (Z \ CubeGrid.activityCentre g G (K.pairUnion 𝒟 B)) κ₁ 𝓛) (C 𝒟 B))
+  {Z₀ : Finset g.Idx} {l : P}
+include h
+
+/-- **`f(Z₀; ·)` with a mean `a(λ)`, restricted to `Z`, is the sum of its restricted terms on the
+polydisc** (Core, the proof of `lem:activity-sum`(i) in the case (b), and `lem:data-mean`(iii)):
+at an activity pair `(Z, Z₀)`, where the terms with the mean are holomorphic and bounded on the
+polydiscs of the parameters of `Z \ Z'₀`, their integrals converge at the parameters forgotten
+outside `Z \ Z'₀`, so that `f(Z₀; ·)` restricted to `Z` is there that with the factors of the
+cut-offs (`paramTerm_eq_sum_pairParamTerm`). -/
+theorem eqOn_activityRestrict_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn
+    (hZ₀ : IsActivityPair g G Z Z₀) (hl : l ∈ 𝓛) :
+    Set.EqOn (activityRestrict g G Z (D.paramTerm K m c O l (a l)) Z₀)
+      (activityRestrict g G Z (D.paramTermOfFactors K m c O l (a l)
+        (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ))) Z₀)
+      (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) :=
+  fun s hs ↦ by
+    rw [activityRestrict_of_isActivityPair hZ₀, activityRestrict_of_isActivityPair hZ₀,
+      D.paramTerm_eq_sum_pairParamTerm K m c O l (a l) Z₀ _ fun 𝒟 B hB hZ ↦ ?_,
+      paramTermOfFactors_cutoffFactor, FluctuationGeometry.pairSum_apply]
+    subst hZ
+    exact (h 𝒟 B hB hZ₀).isCondIntegrable _ l
+      ⟨CubeGrid.mapsTo_piecewise_activityPolydisc_compl _ _ _ hs, hl⟩
+
+variable [CompleteSpace E']
+
+/-- **`f(Z₀; ·)` with a mean `a(λ)`, restricted to `Z`, is analytic on the polydisc** of all the
+parameters outside the centre, at an activity pair `(Z, Z₀)` and every `λ ∈ 𝓛`, where the terms
+with the mean are holomorphic and bounded on the polydiscs of the parameters of `Z \ Z'₀`: it is
+there the sum of its restricted terms
+(`eqOn_activityRestrict_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn`), a family of
+`lem:activity-sum` (`IsActivityTermFamilyOn.restrictTerms`). -/
+theorem analyticOnNhd_activityRestrict_paramTerm_of_isFactorTermBoundedOn
+    (hZ₀ : IsActivityPair g G Z Z₀) (hl : l ∈ 𝓛) :
+    AnalyticOnNhd ℂ (activityRestrict g G Z (D.paramTerm K m c O l (a l)) Z₀)
+      (CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))) := by
+  have hf := (isBoundedActivityTermFamilyOn_of_isFactorTermBoundedOn h
+    ).toIsActivityTermFamilyOn.restrictTerms.analyticOnNhd_pairSum hZ₀.nonempty hl
+  rw [FluctuationGeometry.pairSum_restrictTerms] at hf
+  exact hf.congr (CubeGrid.isOpen_activityPolydisc_compl Z₀ _)
+    (eqOn_activityRestrict_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn h hZ₀ hl).symm
+
+end FactorTermBoundedOn
+
 /-- **The activity `𝖧(Z)` with a mean in the case (b) is `𝖧_𝔠(Z)` for the factors of the
 cut-offs** (Core, the proof of `lem:activity-sum`(i) in the case (b), and `lem:data-mean`(iii) for
 the activities with a mean): where the terms `f_{𝐃,P}` with the mean `a(λ)` of the pairs of the
@@ -573,28 +627,12 @@ theorem activity_activityRestrict_paramTerm_eq_of_isFactorTermBoundedOn [Complet
     {l : P} (hl : l ∈ 𝓛) :
     activity g G (activityRestrict g G Z (D.paramTerm K m c O l (a l))) Z =
       activity g G (activityRestrict g G Z
-        (D.paramTermOfFactors K m c O l (a l) fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ))) Z := by
-  refine activity_congr fun Z₀ hZ₀ ↦ ?_
-  set U := CubeGrid.activityPolydisc g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ (Real.exp (κ₁ + 1))
-  have hbox : ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0 ⊆ U :=
-    CubeGrid.unitBox_subset_activityPolydisc_compl Z₀ _ (Real.one_lt_exp_iff.2 (by linarith))
-  have hf : AnalyticOnNhd ℂ (activityRestrict g G Z (D.paramTermOfFactors K m c O l (a l)
-      (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ))) Z₀) U := by
-    have := (isBoundedActivityTermFamilyOn_of_isFactorTermBoundedOn h
-      ).toIsActivityTermFamilyOn.restrictTerms.analyticOnNhd_pairSum hZ₀.nonempty hl
-    rwa [FluctuationGeometry.pairSum_restrictTerms] at this
-  have heq : Set.EqOn (activityRestrict g G Z (D.paramTerm K m c O l (a l)) Z₀)
-      (activityRestrict g G Z (D.paramTermOfFactors K m c O l (a l)
-        (fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ))) Z₀) U := fun s hs ↦ by
-    rw [activityRestrict_of_isActivityPair hZ₀, activityRestrict_of_isActivityPair hZ₀,
-      D.paramTerm_eq_sum_pairParamTerm K m c O l (a l) Z₀ _ fun 𝒟 B hB hZ ↦ ?_,
-      paramTermOfFactors_cutoffFactor, FluctuationGeometry.pairSum_apply]
-    subst hZ
-    exact (h 𝒟 B hB hZ₀).isCondIntegrable _ l
-      ⟨CubeGrid.mapsTo_piecewise_activityPolydisc_compl _ _ _ hs, hl⟩
-  exact ParamExp.coeff_congr_of_eqOn
-    ((hf.congr (CubeGrid.isOpen_activityPolydisc_compl Z₀ _) heq.symm).mono hbox) (hf.mono hbox)
-    (heq.mono hbox)
+        (D.paramTermOfFactors K m c O l (a l) fun 𝒟 B A ↦ (D.cutoffFactor K 𝒟 B A : ℂ))) Z :=
+  activity_congr_of_eqOn_of_isOpen (fun Z₀ _ ↦ CubeGrid.isOpen_activityPolydisc_compl Z₀ _)
+    (fun Z₀ _ ↦ CubeGrid.unitBox_subset_activityPolydisc_compl Z₀ _
+      (Real.one_lt_exp_iff.2 (by linarith)))
+    (fun _ hZ₀ ↦ analyticOnNhd_activityRestrict_paramTerm_of_isFactorTermBoundedOn h hZ₀ hl)
+    fun _ hZ₀ ↦ eqOn_activityRestrict_paramTerm_paramTermOfFactors_of_isFactorTermBoundedOn h hZ₀ hl
 
 end FluctuationData
 

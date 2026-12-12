@@ -204,10 +204,10 @@ theorem activity_compContinuousMultilinearMap (hc : IsActivityTermConstants.{u} 
       L (activity g G (D.paramTerm K m c O l 0) Z) := by
   have ha := fun Z₀ (hZ₀ : Z₀.Nonempty) ↦ hc.analyticOnNhd_paramTerm hS hZ₀ (hO Z₀ hZ₀) hl
   rw [← activity_comp_comm L fun Z₀ hZ₀ ↦ ha Z₀ hZ₀.nonempty _]
-  refine activity_congr fun Z₀ hZ₀ ↦ ParamExp.coeff_congr_of_eqOn
-    (hc.analyticOnNhd_paramTerm (hS.compContinuousMultilinearMap L) hZ₀.nonempty
-      (hO Z₀ hZ₀.nonempty) hl _)
-    ((L.analyticOnNhd Set.univ).comp (ha Z₀ hZ₀.nonempty _) (Set.mapsTo_univ _ _)) fun s hs ↦ ?_
+  refine activity_congr_of_eqOn (fun Z₀ hZ₀ ↦ hc.analyticOnNhd_paramTerm
+      (hS.compContinuousMultilinearMap L) hZ₀.nonempty (hO Z₀ hZ₀.nonempty) hl _)
+    (fun Z₀ hZ₀ ↦ (L.analyticOnNhd Set.univ).comp (ha Z₀ hZ₀.nonempty _) (Set.mapsTo_univ _ _))
+    fun Z₀ hZ₀ s hs ↦ ?_
   exact hc.paramTerm_compContinuousMultilinearMap hS hZ₀.nonempty disjoint_compl_left
     (hO Z₀ hZ₀.nonempty) (CubeGrid.mk_mem_activityDomain_compl_of_norm_le_one hS.one_lt_exp
       (ParamExp.norm_le_one_of_mem_unitBox hs) hl) L

@@ -154,9 +154,7 @@ theorem activity_add_of_eqOn {f f₁ f₂ : Finset g.Idx → (G.Idx → ℂ) →
       Set.EqOn (f Z₀) (f₁ Z₀ + f₂ Z₀) (ParamExp.unitBox (Z \ CubeGrid.activityCentre g G Z₀) 0)) :
     activity g G f Z = activity g G f₁ Z + activity g G f₂ Z := by
   rw [← activity_add hf₁ hf₂]
-  refine activity_congr fun Z₀ hZ₀ ↦ ?_
-  rw [activityTerm_def, activityTerm_def]
-  exact ParamExp.coeff_congr_of_eqOn (hf Z₀ hZ₀) ((hf₁ Z₀ hZ₀).add (hf₂ Z₀ hZ₀)) (h Z₀ hZ₀)
+  exact activity_congr_of_eqOn hf (fun Z₀ hZ₀ ↦ (hf₁ Z₀ hZ₀).add (hf₂ Z₀ hZ₀)) h
 
 end Activity
 
