@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.WalkTermFamily
+import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 
 /-!
 # Continuous block seminorms and linear gauge actions — `def:block-bounds`
@@ -31,6 +32,10 @@ terms use, each as its own predicate, so that every statement takes only what it
 * `WalkFamilies.ObjKind.IsContinuousBlockSeminorm.blk_tsum_le`: `[Σ_ι f_ι]_y ≤ Σ_ι [f_ι]_y`.
 * `WalkFamilies.ObjKind.IsBlockNorm.summable_of_summable_blk`: a series converges if the series of
   its block norms converge, in a complete space.
+* `WalkFamilies.ObjKind.IsBlockSeminorm.isContinuousBlockSeminorm`: on finite-dimensional spaces
+  block seminorms are continuous.
+* `WalkFamilies.ObjKind.IsContinuousBlockSeminorm.isLocallyUniform`: block norms which do not
+  depend on the configuration have locally uniform constants.
 
 ## References
 
@@ -102,7 +107,21 @@ theorem blk_tsum_le {ι : Type*} {t : ι → E} (ht : Summable fun i ↦ κ.blk 
   · rw [tsum_eq_zero_of_not_summable hs, h0]
     exact tsum_nonneg fun i ↦ h.nonneg U (t i) y
 
+/-- **One constant for all the points**: `[f]_y ≤ C‖f‖` for every `y ∈ 𝐁`, `𝐁` being finite. -/
+theorem exists_le_mul_norm : ∃ C : ℝ, ∀ f y, κ.blk U f y ≤ C * ‖f‖ := by
+  choose C hC using h.le_norm U
+  refine ⟨∑ y, |C y|, fun f y ↦ (hC y f).trans ?_⟩
+  exact mul_le_mul_of_nonneg_right ((le_abs_self _).trans
+    (Finset.single_le_sum (fun y _ ↦ abs_nonneg (C y)) (Finset.mem_univ y))) (norm_nonneg f)
+
 end IsContinuousBlockSeminorm
+
+/-- **On a finite-dimensional space, block seminorms are continuous** (Core, `def:block-bounds`:
+the objects are functions on finite sets with values in `M_N(ℂ)`). -/
+theorem IsBlockSeminorm.isContinuousBlockSeminorm [FiniteDimensional ℂ E]
+    (h : κ.IsBlockSeminorm) : κ.IsContinuousBlockSeminorm where
+  toIsBlockSeminorm := h
+  le_norm U y := (h.seminorm U y).exists_le_mul_norm_of_finiteDimensional
 
 /-- **A series converges if the series of its block norms converge** (in a complete space), the
 block norms dominating the norm. -/
@@ -130,14 +149,14 @@ structure IsLocallyUniform (κ : ObjKind (N := N) (S := S) E) : Prop where
   dominates : ∀ U₀ : Config N (SequenceAverages.N0 S), ∃ C : ℝ, ∀ᶠ U in 𝓝 U₀, ∀ f,
     ‖f‖ ≤ C * ∑ y, κ.blk U f y
 
-/-- **Block norms which do not depend on the configuration** have locally uniform constants if
-they are bounded by a multiple of the norm and dominate it at one configuration. -/
-theorem IsLocallyUniform.of_blk_eq (hU : ∀ U U' f y, κ.blk U f y = κ.blk U' f y)
-    (U₁ : Config N (SequenceAverages.N0 S)) {C : ℝ} (hle : ∀ f y, κ.blk U₁ f y ≤ C * ‖f‖)
-    (hdom : ∀ f, ‖f‖ ≤ C * ∑ y, κ.blk U₁ f y) : κ.IsLocallyUniform where
-  le_norm _ := ⟨C, Filter.Eventually.of_forall fun U f y ↦ hU U U₁ f y ▸ hle f y⟩
-  dominates _ := ⟨C, Filter.Eventually.of_forall fun U f ↦ by
-    simpa only [hU U U₁] using hdom f⟩
+/-- **Continuous block seminorms which do not depend on the configuration** (the sources and the
+data of `def:block-bounds`) have locally uniform constants. -/
+theorem IsContinuousBlockSeminorm.isLocallyUniform (h : κ.IsContinuousBlockSeminorm)
+    (hU : ∀ U U' f y, κ.blk U f y = κ.blk U' f y) : κ.IsLocallyUniform where
+  le_norm U₀ := (h.exists_le_mul_norm U₀).imp fun _ hC ↦
+    Filter.Eventually.of_forall fun U f y ↦ hU U U₀ f y ▸ hC f y
+  dominates U₀ := (h.dominates U₀).imp fun _ hC ↦
+    Filter.Eventually.of_forall fun U f ↦ by simpa only [hU U U₀] using hC f
 
 /-! ### Gauge transformations acting linearly -/
 
