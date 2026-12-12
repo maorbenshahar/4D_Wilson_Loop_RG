@@ -65,22 +65,22 @@ namespace CoreLean.WilsonLoop
 namespace FibrePairing
 
 variable {T F W : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup W]
-  [NormedSpace ℂ W] (c : FibrePairing F W) [DecidableEq T]
+  [NormedSpace ℂ W] (c : FibrePairing F W)
 
 /-- **`1_{S'}` of a real field is the real field `1_{S'} A`**: the projection `restrictBonds` on
 the functions on `S'` commutes with the inclusion of the real fields. -/
 theorem restrictBonds_fieldIncl (S' : Finset T) (A : T → F) :
-    restrictBonds W S' (c.fieldIncl A) = c.fieldIncl (S'.piecewise A 0) := by
+    restrictBonds ℂ W S' (c.fieldIncl A) = c.fieldIncl (restrictBonds ℝ F S' A) := by
+  classical
   ext b
   by_cases hb : b ∈ S' <;> simp [hb]
 
-omit [DecidableEq T]
 variable [Fintype T]
 
 /-- **The pairing with a real field which vanishes off `S'` reads the functions on `S'` only**:
 `⟨A, 1_{S'} μ⟩ = ⟨A, μ⟩`. -/
 theorem fieldPairing_restrictBonds {S' : Finset T} {A : T → F} (hA : ∀ b ∉ S', A b = 0)
-    (μ : T → W) : c.fieldPairing A (restrictBonds W S' μ) = c.fieldPairing A μ := by
+    (μ : T → W) : c.fieldPairing A (restrictBonds ℂ W S' μ) = c.fieldPairing A μ := by
   classical
   simp only [fieldPairing_apply, restrictBonds_apply]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
@@ -154,7 +154,7 @@ theorem source_ofLp_eq (hO : O.IsBackgroundAt c S₀ Γ Tr) (X : PiLp 2 fun _ : 
       Γ.complexForm.flip (S₀ᶜ.piecewise (Tr X) 0) ∘L extendByZero ℝ F (↑) := by
   ext A
   rw [source_apply, sourceVec_apply, c.fieldPairing_restrictBonds, hO.invSqrt_fieldIncl,
-    c.restrictBonds_fieldIncl, hO.fieldPairing_gamma]
+    c.restrictBonds_fieldIncl, restrictBonds_eq_piecewise, hO.fieldPairing_gamma]
   · rfl
   · exact fun b hb ↦ by simp [hb]
 

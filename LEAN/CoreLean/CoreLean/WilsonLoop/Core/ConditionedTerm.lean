@@ -26,7 +26,7 @@ the real versions of walk families (`Core/StepWalks.lean`), are one instance, an
 * `FibrePairing F W`: the real linear map `𝔤 → 𝔤^c` and the complex bilinear form `tr` on `𝔤^c`;
   `FibrePairing.pair`: the pairing `tr X Z` of `𝔤` with `𝔤^c`; `FibrePairing.fieldIncl`,
   `FibrePairing.fieldPairing`: the same on the fields.
-* `restrictBonds W S'`: the projection `1_{S'}` on the functions on the bonds.
+* `restrictBonds R W S'`: the projection `1_{S'}` on the functions on the bonds.
 * `ConditioningOperators T W`: the operators `Γ`, `T`, `Γ₀`.
 * `ConditioningOperators.condForm`: `Q`, the symmetric part (`ContinuousLinearMap.symmPart`) of
   the form `⟨A, Γ₀ A'⟩` on the real fields on `S₀`.
@@ -144,24 +144,31 @@ end FibrePairing
 
 /-! ### The restriction to a set of bonds -/
 
-/-- **The projection `1_{S'}` on the functions on a set `S'` of bonds**: the restriction to `S'`
-followed by the extension by zero; it keeps the values on `S'` and sets the others to zero. -/
-noncomputable def restrictBonds {T : Type*} (W : Type*) [AddCommMonoid W] [Module ℂ W]
-    [TopologicalSpace W] (S' : Finset T) : (T → W) →L[ℂ] (T → W) :=
-  (extendByZero ℂ W ((↑) : S' → T)).comp (funLeft ℂ W ((↑) : S' → T))
+section RestrictBonds
+
+variable {T : Type*} (R W : Type*) [Semiring R] [AddCommMonoid W] [Module R W]
+  [TopologicalSpace W]
+
+/-- **The projection `1_{S'}` on the functions on a set `S'` of bonds**, `R`-linear: the
+restriction to `S'` followed by the extension by zero; it keeps the values on `S'` and sets the
+others to zero.  The complex functions on the bonds take it over `ℂ`, the real fields over `ℝ`. -/
+noncomputable def restrictBonds (S' : Finset T) : (T → W) →L[R] (T → W) :=
+  (extendByZero R W ((↑) : S' → T)).comp (funLeft R W ((↑) : S' → T))
+
+variable {R W} [DecidableEq T]
 
 @[simp]
-theorem restrictBonds_apply {T W : Type*} [AddCommMonoid W] [Module ℂ W] [TopologicalSpace W]
-    [DecidableEq T] (S' : Finset T) (μ : T → W) (b : T) :
-    restrictBonds W S' μ b = if b ∈ S' then μ b else 0 := by
+theorem restrictBonds_apply (S' : Finset T) (μ : T → W) (b : T) :
+    restrictBonds R W S' μ b = if b ∈ S' then μ b else 0 := by
   simp [restrictBonds, dite_eq_ite]
 
 /-- `1_{S'} μ` is the piecewise function equal to `μ` on `S'` and to `0` off `S'`. -/
-theorem restrictBonds_eq_piecewise {T W : Type*} [AddCommMonoid W] [Module ℂ W]
-    [TopologicalSpace W] [DecidableEq T] (S' : Finset T) (μ : T → W) :
-    restrictBonds W S' μ = S'.piecewise μ 0 := by
+theorem restrictBonds_eq_piecewise (S' : Finset T) (μ : T → W) :
+    restrictBonds R W S' μ = S'.piecewise μ 0 := by
   ext b
   simp [Finset.piecewise]
+
+end RestrictBonds
 
 /-! ### The operators at one point and the conditioned term -/
 
@@ -222,12 +229,12 @@ variable [DecidableEq T]
 /-- **`v(s; X) = 1_{S₀} Γ(s) 1_{S₁} T(s) X`** (Core, `def:fluctuation-activities`(iv)), for a real
 field `X` on `S`, `S₁ = S \ S₀`. -/
 def sourceVec : (T → F) →L[ℝ] (T → W) :=
-  (((restrictBonds W S₀).comp (O.gamma.comp ((restrictBonds W S₀ᶜ).comp
+  (((restrictBonds ℂ W S₀).comp (O.gamma.comp ((restrictBonds ℂ W S₀ᶜ).comp
     O.invSqrt))).restrictScalars ℝ).comp c.fieldIncl
 
 theorem sourceVec_apply (X : T → F) :
     O.sourceVec c S₀ X =
-      restrictBonds W S₀ (O.gamma (restrictBonds W S₀ᶜ (O.invSqrt (c.fieldIncl X)))) :=
+      restrictBonds ℂ W S₀ (O.gamma (restrictBonds ℂ W S₀ᶜ (O.invSqrt (c.fieldIncl X)))) :=
   rfl
 
 /-- **The source `A ↦ ⟨A, v(s; X)⟩`** of `eq:conditioned-term`, a complex functional on the real
