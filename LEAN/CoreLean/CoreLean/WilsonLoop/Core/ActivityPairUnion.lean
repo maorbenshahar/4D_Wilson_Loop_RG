@@ -29,6 +29,9 @@ connected.
   `Z₁ ∪ Z₂` are the unions of the pairs of `Z₁` and of `Z₂`**, as an identity of sums.
 * `activity_union_of_activityTerm`: **`𝖧(Z₁ ∪ Z₂) = J(𝖧₁(Z₁), 𝖧₂(Z₂))`** for any families
   `f(Z₀; ·)` whose terms `𝖧(Z, Z₀)` factorise.
+* `Cubes.componentsMeet_iff_wallGraph`: for `Y ⊆ X`, `Cubes.ComponentsMeet X Y` is
+  `SimpleGraph.ComponentsMeet` in the graph of the walls (`Cubes.ComponentsMeet.wallGraph`: the
+  forward direction holds without `Y ⊆ X`).
 * `IsActivityPair.exists_activityCentre_singleton_subset`: a cube of a separated part of `Z` is
   linked in the part to the centre of a cube of `Z₀` centred in the part.
 * `FluctuationGeometry.IsConnected.isSeparated`: unions of cubes centred in separated parts are
@@ -218,6 +221,21 @@ end Empty
 namespace Cubes
 
 variable {N : ℕ} {X X' Y Y' : Finset (Fin 4 → ZMod N)}
+
+/-- **`Cubes.ComponentsMeet` in the graph of the walls**: for `Y ⊆ X`, every component of `X`
+contains a component of `Y` (Core, `def:fluctuation-activities`(v)) iff every component of `X`
+meets `Y` (`SimpleGraph.ComponentsMeet`). -/
+theorem componentsMeet_iff_wallGraph (hYX : Y ⊆ X) :
+    ComponentsMeet X Y ↔ (wallGraph (ZMod N)).ComponentsMeet X Y := by
+  rw [ComponentsMeet, components_eq_parts_componentsIn, components_eq_parts_componentsIn,
+    SimpleGraph.componentsMeet_iff_exists_subset hYX]
+
+/-- **`Cubes.ComponentsMeet` gives `SimpleGraph.ComponentsMeet` in the graph of the walls**, without
+`Y ⊆ X`: a component of `X` which contains a component of `Y` meets `Y`. -/
+theorem ComponentsMeet.wallGraph (h : ComponentsMeet X Y) :
+    (wallGraph (ZMod N)).ComponentsMeet X Y := by
+  rw [ComponentsMeet, components_eq_parts_componentsIn, components_eq_parts_componentsIn] at h
+  exact SimpleGraph.componentsMeet_of_forall_exists_subset h
 
 /-- **Every component of `X ∪ X'` contains one of `Y ∪ Y'`** if every component of `X` contains one
 of `Y ⊆ X` and every component of `X'` one of `Y' ⊆ X'`. -/

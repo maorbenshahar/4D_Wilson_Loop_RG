@@ -224,6 +224,13 @@ theorem part_componentsIn_mono (h : Γ ≤ Γ') (a : α) :
   rw [mem_part_componentsIn] at hb ⊢
   exact ⟨hb.1, hb.2.1, hb.2.2.mono h subset_rfl⟩
 
+/-- **The components grow with the set**: the component of `a` in `s` lies in its component in
+a larger set `t`. -/
+theorem part_componentsIn_subset_of_subset {t : Finset α} (hst : s ⊆ t) (a : α) :
+    (Γ.componentsIn s).part a ⊆ (Γ.componentsIn t).part a := fun _ hb ↦ by
+  rw [mem_part_componentsIn] at hb ⊢
+  exact ⟨hst hb.1, hst hb.2.1, hb.2.2.mono le_rfl (coe_subset.2 hst)⟩
+
 /-- A clique of `Γ` in `s` lies in one component of `s`. -/
 theorem subset_part_componentsIn_of_isClique {t : Finset α} (ht : Γ.IsClique (t : Set α))
     (hts : t ⊆ s) (ha : a ∈ t) : t ⊆ (Γ.componentsIn s).part a := fun b hb ↦ by

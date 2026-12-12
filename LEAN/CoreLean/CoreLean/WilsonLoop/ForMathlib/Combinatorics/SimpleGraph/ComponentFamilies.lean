@@ -26,7 +26,8 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * `SimpleGraph.Separated Γ s t`: `s` and `t` are disjoint and no edge of `Γ` joins them.
 * `SimpleGraph.componentsMeeting Γ s t`, `SimpleGraph.touchingPart Γ s t`: the components of `s`
   which meet `t`, and their union; `SimpleGraph.ComponentsMeet Γ s t`: every component of `s`
-  meets `t` (`SimpleGraph.touchingPart_eq_self_iff`).
+  meets `t` (`SimpleGraph.touchingPart_eq_self_iff`; for `t ⊆ s`, every component of `s` contains
+  one of `t`: `SimpleGraph.componentsMeet_iff_exists_subset`).
 * `SimpleGraph.IsComponentFamily Γ S`: a family of connected, pairwise separated sets.
 * `SimpleGraph.fromSets D`: the graph of a family of sets (or of finite sets).
 * `SimpleGraph.LinkedThrough Γ s D`: two components of `s` meet a common set `D i`.
@@ -338,6 +339,25 @@ theorem touchingPart_eq_self_iff : Γ.touchingPart s t = s ↔ Γ.ComponentsMeet
   obtain ⟨a, ha⟩ := (Γ.componentsIn s).nonempty_of_mem_parts hC
   have has : a ∈ s := (Γ.componentsIn s).le hC ha
   exact Finset.disjoint_left.1 (disjoint_touchingPart hC hCt) ha (h.symm ▸ has)
+
+/-- If every component of `s` contains a component of `t`, every component of `s` meets `t`. -/
+theorem componentsMeet_of_forall_exists_subset
+    (h : ∀ C ∈ (Γ.componentsIn s).parts, ∃ C' ∈ (Γ.componentsIn t).parts, C' ⊆ C) :
+    Γ.ComponentsMeet s t := fun C hC ↦ by
+  obtain ⟨C', hC', hC'C⟩ := h C hC
+  obtain ⟨a, ha⟩ := (Γ.componentsIn t).nonempty_of_mem_parts hC'
+  exact not_disjoint_iff.2 ⟨a, hC'C ha, (Γ.componentsIn t).le hC' ha⟩
+
+/-- **For `t ⊆ s`, every component of `s` meets `t` iff every component of `s` contains a
+component of `t`.** -/
+theorem componentsMeet_iff_exists_subset (hts : t ⊆ s) :
+    Γ.ComponentsMeet s t ↔
+      ∀ C ∈ (Γ.componentsIn s).parts, ∃ C' ∈ (Γ.componentsIn t).parts, C' ⊆ C := by
+  refine ⟨fun h C hC ↦ ?_, componentsMeet_of_forall_exists_subset⟩
+  obtain ⟨a, haC, hat⟩ := not_disjoint_iff.1 (h C hC)
+  refine ⟨_, (Γ.componentsIn t).part_mem.2 hat, ?_⟩
+  rw [← (Γ.componentsIn s).part_eq_of_mem hC haC]
+  exact part_componentsIn_subset_of_subset hts a
 
 /-- A component of `s` which misses `t` exists unless every component meets `t`. -/
 theorem exists_disjoint_of_not_componentsMeet (h : ¬Γ.ComponentsMeet s t) :
