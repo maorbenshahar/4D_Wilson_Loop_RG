@@ -772,6 +772,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.IsBigO
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.SchurTest

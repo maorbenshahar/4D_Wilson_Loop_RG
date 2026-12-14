@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.SchurTest
 
 /-!
@@ -71,7 +72,11 @@ domain the torus, satisfy `‖Γ(i, j)‖ ≤ κ_C e^{-θ|b_i - b_j|_∞}`.
 This is upstream's `pair_entry_bound` at the sequences of a step
 (`forall_pairDomain_of_isStepSequence`); the constants are chosen before the sequence, so the
 bound is uniform in the size `m_T` of the torus, the number of the steps `k`, the level `n`, the
-field, the pair and `Λ`. -/
+field, the pair and `Λ`.
+
+Only the kernel of `C^* Δ^{(n)} C` is bounded here.  The other half of (ii) at the pairs, the
+decay of the covariance `C^{(n)}(Λ) = Γ⁻¹`, is not restated; upstream proves it in
+`unit_lattice_iii`, under the hypothesis `L ≥ 28`, which its proof does not use. -/
 theorem exists_norm_GamV_le_of_isStepSequence [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ a > (0 : ℝ), ∃ κ > (0 : ℝ), ∃ θ > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L →
@@ -108,7 +113,11 @@ with `V^{(n)} = M^n(e^{ia₀A'}U)` and the Dirichlet domain the torus, has `ℓ�
 
 The entries decay as `κ_C e^{-θ|b_i - b_j|_∞}` (`exists_norm_GamV_le_of_isStepSequence`), whose
 row and column sums are at most `W = κ_C · 4 dim 𝔤 (2/(1 - e^{-θ/4}))⁴` (`sum_exp_IdxO_le`,
-`Blocks.dinf_comm`), and the test of Schur applies (`Matrix.l2_opNorm_le_of_sum_norm_apply_le`). -/
+`Blocks.dinf_comm`), and the test of Schur applies (`Matrix.l2_opNorm_le_of_sum_norm_apply_le`).
+
+Only the kernel of `C^* Δ^{(n)} C` is bounded here.  The other half of (ii) at the pairs, the
+decay of the covariance `C^{(n)}(Λ) = Γ⁻¹`, is not restated; upstream proves it in
+`unit_lattice_iii`, under the hypothesis `L ≥ 28`, which its proof does not use. -/
 theorem exists_l2_opNorm_GamV_le_of_isStepSequence [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ a > (0 : ℝ), ∃ W ≥ (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L →

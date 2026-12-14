@@ -8,25 +8,26 @@ If the rows and the columns of a matrix `A` have absolute sums at most `R` and `
 (`Matrix.Norms.L2Operator`) is at most `√(R C)`.  In particular a matrix whose entries are
 bounded by a kernel `w` with uniformly summable rows and columns, such as an exponentially
 decaying kernel on a lattice, has an `L²` operator norm bounded by the sums of `w`, independently
-of the size of the matrix.  The bilinear form `x ⬝ᵥ A y` is then bounded by
-`‖A‖ ‖x‖₂ ‖y‖₂`.
+of the size of the matrix.  Its forms are then bounded through `Matrix.norm_dotProduct_mulVec_le`
+and `Matrix.norm_star_dotProduct_mulVec_le` (`Matrix/DotProduct.lean`).
 
 ## Main statements
 
 * `Matrix.l2_opNorm_le_sqrt_mul_of_sum_norm_apply_le`: the test of Schur,
   `Σ_j ‖A_{ij}‖ ≤ R`, `Σ_i ‖A_{ij}‖ ≤ C` give `‖A‖ ≤ √(R C)`.
-* `Matrix.l2_opNorm_le_of_sum_norm_apply_le`: for a square matrix with row and column sums at
-  most `R ≥ 0`, `‖A‖ ≤ R`.
-* `Matrix.norm_dotProduct_mulVec_le`: `‖x ⬝ᵥ A y‖ ≤ ‖A‖ ‖x‖₂ ‖y‖₂`, the bilinear form (without
-  complex conjugation) of a matrix.
+* `Matrix.l2_opNorm_le_of_sum_norm_apply_le`: with row and column sums at most the same
+  `R ≥ 0`, `‖A‖ ≤ R`.
 
 ## Implementation notes
 
-Mathlib bounds the `L^∞` operator norm by the row sums (`Matrix.linfty_opNorm_def`) and the `L²`
-operator norm by the Frobenius norm (here `Matrix.l2_opNorm_le_sqrt_sum_norm_apply_sq`), but has
-no test of Schur.  The proof is the usual one: by the inequality of Cauchy–Schwarz with the
-weights `‖A_{ij}‖`, `‖(Ax)_i‖² ≤ (Σ_j ‖A_{ij}‖) (Σ_j ‖A_{ij}‖ ‖x_j‖²)`.  Upstream's CoreLean has
-several forms of the same argument for its kernels (`CoreLean.Schur.schur`, `SFBounds.schur_scalar`,
+Mathlib bounds the `L^∞` operator norm by the row sums (`Matrix.linfty_opNorm_def`), and the `L²`
+operator norm of a doubly stochastic real matrix by `1`
+(`Matrix.l2_opNorm_le_one_of_mem_doublyStochastic`, a special case of the test of Schur, proved
+through Birkhoff's theorem); the bound by the Frobenius norm is ours
+(`Matrix.l2_opNorm_le_sqrt_sum_norm_apply_sq`, `Matrix/HilbertSchmidt.lean`).  Mathlib has no
+test of Schur.  The proof is the usual one: by the inequality of Cauchy–Schwarz with the weights
+`‖A_{ij}‖`, `‖(Ax)_i‖² ≤ (Σ_j ‖A_{ij}‖) (Σ_j ‖A_{ij}‖ ‖x_j‖²)`.  Upstream's CoreLean has several
+forms of the same argument for its kernels (`CoreLean.Schur.schur`, `SFBounds.schur_scalar`,
 `SFProjComp`'s `schur_L2`); this is the form for Mathlib's matrices, a Mathlib candidate for
 `Mathlib/Analysis/CStarAlgebra/Matrix.lean`.
 -/
@@ -76,30 +77,11 @@ theorem l2_opNorm_le_sqrt_mul_of_sum_norm_apply_le (A : Matrix m n 𝕜) {R C : 
     _ ≤ R * ∑ j, C * ‖x j‖ ^ 2 := by gcongr with j; exact hcol j
     _ = R * C * ∑ j, ‖x j‖ ^ 2 := by rw [← Finset.mul_sum, mul_assoc]
 
-/-- **The test of Schur for a square matrix**: if the rows and the columns of `A` have absolute
-sums at most `R ≥ 0`, then `‖A‖ ≤ R`.  This is the case of a kernel bounded by a symmetric
-kernel `w`, `‖A_{ij}‖ ≤ w(i, j) = w(j, i)`, with `Σ_j w(i, j) ≤ R`. -/
-theorem l2_opNorm_le_of_sum_norm_apply_le (A : Matrix n n 𝕜) {R : ℝ} (hR : 0 ≤ R)
+/-- **The test of Schur with equal row and column bounds**: if the rows and the columns of `A`
+have absolute sums at most `R ≥ 0`, then `‖A‖ ≤ R`.  This is the case of a kernel bounded by a
+symmetric kernel `w`, `‖A_{ij}‖ ≤ w(i, j) = w(j, i)`, with `Σ_j w(i, j) ≤ R`. -/
+theorem l2_opNorm_le_of_sum_norm_apply_le (A : Matrix m n 𝕜) {R : ℝ} (hR : 0 ≤ R)
     (hrow : ∀ i, ∑ j, ‖A i j‖ ≤ R) (hcol : ∀ j, ∑ i, ‖A i j‖ ≤ R) : ‖A‖ ≤ R :=
   (l2_opNorm_le_sqrt_mul_of_sum_norm_apply_le A hrow hcol).trans_eq (Real.sqrt_mul_self hR)
-
-omit [DecidableEq n] in
-/-- **The inequality of Cauchy–Schwarz for the dot product**: `‖x ⬝ᵥ y‖ ≤ ‖x‖₂ ‖y‖₂`. -/
-theorem norm_dotProduct_le (x y : n → 𝕜) :
-    ‖x ⬝ᵥ y‖ ≤ ‖WithLp.toLp 2 x‖ * ‖WithLp.toLp 2 y‖ := by
-  calc ‖x ⬝ᵥ y‖ = ‖inner 𝕜 (WithLp.toLp 2 (star x)) (WithLp.toLp 2 y)‖ := by
-        rw [EuclideanSpace.inner_toLp_toLp, star_star, dotProduct_comm]
-    _ ≤ ‖WithLp.toLp 2 (star x)‖ * ‖WithLp.toLp 2 y‖ := norm_inner_le_norm _ _
-    _ = ‖WithLp.toLp 2 x‖ * ‖WithLp.toLp 2 y‖ := by
-        simp only [EuclideanSpace.norm_eq, Pi.star_apply, norm_star]
-
-/-- **The bilinear form of a matrix is bounded by its `L²` operator norm**:
-`‖x ⬝ᵥ A y‖ ≤ ‖A‖ ‖x‖₂ ‖y‖₂`, for the bilinear form `x ⬝ᵥ A y = Σ_{ij} x_i A_{ij} y_j`
-(without complex conjugation). -/
-theorem norm_dotProduct_mulVec_le (A : Matrix m n 𝕜) (x : m → 𝕜) (y : n → 𝕜) :
-    ‖x ⬝ᵥ (A *ᵥ y)‖ ≤ ‖A‖ * ‖WithLp.toLp 2 x‖ * ‖WithLp.toLp 2 y‖ := by
-  rw [mul_comm ‖A‖, mul_assoc]
-  exact (norm_dotProduct_le x _).trans
-    (mul_le_mul_of_nonneg_left (l2_opNorm_mulVec A (WithLp.toLp 2 y)) (norm_nonneg _))
 
 end Matrix

@@ -32,6 +32,7 @@ This file states upstream's theorem in the form of `exists_GamR_decay_of_isStepA
 * `CoreLean.RetainedUnit.zero_mem_pairDomain`: the pairs `(0, 𝐉)` with `𝐉` in `𝔤^c` near `J(U)`
   lie in `PairDomain`; `zero_current_mem_pairDomain`: so does the background pair `(0, J(U))`, at
   every `a > 0`.
+* `CoreLean.RetainedUnit.pos_of_mem_pairDomain`: `PairDomain U a` is empty at `a ≤ 0`.
 * `CoreLean.RetainedUnit.forall_pairDomain_of_isStepSequence`: a property of the pairs proved in
   the form of upstream's statements at the pairs of `thm:unit-lattice`(iii) (`pair_entry_analytic`,
   `pair_entry_bound`) holds at the sequences of a step with the block size `M ≥ M_c`.
@@ -121,6 +122,14 @@ theorem zero_current_mem_pairDomain {S : SeqDom} {U : Config N (SequenceAverages
   zero_mem_pairDomain hG ha fun μ x ↦ ⟨hJ μ x, by rwa [sub_self, norm_zero, mul_zero]⟩
 
 omit [NeZero N] in
+/-- **The domain of `thm:unit-lattice`(iii) is empty at `a ≤ 0`**: a pair of `PairDomain U a`
+satisfies `a(x) ‖A'(x)‖ < a` at every bond, with `a(x) > 0`. -/
+theorem pos_of_mem_pairDomain {S : SeqDom} {U : Config N (SequenceAverages.N0 S)} {a : ℝ}
+    {p : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)}
+    (hp : p ∈ PairDomain hG S U a) : 0 < a :=
+  (mul_nonneg (WalkLocal.vectorBlockSpacing_pos _ _).le (norm_nonneg _)).trans_lt (hp.2 0 0).1
+
+omit [NeZero N] in
 /-- **Upstream's statements at the pairs of `thm:unit-lattice`(iii) hold at the sequences of a
 step**: a property `P` of the pairs, proved in the form of upstream's `pair_entry_analytic` and
 `pair_entry_bound` (at the sequences with the scale factor `L`, the block size `M ≥ M₁`, the
@@ -132,7 +141,8 @@ of cells, every regular field `U ∈ 𝔘(α₀)` with `α₀ > 0` and `M α₀ 
 
 The conditions on the block size and the separation follow from `M ≥ M_c`
 (`IsStepSequence.unitLatticeBlockSize_le`), and the regularity constant is made positive
-(`exists_pos_regularField_of_mul_le`; `PairDomain` is empty at `a' ≤ 0`). -/
+(`exists_pos_regularField_of_mul_le`; `PairDomain` is empty at `a' ≤ 0`,
+`pos_of_mem_pairDomain`). -/
 theorem forall_pairDomain_of_isStepSequence {L M₁ R₁ : ℕ} {ϱ a : ℝ}
     {P : ∀ (S : SeqDom) (n : ℕ), Set (Tor (ellT S.L S.mT)) → Config N (SequenceAverages.N0 S) →
       Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) →
@@ -155,12 +165,8 @@ theorem forall_pairDomain_of_isStepSequence {L M₁ R₁ : ℕ} {ϱ a : ℝ}
   intro S hSL n hstep U α hα hU a' hMα ha' p hp Λ i j
   rw [← hSL] at hstep
   obtain ⟨-, hM₁, hRM6, hϱ⟩ := hstep.unitLatticeBlockSize_le
-  -- `PairDomain` is empty at `a' ≤ 0`
-  have ha'0 : 0 < a' := by
-    obtain ⟨-, h⟩ := hp
-    exact (mul_nonneg (WalkLocal.vectorBlockSpacing_pos _ _).le (norm_nonneg _)).trans_lt
-      (h 0 0).1
-  obtain ⟨α₀, hα₀, hMα₀, hU₀⟩ := exists_pos_regularField_of_mul_le hG hU hMα ha'0
+  obtain ⟨α₀, hα₀, hMα₀, hU₀⟩ :=
+    exists_pos_regularField_of_mul_le hG hU hMα (pos_of_mem_pairDomain hG hp)
   exact H S n hSL hstep.lt_k hM₁ hRM6 hϱ Set.univ (Or.inl rfl) (Or.inl rfl) U α₀ hα₀ hU₀ hMα₀
     ha' p hp Λ i j
 
