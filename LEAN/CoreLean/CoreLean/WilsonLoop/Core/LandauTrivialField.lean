@@ -27,8 +27,8 @@ trivial base `V₀ = 1`, `U₀ = 1`, which is a base for every constant (`isBack
 
 * `CoreLean.RetainedVariational.exists_trivialLandauField`: **the Landau-gauge background field at
   the trivial base**: holomorphic, a Landau critical field of the data `e^{iY}` for real `Y`, the
-  only one near `0`, and `e^{ia₀φ(Y)}` is a `G`-valued gauge transform of the unique regular
-  critical configuration of the data `e^{iY}` in the axial gauge.
+  only one in a ball of the field norm, and `e^{ia₀φ(Y)}` is a `G`-valued gauge transform of the
+  unique regular critical configuration of the data `e^{iY}` in the axial gauge.
 * `CoreLean.RetainedVariational.exists_trivialLandauField_spec`: the chosen family
   `trivialLandauField` has these properties near `0`, and every trivial Landau family agrees with it
   near `0` on the real rows: **the definition does not depend on the choice**.
@@ -64,53 +64,54 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-- **The Landau-gauge background field at the trivial base** (Core, `thm:background-field`(ii),
-(iii) at `V₀ = 1`, `U₀ = 1`, with `thm:minimiser`(ii)): for a closed connected group and every `L`
-there are numbers `M_c`, `a^v_0 > 0` and `r > 0` such that on every sequence with `L`, block size
-`M = L^{m_M} ≥ M_c` and `R ≥ 27` there is a family `φ(Y)` of forms of the rows `Y` with
+(iii) at `V₀ = 1`, `U₀ = 1`, with `thm:critical`(ii) and `thm:minimiser`(ii)): for a closed
+connected group and every `L` there are numbers `M_c`, `a^v_0 > 0`, `r > 0` and `a₅ > 0` such that
+on every sequence with `L`, block size `M = L^{m_M} ≥ M_c` and `R ≥ 27` there is a family `φ(Y)` of
+forms of the rows `Y` with
 
-* `φ` holomorphic at every row `Y` with values in `𝔤^c` and `‖Y‖ ≤ r`, and `φ(0) = 0`;
-* for every row `Y` with values in `𝔤` and `‖Y‖ ≤ r`, `φ(Y)` is a Landau critical field of the data
-  `e^{iY}` (`LandauCriticalField`), and `e^{ia₀φ(Y)}` has a transform by a gauge transformation with
-  values in `G` which is the only regular critical configuration of the data `e^{iY}` in the axial
-  gauge relative to `1` with the constant `a^v_0`;
-* in a neighbourhood of `0`, `φ(Y)` is the only Landau critical field of the data `e^{iY}`, for
-  every such `Y`.
-
-The neighbourhood of the uniqueness depends on the sequence: it is a ball of the field norm of
-the reblocked sequence, not the ball `‖A‖_{∞,*} ≤ a₅`, uniform in the sequence, of Core
-`thm:critical`(ii).  It is used only to show that the chosen family `trivialLandauField` does not
-depend on the choice (`exists_trivialLandauField_spec`), for which any neighbourhood suffices.
+* `φ` holomorphic on the rows `Y` with values in `𝔤^c` and `‖Y‖ ≤ r` (`rowPolydiscC`), and
+  `φ(0) = 0`;
+* for every row `Y` with values in `𝔤` and `‖Y‖ ≤ r` (`rowPolydisc`), `φ(Y)` is a Landau critical
+  field of the data `e^{iY}` (`LandauCriticalField`), and `e^{ia₀φ(Y)}` has a transform by an
+  admissible gauge transformation with values in `G` which is the only regular critical
+  configuration of the data `e^{iY}` in the axial gauge relative to `1` with the constant `a^v_0`;
+* for every such `Y`, `φ(Y)` is the only Landau critical field of the data `e^{iY}` with field
+  norm at most `a₅` (`thm:critical`(ii)).
 
 This is `exists_backgroundField` at the trivial base (`isBackgroundBase_one`) with the constant
 `ε = a^v_1/C'_d`: `φ = 𝓗(𝔟_Y)` is upstream's `retainedBackgroundSolution`, on the sequence
 reblocked with a fixed block size. -/
 theorem exists_trivialLandauField (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (L : ℕ) :
-    ∃ (Mc : ℕ) (aV0 r : ℝ), 0 < aV0 ∧ 0 < r ∧ ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM →
-      27 ≤ S.R →
+    ∃ (Mc : ℕ) (aV0 r a₅ : ℝ), 0 < aV0 ∧ 0 < r ∧ 0 < a₅ ∧ ∀ S : SeqDom, S.L = L →
+      Mc ≤ S.L ^ S.mM → 27 ≤ S.R →
       ∃ φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S),
-        (∀ Y : LBond S → Mat, (∀ c, Y c ∈ G.lieC) → ‖Y‖ ≤ r → AnalyticAt ℂ φ Y) ∧ φ 0 = 0 ∧
-        (∀ Y : LBond S → Mat, (∀ c, Y c ∈ G.lie) → ‖Y‖ ≤ r →
+        AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond S) r) ∧ φ 0 = 0 ∧
+        (∀ Y ∈ rowPolydisc G (LBond S) r,
           LandauCriticalField S hG 1 RelativeAverage.oneC Y (φ Y) ∧
           ∃ w : Site (SequenceAverages.N0 S) → GLN, (∀ x, w x ∈ G.carrier) ∧
+            RetainedGauge.Admissible S .mean RelativeAverage.oneC w ∧
             AxialCriticalField S hG aV0 (retainedBackgroundMovedData 1 Y) RelativeAverage.oneC
               ((AverageHolo.moveC RelativeAverage.oneC (aC S • φ Y)).gauge w) ∧
             ∀ W', AxialCriticalField S hG aV0 (retainedBackgroundMovedData 1 Y)
               RelativeAverage.oneC W' →
                 W' = (AverageHolo.moveC RelativeAverage.oneC (aC S • φ Y)).gauge w) ∧
-        ∃ 𝒰 ∈ 𝓝 (0 : Form1 N (SequenceAverages.N0 S)), ∀ Y : LBond S → Mat,
-          (∀ c, Y c ∈ G.lie) → ‖Y‖ ≤ r → ∀ A ∈ 𝒰,
-            LandauCriticalField S hG 1 RelativeAverage.oneC Y A → A = φ Y := by
-  obtain ⟨Mc, aV0, aV1, B₃, C_d, C_d', Ccf, B₆, haV0, haV1, hB₃, hCd, hCd', -, -, h⟩ :=
-    exists_backgroundField hG hGc hconn L
+        ∀ Y ∈ rowPolydisc G (LBond S) r, ∀ A,
+          LandauCriticalField S hG 1 RelativeAverage.oneC Y A →
+            landauFieldNorm RelativeAverage.oneC (fun _ ↦ 1) A ≤ a₅ → A = φ Y := by
+  obtain ⟨Mc, aV0, aV1, B₃, C_d, C_d', Ccf, B₆, B₆', δ₂, a₅, haV0, haV1, hB₃, hCd, hCd', -, -,
+      -, -, -, ha₅, h⟩ :=
+    exists_backgroundField hG hGc hconn L (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num)
+      one_pos
   have hCd'0 : 0 < C_d' := by linarith
   have hε : 0 < aV1 / C_d' := div_pos haV1 hCd'0
-  refine ⟨Mc, aV0, C_d * (aV1 / C_d'), haV0, mul_pos (by linarith) hε, fun S hL hMc hR ↦ ?_⟩
-  obtain ⟨-, φ, w, hF, 𝒰, h𝒰, huniq⟩ := h S hL hMc hR (le_of_eq (mul_div_cancel₀ aV1 hCd'0.ne'))
+  refine ⟨Mc, aV0, C_d * (aV1 / C_d'), a₅, haV0, mul_pos (by linarith) hε, ha₅,
+    fun S hL hMc hR ↦ ?_⟩
+  obtain ⟨-, φ, w, hF, huniq⟩ := (h S hL hMc hR).2 (le_of_eq (mul_div_cancel₀ aV1 hCd'0.ne'))
     (isBackgroundBase_one S hG haV0.le (by linarith) hε.le)
-  exact ⟨φ, hF.analyticAt, hF.map_zero, fun Y hY hYr ↦ ⟨hF.landauCriticalField Y hY hYr, w Y,
-    hF.gauge_mem_carrier Y hY hYr, hF.axialCriticalField Y hY hYr,
-    hF.eq_of_axialCriticalField Y hY hYr⟩, 𝒰, h𝒰, huniq⟩
+  exact ⟨φ, hF.analyticOnNhd, hF.map_zero, fun Y hY ↦ ⟨hF.landauCriticalField Y hY, w Y,
+    hF.gauge_mem_carrier Y hY, hF.admissible Y hY, hF.axialCriticalField Y hY,
+    hF.eq_of_axialCriticalField Y hY⟩, huniq⟩
 
 /-! ### The chosen Landau family -/
 
@@ -169,14 +170,14 @@ theorem exists_trivialLandauField_spec (hG : G.LieInput) (hGc : IsClosed G.mats)
             ((trivialLandauConfig S hG Y).gauge w) ∧
           ∀ W', AxialCriticalField S hG aV0 (retainedBackgroundMovedData 1 Y)
             RelativeAverage.oneC W' → W' = (trivialLandauConfig S hG Y).gauge w := by
-  obtain ⟨Mc, aV0, aV1, B₃, C_d', B₆, haV0, haV1, hB₃, -, -, h⟩ :=
+  obtain ⟨Mc, aV0, aV1, B₃, C_d', B₆, a₅, haV0, haV1, hB₃, -, -, -, h⟩ :=
     exists_backgroundField_spec hG hGc hconn L
   refine ⟨Mc, aV0, haV0, fun S hL hMc hR ↦ ?_⟩
-  obtain ⟨hfam, hagree, -, hmin⟩ := h S hL hMc hR (by rw [mul_zero]; exact haV1.le)
+  obtain ⟨hfam, hagree, -, -, hmin⟩ := (h S hL hMc hR).2 (by rw [mul_zero]; exact haV1.le)
     (isBackgroundBase_one S hG haV0.le (by linarith) le_rfl)
   refine ⟨hfam, hagree, ?_⟩
   filter_upwards [hmin] with Y hY hYl
-  obtain ⟨-, w, hw, -, hax, huniq⟩ := hY hYl
+  obtain ⟨-, w, hw, -, -, hax, huniq⟩ := hY hYl
   exact ⟨w, hw, hax, huniq⟩
 
 end CoreLean.RetainedVariational
