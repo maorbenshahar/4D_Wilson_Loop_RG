@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
+import CoreLean.WilsonLoop.Core.HessianStencil
+import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.StencilSymbol
 
 /-!
@@ -28,7 +29,14 @@ The rest of Steps 2–3 is split into two **sorried** leaves on a symbol `M` of
 
 * (a) `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`: a symbol exists, that is, off the
   fibres of `ℤp` the integrand is a function of the momenta, independent of `K` (at `U = 1` the
-  blocks are the Fourier multipliers of translation invariant local operators);
+  blocks are the Fourier multipliers of translation invariant local operators).  It is proved
+  from the symbols of the propagators and of the vertices of the three families, through the
+  trace formula `oneLoopSymbol` (`isTorusSymbolOf_blochFibreIntegrand`); the symbol of the
+  propagator of the factor is `1` (`isTorusSymbolOf_bareFeynmanGaugeFactorPropagator`), and the
+  other five are **sorried** (`isTorusSymbolOf_bareFeynmanGaugePropagator`,
+  `isTorusSymbolOf_bareGhostPropagator`, `exists_hasVertexSymbols_bareFeynmanGaugeFamily`,
+  `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`,
+  `exists_hasVertexSymbols_bareGhostFamily`);
 * (b) `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: a symbol has
   singularities of degree at most `3` at `p' ∈ {0, ±p}` (Step 2: the five terms of `I(ℓ, ξ)`, and
   the bubble of `B_F`).
@@ -50,9 +58,14 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
 * `hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge`: its symbol is `K⁻⁴` times the sum of
   `bareFeynmanGaugeIntegrand` over the fibres off `ℤψ_q`.
 * `sum_bareFeynmanGaugeIntegrand_eq_sum_bareFibreIntegrand`: the sums of the two integrands agree.
-* `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`,
-  `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: the two **sorried**
-  leaves.
+* `isTorusSymbolOf_bareFeynmanGaugePropagator`, `isTorusSymbolOf_bareGhostPropagator`,
+  `isTorusSymbolOf_bareFeynmanGaugeFactorPropagator`: the symbols of the propagators, `s(p')⁻¹`
+  for the Feynman gauge and the ghost (**sorried**), `1` for the factor.
+* `exists_hasVertexSymbols_bareFeynmanGaugeFamily`,
+  `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`, `exists_hasVertexSymbols_bareGhostFamily`:
+  the vertices have symbols (**sorried**).
+* `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`: leaf (a), the integrand has a symbol.
+* `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: leaf (b), **sorried**.
 * `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`: on the tori of large
   side the sums of the integrand are the means of one integrand with singularities of degree at
   most `3`.
@@ -203,6 +216,164 @@ section Symbol
 
 attribute [local instance] AddAction.prodSnd
 
+/-! #### The propagators -/
+
+/-- **The propagator of the Feynman gauge is the lattice Laplacian** (Supplement
+`S-eq:feynman-functional`: "At `U = 1` both `𝐇 + D_U D_Uᵀ` and `D_Uᵀ D_U` are the lattice
+Laplacian, with the symbol `s(ℓ)` on each component, so that the propagator is `s(ℓ)⁻¹`";
+`S-sec:symbols`, "Symbols"): on the labels of the tori, the fibre at `ψ_{q'}`, `q' ∉ ℤq`, of the
+complex extension of the inverse of `𝐇(1) + D D^T + Q₀` is `s(p')⁻¹ · 1`, with
+`s(p') = Σ_μ |e^{ip'_μ} - 1|²` (`Del0`): the projection `Q₀` onto the coset `ℤψ_q` vanishes on
+the fibres off `ℤψ_q`, and `𝐇(1) + ∂ ∂^T = ∂^T ∂ + ∂ ∂^T` is a stencil (`extend_levelHessian_one`,
+`extend_covariantDerivative_one`) of symbol `s(p') · 1`.
+
+**Sorried**: the symbol of `𝐇(1) + ∂ ∂^T` and the fibres of the inverse are not formalised. -/
+theorem isTorusSymbolOf_bareFeynmanGaugePropagator
+    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
+    IsTorusSymbolOf {0} (fun K q' q ↦
+      blochFibre ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+        ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4)) (planeWave q')
+        ((RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2).extend
+          ((Ring.inverse (bareFeynmanGaugeFamily hG q 0) :
+              LieSpace.L2 hG (Fin 4 × Site K) →L[ℝ] _) :
+            LieSpace.L2 hG (Fin 4 × Site K) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site K))))
+      fun p' _ ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 := by
+  -- The planned proof: `𝐇(1)` and `∂` are stencils (`extend_levelHessian_one`,
+  -- `extend_covariantDerivative_one`), whose fibres at the plane waves are their symbols
+  -- (`hasFibreSymbol_stencilOp`); the fibre of the inverse is the inverse of the fibre.
+  have _ := @extend_levelHessian_one
+  have _ := @extend_covariantDerivative_one
+  have _ := @hasFibreSymbol_stencilOp.{0, 0, 0, 0, 0, 0}
+  sorry
+
+/-- **The propagator of the ghost is the lattice Laplacian** (Supplement
+`S-eq:feynman-functional`; `S-sec:symbols`, "Symbols"): on the labels of the tori, the fibre at
+`ψ_{q'}`, `q' ∉ ℤq`, of the complex extension of the inverse of `D(1)ᵀ D(1) + P₀` is
+`s(p')⁻¹ · 1`: the projection `P₀` onto the coset `ℤψ_q` vanishes on the fibres off `ℤψ_q`, and
+`∂^T ∂` is a stencil of symbol `s(p') = Σ_μ |e^{ip'_μ} - 1|²` (`Del0`).
+
+**Sorried**: the symbol of `∂^T ∂` and the fibres of the inverse are not formalised. -/
+theorem isTorusSymbolOf_bareGhostPropagator
+    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
+    IsTorusSymbolOf {0} (fun K q' q ↦
+      blochFibre (AddAction.FundamentalChart.self (Site K))
+        (AddAction.FundamentalChart.self (Site K)) (planeWave q')
+        ((RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2).extend
+          ((Ring.inverse (bareGhostFamily hG q 0) : LieSpace.L2 hG (Site K) →L[ℝ] _) :
+            LieSpace.L2 hG (Site K) →ₗ[ℝ] LieSpace.L2 hG (Site K))))
+      fun p' _ ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 := by
+  -- The planned proof: `∂` is a stencil (`extend_covariantDerivative_one`), whose fibres at the
+  -- plane waves are its symbol (`hasFibreSymbol_stencilOp`); the fibre of the inverse is the
+  -- inverse of the fibre.
+  have _ := @extend_covariantDerivative_one
+  have _ := @hasFibreSymbol_stencilOp.{0, 0, 0, 0, 0, 0}
+  sorry
+
+/-- **The propagator of the factor on the `0`-forms is `1`** (Supplement
+`S-prop:bare-polarisation`, Step 2: the factor `1 + S_D 𝒲` is `1` at `U = 1`, since `𝒲₀ = 0`):
+the inverse of the factor family at `b = 0` is `1` (`bareFeynmanGaugeFactorFamily_zero`), whose
+fibres are `1`. -/
+theorem isTorusSymbolOf_bareFeynmanGaugeFactorPropagator
+    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
+    IsTorusSymbolOf {0} (fun K q' q ↦
+      blochFibre (AddAction.FundamentalChart.self (Site K))
+        (AddAction.FundamentalChart.self (Site K)) (planeWave q')
+        ((RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2).extend
+          ((Ring.inverse (bareFeynmanGaugeFactorFamily hG q 0) : LieSpace.L2 hG (Site K) →L[ℝ] _) :
+            LieSpace.L2 hG (Site K) →ₗ[ℝ] LieSpace.L2 hG (Site K))))
+      fun _ _ ↦ 1 where
+  periodic_left _ _ _ _ := rfl
+  periodic_right _ _ _ _ := rfl
+  continuousOn := continuousOn_const
+  eventually_apply_torusMomentum := .of_forall fun K q _ q' _ ↦ by
+    simp only [bareFeynmanGaugeFactorFamily_zero, Ring.inverse_one,
+      ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id, RealForm.extend_id, blochFibre_id]
+
+/-! #### The vertices -/
+
+/-- **The vertices of the Feynman gauge family have symbols** (Supplement `S-eq:vertex-symbols`
+and `S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric polynomials in
+`(ℓ/2, ξ/2)`"; `S-sec:symbols`, "Symbols"): the vertices of first and second order of
+`b ↦ 𝐇 + D Dᵀ + Q₀` at `e^{ib}` at the plane waves of `q` have, on the labels of the tori, symbols
+in the momenta, independent of `K` (`HasVertexSymbols`).  `Q₀` does not depend on `b`, and the
+parts of order `1` and `2` in `b` of `𝐇(e^{ib})` and `D_{e^{ib}}` are local and translation
+covariant, sums of stencils modulated by the plane wave.
+
+**Sorried**: the derivatives of `𝐇` and `D` along `b ↦ e^{ib}` are not formalised. -/
+theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
+    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
+    ∃ s₁ s₁' s₂, HasVertexSymbols
+      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q) s₁ s₁' s₂ := by
+  -- The planned proof: the derivatives along the plane wave `ψ_q` are `ψ_q`-twisted
+  -- (`apply_of_mem_isotypic`), sums of stencils modulated by `ψ_q`, whose fibres are products of
+  -- symbols at `p'` and `p' + p`
+  -- (`blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave`), continuous and periodic
+  -- (`continuous_stencilSymbol`, `stencilSymbol_add_of_mem_cubicLattice`).
+  have _ :=
+    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @continuous_stencilSymbol.{0, 0, 0, 0, 0}
+  have _ := @stencilSymbol_add_of_mem_cubicLattice.{0, 0, 0, 0, 0}
+  have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
+  sorry
+
+/-- **The vertices of the factor family have symbols** (Supplement `S-prop:bare-polarisation`,
+Step 2: the vertices of `1 + S_D 𝒲` are `S_D 𝒲₁ = S_D D₀ᵀ 𝐇₁ D₀` and the terms of `S_D 𝒲₂` and
+`S_{D,1} 𝒲₁`, with `S_D = (Dᵀ D)⁻²` at `p' + p` and the internal lines `h_⊥⁻¹` at `p' ± p`):
+on the labels of the tori they have symbols in the momenta, independent of `K`
+(`HasVertexSymbols`), regular off `p' ≡ 0, ±p`; inverses, projections and Schur complements are
+taken fibrewise (`S-sec:symbols`, "Symbols").
+
+**Sorried**: the derivatives of the factor along `b ↦ e^{ib}` are not formalised. -/
+theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
+    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
+    ∃ s₁ s₁' s₂, HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q ↦ bareFeynmanGaugeFactorFamily hG (K := K) q) s₁ s₁' s₂ := by
+  -- The planned proof: the derivatives along the plane wave `ψ_q` are `ψ_q`-twisted
+  -- (`apply_of_mem_isotypic`), sums of stencils modulated by `ψ_q`, whose fibres are products of
+  -- symbols at `p'` and `p' + p`
+  -- (`blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave`), continuous and periodic
+  -- (`continuous_stencilSymbol`, `stencilSymbol_add_of_mem_cubicLattice`).
+  have _ :=
+    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @continuous_stencilSymbol.{0, 0, 0, 0, 0}
+  have _ := @stencilSymbol_add_of_mem_cubicLattice.{0, 0, 0, 0, 0}
+  have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
+  sorry
+
+/-- **The vertices of the ghost family have symbols** (Supplement `S-eq:vertex-symbols` and
+`S-lem:naive-continuum`; `S-sec:symbols`, "Symbols"): the vertices of first and second order of
+`b ↦ D_Uᵀ D_U + P₀` at `U = e^{ib}` at the plane waves of `q`, `D₁ᵀ D₀ + D₀ᵀ D₁` and
+`D₂ᵀ D₀ + D₁ᵀ D₁ + D₁ᵀ D₁ + D₀ᵀ D₂` in the polarised form, have, on the labels of the tori,
+symbols in the momenta, independent of `K` (`HasVertexSymbols`).
+
+**Sorried**: the derivatives of `D` along `b ↦ e^{ib}` are not formalised. -/
+theorem exists_hasVertexSymbols_bareGhostFamily
+    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
+    ∃ s₁ s₁' s₂, HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q ↦ bareGhostFamily hG (K := K) q) s₁ s₁' s₂ := by
+  -- The planned proof: the derivatives along the plane wave `ψ_q` are `ψ_q`-twisted
+  -- (`apply_of_mem_isotypic`), sums of stencils modulated by `ψ_q`, whose fibres are products of
+  -- symbols at `p'` and `p' + p`
+  -- (`blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave`), continuous and periodic
+  -- (`continuous_stencilSymbol`, `stencilSymbol_add_of_mem_cubicLattice`).
+  have _ :=
+    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @continuous_stencilSymbol.{0, 0, 0, 0, 0}
+  have _ := @stencilSymbol_add_of_mem_cubicLattice.{0, 0, 0, 0, 0}
+  have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
+  sorry
+
+/-! #### The symbol of the integrand -/
+
 /-- **Leaf (a): the integrand through the Feynman gauge determinant has a symbol** (Supplement
 `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"): off the fibres of `ℤp` the
 integrand does not see the regularisations `Q₀`, `P₀` of the operators of the cosets, and at
@@ -211,23 +382,27 @@ Fourier multipliers of translation invariant local operators, whose symbols are 
 polynomials in the momenta independent of `K`.  The block inverses are those of the symbols of
 `𝐇(1) + D D^*` and `Dᵀ D`, invertible for `p' ≢ 0`, and of `h_⊥(1)`, invertible for `p' ≢ ±p`.
 
-**Sorried**: the symbols of the operators of the cosets are not formalised. -/
+The three integrands are traces of products of fibres of the propagators and the vertices
+(`blochFibreIntegrand_apply_eq_trace_complexVertex`), so their symbols are the trace formulas
+`oneLoopSymbol` of the symbols of the propagators
+(`isTorusSymbolOf_bareFeynmanGaugePropagator`, `isTorusSymbolOf_bareFeynmanGaugeFactorPropagator`,
+`isTorusSymbolOf_bareGhostPropagator`) and of the vertices
+(`exists_hasVertexSymbols_bareFeynmanGaugeFamily`, …), by `isTorusSymbolOf_blochFibreIntegrand`;
+and symbols add and scale (`IsTorusSymbolOf.add`, `IsTorusSymbolOf.const_smul`). -/
 theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
     ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
       IsTorusSymbolOf {-1, 0, 1}
-        (fun K q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q')) M := by
-  -- The planned proof: at `U = 1` the operators of the three families are stencils, whose fibres
-  -- at the plane waves are their symbols at the momenta, continuous and periodic; the first and
-  -- second derivatives along the plane wave `ψ_q` are `ψ_q`-twisted (`apply_of_mem_isotypic`),
-  -- sums of stencils modulated by `ψ_q`, so that the vertices and the bubbles are products of
-  -- symbols at `p'` and `p' ± p`.  For families covariant under all the translations the
-  -- integrand is a trace of products of fibres at `χ` and `ψ_q + χ`
-  -- (`blochFibreIntegrand_apply_eq_trace_blochFibre`).
-  have _ := @blochFibreIntegrand_apply_eq_trace_blochFibre.{0, 0, 0, 0, 0}
-  -- Its hypotheses for the three families: the translations of the complex forms are those of
-  -- the functions on the bonds and on the sites, the families are covariant under all the
-  -- translations (`IsTranslationCovariant.bareFamily_translation`), and their inverses at
-  -- `b = 0` commute with them.
+        (fun _ q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q')) M := by
+  -- The operators on the cells carry their topology of finite-dimensional spaces.
+  let : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  let : TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
+  have : IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  -- The translations of the complex forms are those of the functions on the bonds and on the
+  -- sites, the families are covariant under all the translations
+  -- (`IsTranslationCovariant.bareFamily_translation`), and their inverses at `b = 0` commute
+  -- with them.
   have hρσF := fun K : ℕ+ ↦ isComplexification_bondTranslationRep_id hG (K := K)
   have hρσW := fun K : ℕ+ ↦ isComplexification_siteTranslationRep_id hG (K := K)
   have hAF : ∀ (K : ℕ+) (q : Site K) (g : Multiplicative (Site K)), ∀ᶠ b in 𝓝 0,
@@ -262,13 +437,16 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
     isIntertwiningMap_ringInverse_bareFamily_zero hG
       (IsTranslationCovariant.isIntertwiningMap_apply_one
         (isTranslationCovariant_cosetGhostOperator hG (.id _) (planeWave q)))
-  have _ :=
-    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @hasFibreSymbol_stencilOp.{0, 0, 0, 0, 0, 0}
-  have _ := @continuous_stencilSymbol.{0, 0, 0, 0, 0}
-  have _ := @stencilSymbol_add_of_mem_cubicLattice.{0, 0, 0, 0, 0}
-  have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
-  sorry
+  obtain ⟨tF, tF', tF₂, hvF⟩ := exists_hasVertexSymbols_bareFeynmanGaugeFamily hG
+  obtain ⟨tW, tW', tW₂, hvW⟩ := exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily hG
+  obtain ⟨tΓ, tΓ', tΓ₂, hvΓ⟩ := exists_hasVertexSymbols_bareGhostFamily hG
+  have hF := isTorusSymbolOf_blochFibreIntegrand _ hρσF hAF hbF
+    (isTorusSymbolOf_bareFeynmanGaugePropagator hG) hvF
+  have hW := isTorusSymbolOf_blochFibreIntegrand _ hρσW hAW hbW
+    (isTorusSymbolOf_bareFeynmanGaugeFactorPropagator hG) hvW
+  have hΓ := isTorusSymbolOf_blochFibreIntegrand _ hρσW hAΓ hbΓ
+    (isTorusSymbolOf_bareGhostPropagator hG) hvΓ
+  exact ⟨_, ((hF.const_smul (-1 / 2 : ℝ)).add (hW.const_smul (1 / 2 : ℝ))).add hΓ⟩
 
 end Symbol
 
