@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.BarePolarisation
+import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.InfraredLemma
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
@@ -31,12 +31,6 @@ Together, `Ψ_0(ξ) = c ln(1/|ξ|²) (|ξ|² δ - ξξᵀ) + O(|ξ|²)` near `0`
 `Ψ_0 - c ln(1/|ξ|²) · ½ d̂ᴴ d̂ = O(|ξ|²)`; away from `0`, `Ψ_0` is bounded
 (`exists_norm_bareSymbol_le`, from `S-lem:infinite-volume`); and the factor through the curl
 divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smul_one_le`).
-
-## Main definitions
-
-* `Matrix.realOuterBilin ι`: the bilinear map `(x, y) ↦ x yᵀ` with values in the complex
-  matrices, through which the numerators of the symbols, contracted with `B_μν`, are bilinear
-  maps of `Core/AngularCoefficient.lean`.
 
 ## Main statements
 
@@ -91,41 +85,9 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-! ### The outer form -/
-
-section OuterForm
-
-variable (ι : Type*) [Fintype ι] [DecidableEq ι]
-
-/-- **The real outer product as a bilinear map** `(x, y) ↦ x yᵀ` on `EuclideanSpace ℝ ι`, with
-values in the complex matrices (`Matrix.realOuterBilin_apply`): the matrix-valued numerators of
-the symbols of the polarisation, whose contraction `Σ_μν N_μν B_μν` with the form
-`B_μν = ⟨b̄_μ, b_ν⟩` of a mode is the second order of the functional, are the numerators of
-`Core/AngularCoefficient.lean` at this bilinear map.  The topology on the matrices is that of the
-`L²` operator norm (`Matrix.Norms.L2Operator`), as everywhere in this file. -/
-def _root_.Matrix.realOuterBilin :
-    EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] Matrix ι ι ℂ :=
-  Matrix.toEuclideanBilin (Matrix.of fun μ ν ↦ Matrix.single μ ν (1 : ℂ))
-
-variable {ι}
-
-theorem _root_.Matrix.realOuterBilin_apply (x y : EuclideanSpace ℝ ι) :
-    realOuterBilin ι x y = vecMulVec (Complex.ofReal ∘ x.ofLp) (Complex.ofReal ∘ y.ofLp) := by
-  ext μ ν
-  rw [realOuterBilin, toEuclideanBilin_apply]
-  simp [Matrix.sum_apply, Matrix.single_apply, ite_and, vecMulVec_apply]
-
-/-- The trace of the outer product is the identity matrix, `Σ_μ e_μ e_μᵀ = 1`. -/
-@[simp]
-theorem _root_.Matrix.bilinTrace_realOuterBilin : (realOuterBilin ι).bilinTrace = 1 := by
-  simp [realOuterBilin, Matrix.trace, Matrix.sum_single_one]
-
-/-- **The transverse form at the outer product** is the matrix `|x|² δ - x xᵀ`. -/
-theorem transverseForm_realOuterBilin_apply_self (x : EuclideanSpace ℝ ι) :
-    transverseForm (realOuterBilin ι) x x = ‖x‖ ^ 2 • 1 - realOuterBilin ι x x := by
-  rw [transverseForm_apply_self, bilinTrace_realOuterBilin]
-
 /-! ### The Gram form of the curl near `0` -/
+
+section CurlGram
 
 /-- **The Gram form of the curl is the transverse form up to `O(|ξ|³)`** (Supplement
 `S-prop:bare-polarisation`, Step 5:
@@ -179,7 +141,7 @@ theorem norm_curlGram_sub_transverseForm_le (ξ : EuclideanSpace ℝ (Fin 4)) :
   · simp only [smul_zero, zero_sub, smul_eq_mul]
     ring
 
-end OuterForm
+end CurlGram
 
 /-! ### The reduction to the bubbles of the Feynman gauge -/
 
