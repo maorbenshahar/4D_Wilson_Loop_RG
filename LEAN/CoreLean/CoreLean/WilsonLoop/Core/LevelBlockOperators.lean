@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.PolarisationSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
+import CoreLean.WilsonLoop.Core.UnitLatticePairBound
 
 /-!
 # The operators of the levels as families in the field of the top level
@@ -350,10 +351,12 @@ ball `‖B‖_∞ < ρ₀` of the supremum norm (Core `thm:background-field`(ii)
 which decay exponentially at the unit scale with constants uniform in the field and the torus
 (Core `thm:unit-lattice`, `lem:unit-average-bond`), so that their norms on `ℓ²` are bounded
 uniformly by the test of Schur, and Cauchy's estimate on the discs `t ↦ tB`, `‖B‖_∞ ≤ 1`, bounds
-the derivatives at `0`.  `S-lem:top-taylor` itself states the coefficients along a plane wave and
-for the top level only; its proof uses only the bound of the supremum norm of the field.  The
-constant may depend on `n`.  The configuration `U(B)` is, near `0` on the real fields, that of a
-bounded trivial Landau family on a uniform polydisc
+the derivatives at `0`.  For the form `Γ`, the bound on `ℓ²` of upstream's matrix `GamV` at the
+complex pairs of `thm:unit-lattice`(iii), uniform in the torus, is
+`RetainedUnit.exists_l2_opNorm_GamV_le_of_isStepSequence`.  `S-lem:top-taylor` itself states the
+coefficients along a plane wave and for the top level only; its proof uses only the bound of the
+supremum norm of the field.  The constant may depend on `n`.  The configuration `U(B)` is, near
+`0` on the real fields, that of a bounded trivial Landau family on a uniform polydisc
 (`exists_isBoundedTrivialLandauFamily_eventuallyEq`), whose field lies in the domain of
 `thm:unit-lattice`(iii) (`IsBoundedLandauFamilyOn.mem_pairDomain`).
 
@@ -374,6 +377,9 @@ theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
   -- domain of `thm:unit-lattice`(iii)
   have _ := @RetainedVariational.exists_isBoundedTrivialLandauFamily_eventuallyEq
   have _ := @RetainedVariational.IsBoundedLandauFamilyOn.mem_pairDomain
+  -- the bounded holomorphic function of the Cauchy estimates for the form `Γ`: the matrix `GamV`
+  -- at the complex pairs, bounded on `ℓ²` uniformly in the torus
+  have _ := @RetainedUnit.exists_l2_opNorm_GamV_le_of_isStepSequence
   sorry
 
 end ZeroCouplingSetting

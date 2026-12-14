@@ -32,6 +32,9 @@ This file states upstream's theorem in the form of `exists_GamR_decay_of_isStepA
 * `CoreLean.RetainedUnit.zero_mem_pairDomain`: the pairs `(0, 𝐉)` with `𝐉` in `𝔤^c` near `J(U)`
   lie in `PairDomain`; `zero_current_mem_pairDomain`: so does the background pair `(0, J(U))`, at
   every `a > 0`.
+* `CoreLean.RetainedUnit.forall_pairDomain_of_isStepSequence`: a property of the pairs proved in
+  the form of upstream's statements at the pairs of `thm:unit-lattice`(iii) (`pair_entry_analytic`,
+  `pair_entry_bound`) holds at the sequences of a step with the block size `M ≥ M_c`.
 * `CoreLean.RetainedUnit.exists_analyticAt_GamV_of_isStepSequence`: there are `a > 0` and
   `M_c ≥ L`, depending on `L` and `G` only, such that at every sequence of a step with the block
   size `M ≥ M_c`, every field `U ∈ 𝔘(α)`, `0 ≤ α`, `M α ≤ a' ≤ a`, and every pair `p` of
@@ -117,6 +120,50 @@ theorem zero_current_mem_pairDomain {S : SeqDom} {U : Config N (SequenceAverages
       PairDomain hG S U a :=
   zero_mem_pairDomain hG ha fun μ x ↦ ⟨hJ μ x, by rwa [sub_self, norm_zero, mul_zero]⟩
 
+omit [NeZero N] in
+/-- **Upstream's statements at the pairs of `thm:unit-lattice`(iii) hold at the sequences of a
+step**: a property `P` of the pairs, proved in the form of upstream's `pair_entry_analytic` and
+`pair_entry_bound` (at the sequences with the scale factor `L`, the block size `M ≥ M₁`, the
+separation `6 L R₁ M₁ ≤ R M`, `ϱ ≤ R M`, every wide Dirichlet domain which is the torus or a union
+of cells, every regular field `U ∈ 𝔘(α₀)` with `α₀ > 0` and `M α₀ ≤ a' ≤ a`, and every pair of
+`PairDomain` with `a'`), holds at every sequence of a step with the block size
+`M ≥ M_c = unitLatticeBlockSize L M₁ R₁ ϱ`, every field `U ∈ 𝔘(α)` with `0 ≤ α` and
+`M α ≤ a' ≤ a`, and every pair of `PairDomain` with `a'`, the Dirichlet domain the torus.
+
+The conditions on the block size and the separation follow from `M ≥ M_c`
+(`IsStepSequence.unitLatticeBlockSize_le`), and the regularity constant is made positive
+(`exists_pos_regularField_of_mul_le`; `PairDomain` is empty at `a' ≤ 0`). -/
+theorem forall_pairDomain_of_isStepSequence {L M₁ R₁ : ℕ} {ϱ a : ℝ}
+    {P : ∀ (S : SeqDom) (n : ℕ), Set (Tor (ellT S.L S.mT)) → Config N (SequenceAverages.N0 S) →
+      Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) →
+      ∀ Λ : Set (Tor (ellT S.L S.mT)), IdxO hG S n Λ → IdxO hG S n Λ → Prop}
+    (H : ∀ (S : SeqDom) (n : ℕ), S.L = L → n < S.k → M₁ ≤ S.L ^ S.mM →
+      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+      ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
+        (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
+          C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
+          ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) c) →
+      ∀ (U : Config N (SequenceAverages.N0 S)) (α₀ : ℝ), 0 < α₀ → RegularField S hG U α₀ →
+      ∀ {a' : ℝ}, ((S.L ^ S.mM : ℕ) : ℝ) * α₀ ≤ a' → a' ≤ a →
+      ∀ p ∈ PairDomain hG (oldSeq S n) U a', ∀ (Λ : Set (Tor (ellT S.L S.mT)))
+        (i j : IdxO hG S n Λ), P S n ΩD U p Λ i j) :
+    ∀ S : SeqDom, S.L = L → ∀ {n : ℕ}, IsStepSequence S n (unitLatticeBlockSize L M₁ R₁ ϱ) →
+      ∀ (U : Config N (SequenceAverages.N0 S)) {α : ℝ}, 0 ≤ α → RegularField S hG U α →
+      ∀ {a' : ℝ}, ((S.L ^ S.mM : ℕ) : ℝ) * α ≤ a' → a' ≤ a →
+      ∀ p ∈ PairDomain hG (oldSeq S n) U a', ∀ (Λ : Set (Tor (ellT S.L S.mT)))
+        (i j : IdxO hG S n Λ), P S n Set.univ U p Λ i j := by
+  intro S hSL n hstep U α hα hU a' hMα ha' p hp Λ i j
+  rw [← hSL] at hstep
+  obtain ⟨-, hM₁, hRM6, hϱ⟩ := hstep.unitLatticeBlockSize_le
+  -- `PairDomain` is empty at `a' ≤ 0`
+  have ha'0 : 0 < a' := by
+    obtain ⟨-, h⟩ := hp
+    exact (mul_nonneg (WalkLocal.vectorBlockSpacing_pos _ _).le (norm_nonneg _)).trans_lt
+      (h 0 0).1
+  obtain ⟨α₀, hα₀, hMα₀, hU₀⟩ := exists_pos_regularField_of_mul_le hG hU hMα ha'0
+  exact H S n hSL hstep.lt_k hM₁ hRM6 hϱ Set.univ (Or.inl rfl) (Or.inl rfl) U α₀ hα₀ hU₀ hMα₀
+    ha' p hp Λ i j
+
 /-- **`thm:unit-lattice`(iii) in upstream's terms, at the sequences of a step** (Core,
 `thm:unit-lattice`(iii)): for a compact connected `G` there are numbers `a > 0` and `M_c ≥ L`,
 depending on `L` and `G` only, such that for every sequence of domains `S` of a step of the order
@@ -127,8 +174,8 @@ of upstream's matrix `GamV` of the form on the functions on `𝖻^*(Λ)` at the 
 `(e^{ia₀q.1}U, q.2)`, with `V^{(n)} = M^n(e^{ia₀q.1}U)` and the Dirichlet domain the torus, are
 holomorphic functions of `q = (A', 𝐉)` at `p`.
 
-This is upstream's `pair_entry_analytic`, with the regularity constant made positive
-(`exists_pos_regularField_of_mul_le`; `PairDomain` is empty at `a' = 0`). -/
+This is upstream's `pair_entry_analytic` at the sequences of a step
+(`forall_pairDomain_of_isStepSequence`). -/
 theorem exists_analyticAt_GamV_of_isStepSequence [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ a > (0 : ℝ), ∃ Mc ≥ L, ∀ S : SeqDom, S.L = L → ∀ {n : ℕ}, IsStepSequence S n Mc →
@@ -147,18 +194,8 @@ theorem exists_analyticAt_GamV_of_isStepSequence [CompactSpace G.carrier]
   obtain ⟨R₀, rfl⟩ := hL
   obtain ⟨M₁, R₁, ϱ, a, ha, H⟩ :=
     pair_entry_analytic hG G.isClosed_mats G.isConnected_carrier NeZero.one_le R₀
-  refine ⟨a, ha, unitLatticeBlockSize R₀.L M₁ R₁ ϱ, le_unitLatticeBlockSize _ _ _ _, ?_⟩
-  intro S hSL n hstep U α hα hU a' hMα ha' p hp Λ i j
-  rw [← hSL] at hstep
-  obtain ⟨-, hM₁, hRM6, hϱ⟩ := hstep.unitLatticeBlockSize_le
-  -- `PairDomain` is empty at `a' ≤ 0`
-  have ha'0 : 0 < a' := by
-    obtain ⟨-, h⟩ := hp
-    exact (mul_nonneg (WalkLocal.vectorBlockSpacing_pos _ _).le (norm_nonneg _)).trans_lt
-      (h 0 0).1
-  obtain ⟨α₀, hα₀, hMα₀, hU₀⟩ := exists_pos_regularField_of_mul_le hG hU hMα ha'0
-  exact H S n hSL hstep.lt_k hM₁ hRM6 hϱ Set.univ (Or.inl rfl) (Or.inl rfl) U α₀ hα₀ hU₀ hMα₀
-    ha' p hp Λ i j
+  exact ⟨a, ha, unitLatticeBlockSize R₀.L M₁ R₁ ϱ, le_unitLatticeBlockSize _ _ _ _,
+    forall_pairDomain_of_isStepSequence hG H⟩
 
 end RetainedUnit
 
