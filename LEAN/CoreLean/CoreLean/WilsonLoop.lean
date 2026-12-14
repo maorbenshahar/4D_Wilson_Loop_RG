@@ -671,6 +671,7 @@ import CoreLean.WilsonLoop.Core.VertexCalculusAdd
 import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.Core.VertexInverse
 import CoreLean.WilsonLoop.Core.VertexNumerator
+import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
 import CoreLean.WilsonLoop.Core.WalkParameterBound
 import CoreLean.WilsonLoop.Core.WalkParameterCubes
 import CoreLean.WilsonLoop.Core.WalkParameters
