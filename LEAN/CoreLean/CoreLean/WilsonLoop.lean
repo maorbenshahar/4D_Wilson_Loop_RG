@@ -573,6 +573,7 @@ import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 import CoreLean.WilsonLoop.Core.StepWalks
 import CoreLean.WilsonLoop.Core.StepWalksExistence
+import CoreLean.WilsonLoop.Core.StepWalksResolventIntegral
 import CoreLean.WilsonLoop.Core.StepWalksUpstream
 import CoreLean.WilsonLoop.Core.StepWeights
 import CoreLean.WilsonLoop.Core.StepWordExpansion
