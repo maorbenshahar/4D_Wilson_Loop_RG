@@ -5,6 +5,11 @@ import CoreLean.UnitFormDomains
 import CoreLean.P3Y
 import CoreLean.UFW2b
 import CoreLean.P3V3b
+import CoreLean.P3V0
+import CoreLean.US1
+import CoreLean.WilsonLoop.Core.StepWalksResolventIntegral
+import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 
 /-!
 # The existence of the walk families of a step — `lem:unit-form-walks`, `lem:unit-second-entry`,
@@ -47,7 +52,10 @@ existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`)
   `exists_isUnitFormWalks`, `exists_isSecondEntryWalks` and `exists_isResolventWalks` are proved
   from `exists_walkNumbers_isUnitFormWalks`, `exists_walkNumbers_isSecondEntryWalks` and
   `exists_walkNumbers_isResolventWalks`, the lemmas at numbers chosen with the constants (sorried;
-  their docstrings say how upstream's statements differ), the others are sorried.
+  their docstrings say how upstream's statements differ); `exists_isInvSqrtWalks` is proved from
+  the family of the resolvents for large `x` (`exists_isResolventWalksOn_Ici`, sorried) and the
+  integral formula of the inverse square root
+  (`ContinuousLinearMap.IsSymmPosDefOn.isInvSqrtOn_integral`, sorried); the others are sorried.
 * `exists_isStepCoord` (proved from upstream's `WalkFamilies.setting_exists`),
   `exists_dataNorm₂_gammaS_sub_le` (sorried): about the setting.
 * `exists_isStepWalks`: the walk families of all steps and the existence of the coordinate
@@ -63,7 +71,11 @@ which they give, are in `Core/StepWalksUpstream.lean`.
   `lem:square-root-walks`, `lem:logarithm-walks`, `thm:unit-lattice`(v).
 -/
 
+open scoped Matrix.Norms.L2Operator
+
 noncomputable section
+
+open Set MeasureTheory Real
 
 namespace CoreLean.WilsonLoop
 
@@ -335,13 +347,61 @@ theorem exists_isResolventWalks :
   exact ⟨F, hF.mono hG (hd₀.qGamX_subset_of_isSmall G hd le_rfl n β) hd.aw_le
     (hδI.trans (min_le_left _ _))⟩
 
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] hL hrM in
+/-- **The local domains `𝔔_{ΓX}` of numbers below `1/256` are local domains**
+(`IsLocalDomains`: upstream's `qGamXT_localDomains`, `qGam_local`). -/
+theorem _root_.CoreLean.WilsonLoop.WalkNumbers.IsSmall.isLocalDomains_qGamX {T : SeqDom}
+    {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {d : WalkNumbers} {c a : ℝ} (hd : d.IsSmall c a)
+    (hc : c ≤ 1 / 256) (n : ℕ) (γ β : ℝ) : IsLocalDomains G (d.qGamX G hM hR n γ β) :=
+  qGamXT_localDomains hG (hd.ccube_le.trans hc)
+    (((hd.cGam'_le.trans hd.cGam_le_of_le)).trans hc) _ _ n γ β
+    (qGam_local G hG hd.cE_le (hd.cE_le_of_le.trans hc) (hd.cGam_le_of_le.trans hc) _)
+
+/-- **The family of the resolvents for large `x`** (Core, the proof of `lem:square-root-walks`,
+"Large `x`"): for all constants `C_U ≥ 0`, `δ_U > 0` of a family of `Γ_S(𝐔, 0)` there is a number
+`γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every rate `δ_I ≤ δ_U/4` and every `β` there are
+thresholds of the numbers, and for every `C_I` a constant `C ≥ 0` (the Core's
+`(1 + 2C_U)(1 + 2c₁(¼, ¼δ_I)N''θ_J)`), a number `γ_U` and thresholds of the step, such that for
+every `γ ≤ γ_U`, all numbers beyond the thresholds, every step as in the Core and every
+`S ⊆ 𝖻^*(𝒪)`, from families with `IsUnitFormWalks` and `IsSecondEntryWalks` there is a family of
+the resolvents `(x + Γ_S(𝐔, 𝐉))^{-1}` on `[γ_r, ∞)` with the constants `(C x^{-1}, 0, δ_I/8)`
+(`IsResolventWalksOn`).  The Core builds it from the Neumann series of `(I + x^{-1}Γ^0)^{-1}` and
+of `(I + Γ^J(x + Γ^0)^{-1})^{-1}` (`lem:walk-expansion-product`), with the family of the identity
+`h̄²_□`; its index set does not depend on `x`, and its terms are products of powers of `x^{-1}`
+and of terms which do not depend on `x`. -/
+theorem exists_isResolventWalksOn_Ici :
+    ∀ CU δU : ℝ, 0 ≤ CU → 0 < δU → ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧
+      ∀ γr, γ₀ ≤ γr → ∀ δI, 0 < δI → δI ≤ δU / 4 →
+      ∀ β : ℝ, 0 < β → β < 1 → ∃ (c a : ℝ) (mw₀ : ℕ), 0 < c ∧ 0 < a ∧
+      ∀ CI, 0 ≤ CI → ∃ (C γU ϱ : ℝ) (Rw : ℕ), 0 ≤ C ∧ 0 < γU ∧
+      ∀ γ, 0 < γ → γ ≤ γU →
+      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
+      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
+        Set.univ), ∀ Sb ⊆ bStarO S n, ∀ F₀ F₁ : DataFamily hD (200 * S.L) N,
+        IsUnitFormWalks hG Sb (50 * S.L) (d.qGam G hM hR) d.aw rM CU δU F₀ →
+        IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM (CI * γ) δI F₁ →
+        ∃ F : DataParamFamily hD (200 * S.L) N,
+          IsResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ici γr)
+            (fun x ↦ C * x⁻¹) (δI / 8) F := by
+  sorry
+
 /-- **`lem:square-root-walks`**: for all constants `C_U ≥ 0`, `δ_U > 0` of a family of
 `Γ_S(𝐔, 0)` there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every `2C^U_{inv} ≥ 0`,
 every rate `δ_I ≤ δ_U/4` and every `β` there are thresholds of the numbers, and for every `C_I` a
 constant `C_{1/2}`, a number `γ_U` and thresholds of the step, such that for every `γ ≤ γ_U`, all
 numbers beyond the thresholds, every step as in the Core and every `S ⊆ 𝖻^*(𝒪)`, from families
 with `IsUnitFormWalks`, `IsSecondEntryWalks` and `IsResolventWalks` there is a family with
-`IsInvSqrtWalks` with the constants `(C_{1/2}, 0, δ_I/8)`. -/
+`IsInvSqrtWalks` with the constants `(C_{1/2}, 0, δ_I/8)`.
+
+The proof is the Core's: the family is the union of the integrals of the family of
+`(x + Γ_S(𝐔, 𝐉))^{-1}` on `(0, γ_r]` (`IsResolventWalks`) and of the family for large `x` on
+`(γ_r, ∞)` (`exists_isResolventWalksOn_Ici`), against the weight `π^{-1}x^{-1/2}`
+(`IsResolventWalksOn.isDataFamilyOn_integral`, `IsResolventWalksOn.isExpansion_integral`), and
+the integral of the inverses is `Γ_S(𝐔, 𝐉)^{-1/2}`
+(`ContinuousLinearMap.IsSymmPosDefOn.isInvSqrtOn_integral`).  The constant `C_{1/2}` is the
+integral `π^{-1}∫_0^{γ_r} x^{-1/2} 2C^U_{inv} dx + π^{-1}∫_{γ_r}^∞ x^{-1/2} C x^{-1} dx`, which
+is the Core's `C_{1/2}`: the first term is `(4/π)γ_r^{1/2}C^U_{inv}` for the constant
+`2C^U_{inv}` of the resolvents, the second `(2/π)γ_r^{-1/2}C`. -/
 theorem exists_isInvSqrtWalks :
     ∀ CU δU : ℝ, 0 ≤ CU → 0 < δU → ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧
       ∀ γr, γ₀ ≤ γr → ∀ Cinv, 0 ≤ Cinv → ∀ δI, 0 < δI → δI ≤ δU / 4 →
@@ -357,7 +417,94 @@ theorem exists_isInvSqrtWalks :
         IsResolventWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM γr Cinv δI F₂ →
         ∃ F : DataFamily hD (200 * S.L) N,
           IsInvSqrtWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM Csqrt (δI / 8) F := by
-  sorry
+  intro CU δU hCU hδU
+  obtain ⟨γ₀, hγ₀, H⟩ := exists_isResolventWalksOn_Ici hG hL hrM (N := N) CU δU hCU hδU
+  refine ⟨γ₀, hγ₀, fun γr hγr Cinv hCinv δI hδI hδIU β hβ hβ₁ ↦ ?_⟩
+  obtain ⟨c, a, mw₀, hc, ha, H⟩ := H γr hγr δI hδI hδIU β hβ hβ₁
+  refine ⟨min c (1 / 256), a, mw₀, lt_min hc (by norm_num), ha, fun CI hCI ↦ ?_⟩
+  obtain ⟨C, γU, ϱ, Rw, hC0, hγU, H⟩ := H CI hCI
+  have hγr₀ : 0 < γr := zero_lt_one.trans_le (hγ₀.trans hγr)
+  -- the weight `π⁻¹x^{-1/2}` and its integrals against the constants
+  set w : ℝ → ℂ := fun x ↦ ((π⁻¹ * x ^ (-(1 / 2) : ℝ) : ℝ) : ℂ) with hw_def
+  have hw : ∀ s ⊆ Ioi (0 : ℝ), ContinuousOn w s := fun s hs ↦
+    Complex.continuous_ofReal.comp_continuousOn (continuousOn_const.mul
+      (continuousOn_id.rpow_const fun x hx ↦ Or.inl (hs hx).ne'))
+  have hBs : IntegrableOn (fun x ↦ ‖w x‖ * Cinv) (Ioc 0 γr) :=
+    (((intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := γr)
+      (by norm_num : (-1 : ℝ) < -(1 / 2))).1.const_mul π⁻¹).ofReal (𝕜 := ℂ)).norm.mul_const Cinv
+  have hBl : IntegrableOn (fun x ↦ ‖w x‖ * (C * x⁻¹)) (Ioi γr) := by
+    refine IntegrableOn.congr_fun ((integrableOn_Ioi_rpow_of_lt
+      (by norm_num : -(3 / 2) < (-1 : ℝ)) hγr₀).const_mul (π⁻¹ * C)) (fun x hx ↦ ?_)
+      measurableSet_Ioi
+    have hx₀ : 0 < x := hγr₀.trans hx
+    rw [hw_def, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (by positivity : 0 ≤ π⁻¹ * x ^ (-(1 / 2) : ℝ)),
+      show -(3 / 2 : ℝ) = -(1 / 2) - 1 by norm_num, Real.rpow_sub_one hx₀.ne', div_eq_mul_inv]
+    ring
+  refine ⟨(∫ x in Ioc 0 γr, ‖w x‖ * Cinv) + ∫ x in Ioi γr, ‖w x‖ * (C * x⁻¹), γU, ϱ, Rw,
+    add_nonneg (setIntegral_nonneg measurableSet_Ioc fun x _ ↦ by positivity)
+      (setIntegral_nonneg measurableSet_Ioi fun x hx ↦
+        mul_nonneg (norm_nonneg _) (mul_nonneg hC0 (inv_nonneg.2 (hγr₀.trans hx).le))), hγU,
+    fun γ hγ hγU' d hd mw hmw S n hs hmw' hC hM hR hD Sb hSb F₀ F₁ F₂ h₀ h₁ h₂ ↦ ?_⟩
+  obtain ⟨F₃, h₃⟩ := H γ hγ hγU' d (hd.mono (min_le_left _ _) le_rfl) mw hmw S n hs hmw' hC hM hR
+    hD Sb hSb F₀ F₁ h₀ h₁
+  have h𝔔 := hd.isLocalDomains_qGamX hG (min_le_right _ _) (hM := hM) (hR := hR) n γ β
+  have hsep : 27 * ((20 + 2 * (200 * S.L)) * (retainedBaseReblock (oldSeq S n) mw hmw' hC).L) ≤
+      (retainedBaseReblock (oldSeq S n) mw hmw' hC).R := by
+    have := hs.walkBlock_le_walkR hmw' hC
+    rwa [← hs.L_eq] at this
+  have hδ : (0 : ℝ) ≤ δI / 8 := by positivity
+  -- the families of the resolvents on `(0, γ_r]` and on `(γ_r, ∞)`
+  have hs₂ : IsResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ioc 0 γr) (fun _ ↦ Cinv)
+      (δI / 8) F₂ :=
+    ((h₂.mono hG (fun _ _ ↦ subset_rfl) le_rfl (by linarith)).isResolventWalksOn hG).mono_set
+      hG Ioc_subset_Icc_self
+  have hs₃ : IsResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ioi γr)
+      (fun x ↦ C * x⁻¹) (δI / 8) F₃ :=
+    h₃.mono_set hG Ioi_subset_Ici_self
+  refine ⟨((F₂.smul w).integral (volume.restrict (Ioc 0 γr))).union
+    ((F₃.smul w).integral (volume.restrict (Ioi γr))),
+    { toIsDataFamilyOn :=
+        (hs₂.isDataFamilyOn_integral hG measurableSet_Ioc (hw _ fun _ hx ↦ hx.1) hBs hδ h𝔔).union
+          hG (hs₃.isDataFamilyOn_integral hG measurableSet_Ioi
+            (hw _ fun _ hx ↦ hγr₀.trans hx) hBl hδ h𝔔)
+      isPairFunction := (hs₂.isPairFunction_integral hG measurableSet_Ioc).union
+          (hs₃.isPairFunction_integral hG measurableSet_Ioi)
+      isExpansion := fun Φ hΦ σ hσ hA ↦ ?_ }⟩
+  obtain ⟨X₂, hX₂, hint₂, hexp₂⟩ := hs₂.isExpansion_integral hG measurableSet_Ioc
+    (hw _ fun _ hx ↦ hx.1) hBs hδ hsep hΦ hσ
+  obtain ⟨X₃, hX₃, hint₃, hexp₃⟩ := hs₃.isExpansion_integral hG measurableSet_Ioi
+    (hw _ fun _ hx ↦ hγr₀.trans hx) hBl hδ hsep hΦ hσ
+  refine ⟨_, ?_, hexp₂.union hexp₃⟩
+  -- `Γ^{-1/2} = π⁻¹∫_0^∞ x^{-1/2}(x + Γ)^{-1} dx`, split at `γ_r`
+  set X : ℝ → _ := fun x ↦ if x ≤ γr then X₂ x else X₃ x with hX_def
+  have hX₂' : EqOn (fun x ↦ w x • X x) (fun x ↦ w x • X₂ x) (Ioc 0 γr) := fun x hx ↦ by
+    simp [hX_def, hx.2]
+  have hX₃' : EqOn (fun x ↦ w x • X x) (fun x ↦ w x • X₃ x) (Ioi γr) := fun x hx ↦ by
+    simp [hX_def, not_le.2 (mem_Ioi.1 hx)]
+  have hint₂' := hint₂.congr_fun hX₂'.symm measurableSet_Ioc
+  have hint₃' := hint₃.congr_fun hX₃'.symm measurableSet_Ioi
+  have hint : IntegrableOn (fun x ↦ w x • X x) (Ioi 0) := by
+    rw [← Ioc_union_Ioi_eq_Ioi hγr₀.le]
+    exact hint₂'.union hint₃'
+  have heq : (∫ x in Ioi 0, w x • X x) =
+      (∫ x in Ioc 0 γr, w x • X₂ x) + ∫ x in Ioi γr, w x • X₃ x := by
+    rw [← Ioc_union_Ioi_eq_Ioi hγr₀.le, setIntegral_union (Ioc_disjoint_Ioi le_rfl)
+      measurableSet_Ioi hint₂' hint₃', setIntegral_congr_fun measurableSet_Ioc hX₂',
+      setIntegral_congr_fun measurableSet_Ioi hX₃']
+  have hXinv : ∀ x ∈ Ioi (0 : ℝ), ContinuousLinearMap.IsInverseOn (restrS S n Sb)
+      (lieCData hG (oldSeq S n) : Set _)
+      ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (X x) := fun x hx ↦ by
+    by_cases hxγ : x ≤ γr
+    · simpa [hX_def, hxγ] using hX₂ x ⟨hx, hxγ⟩
+    · simpa [hX_def, hxγ] using hX₃ x (not_le.1 hxγ)
+  have key := hA.isInvSqrtOn_integral
+    (fun μ hμ ν hν a b ↦ real_smul_add_smul_mem_lieData hG hμ hν a b)
+    (fun μ _ ν _ ↦ ConcretePairing.wpair_symm 1 μ ν)
+    (fun μ hμ h0 ↦ re_wpair_one_pos_of_mem_lieData hμ.1 h0)
+    (fun μ hμ ↦ lieData_subset_lieCData hG _ hμ.1) hXinv hint
+  rw [heq] at key
+  exact key
 
 /-- **`lem:logarithm-walks`**: as `exists_isInvSqrtWalks`, for a family with `IsLogWalks` with the
 constants `(C_{log}, 0, δ_I/8)`. -/
