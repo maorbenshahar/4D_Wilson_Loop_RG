@@ -39,6 +39,7 @@ import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.BackgroundConditioning
+import CoreLean.WilsonLoop.Core.BackgroundField
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.BackgroundOperators

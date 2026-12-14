@@ -1,5 +1,4 @@
-import CoreLean.RetainedDivergenceFixedFieldNorm
-import CoreLean.WilsonLoop.Core.TrivialBackgroundField
+import CoreLean.WilsonLoop.Core.BackgroundField
 
 /-!
 # The Landau-gauge background field at the trivial base — `thm:background-field`(ii)
@@ -15,13 +14,11 @@ which, unlike the minimiser in the axial gauge, commutes with the translations o
 
 This file reads upstream's `RetainedVariational.retained_background_field` at the trivial base for
 this Landau-gauge configuration, as `Core/TrivialBackgroundField.lean` reads it for the axial
-minimiser, and makes it a definite object.
+minimiser, and makes it a definite object.  Its Landau critical fields are those of
+`Core/BackgroundField.lean` at the base `V₀ = 1`, `U₀ = 1`.
 
 ## Main definitions
 
-* `CoreLean.RetainedVariational.LandauCriticalField S hG Y A`: the form `A` takes its values in `𝔤`,
-  is in the Landau gauge relative to `1`, `e^{ia₀A}` is critical, and the relative average of `A`
-  is the constraint `𝔟_Y` of the moved data `e^{iY}`.
 * `CoreLean.RetainedVariational.IsTrivialLandauFamily S hG φ`: `φ` is holomorphic at `0`,
   `φ(0) = 0`, and `φ(Y)` is a Landau critical field of the data `e^{iY}` for the real rows `Y` near
   `0`.
@@ -30,15 +27,6 @@ minimiser, and makes it a definite object.
 
 ## Main statements
 
-* `CoreLean.RetainedVariational.landauFieldNorm_zero`, `setOf_landauFieldNorm_lt_mem_nhds`: the
-  field norm of upstream's Landau theorems vanishes at `0` and its sublevel sets are neighbourhoods
-  of `0`.
-* `CoreLean.RetainedVariational.landauCriticalField_retainedBaseReblock_iff`: the Landau critical
-  fields of a reblocked sequence are those of the sequence.
-* `CoreLean.RetainedVariational.landauCriticalField_retainedBackgroundSolution`,
-  `eq_retainedBackgroundSolution_of_landauCriticalField`: upstream's background solution is a
-  Landau critical field of the data `e^{iY}`, and the only one in a ball (Core `thm:critical`(i),
-  (ii)).
 * `CoreLean.RetainedVariational.exists_trivialLandauField`: **the Landau-gauge background field at
   the trivial base**: holomorphic, a Landau critical field of the data `e^{iY}` for real `Y`, the
   only one near `0`, and `e^{ia₀φ(Y)}` is a `G`-valued gauge transform of the unique regular
@@ -85,95 +73,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### The field norm of the Landau theorems -/
-
-/-- The field norm of upstream's Landau theorems vanishes at `0`. -/
-@[simp]
-theorem landauFieldNorm_zero {S : SeqDom} (V : Config N (SequenceAverages.N0 S)) (w : Bp S → ℝ)
-    (hw : ∀ p, 0 ≤ w p) : landauFieldNorm V w 0 = 0 := by
-  refine le_antisymm ?_ (landauFieldNorm_nonneg V w hw 0)
-  simpa using landauFieldNorm_smul_le V w 0 0
-
-/-- **The sublevel sets of the unweighted field norm are neighbourhoods of `0`**: the norm is
-continuous (`landauFieldNorm_one_continuous`) and vanishes at `0`. -/
-theorem setOf_landauFieldNorm_lt_mem_nhds {S : SeqDom} (V : Config N (SequenceAverages.N0 S))
-    {a : ℝ} (ha : 0 < a) :
-    {A : Form1 N (SequenceAverages.N0 S) | landauFieldNorm V (fun _ ↦ 1) A < a} ∈ 𝓝 0 :=
-  (landauFieldNorm_one_continuous V).continuousAt.preimage_mem_nhds
-    (by rw [landauFieldNorm_zero V _ fun _ ↦ zero_le_one]; exact Iio_mem_nhds ha)
-
-/-! ### Landau critical fields -/
-
-/-- **A Landau critical field of the data `e^{iY}` at the trivial base** (Core,
-`thm:background-field`(ii) with `thm:landau-gauge`: the form `𝓗(𝔟_Y)` of
-`U(Y) = e^{ia₀𝓗(𝔟_Y)}`): the form `A` takes its values in `𝔤`, it is in the Landau gauge relative to
-`1` (`InLandauGauge`, `R D^* A = 0`), the configuration `e^{ia₀A}` is critical, and the relative
-average `X(A) = QA + 𝖢(A)` of `A` (`relativeAverage`) is the constraint `𝔟_Y` of the moved data
-`e^{iY}` (`retainedBackgroundConstraint`). -/
-structure LandauCriticalField (S : SeqDom) (hG : G.LieInput) (Y : LBond S → Mat)
-    (A : Form1 N (SequenceAverages.N0 S)) : Prop where
-  mem_lie : ∀ μ x, A μ x ∈ G.lie
-  inLandauGauge : InLandauGauge S hG Set.univ RelativeAverage.oneC A
-  criticalField : CriticalField S hG (AverageHolo.moveC RelativeAverage.oneC (aC S • A))
-  relativeAverage_eq : relativeAverage S RelativeAverage.oneC A = retainedBackgroundConstraint 1 Y
-
-/-- **The Landau critical fields of a reblocked sequence are those of the sequence**: the Landau
-gauge, the criticality, the relative average and the constraint read the block size and the
-separation of the sequence not at all. -/
-theorem landauCriticalField_retainedBaseReblock_iff {S : SeqDom} {m : ℕ} (hm : m ≤ S.mM)
-    (hC : RetainedBaseCells S m) {hG : G.LieInput} {Y : LBond S → Mat}
-    {A : Form1 N (SequenceAverages.N0 S)} :
-    LandauCriticalField (retainedBaseReblock S m hm hC) hG Y A ↔ LandauCriticalField S hG Y A :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun h ↦ ⟨h.1, h.2, h.3, h.4⟩⟩
-
-omit [NeZero N] in
-/-- **The layer norm of the constraint `𝔟_Y` is at most `C‖Y‖`** (Core `thm:background-field`(i),
-the bound of the constraint of the moved data `e^{iY}V₀`): the unweighted layer norm
-`retainedLinearisingLayerNorm` of the principal constraint, which the radius of
-`RetainedCriticalConfigurationsConclusion` bounds, from the constraint chart
-`RetainedBackgroundConstraintAt`.  It parallels upstream's `retained_background_nearby_layer_norm`,
-which bounds the layer norm of the layer data instead. -/
-theorem retainedLinearisingLayerNorm_retainedBackgroundConstraint_le {S : SeqDom}
-    {V₀ : LBond S → GLN} {r Ccf : ℝ} (hCcf : 0 ≤ Ccf)
-    (hChart : RetainedBackgroundConstraintAt V₀ r Ccf) {Y : LBond S → Mat} (hY : ‖Y‖ ≤ r) :
-    retainedLinearisingLayerNorm Set.univ (fun _ ↦ 1)
-        (fun c ↦ retainedBackgroundConstraint V₀ Y c.val) ≤ Ccf * ‖Y‖ := by
-  refine Real.sSup_le ?_ (mul_nonneg hCcf (norm_nonneg Y))
-  rintro z ⟨c, rfl⟩
-  simpa [retainedAverageLayerWeight] using (hChart.2.1 Y hY).2.2 c.val
-
-/-- **Upstream's background solution is a Landau critical field of the data `e^{iY}`** (Core,
-`thm:background-field`(ii) from `thm:critical`(i)): if the constraint `𝔟_Y` of the moved data lies
-in `𝔤` and its layer norm is at most the radius `a₅` of the critical configurations, the first
-clause of `RetainedCriticalConfigurationsConclusion` at `𝔟_Y` says that `𝓗(𝔟_Y)` takes its values
-in `𝔤`, is in the Landau gauge, is critical, and has the relative average `𝔟_Y`. -/
-theorem landauCriticalField_retainedBackgroundSolution {T : SeqDom} {hG : G.LieInput}
-    {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
-    {d : RetainedCriticalSolutionData hG (1 : Config N (SequenceAverages.N0 T)) α₀ a₄ B_H C₆}
-    (hd : RetainedCriticalConfigurationsConclusion d a₅ B₅) {Y : LBond T → Mat}
-    (hb : ∀ c, retainedBackgroundConstraint 1 Y c ∈ G.lie)
-    (hnb : retainedLinearisingLayerNorm Set.univ (fun _ ↦ 1)
-      (fun c ↦ retainedBackgroundConstraint (1 : LBond T → GLN) Y c.val) ≤ a₅) :
-    LandauCriticalField T hG Y (retainedBackgroundSolution d 1 Y) := by
-  obtain ⟨-, hLie, hR, hX, hcrit, -⟩ := hd.1 _ (fun c ↦ hb c.val) hnb
-  exact ⟨hLie, hR, hcrit, funext fun c ↦ congrFun hX ⟨c, Set.mem_univ _, Set.mem_univ _⟩⟩
-
-/-- **The Landau critical field of the data `e^{iY}` is unique in a ball** (Core,
-`thm:critical`(ii)): a Landau critical field of the data `e^{iY}` whose field norm is at most the
-radius `a₅` of the critical configurations is upstream's background solution `𝓗(𝔟_Y)`, by the
-second clause of `RetainedCriticalConfigurationsConclusion`. -/
-theorem eq_retainedBackgroundSolution_of_landauCriticalField {T : SeqDom} {hG : G.LieInput}
-    {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
-    {d : RetainedCriticalSolutionData hG (1 : Config N (SequenceAverages.N0 T)) α₀ a₄ B_H C₆}
-    (hd : RetainedCriticalConfigurationsConclusion d a₅ B₅) {Y : LBond T → Mat}
-    {A : Form1 N (SequenceAverages.N0 T)} (hA : LandauCriticalField T hG Y A)
-    (hAn : landauFieldNorm 1 (fun _ ↦ 1) A ≤ a₅) :
-    A = retainedBackgroundSolution d 1 Y := by
-  have h := hd.2.1 A hA.mem_lie hA.inLandauGauge hAn hA.criticalField
-  rwa [show retainedLinearisingConstraint Set.univ 1 A =
-    fun c ↦ retainedBackgroundConstraint (1 : LBond T → GLN) Y c.val from
-      funext fun c ↦ congrFun hA.relativeAverage_eq c.val] at h
-
 /-- **The Landau-gauge background field at the trivial base** (Core, `thm:background-field`(ii),
 (iii) at `V₀ = 1`, `U₀ = 1`, with `thm:minimiser`(ii)): for a closed connected group and every `L`
 there are numbers `M_c`, `a^v_0 > 0` and `r > 0` such that on every sequence with `L`, block size
@@ -205,7 +104,7 @@ theorem exists_trivialLandauField (hG : G.LieInput) (hGc : IsClosed G.mats)
       ∃ φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S),
         (∀ Y : LBond S → Mat, (∀ c, Y c ∈ G.lieC) → ‖Y‖ ≤ r → AnalyticAt ℂ φ Y) ∧ φ 0 = 0 ∧
         (∀ Y : LBond S → Mat, (∀ c, Y c ∈ G.lie) → ‖Y‖ ≤ r →
-          LandauCriticalField S hG Y (φ Y) ∧
+          LandauCriticalField S hG 1 RelativeAverage.oneC Y (φ Y) ∧
           ∃ w : Site (SequenceAverages.N0 S) → GLN, (∀ x, w x ∈ G.carrier) ∧
             AxialCriticalField S hG aV0 (retainedBackgroundMovedData 1 Y) RelativeAverage.oneC
               ((AverageHolo.moveC RelativeAverage.oneC (aC S • φ Y)).gauge w) ∧
@@ -213,7 +112,8 @@ theorem exists_trivialLandauField (hG : G.LieInput) (hGc : IsClosed G.mats)
               RelativeAverage.oneC W' →
                 W' = (AverageHolo.moveC RelativeAverage.oneC (aC S • φ Y)).gauge w) ∧
         ∃ 𝒰 ∈ 𝓝 (0 : Form1 N (SequenceAverages.N0 S)), ∀ Y : LBond S → Mat,
-          (∀ c, Y c ∈ G.lie) → ‖Y‖ ≤ r → ∀ A ∈ 𝒰, LandauCriticalField S hG Y A → A = φ Y := by
+          (∀ c, Y c ∈ G.lie) → ‖Y‖ ≤ r → ∀ A ∈ 𝒰,
+            LandauCriticalField S hG 1 RelativeAverage.oneC Y A → A = φ Y := by
   -- the constants of upstream's theorem depend on `L` only, through a sequence with `L`
   by_cases hT : ∃ T : SeqDom, T.L = L
   swap
@@ -292,7 +192,7 @@ theorem exists_trivialLandauField (hG : G.LieInput) (hGc : IsClosed G.mats)
     rw [congrFun hEq c]
     exact hLie c
   have hreal : ∀ Y : LBond S → Mat, (∀ c, Y c ∈ G.lie) → ‖Y‖ ≤ r →
-      LandauCriticalField S hG Y (φ Y) := fun Y hY hYr ↦
+      LandauCriticalField S hG 1 RelativeAverage.oneC Y (φ Y) := fun Y hY hYr ↦
     (landauCriticalField_retainedBaseReblock_iff _ _).1
       ((landauCriticalField_retainedBaseReblock_iff _ _).1
         (landauCriticalField_retainedBackgroundSolution hConcl (hb Y hY hYr)
@@ -323,7 +223,7 @@ the data `e^{iY}` (`LandauCriticalField`).  Upstream's background solution is on
 def IsTrivialLandauFamily (S : SeqDom) (hG : G.LieInput)
     (φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)) : Prop :=
   AnalyticAt ℂ φ 0 ∧ φ 0 = 0 ∧
-    ∀ᶠ Y in 𝓝 0, (∀ c, Y c ∈ G.lie) → LandauCriticalField S hG Y (φ Y)
+    ∀ᶠ Y in 𝓝 0, (∀ c, Y c ∈ G.lie) → LandauCriticalField S hG 1 RelativeAverage.oneC Y (φ Y)
 
 open scoped Classical in
 /-- **The Landau-gauge background field at the trivial base** `Y ↦ 𝓗(𝔟_Y)` (Core,
