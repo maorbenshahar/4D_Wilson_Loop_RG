@@ -170,7 +170,56 @@ theorem IsLatticeBubbleNumerator.exists_norm_setIntegral_outer_le
     ∃ C, ∀ ξ : EuclideanSpace ℝ (Fin 4), ‖ξ‖ ≤ π / 16 →
       ‖∫ ℓ in cube (Fin 4) π ∩ {ℓ | π / 2 ≤ ‖ℓ‖},
         secondCentralDiff ξ (latticeBubbleIntegrand N ℓ) 0‖ ≤ C * ‖ξ‖ ^ 2 := by
-  sorry
+  have hπ := Real.pi_pos
+  set A := cube (Fin 4) π ∩ {ℓ : EuclideanSpace ℝ (Fin 4) | π / 2 ≤ ‖ℓ‖}
+  set S := A ×ˢ closedBall (0 : EuclideanSpace ℝ (Fin 4)) (π / 16)
+  have hA : IsCompact A := isCompact_cube.inter_right (isClosed_le continuous_const continuous_norm)
+  have hreg : IsSecondDiffRegion S :=
+    ⟨fun _ _ h ↦ ⟨h.1, by simpa using h.2⟩,
+      fun _ _ h ↦ ⟨h.1, by simp only [mem_closedBall, dist_self]; positivity⟩,
+      fun _ _ h ↦ (by positivity : (0 : ℝ) < π / 2).trans_le h.1.2⟩
+  -- `s(ℓ) s(ℓ + ξ) ≠ 0` on the region, so that `G` is `C²` near it
+  have hne : ∀ x ∈ S, Del0 x.1.ofLp * Del0 (x.1 + x.2).ofLp ≠ 0 := by
+    rintro ⟨ℓ, ξ⟩ ⟨⟨hℓ, hℓ'⟩, hξ⟩
+    have hℓ' : π / 2 ≤ ‖ℓ‖ := hℓ'
+    have hξ' : ‖ξ‖ ≤ π / 16 := mem_closedBall_zero_iff.1 hξ
+    have hp : π / 2 - π / 16 ≤ ‖ℓ + ξ‖ := by
+      have := norm_sub_le (ℓ + ξ) ξ
+      rw [add_sub_cancel_right] at this
+      linarith
+    have h₁ : ℓ ∈ cube (Fin 4) (4 * π / 3) := fun μ ↦ (hℓ μ).trans (by linarith)
+    have h₂ : ℓ + ξ ∈ cube (Fin 4) (4 * π / 3) := fun μ ↦ by
+      have : |ξ μ| ≤ ‖ξ‖ := PiLp.norm_apply_le ξ μ
+      rw [PiLp.add_apply]
+      exact (abs_add_le _ _).trans (by linarith [hℓ μ])
+    have h₃ : 0 < ‖ℓ‖ ^ 2 / π ^ 2 := by
+      have : 0 < ‖ℓ‖ := by linarith
+      positivity
+    have h₄ : 0 < ‖ℓ + ξ‖ ^ 2 / π ^ 2 := by
+      have : 0 < ‖ℓ + ξ‖ := by linarith
+      positivity
+    exact mul_ne_zero (h₃.trans_le (norm_sq_div_pi_sq_le_Del0_ofLp h₁)).ne'
+      (h₄.trans_le (norm_sq_div_pi_sq_le_Del0_ofLp h₂)).ne'
+  have hc (x) (hx : x ∈ S) : ContDiffAt ℝ 2 (Function.uncurry (latticeBubbleIntegrand N)) x := by
+    have hd : ContDiff ℝ 2 fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
+        Del0 x.1.ofLp * Del0 (x.1 + x.2).ofLp :=
+      (contDiff_Del0_ofLp.comp contDiff_fst).mul
+        (contDiff_Del0_ofLp.comp (contDiff_fst.add contDiff_snd))
+    exact (hd.contDiffAt.inv (hne x hx)).smul (hN.contDiff.of_le (by norm_num)).contDiffAt
+  -- `G ∈ DC(0)` on the region
+  obtain ⟨C, hC⟩ := SecondDiffClass.of_isCompact (hA.prod (isCompact_closedBall _ _))
+    (fun ℓ ξ h v hv ↦ ⟨h.1, mem_closedBall_zero_iff.2 ((mem_closedBall_zero_iff.1 hv).trans
+      (mem_closedBall_zero_iff.1 h.2))⟩) hc (r := π / 2) (by positivity)
+    (fun ℓ ξ h ↦ h.1.2) 0
+  refine ⟨C * ((π / 2) ^ 2)⁻¹ * volume.real A, fun ξ hξ ↦ ?_⟩
+  refine (norm_setIntegral_le_of_norm_le_const hA.measure_lt_top fun ℓ hℓ ↦ ?_).trans_eq
+    (by ring : C * ‖ξ‖ ^ 2 * ((π / 2) ^ 2)⁻¹ * volume.real A = _)
+  have h : (ℓ, ξ) ∈ S := ⟨hℓ, mem_closedBall_zero_iff.2 hξ⟩
+  have hℓ' : π / 2 ≤ ‖ℓ‖ := hℓ.2
+  refine (hC.norm_secondCentralDiff_le h).trans ?_
+  rw [show (0 : ℤ) - 2 = -(2 : ℕ) by norm_num, zpow_neg, zpow_natCast]
+  have := hC.nonneg hreg h
+  gcongr
 
 /-- **The inner ball** (Supplement, proof of `S-lem:infrared`): on `|ℓ| ≤ 2|ξ|`,
 `|G(ℓ, η)| ≤ C (|ℓ|⁻² + |ℓ + η|⁻²)` for `η ∈ {ξ, -ξ, 0}`
@@ -181,7 +230,56 @@ theorem IsLatticeBubbleNumerator.exists_norm_setIntegral_closedBall_le
     ∃ C, ∀ ξ : EuclideanSpace ℝ (Fin 4), ‖ξ‖ ≤ π / 16 →
       ‖∫ ℓ in closedBall 0 (2 * ‖ξ‖),
         secondCentralDiff ξ (latticeBubbleIntegrand N ℓ) 0‖ ≤ C * ‖ξ‖ ^ 2 := by
-  sorry
+  obtain ⟨C₀, hC₀⟩ := hN.exists_norm_latticeBubbleIntegrand_le
+  set C := max C₀ 0
+  set σ := (volume : Measure (EuclideanSpace ℝ (Fin 4))).toSphere.real univ
+  refine ⟨C * σ * 36, fun ξ hξ ↦ ?_⟩
+  have hπ := Real.pi_pos
+  set B := closedBall (0 : EuclideanSpace ℝ (Fin 4)) (2 * ‖ξ‖)
+  have hB : B ⊆ cube (Fin 4) π := fun ℓ hℓ μ ↦
+    (PiLp.norm_apply_le ℓ μ).trans ((mem_closedBall_zero_iff.1 hℓ).trans (by linarith))
+  -- the integrand on the ball
+  have hG {η : EuclideanSpace ℝ (Fin 4)} (h : ‖η‖ ≤ ‖ξ‖) (ℓ) (hℓ : ℓ ∈ B) :
+      ‖latticeBubbleIntegrand N ℓ η‖ ≤ C * (‖ℓ‖ ^ (-2 : ℝ) + ‖ℓ + η‖ ^ (-2 : ℝ)) :=
+    (hC₀ ℓ (hB hℓ) η (h.trans (by linarith))).trans (by gcongr; exact le_max_left _ _)
+  -- the integrals of the singularities over the ball
+  have hI {a : EuclideanSpace ℝ (Fin 4)} (h : ‖a‖ ≤ ‖ξ‖) :
+      ∫ ℓ in B, ‖ℓ + a‖ ^ (-2 : ℝ) ≤ σ * (9 * ‖ξ‖ ^ 2 / 2) := by
+    refine (setIntegral_closedBall_norm_add_rpow_le _ (by simp; norm_num) (by positivity)
+      a).trans ?_
+    rw [finrank_euclideanSpace, Fintype.card_fin,
+      show (-2 : ℝ) + (4 : ℕ) = (2 : ℕ) by norm_num, Real.rpow_natCast]
+    have : (2 * ‖ξ‖ + ‖a‖) ^ 2 ≤ 9 * ‖ξ‖ ^ 2 := by nlinarith [norm_nonneg a]
+    gcongr
+    norm_num
+  have hI₀ : ∫ ℓ in B, ‖ℓ‖ ^ (-2 : ℝ) ≤ σ * (9 * ‖ξ‖ ^ 2 / 2) := by
+    simpa using hI (a := 0) (by simp)
+  have hi (a : EuclideanSpace ℝ (Fin 4)) : IntegrableOn (fun ℓ ↦ ‖ℓ + a‖ ^ (-2 : ℝ)) B :=
+    integrableOn_rpow_neg_norm_add (s := 2) (by norm_num) a (isCompact_closedBall _ _)
+  have hi₀ : IntegrableOn (fun ℓ ↦ ‖ℓ‖ ^ (-2 : ℝ)) B := by simpa using hi 0
+  -- the bound
+  have hξ' : ‖-ξ‖ ≤ ‖ξ‖ := (norm_neg ξ).le
+  have hC : 0 ≤ C := le_max_right _ _
+  refine (norm_integral_le_of_norm_le
+    (g := fun ℓ ↦ C * (6 * ‖ℓ‖ ^ (-2 : ℝ) + ‖ℓ + ξ‖ ^ (-2 : ℝ) + ‖ℓ + -ξ‖ ^ (-2 : ℝ)))
+    ((((hi₀.const_mul 6).add (hi ξ)).add (hi (-ξ))).const_mul C)
+    ((ae_restrict_iff' measurableSet_closedBall).2 (.of_forall fun ℓ hℓ ↦ ?_))).trans ?_
+  · have h₁ := hG le_rfl ℓ hℓ
+    have h₂ := hG hξ' ℓ hℓ
+    have h₃ := hG (η := 0) (by simp) ℓ hℓ
+    rw [add_zero] at h₃
+    rw [secondCentralDiff_apply, zero_add, zero_sub]
+    refine (norm_sub_le _ _).trans ((add_le_add (norm_add_le _ _) (norm_nsmul_le ..)).trans ?_)
+    rw [Nat.cast_ofNat]
+    linarith
+  · rw [integral_const_mul, integral_add (f := fun ℓ ↦ 6 * ‖ℓ‖ ^ (-2 : ℝ) + ‖ℓ + ξ‖ ^ (-2 : ℝ))
+      ((hi₀.const_mul 6).add (hi ξ)) (hi (-ξ)),
+      integral_add (f := fun ℓ ↦ 6 * ‖ℓ‖ ^ (-2 : ℝ)) (hi₀.const_mul 6) (hi ξ),
+      integral_const_mul]
+    have := hI le_rfl
+    have := hI hξ'
+    have : 0 ≤ σ := measureReal_nonneg
+    nlinarith
 
 /-- **The annulus** (Supplement, proof of `S-lem:infrared`): on `2|ξ| < |ℓ| < π/2`,
 `G = f + F_r` (`S-eq:annulus-split`) with `F_r ∈ DC(-1)`, `|Δ²f - 2f₂| ≤ C |ξ|⁴ |ℓ|⁻⁶`
@@ -196,7 +294,91 @@ theorem IsLatticeBubbleNumerator.exists_norm_setIntegral_annulus_sub_le
         (2 * Real.log (π / (4 * ‖ξ‖))) •
           ∫ ω, N₂.quadraticPart ω ξ ∂(volume : Measure (EuclideanSpace ℝ (Fin 4))).toSphere‖ ≤
         C * ‖ξ‖ ^ 2 := by
-  sorry
+  obtain ⟨C₀, hC₀⟩ := hN.secondDiffClass_latticeBubbleRemainder
+  set Cr := max C₀ 0
+  have hCr := hC₀.weaken (le_max_left C₀ 0)
+  set K := 32 * (18 * ‖N₂.n₀‖ + 5 * ‖N₂.n₁‖ + 4 * ‖N₂.n₂‖)
+  set σ := (volume : Measure (EuclideanSpace ℝ (Fin 4))).toSphere.real univ
+  refine ⟨σ * (K / 8 + Cr * (π / 2)), fun ξ hξ₀ hξ ↦ ?_⟩
+  have hπ := Real.pi_pos
+  have hσ : 0 ≤ σ := measureReal_nonneg
+  have hK : 0 ≤ K := by positivity
+  have hCr₀ : 0 ≤ Cr := le_max_right _ _
+  have h4 : ((Module.finrank ℝ (EuclideanSpace ℝ (Fin 4)) : ℕ) : ℝ) = 4 := by simp
+  have ha : 0 < 2 * ‖ξ‖ := by positivity
+  have hab : 2 * ‖ξ‖ ≤ π / 2 := by linarith
+  set A : Set (EuclideanSpace ℝ (Fin 4)) := norm ⁻¹' Ioo (2 * ‖ξ‖) (π / 2)
+  have hA : MeasurableSet A := measurableSet_Ioo.preimage measurable_norm
+  -- the integrals of the powers of `|ℓ|` over the annulus
+  have hp' (p : ℝ) : IntegrableOn (fun ℓ : EuclideanSpace ℝ (Fin 4) ↦ ‖ℓ‖ ^ p) A := by
+    have hc : ContinuousOn (fun ℓ : EuclideanSpace ℝ (Fin 4) ↦ ‖ℓ‖ ^ p) {0}ᶜ :=
+      continuous_norm.continuousOn.rpow_const fun _ h ↦
+        .inl (norm_ne_zero_iff.2 (mem_compl_singleton_iff.1 h))
+    exact integrableOn_preimage_norm_of_continuousOn volume hc ha Ioo_subset_Icc_self
+  have h₆ : ∫ ℓ in A, ‖ℓ‖ ^ (-6 : ℝ) ≤ σ * (1 / (8 * ‖ξ‖ ^ 2)) := by
+    rw [setIntegral_preimage_norm_Ioo_rpow volume ha hab (by rw [h4]; norm_num), h4,
+      show (-6 : ℝ) + 4 = -(2 : ℕ) by norm_num, Real.rpow_neg (by positivity),
+      Real.rpow_neg ha.le, Real.rpow_natCast, Real.rpow_natCast]
+    have : 0 ≤ ((π / 2) ^ 2)⁻¹ := by positivity
+    have e : ((2 * ‖ξ‖) ^ 2)⁻¹ / 2 = 1 / (8 * ‖ξ‖ ^ 2) := by
+      field_simp
+      ring
+    refine mul_le_mul_of_nonneg_left ?_ hσ
+    push_cast
+    linarith
+  have h₃ : ∫ ℓ in A, ‖ℓ‖ ^ (-3 : ℝ) ≤ σ * (π / 2) := by
+    rw [setIntegral_preimage_norm_Ioo_rpow volume ha hab (by rw [h4]; norm_num), h4,
+      show (-3 : ℝ) + 4 = 1 by norm_num, Real.rpow_one, Real.rpow_one, div_one]
+    gcongr
+    linarith
+  -- the bound on the annulus: `Δ²G - 2 f₂ = (Δ²f - 2 f₂) + Δ²F_r`
+  have hpt (ℓ) (hℓ : ℓ ∈ A) :
+      ‖secondCentralDiff ξ (latticeBubbleIntegrand N ℓ) 0 - (2 : ℝ) • N₂.quadraticPart ℓ ξ‖ ≤
+        K * ‖ξ‖ ^ 4 * ‖ℓ‖ ^ (-6 : ℝ) + Cr * ‖ξ‖ ^ 2 * ‖ℓ‖ ^ (-3 : ℝ) := by
+    have hℓ' : 2 * ‖ξ‖ < ‖ℓ‖ ∧ ‖ℓ‖ < π / 2 := hℓ
+    have hin : (ℓ, ξ) ∈ {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) |
+        0 < ‖p.1‖ ∧ ‖p.1‖ ≤ π / 2 ∧ ‖p.2‖ ≤ ‖p.1‖ / 2} :=
+      ⟨by linarith, hℓ'.2.le, by linarith⟩
+    rw [show latticeBubbleIntegrand N ℓ = N₂.integrand ℓ + latticeBubbleRemainder N N₂ ℓ from
+      funext (latticeBubbleIntegrand_eq_integrand_add_latticeBubbleRemainder N N₂ ℓ),
+      secondCentralDiff_add, Pi.add_apply, add_sub_right_comm]
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · refine (N₂.norm_secondCentralDiff_integrand_sub_quadraticPart_le hin.2.2).trans_eq ?_
+      rw [Real.rpow_neg (norm_nonneg _), div_eq_mul_inv]
+      norm_cast
+    · refine (hCr.norm_secondCentralDiff_le hin).trans_eq ?_
+      rw [← Real.rpow_intCast]
+      congr 1
+  -- the logarithm
+  have hL : Real.log (π / 2 / (2 * ‖ξ‖)) = Real.log (π / (4 * ‖ξ‖)) := by
+    congr 1
+    field_simp
+    ring
+  have hG := (hN.integrableOn_cube_secondCentralDiff (ξ := ξ) (by linarith)).mono_set
+    fun ℓ (hℓ : ℓ ∈ A) μ ↦ (PiLp.norm_apply_le ℓ μ).trans (hℓ.2.le.trans (by linarith))
+  have hf₂ : IntegrableOn (fun ℓ ↦ N₂.quadraticPart ℓ ξ) A :=
+    N₂.integrableOn_preimage_norm_quadraticPart volume ξ ha Ioo_subset_Icc_self
+  have heq : (∫ ℓ in A, secondCentralDiff ξ (latticeBubbleIntegrand N ℓ) 0) -
+      (2 * Real.log (π / (4 * ‖ξ‖))) •
+        ∫ ω, N₂.quadraticPart ω ξ ∂(volume : Measure (EuclideanSpace ℝ (Fin 4))).toSphere =
+      ∫ ℓ in A, (secondCentralDiff ξ (latticeBubbleIntegrand N ℓ) 0 -
+        (2 : ℝ) • N₂.quadraticPart ℓ ξ) := by
+    rw [integral_sub (f := fun ℓ ↦ secondCentralDiff ξ (latticeBubbleIntegrand N ℓ) 0)
+      (g := fun ℓ ↦ (2 : ℝ) • N₂.quadraticPart ℓ ξ) hG (hf₂.smul (2 : ℝ)), integral_smul,
+      show A = norm ⁻¹' Ioo (2 * ‖ξ‖) (π / 2) from rfl,
+      N₂.setIntegral_preimage_norm_Ioo_quadraticPart volume (by simp) ha hab, hL, smul_smul]
+  rw [heq]
+  have hg := ((hp' (-6)).const_mul (K * ‖ξ‖ ^ 4)).add ((hp' (-3)).const_mul (Cr * ‖ξ‖ ^ 2))
+  refine (norm_integral_le_of_norm_le (g := fun ℓ ↦
+    K * ‖ξ‖ ^ 4 * ‖ℓ‖ ^ (-6 : ℝ) + Cr * ‖ξ‖ ^ 2 * ‖ℓ‖ ^ (-3 : ℝ)) hg
+    ((ae_restrict_iff' hA).2 (.of_forall hpt))).trans ?_
+  rw [integral_add ((hp' (-6)).const_mul _) ((hp' (-3)).const_mul _), integral_const_mul,
+    integral_const_mul]
+  calc K * ‖ξ‖ ^ 4 * (∫ ℓ in A, ‖ℓ‖ ^ (-6 : ℝ)) + Cr * ‖ξ‖ ^ 2 * ∫ ℓ in A, ‖ℓ‖ ^ (-3 : ℝ)
+      ≤ K * ‖ξ‖ ^ 4 * (σ * (1 / (8 * ‖ξ‖ ^ 2))) + Cr * ‖ξ‖ ^ 2 * (σ * (π / 2)) := by
+        gcongr
+    _ = σ * (K / 8 + Cr * (π / 2)) * ‖ξ‖ ^ 2 := by
+        field_simp
 
 /-! ### The infrared lemma -/
 
