@@ -22,9 +22,7 @@ decomposition".
 ## Main statements
 
 * `ContinuousLinearMap.IsSymmPosDefOn.isInvSqrtOn_integral`: the integral of the resolvents
-  against `π^{-1}x^{-1/2}` is an inverse square root (`sorry`: the spectral decomposition of `A`
-  on the Euclidean space `W ∩ Fix R`, with the scalar product `re B`, and `inv_sqrt_integral` on
-  each eigenvalue).
+  against `π^{-1}x^{-1/2}` is an inverse square root (`sorry`; see the implementation notes).
 
 ## Implementation notes
 
@@ -32,6 +30,14 @@ The resolvents are given as a function `X` of `x`, which is integrable against `
 `(0, ∞)` by hypothesis: on `W ∩ Fix R` the resolvents are determined and bounded by `x^{-1}` times
 a constant for large `x`, but off `V` they are arbitrary, so that the integral of `X` is not
 determined by the other hypotheses.
+
+The proof (open) is the matrix case transported: upstream's
+`CoreLean.SquareRootMatrix.inv_sqrt_matrix` (`CoreLean/SquareRootMatrix.lean`) proves
+`A^{-1/2} = π^{-1}∫_0^∞ x^{-1/2}(x + A)^{-1} dx` entrywise for a positive definite real matrix `A`
+(`Matrix.PosDef`), through its diagonalisation (`resolvent_diag`).  In an orthonormal basis of the
+Euclidean space `(W ∩ Fix R, re B)` (`IsRealFormOn`) the operator `A` is such a matrix; on
+`W ∩ Fix R` the resolvents `X(x)` are `(x + A)^{-1}` (`IsInverseOn.left_inv`), and `X = R X R`
+passes to the integral.
 -/
 
 open MeasureTheory Set Real
@@ -43,16 +49,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {R : E →L[ℂ]
   {B : LinearMap.BilinForm ℂ E}
 
 /-- **`A^{-1/2} = π^{-1}∫_0^∞ x^{-1/2}(x + A)^{-1} dx`** (Core, proof of `lem:square-root-walks`):
-in finite dimension, for a set `W` closed under real linear combinations on
-whose elements fixed by `R` the form `B` is symmetric with a positive definite real part, and an
-operator `A` symmetric and positive definite there, if `X(x)` is an inverse of `x R + A` on a set
-`V ⊇ W ∩ Fix R` for every `x > 0` and `π^{-1}x^{-1/2}X(x)` is integrable on `(0, ∞)`, then
-`∫_0^∞ π^{-1}x^{-1/2}X(x) dx` is an inverse square root of `A` on `W ∩ Fix R`. -/
-theorem IsSymmPosDefOn.isInvSqrtOn_integral [FiniteDimensional ℂ E]
-    (hW : ∀ μ ∈ W, ∀ ν ∈ W, ∀ a b : ℝ, (a : ℂ) • μ + (b : ℂ) • ν ∈ W)
-    (hBsymm : ∀ μ ∈ W ∩ fixedPoints R, ∀ ν ∈ W ∩ fixedPoints R, B μ ν = B ν μ)
-    (hBpos : ∀ μ ∈ W ∩ fixedPoints R, μ ≠ 0 → 0 < RCLike.re (B μ μ)) {A : E →L[ℂ] E}
-    (hA : IsSymmPosDefOn R W B A) (hWV : W ∩ fixedPoints R ⊆ V) {X : ℝ → E →L[ℂ] E}
+in finite dimension, for a form `B` whose real part is a scalar product on the elements of `W` fixed
+by `R` (`IsRealFormOn`) and an operator `A` symmetric and positive definite there, if `X(x)` is an
+inverse of `x R + A` on a set `V ⊇ W ∩ Fix R` for every `x > 0` and `π^{-1}x^{-1/2}X(x)` is
+integrable on `(0, ∞)`, then `∫_0^∞ π^{-1}x^{-1/2}X(x) dx` is an inverse square root of `A` on
+`W ∩ Fix R`. -/
+theorem IsSymmPosDefOn.isInvSqrtOn_integral [FiniteDimensional ℂ E] (hB : IsRealFormOn R W B)
+    {A : E →L[ℂ] E} (hA : IsSymmPosDefOn R W B A) (hWV : W ∩ fixedPoints R ⊆ V) {X : ℝ → E →L[ℂ] E}
     (hX : ∀ x ∈ Ioi (0 : ℝ), IsInverseOn R V ((x : ℂ) • R + A) (X x))
     (hint : IntegrableOn (fun x : ℝ ↦ ((π⁻¹ * x ^ (-(1 / 2) : ℝ) : ℝ) : ℂ) • X x) (Ioi 0)) :
     IsInvSqrtOn R W B A (∫ x in Ioi (0 : ℝ), ((π⁻¹ * x ^ (-(1 / 2) : ℝ) : ℝ) : ℂ) • X x) := by

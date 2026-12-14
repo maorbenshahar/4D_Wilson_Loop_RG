@@ -5,10 +5,7 @@ import CoreLean.UnitFormDomains
 import CoreLean.P3Y
 import CoreLean.UFW2b
 import CoreLean.P3V3b
-import CoreLean.P3V0
-import CoreLean.US1
 import CoreLean.WilsonLoop.Core.StepWalksResolventIntegral
-import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 
 /-!
@@ -347,21 +344,12 @@ theorem exists_isResolventWalks :
   exact ⟨F, hF.mono hG (hd₀.qGamX_subset_of_isSmall G hd le_rfl n β) hd.aw_le
     (hδI.trans (min_le_left _ _))⟩
 
-omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] hL hrM in
-/-- **The local domains `𝔔_{ΓX}` of numbers below `1/256` are local domains**
-(`IsLocalDomains`: upstream's `qGamXT_localDomains`, `qGam_local`). -/
-theorem _root_.CoreLean.WilsonLoop.WalkNumbers.IsSmall.isLocalDomains_qGamX {T : SeqDom}
-    {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {d : WalkNumbers} {c a : ℝ} (hd : d.IsSmall c a)
-    (hc : c ≤ 1 / 256) (n : ℕ) (γ β : ℝ) : IsLocalDomains G (d.qGamX G hM hR n γ β) :=
-  qGamXT_localDomains hG (hd.ccube_le.trans hc)
-    (((hd.cGam'_le.trans hd.cGam_le_of_le)).trans hc) _ _ n γ β
-    (qGam_local G hG hd.cE_le (hd.cE_le_of_le.trans hc) (hd.cGam_le_of_le.trans hc) _)
-
 /-- **The family of the resolvents for large `x`** (Core, the proof of `lem:square-root-walks`,
 "Large `x`"): for all constants `C_U ≥ 0`, `δ_U > 0` of a family of `Γ_S(𝐔, 0)` there is a number
 `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every rate `δ_I ≤ δ_U/4` and every `β` there are
 thresholds of the numbers, and for every `C_I` a constant `C ≥ 0` (the Core's
-`(1 + 2C_U)(1 + 2c₁(¼, ¼δ_I)N''θ_J)`), a number `γ_U` and thresholds of the step, such that for
+`(1 + 2C_U)(1 + 2c₁(¼, ¼δ_I)N''θ_J)` at `γ = γ_U`, which bounds it for `γ ≤ γ_U`, as `θ_J` is
+proportional to `γ`), a number `γ_U` and thresholds of the step, such that for
 every `γ ≤ γ_U`, all numbers beyond the thresholds, every step as in the Core and every
 `S ⊆ 𝖻^*(𝒪)`, from families with `IsUnitFormWalks` and `IsSecondEntryWalks` there is a family of
 the resolvents `(x + Γ_S(𝐔, 𝐉))^{-1}` on `[γ_r, ∞)` with the constants `(C x^{-1}, 0, δ_I/8)`
@@ -457,8 +445,7 @@ theorem exists_isInvSqrtWalks :
   -- the families of the resolvents on `(0, γ_r]` and on `(γ_r, ∞)`
   have hs₂ : IsResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ioc 0 γr) (fun _ ↦ Cinv)
       (δI / 8) F₂ :=
-    ((h₂.mono hG (fun _ _ ↦ subset_rfl) le_rfl (by linarith)).isResolventWalksOn hG).mono_set
-      hG Ioc_subset_Icc_self
+    (h₂.mono hG (fun _ _ ↦ subset_rfl) le_rfl (by linarith)).mono_set hG Ioc_subset_Icc_self
   have hs₃ : IsResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ioi γr)
       (fun x ↦ C * x⁻¹) (δI / 8) F₃ :=
     h₃.mono_set hG Ioi_subset_Ici_self
@@ -498,10 +485,7 @@ theorem exists_isInvSqrtWalks :
     by_cases hxγ : x ≤ γr
     · simpa [hX_def, hxγ] using hX₂ x ⟨hx, hxγ⟩
     · simpa [hX_def, hxγ] using hX₃ x (not_le.1 hxγ)
-  have key := hA.isInvSqrtOn_integral
-    (fun μ hμ ν hν a b ↦ real_smul_add_smul_mem_lieData hG hμ hν a b)
-    (fun μ _ ν _ ↦ ConcretePairing.wpair_symm 1 μ ν)
-    (fun μ hμ h0 ↦ re_wpair_one_pos_of_mem_lieData hμ.1 h0)
+  have key := hA.isInvSqrtOn_integral (isRealFormOn_lieData hG _)
     (fun μ hμ ↦ lieData_subset_lieCData hG _ hμ.1) hXinv hint
   rw [heq] at key
   exact key

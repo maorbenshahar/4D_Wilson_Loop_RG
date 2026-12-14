@@ -48,8 +48,9 @@ family given at numbers chosen by upstream serves all numbers below them.
   `IsSecondEntryWalks.of_isWalkFamily`, `IsResolventWalks.of_isWalkFamily`: upstream's families of
   walk terms `(ω, b, K)`, with the conclusions of upstream's statements, as our families.
 * `IsWalkQuad.mono`, `IsDataFamilyOn.mono`, `IsDataFamilyOn.mono_rate`, `IsUnitFormWalks.mono`,
-  `IsSecondEntryWalks.mono`, `IsResolventWalks.mono`: the families on smaller local domains, with a
-  smaller `a_w` and with a smaller rate.
+  `IsSecondEntryWalks.mono`, `IsResolventWalksOn.mono`, `IsResolventWalks.mono`: the families on
+  smaller local domains, with a smaller `a_w` and with a smaller rate;
+  `IsResolventWalksOn.mono_set`: the families of the resolvents on a smaller set of parameters.
 
 ## References
 
@@ -157,6 +158,15 @@ theorem qGamX_subset_qGam' (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L
     d.qGamX G hM hR n γ β q r ⊆
       QGam' (hM := hM) (hR := hR) G d.ccube d.cE (50 * T.L) d.cGam (200 * T.L) n d.cGam' q r :=
   Set.inter_subset_left
+
+/-- **The local domains `𝔔_{ΓX}` of numbers below `1/256` are local domains**
+(`IsLocalDomains`: upstream's `qGamXT_localDomains`, `qGam_local`). -/
+theorem IsSmall.isLocalDomains_qGamX [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+    {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {d : WalkNumbers} {c a : ℝ} (hd : d.IsSmall c a)
+    (hc : c ≤ 1 / 256) (n : ℕ) (γ β : ℝ) : IsLocalDomains G (d.qGamX G hM hR n γ β) :=
+  qGamXT_localDomains hG (hd.ccube_le.trans hc) ((hd.cGam'_le.trans hd.cGam_le_of_le).trans hc)
+    _ _ n γ β
+    (qGam_local G hG hd.cE_le (hd.cE_le_of_le.trans hc) (hd.cGam_le_of_le.trans hc) _)
 
 end Domains
 
@@ -635,14 +645,29 @@ theorem IsSecondEntryWalks.mono {rM B δ δ' : ℝ} (h : IsSecondEntryWalks hG S
   isPairFunction := h.isPairFunction.mono h𝔔
   isExpansion Φ hΦ := h.isExpansion Φ (hΦ.mono h𝔔 haw)
 
-/-- **A family of `lem:unit-second-entry`(iii) is one on smaller local domains, with a smaller
-`a_w` and with a smaller rate**, with the same constant. -/
-theorem IsResolventWalks.mono {rM γr B δ δ' : ℝ} {F : DataParamFamily hD RW N}
-    (h : IsResolventWalks hG Sb 𝔔' aw' rM γr B δ F) (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r)
-    (haw : aw ≤ aw') (hδ : δ' ≤ δ) : IsResolventWalks hG Sb 𝔔 aw rM γr B δ' F where
+/-- **A family of the resolvents on a set of parameters is one on smaller local domains, with a
+smaller `a_w` and with a smaller rate**, with the same constants. -/
+theorem IsResolventWalksOn.mono {rM δ δ' : ℝ} {s : Set ℝ} {B : ℝ → ℝ}
+    {F : DataParamFamily hD RW N} (h : IsResolventWalksOn hG Sb 𝔔' aw' rM s B δ F)
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) (haw : aw ≤ aw') (hδ : δ' ≤ δ) :
+    IsResolventWalksOn hG Sb 𝔔 aw rM s B δ' F where
   isDataFamilyOn x hx := ((h.isDataFamilyOn x hx).mono hG h𝔔).mono_rate hG hδ
   isPairFunction x hx := (h.isPairFunction x hx).mono h𝔔
   continuousOn := h.continuousOn
   isExpansion x hx Φ hΦ := h.isExpansion x hx Φ (hΦ.mono h𝔔 haw)
+
+/-- **A family of the resolvents on a set of parameters is one on every subset.** -/
+theorem IsResolventWalksOn.mono_set {rM δ : ℝ} {s t : Set ℝ} {B : ℝ → ℝ}
+    {F : DataParamFamily hD RW N} (h : IsResolventWalksOn hG Sb 𝔔 aw rM s B δ F) (hts : t ⊆ s) :
+    IsResolventWalksOn hG Sb 𝔔 aw rM t B δ F :=
+  ⟨fun x hx ↦ h.isDataFamilyOn x (hts hx), fun x hx ↦ h.isPairFunction x (hts hx),
+    fun ι Φ ↦ (h.continuousOn ι Φ).mono hts, fun x hx ↦ h.isExpansion x (hts hx)⟩
+
+/-- **A family of `lem:unit-second-entry`(iii) is one on smaller local domains, with a smaller
+`a_w` and with a smaller rate**, with the same constant (`IsResolventWalksOn.mono`). -/
+theorem IsResolventWalks.mono {rM γr B δ δ' : ℝ} {F : DataParamFamily hD RW N}
+    (h : IsResolventWalks hG Sb 𝔔' aw' rM γr B δ F) (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r)
+    (haw : aw ≤ aw') (hδ : δ' ≤ δ) : IsResolventWalks hG Sb 𝔔 aw rM γr B δ' F :=
+  IsResolventWalksOn.mono hG h h𝔔 haw hδ
 
 end CoreLean.WilsonLoop

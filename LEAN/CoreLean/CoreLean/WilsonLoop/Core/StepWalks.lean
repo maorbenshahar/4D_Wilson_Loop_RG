@@ -42,7 +42,7 @@ to data (`WalkTermFamily`):
 * `form S`: `Γ_S(𝐔, 0)` (`lem:unit-form-walks`(i), `IsUnitFormWalks`);
 * `second S`: `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` (`lem:unit-second-entry`(ii), `IsSecondEntryWalks`);
 * `resolvent S`: `(x + Γ_S(𝐔, 𝐉))^{-1}` for `x ∈ [0, γ_r]` (`lem:unit-second-entry`(iii),
-  `thm:unit-lattice`(v), `IsResolventWalks`);
+  `thm:unit-lattice`(v), `IsResolventWalks`, the case of `[0, γ_r]` of `IsResolventWalksOn`);
 * `invSqrt S`: `Γ_S(𝐔, 𝐉)^{-1/2}` (`lem:square-root-walks`, `IsInvSqrtWalks`);
 * `log S`: `log(Γ_S(𝐔, 𝐉)/γ_r)` (`lem:logarithm-walks`, `IsLogWalks`).
 
@@ -112,7 +112,8 @@ is symmetric and positive definite on the data on `S` with values in `𝔤`
   `CoreLean.WilsonLoop.IsStepCoord`: the quadruples and the coordinate settings at which the
   expansions hold.
 * `CoreLean.WilsonLoop.IsDataFamilyOn`, `IsUnitFormWalks`, `IsSecondEntryWalks`,
-  `IsResolventWalks`, `IsInvSqrtWalks`, `IsLogWalks`: the properties of the families.
+  `IsResolventWalksOn` (on a set of parameters), `IsResolventWalks` (on `[0, γ_r]`),
+  `IsInvSqrtWalks`, `IsLogWalks`: the properties of the families.
 * `CoreLean.WilsonLoop.StepWalks`, `StepWalks.Constants`, `StepWalks.IsStepWalks`.
 
 ## Main statements
@@ -187,6 +188,19 @@ instance (hD : GridDirichlet T hM hR ΩD) (RW N : ℕ) (B : Type*) :
   ⟨⟨fun _ ↦ default, fun _ ↦ default, fun _ ↦ default, fun _ ↦ default, fun _ ↦ default⟩⟩
 
 end DataFamily
+
+/-! ### The trace pairing on the data with values in `𝔤` -/
+
+/-- **The trace pairing `⟨μ, ν⟩ = Σ_c tr μ(c)ν(c)` is a scalar product on the data with values in
+`𝔤`** (`ContinuousLinearMap.IsRealFormOn`), for every operator `R` of the data: these data are
+closed under real linear combinations, the pairing is symmetric, and its real part is positive
+definite on them, the elements of `𝔤` being Hermitian. -/
+theorem isRealFormOn_lieData {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {T : SeqDom}
+    (R : (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ)) :
+    IsRealFormOn R (lieData G T) (ConcretePairing.wpair 1) :=
+  ⟨fun _ hμ _ hν a b ↦ real_smul_add_smul_mem_lieData hG hμ hν a b,
+    fun μ _ ν _ ↦ ConcretePairing.wpair_symm 1 μ ν,
+    fun _ hμ h0 ↦ re_wpair_one_pos_of_mem_lieData hμ.1 h0⟩
 
 /-! ### The quadruples whose entries are forms -/
 
@@ -341,28 +355,42 @@ structure IsSecondEntryWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
   isExpansion : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
     F.IsExpansion Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb)
 
-/-- **`lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**: for `x ∈ [0, γ_r]`, a family on
-`𝔔_{ΓX}` from data to data with the constants `(2C^U_{inv}, 0, δ_I)` (`IsDataFamilyOn`), with
-`lem:second-entry`(i), continuous in `x`, which at every quadruple on `T^{(0)}` admissible for
-`𝔔_{ΓX}` whose configuration is as in `thm:walks` is an expansion of `(x + Γ_S(𝐔, 𝐉))^{-1}`, the
-operator `x + Γ_S(𝐔, 𝐉)` being invertible on the data on `S` with values in `𝔤^c`. -/
-structure IsResolventWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+/-- **A family of the resolvents on a set `s` of parameters** (Core, `lem:unit-second-entry`(iii),
+`thm:unit-lattice`(v) for `s = [0, γ_r]`, and the proof of `lem:square-root-walks`, "Large `x`",
+for `s = [γ_r, ∞)`): for `x ∈ s`, a family on `𝔔` from data to data with the constants
+`(B(x), 0, δ)` (`IsDataFamilyOn`), with `lem:second-entry`(i), continuous in `x`, which at every
+quadruple on `T^{(0)}` admissible for `𝔔` whose configuration is as in `thm:walks` is an
+expansion of `(x + Γ_S(𝐔, 𝐉))^{-1}`, the operator `x + Γ_S(𝐔, 𝐉)` being invertible on the data on
+`S` with values in `𝔤^c`. -/
+structure IsResolventWalksOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
     (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
-      (N := N)) (aw rM γr B δ : ℝ)
+      (N := N)) (aw rM : ℝ) (s : Set ℝ) (B : ℝ → ℝ) (δ : ℝ)
     (F : DataParamFamily hD RW N) : Prop where
-  /-- For `x ∈ [0, γ_r]`, a family with the constants `(2C^U_{inv}, 0, δ_I)`. -/
-  isDataFamilyOn : ∀ x ∈ Set.Icc (0 : ℝ) γr, IsDataFamilyOn hG Sb 𝔔 B δ (F.eval x)
+  /-- For `x ∈ s`, a family with the constants `(B(x), 0, δ)`. -/
+  isDataFamilyOn : ∀ x ∈ s, IsDataFamilyOn hG Sb 𝔔 (B x) δ (F.eval x)
   /-- `lem:second-entry`(i). -/
-  isPairFunction : ∀ x ∈ Set.Icc (0 : ℝ) γr, (F.eval x).IsPairFunction 𝔔
+  isPairFunction : ∀ x ∈ s, (F.eval x).IsPairFunction 𝔔
   /-- The terms are continuous in `x`. -/
-  continuousOn : ∀ ι Φ, ContinuousOn (fun x ↦ F.term x ι Φ) (Set.Icc 0 γr)
+  continuousOn : ∀ ι Φ, ContinuousOn (fun x ↦ F.term x ι Φ) s
   /-- `x + Γ_S(𝐔, 𝐉)` is invertible on the data on `S` with values in `𝔤^c`, and the family is
   an expansion of its inverse. -/
-  isExpansion : ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
+  isExpansion : ∀ x ∈ s, ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
     ∀ σ, IsStepCoord S n rM Φ.U σ →
       ∃ X, IsInverseOn (restrS S n Sb) (lieCData hG (oldSeq S n) : Set _)
       ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) X ∧
       (F.eval x).IsExpansion Φ X
+
+/-- **`lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**: a family of the resolvents on
+`[0, γ_r]` (`IsResolventWalksOn`) with the constants `(2C^U_{inv}, 0, δ_I)`: for `x ∈ [0, γ_r]`, a
+family on `𝔔_{ΓX}` from data to data (`IsDataFamilyOn`), with `lem:second-entry`(i), continuous
+in `x`, which at every quadruple on `T^{(0)}` admissible for `𝔔_{ΓX}` whose configuration is as
+in `thm:walks` is an expansion of `(x + Γ_S(𝐔, 𝐉))^{-1}`, the operator `x + Γ_S(𝐔, 𝐉)` being
+invertible on the data on `S` with values in `𝔤^c`. -/
+abbrev IsResolventWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+      (N := N)) (aw rM γr B δ : ℝ)
+    (F : DataParamFamily hD RW N) : Prop :=
+  IsResolventWalksOn hG Sb 𝔔 aw rM (Set.Icc 0 γr) (fun _ ↦ B) δ F
 
 /-- **`lem:square-root-walks`**: a family on `𝔔_{ΓX}` from data to data with the constants
 `(C_{1/2}, 0, δ_I/8)` (`IsDataFamilyOn`), with `lem:second-entry`(i), which at every quadruple on
