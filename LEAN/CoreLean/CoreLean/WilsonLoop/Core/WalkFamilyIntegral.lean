@@ -287,16 +287,6 @@ theorem _root_.CoreLean.WalkFamilies.Quad.continuous_move_U (U : Config N (Seque
     (continuous_fst.const_smul (((SequenceAverages.a0 S : ℝ) : ℂ)) :
       Continuous fun v : Form1 N (SequenceAverages.N0 S) × _ ↦ _ • v.1)
 
-/-- A continuous linear map fixing the values of a function on `s` fixes its integral over `s`. -/
-theorem map_setIntegral_eq_of_eqOn {V X : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-    [CompleteSpace V] [MeasurableSpace X] {μ : Measure X} {s : Set X} (L : V →L[ℂ] V)
-    {f : X → V} (hs : MeasurableSet s) (h : ∀ x ∈ s, L (f x) = f x) :
-    L (∫ x in s, f x ∂μ) = ∫ x in s, f x ∂μ := by
-  by_cases hf : IntegrableOn f s μ
-  · rw [← L.integral_comp_comm hf]
-    exact setIntegral_congr_fun hs h
-  · rw [integral_undef hf, map_zero]
-
 /-! ### Multiples and integrals of a family depending on a parameter -/
 
 namespace ParamWalkTermFamily
@@ -333,7 +323,9 @@ variable (F) in
 /-- **The integral of a family depending on a parameter** against a measure `μ` (Core, proof of
 `lem:square-root-walks`: `𝒦_λ = π^{-1}∫ x^{-1/2}ℛ_λ(x) dx`): the terms `∫ K_ι(x) dμ(x)`, the
 walks of `F`, and the numbers `∫⁻ b_ι(x) dμ(x)`, the lower integrals, which need no measurability
-of the numbers in `x`. -/
+of the numbers in `x`.  The numbers are `(∫⁻ b_ι).toReal`, which would be `0` for an
+infinite lower integral; this is harmless, as the lower integrals are finite when the constant `B`
+of the families is integrable (`lintegral_bound_ne_top`), the hypothesis of `isFamily_integral`. -/
 @[simps]
 def integral (μ : Measure X) : WalkTermFamily hD RW N E₁ E₂ where
   Idx := F.Idx
@@ -357,9 +349,10 @@ inputs are read on it if this holds at every `x ∈ s`. -/
 theorem isCompressedBy_integral [CompleteSpace E₂] (hs : MeasurableSet s)
     {R : E₁ →L[ℂ] E₁} {R' : E₂ →L[ℂ] E₂} (h : ∀ x ∈ s, (F.eval x).IsCompressedBy R R') :
     (F.integral (μ.restrict s)).IsCompressedBy R R' := fun ι Φ ↦
-  ⟨map_setIntegral_eq_of_eqOn (ContinuousLinearMap.compL ℂ E₁ E₂ E₂ R') hs
+  ⟨ContinuousLinearMap.map_setIntegral_eq_of_eqOn (ContinuousLinearMap.compL ℂ E₁ E₂ E₂ R') hs
       fun x hx ↦ (h x hx ι Φ).1,
-    map_setIntegral_eq_of_eqOn ((ContinuousLinearMap.compL ℂ E₁ E₁ E₂).flip R) hs
+    ContinuousLinearMap.map_setIntegral_eq_of_eqOn
+      ((ContinuousLinearMap.compL ℂ E₁ E₁ E₂).flip R) hs
       fun x hx ↦ (h x hx ι Φ).2⟩
 
 /-- **The integral of families mapping `V₁` into a closed subspace `V₂` maps `V₁` into `V₂`** at

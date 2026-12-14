@@ -1,4 +1,4 @@
-import Mathlib.Analysis.Convex.Cone.Extension
+import Mathlib.Analysis.LocallyConvex.HahnBanach
 import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -7,9 +7,11 @@ import Mathlib.Topology.Algebra.Module.Basic
 /-!
 # Bounds on Bochner integrals: seminorms, closed subspaces, series
 
-Four facts about the Bochner integral which Mathlib has only for norms, for convex sets of a
+Facts about the Bochner integral which Mathlib has only for norms, for convex sets of a
 probability measure, or for countable families.
 
+* A continuous linear map fixing the values of a function on a set fixes its integral there
+  (`ContinuousLinearMap.map_setIntegral_eq_of_eqOn`).
 * A continuous seminorm of an integral is at most the integral of the seminorm
   (`Seminorm.apply_integral_le`), from Hahn–Banach: a continuous seminorm is the supremum of the
   continuous linear functionals below it (`Seminorm.exists_clm_le_apply_eq`).  For a norm this is
@@ -51,30 +53,24 @@ namespace Seminorm
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **A continuous seminorm is attained by a continuous linear functional below it**
-(Hahn–Banach, `exists_extension_of_le_sublinear`): for every `v` there is a continuous real linear
+(Hahn–Banach, `Module.Dual.exists_continuous_extension_of_le_seminorm_real`, from the functional
+`c v ↦ c p(v)` on the line through `v`): for every `v` there is a continuous real linear
 functional `ℓ ≤ p` with `ℓ v = p v`. -/
 theorem exists_clm_le_apply_eq (p : Seminorm ℝ E) (hp : Continuous p) (v : E) :
     ∃ ℓ : E →L[ℝ] ℝ, ℓ v = p v ∧ ∀ x, ℓ x ≤ p x := by
   rcases eq_or_ne v 0 with rfl | hv
   · exact ⟨0, by simp, fun x ↦ by simp⟩
-  obtain ⟨g, hgv, hgp⟩ := exists_extension_of_le_sublinear
-    (LinearPMap.mkSpanSingleton' (σ := RingHom.id ℝ) v (p v) fun c hc ↦ by
-      rw [(smul_eq_zero.1 hc).resolve_right hv, map_zero, zero_smul])
-    p (fun c hc x ↦ by rw [map_smul_eq_mul, Real.norm_of_nonneg hc.le])
-    (fun x y ↦ map_add_le_add p x y) fun ⟨x, hx⟩ ↦ by
+  let f := LinearPMap.mkSpanSingleton' (σ := RingHom.id ℝ) v (p v) fun c hc ↦ by
+    rw [(smul_eq_zero.1 hc).resolve_right hv, map_zero, zero_smul]
+  obtain ⟨g, hgv, hgp⟩ := Module.Dual.exists_continuous_extension_of_le_seminorm_real f.domain
+    f.toFun hp fun ⟨x, hx⟩ ↦ by
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx
+      change f ⟨c • v, hx⟩ ≤ p (c • v)
       rw [LinearPMap.mkSpanSingleton'_apply, RingHom.id_apply, map_smul_eq_mul, smul_eq_mul,
         Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_right (le_abs_self c) (apply_nonneg p v)
-  obtain ⟨C, -, hC⟩ := p.bound_of_continuous_normedSpace hp
-  refine ⟨g.mkContinuous C fun x ↦ ?_, ?_, hgp⟩
-  · rw [Real.norm_eq_abs, abs_le]
-    refine ⟨?_, (hgp x).trans (hC x)⟩
-    have := (hgp (-x)).trans (hC (-x))
-    rw [map_neg, norm_neg] at this
-    linarith
-  · exact (hgv ⟨v, Submodule.mem_span_singleton_self v⟩).trans
-      (LinearPMap.mkSpanSingleton'_apply_self _ _ _ _)
+  exact ⟨g, (hgv ⟨v, Submodule.mem_span_singleton_self v⟩).trans
+    (LinearPMap.mkSpanSingleton'_apply_self _ _ _ _), fun x ↦ (le_abs_self _).trans (hgp x)⟩
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
@@ -114,6 +110,18 @@ theorem Submodule.integral_mem {𝕜 E X : Type*} [RCLike 𝕜] [NormedAddCommGr
   rw [← (P.mkQL).integral_comp_comm hi]
   refine integral_eq_zero_of_ae (hf.mono fun x hx ↦ ?_)
   simpa using hx
+
+/-- **A continuous linear map fixing the values of a function on `s` fixes its integral over
+`s`**: if `f` is integrable on `s`, `L ∫_s f = ∫_s L ∘ f`; otherwise both integrals vanish. -/
+theorem ContinuousLinearMap.map_setIntegral_eq_of_eqOn {𝕜 V X : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup V] [NormedSpace 𝕜 V] [NormedSpace ℝ V] [CompleteSpace V]
+    [MeasurableSpace X] {μ : Measure X} {s : Set X} (L : V →L[𝕜] V) {f : X → V}
+    (hs : MeasurableSet s) (h : ∀ x ∈ s, L (f x) = f x) :
+    L (∫ x in s, f x ∂μ) = ∫ x in s, f x ∂μ := by
+  by_cases hf : IntegrableOn f s μ
+  · rw [← L.integral_comp_comm hf]
+    exact setIntegral_congr_fun hs h
+  · rw [integral_undef hf, map_zero]
 
 namespace MeasureTheory
 
