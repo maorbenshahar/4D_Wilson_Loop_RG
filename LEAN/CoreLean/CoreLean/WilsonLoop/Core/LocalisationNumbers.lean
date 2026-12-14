@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BackgroundField
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 import CoreLean.WilsonLoop.Core.StepLocalisationField
@@ -246,6 +247,12 @@ component; the field reads `B'` through `𝔟` only; (a′) is (a), `prop:action
 theorem exists_stepLocalisationField [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∃ P : LocalisationNumbers G r L, P.Holds hr hG := by
+  -- (a′) is `thm:background-field`(iii) at the base `(V^{(n)}, U_{n+1})` of the step: the moved
+  -- minimiser `(e^{ia₀𝓗(𝔟_B)}U_{n+1})^{w_B}` of `RetainedVariational.exists_backgroundField_spec`
+  -- (on upstream's sequences, at every regular base), carried to the step by a bridge from
+  -- `DomainSeq` to `SeqDom` at a non-trivial base; (b), (c) are `prop:parameter-field` and
+  -- `lem:step-field`, which need the operators with parameters.
+  have _ := @RetainedVariational.exists_backgroundField_spec
   sorry
 
 /-- **In the setting of the localisation expansion a step is in the coordinate setting** (Core,
