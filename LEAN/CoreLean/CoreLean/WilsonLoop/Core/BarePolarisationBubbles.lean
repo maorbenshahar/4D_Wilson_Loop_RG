@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.BarePolarisation
-import CoreLean.WilsonLoop.Core.SecondDiffClass
+import CoreLean.WilsonLoop.Core.InfraredLemma
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
 
@@ -14,7 +14,7 @@ bounded on `[-π, π]^4 \ 0`, from
   `I(ξ) = ∫_{[-π, π]^4} N(ℓ, ξ) / (s(ℓ) s(ℓ + ξ)) d⁴ℓ/(2π)⁴` is `I(0) + Σ(ξ) ln(1/|ξ|) + O(|ξ|²)`,
   with the coefficient `Σ = BubbleNumerator.logCoefficient` of the quadratic part `N₂` of its
   numerator (`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`,
-  **sorried**);
+  `Core/InfraredLemma.lean`);
 * the reduction of `Ψ_0` to the two bubbles of the Feynman gauge functional `B_F`, the vector
   bubble with the quadratic part `4 · conv + mag` of its numerator and the ghost bubble with the
   quadratic part `conv` (`S-prop:bare-polarisation`, Step 3; `S-lem:angular-coefficient`, steps
@@ -34,18 +34,12 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.latticeBubble N ξ`: the lattice bubble `I(ξ)` of `S-eq:bubble-integral`.
-* `CoreLean.WilsonLoop.IsLatticeBubbleNumerator N N₂`: the hypotheses of `S-lem:infrared` on the
-  numerator `N`, with quadratic part `N₂`; closed under sums and multiples, and satisfied by
-  `N₂` itself (`BubbleNumerator.isLatticeBubbleNumerator`).
 * `Matrix.realOuterBilin ι`: the bilinear map `(x, y) ↦ x yᵀ` with values in the complex
   matrices, through which the numerators of the symbols, contracted with `B_μν`, are bilinear
   maps of `Core/AngularCoefficient.lean`.
 
 ## Main statements
 
-* `IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`:
-  `S-lem:infrared`, `S-eq:infrared-expansion`; **sorried**.
 * `exists_bareSymbol_sub_feynmanBubbles_isBigO`: `Ψ_0` is the combination of the two bubbles of
   `B_F` up to `O(|ξ|²)`; **sorried**.  Given the infrared lemma it is equivalent to the next
   statement, since its numerators are only asserted to exist.
@@ -96,109 +90,6 @@ open scoped Topology Matrix.Norms.L2Operator
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-! ### The lattice bubble and the infrared lemma -/
-
-section Infrared
-
-variable {E V : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup V]
-  [NormedSpace ℝ V]
-
-/-- **The lattice bubble** (Supplement `S-eq:bubble-integral`):
-`I(ξ) = ∫_{[-π, π]^4} N(ℓ, ξ) / (s(ℓ) s(ℓ + ξ)) d⁴ℓ/(2π)⁴`, with the symbol
-`s(ℓ) = Σ_μ 4 sin²(ℓ_μ/2)` of the lattice Laplacian (`Del0`).  The integral is
-`infiniteVolumeIntegral`, the limit of the momentum sums of the tori (`S-lem:infinite-volume`). -/
-def latticeBubble (N : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → V)
-    (ξ : EuclideanSpace ℝ (Fin 4)) : V :=
-  infiniteVolumeIntegral (fun ℓ ξ ↦ (Del0 ℓ.ofLp * Del0 (ℓ + ξ).ofLp)⁻¹ • N ℓ ξ) ξ
-
-/-- **The numerators of the infrared lemma** (Supplement `S-lem:infrared`): `N` is three times
-continuously differentiable, even, `N(-ℓ, -ξ) = N(ℓ, ξ)`, and `N = N₂ + N_r` with the quadratic
-part `N₂` (a `BubbleNumerator`, homogeneous of degree `2` in `(ℓ, ξ)`) and
-`|N_r| ≤ C (|ℓ| + |ξ|)³` near `0`.  The source asks `N` to be a trigonometric polynomial in
-`(ℓ/2, ξ/2)`; its proof uses bounds on the derivatives of order `2` and `3` only.  `N(0, 0) = 0`,
-which the source also asks, follows (`IsLatticeBubbleNumerator.apply_zero_zero`). -/
-structure IsLatticeBubbleNumerator (N : E → E → V) (N₂ : BubbleNumerator E V) : Prop where
-  /-- `N` is `C³`. -/
-  contDiff : ContDiff ℝ 3 (Function.uncurry N)
-  /-- `N` is even. -/
-  apply_neg_neg : ∀ ℓ ξ, N (-ℓ) (-ξ) = N ℓ ξ
-  /-- `N - N₂ = O(|(ℓ, ξ)|³)` at `0`. -/
-  isBigO_sub : (fun x : E × E ↦ N x.1 x.2 - N₂ x.1 x.2) =O[𝓝 0] fun x ↦ ‖x‖ ^ 3
-
-namespace IsLatticeBubbleNumerator
-
-variable {N : E → E → V} {N₂ : BubbleNumerator E V}
-
-/-- A numerator of the infrared lemma vanishes at `(0, 0)`. -/
-theorem apply_zero_zero (hN : IsLatticeBubbleNumerator N N₂) : N 0 0 = 0 := by
-  have h := IsBigO.eq_zero_of_norm_pow (x₀ := (0 : E × E))
-    (hN.isBigO_sub.congr_right fun x ↦ by rw [sub_zero]) three_ne_zero
-  simpa [BubbleNumerator.apply_eq] using h
-
-/-- The numerators of the infrared lemma are closed under sums. -/
-theorem add {M : E → E → V} {M₂ : BubbleNumerator E V} (hN : IsLatticeBubbleNumerator N N₂)
-    (hM : IsLatticeBubbleNumerator M M₂) : IsLatticeBubbleNumerator (N + M) (N₂ + M₂) where
-  contDiff := hN.contDiff.add hM.contDiff
-  apply_neg_neg ℓ ξ := by simp only [Pi.add_apply, hN.apply_neg_neg, hM.apply_neg_neg]
-  isBigO_sub := (hN.isBigO_sub.add hM.isBigO_sub).congr_left fun x ↦ by
-    simp only [BubbleNumerator.coe_add, Pi.add_apply]
-    abel
-
-/-- The numerators of the infrared lemma are closed under multiplication by scalars. -/
-theorem smul (hN : IsLatticeBubbleNumerator N N₂) (r : ℝ) :
-    IsLatticeBubbleNumerator (r • N) (r • N₂) where
-  contDiff := hN.contDiff.const_smul r
-  apply_neg_neg ℓ ξ := by simp only [Pi.smul_apply, hN.apply_neg_neg]
-  isBigO_sub := (hN.isBigO_sub.const_smul_left r).congr_left fun x ↦ by
-    simp only [BubbleNumerator.coe_smul, Pi.smul_apply, smul_sub]
-
-end IsLatticeBubbleNumerator
-
-/-- **A quadratic numerator is a numerator of the infrared lemma**, with itself as quadratic
-part. -/
-theorem BubbleNumerator.isLatticeBubbleNumerator (N₂ : BubbleNumerator E V) :
-    IsLatticeBubbleNumerator (⇑N₂) N₂ where
-  contDiff := by
-    simp only [Function.uncurry_def, BubbleNumerator.apply_eq]
-    fun_prop
-  apply_neg_neg ℓ ξ := by simp only [BubbleNumerator.apply_eq, map_neg, neg_apply, neg_neg]
-  isBigO_sub := (isBigO_zero _ _).congr_left fun x ↦ (sub_self _).symm
-
-/-- **The infrared lemma** (Supplement `S-lem:infrared`, `S-eq:infrared-expansion`): for a
-numerator `N` with quadratic part `N₂` (`IsLatticeBubbleNumerator`), the lattice bubble is
-`I(ξ) = I(0) + Σ(ξ) ln(1/|ξ|) + O(|ξ|²)` as `ξ → 0`, with the coefficient
-`Σ(ξ) = (2π)⁻⁴ ∫_{S³} f₂(ω, ξ) dσ(ω)` of `N₂` (`BubbleNumerator.logCoefficient`).
-
-**Sorried**: the proof of the source (the parity `I(-ξ) = I(ξ)`, the outer region, the inner
-ball, and the annulus with `S-eq:annulus-split`) uses the calculus `DC(m)`
-(`Core/SecondDiffClass.lean`), the identity `S-eq:second-difference-identity` and the bound
-`|Δ²f - 2f₂| ≤ C |ξ|⁴ |ℓ|⁻⁶`
-(`BubbleNumerator.norm_secondCentralDiff_integrand_sub_quadraticPart_le`) and the shell
-integral of `f₂` (`BubbleNumerator.setIntegral_preimage_norm_Ioo_quadraticPart`); the
-classes `DC(m)` of the integrands come from the bounds on the derivatives of the numerator
-and from the closure of `DC(m)` under products and reciprocals (`SecondDiffClassWith.of_contDiff`,
-`SecondDiffClassWith.smul`, `SecondDiffClassWith.inv`).
-The last assertion of the source, that a bubble with one propagator is `C^∞` in `ξ`, is not
-stated here. -/
-theorem IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient
-    [CompleteSpace V]
-    {N : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → V}
-    {N₂ : BubbleNumerator (EuclideanSpace ℝ (Fin 4)) V} (hN : IsLatticeBubbleNumerator N N₂) :
-    (fun ξ ↦ latticeBubble N ξ - latticeBubble N 0 - Real.log (1 / ‖ξ‖) • N₂.logCoefficient ξ)
-      =O[𝓝 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  -- the tools of the proof of the source
-  have _ := @SecondDiffClassWith.of_contDiff (EuclideanSpace ℝ (Fin 4))
-    (EuclideanSpace ℝ (Fin 4)) V
-  have _ := @SecondDiffClassWith.smul (EuclideanSpace ℝ (Fin 4))
-    (EuclideanSpace ℝ (Fin 4)) V _ _ _ ℝ
-  have _ := @SecondDiffClassWith.inv (EuclideanSpace ℝ (Fin 4))
-    (EuclideanSpace ℝ (Fin 4)) _ _ ℝ
-  have _ := @BubbleNumerator.norm_secondCentralDiff_integrand_sub_quadraticPart_le _ _ _ _ _ _ N₂
-  have _ := @BubbleNumerator.setIntegral_preimage_norm_Ioo_quadraticPart _ _ _ _ _ _ N₂
-  sorry
-
-end Infrared
 
 /-! ### The outer form -/
 

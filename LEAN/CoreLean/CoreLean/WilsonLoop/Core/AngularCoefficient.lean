@@ -337,6 +337,24 @@ theorem logCoefficient_congr {N M : BubbleNumerator E V} (h : ∀ ℓ ξ, N ℓ 
   ext ξ
   rw [logCoefficient, logCoefficient, quadraticPart_congr h]
 
+/-- `Σ(0) = 0`. -/
+@[simp]
+theorem logCoefficient_zero_right : N.logCoefficient 0 = 0 := by
+  simp [logCoefficient, quadraticPart]
+
+/-- **`Σ(ξ) = O(|ξ|²)`** (Supplement, proof of `lem:infrared`):
+`|Σ(ξ)| ≤ (2π)^{-d} σ(S) (5 ‖n₀‖ + 2 ‖n₁‖ + ‖n₂‖) |ξ|²`, from the bound of `f₂` on the unit
+sphere (`BubbleNumerator.norm_quadraticPart_le`). -/
+theorem norm_logCoefficient_le (ξ : E) :
+    ‖N.logCoefficient ξ‖ ≤ ((2 * π) ^ finrank ℝ E)⁻¹ *
+      ((volume : Measure E).toSphere.real univ *
+        ((5 * ‖N.n₀‖ + 2 * ‖N.n₁‖ + ‖N.n₂‖) * ‖ξ‖ ^ 2)) := by
+  rw [logCoefficient, norm_smul, norm_inv, Real.norm_of_nonneg (by positivity)]
+  gcongr
+  refine (norm_integral_le_of_norm_le_const (.of_forall fun ω ↦ ?_)).trans_eq (mul_comm _ _)
+  refine (N.norm_quadraticPart_le ω ξ).trans_eq ?_
+  rw [norm_eq_of_mem_sphere ω, one_pow, div_one]
+
 /-- **`Σ(ξ) = (8π²)⁻¹ ⟨f₂(·, ξ)⟩` in dimension `4`** (Supplement, `lem:angular-coefficient`, step
 "Angular averages": `(2π)^{-4} |S³| = 1/(8π²)`), with the average `⟨·⟩` over `S³`. -/
 theorem logCoefficient_eq_inv_smul_average (hE : finrank ℝ E = 4) (ξ : E) :

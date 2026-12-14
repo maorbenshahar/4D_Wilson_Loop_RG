@@ -221,6 +221,7 @@ import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
 import CoreLean.WilsonLoop.Core.InfiniteVolume
 import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
 import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
+import CoreLean.WilsonLoop.Core.InfraredLemma
 import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.InsertionCovariance
 import CoreLean.WilsonLoop.Core.InsertionGroups
@@ -246,6 +247,7 @@ import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauTrivialField
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+import CoreLean.WilsonLoop.Core.LatticeBubble
 import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.LatticeTransport
