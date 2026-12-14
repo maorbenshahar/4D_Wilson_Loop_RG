@@ -255,7 +255,8 @@ theorem IsLatticeBubbleNumerator.exists_norm_setIntegral_closedBall_le
   have hI₀ : ∫ ℓ in B, ‖ℓ‖ ^ (-2 : ℝ) ≤ σ * (9 * ‖ξ‖ ^ 2 / 2) := by
     simpa using hI (a := 0) (by simp)
   have hi (a : EuclideanSpace ℝ (Fin 4)) : IntegrableOn (fun ℓ ↦ ‖ℓ + a‖ ^ (-2 : ℝ)) B :=
-    integrableOn_rpow_neg_norm_add (s := 2) (by norm_num) a (isCompact_closedBall _ _)
+    (locallyIntegrable_rpow_neg_norm_add (s := 2) (by simp; norm_num) a).integrableOn_isCompact
+      (isCompact_closedBall _ _)
   have hi₀ : IntegrableOn (fun ℓ ↦ ‖ℓ‖ ^ (-2 : ℝ)) B := by simpa using hi 0
   -- the bound
   have hξ' : ‖-ξ‖ ≤ ‖ξ‖ := (norm_neg ξ).le
@@ -294,16 +295,17 @@ theorem IsLatticeBubbleNumerator.exists_norm_setIntegral_annulus_sub_le
         (2 * Real.log (π / (4 * ‖ξ‖))) •
           ∫ ω, N₂.quadraticPart ω ξ ∂(volume : Measure (EuclideanSpace ℝ (Fin 4))).toSphere‖ ≤
         C * ‖ξ‖ ^ 2 := by
-  obtain ⟨C₀, hC₀⟩ := hN.secondDiffClass_latticeBubbleRemainder
-  set Cr := max C₀ 0
-  have hCr := hC₀.weaken (le_max_left C₀ 0)
+  obtain ⟨Cr, hCr₀, hCr⟩ : ∃ C, 0 ≤ C ∧ SecondDiffClassWith C (-1)
+      {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) |
+        0 < ‖p.1‖ ∧ ‖p.1‖ ≤ π / 2 ∧ ‖p.2‖ ≤ ‖p.1‖ / 2} (latticeBubbleRemainder N N₂) :=
+    let ⟨C₀, hC₀⟩ := hN.secondDiffClass_latticeBubbleRemainder
+    ⟨_, le_max_right C₀ 0, hC₀.weaken (le_max_left C₀ 0)⟩
   set K := 32 * (18 * ‖N₂.n₀‖ + 5 * ‖N₂.n₁‖ + 4 * ‖N₂.n₂‖)
   set σ := (volume : Measure (EuclideanSpace ℝ (Fin 4))).toSphere.real univ
   refine ⟨σ * (K / 8 + Cr * (π / 2)), fun ξ hξ₀ hξ ↦ ?_⟩
   have hπ := Real.pi_pos
   have hσ : 0 ≤ σ := measureReal_nonneg
   have hK : 0 ≤ K := by positivity
-  have hCr₀ : 0 ≤ Cr := le_max_right _ _
   have h4 : ((Module.finrank ℝ (EuclideanSpace ℝ (Fin 4)) : ℕ) : ℝ) = 4 := by simp
   have ha : 0 < 2 * ‖ξ‖ := by positivity
   have hab : 2 * ‖ξ‖ ≤ π / 2 := by linarith
@@ -348,7 +350,7 @@ theorem IsLatticeBubbleNumerator.exists_norm_setIntegral_annulus_sub_le
       norm_cast
     · refine (hCr.norm_secondCentralDiff_le hin).trans_eq ?_
       rw [← Real.rpow_intCast]
-      congr 1
+      norm_num
   -- the logarithm
   have hL : Real.log (π / 2 / (2 * ‖ξ‖)) = Real.log (π / (4 * ‖ξ‖)) := by
     congr 1

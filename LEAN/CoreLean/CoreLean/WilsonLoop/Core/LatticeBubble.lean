@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.InfiniteVolume
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
 
 /-!
@@ -77,6 +78,7 @@ def latticeBubble (N : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4)
     (ξ : EuclideanSpace ℝ (Fin 4)) : V :=
   infiniteVolumeIntegral (latticeBubbleIntegrand N) ξ
 
+/-- The lattice bubble as an integral over the Brillouin zone. -/
 theorem latticeBubble_eq (ξ : EuclideanSpace ℝ (Fin 4)) :
     latticeBubble N ξ =
       ((2 * π) ^ 4)⁻¹ • ∫ ℓ in cube (Fin 4) π, latticeBubbleIntegrand N ℓ ξ := by
@@ -97,9 +99,8 @@ theorem latticeBubble_neg (hN : ∀ ℓ ξ, N (-ℓ) (-ξ) = N ℓ ξ) (ξ : Euc
   have hc : (fun ℓ : EuclideanSpace ℝ (Fin 4) ↦ -ℓ) ⁻¹' cube (Fin 4) π = cube (Fin 4) π := by
     ext ℓ
     simp [mem_cube]
-  have h := (Measure.measurePreserving_neg (volume : Measure (EuclideanSpace ℝ (Fin 4)))
-    ).setIntegral_preimage_emb (measurableEmbedding_neg) (fun ℓ ↦ latticeBubbleIntegrand N ℓ ξ)
-    (cube (Fin 4) π)
+  have h := (Measure.measurePreserving_neg volume).setIntegral_preimage_emb measurableEmbedding_neg
+    (fun ℓ ↦ latticeBubbleIntegrand N ℓ ξ) (cube (Fin 4) π)
   have h' (x : EuclideanSpace ℝ (Fin 4)) :
       latticeBubbleIntegrand N (-x) ξ = latticeBubbleIntegrand N x (-ξ) := by
     rw [← latticeBubbleIntegrand_neg_neg hN, neg_neg]
@@ -280,16 +281,12 @@ theorem IsLatticeBubbleNumerator.exists_norm_latticeBubbleIntegrand_le
       show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)] at this
     linarith
   rcases (norm_nonneg ℓ).eq_or_lt with ha | ha
-  · rw [latticeBubbleIntegrand, norm_eq_zero.1 ha.symm]
-    simp only [Del0, WithLp.ofLp_zero, Pi.zero_apply, Complex.ofReal_zero, mul_zero,
-      Complex.exp_zero, sub_self, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-      zero_pow, Finset.sum_const_zero, zero_mul, inv_zero, zero_smul]
+  · rw [latticeBubbleIntegrand, norm_eq_zero.1 ha.symm, WithLp.ofLp_zero, Del0_zero, zero_mul,
+      inv_zero, zero_smul, norm_zero]
     positivity
   rcases (norm_nonneg (ℓ + η)).eq_or_lt with hb | hb
-  · rw [latticeBubbleIntegrand, norm_eq_zero.1 hb.symm]
-    simp only [Del0, WithLp.ofLp_zero, Pi.zero_apply, Complex.ofReal_zero, mul_zero,
-      Complex.exp_zero, sub_self, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-      zero_pow, Finset.sum_const_zero, mul_zero, inv_zero, zero_smul]
+  · rw [latticeBubbleIntegrand, norm_eq_zero.1 hb.symm, WithLp.ofLp_zero, Del0_zero, mul_zero,
+      inv_zero, zero_smul, norm_zero]
     positivity
   -- the numerator
   have hq : ((ℓ, η) : _ × _) ∈ closedBall (0 : EuclideanSpace ℝ (Fin 4) × _) (2 * π) := by
@@ -338,28 +335,19 @@ theorem IsLatticeBubbleNumerator.aestronglyMeasurable_latticeBubbleIntegrand
   exact (hs.measurable.inv.aestronglyMeasurable).smul
     (hN.contDiff.continuous.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable
 
-/-- `ℓ ↦ |ℓ + η|^{-s}`, `s < 4`, is integrable on every compact set. -/
-theorem integrableOn_rpow_neg_norm_add {s : ℝ} (hs : s < 4) (η : EuclideanSpace ℝ (Fin 4))
-    {K : Set (EuclideanSpace ℝ (Fin 4))} (hK : IsCompact K) :
-    IntegrableOn (fun ℓ ↦ ‖ℓ + η‖ ^ (-s)) K := by
-  have h := (measurePreserving_add_right volume η).integrableOn_comp_preimage
-    (measurableEmbedding_addRight η) (f := fun x : EuclideanSpace ℝ (Fin 4) ↦ ‖x‖ ^ (-s))
-    (s := (· + η) '' K)
-  rw [(measurableEmbedding_addRight η).injective.preimage_image] at h
-  exact h.2 ((locallyIntegrable_rpow_neg_norm (by simpa using hs)).integrableOn_isCompact
-    (hK.image (continuous_id.add continuous_const)))
-
 /-- **`G(·, η)` is integrable on the Brillouin zone** for `|η| ≤ π/3`
 (`IsLatticeBubbleNumerator.exists_norm_latticeBubbleIntegrand_le`). -/
 theorem IsLatticeBubbleNumerator.integrableOn_cube_latticeBubbleIntegrand
     (hN : IsLatticeBubbleNumerator N N₂) {η : EuclideanSpace ℝ (Fin 4)} (hη : ‖η‖ ≤ π / 3) :
     IntegrableOn (fun ℓ ↦ latticeBubbleIntegrand N ℓ η) (cube (Fin 4) π) := by
   obtain ⟨C, hC⟩ := hN.exists_norm_latticeBubbleIntegrand_le
-  have h₀ : IntegrableOn (fun ℓ ↦ ‖ℓ + 0‖ ^ (-(2 : ℝ))) (cube (Fin 4) π) :=
-    integrableOn_rpow_neg_norm_add (s := 2) (by norm_num) 0 isCompact_cube
-  simp only [add_zero] at h₀
-  refine Integrable.mono' ((h₀.add (integrableOn_rpow_neg_norm_add (s := 2) (by norm_num) η
-    isCompact_cube)).const_mul C) (hN.aestronglyMeasurable_latticeBubbleIntegrand η) ?_
+  have hs : (2 : ℝ) < Module.finrank ℝ (EuclideanSpace ℝ (Fin 4)) := by simp; norm_num
+  have h₀ := (locallyIntegrable_rpow_neg_norm hs (μ := volume)).integrableOn_isCompact
+    (isCompact_cube (a := π))
+  have h₁ := (locallyIntegrable_rpow_neg_norm_add hs η (μ := volume)).integrableOn_isCompact
+    (isCompact_cube (a := π))
+  refine Integrable.mono' ((h₀.add h₁).const_mul C)
+    (hN.aestronglyMeasurable_latticeBubbleIntegrand η) ?_
   filter_upwards [ae_restrict_mem measurableSet_cube] with ℓ hℓ
   exact hC ℓ hℓ η hη
 

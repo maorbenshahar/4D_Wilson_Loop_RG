@@ -461,6 +461,7 @@ import CoreLean.WilsonLoop.Core.Scales
 import CoreLean.WilsonLoop.Core.ScalesCellCentres
 import CoreLean.WilsonLoop.Core.ScalesDilation
 import CoreLean.WilsonLoop.Core.SecondDiffClass
+import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
