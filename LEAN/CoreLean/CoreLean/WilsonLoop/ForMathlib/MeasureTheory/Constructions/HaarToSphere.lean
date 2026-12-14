@@ -38,13 +38,15 @@ linear isometries and the antipodal map.
   homogeneous of degree `n`, `∫_{a < ‖x‖ ≤ b} ‖x‖^{-(d+n)} g dμ = log(b / a) · ∫_S g dσ`.
 * `MeasureTheory.setIntegral_preimage_norm_fun_norm`: radial integrands on a shell,
   `∫_{‖x‖ ∈ I} f(‖x‖) dμ = σ(S) · ∫_I r^{d-1} f(r) dr`; and the powers of the norm,
-  `MeasureTheory.setIntegral_preimage_norm_Ioc_rpow` (`p ≠ -d`),
+  `MeasureTheory.setIntegral_preimage_norm_Ioc_rpow`,
+  `MeasureTheory.setIntegral_preimage_norm_Ioo_rpow` (`p ≠ -d`),
   `MeasureTheory.setIntegral_preimage_norm_Ioc_rpow_neg_finrank` (`p = -d`, the logarithm),
   `MeasureTheory.setIntegral_preimage_norm_Ioi_rpow` (`p < -d`),
   `MeasureTheory.setIntegral_ball_norm_rpow` and `MeasureTheory.integrableOn_ball_norm_rpow`
   (`p > -d`).
 * `MeasureTheory.setIntegral_closedBall_norm_rpow`: the integral of `‖x‖^p` over a closed ball;
-  the integrability is Mathlib's `locallyIntegrable_of_norm_le_rpow`.
+  the integrability is Mathlib's `locallyIntegrable_of_norm_le_rpow`;
+  `MeasureTheory.setIntegral_closedBall_norm_add_rpow_le`: the integral of a translate.
 * `LinearIsometryEquiv.measurePreserving_toSphere`,
   `MeasureTheory.integral_toSphere_comp_linearIsometryEquiv`: a linear isometry equivalence that
   preserves `μ` (for instance any linear isometry of `E`, `μ` additive Haar) preserves `σ`.
@@ -322,6 +324,18 @@ theorem setIntegral_preimage_norm_Ioc_rpow {a b p : ℝ} (ha : 0 < a) (hab : a �
     integral_rpow (.inr ⟨fun h ↦ hp (by linarith), by simp [uIcc_of_le hab, ha.not_ge]⟩),
     sub_add_cancel]
 
+/-- **Powers of the norm on an open shell**: for `p ≠ -d` and `0 < a ≤ b`,
+`∫_{a < ‖x‖ < b} ‖x‖^p dμ = σ(S) (b^{p+d} - a^{p+d}) / (p + d)`, as on the half-open shell
+(`setIntegral_preimage_norm_Ioc_rpow`). -/
+theorem setIntegral_preimage_norm_Ioo_rpow {a b p : ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hp : p ≠ -(dim E : ℝ)) :
+    ∫ x in norm ⁻¹' Ioo a b, ‖x‖ ^ p ∂μ =
+      μ.toSphere.real univ * ((b ^ (p + dim E) - a ^ (p + dim E)) / (p + dim E)) := by
+  rw [← setIntegral_preimage_norm_Ioc_rpow μ ha hab hp,
+    setIntegral_preimage_norm_fun_norm μ measurableSet_Ioo (fun r hr ↦ ha.trans hr.1) (· ^ p),
+    setIntegral_preimage_norm_fun_norm μ measurableSet_Ioc (fun r hr ↦ ha.trans hr.1) (· ^ p),
+    integral_Ioc_eq_integral_Ioo]
+
 /-- **The logarithmic shell integral**: `∫_{a < ‖x‖ ≤ b} ‖x‖^{-d} dμ = σ(S) log (b / a)` for
 `0 < a ≤ b`; in `ℝ⁴`, `∫_{μ < |x| ≤ 1} |x|^{-4} dx = 2π² log μ⁻¹`. -/
 theorem setIntegral_preimage_norm_Ioc_rpow_neg_finrank {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
@@ -391,6 +405,32 @@ theorem setIntegral_closedBall_norm_rpow [Nontrivial E] {p r : ℝ} (hp : -(dim 
       μ.toSphere.real univ * (r ^ (p + dim E) / (p + dim E)) := by
   rw [setIntegral_congr_set (Measure.addHaar_closedBall_ae_eq_ball μ 0 r),
     setIntegral_ball_norm_rpow μ hp hr]
+
+/-- **Translated powers of the norm on a closed ball**: for `p > -d`, `r ≥ 0` and any `a`,
+`∫_{‖x‖ ≤ r} ‖x + a‖^p dμ ≤ σ(S) (r + ‖a‖)^{p+d} / (p + d)`, the closed ball `‖x + a‖ ≤ r`
+lying in the closed ball of radius `r + ‖a‖`.  In `ℝ⁴` this bounds the integrals of
+`|ℓ ± ξ|^{-2}` over the inner ball `|ℓ| ≤ 2|ξ|` in the proof of `lem:infrared` of the Balaban
+supplement. -/
+theorem setIntegral_closedBall_norm_add_rpow_le [Nontrivial E] {p r : ℝ} (hp : -(dim E : ℝ) < p)
+    (hr : 0 ≤ r) (a : E) :
+    ∫ x in closedBall (0 : E) r, ‖x + a‖ ^ p ∂μ ≤
+      μ.toSphere.real univ * ((r + ‖a‖) ^ (p + dim E) / (p + dim E)) := by
+  have h := (measurePreserving_add_right μ a).setIntegral_preimage_emb
+    (measurableEmbedding_addRight a) (fun y ↦ ‖y‖ ^ p) (closedBall a r)
+  have hpre : (· + a) ⁻¹' closedBall a r = closedBall (0 : E) r := by
+    ext x
+    simp [dist_eq_norm]
+  rw [hpre] at h
+  rw [h, ← setIntegral_closedBall_norm_rpow μ hp (by positivity)]
+  refine setIntegral_mono_set ?_ (.of_forall fun y ↦ by positivity) (.of_forall fun y hy ↦ ?_)
+  · exact (integrableOn_ball_norm_rpow μ hp (r + ‖a‖ + 1)).mono_set
+      (closedBall_subset_ball (by linarith))
+  · have hy : dist y a ≤ r := hy
+    rw [mem_closedBall_zero_iff]
+    rw [dist_eq_norm] at hy
+    calc ‖y‖ = ‖y - a + a‖ := by rw [sub_add_cancel]
+      _ ≤ ‖y - a‖ + ‖a‖ := norm_add_le _ _
+      _ ≤ r + ‖a‖ := by linarith
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
 /-- The cone `(0, 1) • A` over a subset `A` of the unit sphere is carried by a linear isometry

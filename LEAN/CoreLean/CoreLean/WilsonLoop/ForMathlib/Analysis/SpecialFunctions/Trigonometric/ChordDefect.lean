@@ -1,0 +1,151 @@
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+
+/-!
+# The defect of the chord: `x² - ‖e^{ix} - 1‖²`
+
+The squared chord `‖e^{ix} - 1‖² = 4 sin²(x/2) = 2 - 2 cos x` is `x²` up to the defect
+`x² - ‖e^{ix} - 1‖² = O(x⁴)`.  This file bounds the defect, its first difference and its central
+second difference, and bounds the chord below on `|x| ≤ 4π/3`.
+
+## Main statements
+
+* `Real.norm_exp_I_mul_ofReal_sub_one_sq`: `‖e^{ix} - 1‖² = 2 - 2 cos x`.
+* `Real.abs_cos_sub_one_add_sq_div_two_le`: `|cos x - (1 - x²/2)| ≤ x⁴/24` for every real `x`
+  (Mathlib's `Real.cos_bound` has `|x| ≤ 1` and the constant `5/96`).
+* `Real.abs_sq_sub_norm_exp_I_mul_ofReal_sub_one_sq_le`: `|x² - ‖e^{ix} - 1‖²| ≤ x⁴/12`.
+* `Real.abs_chordDefect_add_sub_le`, `Real.abs_chordDefect_add_add_sub_le`: the first difference
+  of the defect is at most `|y| (|x| + |y|)³`, the central second difference at most
+  `y⁴/6 + x² y²`.
+* `Real.sq_div_pi_sq_le_norm_exp_I_mul_ofReal_sub_one_sq`: `x²/π² ≤ ‖e^{ix} - 1‖²` for
+  `|x| ≤ 4π/3`; for `|x| ≤ π` Jordan's inequality gives the constant `4/π²`.
+
+## References
+
+* Balaban supplement, proof of `lem:infrared`, "A calculus of second differences": "From
+  `cos(ℓ ± ξ) = cos ℓ cos ξ ∓ sin ℓ sin ξ`, `|x - sin x| ≤ 2|x|³`, and `|2 - 2cos y - y²| ≤ 5y⁴`
+  one obtains ... `r_s(ℓ + ξ) ∈ DC(4)`", and "`s(p) ≥ (36/25π²)|p|²` when all `|p_μ| ≤ 5π/4`".
+-/
+
+open Complex
+
+namespace Real
+
+/-- The squared chord: `‖e^{ix} - 1‖² = 2 - 2 cos x`. -/
+theorem norm_exp_I_mul_ofReal_sub_one_sq (x : ℝ) : ‖cexp (I * x) - 1‖ ^ 2 = 2 - 2 * cos x := by
+  rw [Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul, Real.norm_two, mul_pow, Real.norm_eq_abs,
+    sq_abs]
+  have h := cos_two_mul (x / 2)
+  rw [show 2 * (x / 2) = x by ring] at h
+  linarith [sin_sq_add_cos_sq (x / 2)]
+
+/-- `|cos x - (1 - x²/2)| ≤ x⁴/24` for every real `x`. -/
+theorem abs_cos_sub_one_add_sq_div_two_le (x : ℝ) : |cos x - (1 - x ^ 2 / 2)| ≤ x ^ 4 / 24 := by
+  have h := norm_exp_I_mul_ofReal_sub_sum_le 4 x
+  have e : (cexp (I * x) - ∑ k ∈ Finset.range 4, (I * x) ^ k / (k.factorial : ℂ)).re =
+      cos x - (1 - x ^ 2 / 2) := by
+    have hexp : (cexp (I * x)).re = cos x := by rw [mul_comm, exp_ofReal_mul_I_re]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, sub_re, add_re, hexp]
+    norm_num [Nat.factorial, mul_pow, pow_succ, ← ofReal_mul, div_re]
+    ring
+  rw [← e]
+  refine (abs_re_le_norm _).trans (h.trans_eq ?_)
+  rw [show |x| ^ 4 = x ^ 4 by rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, sq_abs, ← pow_mul]]
+  norm_num [Nat.factorial]
+
+/-- The defect of the chord: `|x² - ‖e^{ix} - 1‖²| ≤ x⁴/12`. -/
+theorem abs_sq_sub_norm_exp_I_mul_ofReal_sub_one_sq_le (x : ℝ) :
+    |x ^ 2 - ‖cexp (I * x) - 1‖ ^ 2| ≤ x ^ 4 / 12 := by
+  rw [norm_exp_I_mul_ofReal_sub_one_sq,
+    show x ^ 2 - (2 - 2 * cos x) = 2 * (cos x - (1 - x ^ 2 / 2)) by ring, abs_mul, abs_two]
+  linarith [abs_cos_sub_one_add_sq_div_two_le x]
+
+/-- `0 ≤ 1 - cos x ≤ x²/2`. -/
+private theorem one_sub_cos_mem (x : ℝ) : 0 ≤ 1 - cos x ∧ 1 - cos x ≤ x ^ 2 / 2 :=
+  ⟨sub_nonneg.2 (cos_le_one x), by linarith [one_sub_sq_div_two_le_cos (x := x)]⟩
+
+/-- **The first difference of the defect of the chord**:
+`|(x + y)² - ‖e^{i(x+y)} - 1‖² - (x² - ‖e^{ix} - 1‖²)| ≤ |y| (|x| + |y|)³`. -/
+theorem abs_chordDefect_add_sub_le (x y : ℝ) :
+    |(x + y) ^ 2 - ‖cexp (I * (x + y : ℝ)) - 1‖ ^ 2 - (x ^ 2 - ‖cexp (I * x) - 1‖ ^ 2)| ≤
+      |y| * (|x| + |y|) ^ 3 := by
+  simp only [norm_exp_I_mul_ofReal_sub_one_sq]
+  rw [show (x + y) ^ 2 - (2 - 2 * cos (x + y)) - (x ^ 2 - (2 - 2 * cos x)) =
+      2 * (cos y - (1 - y ^ 2 / 2)) + 2 * ((1 - cos y) * (1 - cos x)) + 2 * ((x - sin x) * y) +
+        2 * (sin x * (y - sin y)) by rw [cos_add]; ring]
+  have h₁ := abs_cos_sub_one_add_sq_div_two_le y
+  have h₂ : |(1 - cos y) * (1 - cos x)| ≤ y ^ 2 / 2 * (x ^ 2 / 2) := by
+    rw [abs_mul, abs_of_nonneg (one_sub_cos_mem y).1, abs_of_nonneg (one_sub_cos_mem x).1]
+    exact mul_le_mul (one_sub_cos_mem y).2 (one_sub_cos_mem x).2 (one_sub_cos_mem x).1
+      (by positivity)
+  have h₃ : |(x - sin x) * y| ≤ |x| ^ 3 / 6 * |y| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right (abs_sub_sin_le x) (abs_nonneg y)
+  have h₄ : |sin x * (y - sin y)| ≤ |x| * (|y| ^ 3 / 6) := by
+    rw [abs_mul]
+    exact mul_le_mul abs_sin_le_abs (abs_sub_sin_le y) (abs_nonneg _) (abs_nonneg x)
+  refine ((abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans
+    (add_le_add (abs_add_le _ _) le_rfl)) le_rfl)).trans ?_
+  simp only [abs_mul (2 : ℝ), abs_two]
+  have hx := abs_nonneg x
+  have hy := abs_nonneg y
+  have hx2 : x ^ 2 = |x| ^ 2 := (sq_abs x).symm
+  have hy2 : y ^ 2 = |y| ^ 2 := (sq_abs y).symm
+  have hy4 : y ^ 4 = |y| ^ 4 := by rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, pow_mul, sq_abs]
+  rw [hx2, hy2] at h₂
+  rw [hy4] at h₁
+  nlinarith [mul_nonneg hx hy, mul_nonneg (mul_nonneg hx hx) hy, mul_nonneg (mul_nonneg hy hy) hx,
+    pow_nonneg hy 4, pow_nonneg hy 3, mul_nonneg (pow_nonneg hx 3) hy,
+    mul_nonneg (pow_nonneg hy 3) hx, mul_nonneg (pow_nonneg hx 2) (pow_nonneg hy 2)]
+
+/-- **The central second difference of the defect of the chord**:
+`|d(x + y) + d(x - y) - 2 d(x)| ≤ y⁴/6 + x² y²` for `d(x) = x² - ‖e^{ix} - 1‖²`. -/
+theorem abs_chordDefect_add_add_sub_le (x y : ℝ) :
+    |(x + y) ^ 2 - ‖cexp (I * (x + y : ℝ)) - 1‖ ^ 2 +
+      ((x - y) ^ 2 - ‖cexp (I * (x - y : ℝ)) - 1‖ ^ 2) - 2 * (x ^ 2 - ‖cexp (I * x) - 1‖ ^ 2)| ≤
+      y ^ 4 / 6 + x ^ 2 * y ^ 2 := by
+  simp only [norm_exp_I_mul_ofReal_sub_one_sq]
+  rw [show (x + y) ^ 2 - (2 - 2 * cos (x + y)) + ((x - y) ^ 2 - (2 - 2 * cos (x - y))) -
+      2 * (x ^ 2 - (2 - 2 * cos x)) =
+      4 * (cos y - (1 - y ^ 2 / 2)) + 4 * ((1 - cos x) * (1 - cos y)) by
+    rw [cos_add, cos_sub]; ring]
+  have h₁ := abs_cos_sub_one_add_sq_div_two_le y
+  have h₂ : |(1 - cos x) * (1 - cos y)| ≤ x ^ 2 / 2 * (y ^ 2 / 2) := by
+    rw [abs_mul, abs_of_nonneg (one_sub_cos_mem y).1, abs_of_nonneg (one_sub_cos_mem x).1]
+    exact mul_le_mul (one_sub_cos_mem x).2 (one_sub_cos_mem y).2 (one_sub_cos_mem y).1
+      (by positivity)
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, abs_mul, show |(4 : ℝ)| = 4 by norm_num]
+  linarith
+
+/-- **A lower bound of the chord beyond `π`**: `x²/π² ≤ ‖e^{ix} - 1‖²` for `|x| ≤ 4π/3`.  For
+`|x| ≤ π` Jordan's inequality gives `4x²/π²`. -/
+theorem sq_div_pi_sq_le_norm_exp_I_mul_ofReal_sub_one_sq {x : ℝ} (hx : |x| ≤ 4 * π / 3) :
+    x ^ 2 / π ^ 2 ≤ ‖cexp (I * x) - 1‖ ^ 2 := by
+  have hπ := pi_pos
+  -- with `z = |x|/4 ∈ [0, π/3]`: `sin(2z) = 2 sin z cos z ≥ 2 (2z/π) (1/2)`
+  set z := |x| / 4
+  have hz₀ : 0 ≤ z := by positivity
+  have hz : z ≤ π / 3 := by simp only [z]; linarith
+  have hsin : 2 / π * z ≤ sin z := mul_le_sin hz₀ (by linarith)
+  have hcos : 1 / 2 ≤ cos z := by
+    rw [← cos_pi_div_three]
+    exact cos_le_cos_of_nonneg_of_le_pi hz₀ (by linarith) hz
+  have hsin₀ : 0 ≤ sin z := sin_nonneg_of_nonneg_of_le_pi hz₀ (by linarith)
+  have h2 : 2 * z / π ≤ sin (2 * z) := by
+    rw [sin_two_mul]
+    have : 2 / π * z * 1 ≤ 2 * sin z * cos z := by
+      have := mul_le_mul hsin hcos (by norm_num) hsin₀
+      nlinarith
+    calc 2 * z / π = 2 / π * z * 1 := by ring
+      _ ≤ _ := this
+  have h2₀ : 0 ≤ 2 * z / π := by positivity
+  rw [norm_exp_I_mul_ofReal_sub_one_sq, ← cos_abs x, show |x| = 2 * (2 * z) by simp only [z]; ring,
+    cos_two_mul', show x ^ 2 = (2 * (2 * z)) ^ 2 by simp only [z]; rw [← sq_abs x]; ring]
+  have hsq := pow_le_pow_left₀ h2₀ h2 2
+  have hcs := sin_sq_add_cos_sq (2 * z)
+  have : (2 * (2 * z)) ^ 2 / π ^ 2 = 4 * (2 * z / π) ^ 2 := by ring
+  rw [this]
+  nlinarith
+
+end Real
