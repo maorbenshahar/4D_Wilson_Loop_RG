@@ -1,5 +1,6 @@
 import CoreLean.MomentumFibre
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
 
 /-!
 # Elementary bounds of upstream's momentum-space symbols
@@ -16,6 +17,9 @@ and which the minimiser of Supplement `S-lem:alias-summability` and the levels o
 
 ## Main statements
 
+* `Del0_eq_sum_cos`, `Del0_zero`, `Del0_neg`, `Del0_nonneg`, `contDiff_Del0`, `continuous_Del0`:
+  `Δ₀(p) = Σ_μ (2 - 2 cos p_μ)` is a smooth, even, nonnegative function vanishing at `0`.
+* `sum_sq_sub_Del0`: `|p|² - Δ₀(p) = Σ_μ chordDefect p_μ` (`Real.chordDefect`).
 * `Del0_pos`, `Del_shift_pos`, `uk_ne_zero`: the positivity of `Δ₀(p)`, of `Δ` at the aliases
   of `p`, and of `|u_k(p)|`, for `p ∈ [-π, π]^4 \ {0}` (Core `prop:momentum-space`(i), (ii)).
 * `phi_pos`, `inv_phi_le`: `φ_μ(p) > 0` and `φ_μ(p)⁻¹ ≤ γ_0⁻¹ Δ₀(p)`, `γ_0 = (2/π)^{12}`, for
@@ -54,6 +58,37 @@ open Finset
 noncomputable section
 
 namespace CoreLean.MomentumSymbols
+
+/-! ### The symbol of the Laplacian of the unit lattice -/
+
+/-- `Δ₀(p) = Σ_μ (2 - 2 cos p_μ)`. -/
+theorem Del0_eq_sum_cos (p : Fin 4 → ℝ) : Del0 p = ∑ μ, (2 - 2 * Real.cos (p μ)) := by
+  simp only [Del0, Complex.norm_exp_I_mul_ofReal_sub_one_sq]
+
+@[simp]
+theorem Del0_zero : Del0 0 = 0 := by
+  simp [Del0_eq_sum_cos]
+
+/-- `Δ₀` is even. -/
+@[simp]
+theorem Del0_neg (p : Fin 4 → ℝ) : Del0 (-p) = Del0 p := by
+  simp only [Del0_eq_sum_cos, Pi.neg_apply, Real.cos_neg]
+
+theorem Del0_nonneg (p : Fin 4 → ℝ) : 0 ≤ Del0 p :=
+  sum_nonneg fun _ _ ↦ sq_nonneg _
+
+theorem contDiff_Del0 {n : WithTop ℕ∞} : ContDiff ℝ n Del0 := by
+  simp only [funext Del0_eq_sum_cos]
+  fun_prop
+
+theorem continuous_Del0 : Continuous Del0 :=
+  contDiff_Del0.continuous (n := 0)
+
+/-- **The defect of `Δ₀`** from `|p|²`, by coordinates: `|p|² - Δ₀(p) = Σ_μ chordDefect p_μ`. -/
+theorem sum_sq_sub_Del0 (p : Fin 4 → ℝ) :
+    ∑ μ, p μ ^ 2 - Del0 p = ∑ μ, Real.chordDefect (p μ) := by
+  rw [Del0_eq_sum_cos, ← sum_sub_distrib]
+  rfl
 
 /-- `Δ₀(p) > 0` for `p ∈ [-π, π]^4 \ {0}` (`Del0_bounds`). -/
 theorem Del0_pos {p : Fin 4 → ℝ} (hp : ∀ ν, |p ν| ≤ Real.pi) (hp0 : p ≠ 0) : 0 < Del0 p :=

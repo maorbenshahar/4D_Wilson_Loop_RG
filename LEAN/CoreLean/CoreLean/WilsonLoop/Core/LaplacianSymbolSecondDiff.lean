@@ -1,7 +1,7 @@
-import CoreLean.MomentumPhi
+import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.Core.SecondDiffClass
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The symbol of the lattice Laplacian in the calculus of second differences
@@ -19,8 +19,8 @@ propagator.
 
 ## Main statements
 
-* `MomentumSymbols.Del0_eq_sum_cos`, `MomentumSymbols.Del0_neg`, `MomentumSymbols.Del0_nonneg`,
-  `MomentumSymbols.contDiff_Del0`, `MomentumSymbols.continuous_Del0`, `contDiff_Del0_ofLp`.
+* `norm_sq_sub_Del0_ofLp`: `r_s(p) = Σ_μ chordDefect p_μ`, from `MomentumSymbols.sum_sq_sub_Del0`
+  (the basic API of `Del0` is in `Core/MomentumSymbolsAPI.lean`); `contDiff_Del0_ofLp`.
 * `Del0_ofLp_le_norm_sq`: `s(p) ≤ |p|²` for every `p`.
 * `norm_sq_div_pi_sq_le_Del0_ofLp`: `|p|²/π² ≤ s(p)` when all `|p_μ| ≤ 4π/3` (the source has
   `(36/25π²) |p|²` for `|p_μ| ≤ 5π/4`; in the Brillouin zone `MomentumSymbols.Del0_bounds` gives
@@ -38,42 +38,20 @@ propagator.
   `lem:infrared`, "A calculus of second differences".
 -/
 
-open Complex Set EuclideanSpace
+open Set EuclideanSpace
 open scoped Real
 
 noncomputable section
-
-namespace CoreLean.MomentumSymbols
-
-/-- `Δ₀(p) = Σ_μ (2 - 2 cos p_μ)`. -/
-theorem Del0_eq_sum_cos (p : Fin 4 → ℝ) : Del0 p = ∑ μ, (2 - 2 * Real.cos (p μ)) := by
-  simp only [Del0, Real.norm_exp_I_mul_ofReal_sub_one_sq]
-
-/-- `Δ₀` is even. -/
-@[simp]
-theorem Del0_neg (p : Fin 4 → ℝ) : Del0 (-p) = Del0 p := by
-  simp only [Del0_eq_sum_cos, Pi.neg_apply, Real.cos_neg]
-
-theorem Del0_nonneg (p : Fin 4 → ℝ) : 0 ≤ Del0 p :=
-  Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-
-theorem contDiff_Del0 {n : WithTop ℕ∞} : ContDiff ℝ n Del0 := by
-  simp only [funext Del0_eq_sum_cos]
-  fun_prop
-
-theorem continuous_Del0 : Continuous Del0 :=
-  contDiff_Del0.continuous (n := 0)
-
-end CoreLean.MomentumSymbols
 
 namespace CoreLean.WilsonLoop
 
 open CoreLean.MomentumSymbols
 
-/-- The defect `|p|² - s(p)` of the symbol of the lattice Laplacian, by coordinates. -/
+/-- The defect `r_s(p) = |p|² - s(p)` of the symbol of the lattice Laplacian, by coordinates:
+`r_s(p) = Σ_μ chordDefect p_μ`. -/
 theorem norm_sq_sub_Del0_ofLp (p : EuclideanSpace ℝ (Fin 4)) :
-    ‖p‖ ^ 2 - Del0 p.ofLp = ∑ μ, (p μ ^ 2 - ‖cexp (I * p μ) - 1‖ ^ 2) := by
-  rw [EuclideanSpace.norm_sq_eq, Del0, ← Finset.sum_sub_distrib]
+    ‖p‖ ^ 2 - Del0 p.ofLp = ∑ μ, Real.chordDefect (p μ) := by
+  rw [EuclideanSpace.norm_sq_eq, ← sum_sq_sub_Del0]
   simp only [Real.norm_eq_abs, sq_abs]
 
 /-- **`s(p) ≤ |p|²`** for every `p`. -/
@@ -92,26 +70,15 @@ theorem norm_sq_div_pi_sq_le_Del0_ofLp {p : EuclideanSpace ℝ (Fin 4)}
   rw [Real.norm_eq_abs, sq_abs]
   exact Real.sq_div_pi_sq_le_norm_exp_I_mul_ofReal_sub_one_sq (hp μ)
 
-/-- `Σ_μ p_μ⁴ ≤ |p|⁴`. -/
-private theorem sum_pow_four_le (p : EuclideanSpace ℝ (Fin 4)) : ∑ μ, p μ ^ 4 ≤ ‖p‖ ^ 4 := by
-  have h (μ : Fin 4) : p μ ^ 4 ≤ ‖p‖ ^ 2 * p μ ^ 2 := by
-    have := pow_le_pow_left₀ (norm_nonneg _) (PiLp.norm_apply_le p μ) 2
-    rw [Real.norm_eq_abs, sq_abs] at this
-    nlinarith [sq_nonneg (p μ)]
-  refine (Finset.sum_le_sum fun μ _ ↦ h μ).trans_eq ?_
-  rw [← Finset.mul_sum, show ‖p‖ ^ 4 = ‖p‖ ^ 2 * ‖p‖ ^ 2 by ring, EuclideanSpace.norm_sq_eq]
-  simp only [Real.norm_eq_abs, sq_abs]
-
 /-- **The defect of the symbol of the lattice Laplacian is of order four**:
 `|r_s(p)| = ||p|² - s(p)| ≤ |p|⁴/12`. -/
 theorem abs_norm_sq_sub_Del0_ofLp_le (p : EuclideanSpace ℝ (Fin 4)) :
     |‖p‖ ^ 2 - Del0 p.ofLp| ≤ ‖p‖ ^ 4 / 12 := by
   rw [norm_sq_sub_Del0_ofLp]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  refine (Finset.sum_le_sum fun μ _ ↦
-    Real.abs_sq_sub_norm_exp_I_mul_ofReal_sub_one_sq_le (p μ)).trans ?_
+  refine (Finset.sum_le_sum fun μ _ ↦ Real.abs_chordDefect_le (p μ)).trans ?_
   rw [← Finset.sum_div]
-  exact div_le_div_of_nonneg_right (sum_pow_four_le p) (by norm_num)
+  exact div_le_div_of_nonneg_right (EuclideanSpace.sum_pow_four_le p) (by norm_num)
 
 /-- **`r_s(ℓ + ξ) ∈ DC(4)`** on `|ξ| ≤ |ℓ|/2`, for the defect `r_s(p) = |p|² - s(p)` of the
 symbol of the lattice Laplacian (Balaban supplement, proof of `lem:infrared`, "A calculus of
@@ -134,8 +101,8 @@ theorem secondDiffClassWith_norm_sq_sub_Del0_add :
   · rw [Real.norm_eq_abs, add_zero, norm_sq_sub_Del0_ofLp, norm_sq_sub_Del0_ofLp,
       ← Finset.sum_sub_distrib, show (4 : ℤ) - 1 = 3 by norm_num, zpow_ofNat]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    have hterm (μ : Fin 4) : |(ℓ + ξ) μ ^ 2 - ‖cexp (I * ((ℓ + ξ) μ : ℝ)) - 1‖ ^ 2 -
-        (ℓ μ ^ 2 - ‖cexp (I * (ℓ μ : ℝ)) - 1‖ ^ 2)| ≤ 27 / 8 * (‖ξ‖ * ‖ℓ‖ ^ 3) := by
+    have hterm (μ : Fin 4) : |Real.chordDefect ((ℓ + ξ) μ) - Real.chordDefect (ℓ μ)| ≤
+        27 / 8 * (‖ξ‖ * ‖ℓ‖ ^ 3) := by
       rw [PiLp.add_apply]
       refine (Real.abs_chordDefect_add_sub_le _ _).trans ?_
       have h₁ : |ℓ μ| + |ξ μ| ≤ 3 / 2 * ‖ℓ‖ := by linarith [hcξ μ, hcℓ μ]
@@ -153,10 +120,8 @@ theorem secondDiffClassWith_norm_sq_sub_Del0_add :
     simp only [norm_sq_sub_Del0_ofLp]
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    have hterm (μ : Fin 4) : |(ℓ + ξ) μ ^ 2 - ‖cexp (I * ((ℓ + ξ) μ : ℝ)) - 1‖ ^ 2 +
-        ((ℓ - ξ) μ ^ 2 - ‖cexp (I * ((ℓ - ξ) μ : ℝ)) - 1‖ ^ 2) -
-        (ℓ μ ^ 2 - ‖cexp (I * (ℓ μ : ℝ)) - 1‖ ^ 2 + (ℓ μ ^ 2 - ‖cexp (I * (ℓ μ : ℝ)) - 1‖ ^ 2))| ≤
-        25 / 24 * (‖ξ‖ ^ 2 * ‖ℓ‖ ^ 2) := by
+    have hterm (μ : Fin 4) : |Real.chordDefect ((ℓ + ξ) μ) + Real.chordDefect ((ℓ - ξ) μ) -
+        (Real.chordDefect (ℓ μ) + Real.chordDefect (ℓ μ))| ≤ 25 / 24 * (‖ξ‖ ^ 2 * ‖ℓ‖ ^ 2) := by
       rw [PiLp.add_apply, PiLp.sub_apply, ← two_mul]
       refine (Real.abs_chordDefect_add_add_sub_le _ _).trans ?_
       have h₁ : ξ μ ^ 2 ≤ ‖ξ‖ ^ 2 := by
