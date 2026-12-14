@@ -15,12 +15,13 @@ bounded on `[-π, π]^4 \ 0`, from
   with the coefficient `Σ = BubbleNumerator.logCoefficient` of the quadratic part `N₂` of its
   numerator (`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`,
   `Core/InfraredLemma.lean`);
-* the reduction of `Ψ_0` to the two bubbles of the Feynman gauge functional `B_F`, the vector
-  bubble with the quadratic part `4 · conv + mag` of its numerator and the ghost bubble with the
-  quadratic part `conv` (`S-prop:bare-polarisation`, Step 3; `S-lem:angular-coefficient`, steps
-  "Expansion" and "Traces"; `S-lem:naive-continuum`; the vanishing of the affine part of `Ψ_F`):
-  `Ψ_0(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`
-  (`exists_bareSymbol_sub_feynmanBubbles_isBigO`, **sorried**);
+* the reduction of `Ψ_0` to the two bubbles of the Feynman gauge functional `B_F`, whose
+  numerators are the fibre traces of the lattice vertex symbols (`S-prop:bare-polarisation`,
+  Step 3; `S-lem:angular-coefficient`, step "Expansion"; `S-eq:bubble`; the vanishing of the
+  affine part of `Ψ_F`): `Ψ_0(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`
+  (`bareSymbol_sub_feynmanBubbles_isBigO`, **sorried**), with the quadratic parts
+  `4 · conv + mag` and `conv` of the two numerators (`S-lem:angular-coefficient`, step "Traces";
+  `S-lem:naive-continuum`; proved in `Core/FeynmanVertexSymbols.lean`);
 * the coefficient of the logarithm, `S-lem:angular-coefficient`, steps "Angular averages" and
   "Sum" (`log_smul_killingConstant_smul_feynmanLogCoefficient`, proved in
   `Core/AngularCoefficient.lean`).
@@ -34,9 +35,11 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
 
 ## Main statements
 
-* `exists_bareSymbol_sub_feynmanBubbles_isBigO`: `Ψ_0` is the combination of the two bubbles of
-  `B_F` up to `O(|ξ|²)`; **sorried**.  Given the infrared lemma it is equivalent to the next
-  statement, since its numerators are only asserted to exist.
+* `bareSymbol_sub_feynmanBubbles_isBigO`: `Ψ_0` is the combination of the two bubbles of `B_F`
+  up to `O(|ξ|²)`; **sorried**.  Given the infrared lemma it is equivalent to
+  `bareSymbol_sub_log_smul_transverseForm_isBigO`.
+* `exists_bareSymbol_sub_feynmanBubbles_isBigO`: the same with numerators of the infrared lemma
+  with the quadratic parts of the step "Traces", the form in which the infrared lemma applies.
 * `bareSymbol_sub_log_smul_transverseForm_isBigO`:
   `Ψ_0(ξ) = c ln(1/|ξ|²) (|ξ|² δ - ξξᵀ) + O(|ξ|²)` near `0`.
 * `exists_norm_bareSymbol_le`: `Ψ_0` is bounded on compact sets of momenta `ξ ≢ 0`.
@@ -49,11 +52,10 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
   through the Feynman gauge determinant are formalised in `Core/BareFeynmanGaugeIntegrand.lean`
   (`bareFeynmanGaugeIntegrand`, with the sorried leaf
   `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand` for its symbol); the vertex symbols `v¹` of
-  `S-eq:vertex-symbols`, whose fibre traces are the numerators of the bubbles (`S-eq:bubble`),
-  are not.  The reduction `exists_bareSymbol_sub_feynmanBubbles_isBigO` therefore asserts that
-  numerators with the properties used exist, with the quadratic parts of the step "Traces"; given
-  the infrared lemma it is equivalent to the logarithmic asymptotics of `Ψ_0`, and it is to be
-  restated with the actual numerators once they exist.  A numerator `N` of the polarisation is
+  `S-eq:vertex-symbols` and the numerators of the bubbles, their fibre traces (`S-eq:bubble`), in
+  `Core/FeynmanVertexSymbols.lean`.  The vertex symbols are not yet identified with the
+  derivatives of the operators of `bareFeynmanGaugeIntegrand`; that identification is part of the
+  sorried `bareSymbol_sub_feynmanBubbles_isBigO`.  A numerator `N` of the polarisation is
   matrix-valued: the second order in a mode `b̂(ξ)` is `Σ_μν N_μν B_μν`, with
   `B_μν = ⟨b̄_μ, b_ν⟩`; the continuum numerators of `Core/AngularCoefficient.lean`, which are
   bilinear in `B`, become matrix-valued at the bilinear map `Matrix.realOuterBilin`, whose
@@ -153,35 +155,59 @@ open BubbleNumerator GaugeGroup
 
 /-- **The bare polarisation is the combination of the bubbles of the Feynman gauge, up to
 `O(|ξ|²)`** (Supplement `S-prop:bare-polarisation`, Steps 1–3: `Ψ_0 - Ψ_F = O(|ξ|²)`;
-`S-lem:angular-coefficient`, steps "Expansion" and "Traces", with `S-eq:chart-change`: the part
-of second order of `B_F` is `¼ Tr(G V¹_v G V¹_v) - ½ Tr(G V¹_gh G V¹_gh)` up to terms with one
-propagator, which are smooth, and each trace is `κ` times a lattice bubble whose numerator has
-the quadratic part `4 · conv + mag` (vector) or `conv` (ghost), `S-eq:bubble`;
-`S-lem:naive-continuum`: the numerators are trigonometric polynomials, even, vanishing at `0`;
-the remark after `S-lem:angular-coefficient`: the affine part of `Ψ_F` vanishes): there are
-numerators `N_v`, `N_gh` with these quadratic parts (at the bilinear map `realOuterBilin`) such
-that, at the momenta of the tori,
-`Ψ_0(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)` as `ξ → 0`.
+`S-lem:angular-coefficient`, step "Expansion", with `S-eq:chart-change`: the part of second
+order of `B_F` is `¼ Tr(G V¹_v G V¹_v) - ½ Tr(G V¹_gh G V¹_gh)` up to terms with one propagator,
+which are smooth (`S-lem:infrared`, last assertion); `S-eq:bubble`: each trace is `κ` times the
+lattice bubble of the fibre trace of the vertex symbols `v¹` of `S-eq:vertex-symbols`; the remark
+after `S-lem:angular-coefficient`: the affine part of `Ψ_F` vanishes): at the momenta of the tori,
+`Ψ_0(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)` as `ξ → 0`, with the bubbles
+`I_v`, `I_gh` of the numerators `vectorBubbleNumerator` and `ghostBubbleNumerator`, the fibre
+traces of the lattice vertex symbols `vectorVertexSymbol` and `ghostVertexSymbol`
+(`Core/FeynmanVertexSymbols.lean`).
 
 The factor `2` is that of the polarisation, twice the part of second order; the constant terms
 `I(0)` and the one-propagator terms make up the affine part of `Ψ_F`, which vanishes.  `Ψ_0` is in
-base phases, which changes it by `O(|ξ|²)` (module docstring).
+base phases, the bubbles in the midpoint phases of the source, which changes `Ψ_0` by `O(|ξ|²)`
+(module docstring).
 
-**As stated, this is the logarithmic asymptotics of `Ψ_0` in disguise.**  The numerators are only
-asserted to exist, and the quadratic numerators themselves are admissible
-(`BubbleNumerator.isLatticeBubbleNumerator`): given the infrared lemma
-(`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`), this statement is
-equivalent to `bareSymbol_sub_log_smul_transverseForm_isBigO`, with `N_v := ⇑N₂`,
-`N_gh := ⇑N₂'` for the two quadratic parts.  It is to be restated with the actual numerators,
-the fibre traces of the vertices `v¹`, once they are formalised.  The bare functional is
-already written through the Feynman gauge determinant in `Core/BareFeynmanGaugeIntegrand.lean`:
-its symbol is the sum over the fibres of `bareFeynmanGaugeIntegrand`
-(`hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge`), which has a symbol on the momenta
-(`exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`, sorried); the next step states the
-reduction about that symbol.
+By the infrared lemma
+(`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`), `I(ξ) - I(0)`
+depends on the numerator only through its quadratic part, up to `O(|ξ|²)`; so this statement is
+equivalent to the logarithmic asymptotics `bareSymbol_sub_log_smul_transverseForm_isBigO`.  With
+the numerators of the source, it is Steps 1–3 and the step "Expansion" as the source states them,
+and its proof reads `Ψ_0` through the integrand of the Feynman gauge determinant
+(`hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge`), whose symbol on the momenta
+(`exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`, sorried) is to be expanded to second order in
+the mode, the fibres of the first-order vertices being `vectorVertexSymbol` and
+`ghostVertexSymbol`.
 
-**Sorried**: the vertex symbols `v¹`, the expansion of the integrand to second order in the
-mode, and the comparison of Step 3 are not formalised. -/
+**Sorried**: the identification of the derivatives of the Lean operators at `U = 1` with the
+vertex symbols, the expansion of the integrand to second order in the mode, and the comparison of
+Step 3 are not formalised. -/
+theorem bareSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ bareSymbol G ξ.ofLp -
+      (2 * killingConstant G.lieInput_of_compactSpace) •
+        ((4 : ℝ)⁻¹ •
+            (latticeBubble vectorBubbleNumerator ξ - latticeBubble vectorBubbleNumerator 0) -
+          (2 : ℝ)⁻¹ •
+            (latticeBubble ghostBubbleNumerator ξ - latticeBubble ghostBubbleNumerator 0)))
+      =O[𝓝[{ξ | (torusSides {ξ}).NeBot}] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
+  -- the planned proof reads `Ψ_0` through the integrand of the Feynman gauge determinant
+  have _ := @hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge N _ G
+    G.lieInput_of_compactSpace
+  have _ := exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace
+  sorry
+
+/-- **The bare polarisation is a combination of two lattice bubbles with the quadratic parts of the
+Feynman gauge** (Supplement `S-prop:bare-polarisation`, Steps 1–3, with
+`S-lem:angular-coefficient`, step "Traces"): there are numerators `N_v`, `N_gh` of the infrared
+lemma with the quadratic parts `4 · conv + mag` (vector) and `conv` (ghost), at the bilinear map
+`realOuterBilin`, such that, at the momenta of the tori,
+`Ψ_0(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)` as `ξ → 0`: the numerators
+of the source, `vectorBubbleNumerator` and `ghostBubbleNumerator`
+(`isLatticeBubbleNumerator_vectorBubbleNumerator`,
+`isLatticeBubbleNumerator_ghostBubbleNumerator`, `bareSymbol_sub_feynmanBubbles_isBigO`).  This
+is the form in which the infrared lemma applies. -/
 theorem exists_bareSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∃ Nv Ngh : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
@@ -192,12 +218,10 @@ theorem exists_bareSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
           (2 * killingConstant G.lieInput_of_compactSpace) •
             ((4 : ℝ)⁻¹ • (latticeBubble Nv ξ - latticeBubble Nv 0) -
               (2 : ℝ)⁻¹ • (latticeBubble Ngh ξ - latticeBubble Ngh 0)))
-          =O[𝓝[{ξ | (torusSides {ξ}).NeBot}] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  -- the planned proof reads `Ψ_0` through the integrand of the Feynman gauge determinant
-  have _ := @hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge N _ G
-    G.lieInput_of_compactSpace
-  have _ := exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace
-  sorry
+          =O[𝓝[{ξ | (torusSides {ξ}).NeBot}] 0] fun ξ ↦ ‖ξ‖ ^ 2 :=
+  ⟨vectorBubbleNumerator, ghostBubbleNumerator,
+    by simpa using isLatticeBubbleNumerator_vectorBubbleNumerator (ι := Fin 4),
+    isLatticeBubbleNumerator_ghostBubbleNumerator, bareSymbol_sub_feynmanBubbles_isBigO G hsimple⟩
 
 /-- **The bare symbol is bounded on compact sets of momenta `ξ ≢ 0`** (Supplement
 `S-prop:bare-polarisation`, Step 5: "Away from `0`, `Ψ_0` is continuous and bounded"; from
@@ -334,8 +358,7 @@ theorem norm_bareCurlSymbol_sub_smul_one_mul_Del0_le {ξ : Fin 4 → ℝ}
 `Ψ̃_0(ξ) = c ln(1/|ξ|²) · 1 + R_0(ξ)` with `R_0` bounded on `[-π, π]^4 \ 0`, `c` the one-loop
 coefficient of `G`.  Step 5 of the source: near `0`,
 `Ψ_0 - c ln(1/|ξ|²) · ½ d̂ᴴ d̂ = O(|ξ|²)` (`bareSymbol_sub_log_smul_curlGram_isBigO`, from the
-two sorried steps `exists_bareSymbol_sub_feynmanBubbles_isBigO` and
-`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`); away from `0`,
+sorried `bareSymbol_sub_feynmanBubbles_isBigO`); away from `0`,
 `Ψ_0` and the logarithm are bounded (`exists_norm_bareSymbol_le`); and the factor through the
 curl divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`norm_bareCurlSymbol_sub_smul_one_mul_Del0_le`,
 `Del0_bounds`).  At the momenta `ξ ∉ ⋃_K (2π/K)ℤ⁴`, `R_0 = 0` by definition. -/
