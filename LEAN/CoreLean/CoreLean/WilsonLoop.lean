@@ -820,6 +820,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
