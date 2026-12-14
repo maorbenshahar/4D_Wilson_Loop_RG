@@ -36,8 +36,9 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
 
 * `CoreLean.WilsonLoop.latticeBubble N ξ`: the lattice bubble `I(ξ)` of `S-eq:bubble-integral`.
 * `CoreLean.WilsonLoop.IsLatticeBubbleNumerator N N₂`: the hypotheses of `S-lem:infrared` on the
-  numerator `N`, with quadratic part `N₂`.
-* `CoreLean.WilsonLoop.outerForm ι`: the form `(x, y) ↦ x yᵀ` with values in the complex
+  numerator `N`, with quadratic part `N₂`; closed under sums and multiples, and satisfied by
+  `N₂` itself (`BubbleNumerator.isLatticeBubbleNumerator`).
+* `Matrix.realOuterBilin ι`: the bilinear map `(x, y) ↦ x yᵀ` with values in the complex
   matrices, through which the numerators of the symbols, contracted with `B_μν`, are bilinear
   maps of `Core/AngularCoefficient.lean`.
 
@@ -46,7 +47,8 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
 * `IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`:
   `S-lem:infrared`, `S-eq:infrared-expansion`; **sorried**.
 * `exists_bareSymbol_sub_feynmanBubbles_isBigO`: `Ψ_0` is the combination of the two bubbles of
-  `B_F` up to `O(|ξ|²)`; **sorried**.
+  `B_F` up to `O(|ξ|²)`; **sorried**.  Given the infrared lemma it is equivalent to the next
+  statement, since its numerators are only asserted to exist.
 * `bareSymbol_sub_log_smul_transverseForm_isBigO`:
   `Ψ_0(ξ) = c ln(1/|ξ|²) (|ξ|² δ - ξξᵀ) + O(|ξ|²)` near `0`.
 * `exists_norm_bareSymbol_le`: `Ψ_0` is bounded on compact sets of momenta `ξ ≢ 0`.
@@ -55,15 +57,20 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
 
 ## Implementation notes
 
-* **The numerators.**  The numerators of the bubbles of `B_F` are the fibre traces of products
-  of the vertices `v¹` of `S-eq:vertex-symbols` (`S-eq:bubble`), which are not formalised; the
-  reduction `exists_bareSymbol_sub_feynmanBubbles_isBigO` therefore asserts that numerators with
-  the properties used exist, with the quadratic parts of the step "Traces".  A numerator `N` of
-  the polarisation is matrix-valued: the second order in a mode `b̂(ξ)` is `Σ_μν N_μν B_μν`, with
+* **The numerators.**  The operators of `B_F` and the one-loop integrand of the bare functional
+  through the Feynman gauge determinant are formalised in `Core/BareFeynmanGaugeIntegrand.lean`
+  (`bareFeynmanGaugeIntegrand`, with the sorried leaf
+  `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand` for its symbol); the vertex symbols `v¹` of
+  `S-eq:vertex-symbols`, whose fibre traces are the numerators of the bubbles (`S-eq:bubble`),
+  are not.  The reduction `exists_bareSymbol_sub_feynmanBubbles_isBigO` therefore asserts that
+  numerators with the properties used exist, with the quadratic parts of the step "Traces"; given
+  the infrared lemma it is equivalent to the logarithmic asymptotics of `Ψ_0`, and it is to be
+  restated with the actual numerators once they exist.  A numerator `N` of the polarisation is
+  matrix-valued: the second order in a mode `b̂(ξ)` is `Σ_μν N_μν B_μν`, with
   `B_μν = ⟨b̄_μ, b_ν⟩`; the continuum numerators of `Core/AngularCoefficient.lean`, which are
-  bilinear in `B`, become matrix-valued at the form `outerForm`, whose contraction with `B` is
-  `B` itself.  The factor `κ = Tr(ad X ad Y)/⟨X, Y⟩` of the Lie algebra trace is taken out of the
-  numerators, as in the step "Traces".
+  bilinear in `B`, become matrix-valued at the bilinear map `Matrix.realOuterBilin`, whose
+  contraction with `B` is `B` itself.  The factor `κ = Tr(ad X ad Y)/⟨X, Y⟩` of the Lie algebra
+  trace is taken out of the numerators, as in the step "Traces".
 * **Factors of `2`.**  The polarisation is twice the part of second order:
   `Ψ_0 ≈ 2κ (¼ I_v - ½ I_gh)`, and its logarithmic part is
   `2κ (¼ Σ_v - ½ Σ_gh) ln(1/|ξ|) = c ln(1/|ξ|²) (|ξ|² δ - ξξᵀ)`, the form of Step 5.
@@ -129,7 +136,34 @@ theorem apply_zero_zero (hN : IsLatticeBubbleNumerator N N₂) : N 0 0 = 0 := by
     (hN.isBigO_sub.congr_right fun x ↦ by rw [sub_zero]) three_ne_zero
   simpa [BubbleNumerator.apply_eq] using h
 
+/-- The numerators of the infrared lemma are closed under sums. -/
+theorem add {M : E → E → V} {M₂ : BubbleNumerator E V} (hN : IsLatticeBubbleNumerator N N₂)
+    (hM : IsLatticeBubbleNumerator M M₂) : IsLatticeBubbleNumerator (N + M) (N₂ + M₂) where
+  contDiff := hN.contDiff.add hM.contDiff
+  apply_neg_neg ℓ ξ := by simp only [Pi.add_apply, hN.apply_neg_neg, hM.apply_neg_neg]
+  isBigO_sub := (hN.isBigO_sub.add hM.isBigO_sub).congr_left fun x ↦ by
+    simp only [BubbleNumerator.coe_add, Pi.add_apply]
+    abel
+
+/-- The numerators of the infrared lemma are closed under multiplication by scalars. -/
+theorem smul (hN : IsLatticeBubbleNumerator N N₂) (r : ℝ) :
+    IsLatticeBubbleNumerator (r • N) (r • N₂) where
+  contDiff := hN.contDiff.const_smul r
+  apply_neg_neg ℓ ξ := by simp only [Pi.smul_apply, hN.apply_neg_neg]
+  isBigO_sub := (hN.isBigO_sub.const_smul_left r).congr_left fun x ↦ by
+    simp only [BubbleNumerator.coe_smul, Pi.smul_apply, smul_sub]
+
 end IsLatticeBubbleNumerator
+
+/-- **A quadratic numerator is a numerator of the infrared lemma**, with itself as quadratic
+part. -/
+theorem BubbleNumerator.isLatticeBubbleNumerator (N₂ : BubbleNumerator E V) :
+    IsLatticeBubbleNumerator (⇑N₂) N₂ where
+  contDiff := by
+    simp only [Function.uncurry_def, BubbleNumerator.apply_eq]
+    fun_prop
+  apply_neg_neg ℓ ξ := by simp only [BubbleNumerator.apply_eq, map_neg, neg_apply, neg_neg]
+  isBigO_sub := (isBigO_zero _ _).congr_left fun x ↦ (sub_self _).symm
 
 /-- **The infrared lemma** (Supplement `S-lem:infrared`, `S-eq:infrared-expansion`): for a
 numerator `N` with quadratic part `N₂` (`IsLatticeBubbleNumerator`), the lattice bubble is
@@ -172,30 +206,33 @@ section OuterForm
 
 variable (ι : Type*) [Fintype ι] [DecidableEq ι]
 
-/-- **The outer form** `(x, y) ↦ x yᵀ`, a bilinear map on `EuclideanSpace ℝ ι` with values in the
-complex matrices: the matrix-valued numerators of the symbols of the polarisation, whose
-contraction `Σ_μν N_μν B_μν` with the form `B_μν = ⟨b̄_μ, b_ν⟩` of a mode is the second order of
-the functional, are the numerators of `Core/AngularCoefficient.lean` at this form. -/
-def outerForm : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] Matrix ι ι ℂ :=
+/-- **The real outer product as a bilinear map** `(x, y) ↦ x yᵀ` on `EuclideanSpace ℝ ι`, with
+values in the complex matrices (`Matrix.realOuterBilin_apply`): the matrix-valued numerators of
+the symbols of the polarisation, whose contraction `Σ_μν N_μν B_μν` with the form
+`B_μν = ⟨b̄_μ, b_ν⟩` of a mode is the second order of the functional, are the numerators of
+`Core/AngularCoefficient.lean` at this bilinear map.  The topology on the matrices is that of the
+`L²` operator norm (`Matrix.Norms.L2Operator`), as everywhere in this file. -/
+def _root_.Matrix.realOuterBilin :
+    EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] Matrix ι ι ℂ :=
   Matrix.toEuclideanBilin (Matrix.of fun μ ν ↦ Matrix.single μ ν (1 : ℂ))
 
 variable {ι}
 
-theorem outerForm_apply (x y : EuclideanSpace ℝ ι) :
-    outerForm ι x y = Matrix.of fun μ ν ↦ ((x μ * y ν : ℝ) : ℂ) := by
+theorem _root_.Matrix.realOuterBilin_apply (x y : EuclideanSpace ℝ ι) :
+    realOuterBilin ι x y = vecMulVec (Complex.ofReal ∘ x.ofLp) (Complex.ofReal ∘ y.ofLp) := by
   ext μ ν
-  rw [outerForm, toEuclideanBilin_apply]
-  simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
+  rw [realOuterBilin, toEuclideanBilin_apply]
+  simp [Matrix.sum_apply, Matrix.single_apply, ite_and, vecMulVec_apply]
 
-/-- The trace of the outer form is the identity matrix, `Σ_μ e_μ e_μᵀ = 1`. -/
+/-- The trace of the outer product is the identity matrix, `Σ_μ e_μ e_μᵀ = 1`. -/
 @[simp]
-theorem bilinTrace_outerForm : (outerForm ι).bilinTrace = 1 := by
-  simp [outerForm, Matrix.trace, Matrix.sum_single_one]
+theorem _root_.Matrix.bilinTrace_realOuterBilin : (realOuterBilin ι).bilinTrace = 1 := by
+  simp [realOuterBilin, Matrix.trace, Matrix.sum_single_one]
 
-/-- **The transverse form at the outer form** is the matrix `|x|² δ - x xᵀ`. -/
-theorem transverseForm_outerForm_apply_self (x : EuclideanSpace ℝ ι) :
-    transverseForm (outerForm ι) x x = ‖x‖ ^ 2 • 1 - outerForm ι x x := by
-  rw [transverseForm_apply_self, bilinTrace_outerForm]
+/-- **The transverse form at the outer product** is the matrix `|x|² δ - x xᵀ`. -/
+theorem transverseForm_realOuterBilin_apply_self (x : EuclideanSpace ℝ ι) :
+    transverseForm (realOuterBilin ι) x x = ‖x‖ ^ 2 • 1 - realOuterBilin ι x x := by
+  rw [transverseForm_apply_self, bilinTrace_realOuterBilin]
 
 /-! ### The Gram form of the curl near `0` -/
 
@@ -206,7 +243,7 @@ theorem transverseForm_outerForm_apply_self (x : EuclideanSpace ℝ ι) :
 `v = d1sym ξ = (e^{iξ_μ} - 1)_μ`, from `|v_μ| ≤ |ξ_μ|` and `|v_μ - iξ_μ| ≤ ξ_μ²/2`. -/
 theorem norm_curlGram_sub_transverseForm_le (ξ : EuclideanSpace ℝ (Fin 4)) :
     ‖(2⁻¹ : ℂ) • ((curlMatrix (d1sym ξ.ofLp))ᴴ * curlMatrix (d1sym ξ.ofLp)) -
-      transverseForm (outerForm (Fin 4)) ξ ξ‖ ≤ 20 * ‖ξ‖ ^ 3 := by
+      transverseForm (realOuterBilin (Fin 4)) ξ ξ‖ ≤ 20 * ‖ξ‖ ^ 3 := by
   set v := d1sym ξ.ofLp
   set y : Fin 4 → ℂ := fun μ ↦ Complex.I * ξ μ
   have hξ (μ : Fin 4) : ‖ξ μ‖ ≤ ‖ξ‖ := PiLp.norm_apply_le ξ μ
@@ -241,8 +278,9 @@ theorem norm_curlGram_sub_transverseForm_le (ξ : EuclideanSpace ℝ (Fin 4)) :
     push_cast
     simp [sq]
   rw [Matrix.sub_apply, Matrix.smul_apply, conjTranspose_curlMatrix_mul_curlMatrix_apply,
-    transverseForm_outerForm_apply_self, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply,
-    outerForm_apply, Matrix.of_apply, ← hyy]
+    transverseForm_realOuterBilin_apply_self, Matrix.sub_apply, Matrix.smul_apply,
+    Matrix.one_apply, realOuterBilin_apply, vecMulVec_apply, Function.comp_apply,
+    Function.comp_apply, ← Complex.ofReal_mul, ← hyy]
   split_ifs with h
   · subst h
     rw [Finset.sum_sub_distrib, ← hn, ← Finset.mul_sum, smul_eq_mul, Complex.real_smul, mul_one]
@@ -268,27 +306,44 @@ propagator, which are smooth, and each trace is `κ` times a lattice bubble whos
 the quadratic part `4 · conv + mag` (vector) or `conv` (ghost), `S-eq:bubble`;
 `S-lem:naive-continuum`: the numerators are trigonometric polynomials, even, vanishing at `0`;
 the remark after `S-lem:angular-coefficient`: the affine part of `Ψ_F` vanishes): there are
-numerators `N_v`, `N_gh` with these quadratic parts (at the form `outerForm`) such that, at the
-momenta of the tori,
+numerators `N_v`, `N_gh` with these quadratic parts (at the bilinear map `realOuterBilin`) such
+that, at the momenta of the tori,
 `Ψ_0(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)` as `ξ → 0`.
 
 The factor `2` is that of the polarisation, twice the part of second order; the constant terms
 `I(0)` and the one-propagator terms make up the affine part of `Ψ_F`, which vanishes.  `Ψ_0` is in
 base phases, which changes it by `O(|ξ|²)` (module docstring).
 
-**Sorried**: the vertices `v¹`, the expansion of `log det` and the comparison of Step 3 are not
-formalised. -/
+**As stated, this is the logarithmic asymptotics of `Ψ_0` in disguise.**  The numerators are only
+asserted to exist, and the quadratic numerators themselves are admissible
+(`BubbleNumerator.isLatticeBubbleNumerator`): given the infrared lemma
+(`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`), this statement is
+equivalent to `bareSymbol_sub_log_smul_transverseForm_isBigO`, with `N_v := ⇑N₂`,
+`N_gh := ⇑N₂'` for the two quadratic parts.  It is to be restated with the actual numerators,
+the fibre traces of the vertices `v¹`, once they are formalised.  The bare functional is
+already written through the Feynman gauge determinant in `Core/BareFeynmanGaugeIntegrand.lean`:
+its symbol is the sum over the fibres of `bareFeynmanGaugeIntegrand`
+(`hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge`), which has a symbol on the momenta
+(`exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`, sorried); the next step states the
+reduction about that symbol.
+
+**Sorried**: the vertex symbols `v¹`, the expansion of the integrand to second order in the
+mode, and the comparison of Step 3 are not formalised. -/
 theorem exists_bareSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∃ Nv Ngh : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
       IsLatticeBubbleNumerator Nv
-          ((4 : ℝ) • convective (outerForm (Fin 4)) + magnetic (outerForm (Fin 4))) ∧
-        IsLatticeBubbleNumerator Ngh (convective (outerForm (Fin 4))) ∧
+          ((4 : ℝ) • convective (realOuterBilin (Fin 4)) + magnetic (realOuterBilin (Fin 4))) ∧
+        IsLatticeBubbleNumerator Ngh (convective (realOuterBilin (Fin 4))) ∧
         (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ bareSymbol G ξ.ofLp -
           (2 * killingConstant G.lieInput_of_compactSpace) •
             ((4 : ℝ)⁻¹ • (latticeBubble Nv ξ - latticeBubble Nv 0) -
               (2 : ℝ)⁻¹ • (latticeBubble Ngh ξ - latticeBubble Ngh 0)))
           =O[𝓝[{ξ | (torusSides {ξ}).NeBot}] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
+  -- the planned proof reads `Ψ_0` through the integrand of the Feynman gauge determinant
+  have _ := @hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge N _ G
+    G.lieInput_of_compactSpace
+  have _ := exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace
   sorry
 
 /-- **The bare symbol is bounded on compact sets of momenta `ξ ≢ 0`** (Supplement
@@ -341,7 +396,7 @@ each bubble, and the coefficient of the logarithm
 theorem bareSymbol_sub_log_smul_transverseForm_isBigO [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ bareSymbol G ξ.ofLp -
-      (G.oneLoopCoefficient * Real.log (1 / ‖ξ‖ ^ 2)) • transverseForm (outerForm (Fin 4)) ξ ξ)
+      (G.oneLoopCoefficient * Real.log (1 / ‖ξ‖ ^ 2)) • transverseForm (realOuterBilin (Fin 4)) ξ ξ)
       =O[𝓝[{ξ | (torusSides {ξ}).NeBot}] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
   obtain ⟨Nv, Ngh, hv, hgh, h⟩ := exists_bareSymbol_sub_feynmanBubbles_isBigO G hsimple
   set S := {ξ : EuclideanSpace ℝ (Fin 4) | (torusSides {ξ}).NeBot}
@@ -353,11 +408,12 @@ theorem bareSymbol_sub_log_smul_transverseForm_isBigO [ConnectedSpace G.carrier]
     (hgh'.const_smul_left (2 * killingConstant G.lieInput_of_compactSpace * 2⁻¹)))).congr_left
     fun ξ ↦ ?_
   have hF := log_smul_killingConstant_smul_feynmanLogCoefficient G G.lieInput_of_compactSpace
-    finrank_euclideanSpace_fin (outerForm (Fin 4)) ξ
+    finrank_euclideanSpace_fin (realOuterBilin (Fin 4)) ξ
   rw [feynmanLogCoefficient] at hF
-  rw [show (G.oneLoopCoefficient * Real.log (1 / ‖ξ‖ ^ 2)) • transverseForm (outerForm (Fin 4)) ξ ξ
-      = (2 : ℝ) • ((G.oneLoopCoefficient * Real.log (1 / ‖ξ‖ ^ 2)) •
-        ((2 : ℝ)⁻¹ • transverseForm (outerForm (Fin 4)) ξ ξ)) by
+  rw [show (G.oneLoopCoefficient * Real.log (1 / ‖ξ‖ ^ 2)) •
+      transverseForm (realOuterBilin (Fin 4)) ξ ξ =
+      (2 : ℝ) • ((G.oneLoopCoefficient * Real.log (1 / ‖ξ‖ ^ 2)) •
+        ((2 : ℝ)⁻¹ • transverseForm (realOuterBilin (Fin 4)) ξ ξ)) by
       rw [smul_smul, smul_smul]; congr 1; ring, ← hF, Pi.smul_apply, Pi.smul_apply]
   module
 
@@ -375,7 +431,7 @@ theorem bareSymbol_sub_log_smul_curlGram_isBigO [ConnectedSpace G.carrier]
   -- the logarithm times the difference of the Gram and transverse forms is `O(|ξ|²)`
   have hB : (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ ((c * Real.log (1 / ‖ξ‖ ^ 2) : ℝ) : ℂ) •
       ((2⁻¹ : ℂ) • ((curlMatrix (d1sym ξ.ofLp))ᴴ * curlMatrix (d1sym ξ.ofLp)) -
-        transverseForm (outerForm (Fin 4)) ξ ξ)) =O[𝓝 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
+        transverseForm (realOuterBilin (Fin 4)) ξ ξ)) =O[𝓝 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
     refine IsBigO.of_bound (40 * |c|) ?_
     filter_upwards [Metric.ball_mem_nhds (0 : EuclideanSpace ℝ (Fin 4)) one_pos] with ξ hξ
     rw [Metric.mem_ball, dist_zero_right] at hξ
@@ -390,7 +446,7 @@ theorem bareSymbol_sub_log_smul_curlGram_isBigO [ConnectedSpace G.carrier]
       Real.log_pow, abs_neg, abs_mul, Nat.cast_ofNat, abs_two, norm_pow, norm_norm]
     calc |c| * (2 * |Real.log ‖ξ‖|) *
           ‖(2⁻¹ : ℂ) • ((curlMatrix (d1sym ξ.ofLp))ᴴ * curlMatrix (d1sym ξ.ofLp)) -
-            transverseForm (outerForm (Fin 4)) ξ ξ‖
+            transverseForm (realOuterBilin (Fin 4)) ξ ξ‖
         ≤ |c| * (2 * |Real.log ‖ξ‖|) * (20 * ‖ξ‖ ^ 3) := by
           gcongr
           exact norm_curlGram_sub_transverseForm_le ξ
@@ -399,8 +455,8 @@ theorem bareSymbol_sub_log_smul_curlGram_isBigO [ConnectedSpace G.carrier]
       _ = 40 * |c| * ‖ξ‖ ^ 2 := by ring
   refine ((bareSymbol_sub_log_smul_transverseForm_isBigO G hsimple).sub
     (hB.mono nhdsWithin_le_nhds)).congr_left fun ξ ↦ ?_
-  have e : ((c * Real.log (1 / ‖ξ‖ ^ 2) : ℝ) : ℂ) • transverseForm (outerForm (Fin 4)) ξ ξ =
-      (c * Real.log (1 / ‖ξ‖ ^ 2)) • transverseForm (outerForm (Fin 4)) ξ ξ :=
+  have e : ((c * Real.log (1 / ‖ξ‖ ^ 2) : ℝ) : ℂ) • transverseForm (realOuterBilin (Fin 4)) ξ ξ =
+      (c * Real.log (1 / ‖ξ‖ ^ 2)) • transverseForm (realOuterBilin (Fin 4)) ξ ξ :=
     Complex.coe_smul _ _
   rw [smul_sub, e]
   abel
