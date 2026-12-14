@@ -648,6 +648,7 @@ import CoreLean.WilsonLoop.Core.ValFormL2
 import CoreLean.WilsonLoop.Core.VanishingTerms
 import CoreLean.WilsonLoop.Core.Variational
 import CoreLean.WilsonLoop.Core.VariationalCovariance
+import CoreLean.WilsonLoop.Core.VertexNumerator
 import CoreLean.WilsonLoop.Core.WalkParameterBound
 import CoreLean.WilsonLoop.Core.WalkParameterCubes
 import CoreLean.WilsonLoop.Core.WalkParameters
@@ -790,6 +791,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Uni
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential

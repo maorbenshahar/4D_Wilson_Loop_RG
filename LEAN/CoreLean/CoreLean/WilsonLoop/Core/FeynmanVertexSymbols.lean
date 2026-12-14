@@ -1,5 +1,6 @@
-import CoreLean.WilsonLoop.Core.AngularCoefficient
-import CoreLean.WilsonLoop.Core.LatticeBubble
+import CoreLean.WilsonLoop.Core.VertexNumerator
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
 
 /-!
 # The vertex symbols of the Feynman gauge and the numerators of its bubbles
@@ -8,9 +9,9 @@ Supplement `S-eq:vertex-symbols`, `S-lem:naive-continuum`, `S-eq:bubble`: the sy
 vertices of first order in the background `b` of the Feynman gauge functional
 `B_F = -½ log det(𝐇 + D_U D_Uᵀ) + log det(D_Uᵀ D_U)` (`S-eq:feynman-functional`) on the bare
 lattice, in the midpoint phases of the source, and the numerators
-`tr_f[v¹(ℓ + ξ, -ξ)[b̂(-ξ)] v¹(ℓ, ξ)[b̂(ξ)]]` of its two bubbles (`S-eq:bubble`), which satisfy the
-hypotheses of the infrared lemma `S-lem:infrared` with the quadratic parts of
-`S-lem:angular-coefficient`, step "Traces".
+`tr_f[v¹(ℓ + ξ, -ξ)[b̂(-ξ)] v¹(ℓ, ξ)[b̂(ξ)]]` of its two bubbles (`S-eq:bubble`,
+`vertexNumerator`), which satisfy the hypotheses of the infrared lemma `S-lem:infrared` with the
+quadratic parts of `S-lem:angular-coefficient`, step "Traces".
 
 ## The vertices
 
@@ -21,8 +22,9 @@ vector field and a number for the ghost.  We record `W` as the family of vectors
 `W(ℓ, ξ)_ρσ = (W_κ(ℓ, ξ)_ρσ)_κ ∈ ℝ^d`, `ρ, σ` the indices of the fibre.  With
 `p̂_μ = 2 sin(p_μ/2)` (`latticeMomentum`):
 
-* the ghost operator `D_Uᵀ D_U` at `U = e^{ib}`, `(D_U ω)_μ(x) = ω(x) - ω(x + e_μ) - i[b_μ(x), ω(x)]
-  + O(b²)` in the chart `X ↦ U e^{iX}`: `W(ℓ, ξ) = (2ℓ + ξ)^` (`ghostVertexSymbol`);
+* the ghost operator `D_Uᵀ D_U` at `U = e^{ib}`,
+  `(D_U ω)_μ(x) = ω(x) - ω(x + e_μ) - i[b_μ(x), ω(x)] + O(b²)` in the chart `X ↦ U e^{iX}`:
+  `W(ℓ, ξ) = (2ℓ + ξ)^` (`ghostVertexSymbol`);
 * the vector operator `M̃ = 𝐇̃ + Ď Ďᵀ` in the chart `X̃ ↦ e^{i(b + X̃)}`, with the cubic part
   `Σ_p ⟨(dΞ)_p, (i/2)[Ξ, Ξ]_p⟩` of the Wilson action and
   `(Ď ω)_μ(x) = ω(x) - ω(x + e_μ) - (i/2)[b_μ(x), ω(x) + ω(x + e_μ)] + O(b²)`:
@@ -32,25 +34,17 @@ vector field and a number for the ghost.  We record `W` as the family of vectors
 Their linear parts are the convective vertex `δ_ρσ (2ℓ + ξ)_κ` and the magnetic vertex
 `2 (ξ_ρ δ_σκ - ξ_σ δ_ρκ)` of the continuum operators `-D_b² · 1 - 2i ad F_b` and `-D_b²`
 (`S-lem:naive-continuum`; `S-lem:angular-coefficient`, step "Continuum vertices").  The source does
-not write the lattice vertices out; the formulas above are the evaluation of `S-eq:vertex-symbols`
+not write the lattice vertices out; the formulas above are our evaluation of `S-eq:vertex-symbols`
 on the operators of the source (implementation notes).
 
 ## Main definitions
 
-* `Matrix.realOuterBilin ι`: `(x, y) ↦ x yᵀ`, with values in the complex matrices; the contraction
-  `Σ_κλ N_κλ B_κλ` of a matrix-valued numerator with the form `B_κλ = ⟨b̄_κ, b_λ⟩` of a mode.
-* `latticeMomentum p`: `p̂ = (2 sin(p_μ/2))_μ`.
-* `vertexNumerator W`: the fibre trace `N(ℓ, ξ) = Σ_ρσ W(ℓ + ξ, -ξ)_σρ W(ℓ, ξ)_ρσᵀ` of
-  `S-eq:bubble`, with the factor `κ = Tr(ad X ad Y)/⟨X, Y⟩` of the Lie algebra taken out.
-* `ghostVertexSymbol`, `vectorVertexSymbol`, and their numerators `ghostBubbleNumerator`,
-  `vectorBubbleNumerator`.
+* `latticeMomentum p`: `p̂ = (2 sin(p_μ/2))_μ`, with `|p̂|² = s(p)` (`norm_latticeMomentum_sq`).
+* `ghostVertexSymbol`, `vectorVertexSymbol`, their linear parts `ghostVertexLinear`,
+  `vectorVertexLinear`, and their numerators `ghostBubbleNumerator`, `vectorBubbleNumerator`.
 
 ## Main statements
 
-* `isLatticeBubbleNumerator_vertexNumerator`: the numerator of a `C³` odd vertex symbol whose
-  linear part is `L` is a numerator of the infrared lemma, with the numerator of `L` as quadratic
-  part (`S-eq:bubble`: "trigonometric polynomials, even because `v¹` is odd, and zero at `0`.
-  Their `N₂` is the product of the linear parts of the two vertices").
 * `isLatticeBubbleNumerator_ghostBubbleNumerator`: the ghost numerator has the quadratic part
   `conv = (2ℓ + ξ)_κ (2ℓ + ξ)_λ`.
 * `isLatticeBubbleNumerator_vectorBubbleNumerator`: the vector numerator has the quadratic part
@@ -66,15 +60,20 @@ on the operators of the source (implementation notes).
   2 sin(ℓ_μ/2) e^{i(ℓ + ξ)_μ/2}] ad β_μ = Σ_μ 2 sin(ℓ_μ + ξ_μ/2) ad β_μ`.  For the vector field the
   cubic part of the plaquette action is `½ Σ_p Σ_{a<b<c} ⟨Y_a, i[Y_b, Y_c]⟩` with the signed bond
   variables `Y = (Ξ_μ(x), Ξ_ν(x + e_μ), -Ξ_μ(x + e_ν), -Ξ_ν(x))`, and `𝐇̃₁[b]` is its third
-  derivative in the direction `b`.  These evaluations were checked by a symbolic computation, not
-  in Lean: the fibres of the Lean operators at `U = 1` and their derivatives are not yet identified
-  with these symbols (`exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand` is the first step).
+  derivative in the direction `b`.  These formulas are our evaluation of `S-eq:vertex-symbols`:
+  they were checked by a symbolic computation and confirmed independently in review, from the
+  source's conventions for the plaquette (Baker–Campbell–Hausdorff), for `Ď` and for the gauge
+  action, not in Lean; the fibres of the Lean operators at `U = 1` and their derivatives are not
+  yet identified with these symbols (`exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand` is the
+  first step).
+* **Dependence on the conventions.**  The statements that use the vertices depend on them only
+  through their linear parts, the continuum vertices of the source: by the infrared lemma, a
+  change of the numerator that keeps its quadratic part changes `I(ξ) - I(0)` by `O(|ξ|²)` only.
+  So an equivalent convention for the charts, which changes the vertices at higher order, changes
+  nothing in `bareSymbol_sub_feynmanBubbles_isBigO`.
 * **The fibre.**  `W(ℓ + ξ, -ξ)_σρ = W(ℓ, ξ)_ρσ` (`ghostVertexSymbol_add_neg`,
   `vectorVertexSymbol_add_neg`): the vertex is Hermitian, `v¹(ℓ + ξ, -ξ)[β̄] = v¹(ℓ, ξ)[β]^*`, and
   the numerator is the Gram form `Σ_ρσ W_ρσ W_ρσᵀ` of the vertex.
-* **Factors.**  The trace over the Lie algebra is `Tr(ad b̂_κ(-ξ) ad b̂_λ(ξ)) = κ B_κλ`, so the
-  fibre trace of `S-eq:bubble` is `κ Σ_κλ N_κλ B_κλ`, `N = vertexNumerator W`; the matrix `N` is
-  real and symmetric.
 * **Dimension.**  Everything is stated on `EuclideanSpace ℝ ι` for every finite `ι`; the source
   has `ι = Fin 4`, where `d · conv = 4 · conv`.
 
@@ -89,50 +88,7 @@ open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
 
-/-- **The Euclidean norm is monotone in the moduli of the coordinates.** -/
-theorem EuclideanSpace.norm_le_norm_of_forall_norm_apply_le {𝕜 ι : Type*} [RCLike 𝕜]
-    [Fintype ι] {x y : EuclideanSpace 𝕜 ι} (h : ∀ i, ‖x i‖ ≤ ‖y i‖) : ‖x‖ ≤ ‖y‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  gcongr with i
-  exact h i
-
 namespace CoreLean.WilsonLoop
-
-/-! ### The outer form -/
-
-section OuterForm
-
-variable (ι : Type*) [Fintype ι] [DecidableEq ι]
-
-/-- **The real outer product as a bilinear map** `(x, y) ↦ x yᵀ` on `EuclideanSpace ℝ ι`, with
-values in the complex matrices (`Matrix.realOuterBilin_apply`): the matrix-valued numerators of
-the symbols of the polarisation, whose contraction `Σ_μν N_μν B_μν` with the form
-`B_μν = ⟨b̄_μ, b_ν⟩` of a mode is the second order of the functional, are the numerators of
-`Core/AngularCoefficient.lean` at this bilinear map.  The topology on the matrices is that of the
-`L²` operator norm (`Matrix.Norms.L2Operator`). -/
-def _root_.Matrix.realOuterBilin :
-    EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] Matrix ι ι ℂ :=
-  Matrix.toEuclideanBilin (Matrix.of fun μ ν ↦ Matrix.single μ ν (1 : ℂ))
-
-variable {ι}
-
-theorem _root_.Matrix.realOuterBilin_apply (x y : EuclideanSpace ℝ ι) :
-    realOuterBilin ι x y = vecMulVec (Complex.ofReal ∘ x.ofLp) (Complex.ofReal ∘ y.ofLp) := by
-  ext μ ν
-  rw [realOuterBilin, toEuclideanBilin_apply]
-  simp [Matrix.sum_apply, Matrix.single_apply, ite_and, vecMulVec_apply]
-
-/-- The trace of the outer product is the identity matrix, `Σ_μ e_μ e_μᵀ = 1`. -/
-@[simp]
-theorem _root_.Matrix.bilinTrace_realOuterBilin : (realOuterBilin ι).bilinTrace = 1 := by
-  simp [realOuterBilin, Matrix.trace, Matrix.sum_single_one]
-
-/-- **The transverse form at the outer product** is the matrix `|x|² δ - x xᵀ`. -/
-theorem transverseForm_realOuterBilin_apply_self (x : EuclideanSpace ℝ ι) :
-    transverseForm (realOuterBilin ι) x x = ‖x‖ ^ 2 • 1 - realOuterBilin ι x x := by
-  rw [transverseForm_apply_self, bilinTrace_realOuterBilin]
-
-end OuterForm
 
 /-! ### The lattice momentum -/
 
@@ -166,24 +122,9 @@ theorem contDiff_latticeMomentum {n : WithTop ℕ∞} :
       (((EuclideanSpace.proj μ : EuclideanSpace ℝ ι →L[ℝ] ℝ).contDiff).div_const 2))
   exact (EuclideanSpace.equiv ι ℝ).symm.contDiff.comp h
 
-/-- `|2 sin(x/2) - x| ≤ |x|³/24`. -/
-theorem abs_two_mul_sin_half_sub_le (x : ℝ) : |2 * Real.sin (x / 2) - x| ≤ |x| ^ 3 / 24 := by
-  have h := Real.abs_sub_sin_le (x / 2)
-  rw [abs_sub_comm, abs_div, abs_two] at h
-  rw [show 2 * Real.sin (x / 2) - x = 2 * (Real.sin (x / 2) - x / 2) by ring, abs_mul, abs_two]
-  calc 2 * |Real.sin (x / 2) - x / 2| ≤ 2 * ((|x| / 2) ^ 3 / 6) := by gcongr
-    _ = |x| ^ 3 / 24 := by ring
-
-/-- `|cos(x/2) - 1| ≤ x²/8`. -/
-theorem abs_cos_half_sub_one_le (x : ℝ) : |Real.cos (x / 2) - 1| ≤ x ^ 2 / 8 := by
-  have h₁ := Real.one_sub_sq_div_two_le_cos (x := x / 2)
-  have h₂ := Real.cos_le_one (x / 2)
-  rw [abs_of_nonpos (by linarith)]
-  linarith
-
 /-- `|p̂| ≤ |p|`, from `|sin x| ≤ |x|`. -/
 theorem norm_latticeMomentum_le (p : EuclideanSpace ℝ ι) : ‖latticeMomentum p‖ ≤ ‖p‖ :=
-  EuclideanSpace.norm_le_norm_of_forall_norm_apply_le fun μ ↦ by
+  PiLp.norm_le_norm_of_forall_norm_apply_le fun μ ↦ by
     rw [latticeMomentum_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_two]
     have := Real.abs_sin_le_abs (x := p μ / 2)
     rw [abs_div, abs_two] at this
@@ -193,11 +134,11 @@ theorem norm_latticeMomentum_le (p : EuclideanSpace ℝ ι) : ‖latticeMomentum
 theorem norm_latticeMomentum_sub_le (p : EuclideanSpace ℝ ι) :
     ‖latticeMomentum p - p‖ ≤ ‖p‖ ^ 3 / 24 := by
   have h : ‖latticeMomentum p - p‖ ≤ ‖(‖p‖ ^ 2 / 24) • p‖ :=
-    EuclideanSpace.norm_le_norm_of_forall_norm_apply_le fun μ ↦ by
+    PiLp.norm_le_norm_of_forall_norm_apply_le fun μ ↦ by
       have hμ : |p μ| ≤ ‖p‖ := by simpa using PiLp.norm_apply_le p μ
       rw [PiLp.sub_apply, PiLp.smul_apply, latticeMomentum_apply, Real.norm_eq_abs,
         Real.norm_eq_abs, smul_eq_mul, abs_mul, abs_of_nonneg (a := ‖p‖ ^ 2 / 24) (by positivity)]
-      refine (abs_two_mul_sin_half_sub_le _).trans ?_
+      refine (Real.abs_two_mul_sin_half_sub_le _).trans ?_
       have h2 : |p μ| ^ 2 ≤ ‖p‖ ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hμ 2
       calc |p μ| ^ 3 / 24 = |p μ| ^ 2 / 24 * |p μ| := by ring
         _ ≤ ‖p‖ ^ 2 / 24 * |p μ| := by gcongr
@@ -205,117 +146,15 @@ theorem norm_latticeMomentum_sub_le (p : EuclideanSpace ℝ ι) :
   rw [norm_smul, Real.norm_of_nonneg (by positivity)]
   ring
 
+/-- **The lattice momentum squared is the symbol of the lattice Laplacian**: `|p̂|² = s(p)`, with
+`s = MomentumSymbols.Del0` the denominator of the lattice bubbles (`latticeBubble`). -/
+theorem norm_latticeMomentum_sq (p : EuclideanSpace ℝ (Fin 4)) :
+    ‖latticeMomentum p‖ ^ 2 = MomentumSymbols.Del0 p.ofLp := by
+  rw [EuclideanSpace.norm_sq_eq, MomentumSymbols.Del0]
+  refine Finset.sum_congr rfl fun μ _ ↦ ?_
+  rw [MomentumSymbols.norm_exp_sub_one, latticeMomentum_apply, Real.norm_eq_abs, abs_mul, abs_two]
+
 end LatticeMomentum
-
-/-! ### The numerator of a vertex -/
-
-section Numerator
-
-variable {ι n : Type*} [Fintype ι] [DecidableEq ι] [Fintype n]
-
-/-- **The numerator of the bubble of a vertex** (Supplement `S-eq:bubble`): for a vertex symbol
-`v¹(ℓ, ξ)[β] = Σ_κ ad β_κ ⊗ W_κ(ℓ, ξ)`, with `W_κ(ℓ, ξ)` a matrix on the fibre indexed by `n` and
-`W ℓ ξ ρ σ = (W_κ(ℓ, ξ)_ρσ)_κ`, the matrix `N(ℓ, ξ)_κλ = tr(W_κ(ℓ + ξ, -ξ) W_λ(ℓ, ξ))`, written
-`Σ_ρσ W(ℓ + ξ, -ξ)_σρ W(ℓ, ξ)_ρσᵀ`.  The fibre trace of `S-eq:bubble` is
-`tr_f[v¹(ℓ + ξ, -ξ)[b̂(-ξ)] v¹(ℓ, ξ)[b̂(ξ)]] = κ Σ_κλ N(ℓ, ξ)_κλ B_κλ`, by
-`Tr(ad b̂_κ(-ξ) ad b̂_λ(ξ)) = κ B_κλ`. -/
-def vertexNumerator (W : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → n → n → EuclideanSpace ℝ ι)
-    (ℓ ξ : EuclideanSpace ℝ ι) : Matrix ι ι ℂ :=
-  ∑ ρ, ∑ σ, realOuterBilin ι (W (ℓ + ξ) (-ξ) σ ρ) (W ℓ ξ ρ σ)
-
-/-- **The numerator of a vertex is even if the vertex is odd** (Supplement `S-eq:bubble`: "even
-because `v¹` is odd"). -/
-theorem vertexNumerator_neg_neg
-    {W : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → n → n → EuclideanSpace ℝ ι}
-    (hW : ∀ ℓ ξ ρ σ, W (-ℓ) (-ξ) ρ σ = -W ℓ ξ ρ σ) (ℓ ξ : EuclideanSpace ℝ ι) :
-    vertexNumerator W (-ℓ) (-ξ) = vertexNumerator W ℓ ξ := by
-  unfold vertexNumerator
-  refine Finset.sum_congr rfl fun ρ _ ↦ Finset.sum_congr rfl fun σ _ ↦ ?_
-  have h := hW (ℓ + ξ) (-ξ) σ ρ
-  rw [neg_neg, neg_add] at h
-  rw [neg_neg, h, hW]
-  simp only [map_neg, _root_.neg_apply, neg_neg]
-
-/-- **A bilinear map turns first-order approximations into a second-order one**: if
-`f - f₀ = O(|x|²)` and `g - g₀ = O(|x|²)` near `0` with `f, g₀ = O(|x|)`, then
-`B(f, g) - B(f₀, g₀) = O(|x|³)`. -/
-theorem _root_.ContinuousLinearMap.isBigO_apply_apply_sub_apply_apply {X F G H : Type*}
-    [NormedAddCommGroup X] [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
-    [NormedSpace ℝ G] [NormedAddCommGroup H] [NormedSpace ℝ H] (B : F →L[ℝ] G →L[ℝ] H)
-    {f f₀ : X → F} {g g₀ : X → G} (hf : (fun x ↦ f x - f₀ x) =O[𝓝 0] fun x ↦ ‖x‖ ^ 2)
-    (hg : (fun x ↦ g x - g₀ x) =O[𝓝 0] fun x ↦ ‖x‖ ^ 2) (hf₁ : f =O[𝓝 0] fun x ↦ ‖x‖)
-    (hg₁ : g₀ =O[𝓝 0] fun x ↦ ‖x‖) :
-    (fun x ↦ B (f x) (g x) - B (f₀ x) (g₀ x)) =O[𝓝 0] fun x ↦ ‖x‖ ^ 3 := by
-  have h₁ := (B.isBoundedBilinearMap.isBigO_comp (g := f) (h := fun x ↦ g x - g₀ x)
-    (l := 𝓝 0)).trans (hf₁.norm_left.mul hg.norm_left)
-  have h₂ := (B.isBoundedBilinearMap.isBigO_comp (g := fun x ↦ f x - f₀ x) (h := g₀)
-    (l := 𝓝 0)).trans (hf.norm_left.mul hg₁.norm_left)
-  refine (h₁.add (h₂.congr_right fun x ↦ mul_comm _ _)).congr (fun x ↦ ?_) (fun x ↦ ?_)
-  · simp only [map_sub, _root_.sub_apply]
-    abel
-  · ring
-
-/-- **The numerator of an odd vertex is a numerator of the infrared lemma** (Supplement
-`S-eq:bubble`: the numerators "satisfy the hypotheses of Lemma `S-lem:infrared`: trigonometric
-polynomials, even because `v¹` is odd, and zero at `0`.  Their `N₂` is the product of the linear
-parts of the two vertices"): if the vertex `W` is `C³` and odd, with the linear part `L`,
-`W - L = O(|(ℓ, ξ)|²)`, then its numerator is a numerator of `S-lem:infrared` whose quadratic part
-`N₂` is the numerator of `L`. -/
-theorem isLatticeBubbleNumerator_vertexNumerator
-    {W : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → n → n → EuclideanSpace ℝ ι}
-    (L : n → n → EuclideanSpace ℝ ι × EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
-    {N₂ : BubbleNumerator (EuclideanSpace ℝ ι) (Matrix ι ι ℂ)}
-    (hW : ∀ ρ σ, ContDiff ℝ 3 fun q : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦ W q.1 q.2 ρ σ)
-    (hodd : ∀ ℓ ξ ρ σ, W (-ℓ) (-ξ) ρ σ = -W ℓ ξ ρ σ)
-    (hL : ∀ ρ σ, (fun q : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦ W q.1 q.2 ρ σ - L ρ σ q)
-      =O[𝓝 0] fun q ↦ ‖q‖ ^ 2)
-    (hN₂ : ∀ ℓ ξ, N₂ ℓ ξ = ∑ ρ, ∑ σ, realOuterBilin ι (L σ ρ (ℓ + ξ, -ξ)) (L ρ σ (ℓ, ξ))) :
-    IsLatticeBubbleNumerator (vertexNumerator W) N₂ where
-  contDiff := by
-    have hφ : ContDiff ℝ 3 fun q : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦ (q.1 + q.2, -q.2) :=
-      by fun_prop
-    refine ContDiff.sum fun ρ _ ↦ ContDiff.sum fun σ _ ↦ ?_
-    exact (realOuterBilin ι).isBoundedBilinearMap.contDiff.comp
-      (((hW σ ρ).comp hφ).prodMk (hW ρ σ))
-  apply_neg_neg := vertexNumerator_neg_neg hodd
-  isBigO_sub := by
-    set φ : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι →L[ℝ]
-        EuclideanSpace ℝ ι × EuclideanSpace ℝ ι :=
-      ContinuousLinearMap.prod
-        (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι) +
-          ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι))
-        (-ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι))
-    have hφ (q : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) : φ q = (q.1 + q.2, -q.2) := rfl
-    -- the vertex and its linear part at `(ℓ + ξ, -ξ)`
-    have hLφ (ρ σ) : (fun q ↦ W (q.1 + q.2) (-q.2) ρ σ - L ρ σ (φ q)) =O[𝓝 0]
-        fun q ↦ ‖q‖ ^ 2 := by
-      have h := (hL ρ σ).comp_tendsto (φ.continuous.tendsto' 0 0 (map_zero φ))
-      refine h.trans (IsBigO.of_bound (‖φ‖ ^ 2) (.of_forall fun q ↦ ?_))
-      simp only [Function.comp_apply, norm_pow, norm_norm]
-      rw [← mul_pow]
-      exact pow_le_pow_left₀ (norm_nonneg _) (φ.le_opNorm q) 2
-    have hlin (ψ : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) :
-        (fun q ↦ ψ q) =O[𝓝 0] fun q ↦ ‖q‖ :=
-      .of_bound ‖ψ‖ (.of_forall fun q ↦ by simpa using ψ.le_opNorm q)
-    have hsq : (fun q : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦ ‖q‖ ^ 2) =O[𝓝 0]
-        fun q ↦ ‖q‖ := by
-      refine IsBigO.of_bound 1 ?_
-      filter_upwards [Metric.closedBall_mem_nhds (0 : EuclideanSpace ℝ ι × _) one_pos] with q hq
-      rw [mem_closedBall_zero_iff] at hq
-      simp only [norm_pow, norm_norm, one_mul]
-      rw [sq]
-      exact mul_le_of_le_one_left (norm_nonneg _) hq
-    have hWφ (ρ σ : n) : (fun q : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
-        W (q.1 + q.2) (-q.2) ρ σ) =O[𝓝 0] fun q ↦ ‖q‖ := by
-      refine (((hLφ ρ σ).trans hsq).add (hlin (L ρ σ ∘L φ))).congr_left fun q ↦ ?_
-      simp only [ContinuousLinearMap.comp_apply, sub_add_cancel]
-    have h := IsBigO.sum (s := Finset.univ) fun ρ _ ↦ IsBigO.sum (s := Finset.univ) fun σ _ ↦
-      (realOuterBilin ι).isBigO_apply_apply_sub_apply_apply (hLφ σ ρ) (hL ρ σ) (hWφ σ ρ)
-        (hlin (L ρ σ))
-    refine h.congr_left fun q ↦ ?_
-    simp only [vertexNumerator, hN₂, ← Finset.sum_sub_distrib, hφ, Finset.sum_apply]
-
-end Numerator
 
 /-! ### The ghost vertex -/
 
@@ -471,9 +310,9 @@ theorem sum_apply_magneticVertex_apply {V : Type*} [NormedAddCommGroup V] [Norme
 
 /-- **The vector vertex symbol** (Supplement `S-eq:vertex-symbols` for the vector operator
 `M̃ = 𝐇̃ + Ď Ďᵀ`): in the entry `(ρ, σ)` of the fibre, the vector of the coefficients of `ad β_κ`
-is `δ_ρσ cos(ξ_ρ/2) (2ℓ + ξ)^ + 2 cos(ℓ_ρ/2) cos((ℓ + ξ)_σ/2) (ξ̂_ρ e_σ - ξ̂_σ e_ρ)`: the lattice
-convective vertex, the ghost vertex on each component, and the lattice magnetic vertex (module
-docstring). -/
+is `δ_ρσ cos(ξ_ρ/2) (2ℓ + ξ)^ + 2 cos(ℓ_ρ/2) cos((ℓ + ξ)_σ/2) (ξ̂_ρ e_σ - ξ̂_σ e_ρ)`: two terms,
+the lattice convective vertex (the ghost vertex on the diagonal of the fibre, with the factor
+`cos(ξ_ρ/2)`) and the lattice magnetic vertex (module docstring). -/
 def vectorVertexSymbol (ℓ ξ : EuclideanSpace ℝ ι) (ρ σ : ι) : EuclideanSpace ℝ ι :=
   (if ρ = σ then Real.cos (ξ ρ / 2) • ghostVertexSymbol ℓ ξ else 0) +
     (2 * Real.cos (ℓ ρ / 2) * Real.cos ((ℓ + ξ) σ / 2)) • magneticVertex ρ σ (latticeMomentum ξ)
@@ -536,12 +375,12 @@ theorem norm_vectorVertexSymbol_sub_le (q : EuclideanSpace ℝ ι × EuclideanSp
   set c := Real.cos (ℓ ρ / 2)
   set c' := Real.cos ((ℓ + ξ) σ / 2)
   have hc : |c - 1| ≤ r ^ 2 / 8 := by
-    refine (abs_cos_half_sub_one_le _).trans ?_
+    refine (Real.abs_cos_sub_one_le _).trans ?_
     have := pow_le_pow_left₀ (abs_nonneg _) ((hcoord ρ).trans hℓ) 2
     rw [sq_abs] at this
     linarith
   have hc' : |c' - 1| ≤ r ^ 2 / 2 := by
-    refine (abs_cos_half_sub_one_le _).trans ?_
+    refine (Real.abs_cos_sub_one_le _).trans ?_
     have h₂ : |(ℓ + ξ) σ| ≤ 2 * r := (hcoord σ).trans ((norm_add_le _ _).trans (by linarith))
     have := pow_le_pow_left₀ (abs_nonneg _) h₂ 2
     rw [sq_abs] at this
@@ -574,7 +413,7 @@ theorem norm_vectorVertexSymbol_sub_le (q : EuclideanSpace ℝ ι × EuclideanSp
       rw [norm_smul, Real.norm_two]
       linarith
     have hc₀ : |Real.cos (ξ ρ / 2) - 1| ≤ r ^ 2 / 8 := by
-      refine (abs_cos_half_sub_one_le _).trans ?_
+      refine (Real.abs_cos_sub_one_le _).trans ?_
       have := pow_le_pow_left₀ (abs_nonneg _) ((hcoord ρ).trans hξ) 2
       rw [sq_abs] at this
       linarith

@@ -21,7 +21,8 @@ bounded on `[-π, π]^4 \ 0`, from
   affine part of `Ψ_F`): `Ψ_0(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`
   (`bareSymbol_sub_feynmanBubbles_isBigO`, **sorried**), with the quadratic parts
   `4 · conv + mag` and `conv` of the two numerators (`S-lem:angular-coefficient`, step "Traces";
-  `S-lem:naive-continuum`; proved in `Core/FeynmanVertexSymbols.lean`);
+  `S-lem:naive-continuum`; proved in `Core/FeynmanVertexSymbols.lean`, with the numerators of
+  `Core/VertexNumerator.lean`);
 * the coefficient of the logarithm, `S-lem:angular-coefficient`, steps "Angular averages" and
   "Sum" (`log_smul_killingConstant_smul_feynmanLogCoefficient`, proved in
   `Core/AngularCoefficient.lean`).
@@ -53,10 +54,10 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
   (`bareFeynmanGaugeIntegrand`, with the sorried leaf
   `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand` for its symbol); the vertex symbols `v¹` of
   `S-eq:vertex-symbols` and the numerators of the bubbles, their fibre traces (`S-eq:bubble`), in
-  `Core/FeynmanVertexSymbols.lean`.  The vertex symbols are not yet identified with the
-  derivatives of the operators of `bareFeynmanGaugeIntegrand`; that identification is part of the
-  sorried `bareSymbol_sub_feynmanBubbles_isBigO`.  A numerator `N` of the polarisation is
-  matrix-valued: the second order in a mode `b̂(ξ)` is `Σ_μν N_μν B_μν`, with
+  `Core/FeynmanVertexSymbols.lean` and `Core/VertexNumerator.lean`.  The vertex symbols are not
+  yet identified with the derivatives of the operators of `bareFeynmanGaugeIntegrand`; that
+  identification is part of the sorried `bareSymbol_sub_feynmanBubbles_isBigO`.  A numerator `N`
+  of the polarisation is matrix-valued: the second order in a mode `b̂(ξ)` is `Σ_μν N_μν B_μν`, with
   `B_μν = ⟨b̄_μ, b_ν⟩`; the continuum numerators of `Core/AngularCoefficient.lean`, which are
   bilinear in `B`, become matrix-valued at the bilinear map `Matrix.realOuterBilin`, whose
   contraction with `B` is `B` itself.  The factor `κ = Tr(ad X ad Y)/⟨X, Y⟩` of the Lie algebra
@@ -180,6 +181,14 @@ and its proof reads `Ψ_0` through the integrand of the Feynman gauge determinan
 (`exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`, sorried) is to be expanded to second order in
 the mode, the fibres of the first-order vertices being `vectorVertexSymbol` and
 `ghostVertexSymbol`.
+
+**The vertex symbols.**  The source does not write the lattice vertices out: `vectorVertexSymbol`
+and `ghostVertexSymbol` are our evaluation of `S-eq:vertex-symbols` on the source's operators,
+confirmed independently in review from the source's conventions (the plaquette through
+Baker–Campbell–Hausdorff, `Ď`, the gauge action).  The statement depends on them only through
+their linear parts, the continuum vertices of the source: by the infrared lemma, a change of a
+numerator that keeps its quadratic part changes `I(ξ) - I(0)` by `O(|ξ|²)` only, so an equivalent
+convention for the charts gives the same statement.
 
 **Sorried**: the identification of the derivatives of the Lean operators at `U = 1` with the
 vertex symbols, the expansion of the integrand to second order in the mode, and the comparison of

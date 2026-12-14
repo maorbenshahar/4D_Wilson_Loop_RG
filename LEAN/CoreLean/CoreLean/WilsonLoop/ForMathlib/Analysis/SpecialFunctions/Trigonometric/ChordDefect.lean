@@ -18,7 +18,8 @@ and its central second difference, and bounds the chord below on `|x| ≤ 4π/3`
 * `Complex.norm_exp_I_mul_ofReal_sub_one_sq`: `‖e^{ix} - 1‖² = 2 - 2 cos x`.
 * `Real.abs_cos_sub_one_add_sq_div_two_le`: `|cos x - (1 - x²/2)| ≤ x⁴/24` for every real `x`
   (Mathlib's `Real.cos_bound` has `|x| ≤ 1` and the constant `5/96`).
-* `Real.one_sub_cos_le_sq_div_two`: `1 - cos x ≤ x²/2`.
+* `Real.one_sub_cos_le_sq_div_two`, `Real.abs_cos_sub_one_le`: `1 - cos x ≤ x²/2`, and
+  `|cos x - 1| ≤ x²/2`.
 * `Real.abs_chordDefect_le`: `|chordDefect x| ≤ x⁴/12`.
 * `Real.abs_chordDefect_add_sub_le`, `Real.abs_chordDefect_add_add_sub_le`: the first difference
   of the defect is at most `|y| (|x| + |y|)³`, the central second difference at most
@@ -82,6 +83,11 @@ theorem abs_chordDefect_le (x : ℝ) : |chordDefect x| ≤ x ^ 4 / 12 := by
 /-- `1 - cos x ≤ x²/2`. -/
 theorem one_sub_cos_le_sq_div_two (x : ℝ) : 1 - cos x ≤ x ^ 2 / 2 := by
   linarith [one_sub_sq_div_two_le_cos (x := x)]
+
+/-- `|cos x - 1| ≤ x²/2`. -/
+theorem abs_cos_sub_one_le (x : ℝ) : |cos x - 1| ≤ x ^ 2 / 2 := by
+  rw [abs_of_nonpos (sub_nonpos.2 (cos_le_one x))]
+  linarith [one_sub_cos_le_sq_div_two x]
 
 /-- **The first difference of the defect of the chord**:
 `|chordDefect (x + y) - chordDefect x| ≤ |y| (|x| + |y|)³`. -/
