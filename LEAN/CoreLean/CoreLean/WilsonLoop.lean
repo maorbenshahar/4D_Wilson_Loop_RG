@@ -245,6 +245,7 @@ import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauTrivialField
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
+import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.LatticeTransport
