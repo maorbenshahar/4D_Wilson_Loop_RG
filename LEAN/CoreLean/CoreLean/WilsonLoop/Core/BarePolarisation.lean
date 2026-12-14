@@ -44,8 +44,9 @@ sides of which `ξ` is a momentum (`torusSides`, `S-lem:infinite-volume`).
   the limit of the same on each torus (`annihilates_bareCosetSymbol`).
 * `half_smul_conjTranspose_curlMatrix_mul_bareCurlSymbol_mul_curlMatrix`: `Ψ_0 = ½ d̂^* Ψ̃_0 d̂`
   at every momentum `ξ ≠ 0` of a torus in `[-π, π]⁴`, from Step 4.
-* `isBarePolarisationSymbol_bareCurlSymbol`: `S-prop:bare-polarisation`, `S-eq:bare-polarisation`;
-  **sorried**.
+* `isBarePolarisationSymbol_bareCurlSymbol` (`S-prop:bare-polarisation`,
+  `S-eq:bare-polarisation`) is proved in `Core/BarePolarisationBubbles.lean`, from the bubbles of
+  the Feynman gauge.
 * `inv_cellNum_pow_mul_symbolForm_levelField_zero`: the bare form of the fields `a_0 H_k B` is the
   alias sum `bareFromTopForm` (`S-prop:bare-from-top`, "The lift"), for every symbol `Ψ̃`.
 * `inv_cellNum_pow_mul_symbolForm_bareSymbol_levelField_zero`: the same for `Ψ_0` and `Ψ̃_0`.
@@ -202,16 +203,6 @@ theorem half_smul_conjTranspose_curlMatrix_mul_bareCurlSymbol_momentum_mul_curlM
   half_smul_conjTranspose_curlMatrix_mul_bareCurlSymbol_mul_curlMatrix G hsimple
     (torusSides_momentum_neBot θ)
     (abs_momentum_le θ) fun h ↦ hθ (momentum_eq_zero_iff.1 h)
-
-/-- **The bare polarisation** (Supplement `S-prop:bare-polarisation`, `S-eq:bare-polarisation`):
-`Ψ̃_0(ξ) = c ln(1/|ξ|²) · 1 + R_0(ξ)` with `R_0` bounded on `[-π, π]^4 \ 0`, `c` the one-loop
-coefficient of `G`. -/
-theorem isBarePolarisationSymbol_bareCurlSymbol [ConnectedSpace G.carrier]
-    (hsimple : G.IsSimple) :
-    IsBarePolarisationSymbol G.oneLoopCoefficient (bareCurlSymbol G) := by
-  have _ := @tendsto_bareCosetSymbol
-  have _ := @half_smul_conjTranspose_curlMatrix_mul_bareCurlSymbol_mul_curlMatrix
-  sorry
 
 /-! ### The bare form of the fields of the bare level -/
 

@@ -1,4 +1,5 @@
 import CoreLean.MomentumTorus
+import CoreLean.WilsonLoop.Core.BarePolarisationBubbles
 import CoreLean.WilsonLoop.Core.WindowLimit
 
 /-!
