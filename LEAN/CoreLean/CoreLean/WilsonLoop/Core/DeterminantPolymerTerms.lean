@@ -678,7 +678,7 @@ for the parameters of the cubes of `π_{n+1}` which meet `X⁺(ω)`, the remark 
 the setting of the lemma (`DeterminantSetting`), for the family of `lem:logarithm-walks` with the
 constants `(C_log, 0, δ)` and every layer bond `c` (the Core takes `c ∈ S`, on local domains;
 neither is needed, the holomorphy in `s` being at a fixed quadruple):
-(a) at a quadruple as in `thm:walks` on the torus, `𝗅_c` is holomorphic on the polydisc
+(a) at a quadruple admissible on the torus, `𝗅_c` is holomorphic on the polydisc
 `|s(Δ)| < e^{κ₁ + 1}`;
 (b) for a union `X ∋ 𝗄_c` of cubes and a quadruple admissible on `X⁻`, `𝗅_c` read on the
 parameters of `σ(X, c)` is holomorphic on that polydisc and bounded there by
@@ -691,7 +691,7 @@ The weight bound is `eq:parameter-walks` for these parameters (`norm_cubeParam_l
 theorem IsLogWalks.logTrace_analytic_bound (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
     (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
     (c : LBond (oldSeq S n)) :
-    (∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
+    (∀ Φ, WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ →
       AnalyticOnNhd ℂ (F.logTrace hG Φ g ρ c) (ball 0 (Real.exp (κ₁ + 1)))) ∧
     ∀ (X : Finset g.Idx) Φ, g.cubeOf (cm c) ∈ X →
       WalkFamilies.Admissible hD RW 𝔔 (g.innerSites X) Φ →
@@ -706,24 +706,25 @@ theorem IsLogWalks.logTrace_analytic_bound (hF : IsLogWalks hG Sb 𝔔 aw rM γr
     hF.mapsToOn hset c _ fun s ↦ ⟨hΦ, fun ι h ↦ ?_⟩⟩
   · simpa only [piecewise_univ] using
       (hF.isFamily.logTrace_piecewise_analytic_bound hG hF.mapsToOn hset c univ fun s ↦
-        ⟨hΦ.1, fun _ _ ↦ Set.subset_univ _⟩).1
+        ⟨hΦ, fun _ _ ↦ Set.subset_univ _⟩).1
   · have := (F.walk ι).X_subset_innerSites_of_cubeParam_ne_zero hρ (σ := X.erase _)
       (fun Δ _ hΔ ↦ piecewise_eq_of_notMem _ _ _ hΔ) h
     rwa [← insert_eq, insert_erase hcX] at this
 
 /-- **The functions `𝗅_c` of the family of the logarithm read only the parameters of the component
 of `𝗄_c`** (Core, the proof of `lem:determinant-polymers`(i)): in the setting of the lemma, at a
-quadruple as in `thm:walks` on the torus, for any grid `g` and any distance `ρ` (the step has
+quadruple admissible on the torus, for any grid `g` and any distance `ρ` (the step has
 `g = π_{n+1}` and `ρ = L^n`), for parameters `s` vanishing outside `σ`, a term of
 `ℒ_c(s)` which contributes to `𝗅_c(s)` has the first end of `c` in the first enlarged cube of its
 walk ((W1)), and the cubes of `π_{n+1}` which meet its set `X⁺(ω)` form a connected union which
 contains `𝗄_c` and lies in `𝗄_c ∪ ⋃σ`; so `𝗅_c(s)` depends on `s(Δ)` only for the cubes `Δ` of the
 component of `𝗄_c` in `𝗄_c ∪ ⋃σ` (`IsBondComponentLocal`). -/
 theorem IsLogWalks.isBondComponentLocal_logTrace (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} (hΦ : IsWalkQuad G hD RW 𝔔 aw Φ) :
+    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N}
+    (hΦ : WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ) :
     IsBondComponentLocal (layerBondsOf S n Sb) (fun c ↦ g.cubeOf (cm c))
       (F.logTrace hG Φ g ρ) :=
-  hF.isFamily.isBondComponentLocal_logTrace hG hΦ.1 _
+  hF.isFamily.isBondComponentLocal_logTrace hG hΦ _
 
 /-- **The identity `Tr log(Γ_S/γ_r) = -2 Σ_X 𝖤^d(X)` of the proof of
 `lem:determinant-polymers`(iii)**, summed over all the unions `X` of cubes of `π_{n+1}`: in the
@@ -750,7 +751,7 @@ theorem IsLogWalks.sum_determinantPolymerTerm_of_isLogOn (hF : IsLogWalks hG Sb 
   obtain ⟨X₀, hX₀, hexp⟩ := hF.isExpansion Φ hΦ σ hσ hpos
   rw [hexp.sum_determinantPolymerTerm hG g ρ (layerBondsOf S n Sb) (r := Real.exp (κ₁ + 1))
     (Real.one_lt_exp_iff.2 (by linarith [hset.one_le]))
-    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ]
+    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ.admissible]
   exact congrArg _ (sum_congr rfl fun c hc ↦ entryTrace_eq_of_isLogOn hG hX₀ hX hc)
 
 /-- **`lem:determinant-polymers`(iii), the sum over the polymers**: in the setting of
@@ -771,9 +772,9 @@ theorem IsLogWalks.sum_domains_determinantPolymerTerm_of_isLogOn
     ∑ Y ∈ Cubes.domains g.num, F.determinantPolymerTerm hG Φ g ρ (layerBondsOf S n Sb) Y =
       -(1 / 2 : ℂ) * ∑ c ∈ layerBondsOf S n Sb, entryTrace hG X c := by
   rw [← hF.sum_determinantPolymerTerm_of_isLogOn hset hΦ hσ hpos hX]
-  exact sum_domains_determinantTerm (hF.isBondComponentLocal_logTrace hΦ)
+  exact sum_domains_determinantTerm (hF.isBondComponentLocal_logTrace hΦ.admissible)
     (Real.one_lt_exp_iff.2 (by linarith [hset.one_le]))
-    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ
+    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ.admissible
 
 /-- **`lem:determinant-polymers`(ii), the bound `eq:determinant-term-bound`** for the family of the
 logarithm: in the setting of the lemma, if every cube of `π_{n+1}` contains the first ends of at

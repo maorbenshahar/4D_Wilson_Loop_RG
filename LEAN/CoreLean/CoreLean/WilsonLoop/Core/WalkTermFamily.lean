@@ -385,6 +385,14 @@ theorem IsPairFunction.union {F F' : WalkTermFamily hD RW N E₁ E₂}
     (h' : F'.IsPairFunction 𝔔) : (F.union F').IsPairFunction 𝔔 :=
   Sum.rec h h'
 
+/-- A family whose terms depend on the second entry only, at the quadruples admissible for `𝔔'`,
+does so at those admissible for smaller local domains. -/
+theorem IsPairFunction.mono {F : WalkTermFamily hD RW N E₁ E₂}
+    {𝔔 𝔔' : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} (h : F.IsPairFunction 𝔔')
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) : F.IsPairFunction 𝔔 :=
+  fun ι Φ Φ' hΦ hΦ' ↦ h ι Φ Φ' (fun q r hq hr hX ↦ h𝔔 q r (hΦ q r hq hr hX))
+    (fun q r hq hr hX ↦ h𝔔 q r (hΦ' q r hq hr hX))
+
 end WalkTermFamily
 
 /-- **A family of walk terms depending on a parameter** `x ∈ X` (Core, `thm:unit-lattice`(v),

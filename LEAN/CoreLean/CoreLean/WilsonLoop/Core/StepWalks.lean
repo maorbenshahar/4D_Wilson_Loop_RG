@@ -63,7 +63,7 @@ data with values in `𝔤^c` (`ContinuousLinearMap.IsInverseOn.eqOn` with
   `(resolvent S).eval 0`, with the parameters of that definition.
 
 Before the real version of `(form S).union (second S)` is a family on `𝔔_{ΓX}`, the users need:
-`ConjInvariant` of `𝔔_{ΓX}` (`lem:real-walk-families`(i), upstream's unproved
+`ConjInvariant` of upstream's `QGamXT` (`lem:real-walk-families`(i), upstream's unproved
 `RealWalkFamiliesStatement`), and the transfer of a family to smaller local domains (the family
 `form S` is on `𝔔_Γ`) and to a smaller rate (`δ_I ≤ δ_U/4`); these are owed.
 
@@ -74,11 +74,12 @@ on `S` (`IsDataFamilyOn`).  The families which read the second entry have `lem:s
 (`WalkTermFamily.IsPairFunction`).  The expansions (W4) hold at the quadruples on `T^{(0)}`
 admissible for the local domains whose configuration is as in `thm:walks` (`IsWalkQuad`), at every
 coordinate setting of the step there (`IsStepCoord`, with the new sequence `S` of the step as an
-explicit argument; upstream's `Γ_S` is formed at such a setting).  A quadruple of `𝔔_{ΓX}` gives a
-pair `(𝐔, 0)` of `𝔔_Γ` (`IsWalkQuad.pair_qGam_of_subset_qGam'`).  The existence of such a setting,
-and
-the bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii) on the data with values in
-`𝔤^c`, are facts about the step and not about the families; they are separate theorems
+explicit argument; upstream's `Γ_S` is formed at such a setting), whose entries are forms
+(`IsFormQuad`).  A quadruple of `𝔔_{ΓX}` gives a pair `(𝐔, 0)` of `𝔔_Γ`
+(`admissible_qGam_of_subset_qGam'`, `Core/StepWalksUpstream.lean`).  The existence of such a
+setting, and the bound
+`‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii) on the data with values in `𝔤^c`,
+are facts about the step and not about the families; they are separate theorems
 (`exists_isStepCoord`, `exists_dataNorm₂_gammaS_sub_le`).
 
 The operators of the expansions are characterised, not computed: the inverse of `x + Γ_S` on the
@@ -107,17 +108,17 @@ is symmetric and positive definite on the data on `S` with values in `𝔤`
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.IsWalkQuad`, `CoreLean.WilsonLoop.IsStepCoord`: the quadruples and the
-  coordinate settings at which the expansions hold.
+* `CoreLean.WilsonLoop.IsFormQuad`, `CoreLean.WilsonLoop.IsWalkQuad`,
+  `CoreLean.WilsonLoop.IsStepCoord`: the quadruples and the coordinate settings at which the
+  expansions hold.
 * `CoreLean.WilsonLoop.IsDataFamilyOn`, `IsUnitFormWalks`, `IsSecondEntryWalks`,
   `IsResolventWalks`, `IsInvSqrtWalks`, `IsLogWalks`: the properties of the families.
 * `CoreLean.WilsonLoop.StepWalks`, `StepWalks.Constants`, `StepWalks.IsStepWalks`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.admissible_qGam_of_subset_qGam'`, `IsWalkQuad.pair_qGam_of_subset_qGam'`: a
-  quadruple admissible for a family inside `𝔔'_Γ`, such as `𝔔_{ΓX}`, has its pair `(𝐔, 0)`
-  admissible for `𝔔_Γ`.
+* `CoreLean.WilsonLoop.isFormQuad_zero`: the quadruples of the pairs `(𝐔, p)` have forms as
+  entries.
 * `IsStepCoord.cset_eq`, `IsStepCoord.bset_eq`: the bonds of a coordinate setting of the step.
 
 ## Implementation notes
@@ -187,37 +188,31 @@ instance (hD : GridDirichlet T hM hR ΩD) (RW N : ℕ) (B : Type*) :
 
 end DataFamily
 
-/-! ### The local domains -/
+/-! ### The quadruples whose entries are forms -/
 
-section Domains
+section FormQuad
 
-variable {N : ℕ} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
-  {ΩD : Set (Tor (ellT T.L T.mT))}
+variable {N : ℕ} {T : SeqDom}
 
-/-- **A quadruple admissible for a family inside `𝔔'_Γ` has its pair `(𝐔, 0)` admissible for
-`𝔔_Γ`** (Core, proof of `lem:unit-second-entry`: `𝔔_{ΓX} ⊂ 𝔔_X`), if `R_W ∉ {0, R_X}`: the
-domains of the pair agree with those of `𝔔'_Γ` except at the radius `R_W`, where `𝔔_Γ` contains
-all pairs, and they read the configuration only.  The families `𝔔_{ΓX}` (upstream's `QGamX`, and
-`QGamXT` on `□̃⁹`) are intersections with `𝔔'_Γ`. -/
-theorem admissible_qGam_of_subset_qGam' (hD : GridDirichlet T hM hR ΩD) {G : GaugeGroup N}
-    {ccube cE : ℝ} {RX : ℕ} {cGam : ℝ} {RW n : ℕ} {cGam' : ℝ} (hRW₀ : RW ≠ 0)
-    (hRWX : RW ≠ RX) {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
-    (h𝔔 : ∀ q r, 𝔔 q r ⊆ QGam' (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' q r)
-    {X : Set (Site (SequenceAverages.N0 T))} {Φ : Quad T N}
-    (h : WalkFamilies.Admissible hD RW 𝔔 X Φ) :
-    WalkFamilies.Admissible hD RW (QGam (hM := hM) (hR := hR) G ccube cE RX cGam) X
-      ⟨Φ.U, 0, 0, 0⟩ := by
-  intro q r hq hr hX
-  have h₁ := h𝔔 q r (h q r hq hr hX)
-  unfold QGam' at h₁
-  split_ifs at h₁ with hc
-  · obtain ⟨rfl, -⟩ := hc
-    unfold QGam QY
-    split_ifs <;> trivial
-  · unfold QGam QY at h₁ ⊢
-    split_ifs at h₁ ⊢ <;> exact h₁
+/-- **The entries of a quadruple are forms** (Core, `def:regular-pairs`(v), `def:pair-setting`(S6):
+the second entry `𝐉 = D^*_𝐔K + D_𝐔ψ + p` with a `2`-form `K` and a `0`-form `ψ` with values in
+`𝔤^c`): `K_{νμ} = -K_{μν}` and `ψ` has its values in `𝔤^c`.  These are the conditions on the
+entries of upstream's good quadruples (`WalkFamilies.UnitSecondEntryStatementT`); the Core's
+forms also have `K` and `p` with values in `𝔤^c`, which upstream's statements do not require. -/
+structure IsFormQuad (G : GaugeGroup N) (Φ : Quad T N) : Prop where
+  /-- `K` is a `2`-form. -/
+  K_antisymm : ∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x
+  /-- `ψ` has its values in `𝔤^c`. -/
+  ψ_mem : ∀ x, Φ.ψ x ∈ G.lieC
 
-end Domains
+/-- **A quadruple with `K = 0` and `ψ = 0`** (the quadruples of the pairs `(𝐔, p)`) has forms as
+entries. -/
+theorem isFormQuad_zero {G : GaugeGroup N} (hG : G.LieInput)
+    (U : Config N (SequenceAverages.N0 T)) (p : Form1 N (SequenceAverages.N0 T)) :
+    IsFormQuad G (⟨U, 0, 0, p⟩ : Quad T N) :=
+  ⟨fun _ _ _ ↦ by simp, fun _ ↦ (G.lieCSubmodule hG).zero_mem⟩
+
+end FormQuad
 
 /-! ### The coordinate settings of the step -/
 
@@ -272,26 +267,17 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} 
 variable (G) in
 /-- **A quadruple on `T^{(0)}` which is admissible for `𝔔` and whose configuration is as in
 `thm:walks`** (Core, `lem:unit-form-walks`(i), `lem:unit-second-entry`(i)), with the number `a_w`
-of `thm:walks` (upstream's `WalkConfig` on the torus). -/
-def IsWalkQuad (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM)
+of `thm:walks` (upstream's `WalkConfig` on the torus), whose entries are forms (`IsFormQuad`: the
+quadruples of the Core have the second entry in divergence form, `def:walk-expansion`). -/
+structure IsWalkQuad (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM)
     (hR := hR) (N := N)) (aw : ℝ) (Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N) :
-    Prop :=
-  WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ ∧
-    WalkConfig G (retainedBaseReblock (oldSeq S n) mw hmw hC) Set.univ aw Φ.U
-
-omit [NeZero N] in
-variable {hD RW} in
-/-- **A quadruple as in `thm:walks` admissible for a family inside `𝔔'_Γ` gives such a pair
-`(𝐔, 0)` for `𝔔_Γ`** (`admissible_qGam_of_subset_qGam'`), if `R_W ∉ {0, R_X}`; with
-`exists_isStepCoord`, there is a coordinate setting of the step at it. -/
-theorem IsWalkQuad.pair_qGam_of_subset_qGam' {ccube cE : ℝ} {RX : ℕ} {cGam cGam' aw : ℝ}
-    (hRW₀ : RW ≠ 0) (hRWX : RW ≠ RX)
-    {𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
-      (N := N)}
-    (h𝔔 : ∀ q r, 𝔔 q r ⊆ QGam' (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' q r)
-    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} (h : IsWalkQuad G hD RW 𝔔 aw Φ) :
-    IsWalkQuad G hD RW (QGam (hM := hM) (hR := hR) G ccube cE RX cGam) aw ⟨Φ.U, 0, 0, 0⟩ :=
-  ⟨admissible_qGam_of_subset_qGam' hD hRW₀ hRWX h𝔔 h.1, h.2⟩
+    Prop where
+  /-- `Φ` is admissible for `𝔔` on the torus. -/
+  admissible : WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ
+  /-- The configuration of `Φ` is as in `thm:walks`, with the number `a_w`. -/
+  walkConfig : WalkConfig G (retainedBaseReblock (oldSeq S n) mw hmw hC) Set.univ aw Φ.U
+  /-- The entries of `Φ` are forms. -/
+  isFormQuad : IsFormQuad G Φ
 
 /-! ### The properties of the families -/
 

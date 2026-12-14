@@ -4,6 +4,7 @@ import CoreLean.UnitFormSetting
 import CoreLean.UnitFormDomains
 import CoreLean.P3Y
 import CoreLean.UFW2b
+import CoreLean.P3V3b
 
 /-!
 # The existence of the walk families of a step — `lem:unit-form-walks`, `lem:unit-second-entry`,
@@ -43,8 +44,10 @@ existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`)
   (`lem:unit-second-entry`(ii)), `exists_isResolventWalks` (`lem:unit-inverse-walks`(iv),
   `lem:unit-second-entry`(iii), `thm:unit-lattice`(v)), `exists_isInvSqrtWalks`
   (`lem:square-root-walks`), `exists_isLogWalks` (`lem:logarithm-walks`): the branches;
-  `exists_isUnitFormWalks` is proved from `exists_walkNumbers_isUnitFormWalks`, the lemma at
-  numbers chosen with the constants (sorried), the others are sorried.
+  `exists_isUnitFormWalks`, `exists_isSecondEntryWalks` and `exists_isResolventWalks` are proved
+  from `exists_walkNumbers_isUnitFormWalks`, `exists_walkNumbers_isSecondEntryWalks` and
+  `exists_walkNumbers_isResolventWalks`, the lemmas at numbers chosen with the constants (sorried;
+  their docstrings say how upstream's statements differ), the others are sorried.
 * `exists_isStepCoord` (proved from upstream's `WalkFamilies.setting_exists`),
   `exists_dataNorm₂_gammaS_sub_le` (sorried): about the setting.
 * `exists_isStepWalks`: the walk families of all steps and the existence of the coordinate
@@ -107,15 +110,16 @@ include hG hL hrM
 omit hG [ConnectedSpace G.carrier] in
 /-- **The coordinate settings of the step exist** (Core, `def:unit-form`, `lem:unit-form-walks`(i):
 "the objects of `def:unit-form` exist"): at every pair `(𝐔, 0)` on `T^{(0)}` admissible for `𝔔_Γ`
-whose configuration is as in `thm:walks`, there is a coordinate setting of the step `S` at the scale
-`n` (`IsStepCoord`), for numbers beyond thresholds which depend on `L`, `G` and `rM` only.  With
-`IsWalkQuad.pair_qGam_of_subset_qGam'` and `WalkNumbers.qGamX_subset_qGam'`, it serves the
-quadruples admissible for `𝔔_{ΓX}`. -/
+(the Core's pairs also have their configuration as in `thm:walks`; this is not needed), there is a
+coordinate setting of the step `S` at the scale `n` (`IsStepCoord`), for numbers beyond thresholds
+which depend on `L`, `G` and `rM` only.  With `admissible_qGam_of_subset_qGam'` and
+`WalkNumbers.qGamX_subset_qGam'`, it serves the quadruples admissible for `𝔔_{ΓX}`. -/
 theorem exists_isStepCoord :
     ∃ (c a ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧
       ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
       ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ U, IsWalkQuad G hD (200 * S.L) (d.qGam G hM hR) d.aw ⟨U, 0, 0, 0⟩ →
+        Set.univ), ∀ U,
+        WalkFamilies.Admissible hD (200 * S.L) (d.qGam G hM hR) Set.univ ⟨U, 0, 0, 0⟩ →
         ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, IsStepCoord S n rM U σ := by
   obtain ⟨c, hc, hset⟩ := WalkFamilies.setting_exists G (GaugeGroup.isClosed_mats G)
     (Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)) ((L - 1) / 2) (by omega) hrM
@@ -127,7 +131,7 @@ theorem exists_isStepCoord :
     exact_mod_cast hR₂.trans (Nat.le_mul_of_pos_right _ (pow_pos S.Lpos mw))
   exact hset S hs.hS_eq hs.lt_k mw hmw hC hD hs.four_mul_hS_add_four_le_nn hR₂ hRM
     (Nat.pow_le_pow_right S.Lpos hmw₀) (by have := hs.le_R; omega) (d.qGam G hM hR)
-    (fun q _ hΦ ↦ qSmall_mono_c hd.cGam_le_of_le (qGam_zero_sub G _ _ _ _ q hΦ)) ⟨U, 0, 0, 0⟩ hU.1
+    (fun q _ hΦ ↦ qSmall_mono_c hd.cGam_le_of_le (qGam_zero_sub G _ _ _ _ q hΦ)) ⟨U, 0, 0, 0⟩ hU
 
 /-- **`lem:unit-form-walks`(i) at numbers chosen with the constants**: there are numbers
 `c_cube, c_E, c_Γ, a_w > 0` (the numbers `d₀`), constants `C_U ≥ 0`, `δ_U > 0` and thresholds of the
@@ -178,11 +182,53 @@ theorem exists_isUnitFormWalks :
     lt_min hc (lt_min hE hΓ), ha, hCU, hδU,
     fun d hd mw hmw S n hs hmw' hC hM hR hD Sb hSb ↦ ?_⟩
   obtain ⟨F, hF⟩ := H mw hmw S n hs hmw' hC hM hR hD Sb hSb
-  have hcc := hd.ccube_le
-  refine ⟨F, hF.mono hG (WalkFamilies.qGam_subset_of_le G ?_ ?_ ?_ _) hd.aw_le⟩
-  · exact hcc.trans (min_le_left _ _)
-  · exact hd.cE_le.trans (hcc.trans ((min_le_right _ _).trans (min_le_left _ _)))
-  · exact hd.cGam_le_of_le.trans ((min_le_right _ _).trans (min_le_right _ _))
+  exact ⟨F, hF.mono hG (hd.qGam_subset G (min_le_left _ _)
+    ((min_le_right _ _).trans (min_le_left _ _)) ((min_le_right _ _).trans (min_le_right _ _)))
+    hd.aw_le⟩
+
+/-- **`lem:unit-second-entry`(ii) at numbers chosen with the constants**: there is a rate `δ > 0`,
+which depends on `L`, `G` and `rM` only, and for every `β ∈ (0, 1)` there are small numbers `d₀`
+(`WalkNumbers.IsOrdered`: `0 < c'_Γ ≤ c_Γ ≤ c_E ≤ c_cube`, `0 < a_w`), constants `C_I ≥ 0`,
+`γ_U > 0` and thresholds of the step, which depend on `L`, `G`, `rM` and `β` only, such that for
+every `γ ≤ γ_U`, every step as in the Core and every `S ⊆ 𝖻^*(𝒪)` there is a family with
+`IsSecondEntryWalks` with the constants `(C_I γ, 0, δ)` and the local domains `𝔔_{ΓX}` of the
+numbers `d₀`.
+`exists_isSecondEntryWalks` follows by moving the family to smaller numbers and a smaller rate
+(`IsSecondEntryWalks.mono`).
+
+Upstream proves the family in the form of `IsSecondEntryWalks.of_isWalkFamily`
+(`WalkFamilies.unit_second_entry_T''`(ii), whose input, the family of `(x + Γ_S(𝐔, 0))^{-1}`, is
+that of `WalkFamilies.unit_inverse_walks_T3`(iv), as assembled in `WalkFamilies.unit_lattice_v_T'`,
+on the walk sequence of the step in upstream's `WalkSetting`, `IsWalkStep.exists_walkSetting`), but
+not this statement: (1) upstream chooses its rate `δ_I = 2^{-24}min{δ_D, θ_U}` after `β` and its
+constants `C_I`, `γ_U` after the block size `m_M` of the walk sequence, where the Core's depend on
+`L` and `G`, and on `L`, `G` and `β`, only (`lem:unit-second-entry`); (2) upstream does not state
+that the terms map the data with values in `𝔤^c` to such data (`def:unit-walks`(iii)), nor
+`lem:second-entry`(i) for its family; (3) upstream's `WalkFamilies.UnitInverseWalksStatementT3`
+(and so `WalkFamilies.unit_lattice_v_T'`) gives its families for the radii `rM ≤ rMax` of the
+coordinate settings only (`∃ rMax, ∀ rM ≤ rMax`, `rMax` depending on `L`), where this statement
+takes every `rM > 0`.  `Γ_S` reads a setting through its fields and not through the radius, but
+a larger radius admits more settings (the bound `A_small` on the forms `A_c` is weaker), at which
+upstream gives no expansion; so the bound on `rM` is owed (the Core's settings have the fixed
+radius `r₀` of `lem:unit-average-bond`). -/
+theorem exists_walkNumbers_isSecondEntryWalks :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ β : ℝ, 0 < β → β < 1 →
+      ∃ (d₀ : WalkNumbers) (CI γU ϱ : ℝ) (mw₀ Rw : ℕ), d₀.IsOrdered ∧ 0 ≤ CI ∧
+      0 < γU ∧ ∀ γ, 0 < γ → γ ≤ γU → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
+      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
+        Set.univ), ∀ Sb ⊆ bStarO S n, ∃ F : DataFamily hD (200 * S.L) N,
+        IsSecondEntryWalks hG Sb (d₀.qGamX G hM hR n γ β) d₀.aw rM (CI * γ) δ F := by
+  -- Planned: upstream's `unit_second_entry_T''`(ii) with the family of `unit_inverse_walks_T3`(iv),
+  -- as in `unit_lattice_v_T'`, on the walk sequence of the step in upstream's `WalkSetting`
+  -- (`IsWalkStep.exists_walkSetting`), its conclusions read by
+  -- `IsSecondEntryWalks.of_isWalkFamily`; open: the order of the constants, the two
+  -- properties of the family which upstream does not state, and the radius `rM`.
+  have _ := @WalkFamilies.unit_second_entry_T''
+  have _ := @WalkFamilies.unit_inverse_walks_T3
+  have _ := @WalkFamilies.unit_lattice_v_T'
+  have _ := @IsWalkStep.exists_walkSetting
+  have _ := @IsSecondEntryWalks.of_isWalkFamily
+  sorry
 
 /-- **`lem:unit-second-entry`(ii)**: there is a rate `δ > 0`, which depends on `L`, `G` and `rM`
 only, and for every `β ∈ (0, 1)` there are thresholds of the numbers and constants `C_I ≥ 0`,
@@ -190,7 +236,8 @@ only, and for every `β ∈ (0, 1)` there are thresholds of the numbers and cons
 Core's `δ_I = 2^{-24}min{δ_D, θ_U}` is one; a family with a rate is one with every smaller rate),
 every `γ ≤ γ_U`, all numbers beyond the thresholds, every step as in the Core and every
 `S ⊆ 𝖻^*(𝒪)` there is a family with `IsSecondEntryWalks` with the constants `(C_I γ, 0, δ_I)` and
-the local domains `𝔔_{ΓX}`. -/
+the local domains `𝔔_{ΓX}`.  Proved from `exists_walkNumbers_isSecondEntryWalks`: the numbers below
+its numbers have smaller local domains (`WalkNumbers.IsSmall.qGamX_subset_of_isSmall`). -/
 theorem exists_isSecondEntryWalks :
     ∃ δ : ℝ, 0 < δ ∧ ∀ β : ℝ, 0 < β → β < 1 →
       ∃ (c a CI γU ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧ 0 ≤ CI ∧ 0 < γU ∧
@@ -199,6 +246,55 @@ theorem exists_isSecondEntryWalks :
       ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
         Set.univ), ∀ Sb ⊆ bStarO S n, ∃ F : DataFamily hD (200 * S.L) N,
         IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM (CI * γ) δI F := by
+  obtain ⟨δ, hδ, H⟩ := exists_walkNumbers_isSecondEntryWalks hG hL hrM (N := N)
+  refine ⟨δ, hδ, fun β hβ hβ₁ ↦ ?_⟩
+  obtain ⟨d₀, CI, γU, ϱ, mw₀, Rw, hd₀, hCI, hγU, H⟩ := H β hβ hβ₁
+  refine ⟨d₀.cGam', d₀.aw, CI, γU, ϱ, mw₀, Rw, hd₀.cGam'_pos, hd₀.aw_pos, hCI, hγU,
+    fun δI _ hδI γ hγ hγU' d hd mw hmw S n hs hmw' hC hM hR hD Sb hSb ↦ ?_⟩
+  obtain ⟨F, hF⟩ := H γ hγ hγU' mw hmw S n hs hmw' hC hM hR hD Sb hSb
+  exact ⟨F, hF.mono hG (hd₀.qGamX_subset_of_isSmall G hd le_rfl n β) hd.aw_le hδI⟩
+
+/-- **`lem:unit-second-entry`(iii), `thm:unit-lattice`(v), at numbers chosen with the
+constants**: there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀` there are a constant
+`2C^U_{inv} ≥ 0` and a rate `δ > 0`, and for every `β ∈ (0, 1)` small numbers `d₀`, a number
+`γ_U > 0` and thresholds of the step, which depend on `L`, `G`, `rM`, `γ_r` and `β` only, such
+that for every `γ ≤ γ_U`, every step as in the Core and every `S ⊆ 𝖻^*(𝒪)` there is a family with
+`IsResolventWalks` on `[0, γ_r]` with the constants `(2C^U_{inv}, 0, δ)` and the local domains
+`𝔔_{ΓX}` of the numbers `d₀`.  `exists_isResolventWalks` follows by moving the family to smaller
+numbers and a smaller rate (`IsResolventWalks.mono`).
+
+Upstream proves the family in the form of `IsResolventWalks.of_isWalkFamily`
+(`WalkFamilies.unit_second_entry_T''`(iii) with the family of
+`WalkFamilies.unit_inverse_walks_T3`(iv), `WalkFamilies.unit_lattice_v_T'`(b)), but not this
+statement: (1) upstream chooses the constant and the rate after `β`, and `γ_U` after the block size
+`m_M` of the walk sequence, where the Core's depend on `L` and `G`, and on `L`, `G` and `β`, only;
+(2) upstream's families are on `[0, γ_r]` for the number `γ_r` of `eq:unit-inverse-constants`
+only, where this statement takes every `γ_r ≥ γ₀`; (3) upstream does not state that the terms
+map the data with values in `𝔤^c` to such data (`def:unit-walks`(iii)), nor `lem:second-entry`(i)
+for its family; (4) upstream's `WalkFamilies.UnitInverseWalksStatementT3` (and so
+`WalkFamilies.unit_lattice_v_T'`) gives its families for the radii `rM ≤ rMax` of the coordinate
+settings only (`∃ rMax, ∀ rM ≤ rMax`, `rMax` depending on `L`), where this statement takes every
+`rM > 0`.  `Γ_S` reads a setting through its fields and not through the radius, but a larger radius
+admits more settings (the bound `A_small` on the forms `A_c` is weaker), at which upstream gives
+no expansion; so the bound on `rM` is owed (the Core's settings have the fixed radius `r₀` of
+`lem:unit-average-bond`). -/
+theorem exists_walkNumbers_isResolventWalks :
+    ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧ ∀ γr, γ₀ ≤ γr → ∃ Cinv δ : ℝ, 0 ≤ Cinv ∧ 0 < δ ∧
+      ∀ β : ℝ, 0 < β → β < 1 → ∃ (d₀ : WalkNumbers) (γU ϱ : ℝ) (mw₀ Rw : ℕ),
+      d₀.IsOrdered ∧ 0 < γU ∧
+      ∀ γ, 0 < γ → γ ≤ γU → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
+      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
+        Set.univ), ∀ Sb ⊆ bStarO S n, ∃ F : DataParamFamily hD (200 * S.L) N,
+        IsResolventWalks hG Sb (d₀.qGamX G hM hR n γ β) d₀.aw rM γr Cinv δ F := by
+  -- Planned: upstream's `unit_second_entry_T''`(iii) with the family of
+  -- `unit_inverse_walks_T3`(iv), as in `unit_lattice_v_T'`(b), its conclusions read by
+  -- `IsResolventWalks.of_isWalkFamily`; open: the order of the constants, every `γ_r ≥ γ₀`,
+  -- the two properties of the family which upstream does not state, and the radius `rM`.
+  have _ := @WalkFamilies.unit_second_entry_T''
+  have _ := @WalkFamilies.unit_inverse_walks_T3
+  have _ := @WalkFamilies.unit_lattice_v_T'
+  have _ := @IsWalkStep.exists_walkSetting
+  have _ := @IsResolventWalks.of_isWalkFamily
   sorry
 
 /-- **`lem:unit-inverse-walks`(iv), `lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**: for all
@@ -211,7 +307,8 @@ thresholds, every step as in the Core and every `S ⊆ 𝖻^*(𝒪)`, from a fam
 `(C_I γ, 0, δ_I)`) there is a family with `IsResolventWalks` on `[0, γ_r]` with the constants
 `(2C^U_{inv}, 0, δ_I)`.  The number `γ_U` is uniform in `δ_I ≤ δ` because the conclusion does not
 depend on the input families: the Core's own family at its rate `δ_I` serves every smaller rate,
-whereas the Core's proof run with the given second family would need `γ ≤ γ_U(δ_I)`. -/
+whereas the Core's proof run with the given second family would need `γ ≤ γ_U(δ_I)`.  Proved from
+`exists_walkNumbers_isResolventWalks`, by moving its family to the smaller numbers and rate. -/
 theorem exists_isResolventWalks :
     ∀ CU δU : ℝ, 0 ≤ CU → 0 < δU → ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧ ∀ γr, γ₀ ≤ γr →
       ∃ Cinv δ : ℝ, 0 ≤ Cinv ∧ 0 < δ ∧ δ ≤ δU / 4 ∧
@@ -225,7 +322,18 @@ theorem exists_isResolventWalks :
         IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM (CI * γ) δI F₁ →
         ∃ F : DataParamFamily hD (200 * S.L) N,
           IsResolventWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM γr Cinv δI F := by
-  sorry
+  intro CU δU _ hδU
+  obtain ⟨γ₀, hγ₀, H⟩ := exists_walkNumbers_isResolventWalks hG hL hrM (N := N)
+  refine ⟨γ₀, hγ₀, fun γr hγr ↦ ?_⟩
+  obtain ⟨Cinv, δ, hCinv, hδ, H⟩ := H γr hγr
+  refine ⟨Cinv, min δ (δU / 4), hCinv, lt_min hδ (by positivity), min_le_right _ _,
+    fun β hβ hβ₁ ↦ ?_⟩
+  obtain ⟨d₀, γU, ϱ, mw₀, Rw, hd₀, hγU, H⟩ := H β hβ hβ₁
+  refine ⟨d₀.cGam', d₀.aw, mw₀, hd₀.cGam'_pos, hd₀.aw_pos, fun _ _ ↦ ⟨γU, ϱ, Rw, hγU,
+    fun δI _ hδI γ hγ hγU' d hd mw hmw S n hs hmw' hC hM hR hD Sb hSb _ _ _ _ ↦ ?_⟩⟩
+  obtain ⟨F, hF⟩ := H γ hγ hγU' mw hmw S n hs hmw' hC hM hR hD Sb hSb
+  exact ⟨F, hF.mono hG (hd₀.qGamX_subset_of_isSmall G hd le_rfl n β) hd.aw_le
+    (hδI.trans (min_le_left _ _))⟩
 
 /-- **`lem:square-root-walks`**: for all constants `C_U ≥ 0`, `δ_U > 0` of a family of
 `Γ_S(𝐔, 0)` there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every `2C^U_{inv} ≥ 0`,
@@ -308,7 +416,8 @@ theorem exists_dataNorm₂_gammaS_sub_le :
   steps such that the families of every step as in the Core (`IsWalkStep`) have the properties of
   `StepWalks.IsStepWalks`, with `R_X = 50L`, `R_W = 200L` and the local domains `𝔔_Γ` and
   `𝔔_{ΓX}` of the numbers `d` (`WalkNumbers.qGam`, `WalkNumbers.qGamX`); and at every quadruple
-  of such a step admissible for `𝔔_{ΓX}` whose configuration is as in `thm:walks` there is a
+  of such a step admissible for `𝔔_{ΓX}` on the torus (in particular at those of the expansions,
+  whose configuration is as in `thm:walks` and whose entries are forms) there is a
   coordinate setting of the step (`IsStepCoord`, "the objects of `def:unit-form` exist",
   `lem:unit-form-walks`(i)), so that the expansions of `IsStepWalks`, stated at every such
   setting, are not vacuous.
@@ -331,7 +440,7 @@ theorem exists_isStepWalks :
     ∀ mw, mw₀ ≤ mw → ∀ d : WalkNumbers, d.IsSmall c a → ∀ γ : ℝ, 0 < γ → γ ≤ γU →
     (∀ S n, IsWalkStep L mw ϱ Rw S n → ∀ hmw hC hM hR
         (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ) Φ,
-        IsWalkQuad G hD (200 * S.L) (d.qGamX G hM hR n γ β) d.aw Φ →
+        WalkFamilies.Admissible hD (200 * S.L) (d.qGamX G hM hR n γ β) Set.univ Φ →
         ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, IsStepCoord S n rM Φ.U σ) ∧
     ∃ W : ∀ (S : SeqDom) (n : ℕ) hmw hC hM hR
         (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ),
@@ -389,8 +498,8 @@ theorem exists_isStepWalks :
   · -- The coordinate settings exist at the quadruples of `𝔔_{ΓX}`.
     have hL := S.Lpos
     exact H₆ d (hd.mono hc₆ ha₆) mw (hmw₆.trans hmw) S n (hs.mono hϱ₆ hRw₆) hmw' hC hM hR hD Φ.U
-      (hΦ.pair_qGam_of_subset_qGam' (by change 200 * S.L ≠ 0; omega)
-        (by change 200 * S.L ≠ 50 * S.L; omega) (d.qGamX_subset_qGam' G hM hR n γ β))
+      (admissible_qGam_of_subset_qGam' G hD (d.qGamX_subset_qGam' G hM hR n γ β)
+        (by change 200 * S.L ≠ 0; omega) (by change 200 * S.L ≠ 50 * S.L; omega) hΦ)
   have hd' : ∀ {c' a' : ℝ}, c ≤ c' → a ≤ a' → d.IsSmall c' a' := fun hc' ha' ↦ hd.mono hc' ha'
   -- The families of a step, chosen lemma by lemma.
   have key : ∀ (S : SeqDom) (n : ℕ) hmw hC hM hR

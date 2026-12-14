@@ -3,6 +3,8 @@ import CoreLean.WilsonLoop.Core.StepWalks
 import CoreLean.BlockExtensionFinal
 import CoreLean.MW4c0
 import CoreLean.SBW64
+import CoreLean.US1
+import CoreLean.P3V0
 
 /-!
 # The numbers and the steps of the walk families, and upstream's hypotheses
@@ -16,14 +18,14 @@ derives from them the hypotheses in which upstream's statements of these lemmas
 `WalkFamilies.UnitSecondEntryStatementT''`, `WalkFamilies.UnitLatticeVStatementT'`) take the step:
 the walk sequence `retainedBaseReblock (oldSeq S n) m_w …` (upstream's `walkSeq`) with its
 separation, upstream's `WalkSetting`, and the conditions on the sizes of the lattices.  It also
-moves the families to smaller local domains and a smaller number `a_w`, so that a family given at
-numbers chosen by upstream serves all numbers below them.
+moves the families to smaller local domains, a smaller number `a_w` and a smaller rate, so that a
+family given at numbers chosen by upstream serves all numbers below them.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.WalkNumbers`, `WalkNumbers.IsSmall`: the numbers of the local domains and
-  of `thm:walks`, and their smallness; `WalkNumbers.qGam`, `WalkNumbers.qGamX`: the local domains
-  `𝔔_Γ`, `𝔔_{ΓX}` with these numbers.
+* `CoreLean.WilsonLoop.WalkNumbers`, `WalkNumbers.IsSmall`, `WalkNumbers.IsOrdered`: the numbers
+  of the local domains and of `thm:walks`, their smallness and their order; `WalkNumbers.qGam`,
+  `WalkNumbers.qGamX`: the local domains `𝔔_Γ`, `𝔔_{ΓX}` with these numbers.
 * `CoreLean.WilsonLoop.IsWalkStep`: the conditions of the Core on a step.
 
 ## Main statements
@@ -31,20 +33,28 @@ numbers chosen by upstream serves all numbers below them.
 * `IsWalkStep.walkBlock_le_walkR`, `IsWalkStep.le_walkR`,
   `IsWalkStep.four_mul_hS_add_four_le_nn`, `IsWalkStep.exists_walkSetting`: upstream's hypotheses
   on the walk sequence of a step.
-* `WalkFamilies.qY_subset_of_le`, `WalkFamilies.qGam_subset_of_le`: `𝔔_Y` and `𝔔_Γ` are monotone
-  in their numbers.
+* `WalkFamilies.qY_subset_of_le`, `WalkFamilies.qGam_subset_of_le`,
+  `WalkFamilies.qGam'_subset_of_le`, `WalkFamilies.qGamXT_subset_of_le`: `𝔔_Y`, `𝔔_Γ`, `𝔔'_Γ`
+  and `𝔔_{ΓX}` are monotone in their numbers; `WalkNumbers.IsSmall.qGam_subset`,
+  `WalkNumbers.IsSmall.qGamX_subset`, `WalkNumbers.IsSmall.qGamX_subset_of_isSmall`: so are the
+  local domains of `WalkNumbers`.
 * `WalkNumbers.qGamX_subset_qGam'`: `𝔔_{ΓX} ⊆ 𝔔'_Γ`.
+* `admissible_qGam_of_subset_qGam'`, `IsWalkQuad.pair_qGam_of_subset_qGam'`: a quadruple
+  admissible for local domains inside `𝔔'_Γ`, such as `𝔔_{ΓX}`, has its pair `(𝐔, 0)` admissible
+  for `𝔔_Γ`.
 * `isStepCoord_iff`, `isWalkQuad_iff`: our settings and quadruples are upstream's `goodσ` and
   `good`.
-* `IsDataFamilyOn.of_isWalkFamily`, `IsUnitFormWalks.of_isWalkFamily`: upstream's families of walk
-  terms `(ω, b, K)`, with the conclusions of upstream's statements, as our families.
-* `IsWalkQuad.mono`, `IsDataFamilyOn.mono`, `IsUnitFormWalks.mono`: the families on smaller local
-  domains and with a smaller `a_w`.
+* `IsDataFamilyOn.of_mapsTo`, `IsDataFamilyOn.of_isWalkFamily`, `IsUnitFormWalks.of_isWalkFamily`,
+  `IsSecondEntryWalks.of_isWalkFamily`, `IsResolventWalks.of_isWalkFamily`: upstream's families of
+  walk terms `(ω, b, K)`, with the conclusions of upstream's statements, as our families.
+* `IsWalkQuad.mono`, `IsDataFamilyOn.mono`, `IsDataFamilyOn.mono_rate`, `IsUnitFormWalks.mono`,
+  `IsSecondEntryWalks.mono`, `IsResolventWalks.mono`: the families on smaller local domains, with a
+  smaller `a_w` and with a smaller rate.
 
 ## References
 
 * Core, `def:step-setting`, `def:parameter-operators`(i), `def:unit-walks`, `lem:block-extension`,
-  `thm:walks`, `lem:unit-form-walks`.
+  `thm:walks`, `lem:unit-form-walks`, `lem:unit-second-entry`, `thm:unit-lattice`(v).
 -/
 
 open scoped Matrix.Norms.L2Operator
@@ -113,6 +123,15 @@ theorem cGam_le_of_le (h : d.IsSmall c a) : d.cGam ≤ c :=
 
 end IsSmall
 
+/-- **The numbers are ordered**: `0 < c'_Γ ≤ c_Γ ≤ c_E ≤ c_cube` and `0 < a_w`, that is, they are
+small for their own `c_cube` and `a_w`. -/
+abbrev IsOrdered (d : WalkNumbers) : Prop :=
+  d.IsSmall d.ccube d.aw
+
+/-- Small numbers are ordered. -/
+theorem IsSmall.isOrdered {d : WalkNumbers} {c a : ℝ} (h : d.IsSmall c a) : d.IsOrdered :=
+  { h with ccube_le := le_rfl, aw_le := le_rfl }
+
 section Domains
 
 variable {N : ℕ} {T : SeqDom}
@@ -122,16 +141,17 @@ abbrev qGam (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L ^ T.mM) (hR : 
     DomFamily (S := T) (hM := hM) (hR := hR) (N := N) :=
   QGam G d.ccube d.cE (50 * T.L) d.cGam
 
-/-- **`𝔔_{ΓX}` with the numbers `d`** (upstream's `QGamXT`, `lem:unit-second-entry`), with
-`R_X = 50L`, `R_W = 200L`, the scale `n` of the cubes `𝒟_n` and the numbers `γ`, `β` of
-`𝔔^γ_v`.  The domains `𝔔^γ_v(□)` are upstream's `QvT`, which read the second entry on `□̃⁹` as
-the Core's `lem:vertex-walks` does (upstream's `QGamX` is formed with `Qv`, which does not). -/
+/-- **`𝔔_{ΓX}` with the numbers `d`** (`lem:unit-second-entry`), with `R_X = 50L`, `R_W = 200L`,
+the scale `n` of the cubes `𝒟_n` and the numbers `γ`, `β` of `𝔔^γ_v`: upstream's `QGamXT`, whose
+local domains `𝔔^γ_v` (`QvT`) read the second entry on the plaquettes, bonds and sites of `□̃⁹`
+only, as the Core's local domains are sets of quadruples on `□̃⁹`.  (Upstream's earlier `QGamX`
+reads it also on the plaquettes and bonds leaving `□̃⁹`.) -/
 abbrev qGamX (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R)
     (n : ℕ) (γ β : ℝ) : DomFamily (S := T) (hM := hM) (hR := hR) (N := N) :=
   QGamXT G d.ccube d.cE (50 * T.L) d.cGam (200 * T.L) n d.cGam' γ β
 
-/-- `𝔔_{ΓX} ⊆ 𝔔'_Γ`: with `IsWalkQuad.pair_qGam_of_subset_qGam'`, a quadruple of `𝔔_{ΓX}` gives
-a pair `(𝐔, 0)` of `𝔔_Γ`. -/
+/-- `𝔔_{ΓX} ⊆ 𝔔'_Γ` (upstream's `qGamXT_sub_qGam'`): with `admissible_qGam_of_subset_qGam'`, a
+quadruple of `𝔔_{ΓX}` gives a pair `(𝐔, 0)` of `𝔔_Γ`. -/
 theorem qGamX_subset_qGam' (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L ^ T.mM)
     (hR : 12 * T.L ≤ T.R) (n : ℕ) (γ β : ℝ) (q : Cube T hM hR) (r : ℕ) :
     d.qGamX G hM hR n γ β q r ⊆
@@ -311,7 +331,87 @@ theorem qGam_subset_of_le (hc : ccube ≤ ccube') (hE : cE ≤ cE') (hΓ : cGam 
   · exact ⟨qY_subset_of_le G hc hE RX q 0 hΦ.1, qSmall_mono_c hΓ hΦ.2⟩
   · exact qY_subset_of_le G hc hE RX q r hΦ
 
+variable {cP cP' γ γ' : ℝ}
+
+/-- **`𝔔'_Γ` is monotone in its numbers** `c_cube`, `c_E`, `c_Γ` and `c'_Γ` (here `cP`,
+`def:unit-walks`(ii)); generalises upstream's `qGam'_mono`, the case of `c_E`, `c_Γ` and `c'_Γ`, to
+`c_cube`. -/
+theorem qGam'_subset_of_le (hc : ccube ≤ ccube') (hE : cE ≤ cE') (hΓ : cGam ≤ cGam')
+    (hP : cP ≤ cP') (RX RW n : ℕ) (q : Cube T hM hR) (r : ℕ) :
+    QGam' (N := N) G ccube cE RX cGam RW n cP q r ⊆ QGam' G ccube' cE' RX cGam' RW n cP' q r := by
+  intro Φ hΦ
+  unfold QGam' at hΦ ⊢
+  split_ifs at hΦ ⊢
+  · exact qSmall_mono_c hP hΦ
+  · exact qGam_subset_of_le G hc hE hΓ RX q r hΦ
+
+/-- **`𝔔_{ΓX}` is monotone in its numbers** `c_cube`, `c_E`, `c_Γ`, `c'_Γ` (here `cP`) and `γ`
+(`lem:unit-second-entry`); upstream's `QGamXT_mono_γ` is the case of `γ`. -/
+theorem qGamXT_subset_of_le (hc : ccube ≤ ccube') (hE : cE ≤ cE') (hΓ : cGam ≤ cGam')
+    (hP : cP ≤ cP') (hγ : γ ≤ γ') (RX RW n : ℕ) (β : ℝ) (q : Cube T hM hR) (r : ℕ) :
+    QGamXT (N := N) G ccube cE RX cGam RW n cP γ β q r ⊆
+      QGamXT G ccube' cE' RX cGam' RW n cP' γ' β q r :=
+  fun _ hΦ ↦ QGamXT_mono_γ hγ q r
+    ⟨qGam'_subset_of_le G hc hE hΓ hP RX RW n q r hΦ.1, QvT_mono G hc γ β q r hΦ.2⟩
+
+/-- **A quadruple admissible for local domains inside `𝔔'_Γ` has its pair `(𝐔, 0)` admissible for
+`𝔔_Γ`** (Core, the proof of `lem:unit-inverse-walks`, its first sentence: `𝔔'_Γ ⊂ 𝔔_Γ`), if
+`R_W ∉ {0, R_X}`: the domains of the pair agree with those of `𝔔'_Γ` except at the radius `R_W`,
+where `𝔔_Γ` contains all pairs (upstream's `qGam'_sub_qGam`), and they read the configuration only
+(upstream's `qGam_U`).  The local domains `𝔔_{ΓX}` of `lem:unit-second-entry` (upstream's
+`QGamXT`) lie in `𝔔'_Γ` (`qGamXT_sub_qGam'`). -/
+theorem _root_.CoreLean.WilsonLoop.admissible_qGam_of_subset_qGam'
+    {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) {ccube cE : ℝ} {RX : ℕ}
+    {cGam : ℝ} {RW n : ℕ} {cGam' : ℝ} {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ QGam' (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' q r)
+    (hRW₀ : RW ≠ 0) (hRWX : RW ≠ RX) {X : Set (Site (SequenceAverages.N0 T))} {Φ : Quad T N}
+    (h : Admissible hD RW 𝔔 X Φ) :
+    Admissible hD RW (QGam (hM := hM) (hR := hR) G ccube cE RX cGam) X ⟨Φ.U, 0, 0, 0⟩ := by
+  intro q r hq hr hX
+  have h₁ := h𝔔 q r (h q r hq hr hX)
+  unfold QGam' at h₁
+  split_ifs at h₁ with hc
+  · obtain ⟨rfl, -⟩ := hc
+    unfold QGam QY
+    split_ifs <;> trivial
+  · unfold QGam QY at h₁ ⊢
+    split_ifs at h₁ ⊢ <;> exact h₁
+
 end CoreLean.WalkFamilies
+
+namespace CoreLean.WilsonLoop.WalkNumbers.IsSmall
+
+open Lattices SeqDom SequenceAverages WalkBridge WalkFamilies
+
+variable {N : ℕ} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} (G : GaugeGroup N)
+  {d d₀ : WalkNumbers} {c a : ℝ}
+
+/-- **Numbers below a threshold have smaller local domains `𝔔_Γ`** than numbers `d₀` above the
+threshold. -/
+theorem qGam_subset (hd : d.IsSmall c a) (hc : c ≤ d₀.ccube) (hE : c ≤ d₀.cE) (hΓ : c ≤ d₀.cGam)
+    (q : Cube T hM hR) (r : ℕ) : d.qGam (N := N) G hM hR q r ⊆ d₀.qGam G hM hR q r :=
+  qGam_subset_of_le G (hd.ccube_le.trans hc) (hd.cE_le_of_le.trans hE)
+    (hd.cGam_le_of_le.trans hΓ) _ q r
+
+/-- **Numbers below a threshold have smaller local domains `𝔔_{ΓX}`** than numbers `d₀` above
+the threshold, for a smaller `γ`. -/
+theorem qGamX_subset (hd : d.IsSmall c a) (hc : c ≤ d₀.ccube) (hE : c ≤ d₀.cE)
+    (hΓ : c ≤ d₀.cGam) (hP : c ≤ d₀.cGam') {γ γ' : ℝ} (hγ : γ ≤ γ') (n : ℕ) (β : ℝ)
+    (q : Cube T hM hR) (r : ℕ) :
+    d.qGamX (N := N) G hM hR n γ β q r ⊆ d₀.qGamX G hM hR n γ' β q r :=
+  qGamXT_subset_of_le G (hd.ccube_le.trans hc) (hd.cE_le_of_le.trans hE)
+    (hd.cGam_le_of_le.trans hΓ) ((hd.cGam'_le.trans hd.cGam_le_of_le).trans hP) hγ _ _ n β q r
+
+/-- **Numbers below the least number `c'_Γ` of numbers `d₀` which are small have smaller local
+domains `𝔔_{ΓX}`** than `d₀`, for a smaller `γ`. -/
+theorem qGamX_subset_of_isSmall {c₀ a₀ : ℝ} (hd₀ : d₀.IsSmall c₀ a₀) (hd : d.IsSmall d₀.cGam' a)
+    {γ γ' : ℝ} (hγ : γ ≤ γ') (n : ℕ) (β : ℝ) (q : Cube T hM hR) (r : ℕ) :
+    d.qGamX (N := N) G hM hR n γ β q r ⊆ d₀.qGamX G hM hR n γ' β q r :=
+  have hΓ := hd₀.cGam'_le
+  hd.qGamX_subset G ((hΓ.trans hd₀.cGam_le).trans hd₀.cE_le) (hΓ.trans hd₀.cGam_le) hΓ le_rfl hγ
+    n β q r
+
+end CoreLean.WilsonLoop.WalkNumbers.IsSmall
 
 namespace CoreLean.WilsonLoop
 
@@ -341,12 +441,15 @@ theorem isStepCoord_iff {rM : ℝ} {U : Config N (nn (hS S) S.mT S.k 0)}
 
 omit [NeZero N] in
 /-- **A quadruple as in `thm:walks` is upstream's good quadruple** (the condition `good` of
-upstream's statements: admissible for `𝔔` on the torus, with the configuration as in
-`thm:walks`). -/
+upstream's `WalkFamilies.UnitSecondEntryStatementT`, `WalkFamilies.UnitLatticeVStatementT'`:
+admissible for `𝔔` on the torus, with the configuration as in `thm:walks`, `K` a `2`-form and `ψ`
+with values in `𝔤^c`). -/
 theorem isWalkQuad_iff {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} :
     IsWalkQuad G hD RW 𝔔 aw Φ ↔ WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ ∧
-      WalkConfig G (retainedBaseReblock (oldSeq S n) mw hmw hC) Set.univ aw Φ.U :=
-  Iff.rfl
+      WalkConfig G (retainedBaseReblock (oldSeq S n) mw hmw hC) Set.univ aw Φ.U ∧
+      (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC :=
+  ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃.K_antisymm, h₃.ψ_mem⟩,
+    fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩⟩
 
 /-- **The data projection `π` takes its values in the data with values in `𝔤^c`.** -/
 theorem projD_mem_lieCData (T : SeqDom) (μ : LBond T → Matrix (Fin N) (Fin N) ℂ) :
@@ -359,22 +462,34 @@ variable {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))} {I : Type}
     (LBond (retainedBaseReblock (oldSeq S n) mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
       (LBond (retainedBaseReblock (oldSeq S n) mw hmw hC) → Matrix (Fin N) (Fin N) ℂ)}
 
+omit [NeZero N] in
 /-- **Upstream's family of walk terms on the data on `S`** (the form of the conclusions of
-upstream's `lem:unit-form-walks`, `WalkFamilies.UnitFormWalksStatementT2`(i)): a family `(ω, b, K)`
-on `𝔔` from data to data with the constants `(B, 0, δ)`, compressed by `1_S`, whose terms are fixed
-by the data projection `π`, is a family on the data on `S` (`IsDataFamilyOn`): `π` takes its values
+upstream's `lem:unit-form-walks`, `lem:unit-second-entry`, `thm:unit-lattice`(v)): a family
+`(ω, b, K)` on `𝔔` from data to data with the constants `(B, 0, δ)`, compressed by `1_S`, whose
+terms map the data with values in `𝔤^c` to such data at the quadruples admissible on the sets of
+their walks, is a family on the data on `S` (`IsDataFamilyOn`). -/
+theorem IsDataFamilyOn.of_mapsTo {B δ : ℝ}
+    (hF : IsWalkFamily G (dataKind _) (dataKind _) 𝔔 B 0 δ ω b K)
+    (hR : ∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ)
+    (h𝔤 : ∀ ι Φ, WalkFamilies.Admissible hD RW 𝔔 (ω ι).X Φ →
+      ∀ μ : LBond _ → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lieC) → ∀ c, K ι Φ μ c ∈ G.lieC) :
+    IsDataFamilyOn hG Sb 𝔔 B δ (⟨I, ω, b, K⟩ : DataFamily hD RW N) where
+  isFamily := hF
+  mapsToOn ι Φ hΦ _ hμ := mem_lieCData.2 (h𝔤 ι Φ hΦ _ (mem_lieCData.1 hμ))
+  isCompressedBy := hR
+
+/-- **Upstream's family of walk terms fixed by the data projection is a family on the data on
+`S`** (the form of the conclusions of upstream's `lem:unit-form-walks`,
+`WalkFamilies.UnitFormWalksStatementT2`(i)): `IsDataFamilyOn.of_mapsTo`, since `π` takes its values
 in the data with values in `𝔤^c`. -/
 theorem IsDataFamilyOn.of_isWalkFamily {B δ : ℝ}
     (hF : IsWalkFamily G (dataKind _) (dataKind _) 𝔔 B 0 δ ω b K)
     (hR : ∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ)
     (hπ : ∀ ι Φ, (projD hG _).comp (K ι Φ) = K ι Φ) :
-    IsDataFamilyOn hG Sb 𝔔 B δ (⟨I, ω, b, K⟩ : DataFamily hD RW N) where
-  isFamily := hF
-  mapsToOn ι Φ _ μ _ := by
-    have h := projD_mem_lieCData hG _ (K ι Φ μ)
-    rw [← ContinuousLinearMap.comp_apply, hπ ι Φ] at h
-    exact mem_lieCData.2 (mem_lieCData.1 h)
-  isCompressedBy := hR
+    IsDataFamilyOn hG Sb 𝔔 B δ (⟨I, ω, b, K⟩ : DataFamily hD RW N) :=
+  .of_mapsTo hG hF hR fun ι Φ _ μ _ ↦ by
+    rw [← hπ ι Φ, ContinuousLinearMap.comp_apply]
+    exact mem_lieCData.1 (projD_mem_lieCData hG _ _)
 
 /-- **Upstream's family of `Γ_S(𝐔, 0)` is a family of `lem:unit-form-walks`(i)** (the conclusions
 (i) of upstream's `WalkFamilies.UnitFormWalksStatementT2`, with the radii `0` and `R_X` of the
@@ -398,7 +513,67 @@ theorem IsUnitFormWalks.of_isWalkFamily {RX : ℕ} {rM CU δU : ℝ}
   isExpansion _ hU σ hσ := hexp _ hU σ hσ
   entry_le ι Φ hΦ c c' Z _ := hent ι Φ hΦ c c' Z
 
-/-! ### Smaller local domains and a smaller `a_w` -/
+/-- **Upstream's family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` is a family of `lem:unit-second-entry`(ii)**
+(the conclusions (ii) of upstream's `WalkFamilies.UnitSecondEntryStatementT''`, with the properties
+which upstream does not state: the terms map the data with values in `𝔤^c` to such data, and
+`lem:second-entry`(i)): a family on the data on `S` (`IsDataFamilyOn.of_mapsTo`) whose terms
+depend on the second entry only and which is an expansion of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` at the good
+quadruples (`isWalkQuad_iff`) and settings (`isStepCoord_iff`). -/
+theorem IsSecondEntryWalks.of_isWalkFamily {rM B δ : ℝ}
+    (hF : IsWalkFamily G (dataKind _) (dataKind _) 𝔔 B 0 δ ω b K)
+    (hR : ∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ)
+    (h𝔤 : ∀ ι Φ, WalkFamilies.Admissible hD RW 𝔔 (ω ι).X Φ →
+      ∀ μ : LBond _ → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lieC) → ∀ c, K ι Φ μ c ∈ G.lieC)
+    (hpair : (⟨I, ω, b, K⟩ : DataFamily hD RW N).IsPairFunction 𝔔)
+    (hexp : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
+      IsWalkExpansion K Φ
+        (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb)) :
+    IsSecondEntryWalks hG Sb 𝔔 aw rM B δ (⟨I, ω, b, K⟩ : DataFamily hD RW N) where
+  toIsDataFamilyOn := .of_mapsTo hG hF hR h𝔤
+  isPairFunction := hpair
+  isExpansion := hexp
+
+/-- **Upstream's family of the resolvents `(x + Γ_S(𝐔, 𝐉))^{-1}` is a family of
+`lem:unit-second-entry`(iii), `thm:unit-lattice`(v)** (the conclusions (iii) of upstream's
+`WalkFamilies.UnitSecondEntryStatementT''`, (b) of `WalkFamilies.UnitLatticeVStatementT'`, with
+the properties which upstream does not state: the terms map the data with values in `𝔤^c` to such
+data, and `lem:second-entry`(i)): for `x ∈ [0, γ_r]` a family on the data on `S`
+(`IsDataFamilyOn.of_mapsTo`), continuous in `x`, whose terms depend on the second entry only, and
+which at the good quadruples and settings is an expansion of an inverse of `x + Γ_S(𝐔, 𝐉)` on the
+data on `S` with values in `𝔤^c`, in upstream's form (`ContinuousLinearMap.isInverseOn_iff`). -/
+theorem IsResolventWalks.of_isWalkFamily {rM γr B δ : ℝ}
+    {K : ℝ → I → Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N →
+      (LBond (retainedBaseReblock (oldSeq S n) mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+        (LBond (retainedBaseReblock (oldSeq S n) mw hmw hC) → Matrix (Fin N) (Fin N) ℂ)}
+    (hF : ∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind _) (dataKind _) 𝔔 B 0 δ ω b (K x))
+    (hcont : ∀ ι Φ, ContinuousOn (fun x ↦ K x ι Φ) (Set.Icc 0 γr))
+    (hR : ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ ι Φ,
+      (restrS S n Sb).comp (K x ι Φ) = K x ι Φ ∧ (K x ι Φ).comp (restrS S n Sb) = K x ι Φ)
+    (h𝔤 : ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ ι Φ, WalkFamilies.Admissible hD RW 𝔔 (ω ι).X Φ →
+      ∀ μ : LBond _ → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lieC) → ∀ c, K x ι Φ μ c ∈ G.lieC)
+    (hpair : ∀ x ∈ Set.Icc (0 : ℝ) γr,
+      (⟨I, ω, b, K x⟩ : DataFamily hD RW N).IsPairFunction 𝔔)
+    (hexp : ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
+      ∀ σ, IsStepCoord S n rM Φ.U σ →
+        ∃ Inv, Inv = (restrS (N := N) S n Sb).comp (Inv.comp (restrS S n Sb)) ∧
+        (∀ μ : LBond _ → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
+          ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (Inv μ) =
+            restrS S n Sb μ ∧
+          Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) μ) =
+            restrS S n Sb μ) ∧
+        IsWalkExpansion (K x) Φ Inv) :
+    IsResolventWalks hG Sb 𝔔 aw rM γr B δ
+      (⟨I, ω, fun _ ↦ b, K⟩ : DataParamFamily hD RW N) where
+  isDataFamilyOn x hx := .of_mapsTo hG (hF x hx) (hR x hx) (h𝔤 x hx)
+  isPairFunction := hpair
+  continuousOn := hcont
+  isExpansion x hx Φ hΦ σ hσ := by
+    obtain ⟨X, hX, hinv, hexpX⟩ := hexp x hx Φ hΦ σ hσ
+    refine ⟨X, ContinuousLinearMap.isInverseOn_iff.2 ⟨hX, fun μ hμ ↦ ?_⟩, hexpX⟩
+    obtain ⟨h₁, h₂, h₃⟩ := hinv μ (mem_lieCData.1 hμ)
+    exact ⟨mem_lieCData.2 h₁, h₂, h₃⟩
+
+/-! ### Smaller local domains, a smaller `a_w` and a smaller rate -/
 
 omit [NeZero N] in
 /-- **A quadruple as in `thm:walks` for smaller local domains and a smaller `a_w`** is one for the
@@ -406,7 +581,20 @@ larger ones. -/
 theorem IsWalkQuad.mono {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N}
     (h : IsWalkQuad G hD RW 𝔔 aw Φ) (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) (haw : aw ≤ aw') :
     IsWalkQuad G hD RW 𝔔' aw' Φ :=
-  ⟨h.1.of_sub h𝔔, walkConfig_mono haw h.2⟩
+  ⟨h.admissible.of_sub h𝔔, walkConfig_mono haw h.walkConfig, h.isFormQuad⟩
+
+omit [NeZero N] in
+include hG in
+/-- **A quadruple as in `thm:walks` admissible for local domains inside `𝔔'_Γ` gives such a pair
+`(𝐔, 0)` for `𝔔_Γ`** (`admissible_qGam_of_subset_qGam'`, `isFormQuad_zero`), if
+`R_W ∉ {0, R_X}`; with `exists_isStepCoord`, there is a coordinate setting of the step at it. -/
+theorem IsWalkQuad.pair_qGam_of_subset_qGam' {ccube cE : ℝ} {RX : ℕ} {cGam cGam' : ℝ}
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ QGam' (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' q r)
+    (hRW₀ : RW ≠ 0) (hRWX : RW ≠ RX) {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N}
+    (h : IsWalkQuad G hD RW 𝔔 aw Φ) :
+    IsWalkQuad G hD RW (QGam (hM := hM) (hR := hR) G ccube cE RX cGam) aw ⟨Φ.U, 0, 0, 0⟩ :=
+  ⟨admissible_qGam_of_subset_qGam' G hD h𝔔 hRW₀ hRWX h.admissible, h.walkConfig,
+    isFormQuad_zero hG _ _⟩
 
 variable {F : DataFamily hD RW N}
 
@@ -419,6 +607,14 @@ theorem IsDataFamilyOn.mono {B δ : ℝ} (h : IsDataFamilyOn hG Sb 𝔔' B δ F)
   mapsToOn ι Φ hΦ := h.mapsToOn ι Φ (hΦ.of_sub h𝔔)
   isCompressedBy := h.isCompressedBy
 
+/-- **A family on the data on `S` with the rate `δ` is one with every smaller rate** (upstream's
+`IsWalkFamily.mono_rate`). -/
+theorem IsDataFamilyOn.mono_rate {B δ δ' : ℝ} (h : IsDataFamilyOn hG Sb 𝔔 B δ F) (hδ : δ' ≤ δ) :
+    IsDataFamilyOn hG Sb 𝔔 B δ' F where
+  isFamily := h.isFamily.mono_rate (dataKind_blk_nonneg _) hδ
+  mapsToOn := h.mapsToOn
+  isCompressedBy := h.isCompressedBy
+
 /-- **A family of `lem:unit-form-walks`(i) is one on smaller local domains and with a smaller
 `a_w`**, with the same constants: its expansion is required at fewer pairs. -/
 theorem IsUnitFormWalks.mono {RX : ℕ} {rM CU δU : ℝ}
@@ -429,5 +625,24 @@ theorem IsUnitFormWalks.mono {RX : ℕ} {rM CU δU : ℝ}
   radius := h.radius
   isExpansion U hU := h.isExpansion U (hU.mono h𝔔 haw)
   entry_le ι Φ hΦ := h.entry_le ι Φ (hΦ.of_sub h𝔔)
+
+/-- **A family of `lem:unit-second-entry`(ii) is one on smaller local domains, with a smaller
+`a_w` and with a smaller rate**, with the same constant. -/
+theorem IsSecondEntryWalks.mono {rM B δ δ' : ℝ} (h : IsSecondEntryWalks hG Sb 𝔔' aw' rM B δ F)
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) (haw : aw ≤ aw') (hδ : δ' ≤ δ) :
+    IsSecondEntryWalks hG Sb 𝔔 aw rM B δ' F where
+  toIsDataFamilyOn := (h.toIsDataFamilyOn.mono hG h𝔔).mono_rate hG hδ
+  isPairFunction := h.isPairFunction.mono h𝔔
+  isExpansion Φ hΦ := h.isExpansion Φ (hΦ.mono h𝔔 haw)
+
+/-- **A family of `lem:unit-second-entry`(iii) is one on smaller local domains, with a smaller
+`a_w` and with a smaller rate**, with the same constant. -/
+theorem IsResolventWalks.mono {rM γr B δ δ' : ℝ} {F : DataParamFamily hD RW N}
+    (h : IsResolventWalks hG Sb 𝔔' aw' rM γr B δ F) (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r)
+    (haw : aw ≤ aw') (hδ : δ' ≤ δ) : IsResolventWalks hG Sb 𝔔 aw rM γr B δ' F where
+  isDataFamilyOn x hx := ((h.isDataFamilyOn x hx).mono hG h𝔔).mono_rate hG hδ
+  isPairFunction x hx := (h.isPairFunction x hx).mono h𝔔
+  continuousOn := h.continuousOn
+  isExpansion x hx Φ hΦ := h.isExpansion x hx Φ (hΦ.mono h𝔔 haw)
 
 end CoreLean.WilsonLoop
