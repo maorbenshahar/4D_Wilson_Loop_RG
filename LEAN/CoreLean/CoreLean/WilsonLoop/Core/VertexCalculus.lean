@@ -37,6 +37,11 @@ products of symbols at shifted momenta (`IsTorusSymbolOf.blochFibre_comp`).  Tog
   of a covariant family at plane waves shift the quasi-momenta.
 * `HasFibreSymbol.isTorusSymbolOf`: a periodic fibre symbol is a symbol on the labels of the tori.
 * `IsTorusSymbolOf.blochFibre_comp`: the symbol of the fibres of a composite.
+* `isTwistedIntertwiningMap_complexVertex_planeWaveField`,
+  `isTwistedIntertwiningMap_complexVertex_star_planeWaveField`,
+  `isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField`,
+  `isTwistedIntertwiningMap_extendHom_zero`: the shifts of the vertices at the plane waves.
+* `IsTorusSymbolOf.blochFibre_extendHom_comp_zero`: the symbol of a composite at `0`.
 * `HasVertexSymbols.comp`, `HasVertexSymbols.add_const`.
 
 ## References
@@ -236,6 +241,73 @@ theorem IsTorusSymbolOf.blochFibre_comp {S S' : Finset ℤ} (k : ℤ)
 
 end Symbols
 
+/-! ### The vertices at the plane waves shift the quasi-momenta
+
+The forms `ψ_{k q}` of the shifts are those of `IsTorusSymbolOf.blochFibre_comp`. -/
+
+section PlaneWave
+
+variable {K : ℕ} [NeZero K] {E V W V' W' Y Y' : Type*} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup V] [NormedSpace ℝ V]
+  [FiniteDimensional ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+  [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W'] [AddAction (Site K) Y]
+  [AddAction (Site K) Y'] {ρ : Representation ℝ (Multiplicative (Site K)) V}
+  {σ : Representation ℝ (Multiplicative (Site K)) W} {e : RealForm V (Y → V')}
+  {e' : RealForm W (Y' → W')} {A : (Fin 4 × Site K → E) → V →L[ℝ] W}
+
+/-- **The vertex of first order at the plane wave of `q` shifts the quasi-momenta by `ψ_q`**
+(`isTwistedIntertwiningMap_complexVertex`). -/
+theorem isTwistedIntertwiningMap_complexVertex_planeWaveField
+    (he : e.IsComplexification ρ (translation ℂ V' (Site K) Y))
+    (he' : e'.IsComplexification σ (translation ℂ W' (Site K) Y'))
+    (hA : (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear ρ σ A 0) (q : Site K)
+    (ν : Fin 4) (X : E) :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave ((1 : ℤ) • q)) (complexVertex e e' A X (planeWaveField q (Pi.single ν 1))) := by
+  rw [one_zsmul]
+  exact isTwistedIntertwiningMap_complexVertex he he' hA X (planeWaveField_mem_isotypic q _)
+
+/-- **The vertex of first order at the conjugate plane wave of `q` shifts the quasi-momenta by
+`-ψ_q`** (`isTwistedIntertwiningMap_complexVertex`). -/
+theorem isTwistedIntertwiningMap_complexVertex_star_planeWaveField
+    (he : e.IsComplexification ρ (translation ℂ V' (Site K) Y))
+    (he' : e'.IsComplexification σ (translation ℂ W' (Site K) Y'))
+    (hA : (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear ρ σ A 0) (q : Site K)
+    (μ : Fin 4) (X : E) :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave ((-1 : ℤ) • q))
+      (complexVertex e e' A X (star (planeWaveField q (Pi.single μ 1)))) := by
+  rw [planeWave_zsmul, neg_one_zsmul]
+  exact isTwistedIntertwiningMap_complexVertex he he' hA X (star_planeWaveField_mem_isotypic q _)
+
+/-- **The vertex of second order at the conjugate plane wave and the plane wave of `q` keeps the
+quasi-momenta** (`isTwistedIntertwiningMap_complexVertex₂`). -/
+theorem isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField
+    (he : e.IsComplexification ρ (translation ℂ V' (Site K) Y))
+    (he' : e'.IsComplexification σ (translation ℂ W' (Site K) Y'))
+    (hA : (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear ρ σ A 0) (q : Site K)
+    (μ ν : Fin 4) (X : E) :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave ((0 : ℤ) • q)) (complexVertex₂ e e' A X
+        (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1))) := by
+  rw [planeWave_zsmul, zero_zsmul]
+  simpa only [neg_add_cancel] using isTwistedIntertwiningMap_complexVertex₂ he he' hA X
+    (star_planeWaveField_mem_isotypic q _) (planeWaveField_mem_isotypic q _)
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
+/-- **The extension of a covariant family at `0` keeps the quasi-momenta**
+(`isIntertwiningMap_extendHom_of_covariant`). -/
+theorem isTwistedIntertwiningMap_extendHom_zero
+    (he : e.IsComplexification ρ (translation ℂ V' (Site K) Y))
+    (he' : e'.IsComplexification σ (translation ℂ W' (Site K) Y'))
+    (hA : (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear ρ σ A 0) (q : Site K) :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave ((0 : ℤ) • q)) (e.extendHom e' (A 0 : V →ₗ[ℝ] W)) := by
+  rw [planeWave_zsmul, zero_zsmul]
+  exact (isIntertwiningMap_extendHom_of_covariant he he' hA).isTwistedIntertwiningMap
+
+end PlaneWave
+
 /-! ### The symbols of the vertices of composites -/
 
 section HasVertexSymbols
@@ -274,6 +346,33 @@ theorem HasVertexSymbols.add_const
   vertex ν X := by simpa only [complexVertex_add_const] using h.vertex ν X
   vertex' μ X := by simpa only [complexVertex_add_const] using h.vertex' μ X
   vertex₂ μ ν X := by simpa only [complexVertex₂_add_const] using h.vertex₂ μ ν X
+
+omit [FiniteDimensional ℝ E] [∀ K, FiniteDimensional ℝ (V K)] [∀ K, FiniteDimensional ℝ (W K)] in
+/-- **The symbol of a composite at `0`**: if `F_K(q)` is covariant near `0` and the extensions of
+`F_K(q)(0)` and `Γ_K(q)(0)` have the fibre symbols `f₀(p')` and `g₀(p')`, then that of
+`Γ_K(q)(0) F_K(q)(0)` has the fibre symbol `g₀(p') f₀(p')` (`IsTorusSymbolOf.blochFibre_comp`). -/
+theorem IsTorusSymbolOf.blochFibre_extendHom_comp_zero
+    {ρ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (V K)}
+    {σ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (W K)}
+    (hρ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
+    (hσ : ∀ K, (e' K).IsComplexification (σ K) (translation ℂ W' (Site K) (Y' K)))
+    {F : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] W K}
+    {Γ : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → W K →L[ℝ] U K}
+    (hF : ∀ (K : ℕ+) q,
+      (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear (ρ K) (σ K) (F K q) 0)
+    {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
+    {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')}
+    (hf₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c' K) (planeWave q')
+      ((e K).extendHom (e' K) (F K q 0 : V K →ₗ[ℝ] W K))) fun p' _ ↦ f₀ p')
+    (hg₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c' K) (c'' K) (planeWave q')
+      ((e' K).extendHom (e'' K) (Γ K q 0 : W K →ₗ[ℝ] U K))) fun p' _ ↦ g₀ p') :
+    IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c'' K) (planeWave q')
+      ((e K).extendHom (e'' K) ((Γ K q 0).comp (F K q 0) : V K →ₗ[ℝ] U K)))
+      fun p' _ ↦ g₀ p' ∘ₗ f₀ p' :=
+  ((blochFibre_comp 0 (fun K q ↦ isTwistedIntertwiningMap_extendHom_zero (hρ K) (hσ K) (hF K q) q)
+    hf₀ hg₀).mono (S' := {0}) (by decide)).congr
+    (fun K _ _ ↦ by rw [ContinuousLinearMap.toLinearMap_comp, RealForm.extendHom_comp _ (e' K)])
+    fun _ _ ↦ by rw [zero_smul, add_zero]
 
 /-- **The symbols of the vertices of a composite** (Supplement `S-eq:vertex-symbols`,
 `S-sec:symbols`): let `F_K(q)` and `Γ_K(q)` be families of maps, twice differentiable at `0`,
@@ -320,41 +419,16 @@ theorem HasVertexSymbols.comp
   have := IsModuleTopology.toContinuousAdd ℂ ((D → V') →ₗ[ℂ] (D'' → U'))
   obtain ⟨hs₁, hs₁', hs₂⟩ := hvF
   obtain ⟨ht₁, ht₁', ht₂⟩ := hvΓ
-  -- the factors at `0` commute with the translations, and the vertices shift the quasi-momenta
+  -- the factor at `0` commutes with the translations, and the vertices shift the quasi-momenta
   -- by the characters of their coefficients
-  have hF₀ (K : ℕ+) (q : Site K) := (isIntertwiningMap_extendHom_of_covariant (hρ K) (hσ K)
-    (hF K q)).isTwistedIntertwiningMap
-  have hpw (K : ℕ+) (q : Site K) (k : ℤ) : planeWave (k • q) = k • planeWave q :=
-    planeWave_zsmul k q
-  have hw (K : ℕ+) (q : Site K) (ν : Fin 4) := planeWaveField_mem_isotypic q (Pi.single ν 1)
-  have hw' (K : ℕ+) (q : Site K) (μ : Fin 4) :=
-    star_planeWaveField_mem_isotypic q (Pi.single μ 1)
-  have hF₁ (K : ℕ+) (q : Site K) (ν : Fin 4) (X : E) :
-      (translation ℂ V' (Site K) (Y K)).IsTwistedIntertwiningMap
-        (translation ℂ W' (Site K) (Y' K)) (planeWave ((1 : ℤ) • q))
-        (complexVertex (e K) (e' K) (F K q) X (planeWaveField q (Pi.single ν 1))) := by
-    rw [one_zsmul]
-    exact isTwistedIntertwiningMap_complexVertex (hρ K) (hσ K) (hF K q) X (hw K q ν)
-  have hF₁' (K : ℕ+) (q : Site K) (μ : Fin 4) (X : E) :
-      (translation ℂ V' (Site K) (Y K)).IsTwistedIntertwiningMap
-        (translation ℂ W' (Site K) (Y' K)) (planeWave ((-1 : ℤ) • q))
-        (complexVertex (e K) (e' K) (F K q) X (star (planeWaveField q (Pi.single μ 1)))) := by
-    rw [hpw, neg_one_zsmul]
-    exact isTwistedIntertwiningMap_complexVertex (hρ K) (hσ K) (hF K q) X (hw' K q μ)
-  have hF₂' (K : ℕ+) (q : Site K) (μ ν : Fin 4) (X : E) :
-      (translation ℂ V' (Site K) (Y K)).IsTwistedIntertwiningMap
-        (translation ℂ W' (Site K) (Y' K)) (planeWave ((0 : ℤ) • q))
-        (complexVertex₂ (e K) (e' K) (F K q) X (star (planeWaveField q (Pi.single μ 1)))
-          (planeWaveField q (Pi.single ν 1))) := by
-    rw [hpw, zero_zsmul]
-    simpa only [neg_add_cancel] using isTwistedIntertwiningMap_complexVertex₂ (hρ K) (hσ K)
-      (hF K q) X (hw' K q μ) (hw K q ν)
-  have hF₀' (K : ℕ+) (q : Site K) :
-      (translation ℂ V' (Site K) (Y K)).IsTwistedIntertwiningMap
-        (translation ℂ W' (Site K) (Y' K)) (planeWave ((0 : ℤ) • q))
-        ((e K).extendHom (e' K) (F K q 0 : V K →ₗ[ℝ] W K)) := by
-    rw [hpw, zero_zsmul]
-    exact hF₀ K q
+  have hF₀' (K : ℕ+) (q : Site K) :=
+    isTwistedIntertwiningMap_extendHom_zero (hρ K) (hσ K) (hF K q) q
+  have hF₁ (K : ℕ+) (q : Site K) := isTwistedIntertwiningMap_complexVertex_planeWaveField (hρ K)
+    (hσ K) (hF K q) q
+  have hF₁' (K : ℕ+) (q : Site K) := isTwistedIntertwiningMap_complexVertex_star_planeWaveField
+    (hρ K) (hσ K) (hF K q) q
+  have hF₂' (K : ℕ+) (q : Site K) := isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField
+    (hρ K) (hσ K) (hF K q) q
   -- each term of the Leibniz rules is a composite of fibres at shifted quasi-momenta
   have hcomp := @IsTorusSymbolOf.blochFibre_comp
   refine ⟨fun ν X ↦ ?_, fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
