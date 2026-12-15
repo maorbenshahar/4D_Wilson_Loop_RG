@@ -5,7 +5,7 @@ import CoreLean.UnitFormDomains
 import CoreLean.P3Y
 import CoreLean.UFW2b
 import CoreLean.P3V3b
-import CoreLean.WilsonLoop.Core.StepWalksLargeResolvent
+import CoreLean.WilsonLoop.Core.StepWalksNeumann
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 
@@ -54,10 +54,12 @@ existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`)
   the family of the resolvents for large `x` (`exists_isResolventWalksOn_Ici`, proved from
   `exists_isShiftedResolventWalksOn_inv_Ici` and the family of the identity) and the
   integral formula of the inverse square root
-  (`ContinuousLinearMap.IsSymmPosDefOn.isInvSqrtOn_integral`, sorried); `exists_isLogWalks` is
+  (`ContinuousLinearMap.IsSymmPosDefOn.isInvSqrtOn_integral`); `exists_isLogWalks` is
   proved in the same way from the family of the resolvents less `x^{-1}` for large `x`
-  (`exists_isShiftedResolventWalksOn_inv_Ici`, sorried) and the integral formula of the logarithm
-  (`ContinuousLinearMap.IsSymmPosDefOn.isLogOn_integral`, sorried).
+  (`exists_isShiftedResolventWalksOn_inv_Ici`, proved from the Neumann series of
+  `isShiftedResolventWalksOn_shiftedNeumannFamily` in `Core/StepWalksNeumann.lean`) and the
+  integral formula of the logarithm (`ContinuousLinearMap.IsSymmPosDefOn.isLogOn_integral`).
+  Both are free of `sorry`.
 * `exists_isStepCoord` (proved from upstream's `WalkFamilies.setting_exists`),
   `exists_dataNorm₂_gammaS_sub_le` (sorried): about the setting.
 * `exists_isStepWalks`: the walk families of all steps and the existence of the coordinate
@@ -163,6 +165,20 @@ theorem IsResolventWalks.exists_union_integral_qGamX {d : WalkNumbers} {c₀ a :
     ((h₂.mono hG (fun _ _ ↦ subset_rfl) le_rfl (by linarith)).mono_set hG Ioc_subset_Icc_self)
     (h₃.mono_set hG Ioi_subset_Ici_self) hγr hw hBs hBl (by positivity)
     (hd.isLocalDomains_qGamX hG hc₀ n γ β) hsep
+
+/-- **`R M ≥ ϱ` for the walk sequence of a step**: the separation times the block size of the
+walk sequence `T` of a step (the number `R M` which `lem:walk-expansion-product` compares with
+`r₁(α, δ)`) is at least the lower bound `ϱ` of the block size `L^M` of the step. -/
+theorem _root_.CoreLean.WilsonLoop.IsWalkStep.le_walkRM {mw : ℕ} {ϱ : ℝ} {Rw : ℕ} {S : SeqDom}
+    {n : ℕ} (hs : IsWalkStep L mw ϱ Rw S n) (hmw : mw ≤ (oldSeq S n).mM)
+    (hC : RetainedBaseCells (oldSeq S n) mw) :
+    ϱ ≤ (((retainedBaseReblock (oldSeq S n) mw hmw hC).R *
+      (retainedBaseReblock (oldSeq S n) mw hmw hC).L ^
+        (retainedBaseReblock (oldSeq S n) mw hmw hC).mM : ℕ) : ℝ) := by
+  change ϱ ≤ ((S.R * S.L ^ (S.mM - mw) * S.L ^ mw : ℕ) : ℝ)
+  rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hs.mw_le_mM, hs.L_eq]
+  refine hs.le_blockSize.trans ?_
+  exact_mod_cast Nat.le_mul_of_pos_left _ (by have := hs.le_R; omega)
 
 include hG hL hrM
 
@@ -394,6 +410,7 @@ theorem exists_isResolventWalks :
   exact ⟨F, hF.mono hG (hd₀.qGamX_subset_of_isSmall G hd le_rfl n β) hd.aw_le
     (hδI.trans (min_le_left _ _))⟩
 
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] hrM in
 /-- **The family of the resolvents less `x^{-1}` for large `x`** (Core, the proof of
 `lem:logarithm-walks`, "Large `x`"): for all constants `C_U ≥ 0`, `δ_U > 0` of a family of
 `Γ_S(𝐔, 0)` there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every rate `δ_I ≤ δ_U/4`
@@ -423,8 +440,83 @@ theorem exists_isShiftedResolventWalksOn_inv_Ici :
         ∃ F : DataParamFamily hD (200 * S.L) N,
           IsShiftedResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ici γr)
             (fun x ↦ (x : ℂ)⁻¹) (fun x ↦ C * (x ^ 2)⁻¹) (δI / 8) F := by
-  sorry
+  intro CU δU hCU hδU
+  -- the numbers of the Core's summation bounds at the size `L`
+  let c₁ : ℝ → ℝ → ℝ := fun α δ ↦ 2 ^ 21 * (L : ℝ) ^ 8 * Real.exp (2 * (α * δ)) * (α * δ)⁻¹ ^ 4
+  have hc₁ : ∀ α δ, 0 < α → 0 < δ → 0 ≤ c₁ α δ := fun α δ hα hδ ↦ by positivity
+  set N'' := countN2 L (200 * L)
+  have hN : 0 ≤ N'' := by unfold N'' countN2; positivity
+  refine ⟨max 1 (2 * c₁ (1 / 2) (δU / 2) * N'' * CU), le_max_left _ _,
+    fun γr hγr δI hδI hδIU β _ _ ↦ ⟨1, 1, 0, one_pos, one_pos, fun CI hCI ↦ ?_⟩⟩
+  set K := c₁ (1 / 2) (δI / 4) * N'' * c₁ (1 / 4) δI * N'' * CI * (1 + 2 * CU)
+  have hK : 0 ≤ K := by
+    have := hc₁ (1 / 2) (δI / 4) (by norm_num) (by positivity)
+    have := hc₁ (1 / 4) δI (by norm_num) hδI
+    positivity
+  set γU := 1 / (2 * (K + 1))
+  set θ := c₁ (1 / 4) δI * N'' * (CI * γU) * (1 + 2 * CU)
+  have hθ0 : 0 ≤ θ := by have := hc₁ (1 / 4) δI (by norm_num) hδI; positivity
+  refine ⟨2 * CU + 2 * (1 + 2 * CU) * c₁ (1 / 4) (δI / 4) * N'' * θ, γU,
+    max 1 ((16 * Real.log L + 4) / (1 / 4 * (δI / 4))), 0,
+    by have := hc₁ (1 / 4) (δI / 4) (by norm_num) (by positivity); positivity, by positivity,
+    fun γ hγ hγU d _ mw _ S n hs hmw hC hM hR hD Sb _ F₀ F₁ hF₀ hF₁ ↦ ?_⟩
+  -- the numbers of the step are those at the size `L`
+  have hLT : (retainedBaseReblock (oldSeq S n) mw hmw hC).L = L := hs.L_eq
+  have hc1 : ∀ α δ, ((retainedBaseReblock (oldSeq S n) mw hmw hC).toContSeq).c1 α δ = c₁ α δ :=
+    fun α δ ↦ by
+      change 2 ^ 21 * (((retainedBaseReblock (oldSeq S n) mw hmw hC).L : ℕ) : ℝ) ^ 8 * _ * _ = _
+      rw [hLT]
+  have hN'' : countN2 (retainedBaseReblock (oldSeq S n) mw hmw hC).L (200 * S.L) = N'' := by
+    rw [hLT, hs.L_eq]
+  have hsep : 27 * ((20 + 2 * (200 * S.L)) * (retainedBaseReblock (oldSeq S n) mw hmw hC).L) ≤
+      (retainedBaseReblock (oldSeq S n) mw hmw hC).R := by
+    have := hs.walkBlock_le_walkR hmw hC
+    rwa [← hs.L_eq] at this
+  have hr1 : ((retainedBaseReblock (oldSeq S n) mw hmw hC).toContSeq).r1 (1 / 4) (δI / 4) ≤
+      (((retainedBaseReblock (oldSeq S n) mw hmw hC).R *
+        (retainedBaseReblock (oldSeq S n) mw hmw hC).L ^
+          (retainedBaseReblock (oldSeq S n) mw hmw hC).mM : ℕ) : ℝ) := by
+    refine Eq.trans_le ?_ (hs.le_walkRM hmw hC)
+    change max 1 ((16 * Real.log (((retainedBaseReblock (oldSeq S n) mw hmw hC).L : ℕ) : ℝ) + 4) /
+      (1 / 4 * (δI / 4))) = _
+    rw [hLT]
+  -- `𝔔_{ΓX} ⊂ 𝔔_Γ`, and the family of `Γ^0` on `𝔔_{ΓX}`
+  have hL0 : 0 < S.L := S.Lpos
+  have hRW₀ : 200 * S.L ≠ 0 := by omega
+  have hRWX : 200 * S.L ≠ 50 * S.L := by omega
+  have hsub : ∀ q r, d.qGamX G hM hR n γ β q r ⊆ d.qGam G hM hR q r := fun q r ↦
+    (WalkFamilies.qGamXT_sub_qGam' q r).trans (qGam'_sub_qGam G hRW₀ hRWX q r)
+  have hF₀' := hF₀.toIsDataFamilyOn.mono hG hsub
+  have hF₀p : F₀.IsPairFunction (d.qGamX G hM hR n γ β) :=
+    fun ι Φ Φ' _ _ hJ ↦ hF₀.term_eq ι Φ Φ' hJ.1
+  have hexp₀ : ∀ Φ, IsWalkQuad G hD (200 * S.L) (d.qGamX G hM hR n γ β) d.aw Φ →
+      ∀ σ, IsStepCoord S n rM Φ.U σ →
+        F₀.IsExpansion Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb) := fun Φ hΦ σ hσ f ↦ by
+    have hΦ₀ : IsWalkQuad G hD (200 * S.L) (d.qGam G hM hR) d.aw ⟨Φ.U, 0, 0, 0⟩ :=
+      ⟨admissible_qGam_of_subset_qGam' G hD WalkFamilies.qGamXT_sub_qGam' hRW₀ hRWX
+        hΦ.admissible, hΦ.walkConfig, isFormQuad_zero hG Φ.U 0⟩
+    have h := hF₀.isExpansion Φ.U hΦ₀ σ hσ f
+    have he : (fun ι ↦ F₀.term ι ⟨Φ.U, 0, 0, 0⟩ f) = fun ι ↦ F₀.term ι Φ f :=
+      funext fun ι ↦ by rw [hF₀.term_eq ι ⟨Φ.U, 0, 0, 0⟩ Φ rfl]
+    rwa [he] at h
+  have hF := isShiftedResolventWalksOn_shiftedNeumannFamily hG hsep hF₀' hF₀p hexp₀
+    hF₁.toIsDataFamilyOn hF₁.isPairFunction hF₁.isExpansion hδI hδIU
+    (le_trans (le_max_left _ _) hγr) hr1 (θ := θ) (by
+      rw [hc1, hN'']
+      exact (le_max_right _ _).trans hγr) (by
+      rw [hc1, hN'']
+      have := hc₁ (1 / 4) δI (by norm_num) hδI
+      change _ ≤ c₁ (1 / 4) δI * N'' * (CI * γU) * (1 + 2 * CU)
+      gcongr) (by
+      rw [hc1, hN'']
+      calc c₁ (1 / 2) (δI / 4) * N'' * θ = K * γU := by ring
+        _ ≤ 1 / 2 := by
+          rw [show K * γU = K / (2 * (K + 1)) by ring, div_le_iff₀ (by positivity)]
+          linarith)
+  rw [hc1, hN''] at hF
+  exact ⟨_, hF⟩
 
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] hrM in
 /-- **The family of the resolvents for large `x`** (Core, the proof of `lem:square-root-walks`,
 "Large `x`"): for all constants `C_U ≥ 0`, `δ_U > 0` of a family of `Γ_S(𝐔, 0)` there is a number
 `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every rate `δ_I ≤ δ_U/4` and every `β` there are
@@ -456,7 +548,7 @@ theorem exists_isResolventWalksOn_Ici :
           IsResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ici γr)
             (fun x ↦ C * x⁻¹) (δI / 8) F := by
   intro CU δU hCU hδU
-  obtain ⟨γ₀, hγ₀, H⟩ := exists_isShiftedResolventWalksOn_inv_Ici hG hL hrM (N := N) CU δU hCU hδU
+  obtain ⟨γ₀, hγ₀, H⟩ := exists_isShiftedResolventWalksOn_inv_Ici hG hL (N := N) CU δU hCU hδU
   refine ⟨γ₀, hγ₀, fun γr hγr δI hδI hδIU β hβ hβ₁ ↦ ?_⟩
   obtain ⟨c, a, mw₀, hc, ha, H⟩ := H γr hγr δI hδI hδIU β hβ hβ₁
   refine ⟨c, a, mw₀, hc, ha, fun CI hCI ↦ ?_⟩
@@ -478,6 +570,7 @@ theorem exists_isResolventWalksOn_Ici :
   nlinarith
 
 
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] hrM in
 /-- **`lem:square-root-walks`**: for all constants `C_U ≥ 0`, `δ_U > 0` of a family of
 `Γ_S(𝐔, 0)` there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every `2C^U_{inv} ≥ 0`,
 every rate `δ_I ≤ δ_U/4` and every `β` there are thresholds of the numbers, and for every `C_I` a
@@ -511,7 +604,7 @@ theorem exists_isInvSqrtWalks :
         ∃ F : DataFamily hD (200 * S.L) N,
           IsInvSqrtWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM Csqrt (δI / 8) F := by
   intro CU δU hCU hδU
-  obtain ⟨γ₀, hγ₀, H⟩ := exists_isResolventWalksOn_Ici hG hL hrM (N := N) CU δU hCU hδU
+  obtain ⟨γ₀, hγ₀, H⟩ := exists_isResolventWalksOn_Ici hG hL (N := N) CU δU hCU hδU
   refine ⟨γ₀, hγ₀, fun γr hγr Cinv hCinv δI hδI hδIU β hβ hβ₁ ↦ ?_⟩
   obtain ⟨c, a, mw₀, hc, ha, H⟩ := H γr hγr δI hδI hδIU β hβ hβ₁
   refine ⟨min c (1 / 256), a, mw₀, lt_min hc (by norm_num), ha, fun CI hCI ↦ ?_⟩
@@ -564,6 +657,7 @@ theorem exists_isInvSqrtWalks :
     (fun μ hμ ↦ lieData_subset_lieCData hG _ hμ.1) hXinv hint
   exact (congrArg (ContinuousLinearMap.IsInvSqrtOn _ _ _ _) heq).mp key
 
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] hrM in
 /-- **`lem:logarithm-walks`**: for all constants `C_U ≥ 0`, `δ_U > 0` of a family of `Γ_S(𝐔, 0)`
 there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every `2C^U_{inv} ≥ 0`, every rate
 `δ_I ≤ δ_U/4` and every `β` there are thresholds of the numbers, and for every `C_I` a constant
@@ -596,7 +690,7 @@ theorem exists_isLogWalks :
         ∃ F : DataFamily hD (200 * S.L) N,
           IsLogWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM γr Clog (δI / 8) F := by
   intro CU δU hCU hδU
-  obtain ⟨γ₀, hγ₀, H⟩ := exists_isShiftedResolventWalksOn_inv_Ici hG hL hrM (N := N) CU δU hCU hδU
+  obtain ⟨γ₀, hγ₀, H⟩ := exists_isShiftedResolventWalksOn_inv_Ici hG hL (N := N) CU δU hCU hδU
   refine ⟨γ₀, hγ₀, fun γr hγr Cinv hCinv δI hδI hδIU β hβ hβ₁ ↦ ?_⟩
   obtain ⟨c, a, mw₀, hc, ha, H⟩ := H γr hγr δI hδI hδIU β hβ hβ₁
   refine ⟨min c (1 / 256), a, mw₀, lt_min hc (by norm_num), ha, fun CI hCI ↦ ?_⟩
@@ -716,8 +810,8 @@ theorem exists_isStepWalks :
     exists_isUnitFormWalks hG hL hrM (N := N)
   obtain ⟨δ₂, hδ₂, H₂⟩ := exists_isSecondEntryWalks hG hL hrM (N := N)
   obtain ⟨γ₃, hγ₃, H₃⟩ := exists_isResolventWalks hG hL hrM CU δU hCU hδU
-  obtain ⟨γ₄, -, H₄⟩ := exists_isInvSqrtWalks hG hL hrM CU δU hCU hδU
-  obtain ⟨γ₅, -, H₅⟩ := exists_isLogWalks hG hL hrM CU δU hCU hδU
+  obtain ⟨γ₄, -, H₄⟩ := exists_isInvSqrtWalks hG hL CU δU hCU hδU
+  obtain ⟨γ₅, -, H₅⟩ := exists_isLogWalks hG hL CU δU hCU hδU
   obtain ⟨γr, hγr₃, hγr₄, hγr₅⟩ : ∃ γr : ℝ, γ₃ ≤ γr ∧ γ₄ ≤ γr ∧ γ₅ ≤ γr :=
     ⟨max γ₃ (max γ₄ γ₅), le_max_left _ _, (le_max_left _ _).trans (le_max_right _ _),
       (le_max_right _ _).trans (le_max_right _ _)⟩
