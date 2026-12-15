@@ -22,22 +22,21 @@ of constants, and the rules of the vertex families (`IsVertexFamily.comp`,
 
 The vertices of the Feynman gauge family follow from the bond-local stencil form of `𝐇(e^{ib})`
 (`hasVertexSymbols_bareLevelHessianFamily`, `Core.FeynmanGaugeFamilyVertices`), those of the Schur
-Hessian family from its form as a composite (`exists_isVertexFamily_bareSchurHessianFamily`,
+Hessian family from its form as a composite (`isVertexFamily_bareSchurHessianFamily`,
 `Core.BareSchurHessianVertices`).
 
 ## Main statements
 
 * `exists_hasVertexSymbols_bareFeynmanGaugeFamily`: the vertices of the Feynman gauge family have
   symbols.
-* `isVertexFamily_bareGhostFamily_Del0_of`: the ghost family has the symbol `s(p') · 1` at `0`.
 * `exists_hasVertexSymbols_bareGhostFamily`: the vertices of the ghost family have symbols; the
-  vertex family of its inverses is `exists_isVertexFamily_ringInverse_bareGhostFamily`
+  vertex family of its inverses is `isVertexFamily_ringInverse_bareGhostFamily`
   (`Core.BareSchurHessianVertices`).
 * `exists_hasVertexSymbols_bareSchurHessianFamily`: the vertices of the Schur Hessian family have
-  symbols (`exists_isVertexFamily_bareSchurHessianFamily`, `Core.BareSchurHessianVertices`).
-* `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of`,
-  `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`: the vertices of the factor family have
-  symbols, from those of the Schur Hessian family.
+  symbols (`isVertexFamily_bareSchurHessianFamily`, `Core.BareSchurHessianVertices`).
+* `bareFeynmanGaugeFactorSymbols`, `isVertexFamily_bareFeynmanGaugeFactorFamily`: the factor
+  family is a vertex family, with the symbols composed from those of the Schur Hessian family;
+  `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`: its vertices have symbols.
 
 ## References
 
@@ -82,7 +81,7 @@ and `S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric poly
 in the momenta, independent of `K` (`HasVertexSymbols`).  `Q₀` does not depend on `b`, and the
 parts of order `1` and `2` in `b` of `𝐇(e^{ib})` and `D_{e^{ib}}` are local and translation
 covariant, sums of stencils modulated by the plane wave.  The explicit symbols, trigonometric
-polynomials in the momenta, are those of `hasVertexSymbols_bareFeynmanGaugeFamily`: the vertices
+polynomials in the momenta, are those of `bareFeynmanGaugeSymbols`: the vertices
 of `𝐇` (`hasVertexSymbols_bareLevelHessianFamily`) plus those of `D Dᵀ` by the Leibniz rules. -/
 theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
@@ -102,7 +101,7 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
     moduleTopology ℂ _
   have : IsModuleTopology ℂ
     ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  exact ⟨_, _, _, hasVertexSymbols_bareFeynmanGaugeFamily hG⟩
+  exact ⟨_, _, _, (isVertexFamily_bareFeynmanGaugeFamily hG).hasVertexSymbols⟩
 
 /-- **The vertices of the ghost family have symbols** (Supplement `S-eq:vertex-symbols` and
 `S-lem:naive-continuum`; `S-sec:symbols`, "Symbols"): the vertices of first and second order of
@@ -110,7 +109,7 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
 `D₂ᵀ D₀ + D₁ᵀ D₁ + D₁ᵀ D₁ + D₀ᵀ D₂` in the polarised form, have, on the labels of the tori,
 symbols in the momenta, independent of `K` (`HasVertexSymbols`): the Leibniz rules for the
 vertices (`HasVertexSymbols.comp`) reduce it to the vertices of `b ↦ D_{e^{ib}}` and
-`b ↦ D_{e^{ib}}ᵀ` (`hasVertexSymbols_bareGhostFamily_of`). -/
+`b ↦ D_{e^{ib}}ᵀ` (`isVertexFamily_bareGhostFamily`). -/
 theorem exists_hasVertexSymbols_bareGhostFamily
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
@@ -128,60 +127,7 @@ theorem exists_hasVertexSymbols_bareGhostFamily
     moduleTopology ℂ _
   have : IsModuleTopology ℂ
     ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  exact ⟨_, _, _, hasVertexSymbols_bareGhostFamily_of hG
-    (hasVertexSymbols_bareCovariantDerivativeFamily hG)
-    (hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)⟩
-
-/-- **The ghost family is a vertex family with the source's symbol `s(p') · 1` at `0`**
-(Supplement `S-prop:bare-polarisation`, Step 2, and `S-eq:feynman-functional`: the ghost
-propagator is `s(ℓ)⁻¹`, `s(ℓ) = Σ_μ 4 sin²(ℓ_μ/2)`): `isVertexFamily_bareGhostFamily_of` with
-its symbol at `0`, `f(p')^* f(p')`, written in the source's form `s(p') · 1`, `s = Del0`
-(`backwardDifferenceSymbol_comp_forwardDifferenceSymbol`). -/
-theorem isVertexFamily_bareGhostFamily_Del0_of
-    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
-    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))]
-    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
-    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
-    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
-    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
-    (hD : HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K _ ↦ bareCovariantDerivativeFamily hG (K := K)) s₁ s₁' s₂)
-    (hDt : HasVertexSymbols
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K _ ↦ bareAdjointCovariantDerivativeFamily hG (K := K)) t₁ t₁' t₂) :
-    IsVertexFamily (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun K q ↦ bareGhostFamily hG (K := K) q)
-      (fun p' ↦ (Del0 p'.ofLp : ℂ) • 1)
-      (fun p' p ν X ↦ t₁ p' p ν X ∘ₗ forwardDifferenceSymbol hG p' +
-        backwardDifferenceSymbol hG (p' + p) ∘ₗ s₁ p' p ν X)
-      (fun p' p μ X ↦ t₁' p' p μ X ∘ₗ forwardDifferenceSymbol hG p' +
-        backwardDifferenceSymbol hG (p' - p) ∘ₗ s₁' p' p μ X)
-      (fun p' p μ ν X ↦ t₂ p' p μ ν X ∘ₗ forwardDifferenceSymbol hG p' +
-        t₁' (p' + p) p μ X ∘ₗ s₁ p' p ν X + t₁ (p' - p) p ν X ∘ₗ s₁' p' p μ X +
-          backwardDifferenceSymbol hG p' ∘ₗ s₂ p' p μ ν X) := by
-  simpa only [backwardDifferenceSymbol_comp_forwardDifferenceSymbol] using
-    isVertexFamily_bareGhostFamily_of hG hD hDt
+  exact ⟨_, _, _, (isVertexFamily_bareGhostFamily hG).hasVertexSymbols⟩
 
 /-- **The vertices of the Schur Hessian family have symbols** (Supplement
 `S-prop:bare-polarisation`, Step 2: `𝐇_S = 𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇`, with the internal lines `h_⊥⁻¹` at
@@ -191,7 +137,7 @@ At `b = 0` the symbol is `0` (`isTorusSymbolOf_blochFibre_extend_cosetSchurHessi
 
 `𝐇̃_S` is built from `𝐇`, the projection `Π̃ = D Γ̃⁻¹ Dᵀ` and the inverse of the Feynman operator
 `Δ̃ = (1 - Π̃)ᵀ 𝐇 (1 - Π̃) + D Dᵀ + Q₀` (`cosetSchurHessian`), and it is a vertex family by the
-rules of the vertex families (`exists_isVertexFamily_bareSchurHessianFamily`). -/
+rules of the vertex families (`isVertexFamily_bareSchurHessianFamily`). -/
 theorem exists_hasVertexSymbols_bareSchurHessianFamily
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
@@ -200,54 +146,60 @@ theorem exists_hasVertexSymbols_bareSchurHessianFamily
       (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K q ↦ bareSchurHessianFamily hG (K := K) q) s₁ s₁' s₂ := by
-  obtain ⟨_, _, _, h⟩ := exists_isVertexFamily_bareSchurHessianFamily hG
-  exact ⟨_, _, _, h.hasVertexSymbols⟩
+      (fun K q ↦ bareSchurHessianFamily hG (K := K) q) s₁ s₁' s₂ :=
+  ⟨_, _, _, (isVertexFamily_bareSchurHessianFamily hG).hasVertexSymbols⟩
 
-/-- **The vertices of the factor family have the symbols of the Leibniz rules** (Supplement
-`S-prop:bare-polarisation`, Step 2): the factor family is `b ↦ Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1`
-(`bareFeynmanGaugeFactorFamily_eq`), so its vertices have symbols by the rules of the vertex
-families (`IsVertexFamily.comp`, `HasVertexSymbols.add_const`) if those of the Schur Hessian
-family do: the other factors are the vertex families of `b ↦ D_{e^{ib}}`, `b ↦ D_{e^{ib}}ᵀ`
-(`isVertexFamily_bareCovariantDerivativeFamily_of`,
-`isVertexFamily_bareAdjointCovariantDerivativeFamily_of`) and `b ↦ Γ̃(e^{ib})⁻¹`
-(`exists_isVertexFamily_ringInverse_bareGhostFamily`), with the symbols `f(p')`, `f(p')^*` and
-`s(p')⁻¹` at `b = 0`, and the Schur Hessian family has the symbol `0` at `b = 0`
-(`isVertexFamily_bareSchurHessianFamily_of`). -/
-theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of
-    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+/-- **The symbols of the factor family** (Supplement `S-prop:bare-polarisation`, Step 2: the
+factor `1 + S_D 𝒲` with `S_D 𝒲 = (Dᵀ D)⁻² Dᵀ 𝐇_S D`): those of `Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1` by the
+operations of `VertexSymbols`, from `bareGhostInverseSymbols`,
+`bareAdjointCovariantDerivativeSymbols`, `bareSchurHessianSymbols` and
+`bareCovariantDerivativeSymbols`. -/
+def bareFeynmanGaugeFactorSymbols :
+    VertexSymbols (LieSpace hG) Unit (G.lieCSubmodule hG) Unit (G.lieCSubmodule hG) :=
+  (bareGhostInverseSymbols hG).comp ((bareGhostInverseSymbols hG).comp
+    ((bareAdjointCovariantDerivativeSymbols hG).comp
+      ((bareSchurHessianSymbols hG).comp (bareCovariantDerivativeSymbols hG)))) + .const 1
+
+/-- **The factor family is a vertex family** (Supplement `S-prop:bare-polarisation`, Step 2) with
+the symbols `bareFeynmanGaugeFactorSymbols`: the factor family is `b ↦ Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1`
+(`bareFeynmanGaugeFactorFamily_eq`), so the rules of the vertex families (`IsVertexFamily.comp`,
+`IsVertexFamily.add_const`) apply to the vertex families of `b ↦ D_{e^{ib}}`,
+`b ↦ D_{e^{ib}}ᵀ` (`isVertexFamily_bareCovariantDerivativeFamily`,
+`isVertexFamily_bareAdjointCovariantDerivativeFamily`), `b ↦ Γ̃(e^{ib})⁻¹`
+(`isVertexFamily_ringInverse_bareGhostFamily`) and of the Schur Hessian family
+(`isVertexFamily_bareSchurHessianFamily`). -/
+theorem isVertexFamily_bareFeynmanGaugeFactorFamily
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))]
-    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
-    {h₁ h₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)}
-    {h₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)}
-    (hS : HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K q ↦ bareSchurHessianFamily hG (K := K) q) h₁ h₁' h₂) :
-    ∃ s₁ s₁' s₂, HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
+    IsVertexFamily (fun K ↦ AddAction.FundamentalChart.self (Site K))
       (fun K ↦ AddAction.FundamentalChart.self (Site K))
       (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K q ↦ bareFeynmanGaugeFactorFamily hG (K := K) q) s₁ s₁' s₂ := by
-  have vD := isVertexFamily_bareCovariantDerivativeFamily_of hG
-    (hasVertexSymbols_bareCovariantDerivativeFamily hG)
-  have vDt := isVertexFamily_bareAdjointCovariantDerivativeFamily_of hG
-    (hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)
-  have vS := isVertexFamily_bareSchurHessianFamily_of hG hS
-  obtain ⟨_, _, _, vΓ⟩ := exists_isVertexFamily_ringInverse_bareGhostFamily hG
-  rw [funext fun (K : ℕ+) ↦ funext (bareFeynmanGaugeFactorFamily_eq hG (K := K))]
-  exact ⟨_, _, _, (vΓ.comp (vΓ.comp (vDt.comp (vS.comp vD)))).hasVertexSymbols.add_const
-    fun _ _ ↦ 1⟩
+      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K q ↦ bareFeynmanGaugeFactorFamily hG (K := K) q)
+      (bareFeynmanGaugeFactorSymbols hG) := by
+  -- The operators between the cells carry their topology of finite-dimensional spaces.
+  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  let : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
+  have : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  have vΓ := isVertexFamily_ringInverse_bareGhostFamily hG
+  have h := (vΓ.comp (vΓ.comp ((isVertexFamily_bareAdjointCovariantDerivativeFamily hG).comp
+    ((isVertexFamily_bareSchurHessianFamily hG).comp
+      (isVertexFamily_bareCovariantDerivativeFamily hG))))).add_const (C := fun _ _ ↦ 1)
+    (fun K _ ↦ by
+      simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
+        (siteTranslationRep (AddMonoidHom.id (Site K)) hG).isIntertwiningMap_id)
+    (isTorusSymbolOf_blochFibre_extendHom_one {0})
+  rw [← funext fun (K : ℕ+) ↦ funext (bareFeynmanGaugeFactorFamily_eq hG (K := K))] at h
+  exact h
 
 /-- **The vertices of the factor family have symbols** (Supplement `S-prop:bare-polarisation`,
 Step 2: the vertices of `1 + S_D 𝒲` are `S_D 𝒲₁ = S_D D₀ᵀ 𝐇₁ D₀` and the terms of `S_D 𝒲₂` and
@@ -257,8 +209,7 @@ on the labels of the tori they have symbols in the momenta, independent of `K`
 taken fibrewise (`S-sec:symbols`, "Symbols").
 
 The rules of the vertex families reduce it to the vertices of the Schur Hessian family
-(`exists_hasVertexSymbols_bareSchurHessianFamily`;
-`exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of`). -/
+(`isVertexFamily_bareSchurHessianFamily`; `isVertexFamily_bareFeynmanGaugeFactorFamily`). -/
 theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
@@ -278,7 +229,6 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
     ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   let : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
   have : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  obtain ⟨_, _, _, hS⟩ := exists_hasVertexSymbols_bareSchurHessianFamily hG
-  exact exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of hG hS
+  exact ⟨_, _, _, (isVertexFamily_bareFeynmanGaugeFactorFamily hG).hasVertexSymbols⟩
 
 end CoreLean.WilsonLoop

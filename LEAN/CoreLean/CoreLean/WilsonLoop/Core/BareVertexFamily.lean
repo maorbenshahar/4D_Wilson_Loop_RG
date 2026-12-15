@@ -47,27 +47,23 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 /-- **The family of a covariant map of the configurations is a vertex family** (Supplement
 `S-prop:bare-polarisation`, Step 2): if the maps `A_K(q)` of the configurations of the bare torus
 are covariant under the translations, the families `b ↦ A_K(q)(e^{ib})` are of class `C²` at `0`,
-the fibres of `A_K(q)(1)` have the symbol `f₀` and the vertices have the symbols `s₁`, `s₁'`,
-`s₂`, then the families are a vertex family (`IsTranslationCovariant.isCovariantNear_bareMapFamily`,
-`bareMapFamily_zero`). -/
+the fibres of `A_K(q)(1)` have the symbol `s.f₀` and the vertices have the symbols `s.s₁`,
+`s.s₁'`, `s.s₂`, then the families are a vertex family with the symbols `s`
+(`IsTranslationCovariant.isCovariantNear_bareMapFamily`, `bareMapFamily_zero`). -/
 theorem isVertexFamily_bareMapFamily [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
     {c' : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D' (Y' K)}
     {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')} {e' : ∀ K : ℕ+, RealForm (W K) (Y' K → W')}
     {σ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (W K)}
     {A : ∀ K : ℕ+, Site K → Config N K → V K →ₗ[ℝ] W K}
-    {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
-    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      (D → V') →ₗ[ℂ] (D' → W')}
-    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      (D → V') →ₗ[ℂ] (D' → W')}
+    {s : VertexSymbols (LieSpace hG) D V' D' W'}
     (hρ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
     (hσ : ∀ K, (e' K).IsComplexification (σ K) (translation ℂ W' (Site K) (Y' K)))
     (hA : ∀ (K : ℕ+) q, IsTranslationCovariant (AddMonoidHom.id (Site K)) (ρ K) (σ K) (A K q))
     (hA₂ : ∀ K q, ContDiffAt ℝ 2 (bareMapFamily hG (A K q)) 0)
     (hf₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c' K) (planeWave q')
-      ((e K).extendHom (e' K) (A K q 1))) fun p' _ ↦ f₀ p')
-    (hv : HasVertexSymbols c c' e e' (fun K q ↦ bareMapFamily hG (A K q)) s₁ s₁' s₂) :
-    IsVertexFamily c c' e e' ρ σ (fun K q ↦ bareMapFamily hG (A K q)) f₀ s₁ s₁' s₂ where
+      ((e K).extendHom (e' K) (A K q 1))) fun p' _ ↦ s.f₀ p')
+    (hv : HasVertexSymbols c c' e e' (fun K q ↦ bareMapFamily hG (A K q)) s.s₁ s.s₁' s.s₂) :
+    IsVertexFamily c c' e e' ρ σ (fun K q ↦ bareMapFamily hG (A K q)) s where
   isComplexification_left := hρ
   isComplexification_right := hσ
   isCovariantNear K q := (hA K q).isCovariantNear_bareMapFamily hG
@@ -80,18 +76,14 @@ theorem isVertexFamily_bareMapFamily [TopologicalSpace ((D → V') →ₗ[ℂ] (
 theorem isVertexFamily_bareFamily [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))]
     {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')}
     {A : ∀ K : ℕ+, Site K → Config N K → Module.End ℝ (V K)}
-    {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D → V')}
-    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      (D → V') →ₗ[ℂ] (D → V')}
-    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      (D → V') →ₗ[ℂ] (D → V')}
+    {s : VertexSymbols (LieSpace hG) D V' D V'}
     (hρ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
     (hA : ∀ (K : ℕ+) q, IsTranslationCovariant (AddMonoidHom.id (Site K)) (ρ K) (ρ K) (A K q))
     (hA₂ : ∀ K q, ContDiffAt ℝ 2 (bareFamily hG (A K q)) 0)
     (hf₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c K) (planeWave q')
-      ((e K).extend (A K q 1))) fun p' _ ↦ f₀ p')
-    (hv : HasVertexSymbols c c e e (fun K q ↦ bareFamily hG (A K q)) s₁ s₁' s₂) :
-    IsVertexFamily c c e e ρ ρ (fun K q ↦ bareFamily hG (A K q)) f₀ s₁ s₁' s₂ :=
+      ((e K).extend (A K q 1))) fun p' _ ↦ s.f₀ p')
+    (hv : HasVertexSymbols c c e e (fun K q ↦ bareFamily hG (A K q)) s.s₁ s.s₁' s.s₂) :
+    IsVertexFamily c c e e ρ ρ (fun K q ↦ bareFamily hG (A K q)) s :=
   isVertexFamily_bareMapFamily hG hρ hρ hA hA₂ (by simpa only [RealForm.extendHom_self]) hv
 
 end CoreLean.WilsonLoop

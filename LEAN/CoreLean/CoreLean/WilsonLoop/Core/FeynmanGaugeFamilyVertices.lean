@@ -17,10 +17,12 @@ the vertices of `D` and `Dᵀ` (`IsVertexFamily.comp`); `Q₀` has no vertices
 ## Main statements
 
 * `bareFeynmanGaugeFamily_eq`: the Feynman gauge family is `𝐇 + D Dᵀ + Q₀`.
-* `hasVertexSymbols_bareFeynmanGaugeFamily_of`: the symbols of its vertices from those of `D` and
-  `Dᵀ`.
-* `hasVertexSymbols_bareFeynmanGaugeFamily`: its vertices have explicit symbols, trigonometric
-  polynomials in the momenta.
+* `bareLevelHessianSymbols`, `isVertexFamily_bareLevelHessianFamily`: the symbols of the Hessian
+  family (`VertexSymbols`), trigonometric polynomials in the momenta.
+* `bareFeynmanGaugeSymbols`, `isVertexFamily_bareFeynmanGaugeFamily`: the Feynman gauge family is
+  a vertex family with the symbol `s(p') · 1` at `0` and the symbols of the Leibniz rules for
+  `𝐇 + D Dᵀ`.
+* `bareGhostSymbols`, `isVertexFamily_bareGhostFamily`: the same for the ghost family `Dᵀ D + P₀`.
 
 ## References
 
@@ -78,8 +80,26 @@ theorem isTorusSymbolOf_blochFibre_extend_levelHessian_one
   · exact (continuous_stencilSymbol hessShift
       fun r i' i ↦ hessCoeff r i' i • (LinearMap.id : G.lieCSubmodule hG →ₗ[ℂ] _)).continuousOn
 
-/-- **The family `b ↦ 𝐇(e^{ib})` is a vertex family** (`IsVertexFamily`): it is covariant under
-the translations (`isTranslationCovariant_levelHessian`), of every class at `0`
+/-- **The symbols of the level Hessian along `b ↦ e^{ib}`** (Core `def:hessian`; Supplement
+`S-eq:vertex-symbols`): the symbol `𝐇₀(p') = hessianSymbol` at `b = 0`, and the symbols of the
+vertices of its bond-local stencil (`bondStencilVertexSymbol`, `bondStencilVertexSymbol₂`, with
+the shifts, slots and coefficients of `levelHessianCoeff`;
+`hasVertexSymbols_bareLevelHessianFamily`): trigonometric polynomials in the momenta. -/
+@[simps -fullyApplied]
+def bareLevelHessianSymbols :
+    VertexSymbols (LieSpace hG) (Fin 4 × Unit) (G.lieCSubmodule hG) (Fin 4 × Unit)
+      (G.lieCSubmodule hG) where
+  f₀ := hessianSymbol hG
+  s₁ p' p ν X := bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
+    levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) p' p ν X
+  s₁' p' p μ X := bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
+    levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) p' (-p) μ X
+  s₂ p' p μ ν X := bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
+    levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) p' p μ ν X
+
+/-- **The family `b ↦ 𝐇(e^{ib})` is a vertex family** (`IsVertexFamily`) with the symbols
+`bareLevelHessianSymbols`: it is covariant under the translations
+(`isTranslationCovariant_levelHessian`), of every class at `0`
 (`contDiffAt_bareLevelHessianFamily`), its symbol at `0` is `hessianSymbol`
 (`isTorusSymbolOf_blochFibre_extend_levelHessian_one`), and its vertices have the symbols of its
 bond-local stencil (`hasVertexSymbols_bareLevelHessianFamily`). -/
@@ -92,164 +112,44 @@ theorem isVertexFamily_bareLevelHessianFamily
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
       (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun K _ ↦ bareLevelHessianFamily hG (K := K)) (hessianSymbol hG)
-      (fun p' p ν X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-        levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-        p' p ν X)
-      (fun p' p μ X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-        levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-        p' (-p) μ X)
-      (fun p' p μ ν X ↦ bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
-        levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-        p' p μ ν X) :=
+      (fun K _ ↦ bareLevelHessianFamily hG (K := K)) (bareLevelHessianSymbols hG) :=
   isVertexFamily_bareFamily hG (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
     (fun _ _ ↦ isTranslationCovariant_levelHessian hG _)
     (fun K _ ↦ contDiffAt_bareLevelHessianFamily hG K)
-    (isTorusSymbolOf_blochFibre_extend_levelHessian_one hG)
-    (hasVertexSymbols_bareLevelHessianFamily hG)
+    (by
+      rw [bareLevelHessianSymbols_f₀]
+      exact isTorusSymbolOf_blochFibre_extend_levelHessian_one hG)
+    (by
+      rw [bareLevelHessianSymbols_s₁, bareLevelHessianSymbols_s₁', bareLevelHessianSymbols_s₂]
+      exact hasVertexSymbols_bareLevelHessianFamily hG)
+
+/-- **The symbols of the Feynman gauge family** (Supplement `S-eq:vertex-symbols`,
+`S-eq:feynman-functional`): those of `𝐇 + D Dᵀ`, the sum of `bareLevelHessianSymbols` and of the
+composite of `bareCovariantDerivativeSymbols` and `bareAdjointCovariantDerivativeSymbols` by the
+Leibniz rules, with the symbol at `0` written as the lattice Laplacian `s(p') · 1`
+(`hessianSymbol_add_forwardDifferenceSymbol_comp`); `Q₀` has no vertices. -/
+def bareFeynmanGaugeSymbols :
+    VertexSymbols (LieSpace hG) (Fin 4 × Unit) (G.lieCSubmodule hG) (Fin 4 × Unit)
+      (G.lieCSubmodule hG) :=
+  (bareLevelHessianSymbols hG +
+    (bareCovariantDerivativeSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG)
+    ).withSymbolZero fun p' ↦ (Del0 p'.ofLp : ℂ) • 1
+
+omit [NeZero N] in
+/-- The symbol at `0` of `bareFeynmanGaugeSymbols` is the lattice Laplacian `s(p') · 1`. -/
+theorem bareFeynmanGaugeSymbols_f₀ :
+    (bareFeynmanGaugeSymbols hG).f₀ = fun p' ↦ (Del0 p'.ofLp : ℂ) • 1 :=
+  rfl
 
 /-- **The Feynman gauge family is a vertex family, with the symbols of the Leibniz rules**
 (Supplement `S-eq:vertex-symbols`, `S-eq:feynman-functional`; `S-sec:symbols`, "Symbols"): the
 Feynman gauge family is `b ↦ 𝐇(e^{ib}) + D_{e^{ib}} D_{e^{ib}}ᵀ + Q₀` (`bareFeynmanGaugeFamily_eq`),
 the sum of the vertex families of the level Hessian (`isVertexFamily_bareLevelHessianFamily`) and
 of `D Dᵀ` (`IsVertexFamily.comp`), plus the constant `Q₀`, which has the symbol `0` off the coset
-`ℤψ_q` (`IsVertexFamily.add`, `IsVertexFamily.add_const`).  Its symbol at `0` is the lattice
-Laplacian `𝐇₀ + f f^* = s(p') · 1` (`hessianSymbol_add_forwardDifferenceSymbol_comp`).  If the
-vertices of `b ↦ D_{e^{ib}}` and of `b ↦ D_{e^{ib}}ᵀ` have the symbols `s` and `t`, those of the
-Feynman gauge family are those of the level Hessian (`hasVertexSymbols_bareLevelHessianFamily`)
-plus
-* `s₁(p', p) f(p')^* + f(p' + p) t₁(p', p)` at the plane waves;
-* `s₁'(p', p) f(p')^* + f(p' - p) t₁'(p', p)` at the conjugate plane waves;
-* `s₂(p', p) f(p')^* + s₁'(p' + p, p) t₁(p', p) + s₁(p' - p, p) t₁'(p', p) + f(p') t₂(p', p)`
-  for the vertices of second order,
-
-with `f` and `f^*` the symbols of the differences at `U = 1` (`forwardDifferenceSymbol`,
-`backwardDifferenceSymbol`); `Q₀` has no vertices. -/
-theorem isVertexFamily_bareFeynmanGaugeFamily_of
-    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
-    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
-    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
-    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
-    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
-    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
-    (hD : HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K _ ↦ bareCovariantDerivativeFamily hG (K := K)) s₁ s₁' s₂)
-    (hDt : HasVertexSymbols
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K _ ↦ bareAdjointCovariantDerivativeFamily hG (K := K)) t₁ t₁' t₂) :
-    IsVertexFamily (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q) (fun p' ↦ (Del0 p'.ofLp : ℂ) • 1)
-      (fun p' p ν X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-          p' p ν X +
-        (s₁ p' p ν X ∘ₗ backwardDifferenceSymbol hG p' +
-          forwardDifferenceSymbol hG (p' + p) ∘ₗ t₁ p' p ν X))
-      (fun p' p μ X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-          p' (-p) μ X +
-        (s₁' p' p μ X ∘ₗ backwardDifferenceSymbol hG p' +
-          forwardDifferenceSymbol hG (p' - p) ∘ₗ t₁' p' p μ X))
-      (fun p' p μ ν X ↦ bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
-          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-          p' p μ ν X +
-        (s₂ p' p μ ν X ∘ₗ backwardDifferenceSymbol hG p' + s₁' (p' + p) p μ X ∘ₗ t₁ p' p ν X +
-          s₁ (p' - p) p ν X ∘ₗ t₁' p' p μ X + forwardDifferenceSymbol hG p' ∘ₗ t₂ p' p μ ν X)) := by
-  -- `𝐇 + D Dᵀ`, with the Leibniz rules for `D Dᵀ`, plus the constant `Q₀`
-  have h := ((isVertexFamily_bareLevelHessianFamily hG).add
-    ((isVertexFamily_bareCovariantDerivativeFamily_of hG hD).comp
-      (isVertexFamily_bareAdjointCovariantDerivativeFamily_of hG hDt))).add_const
-    (C := fun K q ↦ LinearMap.toContinuousLinearMap
-      ((bondTranslationRep (AddMonoidHom.id (Site K)) hG).realBlochProj (planeWave q)
-        ((planeWave q).blochPair 0)))
-    (fun _ _ ↦ isIntertwiningMap_realBlochProj _ _ _)
-    (isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj _ _ _ _
-      (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
-      fun _ _ ↦ ((completeOrthogonalIdempotents_realBlochProj _ _).idem _).eq)
-  rw [funext fun (K : ℕ+) ↦ funext (bareFeynmanGaugeFamily_eq hG (K := K))]
-  exact h.congr_symbol_zero fun p' ↦ by
-    rw [add_zero, hessianSymbol_add_forwardDifferenceSymbol_comp]
-
-/-- **The vertices of the Feynman gauge family have the symbols of the Leibniz rules**
-(`isVertexFamily_bareFeynmanGaugeFamily_of`). -/
-theorem hasVertexSymbols_bareFeynmanGaugeFamily_of
-    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
-    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
-    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
-    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
-    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
-    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
-    (hD : HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K _ ↦ bareCovariantDerivativeFamily hG (K := K)) s₁ s₁' s₂)
-    (hDt : HasVertexSymbols
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K _ ↦ bareAdjointCovariantDerivativeFamily hG (K := K)) t₁ t₁' t₂) :
-    HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q)
-      (fun p' p ν X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-          p' p ν X +
-        (s₁ p' p ν X ∘ₗ backwardDifferenceSymbol hG p' +
-          forwardDifferenceSymbol hG (p' + p) ∘ₗ t₁ p' p ν X))
-      (fun p' p μ X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-          p' (-p) μ X +
-        (s₁' p' p μ X ∘ₗ backwardDifferenceSymbol hG p' +
-          forwardDifferenceSymbol hG (p' - p) ∘ₗ t₁' p' p μ X))
-      (fun p' p μ ν X ↦ bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
-          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-          p' p μ ν X +
-        (s₂ p' p μ ν X ∘ₗ backwardDifferenceSymbol hG p' + s₁' (p' + p) p μ X ∘ₗ t₁ p' p ν X +
-          s₁ (p' - p) p ν X ∘ₗ t₁' p' p μ X + forwardDifferenceSymbol hG p' ∘ₗ t₂ p' p μ ν X)) :=
-  (isVertexFamily_bareFeynmanGaugeFamily_of hG hD hDt).hasVertexSymbols
-
-/-- **The vertices of the Feynman gauge family have explicit symbols** (Supplement
-`S-eq:vertex-symbols` and `S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric
-polynomials"; `S-sec:symbols`, "Symbols"): `hasVertexSymbols_bareFeynmanGaugeFamily_of` with the
-symbols of the vertices of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ`
-(`hasVertexSymbols_bareCovariantDerivativeFamily`,
-`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`): trigonometric polynomials in the momenta
-with no singular points, independent of `K`. -/
-theorem hasVertexSymbols_bareFeynmanGaugeFamily
+`ℤψ_q` (`IsVertexFamily.add`, `IsVertexFamily.add_const`).  Its symbols are
+`bareFeynmanGaugeSymbols`, with the lattice Laplacian `𝐇₀ + f f^* = s(p') · 1` at `0`
+(`hessianSymbol_add_forwardDifferenceSymbol_comp`). -/
+theorem isVertexFamily_bareFeynmanGaugeFamily
     [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ
       ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
@@ -258,56 +158,66 @@ theorem hasVertexSymbols_bareFeynmanGaugeFamily
       ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
-    HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+    IsVertexFamily (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
       (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q)
-      (fun p' p ν X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-          p' p ν X +
-        ((Complex.exp (Complex.I * (p' ν : ℂ)) •
-          (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (ν, ()) ∘ₗ
-            extendAd hG X ∘ₗ LinearMap.proj ())) ∘ₗ backwardDifferenceSymbol hG p' +
-          forwardDifferenceSymbol hG (p' + p) ∘ₗ
-            (-(Complex.exp (-(Complex.I * ((p' ν + p ν : ℝ) : ℂ))) •
-              (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
-                LinearMap.proj (ν, ()))))))
-      (fun p' p μ X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-          p' (-p) μ X +
-        ((Complex.exp (Complex.I * (p' μ : ℂ)) •
-          (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (μ, ()) ∘ₗ
-            extendAd hG X ∘ₗ LinearMap.proj ())) ∘ₗ backwardDifferenceSymbol hG p' +
-          forwardDifferenceSymbol hG (p' - p) ∘ₗ
-            (-(Complex.exp (Complex.I * ((p μ - p' μ : ℝ) : ℂ)) •
-              (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
-                LinearMap.proj (μ, ()))))))
-      (fun p' p μ ν X ↦ bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
-          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
-          p' p μ ν X +
-        ((if μ = ν then Complex.exp (Complex.I * (p' μ : ℂ)) •
-            (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (μ, ()) ∘ₗ
-              extendAd hG X ∘ₗ extendAd hG X ∘ₗ LinearMap.proj ()) else 0) ∘ₗ
-            backwardDifferenceSymbol hG p' +
-          (Complex.exp (Complex.I * ((p' + p) μ : ℂ)) •
-            (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (μ, ()) ∘ₗ
-              extendAd hG X ∘ₗ LinearMap.proj ())) ∘ₗ
-            (-(Complex.exp (-(Complex.I * ((p' ν + p ν : ℝ) : ℂ))) •
-              (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
-                LinearMap.proj (ν, ())))) +
-          (Complex.exp (Complex.I * ((p' - p) ν : ℂ)) •
-            (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (ν, ()) ∘ₗ
-              extendAd hG X ∘ₗ LinearMap.proj ())) ∘ₗ
-            (-(Complex.exp (Complex.I * ((p μ - p' μ : ℝ) : ℂ)) •
-              (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
-                LinearMap.proj (μ, ())))) +
-          forwardDifferenceSymbol hG p' ∘ₗ
-            (if μ = ν then Complex.exp (-(Complex.I * (p' μ : ℂ))) •
-              (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
-                extendAd hG X ∘ₗ LinearMap.proj (μ, ())) else 0))) :=
-  hasVertexSymbols_bareFeynmanGaugeFamily_of hG (hasVertexSymbols_bareCovariantDerivativeFamily hG)
-    (hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)
+      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q) (bareFeynmanGaugeSymbols hG) := by
+  -- `𝐇 + D Dᵀ`, with the Leibniz rules for `D Dᵀ`, plus the constant `Q₀`
+  have h := ((isVertexFamily_bareLevelHessianFamily hG).add
+    ((isVertexFamily_bareCovariantDerivativeFamily hG).comp
+      (isVertexFamily_bareAdjointCovariantDerivativeFamily hG))).add_const (c₀ := 0)
+    (C := fun K q ↦ LinearMap.toContinuousLinearMap
+      ((bondTranslationRep (AddMonoidHom.id (Site K)) hG).realBlochProj (planeWave q)
+        ((planeWave q).blochPair 0)))
+    (fun _ _ ↦ isIntertwiningMap_realBlochProj _ _ _)
+    (isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj _ _ _ _
+      (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
+      fun _ _ ↦ ((completeOrthogonalIdempotents_realBlochProj _ _).idem _).eq)
+  rw [VertexSymbols.const_zero, add_zero] at h
+  rw [funext fun (K : ℕ+) ↦ funext (bareFeynmanGaugeFamily_eq hG (K := K))]
+  exact h.congr_symbol_zero fun p' ↦ by
+    rw [VertexSymbols.add_f₀, Pi.add_apply, bareLevelHessianSymbols_f₀, VertexSymbols.comp_f₀,
+      bareCovariantDerivativeSymbols_f₀, bareAdjointCovariantDerivativeSymbols_f₀,
+      hessianSymbol_add_forwardDifferenceSymbol_comp]
+
+/-- **The symbols of the ghost family** (Supplement `S-eq:vertex-symbols`,
+`S-eq:feynman-functional`): the composite of `bareAdjointCovariantDerivativeSymbols` and
+`bareCovariantDerivativeSymbols` by the Leibniz rules, with the symbol `f(p')^* f(p')` at `0`
+written in the source's form `s(p') · 1`, `s = Del0`
+(`backwardDifferenceSymbol_comp_forwardDifferenceSymbol`); `P₀` has no vertices. -/
+def bareGhostSymbols :
+    VertexSymbols (LieSpace hG) Unit (G.lieCSubmodule hG) Unit (G.lieCSubmodule hG) :=
+  ((bareAdjointCovariantDerivativeSymbols hG).comp (bareCovariantDerivativeSymbols hG)
+    ).withSymbolZero fun p' ↦ (Del0 p'.ofLp : ℂ) • 1
+
+/-- **The ghost family is a vertex family with the symbols `bareGhostSymbols`** (Supplement
+`S-prop:bare-polarisation`, Step 2, and `S-eq:feynman-functional`: the ghost propagator is
+`s(ℓ)⁻¹`, `s(ℓ) = Σ_μ 4 sin²(ℓ_μ/2)`): `isVertexFamily_bareGhostFamily_comp`, with its symbol at
+`0`, `f(p')^* f(p')`, written in the source's form `s(p') · 1`
+(`backwardDifferenceSymbol_comp_forwardDifferenceSymbol`). -/
+theorem isVertexFamily_bareGhostFamily
+    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
+    IsVertexFamily (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K q ↦ bareGhostFamily hG (K := K) q) (bareGhostSymbols hG) :=
+  (isVertexFamily_bareGhostFamily_comp hG).congr_symbol_zero fun p' ↦ by
+    rw [VertexSymbols.comp_f₀, bareCovariantDerivativeSymbols_f₀,
+      bareAdjointCovariantDerivativeSymbols_f₀,
+      backwardDifferenceSymbol_comp_forwardDifferenceSymbol]
 
 end Vertices
 

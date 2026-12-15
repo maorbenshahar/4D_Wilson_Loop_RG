@@ -277,7 +277,7 @@ theorem IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand
   have _ := @backwardDifferenceSymbol_comp_forwardDifferenceSymbol
   -- The ghost family as a vertex family with the propagator's symbol `s(p') · 1` at `0`, the
   -- form in which the bounds use it.
-  have _ := @isVertexFamily_bareGhostFamily_Del0_of
+  have _ := @isVertexFamily_bareGhostFamily
   sorry
 
 /-- **The sums of the one-loop integrand of the bare functional are the means of one
