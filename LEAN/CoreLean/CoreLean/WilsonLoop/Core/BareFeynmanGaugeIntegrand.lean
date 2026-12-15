@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
+import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 
 /-!
 # The integrand of the bare functional through the Feynman gauge determinant
@@ -26,17 +27,18 @@ the momenta (`IsTorusSymbolOf`):
 
 * (a) `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`: a symbol exists, that is, off the
   fibres of `ℤp` the integrand is a function of the momenta, independent of `K` (at `U = 1` the
-  blocks are the Fourier multipliers of translation invariant local operators).  It is proved
-  from the symbols of the propagators and of the vertices of the three families
-  (`Core/BareFeynmanGaugeFamilies.lean`, `Core/BareFeynmanGaugeVertices.lean`), through the trace
-  formula `oneLoopSymbol` (`isTorusSymbolOf_blochFibreIntegrand`).  The symbols of the vertices
-  of the Feynman gauge family follow from the bond-local stencil form of the level Hessian `𝐇`
-  (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`), and those of the ghost and factor families
-  by the rules of the vertex families (`IsVertexFamily`), from the vertices of the Schur Hessian
-  family (`exists_hasVertexSymbols_bareSchurHessianFamily`);
+  blocks are the Fourier multipliers of translation invariant local operators).  It is the
+  explicit `bareFeynmanGaugeIntegrandSymbol`, the trace formula `oneLoopSymbol`
+  (`isTorusSymbolOf_blochFibreIntegrand`) of the symbols of the propagators
+  (`Core/BareFeynmanGaugeFamilies.lean`) and of the named symbols of the vertices of the three
+  families (`bareFeynmanGaugeSymbols`, `bareFeynmanGaugeFactorSymbols`, `bareGhostSymbols`),
+  formed by the rules of the vertex families (`IsVertexFamily`) from the bond-local stencil form
+  of the level Hessian `𝐇` and the Schur Hessian family (`bareSchurHessianSymbols`);
 * (b) `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: a symbol has
   singularities of degree at most `3` at `p' ∈ {0, ±p}` (Step 2: the five terms of `I(ℓ, ξ)`, and
-  the bubble of `B_F`), **sorried**.
+  the bubble of `B_F`).  A symbol is unique off its singular points (`IsTorusSymbolOf.eqOn`), so
+  this is a statement on the explicit symbol,
+  `isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`, **sorried**.
 
 From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` follows.
 
@@ -44,6 +46,7 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
 
 * `bareFeynmanGaugeIntegrand hG q χ`: the one-loop integrand of the bare functional at the fibre
   `χ` through the Feynman gauge determinant.
+* `bareFeynmanGaugeIntegrandSymbol hG`: its symbol on the momenta.
 
 ## Main statements
 
@@ -52,8 +55,13 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
 * `hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge`: its symbol is `K⁻⁴` times the sum of
   `bareFeynmanGaugeIntegrand` over the fibres off `ℤψ_q`.
 * `sum_bareFeynmanGaugeIntegrand_eq_sum_bareFibreIntegrand`: the sums of the two integrands agree.
-* `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`: leaf (a), the integrand has a symbol.
-* `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: leaf (b), **sorried**.
+* `isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol`,
+  `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`: leaf (a), the integrand has the symbol
+  `bareFeynmanGaugeIntegrandSymbol`.
+* `isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`: the bounds of Step 2 on the
+  explicit symbol, **sorried**.
+* `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: leaf (b), on any symbol,
+  from the explicit one.
 * `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`: on the tori of large
   side the sums of the integrand are the means of one integrand with singularities of degree at
   most `3`.
@@ -183,7 +191,23 @@ section Symbol
 
 attribute [local instance] AddAction.prodSnd
 
-/-- **Leaf (a): the integrand through the Feynman gauge determinant has a symbol** (Supplement
+/-- **The symbol of the integrand through the Feynman gauge determinant** (Supplement
+`S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"): the combination
+`-½ 𝓜_F + ½ 𝓜_W + 𝓜_Γ` of the trace formulas `oneLoopSymbol` of the three families, each with the
+symbol of its propagator (`s(p')⁻¹ · 1` for the Feynman gauge and ghost families, `1` for the
+factor family) and the named symbols of its vertices (`bareFeynmanGaugeSymbols`,
+`bareFeynmanGaugeFactorSymbols`, `bareGhostSymbols`). -/
+def bareFeynmanGaugeIntegrandSymbol (p' p : EuclideanSpace ℝ (Fin 4)) :
+    Matrix (Fin 4) (Fin 4) ℂ :=
+  (-1 / 2 : ℝ) • oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1)
+      (bareFeynmanGaugeSymbols hG).s₁ (bareFeynmanGaugeSymbols hG).s₁'
+      (bareFeynmanGaugeSymbols hG).s₂ p' p +
+    (1 / 2 : ℝ) • oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
+      (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂ p' p +
+    oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) (bareGhostSymbols hG).s₁
+      (bareGhostSymbols hG).s₁' (bareGhostSymbols hG).s₂ p' p
+
+/-- **The integrand through the Feynman gauge determinant has an explicit symbol** (Supplement
 `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"): off the fibres of `ℤp` the
 integrand does not see the regularisations `Q₀`, `P₀` of the operators of the cosets, and at
 `U = 1` the blocks of the three families and of their first two derivatives at `b = 0` are the
@@ -198,17 +222,24 @@ The three integrands are traces of products of fibres of the propagators and the
 `isTorusSymbolOf_bareFeynmanGaugeFactorPropagator`, `isTorusSymbolOf_bareGhostPropagator`) and
 of the vertices (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`, …), by
 `isTorusSymbolOf_blochFibreIntegrand`; and symbols add and scale (`IsTorusSymbolOf.add`,
-`IsTorusSymbolOf.const_smul`). -/
-theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
-    ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
-      IsTorusSymbolOf {-1, 0, 1}
-        (fun _ q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q')) M := by
-  -- The operators on the cells carry their topology of finite-dimensional spaces.
+`IsTorusSymbolOf.const_smul`).  The symbol is `bareFeynmanGaugeIntegrandSymbol`. -/
+theorem isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol :
+    IsTorusSymbolOf {-1, 0, 1} (fun _ q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q'))
+      (bareFeynmanGaugeIntegrandSymbol hG) := by
+  -- The operators on and between the cells carry their topology of finite-dimensional spaces.
   let : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) :=
     moduleTopology ℂ _
   have : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   let : TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
   have : IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   -- The translations of the complex forms are those of the functions on the bonds and on the
   -- sites, the families are covariant under all the translations
   -- (`IsTranslationCovariant.isCovariantNear_bareFamily`), and their inverses at `b = 0` commute
@@ -236,35 +267,41 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
     isIntertwiningMap_ringInverse_bareFamily_zero hG
       (IsTranslationCovariant.isIntertwiningMap_apply_one
         (isTranslationCovariant_cosetGhostOperator hG (.id _) (planeWave q)))
-  obtain ⟨tF, tF', tF₂, hvF⟩ := exists_hasVertexSymbols_bareFeynmanGaugeFamily hG
-  obtain ⟨tW, tW', tW₂, hvW⟩ := exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily hG
-  obtain ⟨tΓ, tΓ', tΓ₂, hvΓ⟩ := exists_hasVertexSymbols_bareGhostFamily hG
+  have hvF := (isVertexFamily_bareFeynmanGaugeFamily hG).hasVertexSymbols
+  have hvW := (isVertexFamily_bareFeynmanGaugeFactorFamily hG).hasVertexSymbols
+  have hvΓ := (isVertexFamily_bareGhostFamily hG).hasVertexSymbols
   have hF := isTorusSymbolOf_blochFibreIntegrand _ hρσF hAF hbF
     (isTorusSymbolOf_bareFeynmanGaugePropagator hG) hvF
   have hW := isTorusSymbolOf_blochFibreIntegrand _ hρσW hAW hbW
     (isTorusSymbolOf_bareFeynmanGaugeFactorPropagator hG) hvW
   have hΓ := isTorusSymbolOf_blochFibreIntegrand _ hρσW hAΓ hbΓ
     (isTorusSymbolOf_bareGhostPropagator hG) hvΓ
-  exact ⟨_, ((hF.const_smul (-1 / 2 : ℝ)).add (hW.const_smul (1 / 2 : ℝ))).add hΓ⟩
+  exact ((hF.const_smul (-1 / 2 : ℝ)).add (hW.const_smul (1 / 2 : ℝ))).add hΓ
+
+/-- **Leaf (a): the integrand through the Feynman gauge determinant has a symbol**, the explicit
+one `bareFeynmanGaugeIntegrandSymbol` (`isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol`). -/
+theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
+    ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
+      IsTorusSymbolOf {-1, 0, 1}
+        (fun _ q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q')) M :=
+  ⟨_, isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol hG⟩
 
 end Symbol
 
-/-- **Leaf (b): the integrand through the Feynman gauge determinant has singularities of degree at
-most `3`** (Supplement `S-prop:bare-polarisation`, Step 2: the five terms of `I(ℓ, ξ)`, bounded
-with `𝐇₀ D₀ = 0`, have singularities of degree at most `3` at `ℓ = 0` and `ℓ = -ξ`; and the
-integrand of `B_F` (`S-eq:feynman-functional`) is a bubble with the propagators `s(ℓ)⁻¹` and
-`s(ℓ + ξ)⁻¹` and bounded vertices, of degree `2`): a symbol of `bareFeynmanGaugeIntegrand` is an
-infinite-volume integrand with singularities at `p' ∈ {0, ±p}` of degree at most `3`.  The set is
-`{0, ±p}` and not the source's `{0, -p}` because the integrand is read off the symmetric vertex
-`D²F(0)[B̄, B]`: every second-order term (`S_{D,1} 𝒲₁`, the terms of `𝒲₂` with `D₁` and `Π_D`, and
-those with `h_⊥⁻¹`) has one internal line at `p' + p` or at `p' - p`.
+/-- **The explicit symbol of the integrand through the Feynman gauge determinant has
+singularities of degree at most `3`** (Supplement `S-prop:bare-polarisation`, Step 2: the five
+terms of `I(ℓ, ξ)`, bounded with `𝐇₀ D₀ = 0`, have singularities of degree at most `3` at `ℓ = 0`
+and `ℓ = -ξ`; and the integrand of `B_F` (`S-eq:feynman-functional`) is a bubble with the
+propagators `s(ℓ)⁻¹` and `s(ℓ + ξ)⁻¹` and bounded vertices, of degree `2`):
+`bareFeynmanGaugeIntegrandSymbol` is an infinite-volume integrand with singularities at
+`p' ∈ {0, ±p}` of degree at most `3`.  The set is `{0, ±p}` and not the source's `{0, -p}` because
+the integrand is read off the symmetric vertex `D²F(0)[B̄, B]`: every second-order term
+(`S_{D,1} 𝒲₁`, the terms of `𝒲₂` with `D₁` and `Π_D`, and those with `h_⊥⁻¹`) has one internal
+line at `p' + p` or at `p' - p`.
 
 **Sorried**: the bounds of Step 2 are not formalised. -/
-theorem IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand
-    {M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
-    (hM : IsTorusSymbolOf {-1, 0, 1}
-      (fun K q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q')) M) :
-    IsInfiniteVolumeIntegrand {-1, 0, 1} 3 M := by
+theorem isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol :
+    IsInfiniteVolumeIntegrand {-1, 0, 1} 3 (bareFeynmanGaugeIntegrandSymbol hG) := by
   -- The planned proof bounds the terms of Step 2 by the symbols of the blocks at `b = 0`: those of
   -- `𝐇₀` (`hessianSymbol`), of `D₀`, `D₀ᵀ` and of their products, with `𝐇₀ D₀ = 0` (on the
   -- operators and on the symbols), `𝐇₀ + D₀ D₀ᵀ = s · 1` and `D₀ᵀ D₀ = s · 1`.
@@ -275,10 +312,28 @@ theorem IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand
   have _ := @hessianSymbol_comp_forwardDifferenceSymbol
   have _ := @hessianSymbol_add_forwardDifferenceSymbol_comp
   have _ := @backwardDifferenceSymbol_comp_forwardDifferenceSymbol
-  -- The ghost family as a vertex family with the propagator's symbol `s(p') · 1` at `0`, the
-  -- form in which the bounds use it.
+  -- The symbols of the vertices are the named composites of the rules of the vertex families;
+  -- the Schur Hessian family has the symbol `0` at `0`, and the factors of the Schur complement
+  -- have the explicit symbols at `0` of `Core.BareSchurHessianVertices`.
   have _ := @isVertexFamily_bareGhostFamily
+  have _ := @bareSchurHessianSymbols_f₀
+  have _ := @bareOneSubCosetRangeProjSymbols_f₀
   sorry
+
+/-- **Leaf (b): the integrand through the Feynman gauge determinant has singularities of degree at
+most `3`** (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"): a
+symbol of `bareFeynmanGaugeIntegrand` is an infinite-volume integrand with singularities at
+`p' ∈ {0, ±p}` of degree at most `3`.  A symbol of the integrand is unique off its singular points
+(`IsTorusSymbolOf.eqOn`), so it is an infinite-volume integrand together with the explicit symbol
+`bareFeynmanGaugeIntegrandSymbol` (`IsTorusSymbolOf.isInfiniteVolumeIntegrand_iff`), whose bounds
+are `isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`. -/
+theorem IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand
+    {M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
+    (hM : IsTorusSymbolOf {-1, 0, 1}
+      (fun _ q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q')) M) :
+    IsInfiniteVolumeIntegrand {-1, 0, 1} 3 M :=
+  ((isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol hG).isInfiniteVolumeIntegrand_iff hM
+    subset_rfl subset_rfl).1 (isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol hG)
 
 /-- **The sums of the one-loop integrand of the bare functional are the means of one
 infinite-volume integrand** (Supplement `S-prop:bare-polarisation`, Steps 1–3, and
