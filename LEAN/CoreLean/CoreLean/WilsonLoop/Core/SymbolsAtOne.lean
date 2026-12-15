@@ -38,7 +38,8 @@ component").
   `hessianSymbol_add_forwardDifferenceSymbol_comp`,
   `backwardDifferenceSymbol_comp_forwardDifferenceSymbol`: `𝐇₀ D₀ = 0`, `D₀ᵀ 𝐇₀ = 0`,
   `𝐇₀ + D₀ D₀ᵀ = s · 1` and `D₀ᵀ D₀ = s · 1` on the symbols; `forwardDifferenceSymbol_apply`,
-  `backwardDifferenceSymbol_apply`: the symbols of `D₀`, `D₀ᵀ` explicitly.
+  `backwardDifferenceSymbol_apply`: the symbols of `D₀`, `D₀ᵀ` explicitly, which vanish on the
+  lattice `2π ℤ⁴` (`forwardDifferenceSymbol_eq_zero_of_Del0_eq_zero`).
 * `gradientProjSymbol`: the symbol `Π_D = f s⁻¹ f^*` of the projection onto the gradients, with
   `Π_D f = f`, `f^* Π_D = f^*`, `Π_D² = Π_D`, `𝐇₀ Π_D = Π_D 𝐇₀ = 0` and `s⁻¹ 𝐇₀ = 1 - Π_D`
   (`inv_smul_hessianSymbol`).
@@ -154,6 +155,26 @@ theorem backwardDifferenceSymbol_apply (A : Fin 4 × Unit → G.lieCSubmodule hG
   simp only [Fintype.sum_unique, Matrix.conjTranspose_apply,
     scalarStencilSymbol_unitShift_d0Coeff, LinearMap.smul_apply, LinearMap.id_apply]
 
+/-- **The symbol of `D(1)` vanishes on the lattice `2π ℤ⁴`**: if `s(p) = Σ_μ |e^{ip_μ} - 1|² = 0`,
+every `e^{ip_μ} - 1` vanishes, hence `f(p) = 0`. -/
+theorem forwardDifferenceSymbol_eq_zero_of_Del0_eq_zero (hp : Del0 p.ofLp = 0) :
+    forwardDifferenceSymbol hG p = 0 := by
+  have h (μ : Fin 4) : Complex.exp (Complex.I * p μ) - 1 = 0 := by
+    have := (Finset.sum_eq_zero_iff_of_nonneg fun μ _ ↦
+      sq_nonneg ‖Complex.exp (Complex.I * p.ofLp μ) - 1‖).1 hp μ (Finset.mem_univ _)
+    simpa using this
+  exact LinearMap.ext fun v ↦ funext fun b ↦ by simp [h]
+
+/-- **The symbol of `D(1)ᵀ` vanishes on the lattice `2π ℤ⁴`**: the twin of
+`forwardDifferenceSymbol_eq_zero_of_Del0_eq_zero`. -/
+theorem backwardDifferenceSymbol_eq_zero_of_Del0_eq_zero (hp : Del0 p.ofLp = 0) :
+    backwardDifferenceSymbol hG p = 0 := by
+  have h (μ : Fin 4) : Complex.exp (Complex.I * p μ) - 1 = 0 := by
+    have := (Finset.sum_eq_zero_iff_of_nonneg fun μ _ ↦
+      sq_nonneg ‖Complex.exp (Complex.I * p.ofLp μ) - 1‖).1 hp μ (Finset.mem_univ _)
+    simpa using this
+  exact LinearMap.ext fun A ↦ funext fun u ↦ by simp [h]
+
 end Identities
 
 /-! ### The projection onto the gradients -/
@@ -161,7 +182,7 @@ end Identities
 /-- **The symbol of the projection onto the gradients at `U = 1`** (Supplement
 `S-prop:bare-polarisation`, Step 2: `Π_D = D (Dᵀ D)⁻¹ Dᵀ`, and `Π = 1 - Π_D`):
 `Π_D(p) = f(p) s(p)⁻¹ f(p)^*`, the symbol at `0` of `1 - Π̃`, the projection of the cosets, being
-`1 - Π_D` (`bareOneSubCosetRangeProjSymbols_f₀`). -/
+`1 - Π_D` (`bareOneSubCosetRangeProjSymbols_f₀_eq_one_sub_gradientProjSymbol`). -/
 def gradientProjSymbol (p : EuclideanSpace ℝ (Fin 4)) :
     Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG) :=
   forwardDifferenceSymbol hG p ∘ₗ ((Del0 p.ofLp : ℂ)⁻¹ • 1) ∘ₗ backwardDifferenceSymbol hG p
@@ -189,25 +210,37 @@ theorem gradientProjSymbol_comp_hessianSymbol (p : EuclideanSpace ℝ (Fin 4)) :
   rw [gradientProjSymbol, LinearMap.comp_assoc, LinearMap.comp_assoc,
     backwardDifferenceSymbol_comp_hessianSymbol, LinearMap.comp_zero, LinearMap.comp_zero]
 
-/-- **`Π_D f = f`** off the lattice `2π ℤ⁴`: `f s⁻¹ (f^* f) = f s⁻¹ s = f`. -/
-theorem gradientProjSymbol_comp_forwardDifferenceSymbol (hp : (Del0 p.ofLp : ℂ) ≠ 0) :
+/-- **`Π_D` vanishes on the lattice `2π ℤ⁴`**, where `f = 0`. -/
+theorem gradientProjSymbol_eq_zero_of_Del0_eq_zero (hp : Del0 p.ofLp = 0) :
+    gradientProjSymbol hG p = 0 := by
+  rw [gradientProjSymbol, forwardDifferenceSymbol_eq_zero_of_Del0_eq_zero hG p hp,
+    LinearMap.zero_comp]
+
+/-- **`Π_D f = f`**: `f s⁻¹ (f^* f) = f s⁻¹ s = f` off the lattice `2π ℤ⁴`, and `f = 0` on it. -/
+theorem gradientProjSymbol_comp_forwardDifferenceSymbol (p : EuclideanSpace ℝ (Fin 4)) :
     gradientProjSymbol hG p ∘ₗ forwardDifferenceSymbol hG p = forwardDifferenceSymbol hG p := by
+  by_cases hp : (Del0 p.ofLp : ℂ) = 0
+  · rw [forwardDifferenceSymbol_eq_zero_of_Del0_eq_zero hG p (Complex.ofReal_eq_zero.1 hp),
+      LinearMap.comp_zero]
   rw [gradientProjSymbol_eq, LinearMap.smul_comp, LinearMap.comp_assoc,
     backwardDifferenceSymbol_comp_forwardDifferenceSymbol, LinearMap.comp_smul, smul_smul,
     inv_mul_cancel₀ hp, one_smul, Module.End.one_eq_id, LinearMap.comp_id]
 
-/-- **`f^* Π_D = f^*`** off the lattice `2π ℤ⁴`. -/
-theorem backwardDifferenceSymbol_comp_gradientProjSymbol (hp : (Del0 p.ofLp : ℂ) ≠ 0) :
+/-- **`f^* Π_D = f^*`**: off the lattice `2π ℤ⁴` as for `Π_D f = f`, and `f^* = 0` on it. -/
+theorem backwardDifferenceSymbol_comp_gradientProjSymbol (p : EuclideanSpace ℝ (Fin 4)) :
     backwardDifferenceSymbol hG p ∘ₗ gradientProjSymbol hG p = backwardDifferenceSymbol hG p := by
+  by_cases hp : (Del0 p.ofLp : ℂ) = 0
+  · rw [backwardDifferenceSymbol_eq_zero_of_Del0_eq_zero hG p (Complex.ofReal_eq_zero.1 hp),
+      LinearMap.zero_comp]
   rw [gradientProjSymbol_eq, LinearMap.comp_smul, ← LinearMap.comp_assoc,
     backwardDifferenceSymbol_comp_forwardDifferenceSymbol, LinearMap.smul_comp, smul_smul,
     inv_mul_cancel₀ hp, one_smul, Module.End.one_eq_id, LinearMap.id_comp]
 
-/-- **`Π_D` is idempotent** off the lattice `2π ℤ⁴`. -/
-theorem gradientProjSymbol_comp_self (hp : (Del0 p.ofLp : ℂ) ≠ 0) :
+/-- **`Π_D` is idempotent** (`backwardDifferenceSymbol_comp_gradientProjSymbol`). -/
+theorem gradientProjSymbol_comp_self (p : EuclideanSpace ℝ (Fin 4)) :
     gradientProjSymbol hG p ∘ₗ gradientProjSymbol hG p = gradientProjSymbol hG p := by
   have h := congrArg (fun A ↦ forwardDifferenceSymbol hG p ∘ₗ ((Del0 p.ofLp : ℂ)⁻¹ • 1) ∘ₗ A)
-    (backwardDifferenceSymbol_comp_gradientProjSymbol hG hp)
+    (backwardDifferenceSymbol_comp_gradientProjSymbol hG p)
   simp only [gradientProjSymbol, LinearMap.comp_assoc] at h ⊢
   exact h
 

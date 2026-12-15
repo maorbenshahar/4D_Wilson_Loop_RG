@@ -54,13 +54,20 @@ are continuous functions of the momenta, jointly in `(p', p)`, in operator norm.
 the local operators (`D`, `Dᵀ`, `𝐇` at `U = 1`) are trigonometric polynomials and have this
 property; their inverses do not. -/
 structure IsContinuous (σ : VertexSymbols E D V' D' W') : Prop where
+  /-- The symbol `f₀(p')` at `b = 0` is continuous in `p'`, in operator norm. -/
   continuous_f₀ : Continuous fun p' ↦ LinearMap.toContinuousLinearMap (σ.f₀ p')
+  /-- The symbols `s₁(p', p)` of the vertices of first order at the plane waves are jointly
+  continuous in `(p', p)`, in operator norm, for each direction `ν` and each `X : E`. -/
   continuous_s₁ (ν : Fin 4) (X : E) :
     Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
       LinearMap.toContinuousLinearMap (σ.s₁ x.1 x.2 ν X)
+  /-- The symbols `s₁'(p', p)` of the vertices of first order at the conjugate plane waves are
+  jointly continuous in `(p', p)`, in operator norm, for each direction `μ` and each `X : E`. -/
   continuous_s₁' (μ : Fin 4) (X : E) :
     Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
       LinearMap.toContinuousLinearMap (σ.s₁' x.1 x.2 μ X)
+  /-- The symbols `s₂(p', p)` of the vertices of second order are jointly continuous in
+  `(p', p)`, in operator norm, for each pair of directions `μ`, `ν` and each `X : E`. -/
   continuous_s₂ (μ ν : Fin 4) (X : E) :
     Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
       LinearMap.toContinuousLinearMap (σ.s₂ x.1 x.2 μ ν X)

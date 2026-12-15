@@ -41,6 +41,8 @@ The internal lines `Δ̃⁻¹` sit at `p' ± p` in the vertices, the singular po
   with these symbols.
 * `isVertexFamily_bareSchurHessianFamily`: the Schur Hessian family is a vertex family with the
   symbol `0` at `0`.
+* `bareOneSubCosetRangeProjSymbols_f₀_eq_one_sub_gradientProjSymbol`: the symbol at `0` of
+  `1 - Π̃` is `1 - Π_D`.
 * The projection lemmas of the named symbols (`bareOneSubCosetRangeProjSymbols_f₀`,
   `bareSchurInternalLineSymbols_f₀`, `bareSchurHessianSymbols_s₁`, `_s₁'`, `_s₂`, …): the symbols
   at `0` explicitly, and the symbols of the vertices one level down, by the operations on the
@@ -286,6 +288,14 @@ theorem bareOneSubCosetRangeProjSymbols_f₀ (p' : EuclideanSpace ℝ (Fin 4)) :
   rw [bareOneSubCosetRangeProjSymbols, VertexSymbols.sub_f₀, Pi.sub_apply, VertexSymbols.const_f₀,
     Pi.one_apply, VertexSymbols.comp_f₀, VertexSymbols.comp_f₀, bareCovariantDerivativeSymbols_f₀,
     bareGhostInverseSymbols_f₀, bareAdjointCovariantDerivativeSymbols_f₀]
+
+omit [NeZero N] in
+/-- The symbol at `0` of `1 - Π̃` is `1 - Π_D`, `Π_D` the symbol of the projection onto the
+gradients (`gradientProjSymbol`). -/
+theorem bareOneSubCosetRangeProjSymbols_f₀_eq_one_sub_gradientProjSymbol
+    (p' : EuclideanSpace ℝ (Fin 4)) :
+    (bareOneSubCosetRangeProjSymbols hG).f₀ p' = 1 - gradientProjSymbol hG p' := by
+  rw [bareOneSubCosetRangeProjSymbols_f₀, gradientProjSymbol]
 
 omit [NeZero N] in
 /-- The symbols of the vertices of `1 - Π̃` are those of `-D Γ̃⁻¹ Dᵀ`. -/

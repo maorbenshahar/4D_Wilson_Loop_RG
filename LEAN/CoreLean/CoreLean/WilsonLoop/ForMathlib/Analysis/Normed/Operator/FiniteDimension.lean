@@ -48,8 +48,8 @@ variable [SeminormedAddCommGroup E] [NormedSpace 𝕜 E] [SeminormedAddCommGroup
 
 /-- **Composites of families of continuous linear maps**: if `f = O(u)` and `g = O(v)` along `l`,
 then `f ∘L g = O(u v)` (`isBoundedBilinearMap_comp`). -/
-theorem Asymptotics.IsBigO.clm_comp {α R S : Type*} [SeminormedRing R] [SeminormedRing S]
-    [NormOneClass S] {l : Filter α} {f : α → F →L[𝕜] G} {g : α → E →L[𝕜] F} {u : α → R}
+theorem Asymptotics.IsBigO.clm_comp {α R S : Type*} [SeminormedAddCommGroup R]
+    [SeminormedAddCommGroup S] {l : Filter α} {f : α → F →L[𝕜] G} {g : α → E →L[𝕜] F} {u : α → R}
     {v : α → S} (hf : f =O[l] u) (hg : g =O[l] v) :
     (fun x ↦ (f x).comp (g x)) =O[l] fun x ↦ ‖u x‖ * ‖v x‖ := by
   have h := (isBoundedBilinearMap_comp (𝕜 := 𝕜) (E := E) (F := F) (G := G)).isBigO_comp

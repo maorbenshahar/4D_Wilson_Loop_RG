@@ -338,6 +338,7 @@ theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols {L : Set (EuclideanSp
   have _ := @isVertexFamily_bareGhostFamily
   have _ := @bareSchurHessianSymbols_f₀
   have _ := @bareOneSubCosetRangeProjSymbols_f₀
+  have _ := @bareOneSubCosetRangeProjSymbols_f₀_eq_one_sub_gradientProjSymbol
   -- The bounds and the count of the degrees.
   have _ := @norm_exp_I_mul_sub_one_le_momentumDist
   have _ := @inv_Del0_ofLp_le

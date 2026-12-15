@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.IsBigO
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 
 /-!
@@ -20,7 +21,7 @@ bounded by the products of their operator norms:
 
 The matrices carry the `L²` operator norm (`Matrix.Norms.L2Operator`), as in the statement of the
 bound of the bare polarisation; all the norms of the matrices of a fixed size are equivalent, and
-the bound is proved entrywise.
+the bound is proved entrywise (`Matrix.l2OpNorm_isBigO_of_forall_isBigO_apply`).
 -/
 
 open Asymptotics Filter Module
@@ -29,15 +30,6 @@ open scoped Matrix.Norms.L2Operator
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-- A family of matrices is `O(g)` if its entries are (in the `L²` operator norm of the
-matrices; all the norms of the matrices of a fixed size are equivalent). -/
-theorem _root_.Matrix.isBigO_of_forall_isBigO_apply {𝕜 : Type*} [RCLike 𝕜] {m n : Type*}
-    [Fintype m] [Fintype n] [DecidableEq n] {α F : Type*} [SeminormedAddCommGroup F]
-    {l : Filter α} {f : α → Matrix m n 𝕜} {g : α → F}
-    (h : ∀ i j, (fun x ↦ f x i j) =O[l] g) : f =O[l] g :=
-  (((Matrix.ofLinearEquiv 𝕜).symm.toContinuousLinearEquiv).isBigO_comp_rev f l).trans <|
-    isBigO_pi.2 fun i ↦ isBigO_pi.2 fun j ↦ by simpa using h i j
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {P W : Type*} [Add P] [NormedAddCommGroup W] [NormedSpace ℂ W] [FiniteDimensional ℂ W]
@@ -61,7 +53,7 @@ theorem isBigO_oneLoopSymbol {α : Type*} {l : Filter α} {s₀ : P → Module.E
       (fun y ↦ LinearMap.toContinuousLinearMap (s₂ (x' y) (x y) μ ν X)) =O[l] w₂) :
     (fun y ↦ oneLoopSymbol s₀ s₁ s₁' s₂ (x' y) (x y)) =O[l]
       fun y ↦ ‖w₀ y * w₂ y‖ + ‖w₀ y * w₁' y * w₀' y * w₁ y‖ := by
-  refine Matrix.isBigO_of_forall_isBigO_apply fun μ ν ↦ ?_
+  refine Matrix.l2OpNorm_isBigO_of_forall_isBigO_apply fun μ ν ↦ ?_
   simp only [oneLoopSymbol, Matrix.of_apply]
   refine IsBigO.const_mul_left (IsBigO.fun_sum fun a _ ↦ ?_) _
   set X := stdOrthonormalBasis ℝ E a

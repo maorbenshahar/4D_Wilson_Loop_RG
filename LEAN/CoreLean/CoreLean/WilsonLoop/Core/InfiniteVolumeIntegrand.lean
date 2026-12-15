@@ -41,7 +41,9 @@ integrands and its API; the limit itself is in `Core/InfiniteVolume.lean`.
   `CoreLean.WilsonLoop.isBigO_rpow_neg_momentumDist_sum`,
   `CoreLean.WilsonLoop.isBigO_rpow_neg_mul_rpow_neg_sum` (a singular factor, and a product of two
   at separated points, have the degree of the larger factor), and
-  `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.of_isBigO` (the bound of the definition as
+  `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.of_isBigO`,
+  `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.isBigO` and
+  `CoreLean.WilsonLoop.isInfiniteVolumeIntegrand_iff_isBigO` (the bound of the definition as
   `IsBigO`).
 * `IsInfiniteVolumeIntegrand.congr`: the hypotheses only see the function off its singular
   points.
@@ -625,6 +627,32 @@ theorem of_isBigO
     rwa [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦
       Real.rpow_nonneg (momentumDist_nonneg _) _)] at h
 
+/-- **The bounds of `S-lem:infinite-volume` as `IsBigO`**, the converse of `of_isBigO`: an
+integrand of the lemma is `O(Σ_{k ∈ K} d(p' + kp)^{-s})` on the regular pairs of the Brillouin
+zone with `p` in each compact set `L` of momenta `p ≢ 0`. -/
+theorem isBigO (h : IsInfiniteVolumeIntegrand K s M) {L : Set (EuclideanSpace ℝ ι)}
+    (hL : IsCompact L) (hL₀ : ∀ p ∈ L, 0 < momentumDist p) :
+    uncurry M =O[𝓟 (regularPairs K L ∩ Prod.fst ⁻¹' cube ι π)]
+      fun x ↦ ∑ k ∈ K, momentumDist (x.1 + k • x.2) ^ (-s) := by
+  obtain ⟨C, hC⟩ := h.exists_norm_le L hL hL₀
+  refine Asymptotics.isBigO_principal.2 ⟨C, fun x hx ↦ ?_⟩
+  rw [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦
+    Real.rpow_nonneg (momentumDist_nonneg _) _)]
+  exact hC x.2 hx.1.1 x.1 hx.2 hx.1.2
+
 end IsInfiniteVolumeIntegrand
+
+/-- **The hypotheses of `S-lem:infinite-volume` with the bound as `IsBigO`**: joint continuity off
+the singular points, and `𝓜 = O(Σ_{k ∈ K} d(p' + kp)^{-s})` on the regular pairs of the
+Brillouin zone with `p` in each compact set `L` of momenta `p ≢ 0`. -/
+theorem isInfiniteVolumeIntegrand_iff_isBigO :
+    IsInfiniteVolumeIntegrand K s M ↔
+      ContinuousOn (uncurry M)
+          {x | 0 < momentumDist x.2 ∧ ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)} ∧
+        ∀ L : Set (EuclideanSpace ℝ ι), IsCompact L → (∀ p ∈ L, 0 < momentumDist p) →
+          uncurry M =O[𝓟 (regularPairs K L ∩ Prod.fst ⁻¹' cube ι π)]
+            fun x ↦ ∑ k ∈ K, momentumDist (x.1 + k • x.2) ^ (-s) :=
+  ⟨fun h ↦ ⟨h.continuousOn, fun _ hL hL₀ ↦ h.isBigO hL hL₀⟩,
+    fun h ↦ .of_isBigO h.1 h.2⟩
 
 end CoreLean.WilsonLoop
