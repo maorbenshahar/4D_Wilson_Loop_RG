@@ -12,11 +12,11 @@ modulo `2π ℤ^d` in both momenta, continuous off the singular points `p ≡ 0`
 `k ∈ S`, and equal to `g_K(q', q)` at the momenta `(p_{q'}, p_q)` of the labels, `q ≠ 0` and
 `q' ∉ ℤq`, of the tori of large side (`IsTorusSymbolOf`).
 
-Informally, the momenta of the labels of the tori are dense, so the periodicity and the continuity
-determine `M` off the singular points from these values, and the properties of `M` used by
-`S-lem:infinite-volume` (`IsInfiniteVolumeIntegrand`) are properties of the family `g`.  This
-uniqueness is not formalised: it needs the density of the pairs `(p_{q'}, p_q)`, `q ≠ 0`,
-`q' ∉ ℤq`, on the tori of large side, and nothing here depends on it.
+The momenta of the labels of the tori are dense, so the periodicity and the continuity determine
+`M` off the singular points from these values, and the properties of `M` used by
+`S-lem:infinite-volume` (`IsInfiniteVolumeIntegrand`) are properties of the family `g`: this
+uniqueness is `IsTorusSymbolOf.eqOn`, with its consequence
+`IsTorusSymbolOf.isInfiniteVolumeIntegrand_iff` (`Core/TorusSymbolUnique.lean`).
 
 ## Main definitions
 

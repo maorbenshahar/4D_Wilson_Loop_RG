@@ -615,6 +615,7 @@ import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 import CoreLean.WilsonLoop.Core.TorusStencil
 import CoreLean.WilsonLoop.Core.TorusStep
 import CoreLean.WilsonLoop.Core.TorusSymbol
+import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFibres
