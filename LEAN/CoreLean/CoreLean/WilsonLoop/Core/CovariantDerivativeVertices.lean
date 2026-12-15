@@ -58,6 +58,9 @@ of `hasVertexSymbols_of_isBondLocalStencil`, with the derivatives `d/dt Ad(e^{it
 * `isVertexFamily_bareCovariantDerivativeFamily`,
   `isVertexFamily_bareAdjointCovariantDerivativeFamily`: the two families are vertex families
   (`IsVertexFamily`) with these symbols.
+* `isVertexFamily_bareCovariantDerivativeFamily_of`,
+  `isVertexFamily_bareAdjointCovariantDerivativeFamily_of`: the same with any symbols of the
+  vertices (`IsVertexFamily.withVertexSymbols`).
 * `isVertexFamily_bareGhostFamily_comp`: so is the ghost family, with the composite symbols
   of the Leibniz rules (`IsVertexFamily.comp`, `IsVertexFamily.add_const`).
 
@@ -764,6 +767,31 @@ theorem isVertexFamily_bareCovariantDerivativeFamily
     (isTorusSymbolOf_blochFibre_extendHom_covariantDerivative_one hG)
     (hasVertexSymbols_bareCovariantDerivativeFamily hG)
 
+/-- **`b ↦ D_{e^{ib}}` is a vertex family with any symbols of its vertices**, and the symbol
+`f(p')` at `0` (`IsVertexFamily.withVertexSymbols`). -/
+theorem isVertexFamily_bareCovariantDerivativeFamily_of
+    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
+      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
+    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
+      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
+    (hv : HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K _ ↦ bareCovariantDerivativeFamily hG (K := K)) t₁ t₁' t₂) :
+    IsVertexFamily (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K _ ↦ bareCovariantDerivativeFamily hG (K := K))
+      ((bareCovariantDerivativeSymbols hG).withVertexSymbols t₁ t₁' t₂) :=
+  (isVertexFamily_bareCovariantDerivativeFamily hG).withVertexSymbols hv
+
 /-- **The family `b ↦ D_{e^{ib}}ᵀ` is a vertex family** (`IsVertexFamily`) with the symbols
 `bareAdjointCovariantDerivativeSymbols`: it is covariant under the translations
 (`IsTranslationCovariant.adjoint`), analytic at `0`
@@ -789,6 +817,31 @@ theorem isVertexFamily_bareAdjointCovariantDerivativeFamily
     (fun K _ ↦ (analyticAt_bareAdjointCovariantDerivativeFamily hG K).contDiffAt)
     (isTorusSymbolOf_blochFibre_extendHom_adjoint_covariantDerivative_one hG)
     (hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)
+
+/-- **`b ↦ D_{e^{ib}}ᵀ` is a vertex family with any symbols of its vertices**, and the symbol
+`f(p')^*` at `0` (`IsVertexFamily.withVertexSymbols`). -/
+theorem isVertexFamily_bareAdjointCovariantDerivativeFamily_of
+    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
+      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
+    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
+      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
+    (hv : HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K _ ↦ bareAdjointCovariantDerivativeFamily hG (K := K)) t₁ t₁' t₂) :
+    IsVertexFamily (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K _ ↦ bareAdjointCovariantDerivativeFamily hG (K := K))
+      ((bareAdjointCovariantDerivativeSymbols hG).withVertexSymbols t₁ t₁' t₂) :=
+  (isVertexFamily_bareAdjointCovariantDerivativeFamily hG).withVertexSymbols hv
 
 /-- **The ghost family is a vertex family, with the symbols of the Leibniz rules** (Supplement
 `S-eq:vertex-symbols`; `S-sec:symbols`, "Symbols"): the ghost family is

@@ -33,6 +33,8 @@ integrands and its API; the limit itself is in `Core/InfiniteVolume.lean`.
   and conversely for `s ≥ 0` when the singular points are separated.
 * `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.of_pair_rpow`: a bound
   `‖𝓜(p', p)‖ ≤ C_L d(p')^{-a} d(p' + p)^{-b}` gives singularities of degree `max(a, b)`.
+* `IsInfiniteVolumeIntegrand.congr`: the hypotheses only see the function off its singular
+  points.
 * The class is closed under sums, differences, scalar multiples and enlarging `K` or `s`
   (`IsInfiniteVolumeIntegrand.add`, `.sub`, `.const_smul`, `.sum`, `.mono`, `.mono_degree`).
 * `IsInfiniteVolumeIntegrand.continuousAt`, `.aestronglyMeasurable`, `.integrableOn_cube`: the
@@ -71,6 +73,20 @@ structure IsInfiniteVolumeIntegrand (K : Finset ℤ) (s : ℝ)
         ‖M q p‖ ≤ C * ∑ k ∈ K, momentumDist (q + k • p) ^ (-s)
 
 variable {K K' : Finset ℤ} {s s' : ℝ} {M N : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
+
+/-- **The hypotheses of `S-lem:infinite-volume` only see the function off its singular points**:
+an infinite-volume integrand is one for every function that agrees with it where `p ≢ 0` and
+`p' ≢ -kp` for `k ∈ K`; the continuity is asked there, and the bound at the regular points. -/
+theorem IsInfiniteVolumeIntegrand.congr (h : IsInfiniteVolumeIntegrand K s M)
+    (hMN : Set.EqOn (uncurry M) (uncurry N)
+      {x | 0 < momentumDist x.2 ∧ ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)}) :
+    IsInfiniteVolumeIntegrand K s N where
+  continuousOn := h.continuousOn.congr hMN.symm
+  exists_norm_le L hL hL0 := by
+    obtain ⟨C, hC⟩ := h.exists_norm_le L hL hL0
+    refine ⟨C, fun p hp q hq hqp ↦ ?_⟩
+    rw [show N q p = M q p from (hMN (x := (q, p)) ⟨hL0 p hp, hqp⟩).symm]
+    exact hC p hp q hq hqp
 
 /-! ### The source's form -/
 

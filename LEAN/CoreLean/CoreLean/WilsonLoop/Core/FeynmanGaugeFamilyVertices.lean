@@ -23,6 +23,10 @@ the vertices of `D` and `Dᵀ` (`IsVertexFamily.comp`); `Q₀` has no vertices
   a vertex family with the symbol `s(p') · 1` at `0` and the symbols of the Leibniz rules for
   `𝐇 + D Dᵀ`.
 * `bareGhostSymbols`, `isVertexFamily_bareGhostFamily`: the same for the ghost family `Dᵀ D + P₀`.
+* `isVertexFamily_bareFeynmanGaugeFamily_of`, `isVertexFamily_bareGhostFamily_of`: the same with
+  any symbols of the vertices (`IsVertexFamily.withVertexSymbols`).
+* The projection lemmas `bareFeynmanGaugeSymbols_s₁`, `bareGhostSymbols_f₀`, …: the symbols of the
+  vertices are those of `𝐇 + D Dᵀ` and of `Dᵀ D`.
 
 ## References
 
@@ -137,9 +141,32 @@ def bareFeynmanGaugeSymbols :
 
 omit [NeZero N] in
 /-- The symbol at `0` of `bareFeynmanGaugeSymbols` is the lattice Laplacian `s(p') · 1`. -/
+@[simp]
 theorem bareFeynmanGaugeSymbols_f₀ :
-    (bareFeynmanGaugeSymbols hG).f₀ = fun p' ↦ (Del0 p'.ofLp : ℂ) • 1 :=
-  rfl
+    (bareFeynmanGaugeSymbols hG).f₀ = fun p' ↦ (Del0 p'.ofLp : ℂ) • 1 := by
+  rw [bareFeynmanGaugeSymbols, VertexSymbols.withSymbolZero_f₀]
+
+omit [NeZero N] in
+/-- The symbols of the vertices of `bareFeynmanGaugeSymbols` are those of `𝐇 + D Dᵀ`. -/
+@[simp]
+theorem bareFeynmanGaugeSymbols_s₁ :
+    (bareFeynmanGaugeSymbols hG).s₁ = (bareLevelHessianSymbols hG +
+      (bareCovariantDerivativeSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG)).s₁ := by
+  rw [bareFeynmanGaugeSymbols, VertexSymbols.withSymbolZero_s₁]
+
+omit [NeZero N] in
+@[simp]
+theorem bareFeynmanGaugeSymbols_s₁' :
+    (bareFeynmanGaugeSymbols hG).s₁' = (bareLevelHessianSymbols hG +
+      (bareCovariantDerivativeSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG)).s₁' := by
+  rw [bareFeynmanGaugeSymbols, VertexSymbols.withSymbolZero_s₁']
+
+omit [NeZero N] in
+@[simp]
+theorem bareFeynmanGaugeSymbols_s₂ :
+    (bareFeynmanGaugeSymbols hG).s₂ = (bareLevelHessianSymbols hG +
+      (bareCovariantDerivativeSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG)).s₂ := by
+  rw [bareFeynmanGaugeSymbols, VertexSymbols.withSymbolZero_s₂]
 
 /-- **The Feynman gauge family is a vertex family, with the symbols of the Leibniz rules**
 (Supplement `S-eq:vertex-symbols`, `S-eq:feynman-functional`; `S-sec:symbols`, "Symbols"): the
@@ -183,6 +210,36 @@ theorem isVertexFamily_bareFeynmanGaugeFamily
       bareCovariantDerivativeSymbols_f₀, bareAdjointCovariantDerivativeSymbols_f₀,
       hessianSymbol_add_forwardDifferenceSymbol_comp]
 
+/-- **The Feynman gauge family is a vertex family with any symbols of its vertices**, and the
+symbol `s(p') · 1` at `0` (`IsVertexFamily.withVertexSymbols`). -/
+theorem isVertexFamily_bareFeynmanGaugeFamily_of
+    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
+    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
+      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
+    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
+      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
+    (hv : HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q) t₁ t₁' t₂) :
+    IsVertexFamily (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q)
+      ((bareFeynmanGaugeSymbols hG).withVertexSymbols t₁ t₁' t₂) :=
+  (isVertexFamily_bareFeynmanGaugeFamily hG).withVertexSymbols hv
+
 /-- **The symbols of the ghost family** (Supplement `S-eq:vertex-symbols`,
 `S-eq:feynman-functional`): the composite of `bareAdjointCovariantDerivativeSymbols` and
 `bareCovariantDerivativeSymbols` by the Leibniz rules, with the symbol `f(p')^* f(p')` at `0`
@@ -192,6 +249,35 @@ def bareGhostSymbols :
     VertexSymbols (LieSpace hG) Unit (G.lieCSubmodule hG) Unit (G.lieCSubmodule hG) :=
   ((bareAdjointCovariantDerivativeSymbols hG).comp (bareCovariantDerivativeSymbols hG)
     ).withSymbolZero fun p' ↦ (Del0 p'.ofLp : ℂ) • 1
+
+omit [NeZero N] in
+/-- The symbol at `0` of `bareGhostSymbols` is the lattice Laplacian `s(p') · 1`. -/
+@[simp]
+theorem bareGhostSymbols_f₀ :
+    (bareGhostSymbols hG).f₀ = fun p' ↦ (Del0 p'.ofLp : ℂ) • 1 := by
+  rw [bareGhostSymbols, VertexSymbols.withSymbolZero_f₀]
+
+omit [NeZero N] in
+/-- The symbols of the vertices of `bareGhostSymbols` are those of `Dᵀ D`. -/
+@[simp]
+theorem bareGhostSymbols_s₁ :
+    (bareGhostSymbols hG).s₁ = ((bareAdjointCovariantDerivativeSymbols hG).comp
+      (bareCovariantDerivativeSymbols hG)).s₁ := by
+  rw [bareGhostSymbols, VertexSymbols.withSymbolZero_s₁]
+
+omit [NeZero N] in
+@[simp]
+theorem bareGhostSymbols_s₁' :
+    (bareGhostSymbols hG).s₁' = ((bareAdjointCovariantDerivativeSymbols hG).comp
+      (bareCovariantDerivativeSymbols hG)).s₁' := by
+  rw [bareGhostSymbols, VertexSymbols.withSymbolZero_s₁']
+
+omit [NeZero N] in
+@[simp]
+theorem bareGhostSymbols_s₂ :
+    (bareGhostSymbols hG).s₂ = ((bareAdjointCovariantDerivativeSymbols hG).comp
+      (bareCovariantDerivativeSymbols hG)).s₂ := by
+  rw [bareGhostSymbols, VertexSymbols.withSymbolZero_s₂]
 
 /-- **The ghost family is a vertex family with the symbols `bareGhostSymbols`** (Supplement
 `S-prop:bare-polarisation`, Step 2, and `S-eq:feynman-functional`: the ghost propagator is
@@ -218,6 +304,36 @@ theorem isVertexFamily_bareGhostFamily
     rw [VertexSymbols.comp_f₀, bareCovariantDerivativeSymbols_f₀,
       bareAdjointCovariantDerivativeSymbols_f₀,
       backwardDifferenceSymbol_comp_forwardDifferenceSymbol]
+
+/-- **The ghost family is a vertex family with any symbols of its vertices**, and the symbol
+`s(p') · 1` at `0` (`IsVertexFamily.withVertexSymbols`). -/
+theorem isVertexFamily_bareGhostFamily_of
+    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
+      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
+    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
+      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
+    (hv : HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q ↦ bareGhostFamily hG (K := K) q) t₁ t₁' t₂) :
+    IsVertexFamily (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (fun K q ↦ bareGhostFamily hG (K := K) q)
+      ((bareGhostSymbols hG).withVertexSymbols t₁ t₁' t₂) :=
+  (isVertexFamily_bareGhostFamily hG).withVertexSymbols hv
 
 end Vertices
 

@@ -23,6 +23,8 @@ are a small term, `τ.comp σ`, whose components are read off by `simp`.
 * `VertexSymbols.comp τ σ`: the symbols of the composite, by the Leibniz rules with the factors
   at their quasi-momenta (Supplement `S-eq:vertex-symbols`).
 * `VertexSymbols.inverse σ g₀`: the symbols of the inverse, given its symbol `g₀` at `0`.
+* `VertexSymbols.withSymbolZero σ g₀`, `VertexSymbols.withVertexSymbols σ t₁ t₁' t₂`: the
+  symbols with the symbol at `0`, or the symbols of the vertices, replaced.
 
 ## Implementation notes
 
@@ -30,6 +32,11 @@ The rules that families with these symbols obey are `IsVertexFamily.comp`, `IsVe
 `IsVertexFamily.add_const`, `IsVertexFamily.inverse`, … (`Core/VertexFamily.lean`).  Bundling the
 symbols keeps the statements of nested composites small: written out as functions, the symbols
 of a composite repeat those of the factors, and nested composites grow exponentially.
+
+A named composite of symbols is read through its projection lemmas (`foo_f₀`, `foo_s₁`, …), which
+rewrite it one level down, to the operations on its factors; these lemmas are proved by `rw`, not
+by `rfl`, so that `simp` uses them as rewrites and never leaves the kernel a definitional
+unfolding of a large composite to check.
 
 ## References
 
@@ -76,7 +83,7 @@ variable {E D V' D' W' D'' U' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCom
 section AddCommGroup
 
 /-- The four symbols as a tuple, the injection along which the group structure is transported. -/
-def toProd (s : VertexSymbols E D V' D' W') :
+private def toProd (s : VertexSymbols E D V' D' W') :
     (EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')) ×
       (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → (D → V') →ₗ[ℂ] (D' → W')) ×
       (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → (D → V') →ₗ[ℂ] (D' → W')) ×
@@ -84,7 +91,7 @@ def toProd (s : VertexSymbols E D V' D' W') :
         (D → V') →ₗ[ℂ] (D' → W')) :=
   (s.f₀, s.s₁, s.s₁', s.s₂)
 
-theorem toProd_injective : Injective (toProd : VertexSymbols E D V' D' W' → _) := by
+private theorem toProd_injective : Injective (toProd : VertexSymbols E D V' D' W' → _) := by
   rintro ⟨⟩ ⟨⟩ h
   simp_all [toProd]
 
@@ -188,11 +195,28 @@ def inverse (σ : VertexSymbols E D V' D' W')
 /-- The symbols with the symbol at `0` replaced by `g₀`, the vertices kept: the form in which a
 symbol at `0` read off the factors is replaced by a simpler one, equal to it off the singular
 points (`IsVertexFamily.congr_symbol_zero`). -/
-@[simps]
+@[simps -fullyApplied]
 def withSymbolZero (σ : VertexSymbols E D V' D' W')
     (g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')) :
     VertexSymbols E D V' D' W' :=
   { σ with f₀ := g₀ }
+
+/-- The symbols with the symbols of the vertices replaced by `t₁`, `t₁'`, `t₂`, the symbol at `0`
+kept: the twin of `withSymbolZero`, for symbols of the vertices given in another form
+(`IsVertexFamily.withVertexSymbols`). -/
+@[simps -fullyApplied]
+def withVertexSymbols (σ : VertexSymbols E D V' D' W')
+    (t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W'))
+    (t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W')) :
+    VertexSymbols E D V' D' W' :=
+  { σ with s₁ := t₁, s₁' := t₁', s₂ := t₂ }
+
+@[simp]
+theorem withVertexSymbols_self (σ : VertexSymbols E D V' D' W') :
+    σ.withVertexSymbols σ.s₁ σ.s₁' σ.s₂ = σ :=
+  rfl
 
 @[simp]
 theorem withSymbolZero_self (σ : VertexSymbols E D V' D' W') : σ.withSymbolZero σ.f₀ = σ := rfl

@@ -35,7 +35,8 @@ Hessian family from its form as a composite (`isVertexFamily_bareSchurHessianFam
 * `exists_hasVertexSymbols_bareSchurHessianFamily`: the vertices of the Schur Hessian family have
   symbols (`isVertexFamily_bareSchurHessianFamily`, `Core.BareSchurHessianVertices`).
 * `bareFeynmanGaugeFactorSymbols`, `isVertexFamily_bareFeynmanGaugeFactorFamily`: the factor
-  family is a vertex family, with the symbols composed from those of the Schur Hessian family;
+  family is a vertex family, with the symbols composed from those of the Schur Hessian family,
+  the symbol `1` at `0` (`bareFeynmanGaugeFactorSymbols_f₀`);
   `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`: its vertices have symbols.
 
 ## References
@@ -159,6 +160,42 @@ def bareFeynmanGaugeFactorSymbols :
   (bareGhostInverseSymbols hG).comp ((bareGhostInverseSymbols hG).comp
     ((bareAdjointCovariantDerivativeSymbols hG).comp
       ((bareSchurHessianSymbols hG).comp (bareCovariantDerivativeSymbols hG)))) + .const 1
+
+omit [NeZero N] in
+/-- The symbol at `0` of the factor family is `1`: the Schur Hessian has the symbol `0` at `0`
+(`bareSchurHessianSymbols_f₀`). -/
+@[simp]
+theorem bareFeynmanGaugeFactorSymbols_f₀ : (bareFeynmanGaugeFactorSymbols hG).f₀ = 1 := by
+  funext p'
+  rw [bareFeynmanGaugeFactorSymbols, VertexSymbols.add_f₀, Pi.add_apply, VertexSymbols.comp_f₀,
+    VertexSymbols.comp_f₀, VertexSymbols.comp_f₀, VertexSymbols.comp_f₀, bareSchurHessianSymbols_f₀,
+    Pi.zero_apply, LinearMap.zero_comp, LinearMap.comp_zero, LinearMap.comp_zero,
+    LinearMap.comp_zero, zero_add, VertexSymbols.const_f₀]
+
+omit [NeZero N] in
+/-- The symbols of the vertices of the factor family are those of `Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D`. -/
+@[simp]
+theorem bareFeynmanGaugeFactorSymbols_s₁ :
+    (bareFeynmanGaugeFactorSymbols hG).s₁ = ((bareGhostInverseSymbols hG).comp
+      ((bareGhostInverseSymbols hG).comp ((bareAdjointCovariantDerivativeSymbols hG).comp
+      ((bareSchurHessianSymbols hG).comp (bareCovariantDerivativeSymbols hG))))).s₁ := by
+  rw [bareFeynmanGaugeFactorSymbols, VertexSymbols.add_s₁, VertexSymbols.const_s₁, add_zero]
+
+omit [NeZero N] in
+@[simp]
+theorem bareFeynmanGaugeFactorSymbols_s₁' :
+    (bareFeynmanGaugeFactorSymbols hG).s₁' = ((bareGhostInverseSymbols hG).comp
+      ((bareGhostInverseSymbols hG).comp ((bareAdjointCovariantDerivativeSymbols hG).comp
+      ((bareSchurHessianSymbols hG).comp (bareCovariantDerivativeSymbols hG))))).s₁' := by
+  rw [bareFeynmanGaugeFactorSymbols, VertexSymbols.add_s₁', VertexSymbols.const_s₁', add_zero]
+
+omit [NeZero N] in
+@[simp]
+theorem bareFeynmanGaugeFactorSymbols_s₂ :
+    (bareFeynmanGaugeFactorSymbols hG).s₂ = ((bareGhostInverseSymbols hG).comp
+      ((bareGhostInverseSymbols hG).comp ((bareAdjointCovariantDerivativeSymbols hG).comp
+      ((bareSchurHessianSymbols hG).comp (bareCovariantDerivativeSymbols hG))))).s₂ := by
+  rw [bareFeynmanGaugeFactorSymbols, VertexSymbols.add_s₂, VertexSymbols.const_s₂, add_zero]
 
 /-- **The factor family is a vertex family** (Supplement `S-prop:bare-polarisation`, Step 2) with
 the symbols `bareFeynmanGaugeFactorSymbols`: the factor family is `b ↦ Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1`

@@ -41,6 +41,10 @@ The internal lines `Δ̃⁻¹` sit at `p' ± p` in the vertices, the singular po
   with these symbols.
 * `isVertexFamily_bareSchurHessianFamily`: the Schur Hessian family is a vertex family with the
   symbol `0` at `0`.
+* The projection lemmas of the named symbols (`bareOneSubCosetRangeProjSymbols_f₀`,
+  `bareSchurInternalLineSymbols_f₀`, `bareSchurHessianSymbols_s₁`, `_s₁'`, `_s₂`, …): the symbols
+  at `0` explicitly, and the symbols of the vertices one level down, by the operations on the
+  factors.
 
 ## Implementation notes
 
@@ -205,9 +209,33 @@ def bareGhostInverseSymbols :
 
 omit [NeZero N] in
 /-- The symbol at `0` of the inverses of the ghost family is the ghost propagator `s(p')⁻¹ · 1`. -/
+@[simp]
 theorem bareGhostInverseSymbols_f₀ :
-    (bareGhostInverseSymbols hG).f₀ = fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 :=
-  rfl
+    (bareGhostInverseSymbols hG).f₀ = fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 := by
+  funext p'
+  rw [bareGhostInverseSymbols, VertexSymbols.inverse_f₀]
+
+omit [NeZero N] in
+/-- The symbols of the vertices of `bareGhostInverseSymbols`, by the expansion of the inverse. -/
+@[simp]
+theorem bareGhostInverseSymbols_s₁ :
+    (bareGhostInverseSymbols hG).s₁ = ((bareGhostSymbols hG).inverse fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹
+      • 1).s₁ := by
+  rw [bareGhostInverseSymbols]
+
+omit [NeZero N] in
+@[simp]
+theorem bareGhostInverseSymbols_s₁' :
+    (bareGhostInverseSymbols hG).s₁' = ((bareGhostSymbols hG).inverse fun p' ↦ ((Del0 p'.ofLp :
+      ℂ))⁻¹ • 1).s₁' := by
+  rw [bareGhostInverseSymbols]
+
+omit [NeZero N] in
+@[simp]
+theorem bareGhostInverseSymbols_s₂ :
+    (bareGhostInverseSymbols hG).s₂ = ((bareGhostSymbols hG).inverse fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹
+      • 1).s₂ := by
+  rw [bareGhostInverseSymbols]
 
 /-- **The inverses of the ghost family are a vertex family** (Supplement
 `S-prop:bare-polarisation`, Step 2: the vertices of `(Dᵀ D)⁻¹`): `b ↦ Γ̃(e^{ib})⁻¹` is a vertex
@@ -251,12 +279,38 @@ omit [NeZero N] in
 /-- **The symbol at `0` of `1 - Π̃`** (Supplement `S-prop:bare-polarisation`, Step 2: at `U = 1`,
 `Π = 1 - D₀ (D₀ᵀ D₀)⁻¹ D₀ᵀ`): `1 - f(p') s(p')⁻¹ f(p')^*`, with `f`, `f^*` the symbols of `D(1)`,
 `D(1)ᵀ` (`forwardDifferenceSymbol`, `backwardDifferenceSymbol`). -/
+@[simp]
 theorem bareOneSubCosetRangeProjSymbols_f₀ (p' : EuclideanSpace ℝ (Fin 4)) :
     (bareOneSubCosetRangeProjSymbols hG).f₀ p' = 1 - forwardDifferenceSymbol hG p' ∘ₗ
       (((Del0 p'.ofLp : ℂ))⁻¹ • 1) ∘ₗ backwardDifferenceSymbol hG p' := by
   rw [bareOneSubCosetRangeProjSymbols, VertexSymbols.sub_f₀, Pi.sub_apply, VertexSymbols.const_f₀,
     Pi.one_apply, VertexSymbols.comp_f₀, VertexSymbols.comp_f₀, bareCovariantDerivativeSymbols_f₀,
     bareGhostInverseSymbols_f₀, bareAdjointCovariantDerivativeSymbols_f₀]
+
+omit [NeZero N] in
+/-- The symbols of the vertices of `1 - Π̃` are those of `-D Γ̃⁻¹ Dᵀ`. -/
+@[simp]
+theorem bareOneSubCosetRangeProjSymbols_s₁ :
+    (bareOneSubCosetRangeProjSymbols hG).s₁ = (-(bareCovariantDerivativeSymbols hG).comp
+      ((bareGhostInverseSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG))).s₁ := by
+  rw [bareOneSubCosetRangeProjSymbols, VertexSymbols.sub_s₁, VertexSymbols.const_s₁, zero_sub,
+    VertexSymbols.neg_s₁]
+
+omit [NeZero N] in
+@[simp]
+theorem bareOneSubCosetRangeProjSymbols_s₁' :
+    (bareOneSubCosetRangeProjSymbols hG).s₁' = (-(bareCovariantDerivativeSymbols hG).comp
+      ((bareGhostInverseSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG))).s₁' := by
+  rw [bareOneSubCosetRangeProjSymbols, VertexSymbols.sub_s₁', VertexSymbols.const_s₁', zero_sub,
+    VertexSymbols.neg_s₁']
+
+omit [NeZero N] in
+@[simp]
+theorem bareOneSubCosetRangeProjSymbols_s₂ :
+    (bareOneSubCosetRangeProjSymbols hG).s₂ = (-(bareCovariantDerivativeSymbols hG).comp
+      ((bareGhostInverseSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG))).s₂ := by
+  rw [bareOneSubCosetRangeProjSymbols, VertexSymbols.sub_s₂, VertexSymbols.const_s₂, zero_sub,
+    VertexSymbols.neg_s₂]
 
 /-- **The family of `1 - Π̃` is a vertex family** (Supplement `S-prop:bare-polarisation`, Step 2:
 `Π = 1 - Π_D`, `Π_D = D (Dᵀ D)⁻¹ Dᵀ`) with the symbols `bareOneSubCosetRangeProjSymbols`:
@@ -308,9 +362,35 @@ def bareCosetFeynmanOperatorSymbols :
 
 omit [NeZero N] in
 /-- The symbol at `0` of the Feynman operator of the cosets is `s(p') · 1`. -/
+@[simp]
 theorem bareCosetFeynmanOperatorSymbols_f₀ :
-    (bareCosetFeynmanOperatorSymbols hG).f₀ = fun p' ↦ (Del0 p'.ofLp : ℂ) • 1 :=
-  rfl
+    (bareCosetFeynmanOperatorSymbols hG).f₀ = fun p' ↦ (Del0 p'.ofLp : ℂ) • 1 := by
+  rw [bareCosetFeynmanOperatorSymbols, VertexSymbols.withSymbolZero_f₀]
+
+omit [NeZero N] in
+/-- The symbols of the vertices of `Δ̃` are those of `(1 - Π̃) 𝐇 (1 - Π̃) + D Dᵀ`. -/
+@[simp]
+theorem bareCosetFeynmanOperatorSymbols_s₁ :
+    (bareCosetFeynmanOperatorSymbols hG).s₁ = ((bareOneSubCosetRangeProjSymbols hG).comp
+      ((bareLevelHessianSymbols hG).comp (bareOneSubCosetRangeProjSymbols hG)) +
+      (bareCovariantDerivativeSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG)).s₁ := by
+  rw [bareCosetFeynmanOperatorSymbols, VertexSymbols.withSymbolZero_s₁]
+
+omit [NeZero N] in
+@[simp]
+theorem bareCosetFeynmanOperatorSymbols_s₁' :
+    (bareCosetFeynmanOperatorSymbols hG).s₁' = ((bareOneSubCosetRangeProjSymbols hG).comp
+      ((bareLevelHessianSymbols hG).comp (bareOneSubCosetRangeProjSymbols hG)) +
+      (bareCovariantDerivativeSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG)).s₁' := by
+  rw [bareCosetFeynmanOperatorSymbols, VertexSymbols.withSymbolZero_s₁']
+
+omit [NeZero N] in
+@[simp]
+theorem bareCosetFeynmanOperatorSymbols_s₂ :
+    (bareCosetFeynmanOperatorSymbols hG).s₂ = ((bareOneSubCosetRangeProjSymbols hG).comp
+      ((bareLevelHessianSymbols hG).comp (bareOneSubCosetRangeProjSymbols hG)) +
+      (bareCovariantDerivativeSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG)).s₂ := by
+  rw [bareCosetFeynmanOperatorSymbols, VertexSymbols.withSymbolZero_s₂]
 
 /-- **The family of the Feynman operator of the cosets is a vertex family** (Supplement
 `S-prop:bare-polarisation`, Step 2) with the symbols `bareCosetFeynmanOperatorSymbols`:
@@ -366,9 +446,33 @@ def bareCosetFeynmanInverseSymbols :
 
 omit [NeZero N] in
 /-- The symbol at `0` of the inverses of the Feynman operator of the cosets is `s(p')⁻¹ · 1`. -/
+@[simp]
 theorem bareCosetFeynmanInverseSymbols_f₀ :
-    (bareCosetFeynmanInverseSymbols hG).f₀ = fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 :=
-  rfl
+    (bareCosetFeynmanInverseSymbols hG).f₀ = fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 := by
+  funext p'
+  rw [bareCosetFeynmanInverseSymbols, VertexSymbols.inverse_f₀]
+
+omit [NeZero N] in
+/-- The symbols of the vertices of `Δ̃⁻¹`, by the expansion of the inverse. -/
+@[simp]
+theorem bareCosetFeynmanInverseSymbols_s₁ :
+    (bareCosetFeynmanInverseSymbols hG).s₁ = ((bareCosetFeynmanOperatorSymbols hG).inverse fun p' ↦
+      ((Del0 p'.ofLp : ℂ))⁻¹ • 1).s₁ := by
+  rw [bareCosetFeynmanInverseSymbols]
+
+omit [NeZero N] in
+@[simp]
+theorem bareCosetFeynmanInverseSymbols_s₁' :
+    (bareCosetFeynmanInverseSymbols hG).s₁' = ((bareCosetFeynmanOperatorSymbols hG).inverse fun p' ↦
+      ((Del0 p'.ofLp : ℂ))⁻¹ • 1).s₁' := by
+  rw [bareCosetFeynmanInverseSymbols]
+
+omit [NeZero N] in
+@[simp]
+theorem bareCosetFeynmanInverseSymbols_s₂ :
+    (bareCosetFeynmanInverseSymbols hG).s₂ = ((bareCosetFeynmanOperatorSymbols hG).inverse fun p' ↦
+      ((Del0 p'.ofLp : ℂ))⁻¹ • 1).s₂ := by
+  rw [bareCosetFeynmanInverseSymbols]
 
 /-- **The inverses of the Feynman operator of the cosets are a vertex family** (Supplement
 `S-prop:bare-polarisation`, Step 2: the internal lines `h_⊥⁻¹` of the vertices of `𝐇_S`) with the
@@ -451,12 +555,38 @@ omit [NeZero N] in
 `S-prop:bare-polarisation`, Step 2, at `U = 1`): `Π(p') s(p')⁻¹ Π(p') 𝐇₀(p')`, with
 `Π(p') = 1 - f(p') s(p')⁻¹ f(p')^*` (`bareOneSubCosetRangeProjSymbols_f₀`) and
 `𝐇₀ = hessianSymbol`. -/
+@[simp]
 theorem bareSchurInternalLineSymbols_f₀ (p' : EuclideanSpace ℝ (Fin 4)) :
     (bareSchurInternalLineSymbols hG).f₀ p' = (bareOneSubCosetRangeProjSymbols hG).f₀ p' ∘ₗ
       (((Del0 p'.ofLp : ℂ))⁻¹ • 1) ∘ₗ (bareOneSubCosetRangeProjSymbols hG).f₀ p' ∘ₗ
         hessianSymbol hG p' := by
   rw [bareSchurInternalLineSymbols, VertexSymbols.comp_f₀, VertexSymbols.comp_f₀,
     VertexSymbols.comp_f₀, bareCosetFeynmanInverseSymbols_f₀, bareLevelHessianSymbols_f₀]
+
+omit [NeZero N] in
+/-- The symbols of the vertices of the internal lines `Π h_⊥⁻¹ Π 𝐇`, by the Leibniz rules. -/
+@[simp]
+theorem bareSchurInternalLineSymbols_s₁ :
+    (bareSchurInternalLineSymbols hG).s₁ = ((bareOneSubCosetRangeProjSymbols hG).comp
+      ((bareCosetFeynmanInverseSymbols hG).comp ((bareOneSubCosetRangeProjSymbols hG).comp
+      (bareLevelHessianSymbols hG)))).s₁ := by
+  rw [bareSchurInternalLineSymbols]
+
+omit [NeZero N] in
+@[simp]
+theorem bareSchurInternalLineSymbols_s₁' :
+    (bareSchurInternalLineSymbols hG).s₁' = ((bareOneSubCosetRangeProjSymbols hG).comp
+      ((bareCosetFeynmanInverseSymbols hG).comp ((bareOneSubCosetRangeProjSymbols hG).comp
+      (bareLevelHessianSymbols hG)))).s₁' := by
+  rw [bareSchurInternalLineSymbols]
+
+omit [NeZero N] in
+@[simp]
+theorem bareSchurInternalLineSymbols_s₂ :
+    (bareSchurInternalLineSymbols hG).s₂ = ((bareOneSubCosetRangeProjSymbols hG).comp
+      ((bareCosetFeynmanInverseSymbols hG).comp ((bareOneSubCosetRangeProjSymbols hG).comp
+      (bareLevelHessianSymbols hG)))).s₂ := by
+  rw [bareSchurInternalLineSymbols]
 
 /-- **The symbols of the Schur Hessian family** (Supplement `S-prop:bare-polarisation`, Step 2:
 `𝐇_S = 𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇`, with the internal lines `h_⊥⁻¹` at `p' ± p` in its vertices): those
@@ -472,8 +602,8 @@ omit [NeZero N] in
 /-- **The Schur Hessian family has the symbol `0` at `0`** (Supplement `S-prop:bare-polarisation`,
 Step 2: `𝐇_S(1) = 0`). -/
 @[simp]
-theorem bareSchurHessianSymbols_f₀ : (bareSchurHessianSymbols hG).f₀ = 0 :=
-  rfl
+theorem bareSchurHessianSymbols_f₀ : (bareSchurHessianSymbols hG).f₀ = 0 := by
+  rw [bareSchurHessianSymbols, VertexSymbols.withSymbolZero_f₀]
 
 omit [NeZero N] in
 /-- **The symbols of the vertices of first order of the Schur Hessian family** (Supplement
@@ -481,6 +611,7 @@ omit [NeZero N] in
 Leibniz rule for `𝐇 - 𝐇 · Π h_⊥⁻¹ Π 𝐇`, with the symbols of the vertices of `𝐇`
 (`bareLevelHessianSymbols`), its symbol `hessianSymbol` at `0`, and the internal lines
 (`bareSchurInternalLineSymbols`). -/
+@[simp]
 theorem bareSchurHessianSymbols_s₁ (p' p : EuclideanSpace ℝ (Fin 4)) (ν : Fin 4)
     (X : LieSpace hG) :
     (bareSchurHessianSymbols hG).s₁ p' p ν X = (bareLevelHessianSymbols hG).s₁ p' p ν X -
@@ -489,6 +620,37 @@ theorem bareSchurHessianSymbols_s₁ (p' p : EuclideanSpace ℝ (Fin 4)) (ν : F
   rw [bareSchurHessianSymbols, VertexSymbols.withSymbolZero_s₁, VertexSymbols.sub_s₁,
     Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, VertexSymbols.comp_s₁,
     bareLevelHessianSymbols_f₀]
+
+omit [NeZero N] in
+/-- The symbols of the vertices of first order of the Schur Hessian family at the conjugate plane
+waves: the Leibniz rule as in `bareSchurHessianSymbols_s₁`, with the internal momentum `p' - p`. -/
+@[simp]
+theorem bareSchurHessianSymbols_s₁' (p' p : EuclideanSpace ℝ (Fin 4)) (μ : Fin 4)
+    (X : LieSpace hG) :
+    (bareSchurHessianSymbols hG).s₁' p' p μ X = (bareLevelHessianSymbols hG).s₁' p' p μ X -
+      ((bareLevelHessianSymbols hG).s₁' p' p μ X ∘ₗ (bareSchurInternalLineSymbols hG).f₀ p' +
+        hessianSymbol hG (p' - p) ∘ₗ (bareSchurInternalLineSymbols hG).s₁' p' p μ X) := by
+  rw [bareSchurHessianSymbols, VertexSymbols.withSymbolZero_s₁', VertexSymbols.sub_s₁',
+    Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, VertexSymbols.comp_s₁',
+    bareLevelHessianSymbols_f₀]
+
+omit [NeZero N] in
+/-- **The symbols of the vertices of second order of the Schur Hessian family** (Supplement
+`S-prop:bare-polarisation`, Step 2: `𝐇_{S,2}`): the Leibniz rule of second order for
+`𝐇 - 𝐇 · Π h_⊥⁻¹ Π 𝐇`, with the internal lines at `p'`, `p' ± p`. -/
+@[simp]
+theorem bareSchurHessianSymbols_s₂ (p' p : EuclideanSpace ℝ (Fin 4)) (μ ν : Fin 4)
+    (X : LieSpace hG) :
+    (bareSchurHessianSymbols hG).s₂ p' p μ ν X = (bareLevelHessianSymbols hG).s₂ p' p μ ν X -
+      ((bareLevelHessianSymbols hG).s₂ p' p μ ν X ∘ₗ (bareSchurInternalLineSymbols hG).f₀ p' +
+        (bareLevelHessianSymbols hG).s₁' (p' + p) p μ X ∘ₗ
+          (bareSchurInternalLineSymbols hG).s₁ p' p ν X +
+        (bareLevelHessianSymbols hG).s₁ (p' - p) p ν X ∘ₗ
+          (bareSchurInternalLineSymbols hG).s₁' p' p μ X +
+        hessianSymbol hG p' ∘ₗ (bareSchurInternalLineSymbols hG).s₂ p' p μ ν X) := by
+  rw [bareSchurHessianSymbols, VertexSymbols.withSymbolZero_s₂, VertexSymbols.sub_s₂,
+    Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply,
+    VertexSymbols.comp_s₂, bareLevelHessianSymbols_f₀]
 
 /-- **The Schur Hessian family is a vertex family** (Supplement `S-prop:bare-polarisation`, Step 2:
 `𝐇_S = 𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇`, with the internal lines `h_⊥⁻¹` at `p' ± p` in its vertices;

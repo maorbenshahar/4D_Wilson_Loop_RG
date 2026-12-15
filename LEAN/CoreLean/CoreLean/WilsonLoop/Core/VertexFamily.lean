@@ -23,7 +23,8 @@ the operations of `VertexSymbols`:
 * `IsVertexFamily.add`, `IsVertexFamily.neg`, `IsVertexFamily.sub`: sums, negatives and
   differences, with the sums of the symbols (`HasVertexSymbols.add`);
 * `IsVertexFamily.withSymbolZero`, `IsVertexFamily.congr_symbol_zero`: the symbol at `0` may be
-  replaced by any other symbol at `0` of the family.
+  replaced by any other symbol at `0` of the family; `IsVertexFamily.withVertexSymbols`: the
+  symbols of the vertices by any other symbols of the vertices.
 
 ## Main definitions
 
@@ -139,6 +140,19 @@ theorem withSymbolZero (h : IsVertexFamily c c' e e' ρ σ A s)
       ((e K).extendHom (e' K) (A K q 0 : V K →ₗ[ℝ] W K))) fun p' _ ↦ g₀ p') :
     IsVertexFamily c c' e e' ρ σ A (s.withSymbolZero g₀) :=
   { h with symbol_zero := hg₀ }
+
+omit [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
+/-- **The symbols of the vertices may be replaced**: a vertex family with the symbols `s` is one
+with the symbols of the vertices replaced by any symbols `t₁`, `t₁'`, `t₂` of its vertices
+(`HasVertexSymbols`), the symbol at `0` kept: the twin of `IsVertexFamily.withSymbolZero`. -/
+theorem withVertexSymbols (h : IsVertexFamily c c' e e' ρ σ A s)
+    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W')}
+    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W')}
+    (hv : HasVertexSymbols c c' e e' A t₁ t₁' t₂) :
+    IsVertexFamily c c' e e' ρ σ A (s.withVertexSymbols t₁ t₁' t₂) :=
+  { h with hasVertexSymbols := hv }
 
 omit [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
 /-- A vertex family with the symbol `s.f₀` at `0` has every symbol `g₀` equal to `s.f₀` at `0`. -/

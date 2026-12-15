@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.TorusSymbol
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZMultiplesPi
 
 /-!
 # A symbol of a family on the tori is unique off its singular points
@@ -11,7 +12,8 @@ the pairs of momenta `(p_{q'}, p_q)` of the labels, `q ≠ 0` and `q' ∉ ℤq`,
 side are dense modulo `2π`, so the periodicity and the continuity determine a symbol off its
 singular points from the values of the family (`IsTorusSymbolOf.eqOn`). With at least two
 directions the condition `q' ∉ ℤq` removes no neighbourhood: of `q'`, `q' + e_i`, `q' + e_j`
-(`i ≠ j`) one is not a multiple of `q` (`exists_add_notMem_zmultiples`).
+(`i ≠ j`) one is not a multiple of `q` (`Pi.exists_add_notMem_zmultiples`), and momenta
+`2πw_K/K` at bounded distance in the labels tend to their limit (`tendsto_toLp_two_pi_mul_div`).
 
 Consequently the hypotheses of `S-lem:infinite-volume` on a symbol are properties of the family:
 two symbols of one family are infinite-volume integrands together
@@ -20,14 +22,9 @@ symbols can stand for any other.
 
 ## Main statements
 
-* `exists_add_notMem_zmultiples`: of `q'`, `q' + e_i`, `q' + e_j` one is not a multiple of `q`.
-* `tendsto_toLp_two_pi_mul_div`: momenta `2πw_K/K` of the tori, at bounded distance from `Kx/2π`
-  in the labels, tend to `x`.
 * `IsTorusSymbolOf.eqOn`: two symbols of one family agree off the union of their singular sets;
   `IsTorusSymbolOf.eqOn_symbolZero`: for symbols independent of the external momentum, off
   `p' ≡ 0`.
-* `IsInfiniteVolumeIntegrand.congr`: the hypotheses of `S-lem:infinite-volume` only see the
-  function off its singular points.
 * `IsTorusSymbolOf.isInfiniteVolumeIntegrand_iff`: two symbols of one family are infinite-volume
   integrands together.
 
@@ -41,61 +38,9 @@ open scoped Real
 
 namespace CoreLean.WilsonLoop
 
-variable {ι : Type*}
-
-/-! ### The momenta of the labels off the multiples of a label are dense -/
-
-/-- **Off the multiples of a label, next to any label**: on a torus `(ℤ/N)^ι` with `N ≥ 2` and
-at least two directions, for all labels `q`, `q'` there is a shift `δ` with entries in
-`{-1, 0, 1}` such that `q' + δ` is not a multiple of `q`; one of `0`, `e_i`, `e_j` (`i ≠ j`) does.
-If all three were multiples, `e_i = a q` and `e_j = b q`, so `b e_i = a e_j`, whose `i`-th entry
-gives `b = 0` in `ℤ/N` and then `e_j = b q = 0`. -/
-theorem exists_add_notMem_zmultiples [Nontrivial ι] {N : ℕ} [Nontrivial (ZMod N)]
-    (q q' : ι → ZMod N) :
-    ∃ δ : ι → ℤ, (∀ i, |δ i| ≤ 1) ∧ q' + (fun i ↦ (δ i : ZMod N)) ∉ AddSubgroup.zmultiples q := by
-  classical
-  obtain ⟨i, j, hij⟩ := exists_pair_ne ι
-  by_contra! h
-  have hsingle (k : ι) : ∀ l, |(Pi.single k 1 : ι → ℤ) l| ≤ 1 := fun l ↦ by
-    by_cases hl : l = k <;> simp [hl]
-  have hcast (k : ι) : (fun l ↦ (((Pi.single k 1 : ι → ℤ) l : ℤ) : ZMod N)) = Pi.single k 1 := by
-    ext l; by_cases hl : l = k <;> simp [hl]
-  have h0 : q' ∈ AddSubgroup.zmultiples q := by simpa [← Pi.zero_def] using h 0 (by simp)
-  have he (k : ι) : (Pi.single k 1 : ι → ZMod N) ∈ AddSubgroup.zmultiples q := by
-    simpa [hcast] using sub_mem (h _ (hsingle k)) h0
-  obtain ⟨a, ha⟩ := AddSubgroup.mem_zmultiples_iff.1 (he i)
-  obtain ⟨b, hb⟩ := AddSubgroup.mem_zmultiples_iff.1 (he j)
-  -- `b e_i = (a b) q = a e_j`, whose `i`-th entry is `b = 0`
-  have hab : b • (Pi.single i 1 : ι → ZMod N) = a • Pi.single j 1 := by
-    rw [← ha, ← hb, smul_comm]
-  have hb0 : (b : ZMod N) = 0 := by
-    simpa [Pi.single_apply, hij] using congrFun hab i
-  have := congrFun hb j
-  simp only [Pi.smul_apply, zsmul_eq_mul, hb0, zero_mul, Pi.single_eq_same] at this
-  exact zero_ne_one this
-
-/-- **Momenta of the tori near a given momentum**: if the integer vectors `w_K` stay at bounded
-distance from `K x / 2π`, the momenta `2π w_K / K` of the tori tend to `x` as `K → ∞`. -/
-theorem tendsto_toLp_two_pi_mul_div {x : EuclideanSpace ℝ ι} {C : ℝ} {w : ℕ+ → ι → ℤ}
-    (hw : ∀ K i, |(w K i : ℝ) - K * x i / (2 * π)| ≤ C) :
-    Tendsto (fun K : ℕ+ ↦ WithLp.toLp 2 fun i ↦ 2 * π * w K i / K) atTop (𝓝 x) := by
-  rw [← WithLp.toLp_ofLp 2 x]
-  refine ((PiLp.continuous_toLp 2 _).tendsto _).comp (tendsto_pi_nhds.2 fun i ↦ ?_)
-  have hK : Tendsto (fun K : ℕ+ ↦ 2 * π * C / (K : ℝ)) atTop (𝓝 0) :=
-    (tendsto_const_div_atTop_nhds_zero_nat (2 * π * C)).comp tendsto_PNat_val_atTop_atTop
-  refine tendsto_iff_norm_sub_tendsto_zero.2
-    (squeeze_zero (fun _ ↦ norm_nonneg _) (fun K ↦ ?_) hK)
-  have hK0 : (0 : ℝ) < K := Nat.cast_pos.2 K.pos
-  rw [Real.norm_eq_abs, show 2 * π * w K i / K - x.ofLp i =
-    2 * π / K * ((w K i : ℝ) - K * x i / (2 * π)) by field_simp, abs_mul,
-    abs_of_pos (by positivity)]
-  calc 2 * π / K * |(w K i : ℝ) - K * x i / (2 * π)| ≤ 2 * π / K * C :=
-        mul_le_mul_of_nonneg_left (hw K i) (by positivity)
-    _ = 2 * π * C / K := by ring
+variable {ι : Type*} [Fintype ι]
 
 /-! ### Uniqueness of the symbols -/
-
-variable [Fintype ι]
 
 namespace IsTorusSymbolOf
 
@@ -125,7 +70,7 @@ of one family on the tori, with singular points `p' ≡ -kp` for `k ∈ S` and `
 
 The momenta `x_K = 2π v_K / K` and `x'_K = 2π w_K / K`, with `v_K` the nearest integer vector to
 `K p / 2π` and `w_K` that to `K p' / 2π` shifted by `0`, `e_i` or `e_j` so that its label is not a
-multiple of that of `v_K` (`exists_add_notMem_zmultiples`), tend to `p` and `p'`
+multiple of that of `v_K` (`Pi.exists_add_notMem_zmultiples`), tend to `p` and `p'`
 (`tendsto_toLp_two_pi_mul_div`); modulo `2π` they are the momenta of labels of the torus of side
 `K`, at which both symbols are the family (`IsTorusSymbolOf.eventually_apply_torusMomentum`), and
 both symbols are continuous at `(p', p)`. -/
@@ -140,7 +85,7 @@ theorem eqOn [Nontrivial ι] [T2Space E] (h : IsTorusSymbolOf S g M) (h' : IsTor
         AddSubgroup.zmultiples fun i ↦ (v K i : ZMod K)) := by
     by_cases hK : 1 < (K : ℕ)
     · have : Fact (1 < (K : ℕ)) := ⟨hK⟩
-      obtain ⟨δ, hδ, hq⟩ := exists_add_notMem_zmultiples (fun i ↦ (v K i : ZMod K))
+      obtain ⟨δ, hδ, hq⟩ := Pi.exists_add_notMem_zmultiples (fun i ↦ (v K i : ZMod K))
         fun i ↦ (round (K * p' i / (2 * π)) : ZMod K)
       exact ⟨δ, hδ, fun _ ↦ by simpa only [Int.cast_add, Pi.add_def] using hq⟩
     · exact ⟨0, by simp, fun h ↦ absurd h hK⟩
@@ -210,20 +155,6 @@ end IsTorusSymbolOf
 
 variable {E : Type*} [NormedAddCommGroup E] {K : Finset ℤ} {s : ℝ}
   {M N : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
-
-/-- **The hypotheses of `S-lem:infinite-volume` only see the function off its singular points**:
-an infinite-volume integrand is one for every function that agrees with it where `p ≢ 0` and
-`p' ≢ -kp` for `k ∈ K`; the continuity is asked there, and the bound at the regular points. -/
-theorem IsInfiniteVolumeIntegrand.congr (h : IsInfiniteVolumeIntegrand K s M)
-    (hMN : Set.EqOn (uncurry M) (uncurry N)
-      {x | 0 < momentumDist x.2 ∧ ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)}) :
-    IsInfiniteVolumeIntegrand K s N where
-  continuousOn := h.continuousOn.congr hMN.symm
-  exists_norm_le L hL hL0 := by
-    obtain ⟨C, hC⟩ := h.exists_norm_le L hL hL0
-    refine ⟨C, fun p hp q hq hqp ↦ ?_⟩
-    rw [show N q p = M q p from (hMN (x := (q, p)) ⟨hL0 p hp, hqp⟩).symm]
-    exact hC p hp q hq hqp
 
 /-- **Two symbols of one family are infinite-volume integrands together** (Supplement
 `S-sec:symbols`, "Symbols", and `S-lem:infinite-volume`): with singular sets in `K` and at least

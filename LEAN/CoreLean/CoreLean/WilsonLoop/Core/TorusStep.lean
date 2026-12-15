@@ -35,6 +35,8 @@ momenta, omitting the momenta of a closed countable set `S` which contains the s
   labels of momentum `p` persist.
 * `CoreLean.WilsonLoop.momentumDist_torusMomentum_pos_iff`: the momentum of a label `q` is
   `≢ 0` modulo `2π` iff `q ≠ 0`.
+* `CoreLean.WilsonLoop.tendsto_toLp_two_pi_mul_div`: momenta `2πw_K/K` of the tori, with `w_K`
+  at bounded distance from `Kx/2π`, tend to `x`.
 * `CoreLean.WilsonLoop.torusMomentum_add_zsmul_sub_mem_cubicLattice`: `p_{q' + kq} ≡ p_{q'} + kp_q`
   modulo `2πℤ^ι`.
 * `CoreLean.WilsonLoop.tendsto_torusStep_of_continuousAt`: at a point `x` of the open cube at
@@ -235,6 +237,25 @@ theorem torusMomentum_add_zsmul_sub_mem_cubicLattice [NeZero N] (q' q : ι → Z
 theorem torusMomentum_add_sub_mem_cubicLattice [NeZero N] (q q' : ι → ZMod N) :
     torusMomentum (q + q') - (torusMomentum q + torusMomentum q') ∈ cubicLattice ι π := by
   simpa using torusMomentum_add_zsmul_sub_mem_cubicLattice q q' 1
+
+/-- **Momenta of the tori near a given momentum**: if the integer vectors `w_K` stay at bounded
+distance from `K x / 2π`, the momenta `2π w_K / K` of the tori tend to `x` as `K → ∞`. -/
+theorem tendsto_toLp_two_pi_mul_div {x : EuclideanSpace ℝ ι} {C : ℝ} {w : ℕ+ → ι → ℤ}
+    (hw : ∀ K i, |(w K i : ℝ) - K * x i / (2 * π)| ≤ C) :
+    Tendsto (fun K : ℕ+ ↦ WithLp.toLp 2 fun i ↦ 2 * π * w K i / K) atTop (𝓝 x) := by
+  rw [← WithLp.toLp_ofLp 2 x]
+  refine ((PiLp.continuous_toLp 2 _).tendsto _).comp (tendsto_pi_nhds.2 fun i ↦ ?_)
+  have hK : Tendsto (fun K : ℕ+ ↦ 2 * π * C / (K : ℝ)) atTop (𝓝 0) :=
+    (tendsto_const_div_atTop_nhds_zero_nat (2 * π * C)).comp tendsto_PNat_val_atTop_atTop
+  refine tendsto_iff_norm_sub_tendsto_zero.2
+    (squeeze_zero (fun _ ↦ norm_nonneg _) (fun K ↦ ?_) hK)
+  have hK0 : (0 : ℝ) < K := Nat.cast_pos.2 K.pos
+  rw [Real.norm_eq_abs, show 2 * π * w K i / K - x.ofLp i =
+    2 * π / K * ((w K i : ℝ) - K * x i / (2 * π)) by field_simp, abs_mul,
+    abs_of_pos (by positivity)]
+  calc 2 * π / K * |(w K i : ℝ) - K * x i / (2 * π)| ≤ 2 * π / K * C :=
+        mul_le_mul_of_nonneg_left (hw K i) (by positivity)
+    _ = 2 * π * C / K := by ring
 
 end TorusMomentum
 
