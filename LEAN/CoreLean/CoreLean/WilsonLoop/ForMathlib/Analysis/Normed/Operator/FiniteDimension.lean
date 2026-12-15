@@ -1,0 +1,109 @@
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Normed.Operator.Asymptotics
+import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+import Mathlib.LinearAlgebra.Trace
+
+/-!
+# Linear maps between finite-dimensional normed spaces, asymptotically
+
+A linear map between finite-dimensional normed spaces is continuous
+(`LinearMap.toContinuousLinearMap`), so families of linear maps can be bounded in operator norm.
+This file gives the compatibility of `LinearMap.toContinuousLinearMap` with composition, and the
+asymptotic bounds of composites and traces of families of operators:
+
+* `LinearMap.toContinuousLinearMap_comp`: the continuous linear map of a composite is the
+  composite of the continuous linear maps.
+* `Asymptotics.IsBigO.clm_comp`: if `f = O(u)` and `g = O(v)` then `f ∘L g = O(u v)`.
+* `Asymptotics.IsBigO.toContinuousLinearMap_comp`: the same for linear maps between
+  finite-dimensional spaces, in operator norm.
+* `LinearMap.isBigO_trace`: the trace of a family of endomorphisms is `O` of its operator norm.
+* `LinearMap.norm_toContinuousLinearMap_smul_one_le`: `‖c • 1‖ ≤ ‖c‖`.
+* `Continuous.toContinuousLinearMap`: a family of linear maps continuous for a module topology is
+  continuous in operator norm.
+* `Continuous.isBigO_one_of_mapsTo`: a continuous function is `O(1)` on a set mapped into a
+  compact set.
+
+Mathlib candidates, for `Mathlib/Topology/Algebra/Module/FiniteDimension.lean`,
+`Mathlib/Analysis/Normed/Operator/BoundedLinearMaps.lean` and
+`Mathlib/Analysis/Asymptotics/Lemmas.lean`.
+-/
+
+open Asymptotics Filter Set
+
+/-- **A continuous function is bounded on a set mapped into a compact set**: if `g` maps `s` into
+the compact set `K`, then `f ∘ g = O(1)` along `𝓟 s`. -/
+theorem Continuous.isBigO_one_of_mapsTo {α X F : Type*} [TopologicalSpace X]
+    [SeminormedAddCommGroup F] {f : X → F} (hf : Continuous f) {g : α → X} {s : Set α}
+    {K : Set X} (hK : IsCompact K) (hg : MapsTo g s K) :
+    (fun y ↦ f (g y)) =O[𝓟 s] fun _ ↦ (1 : ℝ) :=
+  (hf.continuousOn.isBigO_principal hK one_ne_zero).comp_tendsto
+    (tendsto_principal_principal.2 hg)
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F G : Type*}
+
+section CLM
+
+variable [SeminormedAddCommGroup E] [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
+  [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
+
+/-- **Composites of families of continuous linear maps**: if `f = O(u)` and `g = O(v)` along `l`,
+then `f ∘L g = O(u v)` (`isBoundedBilinearMap_comp`). -/
+theorem Asymptotics.IsBigO.clm_comp {α R S : Type*} [SeminormedRing R] [SeminormedRing S]
+    [NormOneClass S] {l : Filter α} {f : α → F →L[𝕜] G} {g : α → E →L[𝕜] F} {u : α → R}
+    {v : α → S} (hf : f =O[l] u) (hg : g =O[l] v) :
+    (fun x ↦ (f x).comp (g x)) =O[l] fun x ↦ ‖u x‖ * ‖v x‖ := by
+  have h := (isBoundedBilinearMap_comp (𝕜 := 𝕜) (E := E) (F := F) (G := G)).isBigO_comp
+    (g := f) (h := g) (l := l)
+  exact h.trans (hf.norm_norm.mul hg.norm_norm)
+
+end CLM
+
+section FiniteDimensional
+
+variable [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  [NormedAddCommGroup G] [NormedSpace 𝕜 G] [CompleteSpace 𝕜]
+
+/-- The continuous linear map of a composite is the composite of the continuous linear maps. -/
+@[simp]
+theorem LinearMap.toContinuousLinearMap_comp [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F]
+    (f : F →ₗ[𝕜] G) (g : E →ₗ[𝕜] F) :
+    LinearMap.toContinuousLinearMap (f ∘ₗ g) =
+      (LinearMap.toContinuousLinearMap f).comp (LinearMap.toContinuousLinearMap g) :=
+  rfl
+
+/-- **Composites of families of linear maps between finite-dimensional spaces**, in operator
+norm: if `f = O(u)` and `g = O(v)` along `l`, then `f ∘ₗ g = O(u v)`
+(`Asymptotics.IsBigO.clm_comp`). -/
+theorem Asymptotics.IsBigO.toContinuousLinearMap_comp [FiniteDimensional 𝕜 E]
+    [FiniteDimensional 𝕜 F] {α : Type*} {l : Filter α} {f : α → F →ₗ[𝕜] G} {g : α → E →ₗ[𝕜] F}
+    {u v : α → ℝ} (hf : (fun x ↦ LinearMap.toContinuousLinearMap (f x)) =O[l] u)
+    (hg : (fun x ↦ LinearMap.toContinuousLinearMap (g x)) =O[l] v) :
+    (fun x ↦ LinearMap.toContinuousLinearMap (f x ∘ₗ g x)) =O[l] fun x ↦ u x * v x := by
+  simpa only [LinearMap.toContinuousLinearMap_comp, ← norm_mul, isBigO_norm_right] using
+    hf.clm_comp hg
+
+/-- **The trace of a family of endomorphisms is `O` of its operator norm**: the trace is a linear
+form on the finite-dimensional space of the operators, hence continuous. -/
+theorem LinearMap.isBigO_trace [FiniteDimensional 𝕜 E] {α : Type*} (l : Filter α)
+    (f : α → E →ₗ[𝕜] E) :
+    (fun x ↦ LinearMap.trace 𝕜 E (f x)) =O[l] fun x ↦ LinearMap.toContinuousLinearMap (f x) := by
+  set τ : (E →L[𝕜] E) →ₗ[𝕜] 𝕜 :=
+    LinearMap.trace 𝕜 E ∘ₗ (LinearMap.toContinuousLinearMap (𝕜 := 𝕜) (E := E) (F' := E)).symm
+  simpa [τ] using (LinearMap.toContinuousLinearMap τ).isBigO_comp
+    (fun x ↦ LinearMap.toContinuousLinearMap (f x)) l
+
+/-- The operator norm of a multiple of the identity is at most the norm of the scalar. -/
+theorem LinearMap.norm_toContinuousLinearMap_smul_one_le [FiniteDimensional 𝕜 E] (c : 𝕜) :
+    ‖LinearMap.toContinuousLinearMap (c • (1 : Module.End 𝕜 E))‖ ≤ ‖c‖ :=
+  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg c) fun v ↦ by simp [norm_smul]
+
+/-- **A family of linear maps continuous for the module topology is continuous in operator
+norm**: on the linear maps from a finite-dimensional space, `LinearMap.toContinuousLinearMap` is
+linear, hence continuous for the module topology. -/
+theorem Continuous.toContinuousLinearMap [FiniteDimensional 𝕜 E] {X : Type*} [TopologicalSpace X]
+    [TopologicalSpace (E →ₗ[𝕜] F)] [IsModuleTopology 𝕜 (E →ₗ[𝕜] F)] {f : X → E →ₗ[𝕜] F}
+    (hf : Continuous f) : Continuous fun x ↦ LinearMap.toContinuousLinearMap (f x) :=
+  (IsModuleTopology.continuous_of_linearMap
+    (LinearMap.toContinuousLinearMap (𝕜 := 𝕜) (E := E) (F' := F)).toLinearMap).comp hf
+
+end FiniteDimensional
