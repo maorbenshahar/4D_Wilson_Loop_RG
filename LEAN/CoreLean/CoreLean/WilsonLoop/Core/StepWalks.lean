@@ -114,6 +114,9 @@ is symmetric and positive definite on the data on `S` with values in `𝔤`
 * `CoreLean.WilsonLoop.IsDataFamilyOn`, `IsUnitFormWalks`, `IsSecondEntryWalks`,
   `IsResolventWalksOn` (on a set of parameters), `IsResolventWalks` (on `[0, γ_r]`),
   `IsInvSqrtWalks`, `IsLogWalks`: the properties of the families.
+* `CoreLean.WilsonLoop.IsDataParamFamilyOn`: the families depending on a parameter, which are
+  integrated; `IsResolventSubIdWalksOn`: the resolvents less `x^{-1}1_S`, the integrand of the
+  logarithm for large `x`.
 * `CoreLean.WilsonLoop.StepWalks`, `StepWalks.Constants`, `StepWalks.IsStepWalks`.
 
 ## Main statements
@@ -355,16 +358,14 @@ structure IsSecondEntryWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
   isExpansion : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
     F.IsExpansion Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb)
 
-/-- **A family of the resolvents on a set `s` of parameters** (Core, `lem:unit-second-entry`(iii),
-`thm:unit-lattice`(v) for `s = [0, γ_r]`, and the proof of `lem:square-root-walks`, "Large `x`",
-for `s = [γ_r, ∞)`): for `x ∈ s`, a family on `𝔔` from data to data with the constants
-`(B(x), 0, δ)` (`IsDataFamilyOn`), with `lem:second-entry`(i), continuous in `x`, which at every
-quadruple on `T^{(0)}` admissible for `𝔔` whose configuration is as in `thm:walks` is an
-expansion of `(x + Γ_S(𝐔, 𝐉))^{-1}`, the operator `x + Γ_S(𝐔, 𝐉)` being invertible on the data on
-`S` with values in `𝔤^c`. -/
-structure IsResolventWalksOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+/-- **A family on the data on `S` depending on a parameter**, on a set `s` of parameters (Core, the
+integrands of the proofs of `lem:square-root-walks` and `lem:logarithm-walks`): for `x ∈ s`, a
+family on `𝔔` from data to data with the constants `(B(x), 0, δ)` (`IsDataFamilyOn`), with
+`lem:second-entry`(i), whose terms are continuous in `x`.  These are the properties which pass to
+the integrals over `x` (`IsDataParamFamilyOn.isDataFamilyOn_integral`). -/
+structure IsDataParamFamilyOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
     (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
-      (N := N)) (aw rM : ℝ) (s : Set ℝ) (B : ℝ → ℝ) (δ : ℝ)
+      (N := N)) (s : Set ℝ) (B : ℝ → ℝ) (δ : ℝ)
     (F : DataParamFamily hD RW N) : Prop where
   /-- For `x ∈ s`, a family with the constants `(B(x), 0, δ)`. -/
   isDataFamilyOn : ∀ x ∈ s, IsDataFamilyOn hG Sb 𝔔 (B x) δ (F.eval x)
@@ -372,6 +373,18 @@ structure IsResolventWalksOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
   isPairFunction : ∀ x ∈ s, (F.eval x).IsPairFunction 𝔔
   /-- The terms are continuous in `x`. -/
   continuousOn : ∀ ι Φ, ContinuousOn (fun x ↦ F.term x ι Φ) s
+
+/-- **A family of the resolvents on a set `s` of parameters** (Core, `lem:unit-second-entry`(iii),
+`thm:unit-lattice`(v) for `s = [0, γ_r]`, and the proof of `lem:square-root-walks`, "Large `x`",
+for `s = [γ_r, ∞)`): for `x ∈ s`, a family on `𝔔` from data to data with the constants
+`(B(x), 0, δ)`, with `lem:second-entry`(i), continuous in `x` (`IsDataParamFamilyOn`), which at
+every quadruple on `T^{(0)}` admissible for `𝔔` whose configuration is as in `thm:walks` is an
+expansion of `(x + Γ_S(𝐔, 𝐉))^{-1}`, the operator `x + Γ_S(𝐔, 𝐉)` being invertible on the data on
+`S` with values in `𝔤^c`. -/
+structure IsResolventWalksOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+      (N := N)) (aw rM : ℝ) (s : Set ℝ) (B : ℝ → ℝ) (δ : ℝ)
+    (F : DataParamFamily hD RW N) : Prop extends IsDataParamFamilyOn hG Sb 𝔔 s B δ F where
   /-- `x + Γ_S(𝐔, 𝐉)` is invertible on the data on `S` with values in `𝔤^c`, and the family is
   an expansion of its inverse. -/
   isExpansion : ∀ x ∈ s, ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
@@ -379,6 +392,26 @@ structure IsResolventWalksOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
       ∃ X, IsInverseOn (restrS S n Sb) (lieCData hG (oldSeq S n) : Set _)
       ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) X ∧
       (F.eval x).IsExpansion Φ X
+
+/-- **A family of the resolvents less `x^{-1}` on a set `s` of parameters** (Core, the proof of
+`lem:logarithm-walks`, "Large `x`", for `s = [γ_r, ∞)`: the family `(ℛ'_λ(x))`, the union of `𝒜(x)`
+and `ℬ(x)`): for `x ∈ s`, a family on `𝔔` from data to data with the constants `(B(x), 0, δ)`,
+with `lem:second-entry`(i), continuous in `x` (`IsDataParamFamilyOn`), which at every quadruple on
+`T^{(0)}` admissible for `𝔔` whose configuration is as in `thm:walks` is an expansion of
+`(x + Γ_S(𝐔, 𝐉))^{-1} - x^{-1}1_S`, the operator `x + Γ_S(𝐔, 𝐉)` being invertible on the data on
+`S` with values in `𝔤^c`.  The identity `1_S` is subtracted so that the constants can decrease
+like `x^{-2}`, which makes them integrable on `[γ_r, ∞)`. -/
+structure IsResolventSubIdWalksOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+      (N := N)) (aw rM : ℝ) (s : Set ℝ) (B : ℝ → ℝ) (δ : ℝ)
+    (F : DataParamFamily hD RW N) : Prop extends IsDataParamFamilyOn hG Sb 𝔔 s B δ F where
+  /-- `x + Γ_S(𝐔, 𝐉)` is invertible on the data on `S` with values in `𝔤^c`, and the family is
+  an expansion of its inverse less `x^{-1}1_S`. -/
+  isExpansion : ∀ x ∈ s, ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
+    ∀ σ, IsStepCoord S n rM Φ.U σ →
+      ∃ X, IsInverseOn (restrS S n Sb) (lieCData hG (oldSeq S n) : Set _)
+      ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) X ∧
+      (F.eval x).IsExpansion Φ (X - (x : ℂ)⁻¹ • restrS S n Sb)
 
 /-- **`lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**: a family of the resolvents on
 `[0, γ_r]` (`IsResolventWalksOn`) with the constants `(2C^U_{inv}, 0, δ_I)`: for `x ∈ [0, γ_r]`, a

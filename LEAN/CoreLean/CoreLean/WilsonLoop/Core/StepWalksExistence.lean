@@ -384,7 +384,7 @@ with `IsUnitFormWalks`, `IsSecondEntryWalks` and `IsResolventWalks` there is a f
 The proof is the Core's: the family is the union of the integrals of the family of
 `(x + Γ_S(𝐔, 𝐉))^{-1}` on `(0, γ_r]` (`IsResolventWalks`) and of the family for large `x` on
 `(γ_r, ∞)` (`exists_isResolventWalksOn_Ici`), against the weight `π^{-1}x^{-1/2}`
-(`IsResolventWalksOn.isDataFamilyOn_integral`, `IsResolventWalksOn.isExpansion_integral`), and
+(`IsDataParamFamilyOn.isDataFamilyOn_integral`, `IsResolventWalksOn.isExpansion_integral`), and
 the integral of the inverses is `Γ_S(𝐔, 𝐉)^{-1/2}`
 (`ContinuousLinearMap.IsSymmPosDefOn.isInvSqrtOn_integral`).  The constant `C_{1/2}` is the
 integral `π^{-1}∫_0^{γ_r} x^{-1/2} 2C^U_{inv} dx + π^{-1}∫_{γ_r}^∞ x^{-1/2} C x^{-1} dx`, which

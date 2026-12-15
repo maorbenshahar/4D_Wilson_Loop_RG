@@ -48,9 +48,11 @@ family given at numbers chosen by upstream serves all numbers below them.
   `IsSecondEntryWalks.of_isWalkFamily`, `IsResolventWalks.of_isWalkFamily`: upstream's families of
   walk terms `(ω, b, K)`, with the conclusions of upstream's statements, as our families.
 * `IsWalkQuad.mono`, `IsDataFamilyOn.mono`, `IsDataFamilyOn.mono_rate`, `IsUnitFormWalks.mono`,
-  `IsSecondEntryWalks.mono`, `IsResolventWalksOn.mono`, `IsResolventWalks.mono`: the families on
-  smaller local domains, with a smaller `a_w` and with a smaller rate;
-  `IsResolventWalksOn.mono_set`: the families of the resolvents on a smaller set of parameters.
+  `IsSecondEntryWalks.mono`, `IsDataParamFamilyOn.mono`, `IsResolventWalksOn.mono`,
+  `IsResolventSubIdWalksOn.mono`, `IsResolventWalks.mono`: the families on smaller local
+  domains, with a smaller `a_w` and with a smaller rate; `IsDataParamFamilyOn.mono_set`,
+  `IsResolventWalksOn.mono_set`, `IsResolventSubIdWalksOn.mono_set`: the families on a smaller
+  set of parameters.
 
 ## References
 
@@ -645,23 +647,56 @@ theorem IsSecondEntryWalks.mono {rM B δ δ' : ℝ} (h : IsSecondEntryWalks hG S
   isPairFunction := h.isPairFunction.mono h𝔔
   isExpansion Φ hΦ := h.isExpansion Φ (hΦ.mono h𝔔 haw)
 
+/-- **A family on the data on `S` depending on a parameter is one on smaller local domains and
+with a smaller rate**, with the same constants. -/
+theorem IsDataParamFamilyOn.mono {δ δ' : ℝ} {s : Set ℝ} {B : ℝ → ℝ}
+    {F : DataParamFamily hD RW N} (h : IsDataParamFamilyOn hG Sb 𝔔' s B δ F)
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) (hδ : δ' ≤ δ) : IsDataParamFamilyOn hG Sb 𝔔 s B δ' F where
+  isDataFamilyOn x hx := ((h.isDataFamilyOn x hx).mono hG h𝔔).mono_rate hG hδ
+  isPairFunction x hx := (h.isPairFunction x hx).mono h𝔔
+  continuousOn := h.continuousOn
+
+omit [NeZero N] in
+/-- **A family on the data on `S` depending on a parameter is one on every subset** of the
+parameters. -/
+theorem IsDataParamFamilyOn.mono_set {δ : ℝ} {s t : Set ℝ} {B : ℝ → ℝ}
+    {F : DataParamFamily hD RW N} (h : IsDataParamFamilyOn hG Sb 𝔔 s B δ F) (hts : t ⊆ s) :
+    IsDataParamFamilyOn hG Sb 𝔔 t B δ F where
+  isDataFamilyOn x hx := h.isDataFamilyOn x (hts hx)
+  isPairFunction x hx := h.isPairFunction x (hts hx)
+  continuousOn ι Φ := (h.continuousOn ι Φ).mono hts
+
 /-- **A family of the resolvents on a set of parameters is one on smaller local domains, with a
 smaller `a_w` and with a smaller rate**, with the same constants. -/
 theorem IsResolventWalksOn.mono {rM δ δ' : ℝ} {s : Set ℝ} {B : ℝ → ℝ}
     {F : DataParamFamily hD RW N} (h : IsResolventWalksOn hG Sb 𝔔' aw' rM s B δ F)
     (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) (haw : aw ≤ aw') (hδ : δ' ≤ δ) :
     IsResolventWalksOn hG Sb 𝔔 aw rM s B δ' F where
-  isDataFamilyOn x hx := ((h.isDataFamilyOn x hx).mono hG h𝔔).mono_rate hG hδ
-  isPairFunction x hx := (h.isPairFunction x hx).mono h𝔔
-  continuousOn := h.continuousOn
+  toIsDataParamFamilyOn := h.toIsDataParamFamilyOn.mono hG h𝔔 hδ
   isExpansion x hx Φ hΦ := h.isExpansion x hx Φ (hΦ.mono h𝔔 haw)
 
 /-- **A family of the resolvents on a set of parameters is one on every subset.** -/
 theorem IsResolventWalksOn.mono_set {rM δ : ℝ} {s t : Set ℝ} {B : ℝ → ℝ}
     {F : DataParamFamily hD RW N} (h : IsResolventWalksOn hG Sb 𝔔 aw rM s B δ F) (hts : t ⊆ s) :
-    IsResolventWalksOn hG Sb 𝔔 aw rM t B δ F :=
-  ⟨fun x hx ↦ h.isDataFamilyOn x (hts hx), fun x hx ↦ h.isPairFunction x (hts hx),
-    fun ι Φ ↦ (h.continuousOn ι Φ).mono hts, fun x hx ↦ h.isExpansion x (hts hx)⟩
+    IsResolventWalksOn hG Sb 𝔔 aw rM t B δ F where
+  toIsDataParamFamilyOn := h.toIsDataParamFamilyOn.mono_set hG hts
+  isExpansion x hx := h.isExpansion x (hts hx)
+
+/-- **A family of the resolvents less `x^{-1}` on a set of parameters is one on smaller local
+domains, with a smaller `a_w` and with a smaller rate**, with the same constants. -/
+theorem IsResolventSubIdWalksOn.mono {rM δ δ' : ℝ} {s : Set ℝ} {B : ℝ → ℝ}
+    {F : DataParamFamily hD RW N} (h : IsResolventSubIdWalksOn hG Sb 𝔔' aw' rM s B δ F)
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) (haw : aw ≤ aw') (hδ : δ' ≤ δ) :
+    IsResolventSubIdWalksOn hG Sb 𝔔 aw rM s B δ' F where
+  toIsDataParamFamilyOn := h.toIsDataParamFamilyOn.mono hG h𝔔 hδ
+  isExpansion x hx Φ hΦ := h.isExpansion x hx Φ (hΦ.mono h𝔔 haw)
+
+/-- **A family of the resolvents less `x^{-1}` on a set of parameters is one on every subset.** -/
+theorem IsResolventSubIdWalksOn.mono_set {rM δ : ℝ} {s t : Set ℝ} {B : ℝ → ℝ}
+    {F : DataParamFamily hD RW N} (h : IsResolventSubIdWalksOn hG Sb 𝔔 aw rM s B δ F)
+    (hts : t ⊆ s) : IsResolventSubIdWalksOn hG Sb 𝔔 aw rM t B δ F where
+  toIsDataParamFamilyOn := h.toIsDataParamFamilyOn.mono_set hG hts
+  isExpansion x hx := h.isExpansion x (hts hx)
 
 /-- **A family of `lem:unit-second-entry`(iii) is one on smaller local domains, with a smaller
 `a_w` and with a smaller rate**, with the same constant (`IsResolventWalksOn.mono`). -/
