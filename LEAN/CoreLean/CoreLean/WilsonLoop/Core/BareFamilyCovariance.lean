@@ -61,15 +61,25 @@ theorem toConfig_expField_translation (g : Multiplicative (Site K))
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   {ρ : Representation ℝ (Multiplicative (Site K)) V} {A : Config N K → Module.End ℝ V}
 
+/-- **The family of a covariant map on the bare torus is covariant under all the translations of
+the fields**: `A(e^{i τ_g b}) = σ(g) A(e^{ib}) ρ(g)⁻¹` (`toConfig_expField_translation`). -/
+theorem IsTranslationCovariant.bareMapFamily_translation {W : Type*} [NormedAddCommGroup W]
+    [InnerProductSpace ℝ W] {σ : Representation ℝ (Multiplicative (Site K)) W}
+    {A : Config N K → V →ₗ[ℝ] W} (hA : IsTranslationCovariant (AddMonoidHom.id (Site K)) ρ σ A)
+    (g : Multiplicative (Site K)) (b : Fin 4 × Site K → LieSpace hG) :
+    (bareMapFamily hG A (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b) :
+        V →ₗ[ℝ] W) = ρ.linHom σ g (bareMapFamily hG A b) := by
+  simp only [bareMapFamily, LinearMap.coe_toContinuousLinearMap, toConfig_expField_translation]
+  exact hA.apply_translate g _
+
 /-- **The family of a covariant operator on the bare torus is covariant under all the translations
 of the fields**: `A(e^{i τ_g b}) = ρ(g) A(e^{ib}) ρ(g)⁻¹` (`toConfig_expField_translation`). -/
 theorem IsTranslationCovariant.bareFamily_translation
     (hA : IsTranslationCovariant (AddMonoidHom.id (Site K)) ρ ρ A) (g : Multiplicative (Site K))
     (b : Fin 4 × Site K → LieSpace hG) :
     (bareFamily hG A (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b) : V →ₗ[ℝ] V) =
-      ρ.linHom ρ g (bareFamily hG A b) := by
-  simp only [bareFamily, LinearMap.coe_toContinuousLinearMap, toConfig_expField_translation]
-  exact hA.apply_translate g _
+      ρ.linHom ρ g (bareFamily hG A b) :=
+  hA.bareMapFamily_translation hG g b
 
 /-- **The inverse of the value at `b = 0` of a family is the inverse of `A(1)`**, as a linear map
 (`bareFamily_zero`; `Module.End.toContinuousLinearMap` is an algebra equivalence). -/

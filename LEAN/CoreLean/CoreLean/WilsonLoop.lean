@@ -109,6 +109,7 @@ import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 import CoreLean.WilsonLoop.Core.CosetOperators
+import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 import CoreLean.WilsonLoop.Core.CovariantInsertion
 import CoreLean.WilsonLoop.Core.CoverBoxHull
 import CoreLean.WilsonLoop.Core.CoverGridBox

@@ -35,7 +35,8 @@ the loop on the `0`-forms.
 
 ## Main definitions
 
-* `bareFamily hG A b`: the family `b ↦ A(e^{ib})` of an operator `A` of the configurations.
+* `bareMapFamily hG A b`, `bareFamily hG A b`: the family `b ↦ A(e^{ib})` of a map `A`, and of
+  an operator `A`, of the configurations.
 * `bareFeynmanFamily hG q`, `bareGhostFamily hG q`: the families of the Feynman and ghost
   operators of the cosets of `q`.
 * `bareFibreIntegrand hG q χ`: the one-loop integrand of the bare functional at the fibre `χ`, with
@@ -94,22 +95,38 @@ local notation "L2S" => LieSpace.L2 hG (Site K)
 
 section Family
 
-variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+variable {V W : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+  [NormedAddCommGroup W] [InnerProductSpace ℝ W]
 
-/-- **The family of an operator of the configurations on the bare torus**: `b ↦ A(e^{ib})`, the
-operator `A` at the configuration `e^{ib}` of the bare torus (`expField`), as a continuous linear
-map.  The operators of the cosets of a plane wave (`cosetFeynmanOperator`, `cosetGhostOperator`,
-`cosetFeynmanGaugeOperator`, `cosetFeynmanGaugeFactor`) give the families of the bare functional;
-on the fields `P_q b` of the cosets this is `A` at `bareCosetConfig hG q b`. -/
-def bareFamily (A : Config N K → Module.End ℝ V) (b : Fin 4 × Site K → LieSpace hG) :
-    V →L[ℝ] V :=
+/-- **The family of a map of the configurations on the bare torus**: `b ↦ A(e^{ib})`, the map
+`A` at the configuration `e^{ib}` of the bare torus (`expField`), as a continuous linear map.  The
+factors of the operators of the cosets, such as the covariant derivative from the `0`-forms to
+the `1`-forms, give families of maps between different spaces; the families of operators are
+`bareFamily`. -/
+def bareMapFamily (A : Config N K → V →ₗ[ℝ] W) (b : Fin 4 × Site K → LieSpace hG) :
+    V →L[ℝ] W :=
   LinearMap.toContinuousLinearMap (A (expField hG 1 b).toConfig)
 
 omit [NeZero N] [NeZero K] in
 /-- The family of `A` at `b = 0` is `A(1)`. -/
+theorem bareMapFamily_zero (A : Config N K → V →ₗ[ℝ] W) :
+    bareMapFamily hG A 0 = LinearMap.toContinuousLinearMap (A 1) := by
+  rw [bareMapFamily, expField_zero, GField.toConfig_one]
+
+/-- **The family of an operator of the configurations on the bare torus**: `b ↦ A(e^{ib})`, the
+operator `A` at the configuration `e^{ib}` of the bare torus (`expField`), as a continuous linear
+map (`bareMapFamily`).  The operators of the cosets of a plane wave (`cosetFeynmanOperator`,
+`cosetGhostOperator`, `cosetFeynmanGaugeOperator`, `cosetFeynmanGaugeFactor`) give the families of
+the bare functional; on the fields `P_q b` of the cosets this is `A` at `bareCosetConfig hG q b`. -/
+def bareFamily (A : Config N K → Module.End ℝ V) (b : Fin 4 × Site K → LieSpace hG) :
+    V →L[ℝ] V :=
+  bareMapFamily hG A b
+
+omit [NeZero N] [NeZero K] in
+/-- The family of `A` at `b = 0` is `A(1)`. -/
 theorem bareFamily_zero (A : Config N K → Module.End ℝ V) :
-    bareFamily hG A 0 = LinearMap.toContinuousLinearMap (A 1) := by
-  rw [bareFamily, expField_zero, GField.toConfig_one]
+    bareFamily hG A 0 = LinearMap.toContinuousLinearMap (A 1) :=
+  bareMapFamily_zero hG A
 
 omit [NeZero N] in
 /-- On the fields `P_q b` of the cosets the family of `A` is `A` at `bareCosetConfig hG q b`. -/

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
+import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
@@ -37,10 +38,11 @@ The rest of Steps 2–3 is split into two **sorried** leaves on a symbol `M` of
   from the symbols `s(p')` of `𝐇(1) + ∂ ∂^T` and `∂^T ∂`
   (`hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one`,
   `hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`, `Core/LaplacianFibreSymbol.lean`);
-  the symbols of the vertices of the three families are **sorried**
+  the symbols of the vertices of the Feynman gauge family and of the factor are **sorried**
   (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`,
-  `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`,
-  `exists_hasVertexSymbols_bareGhostFamily`);
+  `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`), and those of the ghost family follow
+  from those of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ`, which are sorried
+  (`exists_hasVertexSymbols_bareGhostFamily`, `Core/CovariantDerivativeVertices.lean`);
 * (b) `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: a symbol has
   singularities of degree at most `3` at `p' ∈ {0, ±p}` (Step 2: the five terms of `I(ℓ, ξ)`, and
   the bubble of `B_F`).
@@ -69,7 +71,8 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
   for the Feynman gauge and the ghost, `1` for the factor.
 * `exists_hasVertexSymbols_bareFeynmanGaugeFamily`,
   `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`, `exists_hasVertexSymbols_bareGhostFamily`:
-  the vertices have symbols (**sorried**).
+  the vertices have symbols (the first two **sorried**; the third from the vertices of the
+  covariant derivative, `HasVertexSymbols.comp`).
 * `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`: leaf (a), the integrand has a symbol.
 * `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: leaf (b), **sorried**.
 * `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`: on the tori of large
@@ -347,8 +350,11 @@ stencils modulated by `ψ_q`, whose fibres are products of symbols at `p'` and `
 products and of the inverses of the families are sums of products of them with the operators at
 `b = 0`, which commute with the translations, so their symbols are built by the composition of
 symbols along the shift `p' ↦ p' + p` (`IsTorusSymbolOf.map₂_shift`), the inverses having the
-inverse symbols (`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`).  What is
-missing is the calculus of the derivatives of the families along `b ↦ e^{ib}`. -/
+inverse symbols (`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`).  The
+calculus of the vertices of products is `HasVertexSymbols.comp` (`Core.VertexCalculus`); it
+proves the statement for the ghost family from the vertices of `b ↦ D_{e^{ib}}` and
+`b ↦ D_{e^{ib}}ᵀ` (`Core.CovariantDerivativeVertices`).  What is missing are the vertices of these
+two factors, of `𝐇`, and the calculus of the vertices of inverses. -/
 
 /-- **The vertices of the Feynman gauge family have symbols** (Supplement `S-eq:vertex-symbols`
 and `S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric polynomials in
@@ -402,9 +408,9 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
 `S-lem:naive-continuum`; `S-sec:symbols`, "Symbols"): the vertices of first and second order of
 `b ↦ D_Uᵀ D_U + P₀` at `U = e^{ib}` at the plane waves of `q`, `D₁ᵀ D₀ + D₀ᵀ D₁` and
 `D₂ᵀ D₀ + D₁ᵀ D₁ + D₁ᵀ D₁ + D₀ᵀ D₂` in the polarised form, have, on the labels of the tori,
-symbols in the momenta, independent of `K` (`HasVertexSymbols`).
-
-**Sorried**: the derivatives of `D` along `b ↦ e^{ib}` are not formalised. -/
+symbols in the momenta, independent of `K` (`HasVertexSymbols`): the Leibniz rules for the
+vertices (`HasVertexSymbols.comp`) reduce it to the vertices of `b ↦ D_{e^{ib}}` and
+`b ↦ D_{e^{ib}}ᵀ` (`exists_hasVertexSymbols_bareGhostFamily_of`). -/
 theorem exists_hasVertexSymbols_bareGhostFamily
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
@@ -413,12 +419,18 @@ theorem exists_hasVertexSymbols_bareGhostFamily
       (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareGhostFamily hG (K := K) q) s₁ s₁' s₂ := by
-  -- The planned proof: see "The vertices" above.
-  have _ :=
-    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
-  have _ := @IsTorusSymbolOf.map₂_shift.{0, 0, 0, 0}
-  sorry
+  -- The operators between the cells carry their topology of finite-dimensional spaces.
+  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  exact exists_hasVertexSymbols_bareGhostFamily_of hG
+    (exists_hasVertexSymbols_bareCovariantDerivativeFamily hG)
+    (exists_hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)
 
 /-! #### The symbol of the integrand -/
 
