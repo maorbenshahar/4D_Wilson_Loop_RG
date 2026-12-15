@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
-import CoreLean.WilsonLoop.Core.HessianStencil
+import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.StencilSymbol
@@ -34,11 +34,11 @@ The rest of Steps 2–3 is split into two **sorried** leaves on a symbol `M` of
   from the symbols of the propagators and of the vertices of the three families, through the
   trace formula `oneLoopSymbol` (`isTorusSymbolOf_blochFibreIntegrand`).  The symbol of the
   propagator of the factor is `1`, those of the Feynman gauge and of the ghost are `s(p')⁻¹`,
-  from the symbols `s(p')` of `𝐇(1) + ∂ ∂^T` and `∂^T ∂`; these two symbols and the symbols of
-  the vertices of the three families are **sorried**
+  from the symbols `s(p')` of `𝐇(1) + ∂ ∂^T` and `∂^T ∂`
   (`hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one`,
-  `hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`,
-  `exists_hasVertexSymbols_bareFeynmanGaugeFamily`,
+  `hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`, `Core/LaplacianFibreSymbol.lean`);
+  the symbols of the vertices of the three families are **sorried**
+  (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`,
   `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`,
   `exists_hasVertexSymbols_bareGhostFamily`);
 * (b) `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: a symbol has
@@ -62,9 +62,6 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
 * `hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge`: its symbol is `K⁻⁴` times the sum of
   `bareFeynmanGaugeIntegrand` over the fibres off `ℤψ_q`.
 * `sum_bareFeynmanGaugeIntegrand_eq_sum_bareFibreIntegrand`: the sums of the two integrands agree.
-* `hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one`,
-  `hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`: `𝐇(1) + ∂ ∂^T` and `∂^T ∂` have
-  the symbol `s(p) = Σ_μ |e^{ip_μ} - 1|²` (**sorried**).
 * `isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`: the propagator of a
   lattice Laplacian regularised on the coset `ℤψ_q` has the symbol `s(p')⁻¹`.
 * `isTorusSymbolOf_bareFeynmanGaugePropagator`, `isTorusSymbolOf_bareGhostPropagator`,
@@ -265,47 +262,6 @@ theorem isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0
   exact (hc.continuousOn.inv₀ fun p hp ↦ hne hp).smul continuousOn_const
 
 end Laplacian
-
-/-- **The symbol of `∂^T ∂` at `U = 1` is the lattice Laplacian** (Supplement
-`S-eq:feynman-functional`: "At `U = 1` both `𝐇 + D_U D_Uᵀ` and `D_Uᵀ D_U` are the lattice
-Laplacian, with the symbol `s(ℓ)` on each component"): the fibres of the complex extension of
-`D(1)ᵀ D(1)` on the `𝔤^c`-valued `0`-forms are `s(p) · 1`, `s(p) = Σ_μ |e^{ip_μ} - 1|²`
-(`Del0`), on every torus.
-
-**Sorried**: `∂` is a stencil (`extend_covariantDerivative_one`), whose fibres are its symbol
-(`blochFibre_stencilOp_planeWave`); the fibre of the adjoint and the product of the symbols are
-not formalised. -/
-theorem hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one :
-    HasFibreSymbol atTop (fun K : ℕ+ ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K : ℕ+ ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K : ℕ+ ↦ (RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2).extend
-        ((covariantDerivative hG 1 (1 : Config N K)).adjoint ∘ₗ
-          covariantDerivative hG 1 (1 : Config N K)))
-      fun p ↦ (Del0 p.ofLp : ℂ) • 1 := by
-  have _ := @extend_covariantDerivative_one
-  have _ := @blochFibre_stencilOp_planeWave.{0, 0, 0, 0, 0}
-  sorry
-
-/-- **The symbol of `𝐇(1) + ∂ ∂^T` is the lattice Laplacian** (Supplement
-`S-eq:feynman-functional`): the fibres of the complex extension of `𝐇(1) + D(1) D(1)ᵀ` on the
-`𝔤^c`-valued `1`-forms are `s(p) · 1`, `s(p) = Σ_μ |e^{ip_μ} - 1|²` (`Del0`), on every torus.
-
-**Sorried**: `𝐇(1)` and `∂` are stencils (`extend_levelHessian_one`,
-`extend_covariantDerivative_one`), whose fibres are their symbols
-(`blochFibre_stencilOp_planeWave`); the fibre of the adjoint and the sum of the symbols are not
-formalised. -/
-theorem hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one :
-    HasFibreSymbol atTop
-      (fun K : ℕ+ ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K : ℕ+ ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K : ℕ+ ↦ (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2).extend
-        (levelHessian hG (1 : Config N K) + covariantDerivative hG 1 (1 : Config N K) ∘ₗ
-          (covariantDerivative hG 1 (1 : Config N K)).adjoint))
-      fun p ↦ (Del0 p.ofLp : ℂ) • 1 := by
-  have _ := @extend_levelHessian_one
-  have _ := @extend_covariantDerivative_one
-  have _ := @blochFibre_stencilOp_planeWave.{0, 0, 0, 0, 0}
-  sorry
 
 /-- **The propagator of the Feynman gauge is the lattice Laplacian** (Supplement
 `S-eq:feynman-functional`: "the propagator is `s(ℓ)⁻¹`"; `S-sec:symbols`, "Symbols"): on the
