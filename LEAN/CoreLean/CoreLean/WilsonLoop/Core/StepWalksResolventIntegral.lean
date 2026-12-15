@@ -26,6 +26,8 @@ case `c = 0`.
 
 * `IsDataFamilyOn.integral`: the integral of families on the data on `S` is one, with the
   integrated constant.
+* `IsDataFamilyOn.union`, `IsDataFamilyOn.smul`: unions and multiples of families on the data on
+  `S`.
 * `IsDataParamFamilyOn.isDataFamilyOn_integral`, `IsDataParamFamilyOn.isPairFunction_integral`,
   `IsDataParamFamilyOn.exists_isExpansion_integral`: the integral of a weighted family depending
   on a parameter is a family on the data on `S`, with `lem:second-entry`(i), and an expansion of
@@ -106,6 +108,14 @@ theorem IsDataFamilyOn.union {B B' δ : ℝ} {F F' : DataFamily hD RW N}
   mapsToOn := h.mapsToOn.union h'.mapsToOn
   isCompressedBy := h.isCompressedBy.union h'.isCompressedBy
 
+/-- **A multiple of a family on the data on `S` is one**, with the constants `(|w|B, 0, δ)`
+(`WalkTermFamily.IsFamily.smul`). -/
+theorem IsDataFamilyOn.smul {B δ : ℝ} {F : DataFamily hD RW N} (h : IsDataFamilyOn hG Sb 𝔔 B δ F)
+    (w : ℂ) : IsDataFamilyOn hG Sb 𝔔 (‖w‖ * B) δ (F.smul w) where
+  isFamily := h.isFamily.smul (dataKind_isBlockSeminorm _).toIsBlockNorm dataKind_isLinearAction w
+  mapsToOn := h.mapsToOn.smul w
+  isCompressedBy := h.isCompressedBy.smul w
+
 namespace IsDataParamFamilyOn
 
 variable {w : ℝ → ℂ}
@@ -113,11 +123,8 @@ variable {w : ℝ → ℂ}
 /-- **The weighted family is a family on the data on `S`** at each `x ∈ s`, with the constants
 `(|w(x)|B(x), 0, δ)`. -/
 theorem isDataFamilyOn_smul (h : IsDataParamFamilyOn hG Sb 𝔔 s B δ F) {x : ℝ} (hx : x ∈ s) :
-    IsDataFamilyOn hG Sb 𝔔 (‖w x‖ * B x) δ ((F.smul w).eval x) where
-  isFamily := (h.isDataFamilyOn x hx).isFamily.smul (dataKind_isBlockSeminorm _).toIsBlockNorm
-    dataKind_isLinearAction (w x)
-  mapsToOn := (h.isDataFamilyOn x hx).mapsToOn.smul (w x)
-  isCompressedBy := (h.isDataFamilyOn x hx).isCompressedBy.smul (w x)
+    IsDataFamilyOn hG Sb 𝔔 (‖w x‖ * B x) δ ((F.smul w).eval x) :=
+  (h.isDataFamilyOn x hx).smul hG (w x)
 
 /-- **The integral of a weighted family is a family on the data on `S`** (Core, the proofs of
 `lem:square-root-walks` and `lem:logarithm-walks`, "The integral"), with the constants

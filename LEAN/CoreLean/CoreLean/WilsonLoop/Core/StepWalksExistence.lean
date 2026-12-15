@@ -166,20 +166,6 @@ theorem IsResolventWalks.exists_union_integral_qGamX {d : WalkNumbers} {c₀ a :
     (h₃.mono_set hG Ioi_subset_Ici_self) hγr hw hBs hBl (by positivity)
     (hd.isLocalDomains_qGamX hG hc₀ n γ β) hsep
 
-/-- **`R M ≥ ϱ` for the walk sequence of a step**: the separation times the block size of the
-walk sequence `T` of a step (the number `R M` which `lem:walk-expansion-product` compares with
-`r₁(α, δ)`) is at least the lower bound `ϱ` of the block size `L^M` of the step. -/
-theorem _root_.CoreLean.WilsonLoop.IsWalkStep.le_walkRM {mw : ℕ} {ϱ : ℝ} {Rw : ℕ} {S : SeqDom}
-    {n : ℕ} (hs : IsWalkStep L mw ϱ Rw S n) (hmw : mw ≤ (oldSeq S n).mM)
-    (hC : RetainedBaseCells (oldSeq S n) mw) :
-    ϱ ≤ (((retainedBaseReblock (oldSeq S n) mw hmw hC).R *
-      (retainedBaseReblock (oldSeq S n) mw hmw hC).L ^
-        (retainedBaseReblock (oldSeq S n) mw hmw hC).mM : ℕ) : ℝ) := by
-  change ϱ ≤ ((S.R * S.L ^ (S.mM - mw) * S.L ^ mw : ℕ) : ℝ)
-  rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hs.mw_le_mM, hs.L_eq]
-  refine hs.le_blockSize.trans ?_
-  exact_mod_cast Nat.le_mul_of_pos_left _ (by have := hs.le_R; omega)
-
 include hG hL hrM
 
 omit hG [ConnectedSpace G.carrier] in
@@ -441,31 +427,30 @@ theorem exists_isShiftedResolventWalksOn_inv_Ici :
           IsShiftedResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ici γr)
             (fun x ↦ (x : ℂ)⁻¹) (fun x ↦ C * (x ^ 2)⁻¹) (δI / 8) F := by
   intro CU δU hCU hδU
-  -- the numbers of the Core's summation bounds at the size `L`
-  let c₁ : ℝ → ℝ → ℝ := fun α δ ↦ 2 ^ 21 * (L : ℝ) ^ 8 * Real.exp (2 * (α * δ)) * (α * δ)⁻¹ ^ 4
-  have hc₁ : ∀ α δ, 0 < α → 0 < δ → 0 ≤ c₁ α δ := fun α δ hα hδ ↦ by positivity
+  have hL1 : 1 ≤ L := by omega
   set N'' := countN2 L (200 * L)
   have hN : 0 ≤ N'' := by unfold N'' countN2; positivity
-  refine ⟨max 1 (2 * c₁ (1 / 2) (δU / 2) * N'' * CU), le_max_left _ _,
+  refine ⟨max 1 (2 * summationC1 L (1 / 2) (δU / 2) * N'' * CU), le_max_left _ _,
     fun γr hγr δI hδI hδIU β _ _ ↦ ⟨1, 1, 0, one_pos, one_pos, fun CI hCI ↦ ?_⟩⟩
-  set K := c₁ (1 / 2) (δI / 4) * N'' * c₁ (1 / 4) δI * N'' * CI * (1 + 2 * CU)
+  set K := summationC1 L (1 / 2) (δI / 4) * N'' * summationC1 L (1 / 4) δI * N'' * CI *
+    (1 + 2 * CU)
   have hK : 0 ≤ K := by
-    have := hc₁ (1 / 2) (δI / 4) (by norm_num) (by positivity)
-    have := hc₁ (1 / 4) δI (by norm_num) hδI
+    have := summationC1_nonneg L (1 / 2) (δI / 4)
+    have := summationC1_nonneg L (1 / 4) δI
     positivity
   set γU := 1 / (2 * (K + 1))
-  set θ := c₁ (1 / 4) δI * N'' * (CI * γU) * (1 + 2 * CU)
-  have hθ0 : 0 ≤ θ := by have := hc₁ (1 / 4) δI (by norm_num) hδI; positivity
-  refine ⟨2 * CU + 2 * (1 + 2 * CU) * c₁ (1 / 4) (δI / 4) * N'' * θ, γU,
-    max 1 ((16 * Real.log L + 4) / (1 / 4 * (δI / 4))), 0,
-    by have := hc₁ (1 / 4) (δI / 4) (by norm_num) (by positivity); positivity, by positivity,
+  set θ := summationC1 L (1 / 4) δI * N'' * (CI * γU) * (1 + 2 * CU)
+  have hθ0 : 0 ≤ θ := by have := summationC1_nonneg L (1 / 4) δI; positivity
+  refine ⟨2 * CU + 2 * (1 + 2 * CU) * summationC1 L (1 / 4) (δI / 4) * N'' * θ, γU,
+    summationR1 L (1 / 4) (δI / 4), 0,
+    by have := summationC1_nonneg L (1 / 4) (δI / 4); positivity, by positivity,
     fun γ hγ hγU d _ mw _ S n hs hmw hC hM hR hD Sb _ F₀ F₁ hF₀ hF₁ ↦ ?_⟩
   -- the numbers of the step are those at the size `L`
   have hLT : (retainedBaseReblock (oldSeq S n) mw hmw hC).L = L := hs.L_eq
-  have hc1 : ∀ α δ, ((retainedBaseReblock (oldSeq S n) mw hmw hC).toContSeq).c1 α δ = c₁ α δ :=
-    fun α δ ↦ by
-      change 2 ^ 21 * (((retainedBaseReblock (oldSeq S n) mw hmw hC).L : ℕ) : ℝ) ^ 8 * _ * _ = _
-      rw [hLT]
+  have hc1 : ∀ α δ, ((retainedBaseReblock (oldSeq S n) mw hmw hC).toContSeq).c1 α δ =
+      summationC1 L α δ := fun α δ ↦ by
+    rw [← summationC1_eq_c1]
+    exact congrArg (summationC1 · α δ) hLT
   have hN'' : countN2 (retainedBaseReblock (oldSeq S n) mw hmw hC).L (200 * S.L) = N'' := by
     rw [hLT, hs.L_eq]
   have hsep : 27 * ((20 + 2 * (200 * S.L)) * (retainedBaseReblock (oldSeq S n) mw hmw hC).L) ≤
@@ -476,40 +461,21 @@ theorem exists_isShiftedResolventWalksOn_inv_Ici :
       (((retainedBaseReblock (oldSeq S n) mw hmw hC).R *
         (retainedBaseReblock (oldSeq S n) mw hmw hC).L ^
           (retainedBaseReblock (oldSeq S n) mw hmw hC).mM : ℕ) : ℝ) := by
-    refine Eq.trans_le ?_ (hs.le_walkRM hmw hC)
-    change max 1 ((16 * Real.log (((retainedBaseReblock (oldSeq S n) mw hmw hC).L : ℕ) : ℝ) + 4) /
-      (1 / 4 * (δI / 4))) = _
-    rw [hLT]
-  -- `𝔔_{ΓX} ⊂ 𝔔_Γ`, and the family of `Γ^0` on `𝔔_{ΓX}`
-  have hL0 : 0 < S.L := S.Lpos
-  have hRW₀ : 200 * S.L ≠ 0 := by omega
-  have hRWX : 200 * S.L ≠ 50 * S.L := by omega
-  have hsub : ∀ q r, d.qGamX G hM hR n γ β q r ⊆ d.qGam G hM hR q r := fun q r ↦
-    (WalkFamilies.qGamXT_sub_qGam' q r).trans (qGam'_sub_qGam G hRW₀ hRWX q r)
-  have hF₀' := hF₀.toIsDataFamilyOn.mono hG hsub
-  have hF₀p : F₀.IsPairFunction (d.qGamX G hM hR n γ β) :=
-    fun ι Φ Φ' _ _ hJ ↦ hF₀.term_eq ι Φ Φ' hJ.1
-  have hexp₀ : ∀ Φ, IsWalkQuad G hD (200 * S.L) (d.qGamX G hM hR n γ β) d.aw Φ →
-      ∀ σ, IsStepCoord S n rM Φ.U σ →
-        F₀.IsExpansion Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb) := fun Φ hΦ σ hσ f ↦ by
-    have hΦ₀ : IsWalkQuad G hD (200 * S.L) (d.qGam G hM hR) d.aw ⟨Φ.U, 0, 0, 0⟩ :=
-      ⟨admissible_qGam_of_subset_qGam' G hD WalkFamilies.qGamXT_sub_qGam' hRW₀ hRWX
-        hΦ.admissible, hΦ.walkConfig, isFormQuad_zero hG Φ.U 0⟩
-    have h := hF₀.isExpansion Φ.U hΦ₀ σ hσ f
-    have he : (fun ι ↦ F₀.term ι ⟨Φ.U, 0, 0, 0⟩ f) = fun ι ↦ F₀.term ι Φ f :=
-      funext fun ι ↦ by rw [hF₀.term_eq ι ⟨Φ.U, 0, 0, 0⟩ Φ rfl]
-    rwa [he] at h
-  have hF := isShiftedResolventWalksOn_shiftedNeumannFamily hG hsep hF₀' hF₀p hexp₀
+    rw [← summationR1_eq_r1]
+    exact (congrArg (summationR1 · (1 / 4) (δI / 4)) hLT).trans_le (hs.le_walkRM hmw hC)
+  have hF := isShiftedResolventWalksOn_shiftedNeumannFamily hG hsep
+    (hF₀.isDataFamilyOn_qGamX hG) (hF₀.isPairFunction hG)
+    (fun Φ hΦ σ hσ ↦ hF₀.isExpansion_qGamX hG hΦ hσ)
     hF₁.toIsDataFamilyOn hF₁.isPairFunction hF₁.isExpansion hδI hδIU
     (le_trans (le_max_left _ _) hγr) hr1 (θ := θ) (by
       rw [hc1, hN'']
       exact (le_max_right _ _).trans hγr) (by
       rw [hc1, hN'']
-      have := hc₁ (1 / 4) δI (by norm_num) hδI
-      change _ ≤ c₁ (1 / 4) δI * N'' * (CI * γU) * (1 + 2 * CU)
+      have := summationC1_nonneg L (1 / 4) δI
+      change _ ≤ summationC1 L (1 / 4) δI * N'' * (CI * γU) * (1 + 2 * CU)
       gcongr) (by
       rw [hc1, hN'']
-      calc c₁ (1 / 2) (δI / 4) * N'' * θ = K * γU := by ring
+      calc summationC1 L (1 / 2) (δI / 4) * N'' * θ = K * γU := by ring
         _ ≤ 1 / 2 := by
           rw [show K * γU = K / (2 * (K + 1)) by ring, div_le_iff₀ (by positivity)]
           linarith)
@@ -521,8 +487,8 @@ omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] hrM in
 "Large `x`"): for all constants `C_U ≥ 0`, `δ_U > 0` of a family of `Γ_S(𝐔, 0)` there is a number
 `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every rate `δ_I ≤ δ_U/4` and every `β` there are
 thresholds of the numbers, and for every `C_I` a constant `C ≥ 0` (the Core's
-`(1 + 2C_U)(1 + 2c₁(¼, ¼δ_I)N''θ_J)` at `γ = γ_U`, which bounds it for `γ ≤ γ_U`, as `θ_J` is
-proportional to `γ`), a number `γ_U` and thresholds of the step, such that for
+`(1 + 2C_U)(1 + 2c₁(¼, ¼δ_I)N''θ_J) = C'_{log} + 1` at `γ = γ_U`, which bounds it for `γ ≤ γ_U`,
+as `θ_J` is proportional to `γ`), a number `γ_U` and thresholds of the step, such that for
 every `γ ≤ γ_U`, all numbers beyond the thresholds, every step as in the Core and every
 `S ⊆ 𝖻^*(𝒪)`, from families with `IsUnitFormWalks` and `IsSecondEntryWalks` there is a family of
 the resolvents `(x + Γ_S(𝐔, 𝐉))^{-1}` on `[γ_r, ∞)` with the constants `(C x^{-1}, 0, δ_I/8)`
@@ -531,8 +497,8 @@ of `(I + Γ^J(x + Γ^0)^{-1})^{-1}` (`lem:walk-expansion-product`), with the fam
 `h̄²_□`; its index set does not depend on `x`, and its terms are products of powers of `x^{-1}`
 and of terms which do not depend on `x`.  It is the union of the family of the resolvents less
 `x^{-1}1_S` (`exists_isShiftedResolventWalksOn_inv_Ici`) and the family `x^{-1}h̄²_□` of
-`x^{-1}1_S` (`IsShiftedResolventWalksOn.unshift`), with `C x^{-2} + x^{-1} ≤ (C + 1)x^{-1}` for
-`x ≥ 1`. -/
+`x^{-1}1_S` (`IsShiftedResolventWalksOn.unshift`), with
+`C'_{log}x^{-2} + x^{-1} ≤ (C'_{log} + 1)x^{-1}` for `x ≥ 1`. -/
 theorem exists_isResolventWalksOn_Ici :
     ∀ CU δU : ℝ, 0 ≤ CU → 0 < δU → ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧
       ∀ γr, γ₀ ≤ γr → ∀ δI, 0 < δI → δI ≤ δU / 4 →

@@ -7,8 +7,7 @@ import CoreLean.ParametrixIII
 import CoreLean.UnitInverseIV10
 
 /-!
-# The families of the resolvents of a step for large `x` — `lem:square-root-walks`,
-`lem:logarithm-walks`, "Large `x`"
+# The family of the identity, and the resolvents of a step for large `x`
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), the proofs of `lem:square-root-walks` and
 `lem:logarithm-walks`, "The identity" and "Large `x`": for `x ≥ γ_r` the resolvent
@@ -28,12 +27,9 @@ with the family of the identity `(h̄²_□)` on the functions on `S`:
 
 * `unitDataFamily_isFamily`, `unitDataFamily_isExpansion`: the family of the identity is a family
   with the constants `(1, 0, δ)` for every `δ ≥ 0`, and an expansion of `1_S`;
-  `isDataFamilyOn_unitStepFamily_smul`: its multiples `w 1_S h̄²_□` are families on the data on
-  `S` with the constants `(|w|, 0, δ)`.
+  `isDataFamilyOn_unitStepFamily`: it is a family on the data on `S`.
 * `ContinuousLinearMap.IsInverseOn.of_isCornerInverse`: an inverse in the corner of `1_S` of the
   ring of operators (`IsCornerInverse`) which maps `V` to `V` is an inverse on `V`.
-* `IsDataFamilyOn.mono_const`, `IsDataParamFamilyOn.mono_const`,
-  `IsShiftedResolventWalksOn.mono_const`: the families with larger constants.
 * `IsShiftedResolventWalksOn.unshift`: the union of a family of the resolvents less `c(x)1_S` and
   the family of the identity multiplied by `c(x)` is a family of the resolvents.
 
@@ -77,12 +73,12 @@ variable {hD : GridDirichlet T hM hR ΩD} {RW : ℕ} {Sbs : Set (LBond T)}
 
 omit [NeZero N] in
 /-- The condition `L ≤ R L^{m_M}` of upstream's families of one cube (`oneCube_family_self`), from
-`12 ≤ L^{m_M}` and `12 L ≤ R`. -/
-theorem L_le_R_mul_pow (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) :
+`12 L ≤ R`. -/
+theorem _root_.CoreLean.Lattices.SeqDom.L_le_R_mul_pow (T : SeqDom) (hR : 12 * T.L ≤ T.R) :
     T.L ≤ T.R * T.L ^ T.mM :=
   calc T.L ≤ 12 * T.L := by omega
     _ ≤ T.R := hR
-    _ ≤ T.R * T.L ^ T.mM := Nat.le_mul_of_pos_right _ (by omega)
+    _ ≤ T.R * T.L ^ T.mM := Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _)
 
 open Classical in
 @[simp]
@@ -97,7 +93,7 @@ family of local domains, with the constants `(1, 0, δ)` for every rate `δ ≥ 
 `1_S h̄²_□` vanishes off the bonds with first ends in `□̃⁴` and depends on the input there,
 `[1_S h̄²_□ f]_y ≤ [f]_y`, the terms do not depend on the quadruple and commute with the adjoint
 action, and each walk `((□, 0))` is the walk of one term. -/
-theorem unitDataFamily_isFamily (G : GaugeGroup N) (hRM : T.L ≤ T.R * T.L ^ T.mM)
+theorem unitDataFamily_isFamily (G : GaugeGroup N)
     (𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)) {δ : ℝ} (hδ : 0 ≤ δ) :
     (unitDataFamily hD RW Sbs).IsFamily G (dataKind T) (dataKind T) 𝔔 1 0 δ := by
   classical
@@ -116,7 +112,9 @@ theorem unitDataFamily_isFamily (G : GaugeGroup N) (hRM : T.L ≤ T.R * T.L ^ T.
   · -- it vanishes off `□̃⁴`
     refine le_antisymm (dataKind_blk_le T Φ.U _ y (fun c hc ↦ ?_) le_rfl)
       (dataKind_blk_nonneg T Φ.U _ y)
-    have hcy : cm c = y.1 := by rw [← hc]; exact (layerInitialCenter_val T hRM c).symm
+    have hcy : cm c = y.1 := by
+      rw [← hc]
+      exact (layerInitialCenter_val T (T.L_le_R_mul_pow hR) c).symm
     have h0 : hWDir T hM hR hD q.1 (cm c) = 0 := hWDir_zero_of_not_mem hD (hcy ▸ hy)
     simp [restr_apply, hMul_apply, h0]
   · -- the pointwise bound `[1_S h̄²_□ f]_y ≤ [f]_y`
@@ -193,7 +191,7 @@ end Unit
 theorem _root_.ContinuousLinearMap.IsInverseOn.of_isCornerInverse {𝕜 E : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] {R A X : E →L[𝕜] E} {V : Set E}
     (h : IsCornerInverse R A X) (hV : Set.MapsTo X V V) : IsInverseOn R V A X :=
-  .of_comp_eq' h.mul_inv h.inv_mul h.inv_mul_right h.mul_inv_left hV
+  .of_comp_eq' h.right_inv h.left_inv h.mul_idem h.idem_mul hV
 
 /-! ### The families on the data on `S` -/
 
@@ -222,48 +220,15 @@ theorem unitStepFamily_isExpansion (Φ : Quad (retainedBaseReblock (oldSeq S n) 
   rw [restrS_eq]
   exact unitDataFamily_isExpansion (fun _ _ ↦ Set.mem_univ _) Φ
 
-/-- **The multiples of the family of the identity are families on the data on `S`** (Core, "The
-identity"): `w 1_S h̄²_□` with the constants `(|w|, 0, δ)` for every rate `δ ≥ 0`. -/
-theorem isDataFamilyOn_unitStepFamily_smul (w : ℂ) {δ : ℝ} (hδ : 0 ≤ δ) :
-    IsDataFamilyOn hG Sb 𝔔 ‖w‖ δ ((unitStepFamily hD RW Sb).smul w) where
-  isFamily := by
-    simpa using ((unitDataFamily_isFamily G (L_le_R_mul_pow hM hR) 𝔔 hδ).smul
-      (dataKind_isBlockSeminorm _).toIsBlockNorm dataKind_isLinearAction w)
-  mapsToOn := (unitDataFamily_mapsToOn hG 𝔔).smul w
+/-- **The family of the identity is a family on the data on `S`** (Core, "The identity"), with
+the constants `(1, 0, δ)` for every rate `δ ≥ 0`. -/
+theorem isDataFamilyOn_unitStepFamily {δ : ℝ} (hδ : 0 ≤ δ) :
+    IsDataFamilyOn hG Sb 𝔔 1 δ (unitStepFamily hD RW Sb) where
+  isFamily := unitDataFamily_isFamily G 𝔔 hδ
+  mapsToOn := unitDataFamily_mapsToOn hG 𝔔
   isCompressedBy := by
     rw [restrS_eq]
-    exact unitDataFamily_isCompressedBy.smul w
-
-omit [NeZero N] in
-/-- **The multiples of the family of the identity depend on the second entry only**
-(`lem:second-entry`(i)). -/
-theorem isPairFunction_unitStepFamily_smul (w : ℂ) :
-    ((unitStepFamily hD RW Sb).smul w).IsPairFunction 𝔔 :=
-  (unitDataFamily_isPairFunction 𝔔).smul w
-
-/-! ### Larger constants -/
-
-/-- **A family on the data on `S` is one with every larger constant.** -/
-theorem IsDataFamilyOn.mono_const {B B' δ : ℝ} {F : DataFamily hD RW N}
-    (h : IsDataFamilyOn hG Sb 𝔔 B δ F) (hB : B ≤ B') : IsDataFamilyOn hG Sb 𝔔 B' δ F where
-  isFamily := IsWalkFamily.mono_const h.isFamily hB
-  mapsToOn := h.mapsToOn
-  isCompressedBy := h.isCompressedBy
-
-/-- **A family on the data on `S` depending on a parameter is one with all larger constants.** -/
-theorem IsDataParamFamilyOn.mono_const {s : Set ℝ} {B B' : ℝ → ℝ} {δ : ℝ}
-    {F : DataParamFamily hD RW N} (h : IsDataParamFamilyOn hG Sb 𝔔 s B δ F)
-    (hB : ∀ x ∈ s, B x ≤ B' x) : IsDataParamFamilyOn hG Sb 𝔔 s B' δ F where
-  isDataFamilyOn x hx := (h.isDataFamilyOn x hx).mono_const hG (hB x hx)
-  isPairFunction := h.isPairFunction
-  continuousOn := h.continuousOn
-
-/-- **A family of the shifted resolvents is one with all larger constants.** -/
-theorem IsShiftedResolventWalksOn.mono_const {s : Set ℝ} {c : ℝ → ℂ} {B B' : ℝ → ℝ} {δ : ℝ}
-    {F : DataParamFamily hD RW N} (h : IsShiftedResolventWalksOn hG Sb 𝔔 aw rM s c B δ F)
-    (hB : ∀ x ∈ s, B x ≤ B' x) : IsShiftedResolventWalksOn hG Sb 𝔔 aw rM s c B' δ F where
-  toIsDataParamFamilyOn := h.toIsDataParamFamilyOn.mono_const hG hB
-  isExpansion := h.isExpansion
+    exact unitDataFamily_isCompressedBy
 
 /-! ### From the shifted resolvents to the resolvents -/
 
@@ -280,11 +245,12 @@ theorem IsShiftedResolventWalksOn.unshift {s : Set ℝ} {c : ℝ → ℂ} {B : �
   isDataFamilyOn x hx := by
     rw [ParamWalkTermFamily.eval_union, ParamWalkTermFamily.eval_smul,
       ParamWalkTermFamily.eval_const]
-    exact (h.isDataFamilyOn x hx).union hG (isDataFamilyOn_unitStepFamily_smul hG (c x) hδ)
+    simpa only [mul_one] using
+      (h.isDataFamilyOn x hx).union hG ((isDataFamilyOn_unitStepFamily hG hδ).smul hG (c x))
   isPairFunction x hx := by
     rw [ParamWalkTermFamily.eval_union, ParamWalkTermFamily.eval_smul,
       ParamWalkTermFamily.eval_const]
-    exact (h.isPairFunction x hx).union (isPairFunction_unitStepFamily_smul (c x))
+    exact (h.isPairFunction x hx).union ((unitDataFamily_isPairFunction 𝔔).smul (c x))
   continuousOn := by
     refine ParamWalkTermFamily.continuousOn_union_term h.continuousOn ?_
     exact ParamWalkTermFamily.continuousOn_smul_term

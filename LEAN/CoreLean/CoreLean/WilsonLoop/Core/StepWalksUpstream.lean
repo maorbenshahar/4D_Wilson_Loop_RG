@@ -30,14 +30,14 @@ family given at numbers chosen by upstream serves all numbers below them.
 
 ## Main statements
 
-* `IsWalkStep.walkBlock_le_walkR`, `IsWalkStep.le_walkR`,
+* `IsWalkStep.walkBlock_le_walkR`, `IsWalkStep.le_walkR`, `IsWalkStep.le_walkRM`,
   `IsWalkStep.four_mul_hS_add_four_le_nn`, `IsWalkStep.exists_walkSetting`: upstream's hypotheses
   on the walk sequence of a step.
 * `WalkFamilies.qY_subset_of_le`, `WalkFamilies.qGam_subset_of_le`,
   `WalkFamilies.qGam'_subset_of_le`, `WalkFamilies.qGamXT_subset_of_le`: `𝔔_Y`, `𝔔_Γ`, `𝔔'_Γ`
   and `𝔔_{ΓX}` are monotone in their numbers; `WalkNumbers.IsSmall.qGam_subset`,
   `WalkNumbers.IsSmall.qGamX_subset`, `WalkNumbers.IsSmall.qGamX_subset_of_isSmall`: so are the
-  local domains of `WalkNumbers`.
+  local domains of `WalkNumbers`; `WalkNumbers.qGamX_subset_qGam`: `𝔔_{ΓX} ⊆ 𝔔_Γ`.
 * `WalkNumbers.qGamX_subset_qGam'`: `𝔔_{ΓX} ⊆ 𝔔'_Γ`.
 * `admissible_qGam_of_subset_qGam'`, `IsWalkQuad.pair_qGam_of_subset_qGam'`: a quadruple
   admissible for local domains inside `𝔔'_Γ`, such as `𝔔_{ΓX}`, has its pair `(𝐔, 0)` admissible
@@ -51,7 +51,12 @@ family given at numbers chosen by upstream serves all numbers below them.
   `IsSecondEntryWalks.mono`, `IsDataParamFamilyOn.mono`, `IsShiftedResolventWalksOn.mono`: the
   families on smaller local domains, with a smaller `a_w` and with a smaller rate;
   `IsDataParamFamilyOn.mono_set`, `IsShiftedResolventWalksOn.mono_set`: the families on a
-  smaller set of parameters.
+  smaller set of parameters; `IsDataFamilyOn.mono_const`, `IsDataParamFamilyOn.mono_const`,
+  `IsShiftedResolventWalksOn.mono_const`: with larger constants.
+* `IsUnitFormWalks.isDataFamilyOn_qGamX`, `IsUnitFormWalks.isPairFunction`,
+  `IsUnitFormWalks.isExpansion_qGamX`: a family of `lem:unit-form-walks`(i) is a family on
+  `𝔔_{ΓX}` with `lem:second-entry`(i), and an expansion of `Γ_S(𝐔, 0)` at the quadruples of
+  `𝔔_{ΓX}` (the remark after `def:walk-expansion`).
 
 ## References
 
@@ -160,6 +165,14 @@ theorem qGamX_subset_qGam' (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L
       QGam' (hM := hM) (hR := hR) G d.ccube d.cE (50 * T.L) d.cGam (200 * T.L) n d.cGam' q r :=
   Set.inter_subset_left
 
+/-- **`𝔔_{ΓX} ⊆ 𝔔_Γ`** (upstream's `qGamXT_sub_qGam'` and `qGam'_sub_qGam`, with
+`R_W = 200L ≠ 50L = R_X`). -/
+theorem qGamX_subset_qGam [NeZero N] (d : WalkNumbers) (G : GaugeGroup N) {hM : 12 ≤ T.L ^ T.mM}
+    {hR : 12 * T.L ≤ T.R} (n : ℕ) (γ β : ℝ) (q : Cube T hM hR) (r : ℕ) :
+    d.qGamX G hM hR n γ β q r ⊆ d.qGam G hM hR q r :=
+  have := T.Lpos
+  (qGamXT_sub_qGam' q r).trans (qGam'_sub_qGam G (by omega) (by omega) q r)
+
 /-- **The local domains `𝔔_{ΓX}` of numbers below `1/256` are local domains**
 (`IsLocalDomains`: upstream's `qGamXT_localDomains`, `qGam_local`). -/
 theorem IsSmall.isLocalDomains_qGamX [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
@@ -260,6 +273,18 @@ theorem le_walkR (h : IsWalkStep L mw ϱ Rw S n) :
   refine Nat.le_of_mul_le_mul_right ?_ (pow_pos (by omega : 0 < L) mw)
   rw [h.L_eq, mul_assoc, ← pow_add, Nat.sub_add_cancel h.mw_le_mM]
   exact h.separation.trans (Nat.mul_le_mul_right _ h.le_R)
+
+/-- **`R M ≥ ϱ` for the walk sequence of a step**: the separation times the block size of the
+walk sequence `T` of a step (the number `R M` which `lem:walk-expansion-product` compares with
+`r₁(α, δ)`) is at least the lower bound `ϱ` of the block size `L^M` of the step. -/
+theorem le_walkRM (h : IsWalkStep L mw ϱ Rw S n) :
+    ϱ ≤ (((retainedBaseReblock (oldSeq S n) mw hmw hC).R *
+      (retainedBaseReblock (oldSeq S n) mw hmw hC).L ^
+        (retainedBaseReblock (oldSeq S n) mw hmw hC).mM : ℕ) : ℝ) := by
+  change ϱ ≤ ((S.R * S.L ^ (S.mM - mw) * S.L ^ mw : ℕ) : ℝ)
+  rw [mul_assoc, ← pow_add, Nat.sub_add_cancel h.mw_le_mM, h.L_eq]
+  refine h.le_blockSize.trans ?_
+  exact_mod_cast Nat.le_mul_of_pos_left _ (by have := h.le_R; omega)
 
 /-- **The walk sequence of a step is in upstream's `WalkSetting`** (the setting of `thm:walks` as
 upstream formalises it): for every reference sequence `R₀` of size `L` and all thresholds
@@ -639,6 +664,40 @@ theorem IsUnitFormWalks.mono {RX : ℕ} {rM CU δU : ℝ}
   isExpansion U hU := h.isExpansion U (hU.mono h𝔔 haw)
   entry_le ι Φ hΦ := h.entry_le ι Φ (hΦ.of_sub h𝔔)
 
+/-- **A family of `lem:unit-form-walks`(i) is a family on `𝔔_{ΓX}`** (Core, the remark after
+`def:walk-expansion`: a family on `𝔔_Γ` whose terms do not depend on the second entry is a family on
+`𝔔_{ΓX}`), with the same constants, as `𝔔_{ΓX} ⊆ 𝔔_Γ`. -/
+theorem IsUnitFormWalks.isDataFamilyOn_qGamX {d : WalkNumbers} {RX : ℕ} {rM CU δU γ β : ℝ}
+    (h : IsUnitFormWalks hG Sb RX (d.qGam G hM hR) aw rM CU δU F) :
+    IsDataFamilyOn hG Sb (d.qGamX G hM hR n γ β) CU δU F :=
+  h.toIsDataFamilyOn.mono hG (d.qGamX_subset_qGam G n γ β)
+
+/-- **The terms of a family of `lem:unit-form-walks`(i) depend on the second entry only**
+(`lem:second-entry`(i)), on all local domains: they do not depend on it at all. -/
+theorem IsUnitFormWalks.isPairFunction {RX : ℕ} {rM CU δU : ℝ}
+    (h : IsUnitFormWalks hG Sb RX 𝔔' aw rM CU δU F) : F.IsPairFunction 𝔔 :=
+  fun ι Φ Φ' _ _ hJ ↦ h.term_eq ι Φ Φ' hJ.1
+
+/-- **A family of `lem:unit-form-walks`(i) is an expansion of `Γ_S(𝐔, 0)` at the quadruples of
+`𝔔_{ΓX}`** (Core, the remark after `def:walk-expansion`): at every quadruple as in `thm:walks`
+admissible for `𝔔_{ΓX}`, as `(𝐔, 0)` is then admissible for `𝔔_Γ`
+(`admissible_qGam_of_subset_qGam'`) and the terms do not depend on the second entry. -/
+theorem IsUnitFormWalks.isExpansion_qGamX {d : WalkNumbers} {RX : ℕ} {rM CU δU γ β : ℝ}
+    {F : DataFamily hD (200 * S.L) N}
+    (h : IsUnitFormWalks hG Sb RX (d.qGam G hM hR) aw rM CU δU F)
+    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N}
+    (hΦ : IsWalkQuad G hD (200 * S.L) (d.qGamX G hM hR n γ β) aw Φ)
+    {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} (hσ : IsStepCoord S n rM Φ.U σ) :
+    F.IsExpansion Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb) := by
+  have hL := S.Lpos
+  have hRW₀ : 200 * S.L ≠ 0 := by omega
+  have hRWX : 200 * S.L ≠ 50 * S.L := by omega
+  have hΦ₀ : IsWalkQuad G hD (200 * S.L) (d.qGam G hM hR) aw ⟨Φ.U, 0, 0, 0⟩ :=
+    hΦ.pair_qGam_of_subset_qGam' hG (d.qGamX_subset_qGam' G hM hR n γ β) hRW₀ hRWX
+  intro f
+  convert h.isExpansion Φ.U hΦ₀ σ hσ f using 2 with ι
+  rw [h.term_eq ι ⟨Φ.U, 0, 0, 0⟩ Φ rfl]
+
 /-- **A family of `lem:unit-second-entry`(ii) is one on smaller local domains, with a smaller
 `a_w` and with a smaller rate**, with the same constant. -/
 theorem IsSecondEntryWalks.mono {rM B δ δ' : ℝ} (h : IsSecondEntryWalks hG Sb 𝔔' aw' rM B δ F)
@@ -683,5 +742,29 @@ theorem IsShiftedResolventWalksOn.mono_set {rM δ : ℝ} {s t : Set ℝ} {c : �
     (hts : t ⊆ s) : IsShiftedResolventWalksOn hG Sb 𝔔 aw rM t c B δ F where
   toIsDataParamFamilyOn := h.toIsDataParamFamilyOn.mono_set hG hts
   isExpansion x hx := h.isExpansion x (hts hx)
+
+/-! ### Larger constants -/
+
+/-- **A family on the data on `S` is one with every larger constant.** -/
+theorem IsDataFamilyOn.mono_const {B B' δ : ℝ} (h : IsDataFamilyOn hG Sb 𝔔 B δ F) (hB : B ≤ B') :
+    IsDataFamilyOn hG Sb 𝔔 B' δ F where
+  isFamily := IsWalkFamily.mono_const h.isFamily hB
+  mapsToOn := h.mapsToOn
+  isCompressedBy := h.isCompressedBy
+
+/-- **A family on the data on `S` depending on a parameter is one with all larger constants.** -/
+theorem IsDataParamFamilyOn.mono_const {s : Set ℝ} {B B' : ℝ → ℝ} {δ : ℝ}
+    {F : DataParamFamily hD RW N} (h : IsDataParamFamilyOn hG Sb 𝔔 s B δ F)
+    (hB : ∀ x ∈ s, B x ≤ B' x) : IsDataParamFamilyOn hG Sb 𝔔 s B' δ F where
+  isDataFamilyOn x hx := (h.isDataFamilyOn x hx).mono_const hG (hB x hx)
+  isPairFunction := h.isPairFunction
+  continuousOn := h.continuousOn
+
+/-- **A family of the shifted resolvents is one with all larger constants.** -/
+theorem IsShiftedResolventWalksOn.mono_const {rM : ℝ} {s : Set ℝ} {c : ℝ → ℂ} {B B' : ℝ → ℝ}
+    {δ : ℝ} {F : DataParamFamily hD RW N} (h : IsShiftedResolventWalksOn hG Sb 𝔔 aw rM s c B δ F)
+    (hB : ∀ x ∈ s, B x ≤ B' x) : IsShiftedResolventWalksOn hG Sb 𝔔 aw rM s c B' δ F where
+  toIsDataParamFamilyOn := h.toIsDataParamFamilyOn.mono_const hG hB
+  isExpansion := h.isExpansion
 
 end CoreLean.WilsonLoop
