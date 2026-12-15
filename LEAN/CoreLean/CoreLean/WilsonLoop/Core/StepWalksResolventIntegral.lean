@@ -18,8 +18,9 @@ This file integrates a family on the data on `S` depending on a parameter, on a 
 parameters, with constants `B(x)` depending on `x` (`IsDataParamFamilyOn`, `Core/StepWalks.lean`),
 against a weight (`IsDataParamFamilyOn.isDataFamilyOn_integral`,
 `IsDataParamFamilyOn.exists_isExpansion_integral`), by the general integrals of families of walk
-terms (`ParamWalkTermFamily.integral`); and applies this to the families of the resolvents
-(`IsResolventWalksOn`) and of the resolvents less `x^{-1}1_S` (`IsResolventSubIdWalksOn`).
+terms (`ParamWalkTermFamily.integral`); and applies this to the families of the resolvents less
+`c(x)1_S` (`IsShiftedResolventWalksOn`), of which the resolvents (`IsResolventWalksOn`) are the
+case `c = 0`.
 
 ## Main statements
 
@@ -29,9 +30,12 @@ terms (`ParamWalkTermFamily.integral`); and applies this to the families of the 
   `IsDataParamFamilyOn.exists_isExpansion_integral`: the integral of a weighted family depending
   on a parameter is a family on the data on `S`, with `lem:second-entry`(i), and an expansion of
   the integral of the weighted operators.
-* `IsResolventWalksOn.isExpansion_integral`, `IsResolventSubIdWalksOn.isExpansion_integral`: the
-  integral of a weighted family of the resolvents, or of the resolvents less `x^{-1}1_S`, is an
-  expansion of the integral of the weighted resolvents, or of the resolvents less `x^{-1}1_S`.
+* `IsShiftedResolventWalksOn.isExpansion_integral`: the integral of a weighted family of the
+  resolvents less `c(x)1_S` is an expansion of the integral of the weighted resolvents less
+  `c(x)1_S`.
+* `IsResolventWalksOn.exists_union_integral`: the union of the weighted integrals of the
+  resolvents on `(0, γ_r]` and of the shifted resolvents on `(γ_r, ∞)`, the families of
+  `lem:square-root-walks` and `lem:logarithm-walks`.
 
 ## References
 
@@ -173,15 +177,15 @@ theorem exists_isExpansion_integral (h : IsDataParamFamilyOn hG Sb 𝔔 s B δ F
 
 end IsDataParamFamilyOn
 
-/-- **The integral of a weighted family of the resolvents is an expansion of the integral of the
-weighted resolvents** (Core, the proof of `lem:square-root-walks`: "summation and integration may
-be exchanged"): at every quadruple admissible for `𝔔` whose configuration is as in `thm:walks`
-and every coordinate setting of the step there, there are inverses `X(x)` of `x + Γ_S(𝐔, 𝐉)` on
-the data on `S` with values in `𝔤^c` for `x ∈ s` such that `w X` is integrable on `s` and the
-integral of the family is an expansion of `∫_s w(x)X(x) dx`
-(`IsDataParamFamilyOn.exists_isExpansion_integral`). -/
-theorem IsResolventWalksOn.isExpansion_integral {w : ℝ → ℂ}
-    (h : IsResolventWalksOn hG Sb 𝔔 aw rM s B δ F)
+/-- **The integral of a weighted family of the shifted resolvents is an expansion of the integral
+of the weighted shifted resolvents** (Core, the proofs of `lem:square-root-walks` and
+`lem:logarithm-walks`: "summation and integration may be exchanged"): at every quadruple admissible
+for `𝔔` whose configuration is as in `thm:walks` and every coordinate setting of the step there,
+there are inverses `X(x)` of `x + Γ_S(𝐔, 𝐉)` on the data on `S` with values in `𝔤^c` for `x ∈ s`
+such that `w(X - c 1_S)` is integrable on `s` and the integral of the family is an expansion of
+`∫_s w(x)(X(x) - c(x)1_S) dx` (`IsDataParamFamilyOn.exists_isExpansion_integral`). -/
+theorem IsShiftedResolventWalksOn.isExpansion_integral {c w : ℝ → ℂ}
+    (h : IsShiftedResolventWalksOn hG Sb 𝔔 aw rM s c B δ F)
     (hs : MeasurableSet s) (hw : ContinuousOn w s) (hB : IntegrableOn (fun x ↦ ‖w x‖ * B x) s)
     (hδ : 0 ≤ δ) (hsep : 27 * ((20 + 2 * RW) * (retainedBaseReblock (oldSeq S n) mw hmw hC).L) ≤
       (retainedBaseReblock (oldSeq S n) mw hmw hC).R)
@@ -189,33 +193,68 @@ theorem IsResolventWalksOn.isExpansion_integral {w : ℝ → ℂ}
     {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} (hσ : IsStepCoord S n rM Φ.U σ) :
     ∃ X : ℝ → _, (∀ x ∈ s, IsInverseOn (restrS S n Sb) (lieCData hG (oldSeq S n) : Set _)
       ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (X x)) ∧
-      IntegrableOn (fun x ↦ w x • X x) s ∧
-      ((F.smul w).integral (volume.restrict s)).IsExpansion Φ (∫ x in s, w x • X x) :=
-  h.exists_isExpansion_integral hG hs hw hB hδ hsep hΦ (f := fun _ X ↦ X)
-    fun x hx ↦ h.isExpansion x hx Φ hΦ σ hσ
-
-/-- **The integral of a weighted family of the resolvents less `x^{-1}` is an expansion of the
-integral of the weighted resolvents less `x^{-1}1_S`** (Core, the proof of
-`lem:logarithm-walks`: "summation and integration may be exchanged"): at every quadruple
-admissible for `𝔔` whose configuration is as in `thm:walks` and every coordinate setting of the
-step there, there are inverses `X(x)` of `x + Γ_S(𝐔, 𝐉)` on the data on `S` with values in `𝔤^c`
-for `x ∈ s` such that `w(X - x^{-1}1_S)` is integrable on `s` and the integral of the family is an
-expansion of `∫_s w(x)(X(x) - x^{-1}1_S) dx` (`IsDataParamFamilyOn.exists_isExpansion_integral`).
--/
-theorem IsResolventSubIdWalksOn.isExpansion_integral {w : ℝ → ℂ}
-    (h : IsResolventSubIdWalksOn hG Sb 𝔔 aw rM s B δ F)
-    (hs : MeasurableSet s) (hw : ContinuousOn w s) (hB : IntegrableOn (fun x ↦ ‖w x‖ * B x) s)
-    (hδ : 0 ≤ δ) (hsep : 27 * ((20 + 2 * RW) * (retainedBaseReblock (oldSeq S n) mw hmw hC).L) ≤
-      (retainedBaseReblock (oldSeq S n) mw hmw hC).R)
-    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} (hΦ : IsWalkQuad G hD RW 𝔔 aw Φ)
-    {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} (hσ : IsStepCoord S n rM Φ.U σ) :
-    ∃ X : ℝ → _, (∀ x ∈ s, IsInverseOn (restrS S n Sb) (lieCData hG (oldSeq S n) : Set _)
-      ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (X x)) ∧
-      IntegrableOn (fun x ↦ w x • (X x - (x : ℂ)⁻¹ • restrS S n Sb)) s ∧
+      IntegrableOn (fun x ↦ w x • (X x - c x • restrS S n Sb)) s ∧
       ((F.smul w).integral (volume.restrict s)).IsExpansion Φ
-        (∫ x in s, w x • (X x - (x : ℂ)⁻¹ • restrS S n Sb)) :=
+        (∫ x in s, w x • (X x - c x • restrS S n Sb)) :=
   h.exists_isExpansion_integral hG hs hw hB hδ hsep hΦ
-    (f := fun x X ↦ X - (x : ℂ)⁻¹ • restrS S n Sb) fun x hx ↦ h.isExpansion x hx Φ hΦ σ hσ
+    (f := fun x X ↦ X - c x • restrS S n Sb) fun x hx ↦ h.isExpansion x hx Φ hΦ σ hσ
+
+/-- **The union of the weighted integrals of the resolvents on `(0, γ_r]` and of the shifted
+resolvents on `(γ_r, ∞)`** (Core, the proofs of `lem:square-root-walks` and `lem:logarithm-walks`,
+"The integral"): for a weight `w` continuous on `(0, ∞)`, a family of the resolvents on
+`(0, γ_r]` with the constants `B₂` and a family of the resolvents less `c(x)1_S` on `(γ_r, ∞)`
+with the constants `B₃`, `|w|B₂` and `|w|B₃` being integrable, there is a family on the data on
+`S` with the constants `(∫_0^{γ_r} |w|B₂ + ∫_{γ_r}^∞ |w|B₃, 0, δ)`, with `lem:second-entry`(i),
+which at every quadruple admissible for `𝔔` whose configuration is as in `thm:walks` and every
+coordinate setting of the step there is an expansion of
+`∫_0^{γ_r} w(x)X(x) dx + ∫_{γ_r}^∞ w(x)(X(x) - c(x)1_S) dx` for inverses `X(x)` of
+`x + Γ_S(𝐔, 𝐉)` on the data on `S` with values in `𝔤^c` for all `x > 0`, the two integrands being
+integrable.  The family is the union of the integrals of the two weighted families. -/
+theorem IsResolventWalksOn.exists_union_integral {γr : ℝ} {c w : ℝ → ℂ} {B₂ B₃ : ℝ → ℝ}
+    {F₂ F₃ : DataParamFamily hD RW N} (h₂ : IsResolventWalksOn hG Sb 𝔔 aw rM (Ioc 0 γr) B₂ δ F₂)
+    (h₃ : IsShiftedResolventWalksOn hG Sb 𝔔 aw rM (Ioi γr) c B₃ δ F₃) (hγr : 0 ≤ γr)
+    (hw : ContinuousOn w (Ioi 0)) (hB₂ : IntegrableOn (fun x ↦ ‖w x‖ * B₂ x) (Ioc 0 γr))
+    (hB₃ : IntegrableOn (fun x ↦ ‖w x‖ * B₃ x) (Ioi γr)) (hδ : 0 ≤ δ) (h𝔔 : IsLocalDomains G 𝔔)
+    (hsep : 27 * ((20 + 2 * RW) * (retainedBaseReblock (oldSeq S n) mw hmw hC).L) ≤
+      (retainedBaseReblock (oldSeq S n) mw hmw hC).R) :
+    ∃ F : DataFamily hD RW N,
+      IsDataFamilyOn hG Sb 𝔔 ((∫ x in Ioc 0 γr, ‖w x‖ * B₂ x) + ∫ x in Ioi γr, ‖w x‖ * B₃ x) δ F ∧
+      F.IsPairFunction 𝔔 ∧
+      ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
+        ∃ X : ℝ → _, (∀ x ∈ Ioi (0 : ℝ), IsInverseOn (restrS S n Sb)
+          (lieCData hG (oldSeq S n) : Set _)
+          ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (X x)) ∧
+        IntegrableOn (fun x ↦ w x • X x) (Ioc 0 γr) ∧
+        IntegrableOn (fun x ↦ w x • (X x - c x • restrS S n Sb)) (Ioi γr) ∧
+        F.IsExpansion Φ ((∫ x in Ioc 0 γr, w x • X x) +
+          ∫ x in Ioi γr, w x • (X x - c x • restrS S n Sb)) := by
+  have hw₂ : ContinuousOn w (Ioc 0 γr) := hw.mono fun _ hx ↦ hx.1
+  have hw₃ : ContinuousOn w (Ioi γr) := hw.mono fun _ hx ↦ hγr.trans_lt hx
+  refine ⟨((F₂.smul w).integral (volume.restrict (Ioc 0 γr))).union
+    ((F₃.smul w).integral (volume.restrict (Ioi γr))),
+    (h₂.isDataFamilyOn_integral hG measurableSet_Ioc hw₂ hB₂ hδ h𝔔).union hG
+      (h₃.isDataFamilyOn_integral hG measurableSet_Ioi hw₃ hB₃ hδ h𝔔),
+    (h₂.isPairFunction_integral hG measurableSet_Ioc).union
+      (h₃.isPairFunction_integral hG measurableSet_Ioi), fun Φ hΦ σ hσ ↦ ?_⟩
+  obtain ⟨X₂, hX₂, hint₂, hexp₂⟩ := h₂.isExpansion_integral hG measurableSet_Ioc hw₂ hB₂ hδ hsep
+    hΦ hσ
+  obtain ⟨X₃, hX₃, hint₃, hexp₃⟩ := h₃.isExpansion_integral hG measurableSet_Ioi hw₃ hB₃ hδ hsep
+    hΦ hσ
+  -- the inverses on `(0, γ_r]` and on `(γ_r, ∞)`, glued
+  set X : ℝ → _ := fun x ↦ if x ≤ γr then X₂ x else X₃ x with hX_def
+  have hX₂' : EqOn (fun x ↦ w x • (X₂ x - (0 : ℝ → ℂ) x • restrS S n Sb)) (fun x ↦ w x • X x)
+      (Ioc 0 γr) := fun x hx ↦ by
+    simp [hX_def, hx.2]
+  have hX₃' : EqOn (fun x ↦ w x • (X₃ x - c x • restrS S n Sb))
+      (fun x ↦ w x • (X x - c x • restrS S n Sb)) (Ioi γr) := fun x hx ↦ by
+    simp [hX_def, not_le.2 (mem_Ioi.1 hx)]
+  have heq₂ := setIntegral_congr_fun (μ := volume) measurableSet_Ioc hX₂'
+  have heq₃ := setIntegral_congr_fun (μ := volume) measurableSet_Ioi hX₃'
+  refine ⟨X, fun x hx ↦ ?_, hint₂.congr_fun hX₂' measurableSet_Ioc,
+    hint₃.congr_fun hX₃' measurableSet_Ioi, (heq₂ ▸ hexp₂).union (heq₃ ▸ hexp₃)⟩
+  by_cases hxγ : x ≤ γr
+  · simpa [hX_def, hxγ] using hX₂ x ⟨hx, hxγ⟩
+  · simpa [hX_def, hxγ] using hX₃ x (not_le.1 hxγ)
 
 end Integral
 
