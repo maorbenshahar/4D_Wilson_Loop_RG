@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.CriticalFields
+import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
 
 /-!
 # The critical fields form a closed set — `def:minimal`(i)
@@ -9,14 +10,16 @@ A field `U` is critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` (Core, `def:minimal`(i)
 `1`-forms of `W` in the kernel of `Q(U)`.  The first condition is closed in the pair `(V, U)`
 (`isClosed_minimiserGraph`), on the range `ε₀ ≤ c₂` where the constraint set lies in the domain of
 the averages (`constraintSet_subset_avgDomainOn`).  The second does not involve the data: it is a
-condition on `U ∈ 𝔘_W(ε₀)` alone, and its closedness is the open step here.
+condition on `U ∈ 𝔘_W(ε₀)` alone, closed on the small fields
+(`RetainedVariational.exists_isClosed_inter_setOf_supportedCriticalField`,
+`Core/SupportedCriticalClosed.lean`).
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.exists_isClosed_setOf_supportedCriticalField`: for `ε₀` below a number
   depending on `L` and `G` only, the fields of `𝔘_W(ε₀)` whose supported configuration is
   upstream's `SupportedCriticalField` form a closed set, on every set `W` with upstream's
-  `SupportCollar`; a named theorem with a `sorry`.
+  `SupportCollar`.
 * `CoreLean.WilsonLoop.exists_isClosed_setOf_isCritical`: the critical pairs `(V, U)` form a
   closed set, for `ε₀` below a number depending on `L`, `G` and the log radius `r`.
 * `CoreLean.WilsonLoop.DomainSeq.Support.exists_isClosed_setOf_isCritical`: the same on the
@@ -24,15 +27,14 @@ condition on `U ∈ 𝔘_W(ε₀)` alone, and its closedness is the open step he
 
 ## Implementation notes
 
-The proof owed for `exists_isClosed_setOf_supportedCriticalField`: at small plaquettes `Q(U)` maps
-the real forms of `W` onto the real data of the layers (Core, `prop:constraint-chart`(iii), carried
-to `W` by (v); upstream's `RetainedVariational.retained_supported_constraint_tangents`, which gives
-`SupportedConstraintTangents`, real and surjective), and `Q(U)` depends continuously on `U`
-(upstream's `RetainedVariational.complexCurrent_Qseq_analyticAt_of_row_chart`).  At a limit `U` of
-critical fields `Uₙ`, every real form `A` with `Q(U) A = 0` is then the limit of the forms
-`Aₙ = A - S (Q(Uₙ) S)⁻¹ Q(Uₙ) A` in the kernel of `Q(Uₙ)`, `S` a right inverse of `Q(U)`, and
-`⟨A, J(U)⟩ = lim ⟨Aₙ, J(Uₙ)⟩ = 0`.  The continuity of the supported current in `U` needs its own
-lemma.
+`exists_isClosed_setOf_supportedCriticalField` is upstream's form of the statement on the supported
+configurations (`RetainedVariational.exists_isClosed_inter_setOf_supportedCriticalField`), on the
+image of `𝔘_W(ε₀)`, which is compact and consists of small fields
+(`supportedRegularField_toSupported_iff`).  There, at small plaquettes, `Q(U)` maps the real forms
+of `W` onto the real data of the layers (Core, `prop:constraint-chart`(iii), carried to `W` by
+(v)), and `Q(U)` and the supported current depend continuously on `U`; at a limit `U` of critical
+fields `Uₙ`, every real form `A` with `Q(U) A = 0` is the limit of forms `Aₙ` in the kernel of
+`Q(Uₙ)`, and `⟨A, J(U)⟩ = lim ⟨Aₙ, J(Uₙ)⟩ = 0`.
 
 ## References
 
@@ -51,21 +53,19 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
 /-- **The critical condition is closed on small regular fields** (Core, `def:minimal`(i),
 `def:support`(iii), with the surjectivity of `Q(U)` on the real forms of
-`prop:constraint-chart`(iii), carried to `W` by (v)): for a connected `G` and every `L` there is a
-number `c > 0`, depending on `L` and `G` only, such that for every sequence of domains with the
-scale factor `L` and `RM ≥ 4L`, every set `W` of fine sites with upstream's `SupportCollar` and
-every `0 ≤ ε₀ ≤ c`, the fields `U ∈ 𝔘_W(ε₀)` whose supported configuration is upstream's
+`prop:constraint-chart`(iii), carried to `W` by (v)): for every `L` there is a number `c > 0`,
+depending on `L` and `G` only, such that for every sequence of domains with the scale factor `L`
+and `RM ≥ 4L`, every set `W` of fine sites with upstream's `SupportCollar` and every
+`0 ≤ ε₀ ≤ c`, the fields `U ∈ 𝔘_W(ε₀)` whose supported configuration is upstream's
 `SupportedCriticalField` (the current annihilates the real forms of `W` in the kernel of `Q(U)`)
 form a closed set.
 
 The Core does not state it; it is the closedness on which the continuity of the minimiser
-(`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`) rests.  The proof owed is
-in the module docstring: the surjectivity is upstream's
-`RetainedVariational.retained_supported_constraint_tangents`, the continuity of `Q` its
-`RetainedVariational.complexCurrent_Qseq_analyticAt_of_row_chart`; the continuity of the supported
-current in `U` needs its own lemma. -/
-theorem exists_isClosed_setOf_supportedCriticalField [ConnectedSpace G.carrier]
-    (hG : G.LieInput) (L : ℕ) :
+(`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`) rests.  It is upstream's
+form on the supported configurations,
+`RetainedVariational.exists_isClosed_inter_setOf_supportedCriticalField`, on the image of
+`𝔘_W(ε₀)`, a compact set of small configurations.  The group need not be connected. -/
+theorem exists_isClosed_setOf_supportedCriticalField (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
       (D : DomainSeq S e he R), S.L = L → 4 * S.L ≤ R * S.L ^ e →
       ∀ ⦃W : Finset (Site S.size)⦄,
@@ -74,7 +74,31 @@ theorem exists_isClosed_setOf_supportedCriticalField [ConnectedSpace G.carrier]
         IsClosed {U : SupportField G W | U ∈ regularFields D W hG ε₀ ∧
           SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
             (U.toSupported D.toSeqDom D.size_eq_N0)} := by
-  sorry
+  rcases lt_or_ge L 3 with hL | hL
+  · exact ⟨1, one_pos, fun S _ _ _ _ _ hSL ↦ absurd S.three_le_L (by omega)⟩
+  obtain ⟨c, hc, H⟩ := exists_isClosed_inter_setOf_supportedCriticalField hG G.isClosed_mats L hL
+  refine ⟨c, hc, fun S e he R _ D hSL hRM W hW ε₀ hε hεc ↦ ?_⟩
+  -- the regular fields, as upstream's supported configurations: a compact set of small fields
+  let s := SupportField.toSupported D.toSeqDom D.size_eq_N0 '' regularFields D W hG ε₀
+  have hs : IsClosed s := ((isCompact_regularFields D W hG ε₀).image
+    (SupportField.continuous_toSupported _ _)).isClosed
+  have hsmall : ∀ V ∈ s, (∀ b, V b ∈ G.carrier) ∧ SupportedChartPlaquettes D.toSeqDom
+      (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) V ε₀ := by
+    rintro _ ⟨U, hU, rfl⟩
+    exact ⟨SupportField.toSupported_mem _ _ U,
+      ((supportedRegularField_toSupported_iff hG ε₀ U hε).2 hU).supportedChartPlaquettes⟩
+  have e : {U : SupportField G W | U ∈ regularFields D W hG ε₀ ∧
+      SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+        (U.toSupported D.toSeqDom D.size_eq_N0)} =
+      SupportField.toSupported D.toSeqDom D.size_eq_N0 ⁻¹'
+        (s ∩ {V | SupportedCriticalField D.toSeqDom hG
+          (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) V}) := by
+    ext U
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_inter_iff, s,
+      (SupportField.toSupported_injective _ _).mem_set_image]
+  rw [e]
+  exact (H D.toSeqDom hSL hRM _ hW hε hεc hs hsmall).preimage
+    (SupportField.continuous_toSupported _ _)
 
 variable {r : ℝ}
 

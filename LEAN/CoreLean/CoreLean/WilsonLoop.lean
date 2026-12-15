@@ -571,6 +571,7 @@ import CoreLean.WilsonLoop.Core.SuccessiveSequences
 import CoreLean.WilsonLoop.Core.SupportBridge
 import CoreLean.WilsonLoop.Core.SupportFieldCast
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
 import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 import CoreLean.WilsonLoop.Core.SupportedTheorems
