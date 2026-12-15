@@ -62,8 +62,9 @@ definite object.
   `MinimiserConstants.IsMinimalOrbit` (`Core/Minimiser.lean`) needs a bridge not made here.
 * **The moved minimiser.**  The Core's (iii) says that for real `B` the configuration `U(B)` is the
   minimiser of `V_B`, in `𝔘(B₃C'_dε₁)`.  Upstream's conclusion gives its minimality in `𝔘(a^v_0)`,
-  its criticality and its uniqueness in the axial gauge, but not the regularity `𝔘(B₃C'_dε₁)`;
-  `IsBackgroundFieldOn` records what upstream gives.
+  its criticality and its uniqueness in the axial gauge; the regularity `𝔘(B₃C'_dε₁)` comes from
+  the orbit clause of upstream's existence of the minimiser applied to `V_B`: `U(B)` is a
+  `G`-valued gauge transform of the minimiser of `V_B` (`RegularField.gauge`).
 * **The constants.**  The numbers depend on `L` and `G` only, as in the Core.  The threshold `a^v_1`
   is upstream's, made smaller (as the Core allows, "with smaller numbers `a^v_1`") so that the
   clauses of upstream's critical configurations and its data chart apply on the polydisc.
@@ -94,10 +95,169 @@ namespace CoreLean.RetainedVariational
 
 open Lattices SequenceIndex RetainedGauge WalkLocal PairConcrete
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
+variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-! ### The polydiscs of the rows -/
+
+section Polydisc
+
+variable (G) (ι : Type*) [Fintype ι] (r : ℝ)
+
+/-- **The complex polydisc of the rows** (Core, `thm:background-field`: `B` with values in `𝔤^c`
+and `‖B(c)‖ ≤ r` for all `c`): the rows on `ι` with values in `𝔤^c` and supremum norm at most
+`r`. -/
+def rowPolydiscC : Set (ι → Mat) :=
+  {B | (∀ c, B c ∈ G.lieC) ∧ ‖B‖ ≤ r}
+
+/-- **The real polydisc of the rows**: the rows on `ι` with values in `𝔤` and supremum norm at
+most `r`. -/
+def rowPolydisc : Set (ι → Mat) :=
+  {B | (∀ c, B c ∈ G.lie) ∧ ‖B‖ ≤ r}
+
+variable {G ι r}
+
+@[simp]
+theorem mem_rowPolydiscC {B : ι → Mat} :
+    B ∈ rowPolydiscC G ι r ↔ (∀ c, B c ∈ G.lieC) ∧ ‖B‖ ≤ r :=
+  Iff.rfl
+
+@[simp]
+theorem mem_rowPolydisc {B : ι → Mat} : B ∈ rowPolydisc G ι r ↔ (∀ c, B c ∈ G.lie) ∧ ‖B‖ ≤ r :=
+  Iff.rfl
+
+/-- The real polydisc lies in the complex one (`𝔤 ⊆ 𝔤^c`). -/
+theorem rowPolydisc_subset_rowPolydiscC : rowPolydisc G ι r ⊆ rowPolydiscC G ι r :=
+  fun _ hB ↦ ⟨fun c ↦ GaugeGroup.lie_subset_lieC (hB.1 c), hB.2⟩
+
+/-- The complex polydiscs increase with the radius. -/
+theorem rowPolydiscC_mono {r r' : ℝ} (h : r ≤ r') : rowPolydiscC G ι r ⊆ rowPolydiscC G ι r' :=
+  fun _ hB ↦ ⟨hB.1, hB.2.trans h⟩
+
+/-- The real polydiscs increase with the radius. -/
+theorem rowPolydisc_mono {r r' : ℝ} (h : r ≤ r') : rowPolydisc G ι r ⊆ rowPolydisc G ι r' :=
+  fun _ hB ↦ ⟨hB.1, hB.2.trans h⟩
+
+/-- `0` lies in the real polydisc of every radius `r ≥ 0`. -/
+theorem zero_mem_rowPolydisc (hr : 0 ≤ r) : (0 : ι → Mat) ∈ rowPolydisc G ι r :=
+  ⟨fun _ ↦ G.zero_mem_lie, by rwa [norm_zero]⟩
+
+/-- `0` lies in the complex polydisc of every radius `r ≥ 0`. -/
+theorem zero_mem_rowPolydiscC (hr : 0 ≤ r) : (0 : ι → Mat) ∈ rowPolydiscC G ι r :=
+  rowPolydisc_subset_rowPolydiscC (zero_mem_rowPolydisc hr)
+
+/-- Near `0`, the real rows lie in the real polydisc of every radius `r > 0`. -/
+theorem eventually_mem_rowPolydisc (hr : 0 < r) :
+    ∀ᶠ B in 𝓝 (0 : ι → Mat), (∀ c, B c ∈ G.lie) → B ∈ rowPolydisc G ι r := by
+  filter_upwards [Metric.closedBall_mem_nhds 0 hr] with B hB hBl
+  exact ⟨hBl, by simpa using hB⟩
+
+end Polydisc
+
+/-! ### Reblocked sequences -/
+
+/-- **The averaged gauge transformations of a reblocked sequence are those of the sequence**: the
+recursion `eq:averaged-gauge-transformation` reads the layers and the blocks of the sites, not the
+block size of the description. -/
+theorem averagedGauge_retainedBaseReblock (S : SeqDom) {m : ℕ} (hm : m ≤ S.mM)
+    (hC : RetainedBaseCells S m) (t : TransportRule) (U : Config N (SequenceAverages.N0 S))
+    (w : Site (SequenceAverages.N0 S) → GLN) (j : ℕ) :
+    averagedGauge (retainedBaseReblock S m hm hC) t U w j = averagedGauge S t U w j := by
+  induction j with
+  | zero => rfl
+  | succ j ih => funext y; simp only [averagedGauge]; rw [ih]; rfl
+
+/-- **The admissible transformations of a reblocked sequence are those of the sequence**
+(`averagedGauge_retainedBaseReblock`). -/
+theorem admissible_retainedBaseReblock_iff (S : SeqDom) {m : ℕ} (hm : m ≤ S.mM)
+    (hC : RetainedBaseCells S m) (t : TransportRule) (U : Config N (SequenceAverages.N0 S))
+    (w : Site (SequenceAverages.N0 S) → GLN) :
+    RetainedGauge.Admissible (retainedBaseReblock S m hm hC) t U w ↔
+      RetainedGauge.Admissible S t U w := by
+  unfold RetainedGauge.Admissible
+  simp only [averagedGauge_retainedBaseReblock]
+  rfl
+
+/-- **The constraint chart of a reblocked sequence is that of the sequence**: the constraint, its
+domain and its locality read the block size and the separation of the sequence not at all. -/
+theorem RetainedBackgroundConstraintAt.of_retainedBaseReblock {S : SeqDom} {m : ℕ}
+    {hm : m ≤ S.mM} {hC : RetainedBaseCells S m} {V₀ : LBond S → GLN} {r Ccf : ℝ}
+    (h : RetainedBackgroundConstraintAt (S := retainedBaseReblock S m hm hC) V₀ r Ccf) :
+    RetainedBackgroundConstraintAt V₀ r Ccf :=
+  ⟨h.1, h.2.1, h.2.2⟩
+
+/-- **The regular critical configurations in the axial gauge of a reblocked sequence are those of
+the sequence**: the data fibre, the regularity, the criticality and the axial gauge read the block
+size and the separation of the sequence not at all. -/
+theorem axialCriticalField_retainedBaseReblock_iff {S : SeqDom} {m : ℕ} (hm : m ≤ S.mM)
+    (hC : RetainedBaseCells S m) {hG : G.LieInput} {α : ℝ} {V : LBond S → GLN}
+    {U₀ W : Config N (SequenceAverages.N0 S)} :
+    AxialCriticalField (retainedBaseReblock S m hm hC) hG α V U₀ W ↔
+      AxialCriticalField S hG α V U₀ W :=
+  ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun h ↦ ⟨h.1, h.2, h.3, h.4⟩⟩
+
+/-! ### The moved data and the base -/
+
+/-- **The moved data of `G`-valued data by real rows are `G`-valued**: `e^{iB(c)} ∈ G` for
+`B(c) ∈ 𝔤`. -/
+theorem retainedBackgroundMovedData_mem_carrier {S : SeqDom} {V₀ : LBond S → GLN}
+    (hV₀ : ∀ c, V₀ c ∈ G.carrier) {B : LBond S → Mat} (hB : ∀ c, B c ∈ G.lie) (c : LBond S) :
+    retainedBackgroundMovedData V₀ B c ∈ G.carrier :=
+  G.carrier.mul_mem (RelativeAverage.exp_mem_of_lie G (hB c)) (hV₀ c)
+
+/-- **The layer norm of the constraint `𝔟_B` is at most `C‖B‖`** (Core `thm:background-field`(i),
+the bound of the constraint of the moved data `e^{iB}V₀`): the unweighted layer norm
+`retainedLinearisingLayerNorm` of the principal constraint, which the radius of
+`RetainedCriticalConfigurationsConclusion` bounds, from the constraint chart
+`RetainedBackgroundConstraintAt`.  It parallels upstream's `retained_background_nearby_layer_norm`,
+which bounds the layer norm of the layer data instead. -/
+theorem retainedLinearisingLayerNorm_retainedBackgroundConstraint_le {S : SeqDom}
+    {V₀ : LBond S → GLN} {r Ccf : ℝ} (hCcf : 0 ≤ Ccf)
+    (hChart : RetainedBackgroundConstraintAt V₀ r Ccf) {Y : LBond S → Mat} (hY : ‖Y‖ ≤ r) :
+    retainedLinearisingLayerNorm Set.univ (fun _ ↦ 1)
+        (fun c ↦ retainedBackgroundConstraint V₀ Y c.val) ≤ Ccf * ‖Y‖ := by
+  refine Real.sSup_le ?_ (mul_nonneg hCcf (norm_nonneg Y))
+  rintro z ⟨c, rfl⟩
+  simpa [retainedAverageLayerWeight] using (hChart.2.1 Y hY).2.2 c.val
+
+/-- **The base of the background field** (Core, `thm:background-field`, the hypotheses on `V₀` and
+`U₀`): the data `V₀` take their values in `G` and are regular with the constant `ε ≥ 0`, and `U₀`
+is a minimal configuration for them in the class `𝔘(a^v_0)` (`MinimalField`) which, as
+`thm:minimiser`(i) gives, is critical and lies in `𝔘(B₃ε)`.  At the numbers of
+`exists_backgroundField` every regular datum has such a configuration (upstream's
+`RetainedStepExistence`). -/
+structure IsBackgroundBase (S : SeqDom) (hG : G.LieInput) (aV0 B₃ ε : ℝ) (V₀ : LBond S → GLN)
+    (U₀ : Config N (SequenceAverages.N0 S)) : Prop where
+  /-- The constant of the data is nonnegative. -/
+  nonneg : 0 ≤ ε
+  /-- The data are regular with the constant `ε`. -/
+  regularData : RegularData S V₀ ε
+  /-- The data take their values in `G`. -/
+  mem_carrier : ∀ c, V₀ c ∈ G.carrier
+  /-- `U₀ ∈ 𝔘(B₃ε)` (`thm:minimiser`(i)). -/
+  regularField : RegularField S hG U₀ (B₃ * ε)
+  /-- `U₀` is minimal for `V₀` in the class `𝔘(a^v_0)`. -/
+  minimalField : MinimalField S hG aV0 V₀ U₀
+  /-- `U₀` is critical (`thm:minimiser`(i)). -/
+  criticalField : CriticalField S hG U₀
+
+/-- Regular data are regular with every larger constant. -/
+theorem RegularData.mono {S : SeqDom} {V : LBond S → GLN} {ε ε' : ℝ} (h : RegularData S V ε)
+    (hε : ε ≤ ε') : RegularData S V ε' :=
+  fun j μ ν x hx ↦ (h j μ ν x hx).trans hε
+
+/-- A base with the constant `ε` is a base with every larger constant, for `B₃ ≥ 0`. -/
+theorem IsBackgroundBase.mono {S : SeqDom} {hG : G.LieInput} {aV0 B₃ ε ε' : ℝ}
+    {V₀ : LBond S → GLN} {U₀ : Config N (SequenceAverages.N0 S)}
+    (h : IsBackgroundBase S hG aV0 B₃ ε V₀ U₀) (hB₃ : 0 ≤ B₃) (hε : ε ≤ ε') :
+    IsBackgroundBase S hG aV0 B₃ ε' V₀ U₀ :=
+  ⟨h.nonneg.trans hε, h.regularData.mono hε, h.mem_carrier,
+    retained_regularField_mono hG S U₀ (mul_le_mul_of_nonneg_left hε hB₃) h.regularField,
+    h.minimalField, h.criticalField⟩
+
+variable [NeZero N]
 
 /-! ### The field norm of the Landau theorems -/
 
@@ -155,22 +315,6 @@ theorem landauCriticalField_retainedBaseReblock_iff {S : SeqDom} {m : ℕ} (hm :
       LandauCriticalField S hG V₀ U₀ B A :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun h ↦ ⟨h.1, h.2, h.3, h.4⟩⟩
 
-omit [NeZero N] in
-/-- **The layer norm of the constraint `𝔟_B` is at most `C‖B‖`** (Core `thm:background-field`(i),
-the bound of the constraint of the moved data `e^{iB}V₀`): the unweighted layer norm
-`retainedLinearisingLayerNorm` of the principal constraint, which the radius of
-`RetainedCriticalConfigurationsConclusion` bounds, from the constraint chart
-`RetainedBackgroundConstraintAt`.  It parallels upstream's `retained_background_nearby_layer_norm`,
-which bounds the layer norm of the layer data instead. -/
-theorem retainedLinearisingLayerNorm_retainedBackgroundConstraint_le {S : SeqDom}
-    {V₀ : LBond S → GLN} {r Ccf : ℝ} (hCcf : 0 ≤ Ccf)
-    (hChart : RetainedBackgroundConstraintAt V₀ r Ccf) {Y : LBond S → Mat} (hY : ‖Y‖ ≤ r) :
-    retainedLinearisingLayerNorm Set.univ (fun _ ↦ 1)
-        (fun c ↦ retainedBackgroundConstraint V₀ Y c.val) ≤ Ccf * ‖Y‖ := by
-  refine Real.sSup_le ?_ (mul_nonneg hCcf (norm_nonneg Y))
-  rintro z ⟨c, rfl⟩
-  simpa [retainedAverageLayerWeight] using (hChart.2.1 Y hY).2.2 c.val
-
 /-- **Upstream's background solution is a Landau critical field of the moved data** (Core,
 `thm:background-field`(ii) from `thm:critical`(i)): if the constraint `𝔟_B` of the moved data
 `e^{iB}V₀` lies in `𝔤` and its layer norm is at most the radius `a₅` of the critical
@@ -204,93 +348,7 @@ theorem eq_retainedBackgroundSolution_of_landauCriticalField {T : SeqDom} {hG : 
     fun c ↦ retainedBackgroundConstraint V₀ B c.val from
       funext fun c ↦ congrFun hA.relativeAverage_eq c.val] at h
 
-/-! ### The polydiscs of the rows -/
-
-section Polydisc
-
-variable (G) (ι : Type*) [Fintype ι] (r : ℝ)
-
-/-- **The complex polydisc of the rows** (Core, `thm:background-field`: `B` with values in `𝔤^c`
-and `‖B(c)‖ ≤ r` for all `c`): the rows on `ι` with values in `𝔤^c` and supremum norm at most
-`r`. -/
-def rowPolydiscC : Set (ι → Mat) :=
-  {B | (∀ c, B c ∈ G.lieC) ∧ ‖B‖ ≤ r}
-
-/-- **The real polydisc of the rows**: the rows on `ι` with values in `𝔤` and supremum norm at
-most `r`. -/
-def rowPolydisc : Set (ι → Mat) :=
-  {B | (∀ c, B c ∈ G.lie) ∧ ‖B‖ ≤ r}
-
-variable {G ι r}
-
-omit [NeZero N] in
-@[simp]
-theorem mem_rowPolydiscC {B : ι → Mat} :
-    B ∈ rowPolydiscC G ι r ↔ (∀ c, B c ∈ G.lieC) ∧ ‖B‖ ≤ r :=
-  Iff.rfl
-
-omit [NeZero N] in
-@[simp]
-theorem mem_rowPolydisc {B : ι → Mat} : B ∈ rowPolydisc G ι r ↔ (∀ c, B c ∈ G.lie) ∧ ‖B‖ ≤ r :=
-  Iff.rfl
-
-omit [NeZero N] in
-/-- The real polydisc lies in the complex one (`𝔤 ⊆ 𝔤^c`). -/
-theorem rowPolydisc_subset_rowPolydiscC : rowPolydisc G ι r ⊆ rowPolydiscC G ι r :=
-  fun _ hB ↦ ⟨fun c ↦ GaugeGroup.lie_subset_lieC (hB.1 c), hB.2⟩
-
-omit [NeZero N] in
-/-- `0` lies in the real polydisc of every radius `r ≥ 0`. -/
-theorem zero_mem_rowPolydisc (hr : 0 ≤ r) : (0 : ι → Mat) ∈ rowPolydisc G ι r :=
-  ⟨fun _ ↦ G.zero_mem_lie, by rwa [norm_zero]⟩
-
-omit [NeZero N] in
-/-- Near `0`, the real rows lie in the real polydisc of every radius `r > 0`. -/
-theorem eventually_mem_rowPolydisc (hr : 0 < r) :
-    ∀ᶠ B in 𝓝 (0 : ι → Mat), (∀ c, B c ∈ G.lie) → B ∈ rowPolydisc G ι r := by
-  filter_upwards [Metric.closedBall_mem_nhds 0 hr] with B hB hBl
-  exact ⟨hBl, by simpa using hB⟩
-
-end Polydisc
-
 /-! ### The base and the field -/
-
-/-- **The base of the background field** (Core, `thm:background-field`, the hypotheses on `V₀` and
-`U₀`): the data `V₀` take their values in `G` and are regular with the constant `ε ≥ 0`, and `U₀`
-is a minimal configuration for them in the class `𝔘(a^v_0)` (`MinimalField`) which, as
-`thm:minimiser`(i) gives, is critical and lies in `𝔘(B₃ε)`.  At the numbers of
-`exists_backgroundField` every regular datum has such a configuration (upstream's
-`RetainedStepExistence`). -/
-structure IsBackgroundBase (S : SeqDom) (hG : G.LieInput) (aV0 B₃ ε : ℝ) (V₀ : LBond S → GLN)
-    (U₀ : Config N (SequenceAverages.N0 S)) : Prop where
-  /-- The constant of the data is nonnegative. -/
-  nonneg : 0 ≤ ε
-  /-- The data are regular with the constant `ε`. -/
-  regularData : RegularData S V₀ ε
-  /-- The data take their values in `G`. -/
-  mem_carrier : ∀ c, V₀ c ∈ G.carrier
-  /-- `U₀ ∈ 𝔘(B₃ε)` (`thm:minimiser`(i)). -/
-  regularField : RegularField S hG U₀ (B₃ * ε)
-  /-- `U₀` is minimal for `V₀` in the class `𝔘(a^v_0)`. -/
-  minimalField : MinimalField S hG aV0 V₀ U₀
-  /-- `U₀` is critical (`thm:minimiser`(i)). -/
-  criticalField : CriticalField S hG U₀
-
-omit [NeZero N] in
-/-- Regular data are regular with every larger constant. -/
-theorem RegularData.mono {S : SeqDom} {V : LBond S → GLN} {ε ε' : ℝ} (h : RegularData S V ε)
-    (hε : ε ≤ ε') : RegularData S V ε' :=
-  fun j μ ν x hx ↦ (h j μ ν x hx).trans hε
-
-omit [NeZero N] in
-/-- A base with the constant `ε` is a base with every larger constant, for `B₃ ≥ 0`. -/
-theorem IsBackgroundBase.mono {S : SeqDom} {hG : G.LieInput} {aV0 B₃ ε ε' : ℝ}
-    {V₀ : LBond S → GLN} {U₀ : Config N (SequenceAverages.N0 S)}
-    (h : IsBackgroundBase S hG aV0 B₃ ε V₀ U₀) (hB₃ : 0 ≤ B₃) (hε : ε ≤ ε') :
-    IsBackgroundBase S hG aV0 B₃ ε' V₀ U₀ :=
-  ⟨h.nonneg.trans hε, h.regularData.mono hε, h.mem_carrier,
-    retained_regularField_mono hG S U₀ (mul_le_mul_of_nonneg_left hε hB₃) h.regularField,
-    h.minimalField, h.criticalField⟩
 
 /-- **The trivial base**: the trivial data and configuration are a base with every constant
 (`regularData_one`, `regular_oneC`, `minimalField_one`, `criticalField_one`). -/
@@ -314,14 +372,11 @@ theorem isBackgroundBase_one (S : SeqDom) (hG : G.LieInput) {aV0 B₃ ε : ℝ} 
 * `φ(0) = 0` and `w(0) = id`;
 * on the real polydisc (`rowPolydisc`): `φ(B)` is a Landau critical field of the moved data, `w(B)`
   takes its values in `G` and is admissible, the moved data are regular with the constant `ε'` (in
-  the Core `C'_dε₁`), and `U(B)` is a minimal configuration for them in the class `𝔘(a^v_0)`, a
-  regular critical configuration of them in the axial gauge of `U₀`, and the only one.
-
-The Core's (iii) says more: `U(B)` is the configuration of `thm:minimiser` for `V_B`, which lies
-in `𝔘(B₃C'_dε₁)`.  Upstream's theorem does not conclude this regularity of `U(B)`, only its
-minimality in `𝔘(a^v_0)`, so it is not a field. -/
+  the Core `C'_dε₁`), and `U(B)` is a minimal configuration for them in the class `𝔘(a^v_0)`, lies
+  in `𝔘(B₃ε')` as the configuration of `thm:minimiser`(i) for them does, and is a regular critical
+  configuration of them in the axial gauge of `U₀`, and the only one. -/
 structure IsBackgroundFieldOn (S : SeqDom) (hG : G.LieInput) (aV0 : ℝ) (V₀ : LBond S → GLN)
-    (U₀ : Config N (SequenceAverages.N0 S)) (r ε' B₆ B₆' δ₂ βb : ℝ)
+    (U₀ : Config N (SequenceAverages.N0 S)) (r ε' B₃ B₆ B₆' δ₂ βb : ℝ)
     (φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S))
     (w : (LBond S → Mat) → Site (SequenceAverages.N0 S) → GLN) : Prop where
   /-- `𝓗(𝔟_B)` is holomorphic on the polydisc (ii). -/
@@ -366,6 +421,9 @@ structure IsBackgroundFieldOn (S : SeqDom) (hG : G.LieInput) (aV0 : ℝ) (V₀ :
   minimalField : ∀ B ∈ rowPolydisc G (LBond S) r,
     MinimalField S hG aV0 (retainedBackgroundMovedData V₀ B)
       ((AverageHolo.moveC U₀ (aC S • φ B)).gauge (w B))
+  /-- At real `B`, `U(B) ∈ 𝔘(B₃ε')` (iii, `thm:minimiser`(i) for the moved data). -/
+  regularField : ∀ B ∈ rowPolydisc G (LBond S) r,
+    RegularField S hG ((AverageHolo.moveC U₀ (aC S • φ B)).gauge (w B)) (B₃ * ε')
   /-- At real `B`, `U(B)` is a regular critical configuration of the moved data in the axial
   gauge of `U₀` (iii). -/
   axialCriticalField : ∀ B ∈ rowPolydisc G (LBond S) r,
@@ -377,51 +435,20 @@ structure IsBackgroundFieldOn (S : SeqDom) (hG : G.LieInput) (aV0 : ℝ) (V₀ :
     ∀ W, AxialCriticalField S hG aV0 (retainedBackgroundMovedData V₀ B) U₀ W →
       W = (AverageHolo.moveC U₀ (aC S • φ B)).gauge (w B)
 
-omit [NeZero N] in
-/-- **The averaged gauge transformations of a reblocked sequence are those of the sequence**: the
-recursion `eq:averaged-gauge-transformation` reads the layers and the blocks of the sites, not the
-block size of the description. -/
-theorem averagedGauge_retainedBaseReblock (S : SeqDom) {m : ℕ} (hm : m ≤ S.mM)
-    (hC : RetainedBaseCells S m) (t : TransportRule) (U : Config N (SequenceAverages.N0 S))
-    (w : Site (SequenceAverages.N0 S) → GLN) (j : ℕ) :
-    averagedGauge (retainedBaseReblock S m hm hC) t U w j = averagedGauge S t U w j := by
-  induction j with
-  | zero => rfl
-  | succ j ih => funext y; simp only [averagedGauge]; rw [ih]; rfl
-
-omit [NeZero N] in
-/-- **The admissible transformations of a reblocked sequence are those of the sequence**
-(`averagedGauge_retainedBaseReblock`). -/
-theorem admissible_retainedBaseReblock_iff (S : SeqDom) {m : ℕ} (hm : m ≤ S.mM)
-    (hC : RetainedBaseCells S m) (t : TransportRule) (U : Config N (SequenceAverages.N0 S))
-    (w : Site (SequenceAverages.N0 S) → GLN) :
-    RetainedGauge.Admissible (retainedBaseReblock S m hm hC) t U w ↔
-      RetainedGauge.Admissible S t U w := by
-  unfold RetainedGauge.Admissible
-  simp only [averagedGauge_retainedBaseReblock]
-  rfl
-
-omit [NeZero N] in
-/-- **The constraint chart of a reblocked sequence is that of the sequence**: the constraint, its
-domain and its locality read the block size and the separation of the sequence not at all. -/
-theorem RetainedBackgroundConstraintAt.of_retainedBaseReblock {S : SeqDom} {m : ℕ}
-    {hm : m ≤ S.mM} {hC : RetainedBaseCells S m} {V₀ : LBond S → GLN} {r Ccf : ℝ}
-    (h : RetainedBackgroundConstraintAt (S := retainedBaseReblock S m hm hC) V₀ r Ccf) :
-    RetainedBackgroundConstraintAt V₀ r Ccf :=
-  ⟨h.1, h.2.1, h.2.2⟩
-
 /-- **A background field of a reblocked sequence is one of the sequence**: the Landau gauge, the
 norms, the derivative bounds, the averages, the axial gauge and the variational problem read the
 block size and the separation of the sequence not at all, and the Landau critical fields and the
-admissible transformations are those of the sequence (`landauCriticalField_retainedBaseReblock_iff`,
-`admissible_retainedBaseReblock_iff`). -/
+admissible transformations and the axial critical configurations are those of the sequence
+(`landauCriticalField_retainedBaseReblock_iff`, `admissible_retainedBaseReblock_iff`,
+`axialCriticalField_retainedBaseReblock_iff`). -/
 theorem IsBackgroundFieldOn.of_retainedBaseReblock {S : SeqDom} {m : ℕ} {hm : m ≤ S.mM}
-    {hC : RetainedBaseCells S m} {hG : G.LieInput} {aV0 r ε' B₆ B₆' δ₂ βb : ℝ}
+    {hC : RetainedBaseCells S m} {hG : G.LieInput} {aV0 r ε' B₃ B₆ B₆' δ₂ βb : ℝ}
     {V₀ : LBond S → GLN} {U₀ : Config N (SequenceAverages.N0 S)}
     {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)}
     {w : (LBond S → Mat) → Site (SequenceAverages.N0 S) → GLN}
-    (h : IsBackgroundFieldOn (retainedBaseReblock S m hm hC) hG aV0 V₀ U₀ r ε' B₆ B₆' δ₂ βb φ w) :
-    IsBackgroundFieldOn S hG aV0 V₀ U₀ r ε' B₆ B₆' δ₂ βb φ w where
+    (h : IsBackgroundFieldOn (retainedBaseReblock S m hm hC) hG aV0 V₀ U₀ r ε' B₃ B₆ B₆' δ₂ βb φ
+      w) :
+    IsBackgroundFieldOn S hG aV0 V₀ U₀ r ε' B₃ B₆ B₆' δ₂ βb φ w where
   analyticOnNhd := h.analyticOnNhd
   map_zero := h.map_zero
   inLandauGauge := h.inLandauGauge
@@ -438,16 +465,18 @@ theorem IsBackgroundFieldOn.of_retainedBaseReblock {S : SeqDom} {m : ℕ} {hm : 
   admissible B hB := (admissible_retainedBaseReblock_iff S hm hC _ _ _).1 (h.admissible B hB)
   regularData := h.regularData
   minimalField := h.minimalField
+  regularField := h.regularField
   axialCriticalField B hB :=
-    ⟨(h.axialCriticalField B hB).1, (h.axialCriticalField B hB).2,
-      (h.axialCriticalField B hB).3, (h.axialCriticalField B hB).4⟩
+    (axialCriticalField_retainedBaseReblock_iff hm hC).1 (h.axialCriticalField B hB)
   eq_of_axialCriticalField B hB W hW :=
-    h.eq_of_axialCriticalField B hB W ⟨hW.1, hW.2, hW.3, hW.4⟩
+    h.eq_of_axialCriticalField B hB W ((axialCriticalField_retainedBaseReblock_iff hm hC).2 hW)
 
 /-- **Upstream's conclusion gives a background field** (Core `thm:background-field`(ii)–(iv)): if
 upstream's background-field conclusion `RetainedBackgroundFieldAt` holds at `(V₀, U₀)` with the
-radius `C_dε ≥ 0`, the critical configurations at `U₀` have the radius `a₅ ≥ C_cfC_dε`, and the
-constraints `𝔟_B` of the real rows `B` of the polydisc lie in `𝔤`, then upstream's background
+radius `C_dε ≥ 0`, the critical configurations at `U₀` have the radius `a₅ ≥ C_cfC_dε`, the
+constraints `𝔟_B` of the real rows `B` of the polydisc lie in `𝔤`, and the regular critical
+configurations of moved data regular with the constant `C'_dε` lie in `𝔘(B₃C'_dε)` (as they do by
+`thm:minimiser`(i), (ii): they are gauge transforms of the minimiser), then upstream's background
 solution and its principal admissible transformation are a background field on the polydisc
 (`IsBackgroundFieldOn`).  The Landau critical fields are
 `landauCriticalField_retainedBackgroundSolution`; the rest is upstream's conclusion. -/
@@ -455,36 +484,46 @@ theorem isBackgroundFieldOn_retainedBackgroundSolution {T : SeqDom} {hG : G.LieI
     {U₀ : Config N (SequenceAverages.N0 T)} {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
     {d : RetainedCriticalSolutionData hG U₀ α₀ a₄ B_H C₆}
     (hd : RetainedCriticalConfigurationsConclusion d a₅ B₅) {V₀ : LBond T → GLN}
-    {ε aV0 C_d C_d' Ccf B₆ B₆' δ₂ βb : ℝ}
+    {ε aV0 B₃ C_d C_d' Ccf B₆ B₆' δ₂ βb : ℝ}
     (h : RetainedBackgroundFieldAt d V₀ ε aV0 C_d C_d' Ccf B₆ B₆' δ₂ βb) (hr : 0 ≤ C_d * ε)
     (hCcf : 0 ≤ Ccf) (ha₅ : Ccf * (C_d * ε) ≤ a₅)
     (hb : ∀ B ∈ rowPolydisc G (LBond T) (C_d * ε),
-      ∀ c, retainedBackgroundConstraint V₀ B c ∈ G.lie) :
-    IsBackgroundFieldOn T hG aV0 V₀ U₀ (C_d * ε) (C_d' * ε) B₆ B₆' δ₂ βb
+      ∀ c, retainedBackgroundConstraint V₀ B c ∈ G.lie)
+    (hreg : ∀ B ∈ rowPolydisc G (LBond T) (C_d * ε),
+      RegularData T (retainedBackgroundMovedData V₀ B) (C_d' * ε) →
+      ∀ W ∈ DataFibre T G (retainedBackgroundMovedData V₀ B), RegularField T hG W aV0 →
+        CriticalField T hG W → RegularField T hG W (B₃ * (C_d' * ε))) :
+    IsBackgroundFieldOn T hG aV0 V₀ U₀ (C_d * ε) (C_d' * ε) B₃ B₆ B₆' δ₂ βb
       (retainedBackgroundSolution d V₀)
       (fun D ↦ principalAdmissibleTransformation T .mean U₀
         (AverageHolo.moveC U₀ (aC T • retainedBackgroundSolution d V₀ D))) := by
   obtain ⟨hChart, hφ0, hAt⟩ := h
-  refine ⟨fun B hB ↦ (hAt B hB.1 hB.2).1, hφ0, fun B hB ↦ (hAt B hB.1 hB.2).2.2.1,
-    fun B hB ↦ (hAt B hB.1 hB.2).2.2.2.1,
-    fun B hB ↦ (hAt B hB.1 hB.2).2.2.2.2.2.2.2.2.2.2,
-    fun x B hB ↦ (hAt B hB.1 hB.2).2.2.2.2.1 x,
-    (hAt 0 (fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie)
-      (by rw [norm_zero]; exact hr)).2.2.2.2.2.1 rfl,
-    fun B hB ↦ (hAt B hB.1 hB.2).2.2.2.2.2.2.1, fun B hB ↦ (hAt B hB.1 hB.2).2.2.2.2.2.2.2.1,
-    fun B hB ↦ (hAt B hB.1 hB.2).2.2.2.2.2.2.2.2.1, fun B hB ↦ ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have h0 := zero_mem_rowPolydiscC (G := G) (ι := LBond T) hr
+  refine ⟨fun B hB ↦ ?_, hφ0, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun x B hB ↦ ?_,
+    (hAt 0 h0.1 h0.2).2.2.2.2.2.1 rfl, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_,
+    fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_,
+    fun B hB ↦ ?_, fun B hB ↦ ?_⟩
+  all_goals
+    have hBC : B ∈ rowPolydiscC G (LBond T) (C_d * ε) := by
+      first | exact hB | exact rowPolydisc_subset_rowPolydiscC hB
+    obtain ⟨han, -, hL, hnorm, hwan, -, hwC, hax, hlay, hreal, hder⟩ := hAt B hBC.1 hBC.2
+  · exact han
+  · exact hL
+  · exact hnorm
+  · exact hder
+  · exact hwan x
+  · exact hwC
+  · exact hax
+  · exact hlay
   · exact landauCriticalField_retainedBackgroundSolution hd (hb B hB)
       ((retainedLinearisingLayerNorm_retainedBackgroundConstraint_le hCcf hChart hB.2).trans
         ((mul_le_mul_of_nonneg_left hB.2 hCcf).trans ha₅))
-  all_goals
-    intro B hB
-    obtain ⟨-, -, -, -, -, -, -, hax, -, hreal, -⟩ :=
-      hAt B (rowPolydisc_subset_rowPolydiscC hB).1 hB.2
-    obtain ⟨hw, hadm, hreg, hmin, hcrit, huniq⟩ := hreal hB.1
+  all_goals obtain ⟨hw, hadm, hregB, hmin, hcrit, huniq⟩ := hreal hB.1
   · exact hw
   · exact hadm
-  · exact hreg
+  · exact hregB
   · exact hmin
+  · exact hreg B hB hregB _ hmin.1 hmin.2.1 hcrit
   · exact ⟨hmin.1, hmin.2.1, hcrit, hax⟩
   · exact fun W hW ↦ huniq W hW.mem_dataFibre hW.regularField hW.criticalField hW.inAxialGauge
 
@@ -495,15 +534,15 @@ of the base): for a closed connected group, every `L`, every exponent `β_d ∈ 
 `C'_d ≥ 1 + 4C_d`, `C_cf > 0`, `B₆, B'₆ ≥ 0`, `δ₂ ∈ (0, δ_max]` and `a₅ > 0` such that on every
 sequence with `L`, block size `M = L^{m_M} ≥ M_c` and `R ≥ 27`,
 
-* every datum with values in `G`, regular with a constant `ε ≥ 0` with `C'_dε ≤ a^v_1`, has a
-  minimal configuration `U₀` which makes it a base (`IsBackgroundBase`);
-* at every base `(V₀, U₀)` with such a constant `ε`:
+* every datum with values in `G`, regular with a constant `ε ∈ [0, a^v_1]`, has a minimal
+  configuration `U₀` which makes it a base (`IsBackgroundBase`, `thm:minimiser`(i));
+* at every base `(V₀, U₀)` with a constant `ε` with `C'_dε ≤ a^v_1`:
   * (i) the constraint `𝔟_B` of the moved data is defined and holomorphic on `‖B‖ ≤ C_dε`,
     vanishes at `B = 0`, satisfies `a_j‖𝔟_B(c)‖ ≤ C_cf‖B‖`, and is local
     (`RetainedBackgroundConstraintAt`);
   * (ii)–(iv) there is a background field `(φ, w)` on the polydisc `‖B‖ ≤ C_dε`, with the moved
-    data regular with the constant `C'_dε` at real `B` and the exponent `β_b = (1 + β_d)/2`
-    (`IsBackgroundFieldOn`);
+    data regular with the constant `C'_dε` and the moved minimiser in `𝔘(B₃C'_dε)` at real `B`,
+    and the exponent `β_b = (1 + β_d)/2` (`IsBackgroundFieldOn`);
   * `φ(B)` is the only Landau critical field of the moved data with field norm at most `a₅`, for
     every real `B` with `‖B‖ ≤ C_dε` (`thm:critical`(ii)).
 
@@ -513,7 +552,9 @@ the minimiser for the same numbers) on the sequence reblocked with a fixed block
 transformation.  The threshold `a^v_1` is upstream's, made smaller so that at real `B` the
 constraint `𝔟_B` lies in `𝔤` (`retained_nearby_critical_data_chart`) and in the ball of the
 critical configurations, which gives `LandauCriticalField`
-(`landauCriticalField_retainedBackgroundSolution`).
+(`landauCriticalField_retainedBackgroundSolution`).  The moved minimiser `U(B)` is a regular
+critical configuration of the moved data, hence a `G`-valued gauge transform of their minimiser
+(the orbit clause of upstream's existence of the minimiser), which lies in `𝔘(B₃C'_dε)`.
 
 The numbers `a^v_0`, `B₃` are those of upstream's existence of the minimiser.  Identifying them,
 and the minimal configuration `U₀`, with the numbers `K.a₀v`, `K.B₃` and the minimiser of our
@@ -525,14 +566,15 @@ theorem exists_backgroundField (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∃ (Mc : ℕ) (aV0 aV1 B₃ C_d C_d' Ccf B₆ B₆' δ₂ a₅ : ℝ), 0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧
       1 ≤ C_d ∧ 1 + 4 * C_d ≤ C_d' ∧ 0 < Ccf ∧ 0 ≤ B₆ ∧ 0 ≤ B₆' ∧ 0 < δ₂ ∧ δ₂ ≤ δMax ∧ 0 < a₅ ∧
       ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → 27 ≤ S.R →
-      (∀ (V₀ : LBond S → GLN) (ε : ℝ), (∀ c, V₀ c ∈ G.carrier) → 0 ≤ ε → C_d' * ε ≤ aV1 →
+      (∀ (V₀ : LBond S → GLN) (ε : ℝ), (∀ c, V₀ c ∈ G.carrier) → 0 ≤ ε → ε ≤ aV1 →
         RegularData S V₀ ε → ∃ U₀, IsBackgroundBase S hG aV0 B₃ ε V₀ U₀) ∧
       ∀ ⦃V₀ : LBond S → GLN⦄ ⦃U₀ : Config N (SequenceAverages.N0 S)⦄ ⦃ε : ℝ⦄,
         C_d' * ε ≤ aV1 → IsBackgroundBase S hG aV0 B₃ ε V₀ U₀ →
         RetainedBackgroundConstraintAt V₀ (C_d * ε) Ccf ∧
         ∃ (φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S))
           (w : (LBond S → Mat) → Site (SequenceAverages.N0 S) → GLN),
-          IsBackgroundFieldOn S hG aV0 V₀ U₀ (C_d * ε) (C_d' * ε) B₆ B₆' δ₂ ((1 + βd) / 2) φ w ∧
+          IsBackgroundFieldOn S hG aV0 V₀ U₀ (C_d * ε) (C_d' * ε) B₃ B₆ B₆' δ₂ ((1 + βd) / 2) φ
+            w ∧
           ∀ B ∈ rowPolydisc G (LBond S) (C_d * ε), ∀ A, LandauCriticalField S hG V₀ U₀ B A →
             landauFieldNorm U₀ (fun _ ↦ 1) A ≤ a₅ → A = φ B := by
   -- the constants of upstream's theorem depend on `L` only, through a sequence with `L`
@@ -585,15 +627,14 @@ theorem exists_backgroundField (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hm₁ : m₁ ≤ m'' := by omega
   have hthr' : S''.L * R₂ * S''.L ^ m₁ ≤ S''.L ^ S''.mM := by
     change S.L * R₂ * S.L ^ m₁ ≤ S.L ^ m''; rwa [hL]
+  have hEx'' := (hEx S'' hL (by change mOld ≤ m''; omega) hRMin hWalk).2
+  have hCt : C_d' * t ≤ aV1' := by
+    have : t ≤ aV1' / C_d' := min_le_left _ _
+    rwa [le_div_iff₀ hCd'0, mul_comm] at this
   refine ⟨fun V₀ ε hV hε₀ hε hreg ↦ ?_, fun V₀ U₀ ε hε hbase ↦ ?_⟩
   · -- the existence of the minimiser
-    have hεV : ε ≤ aV1' := by
-      have h1 : C_d' * ε ≤ aV1' := by
-        have := le_of_mul_le_mul_left hε hCd'0 |>.trans (min_le_left _ _)
-        rwa [le_div_iff₀ hCd'0, mul_comm] at this
-      nlinarith
-    obtain ⟨U₀, hUreg, hUmin, hUcrit, -⟩ := (hEx S'' hL (by change mOld ≤ m''; omega) hRMin
-      hWalk).2 V₀ ε hV hε₀ (hεV.trans haV1'le) hreg
+    obtain ⟨U₀, hUreg, hUmin, hUcrit, -⟩ :=
+      hEx'' V₀ ε hV hε₀ ((hε.trans hCt).trans haV1'le) hreg
     exact ⟨U₀, hε₀, hreg, hV, hUreg, hUmin, hUcrit⟩
   -- the conditions on `ε`
   have hεt : ε ≤ t := le_of_mul_le_mul_left hε hCd'0
@@ -622,8 +663,7 @@ theorem exists_backgroundField (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hb : ∀ B ∈ rowPolydisc G (LBond S'') (C_d * ε),
       ∀ c, retainedBackgroundConstraint (S := S'') V₀ B c ∈ G.lie := by
     rintro B ⟨hB, hBr⟩
-    have hV : ∀ c, retainedBackgroundMovedData (S := S'') V₀ B c ∈ G.carrier :=
-      fun c ↦ G.carrier.mul_mem (RelativeAverage.exp_mem_of_lie G (hB c)) (hbase.mem_carrier c)
+    have hV := retainedBackgroundMovedData_mem_carrier (S := S'') hbase.mem_carrier hB
     have hN := (retained_background_nearby_layer_norm (S := S'') V₀ hCcf.le hChart B hBr).trans
       ((mul_le_mul_of_nonneg_left hBr hCcf.le).trans hεr)
     obtain ⟨hEq, -, hLie⟩ := hData S'' (by change (S.L - 1) / 2 = (T.L - 1) / 2; rw [hL]) hSize
@@ -634,8 +674,21 @@ theorem exists_backgroundField (hG : G.LieInput) (hGc : IsClosed G.mats)
     change principalConstraintField S'' _ V₀ c ∈ G.lie
     rw [congrFun hEq c]
     exact hLie c
+  -- the regular critical configurations of the moved data are `G`-valued gauge transforms of their
+  -- minimiser, which lies in `𝔘(B₃C'_dε)`
+  have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
+  have hreg : ∀ B ∈ rowPolydisc G (LBond S'') (C_d * ε),
+      RegularData S'' (retainedBackgroundMovedData V₀ B) (C_d' * ε) →
+      ∀ W ∈ DataFibre S'' G (retainedBackgroundMovedData V₀ B), RegularField S'' hG W aV0 →
+        CriticalField S'' hG W → RegularField S'' hG W (B₃ * (C_d' * ε)) := by
+    intro B hB hregB W hW hWreg hWcrit
+    obtain ⟨U', hU'reg, -, -, horb⟩ :=
+      hEx'' _ _ (retainedBackgroundMovedData_mem_carrier hbase.mem_carrier hB.1) (by positivity)
+        (hεV.trans haV1'le) hregB
+    obtain ⟨u, hu, -, rfl⟩ := horb W hW hWreg hWcrit
+    exact hU'reg.gauge hComplex u hu
   have hField := isBackgroundFieldOn_retainedBackgroundSolution hConcl hAt
-    (by positivity) hCcf.le hεa₅ hb
+    (by positivity) hCcf.le hεa₅ hb hreg
   have hField' := (hField.of_retainedBaseReblock (S := S'')).of_retainedBaseReblock (S := S)
   refine ⟨?_, _, _, hField', fun B hB A hA hAn ↦ ?_⟩
   · exact (hChart.of_retainedBaseReblock (S := S'')).of_retainedBaseReblock (S := S)
@@ -679,10 +732,10 @@ def backgroundConfig (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → GLN)
 numbers `M_c`, `a^v_0 > 0`, `a^v_1 > 0`, `B₃ ≥ 1`, `C'_d > 0`, `B₆ ≥ 0` and `a₅ > 0` such that on
 every sequence with `L`, block size `M ≥ M_c` and `R ≥ 27`,
 
-* every datum with values in `G`, regular with a constant `ε ≥ 0` with `C'_dε ≤ a^v_1`, has a
-  minimal configuration `U₀` which makes it a base (`IsBackgroundBase`);
+* every datum with values in `G`, regular with a constant `ε ∈ [0, a^v_1]`, has a minimal
+  configuration `U₀` which makes it a base (`IsBackgroundBase`, `thm:minimiser`(i));
 
-and at every base `(V₀, U₀)` with such a constant `ε`,
+and at every base `(V₀, U₀)` with a constant `ε` with `C'_dε ≤ a^v_1`,
 
 * `backgroundField` is a Landau family (`IsLandauFamily`);
 * every Landau family agrees with it on the real rows near `0`, so that it does not depend on
@@ -694,8 +747,8 @@ and at every base `(V₀, U₀)` with such a constant `ε`,
 * for the real rows `B` near `0` it satisfies the bounds `eq:background-bounds` with the constant
   `B₆`, and `e^{ia₀𝓗(𝔟_B)}U₀` (`backgroundConfig`) has a transform by an admissible gauge
   transformation with values in `G` which is a minimal configuration for the moved data `e^{iB}V₀`
-  in the class `𝔘(a^v_0)`, a regular critical configuration of them in the axial gauge of `U₀`,
-  and the only one (`eq:moved-minimiser`).
+  in the class `𝔘(a^v_0)`, lies in `𝔘(B₃a^v_1)`, and is a regular critical configuration of them
+  in the axial gauge of `U₀`, and the only one (`eq:moved-minimiser`).
 
 All of this is `exists_backgroundField` at the constant `a^v_1/C'_d ≥ ε` (`IsBackgroundBase.mono`):
 a Landau family is continuous at `0`, so its values near `0` lie in the ball of radius `a₅` of the
@@ -704,7 +757,7 @@ theorem exists_backgroundField_spec (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (L : ℕ) :
     ∃ (Mc : ℕ) (aV0 aV1 B₃ C_d' B₆ a₅ : ℝ), 0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < C_d' ∧ 0 ≤ B₆ ∧
       0 < a₅ ∧ ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → 27 ≤ S.R →
-      (∀ (V₀ : LBond S → GLN) (ε : ℝ), (∀ c, V₀ c ∈ G.carrier) → 0 ≤ ε → C_d' * ε ≤ aV1 →
+      (∀ (V₀ : LBond S → GLN) (ε : ℝ), (∀ c, V₀ c ∈ G.carrier) → 0 ≤ ε → ε ≤ aV1 →
         RegularData S V₀ ε → ∃ U₀, IsBackgroundBase S hG aV0 B₃ ε V₀ U₀) ∧
       ∀ ⦃V₀ : LBond S → GLN⦄ ⦃U₀ : Config N (SequenceAverages.N0 S)⦄ ⦃ε : ℝ⦄,
         C_d' * ε ≤ aV1 → IsBackgroundBase S hG aV0 B₃ ε V₀ U₀ →
@@ -727,6 +780,7 @@ theorem exists_backgroundField_spec (hG : G.LieInput) (hGc : IsClosed G.mats)
             RetainedGauge.Admissible S .mean U₀ w ∧
             MinimalField S hG aV0 (retainedBackgroundMovedData V₀ B)
               ((backgroundConfig S hG V₀ U₀ B).gauge w) ∧
+            RegularField S hG ((backgroundConfig S hG V₀ U₀ B).gauge w) (B₃ * aV1) ∧
             AxialCriticalField S hG aV0 (retainedBackgroundMovedData V₀ B) U₀
               ((backgroundConfig S hG V₀ U₀ B).gauge w) ∧
             ∀ W, AxialCriticalField S hG aV0 (retainedBackgroundMovedData V₀ B) U₀ W →
@@ -783,8 +837,10 @@ theorem exists_backgroundField_spec (hG : G.LieInput) (hGc : IsClosed G.mats)
   · filter_upwards [hsame, hball] with B h1 hB hBl
     have hB' := hB hBl
     rw [backgroundConfig, h1 hBl]
+    have hreg := hF.regularField B hB'
+    rw [mul_div_cancel₀ aV1 hCd'0.ne'] at hreg
     exact ⟨hF.norm_le B (rowPolydisc_subset_rowPolydiscC hB'), w B,
-      hF.gauge_mem_carrier B hB', hF.admissible B hB', hF.minimalField B hB',
+      hF.gauge_mem_carrier B hB', hF.admissible B hB', hF.minimalField B hB', hreg,
       hF.axialCriticalField B hB', hF.eq_of_axialCriticalField B hB'⟩
 
 end CoreLean.RetainedVariational
