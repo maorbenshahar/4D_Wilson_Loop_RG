@@ -34,8 +34,8 @@ so the singular sets do not grow.
 ## Main statements
 
 * `complexVertex_inverse`, `complexVertex₂_inverse`: the vertices of the inverses.
-* `HasVertexSymbols.inverse`: the symbols of the vertices of the inverses;
-  `HasVertexSymbols.ringInverse`: the same for families of operators and `Ring.inverse`.
+* `HasVertexSymbols.inverse`: the symbols of the vertices of the inverses (for families of
+  operators and `Ring.inverse`, see `IsVertexFamily.ringInverse`).
 
 ## References
 
@@ -215,42 +215,6 @@ theorem HasVertexSymbols.inverse
     · simp only [zero_smul, add_zero, one_smul, neg_one_smul, sub_eq_add_neg,
         add_neg_cancel_right, neg_add_cancel_right]
       rfl
-
-/-- **The symbols of the vertices of the inverses of families of operators**
-(`HasVertexSymbols.inverse` for `Ring.inverse`, `ContinuousLinearMap.ringInverse_eq_inverse`):
-for families of operators of the real fields, covariant near `0`, of class `C²` at `0` and
-invertible at `0`, whose vertices have the symbols `s` and whose inverses at `0` have the fibre
-symbol `g₀(p')`, the vertices of `b ↦ A_K(q)(b)⁻¹` have the symbols
-`-g₀(p' + p) s₁(p', p) g₀(p')`, `-g₀(p' - p) s₁'(p', p) g₀(p')` and
-`g₀(p') s₁'(p' + p, p) g₀(p' + p) s₁(p', p) g₀(p') +
-g₀(p') s₁(p' - p, p) g₀(p' - p) s₁'(p', p) g₀(p') - g₀(p') s₂(p', p) g₀(p')`.  The fibre symbols of
-the inverses of the regularised families are given by
-`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`. -/
-theorem HasVertexSymbols.ringInverse [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))]
-    [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D → V'))]
-    (hρ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
-    {A : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] V K}
-    (hA : ∀ (K : ℕ+) q,
-      (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear (ρ K) (ρ K) (A K q) 0)
-    (hA₂ : ∀ K q, ContDiffAt ℝ 2 (A K q) 0) (hA₀ : ∀ K q, IsUnit (A K q 0))
-    {g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D → V')}
-    (hg₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c K) (planeWave q')
-      ((e K).extend ((Ring.inverse (A K q 0) : V K →L[ℝ] V K) : V K →ₗ[ℝ] V K)))
-      fun p' _ ↦ g₀ p')
-    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
-      (D → V') →ₗ[ℂ] (D → V')}
-    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
-      (D → V') →ₗ[ℂ] (D → V')}
-    (hv : HasVertexSymbols c c e e A s₁ s₁' s₂) :
-    HasVertexSymbols c c e e (fun K q b ↦ Ring.inverse (A K q b))
-      (fun p' p ν X ↦ -(g₀ (p' + p) ∘ₗ s₁ p' p ν X ∘ₗ g₀ p'))
-      (fun p' p μ X ↦ -(g₀ (p' - p) ∘ₗ s₁' p' p μ X ∘ₗ g₀ p'))
-      (fun p' p μ ν X ↦
-        g₀ p' ∘ₗ s₁' (p' + p) p μ X ∘ₗ g₀ (p' + p) ∘ₗ s₁ p' p ν X ∘ₗ g₀ p' +
-          g₀ p' ∘ₗ s₁ (p' - p) p ν X ∘ₗ g₀ (p' - p) ∘ₗ s₁' p' p μ X ∘ₗ g₀ p' -
-          g₀ p' ∘ₗ s₂ p' p μ ν X ∘ₗ g₀ p') := by
-  simp only [ContinuousLinearMap.ringInverse_eq_inverse, ← RealForm.extendHom_self] at hg₀ ⊢
-  exact hv.inverse hρ hρ hA hA₂ (fun K q ↦ (hA₀ K q).isInvertible) hg₀
 
 end HasVertexSymbols
 

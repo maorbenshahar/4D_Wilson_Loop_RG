@@ -30,11 +30,10 @@ the momenta (`IsTorusSymbolOf`):
   from the symbols of the propagators and of the vertices of the three families
   (`Core/BareFeynmanGaugeFamilies.lean`, `Core/BareFeynmanGaugeVertices.lean`), through the trace
   formula `oneLoopSymbol` (`isTorusSymbolOf_blochFibreIntegrand`).  The symbols of the vertices
-  of the ghost and factor families are proved by the rules of the vertex families
-  (`IsVertexFamily`); those of the Feynman gauge family and of the Schur Hessian family, which
-  need the bond-local stencil form of the level Hessian `𝐇`, are **sorried**
-  (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`,
-  `exists_hasVertexSymbols_bareSchurHessianFamily`);
+  of the Feynman gauge family follow from the bond-local stencil form of the level Hessian `𝐇`
+  (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`), and those of the ghost and factor families
+  by the rules of the vertex families (`IsVertexFamily`), from the vertices of the Schur Hessian
+  family, which are **sorried** (`exists_hasVertexSymbols_bareSchurHessianFamily`);
 * (b) `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: a symbol has
   singularities of degree at most `3` at `p' ∈ {0, ±p}` (Step 2: the five terms of `I(ℓ, ξ)`, and
   the bubble of `B_F`), **sorried**.
@@ -276,6 +275,9 @@ theorem IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand
   have _ := @hessianSymbol_comp_forwardDifferenceSymbol
   have _ := @hessianSymbol_add_forwardDifferenceSymbol_comp
   have _ := @backwardDifferenceSymbol_comp_forwardDifferenceSymbol
+  -- The ghost family as a vertex family with the propagator's symbol `s(p') · 1` at `0`, the
+  -- form in which the bounds use it.
+  have _ := @isVertexFamily_bareGhostFamily_Del0_of
   sorry
 
 /-- **The sums of the one-loop integrand of the bare functional are the means of one
