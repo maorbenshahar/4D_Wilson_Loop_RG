@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlochLevelZero
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
 /-!
@@ -32,8 +33,8 @@ At `U = 1` both operators are positive definite: the `0`-forms in the kernel of 
 
 ## Main statements
 
-* `adjoint_cosetGhostOperator`, `adjoint_cosetRangeProj`, `adjoint_one_sub_cosetRangeProj`:
-  `Γ̃`, `Π̃` and `1 - Π̃` are self-adjoint.
+* `isSymmetric_cosetGhostOperator`, `isSymmetric_cosetRangeProj`,
+  `isSymmetric_one_sub_cosetRangeProj`: `Γ̃`, `Π̃` and `1 - Π̃` are symmetric.
 * `isUnit_cosetGhostOperator_one`, `isUnit_cosetFeynmanOperator_one`: both are invertible at
   `U = 1`.
 * `analyticAt_cosetGhostOperator_apply`, `analyticAt_cosetFeynmanOperator_apply`: they are
@@ -101,40 +102,30 @@ def cosetFeynmanOperator (U : Config N n) : Module.End ℝ (LieSpace.L2 hG (Fin 
     covariantDerivative hG 1 U ∘ₗ (covariantDerivative hG 1 U).adjoint +
     (bondTranslationRep φ hG).realBlochProj ψ₀ (ψ₀.blochPair 0)
 
-/-! ### Self-adjointness -/
+/-! ### Symmetry -/
 
 omit [NeZero N] in
-/-- **The ghost operator of the cosets is self-adjoint**: `(Dᵀ D + P₀)ᵀ = Dᵀ D + P₀`, the real
-Bloch projection `P₀` of the unitary translations being symmetric
-(`Representation.IsUnitary.isSymmetric_realBlochProj`). -/
-theorem adjoint_cosetGhostOperator (U : Config N n) :
-    (cosetGhostOperator hG φ ψ₀ U).adjoint = cosetGhostOperator hG φ ψ₀ U := by
-  rw [cosetGhostOperator, map_add, adjoint_comp, adjoint_adjoint,
-    ((isUnitary_siteTranslationRep (φ := φ) (hG := hG)).isSymmetric_realBlochProj ψ₀
-      _).adjoint_eq]
+/-- **The ghost operator of the cosets is symmetric**: `Dᵀ D` is, and so is the real Bloch
+projection `P₀` of the unitary translations (`Representation.IsUnitary.isSymmetric_realBlochProj`).
+-/
+theorem isSymmetric_cosetGhostOperator (U : Config N n) :
+    (cosetGhostOperator hG φ ψ₀ U).IsSymmetric :=
+  IsSymmetric.add (fun _ _ ↦ by
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, adjoint_inner_left, adjoint_inner_right])
+    ((isUnitary_siteTranslationRep (φ := φ) (hG := hG)).isSymmetric_realBlochProj ψ₀ _)
 
 omit [NeZero N] in
-/-- **The inverse of the ghost operator of the cosets is self-adjoint** (`Ring.inverse_star`,
-`adjoint_cosetGhostOperator`). -/
-theorem adjoint_ringInverse_cosetGhostOperator (U : Config N n) :
-    (Ring.inverse (cosetGhostOperator hG φ ψ₀ U)).adjoint =
-      Ring.inverse (cosetGhostOperator hG φ ψ₀ U) := by
-  rw [← LinearMap.star_eq_adjoint, ← Ring.inverse_star, LinearMap.star_eq_adjoint,
-    adjoint_cosetGhostOperator]
+/-- **The projection of the cosets is symmetric**: `D Γ̃⁻¹ Dᵀ`, with `Γ̃⁻¹` symmetric
+(`isSymmetric_cosetGhostOperator`, `LinearMap.IsSymmetric.ringInverse`). -/
+theorem isSymmetric_cosetRangeProj (U : Config N n) :
+    (cosetRangeProj hG φ ψ₀ U).IsSymmetric :=
+  (isSymmetric_cosetGhostOperator hG φ ψ₀ U).ringInverse.conj_adjoint _
 
 omit [NeZero N] in
-/-- **The projection of the cosets is self-adjoint**: `(D Γ̃⁻¹ Dᵀ)ᵀ = D Γ̃⁻¹ Dᵀ`
-(`adjoint_ringInverse_cosetGhostOperator`). -/
-theorem adjoint_cosetRangeProj (U : Config N n) :
-    (cosetRangeProj hG φ ψ₀ U).adjoint = cosetRangeProj hG φ ψ₀ U := by
-  rw [cosetRangeProj, adjoint_comp, adjoint_comp, adjoint_adjoint,
-    adjoint_ringInverse_cosetGhostOperator, LinearMap.comp_assoc]
-
-omit [NeZero N] in
-/-- `1 - Π̃` is self-adjoint (`adjoint_cosetRangeProj`). -/
-theorem adjoint_one_sub_cosetRangeProj (U : Config N n) :
-    (1 - cosetRangeProj hG φ ψ₀ U).adjoint = 1 - cosetRangeProj hG φ ψ₀ U := by
-  rw [map_sub, adjoint_cosetRangeProj, Module.End.one_eq_id, adjoint_id]
+/-- **`1 - Π̃` is symmetric** (`isSymmetric_cosetRangeProj`). -/
+theorem isSymmetric_one_sub_cosetRangeProj (U : Config N n) :
+    (1 - cosetRangeProj hG φ ψ₀ U).IsSymmetric :=
+  IsSymmetric.sub (fun _ _ ↦ rfl) (isSymmetric_cosetRangeProj hG φ ψ₀ U)
 
 /-! ### Invertibility at `U = 1` -/
 

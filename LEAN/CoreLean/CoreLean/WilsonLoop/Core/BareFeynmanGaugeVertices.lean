@@ -30,12 +30,11 @@ Hessian family from its form as a composite (`exists_isVertexFamily_bareSchurHes
 * `exists_hasVertexSymbols_bareFeynmanGaugeFamily`: the vertices of the Feynman gauge family have
   symbols.
 * `isVertexFamily_bareGhostFamily_Del0_of`: the ghost family has the symbol `s(p') · 1` at `0`.
-* `exists_hasVertexSymbols_bareGhostFamily`: the vertices of the ghost family have symbols.
-* `isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one`: the Schur Hessian of the cosets has
-  the symbol `0` at `U = 1`.
+* `exists_hasVertexSymbols_bareGhostFamily`: the vertices of the ghost family have symbols; the
+  vertex family of its inverses is `exists_isVertexFamily_ringInverse_bareGhostFamily`
+  (`Core.BareSchurHessianVertices`).
 * `exists_hasVertexSymbols_bareSchurHessianFamily`: the vertices of the Schur Hessian family have
-  symbols; `isVertexFamily_bareSchurHessianFamily_of`: then it is a vertex family with the symbol
-  `0` at `0`.
+  symbols (`exists_isVertexFamily_bareSchurHessianFamily`, `Core.BareSchurHessianVertices`).
 * `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of`,
   `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`: the vertices of the factor family have
   symbols, from those of the Schur Hessian family.
@@ -184,23 +183,6 @@ theorem isVertexFamily_bareGhostFamily_Del0_of
   simpa only [backwardDifferenceSymbol_comp_forwardDifferenceSymbol] using
     isVertexFamily_bareGhostFamily_of hG hD hDt
 
-/-- **The Schur Hessian of the cosets has the symbol `0` at `U = 1`** (Supplement
-`S-prop:bare-polarisation`, Step 2: `𝐇_S` vanishes at `U = 1`): `𝐇̃_S(1) = 𝐇̃_S(1) Q₀`
-(`cosetSchurHessian_one_comp_realBlochProj`), so the fibres off `ℤψ_q` of its complex extension
-vanish (`isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj`). -/
-theorem isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one (S : Finset ℤ)
-    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
-    IsTorusSymbolOf S (fun (K : ℕ+) q' (q : Site K) ↦
-      blochFibre ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-        ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4)) (planeWave q')
-        ((RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2).extend
-          (cosetSchurHessian hG (AddMonoidHom.id _) (planeWave q) (1 : Config N K))))
-      fun _ _ ↦ 0 :=
-  (isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj S _ _ _
-    (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
-    fun _ _ ↦ cosetSchurHessian_one_comp_realBlochProj hG).congr
-    (fun _ _ _ ↦ by rw [RealForm.extendHom_self]) fun _ _ ↦ rfl
-
 /-- **The vertices of the Schur Hessian family have symbols** (Supplement
 `S-prop:bare-polarisation`, Step 2: `𝐇_S = 𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇`, with the internal lines `h_⊥⁻¹` at
 `p' ± p` in its vertices; `S-sec:symbols`, "Symbols"): the vertices of `b ↦ 𝐇̃_S(e^{ib})` at the
@@ -219,36 +201,8 @@ theorem exists_hasVertexSymbols_bareSchurHessianFamily
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareSchurHessianFamily hG (K := K) q) s₁ s₁' s₂ := by
-  obtain ⟨_, _, _, _, h⟩ := exists_isVertexFamily_bareSchurHessianFamily hG
+  obtain ⟨_, _, _, h⟩ := exists_isVertexFamily_bareSchurHessianFamily hG
   exact ⟨_, _, _, h.hasVertexSymbols⟩
-
-/-- **The Schur Hessian family is a vertex family** (`IsVertexFamily`) if its vertices have the
-symbols `h`: it is covariant under the translations (`isTranslationCovariant_cosetSchurHessian`),
-analytic at `0` (`analyticAt_bareSchurHessianFamily`), and its symbol at `0` is `0`
-(`isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one`). -/
-theorem isVertexFamily_bareSchurHessianFamily_of
-    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
-    {h₁ h₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
-      Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)}
-    {h₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
-      Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)}
-    (hS : HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K q ↦ bareSchurHessianFamily hG (K := K) q) h₁ h₁' h₂) :
-    IsVertexFamily (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun K q ↦ bareSchurHessianFamily hG (K := K) q) 0 h₁ h₁' h₂ :=
-  isVertexFamily_bareFamily hG (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
-    (fun _ q ↦ isTranslationCovariant_cosetSchurHessian hG _ (planeWave q))
-    (fun _ q ↦ (analyticAt_bareSchurHessianFamily hG q).contDiffAt)
-    (isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one hG {0}) hS
 
 /-- **The vertices of the factor family have the symbols of the Leibniz rules** (Supplement
 `S-prop:bare-polarisation`, Step 2): the factor family is `b ↦ Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1`
