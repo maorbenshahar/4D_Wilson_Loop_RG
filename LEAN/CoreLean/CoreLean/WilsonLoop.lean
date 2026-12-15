@@ -217,6 +217,7 @@ import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.Grid
 import CoreLean.WilsonLoop.Core.GridCentresTorus
 import CoreLean.WilsonLoop.Core.GridSymmetry
+import CoreLean.WilsonLoop.Core.HessianBondStencil
 import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceForm
