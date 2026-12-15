@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
+import CoreLean.WilsonLoop.Core.BondStencilVertices
 import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 import CoreLean.WilsonLoop.Core.VertexCalculus
+import CoreLean.WilsonLoop.GaugeGroup.AdExp
 
 /-!
 # The covariant derivative along `b ↦ e^{ib}` on the bare torus
@@ -26,22 +28,28 @@ explicit symbols, trigonometric polynomials in the momenta with no singular poin
 `1` and `2` in `b` at the bond `(μ, x)` are `⁅X, ·⁆ = i ad X` (`extendAd`) and its square, times
 the shift by `e_μ`; read on the Bloch waves of `p'` at the plane waves of `p`, this gives
 `e^{ip'_ν} ⁅X, ·⁆` on the component `ν` for `D`, and `-e^{-i(p'_ν + p_ν)} ⁅X, ·⁆` from the
-component `ν` for `Dᵀ`.  These two statements are not proved here: their parts of order `1` and
-`2` in `b` are bond-local stencils modulated by the plane wave, whose fibres are products of
-symbols at `p'` and `p' + p` (`blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave`).
+component `ν` for `Dᵀ`.  Both families are bond-local stencils whose coefficients `Ad(e^{±iβ})`
+(`LieSpace.adExp`) are read at the bonds next to the site
+(`isBondLocalStencil_bareCovariantDerivativeFamily`,
+`isBondLocalStencil_bareAdjointCovariantDerivativeFamily`), and the two statements are instances
+of `hasVertexSymbols_of_isBondLocalStencil`, with the derivatives `d/dt Ad(e^{itX}) = ⁅X, ·⁆` and
+`d²/dt² Ad(e^{itX}) = ⁅X, ⁅X, ·⁆⁆` at `t = 0` (`LieSpace.fderiv_adExp_zero_apply`,
+`LieSpace.fderiv_fderiv_adExp_zero_apply_self`).
 
 ## Main definitions
 
 * `extendAd hG X`: `⁅X, ·⁆ = i ad X` on `𝔤^c`, the complex extension of the bracket of `𝔤`.
 * `forwardDifferenceSymbol hG p`, `backwardDifferenceSymbol hG p`: the symbols of `D(1)` and
   `D(1)ᵀ`.
+* `covariantDerivativeCoeff hG`, `adjointCovariantDerivativeCoeff hG`: the coefficients of
+  `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ` as bond-local stencils.
 
 ## Main statements
 
 * `bareGhostFamily_eq`: the ghost family is the composite of the two families plus `P₀`.
 * `hasVertexSymbols_bareCovariantDerivativeFamily`,
   `hasVertexSymbols_bareAdjointCovariantDerivativeFamily`: the symbols of the vertices of
-  `b ↦ D_{e^{ib}}` and of `b ↦ D_{e^{ib}}ᵀ` (**sorried**).
+  `b ↦ D_{e^{ib}}` and of `b ↦ D_{e^{ib}}ᵀ`.
 * `hasVertexSymbols_bareGhostFamily_of`: the vertices of the ghost family have the symbols of the
   Leibniz rules (`HasVertexSymbols.comp`) if those of `b ↦ D_{e^{ib}}` and of `b ↦ D_{e^{ib}}ᵀ`
   have the symbols `s` and `t`.
@@ -244,12 +252,284 @@ theorem extendAd_realForm_incl (X Y : LieSpace hG) :
     extendAd hG X ((LieSpace.realForm hG).incl Y) = (LieSpace.realForm hG).incl ⁅X, Y⁆ :=
   RealForm.extend_incl _ _ _
 
+omit [NeZero N] in
+/-- `⁅X, ·⁆` on `𝔤^c` is the complex extension of the derivative of `β ↦ Ad(e^{iβ})` at `0`
+in the direction `X` (`LieSpace.fderiv_adExp_zero_apply`). -/
+theorem extendHom_fderiv_adExp_zero (X : LieSpace hG) :
+    (LieSpace.realForm hG).extendHom (LieSpace.realForm hG)
+      (fderiv ℝ (LieSpace.adExp hG) 0 X : LieSpace hG →ₗ[ℝ] LieSpace hG) = extendAd hG X := by
+  rw [RealForm.extendHom_self, extendAd]
+  exact congrArg _ (LinearMap.ext (LieSpace.fderiv_adExp_zero_apply X))
+
+omit [NeZero N] in
+/-- `⁅X, ⁅X, ·⁆⁆` on `𝔤^c` is the complex extension of the second derivative of
+`β ↦ Ad(e^{iβ})` at `0` in the direction `X` (`LieSpace.fderiv_fderiv_adExp_zero_apply_self`). -/
+theorem extendHom_fderiv_fderiv_adExp_zero (X : LieSpace hG) :
+    (LieSpace.realForm hG).extendHom (LieSpace.realForm hG)
+      (fderiv ℝ (fderiv ℝ (LieSpace.adExp hG)) 0 X X : LieSpace hG →ₗ[ℝ] LieSpace hG) =
+        extendAd hG X ∘ₗ extendAd hG X := by
+  rw [RealForm.extendHom_self, extendAd, ← RealForm.extend_comp]
+  exact congrArg _ (LinearMap.ext (LieSpace.fderiv_fderiv_adExp_zero_apply_self X))
+
+omit [NeZero N] in
+/-- `-⁅X, ·⁆` on `𝔤^c` is the complex extension of the derivative of `β ↦ Ad(e^{-iβ})` at `0`
+in the direction `X` (`LieSpace.fderiv_adExp_neg_zero_apply`). -/
+theorem extendHom_fderiv_adExp_neg_zero (X : LieSpace hG) :
+    (LieSpace.realForm hG).extendHom (LieSpace.realForm hG)
+      (fderiv ℝ (fun β ↦ LieSpace.adExp hG (-β)) 0 X : LieSpace hG →ₗ[ℝ] LieSpace hG) =
+        -extendAd hG X := by
+  have h : (fderiv ℝ (fun β ↦ LieSpace.adExp hG (-β)) 0 X : LieSpace hG →ₗ[ℝ] LieSpace hG) =
+      -LieAlgebra.ad ℝ (LieSpace hG) X :=
+    LinearMap.ext (LieSpace.fderiv_adExp_neg_zero_apply X)
+  rw [h, map_neg, RealForm.extendHom_self]
+  rfl
+
+omit [NeZero N] in
+/-- `⁅X, ⁅X, ·⁆⁆` on `𝔤^c` is the complex extension of the second derivative of
+`β ↦ Ad(e^{-iβ})` at `0` in the direction `X`
+(`LieSpace.fderiv_fderiv_adExp_neg_zero_apply_self`). -/
+theorem extendHom_fderiv_fderiv_adExp_neg_zero (X : LieSpace hG) :
+    (LieSpace.realForm hG).extendHom (LieSpace.realForm hG)
+      (fderiv ℝ (fderiv ℝ fun β ↦ LieSpace.adExp hG (-β)) 0 X X :
+        LieSpace hG →ₗ[ℝ] LieSpace hG) = extendAd hG X ∘ₗ extendAd hG X := by
+  rw [RealForm.extendHom_self, extendAd, ← RealForm.extend_comp]
+  exact congrArg _ (LinearMap.ext (LieSpace.fderiv_fderiv_adExp_neg_zero_apply_self X))
+
 end Bracket
+
+/-! ### The stencils -/
+
+section Stencils
+
+/-- **The coefficients of `b ↦ D_{e^{ib}}`** as a bond-local stencil (Core `def:differences`(i)):
+`(D_{e^{ib}} λ)_μ(x) = Ad(e^{i b_μ(x)}) λ(x + e_μ) - λ(x)`, with the shifts `0` and `e_ρ`
+(`unitShift 1`), and the coefficient `Ad(e^{iβ_μ})` (`LieSpace.adExp`) of the shift `e_μ` read at
+the slots `β_ρ = b_ρ(x)`. -/
+def covariantDerivativeCoeff :
+    Option (Fin 4) → Fin 4 × Unit → Unit → (Fin 4 → LieSpace hG) →
+      LieSpace hG →L[ℝ] LieSpace hG
+  | none, _, _ => fun _ ↦ -1
+  | some ρ, d', _ => if ρ = d'.1 then fun β ↦ LieSpace.adExp hG (β ρ) else fun _ ↦ 0
+
+omit [NeZero N] in
+theorem contDiffAt_covariantDerivativeCoeff {k : WithTop ℕ∞} (r : Option (Fin 4))
+    (d' : Fin 4 × Unit) (d : Unit) : ContDiffAt ℝ k (covariantDerivativeCoeff hG r d' d) 0 := by
+  rcases r with _ | ρ
+  · exact contDiffAt_const
+  · dsimp only [covariantDerivativeCoeff]
+    split_ifs
+    · exact (LieSpace.contDiffAt_adExp _).comp _
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ LieSpace hG) ρ).contDiff.contDiffAt
+    · exact contDiffAt_const
+
+omit [NeZero N] in
+/-- **The family `b ↦ D_{e^{ib}}` is a bond-local stencil** (Core `def:differences`(i)), with the
+coefficients `covariantDerivativeCoeff` read at the bonds `(ρ, x)` of the base site. -/
+theorem isBondLocalStencil_bareCovariantDerivativeFamily (K : ℕ) [NeZero K] :
+    IsBondLocalStencil (AddAction.FundamentalChart.self (Site K))
+      ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4)) (unitShift 1) id 0
+      (covariantDerivativeCoeff hG) (bareCovariantDerivativeFamily hG (K := K)) := by
+  rintro b f x ⟨μ, ⟨⟩⟩
+  simp only [AddAction.FundamentalChart.prodSnd_equiv_apply,
+    AddAction.FundamentalChart.self_equiv_apply, Fintype.sum_option, Fintype.sum_unique,
+    covariantDerivativeCoeff, bareCovariantDerivativeFamily, bareMapFamily,
+    LinearMap.coe_toContinuousLinearMap']
+  rw [← Complex.ofReal_one, ofLp_covariantDerivative_apply hG (GField.isGField_toConfig _)]
+  simp only [ite_apply, intCast_unitShift_none, intCast_unitShift_some, Int.cast_one, one_smul,
+    add_zero, inv_one, Pi.zero_apply, Int.cast_zero, id, neg_apply, one_apply_eq_self,
+    neg_add_eq_sub]
+  rw [Finset.sum_eq_single μ (fun ρ _ h ↦ by simp [h]) (by simp), ite_eq_left rfl]
+  congr 1
+  apply LieSpace.ext
+  simp [expField_apply, GField.toConfig_apply, ← Pi.zero_def]
+
+omit [NeZero N] in
+/-- **The symbol of the vertices of first order of `b ↦ D_{e^{ib}}`**: `e^{ip'_ν} ⁅X, ·⁆` into the
+component `ν`, for every `p`. -/
+theorem bondStencilVertexSymbol_covariantDerivativeCoeff (p' p : EuclideanSpace ℝ (Fin 4))
+    (ν : Fin 4) (X : LieSpace hG) :
+    bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG) (unitShift 1) id 0
+      (covariantDerivativeCoeff hG) p' p ν X = Complex.exp (Complex.I * (p' ν : ℂ)) •
+        (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (ν, ()) ∘ₗ
+          extendAd hG X ∘ₗ LinearMap.proj ()) := by
+  refine LinearMap.ext fun u ↦ funext fun ⟨μ, _⟩ ↦ ?_
+  simp only [bondStencilVertexSymbol, Fintype.sum_option, LinearMap.add_apply,
+    LinearMap.sum_apply, LinearMap.smul_apply, Pi.add_apply, Finset.sum_apply, Pi.smul_apply,
+    cellOperator_apply, Fintype.sum_unique]
+  simp only [covariantDerivativeCoeff, complexVertex_const, LinearMap.zero_apply, smul_zero,
+    zero_add]
+  rw [Finset.sum_eq_single μ (fun ρ _ h ↦ by simp [h]) (by simp), ite_eq_left rfl,
+    complexVertex_apply_eval _ _ ((LieSpace.contDiffAt_adExp 0).differentiableAt one_ne_zero),
+    extendHom_fderiv_adExp_zero]
+  by_cases h : μ = ν
+  · subst h
+    simp [unitShift]
+  · simp [h, Pi.single_apply]
+
+omit [NeZero N] in
+/-- **The symbol of the vertices of second order of `b ↦ D_{e^{ib}}`**:
+`δ_{μν} e^{ip'_μ} ⁅X, ⁅X, ·⁆⁆` into the component `μ`, for every `p`. -/
+theorem bondStencilVertexSymbol₂_covariantDerivativeCoeff (p' p : EuclideanSpace ℝ (Fin 4))
+    (μ ν : Fin 4) (X : LieSpace hG) :
+    bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG) (unitShift 1) id 0
+      (covariantDerivativeCoeff hG) p' p μ ν X = if μ = ν then
+        Complex.exp (Complex.I * (p' μ : ℂ)) •
+          (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (μ, ()) ∘ₗ
+            extendAd hG X ∘ₗ extendAd hG X ∘ₗ LinearMap.proj ()) else 0 := by
+  refine LinearMap.ext fun u ↦ funext fun ⟨μ', _⟩ ↦ ?_
+  simp only [bondStencilVertexSymbol₂, Fintype.sum_option, LinearMap.add_apply,
+    LinearMap.sum_apply, LinearMap.smul_apply, Pi.add_apply, Finset.sum_apply, Pi.smul_apply,
+    cellOperator_apply, Fintype.sum_unique]
+  simp only [covariantDerivativeCoeff, complexVertex₂_const, LinearMap.zero_apply, smul_zero,
+    zero_add]
+  rw [Finset.sum_eq_single μ' (fun ρ _ h ↦ by simp [h]) (by simp), ite_eq_left rfl,
+    complexVertex₂_apply_eval _ _ (LieSpace.contDiffAt_adExp 0),
+    extendHom_fderiv_fderiv_adExp_zero]
+  by_cases h : μ = ν
+  · subst h
+    by_cases h' : μ' = μ
+    · subst h'
+      simp [unitShift]
+    · simp [h', Pi.single_apply]
+  · by_cases h' : μ' = μ
+    · subst h'
+      simp [h]
+    · simp [h, h', Pi.single_apply]
+
+/-- **The coefficients of `b ↦ D_{e^{ib}}ᵀ`** as a bond-local stencil (Core `def:differences`(i);
+`ofLp_covariantDivergence_apply`): `(D_{e^{ib}}ᵀ A)(x) = Σ_μ (Ad(e^{-i b_μ(x - e_μ)}) A_μ(x - e_μ) -
+A_μ(x))`, with the shifts `0` and `-e_ρ` (`unitShift (-1)`), and the coefficient `Ad(e^{-iβ_μ})`
+(`LieSpace.adExp`) of the shift `-e_μ` read at the slots `β_ρ = b_ρ(x - e_ρ)`. -/
+def adjointCovariantDerivativeCoeff :
+    Option (Fin 4) → Unit → Fin 4 × Unit → (Fin 4 → LieSpace hG) →
+      LieSpace hG →L[ℝ] LieSpace hG
+  | none, _, _ => fun _ ↦ -1
+  | some ρ, _, d => if ρ = d.1 then fun β ↦ LieSpace.adExp hG (-β ρ) else fun _ ↦ 0
+
+omit [NeZero N] in
+theorem contDiffAt_adjointCovariantDerivativeCoeff {k : WithTop ℕ∞} (r : Option (Fin 4))
+    (d' : Unit) (d : Fin 4 × Unit) :
+    ContDiffAt ℝ k (adjointCovariantDerivativeCoeff hG r d' d) 0 := by
+  rcases r with _ | ρ
+  · exact contDiffAt_const
+  · dsimp only [adjointCovariantDerivativeCoeff]
+    split_ifs
+    · have hL := (-ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ LieSpace hG) ρ).contDiff
+        (n := k)
+      exact (LieSpace.contDiffAt_adExp _).comp _ hL.contDiffAt
+    · exact contDiffAt_const
+
+omit [NeZero N] in
+/-- **The family `b ↦ D_{e^{ib}}ᵀ` is a bond-local stencil** (Core `def:differences`(i)), with the
+coefficients `adjointCovariantDerivativeCoeff` read at the bonds `(ρ, x - e_ρ)`. -/
+theorem isBondLocalStencil_bareAdjointCovariantDerivativeFamily (K : ℕ) [NeZero K] :
+    IsBondLocalStencil ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (AddAction.FundamentalChart.self (Site K)) (unitShift (-1)) id
+      (fun j ↦ unitShift (-1) (some j)) (adjointCovariantDerivativeCoeff hG)
+      (bareAdjointCovariantDerivativeFamily hG (K := K)) := by
+  rintro b f x ⟨⟩
+  simp only [AddAction.FundamentalChart.prodSnd_equiv_apply,
+    AddAction.FundamentalChart.self_equiv_apply, Fintype.sum_option, Fintype.sum_prod_type,
+    Fintype.sum_unique, adjointCovariantDerivativeCoeff, bareAdjointCovariantDerivativeFamily,
+    bareMapFamily, LinearMap.coe_toContinuousLinearMap']
+  rw [adjoint_covariantDerivative, ← Complex.ofReal_one,
+    ofLp_covariantDivergence_apply hG (GField.isGField_toConfig _)]
+  simp only [ite_apply, intCast_unitShift_none, intCast_unitShift_some, Int.cast_neg,
+    Int.cast_one, neg_smul, one_smul, add_zero, inv_one, id, neg_apply, one_apply_eq_self,
+    ← sub_eq_add_neg]
+  have h (ρ : Fin 4) : ∑ μ, (if ρ = μ then LieSpace.adExp hG (-b (ρ, x - unit K ρ)) else 0)
+      (f.ofLp (μ, x - unit K ρ)) =
+        LieSpace.adExp hG (-b (ρ, x - unit K ρ)) (f.ofLp (ρ, x - unit K ρ)) :=
+    (Finset.sum_eq_single ρ (fun μ _ h ↦ by simp [Ne.symm h]) (by simp)).trans (by simp)
+  rw [Finset.sum_congr rfl fun ρ _ ↦ h ρ, Finset.sum_sub_distrib, Finset.sum_neg_distrib,
+    neg_add_eq_sub]
+  refine congrArg (· - _) ?_
+  refine Finset.sum_congr rfl fun ρ _ ↦ ?_
+  rw [LieSpace.adExp_neg_apply]
+  apply LieSpace.ext
+  simp [expField_apply, GField.toConfig_apply]
+
+omit [NeZero N] in
+/-- **The symbol of the vertices of first order of `b ↦ D_{e^{ib}}ᵀ`**:
+`-e^{-i(p'_ν + p_ν)} ⁅X, ·⁆` from the component `ν`. -/
+theorem bondStencilVertexSymbol_adjointCovariantDerivativeCoeff (p' p : EuclideanSpace ℝ (Fin 4))
+    (ν : Fin 4) (X : LieSpace hG) :
+    bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG) (unitShift (-1)) id
+      (fun j ↦ unitShift (-1) (some j)) (adjointCovariantDerivativeCoeff hG) p' p ν X =
+        -(Complex.exp (-(Complex.I * ((p' ν + p ν : ℝ) : ℂ))) •
+          (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
+            LinearMap.proj (ν, ()))) := by
+  refine LinearMap.ext fun u ↦ funext fun _ ↦ ?_
+  simp only [bondStencilVertexSymbol, Fintype.sum_option, LinearMap.add_apply,
+    LinearMap.sum_apply, LinearMap.smul_apply, Pi.add_apply, Finset.sum_apply, Pi.smul_apply,
+    cellOperator_apply, Fintype.sum_prod_type, Fintype.sum_unique]
+  simp only [adjointCovariantDerivativeCoeff, complexVertex_const, LinearMap.zero_apply,
+    Finset.sum_const_zero, smul_zero, zero_add]
+  have h (ρ : Fin 4) (wt : Fin 4 → ℂ) : ∑ μ, complexVertex (LieSpace.realForm hG)
+      (LieSpace.realForm hG) (if ρ = μ then fun β ↦ LieSpace.adExp hG (-β ρ) else fun _ ↦ 0) X
+        wt (u (μ, ())) = wt ρ • -extendAd hG X (u (ρ, ())) := by
+    rw [Finset.sum_eq_single ρ (fun μ _ h ↦ by simp [Ne.symm h]) (by simp), ite_eq_left rfl,
+      complexVertex_apply_eval (F := fun β ↦ LieSpace.adExp hG (-β)) _ _
+        (((LieSpace.contDiffAt_adExp _).comp _ contDiff_neg.contDiffAt).differentiableAt
+          one_ne_zero),
+      extendHom_fderiv_adExp_neg_zero]
+    rfl
+  simp only [h]
+  rw [Finset.sum_eq_single ν (fun ρ _ hρ ↦ by simp [hρ]) (by simp)]
+  simp only [unitShift, Pi.single_apply, Int.cast_ite, Int.cast_neg, Int.cast_one, Int.cast_zero,
+    mul_ite, mul_neg, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, id,
+    one_mul, smul_smul, smul_neg, ← Complex.exp_add, LinearMap.neg_apply, Pi.neg_apply,
+    LinearMap.smul_apply, Pi.smul_apply, LinearMap.coe_comp, Function.comp_apply,
+    LinearMap.coe_proj, Function.eval, LinearMap.coe_single]
+  congr 3
+  push_cast
+  ring
+
+omit [NeZero N] in
+/-- **The symbol of the vertices of second order of `b ↦ D_{e^{ib}}ᵀ`**:
+`δ_{μν} e^{-ip'_μ} ⁅X, ⁅X, ·⁆⁆` from the component `μ`, for every `p`. -/
+theorem bondStencilVertexSymbol₂_adjointCovariantDerivativeCoeff
+    (p' p : EuclideanSpace ℝ (Fin 4)) (μ ν : Fin 4) (X : LieSpace hG) :
+    bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG) (unitShift (-1)) id
+      (fun j ↦ unitShift (-1) (some j)) (adjointCovariantDerivativeCoeff hG) p' p μ ν X =
+        if μ = ν then Complex.exp (-(Complex.I * (p' μ : ℂ))) •
+          (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
+            extendAd hG X ∘ₗ LinearMap.proj (μ, ())) else 0 := by
+  refine LinearMap.ext fun u ↦ funext fun _ ↦ ?_
+  simp only [bondStencilVertexSymbol₂, Fintype.sum_option, LinearMap.add_apply,
+    LinearMap.sum_apply, LinearMap.smul_apply, Pi.add_apply, Finset.sum_apply, Pi.smul_apply,
+    cellOperator_apply, Fintype.sum_prod_type, Fintype.sum_unique]
+  simp only [adjointCovariantDerivativeCoeff, complexVertex₂_const, LinearMap.zero_apply,
+    Finset.sum_const_zero, smul_zero, zero_add]
+  have h (ρ : Fin 4) (wt wt' : Fin 4 → ℂ) : ∑ μ', complexVertex₂ (LieSpace.realForm hG)
+      (LieSpace.realForm hG) (if ρ = μ' then fun β ↦ LieSpace.adExp hG (-β ρ) else fun _ ↦ 0) X
+        wt wt' (u (μ', ())) = (wt ρ * wt' ρ) • extendAd hG X (extendAd hG X (u (ρ, ()))) := by
+    rw [Finset.sum_eq_single ρ (fun μ _ h ↦ by simp [Ne.symm h]) (by simp), ite_eq_left rfl,
+      complexVertex₂_apply_eval (F := fun β ↦ LieSpace.adExp hG (-β)) _ _
+        ((LieSpace.contDiffAt_adExp _).comp _ contDiff_neg.contDiffAt),
+      extendHom_fderiv_fderiv_adExp_neg_zero]
+    rfl
+  simp only [h]
+  rw [Finset.sum_eq_single μ (fun ρ _ hρ ↦ by simp [Ne.symm hρ]) (by simp)]
+  by_cases hμν : μ = ν
+  · subst hμν
+    simp only [unitShift, Pi.single_apply, Int.cast_ite, Int.cast_neg, Int.cast_one,
+      Int.cast_zero, mul_ite, mul_neg, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+      ite_true, id, one_mul, smul_smul, ← Complex.exp_add, LinearMap.smul_apply, Pi.smul_apply,
+      LinearMap.coe_comp, Function.comp_apply, LinearMap.coe_proj, Function.eval,
+      LinearMap.coe_single, PiLp.neg_apply]
+    congr 2
+    push_cast
+    ring
+  · simp [hμν, Pi.single_apply]
+
+end Stencils
 
 /-! ### The vertices -/
 
 section Vertices
 
+omit [NeZero N] in
 /-- **The vertices of the covariant derivative have explicit symbols** (Supplement
 `S-eq:vertex-symbols`, `S-lem:naive-continuum` and its proof, "Trigonometric polynomials"; Core
 `def:differences`): the vertices of first and second order of `b ↦ D_{e^{ib}}`, from the
@@ -268,8 +548,11 @@ bond `(ν, y)`.  At the plane wave `w(ν', y) = δ_{νν'} e^{ip·y}` the first 
 The vertex of second order at `w̄_μ`, `w_ν` sees `|e^{ip·y}|² = 1` at the bonds of direction
 `μ = ν`.
 
-**Sorried**: the derivatives of `b ↦ Ad(e^{i b_μ(x)})` and the stencil form of the vertices are not
-formalised. -/
+The proof: `b ↦ D_{e^{ib}}` is a bond-local stencil
+(`isBondLocalStencil_bareCovariantDerivativeFamily`), whose vertices have the symbols of
+`hasVertexSymbols_of_isBondLocalStencil`, evaluated in
+`bondStencilVertexSymbol_covariantDerivativeCoeff` and
+`bondStencilVertexSymbol₂_covariantDerivativeCoeff`. -/
 theorem hasVertexSymbols_bareCovariantDerivativeFamily
     [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ
@@ -288,11 +571,14 @@ theorem hasVertexSymbols_bareCovariantDerivativeFamily
       (fun p' _ μ ν X ↦ if μ = ν then Complex.exp (Complex.I * (p' μ : ℂ)) •
         (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (μ, ()) ∘ₗ
           extendAd hG X ∘ₗ extendAd hG X ∘ₗ LinearMap.proj ()) else 0) := by
-  -- The planned proof: the vertices are bond-local stencils modulated by the plane wave.
-  have _ :=
-    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  have h := hasVertexSymbols_of_isBondLocalStencil (LieSpace.realForm hG) (LieSpace.realForm hG)
+    (fun K _ ↦ isBondLocalStencil_bareCovariantDerivativeFamily hG K)
+    (contDiffAt_covariantDerivativeCoeff hG)
+  simp only [bondStencilVertexSymbol_covariantDerivativeCoeff,
+    bondStencilVertexSymbol₂_covariantDerivativeCoeff] at h
+  exact h
 
+omit [NeZero N] in
 /-- **The vertices of the covariant derivative have symbols**
 (`hasVertexSymbols_bareCovariantDerivativeFamily`). -/
 theorem exists_hasVertexSymbols_bareCovariantDerivativeFamily
@@ -306,6 +592,7 @@ theorem exists_hasVertexSymbols_bareCovariantDerivativeFamily
       (fun K _ ↦ bareCovariantDerivativeFamily hG (K := K)) s₁ s₁' s₂ :=
   ⟨_, _, _, hasVertexSymbols_bareCovariantDerivativeFamily hG⟩
 
+omit [NeZero N] in
 /-- **The vertices of the adjoint of the covariant derivative have explicit symbols** (Supplement
 `S-eq:vertex-symbols`, `S-lem:naive-continuum` and its proof, "Trigonometric polynomials"; Core
 `def:differences`): the vertices of first and second order of `b ↦ D_{e^{ib}}ᵀ`, from the
@@ -323,7 +610,8 @@ independent of `K`.
 Bloch wave `A(ν, x) = e^{ip'·x} v_ν`, the value at `x = 0` carries the phase
 `e^{ip·(-e_ν)} e^{ip'·(-e_ν)}`; at the conjugate plane wave `e^{-ip·(-e_μ)} e^{ip'·(-e_μ)}`.
 
-**Sorried**: as for `hasVertexSymbols_bareCovariantDerivativeFamily`. -/
+The proof: as for `hasVertexSymbols_bareCovariantDerivativeFamily`, with the bond-local stencil
+`isBondLocalStencil_bareAdjointCovariantDerivativeFamily`. -/
 theorem hasVertexSymbols_bareAdjointCovariantDerivativeFamily
     [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ
@@ -343,11 +631,21 @@ theorem hasVertexSymbols_bareAdjointCovariantDerivativeFamily
       (fun p' _ μ ν X ↦ if μ = ν then Complex.exp (-(Complex.I * (p' μ : ℂ))) •
         (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
           extendAd hG X ∘ₗ LinearMap.proj (μ, ())) else 0) := by
-  -- The planned proof: as for `hasVertexSymbols_bareCovariantDerivativeFamily`.
-  have _ :=
-    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  have h := hasVertexSymbols_of_isBondLocalStencil (LieSpace.realForm hG) (LieSpace.realForm hG)
+    (fun K _ ↦ isBondLocalStencil_bareAdjointCovariantDerivativeFamily hG K)
+    (contDiffAt_adjointCovariantDerivativeCoeff hG)
+  have ht (p' p : EuclideanSpace ℝ (Fin 4)) (μ : Fin 4) :
+      Complex.exp (-(Complex.I * ((p' μ + (-p) μ : ℝ) : ℂ))) =
+        Complex.exp (Complex.I * ((p μ - p' μ : ℝ) : ℂ)) := by
+    congr 1
+    push_cast
+    simp only [PiLp.neg_apply, Complex.ofReal_neg]
+    ring
+  simp only [bondStencilVertexSymbol_adjointCovariantDerivativeCoeff,
+    bondStencilVertexSymbol₂_adjointCovariantDerivativeCoeff, ht] at h
+  exact h
 
+omit [NeZero N] in
 /-- **The vertices of the adjoint of the covariant derivative have symbols**
 (`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`). -/
 theorem exists_hasVertexSymbols_bareAdjointCovariantDerivativeFamily
