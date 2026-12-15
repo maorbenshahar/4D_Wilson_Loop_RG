@@ -26,6 +26,8 @@ twice.
 * `LieSpace.analyticAt_adExp`: `β ↦ Ad(e^{iβ})` is real analytic.
 * `LieSpace.fderiv_adExp_zero_apply`: `D Ad(e^{i·})(0)[X] = ⁅X, ·⁆`.
 * `LieSpace.fderiv_fderiv_adExp_zero_apply_self`: `D² Ad(e^{i·})(0)[X, X] = ⁅X, ⁅X, ·⁆⁆`.
+* `LieSpace.fderiv_adExp_neg_zero_apply`, `LieSpace.fderiv_fderiv_adExp_neg_zero_apply_self`: the
+  same for `β ↦ Ad(e^{-iβ})`, with `-⁅X, ·⁆` and `⁅X, ⁅X, ·⁆⁆`.
 
 ## References
 
@@ -57,10 +59,21 @@ theorem adExp_zero : adExp hG 0 = 1 := by
   ext Y
   simp [adExp]
 
-/-- `Ad(e^{-iβ}) = Ad(e^{iβ})⁻¹`. -/
-theorem adExp_neg_apply_adExp (β Y : LieSpace hG) : adExp hG (-β) (adExp hG β Y) = Y := by
+/-- **`Ad(e^{-iβ}) = Ad(e^{iβ})⁻¹`** (`expChart_neg`). -/
+theorem adExp_neg_apply (β Y : LieSpace hG) :
+    adExp hG (-β) Y = (adHom hG (expChart β)).symm Y := by
   simp only [adExp_apply, expChart_neg, map_inv]
-  exact (adHom hG (expChart β)).symm_apply_apply Y
+  rfl
+
+/-- `Ad(e^{-iβ}) Ad(e^{iβ}) = 1`. -/
+theorem adExp_neg_mul_adExp (β : LieSpace hG) : adExp hG (-β) * adExp hG β = 1 :=
+  ContinuousLinearMap.ext fun Y ↦ by
+    change adExp hG (-β) (adExp hG β Y) = Y
+    rw [adExp_neg_apply, adExp_apply, LinearIsometryEquiv.symm_apply_apply]
+
+/-- `Ad(e^{iβ}) Ad(e^{-iβ}) = 1`. -/
+theorem adExp_mul_adExp_neg (β : LieSpace hG) : adExp hG β * adExp hG (-β) = 1 := by
+  simpa using adExp_neg_mul_adExp (-β)
 
 /-- **The exponential chart is a one-parameter group on each line**:
 `e^{i(s+t)X} = e^{isX} e^{itX}`. -/
@@ -140,12 +153,6 @@ theorem fderiv_fderiv_adExp_zero_apply_self (X Y : LieSpace hG) :
     funext fun t ↦ by simpa [F] using (hasDerivAt_adExp_smul_apply X Y t).deriv
   rw [hd]
   simpa using (hasDerivAt_adExp_smul_apply X ⁅X, Y⁆ 0).deriv
-
-/-- **`Ad(e^{-iβ}) = Ad(e^{iβ})⁻¹`** (`expChart_neg`). -/
-theorem adExp_neg_apply (β Y : LieSpace hG) :
-    adExp hG (-β) Y = (adHom hG (expChart β)).symm Y := by
-  simp only [adExp_apply, expChart_neg, map_inv]
-  rfl
 
 /-- **The derivative of `β ↦ Ad(e^{-iβ})` at `0`** is `X ↦ -⁅X, ·⁆` (`fderiv_adExp_zero_apply`). -/
 theorem fderiv_adExp_neg_zero_apply (X Y : LieSpace hG) :

@@ -30,7 +30,9 @@ in the quasi-momentum (Supplement `S-sec:symbols`, "Symbols").
 * `Representation.blochFibre_eq_sum`: `T̂(χ) = Σ_h χ(h) K(h)`, `K(h)` the cell operator of the
   kernel at `h`.
 * `Representation.cellOperator_add`, `Representation.cellOperator_smul`,
-  `Representation.cellOperator_sum`: the cell operator is linear in the kernel.
+  `Representation.cellOperator_sum`, and `Representation.cellOperator_fun_smul`,
+  `Representation.cellOperator_fun_sum` for kernels written pointwise: the cell operator is linear
+  in the kernel.
 -/
 
 open AddAction
@@ -71,6 +73,20 @@ theorem cellOperator_sum [Fintype D] {P : Type*} (s : Finset P) (κ : P → D' �
     cellOperator (∑ r ∈ s, κ r) = ∑ r ∈ s, cellOperator (κ r) :=
   map_sum (⟨⟨cellOperator, cellOperator_add⟩, cellOperator_smul⟩ :
     (D' → D → V →ₗ[k] W) →ₗ[k] (D → V) →ₗ[k] (D' → W)) κ s
+
+/-- `cellOperator_smul` for a kernel written pointwise. -/
+theorem cellOperator_fun_smul [Fintype D] (a : k) (κ : D' → D → V →ₗ[k] W) :
+    (cellOperator fun d' d ↦ a • κ d' d) = a • cellOperator κ :=
+  cellOperator_smul a κ
+
+/-- `cellOperator_sum` for a kernel written pointwise. -/
+theorem cellOperator_fun_sum [Fintype D] {P : Type*} (s : Finset P)
+    (κ : P → D' → D → V →ₗ[k] W) :
+    (cellOperator fun d' d ↦ ∑ r ∈ s, κ r d' d) = ∑ r ∈ s, cellOperator (κ r) := by
+  rw [← cellOperator_sum]
+  congr 1
+  ext d' d : 2
+  simp [Finset.sum_apply]
 
 variable [DecidableEq X] (c : FundamentalChart H D X) (c' : FundamentalChart H D' Y)
   (χ : AddChar H k)

@@ -40,9 +40,11 @@ The rest of Steps 2–3 is split into two **sorried** leaves on a symbol `M` of
   `hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`, `Core/LaplacianFibreSymbol.lean`);
   the symbols of the vertices of the Feynman gauge family and of the factor are **sorried**
   (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`,
-  `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`), and those of the ghost family follow
-  from those of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ`, which are sorried
-  (`exists_hasVertexSymbols_bareGhostFamily`, `Core/CovariantDerivativeVertices.lean`);
+  `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`: what remains is the level Hessian `𝐇`,
+  and the vertices of inverses for the factor),
+  and those of the ghost family follow from those of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ`
+  (`exists_hasVertexSymbols_bareGhostFamily`, `hasVertexSymbols_bareCovariantDerivativeFamily`,
+  `hasVertexSymbols_bareAdjointCovariantDerivativeFamily`, `Core/CovariantDerivativeVertices.lean`);
 * (b) `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: a symbol has
   singularities of degree at most `3` at `p' ∈ {0, ±p}` (Step 2: the five terms of `I(ℓ, ξ)`, and
   the bubble of `B_F`).
@@ -344,17 +346,19 @@ theorem isTorusSymbolOf_bareFeynmanGaugeFactorPropagator
 /-! #### The vertices
 
 The planned proofs: the derivatives at `b = 0` along the plane wave `ψ_q` are `ψ_q`-twisted
-(`Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic`).  Those of `D` and `𝐇` are
-stencils modulated by `ψ_q`, whose fibres are products of symbols at `p'` and `p' + p`
-(`blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave`); the derivatives of the
-products and of the inverses of the families are sums of products of them with the operators at
-`b = 0`, which commute with the translations, so their symbols are built by the composition of
-symbols along the shift `p' ↦ p' + p` (`IsTorusSymbolOf.map₂_shift`), the inverses having the
-inverse symbols (`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`).  The
-calculus of the vertices of products is `HasVertexSymbols.comp` (`Core.VertexCalculus`); it
-proves the statement for the ghost family from the vertices of `b ↦ D_{e^{ib}}` and
-`b ↦ D_{e^{ib}}ᵀ` (`Core.CovariantDerivativeVertices`).  What is missing are the vertices of these
-two factors, of `𝐇`, and the calculus of the vertices of inverses. -/
+(`Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic`).  The families
+`b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ` are bond-local stencils, whose vertices have explicit
+symbols (`hasVertexSymbols_of_isBondLocalStencil`, `hasVertexSymbols_bareCovariantDerivativeFamily`,
+`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`); the level Hessian `𝐇(e^{ib})` is
+expected to be one as well, with its slots on the plaquettes near the site, and then to have
+vertex symbols by the same theorem.  The derivatives of the products and of the inverses of the
+families are sums of products of them with the operators at `b = 0`, which commute with the
+translations, so their symbols are built by the composition of symbols along the shift
+`p' ↦ p' + p` (`IsTorusSymbolOf.map₂_shift`), the inverses having the inverse symbols
+(`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`).  The calculus of the vertices
+of products is `HasVertexSymbols.comp` (`Core.VertexCalculus`); it proves the statement for the
+ghost family from the vertices of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ`.  What remains are the
+bond-local stencil form of `𝐇` and the calculus of the vertices of inverses. -/
 
 /-- **The vertices of the Feynman gauge family have symbols** (Supplement `S-eq:vertex-symbols`
 and `S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric polynomials in
@@ -364,7 +368,10 @@ in the momenta, independent of `K` (`HasVertexSymbols`).  `Q₀` does not depend
 parts of order `1` and `2` in `b` of `𝐇(e^{ib})` and `D_{e^{ib}}` are local and translation
 covariant, sums of stencils modulated by the plane wave.
 
-**Sorried**: the derivatives of `𝐇` and `D` along `b ↦ e^{ib}` are not formalised. -/
+**Sorried**: the vertices of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ` are proved
+(`hasVertexSymbols_bareCovariantDerivativeFamily`,
+`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`); the bond-local stencil form of
+`𝐇(e^{ib})` (`IsBondLocalStencil`) is not formalised. -/
 theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
@@ -375,8 +382,7 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q) s₁ s₁' s₂ := by
   -- The planned proof: see "The vertices" above.
-  have _ :=
-    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @hasVertexSymbols_of_isBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
   have _ := @IsTorusSymbolOf.map₂_shift.{0, 0, 0, 0}
   sorry
@@ -388,7 +394,9 @@ on the labels of the tori they have symbols in the momenta, independent of `K`
 (`HasVertexSymbols`), regular off `p' ≡ 0, ±p`; inverses, projections and Schur complements are
 taken fibrewise (`S-sec:symbols`, "Symbols").
 
-**Sorried**: the derivatives of the factor along `b ↦ e^{ib}` are not formalised. -/
+**Sorried**: the vertices of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ` are proved; the bond-local
+stencil form of `𝐇(e^{ib})` (`IsBondLocalStencil`) and the calculus of the vertices of inverses are
+not formalised. -/
 theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
@@ -398,8 +406,7 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
       (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareFeynmanGaugeFactorFamily hG (K := K) q) s₁ s₁' s₂ := by
   -- The planned proof: see "The vertices" above.
-  have _ :=
-    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @hasVertexSymbols_of_isBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
   have _ := @IsTorusSymbolOf.map₂_shift.{0, 0, 0, 0}
   sorry

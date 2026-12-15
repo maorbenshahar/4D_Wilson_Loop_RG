@@ -48,6 +48,8 @@ trigonometric polynomials in `(p', p)` with no singular points, the same on ever
 
 ## Main statements
 
+* `IsBondLocalStencil.extendHom_apply_zero`: at `b = 0` it is the stencil `stencilOp` of its
+  coefficients at `0`.
 * `IsBondLocalStencil.contDiffAt`: a bond-local stencil with coefficients of class `Cᵏ` at `0` is
   of class `Cᵏ` at `0`.
 * `IsBondLocalStencil.ofLp_fderiv_apply`, `IsBondLocalStencil.ofLp_fderiv_fderiv_apply`: its
@@ -220,6 +222,34 @@ theorem ofLp_fderiv_fderiv_apply [FiniteDimensional ℝ V₀] (hA : IsBondLocalS
   rw [← map_zero (slots (E := E) κ w x)] at h0
   rw [(slots (E := E) κ w x).fderiv_fderiv_comp_right_apply h0, map_zero]
   rfl
+
+/-! ### The stencil at `b = 0` -/
+
+section Zero
+
+variable (e₀ : RealForm V₀ V') (e₀' : RealForm W₀ W')
+
+omit [NormedSpace ℝ E] [NeZero n] [Fintype Y] [Fintype Y'] [Fintype J] in
+/-- **At `b = 0` a bond-local stencil is the stencil of its coefficients at `0`**, through the
+charts: the complex extension of `A(0)` reads, on the fields `g` on `Y`, as the stencil with the
+shifts `v` and the coefficients `C̃_{r d' d}(0)` (`stencilOp`) on the fields `(d, x) ↦ g(c(x, d))`.
+This is the operator at `U = 1`, whose fibres are the stencil symbols (`stencilSymbol`). -/
+theorem extendHom_apply_zero (hA : IsBondLocalStencil c c' v κ w C A) (g : Y → V') (x : Site n)
+    (d' : D') :
+    (RealForm.piLp (fun _ : Y ↦ e₀) 2).extendHom (RealForm.piLp (fun _ : Y' ↦ e₀') 2)
+        (A 0 : PiLp 2 (fun _ : Y ↦ V₀) →ₗ[ℝ] PiLp 2 (fun _ : Y' ↦ W₀)) g (c'.equiv (x, d')) =
+      stencilOp (fun r i ↦ (v r i : ZMod n))
+        (fun r d' d ↦ e₀.extendHom e₀' (C r d' d 0 : V₀ →ₗ[ℝ] W₀))
+        (fun b : D × Site n ↦ g (c.equiv (b.2, b.1))) (d', x) := by
+  have h (a : PiLp 2 (fun _ : Y ↦ V₀)) :
+      ((A 0 : PiLp 2 (fun _ : Y ↦ V₀) →ₗ[ℝ] PiLp 2 (fun _ : Y' ↦ W₀)) a).ofLp
+      (c'.equiv (x, d')) = ∑ k : P × D, (C k.1 d' k.2 0 : V₀ →ₗ[ℝ] W₀)
+        (a.ofLp (c.equiv (x + fun i ↦ (v k.1 i : ZMod n), k.2))) := by
+    rw [ContinuousLinearMap.coe_coe, hA 0 a x d', Fintype.sum_prod_type]
+    rfl
+  rw [RealForm.piLp_extendHom_apply_eq_sum e₀ e₀' _ _ h, stencilOp_apply, Fintype.sum_prod_type]
+
+end Zero
 
 /-! ### The fibres of the vertices -/
 
@@ -410,19 +440,6 @@ def bondStencilVertexSymbol₂ (p' p : EuclideanSpace ℝ (Fin 4)) (μ ν : Fin 
         Complex.exp (Complex.I * ∑ i, ((-p) i * w j i : ℝ)))
       fun j ↦ (Pi.single ν 1 : Fin 4 → ℂ) (κ j) * Complex.exp (Complex.I * ∑ i, (p i * w j i : ℝ))
 
-omit [Fintype J] in
-private theorem cellOperator_fun_sum {ι : Type*} (s : Finset ι) (B : ι → D' → D → V' →ₗ[ℂ] W') :
-    (cellOperator fun d' d ↦ ∑ j ∈ s, B j d' d) = ∑ j ∈ s, cellOperator (B j) := by
-  rw [← cellOperator_sum]
-  congr 1
-  ext d' d : 2
-  simp [Finset.sum_apply]
-
-omit [Fintype J] in
-private theorem cellOperator_fun_smul (a : ℂ) (B : D' → D → V' →ₗ[ℂ] W') :
-    (cellOperator fun d' d ↦ a • B d' d) = a • cellOperator B :=
-  cellOperator_smul a B
-
 /-- The symbol of first order as a trigonometric polynomial in `(p', p)`. -/
 theorem bondStencilVertexSymbol_eq (p' p : EuclideanSpace ℝ (Fin 4)) (ν : Fin 4) (X : E) :
     bondStencilVertexSymbol e₀ e₀' v κ w C p' p ν X = ∑ r, ∑ j,
@@ -476,15 +493,6 @@ variable [InnerProductSpace ℝ E] [DecidableEq J] [FiniteDimensional ℝ V₀]
   {Y Y' : ℕ+ → Type*} [∀ K : ℕ+, AddAction (Site K) (Y K)] [∀ K : ℕ+, AddAction (Site K) (Y' K)]
   [∀ K, Fintype (Y K)] [∀ K, Fintype (Y' K)]
 
-/-- `star e^{ip·k} = e^{i(-p)·k}`. -/
-private theorem star_exp_I_mul_sum (p : EuclideanSpace ℝ (Fin 4)) (k : Fin 4 → ℤ) :
-    star (Complex.exp (Complex.I * ∑ i, (p i * k i : ℝ))) =
-      Complex.exp (Complex.I * ∑ i, ((-p) i * k i : ℝ)) := by
-  rw [Complex.star_def, ← Complex.exp_conj]
-  congr 1
-  simp only [map_mul, Complex.conj_I, Complex.conj_ofReal, PiLp.neg_apply, neg_mul,
-    Complex.ofReal_neg, Finset.sum_neg_distrib, mul_neg, neg_mul]
-
 /-- **The vertices of a family of bond-local stencils have explicit symbols** (Supplement
 `S-eq:vertex-symbols`, `S-lem:naive-continuum` and its proof, "Trigonometric polynomials";
 `S-sec:symbols`, "Symbols"): if on every torus the family `A_K(q)` is the bond-local stencil with
@@ -499,8 +507,10 @@ on the torus, its vertices at the plane waves have the symbols
 (`bondStencilVertexSymbol`, `bondStencilVertexSymbol₂`): trigonometric polynomials in `(p', p)`,
 continuous everywhere, equal to the fibres on every torus
 (`IsBondLocalStencil.blochFibre_complexVertex`, `IsBondLocalStencil.blochFibre_complexVertex₂`,
-`planeWave_intCast_eq_exp_torusMomentum`).  The level operators of the covariant derivative and of
-its adjoint are of this form, and so is the level Hessian. -/
+`planeWave_intCast_eq_exp_torusMomentum`).  The families `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ`
+are of this form (`hasVertexSymbols_bareCovariantDerivativeFamily`,
+`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`), and the level Hessian `𝐇(e^{ib})` is
+expected to be, as planned for the Feynman gauge family. -/
 theorem hasVertexSymbols_of_isBondLocalStencil
     {c : ∀ K : ℕ+, FundamentalChart (Site K) D (Y K)}
     {c' : ∀ K : ℕ+, FundamentalChart (Site K) D' (Y' K)} (e₀ : RealForm V₀ V')

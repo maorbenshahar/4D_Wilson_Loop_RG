@@ -35,6 +35,7 @@ continuous function of the momentum (`continuous_kernelSymbol`), periodic modulo
 * `HasLimitKernel.hasFibreSymbol`: a finitely supported limit kernel gives a fibre symbol.
 * `continuous_kernelSymbol`, `kernelSymbol_add_of_mem_cubicLattice`: the symbol of a kernel is
   continuous and periodic modulo `2π ℤ^d` (`exp_I_mul_sum_add_of_mem_cubicLattice`).
+* `star_exp_I_mul_sum`: the conjugate of the phase `e^{ip·k}` is the phase `e^{i(-p)·k}`.
 
 ## References
 
@@ -64,6 +65,15 @@ theorem exp_I_mul_sum_add_of_mem_cubicLattice {d : ℕ} (p : EuclideanSpace ℝ 
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     ring
   rw [this, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
+/-- **The conjugate phase**: `star e^{ip·k} = e^{i(-p)·k}` for `k ∈ ℤ^d`. -/
+theorem star_exp_I_mul_sum {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) (k : Fin d → ℤ) :
+    star (Complex.exp (Complex.I * ∑ i, (p i * k i : ℝ))) =
+      Complex.exp (Complex.I * ∑ i, ((-p) i * k i : ℝ)) := by
+  rw [Complex.star_def, ← Complex.exp_conj]
+  congr 1
+  simp only [map_mul, Complex.conj_I, Complex.conj_ofReal, PiLp.neg_apply, neg_mul,
+    Complex.ofReal_neg, Finset.sum_neg_distrib, mul_neg]
 
 /-! ### Fibre symbols along a family of tori -/
 

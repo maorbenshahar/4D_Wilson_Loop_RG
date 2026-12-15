@@ -312,6 +312,15 @@ def covariantDerivativeCoeff :
   | some ρ, d', _ => if ρ = d'.1 then fun β ↦ LieSpace.adExp hG (β ρ) else fun _ ↦ 0
 
 omit [NeZero N] in
+/-- At `b = 0` the coefficients of `b ↦ D_{e^{ib}}` are those of the forward difference
+(`d0Coeff`), times the identity. -/
+theorem covariantDerivativeCoeff_zero (r : Option (Fin 4)) (d' : Fin 4 × Unit) (d : Unit) :
+    covariantDerivativeCoeff hG r d' d 0 = d0Coeff r d'.1 d • 1 := by
+  rcases r with _ | ρ
+  · simp [covariantDerivativeCoeff, d0Coeff]
+  · by_cases h : ρ = d'.1 <;> simp [covariantDerivativeCoeff, d0Coeff, h]
+
+omit [NeZero N] in
 theorem contDiffAt_covariantDerivativeCoeff {k : WithTop ℕ∞} (r : Option (Fin 4))
     (d' : Fin 4 × Unit) (d : Unit) : ContDiffAt ℝ k (covariantDerivativeCoeff hG r d' d) 0 := by
   rcases r with _ | ρ
@@ -405,6 +414,16 @@ def adjointCovariantDerivativeCoeff :
       LieSpace hG →L[ℝ] LieSpace hG
   | none, _, _ => fun _ ↦ -1
   | some ρ, _, d => if ρ = d.1 then fun β ↦ LieSpace.adExp hG (-β ρ) else fun _ ↦ 0
+
+omit [NeZero N] in
+/-- At `b = 0` the coefficients of `b ↦ D_{e^{ib}}ᵀ` are those of the backward difference
+(`ds1Coeff`), times the identity. -/
+theorem adjointCovariantDerivativeCoeff_zero (r : Option (Fin 4)) (d' : Unit)
+    (d : Fin 4 × Unit) :
+    adjointCovariantDerivativeCoeff hG r d' d 0 = ds1Coeff r d' d.1 • 1 := by
+  rcases r with _ | ρ
+  · simp [adjointCovariantDerivativeCoeff, ds1Coeff, d0Coeff]
+  · by_cases h : ρ = d.1 <;> simp [adjointCovariantDerivativeCoeff, ds1Coeff, d0Coeff, h]
 
 omit [NeZero N] in
 theorem contDiffAt_adjointCovariantDerivativeCoeff {k : WithTop ℕ∞} (r : Option (Fin 4))
@@ -579,20 +598,6 @@ theorem hasVertexSymbols_bareCovariantDerivativeFamily
   exact h
 
 omit [NeZero N] in
-/-- **The vertices of the covariant derivative have symbols**
-(`hasVertexSymbols_bareCovariantDerivativeFamily`). -/
-theorem exists_hasVertexSymbols_bareCovariantDerivativeFamily
-    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))] :
-    ∃ s₁ s₁' s₂, HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K _ ↦ bareCovariantDerivativeFamily hG (K := K)) s₁ s₁' s₂ :=
-  ⟨_, _, _, hasVertexSymbols_bareCovariantDerivativeFamily hG⟩
-
-omit [NeZero N] in
 /-- **The vertices of the adjoint of the covariant derivative have explicit symbols** (Supplement
 `S-eq:vertex-symbols`, `S-lem:naive-continuum` and its proof, "Trigonometric polynomials"; Core
 `def:differences`): the vertices of first and second order of `b ↦ D_{e^{ib}}ᵀ`, from the
@@ -644,21 +649,6 @@ theorem hasVertexSymbols_bareAdjointCovariantDerivativeFamily
   simp only [bondStencilVertexSymbol_adjointCovariantDerivativeCoeff,
     bondStencilVertexSymbol₂_adjointCovariantDerivativeCoeff, ht] at h
   exact h
-
-omit [NeZero N] in
-/-- **The vertices of the adjoint of the covariant derivative have symbols**
-(`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`). -/
-theorem exists_hasVertexSymbols_bareAdjointCovariantDerivativeFamily
-    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ
-      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))] :
-    ∃ t₁ t₁' t₂, HasVertexSymbols
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K _ ↦ bareAdjointCovariantDerivativeFamily hG (K := K)) t₁ t₁' t₂ :=
-  ⟨_, _, _, hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG⟩
 
 /-- **The vertices of the ghost family have the symbols of the Leibniz rules** (Supplement
 `S-eq:vertex-symbols`; `S-sec:symbols`, "Symbols"): the ghost family is

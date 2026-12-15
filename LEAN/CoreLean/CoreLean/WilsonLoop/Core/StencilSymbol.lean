@@ -31,8 +31,6 @@ than over the terms of the stencil (`kernelSymbol_stencilKernel`).
 * `planeWave_intCast_eq_exp_torusMomentum`: `ψ_q(v) = e^{ip_q·v}` for every `v ∈ ℤ^d`.
 * `blochFibre_stencilOp_eq_stencilSymbol`, `blochFibre_stencilOp_planeWave`: the fibre of a
   stencil at a character of momentum `p`, for instance the plane wave of `q`, is its symbol at `p`.
-* `blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave`: the fibre of `T' M_{ψ_q} T`
-  at the plane wave of `q'` is `T'^(p_{q'} + p_q) T^(p_{q'})`.
 * `hasFibreSymbol_stencilOp`: so the stencil has the fibre symbol `stencilSymbol`.
 * `kernelSymbol_stencilKernel`: `stencilSymbol` is the symbol of the limit kernel of the stencil.
 * `continuous_stencilSymbol`, `stencilSymbol_add_of_mem_cubicLattice`: the symbol is continuous
@@ -116,33 +114,6 @@ theorem blochFibre_stencilOp_planeWave [NeZero N] (q : Fin d → ZMod N) (v : P 
         (stencilOp (fun r i ↦ (v r i : ZMod N)) A) =
       stencilSymbol v A (torusMomentum q) :=
   blochFibre_stencilOp_eq_stencilSymbol (planeWave_intCast_eq_exp_torusMomentum q) v A
-
-/-- **A vertex between two stencils, with a plane wave inserted, is a product of symbols at the
-shifted momenta** (Supplement `S-sec:symbols`, "Symbols": the internal lines of the one-loop
-integrand are at the quasi-momenta `p'` and `p' + p`).  The modulation by the plane wave `ψ_q`
-between the stencils `T = stencilOp v A` and `T' = stencilOp v' A'`, the form of the first order
-terms of the operators along the plane wave `ψ_q`, shifts the quasi-momenta by `ψ_q`
-(`IsTwistedIntertwiningMap.blochFibre_comp`), so the fibre of `T' M_{ψ_q} T` at the plane wave of
-`q'` is `T'^(p_{q'} + p_q) T^(p_{q'})`. -/
-theorem blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave [NeZero N]
-    {ι'' U : Type*} [Fintype ι'] [AddCommGroup U] [Module ℂ U] (q q' : Fin d → ZMod N)
-    (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[ℂ] W) {P' : Type*} [Fintype P']
-    (v' : P' → Fin d → ℤ) (A' : P' → ι'' → ι' → W →ₗ[ℂ] U) :
-    blochFibre ((FundamentalChart.self (Fin d → ZMod N)).prodSnd ι)
-        ((FundamentalChart.self (Fin d → ZMod N)).prodSnd ι'') (planeWave q')
-        (stencilOp (fun r i ↦ (v' r i : ZMod N)) A' ∘ₗ modulationOp ι' W (planeWave q) ∘ₗ
-          stencilOp (fun r i ↦ (v r i : ZMod N)) A) =
-      stencilSymbol v' A' (torusMomentum q' + torusMomentum q) ∘ₗ
-        stencilSymbol v A (torusMomentum q') := by
-  have hT := (isTwistedIntertwiningMap_modulationOp (ι := ι') (V := W) (planeWave q)).comp
-    (isIntertwiningMap_stencilOp (fun r i ↦ (v r i : ZMod N)) A).isTwistedIntertwiningMap
-  rw [hT.blochFibre_comp (c' := (FundamentalChart.self _).prodSnd ι'), blochFibre_modulationOp_comp,
-    blochFibre_stencilOp_planeWave, add_zero, blochFibre_stencilOp_eq_stencilSymbol]
-  intro u
-  rw [AddChar.add_apply, planeWave_intCast_eq_exp_torusMomentum,
-    planeWave_intCast_eq_exp_torusMomentum, ← Complex.exp_add, ← mul_add]
-  rw [add_comm]
-  simp only [PiLp.add_apply, add_mul, Finset.sum_add_distrib, Complex.ofReal_add]
 
 /-- **A stencil has its symbol as fibre symbol** along every family of tori `(ℤ/K_m)^d` acting on
 themselves, from the first torus on: no torus needs to be larger than the range of the stencil
