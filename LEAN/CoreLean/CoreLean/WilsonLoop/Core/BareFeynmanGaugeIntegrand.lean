@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.StencilSymbol
+import CoreLean.WilsonLoop.Core.SymbolsAtOne
 
 /-!
 # The integrand of the bare functional through the Feynman gauge determinant
@@ -523,6 +524,11 @@ theorem IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand
     (hM : IsTorusSymbolOf {-1, 0, 1}
       (fun K q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q')) M) :
     IsInfiniteVolumeIntegrand {-1, 0, 1} 3 M := by
+  -- The planned proof bounds the terms of Step 2 by the symbols of the blocks at `b = 0`: those of
+  -- `𝐇₀` (`hessianSymbol`), of `D₀`, `D₀ᵀ` and of their products, with `𝐇₀ D₀ = 0`.
+  have _ := @hasFibreSymbol_extend_levelHessian_one
+  have _ := @hasFibreSymbol_extend_covariantDerivative_comp_adjoint_one_spacing
+  have _ := @hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one_spacing
   sorry
 
 /-- **The sums of the one-loop integrand of the bare functional are the means of one
