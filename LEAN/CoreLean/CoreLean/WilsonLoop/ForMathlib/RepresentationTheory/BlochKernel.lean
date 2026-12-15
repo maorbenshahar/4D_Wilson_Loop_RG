@@ -33,6 +33,7 @@ in the quasi-momentum (Supplement `S-sec:symbols`, "Symbols").
   `Representation.cellOperator_sum`, and `Representation.cellOperator_fun_smul`,
   `Representation.cellOperator_fun_sum` for kernels written pointwise: the cell operator is linear
   in the kernel.
+* `Representation.cellOperator_comp`: cell operators compose as their kernels.
 -/
 
 open AddAction
@@ -87,6 +88,15 @@ theorem cellOperator_fun_sum [Fintype D] {P : Type*} (s : Finset P)
   congr 1
   ext d' d : 2
   simp [Finset.sum_apply]
+
+/-- **Cell operators compose as their kernels**: the composite of the cell operators with the
+kernels `κ` and `κ'` is the cell operator with the kernel `d'' d ↦ Σ_{d'} κ'(d'', d') κ(d', d)`. -/
+theorem cellOperator_comp [Fintype D] [Fintype D'] {D'' U : Type*} [AddCommGroup U] [Module k U]
+    (κ' : D'' → D' → W →ₗ[k] U) (κ : D' → D → V →ₗ[k] W) :
+    cellOperator κ' ∘ₗ cellOperator κ = cellOperator fun d'' d ↦ ∑ d', κ' d'' d' ∘ₗ κ d' d :=
+  LinearMap.ext fun _ ↦ funext fun _ ↦ by
+    simp only [LinearMap.comp_apply, cellOperator_apply, map_sum, LinearMap.sum_apply]
+    exact Finset.sum_comm
 
 variable [DecidableEq X] (c : FundamentalChart H D X) (c' : FundamentalChart H D' Y)
   (χ : AddChar H k)

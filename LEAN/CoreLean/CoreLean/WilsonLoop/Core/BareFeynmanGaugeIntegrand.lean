@@ -38,7 +38,7 @@ The rest of Steps 2–3 is split into two **sorried** leaves on a symbol `M` of
   propagator of the factor is `1`, those of the Feynman gauge and of the ghost are `s(p')⁻¹`,
   from the symbols `s(p')` of `𝐇(1) + ∂ ∂^T` and `∂^T ∂`
   (`hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one`,
-  `hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`, `Core/LaplacianFibreSymbol.lean`);
+  `hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`, `Core/SymbolsAtOne.lean`);
   the symbols of the vertices of the Feynman gauge family and of the factor are **sorried**
   (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`,
   `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`: what remains is the level Hessian `𝐇`,
@@ -298,6 +298,7 @@ theorem isTorusSymbolOf_bareFeynmanGaugePropagator
     (hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one hG atTop)).congr
     (fun _ _ _ ↦ by rw [coe_ringInverse_bareFamily_zero]; rfl) fun _ _ ↦ rfl
 
+omit [NeZero N] in
 /-- **The propagator of the ghost is the lattice Laplacian** (Supplement
 `S-eq:feynman-functional`; `S-sec:symbols`, "Symbols"): on the labels of the tori, the fibre at
 `ψ_{q'}`, `q' ∉ ℤq`, of the complex extension of the inverse of `D(1)ᵀ D(1) + P₀` is
@@ -321,7 +322,7 @@ theorem isTorusSymbolOf_bareGhostPropagator
     (fun _ q ↦ (isTranslationCovariant_cosetGhostOperator hG _
       (planeWave q)).isIntertwiningMap_apply_one)
     (fun _ q ↦ isUnit_cosetGhostOperator_one hG _ (planeWave q))
-    (hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one hG atTop)).congr
+    (by simpa using hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one hG 1 atTop)).congr
     (fun _ _ _ ↦ by rw [coe_ringInverse_bareFamily_zero]; rfl) fun _ _ ↦ rfl
 
 /-- **The propagator of the factor on the `0`-forms is `1`** (Supplement
@@ -525,10 +526,15 @@ theorem IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand
       (fun K q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q')) M) :
     IsInfiniteVolumeIntegrand {-1, 0, 1} 3 M := by
   -- The planned proof bounds the terms of Step 2 by the symbols of the blocks at `b = 0`: those of
-  -- `𝐇₀` (`hessianSymbol`), of `D₀`, `D₀ᵀ` and of their products, with `𝐇₀ D₀ = 0`.
+  -- `𝐇₀` (`hessianSymbol`), of `D₀`, `D₀ᵀ` and of their products, with `𝐇₀ D₀ = 0` (on the
+  -- operators and on the symbols), `𝐇₀ + D₀ D₀ᵀ = s · 1` and `D₀ᵀ D₀ = s · 1`.
   have _ := @hasFibreSymbol_extend_levelHessian_one
-  have _ := @hasFibreSymbol_extend_covariantDerivative_comp_adjoint_one_spacing
-  have _ := @hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one_spacing
+  have _ := @hasFibreSymbol_extend_covariantDerivative_comp_adjoint_one_eq_comp
+  have _ := @hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one_eq_comp
+  have _ := @levelHessian_one_comp_covariantDerivative_one
+  have _ := @hessianSymbol_comp_forwardDifferenceSymbol
+  have _ := @hessianSymbol_add_forwardDifferenceSymbol_comp
+  have _ := @backwardDifferenceSymbol_comp_forwardDifferenceSymbol
   sorry
 
 /-- **The sums of the one-loop integrand of the bare functional are the means of one

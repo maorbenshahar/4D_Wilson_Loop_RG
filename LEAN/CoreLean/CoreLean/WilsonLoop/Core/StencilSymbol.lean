@@ -35,6 +35,9 @@ than over the terms of the stencil (`kernelSymbol_stencilKernel`).
 * `kernelSymbol_stencilKernel`: `stencilSymbol` is the symbol of the limit kernel of the stencil.
 * `continuous_stencilSymbol`, `stencilSymbol_add_of_mem_cubicLattice`: the symbol is continuous
   and periodic modulo `2π ℤ^d` (the latter through `kernelSymbol_add_of_mem_cubicLattice`).
+* `stencilSymbol_smul`, `stencilSymbol_smul_smul_id`: the symbol is linear in the coefficients.
+* `cellOperator_smul_id_comp`: matrices acting on the values at the components of the cells
+  compose as matrices.
 * `stencilSymbol_smul_id`: the symbol of a stencil with real scalar coefficients is its matrix,
   `s • id` if its matrix is `s • 1` (`stencilSymbol_smul_id_eq_smul_id`,
   `stencilSymbol_smul_id_add_eq_smul_id`);
@@ -168,6 +171,18 @@ theorem stencilSymbol_add_of_mem_cubicLattice (v : P → Fin d → ℤ) (A : P �
   rw [← kernelSymbol_stencilKernel v A hS, ← kernelSymbol_stencilKernel v A hS,
     kernelSymbol_add_of_mem_cubicLattice _ _ _ hℓ]
 
+/-- **The symbol of a stencil is linear in the coefficients**: the coefficients `c • A` give `c`
+times the symbol of the coefficients `A`. -/
+theorem stencilSymbol_smul (v : P → Fin d → ℤ) (c : ℂ) (A : P → ι' → ι → V →ₗ[ℂ] W)
+    (p : EuclideanSpace ℝ (Fin d)) :
+    stencilSymbol v (c • A) p = c • stencilSymbol v A p := by
+  simp only [stencilSymbol, Finset.smul_sum, smul_comm c]
+  congr 1
+  funext r
+  congr 1
+  refine LinearMap.ext fun w ↦ funext fun b ↦ ?_
+  simp [cellOperator_apply, Finset.smul_sum]
+
 /-! ### Stencils with real scalar coefficients -/
 
 section Scalar
@@ -218,6 +233,34 @@ theorem stencilSymbol_smul_id (v : P → Fin d → ℤ) (c : P → ι' → ι �
   simp only [stencilSymbol, ← cellOperator_smul, ← cellOperator_sum, cellOperator_apply]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   simp [Finset.sum_apply, Finset.sum_smul, mul_smul, Complex.coe_smul]
+
+/-- **The coefficients `b • c` of a stencil with real scalar coefficients give `b` times the
+symbol of the coefficients `c`** (`stencilSymbol_smul`).  At the spacing `a` the differences have
+the coefficients `a⁻¹ • d0Coeff`, `a⁻¹ • ds1Coeff`. -/
+theorem stencilSymbol_smul_smul_id (v : P → Fin d → ℤ) (b : ℝ) (c : P → ι' → ι → ℝ)
+    (p : EuclideanSpace ℝ (Fin d)) :
+    stencilSymbol v (fun r i' i ↦ (b • c) r i' i • (LinearMap.id : V →ₗ[ℂ] V)) p =
+      (b : ℂ) • stencilSymbol v (fun r i' i ↦ c r i' i • (LinearMap.id : V →ₗ[ℂ] V)) p := by
+  rw [← stencilSymbol_smul]
+  congr 1
+  funext r i' i
+  simp [mul_smul, Complex.coe_smul]
+
+/-- **Matrices acting on the values at the components of the cells compose as matrices**:
+`M` and `M'` acting on the cells `ι'' × Unit` and `ι' × Unit` compose to `M M'`
+(`cellOperator_comp`). -/
+theorem cellOperator_smul_id_comp {ι'' : Type*} [Fintype ι'] (M : Matrix ι'' ι' ℂ)
+    (M' : Matrix ι' ι ℂ) :
+    (cellOperator fun (b : ι'' × Unit) (a : ι' × Unit) ↦
+        M b.1 a.1 • (LinearMap.id : V →ₗ[ℂ] V)) ∘ₗ
+        (cellOperator fun (b : ι' × Unit) (a : ι × Unit) ↦
+          M' b.1 a.1 • (LinearMap.id : V →ₗ[ℂ] V)) =
+      cellOperator fun (b : ι'' × Unit) (a : ι × Unit) ↦ (M * M') b.1 a.1 • LinearMap.id := by
+  rw [cellOperator_comp]
+  congr 1
+  funext b a
+  simp [Matrix.mul_apply, Finset.sum_smul, Fintype.sum_prod_type, LinearMap.comp_smul, smul_smul,
+    mul_comm]
 
 /-- **The matrix `s • 1` acts on the cells `ι × Unit` as `s • id`.** -/
 theorem cellOperator_smul_one_smul_id [DecidableEq ι] (s : ℂ) :

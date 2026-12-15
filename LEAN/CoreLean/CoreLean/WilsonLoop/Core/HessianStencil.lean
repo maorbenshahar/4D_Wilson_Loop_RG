@@ -19,13 +19,14 @@ and of the coarse gauge actions `D̄_j(1)` in Supplement `S-sec:symbols`, "Symbo
 ## Main definitions
 
 * `unitShift σ`: the shifts `0` and `σ e_ρ` of the differences.
-* `d0Coeff`, `d1Coeff`, `ds2Coeff`: the coefficients of `∂` on the `0`-forms and the `1`-forms
-  and of `∂^T` on the `2`-forms.
+* `d0Coeff`, `ds1Coeff`, `d1Coeff`, `ds2Coeff`: the coefficients of `∂` on the `0`-forms, of
+  `∂^T` on the `1`-forms, of `∂` on the `1`-forms and of `∂^T` on the `2`-forms.
 * `hessShift`, `hessCoeff`: the shifts and the coefficients of `𝐇(1) = ∂^T ∂`.
 
 ## Main statements
 
-* `D0L_one_apply`, `D1_one_apply`, `Ds2_one_apply`: `∂` and `∂^T` are stencils.
+* `D0L_one_apply`, `Ds1_one_apply`, `D1_one_apply`, `Ds2_one_apply`: `∂` and `∂^T` are
+  stencils.
 * `extend_covariantDerivative_one`: so is the complex extension of `covariantDerivative hG a 1`,
   on the fields `Unit × Site n`.
 * `hessLin_one_apply`: `𝐇(1)` is the stencil of the shifts `hessShift` and the coefficients
@@ -82,6 +83,24 @@ theorem D0L_one_apply (a : ℝ) (l : Form0 N n) (μ : Fin 4) (x : Site n) :
   simp [SequenceOperators.D0L, D0, Dfw, d0Coeff, intCast_unitShift_none, intCast_unitShift_some,
     ← Complex.coe_smul, sub_eq_add_neg, add_comm]
 
+/-- **The coefficients of the divergence `∂ᵀ` of the `1`-forms**, the transposes of those of the
+gradient (`d0Coeff`): with the shifts `0` and `-e_ρ` (`unitShift (-1)`),
+`(∂ᵀ A)(x) = Σ_μ (A_μ(x - e_μ) - A_μ(x))` (Core `def:differences`). -/
+def ds1Coeff : Option (Fin 4) → Unit → Fin 4 → ℝ :=
+  fun r _ μ ↦ d0Coeff r μ ()
+
+/-- **Upstream's divergence at `U = 1` is a stencil**, the backward differences
+`(D^* A)(x) = a⁻¹ Σ_μ (A_μ(x - e_μ) - A_μ(x))` at the spacing `a`, with values on the fields
+`Unit × Site n` with one component (Core `def:differences`(i), (v)); the companion of
+`D0L_one_apply`. -/
+theorem Ds1_one_apply (a : ℝ) (A : Form1 N n) (x : Site n) :
+    Ds1 (a : ℂ) (1 : Config N n) A x = scalarStencilOp ℂ
+      (fun r μ ↦ (unitShift (-1) r μ : ZMod n)) (a⁻¹ • ds1Coeff)
+        (fun b : Fin 4 × Site n ↦ A b.1 b.2) ((), x) := by
+  rw [scalarStencilOp_apply, Fintype.sum_option]
+  simp [Ds1, Dbw, ds1Coeff, d0Coeff, intCast_unitShift_none, intCast_unitShift_some,
+    ← Complex.coe_smul, sub_eq_add_neg, Finset.sum_add_distrib, add_comm]
+
 /-- **The coefficients of the differential `∂` of the `1`-forms**: `(∂A)_{μν}(x)` is
 `A_ν(x + e_μ) - A_μ(x + e_ν) + A_μ(x) - A_ν(x)`. -/
 def d1Coeff : Option (Fin 4) → Fin 4 × Fin 4 → Fin 4 → ℝ
@@ -124,7 +143,7 @@ theorem Ds2_one_apply (F : Form2 N n) (μ : Fin 4) (x : Site n) :
 /-- **The complex extension of the covariant derivative of the `𝔤`-valued `0`-forms at `U = 1` is
 a stencil**, the gradient at the spacing `a` on the `𝔤^c`-valued fields `Unit × Site n`
 (`D0L_one_apply`, `extendHom_compressForm01L2_eq`). -/
-theorem extend_covariantDerivative_one [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (a : ℝ) :
+theorem extend_covariantDerivative_one {G : GaugeGroup N} (hG : G.LieInput) (a : ℝ) :
     (RealForm.piLp (fun _ ↦ LieSpace.realForm hG) 2).extendHom
         (RealForm.piLp (fun _ ↦ LieSpace.realForm hG) 2)
         (covariantDerivative hG (a : ℂ) (1 : Config N n)) =

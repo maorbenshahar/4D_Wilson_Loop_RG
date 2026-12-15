@@ -9,8 +9,11 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.StencilAdjoint
 
 Supplement `S-eq:feynman-functional`: "At `U = 1` both `𝐇 + D_U D_Uᵀ` and `D_Uᵀ D_U` are the
 lattice Laplacian, with the symbol `s(ℓ)` on each component", `s(p) = Σ_μ |e^{ip_μ} - 1|²`
-(`MomentumSymbols.Del0`).  This file proves it for the complex extensions of these operators on
-the `𝔤^c`-valued forms of the tori, as fibre symbols (`HasFibreSymbol`).
+(`MomentumSymbols.Del0`).  This file sets up the stencils and proves the identities of their
+matrix symbols; the fibre symbols of the complex extensions of the operators on the
+`𝔤^c`-valued forms of the tori are derived from them in `Core.SymbolsAtOne`
+(`hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`,
+`hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one`).
 
 The covariant derivative `D = D(1)` at the spacing `a` is the forward difference
 `(Dλ)_μ(x) = a⁻¹ (λ(x + e_μ) - λ(x))`, a stencil (`ofLp_covariantDerivative_one_apply`); by
@@ -24,13 +27,10 @@ symbols of these stencils are matrices (`scalarStencilSymbol`): `f_μ = e^{ip_μ
 (`scalarStencilSymbol_unitShift_ds1Coeff`), and for `𝐇(1) = ∂ᵀ∂` the product of the symbols
 `F_{(μ,ν), i} = f_μ δ_{iν} - f_ν δ_{iμ}` of `∂` and `F'_{μ, (κ,ν)} = [ν = μ ≠ κ] f̄_κ` of `∂ᵀ`
 (`scalarStencilSymbol_hessShift_hessCoeff`).  Then `f^* f = s`
-(`conjTranspose_mul_scalarStencilSymbol_unitShift_d0Coeff`) and `F' F + f f^* = s · 1`
+(`conjTranspose_mul_scalarStencilSymbol_unitShift_d0Coeff`), `F' F + f f^* = s · 1`
 (`scalarStencilSymbol_hessShift_hessCoeff_add_mul_conjTranspose`, from
-`F' F = |f|² 1 - f f^*`, `sum_ite_ne_mul_sub_mul_ite`), which are the two statements.
-
-## Main definitions
-
-* `ds1Coeff`: the coefficients of the divergence `∂ᵀ` of the `1`-forms.
+`F' F = |f|² 1 - f f^*`, `sum_ite_ne_mul_sub_mul_ite`) and `F f = 0`
+(`scalarStencilSymbol_unitShift_d1Coeff_mul_d0Coeff`).
 
 ## Main statements
 
@@ -39,10 +39,11 @@ symbols of these stencils are matrices (`scalarStencilSymbol`): `f_μ = e^{ip_μ
 * `covariantDivergence_one`: so is the compression of upstream's `D^*_U` at `U = 1`.
 * `extendHom_adjoint_covariantDerivative_one`: the complex extension of `D(1)ᵀ` is a stencil.
 * `sum_ite_ne_mul_sub_mul_ite`: the symbol-level identity `i_g (f ∧ e_i) = ⟨g, f⟩ e_i - g_i f`.
-* `hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`: `D(1)ᵀ D(1)` has the fibre symbol
-  `s(p) · 1` along every filter on the sizes of the tori.
-* `hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one`:
-  `𝐇(1) + D(1) D(1)ᵀ` has the fibre symbol `s(p) · 1` along every filter.
+* `conjTranspose_mul_scalarStencilSymbol_unitShift_d0Coeff`,
+  `scalarStencilSymbol_hessShift_hessCoeff_add_mul_conjTranspose`: `f^* f = s` and
+  `F' F + f f^* = s · 1`.
+* `scalarStencilSymbol_unitShift_d1Coeff_mul_d0Coeff`,
+  `scalarStencilSymbol_hessShift_hessCoeff_mul_d0Coeff`: `F f = 0` and `F' F f = 0`.
 
 ## References
 
@@ -63,12 +64,6 @@ open scoped LieSpace
 variable {N n : ℕ}
 
 /-! ### The divergence and the phases of the unit shifts -/
-
-/-- **The coefficients of the divergence `∂ᵀ` of the `1`-forms**, the transposes of those of the
-gradient (`d0Coeff`): with the shifts `0` and `-e_ρ` (`unitShift (-1)`),
-`(∂ᵀ A)(x) = Σ_μ (A_μ(x - e_μ) - A_μ(x))` (Core `def:differences`). -/
-def ds1Coeff : Option (Fin 4) → Unit → Fin 4 → ℝ :=
-  fun r _ μ ↦ d0Coeff r μ ()
 
 /-- The shifts `-σ e_ρ` are the opposites of the shifts `σ e_ρ`. -/
 theorem unitShift_neg (σ : ℤ) : unitShift (-σ) = -unitShift σ := by
@@ -93,7 +88,7 @@ theorem sum_ofReal_mul_intCast_single {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 section Real
 
-variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+variable {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- **The covariant derivative at `U = 1` on the `𝔤`-valued forms is the forward difference**
 `(Dλ)_μ(x) = a⁻¹ (λ(x + e_μ) - λ(x))` (Core `def:differences`(i), (v)): its complex extension
@@ -288,110 +283,27 @@ theorem scalarStencilSymbol_hessShift_hessCoeff_add_mul_conjTranspose :
   refine Finset.sum_congr rfl fun κ _ ↦ ?_
   rw [Complex.ofReal_pow, Complex.star_def, Complex.conj_mul']
 
+/-- **The curvature of a gradient vanishes on the symbols**: `F f = 0`, the `(μ, ν)`-component
+being `f_μ f_ν - f_ν f_μ` (Core `lem:covariance`(iii) at `U = 1`). -/
+theorem scalarStencilSymbol_unitShift_d1Coeff_mul_d0Coeff :
+    scalarStencilSymbol (unitShift 1) d1Coeff p * scalarStencilSymbol (unitShift 1) d0Coeff p =
+      0 := by
+  ext b u
+  simp only [Matrix.mul_apply, scalarStencilSymbol_unitShift_d1Coeff,
+    scalarStencilSymbol_unitShift_d0Coeff, sub_mul, mul_assoc, ite_mul, one_mul, zero_mul,
+    mul_ite, mul_zero, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+    Matrix.zero_apply]
+  ring
+
+/-- **The symbol of `𝐇(1) = ∂ᵀ ∂` annihilates that of the gradient**: `F' F f = 0`
+(`scalarStencilSymbol_unitShift_d1Coeff_mul_d0Coeff`). -/
+theorem scalarStencilSymbol_hessShift_hessCoeff_mul_d0Coeff :
+    scalarStencilSymbol hessShift hessCoeff p * scalarStencilSymbol (unitShift 1) d0Coeff p =
+      0 := by
+  rw [scalarStencilSymbol_hessShift_hessCoeff, Matrix.mul_assoc,
+    scalarStencilSymbol_unitShift_d1Coeff_mul_d0Coeff, Matrix.mul_zero]
+
 end Symbols
 
-/-! ### The fibre symbols of the Laplacians -/
-
-section Laplacians
-
-attribute [local instance] AddAction.prodSnd
-
-variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
-
-/-- **The symbol of `∂^T ∂` at `U = 1` is the lattice Laplacian** (Supplement
-`S-eq:feynman-functional`: "At `U = 1` both `𝐇 + D_U D_Uᵀ` and `D_Uᵀ D_U` are the lattice
-Laplacian, with the symbol `s(ℓ)` on each component"): the fibres of the complex extension of
-`D(1)ᵀ D(1)` on the `𝔤^c`-valued `0`-forms are `s(p) · 1`, `s(p) = Σ_μ |e^{ip_μ} - 1|²`
-(`Del0`), on every torus, hence along every filter `l` on the sizes of the tori.  The complex
-extensions of `D(1)` and `D(1)ᵀ` are the forward and the backward differences
-(`extend_covariantDerivative_one`, `extendHom_adjoint_covariantDerivative_one`), whose composite
-is a stencil with the symbol `f^* f = s`
-(`conjTranspose_mul_scalarStencilSymbol_unitShift_d0Coeff`). -/
-theorem hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one (l : Filter ℕ+) :
-    HasFibreSymbol l (fun K : ℕ+ ↦ FundamentalChart.self (Site K))
-      (fun K : ℕ+ ↦ FundamentalChart.self (Site K))
-      (fun K : ℕ+ ↦ (RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2).extend
-        ((covariantDerivative hG 1 (1 : Config N K)).adjoint ∘ₗ
-          covariantDerivative hG 1 (1 : Config N K)))
-      fun p ↦ (Del0 p.ofLp : ℂ) • 1 := by
-  set c : Option (Fin 4) × Option (Fin 4) → Unit → Unit → ℝ :=
-    fun q i'' i ↦ ∑ μ, ds1Coeff q.1 i'' μ * d0Coeff q.2 μ i
-  have hT (K : ℕ+) : (RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2).extend
-      ((covariantDerivative hG 1 (1 : Config N K)).adjoint ∘ₗ
-        covariantDerivative hG 1 (1 : Config N K)) =
-      LinearMap.funLeft ℂ _ (fun x : Site K ↦ ((), x)) ∘ₗ
-        (scalarStencilOp ℂ (fun q μ ↦ (hessShift q μ : ZMod K)) c ∘ₗ
-          LinearMap.funLeft ℂ _ Prod.snd) := by
-    rw [← RealForm.extendHom_self, RealForm.extendHom_comp _
-      (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2), ← Complex.ofReal_one,
-      extend_covariantDerivative_one, extendHom_adjoint_covariantDerivative_one, inv_one,
-      one_smul, one_smul, LinearMap.comp_assoc,
-      ← LinearMap.comp_assoc (LinearMap.funLeft ℂ _ Prod.snd), scalarStencilOp_intCast_comp]
-    rfl
-  have hM (p : EuclideanSpace ℝ (Fin 4)) :
-      scalarStencilSymbol hessShift c p = (Del0 p.ofLp : ℂ) • 1 := by
-    rw [show hessShift = fun q ↦ unitShift (-1) q.1 + unitShift 1 q.2 from rfl,
-      scalarStencilSymbol_comp (unitShift 1) d0Coeff (unitShift (-1)) ds1Coeff p,
-      scalarStencilSymbol_unitShift_ds1Coeff,
-      conjTranspose_mul_scalarStencilSymbol_unitShift_d0Coeff]
-  have key := ((hasFibreSymbol_stencilOp l (K := fun K : ℕ+ ↦ (K : ℕ)) hessShift
-    fun q i'' i ↦ c q i'' i • (LinearMap.id : G.lieCSubmodule hG →ₗ[ℂ] _)).comp_funLeft_snd
-    ).funLeft_comp ()
-  convert key using 1
-  · exact funext hT
-  · funext p
-    rw [stencilSymbol_smul_id_eq_smul_id (hM p)]
-    rfl
-
-/-- **The symbol of `𝐇(1) + ∂ ∂^T` is the lattice Laplacian** (Supplement
-`S-eq:feynman-functional`): the fibres of the complex extension of `𝐇(1) + D(1) D(1)ᵀ` on the
-`𝔤^c`-valued `1`-forms are `s(p) · 1`, `s(p) = Σ_μ |e^{ip_μ} - 1|²` (`Del0`), on every torus,
-hence along every filter `l` on the sizes of the tori.
-The complex extensions of `𝐇(1)`, `D(1)` and `D(1)ᵀ` are stencils (`extend_levelHessian_one`,
-`extend_covariantDerivative_one`, `extendHom_adjoint_covariantDerivative_one`), with the symbols
-`F' F` and `f f^*`, whose sum is `s · 1`
-(`scalarStencilSymbol_hessShift_hessCoeff_add_mul_conjTranspose`). -/
-theorem hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one
-    (l : Filter ℕ+) :
-    HasFibreSymbol l
-      (fun K : ℕ+ ↦ (FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K : ℕ+ ↦ (FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K : ℕ+ ↦ (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2).extend
-        (levelHessian hG (1 : Config N K) + covariantDerivative hG 1 (1 : Config N K) ∘ₗ
-          (covariantDerivative hG 1 (1 : Config N K)).adjoint))
-      fun p ↦ (Del0 p.ofLp : ℂ) • 1 := by
-  set v : Option (Fin 4) × Option (Fin 4) → Fin 4 → ℤ :=
-    fun q ↦ unitShift 1 q.1 + unitShift (-1) q.2
-  set c : Option (Fin 4) × Option (Fin 4) → Fin 4 → Fin 4 → ℝ :=
-    fun q i'' i ↦ ∑ u, d0Coeff q.1 i'' u * ds1Coeff q.2 u i
-  have hT (K : ℕ+) : (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2).extend
-      (levelHessian hG (1 : Config N K) + covariantDerivative hG 1 (1 : Config N K) ∘ₗ
-        (covariantDerivative hG 1 (1 : Config N K)).adjoint) =
-      scalarStencilOp ℂ (fun q μ ↦ (hessShift q μ : ZMod K)) hessCoeff +
-        scalarStencilOp ℂ (fun q μ ↦ (v q μ : ZMod K)) c := by
-    have hj : LinearMap.funLeft ℂ (G.lieCSubmodule hG) (Prod.snd : Unit × Site K → Site K) ∘ₗ
-        LinearMap.funLeft ℂ _ (fun x : Site K ↦ ((), x)) = LinearMap.id :=
-      LinearMap.ext fun _ ↦ rfl
-    rw [RealForm.extend_add, extend_levelHessian_one, ← RealForm.extendHom_self,
-      RealForm.extendHom_comp _ (RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2),
-      ← Complex.ofReal_one, extend_covariantDerivative_one,
-      extendHom_adjoint_covariantDerivative_one, inv_one, one_smul, one_smul, LinearMap.comp_assoc,
-      ← LinearMap.comp_assoc _ (LinearMap.funLeft ℂ _ fun x : Site K ↦ ((), x)), hj,
-      LinearMap.id_comp, scalarStencilOp_intCast_comp]
-  have hM (p : EuclideanSpace ℝ (Fin 4)) :
-      scalarStencilSymbol hessShift hessCoeff p + scalarStencilSymbol v c p =
-        (Del0 p.ofLp : ℂ) • 1 := by
-    rw [scalarStencilSymbol_comp (unitShift (-1)) ds1Coeff (unitShift 1) d0Coeff p,
-      scalarStencilSymbol_unitShift_ds1Coeff,
-      scalarStencilSymbol_hessShift_hessCoeff_add_mul_conjTranspose]
-  have key := (hasFibreSymbol_stencilOp l (K := fun K : ℕ+ ↦ (K : ℕ)) hessShift
-    fun q i'' i ↦ hessCoeff q i'' i • (LinearMap.id : G.lieCSubmodule hG →ₗ[ℂ] _)).add
-    (hasFibreSymbol_stencilOp l (K := fun K : ℕ+ ↦ (K : ℕ)) v
-      fun q i'' i ↦ c q i'' i • (LinearMap.id : G.lieCSubmodule hG →ₗ[ℂ] _))
-  convert key using 1
-  · exact funext hT
-  · exact funext fun p ↦ (stencilSymbol_smul_id_add_eq_smul_id (hM p)).symm
-
-end Laplacians
 
 end CoreLean.WilsonLoop
