@@ -28,6 +28,9 @@ propagator.
 * `norm_sq_div_pi_sq_le_Del0_ofLp`: `|p|²/π² ≤ s(p)` when all `|p_μ| ≤ 4π/3` (the source has
   `(36/25π²) |p|²` for `|p_μ| ≤ 5π/4`; in the Brillouin zone `MomentumSymbols.Del0_bounds` gives
   `4/π²`).
+* `Del0_ofLp_mem_Icc_momentumDist_sq`, `inv_Del0_ofLp_le`: `(4/π²) d(p)² ≤ s(p) ≤ d(p)²` with `d`
+  the distance to `2πℤ⁴`, so that `s(p)⁻¹ ≤ (π²/4) d(p)⁻²`;
+  `norm_exp_I_mul_sub_one_le_momentumDist`: `|e^{ip_μ} - 1| ≤ d(p)`.
 * `abs_norm_sq_sub_Del0_ofLp_le`: `|r_s(p)| ≤ |p|⁴/12`.
 * `secondDiffClassWith_norm_sq_sub_Del0_add`: `r_s(ℓ + ξ) ∈ DC(4)` on `|ξ| ≤ |ℓ|/2`.
 * `secondDiffClass_Del0_add`: `s(ℓ + ξ) ∈ DC(2)` on the inner regions.
@@ -92,6 +95,52 @@ theorem norm_sq_div_pi_sq_le_Del0_ofLp {p : EuclideanSpace ℝ (Fin 4)}
   refine Finset.sum_le_sum fun μ _ ↦ ?_
   rw [Real.norm_eq_abs, sq_abs]
   exact Real.sq_div_pi_sq_le_norm_exp_I_mul_ofReal_sub_one_sq (hp μ)
+
+/-- **The symbol of the lattice Laplacian is comparable to the square of the distance to the
+lattice** (Supplement `S-prop:bare-polarisation`, Step 2: "`s ≥ (4/π²) a²`"):
+`(4/π²) d(p)² ≤ s(p) ≤ d(p)²`, from `MomentumSymbols.Del0_bounds` at the translate of `p` in the
+Brillouin zone (`exists_add_mem_cube_momentumDist_eq`), `s` being periodic. -/
+theorem Del0_ofLp_mem_Icc_momentumDist_sq (p : EuclideanSpace ℝ (Fin 4)) :
+    Del0 p.ofLp ∈ Icc (4 / π ^ 2 * momentumDist p ^ 2) (momentumDist p ^ 2) := by
+  obtain ⟨g, hg, hgp, hd⟩ := exists_add_mem_cube_momentumDist_eq p
+  have h := Del0_bounds (p := (g + p).ofLp) hgp
+  rw [show Del0 (g + p).ofLp = Del0 p.ofLp by
+    rw [add_comm g, Del0_ofLp_add_of_mem_cubicLattice p hg]] at h
+  rw [hd, EuclideanSpace.norm_sq_eq]
+  simpa only [Real.norm_eq_abs, sq_abs, mem_Icc] using h
+
+/-- **`s(p) ≥ (4/π²) d(p)²`** (Supplement `S-prop:bare-polarisation`, Step 2). -/
+theorem four_div_pi_sq_mul_momentumDist_sq_le_Del0_ofLp (p : EuclideanSpace ℝ (Fin 4)) :
+    4 / π ^ 2 * momentumDist p ^ 2 ≤ Del0 p.ofLp :=
+  (Del0_ofLp_mem_Icc_momentumDist_sq p).1
+
+/-- **`s(p) ≤ d(p)²`**. -/
+theorem Del0_ofLp_le_momentumDist_sq (p : EuclideanSpace ℝ (Fin 4)) :
+    Del0 p.ofLp ≤ momentumDist p ^ 2 :=
+  (Del0_ofLp_mem_Icc_momentumDist_sq p).2
+
+/-- **The propagator of the lattice Laplacian is singular of degree `2`**:
+`s(p)⁻¹ ≤ (π²/4) d(p)⁻²` (`four_div_pi_sq_mul_momentumDist_sq_le_Del0_ofLp`). -/
+theorem inv_Del0_ofLp_le (p : EuclideanSpace ℝ (Fin 4)) :
+    (Del0 p.ofLp)⁻¹ ≤ π ^ 2 / 4 * (momentumDist p ^ 2)⁻¹ := by
+  rcases (momentumDist_nonneg p).eq_or_lt with h | h
+  · have hs : Del0 p.ofLp = 0 := le_antisymm
+      (by simpa [← h] using Del0_ofLp_le_momentumDist_sq p) (Del0_nonneg _)
+    simp [hs, ← h]
+  have hd : 0 < 4 / π ^ 2 * momentumDist p ^ 2 := by positivity
+  calc (Del0 p.ofLp)⁻¹ ≤ (4 / π ^ 2 * momentumDist p ^ 2)⁻¹ :=
+        inv_anti₀ hd (four_div_pi_sq_mul_momentumDist_sq_le_Del0_ofLp p)
+    _ = π ^ 2 / 4 * (momentumDist p ^ 2)⁻¹ := by rw [mul_inv, inv_div]
+
+/-- **Each component of the symbol of the forward difference is at most the distance to the
+lattice**: `|e^{ip_μ} - 1| ≤ d(p)`, as `|e^{ip_μ} - 1|² ≤ s(p) ≤ d(p)²`
+(`Del0_ofLp_le_momentumDist_sq`). -/
+theorem norm_exp_I_mul_sub_one_le_momentumDist (p : EuclideanSpace ℝ (Fin 4)) (μ : Fin 4) :
+    ‖Complex.exp (Complex.I * p μ) - 1‖ ≤ momentumDist p := by
+  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (momentumDist_nonneg p) two_ne_zero).1 ?_
+  refine le_trans ?_ (Del0_ofLp_le_momentumDist_sq p)
+  exact Finset.single_le_sum (f := fun ν ↦ ‖Complex.exp (Complex.I * p ν) - 1‖ ^ 2)
+    (fun _ _ ↦ by positivity) (Finset.mem_univ μ)
 
 /-- **The defect of the symbol of the lattice Laplacian is of order four**:
 `|r_s(p)| = ||p|² - s(p)| ≤ |p|⁴/12`. -/

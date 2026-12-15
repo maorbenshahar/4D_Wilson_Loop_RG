@@ -17,7 +17,8 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
 ## Main statements
 
 * `CoreLean.WilsonLoop.momentumDist_of_mem_cube`: `d(q) = |q|` on the Brillouin zone
-  `[-π, π]^ι = EuclideanSpace.cube ι π`.
+  `[-π, π]^ι = EuclideanSpace.cube ι π`, and every momentum has a translate there
+  (`CoreLean.WilsonLoop.exists_add_mem_cube_momentumDist_eq`).
 * `CoreLean.WilsonLoop.momentumDist_add_of_mem`, `CoreLean.WilsonLoop.momentumDist_neg`,
   `CoreLean.WilsonLoop.momentumDist_add_le`: `d` is periodic, even and subadditive;
   `CoreLean.WilsonLoop.lipschitzWith_momentumDist`: it is `1`-Lipschitz,
@@ -78,6 +79,14 @@ theorem momentumDist_add_of_mem {g : EuclideanSpace ℝ ι} (hg : g ∈ cubicLat
 theorem momentumDist_of_mem_cube {q : EuclideanSpace ℝ ι} (hq : q ∈ cube ι π) :
     momentumDist q = ‖q‖ :=
   infDist_cubicLattice_of_mem_cube hq
+
+/-- **Every momentum has a translate in the Brillouin zone at which `d` is the norm**: there is
+`g ∈ 2π ℤ^ι` with `g + q ∈ [-π, π]^ι`, and then `d(q) = |g + q|`. -/
+theorem exists_add_mem_cube_momentumDist_eq (q : EuclideanSpace ℝ ι) :
+    ∃ g ∈ cubicLattice ι π, g + q ∈ cube ι π ∧ momentumDist q = ‖g + q‖ := by
+  obtain ⟨g, hg, hgq⟩ := exists_add_mem_cubeIco Real.pi_pos q
+  exact ⟨g, hg, cubeIco_subset_cube hgq, by
+    rw [← momentumDist_add_of_mem hg, momentumDist_of_mem_cube (cubeIco_subset_cube hgq)]⟩
 
 /-- `d(q) ≤ |q|`, since `0` is a point of the lattice. -/
 theorem momentumDist_le_norm (q : EuclideanSpace ℝ ι) : momentumDist q ≤ ‖q‖ := by
