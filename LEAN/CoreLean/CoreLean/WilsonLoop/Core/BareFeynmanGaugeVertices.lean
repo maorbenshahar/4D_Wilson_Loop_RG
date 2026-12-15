@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
-import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
+import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
 
 /-!
 # The vertices of the families of the bare functional through the Feynman gauge determinant
@@ -22,20 +21,21 @@ of constants, and the rules of the vertex families (`IsVertexFamily.comp`,
   (`𝐇̃_S(1) = 𝐇̃_S(1) Q₀`, `cosetSchurHessian_one_comp_realBlochProj`).
 
 The vertices of the Feynman gauge family follow from the bond-local stencil form of `𝐇(e^{ib})`
-(`hasVertexSymbols_bareLevelHessianFamily`, `Core.FeynmanGaugeFamilyVertices`).  One leaf is
-**sorried**: the vertices of the Schur Hessian family.
+(`hasVertexSymbols_bareLevelHessianFamily`, `Core.FeynmanGaugeFamilyVertices`), those of the Schur
+Hessian family from its form as a composite (`exists_isVertexFamily_bareSchurHessianFamily`,
+`Core.BareSchurHessianVertices`).
 
 ## Main statements
 
 * `exists_hasVertexSymbols_bareFeynmanGaugeFamily`: the vertices of the Feynman gauge family have
   symbols.
 * `isVertexFamily_bareGhostFamily_Del0_of`: the ghost family has the symbol `s(p') · 1` at `0`.
-* `exists_hasVertexSymbols_bareGhostFamily`, `exists_isVertexFamily_ringInverse_bareGhostFamily`:
-  the ghost family and its inverses.
+* `exists_hasVertexSymbols_bareGhostFamily`: the vertices of the ghost family have symbols.
 * `isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one`: the Schur Hessian of the cosets has
   the symbol `0` at `U = 1`.
 * `exists_hasVertexSymbols_bareSchurHessianFamily`: the vertices of the Schur Hessian family have
-  symbols (**sorried**); `isVertexFamily_bareSchurHessianFamily_of`: then it is a vertex family.
+  symbols; `isVertexFamily_bareSchurHessianFamily_of`: then it is a vertex family with the symbol
+  `0` at `0`.
 * `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of`,
   `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily`: the vertices of the factor family have
   symbols, from those of the Schur Hessian family.
@@ -207,15 +207,9 @@ theorem isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one (S : Finset ℤ)
 plane waves of `q` have, on the labels of the tori, symbols in the momenta (`HasVertexSymbols`).
 At `b = 0` the symbol is `0` (`isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one`).
 
-**Sorried**: `𝐇̃_S` is built from `𝐇`, the projection `Π̃ = D Γ̃⁻¹ Dᵀ` and the inverse of the
-Feynman operator `Δ̃ = (1 - Π̃)ᵀ 𝐇 (1 - Π̃) + D Dᵀ + Q₀` (`cosetSchurHessian`), whose vertices have
-symbols by the rules of the vertex families (`IsVertexFamily.comp`, `IsVertexFamily.ringInverse`,
-`IsVertexFamily.add_const`).  The symbols at `U = 1` of `Π̃` and `Δ̃⁻¹` follow from the symbols of
-the propagators (`isTorusSymbolOf_bareGhostPropagator`,
-`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`), and the vertices of `𝐇`
-are those of its bond-local stencil (`hasVertexSymbols_bareLevelHessianFamily`); what is missing is
-the identity of `Δ̃(1)` with the Feynman gauge operator at `U = 1`, which gives the symbol of
-`Δ̃(1)⁻¹`, and the assembly. -/
+`𝐇̃_S` is built from `𝐇`, the projection `Π̃ = D Γ̃⁻¹ Dᵀ` and the inverse of the Feynman operator
+`Δ̃ = (1 - Π̃)ᵀ 𝐇 (1 - Π̃) + D Dᵀ + Q₀` (`cosetSchurHessian`), and it is a vertex family by the
+rules of the vertex families (`exists_isVertexFamily_bareSchurHessianFamily`). -/
 theorem exists_hasVertexSymbols_bareSchurHessianFamily
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
@@ -225,12 +219,8 @@ theorem exists_hasVertexSymbols_bareSchurHessianFamily
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareSchurHessianFamily hG (K := K) q) s₁ s₁' s₂ := by
-  -- The planned proof: the rules of the vertex families, from the vertices of `𝐇` (see "The
-  -- vertices" above) and the symbols at `U = 1`.
-  have _ := @IsVertexFamily.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsVertexFamily.ringInverse.{0, 0, 0, 0, 0}
-  have _ := @hasVertexSymbols_bareLevelHessianFamily
-  sorry
+  obtain ⟨_, _, _, _, h⟩ := exists_isVertexFamily_bareSchurHessianFamily hG
+  exact ⟨_, _, _, h.hasVertexSymbols⟩
 
 /-- **The Schur Hessian family is a vertex family** (`IsVertexFamily`) if its vertices have the
 symbols `h`: it is covariant under the translations (`isTranslationCovariant_cosetSchurHessian`),
@@ -259,37 +249,6 @@ theorem isVertexFamily_bareSchurHessianFamily_of
     (fun _ q ↦ isTranslationCovariant_cosetSchurHessian hG _ (planeWave q))
     (fun _ q ↦ (analyticAt_bareSchurHessianFamily hG q).contDiffAt)
     (isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one hG {0}) hS
-
-/-- **The inverses of the ghost family are a vertex family** (Supplement
-`S-prop:bare-polarisation`, Step 2: the vertices of `(Dᵀ D)⁻¹`): `b ↦ Γ̃(e^{ib})⁻¹` is a vertex
-family with the propagator `s(p')⁻¹` as symbol at `0` (`isTorusSymbolOf_bareGhostPropagator`),
-by the rule for the inverses (`IsVertexFamily.ringInverse`) from the ghost family
-(`isVertexFamily_bareGhostFamily_of`). -/
-theorem exists_isVertexFamily_ringInverse_bareGhostFamily
-    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
-    ∃ s₁ s₁' s₂, IsVertexFamily (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun K q b ↦ Ring.inverse (bareGhostFamily hG (K := K) q b))
-      (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) s₁ s₁' s₂ := by
-  -- The operators between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  exact ⟨_, _, _, (isVertexFamily_bareGhostFamily_of hG
-    (hasVertexSymbols_bareCovariantDerivativeFamily hG)
-    (hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)).ringInverse
-    (fun _ q ↦ isUnit_bareFamily_zero hG (isUnit_cosetGhostOperator_one hG _ (planeWave q)))
-    (isTorusSymbolOf_bareGhostPropagator hG)⟩
 
 /-- **The vertices of the factor family have the symbols of the Leibniz rules** (Supplement
 `S-prop:bare-polarisation`, Step 2): the factor family is `b ↦ Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1`
@@ -344,7 +303,7 @@ on the labels of the tori they have symbols in the momenta, independent of `K`
 taken fibrewise (`S-sec:symbols`, "Symbols").
 
 The rules of the vertex families reduce it to the vertices of the Schur Hessian family
-(`exists_hasVertexSymbols_bareSchurHessianFamily`, **sorried**;
+(`exists_hasVertexSymbols_bareSchurHessianFamily`;
 `exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of`). -/
 theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]

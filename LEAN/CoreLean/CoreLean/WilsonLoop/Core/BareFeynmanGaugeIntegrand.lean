@@ -33,7 +33,7 @@ the momenta (`IsTorusSymbolOf`):
   of the Feynman gauge family follow from the bond-local stencil form of the level Hessian `𝐇`
   (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`), and those of the ghost and factor families
   by the rules of the vertex families (`IsVertexFamily`), from the vertices of the Schur Hessian
-  family, which are **sorried** (`exists_hasVertexSymbols_bareSchurHessianFamily`);
+  family (`exists_hasVertexSymbols_bareSchurHessianFamily`);
 * (b) `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: a symbol has
   singularities of degree at most `3` at `p' ∈ {0, ±p}` (Step 2: the five terms of `I(ℓ, ξ)`, and
   the bubble of `B_F`), **sorried**.
