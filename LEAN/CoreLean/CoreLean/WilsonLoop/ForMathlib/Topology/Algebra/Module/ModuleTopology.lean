@@ -1,7 +1,7 @@
 import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
-# Composition of linear maps in the module topology
+# The module topology on the linear maps
 
 For modules `M`, `N`, `P` over a topological ring `R`, with the spaces of linear maps carrying
 their module topologies, the composition `(g, f) ↦ g ∘ₗ f` is jointly continuous when the space
@@ -10,16 +10,44 @@ continuous in the module topology (`IsModuleTopology.continuous_bilinear_of_fini
 is the case of the operators between finite-dimensional spaces, such as the symbols of the
 operators of a lattice on the functions on a cell.
 
+The scoped instances of `LinearMap.ModuleTopology` put the module topology on every space of
+linear maps `M →ₗ[R] N`.  On finite-dimensional spaces over `ℂ` it is the topology of every norm,
+and it asks for no norm: statements on families of operators between spaces with several norms or
+additive structures (a submodule of matrices with a matrix norm) do not depend on them.
+
+## Main definitions
+
+* `LinearMap.ModuleTopology.topologicalSpace` (scoped instance): the module topology on
+  `M →ₗ[R] N`, with the scoped instances `IsModuleTopology R (M →ₗ[R] N)` and
+  `IsTopologicalAddGroup (M →ₗ[R] N)`.
+
 ## Main statements
 
 * `LinearMap.continuous_uncurry_comp`: `(g, f) ↦ g ∘ₗ f` is continuous.
+* `Continuous.linearMap_comp`: the composite of continuous families of linear maps is continuous.
 -/
 
 namespace LinearMap
 
 variable {R M N P : Type*} [TopologicalSpace R] [CommRing R] [IsTopologicalRing R]
   [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
-  [TopologicalSpace (N →ₗ[R] P)] [IsModuleTopology R (N →ₗ[R] P)]
+
+namespace ModuleTopology
+
+/-- **The module topology on the linear maps**, as a scoped instance: the finest topology for
+which the addition and the scalar multiplication of `M →ₗ[R] N` are continuous. -/
+scoped instance topologicalSpace : TopologicalSpace (M →ₗ[R] N) := moduleTopology R _
+
+scoped instance isModuleTopology : IsModuleTopology R (M →ₗ[R] N) := ⟨rfl⟩
+
+scoped instance isTopologicalAddGroup : IsTopologicalAddGroup (M →ₗ[R] N) :=
+  IsModuleTopology.isTopologicalAddGroup R _
+
+end ModuleTopology
+
+section Comp
+
+variable [TopologicalSpace (N →ₗ[R] P)] [IsModuleTopology R (N →ₗ[R] P)]
   [TopologicalSpace (M →ₗ[R] N)] [IsModuleTopology R (M →ₗ[R] N)]
   [TopologicalSpace (M →ₗ[R] P)] [IsModuleTopology R (M →ₗ[R] P)]
 
@@ -29,4 +57,25 @@ theorem continuous_uncurry_comp [Module.Finite R (N →ₗ[R] P)] :
     Continuous (Function.uncurry fun (g : N →ₗ[R] P) (f : M →ₗ[R] N) ↦ g ∘ₗ f) :=
   IsModuleTopology.continuous_bilinear_of_finite_left (LinearMap.llcomp R M N P)
 
+end Comp
+
 end LinearMap
+
+section Comp
+
+variable {R M N P : Type*} [TopologicalSpace R] [CommRing R] [IsTopologicalRing R]
+  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
+  [TopologicalSpace (N →ₗ[R] P)] [IsModuleTopology R (N →ₗ[R] P)]
+  [TopologicalSpace (M →ₗ[R] N)] [IsModuleTopology R (M →ₗ[R] N)]
+  [TopologicalSpace (M →ₗ[R] P)] [IsModuleTopology R (M →ₗ[R] P)]
+
+/-- **The composite of continuous families of linear maps is continuous**, in the module
+topologies, when the space of the left factors is a finite module
+(`LinearMap.continuous_uncurry_comp`). -/
+@[fun_prop]
+theorem Continuous.linearMap_comp [Module.Finite R (N →ₗ[R] P)] {X : Type*} [TopologicalSpace X]
+    {g : X → N →ₗ[R] P} {f : X → M →ₗ[R] N} (hg : Continuous g) (hf : Continuous f) :
+    Continuous fun x ↦ g x ∘ₗ f x :=
+  LinearMap.continuous_uncurry_comp.comp (hg.prodMk hf)
+
+end Comp

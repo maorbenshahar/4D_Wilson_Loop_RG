@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
-import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
+import CoreLean.WilsonLoop.Core.MomentumMonomial
 import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 
@@ -26,39 +26,21 @@ momenta.  Their singularities, at `p' ≡ 0` and `p' ≡ -p`, have degree `2`, a
 
 ## Implementation notes
 
-The fields `𝔤^c` carry the `L²` operator norm of the matrices (`Matrix.Norms.L2Operator`), as in
-the statement of the bound of the bare polarisation; the operators on the cells, the operator norm.
-The continuity of the stencil symbols is proved for the module topology
-(`continuous_stencilSymbol`, `continuous_bondStencilVertexSymbol`) and read in operator norm by
-`Continuous.toContinuousLinearMap`.
+The continuity of the symbols is that of the module topology of the operators on the cells
+(`LinearMap.ModuleTopology`), in which the stencil symbols are continuous
+(`continuous_stencilSymbol`, `continuous_bondStencilVertexSymbol`): no norm on `𝔤^c` enters, so
+the sums and composites of the symbols are those of their definitions.  The bounds of the bubbles
+are stated for any normed fields `V'`; at the use site `𝔤^c` carries the `L²` operator norm of the
+matrices (`Matrix.Norms.L2Operator`), and the integrands, matrices of size `4`, the `L²` operator
+norm.
 -/
 
 open Asymptotics Filter Set CoreLean.MomentumSymbols
-open scoped Matrix.Norms.L2Operator Real
+open scoped Real LinearMap.ModuleTopology
 
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-! ### Stencil symbols in operator norm -/
-
-section Stencil
-
-variable {P ι ι' V W : Type*} [Fintype P] [Fintype ι] [Finite ι'] [NormedAddCommGroup V]
-  [NormedSpace ℂ V] [FiniteDimensional ℂ V] [NormedAddCommGroup W] [NormedSpace ℂ W] {d : ℕ}
-
-/-- **The symbol of a stencil is continuous in operator norm** (`continuous_stencilSymbol`). -/
-theorem continuous_toContinuousLinearMap_stencilSymbol (v : P → Fin d → ℤ)
-    (A : P → ι' → ι → V →ₗ[ℂ] W) :
-    Continuous fun p ↦ LinearMap.toContinuousLinearMap (stencilSymbol v A p) := by
-  have := Fintype.ofFinite ι'
-  let : TopologicalSpace ((ι × Unit → V) →ₗ[ℂ] (ι' × Unit → W)) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ ((ι × Unit → V) →ₗ[ℂ] (ι' × Unit → W)) := ⟨rfl⟩
-  have := IsModuleTopology.toContinuousAdd ℂ ((ι × Unit → V) →ₗ[ℂ] (ι' × Unit → W))
-  have := IsModuleTopology.toContinuousSMul ℂ ((ι × Unit → V) →ₗ[ℂ] (ι' × Unit → W))
-  exact (continuous_stencilSymbol v A).toContinuousLinearMap
-
-end Stencil
 
 open _root_.CoreLean.GaugeGroup
 
@@ -68,13 +50,11 @@ variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
 
 section Continuous
 
-/-- The lattice Laplacian `s(p) · 1` is continuous in operator norm. -/
-theorem continuous_toContinuousLinearMap_Del0_smul_one {W : Type*} [NormedAddCommGroup W]
-    [NormedSpace ℂ W] [FiniteDimensional ℂ W] :
-    Continuous fun p : EuclideanSpace ℝ (Fin 4) ↦
-      LinearMap.toContinuousLinearMap ((Del0 p.ofLp : ℂ) • (1 : Module.End ℂ W)) := by
-  simp only [map_smul]
-  exact (Complex.continuous_ofReal.comp (continuous_Del0.comp (PiLp.continuous_ofLp 2 _))).smul
+/-- The lattice Laplacian `s(p) · 1` is continuous in the momentum. -/
+theorem continuous_Del0_smul_one {V W : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup W]
+    [Module ℂ W] {c : V →ₗ[ℂ] W} :
+    Continuous fun p : EuclideanSpace ℝ (Fin 4) ↦ (Del0 p.ofLp : ℂ) • c :=
+  (Complex.continuous_ofReal.comp (continuous_Del0.comp (PiLp.continuous_ofLp 2 _))).smul
     continuous_const
 
 /-- **The symbols of the covariant derivative along `b ↦ e^{ib}` are continuous**: the forward
@@ -82,20 +62,20 @@ difference `f(p')` is a stencil symbol, and the vertices are `e^{ip'_ν}` times 
 theorem isContinuous_bareCovariantDerivativeSymbols :
     (bareCovariantDerivativeSymbols hG).IsContinuous where
   continuous_f₀ := by
-    simpa [bareCovariantDerivativeSymbols_f₀, forwardDifferenceSymbol] using
-      (continuous_toContinuousLinearMap_stencilSymbol _ _).clm_comp continuous_const
+    rw [bareCovariantDerivativeSymbols_f₀]
+    unfold forwardDifferenceSymbol
+    exact (continuous_stencilSymbol _ _).linearMap_comp continuous_const
   continuous_s₁ ν X := by
-    simp only [bareCovariantDerivativeSymbols_s₁, map_smul]
+    simp only [bareCovariantDerivativeSymbols_s₁]
     fun_prop
   continuous_s₁' μ X := by
-    simp only [bareCovariantDerivativeSymbols_s₁', map_smul]
+    simp only [bareCovariantDerivativeSymbols_s₁']
     fun_prop
   continuous_s₂ μ ν X := by
     simp only [bareCovariantDerivativeSymbols_s₂]
     split_ifs
-    · simp only [map_smul]
-      fun_prop
-    · simpa using continuous_const
+    · fun_prop
+    · exact continuous_const
 
 /-- **The symbols of the adjoint of the covariant derivative along `b ↦ e^{ib}` are continuous**:
 the backward difference `f(p')^*` is a stencil symbol, and the vertices are exponentials times
@@ -103,99 +83,66 @@ constant maps. -/
 theorem isContinuous_bareAdjointCovariantDerivativeSymbols :
     (bareAdjointCovariantDerivativeSymbols hG).IsContinuous where
   continuous_f₀ := by
-    simpa [bareAdjointCovariantDerivativeSymbols_f₀, backwardDifferenceSymbol] using
-      continuous_const.clm_comp (continuous_toContinuousLinearMap_stencilSymbol _ _)
+    rw [bareAdjointCovariantDerivativeSymbols_f₀]
+    unfold backwardDifferenceSymbol
+    exact continuous_const.linearMap_comp (continuous_stencilSymbol _ _)
   continuous_s₁ ν X := by
-    simp only [bareAdjointCovariantDerivativeSymbols_s₁, map_neg, map_smul]
+    simp only [bareAdjointCovariantDerivativeSymbols_s₁]
     fun_prop
   continuous_s₁' μ X := by
-    simp only [bareAdjointCovariantDerivativeSymbols_s₁', map_neg, map_smul]
+    simp only [bareAdjointCovariantDerivativeSymbols_s₁']
     fun_prop
   continuous_s₂ μ ν X := by
     simp only [bareAdjointCovariantDerivativeSymbols_s₂]
     split_ifs
-    · simp only [map_smul]
-      fun_prop
-    · simpa using continuous_const
+    · fun_prop
+    · exact continuous_const
 
 /-- **The symbols of the Hessian along `b ↦ e^{ib}` are continuous**: they are stencil symbols
 and the symbols of the vertices of a bond-local stencil, trigonometric polynomials in the momenta
 (`continuous_stencilSymbol`, `continuous_bondStencilVertexSymbol`,
 `continuous_bondStencilVertexSymbol₂`). -/
 theorem isContinuous_bareLevelHessianSymbols :
-    (bareLevelHessianSymbols hG).IsContinuous := by
-  let : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  refine ⟨?_, fun ν X ↦ ?_, fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
-  · simpa [bareLevelHessianSymbols_f₀, hessianSymbol] using
-      continuous_toContinuousLinearMap_stencilSymbol _ _
-  · rw [bareLevelHessianSymbols_s₁]
-    exact (continuous_bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-      levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) ν
-      X).toContinuousLinearMap
-  · rw [bareLevelHessianSymbols_s₁']
-    have h₀ := continuous_bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
+    (bareLevelHessianSymbols hG).IsContinuous where
+  continuous_f₀ := by
+    rw [bareLevelHessianSymbols_f₀]
+    unfold hessianSymbol
+    exact continuous_stencilSymbol _ _
+  continuous_s₁ ν X := by
+    rw [bareLevelHessianSymbols_s₁]
+    exact continuous_bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
+      levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) ν X
+  continuous_s₁' μ X := by
+    simp only [bareLevelHessianSymbols_s₁']
+    have := continuous_bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
       levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) μ X
-    have h₁ : Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
-      (x.1, -x.2) := by fun_prop
-    exact (h₀.comp' h₁).toContinuousLinearMap
-  · rw [bareLevelHessianSymbols_s₂]
-    exact (continuous_bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
-      levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) μ ν
-      X).toContinuousLinearMap
+    fun_prop
+  continuous_s₂ μ ν X := by
+    rw [bareLevelHessianSymbols_s₂]
+    exact continuous_bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
+      levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) μ ν X
 
-/-- **The symbols of the Feynman gauge family `𝐇 + D Dᵀ` are continuous**.
-
-The sum is taken componentwise (`VertexSymbols.add_s₁`, …) and not by `IsContinuous.add`: the
-latter states the sum with the instances of the normed space `𝔤^c`, and the kernel does not check
-its agreement with the sum of `bareFeynmanGaugeSymbols` in reasonable time. -/
+/-- **The symbols of the Feynman gauge family `𝐇 + D Dᵀ` are continuous**. -/
 theorem isContinuous_bareFeynmanGaugeSymbols : (bareFeynmanGaugeSymbols hG).IsContinuous := by
-  set H := bareLevelHessianSymbols hG
-  set DDt := (bareCovariantDerivativeSymbols hG).comp (bareAdjointCovariantDerivativeSymbols hG)
-  have hH := isContinuous_bareLevelHessianSymbols hG
-  have hD := (isContinuous_bareCovariantDerivativeSymbols hG).comp
-    (isContinuous_bareAdjointCovariantDerivativeSymbols hG)
-  refine ⟨?_, fun ν X ↦ ?_, fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
-  · rw [bareFeynmanGaugeSymbols_f₀]
-    exact continuous_toContinuousLinearMap_Del0_smul_one
-  · have h₁ : Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
-        LinearMap.toContinuousLinearMap (H.s₁ x.1 x.2 ν X) := hH.continuous_s₁ ν X
-    have h₂ : Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
-        LinearMap.toContinuousLinearMap (DDt.s₁ x.1 x.2 ν X) := hD.continuous_s₁ ν X
-    refine (h₁.fun_add h₂).congr fun x ↦ ?_
-    rw [bareFeynmanGaugeSymbols_s₁, VertexSymbols.add_s₁]
-    simp only [Pi.add_apply]
-    exact (map_add _ _ _).symm
-  · have h₁ : Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
-        LinearMap.toContinuousLinearMap (H.s₁' x.1 x.2 μ X) := hH.continuous_s₁' μ X
-    have h₂ : Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
-        LinearMap.toContinuousLinearMap (DDt.s₁' x.1 x.2 μ X) := hD.continuous_s₁' μ X
-    refine (h₁.fun_add h₂).congr fun x ↦ ?_
-    rw [bareFeynmanGaugeSymbols_s₁', VertexSymbols.add_s₁']
-    simp only [Pi.add_apply]
-    exact (map_add _ _ _).symm
-  · have h₁ : Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
-        LinearMap.toContinuousLinearMap (H.s₂ x.1 x.2 μ ν X) := hH.continuous_s₂ μ ν X
-    have h₂ : Continuous fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
-        LinearMap.toContinuousLinearMap (DDt.s₂ x.1 x.2 μ ν X) := hD.continuous_s₂ μ ν X
-    refine (h₁.fun_add h₂).congr fun x ↦ ?_
-    rw [bareFeynmanGaugeSymbols_s₂, VertexSymbols.add_s₂]
-    simp only [Pi.add_apply]
-    exact (map_add _ _ _).symm
+  rw [bareFeynmanGaugeSymbols]
+  exact ((isContinuous_bareLevelHessianSymbols hG).add
+    ((isContinuous_bareCovariantDerivativeSymbols hG).comp
+      (isContinuous_bareAdjointCovariantDerivativeSymbols hG))).withSymbolZero
+    continuous_Del0_smul_one
 
 /-- **The symbols of the ghost family `Dᵀ D` are continuous**. -/
 theorem isContinuous_bareGhostSymbols : (bareGhostSymbols hG).IsContinuous := by
   rw [bareGhostSymbols]
   exact ((isContinuous_bareAdjointCovariantDerivativeSymbols hG).comp
-    (isContinuous_bareCovariantDerivativeSymbols hG)).withSymbolZero
-    continuous_toContinuousLinearMap_Del0_smul_one
+    (isContinuous_bareCovariantDerivativeSymbols hG)).withSymbolZero continuous_Del0_smul_one
 
 end Continuous
 
 /-! ### The bubbles with the propagator `s⁻¹ · 1` -/
 
 section Bubble
+
+open scoped Matrix.Norms.L2Operator
 
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W] [FiniteDimensional ℂ W]
 
@@ -219,7 +166,7 @@ theorem isBigO_toContinuousLinearMap_inv_Del0_smul_one {α : Type*} (l : Filter 
     exact norm_toContinuousLinearMap_inv_Del0_smul_one_le _
 
 variable {E D V' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [Fintype D] [NormedAddCommGroup V'] [NormedSpace ℂ V'] [FiniteDimensional ℂ V']
+  [Finite D] [NormedAddCommGroup V'] [NormedSpace ℂ V'] [FiniteDimensional ℂ V']
 
 /-- **A bubble with the propagator `s⁻¹ · 1` and continuous vertices has singularities of degree
 `2`** (Supplement `S-prop:bare-polarisation`, Step 2, the integrands of `B_F` and of the ghost
@@ -234,22 +181,16 @@ theorem isBigO_oneLoopSymbol_inv_Del0_smul_one {σ : VertexSymbols E D V' D V'}
       oneLoopSymbol (fun p' ↦ (Del0 p'.ofLp : ℂ)⁻¹ • 1) σ.s₁ σ.s₁' σ.s₂ x.1 x.2)
       =O[𝓟 (regularPairs K L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π)]
         fun x ↦ ∑ k ∈ K, momentumDist (x.1 + k • x.2) ^ (-s) := by
+  have := Fintype.ofFinite D
   set S := regularPairs K L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π
-  have hK : IsCompact (EuclideanSpace.cube (Fin 4) π ×ˢ L) := EuclideanSpace.isCompact_cube.prod hL
-  have hS : MapsTo id S (EuclideanSpace.cube (Fin 4) π ×ˢ L) := fun x hx ↦ ⟨hx.2, hx.1.1⟩
-  have hS' : MapsTo (fun x ↦ (x.1 + x.2, x.2)) S
-      ((fun x ↦ (x.1 + x.2, x.2)) '' (EuclideanSpace.cube (Fin 4) π ×ˢ L)) :=
-    fun x hx ↦ mem_image_of_mem _ (hS hx)
-  have hK' := hK.image (f := fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
-    (x.1 + x.2, x.2)) (by fun_prop)
+  have hx' := isBigO_fst_one (ι := Fin 4) (S := S) inter_subset_right
+  have hx := isBigO_snd_one (S := S) hL fun x hx ↦ hx.1.1
   have h₀ := isBigO_toContinuousLinearMap_inv_Del0_smul_one (W := D → V') (𝓟 S) Prod.fst
   have h₀' := isBigO_toContinuousLinearMap_inv_Del0_smul_one (W := D → V') (𝓟 S)
     fun x ↦ x.1 + x.2
-  have h₁ := fun ν X ↦ hσ.isBigO_s₁ ν X hK hS
-  have h₁' : ∀ μ X, (fun y : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
-      LinearMap.toContinuousLinearMap (σ.s₁' (y.1 + y.2) y.2 μ X)) =O[𝓟 S] fun _ ↦ (1 : ℝ) :=
-    fun μ X ↦ (hσ.isBigO_s₁' μ X hK' hS' :)
-  have h₂ := fun μ ν X ↦ hσ.isBigO_s₂ μ ν X hK hS
+  have h₁ := fun ν X ↦ hσ.isBigO_s₁ ν X hx' hx
+  have h₁' := fun μ X ↦ hσ.isBigO_s₁' μ X (hx'.add hx) hx
+  have h₂ := fun μ ν X ↦ hσ.isBigO_s₂ μ ν X hx' hx
   have h := isBigO_oneLoopSymbol (s₀ := fun p' ↦ (Del0 p'.ofLp : ℂ)⁻¹ • 1) (s₁ := σ.s₁)
     (s₁' := σ.s₁') (s₂ := σ.s₂) (x' := Prod.fst) (x := Prod.snd)
     (w₀ := fun x ↦ momentumDist x.1 ^ (-2 : ℝ)) (w₀' := fun x ↦ momentumDist (x.1 + x.2) ^ (-2 : ℝ))

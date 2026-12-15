@@ -21,7 +21,8 @@ asymptotic bounds of composites and traces of families of operators:
 * `Continuous.toContinuousLinearMap`: a family of linear maps continuous for a module topology is
   continuous in operator norm.
 * `Continuous.isBigO_one_of_mapsTo`: a continuous function is `O(1)` on a set mapped into a
-  compact set.
+  compact set; `Continuous.isBigO_one_comp`: on a proper space, a continuous function of an
+  `O(1)` function is `O(1)`.
 
 Mathlib candidates, for `Mathlib/Topology/Algebra/Module/FiniteDimension.lean`,
 `Mathlib/Analysis/Normed/Operator/BoundedLinearMaps.lean` and
@@ -38,6 +39,16 @@ theorem Continuous.isBigO_one_of_mapsTo {α X F : Type*} [TopologicalSpace X]
     (fun y ↦ f (g y)) =O[𝓟 s] fun _ ↦ (1 : ℝ) :=
   (hf.continuousOn.isBigO_principal hK one_ne_zero).comp_tendsto
     (tendsto_principal_principal.2 hg)
+
+/-- **A continuous function of a bounded function is bounded**: on a proper space, if `g = O(1)`
+along `l`, then `f ∘ g = O(1)`, `g` staying in a closed ball, which is compact. -/
+theorem Continuous.isBigO_one_comp {α X F : Type*} [SeminormedAddCommGroup X] [ProperSpace X]
+    [SeminormedAddCommGroup F] {f : X → F} (hf : Continuous f) {g : α → X} {l : Filter α}
+    (hg : g =O[l] fun _ ↦ (1 : ℝ)) : (fun y ↦ f (g y)) =O[l] fun _ ↦ (1 : ℝ) := by
+  obtain ⟨c, hc⟩ := hg.bound
+  refine (hf.continuousOn.isBigO_principal (isCompact_closedBall (0 : X) c)
+    one_ne_zero).comp_tendsto (tendsto_principal.2 (hc.mono fun y hy ↦ ?_))
+  simpa using hy
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F G : Type*}
 
