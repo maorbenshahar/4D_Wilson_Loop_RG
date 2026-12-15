@@ -86,6 +86,51 @@ theorem extendSingle₂_ofReal [IsScalarTower ℝ ℂ M] (L : (β → E) →ₗ[
   simp_rw [extendSingle_ofReal]
   exact extendSingle_ofReal (L.flip fun b ↦ r' b • X) X r
 
+/-! ### Maps of the fields read at slots -/
+
+section FunLeft
+
+variable {J N : Type*} [Fintype J] [DecidableEq J] [AddCommMonoid N] [Module ℂ N]
+
+/-- **An additive map of the fields read at the slots `σ`**, at the fields `X 𝟙_b`:
+`Σ_b c(b) f(X 𝟙_b ∘ σ) = Σ_j c(σ j) f(X 𝟙_j)`, the field `X 𝟙_b ∘ σ` being `X` at the slots `j`
+with `σ j = b`. -/
+theorem sum_smul_apply_funLeft_single (f : (J → E) →+ N) (σ : J → β) (X : E) (c : β → ℂ) :
+    ∑ b, c b • f (funLeft ℝ E σ (Pi.single b X)) = ∑ j, c (σ j) • f (Pi.single j X) := by
+  have h (b : β) : funLeft ℝ E σ (Pi.single b X) = ∑ j, if σ j = b then Pi.single j X else 0 := by
+    ext j'
+    simp only [funLeft_apply, Finset.sum_apply, Pi.single_apply, apply_ite (fun g : J → E ↦ g j'),
+      Pi.zero_apply]
+    rw [sum_eq_single j' (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp)]
+    simp
+  simp only [h, map_sum, apply_ite f, map_zero, smul_sum, smul_ite, smul_zero]
+  rw [sum_comm]
+  exact sum_congr rfl fun j _ ↦ by simp
+
+/-- **The extension of a map of the fields read at the slots `σ`**: for `L` on the fields on `J`
+and `σ : J → β`, the extension of `h ↦ L (h ∘ σ)` at `w ⊗ X` is that of `L` at `(w ∘ σ) ⊗ X`. -/
+theorem extendSingle_comp_funLeft (L : (J → E) →ₗ[ℝ] M) (σ : J → β) (X : E) (w : β → ℂ) :
+    (L ∘ₗ funLeft ℝ E σ).extendSingle X w = L.extendSingle X (w ∘ σ) :=
+  sum_smul_apply_funLeft_single L.toAddMonoidHom σ X w
+
+/-- **The bilinear extension of a map of the fields read at the slots `σ`**: the extension of
+`(h, h') ↦ L (h ∘ σ) (h' ∘ σ)` at `w ⊗ X`, `w' ⊗ X` is that of `L` at `(w ∘ σ) ⊗ X`,
+`(w' ∘ σ) ⊗ X`. -/
+theorem extendSingle₂_compl₁₂_funLeft (L : (J → E) →ₗ[ℝ] (J → E) →ₗ[ℝ] M) (σ : J → β) (X : E)
+    (w w' : β → ℂ) :
+    extendSingle₂ (L.compl₁₂ (funLeft ℝ E σ) (funLeft ℝ E σ)) X w w' =
+      extendSingle₂ L X (w ∘ σ) (w' ∘ σ) := by
+  let f : (J → E) →+ M :=
+    { toFun h := ∑ j', w' (σ j') • L h (Pi.single j' X)
+      map_zero' := by simp
+      map_add' h h' := by simp [smul_add, sum_add_distrib] }
+  unfold extendSingle₂
+  simp only [mul_smul, ← smul_sum, compl₁₂_apply]
+  refine Eq.trans (sum_congr rfl fun b _ ↦ ?_) (sum_smul_apply_funLeft_single f σ X w)
+  exact congrArg (w b • ·) (sum_smul_apply_funLeft_single (L _).toAddMonoidHom σ X w')
+
+end FunLeft
+
 end LinearMap
 
 namespace RealForm

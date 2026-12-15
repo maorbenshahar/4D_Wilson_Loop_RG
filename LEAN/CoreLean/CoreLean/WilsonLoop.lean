@@ -864,6 +864,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
@@ -1005,6 +1006,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 import CoreLean.WilsonLoop.GaugeGroup
+import CoreLean.WilsonLoop.GaugeGroup.AdExp
 import CoreLean.WilsonLoop.GaugeGroup.AdFixedVectors
 import CoreLean.WilsonLoop.GaugeGroup.AdSchur
 import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
