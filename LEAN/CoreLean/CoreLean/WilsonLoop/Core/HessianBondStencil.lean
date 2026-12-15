@@ -23,9 +23,9 @@ with `o_k`, `dir_k` the offsets and the directions of the four bonds of `p_{μν
 `(v, w) ↦ Re q(u; v e_l, w e_k)` (`plaqHessOp`).  At `U = e^{ib}` the family
 `b ↦ 𝐇(e^{ib})` is therefore a bond-local stencil (`IsBondLocalStencil`): its shifts are the
 differences `o_l - o_k` of the bonds of a plaquette, its slots the bonds of the plaquettes through
-the site, and its coefficients `hessianCoeff`, real analytic functions of the field on the slots,
-which do not depend on the torus (`isBondLocalStencil_bareLevelHessianFamily`,
-`contDiffAt_hessianCoeff`).  Its vertices have the symbols of the bond-local stencils,
+the site, and its coefficients `levelHessianCoeff`, real analytic functions of the field on the
+slots, which do not depend on the torus (`isBondLocalStencil_bareLevelHessianFamily`,
+`contDiffAt_levelHessianCoeff`).  Its vertices have the symbols of the bond-local stencils,
 trigonometric polynomials in the momenta (`hasVertexSymbols_bareLevelHessianFamily`).
 
 ## Main definitions
@@ -37,8 +37,9 @@ trigonometric polynomials in the momenta (`hasVertexSymbols_bareLevelHessianFami
   configuration.
 * `plaqHessOp k l u`: the operator of `𝔤` of the bilinear form `(v, w) ↦ Re q(u; v e_l, w e_k)`;
   `plaqExpChart β`: the values `e^{iβ}` on the bonds.
-* `hessianShift`, `hessianSlotDir`, `hessianSlotOffset`, `hessianCoeff`: the data of the
-  bond-local stencil of `b ↦ 𝐇(e^{ib})`.
+* `levelHessianShift`, `levelHessianSlotDir`, `levelHessianSlotOffset`, `levelHessianCoeff`: the
+  data of the bond-local stencil of `b ↦ 𝐇(e^{ib})`. They are named after `levelHessian`, to keep
+  them apart from the stencil `hessShift`, `hessCoeff` of `𝐇(1)` (`extend_levelHessian_one`).
 * `bareLevelHessianFamily`: the family `b ↦ 𝐇(e^{ib})` on the bare torus.
 
 ## Main statements
@@ -47,8 +48,10 @@ trigonometric polynomials in the momenta (`hasVertexSymbols_bareLevelHessianFami
   plaquettes; `sum_plaqRestrict_single1`: against a form on one bond, the plaquettes through it.
 * `inner_ofLp_levelHessian`: the value of `𝐇(U) f` on a bond, through the plaquettes.
 * `analyticAt_plaqHessForm`, `contDiffAt_plaqHessOp`: analyticity in the configuration.
-* `isBondLocalStencil_bareLevelHessianFamily`, `contDiffAt_hessianCoeff`: `b ↦ 𝐇(e^{ib})` is a
+* `isBondLocalStencil_bareLevelHessianFamily`, `contDiffAt_levelHessianCoeff`: `b ↦ 𝐇(e^{ib})` is a
   bond-local stencil with real analytic coefficients.
+* `stencilOp_levelHessianCoeff_zero`: at `b = 0` it is the stencil `hessShift`, `hessCoeff` of
+  `𝐇(1) = ∂ᵀ ∂`.
 * `hasVertexSymbols_bareLevelHessianFamily`: its vertices have explicit symbols.
 
 ## References
@@ -150,7 +153,8 @@ end Bonds
 section Form
 
 /-- **The curvature of a `1`-form on a plaquette**: `(D_U A)_{μν}(x)` at the spacing `1` from the
-values `u` of `U` and `α` of `A` on the bonds of `p_{μν}(x)` (`D1_one_eq_plaqD1`). -/
+values `u` of `U` and `α` of `A` on the bonds of `p_{μν}(x)`; at the spacing `a` the curvature is
+`a⁻¹` times it (`D1_eq_inv_smul_plaqD1`). -/
 def plaqD1 (u : Fin 4 → GLN) (α : Fin 4 → Mat) : Mat :=
   Ad (u 0) (α 1) - α 3 - (Ad (u 3) (α 2) - α 0)
 
@@ -233,9 +237,13 @@ theorem plaqHessForm_apply (u : Fin 4 → GLN) (α α' : Fin 4 → Mat) :
 variable {n : ℕ} [NeZero n]
 
 omit [NeZero n] in
-theorem D1_one_eq_plaqD1 (U : Config N n) (A : Form1 N n) (μ ν : Fin 4) (x : Site n) :
-    D1 1 U A μ ν x = plaqD1 (plaqRestrict U μ ν x) (plaqRestrict A μ ν x) := by
-  simp [D1, Dfw, plaqD1]
+/-- At the spacing `a` the curvature `(D_U A)_{μν}(x)` is `a⁻¹` times the curvature of the values on
+the plaquette (`plaqD1`). -/
+theorem D1_eq_inv_smul_plaqD1 (a : ℂ) (U : Config N n) (A : Form1 N n) (μ ν : Fin 4)
+    (x : Site n) :
+    D1 a U A μ ν x = a⁻¹ • plaqD1 (plaqRestrict U μ ν x) (plaqRestrict A μ ν x) := by
+  simp only [D1, Dfw, plaqD1, plaqRestrict_zero, plaqRestrict_one, plaqRestrict_two,
+    plaqRestrict_three, smul_sub]
 
 omit [NeZero n] in
 theorem pexp_eq_plaqExp (U : Config N n) (A : Form1 N n) (μ ν : Fin 4) (x : Site n) :
@@ -246,29 +254,36 @@ theorem plaq_eq_plaqHol (U : Config N n) (μ ν : Fin 4) (x : Site n) :
     plaq U μ ν x = plaqHol (plaqRestrict U μ ν x) := by
   simp [plaq_eq, plaqHol]
 
-/-- **The quadratic form of the Hessian is a sum over the plaquettes** (Core `def:hessian`): at
-the spacing `1`, `⟨D_U B, D_U A⟩ + β(A, B) = Σ_x Σ_{μ<ν} q(U|_p; A|_p, B|_p)` over the plaquettes
+/-- **The quadratic form of the Hessian is a sum over the plaquettes** (Core `def:hessian`,
+`eq:hessian-form`): at the spacing `a`,
+`⟨D_U B, D_U A⟩ + β(A, B) = a² Σ_x Σ_{μ<ν} q(U|_p; A|_p, B|_p)` over the plaquettes
 `p = p_{μν}(x)` (`plaqHessForm`). -/
-theorem pair2_add_hessBil_eq_sum_plaqHessForm (U : Config N n) (A B : Form1 N n) :
-    pair2 1 (D1 1 U B) (D1 1 U A) + hessBil 1 A B U = ∑ x, ∑ μ, ∑ ν,
+theorem pair2_add_hessBil_eq_sum_plaqHessForm (a : ℂ) (U : Config N n) (A B : Form1 N n) :
+    pair2 a (D1 a U B) (D1 a U A) + hessBil a A B U = a ^ 2 * ∑ x, ∑ μ, ∑ ν,
       if μ < ν then plaqHessForm (plaqRestrict U μ ν x) (plaqRestrict A μ ν x)
         (plaqRestrict B μ ν x) else 0 := by
-  have h : pair2 1 (D1 1 U B) (D1 1 U A) = ∑ x : Site n, ∑ μ : Fin 4, ∑ ν : Fin 4,
-      if μ < ν then ntr (D1 1 U B μ ν x * D1 1 U A μ ν x) else 0 := by
-    have h₀ (μ ν : Fin 4) : (if μ < ν then pair0 1 (D1 1 U B μ ν) (D1 1 U A μ ν) else 0) =
-        ∑ x : Site n, if μ < ν then ntr (D1 1 U B μ ν x * D1 1 U A μ ν x) else 0 := by
+  have h : pair2 a (D1 a U B) (D1 a U A) = ∑ x : Site n, ∑ μ : Fin 4, ∑ ν : Fin 4,
+      if μ < ν then a ^ 4 * ntr (D1 a U B μ ν x * D1 a U A μ ν x) else 0 := by
+    have h₀ (μ ν : Fin 4) : (if μ < ν then pair0 a (D1 a U B μ ν) (D1 a U A μ ν) else 0) =
+        ∑ x : Site n, if μ < ν then a ^ 4 * ntr (D1 a U B μ ν x * D1 a U A μ ν x) else 0 := by
       split_ifs <;> simp [pair0]
     simp only [pair2, h₀]
     exact (Finset.sum_congr rfl fun μ _ ↦ Finset.sum_comm).trans Finset.sum_comm
-  rw [h, hessBil, ← Finset.sum_add_distrib]
+  have ha : a ^ 4 * (a⁻¹ * a⁻¹) = a ^ 2 := by
+    rcases eq_or_ne a 0 with rfl | ha
+    · simp
+    · field_simp
+  rw [h, hessBil, ← Finset.sum_add_distrib, Finset.mul_sum]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [← Finset.sum_add_distrib]
+  rw [← Finset.sum_add_distrib, Finset.mul_sum]
   refine Finset.sum_congr rfl fun μ _ ↦ ?_
-  rw [← Finset.sum_add_distrib]
+  rw [← Finset.sum_add_distrib, Finset.mul_sum]
   refine Finset.sum_congr rfl fun ν _ ↦ ?_
   split_ifs
-  · simp only [plaqHessForm_apply, hessTermBil, D1_one_eq_plaqD1, pexp_eq_plaqExp,
-      plaq_eq_plaqHol, one_pow, one_mul, mul_one]
+  · simp only [plaqHessForm_apply, hessTermBil, D1_eq_inv_smul_plaqD1, pexp_eq_plaqExp,
+      plaq_eq_plaqHol, smul_mul_smul_comm, add_mul, Matrix.smul_mul, ntr_add', ntr_smul]
+    rw [← ha]
+    ring
   · simp
 
 /-- **The bonds of the plaquettes through a bond** (Core `def:hessian`: `(Δ'A)(b)` reads the
@@ -394,22 +409,15 @@ the field on them. -/
 def plaqExpChart (β : Fin 4 → LieSpace hG) : Fin 4 → GLN :=
   fun m ↦ ((LieSpace.expChart (β m) : G.carrier) : GLN)
 
-/-- The exponential chart is real analytic. -/
-theorem LieSpace.analyticAt_coe_expChart (X₀ : LieSpace hG) :
-    AnalyticAt ℝ (fun X : LieSpace hG ↦ (((LieSpace.expChart X : G.carrier) : GLN) : Mat)) X₀ := by
-  simp only [LieSpace.coe_expChart, expU_val]
-  exact ((NormedSpace.exp_analytic (𝕂 := ℂ) _).restrictScalars).comp
-    ((LieSpace.val (hG := hG)).toContinuousLinearMap.analyticAt X₀).fun_const_smul
-
 /-- **The coefficients of the Hessian between two bonds of a plaquette are real analytic** in the
 field `β` on the bonds: `β ↦ C_{kl}(e^{iβ})` (`plaqHessOp`, `plaqExpChart`). -/
 theorem contDiffAt_plaqHessOp {n : WithTop ℕ∞} (k l : Fin 4) (β₀ : Fin 4 → LieSpace hG) :
     ContDiffAt ℝ n (fun β ↦ plaqHessOp hG k l (plaqExpChart hG β)) β₀ := by
   have hu (m : Fin 4) : AnalyticAt ℝ (fun β ↦ (plaqExpChart hG β m : Mat)) β₀ :=
-    (LieSpace.analyticAt_coe_expChart hG _).comp
+    (LieSpace.analyticAt_coe_expChart _).comp
       ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ LieSpace hG) m).analyticAt β₀)
   have hu' (m : Fin 4) : AnalyticAt ℝ (fun β ↦ (((plaqExpChart hG β m)⁻¹ : GLN) : Mat)) β₀ := by
-    refine ((LieSpace.analyticAt_coe_expChart hG _).comp
+    refine ((LieSpace.analyticAt_coe_expChart _).comp
       ((-ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ LieSpace hG) m).analyticAt
         β₀)).congr (.of_forall fun β ↦ ?_)
     simp [plaqExpChart, -LieSpace.coe_expChart]
@@ -440,17 +448,17 @@ variable {G : GaugeGroup N} (hG : G.LieInput)
 /-- **The shifts of the stencil of the Hessian**: for the index `(μ, ν, k, l)`, the difference
 `o_l - o_k` of the base points of the bonds `l` and `k` of the plaquette `p_{μν}` (`plaqOffset`).
 -/
-def hessianShift : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4 → ℤ
+def levelHessianShift : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4 → ℤ
   | (μ, ν, k, l) => plaqOffset μ ν l - plaqOffset μ ν k
 
 /-- **The directions of the slots of the stencil of the Hessian**: for the index `(μ, ν, k, m)`,
 the direction of the bond `m` of the plaquette `p_{μν}` (`plaqDir`). -/
-def hessianSlotDir : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4
+def levelHessianSlotDir : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4
   | (μ, ν, _, m) => plaqDir μ ν m
 
 /-- **The offsets of the slots of the stencil of the Hessian**: for the index `(μ, ν, k, m)`, the
 offset `o_m - o_k` of the bond `m` of the plaquette `p_{μν}(y - o_k)` whose bond `k` is at `y`. -/
-def hessianSlotOffset : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4 → ℤ
+def levelHessianSlotOffset : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4 → ℤ
   | (μ, ν, k, m) => plaqOffset μ ν m - plaqOffset μ ν k
 
 /-- **The coefficients of the stencil of `b ↦ 𝐇(e^{ib})`** (Core `def:hessian`): for the index
@@ -458,7 +466,7 @@ def hessianSlotOffset : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4 → ℤ
 `C_{kl}(e^{iβ})` of the plaquette `p_{μν}(y - o_k)` through the bond `(dir_k, y)`, read at the
 field `β` on the slots `(μ, ν, k, ·)`, the bonds of that plaquette (`plaqHessOp`); `0` otherwise.
 -/
-def hessianCoeff : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4 × Unit → Fin 4 × Unit →
+def levelHessianCoeff : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4 × Unit → Fin 4 × Unit →
     (Fin 4 × Fin 4 × Fin 4 × Fin 4 → LieSpace hG) → LieSpace hG →L[ℝ] LieSpace hG
   | (μ, ν, k, l), d', d => fun β ↦
     if μ < ν ∧ plaqDir μ ν k = d'.1 ∧ plaqDir μ ν l = d.1 then
@@ -466,11 +474,11 @@ def hessianCoeff : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Fin 4 × Unit → Fin 4 
 
 /-- **The coefficients of the stencil of the Hessian are real analytic** in the field on the
 slots. -/
-theorem contDiffAt_hessianCoeff {n : WithTop ℕ∞} (r : Fin 4 × Fin 4 × Fin 4 × Fin 4)
+theorem contDiffAt_levelHessianCoeff {n : WithTop ℕ∞} (r : Fin 4 × Fin 4 × Fin 4 × Fin 4)
     (d' d : Fin 4 × Unit) (β₀ : Fin 4 × Fin 4 × Fin 4 × Fin 4 → LieSpace hG) :
-    ContDiffAt ℝ n (hessianCoeff hG r d' d) β₀ := by
+    ContDiffAt ℝ n (levelHessianCoeff hG r d' d) β₀ := by
   obtain ⟨μ, ν, k, l⟩ := r
-  dsimp only [hessianCoeff]
+  dsimp only [levelHessianCoeff]
   split_ifs
   · refine (contDiffAt_plaqHessOp hG k l _).comp β₀ (contDiff_pi.2 fun m ↦ ?_).contDiffAt
     exact (ContinuousLinearMap.proj (R := ℝ)
@@ -478,14 +486,6 @@ theorem contDiffAt_hessianCoeff {n : WithTop ℕ∞} (r : Fin 4 × Fin 4 × Fin 
   · exact contDiffAt_const
 
 variable [NeZero N]
-
-omit [NeZero N] in
-/-- The pairing with the form `δ_{(ρ,y)} Z` on one bond reads the value on the bond. -/
-theorem pair1_single1_left {n : ℕ} [NeZero n] (ρ : Fin 4) (y : Site n) (Z : Mat) (T : Form1 N n) :
-    pair1 1 (single1 ρ y Z) T = ntr (Z * T ρ y) := by
-  rw [pair1, Finset.sum_eq_single ρ (fun μ _ hμ ↦ by simp [pair0, single1, hμ, ntr]) (by simp),
-    pair0, Finset.sum_eq_single y (fun x _ hx ↦ by simp [single1, hx, ntr]) (by simp)]
-  simp [single1]
 
 /-- **The value of the level Hessian on a bond** (Core `def:hessian`): against `w ∈ 𝔤`, the value
 of `𝐇(U) f` on the bond `(ρ, y)` is the sum over the plaquettes `p_{μν}(y - o_k)` whose bond `k`
@@ -498,20 +498,15 @@ theorem inner_ofLp_levelHessian {n : ℕ} [NeZero n] (U : Config N n)
         (Pi.single l (plaqRestrict (LieSpace.valForm1L2 hG n f) μ ν (y - plaqSite n μ ν k) l))
         (Pi.single k (LieSpace.val w))).re else 0 else 0 := by
   set F := LieSpace.valForm1L2 hG n f
-  have hB : ∀ μ x, single1 ρ y (LieSpace.val w) μ x ∈ G.lieC := fun μ x ↦ by
-    have h0 : (0 : Mat) ∈ G.lieC := (GaugeGroup.mem_lieCSubmodule hG).1 (Submodule.zero_mem _)
-    have hw := G.lie_subset_lieC (LieSpace.val_mem w)
-    by_cases hμ : μ = ρ
-    · subst hμ
-      by_cases hx : x = y
-      · subst hx
-        simpa [single1] using hw
-      · simpa [single1, hx] using h0
-    · simpa [single1, hμ] using h0
+  have hB : single1 ρ y (LieSpace.val w) ∈ lieForms hG :=
+    single1_mem hG ρ y (G.lie_subset_lieC (LieSpace.val_mem w))
+  have hpair := pair1_single1 1 ρ y (LieSpace.val w) (hessOp 1 hG U F)
+  have hpl := pair2_add_hessBil_eq_sum_plaqHessForm (1 : ℂ) U F (single1 ρ y (LieSpace.val w))
+  rw [one_pow, one_mul] at hpair hpl
   have hval : (levelHessian hG U f).ofLp (ρ, y) = LieSpace.proj hG (hessOp 1 hG U F ρ y) := rfl
   rw [hval, LieSpace.inner_proj, traceForm_apply, (LieSpace.isHermitian_val w).eq,
-    ← pair1_single1_left, pair1_hessOp_eq 1 hG one_ne_zero U F hB,
-    pair2_add_hessBil_eq_sum_plaqHessForm, Finset.sum_comm, Complex.re_sum]
+    ← hpair, pair1_hessOp_eq 1 hG one_ne_zero U F hB,
+    hpl, Finset.sum_comm, Complex.re_sum]
   refine Finset.sum_congr rfl fun μ _ ↦ ?_
   rw [Finset.sum_comm, Complex.re_sum]
   refine Finset.sum_congr rfl fun ν _ ↦ ?_
@@ -538,14 +533,15 @@ abbrev bareLevelHessianFamily {K : ℕ} [NeZero K] :
 `S-sec:symbols`, "Symbols"): on every torus,
 `(𝐇(e^{ib}) f)_ρ(y) = Σ_{μ<ν} Σ_{k : dir_k = ρ} Σ_l C_{kl}(e^{ib}|_{p_{μν}(y - o_k)})
 f_{dir_l}(y - o_k + o_l)`,
-with the coefficients `hessianCoeff`, which do not depend on the torus.  The value on the bond
+with the coefficients `levelHessianCoeff`, which do not depend on the torus.  The value on the bond
 `(ρ, y)` is read against the forms `δ_{(ρ,y)} w`, through the quadratic form of the Hessian
 (`pair1_hessOp_eq`), a sum over the plaquettes (`pair2_add_hessBil_eq_sum_plaqHessForm`), of which
 only those through the bond remain (`sum_plaqRestrict_single1`). -/
 theorem isBondLocalStencil_bareLevelHessianFamily (K : ℕ) [NeZero K] :
     IsBondLocalStencil ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4)) hessianShift hessianSlotDir
-      hessianSlotOffset (hessianCoeff hG) (bareLevelHessianFamily hG (K := K)) := by
+      ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4)) levelHessianShift
+      levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+      (bareLevelHessianFamily hG (K := K)) := by
   rintro b f y ⟨ρ, ⟨⟩⟩
   set U := (expField hG 1 b).toConfig
   have hsite (μ ν k m : Fin 4) : (y + fun i ↦ ((plaqOffset μ ν m - plaqOffset μ ν k) i : ZMod K)) =
@@ -553,11 +549,11 @@ theorem isBondLocalStencil_bareLevelHessianFamily (K : ℕ) [NeZero K] :
     funext i
     simp only [Pi.add_apply, Pi.sub_apply, Int.cast_sub, plaqSite]
     ring
-  have hU (μ ν k : Fin 4) : plaqExpChart hG (fun m ↦ b (hessianSlotDir (μ, ν, k, m),
-      y + fun i ↦ (hessianSlotOffset (μ, ν, k, m) i : ZMod K))) =
+  have hU (μ ν k : Fin 4) : plaqExpChart hG (fun m ↦ b (levelHessianSlotDir (μ, ν, k, m),
+      y + fun i ↦ (levelHessianSlotOffset (μ, ν, k, m) i : ZMod K))) =
         plaqRestrict U μ ν (y - plaqSite K μ ν k) := by
     funext m
-    simp only [plaqExpChart, plaqRestrict, hessianSlotDir, hessianSlotOffset, hsite]
+    simp only [plaqExpChart, plaqRestrict, levelHessianSlotDir, levelHessianSlotOffset, hsite]
     simp [U, GField.toConfig_apply]
   refine ext_inner_left ℝ fun w ↦ ?_
   simp only [AddAction.FundamentalChart.prodSnd_equiv_apply,
@@ -573,24 +569,44 @@ theorem isBondLocalStencil_bareLevelHessianFamily (K : ℕ) [NeZero K] :
     · rw [ite_eq_left hk]
       refine Finset.sum_congr rfl fun l _ ↦ ?_
       rw [Finset.sum_eq_single (plaqDir μ ν l)
-        (fun d _ hd ↦ by simp [hessianCoeff, Ne.symm hd]) (by simp)]
-      simp only [hessianCoeff, hμν, hk, and_self, ite_true, hU]
+        (fun d _ hd ↦ by simp [levelHessianCoeff, Ne.symm hd]) (by simp)]
+      simp only [levelHessianCoeff, hμν, hk, and_self, ite_true, hU]
       rw [real_inner_comm, inner_plaqHessOp_apply]
-      simp only [hessianShift, hsite]
+      simp only [levelHessianShift, hsite]
       simp [plaqRestrict]
     · rw [ite_eq_right hk]
       exact (Finset.sum_eq_zero fun l _ ↦ Finset.sum_eq_zero fun d _ ↦ by
-        simp [hessianCoeff, hk]).symm
+        simp [levelHessianCoeff, hk]).symm
   · rw [ite_eq_right hμν]
     exact (Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l _ ↦ Finset.sum_eq_zero
-      fun d _ ↦ by simp [hessianCoeff, hμν]).symm
+      fun d _ ↦ by simp [levelHessianCoeff, hμν]).symm
 
 /-- **The family `b ↦ 𝐇(e^{ib})` is real analytic, of every class `Cᵏ`, at `0`**: a bond-local
 stencil with real analytic coefficients (`IsBondLocalStencil.contDiffAt`). -/
 theorem contDiffAt_bareLevelHessianFamily {k : WithTop ℕ∞} (K : ℕ) [NeZero K] :
     ContDiffAt ℝ k (bareLevelHessianFamily hG (K := K)) 0 :=
   (isBondLocalStencil_bareLevelHessianFamily hG K).contDiffAt fun r d' d ↦
-    contDiffAt_hessianCoeff hG r d' d 0
+    contDiffAt_levelHessianCoeff hG r d' d 0
+
+/-- **At `b = 0` the stencil of `b ↦ 𝐇(e^{ib})` is the stencil of `𝐇(1) = ∂ᵀ ∂`** (Core
+`def:hessian`): the stencil of the shifts `levelHessianShift` with the complex extensions of the
+coefficients `levelHessianCoeff` at `0`, a sum over the plaquettes, and the scalar stencil of the
+shifts `hessShift` and the coefficients `hessCoeff` (`extend_levelHessian_one`) agree on the
+`𝔤^c`-valued `1`-forms, both being the complex extension of `𝐇(1)`
+(`IsBondLocalStencil.extendHom_apply_zero`). -/
+theorem stencilOp_levelHessianCoeff_zero (K : ℕ) [NeZero K]
+    (g : Fin 4 × Site K → G.lieCSubmodule hG) (ρ : Fin 4) (x : Site K) :
+    stencilOp (fun r i ↦ (levelHessianShift r i : ZMod K))
+        (fun r d' d ↦ (LieSpace.realForm hG).extendHom (LieSpace.realForm hG)
+          (levelHessianCoeff hG r d' d 0 : LieSpace hG →ₗ[ℝ] LieSpace hG))
+        (fun b : (Fin 4 × Unit) × Site K ↦ g (b.1.1, b.2)) ((ρ, ()), x) =
+      scalarStencilOp ℂ (fun q μ ↦ (hessShift q μ : ZMod K)) hessCoeff g (ρ, x) := by
+  have h := (isBondLocalStencil_bareLevelHessianFamily hG K).extendHom_apply_zero
+    (LieSpace.realForm hG) (LieSpace.realForm hG) g x (ρ, ())
+  simp only [AddAction.FundamentalChart.prodSnd_equiv_apply,
+    AddAction.FundamentalChart.self_equiv_apply] at h
+  rw [← h, bareLevelHessianFamily, bareFamily_zero, LinearMap.coe_toContinuousLinearMap,
+    RealForm.extendHom_self, extend_levelHessian_one]
 
 end Stencil
 
@@ -609,9 +625,10 @@ of the tori the symbols of its bond-local stencil (`isBondLocalStencil_bareLevel
 * `s₂(p', p)_{μν}[X] = Σ_r e^{ip'·v_r}
   C̃²_r[(δ_{κ_j μ} e^{-ip·w_j})_j ⊗ X, (δ_{κ_j ν} e^{ip·w_j})_j ⊗ X]`,
 
-with the shifts `v = hessianShift`, the slots `(κ, w) = (hessianSlotDir, hessianSlotOffset)` and
-the coefficients `C = hessianCoeff` (`bondStencilVertexSymbol`, `bondStencilVertexSymbol₂`):
-trigonometric polynomials in `(p', p)` with no singular points, independent of `K`. -/
+with the shifts `v = levelHessianShift`, the slots
+`(κ, w) = (levelHessianSlotDir, levelHessianSlotOffset)` and the coefficients
+`C = levelHessianCoeff` (`bondStencilVertexSymbol`, `bondStencilVertexSymbol₂`): trigonometric
+polynomials in `(p', p)` with no singular points, independent of `K`. -/
 theorem hasVertexSymbols_bareLevelHessianFamily
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
@@ -621,14 +638,17 @@ theorem hasVertexSymbols_bareLevelHessianFamily
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K _ ↦ bareLevelHessianFamily hG (K := K))
       (fun p' p ν X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-        hessianShift hessianSlotDir hessianSlotOffset (hessianCoeff hG) p' p ν X)
+        levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+        p' p ν X)
       (fun p' p μ X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-        hessianShift hessianSlotDir hessianSlotOffset (hessianCoeff hG) p' (-p) μ X)
+        levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+        p' (-p) μ X)
       (fun p' p μ ν X ↦ bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
-        hessianShift hessianSlotDir hessianSlotOffset (hessianCoeff hG) p' p μ ν X) :=
+        levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+        p' p μ ν X) :=
   hasVertexSymbols_of_isBondLocalStencil (LieSpace.realForm hG) (LieSpace.realForm hG)
     (fun K _ ↦ isBondLocalStencil_bareLevelHessianFamily hG K)
-    fun r d' d ↦ contDiffAt_hessianCoeff hG r d' d 0
+    fun r d' d ↦ contDiffAt_levelHessianCoeff hG r d' d 0
 
 end Vertices
 

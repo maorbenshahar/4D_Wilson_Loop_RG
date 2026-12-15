@@ -105,15 +105,18 @@ theorem hasVertexSymbols_bareFeynmanGaugeFamily_of
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q)
       (fun p' p ν X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          hessianShift hessianSlotDir hessianSlotOffset (hessianCoeff hG) p' p ν X +
+          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+          p' p ν X +
         (s₁ p' p ν X ∘ₗ backwardDifferenceSymbol hG p' +
           forwardDifferenceSymbol hG (p' + p) ∘ₗ t₁ p' p ν X))
       (fun p' p μ X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          hessianShift hessianSlotDir hessianSlotOffset (hessianCoeff hG) p' (-p) μ X +
+          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+          p' (-p) μ X +
         (s₁' p' p μ X ∘ₗ backwardDifferenceSymbol hG p' +
           forwardDifferenceSymbol hG (p' - p) ∘ₗ t₁' p' p μ X))
       (fun p' p μ ν X ↦ bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
-          hessianShift hessianSlotDir hessianSlotOffset (hessianCoeff hG) p' p μ ν X +
+          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+          p' p μ ν X +
         (s₂ p' p μ ν X ∘ₗ backwardDifferenceSymbol hG p' + s₁' (p' + p) p μ X ∘ₗ t₁ p' p ν X +
           s₁ (p' - p) p ν X ∘ₗ t₁' p' p μ X + forwardDifferenceSymbol hG p' ∘ₗ t₂ p' p μ ν X)) := by
   have := IsModuleTopology.toContinuousAdd ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))
@@ -157,7 +160,8 @@ theorem hasVertexSymbols_bareFeynmanGaugeFamily
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q)
       (fun p' p ν X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          hessianShift hessianSlotDir hessianSlotOffset (hessianCoeff hG) p' p ν X +
+          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+          p' p ν X +
         ((Complex.exp (Complex.I * (p' ν : ℂ)) •
           (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (ν, ()) ∘ₗ
             extendAd hG X ∘ₗ LinearMap.proj ())) ∘ₗ backwardDifferenceSymbol hG p' +
@@ -166,7 +170,8 @@ theorem hasVertexSymbols_bareFeynmanGaugeFamily
               (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
                 LinearMap.proj (ν, ()))))))
       (fun p' p μ X ↦ bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-          hessianShift hessianSlotDir hessianSlotOffset (hessianCoeff hG) p' (-p) μ X +
+          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+          p' (-p) μ X +
         ((Complex.exp (Complex.I * (p' μ : ℂ)) •
           (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (μ, ()) ∘ₗ
             extendAd hG X ∘ₗ LinearMap.proj ())) ∘ₗ backwardDifferenceSymbol hG p' +
@@ -175,7 +180,8 @@ theorem hasVertexSymbols_bareFeynmanGaugeFamily
               (LinearMap.single ℂ (fun _ : Unit ↦ G.lieCSubmodule hG) () ∘ₗ extendAd hG X ∘ₗ
                 LinearMap.proj (μ, ()))))))
       (fun p' p μ ν X ↦ bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
-          hessianShift hessianSlotDir hessianSlotOffset (hessianCoeff hG) p' p μ ν X +
+          levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
+          p' p μ ν X +
         ((if μ = ν then Complex.exp (Complex.I * (p' μ : ℂ)) •
             (LinearMap.single ℂ (fun _ : Fin 4 × Unit ↦ G.lieCSubmodule hG) (μ, ()) ∘ₗ
               extendAd hG X ∘ₗ extendAd hG X ∘ₗ LinearMap.proj ()) else 0) ∘ₗ

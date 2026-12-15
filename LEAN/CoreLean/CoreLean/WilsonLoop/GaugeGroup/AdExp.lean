@@ -23,6 +23,7 @@ twice.
 
 ## Main statements
 
+* `LieSpace.analyticAt_coe_expChart`: `X ↦ e^{iX}` is real analytic.
 * `LieSpace.analyticAt_adExp`: `β ↦ Ad(e^{iβ})` is real analytic.
 * `LieSpace.fderiv_adExp_zero_apply`: `D Ad(e^{i·})(0)[X] = ⁅X, ·⁆`.
 * `LieSpace.fderiv_fderiv_adExp_zero_apply_self`: `D² Ad(e^{i·})(0)[X, X] = ⁅X, ⁅X, ·⁆⁆`.
@@ -98,6 +99,16 @@ theorem adExp_apply_eq_projL (β Y : LieSpace hG) :
       NormedSpace.exp (-(Complex.I • val β))) := by
   rw [adExp_apply, adHom_apply, coe_projL, ← proj_val (adIsometry hG _ Y), val_adIsometry]
   simp [Ad, expU_inv]
+
+/-- **The exponential chart is real analytic**: `X ↦ e^{iX}`, as a matrix
+(`coe_expChart`, `NormedSpace.exp_analytic`). -/
+theorem analyticAt_coe_expChart (X₀ : LieSpace hG) :
+    AnalyticAt ℝ (fun X : LieSpace hG ↦
+      (((expChart X : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ))
+      X₀ := by
+  simp only [coe_expChart, expU_val]
+  exact ((NormedSpace.exp_analytic (𝕂 := ℂ) _).restrictScalars).comp
+    ((valL (hG := hG)).analyticAt X₀).fun_const_smul
 
 /-- **`β ↦ Ad(e^{iβ})` is real analytic** (`adExp_apply_eq_projL`, `NormedSpace.exp_analytic`). -/
 theorem analyticAt_adExp (β₀ : LieSpace hG) : AnalyticAt ℝ (adExp hG) β₀ := by

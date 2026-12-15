@@ -509,8 +509,8 @@ continuous everywhere, equal to the fibres on every torus
 (`IsBondLocalStencil.blochFibre_complexVertex`, `IsBondLocalStencil.blochFibre_complexVertex₂`,
 `planeWave_intCast_eq_exp_torusMomentum`).  The families `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ`
 are of this form (`hasVertexSymbols_bareCovariantDerivativeFamily`,
-`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`), and the level Hessian `𝐇(e^{ib})` is
-expected to be, as planned for the Feynman gauge family. -/
+`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`), and so is the level Hessian
+`b ↦ 𝐇(e^{ib})` (`hasVertexSymbols_bareLevelHessianFamily`). -/
 theorem hasVertexSymbols_of_isBondLocalStencil
     {c : ∀ K : ℕ+, FundamentalChart (Site K) D (Y K)}
     {c' : ∀ K : ℕ+, FundamentalChart (Site K) D' (Y' K)} (e₀ : RealForm V₀ V')

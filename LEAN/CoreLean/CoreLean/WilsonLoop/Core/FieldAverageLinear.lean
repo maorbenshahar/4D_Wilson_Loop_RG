@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
 import CoreLean.WilsonLoop.Core.LevelAverage
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+import CoreLean.WilsonLoop.GaugeGroup.AdExp
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
@@ -146,17 +147,15 @@ theorem toConfig_expField {n : ℕ} (V₀ : GField G n) (A : Fin 4 × Site n →
   funext μ x
   simp [GField.toConfig, moveC]
 
-/-- The values of `e^{iA} V₀` are real analytic in `A`. -/
+/-- The values of `e^{iA} V₀` are real analytic in `A`: `e^{iA_σ(w)} V₀_σ(w)`, with the
+exponential chart real analytic (`LieSpace.analyticAt_coe_expChart`). -/
 theorem analyticAt_expField_apply {n : ℕ} [NeZero n] (V₀ : GField G n) (σ : Fin 4) (w : Site n)
     (A₀ : Fin 4 × Site n → LieSpace hG) :
     AnalyticAt ℝ (fun A ↦ ((expField hG V₀ A σ w : GLN) : Mat)) A₀ := by
-  simp only [expField_apply, Subgroup.coe_mul, Units.val_mul, LieSpace.coe_expChart, expU_val]
-  have h0 : AnalyticAt ℝ (fun A : Fin 4 × Site n → LieSpace hG ↦ LieSpace.val (A (σ, w))) A₀ :=
-    (LieSpace.val (hG := hG) ∘ₗ
-      LinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 × Site n ↦ LieSpace hG) (σ, w)
-        ).toContinuousLinearMap.analyticAt A₀
-  exact (((NormedSpace.exp_analytic (𝕂 := ℂ) _).restrictScalars).comp
-    (h0.fun_const_smul (c := Complex.I))).mul analyticAt_const
+  simp only [expField_apply, Subgroup.coe_mul, Units.val_mul]
+  exact ((LieSpace.analyticAt_coe_expChart _).comp
+    ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 × Site n ↦ LieSpace hG)
+      (σ, w)).analyticAt A₀)).mul analyticAt_const
 
 /-- The field `e^{iA} V₀` of transported data is the transported field. -/
 theorem expField_formCast {n n' : ℕ} (h : n = n') (V₀ : GField G n)
