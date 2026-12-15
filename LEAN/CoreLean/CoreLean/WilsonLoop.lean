@@ -825,6 +825,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
