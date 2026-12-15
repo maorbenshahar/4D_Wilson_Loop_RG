@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 
@@ -38,7 +39,9 @@ the momenta (`IsTorusSymbolOf`):
   singularities of degree at most `3` at `p' ∈ {0, ±p}` (Step 2: the five terms of `I(ℓ, ξ)`, and
   the bubble of `B_F`).  A symbol is unique off its singular points (`IsTorusSymbolOf.eqOn`), so
   this is a statement on the explicit symbol,
-  `isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`, **sorried**.
+  `isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`: the bubbles of the Feynman gauge
+  and ghost families have degree `2` (`Core/BareFeynmanGaugeBounds.lean`), and the integrand of
+  the factor, `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`, is **sorried**.
 
 From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` follows.
 
@@ -58,8 +61,11 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
 * `isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol`,
   `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`: leaf (a), the integrand has the symbol
   `bareFeynmanGaugeIntegrandSymbol`.
+* `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`: the integrand of the factor `1 + S_D 𝒲`
+  has singularities of degree at most `3`, **sorried**.
 * `isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`: the bounds of Step 2 on the
-  explicit symbol, **sorried**.
+  explicit symbol, from the bubbles of degree `2` of the Feynman gauge and ghost families and the
+  bound of the factor.
 * `IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`: leaf (b), on any symbol,
   from the explicit one.
 * `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`: on the tori of large
@@ -73,7 +79,7 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
 -/
 
 open Filter Finset Function Representation CoreLean.MomentumSymbols
-open scoped Topology Matrix.Norms.L2Operator
+open scoped Topology Real Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -288,6 +294,55 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
 
 end Symbol
 
+/-- **The integrand of the factor `1 + S_D 𝒲` has singularities of degree at most `3`**
+(Supplement `S-prop:bare-polarisation`, Step 2): the trace formula of the factor family, with the
+propagator `1` and the vertices `bareFeynmanGaugeFactorSymbols` (the symbols of `S_D 𝒲`, with
+`S_D = (Dᵀ D)⁻²`), is `O(Σ_{k ∈ {0, ±1}} d(p' + kp)⁻³)` on the regular pairs of the Brillouin zone
+with `p` in a compact set `L` of momenta `p ≢ 0`.  In the source, `𝒲₀ = 0`, `𝒲₁ = D₀ᵀ 𝐇₁ D₀`, and
+`𝒲₂` has the five terms of `I(ℓ, ξ)`, bounded with `|D₀| ≤ a`, `s ≥ (4/π²) a²`, `h₀ = s` on the
+coclosed forms, `|𝐇₂| ≤ C`, `|(DᵀD)₁| ≤ C(a + a')` and `|𝐇₁| ≤ C(a + a')` by
+`Ca⁻²`, `C(a + a')² a⁻² a'⁻²`, `C(a + a') a⁻³`, `C(a + a')² (a⁻¹ a'⁻³ + a⁻³ a'⁻¹)` and
+`C(a + a')² a⁻² a'⁻²`, with `a = d(ℓ)` and `a' = d(ℓ + ξ)`.  The second-order terms with an
+internal line at `p' - p` (`bareFeynmanGaugeIntegrandSymbol`) give the third singular point
+`p' ≡ p`.
+
+**Sorried**: the bounds of the symbols of the factor family (those of `𝐇₁`, which vanishes at zero
+momenta, of `(DᵀD)₁`, and of the Schur complement `𝐇_S` through `𝐇₀ D₀ = 0`) are not formalised.
+The planned proof bounds the five terms through `isBigO_oneLoopSymbol`, with the identities of the
+symbols at `U = 1` (`backwardDifferenceSymbol_comp_hessianSymbol`, `inv_smul_hessianSymbol`,
+`gradientProjSymbol_comp_self`) and the bounds `norm_exp_I_mul_sub_one_le_momentumDist`,
+`inv_Del0_ofLp_le`, and counts the degrees with `isBigO_rpow_neg_mul_rpow_neg_sum`. -/
+theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols {L : Set (EuclideanSpace ℝ (Fin 4))}
+    (hL : IsCompact L) (hL₀ : ∀ p ∈ L, 0 < momentumDist p) :
+    (fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
+      oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
+        (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂ x.1 x.2)
+      =O[𝓟 (regularPairs {-1, 0, 1} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π)]
+        fun x ↦ ∑ k ∈ ({-1, 0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) := by
+  -- The symbols of the blocks at `b = 0`: those of `𝐇₀` (`hessianSymbol`), of `D₀`, `D₀ᵀ` and of
+  -- their products, with `𝐇₀ D₀ = 0` (on the operators and on the symbols),
+  -- `𝐇₀ + D₀ D₀ᵀ = s · 1` and `D₀ᵀ D₀ = s · 1`, and the projection `Π_D` onto the gradients.
+  have _ := @hasFibreSymbol_extend_levelHessian_one
+  have _ := @hasFibreSymbol_extend_covariantDerivative_comp_adjoint_one_eq_comp
+  have _ := @hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one_eq_comp
+  have _ := @levelHessian_one_comp_covariantDerivative_one
+  have _ := @hessianSymbol_comp_forwardDifferenceSymbol
+  have _ := @backwardDifferenceSymbol_comp_hessianSymbol
+  have _ := @hessianSymbol_add_forwardDifferenceSymbol_comp
+  have _ := @backwardDifferenceSymbol_comp_forwardDifferenceSymbol
+  have _ := @inv_smul_hessianSymbol
+  have _ := @gradientProjSymbol_comp_self
+  -- The symbols of the vertices are the named composites of the rules of the vertex families;
+  -- the Schur Hessian family has the symbol `0` at `0`, and the factors of the Schur complement
+  -- have the explicit symbols at `0` of `Core.BareSchurHessianVertices`.
+  have _ := @isVertexFamily_bareGhostFamily
+  have _ := @bareSchurHessianSymbols_f₀
+  have _ := @bareOneSubCosetRangeProjSymbols_f₀
+  -- The bounds and the count of the degrees.
+  have _ := @norm_exp_I_mul_sub_one_le_momentumDist
+  have _ := @inv_Del0_ofLp_le
+  sorry
+
 /-- **The explicit symbol of the integrand through the Feynman gauge determinant has
 singularities of degree at most `3`** (Supplement `S-prop:bare-polarisation`, Step 2: the five
 terms of `I(ℓ, ξ)`, bounded with `𝐇₀ D₀ = 0`, have singularities of degree at most `3` at `ℓ = 0`
@@ -299,26 +354,22 @@ the integrand is read off the symmetric vertex `D²F(0)[B̄, B]`: every second-o
 (`S_{D,1} 𝒲₁`, the terms of `𝒲₂` with `D₁` and `Π_D`, and those with `h_⊥⁻¹`) has one internal
 line at `p' + p` or at `p' - p`.
 
-**Sorried**: the bounds of Step 2 are not formalised. -/
+The bubbles of the Feynman gauge and ghost families have continuous vertices
+(`isContinuous_bareFeynmanGaugeSymbols`, `isContinuous_bareGhostSymbols`) and the propagator
+`s⁻¹ · 1`, hence singularities of degree `2` (`isBigO_oneLoopSymbol_inv_Del0_smul_one`); the
+integrand of the factor is `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`, sorried. -/
 theorem isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol :
     IsInfiniteVolumeIntegrand {-1, 0, 1} 3 (bareFeynmanGaugeIntegrandSymbol hG) := by
-  -- The planned proof bounds the terms of Step 2 by the symbols of the blocks at `b = 0`: those of
-  -- `𝐇₀` (`hessianSymbol`), of `D₀`, `D₀ᵀ` and of their products, with `𝐇₀ D₀ = 0` (on the
-  -- operators and on the symbols), `𝐇₀ + D₀ D₀ᵀ = s · 1` and `D₀ᵀ D₀ = s · 1`.
-  have _ := @hasFibreSymbol_extend_levelHessian_one
-  have _ := @hasFibreSymbol_extend_covariantDerivative_comp_adjoint_one_eq_comp
-  have _ := @hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one_eq_comp
-  have _ := @levelHessian_one_comp_covariantDerivative_one
-  have _ := @hessianSymbol_comp_forwardDifferenceSymbol
-  have _ := @hessianSymbol_add_forwardDifferenceSymbol_comp
-  have _ := @backwardDifferenceSymbol_comp_forwardDifferenceSymbol
-  -- The symbols of the vertices are the named composites of the rules of the vertex families;
-  -- the Schur Hessian family has the symbol `0` at `0`, and the factors of the Schur complement
-  -- have the explicit symbols at `0` of `Core.BareSchurHessianVertices`.
-  have _ := @isVertexFamily_bareGhostFamily
-  have _ := @bareSchurHessianSymbols_f₀
-  have _ := @bareOneSubCosetRangeProjSymbols_f₀
-  sorry
+  refine .of_isBigO (isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol hG).continuousOn
+    fun L hL hL₀ ↦ ?_
+  have h0 : (0 : ℤ) ∈ ({-1, 0, 1} : Finset ℤ) := by decide
+  have h1 : (1 : ℤ) ∈ ({-1, 0, 1} : Finset ℤ) := by decide
+  have hF := isBigO_oneLoopSymbol_inv_Del0_smul_one (isContinuous_bareFeynmanGaugeSymbols hG) h0
+    h1 (by norm_num : (2 : ℝ) ≤ 3) hL hL₀
+  have hΓ := isBigO_oneLoopSymbol_inv_Del0_smul_one (isContinuous_bareGhostSymbols hG) h0 h1
+    (by norm_num : (2 : ℝ) ≤ 3) hL hL₀
+  have hW := isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols hG hL hL₀
+  exact ((hF.const_smul_left (-1 / 2 : ℝ)).add (hW.const_smul_left (1 / 2 : ℝ))).add hΓ
 
 /-- **Leaf (b): the integrand through the Feynman gauge determinant has singularities of degree at
 most `3`** (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"): a
