@@ -31,7 +31,9 @@ these blocks off `ℤp`:
 
 * `isUnit_cosetFeynmanGaugeOperator_one`: the Feynman gauge operator is invertible at `U = 1`.
 * `levelHessian_one_comp_covariantDerivative_one`: `𝐇(1) D(1) = 0`, so that
-  `cosetFeynmanGaugeFactor_one`: the factor on the `0`-forms is `1` at `U = 1`.
+  `cosetFeynmanGaugeFactor_one`: the factor on the `0`-forms is `1` at `U = 1`, and
+  `cosetFeynmanOperator_one`: the Feynman operator of the cosets is the Feynman gauge operator at
+  `U = 1`.
 * `isCosetOperator_cosetFeynmanGaugeOperator`, `isCosetOperator_cosetFeynmanGaugeFactor`: both
   are operators of the cosets (`IsCosetOperator`).
 * `analyticAt_cosetFeynmanGaugeOperator_apply`, `analyticAt_cosetSchurHessian_apply`,
@@ -164,6 +166,36 @@ theorem isUnit_cosetFeynmanGaugeFactor_one :
     IsUnit (cosetFeynmanGaugeFactor hG φ ψ₀ (1 : Config N n)) := by
   rw [cosetFeynmanGaugeFactor_one]
   exact isUnit_one
+
+/-- **At `U = 1` the Feynman operator of the cosets is the Feynman gauge operator**:
+`(1 - Π̃)ᵀ 𝐇(1) (1 - Π̃) = 𝐇(1)`, since `𝐇(1) Π̃ = 0` and `Π̃ 𝐇(1) = 0`: `𝐇(1) D(1) = 0`
+(`levelHessian_one_comp_covariantDerivative_one`), `𝐇(1)` is symmetric
+(`isPositive_levelHessian_one`), and `Π̃ = D Γ̃⁻¹ Dᵀ` is self-adjoint (`adjoint_cosetRangeProj`).
+So `Δ̃(1) = 𝐇(1) + D Dᵀ + Q₀`, whose inverse has the symbol `s(p')⁻¹` off the coset `ℤp`
+(Supplement `S-eq:feynman-functional`; `S-prop:bare-polarisation`, Step 2: `h_⊥ = s` on the
+coclosed `1`-forms). -/
+theorem cosetFeynmanOperator_one :
+    cosetFeynmanOperator hG φ ψ₀ (1 : Config N n) = cosetFeynmanGaugeOperator hG φ ψ₀ 1 := by
+  set H := levelHessian hG (1 : Config N n)
+  set D := covariantDerivative hG 1 (1 : Config N n)
+  have hHD : H ∘ₗ D = 0 := by
+    simpa only [Complex.ofReal_one] using
+      levelHessian_one_comp_covariantDerivative_one (N := N) (n := n) hG 1
+  have hDH : D.adjoint ∘ₗ H = 0 := by
+    have hs : H.adjoint = H :=
+      (isPositive_levelHessian_one (N := N) (n := n) hG).isSymmetric.adjoint_eq
+    rw [← adjoint_adjoint (D.adjoint ∘ₗ H), adjoint_comp, adjoint_adjoint, hs, hHD, map_zero]
+  have hHP : H ∘ₗ cosetRangeProj hG φ ψ₀ 1 = 0 := by
+    rw [cosetRangeProj, ← LinearMap.comp_assoc, hHD, LinearMap.zero_comp]
+  have hPH : cosetRangeProj hG φ ψ₀ 1 ∘ₗ H = 0 := by
+    rw [cosetRangeProj, LinearMap.comp_assoc, LinearMap.comp_assoc, hDH, LinearMap.comp_zero,
+      LinearMap.comp_zero]
+  have hH : (1 - cosetRangeProj hG φ ψ₀ 1).adjoint ∘ₗ H ∘ₗ (1 - cosetRangeProj hG φ ψ₀ 1) = H := by
+    have hH₁ : H ∘ₗ (1 - cosetRangeProj hG φ ψ₀ 1) = H := by
+      rw [LinearMap.comp_sub, hHP, sub_zero, Module.End.one_eq_id, LinearMap.comp_id]
+    rw [adjoint_one_sub_cosetRangeProj, hH₁, LinearMap.sub_comp, hPH, sub_zero,
+      Module.End.one_eq_id, LinearMap.id_comp]
+  rw [cosetFeynmanOperator, cosetFeynmanGaugeOperator, hH]
 
 /-! ### Analyticity -/
 

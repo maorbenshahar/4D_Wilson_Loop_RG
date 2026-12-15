@@ -26,8 +26,10 @@ second order terms of a covariant family, as used for the one-loop integrands of
 
 * `Representation.fderiv_apply_of_covariant`: the first derivative is covariant.
 * `Representation.fderiv_fderiv_apply_of_covariant`: the second derivative is covariant.
-* `Representation.IsCovariantNear.comp`, `Representation.IsCovariantNear.add_const`: the
-  composites of covariant families, and their sums with intertwining maps, are covariant.
+* `Representation.IsCovariantNear.comp`, `Representation.IsCovariantNear.add`,
+  `Representation.IsCovariantNear.neg`, `Representation.IsCovariantNear.sub`,
+  `Representation.IsCovariantNear.add_const`: the composites, sums and differences of covariant
+  families, and their sums with intertwining maps, are covariant.
 -/
 
 open scoped Topology
@@ -115,5 +117,31 @@ theorem IsCovariantNear.add_const (hA : τ.IsCovariantNear ρ σ A x₀) {C : V 
   have h := hC.isIntertwining g (ρ g⁻¹ v)
   simp only [ContinuousLinearMap.coe_coe] at h
   simp [linHom_apply, ← h, ← mul_apply_eq_comp, ← map_mul]
+
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
+  [FiniteDimensional 𝕜 W] in
+/-- **The sums of covariant families are covariant**: the conjugation `S ↦ σ(g) S ρ(g)⁻¹` is
+linear. -/
+theorem IsCovariantNear.add {B : E → V →L[𝕜] W} (hA : τ.IsCovariantNear ρ σ A x₀)
+    (hB : τ.IsCovariantNear ρ σ B x₀) : τ.IsCovariantNear ρ σ (fun x ↦ A x + B x) x₀ :=
+  fun g ↦ by
+    filter_upwards [hA g, hB g] with x hAx hBx
+    rw [ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_add, hAx, hBx,
+      map_add]
+
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
+  [FiniteDimensional 𝕜 W] in
+/-- **The negatives of covariant families are covariant.** -/
+theorem IsCovariantNear.neg (hA : τ.IsCovariantNear ρ σ A x₀) :
+    τ.IsCovariantNear ρ σ (fun x ↦ -A x) x₀ := fun g ↦ by
+  filter_upwards [hA g] with x hx
+  rw [ContinuousLinearMap.toLinearMap_neg, ContinuousLinearMap.toLinearMap_neg, hx, map_neg]
+
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
+  [FiniteDimensional 𝕜 W] in
+/-- **The differences of covariant families are covariant.** -/
+theorem IsCovariantNear.sub {B : E → V →L[𝕜] W} (hA : τ.IsCovariantNear ρ σ A x₀)
+    (hB : τ.IsCovariantNear ρ σ B x₀) : τ.IsCovariantNear ρ σ (fun x ↦ A x - B x) x₀ := by
+  simpa only [sub_eq_add_neg] using hA.add hB.neg
 
 end Representation

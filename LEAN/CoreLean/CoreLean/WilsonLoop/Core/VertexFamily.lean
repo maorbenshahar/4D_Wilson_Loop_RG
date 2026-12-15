@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.VertexCalculusAdd
 import CoreLean.WilsonLoop.Core.VertexInverse
 
 /-!
@@ -16,7 +17,10 @@ that the rules are dot calls which carry the symbol at `0` along:
 * `IsVertexFamily.inverse`, `IsVertexFamily.ringInverse`: `b ↦ A(b)⁻¹`, given the symbol at `0`
   of the inverse (`HasVertexSymbols.inverse`);
 * `IsVertexFamily.add_const`: `b ↦ A(b) + C` for `C` commuting with the translations, with the
-  symbol `f₀(p') + c₀(p')` at `0` (`HasVertexSymbols.add_const`).
+  symbol `f₀(p') + c₀(p')` at `0` (`HasVertexSymbols.add_const`), and `IsVertexFamily.const_sub`
+  for `b ↦ C - A(b)`, `IsVertexFamily.one_sub` for `b ↦ 1 - A(b)`;
+* `IsVertexFamily.add`, `IsVertexFamily.neg`, `IsVertexFamily.sub`: sums, negatives and
+  differences, with the sums of the symbols (`HasVertexSymbols.add`).
 
 ## Main definitions
 
@@ -112,6 +116,15 @@ variable {D D' D'' E V' W' U' : Type*} [NormedAddCommGroup E] [InnerProductSpace
 
 namespace IsVertexFamily
 
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W'] [Finite D]
+  [Finite D'] [Finite D''] [∀ K, FiniteDimensional ℝ (V K)] [∀ K, FiniteDimensional ℝ (W K)]
+  [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
+/-- A vertex family with the symbol `f₀` at `0` has every symbol `f₀'` equal to `f₀` at `0`. -/
+theorem congr_symbol_zero (h : IsVertexFamily c c' e e' ρ σ A f₀ s₁ s₁' s₂)
+    {f₀' : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')} (hf : ∀ p', f₀ p' = f₀' p') :
+    IsVertexFamily c c' e e' ρ σ A f₀' s₁ s₁' s₂ :=
+  { h with symbol_zero := h.symbol_zero.congr (fun _ _ _ ↦ rfl) fun p' _ ↦ hf p' }
+
 omit [FiniteDimensional ℂ V'] [Finite D] in
 /-- **The rule for composites** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `F` and
 `Γ` are vertex families with the symbols `f₀`, `g₀` at `0`, then so is `b ↦ Γ(b) F(b)`, with the
@@ -168,6 +181,125 @@ theorem add_const (h : IsVertexFamily c c' e e' ρ σ A f₀ s₁ s₁' s₂)
     refine (h.symbol_zero.add hc₀).congr (fun K q' q ↦ ?_) fun _ _ ↦ rfl
     rw [ContinuousLinearMap.toLinearMap_add, map_add, blochFibre_add]
   hasVertexSymbols := h.hasVertexSymbols.add_const C
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W'] [Finite D]
+  [Finite D'] [Finite D''] [∀ K, FiniteDimensional ℝ (V K)] [∀ K, FiniteDimensional ℝ (W K)] in
+/-- **The rule for sums** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `A` and `B` are
+vertex families with the symbols `f₀`, `g₀` at `0`, then so is `b ↦ A(b) + B(b)`, with the symbol
+`f₀(p') + g₀(p')` at `0` and the sums of the symbols of the vertices (`HasVertexSymbols.add`). -/
+theorem add (hA : IsVertexFamily c c' e e' ρ σ A f₀ s₁ s₁' s₂)
+    {B : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] W K}
+    {g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
+    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W')}
+    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W')}
+    (hB : IsVertexFamily c c' e e' ρ σ B g₀ t₁ t₁' t₂) :
+    IsVertexFamily c c' e e' ρ σ (fun K q b ↦ A K q b + B K q b) (fun p' ↦ f₀ p' + g₀ p')
+      (fun p' p ν X ↦ s₁ p' p ν X + t₁ p' p ν X) (fun p' p μ X ↦ s₁' p' p μ X + t₁' p' p μ X)
+      (fun p' p μ ν X ↦ s₂ p' p μ ν X + t₂ p' p μ ν X) :=
+  have := IsModuleTopology.toContinuousAdd ℂ ((D → V') →ₗ[ℂ] (D' → W'))
+  { isComplexification_left := hA.isComplexification_left
+    isComplexification_right := hA.isComplexification_right
+    isCovariantNear := fun K q ↦ (hA.isCovariantNear K q).add (hB.isCovariantNear K q)
+    contDiffAt := fun K q ↦ (hA.contDiffAt K q).add (hB.contDiffAt K q)
+    symbol_zero := (hA.symbol_zero.add hB.symbol_zero).congr (fun K q' q ↦ by
+      rw [ContinuousLinearMap.toLinearMap_add, map_add, blochFibre_add]) fun _ _ ↦ rfl
+    hasVertexSymbols := hA.hasVertexSymbols.add hA.contDiffAt hB.contDiffAt hB.hasVertexSymbols }
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W'] [Finite D]
+  [Finite D'] [Finite D''] [∀ K, FiniteDimensional ℝ (V K)] [∀ K, FiniteDimensional ℝ (W K)] in
+/-- **The rule for negatives**: if `A` is a vertex family with the symbol `f₀` at `0`, then so is
+`b ↦ -A(b)`, with the symbol `-f₀(p')` at `0` and the negatives of the symbols of the vertices
+(`HasVertexSymbols.neg`). -/
+theorem neg (h : IsVertexFamily c c' e e' ρ σ A f₀ s₁ s₁' s₂) :
+    IsVertexFamily c c' e e' ρ σ (fun K q b ↦ -A K q b) (fun p' ↦ -f₀ p')
+      (fun p' p ν X ↦ -s₁ p' p ν X) (fun p' p μ X ↦ -s₁' p' p μ X)
+      (fun p' p μ ν X ↦ -s₂ p' p μ ν X) :=
+  have := IsModuleTopology.continuousNeg ℂ ((D → V') →ₗ[ℂ] (D' → W'))
+  { isComplexification_left := h.isComplexification_left
+    isComplexification_right := h.isComplexification_right
+    isCovariantNear := fun K q ↦ (h.isCovariantNear K q).neg
+    contDiffAt := fun K q ↦ (h.contDiffAt K q).neg
+    symbol_zero := h.symbol_zero.neg.congr (fun K q' q ↦ by
+      rw [ContinuousLinearMap.toLinearMap_neg, map_neg, blochFibre_neg]) fun _ _ ↦ rfl
+    hasVertexSymbols := h.hasVertexSymbols.neg }
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W'] [Finite D]
+  [Finite D'] [Finite D''] [∀ K, FiniteDimensional ℝ (V K)] [∀ K, FiniteDimensional ℝ (W K)] in
+/-- **The rule for differences** (`IsVertexFamily.add`, `IsVertexFamily.neg`): if `A` and `B` are
+vertex families with the symbols `f₀`, `g₀` at `0`, then so is `b ↦ A(b) - B(b)`, with the symbol
+`f₀(p') - g₀(p')` at `0` and the differences of the symbols of the vertices. -/
+theorem sub (hA : IsVertexFamily c c' e e' ρ σ A f₀ s₁ s₁' s₂)
+    {B : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] W K}
+    {g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
+    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W')}
+    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W')}
+    (hB : IsVertexFamily c c' e e' ρ σ B g₀ t₁ t₁' t₂) :
+    IsVertexFamily c c' e e' ρ σ (fun K q b ↦ A K q b - B K q b) (fun p' ↦ f₀ p' - g₀ p')
+      (fun p' p ν X ↦ s₁ p' p ν X - t₁ p' p ν X) (fun p' p μ X ↦ s₁' p' p μ X - t₁' p' p μ X)
+      (fun p' p μ ν X ↦ s₂ p' p μ ν X - t₂ p' p μ ν X) := by
+  simpa only [sub_eq_add_neg] using hA.add hB.neg
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W'] [Finite D]
+  [Finite D'] [Finite D''] [∀ K, FiniteDimensional ℝ (V K)] [∀ K, FiniteDimensional ℝ (W K)] in
+/-- **The rule for a constant minus a family** (`IsVertexFamily.neg`, `IsVertexFamily.add_const`):
+if `A` is a vertex family with the symbol `f₀` at `0` and the maps `C_K(q)` commute with the
+translations and have the fibre symbol `c₀`, then `b ↦ C - A(b)` is a vertex family with the
+symbol `c₀(p') - f₀(p')` at `0` and the negatives of the symbols of the vertices of `A`. -/
+theorem const_sub (h : IsVertexFamily c c' e e' ρ σ A f₀ s₁ s₁' s₂)
+    {C : ∀ K : ℕ+, Site K → V K →L[ℝ] W K}
+    (hC : ∀ K q, (ρ K).IsIntertwiningMap (σ K) (C K q : V K →ₗ[ℝ] W K))
+    {c₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
+    (hc₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c' K) (planeWave q')
+      ((e K).extendHom (e' K) (C K q : V K →ₗ[ℝ] W K))) fun p' _ ↦ c₀ p') :
+    IsVertexFamily c c' e e' ρ σ (fun K q b ↦ C K q - A K q b) (fun p' ↦ c₀ p' - f₀ p')
+      (fun p' p ν X ↦ -s₁ p' p ν X) (fun p' p μ X ↦ -s₁' p' p μ X)
+      (fun p' p μ ν X ↦ -s₂ p' p μ ν X) := by
+  simpa only [neg_add_eq_sub] using h.neg.add_const hC hc₀
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W'] [Finite D]
+  [Finite D'] [Finite D''] [∀ K, FiniteDimensional ℝ (V K)] [∀ K, FiniteDimensional ℝ (W K)]
+  [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
+/-- **The identity has the fibre symbol `1`**: the fibres of the complex extension of the
+identity are the identities (`RealForm.extend_id`, `blochFibre_id`). -/
+theorem _root_.CoreLean.WilsonLoop.isTorusSymbolOf_blochFibre_extendHom_one (S : Finset ℤ)
+    [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))] :
+    IsTorusSymbolOf S (fun K q' (_ : Site K) ↦ blochFibre (c K) (c K) (planeWave q')
+      ((e K).extendHom (e K) ((1 : V K →L[ℝ] V K) : V K →ₗ[ℝ] V K))) fun _ _ ↦ 1 where
+  periodic_left _ _ _ _ := rfl
+  periodic_right _ _ _ _ := rfl
+  continuousOn := continuousOn_const
+  eventually_apply_torusMomentum := .of_forall fun K _ _ q' _ ↦ by
+    simp only [ContinuousLinearMap.toLinearMap_one, RealForm.extendHom_self, Module.End.one_eq_id,
+      RealForm.extend_id, blochFibre_id]
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W'] [Finite D]
+  [Finite D'] [Finite D''] [∀ K, FiniteDimensional ℝ (V K)] [∀ K, FiniteDimensional ℝ (W K)]
+  [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
+/-- **The rule for `1` minus a family of operators** (`IsVertexFamily.const_sub` with the
+identity, `isTorusSymbolOf_blochFibre_extendHom_one`): if `A` is a vertex family with the symbol
+`f₀` at `0`, then `b ↦ 1 - A(b)` is a vertex family with the symbol `1 - f₀(p')` at `0`, such as
+`1 - Π̃` for the projection `Π̃` of the cosets. -/
+theorem one_sub [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))]
+    [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D → V'))]
+    {A : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] V K}
+    {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D → V')}
+    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D → V')}
+    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D → V')}
+    (h : IsVertexFamily c c e e ρ ρ A f₀ s₁ s₁' s₂) :
+    IsVertexFamily c c e e ρ ρ (fun K q b ↦ 1 - A K q b) (fun p' ↦ 1 - f₀ p')
+      (fun p' p ν X ↦ -s₁ p' p ν X) (fun p' p μ X ↦ -s₁' p' p μ X)
+      (fun p' p μ ν X ↦ -s₂ p' p μ ν X) :=
+  h.const_sub (C := fun _ _ ↦ 1)
+    (fun K _ ↦ by
+      simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
+        (ρ K).isIntertwiningMap_id)
+    (isTorusSymbolOf_blochFibre_extendHom_one {0})
 
 omit [Finite D''] in
 /-- **The rule for inverses** (Supplement `S-prop:bare-polarisation`, Step 2): if `A` is a vertex
