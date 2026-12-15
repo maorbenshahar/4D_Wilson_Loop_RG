@@ -410,7 +410,7 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
 `D₂ᵀ D₀ + D₁ᵀ D₁ + D₁ᵀ D₁ + D₀ᵀ D₂` in the polarised form, have, on the labels of the tori,
 symbols in the momenta, independent of `K` (`HasVertexSymbols`): the Leibniz rules for the
 vertices (`HasVertexSymbols.comp`) reduce it to the vertices of `b ↦ D_{e^{ib}}` and
-`b ↦ D_{e^{ib}}ᵀ` (`exists_hasVertexSymbols_bareGhostFamily_of`). -/
+`b ↦ D_{e^{ib}}ᵀ` (`hasVertexSymbols_bareGhostFamily_of`). -/
 theorem exists_hasVertexSymbols_bareGhostFamily
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
@@ -428,9 +428,9 @@ theorem exists_hasVertexSymbols_bareGhostFamily
     moduleTopology ℂ _
   have : IsModuleTopology ℂ
     ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  exact exists_hasVertexSymbols_bareGhostFamily_of hG
-    (exists_hasVertexSymbols_bareCovariantDerivativeFamily hG)
-    (exists_hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)
+  exact ⟨_, _, _, hasVertexSymbols_bareGhostFamily_of hG
+    (hasVertexSymbols_bareCovariantDerivativeFamily hG)
+    (hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)⟩
 
 /-! #### The symbol of the integrand -/
 
@@ -462,30 +462,19 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
   have : IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   -- The translations of the complex forms are those of the functions on the bonds and on the
   -- sites, the families are covariant under all the translations
-  -- (`IsTranslationCovariant.bareFamily_translation`), and their inverses at `b = 0` commute
+  -- (`IsTranslationCovariant.isCovariantNear_bareFamily`), and their inverses at `b = 0` commute
   -- with them.
   have hρσF := fun K : ℕ+ ↦ isComplexification_bondTranslationRep_id hG (K := K)
   have hρσW := fun K : ℕ+ ↦ isComplexification_siteTranslationRep_id hG (K := K)
-  have hAF : ∀ (K : ℕ+) (q : Site K) (g : Multiplicative (Site K)), ∀ᶠ b in 𝓝 0,
-      (bareFeynmanGaugeFamily hG q
-          (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b) : _ →ₗ[ℝ] _) =
-        (bondTranslationRep (.id _) hG).linHom (bondTranslationRep (.id _) hG) g
-          (bareFeynmanGaugeFamily hG q b) := fun K q g ↦
-    .of_forall ((isTranslationCovariant_cosetFeynmanGaugeOperator hG _ _).bareFamily_translation
-      hG g)
-  have hAW : ∀ (K : ℕ+) (q : Site K) (g : Multiplicative (Site K)), ∀ᶠ b in 𝓝 0,
-      (bareFeynmanGaugeFactorFamily hG q
-          (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b) : _ →ₗ[ℝ] _) =
-        (siteTranslationRep (.id _) hG).linHom (siteTranslationRep (.id _) hG) g
-          (bareFeynmanGaugeFactorFamily hG q b) :=
-    fun K q g ↦ .of_forall
-      ((isTranslationCovariant_cosetFeynmanGaugeFactor hG _ _).bareFamily_translation hG g)
-  have hAΓ : ∀ (K : ℕ+) (q : Site K) (g : Multiplicative (Site K)), ∀ᶠ b in 𝓝 0,
-      (bareGhostFamily hG q
-          (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b) : _ →ₗ[ℝ] _) =
-        (siteTranslationRep (.id _) hG).linHom (siteTranslationRep (.id _) hG) g
-          (bareGhostFamily hG q b) := fun K q g ↦
-    .of_forall ((isTranslationCovariant_cosetGhostOperator hG _ _).bareFamily_translation hG g)
+  have hAF := fun (K : ℕ+) (q : Site K) ↦
+    IsTranslationCovariant.isCovariantNear_bareFamily hG
+      (isTranslationCovariant_cosetFeynmanGaugeOperator hG (.id _) (planeWave q))
+  have hAW := fun (K : ℕ+) (q : Site K) ↦
+    IsTranslationCovariant.isCovariantNear_bareFamily hG
+      (isTranslationCovariant_cosetFeynmanGaugeFactor hG (.id _) (planeWave q))
+  have hAΓ := fun (K : ℕ+) (q : Site K) ↦
+    IsTranslationCovariant.isCovariantNear_bareFamily hG
+      (isTranslationCovariant_cosetGhostOperator hG (.id _) (planeWave q))
   have hbF := fun (K : ℕ+) (q : Site K) ↦
     isIntertwiningMap_ringInverse_bareFamily_zero hG
       (IsTranslationCovariant.isIntertwiningMap_apply_one

@@ -989,6 +989,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting

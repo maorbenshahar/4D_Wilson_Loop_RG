@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.TranslationCovariance
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 
 /-!
 # The families of the bare torus are covariant under all the translations
@@ -22,7 +23,10 @@ functions on the bonds (`AddAction.prodSnd`) and on the sites (`complexBondTrans
 ## Main statements
 
 * `toConfig_expField_translation`: `e^{i τ_g b} = θ_{-g} e^{ib}`.
-* `IsTranslationCovariant.bareFamily_translation`: `A(e^{i τ_g b}) = ρ(g) A(e^{ib}) ρ(g)⁻¹`.
+* `IsTranslationCovariant.bareMapFamily_translation`,
+  `IsTranslationCovariant.bareFamily_translation`: `A(e^{i τ_g b}) = σ(g) A(e^{ib}) ρ(g)⁻¹`;
+  `IsTranslationCovariant.isCovariantNear_bareMapFamily`,
+  `IsTranslationCovariant.isCovariantNear_bareFamily`: the same as `IsCovariantNear` at `b = 0`.
 * `isIntertwiningMap_ringInverse_bareFamily_zero`: `A(1)⁻¹` commutes with the translations if
   `A(1)` does.
 * `complexBondTranslationRep_id`, `complexSiteTranslationRep_id`,
@@ -41,6 +45,7 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup _root_.CoreLean.StraightExtension
+open scoped LieSpace
 
 attribute [local instance] AddAction.prodSnd
 
@@ -72,6 +77,16 @@ theorem IsTranslationCovariant.bareMapFamily_translation {W : Type*} [NormedAddC
   simp only [bareMapFamily, LinearMap.coe_toContinuousLinearMap, toConfig_expField_translation]
   exact hA.apply_translate g _
 
+/-- The family of a covariant map on the bare torus is covariant near `b = 0`
+(`Representation.IsCovariantNear`). -/
+theorem IsTranslationCovariant.isCovariantNear_bareMapFamily [NeZero N] [NeZero K] {W : Type*}
+    [NormedAddCommGroup W] [InnerProductSpace ℝ W]
+    {σ : Representation ℝ (Multiplicative (Site K)) W} {A : Config N K → V →ₗ[ℝ] W}
+    (hA : IsTranslationCovariant (AddMonoidHom.id (Site K)) ρ σ A) :
+    (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K)).IsCovariantNear ρ σ
+      (bareMapFamily hG A) 0 :=
+  fun g ↦ .of_forall (hA.bareMapFamily_translation hG g)
+
 /-- **The family of a covariant operator on the bare torus is covariant under all the translations
 of the fields**: `A(e^{i τ_g b}) = ρ(g) A(e^{ib}) ρ(g)⁻¹` (`toConfig_expField_translation`). -/
 theorem IsTranslationCovariant.bareFamily_translation
@@ -80,6 +95,14 @@ theorem IsTranslationCovariant.bareFamily_translation
     (bareFamily hG A (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b) : V →ₗ[ℝ] V) =
       ρ.linHom ρ g (bareFamily hG A b) :=
   hA.bareMapFamily_translation hG g b
+
+/-- The family of a covariant operator on the bare torus is covariant near `b = 0`
+(`Representation.IsCovariantNear`). -/
+theorem IsTranslationCovariant.isCovariantNear_bareFamily [NeZero N] [NeZero K]
+    (hA : IsTranslationCovariant (AddMonoidHom.id (Site K)) ρ ρ A) :
+    (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K)).IsCovariantNear ρ ρ
+      (bareFamily hG A) 0 :=
+  hA.isCovariantNear_bareMapFamily hG
 
 /-- **The inverse of the value at `b = 0` of a family is the inverse of `A(1)`**, as a linear map
 (`bareFamily_zero`; `Module.End.toContinuousLinearMap` is an algebra equivalence). -/

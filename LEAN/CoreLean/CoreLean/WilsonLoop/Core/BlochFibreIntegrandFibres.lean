@@ -354,8 +354,7 @@ theorem blochFibreIntegrand_apply_eq_trace_blochFibre (c : AddAction.Fundamental
     {ρ : Representation ℝ (Multiplicative (Site K)) V}
     {e : RealForm V (Y → V')} (hρσ : e.IsComplexification ρ (translation ℂ V' (Site K) Y))
     {A : (Fin 4 × Site K → E) → V →L[ℝ] V}
-    (hA : ∀ g, ∀ᶠ x in 𝓝 0, (A (translation ℝ E (Site K) (Fin 4 × Site K) g x) : V →ₗ[ℝ] V) =
-      ρ.linHom ρ g (A x))
+    (hA : (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear ρ ρ A 0)
     {b : V →L[ℝ] V} (hb : ρ.IsIntertwiningMap ρ (b : V →ₗ[ℝ] V)) (q : Site K)
     (χ : AddChar (Site K) ℂ) (μ ν : Fin 4) :
     blochFibreIntegrand (translation ℂ V' (Site K) Y) e b A q χ μ ν =

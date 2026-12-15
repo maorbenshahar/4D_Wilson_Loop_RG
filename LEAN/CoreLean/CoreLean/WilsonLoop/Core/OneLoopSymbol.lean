@@ -199,9 +199,8 @@ theorem isTorusSymbolOf_blochFibreIntegrand
     {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')}
     (hρσ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
     {A : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] V K}
-    (hA : ∀ K q g, ∀ᶠ x in 𝓝 0,
-      (A K q (translation ℝ E (Site K) (Fin 4 × Site K) g x) : V K →ₗ[ℝ] V K) =
-        (ρ K).linHom (ρ K) g (A K q x))
+    (hA : ∀ (K : ℕ+) q,
+      (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear (ρ K) (ρ K) (A K q) 0)
     {b : ∀ K : ℕ+, Site K → V K →L[ℝ] V K}
     (hb : ∀ K q, (ρ K).IsIntertwiningMap (ρ K) (b K q : V K →ₗ[ℝ] V K))
     {s₀ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → V')}

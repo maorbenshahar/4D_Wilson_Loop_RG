@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The calculus of the vertices of families of maps
@@ -128,14 +129,13 @@ variable {H β E V W V₁ W₁ : Type*} [AddCommGroup H] [AddAction H β] [Finty
   {ρ₁ : Representation ℂ (Multiplicative H) V₁} {σ₁ : Representation ℂ (Multiplicative H) W₁}
   {e : RealForm V V₁} {e' : RealForm W W₁} {A : (β → E) → V →L[ℝ] W}
 
-omit [Fintype β] [DecidableEq β] [FiniteDimensional ℝ E] [FiniteDimensional ℝ V]
-  [FiniteDimensional ℝ W] in
+omit [DecidableEq β] [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
 /-- **The extension of a covariant family at `0` commutes with the translations**: if
 `A(τ_g x) = σ(g) A(x) ρ(g)⁻¹` near `0`, the complex extension of `A(0)` intertwines the
 complexifications. -/
 theorem isIntertwiningMap_extendHom_of_covariant (he : e.IsComplexification ρ ρ₁)
     (he' : e'.IsComplexification σ σ₁)
-    (hA : ∀ g, ∀ᶠ x in 𝓝 0, (A (translation ℝ E H β g x) : V →ₗ[ℝ] W) = ρ.linHom σ g (A x)) :
+    (hA : (translation ℝ E H β).IsCovariantNear ρ σ A 0) :
     ρ₁.IsIntertwiningMap σ₁ (e.extendHom e' (A 0 : V →ₗ[ℝ] W)) := by
   refine he.isIntertwiningMap_extendHom he' ?_
   rw [← isTwistedIntertwiningMap_zero_iff, ← mem_isotypic_linHom_iff]
@@ -147,7 +147,7 @@ quasi-momenta by `ψ`**: if `A(τ_g x) = σ(g) A(x) ρ(g)⁻¹` near `0` and `w`
 component of `ψ`, then `Ã₁[w ⊗ X]` is `ψ`-twisted for the complexifications. -/
 theorem isTwistedIntertwiningMap_complexVertex (he : e.IsComplexification ρ ρ₁)
     (he' : e'.IsComplexification σ σ₁)
-    (hA : ∀ g, ∀ᶠ x in 𝓝 0, (A (translation ℝ E H β g x) : V →ₗ[ℝ] W) = ρ.linHom σ g (A x))
+    (hA : (translation ℝ E H β).IsCovariantNear ρ σ A 0)
     (X : E) {ψ : AddChar H ℂ} {w : β → ℂ} (hw : w ∈ (translation ℂ ℂ H β).isotypic ψ) :
     ρ₁.IsTwistedIntertwiningMap σ₁ ψ (complexVertex e e' A X w) := by
   refine mem_isotypic_linHom_iff.1 (LinearMap.extendSingle_mem_isotypic (fun g x ↦ ?_) X hw)
@@ -160,7 +160,7 @@ theorem isTwistedIntertwiningMap_complexVertex (he : e.IsComplexification ρ ρ�
 quasi-momenta by `ψ + ψ'`**. -/
 theorem isTwistedIntertwiningMap_complexVertex₂ (he : e.IsComplexification ρ ρ₁)
     (he' : e'.IsComplexification σ σ₁)
-    (hA : ∀ g, ∀ᶠ x in 𝓝 0, (A (translation ℝ E H β g x) : V →ₗ[ℝ] W) = ρ.linHom σ g (A x))
+    (hA : (translation ℝ E H β).IsCovariantNear ρ σ A 0)
     (X : E) {ψ ψ' : AddChar H ℂ} {w w' : β → ℂ} (hw : w ∈ (translation ℂ ℂ H β).isotypic ψ)
     (hw' : w' ∈ (translation ℂ ℂ H β).isotypic ψ') :
     ρ₁.IsTwistedIntertwiningMap σ₁ (ψ + ψ') (complexVertex₂ e e' A X w w') := by
@@ -213,13 +213,6 @@ theorem HasFibreSymbol.isTorusSymbolOf {T : ∀ K : ℕ+, (Y K → V') →ₗ[�
   filter_upwards [h] with K hK q _ q' _
   exact (hK q').symm
 
-/-- Composition of the operators on the cells is jointly continuous. -/
-theorem continuous_uncurry_comp :
-    Continuous (uncurry fun (T' : (D' → W') →ₗ[ℂ] (D'' → U')) (T : (D → V') →ₗ[ℂ] (D' → W')) ↦
-      T' ∘ₗ T) :=
-  IsModuleTopology.continuous_bilinear_of_finite_left
-    (LinearMap.llcomp ℂ (D → V') (D' → W') (D'' → U'))
-
 /-- **The symbol of the fibres of a composite** (Supplement `S-sec:symbols`, "Symbols": the
 internal lines are at the shifted quasi-momenta).  If the maps `T_K(q)` shift the quasi-momenta
 by `k ψ_q` and the fibres of `T` and `T'` at the plane waves have the symbols `M`, `M'`, then the
@@ -238,7 +231,7 @@ theorem IsTorusSymbolOf.blochFibre_comp {S S' : Finset ℤ} (k : ℤ)
     IsTorusSymbolOf (S ∪ S'.image (· + k))
       (fun K q' q ↦ blochFibre (c K) (c'' K) (planeWave q') (T' K q ∘ₗ T K q))
       fun p' p ↦ M' (p' + k • p) p ∘ₗ M p' p :=
-  (h.map₂_shift h' k continuous_uncurry_comp).congr (fun K q' q ↦ by
+  (h.map₂_shift h' k LinearMap.continuous_uncurry_comp).congr (fun K q' q ↦ by
     rw [(hT K q).blochFibre_comp (c' := c' K), planeWave_add, add_comm]) fun _ _ ↦ rfl
 
 end Symbols
@@ -300,9 +293,8 @@ theorem HasVertexSymbols.comp
     (hσ : ∀ K, (e' K).IsComplexification (σ K) (translation ℂ W' (Site K) (Y' K)))
     {F : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] W K}
     {Γ : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → W K →L[ℝ] U K}
-    (hF : ∀ K q g, ∀ᶠ x in 𝓝 0,
-      (F K q (translation ℝ E (Site K) (Fin 4 × Site K) g x) : V K →ₗ[ℝ] W K) =
-        (ρ K).linHom (σ K) g (F K q x))
+    (hF : ∀ (K : ℕ+) q,
+      (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear (ρ K) (σ K) (F K q) 0)
     (hF₂ : ∀ K q, ContDiffAt ℝ 2 (F K q) 0) (hΓ₂ : ∀ K q, ContDiffAt ℝ 2 (Γ K q) 0)
     {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')}

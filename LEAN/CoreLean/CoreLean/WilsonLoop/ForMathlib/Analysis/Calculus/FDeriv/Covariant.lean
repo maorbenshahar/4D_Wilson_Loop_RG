@@ -16,6 +16,11 @@ germs (`ContinuousLinearEquiv.fderiv_apply_of_comp_eventuallyEq_comp`), for the 
 second order terms of a covariant family, as used for the one-loop integrands of Supplement
 `S-sec:symbols`.
 
+## Main definitions
+
+* `Representation.IsCovariantNear τ ρ σ A x₀`: `A(τ_g x) = σ(g) A(x) ρ(g)⁻¹` for every `g` and
+  every `x` near `x₀`.
+
 ## Main statements
 
 * `Representation.fderiv_apply_of_covariant`: the first derivative is covariant.
@@ -31,6 +36,15 @@ variable {𝕜 G E V W : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace �
   [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V] [NormedAddCommGroup W] [NormedSpace 𝕜 W]
   [FiniteDimensional 𝕜 W] {τ : Representation 𝕜 G E} {ρ : Representation 𝕜 G V}
   {σ : Representation 𝕜 G W} {A : E → V →L[𝕜] W} {g : G} {x₀ : E}
+
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
+  [FiniteDimensional 𝕜 W] in
+variable (τ ρ σ A x₀) in
+/-- **A family of maps covariant near `x₀`**: `A(τ_g x) = σ(g) A(x) ρ(g)⁻¹` for every `g` and every
+`x` near `x₀`, the germ at `x₀` of the covariance of the families of the operators of the cosets
+under the translations (`τ` the translations of the fields). -/
+def IsCovariantNear : Prop :=
+  ∀ g, ∀ᶠ x in 𝓝 x₀, (A (τ g x) : V →ₗ[𝕜] W) = ρ.linHom σ g (A x)
 
 /-- A family covariant near `x₀`, `A(τ_g x) = σ(g) A(x) ρ(g)⁻¹`, is `A ∘ τ_g = c_g ∘ A` near `x₀`
 for the conjugation `c_g : S ↦ σ(g) S ρ(g)⁻¹` as a continuous linear equivalence. -/
