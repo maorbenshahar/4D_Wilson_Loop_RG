@@ -5,7 +5,7 @@ import CoreLean.UnitFormDomains
 import CoreLean.P3Y
 import CoreLean.UFW2b
 import CoreLean.P3V3b
-import CoreLean.WilsonLoop.Core.StepWalksResolventIntegral
+import CoreLean.WilsonLoop.Core.StepWalksLargeResolvent
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 
@@ -51,7 +51,8 @@ existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`)
   from `exists_walkNumbers_isUnitFormWalks`, `exists_walkNumbers_isSecondEntryWalks` and
   `exists_walkNumbers_isResolventWalks`, the lemmas at numbers chosen with the constants (sorried;
   their docstrings say how upstream's statements differ); `exists_isInvSqrtWalks` is proved from
-  the family of the resolvents for large `x` (`exists_isResolventWalksOn_Ici`, sorried) and the
+  the family of the resolvents for large `x` (`exists_isResolventWalksOn_Ici`, proved from
+  `exists_isShiftedResolventWalksOn_inv_Ici` and the family of the identity) and the
   integral formula of the inverse square root
   (`ContinuousLinearMap.IsSymmPosDefOn.isInvSqrtOn_integral`, sorried); `exists_isLogWalks` is
   proved in the same way from the family of the resolvents less `x^{-1}` for large `x`
@@ -393,35 +394,6 @@ theorem exists_isResolventWalks :
   exact ⟨F, hF.mono hG (hd₀.qGamX_subset_of_isSmall G hd le_rfl n β) hd.aw_le
     (hδI.trans (min_le_left _ _))⟩
 
-/-- **The family of the resolvents for large `x`** (Core, the proof of `lem:square-root-walks`,
-"Large `x`"): for all constants `C_U ≥ 0`, `δ_U > 0` of a family of `Γ_S(𝐔, 0)` there is a number
-`γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every rate `δ_I ≤ δ_U/4` and every `β` there are
-thresholds of the numbers, and for every `C_I` a constant `C ≥ 0` (the Core's
-`(1 + 2C_U)(1 + 2c₁(¼, ¼δ_I)N''θ_J)` at `γ = γ_U`, which bounds it for `γ ≤ γ_U`, as `θ_J` is
-proportional to `γ`), a number `γ_U` and thresholds of the step, such that for
-every `γ ≤ γ_U`, all numbers beyond the thresholds, every step as in the Core and every
-`S ⊆ 𝖻^*(𝒪)`, from families with `IsUnitFormWalks` and `IsSecondEntryWalks` there is a family of
-the resolvents `(x + Γ_S(𝐔, 𝐉))^{-1}` on `[γ_r, ∞)` with the constants `(C x^{-1}, 0, δ_I/8)`
-(`IsResolventWalksOn`).  The Core builds it from the Neumann series of `(I + x^{-1}Γ^0)^{-1}` and
-of `(I + Γ^J(x + Γ^0)^{-1})^{-1}` (`lem:walk-expansion-product`), with the family of the identity
-`h̄²_□`; its index set does not depend on `x`, and its terms are products of powers of `x^{-1}`
-and of terms which do not depend on `x`. -/
-theorem exists_isResolventWalksOn_Ici :
-    ∀ CU δU : ℝ, 0 ≤ CU → 0 < δU → ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧
-      ∀ γr, γ₀ ≤ γr → ∀ δI, 0 < δI → δI ≤ δU / 4 →
-      ∀ β : ℝ, 0 < β → β < 1 → ∃ (c a : ℝ) (mw₀ : ℕ), 0 < c ∧ 0 < a ∧
-      ∀ CI, 0 ≤ CI → ∃ (C γU ϱ : ℝ) (Rw : ℕ), 0 ≤ C ∧ 0 < γU ∧
-      ∀ γ, 0 < γ → γ ≤ γU →
-      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
-      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ Sb ⊆ bStarO S n, ∀ F₀ F₁ : DataFamily hD (200 * S.L) N,
-        IsUnitFormWalks hG Sb (50 * S.L) (d.qGam G hM hR) d.aw rM CU δU F₀ →
-        IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM (CI * γ) δI F₁ →
-        ∃ F : DataParamFamily hD (200 * S.L) N,
-          IsResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ici γr)
-            (fun x ↦ C * x⁻¹) (δI / 8) F := by
-  sorry
-
 /-- **The family of the resolvents less `x^{-1}` for large `x`** (Core, the proof of
 `lem:logarithm-walks`, "Large `x`"): for all constants `C_U ≥ 0`, `δ_U > 0` of a family of
 `Γ_S(𝐔, 0)` there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every rate `δ_I ≤ δ_U/4`
@@ -452,6 +424,59 @@ theorem exists_isShiftedResolventWalksOn_inv_Ici :
           IsShiftedResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ici γr)
             (fun x ↦ (x : ℂ)⁻¹) (fun x ↦ C * (x ^ 2)⁻¹) (δI / 8) F := by
   sorry
+
+/-- **The family of the resolvents for large `x`** (Core, the proof of `lem:square-root-walks`,
+"Large `x`"): for all constants `C_U ≥ 0`, `δ_U > 0` of a family of `Γ_S(𝐔, 0)` there is a number
+`γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every rate `δ_I ≤ δ_U/4` and every `β` there are
+thresholds of the numbers, and for every `C_I` a constant `C ≥ 0` (the Core's
+`(1 + 2C_U)(1 + 2c₁(¼, ¼δ_I)N''θ_J)` at `γ = γ_U`, which bounds it for `γ ≤ γ_U`, as `θ_J` is
+proportional to `γ`), a number `γ_U` and thresholds of the step, such that for
+every `γ ≤ γ_U`, all numbers beyond the thresholds, every step as in the Core and every
+`S ⊆ 𝖻^*(𝒪)`, from families with `IsUnitFormWalks` and `IsSecondEntryWalks` there is a family of
+the resolvents `(x + Γ_S(𝐔, 𝐉))^{-1}` on `[γ_r, ∞)` with the constants `(C x^{-1}, 0, δ_I/8)`
+(`IsResolventWalksOn`).  The Core builds it from the Neumann series of `(I + x^{-1}Γ^0)^{-1}` and
+of `(I + Γ^J(x + Γ^0)^{-1})^{-1}` (`lem:walk-expansion-product`), with the family of the identity
+`h̄²_□`; its index set does not depend on `x`, and its terms are products of powers of `x^{-1}`
+and of terms which do not depend on `x`.  It is the union of the family of the resolvents less
+`x^{-1}1_S` (`exists_isShiftedResolventWalksOn_inv_Ici`) and the family `x^{-1}h̄²_□` of
+`x^{-1}1_S` (`IsShiftedResolventWalksOn.unshift`), with `C x^{-2} + x^{-1} ≤ (C + 1)x^{-1}` for
+`x ≥ 1`. -/
+theorem exists_isResolventWalksOn_Ici :
+    ∀ CU δU : ℝ, 0 ≤ CU → 0 < δU → ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧
+      ∀ γr, γ₀ ≤ γr → ∀ δI, 0 < δI → δI ≤ δU / 4 →
+      ∀ β : ℝ, 0 < β → β < 1 → ∃ (c a : ℝ) (mw₀ : ℕ), 0 < c ∧ 0 < a ∧
+      ∀ CI, 0 ≤ CI → ∃ (C γU ϱ : ℝ) (Rw : ℕ), 0 ≤ C ∧ 0 < γU ∧
+      ∀ γ, 0 < γ → γ ≤ γU →
+      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
+      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
+        Set.univ), ∀ Sb ⊆ bStarO S n, ∀ F₀ F₁ : DataFamily hD (200 * S.L) N,
+        IsUnitFormWalks hG Sb (50 * S.L) (d.qGam G hM hR) d.aw rM CU δU F₀ →
+        IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM (CI * γ) δI F₁ →
+        ∃ F : DataParamFamily hD (200 * S.L) N,
+          IsResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) d.aw rM (Ici γr)
+            (fun x ↦ C * x⁻¹) (δI / 8) F := by
+  intro CU δU hCU hδU
+  obtain ⟨γ₀, hγ₀, H⟩ := exists_isShiftedResolventWalksOn_inv_Ici hG hL hrM (N := N) CU δU hCU hδU
+  refine ⟨γ₀, hγ₀, fun γr hγr δI hδI hδIU β hβ hβ₁ ↦ ?_⟩
+  obtain ⟨c, a, mw₀, hc, ha, H⟩ := H γr hγr δI hδI hδIU β hβ hβ₁
+  refine ⟨c, a, mw₀, hc, ha, fun CI hCI ↦ ?_⟩
+  obtain ⟨C, γU, ϱ, Rw, hC, hγU, H⟩ := H CI hCI
+  refine ⟨C + 1, γU, ϱ, Rw, by positivity, hγU, fun γ hγ hγU' d hd mw hmw S n hs hmw' hC' hM hR hD
+    Sb hSb F₀ F₁ hF₀ hF₁ ↦ ?_⟩
+  obtain ⟨F, hF⟩ := H γ hγ hγU' d hd mw hmw S n hs hmw' hC' hM hR hD Sb hSb F₀ F₁ hF₀ hF₁
+  have hpos : ∀ x ∈ Ici γr, 0 < x := fun x hx ↦ by
+    have : γr ≤ x := hx
+    linarith
+  have hcont : ContinuousOn (fun x : ℝ ↦ (x : ℂ)⁻¹) (Ici γr) :=
+    (Complex.continuous_ofReal.continuousOn).inv₀ fun x hx ↦
+      Complex.ofReal_ne_zero.2 (hpos x hx).ne'
+  refine ⟨_, (hF.unshift hG hcont (by positivity)).mono_const hG fun x hx ↦ ?_⟩
+  have hx1 : 1 ≤ x := hγ₀.trans (hγr.trans hx)
+  have hx0 := hpos x hx
+  rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg hx0.le, add_mul, one_mul]
+  gcongr
+  nlinarith
+
 
 /-- **`lem:square-root-walks`**: for all constants `C_U ≥ 0`, `δ_U > 0` of a family of
 `Γ_S(𝐔, 0)` there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every `2C^U_{inv} ≥ 0`,
