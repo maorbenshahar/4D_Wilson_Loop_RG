@@ -71,14 +71,21 @@ theorem IsTranslationCovariant.bareFamily_translation
   simp only [bareFamily, LinearMap.coe_toContinuousLinearMap, toConfig_expField_translation]
   exact hA.apply_translate g _
 
+/-- **The inverse of the value at `b = 0` of a family is the inverse of `A(1)`**, as a linear map
+(`bareFamily_zero`; `Module.End.toContinuousLinearMap` is an algebra equivalence). -/
+theorem coe_ringInverse_bareFamily_zero (A : Config N K → Module.End ℝ V) :
+    ((Ring.inverse (bareFamily hG A 0) : V →L[ℝ] V) : V →ₗ[ℝ] V) = Ring.inverse (A 1) := by
+  rw [bareFamily_zero]
+  exact map_ringInverse (Module.End.toContinuousLinearMap V).symm _
+
 /-- **The inverse of the value at `b = 0` of a family commutes with the translations if `A(1)`
-does** (`bareFamily_zero`, `IsIntertwiningMap.ringInverse_continuousLinearMap`); for a covariant
+does** (`coe_ringInverse_bareFamily_zero`, `IsIntertwiningMap.ringInverse`); for a covariant
 family, `A(1)` does (`IsTranslationCovariant.isIntertwiningMap_apply_one`). -/
 theorem isIntertwiningMap_ringInverse_bareFamily_zero {Γ : Type*} [Monoid Γ]
     {ρ : Representation ℝ Γ V} (hA : ρ.IsIntertwiningMap ρ (A 1)) :
-    ρ.IsIntertwiningMap ρ ((Ring.inverse (bareFamily hG A 0) : V →L[ℝ] V) : V →ₗ[ℝ] V) :=
-  IsIntertwiningMap.ringInverse_continuousLinearMap <| by
-    rwa [bareFamily_zero, LinearMap.coe_toContinuousLinearMap]
+    ρ.IsIntertwiningMap ρ ((Ring.inverse (bareFamily hG A 0) : V →L[ℝ] V) : V →ₗ[ℝ] V) := by
+  rw [coe_ringInverse_bareFamily_zero]
+  exact hA.ringInverse
 
 variable (K)
 

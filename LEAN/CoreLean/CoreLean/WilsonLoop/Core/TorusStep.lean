@@ -35,6 +35,8 @@ momenta, omitting the momenta of a closed countable set `S` which contains the s
   labels of momentum `p` persist.
 * `CoreLean.WilsonLoop.momentumDist_torusMomentum_pos_iff`: the momentum of a label `q` is
   `≢ 0` modulo `2π` iff `q ≠ 0`.
+* `CoreLean.WilsonLoop.torusMomentum_add_zsmul_sub_mem_cubicLattice`: `p_{q' + kq} ≡ p_{q'} + kp_q`
+  modulo `2πℤ^ι`.
 * `CoreLean.WilsonLoop.tendsto_torusStep_of_continuousAt`: at a point `x` of the open cube at
   which `φ` is continuous, the step functions of `φ` tend to `φ(x)`;
   `CoreLean.WilsonLoop.torusStep_eventually_eq_zero`: off the closed cube they vanish eventually.
@@ -198,6 +200,41 @@ theorem mem_cube_of_sub_torusMomentum_mem_cubeIco [NeZero N] {x : EuclideanSpace
     calc |x i| = |(x i - torusMomentum q i) + torusMomentum q i| := by rw [sub_add_cancel]
       _ ≤ |x i - torusMomentum q i| + |torusMomentum q i| := abs_add_le _ _
       _ ≤ 2 * π := by linarith
+
+/-- **The momentum of a label is that of any integer representative modulo `2πℤ^ι`**: if
+`v ∈ ℤ^ι` represents `q`, then `2πv/N - p_q ∈ 2πℤ^ι`. -/
+theorem toLp_sub_torusMomentum_mem_cubicLattice [NeZero N] {q : ι → ZMod N} {v : ι → ℤ}
+    (hv : ∀ i, (v i : ZMod N) = q i) :
+    WithLp.toLp 2 (fun i ↦ 2 * π * v i / N) - torusMomentum q ∈ cubicLattice ι π := by
+  refine mem_cubicLattice.2 fun i ↦ ?_
+  obtain ⟨m, hm⟩ : (N : ℤ) ∣ v i - (q i).valMinAbs := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, hv, ZMod.coe_valMinAbs, sub_self]
+  have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne N)
+  have h : (v i : ℝ) - (q i).valMinAbs = N * m := by exact_mod_cast hm
+  refine ⟨m, ?_⟩
+  simp only [PiLp.sub_apply, torusMomentum_apply]
+  rw [div_sub_div_same, ← mul_sub, h]
+  field_simp
+
+/-- **The momentum of `q' + kq` is `p_{q'} + k p_q` modulo `2πℤ^ι`**: the momenta of the labels
+are additive modulo the lattice. -/
+theorem torusMomentum_add_zsmul_sub_mem_cubicLattice [NeZero N] (q' q : ι → ZMod N) (k : ℤ) :
+    torusMomentum (q' + k • q) - (torusMomentum q' + k • torusMomentum q) ∈
+      cubicLattice ι π := by
+  have h := toLp_sub_torusMomentum_mem_cubicLattice (q := q' + k • q)
+    (v := fun i ↦ (q' i).valMinAbs + k * (q i).valMinAbs) fun i ↦ by simp
+  rw [← neg_mem_iff, neg_sub]
+  convert h using 2
+  ext i
+  simp only [PiLp.add_apply, PiLp.smul_apply, torusMomentum_apply, Int.cast_add, Int.cast_mul,
+    zsmul_eq_mul]
+  ring
+
+/-- **The momentum of a sum of labels is the sum of the momenta modulo `2πℤ^ι`**:
+`p_{q + q'} - (p_q + p_{q'}) ∈ 2πℤ^ι`. -/
+theorem torusMomentum_add_sub_mem_cubicLattice [NeZero N] (q q' : ι → ZMod N) :
+    torusMomentum (q + q') - (torusMomentum q + torusMomentum q') ∈ cubicLattice ι π := by
+  simpa using torusMomentum_add_zsmul_sub_mem_cubicLattice q q' 1
 
 end TorusMomentum
 

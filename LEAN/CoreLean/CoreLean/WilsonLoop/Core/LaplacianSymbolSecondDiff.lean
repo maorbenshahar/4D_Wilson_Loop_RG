@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.Core.SecondDiffClass
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
@@ -21,6 +22,8 @@ propagator.
 
 * `norm_sq_sub_Del0_ofLp`: `r_s(p) = Σ_μ chordDefect p_μ`, from `MomentumSymbols.sum_sq_sub_Del0`
   (the basic API of `Del0` is in `Core/MomentumSymbolsAPI.lean`); `contDiff_Del0_ofLp`.
+* `Del0_ofLp_add_of_mem_cubicLattice`, `Del0_ofLp_pos`: `s` is periodic modulo `2πℤ⁴` and
+  positive off `2πℤ⁴`.
 * `Del0_ofLp_le_norm_sq`: `s(p) ≤ |p|²` for every `p`.
 * `norm_sq_div_pi_sq_le_Del0_ofLp`: `|p|²/π² ≤ s(p)` when all `|p_μ| ≤ 4π/3` (the source has
   `(36/25π²) |p|²` for `|p_μ| ≤ 5π/4`; in the Brillouin zone `MomentumSymbols.Del0_bounds` gives
@@ -53,6 +56,26 @@ theorem norm_sq_sub_Del0_ofLp (p : EuclideanSpace ℝ (Fin 4)) :
     ‖p‖ ^ 2 - Del0 p.ofLp = ∑ μ, Real.chordDefect (p μ) := by
   rw [EuclideanSpace.norm_sq_eq, ← sum_sq_sub_Del0]
   simp only [Real.norm_eq_abs, sq_abs]
+
+/-- **`s` is periodic modulo `2πℤ⁴`**: `s(p + ℓ) = s(p)` for `ℓ ∈ 2πℤ⁴`. -/
+theorem Del0_ofLp_add_of_mem_cubicLattice (p : EuclideanSpace ℝ (Fin 4))
+    {ℓ : EuclideanSpace ℝ (Fin 4)} (hℓ : ℓ ∈ cubicLattice (Fin 4) π) :
+    Del0 (p + ℓ).ofLp = Del0 p.ofLp := by
+  rw [Del0_eq_sum_cos, Del0_eq_sum_cos]
+  refine Finset.sum_congr rfl fun μ _ ↦ ?_
+  obtain ⟨n, hn⟩ := mem_cubicLattice.1 hℓ μ
+  change 2 - 2 * Real.cos (p μ + ℓ μ) = _
+  rw [← hn, Real.cos_add_int_mul_two_pi]
+
+/-- **`s(p) > 0` off the lattice `2πℤ⁴`**: `s(p) = Σ_μ (2 - 2 cos p_μ)` vanishes only where all
+`p_μ ∈ 2πℤ`. -/
+theorem Del0_ofLp_pos {p : EuclideanSpace ℝ (Fin 4)} (hp : 0 < momentumDist p) :
+    0 < Del0 p.ofLp := by
+  refine (Del0_nonneg _).lt_of_ne fun h ↦ momentumDist_pos_iff.1 hp (mem_cubicLattice.2 fun μ ↦ ?_)
+  rw [Del0_eq_sum_cos, eq_comm, Finset.sum_eq_zero_iff_of_nonneg fun μ _ ↦ by
+    linarith [Real.cos_le_one (p μ)]] at h
+  obtain ⟨n, hn⟩ := Real.cos_eq_one_iff (p μ) |>.1 (by linarith [h μ (Finset.mem_univ μ)])
+  exact ⟨n, hn⟩
 
 /-- **`s(p) ≤ |p|²`** for every `p`. -/
 theorem Del0_ofLp_le_norm_sq (p : EuclideanSpace ℝ (Fin 4)) : Del0 p.ofLp ≤ ‖p‖ ^ 2 := by

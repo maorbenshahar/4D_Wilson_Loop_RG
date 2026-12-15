@@ -32,6 +32,8 @@ integrand to functions of the momenta `p'` and `p' + p`.
 ## Main definitions
 
 * `planeWaveForm Φ q`: the matrix `W_q^* [Φ] W_q` of a bilinear form at the plane waves of `q`.
+* `complexVertex e A X w`, `complexVertex₂ e A X w w'`: the vertices `Ã₁[w ⊗ X]` and
+  `Ã₂[w ⊗ X, w' ⊗ X]` of a family at the complex fields.
 
 ## Main statements
 
@@ -266,6 +268,33 @@ theorem extendSingle₂_fibreOneLoopForm_eq_trace_blochFibre (c : AddAction.Fund
 
 end Covariant
 
+/-! ### The vertices at the complex fields -/
+
+section Vertex
+
+variable {β E V Y V' : Type*} [Fintype β] [DecidableEq β] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [NormedAddCommGroup V] [NormedSpace ℝ V] [AddCommGroup V'] [Module ℂ V']
+
+/-- **The vertex of first order of a family at a complex field** (Supplement
+`S-eq:vertex-symbols`, `V¹[m_ξ β]`): `Ã₁[w ⊗ X]`, the complex extension of `DA(0)` in the
+direction of the field `b ↦ w(b) X`, as an operator of the complex fields `Y → V'` of which `V` is
+a real form (`LinearMap.extendSingle`). -/
+def complexVertex (e : RealForm V (Y → V')) (A : (β → E) → V →L[ℝ] V) (X : E) (w : β → ℂ) :
+    Module.End ℂ (Y → V') :=
+  (e.extendContinuousAlgHom.toLinearMap ∘ₗ (fderiv ℝ A 0 : (β → E) →ₗ[ℝ] V →L[ℝ] V)).extendSingle
+    X w
+
+/-- **The vertex of second order of a family at two complex fields** (Supplement
+`S-eq:vertex-symbols`, `V²[m_{-ξ} β', m_ξ β]`): `Ã₂[w ⊗ X, w' ⊗ X]`, the complex extension of
+`D²A(0)` in the directions of the fields `b ↦ w(b) X` and `b ↦ w'(b) X`
+(`LinearMap.extendSingle₂`). -/
+def complexVertex₂ (e : RealForm V (Y → V')) (A : (β → E) → V →L[ℝ] V) (X : E) (w w' : β → ℂ) :
+    Module.End ℂ (Y → V') :=
+  LinearMap.extendSingle₂
+    ((fderiv ℝ (fderiv ℝ A) 0).toLinearMap₁₂.compr₂ e.extendContinuousAlgHom.toLinearMap) X w w'
+
+end Vertex
+
 section Family
 
 variable {D Y E V V' : Type*} [AddAction (Site K) Y] [Finite Y] [NormedAddCommGroup E]
@@ -277,9 +306,10 @@ variable {D Y E V V' : Type*} [AddAction (Site K) Y] [Finite Y] [NormedAddCommGr
 of the torus, `A(τ_g x) = ρ(g) A(x) ρ(g)⁻¹` for `x` near `0`, and `b` commutes with them, then the
 entry `(μ, ν)` of the integrand at the fibre `χ` is
 `(dim E)⁻¹ Σ_a [tr(b̂(χ) Ã₂[B̄_{μa}, B_{νa}]^(χ)) -
-tr(b̂(χ) Ã₁[B̄_{μa}]^(ψ_q + χ) b̂(ψ_q + χ) Ã₁[B_{νa}]^(χ))]`, with `Ã₁`, `Ã₂` the complex
-extensions of `DA(0)`, `D²A(0)`: the internal lines of the bubble are the fibres at `χ` and
-`ψ_q + χ` (`extendSingle₂_fibreOneLoopForm_eq_trace_blochFibre`). -/
+tr(b̂(χ) Ã₁[B̄_{μa}]^(ψ_q + χ) b̂(ψ_q + χ) Ã₁[B_{νa}]^(χ))]`, with `Ã₁ = complexVertex e A`,
+`Ã₂ = complexVertex₂ e A` the complex extensions of `DA(0)`, `D²A(0)`: the internal lines of the
+bubble are the fibres at `χ` and `ψ_q + χ` (`extendSingle₂_fibreOneLoopForm_eq_trace_blochFibre`).
+-/
 theorem blochFibreIntegrand_apply_eq_trace_blochFibre (c : AddAction.FundamentalChart (Site K) D Y)
     {ρ : Representation ℝ (Multiplicative (Site K)) V}
     {e : RealForm V (Y → V')} (hρσ : e.IsComplexification ρ (translation ℂ V' (Site K) Y))
@@ -290,19 +320,15 @@ theorem blochFibreIntegrand_apply_eq_trace_blochFibre (c : AddAction.Fundamental
     (χ : AddChar (Site K) ℂ) (μ ν : Fin 4) :
     blochFibreIntegrand (translation ℂ V' (Site K) Y) e b A q χ μ ν =
       (finrank ℝ E : ℂ)⁻¹ * ∑ a,
-      (LinearMap.trace ℂ (D → V') (blochFibre c c χ (e.extend (b : V →ₗ[ℝ] V)) ∘ₗ
-          blochFibre c c χ (LinearMap.extendSingle₂
-            ((fderiv ℝ (fderiv ℝ A) 0).toLinearMap₁₂.compr₂ e.extendContinuousAlgHom.toLinearMap)
-            (stdOrthonormalBasis ℝ E a) (star (planeWaveField q (Pi.single μ 1)))
-            (planeWaveField q (Pi.single ν 1)))) -
-        LinearMap.trace ℂ (D → V') (blochFibre c c χ (e.extend (b : V →ₗ[ℝ] V)) ∘ₗ
-          blochFibre c c (planeWave q + χ) ((e.extendContinuousAlgHom.toLinearMap ∘ₗ
-            (fderiv ℝ A 0 : (Fin 4 × Site K → E) →ₗ[ℝ] V →L[ℝ] V)).extendSingle
-            (stdOrthonormalBasis ℝ E a) (star (planeWaveField q (Pi.single μ 1)))) ∘ₗ
-          blochFibre c c (planeWave q + χ) (e.extend (b : V →ₗ[ℝ] V)) ∘ₗ
-          blochFibre c c χ ((e.extendContinuousAlgHom.toLinearMap ∘ₗ
-            (fderiv ℝ A 0 : (Fin 4 × Site K → E) →ₗ[ℝ] V →L[ℝ] V)).extendSingle
-            (stdOrthonormalBasis ℝ E a) (planeWaveField q (Pi.single ν 1))))) := by
+      (LinearMap.trace ℂ (D → V') (blochFibre c c χ (e.extend (b : V →ₗ[ℝ] V)) *
+          blochFibre c c χ (complexVertex₂ e A (stdOrthonormalBasis ℝ E a)
+            (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))) -
+        LinearMap.trace ℂ (D → V') (blochFibre c c χ (e.extend (b : V →ₗ[ℝ] V)) *
+          blochFibre c c (planeWave q + χ) (complexVertex e A (stdOrthonormalBasis ℝ E a)
+            (star (planeWaveField q (Pi.single μ 1)))) *
+          blochFibre c c (planeWave q + χ) (e.extend (b : V →ₗ[ℝ] V)) *
+          blochFibre c c χ (complexVertex e A (stdOrthonormalBasis ℝ E a)
+            (planeWaveField q (Pi.single ν 1))))) := by
   rw [blochFibreIntegrand_apply]
   congr 1
   refine sum_congr rfl fun a _ ↦ ?_
