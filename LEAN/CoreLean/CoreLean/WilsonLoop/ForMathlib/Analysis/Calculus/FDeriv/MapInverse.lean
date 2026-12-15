@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 
 /-!
 # The derivatives of the inverses of a family of continuous linear maps
@@ -19,15 +18,14 @@ derivative of `Ring.inverse` at a unit (`hasFDerivAt_ringInverse`) and the smoot
 inversion of continuous linear maps (`contDiffAt_map_inverse`), but not these formulas for
 families.
 
-The inverses and the composites of covariant families are covariant
-(`Representation.IsCovariantNear.inverse`, `Representation.IsCovariantNear.comp`).
+The inverses of a covariant family are covariant (`Representation.IsCovariantNear.inverse`).
 
 ## Main statements
 
 * `ContDiffAt.clm_inverse`: the inverses of a family of class `Cⁿ` are of class `Cⁿ`.
-* `fderiv_clm_inverse_apply`, `fderiv_fderiv_clm_inverse_apply`: their first two derivatives.
-* `Representation.IsCovariantNear.inverse`, `Representation.IsCovariantNear.comp`: the inverses
-  and the composites of covariant families are covariant.
+* `HasFDerivAt.clm_inverse`, `fderiv_clm_inverse_apply`, `fderiv_fderiv_clm_inverse_apply`: their
+  first two derivatives.
+* `Representation.IsCovariantNear.inverse`: the inverses of a covariant family are covariant.
 
 ## References
 
@@ -72,6 +70,19 @@ theorem fderiv_clm_inverse_apply (hA : DifferentiableAt 𝕜 A x) (hx : (A x).Is
         rw [hx.self_comp_inverse, comp_id]
     _ = (fderiv 𝕜 (fun y ↦ (A y).inverse) x u ∘L A x) ∘L (A x).inverse := rfl
     _ = _ := by rw [eq_neg_of_add_eq_zero_right h, neg_comp, comp_assoc]
+
+/-- **The derivative of the inverses of a family**: if `A` has the derivative `A'` at `x` and
+`a = A(x)` is invertible, then `y ↦ A(y)⁻¹` has the derivative `u ↦ -a⁻¹ A'[u] a⁻¹` at `x`
+(`fderiv_clm_inverse_apply`). -/
+theorem HasFDerivAt.clm_inverse {A' : X →L[𝕜] E →L[𝕜] F} (hA : HasFDerivAt A A' x)
+    (hx : (A x).IsInvertible) :
+    HasFDerivAt (fun y ↦ (A y).inverse)
+      (-((compL 𝕜 F F E (A x).inverse).comp (((compL 𝕜 F E F).flip (A x).inverse).comp A'))) x := by
+  have hB : DifferentiableAt 𝕜 (fun y ↦ (A y).inverse) x :=
+    ((hx.contDiffAt_map_inverse (n := 1)).differentiableAt one_ne_zero).comp x hA.differentiableAt
+  refine hB.hasFDerivAt.congr_fderiv (ContinuousLinearMap.ext fun u ↦ ?_)
+  rw [fderiv_clm_inverse_apply hA.differentiableAt hx, hA.fderiv]
+  rfl
 
 /-- **The second derivative of the inverses of a family**: for `A` of class `C²` at `x` with
 `a = A(x)` invertible,
@@ -119,18 +130,5 @@ theorem IsCovariantNear.inverse (hA : τ.IsCovariantNear ρ σ A x₀) :
   rw [h, inverse_equiv_comp, inverse_comp_equiv]
   ext v
   simp [linHom_apply]
-
-omit [CompleteSpace E] [CompleteSpace 𝕜] [FiniteDimensional 𝕜 X] [FiniteDimensional 𝕜 E]
-  [FiniteDimensional 𝕜 F] in
-/-- **The composites of covariant families are covariant**: if `A(τ_g x) = σ(g) A(x) ρ(g)⁻¹` and
-`Γ(τ_g x) = π(g) Γ(x) σ(g)⁻¹` near `x₀`, then `(Γ A)(τ_g x) = π(g) (Γ A)(x) ρ(g)⁻¹` near `x₀`
-(`Representation.linHom_comp`). -/
-theorem IsCovariantNear.comp {H : Type*} [NormedAddCommGroup H] [NormedSpace 𝕜 H]
-    {π : Representation 𝕜 G H} {Γ : X → F →L[𝕜] H} (hΓ : τ.IsCovariantNear σ π Γ x₀)
-    (hA : τ.IsCovariantNear ρ σ A x₀) :
-    τ.IsCovariantNear ρ π (fun x ↦ (Γ x).comp (A x)) x₀ := fun g ↦ by
-  filter_upwards [hΓ g, hA g] with x hΓx hAx
-  rw [ContinuousLinearMap.toLinearMap_comp, ContinuousLinearMap.toLinearMap_comp, hΓx, hAx,
-    linHom_comp]
 
 end Representation

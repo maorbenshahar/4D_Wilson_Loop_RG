@@ -150,6 +150,19 @@ theorem adjoint_subtype_comp_schurComplement (hu : IsUnit (A.compress K)) :
   rw [← mul_apply_eq_comp, Ring.mul_inverse_cancel _ hu, one_apply_eq_self, sub_self,
     LinearMap.zero_apply]
 
+/-- **The Schur complement of an invertible compression of an operator which vanishes on the
+orthogonal complement is `0`**: it vanishes on `K` (`schurComplement_comp_subtype`), and on `Kᗮ`
+both of its terms vanish.  For the Hessian `𝐇` at `U = 1`, which annihilates the gradients, and
+`K = (ran D)^⊥` it is the vanishing of `𝐇_S` there (Supplement `S-prop:bare-polarisation`). -/
+theorem schurComplement_eq_zero (hu : IsUnit (A.compress K)) (hA : ∀ y ∈ Kᗮ, A y = 0) :
+    A.schurComplement K = 0 := by
+  refine LinearMap.ext fun x ↦ ?_
+  obtain ⟨k, hk, y, hy, rfl⟩ := Submodule.mem_sup.1
+    (K.sup_orthogonal_of_hasOrthogonalProjection ▸ Submodule.mem_top (x := x))
+  rw [map_add, show A.schurComplement K k = 0 from
+    LinearMap.congr_fun (schurComplement_comp_subtype hu) ⟨k, hk⟩, schurComplement_apply, hA y hy]
+  simp
+
 /-- **The Schur complement of a compression which is not invertible** is the operator itself
 (`Ring.inverse` is `0` there). -/
 theorem schurComplement_of_not_isUnit (hu : ¬IsUnit (A.compress K)) : A.schurComplement K = A := by

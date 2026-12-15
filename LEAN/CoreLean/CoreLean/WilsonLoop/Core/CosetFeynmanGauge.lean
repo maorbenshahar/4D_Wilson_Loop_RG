@@ -43,6 +43,8 @@ these blocks off `ℤp`:
 * `blochBlockMap_cosetFeynmanGaugeOperator`, `blochBlockMap_cosetSchurHessian`,
   `blochBlockMap_cosetFeynmanGaugeFactor`: on the blocks `𝒪 ≠ ℤp` they are `𝐇_𝒪 + D_𝒪 D_𝒪ᵀ`, the
   Schur complement `𝐇_S` of `𝐇_𝒪|_{(ran D_𝒪)^⊥}`, and `1 + S_{D_𝒪} 𝒲_𝒪`.
+* `blochBlockMap_cosetSchurHessian_one`, `cosetSchurHessian_one_comp_realBlochProj`: at `U = 1`
+  the Schur Hessian vanishes on the blocks `𝒪 ≠ ℤp`, so it factors through `Q₀`.
 * `blochLevelFunctional_zero_eq_log_det_feynmanGauge`: **`S-eq:one-determinant`**,
   `F_{0,𝒪} = ½ log det(𝐇 + D Dᵀ + Q₀)_𝒪 - ½ log det(1 + S_D 𝒲)_𝒪 - log det Γ̃_𝒪`.
 
@@ -313,6 +315,38 @@ theorem blochBlockMap_cosetSchurHessian
   simp only [hΔ.blochBlockMap_ringInverse hΔu O,
     blochBlockMap_cosetFeynmanOperator hG hV hu hO, feynmanForm,
     blochBlockMap_gaugeInvariantHessian hG hV O, (starProjection_isSymmetric _).adjoint_eq]
+
+/-- **At `U = 1` the Schur Hessian of the cosets vanishes on the blocks `𝒪 ≠ ℤp`** (Supplement
+`S-prop:bare-polarisation`: `𝐇_S = 0` at `U = 1`): it is the Schur complement of the compression
+of `𝐇_𝒪` to `(ran D_𝒪)^⊥` (`blochBlockMap_cosetSchurHessian`), and `𝐇_𝒪` vanishes on `ran D_𝒪`
+since `𝐇(1) D(1) = 0` (`levelHessian_one_comp_covariantDerivative_one`,
+`LinearMap.schurComplement_eq_zero`). -/
+theorem blochBlockMap_cosetSchurHessian_one {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hO : O ≠ ψ₀.blochPair 0) :
+    blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
+      (cosetSchurHessian hG φ ψ₀ (1 : Config N n)) O = 0 := by
+  have hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate (1 : Config N n) (φ y) = 1 :=
+    fun _ _ ↦ rfl
+  have hu := isUnit_cosetGhostOperator_one hG φ ψ₀ (N := N) (n := n)
+  have hΔu := isUnit_cosetFeynmanOperator_one hG φ ψ₀ (N := N) (n := n)
+  rw [blochBlockMap_cosetSchurHessian hG hV hu hΔu hO]
+  refine schurComplement_eq_zero (isUnit_compress_blochBlockMap_levelHessian hG hV hu hΔu hO)
+    fun y hy ↦ ?_
+  obtain ⟨x, rfl⟩ := (orthogonal_orthogonal (range 𝐃[1, O])).le hy
+  rw [← LinearMap.comp_apply, ← (isKerIntertwining_covariantDerivative hV).blochBlockMap_comp,
+    show covariantDerivative hG 1 (1 : Config N n) = covariantDerivative hG ((1 : ℝ) : ℂ) 1 by
+      rw [Complex.ofReal_one],
+    levelHessian_one_comp_covariantDerivative_one, blochBlockMap_zero, LinearMap.zero_apply]
+
+/-- **At `U = 1` the Schur Hessian of the cosets factors through the real Bloch projection onto
+the coset `ℤp`**: `𝐇̃_S(1) = 𝐇̃_S(1) Q₀`, its blocks `𝒪 ≠ ℤp` vanishing
+(`blochBlockMap_cosetSchurHessian_one`). -/
+theorem cosetSchurHessian_one_comp_realBlochProj :
+    cosetSchurHessian hG φ ψ₀ (1 : Config N n) ∘ₗ
+        (bondTranslationRep φ hG).realBlochProj ψ₀ (ψ₀.blochPair 0) =
+      cosetSchurHessian hG φ ψ₀ 1 :=
+  (isKerIntertwining_cosetSchurHessian hG fun _ _ ↦ rfl).comp_realBlochProj_of_blochBlockMap_eq_zero
+    fun _ ↦ blochBlockMap_cosetSchurHessian_one hG
 
 /-- **On a block `𝒪 ≠ ℤp` the factor of the Feynman gauge determinant is `1 + S_D 𝒲`**
 (Supplement `S-eq:one-determinant`), `S_D = (D_𝒪ᵀ D_𝒪)⁻²` and `𝒲 = D_𝒪ᵀ 𝐇_S D_𝒪`, `𝐇_S` the Schur

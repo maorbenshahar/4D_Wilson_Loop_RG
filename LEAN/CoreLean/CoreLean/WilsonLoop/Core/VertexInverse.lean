@@ -186,24 +186,17 @@ theorem HasVertexSymbols.inverse
     (IsTorusSymbolOf.blochFibre_comp (c' := c') 1 (hA₁ · · ν X) (hs₁ ν X) hg₀)
   have h₁' (μ : Fin 4) (X : E) := IsTorusSymbolOf.blochFibre_comp (c' := c) 0 hB₀ hg₀
     (IsTorusSymbolOf.blochFibre_comp (c' := c') (-1) (hA₁' · · μ X) (hs₁' μ X) hg₀)
-  have hfib (K : ℕ+) (q' : Site K) (T : (Y' K → W') →ₗ[ℂ] (Y K → V')) :
-      blochFibre (c' K) (c K) (planeWave q') (-T) = -blochFibre (c' K) (c K) (planeWave q') T := by
-    simp only [blochFibre, LinearMap.neg_comp, LinearMap.comp_neg]
-  have hfib' (K : ℕ+) (q' : Site K) (T T' : (Y' K → W') →ₗ[ℂ] (Y K → V')) :
-      blochFibre (c' K) (c K) (planeWave q') (T - T') =
-        blochFibre (c' K) (c K) (planeWave q') T - blochFibre (c' K) (c K) (planeWave q') T' := by
-    simp only [blochFibre, LinearMap.sub_comp, LinearMap.comp_sub]
   refine ⟨fun ν X ↦ ?_, fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
   · refine ((h₁ ν X).neg.mono (S' := {0, 1}) (by decide)).congr (fun K q' q ↦ ?_) fun p' p ↦ ?_
     · rw [complexVertex_inverse (e K) (e' K) ((hA₂ K q).differentiableAt (by simp)) (hA₀ K q),
-        hfib]
+        blochFibre_neg]
       rfl
     · simp only [zero_smul, add_zero, one_smul]
       rfl
   · refine ((h₁' μ X).neg.mono (S' := {-1, 0}) (by decide)).congr (fun K q' q ↦ ?_)
       fun p' p ↦ ?_
     · rw [complexVertex_inverse (e K) (e' K) ((hA₂ K q).differentiableAt (by simp)) (hA₀ K q),
-        hfib]
+        blochFibre_neg]
       rfl
     · simp only [zero_smul, add_zero, neg_one_smul, sub_eq_add_neg]
       rfl
@@ -216,7 +209,7 @@ theorem HasVertexSymbols.inverse
     refine (((h₂.mono (S' := {-1, 0, 1}) (by decide)).add
       (h₃.mono (S' := {-1, 0, 1}) (by decide))).sub
       (h₄.mono (S' := {-1, 0, 1}) (by decide))).congr (fun K q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexVertex₂_inverse (e K) (e' K) (hA₂ K q) (hA₀ K q), hfib',
+    · rw [complexVertex₂_inverse (e K) (e' K) (hA₂ K q) (hA₀ K q), blochFibre_sub,
         blochFibre_add]
       rfl
     · simp only [zero_smul, add_zero, one_smul, neg_one_smul, sub_eq_add_neg,

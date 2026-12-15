@@ -48,10 +48,13 @@ import CoreLean.WilsonLoop.Core.BackgroundOperators
 import CoreLean.WilsonLoop.Core.BallCubes
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.BarePolarisationBubbles
+import CoreLean.WilsonLoop.Core.BareVertexFamily
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.BlochLevelZero
@@ -660,6 +663,7 @@ import CoreLean.WilsonLoop.Core.VanishingTerms
 import CoreLean.WilsonLoop.Core.Variational
 import CoreLean.WilsonLoop.Core.VariationalCovariance
 import CoreLean.WilsonLoop.Core.VertexCalculus
+import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.Core.VertexInverse
 import CoreLean.WilsonLoop.Core.VertexNumerator
 import CoreLean.WilsonLoop.Core.WalkParameterBound

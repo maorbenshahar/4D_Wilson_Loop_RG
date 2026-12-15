@@ -12,7 +12,8 @@ translations `T_p = ker ψ₀` are multiplicative (`IsKerIntertwining.blochBlock
 * the block of the inverse of such an operator is the inverse of its block
   (`IsKerIntertwining.blochBlockMap_ringInverse`);
 * the real Bloch projection of a pair `j'` vanishes on the blocks `j ≠ j'`
-  (`blochBlockMap_realBlochProj_of_ne`);
+  (`blochBlockMap_realBlochProj_of_ne`), and an operator whose blocks vanish off `j'` factors
+  through it (`IsKerIntertwining.comp_realBlochProj_of_blochBlockMap_eq_zero`);
 * for `D` and `P` which commute with `T_p`, `P` vanishing on the block `𝒪`, the block on `𝒪` of
   `D (Dᵀ D + P)⁻¹ Dᵀ` is the orthogonal projection onto the range of the block of `D`, where the
   latter is injective (`IsKerIntertwining.blochBlockMap_comp_ringInverse_comp_adjoint`).
@@ -139,6 +140,22 @@ theorem blochBlockMap_realBlochProj_of_ne {j j' : Finset (AddChar H ℂ ⧸ AddS
   rw [hP.coe_blochBlockMap_apply, ← mul_apply_eq_comp,
     (ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).ortho h.symm]
   rfl
+
+omit [FiniteDimensional ℝ V] in
+/-- **A map which commutes with `T_p` and whose blocks vanish off the pair `j₀` factors through
+the real Bloch projection of `j₀`**: `f = f P_{j₀}`, the real Bloch projections being a complete
+family of orthogonal idempotents and `f` vanishing on the blocks `j ≠ j₀`. -/
+theorem IsKerIntertwining.comp_realBlochProj_of_blochBlockMap_eq_zero {f : V →ₗ[ℝ] W}
+    (hf : ρ.IsKerIntertwining σ ψ₀ f) {j₀ : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (h : ∀ j ≠ j₀, blochBlockMap ρ σ ψ₀ f j = 0) : f ∘ₗ ρ.realBlochProj ψ₀ j₀ = f := by
+  ext v
+  have hv : v = ∑ j, ρ.realBlochProj ψ₀ j v := by
+    simpa using congr($((ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).complete) v).symm
+  conv_rhs => rw [hv, map_sum]
+  rw [LinearMap.comp_apply, Finset.sum_eq_single j₀ (fun j _ hj ↦ ?_)
+    fun h ↦ absurd (Finset.mem_univ _) h]
+  rw [← hf.coe_blochBlockMap_apply (j := j) ⟨_, v, rfl⟩, h j hj, LinearMap.zero_apply,
+    Submodule.coe_zero]
 
 omit [FiniteDimensional ℝ V] in
 /-- The form of a real Bloch projection of an orthogonal representation is the square of its

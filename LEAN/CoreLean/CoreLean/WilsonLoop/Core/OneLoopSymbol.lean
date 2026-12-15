@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.FibreSymbol
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
 /-!
 # The symbol of the one-loop integrand from the symbols of the propagator and the vertices
@@ -42,6 +43,10 @@ may in addition be singular at `p' ≡ p` (an internal line at `p' - p`, `blochF
 * `isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`: the propagator of an
   operator regularised on the coset `ℤψ_q` by the real Bloch projection has the inverse of the
   symbol of the operator as symbol.
+* `blochFibre_extendHom_eq_zero_of_comp_realBlochProj`,
+  `isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj`: a map which factors through the
+  real Bloch projection onto the coset `ℤψ_q` vanishes on the fibres off the coset, so its symbol
+  is `0`.
 
 ## Implementation notes
 
@@ -240,6 +245,81 @@ end Symbol
 
 /-! ### The symbol of a propagator -/
 
+section CosetFibre
+
+variable {K : ℕ+} {D D' Y Y' V W V' W' : Type*} [AddAction (Site K) Y] [AddAction (Site K) Y']
+  [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W] [AddCommGroup V'] [Module ℂ V']
+  [AddCommGroup W'] [Module ℂ W']
+  (c : AddAction.FundamentalChart (Site K) D Y) (c' : AddAction.FundamentalChart (Site K) D' Y')
+  {ρ : Representation ℝ (Multiplicative (Site K)) V} {e : RealForm V (Y → V')}
+  {e' : RealForm W (Y' → W')}
+
+/-- **The real Bloch projection onto the coset `ℤψ_q` vanishes on the fibres off the coset**:
+the fibre at `ψ_{q'}`, `q' ∉ ℤq`, of its complex extension is `0`, the complex extension being the
+sum of the isotypic projections of the characters of the coset (`extend_realIsotypicProj`). -/
+theorem blochFibre_extend_realBlochProj_blochPair_zero
+    (hρ : e.IsComplexification ρ (translation ℂ V' (Site K) Y)) {q q' : Site K}
+    (hq' : q' ∉ AddSubgroup.zmultiples q) :
+    blochFibre c c (planeWave q')
+      (e.extend (ρ.realBlochProj (planeWave q) ((planeWave q).blochPair 0))) = 0 := by
+  have : NeZero (Fintype.card (Site K) : ℂ) := ⟨Nat.cast_ne_zero.2 Fintype.card_ne_zero⟩
+  rw [show ρ.realBlochProj (planeWave q) ((planeWave q).blochPair 0) =
+      ρ.realIsotypicProj {ψ | (planeWave q).blochPair ψ = (planeWave q).blochPair 0} from rfl,
+    extend_realIsotypicProj hρ fun ψ hψ ↦ by simpa [AddChar.blochPair_neg] using hψ]
+  refine LinearMap.ext fun v ↦ ?_
+  rw [blochFibre_apply, LinearMap.sum_apply, Finset.sum_eq_zero fun ψ hψ ↦
+    isotypicProj_apply_of_mem_of_ne ?_ (blochWave_mem_isotypic c (planeWave q') v), map_zero,
+    LinearMap.zero_apply]
+  rintro rfl
+  refine hq' (planeWave_mem_zmultiples_iff.1 ?_)
+  have := AddChar.blochPair_eq_blochPair_iff.1 (Finset.mem_filter.1 hψ).2
+  simp only [neg_zero, or_self, QuotientAddGroup.mk_zero, QuotientAddGroup.eq_zero_iff] at this
+  exact this
+
+/-- **A map which factors through the real Bloch projection onto the coset `ℤψ_q` vanishes on the
+fibres off the coset**: if `f = f P₀(q)`, the fibre at `ψ_{q'}`, `q' ∉ ℤq`, of its complex
+extension is `0` (`blochFibre_extend_realBlochProj_blochPair_zero`). -/
+theorem blochFibre_extendHom_eq_zero_of_comp_realBlochProj
+    (hρ : e.IsComplexification ρ (translation ℂ V' (Site K) Y)) {f : V →ₗ[ℝ] W} {q q' : Site K}
+    (hf : f ∘ₗ ρ.realBlochProj (planeWave q) ((planeWave q).blochPair 0) = f)
+    (hq' : q' ∉ AddSubgroup.zmultiples q) :
+    blochFibre c c' (planeWave q') (e.extendHom e' f) = 0 := by
+  rw [← hf, RealForm.extendHom_comp (e' := e), RealForm.extendHom_self,
+    (hρ.isIntertwiningMap_extend (isIntertwiningMap_realBlochProj ρ _ _)).blochFibre_comp,
+    blochFibre_extend_realBlochProj_blochPair_zero c hρ hq', LinearMap.comp_zero]
+
+end CosetFibre
+
+section CosetSymbol
+
+variable {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
+  [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+  {Y Y' V W : ℕ+ → Type*} [∀ K : ℕ+, AddAction (Site K) (Y K)] [∀ K : ℕ+, AddAction (Site K) (Y' K)]
+  [∀ K, AddCommGroup (V K)] [∀ K, Module ℝ (V K)] [∀ K, AddCommGroup (W K)] [∀ K, Module ℝ (W K)]
+
+/-- **The symbol of maps which factor through the real Bloch projections onto the cosets `ℤψ_q` is
+`0`**: if `f_K(q) = f_K(q) P₀(q)`, the fibres at `ψ_{q'}`, `q' ∉ ℤq`, of the complex extensions
+of `f_K(q)` vanish (`blochFibre_extendHom_eq_zero_of_comp_realBlochProj`).  This is the symbol of
+the regularisations `Q₀`, `P₀` of the families of the cosets, and of the Schur Hessian at `U = 1`
+(`cosetSchurHessian_one_comp_realBlochProj`). -/
+theorem isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj (S : Finset ℤ)
+    (c : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D (Y K))
+    (c' : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D' (Y' K))
+    {ρ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (V K)}
+    {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')} (e' : ∀ K : ℕ+, RealForm (W K) (Y' K → W'))
+    (hρ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
+    {f : ∀ K : ℕ+, Site K → V K →ₗ[ℝ] W K}
+    (hf : ∀ K q, f K q ∘ₗ (ρ K).realBlochProj (planeWave q) ((planeWave q).blochPair 0) = f K q) :
+    IsTorusSymbolOf S (fun K q' q ↦
+      blochFibre (c K) (c' K) (planeWave q') ((e K).extendHom (e' K) (f K q))) fun _ _ ↦ 0 where
+  periodic_left _ _ _ _ := rfl
+  periodic_right _ _ _ _ := rfl
+  continuousOn := continuousOn_const
+  eventually_apply_torusMomentum := .of_forall fun K q _ _ hq' ↦
+    (blochFibre_extendHom_eq_zero_of_comp_realBlochProj (c K) (c' K) (hρ K) (hf K q) hq').symm
+
+end CosetSymbol
+
 section Propagator
 
 variable {D V' : Type*} [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ V'] [Finite D]
@@ -282,21 +362,8 @@ theorem isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj
   have hq'0 : 0 < momentumDist (torusMomentum q') :=
     momentumDist_torusMomentum_pos_iff.2 fun h ↦ hq' (h ▸ zero_mem _)
   -- the projection onto the coset `ℤψ_q` vanishes on the fibre of `ψ_{q'}`
-  have hP : blochFibre (c K) (c K) (planeWave q') ((e K).extend P) = 0 := by
-    have : NeZero (Fintype.card (Site K) : ℂ) := ⟨Nat.cast_ne_zero.2 Fintype.card_ne_zero⟩
-    rw [show P = (ρ K).realIsotypicProj {ψ | (planeWave q).blochPair ψ =
-        (planeWave q).blochPair 0} from rfl,
-      extend_realIsotypicProj (hρσ K) fun ψ hψ ↦ by simpa [AddChar.blochPair_neg] using hψ]
-    refine LinearMap.ext fun v ↦ ?_
-    rw [blochFibre_apply, LinearMap.sum_apply, Finset.sum_eq_zero fun ψ hψ ↦
-      isotypicProj_apply_of_mem_of_ne ?_ (blochWave_mem_isotypic (c K) (planeWave q') v), map_zero,
-      LinearMap.zero_apply]
-    rintro rfl
-    refine hq' (planeWave_mem_zmultiples_iff.1 ?_)
-    have := AddChar.blochPair_eq_blochPair_iff.1 (Finset.mem_filter.1 hψ).2
-    simp only [neg_zero, or_self, QuotientAddGroup.mk_zero,
-      QuotientAddGroup.eq_zero_iff] at this
-    exact this
+  have hP : blochFibre (c K) (c K) (planeWave q') ((e K).extend P) = 0 :=
+    blochFibre_extend_realBlochProj_blochPair_zero (c K) (hρσ K) hq'
   -- the fibre of the inverse is a left inverse of `s(p_{q'})`
   have hinv : blochFibre (c K) (c K) (planeWave q') ((e K).extend (Ring.inverse (T K + P))) *
       s (torusMomentum q') = 1 := by

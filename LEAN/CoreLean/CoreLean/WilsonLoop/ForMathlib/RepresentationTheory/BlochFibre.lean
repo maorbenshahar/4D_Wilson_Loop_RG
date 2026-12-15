@@ -279,6 +279,16 @@ theorem blochFibre_add (T T' : (X → V) →ₗ[k] (Y → W)) :
   simp only [blochFibre, LinearMap.add_comp, LinearMap.comp_add]
 
 @[simp]
+theorem blochFibre_neg (T : (X → V) →ₗ[k] (Y → W)) :
+    blochFibre c c' χ (-T) = -blochFibre c c' χ T := by
+  simp only [blochFibre, LinearMap.neg_comp, LinearMap.comp_neg]
+
+@[simp]
+theorem blochFibre_sub (T T' : (X → V) →ₗ[k] (Y → W)) :
+    blochFibre c c' χ (T - T') = blochFibre c c' χ T - blochFibre c c' χ T' := by
+  simp only [blochFibre, LinearMap.sub_comp, LinearMap.comp_sub]
+
+@[simp]
 theorem blochFibre_smul (a : k) (T : (X → V) →ₗ[k] (Y → W)) :
     blochFibre c c' χ (a • T) = a • blochFibre c c' χ T := by
   simp only [blochFibre, LinearMap.smul_comp, LinearMap.comp_smul]

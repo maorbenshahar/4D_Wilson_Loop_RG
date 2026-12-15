@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 
 /-!
 # The derivatives of a covariant family of operators
@@ -25,6 +26,8 @@ second order terms of a covariant family, as used for the one-loop integrands of
 
 * `Representation.fderiv_apply_of_covariant`: the first derivative is covariant.
 * `Representation.fderiv_fderiv_apply_of_covariant`: the second derivative is covariant.
+* `Representation.IsCovariantNear.comp`, `Representation.IsCovariantNear.add_const`: the
+  composites of covariant families, and their sums with intertwining maps, are covariant.
 -/
 
 open scoped Topology
@@ -84,5 +87,33 @@ theorem fderiv_fderiv_apply_of_covariant
   rw [h]
   ext v
   simp [linHom_apply, ContinuousLinearEquiv.arrowCongr_apply]
+
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
+  [FiniteDimensional 𝕜 W] in
+/-- **The composites of covariant families are covariant**: if `A(τ_g x) = σ(g) A(x) ρ(g)⁻¹` and
+`Γ(τ_g x) = π(g) Γ(x) σ(g)⁻¹` near `x₀`, then `(Γ A)(τ_g x) = π(g) (Γ A)(x) ρ(g)⁻¹` near `x₀`
+(`Representation.linHom_comp`). -/
+theorem IsCovariantNear.comp {U : Type*} [NormedAddCommGroup U] [NormedSpace 𝕜 U]
+    {π : Representation 𝕜 G U} {Γ : E → W →L[𝕜] U} (hΓ : τ.IsCovariantNear σ π Γ x₀)
+    (hA : τ.IsCovariantNear ρ σ A x₀) :
+    τ.IsCovariantNear ρ π (fun x ↦ (Γ x).comp (A x)) x₀ := fun g ↦ by
+  filter_upwards [hΓ g, hA g] with x hΓx hAx
+  rw [ContinuousLinearMap.toLinearMap_comp, ContinuousLinearMap.toLinearMap_comp, hΓx, hAx,
+    linHom_comp]
+
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
+  [FiniteDimensional 𝕜 W] in
+/-- **A covariant family plus a map which commutes with the representations is covariant**:
+`σ(g) C ρ(g)⁻¹ = C` for an intertwining map `C`. -/
+theorem IsCovariantNear.add_const (hA : τ.IsCovariantNear ρ σ A x₀) {C : V →L[𝕜] W}
+    (hC : ρ.IsIntertwiningMap σ (C : V →ₗ[𝕜] W)) :
+    τ.IsCovariantNear ρ σ (fun x ↦ A x + C) x₀ := fun g ↦ by
+  filter_upwards [hA g] with x hx
+  rw [ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_add, hx, map_add]
+  congr 1
+  ext v
+  have h := hC.isIntertwining g (ρ g⁻¹ v)
+  simp only [ContinuousLinearMap.coe_coe] at h
+  simp [linHom_apply, ← h, ← mul_apply_eq_comp, ← map_mul]
 
 end Representation

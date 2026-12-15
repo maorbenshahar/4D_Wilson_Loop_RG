@@ -36,8 +36,8 @@ sides of which `ξ` is a momentum (`torusSides`, `S-lem:infinite-volume`).
   tori of large side the coset sums are the means over the momenta of one integrand with
   singularities of degree at most `3` (`S-sec:symbols`, "Symbols"; `S-prop:bare-polarisation`,
   Step 2), from the closed form of the bare functional near `0` and
-  `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` (from two **sorried**
-  leaves in `Core/BareFeynmanGaugeIntegrand.lean`).
+  `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` (from **sorried**
+  leaves in `Core/BareFeynmanGaugeIntegrand.lean` and `Core/BareFeynmanGaugeVertices.lean`).
 * `tendsto_bareCosetSymbol`: the coset sums converge (`S-lem:infinite-volume` for `F_0`), from the
   last statement (`IsInfiniteVolumeIntegrand.tendsto_atMomentum_limUnder`).
 * `annihilates_bareSymbol`: Step 4 of `S-prop:bare-polarisation`, `Ψ_0 v = 0` and `v^* Ψ_0 = 0`,
