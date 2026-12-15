@@ -15,6 +15,12 @@ plaquettes the steps of the chains are continuous, and the axial gauge is a clos
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Scales.mem_fineAvgDomainOn_cubeOf_of_plaqDev_le`,
+  `CoreLean.WilsonLoop.Scales.meanDomain_fieldAverage_cubeOf_of_plaqDev_le`: the averages of a
+  field with regular plaquettes on the cell of order `n + 1` of a site are defined there, and the
+  average of order `n` lies in the domain of the mean.
+* `CoreLean.WilsonLoop.Scales.continuousOn_meanTrans_fieldAverage_cubeOf`: the mean transport of
+  the average is continuous on these fields.
 * `CoreLean.WilsonLoop.TransportRule.continuousOn_mean_chainStep`: the step `n` of the chain of a
   site is continuous on the fields whose plaquettes on the cell of order `n + 1` of the site are
   those of a regular field with a constant `0 ≤ a ≤ c₂`.
@@ -26,7 +32,7 @@ plaquettes the steps of the chains are continuous, and the axial gauge is a clos
 
 The averages of a field with the plaquettes `a (a₀/a_{n+1})² = (a/L²) (a₀/a_n)²` on the cell of
 order `n + 1` lie in the domain of the mean of the radius `ϱ_m` for `a ≤ c₂`
-(`Scales.meanDomain_fieldAverage_of_plaqDev_le`,
+(`Scales.meanDomain_fieldAverage_of_plaqDev_le`, `Scales.mul_spacing_zero_div_succ_sq`,
 `sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst`, `Core/MeanChainsRegular.lean`), so that no
 smallness beyond the Core's `a ≤ c₂` is asked.
 
@@ -52,31 +58,67 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ}
 
 namespace Scales
 
-variable {S : Scales} (hr : G.IsLogRadius r) (hG : G.LieInput)
+variable {S : Scales} (hr : G.IsLogRadius r)
 
-/-- **The steps of the chains are continuous on small fields** (Core, `def:axial-gauge` with the
-mean transports of `def:transports`): the step `n` of the chain of a site `x`, the mean transport
-`M^n(F)_m(x_{n+1}, x_n)`, is a continuous function of the fine field `F` on the fields whose
-plaquettes with corners in the cell of order `n + 1` of `x` are at most `a (a₀/a_{n+1})²`
-(those of a regular field with the constant `a`, `def:regular-fields`(i)), for `0 ≤ a ≤ c₂`.
-These are `(a/L²) (a₀/a_n)²`, and there `M^n(F)` lies in the domain of the averages
-(`mem_fineAvgDomainOn_of_plaqDev_le_of_cells`), on which its values on the cell are continuous
-(`continuousOn_fieldAverage_apply`), and in the domain of the mean of the radius `ϱ_m`
-(`Scales.meanDomain_fieldAverage_of_plaqDev_le`), on which the rule is the mean transport, a
-continuous function of the values on the block (`Scales.continuousOn_meanTrans`,
-`Scales.meanTrans_congr`). -/
-theorem _root_.CoreLean.WilsonLoop.TransportRule.continuousOn_mean_chainStep {n : ℕ}
-    (hn : n + 1 ≤ S.k) (x : Site S.size) {a : ℝ} (ha : 0 ≤ a)
-    (hc : a ≤ regAvgSmallConst G r S.L) :
-    ContinuousOn (fun F : GField G S.size ↦ ((TransportRule.mean S hr hG).chainStep hr F n x : GLN))
+/-- **The averages of a field with regular plaquettes on a cell are defined** (Core,
+`lem:average-domain`(i), `prop:regular-averages`(ii)): if the plaquettes of a fine field `F` with
+corners in the cell of order `n + 1` of a site `x` are at most `a (a₀/a_{n+1})²` (those of a
+regular field with the constant `a`, `def:regular-fields`(i)), `0 ≤ a ≤ c₂`, then `F` lies in the
+domain of the averages on this cell up to the order `n + 1`.  The bound is `(a/L²) (a₀/a_n)²`
+(`mul_spacing_zero_div_succ_sq`), and `a/L² ≤ c₂`. -/
+theorem mem_fineAvgDomainOn_cubeOf_of_plaqDev_le {n : ℕ} (hn : n + 1 ≤ S.k) (x : Site S.size)
+    {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L) {F : GField G S.size}
+    (hF : ∀ y ν ρ, plaqCorners y ν ρ ⊆ (S.cells (n + 1) hn).sites ((S.cells (n + 1) hn).cubeOf x) →
+      (plaqDev F (y, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (n + 1)) ^ 2) :
+    F ∈ fineAvgDomainOn S hr ((S.cells (n + 1) hn).sites ((S.cells (n + 1) hn).cubeOf x))
+      (n + 1) hn := by
+  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
+  refine mem_fineAvgDomainOn_of_plaqDev_le_of_cells S hr hn (CubeGrid.isUnion_sites _)
+    (by positivity) ((div_le_self ha hL2).trans hc) fun y ν ρ h ↦ (hF y ν ρ h).trans_eq ?_
+  rw [Nat.add_sub_cancel, mul_spacing_zero_div_succ_sq]
+
+/-- **The average of a field with regular plaquettes on a cell lies in the domain of the mean**
+(Core, the proof of `lem:axial-smallness`, `prop:regular-averages`(ii), `lem:block-holonomies`):
+under the hypotheses of `mem_fineAvgDomainOn_cubeOf_of_plaqDev_le`, the average `M^n(F)` lies in
+the domain of the mean of the radius `ϱ_m` at the cell of order `n` of `x`
+(`meanDomain_fieldAverage_of_plaqDev_le` at the plaquettes `(a/L²) (a₀/a_n)²`, and
+`sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst`). -/
+theorem meanDomain_fieldAverage_cubeOf_of_plaqDev_le {n : ℕ} (hn : n + 1 ≤ S.k) (x : Site S.size)
+    {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L) {F : GField G S.size}
+    (hF : ∀ y ν ρ, plaqCorners y ν ρ ⊆ (S.cells (n + 1) hn).sites ((S.cells (n + 1) hn).cubeOf x) →
+      (plaqDev F (y, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (n + 1)) ^ 2) :
+    S.MeanDomain hn (GaugeGroup.meanRadiusOf r) (fieldAverage S hr n (by omega) F).toConfig
+      ((S.cells n (by omega)).cubeOf x) := by
+  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
+  refine S.meanDomain_fieldAverage_of_plaqDev_le hr hn (CubeGrid.isUnion_sites _) (by positivity)
+    ((div_le_self ha hL2).trans hc)
+    (fun y ν ρ h ↦ (hF y ν ρ h).trans_eq
+      (by rw [Nat.add_sub_cancel, mul_spacing_zero_div_succ_sq]))
+    (sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst hr.pos.le
+      (S.three_le_L.trans' (by norm_num)) hc)
+    ((GaugeGroup.meanRadiusOf_le_inv_1024 r).trans (by norm_num)) n.lt_succ_self ?_
+  rw [CubeGrid.parent_cubeOf (S.cells_side_dvd_cells (by omega) hn n.le_succ)]
+  exact CubeGrid.centre_mem_sites _
+
+/-- **The mean transport of the averages is continuous on fields with regular plaquettes on a
+cell** (Core, `def:group-mean`(ii), `lem:average-domain`(i)): under the hypotheses of
+`mem_fineAvgDomainOn_cubeOf_of_plaqDev_le`, the mean transport `M^n(F)_m` at the cell of order `n`
+of `x` is a continuous function of `F`.  It reads the values of `M^n(F)` on the block of order one
+(`meanTrans_congr`), which are continuous on the domain of the averages on the cell
+(`continuousOn_fieldAverage_apply`), and the mean transport is continuous on the domain of the mean
+(`continuousOn_meanTrans`), which contains `M^n(F)`
+(`meanDomain_fieldAverage_cubeOf_of_plaqDev_le`). -/
+theorem continuousOn_meanTrans_fieldAverage_cubeOf {n : ℕ} (hn : n + 1 ≤ S.k) (x : Site S.size)
+    {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L) :
+    ContinuousOn (fun F : GField G S.size ↦
+        S.meanTrans (by omega) (fieldAverage S hr n (by omega) F).toConfig
+          ((S.cells n (by omega)).cubeOf x))
       {F | ∀ y ν ρ, plaqCorners y ν ρ ⊆ (S.cells (n + 1) hn).sites ((S.cells (n + 1) hn).cubeOf x) →
         (plaqDev F (y, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (n + 1)) ^ 2} := by
   classical
-  set X := (S.cells (n + 1) hn).sites ((S.cells (n + 1) hn).cubeOf x)
   set z := (S.cells n (by omega)).cubeOf x
   have hdvd := S.cells_side_dvd_cells (by omega) hn n.le_succ
-  have hρm := GaugeGroup.meanRadiusOf_le_inv_1024 r
-  -- the block of order one of `z`, and the averages on it
+  -- the values of the average on the block of order one of `z`, and `1` elsewhere
   let InBlock : Fin 4 → Site (S.cellNum n) → Prop := fun μ w ↦
     CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
         CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z ∧
@@ -90,53 +132,50 @@ theorem _root_.CoreLean.WilsonLoop.TransportRule.continuousOn_mean_chainStep {n 
   have hcentre (w : Site (S.cellNum n))
       (hw : CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
         CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) :
-      (S.cells n (by omega)).centre w ∈ X := by
+      (S.cells n (by omega)).centre w ∈
+        (S.cells (n + 1) hn).sites ((S.cells (n + 1) hn).cubeOf x) := by
     have h := CubeGrid.centre_mem_sites_parent hdvd w
     rwa [hw, CubeGrid.parent_cubeOf hdvd] at h
-  -- the domains
-  set A := {F : GField G S.size | ∀ y ν ρ, plaqCorners y ν ρ ⊆ X →
-    (plaqDev F (y, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (n + 1)) ^ 2}
-  -- the plaquettes `a (a₀/a_{n+1})² = (a/L²) (a₀/a_n)²`
-  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
-  have hL0 : (0 : ℝ) < (S.L : ℝ) ^ 2 := by linarith
-  have ha' : 0 ≤ a / (S.L : ℝ) ^ 2 := by positivity
-  have hc' : a / (S.L : ℝ) ^ 2 ≤ regAvgSmallConst G r S.L := (div_le_self ha hL2).trans hc
-  have hsc : a * (S.spacing 0 / S.spacing (n + 1)) ^ 2 =
-      a / (S.L : ℝ) ^ 2 * (S.spacing 0 / S.spacing (n + 1 - 1)) ^ 2 := by
-    have hL : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.L_pos.ne'
-    rw [Nat.add_sub_cancel, ← S.spacing_zero_div_succ_sq_mul n]
-    field_simp
-  have hAdom : A ⊆ fineAvgDomainOn S hr X (n + 1) hn := fun F hF ↦
-    mem_fineAvgDomainOn_of_plaqDev_le_of_cells S hr hn (CubeGrid.isUnion_sites _) ha' hc'
-      fun y ν ρ h ↦ (hF y ν ρ h).trans_eq hsc
-  have hAmean : ∀ F ∈ A, S.MeanDomain hn (GaugeGroup.meanRadiusOf r)
-      (fieldAverage S hr n (by omega) F).toConfig z := fun F hF ↦ by
-    refine S.meanDomain_fieldAverage_of_plaqDev_le hr hn (CubeGrid.isUnion_sites _) ha' hc'
-      (fun y ν ρ h ↦ (hF y ν ρ h).trans_eq hsc)
-      (sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst hr.pos.le
-        (S.three_le_L.trans' (by norm_num)) hc) (hρm.trans (by norm_num)) n.lt_succ_self ?_
-    rw [CubeGrid.parent_cubeOf hdvd]
-    exact CubeGrid.centre_mem_sites _
-  -- on `A` the step is the mean transport of `Φ F`
-  have heq : Set.EqOn (fun F ↦ S.meanTrans (by omega) (Φ F) z)
-      (fun F ↦ ((TransportRule.mean S hr hG).chainStep hr F n x : GLN)) A := fun F hF ↦ by
-    simp only
-    rw [TransportRule.chainStep_of_lt _ _ hn,
-      TransportRule.mean_transport_of_meanDomain hr hG hn (hAmean F hF)]
-    exact (S.meanTrans_congr hn (hΦ F)).symm
-  refine ContinuousOn.congr ?_ heq.symm
-  refine (S.continuousOn_meanTrans hn hρm z).comp (s := A) ?_ fun F hF ↦
-    (S.meanDomain_congr hn (hΦ F)).1 (hAmean F hF)
+  refine ((S.continuousOn_meanTrans hn (GaugeGroup.meanRadiusOf_le_inv_1024 r) z).comp
+    (f := Φ) ?_ fun F hF ↦ (S.meanDomain_congr hn (hΦ F)).1
+      (meanDomain_fieldAverage_cubeOf_of_plaqDev_le hr hn x ha hc hF)).congr
+    fun F _ ↦ S.meanTrans_congr hn (hΦ F)
   refine continuousOn_pi.2 fun μ ↦ continuousOn_pi.2 fun w ↦ ?_
   by_cases hw : InBlock μ w
   · simp only [Φ, hw, ite_true, GField.toConfig]
     exact continuous_subtype_val.comp_continuousOn
       ((continuousOn_fieldAverage_apply S hr hn (CubeGrid.isUnion_sites _) n.le_succ μ w
-        (hcentre w hw.1) (hcentre _ hw.2)).mono hAdom)
+        (hcentre w hw.1) (hcentre _ hw.2)).mono
+          fun F hF ↦ mem_fineAvgDomainOn_cubeOf_of_plaqDev_le hr hn x ha hc hF)
   · simp only [Φ, hw, ite_false]
     exact continuousOn_const
 
 end Scales
+
+namespace TransportRule
+
+open Scales
+
+variable {S : Scales} (hr : G.IsLogRadius r) (hG : G.LieInput)
+
+/-- **The steps of the chains are continuous on small fields** (Core, `def:axial-gauge` with the
+mean transports of `def:transports`): the step `n` of the chain of a site `x`, the mean transport
+`M^n(F)_m(x_{n+1}, x_n)`, is a continuous function of the fine field `F` on the fields whose
+plaquettes with corners in the cell of order `n + 1` of `x` are at most `a (a₀/a_{n+1})²`
+(those of a regular field with the constant `a`, `def:regular-fields`(i)), for `0 ≤ a ≤ c₂`.
+There `M^n(F)` lies in the domain of the mean (`meanDomain_fieldAverage_cubeOf_of_plaqDev_le`),
+where the rule is the mean transport, continuous by
+`continuousOn_meanTrans_fieldAverage_cubeOf`. -/
+theorem continuousOn_mean_chainStep {n : ℕ} (hn : n + 1 ≤ S.k) (x : Site S.size) {a : ℝ}
+    (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L) :
+    ContinuousOn (fun F : GField G S.size ↦ ((TransportRule.mean S hr hG).chainStep hr F n x : GLN))
+      {F | ∀ y ν ρ, plaqCorners y ν ρ ⊆ (S.cells (n + 1) hn).sites ((S.cells (n + 1) hn).cubeOf x) →
+        (plaqDev F (y, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (n + 1)) ^ 2} :=
+  (continuousOn_meanTrans_fieldAverage_cubeOf hr hn x ha hc).congr fun F hF ↦ by
+    rw [chainStep_of_lt _ _ hn, mean_transport_of_meanDomain hr hG hn
+      (meanDomain_fieldAverage_cubeOf_of_plaqDev_le hr hn x ha hc hF)]
+
+end TransportRule
 
 /-! ### The axial gauge of small fields -/
 

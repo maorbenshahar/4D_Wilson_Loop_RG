@@ -135,6 +135,15 @@ namespace Scales
 variable {S : Scales} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ}
   (hr : G.IsLogRadius r)
 
+/-- The bound `a (a₀/a_{n+1})²` of `def:regular-fields`(i) at the order `n + 1` is the bound
+`(a/L²) (a₀/a_n)²` at the order `n`. -/
+theorem mul_spacing_zero_div_succ_sq (a : ℝ) (n : ℕ) :
+    a * (S.spacing 0 / S.spacing (n + 1)) ^ 2 =
+      a / (S.L : ℝ) ^ 2 * (S.spacing 0 / S.spacing n) ^ 2 := by
+  have hL : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.L_pos.ne'
+  rw [← S.spacing_zero_div_succ_sq_mul n]
+  field_simp
+
 include hr in
 /-- **The averages lie in the domain of the mean on a union of cells** (Core, the proof of
 `lem:axial-smallness`, with `prop:regular-averages`(ii) and `lem:block-holonomies`): let `W` be a
@@ -221,10 +230,7 @@ theorem meanChains_of_plaqDev_le {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
   · exact ⟨fun n hn ↦ absurd hn (by omega), fun n hn ↦ absurd hn (by omega)⟩
   have hj : D.toDomSeq.sc x ≤ S.k := D.toDomSeq.sc_le x
   have hx : x ∈ D.Ω (D.toDomSeq.sc x) := (Finset.mem_sdiff.1 (D.mem_sdiff_sc x)).1
-  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := by
-    have : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-    nlinarith
-  have hL0 : (0 : ℝ) < (S.L : ℝ) ^ 2 := by linarith
+  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
   have ha' : 0 ≤ a / (S.L : ℝ) ^ 2 := by positivity
   have hc' : a / (S.L : ℝ) ^ 2 ≤ regAvgSmallConst G r S.L := (div_le_self ha hL2).trans hc
   have hVj : ∀ y ν σ, plaqCorners y ν σ ⊆ D.Ω (D.toDomSeq.sc x) →
@@ -232,8 +238,8 @@ theorem meanChains_of_plaqDev_le {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
         a / (S.L : ℝ) ^ 2 * (S.spacing 0 / S.spacing (D.toDomSeq.sc x - 1)) ^ 2 := by
     intro y ν σ hy
     refine ((hV _ hj).plaqDev_le hy).trans_eq ?_
-    rw [hm, Nat.add_sub_cancel, ← S.spacing_zero_div_succ_sq_mul m, div_mul_eq_mul_div,
-      mul_comm, mul_div_assoc, mul_div_cancel_right₀ _ hL0.ne', mul_comm]
+    rw [hm, Nat.add_sub_cancel]
+    exact S.mul_spacing_zero_div_succ_sq a m
   refine MeanChainsAt.of_mem_fineAvgDomainOn
     (fineAvgDomainOn_subset_of_subset S hr (D.isUnion_cells hj x hx) _
       (fineAvgDomainOn_anti S hr _ (by omega) hj
