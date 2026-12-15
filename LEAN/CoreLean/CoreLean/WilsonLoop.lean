@@ -580,6 +580,7 @@ import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 import CoreLean.WilsonLoop.Core.SupportedTheorems
 import CoreLean.WilsonLoop.Core.SymbolBridges
 import CoreLean.WilsonLoop.Core.SymbolForm
+import CoreLean.WilsonLoop.Core.SymbolsAtOne
 import CoreLean.WilsonLoop.Core.TermConstruction
 import CoreLean.WilsonLoop.Core.TermExpansion
 import CoreLean.WilsonLoop.Core.TermExponent
