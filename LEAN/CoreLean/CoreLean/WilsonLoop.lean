@@ -656,6 +656,7 @@ import CoreLean.WilsonLoop.Core.ValFormL2
 import CoreLean.WilsonLoop.Core.VanishingTerms
 import CoreLean.WilsonLoop.Core.Variational
 import CoreLean.WilsonLoop.Core.VariationalCovariance
+import CoreLean.WilsonLoop.Core.VertexCalculus
 import CoreLean.WilsonLoop.Core.VertexNumerator
 import CoreLean.WilsonLoop.Core.WalkParameterBound
 import CoreLean.WilsonLoop.Core.WalkParameterCubes
