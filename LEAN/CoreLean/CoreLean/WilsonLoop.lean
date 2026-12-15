@@ -170,6 +170,7 @@ import CoreLean.WilsonLoop.Core.FamilyInsertions
 import CoreLean.WilsonLoop.Core.FamilyPlaces
 import CoreLean.WilsonLoop.Core.FamilyWord
 import CoreLean.WilsonLoop.Core.FamilyWordExpansion
+import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
 import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
@@ -664,6 +665,7 @@ import CoreLean.WilsonLoop.Core.VanishingTerms
 import CoreLean.WilsonLoop.Core.Variational
 import CoreLean.WilsonLoop.Core.VariationalCovariance
 import CoreLean.WilsonLoop.Core.VertexCalculus
+import CoreLean.WilsonLoop.Core.VertexCalculusAdd
 import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.Core.VertexInverse
 import CoreLean.WilsonLoop.Core.VertexNumerator

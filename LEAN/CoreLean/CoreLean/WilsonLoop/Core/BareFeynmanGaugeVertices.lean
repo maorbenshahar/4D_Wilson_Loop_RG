@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
+import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
 
 /-!
 # The vertices of the families of the bare functional through the Feynman gauge determinant
@@ -20,13 +21,14 @@ of constants, and the rules of the vertex families (`IsVertexFamily.comp`,
   and the vertices of the Schur Hessian family, whose symbol at `b = 0` is `0`
   (`𝐇̃_S(1) = 𝐇̃_S(1) Q₀`, `cosetSchurHessian_one_comp_realBlochProj`).
 
-Two leaves are **sorried**: the vertices of the Feynman gauge family and of the Schur Hessian
-family, which need the bond-local stencil form of `𝐇(e^{ib})` (`IsBondLocalStencil`).
+The vertices of the Feynman gauge family follow from the bond-local stencil form of `𝐇(e^{ib})`
+(`hasVertexSymbols_bareLevelHessianFamily`, `Core.FeynmanGaugeFamilyVertices`).  One leaf is
+**sorried**: the vertices of the Schur Hessian family.
 
 ## Main statements
 
 * `exists_hasVertexSymbols_bareFeynmanGaugeFamily`: the vertices of the Feynman gauge family have
-  symbols (**sorried**).
+  symbols.
 * `isVertexFamily_bareGhostFamily_of'`: the ghost family has the symbol `s(p') · 1` at `0`.
 * `exists_hasVertexSymbols_bareGhostFamily`, `exists_isVertexFamily_ringInverse_bareGhostFamily`,
   `exists_hasVertexSymbols_ringInverse_bareGhostFamily`: the ghost family and its inverses.
@@ -62,16 +64,17 @@ The planned proofs: the derivatives at `b = 0` along the plane wave `ψ_q` are `
 (`Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic`).  The families
 `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ` are bond-local stencils, whose vertices have explicit
 symbols (`hasVertexSymbols_of_isBondLocalStencil`, `hasVertexSymbols_bareCovariantDerivativeFamily`,
-`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`); the level Hessian `𝐇(e^{ib})` is
-expected to be one as well, with its slots on the plaquettes near the site, and then to have
-vertex symbols by the same theorem.  The derivatives of the products and of the inverses of the
-families are sums of products of them with the operators at `b = 0`, which commute with the
-translations, so their symbols are built by the composition of symbols along the shift
-`p' ↦ p' + p` (`IsTorusSymbolOf.map₂_shift`), the inverses having the inverse symbols
+`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`); so is the level Hessian `𝐇(e^{ib})`,
+with its slots on the bonds of the plaquettes through the site
+(`isBondLocalStencil_bareLevelHessianFamily`, `hasVertexSymbols_bareLevelHessianFamily`).  The
+derivatives of the products and of the inverses of the families are sums of products of them with
+the operators at `b = 0`, which commute with the translations, so their symbols are built by the
+composition of symbols along the shift `p' ↦ p' + p` (`IsTorusSymbolOf.map₂_shift`), the
+inverses having the inverse symbols
 (`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`): this is the calculus of the
 vertex families (`IsVertexFamily`, `Core.VertexFamily`), which proves the statements for the ghost
 family and for the factor family from the vertices of `b ↦ D_{e^{ib}}`, `b ↦ D_{e^{ib}}ᵀ` and of
-the Schur Hessian family.  What remains is the bond-local stencil form of `𝐇`. -/
+the Schur Hessian family.  What remains is the Schur Hessian family, from the vertices of `𝐇`. -/
 
 /-- **The vertices of the Feynman gauge family have symbols** (Supplement `S-eq:vertex-symbols`
 and `S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric polynomials in
@@ -79,12 +82,9 @@ and `S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric poly
 `b ↦ 𝐇 + D Dᵀ + Q₀` at `e^{ib}` at the plane waves of `q` have, on the labels of the tori, symbols
 in the momenta, independent of `K` (`HasVertexSymbols`).  `Q₀` does not depend on `b`, and the
 parts of order `1` and `2` in `b` of `𝐇(e^{ib})` and `D_{e^{ib}}` are local and translation
-covariant, sums of stencils modulated by the plane wave.
-
-**Sorried**: the vertices of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ` are proved
-(`hasVertexSymbols_bareCovariantDerivativeFamily`,
-`hasVertexSymbols_bareAdjointCovariantDerivativeFamily`); the bond-local stencil form of
-`𝐇(e^{ib})` (`IsBondLocalStencil`) is not formalised. -/
+covariant, sums of stencils modulated by the plane wave.  The explicit symbols, trigonometric
+polynomials in the momenta, are those of `hasVertexSymbols_bareFeynmanGaugeFamily`: the vertices
+of `𝐇` (`hasVertexSymbols_bareLevelHessianFamily`) plus those of `D Dᵀ` by the Leibniz rules. -/
 theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
@@ -94,11 +94,16 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q) s₁ s₁' s₂ := by
-  -- The planned proof: see "The vertices" above.
-  have _ := @hasVertexSymbols_of_isBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
-  have _ := @IsTorusSymbolOf.map₂_shift.{0, 0, 0, 0}
-  sorry
+  -- The operators between the cells carry their topology of finite-dimensional spaces.
+  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  exact ⟨_, _, _, hasVertexSymbols_bareFeynmanGaugeFamily hG⟩
 
 /-- **The vertices of the ghost family have symbols** (Supplement `S-eq:vertex-symbols` and
 `S-lem:naive-continuum`; `S-sec:symbols`, "Symbols"): the vertices of first and second order of
@@ -205,9 +210,10 @@ Feynman operator `Δ̃ = (1 - Π̃)ᵀ 𝐇 (1 - Π̃) + D Dᵀ + Q₀` (`cosetS
 symbols by the rules of the vertex families (`IsVertexFamily.comp`, `IsVertexFamily.ringInverse`,
 `IsVertexFamily.add_const`).  The symbols at `U = 1` of `Π̃` and `Δ̃⁻¹` follow from the symbols of
 the propagators (`isTorusSymbolOf_bareGhostPropagator`,
-`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`); what is missing is
-the bond-local stencil form of `𝐇(e^{ib})` (its vertices, `IsBondLocalStencil`), and the identity
-of `Δ̃(1)` with the Feynman gauge operator at `U = 1`, which gives the symbol of `Δ̃(1)⁻¹`. -/
+`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`), and the vertices of `𝐇`
+are those of its bond-local stencil (`hasVertexSymbols_bareLevelHessianFamily`); what is missing is
+the identity of `Δ̃(1)` with the Feynman gauge operator at `U = 1`, which gives the symbol of
+`Δ̃(1)⁻¹`, and the assembly. -/
 theorem exists_hasVertexSymbols_bareSchurHessianFamily
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
@@ -222,7 +228,7 @@ theorem exists_hasVertexSymbols_bareSchurHessianFamily
   -- vertices" above) and the symbols at `U = 1`.
   have _ := @IsVertexFamily.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @IsVertexFamily.ringInverse.{0, 0, 0, 0, 0}
-  have _ := @hasVertexSymbols_of_isBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @hasVertexSymbols_bareLevelHessianFamily
   sorry
 
 /-- **The Schur Hessian family is a vertex family** (`IsVertexFamily`) if its vertices have the
