@@ -537,8 +537,7 @@ theorem exists_isInvSqrtWalks :
       measurableSet_Ioi hint₂ hint₃', setIntegral_congr_fun measurableSet_Ioi hX₃]
   have key := hA.isInvSqrtOn_integral (isRealFormOn_lieData hG _)
     (fun μ hμ ↦ lieData_subset_lieCData hG _ hμ.1) hXinv hint
-  rw [heq] at key
-  exact key
+  exact (congrArg (ContinuousLinearMap.IsInvSqrtOn _ _ _ _) heq).mp key
 
 /-- **`lem:logarithm-walks`**: for all constants `C_U ≥ 0`, `δ_U > 0` of a family of `Γ_S(𝐔, 0)`
 there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every `2C^U_{inv} ≥ 0`, every rate
@@ -613,8 +612,7 @@ theorem exists_isLogWalks :
   have key := hA.isLogOn_integral (isRealFormOn_lieData hG _)
     (fun μ hμ ↦ lieData_subset_lieCData hG _ hμ.1) hXinv hγr₀ (integrable_neg_iff.1 hint₂)
     (integrable_neg_iff.1 hint₃)
-  rw [← heq] at key
-  exact key
+  exact (congrArg (ContinuousLinearMap.IsLogOn _ _ _ _) heq).mpr key
 
 /-- **The bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii)** (Core, the Schur
 test, l. 10810), in the norm `‖μ‖₂` of the data (`dataNorm₂`, formed with upstream's normalised

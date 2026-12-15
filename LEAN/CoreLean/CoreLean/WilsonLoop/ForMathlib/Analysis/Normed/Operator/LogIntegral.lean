@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.NonIntegrable
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # The logarithm as an integral of resolvents
@@ -25,8 +27,10 @@ spectrum lies in `(0, ∞)`, and by the spectral decomposition and `eq:logarithm
 
 ## Main statements
 
+* `Real.log_div_eq_neg_integral_sub_integral`: the identity of numbers `eq:logarithm-resolvent`,
+  from `Real.integral_Ioc_inv_add` and `Real.integral_Ioi_inv_add_sub_inv`.
 * `ContinuousLinearMap.IsSymmPosDefOn.isLogOn_integral`: the integral of the resolvents is a
-  logarithm (`sorry`; see the implementation notes).
+  logarithm.
 
 ## Implementation notes
 
@@ -34,23 +38,101 @@ The resolvents are given as a function `X` of `x`, integrable on `(0, γ]`, and 
 integrable on `(γ, ∞)`, by hypothesis, as in `IsSymmPosDefOn.isInvSqrtOn_integral`: off `V` they
 are arbitrary, so that their integrals are not determined by the other hypotheses.  No
 idempotence of `R` is assumed: the integrability of `X(x) - x^{-1}R` on `(γ, ∞)` with
-`X(x) = R X(x) R` forces `R^3 = R`.
+`X(x) = R X(x) R` forces `R^3 = R`
+(`ContinuousLinearMap.comp_comp_eq_of_integrableOn_sub_inv_smul`), which is what `X = R X R` needs
+to pass to the integral.
 
-The proof (open) is the one of `IsSymmPosDefOn.isInvSqrtOn_integral`, with another function of the
-eigenvalues: on an eigenvector `μ ∈ W ∩ Fix R` of `A` for `t > 0`, `X(x)μ = (x + t)^{-1}μ`
-(`IsInverseOn.left_inv`), so that the integral maps `μ` to `log(t/γ)μ`; and the eigenvectors of
-`A` in `W ∩ Fix R` span it, `A` being symmetric for the scalar product `re B` there
-(`IsRealFormOn`).  Both statements should be proved from one lemma on the integrals of the
-resolvents against a weight, by the spectral decomposition.
+The proof is the one of `IsSymmPosDefOn.isInvSqrtOn_integral`, with another function of the
+eigenvalues: `A` has an eigenbasis `vᵢ` of `W ∩ Fix R` orthonormal for `re B`, with eigenvalues
+`tᵢ > 0` (`IsSymmPosDefOn.exists_isOrthonormalEigenbasisOn`); on it `X(x)vᵢ = (x + tᵢ)^{-1}vᵢ`
+(`IsInverseOn.apply_eq_inv_add_smul`), so that the integral maps `vᵢ` to `log(tᵢ/γ)vᵢ`
+(`eq:logarithm-resolvent`); it is then the function `t ↦ log(t/γ)` of `A` on `W ∩ Fix R`
+(`IsOrthonormalEigenbasisOn.mapsTo_of_apply_eq_smul`,
+`IsOrthonormalEigenbasisOn.apply_apply_eq_of_apply_eq_smul`), and its exponential is `γ^{-1}A`
+there, both agreeing on the eigenbasis (`IsOrthonormalEigenbasisOn.eqOn_of_forall_apply_eq`).
 -/
 
-open MeasureTheory Set
+open MeasureTheory Set Filter Topology
 open Function (fixedPoints)
+
+/-! ### The identity of numbers -/
+
+namespace Real
+
+/-- **`∫_0^γ (x + t)^{-1} dx = log((γ + t)/t)`** for `γ ≥ 0` and `t > 0`. -/
+theorem integral_Ioc_inv_add {γ t : ℝ} (hγ : 0 ≤ γ) (ht : 0 < t) :
+    ∫ x in Ioc 0 γ, (x + t)⁻¹ = log ((γ + t) / t) := by
+  rw [← intervalIntegral.integral_of_le hγ,
+    intervalIntegral.integral_comp_add_right (fun x ↦ x⁻¹), zero_add,
+    integral_inv_of_pos ht (by linarith)]
+
+/-- **`∫_γ^∞ ((x + t)^{-1} - x^{-1}) dx = log(γ/(γ + t))`** for `γ > 0` and `t ≥ 0`: the
+integrand is `≤ 0`, with the antiderivative `log(x + t) - log x`, which tends to `0`.  After the
+substitution `x = γ + λ` and a change of sign, this is upstream's
+`CoreLean.DetResolvent.log_ratio_integral`
+(`∫_0^∞ (γ' - λ₀)/((λ₀ + λ)(γ' + λ)) dλ = log(γ'/λ₀)`, with `λ₀ = γ` and `γ' = γ + t`): the same
+identity in another form. -/
+theorem integral_Ioi_inv_add_sub_inv {γ t : ℝ} (hγ : 0 < γ) (ht : 0 ≤ t) :
+    ∫ x in Ioi γ, ((x + t)⁻¹ - x⁻¹) = log (γ / (γ + t)) := by
+  have hγt : 0 < γ + t := add_pos_of_pos_of_nonneg hγ ht
+  have hderiv : ∀ x ∈ Ioi γ, HasDerivAt (fun x ↦ log (x + t) - log x) ((x + t)⁻¹ - x⁻¹) x :=
+    fun x hx ↦ by
+      have hx : 0 < x := hγ.trans hx
+      have h := (((hasDerivAt_id x).add_const t).log
+        (add_pos_of_pos_of_nonneg hx ht).ne').fun_sub ((hasDerivAt_id x).log hx.ne')
+      simp only [id, one_div] at h
+      exact h
+  have hcont : ContinuousWithinAt (fun x ↦ log (x + t) - log x) (Ici γ) γ :=
+    ((continuousAt_id.add continuousAt_const).log hγt.ne').sub
+      (continuousAt_id.log hγ.ne') |>.continuousWithinAt
+  have hlim : Tendsto (fun x ↦ log (x + t) - log x) atTop (𝓝 0) := by
+    have h₁ : Tendsto (fun x : ℝ ↦ 1 + t * x⁻¹) atTop (𝓝 1) := by
+      simpa using tendsto_const_nhds.add (tendsto_inv_atTop_zero.const_mul t)
+    have h₂ := (continuousAt_log one_ne_zero).tendsto.comp h₁
+    rw [log_one] at h₂
+    refine h₂.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with x hx
+    rw [Function.comp_apply, ← log_div (add_pos_of_pos_of_nonneg hx ht).ne' hx.ne']
+    congr 1
+    field_simp
+  rw [integral_Ioi_of_hasDerivAt_of_nonpos hcont hderiv (fun x hx ↦ sub_nonpos.2
+    (inv_anti₀ (hγ.trans hx) (le_add_of_nonneg_right ht))) hlim, log_div hγ.ne' hγt.ne']
+  ring
+
+/-- **The logarithm as an integral of resolvents of numbers** (Core, `eq:logarithm-resolvent`):
+`log(t/γ) = -∫_0^γ (x + t)^{-1} dx - ∫_γ^∞ ((x + t)^{-1} - x^{-1}) dx` for `γ, t > 0`. -/
+theorem log_div_eq_neg_integral_sub_integral {γ t : ℝ} (hγ : 0 < γ) (ht : 0 < t) :
+    log (t / γ) = -(∫ x in Ioc 0 γ, (x + t)⁻¹) - ∫ x in Ioi γ, ((x + t)⁻¹ - x⁻¹) := by
+  have hγt : γ + t ≠ 0 := (add_pos hγ ht).ne'
+  rw [integral_Ioc_inv_add hγ.le ht, integral_Ioi_inv_add_sub_inv hγ ht.le, log_div hγt ht.ne',
+    log_div hγ.ne' hγt, log_div ht.ne' hγ.ne']
+  ring
+
+end Real
+
+/-! ### The logarithm of an operator -/
 
 namespace ContinuousLinearMap
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {R : E →L[ℂ] E} {V W : Set E}
-  {B : LinearMap.BilinForm ℂ E}
+variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
+  [IsScalarTower ℝ 𝕜 E] {R : E →L[𝕜] E} {V W : Set E} {B : LinearMap.BilinForm 𝕜 E}
+
+/-- **The subtracted identity forces `R³ = R`**: if `X(x) = R X(x) R` for `x > γ` and
+`X(x) - x^{-1}R` is integrable on `(γ, ∞)`, then `R³ = R`.  Indeed `R (X(x) - x^{-1}R) R =
+X(x) - x^{-1}R³` is integrable as well, hence so is the difference `x^{-1}(R - R³)`, while `x^{-1}`
+is not integrable on `(γ, ∞)`. -/
+theorem comp_comp_eq_of_integrableOn_sub_inv_smul {X : ℝ → E →L[𝕜] E} {γ : ℝ}
+    (hX : ∀ x ∈ Ioi γ, X x = R ∘L X x ∘L R)
+    (hint : IntegrableOn (fun x : ℝ ↦ X x - (x : 𝕜)⁻¹ • R) (Ioi γ)) : R ∘L R ∘L R = R := by
+  by_contra h
+  have h' : IntegrableOn (fun x : ℝ ↦ R ∘L (X x - (x : 𝕜)⁻¹ • R) ∘L R - (X x - (x : 𝕜)⁻¹ • R))
+      (Ioi γ) := (integrable_comp_comp R hint R).sub hint
+  refine not_integrableOn_Ioi_inv (a := γ) <|
+    (integrable_smul_const (sub_ne_zero.2 (Ne.symm h))).1 <| h'.congr_fun (fun x hx ↦ ?_)
+      measurableSet_Ioi
+  simp only [sub_comp, comp_sub, smul_comp, comp_smul, ← hX x hx, ← RCLike.ofReal_inv,
+    ← RCLike.real_smul_eq_coe_smul (K := 𝕜)]
+  module
 
 /-- **`log(A/γ) = -∫_0^γ (x + A)^{-1} dx - ∫_γ^∞ ((x + A)^{-1} - x^{-1}) dx`** (Core,
 `eq:logarithm-resolvent` and the proof of `lem:logarithm-walks`): in finite dimension, for a form
@@ -58,14 +140,53 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {R : E →L[ℂ]
 operator `A` symmetric and positive definite there and a number `γ > 0`, if `X(x)` is an inverse
 of `x R + A` on a set `V ⊇ W ∩ Fix R` for every `x > 0`, `X` is integrable on `(0, γ]` and
 `X(x) - x^{-1}R` is integrable on `(γ, ∞)`, then
-`-∫_0^γ X(x) dx - ∫_γ^∞ (X(x) - x^{-1}R) dx` is a logarithm of `γ^{-1}A` on `W ∩ Fix R`. -/
-theorem IsSymmPosDefOn.isLogOn_integral [FiniteDimensional ℂ E] (hB : IsRealFormOn R W B)
-    {A : E →L[ℂ] E} (hA : IsSymmPosDefOn R W B A) (hWV : W ∩ fixedPoints R ⊆ V) {X : ℝ → E →L[ℂ] E}
-    (hX : ∀ x ∈ Ioi (0 : ℝ), IsInverseOn R V ((x : ℂ) • R + A) (X x)) {γ : ℝ} (hγ : 0 < γ)
+`-∫_0^γ X(x) dx - ∫_γ^∞ (X(x) - x^{-1}R) dx` is a logarithm of `γ^{-1}A` on `W ∩ Fix R`.  Over
+`𝕜 = ℝ` or `ℂ`; the Core's case is `𝕜 = ℂ`. -/
+theorem IsSymmPosDefOn.isLogOn_integral [FiniteDimensional 𝕜 E] (hB : IsRealFormOn R W B)
+    {A : E →L[𝕜] E} (hA : IsSymmPosDefOn R W B A) (hWV : W ∩ fixedPoints R ⊆ V) {X : ℝ → E →L[𝕜] E}
+    (hX : ∀ x ∈ Ioi (0 : ℝ), IsInverseOn R V ((x : 𝕜) • R + A) (X x)) {γ : ℝ} (hγ : 0 < γ)
     (hint₀ : IntegrableOn X (Ioc 0 γ))
-    (hint₁ : IntegrableOn (fun x : ℝ ↦ X x - (x : ℂ)⁻¹ • R) (Ioi γ)) :
-    IsLogOn R W B ((γ : ℂ)⁻¹ • A)
-      (-(∫ x in Ioc 0 γ, X x) - ∫ x in Ioi γ, X x - (x : ℂ)⁻¹ • R) := by
-  sorry
+    (hint₁ : IntegrableOn (fun x : ℝ ↦ X x - (x : 𝕜)⁻¹ • R) (Ioi γ)) :
+    IsLogOn R W B ((γ : 𝕜)⁻¹ • A)
+      (-(∫ x in Ioc 0 γ, X x) - ∫ x in Ioi γ, X x - (x : 𝕜)⁻¹ • R) := by
+  have := FiniteDimensional.completeSpace 𝕜 E
+  have hR : R ∘L R ∘L R = R := comp_comp_eq_of_integrableOn_sub_inv_smul
+    (fun x hx ↦ (hX x (hγ.trans hx)).eq_compress) hint₁
+  set Y := -(∫ x in Ioc 0 γ, X x) - ∫ x in Ioi γ, X x - (x : 𝕜)⁻¹ • R
+  obtain ⟨n, v, t, hv, ht⟩ := hA.exists_isOrthonormalEigenbasisOn hB
+  -- the resolvents and `Y` on the eigenvectors of `A`: `Y (v i) = log (t i / γ) • v i`
+  have hXv (i : Fin n) {x : ℝ} (hx : 0 < x) : X x (v i) = (((x + t i)⁻¹ : ℝ) : 𝕜) • v i :=
+    (hX x hx).apply_eq_inv_add_smul ⟨hWV (hv.mem i), (hv.mem i).2⟩ (hv.apply_eq i)
+      (add_pos hx (ht i)).ne'
+  have hY (i : Fin n) : Y (v i) = ((Real.log (t i / γ) : ℝ) : 𝕜) • v i := by
+    rw [sub_apply, neg_apply,
+      integral_apply_eq_smul_of_ae hint₀ (w := v i) (f := fun x ↦ (((x + t i)⁻¹ : ℝ) : 𝕜)) ?_,
+      integral_apply_eq_smul_of_ae hint₁ (w := v i)
+        (f := fun x ↦ (((x + t i)⁻¹ - x⁻¹ : ℝ) : 𝕜)) ?_,
+      integral_ofReal, integral_ofReal, ← neg_smul, ← sub_smul,
+      Real.log_div_eq_neg_integral_sub_integral hγ (ht i), RCLike.ofReal_sub, RCLike.ofReal_neg]
+    · refine ae_restrict_of_forall_mem measurableSet_Ioi fun x hx ↦ ?_
+      rw [sub_apply, smul_apply, hXv i (hγ.trans hx), (hv.mem i).2, RCLike.ofReal_sub,
+        RCLike.ofReal_inv x, sub_smul]
+    · exact ae_restrict_of_forall_mem measurableSet_Ioc fun x hx ↦ hXv i hx.1
+  refine ⟨?_, hv.mapsTo_of_apply_eq_smul (hB.isRealSpanClosed.inter_fixedPoints R) hY,
+    hv.apply_apply_eq_of_apply_eq_smul hA.symm (f := fun s ↦ ((Real.log (s / γ) : ℝ) : 𝕜)) hY,
+    fun μ hμ ↦ ?_⟩
+  · -- `Y = R Y R`, since `X(x) = R X(x) R` for `x > 0`, and `R³ = R`
+    have h₀ : ∫ x in Ioc 0 γ, X x = R ∘L (∫ x in Ioc 0 γ, X x) ∘L R := by
+      rw [← integral_comp_comp R hint₀ R]
+      exact setIntegral_congr_fun measurableSet_Ioc fun x hx ↦ (hX x hx.1).eq_compress
+    have h₁ : ∫ x in Ioi γ, X x - (x : 𝕜)⁻¹ • R =
+        R ∘L (∫ x in Ioi γ, X x - (x : 𝕜)⁻¹ • R) ∘L R := by
+      rw [← integral_comp_comp R hint₁ R]
+      refine setIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_
+      simp only [sub_comp, comp_sub, smul_comp, comp_smul, ← (hX x (hγ.trans hx)).eq_compress,
+        hR]
+    rw [sub_comp, comp_sub, neg_comp, comp_neg, ← h₀, ← h₁]
+  · -- `exp Y = γ⁻¹ A` on the eigenvectors of `A`, hence on `W ∩ Fix R`
+    refine hv.eqOn_of_forall_apply_eq (T := NormedSpace.exp Y) (T' := (γ : 𝕜)⁻¹ • A)
+      (fun i ↦ ?_) hμ
+    rw [exp_apply_of_apply_eq_smul (hY i), smul_apply, hv.apply_eq i, smul_smul,
+      ← RCLike.ofReal_exp, Real.exp_log (div_pos (ht i) hγ), RCLike.ofReal_div, div_eq_inv_mul]
 
 end ContinuousLinearMap
