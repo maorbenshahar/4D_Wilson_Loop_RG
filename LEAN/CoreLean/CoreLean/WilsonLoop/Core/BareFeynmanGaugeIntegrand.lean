@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.SymbolsAtOne
+import CoreLean.WilsonLoop.Core.VertexInverse
 
 /-!
 # The integrand of the bare functional through the Feynman gauge determinant
@@ -121,6 +122,31 @@ abbrev bareFeynmanGaugeFactorFamily (q : Site K) :
 theorem bareFeynmanGaugeFactorFamily_zero (q : Site K) :
     bareFeynmanGaugeFactorFamily hG q 0 = 1 := by
   rw [bareFeynmanGaugeFactorFamily, bareFamily_zero, cosetFeynmanGaugeFactor_one]
+  rfl
+
+/-- **The Schur Hessian family of the bare functional at `q`**: `b ↦ 𝐇̃_S(e^{ib})`, the family of
+the Schur Hessian of the cosets `𝐇 - 𝐇 (1 - Π̃) Δ̃⁻¹ (1 - Π̃)ᵀ 𝐇` of the plane wave of `q`
+(`cosetSchurHessian`). -/
+abbrev bareSchurHessianFamily (q : Site K) : (Fin 4 × Site K → LieSpace hG) → L2B →L[ℝ] L2B :=
+  bareFamily hG (cosetSchurHessian hG (AddMonoidHom.id _) (planeWave q))
+
+/-- **The factor family is `b ↦ Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1`** at `e^{ib}`, the composite of the
+inverses of the ghost family, the families of the covariant derivative and of its adjoint, and the
+Schur Hessian family (`cosetFeynmanGaugeFactor`; `Module.End.toContinuousLinearMap` is an algebra
+equivalence, so it maps `Ring.inverse` to `Ring.inverse`). -/
+theorem bareFeynmanGaugeFactorFamily_eq (q : Site K) :
+    bareFeynmanGaugeFactorFamily hG q = fun b ↦
+      (Ring.inverse (bareGhostFamily hG q b)).comp ((Ring.inverse (bareGhostFamily hG q b)).comp
+        ((bareAdjointCovariantDerivativeFamily hG b).comp
+          ((bareSchurHessianFamily hG q b).comp (bareCovariantDerivativeFamily hG b)))) + 1 := by
+  funext b
+  have hR : ((Ring.inverse (bareGhostFamily hG q b) : L2S →L[ℝ] L2S) : L2S →ₗ[ℝ] L2S) =
+      Ring.inverse (cosetGhostOperator hG (AddMonoidHom.id _) (planeWave q)
+        (expField hG 1 b).toConfig) :=
+    map_ringInverse (Module.End.toContinuousLinearMap L2S).symm _
+  refine ContinuousLinearMap.coe_injective ?_
+  rw [ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_comp,
+    ContinuousLinearMap.toLinearMap_comp, hR, add_comm]
   rfl
 
 /-! ### The closed form near `b = 0` -/
@@ -358,9 +384,11 @@ families are sums of products of them with the operators at `b = 0`, which commu
 translations, so their symbols are built by the composition of symbols along the shift
 `p' ↦ p' + p` (`IsTorusSymbolOf.map₂_shift`), the inverses having the inverse symbols
 (`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`).  The calculus of the vertices
-of products is `HasVertexSymbols.comp` (`Core.VertexCalculus`); it proves the statement for the
-ghost family from the vertices of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ`.  What remains are the
-bond-local stencil form of `𝐇` and the calculus of the vertices of inverses. -/
+of products is `HasVertexSymbols.comp` (`Core.VertexCalculus`), that of the inverses
+`HasVertexSymbols.inverse` (`Core.VertexInverse`); they prove the statements for the ghost family
+and for the factor family from the vertices of `b ↦ D_{e^{ib}}`, `b ↦ D_{e^{ib}}ᵀ` and of the
+Schur Hessian family.  What remains are the bond-local stencil form of `𝐇` and the symbols at
+`U = 1` of the Schur Hessian (`exists_hasVertexSymbols_bareSchurHessianFamily`). -/
 
 /-- **The vertices of the Feynman gauge family have symbols** (Supplement `S-eq:vertex-symbols`
 and `S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric polynomials in
@@ -383,30 +411,6 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q) s₁ s₁' s₂ := by
-  -- The planned proof: see "The vertices" above.
-  have _ := @hasVertexSymbols_of_isBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
-  have _ := @IsTorusSymbolOf.map₂_shift.{0, 0, 0, 0}
-  sorry
-
-/-- **The vertices of the factor family have symbols** (Supplement `S-prop:bare-polarisation`,
-Step 2: the vertices of `1 + S_D 𝒲` are `S_D 𝒲₁ = S_D D₀ᵀ 𝐇₁ D₀` and the terms of `S_D 𝒲₂` and
-`S_{D,1} 𝒲₁`, with `S_D = (Dᵀ D)⁻²` at `p' + p` and the internal lines `h_⊥⁻¹` at `p' ± p`):
-on the labels of the tori they have symbols in the momenta, independent of `K`
-(`HasVertexSymbols`), regular off `p' ≡ 0, ±p`; inverses, projections and Schur complements are
-taken fibrewise (`S-sec:symbols`, "Symbols").
-
-**Sorried**: the vertices of `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ` are proved; the bond-local
-stencil form of `𝐇(e^{ib})` (`IsBondLocalStencil`) and the calculus of the vertices of inverses are
-not formalised. -/
-theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
-    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
-    ∃ s₁ s₁' s₂, HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ AddAction.FundamentalChart.self (Site K))
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
-      (fun K q ↦ bareFeynmanGaugeFactorFamily hG (K := K) q) s₁ s₁' s₂ := by
   -- The planned proof: see "The vertices" above.
   have _ := @hasVertexSymbols_of_isBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
@@ -440,6 +444,231 @@ theorem exists_hasVertexSymbols_bareGhostFamily
   exact ⟨_, _, _, hasVertexSymbols_bareGhostFamily_of hG
     (hasVertexSymbols_bareCovariantDerivativeFamily hG)
     (hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)⟩
+
+/-- **The vertices of the Schur Hessian family have symbols** (Supplement
+`S-prop:bare-polarisation`, Step 2: `𝐇_S = 𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇`, with the internal lines `h_⊥⁻¹` at
+`p' ± p` in its vertices; `S-sec:symbols`, "Symbols"): on the labels of the tori, the fibres of
+`𝐇̃_S(1)` off `ℤψ_q` have a symbol `h₀(p')`, regular off `p' ≡ 0`, and the vertices of
+`b ↦ 𝐇̃_S(e^{ib})` at the plane waves of `q` have symbols (`HasVertexSymbols`).
+
+**Sorried**: `𝐇̃_S` is built from `𝐇`, the projection `Π̃ = D Γ̃⁻¹ Dᵀ` and the inverse of the
+Feynman operator `Δ̃ = (1 - Π̃)ᵀ 𝐇 (1 - Π̃) + D Dᵀ + Q₀` (`cosetSchurHessian`), whose vertices have
+symbols by the Leibniz rules (`HasVertexSymbols.comp`) and the rule for the inverses
+(`HasVertexSymbols.inverse`), from the vertices and the symbols at `U = 1` of `𝐇`, `D`, `Dᵀ` and
+`Γ̃⁻¹`.  The vertices of `𝐇` (its bond-local stencil form, `IsBondLocalStencil`) and the symbols
+at `U = 1` of `𝐇`, `Π̃` and `Δ̃⁻¹` are not formalised. -/
+theorem exists_hasVertexSymbols_bareSchurHessianFamily
+    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
+    ∃ h₀ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG),
+      ∃ s₁ s₁' s₂, IsTorusSymbolOf {0} (fun (K : ℕ+) q' (q : Site K) ↦
+        blochFibre ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+          ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4)) (planeWave q')
+          ((RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2).extendHom
+            (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+            (bareSchurHessianFamily hG (K := K) q 0).toLinearMap))
+        (fun p' _ ↦ h₀ p') ∧
+      HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+        (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+        (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+        (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+        (fun K q ↦ bareSchurHessianFamily hG (K := K) q) s₁ s₁' s₂ := by
+  -- The planned proof: the Leibniz rules and the rule for the inverses, from the vertices of `𝐇`
+  -- (see "The vertices" above) and the symbols at `U = 1`.
+  have _ := @HasVertexSymbols.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasVertexSymbols.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @hasVertexSymbols_of_isBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  sorry
+
+/-- **The vertices of the inverses of the ghost family have symbols** (Supplement
+`S-prop:bare-polarisation`, Step 2: the vertices of `(Dᵀ D)⁻¹`): the vertices of
+`b ↦ Γ̃(e^{ib})⁻¹` at the plane waves of `q` have, on the labels of the tori, symbols in the
+momenta (`HasVertexSymbols`), from those of the ghost family
+(`exists_hasVertexSymbols_bareGhostFamily`), its propagator `s(p')⁻¹`
+(`isTorusSymbolOf_bareGhostPropagator`) and the rule for the inverses
+(`HasVertexSymbols.ringInverse`). -/
+theorem exists_hasVertexSymbols_ringInverse_bareGhostFamily
+    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
+    ∃ s₁ s₁' s₂, HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q b ↦ Ring.inverse (bareGhostFamily hG (K := K) q b)) s₁ s₁' s₂ := by
+  obtain ⟨_, _, _, ht⟩ := exists_hasVertexSymbols_bareGhostFamily hG
+  exact ⟨_, _, _, ht.ringInverse (fun K ↦ isComplexification_siteTranslationRep_id hG (K := K))
+    (fun _ q ↦ (isTranslationCovariant_cosetGhostOperator hG _ (planeWave q)
+      ).isCovariantNear_bareFamily hG)
+    (fun _ q ↦ ((isCosetOperator_cosetGhostOperator hG _ (planeWave q)
+      ).analyticAt_bareFamily hG).contDiffAt)
+    (fun _ q ↦ isUnit_bareFamily_zero hG (isUnit_cosetGhostOperator_one hG _ (planeWave q)))
+    (isTorusSymbolOf_bareGhostPropagator hG)⟩
+
+/-- **The vertices of the factor family have the symbols of the Leibniz rules** (Supplement
+`S-prop:bare-polarisation`, Step 2): the factor family is `b ↦ Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1`
+(`bareFeynmanGaugeFactorFamily_eq`), so its vertices have symbols by the Leibniz rules
+(`HasVertexSymbols.comp`, `HasVertexSymbols.add_const`) if those of `b ↦ D_{e^{ib}}`,
+`b ↦ D_{e^{ib}}ᵀ`, `b ↦ Γ̃(e^{ib})⁻¹` and of the Schur Hessian family do and the Schur Hessian
+has a symbol at `b = 0`: the other factors have the symbols `f(p')`, `f(p')^*` and `s(p')⁻¹` at
+`b = 0`, and the symbols at `b = 0` of the composites are the products
+(`IsTorusSymbolOf.blochFibre_extendHom_comp_zero`). -/
+theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of
+    [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ
+      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
+    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
+    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
+      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
+    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
+      (Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)}
+    {t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
+      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
+    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
+      (Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)}
+    {g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
+      Module.End ℂ (Unit → G.lieCSubmodule hG)}
+    {g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
+      Module.End ℂ (Unit → G.lieCSubmodule hG)}
+    {h₀ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)}
+    {h₁ h₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace hG →
+      Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)}
+    {h₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
+      Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)}
+    (hD : HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K _ ↦ bareCovariantDerivativeFamily hG (K := K)) s₁ s₁' s₂)
+    (hDt : HasVertexSymbols
+      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K _ ↦ bareAdjointCovariantDerivativeFamily hG (K := K)) t₁ t₁' t₂)
+    (hΓ : HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q b ↦ Ring.inverse (bareGhostFamily hG (K := K) q b)) g₁ g₁' g₂)
+    (hS₀ : IsTorusSymbolOf {0} (fun (K : ℕ+) q' (q : Site K) ↦
+      blochFibre ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+        ((AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4)) (planeWave q')
+        ((RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2).extendHom
+          (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+          (bareSchurHessianFamily hG (K := K) q 0).toLinearMap)) fun p' _ ↦ h₀ p')
+    (hS : HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q ↦ bareSchurHessianFamily hG (K := K) q) h₁ h₁' h₂) :
+    ∃ s₁ s₁' s₂, HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q ↦ bareFeynmanGaugeFactorFamily hG (K := K) q) s₁ s₁' s₂ := by
+  have hρS := fun K : ℕ+ ↦ isComplexification_siteTranslationRep_id hG (K := K)
+  have hρB := fun K : ℕ+ ↦ isComplexification_bondTranslationRep_id hG (K := K)
+  -- the factors are covariant near `0` and of class `C²` there
+  have cD (K : ℕ+) (_ : Site K) := isCovariantNear_bareCovariantDerivativeFamily hG K
+  have cDt (K : ℕ+) (_ : Site K) := isCovariantNear_bareAdjointCovariantDerivativeFamily hG K
+  have cS (K : ℕ+) (q : Site K) := (isTranslationCovariant_cosetSchurHessian hG _
+    (planeWave q)).isCovariantNear_bareFamily hG
+  have cΓ (K : ℕ+) (q : Site K) := ((isTranslationCovariant_cosetGhostOperator hG _
+    (planeWave q)).isCovariantNear_bareFamily hG).inverse
+  simp only [← ContinuousLinearMap.ringInverse_eq_inverse] at cΓ
+  have dD (K : ℕ+) (_ : Site K) := (analyticAt_bareCovariantDerivativeFamily hG K).contDiffAt
+    (n := 2)
+  have dDt (K : ℕ+) (_ : Site K) :=
+    (analyticAt_bareAdjointCovariantDerivativeFamily hG K).contDiffAt (n := 2)
+  have dS (K : ℕ+) (q : Site K) : ContDiffAt ℝ 2 (bareSchurHessianFamily hG q) 0 :=
+    (analyticAt_toContinuousLinearMap_iff.2 fun f ↦ analyticAt_cosetSchurHessian_apply hG _ _
+      (fun σ w ↦ analyticAt_expField_apply hG 1 σ w 0) (by simp; rfl) f).contDiffAt
+  have dΓ (K : ℕ+) (q : Site K) :
+      ContDiffAt ℝ 2 (fun b ↦ Ring.inverse (bareGhostFamily hG q b)) 0 := by
+    simpa only [← ContinuousLinearMap.ringInverse_eq_inverse] using
+      ((isCosetOperator_cosetGhostOperator hG _ (planeWave q)).analyticAt_bareFamily hG
+        ).contDiffAt.clm_inverse
+        (isUnit_bareFamily_zero hG (isUnit_cosetGhostOperator_one hG _ (planeWave q))).isInvertible
+  -- the symbols at `0` of the factors
+  have zD := isTorusSymbolOf_blochFibre_extendHom_bareCovariantDerivativeFamily_zero hG
+  have zDt := isTorusSymbolOf_blochFibre_extendHom_bareAdjointCovariantDerivativeFamily_zero hG
+  have zΓ : IsTorusSymbolOf {0} (fun K q' q ↦
+      blochFibre (AddAction.FundamentalChart.self (Site K))
+        (AddAction.FundamentalChart.self (Site K)) (planeWave q')
+        ((RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2).extendHom
+          (RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+          ((Ring.inverse (bareGhostFamily hG q 0) : LieSpace.L2 hG (Site K) →L[ℝ] _) :
+            LieSpace.L2 hG (Site K) →ₗ[ℝ] LieSpace.L2 hG (Site K))))
+      fun p' _ ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 :=
+    (isTorusSymbolOf_bareGhostPropagator hG).congr
+      (fun _ _ _ ↦ by rw [RealForm.extendHom_self]) fun _ _ ↦ rfl
+  -- the Leibniz rules along `Γ̃⁻¹ (Γ̃⁻¹ (Dᵀ (𝐇̃_S D)))`; the instances of `L²` in `hS₀` (through
+  -- `bareFamily`) agree with those of `HasVertexSymbols.comp` by reducible unfolding, while the
+  -- unification at default transparency exceeds the recursion depth
+  have h₁ := HasVertexSymbols.comp hρS hρB cD dD dS zD (by with_reducible exact hS₀) hD hS
+  have z₁ := IsTorusSymbolOf.blochFibre_extendHom_comp_zero hρS hρB cD zD
+    (by with_reducible exact hS₀)
+  have h₂ := HasVertexSymbols.comp hρS hρB (fun K q ↦ (cS K q).comp (cD K q))
+    (fun K q ↦ (dS K q).clm_comp (dD K q)) dDt z₁ zDt h₁ hDt
+  have z₂ := IsTorusSymbolOf.blochFibre_extendHom_comp_zero hρS hρB
+    (fun K q ↦ (cS K q).comp (cD K q)) z₁ zDt
+  have c₂ (K : ℕ+) (q : Site K) := (cDt K q).comp ((cS K q).comp (cD K q))
+  have d₂ (K : ℕ+) (q : Site K) := (dDt K q).clm_comp ((dS K q).clm_comp (dD K q))
+  have h₃ := HasVertexSymbols.comp hρS hρS c₂ d₂ dΓ z₂ zΓ h₂ hΓ
+  have z₃ := IsTorusSymbolOf.blochFibre_extendHom_comp_zero hρS hρS c₂ z₂
+    (Γ := fun K q b ↦ Ring.inverse (bareGhostFamily hG (K := K) q b)) zΓ
+  have h₄ := HasVertexSymbols.comp hρS hρS (fun K q ↦ (cΓ K q).comp (c₂ K q))
+    (fun K q ↦ (dΓ K q).clm_comp (d₂ K q)) dΓ z₃ zΓ h₃ hΓ
+  have hfam : (fun (K : ℕ+) (q : Site K) ↦ bareFeynmanGaugeFactorFamily hG q) =
+      fun K q b ↦ (Ring.inverse (bareGhostFamily hG q b)).comp
+        ((Ring.inverse (bareGhostFamily hG q b)).comp
+          ((bareAdjointCovariantDerivativeFamily hG b).comp
+            ((bareSchurHessianFamily hG q b).comp (bareCovariantDerivativeFamily hG b)))) + 1 :=
+    funext fun _ ↦ funext fun q ↦ bareFeynmanGaugeFactorFamily_eq hG q
+  rw [hfam]
+  exact ⟨_, _, _, h₄.add_const fun _ _ ↦ 1⟩
+
+/-- **The vertices of the factor family have symbols** (Supplement `S-prop:bare-polarisation`,
+Step 2: the vertices of `1 + S_D 𝒲` are `S_D 𝒲₁ = S_D D₀ᵀ 𝐇₁ D₀` and the terms of `S_D 𝒲₂` and
+`S_{D,1} 𝒲₁`, with `S_D = (Dᵀ D)⁻²` at `p' + p` and the internal lines `h_⊥⁻¹` at `p' ± p`):
+on the labels of the tori they have symbols in the momenta, independent of `K`
+(`HasVertexSymbols`), regular off `p' ≡ 0, ±p`; inverses, projections and Schur complements are
+taken fibrewise (`S-sec:symbols`, "Symbols").
+
+The Leibniz rules reduce it to the vertices of `b ↦ D_{e^{ib}}`, `b ↦ D_{e^{ib}}ᵀ`, of the inverses
+of the ghost family (`exists_hasVertexSymbols_ringInverse_bareGhostFamily`, by the rule for the
+inverses) and of the Schur Hessian family (`exists_hasVertexSymbols_bareSchurHessianFamily`,
+**sorried**) (`exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of`). -/
+theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
+    [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
+    ∃ s₁ s₁' s₂, HasVertexSymbols (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ AddAction.FundamentalChart.self (Site K))
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (fun K q ↦ bareFeynmanGaugeFactorFamily hG (K := K) q) s₁ s₁' s₂ := by
+  -- The operators between the cells carry their topology of finite-dimensional spaces.
+  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
+    moduleTopology ℂ _
+  have : IsModuleTopology ℂ
+    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  let : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
+  have : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+  obtain ⟨_, _, _, _, hS₀, hS⟩ := exists_hasVertexSymbols_bareSchurHessianFamily hG
+  obtain ⟨_, _, _, hΓ⟩ := exists_hasVertexSymbols_ringInverse_bareGhostFamily hG
+  exact exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily_of hG
+    (hasVertexSymbols_bareCovariantDerivativeFamily hG)
+    (hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG) hΓ hS₀ hS
 
 /-! #### The symbol of the integrand -/
 
