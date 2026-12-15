@@ -26,9 +26,10 @@ trivial base `V₀ = 1`, `U₀ = 1`, which is a base for every constant (`isBack
 ## Main statements
 
 * `CoreLean.RetainedVariational.exists_trivialLandauField`: **the Landau-gauge background field at
-  the trivial base**: holomorphic, a Landau critical field of the data `e^{iY}` for real `Y`, the
-  only one in a ball of the field norm, and `e^{ia₀φ(Y)}` is a `G`-valued gauge transform of the
-  unique regular critical configuration of the data `e^{iY}` in the axial gauge.
+  the trivial base**, for every constant `ε ≥ 0` with `C'_dε ≤ a^v_1`, on the polydisc of radius
+  `C_dε`: holomorphic, a Landau critical field of the data `e^{iY}` for real `Y`, the only one in a
+  ball of the field norm, and `e^{ia₀φ(Y)}` is a `G`-valued gauge transform of the unique regular
+  critical configuration of the data `e^{iY}` in the axial gauge, which lies in `𝔘(B₃C'_dε)`.
 * `CoreLean.RetainedVariational.exists_trivialLandauField_spec`: the chosen family
   `trivialLandauField` has these properties near `0`, and every trivial Landau family agrees with it
   near `0` on the real rows: **the definition does not depend on the choice**.
@@ -174,10 +175,10 @@ theorem exists_trivialLandauField_spec (hG : G.LieInput) (hGc : IsClosed G.mats)
             ((trivialLandauConfig S hG Y).gauge w) ∧
           ∀ W', AxialCriticalField S hG aV0 (retainedBackgroundMovedData 1 Y)
             RelativeAverage.oneC W' → W' = (trivialLandauConfig S hG Y).gauge w := by
-  obtain ⟨Mc, aV0, aV1, B₃, C_d', B₆, a₅, haV0, haV1, hB₃, -, -, -, h⟩ :=
+  obtain ⟨Mc, aV0, aV1, B₃, C_d, C_d', B₆, a₅, haV0, haV1, hB₃, -, -, -, -, h⟩ :=
     exists_backgroundField_spec hG hGc hconn L
   refine ⟨Mc, aV0, haV0, fun S hL hMc hR ↦ ?_⟩
-  obtain ⟨hfam, hagree, -, -, hmin⟩ := (h S hL hMc hR).2 (by rw [mul_zero]; exact haV1.le)
+  obtain ⟨hfam, hagree, -, -, -, hmin⟩ := (h S hL hMc hR).2 (by rw [mul_zero]; exact haV1.le)
     (isBackgroundBase_one S hG haV0.le (by linarith) le_rfl)
   refine ⟨hfam, hagree, ?_⟩
   filter_upwards [hmin] with Y hY hYl
