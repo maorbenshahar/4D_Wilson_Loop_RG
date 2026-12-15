@@ -37,7 +37,9 @@ than over the terms of the stencil (`kernelSymbol_stencilKernel`).
 * `kernelSymbol_stencilKernel`: `stencilSymbol` is the symbol of the limit kernel of the stencil.
 * `continuous_stencilSymbol`, `stencilSymbol_add_of_mem_cubicLattice`: the symbol is continuous
   and periodic modulo `2π ℤ^d` (the latter through `kernelSymbol_add_of_mem_cubicLattice`).
-* `stencilSymbol_smul_id`: the symbol of a stencil with real scalar coefficients is its matrix;
+* `stencilSymbol_smul_id`: the symbol of a stencil with real scalar coefficients is its matrix,
+  `s • id` if its matrix is `s • 1` (`stencilSymbol_smul_id_eq_smul_id`,
+  `stencilSymbol_smul_id_add_eq_smul_id`);
   `scalarStencilSymbol_comp`, `scalarStencilSymbol_neg_transpose`: the matrix of a composite is the
   product of the matrices, that of the transposed stencil the conjugate transpose.
 
@@ -199,9 +201,26 @@ theorem stencilSymbol_add_of_mem_cubicLattice (v : P → Fin d → ℤ) (A : P �
 
 section Scalar
 
+/-- **Scalar stencils with integer shifts compose**, the shifts read in an additive group with
+one such as `ZMod N`: the composite is the stencil of the sums `w_q + v_r ∈ ℤ^d` of the integer
+shifts, read there (`scalarStencilOp_comp`). -/
+theorem scalarStencilOp_intCast_comp {R S M Q U ι'' : Type*} [Semiring R] [Semiring S]
+    [AddGroupWithOne M] [Fintype Q] [Fintype ι'] [AddCommMonoid U] [Module R U] [Module S U]
+    [SMulCommClass R S U] (v : P → Fin d → ℤ) (c : P → ι' → ι → S) (w : Q → Fin d → ℤ)
+    (c' : Q → ι'' → ι' → S) :
+    (scalarStencilOp R (fun q i ↦ (w q i : M)) c' : (ι' × (Fin d → M) → U) →ₗ[R] _) ∘ₗ
+        scalarStencilOp R (fun r i ↦ (v r i : M)) c =
+      scalarStencilOp R (fun q : Q × P ↦ fun i ↦ ((w q.1 + v q.2) i : M)) fun q i'' i ↦
+        ∑ i', c' q.1 i'' i' * c q.2 i' i := by
+  rw [scalarStencilOp_comp]
+  congr
+  funext q i
+  simp only [Pi.add_apply, Int.cast_add]
+
 omit [Fintype ι] in
 /-- **The matrix of the symbol of a stencil with real scalar coefficients** `c(r, i', i)` and
-integer shifts `v_r ∈ ℤ^d`: `M(p)_{i'i} = Σ_r e^{ip·v_r} c(r, i', i)`.  The symbol of the stencil
+integer shifts `v_r ∈ ℤ^d` (Supplement `S-sec:symbols`, "Symbols"):
+`M(p)_{i'i} = Σ_r e^{ip·v_r} c(r, i', i)`.  The symbol of the stencil
 `scalarStencilOp ℂ v c` is `M(p)` acting on the values at the components of the cell
 (`stencilSymbol_smul_id`), so the symbols of the composites, transposes and sums of such stencils
 are the products, conjugate transposes and sums of their matrices (`scalarStencilSymbol_comp`,
@@ -228,6 +247,39 @@ theorem stencilSymbol_smul_id (v : P → Fin d → ℤ) (c : P → ι' → ι �
   simp only [stencilSymbol, ← cellOperator_smul, ← cellOperator_sum, cellOperator_apply]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   simp [Finset.sum_apply, Finset.sum_smul, mul_smul, Complex.coe_smul]
+
+/-- **The matrix `s • 1` acts on the cells `ι × Unit` as `s • id`.** -/
+theorem cellOperator_smul_one_smul_id [DecidableEq ι] (s : ℂ) :
+    (cellOperator fun b a : ι × Unit ↦ (s • (1 : Matrix ι ι ℂ)) b.1 a.1 • LinearMap.id :
+      (ι × Unit → V) →ₗ[ℂ] (ι × Unit → V)) = s • LinearMap.id := by
+  refine LinearMap.ext fun w ↦ funext fun b ↦ ?_
+  simp only [cellOperator_apply, LinearMap.smul_apply, LinearMap.id_apply]
+  simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
+    ite_smul, zero_smul, Fintype.sum_prod_type, Fintype.sum_unique, Finset.sum_ite_eq,
+    Finset.mem_univ, ite_true, Pi.smul_apply]
+
+/-- **A stencil with real scalar coefficients whose matrix is `s • 1` has the symbol `s • id`**
+(`stencilSymbol_smul_id`). -/
+theorem stencilSymbol_smul_id_eq_smul_id [DecidableEq ι] {v : P → Fin d → ℤ}
+    {c : P → ι → ι → ℝ} {p : EuclideanSpace ℝ (Fin d)} {s : ℂ}
+    (h : scalarStencilSymbol v c p = s • 1) :
+    stencilSymbol v (fun r i' i ↦ c r i' i • (LinearMap.id : V →ₗ[ℂ] V)) p =
+      s • LinearMap.id := by
+  rw [stencilSymbol_smul_id, h, cellOperator_smul_one_smul_id]
+
+/-- **Two stencils with real scalar coefficients whose matrices add up to `s • 1` have symbols
+adding up to `s • id`** (`stencilSymbol_smul_id`). -/
+theorem stencilSymbol_smul_id_add_eq_smul_id [DecidableEq ι] {Q : Type*} [Fintype Q]
+    {v : P → Fin d → ℤ} {c : P → ι → ι → ℝ} {w : Q → Fin d → ℤ} {c' : Q → ι → ι → ℝ}
+    {p : EuclideanSpace ℝ (Fin d)} {s : ℂ}
+    (h : scalarStencilSymbol v c p + scalarStencilSymbol w c' p = s • 1) :
+    stencilSymbol v (fun r i' i ↦ c r i' i • (LinearMap.id : V →ₗ[ℂ] V)) p +
+        stencilSymbol w (fun r i' i ↦ c' r i' i • LinearMap.id) p = s • LinearMap.id := by
+  rw [stencilSymbol_smul_id, stencilSymbol_smul_id, ← cellOperator_add, ←
+    cellOperator_smul_one_smul_id, ← h]
+  congr 1
+  funext b a
+  simp [add_smul]
 
 omit [Fintype ι] in
 /-- **The symbol of a composite of stencils is the product of the matrices**: the composite of

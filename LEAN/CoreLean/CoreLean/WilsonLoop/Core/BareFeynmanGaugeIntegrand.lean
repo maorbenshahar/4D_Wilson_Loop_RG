@@ -289,7 +289,7 @@ theorem isTorusSymbolOf_bareFeynmanGaugePropagator
     (fun _ q ↦ (isTranslationCovariant_cosetFeynmanGaugeOperator hG _
       (planeWave q)).isIntertwiningMap_apply_one)
     (fun _ q ↦ isUnit_cosetFeynmanGaugeOperator_one hG _ (planeWave q))
-    (hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one hG)).congr
+    (hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one hG atTop)).congr
     (fun _ _ _ ↦ by rw [coe_ringInverse_bareFamily_zero]; rfl) fun _ _ ↦ rfl
 
 /-- **The propagator of the ghost is the lattice Laplacian** (Supplement
@@ -315,7 +315,7 @@ theorem isTorusSymbolOf_bareGhostPropagator
     (fun _ q ↦ (isTranslationCovariant_cosetGhostOperator hG _
       (planeWave q)).isIntertwiningMap_apply_one)
     (fun _ q ↦ isUnit_cosetGhostOperator_one hG _ (planeWave q))
-    (hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one hG)).congr
+    (hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one hG atTop)).congr
     (fun _ _ _ ↦ by rw [coe_ringInverse_bareFamily_zero]; rfl) fun _ _ ↦ rfl
 
 /-- **The propagator of the factor on the `0`-forms is `1`** (Supplement
