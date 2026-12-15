@@ -2,7 +2,8 @@ import CoreLean.RetainedVariationalSupportedKernel
 import CoreLean.RetainedVariationalSupportedInverse
 import CoreLean.WilsonLoop.Core.AverageRowContinuity
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
-import CoreLean.WilsonLoop.Lattice.CurrentContinuity
+import CoreLean.WilsonLoop.Core.CurrentContinuity
+import CoreLean.WilsonLoop.Core.NormsContinuous
 
 /-!
 # The supported critical fields form a closed set among the small fields
@@ -29,8 +30,11 @@ and so does `J_W(U)` (`continuous_supportCurrent`).  At a limit `U` of critical 
   support depends continuously on the configuration.
 * `CoreLean.RetainedVariational.SupportedChartPlaquettes.plaqBoundHS_Xc`: the plaquette bound of
   a supported configuration on the row of each layer bond.
-* `CoreLean.RetainedVariational.exists_supportedCriticalField_of_mem_closure`: a small limit of
-  small critical configurations is critical.
+* `CoreLean.RetainedVariational.isClosed_setOf_forall_mem_carrier`,
+  `CoreLean.RetainedVariational.isClosed_setOf_supportedChartPlaquettes`: the configurations with
+  values in a closed `G`, and those with small plaquettes, form closed sets.
+* `CoreLean.RetainedVariational.exists_supportedCriticalField_of_mem_closure`: a limit of small
+  critical configurations is critical.
 * `CoreLean.RetainedVariational.exists_isClosed_inter_setOf_supportedCriticalField`: the critical
   configurations of a closed set of small configurations form a closed set.
 
@@ -50,7 +54,7 @@ namespace CoreLean.RetainedVariational
 open Lattices SeqDom SequenceAverages SequenceIndex SFBounds BlockHolonomies LatticePaths
   BlockFormDirichlet BlockFormDirichlet.LayerBump ConcretePairing PairConcrete
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
+variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine[" S "]" => Site (SequenceAverages.N0 S)
@@ -59,7 +63,6 @@ local notation "Q[" S "," V "]" => Qseq S (fun _ => True) (fun W : Matˣ => LogM
 
 /-! ### The current of a support -/
 
-omit [NeZero N] in
 /-- **The curvature of the plaquettes of a support depends continuously on the configuration**
 (Core, `def:support`(iii): the curvature on the plaquettes of `W`, `0` on the others;
 `continuous_curv`). -/
@@ -69,20 +72,15 @@ theorem continuous_supportCurvature (S : SeqDom) (hG : G.LieInput) (W : Set Fine
   simp only [supportCurvature]
   split_ifs
   · exact (continuous_apply x).comp ((continuous_apply ν).comp ((continuous_apply μ).comp
-      (continuous_curv (aC S) hG)))
+      (continuous_curv (aC S) hG continuous_id)))
   · exact continuous_const
 
-omit [NeZero N] in
 /-- **The current of the plaquettes of a support depends continuously on the configuration**
 (Core, `def:support`(iii): `J_W(U) = D^*_U F_W(U)`; `continuous_Ds2`,
 `continuous_supportCurvature`). -/
 theorem continuous_supportCurrent (S : SeqDom) (hG : G.LieInput) (W : Set Fine[S]) :
-    Continuous (supportCurrent S hG W) := by
-  have h1 := continuous_Ds2 (N := N) (n := SequenceAverages.N0 S) (aC S)
-  have h2 := continuous_supportCurvature S hG W
-  exact Continuous.comp (g := fun q : Cfg[S] × Form2 N (SequenceAverages.N0 S) ↦
-    Ds2 (aC S) q.1 q.2) (f := fun U ↦ (U, supportCurvature S hG W U)) h1
-    (continuous_id.prodMk h2)
+    Continuous (supportCurrent S hG W) :=
+  continuous_Ds2 (aC S) continuous_id (continuous_supportCurvature S hG W)
 
 /-! ### The plaquette bounds of a small supported configuration -/
 
@@ -90,7 +88,6 @@ namespace SupportedChartPlaquettes
 
 variable {S : SeqDom} {W : Set Fine[S]} {U : SupportedConfig S W N} {α : ℝ}
 
-omit [NeZero N] in
 /-- **The plaquette bound of a supported configuration on the regions `W ∩ Ω_j`**, in the form
 `PlaqBoundHS` of upstream's estimates: the bound of `SupportedChartPlaquettes` on the plaquettes
 with two distinct directions, and `U(∂p) = 1` on the degenerate ones. -/
@@ -105,7 +102,6 @@ theorem plaqBoundHS (h : SupportedChartPlaquettes S W U α) (hα : 0 ≤ α) {j 
   exact h j hj μ ν x he (by
     simpa only [PlaqIn, Set.mem_inter_iff, Set.mem_preimage, S.mem_toDomSeq_Ω] using hx)
 
-omit [NeZero N] in
 /-- **The plaquette bound of a supported configuration on the row of a layer bond**: for a set `W`
 with upstream's collar and `R L^{m_M} ≥ 4L`, the plaquettes of a configuration with
 `SupportedChartPlaquettes S W U α` in the row `SFBounds.Xc` of every layer bond `c` of scale `j`
@@ -129,28 +125,65 @@ theorem plaqBoundHS_Xc (h : SupportedChartPlaquettes S W U α) (hα : 0 ≤ α)
 
 end SupportedChartPlaquettes
 
+/-! ### The small configurations form a closed set -/
+
+/-- **The values of a closed gauge group form a closed set** of invertible matrices: the preimage
+of the closed set `G.mats` of its matrices under `Units.val`. -/
+theorem _root_.CoreLean.GaugeGroup.isClosed_carrier_of_isClosed_mats (hGc : IsClosed G.mats) :
+    IsClosed (G.carrier : Set Matˣ) := by
+  have : (G.carrier : Set Matˣ) = Units.val ⁻¹' G.mats := by
+    ext V
+    exact ⟨fun h ↦ ⟨V, h, rfl⟩, fun ⟨V', hV', h⟩ ↦ Units.ext h ▸ hV'⟩
+  exact this ▸ hGc.preimage Units.continuous_val
+
+/-- **The configurations with values in a closed gauge group form a closed set.** -/
+theorem isClosed_setOf_forall_mem_carrier {ι : Type*} (hGc : IsClosed G.mats) :
+    IsClosed {V : ι → Matˣ | ∀ b, V b ∈ G.carrier} := by
+  simp only [Set.ofPred_forall]
+  exact isClosed_iInter fun b ↦
+    (GaugeGroup.isClosed_carrier_of_isClosed_mats hGc).preimage (continuous_apply b)
+
+/-- **The plaquette bound `SupportedChartPlaquettes S W · α` defines a closed set** of supported
+configurations: each of its inequalities is between continuous functions of the
+configuration. -/
+theorem isClosed_setOf_supportedChartPlaquettes {S : SeqDom} {W : Set Fine[S]} {α : ℝ} :
+    IsClosed {U : SupportedConfig S W N | SupportedChartPlaquettes S W U α} := by
+  simp only [SupportedChartPlaquettes, Set.ofPred_forall]
+  refine isClosed_iInter fun j ↦ isClosed_iInter fun _ ↦ isClosed_iInter fun μ ↦
+    isClosed_iInter fun ν ↦ isClosed_iInter fun x ↦ isClosed_iInter fun _ ↦
+    isClosed_iInter fun _ ↦ isClosed_le ?_ continuous_const
+  exact continuous_hs.comp ((Units.continuous_val.comp (continuous_hol_apply
+    (supportedConfigValue_continuous S W) (plaqPath μ ν x))).sub continuous_const)
+
 /-! ### Closedness -/
 
-/-- **A small limit of small critical supported configurations is critical** (Core,
+/-- **A limit of small critical supported configurations is critical** (Core,
 `def:minimal`(i), `def:support`(iii), with the surjectivity of `Q(U)` on the real forms of
-`prop:constraint-chart`(iii), (v)): for a closed `G` and `L ≥ 3` there is `c > 0`, depending on
-`L` and `G` only, such that for every sequence of domains with the scale factor `L` and
-`R L^{m_M} ≥ 4L`, every set `W` of fine sites with upstream's `SupportCollar`, every `0 ≤ α ≤ c`
-and every set `s` of configurations with values in `G` and `SupportedChartPlaquettes S W · α`, a
-configuration with the same two properties in the closure of the critical configurations of `s`
-is critical. -/
-theorem exists_supportedCriticalField_of_mem_closure (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (L : ℕ) (hL : 3 ≤ L) :
+`prop:constraint-chart`(iii), (v)): for a closed `G` and every scale factor `L` there is
+`c > 0`, depending on `L` and `G` only, such that for every sequence of domains with the scale
+factor `L` and `R L^{m_M} ≥ 4L`, every set `W` of fine sites with upstream's `SupportCollar`, every
+`0 ≤ α ≤ c` and every set `s` of configurations with values in `G` and
+`SupportedChartPlaquettes S W · α`, every configuration in the closure of the critical
+configurations of `s` is critical.  It has the two properties of `s`, since they define a closed
+set (`isClosed_setOf_forall_mem_carrier`, `isClosed_setOf_supportedChartPlaquettes`). -/
+theorem exists_supportedCriticalField_of_mem_closure [NeZero N] (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
       ∀ (W : Set Fine[S]), SupportCollar S W → ∀ {α : ℝ}, 0 ≤ α → α ≤ c →
       ∀ {s : Set (SupportedConfig S W N)},
         (∀ V ∈ s, (∀ b, V b ∈ G.carrier) ∧ SupportedChartPlaquettes S W V α) →
-      ∀ {U : SupportedConfig S W N}, (∀ b, U b ∈ G.carrier) → SupportedChartPlaquettes S W U α →
-        U ∈ closure (s ∩ {V | SupportedCriticalField S hG W V}) →
+      ∀ {U : SupportedConfig S W N}, U ∈ closure (s ∩ {V | SupportedCriticalField S hG W V}) →
         SupportedCriticalField S hG W U := by
+  rcases lt_or_ge L 3 with hL | hL
+  · exact ⟨1, one_pos, fun S hSL ↦ absurd S.three_le_L (by omega)⟩
   obtain ⟨εb, CJ, hεb, -, -, hTest⟩ := retained_supported_test_operator hG hGc L hL
-  obtain ⟨εQ, hεQ, hQ⟩ := exists_continuousAt_Qseq_of_rowPlaquettes hGc L hL
-  refine ⟨min εb εQ, lt_min hεb hεQ, fun S hSL hRM W hW α hα hαc s hs U hUG hUP hU ↦ ?_⟩
+  obtain ⟨εQ, hεQ, hQ⟩ := exists_continuousAt_Qseq_of_rowPlaquettes hGc L
+  refine ⟨min εb εQ, lt_min hεb hεQ, fun S hSL hRM W hW α hα hαc s hs U hU ↦ ?_⟩
+  -- the limit is small, since the small configurations form a closed set
+  have hK := (isClosed_setOf_forall_mem_carrier hGc).inter
+    (isClosed_setOf_supportedChartPlaquettes (S := S) (W := W) (N := N) (α := α))
+  obtain ⟨hUG, hUP⟩ : (∀ b, U b ∈ G.carrier) ∧ SupportedChartPlaquettes S W U α :=
+    hK.closure_subset_iff.2 (fun V (hV : V ∈ s ∩ _) ↦ hs V hV.1) hU
   have hRM₂ : 2 * S.L ≤ S.R * S.L ^ S.mM := (Nat.mul_le_mul_right S.L (by decide : 2 ≤ 4)).trans hRM
   let D := retainedLayerBonds S (S.ef '' W)
   let E := supportedRealForms S hG W
@@ -216,17 +249,17 @@ theorem exists_supportedCriticalField_of_mem_closure (hG : G.LieInput) (hGc : Is
 `exists_supportedCriticalField_of_mem_closure`, depending on `L` and `G` only, for every closed set
 `s` of configurations with values in `G` and `SupportedChartPlaquettes S W · α`, `0 ≤ α ≤ c`, the
 critical configurations of `s` form a closed set. -/
-theorem exists_isClosed_inter_setOf_supportedCriticalField (hG : G.LieInput)
-    (hGc : IsClosed G.mats) (L : ℕ) (hL : 3 ≤ L) :
+theorem exists_isClosed_inter_setOf_supportedCriticalField [NeZero N] (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
       ∀ (W : Set Fine[S]), SupportCollar S W → ∀ {α : ℝ}, 0 ≤ α → α ≤ c →
       ∀ {s : Set (SupportedConfig S W N)}, IsClosed s →
         (∀ V ∈ s, (∀ b, V b ∈ G.carrier) ∧ SupportedChartPlaquettes S W V α) →
         IsClosed (s ∩ {V | SupportedCriticalField S hG W V}) := by
-  obtain ⟨c, hc, H⟩ := exists_supportedCriticalField_of_mem_closure hG hGc L hL
+  obtain ⟨c, hc, H⟩ := exists_supportedCriticalField_of_mem_closure hG hGc L
   refine ⟨c, hc, fun S hSL hRM W hW α hα hαc s hs hsmall ↦ isClosed_of_closure_subset
     fun U hU ↦ ?_⟩
   have hUs : U ∈ s := hs.closure_subset (closure_mono Set.inter_subset_left hU)
-  exact ⟨hUs, H S hSL hRM W hW hα hαc hsmall (hsmall U hUs).1 (hsmall U hUs).2 hU⟩
+  exact ⟨hUs, H S hSL hRM W hW hα hαc hsmall hU⟩
 
 end CoreLean.RetainedVariational

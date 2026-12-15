@@ -74,9 +74,7 @@ theorem exists_isClosed_setOf_supportedCriticalField (hG : G.LieInput) (L : ℕ)
         IsClosed {U : SupportField G W | U ∈ regularFields D W hG ε₀ ∧
           SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
             (U.toSupported D.toSeqDom D.size_eq_N0)} := by
-  rcases lt_or_ge L 3 with hL | hL
-  · exact ⟨1, one_pos, fun S _ _ _ _ _ hSL ↦ absurd S.three_le_L (by omega)⟩
-  obtain ⟨c, hc, H⟩ := exists_isClosed_inter_setOf_supportedCriticalField hG G.isClosed_mats L hL
+  obtain ⟨c, hc, H⟩ := exists_isClosed_inter_setOf_supportedCriticalField hG G.isClosed_mats L
   refine ⟨c, hc, fun S e he R _ D hSL hRM W hW ε₀ hε hεc ↦ ?_⟩
   -- the regular fields, as upstream's supported configurations: a compact set of small fields
   let s := SupportField.toSupported D.toSeqDom D.size_eq_N0 '' regularFields D W hG ε₀
@@ -103,14 +101,14 @@ theorem exists_isClosed_setOf_supportedCriticalField (hG : G.LieInput) (L : ℕ)
 variable {r : ℝ}
 
 /-- **The critical fields form a closed set** (Core, `def:minimal`(i), `def:support`(iii)): for a
-connected `G` and every `L` there is a number `c > 0`, depending on `L`, `G` and the log radius
+compact `G` and every `L` there is a number `c > 0`, depending on `L`, `G` and the log radius
 `r`, such that for every sequence of domains with the scale factor `L` and `RM ≥ 4L`, every set
 `W` of fine sites with upstream's `SupportCollar` and every `0 ≤ ε₀ ≤ c`, the pairs `(V, U)` with
 `U` critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` form a closed set.  For `ε₀ ≤ c₂` the constraint set is the
 fibre of the closed graph of the variational problem (`isClosed_minimiserGraph`,
 `mk_mem_minimiserGraph_iff`, `constraintSet_subset_avgDomainOn`), and the condition on the forms
 is closed by `exists_isClosed_setOf_supportedCriticalField`. -/
-theorem exists_isClosed_setOf_isCritical [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+theorem exists_isClosed_setOf_isCritical (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
       (D : DomainSeq S e he R), S.L = L → 4 * S.L ≤ R * S.L ^ e →
@@ -143,7 +141,7 @@ theorem exists_isClosed_setOf_isCritical [ConnectedSpace G.carrier] (hr : G.IsLo
 /-- **The critical fields on a support form a closed set** (`exists_isClosed_setOf_isCritical` on
 the supports of `def:support` with `R₂ M₁ ≥ 2`, which have upstream's collar,
 `DomainSeq.Support.supportCollar`). -/
-theorem DomainSeq.Support.exists_isClosed_setOf_isCritical [ConnectedSpace G.carrier]
+theorem DomainSeq.Support.exists_isClosed_setOf_isCritical
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
       (D : DomainSeq S e he R), S.L = L → 4 * S.L ≤ R * S.L ^ e →

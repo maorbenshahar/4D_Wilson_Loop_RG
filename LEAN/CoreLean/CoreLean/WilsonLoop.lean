@@ -129,6 +129,7 @@ import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion
+import CoreLean.WilsonLoop.Core.CurrentContinuity
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
 import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
@@ -1056,7 +1057,6 @@ import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 import CoreLean.WilsonLoop.Lattice.ConfigFamily
 import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
-import CoreLean.WilsonLoop.Lattice.CurrentContinuity
 import CoreLean.WilsonLoop.Lattice.CurrentLie
 import CoreLean.WilsonLoop.Lattice.FieldVariation
 import CoreLean.WilsonLoop.Lattice.Form1Single

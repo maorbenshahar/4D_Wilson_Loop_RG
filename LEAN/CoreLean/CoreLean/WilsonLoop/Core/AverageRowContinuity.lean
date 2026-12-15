@@ -57,18 +57,19 @@ local notation "Q[" S "," V "]" => Qseq S (fun _ => True) (fun W : Matˣ => LogM
 
 /-- **The average at a bond is holomorphic along the moves of a configuration with small
 plaquettes in the row of the bond** (Core, `def:operators`(i), `lem:average-domain`(ii)): for a
-closed `G` and `L ≥ 3` there is `ε > 0`, depending on `L` and `G` only, such that for every
-sequence of domains with the scale factor `L`, every configuration `U` with values in `G`, and
-every bond `c` of a layer at whose row `SFBounds.Xc` the plaquettes of `U` are at most
+closed `G` and every scale factor `L` there is `ε > 0`, depending on `L` and `G` only, such that
+for every sequence of domains with the scale factor `L`, every configuration `U` with values in `G`,
+and every bond `c` of a layer at whose row `SFBounds.Xc` the plaquettes of `U` are at most
 `α (a₀/a_{j-1})²` with `0 ≤ α ≤ ε` (`j` the scale of `c`), `X ↦ (Q(e^{iX}U)B)(c)` is holomorphic
-at `X = 0`, for every form `B`. -/
-theorem exists_analyticAt_Qseq_moveC_of_rowPlaquettes (hGc : IsClosed G.mats) (L : ℕ)
-    (hL : 3 ≤ L) :
+at `X = 0`, for every form `B`.  (A sequence of domains has `L ≥ 3`, `SeqDom.three_le_L`.) -/
+theorem exists_analyticAt_Qseq_moveC_of_rowPlaquettes (hGc : IsClosed G.mats) (L : ℕ) :
     ∃ ε > (0 : ℝ), ∀ (S : SeqDom), S.L = L → ∀ (U : Cfg[S]), LatticeKappa.IsGField G U →
       ∀ {α : ℝ}, 0 ≤ α → α ≤ ε → ∀ c : LBond S,
         PlaqBoundHS U (Xc S c.scale (initialFine S c) c.val.2.2)
           (α * (a0 S / sp S.L S.k (c.scale - 1)) ^ 2) →
         ∀ B : Forms[S], AnalyticAt ℂ (fun X : Forms[S] ↦ Q[S, moveC U X] B c) 0 := by
+  rcases lt_or_ge L 3 with hL | hL
+  · exact ⟨1, one_pos, fun S hSL ↦ absurd S.three_le_L (by omega)⟩
   obtain ⟨d, hd, hChart⟩ := complexCurrent_Qseq_analyticAt_of_row_chart hGc L hL
   let K := 19 * Real.sqrt N * (L : ℝ) ^ 2
   let q := min (d / 4) (1 / 512)
@@ -130,13 +131,13 @@ the bond** (Core, `def:operators`(i), `lem:average-domain`(ii)): with the number
 `exists_analyticAt_Qseq_moveC_of_rowPlaquettes`, `V ↦ (Q(V)B)(c)` is continuous at `U`.  Near `U`
 every configuration is `e^{iX}U` with `X` continuous in it
 (`AverageHolo.continuousAt_comp_moveC_iff`). -/
-theorem exists_continuousAt_Qseq_of_rowPlaquettes (hGc : IsClosed G.mats) (L : ℕ) (hL : 3 ≤ L) :
+theorem exists_continuousAt_Qseq_of_rowPlaquettes (hGc : IsClosed G.mats) (L : ℕ) :
     ∃ ε > (0 : ℝ), ∀ (S : SeqDom), S.L = L → ∀ (U : Cfg[S]), LatticeKappa.IsGField G U →
       ∀ {α : ℝ}, 0 ≤ α → α ≤ ε → ∀ c : LBond S,
         PlaqBoundHS U (Xc S c.scale (initialFine S c) c.val.2.2)
           (α * (a0 S / sp S.L S.k (c.scale - 1)) ^ 2) →
         ∀ B : Forms[S], ContinuousAt (fun V : Cfg[S] ↦ Q[S, V] B c) U := by
-  obtain ⟨ε, hε, H⟩ := exists_analyticAt_Qseq_moveC_of_rowPlaquettes hGc L hL
+  obtain ⟨ε, hε, H⟩ := exists_analyticAt_Qseq_moveC_of_rowPlaquettes hGc L
   exact ⟨ε, hε, fun S hSL U hU α hα hαε c hP B ↦ continuousAt_comp_moveC_iff.1
     (H S hSL U hU hα hαε c hP B).continuousAt⟩
 
