@@ -828,6 +828,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict
