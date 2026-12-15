@@ -24,6 +24,8 @@ in the quasi-momentum (Supplement `S-sec:symbols`, "Symbols").
 
 * `Representation.chartKernel_comp_funLeft_snd`, `Representation.chartKernel_funLeft_comp`: the
   kernels of the operators on the functions on `X` are those on `ι × X`, `ι` with one element.
+* `Representation.blochFibre_comp_funLeft_snd`, `Representation.blochFibre_funLeft_comp`: the
+  fibres of the operators on the functions on `X` are those on `ι × X`, for every `ι`.
 * `Representation.blochFibre_apply_eq_sum`: `T̂(χ) v (d') = Σ_h Σ_d χ(h) K(h, d', d) (v d)`.
 * `Representation.blochFibre_eq_sum`: `T̂(χ) = Σ_h χ(h) K(h)`, `K(h)` the cell operator of the
   kernel at `h`.
@@ -136,5 +138,39 @@ theorem blochFibre_eq_sum (T : (X → V) →ₗ[k] (Y → W)) :
     blochFibre c c' χ T = ∑ h, χ h • cellOperator (chartKernel c c' T h) :=
   LinearMap.ext fun v ↦ funext fun d' ↦ by
     simp [blochFibre_apply_eq_sum, Finset.smul_sum]
+
+end Representation
+
+namespace Representation
+
+open AddAction
+
+section Components
+
+attribute [local instance] AddAction.prodSnd
+
+variable {k H D D' X Y V W ι : Type*} [CommRing k] [AddCommGroup H] [AddAction H X]
+  [AddAction H Y] [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
+  {c : FundamentalChart H D X} {c' : FundamentalChart H D' Y} {χ : AddChar H k}
+
+/-- **The fibre of an operator on the functions on `X`, read on `ι × X`**: the fibre of
+`T ∘ (f ↦ f ∘ Prod.snd)` in the chart `c` is that of `T` in the chart `c.prodSnd ι`, read on the
+functions on the cell `D` through `Prod.snd : ι × D → D`: the Bloch waves of `c` read on `ι × X`
+are those of `c.prodSnd ι`.  This transports the symbols of the fields with components to those
+of the fields on `X` (as `chartKernel_comp_funLeft_snd` for the kernels). -/
+theorem blochFibre_comp_funLeft_snd (T : (ι × X → V) →ₗ[k] (Y → W)) :
+    blochFibre c c' χ (T ∘ₗ LinearMap.funLeft k V Prod.snd) =
+      blochFibre (c.prodSnd ι) c' χ T ∘ₗ LinearMap.funLeft k V Prod.snd :=
+  rfl
+
+/-- **The fibre of an operator to the functions on `Y`, read on `ι × Y`**: the fibre of
+`(f ↦ f (i, ·)) ∘ T` in the chart `c'` is that of `T` in the chart `c'.prodSnd ι`, read at the
+component `i` of the cell. -/
+theorem blochFibre_funLeft_comp (T : (X → V) →ₗ[k] (ι × Y → W)) (i : ι) :
+    blochFibre c c' χ (LinearMap.funLeft k W (fun y : Y ↦ (i, y)) ∘ₗ T) =
+      LinearMap.funLeft k W (fun d' : D' ↦ (i, d')) ∘ₗ blochFibre c (c'.prodSnd ι) χ T :=
+  rfl
+
+end Components
 
 end Representation

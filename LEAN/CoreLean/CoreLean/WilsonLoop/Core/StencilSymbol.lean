@@ -23,6 +23,8 @@ than over the terms of the stencil (`kernelSymbol_stencilKernel`).
 ## Main definitions
 
 * `stencilSymbol v A p`: the symbol `Σ_r e^{ip·v_r} A(r)` of the stencil, on the cells `ι × Unit`.
+* `scalarStencilSymbol v c p`: the matrix `Σ_r e^{ip·v_r} c(r)` of the symbol of a stencil with
+  real scalar coefficients.
 
 ## Main statements
 
@@ -35,6 +37,9 @@ than over the terms of the stencil (`kernelSymbol_stencilKernel`).
 * `kernelSymbol_stencilKernel`: `stencilSymbol` is the symbol of the limit kernel of the stencil.
 * `continuous_stencilSymbol`, `stencilSymbol_add_of_mem_cubicLattice`: the symbol is continuous
   and periodic modulo `2π ℤ^d` (the latter through `kernelSymbol_add_of_mem_cubicLattice`).
+* `stencilSymbol_smul_id`: the symbol of a stencil with real scalar coefficients is its matrix;
+  `scalarStencilSymbol_comp`, `scalarStencilSymbol_neg_transpose`: the matrix of a composite is the
+  product of the matrices, that of the transposed stencil the conjugate transpose.
 
 ## References
 
@@ -42,6 +47,7 @@ than over the terms of the stencil (`kernelSymbol_stencilKernel`).
 -/
 
 open AddAction Representation
+open scoped Matrix
 open scoped Real
 
 noncomputable section
@@ -188,5 +194,72 @@ theorem stencilSymbol_add_of_mem_cubicLattice (v : P → Fin d → ℤ) (A : P �
   have hS (r : P) : v r ∈ Finset.univ.image v := Finset.mem_image_of_mem v (Finset.mem_univ r)
   rw [← kernelSymbol_stencilKernel v A hS, ← kernelSymbol_stencilKernel v A hS,
     kernelSymbol_add_of_mem_cubicLattice _ _ _ hℓ]
+
+/-! ### Stencils with real scalar coefficients -/
+
+section Scalar
+
+omit [Fintype ι] in
+/-- **The matrix of the symbol of a stencil with real scalar coefficients** `c(r, i', i)` and
+integer shifts `v_r ∈ ℤ^d`: `M(p)_{i'i} = Σ_r e^{ip·v_r} c(r, i', i)`.  The symbol of the stencil
+`scalarStencilOp ℂ v c` is `M(p)` acting on the values at the components of the cell
+(`stencilSymbol_smul_id`), so the symbols of the composites, transposes and sums of such stencils
+are the products, conjugate transposes and sums of their matrices (`scalarStencilSymbol_comp`,
+`scalarStencilSymbol_neg_transpose`). -/
+def scalarStencilSymbol (v : P → Fin d → ℤ) (c : P → ι' → ι → ℝ)
+    (p : EuclideanSpace ℝ (Fin d)) : Matrix ι' ι ℂ :=
+  Matrix.of fun i' i ↦ ∑ r, Complex.exp (Complex.I * ∑ j, (p j * v r j : ℝ)) * c r i' i
+
+omit [Fintype ι] in
+@[simp]
+theorem scalarStencilSymbol_apply (v : P → Fin d → ℤ) (c : P → ι' → ι → ℝ)
+    (p : EuclideanSpace ℝ (Fin d)) (i' : ι') (i : ι) :
+    scalarStencilSymbol v c p i' i =
+      ∑ r, Complex.exp (Complex.I * ∑ j, (p j * v r j : ℝ)) * c r i' i :=
+  rfl
+
+/-- **The symbol of a stencil with real scalar coefficients is its matrix** `M(p)`
+(`scalarStencilSymbol`), acting on the values at the components of the cell. -/
+theorem stencilSymbol_smul_id (v : P → Fin d → ℤ) (c : P → ι' → ι → ℝ)
+    (p : EuclideanSpace ℝ (Fin d)) :
+    stencilSymbol v (fun r i' i ↦ c r i' i • (LinearMap.id : V →ₗ[ℂ] V)) p =
+      cellOperator fun b a ↦ scalarStencilSymbol v c p b.1 a.1 • LinearMap.id := by
+  refine LinearMap.ext fun w ↦ funext fun b ↦ ?_
+  simp only [stencilSymbol, ← cellOperator_smul, ← cellOperator_sum, cellOperator_apply]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  simp [Finset.sum_apply, Finset.sum_smul, mul_smul, Complex.coe_smul]
+
+omit [Fintype ι] in
+/-- **The symbol of a composite of stencils is the product of the matrices**: the composite of
+the stencils `(v, c)` and `(w, c')` is the stencil of the sums of the shifts and the products of
+the coefficients (`scalarStencilOp_comp`), whose matrix is `M_{w,c'}(p) M_{v,c}(p)`. -/
+theorem scalarStencilSymbol_comp {Q ι'' : Type*} [Fintype Q] [Fintype ι'] (v : P → Fin d → ℤ)
+    (c : P → ι' → ι → ℝ) (w : Q → Fin d → ℤ) (c' : Q → ι'' → ι' → ℝ)
+    (p : EuclideanSpace ℝ (Fin d)) :
+    scalarStencilSymbol (fun q : Q × P ↦ w q.1 + v q.2)
+        (fun q i'' i ↦ ∑ i', c' q.1 i'' i' * c q.2 i' i) p =
+      scalarStencilSymbol w c' p * scalarStencilSymbol v c p := by
+  ext i'' i
+  simp only [scalarStencilSymbol_apply, Matrix.mul_apply, Fintype.sum_prod_type, Pi.add_apply,
+    Int.cast_add, mul_add, Finset.sum_add_distrib, Complex.ofReal_add, mul_add, Complex.exp_add,
+    Finset.sum_mul, Finset.mul_sum, Complex.ofReal_sum, Complex.ofReal_mul]
+  simp only [← Fintype.sum_prod_type']
+  exact Fintype.sum_equiv ⟨fun t ↦ (t.2.2, t.2.1, t.1), fun t ↦ (t.2.2, t.2.1, t.1),
+    fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun _ ↦ by simp only [Equiv.coe_fn_mk]; ring
+
+omit [Fintype ι] in
+/-- **The symbol of the transposed stencil is the conjugate transpose**: the stencil of the
+opposite shifts `-v` and the transposed real coefficients `c(r, i', i)`, the adjoint of the
+stencil `(v, c)` on the `ℓ²` fields (`sum_inner_scalarStencilOp_apply`), has the matrix
+`M_{v,c}(p)^*`: the phases `e^{-ip·v_r}` are the conjugates of `e^{ip·v_r}`. -/
+theorem scalarStencilSymbol_neg_transpose (v : P → Fin d → ℤ) (c : P → ι' → ι → ℝ)
+    (p : EuclideanSpace ℝ (Fin d)) :
+    scalarStencilSymbol (-v) (fun r i i' ↦ c r i' i) p = (scalarStencilSymbol v c p)ᴴ := by
+  ext i i'
+  simp only [scalarStencilSymbol_apply, Matrix.conjTranspose_apply, star_sum, star_mul',
+    Complex.star_def, Complex.conj_ofReal, ← Complex.exp_conj, map_mul, Complex.conj_I,
+    Pi.neg_apply, Int.cast_neg, mul_neg, Finset.sum_neg_distrib, Complex.ofReal_neg, neg_mul]
+
+end Scalar
 
 end CoreLean.WilsonLoop

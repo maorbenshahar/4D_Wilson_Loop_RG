@@ -30,6 +30,8 @@ continuous function of the momentum (`continuous_kernelSymbol`), periodic modulo
 ## Main statements
 
 * `HasFibreSymbol.id`, `HasFibreSymbol.comp`, `HasFibreSymbol.add`, `HasFibreSymbol.smul`.
+* `HasFibreSymbol.comp_funLeft_snd`, `HasFibreSymbol.funLeft_comp`: the symbols of the fields
+  with components `ι × X`, read on the fields on `X`.
 * `HasLimitKernel.hasFibreSymbol`: a finitely supported limit kernel gives a fibre symbol.
 * `continuous_kernelSymbol`, `kernelSymbol_add_of_mem_cubicLattice`: the symbol of a kernel is
   continuous and periodic modulo `2π ℤ^d` (`exp_I_mul_sum_add_of_mem_cubicLattice`).
@@ -122,6 +124,38 @@ theorem HasFibreSymbol.smul {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
     (a : ℂ) : HasFibreSymbol l c c' (fun m ↦ a • T m) fun p ↦ a • s p := by
   filter_upwards [h] with m hm q
   rw [blochFibre_smul, hm]
+
+section Components
+
+attribute [local instance] AddAction.prodSnd
+
+variable {ι' : Type*}
+
+/-- **A fibre symbol of the fields with components `ι' × X`, read on the fields on `X`**: if `T`
+has the symbol `s` in the charts `c m` read on `ι' × X m` (`FundamentalChart.prodSnd`), then
+`T ∘ (f ↦ f ∘ Prod.snd)` has the symbol `s ∘ (v ↦ v ∘ Prod.snd)` in the charts `c m`
+(`blochFibre_comp_funLeft_snd`).  The stencils of the fields on the sites, such as the gradient
+of the `0`-forms, are read on the fields `Unit × X → V` with one component. -/
+theorem HasFibreSymbol.comp_funLeft_snd {T : ∀ m, (ι' × X m → V) →ₗ[ℂ] (Y m → W)}
+    {s : EuclideanSpace ℝ (Fin d) → (ι' × D → V) →ₗ[ℂ] (D' → W)}
+    (h : HasFibreSymbol l (fun m ↦ (c m).prodSnd ι') c' T s) :
+    HasFibreSymbol l c c' (fun m ↦ T m ∘ₗ LinearMap.funLeft ℂ V Prod.snd)
+      fun p ↦ s p ∘ₗ LinearMap.funLeft ℂ V Prod.snd := by
+  filter_upwards [h] with m hm q
+  rw [blochFibre_comp_funLeft_snd, hm]
+
+/-- **A fibre symbol to the fields with components `ι' × Y`, read at one component**: if `T`
+has the symbol `s` in the charts `c' m` read on `ι' × Y m`, then `(f ↦ f (i, ·)) ∘ T` has the
+symbol `(v ↦ v (i, ·)) ∘ s` in the charts `c' m` (`blochFibre_funLeft_comp`). -/
+theorem HasFibreSymbol.funLeft_comp {T : ∀ m, (X m → V) →ₗ[ℂ] (ι' × Y m → W)}
+    {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (ι' × D' → W)}
+    (h : HasFibreSymbol l c (fun m ↦ (c' m).prodSnd ι') T s) (i : ι') :
+    HasFibreSymbol l c c' (fun m ↦ LinearMap.funLeft ℂ W (fun y : Y m ↦ (i, y)) ∘ₗ T m)
+      fun p ↦ LinearMap.funLeft ℂ W (fun d' : D' ↦ (i, d')) ∘ₗ s p := by
+  filter_upwards [h] with m hm q
+  rw [blochFibre_funLeft_comp, hm]
+
+end Components
 
 end HasFibreSymbol
 
