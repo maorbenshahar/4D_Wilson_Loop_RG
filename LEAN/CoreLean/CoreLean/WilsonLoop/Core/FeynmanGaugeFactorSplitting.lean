@@ -2,21 +2,27 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 
 /-!
-# The splitting of Step 3 for the integrand of the factor `1 + S_D 𝒲`
+# The integrand of the factor `1 + S_D 𝒲` and the splitting of Step 3
 
-Supplement `S-prop:bare-polarisation`, Steps 2 and 3: the integral of the one-loop integrand
-`½ 𝓜_{1 + S_D 𝒲}` of the factor of the Feynman gauge determinant is that of the source's
-integrand `I(ℓ, ξ)`, and `I` splits at small `ξ` into an inner part, an outer remainder and
-total derivatives with the bounds of Step 3 (`QuadraticInfraredSplitting`).  Hence the integral
-is `O(|ξ|²)` (`isBigO_infiniteVolumeIntegral_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`), the
-statement `Ψ_0 - Ψ_F = O(|ξ|²)` of Step 3.
+Supplement `S-prop:bare-polarisation`, Steps 2 and 3: the symbol `½ 𝓜_{1 + S_D 𝒲}` of the
+one-loop integrand of the factor `½ log det(1 + S_D 𝒲)` of the Feynman gauge determinant
+(`feynmanGaugeFactorIntegrandSymbol`), and the route of Step 3 to `Ψ_0 - Ψ_F = O(|ξ|²)`: the
+integral of this integrand is that of the source's integrand `I(ℓ, ξ)`, which splits at small `ξ`
+into an inner part, an outer remainder and total derivatives with the bounds of Step 3
+(`QuadraticInfraredSplitting`).  The bound itself,
+`isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol`, is in
+`Core/FeynmanGaugePolarisation.lean`.
+
+## Main definitions
+
+* `feynmanGaugeFactorIntegrandSymbol hG`: the symbol `½ 𝓜_{1 + S_D 𝒲}` of the one-loop integrand
+  of `½ log det(1 + S_D 𝒲)`.
 
 ## Main statements
 
 * `exists_quadraticInfraredSplitting_feynmanGaugeFactor` (**sorried**): Steps 2 and 3 of the
-  source, the splitting of `I(ℓ, ξ)`.
-* `isBigO_infiniteVolumeIntegral_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`: the integral of
-  the factor integrand is `O(|ξ|²)` as `ξ → 0`, `ξ ≠ 0`.
+  source, the splitting of `I(ℓ, ξ)`; as stated, an existential over the integrand, it is
+  equivalent to the bound of Step 3 (see its docstring).
 
 ## References
 
@@ -32,7 +38,20 @@ namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
 
-variable {N : ℕ} [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
+variable {N : ℕ}
+
+/-- **The symbol of the one-loop integrand of the factor** `½ log det(1 + S_D 𝒲)` (Supplement
+`S-prop:bare-polarisation`, Step 2, `S-eq:one-determinant`): `½ 𝓜_{1 + S_D 𝒲}`, the trace formula
+of the factor family with the propagator `1`.  Its integral is that of the source's integrand
+`I(ℓ, ξ)` of `-F_0 - B_F`; it is read off the symmetric vertex `D²F(0)[B̄, B]`, so its
+singularities sit at `p' ∈ {0, ±p}` (`bareFeynmanGaugeIntegrand`). -/
+def feynmanGaugeFactorIntegrandSymbol {G : GaugeGroup N} (hG : G.LieInput)
+    (p' p : EuclideanSpace ℝ (Fin 4)) :
+    Matrix (Fin 4) (Fin 4) ℂ :=
+  (1 / 2 : ℝ) • oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
+    (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂ p' p
+
+variable [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
 
 /-- **Steps 2 and 3: the integrand of the factor has a splitting of Step 3, up to its integral**
 (Supplement `S-prop:bare-polarisation`, Steps 2 and 3): there is an integrand `M` whose integral
@@ -57,30 +76,21 @@ continuous off `0`, where these momenta are dense.  Its splitting is that of Ste
 * `θ₁(ℓ, 0)[b̂, Ĵ₁] = Σ_{μν} C_{μν} ∂_{ℓ_μ} Φ_ν(ℓ)` with `Φ_ν = tr_f[S_D D₀* n_ν]` periodic, smooth
   off `0`, `|Φ_ν| ≤ C a⁻³`, and `|C_{μν}| ≤ C |ξ|²`.
 
+**As stated, this is equivalent to the bound of Step 3**
+(`isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol`): it implies it by
+`QuadraticInfraredSplitting.isBigO_infiniteVolumeIntegral`, and conversely, once the integral is
+`O(|ξ|²)`, an integrand supported in the inner cube with that integral, `innerExp = 0` and
+`rem = pot = 0` is a witness.  Its content is the route, the source's splitting of `I(ℓ, ξ)`
+above; the debt is removed by stating it for the source's `I(ℓ, ξ)` once that integrand is
+defined in Lean.
+
 **Sorried**: the integrand `I(ℓ, ξ)` of the source, its splitting `𝐇 D = 𝒩_U(J)`, and the bounds
 of its vertices are not formalised. -/
 theorem exists_quadraticInfraredSplitting_feynmanGaugeFactor :
     ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
       Nonempty (QuadraticInfraredSplitting (n := 3) M) ∧
-        ∀ᶠ ξ in 𝓝[≠] 0, infiniteVolumeIntegral M ξ =
-          infiniteVolumeIntegral (fun p' p ↦ (1 / 2 : ℝ) • oneLoopSymbol (fun _ ↦ 1)
-            (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₁
-            (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₁'
-            (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₂ p' p) ξ := by
+        ∀ᶠ ξ in 𝓝[≠] 0, infiniteVolumeIntegral M ξ = infiniteVolumeIntegral
+          (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace) ξ := by
   sorry
-
-/-- **The integral of the integrand of the factor is `O(|ξ|²)`** (Supplement
-`S-prop:bare-polarisation`, Step 3: "So `Ψ_0 - Ψ_F = O(|ξ|²)` for `|ξ| ≤ ξ_0`"): the integral of
-`½ 𝓜_{1 + S_D 𝒲}` is that of an integrand with a splitting of Step 3
-(`exists_quadraticInfraredSplitting_feynmanGaugeFactor`), which is `O(|ξ|²)`
-(`QuadraticInfraredSplitting.isBigO_infiniteVolumeIntegral`). -/
-theorem isBigO_infiniteVolumeIntegral_oneLoopSymbol_bareFeynmanGaugeFactorSymbols :
-    (fun ξ ↦ infiniteVolumeIntegral (fun p' p ↦ (1 / 2 : ℝ) • oneLoopSymbol (fun _ ↦ 1)
-        (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₁
-        (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₁'
-        (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₂ p' p) ξ)
-      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  obtain ⟨M, ⟨hM⟩, hMeq⟩ := exists_quadraticInfraredSplitting_feynmanGaugeFactor G
-  exact hM.isBigO_infiniteVolumeIntegral.congr' hMeq .rfl
 
 end CoreLean.WilsonLoop

@@ -21,7 +21,8 @@ at the momenta `ξ ≢ 0` of the tori near `0` the bare polarisation is
 The reduction of `Ψ_0` to the bubbles of `B_F` (`bareSymbol_sub_feynmanBubbles_isBigO`,
 `Core/BarePolarisationBubbles.lean`) then splits into two named statements of the source:
 
-* `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` (**sorried**): Step 3,
+* `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` (through a **sorried**
+  splitting): Step 3,
   `Ψ_0 - Ψ_F = O(|ξ|²)`;
 * `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO` (**sorried**): the step "Expansion" of
   `S-lem:angular-coefficient` with `S-eq:chart-change`, `S-eq:bubble` and the vanishing of the
@@ -31,8 +32,6 @@ The reduction of `Ψ_0` to the bubbles of `B_F` (`bareSymbol_sub_feynmanBubbles_
 
 * `feynmanGaugeIntegrandSymbol hG`: the symbol `-½ 𝓜_{𝐇 + D Dᵀ} + 𝓜_{Dᵀ D}` of the one-loop
   integrand of `B_F`.
-* `feynmanGaugeFactorIntegrandSymbol hG`: the symbol `½ 𝓜_{1 + S_D 𝒲}` of the one-loop integrand
-  of `½ log det(1 + S_D 𝒲)`, a representative of the source's `I(ℓ, ξ)`.
 * `feynmanGaugeSymbol hG ξ`: the polarisation `Ψ_F(ξ)` of `B_F`.
 
 ## Main statements
@@ -81,16 +80,6 @@ def feynmanGaugeIntegrandSymbol (p' p : EuclideanSpace ℝ (Fin 4)) : Matrix (Fi
       (bareFeynmanGaugeSymbols hG).s₂ p' p +
     oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) (bareGhostSymbols hG).s₁
       (bareGhostSymbols hG).s₁' (bareGhostSymbols hG).s₂ p' p
-
-/-- **The symbol of the one-loop integrand of the factor** `½ log det(1 + S_D 𝒲)` (Supplement
-`S-prop:bare-polarisation`, Step 2, `S-eq:one-determinant`): `½ 𝓜_{1 + S_D 𝒲}`, the trace formula
-of the factor family with the propagator `1`.  Its integral is that of the source's integrand
-`I(ℓ, ξ)` of `-F_0 - B_F`; it is read off the symmetric vertex `D²F(0)[B̄, B]`, so its
-singularities sit at `p' ∈ {0, ±p}` (`bareFeynmanGaugeIntegrand`). -/
-def feynmanGaugeFactorIntegrandSymbol (p' p : EuclideanSpace ℝ (Fin 4)) :
-    Matrix (Fin 4) (Fin 4) ℂ :=
-  (1 / 2 : ℝ) • oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
-    (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂ p' p
 
 omit [NeZero N] in
 /-- **The integrand of `-F_0` is that of `B_F` plus that of the factor** (Supplement
@@ -312,17 +301,17 @@ Lean integrand, Step 2 for the source's), and both are continuous off `0`
 (`continuousOn_infiniteVolumeIntegral`), where the momenta of the tori are dense.  The statement
 holds for every compact `G`, simple or not: Steps 2 and 3 use only `Tr ad X = 0`.
 
-The proof is that of the source: the source's integrand has a splitting into an inner part, an
-outer remainder and total derivatives with the bounds of Step 3
-(`exists_quadraticInfraredSplitting_feynmanGaugeFactor`, **sorried**), and the integral of an
-integrand with such a splitting is `O(|ξ|²)`
-(`QuadraticInfraredSplitting.isBigO_infiniteVolumeIntegral`,
-`isBigO_infiniteVolumeIntegral_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`). -/
+The proof is that of the source: the integral is that of an integrand with a splitting into an
+inner part, an outer remainder and total derivatives with the bounds of Step 3
+(`exists_quadraticInfraredSplitting_feynmanGaugeFactor`, **sorried**, which is equivalent to this
+statement and records the route), and the integral of an integrand with such a splitting is
+`O(|ξ|²)` (`QuadraticInfraredSplitting.isBigO_infiniteVolumeIntegral`). -/
 theorem isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol :
     (fun ξ ↦ infiniteVolumeIntegral
         (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace) ξ)
-      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 :=
-  isBigO_infiniteVolumeIntegral_oneLoopSymbol_bareFeynmanGaugeFactorSymbols G
+      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
+  obtain ⟨M, ⟨hM⟩, hMeq⟩ := exists_quadraticInfraredSplitting_feynmanGaugeFactor G
+  exact hM.isBigO_infiniteVolumeIntegral.congr' hMeq .rfl
 
 /-- **`Ψ_F` is the combination of the two bubbles of `B_F`, up to `O(|ξ|²)`** (Supplement
 `S-lem:angular-coefficient`, step "Expansion", with `S-eq:chart-change`; `S-eq:bubble`; the remark
