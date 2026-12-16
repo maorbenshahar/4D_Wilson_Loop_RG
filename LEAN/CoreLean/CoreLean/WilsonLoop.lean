@@ -447,6 +447,7 @@ import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
 import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
+import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RDecomposition
@@ -953,6 +954,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.NormRpow
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.PiDependsOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
