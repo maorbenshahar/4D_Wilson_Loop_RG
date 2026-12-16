@@ -1,8 +1,10 @@
 import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 
 /-!
 # The change to the midpoint phases
@@ -176,10 +178,8 @@ theorem isBigO_midpointPhase_mul_mul_conjTranspose_sub {l : Filter (EuclideanSpa
 theorem contDiff_midpointPhase {n : WithTop ℕ∞} :
     ContDiff ℝ n (midpointPhase : EuclideanSpace ℝ ι → Matrix ι ι ℂ) := by
   have h : ContDiff ℝ n fun ξ : EuclideanSpace ℝ ι ↦
-      fun μ ↦ Complex.exp (Complex.I * ((ξ μ / 2 : ℝ) : ℂ)) :=
-    contDiff_pi.2 fun μ ↦ Complex.contDiff_exp.comp (contDiff_const.mul
-      (Complex.ofRealCLM.contDiff.comp
-        ((EuclideanSpace.proj μ : EuclideanSpace ℝ ι →L[ℝ] ℝ).contDiff.div_const 2)))
+      fun μ ↦ Complex.exp (Complex.I * ((ξ μ / 2 : ℝ) : ℂ)) := by
+    fun_prop
   exact ((LinearMap.toContinuousLinearMap (diagonalLinearMap ι ℂ ℂ)).contDiff.restrict_scalars
     ℝ).comp h
 

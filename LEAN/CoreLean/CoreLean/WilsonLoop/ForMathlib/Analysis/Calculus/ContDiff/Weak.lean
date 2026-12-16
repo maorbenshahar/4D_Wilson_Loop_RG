@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Analysis.RCLike.Basic
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Weakly smooth maps
@@ -8,7 +9,13 @@ A map `f : X → M` from a real normed space into a `𝕜`-module, `𝕜 = ℝ` 
 (`WeaklyContDiff 𝕜 n f`) if every `𝕜`-linear form of `f` is `C^n`.  No norm on `M` enters, so
 the notion applies to spaces of linear maps between modules which carry no norm, or a norm which
 is only a scoped instance.  When `M` is finite-dimensional and normed, it is the smoothness of `f`
-(`weaklyContDiff_iff`).
+(`weaklyContDiff_iff_contDiff`); when `M` is finite-dimensional with its module topology, a weakly
+`C^n` map is continuous, and the weakly `C^0` maps are the continuous ones
+(`weaklyContDiff_zero_iff_continuous`).
+
+The notion is meant for finite-dimensional `M`, where it asks for no norm or topology on `M`.  The
+linear forms are all the algebraic ones, not only the continuous ones for some topology, so in
+infinite dimensions it is much stronger than the weak smoothness of functional analysis.
 
 The weakly `C^n` maps are closed under sums, products by `C^n` scalars, linear maps, and bilinear
 maps out of a finite-dimensional space (`WeaklyContDiff.bilin`); in particular the composite of
@@ -24,7 +31,9 @@ two weakly `C^n` families of linear maps is weakly `C^n` (`WeaklyContDiff.linear
   properties.
 * `WeaklyContDiff.contDiff_bilin`, `WeaklyContDiff.bilin`, `WeaklyContDiff.linearMap_comp`: a
   bilinear map out of a finite-dimensional space takes weakly `C^n` maps to weakly `C^n` maps.
-* `weaklyContDiff_iff`: into a finite-dimensional normed space, weakly `C^n` is `C^n`.
+* `weaklyContDiff_iff_contDiff`: into a finite-dimensional normed space, weakly `C^n` is `C^n`.
+* `WeaklyContDiff.continuous`, `weaklyContDiff_zero_iff_continuous`: into a finite-dimensional
+  space with its module topology, a weakly `C^n` map is continuous, and weakly `C^0` is continuous.
 -/
 
 open scoped ContDiff
@@ -35,7 +44,10 @@ variable {𝕜 X Y M N P : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSp
 
 variable (𝕜 n) in
 /-- **A weakly `C^n` map**: every `𝕜`-linear form of `f` is `C^n` over `ℝ`.  Into a
-finite-dimensional normed space this is `ContDiff ℝ n f` (`weaklyContDiff_iff`). -/
+finite-dimensional normed space this is `ContDiff ℝ n f` (`weaklyContDiff_iff_contDiff`).
+
+The notion is meant for finite-dimensional `M`: the forms are all the algebraic linear forms, so
+in infinite dimensions it is much stronger than smoothness against the continuous linear forms. -/
 def WeaklyContDiff (f : X → M) : Prop :=
   ∀ φ : M →ₗ[𝕜] 𝕜, ContDiff ℝ n fun x ↦ φ (f x)
 
@@ -154,7 +166,33 @@ theorem ContDiff.weaklyContDiff (hf : ContDiff ℝ n f) : WeaklyContDiff 𝕜 n 
   ((LinearMap.toContinuousLinearMap φ).restrictScalars ℝ).contDiff.comp hf
 
 /-- **Into a finite-dimensional normed space, weakly `C^n` is `C^n`.** -/
-theorem weaklyContDiff_iff : WeaklyContDiff 𝕜 n f ↔ ContDiff ℝ n f :=
+theorem weaklyContDiff_iff_contDiff : WeaklyContDiff 𝕜 n f ↔ ContDiff ℝ n f :=
   ⟨WeaklyContDiff.contDiff, ContDiff.weaklyContDiff⟩
 
 end Normed
+
+section ModuleTopology
+
+variable [Module.Finite 𝕜 M] [TopologicalSpace M] [IsModuleTopology 𝕜 M]
+
+/-- **A weakly `C^n` map into a finite-dimensional space is continuous**, for the module topology:
+it is the sum of its coordinates in a basis, which are `C^n`, times the basis vectors. -/
+theorem WeaklyContDiff.continuous (hf : WeaklyContDiff 𝕜 n f) : Continuous f := by
+  have := IsModuleTopology.toContinuousAdd 𝕜 M
+  set b := Module.finBasis 𝕜 M
+  have h : f = fun x ↦ ∑ i, b.coord i (f x) • b i :=
+    funext fun x ↦ by simpa only [Module.Basis.coord_apply] using (b.sum_repr (f x)).symm
+  rw [h]
+  exact continuous_finsetSum _ fun i _ ↦ (hf (b.coord i)).continuous.smul continuous_const
+
+omit [Module.Finite 𝕜 M] in
+/-- A continuous map into a space with its module topology is weakly `C^0`: its linear forms are
+continuous. -/
+theorem Continuous.weaklyContDiff_zero (hf : Continuous f) : WeaklyContDiff 𝕜 0 f := fun φ ↦
+  contDiff_zero.2 ((IsModuleTopology.continuous_of_linearMap φ).comp hf)
+
+/-- **Into a finite-dimensional space with its module topology, weakly `C^0` is continuous.** -/
+theorem weaklyContDiff_zero_iff_continuous : WeaklyContDiff 𝕜 0 f ↔ Continuous f :=
+  ⟨WeaklyContDiff.continuous, Continuous.weaklyContDiff_zero⟩
+
+end ModuleTopology

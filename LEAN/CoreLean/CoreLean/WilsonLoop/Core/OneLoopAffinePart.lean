@@ -91,7 +91,7 @@ theorem hasAffinePart_latticeTadpole [CompleteSpace V]
     HasAffinePart (latticeTadpole T) (latticeTadpole T 0)
       (((2 * π) ^ 4)⁻¹ • ∫ ℓ in EuclideanSpace.cube (Fin 4) π, (Del0 ℓ.ofLp)⁻¹ •
         (fderiv ℝ (Function.uncurry T) (ℓ, 0)).comp (.inr ℝ _ _)) 0 (𝓝 0) := by
-  rw [hasAffinePart_zero_iff]
+  rw [hasAffinePart_at_zero_iff]
   set f := Function.uncurry T
   set D : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →L[ℝ] V :=
     fun ℓ ↦ (fderiv ℝ f (ℓ, 0)).comp (.inr ℝ _ _)

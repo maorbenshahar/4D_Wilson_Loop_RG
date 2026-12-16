@@ -20,6 +20,9 @@ vector space (`Asymptotics.AdmitsAffinePart`), which contains the functions `O(�
 ## Main statements
 
 * `Asymptotics.hasAffinePart_zero_zero_iff`: the affine part is `0` iff `f = O(‖x - x₀‖²)`.
+* `Asymptotics.admitsAffinePart_const`, `ContinuousLinearMap.admitsAffinePart`,
+  `Asymptotics.admitsAffinePart_of_isBigO`: the constants, the continuous linear maps and the
+  functions `O(‖x - x₀‖²)` have affine parts.
 * `Asymptotics.HasAffinePart.add`, `.sub`, `.const_smul`, `.map`, `.add_isBigO`,
   `.congr_of_isBigO`: the affine parts are additive, homogeneous, and do not see the functions
   `O(‖x - x₀‖²)`; the same for `Asymptotics.AdmitsAffinePart`.
@@ -69,7 +72,7 @@ theorem HasAffinePart.admitsAffinePart (h : HasAffinePart f a₀ a₁ x₀ l) :
   ⟨a₀, a₁, h⟩
 
 /-- At the base point `0`, the affine part is an expansion in `‖x‖`. -/
-theorem hasAffinePart_zero_iff {f : E → F} :
+theorem hasAffinePart_at_zero_iff {f : E → F} :
     HasAffinePart f a₀ a₁ 0 l ↔ (fun x ↦ f x - a₀ - a₁ x) =O[l] fun x ↦ ‖x‖ ^ 2 := by
   simp only [HasAffinePart, sub_zero]
 
@@ -169,10 +172,27 @@ theorem HasAffinePart.unique [Nontrivial E] (hf : HasAffinePart f a₀ a₁ x₀
   have h₁ := (hO.hasFDerivAt one_lt_two).unique hD
   exact ⟨(sub_eq_zero.1 h₀).symm, (sub_eq_zero.1 h₁.symm).symm⟩
 
+/-- A constant has an affine part. -/
+theorem admitsAffinePart_const (c : F) : AdmitsAffinePart 𝕜 (fun _ : E ↦ c) x₀ l :=
+  (hasAffinePart_const c).admitsAffinePart
+
+/-- A continuous linear map has an affine part. -/
+theorem _root_.ContinuousLinearMap.admitsAffinePart (L : E →L[𝕜] F) :
+    AdmitsAffinePart 𝕜 L x₀ l :=
+  L.hasAffinePart.admitsAffinePart
+
+/-- A function `O(‖x - x₀‖²)` has an affine part, `0`. -/
+theorem admitsAffinePart_of_isBigO (hf : f =O[l] fun x ↦ ‖x - x₀‖ ^ 2) :
+    AdmitsAffinePart 𝕜 f x₀ l :=
+  (hasAffinePart_zero_zero_iff (𝕜 := 𝕜).2 hf).admitsAffinePart
+
 namespace AdmitsAffinePart
 
 theorem mono (h : AdmitsAffinePart 𝕜 f x₀ l) (hl : l' ≤ l) : AdmitsAffinePart 𝕜 f x₀ l' :=
   let ⟨_, _, h⟩ := h; (h.mono hl).admitsAffinePart
+
+theorem congr' (h : AdmitsAffinePart 𝕜 f x₀ l) (hfg : f =ᶠ[l] g) : AdmitsAffinePart 𝕜 g x₀ l :=
+  let ⟨_, _, h⟩ := h; (h.congr' hfg).admitsAffinePart
 
 theorem congr_of_isBigO (h : AdmitsAffinePart 𝕜 f x₀ l)
     (hfg : (fun x ↦ g x - f x) =O[l] fun x ↦ ‖x - x₀‖ ^ 2) : AdmitsAffinePart 𝕜 g x₀ l :=

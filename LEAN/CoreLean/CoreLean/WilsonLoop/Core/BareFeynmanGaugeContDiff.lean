@@ -31,7 +31,8 @@ the integrals with one propagator of `S-lem:infrared` (last assertion).
 
 The proofs follow those of continuity (`Core/BareFeynmanGaugeBounds.lean`), with the smoothness of
 every linear form (`WeaklyContDiff`) in place of the module topology; the norm of the matrices,
-the `L²` operator norm, enters only in the last two statements, through `weaklyContDiff_iff`.
+the `L²` operator norm, enters only in the last two statements, through
+`weaklyContDiff_iff_contDiff`.
 -/
 
 open CoreLean.MomentumSymbols
