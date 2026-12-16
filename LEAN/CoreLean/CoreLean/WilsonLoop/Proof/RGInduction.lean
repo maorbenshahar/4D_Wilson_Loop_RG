@@ -71,14 +71,14 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.**
-The statement `exists_flowData_stoppingEstimates_of_window` with, in the place of the estimates
-at the stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms
-of the density `ϱ_{K'}` (`RGConstruction.HasStoppingTermEstimates`): at every torus size and level
-with `m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and
-every `K > j_q`, the renormalised expectation `W_K(𝒞)` is the convex combination
-`∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the expectations of the normalised dressed loops on the labelled terms
-(`StoppingTerms`, [WL] `thm:stopping-identity`), with the bounds of `lem:term-bound` and
+/-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.** The
+statement `exists_flowData_stoppingEstimates_of_window` with, in the place of the estimates at the
+stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms of the
+density `ϱ_{K'}` in the form of the source (`RGConstruction.HasStoppingTermEstimates`): at every
+torus size and level with `m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with
+admissible loops and every `K > j_q`, the renormalised expectation `W_K(𝒞)` is the convex
+combination `∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the expectations of the normalised dressed loops on the labelled
+terms (`StoppingTerms`, [WL] `thm:stopping-identity`), with the bounds of `lem:term-bound` and
 `prop:large-field-weight` and, for loops of small diameter, the bound of the leading words on `ℓ₀`
 (the proof of `prop:nonvanishing`), and the quantities `B_E(𝒞)`, `I_*(𝒞)`, `δ̄_LF` have the bounds
 of `eq:nonvanishing-quantities`; and, in the place of the bounds on two runs
@@ -87,7 +87,16 @@ of `eq:nonvanishing-quantities`; and, in the place of the bounds on two runs
 `eq:cauchy-sequence` (`RGConstruction.HasTwoRunTermBounds`).
 
 The statements of [WL] which remain in it, by branch of the target proof tree, are listed in the
-module docstring. -/
+module docstring.
+
+The Lean does not pin the labelled terms down: they are existential, not tied to the densities,
+and their history volumes, weights and matchings are free fields.  Every number has a
+presentation by one term (`StoppingTerms`), and every pair of numbers one by one term in each run
+(`TwoRunTerms`).  Hence the two-run half of this statement is equivalent to the old conclusion
+`HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`), and the stopping half
+is slightly stronger than `HasStoppingEstimates`, because `StoppingTerms.LeadingWordBound`
+carries the phase of the term `ℓ₀`.  What the statement adds is the form of the source, in which
+its proof is to be written once the densities are defined. -/
 theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)

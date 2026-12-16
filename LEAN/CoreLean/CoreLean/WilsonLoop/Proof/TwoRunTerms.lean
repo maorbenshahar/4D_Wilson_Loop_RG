@@ -52,7 +52,9 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
 ## Implementation notes
 
 * As in `StoppingTerms`, the terms of the two runs are existential data: the matching is not tied
-  to the choices of the construction until the densities are defined.
+  to the choices of the construction until the densities are defined, and a presentation by one
+  term in each run exists for every pair of numbers (see `TwoRunTerms`), so that
+  `TwoRunTermBounds` is, in Lean, equivalent to `TwoRunBounds`.
 * [WL] states `lem:trivial-pair` and `prop:young-pairs` as bounds of the change of
   `W_{K+1} - W_K`; their proofs bound the differences of the masses and of the numerators of the
   pairs, relative to `Z^A_{ℓ₀}` and `Z^B_{ℓ₀}`, and the change of the quotients follows as in
@@ -145,11 +147,21 @@ sends `ℓ₀` to `ℓ₀` (`lem:matched-decomposition`); the young matched pair
 pair and of an unmatched term of run B (`cor:unmatched-old`, from `lem:matched-decomposition` and
 the growth of the regions).
 
-The terms are existential data, as in `StoppingTerms`. -/
+The Lean does not pin these data down: as in `StoppingTerms`, the terms are existential, not tied
+to the densities of the two runs, and the matching, the young pairs and the history volumes are
+free fields.  Every pair of numbers has a presentation by one term in each run (with
+`constSwap = 0`, the identity matching and no young pairs); with it `TrivialPairBound r` says
+`|W' - W| ≤ 2 r`, `YoungPairBound r` holds for `r ≥ 0`, and there are no old pairs or unmatched
+terms.
+So the bounds of `TwoRunTermBounds` are, in Lean, equivalent to those of `TwoRunBounds`
+(compare `PhysicalQuotient.of_norm_le`); they take the source's form, and are tied to the
+construction once the densities are defined. -/
 structure TwoRunTerms (W W' : ℂ) where
   /-- The difference `E^B_const - E^A_const` of the constants of the two runs. -/
   constSwap : ℂ
-  /-- The number `W^{B,A}`: run B with the constant of run A ([WL] `eq:constant-swap`). -/
+  /-- The number `W^{B,A}`: run B with the constant of run A ([WL] `eq:constant-swap`).  It is
+  determined by the other data, as `e^{-constSwap} W'` (`eq_exp_constSwap_mul`); it is a field
+  only so that the type of `runB` does not involve `Complex.exp`. -/
   swappedValue : ℂ
   /-- `W' = e^{E^B - E^A} W^{B,A}` ([WL] `eq:constant-swap`). -/
   eq_exp_constSwap_mul : W' = Complex.exp constSwap * swappedValue

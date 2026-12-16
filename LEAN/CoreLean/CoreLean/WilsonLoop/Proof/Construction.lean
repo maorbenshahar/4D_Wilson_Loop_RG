@@ -11,14 +11,17 @@ import CoreLean.WilsonLoop.Proof.RGInduction
 /-!
 # The RG construction of [WL] and its results
 
-This file holds the statement about the construction which remains to be proved for [WL]
-Theorem 1.5 and its Nonvanishing proposition,
-`CoreLean.WilsonLoop.exists_flowData_stoppingEstimates_of_window`: the estimates at the stopping
-step ([WL] §8, `CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`) and the bounds on two runs
-from which [WL] §11.2 proves the comparison of two cutoffs
-(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunBounds`), for an RG construction in which the step
-coefficients enter through the step factors of [WL] `def:step-factor`
-(`CoreLean.WilsonLoop.StepCoefficients`).  It derives from it
+The statement about the construction which remains to be proved for [WL] Theorem 1.5 and its
+Nonvanishing proposition is `CoreLean.WilsonLoop.exists_flowData_stoppingTermEstimates_of_window`
+(`Proof/RGInduction.lean`): the labelled terms at the stopping step with the estimates of [WL] §8
+(`CoreLean.WilsonLoop.RGConstruction.HasStoppingTermEstimates`) and the matched labelled terms of
+two runs with the bounds of [WL] §9–§11 (`CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`),
+for an RG construction in which the step coefficients enter through the step factors of [WL]
+`def:step-factor` (`CoreLean.WilsonLoop.StepCoefficients`).  This file proves from it
+`CoreLean.WilsonLoop.exists_flowData_stoppingEstimates_of_window`, with the estimates at the
+stopping step ([WL] §8, `CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`) and the bounds
+on two runs from which [WL] §11.2 proves the comparison of two cutoffs
+(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunBounds`).  It derives from that
 `CoreLean.WilsonLoop.exists_flowData_stepFactors_of_window`, with the uniform bound, the comparison
 of two cutoffs and the nonvanishing in the place of the estimates, then the same statement for
 arbitrary coefficients per traversal and per corner,
@@ -59,12 +62,14 @@ of [WL] are not yet defined in Lean, so that a `FlowData` is not tied to them, a
 * the second part for a `FlowData` chosen by `Classical.choice` from the first could never be
   proved.
 
-The two parts therefore share the existential quantifier over the `FlowData`.
+The two parts therefore share the existential quantifier over the `FlowData`; for the same
+reason the results of §8–§11 about the labelled terms of the construction are asserted together,
+in `exists_flowData_stoppingTermEstimates_of_window`.
 
 ## Implementation notes: the target proof tree
 
 In [WL] the statement `CoreLean.WilsonLoop.exists_flowData_stepFactors_of_window` is the end
-of §3.2–§12; the part `CoreLean.WilsonLoop.exists_flowData_stoppingEstimates_of_window` which
+of §3.2–§12; the part `CoreLean.WilsonLoop.exists_flowData_stoppingTermEstimates_of_window` which
 remains is the end of §3.2–§11, for the construction of `def:construction`.  The proof goes
 through the following results, in this order.  Each becomes a named theorem about the defined
 construction once the objects it speaks of are defined; the Lean which exists for it is named (in
@@ -135,16 +140,21 @@ construction once the objects it speaks of are defined; the Lean which exists fo
 6. `thm:stopping-identity`: `W_K = Σ_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` over the terms at the stopping step `K'`, a
    convex combination (from items 2, 4 and 5).  Lean: the weights of an expansion of a measure into
    terms sum to one, `TermExpansion.hasSum_weight`, and the expectation is their convex
-   combination of the term expectations, `TermExpansion.hasSum_weight_smul_expect`.  With the
-   estimates of item 7 and of `eq:nonvanishing-quantities` it is the field
-   `RGConstruction.StoppingEstimates.exists_stoppingCombination` of the remaining statement.
+   combination of the term expectations, `TermExpansion.hasSum_weight_smul_expect`.  In the
+   remaining statement it is the field `StoppingTerms.eq_tsum` of the labelled terms of
+   `RGConstruction.StoppingTermEstimates.exists_stoppingTerms`; the convex combination read off
+   from them is `StoppingTerms.toStoppingCombination` (**proved**).
 7. `thm:uniform-bound` with `eq:remainder-bound`, from `cor:background-stopping`, `lem:term-bound`
    and `prop:large-field-weight`.  Lean: its last step, `eq:uniform-bound-split`, is
-   `TermExpansion.norm_tsum_weight_smul_le` (from `norm_tsum_weights_le`), and the theorem from the
-   estimates of the stopping step is `RGConstruction.HasStoppingEstimates.uniformBound`
-   (**proved**); the conclusion is `RGConstruction.UniformBound`.
-8. `thm:cauchy` (`RGConstruction.CutoffComparison`; in the remaining statement, the bounds on two
-   runs `RGConstruction.HasTwoRunBounds` from which it follows), by two runs on common lattices
+   `TermExpansion.norm_tsum_weight_smul_le` (from `norm_tsum_weights_le`); `lem:term-bound` and
+   `prop:large-field-weight` are the predicates `StoppingTerms.TermBound` and
+   `StoppingTerms.LargeFieldWeight` of the remaining statement, from which the bound of the terms
+   is `StoppingTerms.norm_le` (**proved**), and the theorem from the estimates of the stopping
+   step is `RGConstruction.HasStoppingEstimates.uniformBound` (**proved**); the conclusion is
+   `RGConstruction.UniformBound`.
+8. `thm:cauchy` (`RGConstruction.CutoffComparison`; in the remaining statement, the matched
+   labelled terms of two runs `RGConstruction.HasTwoRunTermBounds` from which it follows), by two
+   runs on common lattices
    (`sec:two-runs`): `thm:walk-difference`; the matched decomposition of the terms of the two
    runs, `lem:matched-decomposition`, from which the unmatched terms and the old pairs are removed
    by `lem:old-component` and `cor:unmatched-old`; on the young pairs, the shells of the soft test
@@ -155,14 +165,22 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `eq:coupling-differences` and `eq:recursion-solution` (Supplement `S-lem:affine-two-runs`,
    `S-lem:young-constants`); the leading and the stopped words, `eq:leading-word-difference` and
    Supplement `S-prop:dressed-loops-two-runs`; and the physical quotient of §11.2 with
-   `eq:constant-swap`.  Lean: the last step, the physical quotient with `eq:constant-swap` and the
-   summability of `eq:cauchy-sequence`, is `RGConstruction.HasTwoRunBounds.cutoffComparison`
-   (**proved**), from the bounds on two runs `RGConstruction.HasTwoRunBounds` (`TwoRunBounds`,
-   `PhysicalQuotient`, at the scales `ComparisonScales`), which are the conclusion of the remaining
-   statement; none of the other nodes.
+   `eq:constant-swap`.  Lean: the two runs with their matching are `TwoRunTerms`, with the
+   predicates `TwoRunTerms.TrivialPairBound` (`lem:trivial-pair`) and
+   `TwoRunTerms.YoungPairBound` (`prop:young-pairs`), and their bounds `TwoRunTermBounds` are the
+   conclusion of the remaining statement; `lem:old-component` is
+   `StoppingTerms.summable_and_tsum_indicator_norm_le`, the two-run bound of §11.2 with
+   `cor:unmatched-old` is `TwoRunTerms.abs_sub_add_norm_sub_le`, the physical quotient is
+   `TwoRunTerms.toPhysicalQuotient`, the bounds on two runs follow by
+   `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, and the last step, the physical quotient
+   with `eq:constant-swap` and the summability of `eq:cauchy-sequence`, is
+   `RGConstruction.HasTwoRunBounds.cutoffComparison` (**all proved**, at the scales
+   `ComparisonScales`); none of the other nodes.
 9. `prop:nonvanishing` (`Nonvanishing`), from items 5–7, `eq:remainder-bound` and
    `lem:flat-holonomy` (`LatticeBox.norm_character_hol_sub_one_le`, proved).  The proof from the
-   estimates of the stopping step, with `eq:nonvanishing-lower` (`le_norm_tsum_weights`),
+   estimates of the stopping step, with `eq:trivial-term-from-below`
+   (`StoppingTerms.le_norm_value_trivialTerm`, from `StoppingTerms.LeadingWordBound`),
+   `eq:nonvanishing-lower` (`le_norm_tsum_weights`),
    `eq:nonvanishing-function` (`RGConstruction.StoppingEstimates.lengthBound`) and
    `eq:nonvanishing-number`, is `RGConstruction.HasStoppingEstimates.nonvanishing` (**proved**).
 
@@ -203,9 +221,10 @@ The tree splits into the following sub-trees.
   `eq:leading-word-difference`, `eq:constant-swap`, `thm:cauchy`; Supplement
   `S-def:close-densities`, `S-lem:affine-two-runs`, `S-lem:young-constants`,
   `S-prop:two-run-stopping`, `S-prop:dressed-loops-two-runs`), on (U) for two runs.  Its last
-  step, from the bounds on two runs to `thm:cauchy`, is
+  steps, from the matched labelled terms to `thm:cauchy` through `lem:old-component`, are
+  `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds` and
   `RGConstruction.HasTwoRunBounds.cutoffComparison`; the other nodes give the fields of
-  `TwoRunBounds`.
+  `TwoRunTerms` and `TwoRunTermBounds`.
 * **(N) The nonvanishing** ([WL] §12: `prop:nonvanishing`, from `thm:stopping-identity`,
   `eq:remainder-bound` and `lem:flat-holonomy`), on (U).
 -/

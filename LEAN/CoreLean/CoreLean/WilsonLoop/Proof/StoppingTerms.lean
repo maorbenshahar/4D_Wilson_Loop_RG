@@ -61,8 +61,11 @@ labelled terms, and the latter follows from it.
 
 * The densities of the construction are not yet defined in Lean, so that the labelled terms are
   existential data, as the presentation of `StoppingCombination` is: nothing ties the expansion to
-  `ϱ_{K'}`.  Once the densities are defined, the tie is the equality of the measure of the
-  expansion (`TermExpansion.toMeasure`) with `ϱ_{K'}`.  What the structure adds to
+  `ϱ_{K'}`, and the history volumes and the weights of the components are free fields.  A
+  presentation by one term exists for every number (see `StoppingTerms`), so that the estimates
+  with the labelled terms are, up to the phase of `ℓ₀`, those of `StoppingEstimates`.  Once the
+  densities are defined, the tie is the equality of the measure of the expansion
+  (`TermExpansion.toMeasure`) with `ϱ_{K'}`.  What the structure adds to
   `StoppingCombination` is the form of the source: the term values are expectations of functions
   of the variables of the terms, the bounds are bounds of these functions on the supports of the
   terms, the weights of `prop:large-field-weight` are products over the components with the
@@ -135,7 +138,15 @@ large-field regions with their history volumes `P(X)` (`eq:history-quantities`) 
 divided by `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`), with the form of `Ŵ_{ℓ₀}` and the identity
 `W = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` (`eq:stopping-identity`).
 
-The terms are existential data, not tied to `ϱ_{K'}` (module docstring). -/
+The Lean does not pin these data down: the terms are existential, not tied to `ϱ_{K'}`, and the
+history volumes `P(X)` and the weights `ω_A(X)` are free fields (`P ≡ 0` is allowed), to be
+defined from the region sequences of the labels together with the densities (module docstring).
+In particular every number `W` has a presentation by one term: one Dirac term, no components, and
+`Ŵ_{ℓ₀}` the constant `W` with `E_const = 0`, leading word `W` and family sum `0`.  With it,
+`TermBound B I` says `|W| ≤ e^{B + I}` (for `B, I ≥ 0`) and `LeadingWordBound y` says
+`|W - 1| ≤ y`.  So the content of the estimates of `StoppingTermEstimates` beyond
+`StoppingEstimates` is only the phase that `LeadingWordBound` carries: `e^{-E_const} Ŵ_{ℓ₀}` is
+close to `1`, not only `|Ŵ_{ℓ₀}|` bounded below. -/
 structure StoppingTerms (W : ℂ) where
   /-- The space `G^𝓑` of the block fields on the positive bonds of `𝕋_{j_q}`. -/
   Space : Type
@@ -149,12 +160,13 @@ structure StoppingTerms (W : ℂ) where
   [fintype : ∀ ℓ, Fintype (Component ℓ)]
   /-- `Z(ℓ) = ∅` if and only if `ℓ = ℓ₀` ([WL] `sec:identity`). -/
   isEmpty_component_iff : ∀ ℓ, IsEmpty (Component ℓ) ↔ ℓ = trivialTerm
-  /-- The history volume `P(X)` of a component ([WL] `eq:history-quantities`). -/
+  /-- The history volume `P(X)` of a component ([WL] `eq:history-quantities`).  A free field: it
+  is to be defined from the region sequence of the label. -/
   historyVolume : ∀ ℓ, Component ℓ → ℝ
   /-- `P(X) ≥ 0`: it is a weighted count of points. -/
   historyVolume_nonneg : ∀ ℓ X, 0 ≤ historyVolume ℓ X
   /-- The weight `ω_A(X)` of the costs of the history of a component ([WL] `eq:attached-weight`).
-  -/
+  A free field, like `historyVolume`. -/
   attachedWeight : ∀ ℓ, Component ℓ → ℝ
   /-- The normalised dressed loop `Ŵ_ℓ` of the step `K'` on the term `ℓ`, a function of the
   variables of the term ([WL] `thm:stopping-identity`). -/

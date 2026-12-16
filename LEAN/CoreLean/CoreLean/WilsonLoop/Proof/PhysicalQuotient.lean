@@ -63,7 +63,10 @@ and `eq:constant-swap` turn these into `|W_{K+1} - W_K| ≤ C' a_K`, and the seq
   with `Z_A = Z_B = 1` and `E^B - E^A = 0` exists whenever `‖W'‖, ‖W‖ ≤ C` and
   `‖W' - W‖ ≤ 2ε` (`PhysicalQuotient.of_norm_le`).  `TwoRunBounds` is therefore in effect
   `thm:cauchy` with the sequence of `eq:cauchy-sequence` together with an eventual bound of `W`.
-  It is to be restated with the terms of the two runs once they are defined.
+  The form with the matched labelled terms of the two runs is `TwoRunTerms` and
+  `TwoRunTermBounds` (`Proof/TwoRunTerms.lean`), whose presentations are
+  `TwoRunTerms.toPhysicalQuotient`; it is tied to the terms of the construction once the
+  densities are defined.
 * The geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K` (`eq:stopping-shells`)
   of `eq:cauchy-sequence` are both constants times `L^{-κ_h K'}`, `K' = K - j_q`, with `j_q` fixed;
   `cauchyRate` has a geometric term `ρ^K` in their place, whose constant is absorbed in `C`.
@@ -104,7 +107,8 @@ exponent of run A, and the difference `E^B_const - E^A_const` of the constant ex
 `|Z_B - Z_A| + |N_B - N_A| ≤ ε (Z_A + Z_B)` and `|E^B_const - E^A_const| ≤ η`.
 
 In [WL], `W = W_K(𝒞)`, `W' = W_{K+1}(𝒞)`, `ε = C a_K` and `η = C x^W_K`.  The presentation is
-existential data, not tied to the terms of the two runs (see the module docstring). -/
+existential data, not tied to the terms of the two runs (see the module docstring); the
+presentation from the matched labelled terms of two runs is `TwoRunTerms.toPhysicalQuotient`. -/
 structure PhysicalQuotient (W W' : E) (C ε η : ℝ) where
   /-- The mass `Z_A` of run A, relative to the constant of its trivial label. -/
   massA : ℝ
@@ -446,7 +450,8 @@ The fields are the inputs of the proof of `thm:cauchy` in [WL] §11.2: the two-r
 The presentations are existential (see `PhysicalQuotient`): by `PhysicalQuotient.of_norm_le`,
 `TwoRunBounds` is in effect [WL] `thm:cauchy` with the sequence `a_K` of `eq:cauchy-sequence`
 (`TwoRunBounds.exists_norm_sub_le_mul_cauchyRate`) together with a bound of `W_K` for `K` large.
-It is to be restated with the terms of the two runs once the densities are defined. -/
+The form with the matched labelled terms of the two runs is `TwoRunTermBounds`, from which it
+follows (`TwoRunTermBounds.toTwoRunBounds`). -/
 structure TwoRunBounds (W : ℕ → E) where
   /-- The exponents of the comparison. -/
   scales : ComparisonScales
@@ -529,8 +534,9 @@ on two runs (`TwoRunBounds`).
 
 Since the presentations of `TwoRunBounds` are existential, this is in effect [WL] `thm:cauchy`
 with the sequence `a_K` of `eq:cauchy-sequence` and a bound of `W_K(𝒞)` for `K` large; it implies
-`CutoffComparison` (`HasTwoRunBounds.cutoffComparison`).  It is to be restated with the terms of
-the two runs once the densities are defined. -/
+`CutoffComparison` (`HasTwoRunBounds.cutoffComparison`).  The form with the matched labelled terms
+of the two runs is `HasTwoRunTermBounds`, from which it follows
+(`HasTwoRunTermBounds.hasTwoRunBounds`, `Proof/TwoRunTerms.lean`). -/
 def HasTwoRunBounds (Λstar : ℝ) : Prop :=
   ∀ (mT : ℕ) (gbar : ℝ), 0 < gbar → gbar ≤ rg.constants.γ₀ → ∀ q : ℕ, 1 ≤ mT + q →
     ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar →
