@@ -427,6 +427,7 @@ import CoreLean.WilsonLoop.Core.OldTests
 import CoreLean.WilsonLoop.Core.OmittedMomenta
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 import CoreLean.WilsonLoop.Core.OneLoopCosets
+import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
