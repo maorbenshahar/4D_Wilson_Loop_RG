@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
 import CoreLean.WilsonLoop.Core.MomentumMonomial
 import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
@@ -27,8 +27,8 @@ momenta.  Their singularities, at `p' ≡ 0` and `p' ≡ -p`, have degree `2`, a
 ## Implementation notes
 
 The continuity of the symbols is that of the module topology of the operators on the cells
-(`LinearMap.ModuleTopology`), in which the stencil symbols are continuous
-(`continuous_stencilSymbol`, `continuous_bondStencilVertexSymbol`): no norm on `𝔤^c` enters, so
+(`LinearMap.ModuleTopology`), the case `n = 0` of their smoothness (`isContDiff_bareGhostSymbols`
+and its siblings, through `VertexSymbols.IsContDiff.isContinuous`): no norm on `𝔤^c` enters, so
 the sums and composites of the symbols are those of their definitions.  The bounds of the bubbles
 are stated for any normed fields `V'`; at the use site `𝔤^c` carries the `L²` operator norm of the
 matrices (`Matrix.Norms.L2Operator`), and the integrands, matrices of size `4`, the `L²` operator
@@ -60,81 +60,30 @@ theorem continuous_Del0_smul_one {V W : Type*} [AddCommGroup V] [Module ℂ V] [
 /-- **The symbols of the covariant derivative along `b ↦ e^{ib}` are continuous**: the forward
 difference `f(p')` is a stencil symbol, and the vertices are `e^{ip'_ν}` times constant maps. -/
 theorem isContinuous_bareCovariantDerivativeSymbols :
-    (bareCovariantDerivativeSymbols hG).IsContinuous where
-  continuous_f₀ := by
-    rw [bareCovariantDerivativeSymbols_f₀]
-    unfold forwardDifferenceSymbol
-    exact (continuous_stencilSymbol _ _).linearMap_comp continuous_const
-  continuous_s₁ ν X := by
-    simp only [bareCovariantDerivativeSymbols_s₁]
-    fun_prop
-  continuous_s₁' μ X := by
-    simp only [bareCovariantDerivativeSymbols_s₁']
-    fun_prop
-  continuous_s₂ μ ν X := by
-    simp only [bareCovariantDerivativeSymbols_s₂]
-    split_ifs
-    · fun_prop
-    · exact continuous_const
+    (bareCovariantDerivativeSymbols hG).IsContinuous :=
+  (isContDiff_bareCovariantDerivativeSymbols hG (n := 0)).isContinuous
 
 /-- **The symbols of the adjoint of the covariant derivative along `b ↦ e^{ib}` are continuous**:
 the backward difference `f(p')^*` is a stencil symbol, and the vertices are exponentials times
 constant maps. -/
 theorem isContinuous_bareAdjointCovariantDerivativeSymbols :
-    (bareAdjointCovariantDerivativeSymbols hG).IsContinuous where
-  continuous_f₀ := by
-    rw [bareAdjointCovariantDerivativeSymbols_f₀]
-    unfold backwardDifferenceSymbol
-    exact continuous_const.linearMap_comp (continuous_stencilSymbol _ _)
-  continuous_s₁ ν X := by
-    simp only [bareAdjointCovariantDerivativeSymbols_s₁]
-    fun_prop
-  continuous_s₁' μ X := by
-    simp only [bareAdjointCovariantDerivativeSymbols_s₁']
-    fun_prop
-  continuous_s₂ μ ν X := by
-    simp only [bareAdjointCovariantDerivativeSymbols_s₂]
-    split_ifs
-    · fun_prop
-    · exact continuous_const
+    (bareAdjointCovariantDerivativeSymbols hG).IsContinuous :=
+  (isContDiff_bareAdjointCovariantDerivativeSymbols hG (n := 0)).isContinuous
 
 /-- **The symbols of the Hessian along `b ↦ e^{ib}` are continuous**: they are stencil symbols
 and the symbols of the vertices of a bond-local stencil, trigonometric polynomials in the momenta
-(`continuous_stencilSymbol`, `continuous_bondStencilVertexSymbol`,
-`continuous_bondStencilVertexSymbol₂`). -/
+(`isContDiff_bareLevelHessianSymbols`). -/
 theorem isContinuous_bareLevelHessianSymbols :
-    (bareLevelHessianSymbols hG).IsContinuous where
-  continuous_f₀ := by
-    rw [bareLevelHessianSymbols_f₀]
-    unfold hessianSymbol
-    exact continuous_stencilSymbol _ _
-  continuous_s₁ ν X := by
-    rw [bareLevelHessianSymbols_s₁]
-    exact continuous_bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-      levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) ν X
-  continuous_s₁' μ X := by
-    simp only [bareLevelHessianSymbols_s₁']
-    have := continuous_bondStencilVertexSymbol (LieSpace.realForm hG) (LieSpace.realForm hG)
-      levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) μ X
-    fun_prop
-  continuous_s₂ μ ν X := by
-    rw [bareLevelHessianSymbols_s₂]
-    exact continuous_bondStencilVertexSymbol₂ (LieSpace.realForm hG) (LieSpace.realForm hG)
-      levelHessianShift levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG) μ ν X
+    (bareLevelHessianSymbols hG).IsContinuous :=
+  (isContDiff_bareLevelHessianSymbols hG (n := 0)).isContinuous
 
 /-- **The symbols of the Feynman gauge family `𝐇 + D Dᵀ` are continuous**. -/
-theorem isContinuous_bareFeynmanGaugeSymbols : (bareFeynmanGaugeSymbols hG).IsContinuous := by
-  rw [bareFeynmanGaugeSymbols]
-  exact ((isContinuous_bareLevelHessianSymbols hG).add
-    ((isContinuous_bareCovariantDerivativeSymbols hG).comp
-      (isContinuous_bareAdjointCovariantDerivativeSymbols hG))).withSymbolZero
-    continuous_Del0_smul_one
+theorem isContinuous_bareFeynmanGaugeSymbols : (bareFeynmanGaugeSymbols hG).IsContinuous :=
+  (isContDiff_bareFeynmanGaugeSymbols hG (n := 0)).isContinuous
 
 /-- **The symbols of the ghost family `Dᵀ D` are continuous**. -/
-theorem isContinuous_bareGhostSymbols : (bareGhostSymbols hG).IsContinuous := by
-  rw [bareGhostSymbols]
-  exact ((isContinuous_bareAdjointCovariantDerivativeSymbols hG).comp
-    (isContinuous_bareCovariantDerivativeSymbols hG)).withSymbolZero continuous_Del0_smul_one
+theorem isContinuous_bareGhostSymbols : (bareGhostSymbols hG).IsContinuous :=
+  (isContDiff_bareGhostSymbols hG (n := 0)).isContinuous
 
 end Continuous
 

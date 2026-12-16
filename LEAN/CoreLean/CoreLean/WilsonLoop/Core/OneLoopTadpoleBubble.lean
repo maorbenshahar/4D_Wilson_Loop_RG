@@ -40,6 +40,12 @@ bubble (`S-eq:bubble-integral`) of the fibre traces
   degree `2`, and its integral is `latticeTadpole T - latticeBubble N`.
 * `infiniteVolumeIntegral_add`, `infiniteVolumeIntegral_sub`, `infiniteVolumeIntegral_smul`: the
   integral of `S-lem:infinite-volume` is linear on the integrable integrands.
+* `weaklyContDiff_uncurry_oneLoopTadpoleNumerator`: the tadpole numerator of `C^n` vertices of
+  second order is `C^n`.
+* `contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols`,
+  `contDiff_oneLoopTadpoleNumerator_bareGhostSymbols`: the numerators of the tadpoles of the
+  Feynman gauge and ghost families are smooth (`S-lem:naive-continuum`; the integrands of the
+  integrals with one propagator of `S-lem:infrared`, last assertion).
 
 ## References
 
@@ -315,5 +321,47 @@ theorem infiniteVolumeIntegral_oneLoopSymbol_inv_Del0_smul_one (hσ : σ.IsConti
 end VertexSymbols.IsContinuous
 
 end Laplacian
+
+/-! ### The numerators of the tadpoles -/
+
+section Tadpole
+
+open scoped ContDiff Matrix.Norms.L2Operator
+
+variable {n : WithTop ℕ∞} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {P W : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [AddCommGroup W]
+  [Module ℂ W]
+
+/-- **The tadpole numerator of `C^n` vertices of second order is `C^n`**: its entries are traces
+of the vertices, linear forms of them. -/
+theorem weaklyContDiff_uncurry_oneLoopTadpoleNumerator
+    {s₂ : P → P → Fin 4 → Fin 4 → E → Module.End ℂ W}
+    (hs : ∀ μ ν X, WeaklyContDiff ℂ n fun x : P × P ↦ s₂ x.1 x.2 μ ν X) :
+    WeaklyContDiff ℂ n (Function.uncurry (oneLoopTadpoleNumerator s₂)) := by
+  refine weaklyContDiff_pi.2 fun μ ↦ weaklyContDiff_pi.2 fun ν ↦ ContDiff.weaklyContDiff ?_
+  exact contDiff_const.mul (ContDiff.sum fun a _ ↦ hs μ ν _ (LinearMap.trace ℂ W))
+
+variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
+
+/-- **The numerator of the tadpole of the Feynman gauge family is smooth** (Supplement
+`S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric polynomials in
+`(ℓ/2, ξ/2)`"): the fibre trace `T(p', p)` of the vertices of second order of `𝐇 + D Dᵀ`
+(`oneLoopTadpoleNumerator`, `bareFeynmanGaugeSymbols`) is `C^∞` in `(p', p)`
+(`isContDiff_bareFeynmanGaugeSymbols`). -/
+theorem contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols :
+    ContDiff ℝ ∞ (Function.uncurry (oneLoopTadpoleNumerator (bareFeynmanGaugeSymbols hG).s₂)) :=
+  (weaklyContDiff_uncurry_oneLoopTadpoleNumerator
+    (isContDiff_bareFeynmanGaugeSymbols hG).weaklyContDiff_s₂).contDiff
+
+/-- **The numerator of the tadpole of the ghost family is smooth** (Supplement
+`S-lem:naive-continuum`): the fibre trace `T(p', p)` of the vertices of second order of `Dᵀ D`
+(`oneLoopTadpoleNumerator`, `bareGhostSymbols`) is `C^∞` in `(p', p)`
+(`isContDiff_bareGhostSymbols`). -/
+theorem contDiff_oneLoopTadpoleNumerator_bareGhostSymbols :
+    ContDiff ℝ ∞ (Function.uncurry (oneLoopTadpoleNumerator (bareGhostSymbols hG).s₂)) :=
+  (weaklyContDiff_uncurry_oneLoopTadpoleNumerator
+    (isContDiff_bareGhostSymbols hG).weaklyContDiff_s₂).contDiff
+
+end Tadpole
 
 end CoreLean.WilsonLoop

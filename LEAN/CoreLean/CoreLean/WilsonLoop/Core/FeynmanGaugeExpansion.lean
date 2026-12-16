@@ -1,4 +1,3 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
 import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 

@@ -27,9 +27,9 @@ as `Core/VertexSymbolsContinuous.lean` does for continuity.
 The values of the symbols are linear maps between the cells, which carry no norm; at the use sites
 the cells are `𝔤^c`-valued, with the `L²` operator norm of the matrices as a scoped instance only.
 The smoothness is therefore that of every linear form (`WeaklyContDiff`), which on
-finite-dimensional spaces is the smoothness for any norm (`weaklyContDiff_iff_contDiff`), and the
-closure under composites asks for finite-dimensional cells, as `VertexSymbols.IsContinuous.comp`
-does.
+finite-dimensional spaces is the smoothness for any norm (`weaklyContDiff_iff_contDiff`) and implies
+the continuity for the module topology (`VertexSymbols.IsContDiff.isContinuous`), and the closure
+under composites asks for finite-dimensional cells, as `VertexSymbols.IsContinuous.comp` does.
 -/
 
 open scoped ContDiff

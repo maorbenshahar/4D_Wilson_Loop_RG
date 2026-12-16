@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 
@@ -9,8 +9,10 @@ Supplement `S-lem:naive-continuum` ("The symbols `v¹` and `v²` are trigonometr
 `(ℓ/2, ξ/2)`") and `S-sec:symbols`, "Symbols": the symbols of the stencils, and those of the
 vertices of the bond-local stencils, are finite sums of exponentials `e^{i⟨p, a⟩}` times constant
 maps, hence smooth in the momenta.  So are the symbols of the families of `D`, `Dᵀ`, `𝐇`,
-`𝐇 + D Dᵀ` and `Dᵀ D` along `b ↦ e^{ib}`, and the numerators of their tadpoles, the integrands of
-the integrals with one propagator of `S-lem:infrared` (last assertion).
+`𝐇 + D Dᵀ` and `Dᵀ D` along `b ↦ e^{ib}`; their continuity (`Core/BareFeynmanGaugeBounds.lean`)
+is the case `n = 0`, and the smoothness of the numerators of their tadpoles, the integrands of the
+integrals with one propagator of `S-lem:infrared` (last assertion), follows
+(`Core/OneLoopTadpoleBubble.lean`).
 
 ## Main statements
 
@@ -21,22 +23,17 @@ the integrals with one propagator of `S-lem:infrared` (last assertion).
   `isContDiff_bareLevelHessianSymbols`, `isContDiff_bareFeynmanGaugeSymbols`,
   `isContDiff_bareGhostSymbols`: the symbols of the families are smooth
   (`VertexSymbols.IsContDiff`).
-* `weaklyContDiff_uncurry_oneLoopTadpoleNumerator`: the tadpole numerator of `C^n` vertices of
-  second order is `C^n`.
-* `contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols`,
-  `contDiff_oneLoopTadpoleNumerator_bareGhostSymbols`: the numerators of the tadpoles of the
-  Feynman gauge and ghost families are smooth.
 
 ## Implementation notes
 
-The proofs follow those of continuity (`Core/BareFeynmanGaugeBounds.lean`), with the smoothness of
-every linear form (`WeaklyContDiff`) in place of the module topology; the norm of the matrices,
-the `L²` operator norm, enters only in the last two statements, through
-`weaklyContDiff_iff_contDiff`.
+The smoothness is that of every linear form (`WeaklyContDiff`), which asks for no norm on the
+cells `𝔤^c`; on these finite-dimensional cells it gives the continuity for the module topology
+(`VertexSymbols.IsContDiff.isContinuous`) and the smoothness for any norm
+(`weaklyContDiff_iff_contDiff`).
 -/
 
 open CoreLean.MomentumSymbols
-open scoped ContDiff Matrix.Norms.L2Operator
+open scoped ContDiff
 
 noncomputable section
 
@@ -206,44 +203,5 @@ theorem isContDiff_bareGhostSymbols : (bareGhostSymbols hG).IsContDiff n := by
     (isContDiff_bareCovariantDerivativeSymbols hG)).withSymbolZero weaklyContDiff_Del0_smul_one
 
 end Families
-
-/-! ### The numerators of the tadpoles -/
-
-section Tadpole
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  {P W : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [AddCommGroup W] [Module ℂ W]
-
-/-- **The tadpole numerator of `C^n` vertices of second order is `C^n`**: its entries are traces
-of the vertices, linear forms of them. -/
-theorem weaklyContDiff_uncurry_oneLoopTadpoleNumerator
-    {s₂ : P → P → Fin 4 → Fin 4 → E → Module.End ℂ W}
-    (hs : ∀ μ ν X, WeaklyContDiff ℂ n fun x : P × P ↦ s₂ x.1 x.2 μ ν X) :
-    WeaklyContDiff ℂ n (Function.uncurry (oneLoopTadpoleNumerator s₂)) := by
-  refine weaklyContDiff_pi.2 fun μ ↦ weaklyContDiff_pi.2 fun ν ↦ ContDiff.weaklyContDiff ?_
-  exact contDiff_const.mul (ContDiff.sum fun a _ ↦ hs μ ν _ (LinearMap.trace ℂ W))
-
-variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
-
-/-- **The numerator of the tadpole of the Feynman gauge family is smooth** (Supplement
-`S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric polynomials in
-`(ℓ/2, ξ/2)`"): the fibre trace `T(p', p)` of the vertices of second order of `𝐇 + D Dᵀ`
-(`oneLoopTadpoleNumerator`, `bareFeynmanGaugeSymbols`) is `C^∞` in `(p', p)`
-(`isContDiff_bareFeynmanGaugeSymbols`). -/
-theorem contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols :
-    ContDiff ℝ ∞ (Function.uncurry (oneLoopTadpoleNumerator (bareFeynmanGaugeSymbols hG).s₂)) :=
-  (weaklyContDiff_uncurry_oneLoopTadpoleNumerator
-    (isContDiff_bareFeynmanGaugeSymbols hG).weaklyContDiff_s₂).contDiff
-
-/-- **The numerator of the tadpole of the ghost family is smooth** (Supplement
-`S-lem:naive-continuum`): the fibre trace `T(p', p)` of the vertices of second order of `Dᵀ D`
-(`oneLoopTadpoleNumerator`, `bareGhostSymbols`) is `C^∞` in `(p', p)`
-(`isContDiff_bareGhostSymbols`). -/
-theorem contDiff_oneLoopTadpoleNumerator_bareGhostSymbols :
-    ContDiff ℝ ∞ (Function.uncurry (oneLoopTadpoleNumerator (bareGhostSymbols hG).s₂)) :=
-  (weaklyContDiff_uncurry_oneLoopTadpoleNumerator
-    (isContDiff_bareGhostSymbols hG).weaklyContDiff_s₂).contDiff
-
-end Tadpole
 
 end CoreLean.WilsonLoop

@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.VertexSymbols
+import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
@@ -23,6 +23,8 @@ of momenta, in operator norm.
 * `VertexSymbols.IsContinuous.add`, `.neg`, `.sub`, `.comp`, `isContinuous_const`,
   `.withSymbolZero`: the continuous symbols are closed under the operations on the symbols, except
   the inverses, whose symbols at `0` are singular.
+* `VertexSymbols.IsContDiff.isContinuous`: weakly `C^n` symbols (`VertexSymbols.IsContDiff`) are
+  continuous, between finite-dimensional cells.
 * `VertexSymbols.IsContinuous.isBigO_f₀`, `.isBigO_s₁`, `.isBigO_s₁'`, `.isBigO_s₂`: along a
   filter on which the momenta are bounded, the symbols are `O(1)` in operator norm.
 
@@ -141,6 +143,17 @@ theorem comp [Finite D'] [Finite D''] [FiniteDimensional ℂ W'] [FiniteDimensio
       ((hτ.continuous_f₀.comp continuous_fst).linearMap_comp (hσ.continuous_s₂ μ ν X))
 
 end IsContinuous
+
+/-- **Weakly `C^n` symbols are continuous**, between finite-dimensional cells: the module topology
+of the linear maps between them is that of a finite-dimensional space
+(`WeaklyContDiff.continuous`). -/
+theorem IsContDiff.isContinuous [Finite D] [FiniteDimensional ℂ V'] [Finite D']
+    [FiniteDimensional ℂ W'] {n : WithTop ℕ∞} {σ : VertexSymbols E D V' D' W'}
+    (hσ : σ.IsContDiff n) : σ.IsContinuous where
+  continuous_f₀ := hσ.weaklyContDiff_f₀.continuous
+  continuous_s₁ ν X := (hσ.weaklyContDiff_s₁ ν X).continuous
+  continuous_s₁' μ X := (hσ.weaklyContDiff_s₁' μ X).continuous
+  continuous_s₂ μ ν X := (hσ.weaklyContDiff_s₂ μ ν X).continuous
 
 /-! ### Bounds on bounded sets of momenta -/
 
