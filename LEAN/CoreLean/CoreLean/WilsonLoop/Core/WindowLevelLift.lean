@@ -25,8 +25,8 @@ This file splits the argument, for each of the two parts, into the steps of the 
 * **the omitted points**: at the aliases of `p` these symbols differ from the coset sums of the
   level, formed with the cosets of the alias, by terms which tend to `0` along the chain; the coset
   sums of the level `j + 1` are those of the torus `𝕋_{m+n-j}` of the chain of the step `j + 1`,
-  which has the same lattice `T^{(j+1)}` (`cellNum_chainScales_succ`), and those of the level `0`
-  are those of the bare torus; **sorried**;
+  which has the same lattice `T^{(j+1)}` (`Scales.cellNum_torusChain_add_sub`), and those of the
+  level `0` are those of the bare torus; **sorried**;
 * **the convergence**: the coset sums of the levels converge (`tendsto_currentWindowSymbol`,
   `tendsto_bareCosetSymbol`), so that the symbols of the levels converge at the aliases
   (`tendsto_windowLevelCurrentSymbol_reducedAliasMomentum`,
@@ -45,9 +45,9 @@ This file splits the argument, for each of the two parts, into the steps of the 
 
 ## Main statements
 
-* `Scales.cellNum_torusChain_eq`, `ZeroCouplingSetting.cellNum_chainScales_succ`: the lattice
-  `T^{(j+1)}` of `𝕋_m` in the chain of the step `n + 1` is the top lattice of `𝕋_{m+n-j}` in the
-  chain of the step `j + 1`.
+* `polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge`: `S-lem:level-lift`(iv)
+  for the functionals invariant only under the gauge transformations which commute with the
+  translations `T_p`; **sorried**.
 * `star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq`,
   `star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq`: the lifts; **sorried**.
 * `tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol`,
@@ -78,16 +78,6 @@ theorem Site.momentum_cast {n n' : ℕ} (h : n = n') (x : Site n) :
   subst h
   rfl
 
-/-- **The lattices `T^{(i)}` of the tori of two chains agree** when `m + n = m' + n'`: the torus
-`𝕋_m` of the chain of the step `n + 1` and the torus `𝕋_{m'}` of the chain of the step `n' + 1`
-have the same fine lattice, and their lattices `T^{(i)}` have `2L^{e+m+n+2-i}` points per side. -/
-theorem Scales.cellNum_torusChain_eq {L : ℕ} {hL : Odd L} {h3 : 3 ≤ L} {n n' e m m' : ℕ}
-    (h : m + n = m' + n') (i : ℕ) :
-    (torusChain L hL h3 n e m).cellNum i = (torusChain L hL h3 n' e m').cellNum i := by
-  simp only [cellNum, torusChain_k, torusChain_mT]
-  congr 2
-  omega
-
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 namespace ZeroCouplingSetting
@@ -95,14 +85,6 @@ namespace ZeroCouplingSetting
 section Level
 
 variable (P : ZeroCouplingSetting G L)
-
-/-- **The lattice `T^{(j+1)}` of `𝕋_m` in the chain of the step `n + 1` is the top lattice of
-`𝕋_{m+n-j}` in the chain of the step `j + 1`**, for `j ≤ n` (Supplement `S-prop:one-loop-window`,
-Step 2: the symbol `Π^{(j)}_𝒥` of the level `j + 1` is read on the lattice `T^{(j+1)}` of the
-torus). -/
-theorem cellNum_chainScales_succ {n j : ℕ} (hj : j ≤ n) (m : ℕ) :
-    (P.chainScales n m).cellNum (j + 1) = (P.chainScales j (m + (n - j))).cellNum (j + 1) :=
-  Scales.cellNum_torusChain_eq (by omega) _
 
 /-! ### The functionals of the levels on the cosets of `p` -/
 
@@ -168,6 +150,45 @@ end Level
 
 /-! ### The lifts -/
 
+/-- **`S-lem:level-lift`(iv) for the functionals of the cosets of `p`** (Supplement
+`S-lem:level-lift`(iv), as used in `S-prop:one-loop-window`, Step 2, and `S-prop:current-total`,
+"The lift"): in the regime, on every torus `𝕋_m` of the chain which admits the step `n + 1`, for
+every level `j ≤ n` and every label `q` of `T^{(n+1)}`, if a functional `F` of the configurations
+is invariant, near the minimisers `U_{j+1}(e^{iB'})` of the level, under the gauge transformations
+with values in `G` which commute with the translations `T_p` of `T^{(n+1)}` with `e^{ip·τ} = 1`
+(those which are periodic under the centres of these translations on the fine lattice), and is
+`C²` along the level, then its polarisation along the window at the plane wave `c e^{ip·y}` is the
+polarisation of its function of the level at the derivative of the lift.
+
+This is `polarisationForm_comp_chainMinimiser` with the invariance under all the gauge
+transformations weakened to those which commute with `T_p`, which is all that the sums
+`Σ_{𝒪 ≠ ℤp}` over the cosets of `p` have, at the price of reading the polarisation only at the
+plane waves of `p`, which are invariant under `T_p`.  The planned proof is that of
+`polarisationForm_comp_chainMinimiser` on the subspace of the fields invariant under `T_p`: there
+the gauge transformation of `S-lem:level-lift`(i)
+(`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`) can be chosen to commute with `T_p`,
+the minimisers being covariant under the translations. -/
+theorem polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : Fin (n + 1))
+        (q : Site ((P.chainScales n m).cellNum (n + 1)))
+        (F : Config N (P.chainScales n m).size → ℝ),
+        (∀ᶠ B' in 𝓝 0, ∀ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+          (∀ x, u x ∈ G.carrier) →
+          (∀ τ, planeWave q τ = 1 → ∀ x, u (x + ((P.chainScales n m).cellCentreHom
+            (Nat.zero_le (n + 1)) (P.succ_le_chainScales_k m (Fin.last n)) τ :
+              Site (P.chainScales n m).size)) = u x) →
+          F ((P.levelMinimiser n m j j.is_le B').gauge u) = F (P.levelMinimiser n m j j.is_le B')) →
+        ContDiffAt ℝ 2 (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) 0 →
+          ∀ c : Fin 4 → ℂ,
+            polarisationForm (fun B ↦ F (P.chainMinimiser n m B)) (planeWaveField q c) =
+              polarisationForm (fun B' ↦ F (P.levelMinimiser n m j j.is_le B'))
+                (LinearMap.piExtend ℂ (P.linearLevelLift n m j) (planeWaveField q c)) := by
+  have _ := @polarisationForm_comp_chainMinimiser
+  have _ := @eventually_exists_chainMinimiser_eq_gauge_levelMinimiser
+  sorry
+
 /-- **The term of the current, read on its level** (Supplement `S-prop:one-loop-window`, Step 2:
 "by `S-lem:level-lift`(iv) their coefficients of the second order along `U(τ)` are the forms of the
 second order of their levels evaluated on the lifts `a_{j+1} Q_{j+1} H_k B`";
@@ -184,7 +205,10 @@ invariant under the gauge transformations with values in `G` which commute with 
 `T_p` (as `F_0` is, `bareLevelFunctional_gauge`); at the fields invariant under `T_p` the
 configuration of the window is such a transform of `U_{j+1}(e^{iB'_{j+1}(B)})`
 (`S-lem:level-lift`(i), `eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`), so that
-`S-lem:level-lift`(iv) (`polarisationForm_comp_chainMinimiser`) reads the polarisation on
+`S-lem:level-lift`(iv) for such functionals
+(`polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge`; the existing
+`polarisationForm_comp_chainMinimiser` needs the invariance under all the gauge transformations)
+reads the polarisation on
 `D B'_{j+1}(0) B = V_{j+1} + dω` (`exists_piExtend_linearLevelLift_planeWaveField`), the gradient
 being invariant under `T_p`; the function of the level is invariant under the translations of
 `T^{(j+1)}`, which commute with `T_p`, so that its polarisation is the form of its symbol
@@ -199,7 +223,7 @@ theorem star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq
               (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
                 symbolForm (fun θ ↦ planeWaveSymbol (P.windowLevelCurrentTerm n m q j hj) θ)
                   (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
-  have _ := @polarisationForm_comp_chainMinimiser
+  have _ := @polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge
   have _ := @exists_piExtend_linearLevelLift_planeWaveField
   have _ := @polarisationForm_bondField_eq_symbolForm.{0}
   sorry
@@ -242,41 +266,61 @@ the omitted points** (Supplement `S-prop:one-loop-window`, Step 2: "the sum over
 quasi-momenta of the level which lie above the quasi-momenta of `T^{(k)}` outside `ℤp₀`.  Besides
 `ℤ(p₀ + l)` these sums omit a set of points which does not depend on `m` and avoids the singular
 points of the integrands of the level, where these integrands are therefore bounded"): in the
-regime, for every step `n + 1`, level `j ≤ n`, momentum `p ≢ 0`, `2p ≢ 0` modulo `2π` and alias
-`p + 2πl`, at the momentum `x = L^{-(n-j)}(p + 2πl)` (reduced into `(-π, π]^4`) of `T^{(j+1)}`,
+regime, for every step `n + 1`, level `j ≤ n`, momentum `p ≢ 0`, `2p ≢ 0` modulo `2π` of a label
+of `T^{(n+1)}` on a torus of the chain, and alias `p + 2πl`, at the momentum
+`x = L^{-(n-j)}(p + 2πl)` (reduced into `(-π, π]^4`) of `T^{(j+1)}`,
 the symbol on the torus `𝕋_m` of the chain of the step `n + 1` of the term of the current on the
 cosets of `p`, read on the level `j + 1` (`windowLevelCurrentSymbol`), minus the coset sum of the
 level at `x` on the torus `𝕋_{m+n-j}` of the chain of the step `j + 1`, which has the same lattice
-`T^{(j+1)}` (`cellNum_chainScales_succ`; `currentWindowSymbol`), tends to `0` as `m → ∞`.
+`T^{(j+1)}` (`Scales.cellNum_torusChain_add_sub`; `currentWindowSymbol`), tends to `0` as `m → ∞`.
 
 Both are `|T^{(j+1)}|⁻¹` times sums of the one-loop integrand of the level at the external
 momentum `x` over the quasi-momenta of `T^{(j+1)}`: the first omits those above `ℤp`, the second
 those of `ℤx`.  The two sets of omitted points have numbers independent of `m`, and their
 difference avoids the singular points `0, -x`, both of which lie in `ℤx` and above `ℤp` (`x` being
 an alias of `p`); so the difference is `O(|T^{(j+1)}|⁻¹)`.  At the momenta `x` which are not
-aliases of `p` the statement would be false: `-x` is then not above `ℤp`. -/
+aliases of `p` the statement would be false: `-x` is then not above `ℤp`.  The momentum `p` must be
+that of a label (so in `(-π, π]^4`): for `p + 2πe` the symbols on the left vanish, while the
+alias `l = -e` of `p + 2πe` is the alias `0` of `p` (`reducedAliasMomentum_shift`).
+
+Besides the omitted points, the statement contains an exact comparison of the two sides on each
+torus, which the planned proof makes first: the symbol on the left is that of the function
+`B' ↦ 𝒥^{(j)}(U_{j+1}(e^{iB'}))` of the level of the chain of the step `n + 1` (the minimiser of
+the level, `levelMinimiser`), the coset sum on the right that of the configuration of the window
+of the chain of the step `j + 1` (its Landau configuration at the average of the plane wave); they
+are related by the change of units between the two chains (`levelMinimiser_eq_cast`,
+`levelFunction_eq_comp`, `isDilation_torus_toSeqDom_torusChain`), a gauge transformation and the
+averaging of the plane wave.  Stating that exact part on its own needs the Bloch decomposition of
+the chain of the step `j + 1` under the translations of the coarser lattice `T^{(n+1)}`, which is
+not yet defined. -/
 theorem tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n, ∀ p : Fin 4 → ℝ,
-      IsWindowMomentum p → ∀ l : Fin 4 → ℤ,
+      IsWindowMomentum p → ∀ m₀ : ℕ, ∀ q₀ : Site ((P.chainScales n m₀).cellNum (n + 1)),
+        momentum q₀ = p → ∀ l : Fin 4 → ℤ,
         Tendsto (fun m ↦ P.windowLevelCurrentSymbol n m j hj p
               (reducedAliasMomentum (Blocks.half L (n - j)) p l) -
             P.currentWindowSymbol j (m + (n - j))
               (reducedAliasMomentum (Blocks.half L (n - j)) p l)) atTop (𝓝 0) := by
+  have _ := @levelMinimiser_eq_cast
+  have _ := @levelFunction_eq_comp
   have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
   sorry
 
 /-- **The symbols of the bare level on the cosets of `p` are the coset sums of the bare tori, up to
 the omitted points** (Supplement `S-prop:one-loop-window`, Step 2, at the level `0`; as
 `tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol`): in the regime, for every step `n + 1`,
-momentum `p ≢ 0`, `2p ≢ 0` modulo `2π` and alias `p + 2πl`, at the momentum
-`x = L^{-(n+1)}(p + 2πl)` (reduced into `(-π, π]^4`) of the fine lattice, the symbol on the torus
-`𝕋_m` of the chain of the step `n + 1` of `-F_0` on the cosets of `p`, read on the bare level
-(`windowBareLevelSymbol`), minus the coset sum `Ψ^{(K)}_0(x)` of the bare torus of the same side
-`K` (`bareCosetSymbol`), tends to `0` as `m → ∞`: the first omits the quasi-momenta above `ℤp`, the
-second those of `ℤx`, and the singular points `0, -x` of the bare integrand lie in both. -/
+momentum `p ≢ 0`, `2p ≢ 0` modulo `2π` of a label of `T^{(n+1)}` on a torus of the chain, and
+alias `p + 2πl`, at the momentum `x = L^{-(n+1)}(p + 2πl)` (reduced into `(-π, π]^4`) of the
+fine lattice, the symbol on the torus `𝕋_m` of the chain of the step `n + 1` of `-F_0` on the
+cosets of `p`, read on the bare level (`windowBareLevelSymbol`), minus the coset sum `Ψ^{(K)}_0(x)`
+of the bare torus of the same side `K` (`bareCosetSymbol`), tends to `0` as `m → ∞`: the first
+omits the quasi-momenta above `ℤp`, the
+second those of `ℤx`, and the singular points `0, -x` of the bare integrand lie in both.  As in
+`tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol`, `p` must be the momentum of a label. -/
 theorem tendsto_windowBareLevelSymbol_sub_bareCosetSymbol [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ, IsWindowMomentum p →
-      ∀ l : Fin 4 → ℤ,
+      ∀ m₀ : ℕ, ∀ q₀ : Site ((P.chainScales n m₀).cellNum (n + 1)), momentum q₀ = p →
+        ∀ l : Fin 4 → ℤ,
         Tendsto (fun m ↦ P.windowBareLevelSymbol n m p
               (reducedAliasMomentum (Blocks.half L (n + 1)) p l) -
             bareCosetSymbol G ((P.chainScales n m).cellNum 0)
@@ -296,7 +340,8 @@ the level `j + 1`, tend to `Π^{(j)}_𝒥(x)` at the momentum `x = L^{-(n-j)}(p 
 they are the coset sums of the level up to the omitted points
 (`tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol`), which converge along the chain of the
 step `j + 1` (`tendsto_currentWindowSymbol`), `x` being the momentum of the label of the alias on
-the lattice `T^{(j+1)}`, the top lattice of a torus of that chain (`cellNum_chainScales_succ`). -/
+the lattice `T^{(j+1)}`, the top lattice of a torus of that chain
+(`Scales.cellNum_torusChain_add_sub`). -/
 theorem tendsto_windowLevelCurrentSymbol_reducedAliasMomentum
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n, ∀ p : Fin 4 → ℝ,
@@ -313,9 +358,9 @@ theorem tendsto_windowLevelCurrentSymbol_reducedAliasMomentum
     rw [Scales.momentum_aliasLabel_eq_reducedAliasMomentum _ (Nat.succ_le_succ hj)
       (Nat.le_add_left _ _), hq₀, P.chainScales_L, Nat.succ_sub_succ]
   have h := (hc j (m₀ + (n - j)) ((aliasLabel ((P.chainScales n m₀).cellNum (j + 1)) q₀ l).cast
-    (P.cellNum_chainScales_succ hj m₀))).comp (tendsto_add_atTop_nat (n - j))
+    (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm)).comp (tendsto_add_atTop_nat (n - j))
   rw [Site.momentum_cast, hx] at h
-  simpa using (hb n j hj p hp l).add h
+  simpa using (hb n j hj p hp m₀ q₀ hq₀ l).add h
 
 /-- **The symbols of the bare level on the cosets of `p` converge at the aliases** (Supplement
 `S-prop:one-loop-window`, Step 2, at the level `0`: the sums "converge to the alias sums of the
@@ -345,7 +390,7 @@ theorem tendsto_windowBareLevelSymbol_reducedAliasMomentum
   rw [← toLp_momentum, hx] at hK
   have h := (tendsto_bareCosetSymbol G _).comp hK
   rw [← zero_add (bareSymbol G _)]
-  exact ((hb n p hp l).add h).congr fun m ↦ sub_add_cancel _ _
+  exact ((hb n p hp m₀ q₀ hq₀ l).add h).congr fun m ↦ sub_add_cancel _ _
 
 end ZeroCouplingSetting
 
