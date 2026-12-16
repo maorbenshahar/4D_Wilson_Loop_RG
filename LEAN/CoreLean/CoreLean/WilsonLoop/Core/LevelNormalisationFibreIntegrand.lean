@@ -264,7 +264,7 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation
         (P.levelGammaOperator n m j (planeWaveAverage _ q B)) := by
     filter_upwards [ht.eventually (hR n m hm j), ht.eventually (hG n m hm n le_rfl),
       eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage
-        (hinv n m hm n le_rfl) q] with B hRB hGB hTB
+        (hinv n m n le_rfl) q] with B hRB hGB hTB
     exact ⟨hRB, P.isKerIntertwining_levelUnitData_of_isTopTranslationInvariant j hGB hRB hTB⟩
   -- at `B = 0` the operators are invertible
   have hR₀ := (hk.self_of_nhds).1

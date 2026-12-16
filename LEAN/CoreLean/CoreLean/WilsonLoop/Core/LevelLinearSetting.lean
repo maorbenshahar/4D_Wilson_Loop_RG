@@ -417,7 +417,7 @@ theorem eventually_isLinearGaugeSetting_chainLandauConfig [ConnectedSpace G.carr
     eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig,
     eventually_surjective_seqComp_chainLevelStep_chainLandauConfig]
     with P hinv hint hreg hinj hpos hsurj n m hm
-  filter_upwards [hinv n m hm n le_rfl, hint n m hm, hreg n m hm, hinj n m hm, hpos n m hm,
+  filter_upwards [hinv n m n le_rfl, hint n m hm, hreg n m hm, hinj n m hm, hpos n m hm,
     hsurj n m hm] with B hB hBint hBreg hBinj hBpos hBsurj H _ _ θ ψ₀ hθ O hO j hj
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
     fun y hy ↦ hB (θ y) (hθ y hy)
@@ -472,7 +472,7 @@ theorem eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor
     eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig,
     eventually_isLinearGaugeSetting_chainLandauConfig]
     with P hinv hint hset n m hm
-  filter_upwards [hinv n m hm n le_rfl, hint n m hm, hset n m hm]
+  filter_upwards [hinv n m n le_rfl, hint n m hm, hset n m hm]
     with B hB hBint hBset H _ _ θ ψ₀ hθ O hO j hj
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
     fun y hy ↦ hB (θ y) (hθ y hy)

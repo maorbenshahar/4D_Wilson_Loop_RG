@@ -35,7 +35,7 @@ the step commute with `T_p`, `𝓕_𝒪` is a determinant on the coset `𝒪`, a
 ## Main statements
 
 * `ZeroCouplingSetting.levelCurrent_one`, `levelCurrentLogDet_zero`: `J(1) = 0`, `𝓕_𝒪(U, 0) = 0`.
-* `ZeroCouplingSetting.levelCurrent_mem_invariantLevelCurrents`: the current of a gauge field
+* `ZeroCouplingSetting.levelCurrent_mem_invariantLevelCurrents`: the current of a configuration
   invariant under the lifts of `T_p` is invariant; `eventually_levelCurrent_windowConfig_mem`:
   the currents of the levels at `U(B)` are, for `B` near `0`.
 * `ZeroCouplingSetting.levelCurrentPairing_levelCurrentGradient`: `⟨c, Θ_𝒪(U)⟩ = ∂_c 𝓕_𝒪(U, 0)[c]`.
@@ -205,13 +205,13 @@ theorem mem_invariantLevelCurrents {n m j : ℕ} {hj : j ≤ n}
   · exact congrFun (congrArg WithLp.ofLp (h (Multiplicative.ofAdd ⟨y, hy⟩))) (μ, x)
   · exact WithLp.ofLp_injective 2 <| funext fun b ↦ h _ (Multiplicative.toAdd g).2 b.1 b.2
 
-/-- **The current of an invariant gauge field is invariant** (Core `eq:current`,
-`def:grid-maps`(iii)): if the gauge field `U` with values in `G` is fixed by the lifts of the
-translations `y ∈ T_p`, then the current `J(U)` of every level is invariant under `T_p`
-(`LatticeSymm.current_act`, `LatticeSymm.formPullback_translation`). -/
+/-- **The current of an invariant configuration is invariant** (Core `eq:current`,
+`def:grid-maps`(iii)): if the configuration `U` is fixed by the lifts of the translations
+`y ∈ T_p`, then the current `J(U)` of every level is invariant under `T_p`.  The current commutes
+with the translations at every configuration (`current_translate`), so `U` need not take its
+values in `G`. -/
 theorem levelCurrent_mem_invariantLevelCurrents {n m j : ℕ} (hj : j ≤ n)
     {q : Site ((P.chainScales n m).cellNum (n + 1))} {U : Config N (P.chainScales n m).size}
-    (hU : LatticeKappa.IsGField G U)
     (hinv : ∀ y ∈ (planeWave q).ker, AverageHolo.act (((P.chainScales n m).cells (n + 1)
       (P.succ_le_chainScales_k m (Fin.last n))).liftSymm (LatticeSymm.translation y)).bond U = U) :
     P.levelCurrent n m j hj U ∈ P.invariantLevelCurrents n m j hj q := by
@@ -221,10 +221,10 @@ theorem levelCurrent_mem_invariantLevelCurrents {n m j : ℕ} (hj : j ≤ n)
   have hJ : ∀ z, current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace U μ
       (z + c) = current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace U μ z :=
     fun z ↦ by
-      have e := LatticeSymm.current_act (LatticeSymm.translation c)
-        ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace hU
-      rw [hc, LatticeSymm.formPullback_translation] at e
-      exact ((congrFun (congrFun e μ) z).trans (by simp [sub_neg_eq_add])).symm
+      have e := current_translate ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace
+        U (-c)
+      rw [← LatticeSymm.act_translation, hc, translateForm_neg] at e
+      exact (congrFun (congrFun e μ) z).symm
   obtain ⟨x, rfl⟩ : ∃ x' : Site (P.chainScales n m).size,
       x'.cast (P.size_eq_N0_levelSeq n m j hj) = x := ⟨x.cast (P.size_eq_N0_levelSeq n m j hj).symm,
     by simp⟩
@@ -234,24 +234,20 @@ theorem levelCurrent_mem_invariantLevelCurrents {n m j : ℕ} (hj : j ≤ n)
   rw [Form1.cast_apply_cast, Form1.cast_apply_cast, add_comm, hJ]
 
 /-- **The currents of the levels at `U(B)` are invariant under `T_p`**, for `B` near `0`, in the
-regime, on every torus of the chain which admits the step `n + 1`: `U(B)` is a gauge field with
-values in `G` (`eventually_isGField_levelLandauConfig`) fixed by the lifts of the translations
-of `T_p`, which fix the average of `B` over `T_p` (`eventually_act_levelLandauConfig_eq_self`,
+regime, on every torus of the chain: `U(B)` is fixed by the lifts of the translations of `T_p`,
+which fix the average of `B` over `T_p` (`eventually_act_levelLandauConfig_eq_self`,
 `fieldEquiv_translation_planeWaveAverage`). -/
 theorem eventually_levelCurrent_windowConfig_mem [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-          ∀ᶠ B in 𝓝 0, P.levelCurrent n m j hj (P.windowConfig n m q B) ∈
-            P.invariantLevelCurrents n m j hj q := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig]
-    with P hinv hU n m hm j hj q
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
+      (q : Site ((P.chainScales n m).cellNum (n + 1))),
+        ∀ᶠ B in 𝓝 0, P.levelCurrent n m j hj (P.windowConfig n m q B) ∈
+          P.invariantLevelCurrents n m j hj q := by
+  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hinv n m j hj q
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
-  filter_upwards [ht.eventually (hinv n m hm n le_rfl), ht.eventually (hU n m hm n le_rfl)]
-    with B hBinv hBU
-  exact P.levelCurrent_mem_invariantLevelCurrents hj hBU fun y hy ↦
-    hBinv y (fieldEquiv_translation_planeWaveAverage hy B)
+  filter_upwards [ht.eventually (hinv n m n le_rfl)] with B hB
+  exact P.levelCurrent_mem_invariantLevelCurrents hj fun y hy ↦
+    hB y (fieldEquiv_translation_planeWaveAverage hy B)
 
 /-! ### `Θ_𝒪` and `𝓕_{jj,𝒪}` along the invariant currents -/
 

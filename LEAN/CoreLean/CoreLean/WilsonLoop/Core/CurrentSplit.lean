@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.CurrentDerivative
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.GaugeParameterOne
 import CoreLean.WilsonLoop.Core.HessianDifference
@@ -55,10 +56,15 @@ With these, the symbol of the term of the current is `currentStepSymbol`
   `Core/CurrentTermDeterminant.lean`.
 * `ZeroCouplingSetting.eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`: its sum over the
   cosets.
-* `ZeroCouplingSetting.eventually_windowCurrentLeg_eq_hessLin`: `j₁ = 𝐇(1) A₁`; **sorried**.
-* `ZeroCouplingSetting.eventually_analyticAt_levelCurrentLogDet_windowConfig`,
-  `eventually_analyticAt_levelCurrent_windowConfig`: `𝓕_𝒪(U(B), c)`, along the invariant currents,
-  and `J(U(B))` are real analytic at `0`; **sorried**.
+* `ZeroCouplingSetting.eventually_analyticFamilyAt_levelUnitData_windowConfig`: the configuration
+  of the data of a level at `U(B)` is `1` at `0` and real analytic there.
+* `ZeroCouplingSetting.eventually_analyticAt_levelCurrent_windowConfig`: `J(U(B))` is real analytic
+  at `0`.
+* `ZeroCouplingSetting.eventually_fderiv_levelCurrent_windowConfig`: the derivative of `J(U(B))`
+  at `0` is `𝐇(1) A₁`; `eventually_fderiv_levelCurrent_windowConfig_mem`: it is invariant.
+* `ZeroCouplingSetting.eventually_windowCurrentLeg_eq_hessLin`: `j₁ = 𝐇(1) A₁`.
+* `ZeroCouplingSetting.eventually_analyticAt_levelCurrentLogDet_windowConfig`: `𝓕_𝒪(U(B), c)`,
+  along the invariant currents, is real analytic at `0`; **sorried**.
 * `ZeroCouplingSetting.eventually_coe_windowLevelCurrent`: near `B = 0`, `J(U(B))` is invariant.
 * `ZeroCouplingSetting.eventually_polarisation_windowCurrentLogDet`: step (c), the expansion of
   the second order.
@@ -87,7 +93,11 @@ With these, the symbol of the term of the current is `currentStepSymbol`
   `U = 1` the antisymmetric part of the source's form vanishes on the currents `𝐇(1) A₁`
   (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`, in
   `Core/HessianDifferenceOne.lean`), so that `𝓕_{jj}[j₁, j₁]` is the source's as soon as the leg is
-  such a current, which is `eventually_windowCurrentLeg_eq_hessLin` (sorried).
+  such a current, which is `eventually_windowCurrentLeg_eq_hessLin`.
+* **The derivative of `J` at `1`** is taken in the coordinates of the values of the links, in every
+  direction (`Config.hasFDerivAt_current_of_eq_one`, in `Core/CurrentDerivative.lean`): the
+  linearisation `A₁` of `U(B)` is not known to take its values in `𝔤^c`, and the projection onto
+  `𝔤` of the currents absorbs the projection `π` onto `𝔤^c` in `∂J(1) = π 𝐇(1)`.
 
 ## References
 
@@ -96,7 +106,7 @@ With these, the symbol of the term of the current is `currentStepSymbol`
 -/
 
 open Filter Finset
-open scoped Topology
+open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -279,13 +289,135 @@ theorem eventually_windowCurrentTerm_eq_windowCurrentLogDet_add [ConnectedSpace 
 
 /-! ### Step (c): the part of the second order -/
 
+/-- **The configurations of the data of the levels at `U(B)` form an analytic family through
+`1`**: in the regime, at every level `j ≤ n` on every torus of the chain, the configuration
+`U(B)` read on the fine lattice of the level is `1` at `B = 0`, and its values are real analytic
+in `B` at `0` (`eventually_analyticAt_chainLandauConfig`, the average over `T_p` being linear). -/
+theorem eventually_analyticFamilyAt_levelUnitData_windowConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
+      (q : Site ((P.chainScales n m).cellNum (n + 1))),
+        (P.levelUnitData n m j hj (P.windowConfig n m q 0)).U = 1 ∧
+          Config.AnalyticFamilyAt (n := SequenceAverages.N0 (P.levelSeq n m j hj))
+            (fun B ↦ (P.levelUnitData n m j hj (P.windowConfig n m q B)).U) 0 := by
+  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hU n m j hj q
+  refine ⟨?_, fun σ w ↦ ?_⟩
+  · change (P.windowConfig n m q 0).cast (P.size_eq_N0_levelSeq n m j hj) = 1
+    rw [windowConfig, map_zero, (hU n m).1, Config.cast_one]
+  · change AnalyticAt ℝ (fun B ↦ ((((P.windowConfig n m q B).cast
+      (P.size_eq_N0_levelSeq n m j hj)) σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+        Matrix (Fin N) (Fin N) ℂ)) 0
+    simp only [Config.cast_apply]
+    exact ((hU n m).2 σ _).comp_of_eq
+      ((planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).analyticAt 0) (map_zero _)
+
+/-- **The current of a level is the projection onto `𝔤` of upstream's current** of the
+configuration of its data, at the spacing of the level (`levelUnitData_J`). -/
+theorem levelCurrent_eq_projForm1L2_current (n m j : ℕ) (hj : j ≤ n)
+    (U : Config N (P.chainScales n m).size) :
+    P.levelCurrent n m j hj U = LieSpace.projForm1L2 G.lieInput_of_compactSpace
+      (SequenceAverages.N0 (P.levelSeq n m j hj)) (current (PairConcrete.aC (P.levelSeq n m j hj))
+        G.lieInput_of_compactSpace (P.levelUnitData n m j hj U).U) := by
+  rw [levelCurrent, levelUnitData_J]
+  rfl
+
+/-- **`J(U(B))` is real analytic in `B` at `0`** (Supplement `S-prop:current-terms`(c): "Expand
+`J(U_{k+1}(e^{iB})) = j₁(B) + j₂(B) + ⋯`"): in the regime, at every level `j ≤ n` on every torus
+of the chain.  The current is a real analytic function of the entries of the configuration, and
+`U(B)` is real analytic in `B` at `0` (`eventually_analyticAt_chainLandauConfig`). -/
+theorem eventually_analyticAt_levelCurrent_windowConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
+      (q : Site ((P.chainScales n m).cellNum (n + 1))),
+        AnalyticAt ℝ (fun B ↦ P.levelCurrent n m j hj (P.windowConfig n m q B)) 0 := by
+  filter_upwards [eventually_analyticFamilyAt_levelUnitData_windowConfig] with P hP n m j hj q
+  simp_rw [levelCurrent_eq_projForm1L2_current]
+  exact ((LieSpace.projForm1L2 G.lieInput_of_compactSpace
+    (SequenceAverages.N0 (P.levelSeq n m j hj))).toContinuousLinearMap.analyticAt _).comp
+      ((hP n m j hj q).2.analyticAt_current _ _)
+
+/-- **The derivative of `J(U(B))` at `0` is `𝐇(1) A₁`** (Supplement `S-prop:current-terms`(c):
+"`∂J(1)[A₁] = 𝐇(1)A₁`"): in the regime, at every level `j ≤ n` on every torus of the chain, the
+derivative at `B = 0` of the current `J(U(B))` of the level is the projection onto `𝔤` of `𝐇(1) A₁`,
+with `A₁` the linearisation of `U(B)` (`windowLinearisation`).  `U(0) = 1`, and the derivative of
+the current at `1` in the direction `iηA₁` of the values is `π 𝐇(1) A₁`
+(`Config.hasFDerivAt_current_of_eq_one`, `projForm1L2_currentDerivOne_I_mul_smul`). -/
+theorem eventually_fderiv_levelCurrent_windowConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
+      (q : Site ((P.chainScales n m).cellNum (n + 1)))
+      (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+        LieSpace G.lieInput_of_compactSpace),
+        fderiv ℝ (fun B ↦ P.levelCurrent n m j hj (P.windowConfig n m q B)) 0 B =
+          LieSpace.projForm1L2 _ _ (hessLin (PairConcrete.aC (P.levelSeq n m j hj))
+            G.lieInput_of_compactSpace (PairConcrete.aC_ne _) 1
+            (P.windowLinearisation n m j hj q B)) := by
+  filter_upwards [eventually_analyticFamilyAt_levelUnitData_windowConfig] with P hP n m j hj q B
+  obtain ⟨h1, hU⟩ := hP n m j hj q
+  set a := PairConcrete.aC (P.levelSeq n m j hj)
+  have ha : a ≠ 0 := PairConcrete.aC_ne _
+  have hT := (Config.analyticAt_toForm_comp hU).differentiableAt.hasFDerivAt
+  have hf := (LieSpace.projForm1L2 G.lieInput_of_compactSpace
+    (SequenceAverages.N0 (P.levelSeq n m j hj))).toContinuousLinearMap.hasFDerivAt.comp 0
+    (Config.hasFDerivAt_current_of_eq_one a G.lieInput_of_compactSpace hT h1)
+  have hf' : HasFDerivAt (fun B ↦ P.levelCurrent n m j hj (P.windowConfig n m q B)) _ 0 :=
+    hf.congr_of_eventuallyEq <| .of_forall fun B ↦ P.levelCurrent_eq_projForm1L2_current n m j hj _
+  rw [hf'.fderiv]
+  -- the derivative of the values in the direction `B` is `iη A₁ B`
+  have hTB : fderiv ℝ (fun B ↦ Config.toForm (P.levelUnitData n m j hj (P.windowConfig n m q B)).U)
+      0 B = (Complex.I * a) • P.windowLinearisation n m j hj q B := by
+    funext μ x
+    have hc := hasFDerivAt_pi'.1 (hasFDerivAt_pi'.1 hT μ) x
+    rw [Pi.smul_apply, Pi.smul_apply, windowLinearisation, smul_smul,
+      mul_inv_cancel₀ (mul_ne_zero Complex.I_ne_zero ha), one_smul]
+    exact (congrArg (· B) hc.fderiv).symm
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars', hTB]
+  exact projForm1L2_currentDerivOne_I_mul_smul a G.lieInput_of_compactSpace ha _
+
+/-- **Near `B = 0` the projected current is `J(U(B))`**, the currents of the levels at `U(B)`
+being invariant under `T_p` (`eventually_levelCurrent_windowConfig_mem`): in the regime, on every
+torus of the chain. -/
+theorem eventually_coe_windowLevelCurrent [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
+      (q : Site ((P.chainScales n m).cellNum (n + 1))),
+        ∀ᶠ B in 𝓝 0, (P.windowLevelCurrent n m j hj q B : P.LevelCurrents n m j hj) =
+          P.levelCurrent n m j hj (P.windowConfig n m q B) := by
+  filter_upwards [eventually_levelCurrent_windowConfig_mem] with P hP n m j hj q
+  filter_upwards [hP n m j hj q] with B hB
+  exact congrArg Subtype.val
+    (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self (⟨_, hB⟩ :
+      P.invariantLevelCurrents n m j hj q))
+
+/-- **The derivative of `J(U(B))` at `0` is an invariant current** (Supplement
+`S-prop:current-terms`(c), where `J(U(B))` lives on the currents invariant under `T_p`): in the
+regime, at every level `j ≤ n` on every torus of the chain. -/
+theorem eventually_fderiv_levelCurrent_windowConfig_mem [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
+      (q : Site ((P.chainScales n m).cellNum (n + 1)))
+      (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+        LieSpace G.lieInput_of_compactSpace),
+        fderiv ℝ (fun B ↦ P.levelCurrent n m j hj (P.windowConfig n m q B)) 0 B ∈
+          P.invariantLevelCurrents n m j hj q := by
+  filter_upwards [eventually_analyticAt_levelCurrent_windowConfig,
+    eventually_coe_windowLevelCurrent] with P hJ hcoe n m j hj q B
+  set C := P.invariantLevelCurrents n m j hj q
+  have hg : DifferentiableAt ℝ (P.windowLevelCurrent n m j hj q) 0 :=
+    (C.orthogonalProjectionOnto.analyticAt _).comp (hJ n m j hj q) |>.differentiableAt
+  have hd : HasFDerivAt (fun B ↦ P.levelCurrent n m j hj (P.windowConfig n m q B))
+      (C.subtypeL.comp (fderiv ℝ (P.windowLevelCurrent n m j hj q) 0)) 0 :=
+    (C.subtypeL.hasFDerivAt.comp 0 hg.hasFDerivAt).congr_of_eventuallyEq <|
+      (hcoe n m j hj q).mono fun _ h ↦ h.symm
+  rw [hd.fderiv]
+  exact Subtype.prop _
+
 /-- **The leg is `j₁ = 𝐇(1) A₁`** (Supplement `S-prop:current-terms`(c), on the way to
 `S-eq:current-leg`: "`j₁ = 𝐇(1)A₁`", since `∂J(1)[A₁] = 𝐇(1)A₁`): in the regime, at every level
 `j ≤ n` on every torus of the chain, the leg `j₁ = ∂_B J(U(B))|_{B=0}` (`windowCurrentLeg`) is the
 projection onto `𝔤` of `𝐇(1) A₁` (`hessLin` at `U = 1`), with `A₁` the linearisation of `U(B)`
 (`windowLinearisation`).  Along such currents the antisymmetric part of the source's form of
 `K(1, j)` vanishes (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`).  The second
-equality of the source, `j₁ = Q_{j+1}^T Δ_{j+1} B`, is not yet stated. -/
+equality of the source, `j₁ = Q_{j+1}^T Δ_{j+1} B`, is not yet stated.
+
+The leg is the projection onto the invariant currents of the derivative of `J(U(B))`, which is
+`𝐇(1) A₁` (`eventually_fderiv_levelCurrent_windowConfig`) and invariant
+(`eventually_fderiv_levelCurrent_windowConfig_mem`). -/
 theorem eventually_windowCurrentLeg_eq_hessLin [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
       (q : Site ((P.chainScales n m).cellNum (n + 1)))
@@ -295,8 +427,16 @@ theorem eventually_windowCurrentLeg_eq_hessLin [ConnectedSpace G.carrier] :
           LieSpace.projForm1L2 _ _ (hessLin (PairConcrete.aC (P.levelSeq n m j hj))
             G.lieInput_of_compactSpace (PairConcrete.aC_ne _) 1
             (P.windowLinearisation n m j hj q B)) := by
-  have _ := @eventually_analyticAt_chainLandauConfig
-  sorry
+  filter_upwards [eventually_analyticAt_levelCurrent_windowConfig,
+    eventually_fderiv_levelCurrent_windowConfig, eventually_fderiv_levelCurrent_windowConfig_mem]
+    with P hJ hd hmem n m j hj q B
+  set C := P.invariantLevelCurrents n m j hj q
+  have hg : HasFDerivAt (P.windowLevelCurrent n m j hj q) (C.orthogonalProjectionOnto.comp
+      (fderiv ℝ (fun B ↦ P.levelCurrent n m j hj (P.windowConfig n m q B)) 0)) 0 :=
+    C.orthogonalProjectionOnto.hasFDerivAt.comp 0 (hJ n m j hj q).differentiableAt.hasFDerivAt
+  rw [windowCurrentLeg, ← hd n m j hj q B, hg.fderiv, ContinuousLinearMap.comp_apply]
+  exact congrArg Subtype.val
+    (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self (⟨_, hmem n m j hj q B⟩ : C))
 
 /-- **`𝓕_𝒪(U(B), c)` is real analytic in `(B, c)` at `(0, 0)` along the invariant currents**
 (Supplement `S-prop:current-terms`(c): "On `X_𝒪`, `𝓕` is real-analytic in `(t, j)` near `(0, 0)`,
@@ -322,31 +462,6 @@ theorem eventually_analyticAt_levelCurrentLogDet_windowConfig [ConnectedSpace G.
   have _ := @eventually_analyticAt_chainLandauConfig
   have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
   sorry
-
-/-- **`J(U(B))` is real analytic in `B` at `0`** (Supplement `S-prop:current-terms`(c): "Expand
-`J(U_{k+1}(e^{iB})) = j₁(B) + j₂(B) + ⋯`"): in the regime, at every level `j ≤ n` on every torus
-of the chain.  The current is a real analytic function of the entries of the configuration, and
-`U(B)` is real analytic in `B` at `0` (`eventually_analyticAt_chainLandauConfig`). -/
-theorem eventually_analyticAt_levelCurrent_windowConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
-      (q : Site ((P.chainScales n m).cellNum (n + 1))),
-        AnalyticAt ℝ (fun B ↦ P.levelCurrent n m j hj (P.windowConfig n m q B)) 0 := by
-  have _ := @eventually_analyticAt_chainLandauConfig
-  sorry
-
-/-- **Near `B = 0` the projected current is `J(U(B))`**, the currents of the levels at `U(B)`
-being invariant under `T_p` (`eventually_levelCurrent_windowConfig_mem`). -/
-theorem eventually_coe_windowLevelCurrent [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-          ∀ᶠ B in 𝓝 0, (P.windowLevelCurrent n m j hj q B : P.LevelCurrents n m j hj) =
-            P.levelCurrent n m j hj (P.windowConfig n m q B) := by
-  filter_upwards [eventually_levelCurrent_windowConfig_mem] with P hP n m hm j hj q
-  filter_upwards [hP n m hm j hj q] with B hB
-  exact congrArg Subtype.val
-    (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self (⟨_, hB⟩ :
-      P.invariantLevelCurrents n m j hj q))
 
 /-- **The part of the second order** (Supplement `S-prop:current-terms`(c): "since `𝓕(U, 0) = 0`
 and `J(1) = 0`, the part of second order of `𝒥^{(k)}` is
@@ -451,7 +566,7 @@ theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
   have hlog : P.windowCurrentLogDet n m j hj q =ᶠ[𝓝 0] fun B ↦
       ∑ O ∈ (planeWave q).nonzeroBlochPairs, P.levelCurrentLogDet n m j hj
         (P.levelTranslationHom n m j) (planeWave q) O (P.windowConfig n m q B) (g B) := by
-    filter_upwards [hcoe n m hm j hj q] with B hB
+    filter_upwards [hcoe n m j hj q] with B hB
     simp only [windowCurrentLogDet, g, hB]
   rw [hsum, polarisation_congr hlog, polarisation, polarisation,
     fderiv_fderiv_sum _ fun O hO ↦ (key O hO).1, fderiv_fderiv_sum _ fun O hO ↦ (key O hO).2.1]
@@ -470,7 +585,7 @@ bounded by `S-lem:one-loop-lipschitz` and `S-lem:coercive-step`, and `τ` annihi
 gradients because `Θ₁` does (step (e)).
 
 The symmetric `K(U, j)` of `stepUnitForm` gives the source's `𝓕_{jj}[j₁, j₁]` because the leg is
-`j₁ = 𝐇(1) A₁` (`eventually_windowCurrentLeg_eq_hessLin`, sorried) and the antisymmetric part of
+`j₁ = 𝐇(1) A₁` (`eventually_windowCurrentLeg_eq_hessLin`) and the antisymmetric part of
 the source's form vanishes at `U = 1` on such currents
 (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`). -/
 theorem exists_currentPolarisationSplit_currentStepSymbol [ConnectedSpace G.carrier]

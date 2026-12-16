@@ -209,7 +209,7 @@ theorem eventually_levelNormalisation_chainLandauConfig [ConnectedSpace G.carrie
 
 /-- **`U_{j+1}(B)` commutes with the translations of `T^{(j+1)}`** (Supplement
 `S-lem:top-taylor`(i): "`A(τ)` … commute[s] with the translations of `T^{(k)}`", in part): in the
-regime, on every torus of the chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1`
+regime, on every torus of the chain, at every level `j + 1 ≤ n + 1`
 and for every translation `h` of `T^{(j+1)}` by a site `a`, the configuration in the Landau gauge
 of the translated field `hB` is the translate by the lift `ĥ` of `h` to the fine lattice of that
 of `B`, for `B` near `0`.  In particular `U_{j+1}(B)` is invariant under the translations which
@@ -228,8 +228,7 @@ Lean the lift of the translation is an isometry of the torus sequence
 trivial Landau family, so it agrees with `trivialLandauField` near `0`
 (`RetainedVariational.exists_trivialLandauField_translate`). -/
 theorem levelLandauConfig_translate [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n)
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
         (a : Site ((P.chainScales n m).cellNum (j + 1))),
         ∀ᶠ B in 𝓝 0, P.levelLandauConfig n m j hj ((LatticeSymm.translation a).fieldEquiv _ B) =
           AverageHolo.act (((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)).liftSymm
@@ -237,7 +236,7 @@ theorem levelLandauConfig_translate [ConnectedSpace G.carrier] :
   obtain ⟨Mc, hθ⟩ := exists_trivialLandauField_translate G.lieInput_of_compactSpace
     G.isClosed_mats G.isConnected_carrier L
   filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, max Mc L, fun P _ h ↦ h⟩]
-    with P hMc n m _ j hj a
+    with P hMc n m j hj a
   -- the statement reads `j + 1 ≤ k` from `Nat.succ_le_succ hj : j.succ ≤ n.succ`, along which
   -- `rw` fails; the proof works with `hk`
   have hk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj

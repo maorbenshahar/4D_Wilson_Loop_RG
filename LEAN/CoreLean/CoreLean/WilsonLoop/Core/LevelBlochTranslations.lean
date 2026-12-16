@@ -357,7 +357,7 @@ theorem eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig
                 G.lieInput_of_compactSpace) ψ₀
               (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j) := by
   filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hP n m hm
-  filter_upwards [hP n m hm n le_rfl] with B hB H _ θ ψ₀ hθ
+  filter_upwards [hP n m n le_rfl] with B hB H _ θ ψ₀ hθ
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
     fun y hy ↦ hB (θ y) (hθ y hy)
   exact ⟨P.isKerIntertwining_chainGaugeInvariantHessian hU,

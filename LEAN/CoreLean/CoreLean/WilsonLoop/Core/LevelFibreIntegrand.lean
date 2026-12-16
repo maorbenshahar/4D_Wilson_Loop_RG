@@ -177,7 +177,7 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional
   have hU : ∀ᶠ B in 𝓝 0, ∀ y ∈ (planeWave q).ker, P.IsTopTranslationInvariant n m
       (P.chainLandauConfig n m (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B))
       (θ y) :=
-    eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hinv n m hm n le_rfl) q
+    eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hinv n m n le_rfl) q
   -- the two families have their integrands as sums over the fibres
   have hS := hasPlaneWaveFibreSum_sum_log_det_configFamily
     (isComplexification_bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
