@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
 import CoreLean.WilsonLoop.Core.LevelStepLie
@@ -55,10 +56,14 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
 * `eventuallyEq_gaussianTotal_comp_planeWaveAverage`: the window identity for the functions.
 * `polarisationSymbol_gaussianTotal_eq_window`: `S-eq:window-identity` for the symbols, at every
   label `q` (the source states it at `q ≠ 0`, which the proof does not use).
+* `eventually_hasPlaneWaveFibreSum_windowFunctional`: the symbols of the coset sums of `F_j` are
+  the sums over the fibres of their one-loop integrands (`S-sec:symbols`, "Symbols").
+* `exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand`: the sums over
+  the fibres of the integrand of the top level are the means over the momenta of integrands with
+  three singular points of degree `2`, with bounds uniform in the step (`S-sec:symbols`,
+  "Symbols"; `S-prop:top-level` (e)); **sorried**.
 * `exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean`: the coset sums of the
-  top level are the means over the momenta of integrands with three singular points of degree `2`,
-  with bounds uniform in the step
-  (`S-sec:symbols`, "Symbols"; `S-prop:top-level` (e)); **sorried**.
+  top level are these means, on the later tori of the chain.
 * `tendsto_topWindowSymbol_of_eventually_eq_torusMean`: coset sums of the top level which are means
   of an integrand converge to its integral along the chain.
 * `tendsto_topWindowSymbol`: the coset sums of the top level converge along the chain, from the
@@ -396,60 +401,74 @@ theorem currentTermSymbol_zero (j : ℕ) : P.currentTermSymbol j 0 = 0 := by
   simp only [currentTermSymbol, currentWindowSymbol_zero]
   exact tendsto_const_nhds.limUnder_eq
 
-/-- **The coset sums of the functional of the top level are means over the momenta of one
-integrand** (Supplement `S-sec:symbols`, "Symbols": "the second-order coefficient in `t` of each
-quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`, where `𝓜` is the
-one-loop integrand of its Bloch form … For `N` larger than the ranges of the local operators the
-fibre of each operator at `U = 1` is its infinite-volume symbol … We put
+/-- **The coset sums of the functionals of the levels have their one-loop integrands as sums over
+the fibres** (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`): in
+the regime, on every torus of the chain which admits the step `n + 1`, at every label `q` of
+`T^{(n+1)}` and every level `j ≤ n + 1`, `F_j(U(B))` is of class `C²` at `0` and
+`Π̂_{F_j}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_j(χ)` for `𝓜_j = levelFibreIntegrand`: near `0` it is the
+closed form of `S-eq:two-brackets`
+(`eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional`), which has these sums
+(`eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional`). -/
+theorem eventually_hasPlaneWaveFibreSum_windowFunctional [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
+          HasPlaneWaveFibreSum (P.windowFunctional n m q j) q (P.levelFibreIntegrand n m q j) := by
+  filter_upwards [eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional,
+    eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional] with P hW hF n m hm q j hj
+  exact (hF n m hm q j hj).congr (hW n m hm q j hj)
+
+/-- **The sums over the fibres of the integrand of the top level are means over the momenta of
+one integrand** (Supplement `S-sec:symbols`, "Symbols": "the second-order coefficient in `t` of
+each quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`, where `𝓜`
+is the one-loop integrand of its Bloch form … For `N` larger than the ranges of the local
+operators the fibre of each operator at `U = 1` is its infinite-volume symbol … We put
 `Π^N(p) := N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`"; `S-prop:top-level` (e): the integrand of `F_k` has the
 singular points `0, ∓p₀`, "at each the singularity has the degree `2`", and "the constants `C` of
 (b)–(d) do not depend on `p₀`", nor on `k`): in the regime there are integrands `𝓜_n`, one for
 every step `n + 1`, with singularities of degree at most `2` at the points `p' ≡ 0, ∓p`
 (`IsInfiniteVolumeIntegrand {-1, 0, 1} 2`), with bounds uniform in `n` on the compact sets of
-momenta `p ≢ 0`, `2p ≢ 0` (`IsUniformInfiniteVolumeIntegrand`), such that, at every label `q` of
-`T^{(n+1)}` on a torus `𝕋_{m₀}` of the chain with `q ≠ 0` and `2q ≠ 0`, of momentum `p`, the coset
-sums `|T^{(n+1)}|⁻¹ Π^{(m)}_{F_{n+1}}` on the tori `𝕋_m`, `m` large, are the means
-`N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_n(p', p)` over the momenta of `T^{(n+1)}` on `𝕋_m`.  The uniformity in `n`
-gives the bound of `S-prop:top-level` (`exists_norm_topLevelSymbol_le`).
+momenta `p ≢ 0`, `2p ≢ 0` (`IsUniformInfiniteVolumeIntegrand`), such that on the tori `𝕋_m` of
+the chain, `m` large, at every label `q` of `T^{(n+1)}` with `q ≠ 0` and `2q ≠ 0`, of momentum
+`p`, the mean `N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_n(p', p)` over the momenta of `T^{(n+1)}` is
+`N_m^{-4} Σ_{χ ∉ ℤψ_q}` of the one-loop integrand of the top level (`levelFibreIntegrand`).
 
-The integrand is the fibre trace `tr(a(p')⁻¹v²) - tr(a(p')⁻¹v¹a(p' ± p)⁻¹v¹)` of the second-order
-coefficient of the `log det` of the blocks, read on the Bloch fibres
-(`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap`), and the sum over the characters
-off `ℤψ_q` is a mean over the momenta (`sum_not_mem_zmultiples_planeWave_eq_torusMean`).  The
-hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the sesquilinear symbol `W_q^* Π W_q`
+The right side is the symbol of the functional of the top level at `q`
+(`eventually_hasPlaneWaveFibreSum_windowFunctional`), so the statement does not depend on the
+representative of the closed form from which `levelFibreIntegrand` is read.  It is a statement
+about the sums over the fibres, not about `levelFibreIntegrand` fibre by fibre: by a hand estimate,
+not checked in Lean, `levelFibreIntegrand` has singularities of degree `4` at `p' = 0` (see
+`Core/LevelFibreIntegrand.lean`), while the source's `𝓜_n`, with the same sums, is read from the
+splitting `S-eq:top-split`, on the fixed transverse space `T₀`.
+
+The hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the sesquilinear symbol `W_q^* Π W_q`
 (`planeWaveSymbol`), which has no `B₊B₊` terms, appears not to need it (tentative).
 `IsInfiniteVolumeIntegrand {-1, 0, 1} 2` asks, for each `n`, for bounds uniform on the compact
 sets of momenta `p ≢ 0`, which may contain points with `2p ≡ 0`: beyond the source's (e), which
 takes `2p ≢ 0`.  It should still hold, since each term of the integrand is singular at only two of
 the points `0, ∓p`.  The bounds uniform in `n` are asked on the compact sets of momenta `p ≢ 0`,
 `2p ≢ 0` only, as in the source. -/
-theorem exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
+theorem exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L,
       ∃ M : ℕ → EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
         IsUniformInfiniteVolumeIntegrand {-1, 0, 1} 2
           {p | 0 < momentumDist p ∧ 0 < momentumDist (2 • p)} M ∧
-        ∀ n m₀ : ℕ, ∀ q : Site ((P.chainScales n m₀).cellNum (n + 1)), q ≠ 0 → 2 • q ≠ 0 →
-          ∀ᶠ m in atTop, P.topWindowSymbol n m (momentum q) =
-            torusMean (momentumMultiples (torusMomentum q)) (M n · (torusMomentum q))
-              ((P.chainScales n m).cellNum (n + 1)) := by
-  -- The planned proof.  (i) The symbol at the plane wave of `q` is a sum of second derivatives
-  -- of `F_k(U(B))` along the real plane waves `t ↦ t (ℜB) T_a`, `t ↦ t (ℑB) T_a`
-  -- (`star_dotProduct_planeWaveSymbol_mulVec_eq_sum_deriv_deriv`).  (ii) Near `0`, `F_k(U(B))` is
-  -- the closed form `Σ_{𝒪 ≠ ℤp} (-½ log det S - ½ log det(D̄ᵀ S⁻¹ D̄))` on the blocks
-  -- (`eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional`), whose second derivative
-  -- along a curve of operators commuting with `T_p` is the sum over the characters `χ ∉ ℤψ_q` of
-  -- the fibre integrand `tr(Q_χ (bA'')~) - tr(Q_χ (bA'bA')~)` on the complex fields
-  -- (`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually`), whose
-  -- translations complexify those of the real fields (`isComplexification_bondTranslationRep`),
-  -- the operators being analytic in `B`.  (iii) A sum over the characters `χ ∉ ℤψ_q` is `N^4`
-  -- times the mean over the momenta off `ℤp + 2πℤ^4`
-  -- (`sum_not_mem_zmultiples_planeWave_eq_torusMean`); there
-  -- the label `q` on `𝕋_{m₀}` is first lifted to the label of `T^{(n+1)}` on `𝕋_m` with the same
-  -- momentum (`torusMomentum`), and the plane wave and the characters are those of `𝕋_m`.
-  -- (iv) At `U = 1` the complex extensions of `h`, `Q̃_j`, `D̄_j` commute with all the
-  -- translations (`isIntertwiningMap_extendHom_chainLevelStep_one`, …), so that with the
-  -- fundamental chart of the translations `ψ_j` of `T^{(n+1)}` on the level `j`, whose cell
+        ∀ n, ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → 2 • q ≠ 0 →
+          torusMean (momentumMultiples (torusMomentum q)) (M n · (torusMomentum q))
+              ((P.chainScales n m).cellNum (n + 1)) =
+            (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ •
+              ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
+                P.levelFibreIntegrand n m q (n + 1) χ := by
+  -- The planned proof.  The sum over the fibres is that of the source's representative of the
+  -- closed form, `S-eq:top-split`, with the transverse operator `T₀`; its integrand is the fibre
+  -- trace `tr(a(p')⁻¹v²) - tr(a(p')⁻¹v¹a(p' ± p)⁻¹v¹)` of the second-order coefficient of the
+  -- `log det` of the blocks (`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap`),
+  -- and the sum over the fibres off `ℤψ_q` is `N^4` times the mean over the momenta off
+  -- `ℤp + 2πℤ^4` (`inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean`).  At `U = 1` the
+  -- complex extensions of `h`, `Q̃_j`, `D̄_j` commute with all the translations
+  -- (`isIntertwiningMap_extendHom_chainLevelStep_one`, …), so that with the fundamental chart
+  -- of the translations `ψ_j` of `T^{(n+1)}` on the level `j`, whose cell
   -- `Fin 4 → Fin (L^{n+1-j})` does not depend on the torus (`ZeroCouplingSetting.towerChart`),
   -- they act on the Bloch waves through their fibres on a cell, and the fibres compose
   -- (`Representation.IsIntertwiningMap.blochFibre_comp`).  Every fibre trace `tr(Q_χ f̃)` is the
@@ -468,14 +487,13 @@ theorem exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
   -- their locality, `exists_hasLimitKernel_chainLevelStep_one`; for `h(1) = 𝐇(1)`, that of the
   -- Hessian), and the symbols of the operators commuting with the translations of `T^{(n+1)}`
   -- (`isIntertwiningMap_translation_complexChainLevelStep_one`, …) compose
-  -- (`HasFibreSymbol.comp`).  What remains: the source's finer rule that `A'` shifts the
+  -- (`HasFibreSymbol.comp`).  What remains: the representative `S-eq:top-split` with the same
+  -- sums over the fibres as `levelFibreIntegrand`; the source's finer rule that `A'` shifts the
   -- quasi-momentum by `±p` only (`χ' ∈ {χ ± ψ_q}`); the components of `A'`, `A''` likewise
   -- independent of the torus, so that the fibre integrand is `M(p', p)` for one `M`; and `M` has
-  -- singularities of degree at most `2` at `0, ∓p`.
-  have _ := @star_dotProduct_planeWaveSymbol_mulVec_eq_sum_deriv_deriv.{0}
+  -- singularities of degree at most `2` at `0, ∓p`, with bounds uniform in `n`.
   have _ := @Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually.{0, 0, 0}
-  have _ := @isComplexification_bondTranslationRep.{0}
-  have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
+  have _ := @inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean
   have _ := @ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelStep_one.{0}
   have _ := @ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelGaugeAction_one.{0}
   have _ := @ZeroCouplingSetting.isIntertwiningMap_extend_chainGaugeInvariantHessian_one.{0}
@@ -498,6 +516,48 @@ theorem exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
   have _ := @Representation.trace_isotypicProj_comp_comp.{0, 0, 0, 0, 0, 0, 0}
   have _ := @Representation.IsKerIntertwining.blochComponent_of_ne.{0, 0, 0, 0, 0, 0, 0}
   sorry
+
+/-- **The coset sums of the functional of the top level are means over the momenta of one
+integrand** (Supplement `S-sec:symbols`, "Symbols", and `S-prop:top-level` (e)): in the regime
+there are integrands `𝓜_n`, one for every step `n + 1`, with singularities of degree at most `2`
+at the points `p' ≡ 0, ∓p` (`IsInfiniteVolumeIntegrand {-1, 0, 1} 2`), with bounds uniform in `n`
+on the compact sets of momenta `p ≢ 0`, `2p ≢ 0` (`IsUniformInfiniteVolumeIntegrand`), such that,
+at every label `q` of `T^{(n+1)}` on a torus `𝕋_{m₀}` of the chain with `q ≠ 0` and `2q ≠ 0`, of
+momentum `p`, the coset sums `|T^{(n+1)}|⁻¹ Π^{(m)}_{F_{n+1}}` on the tori `𝕋_m`, `m` large, are
+the means `N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_n(p', p)` over the momenta of `T^{(n+1)}` on `𝕋_m`.  The
+uniformity in `n` gives the bound of `S-prop:top-level` (`exists_norm_topLevelSymbol_le`).
+
+On `𝕋_m`, `m` large, the label `q` of `𝕋_{m₀}` is the label `q'` of `T^{(n+1)}` with the same
+momentum (`Scales.tendsto_cellNum_torusChain_torusSides`, `eventually_exists_torusMomentum_eq`),
+the coset sum at `p` is the symbol of `F_{n+1}` at `q'`, which is the sum over the fibres of its
+one-loop integrand (`eventually_hasPlaneWaveFibreSum_windowFunctional`), and that sum is the mean
+of `𝓜_n` (`exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand`). -/
+theorem exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L,
+      ∃ M : ℕ → EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
+        IsUniformInfiniteVolumeIntegrand {-1, 0, 1} 2
+          {p | 0 < momentumDist p ∧ 0 < momentumDist (2 • p)} M ∧
+        ∀ n m₀ : ℕ, ∀ q : Site ((P.chainScales n m₀).cellNum (n + 1)), q ≠ 0 → 2 • q ≠ 0 →
+          ∀ᶠ m in atTop, P.topWindowSymbol n m (momentum q) =
+            torusMean (momentumMultiples (torusMomentum q)) (M n · (torusMomentum q))
+              ((P.chainScales n m).cellNum (n + 1)) := by
+  filter_upwards [exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand
+    hsimple, eventually_hasPlaneWaveFibreSum_windowFunctional] with P ⟨M, hM, hmean⟩ hF
+  refine ⟨M, hM, fun n m₀ q hq hq2 ↦ ?_⟩
+  -- on the later tori, the label of `T^{(n+1)}` with the momentum of `q`
+  filter_upwards [hmean n, Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
+      (h3 := P.three_le_L) (n := n) (e := P.e),
+    (Scales.tendsto_cellNum_torusChain_torusSides (n + 1) m₀ q).eventually
+      (eventually_exists_torusMomentum_eq q)] with m hm hstep hex
+  obtain ⟨q', hq'⟩ : ∃ q' : Site ((P.chainScales n m).cellNum (n + 1)),
+      torusMomentum q' = torusMomentum q := hex
+  have hp : momentum q' = momentum q := by
+    rw [momentum_eq_ofLp_torusMomentum, hq', momentum_eq_ofLp_torusMomentum]
+  have hw := isWindowMomentum_momentum_iff.2 ⟨hq, hq2⟩
+  rw [topWindowSymbol, ← hp, atMomentum_momentum, ite_eq_right (hw.label_ne_zero hp),
+    (hF n m hstep q' (n + 1) le_rfl).planeWaveSymbol_eq, ← hq',
+    hm q' (hw.label_ne_zero hp) (hw.two_nsmul_label_ne_zero hp)]
 
 /-- **Coset sums of the top level which are means of an integrand converge to its integral**
 along the chain (`IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain`, Supplement
