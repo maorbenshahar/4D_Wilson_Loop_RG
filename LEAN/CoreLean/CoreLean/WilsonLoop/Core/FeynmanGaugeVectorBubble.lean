@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
+import CoreLean.WilsonLoop.Core.FeynmanGaugeVertex
 import CoreLean.WilsonLoop.Core.LatticeBubbleLaplacianFactor
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
 
@@ -14,19 +14,12 @@ with an affine part at `0`, with the lattice bubble `I_v` of the vector numerato
 
 ## The vertex
 
-The vertex of first order of `𝐇 + D Dᵀ` at the plane waves is, on the components `ρ, σ` of the
-fibre and with `⁅X, ·⁆ = i ad X` on `𝔤^c` (`extendAd`),
-
-`s₁(p', p)_ν[X] = e^{-ip_ν/2} (D(p' + p) v(p', p)_ν D(p')^*) ⊗ ⁅X, ·⁆`,
-`v(ℓ, ξ)_ν = -i W(ℓ, ξ)_ν + ½ (s(ℓ) - s(ℓ + ξ)) E_νν`
-
-(`bareFeynmanGaugeSymbols_s₁_apply`, `feynmanGaugeMidpointVertex`): the vector vertex
-`W(ℓ, ξ)_ν = (W(ℓ, ξ)_ρσ,ν)_ρσ` of `M̃` of `S-eq:vertex-symbols` (`vectorVertexSymbol`), read in
-the midpoint phases, plus a term of the changes of chart which carries the factor
-`s(ℓ) - s(ℓ + ξ)` and sits on the entry `(ν, ν)`: the vertex of first order of the conjugate
-`(1 + c ⁅b, ·⁆)ᵀ s (1 + c ⁅b, ·⁆)` of the Laplacian `s · 1` by a change of chart whose part of
-first order is a multiple of `⁅b, ·⁆` on the bond (`S-eq:chart-change`: `T = 1 - (i/2) ad b +
-O(b²)`; the charts of the Lean operators `𝐇` and `D` contribute their own such term).
+The vertex of first order of `𝐇 + D Dᵀ` at the plane waves is
+`s₁(p', p)_ν[X] = e^{-ip_ν/2} (D(p' + p) v(p', p)_ν D(p')^*) ⊗ ⁅X, ·⁆` with
+`v(ℓ, ξ)_ν = -i W(ℓ, ξ)_ν + ½ (s(ℓ) - s(ℓ + ξ)) E_νν` (`bareFeynmanGaugeSymbols_s₁_apply`,
+`feynmanGaugeMidpointVertex`, in `FeynmanGaugeVertex`): the vector vertex `W` of `M̃` of
+`S-eq:vertex-symbols` in the midpoint phases, plus the term of the change of chart of
+`S-eq:chart-change`, with the sign of the chart `X ↦ e^{iX} U` of the Lean family.
 
 ## The bubble
 
@@ -45,31 +38,21 @@ infrared lemma comes from `M̃` alone: `N_v + (s(ℓ) - s(ℓ + ξ)) G` itself i
 
 ## Main definitions
 
-* `feynmanGaugeMidpointVertex ℓ ξ ν`: the vertex of first order of `𝐇 + D Dᵀ` in the midpoint
-  phases, a matrix on the components.
 * `vectorChartNumerator ℓ ξ`: the part of the numerator of the bubble which carries the factor
   `s(ℓ) - s(ℓ + ξ)`.
 
 ## Main statements
 
-* `bareFeynmanGaugeSymbols_s₁_apply` (**sorried**), `bareFeynmanGaugeSymbols_s₁'_eq`: the
-  vertices of first order of `𝐇 + D Dᵀ`.
 * `oneLoopBubbleNumerator_bareFeynmanGaugeSymbols`: `N = κ D (N_v + (s - s') G) D^*`.
 * `latticeBubble_oneLoopBubbleNumerator_bareFeynmanGaugeSymbols`: the bubble is
   `κ D(ξ) I_{N_v + (s - s') G}(ξ) D(ξ)^*`.
-* `Asymptotics.AdmitsAffinePart.midpointPhase_mul_mul_conjTranspose`: the conjugation by `D(ξ)`
-  keeps an affine part at `0`.
 * `admitsAffinePart_vectorBubble_sub_midpointPhase_mul_mul_conjTranspose`:
   `B_v(ξ) - κ D(ξ) I_v(ξ) D(ξ)^*` has an affine part at `0`.
 
 ## Implementation notes
 
-The formula for the vertex (`bareFeynmanGaugeSymbols_s₁_apply`) was found by evaluating the Lean
-symbols — the derivatives at `0` of the plaquette coefficients of the Hessian
-(`levelHessianCoeff`, `bondStencilVertexSymbol_eq`), whose derivative in the direction `X` of the
-bond `m` of a plaquette is `c_{klm} ⁅X, ·⁆` with explicit `c_{klm} ∈ {0, ±½}`, plus
-the Leibniz rule for `D Dᵀ` — numerically at random momenta, against `vectorVertexSymbol`; its
-proof in Lean is the next step.
+The numerator `N_v + (s(p') - s(p' + p)) G` was checked numerically against the Lean symbols at
+random momenta (`~/git/YM/worklog/numerics/vector-vertex/`, `vcc-check3.py`).
 
 ## References
 
@@ -85,100 +68,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
-
-/-! ### The vector vertex -/
-
-section VectorVertex
-
-variable {ι : Type*}
-
-/-- **The diagonal of the vector vertex is the convective vertex**:
-`W(ℓ, ξ)_ρρ = cos(ξ_ρ/2) (2ℓ + ξ)^`, the magnetic vertex vanishing on the diagonal. -/
-theorem vectorVertexSymbol_self [Fintype ι] [DecidableEq ι] (ℓ ξ : EuclideanSpace ℝ ι) (ρ : ι) :
-    vectorVertexSymbol ℓ ξ ρ ρ = Real.cos (ξ ρ / 2) • ghostVertexSymbol ℓ ξ := by
-  simp [vectorVertexSymbol, magneticVertex_self]
-
-/-- **The ghost vertex is periodic in the loop momentum** modulo `2π ℤ^ι`:
-`(2(ℓ + γ) + ξ)^ = (2ℓ + ξ)^`, `sin(x + 2πn) = sin x`. -/
-theorem ghostVertexSymbol_add_of_mem_cubicLattice {γ : EuclideanSpace ℝ ι}
-    (hγ : γ ∈ cubicLattice ι π) (ℓ ξ : EuclideanSpace ℝ ι) :
-    ghostVertexSymbol (γ + ℓ) ξ = ghostVertexSymbol ℓ ξ := by
-  ext μ
-  obtain ⟨n, hn⟩ := mem_cubicLattice.1 hγ μ
-  rw [ghostVertexSymbol_apply, ghostVertexSymbol_apply, PiLp.add_apply, ← hn,
-    show (n : ℝ) * (2 * π) + ℓ μ + ξ μ / 2 = ℓ μ + ξ μ / 2 + n * (2 * π) by ring,
-    Real.sin_add_int_mul_two_pi]
-
-end VectorVertex
-
-/-! ### The vertices of first order of the Feynman gauge family -/
-
-section Vertices
-
-/-- **The vertex of first order of `𝐇 + D Dᵀ` in the midpoint phases**, a matrix on the
-components of the fibre (Supplement `S-eq:vertex-symbols`, `S-eq:chart-change`):
-`v(ℓ, ξ)_ν = -i W(ℓ, ξ)_ν + ½ (s(ℓ) - s(ℓ + ξ)) E_νν`, with the vector vertex
-`W(ℓ, ξ)_ν = (W(ℓ, ξ)_ρσ,ν)_ρσ` of `M̃` (`vectorVertexSymbol`) — the vertex `W ad X` with
-`ad X = -i ⁅X, ·⁆` — and the term of the changes of chart on the entry `(ν, ν)`. -/
-def feynmanGaugeMidpointVertex (ℓ ξ : EuclideanSpace ℝ (Fin 4)) (ν : Fin 4) :
-    Matrix (Fin 4) (Fin 4) ℂ :=
-  -Complex.I • Matrix.of (fun ρ σ ↦ (vectorVertexSymbol ℓ ξ ρ σ ν : ℂ)) +
-    (((Del0 ℓ.ofLp - Del0 (ℓ + ξ).ofLp) / 2 : ℝ) : ℂ) • Matrix.single ν ν 1
-
-theorem feynmanGaugeMidpointVertex_apply (ℓ ξ : EuclideanSpace ℝ (Fin 4)) (ν ρ σ : Fin 4) :
-    feynmanGaugeMidpointVertex ℓ ξ ν ρ σ =
-      -Complex.I * vectorVertexSymbol ℓ ξ ρ σ ν +
-        if ρ = ν ∧ σ = ν then (((Del0 ℓ.ofLp - Del0 (ℓ + ξ).ofLp) / 2 : ℝ) : ℂ) else 0 := by
-  simp only [feynmanGaugeMidpointVertex, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply,
-    Matrix.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
-  congr 1
-  refine if_congr ⟨fun h ↦ ⟨h.1.symm, h.2.symm⟩, fun h ↦ ⟨h.1.symm, h.2.symm⟩⟩ rfl rfl
-
-variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
-
-/-- **The vertex of first order of the Feynman gauge family at the plane waves** (Supplement
-`S-eq:vertex-symbols`, `S-lem:naive-continuum`, `S-eq:chart-change`): on the components of the
-fibre, `s₁(p', p)_ν[X] = e^{-ip_ν/2} (D(p' + p) v(p', p)_ν D(p')^*) ⊗ ⁅X, ·⁆`, with the vertex
-`v(ℓ, ξ)_ν = -i W(ℓ, ξ)_ν + ½ (s(ℓ) - s(ℓ + ξ)) E_νν` in the midpoint phases
-(`feynmanGaugeMidpointVertex`): the source's vertex `W ad X` of `M̃` of `S-eq:vertex-symbols`
-(`vectorVertexSymbol`, `ad X = -i ⁅X, ·⁆`), changed to the phases of the base points of the bonds
-by `D(ξ) = diag(e^{iξ_μ/2})` (`midpointPhase`) on the components and by `e^{-ip_ν/2}` on the
-background, plus the term of first order of the changes of chart, `½ (s(p') - s(p' + p))` on the
-entry `(ν, ν)`, a multiple of the commutator of the Laplacian `s · 1` with `⁅b, ·⁆`.
-
-The vertex of `𝐇` is that of its bond-local stencil (`bareLevelHessianSymbols`,
-`bondStencilVertexSymbol_eq`): the derivative at `0` of the coefficient `levelHessianCoeff` of
-the plaquette `p_{μν}` from its bond `l` to its bond `k`, in the direction `X` on its bond `m`,
-is `c_{klm} ⁅X, ·⁆`, `c_{klm} = ε_k ([m = 0][l = 1] - [m = 3][l = 2]) - ε_l ([m = 0][k = 1] -
-[m = 3][k = 2]) + ½ ε_k ε_l ε_m σ(l, k)` with `ε = (1, 1, -1, -1)` and the sign `σ` of the order
-`2 < 3 < 0 < 1` of `plaqPairs`; that of `D Dᵀ` is given by the Leibniz rule
-(`VertexSymbols.comp`, `bareCovariantDerivativeSymbols`,
-`bareAdjointCovariantDerivativeSymbols`).
-
-**Sorried**: the derivatives of the plaquette coefficients and the trigonometric identity which
-sums them are not formalised; the identity was checked numerically (implementation notes). -/
-theorem bareFeynmanGaugeSymbols_s₁_apply (p' p : EuclideanSpace ℝ (Fin 4)) (ν : Fin 4)
-    (X : LieSpace hG) :
-    (bareFeynmanGaugeSymbols hG).s₁ p' p ν X =
-      Complex.exp (-(Complex.I * ((p ν / 2 : ℝ) : ℂ))) • cellOperator fun b a : Fin 4 × Unit ↦
-        (midpointPhase (p' + p) * feynmanGaugeMidpointVertex p' p ν * (midpointPhase p')ᴴ)
-          b.1 a.1 • extendAd hG X := by
-  sorry
-
-/-- **The vertex of first order of the Feynman gauge family at the conjugate plane waves** is
-that at the plane waves of `-p`: `s₁'(p', p) = s₁(p', -p)`, for the stencil of `𝐇` by definition
-(`bareLevelHessianSymbols`) and for `D Dᵀ` by the Leibniz rule, `p' - p = p' + (-p)`. -/
-theorem bareFeynmanGaugeSymbols_s₁'_eq (p' p : EuclideanSpace ℝ (Fin 4)) :
-    (bareFeynmanGaugeSymbols hG).s₁' p' p = (bareFeynmanGaugeSymbols hG).s₁ p' (-p) := by
-  funext μ X
-  simp only [bareFeynmanGaugeSymbols_s₁', bareFeynmanGaugeSymbols_s₁, VertexSymbols.add_s₁',
-    VertexSymbols.add_s₁, Pi.add_apply, VertexSymbols.comp_s₁', VertexSymbols.comp_s₁,
-    bareLevelHessianSymbols_s₁', bareLevelHessianSymbols_s₁, bareCovariantDerivativeSymbols_s₁',
-    bareCovariantDerivativeSymbols_s₁, bareAdjointCovariantDerivativeSymbols_s₁',
-    bareAdjointCovariantDerivativeSymbols_s₁, sub_eq_add_neg, PiLp.neg_apply]
-  rw [show p.ofLp μ + -p'.ofLp μ = -(p'.ofLp μ + -p.ofLp μ) by ring, Complex.ofReal_neg, mul_neg]
-
-end Vertices
 
 /-! ### The numerator of the vector bubble -/
 
@@ -261,11 +150,11 @@ theorem contDiff_vectorChartNumerator {n : WithTop ℕ∞} :
 /-- **The part of the numerator with the factor `s(ℓ) - s(ℓ + ξ)` is periodic** in `ℓ` modulo
 `2π ℤ⁴`, as `(2ℓ + ξ)^` (`ghostVertexSymbol_add_of_mem_cubicLattice`) and `s`
 (`Del0_ofLp_add_of_mem_cubicLattice`) are. -/
-theorem vectorChartNumerator_add_of_mem_cubicLattice {γ : EuclideanSpace ℝ (Fin 4)}
-    (hγ : γ ∈ cubicLattice (Fin 4) π) (ℓ ξ : EuclideanSpace ℝ (Fin 4)) :
-    vectorChartNumerator (γ + ℓ) ξ = vectorChartNumerator ℓ ξ := by
-  rw [vectorChartNumerator, vectorChartNumerator, ghostVertexSymbol_add_of_mem_cubicLattice hγ,
-    add_comm γ ℓ, Del0_ofLp_add_of_mem_cubicLattice ℓ hγ, add_right_comm,
+theorem vectorChartNumerator_add_of_mem_cubicLattice (ℓ ξ : EuclideanSpace ℝ (Fin 4))
+    {γ : EuclideanSpace ℝ (Fin 4)} (hγ : γ ∈ cubicLattice (Fin 4) π) :
+    vectorChartNumerator (ℓ + γ) ξ = vectorChartNumerator ℓ ξ := by
+  rw [vectorChartNumerator, vectorChartNumerator, ghostVertexSymbol_add_of_mem_cubicLattice ℓ ξ hγ,
+    Del0_ofLp_add_of_mem_cubicLattice ℓ hγ, add_right_comm,
     Del0_ofLp_add_of_mem_cubicLattice (ℓ + ξ) hγ]
 
 /-- The midpoint phases of two vertices which compose cancel in the trace:
@@ -299,7 +188,7 @@ theorem oneLoopBubbleNumerator_bareFeynmanGaugeSymbols (p' p : EuclideanSpace �
   ext μ ν
   simp only [oneLoopBubbleNumerator, of_apply, bareFeynmanGaugeSymbols_s₁'_eq,
     bareFeynmanGaugeSymbols_s₁_apply, smul_mul_smul_comm, Module.End.mul_eq_comp,
-    cellOperator_smul_comp, map_smul, trace_cellOperator_smul, add_neg_cancel_right,
+    cellOperator_smul_comp_fst, map_smul, trace_cellOperator_smul_fst, add_neg_cancel_right,
     trace_midpointPhase_mul_mul_conjTranspose_mul, trace_feynmanGaugeMidpointVertex_mul,
     smul_eq_mul, ← Finset.mul_sum, mul_left_comm _ (_ * _)]
   rw [mul_left_comm (_ : ℂ)⁻¹, inv_finrank_mul_sum_trace_extendAd_comp_self, Matrix.smul_apply,
@@ -312,38 +201,6 @@ end Numerator
 /-! ### The vector bubble -/
 
 section Bubble
-
-/-- **The conjugation by the midpoint phases keeps an affine part at `0`**: if `f` has an affine
-part at `0` along `l ≤ 𝓝 0`, so has `ξ ↦ D(ξ) f(ξ) D(ξ)^*`.  With
-`f(ξ) = a₀ + a₁ ξ + O(|ξ|²)`: `D(ξ) a₀ D(ξ)^*` is smooth
-(`contDiff_midpointPhase_mul_mul_conjTranspose`), `D(ξ) (a₁ ξ) D(ξ)^* - a₁ ξ = O(|ξ|²)`
-(`isBigO_midpointPhase_mul_mul_conjTranspose_sub`), and `‖D(ξ)‖ ≤ 1`. -/
-theorem _root_.Asymptotics.AdmitsAffinePart.midpointPhase_mul_mul_conjTranspose {ι : Type*}
-    [Fintype ι] [DecidableEq ι] {f : EuclideanSpace ℝ ι → Matrix ι ι ℂ}
-    {l : Filter (EuclideanSpace ℝ ι)} (hf : AdmitsAffinePart ℝ f 0 l) (hl : l ≤ 𝓝 0) :
-    AdmitsAffinePart ℝ (fun ξ ↦ midpointPhase ξ * f ξ * (midpointPhase ξ)ᴴ) 0 l := by
-  obtain ⟨a₀, a₁, h⟩ := hf
-  rw [hasAffinePart_at_zero_iff] at h
-  have hg : AdmitsAffinePart ℝ (fun ξ ↦ midpointPhase ξ * a₀ * (midpointPhase ξ)ᴴ + a₁ ξ) 0 l :=
-    (((contDiff_midpointPhase_mul_mul_conjTranspose a₀).contDiffAt.admitsAffinePart).mono
-      hl).add a₁.admitsAffinePart
-  have h₁ : (fun ξ ↦ midpointPhase ξ * (f ξ - a₀ - a₁ ξ) * (midpointPhase ξ)ᴴ) =O[l]
-      fun ξ ↦ ‖ξ‖ ^ 2 := by
-    refine (IsBigO.of_bound 1 (.of_forall fun ξ ↦ ?_)).trans h
-    rw [one_mul]
-    refine (norm_mul_le _ _).trans ?_
-    refine (mul_le_of_le_one_right (norm_nonneg _) ?_).trans ?_
-    · rw [conjTranspose_midpointPhase]
-      exact norm_midpointPhase_le _
-    · exact (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _)
-        (norm_midpointPhase_le ξ))
-  have h₂ := isBigO_midpointPhase_mul_mul_conjTranspose_sub (l := l)
-    (a₁.isBigO_id l).norm_right
-  simp only [← sq] at h₂
-  refine hg.congr_of_isBigO ((h₁.add h₂).congr (fun ξ ↦ ?_) fun ξ ↦ ?_)
-  · simp only [Matrix.mul_sub, Matrix.sub_mul]
-    abel
-  · rw [sub_zero]
 
 variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
 
@@ -388,8 +245,8 @@ theorem admitsAffinePart_vectorBubble_sub_midpointPhase_mul_mul_conjTranspose :
           killingConstant hG •
             (midpointPhase ξ * latticeBubble vectorBubbleNumerator ξ * (midpointPhase ξ)ᴴ))
       0 (𝓝 0) := by
-  have hper (γ : EuclideanSpace ℝ (Fin 4)) (hγ : γ ∈ cubicLattice (Fin 4) π) (ℓ ξ) :=
-    vectorChartNumerator_add_of_mem_cubicLattice hγ ℓ ξ
+  have hper (ℓ ξ : EuclideanSpace ℝ (Fin 4)) (γ) (hγ : γ ∈ cubicLattice (Fin 4) π) :=
+    vectorChartNumerator_add_of_mem_cubicLattice ℓ ξ hγ
   have h := ((admitsAffinePart_latticeBubble_laplacianDiff_smul hper
     contDiff_vectorChartNumerator).midpointPhase_mul_mul_conjTranspose le_rfl).const_smul
       (killingConstant hG)

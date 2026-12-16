@@ -60,13 +60,13 @@ theorem latticeBubble_add {N M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace �
 periodic modulo `2π ℤ⁴`, `∫ g(ℓ) / s(ℓ + ξ) = ∫ g(ℓ - ξ) / s(ℓ)` over the Brillouin zone, `s`
 being periodic (`Del0_ofLp_add_of_mem_cubicLattice`, `setIntegral_cube_comp_add`). -/
 theorem setIntegral_cube_inv_Del0_add_smul {g : EuclideanSpace ℝ (Fin 4) → V}
-    (hg : ∀ γ ∈ cubicLattice (Fin 4) π, ∀ ℓ, g (γ + ℓ) = g ℓ) (ξ : EuclideanSpace ℝ (Fin 4)) :
+    (hg : ∀ ℓ, ∀ γ ∈ cubicLattice (Fin 4) π, g (ℓ + γ) = g ℓ) (ξ : EuclideanSpace ℝ (Fin 4)) :
     ∫ ℓ in EuclideanSpace.cube (Fin 4) π, (Del0 (ℓ + ξ).ofLp)⁻¹ • g ℓ =
       ∫ ℓ in EuclideanSpace.cube (Fin 4) π, (Del0 ℓ.ofLp)⁻¹ • g (ℓ - ξ) := by
   have h := setIntegral_cube_comp_add Real.pi_pos
     (f := fun ℓ ↦ (Del0 ℓ.ofLp)⁻¹ • g (ℓ - ξ)) (fun γ hγ ℓ ↦ ?_) ξ
   · simpa only [add_sub_cancel_right] using h
-  · rw [add_comm γ ℓ, Del0_ofLp_add_of_mem_cubicLattice ℓ hγ, add_sub_right_comm, add_comm, hg γ hγ]
+  · rw [add_comm γ ℓ, Del0_ofLp_add_of_mem_cubicLattice ℓ hγ, add_sub_right_comm, hg _ γ hγ]
 
 variable {g : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → V}
 
@@ -92,7 +92,7 @@ private theorem ae_restrict_cube_Del0_ne_zero (ξ : EuclideanSpace ℝ (Fin 4)) 
   exact ⟨(Del0_ofLp_pos h₀).ne', (Del0_ofLp_pos hξ).ne'⟩
 
 variable (hg : Continuous (Function.uncurry g))
-  (hper : ∀ γ ∈ cubicLattice (Fin 4) π, ∀ ℓ ξ, g (γ + ℓ) ξ = g ℓ ξ)
+  (hper : ∀ ℓ ξ, ∀ γ ∈ cubicLattice (Fin 4) π, g (ℓ + γ) ξ = g ℓ ξ)
 include hg hper
 
 /-- The two integrands with one propagator, `g(ℓ, ξ) / s(ℓ + ξ)` and `g(ℓ, ξ) / s(ℓ)`, are
@@ -107,8 +107,7 @@ private theorem integrableOn_cube_inv_Del0_smul_pair (ξ : EuclideanSpace ℝ (F
     (f := fun ℓ ↦ (Del0 ℓ.ofLp)⁻¹ • g (ℓ - ξ) ξ) (fun γ hγ ℓ ↦ ?_) ξ).2
     (integrableOn_cube_inv_Del0_smul (hc ξ))
   · simpa only [add_sub_cancel_right] using h
-  · rw [add_comm γ ℓ, Del0_ofLp_add_of_mem_cubicLattice ℓ hγ, add_sub_right_comm, add_comm,
-      hper γ hγ]
+  · rw [add_comm γ ℓ, Del0_ofLp_add_of_mem_cubicLattice ℓ hγ, add_sub_right_comm, hper _ ξ γ hγ]
 
 /-- **The integrand of the bubble of `(s(ℓ) - s(ℓ + ξ)) g(ℓ, ξ)` is integrable on the Brillouin
 zone** for every `ξ`: it is `g / s(ℓ + ξ) - g / s(ℓ)` almost everywhere
@@ -138,18 +137,19 @@ theorem latticeBubble_laplacianDiff_smul (ξ : EuclideanSpace ℝ (Fin 4)) :
     infiniteVolumeIntegral, ← smul_sub, Fintype.card_fin]
   congr 1
   rw [integral_congr_ae ?_, integral_sub h₁ h₂,
-    setIntegral_cube_inv_Del0_add_smul (fun γ hγ ℓ ↦ hper γ hγ ℓ ξ)]
+    setIntegral_cube_inv_Del0_add_smul (fun ℓ γ hγ ↦ hper ℓ ξ γ hγ)]
   · rfl
   · filter_upwards [ae_restrict_cube_Del0_ne_zero ξ] with ℓ hℓ
     exact latticeBubbleIntegrand_laplacianDiff_smul_eq hℓ.1 hℓ.2
 
-omit hg in
+omit hg hper in
 /-- **A bubble whose numerator carries the factor `s(ℓ) - s(ℓ + ξ)` has an affine part at `0`**
 (Supplement `S-lem:infrared`, last assertion: "the terms with one propagator … are `C^∞` in `ξ`
 and carry no logarithm"): for `g` of class `C²` and periodic in `ℓ` modulo `2π ℤ⁴`, the bubble is
 a difference of two integrals with one propagator and `C²` numerators
 (`latticeBubble_laplacianDiff_smul`), each with an affine part (`hasAffinePart_latticeTadpole`). -/
 theorem admitsAffinePart_latticeBubble_laplacianDiff_smul [CompleteSpace V]
+    (hper : ∀ ℓ ξ, ∀ γ ∈ cubicLattice (Fin 4) π, g (ℓ + γ) ξ = g ℓ ξ)
     (hg : ContDiff ℝ 2 (Function.uncurry g)) :
     AdmitsAffinePart ℝ
       (latticeBubble fun ℓ ξ ↦ (Del0 ℓ.ofLp - Del0 (ℓ + ξ).ofLp) • g ℓ ξ) 0 (𝓝 0) := by

@@ -22,7 +22,10 @@ to `O(|ξ|²)` (`HasAffinePart`, `AdmitsAffinePart`), and this affine part vanis
   to an affine part, with a numerator `N'` of the infrared lemma with the quadratic part of the
   continuum vertices (`exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub`, with
   `N' = vectorBubbleNumerator`: `Core/FeynmanGaugeVectorBubble.lean`, from the formula for the
-  vertex of first order of `𝐇 + D Dᵀ`, `bareFeynmanGaugeSymbols_s₁_apply`, **sorried**); since
+  vertex of first order of `𝐇 + D Dᵀ`, `bareFeynmanGaugeSymbols_s₁_apply` in
+  `Core/FeynmanGaugeVertex.lean`, which rests on two sorried steps: the derivatives of the
+  plaquette coefficients of the Hessian, `fderiv_plaqHessOp_plaqExpChart_zero_single`, and a
+  trigonometric identity, `levelHessianVertexMatrix_add_covariantDerivativeVertexMatrix`); since
   the increments of two bubbles with the same quadratic part agree up to `O(|ξ|²)`,
   `B_v - κ (I_v(ξ) - I_v(0))` has an affine part (`admitsAffinePart_vectorBubble_sub_increment`).
 * **The tadpoles** have an affine part (`S-lem:infrared`, last assertion;
@@ -114,7 +117,7 @@ The proof takes `N' := vectorBubbleNumerator`
 (`admitsAffinePart_vectorBubble_sub_midpointPhase_mul_mul_conjTranspose`, along `𝓝 0`): the
 numerator of `B_v` is `κ D (N_v + (s(ℓ) - s(ℓ + ξ)) G) D^*`
 (`oneLoopBubbleNumerator_bareFeynmanGaugeSymbols`), from the formula for the vertices of first
-order of `𝐇 + D Dᵀ` (`bareFeynmanGaugeSymbols_s₁_apply`, **sorried**), and the bubble of
+order of `𝐇 + D Dᵀ` (`bareFeynmanGaugeSymbols_s₁_apply`), and the bubble of
 `(s(ℓ) - s(ℓ + ξ)) G` is a difference of integrals with one propagator
 (`admitsAffinePart_latticeBubble_laplacianDiff_smul`). -/
 theorem exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub :

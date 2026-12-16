@@ -4,6 +4,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 
 /-!
@@ -39,6 +40,8 @@ conjugating a function `f = O(g)` by `D(ξ)` changes it by `O(|ξ| g)`
   `D f D^* - f = O(|ξ| g)`.
 * `contDiff_midpointPhase`, `contDiff_midpointPhase_mul_mul_conjTranspose`: `D(ξ)` and
   `D(ξ) A D(ξ)^*` are smooth in `ξ`.
+* `Asymptotics.AdmitsAffinePart.midpointPhase_mul_mul_conjTranspose`: the conjugation by `D(ξ)`
+  keeps an affine part at `0`.
 
 ## References
 
@@ -47,7 +50,7 @@ conjugating a function `f = O(g)` by `D(ξ)` changes it by `O(|ξ| g)`
 -/
 
 open Filter Asymptotics Matrix
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator Topology
 
 noncomputable section
 
@@ -188,5 +191,37 @@ theorem contDiff_midpointPhase_mul_mul_conjTranspose {n : WithTop ℕ∞} (A : M
     ContDiff ℝ n fun ξ : EuclideanSpace ℝ ι ↦ midpointPhase ξ * A * (midpointPhase ξ)ᴴ := by
   simp only [conjTranspose_midpointPhase]
   exact (contDiff_midpointPhase.mul contDiff_const).mul (contDiff_midpointPhase.comp contDiff_neg)
+
+/-- **The conjugation by the midpoint phases keeps an affine part at `0`**: if `f` has an affine
+part at `0` along `l ≤ 𝓝 0`, so has `ξ ↦ D(ξ) f(ξ) D(ξ)^*`.  With
+`f(ξ) = a₀ + a₁ ξ + O(|ξ|²)`: `D(ξ) a₀ D(ξ)^*` is smooth
+(`contDiff_midpointPhase_mul_mul_conjTranspose`), `D(ξ) (a₁ ξ) D(ξ)^* - a₁ ξ = O(|ξ|²)`
+(`isBigO_midpointPhase_mul_mul_conjTranspose_sub`), and `‖D(ξ)‖ ≤ 1`. -/
+theorem _root_.Asymptotics.AdmitsAffinePart.midpointPhase_mul_mul_conjTranspose
+    {f : EuclideanSpace ℝ ι → Matrix ι ι ℂ}
+    {l : Filter (EuclideanSpace ℝ ι)} (hf : AdmitsAffinePart ℝ f 0 l) (hl : l ≤ 𝓝 0) :
+    AdmitsAffinePart ℝ (fun ξ ↦ midpointPhase ξ * f ξ * (midpointPhase ξ)ᴴ) 0 l := by
+  obtain ⟨a₀, a₁, h⟩ := hf
+  rw [hasAffinePart_at_zero_iff] at h
+  have hg : AdmitsAffinePart ℝ (fun ξ ↦ midpointPhase ξ * a₀ * (midpointPhase ξ)ᴴ + a₁ ξ) 0 l :=
+    (((contDiff_midpointPhase_mul_mul_conjTranspose a₀).contDiffAt.admitsAffinePart).mono
+      hl).add a₁.admitsAffinePart
+  have h₁ : (fun ξ ↦ midpointPhase ξ * (f ξ - a₀ - a₁ ξ) * (midpointPhase ξ)ᴴ) =O[l]
+      fun ξ ↦ ‖ξ‖ ^ 2 := by
+    refine (IsBigO.of_bound 1 (.of_forall fun ξ ↦ ?_)).trans h
+    rw [one_mul]
+    refine (norm_mul_le _ _).trans ?_
+    refine (mul_le_of_le_one_right (norm_nonneg _) ?_).trans ?_
+    · rw [conjTranspose_midpointPhase]
+      exact norm_midpointPhase_le _
+    · exact (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _)
+        (norm_midpointPhase_le ξ))
+  have h₂ := isBigO_midpointPhase_mul_mul_conjTranspose_sub (l := l)
+    (a₁.isBigO_id l).norm_right
+  simp only [← sq] at h₂
+  refine hg.congr_of_isBigO ((h₁.add h₂).congr (fun ξ ↦ ?_) fun ξ ↦ ?_)
+  · simp only [Matrix.mul_sub, Matrix.sub_mul]
+    abel
+  · rw [sub_zero]
 
 end CoreLean.WilsonLoop

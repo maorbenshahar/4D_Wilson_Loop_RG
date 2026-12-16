@@ -181,6 +181,7 @@ import CoreLean.WilsonLoop.Core.FeynmanGaugeFactorSplitting
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
 import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
 import CoreLean.WilsonLoop.Core.FeynmanGaugeVectorBubble
+import CoreLean.WilsonLoop.Core.FeynmanGaugeVertex
 import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
 import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.FibreMinimiser
