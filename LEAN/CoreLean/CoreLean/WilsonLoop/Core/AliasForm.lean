@@ -61,8 +61,9 @@ namespace CoreLean.WilsonLoop
 
 /-- **The momentum of the alias `p + 2πm` on a lattice `2s + 1` times finer, reduced into
 `(-π, π]^4`**: `(2s + 1)⁻¹(p + 2πm)` (`MomentumSymbols.aliasMomentum`) reduced componentwise
-modulo `2π`.  For the aliases `m ∈ box s` and `p ∈ [-π, π]^4` no reduction is needed (the momentum
-of `S-lem:level-sums`, `momentum_aliasLabel`); for the aliases of a larger box, as those of the
+modulo `2π`.  For the aliases `m ∈ box s` and `p ∈ (-π, π]^4` no reduction is needed
+(`reducedAliasMomentum_eq_aliasMomentum`; the momentum of `S-lem:level-sums`,
+`momentum_aliasLabel`); for the aliases of a larger box, as those of the
 field of a level below `T^{(k)}`, it is the momentum `θ(l)` of the proof of Supplement
 `S-lem:level-sums`, `a_i(p + l)` reduced, which does not depend on the torus
 (`Scales.momentum_aliasLabel_eq_reducedAliasMomentum`). -/
@@ -143,6 +144,9 @@ def levelAliasAmplitude (L k i : ℕ) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) :
   LinearMap.mulLeft ℂ (levelAliasFactor L k i p m) ∘ₗ
     aliasMinimiserLinearMap (Blocks.half L k) p m
 
+/-- The amplitude of the alias at `c`: the factor of the alias times the amplitude of the
+minimiser. -/
+@[simp]
 theorem levelAliasAmplitude_apply (L k i : ℕ) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ)
     (c : Fin 4 → ℂ) (μ : Fin 4) :
     levelAliasAmplitude L k i p m c μ =

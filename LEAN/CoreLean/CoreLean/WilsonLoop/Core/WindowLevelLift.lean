@@ -47,7 +47,7 @@ This file splits the argument, for each of the two parts, into the steps of the 
 
 * `polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge`: `S-lem:level-lift`(iv)
   for the functionals invariant only under the gauge transformations which commute with the
-  translations `T_p`; **sorried**.
+  translations `T_p`, at the average over `T_p` as in the configuration of the window; **sorried**.
 * `star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq`,
   `star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq`: the lifts; **sorried**.
 * `tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol`,
@@ -157,17 +157,30 @@ every level `j ≤ n` and every label `q` of `T^{(n+1)}`, if a functional `F` of
 is invariant, near the minimisers `U_{j+1}(e^{iB'})` of the level, under the gauge transformations
 with values in `G` which commute with the translations `T_p` of `T^{(n+1)}` with `e^{ip·τ} = 1`
 (those which are periodic under the centres of these translations on the fine lattice), and is
-`C²` along the level, then its polarisation along the window at the plane wave `c e^{ip·y}` is the
-polarisation of its function of the level at the derivative of the lift.
+`C²` along the level, then the polarisation of `B ↦ F(U(⟨B⟩_p))`, `⟨B⟩_p` the average of `B` over
+`T_p` (`planeWaveAverage`, as in the configuration of the window `windowConfig`), at the plane wave
+`c e^{ip·y}` is the polarisation of the function of the level at the derivative of the lift.
 
 This is `polarisationForm_comp_chainMinimiser` with the invariance under all the gauge
 transformations weakened to those which commute with `T_p`, which is all that the sums
-`Σ_{𝒪 ≠ ℤp}` over the cosets of `p` have, at the price of reading the polarisation only at the
-plane waves of `p`, which are invariant under `T_p`.  The planned proof is that of
-`polarisationForm_comp_chainMinimiser` on the subspace of the fields invariant under `T_p`: there
-the gauge transformation of `S-lem:level-lift`(i)
-(`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`) can be chosen to commute with `T_p`,
-the minimisers being covariant under the translations. -/
+`Σ_{𝒪 ≠ ℤp}` over the cosets of `p` have.  The average is needed: the polarisation reads the second
+derivative on the whole space of fields, and off the fields invariant under `T_p` the window is
+not a periodic gauge transform of a minimiser of the level, so that `F` is not controlled there
+(for `F` changed off the periodic gauge transforms of the minimisers of the level, the function
+`F ∘ U` need not even be continuous).  The average fixes the plane waves of `p`
+(`planeWaveSymbol_comp_planeWaveAverage`).
+
+The planned proof is that of `polarisationForm_comp_chainMinimiser` with `h = B'_{j+1} ∘ ⟨·⟩_p`,
+which commutes with the constant gauge transformations (`levelLift_adField`, the average being
+linear and translation-invariant): near `0`, on the fields invariant under `T_p`, the gauge
+transformation `u` of `S-lem:level-lift`(i)
+(`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`) commutes with `T_p`.  That rests on
+two facts not yet in the library: the covariance of `chainMinimiser`, `levelMinimiser` and the
+lift under the translations of `T^{(n+1)}` (the shifts of the fine lattice by `L^{n+1}τ`), so that
+the cocycle `u(x)⁻¹ u(x + τ)` relates two minimisers of the level; and the absence of small
+subgroups, which makes this cocycle, close to `1`, trivial.  `levelMinimiser` is in the axial
+gauge, which may be covariant under the translations only up to a gauge transformation; whether
+the statement then needs a further gauge step is to be checked. -/
 theorem polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -182,11 +195,13 @@ theorem polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge
           F ((P.levelMinimiser n m j j.is_le B').gauge u) = F (P.levelMinimiser n m j j.is_le B')) →
         ContDiffAt ℝ 2 (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) 0 →
           ∀ c : Fin 4 → ℂ,
-            polarisationForm (fun B ↦ F (P.chainMinimiser n m B)) (planeWaveField q c) =
+            polarisationForm (fun B ↦ F (P.chainMinimiser n m (planeWaveAverage _ q B)))
+                (planeWaveField q c) =
               polarisationForm (fun B' ↦ F (P.levelMinimiser n m j j.is_le B'))
                 (LinearMap.piExtend ℂ (P.linearLevelLift n m j) (planeWaveField q c)) := by
   have _ := @polarisationForm_comp_chainMinimiser
   have _ := @eventually_exists_chainMinimiser_eq_gauge_levelMinimiser
+  have _ := @planeWaveSymbol_comp_planeWaveAverage.{0}
   sorry
 
 /-- **The term of the current, read on its level** (Supplement `S-prop:one-loop-window`, Step 2:
@@ -202,13 +217,12 @@ the level `j + 1` (`windowLevelCurrentTerm`), and the field `V_{j+1}` of the pla
 The planned proof is the source's, as for the Gaussian total
 (`polarisationSymbol_gaussianTotal_eq_sum_symbolForm`): `𝒥^{(j)}` on the cosets of `p` is
 invariant under the gauge transformations with values in `G` which commute with the translations
-`T_p` (as `F_0` is, `bareLevelFunctional_gauge`); at the fields invariant under `T_p` the
-configuration of the window is such a transform of `U_{j+1}(e^{iB'_{j+1}(B)})`
-(`S-lem:level-lift`(i), `eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`), so that
-`S-lem:level-lift`(iv) for such functionals
-(`polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge`; the existing
-`polarisationForm_comp_chainMinimiser` needs the invariance under all the gauge transformations)
-reads the polarisation on
+`T_p` (as `F_0` is, `bareLevelFunctional_gauge`).  The configuration of the window is
+`U(⟨B⟩_p)` in the Landau gauge (`windowConfig`, at the average `⟨B⟩_p` over `T_p`), a gauge
+transform, commuting with `T_p`, of `chainMinimiser` at `⟨B⟩_p`; so `S-lem:level-lift`(iv) for
+such functionals (`polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge`, which
+has the same average; the existing `polarisationForm_comp_chainMinimiser` needs the invariance
+under all the gauge transformations) reads the polarisation on
 `D B'_{j+1}(0) B = V_{j+1} + dω` (`exists_piExtend_linearLevelLift_planeWaveField`), the gradient
 being invariant under `T_p`; the function of the level is invariant under the translations of
 `T^{(j+1)}`, which commute with `T_p`, so that its polarisation is the form of its symbol
