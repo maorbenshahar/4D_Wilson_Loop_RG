@@ -116,20 +116,11 @@ theorem plaqExp_one_single (l : Fin 4) (v : Mat) :
   funext j
   fin_cases l <;> fin_cases j <;> simp [plaqExp_one, plaqOrientation]
 
-/-- The twists of the curvature by a tangent on one bond, of a value on one bond:
-`[a e_m, ·]` twists `v e_l` into `a_{ml} [a, v]` (`plaqTransportSign`). -/
-theorem brk_single_sub_brk_single (m l : Fin 4) (a v : Mat) :
-    brk ((Pi.single m a : Fin 4 → Mat) 0) ((Pi.single l v : Fin 4 → Mat) 1) -
-        brk ((Pi.single m a : Fin 4 → Mat) 3) ((Pi.single l v : Fin 4 → Mat) 2) =
-      (plaqTransportSign m l : ℂ) • brk a v := by
-  fin_cases m <;> fin_cases l <;> simp [plaqTransportSign, brk]
-
-/-- The derivative of the holonomy for a tangent on one bond: `ε_m a`. -/
-theorem single_add_single_sub_single_sub_single (m : Fin 4) (a : Mat) :
-    (Pi.single m a : Fin 4 → Mat) 0 + (Pi.single m a : Fin 4 → Mat) 1 -
-        (Pi.single m a : Fin 4 → Mat) 2 - (Pi.single m a : Fin 4 → Mat) 3 =
-      (plaqOrientation m : ℂ) • a := by
-  fin_cases m <;> simp [plaqOrientation]
+/-- **The derivative of the curvature on single bonds**: for the tangent `a` on the bond `m`,
+`δF(v e_l) = a_{ml} [a, v]` (`plaqD1Deriv`, `plaqTransportSign`). -/
+theorem plaqD1Deriv_single (m l : Fin 4) (a v : Mat) :
+    plaqD1Deriv (Pi.single m a) (Pi.single l v) = (plaqTransportSign m l : ℂ) • brk a v := by
+  fin_cases m <;> fin_cases l <;> simp [plaqD1Deriv, plaqTransportSign, brk]
 
 /-- **The commutator form of two exponents on one bond each**:
 `C_p(p e_l, q e_k) = ½ σ(l, k) [p, q]` (`commPBil`, `plaqPairSign`). -/
@@ -155,8 +146,8 @@ theorem plaqHessFormDeriv_single (k l m : Fin 4) (a v w : Mat) :
     simp only [brk, sub_mul, mul_sub, ntr_sub, ← mul_assoc]
     rw [ntr_mul_comm (v * w) a, ntr_mul_comm (w * v) a, mul_assoc w, ntr_mul_comm w (a * v),
       mul_assoc]
-  simp only [plaqHessFormDeriv, plaqD1_one_single, plaqExp_one_single, brk_single_sub_brk_single,
-    single_add_single_sub_single_sub_single, commPBil_single_single, brk_smul_left,
+  simp only [plaqHessFormDeriv, plaqD1_one_single, plaqExp_one_single, plaqD1Deriv_single,
+    commPBil_single_single, brk_smul_left,
     brk_smul_right, Matrix.smul_mul, Matrix.mul_smul, ntr_add', ntr_smul, h₁, h₂,
     plaqHessDerivCoeff]
   push_cast

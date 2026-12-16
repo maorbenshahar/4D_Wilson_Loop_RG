@@ -15,29 +15,34 @@ is differentiated along a curve `t ↦ u(t)` of values on the four bonds of the 
 * the twists `Ad(u₀)`, `Ad(u₃)` of the curvature `F = Ad(u₀) α₁ - α₃ - Ad(u₃) α₂ + α₀` (`plaqD1`)
   have the derivatives `[A₀, ·]`, `[A₃, ·]` (`hasDerivAt_Ad_of_eq_one`,
   `hasDerivAt_plaqD1_of_eq_one`);
-* the holonomy `U_p = u₀ u₁ u₂⁻¹ u₃⁻¹` (`plaqHol`) has the derivative `A₀ + A₁ - A₂ - A₃`
+* the holonomy `U_p = u₀ u₁ u₂⁻¹ u₃⁻¹` (`plaqHol`) has the derivative
+  `A₀ + A₁ - A₂ - A₃ = F₀(A)`, the curvature of `A` at `u = 1`
   (`hasDerivAt_plaqHol_of_eq_one`), so that `Re U_p - 1` vanishes to second order
-  (`hasDerivAt_reW_of_eq_one`) and `Im U_p` has the derivative `-i(A₀ + A₁ - A₂ - A₃)`
+  (`hasDerivAt_reW_of_eq_one`) and `Im U_p` has the derivative `-i F₀(A)`
   (`hasDerivAt_imW_of_eq_one`).
 
 Hence the derivative of `q(u(t); α, α')` at `t₀` is (`hasDerivAt_plaqHessForm_of_eq_one`)
 
-`tr(F'₀ δF + δF' F₀) + tr(C_p(α, α')|_{u=1} (A₀ + A₁ - A₂ - A₃))`,
+`tr(F'₀ δF + δF' F₀) + tr(C_p(α, α')|_{u=1} F₀(A))`,
 
-with `F₀ = α₀ + α₁ - α₂ - α₃` the curvature at `u = 1` and `δF = [A₀, α₁] - [A₃, α₂]`
-(`plaqHessFormDeriv`).  Along the exponential chart `t ↦ e^{itβ}` the tangent is `A = iβ`
-(`LieSpace.hasDerivAt_coe_expChart_smul`), which gives the derivative at `0` of the coefficients
+with `F₀(α) = α₀ + α₁ - α₂ - α₃` the curvature at `u = 1` (`plaqD1_one`) and
+`δF = [A₀, α₁] - [A₃, α₂]` its derivative (`plaqD1Deriv`; `plaqHessFormDeriv`).  Along the
+exponential chart `t ↦ e^{itβ}` the tangent is `A = iβ` (`LieSpace.hasDerivAt_coe_expChart_smul`),
+which gives the derivative at `0` of the coefficients
 `C_{kl}(e^{iβ})` of the stencil of the level Hessian against two vectors of `𝔤`
 (`inner_fderiv_plaqHessOp_plaqExpChart_zero_apply`).
 
 ## Main definitions
 
+* `plaqD1Deriv A α`: the derivative `δF = [A₀, α₁] - [A₃, α₂]` of the curvature at `u = 1`.
 * `plaqHessFormDeriv A α α'`: the derivative of `q(u; α, α')` at `u = 1` in the tangent direction
   `A`.
 
 ## Main statements
 
 * `LieSpace.hasDerivAt_coe_expChart_smul`: `d/dt e^{itZ}|_{t=0} = iZ`.
+* `HasDerivAt.ntr`, `ContinuousAt.commPBil`: the trace of a curve, the commutator form of
+  continuous exponents.
 * `hasDerivAt_Ad_of_eq_one`, `hasDerivAt_plaqD1_of_eq_one`, `hasDerivAt_plaqHol_of_eq_one`,
   `hasDerivAt_reW_of_eq_one`, `hasDerivAt_imW_of_eq_one`: the derivatives of the pieces of `q` at
   `u = 1`.
@@ -105,6 +110,12 @@ theorem plaqD1_one (α : Fin 4 → Mat) : plaqD1 1 α = α 0 + α 1 - α 2 - α 
 theorem plaqExp_one (α : Fin 4 → Mat) : plaqExp 1 α = ![α 0, α 1, -α 2, -α 3] := by
   simp [plaqExp]
 
+/-- **The derivative of the curvature of a plaquette at `u = 1`** in the tangent direction `A`:
+`δF = [A₀, α₁] - [A₃, α₂]`, from the twists `Ad(u₀)`, `Ad(u₃)` of
+`F = Ad(u₀) α₁ - α₃ - Ad(u₃) α₂ + α₀` (`plaqD1`, `brk`; `hasDerivAt_plaqD1_of_eq_one`). -/
+def plaqD1Deriv (A α : Fin 4 → Mat) : Mat :=
+  brk (A 0) (α 1) - brk (A 3) (α 2)
+
 @[simp]
 theorem plaqHol_one : plaqHol (1 : Fin 4 → GLN) = 1 := by
   simp [plaqHol]
@@ -117,11 +128,24 @@ section Deriv
 
 variable {t₀ : ℝ}
 
+/-- **The normalised trace of a differentiable curve of matrices** has the derivative
+`ntr f'` (`ntrL`). -/
+theorem _root_.HasDerivAt.ntr {f : ℝ → Mat} {f' : Mat} (hf : HasDerivAt f f' t₀) :
+    HasDerivAt (fun t ↦ ntr (f t)) (ntr f') t₀ := by
+  convert ((ntrL (N := N)).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t₀ hf using 1
+  · funext t
+    simp [ntrL_apply]
+  · simp [ntrL_apply]
+
 /-- **The derivative of a twist at `1`**: along a curve `t ↦ u(t)` of invertible matrices with
 `u(t₀) = 1` and tangent `A`, `d/dt Ad(u(t)) Y|_{t₀} = [A, Y]` (`brk`). -/
 theorem hasDerivAt_Ad_of_eq_one {u : ℝ → GLN} {A : Mat} (hu1 : u t₀ = 1)
     (hu : HasDerivAt (fun t ↦ (u t : Mat)) A t₀) (Y : Mat) :
     HasDerivAt (fun t ↦ Ad (u t) Y) (brk A Y) t₀ := by
+  -- `HasDerivAt.fun_mul` and `HasDerivAt.val_units_inv` produce the instances of `Mat` through
+  -- the normed ring of `Matrix.Norms.L2Operator`, while the statement elaborates with
+  -- `Matrix.addCommGroup` and `instTopologicalSpaceMatrix`; the two agree up to unfolding of
+  -- instances, which `convert` checks on the function and `simp` does not attempt.
   convert (hu.mul_const Y).fun_mul hu.val_units_inv using 1
   · rfl
   · simp [hu1, brk, sub_eq_add_neg]
@@ -130,26 +154,27 @@ variable {u : ℝ → Fin 4 → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Fin 4 → M
 
 /-- **The derivative of the curvature of a plaquette at `u = 1`**: along a curve through `u = 1`
 with tangent `A`, the twists `Ad(u₀)`, `Ad(u₃)` of `F = Ad(u₀) α₁ - α₃ - Ad(u₃) α₂ + α₀`
-(`plaqD1`) give `δF = [A₀, α₁] - [A₃, α₂]`. -/
+(`plaqD1`) give `δF = [A₀, α₁] - [A₃, α₂]` (`plaqD1Deriv`). -/
 theorem hasDerivAt_plaqD1_of_eq_one (hu1 : u t₀ = 1)
     (hu : ∀ j, HasDerivAt (fun t ↦ (u t j : Mat)) (A j) t₀) (α : Fin 4 → Mat) :
-    HasDerivAt (fun t ↦ plaqD1 (u t) α) (brk (A 0) (α 1) - brk (A 3) (α 2)) t₀ := by
+    HasDerivAt (fun t ↦ plaqD1 (u t) α) (plaqD1Deriv A α) t₀ := by
   have h j := hasDerivAt_Ad_of_eq_one (congrFun hu1 j) (hu j)
-  convert ((h 0 (α 1)).sub_const (α 3)).fun_sub ((h 3 (α 2)).sub_const (α 0)) using 1
-  rfl
+  exact ((h 0 (α 1)).sub_const (α 3)).fun_sub ((h 3 (α 2)).sub_const (α 0))
 
 /-- **The derivative of the holonomy of a plaquette at `u = 1`**: along a curve through `u = 1`
-with tangent `A`, `U_p = u₀ u₁ u₂⁻¹ u₃⁻¹` (`plaqHol`) has the derivative `A₀ + A₁ - A₂ - A₃`. -/
+with tangent `A`, `U_p = u₀ u₁ u₂⁻¹ u₃⁻¹` (`plaqHol`) has the derivative
+`A₀ + A₁ - A₂ - A₃ = F(A)|_{u=1}` (`plaqD1_one`). -/
 theorem hasDerivAt_plaqHol_of_eq_one (hu1 : u t₀ = 1)
     (hu : ∀ j, HasDerivAt (fun t ↦ (u t j : Mat)) (A j) t₀) :
-    HasDerivAt (fun t ↦ (plaqHol (u t) : Mat)) (A 0 + A 1 - A 2 - A 3) t₀ := by
+    HasDerivAt (fun t ↦ (plaqHol (u t) : Mat)) (plaqD1 1 A) t₀ := by
   have h := ((((hu 0).fun_mul (hu 1)).fun_mul (hu 2).val_units_inv).fun_mul
     (hu 3).val_units_inv)
   simp only [hu1, Pi.one_apply, inv_one, Units.val_one, one_mul, mul_one] at h
   convert h using 1
   · funext t
     simp [plaqHol]
-  · abel
+  · rw [plaqD1_one]
+    abel
 
 /-- **`Re W - 1` vanishes to second order at `W = 1`**: along a curve of invertible matrices
 through `W(t₀) = 1`, `Re W = ½ (W + W⁻¹)` (`reW`) has the derivative `0` at `t₀`. -/
@@ -158,8 +183,7 @@ theorem hasDerivAt_reW_of_eq_one {W : ℝ → GLN} {B : Mat} (hW1 : W t₀ = 1)
     HasDerivAt (fun t ↦ reW (W t)) 0 t₀ := by
   have h := (hW.add hW.val_units_inv).const_smul (1 / 2 : ℂ)
   simp only [hW1, inv_one, Units.val_one, one_mul, mul_one, add_neg_cancel, smul_zero] at h
-  convert h using 1
-  · rfl
+  exact h
 
 /-- **`Im W` to first order at `W = 1`**: along a curve of invertible matrices through
 `W(t₀) = 1` with tangent `B`, `Im W = (2i)⁻¹ (W - W⁻¹)` (`imW`) has the derivative `-iB` at `t₀`. -/
@@ -168,13 +192,12 @@ theorem hasDerivAt_imW_of_eq_one {W : ℝ → GLN} {B : Mat} (hW1 : W t₀ = 1)
     HasDerivAt (fun t ↦ imW (W t)) (-(Complex.I • B)) t₀ := by
   have h := (hW.sub hW.val_units_inv).const_smul (1 / (2 * Complex.I))
   simp only [hW1, inv_one, Units.val_one, one_mul, mul_one, sub_neg_eq_add] at h
-  convert h using 1
-  · rfl
-  · rw [← two_smul ℂ B, smul_smul, ← neg_smul]
-    congr 1
-    field_simp
-    rw [Complex.I_sq]
-    ring
+  refine h.congr_deriv ?_
+  rw [← two_smul ℂ B, smul_smul, ← neg_smul]
+  congr 1
+  field_simp
+  rw [Complex.I_sq]
+  ring
 
 /-- `(B, B') ↦ C_p(B, B')`, upstream's symmetrised commutator form of the exponents of a
 plaquette (`commPBil`), is continuous. -/
@@ -184,17 +207,24 @@ theorem continuous_commPBil :
     List.sum_nil, add_zero]
   fun_prop
 
+/-- `C_p(B(t), B'(t))` (`commPBil`) is continuous at `t₀` where the exponents are. -/
+theorem _root_.ContinuousAt.commPBil {X : Type*} [TopologicalSpace X] {B B' : X → Fin 4 → Mat}
+    {x : X} (hB : ContinuousAt B x) (hB' : ContinuousAt B' x) :
+    ContinuousAt (fun y ↦ CoreLean.commPBil (B y) (B' y)) x := by
+  have h := hB.prodMk hB'
+  exact (continuous_commPBil.continuousAt.comp h :)
+
 /-- **The derivative of the quadratic form of the Hessian on a plaquette at `u = 1`** in the
 tangent direction `A` (Core `def:hessian`, `eq:hessian-form`):
-`tr(F'₀ δF + δF' F₀) + tr(C_p(α, α')|_{u=1} (A₀ + A₁ - A₂ - A₃))`, with the curvatures
-`F₀ = F(α)`, `F'₀ = F(α')` at `u = 1` (`plaqD1`), their derivatives `δF = [A₀, α₁] - [A₃, α₂]`
-and `δF'`, the exponents at `u = 1` (`plaqExp`), and the derivative `A₀ + A₁ - A₂ - A₃` of the
-holonomy (`hasDerivAt_plaqHessForm_of_eq_one`).  The term with `Re U_p - 1` does not contribute;
-the term `i tr(C_p Im U_p)` contributes through `Im U_p = -i(A₀ + A₁ - A₂ - A₃) + O(t²)`. -/
+`tr(F'₀ δF + δF' F₀) + tr(C_p(α, α')|_{u=1} F₀(A))`, with the curvatures `F₀ = F(α)`,
+`F'₀ = F(α')` at `u = 1` (`plaqD1`), their derivatives `δF = [A₀, α₁] - [A₃, α₂]` and `δF'`
+(`plaqD1Deriv`), the exponents at `u = 1` (`plaqExp`), and the derivative
+`F₀(A) = A₀ + A₁ - A₂ - A₃` of the holonomy (`hasDerivAt_plaqHessForm_of_eq_one`).  The term
+with `Re U_p - 1` does not contribute; the term `i tr(C_p Im U_p)` contributes through
+`Im U_p = -i F₀(A) + O(t²)`. -/
 def plaqHessFormDeriv (A α α' : Fin 4 → Mat) : ℂ :=
-  ntr (plaqD1 1 α' * (brk (A 0) (α 1) - brk (A 3) (α 2)) +
-      (brk (A 0) (α' 1) - brk (A 3) (α' 2)) * plaqD1 1 α) +
-    ntr (CoreLean.commPBil (plaqExp 1 α) (plaqExp 1 α') * (A 0 + A 1 - A 2 - A 3))
+  ntr (plaqD1 1 α' * plaqD1Deriv A α + plaqD1Deriv A α' * plaqD1 1 α) +
+    ntr (CoreLean.commPBil (plaqExp 1 α) (plaqExp 1 α') * plaqD1 1 A)
 
 /-- **The derivative of the quadratic form of the Hessian on a plaquette along a curve through
 `u = 1`** (Core `def:hessian`, `eq:hessian-form`): if `u(t₀) = 1` and `t ↦ u_j(t)` has the
@@ -203,17 +233,11 @@ derivative `plaqHessFormDeriv A α α'` at `t₀`. -/
 theorem hasDerivAt_plaqHessForm_of_eq_one (hu1 : u t₀ = 1)
     (hu : ∀ j, HasDerivAt (fun t ↦ (u t j : Mat)) (A j) t₀) (α α' : Fin 4 → Mat) :
     HasDerivAt (fun t ↦ plaqHessForm (u t) α α') (plaqHessFormDeriv A α α') t₀ := by
-  have hntr {f : ℝ → Mat} {f' : Mat} (hf : HasDerivAt f f' t₀) :
-      HasDerivAt (fun t ↦ ntr (f t)) (ntr f') t₀ := by
-    convert ((ntrL (N := N)).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t₀ hf using 1
-    · funext t
-      simp [ntrL_apply]
-    · simp [ntrL_apply]
   have hD := hasDerivAt_plaqD1_of_eq_one hu1 hu
   have hH := hasDerivAt_plaqHol_of_eq_one hu1 hu
   have hH1 : plaqHol (u t₀) = 1 := by rw [hu1, plaqHol_one]
   -- the curvature term
-  have h₁ := hntr ((hD α').fun_mul (hD α))
+  have h₁ := HasDerivAt.ntr ((hD α').fun_mul (hD α))
   have hc : ContinuousAt (fun t ↦ (2 : ℂ)⁻¹ • (plaqD1 (u t) α * plaqD1 (u t) α' +
       plaqD1 (u t) α' * plaqD1 (u t) α)) t₀ :=
     ((((hD α).fun_mul (hD α')).fun_add ((hD α').fun_mul (hD α))).const_smul
@@ -222,7 +246,7 @@ theorem hasDerivAt_plaqHessForm_of_eq_one (hu1 : u t₀ = 1)
   have hre1 : reW (plaqHol (u t₀)) - 1 = 0 := by
     rw [hH1, reW, sub_eq_zero, inv_one, Units.val_one, ← two_smul ℂ (1 : Mat), smul_smul]
     norm_num
-  have h₂ := hntr (hc.hasDerivAt_mul_of_eq_zero
+  have h₂ := HasDerivAt.ntr (hc.hasDerivAt_mul_of_eq_zero
     ((hasDerivAt_reW_of_eq_one hH1 hH).sub_const 1) hre1)
   -- the commutator term, against `Im U_p`
   have hE (α : Fin 4 → Mat) (k : Fin 4) : ContinuousAt (fun t ↦ plaqExp (u t) α k) t₀ := by
@@ -231,16 +255,15 @@ theorem hasDerivAt_plaqHessForm_of_eq_one (hu1 : u t₀ = 1)
     · exact (hasDerivAt_Ad_of_eq_one (congrFun hu1 0) (hu 0) _).continuousAt
     · exact (hasDerivAt_Ad_of_eq_one (congrFun hu1 3) (hu 3) _).continuousAt
     · exact continuousAt_const
-  have h₃ := (hntr (ContinuousAt.hasDerivAt_mul_of_eq_zero
-    (continuous_commPBil.continuousAt.comp
-      ((continuousAt_pi.2 (hE α)).prodMk (continuousAt_pi.2 (hE α'))))
+  have h₃ := (HasDerivAt.ntr (ContinuousAt.hasDerivAt_mul_of_eq_zero
+    (ContinuousAt.commPBil (continuousAt_pi.2 (hE α)) (continuousAt_pi.2 (hE α')))
     (hasDerivAt_imW_of_eq_one hH1 hH) (by rw [hH1, imW_one]))).const_mul Complex.I
   convert h₁.add (h₂.add h₃) using 1
   · funext t
     rw [plaqHessForm_apply]
     rfl
   · have h0 : ntr (0 : Mat) = 0 := by simp [ntr]
-    simp only [plaqHessFormDeriv, hu1, comp_apply, mul_zero, h0, zero_add, ntr_neg,
+    simp only [plaqHessFormDeriv, hu1, mul_zero, h0, zero_add, ntr_neg,
       Matrix.mul_smul, ntr_smul, ← mul_assoc, mul_neg, Complex.I_mul_I, neg_neg, one_mul, neg_mul]
     rw [add_comm (plaqD1 1 α' * _)]
 
