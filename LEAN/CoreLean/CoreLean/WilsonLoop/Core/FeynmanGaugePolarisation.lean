@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BarePolarisation
+import CoreLean.WilsonLoop.Core.FeynmanGaugeFactorSplitting
 import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
 
@@ -311,12 +312,17 @@ Lean integrand, Step 2 for the source's), and both are continuous off `0`
 (`continuousOn_infiniteVolumeIntegral`), where the momenta of the tori are dense.  The statement
 holds for every compact `G`, simple or not: Steps 2 and 3 use only `Tr ad X = 0`.
 
-**Sorried**: the bounds of Step 3 are not formalised. -/
+The proof is that of the source: the source's integrand has a splitting into an inner part, an
+outer remainder and total derivatives with the bounds of Step 3
+(`exists_quadraticInfraredSplitting_feynmanGaugeFactor`, **sorried**), and the integral of an
+integrand with such a splitting is `O(|ξ|²)`
+(`QuadraticInfraredSplitting.isBigO_infiniteVolumeIntegral`,
+`isBigO_infiniteVolumeIntegral_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`). -/
 theorem isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol :
     (fun ξ ↦ infiniteVolumeIntegral
         (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace) ξ)
-      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  sorry
+      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 :=
+  isBigO_infiniteVolumeIntegral_oneLoopSymbol_bareFeynmanGaugeFactorSymbols G
 
 /-- **`Ψ_F` is the combination of the two bubbles of `B_F`, up to `O(|ξ|²)`** (Supplement
 `S-lem:angular-coefficient`, step "Expansion", with `S-eq:chart-change`; `S-eq:bubble`; the remark
