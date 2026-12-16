@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
+import CoreLean.WilsonLoop.Core.FeynmanGaugeAffinePart
 import CoreLean.WilsonLoop.Core.InfraredLemma
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
@@ -185,8 +185,9 @@ momenta of the tori near `0`, `Ψ_0 = Ψ_F + ∫ I(ℓ, ξ) d⁴ℓ/(2π)⁴` wi
 `B_F` and the integrand of the factor `½ log det(1 + S_D 𝒲)`
 (`bareSymbol_eq_feynmanGaugeSymbol_add`, Step 2); then Step 3,
 `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol`, and the expansion of `Ψ_F`,
-`feynmanGaugeSymbol_sub_feynmanBubbles_isBigO`, both sorried (`Core/FeynmanGaugePolarisation.lean`);
-at `0` both sides vanish (`bareSymbol_zero`).
+`feynmanGaugeSymbol_sub_feynmanBubbles_isBigO`, both resting on sorried steps
+(`Core/FeynmanGaugePolarisation.lean`, `Core/FeynmanGaugeAffinePart.lean`); at `0` both sides
+vanish (`bareSymbol_zero`).
 
 **The vertex symbols.**  The source does not write the lattice vertices out: `vectorVertexSymbol`
 and `ghostVertexSymbol` are our evaluation of `S-eq:vertex-symbols` on the source's operators,

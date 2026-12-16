@@ -11,9 +11,10 @@ after `S-lem:angular-coefficient` ("The affine part of `Ψ_F` vanishes"): the po
 `-½ (T_v(ξ) - B_v(ξ)) + (T_gh(ξ) - B_gh(ξ))`
 `= 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`
 
-(`feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO`).  The proof is the source's: the
-increments `I(ξ) - I(0)` carry the logarithm, everything else has an affine part `a₀ + a₁ ξ` up
-to `O(|ξ|²)` (`HasAffinePart`, `AdmitsAffinePart`), and this affine part vanishes.
+(`feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO`, `Core/FeynmanGaugeAffinePart.lean`).  The
+proof is the source's: the increments `I(ξ) - I(0)` carry the logarithm, everything else has an
+affine part `a₀ + a₁ ξ` up to `O(|ξ|²)` (`HasAffinePart`, `AdmitsAffinePart`), and this affine
+part vanishes.  This file has the pieces.
 
 * **The ghost bubble** is `κ D I_gh D^*` exactly
   (`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`), `D(ξ) = diag(e^{iξ_μ/2})`, and the
@@ -34,8 +35,9 @@ to `O(|ξ|²)` (`HasAffinePart`, `AdmitsAffinePart`), and this affine part vanis
   `contDiff_oneLoopTadpoleNumerator_bareGhostSymbols`: `S-lem:naive-continuum`, "trigonometric
   polynomials").
 * **The affine part vanishes**
-  (`eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`, **sorried**: the
-  remark after `S-lem:angular-coefficient`, tentative in the ledger).
+  (`eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`, the remark after
+  `S-lem:angular-coefficient`, in `Core/FeynmanGaugeAffinePart.lean`, which puts the pieces of
+  this file together).
 
 ## Main statements
 
@@ -43,10 +45,6 @@ to `O(|ξ|²)` (`HasAffinePart`, `AdmitsAffinePart`), and this affine part vanis
 * `admitsAffinePart_vectorBubble_sub_increment`: `B_v - κ (I_v(ξ) - I_v(0))` has an affine
   part at `0`.
 * `isBigO_ghostBubble_sub_increment`: `B_gh = κ D I_gh(0) D^* + κ (I_gh(ξ) - I_gh(0)) + O(|ξ|²)`.
-* `feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO`: the vector half of `Ψ_F` and the affine
-  part of its ghost half make up `2κ ¼ (I_v(ξ) - I_v(0))` up to `O(|ξ|²)`.
-* `feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO`: the expansion of `Ψ_F` in its tadpoles
-  and bubbles.
 
 ## References
 
@@ -189,146 +187,5 @@ theorem isBigO_ghostBubble_sub_increment :
   module
 
 end Families
-
-/-! ### The expansion -/
-
-section Expansion
-
-variable {N : ℕ} (G : GaugeGroup N) [CompactSpace G.carrier]
-
-/-- **The affine part of `Ψ_F` vanishes** (Supplement, the remark after
-`S-lem:angular-coefficient`: "The affine part of `Ψ_F` vanishes"): every affine part at `0`
-(`HasAffinePart` at `0`, along `ξ → 0`, `ξ ≠ 0`) of `Ψ_F(ξ) - 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) -
-I_gh(0)))` is `0`.  Here `Ψ_F = -½ (T_v - B_v) + (T_gh - B_gh)` near `0`, `ξ ≠ 0`
-(`feynmanGaugeSymbol_eq_tadpole_sub_bubble`), and `2κ (¼ ΔI_v - ½ ΔI_gh)` carries its logarithm
-(`S-lem:infrared`).
-
-In the source: `Ψ_F(ξ) v̌(ξ) = 0`, with `v̌_μ(ξ) = 2i sin(ξ_μ/2)`, by the gauge invariance of `B_F`
-and the vanishing of its first-order term (an invariant linear form on the simple Lie algebra),
-and `Ψ_F(Rξ) = R Ψ_F(ξ) R⁻¹` for the signed permutations `R`; the steps of
-`S-lem:second-order-vanishing`(a) which determine `T(0)` and `∇T(0)`, applied to the affine part
-`a₀ + a₁ ξ`, give `a₀ = 0` and `a₁ = 0`, the logarithmic part being covariant and annihilating
-`v̌` up to higher order.  The Lean `Ψ_F` is in the base phases; the change to the midpoint phases
-conjugates it by `D(ξ)`, which keeps the vanishing of the affine part (the logarithmic part being
-`O(|ξ|)`, `isBigO_midpointPhase_mul_mul_conjTranspose_sub`).
-
-The hypotheses are those of `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO`: the simplicity of
-`G` makes the first-order term of `B_F` vanish.
-
-**Sorried**: neither the transversality `Ψ_F v̌ = 0` nor the covariance of `Ψ_F` is formalised.
-Tentative in the ledger of deviations. -/
-theorem eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) {a₀ : Matrix (Fin 4) (Fin 4) ℂ}
-    {a₁ : EuclideanSpace ℝ (Fin 4) →L[ℝ] Matrix (Fin 4) (Fin 4) ℂ}
-    (h : HasAffinePart (fun ξ : EuclideanSpace ℝ (Fin 4) ↦
-      (-1 / 2 : ℝ) •
-          (latticeTadpole (oneLoopTadpoleNumerator
-              (bareFeynmanGaugeSymbols G.lieInput_of_compactSpace).s₂) ξ -
-            latticeBubble (oneLoopBubbleNumerator
-              (bareFeynmanGaugeSymbols G.lieInput_of_compactSpace).s₁
-              (bareFeynmanGaugeSymbols G.lieInput_of_compactSpace).s₁') ξ) +
-        (latticeTadpole (oneLoopTadpoleNumerator
-            (bareGhostSymbols G.lieInput_of_compactSpace).s₂) ξ -
-          latticeBubble (oneLoopBubbleNumerator (bareGhostSymbols G.lieInput_of_compactSpace).s₁
-            (bareGhostSymbols G.lieInput_of_compactSpace).s₁') ξ) -
-        (2 * killingConstant G.lieInput_of_compactSpace) •
-          ((4 : ℝ)⁻¹ •
-              (latticeBubble vectorBubbleNumerator ξ - latticeBubble vectorBubbleNumerator 0) -
-            (2 : ℝ)⁻¹ •
-              (latticeBubble ghostBubbleNumerator ξ - latticeBubble ghostBubbleNumerator 0)))
-      a₀ a₁ 0 (𝓝[≠] 0)) :
-    a₀ = 0 ∧ a₁ = 0 := by
-  sorry
-
-/-- **The vector half of `Ψ_F` and the affine part of its ghost half** (Supplement
-`S-lem:angular-coefficient`, step "Expansion", with `S-eq:chart-change`; the remark after
-`S-lem:angular-coefficient`: "The affine part of `Ψ_F` vanishes"): as `ξ → 0`, `ξ ≠ 0`,
-`-½ (T_v(ξ) - B_v(ξ)) + (T_gh(ξ) - κ D(ξ) I_gh(0) D(ξ)^*) = 2κ ¼ (I_v(ξ) - I_v(0)) + O(|ξ|²)`.
-
-Here `T_v`, `B_v` are the tadpole and the bubble of the Feynman gauge family `𝐇 + D Dᵀ`
-(`bareFeynmanGaugeSymbols`), `T_gh` the tadpole of the ghost family `Dᵀ D`, `I_v`, `I_gh` the
-lattice bubbles of `vectorBubbleNumerator` and `ghostBubbleNumerator`, and
-`D(ξ) = diag(e^{iξ_μ/2})` (`midpointPhase`).  The proof puts together two statements of the
-source:
-* the left side has an affine part at `0`: the tadpoles have one
-  (`hasAffinePart_latticeTadpole`, their numerators being smooth,
-  `contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols`,
-  `contDiff_oneLoopTadpoleNumerator_bareGhostSymbols`), `κ D(ξ) I_gh(0) D(ξ)^*` is smooth
-  (`contDiff_midpointPhase_mul_mul_conjTranspose`), and `B_v - κ (I_v(ξ) - I_v(0))` has one by the
-  change of chart (`admitsAffinePart_vectorBubble_sub_increment`);
-* this affine part is that of `Ψ_F - 2κ (¼ ΔI_v - ½ ΔI_gh)`, the two differing by `O(|ξ|²)`
-  (`isBigO_ghostBubble_sub_increment`), which vanishes
-  (`eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`). -/
-theorem feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO [ConnectedSpace G.carrier]
-    (hsimple : G.IsSimple) :
-    (fun ξ : EuclideanSpace ℝ (Fin 4) ↦
-      (-1 / 2 : ℝ) •
-          (latticeTadpole (oneLoopTadpoleNumerator
-              (bareFeynmanGaugeSymbols G.lieInput_of_compactSpace).s₂) ξ -
-            latticeBubble (oneLoopBubbleNumerator
-              (bareFeynmanGaugeSymbols G.lieInput_of_compactSpace).s₁
-              (bareFeynmanGaugeSymbols G.lieInput_of_compactSpace).s₁') ξ) +
-        (latticeTadpole (oneLoopTadpoleNumerator
-            (bareGhostSymbols G.lieInput_of_compactSpace).s₂) ξ -
-          killingConstant G.lieInput_of_compactSpace •
-            (midpointPhase ξ * latticeBubble ghostBubbleNumerator 0 * (midpointPhase ξ)ᴴ)) -
-        (2 * killingConstant G.lieInput_of_compactSpace) •
-          ((4 : ℝ)⁻¹ •
-            (latticeBubble vectorBubbleNumerator ξ - latticeBubble vectorBubbleNumerator 0)))
-      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  set hG := G.lieInput_of_compactSpace
-  set κ := killingConstant hG
-  -- the affine parts of the tadpoles, of `κ D I_gh(0) D^*` and of `B_v - κ ΔI_v`
-  have hTv := (hasAffinePart_latticeTadpole
-    ((contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols hG).of_le (by norm_num))).mono
-      (nhdsWithin_le_nhds (s := {0}ᶜ))
-  have hTgh := (hasAffinePart_latticeTadpole
-    ((contDiff_oneLoopTadpoleNumerator_bareGhostSymbols hG).of_le (by norm_num))).mono
-      (nhdsWithin_le_nhds (s := {0}ᶜ))
-  have hc := ((contDiff_midpointPhase_mul_mul_conjTranspose
-    (latticeBubble ghostBubbleNumerator 0)).contDiffAt (x := 0)).hasAffinePart.mono
-      (nhdsWithin_le_nhds (s := {0}ᶜ))
-  obtain ⟨b₀, b₁, hB⟩ := admitsAffinePart_vectorBubble_sub_increment hG
-  have h := ((hTv.sub hB).const_smul (-1 / 2 : ℝ)).add (hTgh.sub (hc.const_smul κ))
-  -- it is the affine part of `Ψ_F - 2κ (¼ ΔI_v - ½ ΔI_gh)`, which vanishes
-  have hgh := ((isBigO_ghostBubble_sub_increment hG).mono (nhdsWithin_le_nhds (s := {0}ᶜ)))
-  obtain ⟨h₀, h₁⟩ := eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles G
-    hsimple (h.congr_of_isBigO (hgh.neg_left.congr (fun ξ ↦ by module) fun ξ ↦ by simp))
-  rw [h₀, h₁, hasAffinePart_zero_zero_iff] at h
-  exact h.congr (fun ξ ↦ by module) fun ξ ↦ by simp
-
-/-- **The expansion of `Ψ_F` in its tadpoles and bubbles** (Supplement
-`S-lem:angular-coefficient`, step "Expansion", with `S-eq:chart-change`, `S-eq:bubble` and the
-vanishing of the affine part): as `ξ → 0`, `ξ ≠ 0`,
-`-½ (T_v(ξ) - B_v(ξ)) + (T_gh(ξ) - B_gh(ξ)) =
-2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`.
-
-The ghost bubble is `B_gh(ξ) = κ D I_gh(0) D^* + κ (I_gh(ξ) - I_gh(0)) + O(|ξ|²)`
-(`isBigO_ghostBubble_sub_increment`); the rest is
-`feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO`. -/
-theorem feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
-    (hsimple : G.IsSimple) :
-    (fun ξ : EuclideanSpace ℝ (Fin 4) ↦
-      (-1 / 2 : ℝ) •
-          (latticeTadpole (oneLoopTadpoleNumerator
-              (bareFeynmanGaugeSymbols G.lieInput_of_compactSpace).s₂) ξ -
-            latticeBubble (oneLoopBubbleNumerator
-              (bareFeynmanGaugeSymbols G.lieInput_of_compactSpace).s₁
-              (bareFeynmanGaugeSymbols G.lieInput_of_compactSpace).s₁') ξ) +
-        (latticeTadpole (oneLoopTadpoleNumerator
-            (bareGhostSymbols G.lieInput_of_compactSpace).s₂) ξ -
-          latticeBubble (oneLoopBubbleNumerator (bareGhostSymbols G.lieInput_of_compactSpace).s₁
-            (bareGhostSymbols G.lieInput_of_compactSpace).s₁') ξ) -
-        (2 * killingConstant G.lieInput_of_compactSpace) •
-          ((4 : ℝ)⁻¹ •
-              (latticeBubble vectorBubbleNumerator ξ - latticeBubble vectorBubbleNumerator 0) -
-            (2 : ℝ)⁻¹ •
-              (latticeBubble ghostBubbleNumerator ξ - latticeBubble ghostBubbleNumerator 0)))
-      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 :=
-  ((feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO G hsimple).sub
-    ((isBigO_ghostBubble_sub_increment G.lieInput_of_compactSpace).mono
-      (nhdsWithin_le_nhds (s := {0}ᶜ)))).congr_left fun ξ ↦ by module
-
-end Expansion
 
 end CoreLean.WilsonLoop

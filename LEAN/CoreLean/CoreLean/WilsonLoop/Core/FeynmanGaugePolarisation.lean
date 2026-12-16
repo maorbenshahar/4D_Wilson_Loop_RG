@@ -23,12 +23,13 @@ The reduction of `Ψ_0` to the bubbles of `B_F` (`bareSymbol_sub_feynmanBubbles_
 * `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` (through the **sorried**
   splitting `nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`): Step 3,
   `Ψ_0 - Ψ_F = O(|ξ|²)`;
-* `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO`: the step "Expansion" of
-  `S-lem:angular-coefficient` with `S-eq:chart-change`, `S-eq:bubble` and the vanishing of the
-  affine part of `Ψ_F`: `Ψ_F(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`;
-  the ghost half and the smoothness of the tadpole numerators are proved, the rest rests on the
-  sorried change of chart of the vector bubble and the vanishing of the affine part
-  (`Core/FeynmanGaugeExpansion.lean`).
+* `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO` (`Core/FeynmanGaugeAffinePart.lean`): the step
+  "Expansion" of `S-lem:angular-coefficient` with `S-eq:chart-change`, `S-eq:bubble` and the
+  vanishing of the affine part of `Ψ_F`:
+  `Ψ_F(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`; the ghost half, the
+  smoothness of the tadpole numerators and the vanishing of the affine part are proved, the rest
+  rests on the sorried change of chart of the vector bubble (`Core/FeynmanGaugeExpansion.lean`)
+  and the sorried covariance of `Ψ_F` (`feynmanGaugeSymbol_signedPerm`).
 
 ## Main definitions
 
@@ -314,53 +315,6 @@ theorem isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol :
       =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 :=
   (nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol G).some
     |>.isBigO_infiniteVolumeIntegral
-
-omit [NeZero N] in
-/-- **`Ψ_F` is the combination of the two bubbles of `B_F`, up to `O(|ξ|²)`** (Supplement
-`S-lem:angular-coefficient`, step "Expansion", with `S-eq:chart-change`; `S-eq:bubble`; the remark
-after `S-lem:angular-coefficient`: "The affine part of `Ψ_F` vanishes"): as `ξ → 0`, `ξ ≠ 0`,
-`Ψ_F(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`, with the bubbles `I_v`,
-`I_gh` of the numerators `vectorBubbleNumerator` and `ghostBubbleNumerator`.
-
-The factor `2` is that of the polarisation, twice the part of second order
-(`¼ Tr(G V¹_v G V¹_v) - ½ Tr(G V¹_gh G V¹_gh)`, step "Expansion"); the constant terms `I(0)` and
-the one-propagator terms make up the affine part of `Ψ_F`, which vanishes.  `Ψ_F` is in base
-phases, as `bareSymbol`, while `I_v` and `I_gh` are in the midpoint phases of the source: the
-Lean bubble numerators are `D(ξ) N D(ξ)*` with `D(ξ) = diag(e^{iξ_μ/2})`, and these phases change
-`Ψ_F` by `O(|ξ|²)` only: `D(ξ) - 1 = O(|ξ|)` and `I(ξ) - I(0) = O(|ξ|² ln(1/|ξ|))`, so that
-conjugating `I(ξ) - I(0)` by `D(ξ)` costs `o(|ξ|²)`, while the constants `D(ξ) I(0) D(ξ)*` belong
-to the affine part of `Ψ_F` in base phases, which vanishes.
-
-The integrand of `B_F` is, for each of its two families, a tadpole minus a lattice bubble whose
-numerator is the fibre trace of the vertices of first order
-(`VertexSymbols.IsContinuous.infiniteVolumeIntegral_oneLoopSymbol_inv_Del0_smul_one`); the bubbles
-have, after the change of chart and of phases, the quadratic parts of the vertex symbols
-`vectorVertexSymbol` and `ghostVertexSymbol`, so that by the infrared lemma they give
-`I(ξ) - I(0)` up to `O(|ξ|²)`; the tadpoles (smooth in `ξ`, `S-lem:infrared`, last assertion) and
-the constants `I(0)` form the affine part of `Ψ_F`, which vanishes.
-
-The proof: `feynmanGaugeSymbol_eq_tadpole_sub_bubble` at the momenta `ξ ≢ 0`, which are the
-momenta near `0` other than `0` (`eventually_nhdsNE_zero_momentumDist_pos`), and the expansion of
-the tadpoles and bubbles `feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO`
-(`Core/FeynmanGaugeExpansion.lean`), in which the ghost bubble is identified exactly with
-`κ D I_gh D^*` (`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`).  The identification of
-the vector vertices through the change of chart
-(`exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub`) and the vanishing of the
-affine part (`eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`) remain
-sorried. -/
-theorem feynmanGaugeSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
-    (hsimple : G.IsSimple) :
-    (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ feynmanGaugeSymbol G.lieInput_of_compactSpace ξ -
-      (2 * killingConstant G.lieInput_of_compactSpace) •
-        ((4 : ℝ)⁻¹ •
-            (latticeBubble vectorBubbleNumerator ξ - latticeBubble vectorBubbleNumerator 0) -
-          (2 : ℝ)⁻¹ •
-            (latticeBubble ghostBubbleNumerator ξ - latticeBubble ghostBubbleNumerator 0)))
-      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  refine (feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO G hsimple).congr' ?_
-    EventuallyEq.rfl
-  filter_upwards [eventually_nhdsNE_zero_momentumDist_pos] with ξ hξ
-  rw [feynmanGaugeSymbol_eq_tadpole_sub_bubble _ hξ]
 
 end Steps
 
