@@ -431,6 +431,12 @@ theorem fieldEquiv_translation_planeWaveAverage {E : Type*} [NormedAddCommGroup 
     (LatticeSymm.translation y).fieldEquiv E (planeWaveAverage E q B) = planeWaveAverage E q B :=
   fieldEquiv_translation_fieldMatrixMap_translationAverage hy B
 
+/-- The average over `T_p` tends to `0` at `0`: it is a continuous linear map. -/
+theorem tendsto_planeWaveAverage_nhds_zero (E : Type*) [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (q : Site K) :
+    Tendsto (planeWaveAverage E q) (𝓝 0) (𝓝 0) :=
+  (planeWaveAverage E q).continuous.tendsto' 0 0 (map_zero _)
+
 /-- **The average over `S` does not increase the supremum norm of a field**: its values are
 means of values of the field. -/
 theorem norm_fieldMatrixMap_translationAverage_le {E : Type*} [NormedAddCommGroup E]

@@ -167,6 +167,15 @@ theorem IsUnitary.inner_realBlochProj_self (hρ : ρ.IsUnitary)
     ← hρ.isSymmetric_realBlochProj ψ₀ j]
   exact real_inner_self_eq_norm_sq _
 
+omit [FiniteDimensional ℝ V] in
+/-- **The real Bloch projections of an orthogonal representation are positive**: they are
+symmetric idempotents (`IsUnitary.isSymmetric_realBlochProj`). -/
+theorem IsUnitary.isPositive_realBlochProj (hρ : ρ.IsUnitary)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    (ρ.realBlochProj ψ₀ j).IsPositive :=
+  ((ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).idem j).isPositive_iff_isSymmetric.2
+    (hρ.isSymmetric_realBlochProj ψ₀ j)
+
 /-- **The block of the inverse of an invertible operator which commutes with `T_p` is the inverse
 of its block.** -/
 theorem IsKerIntertwining.blochBlockMap_ringInverse {f : Module.End ℝ V}

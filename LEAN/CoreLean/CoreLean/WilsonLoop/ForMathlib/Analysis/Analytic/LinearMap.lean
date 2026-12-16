@@ -26,6 +26,8 @@ renormalisation group, and their determinants, are formed from the configuration
   the values.
 * `AnalyticAt.linearMap_comp`, `AnalyticAt.linearMap_ringInverse`, `AnalyticAt.linearMap_adjoint`:
   composites, inverses and adjoints of analytic families are analytic.
+* `AnalyticAt.eventually_isUnit_linearMap`: an analytic family invertible at `t₀` is invertible
+  near `t₀`.
 * `analyticAt_iff_inner_of_isSymmetric`: a family of symmetric operators is analytic exactly when
   its quadratic forms are.
 * `LinearMap.starProjection_range_of_injective`: the orthogonal projection onto the range of an
@@ -94,6 +96,18 @@ theorem AnalyticAt.linearMap_ringInverse [FiniteDimensional 𝕜 V] {f : E → M
   simp only [he]
   exact h.clm_apply analyticAt_const
 
+/-- **An analytic family of operators invertible at a point is invertible near it**: the family is
+continuous as a family of continuous linear maps (`analyticAt_toContinuousLinearMap_iff`), and the
+units of the complete normed algebra of the operators of a finite-dimensional space are open. -/
+theorem AnalyticAt.eventually_isUnit_linearMap [FiniteDimensional 𝕜 V] {f : E → Module.End 𝕜 V}
+    (hf : ∀ v, AnalyticAt 𝕜 (fun t ↦ f t v) t₀) (hu : IsUnit (f t₀)) :
+    ∀ᶠ t in nhds t₀, IsUnit (f t) := by
+  have := FiniteDimensional.completeSpace 𝕜 V
+  let e := Module.End.toContinuousLinearMap (𝕜 := 𝕜) V
+  filter_upwards [(analyticAt_toContinuousLinearMap_iff.2 hf).continuousAt.eventually
+    (Units.isOpen.mem_nhds (hu.map e))] with t ht
+  exact (isUnit_map_iff e _).1 ht
+
 section Real
 
 variable {E V W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -160,13 +174,8 @@ theorem AnalyticAt.starProjection_range {f : E → V →ₗ[ℝ] W}
     AnalyticAt ℝ (fun t ↦ (range (f t)).starProjection w) t₀ := by
   have hff : ∀ v, AnalyticAt ℝ (fun t ↦ ((f t).adjoint ∘ₗ f t) v) t₀ :=
     AnalyticAt.linearMap_comp (AnalyticAt.linearMap_adjoint hf) hf
-  have hunit : ∀ᶠ t in nhds t₀, IsUnit ((f t).adjoint ∘ₗ f t) := by
-    let e := Module.End.toContinuousLinearMap (𝕜 := ℝ) V
-    have hc : ContinuousAt (fun t ↦ e ((f t).adjoint ∘ₗ f t)) t₀ :=
-      (analyticAt_toContinuousLinearMap_iff.2 hff).continuousAt
-    filter_upwards [hc.eventually (Units.isOpen.mem_nhds
-      ((isUnit_adjoint_comp_self hinj).map e))] with t ht
-    exact (isUnit_map_iff e _).1 ht
+  have hunit : ∀ᶠ t in nhds t₀, IsUnit ((f t).adjoint ∘ₗ f t) :=
+    AnalyticAt.eventually_isUnit_linearMap hff (isUnit_adjoint_comp_self hinj)
   have hev : (fun t ↦ (f t ∘ₗ ((f t).adjoint ∘ₗ f t)⁻¹ʳ ∘ₗ (f t).adjoint) w) =ᶠ[nhds t₀]
       fun t ↦ (range (f t)).starProjection w := by
     filter_upwards [hunit] with t ht

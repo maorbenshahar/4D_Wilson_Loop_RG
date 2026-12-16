@@ -35,6 +35,9 @@ and the third, the Schur determinant formula for `E = K ⊕ Kᗮ` by minima on t
   `RCLike 𝕜`).
 * `LinearMap.IsPositive.isUnit_comp_ringInverse_comp_adjoint`: `Q T⁻¹ Q^*` is invertible for `T`
   positive definite and `Q` onto.
+* `LinearMap.IsPositive.isUnit_adjoint_comp_comp_add`,
+  `LinearMap.IsPositive.isUnit_adjoint_comp_add`: `D^* M D + P` is invertible for `M` positive
+  definite, `P` positive and `ker D ⊓ ker P = 0`.
 * `LinearMap.IsPositive.isLeast_inner_comp_ringInverse_comp_adjoint`: **the constrained minimum**,
   `min {⟪x, T x⟫ | Q x = z} = ⟪z, (Q T⁻¹ Q^*)⁻¹ z⟫`, attained at `constrainedMinimiser T Q z`.
 * `LinearMap.det_adjoint_comp_comp_of_injective`: `det (B^* A B) = det (B^* B) det (A|_{ran B})`.
@@ -124,6 +127,29 @@ theorem IsPositive.isUnit_comp_ringInverse_comp_adjoint (hT : T.IsPositive) (hTu
     refine hT.ringInverse.inner_self_pos_of_isUnit hTu.ringInverse fun h ↦ hz ?_
     obtain ⟨x, rfl⟩ := hQ z
     rw [← inner_self_eq_zero (𝕜 := ℝ), ← adjoint_inner_left, h, inner_zero_left]
+
+/-- For `M` positive definite and `P` positive, **`D^* M D + P` is invertible** where the kernels
+of `D` and `P` meet only in `0`: `⟪x, (D^* M D + P) x⟫ = ⟪D x, M D x⟫ + ⟪x, P x⟫`, the first term
+positive unless `D x = 0`, the second unless `P x = 0`.  This is the ghost operator `Dᵀ M D + P₀`
+of a gauge-fixed Gaussian, `P₀` a projection onto the constant gauge transformations. -/
+theorem IsPositive.isUnit_adjoint_comp_comp_add {M : F →ₗ[ℝ] F} {P : E →ₗ[ℝ] E} {D : E →ₗ[ℝ] F}
+    (hM : M.IsPositive) (hMu : IsUnit M) (hP : P.IsPositive)
+    (hDP : ∀ x, D x = 0 → P x = 0 → x = 0) : IsUnit (D.adjoint ∘ₗ M ∘ₗ D + P) :=
+  isUnit_of_forall_inner_self_pos fun x hx ↦ by
+    rw [LinearMap.add_apply, inner_add_right, comp_apply, comp_apply, adjoint_inner_right]
+    by_cases hD : D x = 0
+    · rw [hD, inner_zero_left, zero_add]
+      exact (hP.inner_nonneg_right x).lt_of_ne fun h0 ↦
+        hx (hDP x hD (hP.apply_eq_zero_of_inner_self_eq_zero h0.symm))
+    · exact add_pos_of_pos_of_nonneg (hM.inner_self_pos_of_isUnit hMu hD)
+        (hP.inner_nonneg_right x)
+
+/-- For `P` positive, **`D^* D + P` is invertible** where the kernels of `D` and `P` meet only in
+`0` (`IsPositive.isUnit_adjoint_comp_comp_add` with `M = 1`). -/
+theorem IsPositive.isUnit_adjoint_comp_add {P : E →ₗ[ℝ] E} {D : E →ₗ[ℝ] F} (hP : P.IsPositive)
+    (hDP : ∀ x, D x = 0 → P x = 0 → x = 0) : IsUnit (D.adjoint ∘ₗ D + P) := by
+  simpa [Module.End.one_eq_id] using
+    isPositive_one.isUnit_adjoint_comp_comp_add isUnit_one hP hDP
 
 /-- **The minimiser of a positive definite form under a linear constraint**,
 `T⁻¹ Q^* (Q T⁻¹ Q^*)⁻¹ : F → E`: for `T` positive definite and `Q` onto, its value at `z` is the

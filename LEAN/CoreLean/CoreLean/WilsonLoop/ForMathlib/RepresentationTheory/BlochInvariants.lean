@@ -1,4 +1,5 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
 /-!
 # The invariant vectors and the Bloch blocks
@@ -19,6 +20,9 @@ uses this when it observes that the constants, of momentum `0`, do not meet the 
   invariant vectors.
 * `Representation.IsUnitary.isOrtho_invariants_blochBlock`: the invariant vectors are orthogonal
   to the Bloch blocks of the pairs other than that of `ℤψ₀`.
+* `Representation.IsUnitary.isUnit_adjoint_comp_comp_add_realBlochProj`,
+  `Representation.IsUnitary.isUnit_adjoint_comp_add_realBlochProj`: `Dᵀ M D + P₀` is invertible
+  for `M` positive definite and `ker D` invariant, `P₀` the real Bloch projection of `ℤψ₀`.
 -/
 
 open Finset MonoidAlgebra
@@ -90,5 +94,34 @@ theorem IsUnitary.isOrtho_invariants_blochBlock (hρ : ρ.IsUnitary) (ψ₀ : Ad
   rintro v hv _ ⟨w, rfl⟩
   rw [← hρ.isSymmetric_realBlochProj ψ₀ j, realBlochProj_apply_of_mem_invariants hv,
     ite_eq_right_iff.2 fun h ↦ absurd h.symm hj, inner_zero_left]
+
+section Ghost
+
+variable [FiniteDimensional ℝ V] {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+  [FiniteDimensional ℝ F] {D : V →ₗ[ℝ] F}
+
+/-- **`Dᵀ M D + P₀` is invertible** for an orthogonal representation, `M` positive definite and a
+map `D` whose kernel consists of invariant vectors, `P₀` the real Bloch projection of the pair of
+`ℤψ₀`: `P₀` fixes the invariant vectors, so the kernels of `D` and `P₀` meet only in `0`
+(`LinearMap.IsPositive.isUnit_adjoint_comp_comp_add`).  This is the ghost operator of the cosets,
+`D̄ᵀ S⁻¹ D̄ + P₀` at the levels and `Dᵀ D + P₀` at the bare level (Supplement `S-sec:symbols`,
+"Cosets"). -/
+theorem IsUnitary.isUnit_adjoint_comp_comp_add_realBlochProj (hρ : ρ.IsUnitary)
+    (ψ₀ : AddChar H ℂ) {M : F →ₗ[ℝ] F} (hM : M.IsPositive) (hMu : IsUnit M)
+    (hD : LinearMap.ker D ≤ ρ.invariants) :
+    IsUnit (D.adjoint ∘ₗ M ∘ₗ D + ρ.realBlochProj ψ₀ (ψ₀.blochPair 0)) :=
+  hM.isUnit_adjoint_comp_comp_add hMu (hρ.isPositive_realBlochProj _) fun _ hx hP ↦ by
+    rwa [realBlochProj_apply_of_mem_invariants (hD hx), ite_eq_left rfl] at hP
+
+/-- **`Dᵀ D + P₀` is invertible** for an orthogonal representation and a map `D` whose kernel
+consists of invariant vectors (`IsUnitary.isUnit_adjoint_comp_comp_add_realBlochProj` with
+`M = 1`). -/
+theorem IsUnitary.isUnit_adjoint_comp_add_realBlochProj (hρ : ρ.IsUnitary) (ψ₀ : AddChar H ℂ)
+    (hD : LinearMap.ker D ≤ ρ.invariants) :
+    IsUnit (D.adjoint ∘ₗ D + ρ.realBlochProj ψ₀ (ψ₀.blochPair 0)) := by
+  simpa [Module.End.one_eq_id] using
+    hρ.isUnit_adjoint_comp_comp_add_realBlochProj ψ₀ LinearMap.isPositive_one isUnit_one hD
+
+end Ghost
 
 end Representation
