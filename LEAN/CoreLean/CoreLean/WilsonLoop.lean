@@ -51,6 +51,7 @@ import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices

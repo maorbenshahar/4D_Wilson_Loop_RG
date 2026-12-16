@@ -32,6 +32,10 @@ factors are counted with `Asymptotics.IsBigO` by adding exponents.
   linear maps add up.
 * `isBigO_momentumMonomial_sum_of_adjacent`: the count of the degrees on `{-1, 0, 1}` for
   monomials singular at two adjacent points.
+* `isBigO_sum_rpow_neg_momentumDist_of_subset`: the sum `Σ_{k ∈ J} d(p' + kp)^{-s}` over fewer
+  singular points is bounded by the sum over more.
+* `IsInfiniteVolumeIntegrand.singularPointsSeparated_neg_pair`: the singular points `p' ≡ p, 0`
+  are separated when `p ≢ 0`.
 * `isBigO_fst_one`, `isBigO_snd_one`: on the regular pairs of the Brillouin zone with `p` in a
   compact set, the momenta are bounded.
 
@@ -121,6 +125,34 @@ theorem isBigO_momentumMonomial_of_le {l : Filter (EuclideanSpace ℝ ι × Eucl
   have h := rpow_neg_momentumDist_le_mul_rpow_neg (hx k hk) (neg_le_neg (he k hk))
   rwa [neg_neg, neg_neg, sub_neg_eq_add, neg_add_eq_sub] at h
 
+/-- **The sum of the singular factors over a subset is bounded by the sum over the set**:
+`Σ_{k ∈ J} d(p' + kp)^{-s} ≤ Σ_{k ∈ K} d(p' + kp)^{-s}` for `J ⊆ K`, the terms being
+nonnegative. -/
+theorem isBigO_sum_rpow_neg_momentumDist_of_subset {J : Finset ℤ} (hJK : J ⊆ K) (s : ℝ)
+    (l : Filter (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)) :
+    (fun x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
+      ∑ k ∈ J, momentumDist (x.1 + k • x.2) ^ (-s)) =O[l]
+      fun x ↦ ∑ k ∈ K, momentumDist (x.1 + k • x.2) ^ (-s) :=
+  IsBigO.of_bound 1 <| Eventually.of_forall fun x ↦ by
+    have hnn (k : ℤ) : 0 ≤ momentumDist (x.1 + k • x.2) ^ (-s) :=
+      Real.rpow_nonneg (momentumDist_nonneg _) _
+    rw [one_mul, Real.norm_of_nonneg (Finset.sum_nonneg fun k _ ↦ hnn k),
+      Real.norm_of_nonneg (Finset.sum_nonneg fun k _ ↦ hnn k)]
+    exact Finset.sum_le_sum_of_subset_of_nonneg hJK fun k _ _ ↦ hnn k
+
+/-- The singular points `p` and `0` are separated for every `p ≢ 0`: the twin of
+`IsInfiniteVolumeIntegrand.singularPointsSeparated_pair` for the singular points of the
+vertices at the conjugate plane waves. -/
+theorem IsInfiniteVolumeIntegrand.singularPointsSeparated_neg_pair :
+    SingularPointsSeparated {-1, 0} {p : EuclideanSpace ℝ ι | 0 < momentumDist p} := by
+  intro p hp j hj k hk hjk
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hj hk
+  rcases hj with rfl | rfl <;> rcases hk with rfl | rfl
+  · exact absurd rfl hjk
+  · simpa [momentumDist_neg] using hp
+  · simpa using hp
+  · exact absurd rfl hjk
+
 /-- The singular points of a subset are separated if those of the set are. -/
 theorem IsInfiniteVolumeIntegrand.SingularPointsSeparated.subset {J : Finset ℤ}
     {L : Set (EuclideanSpace ℝ ι)} (h : SingularPointsSeparated K L) (hJK : J ⊆ K) :
@@ -182,16 +214,7 @@ theorem isBigO_momentumMonomial_sum {J : Finset ℤ} (hJK : J ⊆ K) (hJ : J.Non
         fun k hk ↦ ?_
       rw [Finset.mem_sdiff] at hk
       exact Real.rpow_le_rpow (momentumDist_nonneg _) (momentumDist_le _) (he' k hk.1 hk.2)
-  have hsum : (fun x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
-      ∑ k ∈ J, momentumDist (x.1 + k • x.2) ^ (-s)) =O[𝓟 (regularPairs K L)]
-      fun x ↦ ∑ k ∈ K, momentumDist (x.1 + k • x.2) ^ (-s) :=
-    IsBigO.of_bound 1 <| Eventually.of_forall fun x ↦ by
-      have hnn (k : ℤ) : 0 ≤ momentumDist (x.1 + k • x.2) ^ (-s) :=
-        Real.rpow_nonneg (momentumDist_nonneg _) _
-      rw [one_mul, Real.norm_of_nonneg (Finset.sum_nonneg fun k _ ↦ hnn k),
-        Real.norm_of_nonneg (Finset.sum_nonneg fun k _ ↦ hnn k)]
-      exact Finset.sum_le_sum_of_subset_of_nonneg hJK fun k _ _ ↦ hnn k
-  have h := (hJ'.trans hsum).mul hrest
+  have h := (hJ'.trans (isBigO_sum_rpow_neg_momentumDist_of_subset hJK s _)).mul hrest
   simp only [mul_one] at h
   refine IsBigO.trans (IsBigO.of_bound 1 (Eventually.of_forall fun x ↦ ?_)) h
   rw [one_mul, momentumMonomial, momentumMonomial, momentumMonomial,

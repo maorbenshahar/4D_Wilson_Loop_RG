@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BareSchurHessianSandwich
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
 import CoreLean.WilsonLoop.Core.MomentumMonomial
 import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
 
@@ -17,7 +17,9 @@ degree `4` (`Core/BareSchurHessianSandwich.lean`).  Each remaining product is bo
 monomial in the distances `d(p' + kp)` (`momentumMonomial`): the factors at `0` are
 `d^1` (`D₀`, `D₀ᵀ`), `d^2` (`𝐇₀`), `d^{-2}` (the propagators) and `d^0` (`Π`), and the vertices
 are bounded on the bounded sets of momenta (`VertexSymbols.IsContinuous`).  The degrees are
-then counted by `isBigO_momentumMonomial_sum_of_adjacent`.
+then counted by `isBigO_momentumMonomial_sum`, separately on the two channels of the vertex of
+second order: the products with the internal lines at `p' + p`, singular at `p' ≡ 0, -p`, and those
+with the internal lines at `p' - p`, singular at `p' ≡ 0, p`.
 
 ## Main statements
 
@@ -30,6 +32,9 @@ then counted by `isBigO_momentumMonomial_sum_of_adjacent`.
   difference.
 * `isBigO_bareFeynmanGaugeFactorSymbols_s₁`, `isBigO_bareFeynmanGaugeFactorSymbols_s₁'`,
   `isBigO_bareFeynmanGaugeFactorSymbols_s₂`: the degrees of the vertices of `S_D 𝒲`.
+* `isBigO_bareFeynmanGaugeFactorVertexAdd`, `isBigO_bareFeynmanGaugeFactorVertexSub`: the two
+  channels of the vertex of second order (`Core/BareFeynmanGaugeFactorChannels.lean`) are
+  singular only at `p' ≡ 0, -p` and at `p' ≡ 0, p` respectively.
 * `isBigO_oneLoopSymbol_cells`: the bound of the one-loop integrand by those of its vertices,
   for vertex symbols between the cells of `𝔤^c`.
 
@@ -49,7 +54,12 @@ The vertex symbols carry the additive groups of the submodule `𝔤^c`, and thei
 * before the bounds are composed, the vertex symbols and the shifted momenta `p' ± p` are
   generalized (`generalize`, or an existential witness), so that the kernel cannot unfold them;
 * long composites are built one factor at a time (`have`), each kernel check then meeting a
-  single β-redex of the λ-terms that instantiate `isBigO_cellMap_comp`.
+  single β-redex of the λ-terms that instantiate `isBigO_cellMap_comp`;
+* the products of the channels, unfolded from their definitions, carry the proofs of
+  `RingHomCompTriple` of `∘ₗ` as auxiliary lemmas of the definitions, and the bounds built with
+  `isBigO_cellMap_comp` carry them inline: the two are matched with `convert … using 4`, which
+  closes the proof arguments by proof irrelevance, where a direct `exact` makes the kernel time
+  out on the composites of eight factors.
 
 ## References
 
@@ -143,32 +153,6 @@ theorem isBigO_bareSchurInternalLineSymbols_f₀ {k : ℤ} (hk : k ∈ K)
   split_ifs <;> norm_num
 
 /-! ### The calculus of the bounds on the maps between the cells -/
-
-/-- The linear maps `(D → V) →ₗ[ℂ] (D' → W)` between the cells, with the additive monoids of the
-additive groups `V` and `W`: the type of the symbols of `VertexSymbols`, whose cells carry these
-instances (see the implementation note). -/
-abbrev VertexSymbols.CellMap (D V D' W : Type*) [AddCommGroup V] [Module ℂ V] [AddCommGroup W]
-    [Module ℂ W] : Type _ :=
-  (D → V) →ₗ[ℂ] (D' → W)
-
-namespace VertexSymbols.CellMap
-
-variable {D D' D'' V W U : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
-  [AddCommGroup U] [Module ℂ U]
-
-/-- `LinearMap.comp_add` between the cells, with their instances (see the implementation note). -/
-theorem comp_add (g : CellMap D' W D'' U) (a b : CellMap D V D' W) :
-    (g ∘ₗ (a + b : CellMap D V D' W) : CellMap D V D'' U) =
-      (g ∘ₗ a + g ∘ₗ b : CellMap D V D'' U) :=
-  LinearMap.comp_add _ _ _
-
-/-- `LinearMap.comp_sub` between the cells, with their instances. -/
-theorem comp_sub (g : CellMap D' W D'' U) (a b : CellMap D V D' W) :
-    (g ∘ₗ (a - b : CellMap D V D' W) : CellMap D V D'' U) =
-      (g ∘ₗ a - g ∘ₗ b : CellMap D V D'' U) :=
-  LinearMap.comp_sub _ _ _
-
-end VertexSymbols.CellMap
 
 section Cells
 
@@ -429,87 +413,64 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₁' :
 
 end Factor
 
-variable {hG} in
-/-- **The vertices of second order of `S_D 𝒲` have singularities of degree at most `3`**
-(Supplement `S-prop:bare-polarisation`, Step 2: the terms of `I(ℓ, ξ)` from `𝒲₂` and from the
-vertices of `(Dᵀ D)⁻¹`): on the regular pairs of `{0, ±1}` with `p` in a compact set `L` of
-momenta `p ≢ 0` and `p'` bounded, the vertex `(S_D 𝒲)₂(p', p)` is
-`O(Σ_{k ∈ {0, ±1}} d(p' + kp)⁻³)`.  Its eleven products (`bareFeynmanGaugeFactorSymbols_s₂_eq`,
-with `D₀ᵀ 𝐇_{S,2} D₀` expanded by `comp_bareSchurHessianSymbols_s₂_comp` and the vertices of
-`(Dᵀ D)⁻¹` by `bareGhostInverseSymbols_s₁'_add`, `bareGhostInverseSymbols_s₁_sub`) are monomials
-singular at `p' ≡ 0` and at one of `p' ≡ ∓p`, of degree at most `3` at each
-(`isBigO_momentumMonomial_sum_of_adjacent`). -/
-theorem isBigO_bareFeynmanGaugeFactorSymbols_s₂ {L : Set (EuclideanSpace ℝ (Fin 4))}
-    (hL : IsCompact L) (hL₀ : ∀ p ∈ L, 0 < momentumDist p)
-    (hlL : l ≤ 𝓟 (regularPairs {-1, 0, 1} L))
-    (hfst : (Prod.fst : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
-      EuclideanSpace ℝ (Fin 4)) =O[l] fun _ ↦ (1 : ℝ)) (μ ν : Fin 4) (X : LieSpace hG) :
+/-! ### The vertices of second order of the factor family, by channels -/
+
+section Channels
+
+variable {hG} {L : Set (EuclideanSpace ℝ (Fin 4))} (hL : IsCompact L)
+  (hL₀ : ∀ p ∈ L, 0 < momentumDist p)
+  (hfst : (Prod.fst : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
+    EuclideanSpace ℝ (Fin 4)) =O[l] fun _ ↦ (1 : ℝ)) (μ ν : Fin 4) (X : LieSpace hG)
+include hL hL₀ hfst
+
+/-- **The channel of `(S_D 𝒲)₂` with the internal lines at `p' + p` has singularities of degree at
+most `3` at `p' ≡ 0, -p`** (Supplement `S-prop:bare-polarisation`, Step 2: the terms of
+`I(ℓ, ξ)`, singular at `ℓ = 0` and `ℓ = -ξ` only): on the regular pairs of `{0, 1}` with `p` in a
+compact set `L` of momenta `p ≢ 0` and `p'` bounded, `bareFeynmanGaugeFactorVertexAdd` is
+`O(d(p')⁻³ + d(p' + p)⁻³)`.  Its six products are monomials in `d(p')`, `d(p' + p)` of degree at
+most `3` at each point, after `𝐇₀ D₀ = 0` and `D₀ᵀ 𝐇₀ = 0`
+(`isBigO_bareSchurHessianSymbols_s₁_comp`, `isBigO_comp_bareSchurHessianSymbols_s₁'_add`). -/
+theorem isBigO_bareFeynmanGaugeFactorVertexAdd (hlL : l ≤ 𝓟 (regularPairs {0, 1} L)) :
     (fun x ↦ LinearMap.toContinuousLinearMap
-      ((bareFeynmanGaugeFactorSymbols hG).s₂ x.1 x.2 μ ν X)) =O[l]
-      fun x ↦ ∑ k ∈ ({-1, 0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) := by
-  have hl : ∀ᶠ x in l, ∀ k ∈ ({-1, 0, 1} : Finset ℤ), 0 < momentumDist (x.1 + k • x.2) :=
+      (bareFeynmanGaugeFactorVertexAdd hG x.1 x.2 μ ν X)) =O[l]
+      fun x ↦ ∑ k ∈ ({0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) := by
+  have hl : ∀ᶠ x in l, ∀ k ∈ ({0, 1} : Finset ℤ), 0 < momentumDist (x.1 + k • x.2) :=
     hlL (fun _ hx ↦ hx.2)
-  have hsnd := (isBigO_snd_one hL (fun _ hx ↦ hx.1 : regularPairs {-1, 0, 1} L ⊆ _)).mono hlL
-  have h0 : (0 : ℤ) ∈ ({-1, 0, 1} : Finset ℤ) := by decide
-  have h1 : (1 : ℤ) ∈ ({-1, 0, 1} : Finset ℤ) := by decide
-  have hm1 : (-1 : ℤ) ∈ ({-1, 0, 1} : Finset ℤ) := by decide
+  have hsnd := (isBigO_snd_one hL (fun _ hx ↦ hx.1 : regularPairs {0, 1} L ⊆ _)).mono hlL
+  have h0 : (0 : ℤ) ∈ ({0, 1} : Finset ℤ) := by decide
+  have h1 : (1 : ℤ) ∈ ({0, 1} : Finset ℤ) := by decide
   have hx : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
       Prod.fst x = x.1 + (0 : ℤ) • x.2 := fun x ↦ by simp
   have hxp : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
       Prod.fst x + x.2 = x.1 + (1 : ℤ) • x.2 := fun x ↦ by simp
-  have hxm : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
-      Prod.fst x - x.2 = x.1 + (-1 : ℤ) • x.2 := fun x ↦ by simp [sub_eq_add_neg]
-  simp only [bareFeynmanGaugeFactorSymbols_s₂_eq, bareGhostInverseSymbols_s₁'_add,
-    bareGhostInverseSymbols_s₁_sub, comp_bareSchurHessianSymbols_s₂_comp,
-    VertexSymbols.CellMap.comp_sub, VertexSymbols.CellMap.comp_add]
+  simp only [bareFeynmanGaugeFactorVertexAdd, bareGhostInverseSymbols_s₁'_add]
   have hX := isBigO_bareSchurHessianSymbols_s₁_comp hl hfst hsnd h0 h1 (q := Prod.fst) hx ν X
     hxp
-  have hX' := isBigO_bareSchurHessianSymbols_s₁'_comp hl hfst hsnd h0 hm1 (q := Prod.fst) hx μ X
-    hxm
   have hB := isBigO_comp_bareSchurHessianSymbols_s₁'_add hl hfst hsnd h0 h1 (q := Prod.fst) hx
     μ X hxp
-  have hB' := isBigO_comp_bareSchurHessianSymbols_s₁_sub hl hfst hsnd h0 hm1 (q := Prod.fst) hx
-    ν X hxm
   obtain ⟨rp, hrp⟩ : ∃ r : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
       EuclideanSpace ℝ (Fin 4), ∀ x, x.1 + x.2 = r x := ⟨_, fun _ ↦ rfl⟩
-  obtain ⟨rm, hrm⟩ : ∃ r : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
-      EuclideanSpace ℝ (Fin 4), ∀ x, x.1 - x.2 = r x := ⟨_, fun _ ↦ rfl⟩
-  simp only [hrp, hrm] at hB hB' ⊢
+  simp only [hrp] at hB ⊢
   have hrp' : ∀ x, rp x = x.1 + (1 : ℤ) • x.2 := fun x ↦ hrp x ▸ hxp x
-  have hrm' : ∀ x, rm x = x.1 + (-1 : ℤ) • x.2 := fun x ↦ hrm x ▸ hxm x
   have hΓ := isBigO_bareGhostInverseSymbols_f₀ hG (l := l) h0 (q := Prod.fst) hx
   have hΓp := isBigO_bareGhostInverseSymbols_f₀ hG (l := l) h1 hrp'
-  have hΓm := isBigO_bareGhostInverseSymbols_f₀ hG (l := l) hm1 hrm'
   have hDt := isBigO_bareAdjointCovariantDerivativeSymbols_f₀ hG (l := l) h0 (q := Prod.fst) hx
   have hDtp := isBigO_bareAdjointCovariantDerivativeSymbols_f₀ hG (l := l) h1 hrp'
-  have hDtm := isBigO_bareAdjointCovariantDerivativeSymbols_f₀ hG (l := l) hm1 hrm'
   have hD := isBigO_bareCovariantDerivativeSymbols_f₀ hG (l := l) h0 (q := Prod.fst) hx
-  have hPp := isBigO_bareOneSubCosetRangeProjSymbols_f₀ hG (l := l) (K := {-1, 0, 1}) rp
-  have hPm := isBigO_bareOneSubCosetRangeProjSymbols_f₀ hG (l := l) (K := {-1, 0, 1}) rm
+  have hPp := isBigO_bareOneSubCosetRangeProjSymbols_f₀ hG (l := l) (K := {0, 1}) rp
   have hΔp := isBigO_bareCosetFeynmanInverseSymbols_f₀ hG (l := l) h1 hrp'
-  have hΔm := isBigO_bareCosetFeynmanInverseSymbols_f₀ hG (l := l) hm1 hrm'
   have hΓvp := (isContinuous_bareGhostSymbols hG).isBigO_s₁'_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd hrp' μ X
-  have hΓvm := (isContinuous_bareGhostSymbols hG).isBigO_s₁_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd hrm' ν X
+    (K := {0, 1}) hfst hsnd hrp' μ X
   have hDtvp := (isContinuous_bareAdjointCovariantDerivativeSymbols hG).isBigO_s₁'_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd hrp' μ X
-  have hDtvm := (isContinuous_bareAdjointCovariantDerivativeSymbols hG).isBigO_s₁_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd hrm' ν X
+    (K := {0, 1}) hfst hsnd hrp' μ X
   have hDv := (isContinuous_bareCovariantDerivativeSymbols hG).isBigO_s₁_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx ν X
-  have hDv' := (isContinuous_bareCovariantDerivativeSymbols hG).isBigO_s₁'_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx μ X
+    (K := {0, 1}) hfst hsnd (q := Prod.fst) hx ν X
   have hH₂ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₂_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx μ ν X
+    (K := {0, 1}) hfst hsnd (q := Prod.fst) hx μ ν X
   have hH₁ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx ν X
-  have hH₁' := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx μ X
+    (K := {0, 1}) hfst hsnd (q := Prod.fst) hx ν X
   have hH₁p := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd hrp' μ X
-  have hH₁m := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial
-    (K := {-1, 0, 1}) hfst hsnd hrm' ν X
+    (K := {0, 1}) hfst hsnd hrp' μ X
   generalize bareGhostInverseSymbols hG = Γi at *
   generalize bareGhostSymbols hG = Γ at *
   generalize bareAdjointCovariantDerivativeSymbols hG = Dt at *
@@ -518,61 +479,37 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₂ {L : Set (EuclideanSpace ℝ (
   generalize bareLevelHessianSymbols hG = H at *
   generalize bareOneSubCosetRangeProjSymbols hG = P at *
   generalize bareCosetFeynmanInverseSymbols hG = Δi at *
-  have adj : ∀ {e : ℤ → ℝ} (j : ℤ), (j = 1 ∨ j = -1) → -3 ≤ e 0 → -3 ≤ e j → 0 ≤ e (-j) →
-      momentumMonomial {-1, 0, 1} e =O[l]
-        fun x ↦ ∑ k ∈ ({-1, 0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) :=
-    fun j hj h₀ h₁ h₂ ↦ (isBigO_momentumMonomial_sum_of_adjacent hL hL₀ hj h₀ h₁ h₂).mono hlL
-  refine isBigO_cellMap_add (isBigO_cellMap_add (isBigO_cellMap_add (isBigO_cellMap_add
-    (isBigO_cellMap_add (isBigO_cellMap_add (isBigO_cellMap_add (isBigO_cellMap_add
-      ?_ ?_) ?_) ?_) ?_) ?_) (isBigO_cellMap_sub ?_ (isBigO_cellMap_add ?_ ?_))) ?_) ?_
+  have adj : ∀ {e : ℤ → ℝ}, -3 ≤ e 0 → -3 ≤ e 1 →
+      momentumMonomial {0, 1} e =O[l]
+        fun x ↦ ∑ k ∈ ({0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) :=
+    fun h₀ h₁ ↦ (isBigO_momentumMonomial_sum subset_rfl (Finset.insert_nonempty _ _) hL
+      (IsInfiniteVolumeIntegrand.singularPointsSeparated_pair.mono hL₀)
+      (by simpa using And.intro h₀ h₁) fun _ hk hk' ↦ absurd hk hk').mono hlL
+  refine isBigO_cellMap_add (isBigO_cellMap_sub (isBigO_cellMap_add (isBigO_cellMap_add
+    (isBigO_cellMap_add ?_ ?_) ?_) ?_) ?_) ?_
   · have h1 := isBigO_cellMap_comp hΓvp hΓp
     have h2 := isBigO_cellMap_comp hΓ h1
     have h3 := isBigO_cellMap_neg h2
     have h4 := isBigO_cellMap_comp hDtp hX
     have h5 := isBigO_cellMap_comp hΓp h4
     have h6 := isBigO_cellMap_comp h3 h5
-    exact h6.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hΓvm hΓm
-    have h2 := isBigO_cellMap_comp hΓ h1
-    have h3 := isBigO_cellMap_neg h2
-    have h4 := isBigO_cellMap_comp hDtm hX'
-    have h5 := isBigO_cellMap_comp hΓm h4
-    have h6 := isBigO_cellMap_comp h3 h5
-    exact h6.trans (adj (-1) (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
+    convert h6.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
   · have h1 := isBigO_cellMap_comp hΓvp hΓp
     have h2 := isBigO_cellMap_comp hΓ h1
     have h3 := isBigO_cellMap_neg h2
     have h4 := isBigO_cellMap_comp hDtp hX
     have h5 := isBigO_cellMap_comp h3 h4
     have h6 := isBigO_cellMap_comp hΓ h5
-    exact h6.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hΓvm hΓm
-    have h2 := isBigO_cellMap_comp hΓ h1
-    have h3 := isBigO_cellMap_neg h2
-    have h4 := isBigO_cellMap_comp hDtm hX'
-    have h5 := isBigO_cellMap_comp h3 h4
-    have h6 := isBigO_cellMap_comp hΓ h5
-    exact h6.trans (adj (-1) (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
+    convert h6.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
   · have h1 := isBigO_cellMap_comp hDtvp hX
     have h2 := isBigO_cellMap_comp hΓ h1
     have h3 := isBigO_cellMap_comp hΓ h2
-    exact h3.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hDtvm hX'
-    have h2 := isBigO_cellMap_comp hΓ h1
-    have h3 := isBigO_cellMap_comp hΓ h2
-    exact h3.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
+    convert h3.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
   · have h1 := isBigO_cellMap_comp hH₂ hD
     have h2 := isBigO_cellMap_comp hDt h1
     have h3 := isBigO_cellMap_comp hΓ h2
     have h4 := isBigO_cellMap_comp hΓ h3
-    exact h4.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
+    convert h4.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
   · have h1 := isBigO_cellMap_comp hH₁ hD
     have h2 := isBigO_cellMap_comp hPp h1
     have h3 := isBigO_cellMap_comp hΔp h2
@@ -581,8 +518,91 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₂ {L : Set (EuclideanSpace ℝ (
     have h6 := isBigO_cellMap_comp hDt h5
     have h7 := isBigO_cellMap_comp hΓ h6
     have h8 := isBigO_cellMap_comp hΓ h7
-    exact h8.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
+    convert h8.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
+  · have h1 := isBigO_cellMap_comp hB hDv
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_comp hΓ h2
+    convert h3.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
+
+/-- **The channel of `(S_D 𝒲)₂` with the internal lines at `p' - p` has singularities of degree at
+most `3` at `p' ≡ 0, p`** (Supplement `S-prop:bare-polarisation`, Step 2), the twin of
+`isBigO_bareFeynmanGaugeFactorVertexAdd`: on the regular pairs of `{-1, 0}` with `p` in a compact
+set `L` of momenta `p ≢ 0` and `p'` bounded, `bareFeynmanGaugeFactorVertexSub` is
+`O(d(p' - p)⁻³ + d(p')⁻³)` (`isBigO_bareSchurHessianSymbols_s₁'_comp`,
+`isBigO_comp_bareSchurHessianSymbols_s₁_sub`). -/
+theorem isBigO_bareFeynmanGaugeFactorVertexSub (hlL : l ≤ 𝓟 (regularPairs {-1, 0} L)) :
+    (fun x ↦ LinearMap.toContinuousLinearMap
+      (bareFeynmanGaugeFactorVertexSub hG x.1 x.2 μ ν X)) =O[l]
+      fun x ↦ ∑ k ∈ ({-1, 0} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) := by
+  have hl : ∀ᶠ x in l, ∀ k ∈ ({-1, 0} : Finset ℤ), 0 < momentumDist (x.1 + k • x.2) :=
+    hlL (fun _ hx ↦ hx.2)
+  have hsnd := (isBigO_snd_one hL (fun _ hx ↦ hx.1 : regularPairs {-1, 0} L ⊆ _)).mono hlL
+  have h0 : (0 : ℤ) ∈ ({-1, 0} : Finset ℤ) := by decide
+  have hm1 : (-1 : ℤ) ∈ ({-1, 0} : Finset ℤ) := by decide
+  have hx : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
+      Prod.fst x = x.1 + (0 : ℤ) • x.2 := fun x ↦ by simp
+  have hxm : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
+      Prod.fst x - x.2 = x.1 + (-1 : ℤ) • x.2 := fun x ↦ by simp [sub_eq_add_neg]
+  simp only [bareFeynmanGaugeFactorVertexSub, bareGhostInverseSymbols_s₁_sub]
+  have hX' := isBigO_bareSchurHessianSymbols_s₁'_comp hl hfst hsnd h0 hm1 (q := Prod.fst) hx μ X
+    hxm
+  have hB' := isBigO_comp_bareSchurHessianSymbols_s₁_sub hl hfst hsnd h0 hm1 (q := Prod.fst) hx
+    ν X hxm
+  obtain ⟨rm, hrm⟩ : ∃ r : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
+      EuclideanSpace ℝ (Fin 4), ∀ x, x.1 - x.2 = r x := ⟨_, fun _ ↦ rfl⟩
+  simp only [hrm] at hB' ⊢
+  have hrm' : ∀ x, rm x = x.1 + (-1 : ℤ) • x.2 := fun x ↦ hrm x ▸ hxm x
+  have hΓ := isBigO_bareGhostInverseSymbols_f₀ hG (l := l) h0 (q := Prod.fst) hx
+  have hΓm := isBigO_bareGhostInverseSymbols_f₀ hG (l := l) hm1 hrm'
+  have hDt := isBigO_bareAdjointCovariantDerivativeSymbols_f₀ hG (l := l) h0 (q := Prod.fst) hx
+  have hDtm := isBigO_bareAdjointCovariantDerivativeSymbols_f₀ hG (l := l) hm1 hrm'
+  have hD := isBigO_bareCovariantDerivativeSymbols_f₀ hG (l := l) h0 (q := Prod.fst) hx
+  have hPm := isBigO_bareOneSubCosetRangeProjSymbols_f₀ hG (l := l) (K := {-1, 0}) rm
+  have hΔm := isBigO_bareCosetFeynmanInverseSymbols_f₀ hG (l := l) hm1 hrm'
+  have hΓvm := (isContinuous_bareGhostSymbols hG).isBigO_s₁_momentumMonomial
+    (K := {-1, 0}) hfst hsnd hrm' ν X
+  have hDtvm := (isContinuous_bareAdjointCovariantDerivativeSymbols hG).isBigO_s₁_momentumMonomial
+    (K := {-1, 0}) hfst hsnd hrm' ν X
+  have hDv' := (isContinuous_bareCovariantDerivativeSymbols hG).isBigO_s₁'_momentumMonomial
+    (K := {-1, 0}) hfst hsnd (q := Prod.fst) hx μ X
+  have hH₁' := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial
+    (K := {-1, 0}) hfst hsnd (q := Prod.fst) hx μ X
+  have hH₁m := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial
+    (K := {-1, 0}) hfst hsnd hrm' ν X
+  generalize bareGhostInverseSymbols hG = Γi at *
+  generalize bareGhostSymbols hG = Γ at *
+  generalize bareAdjointCovariantDerivativeSymbols hG = Dt at *
+  generalize bareCovariantDerivativeSymbols hG = D at *
+  generalize bareSchurHessianSymbols hG = HS at *
+  generalize bareLevelHessianSymbols hG = H at *
+  generalize bareOneSubCosetRangeProjSymbols hG = P at *
+  generalize bareCosetFeynmanInverseSymbols hG = Δi at *
+  have adj : ∀ {e : ℤ → ℝ}, -3 ≤ e (-1) → -3 ≤ e 0 →
+      momentumMonomial {-1, 0} e =O[l]
+        fun x ↦ ∑ k ∈ ({-1, 0} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) :=
+    fun h₀ h₁ ↦ (isBigO_momentumMonomial_sum subset_rfl (Finset.insert_nonempty _ _) hL
+      (IsInfiniteVolumeIntegrand.singularPointsSeparated_neg_pair.mono hL₀)
+      (by simpa using And.intro h₀ h₁) fun _ hk hk' ↦ absurd hk hk').mono hlL
+  refine isBigO_cellMap_add (isBigO_cellMap_sub (isBigO_cellMap_add (isBigO_cellMap_add ?_ ?_)
+    ?_) ?_) ?_
+  · have h1 := isBigO_cellMap_comp hΓvm hΓm
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_neg h2
+    have h4 := isBigO_cellMap_comp hDtm hX'
+    have h5 := isBigO_cellMap_comp hΓm h4
+    have h6 := isBigO_cellMap_comp h3 h5
+    convert h6.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
+  · have h1 := isBigO_cellMap_comp hΓvm hΓm
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_neg h2
+    have h4 := isBigO_cellMap_comp hDtm hX'
+    have h5 := isBigO_cellMap_comp h3 h4
+    have h6 := isBigO_cellMap_comp hΓ h5
+    convert h6.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
+  · have h1 := isBigO_cellMap_comp hDtvm hX'
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_comp hΓ h2
+    convert h3.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
   · have h1 := isBigO_cellMap_comp hH₁' hD
     have h2 := isBigO_cellMap_comp hPm h1
     have h3 := isBigO_cellMap_comp hΔm h2
@@ -591,18 +611,33 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₂ {L : Set (EuclideanSpace ℝ (
     have h6 := isBigO_cellMap_comp hDt h5
     have h7 := isBigO_cellMap_comp hΓ h6
     have h8 := isBigO_cellMap_comp hΓ h7
-    exact h8.trans (adj (-1) (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hB hDv
-    have h2 := isBigO_cellMap_comp hΓ h1
-    have h3 := isBigO_cellMap_comp hΓ h2
-    exact h3.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
+    convert h8.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
   · have h1 := isBigO_cellMap_comp hB' hDv'
     have h2 := isBigO_cellMap_comp hΓ h1
     have h3 := isBigO_cellMap_comp hΓ h2
-    exact h3.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
-      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
+    convert h3.trans (adj (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])) using 4
+
+/-- **The vertices of second order of `S_D 𝒲` have singularities of degree at most `3`**
+(Supplement `S-prop:bare-polarisation`, Step 2: the terms of `I(ℓ, ξ)` from `𝒲₂` and from the
+vertices of `(Dᵀ D)⁻¹`): on the regular pairs of `{0, ±1}` with `p` in a compact set `L` of
+momenta `p ≢ 0` and `p'` bounded, the vertex `(S_D 𝒲)₂(p', p)` is
+`O(Σ_{k ∈ {0, ±1}} d(p' + kp)⁻³)`: it is the sum of its two channels
+(`bareFeynmanGaugeFactorSymbols_s₂_eq_add`), singular at `p' ≡ 0, -p` and at `p' ≡ 0, p`
+(`isBigO_bareFeynmanGaugeFactorVertexAdd`, `isBigO_bareFeynmanGaugeFactorVertexSub`). -/
+theorem isBigO_bareFeynmanGaugeFactorSymbols_s₂ (hlL : l ≤ 𝓟 (regularPairs {-1, 0, 1} L)) :
+    (fun x ↦ LinearMap.toContinuousLinearMap
+      ((bareFeynmanGaugeFactorSymbols hG).s₂ x.1 x.2 μ ν X)) =O[l]
+      fun x ↦ ∑ k ∈ ({-1, 0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) := by
+  simp only [bareFeynmanGaugeFactorSymbols_s₂_eq_add]
+  exact isBigO_cellMap_add
+    ((isBigO_bareFeynmanGaugeFactorVertexAdd hL hL₀ hfst μ ν X
+      (hlL.trans (principal_mono.2 (regularPairs_mono (by decide) subset_rfl)))).trans
+      (isBigO_sum_rpow_neg_momentumDist_of_subset (by decide) _ _))
+    ((isBigO_bareFeynmanGaugeFactorVertexSub hL hL₀ hfst μ ν X
+      (hlL.trans (principal_mono.2 (regularPairs_mono (by decide) subset_rfl)))).trans
+      (isBigO_sum_rpow_neg_momentumDist_of_subset (by decide) _ _))
+
+end Channels
 
 /-! ### The one-loop integrand -/
 

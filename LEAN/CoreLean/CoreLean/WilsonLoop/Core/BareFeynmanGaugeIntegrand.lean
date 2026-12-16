@@ -327,7 +327,7 @@ theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols {L : Set (EuclideanSp
   have h₁' := fun μ (X : LieSpace hG) ↦
     isBigO_bareFeynmanGaugeFactorSymbols_s₁' hl hfst hsnd h0 h1 (q := Prod.fst) hx hxp μ X
   have h₂ := fun μ ν (X : LieSpace hG) ↦
-    isBigO_bareFeynmanGaugeFactorSymbols_s₂ hL hL₀ hlL hfst μ ν X
+    isBigO_bareFeynmanGaugeFactorSymbols_s₂ hL hL₀ hfst μ ν X hlL
   generalize bareFeynmanGaugeFactorSymbols hG = W at *
   refine (isBigO_oneLoopSymbol_cells (x' := Prod.fst) (x := Prod.snd) (w₀ := fun _ ↦ 1)
     (w₀' := fun _ ↦ 1) (Asymptotics.isBigO_const_const _ one_ne_zero _)
