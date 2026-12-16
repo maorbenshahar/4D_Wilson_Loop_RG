@@ -79,7 +79,9 @@ variable {L m : ℕ} [NeZero m] (S : CoordinateSets L m) (hS : S.IsTranslationIn
 
 /-- **The translations on the `𝔤^c`-valued functions on the star bonds** `𝖻'^*`
 (`Representation.translation`), which complexify `CoordinateSets.starRep`
-(`CoordinateSets.isComplexification_starRep`). -/
+(`CoordinateSets.isComplexification_starRep`).  Like `complexSiteTranslationRep`, this is
+`Representation.translation` for an action (`CoordinateSets.starAddAction`) which is not an
+instance; the definition only fixes that action. -/
 def complexStarRep : Representation ℂ (Multiplicative H) (S.starBonds → G.lieCSubmodule hG) :=
   letI := S.starAddAction hS φ
   Representation.translation ℂ (G.lieCSubmodule hG) H S.starBonds
@@ -90,6 +92,25 @@ def complexStarRep : Representation ℂ (Multiplicative H) (S.starBonds → G.li
 def complexCoarseRep : Representation ℂ (Multiplicative H) (S.coarse → G.lieCSubmodule hG) :=
   letI := S.coarseAddAction hS φ
   Representation.translation ℂ (G.lieCSubmodule hG) H S.coarse
+
+variable {hS φ hG}
+
+@[simp]
+theorem complexStarRep_apply (g : Multiplicative H) (f : S.starBonds → G.lieCSubmodule hG)
+    (b : S.starBonds) :
+    S.complexStarRep hS φ hG g f b =
+      f ⟨(b.1.1, b.1.2 + scaleSite L (φ g.toAdd)), (hS.add_mem_starBonds_iff _ _).2 b.2⟩ :=
+  rfl
+
+omit [NeZero m] in
+@[simp]
+theorem complexCoarseRep_apply (g : Multiplicative H) (f : S.coarse → G.lieCSubmodule hG)
+    (c : S.coarse) :
+    S.complexCoarseRep hS φ hG g f c =
+      f ⟨(c.1.1, c.1.2 + φ g.toAdd), (hS.add_mem_coarse_iff _ _).2 c.2⟩ :=
+  rfl
+
+variable (hS φ hG)
 
 /-- **The complex translations on the star bonds complexify the real ones**, along the real form
 `RealForm.piLp` of `LieSpace.realForm` (`RealForm.isComplexification_translationL2`). -/

@@ -13,8 +13,9 @@ Supplement `S-lem:infinite-volume` for the terms of the current (`S-prop:current
 The proof follows that of the top level (`tendsto_topWindowSymbol`), through the same general
 steps:
 
-* the term of the current is `log Z^{(j)} - (F_{j+1} - F_j)` on the cosets (`windowCurrentTerm_eq`,
-  `S-eq:current-term`), and each part has its one-loop integrand as sum over the fibres
+* the term of the current is `log Z^{(j)} - (F_{j+1} - F_j)` on the cosets
+  (`windowCurrentTerm_eq_sum_sub_add`, `S-eq:current-term`), and each part has its one-loop
+  integrand as sum over the fibres
   (`eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation`,
   `eventually_hasPlaneWaveFibreSum_windowFunctional`), so the symbol of the coset sum is
   `K⁻⁴ Σ_{χ ∉ ℤψ_q}` of `levelCurrentFibreIntegrand`
@@ -86,7 +87,7 @@ in the regime, on every torus of the chain which admits the step `n + 1`, at eve
 `T^{(n+1)}` and every level `j ≤ n`, `𝒥^{(j)}(U(B))` summed over the cosets `𝒪 ≠ ℤp`
 (`windowCurrentTerm`) is of class `C²` at `0` and its symbol at `q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_𝒥(χ)`
 for `𝓜_𝒥 = levelCurrentFibreIntegrand`: it is `log Z^{(j)} - (F_{j+1} - F_j)` on the cosets
-(`windowCurrentTerm_eq`), whose parts have their integrands as sums over the fibres
+(`windowCurrentTerm_eq_sum_sub_add`), whose parts have their integrands as sums over the fibres
 (`eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation`,
 `eventually_hasPlaneWaveFibreSum_windowFunctional`). -/
 theorem eventually_hasPlaneWaveFibreSum_windowCurrentTerm [ConnectedSpace G.carrier] :
@@ -97,7 +98,7 @@ theorem eventually_hasPlaneWaveFibreSum_windowCurrentTerm [ConnectedSpace G.carr
             (P.levelCurrentFibreIntegrand n m q j) := by
   filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation,
     eventually_hasPlaneWaveFibreSum_windowFunctional] with P hZ hF n m hm q j
-  rw [P.windowCurrentTerm_eq n m q j.is_le]
+  rw [P.windowCurrentTerm_eq_sum_sub_add n m q j.is_le]
   exact ((hZ n m hm q j).sub (hF n m hm q (j + 1) (by omega))).add
     (hF n m hm q j (by omega))
 
@@ -114,10 +115,15 @@ of the step `j + 1`, `m` large, at every label `q ≠ 0` of `T^{(j+1)}`, of mome
 `N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_j(p', p)` is `N_m^{-4} Σ_{χ ∉ ℤψ_q}` of `levelCurrentFibreIntegrand`.
 
 The right side is the symbol of the coset sum of `𝒥^{(j)}` at `q`
-(`eventually_hasPlaneWaveFibreSum_windowCurrentTerm`), so the statement does not depend on the
-representatives from which the integrands are read; a proof may pass to the source's representative
-`𝓕(U, J(U))` of step (b) (`eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`) and to the
-vertex and the loop of step (c) (`eventually_polarisation_windowCurrentLogDet`) through the symbol.
+(`eventually_hasPlaneWaveFibreSum_windowCurrentTerm`, proved), so although
+`levelCurrentFibreIntegrand` is the integrand of one representative, the statement does not depend
+on the representative: a proof may pass to the source's representative `𝓕(U, J(U))` of step (b)
+(`eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`) and to the vertex and the loop of
+step (c) (`eventually_polarisation_windowCurrentLogDet`) through the symbol.  Its integrand is then
+the integrand of the vertex and the loop of `S-prop:current-terms` (c)–(d), the one which
+`exists_currentPolarisationSplit_currentStepSymbol` bounds, and its degree comes from
+`S-lem:one-loop-lipschitz` (`IsOneLoopIntegrand.isInfiniteVolumeIntegrand`): the two proofs share
+that integrand.
 The labels with `2q = 0` are included: `S-prop:current-terms` bounds `Π^{(j)}_𝒥(p)` at every `p`
 (tentative, as for the sesquilinear symbol of the top level). -/
 theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand
@@ -146,6 +152,7 @@ theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreInteg
   have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one
   have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeInvariantHessian_one
   have _ := @IsOneLoopIntegrand.norm_integral_le.{0, 0}
+  have _ := @IsOneLoopIntegrand.isInfiniteVolumeIntegrand.{0, 0}
   sorry
 
 /-- **The coset sums of the terms of the current are means over the momenta of one integrand**
@@ -201,7 +208,7 @@ theorem tendsto_currentWindowSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSi
   have hθd := momentumDist_torusMomentum_pos_iff.2 hθ
   have h : Tendsto (fun m ↦ P.currentWindowSymbol j m (momentum θ)) atTop
       (𝓝 (infiniteVolumeIntegral M (torusMomentum θ))) := by
-    refine hM.tendsto_atMomentum_torusChain zero_le_two (by norm_num) hθ ?_
+    refine hM.tendsto_atMomentum_torusChain (by norm_num) hθ ?_
     filter_upwards [hMeq] with m hm q hq
     have hq0 : q ≠ 0 := momentumDist_torusMomentum_pos_iff.1 (hq ▸ hθd)
     simp only [hq0, ↓reduceIte]

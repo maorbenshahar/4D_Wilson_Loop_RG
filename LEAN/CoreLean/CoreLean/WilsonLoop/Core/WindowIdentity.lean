@@ -67,7 +67,7 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
 * `tendsto_topWindowSymbol`: the coset sums of the top level converge along the chain, from the
   last statement and `S-lem:infinite-volume` along the chain
   (`IsInfiniteVolumeIntegrand.tendsto_of_eventually_eq_torusMean_torusChain`).
-* `windowCurrentTerm_eq`: `𝒥^{(j)} = log Z^{(j)} - (F_{j+1} - F_j)` on the cosets.
+* `windowCurrentTerm_eq_sum_sub_add`: `𝒥^{(j)} = log Z^{(j)} - (F_{j+1} - F_j)` on the cosets.
 * `currentTermSymbol_zero`: `Π^{(j)}_𝒥(0) = 0`.
 * `exists_norm_topLevelSymbol_le`: `S-prop:top-level`, from the uniform bounds of the integrands
   (`IsUniformInfiniteVolumeIntegrand.exists_norm_infiniteVolumeIntegral_le`).
@@ -178,8 +178,8 @@ def windowCurrent (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
 `S-eq:current-term`, summed over the cosets `𝒪 ≠ ℤp`): at every level `j ≤ n`, `𝒥^{(j)}(U(B))` is
 `Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪(U(B))` (`levelBlochLogNormalisation`) minus `F_{j+1}(U(B))` plus
 `F_j(U(B))` (`levelBlochCurrentTerm_eq`). -/
-theorem windowCurrentTerm_eq (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) {j : ℕ}
-    (hj : j ≤ n) :
+theorem windowCurrentTerm_eq_sum_sub_add (n m : ℕ)
+    (q : Site ((P.chainScales n m).cellNum (n + 1))) {j : ℕ} (hj : j ≤ n) :
     P.windowCurrentTerm n m q j = (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
       P.levelBlochLogNormalisation n m j hj (P.levelTranslationHom n m j) (planeWave q)
         (P.windowConfig n m q B) O) - P.windowFunctional n m q (j + 1) +
@@ -267,7 +267,7 @@ of the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, `
 of class `C²` at `B = 0` for every level `j ≤ n`.  The source states it at the labels `q ≠ 0`;
 the proof needs no condition on `q`.
 
-Each term is `log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` (`windowCurrentTerm_eq`): the
+Each term is `log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` (`windowCurrentTerm_eq_sum_sub_add`): the
 logarithms of the normalisations are analytic at `0`
 (`eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig`, at the average over `T_p`)
 and the coset sums of the `F_j` are of class `C²` (`contDiffAt_windowFunctional`). -/
@@ -278,7 +278,7 @@ theorem contDiffAt_windowCurrentTerm [ConnectedSpace G.carrier] :
           ∀ j ≤ n, ContDiffAt ℝ 2 (P.windowCurrentTerm n m q j) 0 := by
   filter_upwards [eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig,
     contDiffAt_windowFunctional] with P hZ hF n m h q j hj
-  rw [P.windowCurrentTerm_eq n m q hj]
+  rw [P.windowCurrentTerm_eq_sum_sub_add n m q hj]
   refine (ContDiffAt.sub ?_ (hF n m h q (j + 1) (by omega))).add (hF n m h q j (by omega))
   exact (Finset.analyticAt_fun_sum _ fun O hO ↦ hZ n m h (planeWaveAverage _ q) j hj _ _ O
     (mem_of_mem_erase hO)).contDiffAt
