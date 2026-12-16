@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Monomials in the distances to the singular points
@@ -25,7 +26,6 @@ factors are counted with `Asymptotics.IsBigO` by adding exponents.
   `k ∈ K`, is a monomial.
 * `isBigO_momentumMonomial_sum`: **a monomial whose singular exponents are at least `-s`, at
   separated singular points, is `O(Σ_{k ∈ K} d(p' + kp)^{-s})`** on the regular pairs.
-* `isBigO_rpow_mul_rpow_rpow_add`: the same product rule for the powers of one function.
 * `isBigO_momentumMonomial_of_le`: off the singular points, a monomial is bounded by those of
   smaller exponents.
 * `Asymptotics.IsBigO.toContinuousLinearMap_comp_momentumMonomial`: the degrees of a composite of
@@ -120,16 +120,6 @@ theorem isBigO_momentumMonomial_of_le {l : Filter (EuclideanSpace ℝ ι × Eucl
     fun k hk ↦ ?_
   have h := rpow_neg_momentumDist_le_mul_rpow_neg (hx k hk) (neg_le_neg (he k hk))
   rwa [neg_neg, neg_neg, sub_neg_eq_add, neg_add_eq_sub] at h
-
-/-- **The product rule for the powers of one nonnegative function**, `u^a u^b = O(u^{a + b})`
-(`Real.le_rpow_add`). -/
-theorem isBigO_rpow_mul_rpow_rpow_add {α : Type*} {l : Filter α} {u : α → ℝ}
-    (hu : ∀ y, 0 ≤ u y) (a b : ℝ) :
-    (fun y ↦ u y ^ a * u y ^ b) =O[l] fun y ↦ u y ^ (a + b) :=
-  IsBigO.of_bound 1 <| Eventually.of_forall fun y ↦ by
-    rw [one_mul, Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (hu y) _)
-      (Real.rpow_nonneg (hu y) _)), Real.norm_of_nonneg (Real.rpow_nonneg (hu y) _)]
-    exact Real.le_rpow_add (hu y) a b
 
 /-- The singular points of a subset are separated if those of the set are. -/
 theorem IsInfiniteVolumeIntegrand.SingularPointsSeparated.subset {J : Finset ℤ}

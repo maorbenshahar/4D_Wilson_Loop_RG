@@ -33,7 +33,7 @@ topology of every norm on these finite-dimensional spaces, which asks for no nor
 `V'`, `W'`.  So the predicate and its closure properties live on the additive structures with
 which the symbols are formed, also for symbols on a space whose norm is a scoped instance, such as
 `𝔤^c` with the `L²` operator norm of the matrices; the norm enters only in the bounds
-`isBigO_f₀`, …, through `Continuous.toContinuousLinearMap`.
+`isBigO_f₀`, …, through `Continuous.isBigO_toContinuousLinearMap_one`.
 -/
 
 open Asymptotics Filter Set
@@ -51,9 +51,10 @@ variable {E D V' D' W' D'' U' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCom
 /-- **The symbols are continuous in the momenta** (Supplement `S-prop:bare-polarisation`, Step 2):
 the symbol `f₀(p')` at `b = 0` and the symbols `s₁(p', p)`, `s₁'(p', p)`, `s₂(p', p)` of the
 vertices are continuous functions of the momenta, jointly in `(p', p)`, for the module topology of
-the linear maps between the cells (the topology of every norm, the cells being
-finite-dimensional).  The symbols of the local operators (`D`, `Dᵀ`, `𝐇` at `U = 1`) are
-trigonometric polynomials and have this property; their inverses do not. -/
+the linear maps between the cells.  This is continuity in operator norm, for any norms on the
+values, when the cells are finite-dimensional (`continuous_iff_continuous_toContinuousLinearMap`).
+The symbols of the local operators (`D`, `Dᵀ`, `𝐇` at `U = 1`) are trigonometric polynomials and
+have this property; their inverses do not. -/
 structure IsContinuous (σ : VertexSymbols E D V' D' W') : Prop where
   /-- The symbol `f₀(p')` at `b = 0` is continuous in `p'`. -/
   continuous_f₀ : Continuous σ.f₀
@@ -150,25 +151,17 @@ variable {E D V' D' W' : Type*} [Fintype D] [NormedAddCommGroup V'] [NormedSpace
   {σ : VertexSymbols E D V' D' W'} {α : Type*} {l : Filter α}
   {x' x : α → EuclideanSpace ℝ (Fin 4)}
 
-/-- A family of linear maps between the cells, continuous in the module topology, is `O(1)` in
-operator norm along a filter on which its argument is bounded. -/
-theorem _root_.CoreLean.WilsonLoop.VertexSymbols.isBigO_toContinuousLinearMap_one {X : Type*}
-    [SeminormedAddCommGroup X] [ProperSpace X] {f : X → (D → V') →ₗ[ℂ] (D' → W')}
-    (hf : Continuous f) {g : α → X} (hg : g =O[l] fun _ ↦ (1 : ℝ)) :
-    (fun y ↦ LinearMap.toContinuousLinearMap (f (g y))) =O[l] fun _ ↦ (1 : ℝ) :=
-  hf.toContinuousLinearMap.isBigO_one_comp hg
-
 /-- Along a filter on which the momentum is bounded, the symbol at `0` is `O(1)`. -/
 theorem isBigO_f₀ (hσ : σ.IsContinuous) (hx' : x' =O[l] fun _ ↦ (1 : ℝ)) :
     (fun y ↦ LinearMap.toContinuousLinearMap (σ.f₀ (x' y))) =O[l] fun _ ↦ (1 : ℝ) :=
-  isBigO_toContinuousLinearMap_one hσ.continuous_f₀ hx'
+  hσ.continuous_f₀.isBigO_toContinuousLinearMap_one hx'
 
 /-- Along a filter on which the momenta are bounded, the symbols of the vertices of first order at
 the plane waves are `O(1)`. -/
 theorem isBigO_s₁ (hσ : σ.IsContinuous) (ν : Fin 4) (X : E) (hx' : x' =O[l] fun _ ↦ (1 : ℝ))
     (hx : x =O[l] fun _ ↦ (1 : ℝ)) :
     (fun y ↦ LinearMap.toContinuousLinearMap (σ.s₁ (x' y) (x y) ν X)) =O[l] fun _ ↦ (1 : ℝ) :=
-  isBigO_toContinuousLinearMap_one (g := fun y ↦ (x' y, x y)) (hσ.continuous_s₁ ν X)
+  (hσ.continuous_s₁ ν X).isBigO_toContinuousLinearMap_one (g := fun y ↦ (x' y, x y))
     (hx'.prod_left hx)
 
 /-- Along a filter on which the momenta are bounded, the symbols of the vertices of first order at
@@ -176,7 +169,7 @@ the conjugate plane waves are `O(1)`. -/
 theorem isBigO_s₁' (hσ : σ.IsContinuous) (μ : Fin 4) (X : E) (hx' : x' =O[l] fun _ ↦ (1 : ℝ))
     (hx : x =O[l] fun _ ↦ (1 : ℝ)) :
     (fun y ↦ LinearMap.toContinuousLinearMap (σ.s₁' (x' y) (x y) μ X)) =O[l] fun _ ↦ (1 : ℝ) :=
-  isBigO_toContinuousLinearMap_one (g := fun y ↦ (x' y, x y)) (hσ.continuous_s₁' μ X)
+  (hσ.continuous_s₁' μ X).isBigO_toContinuousLinearMap_one (g := fun y ↦ (x' y, x y))
     (hx'.prod_left hx)
 
 /-- Along a filter on which the momenta are bounded, the symbols of the vertices of second order
@@ -184,7 +177,7 @@ are `O(1)`. -/
 theorem isBigO_s₂ (hσ : σ.IsContinuous) (μ ν : Fin 4) (X : E) (hx' : x' =O[l] fun _ ↦ (1 : ℝ))
     (hx : x =O[l] fun _ ↦ (1 : ℝ)) :
     (fun y ↦ LinearMap.toContinuousLinearMap (σ.s₂ (x' y) (x y) μ ν X)) =O[l] fun _ ↦ (1 : ℝ) :=
-  isBigO_toContinuousLinearMap_one (g := fun y ↦ (x' y, x y)) (hσ.continuous_s₂ μ ν X)
+  (hσ.continuous_s₂ μ ν X).isBigO_toContinuousLinearMap_one (g := fun y ↦ (x' y, x y))
     (hx'.prod_left hx)
 
 end IsContinuous

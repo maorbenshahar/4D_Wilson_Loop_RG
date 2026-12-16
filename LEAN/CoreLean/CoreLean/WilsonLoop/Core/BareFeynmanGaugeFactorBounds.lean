@@ -172,7 +172,7 @@ end VertexSymbols.CellMap
 
 section Cells
 
-variable {D D' D'' : Type*} [Fintype D] [Fintype D'] [Fintype D''] {α : Type*} {l' : Filter α}
+variable {hG} {D D' D'' : Type*} [Fintype D] [Fintype D'] [Fintype D''] {α : Type*} {l' : Filter α}
   {u : α → ℝ}
 
 /-- The bound of a sum of maps between the cells `D → 𝔤^c`, with the operations of the vertex
@@ -224,7 +224,7 @@ end Cells
 
 namespace VertexSymbols.IsContinuous
 
-variable {D D' : Type*} [Fintype D] [Fintype D']
+variable {hG} {D D' : Type*} [Fintype D] [Fintype D']
   {σ : VertexSymbols (LieSpace hG) D (G.lieCSubmodule hG) D' (G.lieCSubmodule hG)}
   (hσ : σ.IsContinuous)
   (hfst : (Prod.fst : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
@@ -269,7 +269,7 @@ local macro "exponent_le" : tactic =>
 
 section Schur
 
-variable (hl : ∀ᶠ x in l, ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2))
+variable {hG} (hl : ∀ᶠ x in l, ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2))
   (hfst : (Prod.fst : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
     EuclideanSpace ℝ (Fin 4)) =O[l] fun _ ↦ (1 : ℝ))
   (hsnd : (Prod.snd : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
@@ -289,13 +289,13 @@ theorem isBigO_bareSchurHessianSymbols_s₁_comp (hq' : ∀ x, q x + x.2 = x.1 +
       =O[l] momentumMonomial K (Pi.single k 1) := by
   simp only [bareSchurHessianSymbols_s₁_comp]
   have hP := isBigO_bareOneSubCosetRangeProjSymbols_f₀ hG (l := l) (K := K) fun x ↦ q x + x.2
-  have h₁ := isBigO_cellMap_comp hG
-    ((isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial hG hfst hsnd hq ν X)
+  have h₁ := isBigO_cellMap_comp
+    ((isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial hfst hsnd hq ν X)
     (isBigO_bareCovariantDerivativeSymbols_f₀ hG hk hq)
-  refine isBigO_cellMap_sub hG (h₁.trans (isBigO_momentumMonomial_of_le hl ?_))
-    ((isBigO_cellMap_comp hG (isBigO_bareLevelHessianSymbols_f₀ hG hk' hq') (isBigO_cellMap_comp hG
-      hP (isBigO_cellMap_comp hG (isBigO_bareCosetFeynmanInverseSymbols_f₀ hG hk' hq')
-        (isBigO_cellMap_comp hG hP h₁)))).trans (isBigO_momentumMonomial_of_le hl ?_)) <;>
+  refine isBigO_cellMap_sub (h₁.trans (isBigO_momentumMonomial_of_le hl ?_))
+    ((isBigO_cellMap_comp (isBigO_bareLevelHessianSymbols_f₀ hG hk' hq') (isBigO_cellMap_comp
+      hP (isBigO_cellMap_comp (isBigO_bareCosetFeynmanInverseSymbols_f₀ hG hk' hq')
+        (isBigO_cellMap_comp hP h₁)))).trans (isBigO_momentumMonomial_of_le hl ?_)) <;>
   exponent_le
 
 /-- The twin of `isBigO_bareSchurHessianSymbols_s₁_comp` at the conjugate plane waves, with the
@@ -307,13 +307,13 @@ theorem isBigO_bareSchurHessianSymbols_s₁'_comp (hq' : ∀ x, q x - x.2 = x.1 
       =O[l] momentumMonomial K (Pi.single k 1) := by
   simp only [bareSchurHessianSymbols_s₁'_comp]
   have hP := isBigO_bareOneSubCosetRangeProjSymbols_f₀ hG (l := l) (K := K) fun x ↦ q x - x.2
-  have h₁ := isBigO_cellMap_comp hG
-    ((isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial hG hfst hsnd hq μ X)
+  have h₁ := isBigO_cellMap_comp
+    ((isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial hfst hsnd hq μ X)
     (isBigO_bareCovariantDerivativeSymbols_f₀ hG hk hq)
-  refine isBigO_cellMap_sub hG (h₁.trans (isBigO_momentumMonomial_of_le hl ?_))
-    ((isBigO_cellMap_comp hG (isBigO_bareLevelHessianSymbols_f₀ hG hk' hq') (isBigO_cellMap_comp hG
-      hP (isBigO_cellMap_comp hG (isBigO_bareCosetFeynmanInverseSymbols_f₀ hG hk' hq')
-        (isBigO_cellMap_comp hG hP h₁)))).trans (isBigO_momentumMonomial_of_le hl ?_)) <;>
+  refine isBigO_cellMap_sub (h₁.trans (isBigO_momentumMonomial_of_le hl ?_))
+    ((isBigO_cellMap_comp (isBigO_bareLevelHessianSymbols_f₀ hG hk' hq') (isBigO_cellMap_comp
+      hP (isBigO_cellMap_comp (isBigO_bareCosetFeynmanInverseSymbols_f₀ hG hk' hq')
+        (isBigO_cellMap_comp hP h₁)))).trans (isBigO_momentumMonomial_of_le hl ?_)) <;>
   exponent_le
 
 /-- **`D₀ᵀ 𝐇_{S,1}'` has the degree of `D₀ᵀ`** (Supplement `S-prop:bare-polarisation`, Step 2):
@@ -332,12 +332,12 @@ theorem isBigO_comp_bareSchurHessianSymbols_s₁'_add (hq' : ∀ x, q x + x.2 = 
   simp only [hr]
   have hr' : ∀ x, r x = x.1 + k' • x.2 := fun x ↦ hr x ▸ hq' x
   have hDt := isBigO_bareAdjointCovariantDerivativeSymbols_f₀ hG (l := l) hk hq
-  have hH₁ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial hG (K := K)
+  have hH₁ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial (K := K)
     hfst hsnd hr' μ X
-  have hA := isBigO_cellMap_comp hG hDt hH₁
-  have hB := isBigO_cellMap_comp hG hH₁ (isBigO_bareSchurInternalLineSymbols_f₀ hG hk' hr')
-  have hC := isBigO_cellMap_comp hG hDt hB
-  refine isBigO_cellMap_sub hG (hA.trans (isBigO_momentumMonomial_of_le hl ?_))
+  have hA := isBigO_cellMap_comp hDt hH₁
+  have hB := isBigO_cellMap_comp hH₁ (isBigO_bareSchurInternalLineSymbols_f₀ hG hk' hr')
+  have hC := isBigO_cellMap_comp hDt hB
+  refine isBigO_cellMap_sub (hA.trans (isBigO_momentumMonomial_of_le hl ?_))
     (hC.trans (isBigO_momentumMonomial_of_le hl ?_)) <;>
   exponent_le
 
@@ -355,17 +355,17 @@ theorem isBigO_comp_bareSchurHessianSymbols_s₁_sub (hq' : ∀ x, q x - x.2 = x
   simp only [hr]
   have hr' : ∀ x, r x = x.1 + k' • x.2 := fun x ↦ hr x ▸ hq' x
   have hDt := isBigO_bareAdjointCovariantDerivativeSymbols_f₀ hG (l := l) hk hq
-  have hH₁ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial hG (K := K)
+  have hH₁ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial (K := K)
     hfst hsnd hr' ν X
   obtain ⟨b, hb⟩ : ∃ b : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
       VertexSymbols.CellMap (Fin 4 × Unit) (G.lieCSubmodule hG) (Fin 4 × Unit)
         (G.lieCSubmodule hG), ∀ x, (bareLevelHessianSymbols hG).s₁ (r x) x.2 ν X = b x :=
     ⟨_, fun _ ↦ rfl⟩
   simp only [hb] at hH₁ ⊢
-  have hA := isBigO_cellMap_comp hG hDt hH₁
-  have hC := isBigO_cellMap_comp hG hDt
-    (isBigO_cellMap_comp hG hH₁ (isBigO_bareSchurInternalLineSymbols_f₀ hG hk' hr'))
-  refine isBigO_cellMap_sub hG (hA.trans (isBigO_momentumMonomial_of_le hl ?_))
+  have hA := isBigO_cellMap_comp hDt hH₁
+  have hC := isBigO_cellMap_comp hDt
+    (isBigO_cellMap_comp hH₁ (isBigO_bareSchurInternalLineSymbols_f₀ hG hk' hr'))
+  refine isBigO_cellMap_sub (hA.trans (isBigO_momentumMonomial_of_le hl ?_))
     (hC.trans (isBigO_momentumMonomial_of_le hl ?_)) <;>
   exponent_le
 
@@ -375,7 +375,7 @@ end Schur
 
 section Factor
 
-variable (hl : ∀ᶠ x in l, ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2))
+variable {hG} (hl : ∀ᶠ x in l, ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2))
   (hfst : (Prod.fst : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
     EuclideanSpace ℝ (Fin 4)) =O[l] fun _ ↦ (1 : ℝ))
   (hsnd : (Prod.snd : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
@@ -394,7 +394,7 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₁ :
     (fun x ↦ LinearMap.toContinuousLinearMap ((bareFeynmanGaugeFactorSymbols hG).s₁ (q x) x.2 ν X))
       =O[l] momentumMonomial K (Pi.single k' (-3) + Pi.single k 1) := by
   simp only [bareFeynmanGaugeFactorSymbols_s₁_eq]
-  have hX := isBigO_bareSchurHessianSymbols_s₁_comp hG hl hfst hsnd hk hk' hq ν X hq'
+  have hX := isBigO_bareSchurHessianSymbols_s₁_comp hl hfst hsnd hk hk' hq ν X hq'
   obtain ⟨r, hr⟩ : ∃ r : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
       EuclideanSpace ℝ (Fin 4), ∀ x, q x + x.2 = r x := ⟨_, fun _ ↦ rfl⟩
   simp only [hr]
@@ -403,7 +403,7 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₁ :
   have hDt := isBigO_bareAdjointCovariantDerivativeSymbols_f₀ hG (l := l) hk' hr'
   generalize bareSchurHessianSymbols hG = HS at hX ⊢
   generalize bareCovariantDerivativeSymbols hG = D at hX ⊢
-  exact (isBigO_cellMap_comp hG hΓ (isBigO_cellMap_comp hG hΓ (isBigO_cellMap_comp hG hDt
+  exact (isBigO_cellMap_comp hΓ (isBigO_cellMap_comp hΓ (isBigO_cellMap_comp hDt
     hX))).trans (isBigO_momentumMonomial_of_le hl (by exponent_le))
 
 /-- The twin of `isBigO_bareFeynmanGaugeFactorSymbols_s₁` at the conjugate plane waves: the vertex
@@ -418,17 +418,18 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₁' :
       EuclideanSpace ℝ (Fin 4), ∀ x, q x + x.2 = r x := ⟨_, fun _ ↦ rfl⟩
   simp only [hr]
   have hr' : ∀ x, r x = x.1 + k' • x.2 := fun x ↦ hr x ▸ hq' x
-  have hX := isBigO_bareSchurHessianSymbols_s₁'_comp hG hl hfst hsnd hk' hk hr' μ X
+  have hX := isBigO_bareSchurHessianSymbols_s₁'_comp hl hfst hsnd hk' hk hr' μ X
     fun x ↦ by rw [← hr, add_sub_cancel_right, hq]
   have hΓ := isBigO_bareGhostInverseSymbols_f₀ hG (l := l) hk hq
   have hDt := isBigO_bareAdjointCovariantDerivativeSymbols_f₀ hG (l := l) hk hq
   generalize bareSchurHessianSymbols hG = HS at hX ⊢
   generalize bareCovariantDerivativeSymbols hG = D at hX ⊢
-  exact (isBigO_cellMap_comp hG hΓ (isBigO_cellMap_comp hG hΓ (isBigO_cellMap_comp hG hDt
+  exact (isBigO_cellMap_comp hΓ (isBigO_cellMap_comp hΓ (isBigO_cellMap_comp hDt
     hX))).trans (isBigO_momentumMonomial_of_le hl (by exponent_le))
 
 end Factor
 
+variable {hG} in
 /-- **The vertices of second order of `S_D 𝒲` have singularities of degree at most `3`**
 (Supplement `S-prop:bare-polarisation`, Step 2: the terms of `I(ℓ, ξ)` from `𝒲₂` and from the
 vertices of `(Dᵀ D)⁻¹`): on the regular pairs of `{0, ±1}` with `p` in a compact set `L` of
@@ -461,13 +462,13 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₂ {L : Set (EuclideanSpace ℝ (
   simp only [bareFeynmanGaugeFactorSymbols_s₂_eq, bareGhostInverseSymbols_s₁'_add,
     bareGhostInverseSymbols_s₁_sub, comp_bareSchurHessianSymbols_s₂_comp,
     VertexSymbols.CellMap.comp_sub, VertexSymbols.CellMap.comp_add]
-  have hX := isBigO_bareSchurHessianSymbols_s₁_comp hG hl hfst hsnd h0 h1 (q := Prod.fst) hx ν X
+  have hX := isBigO_bareSchurHessianSymbols_s₁_comp hl hfst hsnd h0 h1 (q := Prod.fst) hx ν X
     hxp
-  have hX' := isBigO_bareSchurHessianSymbols_s₁'_comp hG hl hfst hsnd h0 hm1 (q := Prod.fst) hx μ X
+  have hX' := isBigO_bareSchurHessianSymbols_s₁'_comp hl hfst hsnd h0 hm1 (q := Prod.fst) hx μ X
     hxm
-  have hB := isBigO_comp_bareSchurHessianSymbols_s₁'_add hG hl hfst hsnd h0 h1 (q := Prod.fst) hx
+  have hB := isBigO_comp_bareSchurHessianSymbols_s₁'_add hl hfst hsnd h0 h1 (q := Prod.fst) hx
     μ X hxp
-  have hB' := isBigO_comp_bareSchurHessianSymbols_s₁_sub hG hl hfst hsnd h0 hm1 (q := Prod.fst) hx
+  have hB' := isBigO_comp_bareSchurHessianSymbols_s₁_sub hl hfst hsnd h0 hm1 (q := Prod.fst) hx
     ν X hxm
   obtain ⟨rp, hrp⟩ : ∃ r : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) →
       EuclideanSpace ℝ (Fin 4), ∀ x, x.1 + x.2 = r x := ⟨_, fun _ ↦ rfl⟩
@@ -487,27 +488,27 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₂ {L : Set (EuclideanSpace ℝ (
   have hPm := isBigO_bareOneSubCosetRangeProjSymbols_f₀ hG (l := l) (K := {-1, 0, 1}) rm
   have hΔp := isBigO_bareCosetFeynmanInverseSymbols_f₀ hG (l := l) h1 hrp'
   have hΔm := isBigO_bareCosetFeynmanInverseSymbols_f₀ hG (l := l) hm1 hrm'
-  have hΓvp := (isContinuous_bareGhostSymbols hG).isBigO_s₁'_momentumMonomial hG
+  have hΓvp := (isContinuous_bareGhostSymbols hG).isBigO_s₁'_momentumMonomial
     (K := {-1, 0, 1}) hfst hsnd hrp' μ X
-  have hΓvm := (isContinuous_bareGhostSymbols hG).isBigO_s₁_momentumMonomial hG
+  have hΓvm := (isContinuous_bareGhostSymbols hG).isBigO_s₁_momentumMonomial
     (K := {-1, 0, 1}) hfst hsnd hrm' ν X
   have hDtvp := (isContinuous_bareAdjointCovariantDerivativeSymbols hG).isBigO_s₁'_momentumMonomial
-    hG (K := {-1, 0, 1}) hfst hsnd hrp' μ X
-  have hDtvm := (isContinuous_bareAdjointCovariantDerivativeSymbols hG).isBigO_s₁_momentumMonomial
-    hG (K := {-1, 0, 1}) hfst hsnd hrm' ν X
-  have hDv := (isContinuous_bareCovariantDerivativeSymbols hG).isBigO_s₁_momentumMonomial hG
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx ν X
-  have hDv' := (isContinuous_bareCovariantDerivativeSymbols hG).isBigO_s₁'_momentumMonomial hG
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx μ X
-  have hH₂ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₂_momentumMonomial hG
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx μ ν X
-  have hH₁ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial hG
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx ν X
-  have hH₁' := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial hG
-    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx μ X
-  have hH₁p := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial hG
     (K := {-1, 0, 1}) hfst hsnd hrp' μ X
-  have hH₁m := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial hG
+  have hDtvm := (isContinuous_bareAdjointCovariantDerivativeSymbols hG).isBigO_s₁_momentumMonomial
+    (K := {-1, 0, 1}) hfst hsnd hrm' ν X
+  have hDv := (isContinuous_bareCovariantDerivativeSymbols hG).isBigO_s₁_momentumMonomial
+    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx ν X
+  have hDv' := (isContinuous_bareCovariantDerivativeSymbols hG).isBigO_s₁'_momentumMonomial
+    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx μ X
+  have hH₂ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₂_momentumMonomial
+    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx μ ν X
+  have hH₁ := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial
+    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx ν X
+  have hH₁' := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial
+    (K := {-1, 0, 1}) hfst hsnd (q := Prod.fst) hx μ X
+  have hH₁p := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁'_momentumMonomial
+    (K := {-1, 0, 1}) hfst hsnd hrp' μ X
+  have hH₁m := (isContinuous_bareLevelHessianSymbols hG).isBigO_s₁_momentumMonomial
     (K := {-1, 0, 1}) hfst hsnd hrm' ν X
   generalize bareGhostInverseSymbols hG = Γi at *
   generalize bareGhostSymbols hG = Γ at *
@@ -521,90 +522,91 @@ theorem isBigO_bareFeynmanGaugeFactorSymbols_s₂ {L : Set (EuclideanSpace ℝ (
       momentumMonomial {-1, 0, 1} e =O[l]
         fun x ↦ ∑ k ∈ ({-1, 0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) :=
     fun j hj h₀ h₁ h₂ ↦ (isBigO_momentumMonomial_sum_of_adjacent hL hL₀ hj h₀ h₁ h₂).mono hlL
-  refine isBigO_cellMap_add hG (isBigO_cellMap_add hG (isBigO_cellMap_add hG (isBigO_cellMap_add hG
-    (isBigO_cellMap_add hG (isBigO_cellMap_add hG (isBigO_cellMap_add hG (isBigO_cellMap_add hG
-      ?_ ?_) ?_) ?_) ?_) ?_) (isBigO_cellMap_sub hG ?_ (isBigO_cellMap_add hG ?_ ?_))) ?_) ?_
-  · have h1 := isBigO_cellMap_comp hG hΓvp hΓp
-    have h2 := isBigO_cellMap_comp hG hΓ h1
-    have h3 := isBigO_cellMap_neg hG h2
-    have h4 := isBigO_cellMap_comp hG hDtp hX
-    have h5 := isBigO_cellMap_comp hG hΓp h4
-    have h6 := isBigO_cellMap_comp hG h3 h5
+  refine isBigO_cellMap_add (isBigO_cellMap_add (isBigO_cellMap_add (isBigO_cellMap_add
+    (isBigO_cellMap_add (isBigO_cellMap_add (isBigO_cellMap_add (isBigO_cellMap_add
+      ?_ ?_) ?_) ?_) ?_) ?_) (isBigO_cellMap_sub ?_ (isBigO_cellMap_add ?_ ?_))) ?_) ?_
+  · have h1 := isBigO_cellMap_comp hΓvp hΓp
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_neg h2
+    have h4 := isBigO_cellMap_comp hDtp hX
+    have h5 := isBigO_cellMap_comp hΓp h4
+    have h6 := isBigO_cellMap_comp h3 h5
     exact h6.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hΓvm hΓm
-    have h2 := isBigO_cellMap_comp hG hΓ h1
-    have h3 := isBigO_cellMap_neg hG h2
-    have h4 := isBigO_cellMap_comp hG hDtm hX'
-    have h5 := isBigO_cellMap_comp hG hΓm h4
-    have h6 := isBigO_cellMap_comp hG h3 h5
+  · have h1 := isBigO_cellMap_comp hΓvm hΓm
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_neg h2
+    have h4 := isBigO_cellMap_comp hDtm hX'
+    have h5 := isBigO_cellMap_comp hΓm h4
+    have h6 := isBigO_cellMap_comp h3 h5
     exact h6.trans (adj (-1) (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hΓvp hΓp
-    have h2 := isBigO_cellMap_comp hG hΓ h1
-    have h3 := isBigO_cellMap_neg hG h2
-    have h4 := isBigO_cellMap_comp hG hDtp hX
-    have h5 := isBigO_cellMap_comp hG h3 h4
-    have h6 := isBigO_cellMap_comp hG hΓ h5
+  · have h1 := isBigO_cellMap_comp hΓvp hΓp
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_neg h2
+    have h4 := isBigO_cellMap_comp hDtp hX
+    have h5 := isBigO_cellMap_comp h3 h4
+    have h6 := isBigO_cellMap_comp hΓ h5
     exact h6.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hΓvm hΓm
-    have h2 := isBigO_cellMap_comp hG hΓ h1
-    have h3 := isBigO_cellMap_neg hG h2
-    have h4 := isBigO_cellMap_comp hG hDtm hX'
-    have h5 := isBigO_cellMap_comp hG h3 h4
-    have h6 := isBigO_cellMap_comp hG hΓ h5
+  · have h1 := isBigO_cellMap_comp hΓvm hΓm
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_neg h2
+    have h4 := isBigO_cellMap_comp hDtm hX'
+    have h5 := isBigO_cellMap_comp h3 h4
+    have h6 := isBigO_cellMap_comp hΓ h5
     exact h6.trans (adj (-1) (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hDtvp hX
-    have h2 := isBigO_cellMap_comp hG hΓ h1
-    have h3 := isBigO_cellMap_comp hG hΓ h2
+  · have h1 := isBigO_cellMap_comp hDtvp hX
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_comp hΓ h2
     exact h3.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hDtvm hX'
-    have h2 := isBigO_cellMap_comp hG hΓ h1
-    have h3 := isBigO_cellMap_comp hG hΓ h2
+  · have h1 := isBigO_cellMap_comp hDtvm hX'
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_comp hΓ h2
     exact h3.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hH₂ hD
-    have h2 := isBigO_cellMap_comp hG hDt h1
-    have h3 := isBigO_cellMap_comp hG hΓ h2
-    have h4 := isBigO_cellMap_comp hG hΓ h3
+  · have h1 := isBigO_cellMap_comp hH₂ hD
+    have h2 := isBigO_cellMap_comp hDt h1
+    have h3 := isBigO_cellMap_comp hΓ h2
+    have h4 := isBigO_cellMap_comp hΓ h3
     exact h4.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hH₁ hD
-    have h2 := isBigO_cellMap_comp hG hPp h1
-    have h3 := isBigO_cellMap_comp hG hΔp h2
-    have h4 := isBigO_cellMap_comp hG hPp h3
-    have h5 := isBigO_cellMap_comp hG hH₁p h4
-    have h6 := isBigO_cellMap_comp hG hDt h5
-    have h7 := isBigO_cellMap_comp hG hΓ h6
-    have h8 := isBigO_cellMap_comp hG hΓ h7
+  · have h1 := isBigO_cellMap_comp hH₁ hD
+    have h2 := isBigO_cellMap_comp hPp h1
+    have h3 := isBigO_cellMap_comp hΔp h2
+    have h4 := isBigO_cellMap_comp hPp h3
+    have h5 := isBigO_cellMap_comp hH₁p h4
+    have h6 := isBigO_cellMap_comp hDt h5
+    have h7 := isBigO_cellMap_comp hΓ h6
+    have h8 := isBigO_cellMap_comp hΓ h7
     exact h8.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hH₁' hD
-    have h2 := isBigO_cellMap_comp hG hPm h1
-    have h3 := isBigO_cellMap_comp hG hΔm h2
-    have h4 := isBigO_cellMap_comp hG hPm h3
-    have h5 := isBigO_cellMap_comp hG hH₁m h4
-    have h6 := isBigO_cellMap_comp hG hDt h5
-    have h7 := isBigO_cellMap_comp hG hΓ h6
-    have h8 := isBigO_cellMap_comp hG hΓ h7
+  · have h1 := isBigO_cellMap_comp hH₁' hD
+    have h2 := isBigO_cellMap_comp hPm h1
+    have h3 := isBigO_cellMap_comp hΔm h2
+    have h4 := isBigO_cellMap_comp hPm h3
+    have h5 := isBigO_cellMap_comp hH₁m h4
+    have h6 := isBigO_cellMap_comp hDt h5
+    have h7 := isBigO_cellMap_comp hΓ h6
+    have h8 := isBigO_cellMap_comp hΓ h7
     exact h8.trans (adj (-1) (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hB hDv
-    have h2 := isBigO_cellMap_comp hG hΓ h1
-    have h3 := isBigO_cellMap_comp hG hΓ h2
+  · have h1 := isBigO_cellMap_comp hB hDv
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_comp hΓ h2
     exact h3.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
-  · have h1 := isBigO_cellMap_comp hG hB' hDv'
-    have h2 := isBigO_cellMap_comp hG hΓ h1
-    have h3 := isBigO_cellMap_comp hG hΓ h2
+  · have h1 := isBigO_cellMap_comp hB' hDv'
+    have h2 := isBigO_cellMap_comp hΓ h1
+    have h3 := isBigO_cellMap_comp hΓ h2
     exact h3.trans (adj 1 (by simp) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply]))
 
 /-! ### The one-loop integrand -/
 
+variable {hG} in
 /-- **`isBigO_oneLoopSymbol` for vertex symbols between the cells of `𝔤^c`**, with the bounds of
 the vertices in the instances of `VertexSymbols` (those of the calculus of the bounds above)
 rather than in those of the normed space `D → 𝔤^c` of `oneLoopSymbol`. -/

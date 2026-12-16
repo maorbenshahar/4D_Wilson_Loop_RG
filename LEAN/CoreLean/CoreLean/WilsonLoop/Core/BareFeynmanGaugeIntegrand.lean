@@ -42,7 +42,7 @@ the momenta (`IsTorusSymbolOf`):
   this is a statement on the explicit symbol,
   `isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`: the bubbles of the Feynman gauge
   and ghost families have degree `2` (`Core/BareFeynmanGaugeBounds.lean`), and the integrand of
-  the factor, `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`, is **sorried**.
+  the factor has degree `3` (`isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`).
 
 From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` follows.
 
@@ -63,7 +63,7 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
   `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`: leaf (a), the integrand has the symbol
   `bareFeynmanGaugeIntegrandSymbol`.
 * `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`: the integrand of the factor `1 + S_D 𝒲`
-  has singularities of degree at most `3`, **sorried**.
+  has singularities of degree at most `3`.
 * `isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`: the bounds of Step 2 on the
   explicit symbol, from the bubbles of degree `2` of the Feynman gauge and ghost families and the
   bound of the factor.
@@ -336,13 +336,14 @@ theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols {L : Set (EuclideanSp
       Prod.fst x = x.1 + (0 : ℤ) • x.2 := fun x ↦ by simp
   have hxp : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
       Prod.fst x + x.2 = x.1 + (1 : ℤ) • x.2 := fun x ↦ by simp
-  have h₁ := fun ν X ↦ isBigO_bareFeynmanGaugeFactorSymbols_s₁ hG hl hfst hsnd h0 h1
-    (q := Prod.fst) hx hxp ν X
-  have h₁' := fun μ X ↦ isBigO_bareFeynmanGaugeFactorSymbols_s₁' hG hl hfst hsnd h0 h1
-    (q := Prod.fst) hx hxp μ X
-  have h₂ := fun μ ν X ↦ isBigO_bareFeynmanGaugeFactorSymbols_s₂ hG hL hL₀ hlL hfst μ ν X
+  have h₁ := fun ν (X : LieSpace hG) ↦
+    isBigO_bareFeynmanGaugeFactorSymbols_s₁ hl hfst hsnd h0 h1 (q := Prod.fst) hx hxp ν X
+  have h₁' := fun μ (X : LieSpace hG) ↦
+    isBigO_bareFeynmanGaugeFactorSymbols_s₁' hl hfst hsnd h0 h1 (q := Prod.fst) hx hxp μ X
+  have h₂ := fun μ ν (X : LieSpace hG) ↦
+    isBigO_bareFeynmanGaugeFactorSymbols_s₂ hL hL₀ hlL hfst μ ν X
   generalize bareFeynmanGaugeFactorSymbols hG = W at *
-  refine (isBigO_oneLoopSymbol_cells hG (x' := Prod.fst) (x := Prod.snd) (w₀ := fun _ ↦ 1)
+  refine (isBigO_oneLoopSymbol_cells (x' := Prod.fst) (x := Prod.snd) (w₀ := fun _ ↦ 1)
     (w₀' := fun _ ↦ 1) (Asymptotics.isBigO_const_const _ one_ne_zero _)
     (Asymptotics.isBigO_const_const _ one_ne_zero _) h₁ h₁' h₂).trans ?_
   simp only [one_mul, mul_one]
@@ -365,7 +366,10 @@ line at `p' + p` or at `p' - p`.
 The bubbles of the Feynman gauge and ghost families have continuous vertices
 (`isContinuous_bareFeynmanGaugeSymbols`, `isContinuous_bareGhostSymbols`) and the propagator
 `s⁻¹ · 1`, hence singularities of degree `2` (`isBigO_oneLoopSymbol_inv_Del0_smul_one`); the
-integrand of the factor is `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`, sorried. -/
+integrand of the factor has singularities of degree `3`
+(`isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`), by `isBigO_oneLoopSymbol_cells` from the
+bounds of its vertices (`isBigO_bareFeynmanGaugeFactorSymbols_s₁`,
+`isBigO_bareFeynmanGaugeFactorSymbols_s₁'`, `isBigO_bareFeynmanGaugeFactorSymbols_s₂`). -/
 theorem isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol :
     IsInfiniteVolumeIntegrand {-1, 0, 1} 3 (bareFeynmanGaugeIntegrandSymbol hG) := by
   refine .of_isBigO (isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol hG).continuousOn

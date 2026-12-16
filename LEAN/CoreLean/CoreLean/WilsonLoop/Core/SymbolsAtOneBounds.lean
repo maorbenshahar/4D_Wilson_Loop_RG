@@ -91,7 +91,7 @@ theorem isBigO_backwardDifferenceSymbol :
 private theorem isBigO_momentumDist_rpow_mul (a b : ℝ) :
     (fun y ↦ momentumDist (q y) ^ a * momentumDist (q y) ^ b) =O[l]
       fun y ↦ momentumDist (q y) ^ (a + b) :=
-  isBigO_rpow_mul_rpow_rpow_add (fun _ ↦ momentumDist_nonneg _) a b
+  isBigO_rpow_mul_rpow (fun _ ↦ momentumDist_nonneg _) a b
 
 /-- **`𝐇₀ = O(d²)`**: `𝐇₀ = s · 1 - f f^*` (`hessianSymbol_add_forwardDifferenceSymbol_comp`) with
 `s ≤ d²` (`Del0_ofLp_le_momentumDist_sq`). -/

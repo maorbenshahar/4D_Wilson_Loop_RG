@@ -18,8 +18,11 @@ asymptotic bounds of composites and traces of families of operators:
   finite-dimensional spaces, in operator norm.
 * `LinearMap.isBigO_trace`: the trace of a family of endomorphisms is `O` of its operator norm.
 * `LinearMap.norm_toContinuousLinearMap_smul_one_le`: `‖c • 1‖ ≤ ‖c‖`.
-* `Continuous.toContinuousLinearMap`: a family of linear maps continuous for a module topology is
-  continuous in operator norm.
+* `Continuous.toContinuousLinearMap`, `continuous_iff_continuous_toContinuousLinearMap`: a family
+  of linear maps continuous for a module topology is continuous in operator norm, and conversely
+  between finite-dimensional spaces.
+* `Continuous.isBigO_toContinuousLinearMap_one`: such a family is `O(1)` in operator norm on
+  bounded arguments.
 * `Continuous.isBigO_one_of_mapsTo`: a continuous function is `O(1)` on a set mapped into a
   compact set; `Continuous.isBigO_one_comp`: on a proper space, a continuous function of an
   `O(1)` function is `O(1)`.
@@ -116,5 +119,29 @@ theorem Continuous.toContinuousLinearMap [FiniteDimensional 𝕜 E] {X : Type*} 
     (hf : Continuous f) : Continuous fun x ↦ LinearMap.toContinuousLinearMap (f x) :=
   (IsModuleTopology.continuous_of_linearMap
     (LinearMap.toContinuousLinearMap (𝕜 := 𝕜) (E := E) (F' := F)).toLinearMap).comp hf
+
+/-- **Between finite-dimensional spaces, continuity for a module topology is continuity in
+operator norm**: `LinearMap.toContinuousLinearMap` is a linear equivalence between
+finite-dimensional spaces, continuous both ways (`Continuous.toContinuousLinearMap`,
+`isModuleTopologyOfFiniteDimensional`). -/
+theorem continuous_iff_continuous_toContinuousLinearMap [FiniteDimensional 𝕜 E]
+    [FiniteDimensional 𝕜 F] {X : Type*} [TopologicalSpace X] [TopologicalSpace (E →ₗ[𝕜] F)]
+    [IsModuleTopology 𝕜 (E →ₗ[𝕜] F)] {f : X → E →ₗ[𝕜] F} :
+    Continuous f ↔ Continuous fun x ↦ LinearMap.toContinuousLinearMap (f x) := by
+  refine ⟨Continuous.toContinuousLinearMap, fun h ↦ ?_⟩
+  have := isModuleTopologyOfFiniteDimensional (𝕜 := 𝕜) (E := E →L[𝕜] F)
+  have := IsModuleTopology.toContinuousAdd 𝕜 (E →ₗ[𝕜] F)
+  exact (IsModuleTopology.continuous_of_linearMap
+    (LinearMap.toContinuousLinearMap (𝕜 := 𝕜) (E := E) (F' := F)).symm.toLinearMap).comp h
+
+/-- **A family of linear maps continuous for the module topology is bounded on bounded
+arguments**: on a proper space, if `g = O(1)` along `l`, then `f ∘ g = O(1)` in operator norm
+(`Continuous.toContinuousLinearMap`, `Continuous.isBigO_one_comp`). -/
+theorem Continuous.isBigO_toContinuousLinearMap_one [FiniteDimensional 𝕜 E] {X : Type*}
+    [SeminormedAddCommGroup X] [ProperSpace X] [TopologicalSpace (E →ₗ[𝕜] F)]
+    [IsModuleTopology 𝕜 (E →ₗ[𝕜] F)] {f : X → E →ₗ[𝕜] F} (hf : Continuous f) {α : Type*}
+    {l : Filter α} {g : α → X} (hg : g =O[l] fun _ ↦ (1 : ℝ)) :
+    (fun y ↦ LinearMap.toContinuousLinearMap (f (g y))) =O[l] fun _ ↦ (1 : ℝ) :=
+  hf.toContinuousLinearMap.isBigO_one_comp hg
 
 end FiniteDimensional
