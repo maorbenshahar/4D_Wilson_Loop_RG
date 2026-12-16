@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.HessianPlaquetteVertex
-import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.OrderedPairs
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpIMul
+import CoreLean.WilsonLoop.ForMathlib.Tactic.PhaseRing
+import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
+import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # The vertex of first order of the level Hessian, plane by plane
@@ -42,9 +43,8 @@ plane (`sum_erase_plaqHessVertexBlock_apply_self_self` and the lemmas after it).
 
 The closed form is proved coefficient by coefficient of the matrix units (`match_scalars`), with
 the values of the signs `c_{klm}` (`plaqHessDerivCoeff`) computed by `norm_num` and the identities
-of Laurent polynomials in the phases decided by `field_simp`, `ring`.  The block was found and
-checked with a computer algebra system against a transcription of the stencil:
-`~/git/YM/worklog/numerics/vector-vertex/hessian_vertex_block_check.py`.
+of Laurent polynomials in the phases decided by `phase_ring`.  The block was found with a computer
+algebra system from a transcription of the stencil, before the closed form was proved.
 
 ## References
 
@@ -61,38 +61,6 @@ namespace CoreLean.WilsonLoop
 /-! ### The bonds of a plaquette -/
 
 section Bonds
-
-@[simp]
-theorem plaqDir_zero (μ μ' : Fin 4) : plaqDir μ μ' 0 = μ :=
-  rfl
-
-@[simp]
-theorem plaqDir_one (μ μ' : Fin 4) : plaqDir μ μ' 1 = μ' :=
-  rfl
-
-@[simp]
-theorem plaqDir_two (μ μ' : Fin 4) : plaqDir μ μ' 2 = μ :=
-  rfl
-
-@[simp]
-theorem plaqDir_three (μ μ' : Fin 4) : plaqDir μ μ' 3 = μ' :=
-  rfl
-
-@[simp]
-theorem plaqOffset_zero (μ μ' : Fin 4) : plaqOffset μ μ' 0 = 0 :=
-  rfl
-
-@[simp]
-theorem plaqOffset_one (μ μ' : Fin 4) : plaqOffset μ μ' 1 = Pi.single μ 1 :=
-  rfl
-
-@[simp]
-theorem plaqOffset_two (μ μ' : Fin 4) : plaqOffset μ μ' 2 = Pi.single μ' 1 :=
-  rfl
-
-@[simp]
-theorem plaqOffset_three (μ μ' : Fin 4) : plaqOffset μ μ' 3 = 0 :=
-  rfl
 
 /-- The phases `⟨x, o_k⟩ = (0, x_μ, x_μ', 0)_k` of the offsets of the bonds of the plaquette
 `p_{μμ'}` (`plaqOffset`). -/
@@ -304,10 +272,7 @@ theorem plaqHessVertexMatrix_of_ne {μ μ' : Fin 4} (h : μ ≠ μ') (p' p : Euc
       match_scalars <;>
     · simp only [plaqHessDerivCoeff, plaqOrientation, plaqTransportSign, plaqPairSign, plaqPairs]
       norm_num
-      simp only [Complex.cos_eq_exp_I_mul, mul_add, mul_sub, neg_add, Complex.exp_add,
-        Complex.exp_sub, Complex.exp_neg]
-      field_simp
-      ring
+      phase_ring
   · rw [not_or] at h₀
     simp [h₀.1, h₀.2, Fin.sum_univ_four]
 
@@ -321,28 +286,28 @@ theorem plaqHessVertexMatrix_comm {μ μ' : Fin 4} (h : μ ≠ μ') (p' p : Eucl
 theorem levelHessianVertexMatrix_eq_sum_plaqHessVertexMatrix (p' p : EuclideanSpace ℝ (Fin 4))
     (ν : Fin 4) :
     levelHessianVertexMatrix p' p ν =
-      ∑ μ, ∑ μ', if μ < μ' then plaqHessVertexMatrix μ μ' p' p ν else 0 := by
+      ∑ μ, ∑ μ' ∈ Finset.Ioi μ, plaqHessVertexMatrix μ μ' p' p ν := by
   ext ρ σ
-  simp only [levelHessianVertexMatrix, plaqHessVertexMatrix, of_apply, Matrix.sum_apply]
-  refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun μ' _ ↦ ?_
-  split_ifs <;> rfl
+  simp only [levelHessianVertexMatrix, plaqHessVertexMatrix, of_apply, Matrix.sum_apply,
+    ← Finset.sum_filter, Finset.filter_lt_eq_Ioi]
 
 /-- **The vertex of first order of the level Hessian, plane by plane** (Supplement
 `S-eq:vertex-symbols`, `S-lem:naive-continuum`; Core `def:hessian`): the matrix of the vertex of
 the background in the direction `ν` is the sum of the blocks of the planes through `ν`,
-`H(p', p)_ν = ∑_{κ ≠ ν} B(ν, κ)` (`plaqHessVertexMatrix_of_ne`,
-`Finset.sum_sum_ite_lt_ite_eq_add_ite_eq`). -/
+`H(p', p)_ν = ∑_{κ ≠ ν} B(ν, κ)`: by the closed form of the plaquettes
+(`plaqHessVertexMatrix_of_ne`), a sum over the pairs `μ < μ'` of the terms through `ν`
+(`Finset.sum_sum_Ioi_add_eq_sum_sum_off_diag`). -/
 theorem levelHessianVertexMatrix_eq_sum_plaqHessVertexBlock (p' p : EuclideanSpace ℝ (Fin 4))
     (ν : Fin 4) :
     levelHessianVertexMatrix p' p ν =
       ∑ κ ∈ Finset.univ.erase ν, plaqHessVertexBlock ν κ p' p := by
-  rw [levelHessianVertexMatrix_eq_sum_plaqHessVertexMatrix,
-    ← Finset.sum_sum_ite_lt_ite_eq_add_ite_eq (fun μ μ' ↦ plaqHessVertexBlock μ μ' p' p)]
-  refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun μ' _ ↦ ?_
-  by_cases h : μ < μ'
-  · simp only [h, ite_true]
-    exact plaqHessVertexMatrix_of_ne h.ne p' p ν
-  · simp only [h, ite_false]
+  rw [levelHessianVertexMatrix_eq_sum_plaqHessVertexMatrix]
+  rw [Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun μ' hμ' ↦
+    plaqHessVertexMatrix_of_ne (Finset.mem_Ioi.1 hμ').ne p' p ν,
+    Finset.sum_sum_Ioi_add_eq_sum_sum_off_diag
+      (fun μ' μ ↦ if μ = ν then plaqHessVertexBlock μ μ' p' p else 0)]
+  simp [Finset.sum_ite_irrel, ← Finset.filter_ne', Finset.compl_eq_univ_sdiff,
+    Finset.sdiff_singleton_eq_erase]
 
 end Vertex
 

@@ -731,7 +731,6 @@ import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
-import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.OrderedPairs
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
@@ -1053,6 +1052,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.TensorProduct.IsBaseChangeHom
+import CoreLean.WilsonLoop.ForMathlib.Tactic.PhaseRing
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHom
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison

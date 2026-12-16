@@ -31,8 +31,9 @@ conjugating a function `f = O(g)` by `D(ξ)` changes it by `O(|ξ| g)`
 
 * `midpointPhase_add`, `conjTranspose_midpointPhase`, `midpointPhase_mul_conjTranspose`:
   `D(ξ + η) = D(ξ) D(η)`, `D(ξ)^* = D(-ξ)`, and `D(ξ)` is unitary.
-* `midpointPhase_mul_mul_conjTranspose_apply`: the entries `e^{iξ_μ/2} A_{μν} e^{-iξ_ν/2}` of
-  `D(ξ) A D(ξ)^*`.
+* `midpointPhase_mul_mul_conjTranspose_midpointPhase_apply`,
+  `midpointPhase_mul_mul_conjTranspose_apply`: the entries `e^{iξ_μ/2} A_{μν} e^{-iη_ν/2}` of
+  `D(ξ) A D(η)^*`, and of `D(ξ) A D(ξ)^*`.
 * `norm_midpointPhase_le`, `norm_midpointPhase_sub_one_le`: `‖D(ξ)‖ ≤ 1` and
   `‖D(ξ) - 1‖ ≤ |ξ|/2`, in the `L²` operator norm.
 * `norm_midpointPhase_mul_mul_conjTranspose_sub_le`: `‖D(ξ) A D(ξ)^* - A‖ ≤ |ξ| ‖A‖`.
@@ -86,14 +87,22 @@ theorem conjTranspose_midpointPhase (ξ : EuclideanSpace ℝ ι) :
   ext μ
   simp [← Complex.exp_conj, map_ofNat, neg_div]
 
+/-- The entries of `D(ξ) A D(η)^*`: `e^{iξ_μ/2} A_{μν} e^{-iη_ν/2}`. -/
+theorem midpointPhase_mul_mul_conjTranspose_midpointPhase_apply [Fintype ι]
+    (ξ η : EuclideanSpace ℝ ι) (A : Matrix ι ι ℂ) (μ ν : ι) :
+    (midpointPhase ξ * A * (midpointPhase η)ᴴ) μ ν =
+      Complex.exp (Complex.I * ((ξ μ / 2 : ℝ) : ℂ)) * A μ ν *
+        Complex.exp (-(Complex.I * ((η ν / 2 : ℝ) : ℂ))) := by
+  rw [conjTranspose_midpointPhase, midpointPhase, midpointPhase, mul_diagonal, diagonal_mul]
+  simp [neg_div]
+
 /-- The entries of `D(ξ) A D(ξ)^*`: `e^{iξ_μ/2} A_{μν} e^{-iξ_ν/2}`. -/
 theorem midpointPhase_mul_mul_conjTranspose_apply [Fintype ι] (ξ : EuclideanSpace ℝ ι)
     (A : Matrix ι ι ℂ) (μ ν : ι) :
     (midpointPhase ξ * A * (midpointPhase ξ)ᴴ) μ ν =
       Complex.exp (Complex.I * ((ξ μ / 2 : ℝ) : ℂ)) * A μ ν *
-        Complex.exp (-(Complex.I * ((ξ ν / 2 : ℝ) : ℂ))) := by
-  rw [conjTranspose_midpointPhase, midpointPhase, midpointPhase, mul_diagonal, diagonal_mul]
-  simp [neg_div]
+        Complex.exp (-(Complex.I * ((ξ ν / 2 : ℝ) : ℂ))) :=
+  midpointPhase_mul_mul_conjTranspose_midpointPhase_apply ξ ξ A μ ν
 
 variable [Fintype ι]
 

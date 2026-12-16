@@ -10,7 +10,7 @@ factors used by the lattice symbols (`Complex.exp (Complex.I * x)`), rather than
 `cos z = (e^{iz} + e^{-iz}) / 2`, `sin z = -i (e^{iz} - e^{-iz}) / 2`.
 
 They turn a trigonometric identity into an identity of Laurent polynomials in the phases, which
-`field_simp` and `ring` decide.
+`field_simp` and `ring` decide (the tactic `phase_ring`, `ForMathlib/Tactic/PhaseRing.lean`).
 
 ## Main statements
 
@@ -30,8 +30,8 @@ theorem sin_eq_exp_I_mul (z : ℂ) : sin z = -(I * (exp (I * z) - exp (-(I * z))
   rw [sin, neg_mul, mul_comm z]
   ring
 
-/-- `e^{ix} = (e^{ix/2})²`.  As a `simp` lemma it does not loop: its right side has the phase of
-`x / 2`, not of a real number. -/
+/-- `e^{ix} = (e^{ix/2})²`.  As a `simp` lemma after `push_cast` it does not loop: its right side
+has the phase of `↑x / 2`, not of the cast of a real number. -/
 theorem exp_I_mul_ofReal_eq_sq (x : ℝ) : exp (I * x) = exp (I * (x / 2)) ^ 2 := by
   rw [← exp_nat_mul]
   ring_nf

@@ -89,6 +89,38 @@ def plaqDir (μ ν : Fin 4) : Fin 4 → Fin 4 := ![μ, ν, μ, ν]
 def plaqOffset (μ ν : Fin 4) (k : Fin 4) : Fin 4 → ℤ :=
   unitShift 1 (![none, some μ, some ν, none] k)
 
+@[simp]
+theorem plaqDir_zero (μ ν : Fin 4) : plaqDir μ ν 0 = μ :=
+  rfl
+
+@[simp]
+theorem plaqDir_one (μ ν : Fin 4) : plaqDir μ ν 1 = ν :=
+  rfl
+
+@[simp]
+theorem plaqDir_two (μ ν : Fin 4) : plaqDir μ ν 2 = μ :=
+  rfl
+
+@[simp]
+theorem plaqDir_three (μ ν : Fin 4) : plaqDir μ ν 3 = ν :=
+  rfl
+
+@[simp]
+theorem plaqOffset_zero (μ ν : Fin 4) : plaqOffset μ ν 0 = 0 :=
+  rfl
+
+@[simp]
+theorem plaqOffset_one (μ ν : Fin 4) : plaqOffset μ ν 1 = Pi.single μ 1 :=
+  rfl
+
+@[simp]
+theorem plaqOffset_two (μ ν : Fin 4) : plaqOffset μ ν 2 = Pi.single ν 1 :=
+  rfl
+
+@[simp]
+theorem plaqOffset_three (μ ν : Fin 4) : plaqOffset μ ν 3 = 0 :=
+  rfl
+
 variable {X : Type*} {n : ℕ}
 
 variable (n) in

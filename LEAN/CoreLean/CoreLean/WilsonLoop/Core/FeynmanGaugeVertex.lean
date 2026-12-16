@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
 import CoreLean.WilsonLoop.Core.HessianVertexBlock
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
+import CoreLean.WilsonLoop.ForMathlib.Tactic.PhaseRing
 
 /-!
 # The vertex of first order of the Feynman gauge family
@@ -58,11 +59,12 @@ closed form of the vertex of the level Hessian
 
 ## Implementation notes
 
-The formula for the vertex, the coefficients `c_{klm}` (`plaqHessDerivCoeff`) and the
-trigonometric identity were checked numerically against the Lean definitions, at random momenta
-and with `𝔲(2)`, `𝔲(3)` coefficients, and at `p = 0` by hand: the scripts `vcc-check1.py`,
-`vcc-check2.py`, `vcc-check3.py`, `mycheck.py` and `su3b.py` in
-`~/git/YM/worklog/numerics/vector-vertex/`.
+The trigonometric identity `levelHessianVertexMatrix_add_covariantDerivativeVertexMatrix` is
+proved, plane by plane, from the closed form of the vertex of the level Hessian
+(`HessianVertexBlock.lean`), each scalar identity by `phase_ring`.  Before it was proved, the
+formula for the vertex, the coefficients `c_{klm}` (`plaqHessDerivCoeff`) and the identity were
+checked numerically against a transcription of the Lean definitions, at random momenta, with
+`𝔲(2)`, `𝔲(3)` coefficients, and at `p = 0` by hand; the numerics only checked the formula.
 
 ## References
 
@@ -104,16 +106,6 @@ theorem ghostVertexSymbol_add_of_mem_cubicLattice (ℓ ξ : EuclideanSpace ℝ �
 
 end VectorVertex
 
-/-- The entries of `D(ξ) A D(η)^*`: `e^{iξ_μ/2} A_{μν} e^{-iη_ν/2}` (`midpointPhase`); for
-`ξ = η` this is `midpointPhase_mul_mul_conjTranspose_apply`. -/
-theorem midpointPhase_mul_mul_conjTranspose_midpointPhase_apply {ι : Type*} [Fintype ι]
-    [DecidableEq ι] (ξ η : EuclideanSpace ℝ ι) (A : Matrix ι ι ℂ) (μ ν : ι) :
-    (midpointPhase ξ * A * (midpointPhase η)ᴴ) μ ν =
-      Complex.exp (Complex.I * ((ξ μ / 2 : ℝ) : ℂ)) * A μ ν *
-        Complex.exp (-(Complex.I * ((η ν / 2 : ℝ) : ℂ))) := by
-  rw [conjTranspose_midpointPhase, midpointPhase, midpointPhase, mul_diagonal, diagonal_mul]
-  simp [neg_div]
-
 /-! ### The vertices of first order of the Feynman gauge family -/
 
 section Vertices
@@ -149,21 +141,6 @@ def covariantDerivativeVertexMatrix (p' p : EuclideanSpace ℝ (Fin 4)) (ν : Fi
       (Complex.exp (-(Complex.I * (p' σ : ℂ))) - 1) else 0) -
     if σ = ν then (Complex.exp (Complex.I * ((p' + p) ρ : ℂ)) - 1) *
       Complex.exp (-(Complex.I * ((p' ν + p ν : ℝ) : ℂ))) else 0
-
-/-- Decides an identity between trigonometric polynomials of real numbers and their halves: the
-cosines and sines become phases `e^{ix}` (`Complex.cos_eq_exp_I_mul`, `Complex.sin_eq_exp_I_mul`),
-the phases of sums become products, those of the numbers become squares of those of their halves
-(`Complex.exp_I_mul_ofReal_eq_sq`), and `field_simp`, `ring` decide the identity of Laurent
-polynomials in the phases of the halves, with `I² = -1`. -/
-local macro "phase_ring" : tactic => `(tactic| (
-  push_cast
-  simp only [Complex.cos_eq_exp_I_mul, Complex.sin_eq_exp_I_mul, add_div, sub_div, mul_add,
-    mul_sub, mul_neg, neg_add, neg_sub, Complex.exp_add, Complex.exp_sub, Complex.exp_neg,
-    Complex.exp_I_mul_ofReal_eq_sq]
-  field_simp
-  ring_nf
-  simp only [Complex.I_sq]
-  ring))
 
 /-- **The vertex of first order of `𝐇 + D Dᵀ` in the midpoint phases, summed over the
 stencil** (Supplement `S-eq:vertex-symbols`, `S-eq:chart-change`, `S-lem:naive-continuum`): the
