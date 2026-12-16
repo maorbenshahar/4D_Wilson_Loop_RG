@@ -101,6 +101,7 @@ import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.CentralJacobian
+import CoreLean.WilsonLoop.Core.ChainAtMomentum
 import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.ChangeTerms
@@ -320,6 +321,7 @@ import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
+import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelOperators
 import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelOperatorsCast

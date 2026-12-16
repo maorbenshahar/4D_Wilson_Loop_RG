@@ -45,8 +45,9 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
   backgrounds.
 * `planeWaveSymbol_sum_log_det_blochBlockMap`: `Π̂_G(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)`.
 * `blochFibreIntegrand_comp_planeWaveAverage`: the integrand of `A ∘ P_q` is that of `A`.
-* `HasPlaneWaveFibreSum.add`, `.sum`, `.zero`, `.neg`, `.sub`, `.const_mul`, `.congr`: the sums
-  over the fibres are stable under sums, differences, multiples and equality near `0`.
+* `HasPlaneWaveFibreSum.add`, `.sum`, `.zero`, `.neg`, `.sub`, `.const_mul`, `.add_const`,
+  `.congr`: the sums over the fibres are stable under sums, differences, multiples, constants and
+  equality near `0`.
 * `hasPlaneWaveFibreSum_sum_log_det`: **`G ∘ P_q` has the one-loop integrand as sum over the
   fibres**, `hasPlaneWaveFibreSum_sum_log_det_of_isUnit`: the same with the inverse of `A(0)` as
   block inverse, and `planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det`: the symbol of
@@ -297,6 +298,11 @@ theorem neg (h : HasPlaneWaveFibreSum F q g) : HasPlaneWaveFibreSum (-F) q (-g) 
 theorem sub (h : HasPlaneWaveFibreSum F q g) (h' : HasPlaneWaveFibreSum F' q g') :
     HasPlaneWaveFibreSum (F - F') q (g - g') := by
   simpa only [sub_eq_add_neg] using h.add h'.neg
+
+/-- Adding a constant does not change the sum over the fibres (`planeWaveSymbol_add_const`). -/
+theorem add_const (h : HasPlaneWaveFibreSum F q g) (c : ℝ) :
+    HasPlaneWaveFibreSum (fun x ↦ F x + c) q g :=
+  ⟨h.contDiffAt.add contDiffAt_const, by rw [planeWaveSymbol_add_const, h.planeWaveSymbol_eq]⟩
 
 end HasPlaneWaveFibreSum
 

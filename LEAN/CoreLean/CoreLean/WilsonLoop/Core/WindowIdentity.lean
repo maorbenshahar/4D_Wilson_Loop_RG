@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.ChainTorusSides
+import CoreLean.WilsonLoop.Core.ChainAtMomentum
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
@@ -64,11 +64,10 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
   "Symbols"; `S-prop:top-level` (e)); **sorried**.
 * `exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean`: the coset sums of the
   top level are these means, on the later tori of the chain.
-* `tendsto_topWindowSymbol_of_eventually_eq_torusMean`: coset sums of the top level which are means
-  of an integrand converge to its integral along the chain.
 * `tendsto_topWindowSymbol`: the coset sums of the top level converge along the chain, from the
   last statement and `S-lem:infinite-volume` along the chain
-  (`IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain`).
+  (`IsInfiniteVolumeIntegrand.tendsto_of_eventually_eq_torusMean_torusChain`).
+* `windowCurrentTerm_eq`: `𝒥^{(j)} = log Z^{(j)} - (F_{j+1} - F_j)` on the cosets.
 * `tendsto_currentWindowSymbol`: the coset sums of the terms of the current converge along the
   chain (`S-lem:infinite-volume`); **sorried**.
 * `currentTermSymbol_zero`: `Π^{(j)}_𝒥(0) = 0`.
@@ -176,6 +175,23 @@ def windowCurrent (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
     ℝ :=
   ∑ j ∈ range (n + 1), P.windowCurrentTerm n m q j B
 
+/-- **The term of the current is `log Z^{(j)} - (F_{j+1} - F_j)` on the cosets** (Supplement
+`S-eq:current-term`, summed over the cosets `𝒪 ≠ ℤp`): at every level `j ≤ n`, `𝒥^{(j)}(U(B))` is
+`Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪(U(B))` (`levelBlochLogNormalisation`) minus `F_{j+1}(U(B))` plus
+`F_j(U(B))` (`levelBlochCurrentTerm_eq`). -/
+theorem windowCurrentTerm_eq (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) {j : ℕ}
+    (hj : j ≤ n) :
+    P.windowCurrentTerm n m q j = (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
+      P.levelBlochLogNormalisation n m j hj (P.levelTranslationHom n m j) (planeWave q)
+        (P.windowConfig n m q B) O) - P.windowFunctional n m q (j + 1) +
+      P.windowFunctional n m q j := by
+  funext B
+  simp only [windowCurrentTerm, windowFunctional, Pi.add_apply, Pi.sub_apply,
+    ← sum_sub_distrib, ← sum_add_distrib]
+  refine sum_congr rfl fun O _ ↦ ?_
+  rw [levelBlochCurrentTerm_eq (hj := hj)]
+  ring
+
 /-! ### Regularity -/
 
 /-- **The Gaussian total is of class `C²` at `0`**, in the regime, on every torus of the chain
@@ -252,7 +268,7 @@ of the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, `
 of class `C²` at `B = 0` for every level `j ≤ n`.  The source states it at the labels `q ≠ 0`;
 the proof needs no condition on `q`.
 
-Each term is `log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` (`levelBlochCurrentTerm_eq`): the
+Each term is `log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` (`windowCurrentTerm_eq`): the
 logarithms of the normalisations are analytic at `0`
 (`eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig`, at the average over `T_p`)
 and the coset sums of the `F_j` are of class `C²` (`contDiffAt_windowFunctional`). -/
@@ -263,18 +279,7 @@ theorem contDiffAt_windowCurrentTerm [ConnectedSpace G.carrier] :
           ∀ j ≤ n, ContDiffAt ℝ 2 (P.windowCurrentTerm n m q j) 0 := by
   filter_upwards [eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig,
     contDiffAt_windowFunctional] with P hZ hF n m h q j hj
-  -- `𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` on every coset
-  have e : P.windowCurrentTerm n m q j = (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
-      P.levelBlochLogNormalisation n m j hj (P.levelTranslationHom n m j) (planeWave q)
-        (P.windowConfig n m q B) O) - P.windowFunctional n m q (j + 1) +
-      P.windowFunctional n m q j := by
-    funext B
-    simp only [windowCurrentTerm, windowFunctional, Pi.add_apply, Pi.sub_apply,
-      ← sum_sub_distrib, ← sum_add_distrib]
-    refine sum_congr rfl fun O _ ↦ ?_
-    rw [levelBlochCurrentTerm_eq (hj := hj)]
-    ring
-  rw [e]
+  rw [P.windowCurrentTerm_eq n m q hj]
   refine (ContDiffAt.sub ?_ (hF n m h q (j + 1) (by omega))).add (hF n m h q j (by omega))
   exact (Finset.analyticAt_fun_sum _ fun O hO ↦ hZ n m h (planeWaveAverage _ q) j hj _ _ O
     (mem_of_mem_erase hO)).contDiffAt
@@ -527,9 +532,9 @@ momentum `p`, the coset sums `|T^{(n+1)}|⁻¹ Π^{(m)}_{F_{n+1}}` on the tori `
 the means `N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_n(p', p)` over the momenta of `T^{(n+1)}` on `𝕋_m`.  The
 uniformity in `n` gives the bound of `S-prop:top-level` (`exists_norm_topLevelSymbol_le`).
 
-On `𝕋_m`, `m` large, the label `q` of `𝕋_{m₀}` is the label `q'` of `T^{(n+1)}` with the same
-momentum (`Scales.tendsto_cellNum_torusChain_torusSides`, `eventually_exists_torusMomentum_eq`),
-the coset sum at `p` is the symbol of `F_{n+1}` at `q'`, which is the sum over the fibres of its
+On `𝕋_m`, `m` large, the coset sum at `p` is the value at the label `q'` of `T^{(n+1)}` with the
+momentum of `q` (`Scales.eventually_atMomentum_eq_of_torusMomentum_eq`), the symbol of `F_{n+1}`
+at `q'`, which is the sum over the fibres of its
 one-loop integrand (`eventually_hasPlaneWaveFibreSum_windowFunctional`), and that sum is the mean
 of `𝓜_n` (`exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand`). -/
 theorem exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
@@ -544,38 +549,15 @@ theorem exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
               ((P.chainScales n m).cellNum (n + 1)) := by
   filter_upwards [exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand
     hsimple, eventually_hasPlaneWaveFibreSum_windowFunctional] with P ⟨M, hM, hmean⟩ hF
-  refine ⟨M, hM, fun n m₀ q hq hq2 ↦ ?_⟩
-  -- on the later tori, the label of `T^{(n+1)}` with the momentum of `q`
+  refine ⟨M, hM, fun n m₀ q hq hq2 ↦ Scales.eventually_atMomentum_eq_of_torusMomentum_eq ?_⟩
+  -- at the labels of `T^{(n+1)}` on the later tori with the momentum of `q`
   filter_upwards [hmean n, Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-      (h3 := P.three_le_L) (n := n) (e := P.e),
-    (Scales.tendsto_cellNum_torusChain_torusSides (n + 1) m₀ q).eventually
-      (eventually_exists_torusMomentum_eq q)] with m hm hstep hex
-  obtain ⟨q', hq'⟩ : ∃ q' : Site ((P.chainScales n m).cellNum (n + 1)),
-      torusMomentum q' = torusMomentum q := hex
+    (h3 := P.three_le_L) (n := n) (e := P.e)] with m hm hstep q' hq'
   have hp : momentum q' = momentum q := by
     rw [momentum_eq_ofLp_torusMomentum, hq', momentum_eq_ofLp_torusMomentum]
   have hw := isWindowMomentum_momentum_iff.2 ⟨hq, hq2⟩
-  rw [topWindowSymbol, ← hp, atMomentum_momentum, ite_eq_right (hw.label_ne_zero hp),
-    (hF n m hstep q' (n + 1) le_rfl).planeWaveSymbol_eq, ← hq',
-    hm q' (hw.label_ne_zero hp) (hw.two_nsmul_label_ne_zero hp)]
-
-/-- **Coset sums of the top level which are means of an integrand converge to its integral**
-along the chain (`IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain`, Supplement
-`S-lem:infinite-volume`): at a label `q ≠ 0` of `T^{(n+1)}` on a torus `𝕋_{m₀}` of the chain, if
-the coset sums at the momentum of `q` are eventually the means of an integrand `𝓜` with
-singularities of degree at most `2` at `0, ∓p`, they tend to `∫ 𝓜(p', p) dp' / (2π)^4`. -/
-theorem tendsto_topWindowSymbol_of_eventually_eq_torusMean
-    {M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
-    (hM : IsInfiniteVolumeIntegrand {-1, 0, 1} 2 M) {n m₀ : ℕ}
-    {q : Site ((P.chainScales n m₀).cellNum (n + 1))} (hq : q ≠ 0)
-    (hMeq : ∀ᶠ m in atTop, P.topWindowSymbol n m (momentum q) =
-      torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q))
-        ((P.chainScales n m).cellNum (n + 1))) :
-    Tendsto (fun m ↦ P.topWindowSymbol n m (momentum q)) atTop
-      (𝓝 (infiniteVolumeIntegral M (torusMomentum q))) :=
-  have hp := torusMomentum_mem_torusMomenta q
-  (hM.tendsto_torusMean_torusChain zero_le_two (by norm_num) hq (isClosed_momentumMultiples hp)
-    (countable_momentumMultiples hp) subset_rfl).congr' (hMeq.mono fun _ h ↦ h.symm)
+  rw [ite_eq_right (hw.label_ne_zero hp), (hF n m hstep q' (n + 1) le_rfl).planeWaveSymbol_eq,
+    ← hq', hm q' (hw.label_ne_zero hp) (hw.two_nsmul_label_ne_zero hp)]
 
 /-- **The coset sums of the functional of the top level converge along the chain** (Supplement
 `S-lem:infinite-volume`, and the proof of `S-prop:top-level`: "the proof of
@@ -587,7 +569,7 @@ coset sums converge"; Step 2 of `S-prop:one-loop-window`: "`|T^{(k)}|⁻¹ Π^{(
 
 The coset sums are the means over the momenta of one integrand
 (`exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean`), which converge along the
-chain (`tendsto_topWindowSymbol_of_eventually_eq_torusMean`). -/
+chain (`IsInfiniteVolumeIntegrand.tendsto_of_eventually_eq_torusMean_torusChain`). -/
 theorem tendsto_topWindowSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m₀ : ℕ,
       ∀ q : Site ((P.chainScales n m₀).cellNum (n + 1)), q ≠ 0 → 2 • q ≠ 0 →
@@ -595,8 +577,8 @@ theorem tendsto_topWindowSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple
           (𝓝 (P.topLevelSymbol n (momentum q))) := by
   filter_upwards [exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean hsimple]
     with P ⟨M, hM, hMeq⟩ n m₀ q hq hq2
-  have h := P.tendsto_topWindowSymbol_of_eventually_eq_torusMean
-    (hM.isInfiniteVolumeIntegrand n) hq (hMeq n m₀ q hq hq2)
+  have h := (hM.isInfiniteVolumeIntegrand n).tendsto_of_eventually_eq_torusMean_torusChain
+    zero_le_two (by norm_num) hq (hMeq n m₀ q hq hq2)
   rwa [topLevelSymbol, h.limUnder_eq]
 
 /-- **The coset sums of the terms of the current converge along the chain** (Supplement
@@ -624,7 +606,8 @@ compact set `𝒦` of momenta with `p ≢ 0` and `2p ≢ 0` modulo `2π`, there 
 `‖Π_{F_k}(p)‖ ≤ C_T(𝒦)` for every step `k = n + 1` and every `p ∈ 𝒦`.
 
 The proof is (e) of the source: at a momentum of the chain, `Π_{F_k}(p)` is the integral of the
-integrand `𝓜_n` of the coset sums (`tendsto_topWindowSymbol_of_eventually_eq_torusMean`), and the
+integrand `𝓜_n` of the coset sums
+(`IsInfiniteVolumeIntegrand.tendsto_of_eventually_eq_torusMean_torusChain`), and the
 bounds of the integrands, uniform in `n` and on `𝒦`
 (`exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean`), bound the integrals
 (`IsUniformInfiniteVolumeIntegrand.exists_norm_infiniteVolumeIntegral_le`); at the other momenta
@@ -647,8 +630,9 @@ theorem exists_norm_topLevelSymbol_le [ConnectedSpace G.carrier] (hsimple : G.Is
   · -- at a momentum of the chain the symbol is the integral of the integrand
     obtain ⟨m₀, q, rfl⟩ := h
     obtain ⟨hq, hq2⟩ := isWindowMomentum_momentum_iff.1 (hW _ hp)
-    rw [topLevelSymbol, (P.tendsto_topWindowSymbol_of_eventually_eq_torusMean
-      (hM.isInfiniteVolumeIntegrand n) hq (hMeq n m₀ q hq hq2)).limUnder_eq]
+    have h := (hM.isInfiniteVolumeIntegrand n).tendsto_of_eventually_eq_torusMean_torusChain
+      zero_le_two (by norm_num) hq (hMeq n m₀ q hq hq2)
+    rw [topLevelSymbol, h.limUnder_eq]
     exact (hC n _ ⟨_, hp, toLp_momentum q⟩).trans (le_max_left _ _)
   · -- at the other momenta the coset sums vanish, and so does their limit
     have h0 : (fun m ↦ P.topWindowSymbol n m p) = fun _ ↦ 0 :=
