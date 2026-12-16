@@ -527,6 +527,7 @@ import CoreLean.WilsonLoop.Core.Sequence
 import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 import CoreLean.WilsonLoop.Core.SequenceNorms
+import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
 import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 import CoreLean.WilsonLoop.Core.SequenceOperatorsDilation
 import CoreLean.WilsonLoop.Core.SequenceSupport

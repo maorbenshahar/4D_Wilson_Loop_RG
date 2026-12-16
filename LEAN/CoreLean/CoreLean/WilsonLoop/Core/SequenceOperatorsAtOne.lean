@@ -1,0 +1,148 @@
+import CoreLean.PairConcrete
+import CoreLean.WilsonLoop.Proof.BlockAverage
+
+/-!
+# The operators of a sequence at the trivial configuration
+
+The operators of Core `def:operators` and `def:landau-operators` of a sequence of domains `S`,
+near and at the trivial configuration `U = 1`:
+
+* the averages `Q(U)`, `Q'(U)` and the quadratic parts `𝖢^{(2)}(U)` of the averages, with the
+  group mean on the closed ball of radius `r > 0` and the logarithm `logU`, are continuous at
+  `U = 1`: the ball is a neighbourhood of `1`, where the loops of the averages lie for `U` near
+  `1`, and the logarithm is holomorphic near `1` (Core `prop:relative-average`(i),
+  `lem:average-domain`(ii));
+* at `U = 1`, with the Dirichlet domain the whole torus and `𝖺 > 0`, the compressed operators
+  `Δ'_𝖺(1)`, `Q'G'(1)²Q'(1)^*`, `Δ_𝖺(1)` and `Q(1) G(1) Q(1)^*` are invertible (Core
+  `def:operators`, `thm:landau-operators`; Supplement `S-prop:current-terms`(c),
+  `S-lem:coercive-step`).  At `U = 1` the loops are trivial, so that for a logarithm with
+  `log 1 = 0` the averages `M` of `1` are `1` whatever the domain `inN` of the logarithm
+  (`Average.avg` is `expU(iβ)·1` with `β = 0`, or `1`): the operators at `1` do not depend on
+  `inN` and `log`.
+
+These are the inputs of the invertibility of the operators of a step near the trivial
+configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandauInvertible`).
+
+## Main statements
+
+All the statements of this file are **sorried**; they are true statements of the sources.
+
+* `SequenceAverages.continuousAt_qseq_one`, `SequenceOperators.continuousAt_qpseq_one`,
+  `PairConcrete.continuousAt_c2_one`: `Q(U)`, `Q'(U)` and `𝖢^{(2)}(U)` are continuous at `1`.
+* `SequenceOperators.isUnit_ckern_deltaP_one`, `SequenceOperators.isUnit_ckern_mop_one`,
+  `SequenceOperators.isUnit_ckern_deltaA_one`,
+  `SequenceOperators.isUnit_ckern_qseq_gs_qseqStar_one`:
+  the compressed `Δ'_𝖺(1)`, `Q'G'(1)²Q'^*`, `Δ_𝖺(1)` and `Q G(1) Q^*` are invertible.
+
+## Implementation notes
+
+The statements are made for every sequence of domains `S`.  For the operators at `1` the
+determining set `𝐁` of `S` is nonempty (`Ω_0` is the torus and `Ω_{k+1} = ∅`, so that the last
+nonempty domain contains a point of its layer), which is what makes the constants carry the mass
+of `Q'^*𝖺Q'`.  The theorem names write upstream's operators in lower camel case
+(`isUnit_ckern_deltaP_one` is about `DeltaP`).
+
+## References
+
+* Core `def:operators`, `def:landau-operators`, `prop:relative-average`, `lem:average-domain`,
+  `thm:landau-operators`.
+* Supplement `S-prop:current-terms` (c), `S-lem:coercive-step`.
+-/
+
+open Filter Topology
+
+noncomputable section
+
+namespace CoreLean
+
+variable {N : ℕ} [NeZero N]
+
+open Lattices SequenceIndex CompressedInverse
+
+/-! ### Continuity at `U = 1` -/
+
+namespace SequenceAverages
+
+/-- **The average `Q(U)` of a sequence is continuous at `U = 1`** (Core `prop:relative-average`(i),
+`lem:average-domain`(ii)), with the group mean on the ball of radius `r > 0`: near `1` the loops
+of the averages lie in the ball and the logarithm is holomorphic there, so that `Q(U)` is
+holomorphic near `1`.  **Sorried.** -/
+theorem continuousAt_qseq_one (S : SeqDom) {r : ℝ} (hr : 0 < r) (A : Form1 N (N0 S)) :
+    ContinuousAt (fun U ↦ Qseq S (Average.InBall r) Average.logU U A) 1 := by
+  sorry
+
+end SequenceAverages
+
+namespace SequenceOperators
+
+/-- **The average `Q'(U)` of the `0`-forms of a sequence is continuous at `U = 1`** (Core
+`def:operators`(i), `lem:average-domain`(ii)), with the group mean on the ball of radius `r > 0`.
+**Sorried.** -/
+theorem continuousAt_qpseq_one (S : SeqDom) {r : ℝ} (hr : 0 < r)
+    (lam : Form0 N (SequenceAverages.N0 S)) :
+    ContinuousAt (fun U ↦ Qpseq S (Average.InBall r) Average.logU U lam) 1 := by
+  sorry
+
+end SequenceOperators
+
+namespace PairConcrete
+
+/-- **The quadratic part `𝖢^{(2)}(U)` of the averages of a sequence is continuous at `U = 1`**
+(Core `def:landau-operators`(iii) and the remark after it: `𝖢^{(2)}` is the second derivative at
+`0` of the averages `B^{(j)}`, jointly holomorphic in the configuration and the form near
+`(1, 0)`), with the group mean on the ball of radius `r > 0`.  **Sorried.** -/
+theorem continuousAt_c2_one (S : SeqDom) {r : ℝ} (hr : 0 < r)
+    (A B : Form1 N (SequenceAverages.N0 S)) :
+    ContinuousAt (fun U ↦ C2 S (Average.InBall r) Average.logU U A B) 1 := by
+  sorry
+
+end PairConcrete
+
+/-! ### Invertibility at `U = 1` -/
+
+namespace SequenceOperators
+
+variable (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
+  {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
+  {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ} {aa : ℝ}
+
+/-- **The compressed `Δ'_𝖺(1) = D^*D + Q'^*𝖺Q'` of a sequence is invertible** on the whole torus
+(Core `def:operators`(ii), `thm:landau-operators`(i): `G'` exists), for `𝖺 > 0` and a logarithm
+with `log 1 = 0`: at `U = 1` the kernel of `D` on the forms with values in `𝔤^c` consists of the
+constants, which carry the mass of `Q'^*𝖺Q'`, the weights `𝖺_j` being positive.  **Sorried.** -/
+theorem isUnit_ckern_deltaP_one (hlog : log 1 = 0) (ha : 0 < aa) :
+    IsUnit (ckern (piF0 hG Set.univ) (DeltaP S inN log 1 aa)) := by
+  sorry
+
+/-- **The compressed `Q'G'(1)²Q'^*` of a sequence is invertible** on the whole torus (Core
+`def:operators`(iii): the inverse in `P = G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'`), for `𝖺 > 0` and a logarithm
+with `log 1 = 0`: `G'(1)` is positive definite and `Q'(1)` is onto, the blocks of the points of
+`𝐁` being disjoint.  **Sorried.** -/
+theorem isUnit_ckern_mop_one (hlog : log 1 = 0) (ha : 0 < aa) :
+    IsUnit (ckern (piFun hG (BPt S)) (Mop (Gp S hG inN log 1 aa Set.univ) (Qpseq S inN log 1)
+      (QpseqStar S inN log 1))) := by
+  sorry
+
+/-- **The compressed `Δ_𝖺(1) = 𝐇(1) + DRD^* + Q^*𝖺Q` of a sequence is invertible** on the whole
+torus (Core `def:operators`(iv), `thm:landau-operators`(iv); Supplement `S-prop:current-terms`(c):
+"`G(1)⁻¹` positive", and the proof of `S-lem:coercive-step`: at `(1, 0)`,
+`G(1)⁻¹ = 𝐇(1) + ∂R∂^* + 𝖺Q^*Q`), for `𝖺 > 0` and a logarithm with `log 1 = 0`: `𝐇(1)` and
+`DRD^*` are nonnegative, and `Q^*𝖺Q` is positive on their common kernel.  **Sorried.** -/
+theorem isUnit_ckern_deltaA_one (hlog : log 1 = 0) (ha : 0 < aa) :
+    IsUnit (ckern (piF1 hG Set.univ)
+      (DeltaA S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S))) := by
+  sorry
+
+/-- **The compressed `Q(1) G(1) Q(1)^*` of a sequence is invertible** on the whole torus (Core
+`thm:landau-operators`(iv); Supplement `S-prop:current-terms`(c), `S-lem:coercive-step`), for
+`𝖺 > 0` and a logarithm with `log 1 = 0`: `G(1)` is positive definite and `Q(1)` is onto.
+**Sorried.** -/
+theorem isUnit_ckern_qseq_gs_qseqStar_one (hlog : log 1 = 0) (ha : 0 < aa) :
+    IsUnit (ckern (piFun hG (LBond S)) (SequenceAverages.Qseq S inN log 1 ∘ₗ
+      Gs S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S) ∘ₗ
+        SequenceAverages.QseqStar S inN log 1)) := by
+  sorry
+
+end SequenceOperators
+
+end CoreLean
