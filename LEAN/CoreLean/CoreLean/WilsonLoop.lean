@@ -281,6 +281,7 @@ import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 import CoreLean.WilsonLoop.Core.LatticeBubble
 import CoreLean.WilsonLoop.Core.LatticeBubbleLaplacianFactor
+import CoreLean.WilsonLoop.Core.LatticeBubbleSignedPerm
 import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.LatticeTransport

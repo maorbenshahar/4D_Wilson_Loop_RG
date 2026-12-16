@@ -14,6 +14,7 @@ hyperoctahedral group of the symmetries of the cube.
 
 * `SignedPerm.toMatrix R`: the signed permutation matrix of `R`, over any ring.
 * `SignedPerm.toMatrixHom`: the same as a homomorphism of monoids into the matrices.
+* `SignedPerm.conjMatrix R`: the conjugation `A ↦ P_R A P_Rᵀ`, a linear equivalence.
 
 ## Main statements
 
@@ -24,6 +25,7 @@ hyperoctahedral group of the symmetries of the cube.
   `SignedPerm.conjTranspose_toMatrix`: over a star ring, `P_Rᴴ = P_Rᵀ`, so that `P_R` is unitary.
 * `SignedPerm.toMatrix_reflection`: the reflection of the coordinate `i` is
   `diag(1, …, -1, …, 1)`.
+* `SignedPerm.linearIsometryEquiv_single`: `R` maps `w e_i` to `ε_i w e_{σ i}`.
 * `SignedPerm.toEuclideanCLM_toMatrix`: on `EuclideanSpace 𝕜 ι`, `P_R` acts as
   `R.linearIsometryEquiv 2 𝕜 𝕜`.
 
@@ -149,6 +151,35 @@ end Fintype
 
 end Ring
 
+section Conj
+
+variable [CommRing α] [Fintype ι]
+
+/-- **The conjugation by a signed permutation matrix**, `A ↦ P_R A P_Rᵀ`, as a linear
+equivalence of the matrices, with inverse `A ↦ P_Rᵀ A P_R`. -/
+def conjMatrix (R : SignedPerm ι) : Matrix ι ι α ≃ₗ[α] Matrix ι ι α where
+  toFun A := R.toMatrix * A * R.toMatrixᵀ
+  invFun A := R.toMatrixᵀ * A * R.toMatrix
+  map_add' A B := by simp only [Matrix.mul_add, Matrix.add_mul]
+  map_smul' c A := by simp only [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply]
+  left_inv A := by
+    simp only [← mul_assoc, transpose_toMatrix_mul_toMatrix, one_mul]
+    rw [mul_assoc, transpose_toMatrix_mul_toMatrix, mul_one]
+  right_inv A := by
+    simp only [← mul_assoc, toMatrix_mul_transpose_toMatrix, one_mul]
+    rw [mul_assoc, toMatrix_mul_transpose_toMatrix, mul_one]
+
+@[simp]
+theorem conjMatrix_apply (R : SignedPerm ι) (A : Matrix ι ι α) :
+    R.conjMatrix A = R.toMatrix * A * R.toMatrixᵀ :=
+  rfl
+
+theorem conjMatrix_symm_apply (R : SignedPerm ι) (A : Matrix ι ι α) :
+    R.conjMatrix.symm A = R.toMatrixᵀ * A * R.toMatrix :=
+  rfl
+
+end Conj
+
 section StarRing
 
 variable [Ring α] [StarRing α]
@@ -175,6 +206,23 @@ theorem toMatrix_mul_conjTranspose_toMatrix (R : SignedPerm ι) :
   rw [conjTranspose_toMatrix, toMatrix_mul_transpose_toMatrix]
 
 end StarRing
+
+section Single
+
+variable {p : ENNReal} [Fact (1 ≤ p)] {𝕜 : Type*} [NormedRing 𝕜] {W : Type*}
+  [SeminormedAddCommGroup W] [Module 𝕜 W] [Fintype ι]
+
+/-- **`R` maps `w e_i` to `ε_i w e_{σ i}`**. -/
+theorem linearIsometryEquiv_single (R : SignedPerm ι) (i : ι) (w : W) :
+    R.linearIsometryEquiv p 𝕜 W (PiLp.single p i w) =
+      PiLp.single p (R.perm i) ((R.sign i : ℤ) • w) := by
+  ext j
+  rw [linearIsometryEquiv_apply]
+  by_cases h : j = R.perm i
+  · subst h; simp
+  · simp [h, Equiv.symm_apply_eq]
+
+end Single
 
 section Euclidean
 
