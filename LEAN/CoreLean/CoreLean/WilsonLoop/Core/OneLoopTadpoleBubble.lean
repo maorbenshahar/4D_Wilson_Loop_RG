@@ -65,26 +65,25 @@ variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E]
 Brillouin zone. -/
 theorem infiniteVolumeIntegral_add (hM : IntegrableOn (M · p) (EuclideanSpace.cube ι π))
     (hM' : IntegrableOn (M' · p) (EuclideanSpace.cube ι π)) :
-    infiniteVolumeIntegral (fun q p ↦ M q p + M' q p) p =
+    infiniteVolumeIntegral (M + M') p =
       infiniteVolumeIntegral M p + infiniteVolumeIntegral M' p := by
-  rw [infiniteVolumeIntegral, infiniteVolumeIntegral, infiniteVolumeIntegral,
-    integral_add hM hM', smul_add]
+  simp only [infiniteVolumeIntegral, Pi.add_apply, integral_add hM hM', smul_add]
 
-/-- The integral of `S-lem:infinite-volume` is subtractive on the integrands integrable on the
-Brillouin zone. -/
+/-- The integral of `S-lem:infinite-volume` commutes with differences of integrands integrable
+on the Brillouin zone. -/
 theorem infiniteVolumeIntegral_sub (hM : IntegrableOn (M · p) (EuclideanSpace.cube ι π))
     (hM' : IntegrableOn (M' · p) (EuclideanSpace.cube ι π)) :
-    infiniteVolumeIntegral (fun q p ↦ M q p - M' q p) p =
+    infiniteVolumeIntegral (M - M') p =
       infiniteVolumeIntegral M p - infiniteVolumeIntegral M' p := by
-  rw [infiniteVolumeIntegral, infiniteVolumeIntegral, infiniteVolumeIntegral,
-    integral_sub hM hM', smul_sub]
+  simp only [infiniteVolumeIntegral, Pi.sub_apply, integral_sub hM hM', smul_sub]
 
 /-- The integral of `S-lem:infinite-volume` commutes with scalar multiples. -/
 theorem infiniteVolumeIntegral_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 E]
     [SMulCommClass ℝ 𝕜 E] (c : 𝕜) (M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E)
     (p : EuclideanSpace ℝ ι) :
-    infiniteVolumeIntegral (fun q p ↦ c • M q p) p = c • infiniteVolumeIntegral M p := by
-  rw [infiniteVolumeIntegral, infiniteVolumeIntegral, integral_smul, smul_comm]
+    infiniteVolumeIntegral (c • M) p = c • infiniteVolumeIntegral M p := by
+  simp only [infiniteVolumeIntegral, Pi.smul_apply, integral_smul]
+  exact smul_comm _ _ _
 
 end Linear
 
@@ -254,7 +253,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 propagator of the fibre trace `T` of the vertex of second order minus the lattice bubble of the
 fibre trace `N` of the vertices of first order,
 `oneLoopSymbol = T(p', p) / s(p') - N(p', p) / (s(p') s(p' + p))`. -/
-theorem oneLoopSymbol_inv_Del0_smul_one
+theorem oneLoopSymbol_inv_Del0_smul_one_apply
     (s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Module.End ℂ W)
     (s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
       Module.End ℂ W) (p' p : EuclideanSpace ℝ (Fin 4)) :
@@ -265,6 +264,17 @@ theorem oneLoopSymbol_inv_Del0_smul_one
     ← Complex.coe_smul, ← Complex.coe_smul]
   push_cast
   rfl
+
+/-- **The one-loop integrand with the propagator `s⁻¹ · 1` is a tadpole minus a lattice bubble**,
+as functions (`oneLoopSymbol_inv_Del0_smul_one_apply`). -/
+theorem oneLoopSymbol_inv_Del0_smul_one
+    (s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Module.End ℂ W)
+    (s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+      Module.End ℂ W) :
+    oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) s₁ s₁' s₂ =
+      latticeTadpoleIntegrand (oneLoopTadpoleNumerator s₂) -
+        latticeBubbleIntegrand (oneLoopBubbleNumerator s₁ s₁') :=
+  funext₂ (oneLoopSymbol_inv_Del0_smul_one_apply s₁ s₁' s₂)
 
 variable {D V' : Type*} [Finite D] [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ V']
   {σ : VertexSymbols E D V' D V'}
@@ -279,10 +289,7 @@ singularities of degree `2`** at `p' ≡ 0` and `p' ≡ -p`: the tadpole and the
 theorem isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one (hσ : σ.IsContinuous) :
     IsInfiniteVolumeIntegrand {0, 1} 2
       (oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) σ.s₁ σ.s₁' σ.s₂) := by
-  rw [show oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) σ.s₁ σ.s₁' σ.s₂ =
-      latticeTadpoleIntegrand (oneLoopTadpoleNumerator σ.s₂) -
-        latticeBubbleIntegrand (oneLoopBubbleNumerator σ.s₁ σ.s₁') from
-    funext₂ (oneLoopSymbol_inv_Del0_smul_one σ.s₁ σ.s₁' σ.s₂)]
+  rw [oneLoopSymbol_inv_Del0_smul_one]
   exact (isInfiniteVolumeIntegrand_latticeTadpoleIntegrand
     hσ.continuous_oneLoopTadpoleNumerator).sub
     (isInfiniteVolumeIntegrand_latticeBubbleIntegrand hσ.continuous_oneLoopBubbleNumerator)
@@ -298,10 +305,7 @@ theorem infiniteVolumeIntegral_oneLoopSymbol_inv_Del0_smul_one (hσ : σ.IsConti
       latticeTadpole (oneLoopTadpoleNumerator σ.s₂) p -
         latticeBubble (oneLoopBubbleNumerator σ.s₁ σ.s₁') p := by
   have hs : (2 : ℝ) < Fintype.card (Fin 4) := by norm_num
-  rw [show oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) σ.s₁ σ.s₁' σ.s₂ =
-      fun p' p ↦ latticeTadpoleIntegrand (oneLoopTadpoleNumerator σ.s₂) p' p -
-        latticeBubbleIntegrand (oneLoopBubbleNumerator σ.s₁ σ.s₁') p' p from
-    funext₂ (oneLoopSymbol_inv_Del0_smul_one σ.s₁ σ.s₁' σ.s₂)]
+  rw [oneLoopSymbol_inv_Del0_smul_one]
   exact infiniteVolumeIntegral_sub
     ((isInfiniteVolumeIntegrand_latticeTadpoleIntegrand
       hσ.continuous_oneLoopTadpoleNumerator).integrableOn_cube hs hp)

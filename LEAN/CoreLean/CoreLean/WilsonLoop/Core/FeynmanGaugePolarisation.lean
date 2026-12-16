@@ -95,12 +95,31 @@ omit [NeZero N] in
 /-- **The integrand of `-F_0` is that of `B_F` plus that of the factor** (Supplement
 `S-prop:bare-polarisation`, Step 1, `S-eq:one-determinant`:
 `-F_0 = B_F + ½ log det(1 + S_D 𝒲)`). -/
-theorem bareFeynmanGaugeIntegrandSymbol_eq_add (p' p : EuclideanSpace ℝ (Fin 4)) :
+theorem bareFeynmanGaugeIntegrandSymbol_apply (p' p : EuclideanSpace ℝ (Fin 4)) :
     bareFeynmanGaugeIntegrandSymbol hG p' p =
       feynmanGaugeIntegrandSymbol hG p' p + feynmanGaugeFactorIntegrandSymbol hG p' p := by
   rw [bareFeynmanGaugeIntegrandSymbol, feynmanGaugeIntegrandSymbol,
     feynmanGaugeFactorIntegrandSymbol]
   abel
+
+omit [NeZero N] in
+/-- The integrand of `-F_0` is that of `B_F` plus that of the factor, as functions
+(`bareFeynmanGaugeIntegrandSymbol_apply`). -/
+theorem bareFeynmanGaugeIntegrandSymbol_eq_add :
+    bareFeynmanGaugeIntegrandSymbol hG =
+      feynmanGaugeIntegrandSymbol hG + feynmanGaugeFactorIntegrandSymbol hG :=
+  funext₂ (bareFeynmanGaugeIntegrandSymbol_apply hG)
+
+omit [NeZero N] in
+/-- The integrand of `B_F` as a combination of one-loop integrands, as functions. -/
+theorem feynmanGaugeIntegrandSymbol_eq :
+    feynmanGaugeIntegrandSymbol hG =
+      (-1 / 2 : ℝ) • oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1)
+          (bareFeynmanGaugeSymbols hG).s₁ (bareFeynmanGaugeSymbols hG).s₁'
+          (bareFeynmanGaugeSymbols hG).s₂ +
+        oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) (bareGhostSymbols hG).s₁
+          (bareGhostSymbols hG).s₁' (bareGhostSymbols hG).s₂ :=
+  rfl
 
 omit [NeZero N] in
 /-- **The integrand of `B_F` has singularities of degree at most `3`** (in fact `2`): it is a
@@ -120,10 +139,8 @@ theorem isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol :
 `isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol`). -/
 theorem isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol :
     IsInfiniteVolumeIntegrand {-1, 0, 1} 3 (feynmanGaugeFactorIntegrandSymbol hG) := by
-  rw [show feynmanGaugeFactorIntegrandSymbol hG =
-      bareFeynmanGaugeIntegrandSymbol hG - feynmanGaugeIntegrandSymbol hG from
-    funext₂ fun p' p ↦ by
-      rw [Pi.sub_apply, Pi.sub_apply, bareFeynmanGaugeIntegrandSymbol_eq_add, add_sub_cancel_left]]
+  rw [← add_sub_cancel_left (feynmanGaugeIntegrandSymbol hG)
+    (feynmanGaugeFactorIntegrandSymbol hG), ← bareFeynmanGaugeIntegrandSymbol_eq_add]
   exact (isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol hG).sub
     (isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol hG)
 
@@ -156,17 +173,11 @@ theorem feynmanGaugeSymbol_eq_tadpole_sub_bubble {ξ : EuclideanSpace ℝ (Fin 4
   have hs : (2 : ℝ) < Fintype.card (Fin 4) := by norm_num
   have hF := isContinuous_bareFeynmanGaugeSymbols hG
   have hΓ := isContinuous_bareGhostSymbols hG
-  have key {f g : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
-      (hf : IsInfiniteVolumeIntegrand {0, 1} 2 f) (hg : IsInfiniteVolumeIntegrand {0, 1} 2 g) :
-      infiniteVolumeIntegral (fun p' p ↦ (-1 / 2 : ℝ) • f p' p + g p' p) ξ =
-        (-1 / 2 : ℝ) • infiniteVolumeIntegral f ξ + infiniteVolumeIntegral g ξ := by
-    rw [infiniteVolumeIntegral_add (M := fun p' p ↦ (-1 / 2 : ℝ) • f p' p) (M' := g)
-      ((hf.const_smul (-1 / 2 : ℝ)).integrableOn_cube hs hξ) (hg.integrableOn_cube hs hξ),
-      infiniteVolumeIntegral_smul]
-  unfold feynmanGaugeSymbol feynmanGaugeIntegrandSymbol
-  rw [key hF.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one
-      hΓ.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one,
-    hF.infiniteVolumeIntegral_oneLoopSymbol_inv_Del0_smul_one hξ,
+  rw [feynmanGaugeSymbol, feynmanGaugeIntegrandSymbol_eq, infiniteVolumeIntegral_add
+      ((hF.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one.const_smul
+        (-1 / 2 : ℝ)).integrableOn_cube hs hξ)
+      (hΓ.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one.integrableOn_cube hs hξ),
+    infiniteVolumeIntegral_smul, hF.infiniteVolumeIntegral_oneLoopSymbol_inv_Del0_smul_one hξ,
     hΓ.infiniteVolumeIntegral_oneLoopSymbol_inv_Del0_smul_one hξ]
 
 /-- **The integral of the integrand of `-F_0` is `Ψ_F` plus the integral of the factor** at the
@@ -178,9 +189,7 @@ theorem infiniteVolumeIntegral_bareFeynmanGaugeIntegrandSymbol {ξ : EuclideanSp
       feynmanGaugeSymbol hG ξ +
         infiniteVolumeIntegral (feynmanGaugeFactorIntegrandSymbol hG) ξ := by
   have hs : (3 : ℝ) < Fintype.card (Fin 4) := by norm_num
-  rw [show bareFeynmanGaugeIntegrandSymbol hG = fun p' p ↦
-      feynmanGaugeIntegrandSymbol hG p' p + feynmanGaugeFactorIntegrandSymbol hG p' p from
-    funext₂ (bareFeynmanGaugeIntegrandSymbol_eq_add hG)]
+  rw [bareFeynmanGaugeIntegrandSymbol_eq_add]
   exact infiniteVolumeIntegral_add
     ((isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol hG).integrableOn_cube hs hξ)
     ((isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol hG).integrableOn_cube hs hξ)
@@ -296,7 +305,11 @@ the outer region into `I_quad = O(|ξ|⁴ a⁻⁶)` and `I_lin = θ₁(ℓ, ξ)[
 derivative `Σ C_μν ∂_{ℓ_μ} Φ_ν(ℓ)` whose integral over the outer region is a boundary term on the
 sphere `a = 2|ξ|`, bounded.  The source's bounds `|𝐇₁| ≤ C(a + a')` and `|(DᵀD)₁| ≤ C(a + a')`
 enter here.  The Lean integrand is read off the symmetric vertex, with the third singular point
-`ℓ ≡ ξ` (`feynmanGaugeFactorIntegrandSymbol`); its integral is the same.
+`ℓ ≡ ξ` (`feynmanGaugeFactorIntegrandSymbol`), not the source's `I(ℓ, ξ)`; the two integrals agree:
+both are `Ψ_0 - Ψ_F` at the momenta of the tori (`bareSymbol_eq_feynmanGaugeSymbol_add` for the
+Lean integrand, Step 2 for the source's), and both are continuous off `0`
+(`continuousOn_infiniteVolumeIntegral`), where the momenta of the tori are dense.  The statement
+holds for every compact `G`, simple or not: Steps 2 and 3 use only `Tr ad X = 0`.
 
 **Sorried**: the bounds of Step 3 are not formalised. -/
 theorem isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol :
@@ -310,6 +323,15 @@ theorem isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol :
 after `S-lem:angular-coefficient`: "The affine part of `Ψ_F` vanishes"): as `ξ → 0`, `ξ ≠ 0`,
 `Ψ_F(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`, with the bubbles `I_v`,
 `I_gh` of the numerators `vectorBubbleNumerator` and `ghostBubbleNumerator`.
+
+The factor `2` is that of the polarisation, twice the part of second order
+(`¼ Tr(G V¹_v G V¹_v) - ½ Tr(G V¹_gh G V¹_gh)`, step "Expansion"); the constant terms `I(0)` and
+the one-propagator terms make up the affine part of `Ψ_F`, which vanishes.  `Ψ_F` is in base
+phases, as `bareSymbol`, while `I_v` and `I_gh` are in the midpoint phases of the source: the
+Lean bubble numerators are `D(ξ) N D(ξ)*` with `D(ξ) = diag(e^{iξ_μ/2})`, and these phases change
+`Ψ_F` by `O(|ξ|²)` only: `D(ξ) - 1 = O(|ξ|)` and `I(ξ) - I(0) = O(|ξ|² ln(1/|ξ|))`, so that
+conjugating `I(ξ) - I(0)` by `D(ξ)` costs `o(|ξ|²)`, while the constants `D(ξ) I(0) D(ξ)*` belong
+to the affine part of `Ψ_F` in base phases, which vanishes.
 
 The integrand of `B_F` is, for each of its two families, a tadpole minus a lattice bubble whose
 numerator is the fibre trace of the vertices of first order
