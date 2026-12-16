@@ -1,9 +1,4 @@
 import CoreLean.WilsonLoop.Core.CurrentDerivative
-import CoreLean.WilsonLoop.Core.CurrentTermSplit
-import CoreLean.WilsonLoop.Core.GaugeParameterOne
-import CoreLean.WilsonLoop.Core.HessianDifference
-import CoreLean.WilsonLoop.Core.HessianDifferenceOne
-import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
@@ -33,7 +28,7 @@ in `Core/LevelCurrents.lean`).  Read on the fields of the cosets of `p`, at `U(B
   `U(B)` (`eventually_windowCurrentLeg_eq_hessLin`);
 * (c)–(e) the limit along the chain of the coset sums of the symbols of the vertex and the loop
   (`currentStepSymbol`) has a split along the symbol of the minimal form
-  (`exists_currentPolarisationSplit_currentStepSymbol`).
+  (`exists_currentPolarisationSplit_currentStepSymbol`, in `Core/CurrentStepOneLoop.lean`).
 
 With these, the symbol of the term of the current is `currentStepSymbol`
 (`eventually_currentTermSymbol_eq_currentStepSymbol`), and the split of
@@ -68,8 +63,6 @@ With these, the symbol of the term of the current is `currentStepSymbol`
 * `ZeroCouplingSetting.eventually_coe_windowLevelCurrent`: near `B = 0`, `J(U(B))` is invariant.
 * `ZeroCouplingSetting.eventually_polarisation_windowCurrentLogDet`: step (c), the expansion of
   the second order.
-* `ZeroCouplingSetting.exists_currentPolarisationSplit_currentStepSymbol`: steps (c)–(e), the leg
-  `S-eq:current-leg` and the bounds of the vertex and the loop; **sorried**.
 * `ZeroCouplingSetting.eventually_currentTermSymbol_eq_currentStepSymbol`: the symbol of the term
   of the current is `currentStepSymbol`.
 
@@ -84,11 +77,10 @@ With these, the symbol of the term of the current is `currentStepSymbol`
   second order of the source: the vertex `⟨j₁ B, Θ(U(B))⟩` has the polarisation
   `2 ⟨j₁ B, Θ₁ B⟩`, since `j₁` is linear, and the loop and the drift are those of the source.  The
   symbols are the symbols at the plane waves (`planeWaveSymbol`), as for `currentWindowSymbol`.
-* **The split of the steps (c)–(e) is still existential** in its vertices and loop
-  (`CurrentPolarisationSplit`); what is named is the symbol which it splits, that of the vertex and
-  the loop of `𝓕`.  The source's `τ = Q_{j+1} Θ₁` and `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T` come with the
-  second equality `j₁ = Q_{j+1}^T Δ_{j+1} B` of `S-eq:current-leg`, which is not yet stated for
-  `windowCurrentLeg`.
+* **The split of the steps (c)–(e)** of the symbol named here, that of the vertex and the loop of
+  `𝓕`, is in `Core/CurrentStepOneLoop.lean`.  The source's `τ = Q_{j+1} Θ₁` and
+  `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T` come with the second equality `j₁ = Q_{j+1}^T Δ_{j+1} B` of
+  `S-eq:current-leg`, which is not yet stated for `windowCurrentLeg`.
 * **`K(U, j)` along the leg.**  `𝓕` is built with the symmetric `K(U, j)` of `stepUnitForm`.  At
   `U = 1` the antisymmetric part of the source's form vanishes on the currents `𝐇(1) A₁`
   (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`, in
@@ -101,8 +93,8 @@ With these, the symbol of the term of the current is `currentStepSymbol`
 
 ## References
 
-* Supplement `S-prop:current-terms` (steps (b)–(e) of its proof),
-  `S-eq:current-term-determinant`, `S-eq:current-leg`, `S-eq:current-polarisation-split`.
+* Supplement `S-prop:current-terms` (steps (b)–(c) of its proof),
+  `S-eq:current-term-determinant`, `S-eq:current-leg`.
 -/
 
 open Filter Finset
@@ -571,42 +563,6 @@ theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
   rw [hsum, polarisation_congr hlog, polarisation, polarisation,
     fderiv_fderiv_sum _ fun O hO ↦ (key O hO).1, fderiv_fderiv_sum _ fun O hO ↦ (key O hO).2.1]
   exact sum_congr rfl fun O hO ↦ (key O hO).2.2
-
-/-! ### Steps (c)–(e): the split of the symbol -/
-
-/-- **The split of the symbol of the vertex and the loop** (Supplement `S-prop:current-terms`,
-steps (c)–(e) of its proof): there is a constant `C ≥ 0`, depending on `L` and `G` only, such that
-in the regime, for every level `j`, the symbol of `B ↦ ⟨j₁ B, Θ₁ B⟩ + ½ 𝓕_{jj}[j₁ B, j₁ B]`
-(`currentStepSymbol`) is `Δ̂_{j+1}^* τ + τ'^* Δ̂_{j+1} + Δ̂_{j+1}^* R̃ Δ̂_{j+1}` along the symbol of
-the minimal form, with vertices and a loop which have the bounds of steps (d)–(e)
-(`CurrentPolarisationSplit`).  In the source the leg is `j₁ = Q_{j+1}^T Δ_{j+1} B`
-(`S-eq:current-leg`), the vertex `τ = Q_{j+1} Θ₁` and the loop `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`,
-bounded by `S-lem:one-loop-lipschitz` and `S-lem:coercive-step`, and `τ` annihilates the
-gradients because `Θ₁` does (step (e)).
-
-The symmetric `K(U, j)` of `stepUnitForm` gives the source's `𝓕_{jj}[j₁, j₁]` because the leg is
-`j₁ = 𝐇(1) A₁` (`eventually_windowCurrentLeg_eq_hessLin`) and the antisymmetric part of
-the source's form vanishes at `U = 1` on such currents
-(`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`). -/
-theorem exists_currentPolarisationSplit_currentStepSymbol [ConnectedSpace G.carrier]
-    (hsimple : G.IsSimple) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j,
-      Nonempty (CurrentPolarisationSplit (P.currentStepSymbol j)
-        (minimalSymbol (Blocks.half L (j + 1))) C) := by
-  -- step (d): the one-loop integrals with singular factors of total degree at most `2`
-  have _ := @IsOneLoopIntegrand.norm_integral_le.{0, 0}
-  have _ := @IsOneLoopIntegrand.norm_integral_sub_integral_le.{0, 0}
-  -- the Hessian difference `K(U, j)`, which is `𝐇 - h` at `j = J(U)` and the source's along the
-  -- leg; the symbols are the limits of the coset sums, means of integrands along the chain (as in
-  -- `tendsto_currentWindowSymbol`)
-  have _ := @hessianDifference_current_of_connected
-  have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
-  have _ := @eventually_windowCurrentLeg_eq_hessLin
-  have _ := @IsInfiniteVolumeIntegrand.tendsto_atMomentum_torusChain.{0}
-  -- step (d): at `U = 1` the gauge parameter `φ` is the singular factor `(∂^T ∂)⁻¹ ∂^T` on the
-  -- non-constant modes
-  have _ := @PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one
-  sorry
 
 /-- **The symbol of the term of the current is that of the vertex and the loop** (Supplement
 `S-prop:current-terms`, steps (b)–(c)): in the regime, for a simple group, `Π^{(j)}_𝒥` is

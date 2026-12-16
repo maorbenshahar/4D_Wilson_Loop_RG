@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
 import CoreLean.WilsonLoop.Core.CurrentSplit
 import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
+import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 
 /-!
 # The limit of the coset sums of the terms of the current
