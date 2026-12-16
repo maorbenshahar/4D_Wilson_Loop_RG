@@ -36,7 +36,7 @@ At `U = 1` both operators are positive definite: the `0`-forms in the kernel of 
 * `isSymmetric_cosetGhostOperator`, `isSymmetric_cosetRangeProj`,
   `isSymmetric_one_sub_cosetRangeProj`: `Γ̃`, `Π̃` and `1 - Π̃` are symmetric.
 * `isUnit_cosetGhostOperator_one`, `isUnit_cosetFeynmanOperator_one`: both are invertible at
-  `U = 1`.
+  `U = 1`; `isPositive_cosetFeynmanOperator_one`: the Feynman operator is positive there.
 * `analyticAt_cosetGhostOperator_apply`, `analyticAt_cosetFeynmanOperator_apply`: they are
   analytic along analytic families of configurations through `1`.
 * `isKerIntertwining_cosetGhostOperator`, `isKerIntertwining_cosetFeynmanOperator`: they commute
@@ -130,27 +130,13 @@ theorem isSymmetric_one_sub_cosetRangeProj (U : Config N n) :
 /-! ### Invertibility at `U = 1` -/
 
 omit [NeZero N] in
-/-- **The ghost operator of the cosets is invertible at `U = 1`**: `⟪λ, (Dᵀ D + P₀) λ⟫ =
-‖D λ‖² + ‖P₀ λ‖²`, and a `0`-form in the kernel of `D_1` is translation invariant
-(`ker_compressForm01L2_D0L_one_le_invariants`), so fixed by `P₀`. -/
+/-- **The ghost operator of the cosets is invertible at `U = 1`**: a `0`-form in the kernel of
+`D_1` is translation invariant (`ker_compressForm01L2_D0L_one_le_invariants`), so fixed by `P₀`
+(`Representation.IsUnitary.isUnit_adjoint_comp_add_realBlochProj`). -/
 theorem isUnit_cosetGhostOperator_one : IsUnit (cosetGhostOperator hG φ ψ₀ (1 : Config N n)) := by
-  set D := covariantDerivative hG 1 (1 : Config N n)
-  set P := (siteTranslationRep φ hG).realBlochProj ψ₀ (ψ₀.blochPair 0)
-  refine isUnit_of_forall_inner_self_pos fun f hf ↦ ?_
-  have h : ⟪f, cosetGhostOperator hG φ ψ₀ 1 f⟫ = ‖D f‖ ^ 2 + ‖P f‖ ^ 2 := by
-    rw [cosetGhostOperator, LinearMap.add_apply, inner_add_right, LinearMap.comp_apply,
-      adjoint_inner_right, real_inner_self_eq_norm_sq,
-      isUnitary_siteTranslationRep.inner_realBlochProj_self]
-  rw [h]
-  have hD₀ := sq_nonneg ‖D f‖
-  have hP₀ := sq_nonneg ‖P f‖
-  refine (add_nonneg hD₀ hP₀).lt_of_ne fun h0 ↦ hf ?_
-  have hD : D f = 0 := norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 (by linarith))
-  have hP : P f = 0 := norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 (by linarith))
   have hinv := ker_compressForm01L2_D0L_one_le_invariants hG (a := 1) one_ne_zero φ
   rw [Complex.ofReal_one] at hinv
-  replace hinv := hinv (mem_ker.2 hD)
-  rwa [realBlochProj_apply_of_mem_invariants hinv, ite_eq_left rfl] at hP
+  exact isUnitary_siteTranslationRep.isUnit_adjoint_comp_add_realBlochProj ψ₀ hinv
 
 /-- **A `1`-form killed by `𝐇(1)`, `D(1)ᵀ` and `Q₀` vanishes**: it is translation invariant
 (`ker_levelHessian_one_inf_ker_adjoint_le_invariants`), so fixed by the real Bloch projection
@@ -192,6 +178,15 @@ theorem isUnit_cosetFeynmanOperator_one :
     simp [T, cosetRangeProj, hD']
   exact eq_zero_of_levelHessian_one_apply_eq_zero hG φ ψ₀
     (hΔ.apply_eq_zero_of_inner_self_eq_zero (by rw [← hTf]; linarith)) hD hQ
+
+/-- **The Feynman operator of the cosets is positive at `U = 1`**: it is the sum of
+`(1 - Π̃)ᵀ 𝐇(1) (1 - Π̃)`, `𝐇(1)` being positive (`isPositive_levelHessian_one`), of `D Dᵀ` and of
+the real Bloch projection `Q₀`, which is positive
+(`Representation.IsUnitary.isPositive_realBlochProj`). -/
+theorem isPositive_cosetFeynmanOperator_one :
+    (cosetFeynmanOperator hG φ ψ₀ (1 : Config N n)).IsPositive :=
+  (((isPositive_levelHessian_one hG).adjoint_conj _).add (isPositive_self_comp_adjoint _)).add
+    (isUnitary_bondTranslationRep.isPositive_realBlochProj _)
 
 /-! ### Analyticity -/
 

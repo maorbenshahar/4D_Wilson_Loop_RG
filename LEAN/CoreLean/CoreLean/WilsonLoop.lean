@@ -116,6 +116,7 @@ import CoreLean.WilsonLoop.Core.ConditionedTerm
 import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 import CoreLean.WilsonLoop.Core.ConeAveragesInBall
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
+import CoreLean.WilsonLoop.Core.ConfigFamily
 import CoreLean.WilsonLoop.Core.ConstraintLocality
 import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt

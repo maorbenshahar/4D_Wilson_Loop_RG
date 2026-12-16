@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
+import CoreLean.WilsonLoop.Core.ConfigFamily
 import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
@@ -23,9 +23,9 @@ configurations through `1`.  For such an `A`, invertible at `U = 1` and commutin
 configurations fixed by `T_p`, the coset sum of `log det` of the family on the fields of the
 cosets has its one-loop integrand as sum over the fibres
 (`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`, from
-`hasPlaneWaveFibreSum_sum_log_det`).  So the bare functional has the sum over the fibres
-`χ ∉ ℤψ_q` of the combination `bareFibreIntegrand` of the integrands of the Feynman and ghost
-families (`hasPlaneWaveFibreSum_bareCosetFunctional`).
+`hasPlaneWaveFibreSum_sum_log_det_configFamily`).  So the bare functional has the sum over the
+fibres `χ ∉ ℤψ_q` of the combination `bareFibreIntegrand` of the integrands of the Feynman and
+ghost families (`hasPlaneWaveFibreSum_bareCosetFunctional`).
 
 The remaining claim of Steps 1–3, that these sums are the means over the momenta of the tori of
 one function of the momenta with singularities of degree at most `3`, is
@@ -46,7 +46,8 @@ the loop on the `0`-forms.
 
 * `bareFamily_planeWaveAverage`: on the averaged fields the family is the operator at the
   configuration `bareCosetConfig hG q x` of the cosets.
-* `IsCosetOperator.analyticAt_bareFamily`, `isUnit_bareFamily_zero`,
+* `IsCosetOperator.analyticAt_apply_expField`, `IsCosetOperator.analyticAt_bareFamily`,
+  `isUnit_bareFamily_zero`,
   `IsCosetOperator.isKerIntertwining_bareFamily`,
   `IsCosetOperator.eventually_isUnit_bareCosetConfig`: the analyticity, invertibility and
   covariance of the family of an operator of the cosets.
@@ -102,7 +103,7 @@ variable {V W : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteD
 `A` at the configuration `e^{ib}` of the bare torus (`expField`), as a continuous linear map.  The
 factors of the operators of the cosets, such as the covariant derivative from the `0`-forms to
 the `1`-forms, give families of maps between different spaces; the families of operators are
-`bareFamily`. -/
+`bareFamily`.  It is the family `configFamily` along `b ↦ e^{ib}`, by definition. -/
 def bareMapFamily (A : Config N K → V →ₗ[ℝ] W) (b : Fin 4 × Site K → LieSpace hG) :
     V →L[ℝ] W :=
   LinearMap.toContinuousLinearMap (A (expField hG 1 b).toConfig)
@@ -139,12 +140,18 @@ theorem bareFamily_planeWaveAverage (A : Config N K → Module.End ℝ V) (q : S
 variable {H : Type*} [AddCommGroup H] {φ : H →+ Site K} {ψ₀ : AddChar H ℂ}
   {ρ : Representation ℝ (Multiplicative H) V} {A : Config N K → Module.End ℝ V}
 
+omit [NeZero N] [FiniteDimensional ℝ V] in
+/-- An operator of the cosets is analytic along `b ↦ e^{ib}` at `b = 0`. -/
+theorem IsCosetOperator.analyticAt_apply_expField (hA : IsCosetOperator φ ψ₀ ρ A) (v : V) :
+    AnalyticAt ℝ (fun b ↦ A (expField hG 1 b).toConfig v) 0 :=
+  hA.analyticAt_apply (U := fun b ↦ (expField hG 1 b).toConfig)
+    (analyticAt_expField_apply hG 1 · · 0) (by simp) v
+
 omit [NeZero N] in
-/-- The family of an operator of the cosets is analytic at `b = 0`. -/
+/-- The family of an operator of the cosets is analytic at `b = 0` (`analyticAt_configFamily`). -/
 theorem IsCosetOperator.analyticAt_bareFamily (hA : IsCosetOperator φ ψ₀ ρ A) :
     AnalyticAt ℝ (bareFamily hG A) 0 :=
-  analyticAt_toContinuousLinearMap_iff.2 <|
-    hA.analyticAt_apply (analyticAt_expField_apply hG 1 · · 0) (by simp)
+  analyticAt_configFamily (hA.analyticAt_apply_expField hG)
 
 omit [NeZero N] [NeZero K] in
 /-- The family of an operator invertible at `U = 1` is invertible at `b = 0`. -/
@@ -165,22 +172,16 @@ theorem IsCosetOperator.isKerIntertwining_bareFamily {q : Site K}
 
 omit [NeZero N] in
 /-- An operator of the cosets stays invertible at the configurations `e^{i P_q b}` of the cosets
-for `b` near `0`. -/
+for `b` near `0` (`eventually_isUnit_comp_planeWaveAverage`). -/
 theorem IsCosetOperator.eventually_isUnit_bareCosetConfig (hA : IsCosetOperator φ ψ₀ ρ A)
-    (q : Site K) : ∀ᶠ x in 𝓝 0, IsUnit (A (bareCosetConfig hG q x)) := by
-  set P := planeWaveAverage (LieSpace hG) q
-  have hc : ContinuousAt (fun x ↦ bareFamily hG A (P x)) 0 :=
-    (hA.analyticAt_bareFamily hG).continuousAt.comp_of_eq P.continuous.continuousAt (map_zero P)
-  have hu : IsUnit (bareFamily hG A (P 0)) := by
-    rw [map_zero]
-    exact isUnit_bareFamily_zero hG hA.isUnit_one
-  filter_upwards [hc.eventually (Units.isOpen.mem_nhds hu)] with x hx
-  exact (isUnit_map_iff (Module.End.toContinuousLinearMap _) _).1 hx
+    (q : Site K) : ∀ᶠ x in 𝓝 0, IsUnit (A (bareCosetConfig hG q x)) :=
+  eventually_isUnit_comp_planeWaveAverage (hA.analyticAt_apply_expField hG)
+    (by simpa using hA.isUnit_one) q
 
 omit [NeZero N] in
 /-- **The coset sum of `log det` of the family of an operator of the cosets has its one-loop
-integrand as sum over the fibres** (`hasPlaneWaveFibreSum_sum_log_det_of_isUnit`), with the
-inverse of `A(1)` as block inverse. -/
+integrand as sum over the fibres** (`hasPlaneWaveFibreSum_sum_log_det_configFamily` along
+`b ↦ e^{ib}`), with the inverse of `A(1)` as block inverse. -/
 theorem IsCosetOperator.hasPlaneWaveFibreSum_bareFamily {W : Type*} [AddCommGroup W]
     [Module ℂ W] [FiniteDimensional ℂ W] {ρ : Representation ℝ (Multiplicative (Site K)) V}
     {σ : Representation ℂ (Multiplicative (Site K)) W} {e : RealForm V W}
@@ -190,8 +191,8 @@ theorem IsCosetOperator.hasPlaneWaveFibreSum_bareFamily {W : Type*} [AddCommGrou
       (LinearMap.det (blochBlockMap ρ ρ (planeWave q)
         (bareFamily hG A (planeWaveAverage (LieSpace hG) q x) : V →ₗ[ℝ] V) O))) q
       (blochFibreIntegrand σ e (Ring.inverse (bareFamily hG A 0)) (bareFamily hG A) q) :=
-  hasPlaneWaveFibreSum_sum_log_det_of_isUnit hρσ (hA.analyticAt_bareFamily hG).contDiffAt
-    (.of_forall (hA.isKerIntertwining_bareFamily hG)) (isUnit_bareFamily_zero hG hA.isUnit_one)
+  hasPlaneWaveFibreSum_sum_log_det_configFamily hρσ (hA.analyticAt_apply_expField hG)
+    (by simpa using hA.isUnit_one) (.of_forall (hA.isKerIntertwining_bareFamily hG))
 
 end Family
 

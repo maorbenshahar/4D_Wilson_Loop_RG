@@ -22,8 +22,8 @@ are analytic near `U = 1`, invertible at `U = 1`, commute with `T_p` at the conf
 
 * the covariance of the cosets `S̃_j = Q_j Δ̃⁻¹ Q_jᵀ` (`cosetLevelCovariance`), `Δ̃` the Feynman
   operator of the cosets on the fine lattice (`cosetFeynmanOperator`);
-* the ghost operator of the cosets `Γ̃_j = D̄_jᵀ S̃_j⁻¹ D̄_j + P₀` (`cosetLevelGhost`), `P₀` the
-  real Bloch projection onto the `0`-forms of the coset `ℤp` of the level `j`.
+* the ghost operator of the cosets `Γ̃_j = D̄_jᵀ S̃_j⁻¹ D̄_j + P₀` (`cosetLevelGhostOperator`),
+  `P₀` the real Bloch projection onto the `0`-forms of the coset `ℤp` of the level `j`.
 
 So `F_{j,𝒪} = -½ log det S̃_{j,𝒪} - ½ log det Γ̃_{j,𝒪}`
 (`levelBlochFeynmanFunctional_eq_log_det`), the form in which the coset sums of the functionals of
@@ -34,25 +34,23 @@ the levels are coset sums of `log det` of analytic families (`Core/LevelFibreInt
 * `ZeroCouplingSetting.chainCosetFeynmanOperator`: the Feynman operator of the cosets `Δ̃(U)` on
   the fine lattice of the chain.
 * `ZeroCouplingSetting.cosetLevelCovariance`: `S̃_j(U) = Q_j Δ̃⁻¹ Q_jᵀ`.
-* `ZeroCouplingSetting.cosetLevelGhost`: `Γ̃_j(U) = D̄_jᵀ S̃_j⁻¹ D̄_j + P₀`.
+* `ZeroCouplingSetting.cosetLevelGhostOperator`: `Γ̃_j(U) = D̄_jᵀ S̃_j⁻¹ D̄_j + P₀`.
 
 ## Main statements
 
-* `isPositive_cosetFeynmanOperator_one`: the Feynman operator of the cosets is positive at
-  `U = 1`.
 * `ZeroCouplingSetting.isKerIntertwining_cosetLevelCovariance`,
-  `ZeroCouplingSetting.isKerIntertwining_cosetLevelGhost`: they commute with `T_p` at the
+  `ZeroCouplingSetting.isKerIntertwining_cosetLevelGhostOperator`: they commute with `T_p` at the
   configurations fixed by `T_p`.
 * `ZeroCouplingSetting.isUnit_cosetLevelCovariance_one`,
-  `ZeroCouplingSetting.isUnit_cosetLevelGhost_one`: they are invertible at `U = 1`, `Q_j(1)` being
-  onto; so are the Feynman and ghost operators of the cosets of the chain
+  `ZeroCouplingSetting.isUnit_cosetLevelGhostOperator_one`: they are invertible at `U = 1`,
+  `Q_j(1)` being onto; so are the Feynman and ghost operators of the cosets of the chain
   (`isUnit_chainCosetFeynmanOperator_one`, `isUnit_chainCosetGhostOperator_one`).
 * `ZeroCouplingSetting.analyticAt_cosetLevelCovariance_apply`,
-  `ZeroCouplingSetting.analyticAt_cosetLevelGhost_apply`: they are analytic along analytic
+  `ZeroCouplingSetting.analyticAt_cosetLevelGhostOperator_apply`: they are analytic along analytic
   families of configurations through `1`.
 * `ZeroCouplingSetting.blochBlockMap_cosetLevelCovariance`,
-  `ZeroCouplingSetting.blochBlockMap_cosetLevelGhost`: their blocks on `𝒪 ≠ ℤp` are `S_𝒪` and
-  `D̄_{j,𝒪}ᵀ S_𝒪⁻¹ D̄_{j,𝒪}`.
+  `ZeroCouplingSetting.blochBlockMap_cosetLevelGhostOperator`: their blocks on `𝒪 ≠ ℤp` are `S_𝒪`
+  and `D̄_{j,𝒪}ᵀ S_𝒪⁻¹ D̄_{j,𝒪}`.
 * `ZeroCouplingSetting.levelBlochFeynmanFunctional_eq_log_det`: **`F_{j,𝒪} = -½ log det S̃_{j,𝒪} -
   ½ log det Γ̃_{j,𝒪}`**.
 
@@ -70,32 +68,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup MultiscaleAverages
-
-/-- **The Feynman operator of the cosets is positive at `U = 1`**: it is the sum of
-`(1 - Π̃)ᵀ 𝐇(1) (1 - Π̃)`, `𝐇(1)` being positive (`isPositive_levelHessian_one`), of `D Dᵀ` and of
-the real Bloch projection `Q₀`, a symmetric idempotent. -/
-theorem isPositive_cosetFeynmanOperator_one {N : ℕ} [NeZero N] {G : GaugeGroup N}
-    (hG : G.LieInput) {n : ℕ} [NeZero n] {H : Type*} [AddCommGroup H] [Fintype H]
-    (φ : H →+ Site n) (ψ₀ : AddChar H ℂ) :
-    (cosetFeynmanOperator hG φ ψ₀ (1 : Config N n)).IsPositive := by
-  have hQ : ((bondTranslationRep φ hG).realBlochProj ψ₀ (ψ₀.blochPair 0)).IsPositive :=
-    (((bondTranslationRep φ hG).completeOrthogonalIdempotents_realBlochProj ψ₀).idem
-      _).isPositive_iff_isSymmetric.2
-      (isUnitary_bondTranslationRep.isSymmetric_realBlochProj ψ₀ _)
-  exact (((isPositive_levelHessian_one hG).adjoint_conj _).add
-    (isPositive_self_comp_adjoint _)).add hQ
-
-/-- **An analytic family of operators invertible at a point is invertible near it**: the units of
-the operators of a finite-dimensional space are open. -/
-theorem eventually_isUnit_of_analyticAt {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] {A : E → Module.End ℝ V}
-    {t₀ : E} (hA : ∀ v, AnalyticAt ℝ (fun t ↦ A t v) t₀) (hu : IsUnit (A t₀)) :
-    ∀ᶠ t in 𝓝 t₀, IsUnit (A t) := by
-  have := FiniteDimensional.completeSpace ℝ V
-  let e := Module.End.toContinuousLinearMap (𝕜 := ℝ) V
-  filter_upwards [(analyticAt_toContinuousLinearMap_iff.2 hA).continuousAt.eventually
-    (Units.isOpen.mem_nhds (hu.map e))] with t ht
-  exact (isUnit_map_iff e _).1 ht
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
@@ -145,9 +117,9 @@ operator `D̄_jᵀ S⁻¹ D̄_j`, on the cosets as in `S-sec:symbols`):
 `Γ̃_j(U) = D̄_jᵀ S̃_j⁻¹ D̄_j + P₀`, with the covariance of the cosets `S̃_j`
 (`cosetLevelCovariance`), the coarse gauge action `D̄_j` at `U` and the real Bloch projection `P₀`
 onto the `0`-forms of the level `j` of the coset `ℤp`.  On the blocks `𝒪 ≠ ℤp` it is
-`D̄_jᵀ S⁻¹ D̄_j` (`blochBlockMap_cosetLevelGhost`), and it is invertible at `U = 1`
-(`isUnit_cosetLevelGhost_one`). -/
-def cosetLevelGhost (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
+`D̄_jᵀ S⁻¹ D̄_j` (`blochBlockMap_cosetLevelGhostOperator`), and it is invertible at `U = 1`
+(`isUnit_cosetLevelGhostOperator_one`). -/
+def cosetLevelGhostOperator (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
     (ψ₀ : AddChar H ℂ) (U : Config N (P.chainScales n m).size) (j : ℕ) :
     Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :=
   (P.chainLevelGaugeAction n m U j).adjoint ∘ₗ (P.cosetLevelCovariance n m θ ψ₀ U j)⁻¹ʳ ∘ₗ
@@ -199,12 +171,12 @@ theorem isKerIntertwining_cosetLevelCovariance
 
 /-- **The ghost operator of the cosets of the level `j` at an invariant configuration commutes
 with `T_p`**: `D̄_j`, `S̃_j` and the real Bloch projection do. -/
-theorem isKerIntertwining_cosetLevelGhost
+theorem isKerIntertwining_cosetLevelGhostOperator
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1) :
     (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
         G.lieInput_of_compactSpace).IsKerIntertwining
       (siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
-      (P.cosetLevelGhost n m θ ψ₀ U j) :=
+      (P.cosetLevelGhostOperator n m θ ψ₀ U j) :=
   have hD := P.isKerIntertwining_chainLevelGaugeAction hU hj
   IsIntertwiningMap.add (IsIntertwiningMap.comp (IsKerIntertwining.adjoint hD
       isUnitary_siteTranslationRep isUnitary_bondTranslationRep)
@@ -249,41 +221,22 @@ theorem isUnit_cosetLevelCovariance_one {j : ℕ}
 
 variable (θ ψ₀) in
 /-- **The ghost operator of the cosets of the level `j` is invertible at `U = 1`**, where `Q_j` is
-onto: `⟪ω, Γ̃_j ω⟫ = ⟪D̄_j ω, S̃_j⁻¹ D̄_j ω⟫ + ‖P₀ ω‖²`, with `S̃_j⁻¹` positive definite
-(`isUnit_cosetLevelCovariance_one`); if it vanishes, `D̄_j(1) ω = 0`, so `ω` is translation
-invariant (`chainLevelGaugeAction_one`, `ker_compressForm01L2_D0L_one_le_invariants`) and fixed
-by `P₀`, and `P₀ ω = 0`. -/
-theorem isUnit_cosetLevelGhost_one {j : ℕ} (hj : j ≤ n + 1)
+onto: `S̃_j(1)⁻¹` is positive definite (`isPositive_cosetLevelCovariance_one`,
+`isUnit_cosetLevelCovariance_one`), and a `0`-form in the kernel of `D̄_j(1)` is translation
+invariant (`chainLevelGaugeAction_one`, `ker_compressForm01L2_D0L_one_le_invariants`), so fixed by
+`P₀` (`Representation.IsUnitary.isUnit_adjoint_comp_comp_add_realBlochProj`). -/
+theorem isUnit_cosetLevelGhostOperator_one {j : ℕ} (hj : j ≤ n + 1)
     (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j)) :
-    IsUnit (P.cosetLevelGhost n m θ ψ₀ 1 j) := by
-  set D := P.chainLevelGaugeAction n m 1 j
-  set S := P.cosetLevelCovariance n m θ ψ₀ 1 j
-  set P₀ := (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-    G.lieInput_of_compactSpace).realBlochProj ψ₀ (ψ₀.blochPair 0)
-  have hSu := isUnit_cosetLevelCovariance_one θ ψ₀ hQ
-  have hSi : S⁻¹ʳ.IsPositive := (isPositive_cosetLevelCovariance_one P θ ψ₀ j).ringInverse
-  refine isUnit_of_forall_inner_self_pos fun f hf ↦ ?_
-  have h : ⟪f, P.cosetLevelGhost n m θ ψ₀ 1 j f⟫ = ⟪D f, S⁻¹ʳ (D f)⟫ + ‖P₀ f‖ ^ 2 := by
-    rw [cosetLevelGhost, LinearMap.add_apply, inner_add_right, LinearMap.comp_apply,
-      LinearMap.comp_apply, adjoint_inner_right,
-      isUnitary_siteTranslationRep.inner_realBlochProj_self]
-  rw [h]
-  have hD₀ := hSi.inner_nonneg_right (D f)
-  have hP₀ := sq_nonneg ‖P₀ f‖
-  refine (add_nonneg hD₀ hP₀).lt_of_ne fun h0 ↦ hf ?_
-  have hP : P₀ f = 0 := norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 (by linarith))
-  have hD : D f = 0 := by
-    have h1 : S⁻¹ʳ (D f) = 0 := hSi.apply_eq_zero_of_inner_self_eq_zero (by linarith)
-    have h2 := congrArg S h1
-    rwa [← mul_apply_eq_comp, Ring.mul_inverse_cancel _ hSu, one_apply_eq_self, map_zero] at h2
-  -- `D̄_j(1) f = 0`: `f` is translation invariant, and fixed by `P₀`
-  have hD' : covariantDerivative G.lieInput_of_compactSpace (((L : ℝ) ^ j : ℝ) : ℂ) 1 f = 0 := by
-    rw [← P.chainLevelGaugeAction_one hj m]
-    exact hD
+    IsUnit (P.cosetLevelGhostOperator n m θ ψ₀ 1 j) := by
   have hL : ((L : ℝ) ^ j : ℝ) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 P.odd_L.pos.ne')
-  have hfi := ker_compressForm01L2_D0L_one_le_invariants G.lieInput_of_compactSpace hL
-    ((P.towerTranslationHom n m j).comp θ) (mem_ker.2 hD')
-  rwa [realBlochProj_apply_of_mem_invariants hfi, ite_eq_left rfl] at hP
+  have hinv : LinearMap.ker (P.chainLevelGaugeAction n m 1 j) ≤
+      (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
+        G.lieInput_of_compactSpace).invariants := by
+    rw [P.chainLevelGaugeAction_one hj m]
+    exact ker_compressForm01L2_D0L_one_le_invariants G.lieInput_of_compactSpace hL _
+  exact isUnitary_siteTranslationRep.isUnit_adjoint_comp_comp_add_realBlochProj ψ₀
+    (isPositive_cosetLevelCovariance_one P θ ψ₀ j).ringInverse
+    (isUnit_cosetLevelCovariance_one θ ψ₀ hQ).ringInverse hinv
 
 /-! ### Analyticity -/
 
@@ -345,18 +298,18 @@ configurations through `1`, where `Q_j(1)` is onto: `D̄_j` is
 (`analyticAt_levelGaugeAction_apply`), and so is `S̃_j`
 (`analyticAt_cosetLevelCovariance_apply`), invertible at `U = 1`
 (`isUnit_cosetLevelCovariance_one`). -/
-theorem analyticAt_cosetLevelGhost_apply
+theorem analyticAt_cosetLevelGhostOperator_apply
     (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (h1 : V p₀ = 1) {j : ℕ}
     (hj : j ≤ n + 1) (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j))
     (f : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :
-    AnalyticAt ℝ (fun p ↦ P.cosetLevelGhost n m θ ψ₀ (V p) j f) p₀ := by
+    AnalyticAt ℝ (fun p ↦ P.cosetLevelGhostOperator n m θ ψ₀ (V p) j f) p₀ := by
   have hD := analyticAt_levelGaugeAction_apply G.lieInput_of_compactSpace P.isLogRadius.pos
     P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_apply hV)
     (by rw [h1, towerConfig, Config.cast_one]) (P.le_chainScales_k m hj)
   have hS := AnalyticAt.linearMap_ringInverse
     (analyticAt_cosetLevelCovariance_apply θ ψ₀ hV h1 hj)
     (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ ψ₀ hQ)
-  simp only [cosetLevelGhost, LinearMap.add_apply]
+  simp only [cosetLevelGhostOperator, LinearMap.add_apply]
   exact (AnalyticAt.linearMap_comp (AnalyticAt.linearMap_adjoint hD)
     (AnalyticAt.linearMap_comp hS hD) f).add analyticAt_const
 
@@ -408,14 +361,14 @@ theorem blochBlockMap_cosetLevelCovariance
 /-- **On a block `𝒪 ≠ ℤp` the ghost operator of the cosets of the level `j` is
 `D̄_{j,𝒪}ᵀ S̃_{j,𝒪}⁻¹ D̄_{j,𝒪}`**, at a configuration fixed by `T_p` where `S̃_j` is invertible: the
 real Bloch projection vanishes on the block (`blochBlockMap_realBlochProj_of_ne`). -/
-theorem blochBlockMap_cosetLevelGhost
+theorem blochBlockMap_cosetLevelGhostOperator
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1)
     (hS : IsUnit (P.cosetLevelCovariance n m θ ψ₀ U j))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
     blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
         G.lieInput_of_compactSpace)
       (siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
-      (P.cosetLevelGhost n m θ ψ₀ U j) O =
+      (P.cosetLevelGhostOperator n m θ ψ₀ U j) O =
     (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
         G.lieInput_of_compactSpace)
       (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
@@ -430,7 +383,7 @@ theorem blochBlockMap_cosetLevelGhost
       (P.chainLevelGaugeAction n m U j) O := by
   have hD := P.isKerIntertwining_chainLevelGaugeAction hU hj
   have hSk := isKerIntertwining_cosetLevelCovariance hU hj
-  rw [cosetLevelGhost, blochBlockMap_add, blochBlockMap_realBlochProj_of_ne hO, add_zero,
+  rw [cosetLevelGhostOperator, blochBlockMap_add, blochBlockMap_realBlochProj_of_ne hO, add_zero,
     IsKerIntertwining.blochBlockMap_comp (IsIntertwiningMap.comp
       (IsIntertwiningMap.ringInverse hSk) hD),
     IsKerIntertwining.blochBlockMap_comp hD, hSk.blochBlockMap_ringInverse hS,
@@ -440,7 +393,7 @@ theorem blochBlockMap_cosetLevelGhost
 `-½ log det S̃_{j,𝒪} - ½ log det Γ̃_{j,𝒪}`** (Supplement `S-eq:two-brackets`, the second bracket,
 on the cosets of `S-sec:symbols`): the closed form `levelBlochFeynmanFunctional` at a configuration
 fixed by `T_p` where the Feynman and ghost operators of the cosets and the covariance of the cosets
-are invertible (`blochBlockMap_cosetLevelCovariance`, `blochBlockMap_cosetLevelGhost`). -/
+are invertible (`blochBlockMap_cosetLevelCovariance`, `blochBlockMap_cosetLevelGhostOperator`). -/
 theorem levelBlochFeynmanFunctional_eq_log_det
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1)
     (hu : IsUnit (P.chainCosetGhostOperator n m θ ψ₀ U))
@@ -455,8 +408,9 @@ theorem levelBlochFeynmanFunctional_eq_log_det
       Real.log (LinearMap.det (blochBlockMap (siteTranslationRep
           ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace)
         (siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
-        (P.cosetLevelGhost n m θ ψ₀ U j) O)) / 2 := by
-  rw [blochBlockMap_cosetLevelGhost hU hj hS hO, blochBlockMap_cosetLevelCovariance hU hj hu hΔ hO]
+        (P.cosetLevelGhostOperator n m θ ψ₀ U j) O)) / 2 := by
+  rw [blochBlockMap_cosetLevelGhostOperator hU hj hS hO,
+    blochBlockMap_cosetLevelCovariance hU hj hu hΔ hO]
   rfl
 
 end ZeroCouplingSetting

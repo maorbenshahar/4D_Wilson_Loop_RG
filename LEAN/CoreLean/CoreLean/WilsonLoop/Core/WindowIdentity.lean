@@ -212,9 +212,7 @@ theorem eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional
             P.levelBlochFeynmanFunctional n m (P.towerTranslationHom n m) (planeWave q)
               (P.windowConfig n m q B) j O := by
   filter_upwards [eventually_levelBlochFunctional_chainLandauConfig_eq] with P hP n m h q j hj
-  have hA : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
-    simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
-  filter_upwards [hA.eventually (hP n m h)] with B hB
+  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hP n m h)] with B hB
   refine Finset.sum_congr rfl fun O hO ↦ ?_
   have := hB (AddMonoidHom.id _) (planeWave q)
     (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO j hj
@@ -298,9 +296,7 @@ theorem eventuallyEq_gaussianTotal_comp_planeWaveAverage [ConnectedSpace G.carri
               P.windowBareFunctional n m q + P.windowCurrent n m q := by
   filter_upwards [eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional]
     with P hP n m h q
-  have hA : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
-    simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
-  filter_upwards [hA.eventually (hP n m h)] with B hB
+  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hP n m h)] with B hB
   have := hB (AddMonoidHom.id _) (planeWave q)
     (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B)
   simp only [AddMonoidHom.comp_id] at this
@@ -439,7 +435,11 @@ representative of the closed form from which `levelFibreIntegrand` is read.  It 
 about the sums over the fibres, not about `levelFibreIntegrand` fibre by fibre: by a hand estimate,
 not checked in Lean, `levelFibreIntegrand` has singularities of degree `4` at `p' = 0` (see
 `Core/LevelFibreIntegrand.lean`), while the source's `𝓜_n`, with the same sums, is read from the
-splitting `S-eq:top-split`, on the fixed transverse space `T₀`.
+splitting `S-eq:top-split`, on the fixed transverse space `T₀`.  Through the proved
+`eventually_hasPlaneWaveFibreSum_windowFunctional`, the statement is equivalent to the same claim
+with `planeWaveSymbol (P.windowTopFunctional n m q) q` on the right, for every `n`, every large `m`
+and all the labels `q` at once: a proof may pass to the representative of `S-eq:top-split`
+through the symbol, without going fibre by fibre.
 
 The hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the sesquilinear symbol `W_q^* Π W_q`
 (`planeWaveSymbol`), which has no `B₊B₊` terms, appears not to need it (tentative).
