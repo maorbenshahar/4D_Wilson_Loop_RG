@@ -1,0 +1,440 @@
+import CoreLean.WilsonLoop.Proof.StoppingTerms
+import CoreLean.WilsonLoop.Proof.PhysicalQuotient
+
+/-!
+# The labelled terms of two runs: the matched decomposition and the physical quotient
+
+[WL] §9–§11 compare the renormalised expectations `W_K(𝒞)` and `W_{K+1}(𝒞)` of two runs, run A
+at the cutoff `K` and run B at `K + 1`, on common lattices (`sec:two-runs`).  By
+`thm:stopping-identity` each is the quotient `N / Z` of the numerator and the mass of its labelled
+terms at the stopping step, the constant of run B being replaced by that of run A
+(`eq:constant-swap`).  The terms of the two runs are matched by their choices at the shared scales
+(`lem:matched-decomposition`), and the proof of `thm:cauchy` (`sec:cauchy-proof`) bounds the
+difference of the two runs class by class:
+
+* the unmatched terms of run B and the old pairs, by `lem:old-component` and `cor:unmatched-old`,
+  from `prop:large-field-weight` alone;
+* the young pairs, by `prop:young-pairs` (from `thm:lf-comparison`);
+* the all-small-field pair, by `lem:trivial-pair`.
+
+This file states the two runs with their matching (`TwoRunTerms`) and the bounds of the young and
+the all-small-field pairs as predicates, and proves the rest: from `lem:old-component` in each run
+(`StoppingTerms.summable_and_tsum_indicator_norm_le`, `Proof/StoppingTerms.lean`) and the
+decomposition of the difference of the two runs along the matching
+(`norm_tsum_sub_tsum_le_of_injective`), the two-run bound (`TwoRunTerms.abs_sub_add_norm_sub_le`)
+and the presentation of `W_K`, `W_{K+1}` as a physical quotient (`TwoRunTerms.toPhysicalQuotient`),
+from which `thm:cauchy` is proved (`Proof/PhysicalQuotient.lean`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.TwoRunTerms W W'`: the labelled terms of the two runs, matched.
+* `TwoRunTerms.TrivialPairBound`: [WL] `lem:trivial-pair`.
+* `TwoRunTerms.YoungPairBound`: [WL] `prop:young-pairs`.
+* `CoreLean.WilsonLoop.TwoRunTermBounds W`: matched two runs for the consecutive terms of a
+  sequence, from some index on, with the rates of `eq:cauchy-sequence`.
+* `CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`: these for the renormalised
+  expectations of an RG construction.
+
+## Main statements
+
+* `norm_tsum_sub_tsum_le_of_injective`: the difference of the sums of two families matched by an
+  injection.
+* `TwoRunTerms.abs_sub_add_norm_sub_le`: the two-run bound of the proof of `thm:cauchy`
+  (`cor:unmatched-old` with `lem:trivial-pair` and `prop:young-pairs`).
+* `TwoRunTerms.toPhysicalQuotient`: the matched two runs give a `PhysicalQuotient`.
+* `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`: the bounds on two runs with the labelled
+  terms give `RGConstruction.HasTwoRunBounds`, hence `thm:cauchy`.
+
+## Implementation notes
+
+* As in `StoppingTerms`, the terms of the two runs are existential data: the matching is not tied
+  to the choices of the construction until the densities are defined.
+* [WL] states `lem:trivial-pair` and `prop:young-pairs` as bounds of the change of
+  `W_{K+1} - W_K`; their proofs bound the differences of the masses and of the numerators of the
+  pairs, relative to `Z^A_{ℓ₀}` and `Z^B_{ℓ₀}`, and the change of the quotients follows as in
+  `eq:removal`.  `TrivialPairBound` and `YoungPairBound` are these bounds of the differences, the
+  form which `PhysicalQuotient` takes.
+-/
+
+noncomputable section
+
+open Set
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+open StoppingTerms
+
+/-! ### Two families matched by an injection -/
+
+/-- **The difference of the sums of two families matched by an injection**: for an injection
+`m : α → β` and absolutely summable families `f` on `β` and `g` on `α`, an index `a₀` and a set `Y`
+of indices, `‖∑ f - ∑ g‖` is at most the difference at `a₀`, the differences on `Y \ {a₀}`, the
+norms of `g` and of `f ∘ m` on the other indices `O = {a₀}ᶜ \ Y`, and the norms of `f` off the
+range of `m`. -/
+theorem norm_tsum_sub_tsum_le_of_injective {α β E : Type*} [NormedAddCommGroup E]
+    [CompleteSpace E] {m : α → β} (hm : Function.Injective m) {f : β → E} {g : α → E}
+    (hf : Summable fun b ↦ ‖f b‖) (hg : Summable fun a ↦ ‖g a‖) (a₀ : α) (Y : Set α) :
+    ‖∑' b, f b - ∑' a, g a‖ ≤ ‖f (m a₀) - g a₀‖ +
+      ∑' a, (Y \ {a₀}).indicator (fun a ↦ ‖f (m a) - g a‖) a +
+      ∑' a, ({a₀}ᶜ \ Y).indicator (fun a ↦ ‖g a‖) a +
+      ∑' b, (m '' ({a₀}ᶜ \ Y)).indicator (fun b ↦ ‖f b‖) b +
+      ∑' b, (range m)ᶜ.indicator (fun b ↦ ‖f b‖) b := by
+  classical
+  set O : Set α := {a₀}ᶜ \ Y
+  have hfm : Summable fun a ↦ ‖f (m a)‖ := hf.comp_injective hm
+  have hd : Summable fun a ↦ ‖f (m a) - g a‖ :=
+    (hfm.add hg).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun a ↦ norm_sub_le _ _
+  have hsplit : ∑' b, f b = ∑' a, f (m a) + ∑' b, (range m)ᶜ.indicator f b := by
+    have hrange : ∑' a, f (m a) = ∑' b, (range m).indicator f b := by
+      rw [← hm.tsum_eq support_indicator_subset]
+      exact tsum_congr fun a ↦ (indicator_of_mem (mem_range_self a) f).symm
+    rw [hrange, ← (hf.of_norm.indicator _).tsum_add (hf.of_norm.indicator _)]
+    exact tsum_congr fun b ↦ (indicator_self_add_compl_apply _ f b).symm
+  have hdiff : ∑' a, f (m a) - ∑' a, g a = ∑' a, (f (m a) - g a) :=
+    (hfm.of_norm.tsum_sub hg.of_norm).symm
+  have hparts : ∀ a, ‖f (m a) - g a‖ ≤ ({a₀} : Set α).indicator (fun a ↦ ‖f (m a) - g a‖) a +
+      (Y \ {a₀}).indicator (fun a ↦ ‖f (m a) - g a‖) a +
+      (O.indicator (fun a ↦ ‖g a‖) a + O.indicator (fun a ↦ ‖f (m a)‖) a) := fun a ↦ by
+    by_cases h0 : a = a₀
+    · subst h0
+      simp [O]
+    by_cases hY : a ∈ Y
+    · simp [h0, hY, O]
+    · have hO : a ∈ O := ⟨h0, hY⟩
+      rw [indicator_of_mem hO, indicator_of_mem hO,
+        indicator_of_notMem (show a ∉ ({a₀} : Set α) from h0),
+        indicator_of_notMem (show a ∉ Y \ {a₀} from fun h ↦ hY h.1), zero_add, zero_add,
+        add_comm ‖g a‖]
+      exact norm_sub_le _ _
+  have hs₀ : Summable (({a₀} : Set α).indicator fun a ↦ ‖f (m a) - g a‖) := hd.indicator _
+  have hsY : Summable ((Y \ {a₀}).indicator fun a ↦ ‖f (m a) - g a‖) := hd.indicator _
+  have hsg : Summable (O.indicator fun a ↦ ‖g a‖) := hg.indicator _
+  have hsf : Summable (O.indicator fun a ↦ ‖f (m a)‖) := hfm.indicator _
+  have himage : ∑' a, O.indicator (fun a ↦ ‖f (m a)‖) a =
+      ∑' b, (m '' O).indicator (fun b ↦ ‖f b‖) b := by
+    rw [← hm.tsum_eq (f := (m '' O).indicator fun b ↦ ‖f b‖)
+      (support_indicator_subset.trans (image_subset_range _ _))]
+    refine tsum_congr fun a ↦ ?_
+    rw [indicator_image hm]
+    rfl
+  have hcompl : ‖∑' b, (range m)ᶜ.indicator f b‖ ≤
+      ∑' b, (range m)ᶜ.indicator (fun b ↦ ‖f b‖) b := by
+    refine (norm_tsum_le_tsum_norm ((hf.indicator (range m)ᶜ).congr fun b ↦ ?_)).trans
+      (le_of_eq (tsum_congr fun b ↦ ?_)) <;>
+      by_cases hb : b ∈ (range m)ᶜ <;> simp [hb]
+  calc ‖∑' b, f b - ∑' a, g a‖
+      = ‖∑' a, (f (m a) - g a) + ∑' b, (range m)ᶜ.indicator f b‖ := by
+        rw [hsplit, add_sub_right_comm, hdiff]
+    _ ≤ ∑' a, ‖f (m a) - g a‖ + ∑' b, (range m)ᶜ.indicator (fun b ↦ ‖f b‖) b :=
+        (norm_add_le _ _).trans (add_le_add (norm_tsum_le_tsum_norm hd) hcompl)
+    _ ≤ (‖f (m a₀) - g a₀‖ + ∑' a, (Y \ {a₀}).indicator (fun a ↦ ‖f (m a) - g a‖) a +
+          (∑' a, O.indicator (fun a ↦ ‖g a‖) a + ∑' a, O.indicator (fun a ↦ ‖f (m a)‖) a)) +
+          ∑' b, (range m)ᶜ.indicator (fun b ↦ ‖f b‖) b := by
+        gcongr
+        refine (hd.tsum_le_tsum hparts ((hs₀.add hsY).add (hsg.add hsf))).trans (le_of_eq ?_)
+        rw [(hs₀.add hsY).tsum_add (hsg.add hsf), hs₀.tsum_add hsY, hsg.tsum_add hsf,
+          tsum_eq_single a₀ fun a ha ↦ indicator_of_notMem ha _, indicator_of_mem rfl]
+    _ = _ := by
+        rw [himage]
+        ring
+
+/-- **Two runs at their common stopping step, matched** ([WL] `sec:two-runs`,
+`lem:matched-decomposition`, the proof of `thm:cauchy` in `sec:cauchy-proof`), for two numbers `W`
+(run A, the renormalised expectation `W_K(𝒞)`) and `W'` (run B, `W_{K+1}(𝒞)`): the difference
+`E^B_const - E^A_const` of the constants of the dressed loops of the two runs; the labelled terms
+of run A at its stopping step (`StoppingTerms W`) and those of run B with the constant of run A
+(`StoppingTerms W^{B,A}`, `W' = e^{E^B - E^A} W^{B,A}`, `eq:constant-swap`); the matching of
+the choices at the shared scales, an injection of the terms of run A into those of run B which
+sends `ℓ₀` to `ℓ₀` (`lem:matched-decomposition`); the young matched pairs; and the numbers
+`m + 1` and `K' + 1` which bound below the history volumes of a component of the terms of an old
+pair and of an unmatched term of run B (`cor:unmatched-old`, from `lem:matched-decomposition` and
+the growth of the regions).
+
+The terms are existential data, as in `StoppingTerms`. -/
+structure TwoRunTerms (W W' : ℂ) where
+  /-- The difference `E^B_const - E^A_const` of the constants of the two runs. -/
+  constSwap : ℂ
+  /-- The number `W^{B,A}`: run B with the constant of run A ([WL] `eq:constant-swap`). -/
+  swappedValue : ℂ
+  /-- `W' = e^{E^B - E^A} W^{B,A}` ([WL] `eq:constant-swap`). -/
+  eq_exp_constSwap_mul : W' = Complex.exp constSwap * swappedValue
+  /-- The labelled terms of run A at its stopping step. -/
+  runA : StoppingTerms W
+  /-- The labelled terms of run B at its stopping step, with the constant of run A. -/
+  runB : StoppingTerms swappedValue
+  /-- The matching of the choices at the shared scales ([WL] `lem:matched-decomposition`). -/
+  matching : runA.expansion.Index → runB.expansion.Index
+  matching_injective : Function.Injective matching
+  /-- The all-small-field pair is matched. -/
+  matching_trivialTerm : matching runA.trivialTerm = runB.trivialTerm
+  /-- The young matched pairs: every component born at a shared scale `≥ K' - m`. -/
+  IsYoung : runA.expansion.Index → Prop
+  /-- The lower bound `m + 1` of a history volume of the terms of an old pair. -/
+  oldVolume : ℝ
+  /-- The lower bound `K' + 1` of a history volume of an unmatched term of run B. -/
+  unmatchedVolume : ℝ
+  /-- Every term of run B which is not matched has a component of history volume at least
+  `K' + 1` ([WL] `lem:matched-decomposition`, `cor:unmatched-old`). -/
+  exists_le_historyVolume_of_notMem_range : ∀ ℓ, ℓ ∉ Set.range matching →
+    ∃ X, unmatchedVolume ≤ runB.historyVolume ℓ X
+  /-- Both terms of an old pair have a component of history volume at least `m + 1`
+  ([WL] `cor:unmatched-old`). -/
+  exists_le_historyVolume_of_old : ∀ ℓ, ℓ ≠ runA.trivialTerm → ¬ IsYoung ℓ →
+    (∃ X, oldVolume ≤ runA.historyVolume ℓ X) ∧
+      ∃ X, oldVolume ≤ runB.historyVolume (matching ℓ) X
+
+namespace TwoRunTerms
+
+variable {W W' : ℂ} (R : TwoRunTerms W W')
+
+/-- **The bound of the all-small-field pair** ([WL] `lem:trivial-pair`, with `prop:stopping-shells`
+for the shells of the test functions of the stopping step): the masses and the numerators of the
+two terms `ℓ₀` differ by at most `r (Z^A_{ℓ₀} + Z^B_{ℓ₀})`. -/
+def TrivialPairBound (r : ℝ) : Prop :=
+  |R.runB.mass R.runB.trivialTerm - R.runA.mass R.runA.trivialTerm| +
+      ‖R.runB.termNumerator R.runB.trivialTerm - R.runA.termNumerator R.runA.trivialTerm‖ ≤
+    r * (R.runA.mass R.runA.trivialTerm + R.runB.mass R.runB.trivialTerm)
+
+/-- **The bound of the young pairs** ([WL] `prop:young-pairs`, from `thm:lf-comparison`,
+`lem:soft-shells` and Supplement `S-prop:dressed-loops-two-runs`(v)): the masses and numerators of
+the terms of the young pairs differ in total by at most `r (Z^A_{ℓ₀} + Z^B_{ℓ₀})`. -/
+def YoungPairBound (r : ℝ) : Prop :=
+  ∑' ℓ, ({ℓ | R.IsYoung ℓ} \ {R.runA.trivialTerm}).indicator (fun ℓ ↦
+      |R.runB.mass (R.matching ℓ) - R.runA.mass ℓ| +
+        ‖R.runB.termNumerator (R.matching ℓ) - R.runA.termNumerator ℓ‖) ℓ ≤
+    r * (R.runA.mass R.runA.trivialTerm + R.runB.mass R.runB.trivialTerm)
+
+variable {R}
+
+/-- The bound of the all-small-field pair is nonnegative if `Z^A_{ℓ₀} + Z^B_{ℓ₀} > 0`. -/
+theorem TrivialPairBound.nonneg {r : ℝ} (h : R.TrivialPairBound r)
+    (hpos : 0 < R.runA.mass R.runA.trivialTerm + R.runB.mass R.runB.trivialTerm) : 0 ≤ r :=
+  nonneg_of_mul_nonneg_left ((by positivity : (0 : ℝ) ≤ _).trans h) hpos
+
+/-- The bound of the young pairs is nonnegative if `Z^A_{ℓ₀} + Z^B_{ℓ₀} > 0`. -/
+theorem YoungPairBound.nonneg {r : ℝ} (h : R.YoungPairBound r)
+    (hpos : 0 < R.runA.mass R.runA.trivialTerm + R.runB.mass R.runB.trivialTerm) : 0 ≤ r :=
+  nonneg_of_mul_nonneg_left ((tsum_nonneg fun ℓ ↦ indicator_nonneg
+    (fun ℓ _ ↦ by positivity) ℓ).trans h) hpos
+
+/-- **The two-run bound** ([WL] `sec:cauchy-proof`): along the matching, the difference of the
+masses and of the numerators of the two runs is at most the bound of the all-small-field pair
+(`lem:trivial-pair`), that of the young pairs (`prop:young-pairs`), and the sums over the old pairs
+and the unmatched terms of run B (`cor:unmatched-old`, by `lem:old-component` in each run). -/
+theorem abs_sub_add_norm_sub_le {B I CP δ r₀ r : ℝ}
+    (hTA : R.runA.TermBound B I) (hTB : R.runB.TermBound B I)
+    (hLA : R.runA.LargeFieldWeight CP δ) (hLB : R.runB.LargeFieldWeight CP δ) (hCP : 1 ≤ CP)
+    (h₀ : R.TrivialPairBound r₀) (hy : R.YoungPairBound r) :
+    |R.runB.totalMass - R.runA.totalMass| + ‖R.runB.numerator - R.runA.numerator‖ ≤
+      (r₀ + r + δ * (2 * oldComponentFactor B I CP R.oldVolume +
+        oldComponentFactor B I CP R.unmatchedVolume)) * (R.runA.totalMass + R.runB.totalMass) := by
+  classical
+  -- the young pairs `Y` and the old pairs `O` of run A
+  have hm := R.matching_injective
+  have hm₀ := R.matching_trivialTerm
+  -- the old pairs and the unmatched terms, by `lem:old-component`
+  have hOA := R.runA.summable_and_tsum_indicator_norm_le hTA hLA hCP
+    (S := {R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung ℓ}) (p := R.oldVolume) (fun h ↦ h.1 rfl)
+    fun ℓ hℓ ↦ (R.exists_le_historyVolume_of_old ℓ hℓ.1 hℓ.2).1
+  have hOB := R.runB.summable_and_tsum_indicator_norm_le hTB hLB hCP
+    (S := R.matching '' ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung ℓ})) (p := R.oldVolume)
+    (fun ⟨ℓ, hℓ, he⟩ ↦ hℓ.1 (hm (he.trans hm₀.symm)))
+    (by
+      rintro _ ⟨ℓ, hℓ, rfl⟩
+      exact (R.exists_le_historyVolume_of_old ℓ hℓ.1 hℓ.2).2)
+  have hU := R.runB.summable_and_tsum_indicator_norm_le hTB hLB hCP (S := (range R.matching)ᶜ)
+    (p := R.unmatchedVolume) (fun h ↦ h ⟨_, hm₀⟩)
+    fun ℓ hℓ ↦ R.exists_le_historyVolume_of_notMem_range ℓ hℓ
+  -- the masses and the numerators are absolutely summable
+  have hsZ : ∀ {W} (T : StoppingTerms W), Summable fun ℓ ↦ ‖T.mass ℓ‖ := fun T ↦
+    T.hasSum_mass.summable.congr fun ℓ ↦ (Real.norm_of_nonneg (mass_nonneg ℓ)).symm
+  have hsNA := R.runA.summable_norm_termNumerator hTA hLA hCP
+  have hsNB := R.runB.summable_norm_termNumerator hTB hLB hCP
+  have hdZ : Summable fun ℓ ↦ ‖R.runB.mass (R.matching ℓ) - R.runA.mass ℓ‖ :=
+    (((hsZ _).comp_injective hm).add (hsZ _)).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+      fun _ ↦ norm_sub_le _ _
+  have hdN : Summable fun ℓ ↦ ‖R.runB.termNumerator (R.matching ℓ) - R.runA.termNumerator ℓ‖ :=
+    ((hsNB.comp_injective hm).add hsNA).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+      fun _ ↦ norm_sub_le _ _
+  -- the difference along the matching, for the masses and for the numerators
+  have hZ := norm_tsum_sub_tsum_le_of_injective hm (hsZ _) (hsZ _) R.runA.trivialTerm
+    {ℓ | R.IsYoung ℓ}
+  have hN := norm_tsum_sub_tsum_le_of_injective hm hsNB hsNA R.runA.trivialTerm {ℓ | R.IsYoung ℓ}
+  -- the sums over a set of a sum of two summable families
+  have hadd : ∀ {ι : Type} (S : Set ι) {u v : ι → ℝ}, Summable u → Summable v →
+      ∑' i, S.indicator u i + ∑' i, S.indicator v i =
+        ∑' i, S.indicator (fun i ↦ u i + v i) i := fun S u v hu hv ↦ by
+    rw [← (hu.indicator S).tsum_add (hv.indicator S)]
+    exact tsum_congr fun i ↦ (congrFun (indicator_add' S u v) i).symm
+  have eY := hadd ({ℓ | R.IsYoung ℓ} \ {R.runA.trivialTerm}) hdZ hdN
+  have eOA := hadd ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung ℓ}) (hsZ R.runA) hsNA
+  have eOB := hadd (R.matching '' ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung ℓ})) (hsZ R.runB) hsNB
+  have eU := hadd (range R.matching)ᶜ (hsZ R.runB) hsNB
+  -- the bounds of the all-small-field pair and of the young pairs
+  have h₀' : ‖R.runB.mass (R.matching R.runA.trivialTerm) - R.runA.mass R.runA.trivialTerm‖ +
+      ‖R.runB.termNumerator (R.matching R.runA.trivialTerm) -
+        R.runA.termNumerator R.runA.trivialTerm‖ ≤
+      r₀ * (R.runA.mass R.runA.trivialTerm + R.runB.mass R.runB.trivialTerm) := by
+    rw [hm₀, Real.norm_eq_abs]
+    exact h₀
+  have hy' : ∑' ℓ, ({ℓ | R.IsYoung ℓ} \ {R.runA.trivialTerm}).indicator (fun ℓ ↦
+      ‖R.runB.mass (R.matching ℓ) - R.runA.mass ℓ‖ +
+        ‖R.runB.termNumerator (R.matching ℓ) - R.runA.termNumerator ℓ‖) ℓ ≤
+      r * (R.runA.mass R.runA.trivialTerm + R.runB.mass R.runB.trivialTerm) := by
+    simp only [Real.norm_eq_abs]
+    exact hy
+  -- the masses of `ℓ₀` are at most the total masses, and the constants are nonnegative
+  have hA₀ := mass_le_totalMass (T := R.runA) R.runA.trivialTerm
+  have hB₀ := mass_le_totalMass (T := R.runB) R.runB.trivialTerm
+  have hpos : 0 < R.runA.mass R.runA.trivialTerm + R.runB.mass R.runB.trivialTerm :=
+    add_pos_of_pos_of_nonneg hLA.mass_trivialTerm_pos (mass_nonneg _)
+  have hr₀ := h₀.nonneg hpos
+  have hr := hy.nonneg hpos
+  have hδo := mul_nonneg (hLA.nonneg (zero_le_one.trans hCP))
+    (oldComponentFactor_nonneg B I CP R.oldVolume)
+  have hδu := mul_nonneg (hLA.nonneg (zero_le_one.trans hCP))
+    (oldComponentFactor_nonneg B I CP R.unmatchedVolume)
+  have hZA := totalMass_nonneg (T := R.runA)
+  have hZB := totalMass_nonneg (T := R.runB)
+  rw [← Real.norm_eq_abs]
+  unfold totalMass numerator at *
+  nlinarith [mul_le_mul_of_nonneg_left (add_le_add hA₀ hB₀) hr₀,
+    mul_le_mul_of_nonneg_left (add_le_add hA₀ hB₀) hr, mul_le_mul_of_nonneg_left hA₀ hδo,
+    mul_le_mul_of_nonneg_left hB₀ hδo, mul_le_mul_of_nonneg_left hB₀ hδu, mul_nonneg hδo hZA,
+    mul_nonneg hδo hZB, mul_nonneg hδu hZA]
+
+/-- **The physical quotient of the two runs** ([WL] `sec:cauchy-proof`): `W = N^A / Z^A` and
+`W' = e^{E^B - E^A} N^B / Z^B` (`thm:stopping-identity`, `eq:constant-swap`), with the numerator
+bounds `|N| ≤ e^{B + I} (1 + δ_LF) Z` (`lem:term-bound`, `prop:large-field-weight`) and the
+two-run bound `abs_sub_add_norm_sub_le`. -/
+def toPhysicalQuotient {B I CP δ r₀ r η : ℝ}
+    (hTA : R.runA.TermBound B I) (hTB : R.runB.TermBound B I)
+    (hLA : R.runA.LargeFieldWeight CP δ) (hLB : R.runB.LargeFieldWeight CP δ) (hCP : 1 ≤ CP)
+    (h₀ : R.TrivialPairBound r₀) (hy : R.YoungPairBound r) (hη : ‖R.constSwap‖ ≤ η) :
+    PhysicalQuotient W W' (Real.exp (B + I) * (1 + δ))
+      (r₀ + r + δ * (2 * oldComponentFactor B I CP R.oldVolume +
+        oldComponentFactor B I CP R.unmatchedVolume)) η where
+  massA := R.runA.totalMass
+  massB := R.runB.totalMass
+  numA := R.runA.numerator
+  numB := R.runB.numerator
+  constSwap := R.constSwap
+  massA_pos := hLA.totalMass_pos
+  massB_pos := hLB.totalMass_pos
+  left_eq := by
+    refine R.runA.eq_numerator_div.trans ?_
+    rw [Complex.real_smul, Complex.ofReal_inv, div_eq_inv_mul]
+  right_eq := by
+    refine R.eq_exp_constSwap_mul.trans
+      ((congrArg (Complex.exp R.constSwap * ·) R.runB.eq_numerator_div).trans ?_)
+    rw [Complex.real_smul, Complex.ofReal_inv, smul_eq_mul, div_eq_inv_mul]
+  norm_numA_le := R.runA.norm_numerator_le hTA hLA hCP
+  norm_numB_le := R.runB.norm_numerator_le hTB hLB hCP
+  abs_sub_add_norm_sub_le := R.abs_sub_add_norm_sub_le hTA hTB hLA hLB hCP h₀ hy
+  norm_constSwap_le := hη
+
+end TwoRunTerms
+
+/-! ### The two-run bounds with the labelled terms -/
+
+/-- **The bounds on two runs with the labelled terms** ([WL] §9–§11, the proof of `thm:cauchy` in
+`sec:cauchy-proof`) for a sequence `W` (the renormalised expectations `W_K(𝒞)`): the exponents of
+the comparison and the constants `C`, `c`, `ρ` of `eq:cauchy-sequence`, and an index from which
+`W_K` and `W_{K+1}` are matched two runs at their stopping step (`TwoRunTerms`), with
+
+* the bounds of `lem:term-bound` (constants `B`, `I`) and `prop:large-field-weight` (constants
+  `C_P ≥ 1`, `δ`) in both runs, with `e^{B + I} (1 + δ) ≤ C`;
+* the bounds of the all-small-field pair (`lem:trivial-pair`) and of the young pairs
+  (`prop:young-pairs`) by `C a_K`, `a_K` the sequence of `eq:cauchy-sequence`
+  (`ComparisonScales.cauchyRate`);
+* the bounds `δ (e^{-C_P p} + e^{B + I} e^{-(C_P - 1) p}) ≤ C a_K` of `lem:old-component` at the
+  history volumes `p = m + 1` of the old pairs and `p = K' + 1` of the unmatched terms
+  (`cor:unmatched-old`, with `m + 1 ≥ H(K)` and `C_P - 1 ≥ c`);
+* the bound `|E^B_const - E^A_const| ≤ C x^W_K` of the constants (Supplement `S-eq:loop-numbers`,
+  `S-prop:dressed-loops-two-runs`; `ComparisonScales.loopNumber`).
+
+The terms are existential, as in `StoppingTerms`. -/
+structure TwoRunTermBounds (W : ℕ → ℂ) where
+  /-- The exponents of the comparison. -/
+  scales : ComparisonScales
+  /-- The constant `C` of `eq:cauchy-sequence`. -/
+  const : ℝ
+  /-- The constant `c` of the term `e^{-cH}` of `eq:cauchy-sequence`. -/
+  decay : ℝ
+  /-- The ratio `ρ` of the geometric terms of `eq:cauchy-sequence`. -/
+  ratio : ℝ
+  /-- The index from which the bounds hold. -/
+  start : ℕ
+  decay_pos : 0 < decay
+  ratio_nonneg : 0 ≤ ratio
+  ratio_lt_one : ratio < 1
+  /-- From the index `start` on, `W_K` and `W_{K+1}` are matched two runs with the bounds of
+  [WL] §9–§11. -/
+  exists_twoRunTerms : ∀ K, start ≤ K → ∃ (R : TwoRunTerms (W K) (W (K + 1)))
+    (B I CP δ : ℝ), 1 ≤ CP ∧ R.runA.TermBound B I ∧ R.runB.TermBound B I ∧
+      R.runA.LargeFieldWeight CP δ ∧ R.runB.LargeFieldWeight CP δ ∧
+      Real.exp (B + I) * (1 + δ) ≤ const ∧
+      R.TrivialPairBound (const * scales.cauchyRate decay ratio K) ∧
+      R.YoungPairBound (const * scales.cauchyRate decay ratio K) ∧
+      δ * oldComponentFactor B I CP R.oldVolume ≤ const * scales.cauchyRate decay ratio K ∧
+      δ * oldComponentFactor B I CP R.unmatchedVolume ≤ const * scales.cauchyRate decay ratio K ∧
+      ‖R.constSwap‖ ≤ const * scales.loopNumber K
+
+namespace TwoRunTermBounds
+
+variable {W : ℕ → ℂ}
+
+/-- The bounds on two runs with the labelled terms give the bounds on two runs
+(`TwoRunBounds`), with the constant `5 C`: the physical quotients are
+`TwoRunTerms.toPhysicalQuotient`. -/
+def toTwoRunBounds (B : TwoRunTermBounds W) : TwoRunBounds W where
+  scales := B.scales
+  const := 5 * B.const
+  decay := B.decay
+  ratio := B.ratio
+  start := B.start
+  decay_pos := B.decay_pos
+  ratio_nonneg := B.ratio_nonneg
+  ratio_lt_one := B.ratio_lt_one
+  physicalQuotient K hK := by
+    obtain ⟨R, Bc, I, CP, δ, hCP, hTA, hTB, hLA, hLB, hC, h₀, hy, ho, hu, hη⟩ :=
+      B.exists_twoRunTerms K hK
+    have hδ := hLA.nonneg (zero_le_one.trans hCP)
+    have hC0 : 0 ≤ B.const := (by positivity : (0 : ℝ) ≤ Real.exp (Bc + I) * (1 + δ)).trans hC
+    have ha := B.scales.cauchyRate_nonneg (c := B.decay) B.ratio_nonneg K
+    have hx := B.scales.loopNumber_nonneg K
+    exact ⟨(R.toPhysicalQuotient hTA hTB hLA hLB hCP h₀ hy hη).mono (by linarith)
+      (by nlinarith) (by nlinarith)⟩
+
+end TwoRunTermBounds
+
+namespace RGConstruction
+
+variable {N : ℕ} {G : GaugeGroup N} {L : ℕ} (rg : RGConstruction G L) [NeZero L]
+  [CompactSpace G.carrier]
+
+/-- **The bounds on two runs with the labelled terms for an RG construction** ([WL] §9–§11): for
+an ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops, the renormalised expectations
+`W_K(𝒞)` have bounds on two runs with the labelled terms (`TwoRunTermBounds`). -/
+def HasTwoRunTermBounds (Λstar : ℝ) : Prop :=
+  ∀ (mT : ℕ) (gbar : ℝ), 0 < gbar → gbar ≤ rg.constants.γ₀ → ∀ q : ℕ, 1 ≤ mT + q →
+    ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar →
+      rg.constants.qsharp E.repConst gbar ≤ q →
+      Nonempty (TwoRunTermBounds (rg.renormExpect mT q gbar E))
+
+variable {rg} {Λstar : ℝ}
+
+/-- The bounds on two runs with the labelled terms give `HasTwoRunBounds`, hence [WL]
+`thm:cauchy` (`HasTwoRunBounds.cutoffComparison`). -/
+theorem HasTwoRunTermBounds.hasTwoRunBounds (h : rg.HasTwoRunTermBounds Λstar) :
+    rg.HasTwoRunBounds Λstar :=
+  fun mT gbar hg hg' q hq E hE hlevel ↦
+    (h mT gbar hg hg' q hq E hE hlevel).map TwoRunTermBounds.toTwoRunBounds
+
+end RGConstruction
+
+end WilsonLoop
+
+end CoreLean

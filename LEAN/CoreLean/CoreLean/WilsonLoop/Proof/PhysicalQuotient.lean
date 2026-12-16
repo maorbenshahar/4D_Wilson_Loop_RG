@@ -166,6 +166,16 @@ theorem norm_sub_le : ‖W' - W‖ ≤ 2 * max 1 C * ε + C * (Real.exp η - 1) 
   exact mul_le_mul (norm_inv_smul_le_of_norm_le_mul p.massB_pos p.norm_numB_le) hexp
     (norm_nonneg _) p.const_nonneg
 
+/-- A physical quotient with larger constants. -/
+def mono {C' ε' η' : ℝ} (hC : C ≤ C') (hε : ε ≤ ε') (hη : η ≤ η') :
+    PhysicalQuotient W W' C' ε' η' where
+  __ := p
+  norm_numA_le := p.norm_numA_le.trans (mul_le_mul_of_nonneg_right hC p.massA_pos.le)
+  norm_numB_le := p.norm_numB_le.trans (mul_le_mul_of_nonneg_right hC p.massB_pos.le)
+  abs_sub_add_norm_sub_le := p.abs_sub_add_norm_sub_le.trans
+    (mul_le_mul_of_nonneg_right hε (add_pos p.massA_pos p.massB_pos).le)
+  norm_constSwap_le := p.norm_constSwap_le.trans hη
+
 /-- **The presentation with one term**: two numbers `W`, `W'` with `‖W‖, ‖W'‖ ≤ C` and
 `‖W' - W‖ ≤ 2ε` are physical quotients with `Z_A = Z_B = 1` and `E^B - E^A = 0`, for every
 `η ≥ 0`.  Up to the bounds of `W` and `W'`, a `PhysicalQuotient` is thus equivalent to the

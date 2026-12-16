@@ -237,8 +237,10 @@ It follows from `exists_flowData_stoppingTermEstimates_of_window` (`Proof/RGIndu
 same statement with the labelled terms at the stopping step ([WL] `thm:stopping-identity`,
 `lem:term-bound`, `prop:large-field-weight`), by
 `RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which proves
-`eq:trivial-term-from-below`.  The proof of that statement goes through [WL] §3.2–§11, along the
-target proof tree of the module docstring, "Implementation notes: the target proof tree". -/
+`eq:trivial-term-from-below`, and with the matched labelled terms of two runs (`TwoRunTerms`), by
+`RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, which proves `lem:old-component`.  The proof
+of that statement goes through [WL] §3.2–§11, along the target proof tree of the module
+docstring, "Implementation notes: the target proof tree". -/
 theorem exists_flowData_stoppingEstimates_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -254,7 +256,7 @@ theorem exists_flowData_stoppingEstimates_of_window (G : GaugeGroup N) [CompactS
   filter_upwards [exists_flowData_stoppingTermEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
     with P hP CW hCW hW
   obtain ⟨F, hF, c, hS, hC⟩ := hP CW hCW hW
-  exact ⟨F, hF, c, hS.hasStoppingEstimates, hC⟩
+  exact ⟨F, hF, c, hS.hasStoppingEstimates, hC.hasTwoRunBounds⟩
 
 /-- **The construction of [WL] and its three results.**  For `Λ_* ≥ 2` and every odd blocking
 factor `L ≥ L₀(Λ_*) = max(2^52, 4 Λ_*² L₀^×)` ([WL] `eq:blocking-factor-condition`,

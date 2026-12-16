@@ -6,8 +6,7 @@ import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
-import CoreLean.WilsonLoop.Proof.StoppingTerms
-import CoreLean.WilsonLoop.Proof.PhysicalQuotient
+import CoreLean.WilsonLoop.Proof.TwoRunTerms
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -18,14 +17,18 @@ the existence of the coefficients of the flow and of step coefficients for which
 construction has, at every torus size and level, labelled terms at the stopping step with the
 estimates of [WL] §8 (`RGConstruction.HasStoppingTermEstimates`: `thm:stopping-identity`,
 `lem:term-bound`, `prop:large-field-weight`, the bound of the leading words of `prop:nonvanishing`,
-`eq:nonvanishing-quantities`), and the bounds on two runs of [WL] §11.2
-(`RGConstruction.HasTwoRunBounds`).
+`eq:nonvanishing-quantities`), and the matched labelled terms of two runs with the bounds of [WL]
+§9–§11 (`RGConstruction.HasTwoRunTermBounds`: `lem:matched-decomposition`, `cor:unmatched-old`,
+`lem:trivial-pair`, `prop:young-pairs`, the bound of the constants).
 
-From it, `CoreLean.WilsonLoop.exists_flowData_stoppingEstimates_of_window` (`Proof/Construction.lean`)
-follows by `RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which reads off the
-convex combination of the stopping identity (`StoppingTerms.toStoppingCombination`) and proves
-the lower bound of the term `ℓ₀`, [WL] `eq:trivial-term-from-below`
-(`StoppingTerms.le_norm_value_trivialTerm`).
+From it, `CoreLean.WilsonLoop.exists_flowData_stoppingEstimates_of_window`
+(`Proof/Construction.lean`) follows by
+`RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which reads off the convex
+combination of the stopping identity (`StoppingTerms.toStoppingCombination`) and proves the lower
+bound of the term `ℓ₀`, [WL] `eq:trivial-term-from-below`
+(`StoppingTerms.le_norm_value_trivialTerm`), and by
+`RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, which proves `lem:old-component` and the
+physical quotient of the proof of `thm:cauchy` (`TwoRunTerms.toPhysicalQuotient`).
 
 ## Implementation notes: what remains in the statement
 
@@ -51,8 +54,12 @@ target proof tree of `Proof/Construction.lean`:
   `cor:unmatched-old`, `lem:soft-shells`, `prop:minimiser-distance`, `cor:tested-quantities`,
   `thm:lf-comparison`, `prop:stopping-shells`, `lem:coupling-differences`,
   `prop:recursion-solution`, `lem:trivial-pair`, `prop:young-pairs`, and the Supplement's
-  `S-prop:dressed-loops-two-runs`: the fields of `TwoRunBounds` (the derivation of `thm:cauchy`
-  from them is proved, `RGConstruction.HasTwoRunBounds.cutoffComparison`).
+  `S-prop:dressed-loops-two-runs`: the fields of `TwoRunTerms` and its predicates
+  `TwoRunTerms.TrivialPairBound`, `TwoRunTerms.YoungPairBound`, with the bounds of
+  `TwoRunTermBounds` (the derivations of `lem:old-component`, `cor:unmatched-old` from the history
+  volumes, the physical quotient and `thm:cauchy` from them are proved,
+  `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`,
+  `RGConstruction.HasTwoRunBounds.cutoffComparison`).
 
 Each becomes a separate theorem once the objects it speaks of are defined; the proof of the
 statement records the proved infrastructure built for them.
@@ -74,8 +81,10 @@ every `K > j_q`, the renormalised expectation `W_K(𝒞)` is the convex combinat
 (`StoppingTerms`, [WL] `thm:stopping-identity`), with the bounds of `lem:term-bound` and
 `prop:large-field-weight` and, for loops of small diameter, the bound of the leading words on `ℓ₀`
 (the proof of `prop:nonvanishing`), and the quantities `B_E(𝒞)`, `I_*(𝒞)`, `δ̄_LF` have the bounds
-of `eq:nonvanishing-quantities`; and the bounds on two runs of [WL] §11.2
-(`RGConstruction.HasTwoRunBounds`).
+of `eq:nonvanishing-quantities`; and, in the place of the bounds on two runs
+(`RGConstruction.HasTwoRunBounds`), the matched labelled terms of the two runs `W_K(𝒞)`,
+`W_{K+1}(𝒞)` for `K` large with the bounds of [WL] §9–§11 by the sequence `a_K` of
+`eq:cauchy-sequence` (`RGConstruction.HasTwoRunTermBounds`).
 
 The statements of [WL] which remain in it, by branch of the target proof tree, are listed in the
 module docstring. -/
@@ -90,7 +99,7 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
       ∃ F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P), F.CW = CW ∧
         ∃ c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool),
           (F.rgConstructionOfSteps G c).HasStoppingTermEstimates Λstar ∧
-          (F.rgConstructionOfSteps G c).HasTwoRunBounds Λstar := by
+          (F.rgConstructionOfSteps G c).HasTwoRunTermBounds Λstar := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
   -- `Proof/Construction.lean`).
@@ -107,10 +116,6 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- weights sum to one and whose expectation is the convex combination of the term expectations
   -- ([WL] `thm:stopping-identity`); `StoppingTerms.eq_tsum` is to be proved from it.
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
-  -- Item 7: the convex-combination bound for the weights of an expansion ([WL]
-  -- `eq:uniform-bound-split`), which `StoppingTerms.toStoppingCombination` reaches through
-  -- `StoppingCombination.norm_le`.
-  have _ := @TermExpansion.norm_tsum_weight_smul_le.{0, 0, 0, 0}
   -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
   -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
   have _ := @LatticeBox.norm_character_hol_sub_one_le

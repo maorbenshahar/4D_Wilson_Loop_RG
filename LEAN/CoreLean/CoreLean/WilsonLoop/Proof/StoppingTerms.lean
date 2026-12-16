@@ -37,6 +37,9 @@ labelled terms, and the latter follows from it.
 * `StoppingTerms.LargeFieldWeight`: [WL] `prop:large-field-weight`.
 * `StoppingTerms.LeadingWordBound`: the bound of the leading words on `ℓ₀` (proof of
   [WL] `prop:nonvanishing`).
+* `StoppingTerms.totalMass`, `StoppingTerms.numerator`: the mass `Z = ∑_ℓ Z_ℓ` and the numerator
+  `N = ∑_ℓ Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms ([WL] `sec:large-field-comparison`).
+* `StoppingTerms.oldComponentFactor`: the factor of the two bounds of [WL] `lem:old-component`.
 * `CoreLean.WilsonLoop.RGConstruction.StoppingTermEstimates`,
   `CoreLean.WilsonLoop.RGConstruction.HasStoppingTermEstimates`: the estimates at the stopping step
   of an RG construction with the labelled terms.
@@ -45,7 +48,12 @@ labelled terms, and the latter follows from it.
 
 * `StoppingTerms.toStoppingCombination`: the terms with the bounds of `lem:term-bound` and
   `prop:large-field-weight` give a `StoppingCombination`.
-* `StoppingTerms.le_norm_expect_trivialTerm`: **[WL] `eq:trivial-term-from-below`**.
+* `StoppingTerms.le_norm_value_trivialTerm`: **[WL] `eq:trivial-term-from-below`**.
+* `StoppingTerms.norm_le`: **[WL] `thm:uniform-bound`** for the terms, and
+  `StoppingTerms.eq_numerator_div`: `W = N / Z` (`sec:large-field-comparison`).
+* `StoppingTerms.LargeFieldWeight.summable_and_tsum_indicator_le`,
+  `StoppingTerms.summable_and_tsum_indicator_norm_le`: **[WL] `lem:old-component`**
+  (`eq:old-component`), the first with general weights.
 * `RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`: the estimates with the labelled
   terms give `RGConstruction.HasStoppingEstimates`, hence the uniform bound and the nonvanishing.
 
@@ -335,6 +343,203 @@ theorem le_norm_value_trivialTerm {B I y : ℝ} (hT : T.TermBound B I)
   rcases le_or_gt (2 - Real.exp I - y) 0 with hneg | hpos
   · exact (mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le hneg).trans (by positivity)
   · exact mul_le_mul hE hlow hpos.le (norm_nonneg _)
+
+/-! ### The mass and the numerator of a run -/
+
+variable (T)
+
+/-- The numerator `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of a term. -/
+abbrev termNumerator (ℓ : T.expansion.Index) : ℂ := (T.mass ℓ : ℂ) * T.value ℓ
+
+/-- The total mass `Z = ∑_ℓ Z_ℓ` of the terms ([WL] `sec:large-field-comparison`). -/
+def totalMass : ℝ := ∑' ℓ, T.mass ℓ
+
+/-- The numerator `N = ∑_ℓ Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms ([WL] `sec:large-field-comparison`). -/
+def numerator : ℂ := ∑' ℓ, T.termNumerator ℓ
+
+theorem hasSum_mass : HasSum T.mass T.totalMass :=
+  (T.expansion.hasSum_mass_toReal T.totalMass_ne_top).summable.hasSum
+
+/-- **`W = N / Z`** ([WL] `sec:large-field-comparison`), from the identity at the stopping scale.
+-/
+theorem eq_numerator_div : W = T.numerator / T.totalMass := by
+  refine T.eq_tsum.trans ?_
+  rw [numerator, ← tsum_div_const]
+  refine tsum_congr fun ℓ ↦ ?_
+  rw [TermExpansion.weight, Complex.real_smul, totalMass,
+    ← (T.expansion.hasSum_mass_toReal T.totalMass_ne_top).tsum_eq]
+  push_cast
+  ring
+
+variable {T}
+
+theorem totalMass_nonneg : 0 ≤ T.totalMass :=
+  tsum_nonneg mass_nonneg
+
+theorem mass_le_totalMass (ℓ : T.expansion.Index) : T.mass ℓ ≤ T.totalMass :=
+  T.hasSum_mass.summable.le_tsum ℓ fun ℓ' _ ↦ mass_nonneg ℓ'
+
+theorem LargeFieldWeight.totalMass_pos {CP δ : ℝ} (h : T.LargeFieldWeight CP δ) :
+    0 < T.totalMass :=
+  h.mass_trivialTerm_pos.trans_le (mass_le_totalMass _)
+
+/-- The number `δ_LF` of `prop:large-field-weight` is nonnegative, for `C_P ≥ 0`. -/
+theorem LargeFieldWeight.nonneg {CP δ : ℝ} (h : T.LargeFieldWeight CP δ) (hCP : 0 ≤ CP) :
+    0 ≤ δ := by
+  have hle := (h.summable_and_tsum_le (fun _ _ ↦ 1) (fun _ _ ↦ le_rfl) fun ℓ X ↦
+    Real.one_le_exp (mul_nonneg hCP (T.historyVolume_nonneg ℓ X))).2
+  have h0 : 0 ≤ ∑' ℓ, ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator
+      (fun ℓ ↦ T.mass ℓ * ∏ _ : T.Component ℓ, (1 : ℝ)) ℓ :=
+    tsum_nonneg fun ℓ ↦ Set.indicator_nonneg (fun ℓ _ ↦ by simp) ℓ
+  exact nonneg_of_mul_nonneg_left (h0.trans hle) h.mass_trivialTerm_pos
+
+/-- **[WL] `thm:uniform-bound`** for the labelled terms: `|W| ≤ e^{B + I} (1 + δ_LF)`, the
+convex-combination bound (`eq:uniform-bound-split`) of the identity at the stopping scale with the
+bounds of `lem:term-bound` and `prop:large-field-weight`. -/
+theorem norm_le {B I CP δ : ℝ} (hT : T.TermBound B I) (hLF : T.LargeFieldWeight CP δ)
+    (hCP : 1 ≤ CP) : ‖W‖ ≤ Real.exp (B + I) * (1 + δ) := by
+  have hω := hLF.summable_and_tsum_le _ hT.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCP)
+  rw [T.eq_tsum]
+  exact T.expansion.norm_tsum_weight_smul_le
+    (fun h ↦ hLF.mass_trivialTerm_ne_zero
+      (nonpos_iff_eq_zero.1 ((le_tsum T.expansion.mass T.trivialTerm).trans_eq h)))
+    T.totalMass_ne_top
+    (Real.exp_pos _).le (hLF.nonneg (zero_le_one.trans hCP)) prod_attachedWeight_trivialTerm
+    (fun ℓ _ ↦ hT.norm_value_le ℓ) hω.1 hω.2
+
+/-- The numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms are absolutely summable ([WL] `lem:term-bound`,
+`prop:large-field-weight`). -/
+theorem summable_norm_termNumerator {B I CP δ : ℝ} (hT : T.TermBound B I)
+    (hLF : T.LargeFieldWeight CP δ) (hCP : 1 ≤ CP) :
+    Summable fun ℓ ↦ ‖T.termNumerator ℓ‖ := by
+  refine (((hLF.summable_and_tsum_le _ hT.one_le_attachedWeight
+    (hT.attachedWeight_le_exp_mul hCP)).1).mul_left (Real.exp (B + I))).of_nonneg_of_le
+    (fun _ ↦ norm_nonneg _) fun ℓ ↦ ?_
+  rw [termNumerator, norm_mul, Complex.norm_real, Real.norm_of_nonneg (mass_nonneg ℓ),
+    mul_left_comm]
+  exact mul_le_mul_of_nonneg_left (hT.norm_value_le ℓ) (mass_nonneg ℓ)
+
+/-- The numerator is at most `e^{B + I} (1 + δ_LF)` times the mass ([WL] `lem:term-bound`,
+`prop:large-field-weight`): `N = Z W` and the bound of `thm:uniform-bound`. -/
+theorem norm_numerator_le {B I CP δ : ℝ} (hT : T.TermBound B I) (hLF : T.LargeFieldWeight CP δ)
+    (hCP : 1 ≤ CP) : ‖T.numerator‖ ≤ Real.exp (B + I) * (1 + δ) * T.totalMass := by
+  have hZ := hLF.totalMass_pos
+  have hN : T.numerator = T.totalMass * W := by
+    rw [mul_comm]
+    exact (div_eq_iff (Complex.ofReal_ne_zero.2 hZ.ne')).1 T.eq_numerator_div.symm
+  rw [hN, norm_mul, Complex.norm_real, Real.norm_of_nonneg hZ.le, mul_comm]
+  exact mul_le_mul_of_nonneg_right (T.norm_le hT hLF hCP) hZ.le
+
+/-- **The sums of [WL] `lem:old-component`**, with general weights: for weights
+`1 ≤ ω(X) ≤ e^{(C_P - c) P(X)}` with `c ≥ 0` and a set `S` of terms other than `ℓ₀`, each with a
+component of history volume at least `p`,
+`∑_{ℓ ∈ S} Z_ℓ ∏_X ω(X) ≤ e^{-c p} δ_LF Z_{ℓ₀}`: raise the weight of one component of history
+volume at least `p` of each term of `S` by `e^{c P(X)}` and apply `prop:large-field-weight`
+(`eq:old-component-proof`). -/
+theorem LargeFieldWeight.summable_and_tsum_indicator_le {CP δ c p : ℝ}
+    (hLF : T.LargeFieldWeight CP δ) (hc : 0 ≤ c) (ω : ∀ ℓ, T.Component ℓ → ℝ)
+    (hω₁ : ∀ ℓ X, 1 ≤ ω ℓ X) (hω : ∀ ℓ X, ω ℓ X ≤ Real.exp ((CP - c) * T.historyVolume ℓ X))
+    {S : Set T.expansion.Index} (hS₀ : T.trivialTerm ∉ S)
+    (hS : ∀ ℓ ∈ S, ∃ X, p ≤ T.historyVolume ℓ X) :
+    Summable (S.indicator fun ℓ ↦ T.mass ℓ * ∏ X, ω ℓ X) ∧
+      ∑' ℓ, S.indicator (fun ℓ ↦ T.mass ℓ * ∏ X, ω ℓ X) ℓ ≤
+        Real.exp (-(c * p)) * (δ * T.mass T.trivialTerm) := by
+  classical
+  -- the raised weights
+  let raise : ∀ ℓ, T.Component ℓ → ℝ := fun ℓ X ↦
+    if h : ℓ ∈ S then (if X = (hS ℓ h).choose then Real.exp (c * T.historyVolume ℓ X) else 1)
+    else 1
+  have hraise₁ : ∀ ℓ X, 1 ≤ raise ℓ X := fun ℓ X ↦ by
+    simp only [raise]
+    split_ifs
+    · exact Real.one_le_exp (mul_nonneg hc (T.historyVolume_nonneg ℓ X))
+    all_goals exact le_rfl
+  have hraise : ∀ ℓ X, raise ℓ X ≤ Real.exp (c * T.historyVolume ℓ X) := fun ℓ X ↦
+    (by simp only [raise]; split_ifs <;> simp [mul_nonneg hc (T.historyVolume_nonneg ℓ X)])
+  have hprod : ∀ ℓ (h : ℓ ∈ S), ∏ X, raise ℓ X =
+      Real.exp (c * T.historyVolume ℓ (hS ℓ h).choose) := fun ℓ h ↦ by
+    simp [raise, h, Finset.prod_ite_eq']
+  set ω' : ∀ ℓ, T.Component ℓ → ℝ := fun ℓ X ↦ ω ℓ X * raise ℓ X
+  have hω'₁ : ∀ ℓ X, 1 ≤ ω' ℓ X := fun ℓ X ↦ one_le_mul_of_one_le_of_one_le (hω₁ ℓ X) (hraise₁ ℓ X)
+  have hω' : ∀ ℓ X, ω' ℓ X ≤ Real.exp (CP * T.historyVolume ℓ X) := fun ℓ X ↦ by
+    calc ω' ℓ X ≤ Real.exp ((CP - c) * T.historyVolume ℓ X) * Real.exp (c * T.historyVolume ℓ X) :=
+          mul_le_mul (hω ℓ X) (hraise ℓ X) (zero_le_one.trans (hraise₁ ℓ X)) (Real.exp_pos _).le
+      _ = Real.exp (CP * T.historyVolume ℓ X) := by rw [← Real.exp_add]; ring_nf
+  obtain ⟨hsum, hle⟩ := hLF.summable_and_tsum_le ω' hω'₁ hω'
+  have hprod_nonneg : ∀ ℓ, 0 ≤ ∏ X, ω ℓ X := fun ℓ ↦
+    Finset.prod_nonneg fun X _ ↦ zero_le_one.trans (hω₁ ℓ X)
+  -- termwise comparison with the raised weights
+  have hterm : ∀ ℓ, S.indicator (fun ℓ ↦ T.mass ℓ * ∏ X, ω ℓ X) ℓ ≤
+      Real.exp (-(c * p)) * ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator
+        (fun ℓ ↦ T.mass ℓ * ∏ X, ω' ℓ X) ℓ := fun ℓ ↦ by
+    by_cases h : ℓ ∈ S
+    · have hne : ℓ ∈ ({T.trivialTerm}ᶜ : Set T.expansion.Index) := fun h' ↦ hS₀ (h' ▸ h)
+      rw [Set.indicator_of_mem h, Set.indicator_of_mem hne]
+      simp only [ω', Finset.prod_mul_distrib, hprod ℓ h]
+      have hp : Real.exp (c * p) ≤ Real.exp (c * T.historyVolume ℓ (hS ℓ h).choose) :=
+        Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (hS ℓ h).choose_spec hc)
+      have hm := mul_nonneg (T.mass_nonneg ℓ) (hprod_nonneg ℓ)
+      calc T.mass ℓ * ∏ X, ω ℓ X
+          = Real.exp (-(c * p)) * (Real.exp (c * p) * (T.mass ℓ * ∏ X, ω ℓ X)) := by
+            rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+        _ ≤ Real.exp (-(c * p)) * (Real.exp (c * T.historyVolume ℓ (hS ℓ h).choose) *
+              (T.mass ℓ * ∏ X, ω ℓ X)) := by gcongr
+        _ = _ := by ring
+    · rw [Set.indicator_of_notMem h]
+      exact mul_nonneg (Real.exp_pos _).le (Set.indicator_nonneg (fun ℓ _ ↦ mul_nonneg
+        (T.mass_nonneg ℓ) (Finset.prod_nonneg fun X _ ↦ zero_le_one.trans (hω'₁ ℓ X))) ℓ)
+  have hsum' : Summable fun ℓ ↦ Real.exp (-(c * p)) *
+      ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator (fun ℓ ↦ T.mass ℓ * ∏ X, ω' ℓ X) ℓ :=
+    (hsum.indicator _).mul_left _
+  have hS' : Summable (S.indicator fun ℓ ↦ T.mass ℓ * ∏ X, ω ℓ X) :=
+    hsum'.of_nonneg_of_le (Set.indicator_nonneg fun ℓ _ ↦
+      mul_nonneg (T.mass_nonneg ℓ) (hprod_nonneg ℓ)) hterm
+  refine ⟨hS', (hS'.tsum_le_tsum hterm hsum').trans ?_⟩
+  rw [tsum_mul_left]
+  exact mul_le_mul_of_nonneg_left hle (Real.exp_pos _).le
+
+/-- The number `e^{-C_P p} + e^{B + I} e^{-(C_P - 1) p}` of the two bounds of [WL]
+`lem:old-component`, `eq:old-component`, for the history volume `p`. -/
+def oldComponentFactor (B I CP p : ℝ) : ℝ :=
+  Real.exp (-(CP * p)) + Real.exp (B + I) * Real.exp (-((CP - 1) * p))
+
+theorem oldComponentFactor_nonneg (B I CP p : ℝ) : 0 ≤ oldComponentFactor B I CP p := by
+  unfold oldComponentFactor
+  positivity
+
+/-- **[WL] `lem:old-component`** (`eq:old-component`): for a set `S` of terms other than `ℓ₀`, each
+with a component of history volume at least `p`, `∑_{ℓ ∈ S} Z_ℓ ≤ e^{-C_P p} δ_LF Z_{ℓ₀}` and
+`∑_{ℓ ∈ S} Z_ℓ |⟨Ŵ_ℓ⟩_ℓ| ≤ e^{B + I} e^{-(C_P - 1) p} δ_LF Z_{ℓ₀}`; here the two together, for the
+masses and the numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms. -/
+theorem summable_and_tsum_indicator_norm_le {B I CP δ p : ℝ} (hT : T.TermBound B I)
+    (hLF : T.LargeFieldWeight CP δ) (hCP : 1 ≤ CP) {S : Set T.expansion.Index}
+    (hS₀ : T.trivialTerm ∉ S) (hS : ∀ ℓ ∈ S, ∃ X, p ≤ T.historyVolume ℓ X) :
+    Summable (S.indicator fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ∧
+      ∑' ℓ, S.indicator (fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ℓ ≤
+        oldComponentFactor B I CP p * δ * T.mass T.trivialTerm := by
+  obtain ⟨h₁, h₁'⟩ := hLF.summable_and_tsum_indicator_le (zero_le_one.trans hCP)
+    (fun _ _ ↦ 1) (fun _ _ ↦ le_rfl) (fun ℓ X ↦ by simp) hS₀ hS
+  obtain ⟨h₂, h₂'⟩ := hLF.summable_and_tsum_indicator_le (sub_nonneg.2 hCP)
+    T.attachedWeight hT.one_le_attachedWeight (fun ℓ X ↦ by
+      simpa using hT.attachedWeight_le ℓ X) hS₀ hS
+  simp only [Finset.prod_const_one, mul_one] at h₁ h₁'
+  have hterm : ∀ ℓ, S.indicator (fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ℓ ≤
+      S.indicator T.mass ℓ +
+        Real.exp (B + I) * S.indicator (fun ℓ ↦ T.mass ℓ * ∏ X, T.attachedWeight ℓ X) ℓ :=
+    fun ℓ ↦ by
+      by_cases h : ℓ ∈ S
+      · simp only [indicator_of_mem h, termNumerator, norm_mul, Complex.norm_real,
+          Real.norm_of_nonneg (mass_nonneg ℓ)]
+        have := mul_le_mul_of_nonneg_left (hT.norm_value_le ℓ) (mass_nonneg ℓ)
+        nlinarith
+      · simp [indicator_of_notMem h]
+  have hsum := h₁.add (h₂.mul_left (Real.exp (B + I)))
+  refine ⟨hsum.of_nonneg_of_le (indicator_nonneg fun ℓ _ ↦ by positivity) hterm, ?_⟩
+  refine ((hsum.of_nonneg_of_le (indicator_nonneg fun ℓ _ ↦ by positivity) hterm).tsum_le_tsum
+    hterm hsum).trans ?_
+  rw [h₁.tsum_add (h₂.mul_left _), tsum_mul_left, oldComponentFactor]
+  have := mul_le_mul_of_nonneg_left h₂' (Real.exp_pos (B + I)).le
+  nlinarith
 
 end StoppingTerms
 
