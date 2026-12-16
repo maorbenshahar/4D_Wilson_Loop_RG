@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.PolarisationSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
@@ -353,7 +354,8 @@ the derivatives at `0`.  `S-lem:top-taylor` itself states the coefficients along
 for the top level only; its proof uses only the bound of the supremum norm of the field.  The
 constant may depend on `n`.  The configuration `U(B)` is, near `0` on the real fields, that of a
 bounded trivial Landau family on a uniform polydisc
-(`exists_isBoundedTrivialLandauFamily_eventuallyEq`).
+(`exists_isBoundedTrivialLandauFamily_eventuallyEq`), whose field lies in the domain of
+`thm:unit-lattice`(iii) (`IsBoundedLandauFamilyOn.mem_pairDomain`).
 
 The last step is Cauchy's estimate at a real point for families of operators between real inner
 product spaces (`norm_fderiv_le_of_inner_hasBoundedHolomorphicExtension`,
@@ -368,8 +370,10 @@ theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
   -- operators, once their holomorphic extensions are bounded uniformly in the torus
   have _ := @norm_fderiv_le_of_inner_hasBoundedHolomorphicExtension.{0, 0, 0}
   have _ := @norm_fderiv_fderiv_le_of_inner_hasBoundedHolomorphicExtension.{0, 0, 0}
-  -- the holomorphic extension of `U(B)` with its bounds on a uniform polydisc
+  -- the holomorphic extension of `U(B)` with its bounds on a uniform polydisc, and its pair in the
+  -- domain of `thm:unit-lattice`(iii)
   have _ := @RetainedVariational.exists_isBoundedTrivialLandauFamily_eventuallyEq
+  have _ := @RetainedVariational.IsBoundedLandauFamilyOn.mem_pairDomain
   sorry
 
 end ZeroCouplingSetting

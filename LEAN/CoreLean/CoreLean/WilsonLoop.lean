@@ -46,6 +46,7 @@ import CoreLean.WilsonLoop.Core.BackgroundField
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
+import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
 import CoreLean.WilsonLoop.Core.BackgroundOperators
 import CoreLean.WilsonLoop.Core.BallCubes
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
