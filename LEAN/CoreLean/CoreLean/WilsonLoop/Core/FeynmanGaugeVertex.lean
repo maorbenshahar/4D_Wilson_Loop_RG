@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
-import CoreLean.WilsonLoop.Core.HessianPlaquetteVertex
+import CoreLean.WilsonLoop.Core.HessianVertexBlock
+import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 
 /-!
 # The vertex of first order of the Feynman gauge family
@@ -38,7 +39,9 @@ derivatives `c_{klm} ⁅X, ·⁆` of the coefficients of its stencil
 `(D Dᵀ)₁(p', p)_ν ⊗ ⁅X, ·⁆`, by the Leibniz rule
 (`comp_bareAdjointCovariantDerivativeSymbols_s₁`, `covariantDerivativeVertexMatrix`).  The two
 matrices add up to `e^{-ip_ν/2} D(p' + p) v(p', p)_ν D(p')^*`, a trigonometric identity
-(`levelHessianVertexMatrix_add_covariantDerivativeVertexMatrix`).
+(`levelHessianVertexMatrix_add_covariantDerivativeVertexMatrix`), proved plane by plane from the
+closed form of the vertex of the level Hessian
+(`levelHessianVertexMatrix_eq_sum_plaqHessVertexBlock`, `HessianVertexBlock.lean`).
 
 ## Main definitions
 
@@ -49,8 +52,7 @@ matrices add up to `e^{-ip_ν/2} D(p' + p) v(p', p)_ν D(p')^*`, a trigonometric
 ## Main statements
 
 * `comp_bareAdjointCovariantDerivativeSymbols_s₁`: the vertex of `D Dᵀ`.
-* `levelHessianVertexMatrix_add_covariantDerivativeVertexMatrix` (**sorried**): the
-  trigonometric identity.
+* `levelHessianVertexMatrix_add_covariantDerivativeVertexMatrix`: the trigonometric identity.
 * `bareFeynmanGaugeSymbols_s₁_apply`, `bareFeynmanGaugeSymbols_s₁'_eq`: the vertices of first
   order of `𝐇 + D Dᵀ`.
 
@@ -102,6 +104,16 @@ theorem ghostVertexSymbol_add_of_mem_cubicLattice (ℓ ξ : EuclideanSpace ℝ �
 
 end VectorVertex
 
+/-- The entries of `D(ξ) A D(η)^*`: `e^{iξ_μ/2} A_{μν} e^{-iη_ν/2}` (`midpointPhase`); for
+`ξ = η` this is `midpointPhase_mul_mul_conjTranspose_apply`. -/
+theorem midpointPhase_mul_mul_conjTranspose_midpointPhase_apply {ι : Type*} [Fintype ι]
+    [DecidableEq ι] (ξ η : EuclideanSpace ℝ ι) (A : Matrix ι ι ℂ) (μ ν : ι) :
+    (midpointPhase ξ * A * (midpointPhase η)ᴴ) μ ν =
+      Complex.exp (Complex.I * ((ξ μ / 2 : ℝ) : ℂ)) * A μ ν *
+        Complex.exp (-(Complex.I * ((η ν / 2 : ℝ) : ℂ))) := by
+  rw [conjTranspose_midpointPhase, midpointPhase, midpointPhase, mul_diagonal, diagonal_mul]
+  simp [neg_div]
+
 /-! ### The vertices of first order of the Feynman gauge family -/
 
 section Vertices
@@ -138,22 +150,84 @@ def covariantDerivativeVertexMatrix (p' p : EuclideanSpace ℝ (Fin 4)) (ν : Fi
     if σ = ν then (Complex.exp (Complex.I * ((p' + p) ρ : ℂ)) - 1) *
       Complex.exp (-(Complex.I * ((p' ν + p ν : ℝ) : ℂ))) else 0
 
+/-- Decides an identity between trigonometric polynomials of real numbers and their halves: the
+cosines and sines become phases `e^{ix}` (`Complex.cos_eq_exp_I_mul`, `Complex.sin_eq_exp_I_mul`),
+the phases of sums become products, those of the numbers become squares of those of their halves
+(`Complex.exp_I_mul_ofReal_eq_sq`), and `field_simp`, `ring` decide the identity of Laurent
+polynomials in the phases of the halves, with `I² = -1`. -/
+local macro "phase_ring" : tactic => `(tactic| (
+  push_cast
+  simp only [Complex.cos_eq_exp_I_mul, Complex.sin_eq_exp_I_mul, add_div, sub_div, mul_add,
+    mul_sub, mul_neg, neg_add, neg_sub, Complex.exp_add, Complex.exp_sub, Complex.exp_neg,
+    Complex.exp_I_mul_ofReal_eq_sq]
+  field_simp
+  ring_nf
+  simp only [Complex.I_sq]
+  ring))
+
 /-- **The vertex of first order of `𝐇 + D Dᵀ` in the midpoint phases, summed over the
 stencil** (Supplement `S-eq:vertex-symbols`, `S-eq:chart-change`, `S-lem:naive-continuum`): the
 matrices of the vertices of the level Hessian (`levelHessianVertexMatrix`) and of `D Dᵀ`
 (`covariantDerivativeVertexMatrix`) add up to `e^{-ip_ν/2} D(p' + p) v(p', p)_ν D(p')^*`, with
 the vertex `v = -i W + ½ (s(p') - s(p' + p)) E_νν` in the midpoint phases
-(`feynmanGaugeMidpointVertex`): a trigonometric identity, entry by entry, over the six plaquettes
-`p_{μμ'}` and their bonds.
+(`feynmanGaugeMidpointVertex`).
 
-**Sorried**: the identity was checked numerically at random momenta (module docstring); its proof
-expands both sides into exponentials of `p'_μ/2`, `p_μ/2`. -/
+The vertex of the level Hessian is the sum `∑_{κ ≠ ν} B(ν, κ)` of the blocks of the planes
+through `ν` (`levelHessianVertexMatrix_eq_sum_plaqHessVertexBlock`), so that the identity is,
+entry by entry, a trigonometric identity in the momenta of one plane: on the entry `(ν, ν)` the
+blocks give `∑_{κ ≠ ν} (cos((p' + p)_κ) - cos p'_κ)`, the part `κ ≠ ν` of
+`½ (s(p') - s(p' + p))`; on the entries `(ν, κ)`, `(κ, ν)` and `(κ, κ)` the block `B(ν, κ)` and
+`D Dᵀ` give the magnetic and convective vertices.  Each identity of trigonometric polynomials is
+decided in the phases of the half momenta (`phase_ring`). -/
 theorem levelHessianVertexMatrix_add_covariantDerivativeVertexMatrix
     (p' p : EuclideanSpace ℝ (Fin 4)) (ν : Fin 4) :
     levelHessianVertexMatrix p' p ν + covariantDerivativeVertexMatrix p' p ν =
       Complex.exp (-(Complex.I * ((p ν / 2 : ℝ) : ℂ))) •
         (midpointPhase (p' + p) * feynmanGaugeMidpointVertex p' p ν * (midpointPhase p')ᴴ) := by
-  sorry
+  ext ρ σ
+  rw [levelHessianVertexMatrix_eq_sum_plaqHessVertexBlock]
+  simp only [Matrix.add_apply, Matrix.smul_apply,
+    midpointPhase_mul_mul_conjTranspose_midpointPhase_apply, feynmanGaugeMidpointVertex_apply,
+    covariantDerivativeVertexMatrix, Matrix.of_apply, smul_eq_mul]
+  by_cases hρ : ρ = ν <;> by_cases hσ : σ = ν
+  · subst ρ σ
+    have hD : (Del0 p'.ofLp - Del0 (p' + p).ofLp) / 2 =
+        (Real.cos (p' ν + p ν) - Real.cos (p' ν)) +
+          ∑ κ ∈ Finset.univ.erase ν, (Real.cos (p' κ + p κ) - Real.cos (p' κ)) := by
+      rw [Del0_eq_sum_cos, Del0_eq_sum_cos, ← Finset.sum_sub_distrib, Finset.sum_div,
+        ← Finset.add_sum_erase _ _ (Finset.mem_univ ν)]
+      simp only [WithLp.ofLp_add, Pi.add_apply]
+      congr 1
+      · ring
+      · exact Finset.sum_congr rfl fun κ _ ↦ by ring
+    rw [sum_erase_plaqHessVertexBlock_apply_self_self, vectorVertexSymbol_self, hD]
+    simp only [ite_true, and_self, PiLp.smul_apply, smul_eq_mul, ghostVertexSymbol_apply,
+      PiLp.add_apply, ← Complex.ofReal_sum]
+    generalize ∑ κ ∈ Finset.univ.erase ν, (Real.cos (p' κ + p κ) - Real.cos (p' κ)) = S
+    phase_ring
+  · subst ρ
+    rw [sum_erase_plaqHessVertexBlock_apply_self_of_ne _ _ _ hσ,
+      plaqHessVertexBlock_apply_self_right (Ne.symm hσ)]
+    simp only [vectorVertexSymbol, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+      magneticVertex_apply, PiLp.sub_apply, PiLp.single_apply, latticeMomentum_apply,
+      Ne.symm hσ, hσ, ite_true, ite_false, and_false, PiLp.zero_apply]
+    phase_ring
+  · subst σ
+    rw [sum_erase_plaqHessVertexBlock_apply_of_ne_self _ _ _ hρ,
+      plaqHessVertexBlock_apply_right_self (Ne.symm hρ)]
+    simp only [vectorVertexSymbol, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+      magneticVertex_apply, PiLp.sub_apply, PiLp.single_apply, latticeMomentum_apply,
+      Ne.symm hρ, hρ, ite_true, ite_false, false_and, PiLp.zero_apply]
+    phase_ring
+  · rw [sum_erase_plaqHessVertexBlock_apply_of_ne_of_ne _ _ _ hρ hσ]
+    by_cases hρσ : ρ = σ
+    · subst σ
+      rw [plaqHessVertexBlock_apply_right_right (Ne.symm hρ)]
+      simp only [vectorVertexSymbol, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+        magneticVertex_apply, PiLp.sub_apply, PiLp.single_apply, latticeMomentum_apply,
+        ghostVertexSymbol_apply, hρ, ite_true, ite_false, and_false]
+      phase_ring
+    · simp [vectorVertexSymbol, hρ, hσ, hρσ]
 
 variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
 
