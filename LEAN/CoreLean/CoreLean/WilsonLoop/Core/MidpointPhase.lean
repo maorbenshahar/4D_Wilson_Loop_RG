@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
@@ -34,6 +35,8 @@ conjugating a function `f = O(g)` by `D(ξ)` changes it by `O(|ξ| g)`
 * `norm_midpointPhase_mul_mul_conjTranspose_sub_le`: `‖D(ξ) A D(ξ)^* - A‖ ≤ |ξ| ‖A‖`.
 * `isBigO_midpointPhase_mul_mul_conjTranspose_sub`: `f = O(g)` implies
   `D f D^* - f = O(|ξ| g)`.
+* `contDiff_midpointPhase`, `contDiff_midpointPhase_mul_mul_conjTranspose`: `D(ξ)` and
+  `D(ξ) A D(ξ)^*` are smooth in `ξ`.
 
 ## References
 
@@ -168,5 +171,22 @@ theorem isBigO_midpointPhase_mul_mul_conjTranspose_sub {l : Filter (EuclideanSpa
     ((isBigO_refl (fun ξ : EuclideanSpace ℝ ι ↦ ‖ξ‖) l).mul hf.norm_left)
   rw [one_mul, norm_mul, norm_norm, norm_norm]
   exact norm_midpointPhase_mul_mul_conjTranspose_sub_le ξ (f ξ)
+
+/-- **`D(ξ)` is smooth in `ξ`**: the diagonal of the phases `e^{iξ_μ/2}`. -/
+theorem contDiff_midpointPhase {n : WithTop ℕ∞} :
+    ContDiff ℝ n (midpointPhase : EuclideanSpace ℝ ι → Matrix ι ι ℂ) := by
+  have h : ContDiff ℝ n fun ξ : EuclideanSpace ℝ ι ↦
+      fun μ ↦ Complex.exp (Complex.I * ((ξ μ / 2 : ℝ) : ℂ)) :=
+    contDiff_pi.2 fun μ ↦ Complex.contDiff_exp.comp (contDiff_const.mul
+      (Complex.ofRealCLM.contDiff.comp
+        ((EuclideanSpace.proj μ : EuclideanSpace ℝ ι →L[ℝ] ℝ).contDiff.div_const 2)))
+  exact ((LinearMap.toContinuousLinearMap (diagonalLinearMap ι ℂ ℂ)).contDiff.restrict_scalars
+    ℝ).comp h
+
+/-- **`D(ξ) A D(ξ)^*` is smooth in `ξ`**, `D(ξ)^* = D(-ξ)` (`conjTranspose_midpointPhase`). -/
+theorem contDiff_midpointPhase_mul_mul_conjTranspose {n : WithTop ℕ∞} (A : Matrix ι ι ℂ) :
+    ContDiff ℝ n fun ξ : EuclideanSpace ℝ ι ↦ midpointPhase ξ * A * (midpointPhase ξ)ᴴ := by
+  simp only [conjTranspose_midpointPhase]
+  exact (contDiff_midpointPhase.mul contDiff_const).mul (contDiff_midpointPhase.comp contDiff_neg)
 
 end CoreLean.WilsonLoop

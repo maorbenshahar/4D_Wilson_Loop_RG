@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
-import CoreLean.WilsonLoop.Core.InfraredLemma
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.NormAsymptotics
+import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 
 /-!
 # The expansion of the polarisation of the Feynman gauge functional
@@ -18,13 +17,13 @@ source's ghost bubble: `B_gh = κ D I_gh D^*` exactly
 (`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`), and the change of phases costs
 `O(|ξ|²)` only (`isBigO_midpointPhase_mul_mul_conjTranspose_sub`, `Core/MidpointPhase.lean`),
 since `D(ξ) - 1 = O(|ξ|)` (`norm_midpointPhase_sub_one_le`) and `I(ξ) - I(0) = O(|ξ|)`
-(`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_latticeBubble_zero`).  What remains is the
+(`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_latticeBubble_zero`,
+`Core/OneLoopAffinePart.lean`).  What remains is the
 named statement `feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO`: the identification of the
 vector bubble through the change of chart, and the vanishing of the affine part.
 
 ## Main statements
 
-* `IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_latticeBubble_zero`: `I(ξ) - I(0) = O(|ξ|)`.
 * `eventually_nhdsNE_zero_momentumDist_pos`: near `0`, `ξ ≠ 0` implies `ξ ≢ 0`.
 * `feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO` (**sorried**): the vector half of `Ψ_F`
   and the affine part of its ghost half make up `2κ ¼ (I_v(ξ) - I_v(0))` up to `O(|ξ|²)`.
@@ -45,37 +44,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
-
-/-! ### The increment of a lattice bubble -/
-
-section Increment
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
-  {N : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → V}
-  {N₂ : BubbleNumerator (EuclideanSpace ℝ (Fin 4)) V}
-
-/-- **The increment of a lattice bubble is `O(|ξ|)`** (Supplement `S-lem:infrared`): by the
-infrared lemma `I(ξ) - I(0) = Σ(ξ) ln(1/|ξ|) + O(|ξ|²)` with `Σ(ξ) = O(|ξ|²)`
-(`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`,
-`BubbleNumerator.isBigO_logCoefficient`), and a logarithm costs at most one power of `|ξ|`
-(`Real.isBigO_log_one_div_norm_smul_nhds_zero`). -/
-theorem IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_latticeBubble_zero
-    (hN : IsLatticeBubbleNumerator N N₂) :
-    (fun ξ ↦ latticeBubble N ξ - latticeBubble N 0) =O[𝓝 0] fun ξ ↦ ‖ξ‖ := by
-  have hsq : (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ ‖ξ‖ ^ 2) =O[𝓝 0] fun ξ ↦ ‖ξ‖ := by
-    refine IsBigO.of_bound 1 ?_
-    filter_upwards [Metric.closedBall_mem_nhds (0 : EuclideanSpace ℝ (Fin 4)) one_pos] with ξ hξ
-    rw [mem_closedBall_zero_iff] at hξ
-    rw [norm_pow, norm_norm, one_mul, sq]
-    exact mul_le_of_le_one_left (norm_nonneg _) hξ
-  have hlog := Real.isBigO_log_one_div_norm_smul_nhds_zero (k := 1)
-    (N₂.isBigO_logCoefficient (𝓝 0))
-  simp only [pow_one] at hlog
-  refine ((hN.isBigO_latticeBubble_sub_log_smul_logCoefficient.trans hsq).add hlog).congr_left
-    fun ξ ↦ ?_
-  abel
-
-end Increment
 
 /-- **Near `0`, a momentum `ξ ≠ 0` is not a point of the lattice `2π ℤ^ι`**: for `|ξ| < π`,
 `ξ` lies in the Brillouin zone, where `d(ξ) = |ξ|` (`momentumDist_of_mem_cube`). -/

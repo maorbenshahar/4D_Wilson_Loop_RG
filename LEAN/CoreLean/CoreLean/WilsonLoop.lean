@@ -397,6 +397,7 @@ import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.NormsContinuous
 import CoreLean.WilsonLoop.Core.OldTests
+import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 import CoreLean.WilsonLoop.Core.OneLoopCosets
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
@@ -749,6 +750,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
