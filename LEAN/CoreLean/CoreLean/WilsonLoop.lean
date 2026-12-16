@@ -236,6 +236,7 @@ import CoreLean.WilsonLoop.Core.HessianDifferenceForm
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
 import CoreLean.WilsonLoop.Core.HessianNearOne
+import CoreLean.WilsonLoop.Core.HessianPlaquetteVertex
 import CoreLean.WilsonLoop.Core.HessianStencil
 import CoreLean.WilsonLoop.Core.HessianTranslation
 import CoreLean.WilsonLoop.Core.History
