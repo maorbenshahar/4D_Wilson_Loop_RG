@@ -175,6 +175,7 @@ import CoreLean.WilsonLoop.Core.FamilyPlaces
 import CoreLean.WilsonLoop.Core.FamilyWord
 import CoreLean.WilsonLoop.Core.FamilyWordExpansion
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
+import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
 import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol

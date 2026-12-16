@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.BarePolarisation
-import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
+import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
 import CoreLean.WilsonLoop.Core.InfraredLemma
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
@@ -19,7 +18,9 @@ bounded on `[-π, π]^4 \ 0`, from
   numerators are the fibre traces of the lattice vertex symbols (`S-prop:bare-polarisation`,
   Step 3; `S-lem:angular-coefficient`, step "Expansion"; `S-eq:bubble`; the vanishing of the
   affine part of `Ψ_F`): `Ψ_0(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`
-  (`bareSymbol_sub_feynmanBubbles_isBigO`, **sorried**), with the quadratic parts
+  (`bareSymbol_sub_feynmanBubbles_isBigO`, from `Ψ_0 = Ψ_F + ∫ I(ℓ, ξ)` and the two sorried steps
+  of `Core/FeynmanGaugePolarisation.lean`, Step 3 and the expansion of `Ψ_F`), with the quadratic
+  parts
   `4 · conv + mag` and `conv` of the two numerators (`S-lem:angular-coefficient`, step "Traces";
   `S-lem:naive-continuum`; proved in `Core/FeynmanVertexSymbols.lean`, with the numerators of
   `Core/VertexNumerator.lean`);
@@ -37,7 +38,8 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
 ## Main statements
 
 * `bareSymbol_sub_feynmanBubbles_isBigO`: `Ψ_0` is the combination of the two bubbles of `B_F`
-  up to `O(|ξ|²)`; **sorried**.  Given the infrared lemma it is equivalent to
+  up to `O(|ξ|²)`, from Step 3 and the expansion of `Ψ_F` (both sorried, in
+  `Core/FeynmanGaugePolarisation.lean`).  Given the infrared lemma it is equivalent to
   `bareSymbol_sub_log_smul_transverseForm_isBigO`.
 * `exists_bareSymbol_sub_feynmanBubbles_isBigO`: the same with numerators of the infrared lemma
   with the quadratic parts of the step "Traces", the form in which the infrared lemma applies.
@@ -51,13 +53,15 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
 
 * **The numerators.**  The operators of `B_F` and the one-loop integrand of the bare functional
   through the Feynman gauge determinant are formalised in `Core/BareFeynmanGaugeIntegrand.lean`
-  (`bareFeynmanGaugeIntegrand`, with the sorried leaf
-  `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand` for its symbol); the vertex symbols `v¹` of
+  (`bareFeynmanGaugeIntegrand`, with the explicit symbol `bareFeynmanGaugeIntegrandSymbol`), and
+  split into the integrands of `B_F` and of the factor `1 + S_D 𝒲` in
+  `Core/FeynmanGaugePolarisation.lean`; the vertex symbols `v¹` of
   `S-eq:vertex-symbols` and the numerators of the bubbles, their fibre traces (`S-eq:bubble`), in
   `Core/FeynmanVertexSymbols.lean` and `Core/VertexNumerator.lean`.  The vertex symbols are not
   yet identified with the derivatives of the operators of `bareFeynmanGaugeIntegrand`; that
-  identification is part of the sorried `bareSymbol_sub_feynmanBubbles_isBigO`.  A numerator `N`
-  of the polarisation is matrix-valued: the second order in a mode `b̂(ξ)` is `Σ_μν N_μν B_μν`, with
+  identification is part of the sorried `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO`.  A
+  numerator `N` of the polarisation is matrix-valued: the second order in a mode `b̂(ξ)` is
+  `Σ_μν N_μν B_μν`, with
   `B_μν = ⟨b̄_μ, b_ν⟩`; the continuum numerators of `Core/AngularCoefficient.lean`, which are
   bilinear in `B`, become matrix-valued at the bilinear map `Matrix.realOuterBilin`, whose
   contraction with `B` is `B` itself.  The factor `κ = Tr(ad X ad Y)/⟨X, Y⟩` of the Lie algebra
@@ -174,13 +178,15 @@ base phases, the bubbles in the midpoint phases of the source, which changes `Ψ
 By the infrared lemma
 (`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`), `I(ξ) - I(0)`
 depends on the numerator only through its quadratic part, up to `O(|ξ|²)`; so this statement is
-equivalent to the logarithmic asymptotics `bareSymbol_sub_log_smul_transverseForm_isBigO`.  With
-the numerators of the source, it is Steps 1–3 and the step "Expansion" as the source states them,
-and its proof reads `Ψ_0` through the integrand of the Feynman gauge determinant
-(`hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge`), whose symbol on the momenta
-(`exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`, sorried) is to be expanded to second order in
-the mode, the fibres of the first-order vertices being `vectorVertexSymbol` and
-`ghostVertexSymbol`.
+equivalent to the logarithmic asymptotics `bareSymbol_sub_log_smul_transverseForm_isBigO`.
+
+The proof reads `Ψ_0` through the integrand of the Feynman gauge determinant: off `0`, at the
+momenta of the tori near `0`, `Ψ_0 = Ψ_F + ∫ I(ℓ, ξ) d⁴ℓ/(2π)⁴` with the polarisation `Ψ_F` of
+`B_F` and the integrand of the factor `½ log det(1 + S_D 𝒲)`
+(`bareSymbol_eq_feynmanGaugeSymbol_add`, Step 2); then Step 3,
+`isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol`, and the expansion of `Ψ_F`,
+`feynmanGaugeSymbol_sub_feynmanBubbles_isBigO`, both sorried (`Core/FeynmanGaugePolarisation.lean`);
+at `0` both sides vanish (`bareSymbol_zero`).
 
 **The vertex symbols.**  The source does not write the lattice vertices out: `vectorVertexSymbol`
 and `ghostVertexSymbol` are our evaluation of `S-eq:vertex-symbols` on the source's operators,
@@ -190,9 +196,9 @@ their linear parts, the continuum vertices of the source: by the infrared lemma,
 numerator that keeps its quadratic part changes `I(ξ) - I(0)` by `O(|ξ|²)` only, so an equivalent
 convention for the charts gives the same statement.
 
-**Sorried**: the identification of the derivatives of the Lean operators at `U = 1` with the
-vertex symbols, the expansion of the integrand to second order in the mode, and the comparison of
-Step 3 are not formalised. -/
+The statement rests on the two sorried steps above: the identification of the vertices of the Lean
+operators at `U = 1` with the vertex symbols, the vanishing of the affine part of `Ψ_F`, and the
+bounds of Step 3 are not formalised. -/
 theorem bareSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ bareSymbol G ξ.ofLp -
       (2 * killingConstant G.lieInput_of_compactSpace) •
@@ -201,11 +207,26 @@ theorem bareSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier] (hsimple
           (2 : ℝ)⁻¹ •
             (latticeBubble ghostBubbleNumerator ξ - latticeBubble ghostBubbleNumerator 0)))
       =O[𝓝[{ξ | (torusSides {ξ}).NeBot}] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  -- the planned proof reads `Ψ_0` through the integrand of the Feynman gauge determinant
-  have _ := @hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge N _ G
-    G.lieInput_of_compactSpace
-  have _ := exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace
-  sorry
+  set S := {ξ : EuclideanSpace ℝ (Fin 4) | (torusSides {ξ}).NeBot}
+  -- off `0`, near `0`: `Ψ_0 = Ψ_F + ∫ I(ℓ, ξ)` (Step 2), with Step 3 and the expansion of `Ψ_F`
+  have h₁ := ((feynmanGaugeSymbol_sub_feynmanBubbles_isBigO G hsimple).add
+    (isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol G)).mono
+    (nhdsWithin_mono 0 (sdiff_subset_compl S {0}))
+  refine ((h₁.congr' ?_ EventuallyEq.rfl).sup
+    ((isBigO_pure (x := (0 : EuclideanSpace ℝ (Fin 4)))).2 fun _ ↦ ?_)).mono ?_
+  · filter_upwards [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds (Metric.ball_mem_nhds (0 : EuclideanSpace ℝ (Fin 4)) Real.pi_pos)]
+      with ξ hξ hξπ
+    have hπ (μ : Fin 4) : -Real.pi < ξ μ ∧ ξ μ ≤ Real.pi := by
+      have h := (PiLp.norm_apply_le ξ μ).trans_lt (mem_ball_zero_iff.1 hξπ)
+      rw [Real.norm_eq_abs] at h
+      exact ⟨(abs_lt.1 h).1, (abs_lt.1 h).2.le⟩
+    rw [bareSymbol_eq_feynmanGaugeSymbol_add G hξ.1 hπ hξ.2]
+    abel
+  · -- at `0` both sides vanish
+    simp
+  · calc 𝓝[S] 0 ≤ 𝓝[(S \ {0}) ∪ {0}] 0 := nhdsWithin_mono 0 (subset_sdiff_union S {0})
+      _ = _ := by rw [nhdsWithin_union, nhdsWithin_singleton]
 
 /-- **The bare polarisation is a combination of two lattice bubbles with the quadratic parts of the
 Feynman gauge** (Supplement `S-prop:bare-polarisation`, Steps 1–3, with
@@ -236,39 +257,26 @@ theorem exists_bareSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
 `S-prop:bare-polarisation`, Step 5: "Away from `0`, `Ψ_0` is continuous and bounded"; from
 `S-lem:infinite-volume`): at the momenta of the tori in a compact set `L` of momenta `ξ ≢ 0`,
 `‖Ψ_0(ξ)‖ ≤ C`.  At the momentum of a label `q₀ ≠ 0` the bare symbol is the integral of the
-integrand of `exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean`,
-bounded by `norm_infiniteVolumeIntegral_le`; at the other momenta of the tori it is `0`. -/
+integrand `bareFeynmanGaugeIntegrandSymbol` (`bareSymbol_momentum_eq_infiniteVolumeIntegral`),
+bounded by `norm_infiniteVolumeIntegral_le`; at the other momenta of the tori it is `0`
+(`bareSymbol_eq_zero_of_forall_momentum_ne`). -/
 theorem exists_norm_bareSymbol_le {L : Set (EuclideanSpace ℝ (Fin 4))} (hL : IsCompact L)
     (hL₀ : ∀ p ∈ L, 0 < momentumDist p) :
     ∃ C, ∀ ξ ∈ L, (torusSides {ξ}).NeBot → ‖bareSymbol G ξ.ofLp‖ ≤ C := by
-  obtain ⟨M, hM, hMeq⟩ :=
-    exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean G
-  obtain ⟨C, hC⟩ := hM.exists_norm_le L hL hL₀
+  obtain ⟨C, hC⟩ := (isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol
+    G.lieInput_of_compactSpace).exists_norm_le L hL hL₀
   have hs : (3 : ℝ) < Fintype.card (Fin 4) := by norm_num
   refine ⟨max (C * ({-1, 0, 1} : Finset ℤ).card * (((2 * Real.pi) ^ Fintype.card (Fin 4))⁻¹ *
     ∫ q in EuclideanSpace.cube (Fin 4) Real.pi, ‖q‖ ^ (-3 : ℝ))) 0, fun ξ hξ hne ↦ ?_⟩
-  set f : ∀ K : ℕ+, Site K → Matrix (Fin 4) (Fin 4) ℂ := fun K q ↦ if q = 0 then 0 else
-    planeWaveSymbol (bareCosetFunctional G.lieInput_of_compactSpace q) q
   by_cases hq : ∃ (K₀ : ℕ+) (q₀ : Site K₀), q₀ ≠ 0 ∧ momentum q₀ = ξ.ofLp
-  · -- at the momentum of a label, the limit is the integral of `M`
+  · -- at the momentum of a label, the bare symbol is the integral of the integrand
     obtain ⟨K₀, q₀, hq₀, hξq⟩ := hq
     have hξ' : ξ = torusMomentum q₀ := by rw [← toLp_momentum, hξq]
-    have h1 := hM.tendsto_atMomentum_momentum (by simpa using hs) (f := f)
-      (hMeq.mono fun K hK q hq ↦ (ite_eq_right hq).trans (hK q hq)) hq₀
-    have := torusSides_momentum_neBot q₀
-    have h2 := tendsto_nhds_unique (tendsto_bareCosetSymbol G (momentum q₀)) h1
-    rw [← hξq, h2]
-    refine (norm_infiniteVolumeIntegral_le hs (hC _ (hξ' ▸ hξ))).trans (le_max_left _ _)
-  · -- at the other momenta of the tori, the coset sums vanish
+    rw [← hξq, bareSymbol_momentum_eq_infiniteVolumeIntegral G hq₀]
+    exact (norm_infiniteVolumeIntegral_le hs (hC _ (hξ' ▸ hξ))).trans (le_max_left _ _)
+  · -- at the other momenta of the tori, the bare symbol vanishes
     simp only [not_exists, not_and] at hq
-    have h0 (K : ℕ+) : bareCosetSymbol G K ξ.ofLp = 0 := by
-      refine Finset.sum_eq_zero fun q hq' ↦ ?_
-      by_cases hq0 : q = 0
-      · simp [hq0]
-      · exact absurd (Finset.mem_filter.1 hq').2 (hq K q hq0)
-    have h2 := tendsto_nhds_unique (tendsto_bareCosetSymbol G ξ.ofLp)
-      (tendsto_const_nhds.congr fun K ↦ (h0 K).symm)
-    rw [h2, norm_zero]
+    rw [bareSymbol_eq_zero_of_forall_momentum_ne G hne hq, norm_zero]
     exact le_max_right _ _
 
 /-- **The logarithmic part of the bare polarisation** (Supplement `S-prop:bare-polarisation`,
