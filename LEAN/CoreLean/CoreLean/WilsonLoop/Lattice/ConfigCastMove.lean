@@ -15,6 +15,7 @@ of the transport with upstream's moves `AverageHolo.moveC U B = e^{iB} U`.
 
 ## Main statements
 
+* `CoreLean.Config.continuous_cast`: the transport of the configurations is continuous.
 * `CoreLean.Form1.differentiable_cast`: the transport of the `1`-forms is holomorphic.
 * `CoreLean.AverageHolo.moveC_cast`: the transport of a moved configuration is the moved
   transport.
@@ -23,6 +24,11 @@ of the transport with upstream's moves `AverageHolo.moveC U B = e^{iB} U`.
 namespace CoreLean
 
 variable {N : ℕ} {n n' : ℕ}
+
+/-- **The transport of the configurations along an equality of sizes is continuous.** -/
+theorem Config.continuous_cast (h : n = n') : Continuous (Config.cast (N := N) h) := by
+  subst h
+  exact continuous_id
 
 namespace Form1
 

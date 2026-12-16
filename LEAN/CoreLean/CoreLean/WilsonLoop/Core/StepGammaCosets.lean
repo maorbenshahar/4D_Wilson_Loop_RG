@@ -16,7 +16,7 @@ of a positive definite form where the form of `Γ^{(j)}(U(B), 0)` is positive de
 * **at `B = 0`.**  The configuration is `1`, whose current is `J(1) = 0`, so that
   `Γ^{(j)}(1, 0) = Γ^{(j)}(1, J(1))` is the operator `Γ` of the form of the unit lattice
   (`UnitFormData.stepGamma_current`, where the inverses of Core `def:landau-operators`(iv) exist,
-  `eventually_landauInvertible_levelUnitData_one`), positive definite in the real regime
+  `landauInvertible_levelUnitData_one`), positive definite in the real regime
   (`eventually_isRealRegime_levelUnitData_one`); so its form is positive definite on every block
   (`eventually_isBlochPosDef_stepGamma_zero_levelUnitData_one`);
 * **near `B = 0`.**  On a coset `𝒪 ≠ ℤp` the blocks of `Γ^{(j)}(U(B), 0)` are real analytic in `B`
@@ -33,9 +33,9 @@ the constants lie in the kernel of `D`, so that `Π_D(U(B))` has no limit at `B 
 * `ZeroCouplingSetting.levelUnitData_U_mem_complexified`, `ZeroCouplingSetting.levelUnitData_J`:
   at a gauge field the configuration of the data of a level lies in `G^c`, and the current of the
   data is upstream's current of the configuration.
-* `ZeroCouplingSetting.eventually_isRealRegime_levelUnitData_one`,
-  `ZeroCouplingSetting.eventually_landauInvertible_levelUnitData_one`: at `U = 1` the data of every
-  level are in the real regime, and the inverses of Core `def:landau-operators`(iv) exist.
+* `ZeroCouplingSetting.eventually_isRealRegime_levelUnitData_one`:
+  at `U = 1` the data of every level are in the real regime (the inverses of Core
+  `def:landau-operators`(iv) exist there: `ZeroCouplingSetting.landauInvertible_levelUnitData_one`).
 * `ZeroCouplingSetting.eventually_stepGamma_zero_levelUnitData_one`:
   **`Γ^{(j)}(1, 0) = Γ^{(j)}(1)`**.
 * `ZeroCouplingSetting.eventually_isBlochPosDef_stepGamma_zero_levelUnitData_one`: the form of
@@ -110,15 +110,15 @@ C^{(k)}(1)⁻¹`"), in the regime, on every torus of the chain which admits the 
 level `j ≤ n`: the current of `1` is `J(1) = 0` (`levelUnitData_one_J`), so that the form of the
 step at the current `0` is that at the current `J(1)`, the form of the unit lattice
 (`UnitFormData.stepGamma_current`), the inverses of Core `def:landau-operators`(iv) existing at `1`
-(`eventually_landauInvertible_levelUnitData_one`). -/
+(`landauInvertible_levelUnitData_one`). -/
 theorem eventually_stepGamma_zero_levelUnitData_one [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j ≤ n), (P.levelUnitData n m j hj 1).stepGamma G.lieInput_of_compactSpace 0 =
         (P.levelUnitData n m j hj 1).starGamma G.lieInput_of_compactSpace := by
-  filter_upwards [eventually_landauInvertible_levelUnitData_one] with P hL n m hm j hj
+  filter_upwards with P n m _ j hj
   have h := UnitFormData.stepGamma_current
     (levelUnitData_U_mem_complexified hj (fun _ _ ↦ G.carrier.one_mem))
-    (P.levelUnitData_J n m j hj 1) (hL n m hm j hj)
+    (P.levelUnitData_J n m j hj 1) (P.landauInvertible_levelUnitData_one n m j hj)
   rwa [levelUnitData_one_J] at h
 
 /-- **The form of `Γ^{(j)}(1, 0)` is positive definite on every block** (Supplement

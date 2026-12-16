@@ -19,8 +19,8 @@ These are the steps by which the operators of a pair converge with the pair
   compressed operators converge, and are eventually invertible where the limit is.
 * `CompressedInverse.tendsto_cinv_apply`: **the compressed inverses converge** where the
   compressed operator of the limit is invertible.
-* `CompressedInverse.tendsto_Hop_apply`, `CompressedInverse.tendsto_Gtop_apply`,
-  `CompressedInverse.tendsto_Xop_apply`, `CompressedInverse.tendsto_Rop_apply`:
+* `CompressedInverse.tendsto_hop_apply`, `CompressedInverse.tendsto_gtop_apply`,
+  `CompressedInverse.tendsto_xop_apply`, `CompressedInverse.tendsto_rop_apply`:
   `H = GQ^*(QGQ^*)⁻¹`, `G̃`, `P` and `R = I - P` converge where the inverses of the limit exist.
 * `ConcretePairing.tendsto_transpose_apply`, `PairConcrete.tendsto_symOp_apply`: the transposes
   and the symmetric operators of converging bilinear forms converge.
@@ -99,7 +99,7 @@ private theorem tendsto_comp₃_apply {X Y Z : Type*} [AddCommGroup X] [Module �
 
 /-- **`H = GQ^*(QGQ^*)⁻¹` converges** with `G`, `Q` and `Q^*`, where the compressed `QGQ^*` of
 the limit is invertible. -/
-theorem tendsto_Hop_apply (PF : Module.End ℂ W) (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v)))
+theorem tendsto_hop_apply (PF : Module.End ℂ W) (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v)))
     (hQ : ∀ v, Tendsto (fun i ↦ Q i v) l (𝓝 (Q₀ v)))
     (hQs : ∀ w, Tendsto (fun i ↦ Qs i w) l (𝓝 (Qs₀ w)))
     (hK : IsUnit (ckern PF (Q₀ ∘ₗ G₀ ∘ₗ Qs₀))) (w : W) :
@@ -108,16 +108,16 @@ theorem tendsto_Hop_apply (PF : Module.End ℂ W) (hG : ∀ v, Tendsto (fun i �
 
 /-- **`G̃ = G - GQ^*(QGQ^*)⁻¹QG` converges** with `G`, `Q` and `Q^*`, where the compressed `QGQ^*`
 of the limit is invertible. -/
-theorem tendsto_Gtop_apply (PF : Module.End ℂ W) (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v)))
+theorem tendsto_gtop_apply (PF : Module.End ℂ W) (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v)))
     (hQ : ∀ v, Tendsto (fun i ↦ Q i v) l (𝓝 (Q₀ v)))
     (hQs : ∀ w, Tendsto (fun i ↦ Qs i w) l (𝓝 (Qs₀ w)))
     (hK : IsUnit (ckern PF (Q₀ ∘ₗ G₀ ∘ₗ Qs₀))) (v : V) :
     Tendsto (fun i ↦ Gtop PF (G i) (Q i) (Qs i) v) l (𝓝 (Gtop PF G₀ Q₀ Qs₀ v)) :=
-  (hG v).sub (tendsto_comp₃_apply (tendsto_Hop_apply PF hG hQ hQs hK) hQ hG v)
+  (hG v).sub (tendsto_comp₃_apply (tendsto_hop_apply PF hG hQ hQs hK) hQ hG v)
 
 omit [T2Space W] [FiniteDimensional ℂ W] in
 /-- **`Q'G'²Q'^*` converges** with `G'`, `Q'` and `Q'^*`. -/
-theorem tendsto_Mop_apply (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v)))
+theorem tendsto_mop_apply (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v)))
     (hQ : ∀ v, Tendsto (fun i ↦ Q i v) l (𝓝 (Q₀ v)))
     (hQs : ∀ w, Tendsto (fun i ↦ Qs i w) l (𝓝 (Qs₀ w))) (w : W) :
     Tendsto (fun i ↦ Mop (G i) (Q i) (Qs i) w) l (𝓝 (Mop G₀ Q₀ Qs₀ w)) :=
@@ -125,25 +125,25 @@ theorem tendsto_Mop_apply (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v
 
 /-- **`P = G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'` converges** with `G'`, `Q'` and `Q'^*`, where the compressed
 `Q'G'²Q'^*` of the limit is invertible. -/
-theorem tendsto_Xop_apply (PB : Module.End ℂ W) (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v)))
+theorem tendsto_xop_apply (PB : Module.End ℂ W) (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v)))
     (hQ : ∀ v, Tendsto (fun i ↦ Q i v) l (𝓝 (Q₀ v)))
     (hQs : ∀ w, Tendsto (fun i ↦ Qs i w) l (𝓝 (Qs₀ w)))
     (hK : IsUnit (ckern PB (Mop G₀ Q₀ Qs₀))) (v : V) :
     Tendsto (fun i ↦ Xop PB (G i) (Q i) (Qs i) v) l (𝓝 (Xop PB G₀ Q₀ Qs₀ v)) := by
   simp only [Xop_apply]
   exact LinearMap.tendsto_apply_apply hG <| LinearMap.tendsto_apply_apply hQs <|
-    LinearMap.tendsto_apply_apply (tendsto_cinv_apply PB (tendsto_Mop_apply hG hQ hQs) hK) <|
+    LinearMap.tendsto_apply_apply (tendsto_cinv_apply PB (tendsto_mop_apply hG hQ hQs) hK) <|
       LinearMap.tendsto_apply_apply hQ (hG v)
 
 /-- **`R = Π₀ - P` converges** with `G'`, `Q'` and `Q'^*`, where the compressed `Q'G'²Q'^*` of
 the limit is invertible. -/
-theorem tendsto_Rop_apply (P0 : Module.End ℂ V) (PB : Module.End ℂ W)
+theorem tendsto_rop_apply (P0 : Module.End ℂ V) (PB : Module.End ℂ W)
     (hG : ∀ v, Tendsto (fun i ↦ G i v) l (𝓝 (G₀ v)))
     (hQ : ∀ v, Tendsto (fun i ↦ Q i v) l (𝓝 (Q₀ v)))
     (hQs : ∀ w, Tendsto (fun i ↦ Qs i w) l (𝓝 (Qs₀ w)))
     (hK : IsUnit (ckern PB (Mop G₀ Q₀ Qs₀))) (v : V) :
     Tendsto (fun i ↦ Rop P0 PB (G i) (Q i) (Qs i) v) l (𝓝 (Rop P0 PB G₀ Q₀ Qs₀ v)) :=
-  tendsto_const_nhds.sub (tendsto_Xop_apply PB hG hQ hQs hK v)
+  tendsto_const_nhds.sub (tendsto_xop_apply PB hG hQ hQs hK v)
 
 end CompressedInverse
 

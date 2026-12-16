@@ -164,16 +164,22 @@ theorem tendsto_ringInverse_apply (hT : ∀ e, Tendsto (fun i ↦ T i e) l (𝓝
 
 end LinearMap
 
-omit [CompleteSpace 𝕜] in
+section MatrixUnits
+
+variable {R : Type*} [Field R] [TopologicalSpace R] [IsTopologicalRing R] [ContinuousInv₀ R]
+
 /-- **The invertible matrices carry the topology of the matrices**: the coercion
-`GL(n, 𝕜) → Matrix n n 𝕜` is an embedding, the inverse being continuous at the invertible
+`GL(n, R) → Matrix n n R` is an embedding, the inverse being continuous at the invertible
 matrices (`continuousAt_matrix_inv`).  So a family of invertible matrices converges iff their
 values do. -/
 theorem Matrix.isEmbedding_units_val {n : Type*} [Fintype n] [DecidableEq n] :
-    Topology.IsEmbedding (Units.val : (Matrix n n 𝕜)ˣ → Matrix n n 𝕜) := by
+    Topology.IsEmbedding (Units.val : (Matrix n n R)ˣ → Matrix n n R) := by
   refine Units.isEmbedding_val_mk' (f := Ring.inverse) (fun A hA ↦ ?_) Ring.inverse_unit
   have hdet : A.det ≠ 0 := isUnit_iff_ne_zero.1 ((Matrix.isUnit_iff_isUnit_det A).1 hA)
-  have h := continuousAt_matrix_inv A (by simpa [Ring.inverse_eq_inv'] using continuousAt_inv₀ hdet)
-  rw [show (Inv.inv : Matrix n n 𝕜 → Matrix n n 𝕜) = Ring.inverse from
+  have h := continuousAt_matrix_inv A
+    (by simpa [Ring.inverse_eq_inv'] using continuousAt_inv₀ hdet)
+  rw [show (Inv.inv : Matrix n n R → Matrix n n R) = Ring.inverse from
     funext Matrix.nonsing_inv_eq_ringInverse] at h
   exact h.continuousWithinAt
+
+end MatrixUnits
