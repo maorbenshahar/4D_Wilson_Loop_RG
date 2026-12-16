@@ -44,6 +44,8 @@ The form `B_μν = ⟨b̄_μ, b_ν⟩` of a mode of the background is any contin
 * `BubbleNumerator.integral_convective_quadraticPart_toSphere`,
   `BubbleNumerator.average_convective_quadraticPart_toSphere_of_finrank_eq_four`:
   `eq:convective-average`.
+* `BubbleNumerator.norm_logCoefficient_le`, `BubbleNumerator.isBigO_logCoefficient`:
+  `Σ(ξ) = O(|ξ|²)`.
 * `BubbleNumerator.logCoefficient_eq_inv_smul_average`: `Σ = (8π²)⁻¹ ⟨f₂⟩` in dimension `4`.
 * `BubbleNumerator.logCoefficient_convective`, `BubbleNumerator.logCoefficient_magnetic`.
 * `CoreLean.WilsonLoop.feynmanLogCoefficient_eq`: the sum `11/6`.
@@ -354,6 +356,11 @@ theorem norm_logCoefficient_le (ξ : E) :
   refine (norm_integral_le_of_norm_le_const (.of_forall fun ω ↦ ?_)).trans_eq (mul_comm _ _)
   refine (N.norm_quadraticPart_le ω ξ).trans_eq ?_
   rw [norm_eq_of_mem_sphere ω, one_pow, div_one]
+
+/-- **`Σ(ξ) = O(|ξ|²)`** along every filter (`BubbleNumerator.norm_logCoefficient_le`). -/
+theorem isBigO_logCoefficient (l : Filter E) : N.logCoefficient =O[l] fun ξ ↦ ‖ξ‖ ^ 2 :=
+  .of_bound _ <| .of_forall fun ξ ↦ (N.norm_logCoefficient_le ξ).trans_eq <| by
+    rw [norm_pow, norm_norm, mul_assoc, mul_assoc]
 
 /-- **`Σ(ξ) = (8π²)⁻¹ ⟨f₂(·, ξ)⟩` in dimension `4`** (Supplement, `lem:angular-coefficient`, step
 "Angular averages": `(2π)^{-4} |S³| = 1/(8π²)`), with the average `⟨·⟩` over `S³`. -/

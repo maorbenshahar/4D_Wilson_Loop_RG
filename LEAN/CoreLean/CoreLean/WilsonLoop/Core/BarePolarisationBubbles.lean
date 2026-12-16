@@ -314,7 +314,8 @@ theorem bareSymbol_sub_log_smul_transverseForm_isBigO [ConnectedSpace G.carrier]
 /-- **`Ψ_0 - c ln(1/|ξ|²) · ½ d̂ᴴ d̂ = O(|ξ|²)`** (Supplement `S-prop:bare-polarisation`, Step 5:
 "`d̂^* R_0 d̂ = Ψ_0 - c ln(1/|ξ|²) d̂^* d̂ = O(|ξ|²)`"): at the momenta of the tori, as `ξ → 0`,
 from `bareSymbol_sub_log_smul_transverseForm_isBigO`, `½ d̂ᴴ d̂ = |ξ|² δ - ξξᵀ + O(|ξ|³)`
-(`norm_curlGram_sub_transverseForm_le`) and `|ln |ξ|| |ξ| ≤ 1`. -/
+(`norm_curlGram_sub_transverseForm_le`) and `ln |ξ| = O(|ξ|⁻¹)`
+(`Real.isBigO_log_norm_smul_nhds_zero`). -/
 theorem bareSymbol_sub_log_smul_curlGram_isBigO [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ bareSymbol G ξ.ofLp -
@@ -326,27 +327,13 @@ theorem bareSymbol_sub_log_smul_curlGram_isBigO [ConnectedSpace G.carrier]
   have hB : (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ ((c * Real.log (1 / ‖ξ‖ ^ 2) : ℝ) : ℂ) •
       ((2⁻¹ : ℂ) • ((curlMatrix (d1sym ξ.ofLp))ᴴ * curlMatrix (d1sym ξ.ofLp)) -
         transverseForm (realOuterBilin (Fin 4)) ξ ξ)) =O[𝓝 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-    refine IsBigO.of_bound (40 * |c|) ?_
-    filter_upwards [Metric.ball_mem_nhds (0 : EuclideanSpace ℝ (Fin 4)) one_pos] with ξ hξ
-    rw [Metric.mem_ball, dist_zero_right] at hξ
-    have hlog : |Real.log ‖ξ‖| * ‖ξ‖ ≤ 1 := by
-      rcases (norm_nonneg ξ).eq_or_lt with h | h
-      · rw [← h]
-        norm_num
-      · have := Real.abs_log_mul_self_lt _ h hξ.le
-        rw [abs_mul, abs_of_pos h] at this
-        exact this.le
-    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_mul, one_div, Real.log_inv,
-      Real.log_pow, abs_neg, abs_mul, Nat.cast_ofNat, abs_two, norm_pow, norm_norm]
-    calc |c| * (2 * |Real.log ‖ξ‖|) *
-          ‖(2⁻¹ : ℂ) • ((curlMatrix (d1sym ξ.ofLp))ᴴ * curlMatrix (d1sym ξ.ofLp)) -
-            transverseForm (realOuterBilin (Fin 4)) ξ ξ‖
-        ≤ |c| * (2 * |Real.log ‖ξ‖|) * (20 * ‖ξ‖ ^ 3) := by
-          gcongr
-          exact norm_curlGram_sub_transverseForm_le ξ
-      _ = 40 * |c| * ((|Real.log ‖ξ‖| * ‖ξ‖) * ‖ξ‖ ^ 2) := by ring
-      _ ≤ 40 * |c| * (1 * ‖ξ‖ ^ 2) := by gcongr
-      _ = 40 * |c| * ‖ξ‖ ^ 2 := by ring
+    refine (Real.isBigO_log_norm_smul_nhds_zero (k := 2)
+      ((IsBigO.of_bound 20 (.of_forall fun ξ ↦ (norm_curlGram_sub_transverseForm_le ξ).trans_eq
+        (by rw [norm_pow, norm_norm]))).const_smul_left (-2 * c : ℂ))).congr_left fun ξ ↦ ?_
+    rw [Pi.smul_apply, ← Complex.coe_smul, smul_smul, one_div, Real.log_inv, Real.log_pow]
+    congr 1
+    push_cast
+    ring
   refine ((bareSymbol_sub_log_smul_transverseForm_isBigO G hsimple).sub
     (hB.mono nhdsWithin_le_nhds)).congr_left fun ξ ↦ ?_
   have e : ((c * Real.log (1 / ‖ξ‖ ^ 2) : ℝ) : ℂ) • transverseForm (realOuterBilin (Fin 4)) ξ ξ =

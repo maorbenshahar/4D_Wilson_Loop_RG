@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
 import CoreLean.WilsonLoop.Core.InfraredLemma
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.NormAsymptotics
 
 /-!
 # The expansion of the polarisation of the Feynman gauge functional
@@ -56,8 +57,8 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V
 /-- **The increment of a lattice bubble is `O(|ξ|)`** (Supplement `S-lem:infrared`): by the
 infrared lemma `I(ξ) - I(0) = Σ(ξ) ln(1/|ξ|) + O(|ξ|²)` with `Σ(ξ) = O(|ξ|²)`
 (`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_log_smul_logCoefficient`,
-`BubbleNumerator.norm_logCoefficient_le`), and `|ξ| ln(1/|ξ|)` is bounded near `0`; in fact
-`I(ξ) - I(0) = O(|ξ|² ln(1/|ξ|))`. -/
+`BubbleNumerator.isBigO_logCoefficient`), and a logarithm costs at most one power of `|ξ|`
+(`Real.isBigO_log_one_div_norm_smul_nhds_zero`). -/
 theorem IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_latticeBubble_zero
     (hN : IsLatticeBubbleNumerator N N₂) :
     (fun ξ ↦ latticeBubble N ξ - latticeBubble N 0) =O[𝓝 0] fun ξ ↦ ‖ξ‖ := by
@@ -67,29 +68,9 @@ theorem IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_latticeBubble_zero
     rw [mem_closedBall_zero_iff] at hξ
     rw [norm_pow, norm_norm, one_mul, sq]
     exact mul_le_of_le_one_left (norm_nonneg _) hξ
-  set C := ((2 * π) ^ Module.finrank ℝ (EuclideanSpace ℝ (Fin 4)))⁻¹ *
-    ((MeasureTheory.volume : MeasureTheory.Measure (EuclideanSpace ℝ (Fin 4))).toSphere.real
-      Set.univ * (5 * ‖N₂.n₀‖ + 2 * ‖N₂.n₁‖ + ‖N₂.n₂‖))
-  have hlog : (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ Real.log (1 / ‖ξ‖) • N₂.logCoefficient ξ)
-      =O[𝓝 0] fun ξ ↦ ‖ξ‖ := by
-    refine IsBigO.of_bound C ?_
-    filter_upwards [Metric.closedBall_mem_nhds (0 : EuclideanSpace ℝ (Fin 4)) one_pos] with ξ hξ
-    rw [mem_closedBall_zero_iff] at hξ
-    have hS := N₂.norm_logCoefficient_le ξ
-    have hC : 0 ≤ C := by positivity
-    rw [norm_smul, norm_norm, Real.norm_eq_abs, one_div, Real.log_inv, abs_neg]
-    rcases (norm_nonneg ξ).eq_or_lt with h0 | hpos
-    · rw [← h0, Real.log_zero, abs_zero, zero_mul, mul_zero]
-    have hl : |Real.log ‖ξ‖| * ‖ξ‖ ≤ 1 := by
-      have := Real.abs_log_mul_self_lt ‖ξ‖ hpos hξ
-      rw [abs_mul, abs_of_pos hpos] at this
-      exact this.le
-    calc |Real.log ‖ξ‖| * ‖N₂.logCoefficient ξ‖ ≤ |Real.log ‖ξ‖| * (C * ‖ξ‖ ^ 2) := by
-          gcongr
-          exact hS.trans_eq (by ring)
-      _ = C * ‖ξ‖ * (|Real.log ‖ξ‖| * ‖ξ‖) := by ring
-      _ ≤ C * ‖ξ‖ * 1 := by gcongr
-      _ = C * ‖ξ‖ := mul_one _
+  have hlog := Real.isBigO_log_one_div_norm_smul_nhds_zero (k := 1)
+    (N₂.isBigO_logCoefficient (𝓝 0))
+  simp only [pow_one] at hlog
   refine ((hN.isBigO_latticeBubble_sub_log_smul_logCoefficient.trans hsq).add hlog).congr_left
     fun ξ ↦ ?_
   abel
