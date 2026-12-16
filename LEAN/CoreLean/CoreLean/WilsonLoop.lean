@@ -1174,6 +1174,7 @@ import CoreLean.WilsonLoop.Proof.FlatHolonomy
 import CoreLean.WilsonLoop.Proof.FlowData
 import CoreLean.WilsonLoop.Proof.FourCorners
 import CoreLean.WilsonLoop.Proof.Haar
+import CoreLean.WilsonLoop.Proof.HistoryVolume
 import CoreLean.WilsonLoop.Proof.InverseSquare
 import CoreLean.WilsonLoop.Proof.IteratedAverage
 import CoreLean.WilsonLoop.Proof.LatticeInvariance

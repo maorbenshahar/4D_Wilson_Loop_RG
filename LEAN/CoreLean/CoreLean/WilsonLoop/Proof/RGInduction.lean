@@ -89,8 +89,10 @@ of `eq:nonvanishing-quantities`; and, in the place of the bounds on two runs
 The statements of [WL] which remain in it, by branch of the target proof tree, are listed in the
 module docstring.
 
-The Lean does not pin the labelled terms down: they are existential, not tied to the densities,
-and their history volumes, weights and matchings are free fields.  Every number has a
+The Lean does not pin the labelled terms down: they are existential, not tied to the densities.
+Their components, history volumes and attached weights are defined from their labels (Core
+`def:label`; `StoppingTerms.historyVolume`, `StoppingTerms.attachedWeight`), but the labels, the
+matchings of two runs and their young pairs are data.  Every number has a
 presentation by one term (`StoppingTerms`), and every pair of numbers one by one term in each run
 (`TwoRunTerms`).  Hence the two-run half of this statement is equivalent to the old conclusion
 `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`), and the stopping half
@@ -128,6 +130,19 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
   -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
   have _ := @LatticeBox.norm_character_hol_sub_one_le
+  -- Item 7: the history volumes and the attached weights of the components are defined from the
+  -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{P(X)}` follows from eq:attached-condition (the end of
+  -- the proof of lem:term-bound), so that `TermBound` keeps only the analytic bounds.
+  have _ := @StoppingTerms.one_le_attachedWeight
+  have _ := @StoppingTerms.TermBound.attachedWeight_le
+  -- Item 8: the count of cor:unmatched-old in each run: a component born at the latest at
+  -- the scale `j` has history volume at least `K' + 1 - j`, and a term which is not young at the
+  -- scale `j` has a component of history volume at least `K' + 2 - j`.  The fields
+  -- `TwoRunTerms.unmatchedVolume`, `TwoRunTerms.oldVolume` and `TwoRunTerms.IsYoung` are to be
+  -- derived from them once the matching is tied to the labels (lem:matched-decomposition,
+  -- Supplement S-lem:matched-terms: matched terms have the same labels at the shared scales).
+  have _ := @StoppingTerms.sub_le_historyVolume_of_birthScale_le
+  have _ := @StoppingTerms.exists_le_historyVolume_of_not_isYoung
   -- Planned: the step coefficients `c K ḡ j χ` defined from the reference gas of ℓ₀ ([WL]
   -- eq:line-coefficient, eq:corner-coefficient, def:r-coefficients) as
   -- `StepCoefficients.ofGases S R`, with the `𝐑`-gases `R` given exactly at the `𝐑`-steps

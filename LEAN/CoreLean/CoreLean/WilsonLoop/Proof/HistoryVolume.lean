@@ -1,0 +1,409 @@
+import CoreLean.WilsonLoop.Core.Label
+
+/-!
+# The history of a component of a label: history volume, attached weight, birth scale
+
+[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`) measures a component `X` of
+the region of large fields `Z_{K'}` of a labelled term at the stopping step by its *history*, the
+parts `Z_n ∩ X` of the regions of large fields of the earlier scales `n ≤ K'`:
+
+* the *history volume* `P(X) = ∑_{n ≤ K'} L⁴ |Z_n ∩ X|_n` (`eq:history-quantities`), with
+  `|Y|_n` the number of the points of the lattice `T^{(n)}` in `Y`;
+* the *attached weight* `ω_A(X) = exp(∑_{n ≤ K'} C_{A,n} #_n(Z_n ∩ X))` (`eq:attached-weight`),
+  with `#_n(Y)` the number of the cubes of side `M R_n` (of the grid `𝗋_n`) in `Y`;
+* the *birth scale* `b(X)`, the least scale at which the region of large fields meets `X`
+  (Supplement `S-def:matched-terms`(iii), [WL] `eq:young-old`), from which a matched pair is
+  *young* or *old*.
+
+This file defines these quantities for the labels of the Core (`CoreLean.WilsonLoop.Label`,
+Core `def:label`), whose regions of large fields `Label.Z` increase with the scale, and proves
+what [WL] reads off from them: `1 ≤ ω_A(X) ≤ e^{P(X)}` under `eq:attached-condition` (the end of
+the proof of `lem:term-bound`), and the count of `cor:unmatched-old`: a component whose history
+begins at the scale `b` meets the region of large fields at every scale from `b` to the stopping
+step, so that its history volume is at least the number `K' + 1 - b` of these scales (indeed at
+least `L⁴ M⁴` times it).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.Scales.pointCount`: `|Y|_n`, the number of the points of `T^{(n)}` in a set
+  of fine sites.
+* `CoreLean.WilsonLoop.CubeSystem.rCubeCount`: `#_n(Y)`, the number of the cubes of `𝗋_n` in a set.
+* `CoreLean.WilsonLoop.Label.historyVolume`: the history volume `P(X)` ([WL]
+  `eq:history-quantities`).
+* `CoreLean.WilsonLoop.Label.attachedExponent`, `CoreLean.WilsonLoop.Label.attachedWeight`: the
+  exponent `∑_n C_{A,n} #_n(Z_n ∩ X)` and the weight `ω_A(X)` ([WL] `eq:attached-weight`), for
+  given constants `C_{A,n}`.
+* `CoreLean.WilsonLoop.Label.birthScale`: the birth scale `b(X)` (Supplement
+  `S-def:matched-terms`(iii)).
+* `CoreLean.WilsonLoop.Label.IsYoung`: every component of the region of large fields at the order
+  of the label is born at a scale `≥ j` ([WL] `eq:young-old`).
+
+## Main statements
+
+* `Label.one_le_attachedWeight`, `Label.attachedWeight_le_exp_historyVolume`: `1 ≤ ω_A(X)`, and
+  `ω_A(X) ≤ e^{P(X)}` under `eq:attached-condition` (the proof of [WL] `lem:term-bound`).
+* `Label.nonempty_inter_Z_iff`: a nonempty set meets the region of large fields exactly at the
+  scales from its birth scale on, since the regions grow.
+* `Label.mul_le_historyVolume`, `Label.sub_birthScale_le_historyVolume`: **the count of [WL]
+  `cor:unmatched-old`**: the history volume of a union of cubes of `π_{K'}` is at least `L⁴ M⁴`
+  times, hence at least, the number of the scales from its birth to the stopping step.
+* `Label.sub_le_historyVolume_of_birthScale_le`, `Label.exists_add_two_le_historyVolume`: the
+  forms used for the unmatched terms (born at the shared scale `0`) and the old pairs (born before
+  the scale `K' - m`).
+
+## Implementation notes
+
+* The sums run over the scales `n ∈ range (K' + 1)`; the scale `0` contributes nothing, since
+  `Z₀ = ∅`.  To keep the sums free of proofs of `n ≤ k`, the counts `|Y|_n` and `#_n(Y)` are
+  defined for every `n` and vanish for `n > k`.
+* `#_n(Y)` counts the cubes of `𝗋_n` *contained* in `Y`.  [WL] applies it to `Z_n ∩ X` and uses it
+  through `#_n(Y) (M R_n)⁴ ≤ |Y|_n` (`CubeSystem.rCubeCount_mul_le_pointCount`), which holds for
+  this reading whether or not `Z_n` is a union of cubes of `𝗋_n`.
+* The birth scale is an infimum over all scales; it is the source's least scale for every
+  nonempty set, because `Z_n = 𝕋` above the order of the label.
+
+## References
+
+* [WL] `sec:large-field-weight`: `eq:history-quantities`; `sec:uniform-bound`:
+  `eq:attached-weight`, `lem:term-bound`, `eq:attached-condition`; `sec:matched-decomposition`:
+  `lem:matched-decomposition`, `eq:young-old`, `cor:unmatched-old`.
+* Supplement `S-def:matched-terms`(iii).
+* Core `def:label`.
+-/
+
+open Finset
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+/-! ### Points of a lattice and cubes of a grid in a set -/
+
+namespace CubeGrid
+
+variable {n : ℕ} [NeZero n]
+
+/-- **The cubes of a coarse grid in a set and the points of a fine lattice in it**: if the side of
+`c` divides that of `G`, every cube of `G` contained in `X` contributes `(G.side / c.side)⁴`
+points of the lattice of the cells of `c` in `X`. -/
+theorem card_inner_mul_le_card_pointsIn {c G : CubeGrid n} (h : c.side ∣ G.side)
+    (X : Finset (Site n)) : #(G.inner X) * (G.side / c.side) ^ 4 ≤ #(c.pointsIn X) := by
+  rw [← card_pointsIn_unionSites h]
+  exact card_le_card (pointsIn_mono (unionSites_inner_subset X))
+
+/-- A union `X` of cubes of `G` contains `(G.side / c.side)⁴` points of the lattice of the cells of
+`c` per cube, if the side of `c` divides that of `G`. -/
+theorem IsUnion.card_pointsIn {c G : CubeGrid n} (h : c.side ∣ G.side) {X : Finset (Site n)}
+    (hX : G.IsUnion X) : #(c.pointsIn X) = #(G.inner X) * (G.side / c.side) ^ 4 := by
+  rw [← card_pointsIn_unionSites h, hX.unionSites_inner]
+
+/-- A nonempty union of cubes contains a cube. -/
+theorem IsUnion.inner_nonempty {G : CubeGrid n} {X : Finset (Site n)} (hX : G.IsUnion X)
+    (hne : X.Nonempty) : (G.inner X).Nonempty :=
+  let ⟨x, hx⟩ := hne
+  ⟨G.cubeOf x, mem_inner.2 (hX x hx)⟩
+
+/-- A union of cubes is empty if and only if it contains no cube. -/
+theorem IsUnion.inner_eq_empty_iff {G : CubeGrid n} {X : Finset (Site n)} (hX : G.IsUnion X) :
+    G.inner X = ∅ ↔ X = ∅ := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rw [← hX.unionSites_inner, h, unionSites_empty]
+  · rw [h]
+    exact eq_empty_of_forall_notMem fun c hc ↦ notMem_empty _
+      (mem_inner.1 hc (centre_mem_sites c))
+
+end CubeGrid
+
+/-! ### The counts `|Y|_n` and `#_n(Y)` -/
+
+namespace Scales
+
+variable (S : Scales)
+
+/-- **`|Y|_n`, the number of the points of the lattice `T^{(n)}` in a set `Y` of fine sites**
+([WL] `eq:history-quantities`): the number of the cells of the scale `n` whose centres lie in `Y`;
+`0` for `n > k`. -/
+def pointCount (n : ℕ) (Y : Finset (Site S.size)) : ℕ :=
+  if h : n ≤ S.k then #((S.cells n h).pointsIn Y) else 0
+
+variable {S}
+
+theorem pointCount_of_le {n : ℕ} (hn : n ≤ S.k) (Y : Finset (Site S.size)) :
+    S.pointCount n Y = #((S.cells n hn).pointsIn Y) := by
+  simp [pointCount, hn]
+
+/-- `|Y|_n` increases with `Y`. -/
+theorem pointCount_mono {n : ℕ} {Y Y' : Finset (Site S.size)} (h : Y ⊆ Y') :
+    S.pointCount n Y ≤ S.pointCount n Y' := by
+  unfold pointCount
+  split_ifs
+  exacts [card_le_card (CubeGrid.pointsIn_mono h), le_rfl]
+
+@[simp]
+theorem pointCount_empty (n : ℕ) : S.pointCount n ∅ = 0 := by
+  unfold pointCount
+  split_ifs
+  · exact card_eq_zero.2 (eq_empty_of_forall_notMem fun z hz ↦
+      notMem_empty _ (CubeGrid.mem_pointsIn.1 hz))
+  · rfl
+
+end Scales
+
+namespace CubeSystem
+
+variable (C : CubeSystem)
+
+/-- **`#_n(Y)`, the number of the cubes of side `M R_n` in a set `Y`** ([WL]
+`eq:attached-weight`): the number of the cubes of the grid `𝗋_n` contained in `Y`; `0` for
+`n > k`. -/
+def rCubeCount (n : ℕ) (Y : Finset (Site C.size)) : ℕ :=
+  if h : n ≤ C.k then #((C.r n h).inner Y) else 0
+
+variable {C}
+
+/-- `#_n(Y)` increases with `Y`. -/
+theorem rCubeCount_mono {n : ℕ} {Y Y' : Finset (Site C.size)} (h : Y ⊆ Y') :
+    C.rCubeCount n Y ≤ C.rCubeCount n Y' := by
+  unfold rCubeCount
+  split_ifs
+  exacts [card_le_card (CubeGrid.inner_mono h), le_rfl]
+
+/-- **A cube of side `M R_n` contains `(M R_n)⁴` points of `T^{(n)}`**: `#_n(Y) (M R_n)⁴ ≤ |Y|_n`
+(the step `∑_n C_{A,n} #_n(Z_n ∩ X) ≤ ∑_n L⁴ |Z_n ∩ X|_n` of the proof of [WL] `lem:term-bound`).
+-/
+theorem rCubeCount_mul_le_pointCount (n : ℕ) (Y : Finset (Site C.size)) :
+    C.rCubeCount n Y * (C.M * C.R n) ^ 4 ≤ C.pointCount n Y := by
+  unfold rCubeCount
+  split_ifs with hn
+  · rw [Scales.pointCount_of_le hn]
+    have := CubeGrid.card_inner_mul_le_card_pointsIn (cells_side_dvd_r hn) Y
+    rwa [r_side, Scales.cells_side, Nat.mul_div_cancel _ (pow_pos C.L_pos n)] at this
+  · simp
+
+/-- **A nonempty union of cubes of `π_n` contains at least `M⁴` points of `T^{(n)}`**: a cube of
+`π_n`, of side `M a_n`, contains `M⁴` of them. -/
+theorem pow_four_le_pointCount {n : ℕ} (hn : n ≤ C.k) {Y : Finset (Site C.size)}
+    (hY : (C.pi n hn).IsUnion Y) (hne : Y.Nonempty) : C.M ^ 4 ≤ C.pointCount n Y := by
+  rw [Scales.pointCount_of_le hn, hY.card_pointsIn (cells_side_dvd_pi hn), pi_side,
+    Scales.cells_side, Nat.mul_div_cancel _ (pow_pos C.L_pos n)]
+  exact Nat.le_mul_of_pos_left _ (card_pos.2 (hY.inner_nonempty hne))
+
+end CubeSystem
+
+/-! ### The components of the region of large fields at the order of a label -/
+
+namespace Label
+
+variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- The region of large fields at a scale `n ≤ ord` is a union of cubes of `π_n`. -/
+theorem isUnion_Z {n : ℕ} (hn : n ≤ ord) : (C.pi n (hn.trans ℓ.ord_le)).IsUnion (ℓ.Z n) :=
+  (ℓ.isUnion_Λ n hn).compl
+
+/-- Above the order of the label the region of large fields is the whole torus. -/
+theorem Z_of_lt {n : ℕ} (hn : ord < n) : ℓ.Z n = univ := by
+  simp [Z, ℓ.Λ_of_lt n hn]
+
+/-- **There are no components at the order of the label exactly when there are no large fields
+there.** -/
+theorem largeComponents_eq_empty_iff : ℓ.largeComponents = ∅ ↔ ℓ.Z ord = ∅ := by
+  rw [largeComponents, Cubes.components, image_eq_empty, largeCubes,
+    (ℓ.isUnion_Z le_rfl).inner_eq_empty_iff]
+
+variable {ℓ}
+
+/-- A component of the region of large fields is a nonempty union of cubes. -/
+theorem nonempty_of_mem_largeComponents {X : Finset (C.pi ord ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) : X.Nonempty := by
+  obtain ⟨c, hc, rfl⟩ := Cubes.mem_components.1 hX
+  exact ⟨c, Cubes.self_mem_component hc⟩
+
+/-- The sites of a component of the region of large fields form a nonempty set. -/
+theorem unionSites_nonempty_of_mem_largeComponents {X : Finset (C.pi ord ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) : ((C.pi ord ℓ.ord_le).unionSites X).Nonempty :=
+  let ⟨c, hc⟩ := nonempty_of_mem_largeComponents hX
+  ⟨_, CubeGrid.mem_unionSites.2 (by rwa [CubeGrid.cubeOf_centre])⟩
+
+end Label
+
+/-! ### The history volume and the attached weight -/
+
+namespace Label
+
+variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- **The history volume** `P(X) = ∑_{n ≤ ord} L⁴ |Z_n ∩ X|_n` of a set `X` of fine sites ([WL]
+`eq:history-quantities`, for `X` a component of the region of large fields at the stopping step
+`ord = K'`): the points of the regions of large fields of the earlier scales in `X`, each point of
+the scale `n` weighted by `L⁴`. -/
+def historyVolume (X : Finset (Site C.size)) : ℕ :=
+  ∑ n ∈ range (ord + 1), C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X)
+
+/-- The exponent `∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X)` of the attached weight ([WL]
+`eq:attached-weight`), for given constants `C_{A,n} = c n`. -/
+def attachedExponent (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
+  ∑ n ∈ range (ord + 1), c n * C.rCubeCount n (ℓ.Z n ∩ X)
+
+/-- **The attached weight** `ω_A(X) = exp(∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X))` of a set `X` of fine
+sites ([WL] `eq:attached-weight`), for given constants `C_{A,n} = c n`: the costs of the history of
+a component, collected per cube of side `M R_n` of its regions of large fields. -/
+noncomputable def attachedWeight (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
+  Real.exp (ℓ.attachedExponent c X)
+
+variable {ℓ}
+
+/-- The history volume increases with the set. -/
+theorem historyVolume_mono {X Y : Finset (Site C.size)} (h : X ⊆ Y) :
+    ℓ.historyVolume X ≤ ℓ.historyVolume Y :=
+  sum_le_sum fun _ _ ↦ Nat.mul_le_mul_left _ (Scales.pointCount_mono (inter_subset_inter_left h))
+
+@[simp]
+theorem historyVolume_empty : ℓ.historyVolume ∅ = 0 := by
+  simp [historyVolume]
+
+theorem attachedWeight_pos (c : ℕ → ℝ) (X : Finset (Site C.size)) : 0 < ℓ.attachedWeight c X :=
+  Real.exp_pos _
+
+/-- `ω_A(X) ≥ 1` for nonnegative constants `C_{A,n}` ([WL], the end of the proof of
+`lem:term-bound`). -/
+theorem one_le_attachedWeight {c : ℕ → ℝ} (hc : ∀ n, 0 ≤ c n) (X : Finset (Site C.size)) :
+    1 ≤ ℓ.attachedWeight c X :=
+  Real.one_le_exp (sum_nonneg fun n _ ↦ mul_nonneg (hc n) (Nat.cast_nonneg _))
+
+/-- **`∑_n C_{A,n} #_n(Z_n ∩ X) ≤ P(X)` under [WL] `eq:attached-condition`**, `C_{A,n} ≤
+L⁴ (M R_n)⁴` for `n ≤ ord` (the end of the proof of `lem:term-bound`). -/
+theorem attachedExponent_le_historyVolume {c : ℕ → ℝ}
+    (hc : ∀ n ≤ ord, c n ≤ C.L ^ 4 * (C.M * C.R n) ^ 4) (X : Finset (Site C.size)) :
+    ℓ.attachedExponent c X ≤ ℓ.historyVolume X := by
+  rw [attachedExponent, historyVolume, Nat.cast_sum]
+  refine sum_le_sum fun n hn ↦ ?_
+  have hcount : (C.rCubeCount n (ℓ.Z n ∩ X) : ℝ) * (C.M * C.R n) ^ 4 ≤
+      C.pointCount n (ℓ.Z n ∩ X) := by
+    exact_mod_cast C.rCubeCount_mul_le_pointCount n _
+  calc c n * C.rCubeCount n (ℓ.Z n ∩ X)
+      ≤ C.L ^ 4 * (C.M * C.R n) ^ 4 * C.rCubeCount n (ℓ.Z n ∩ X) :=
+        mul_le_mul_of_nonneg_right (hc n (Nat.lt_succ_iff.1 (mem_range.1 hn))) (Nat.cast_nonneg _)
+    _ ≤ C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X) := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_left (by rw [mul_comm]; exact_mod_cast hcount) (by positivity)
+    _ = ((C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X) : ℕ) : ℝ) := by push_cast; ring
+
+/-- **`ω_A(X) ≤ e^{P(X)}` under [WL] `eq:attached-condition`** (the end of the proof of
+`lem:term-bound`, used in `lem:old-component`). -/
+theorem attachedWeight_le_exp_historyVolume {c : ℕ → ℝ}
+    (hc : ∀ n ≤ ord, c n ≤ C.L ^ 4 * (C.M * C.R n) ^ 4) (X : Finset (Site C.size)) :
+    ℓ.attachedWeight c X ≤ Real.exp (ℓ.historyVolume X) :=
+  Real.exp_le_exp.2 (attachedExponent_le_historyVolume hc X)
+
+end Label
+
+/-! ### The birth scale and the count of the scales of a history -/
+
+namespace Label
+
+variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- **The birth scale** `b(X)` of a set `X` of fine sites (Supplement `S-def:matched-terms`(iii),
+[WL] `eq:young-old`): the least scale at which the region of large fields of the label meets `X`.
+-/
+noncomputable def birthScale (X : Finset (Site C.size)) : ℕ :=
+  sInf {n | (ℓ.Z n ∩ X).Nonempty}
+
+/-- **Every component of the region of large fields at the order of the label is born at a scale
+`≥ j`** ([WL] `eq:young-old`: a matched pair other than the all-small-field pair is *young* if
+every component of its terms has `b(X) ≥ K' - m`, the scale `K' - m` of run A being the scale
+`K' - m + 1` of run B). -/
+def IsYoung (j : ℕ) : Prop :=
+  ∀ X ∈ ℓ.largeComponents, j ≤ ℓ.birthScale ((C.pi ord ℓ.ord_le).unionSites X)
+
+variable {ℓ} {X : Finset (Site C.size)}
+
+/-- A set which meets the region of large fields at the scale `n` is born at the latest at `n`. -/
+theorem birthScale_le {n : ℕ} (h : (ℓ.Z n ∩ X).Nonempty) : ℓ.birthScale X ≤ n :=
+  Nat.sInf_le h
+
+/-- A nonempty set meets the region of large fields at its birth scale. -/
+theorem nonempty_inter_Z_birthScale (hX : X.Nonempty) : (ℓ.Z (ℓ.birthScale X) ∩ X).Nonempty :=
+  Nat.sInf_mem (s := {n | (ℓ.Z n ∩ X).Nonempty})
+    ⟨ord + 1, show (ℓ.Z (ord + 1) ∩ X).Nonempty by
+      rwa [ℓ.Z_of_lt (Nat.lt_succ_self _), univ_inter]⟩
+
+/-- **A nonempty set meets the region of large fields exactly at the scales from its birth on**,
+because the regions of large fields increase ([WL], the proof of `lem:matched-decomposition`). -/
+theorem nonempty_inter_Z_iff (hX : X.Nonempty) {n : ℕ} :
+    (ℓ.Z n ∩ X).Nonempty ↔ ℓ.birthScale X ≤ n :=
+  ⟨birthScale_le, fun h ↦ (nonempty_inter_Z_birthScale hX).mono
+    (inter_subset_inter_right (ℓ.Z_mono h))⟩
+
+/-- A nonempty set is born at a scale `≥ 1`, since `Z₀ = ∅`. -/
+theorem one_le_birthScale (hX : X.Nonempty) : 1 ≤ ℓ.birthScale X := by
+  by_contra! h
+  have := nonempty_inter_Z_birthScale (ℓ := ℓ) hX
+  rw [Nat.lt_one_iff.1 h, Z_zero, empty_inter] at this
+  exact not_nonempty_empty this
+
+/-- A set which meets the region of large fields at the order of the label is born at the latest
+there. -/
+theorem birthScale_le_ord (h : (ℓ.Z ord ∩ X).Nonempty) : ℓ.birthScale X ≤ ord :=
+  birthScale_le h
+
+/-- A larger nonempty set is born earlier. -/
+theorem birthScale_anti {Y : Finset (Site C.size)} (hX : X.Nonempty) (h : X ⊆ Y) :
+    ℓ.birthScale Y ≤ ℓ.birthScale X :=
+  birthScale_le ((nonempty_inter_Z_birthScale hX).mono (inter_subset_inter_left h))
+
+/-- **The count of [WL] `cor:unmatched-old`, with the volume of a cube**: a nonempty union `X` of
+cubes of `π_ord` meets the region of large fields at every scale `n` from its birth scale to the
+order of the label, there in a nonempty union of cubes of `π_n`, which contains at least `M⁴` points
+of `T^{(n)}`; so its history volume is at least `L⁴ M⁴` times the number `ord + 1 - b(X)` of these
+scales. -/
+theorem mul_le_historyVolume (hX : (C.pi ord ℓ.ord_le).IsUnion X) (hne : X.Nonempty) :
+    (ord + 1 - ℓ.birthScale X) * (C.L ^ 4 * C.M ^ 4) ≤ ℓ.historyVolume X := by
+  have hsub : Ico (ℓ.birthScale X) (ord + 1) ⊆ range (ord + 1) := fun n hn ↦
+    mem_range.2 (mem_Ico.1 hn).2
+  calc (ord + 1 - ℓ.birthScale X) * (C.L ^ 4 * C.M ^ 4)
+      = ∑ _n ∈ Ico (ℓ.birthScale X) (ord + 1), C.L ^ 4 * C.M ^ 4 := by
+        rw [sum_const, Nat.card_Ico, smul_eq_mul]
+    _ ≤ ∑ n ∈ Ico (ℓ.birthScale X) (ord + 1), C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X) := by
+        refine sum_le_sum fun n hn ↦ Nat.mul_le_mul_left _ ?_
+        obtain ⟨hbn, hn⟩ := mem_Ico.1 hn
+        have hn' : n ≤ ord := Nat.lt_succ_iff.1 hn
+        refine C.pow_four_le_pointCount (hn'.trans ℓ.ord_le) ((ℓ.isUnion_Z hn').inter
+          (hX.of_dvd (C.pi_side_dvd_pi_of_le hn' ℓ.ord_le))) ((nonempty_inter_Z_iff hne).2 hbn)
+    _ ≤ ℓ.historyVolume X := sum_le_sum_of_subset hsub
+
+/-- **The count of [WL] `cor:unmatched-old`**: the history volume of a nonempty union of cubes of
+`π_ord` is at least the number `ord + 1 - b(X)` of the scales from its birth to the order of the
+label ("in which every such scale contributes at least `L⁴`"). -/
+theorem sub_birthScale_le_historyVolume (hX : (C.pi ord ℓ.ord_le).IsUnion X) (hne : X.Nonempty) :
+    ord + 1 - ℓ.birthScale X ≤ ℓ.historyVolume X :=
+  (Nat.le_mul_of_pos_right _
+    (Nat.mul_pos (pow_pos C.L_pos 4) (pow_pos (pow_pos C.L_pos _) 4))).trans
+      (mul_le_historyVolume hX hne)
+
+variable {Y : Finset (C.pi ord ℓ.ord_le).Idx}
+
+/-- **The history volume of a component born at the latest at the scale `j`** is at least
+`ord + 1 - j` ([WL] `cor:unmatched-old`: for an unmatched term of run B, of the order `K' + 1`,
+born at the shared scale `0`, which is its scale `1`, this is `K' + 1`). -/
+theorem sub_le_historyVolume_of_birthScale_le (hY : Y ∈ ℓ.largeComponents) {j : ℕ}
+    (hj : ℓ.birthScale ((C.pi ord ℓ.ord_le).unionSites Y) ≤ j) :
+    ord + 1 - j ≤ ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites Y) :=
+  (Nat.sub_le_sub_left hj _).trans (sub_birthScale_le_historyVolume
+    (CubeGrid.isUnion_unionSites Y) (unionSites_nonempty_of_mem_largeComponents hY))
+
+/-- **A label which is not young at the scale `j` has a component of history volume at least
+`ord + 2 - j`** ([WL] `cor:unmatched-old`: for the terms of an old pair, of the orders `K'` and
+`K' + 1` and not young at the scales `K' - m` and `K' - m + 1`, this is `m + 2 ≥ m + 1`). -/
+theorem exists_add_two_le_historyVolume {j : ℕ} (h : ¬ ℓ.IsYoung j) :
+    ∃ Y ∈ ℓ.largeComponents, ord + 2 - j ≤ ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites Y) := by
+  simp only [IsYoung, not_forall, not_le, exists_prop] at h
+  obtain ⟨Y, hY, hb⟩ := h
+  refine ⟨Y, hY, le_trans ?_ (sub_le_historyVolume_of_birthScale_le hY (Nat.le_sub_one_of_lt hb))⟩
+  omega
+
+end Label
+
+end WilsonLoop
+
+end CoreLean

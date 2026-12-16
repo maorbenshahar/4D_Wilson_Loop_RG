@@ -139,23 +139,26 @@ theorem norm_tsum_sub_tsum_le_of_injective_split {α β E : Type*} [NormedAddCom
 `lem:matched-decomposition`, the proof of `thm:cauchy` in `sec:cauchy-proof`), for two numbers `W`
 (run A, the renormalised expectation `W_K(𝒞)`) and `W'` (run B, `W_{K+1}(𝒞)`): the difference
 `E^B_const - E^A_const` of the constants of the dressed loops of the two runs; the labelled terms
-of run A at its stopping step (`StoppingTerms W`) and those of run B with the constant of run A
-(`StoppingTerms W^{B,A}`, `W' = e^{E^B - E^A} W^{B,A}`, `eq:constant-swap`); the matching of
-the choices at the shared scales, an injection of the terms of run A into those of run B which
-sends `ℓ₀` to `ℓ₀` (`lem:matched-decomposition`); the young matched pairs; and the numbers
-`m + 1` and `K' + 1` which bound below the history volumes of a component of the terms of an old
-pair and of an unmatched term of run B (`cor:unmatched-old`, from `lem:matched-decomposition` and
-the growth of the regions).
+of run A at its stopping step `K'` (`StoppingTerms W K'`) and those of run B with the constant of
+run A at its stopping step `K' + 1` (`StoppingTerms W^{B,A} (K' + 1)`,
+`W' = e^{E^B - E^A} W^{B,A}`, `eq:constant-swap`); the matching of the choices at the shared
+scales, an injection of the terms of run A into those of run B which sends `ℓ₀` to `ℓ₀`
+(`lem:matched-decomposition`); the young matched pairs; and the numbers `m + 1` and `K' + 1` which
+bound below the history volumes of a component of the terms of an old pair and of an unmatched
+term of run B (`cor:unmatched-old`, from `lem:matched-decomposition` and the growth of the
+regions).
 
 The Lean does not pin these data down: as in `StoppingTerms`, the terms are existential, not tied
-to the densities of the two runs, and the matching, the young pairs and the history volumes are
-free fields.  Every pair of numbers has a presentation by one term in each run (with
-`constSwap = 0`, the identity matching and no young pairs); with it `TrivialPairBound r` says
-`|W' - W| ≤ 2 r`, `YoungPairBound r` holds for `r ≥ 0`, and there are no old pairs or unmatched
-terms.
-So the bounds of `TwoRunTermBounds` are, in Lean, equivalent to those of `TwoRunBounds`
-(compare `PhysicalQuotient.of_norm_le`); they take the source's form, and are tied to the
-construction once the densities are defined. -/
+to the densities of the two runs.  The history volumes are defined from the labels of the terms
+(`StoppingTerms.historyVolume`), but the matching is not yet tied to the labels, and the young
+pairs and the two lower bounds are free fields; the counts from which `cor:unmatched-old` derives
+the bounds are proved for each run (`StoppingTerms.sub_le_historyVolume_of_birthScale_le`,
+`StoppingTerms.exists_le_historyVolume_of_not_isYoung`).  Every pair of numbers has a
+presentation by one term in each run (with `constSwap = 0`, the identity matching and no young
+pairs); with it `TrivialPairBound r` says `|W' - W| ≤ 2 r`, `YoungPairBound r` holds for `r ≥ 0`,
+and there are no old pairs or unmatched terms.  So the bounds of `TwoRunTermBounds` are, in Lean,
+equivalent to those of `TwoRunBounds` (compare `PhysicalQuotient.of_norm_le`); they take the
+source's form, and are tied to the construction once the densities are defined. -/
 structure TwoRunTerms (W W' : ℂ) where
   /-- The difference `E^B_const - E^A_const` of the constants of the two runs. -/
   constSwap : ℂ
@@ -165,10 +168,13 @@ structure TwoRunTerms (W W' : ℂ) where
   swappedValue : ℂ
   /-- `W' = e^{E^B - E^A} W^{B,A}` ([WL] `eq:constant-swap`). -/
   eq_exp_constSwap_mul : W' = Complex.exp constSwap * swappedValue
+  /-- The stopping step `K'` of run A; that of run B is `K' + 1` ([WL] `lem:shared-parameters`(ii)).
+  -/
+  stopStep : ℕ
   /-- The labelled terms of run A at its stopping step. -/
-  runA : StoppingTerms W
+  runA : StoppingTerms W stopStep
   /-- The labelled terms of run B at its stopping step, with the constant of run A. -/
-  runB : StoppingTerms swappedValue
+  runB : StoppingTerms swappedValue (stopStep + 1)
   /-- The matching of the choices at the shared scales ([WL] `lem:matched-decomposition`). -/
   matching : runA.expansion.Index → runB.expansion.Index
   matching_injective : Function.Injective matching
@@ -253,7 +259,7 @@ theorem abs_sub_add_norm_sub_le {B I CP δ r₀ r : ℝ}
     (p := R.unmatchedVolume) (fun h ↦ h ⟨_, hm₀⟩)
     fun ℓ hℓ ↦ R.exists_le_historyVolume_of_notMem_range ℓ hℓ
   -- the masses and the numerators are absolutely summable
-  have hsZ : ∀ {W} (T : StoppingTerms W), Summable fun ℓ ↦ ‖T.mass ℓ‖ := fun T ↦
+  have hsZ : ∀ {W n} (T : StoppingTerms W n), Summable fun ℓ ↦ ‖T.mass ℓ‖ := fun T ↦
     T.hasSum_mass.summable.congr fun ℓ ↦ (Real.norm_of_nonneg (mass_nonneg ℓ)).symm
   have hsNA := R.runA.summable_norm_termNumerator hTA hLA hCP
   have hsNB := R.runB.summable_norm_termNumerator hTB hLB hCP

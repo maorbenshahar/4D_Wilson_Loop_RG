@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.TermExpansion
 import CoreLean.WilsonLoop.Proof.StoppingEstimates
+import CoreLean.WilsonLoop.Proof.HistoryVolume
 
 /-!
 # The labelled terms at the stopping step: the identity, the term bound, the large-field weight
@@ -30,9 +31,12 @@ labelled terms, and the latter follows from it.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.StoppingTerms W`: the labelled terms at the stopping step of a number `W`,
-  with the normalised dressed loops and the identity `W = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ`
-  ([WL] `thm:stopping-identity`).
+* `CoreLean.WilsonLoop.StoppingTerms W K'`: the labelled terms at the stopping step `K'` of a
+  number `W`, with their labels, the normalised dressed loops and the identity
+  `W = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` ([WL] `thm:stopping-identity`).
+* `StoppingTerms.Component`, `StoppingTerms.historyVolume`, `StoppingTerms.attachedWeight`: the
+  components `Z(ℓ)` of the labels and their history volumes and weights ([WL]
+  `eq:history-quantities`, `eq:attached-weight`).
 * `StoppingTerms.TermBound`: [WL] `lem:term-bound`.
 * `StoppingTerms.LargeFieldWeight`: [WL] `prop:large-field-weight`.
 * `StoppingTerms.LeadingWordBound`: the bound of the leading words on `ℓ₀` (proof of
@@ -46,6 +50,8 @@ labelled terms, and the latter follows from it.
 
 ## Main statements
 
+* `StoppingTerms.one_le_attachedWeight`, `StoppingTerms.TermBound.attachedWeight_le`:
+  `1 ≤ ω_A(X) ≤ e^{P(X)}` (the proof of [WL] `lem:term-bound`).
 * `StoppingTerms.toStoppingCombination`: the terms with the bounds of `lem:term-bound` and
   `prop:large-field-weight` give a `StoppingCombination`.
 * `StoppingTerms.le_norm_value_trivialTerm`: **[WL] `eq:trivial-term-from-below`**.
@@ -61,15 +67,20 @@ labelled terms, and the latter follows from it.
 
 * The densities of the construction are not yet defined in Lean, so that the labelled terms are
   existential data, as the presentation of `StoppingCombination` is: nothing ties the expansion to
-  `ϱ_{K'}`, and the history volumes and the weights of the components are free fields.  A
-  presentation by one term exists for every number (see `StoppingTerms`), so that the estimates
-  with the labelled terms are, up to the phase of `ℓ₀`, those of `StoppingEstimates`.  Once the
-  densities are defined, the tie is the equality of the measure of the expansion
-  (`TermExpansion.toMeasure`) with `ϱ_{K'}`.  What the structure adds to
-  `StoppingCombination` is the form of the source: the term values are expectations of functions
-  of the variables of the terms, the bounds are bounds of these functions on the supports of the
-  terms, the weights of `prop:large-field-weight` are products over the components with the
-  history volumes, and the lower bound of `ℓ₀` is derived from the form of its dressed loop.
+  `ϱ_{K'}`.  The labels of the terms are data too, but the components `Z(ℓ)`, their history
+  volumes `P(X)` and their weights `ω_A(X)` are *defined* from them
+  (`Proof/HistoryVolume.lean`), so that `P(X) ≥ L⁴ M⁴ > 0` on every component and
+  `1 ≤ ω_A(X) ≤ e^{P(X)}` is proved (`StoppingTerms.one_le_attachedWeight`,
+  `StoppingTerms.TermBound.attachedWeight_le`) from `C_{A,n} ≥ 0` and `eq:attached-condition`.
+  A presentation by one term still exists for every number (see `StoppingTerms`), so that the
+  estimates with the labelled terms are, up to the phase of `ℓ₀`, those of `StoppingEstimates`.
+  Once the densities are defined, the tie is the equality of the measure of the expansion
+  (`TermExpansion.toMeasure`) with `ϱ_{K'}`, the labels being those of its terms.  What the
+  structure adds to `StoppingCombination` is the form of the source: the term values are
+  expectations of functions of the variables of the terms, the bounds are bounds of these functions
+  on the supports of the terms, the weights of `prop:large-field-weight` are products over the
+  components of the labels with their history volumes, and the lower bound of `ℓ₀` is derived from
+  the form of its dressed loop.
 * "On the support of the term" is read as: at the variables at which the integrand of the term
   (the indicators times the exponential of the effective action) does not vanish.
 * `prop:large-field-weight` asks the numbers `ω(X)` to depend on `X` and its history only.  Since
@@ -132,22 +143,24 @@ end ExpansionTerm
 a number `W` (the renormalised expectation `W_K(𝒞)`): an expansion into terms on the space `G^𝓑`
 of the block fields on the positive bonds of `𝕋_{j_q}` (the labelled terms `ℓ` of `ϱ_{K'}`,
 `eq:density-expansion`, with their integrals `Z_ℓ`, `eq:term-integral`, and expectations,
-`eq:term-expectation`), the term `ℓ₀` without large fields, the components `Z(ℓ)` of the
-large-field regions with their history volumes `P(X)` (`eq:history-quantities`) and weights
-`ω_A(X)` (`eq:attached-weight`), and the normalised dressed loops `Ŵ_ℓ` (`def:dressed-loop`
-divided by `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`), with the form of `Ŵ_{ℓ₀}` and the identity
-`W = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` (`eq:stopping-identity`).
+`eq:term-expectation`), the labels of the terms at the step `K'` (Core `def:label`), the term `ℓ₀`
+without large fields, the constants `C_{A,n}` of the attached weights, and the normalised dressed
+loops `Ŵ_ℓ` (`def:dressed-loop` divided by `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`), with the form of `Ŵ_{ℓ₀}` and
+the identity `W = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` (`eq:stopping-identity`).  The components `Z(ℓ)` of the
+large-field regions (`StoppingTerms.Component`), their history volumes `P(X)`
+(`eq:history-quantities`, `StoppingTerms.historyVolume`) and their weights `ω_A(X)`
+(`eq:attached-weight`, `StoppingTerms.attachedWeight`) are defined from the labels.
 
-The Lean does not pin these data down: the terms are existential, not tied to `ϱ_{K'}`, and the
-history volumes `P(X)` and the weights `ω_A(X)` are free fields (`P ≡ 0` is allowed), to be
-defined from the region sequences of the labels together with the densities (module docstring).
-In particular every number `W` has a presentation by one term: one Dirac term, no components, and
-`Ŵ_{ℓ₀}` the constant `W` with `E_const = 0`, leading word `W` and family sum `0`.  With it,
-`TermBound B I` says `|W| ≤ e^{B + I}` (for `B, I ≥ 0`) and `LeadingWordBound y` says
-`|W - 1| ≤ y`.  So the content of the estimates of `StoppingTermEstimates` beyond
-`StoppingEstimates` is only the phase that `LeadingWordBound` carries: `e^{-E_const} Ŵ_{ℓ₀}` is
-close to `1`, not only `|Ŵ_{ℓ₀}|` bounded below. -/
-structure StoppingTerms (W : ℂ) where
+The Lean does not pin the terms down: they are existential, not tied to `ϱ_{K'}`, and their labels
+and the grids of the scales are data, to be tied to the construction together with the densities
+(module docstring).  In particular every number `W` has a presentation by one term: one Dirac term,
+whose label has `Ω_n = Λ_n = 𝕋` for `n ≤ K'` (no components), and `Ŵ_{ℓ₀}` the constant `W` with
+`E_const = 0`, leading word `W` and family sum `0`.  With it, `TermBound B I` says
+`|W| ≤ e^{B + I}` (for `B, I ≥ 0`) and `LeadingWordBound y` says `|W - 1| ≤ y`.  So the content
+of the estimates of `StoppingTermEstimates` beyond `StoppingEstimates` is only the phase that
+`LeadingWordBound` carries: `e^{-E_const} Ŵ_{ℓ₀}` is close to `1`, not only `|Ŵ_{ℓ₀}|` bounded
+below. -/
+structure StoppingTerms (W : ℂ) (K' : ℕ) where
   /-- The space `G^𝓑` of the block fields on the positive bonds of `𝕋_{j_q}`. -/
   Space : Type
   [measurableSpace : MeasurableSpace Space]
@@ -155,19 +168,18 @@ structure StoppingTerms (W : ℂ) where
   expansion : TermExpansion.{0, 0, 0} Space
   /-- The term `ℓ₀` whose large-field region `Z_{K'}` is empty. -/
   trivialTerm : expansion.Index
-  /-- The components `Z(ℓ)` of the large-field region of a term at the step `K'`. -/
-  Component : expansion.Index → Type
-  [fintype : ∀ ℓ, Fintype (Component ℓ)]
-  /-- `Z(ℓ) = ∅` if and only if `ℓ = ℓ₀` ([WL] `sec:identity`). -/
-  isEmpty_component_iff : ∀ ℓ, IsEmpty (Component ℓ) ↔ ℓ = trivialTerm
-  /-- The history volume `P(X)` of a component ([WL] `eq:history-quantities`).  A free field: it
-  is to be defined from the region sequence of the label. -/
-  historyVolume : ∀ ℓ, Component ℓ → ℝ
-  /-- `P(X) ≥ 0`: it is a weighted count of points. -/
-  historyVolume_nonneg : ∀ ℓ X, 0 ≤ historyVolume ℓ X
-  /-- The weight `ω_A(X)` of the costs of the history of a component ([WL] `eq:attached-weight`).
-  A free field, like `historyVolume`. -/
-  attachedWeight : ∀ ℓ, Component ℓ → ℝ
+  /-- The grids of the scales `n ≤ K'` of the run (the cube system of the Core, with `K' ≤ k`). -/
+  cubeSystem : CubeSystem
+  /-- The label of a term at the step `K'`: its sequences of domains `Ω_n`, `Λ_n`, `S_n`, `n ≤ K'`,
+  with its relic regions (Core `def:label`); the regions of large fields `Z_n = Λ_nᶜ` give the
+  components `Z(ℓ)` and their histories. -/
+  label : expansion.Index → Label cubeSystem K'
+  /-- The term `ℓ₀` is the one whose large-field region `Z_{K'}` is empty ([WL] `sec:identity`). -/
+  Z_eq_empty_iff : ∀ ℓ, (label ℓ).Z K' = ∅ ↔ ℓ = trivialTerm
+  /-- The constants `C_{A,n}` of the attached weights ([WL] `eq:attached-weight`). -/
+  attachedConst : ℕ → ℝ
+  /-- `C_{A,n} ≥ 0`: a sum of nonnegative constants ([WL] `eq:attached-weight`). -/
+  attachedConst_nonneg : ∀ n, 0 ≤ attachedConst n
   /-- The normalised dressed loop `Ŵ_ℓ` of the step `K'` on the term `ℓ`, a function of the
   variables of the term ([WL] `thm:stopping-identity`). -/
   dressedLoop : ∀ ℓ, (expansion.term ℓ).Field → ℂ
@@ -194,9 +206,64 @@ structure StoppingTerms (W : ℂ) where
 
 namespace StoppingTerms
 
-attribute [instance] measurableSpace fintype
+attribute [instance] measurableSpace
 
-variable {W : ℂ} (T : StoppingTerms W)
+variable {W : ℂ} {K' : ℕ} (T : StoppingTerms W K')
+
+/-- The components `Z(ℓ)` of the large-field region of a term at the step `K'`
+(`Label.largeComponents`), unions of cubes of `π_{K'}`. -/
+def Component (ℓ : T.expansion.Index) : Type :=
+  (T.label ℓ).largeComponents
+
+instance (ℓ : T.expansion.Index) : Fintype (T.Component ℓ) :=
+  inferInstanceAs (Fintype (T.label ℓ).largeComponents)
+
+variable {T} in
+/-- The fine sites of a component, a nonempty union of cubes of `π_{K'}`. -/
+def Component.sites {ℓ : T.expansion.Index} (X : T.Component ℓ) :
+    Finset (Site T.cubeSystem.size) :=
+  (T.cubeSystem.pi K' (T.label ℓ).ord_le).unionSites X.1
+
+/-- The history volume `P(X) = ∑_{n ≤ K'} L⁴ |Z_n ∩ X|_n` of a component ([WL]
+`eq:history-quantities`, `Label.historyVolume`). -/
+def historyVolume (ℓ : T.expansion.Index) (X : T.Component ℓ) : ℝ :=
+  (T.label ℓ).historyVolume X.sites
+
+/-- `P(X) ≥ 0`: it is a weighted count of points. -/
+theorem historyVolume_nonneg (ℓ : T.expansion.Index) (X : T.Component ℓ) :
+    0 ≤ T.historyVolume ℓ X :=
+  Nat.cast_nonneg _
+
+/-- The weight `ω_A(X) = exp(∑_{n ≤ K'} C_{A,n} #_n(Z_n ∩ X))` of the costs of the history of a
+component ([WL] `eq:attached-weight`, `Label.attachedWeight`). -/
+def attachedWeight (ℓ : T.expansion.Index) (X : T.Component ℓ) : ℝ :=
+  (T.label ℓ).attachedWeight T.attachedConst X.sites
+
+/-- `ω_A(X) ≥ 1` ([WL], the end of the proof of `lem:term-bound`). -/
+theorem one_le_attachedWeight (ℓ : T.expansion.Index) (X : T.Component ℓ) :
+    1 ≤ T.attachedWeight ℓ X :=
+  Label.one_le_attachedWeight T.attachedConst_nonneg _
+
+/-- `Z(ℓ) = ∅` if and only if `ℓ = ℓ₀` ([WL] `sec:identity`). -/
+theorem isEmpty_component_iff (ℓ : T.expansion.Index) :
+    IsEmpty (T.Component ℓ) ↔ ℓ = T.trivialTerm := by
+  rw [← T.Z_eq_empty_iff, ← Label.largeComponents_eq_empty_iff, Component,
+    Finset.isEmpty_coe_sort]
+
+/-- **A component born at the latest at the scale `j` has history volume at least `K' + 1 - j`**
+([WL] `cor:unmatched-old`, `Label.sub_le_historyVolume_of_birthScale_le`): it meets the regions of
+large fields at all the scales from its birth to the step `K'`. -/
+theorem sub_le_historyVolume_of_birthScale_le {ℓ : T.expansion.Index} (X : T.Component ℓ)
+    {j : ℕ} (hj : (T.label ℓ).birthScale X.sites ≤ j) :
+    ((K' + 1 - j : ℕ) : ℝ) ≤ T.historyVolume ℓ X :=
+  Nat.cast_le.2 (Label.sub_le_historyVolume_of_birthScale_le X.2 hj)
+
+/-- **A term which is not young at the scale `j` has a component of history volume at least
+`K' + 2 - j`** ([WL] `cor:unmatched-old`, `Label.exists_add_two_le_historyVolume`). -/
+theorem exists_le_historyVolume_of_not_isYoung {ℓ : T.expansion.Index} {j : ℕ}
+    (h : ¬ (T.label ℓ).IsYoung j) : ∃ X, ((K' + 2 - j : ℕ) : ℝ) ≤ T.historyVolume ℓ X :=
+  let ⟨Y, hY, hle⟩ := Label.exists_add_two_le_historyVolume h
+  ⟨⟨Y, hY⟩, Nat.cast_le.2 hle⟩
 
 /-- The term `ℓ₀` has no components. -/
 instance isEmpty_component_trivialTerm : IsEmpty (T.Component T.trivialTerm) :=
@@ -210,13 +277,15 @@ abbrev value (ℓ : T.expansion.Index) : ℂ := (T.expansion.term ℓ).expect (T
 
 /-- **[WL] `lem:term-bound`**, with the constants `B = B_E(𝒞)` and `I = I_*(𝒞)`: on the support of
 every term `|Ŵ_ℓ| ≤ e^{B + I} ∏_{X ∈ Z(ℓ)} ω_A(X)` (`eq:term-bound`), on the support of `ℓ₀` the
-sum over the nonempty families is at most `e^{I} - 1`, and `1 ≤ ω_A(X) ≤ e^{P(X)}` (under
-`eq:attached-condition`); and the constant of the dressed loops is at most `B`
-(`def:dressed-loop`(iv) with `cor:remainder-sum`, used in the proof).
+sum over the nonempty families is at most `e^{I} - 1`, and the constants `C_{A,n}` satisfy
+`eq:attached-condition`, which "holds for `γ_q` small"; and the constant of the dressed loops is
+at most `B` (`def:dressed-loop`(iv) with `cor:remainder-sum`, used in the proof).
 
-The lemma states `ω_A(X) ≤ e^{C_P P(X)}`; its proof shows `ω_A(X) ≤ e^{P(X)}`, which
-`lem:old-component` uses ("as the proof of Lemma `lem:term-bound` shows"), and which gives the
-statement since `C_P ≥ 1` (`TermBound.attachedWeight_le_exp_mul`). -/
+The lemma concludes `1 ≤ ω_A(X) ≤ e^{C_P P(X)}` from `eq:attached-condition`; its proof shows
+`ω_A(X) ≤ e^{P(X)}`, which `lem:old-component` uses ("as the proof of Lemma `lem:term-bound`
+shows").  Here both are proved from the definitions of the weights and the history volumes:
+`one_le_attachedWeight`, `TermBound.attachedWeight_le` and `TermBound.attachedWeight_le_exp_mul`
+(since `C_P ≥ 1`). -/
 structure TermBound (B I : ℝ) : Prop where
   /-- `|E_const,K'| ≤ B_E(𝒞)` ([WL] `def:dressed-loop`(iv), `cor:remainder-sum`). -/
   norm_loopConstant_le : ‖T.loopConstant‖ ≤ B
@@ -226,10 +295,9 @@ structure TermBound (B I : ℝ) : Prop where
   /-- The sum over the nonempty families on `ℓ₀` is at most `e^{I_*(𝒞)} - 1`. -/
   norm_familySum_le : ∀ x, (T.expansion.term T.trivialTerm).integrand x ≠ 0 →
     ‖T.familySum x‖ ≤ Real.exp I - 1
-  /-- `ω_A(X) ≥ 1`. -/
-  one_le_attachedWeight : ∀ ℓ X, 1 ≤ T.attachedWeight ℓ X
-  /-- `ω_A(X) ≤ e^{P(X)}`, under [WL] `eq:attached-condition` (the proof of `lem:term-bound`). -/
-  attachedWeight_le : ∀ ℓ X, T.attachedWeight ℓ X ≤ Real.exp (T.historyVolume ℓ X)
+  /-- [WL] `eq:attached-condition`: `C_{A,n} ≤ L⁴ (M R_n)⁴` for `n ≤ K'`. -/
+  attachedConst_le : ∀ n ≤ K', T.attachedConst n ≤
+    T.cubeSystem.L ^ 4 * (T.cubeSystem.M * T.cubeSystem.R n) ^ 4
 
 /-- **[WL] `prop:large-field-weight`**, with the constants `C_P` and `δ = δ_LF`: `Z_{ℓ₀} > 0`, and
 for every choice of numbers `1 ≤ ω(X) ≤ e^{C_P P(X)}`, one for each component of each term,
@@ -256,6 +324,12 @@ variable {T}
 theorem mass_nonneg (ℓ : T.expansion.Index) : 0 ≤ T.mass ℓ :=
   ENNReal.toReal_nonneg
 
+/-- `ω_A(X) ≤ e^{P(X)}` under [WL] `eq:attached-condition` (the end of the proof of
+`lem:term-bound`, `Label.attachedWeight_le_exp_historyVolume`). -/
+theorem TermBound.attachedWeight_le {B I : ℝ} (hT : T.TermBound B I) (ℓ : T.expansion.Index)
+    (X : T.Component ℓ) : T.attachedWeight ℓ X ≤ Real.exp (T.historyVolume ℓ X) :=
+  Label.attachedWeight_le_exp_historyVolume hT.attachedConst_le _
+
 theorem LargeFieldWeight.mass_trivialTerm_pos {CP δ : ℝ} (h : T.LargeFieldWeight CP δ) :
     0 < T.mass T.trivialTerm :=
   ENNReal.toReal_pos h.mass_trivialTerm_ne_zero (T.expansion.mass_ne_top T.totalMass_ne_top _)
@@ -279,7 +353,7 @@ theorem TermBound.norm_value_le {B I : ℝ} (hT : T.TermBound B I) (ℓ : T.expa
     ‖T.value ℓ‖ ≤ Real.exp (B + I) * ∏ X, T.attachedWeight ℓ X :=
   (T.expansion.term ℓ).norm_expect_le (T.expansion.mass_ne_top T.totalMass_ne_top ℓ)
     (mul_nonneg (Real.exp_pos _).le
-      (zero_le_one.trans (Finset.one_le_prod₀ fun X _ ↦ hT.one_le_attachedWeight ℓ X)))
+      (zero_le_one.trans (Finset.one_le_prod₀ fun X _ ↦ T.one_le_attachedWeight ℓ X)))
     (ExpansionTerm.ae_weighted_of_integrand_ne_zero (hT.norm_dressedLoop_le ℓ))
 
 /-- **The convex combination of [WL] `thm:stopping-identity`** with the bounds of `lem:term-bound`
@@ -296,16 +370,16 @@ def toStoppingCombination {B I CP δ : ℝ} (hT : T.TermBound B I) (hLF : T.Larg
   trivialTerm := T.trivialTerm
   mass_nonneg := mass_nonneg
   mass_trivialTerm_pos := hLF.mass_trivialTerm_pos
-  one_le_cost ℓ := Finset.one_le_prod₀ fun X _ ↦ hT.one_le_attachedWeight ℓ X
+  one_le_cost ℓ := Finset.one_le_prod₀ fun X _ ↦ T.one_le_attachedWeight ℓ X
   cost_trivialTerm := prod_attachedWeight_trivialTerm
   summable_mass_mul_cost :=
-    (hLF.summable_and_tsum_le _ hT.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCP)).1
+    (hLF.summable_and_tsum_le _ T.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCP)).1
   eq_tsum := by
     refine T.eq_tsum.trans (tsum_congr fun ℓ ↦ ?_)
     rw [TermExpansion.weight, ← (T.expansion.hasSum_mass_toReal T.totalMass_ne_top).tsum_eq]
   norm_value_le ℓ _ := hT.norm_value_le ℓ
   tsum_mass_mul_cost_le :=
-    (hLF.summable_and_tsum_le _ hT.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCP)).2
+    (hLF.summable_and_tsum_le _ T.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCP)).2
 
 /-- **[WL] `eq:trivial-term-from-below`**: if the constant of the dressed loops is at most `B`,
 the sum over the nonempty families on `ℓ₀` at most `e^I - 1` (`lem:term-bound`), and the leading
@@ -410,7 +484,7 @@ convex-combination bound (`eq:uniform-bound-split`) of the identity at the stopp
 bounds of `lem:term-bound` and `prop:large-field-weight`. -/
 theorem norm_le {B I CP δ : ℝ} (hT : T.TermBound B I) (hLF : T.LargeFieldWeight CP δ)
     (hCP : 1 ≤ CP) : ‖W‖ ≤ Real.exp (B + I) * (1 + δ) := by
-  have hω := hLF.summable_and_tsum_le _ hT.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCP)
+  have hω := hLF.summable_and_tsum_le _ T.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCP)
   rw [T.eq_tsum]
   exact T.expansion.norm_tsum_weight_smul_le
     (fun h ↦ hLF.mass_trivialTerm_ne_zero
@@ -424,7 +498,7 @@ theorem norm_le {B I CP δ : ℝ} (hT : T.TermBound B I) (hLF : T.LargeFieldWeig
 theorem summable_norm_termNumerator {B I CP δ : ℝ} (hT : T.TermBound B I)
     (hLF : T.LargeFieldWeight CP δ) (hCP : 1 ≤ CP) :
     Summable fun ℓ ↦ ‖T.termNumerator ℓ‖ := by
-  refine (((hLF.summable_and_tsum_le _ hT.one_le_attachedWeight
+  refine (((hLF.summable_and_tsum_le _ T.one_le_attachedWeight
     (hT.attachedWeight_le_exp_mul hCP)).1).mul_left (Real.exp (B + I))).of_nonneg_of_le
     (fun _ ↦ norm_nonneg _) fun ℓ ↦ ?_
   rw [termNumerator, norm_mul, Complex.norm_real, Real.norm_of_nonneg (mass_nonneg ℓ),
@@ -532,7 +606,7 @@ theorem summable_and_tsum_indicator_norm_le {B I CP δ p : ℝ} (hT : T.TermBoun
   obtain ⟨h₁, h₁'⟩ := hLF.summable_and_tsum_indicator_le (zero_le_one.trans hCP)
     (fun _ _ ↦ 1) (fun _ _ ↦ le_rfl) (fun ℓ X ↦ by simp) hS₀ hS
   obtain ⟨h₂, h₂'⟩ := hLF.summable_and_tsum_indicator_le (sub_nonneg.2 hCP)
-    T.attachedWeight hT.one_le_attachedWeight (fun ℓ X ↦ by
+    T.attachedWeight T.one_le_attachedWeight (fun ℓ X ↦ by
       simpa using hT.attachedWeight_le ℓ X) hS₀ hS
   simp only [Finset.prod_const_one, mul_one] at h₁ h₁'
   have hterm : ∀ ℓ, S.indicator (fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ℓ ≤
@@ -590,7 +664,7 @@ structure StoppingTermEstimates (Λstar : ℝ) (mT q : ℕ)
   exists_stoppingTerms : ∀ g, 0 < g → g ≤ rg.constants.γ₀ →
     ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar → rg.constants.qsharp E.repConst g ≤ q →
     ∀ K, rg.stoppingIndex g q < K →
-      ∃ T : StoppingTerms (rg.renormExpect mT q g E K),
+      ∃ T : StoppingTerms (rg.renormExpect mT q g E K) (K - rg.stoppingIndex g q),
         T.TermBound (remainderSum g E.data) (insertionTotal g E.data) ∧
         T.LargeFieldWeight historyConstant (largeFieldWeight g) ∧
         (E.SmallDiameter → (∀ p ∈ E.loops, flatRate g * (p.1.perimeter : ℝ) ^ 2 ≤ flatThreshold) →

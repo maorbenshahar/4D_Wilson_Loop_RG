@@ -151,7 +151,11 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `StoppingTerms.LargeFieldWeight` of the remaining statement, from which the bound of the terms
    is `StoppingTerms.norm_le` (**proved**), and the theorem from the estimates of the stopping
    step is `RGConstruction.HasStoppingEstimates.uniformBound` (**proved**); the conclusion is
-   `RGConstruction.UniformBound`.
+   `RGConstruction.UniformBound`.  The components of the terms, their history volumes
+   (`eq:history-quantities`) and their attached weights (`eq:attached-weight`) are defined from
+   the labels of the terms (`Label.historyVolume`, `Label.attachedWeight`,
+   `Proof/HistoryVolume.lean`), and `1 ≤ ω_A(X) ≤ e^{P(X)}` under `eq:attached-condition` is
+   `Label.attachedWeight_le_exp_historyVolume` (**proved**).
 8. `thm:cauchy` (`RGConstruction.CutoffComparison`; in the remaining statement, the matched
    labelled terms of two runs `RGConstruction.HasTwoRunTermBounds` from which it follows), by two
    runs on common lattices
@@ -169,7 +173,11 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    predicates `TwoRunTerms.TrivialPairBound` (`lem:trivial-pair`) and
    `TwoRunTerms.YoungPairBound` (`prop:young-pairs`), and their bounds `TwoRunTermBounds` are the
    conclusion of the remaining statement; `lem:old-component` is
-   `StoppingTerms.summable_and_tsum_indicator_norm_le`, the two-run bound of §11.2 with
+   `StoppingTerms.summable_and_tsum_indicator_norm_le`, the count of `cor:unmatched-old` in each
+   run (the history volume of a component is at least the number of the scales from its birth
+   scale on) is `Label.sub_birthScale_le_historyVolume` with its forms
+   `Label.sub_le_historyVolume_of_birthScale_le` and `Label.exists_add_two_le_historyVolume`, the
+   two-run bound of §11.2 with
    `cor:unmatched-old` is `TwoRunTerms.abs_sub_add_norm_sub_le`, the physical quotient is
    `TwoRunTerms.toPhysicalQuotient`, the bounds on two runs follow by
    `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, and the last step, the physical quotient
