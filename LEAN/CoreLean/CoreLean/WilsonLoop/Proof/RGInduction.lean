@@ -93,13 +93,14 @@ The Lean does not pin the labelled terms down: they are existential, not tied to
 Their components, history volumes and attached weights are defined from their labels (Core
 `def:label`; `StoppingTerms.historyVolume`, `StoppingTerms.attachedWeight`), and the young pairs
 of two runs from the labels of run A (`TwoRunTerms.IsYoung`), but the labels and the matchings of
-two runs, tied to the labels at the shared scales, are data.  Every number has a
-presentation by one term (`StoppingTerms`), and every pair of numbers one by one term in each run
-(`TwoRunTerms`).  Hence the two-run half of this statement is equivalent to the old conclusion
-`HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`), and the stopping half
-is slightly stronger than `HasStoppingEstimates`, because `StoppingTerms.LeadingWordBound`
-carries the phase of the term `ℓ₀`.  What the statement adds is the form of the source, in which
-its proof is to be written once the densities are defined. -/
+two runs, tied to the labels at the shared scales, are data.  For the odd `L ≥ 2^52` of this
+statement every number has a presentation by one term (`StoppingTerms`), and every pair of numbers
+one by one term in each run (`TwoRunTerms`); the presentations need an odd `L ≥ 3`, the blocking
+factor of a cube system.  Hence the two-run half of this statement is equivalent to the old
+conclusion `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`), and the
+stopping half is slightly stronger than `HasStoppingEstimates`, because
+`StoppingTerms.LeadingWordBound` carries the phase of the term `ℓ₀`.  What the statement adds is
+the form of the source, in which its proof is to be written once the densities are defined. -/
 theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -148,6 +149,10 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   have _ := @TwoRunTerms.exists_le_historyVolume_of_notMem_range
   have _ := @Label.AgreeShifted.not_isYoung_succ
   have _ := @Label.AgreeShifted.birthScale_blockPreimage
+  -- The young pairs of the two runs agree (eq:young-old, for both terms of a pair), and the cube
+  -- system with one more step is a cube system of run B (lem:shared-parameters(i)).
+  have _ := @TwoRunTerms.isYoung_iff
+  have _ := @CubeSystem.isShift_succ
   -- Planned: the step coefficients `c K ḡ j χ` defined from the reference gas of ℓ₀ ([WL]
   -- eq:line-coefficient, eq:corner-coefficient, def:r-coefficients) as
   -- `StepCoefficients.ofGases S R`, with the `𝐑`-gases `R` given exactly at the `𝐑`-steps

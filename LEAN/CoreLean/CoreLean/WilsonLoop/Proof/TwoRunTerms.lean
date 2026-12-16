@@ -60,8 +60,9 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
 ## Implementation notes
 
 * As in `StoppingTerms`, the terms of the two runs are existential data: the matching is tied to
-  the labels (`TwoRunTerms.label_agree`, `TwoRunTerms.mem_range_matching_iff`) but not to the
-  choices of the construction until the densities are defined, and a presentation by one
+  the labels (`TwoRunTerms.label_agree`, `TwoRunTerms.matching_Z_one_eq_empty`,
+  `TwoRunTerms.mem_range_matching_of_Z_one_eq_empty`) but not to the choices of the construction
+  until the densities are defined, and for an odd `L ≥ 3` a presentation by one
   term in each run exists for every pair of numbers (see `TwoRunTerms`), so that
   `TwoRunTermBounds` is, in Lean, equivalent to `TwoRunBounds`.
 * [WL] states `lem:trivial-pair` and `prop:young-pairs` as bounds of the change of
@@ -154,29 +155,37 @@ run A at its stopping step `K' + 1` (`StoppingTerms W^{B,A} L (K' + 1)`,
 shift of that of run A (`lem:shared-parameters`, `CubeSystem.IsShift`); and the matching of the
 choices at the shared scales, an injection of the terms of run A into those of run B under which
 matched terms have the same labels at the shared scales `j ≥ 1` (Supplement `S-lem:matched-terms`,
-`Label.AgreeShifted`), and whose range is the set of the terms of run B with no large field at the
-extra step, `Z^B_1 = ∅` (`lem:matched-decomposition`).
+`Label.AgreeShifted`), which sends `ℓ₀` to `ℓ₀`, whose range has no large field at the extra step,
+`Z^B_1 = ∅`, and contains every term of run B with none (`lem:matched-decomposition`).
 
 From these, the young pairs (`TwoRunTerms.IsYoung`, `eq:young-old`) are defined, and the lower
 bounds `m + 1` and `K' + 1` of the history volumes of a component of the terms of an old pair and
 of an unmatched term of run B are proved (`cor:unmatched-old`:
 `TwoRunTerms.exists_le_historyVolume_of_not_isYoung`,
-`TwoRunTerms.exists_le_historyVolume_of_notMem_range`), as is the matching of the all-small-field
-terms (`TwoRunTerms.matching_trivialTerm`).
+`TwoRunTerms.exists_le_historyVolume_of_notMem_range`), as is the agreement of the young pairs of
+the two runs (`TwoRunTerms.isYoung_iff`).
 
 The Lean does not pin these data down: as in `StoppingTerms`, the terms are existential, not tied
-to the densities of the two runs.  Every pair of numbers has a presentation by one term in each
-run (with `constSwap = 0`, the labels `Label.top` and the identity matching); with it
+to the densities of the two runs.  For an odd `L ≥ 3` (the blocking factors of the cube systems,
+`Scales.odd_L`, `Scales.three_le_L`; for other `L` there are no `StoppingTerms`), every pair of
+numbers has a presentation by one term in each run (with `constSwap = 0`, the cube systems `C` and
+`CubeSystem.succ C`, the labels `Label.top` and the identity matching); with it
 `TrivialPairBound r` says `|W' - W| ≤ 2 r`, `YoungPairBound r` holds for `r ≥ 0`, and there are no
 old pairs or unmatched terms.  So the bounds of `TwoRunTermBounds` are, in Lean, equivalent to
 those of `TwoRunBounds` (compare `PhysicalQuotient.of_norm_le`); they take the source's form, and
 are tied to the construction once the densities are defined.
 
-The last field encodes `lem:matched-decomposition` with Supplement `S-lem:matched-terms` in the
-form in which the proof of `cor:unmatched-old` uses it: an unmatched term of run B has a large
-field at the extra step, and a matched one has none.  The source states the first as "a component
-which contains a region born at the shared scale `0`", which is the same, since the regions of
-large fields increase (`Label.Z_mono`). -/
+The last two fields encode `lem:matched-decomposition` with Supplement `S-lem:matched-terms` in the
+form in which the proof of `cor:unmatched-old` uses it.  A matched term of run B has no large
+field at the extra step (`matching_Z_one_eq_empty`): its choices there are trivial.  An unmatched
+term of run B has one (`mem_range_matching_of_Z_one_eq_empty`, **tentative**): the source says
+that it "has a component of its region of large fields at the stopping step which contains a
+region born at the shared scale `0`", but its proof covers only the terms which still carry that
+region, and an operation may treat it later (Core `lem:relic-reach`(i): an operation sets
+`Λ_j ∪ 𝒵` at the scales `j < n`, `Label.rLabel`, `Core/RLabel.lean`), leaving `Z^B_1 = ∅` on a
+term whose extra step was not trivial.  Only the bound of the unmatched terms uses the tentative
+half (`exists_le_historyVolume_of_notMem_range`, hence `abs_sub_add_norm_sub_le`,
+`toPhysicalQuotient` and `TwoRunTermBounds.toTwoRunBounds`). -/
 structure TwoRunTerms (W W' : ℂ) (L K' : ℕ) where
   /-- The difference `E^B_const - E^A_const` of the constants of the two runs. -/
   constSwap : ℂ
@@ -200,10 +209,19 @@ structure TwoRunTerms (W W' : ℂ) (L K' : ℕ) where
   /-- Matched terms have the same labels at the shared scales `j ≥ 1` and the same relic regions
   ([WL] `lem:matched-decomposition`, Supplement `S-lem:matched-terms`). -/
   label_agree : ∀ ℓ, (runA.label ℓ).AgreeShifted (runB.label (matching ℓ))
-  /-- The matched terms of run B are those with no large field at the extra step ([WL]
-  `lem:matched-decomposition`: the terms whose choices at the extra step are trivial; the others
-  have a region of large fields born at the shared scale `0`). -/
-  mem_range_matching_iff : ∀ ℓ, ℓ ∈ Set.range matching ↔ (runB.label ℓ).Z 1 = ∅
+  /-- The all-small-field terms are matched: all the choices of `ℓ₀` are trivial ([WL]
+  `lem:matched-decomposition`). -/
+  matching_trivialTerm : matching runA.trivialTerm = runB.trivialTerm
+  /-- A matched term of run B has no large field at the extra step: its choices there are trivial
+  ([WL] `lem:matched-decomposition`, Supplement `S-lem:matched-terms`). -/
+  matching_Z_one_eq_empty : ∀ ℓ, (runB.label (matching ℓ)).Z 1 = ∅
+  /-- **Tentative.**  A term of run B with no large field at the extra step is matched ([WL]
+  `lem:matched-decomposition`, last sentence, in contrapositive: every other term has a region of
+  large fields born at the shared scale `0`).  The source's proof covers only the terms which still
+  carry that region at the stopping step; an operation which treats it later sets `Λ_j ∪ 𝒵` at the
+  scales `j < n` (Core `lem:relic-reach`(i), `Label.rLabel`) and may leave `Z^B_1 = ∅`.  Only
+  `exists_le_historyVolume_of_notMem_range` uses this field. -/
+  mem_range_matching_of_Z_one_eq_empty : ∀ ℓ, (runB.label ℓ).Z 1 = ∅ → ℓ ∈ Set.range matching
 
 /-- The lower bound `m + 1`, `m = ⌊K'/2⌋` ([WL] `eq:young-old`), of a history volume of the terms
 of an old pair at the stopping step `K'` of run A ([WL] `cor:unmatched-old`). -/
@@ -219,24 +237,19 @@ namespace TwoRunTerms
 
 variable {W W' : ℂ} {L K' : ℕ} (R : TwoRunTerms W W' L K')
 
-/-- **The all-small-field terms are matched** ([WL] `lem:matched-decomposition`): the term `ℓ₀` of
-run B has no large field, so it is matched, and its partner has no large field at the shared
-scale `K'`, so it is `ℓ₀`. -/
-theorem matching_trivialTerm : R.matching R.runA.trivialTerm = R.runB.trivialTerm := by
-  have hB := (R.runB.Z_eq_empty_iff R.runB.trivialTerm).2 rfl
-  obtain ⟨a, ha⟩ := (R.mem_range_matching_iff R.runB.trivialTerm).2
-    (Finset.subset_empty.1 (hB ▸ (R.runB.label _).Z_mono (Nat.le_add_left 1 K')))
-  rw [← ha] at hB ⊢
-  refine congrArg R.matching ((R.runA.Z_eq_empty_iff a).1 ?_).symm
-  rcases Nat.eq_zero_or_pos K' with rfl | hK
-  · exact Label.Z_zero _
-  · exact ((R.label_agree a).Z_succ_eq_empty_iff R.cubeSystem_isShift hK).1 hB
-
-/-- **The young matched pairs** ([WL] `eq:young-old`): every component of the term of run A is born
-at a scale `≥ K' - m`, `m = ⌊K'/2⌋`.  The components of the matched term of run B are then born
-at the scales `≥ K' - m + 1` of run B, the same shared scales (`Label.AgreeShifted`). -/
+/-- **The young matched pairs** ([WL] `eq:young-old`: "every component of its terms has
+`b(X) ≥ K' - m`", `m = ⌊K'/2⌋`): every component of the term of run A is born at a scale
+`≥ K' - m`.  This is the source's condition: the components of the matched term of run B are then
+exactly born at the scales `≥ K' - m + 1` of run B, the same shared scales (`isYoung_iff`). -/
 def IsYoung (ℓ : R.runA.expansion.Index) : Prop :=
   (R.runA.label ℓ).IsYoung (K' - K' / 2)
+
+/-- **Both terms of a young pair are young** ([WL] `eq:young-old`): the term of run A is young at
+the scale `K' - m` iff the matched term of run B is young at the scale `K' - m + 1`, the same shared
+scale (`Label.AgreeShifted.isYoung_succ_iff`, with `Z^B_1 = ∅` on the matched terms). -/
+theorem isYoung_iff (ℓ : R.runA.expansion.Index) :
+    R.IsYoung ℓ ↔ (R.runB.label (R.matching ℓ)).IsYoung (K' - K' / 2 + 1) :=
+  ((R.label_agree ℓ).isYoung_succ_iff R.cubeSystem_isShift (R.matching_Z_one_eq_empty ℓ)).symm
 
 /-- The pair of the all-small-field terms is young: `ℓ₀` has no components. -/
 theorem isYoung_trivialTerm : R.IsYoung R.runA.trivialTerm := fun _ hX ↦
@@ -245,10 +258,12 @@ theorem isYoung_trivialTerm : R.IsYoung R.runA.trivialTerm := fun _ hX ↦
 
 /-- **An unmatched term of run B has a component of history volume at least `K' + 1`** ([WL]
 `cor:unmatched-old`, from `lem:matched-decomposition`): it has a large field at the extra step,
-the scale `1` of run B, and that lies in a component born at the latest at the scale `1`. -/
+the scale `1` of run B, and that lies in a component born at the latest at the scale `1`.  It uses
+the tentative field `mem_range_matching_of_Z_one_eq_empty`. -/
 theorem exists_le_historyVolume_of_notMem_range {ℓ : R.runB.expansion.Index}
     (hℓ : ℓ ∉ range R.matching) : ∃ X, unmatchedVolume K' ≤ R.runB.historyVolume ℓ X := by
-  obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.2 (mt (R.mem_range_matching_iff ℓ).2 hℓ)
+  obtain ⟨x, hx⟩ :=
+    Finset.nonempty_iff_ne_empty.2 (mt (R.mem_range_matching_of_Z_one_eq_empty ℓ) hℓ)
   obtain ⟨Y, hY, hb⟩ :=
     (R.runB.label ℓ).exists_mem_largeComponents_birthScale_le (Nat.le_add_left 1 K') hx
   refine ⟨⟨Y, hY⟩, le_of_eq_of_le ?_ (R.runB.sub_le_historyVolume_of_birthScale_le ⟨Y, hY⟩ hb)⟩
@@ -447,8 +462,8 @@ quantities `StoppingQuantities.remainderSum`, `StoppingQuantities.insertionTotal
 step: in `RGConstruction.HasStoppingTermEstimates` these are existential for each torus size and
 level, and tying them is the next step of the statement.
 
-As for `StoppingTerms`, the terms are existential and the Lean does not pin them down: with the
-presentation by one term for each run, the bounds say only that `|W_K| ≤ C` and
+As for `StoppingTerms`, the terms are existential and the Lean does not pin them down: for an odd
+`L ≥ 3`, with the presentation by one term for each run, the bounds say only that `|W_K| ≤ C` and
 `|W_{K+1} - W_K| ≤ 2 C a_K` for `K` large (see `TwoRunTerms`), which is what `TwoRunBounds` says. -/
 structure TwoRunTermBounds (W : ℕ → ℂ) (L : ℕ) (stopStep : ℕ → ℕ) where
   /-- The exponents of the comparison. -/

@@ -72,7 +72,8 @@ labelled terms, and the latter follows from it.
   (`Proof/HistoryVolume.lean`), so that `P(X) ≥ L⁴ M⁴ > 0` on every component and
   `1 ≤ ω_A(X) ≤ e^{P(X)}` is proved (`StoppingTerms.one_le_attachedWeight`,
   `StoppingTerms.TermBound.attachedWeight_le`) from `C_{A,n} ≥ 0` and `eq:attached-condition`.
-  A presentation by one term still exists for every number (see `StoppingTerms`), so that the
+  For an odd `L ≥ 3` a presentation by one term still exists for every number (see
+  `StoppingTerms`; for other `L` there is no cube system of blocking factor `L`), so that the
   estimates with the labelled terms are, up to the phase of `ℓ₀`, those of `StoppingEstimates`.
   Once the densities are defined, the tie is the equality of the measure of the expansion
   (`TermExpansion.toMeasure`) with `ϱ_{K'}`, the labels being those of its terms.  What the
@@ -155,7 +156,9 @@ The Lean does not pin the terms down: they are existential, not tied to `ϱ_{K'}
 (confined, as those of the construction are) and the grids of the scales are data, to be tied to
 the construction together with the densities (module docstring).  Of the grids only the blocking
 factor `L` is pinned; the exponents of `M`, `M₂`, `R_n` and of the torus are existential (ledger
-debt #1556).  In particular every number `W` has a presentation by one term: one Dirac term, whose
+debt #1556).  In particular, for an odd `L ≥ 3` (the blocking factors of the cube systems,
+`Scales.odd_L`, `Scales.three_le_L`; for other `L` there are no `StoppingTerms`), every number `W`
+has a presentation by one term: one Dirac term, whose
 label is `Label.top` (`Ω_n = Λ_n = 𝕋` for `n ≤ K'`, no components), and `Ŵ_{ℓ₀}` the constant
 `W` with `E_const = 0`, leading word `W` and family sum `0`.  With it, `TermBound B I` says
 `|W| ≤ e^{B + I}` (for `B, I ≥ 0`) and `LeadingWordBound y` says `|W - 1| ≤ y`.  So the content

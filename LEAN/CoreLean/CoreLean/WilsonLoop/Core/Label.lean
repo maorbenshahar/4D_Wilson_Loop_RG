@@ -583,8 +583,8 @@ def top (C : CubeSystem) (n : ℕ) (hn : n ≤ C.k) : Label C n where
   Ω_zero := by simp
   Λ_zero := by simp
   S_zero := rfl
-  Ω_of_lt j hj := by simp; omega
-  Λ_of_lt j hj := by simp; omega
+  Ω_of_lt _ hj := ite_eq_right (Nat.not_le.2 hj)
+  Λ_of_lt _ hj := ite_eq_right (Nat.not_le.2 hj)
   S_of_lt _ _ := rfl
   isUnion_Ω j hj := by simp only [hj, ite_true]; exact CubeGrid.isUnion_univ
   isUnion_Λ j hj := by simp only [hj, ite_true]; exact CubeGrid.isUnion_univ
