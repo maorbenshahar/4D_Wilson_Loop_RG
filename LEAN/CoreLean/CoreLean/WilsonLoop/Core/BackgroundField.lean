@@ -86,6 +86,8 @@ definite object.
   (`IsLandauFamily`); the uniqueness of the Landau critical field in a ball makes any two agree
   on the real rows near `0`.  The quantitative statements on the polydisc `‖B‖_∞ ≤ C_dε₁` are those
   of `exists_backgroundField`, for the field it gives.
+* **TODO.**  The file is close to 1,000 lines; the polydiscs, the reblocked sequences and the
+  Landau critical fields should move to a file of their own.
 * **Not re-exported.**  Upstream's conclusion also has `𝓗 = 𝓗₁`, an identity between its internal
   solutions.
 
@@ -404,8 +406,8 @@ theorem isBackgroundBase_one (S : SeqDom) (hG : G.LieInput) {aV0 B₃ ε : ℝ} 
 the bonds of the layers which on the complex polydisc (`rowPolydiscC`) is holomorphic, in the
 Landau gauge of `U₀` and bounded by `B₆‖B‖` in the norm of `eq:background-bounds`
 (`backgroundFieldNorm`), with `φ(0) = 0`, and which on the real polydisc (`rowPolydisc`) is a
-Landau critical field of the moved data `e^{iB}V₀`.  These are the properties of the fluctuation
-`𝓗(𝔟_B)` which do not involve the gauge transformation `w_B`; a background field
+Landau critical field of the moved data `e^{iB}V₀`.  These are the properties of `𝓗(𝔟_B)` in
+(ii), which do not involve the gauge transformation `w_B`; a background field
 (`IsBackgroundFieldOn`) is one.  Its forms take their values in `𝔤^c` on the complex polydisc
 (`IsBoundedLandauFamilyOn.mem_lieForms`, for a closed group). -/
 structure IsBoundedLandauFamilyOn (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → GLN)
@@ -435,6 +437,22 @@ theorem IsBoundedLandauFamilyOn.mono {S : SeqDom} {hG : G.LieInput} {V₀ : LBon
   norm_le B hB' := (h.norm_le B (rowPolydiscC_mono hr hB')).trans
     (mul_le_mul_of_nonneg_right hB (norm_nonneg B))
   landauCriticalField B hB := h.landauCriticalField B (rowPolydisc_mono hr hB)
+
+/-- **A bounded Landau family of a reblocked sequence is one of the sequence**: the holomorphy,
+the Landau gauge, the norms and `φ(0) = 0` read the block size not at all, and the Landau critical
+fields are those of the sequence (`landauCriticalField_retainedBaseReblock_iff`). -/
+theorem IsBoundedLandauFamilyOn.of_retainedBaseReblock {S : SeqDom} {m : ℕ} {hm : m ≤ S.mM}
+    {hC : RetainedBaseCells S m} {hG : G.LieInput} {V₀ : LBond S → GLN}
+    {U₀ : Config N (SequenceAverages.N0 S)} {r B₆ : ℝ}
+    {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)}
+    (h : IsBoundedLandauFamilyOn (retainedBaseReblock S m hm hC) hG V₀ U₀ r B₆ φ) :
+    IsBoundedLandauFamilyOn S hG V₀ U₀ r B₆ φ where
+  analyticOnNhd := h.analyticOnNhd
+  map_zero := h.map_zero
+  inLandauGauge := h.inLandauGauge
+  norm_le := h.norm_le
+  landauCriticalField B hB :=
+    (landauCriticalField_retainedBaseReblock_iff hm hC).1 (h.landauCriticalField B hB)
 
 /-- **A background field at the base `(V₀, U₀)` on the polydisc `‖B‖_∞ ≤ r`** (Core,
 `thm:background-field`(ii)–(iv), `eq:background-bounds`, `eq:moved-minimiser`,
@@ -518,18 +536,13 @@ theorem IsBackgroundFieldOn.of_retainedBaseReblock {S : SeqDom} {m : ℕ} {hm : 
     (h : IsBackgroundFieldOn (retainedBaseReblock S m hm hC) hG aV0 V₀ U₀ r ε' B₃ B₆ B₆' δ₂ βb φ
       w) :
     IsBackgroundFieldOn S hG aV0 V₀ U₀ r ε' B₃ B₆ B₆' δ₂ βb φ w where
-  analyticOnNhd := h.analyticOnNhd
-  map_zero := h.map_zero
-  inLandauGauge := h.inLandauGauge
-  norm_le := h.norm_le
+  toIsBoundedLandauFamilyOn := h.toIsBoundedLandauFamilyOn.of_retainedBaseReblock
   derivativeBounds := h.derivativeBounds
   analyticOnNhd_gauge := h.analyticOnNhd_gauge
   gauge_zero := h.gauge_zero
   gauge_mem_complexified := h.gauge_mem_complexified
   inAxialGauge := h.inAxialGauge
   layerData_eq := h.layerData_eq
-  landauCriticalField B hB :=
-    (landauCriticalField_retainedBaseReblock_iff hm hC).1 (h.landauCriticalField B hB)
   gauge_mem_carrier := h.gauge_mem_carrier
   admissible B hB := (admissible_retainedBaseReblock_iff S hm hC _ _ _).1 (h.admissible B hB)
   regularData := h.regularData
@@ -600,20 +613,22 @@ theorem isBackgroundFieldOn_retainedBackgroundSolution {T : SeqDom} {hG : G.LieI
         (AverageHolo.moveC U₀ (aC T • retainedBackgroundSolution d V₀ D))) := by
   obtain ⟨hChart, hφ0, hAt⟩ := h
   have h0 := zero_mem_rowPolydiscC (G := G) (ι := LBond T) hr
-  refine ⟨⟨fun B hB ↦ ?_, hφ0, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_⟩, fun B hB ↦ ?_,
-    fun x B hB ↦ ?_, (hAt 0 h0.1 h0.2).2.2.2.2.2.1 rfl, fun B hB ↦ ?_, fun B hB ↦ ?_,
+  -- the bounded Landau family: upstream's conclusion, and the Landau critical fields at real `B`
+  have hfam : IsBoundedLandauFamilyOn T hG V₀ U₀ (C_d * ε) B₆ (retainedBackgroundSolution d V₀) :=
+    { analyticOnNhd := fun B hB ↦ (hAt B hB.1 hB.2).1
+      map_zero := hφ0
+      inLandauGauge := fun B hB ↦ (hAt B hB.1 hB.2).2.2.1
+      norm_le := fun B hB ↦ (hAt B hB.1 hB.2).2.2.2.1
+      landauCriticalField := fun B hB ↦ landauCriticalField_retainedBackgroundSolution hd (hb B hB)
+        ((retainedLinearisingLayerNorm_retainedBackgroundConstraint_le hCcf hChart hB.2).trans
+          ((mul_le_mul_of_nonneg_left hB.2 hCcf).trans ha₅)) }
+  refine ⟨hfam, fun B hB ↦ ?_, fun x B hB ↦ ?_, (hAt 0 h0.1 h0.2).2.2.2.2.2.1 rfl, fun B hB ↦ ?_,
     fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_,
-    fun B hB ↦ ?_, fun B hB ↦ ?_⟩
+    fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_⟩
   all_goals
     have hBC : B ∈ rowPolydiscC G (LBond T) (C_d * ε) := by
       first | exact hB | exact rowPolydisc_subset_rowPolydiscC hB
-    obtain ⟨han, -, hL, hnorm, hwan, -, hwC, hax, hlay, hreal, hder⟩ := hAt B hBC.1 hBC.2
-  · exact han
-  · exact hL
-  · exact hnorm
-  · exact landauCriticalField_retainedBackgroundSolution hd (hb B hB)
-      ((retainedLinearisingLayerNorm_retainedBackgroundConstraint_le hCcf hChart hB.2).trans
-        ((mul_le_mul_of_nonneg_left hB.2 hCcf).trans ha₅))
+    obtain ⟨-, -, -, -, hwan, -, hwC, hax, hlay, hreal, hder⟩ := hAt B hBC.1 hBC.2
   · exact hder
   · exact hwan x
   · exact hwC

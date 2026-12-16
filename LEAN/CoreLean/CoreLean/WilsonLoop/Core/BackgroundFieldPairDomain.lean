@@ -13,7 +13,7 @@ pair `(𝓗(τB), 𝐉)` lies in the domain of Core `thm:unit-lattice`(iii), on 
 step are holomorphic and bounded.  This file compares the norm of `eq:background-bounds`
 (`RetainedVariational.backgroundFieldNorm`) of the sequence with that of the old sequence of a step
 (whose spacings are smaller), shows that a bounded Landau family takes its values in `𝔤^c`
-(Core `lem:real-points`(i)), and places its field in upstream's domain `PairDomain` of
+(Core `lem:real-points`(ii)), and places its field in upstream's domain `PairDomain` of
 `thm:unit-lattice`(iii).
 
 ## Main statements
@@ -26,7 +26,7 @@ step are holomorphic and bounded.  This file compares the norm of `eq:background
 * `CoreLean.RetainedVariational.mem_lieForms_of_analyticOnNhd`,
   `IsBoundedLandauFamilyOn.mem_lieForms`: a family holomorphic on a complex polydisc of the rows and
   with values in `𝔤` at its real rows takes its values in `𝔤^c` on the polydisc (Core
-  `lem:real-points`(i)); so do the bounded Landau families.
+  `lem:real-points`(ii)); so do the bounded Landau families.
 * `CoreLean.RetainedVariational.IsBoundedLandauFamilyOn.mem_pairDomain`: for a bounded Landau
   family `φ` at the base `(V₀, U₀)`, the pair `(φ(Y), 𝐉)` lies in the domain of
   `thm:unit-lattice`(iii) about `U₀` of the old sequence of every step, with any `a > B₆‖Y‖`, if
@@ -35,7 +35,7 @@ step are holomorphic and bounded.  This file compares the norm of `eq:background
 ## References
 
 * Core `thm:background-field`(ii) (`eq:background-bounds`), `thm:unit-lattice`(iii),
-  `def:regular-pairs`, `lem:real-points`(i).
+  `def:regular-pairs`, `lem:real-points`(ii).
 * Supplement `S-lem:top-taylor`(ii).
 -/
 
@@ -105,10 +105,13 @@ variable {G : GaugeGroup N}
 /-! ### The values in `𝔤^c` -/
 
 /-- **A family holomorphic on a complex polydisc of the rows and with values in `𝔤` at its real
-rows takes its values in `𝔤^c` on the polydisc** (Core `lem:real-points`(i)): on the open ball,
-the identity `Q φ = φ`, `Q` the projection onto the forms with values in `𝔤^c`, holds at the real
-rows, so on the complex rows (upstream's `retained_background_extend_real_lie_identity`); on its
-sphere, by continuity, the forms with values in `𝔤^c` being closed. -/
+rows takes its values in `𝔤^c` on the polydisc** (Core `lem:real-points`(ii), proved from (i)):
+on the open ball, the identity `Q φ = φ`, `Q` the projection onto the forms with values in `𝔤^c`,
+holds at the real rows, so on the complex rows (upstream's
+`retained_background_extend_real_lie_identity`, the identity theorem (i) for functions holomorphic
+at the complex rows only); on its sphere, by continuity, the forms with values in `𝔤^c` being
+closed.  Upstream's `RealPoints.real_points_ii` does not apply directly: it asks holomorphy on an
+open convex set of all the rows, while `φ` is holomorphic only at the rows with values in `𝔤^c`. -/
 theorem mem_lieForms_of_analyticOnNhd (hG : G.LieInput) (hGc : IsClosed G.mats)
     {S : SeqDom} {r : ℝ} {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)}
     (han : AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond S) r))
