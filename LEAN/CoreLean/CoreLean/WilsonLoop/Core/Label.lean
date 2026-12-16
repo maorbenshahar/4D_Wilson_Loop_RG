@@ -629,7 +629,7 @@ theorem largeComponents_top : (top C n hn).largeComponents = ∅ :=
 
 /-- The label without large fields has confined relic regions. -/
 theorem confinedRelics_top : (top C n hn).ConfinedRelics :=
-  ⟨fun j hj _ ↦ by simp only [top_Λ, hj, if_true]; exact CubeGrid.isUnion_univ,
+  ⟨fun j hj _ ↦ by simp only [top_Λ, hj, ite_true]; exact CubeGrid.isUnion_univ,
     fun _ h ↦ absurd h (notMem_empty _)⟩
 
 end Label
