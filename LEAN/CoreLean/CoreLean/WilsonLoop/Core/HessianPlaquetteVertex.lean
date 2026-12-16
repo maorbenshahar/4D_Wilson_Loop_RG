@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.HessianBondStencil
+import CoreLean.WilsonLoop.Core.HessianPlaquetteDeriv
 
 /-!
 # The vertex of first order of the level Hessian at `U = 1`
@@ -39,18 +39,22 @@ over the plaquettes `p_{μμ'}`, `μ < μ'`, and their bonds `k`, `l`, `m` with 
 
 ## Main statements
 
-* `fderiv_plaqHessOp_plaqExpChart_zero_single` (**sorried**):
-  `∂_{X e_m} C_{kl}(1) = c_{klm} ⁅X, ·⁆`.
+* `plaqHessFormDeriv_single`: the derivative of the form `q` at `u = 1` on single bonds,
+  `c_{klm} tr(w [a, v])`; `commPBil_single_single`: `C_p(p e_l, q e_k) = ½ σ(l, k) [p, q]`.
+* `fderiv_plaqHessOp_plaqExpChart_zero_single`: `∂_{X e_m} C_{kl}(1) = c_{klm} ⁅X, ·⁆`, from the
+  derivative of `q` along curves through `u = 1` (`HessianPlaquetteDeriv.lean`);
+  `fderiv_plaqHessOp_plaqExpChart_zero_apply`: `D C_{kl}(1)[β] = Σ_m c_{klm} ⁅β_m, ·⁆`.
 * `extendHom_fderiv_levelHessianCoeff_zero_single`: the derivatives of the coefficients of the
   stencil.
 * `bondStencilVertexSymbol_levelHessianCoeff`: `s₁(p', p)_ν[X] = H(p', p)_ν ⊗ ⁅X, ·⁆`.
 
 ## Implementation notes
 
-The coefficients `c_{klm}` were checked numerically against the Lean definitions of `plaqHessOp`
-(at random `X`, `Y` in `𝔲(2)` and `𝔲(3)`), and the matrix `H(p', p)_ν` against the closed form
-of the vertex of the Feynman gauge family (`~/git/YM/worklog/numerics/vector-vertex/`,
-`vcc-check1.py`, `vcc-check2.py`).
+The coefficients `c_{klm}` were also checked numerically against the Lean definitions of
+`plaqHessOp` (at random `X`, `Y` in `𝔲(2)` and `𝔲(3)`;
+`~/git/YM/worklog/numerics/vector-vertex/lean_transcription_check.py`), and the matrix
+`H(p', p)_ν` against the closed form of the vertex of the Feynman gauge family
+(`~/git/YM/worklog/numerics/vector-vertex/`, `vcc-check1.py`, `vcc-check2.py`).
 
 ## References
 
@@ -97,6 +101,67 @@ def plaqHessDerivCoeff (k l m : Fin 4) : ℝ :=
   plaqOrientation k * plaqTransportSign m l - plaqOrientation l * plaqTransportSign m k +
     plaqOrientation k * plaqOrientation l * plaqOrientation m * plaqPairSign l k / 2
 
+variable {N : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-- The curvature at `u = 1` of a value on one bond: `F(v e_l) = ε_l v`. -/
+theorem plaqD1_one_single (l : Fin 4) (v : Mat) :
+    plaqD1 1 (Pi.single l v) = (plaqOrientation l : ℂ) • v := by
+  fin_cases l <;> simp [plaqOrientation]
+
+/-- The exponents at `u = 1` of a value on one bond: `ε_l v` on the bond `l`. -/
+theorem plaqExp_one_single (l : Fin 4) (v : Mat) :
+    plaqExp 1 (Pi.single l v) = Pi.single l ((plaqOrientation l : ℂ) • v) := by
+  funext j
+  fin_cases l <;> fin_cases j <;> simp [plaqExp_one, plaqOrientation]
+
+/-- The twists of the curvature by a tangent on one bond, of a value on one bond:
+`[a e_m, ·]` twists `v e_l` into `a_{ml} [a, v]` (`plaqTransportSign`). -/
+theorem brk_single_sub_brk_single (m l : Fin 4) (a v : Mat) :
+    brk ((Pi.single m a : Fin 4 → Mat) 0) ((Pi.single l v : Fin 4 → Mat) 1) -
+        brk ((Pi.single m a : Fin 4 → Mat) 3) ((Pi.single l v : Fin 4 → Mat) 2) =
+      (plaqTransportSign m l : ℂ) • brk a v := by
+  fin_cases m <;> fin_cases l <;> simp [plaqTransportSign, brk]
+
+/-- The derivative of the holonomy for a tangent on one bond: `ε_m a`. -/
+theorem single_add_single_sub_single_sub_single (m : Fin 4) (a : Mat) :
+    (Pi.single m a : Fin 4 → Mat) 0 + (Pi.single m a : Fin 4 → Mat) 1 -
+        (Pi.single m a : Fin 4 → Mat) 2 - (Pi.single m a : Fin 4 → Mat) 3 =
+      (plaqOrientation m : ℂ) • a := by
+  fin_cases m <;> simp [plaqOrientation]
+
+/-- **The commutator form of two exponents on one bond each**:
+`C_p(p e_l, q e_k) = ½ σ(l, k) [p, q]` (`commPBil`, `plaqPairSign`). -/
+theorem commPBil_single_single (l k : Fin 4) (p q : Mat) :
+    CoreLean.commPBil (Pi.single l p) (Pi.single k q) =
+      ((plaqPairSign l k / 2 : ℝ) : ℂ) • brk p q := by
+  fin_cases l <;> fin_cases k <;>
+    simp [CoreLean.commPBil, plaqPairs, plaqPairSign, brk] <;> module
+
+/-- **The derivative of the form of a plaquette at `u = 1` on single bonds** (Core `def:hessian`,
+`eq:hessian-form`): for the tangent `a` on the bond `m` and the values `v` on the bond `l`, `w` on
+the bond `k`, `plaqHessFormDeriv (a e_m) (v e_l) (w e_k) = c_{klm} tr(w [a, v])`
+(`plaqHessDerivCoeff`): the twists of the curvatures give `ε_k a_{ml} - ε_l a_{mk}`, and the
+commutator form against the derivative `ε_m a` of the holonomy gives `½ ε_k ε_l ε_m σ(l, k)`. -/
+theorem plaqHessFormDeriv_single (k l m : Fin 4) (a v w : Mat) :
+    plaqHessFormDeriv (Pi.single m a) (Pi.single l v) (Pi.single k w) =
+      (plaqHessDerivCoeff k l m : ℂ) * ntr (w * brk a v) := by
+  have h₁ : ntr (brk a w * v) = -ntr (w * brk a v) := by
+    simp only [brk, sub_mul, mul_sub, ntr_sub, ← mul_assoc]
+    rw [ntr_mul_comm (w * a) v, ntr_mul_comm (w * v) a, mul_assoc]
+    ring
+  have h₂ : ntr (brk v w * a) = ntr (w * brk a v) := by
+    simp only [brk, sub_mul, mul_sub, ntr_sub, ← mul_assoc]
+    rw [ntr_mul_comm (v * w) a, ntr_mul_comm (w * v) a, mul_assoc w, ntr_mul_comm w (a * v),
+      mul_assoc]
+  simp only [plaqHessFormDeriv, plaqD1_one_single, plaqExp_one_single, brk_single_sub_brk_single,
+    single_add_single_sub_single_sub_single, commPBil_single_single, brk_smul_left,
+    brk_smul_right, Matrix.smul_mul, Matrix.mul_smul, ntr_add', ntr_smul, h₁, h₂,
+    plaqHessDerivCoeff]
+  push_cast
+  ring
+
 end Signs
 
 /-! ### The derivatives of the coefficients -/
@@ -111,14 +176,35 @@ variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
 `plaqHessDerivCoeff`).  Against `w` on the bond `k` and `v` on the bond `l`, the derivative of
 `Re q(e^{iβ}; v e_l, w e_k)` (`plaqHessForm`) has three parts: the twists `Ad(u₀)`, `Ad(u₃)` of the
 curvatures, of derivative `i[X, ·]`; the term with `Re U_p - 1`, which vanishes to second order;
-and the commutator term against `Im U_p = ε_m X + O(β²)`.
+and the commutator term against `Im U_p = ε_m X + O(β²)`
+(`inner_fderiv_plaqHessOp_plaqExpChart_zero_apply`, `plaqHessFormDeriv_single`).
 
-**Sorried**: the derivatives of `plaqHessOp ∘ plaqExpChart` are not formalised; the formula was
-checked numerically against the Lean definitions (module docstring). -/
+The formula was also checked numerically against the Lean definitions (module docstring). -/
 theorem fderiv_plaqHessOp_plaqExpChart_zero_single (k l m : Fin 4) (X Y : LieSpace hG) :
     fderiv ℝ (fun β ↦ plaqHessOp hG k l (plaqExpChart hG β)) 0 (Pi.single m X) Y =
       plaqHessDerivCoeff k l m • ⁅X, Y⁆ := by
-  sorry
+  refine ext_inner_right ℝ fun Z ↦ ?_
+  have hA : (fun j ↦ Complex.I • LieSpace.val ((Pi.single m X : Fin 4 → LieSpace hG) j)) =
+      Pi.single m (Complex.I • LieSpace.val X) := by
+    funext j
+    exact Pi.apply_single (fun _ (Y : LieSpace hG) ↦ Complex.I • LieSpace.val Y)
+      (fun _ ↦ by simp) m X j
+  rw [inner_fderiv_plaqHessOp_plaqExpChart_zero_apply, hA, plaqHessFormDeriv_single,
+    real_inner_smul_left, LieSpace.inner_eq_re_ntr, LieSpace.val_lie, Complex.re_ofReal_mul,
+    brk_smul_left, ntr_mul_comm]
+  rfl
+
+/-- **The derivative of the coefficients of the Hessian on a plaquette at `U = 1`** (Core
+`def:hessian`, `eq:hessian-form`): in the direction `β` of the field on the bonds of the
+plaquette, `D C_{kl}(e^{i·})(0)[β] = Σ_m c_{klm} ⁅β_m, ·⁆`, by linearity from the directions on
+single bonds (`fderiv_plaqHessOp_plaqExpChart_zero_single`). -/
+theorem fderiv_plaqHessOp_plaqExpChart_zero_apply (k l : Fin 4) (β : Fin 4 → LieSpace hG)
+    (Y : LieSpace hG) :
+    fderiv ℝ (fun β ↦ plaqHessOp hG k l (plaqExpChart hG β)) 0 β Y =
+      ∑ m, plaqHessDerivCoeff k l m • ⁅β m, Y⁆ := by
+  conv_lhs => rw [← Finset.univ_sum_single β]
+  simp only [map_sum, FunLike.coe_sum, Finset.sum_apply,
+    fderiv_plaqHessOp_plaqExpChart_zero_single]
 
 /-- The derivative of the coefficients of the Hessian on a plaquette at `U = 1`, as an operator:
 `c_{klm} ad X`. -/
