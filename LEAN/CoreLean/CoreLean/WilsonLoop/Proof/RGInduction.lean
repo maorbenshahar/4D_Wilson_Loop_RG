@@ -1,0 +1,156 @@
+import CoreLean.WilsonLoop.Core.OneLoopWindow
+import CoreLean.WilsonLoop.Proof.Reduction
+import CoreLean.WilsonLoop.Proof.FlowData
+import CoreLean.WilsonLoop.Core.MovedPairAnalytic
+import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+import CoreLean.WilsonLoop.Proof.ReferenceGas
+import CoreLean.WilsonLoop.Proof.StepFactor
+import CoreLean.WilsonLoop.Proof.FlatHolonomy
+import CoreLean.WilsonLoop.Proof.StoppingTerms
+import CoreLean.WilsonLoop.Proof.PhysicalQuotient
+
+/-!
+# The RG induction of [WL]: the construction with its labelled terms at the stopping step
+
+This file holds the part of [WL] §3.2–§11 which is not yet formalised, in the form in which the
+rest of the proof uses it: `CoreLean.WilsonLoop.exists_flowData_stoppingTermEstimates_of_window`,
+the existence of the coefficients of the flow and of step coefficients for which the RG
+construction has, at every torus size and level, labelled terms at the stopping step with the
+estimates of [WL] §8 (`RGConstruction.HasStoppingTermEstimates`: `thm:stopping-identity`,
+`lem:term-bound`, `prop:large-field-weight`, the bound of the leading words of `prop:nonvanishing`,
+`eq:nonvanishing-quantities`), and the bounds on two runs of [WL] §11.2
+(`RGConstruction.HasTwoRunBounds`).
+
+From it, `CoreLean.WilsonLoop.exists_flowData_stoppingEstimates_of_window` (`Proof/Construction.lean`)
+follows by `RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which reads off the
+convex combination of the stopping identity (`StoppingTerms.toStoppingCombination`) and proves
+the lower bound of the term `ℓ₀`, [WL] `eq:trivial-term-from-below`
+(`StoppingTerms.le_norm_value_trivialTerm`).
+
+## Implementation notes: what remains in the statement
+
+The statement is one theorem, not several, for the reason given in `Proof/Construction.lean` ("Why
+there is one remaining statement and not two"): the densities `ϱ^h_n` of the construction
+(`def:construction`, `eq:history-factor`) are not yet defined in Lean, so that the coefficients
+`β` of the flow, the step coefficients, the labelled terms at the stopping step and the terms of
+two runs are existential, and the results of [WL] about them can only be asserted together of one
+choice of these data.  The statements of [WL] which remain inside it are, in the order of the
+target proof tree of `Proof/Construction.lean`:
+
+* (β) `thm:densities`, `prop:construction-admissible`, `lem:infinite-volume`,
+  `prop:coefficients`: the `FlowData`;
+* (D) `thm:inductive-step`, `cor:dressed-every-step`, with `eq:numerator-integral`;
+* (F) `lem:coefficients`, `def:step-factor`, `thm:flat-part`, `prop:r-flat-part`,
+  `cor:remainder-sum`: the step coefficients `c` and the bound `B_E(𝒞)`;
+* (U) `thm:stopping-identity`, `cor:background-stopping`, `lem:term-bound`,
+  `prop:large-field-weight`, `eq:nonvanishing-quantities`: the fields of `StoppingTerms` and its
+  predicates `StoppingTerms.TermBound`, `StoppingTerms.LargeFieldWeight`,
+  `StoppingTerms.LeadingWordBound` (the derivations of `thm:uniform-bound`,
+  `eq:trivial-term-from-below` and `prop:nonvanishing` from them are proved);
+* (C) `thm:walk-difference`, `lem:matched-decomposition`, `lem:old-component`,
+  `cor:unmatched-old`, `lem:soft-shells`, `prop:minimiser-distance`, `cor:tested-quantities`,
+  `thm:lf-comparison`, `prop:stopping-shells`, `lem:coupling-differences`,
+  `prop:recursion-solution`, `lem:trivial-pair`, `prop:young-pairs`, and the Supplement's
+  `S-prop:dressed-loops-two-runs`: the fields of `TwoRunBounds` (the derivation of `thm:cauchy`
+  from them is proved, `RGConstruction.HasTwoRunBounds.cutoffComparison`).
+
+Each becomes a separate theorem once the objects it speaks of are defined; the proof of the
+statement records the proved infrastructure built for them.
+-/
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ}
+
+/-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.**
+The statement `exists_flowData_stoppingEstimates_of_window` with, in the place of the estimates
+at the stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms
+of the density `ϱ_{K'}` (`RGConstruction.HasStoppingTermEstimates`): at every torus size and level
+with `m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and
+every `K > j_q`, the renormalised expectation `W_K(𝒞)` is the convex combination
+`∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the expectations of the normalised dressed loops on the labelled terms
+(`StoppingTerms`, [WL] `thm:stopping-identity`), with the bounds of `lem:term-bound` and
+`prop:large-field-weight` and, for loops of small diameter, the bound of the leading words on `ℓ₀`
+(the proof of `prop:nonvanishing`), and the quantities `B_E(𝒞)`, `I_*(𝒞)`, `δ̄_LF` have the bounds
+of `eq:nonvanishing-quantities`; and the bounds on two runs of [WL] §11.2
+(`RGConstruction.HasTwoRunBounds`).
+
+The statements of [WL] which remain in it, by branch of the target proof tree, are listed in the
+module docstring. -/
+theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ CW : ℝ, 0 ≤ CW →
+      (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
+        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
+      ∃ F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P), F.CW = CW ∧
+        ∃ c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool),
+          (F.rgConstructionOfSteps G c).HasStoppingTermEstimates Λstar ∧
+          (F.rgConstructionOfSteps G c).HasTwoRunBounds Λstar := by
+  -- Proved infrastructure built for this statement, recorded here so that the dependency graph
+  -- shows it until the steps that use it are stated (the items refer to the target proof tree of
+  -- `Proof/Construction.lean`).
+  -- Item 4: the expansion of the words of the dressed loop at the step ([WL] `lem:word-expansion`,
+  -- with covariant insertions analytic along the moved pairs) and the locality of the field
+  -- `B'(A)` of a fluctuation ([WL] `sec:localisation-expansion`), inputs of `thm:inductive-step`.
+  have _ :=
+    @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
+  have _ := @HistoryTests.stepMoveField_apply_congr
+  -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
+  -- `lem:coefficients`(ii)); the line coefficients are recorded below.
+  have _ := @ClusterGas.norm_cornerCoeff_le.{0, 0, 0, 0}
+  -- Item 6: the labelled terms of `ϱ_{K'}` form an expansion of a measure into terms, whose
+  -- weights sum to one and whose expectation is the convex combination of the term expectations
+  -- ([WL] `thm:stopping-identity`); `StoppingTerms.eq_tsum` is to be proved from it.
+  have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
+  -- Item 7: the convex-combination bound for the weights of an expansion ([WL]
+  -- `eq:uniform-bound-split`), which `StoppingTerms.toStoppingCombination` reaches through
+  -- `StoppingCombination.norm_le`.
+  have _ := @TermExpansion.norm_tsum_weight_smul_le.{0, 0, 0, 0}
+  -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
+  -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
+  have _ := @LatticeBox.norm_character_hol_sub_one_le
+  -- Planned: the step coefficients `c K ḡ j χ` defined from the reference gas of ℓ₀ ([WL]
+  -- eq:line-coefficient, eq:corner-coefficient, def:r-coefficients) as
+  -- `StepCoefficients.ofGases S R`, with the `𝐑`-gases `R` given exactly at the `𝐑`-steps
+  -- (`DepthConstants.IsRStep`, once the depth constants are part of the data), through the line
+  -- and bent-path gases of the step as limits along the tori: lem:coefficients(i) and (ii),
+  -- eq:torus-limit, and the root bound on a torus.
+  have _ := @StepCoefficients.ofGases.{0, 0, 0, 0, 0, 0, 0}
+  -- The line term `κ_v / Π_j` does not depend on the multiple of a period of the line density
+  -- over which it is taken, so the period of `ofGases` matters only through lem:coefficients(i).
+  have _ := @ClusterGas.meanLineCoeff_mul.{0, 0}
+  have _ := @StepCoefficients.norm_stepMass_ofGases_le.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @DepthConstants.IsRStep
+  -- The restatement through step coefficients does not narrow the statement: every coefficient
+  -- per traversal and per corner is one of step coefficients
+  -- (`exists_flowData_massCorner_of_window` is the equivalent form for arbitrary coefficients).
+  have _ := @FlowData.exists_rgConstructionOfSteps_eq
+  -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
+  -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
+  -- that product has the coefficients of eq:mass-and-corner, with their bounds
+  -- (prop:normalisation-structure).
+  have _ := @FlowData.hasStepCoefficients_rgConstructionOfSteps
+  have _ := @RGConstruction.HasStepCoefficients.normalisation_eq_prod_exp_logStepFactor
+  have _ := @RGConstruction.HasStepCoefficients.sum_logStepFactor_eq_logKappa
+  have _ := @RGConstruction.HasStepCoefficients.prod_exp_logStepFactor_eq_kappa
+  have _ := @RGConstruction.norm_coefficients_m_le
+  have _ := @RGConstruction.norm_coefficients_z_le
+  have _ := @StepReferenceGases.lineCoefficient_spec.{0, 0, 0, 0}
+  have _ := @StepReferenceGases.cornerCoefficient_spec.{0, 0, 0, 0}
+  -- lem:locality(i) on each torus gives the hypotheses `hIn`, `hOut` of `cornerCoefficient_spec`
+  -- through `agreeOn_limitGas`; the condition of Kotecký and Preiss on each torus gives the root
+  -- bounds through `rootBounded_of_KP`.
+  have _ := @TorusGasSequence.agreeOn_limitGas.{0, 0, 0, 0, 0}
+  have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
+  have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
+  have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
+  sorry
+
+end WilsonLoop
+
+end CoreLean

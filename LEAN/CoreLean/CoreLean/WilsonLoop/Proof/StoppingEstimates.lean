@@ -29,9 +29,11 @@ From these, [WL] proves the uniform bound `thm:uniform-bound`
 * `CoreLean.WilsonLoop.StoppingCombination W A δ`: a presentation of a number `W` as a convex
   combination `∑_ℓ w_ℓ a_ℓ` with a distinguished term `ℓ₀`, under the bounds of `lem:term-bound`
   and `prop:large-field-weight` with the constants `A = e^{B_E + I_*}` and `δ = δ̄_LF`.
-* `CoreLean.WilsonLoop.RGConstruction.StoppingEstimates rg Λ_* m_T q`: the quantities `B_E(𝒞)`,
+* `CoreLean.WilsonLoop.RGConstruction.StoppingQuantities rg Λ_* m_T q`: the quantities `B_E(𝒞)`,
   `I_*(𝒞)`, `δ̄_LF` and the rates of `eq:nonvanishing-quantities` at the torus size `m_T` and the
-  level `q`, with the stopping identity and its estimates.
+  level `q`.
+* `CoreLean.WilsonLoop.RGConstruction.StoppingEstimates rg Λ_* m_T q`: these quantities with the
+  stopping identity and its estimates.
 * `CoreLean.WilsonLoop.RGConstruction.StoppingEstimates.lengthBound`: the function `ℓ(c, ḡ)` of
   `eq:nonvanishing-function`.
 * `CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`: the estimates at every torus size
@@ -54,8 +56,9 @@ From these, [WL] proves the uniform bound `thm:uniform-bound`
   expectation is that it has *some* presentation with these bounds, and the uniform bound and the
   nonvanishing use nothing else.  The presentation is not tied to the labelled terms of
   `ϱ_{K'}`: a presentation with one term is allowed whenever `‖W_K(𝒞)‖ ≤ e^{B_E + I_*}` (and the
-  lower bound of `ℓ₀` holds), and `StoppingEstimates` is to be restated with the labelled terms
-  (`TermExpansion`) once the densities are defined.
+  lower bound of `ℓ₀` holds).  The form with the labelled terms (`TermExpansion`) is
+  `RGConstruction.StoppingTermEstimates` (`Proof/StoppingTerms.lean`), from which
+  `StoppingEstimates` follows; its terms are tied to `ϱ_{K'}` once the densities are defined.
 * The quantities `B_E(𝒞)`, `I_*(𝒞)` are functions of the data of the ensemble (`EnsembleData`),
   as in the last sentence of `thm:uniform-bound`.  The source's `I_*(𝒞)` (`eq:insertion-total`)
   contains the total `A^×(𝒞)` of the cross species (`eq:cross-total`), which depends on the least
@@ -204,32 +207,24 @@ namespace RGConstruction
 
 variable {L : ℕ} [NeZero L] [CompactSpace G.carrier] (rg : RGConstruction G L)
 
-/-- **The estimates at the stopping step** ([WL] §8 and the proof of `prop:nonvanishing`) of an
+/-- **The quantities of the stopping step** ([WL] §8 and the proof of `prop:nonvanishing`) of an
 RG construction, at the torus size `m_T` and the level `q`: the quantities `B_E(𝒞)`
 (`cor:remainder-sum`), `I_*(𝒞)` (`eq:insertion-total`) and `δ̄_LF` (`prop:large-field-weight`) at
 the coupling `ḡ`, and the factors `F_E`, `F_I` and rates `h_E`, `h_I`, `h_y` of
-`eq:nonvanishing-quantities`, such that for every ensemble `𝒞` at the level `q ≥ q_♯(c_𝒞, ḡ)`
-with admissible loops and every `K > j_q`
-
-* the renormalised expectation `W_K(𝒞)` is a convex combination of the values of the terms with
-  the bounds of `lem:term-bound` and `prop:large-field-weight` (`StoppingCombination`, with
-  `A = e^{B_E + I_*}` and `δ = δ̄_LF`; `thm:stopping-identity`);
-* on the term `ℓ₀`, if the loops have small diameter and `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`,
-  `|⟨Ŵ_{ℓ₀}⟩| ≥ e^{-B_E}(2 - e^{I_*} - ∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²)`
-  (`eq:trivial-term-from-below`, with `lem:flat-holonomy` at the background and
-  `y(Cᵢ) ≤ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²`);
-* `B_E(𝒞) ≤ F_E(c_𝒞) h_E(ḡ) ∑ᵢ (P(Cᵢ)/r(Cᵢ) + P_q(Cᵢ))` and
-  `I_*(𝒞) ≤ F_I(c_𝒞) h_I(ḡ) ∑ᵢ P_q(Cᵢ)` (`eq:nonvanishing-quantities`).
+`eq:nonvanishing-quantities`, with the bounds `eq:nonvanishing-quantities` of `B_E(𝒞)` and `I_*(𝒞)`
+for every ensemble `𝒞` at the level `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops:
+`B_E(𝒞) ≤ F_E(c_𝒞) h_E(ḡ) ∑ᵢ (P(Cᵢ)/r(Cᵢ) + P_q(Cᵢ))` and
+`I_*(𝒞) ≤ F_I(c_𝒞) h_I(ḡ) ∑ᵢ P_q(Cᵢ)`.
 
 The rates and `δ̄_LF` tend to zero with `ḡ` ("the remark after `prop:large-field-weight`"), and
 `F_E`, `F_I` are nondecreasing.  In [WL] all of these depend only on the constants of the
-construction, `Λ_*`, `q` and `T/u`, as here.
+construction, `Λ_*`, `q` and `T/u`, as here.  `I_*(𝒞)` is the source's quantity with the distance
+`d_×` of `eq:cross-total` replaced by its lower bound `a_{K'}` (module docstring).
 
-The presentation of `W_K(𝒞)` in `exists_stoppingCombination` is existential (see
-`StoppingCombination`): it is not tied to the labelled terms of `ϱ_{K'}`, and is to be restated
-with them once the densities are defined.  `I_*(𝒞)` is the source's quantity with the distance
-`d_×` of `eq:cross-total` replaced by its lower bound `a_{K'}` (module docstring). -/
-structure StoppingEstimates (Λstar : ℝ) (mT q : ℕ) where
+The estimates which these quantities enter are `StoppingEstimates` (the stopping identity with
+`StoppingCombination`) and `StoppingTermEstimates` (the same with the labelled terms,
+`CoreLean.WilsonLoop.StoppingTerms`, `Proof/StoppingTerms.lean`). -/
+structure StoppingQuantities (Λstar : ℝ) (mT q : ℕ) where
   /-- `B_E(𝒞)` at the coupling `ḡ` ([WL] `cor:remainder-sum`). -/
   remainderSum : ℝ → EnsembleData G → ℝ
   /-- `I_*(𝒞)` at the coupling `ḡ` ([WL] `eq:insertion-total`).  The source's `I_*(𝒞)` contains
@@ -281,6 +276,35 @@ structure StoppingEstimates (Λstar : ℝ) (mT q : ℕ) where
   tendsto_flatRate : Tendsto flatRate (𝓝[>] 0) (𝓝 0)
   /-- `m_G > 0` ([WL] `lem:flat-holonomy`). -/
   flatThreshold_pos : 0 < flatThreshold
+  /-- The bound of `B_E(𝒞)` ([WL] `eq:nonvanishing-quantities`). -/
+  remainderSum_le : ∀ g, 0 < g → g ≤ rg.constants.γ₀ → ∀ E : Ensemble (2 * L ^ (mT + q)) G,
+    E.Admissible Λstar → rg.constants.qsharp E.repConst g ≤ q →
+    remainderSum g E.data ≤ remainderFactor E.repConst * remainderRate g *
+      (E.loops.map fun p ↦ p.1.isolationRatio + (p.1.perimeter : ℝ)).sum
+  /-- The bound of `I_*(𝒞)` ([WL] `eq:nonvanishing-quantities`). -/
+  insertionTotal_le : ∀ g, 0 < g → g ≤ rg.constants.γ₀ → ∀ E : Ensemble (2 * L ^ (mT + q)) G,
+    E.Admissible Λstar → rg.constants.qsharp E.repConst g ≤ q →
+    insertionTotal g E.data ≤ insertionFactor E.repConst * insertionRate g *
+      (E.loops.map fun p ↦ (p.1.perimeter : ℝ)).sum
+
+/-- **The estimates at the stopping step** ([WL] §8 and the proof of `prop:nonvanishing`) of an
+RG construction, at the torus size `m_T` and the level `q`: the quantities of the stopping step
+(`StoppingQuantities`) such that for every ensemble `𝒞` at the level `q ≥ q_♯(c_𝒞, ḡ)` with
+admissible loops and every `K > j_q`
+
+* the renormalised expectation `W_K(𝒞)` is a convex combination of the values of the terms with
+  the bounds of `lem:term-bound` and `prop:large-field-weight` (`StoppingCombination`, with
+  `A = e^{B_E + I_*}` and `δ = δ̄_LF`; `thm:stopping-identity`);
+* on the term `ℓ₀`, if the loops have small diameter and `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`,
+  `|⟨Ŵ_{ℓ₀}⟩| ≥ e^{-B_E}(2 - e^{I_*} - ∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²)`
+  (`eq:trivial-term-from-below`, with `lem:flat-holonomy` at the background and
+  `y(Cᵢ) ≤ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²`).
+
+The presentation of `W_K(𝒞)` in `exists_stoppingCombination` is existential (see
+`StoppingCombination`): it is not tied to the labelled terms of `ϱ_{K'}`.  The form with the
+labelled terms is `StoppingTermEstimates`, from which these estimates follow
+(`StoppingTermEstimates.toStoppingEstimates`). -/
+structure StoppingEstimates (Λstar : ℝ) (mT q : ℕ) extends rg.StoppingQuantities Λstar mT q where
   /-- The identity at the stopping scale with its estimates ([WL] `thm:stopping-identity`,
   `lem:term-bound`, `prop:large-field-weight`, `eq:trivial-term-from-below`).  The presentation is
   existential: it is not tied to the labelled terms of `ϱ_{K'}`, a presentation with one term is
@@ -295,16 +319,6 @@ structure StoppingEstimates (Λstar : ℝ) (mT q : ℕ) where
           Real.exp (-remainderSum g E.data) * (2 - Real.exp (insertionTotal g E.data) -
             (E.loops.map fun p ↦ p.2.repConst * flatRate g * (p.1.perimeter : ℝ) ^ 2).sum) ≤
             ‖s.value s.trivialTerm‖
-  /-- The bound of `B_E(𝒞)` ([WL] `eq:nonvanishing-quantities`). -/
-  remainderSum_le : ∀ g, 0 < g → g ≤ rg.constants.γ₀ → ∀ E : Ensemble (2 * L ^ (mT + q)) G,
-    E.Admissible Λstar → rg.constants.qsharp E.repConst g ≤ q →
-    remainderSum g E.data ≤ remainderFactor E.repConst * remainderRate g *
-      (E.loops.map fun p ↦ p.1.isolationRatio + (p.1.perimeter : ℝ)).sum
-  /-- The bound of `I_*(𝒞)` ([WL] `eq:nonvanishing-quantities`). -/
-  insertionTotal_le : ∀ g, 0 < g → g ≤ rg.constants.γ₀ → ∀ E : Ensemble (2 * L ^ (mT + q)) G,
-    E.Admissible Λstar → rg.constants.qsharp E.repConst g ≤ q →
-    insertionTotal g E.data ≤ insertionFactor E.repConst * insertionRate g *
-      (E.loops.map fun p ↦ (p.1.perimeter : ℝ)).sum
 
 /-- **The estimates at the stopping step at every torus size and level** (`StoppingEstimates`;
 [WL] §8 and the proof of `prop:nonvanishing`). -/
