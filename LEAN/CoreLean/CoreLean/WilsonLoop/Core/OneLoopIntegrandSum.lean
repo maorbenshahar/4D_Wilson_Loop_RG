@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.Core.InfiniteVolume
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 
 /-!
-# Sums of one-loop integrands
+# Sums of one-loop integrands and products with regular factors
 
 The integrands of the one-loop integrals of the Balaban supplement are sums of products of
 singular and regular factors, each term with its own degrees `a` at `q` and `b` at `q + p`
@@ -16,6 +16,8 @@ gives it the bounds of `S-lem:one-loop-lipschitz` and the hypotheses of `S-lem:i
 * `CoreLean.WilsonLoop.IsOneLoopIntegrandSum D M f`: `f` is a finite sum of one-loop integrands
   (`IsOneLoopIntegrand`) of degrees `a, b ≥ 0` with `a + b ≤ D`, whose constants add up to at
   most `M`.
+* `CoreLean.WilsonLoop.IsOneLoopRegularFactor K r`: a regular factor `r(q, p)`, bounded by `K` with
+  its `p`-derivative.
 
 ## Main statements
 
@@ -33,6 +35,8 @@ For `h : IsOneLoopIntegrandSum D M f`:
 * `IsOneLoopIntegrandSum.isInfiniteVolumeIntegrand`: a sum which is jointly continuous off its
   singular points is an integrand of `S-lem:infinite-volume` with the singular points `{0, -p}` and
   the degree `D`.
+* `IsOneLoopIntegrand.bilinear`, `IsOneLoopIntegrandSum.bilinear`: the product `B(r, f)` with a
+  regular factor, for a continuous bilinear `B`, keeps the degrees, with the constant `2 ‖B‖ K M`.
 
 ## Implementation notes
 
@@ -213,5 +217,105 @@ theorem isInfiniteVolumeIntegrand (h : IsOneLoopIntegrandSum D M f)
   .of_pair hc fun _ _ _ ↦ ⟨_, fun _ _ _ hq hq₀ hqp ↦ h.norm_le_add hq hq₀ hqp⟩
 
 end IsOneLoopIntegrandSum
+
+/-! ### Products with regular factors -/
+
+/-- **A regular factor of a one-loop integrand** (Balaban supplement, `S-sec:symbols`, "Bloch
+norms": "a regular factor is one whose symbol is bounded with a bounded `q`-derivative, uniformly in
+`k`"), read as a function `r(q, p)` of the loop momentum and the external momentum, as it enters an
+integrand (`s(q)`, `s(q + p)` or `s(p)` for a symbol `s`): for `q` in the Brillouin zone and `p`
+with `d(q) > 0` and `d(q + p) > 0`, `r(q, ·)` is differentiable at `p`, `‖r(q, p)‖ ≤ K` and
+`‖∂_p r(q, p)‖ ≤ K`; and `q ↦ r(q, p)` is almost everywhere strongly measurable on the zone. -/
+structure IsOneLoopRegularFactor {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (K : ℝ)
+    (r : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E) : Prop where
+  /-- `q ↦ r(q, p)` is almost everywhere strongly measurable on the Brillouin zone. -/
+  aestronglyMeasurable : ∀ p, AEStronglyMeasurable (fun q ↦ r q p) (volume.restrict (cube ι π))
+  /-- `r(q, ·)` is differentiable where `d(q) > 0` and `d(q + p) > 0`. -/
+  differentiableAt : ∀ q ∈ cube ι π, ∀ p, 0 < momentumDist q → 0 < momentumDist (q + p) →
+    DifferentiableAt ℝ (r q) p
+  /-- `‖r(q, p)‖ ≤ K`. -/
+  norm_le : ∀ q ∈ cube ι π, ∀ p, 0 < momentumDist q → 0 < momentumDist (q + p) → ‖r q p‖ ≤ K
+  /-- `‖∂_p r(q, p)‖ ≤ K`. -/
+  norm_fderiv_le : ∀ q ∈ cube ι π, ∀ p, 0 < momentumDist q → 0 < momentumDist (q + p) →
+    ‖fderiv ℝ (r q) p‖ ≤ K
+
+variable {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup G]
+  [NormedSpace ℝ G]
+
+/-- **The product of a one-loop integrand with a regular factor is a one-loop integrand of the
+same degrees** (Balaban supplement, `prop:current-terms`, step (d): "every integrand has degrees
+`(a, b)` at `(q, q + p)` …, and its `p`-derivative raises `b` by at most one or falls on a regular
+factor"): for a continuous bilinear map `B` (a product of matrices, a pairing, a trace of a
+product), `B(r(q, p), f(q, p))` has the degrees `(a, b)` and the constant `2 ‖B‖ K M`. -/
+theorem IsOneLoopIntegrand.bilinear {a b M K : ℝ} {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
+    {r : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E} (B : E →L[ℝ] F →L[ℝ] G)
+    (hr : IsOneLoopRegularFactor K r) (h : IsOneLoopIntegrand a b M f) :
+    IsOneLoopIntegrand a b (2 * ‖B‖ * K * M) fun q p ↦ B (r q p) (f q p) where
+  aestronglyMeasurable p :=
+    B.continuous₂.comp_aestronglyMeasurable ((hr.aestronglyMeasurable p).prodMk
+      (h.aestronglyMeasurable p))
+  differentiableAt q hq p h₀ h₁ :=
+    (B.hasFDerivAt_of_bilinear (hr.differentiableAt q hq p h₀ h₁).hasFDerivAt
+      (h.differentiableAt q hq p h₀ h₁).hasFDerivAt).differentiableAt
+  norm_le q hq p h₀ h₁ := by
+    have := nonempty_of_momentumDist_pos h₀
+    have hK : 0 ≤ K := (norm_nonneg _).trans (hr.norm_le q hq p h₀ h₁)
+    have hw : 0 ≤ M * momentumDist q ^ (-a) * momentumDist (q + p) ^ (-b) := by
+      have := h.nonneg
+      positivity
+    calc ‖B (r q p) (f q p)‖ ≤ ‖B‖ * ‖r q p‖ * ‖f q p‖ := B.le_opNorm₂ _ _
+      _ ≤ ‖B‖ * K * (M * momentumDist q ^ (-a) * momentumDist (q + p) ^ (-b)) := by
+        gcongr
+        exacts [hr.norm_le q hq p h₀ h₁, h.norm_le q hq p h₀ h₁]
+      _ ≤ 2 * ‖B‖ * K * M * momentumDist q ^ (-a) * momentumDist (q + p) ^ (-b) := by
+        have : 0 ≤ ‖B‖ * K * (M * momentumDist q ^ (-a) * momentumDist (q + p) ^ (-b)) := by
+          positivity
+        linarith
+  norm_fderiv_le q hq p h₀ h₁ := by
+    have := nonempty_of_momentumDist_pos h₀
+    have hK : 0 ≤ K := (norm_nonneg _).trans (hr.norm_le q hq p h₀ h₁)
+    set w := M * momentumDist q ^ (-a) * momentumDist (q + p) ^ (-b)
+    have hw : 0 ≤ w := by
+      have := h.nonneg
+      positivity
+    have hd : 1 ≤ 1 + (momentumDist (q + p))⁻¹ := le_add_of_nonneg_right (inv_nonneg.2 h₁.le)
+    rw [B.fderiv_of_bilinear (hr.differentiableAt q hq p h₀ h₁) (h.differentiableAt q hq p h₀ h₁)]
+    have e₁ := (B.precompR (EuclideanSpace ℝ ι)).le_opNorm₂ (r q p) (fderiv ℝ (f q) p)
+    have e₂ := (B.precompL (EuclideanSpace ℝ ι)).le_opNorm₂ (fderiv ℝ (r q) p) (f q p)
+    have n₁ := B.norm_precompR_le (Eₗ := EuclideanSpace ℝ ι)
+    have n₂ := B.norm_precompL_le (Eₗ := EuclideanSpace ℝ ι)
+    calc _ ≤ ‖B.precompR (EuclideanSpace ℝ ι) (r q p) (fderiv ℝ (f q) p)‖ +
+          ‖B.precompL (EuclideanSpace ℝ ι) (fderiv ℝ (r q) p) (f q p)‖ := norm_add_le _ _
+      _ ≤ ‖B‖ * K * (w * (1 + (momentumDist (q + p))⁻¹)) + ‖B‖ * K * w := by
+        refine add_le_add (e₁.trans ?_) (e₂.trans ?_)
+        · exact mul_le_mul (mul_le_mul n₁ (hr.norm_le q hq p h₀ h₁) (norm_nonneg _)
+            (norm_nonneg _)) (h.norm_fderiv_le q hq p h₀ h₁) (norm_nonneg _) (by positivity)
+        · exact mul_le_mul (mul_le_mul n₂ (hr.norm_fderiv_le q hq p h₀ h₁) (norm_nonneg _)
+            (norm_nonneg _)) (h.norm_le q hq p h₀ h₁) (norm_nonneg _) (by positivity)
+      _ ≤ 2 * ‖B‖ * K * M * momentumDist q ^ (-a) * momentumDist (q + p) ^ (-b) *
+          (1 + (momentumDist (q + p))⁻¹) := by
+        have : ‖B‖ * K * w ≤ ‖B‖ * K * (w * (1 + (momentumDist (q + p))⁻¹)) :=
+          mul_le_mul_of_nonneg_left (le_mul_of_one_le_right hw hd) (by positivity)
+        calc _ ≤ 2 * (‖B‖ * K * (w * (1 + (momentumDist (q + p))⁻¹))) := by linarith
+          _ = _ := by simp only [w]; ring
+
+/-- **The product of a sum of one-loop integrands with a regular factor**
+(`IsOneLoopIntegrand.bilinear` term by term): for a continuous bilinear map `B` and a regular factor `r` of the constant `K ≥ 0`,
+`B(r, f)` is a sum of the same total degree with the constant `2 ‖B‖ K M`. -/
+theorem IsOneLoopIntegrandSum.bilinear {D M K : ℝ} {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
+    {r : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E} (B : E →L[ℝ] F →L[ℝ] G) (hK : 0 ≤ K)
+    (hr : IsOneLoopRegularFactor K r) (h : IsOneLoopIntegrandSum D M f) :
+    IsOneLoopIntegrandSum D (2 * ‖B‖ * K * M) fun q p ↦ B (r q p) (f q p) := by
+  induction h with
+  | @zero M₀ hM =>
+    convert IsOneLoopIntegrandSum.zero (ι := ι) (F := G) (D := D)
+      (M := 2 * ‖B‖ * K * M₀) (by positivity) using 1
+    funext q p
+    simp
+  | add_integrand _ hg ha hb hab ih =>
+    convert ih.add_integrand (hg.bilinear B hr) ha hb hab using 1
+    · ring
+    · funext q p
+      simp
 
 end CoreLean.WilsonLoop

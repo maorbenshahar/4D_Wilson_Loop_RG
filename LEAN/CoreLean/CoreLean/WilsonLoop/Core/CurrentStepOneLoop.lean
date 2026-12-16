@@ -112,8 +112,10 @@ the symbols `Δ̂^* τ + τ^* Δ̂` and `Δ̂^* R̃ Δ̂`, with `τ` the symbol 
 source's (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`), and
 `K(U, J(U)) = 𝐇 - h` (`hessianDifference_current_of_connected`).  (d) By `S-eq:theta-trace`, `Θ₁`
 and `𝓕_{jj}` are traces of products of the symbols of the regular factors and of the singular
-factors; at `U = 1` the gauge parameter `φ` is the singular factor `(∂^T ∂)⁻¹ ∂^T` on the
-non-constant modes (`PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one`), and the coset sums of
+factors, whose products with the regular factors keep their degrees
+(`IsOneLoopIntegrandSum.bilinear`); at `U = 1` the gauge parameter `φ` is the singular factor
+`(∂^T ∂)⁻¹ ∂^T` on the non-constant modes
+(`PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one`), and the coset sums of
 the traces are means over the momenta (`sum_not_mem_zmultiples_planeWave_eq_torusMean`).  (e) On a
 pure gauge field `A₁` is a gradient, and `Θ₁` annihilates the gradients by the covariance of `Θ`. -/
 theorem exists_currentStepWindowSymbol_eq_torusMean [ConnectedSpace G.carrier]
@@ -145,6 +147,9 @@ theorem exists_currentStepWindowSymbol_eq_torusMean [ConnectedSpace G.carrier]
   -- (d): at `U = 1` the gauge parameter `φ` is the singular factor `(∂^T ∂)⁻¹ ∂^T` on the
   -- non-constant modes; the coset sums of the traces are means over the momenta
   have _ := @PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one
+  -- (d): an integrand is a product of one singular factor with regular factors, which keep its
+  -- degrees
+  have _ := @IsOneLoopIntegrandSum.bilinear.{0, 0, 0, 0}
   have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
   sorry
 
