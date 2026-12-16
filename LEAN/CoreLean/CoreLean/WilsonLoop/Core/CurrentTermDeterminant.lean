@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 import CoreLean.WilsonLoop.Core.StepGammaCosets
 import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.LevelCurrents
+import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelUnitLattice
 import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap

@@ -40,8 +40,6 @@ the step commute with `T_p`, `𝓕_𝒪` is a determinant on the coset `𝒪`, a
   the currents of the levels at `U(B)` are, for `B` near `0`.
 * `ZeroCouplingSetting.levelCurrentPairing_levelCurrentGradient`: `⟨c, Θ_𝒪(U)⟩ = ∂_c 𝓕_𝒪(U, 0)[c]`.
 * `ZeroCouplingSetting.levelCurrentGradient_one`: `Θ_𝒪(1) = 0` for a simple group.
-* `ZeroCouplingSetting.eventually_landauInvertible_levelUnitData_chainLandauConfig`: the
-  inverses of Core `def:landau-operators`(iv) exist at the levels at `U(B)`; **sorried**.
 
 ## References
 
@@ -341,33 +339,6 @@ theorem levelCurrentGradient_one (hsimple : G.IsSimple) (n m j : ℕ) (hj : j �
     simp [AdF1, Ad]
   · refine P.mem_invariantLevelCurrents.2 fun y hy μ x ↦ ?_
     exact congrArg (LieSpace.adHom _ w) (P.mem_invariantLevelCurrents.1 hc y hy μ x)
-
-/-! ### The inverses of the step near `U = 1` -/
-
-/-- **The inverses of Core `def:landau-operators`(iv) exist at the levels at `U(B)`, for `B` near
-`0`** (Supplement `S-prop:current-terms`(a): "at a gauge field `G_1` is symmetric and positive
-definite", Core `thm:landau-operators`(iv); (c): at `(1, 0)` the form is "`G(1)⁻¹`", positive):
-in the regime, on every torus of the chain which admits the step `n + 1`, at every level
-`i ≤ n`, the compressed `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π` and `Q G_1 Q^*` of the data of the level at
-`U(B)` are invertible (`PairConcrete.Data.LandauInvertible`), for `B` near `0`.
-
-At `B = 0` the configuration is `1` and the current `J(1) = 0`, so that `G_1⁻¹` is
-`Δ_𝖺(1) = G(1)⁻¹ = 𝐇(1) + DRD^* + Q^*Q`, positive definite on the torus (the constants carry the
-mass of `Q^*Q`), and `Q G(1) Q^*` is positive definite since `Q` is onto.  The inner inverses of
-upstream's operators exist there as well: the data have `Ω_D` the whole torus and `𝖺 = 1`, and
-`G' = (D^*D + Q'^* 𝖺 Q')⁻¹` (`Gp`, `constraintOp0`, with the weights `𝖺_j > 0`) is positive
-definite, the constants carrying the mass of `Q'^* 𝖺 Q'`; then `R`, `G_π = G(1)` and its `H`
-exist.  All the operators are built from `U(B)` and `J(U(B))`, continuous in `B`, by compositions
-and inverses which are units at `B = 0`, so they are continuous at `B = 0` and stay invertible
-near it.  Core `thm:landau-operators` is stated on Dirichlet domains; on the torus of the chain the
-argument is the one above. -/
-theorem eventually_landauInvertible_levelUnitData_chainLandauConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ i : Fin (n + 1),
-        ∀ᶠ B in 𝓝 0, (P.levelUnitData n m i i.is_le
-          (P.chainLandauConfig n m B)).pair.LandauInvertible G.lieInput_of_compactSpace := by
-  have _ := @eventually_analyticAt_chainLandauConfig
-  sorry
 
 end ZeroCouplingSetting
 

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LevelCurrents
+import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 
 /-!
 # The form of the step at the current `0` on the Bloch cosets near `U = 1`
@@ -103,20 +104,6 @@ theorem eventually_isRealRegime_levelUnitData_one [ConnectedSpace G.carrier] :
   filter_upwards [eventually_isRealRegime_levelUnitData_levelMinimiser] with P hR n m hm j hj
   have h := (hR n m hm j hj).self_of_nhds
   rwa [P.levelMinimiser_zero hm hj] at h
-
-/-- **At `U = 1` the inverses of Core `def:landau-operators`(iv) exist at every level**
-(`PairConcrete.Data.LandauInvertible`), in the regime, on every torus of the chain which admits the
-step `n + 1`: `1` is the configuration `U(0)` in the Landau gauge
-(`eventually_analyticAt_chainLandauConfig`), near which they exist
-(`eventually_landauInvertible_levelUnitData_chainLandauConfig`). -/
-theorem eventually_landauInvertible_levelUnitData_one [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∀ j (hj : j ≤ n),
-        (P.levelUnitData n m j hj 1).pair.LandauInvertible G.lieInput_of_compactSpace := by
-  filter_upwards [eventually_landauInvertible_levelUnitData_chainLandauConfig,
-    eventually_analyticAt_chainLandauConfig] with P hL hA n m hm j hj
-  have h := (hL n m hm ⟨j, Nat.lt_succ_of_le hj⟩).self_of_nhds
-  rwa [(hA n m).1] at h
 
 /-- **`Γ^{(j)}(1, 0) = Γ^{(j)}(1)`** (Supplement `S-prop:current-terms`(c): "`𝒫^* Δ^{(k)}(1, 0) 𝒫 =
 C^{(k)}(1)⁻¹`"), in the regime, on every torus of the chain which admits the step `n + 1`, at every
