@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 
@@ -294,6 +295,7 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
 
 end Symbol
 
+omit [NeZero N] in
 /-- **The integrand of the factor `1 + S_D 𝒲` has singularities of degree at most `3`**
 (Supplement `S-prop:bare-polarisation`, Step 2): the trace formula of the factor family, with the
 propagator `1` and the vertices `bareFeynmanGaugeFactorSymbols` (the symbols of `S_D 𝒲`, with
@@ -306,12 +308,13 @@ coclosed forms, `|𝐇₂| ≤ C`, `|(DᵀD)₁| ≤ C(a + a')` and `|𝐇₁| �
 internal line at `p' - p` (`bareFeynmanGaugeIntegrandSymbol`) give the third singular point
 `p' ≡ p`.
 
-**Sorried**: the bounds of the symbols of the factor family (those of `𝐇₁`, which vanishes at zero
-momenta, of `(DᵀD)₁`, and of the Schur complement `𝐇_S` through `𝐇₀ D₀ = 0`) are not formalised.
-The planned proof bounds the five terms through `isBigO_oneLoopSymbol`, with the identities of the
-symbols at `U = 1` (`backwardDifferenceSymbol_comp_hessianSymbol`, `inv_smul_hessianSymbol`,
-`gradientProjSymbol_comp_self`) and the bounds `norm_exp_I_mul_sub_one_le_momentumDist`,
-`inv_Del0_ofLp_le`, and counts the degrees with `isBigO_rpow_neg_mul_rpow_neg_sum`. -/
+The proof bounds the vertices of `S_D 𝒲` (`isBigO_bareFeynmanGaugeFactorSymbols_s₁`,
+`isBigO_bareFeynmanGaugeFactorSymbols_s₁'`, `isBigO_bareFeynmanGaugeFactorSymbols_s₂`) and
+assembles them with `isBigO_oneLoopSymbol_cells`: after the identities `𝐇₀ D₀ = 0` and
+`D₀ᵀ 𝐇₀ = 0` (`Core/BareSchurHessianSandwich.lean`), every product is a monomial in the distances
+`d(p' + kp)`, singular at `p' ≡ 0` and at one of `p' ≡ ∓p`, of degree at most `3` at each.  The
+vertices of `𝐇`, `D`, `Dᵀ` and `Dᵀ D` are only used bounded: the source's `|𝐇₁| ≤ C(a + a')` and
+`|(DᵀD)₁| ≤ C(a + a')` are not needed for the degree `3`. -/
 theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols {L : Set (EuclideanSpace ℝ (Fin 4))}
     (hL : IsCompact L) (hL₀ : ∀ p ∈ L, 0 < momentumDist p) :
     (fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
@@ -319,30 +322,34 @@ theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols {L : Set (EuclideanSp
         (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂ x.1 x.2)
       =O[𝓟 (regularPairs {-1, 0, 1} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π)]
         fun x ↦ ∑ k ∈ ({-1, 0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) := by
-  -- The symbols of the blocks at `b = 0`: those of `𝐇₀` (`hessianSymbol`), of `D₀`, `D₀ᵀ` and of
-  -- their products, with `𝐇₀ D₀ = 0` (on the operators and on the symbols),
-  -- `𝐇₀ + D₀ D₀ᵀ = s · 1` and `D₀ᵀ D₀ = s · 1`, and the projection `Π_D` onto the gradients.
-  have _ := @hasFibreSymbol_extend_levelHessian_one
-  have _ := @hasFibreSymbol_extend_covariantDerivative_comp_adjoint_one_eq_comp
-  have _ := @hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one_eq_comp
-  have _ := @levelHessian_one_comp_covariantDerivative_one
-  have _ := @hessianSymbol_comp_forwardDifferenceSymbol
-  have _ := @backwardDifferenceSymbol_comp_hessianSymbol
-  have _ := @hessianSymbol_add_forwardDifferenceSymbol_comp
-  have _ := @backwardDifferenceSymbol_comp_forwardDifferenceSymbol
-  have _ := @inv_smul_hessianSymbol
-  have _ := @gradientProjSymbol_comp_self
-  -- The symbols of the vertices are the named composites of the rules of the vertex families;
-  -- the Schur Hessian family has the symbol `0` at `0`, and the factors of the Schur complement
-  -- have the explicit symbols at `0` of `Core.BareSchurHessianVertices`.
-  have _ := @isVertexFamily_bareGhostFamily
-  have _ := @bareSchurHessianSymbols_f₀
-  have _ := @bareOneSubCosetRangeProjSymbols_f₀
-  have _ := @bareOneSubCosetRangeProjSymbols_f₀_eq_one_sub_gradientProjSymbol
-  -- The bounds and the count of the degrees.
-  have _ := @norm_exp_I_mul_sub_one_le_momentumDist
-  have _ := @inv_Del0_ofLp_le
-  sorry
+  generalize hS : regularPairs {-1, 0, 1} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π = S
+  have hS₁ : S ⊆ regularPairs {-1, 0, 1} L := hS ▸ Set.inter_subset_left
+  have hS₂ : S ⊆ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π := hS ▸ Set.inter_subset_right
+  have hlL : 𝓟 S ≤ 𝓟 (regularPairs {-1, 0, 1} L) := principal_mono.2 hS₁
+  have hl : ∀ᶠ x in 𝓟 S, ∀ k ∈ ({-1, 0, 1} : Finset ℤ), 0 < momentumDist (x.1 + k • x.2) :=
+    hlL (fun _ hx ↦ hx.2)
+  have hfst := isBigO_fst_one hS₂
+  have hsnd := isBigO_snd_one hL fun _ hx ↦ (hS₁ hx).1
+  have h0 : (0 : ℤ) ∈ ({-1, 0, 1} : Finset ℤ) := by decide
+  have h1 : (1 : ℤ) ∈ ({-1, 0, 1} : Finset ℤ) := by decide
+  have hx : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
+      Prod.fst x = x.1 + (0 : ℤ) • x.2 := fun x ↦ by simp
+  have hxp : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
+      Prod.fst x + x.2 = x.1 + (1 : ℤ) • x.2 := fun x ↦ by simp
+  have h₁ := fun ν X ↦ isBigO_bareFeynmanGaugeFactorSymbols_s₁ hG hl hfst hsnd h0 h1
+    (q := Prod.fst) hx hxp ν X
+  have h₁' := fun μ X ↦ isBigO_bareFeynmanGaugeFactorSymbols_s₁' hG hl hfst hsnd h0 h1
+    (q := Prod.fst) hx hxp μ X
+  have h₂ := fun μ ν X ↦ isBigO_bareFeynmanGaugeFactorSymbols_s₂ hG hL hL₀ hlL hfst μ ν X
+  generalize bareFeynmanGaugeFactorSymbols hG = W at *
+  refine (isBigO_oneLoopSymbol_cells hG (x' := Prod.fst) (x := Prod.snd) (w₀ := fun _ ↦ 1)
+    (w₀' := fun _ ↦ 1) (Asymptotics.isBigO_const_const _ one_ne_zero _)
+    (Asymptotics.isBigO_const_const _ one_ne_zero _) h₁ h₁' h₂).trans ?_
+  simp only [one_mul, mul_one]
+  refine (Asymptotics.isBigO_refl _ _).norm_left.add (Asymptotics.IsBigO.norm_left ?_)
+  exact (isBigO_momentumMonomial_mul (𝓟 S) (fun y ↦ y) _ _).trans
+    ((isBigO_momentumMonomial_sum_of_adjacent hL hL₀ (Or.inl rfl) (by norm_num [Pi.single_apply])
+      (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])).mono hlL)
 
 /-- **The explicit symbol of the integrand through the Feynman gauge determinant has
 singularities of degree at most `3`** (Supplement `S-prop:bare-polarisation`, Step 2: the five
