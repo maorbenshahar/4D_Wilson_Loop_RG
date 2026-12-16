@@ -20,8 +20,8 @@ at the momenta `ξ ≢ 0` of the tori near `0` the bare polarisation is
 The reduction of `Ψ_0` to the bubbles of `B_F` (`bareSymbol_sub_feynmanBubbles_isBigO`,
 `Core/BarePolarisationBubbles.lean`) then splits into two named statements of the source:
 
-* `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` (through a **sorried**
-  splitting): Step 3,
+* `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` (through the **sorried**
+  splitting `nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`): Step 3,
   `Ψ_0 - Ψ_F = O(|ξ|²)`;
 * `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO`: the step "Expansion" of
   `S-lem:angular-coefficient` with `S-eq:chart-change`, `S-eq:bubble` and the vanishing of the
@@ -296,24 +296,24 @@ the outer region into `I_quad = O(|ξ|⁴ a⁻⁶)` and `I_lin = θ₁(ℓ, ξ)[
 `|Ĵ₁| ≤ C|ξ|²`, bounds `θ₁(ℓ, ξ) - θ₁(ℓ, 0)` by `C|ξ| a⁻⁵`, and writes `θ₁(ℓ, 0)` as a total
 derivative `Σ C_μν ∂_{ℓ_μ} Φ_ν(ℓ)` whose integral over the outer region is a boundary term on the
 sphere `a = 2|ξ|`, bounded.  The source's bounds `|𝐇₁| ≤ C(a + a')` and `|(DᵀD)₁| ≤ C(a + a')`
-enter here.  The Lean integrand is read off the symmetric vertex, with the third singular point
-`ℓ ≡ ξ` (`feynmanGaugeFactorIntegrandSymbol`), not the source's `I(ℓ, ξ)`; the two integrals agree:
-both are `Ψ_0 - Ψ_F` at the momenta of the tori (`bareSymbol_eq_feynmanGaugeSymbol_add` for the
-Lean integrand, Step 2 for the source's), and both are continuous off `0`
-(`continuousOn_infiniteVolumeIntegral`), where the momenta of the tori are dense.  The statement
-holds for every compact `G`, simple or not: Steps 2 and 3 use only `Tr ad X = 0`.
+enter here.  The integrand is the source's `I(ℓ, ξ)`, the fibre trace at the line of `0`-forms
+(`feynmanGaugeFactorIntegrandSymbol`), read off the symmetric vertex: it has the third singular
+point `ℓ ≡ ξ` besides the source's `ℓ = 0, -ξ` (see the paragraph "Three singular points" of
+`nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`, a tentative deviation from
+the source).  The statement holds for every compact `G`, simple or not: Steps 2 and 3 use only
+`Tr ad X = 0`.
 
-The proof is that of the source: the integral is that of an integrand with a splitting into an
-inner part, an outer remainder and total derivatives with the bounds of Step 3
-(`exists_quadraticInfraredSplitting_feynmanGaugeFactor`, **sorried**, which is equivalent to this
-statement and records the route), and the integral of an integrand with such a splitting is
-`O(|ξ|²)` (`QuadraticInfraredSplitting.isBigO_infiniteVolumeIntegral`). -/
+The proof is that of the source: the integrand has a splitting into an inner part, an outer
+remainder and total derivatives with the bounds of Step 3
+(`nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`, **sorried**), and the
+integral of an integrand with such a splitting is `O(|ξ|²)`
+(`QuadraticInfraredSplitting.isBigO_infiniteVolumeIntegral`). -/
 theorem isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol :
     (fun ξ ↦ infiniteVolumeIntegral
         (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace) ξ)
-      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  obtain ⟨M, ⟨hM⟩, hMeq⟩ := exists_quadraticInfraredSplitting_feynmanGaugeFactor G
-  exact hM.isBigO_infiniteVolumeIntegral.congr' hMeq .rfl
+      =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 :=
+  (nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol G).some
+    |>.isBigO_infiniteVolumeIntegral
 
 omit [NeZero N] in
 /-- **`Ψ_F` is the combination of the two bubbles of `B_F`, up to `O(|ξ|²)`** (Supplement

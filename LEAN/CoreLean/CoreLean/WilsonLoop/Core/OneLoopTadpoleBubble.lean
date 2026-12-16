@@ -45,7 +45,6 @@ bubble (`S-eq:bubble-integral`) of the fibre traces
   degree `2`, and its integral is `latticeTadpole T - latticeBubble N`.
 * `infiniteVolumeIntegral_add`, `infiniteVolumeIntegral_sub`, `infiniteVolumeIntegral_smul`: the
   integral of `S-lem:infinite-volume` is linear on the integrable integrands.
-* `infiniteVolumeIntegral_comp_add_left`: it does not depend on the routing of the loop momentum.
 * `weaklyContDiff_uncurry_oneLoopTadpoleNumerator`: the tadpole numerator of `C^n` vertices of
   second order is `C^n`.
 * `contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols`,
@@ -96,18 +95,6 @@ theorem infiniteVolumeIntegral_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜
     infiniteVolumeIntegral (c • M) p = c • infiniteVolumeIntegral M p := by
   simp only [infiniteVolumeIntegral, Pi.smul_apply, integral_smul]
   exact smul_comm _ _ _
-
-/-- **The integral of `S-lem:infinite-volume` is invariant under a shift of the loop momentum**:
-for an integrand periodic modulo `2π ℤ^ι` in the internal momentum, reading it at `p' + v(p)`
-leaves its integral over the Brillouin zone unchanged (`EuclideanSpace.setIntegral_cube_comp_add`).
-This is the freedom of routing the loop momentum of a one-loop integrand. -/
-theorem infiniteVolumeIntegral_comp_add_left
-    (hM : ∀ g ∈ EuclideanSpace.cubicLattice ι π, ∀ q p, M (g + q) p = M q p)
-    (v : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) :
-    infiniteVolumeIntegral (fun q p ↦ M (q + v p) p) p = infiniteVolumeIntegral M p := by
-  simp only [infiniteVolumeIntegral]
-  rw [EuclideanSpace.setIntegral_cube_comp_add Real.pi_pos (f := (M · p))
-    (fun g hg q ↦ hM g hg q p)]
 
 end Linear
 

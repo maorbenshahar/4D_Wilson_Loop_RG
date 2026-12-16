@@ -43,8 +43,7 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
   `d(q + p) > 0` (`ae_restrict_cube_momentumDist_add_pos`, and `ae_momentumDist_add_pos` on the
   whole space); `CoreLean.WilsonLoop.ae_momentumDist_add_zsmul_pos`: almost every `q` is off the
   points `-kp`, `k ∈ K`, and `CoreLean.WilsonLoop.eventually_forall_momentumDist_pos`: the points
-  off finitely many continuously moving singular points form an open set, and
-  `CoreLean.WilsonLoop.eventually_momentumDist_pos`: the small momenta `p ≠ 0` are not periods.
+  off finitely many continuously moving singular points form an open set.
 
 ## References
 
@@ -55,7 +54,7 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
 -/
 
 open Set Metric MeasureTheory EuclideanSpace
-open scoped Real Topology
+open scoped Real
 
 noncomputable section
 
@@ -209,15 +208,6 @@ theorem eventually_forall_momentumDist_pos {X : Type*} [TopologicalSpace X] {κ 
     ∀ᶠ x in nhds x₀, ∀ k ∈ K, 0 < momentumDist (f k x) :=
   (Filter.eventually_all_finset K).2 fun k hk ↦
     (continuous_momentumDist.continuousAt.comp (hf k hk)).eventually (lt_mem_nhds (hx₀ k hk))
-
-/-- **The small momenta `p ≠ 0` are not periods**: `d(p) = |p| > 0` near `0`, off `0`. -/
-theorem eventually_momentumDist_pos :
-    ∀ᶠ p in 𝓝[≠] (0 : EuclideanSpace ℝ ι), 0 < momentumDist p := by
-  filter_upwards [nhdsWithin_le_nhds (closedBall_mem_nhds (0 : EuclideanSpace ℝ ι)
-    Real.pi_pos), self_mem_nhdsWithin] with p hp hp₀
-  rw [momentumDist_of_mem_cube fun i ↦ ((Real.norm_eq_abs _).symm.trans_le
-    (PiLp.norm_apply_le p i)).trans (mem_closedBall_zero_iff.1 hp)]
-  exact norm_pos_iff.2 hp₀
 
 /-- **A momentum of the torus of side `N` off the lattice `2π ℤ^ι` is at distance at least `2π/N`
 from it**: `d(q) ≥ 2π/N` for `q ∈ (2π/N) ℤ^ι` with `d(q) > 0`. -/

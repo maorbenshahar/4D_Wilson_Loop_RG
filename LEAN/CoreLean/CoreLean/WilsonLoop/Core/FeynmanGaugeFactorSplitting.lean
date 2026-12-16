@@ -25,9 +25,8 @@ the three singular points `ℓ ≡ 0, ±ξ`.  The bound itself,
   channel of the vertex of second order at `p' + p`, plus half the tadpole of the channel at
   `p' - p`.
 * `nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol` (**sorried**): Step 3
-  of the source, the splitting of the integrand, with the singular points `ℓ ≡ 0, ±ξ`.
-* `exists_quadraticInfraredSplitting_feynmanGaugeFactor`: an integrand with a splitting of Step 3
-  and the integral of `½ 𝓜_{1 + S_D 𝒲}` near `0`, the form used in
+  of the source, the splitting of the integrand, with the singular points `ℓ ≡ 0, ±ξ`; it gives
+  `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` in
   `Core/FeynmanGaugePolarisation.lean`.
 
 ## References
@@ -52,7 +51,10 @@ of the factor family with the propagator `1`: the source's integrand `I(ℓ, ξ)
 the fibre trace with the loop momentum of the line of `0`-forms.  It is read off the symmetric
 vertex `D²F(0)[B̄, B]`, so its singularities sit at `p' ∈ {0, ±p}` (`bareFeynmanGaugeIntegrand`;
 see `nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol` on the source's
-`ℓ = 0, -ξ`). -/
+`ℓ = 0, -ξ`).  The bubble `-¼ Tr(S_D 𝒲₁ S_D 𝒲₁)` enters in one ordering, the vertex at the plane
+wave `B` acting first and that at `B̄` second (`oneLoopBubbleNumerator`); by the cyclicity of the
+trace the other ordering is the same fibre trace with the loop momentum shifted by `ξ`, so the
+symmetrised bubble has the same integral over the Brillouin zone. -/
 def feynmanGaugeFactorIntegrandSymbol {G : GaugeGroup N} (hG : G.LieInput)
     (p' p : EuclideanSpace ℝ (Fin 4)) :
     Matrix (Fin 4) (Fin 4) ℂ :=
@@ -109,8 +111,9 @@ derivatives with the bounds of Step 3 (`QuadraticInfraredSplitting`, with `d = 4
 
 **Three singular points** (tentative deviation from the source).  The source says that its
 integrand `I(ℓ, ξ)` is singular at `ℓ = 0` and `ℓ = -ξ` only, and splits it pointwise as above.
-These two claims cannot hold together for any single routing of the loop momentum.  The vertex of
-second order has products with internal lines at `ℓ + ξ` (the channel
+The natural routing, which shifts the second channel below, breaks the pointwise cancellation,
+and no routing is known with the singular points `{0, -ξ}` and the pointwise cancellation.  The
+vertex of second order has products with internal lines at `ℓ + ξ` (the channel
 `bareFeynmanGaugeFactorVertexAdd`, which also holds the contact term `D₀ᵀ 𝐇₂ D₀`) and products
 with internal lines at `ℓ - ξ` (`bareFeynmanGaugeFactorVertexSub`).  Shifting the second channel
 by `ℓ ↦ ℓ + ξ` moves its singular point to `-ξ`, but it adds
@@ -127,19 +130,19 @@ formalised. -/
 theorem nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol :
     Nonempty (QuadraticInfraredSplitting (n := 3) {-1, 0, 1}
       (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace)) := by
+  -- planned use: the integrand by channels, the tadpoles of the two channels of the vertex of
+  -- second order minus the bubble of the vertices of first order, which are the five terms of
+  -- Step 2 to be bounded in the inner region
+  have _ := @feynmanGaugeFactorIntegrandSymbol_eq
+  have _ := oneLoopSymbol_one (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₁
+    (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₁'
+    (bareFeynmanGaugeFactorVertexAdd G.lieInput_of_compactSpace)
+  -- planned use: the degree `3` of each channel at its singular points.  These bounds hold on the
+  -- regular pairs with `p` in a compact set of momenta `p ≢ 0`, so they are not uniform as
+  -- `p → 0` and do not give the inner bound `C |ξ| Σ_k |ℓ + kξ|⁻³` by themselves: the factor
+  -- `|ξ|` needs the vertices vanishing at zero momenta, with constants uniform in `p`
+  have _ := @isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexAdd
+  have _ := @isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexSub
   sorry
-
-/-- **Steps 2 and 3: the integrand of the factor has a splitting of Step 3**
-(Supplement `S-prop:bare-polarisation`, Steps 2 and 3): an integrand whose integral over the
-Brillouin zone is that of `½ 𝓜_{1 + S_D 𝒲}` at the small momenta `ξ ≠ 0` has a splitting at small
-momenta with the bounds of Step 3.  The integrand is `½ 𝓜_{1 + S_D 𝒲}` itself
-(`nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`). -/
-theorem exists_quadraticInfraredSplitting_feynmanGaugeFactor :
-    ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
-      Nonempty (QuadraticInfraredSplitting (n := 3) {-1, 0, 1} M) ∧
-        ∀ᶠ ξ in 𝓝[≠] 0, infiniteVolumeIntegral M ξ = infiniteVolumeIntegral
-          (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace) ξ :=
-  ⟨_, nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol G,
-    .of_forall fun _ ↦ rfl⟩
 
 end CoreLean.WilsonLoop
