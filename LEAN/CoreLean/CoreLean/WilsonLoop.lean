@@ -174,6 +174,7 @@ import CoreLean.WilsonLoop.Core.FamilyInsertions
 import CoreLean.WilsonLoop.Core.FamilyPlaces
 import CoreLean.WilsonLoop.Core.FamilyWord
 import CoreLean.WilsonLoop.Core.FamilyWordExpansion
+import CoreLean.WilsonLoop.Core.FeynmanGaugeExpansion
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFactorSplitting
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
 import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation

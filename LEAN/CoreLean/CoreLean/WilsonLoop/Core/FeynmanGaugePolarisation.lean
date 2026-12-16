@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.BarePolarisation
+import CoreLean.WilsonLoop.Core.FeynmanGaugeExpansion
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFactorSplitting
-import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
-import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
 
 /-!
 # The polarisation of the Feynman gauge functional and of the factor `1 + S_D 𝒲`
@@ -24,9 +23,11 @@ The reduction of `Ψ_0` to the bubbles of `B_F` (`bareSymbol_sub_feynmanBubbles_
 * `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` (through a **sorried**
   splitting): Step 3,
   `Ψ_0 - Ψ_F = O(|ξ|²)`;
-* `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO` (**sorried**): the step "Expansion" of
+* `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO`: the step "Expansion" of
   `S-lem:angular-coefficient` with `S-eq:chart-change`, `S-eq:bubble` and the vanishing of the
-  affine part of `Ψ_F`: `Ψ_F(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`.
+  affine part of `Ψ_F`: `Ψ_F(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`;
+  the ghost half is proved, the rest is the sorried
+  `feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO` (`Core/FeynmanGaugeExpansion.lean`).
 
 ## Main definitions
 
@@ -313,6 +314,7 @@ theorem isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol :
   obtain ⟨M, ⟨hM⟩, hMeq⟩ := exists_quadraticInfraredSplitting_feynmanGaugeFactor G
   exact hM.isBigO_infiniteVolumeIntegral.congr' hMeq .rfl
 
+omit [NeZero N] in
 /-- **`Ψ_F` is the combination of the two bubbles of `B_F`, up to `O(|ξ|²)`** (Supplement
 `S-lem:angular-coefficient`, step "Expansion", with `S-eq:chart-change`; `S-eq:bubble`; the remark
 after `S-lem:angular-coefficient`: "The affine part of `Ψ_F` vanishes"): as `ξ → 0`, `ξ ≠ 0`,
@@ -336,8 +338,13 @@ have, after the change of chart and of phases, the quadratic parts of the vertex
 `I(ξ) - I(0)` up to `O(|ξ|²)`; the tadpoles (smooth in `ξ`, `S-lem:infrared`, last assertion) and
 the constants `I(0)` form the affine part of `Ψ_F`, which vanishes.
 
-**Sorried**: the identification of the vertices of the Lean families with the vertex symbols, and
-the vanishing of the affine part, are not formalised. -/
+The proof: `feynmanGaugeSymbol_eq_tadpole_sub_bubble` at the momenta `ξ ≢ 0`, which are the
+momenta near `0` other than `0` (`eventually_nhdsNE_zero_momentumDist_pos`), and the expansion of
+the tadpoles and bubbles `feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO`
+(`Core/FeynmanGaugeExpansion.lean`), in which the ghost bubble is identified exactly with
+`κ D I_gh D^*` (`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`).  The identification of
+the vector vertices and the vanishing of the affine part remain in the sorried
+`feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO`. -/
 theorem feynmanGaugeSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ feynmanGaugeSymbol G.lieInput_of_compactSpace ξ -
@@ -347,9 +354,10 @@ theorem feynmanGaugeSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
           (2 : ℝ)⁻¹ •
             (latticeBubble ghostBubbleNumerator ξ - latticeBubble ghostBubbleNumerator 0)))
       =O[𝓝[≠] 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  -- the integrand of `B_F` is a tadpole minus a lattice bubble for each of its two families
-  have _ := @feynmanGaugeSymbol_eq_tadpole_sub_bubble N G G.lieInput_of_compactSpace
-  sorry
+  refine (feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO G hsimple).congr' ?_
+    EventuallyEq.rfl
+  filter_upwards [eventually_nhdsNE_zero_momentumDist_pos] with ξ hξ
+  rw [feynmanGaugeSymbol_eq_tadpole_sub_bubble _ hξ]
 
 end Steps
 
