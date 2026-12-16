@@ -272,6 +272,7 @@ import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 import CoreLean.WilsonLoop.Core.LatticeBubble
+import CoreLean.WilsonLoop.Core.LatticeBubbleLaplacianFactor
 import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.LatticeTransport
@@ -1020,6 +1021,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
