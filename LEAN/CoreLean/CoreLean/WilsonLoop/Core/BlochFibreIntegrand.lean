@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TorusSymbol
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
 
 /-!
@@ -47,8 +48,9 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
 * `HasPlaneWaveFibreSum.add`, `.sum`, `.zero`, `.neg`, `.sub`, `.const_mul`, `.congr`: the sums
   over the fibres are stable under sums, differences, multiples and equality near `0`.
 * `hasPlaneWaveFibreSum_sum_log_det`: **`G ∘ P_q` has the one-loop integrand as sum over the
-  fibres**, and `planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det`: the symbol of `r G ∘ P_q`
-  is `K⁻⁴ Σ_{χ ∉ ℤψ_q} r 𝓜(χ)`.
+  fibres**, `hasPlaneWaveFibreSum_sum_log_det_of_isUnit`: the same with the inverse of `A(0)` as
+  block inverse, and `planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det`: the symbol of
+  `r G ∘ P_q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} r 𝓜(χ)`.
 * `planeWaveSymbol_eq_torusMean_of_eventually_eq_sum_log_det`: **the symbol of `r G ∘ P_q` is the
   mean over the momenta of the torus of the one-loop integrand**, the identity behind
   `S-lem:infinite-volume` for the bare functional (`S-prop:bare-polarisation`) and the
@@ -324,6 +326,23 @@ theorem hasPlaneWaveFibreSum_sum_log_det
     (hAk.self_of_nhds.ringInverse_blochBlockMapL (hb' j hj)).1,
     (planeWaveSymbol_sum_log_det_blochBlockMap hρσ hAP hAk hbk hb').trans ?_⟩
   simp_rw [blochFibreIntegrand_comp_planeWaveAverage hA]
+
+/-- **A coset sum of `log det` of a family invertible at `0` has its one-loop integrand as sum
+over the fibres**, with the inverse of `A(0)` as block inverse (`hasPlaneWaveFibreSum_sum_log_det`):
+`A(0)` commutes with `T_p` (the hypothesis at `x = 0`), and so does its inverse. -/
+theorem hasPlaneWaveFibreSum_sum_log_det_of_isUnit (hρσ : e.IsComplexification ρ σ)
+    {A : (Fin 4 × Site K → E) → V →L[ℝ] V} (hA : ContDiffAt ℝ 2 A 0) {q : Site K}
+    (hAk : ∀ᶠ x in 𝓝 0,
+      ρ.IsKerIntertwining ρ (planeWave q) (A (planeWaveAverage E q x) : V →ₗ[ℝ] V))
+    (hu : IsUnit (A 0)) :
+    HasPlaneWaveFibreSum (fun x ↦ ∑ j ∈ (planeWave q).nonzeroBlochPairs, Real.log
+      (LinearMap.det (blochBlockMap ρ ρ (planeWave q) (A (planeWaveAverage E q x) : V →ₗ[ℝ] V)
+        j))) q (blochFibreIntegrand σ e (Ring.inverse (A 0)) A q) := by
+  have hk := hAk.self_of_nhds
+  rw [map_zero] at hk
+  exact hasPlaneWaveFibreSum_sum_log_det hρσ hA hAk
+    (IsKerIntertwining.ringInverse_continuousLinearMap hk)
+    fun j _ ↦ by rw [Ring.inverse_mul_cancel _ hu, blochBlockMapL_one]
 
 /-- **The symbol of a multiple of a coset sum of `log det` is the sum of the one-loop integrands
 over the fibres off `ℤψ_q`** (Supplement `S-sec:symbols`, "Symbols"): under the hypotheses of
