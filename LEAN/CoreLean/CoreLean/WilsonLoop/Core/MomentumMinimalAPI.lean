@@ -14,6 +14,7 @@ that our statements use the one notion.
 
 ## Main statements
 
+* `MomentumMinimal.sqrt_nsq_eq_norm_toLp`: `√(nsq x)` is the Euclidean norm of `x`.
 * `MomentumMinimal.wedgeNormSq_eq_nsq_mul_nsq_sub`: upstream's `lagrange`,
   `wedgeNormSq x y = nsq x * nsq y - ‖ip x y‖²`.
 * `MomentumMinimal.wedgeNormSq_eq_nsq_mul_nsq`, `wedgeNormSq_le_nsq_mul_nsq`: the values on
@@ -37,6 +38,11 @@ open Finset
 noncomputable section
 
 namespace CoreLean.MomentumMinimal
+
+/-- **`√(nsq x)` is the Euclidean norm** of `x ∈ ℂ^4`, seen in `EuclideanSpace ℂ (Fin 4)`. -/
+theorem sqrt_nsq_eq_norm_toLp (x : Fin 4 → ℂ) : √(nsq x) = ‖WithLp.toLp 2 x‖ := by
+  rw [EuclideanSpace.norm_eq]
+  rfl
 
 /-- **Lagrange's identity** in upstream's notation (upstream's `lagrange`):
 `‖x ∧ y‖² = nsq x * nsq y - ‖ip x y‖²`. -/

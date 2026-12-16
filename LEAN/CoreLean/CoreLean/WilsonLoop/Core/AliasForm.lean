@@ -22,18 +22,19 @@ which converge at the aliases give forms which converge, uniformly on the amplit
 
 * `CoreLean.WilsonLoop.reducedAliasMomentum s p m`: `(2s + 1)⁻¹(p + 2πm)` reduced into
   `(-π, π]^4`.
-* `CoreLean.WilsonLoop.levelAliasAmplitude L k i p c m`: the amplitude
-  `a_i u_i v^{(i)}_μ â_{*,μ}(m)` of the alias `m` in the field of the level `i`.
+* `CoreLean.WilsonLoop.levelAliasFactor L k i p m`, `levelAliasAmplitude L k i p m`: the amplitude
+  `c ↦ a_i u_i v^{(i)}_μ â_{*,μ}(m)` of the alias `m` in the field of the level `i`, a linear map
+  of `c`.
 
 ## Main statements
 
-* `momentum_mem_Ioc`: the momenta lie in `(-π, π]^d`.
+* `reducedAliasMomentum_shift`, `reducedAliasMomentum_eq_aliasMomentum`: periodicity in `p`, and
+  no reduction for the aliases of the box.
 * `momentum_aliasLabel_eq_reducedAliasMomentum`: the momentum of the label of any alias `p + 2πm`
   on `(ℤ/(2s + 1)K)^4` is `reducedAliasMomentum s p m`.
 * `levelField_eq_sum`: the field of a level is `|T^{(i)}|` times the sum of the amplitudes of the
   aliases with the same label.
-* `aliasMinimiser_add`, `aliasMinimiser_smul`: the minimiser is linear in the amplitude `c`;
-  `exists_sum_sqrt_nsq_levelAliasAmplitude_le`: so the amplitudes of the aliases are at most a
+* `exists_sum_sqrt_nsq_levelAliasAmplitude_le`: the amplitudes of the aliases are at most a
   constant times `|c|`, the constant depending on `L`, `k`, `i`, `p` only.
 * `norm_inv_cellNum_pow_mul_symbolForm_levelField_le`:
   `||T^{(k)}|⁻¹ R(V_i)| ≤ L^{4(k-i)} δ (Σ_m |w_m|)²` for a symbol of norm at most `δ` at the
@@ -58,17 +59,6 @@ namespace CoreLean.WilsonLoop
 
 /-! ### The momenta of the aliases -/
 
-/-- **The momenta lie in `(-π, π]^d`**, the representatives `ZMod.valMinAbs` lying in
-`(-n/2, n/2]`. -/
-theorem momentum_mem_Ioc {d n : ℕ} [NeZero n] (q : Fin d → ZMod n) (i : Fin d) :
-    momentum q i ∈ Set.Ioc (-Real.pi) Real.pi := by
-  have hn : (0 : ℝ) < n := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne n))
-  have h := (q i).valMinAbs_mem_Ioc
-  have h₁ : -(n : ℝ) < (q i).valMinAbs * 2 := by exact_mod_cast h.1
-  have h₂ : ((q i).valMinAbs : ℝ) * 2 ≤ n := by exact_mod_cast h.2
-  rw [momentum, Set.mem_Ioc, lt_div_iff₀ hn, div_le_iff₀ hn]
-  constructor <;> nlinarith [Real.pi_pos]
-
 /-- **The momentum of the alias `p + 2πm` on a lattice `2s + 1` times finer, reduced into
 `(-π, π]^4`**: `(2s + 1)⁻¹(p + 2πm)` (`MomentumSymbols.aliasMomentum`) reduced componentwise
 modulo `2π`.  For the aliases `m ∈ box s` and `p ∈ [-π, π]^4` no reduction is needed (the momentum
@@ -78,6 +68,32 @@ field of a level below `T^{(k)}`, it is the momentum `θ(l)` of the proof of Sup
 (`Scales.momentum_aliasLabel_eq_reducedAliasMomentum`). -/
 def reducedAliasMomentum (s : ℕ) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) : Fin 4 → ℝ :=
   fun μ ↦ toIocMod Real.two_pi_pos (-Real.pi) (aliasMomentum s p m μ)
+
+/-- **The reduced momenta of the aliases are periodic in `p`**: the aliases of `p + 2πe` are those
+of `p`, relabelled, `θ_{p+2πe}(l) = θ_p(e + l)` (`shift_add`). -/
+theorem reducedAliasMomentum_shift (s : ℕ) (p : Fin 4 → ℝ) (e l : Fin 4 → ℤ) :
+    reducedAliasMomentum s (shift p e) l = reducedAliasMomentum s p (e + l) := by
+  funext μ
+  rw [reducedAliasMomentum, reducedAliasMomentum, aliasMomentum_apply, aliasMomentum_apply,
+    shift_add]
+
+/-- **For the aliases of the box, no reduction is needed**: for `p ∈ (-π, π]^4` and `m ∈ box s`,
+`(2s + 1)⁻¹(p + 2πm)` lies in `(-π, π]^4`. -/
+theorem reducedAliasMomentum_eq_aliasMomentum {s : ℕ} {p : Fin 4 → ℝ}
+    (hp : ∀ μ, p μ ∈ Set.Ioc (-Real.pi) Real.pi) {m : Fin 4 → ℤ} (hm : m ∈ box s) :
+    reducedAliasMomentum s p m = aliasMomentum s p m := by
+  funext μ
+  refine (toIocMod_eq_self _).2 ?_
+  have hm' := Fintype.mem_piFinset.1 hm μ
+  rw [mem_Icc] at hm'
+  have h₁ : -(s : ℝ) ≤ m μ := by exact_mod_cast hm'.1
+  have h₂ : (m μ : ℝ) ≤ s := by exact_mod_cast hm'.2
+  have hN : (0 : ℝ) < ((2 * s + 1 : ℕ) : ℝ) := by positivity
+  obtain ⟨hp₁, hp₂⟩ := hp μ
+  rw [aliasMomentum_apply, shift, Set.mem_Ioc, show -Real.pi + 2 * Real.pi = Real.pi by ring,
+    ← div_eq_inv_mul, lt_div_iff₀ hN, div_le_iff₀ hN]
+  push_cast
+  constructor <;> nlinarith [Real.pi_pos]
 
 /-- **The momentum of the label of an alias** (the proof of Supplement `S-lem:level-sums`: "`θ(l)`
 is `a_j(p + l)` reduced componentwise into `[-π, π)` by multiples of `2π`", here into `(-π, π]`):
@@ -110,50 +126,28 @@ theorem Scales.momentum_aliasLabel_eq_reducedAliasMomentum (S : Scales) {i k : �
 
 /-! ### The amplitudes of the aliases -/
 
-section Amplitude
-
-variable (r : ℕ) (p : Fin 4 → ℝ)
-
-/-- `σ` is additive in the amplitude `c`. -/
-theorem aliasSigma_add (c c' : Fin 4 → ℂ) :
-    aliasSigma r p (c + c') = aliasSigma r p c + aliasSigma r p c' := by
-  simp only [aliasSigma, Pi.add_apply, mul_add, add_div, sum_add_distrib]
-
-/-- `σ` is homogeneous in the amplitude `c`. -/
-theorem aliasSigma_smul (z : ℂ) (c : Fin 4 → ℂ) :
-    aliasSigma r p (z • c) = z * aliasSigma r p c := by
-  have h : ∑ l, starRingEnd ℂ (d1sym p l) * (z * c l) / phi r l p =
-      z * ∑ l, starRingEnd ℂ (d1sym p l) * c l / phi r l p := by
-    rw [mul_sum]
-    exact sum_congr rfl fun l _ ↦ by ring
-  simp only [aliasSigma, Pi.smul_apply, smul_eq_mul]
-  rw [h, mul_div_assoc]
-
-/-- **The minimiser is additive in the amplitude `c`** (Supplement `S-lem:alias-summability`(ii):
-the minimiser of a quadratic form under a linear constraint is linear in the constraint). -/
-theorem aliasMinimiser_add (c c' : Fin 4 → ℂ) (m : Fin 4 → ℤ) (μ : Fin 4) :
-    aliasMinimiser r p (c + c') m μ = aliasMinimiser r p c m μ + aliasMinimiser r p c' m μ := by
-  simp only [aliasMinimiser, aliasAmplitude, aliasSigma_add, Pi.add_apply]
-  split_ifs <;> ring
-
-/-- **The minimiser is homogeneous in the amplitude `c`.** -/
-theorem aliasMinimiser_smul (z : ℂ) (c : Fin 4 → ℂ) (m : Fin 4 → ℤ) (μ : Fin 4) :
-    aliasMinimiser r p (z • c) m μ = z * aliasMinimiser r p c m μ := by
-  simp only [aliasMinimiser, aliasAmplitude, aliasSigma_smul, Pi.smul_apply, smul_eq_mul]
-  split_ifs <;> ring
-
-end Amplitude
-
-/-- **The amplitude of the alias `p + 2πm` in the field of the level `i`** (Supplement
-`S-lem:level-sums`, `V_i = a_i Q_i H_k B`):
-`a_i u_i(a_i(p + 2πm)) v^{(i)}_μ(a_i(p + 2πm)) â_{*,μ}(m)`, `a_i = L^{-(k-i)}`, with the symbols
-`u_i`, `v^{(i)}` of the average `Q_i` and the amplitudes `â_*` of the minimiser for
-`2r + 1 = L^k`.  It depends on the blocking factor `L`, the levels and the momentum `p`, not on
-the torus. -/
-def levelAliasAmplitude (L k i : ℕ) (p : Fin 4 → ℝ) (c : Fin 4 → ℂ) (m : Fin 4 → ℤ)
-    (μ : Fin 4) : ℂ :=
+/-- **The factor of the alias `p + 2πm` in the field of the level `i`** (Supplement
+`S-lem:level-sums`, `V_i = a_i Q_i H_k B`): `a_i u_i(a_i(p + 2πm)) v^{(i)}_μ(a_i(p + 2πm))`,
+`a_i = L^{-(k-i)}`, with the symbols `u_i`, `v^{(i)}` of the average `Q_i`. -/
+def levelAliasFactor (L k i : ℕ) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) : Fin 4 → ℂ := fun μ ↦
   (((L : ℝ) ^ (k - i))⁻¹ * uk (L ^ i) (((L : ℝ) ^ (k - i))⁻¹ • shift p m) : ℝ) *
-    vs (L ^ i) (((L : ℝ) ^ (k - i))⁻¹ * shift p m μ) * aliasMinimiser (Blocks.half L k) p c m μ
+    vs (L ^ i) (((L : ℝ) ^ (k - i))⁻¹ * shift p m μ)
+
+/-- **The amplitude of the alias `p + 2πm` in the field of the level `i`**, as a linear map of
+the amplitude `c` of the plane wave (Supplement `S-lem:level-sums`, `V_i = a_i Q_i H_k B`):
+`c ↦ a_i u_i(a_i(p + 2πm)) v^{(i)}_μ(a_i(p + 2πm)) â_{*,μ}(m)` (`levelAliasFactor`), with the
+amplitudes `â_*` of the minimiser for `2r + 1 = L^k` (`aliasMinimiserLinearMap`).  It depends on
+the blocking factor `L`, the levels and the momentum `p`, not on the torus. -/
+def levelAliasAmplitude (L k i : ℕ) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) :
+    (Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ) :=
+  LinearMap.mulLeft ℂ (levelAliasFactor L k i p m) ∘ₗ
+    aliasMinimiserLinearMap (Blocks.half L k) p m
+
+theorem levelAliasAmplitude_apply (L k i : ℕ) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ)
+    (c : Fin 4 → ℂ) (μ : Fin 4) :
+    levelAliasAmplitude L k i p m c μ =
+      levelAliasFactor L k i p m μ * aliasMinimiser (Blocks.half L k) p c m μ :=
+  rfl
 
 /-- **The field of a level is the sum of the amplitudes of its aliases**: `V̌_i(θ)` is `|T^{(i)}|`
 times the sum of the amplitudes of the aliases `m ∈ box r` of label `θ`. -/
@@ -161,70 +155,30 @@ theorem levelField_eq_sum (S : Scales) (k i : ℕ) (q : Site (S.cellNum k)) (c :
     (θ : Site (S.cellNum i)) :
     levelField S k i q c θ = ((S.cellNum i : ℂ) ^ 4) •
       ∑ m ∈ box (Blocks.half S.L k) with aliasLabel (S.cellNum i) q m = θ,
-        levelAliasAmplitude S.L k i (momentum q) c m := by
+        levelAliasAmplitude S.L k i (momentum q) m c := by
   ext μ
-  simp only [levelField, levelAliasAmplitude, Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
-
-/-- **The amplitudes of the aliases are linear in `c`**, as a linear map. -/
-def levelAliasAmplitudeLinearMap (L k i : ℕ) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) :
-    (Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ) where
-  toFun c := levelAliasAmplitude L k i p c m
-  map_add' c c' := by
-    ext μ
-    simp only [levelAliasAmplitude, aliasMinimiser_add, Pi.add_apply]
-    ring
-  map_smul' z c := by
-    ext μ
-    simp only [levelAliasAmplitude, aliasMinimiser_smul, Pi.smul_apply, smul_eq_mul,
-      RingHom.id_apply]
-    ring
-
-/-- `nsq x ≤ 4 ‖x‖²` for the sup norm of `ℂ^4`. -/
-theorem nsq_le_four_mul_norm_sq (x : Fin 4 → ℂ) : nsq x ≤ 4 * ‖x‖ ^ 2 := by
-  calc nsq x = ∑ μ, ‖x μ‖ ^ 2 := rfl
-    _ ≤ ∑ _μ : Fin 4, ‖x‖ ^ 2 := sum_le_sum fun μ _ ↦
-        pow_le_pow_left₀ (norm_nonneg _) (norm_le_pi_norm x μ) 2
-    _ = 4 * ‖x‖ ^ 2 := by simp
-
-/-- `‖x‖² ≤ nsq x` for the sup norm of `ℂ^4`. -/
-theorem norm_sq_le_nsq (x : Fin 4 → ℂ) : ‖x‖ ^ 2 ≤ nsq x := by
-  have h : ‖x‖ ≤ √(nsq x) := (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun μ ↦
-    Real.le_sqrt_of_sq_le (single_le_sum (f := fun ν ↦ ‖x ν‖ ^ 2)
-      (fun ν _ ↦ sq_nonneg _) (mem_univ μ))
-  calc ‖x‖ ^ 2 ≤ √(nsq x) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h 2
-    _ = nsq x := Real.sq_sqrt (nsq_nonneg x)
+  simp only [levelField, levelAliasAmplitude_apply, levelAliasFactor, Pi.smul_apply,
+    Finset.sum_apply, smul_eq_mul]
 
 /-- **The amplitudes of the aliases are at most a constant times `|c|`** (the field of a level
 being linear in the amplitude of the plane wave): `Σ_{m ∈ box r} |w_m| ≤ C |c|`, with a constant
-which depends on `L`, `k`, `i`, `p` only. -/
+which depends on `L`, `k`, `i`, `p` only: the norms of the linear maps `levelAliasAmplitude` on
+`EuclideanSpace ℂ (Fin 4)` (`sqrt_nsq_eq_norm_toLp`). -/
 theorem exists_sum_sqrt_nsq_levelAliasAmplitude_le (L k i : ℕ) (p : Fin 4 → ℝ) :
     ∃ C, 0 ≤ C ∧ ∀ c : Fin 4 → ℂ,
-      ∑ m ∈ box (Blocks.half L k), √(nsq (levelAliasAmplitude L k i p c m)) ≤ C * √(nsq c) := by
-  set f : (Fin 4 → ℤ) → (Fin 4 → ℂ) →L[ℂ] (Fin 4 → ℂ) := fun m ↦
-    LinearMap.toContinuousLinearMap (levelAliasAmplitudeLinearMap L k i p m)
-  refine ⟨∑ m ∈ box (Blocks.half L k), 2 * ‖f m‖, sum_nonneg fun m _ ↦ by positivity,
-    fun c ↦ ?_⟩
+      ∑ m ∈ box (Blocks.half L k), √(nsq (levelAliasAmplitude L k i p m c)) ≤ C * √(nsq c) := by
+  set e := WithLp.linearEquiv 2 ℂ (Fin 4 → ℂ)
+  set f : (Fin 4 → ℤ) → EuclideanSpace ℂ (Fin 4) →L[ℂ] EuclideanSpace ℂ (Fin 4) := fun m ↦
+    LinearMap.toContinuousLinearMap
+      (e.symm.toLinearMap ∘ₗ levelAliasAmplitude L k i p m ∘ₗ e.toLinearMap)
+  refine ⟨∑ m ∈ box (Blocks.half L k), ‖f m‖, sum_nonneg fun m _ ↦ norm_nonneg _, fun c ↦ ?_⟩
   rw [sum_mul]
   refine sum_le_sum fun m _ ↦ ?_
-  have hfc : levelAliasAmplitude L k i p c m = f m c := rfl
-  rw [hfc, Real.sqrt_le_iff]
-  refine ⟨by positivity, ?_⟩
-  calc nsq (f m c) ≤ 4 * ‖f m c‖ ^ 2 := nsq_le_four_mul_norm_sq _
-    _ ≤ 4 * (‖f m‖ * ‖c‖) ^ 2 := by gcongr; exact (f m).le_opNorm c
-    _ ≤ 4 * (‖f m‖ ^ 2 * nsq c) := by rw [mul_pow]; gcongr; exact norm_sq_le_nsq c
-    _ = (2 * ‖f m‖ * √(nsq c)) ^ 2 := by
-        rw [mul_pow, mul_pow, Real.sq_sqrt (nsq_nonneg c)]
-        ring
+  have hfc : WithLp.toLp 2 (levelAliasAmplitude L k i p m c) = f m (WithLp.toLp 2 c) := rfl
+  rw [sqrt_nsq_eq_norm_toLp, sqrt_nsq_eq_norm_toLp, hfc]
+  exact (f m).le_opNorm _
 
 /-! ### The form of a level on the field of a plane wave -/
-
-/-- **The form of a multiple of a field**: `R(aV) = |a|² R(V)`. -/
-theorem symbolForm_smul_field {K : ℕ} [NeZero K] (r : Site K → Matrix (Fin 4) (Fin 4) ℂ)
-    (a : ℂ) (W : Site K → Fin 4 → ℂ) :
-    symbolForm r (fun θ ↦ a • W θ) = (star a * a) * symbolForm r W := by
-  simp only [symbolForm, star_smul, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul,
-    mul_sum]
-  exact sum_congr rfl fun θ _ ↦ by ring
 
 /-- **The form of a level on the field of a plane wave, bounded at the aliases** (the proof of
 Supplement `S-prop:one-loop-window`, Step 2: the sums of a level are "the sum over `l` of the sums
@@ -242,9 +196,9 @@ theorem norm_inv_cellNum_pow_mul_symbolForm_levelField_le (S : Scales) {k i : �
     ‖((S.cellNum k : ℂ) ^ 4)⁻¹ * symbolForm r (levelField S k i q c)‖ ≤
       ((S.L : ℝ) ^ (k - i)) ^ 4 * δ *
         (∑ m ∈ box (Blocks.half S.L k),
-          √(nsq (levelAliasAmplitude S.L k i (momentum q) c m))) ^ 2 := by
+          √(nsq (levelAliasAmplitude S.L k i (momentum q) m c))) ^ 2 := by
   set s := box (Blocks.half S.L k)
-  set w := levelAliasAmplitude S.L k i (momentum q) c
+  set w := fun m ↦ levelAliasAmplitude S.L k i (momentum q) m c
   set x : Site (S.cellNum i) → Fin 4 → ℂ := fun θ ↦
     ∑ m ∈ s with aliasLabel (S.cellNum i) q m = θ, w m
   set b : Site (S.cellNum i) → ℝ := fun θ ↦

@@ -518,14 +518,20 @@ representatives in `(-π, π]` where the Core takes `[-π, π)`. -/
 def momentum (q : Fin d → ZMod n) : Fin d → ℝ :=
   fun i ↦ 2 * Real.pi * (q i).valMinAbs / n
 
-/-- The momenta lie in `[-π, π]^d`. -/
-theorem abs_momentum_le (q : Fin d → ZMod n) (i : Fin d) : |momentum q i| ≤ Real.pi := by
+/-- **The momenta lie in `(-π, π]^d`**, the representatives `ZMod.valMinAbs` lying in
+`(-n/2, n/2]`. -/
+theorem momentum_mem_Ioc (q : Fin d → ZMod n) (i : Fin d) :
+    momentum q i ∈ Set.Ioc (-Real.pi) Real.pi := by
   have hn : (0 : ℝ) < n := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne n))
   have h := (q i).valMinAbs_mem_Ioc
   have h₁ : -(n : ℝ) < (q i).valMinAbs * 2 := by exact_mod_cast h.1
   have h₂ : ((q i).valMinAbs : ℝ) * 2 ≤ n := by exact_mod_cast h.2
-  rw [momentum, abs_le, le_div_iff₀ hn, div_le_iff₀ hn]
+  rw [momentum, Set.mem_Ioc, lt_div_iff₀ hn, div_le_iff₀ hn]
   constructor <;> nlinarith [Real.pi_pos]
+
+/-- The momenta lie in `[-π, π]^d`. -/
+theorem abs_momentum_le (q : Fin d → ZMod n) (i : Fin d) : |momentum q i| ≤ Real.pi :=
+  abs_le.2 ⟨(momentum_mem_Ioc q i).1.le, (momentum_mem_Ioc q i).2⟩
 
 /-- The momentum vanishes exactly at the label `0`. -/
 @[simp]
