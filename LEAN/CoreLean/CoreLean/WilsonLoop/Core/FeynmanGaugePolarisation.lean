@@ -26,8 +26,9 @@ The reduction of `Ψ_0` to the bubbles of `B_F` (`bareSymbol_sub_feynmanBubbles_
 * `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO`: the step "Expansion" of
   `S-lem:angular-coefficient` with `S-eq:chart-change`, `S-eq:bubble` and the vanishing of the
   affine part of `Ψ_F`: `Ψ_F(ξ) = 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`;
-  the ghost half is proved, the rest is the sorried
-  `feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO` (`Core/FeynmanGaugeExpansion.lean`).
+  the ghost half is proved, the rest rests on the sorried change of chart of the vector bubble,
+  the smoothness of the tadpole numerators and the vanishing of the affine part
+  (`Core/FeynmanGaugeExpansion.lean`).
 
 ## Main definitions
 
@@ -343,8 +344,10 @@ momenta near `0` other than `0` (`eventually_nhdsNE_zero_momentumDist_pos`), and
 the tadpoles and bubbles `feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO`
 (`Core/FeynmanGaugeExpansion.lean`), in which the ghost bubble is identified exactly with
 `κ D I_gh D^*` (`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`).  The identification of
-the vector vertices and the vanishing of the affine part remain in the sorried
-`feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO`. -/
+the vector vertices through the change of chart
+(`exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub`), the smoothness of the tadpole
+numerators and the vanishing of the affine part
+(`eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`) remain sorried. -/
 theorem feynmanGaugeSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ feynmanGaugeSymbol G.lieInput_of_compactSpace ξ -
