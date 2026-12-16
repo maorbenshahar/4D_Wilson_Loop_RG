@@ -68,8 +68,6 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
   last statement and `S-lem:infinite-volume` along the chain
   (`IsInfiniteVolumeIntegrand.tendsto_of_eventually_eq_torusMean_torusChain`).
 * `windowCurrentTerm_eq`: `𝒥^{(j)} = log Z^{(j)} - (F_{j+1} - F_j)` on the cosets.
-* `tendsto_currentWindowSymbol`: the coset sums of the terms of the current converge along the
-  chain (`S-lem:infinite-volume`); **sorried**.
 * `currentTermSymbol_zero`: `Π^{(j)}_𝒥(0) = 0`.
 * `exists_norm_topLevelSymbol_le`: `S-prop:top-level`, from the uniform bounds of the integrands
   (`IsUniformInfiniteVolumeIntegrand.exists_norm_infiniteVolumeIntegral_le`).
@@ -85,7 +83,8 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
   continuity; so `currentTermSymbol j 0 = 0` (`currentTermSymbol_zero`), the value which
   `S-prop:current-terms` proves for the source's symbol.  Where a limit does not exist `limUnder`
   has an arbitrary value: the existence of the limits is stated separately
-  (`tendsto_topWindowSymbol`, `tendsto_currentWindowSymbol`), at the momenta where the source
+  (`tendsto_topWindowSymbol`, and `tendsto_currentWindowSymbol` in
+  `Core/CurrentWindowLimit.lean`), at the momenta where the source
   asserts it, and the bounds `exists_norm_topLevelSymbol_le` and
   `exists_isCurrentTermSymbol_currentTermSymbol` are about the limits.
 * The translations of `T^{(k)}` act on the levels through `levelTranslationHom` and
@@ -580,26 +579,6 @@ theorem tendsto_topWindowSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple
   have h := (hM.isInfiniteVolumeIntegrand n).tendsto_of_eventually_eq_torusMean_torusChain
     zero_le_two (by norm_num) hq (hMeq n m₀ q hq hq2)
   rwa [topLevelSymbol, h.limUnder_eq]
-
-/-- **The coset sums of the terms of the current converge along the chain** (Supplement
-`S-lem:infinite-volume`; Step 2 of `S-prop:one-loop-window`: the sums of the levels "converge to
-the alias sums of the symbols of `S-prop:current-terms`"): in the regime, for every level `j` and
-every label `θ` of `T^{(j+1)}` on a torus `𝕋_{m₀}` of the chain of the step `j + 1`, the coset sums
-at `momentum θ` converge to `Π^{(j)}_𝒥(momentum θ)` as `m → ∞`.  At `θ = 0` the coset sums vanish
-(`currentWindowSymbol_zero`), and so does the limit. -/
-theorem tendsto_currentWindowSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j m₀ : ℕ,
-      ∀ θ : Site ((P.chainScales j m₀).cellNum (j + 1)),
-        Tendsto (fun m ↦ P.currentWindowSymbol j m (momentum θ)) atTop
-          (𝓝 (P.currentTermSymbol j (momentum θ))) := by
-  -- The planned proof, as for `tendsto_topWindowSymbol`: the coset sums are the means over the
-  -- momenta of one integrand (the second-order coefficients of the `log det` of the blocks),
-  -- which converge along the chain.  For the sesquilinear symbol the generic integrand appears
-  -- to apply at every `θ ≠ 0`, `2θ ≡ 0` included (tentative).
-  have _ := @Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually.{0, 0, 0}
-  have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
-  have _ := @IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain.{0, 0}
-  sorry
 
 /-- **The functional of the top level** (Supplement `S-prop:top-level`): in the regime, for every
 compact set `𝒦` of momenta with `p ≢ 0` and `2p ≢ 0` modulo `2π`, there is a number `C_T(𝒦)` with

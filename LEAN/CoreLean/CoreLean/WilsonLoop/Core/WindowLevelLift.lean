@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AliasForm
 import CoreLean.WilsonLoop.Core.BarePolarisation
+import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 
 /-!
 # The terms of the current and the bare part of the window identity, read on their levels

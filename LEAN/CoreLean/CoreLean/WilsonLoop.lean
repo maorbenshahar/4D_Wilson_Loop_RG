@@ -154,6 +154,7 @@ import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.CurrentSplit
 import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
+import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 import CoreLean.WilsonLoop.Core.CurvaturePairing
 import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.DataGauge

@@ -482,11 +482,12 @@ theorem exists_currentPolarisationSplit_currentStepSymbol [ConnectedSpace G.carr
   have _ := @IsOneLoopIntegrand.norm_integral_le.{0, 0}
   have _ := @IsOneLoopIntegrand.norm_integral_sub_integral_le.{0, 0}
   -- the Hessian difference `K(U, j)`, which is `𝐇 - h` at `j = J(U)` and the source's along the
-  -- leg; the symbols are the limits of the coset sums
+  -- leg; the symbols are the limits of the coset sums, means of integrands along the chain (as in
+  -- `tendsto_currentWindowSymbol`)
   have _ := @hessianDifference_current_of_connected
   have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
   have _ := @eventually_windowCurrentLeg_eq_hessLin
-  have _ := @tendsto_currentWindowSymbol
+  have _ := @IsInfiniteVolumeIntegrand.tendsto_atMomentum_torusChain.{0}
   -- step (d): at `U = 1` the gauge parameter `φ` is the singular factor `(∂^T ∂)⁻¹ ∂^T` on the
   -- non-constant modes
   have _ := @PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one
