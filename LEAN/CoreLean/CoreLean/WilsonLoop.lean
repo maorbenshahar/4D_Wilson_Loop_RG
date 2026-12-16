@@ -24,6 +24,7 @@ import CoreLean.WilsonLoop.Core.ActivityVanishing
 import CoreLean.WilsonLoop.Core.AdEquivariant
 import CoreLean.WilsonLoop.Core.AffinePartVanishing
 import CoreLean.WilsonLoop.Core.AliasField
+import CoreLean.WilsonLoop.Core.AliasForm
 import CoreLean.WilsonLoop.Core.AliasMinimiser
 import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.ArcIndex
