@@ -63,7 +63,12 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
   `exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand`: leaf (a), the integrand has the symbol
   `bareFeynmanGaugeIntegrandSymbol`.
 * `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`: the integrand of the factor `1 + S_D 𝒲`
-  has singularities of degree at most `3`.
+  has singularities of degree at most `3`; `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_s₁`:
+  the bound of its trace formula with any vertex of second order.
+* `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexAdd`,
+  `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexSub`: the trace formula with the channel at
+  `p' + p` is singular at `p' ≡ 0, -p` only, and the tadpole of the channel at `p' - p` at
+  `p' ≡ 0, p` only, with degree at most `3`.
 * `isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`: the bounds of Step 2 on the
   explicit symbol, from the bubbles of degree `2` of the Feynman gauge and ghost families and the
   bound of the factor.
@@ -282,6 +287,50 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
 end Symbol
 
 omit [NeZero N] in
+/-- **The bound of the trace formula of the factor family with another vertex of second order**
+(Supplement `S-prop:bare-polarisation`, Step 2): on the regular pairs of a set `K ∋ 0, 1` of
+singular points in the Brillouin zone, with `p` in a compact set `L`, the trace formula with the
+propagator `1`, the vertices of first order of `S_D 𝒲` (`bareFeynmanGaugeFactorSymbols`) and a
+vertex of second order `t₂` bounded by `w` is bounded by `|w|` plus the product
+`d(p')⁻³ d(p' + p) · d(p' + p)⁻³ d(p')` of the degrees of the vertices of first order
+(`isBigO_bareFeynmanGaugeFactorSymbols_s₁`, `isBigO_bareFeynmanGaugeFactorSymbols_s₁'`). -/
+theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_s₁ {K : Finset ℤ}
+    {L : Set (EuclideanSpace ℝ (Fin 4))} (hL : IsCompact L) (h0 : (0 : ℤ) ∈ K) (h1 : (1 : ℤ) ∈ K)
+    {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace hG →
+      VertexSymbols.CellMap Unit (G.lieCSubmodule hG) Unit (G.lieCSubmodule hG)}
+    {w : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ}
+    (h₂ : ∀ μ ν X, (fun x ↦ LinearMap.toContinuousLinearMap (t₂ x.1 x.2 μ ν X))
+      =O[𝓟 (regularPairs K L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π)] w) :
+    (fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
+      oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
+        (bareFeynmanGaugeFactorSymbols hG).s₁' t₂ x.1 x.2)
+      =O[𝓟 (regularPairs K L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π)]
+        fun x ↦ ‖w x‖ + ‖momentumMonomial K (Pi.single 0 (-3) + Pi.single 1 1) x *
+          momentumMonomial K (Pi.single 1 (-3) + Pi.single 0 1) x‖ := by
+  generalize hS : regularPairs K L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π = S at h₂ ⊢
+  have hS₁ : S ⊆ regularPairs K L := hS ▸ Set.inter_subset_left
+  have hS₂ : S ⊆ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π := hS ▸ Set.inter_subset_right
+  have hl : ∀ᶠ x in 𝓟 S, ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2) :=
+    principal_mono.2 hS₁ (fun _ hx ↦ hx.2)
+  have hfst := isBigO_fst_one hS₂
+  have hsnd := isBigO_snd_one hL fun _ hx ↦ (hS₁ hx).1
+  have hx : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
+      Prod.fst x = x.1 + (0 : ℤ) • x.2 := fun x ↦ by simp
+  have hxp : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
+      Prod.fst x + x.2 = x.1 + (1 : ℤ) • x.2 := fun x ↦ by simp
+  have h₁ := fun ν (X : LieSpace hG) ↦
+    isBigO_bareFeynmanGaugeFactorSymbols_s₁ hl hfst hsnd h0 h1 (q := Prod.fst) hx hxp ν X
+  have h₁' := fun μ (X : LieSpace hG) ↦
+    isBigO_bareFeynmanGaugeFactorSymbols_s₁' hl hfst hsnd h0 h1 (q := Prod.fst) hx hxp μ X
+  generalize bareFeynmanGaugeFactorSymbols hG = W at *
+  refine (isBigO_oneLoopSymbol_cells (σ := W.withVertexSymbols W.s₁ W.s₁' t₂)
+    (x' := Prod.fst) (x := Prod.snd) (w₀ := fun _ ↦ 1) (w₀' := fun _ ↦ 1)
+    (Asymptotics.isBigO_const_const _ one_ne_zero _)
+    (Asymptotics.isBigO_const_const _ one_ne_zero _) h₁ h₁' h₂).trans ?_
+  simp only [one_mul, mul_one]
+  exact Asymptotics.isBigO_refl _ _
+
+omit [NeZero N] in
 /-- **The integrand of the factor `1 + S_D 𝒲` has singularities of degree at most `3`**
 (Supplement `S-prop:bare-polarisation`, Step 2): the trace formula of the factor family, with the
 propagator `1` and the vertices `bareFeynmanGaugeFactorSymbols` (the symbols of `S_D 𝒲`, with
@@ -308,35 +357,72 @@ theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols {L : Set (EuclideanSp
         (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂ x.1 x.2)
       =O[𝓟 (regularPairs {-1, 0, 1} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π)]
         fun x ↦ ∑ k ∈ ({-1, 0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) := by
-  generalize hS : regularPairs {-1, 0, 1} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π = S
-  have hS₁ : S ⊆ regularPairs {-1, 0, 1} L := hS ▸ Set.inter_subset_left
-  have hS₂ : S ⊆ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π := hS ▸ Set.inter_subset_right
-  have hlL : 𝓟 S ≤ 𝓟 (regularPairs {-1, 0, 1} L) := principal_mono.2 hS₁
-  have hl : ∀ᶠ x in 𝓟 S, ∀ k ∈ ({-1, 0, 1} : Finset ℤ), 0 < momentumDist (x.1 + k • x.2) :=
-    hlL (fun _ hx ↦ hx.2)
-  have hfst := isBigO_fst_one hS₂
-  have hsnd := isBigO_snd_one hL fun _ hx ↦ (hS₁ hx).1
-  have h0 : (0 : ℤ) ∈ ({-1, 0, 1} : Finset ℤ) := by decide
-  have h1 : (1 : ℤ) ∈ ({-1, 0, 1} : Finset ℤ) := by decide
-  have hx : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
-      Prod.fst x = x.1 + (0 : ℤ) • x.2 := fun x ↦ by simp
-  have hxp : ∀ x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4),
-      Prod.fst x + x.2 = x.1 + (1 : ℤ) • x.2 := fun x ↦ by simp
-  have h₁ := fun ν (X : LieSpace hG) ↦
-    isBigO_bareFeynmanGaugeFactorSymbols_s₁ hl hfst hsnd h0 h1 (q := Prod.fst) hx hxp ν X
-  have h₁' := fun μ (X : LieSpace hG) ↦
-    isBigO_bareFeynmanGaugeFactorSymbols_s₁' hl hfst hsnd h0 h1 (q := Prod.fst) hx hxp μ X
-  have h₂ := fun μ ν (X : LieSpace hG) ↦
-    isBigO_bareFeynmanGaugeFactorSymbols_s₂ hL hL₀ hfst μ ν X hlL
-  generalize bareFeynmanGaugeFactorSymbols hG = W at *
-  refine (isBigO_oneLoopSymbol_cells (x' := Prod.fst) (x := Prod.snd) (w₀ := fun _ ↦ 1)
-    (w₀' := fun _ ↦ 1) (Asymptotics.isBigO_const_const _ one_ne_zero _)
-    (Asymptotics.isBigO_const_const _ one_ne_zero _) h₁ h₁' h₂).trans ?_
-  simp only [one_mul, mul_one]
+  have hlL : 𝓟 (regularPairs {-1, 0, 1} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π) ≤
+      𝓟 (regularPairs {-1, 0, 1} L) := principal_mono.2 Set.inter_subset_left
+  refine (isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_s₁ hG hL (by decide) (by decide)
+    fun μ ν X ↦ isBigO_bareFeynmanGaugeFactorSymbols_s₂ hL hL₀
+      (isBigO_fst_one Set.inter_subset_right) μ ν X hlL).trans ?_
   refine (Asymptotics.isBigO_refl _ _).norm_left.add (Asymptotics.IsBigO.norm_left ?_)
-  exact (isBigO_momentumMonomial_mul (𝓟 S) (fun y ↦ y) _ _).trans
+  exact (isBigO_momentumMonomial_mul _ (fun y ↦ y) _ _).trans
     ((isBigO_momentumMonomial_sum_of_adjacent hL hL₀ (Or.inl rfl) (by norm_num [Pi.single_apply])
       (by norm_num [Pi.single_apply]) (by norm_num [Pi.single_apply])).mono hlL)
+
+omit [NeZero N] in
+/-- **The trace formula of the channel at `p' + p` has singularities of degree at most `3` at
+`p' ≡ 0, -p` only** (Supplement `S-prop:bare-polarisation`, Step 2: the terms of `I(ℓ, ξ)` with
+their internal lines at `ℓ` and `ℓ + ξ`): with the vertices of first order of `S_D 𝒲` and the
+channel `bareFeynmanGaugeFactorVertexAdd` as vertex of second order, the trace formula with the
+propagator `1` is `O(d(p')⁻³ + d(p' + p)⁻³)` on the regular pairs of `{0, 1}` in the Brillouin
+zone with `p` in a compact set `L` of momenta `p ≢ 0`
+(`isBigO_bareFeynmanGaugeFactorVertexAdd`). -/
+theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexAdd {L : Set (EuclideanSpace ℝ (Fin 4))}
+    (hL : IsCompact L) (hL₀ : ∀ p ∈ L, 0 < momentumDist p) :
+    (fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
+      oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
+        (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorVertexAdd hG) x.1 x.2)
+      =O[𝓟 (regularPairs {0, 1} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π)]
+        fun x ↦ ∑ k ∈ ({0, 1} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) := by
+  have hlL : 𝓟 (regularPairs {0, 1} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π) ≤
+      𝓟 (regularPairs {0, 1} L) := principal_mono.2 Set.inter_subset_left
+  refine (isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_s₁ hG hL (by decide) (by decide)
+    fun μ ν X ↦ isBigO_bareFeynmanGaugeFactorVertexAdd hL hL₀
+      (isBigO_fst_one Set.inter_subset_right) μ ν X hlL).trans ?_
+  refine (Asymptotics.isBigO_refl _ _).norm_left.add (Asymptotics.IsBigO.norm_left ?_)
+  exact (isBigO_momentumMonomial_mul _ (fun y ↦ y) _ _).trans
+    ((isBigO_momentumMonomial_sum subset_rfl (Finset.insert_nonempty _ _) hL
+      (IsInfiniteVolumeIntegrand.singularPointsSeparated_pair.mono hL₀)
+      (by norm_num [Pi.single_apply]) fun _ hk hk' ↦ absurd hk hk').mono hlL)
+
+omit [NeZero N] in
+/-- **The tadpole of the channel at `p' - p` has singularities of degree at most `3` at
+`p' ≡ 0, p` only** (Supplement `S-prop:bare-polarisation`, Step 2): the trace formula with the
+propagator `1`, no vertices of first order and the channel `bareFeynmanGaugeFactorVertexSub` as
+vertex of second order is `O(d(p' - p)⁻³ + d(p')⁻³)` on the regular pairs of `{-1, 0}` in the
+Brillouin zone with `p` in a compact set `L` of momenta `p ≢ 0`
+(`isBigO_bareFeynmanGaugeFactorVertexSub`). -/
+theorem isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexSub {L : Set (EuclideanSpace ℝ (Fin 4))}
+    (hL : IsCompact L) (hL₀ : ∀ p ∈ L, 0 < momentumDist p) :
+    (fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
+      oneLoopSymbol (fun _ ↦ 1) 0 0 (bareFeynmanGaugeFactorVertexSub hG) x.1 x.2)
+      =O[𝓟 (regularPairs {-1, 0} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π)]
+        fun x ↦ ∑ k ∈ ({-1, 0} : Finset ℤ), momentumDist (x.1 + k • x.2) ^ (-3 : ℝ) := by
+  have hlL : 𝓟 (regularPairs {-1, 0} L ∩ Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π) ≤
+      𝓟 (regularPairs {-1, 0} L) := principal_mono.2 Set.inter_subset_left
+  have h₀ : ∀ (μ : Fin 4) (X : LieSpace hG),
+      (fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
+        LinearMap.toContinuousLinearMap
+          (0 : VertexSymbols.CellMap Unit (G.lieCSubmodule hG) Unit (G.lieCSubmodule hG)))
+        =O[𝓟 (regularPairs {-1, 0} L ∩
+          Prod.fst ⁻¹' EuclideanSpace.cube (Fin 4) π)] fun _ ↦ (0 : ℝ) := fun _ _ ↦ by
+    simpa only [map_zero] using Asymptotics.isBigO_zero _ _
+  refine (isBigO_oneLoopSymbol_cells (σ := (bareFeynmanGaugeFactorSymbols hG).withVertexSymbols
+    0 0 (bareFeynmanGaugeFactorVertexSub hG)) (x' := Prod.fst) (x := Prod.snd)
+    (w₀ := fun _ ↦ 1) (w₀' := fun _ ↦ 1) (Asymptotics.isBigO_const_const _ one_ne_zero _)
+    (Asymptotics.isBigO_const_const _ one_ne_zero _) h₀ h₀
+    fun μ ν X ↦ isBigO_bareFeynmanGaugeFactorVertexSub hL hL₀
+      (isBigO_fst_one Set.inter_subset_right) μ ν X hlL).trans ?_
+  simp only [one_mul, mul_zero, norm_zero, add_zero]
+  exact (Asymptotics.isBigO_refl _ _).norm_left
 
 /-- **The explicit symbol of the integrand through the Feynman gauge determinant has
 singularities of degree at most `3`** (Supplement `S-prop:bare-polarisation`, Step 2: the five

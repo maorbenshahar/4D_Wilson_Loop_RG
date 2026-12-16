@@ -31,6 +31,11 @@ bubble (`S-eq:bubble-integral`) of the fibre traces
 
 * `oneLoopSymbol_smul_one`, `oneLoopSymbol_inv_Del0_smul_one`: the one-loop integrand with a
   scalar propagator is a tadpole minus a bubble.
+* `oneLoopSymbol_one`: with the propagator `1`, the one-loop integrand is `T - N`.
+* `oneLoopSymbol_add_s₂`, `oneLoopTadpoleNumerator_eq_oneLoopSymbol`: the one-loop integrand is
+  additive in the vertex of second order, and the tadpole is the integrand of that vertex alone.
+* `continuousOn_oneLoopTadpoleNumerator`, `continuousOn_oneLoopBubbleNumerator`: the fibre traces
+  are continuous where the vertices are.
 * `isInfiniteVolumeIntegrand_latticeTadpoleIntegrand`,
   `isInfiniteVolumeIntegrand_latticeBubbleIntegrand`: with continuous numerators, the integrands
   with one and two propagators have singularities of degree `2`.
@@ -40,6 +45,7 @@ bubble (`S-eq:bubble-integral`) of the fibre traces
   degree `2`, and its integral is `latticeTadpole T - latticeBubble N`.
 * `infiniteVolumeIntegral_add`, `infiniteVolumeIntegral_sub`, `infiniteVolumeIntegral_smul`: the
   integral of `S-lem:infinite-volume` is linear on the integrable integrands.
+* `infiniteVolumeIntegral_comp_add_left`: it does not depend on the routing of the loop momentum.
 * `weaklyContDiff_uncurry_oneLoopTadpoleNumerator`: the tadpole numerator of `C^n` vertices of
   second order is `C^n`.
 * `contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols`,
@@ -91,6 +97,18 @@ theorem infiniteVolumeIntegral_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜
   simp only [infiniteVolumeIntegral, Pi.smul_apply, integral_smul]
   exact smul_comm _ _ _
 
+/-- **The integral of `S-lem:infinite-volume` is invariant under a shift of the loop momentum**:
+for an integrand periodic modulo `2π ℤ^ι` in the internal momentum, reading it at `p' + v(p)`
+leaves its integral over the Brillouin zone unchanged (`EuclideanSpace.setIntegral_cube_comp_add`).
+This is the freedom of routing the loop momentum of a one-loop integrand. -/
+theorem infiniteVolumeIntegral_comp_add_left
+    (hM : ∀ g ∈ EuclideanSpace.cubicLattice ι π, ∀ q p, M (g + q) p = M q p)
+    (v : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) :
+    infiniteVolumeIntegral (fun q p ↦ M (q + v p) p) p = infiniteVolumeIntegral M p := by
+  simp only [infiniteVolumeIntegral]
+  rw [EuclideanSpace.setIntegral_cube_comp_add Real.pi_pos (f := (M · p))
+    (fun g hg q ↦ hM g hg q p)]
+
 end Linear
 
 /-! ### The tadpole and the bubble of the one-loop integrand -/
@@ -133,6 +151,47 @@ theorem oneLoopSymbol_smul_one (c : P → ℂ) (s₁ s₁' : P → P → Fin 4 �
     mul_one, map_smul, Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   ring
+
+/-- **The one-loop integrand is additive in the vertex of second order** (Supplement
+`S-lem:angular-coefficient`, step "Expansion": the term `Tr(G V²)` is linear in `V²`): the added
+vertex contributes its term with one propagator, the integrand of the vertex alone. -/
+theorem oneLoopSymbol_add_s₂ (s₀ : P → Module.End ℂ W)
+    (s₁ s₁' : P → P → Fin 4 → E → Module.End ℂ W)
+    (s₂ t₂ : P → P → Fin 4 → Fin 4 → E → Module.End ℂ W) (p' p : P) :
+    oneLoopSymbol s₀ s₁ s₁' (s₂ + t₂) p' p =
+      oneLoopSymbol s₀ s₁ s₁' s₂ p' p + oneLoopSymbol s₀ 0 0 t₂ p' p := by
+  ext μ ν
+  simp only [oneLoopSymbol, Matrix.of_apply, Matrix.add_apply, Pi.add_apply, Pi.zero_apply,
+    mul_add, map_add, mul_zero, zero_mul, map_zero, sub_zero]
+  rw [← mul_add, ← Finset.sum_add_distrib]
+  refine congrArg _ (Finset.sum_congr rfl fun a _ ↦ ?_)
+  ring
+
+/-- **The one-loop integrand with the propagator `1` is the tadpole minus the bubble**
+(`oneLoopSymbol_smul_one` at `c = 1`). -/
+theorem oneLoopSymbol_one (s₁ s₁' : P → P → Fin 4 → E → Module.End ℂ W)
+    (s₂ : P → P → Fin 4 → Fin 4 → E → Module.End ℂ W) (p' p : P) :
+    oneLoopSymbol (fun _ ↦ 1) s₁ s₁' s₂ p' p =
+      oneLoopTadpoleNumerator s₂ p' p - oneLoopBubbleNumerator s₁ s₁' p' p := by
+  simpa using oneLoopSymbol_smul_one (fun _ ↦ (1 : ℂ)) s₁ s₁' s₂ p' p
+
+/-- `oneLoopSymbol_add_s₂` for vertices between the cells `D → V'`, with the sum taken in the
+linear maps between the cells (the instances of `VertexSymbols`), so that it rewrites the vertex
+symbols without the kernel comparing two instance paths of `D → V'`. -/
+theorem oneLoopSymbol_add_s₂_cells {D V' : Type*} [AddCommGroup V'] [Module ℂ V']
+    (s₀ : P → Module.End ℂ (D → V')) (s₁ s₁' : P → P → Fin 4 → E → (D → V') →ₗ[ℂ] (D → V'))
+    (s₂ t₂ : P → P → Fin 4 → Fin 4 → E → (D → V') →ₗ[ℂ] (D → V')) (p' p : P) :
+    oneLoopSymbol s₀ s₁ s₁' (s₂ + t₂) p' p =
+      oneLoopSymbol s₀ s₁ s₁' s₂ p' p + oneLoopSymbol s₀ 0 0 t₂ p' p :=
+  oneLoopSymbol_add_s₂ s₀ s₁ s₁' s₂ t₂ p' p
+
+/-- **The tadpole is the one-loop integrand of the vertex of second order alone**, with the
+propagator `1` and no vertices of first order. -/
+theorem oneLoopTadpoleNumerator_eq_oneLoopSymbol
+    (s₂ : P → P → Fin 4 → Fin 4 → E → Module.End ℂ W) (p' p : P) :
+    oneLoopTadpoleNumerator s₂ p' p = oneLoopSymbol (fun _ ↦ 1) 0 0 s₂ p' p := by
+  ext μ ν
+  simp [oneLoopSymbol, oneLoopTadpoleNumerator]
 
 end Formula
 
@@ -222,24 +281,52 @@ variable {E D V' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fini
   [Finite D] [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ V']
   {σ : VertexSymbols E D V' D V'}
 
+omit [Finite D] [FiniteDimensional ℂ V'] in
+/-- **The fibre trace of the vertex of second order is continuous where the vertex is**: if the
+vertices `s₂(p', p)_{μνX}` are continuous on a set of pairs `(p', p)`, so is `T(p', p)`. -/
+theorem continuousOn_oneLoopTadpoleNumerator
+    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D → V')}
+    {S : Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+    (h : ∀ μ ν X, ContinuousOn (fun x ↦ s₂ x.1 x.2 μ ν X) S) :
+    ContinuousOn (uncurry (oneLoopTadpoleNumerator s₂)) S := by
+  have htr : Continuous (LinearMap.trace ℂ (D → V')) := IsModuleTopology.continuous_of_linearMap _
+  refine continuousOn_pi.2 fun μ ↦ continuousOn_pi.2 fun ν ↦
+    continuousOn_const.mul (continuousOn_finsetSum _ fun a _ ↦ ?_)
+  exact htr.comp_continuousOn (h μ ν _)
+
+/-- **The fibre trace of the vertices of first order is continuous where the vertices are**: if
+`s₁(p', p)_{νX}` and `s₁'(p' + p, p)_{μX}` are continuous on a set of pairs `(p', p)`, so is
+`N(p', p)`. -/
+theorem continuousOn_oneLoopBubbleNumerator
+    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D → V')}
+    {S : Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+    (h₁ : ∀ ν X, ContinuousOn (fun x ↦ s₁ x.1 x.2 ν X) S)
+    (h₁' : ∀ μ X, ContinuousOn (fun x ↦ s₁' (x.1 + x.2) x.2 μ X) S) :
+    ContinuousOn (uncurry (oneLoopBubbleNumerator s₁ s₁')) S := by
+  have htr : Continuous (LinearMap.trace ℂ (D → V')) := IsModuleTopology.continuous_of_linearMap _
+  refine continuousOn_pi.2 fun μ ↦ continuousOn_pi.2 fun ν ↦
+    continuousOn_const.mul (continuousOn_finsetSum _ fun a _ ↦ ?_)
+  exact htr.comp_continuousOn
+    (LinearMap.continuous_uncurry_comp.comp_continuousOn ((h₁' μ _).prodMk (h₁ ν _)))
+
 namespace VertexSymbols.IsContinuous
 
 omit [Finite D] [FiniteDimensional ℂ V'] in
 /-- The fibre trace of the vertex of second order of continuous vertex symbols is continuous. -/
 theorem continuous_oneLoopTadpoleNumerator (hσ : σ.IsContinuous) :
-    Continuous (uncurry (oneLoopTadpoleNumerator σ.s₂)) := by
-  have htr : Continuous (LinearMap.trace ℂ (D → V')) := IsModuleTopology.continuous_of_linearMap _
-  refine continuous_matrix fun μ ν ↦ continuous_const.mul (continuous_finsetSum _ fun a _ ↦ ?_)
-  exact htr.comp (hσ.continuous_s₂ μ ν _)
+    Continuous (uncurry (oneLoopTadpoleNumerator σ.s₂)) :=
+  continuousOn_univ.1 <| continuousOn_oneLoopTadpoleNumerator fun μ ν X ↦
+    (hσ.continuous_s₂ μ ν X).continuousOn
 
 /-- The fibre trace of the vertices of first order of continuous vertex symbols is continuous. -/
 theorem continuous_oneLoopBubbleNumerator (hσ : σ.IsContinuous) :
-    Continuous (uncurry (oneLoopBubbleNumerator σ.s₁ σ.s₁')) := by
-  have htr : Continuous (LinearMap.trace ℂ (D → V')) := IsModuleTopology.continuous_of_linearMap _
-  refine continuous_matrix fun μ ν ↦ continuous_const.mul (continuous_finsetSum _ fun a _ ↦ ?_)
-  have h' := (hσ.continuous_s₁' μ (stdOrthonormalBasis ℝ E a)).comp
-    ((continuous_fst.add continuous_snd).prodMk continuous_snd)
-  exact htr.comp (h'.linearMap_comp (hσ.continuous_s₁ ν (stdOrthonormalBasis ℝ E a)))
+    Continuous (uncurry (oneLoopBubbleNumerator σ.s₁ σ.s₁')) :=
+  continuousOn_univ.1 <| continuousOn_oneLoopBubbleNumerator
+    (fun ν X ↦ (hσ.continuous_s₁ ν X).continuousOn) fun μ X ↦
+      ((hσ.continuous_s₁' μ X).comp ((continuous_fst.add continuous_snd).prodMk
+        continuous_snd)).continuousOn
 
 end VertexSymbols.IsContinuous
 

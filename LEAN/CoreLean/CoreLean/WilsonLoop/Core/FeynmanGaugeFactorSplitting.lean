@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
+import CoreLean.WilsonLoop.Core.FeynmanGaugeFactorRoutedIntegrand
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 
 /-!
@@ -7,9 +7,10 @@ import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 Supplement `S-prop:bare-polarisation`, Steps 2 and 3: the symbol `½ 𝓜_{1 + S_D 𝒲}` of the
 one-loop integrand of the factor `½ log det(1 + S_D 𝒲)` of the Feynman gauge determinant
 (`feynmanGaugeFactorIntegrandSymbol`), and the route of Step 3 to `Ψ_0 - Ψ_F = O(|ξ|²)`: the
-integral of this integrand is that of the source's integrand `I(ℓ, ξ)`, which splits at small `ξ`
-into an inner part, an outer remainder and total derivatives with the bounds of Step 3
-(`QuadraticInfraredSplitting`).  The bound itself,
+integral of this integrand is that of the source's integrand `I(ℓ, ξ)`
+(`feynmanGaugeFactorRoutedIntegrand`, `infiniteVolumeIntegral_feynmanGaugeFactorRoutedIntegrand`),
+which splits at small `ξ` into an inner part, an outer remainder and total derivatives with the
+bounds of Step 3 (`QuadraticInfraredSplitting`).  The bound itself,
 `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol`, is in
 `Core/FeynmanGaugePolarisation.lean`.
 
@@ -20,9 +21,15 @@ into an inner part, an outer remainder and total derivatives with the bounds of 
 
 ## Main statements
 
-* `exists_quadraticInfraredSplitting_feynmanGaugeFactor` (**sorried**): Steps 2 and 3 of the
-  source, the splitting of `I(ℓ, ξ)`; as stated, an existential over the integrand, it is
-  equivalent to the bound of Step 3 (see its docstring).
+* `feynmanGaugeFactorIntegrandSymbol_eq`,
+  `infiniteVolumeIntegral_feynmanGaugeFactorRoutedIntegrand`: the trace formula differs from
+  `I(ℓ, ξ)` by the shift `ℓ ↦ ℓ + ξ` of the tadpole of the channel at `p' - p`, so the two have
+  the same integral at `ξ ≢ 0`.
+* `nonempty_quadraticInfraredSplitting_feynmanGaugeFactorRoutedIntegrand` (**sorried**): Step 3
+  of the source, the splitting of `I(ℓ, ξ)`.
+* `exists_quadraticInfraredSplitting_feynmanGaugeFactor`: an integrand with a splitting of Step 3
+  and the integral of the trace formula near `0`, the form used in
+  `Core/FeynmanGaugePolarisation.lean`.
 
 ## References
 
@@ -30,7 +37,7 @@ into an inner part, an outer remainder and total derivatives with the bounds of 
 -/
 
 open Filter Asymptotics
-open scoped Topology Matrix.Norms.L2Operator
+open scoped Topology Real Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -51,19 +58,69 @@ def feynmanGaugeFactorIntegrandSymbol {G : GaugeGroup N} (hG : G.LieInput)
   (1 / 2 : ℝ) • oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
     (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂ p' p
 
+variable {G : GaugeGroup N} (hG : G.LieInput) in
+/-- **The trace formula is `I(ℓ, ξ)` up to a shift of one tadpole** (Supplement
+`S-prop:bare-polarisation`, Step 2): with the propagator `1`, the trace formula of the factor
+family is the trace formula with the channel at `p' + p` plus the tadpole of the channel at
+`p' - p` (`bareFeynmanGaugeFactorSymbols_s₂_eq_add`, `oneLoopSymbol_add_s₂`), while `I` reads that
+tadpole at `ℓ + ξ` (`feynmanGaugeFactorRoutedIntegrand_eq`). -/
+theorem feynmanGaugeFactorIntegrandSymbol_eq :
+    feynmanGaugeFactorIntegrandSymbol hG = (1 / 2 : ℝ) • (oneLoopSymbol (fun _ ↦ 1)
+      (bareFeynmanGaugeFactorSymbols hG).s₁ (bareFeynmanGaugeFactorSymbols hG).s₁'
+        (bareFeynmanGaugeFactorVertexAdd hG) +
+      oneLoopTadpoleNumerator (bareFeynmanGaugeFactorVertexSub hG)) := by
+  have hs : (bareFeynmanGaugeFactorSymbols hG).s₂ =
+      bareFeynmanGaugeFactorVertexAdd hG + bareFeynmanGaugeFactorVertexSub hG := by
+    funext p' p μ ν X
+    exact bareFeynmanGaugeFactorSymbols_s₂_eq_add hG p' p μ ν X
+  ext p' p : 2
+  rw [feynmanGaugeFactorIntegrandSymbol]
+  -- the symbols stay opaque, so that the kernel does not unfold them
+  generalize bareFeynmanGaugeFactorSymbols hG = W at hs ⊢
+  generalize bareFeynmanGaugeFactorVertexAdd hG = A at hs ⊢
+  generalize bareFeynmanGaugeFactorVertexSub hG = B at hs ⊢
+  rw [hs, oneLoopSymbol_add_s₂_cells, ← oneLoopTadpoleNumerator_eq_oneLoopSymbol]
+  rfl
+
+variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) in
+/-- **The trace formula and `I(ℓ, ξ)` have the same integral** (Supplement
+`S-prop:bare-polarisation`, Step 2: "`Ψ_0 - Ψ_F = ∫ I(ℓ, ξ) d⁴ℓ/(2π)⁴`"): at `ξ ≢ 0`, the two
+integrands differ by the shift `ℓ ↦ ℓ + ξ` of the tadpole of the channel at `p' - p`
+(`feynmanGaugeFactorIntegrandSymbol_eq`, `feynmanGaugeFactorRoutedIntegrand_eq`), which is
+periodic and integrable on the Brillouin zone, so that the shift leaves its integral unchanged
+(`infiniteVolumeIntegral_comp_add_left`). -/
+theorem infiniteVolumeIntegral_feynmanGaugeFactorRoutedIntegrand {ξ : EuclideanSpace ℝ (Fin 4)}
+    (hξ : 0 < momentumDist ξ) :
+    infiniteVolumeIntegral (feynmanGaugeFactorRoutedIntegrand hG) ξ =
+      infiniteVolumeIntegral (feynmanGaugeFactorIntegrandSymbol hG) ξ := by
+  have hs : (3 : ℝ) < Fintype.card (Fin 4) := by norm_num
+  have hA := (isInfiniteVolumeIntegrand_oneLoopSymbol_bareFeynmanGaugeFactorVertexAdd
+    hG).integrableOn_cube hs hξ
+  have hT := (isInfiniteVolumeIntegrand_oneLoopTadpoleNumerator_bareFeynmanGaugeFactorVertexSub
+    hG).integrableOn_cube hs hξ
+  have hper : ∀ g ∈ EuclideanSpace.cubicLattice (Fin 4) π, ∀ q p,
+      oneLoopTadpoleNumerator (bareFeynmanGaugeFactorVertexSub hG) (g + q) p =
+        oneLoopTadpoleNumerator (bareFeynmanGaugeFactorVertexSub hG) q p :=
+    fun g hg q p ↦ oneLoopTadpoleNumerator_bareFeynmanGaugeFactorVertexSub_add_left hG hg q p
+  have hT' := (EuclideanSpace.integrableOn_cube_comp_add_iff Real.pi_pos
+    (fun g hg q ↦ hper g hg q ξ) ξ).2 hT
+  have hsh : infiniteVolumeIntegral (fun ℓ ξ ↦
+      oneLoopTadpoleNumerator (bareFeynmanGaugeFactorVertexSub hG) (ℓ + ξ) ξ) ξ =
+        infiniteVolumeIntegral (oneLoopTadpoleNumerator (bareFeynmanGaugeFactorVertexSub hG)) ξ :=
+    infiniteVolumeIntegral_comp_add_left hper fun p ↦ p
+  rw [feynmanGaugeFactorRoutedIntegrand_eq, feynmanGaugeFactorIntegrandSymbol_eq,
+    infiniteVolumeIntegral_smul, infiniteVolumeIntegral_smul,
+    infiniteVolumeIntegral_add (M' := fun ℓ ξ ↦ oneLoopTadpoleNumerator
+      (bareFeynmanGaugeFactorVertexSub hG) (ℓ + ξ) ξ) hA hT',
+    infiniteVolumeIntegral_add hA hT, hsh]
+
 variable [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
 
-/-- **Steps 2 and 3: the integrand of the factor has a splitting of Step 3, up to its integral**
-(Supplement `S-prop:bare-polarisation`, Steps 2 and 3): there is an integrand `M` whose integral
-over the Brillouin zone is that of `½ 𝓜_{1 + S_D 𝒲}` at the small momenta `ξ ≠ 0`, and which has
-a splitting at small momenta with the bounds of Step 3 (`QuadraticInfraredSplitting`).
-
-In the source, `M` is the integrand `I(ℓ, ξ)` of Step 2, the fibre trace of the symbol of
-`½ Tr(S_D 𝒲₂) + ½ Tr(S_{D,1} 𝒲₁) - ¼ Tr(S_D 𝒲₁ S_D 𝒲₁)` with the loop momentum on the line of
-`0`-forms, singular at `ℓ = 0` and `ℓ = -ξ` only, whose integral is that of the Lean integrand
-read off the symmetric vertex: both integrals are `Ψ_0 - Ψ_F` at the momenta of the tori (Step 2
-for the source's, `bareSymbol_eq_feynmanGaugeSymbol_add` for the Lean integrand), and both are
-continuous off `0`, where these momenta are dense.  Its splitting is that of Step 3:
+/-- **Step 3: `I(ℓ, ξ)` has a splitting at small momenta** (Supplement
+`S-prop:bare-polarisation`, Step 3): the integrand `I(ℓ, ξ)` of Step 2
+(`feynmanGaugeFactorRoutedIntegrand`), singular at `ℓ = 0` and `ℓ = -ξ` only, splits at small `ξ`
+into an inner part, an outer remainder and total derivatives with the bounds of Step 3
+(`QuadraticInfraredSplitting`, with `d = 4`, `s = 3`, `t = 5`):
 
 * the inner bounds are those of the five terms of Step 2, `C a⁻²`, `C (a + a')² a⁻² a'⁻²`,
   `C (a + a') a⁻³`, `C (a + a')² (a⁻¹ a'⁻³ + a⁻³ a'⁻¹)`, `C (a + a')² a⁻² a'⁻²`, from
@@ -76,21 +133,31 @@ continuous off `0`, where these momenta are dense.  Its splitting is that of Ste
 * `θ₁(ℓ, 0)[b̂, Ĵ₁] = Σ_{μν} C_{μν} ∂_{ℓ_μ} Φ_ν(ℓ)` with `Φ_ν = tr_f[S_D D₀* n_ν]` periodic, smooth
   off `0`, `|Φ_ν| ≤ C a⁻³`, and `|C_{μν}| ≤ C |ξ|²`.
 
-**As stated, this is equivalent to the bound of Step 3**
-(`isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol`): it implies it by
-`QuadraticInfraredSplitting.isBigO_infiniteVolumeIntegral`, and conversely, once the integral is
-`O(|ξ|²)`, an integrand supported in the inner cube with that integral, `innerExp = 0` and
-`rem = pot = 0` is a witness.  Its content is the route, the source's splitting of `I(ℓ, ξ)`
-above; the debt is removed by stating it for the source's `I(ℓ, ξ)` once that integrand is
-defined in Lean.
+The source does not fix the routing of the loop momentum in the products with internal lines at
+`ℓ - ξ`; `I` routes them through `ℓ + ξ`, as the source's `a' = |ℓ + ξ|` asks.  The pieces
+`I_lin`, `I_quad` and `θ₁(ℓ, 0)` of the outer region are routed alike; at `ξ = 0` the routing is
+immaterial.
 
-**Sorried**: the integrand `I(ℓ, ξ)` of the source, its splitting `𝐇 D = 𝒩_U(J)`, and the bounds
-of its vertices are not formalised. -/
+**Sorried**: the splitting `𝐇 D = 𝒩_U(J)` and the bounds of the vertices of Step 3 are not
+formalised. -/
+theorem nonempty_quadraticInfraredSplitting_feynmanGaugeFactorRoutedIntegrand :
+    Nonempty (QuadraticInfraredSplitting (n := 3)
+      (feynmanGaugeFactorRoutedIntegrand G.lieInput_of_compactSpace)) := by
+  sorry
+
+/-- **Steps 2 and 3: the integrand of the factor has a splitting of Step 3, up to its integral**
+(Supplement `S-prop:bare-polarisation`, Steps 2 and 3): an integrand whose integral over the
+Brillouin zone is that of `½ 𝓜_{1 + S_D 𝒲}` at the small momenta `ξ ≠ 0` has a splitting at small
+momenta with the bounds of Step 3.  The integrand is the source's `I(ℓ, ξ)`
+(`nonempty_quadraticInfraredSplitting_feynmanGaugeFactorRoutedIntegrand`,
+`infiniteVolumeIntegral_feynmanGaugeFactorRoutedIntegrand`). -/
 theorem exists_quadraticInfraredSplitting_feynmanGaugeFactor :
     ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
       Nonempty (QuadraticInfraredSplitting (n := 3) M) ∧
         ∀ᶠ ξ in 𝓝[≠] 0, infiniteVolumeIntegral M ξ = infiniteVolumeIntegral
-          (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace) ξ := by
-  sorry
+          (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace) ξ :=
+  ⟨_, nonempty_quadraticInfraredSplitting_feynmanGaugeFactorRoutedIntegrand G,
+    eventually_momentumDist_pos.mono fun _ hξ ↦
+      infiniteVolumeIntegral_feynmanGaugeFactorRoutedIntegrand _ hξ⟩
 
 end CoreLean.WilsonLoop
