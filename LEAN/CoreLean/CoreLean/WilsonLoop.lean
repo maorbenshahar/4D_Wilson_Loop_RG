@@ -177,6 +177,7 @@ import CoreLean.WilsonLoop.Core.FamilyWordExpansion
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFactorSplitting
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
 import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
+import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
 import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
@@ -727,6 +728,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.KillingRealForm
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
