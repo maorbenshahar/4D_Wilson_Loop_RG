@@ -834,6 +834,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExpUnit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp

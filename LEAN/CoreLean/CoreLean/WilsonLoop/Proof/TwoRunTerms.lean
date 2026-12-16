@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.StoppingTerms
 import CoreLean.WilsonLoop.Proof.PhysicalQuotient
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 
 /-!
 # The labelled terms of two runs: the matched decomposition and the physical quotient
@@ -21,9 +22,11 @@ This file states the two runs with their matching (`TwoRunTerms`) and the bounds
 the all-small-field pairs as predicates, and proves the rest: from `lem:old-component` in each run
 (`StoppingTerms.summable_and_tsum_indicator_norm_le`, `Proof/StoppingTerms.lean`) and the
 decomposition of the difference of the two runs along the matching
-(`norm_tsum_sub_tsum_le_of_injective`), the two-run bound (`TwoRunTerms.abs_sub_add_norm_sub_le`)
-and the presentation of `W_K`, `W_{K+1}` as a physical quotient (`TwoRunTerms.toPhysicalQuotient`),
-from which `thm:cauchy` is proved (`Proof/PhysicalQuotient.lean`).
+(`norm_tsum_sub_tsum_le_of_injective`, split by the classes of the pairs in
+`norm_tsum_sub_tsum_le_of_injective_split`), the two-run bound
+(`TwoRunTerms.abs_sub_add_norm_sub_le`) and the presentation of `W_K`, `W_{K+1}` as a physical
+quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
+(`Proof/PhysicalQuotient.lean`).
 
 ## Main definitions
 
@@ -37,8 +40,9 @@ from which `thm:cauchy` is proved (`Proof/PhysicalQuotient.lean`).
 
 ## Main statements
 
-* `norm_tsum_sub_tsum_le_of_injective`: the difference of the sums of two families matched by an
-  injection.
+* `norm_tsum_sub_tsum_le_of_injective_split`: the difference of the sums of two families matched
+  by an injection, by the classes of the pairs (from `norm_tsum_sub_tsum_le_of_injective`,
+  `ForMathlib/Analysis/Normed/Group/InfiniteSum.lean`).
 * `TwoRunTerms.abs_sub_add_norm_sub_le`: the two-run bound of the proof of `thm:cauchy`
   (`cor:unmatched-old` with `lem:trivial-pair` and `prop:young-pairs`).
 * `TwoRunTerms.toPhysicalQuotient`: the matched two runs give a `PhysicalQuotient`.
@@ -66,14 +70,16 @@ namespace WilsonLoop
 
 open StoppingTerms
 
-/-! ### Two families matched by an injection -/
+/-! ### Two families matched by an injection, split by the classes of the pairs -/
 
-/-- **The difference of the sums of two families matched by an injection**: for an injection
-`m : α → β` and absolutely summable families `f` on `β` and `g` on `α`, an index `a₀` and a set `Y`
+/-- **The difference of two families matched by an injection, by classes of pairs** (the
+decomposition of the proof of [WL] `thm:cauchy`, `sec:cauchy-proof`): for an injection
+`m : α → β`, absolutely summable families `f` on `β` and `g` on `α`, an index `a₀` and a set `Y`
 of indices, `‖∑ f - ∑ g‖` is at most the difference at `a₀`, the differences on `Y \ {a₀}`, the
 norms of `g` and of `f ∘ m` on the other indices `O = {a₀}ᶜ \ Y`, and the norms of `f` off the
-range of `m`. -/
-theorem norm_tsum_sub_tsum_le_of_injective {α β E : Type*} [NormedAddCommGroup E]
+range of `m`.  This is `norm_tsum_sub_tsum_le_of_injective` with the sum over the matched pairs
+split into these classes. -/
+theorem norm_tsum_sub_tsum_le_of_injective_split {α β E : Type*} [NormedAddCommGroup E]
     [CompleteSpace E] {m : α → β} (hm : Function.Injective m) {f : β → E} {g : α → E}
     (hf : Summable fun b ↦ ‖f b‖) (hg : Summable fun a ↦ ‖g a‖) (a₀ : α) (Y : Set α) :
     ‖∑' b, f b - ∑' a, g a‖ ≤ ‖f (m a₀) - g a₀‖ +
@@ -86,14 +92,7 @@ theorem norm_tsum_sub_tsum_le_of_injective {α β E : Type*} [NormedAddCommGroup
   have hfm : Summable fun a ↦ ‖f (m a)‖ := hf.comp_injective hm
   have hd : Summable fun a ↦ ‖f (m a) - g a‖ :=
     (hfm.add hg).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun a ↦ norm_sub_le _ _
-  have hsplit : ∑' b, f b = ∑' a, f (m a) + ∑' b, (range m)ᶜ.indicator f b := by
-    have hrange : ∑' a, f (m a) = ∑' b, (range m).indicator f b := by
-      rw [← hm.tsum_eq support_indicator_subset]
-      exact tsum_congr fun a ↦ (indicator_of_mem (mem_range_self a) f).symm
-    rw [hrange, ← (hf.of_norm.indicator _).tsum_add (hf.of_norm.indicator _)]
-    exact tsum_congr fun b ↦ (indicator_self_add_compl_apply _ f b).symm
-  have hdiff : ∑' a, f (m a) - ∑' a, g a = ∑' a, (f (m a) - g a) :=
-    (hfm.of_norm.tsum_sub hg.of_norm).symm
+  -- each matched pair falls in one of the classes `{a₀}`, `Y \ {a₀}` and `O`
   have hparts : ∀ a, ‖f (m a) - g a‖ ≤ ({a₀} : Set α).indicator (fun a ↦ ‖f (m a) - g a‖) a +
       (Y \ {a₀}).indicator (fun a ↦ ‖f (m a) - g a‖) a +
       (O.indicator (fun a ↦ ‖g a‖) a + O.indicator (fun a ↦ ‖f (m a)‖) a) := fun a ↦ by
@@ -119,16 +118,10 @@ theorem norm_tsum_sub_tsum_le_of_injective {α β E : Type*} [NormedAddCommGroup
     refine tsum_congr fun a ↦ ?_
     rw [indicator_image hm]
     rfl
-  have hcompl : ‖∑' b, (range m)ᶜ.indicator f b‖ ≤
-      ∑' b, (range m)ᶜ.indicator (fun b ↦ ‖f b‖) b := by
-    refine (norm_tsum_le_tsum_norm ((hf.indicator (range m)ᶜ).congr fun b ↦ ?_)).trans
-      (le_of_eq (tsum_congr fun b ↦ ?_)) <;>
-      by_cases hb : b ∈ (range m)ᶜ <;> simp [hb]
   calc ‖∑' b, f b - ∑' a, g a‖
-      = ‖∑' a, (f (m a) - g a) + ∑' b, (range m)ᶜ.indicator f b‖ := by
-        rw [hsplit, add_sub_right_comm, hdiff]
-    _ ≤ ∑' a, ‖f (m a) - g a‖ + ∑' b, (range m)ᶜ.indicator (fun b ↦ ‖f b‖) b :=
-        (norm_add_le _ _).trans (add_le_add (norm_tsum_le_tsum_norm hd) hcompl)
+      ≤ ∑' a, ‖f (m a) - g a‖ + ∑' b, (range m)ᶜ.indicator (fun b ↦ ‖f b‖) b := by
+        rw [← tsum_subtype]
+        exact norm_tsum_sub_tsum_le_of_injective hm hf hg
     _ ≤ (‖f (m a₀) - g a₀‖ + ∑' a, (Y \ {a₀}).indicator (fun a ↦ ‖f (m a) - g a‖) a +
           (∑' a, O.indicator (fun a ↦ ‖g a‖) a + ∑' a, O.indicator (fun a ↦ ‖f (m a)‖) a)) +
           ∑' b, (range m)ᶜ.indicator (fun b ↦ ‖f b‖) b := by
@@ -259,9 +252,10 @@ theorem abs_sub_add_norm_sub_le {B I CP δ r₀ r : ℝ}
     ((hsNB.comp_injective hm).add hsNA).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
       fun _ ↦ norm_sub_le _ _
   -- the difference along the matching, for the masses and for the numerators
-  have hZ := norm_tsum_sub_tsum_le_of_injective hm (hsZ _) (hsZ _) R.runA.trivialTerm
+  have hZ := norm_tsum_sub_tsum_le_of_injective_split hm (hsZ _) (hsZ _) R.runA.trivialTerm
     {ℓ | R.IsYoung ℓ}
-  have hN := norm_tsum_sub_tsum_le_of_injective hm hsNB hsNA R.runA.trivialTerm {ℓ | R.IsYoung ℓ}
+  have hN := norm_tsum_sub_tsum_le_of_injective_split hm hsNB hsNA
+    R.runA.trivialTerm {ℓ | R.IsYoung ℓ}
   -- the sums over a set of a sum of two summable families
   have hadd : ∀ {ι : Type} (S : Set ι) {u v : ι → ℝ}, Summable u → Summable v →
       ∑' i, S.indicator u i + ∑' i, S.indicator v i =
@@ -300,7 +294,7 @@ theorem abs_sub_add_norm_sub_le {B I CP δ r₀ r : ℝ}
   have hZB := totalMass_nonneg (T := R.runB)
   rw [← Real.norm_eq_abs]
   unfold totalMass numerator at *
-  nlinarith [mul_le_mul_of_nonneg_left (add_le_add hA₀ hB₀) hr₀,
+  linarith [mul_le_mul_of_nonneg_left (add_le_add hA₀ hB₀) hr₀,
     mul_le_mul_of_nonneg_left (add_le_add hA₀ hB₀) hr, mul_le_mul_of_nonneg_left hA₀ hδo,
     mul_le_mul_of_nonneg_left hB₀ hδo, mul_le_mul_of_nonneg_left hB₀ hδu, mul_nonneg hδo hZA,
     mul_nonneg hδo hZB, mul_nonneg hδu hZA]
@@ -341,11 +335,14 @@ end TwoRunTerms
 
 /-- **The bounds on two runs with the labelled terms** ([WL] §9–§11, the proof of `thm:cauchy` in
 `sec:cauchy-proof`) for a sequence `W` (the renormalised expectations `W_K(𝒞)`): the exponents of
-the comparison and the constants `C`, `c`, `ρ` of `eq:cauchy-sequence`, and an index from which
-`W_K` and `W_{K+1}` are matched two runs at their stopping step (`TwoRunTerms`), with
+the comparison and the constants `C`, `c`, `ρ` of `eq:cauchy-sequence`; the constants of the
+ensemble, `B = B_E(𝒞)` and `I = I_*(𝒞)` of `lem:term-bound`, `C_P ≥ 2` and `δ = δ̄_LF` of
+`prop:large-field-weight`, with `e^{B + I} (1 + δ) ≤ C` (`thm:uniform-bound`); and an index from
+which `W_K` and `W_{K+1}` are matched two runs at their stopping step (`TwoRunTerms`) with
 
-* the bounds of `lem:term-bound` (constants `B`, `I`) and `prop:large-field-weight` (constants
-  `C_P ≥ 1`, `δ`) in both runs, with `e^{B + I} (1 + δ) ≤ C`;
+* the bounds of `lem:term-bound` and `prop:large-field-weight` in both runs, with these constants
+  (the number `δ_LF ≤ δ̄_LF` of a run, which moves with `K`, is replaced by `δ̄_LF`, as the source
+  does at the end of the proof of `lem:old-component`);
 * the bounds of the all-small-field pair (`lem:trivial-pair`) and of the young pairs
   (`prop:young-pairs`) by `C a_K`, `a_K` the sequence of `eq:cauchy-sequence`
   (`ComparisonScales.cauchyRate`);
@@ -355,7 +352,15 @@ the comparison and the constants `C`, `c`, `ρ` of `eq:cauchy-sequence`, and an 
 * the bound `|E^B_const - E^A_const| ≤ C x^W_K` of the constants (Supplement `S-eq:loop-numbers`,
   `S-prop:dressed-loops-two-runs`; `ComparisonScales.loopNumber`).
 
-The terms are existential, as in `StoppingTerms`. -/
+The constants are fields, fixed for the sequence as in the source.  They are not yet tied to the
+quantities `StoppingQuantities.remainderSum`, `StoppingQuantities.insertionTotal`,
+`StoppingQuantities.largeFieldWeight` and `StoppingTermEstimates.historyConstant` of the stopping
+step: in `RGConstruction.HasStoppingTermEstimates` these are existential for each torus size and
+level, and tying them is the next step of the statement.
+
+As for `StoppingTerms`, the terms are existential and the Lean does not pin them down: with the
+presentation by one term for each run, the bounds say only that `|W_K| ≤ C` and
+`|W_{K+1} - W_K| ≤ 2 C a_K` for `K` large (see `TwoRunTerms`), which is what `TwoRunBounds` says. -/
 structure TwoRunTermBounds (W : ℕ → ℂ) where
   /-- The exponents of the comparison. -/
   scales : ComparisonScales
@@ -370,26 +375,48 @@ structure TwoRunTermBounds (W : ℕ → ℂ) where
   decay_pos : 0 < decay
   ratio_nonneg : 0 ≤ ratio
   ratio_lt_one : ratio < 1
+  /-- `B_E(𝒞)` ([WL] `cor:remainder-sum`, `lem:term-bound`). -/
+  remainderSum : ℝ
+  /-- `I_*(𝒞)` ([WL] `eq:insertion-total`, `lem:term-bound`). -/
+  insertionTotal : ℝ
+  /-- The constant `C_P` of the history volumes ([WL] `prop:large-field-weight`). -/
+  historyConstant : ℝ
+  /-- `δ̄_LF` ([WL] `prop:large-field-weight`). -/
+  largeFieldWeight : ℝ
+  /-- `C_P ≥ 2` ([WL] `sec:large-field-weight`). -/
+  two_le_historyConstant : 2 ≤ historyConstant
+  /-- `e^{B_E + I_*} (1 + δ̄_LF) ≤ C`: the bound of `thm:uniform-bound` is at most `C`. -/
+  exp_mul_le_const : Real.exp (remainderSum + insertionTotal) * (1 + largeFieldWeight) ≤ const
   /-- From the index `start` on, `W_K` and `W_{K+1}` are matched two runs with the bounds of
   [WL] §9–§11. -/
-  exists_twoRunTerms : ∀ K, start ≤ K → ∃ (R : TwoRunTerms (W K) (W (K + 1)))
-    (B I CP δ : ℝ), 1 ≤ CP ∧ R.runA.TermBound B I ∧ R.runB.TermBound B I ∧
-      R.runA.LargeFieldWeight CP δ ∧ R.runB.LargeFieldWeight CP δ ∧
-      Real.exp (B + I) * (1 + δ) ≤ const ∧
+  exists_twoRunTerms : ∀ K, start ≤ K → ∃ R : TwoRunTerms (W K) (W (K + 1)),
+    R.runA.TermBound remainderSum insertionTotal ∧ R.runB.TermBound remainderSum insertionTotal ∧
+      R.runA.LargeFieldWeight historyConstant largeFieldWeight ∧
+      R.runB.LargeFieldWeight historyConstant largeFieldWeight ∧
       R.TrivialPairBound (const * scales.cauchyRate decay ratio K) ∧
       R.YoungPairBound (const * scales.cauchyRate decay ratio K) ∧
-      δ * oldComponentFactor B I CP R.oldVolume ≤ const * scales.cauchyRate decay ratio K ∧
-      δ * oldComponentFactor B I CP R.unmatchedVolume ≤ const * scales.cauchyRate decay ratio K ∧
+      largeFieldWeight * oldComponentFactor remainderSum insertionTotal historyConstant
+        R.oldVolume ≤ const * scales.cauchyRate decay ratio K ∧
+      largeFieldWeight * oldComponentFactor remainderSum insertionTotal historyConstant
+        R.unmatchedVolume ≤ const * scales.cauchyRate decay ratio K ∧
       ‖R.constSwap‖ ≤ const * scales.loopNumber K
 
 namespace TwoRunTermBounds
 
-variable {W : ℕ → ℂ}
+variable {W : ℕ → ℂ} (B : TwoRunTermBounds W)
+
+/-- `C_P ≥ 1`, the form in which `lem:term-bound` and `lem:old-component` use it. -/
+theorem one_le_historyConstant : 1 ≤ B.historyConstant :=
+  one_le_two.trans B.two_le_historyConstant
+
+/-- The constant `C` is nonnegative, if `δ̄_LF ≥ 0`. -/
+theorem const_nonneg (hδ : 0 ≤ B.largeFieldWeight) : 0 ≤ B.const :=
+  (by positivity : (0 : ℝ) ≤ _).trans B.exp_mul_le_const
 
 /-- The bounds on two runs with the labelled terms give the bounds on two runs
 (`TwoRunBounds`), with the constant `5 C`: the physical quotients are
 `TwoRunTerms.toPhysicalQuotient`. -/
-def toTwoRunBounds (B : TwoRunTermBounds W) : TwoRunBounds W where
+def toTwoRunBounds : TwoRunBounds W where
   scales := B.scales
   const := 5 * B.const
   decay := B.decay
@@ -399,14 +426,16 @@ def toTwoRunBounds (B : TwoRunTermBounds W) : TwoRunBounds W where
   ratio_nonneg := B.ratio_nonneg
   ratio_lt_one := B.ratio_lt_one
   physicalQuotient K hK := by
-    obtain ⟨R, Bc, I, CP, δ, hCP, hTA, hTB, hLA, hLB, hC, h₀, hy, ho, hu, hη⟩ :=
-      B.exists_twoRunTerms K hK
-    have hδ := hLA.nonneg (zero_le_one.trans hCP)
-    have hC0 : 0 ≤ B.const := (by positivity : (0 : ℝ) ≤ Real.exp (Bc + I) * (1 + δ)).trans hC
+    obtain ⟨R, hTA, hTB, hLA, hLB, h₀, hy, ho, hu, hη⟩ := B.exists_twoRunTerms K hK
+    have hC0 := B.const_nonneg (hLA.nonneg (zero_le_two.trans B.two_le_historyConstant))
     have ha := B.scales.cauchyRate_nonneg (c := B.decay) B.ratio_nonneg K
     have hx := B.scales.loopNumber_nonneg K
-    exact ⟨(R.toPhysicalQuotient hTA hTB hLA hLB hCP h₀ hy hη).mono (by linarith)
-      (by nlinarith) (by nlinarith)⟩
+    have hCa := mul_nonneg hC0 ha
+    refine ⟨(R.toPhysicalQuotient hTA hTB hLA hLB B.one_le_historyConstant h₀ hy hη).mono
+      (B.exp_mul_le_const.trans (by linarith)) ?_ ?_⟩
+    · -- `ε = C a_K + C a_K + δ (2 o + u) ≤ 5 C a_K`
+      linarith
+    · exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_left hC0 (by norm_num)) hx
 
 end TwoRunTermBounds
 
