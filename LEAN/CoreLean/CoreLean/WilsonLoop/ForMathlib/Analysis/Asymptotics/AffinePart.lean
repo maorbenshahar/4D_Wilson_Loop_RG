@@ -27,7 +27,8 @@ vector space (`Asymptotics.AdmitsAffinePart`), which contains the functions `O(�
   `.congr_of_isBigO`: the affine parts are additive, homogeneous, and do not see the functions
   `O(‖x - x₀‖²)`; the same for `Asymptotics.AdmitsAffinePart`.
 * `Asymptotics.HasAffinePart.unique`: along `𝓝[≠] x₀`, in a nontrivial space, the affine part is
-  unique.
+  unique; `Asymptotics.HasAffinePart.tendsto`: `f` tends to `a₀`.
+* `LinearMap.eq_zero_of_isLittleO`: a linear map which is `o(‖x‖)` at `0` is `0`.
 * `ContDiffAt.hasAffinePart`: a function of class `C²` at `x₀` has the affine part
   `f x₀ + Df(x₀) (x - x₀)` along `𝓝 x₀`.
 
@@ -137,6 +138,43 @@ theorem HasAffinePart.map (hf : HasAffinePart f a₀ a₁ x₀ l) (L : F →L[�
   (L.isBigO_comp _ l).trans hf |>.congr_left fun x ↦ by
     simp only [map_sub, ContinuousLinearMap.comp_apply]
 
+/-- **A function with an affine part tends to its constant term** along any `l ≤ 𝓝 x₀`. -/
+theorem HasAffinePart.tendsto (h : HasAffinePart f a₀ a₁ x₀ l) (hl : l ≤ 𝓝 x₀) :
+    Tendsto f l (𝓝 a₀) := by
+  have hr : Tendsto (fun x ↦ f x - a₀ - a₁ (x - x₀)) l (𝓝 0) := by
+    refine h.trans_tendsto ?_
+    have hc : Continuous fun x : E ↦ ‖x - x₀‖ ^ 2 := by fun_prop
+    exact (hc.tendsto' x₀ 0 (by simp)).mono_left hl
+  have ha : Tendsto (fun x ↦ a₀ + a₁ (x - x₀)) l (𝓝 a₀) := by
+    have hc : Continuous fun x ↦ a₀ + a₁ (x - x₀) := by fun_prop
+    exact (hc.tendsto' x₀ a₀ (by simp)).mono_left hl
+  simpa using hr.add ha
+
+/-- **A linear map which is `o(‖x‖)` as `x → 0`, `x ≠ 0`, is `0`**: along the line `t v`,
+`‖t‖ ‖f v‖ = ‖f (t v)‖ ≤ ε ‖t‖ ‖v‖` for small `t ≠ 0`. -/
+theorem _root_.LinearMap.eq_zero_of_isLittleO (f : E →ₗ[𝕜] F)
+    (h : (f : E → F) =o[𝓝[≠] 0] fun x ↦ x) : f = 0 := by
+  ext v
+  rcases eq_or_ne v 0 with rfl | hv
+  · simp
+  have ht : Tendsto (fun t : 𝕜 ↦ t • v) (𝓝[≠] 0) (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+    · have hc : Continuous fun t : 𝕜 ↦ t • v := continuous_id.smul continuous_const
+      simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with t (ht : t ≠ 0)
+      exact smul_ne_zero ht hv
+  refine norm_le_zero_iff.1 <| le_of_forall_pos_le_add fun ε hε ↦ ?_
+  obtain ⟨t, ht, ht0⟩ := ((h.comp_tendsto ht).bound (c := ε / (‖v‖ + 1)) (by positivity)).and
+    self_mem_nhdsWithin |>.exists
+  simp only [Function.comp_apply, map_smul, norm_smul] at ht
+  have htp : 0 < ‖t‖ := norm_pos_iff.2 ht0
+  have hv' : ε / (‖v‖ + 1) * ‖v‖ ≤ ε := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    nlinarith [norm_nonneg v]
+  rw [zero_add]
+  have h' : ‖t‖ * ‖f v‖ ≤ ‖t‖ * (ε / (‖v‖ + 1) * ‖v‖) := ht.trans_eq (by ring)
+  linarith [le_of_mul_le_mul_left h' htp]
+
 /-- **The affine part along `𝓝[≠] x₀` is unique** in a nontrivial space: if
 `a₀ + a₁ (x - x₀) + O(‖x - x₀‖²) = b₀ + b₁ (x - x₀) + O(‖x - x₀‖²)` for `x → x₀`, `x ≠ x₀`, then
 `a₀ = b₀` (the limit at `x₀`) and `a₁ = b₁` (the derivative at `x₀`,
@@ -149,15 +187,9 @@ theorem HasAffinePart.unique [Nontrivial E] (hf : HasAffinePart f a₀ a₁ x₀
     (IsBigO.sub hf hg).congr_left fun x ↦ by
       simp only [L, _root_.sub_apply]
       abel
-  have hL : Continuous L := by fun_prop
   -- the constant term: the limit at `x₀`
-  have hlim : Tendsto (fun x ↦ (b₀ - a₀) + L x) (𝓝[≠] x₀) (𝓝 0) := by
-    refine hd.trans_tendsto ?_
-    have hc : Continuous fun x : E ↦ ‖x - x₀‖ ^ 2 := by fun_prop
-    exact (hc.tendsto' x₀ 0 (by simp)).mono_left nhdsWithin_le_nhds
-  have hc : Tendsto (fun x ↦ (b₀ - a₀) + L x) (𝓝[≠] x₀) (𝓝 (b₀ - a₀)) :=
-    ((continuous_const.add hL).tendsto' x₀ _ (by simp [L])).mono_left nhdsWithin_le_nhds
-  have h₀ : b₀ - a₀ = 0 := tendsto_nhds_unique hc hlim
+  have h₀ : b₀ - a₀ = 0 := sub_eq_zero.2 <|
+    tendsto_nhds_unique (hg.tendsto nhdsWithin_le_nhds) (hf.tendsto nhdsWithin_le_nhds)
   -- the linear term: the derivative at `x₀`, the bound holding at `x₀` as well
   have hO : L =O[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ 2 := by
     obtain ⟨C, hC⟩ := hd.bound

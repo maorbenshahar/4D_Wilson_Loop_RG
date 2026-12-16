@@ -22,6 +22,7 @@ import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 import CoreLean.WilsonLoop.Core.ActivityTerm
 import CoreLean.WilsonLoop.Core.ActivityVanishing
 import CoreLean.WilsonLoop.Core.AdEquivariant
+import CoreLean.WilsonLoop.Core.AffinePartVanishing
 import CoreLean.WilsonLoop.Core.AliasField
 import CoreLean.WilsonLoop.Core.AliasMinimiser
 import CoreLean.WilsonLoop.Core.AngularCoefficient
@@ -946,6 +947,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Za
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosureUnitary
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
