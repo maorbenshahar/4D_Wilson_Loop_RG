@@ -10,8 +10,10 @@ Core `lem:current-expansion` writes the current of `U' = e^{iaA} U` as
 `J(U') = J(U) + D^*_U D_U A + 𝐅(U, A)` with a remainder `𝐅` of the second order in `A`
 (upstream's `CoreLean.current_remainder`, `eq:current-remainder`).  At the trivial configuration
 `U = 1` the current vanishes (upstream's `CoreLean.current_oneC`), so the current of `e^{iaA}` is
-`D^*D A` up to `O(|A|²)` (`norm_current_expMul_oneC_sub_le`): `A ↦ J(e^{iaA})` has the derivative
-`D^*D` at `A = 0` along the forms with values in `𝔤^c` (`hasFDerivAt_current_expMul_oneC`).
+`D^*D A` up to `O(|A|²)` (`norm_current_expMul_oneC_sub_le`).  The derivative of `A ↦ J(e^{iaA})`
+at `A = 0` along the forms with values in `𝔤^c`, `D^*D`, is a corollary of the derivative of the
+current at `1` in every direction of the values (`hasFDerivAt_current_expMul_oneC`, in
+`Core/CurrentDerivative.lean`).
 Paired with a form of `𝔤`, `D^*D` at `1` is the pairing `⟨∂A, ∂A'⟩` of the curvatures
 (`curvaturePairing`), with the factor `a²` of the units (`pairForm1_valForm_dStarD_oneC`,
 `lem:covariance`(i)).
@@ -25,8 +27,6 @@ Paired with a form of `𝔤`, `D^*D` at `1` is the pairing `⟨∂A, ∂A'⟩` o
 
 * `norm_current_expMul_oneC_sub_le`: `|J(e^{iaA}) - D^*D A| ≤ 512 N (6 |a|⁻¹ ‖A‖² + ‖A‖³)` at
   every bond, for `A` with values in `𝔤^c` and `|a| ‖A‖ ≤ (48 √N)⁻¹`.
-* `hasFDerivAt_current_expMul_oneC`: the derivative of `v ↦ J(e^{ia ι(v)})` at `0` is `D^*D ∘ ι`
-  for a real linear map `ι` into the forms with values in `𝔤^c`.
 * `pairForm1_valForm_dStarD_oneC`: `⟨δ, D^*D X⟩ = a² ⟨∂X, ∂δ⟩` for the forms `X, δ` with values
   in `𝔤`.
 
@@ -35,7 +35,7 @@ Paired with a form of `𝔤`, `D^*D` at `1` is the pairing `⟨∂A, ∂A'⟩` o
 * Core `lem:current-expansion`(i), `eq:current-remainder`, `lem:covariance`(i), `def:current`.
 -/
 
-open Filter Asymptotics
+open Filter
 open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
@@ -115,55 +115,6 @@ theorem norm_current_expMul_oneC_sub_le (ha : a ≠ 0) {A : Form1 N n}
   refine h.trans_eq ?_
   field_simp
   ring
-
-/-- **The derivative of the current at `1`** (Core `lem:current-expansion`(i) at `U = 1`): for a
-continuous real linear map `ι` into the `1`-forms with values in `𝔤^c`, the derivative at `0` of
-`v ↦ J(e^{ia ι(v)})` is `D^*D ∘ ι`; the remainder is `O(‖v‖²)`
-(`norm_current_expMul_oneC_sub_le`). -/
-theorem hasFDerivAt_current_expMul_oneC (ha : a ≠ 0) {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (ι : E →L[ℝ] Form1 N n) (hι : ∀ v μ x, ι v μ x ∈ G.lieC) :
-    HasFDerivAt (fun v ↦ current a hG (expMul a (ι v) oneC))
-      (((dStarD a oneC).restrictScalars ℝ).comp ι) 0 := by
-  rw [hasFDerivAt_iff_isLittleO_nhds_zero]
-  set C : ℝ := 512 * N * (6 * ‖a‖⁻¹ + 1)
-  have hsmall : ∀ᶠ v in 𝓝 (0 : E),
-      ‖a‖ * ‖ι v‖ ≤ 1 / (48 * Real.sqrt N) ∧ ‖ι v‖ ≤ 1 := by
-    have hc : Tendsto (fun v ↦ ‖ι v‖) (𝓝 0) (𝓝 0) := by
-      simpa using (ι.continuous.norm.tendsto 0)
-    have hN : 0 < Real.sqrt N :=
-      Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N))
-    have hpos : 0 < 1 / (48 * Real.sqrt N) / (‖a‖ + 1) := by positivity
-    filter_upwards [hc.eventually (Iio_mem_nhds hpos), hc.eventually (Iio_mem_nhds one_pos)]
-      with v hv hv₁
-    refine ⟨?_, hv₁.le⟩
-    rw [lt_div_iff₀ (by positivity)] at hv
-    nlinarith [norm_nonneg (ι v), norm_nonneg a]
-  have hO : (fun v ↦ current a hG (expMul a (ι (0 + v)) oneC) -
-      current a hG (expMul a (ι 0) oneC) - ((dStarD a oneC).restrictScalars ℝ).comp ι v) =O[𝓝 0]
-        fun v ↦ ‖v‖ ^ 2 := by
-    refine IsBigO.of_bound (C * ‖ι‖ ^ 2) ?_
-    filter_upwards [hsmall] with v ⟨hv, hv₁⟩
-    have h0 : expMul a (0 : Form1 N n) oneC = oneC := by
-      funext μ x
-      simp [expMul]
-    rw [zero_add, map_zero, h0, current_oneC, sub_zero, norm_pow, norm_norm]
-    refine pi_norm_le_iff_of_nonneg (by positivity) |>.2 fun μ ↦
-      pi_norm_le_iff_of_nonneg (by positivity) |>.2 fun x ↦ ?_
-    have h := norm_current_expMul_oneC_sub_le a hG ha (hι v) hv μ x
-    have h₂ : ‖ι v‖ ^ 2 ≤ ‖ι‖ ^ 2 * ‖v‖ ^ 2 := by
-      rw [← mul_pow]
-      exact pow_le_pow_left₀ (norm_nonneg _) (ι.le_opNorm v) 2
-    have h₃ : ‖ι v‖ ^ 3 ≤ ‖ι v‖ ^ 2 := by
-      rw [pow_succ]
-      exact mul_le_of_le_one_right (by positivity) hv₁
-    calc _ ≤ 512 * N * (6 * ‖a‖⁻¹ * ‖ι v‖ ^ 2 + ‖ι v‖ ^ 3) := h
-      _ ≤ C * ‖ι v‖ ^ 2 := by
-          simp only [C]
-          have : 0 ≤ (512 * N : ℝ) := by positivity
-          nlinarith
-      _ ≤ C * (‖ι‖ ^ 2 * ‖v‖ ^ 2) := by gcongr
-      _ = _ := by ring
-  exact hO.trans_isLittleO (isLittleO_norm_pow_id one_lt_two)
 
 /-! ### `D^*D` at `1` and the pairing of the curvatures -/
 

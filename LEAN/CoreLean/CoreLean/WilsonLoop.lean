@@ -149,6 +149,7 @@ import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.CurrentContinuity
+import CoreLean.WilsonLoop.Core.CurrentDerivative
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
 import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
@@ -1123,6 +1124,7 @@ import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
 import CoreLean.WilsonLoop.GaugeGroup.IrrepUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Killing
+import CoreLean.WilsonLoop.GaugeGroup.LieCProjForm
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 import CoreLean.WilsonLoop.GaugeGroup.LieL2

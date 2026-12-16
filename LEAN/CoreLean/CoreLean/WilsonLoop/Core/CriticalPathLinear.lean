@@ -3,7 +3,7 @@ import CoreLean.RetainedCriticalCurrentTorus
 import CoreLean.SFAnalyticG
 import CoreLean.SFAnalyticTorus
 import CoreLean.WilsonLoop.Core.BlockLineAverage
-import CoreLean.WilsonLoop.Core.CurrentLinearPart
+import CoreLean.WilsonLoop.Core.CurrentDerivative
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 
 /-!
