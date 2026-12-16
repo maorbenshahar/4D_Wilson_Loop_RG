@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
 import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 
@@ -28,8 +29,8 @@ to `O(|ξ|²)` (`HasAffinePart`, `AdmitsAffinePart`), and this affine part vanis
 * **The tadpoles** have an affine part (`S-lem:infrared`, last assertion;
   `hasAffinePart_latticeTadpole`), their numerators being smooth
   (`contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols`,
-  `contDiff_oneLoopTadpoleNumerator_bareGhostSymbols`, **sorried**: `S-lem:naive-continuum`,
-  "trigonometric polynomials").
+  `contDiff_oneLoopTadpoleNumerator_bareGhostSymbols`: `S-lem:naive-continuum`, "trigonometric
+  polynomials").
 * **The affine part vanishes**
   (`eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`, **sorried**: the
   remark after `S-lem:angular-coefficient`, tentative in the ledger).
@@ -78,30 +79,6 @@ theorem eventually_nhdsNE_zero_momentumDist_pos {ι : Type*} [Fintype ι] :
 section Families
 
 variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
-
-/-- **The numerator of the tadpole of the Feynman gauge family is smooth** (Supplement
-`S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric polynomials in
-`(ℓ/2, ξ/2)`"): the fibre trace `T(p', p)` of the vertices of second order of `𝐇 + D Dᵀ`
-(`oneLoopTadpoleNumerator`, `bareFeynmanGaugeSymbols`) is `C^∞` in `(p', p)`.  Its symbols are
-those of the bond-local stencil of the Hessian (`bareLevelHessianSymbols`) and of the Leibniz
-rules for `D Dᵀ`, finite sums of exponentials `e^{i⟨p, a⟩}` times constant maps, of which Lean
-knows the continuity (`isContinuous_bareFeynmanGaugeSymbols`).
-
-**Sorried**: the smoothness of the vertex symbols is not formalised. -/
-theorem contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols :
-    ContDiff ℝ ∞ (Function.uncurry (oneLoopTadpoleNumerator (bareFeynmanGaugeSymbols hG).s₂)) := by
-  sorry
-
-/-- **The numerator of the tadpole of the ghost family is smooth** (Supplement
-`S-lem:naive-continuum`: "The symbols `v¹` and `v²` are trigonometric polynomials in
-`(ℓ/2, ξ/2)`"): the fibre trace `T(p', p)` of the vertices of second order of `Dᵀ D`
-(`oneLoopTadpoleNumerator`, `bareGhostSymbols`) is `C^∞` in `(p', p)`; its symbols are given by
-the Leibniz rules from those of `D` and `Dᵀ`, exponentials times constant maps.
-
-**Sorried**: the smoothness of the vertex symbols is not formalised. -/
-theorem contDiff_oneLoopTadpoleNumerator_bareGhostSymbols :
-    ContDiff ℝ ∞ (Function.uncurry (oneLoopTadpoleNumerator (bareGhostSymbols hG).s₂)) := by
-  sorry
 
 /-- **The vector bubble of `B_F` through the change of chart** (Supplement `S-eq:chart-change`,
 `S-eq:vertex-symbols`, `S-lem:naive-continuum`, `S-eq:bubble`; `S-lem:angular-coefficient`, steps

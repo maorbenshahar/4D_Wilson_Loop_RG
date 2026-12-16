@@ -49,6 +49,7 @@ import CoreLean.WilsonLoop.Core.BallCubes
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
@@ -691,6 +692,7 @@ import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.Core.VertexInverse
 import CoreLean.WilsonLoop.Core.VertexNumerator
 import CoreLean.WilsonLoop.Core.VertexSymbols
+import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
 import CoreLean.WilsonLoop.Core.WalkParameterBound
@@ -763,6 +765,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
@@ -784,6 +787,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
