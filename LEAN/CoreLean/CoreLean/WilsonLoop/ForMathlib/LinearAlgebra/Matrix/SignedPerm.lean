@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.LinearAlgebra.Matrix.Permutation
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 
 /-!
@@ -19,13 +20,15 @@ hyperoctahedral group of the symmetries of the cube.
 ## Main statements
 
 * `SignedPerm.toMatrix_mulVec_apply_perm`, `SignedPerm.toMatrix_mulVec`: `(P_R x)_{σ i} = ε_i x_i`.
+* `SignedPerm.toMatrix_eq_permMatrix_mul_diagonal`: `P_R = Π_σ diag(ε)`, with Mathlib's
+  permutation matrix `Π_σ = (σ⁻¹).permMatrix`; `SignedPerm.det_toMatrix`:
+  `det P_R = sgn σ · Π_i ε_i`.
 * `SignedPerm.toMatrix_mul`, `SignedPerm.toMatrix_one`: `R ↦ P_R` is a homomorphism.
 * `SignedPerm.toMatrix_inv`, `SignedPerm.transpose_toMatrix_mul_toMatrix`,
   `SignedPerm.toMatrix_mul_transpose_toMatrix`: `P_{R⁻¹} = P_Rᵀ`, and `P_R` is orthogonal;
   `SignedPerm.conjTranspose_toMatrix`: over a star ring, `P_Rᴴ = P_Rᵀ`, so that `P_R` is unitary.
 * `SignedPerm.toMatrix_reflection`: the reflection of the coordinate `i` is
   `diag(1, …, -1, …, 1)`.
-* `SignedPerm.linearIsometryEquiv_single`: `R` maps `w e_i` to `ε_i w e_{σ i}`.
 * `SignedPerm.toEuclideanCLM_toMatrix`: on `EuclideanSpace 𝕜 ι`, `P_R` acts as
   `R.linearIsometryEquiv 2 𝕜 𝕜`.
 
@@ -97,6 +100,23 @@ section Fintype
 
 variable [Fintype ι]
 
+/-- **`P_R` is a permutation matrix times a diagonal matrix of signs**: `P_R = Π_σ diag(ε)`, with
+Mathlib's permutation matrix `Π_σ = permMatrixHom σ = (σ⁻¹).permMatrix` of `σ`, which maps
+`e_i` to `e_{σ i}`. -/
+theorem toMatrix_eq_permMatrix_mul_diagonal (R : SignedPerm ι) :
+    (R.toMatrix : Matrix ι ι α) =
+      R.perm⁻¹.permMatrix α * diagonal fun i ↦ ((R.sign i : ℤ) : α) := by
+  refine Matrix.ext fun j i ↦ ?_
+  simp [toMatrix_apply, mul_diagonal, PEquiv.toMatrix_apply, Equiv.Perm.inv_def,
+    Equiv.symm_apply_eq]
+
+/-- **`P_R` is `Π_σ diag(ε)`** with `Π_σ = permMatrixHom σ`
+(`toMatrix_eq_permMatrix_mul_diagonal`). -/
+theorem toMatrix_eq_permMatrixHom_mul_diagonal (R : SignedPerm ι) :
+    (R.toMatrix : Matrix ι ι α) =
+      Matrix.permMatrixHom R.perm * diagonal fun i ↦ ((R.sign i : ℤ) : α) :=
+  toMatrix_eq_permMatrix_mul_diagonal R
+
 /-- **`(P_R x)_j = ε_{σ⁻¹ j} x_{σ⁻¹ j}`**. -/
 theorem toMatrix_mulVec (R : SignedPerm ι) (x : ι → α) (j : ι) :
     (R.toMatrix *ᵥ x) j = ((R.sign (R.perm.symm j) : ℤ) : α) * x (R.perm.symm j) := by
@@ -150,6 +170,18 @@ theorem toMatrix_mul_transpose_toMatrix (R : SignedPerm ι) :
 end Fintype
 
 end Ring
+
+section CommRing
+
+variable [CommRing α] [Fintype ι]
+
+/-- **`det P_R = sgn σ · Π_i ε_i`**. -/
+theorem det_toMatrix (R : SignedPerm ι) :
+    (R.toMatrix : Matrix ι ι α).det = (Equiv.Perm.sign R.perm : ℤ) * ∏ i, ((R.sign i : ℤ) : α) := by
+  rw [toMatrix_eq_permMatrix_mul_diagonal, det_mul, det_permutation, det_diagonal,
+    Equiv.Perm.sign_inv]
+
+end CommRing
 
 section Conj
 
@@ -206,23 +238,6 @@ theorem toMatrix_mul_conjTranspose_toMatrix (R : SignedPerm ι) :
   rw [conjTranspose_toMatrix, toMatrix_mul_transpose_toMatrix]
 
 end StarRing
-
-section Single
-
-variable {p : ENNReal} [Fact (1 ≤ p)] {𝕜 : Type*} [NormedRing 𝕜] {W : Type*}
-  [SeminormedAddCommGroup W] [Module 𝕜 W] [Fintype ι]
-
-/-- **`R` maps `w e_i` to `ε_i w e_{σ i}`**. -/
-theorem linearIsometryEquiv_single (R : SignedPerm ι) (i : ι) (w : W) :
-    R.linearIsometryEquiv p 𝕜 W (PiLp.single p i w) =
-      PiLp.single p (R.perm i) ((R.sign i : ℤ) • w) := by
-  ext j
-  rw [linearIsometryEquiv_apply]
-  by_cases h : j = R.perm i
-  · subst h; simp
-  · simp [h, Equiv.symm_apply_eq]
-
-end Single
 
 section Euclidean
 
