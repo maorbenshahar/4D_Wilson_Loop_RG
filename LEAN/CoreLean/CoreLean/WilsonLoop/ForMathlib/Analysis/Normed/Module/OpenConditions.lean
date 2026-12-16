@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Orthogonal
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 
 /-!
 # Open conditions on families of linear maps in finite dimension
@@ -13,7 +14,9 @@ subspace and surjectivity pass from `T₀` to `T i` for `i` near the limit
 (`LinearMap.eventually_injOn_of_tendsto`, `LinearMap.eventually_surjective_of_tendsto`).  In an
 inner product space a map is injective on the orthogonal complement of its kernel, so the family
 is eventually injective on `(ker T₀)ᗮ` (`LinearMap.eventually_injOn_orthogonal_ker_of_tendsto`):
-one neighbourhood serves every subspace orthogonal to `ker T₀`.
+one neighbourhood serves every subspace orthogonal to `ker T₀`.  Pointwise convergence itself, on
+finite-dimensional topological vector spaces, is in
+`ForMathlib/Topology/Algebra/Module/FiniteDimensionalTendsto.lean`.
 
 ## Main statements
 
@@ -21,7 +24,6 @@ one neighbourhood serves every subspace orthogonal to `ker T₀`.
   pointwise convergence.
 * `ContinuousLinearMap.isOpen_surjective`: the surjections onto a finite-dimensional space form
   an open set.
-* `LinearMap.tendsto_comp_apply`: pointwise convergence passes to composites.
 * `LinearMap.eventually_injOn_of_tendsto`, `LinearMap.eventually_surjective_of_tendsto`,
   `LinearMap.eventually_injOn_orthogonal_ker_of_tendsto`: the open conditions along a pointwise
   converging family.
@@ -71,15 +73,6 @@ theorem tendsto_toContinuousLinearMap [FiniteDimensional 𝕜 E]
     (hT : ∀ e, Tendsto (fun i ↦ T i e) l (𝓝 (T₀ e))) :
     Tendsto (fun i ↦ toContinuousLinearMap (T i)) l (𝓝 (toContinuousLinearMap T₀)) :=
   tendsto_clm_apply.2 hT
-
-/-- **Pointwise convergence passes to composites** of linear maps between finite-dimensional
-spaces. -/
-theorem tendsto_comp_apply [FiniteDimensional 𝕜 F] {S : ι → F →ₗ[𝕜] G} {S₀ : F →ₗ[𝕜] G}
-    (hS : ∀ f, Tendsto (fun i ↦ S i f) l (𝓝 (S₀ f)))
-    (hT : ∀ e, Tendsto (fun i ↦ T i e) l (𝓝 (T₀ e))) (e : E) :
-    Tendsto (fun i ↦ (S i ∘ₗ T i) e) l (𝓝 ((S₀ ∘ₗ T₀) e)) :=
-  (isBoundedBilinearMap_apply.continuous.tendsto _).comp
-    ((tendsto_toContinuousLinearMap hS).prodMk_nhds (hT e))
 
 /-- **Injectivity on a subspace is an open condition**: if `T i → T₀` pointwise and `T₀` is
 injective on `S`, then so is `T i` for `i` near the limit. -/

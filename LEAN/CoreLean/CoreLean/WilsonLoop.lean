@@ -112,6 +112,7 @@ import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 import CoreLean.WilsonLoop.Core.CompressedDrazin
 import CoreLean.WilsonLoop.Core.CompressedInverseConj
 import CoreLean.WilsonLoop.Core.CompressedInverseRetract
+import CoreLean.WilsonLoop.Core.CompressedInverseTendsto
 import CoreLean.WilsonLoop.Core.ConditionedActivities
 import CoreLean.WilsonLoop.Core.ConditionedDirectSum
 import CoreLean.WilsonLoop.Core.ConditionedTerm
@@ -1079,6 +1080,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
