@@ -91,8 +91,9 @@ module docstring.
 
 The Lean does not pin the labelled terms down: they are existential, not tied to the densities.
 Their components, history volumes and attached weights are defined from their labels (Core
-`def:label`; `StoppingTerms.historyVolume`, `StoppingTerms.attachedWeight`), but the labels, the
-matchings of two runs and their young pairs are data.  Every number has a
+`def:label`; `StoppingTerms.historyVolume`, `StoppingTerms.attachedWeight`), and the young pairs
+of two runs from the labels of run A (`TwoRunTerms.IsYoung`), but the labels and the matchings of
+two runs, tied to the labels at the shared scales, are data.  Every number has a
 presentation by one term (`StoppingTerms`), and every pair of numbers one by one term in each run
 (`TwoRunTerms`).  Hence the two-run half of this statement is equivalent to the old conclusion
 `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`), and the stopping half
@@ -137,12 +138,16 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   have _ := @StoppingTerms.TermBound.attachedWeight_le
   -- Item 8: the count of cor:unmatched-old in each run: a component born at the latest at
   -- the scale `j` has history volume at least `K' + 1 - j`, and a term which is not young at the
-  -- scale `j` has a component of history volume at least `K' + 2 - j`.  The fields
-  -- `TwoRunTerms.unmatchedVolume`, `TwoRunTerms.oldVolume` and `TwoRunTerms.IsYoung` are to be
-  -- derived from them once the matching is tied to the labels (lem:matched-decomposition,
-  -- Supplement S-lem:matched-terms: matched terms have the same labels at the shared scales).
+  -- scale `j` has a component of history volume at least `K' + 2 - j`.  With the matching tied to
+  -- the labels (lem:matched-decomposition, Supplement S-lem:matched-terms: matched terms have the
+  -- same labels at the shared scales), the bounds `m + 1` of the old pairs and `K' + 1` of the
+  -- unmatched terms follow; `TwoRunTerms.abs_sub_add_norm_sub_le` uses them.
   have _ := @StoppingTerms.sub_le_historyVolume_of_birthScale_le
   have _ := @StoppingTerms.exists_le_historyVolume_of_not_isYoung
+  have _ := @TwoRunTerms.exists_le_historyVolume_of_not_isYoung
+  have _ := @TwoRunTerms.exists_le_historyVolume_of_notMem_range
+  have _ := @Label.AgreeShifted.not_isYoung_succ
+  have _ := @Label.AgreeShifted.birthScale_blockPreimage
   -- Planned: the step coefficients `c K ḡ j χ` defined from the reference gas of ℓ₀ ([WL]
   -- eq:line-coefficient, eq:corner-coefficient, def:r-coefficients) as
   -- `StepCoefficients.ofGases S R`, with the `𝐑`-gases `R` given exactly at the `𝐑`-steps

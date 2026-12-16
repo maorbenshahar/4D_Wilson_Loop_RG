@@ -1203,6 +1203,7 @@ import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Separation
+import CoreLean.WilsonLoop.Proof.SharedScales
 import CoreLean.WilsonLoop.Proof.SmallCubes
 import CoreLean.WilsonLoop.Proof.SmallLoops
 import CoreLean.WilsonLoop.Proof.SoftTestFunction

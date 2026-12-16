@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Proof.StoppingTerms
+import CoreLean.WilsonLoop.Proof.SharedScales
 import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 
@@ -31,7 +32,9 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
 ## Main definitions
 
 * `CoreLean.WilsonLoop.TwoRunTerms W W' L K'`: the labelled terms of the two runs, at the stopping
-  steps `K'` and `K' + 1`, matched.
+  steps `K'` and `K' + 1`, matched, with the same labels at the shared scales.
+* `TwoRunTerms.IsYoung`: the young pairs of [WL] `eq:young-old`; `TwoRunTerms.oldVolume K'` and
+  `TwoRunTerms.unmatchedVolume K'`, the numbers `m + 1` and `K' + 1` of `cor:unmatched-old`.
 * `TwoRunTerms.TrivialPairBound`: [WL] `lem:trivial-pair`.
 * `TwoRunTerms.YoungPairBound`: [WL] `prop:young-pairs`.
 * `CoreLean.WilsonLoop.TwoRunTermBounds W L K'`: matched two runs for the consecutive terms of a
@@ -45,6 +48,9 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
 * `norm_tsum_sub_tsum_le_of_injective_split`: the difference of the sums of two families matched
   by an injection, by the classes of the pairs (from `norm_tsum_sub_tsum_le_of_injective`,
   `ForMathlib/Analysis/Normed/Group/InfiniteSum.lean`).
+* `TwoRunTerms.exists_le_historyVolume_of_notMem_range`,
+  `TwoRunTerms.exists_le_historyVolume_of_not_isYoung`: the counts of [WL] `cor:unmatched-old`,
+  from the labels (`Proof/SharedScales.lean`).
 * `TwoRunTerms.abs_sub_add_norm_sub_le`: the two-run bound of the proof of `thm:cauchy`
   (`cor:unmatched-old` with `lem:trivial-pair` and `prop:young-pairs`).
 * `TwoRunTerms.toPhysicalQuotient`: the matched two runs give a `PhysicalQuotient`.
@@ -53,8 +59,9 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
 
 ## Implementation notes
 
-* As in `StoppingTerms`, the terms of the two runs are existential data: the matching is not tied
-  to the choices of the construction until the densities are defined, and a presentation by one
+* As in `StoppingTerms`, the terms of the two runs are existential data: the matching is tied to
+  the labels (`TwoRunTerms.label_agree`, `TwoRunTerms.mem_range_matching_iff`) but not to the
+  choices of the construction until the densities are defined, and a presentation by one
   term in each run exists for every pair of numbers (see `TwoRunTerms`), so that
   `TwoRunTermBounds` is, in Lean, equivalent to `TwoRunBounds`.
 * [WL] states `lem:trivial-pair` and `prop:young-pairs` as bounds of the change of
@@ -141,26 +148,35 @@ theorem norm_tsum_sub_tsum_le_of_injective_split {α β E : Type*} [NormedAddCom
 `lem:matched-decomposition`, the proof of `thm:cauchy` in `sec:cauchy-proof`), for two numbers `W`
 (run A, the renormalised expectation `W_K(𝒞)`) and `W'` (run B, `W_{K+1}(𝒞)`): the difference
 `E^B_const - E^A_const` of the constants of the dressed loops of the two runs; the labelled terms
-of run A at its stopping step `K'` (`StoppingTerms W K'`) and those of run B with the constant of
-run A at its stopping step `K' + 1` (`StoppingTerms W^{B,A} (K' + 1)`,
-`W' = e^{E^B - E^A} W^{B,A}`, `eq:constant-swap`); the matching of the choices at the shared
-scales, an injection of the terms of run A into those of run B which sends `ℓ₀` to `ℓ₀`
-(`lem:matched-decomposition`); the young matched pairs; and the numbers `m + 1` and `K' + 1` which
-bound below the history volumes of a component of the terms of an old pair and of an unmatched
-term of run B (`cor:unmatched-old`, from `lem:matched-decomposition` and the growth of the
-regions).
+of run A at its stopping step `K'` (`StoppingTerms W L K'`) and those of run B with the constant of
+run A at its stopping step `K' + 1` (`StoppingTerms W^{B,A} L (K' + 1)`,
+`W' = e^{E^B - E^A} W^{B,A}`, `eq:constant-swap`), on cube systems of which that of run B is the
+shift of that of run A (`lem:shared-parameters`, `CubeSystem.IsShift`); and the matching of the
+choices at the shared scales, an injection of the terms of run A into those of run B under which
+matched terms have the same labels at the shared scales `j ≥ 1` (Supplement `S-lem:matched-terms`,
+`Label.AgreeShifted`), and whose range is the set of the terms of run B with no large field at the
+extra step, `Z^B_1 = ∅` (`lem:matched-decomposition`).
+
+From these, the young pairs (`TwoRunTerms.IsYoung`, `eq:young-old`) are defined, and the lower
+bounds `m + 1` and `K' + 1` of the history volumes of a component of the terms of an old pair and
+of an unmatched term of run B are proved (`cor:unmatched-old`:
+`TwoRunTerms.exists_le_historyVolume_of_not_isYoung`,
+`TwoRunTerms.exists_le_historyVolume_of_notMem_range`), as is the matching of the all-small-field
+terms (`TwoRunTerms.matching_trivialTerm`).
 
 The Lean does not pin these data down: as in `StoppingTerms`, the terms are existential, not tied
-to the densities of the two runs.  The history volumes are defined from the labels of the terms
-(`StoppingTerms.historyVolume`), but the matching is not yet tied to the labels, and the young
-pairs and the two lower bounds are free fields; the counts from which `cor:unmatched-old` derives
-the bounds are proved for each run (`StoppingTerms.sub_le_historyVolume_of_birthScale_le`,
-`StoppingTerms.exists_le_historyVolume_of_not_isYoung`).  Every pair of numbers has a
-presentation by one term in each run (with `constSwap = 0`, the identity matching and no young
-pairs); with it `TrivialPairBound r` says `|W' - W| ≤ 2 r`, `YoungPairBound r` holds for `r ≥ 0`,
-and there are no old pairs or unmatched terms.  So the bounds of `TwoRunTermBounds` are, in Lean,
-equivalent to those of `TwoRunBounds` (compare `PhysicalQuotient.of_norm_le`); they take the
-source's form, and are tied to the construction once the densities are defined. -/
+to the densities of the two runs.  Every pair of numbers has a presentation by one term in each
+run (with `constSwap = 0`, the labels `Label.top` and the identity matching); with it
+`TrivialPairBound r` says `|W' - W| ≤ 2 r`, `YoungPairBound r` holds for `r ≥ 0`, and there are no
+old pairs or unmatched terms.  So the bounds of `TwoRunTermBounds` are, in Lean, equivalent to
+those of `TwoRunBounds` (compare `PhysicalQuotient.of_norm_le`); they take the source's form, and
+are tied to the construction once the densities are defined.
+
+The last field encodes `lem:matched-decomposition` with Supplement `S-lem:matched-terms` in the
+form in which the proof of `cor:unmatched-old` uses it: an unmatched term of run B has a large
+field at the extra step, and a matched one has none.  The source states the first as "a component
+which contains a region born at the shared scale `0`", which is the same, since the regions of
+large fields increase (`Label.Z_mono`). -/
 structure TwoRunTerms (W W' : ℂ) (L K' : ℕ) where
   /-- The difference `E^B_const - E^A_const` of the constants of the two runs. -/
   constSwap : ℂ
@@ -175,30 +191,82 @@ structure TwoRunTerms (W W' : ℂ) (L K' : ℕ) where
   /-- The labelled terms of run B at its stopping step `K' + 1` ([WL] `lem:shared-parameters`(ii)),
   with the constant of run A. -/
   runB : StoppingTerms swappedValue L (K' + 1)
+  /-- The cube system of run B is the shift of that of run A: the same grids at the shared scales
+  ([WL] `lem:shared-parameters`(i)). -/
+  cubeSystem_isShift : runA.cubeSystem.IsShift runB.cubeSystem
   /-- The matching of the choices at the shared scales ([WL] `lem:matched-decomposition`). -/
   matching : runA.expansion.Index → runB.expansion.Index
   matching_injective : Function.Injective matching
-  /-- The all-small-field pair is matched. -/
-  matching_trivialTerm : matching runA.trivialTerm = runB.trivialTerm
-  /-- The young matched pairs: every component born at a shared scale `≥ K' - m`. -/
-  IsYoung : runA.expansion.Index → Prop
-  /-- The lower bound `m + 1` of a history volume of the terms of an old pair. -/
-  oldVolume : ℝ
-  /-- The lower bound `K' + 1` of a history volume of an unmatched term of run B. -/
-  unmatchedVolume : ℝ
-  /-- Every term of run B which is not matched has a component of history volume at least
-  `K' + 1` ([WL] `lem:matched-decomposition`, `cor:unmatched-old`). -/
-  exists_le_historyVolume_of_notMem_range : ∀ ℓ, ℓ ∉ Set.range matching →
-    ∃ X, unmatchedVolume ≤ runB.historyVolume ℓ X
-  /-- Both terms of an old pair have a component of history volume at least `m + 1`
-  ([WL] `cor:unmatched-old`). -/
-  exists_le_historyVolume_of_old : ∀ ℓ, ℓ ≠ runA.trivialTerm → ¬ IsYoung ℓ →
-    (∃ X, oldVolume ≤ runA.historyVolume ℓ X) ∧
-      ∃ X, oldVolume ≤ runB.historyVolume (matching ℓ) X
+  /-- Matched terms have the same labels at the shared scales `j ≥ 1` and the same relic regions
+  ([WL] `lem:matched-decomposition`, Supplement `S-lem:matched-terms`). -/
+  label_agree : ∀ ℓ, (runA.label ℓ).AgreeShifted (runB.label (matching ℓ))
+  /-- The matched terms of run B are those with no large field at the extra step ([WL]
+  `lem:matched-decomposition`: the terms whose choices at the extra step are trivial; the others
+  have a region of large fields born at the shared scale `0`). -/
+  mem_range_matching_iff : ∀ ℓ, ℓ ∈ Set.range matching ↔ (runB.label ℓ).Z 1 = ∅
+
+/-- The lower bound `m + 1`, `m = ⌊K'/2⌋` ([WL] `eq:young-old`), of a history volume of the terms
+of an old pair at the stopping step `K'` of run A ([WL] `cor:unmatched-old`). -/
+def TwoRunTerms.oldVolume (K' : ℕ) : ℝ :=
+  (K' / 2 : ℕ) + 1
+
+/-- The lower bound `K' + 1` of a history volume of an unmatched term of run B, at the stopping
+step `K'` of run A ([WL] `cor:unmatched-old`). -/
+def TwoRunTerms.unmatchedVolume (K' : ℕ) : ℝ :=
+  K' + 1
 
 namespace TwoRunTerms
 
 variable {W W' : ℂ} {L K' : ℕ} (R : TwoRunTerms W W' L K')
+
+/-- **The all-small-field terms are matched** ([WL] `lem:matched-decomposition`): the term `ℓ₀` of
+run B has no large field, so it is matched, and its partner has no large field at the shared
+scale `K'`, so it is `ℓ₀`. -/
+theorem matching_trivialTerm : R.matching R.runA.trivialTerm = R.runB.trivialTerm := by
+  have hB := (R.runB.Z_eq_empty_iff R.runB.trivialTerm).2 rfl
+  obtain ⟨a, ha⟩ := (R.mem_range_matching_iff R.runB.trivialTerm).2
+    (Finset.subset_empty.1 (hB ▸ (R.runB.label _).Z_mono (Nat.le_add_left 1 K')))
+  rw [← ha] at hB ⊢
+  refine congrArg R.matching ((R.runA.Z_eq_empty_iff a).1 ?_).symm
+  rcases Nat.eq_zero_or_pos K' with rfl | hK
+  · exact Label.Z_zero _
+  · exact ((R.label_agree a).Z_succ_eq_empty_iff R.cubeSystem_isShift hK).1 hB
+
+/-- **The young matched pairs** ([WL] `eq:young-old`): every component of the term of run A is born
+at a scale `≥ K' - m`, `m = ⌊K'/2⌋`.  The components of the matched term of run B are then born
+at the scales `≥ K' - m + 1` of run B, the same shared scales (`Label.AgreeShifted`). -/
+def IsYoung (ℓ : R.runA.expansion.Index) : Prop :=
+  (R.runA.label ℓ).IsYoung (K' - K' / 2)
+
+/-- The pair of the all-small-field terms is young: `ℓ₀` has no components. -/
+theorem isYoung_trivialTerm : R.IsYoung R.runA.trivialTerm := fun _ hX ↦
+  absurd ((Label.largeComponents_eq_empty_of_Z_eq_empty
+    ((R.runA.Z_eq_empty_iff _).2 rfl)) ▸ hX) (Finset.notMem_empty _)
+
+/-- **An unmatched term of run B has a component of history volume at least `K' + 1`** ([WL]
+`cor:unmatched-old`, from `lem:matched-decomposition`): it has a large field at the extra step,
+the scale `1` of run B, and that lies in a component born at the latest at the scale `1`. -/
+theorem exists_le_historyVolume_of_notMem_range {ℓ : R.runB.expansion.Index}
+    (hℓ : ℓ ∉ range R.matching) : ∃ X, unmatchedVolume K' ≤ R.runB.historyVolume ℓ X := by
+  obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.2 (mt (R.mem_range_matching_iff ℓ).2 hℓ)
+  obtain ⟨Y, hY, hb⟩ :=
+    (R.runB.label ℓ).exists_mem_largeComponents_birthScale_le (Nat.le_add_left 1 K') hx
+  refine ⟨⟨Y, hY⟩, le_of_eq_of_le ?_ (R.runB.sub_le_historyVolume_of_birthScale_le ⟨Y, hY⟩ hb)⟩
+  simp [unmatchedVolume]
+
+/-- **Both terms of an old pair have a component of history volume at least `m + 1`** ([WL]
+`cor:unmatched-old`): the term of run A is not young at the scale `K' - m`, and that of run B, which
+has the same labels at the shared scales, is not young at the scale `K' - m + 1`; each has a
+component born before these scales, of history volume at least `m + 2`. -/
+theorem exists_le_historyVolume_of_not_isYoung {ℓ : R.runA.expansion.Index} (hℓ : ¬ R.IsYoung ℓ) :
+    (∃ X, oldVolume K' ≤ R.runA.historyVolume ℓ X) ∧
+      ∃ X, oldVolume K' ≤ R.runB.historyVolume (R.matching ℓ) X := by
+  obtain ⟨XA, hXA⟩ := R.runA.exists_le_historyVolume_of_not_isYoung hℓ
+  obtain ⟨XB, hXB⟩ := R.runB.exists_le_historyVolume_of_not_isYoung
+    ((R.label_agree ℓ).not_isYoung_succ R.cubeSystem_isShift hℓ)
+  refine ⟨⟨XA, le_trans ?_ hXA⟩, ⟨XB, le_trans ?_ hXB⟩⟩ <;>
+  · rw [oldVolume]
+    exact_mod_cast (by omega)
 
 /-- **The bound of the all-small-field pair** ([WL] `lem:trivial-pair`, with `prop:stopping-shells`
 for the shells of the test functions of the stopping step): the masses and the numerators of the
@@ -239,25 +307,26 @@ theorem abs_sub_add_norm_sub_le {B I CP δ r₀ r : ℝ}
     (hLA : R.runA.LargeFieldWeight CP δ) (hLB : R.runB.LargeFieldWeight CP δ) (hCP : 1 ≤ CP)
     (h₀ : R.TrivialPairBound r₀) (hy : R.YoungPairBound r) :
     |R.runB.totalMass - R.runA.totalMass| + ‖R.runB.numerator - R.runA.numerator‖ ≤
-      (r₀ + r + δ * (2 * oldComponentFactor B I CP R.oldVolume +
-        oldComponentFactor B I CP R.unmatchedVolume)) * (R.runA.totalMass + R.runB.totalMass) := by
+      (r₀ + r + δ * (2 * oldComponentFactor B I CP (oldVolume K') +
+        oldComponentFactor B I CP (unmatchedVolume K'))) *
+        (R.runA.totalMass + R.runB.totalMass) := by
   classical
   -- the young pairs `Y` and the old pairs `O` of run A
   have hm := R.matching_injective
   have hm₀ := R.matching_trivialTerm
   -- the old pairs and the unmatched terms, by `lem:old-component`
   have hOA := R.runA.summable_and_tsum_indicator_norm_le hTA hLA hCP
-    (S := {R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung ℓ}) (p := R.oldVolume) (fun h ↦ h.1 rfl)
-    fun ℓ hℓ ↦ (R.exists_le_historyVolume_of_old ℓ hℓ.1 hℓ.2).1
+    (S := {R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung ℓ}) (p := oldVolume K') (fun h ↦ h.1 rfl)
+    fun _ hℓ ↦ (R.exists_le_historyVolume_of_not_isYoung hℓ.2).1
   have hOB := R.runB.summable_and_tsum_indicator_norm_le hTB hLB hCP
-    (S := R.matching '' ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung ℓ})) (p := R.oldVolume)
+    (S := R.matching '' ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung ℓ})) (p := oldVolume K')
     (fun ⟨ℓ, hℓ, he⟩ ↦ hℓ.1 (hm (he.trans hm₀.symm)))
     (by
       rintro _ ⟨ℓ, hℓ, rfl⟩
-      exact (R.exists_le_historyVolume_of_old ℓ hℓ.1 hℓ.2).2)
+      exact (R.exists_le_historyVolume_of_not_isYoung hℓ.2).2)
   have hU := R.runB.summable_and_tsum_indicator_norm_le hTB hLB hCP (S := (range R.matching)ᶜ)
-    (p := R.unmatchedVolume) (fun h ↦ h ⟨_, hm₀⟩)
-    fun ℓ hℓ ↦ R.exists_le_historyVolume_of_notMem_range ℓ hℓ
+    (p := unmatchedVolume K') (fun h ↦ h ⟨_, hm₀⟩)
+    fun _ hℓ ↦ R.exists_le_historyVolume_of_notMem_range hℓ
   -- the masses and the numerators are absolutely summable
   have hsZ : ∀ {W L n} (T : StoppingTerms W L n), Summable fun ℓ ↦ ‖T.mass ℓ‖ := fun T ↦
     T.hasSum_mass.summable.congr fun ℓ ↦ (Real.norm_of_nonneg (mass_nonneg ℓ)).symm
@@ -305,9 +374,9 @@ theorem abs_sub_add_norm_sub_le {B I CP δ r₀ r : ℝ}
   have hr₀ := h₀.nonneg hpos
   have hr := hy.nonneg hpos
   have hδo := mul_nonneg (hLA.nonneg (zero_le_one.trans hCP))
-    (oldComponentFactor_nonneg B I CP R.oldVolume)
+    (oldComponentFactor_nonneg B I CP (oldVolume K'))
   have hδu := mul_nonneg (hLA.nonneg (zero_le_one.trans hCP))
-    (oldComponentFactor_nonneg B I CP R.unmatchedVolume)
+    (oldComponentFactor_nonneg B I CP (unmatchedVolume K'))
   have hZA := totalMass_nonneg (T := R.runA)
   have hZB := totalMass_nonneg (T := R.runB)
   rw [← Real.norm_eq_abs]
@@ -326,8 +395,8 @@ def toPhysicalQuotient {B I CP δ r₀ r η : ℝ}
     (hLA : R.runA.LargeFieldWeight CP δ) (hLB : R.runB.LargeFieldWeight CP δ) (hCP : 1 ≤ CP)
     (h₀ : R.TrivialPairBound r₀) (hy : R.YoungPairBound r) (hη : ‖R.constSwap‖ ≤ η) :
     PhysicalQuotient W W' (Real.exp (B + I) * (1 + δ))
-      (r₀ + r + δ * (2 * oldComponentFactor B I CP R.oldVolume +
-        oldComponentFactor B I CP R.unmatchedVolume)) η where
+      (r₀ + r + δ * (2 * oldComponentFactor B I CP (oldVolume K') +
+        oldComponentFactor B I CP (unmatchedVolume K'))) η where
   massA := R.runA.totalMass
   massB := R.runB.totalMass
   numA := R.runA.numerator
@@ -416,9 +485,9 @@ structure TwoRunTermBounds (W : ℕ → ℂ) (L : ℕ) (stopStep : ℕ → ℕ) 
       R.TrivialPairBound (const * scales.cauchyRate decay ratio K) ∧
       R.YoungPairBound (const * scales.cauchyRate decay ratio K) ∧
       largeFieldWeight * oldComponentFactor remainderSum insertionTotal historyConstant
-        R.oldVolume ≤ const * scales.cauchyRate decay ratio K ∧
+        (TwoRunTerms.oldVolume (stopStep K)) ≤ const * scales.cauchyRate decay ratio K ∧
       largeFieldWeight * oldComponentFactor remainderSum insertionTotal historyConstant
-        R.unmatchedVolume ≤ const * scales.cauchyRate decay ratio K ∧
+        (TwoRunTerms.unmatchedVolume (stopStep K)) ≤ const * scales.cauchyRate decay ratio K ∧
       ‖R.constSwap‖ ≤ const * scales.loopNumber K
 
 namespace TwoRunTermBounds

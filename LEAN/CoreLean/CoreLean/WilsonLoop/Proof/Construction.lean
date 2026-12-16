@@ -176,8 +176,10 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `StoppingTerms.summable_and_tsum_indicator_norm_le`, the count of `cor:unmatched-old` in each
    run (the history volume of a component is at least the number of the scales from its birth
    scale on) is `Label.sub_birthScale_le_historyVolume` with its forms
-   `Label.sub_le_historyVolume_of_birthScale_le` and `Label.exists_add_two_le_historyVolume`, the
-   two-run bound of §11.2 with
+   `Label.sub_le_historyVolume_of_birthScale_le` and `Label.exists_add_two_le_historyVolume`, and
+   with the matched labels at the shared scales (`Label.AgreeShifted`) it gives the bounds `m + 1`
+   and `K' + 1` (`TwoRunTerms.exists_le_historyVolume_of_not_isYoung`,
+   `TwoRunTerms.exists_le_historyVolume_of_notMem_range`); the two-run bound of §11.2 with
    `cor:unmatched-old` is `TwoRunTerms.abs_sub_add_norm_sub_le`, the physical quotient is
    `TwoRunTerms.toPhysicalQuotient`, the bounds on two runs follow by
    `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, and the last step, the physical quotient
