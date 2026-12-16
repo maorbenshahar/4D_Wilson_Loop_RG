@@ -105,6 +105,7 @@ import CoreLean.WilsonLoop.Core.ChainAtMomentum
 import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.ChangeTerms
+import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComponentForm
@@ -422,6 +423,7 @@ import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.NormsContinuous
 import CoreLean.WilsonLoop.Core.OldTests
+import CoreLean.WilsonLoop.Core.OmittedMomenta
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 import CoreLean.WilsonLoop.Core.OneLoopCosets
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
@@ -1053,6 +1055,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
