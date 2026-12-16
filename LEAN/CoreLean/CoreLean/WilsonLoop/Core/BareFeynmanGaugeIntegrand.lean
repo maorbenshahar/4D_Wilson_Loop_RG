@@ -80,7 +80,7 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
 -/
 
 open Filter Finset Function Representation CoreLean.MomentumSymbols
-open scoped Topology Real Matrix.Norms.L2Operator
+open scoped Topology Real Matrix.Norms.L2Operator LinearMap.ModuleTopology
 
 noncomputable section
 
@@ -233,20 +233,6 @@ of the vertices (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`, …), by
 theorem isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol :
     IsTorusSymbolOf {-1, 0, 1} (fun _ q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q'))
       (bareFeynmanGaugeIntegrandSymbol hG) := by
-  -- The operators on and between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   -- The translations of the complex forms are those of the functions on the bonds and on the
   -- sites, the families are covariant under all the translations
   -- (`IsTranslationCovariant.isCovariantNear_bareFamily`), and their inverses at `b = 0` commute

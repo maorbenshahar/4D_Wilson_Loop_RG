@@ -130,6 +130,7 @@ variable {D D' E V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (D → V') →ₗ[ℂ] (D' → W')}
   {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D → V')}
 
+open scoped LinearMap.ModuleTopology in
 /-- **The symbols of the vertices of the inverses** (Supplement `S-prop:bare-polarisation`,
 Step 2; `S-sec:symbols`, "Symbols"): let `A_K(q)` be families of maps, covariant near `0` under
 the translations and of class `C²` at `0`, with `A_K(q)(0)` invertible, whose vertices have the
@@ -163,11 +164,6 @@ theorem HasVertexSymbols.inverse
         g₀ p' ∘ₗ s₁' (p' + p) p μ X ∘ₗ g₀ (p' + p) ∘ₗ s₁ p' p ν X ∘ₗ g₀ p' +
           g₀ p' ∘ₗ s₁ (p' - p) p ν X ∘ₗ g₀ (p' - p) ∘ₗ s₁' p' p μ X ∘ₗ g₀ p' -
           g₀ p' ∘ₗ s₂ p' p μ ν X ∘ₗ g₀ p') := by
-  -- the operators between the cells of the same space carry their module topologies
-  let : TopologicalSpace ((D → V') →ₗ[ℂ] (D → V')) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D → V')) := ⟨rfl⟩
-  let : TopologicalSpace ((D' → W') →ₗ[ℂ] (D' → W')) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ ((D' → W') →ₗ[ℂ] (D' → W')) := ⟨rfl⟩
   have := IsModuleTopology.isTopologicalAddGroup ℂ ((D' → W') →ₗ[ℂ] (D → V'))
   obtain ⟨hs₁, hs₁', hs₂⟩ := hv
   -- the inverse at `0` commutes with the translations, and the vertices shift the

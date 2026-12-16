@@ -46,6 +46,7 @@ Hessian family from its form as a composite (`isVertexFamily_bareSchurHessianFam
 -/
 
 open Filter Function Representation CoreLean.MomentumSymbols
+open scoped LinearMap.ModuleTopology
 
 noncomputable section
 
@@ -93,15 +94,6 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareFeynmanGaugeFamily hG (K := K) q) s₁ s₁' s₂ := by
-  -- The operators between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   exact ⟨_, _, _, (isVertexFamily_bareFeynmanGaugeFamily hG).hasVertexSymbols⟩
 
 /-- **The vertices of the ghost family have symbols** (Supplement `S-eq:vertex-symbols` and
@@ -119,15 +111,6 @@ theorem exists_hasVertexSymbols_bareGhostFamily
       (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareGhostFamily hG (K := K) q) s₁ s₁' s₂ := by
-  -- The operators between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   exact ⟨_, _, _, (isVertexFamily_bareGhostFamily hG).hasVertexSymbols⟩
 
 /-- **The vertices of the Schur Hessian family have symbols** (Supplement
@@ -216,17 +199,6 @@ theorem isVertexFamily_bareFeynmanGaugeFactorFamily
       (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
       (fun K q ↦ bareFeynmanGaugeFactorFamily hG (K := K) q)
       (bareFeynmanGaugeFactorSymbols hG) := by
-  -- The operators between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   have vΓ := isVertexFamily_ringInverse_bareGhostFamily hG
   have h := (vΓ.comp (vΓ.comp ((isVertexFamily_bareAdjointCovariantDerivativeFamily hG).comp
     ((isVertexFamily_bareSchurHessianFamily hG).comp
@@ -255,17 +227,6 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFactorFamily
       (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
       (fun K ↦ RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
       (fun K q ↦ bareFeynmanGaugeFactorFamily hG (K := K) q) s₁ s₁' s₂ := by
-  -- The operators between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   exact ⟨_, _, _, (isVertexFamily_bareFeynmanGaugeFactorFamily hG).hasVertexSymbols⟩
 
 end CoreLean.WilsonLoop

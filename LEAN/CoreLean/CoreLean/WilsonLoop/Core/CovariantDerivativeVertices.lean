@@ -199,6 +199,7 @@ theorem hasFibreSymbol_extendHom_adjoint_covariantDerivative_one (a : ℝ) (l : 
     rw [stencilSymbol_smul_smul_id, Complex.ofReal_inv, backwardDifferenceSymbol,
       LinearMap.comp_smul]
 
+open scoped LinearMap.ModuleTopology in
 omit [NeZero N] in
 /-- **The fibres of the covariant derivative at `U = 1` are its stencil symbol** (Core
 `def:differences`): the complex extension of `D(1)`, the forward difference
@@ -221,24 +222,15 @@ theorem isTorusSymbolOf_blochFibre_extendHom_covariantDerivative_one
   refine HasFibreSymbol.isTorusSymbolOf key (fun ℓ hℓ p ↦ ?_) ?_
   · rw [forwardDifferenceSymbol, forwardDifferenceSymbol,
       stencilSymbol_add_of_mem_cubicLattice _ _ _ hℓ]
-  · let : TopologicalSpace ((Unit × Unit → G.lieCSubmodule hG) →ₗ[ℂ]
-      (Fin 4 × Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
-    have : IsModuleTopology ℂ ((Unit × Unit → G.lieCSubmodule hG) →ₗ[ℂ]
-      (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-    have := IsModuleTopology.toContinuousAdd ℂ ((Unit × Unit → G.lieCSubmodule hG) →ₗ[ℂ]
-      (Fin 4 × Unit → G.lieCSubmodule hG))
-    have := IsModuleTopology.toContinuousSMul ℂ ((Unit × Unit → G.lieCSubmodule hG) →ₗ[ℂ]
-      (Fin 4 × Unit → G.lieCSubmodule hG))
-    set L : ((Unit × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) →ₗ[ℂ]
+  · set L : ((Unit × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) →ₗ[ℂ]
         ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
       LinearMap.lcomp ℂ _ (LinearMap.funLeft ℂ (G.lieCSubmodule hG) Prod.snd)
     have := IsModuleTopology.toContinuousAdd ℂ
       ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))
-    have := IsModuleTopology.toContinuousSMul ℂ
-      ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))
     exact ((IsModuleTopology.continuous_of_linearMap L).comp (continuous_stencilSymbol
       (unitShift 1) fun r i' i ↦ d0Coeff r i' i • LinearMap.id)).continuousOn
 
+open scoped LinearMap.ModuleTopology in
 omit [NeZero N] in
 /-- **The fibres of the adjoint of the covariant derivative at `U = 1` are its stencil symbol**
 (Core `def:differences`): the complex extension of `D(1)ᵀ`, the backward difference
@@ -261,20 +253,10 @@ theorem isTorusSymbolOf_blochFibre_extendHom_adjoint_covariantDerivative_one
   refine HasFibreSymbol.isTorusSymbolOf key (fun ℓ hℓ p ↦ ?_) ?_
   · rw [backwardDifferenceSymbol, backwardDifferenceSymbol,
       stencilSymbol_add_of_mem_cubicLattice _ _ _ hℓ]
-  · let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ]
-      (Unit × Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
-    have : IsModuleTopology ℂ ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ]
-      (Unit × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-    have := IsModuleTopology.toContinuousAdd ℂ ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ]
-      (Unit × Unit → G.lieCSubmodule hG))
-    have := IsModuleTopology.toContinuousSMul ℂ ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ]
-      (Unit × Unit → G.lieCSubmodule hG))
-    set L : ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit × Unit → G.lieCSubmodule hG)) →ₗ[ℂ]
+  · set L : ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit × Unit → G.lieCSubmodule hG)) →ₗ[ℂ]
         ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
       LinearMap.llcomp ℂ _ _ _ (LinearMap.funLeft ℂ (G.lieCSubmodule hG) fun d : Unit ↦ ((), d))
     have := IsModuleTopology.toContinuousAdd ℂ
-      ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))
-    have := IsModuleTopology.toContinuousSMul ℂ
       ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))
     exact ((IsModuleTopology.continuous_of_linearMap L).comp (continuous_stencilSymbol
       (unitShift (-1)) fun r i' i ↦ ds1Coeff r i' i • LinearMap.id)).continuousOn

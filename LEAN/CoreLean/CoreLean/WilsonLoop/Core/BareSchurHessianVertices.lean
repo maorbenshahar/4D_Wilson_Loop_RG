@@ -61,6 +61,7 @@ of the named symbols are rewritten by their `simps` lemmas, never unfolded by `d
 -/
 
 open Filter Function Representation CoreLean.MomentumSymbols
+open scoped LinearMap.ModuleTopology
 
 noncomputable section
 
@@ -182,15 +183,6 @@ theorem isTorusSymbolOf_bareFamily_cosetFeynmanOperator
               LieSpace.L2 hG (Fin 4 × Site K) →L[ℝ] _) :
             LieSpace.L2 hG (Fin 4 × Site K) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site K))))
       fun p' _ ↦ (Del0 p'.ofLp : ℂ) • 1 := by
-  -- The operators between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   have h := (isVertexFamily_bareFeynmanGaugeFamily hG).symbol_zero
   refine h.congr (fun K q' q ↦ ?_) fun p' _ ↦ congrFun (bareFeynmanGaugeSymbols_f₀ hG) p'
   rw [bareFeynmanGaugeFamily, bareFamily_zero, bareFamily_zero, cosetFeynmanOperator_one]
@@ -255,15 +247,6 @@ theorem isVertexFamily_ringInverse_bareGhostFamily
       (fun K ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG)
       (fun K q b ↦ Ring.inverse (bareGhostFamily hG (K := K) q b))
       (bareGhostInverseSymbols hG) := by
-  -- The operators between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   exact (isVertexFamily_bareGhostFamily hG).ringInverse
     (fun _ q ↦ isUnit_bareFamily_zero hG (isUnit_cosetGhostOperator_one hG _ (planeWave q)))
     (isTorusSymbolOf_bareGhostPropagator hG)
@@ -341,17 +324,6 @@ theorem isVertexFamily_bareFamily_one_sub_cosetRangeProj
       (fun K q ↦ bareFamily hG
         (fun U ↦ 1 - cosetRangeProj hG (AddMonoidHom.id (Site K)) (planeWave q) U))
       (bareOneSubCosetRangeProjSymbols hG) := by
-  -- The operators between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   have vR := ((isVertexFamily_bareCovariantDerivativeFamily hG).comp
     ((isVertexFamily_ringInverse_bareGhostFamily hG).comp
       (isVertexFamily_bareAdjointCovariantDerivativeFamily hG))).one_sub
@@ -421,15 +393,6 @@ theorem isVertexFamily_bareFamily_cosetFeynmanOperator
       (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
       (fun K q ↦ bareFamily hG (cosetFeynmanOperator hG (AddMonoidHom.id (Site K)) (planeWave q)))
       (bareCosetFeynmanOperatorSymbols hG) := by
-  -- The operators between the cells carry their topology of finite-dimensional spaces.
-  let : TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ
-    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
   have vR := isVertexFamily_bareFamily_one_sub_cosetRangeProj hG
   have vΔ := ((vR.comp ((isVertexFamily_bareLevelHessianFamily hG).comp vR)).add
     ((isVertexFamily_bareCovariantDerivativeFamily hG).comp
