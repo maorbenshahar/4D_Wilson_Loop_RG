@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
-import CoreLean.WilsonLoop.Core.OneLoopAffinePart
+import CoreLean.WilsonLoop.Core.FeynmanGaugeVectorBubble
 
 /-!
 # The expansion of the polarisation of the Feynman gauge functional
@@ -21,10 +20,11 @@ to `O(|ξ|²)` (`HasAffinePart`, `AdmitsAffinePart`), and this affine part vanis
   change of phases of its increment costs `O(|ξ|²)` (`isBigO_ghostBubble_sub_increment`).
 * **The vector bubble**, through the change of chart `S-eq:chart-change`, is `κ D I_{N'} D^*` up
   to an affine part, with a numerator `N'` of the infrared lemma with the quadratic part of the
-  continuum vertices (`exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub`,
-  **sorried**); since the increments of two bubbles with the same quadratic part agree up to
-  `O(|ξ|²)`, `B_v - κ (I_v(ξ) - I_v(0))` has an affine part
-  (`admitsAffinePart_vectorBubble_sub_increment`).
+  continuum vertices (`exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub`, with
+  `N' = vectorBubbleNumerator`: `Core/FeynmanGaugeVectorBubble.lean`, from the formula for the
+  vertex of first order of `𝐇 + D Dᵀ`, `bareFeynmanGaugeSymbols_s₁_apply`, **sorried**); since
+  the increments of two bubbles with the same quadratic part agree up to `O(|ξ|²)`,
+  `B_v - κ (I_v(ξ) - I_v(0))` has an affine part (`admitsAffinePart_vectorBubble_sub_increment`).
 * **The tadpoles** have an affine part (`S-lem:infrared`, last assertion;
   `hasAffinePart_latticeTadpole`), their numerators being smooth
   (`contDiff_oneLoopTadpoleNumerator_bareFeynmanGaugeSymbols`,
@@ -110,7 +110,13 @@ Stated with some `N'`, it does not depend on the conventions of the charts at hi
 (implementation notes of `Core/FeynmanVertexSymbols.lean`); our evaluation of `V¹` is
 `vectorVertexSymbol`.
 
-**Sorried**: the vertices of first order of `𝐇` and their change of chart are not formalised. -/
+The proof takes `N' := vectorBubbleNumerator`
+(`admitsAffinePart_vectorBubble_sub_midpointPhase_mul_mul_conjTranspose`, along `𝓝 0`): the
+numerator of `B_v` is `κ D (N_v + (s(ℓ) - s(ℓ + ξ)) G) D^*`
+(`oneLoopBubbleNumerator_bareFeynmanGaugeSymbols`), from the formula for the vertices of first
+order of `𝐇 + D Dᵀ` (`bareFeynmanGaugeSymbols_s₁_apply`, **sorried**), and the bubble of
+`(s(ℓ) - s(ℓ + ξ)) G` is a difference of integrals with one propagator
+(`admitsAffinePart_latticeBubble_laplacianDiff_smul`). -/
 theorem exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub :
     ∃ N' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
       IsLatticeBubbleNumerator N'
@@ -120,8 +126,10 @@ theorem exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub :
             latticeBubble (oneLoopBubbleNumerator (bareFeynmanGaugeSymbols hG).s₁
                 (bareFeynmanGaugeSymbols hG).s₁') ξ -
               killingConstant hG • (midpointPhase ξ * latticeBubble N' ξ * (midpointPhase ξ)ᴴ))
-          0 (𝓝[≠] 0) := by
-  sorry
+          0 (𝓝[≠] 0) :=
+  ⟨vectorBubbleNumerator, isLatticeBubbleNumerator_vectorBubbleNumerator,
+    (admitsAffinePart_vectorBubble_sub_midpointPhase_mul_mul_conjTranspose hG).mono
+      nhdsWithin_le_nhds⟩
 
 /-- **The vector bubble of `B_F` is `κ (I_v(ξ) - I_v(0))` up to an affine part** (Supplement
 `S-lem:angular-coefficient`, step "Expansion", with `S-eq:chart-change` and `S-lem:infrared`):
