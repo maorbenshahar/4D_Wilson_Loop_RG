@@ -1,8 +1,8 @@
 import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.PolarisationSum
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 import CoreLean.WilsonLoop.Core.UnitLatticePairBound
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 
 /-!
 # The operators of the levels as families in the field of the top level
