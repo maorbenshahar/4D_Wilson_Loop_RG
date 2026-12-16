@@ -106,12 +106,6 @@ namespace CubeGrid
 
 variable {n : ℕ} [NeZero n] {g : CubeGrid n}
 
-/-- **A union of cubes is nonempty iff it has a cube.** -/
-@[simp]
-theorem unionSites_nonempty {Y : Finset g.Idx} : (g.unionSites Y).Nonempty ↔ Y.Nonempty :=
-  ⟨fun ⟨x, hx⟩ ↦ ⟨_, mem_unionSites.1 hx⟩, fun ⟨c, hc⟩ ↦
-    ⟨g.centre c, mem_unionSites.2 (by rwa [cubeOf_centre])⟩⟩
-
 /-- **A union of cubes has a site with each coordinate of each of its cubes**: if the cube `y` of
 `Y` has the coordinate `y μ = blockIdx v`, then a site of `y` has the coordinate `v`. -/
 theorem exists_mem_unionSites_apply_eq {Y : Finset g.Idx} {y : g.Idx} (hy : y ∈ Y) {μ : Fin 4}

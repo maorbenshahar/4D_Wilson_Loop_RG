@@ -31,9 +31,9 @@ labelled terms, and the latter follows from it.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.StoppingTerms W K'`: the labelled terms at the stopping step `K'` of a
-  number `W`, with their labels, the normalised dressed loops and the identity
-  `W = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` ([WL] `thm:stopping-identity`).
+* `CoreLean.WilsonLoop.StoppingTerms W L K'`: the labelled terms at the stopping step `K'` of a
+  number `W`, for the blocking factor `L`, with their labels, the normalised dressed loops and
+  the identity `W = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` ([WL] `thm:stopping-identity`).
 * `StoppingTerms.Component`, `StoppingTerms.historyVolume`, `StoppingTerms.attachedWeight`: the
   components `Z(ℓ)` of the labels and their history volumes and weights ([WL]
   `eq:history-quantities`, `eq:attached-weight`).
@@ -152,15 +152,17 @@ large-field regions (`StoppingTerms.Component`), their history volumes `P(X)`
 (`eq:attached-weight`, `StoppingTerms.attachedWeight`) are defined from the labels.
 
 The Lean does not pin the terms down: they are existential, not tied to `ϱ_{K'}`, and their labels
-and the grids of the scales are data, to be tied to the construction together with the densities
-(module docstring).  In particular every number `W` has a presentation by one term: one Dirac term,
-whose label has `Ω_n = Λ_n = 𝕋` for `n ≤ K'` (no components), and `Ŵ_{ℓ₀}` the constant `W` with
-`E_const = 0`, leading word `W` and family sum `0`.  With it, `TermBound B I` says
+(confined, as those of the construction are) and the grids of the scales are data, to be tied to
+the construction together with the densities (module docstring).  Of the grids only the blocking
+factor `L` is pinned; the exponents of `M`, `M₂`, `R_n` and of the torus are existential (ledger
+debt #1556).  In particular every number `W` has a presentation by one term: one Dirac term, whose
+label is `Label.top` (`Ω_n = Λ_n = 𝕋` for `n ≤ K'`, no components), and `Ŵ_{ℓ₀}` the constant
+`W` with `E_const = 0`, leading word `W` and family sum `0`.  With it, `TermBound B I` says
 `|W| ≤ e^{B + I}` (for `B, I ≥ 0`) and `LeadingWordBound y` says `|W - 1| ≤ y`.  So the content
 of the estimates of `StoppingTermEstimates` beyond `StoppingEstimates` is only the phase that
 `LeadingWordBound` carries: `e^{-E_const} Ŵ_{ℓ₀}` is close to `1`, not only `|Ŵ_{ℓ₀}|` bounded
 below. -/
-structure StoppingTerms (W : ℂ) (K' : ℕ) where
+structure StoppingTerms (W : ℂ) (L K' : ℕ) where
   /-- The space `G^𝓑` of the block fields on the positive bonds of `𝕋_{j_q}`. -/
   Space : Type
   [measurableSpace : MeasurableSpace Space]
@@ -170,12 +172,18 @@ structure StoppingTerms (W : ℂ) (K' : ℕ) where
   trivialTerm : expansion.Index
   /-- The grids of the scales `n ≤ K'` of the run (the cube system of the Core, with `K' ≤ k`). -/
   cubeSystem : CubeSystem
+  /-- The blocking factor of the grids is that of the run. -/
+  cubeSystem_L : cubeSystem.L = L
   /-- The label of a term at the step `K'`: its sequences of domains `Ω_n`, `Λ_n`, `S_n`, `n ≤ K'`,
   with its relic regions (Core `def:label`); the regions of large fields `Z_n = Λ_nᶜ` give the
   components `Z(ℓ)` and their histories. -/
   label : expansion.Index → Label cubeSystem K'
   /-- The term `ℓ₀` is the one whose large-field region `Z_{K'}` is empty ([WL] `sec:identity`). -/
   Z_eq_empty_iff : ∀ ℓ, (label ℓ).Z K' = ∅ ↔ ℓ = trivialTerm
+  /-- The labels have confined relic regions (Core, the paragraphs after `def:label`): the labels
+  of the construction do, since the steps and the operations keep the relic regions confined (Core
+  `lem:relic-reach`(i); `Label.step_confinedRelics`, `Label.rLabel_confinedRelics`). -/
+  confined : ∀ ℓ, (label ℓ).ConfinedRelics
   /-- The constants `C_{A,n}` of the attached weights ([WL] `eq:attached-weight`). -/
   attachedConst : ℕ → ℝ
   /-- `C_{A,n} ≥ 0`: a sum of nonnegative constants ([WL] `eq:attached-weight`). -/
@@ -208,7 +216,7 @@ namespace StoppingTerms
 
 attribute [instance] measurableSpace
 
-variable {W : ℂ} {K' : ℕ} (T : StoppingTerms W K')
+variable {W : ℂ} {L K' : ℕ} (T : StoppingTerms W L K')
 
 /-- The components `Z(ℓ)` of the large-field region of a term at the step `K'`
 (`Label.largeComponents`), unions of cubes of `π_{K'}`. -/
@@ -664,7 +672,7 @@ structure StoppingTermEstimates (Λstar : ℝ) (mT q : ℕ)
   exists_stoppingTerms : ∀ g, 0 < g → g ≤ rg.constants.γ₀ →
     ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar → rg.constants.qsharp E.repConst g ≤ q →
     ∀ K, rg.stoppingIndex g q < K →
-      ∃ T : StoppingTerms (rg.renormExpect mT q g E K) (K - rg.stoppingIndex g q),
+      ∃ T : StoppingTerms (rg.renormExpect mT q g E K) L (K - rg.stoppingIndex g q),
         T.TermBound (remainderSum g E.data) (insertionTotal g E.data) ∧
         T.LargeFieldWeight historyConstant (largeFieldWeight g) ∧
         (E.SmallDiameter → (∀ p ∈ E.loops, flatRate g * (p.1.perimeter : ℝ) ^ 2 ≤ flatThreshold) →

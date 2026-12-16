@@ -30,11 +30,13 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.TwoRunTerms W W'`: the labelled terms of the two runs, matched.
+* `CoreLean.WilsonLoop.TwoRunTerms W W' L K'`: the labelled terms of the two runs, at the stopping
+  steps `K'` and `K' + 1`, matched.
 * `TwoRunTerms.TrivialPairBound`: [WL] `lem:trivial-pair`.
 * `TwoRunTerms.YoungPairBound`: [WL] `prop:young-pairs`.
-* `CoreLean.WilsonLoop.TwoRunTermBounds W`: matched two runs for the consecutive terms of a
-  sequence, from some index on, with the rates of `eq:cauchy-sequence`.
+* `CoreLean.WilsonLoop.TwoRunTermBounds W L K'`: matched two runs for the consecutive terms of a
+  sequence, from some index on, at the stopping steps `K'(K)`, with the rates of
+  `eq:cauchy-sequence`.
 * `CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`: these for the renormalised
   expectations of an RG construction.
 
@@ -159,7 +161,7 @@ pairs); with it `TrivialPairBound r` says `|W' - W| ≤ 2 r`, `YoungPairBound r`
 and there are no old pairs or unmatched terms.  So the bounds of `TwoRunTermBounds` are, in Lean,
 equivalent to those of `TwoRunBounds` (compare `PhysicalQuotient.of_norm_le`); they take the
 source's form, and are tied to the construction once the densities are defined. -/
-structure TwoRunTerms (W W' : ℂ) where
+structure TwoRunTerms (W W' : ℂ) (L K' : ℕ) where
   /-- The difference `E^B_const - E^A_const` of the constants of the two runs. -/
   constSwap : ℂ
   /-- The number `W^{B,A}`: run B with the constant of run A ([WL] `eq:constant-swap`).  It is
@@ -168,13 +170,11 @@ structure TwoRunTerms (W W' : ℂ) where
   swappedValue : ℂ
   /-- `W' = e^{E^B - E^A} W^{B,A}` ([WL] `eq:constant-swap`). -/
   eq_exp_constSwap_mul : W' = Complex.exp constSwap * swappedValue
-  /-- The stopping step `K'` of run A; that of run B is `K' + 1` ([WL] `lem:shared-parameters`(ii)).
-  -/
-  stopStep : ℕ
-  /-- The labelled terms of run A at its stopping step. -/
-  runA : StoppingTerms W stopStep
-  /-- The labelled terms of run B at its stopping step, with the constant of run A. -/
-  runB : StoppingTerms swappedValue (stopStep + 1)
+  /-- The labelled terms of run A at its stopping step `K'`. -/
+  runA : StoppingTerms W L K'
+  /-- The labelled terms of run B at its stopping step `K' + 1` ([WL] `lem:shared-parameters`(ii)),
+  with the constant of run A. -/
+  runB : StoppingTerms swappedValue L (K' + 1)
   /-- The matching of the choices at the shared scales ([WL] `lem:matched-decomposition`). -/
   matching : runA.expansion.Index → runB.expansion.Index
   matching_injective : Function.Injective matching
@@ -198,7 +198,7 @@ structure TwoRunTerms (W W' : ℂ) where
 
 namespace TwoRunTerms
 
-variable {W W' : ℂ} (R : TwoRunTerms W W')
+variable {W W' : ℂ} {L K' : ℕ} (R : TwoRunTerms W W' L K')
 
 /-- **The bound of the all-small-field pair** ([WL] `lem:trivial-pair`, with `prop:stopping-shells`
 for the shells of the test functions of the stopping step): the masses and the numerators of the
@@ -259,7 +259,7 @@ theorem abs_sub_add_norm_sub_le {B I CP δ r₀ r : ℝ}
     (p := R.unmatchedVolume) (fun h ↦ h ⟨_, hm₀⟩)
     fun ℓ hℓ ↦ R.exists_le_historyVolume_of_notMem_range ℓ hℓ
   -- the masses and the numerators are absolutely summable
-  have hsZ : ∀ {W n} (T : StoppingTerms W n), Summable fun ℓ ↦ ‖T.mass ℓ‖ := fun T ↦
+  have hsZ : ∀ {W L n} (T : StoppingTerms W L n), Summable fun ℓ ↦ ‖T.mass ℓ‖ := fun T ↦
     T.hasSum_mass.summable.congr fun ℓ ↦ (Real.norm_of_nonneg (mass_nonneg ℓ)).symm
   have hsNA := R.runA.summable_norm_termNumerator hTA hLA hCP
   have hsNB := R.runB.summable_norm_termNumerator hTB hLB hCP
@@ -352,11 +352,13 @@ end TwoRunTerms
 /-! ### The two-run bounds with the labelled terms -/
 
 /-- **The bounds on two runs with the labelled terms** ([WL] §9–§11, the proof of `thm:cauchy` in
-`sec:cauchy-proof`) for a sequence `W` (the renormalised expectations `W_K(𝒞)`): the exponents of
+`sec:cauchy-proof`) for a sequence `W` (the renormalised expectations `W_K(𝒞)`), the blocking
+factor `L` and the stopping steps `stopStep K` of run A (`K' = K - j_q`): the exponents of
 the comparison and the constants `C`, `c`, `ρ` of `eq:cauchy-sequence`; the constants of the
 ensemble, `B = B_E(𝒞)` and `I = I_*(𝒞)` of `lem:term-bound`, `C_P ≥ 2` and `δ = δ̄_LF` of
 `prop:large-field-weight`, with `e^{B + I} (1 + δ) ≤ C` (`thm:uniform-bound`); and an index from
-which `W_K` and `W_{K+1}` are matched two runs at their stopping step (`TwoRunTerms`) with
+which `W_K` and `W_{K+1}` are matched two runs at their stopping steps `stopStep K` and
+`stopStep K + 1` (`TwoRunTerms`) with
 
 * the bounds of `lem:term-bound` and `prop:large-field-weight` in both runs, with these constants
   (the number `δ_LF ≤ δ̄_LF` of a run, which moves with `K`, is replaced by `δ̄_LF`, as the source
@@ -379,7 +381,7 @@ level, and tying them is the next step of the statement.
 As for `StoppingTerms`, the terms are existential and the Lean does not pin them down: with the
 presentation by one term for each run, the bounds say only that `|W_K| ≤ C` and
 `|W_{K+1} - W_K| ≤ 2 C a_K` for `K` large (see `TwoRunTerms`), which is what `TwoRunBounds` says. -/
-structure TwoRunTermBounds (W : ℕ → ℂ) where
+structure TwoRunTermBounds (W : ℕ → ℂ) (L : ℕ) (stopStep : ℕ → ℕ) where
   /-- The exponents of the comparison. -/
   scales : ComparisonScales
   /-- The constant `C` of `eq:cauchy-sequence`. -/
@@ -407,7 +409,7 @@ structure TwoRunTermBounds (W : ℕ → ℂ) where
   exp_mul_le_const : Real.exp (remainderSum + insertionTotal) * (1 + largeFieldWeight) ≤ const
   /-- From the index `start` on, `W_K` and `W_{K+1}` are matched two runs with the bounds of
   [WL] §9–§11. -/
-  exists_twoRunTerms : ∀ K, start ≤ K → ∃ R : TwoRunTerms (W K) (W (K + 1)),
+  exists_twoRunTerms : ∀ K, start ≤ K → ∃ R : TwoRunTerms (W K) (W (K + 1)) L (stopStep K),
     R.runA.TermBound remainderSum insertionTotal ∧ R.runB.TermBound remainderSum insertionTotal ∧
       R.runA.LargeFieldWeight historyConstant largeFieldWeight ∧
       R.runB.LargeFieldWeight historyConstant largeFieldWeight ∧
@@ -421,7 +423,7 @@ structure TwoRunTermBounds (W : ℕ → ℂ) where
 
 namespace TwoRunTermBounds
 
-variable {W : ℕ → ℂ} (B : TwoRunTermBounds W)
+variable {W : ℕ → ℂ} {L : ℕ} {stopStep : ℕ → ℕ} (B : TwoRunTermBounds W L stopStep)
 
 /-- `C_P ≥ 1`, the form in which `lem:term-bound` and `lem:old-component` use it. -/
 theorem one_le_historyConstant : 1 ≤ B.historyConstant :=
@@ -464,12 +466,14 @@ variable {N : ℕ} {G : GaugeGroup N} {L : ℕ} (rg : RGConstruction G L) [NeZer
 
 /-- **The bounds on two runs with the labelled terms for an RG construction** ([WL] §9–§11): for
 an ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops, the renormalised expectations
-`W_K(𝒞)` have bounds on two runs with the labelled terms (`TwoRunTermBounds`). -/
+`W_K(𝒞)` have bounds on two runs with the labelled terms (`TwoRunTermBounds`), at the blocking
+factor `L` of the construction and the stopping steps `K' = K - j_q` ([WL] `sec:two-runs`). -/
 def HasTwoRunTermBounds (Λstar : ℝ) : Prop :=
   ∀ (mT : ℕ) (gbar : ℝ), 0 < gbar → gbar ≤ rg.constants.γ₀ → ∀ q : ℕ, 1 ≤ mT + q →
     ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar →
       rg.constants.qsharp E.repConst gbar ≤ q →
-      Nonempty (TwoRunTermBounds (rg.renormExpect mT q gbar E))
+      Nonempty (TwoRunTermBounds (rg.renormExpect mT q gbar E) L
+        (fun K ↦ K - rg.stoppingIndex gbar q))
 
 variable {rg} {Λstar : ℝ}
 

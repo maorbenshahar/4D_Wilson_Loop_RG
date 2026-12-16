@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.Filling
+import CoreLean.WilsonLoop.Core.GridCounts
 import CoreLean.WilsonLoop.Core.Sequence
 
 /-!
@@ -53,6 +54,8 @@ data of the analytic part and are not recorded.
 * `CoreLean.WilsonLoop.Label.largeComponents`: the connected components of the region `Z_n` of
   large fields, as unions of cubes of `π_n`.
 * `CoreLean.WilsonLoop.Label.AgreeIn`: the sets of two labels agree in a set.
+* `CoreLean.WilsonLoop.Label.top`: the label of the order `n` without large fields, `Ω_j = Λ_j = 𝕋`
+  for `j ≤ n` (the label of the term `ℓ₀` of [WL] `sec:identity`).
 * `CoreLean.WilsonLoop.Label.relicsAt`: the relic regions of a given scale.
 * `CoreLean.WilsonLoop.Label.relicCores`, `CoreLean.WilsonLoop.Label.densityTestRegion`: the union
   of the sets `Y^{∼-6}` of the relic regions `(Y, n)` of the order `n` of a label, with the
@@ -175,6 +178,14 @@ theorem Z_mono {i j : ℕ} (h : i ≤ j) : ℓ.Z i ⊆ ℓ.Z j :=
   compl_subset_compl.2 (ℓ.Λ_anti h)
 
 theorem compl_Ω_subset_Z (j : ℕ) : (ℓ.Ω j)ᶜ ⊆ ℓ.Z j := compl_subset_compl.2 (ℓ.Λ_subset_Ω j)
+
+/-- The region of large fields at a scale `j ≤ n` is a union of cubes of `π_j`. -/
+theorem isUnion_Z {j : ℕ} (hj : j ≤ ord) : (C.pi j (hj.trans ℓ.ord_le)).IsUnion (ℓ.Z j) :=
+  (ℓ.isUnion_Λ j hj).compl
+
+/-- Above the order of the label the region of large fields is the whole torus. -/
+theorem Z_of_lt {j : ℕ} (hj : ord < j) : ℓ.Z j = univ := by
+  simp [Z, ℓ.Λ_of_lt j hj]
 
 /-- The sequence of domains of a label (Core, `def:label`(ii)), with the block size `M` and the
 separation `27`. -/
@@ -519,16 +530,22 @@ theorem unionSites_subset_Z_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_l
   exact (CubeGrid.unionSites_mono (Cubes.component_subset _ c)).trans
     (ℓ.unionSites_largeCubes_subset _ _)
 
+variable (ℓ) in
+/-- **There are no components at the order of the label exactly when there are no large fields
+there.** -/
+theorem largeComponents_eq_empty_iff : ℓ.largeComponents = ∅ ↔ ℓ.Z n = ∅ := by
+  rw [largeComponents, Cubes.components, image_eq_empty, largeCubes,
+    (ℓ.isUnion_Z le_rfl).inner_eq_empty_iff]
+
 /-- Without large fields at the order `n` there are no components. -/
-theorem largeComponents_eq_empty_of_Z_eq_empty (h : ℓ.Z n = ∅) : ℓ.largeComponents = ∅ := by
-  have hc : ℓ.largeCubes n ℓ.ord_le = ∅ := by
-    refine eq_empty_of_forall_notMem fun c hc ↦ ?_
-    have := ℓ.mem_largeCubes.1 hc
-    rw [h] at this
-    exact notMem_empty _ (this ((C.pi n ℓ.ord_le).centre_mem_sites c))
-  rw [largeComponents, hc]
-  ext Y
-  simp [Cubes.mem_components]
+theorem largeComponents_eq_empty_of_Z_eq_empty (h : ℓ.Z n = ∅) : ℓ.largeComponents = ∅ :=
+  (largeComponents_eq_empty_iff ℓ).2 h
+
+/-- A component of the region of large fields is a nonempty union of cubes. -/
+theorem nonempty_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) : X.Nonempty := by
+  obtain ⟨c, hc, rfl⟩ := Cubes.mem_components.1 hX
+  exact ⟨c, Cubes.self_mem_component hc⟩
 
 /-- **The sets of two labels agree in a set `S`** (Core, `def:local-density`(L)): the domains
 `Ω_j`, the sets `Λ_j` and the sets `S_j` of the two labels have the same intersections with `S`. -/
@@ -541,6 +558,79 @@ theorem AgreeIn.refl (ℓ : Label C n) (S : Finset (Site C.size)) : ℓ.AgreeIn 
 theorem AgreeIn.symm {ℓ ℓ' : Label C n} {S : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) :
     ℓ'.AgreeIn ℓ S :=
   fun j ↦ ⟨(h j).1.symm, (h j).2.1.symm, (h j).2.2.symm⟩
+
+/-- With confined relic regions, the region of large fields at a scale `1 ≤ j ≤ n` is a union of
+cubes of `𝗋_j`, so that the cubes of side `M R_j a_j` it contains are the cubes of which it
+consists. -/
+theorem ConfinedRelics.isUnion_r_Z (h : ℓ.ConfinedRelics) {j : ℕ} (hj : j ≤ n) (h1 : 1 ≤ j) :
+    (C.r j (hj.trans ℓ.ord_le)).IsUnion (ℓ.Z j) :=
+  (h.1 j hj h1).compl
+
+end Label
+
+/-! ### The label without large fields -/
+
+namespace Label
+
+/-- **The label of the order `n` without large fields**: `Ω_j = Λ_j = 𝕋` for `j ≤ n`, all sets
+empty above `n`, `S_j = ∅` and no relic regions.  It is the label of the term `ℓ₀` of [WL]
+`sec:identity` ("by the nesting it has `Ω_j = Λ_j = 𝕋` for every `j ≤ K'`"). -/
+def top (C : CubeSystem) (n : ℕ) (hn : n ≤ C.k) : Label C n where
+  ord_le := hn
+  Ω j := if j ≤ n then univ else ∅
+  Λ j := if j ≤ n then univ else ∅
+  S _ := ∅
+  Ω_zero := by simp
+  Λ_zero := by simp
+  S_zero := rfl
+  Ω_of_lt j hj := by simp; omega
+  Λ_of_lt j hj := by simp; omega
+  S_of_lt _ _ := rfl
+  isUnion_Ω j hj := by simp only [hj, ite_true]; exact CubeGrid.isUnion_univ
+  isUnion_Λ j hj := by simp only [hj, ite_true]; exact CubeGrid.isUnion_univ
+  Λ_subset_Ω _ := Subset.rfl
+  Ω_succ_subset_Λ j := by
+    by_cases h1 : j + 1 ≤ n
+    · simp [h1, show j ≤ n by omega]
+    · simp [h1]
+  sep j _ hj := by simp [show j ≤ n by omega]
+  isUnion_S _ _ := CubeGrid.isUnion_empty
+  S_subset_Ω _ := empty_subset _
+  disjoint_S_Λ _ := disjoint_empty_left _
+  relics := ∅
+  relic_scale _ h := absurd h (notMem_empty _)
+  relic_subset_Ω _ h := absurd h (notMem_empty _)
+  relic_disjoint_Λ _ h := absurd h (notMem_empty _)
+  relic_box _ h := absurd h (notMem_empty _)
+  relic_disjoint _ h := absurd h (notMem_empty _)
+
+variable {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k}
+
+@[simp]
+theorem top_Ω (j : ℕ) : (top C n hn).Ω j = if j ≤ n then univ else ∅ := rfl
+
+@[simp]
+theorem top_Λ (j : ℕ) : (top C n hn).Λ j = if j ≤ n then univ else ∅ := rfl
+
+@[simp]
+theorem top_S (j : ℕ) : (top C n hn).S j = ∅ := rfl
+
+@[simp]
+theorem top_relics : (top C n hn).relics = ∅ := rfl
+
+/-- The label without large fields has no large fields up to its order. -/
+theorem top_Z {j : ℕ} (hj : j ≤ n) : (top C n hn).Z j = ∅ := by
+  simp [Z, hj]
+
+/-- The label without large fields has no components. -/
+@[simp]
+theorem largeComponents_top : (top C n hn).largeComponents = ∅ :=
+  largeComponents_eq_empty_of_Z_eq_empty (top_Z le_rfl)
+
+/-- The label without large fields has confined relic regions. -/
+theorem confinedRelics_top : (top C n hn).ConfinedRelics :=
+  ⟨fun j hj _ ↦ by simp only [top_Λ, hj, if_true]; exact CubeGrid.isUnion_univ,
+    fun _ h ↦ absurd h (notMem_empty _)⟩
 
 end Label
 

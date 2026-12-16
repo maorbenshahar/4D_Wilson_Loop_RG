@@ -56,9 +56,13 @@ least `L⁴ M⁴` times it).
 * The sums run over the scales `n ∈ range (K' + 1)`; the scale `0` contributes nothing, since
   `Z₀ = ∅`.  To keep the sums free of proofs of `n ≤ k`, the counts `|Y|_n` and `#_n(Y)` are
   defined for every `n` and vanish for `n > k`.
-* `#_n(Y)` counts the cubes of `𝗋_n` *contained* in `Y`.  [WL] applies it to `Z_n ∩ X` and uses it
-  through `#_n(Y) (M R_n)⁴ ≤ |Y|_n` (`CubeSystem.rCubeCount_mul_le_pointCount`), which holds for
-  this reading whether or not `Z_n` is a union of cubes of `𝗋_n`.
+* `#_n(Y)` counts the cubes of `𝗋_n` *contained* in `Y`.  [WL] (the paragraph after
+  `eq:cross-bound`, with `#_n(Z_n)` "the number of its cubes of side `M R_n`") counts the cubes of
+  which a region consists; for the labels of the construction, which have confined relic regions
+  (`Label.ConfinedRelics`, a field of `StoppingTerms`), `Z_n` is a union of cubes of `𝗋_n` for
+  `1 ≤ n` (`Label.ConfinedRelics.isUnion_r_Z`), and the two counts agree.  The bound
+  `ω_A(X) ≤ e^{P(X)}` uses only `#_n(Y) (M R_n)⁴ ≤ |Y|_n`
+  (`CubeSystem.rCubeCount_mul_le_pointCount`), which holds for the inner count of every set.
 * The birth scale is an infimum over all scales; it is the source's least scale for every
   nonempty set, because `Z_n = 𝕋` above the order of the label.
 
@@ -76,43 +80,6 @@ open Finset
 namespace CoreLean
 
 namespace WilsonLoop
-
-/-! ### Points of a lattice and cubes of a grid in a set -/
-
-namespace CubeGrid
-
-variable {n : ℕ} [NeZero n]
-
-/-- **The cubes of a coarse grid in a set and the points of a fine lattice in it**: if the side of
-`c` divides that of `G`, every cube of `G` contained in `X` contributes `(G.side / c.side)⁴`
-points of the lattice of the cells of `c` in `X`. -/
-theorem card_inner_mul_le_card_pointsIn {c G : CubeGrid n} (h : c.side ∣ G.side)
-    (X : Finset (Site n)) : #(G.inner X) * (G.side / c.side) ^ 4 ≤ #(c.pointsIn X) := by
-  rw [← card_pointsIn_unionSites h]
-  exact card_le_card (pointsIn_mono (unionSites_inner_subset X))
-
-/-- A union `X` of cubes of `G` contains `(G.side / c.side)⁴` points of the lattice of the cells of
-`c` per cube, if the side of `c` divides that of `G`. -/
-theorem IsUnion.card_pointsIn {c G : CubeGrid n} (h : c.side ∣ G.side) {X : Finset (Site n)}
-    (hX : G.IsUnion X) : #(c.pointsIn X) = #(G.inner X) * (G.side / c.side) ^ 4 := by
-  rw [← card_pointsIn_unionSites h, hX.unionSites_inner]
-
-/-- A nonempty union of cubes contains a cube. -/
-theorem IsUnion.inner_nonempty {G : CubeGrid n} {X : Finset (Site n)} (hX : G.IsUnion X)
-    (hne : X.Nonempty) : (G.inner X).Nonempty :=
-  let ⟨x, hx⟩ := hne
-  ⟨G.cubeOf x, mem_inner.2 (hX x hx)⟩
-
-/-- A union of cubes is empty if and only if it contains no cube. -/
-theorem IsUnion.inner_eq_empty_iff {G : CubeGrid n} {X : Finset (Site n)} (hX : G.IsUnion X) :
-    G.inner X = ∅ ↔ X = ∅ := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · rw [← hX.unionSites_inner, h, unionSites_empty]
-  · rw [h]
-    exact eq_empty_of_forall_notMem fun c hc ↦ notMem_empty _
-      (mem_inner.1 hc (centre_mem_sites c))
-
-end CubeGrid
 
 /-! ### The counts `|Y|_n` and `#_n(Y)` -/
 
@@ -141,11 +108,7 @@ theorem pointCount_mono {n : ℕ} {Y Y' : Finset (Site S.size)} (h : Y ⊆ Y') :
 
 @[simp]
 theorem pointCount_empty (n : ℕ) : S.pointCount n ∅ = 0 := by
-  unfold pointCount
-  split_ifs
-  · exact card_eq_zero.2 (eq_empty_of_forall_notMem fun z hz ↦
-      notMem_empty _ (CubeGrid.mem_pointsIn.1 hz))
-  · rfl
+  simp [pointCount, CubeGrid.pointsIn]
 
 end Scales
 
@@ -160,6 +123,16 @@ def rCubeCount (n : ℕ) (Y : Finset (Site C.size)) : ℕ :=
   if h : n ≤ C.k then #((C.r n h).inner Y) else 0
 
 variable {C}
+
+theorem rCubeCount_of_le {n : ℕ} (hn : n ≤ C.k) (Y : Finset (Site C.size)) :
+    C.rCubeCount n Y = #((C.r n hn).inner Y) := by
+  simp [rCubeCount, hn]
+
+@[simp]
+theorem rCubeCount_empty (n : ℕ) : C.rCubeCount n ∅ = 0 := by
+  unfold rCubeCount
+  split_ifs
+  exacts [card_eq_zero.2 (CubeGrid.isUnion_empty.inner_eq_empty_iff.2 rfl), rfl]
 
 /-- `#_n(Y)` increases with `Y`. -/
 theorem rCubeCount_mono {n : ℕ} {Y Y' : Finset (Site C.size)} (h : Y ⊆ Y') :
@@ -189,42 +162,6 @@ theorem pow_four_le_pointCount {n : ℕ} (hn : n ≤ C.k) {Y : Finset (Site C.si
   exact Nat.le_mul_of_pos_left _ (card_pos.2 (hY.inner_nonempty hne))
 
 end CubeSystem
-
-/-! ### The components of the region of large fields at the order of a label -/
-
-namespace Label
-
-variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
-
-/-- The region of large fields at a scale `n ≤ ord` is a union of cubes of `π_n`. -/
-theorem isUnion_Z {n : ℕ} (hn : n ≤ ord) : (C.pi n (hn.trans ℓ.ord_le)).IsUnion (ℓ.Z n) :=
-  (ℓ.isUnion_Λ n hn).compl
-
-/-- Above the order of the label the region of large fields is the whole torus. -/
-theorem Z_of_lt {n : ℕ} (hn : ord < n) : ℓ.Z n = univ := by
-  simp [Z, ℓ.Λ_of_lt n hn]
-
-/-- **There are no components at the order of the label exactly when there are no large fields
-there.** -/
-theorem largeComponents_eq_empty_iff : ℓ.largeComponents = ∅ ↔ ℓ.Z ord = ∅ := by
-  rw [largeComponents, Cubes.components, image_eq_empty, largeCubes,
-    (ℓ.isUnion_Z le_rfl).inner_eq_empty_iff]
-
-variable {ℓ}
-
-/-- A component of the region of large fields is a nonempty union of cubes. -/
-theorem nonempty_of_mem_largeComponents {X : Finset (C.pi ord ℓ.ord_le).Idx}
-    (hX : X ∈ ℓ.largeComponents) : X.Nonempty := by
-  obtain ⟨c, hc, rfl⟩ := Cubes.mem_components.1 hX
-  exact ⟨c, Cubes.self_mem_component hc⟩
-
-/-- The sites of a component of the region of large fields form a nonempty set. -/
-theorem unionSites_nonempty_of_mem_largeComponents {X : Finset (C.pi ord ℓ.ord_le).Idx}
-    (hX : X ∈ ℓ.largeComponents) : ((C.pi ord ℓ.ord_le).unionSites X).Nonempty :=
-  let ⟨c, hc⟩ := nonempty_of_mem_largeComponents hX
-  ⟨_, CubeGrid.mem_unionSites.2 (by rwa [CubeGrid.cubeOf_centre])⟩
-
-end Label
 
 /-! ### The history volume and the attached weight -/
 
@@ -316,6 +253,10 @@ every component of its terms has `b(X) ≥ K' - m`, the scale `K' - m` of run A 
 def IsYoung (j : ℕ) : Prop :=
   ∀ X ∈ ℓ.largeComponents, j ≤ ℓ.birthScale ((C.pi ord ℓ.ord_le).unionSites X)
 
+/-- The label without large fields is young at every scale: it has no components. -/
+theorem isYoung_top {n : ℕ} {hn : n ≤ C.k} (j : ℕ) : (top C n hn).IsYoung j := by
+  simp [IsYoung]
+
 variable {ℓ} {X : Finset (Site C.size)}
 
 /-- A set which meets the region of large fields at the scale `n` is born at the latest at `n`. -/
@@ -341,11 +282,6 @@ theorem one_le_birthScale (hX : X.Nonempty) : 1 ≤ ℓ.birthScale X := by
   have := nonempty_inter_Z_birthScale (ℓ := ℓ) hX
   rw [Nat.lt_one_iff.1 h, Z_zero, empty_inter] at this
   exact not_nonempty_empty this
-
-/-- A set which meets the region of large fields at the order of the label is born at the latest
-there. -/
-theorem birthScale_le_ord (h : (ℓ.Z ord ∩ X).Nonempty) : ℓ.birthScale X ≤ ord :=
-  birthScale_le h
 
 /-- A larger nonempty set is born earlier. -/
 theorem birthScale_anti {Y : Finset (Site C.size)} (hX : X.Nonempty) (h : X ⊆ Y) :
@@ -390,7 +326,8 @@ theorem sub_le_historyVolume_of_birthScale_le (hY : Y ∈ ℓ.largeComponents) {
     (hj : ℓ.birthScale ((C.pi ord ℓ.ord_le).unionSites Y) ≤ j) :
     ord + 1 - j ≤ ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites Y) :=
   (Nat.sub_le_sub_left hj _).trans (sub_birthScale_le_historyVolume
-    (CubeGrid.isUnion_unionSites Y) (unionSites_nonempty_of_mem_largeComponents hY))
+    (CubeGrid.isUnion_unionSites Y)
+    (CubeGrid.unionSites_nonempty.2 (nonempty_of_mem_largeComponents hY)))
 
 /-- **A label which is not young at the scale `j` has a component of history volume at least
 `ord + 2 - j`** ([WL] `cor:unmatched-old`: for the terms of an old pair, of the orders `K'` and
