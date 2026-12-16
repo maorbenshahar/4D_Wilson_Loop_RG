@@ -299,6 +299,101 @@ def bareFeynmanGaugeIntegrandSymbol (p' p : EuclideanSpace ℝ (Fin 4)) :
     oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) (bareGhostSymbols hG).s₁
       (bareGhostSymbols hG).s₁' (bareGhostSymbols hG).s₂ p' p
 
+/-! The operators on and between the cells carry their topology of finite-dimensional spaces, in
+which the products and traces of the trace formula are continuous. -/
+
+local instance : TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) :=
+  moduleTopology ℂ _
+
+local instance : IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+
+local instance : TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG)) := moduleTopology ℂ _
+
+local instance : IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+
+local instance : TopologicalSpace
+    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) :=
+  moduleTopology ℂ _
+
+local instance : IsModuleTopology ℂ
+    ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+
+local instance : TopologicalSpace
+    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) :=
+  moduleTopology ℂ _
+
+local instance : IsModuleTopology ℂ
+    ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG)) := ⟨rfl⟩
+
+/-- **The one-loop integrand of the Feynman gauge family `𝐇 + D Dᵀ + Q₀` has an explicit symbol**
+(Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"): the trace
+formula `oneLoopSymbol` with the propagator `s(p')⁻¹ · 1`
+(`isTorusSymbolOf_bareFeynmanGaugePropagator`) and the vertices `bareFeynmanGaugeSymbols`
+(`isVertexFamily_bareFeynmanGaugeFamily`), by `isTorusSymbolOf_blochFibreIntegrand`.  The family
+is covariant under all the translations
+(`IsTranslationCovariant.isCovariantNear_bareFamily`), and its inverse at `b = 0` commutes with
+them. -/
+theorem isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFamily :
+    IsTorusSymbolOf {-1, 0, 1} (fun _ q' q ↦ blochFibreIntegrand
+      (complexBondTranslationRep (AddMonoidHom.id _) hG)
+      (RealForm.piLp (fun _ : Fin 4 × Site _ ↦ LieSpace.realForm hG) 2)
+      (Ring.inverse (bareFeynmanGaugeFamily hG q 0)) (bareFeynmanGaugeFamily hG q) q
+      (planeWave q'))
+      (oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) (bareFeynmanGaugeSymbols hG).s₁
+        (bareFeynmanGaugeSymbols hG).s₁' (bareFeynmanGaugeSymbols hG).s₂) := by
+  have hρσ := fun K : ℕ+ ↦ isComplexification_bondTranslationRep_id hG (K := K)
+  have hA := fun (K : ℕ+) (q : Site K) ↦ IsTranslationCovariant.isCovariantNear_bareFamily hG
+    (isTranslationCovariant_cosetFeynmanGaugeOperator hG (.id _) (planeWave q))
+  have hb := fun (K : ℕ+) (q : Site K) ↦ isIntertwiningMap_ringInverse_bareFamily_zero hG
+    (IsTranslationCovariant.isIntertwiningMap_apply_one
+      (isTranslationCovariant_cosetFeynmanGaugeOperator hG (.id _) (planeWave q)))
+  exact isTorusSymbolOf_blochFibreIntegrand _ hρσ hA hb
+    (isTorusSymbolOf_bareFeynmanGaugePropagator hG)
+    (isVertexFamily_bareFeynmanGaugeFamily hG).hasVertexSymbols
+
+/-- **The one-loop integrand of the factor family `1 + S_D 𝒲` has an explicit symbol**
+(Supplement `S-prop:bare-polarisation`, Step 2): the trace formula with the propagator `1`
+(`isTorusSymbolOf_bareFeynmanGaugeFactorPropagator`) and the vertices
+`bareFeynmanGaugeFactorSymbols` (`isVertexFamily_bareFeynmanGaugeFactorFamily`). -/
+theorem isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFactorFamily :
+    IsTorusSymbolOf {-1, 0, 1} (fun _ q' q ↦ blochFibreIntegrand
+      (complexSiteTranslationRep (AddMonoidHom.id _) hG)
+      (RealForm.piLp (fun _ : Site _ ↦ LieSpace.realForm hG) 2)
+      (Ring.inverse (bareFeynmanGaugeFactorFamily hG q 0)) (bareFeynmanGaugeFactorFamily hG q) q
+      (planeWave q'))
+      (oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
+        (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂) := by
+  have hρσ := fun K : ℕ+ ↦ isComplexification_siteTranslationRep_id hG (K := K)
+  have hA := fun (K : ℕ+) (q : Site K) ↦ IsTranslationCovariant.isCovariantNear_bareFamily hG
+    (isTranslationCovariant_cosetFeynmanGaugeFactor hG (.id _) (planeWave q))
+  have hb := fun (K : ℕ+) (q : Site K) ↦ isIntertwiningMap_ringInverse_bareFamily_zero hG
+    (IsTranslationCovariant.isIntertwiningMap_apply_one
+      (isTranslationCovariant_cosetFeynmanGaugeFactor hG (.id _) (planeWave q)))
+  exact isTorusSymbolOf_blochFibreIntegrand _ hρσ hA hb
+    (isTorusSymbolOf_bareFeynmanGaugeFactorPropagator hG)
+    (isVertexFamily_bareFeynmanGaugeFactorFamily hG).hasVertexSymbols
+
+/-- **The one-loop integrand of the ghost family `Dᵀ D + P₀` has an explicit symbol** (Supplement
+`S-prop:bare-polarisation`, Step 2): the trace formula with the propagator `s(p')⁻¹ · 1`
+(`isTorusSymbolOf_bareGhostPropagator`) and the vertices `bareGhostSymbols`
+(`isVertexFamily_bareGhostFamily`). -/
+theorem isTorusSymbolOf_blochFibreIntegrand_bareGhostFamily :
+    IsTorusSymbolOf {-1, 0, 1} (fun _ q' q ↦ blochFibreIntegrand
+      (complexSiteTranslationRep (AddMonoidHom.id _) hG)
+      (RealForm.piLp (fun _ : Site _ ↦ LieSpace.realForm hG) 2)
+      (Ring.inverse (bareGhostFamily hG q 0)) (bareGhostFamily hG q) q (planeWave q'))
+      (oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) (bareGhostSymbols hG).s₁
+        (bareGhostSymbols hG).s₁' (bareGhostSymbols hG).s₂) := by
+  have hρσ := fun K : ℕ+ ↦ isComplexification_siteTranslationRep_id hG (K := K)
+  have hA := fun (K : ℕ+) (q : Site K) ↦ IsTranslationCovariant.isCovariantNear_bareFamily hG
+    (isTranslationCovariant_cosetGhostOperator hG (.id _) (planeWave q))
+  have hb := fun (K : ℕ+) (q : Site K) ↦ isIntertwiningMap_ringInverse_bareFamily_zero hG
+    (IsTranslationCovariant.isIntertwiningMap_apply_one
+      (isTranslationCovariant_cosetGhostOperator hG (.id _) (planeWave q)))
+  exact isTorusSymbolOf_blochFibreIntegrand _ hρσ hA hb
+    (isTorusSymbolOf_bareGhostPropagator hG)
+    (isVertexFamily_bareGhostFamily hG).hasVertexSymbols
+
 /-- **The integrand through the Feynman gauge determinant has an explicit symbol** (Supplement
 `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"): off the fibres of `ℤp` the
 integrand does not see the regularisations `Q₀`, `P₀` of the operators of the cosets, and at
@@ -307,54 +402,18 @@ Fourier multipliers of translation invariant local operators, whose symbols are 
 polynomials in the momenta independent of `K`.  The block inverses are those of the symbols of
 `𝐇(1) + D D^*` and `Dᵀ D`, invertible for `p' ≢ 0`, and of `h_⊥(1)`, invertible for `p' ≢ ±p`.
 
-The three integrands are traces of products of fibres of the propagators and the vertices
-(`blochFibreIntegrand_apply_eq_trace_blochFibre`), so their symbols are the trace formulas
-`oneLoopSymbol` of the symbols of the propagators
-(`isTorusSymbolOf_bareFeynmanGaugePropagator`,
-`isTorusSymbolOf_bareFeynmanGaugeFactorPropagator`, `isTorusSymbolOf_bareGhostPropagator`) and
-of the vertices (`exists_hasVertexSymbols_bareFeynmanGaugeFamily`, …), by
-`isTorusSymbolOf_blochFibreIntegrand`; and symbols add and scale (`IsTorusSymbolOf.add`,
-`IsTorusSymbolOf.const_smul`).  The symbol is `bareFeynmanGaugeIntegrandSymbol`. -/
+The three integrands have the symbols of the trace formulas `oneLoopSymbol` of their propagators
+and vertices (`isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFamily`,
+`isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFactorFamily`,
+`isTorusSymbolOf_blochFibreIntegrand_bareGhostFamily`), and symbols add and scale
+(`IsTorusSymbolOf.add`, `IsTorusSymbolOf.const_smul`).  The symbol is
+`bareFeynmanGaugeIntegrandSymbol`. -/
 theorem isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol :
     IsTorusSymbolOf {-1, 0, 1} (fun _ q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q'))
-      (bareFeynmanGaugeIntegrandSymbol hG) := by
-  -- The translations of the complex forms are those of the functions on the bonds and on the
-  -- sites, the families are covariant under all the translations
-  -- (`IsTranslationCovariant.isCovariantNear_bareFamily`), and their inverses at `b = 0` commute
-  -- with them.
-  have hρσF := fun K : ℕ+ ↦ isComplexification_bondTranslationRep_id hG (K := K)
-  have hρσW := fun K : ℕ+ ↦ isComplexification_siteTranslationRep_id hG (K := K)
-  have hAF := fun (K : ℕ+) (q : Site K) ↦
-    IsTranslationCovariant.isCovariantNear_bareFamily hG
-      (isTranslationCovariant_cosetFeynmanGaugeOperator hG (.id _) (planeWave q))
-  have hAW := fun (K : ℕ+) (q : Site K) ↦
-    IsTranslationCovariant.isCovariantNear_bareFamily hG
-      (isTranslationCovariant_cosetFeynmanGaugeFactor hG (.id _) (planeWave q))
-  have hAΓ := fun (K : ℕ+) (q : Site K) ↦
-    IsTranslationCovariant.isCovariantNear_bareFamily hG
-      (isTranslationCovariant_cosetGhostOperator hG (.id _) (planeWave q))
-  have hbF := fun (K : ℕ+) (q : Site K) ↦
-    isIntertwiningMap_ringInverse_bareFamily_zero hG
-      (IsTranslationCovariant.isIntertwiningMap_apply_one
-        (isTranslationCovariant_cosetFeynmanGaugeOperator hG (.id _) (planeWave q)))
-  have hbW := fun (K : ℕ+) (q : Site K) ↦
-    isIntertwiningMap_ringInverse_bareFamily_zero hG
-      (IsTranslationCovariant.isIntertwiningMap_apply_one
-        (isTranslationCovariant_cosetFeynmanGaugeFactor hG (.id _) (planeWave q)))
-  have hbΓ := fun (K : ℕ+) (q : Site K) ↦
-    isIntertwiningMap_ringInverse_bareFamily_zero hG
-      (IsTranslationCovariant.isIntertwiningMap_apply_one
-        (isTranslationCovariant_cosetGhostOperator hG (.id _) (planeWave q)))
-  have hvF := (isVertexFamily_bareFeynmanGaugeFamily hG).hasVertexSymbols
-  have hvW := (isVertexFamily_bareFeynmanGaugeFactorFamily hG).hasVertexSymbols
-  have hvΓ := (isVertexFamily_bareGhostFamily hG).hasVertexSymbols
-  have hF := isTorusSymbolOf_blochFibreIntegrand _ hρσF hAF hbF
-    (isTorusSymbolOf_bareFeynmanGaugePropagator hG) hvF
-  have hW := isTorusSymbolOf_blochFibreIntegrand _ hρσW hAW hbW
-    (isTorusSymbolOf_bareFeynmanGaugeFactorPropagator hG) hvW
-  have hΓ := isTorusSymbolOf_blochFibreIntegrand _ hρσW hAΓ hbΓ
-    (isTorusSymbolOf_bareGhostPropagator hG) hvΓ
-  exact ((hF.const_smul (-1 / 2 : ℝ)).add (hW.const_smul (1 / 2 : ℝ))).add hΓ
+      (bareFeynmanGaugeIntegrandSymbol hG) :=
+  (((isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFamily hG).const_smul
+    (-1 / 2 : ℝ)).add ((isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFactorFamily
+      hG).const_smul (1 / 2 : ℝ))).add (isTorusSymbolOf_blochFibreIntegrand_bareGhostFamily hG)
 
 /-- **Leaf (a): the integrand through the Feynman gauge determinant has a symbol**, the explicit
 one `bareFeynmanGaugeIntegrandSymbol` (`isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol`). -/

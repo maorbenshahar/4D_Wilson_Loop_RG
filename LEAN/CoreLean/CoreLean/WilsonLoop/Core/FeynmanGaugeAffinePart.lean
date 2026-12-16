@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.AffinePartVanishing
-import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
+import CoreLean.WilsonLoop.Core.FeynmanGaugeCosetFunctional
 import CoreLean.WilsonLoop.Core.InfiniteVolumeCovariance
 import CoreLean.WilsonLoop.Core.LatticeBubbleSignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
@@ -265,8 +265,7 @@ theorem eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm
         basePhaseSignedPerm R ξ * finiteVolumeSum (feynmanGaugeIntegrandSymbol hG) K ξ *
           (basePhaseSignedPerm R ξ)ᴴ := by
   -- the route: the invariance of `B_F` on the cosets of the tori, and its Hessian at `b = 0`
-  have _ := @isVertexFamily_bareFeynmanGaugeFamily
-  have _ := @isVertexFamily_bareGhostFamily
+  have _ := @eventually_planeWaveSymbol_feynmanGaugeCosetFunctional_eq_finiteVolumeSum
   have _ := @RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer
   have _ := @RetainedSmallField.SignedPerm.D0_config
   sorry
