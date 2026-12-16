@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AffinePartVanishing
 import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
+import CoreLean.WilsonLoop.Core.InfiniteVolumeCovariance
 import CoreLean.WilsonLoop.Core.LatticeBubbleSignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
 
@@ -26,11 +27,13 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
   transverse at the momenta of the tori (Step 4, `annihilates_bareSymbol`), and these are dense;
   `Ψ_F` differs from it by the integral of the factor `½ log det(1 + S_D 𝒲)`
   (`feynmanGaugeSymbol_mulVec_d1sym`), which is `O(|ξ|²)` (Step 3).
-* **Covariance** of `Ψ_F` is the source's statement (`feynmanGaugeSymbol_signedPerm`), to be
-  proved at the momenta of the tori, where `B_F` is invariant under the lattice symmetries, and
-  extended by continuity and density: the integrand itself is not covariant pointwise.  The
-  bubbles `I_v`, `I_gh` (in the midpoint phases) are covariant pointwise
-  (`latticeBubble_vectorBubbleNumerator_signedPerm`, `Core/LatticeBubbleSignedPerm.lean`).
+* **Covariance** of `Ψ_F` is the source's statement (`feynmanGaugeSymbol_signedPerm`).  It is
+  proved from the covariance of the sums on the tori, where `B_F` is invariant under the lattice
+  symmetries (`eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm`, sorried), by
+  continuity and density (`infiniteVolumeIntegral_comp_eq_of_eventually_finiteVolumeSum`): the
+  integrand itself is not covariant pointwise.  The bubbles `I_v`, `I_gh` (in the midpoint phases)
+  are covariant pointwise (`latticeBubble_vectorBubbleNumerator_signedPerm`,
+  `Core/LatticeBubbleSignedPerm.lean`).
 
 ## Main definitions
 
@@ -41,6 +44,8 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
 * `basePhaseSignedPerm_mulVec_d1sym`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
 * `infiniteVolumeIntegral_bareFeynmanGaugeIntegrandSymbol_mulVec_d1sym`,
   `feynmanGaugeSymbol_mulVec_d1sym`: the transversality.
+* `eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm`: the covariance of the sums
+  on the tori (sorried).
 * `feynmanGaugeSymbol_signedPerm`: the covariance of `Ψ_F`.
 * `eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`: the affine part
   vanishes.
@@ -226,14 +231,15 @@ section Covariance
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 
-/-- **`Ψ_F` is covariant under the signed permutations** (Supplement, the remark after
-`S-lem:angular-coefficient`: "`Ψ_F(Rξ) = RΨ_F(ξ)R⁻¹` for the signed permutations `R`"): at every
-momentum `ξ ≢ 0`, `Ψ_F(R ξ) = ρ(R, ξ) Ψ_F(ξ) ρ(R, ξ)^*` in the base phases
+/-- **The sums on the tori of the integrand of `B_F` are covariant under the signed
+permutations** (Supplement, the remark after `S-lem:angular-coefficient`, at the momenta of the
+tori, where `B_F` is invariant under the lattice symmetries): at a momentum `ξ ≢ 0`, on the tori of
+large side which have `ξ` among their momenta,
+`Π^K(R ξ) = ρ(R, ξ) Π^K(ξ) ρ(R, ξ)^*` for the sums `Π^K = finiteVolumeSum` of the integrand
+`feynmanGaugeIntegrandSymbol` off the multiples `ℤξ + 2π ℤ^4`, in the base phases
 (`basePhaseSignedPerm`).
 
-**Sorried.**  The route is that of the transversality
-(`infiniteVolumeIntegral_bareFeynmanGaugeIntegrandSymbol_mulVec_d1sym`): an identity at the
-momenta of the tori, then continuity and density.
+**Sorried.**  The planned route:
 * On the cosets of a torus, `B_F = -½ log det(𝐇 + D Dᵀ + Q₀) + log det(Dᵀ D + P₀)` is invariant
   under the lattice symmetry of linear part `R`.  The transport of the fields conjugates `𝐇` and
   `D` (`RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer`,
@@ -242,33 +248,56 @@ momenta of the tori, then continuity and density.
 * Hence its Hessian at `b = 0` is covariant at the momenta `ξ ≢ 0` of the tori.  By the trace
   formulas of the vertex families (`isVertexFamily_bareFeynmanGaugeFamily`,
   `isVertexFamily_bareGhostFamily`, `isTorusSymbolOf_blochFibreIntegrand`) this Hessian is the
-  mean of the integrand over the momenta of the torus off the multiples of `ξ`
-  (`torusMean (momentumMultiples ξ)`), as for `-F_0`
+  sum `Π^K(ξ)` on the tori of large side, as for `-F_0`
   (`eventually_planeWaveSymbol_bareCosetFunctional_eq_torusMean`).
-* The means converge to `Ψ_F(ξ)` (`S-lem:infinite-volume`); `Ψ_F` is continuous off `2πℤ⁴`
-  (`continuousOn_infiniteVolumeIntegral`), as is `ρ`, and the momenta of the tori are dense
-  (`eqOn_of_eqOn_iUnion_torusMomenta`).
 
-The substitution `ℓ ↦ R ℓ` alone does not prove it: the integrand is not covariant pointwise.  On
-a bond which `R` reverses the vertices of `𝐇` and of `D Dᵀ` pick up commutator terms with
-`Ad(e^{-ib})`, which cancel between the two only after the shift `ℓ ↦ ℓ + ξ` of the internal
-momentum: exactly in the means off `ℤξ`, not term by term.  (Checked numerically against a
-transcription of the definitions for `SU(2)`: the means off `ℤξ` are covariant to rounding, the
-means off `{0, -ξ}` only up to the terms of the zero modes, bounded in the side of the torus, and
-the integrand pointwise not at all; the Riemann sums of `Ψ_F` converge to a covariant limit.) -/
-theorem feynmanGaugeSymbol_signedPerm (R : SignedPerm (Fin 4)) {ξ : EuclideanSpace ℝ (Fin 4)}
-    (hξ : 0 < momentumDist ξ) :
-    feynmanGaugeSymbol hG (R.linearIsometryEquiv 2 ℝ ℝ ξ) =
-      basePhaseSignedPerm R ξ * feynmanGaugeSymbol hG ξ * (basePhaseSignedPerm R ξ)ᴴ := by
-  -- the route: the covariance at the momenta of the tori, continuity and density
+The identity is not one of the summands: the integrand is not covariant pointwise in the internal
+momentum.  On a bond which `R` reverses the vertices of `𝐇` and of `D Dᵀ` pick up commutator terms
+with `Ad(e^{-ib})`, which cancel between the two only after the shift `ℓ ↦ ℓ + ξ` of the internal
+momentum: exactly in the sums off `ℤξ`, not term by term.  (Checked numerically against a
+transcription of the definitions for `SU(2)`, on tori of sides `4`, `5`, `6`, `8`, for momenta
+with components `π` among them: the sums off `ℤξ` are covariant to rounding, the sums off
+`{0, -ξ}` only up to the terms of the zero modes, and the integrand pointwise not at all.) -/
+theorem eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm
+    (R : SignedPerm (Fin 4)) {ξ : EuclideanSpace ℝ (Fin 4)} (hξ : 0 < momentumDist ξ) :
+    ∀ᶠ K : ℕ+ in torusSides {ξ},
+      finiteVolumeSum (feynmanGaugeIntegrandSymbol hG) K (R.linearIsometryEquiv 2 ℝ ℝ ξ) =
+        basePhaseSignedPerm R ξ * finiteVolumeSum (feynmanGaugeIntegrandSymbol hG) K ξ *
+          (basePhaseSignedPerm R ξ)ᴴ := by
+  -- the route: the invariance of `B_F` on the cosets of the tori, and its Hessian at `b = 0`
   have _ := @isVertexFamily_bareFeynmanGaugeFamily
   have _ := @isVertexFamily_bareGhostFamily
   have _ := @RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer
   have _ := @RetainedSmallField.SignedPerm.D0_config
-  have _ := @continuousOn_infiniteVolumeIntegral (Fin 4) (Matrix (Fin 4) (Fin 4) ℂ)
-  have _ := @eqOn_of_eqOn_iUnion_torusMomenta (Fin 4) _ (Matrix (Fin 4) (Fin 4) ℂ)
-  have _ := @continuous_basePhaseSignedPerm (Fin 4)
   sorry
+
+/-- **`Ψ_F` is covariant under the signed permutations** (Supplement, the remark after
+`S-lem:angular-coefficient`: "`Ψ_F(Rξ) = RΨ_F(ξ)R⁻¹` for the signed permutations `R`"): at every
+momentum `ξ ≢ 0`, `Ψ_F(R ξ) = ρ(R, ξ) Ψ_F(ξ) ρ(R, ξ)^*` in the base phases
+(`basePhaseSignedPerm`).
+
+The proof is that of the transversality
+(`infiniteVolumeIntegral_bareFeynmanGaugeIntegrandSymbol_mulVec_d1sym`): the identity holds on the
+tori (`eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm`, where `B_F` is
+invariant under the lattice symmetries), and passes to the limits `Ψ_F`
+(`infiniteVolumeIntegral_comp_eq_of_eventually_finiteVolumeSum`): `R` maps the momenta of each
+torus to themselves and preserves `d(ξ) > 0` (`SignedPerm.linearIsometryEquiv_mem_cubicLattice_iff`,
+`momentumDist_signedPerm`), and `ρ(R, ξ)` is continuous (`continuous_basePhaseSignedPerm`).  The
+substitution `ℓ ↦ R ℓ` alone does not prove it: the integrand is not covariant pointwise. -/
+theorem feynmanGaugeSymbol_signedPerm (R : SignedPerm (Fin 4)) {ξ : EuclideanSpace ℝ (Fin 4)}
+    (hξ : 0 < momentumDist ξ) :
+    feynmanGaugeSymbol hG (R.linearIsometryEquiv 2 ℝ ℝ ξ) =
+      basePhaseSignedPerm R ξ * feynmanGaugeSymbol hG ξ * (basePhaseSignedPerm R ξ)ᴴ := by
+  have hρ := continuous_basePhaseSignedPerm R
+  have hM := isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol hG
+  exact infiniteVolumeIntegral_comp_eq_of_eventually_finiteVolumeSum hM (by norm_num)
+    (by norm_num) hM (by norm_num) (by norm_num) (R.linearIsometryEquiv 2 ℝ ℝ).continuous
+    (fun p hp ↦ (momentumDist_signedPerm R p).symm ▸ hp)
+    (fun _ _ ↦ R.linearIsometryEquiv_mem_cubicLattice_iff.2)
+    (Φ := fun p A ↦ basePhaseSignedPerm R p * A * (basePhaseSignedPerm R p)ᴴ)
+    ((((hρ.comp continuous_fst).matrix_mul continuous_snd).matrix_mul
+      (hρ.comp continuous_fst).matrix_conjTranspose).continuousOn)
+    (fun _ hp _ ↦ eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm hG R hp) hξ
 
 end Covariance
 

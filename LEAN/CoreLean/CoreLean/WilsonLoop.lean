@@ -266,6 +266,7 @@ import CoreLean.WilsonLoop.Core.HistoryRegular
 import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
 import CoreLean.WilsonLoop.Core.InfiniteVolume
 import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
+import CoreLean.WilsonLoop.Core.InfiniteVolumeCovariance
 import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.InfraredLemma
 import CoreLean.WilsonLoop.Core.InitialDensity
