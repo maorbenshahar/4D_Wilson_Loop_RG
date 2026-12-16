@@ -78,8 +78,9 @@ private theorem integral_lineEmb_eq_sub [CompleteSpace V] {Φ g : EuclideanSpace
   simp only [← lineEmb_eq_add]
 
 /-- **The integral of a partial derivative of a periodic function off a small cube is a
-boundary term** (Supplement `S-prop:bare-polarisation`, Step 3, the total derivative): if `Φ` is
-periodic of period `2a` in the direction `e_μ` and has the partial derivative `g` along `e_μ` at
+boundary term** (Supplement `S-prop:bare-polarisation`, Step 3, the total derivative): if `Φ`
+takes the same values on the opposite faces `ℓ_μ = ±a` of `[-a, a]^{n+1}` (as a function periodic
+of period `2a` in the direction `e_μ` does) and has the partial derivative `g` along `e_μ` at
 the points of `[-a, a]^{n+1}` outside the open cube `(-r, r)^{n+1}`, `0 ≤ r ≤ a`, and if
 `‖Φ‖ ≤ B` on the faces `ℓ_μ = ±r` of `[-r, r]^{n+1}`, then
 `‖∫_{[-a, a]^{n+1} ∖ [-r, r]^{n+1}} g‖ ≤ 2 B (2r)^n`.
@@ -89,7 +90,9 @@ through the small cube contribute, each by the difference of the values of `Φ` 
 on the faces `ℓ_μ = ±r`. -/
 theorem norm_setIntegral_cube_diff_cube_le_of_hasLineDerivAt [CompleteSpace V]
     {Φ g : EuclideanSpace ℝ (Fin (n + 1)) → V} (μ : Fin (n + 1)) {a r B : ℝ} (hr : 0 ≤ r)
-    (hra : r ≤ a) (hper : ∀ ℓ, Φ (ℓ + (2 * a) • EuclideanSpace.single μ 1) = Φ ℓ)
+    (hra : r ≤ a)
+    (hper : ∀ ℓ ∈ cube (Fin (n + 1)) a, ℓ μ = -a →
+      Φ (ℓ + (2 * a) • EuclideanSpace.single μ 1) = Φ ℓ)
     (hΦ : ∀ ℓ ∈ cube (Fin (n + 1)) a, (∃ j, r ≤ |ℓ j|) →
       HasLineDerivAt ℝ Φ (g ℓ) ℓ (EuclideanSpace.single μ 1))
     (hg : IntegrableOn g (cube (Fin (n + 1)) a \ cube (Fin (n + 1)) r))
@@ -130,6 +133,11 @@ theorem norm_setIntegral_cube_diff_cube_le_of_hasLineDerivAt [CompleteSpace V]
     filter_upwards [hF.prod_left_ae] with y hy
     rw [hFsec y] at hy ⊢
     set f' : ℝ → V := fun t ↦ g (lineEmb μ t y)
+    -- the faces `ℓ_μ = ±a` of the large cube are identified by the periodicity
+    have hopp (hya : y ∈ Q a) : Φ (lineEmb μ a y) = Φ (lineEmb μ (-a) y) := by
+      rw [lineEmb_eq_add μ a (-a), sub_neg_eq_add, ← two_mul,
+        hper _ (lineEmb_mem_cube.2 ⟨by rw [abs_neg, abs_of_nonneg (hr.trans hra)], hya⟩)
+          (by simp)]
     by_cases hya : y ∈ Q a
     · by_cases hyr : y ∈ Q r
       · -- the line crosses the small cube: a boundary term on its faces `ℓ_μ = ±r`
@@ -168,13 +176,11 @@ theorem norm_setIntegral_cube_diff_cube_le_of_hasLineDerivAt [CompleteSpace V]
         rw [integral_indicator (measurableSet_Ico.union measurableSet_Ioc),
           setIntegral_union hdisj measurableSet_Ioc (hy'.mono_set subset_union_left)
             (hy'.mono_set subset_union_right), h₁, h₂, indicator_of_mem hyr]
-        have hper' : Φ (lineEmb μ a y) = Φ (lineEmb μ (-a) y) := by
-          rw [lineEmb_eq_add μ a (-a), sub_neg_eq_add, ← two_mul, hper]
         have hface : ∀ c, |c| = r → ‖Φ (lineEmb μ c y)‖ ≤ B := fun c hc ↦
           hB _ (lineEmb_mem_cube.2 ⟨hc.le, hyr⟩) (by simpa using hc)
         calc ‖Φ (lineEmb μ (-r) y) - Φ (lineEmb μ (-a) y) +
               (Φ (lineEmb μ a y) - Φ (lineEmb μ r y))‖
-            = ‖Φ (lineEmb μ (-r) y) - Φ (lineEmb μ r y)‖ := by rw [hper']; abel_nf
+            = ‖Φ (lineEmb μ (-r) y) - Φ (lineEmb μ r y)‖ := by rw [hopp hya]; abel_nf
           _ ≤ ‖Φ (lineEmb μ (-r) y)‖ + ‖Φ (lineEmb μ r y)‖ := norm_sub_le _ _
           _ ≤ B + B := add_le_add (hface _ (by rw [abs_neg, abs_of_nonneg hr]))
                 (hface _ (abs_of_nonneg hr))
@@ -195,7 +201,7 @@ theorem norm_setIntegral_cube_diff_cube_le_of_hasLineDerivAt [CompleteSpace V]
         rw [integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
           integral_lineEmb_eq_sub (by linarith) hderiv
             ((integrableOn_Icc_iff_integrableOn_Ioc).1 hy'),
-          lineEmb_eq_add μ a (-a), sub_neg_eq_add, ← two_mul, hper, sub_self,
+          hopp hya, sub_self,
           indicator_of_notMem hyr, norm_zero]
     · -- the line misses the large cube
       have hpre : (lineEmb μ · y) ⁻¹' S = ∅ := by

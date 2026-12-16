@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.InfiniteVolume
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeriv
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.NormRpow
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 
 /-!
 # Integrals over the Brillouin zone which are `O(|ξ|²)`: the inner and the outer region
@@ -45,7 +45,9 @@ off the small cube the total derivatives integrate to boundary terms on its face
 the fundamental theorem of calculus, without the divergence theorem on the sphere.  The bounds
 of the source hold on the whole zone, so the choice of the region changes nothing.  The inner
 bounds of the source, `C (a + a')^m a^{-p} a'^{-q}` with `a + a' ≤ C|ξ|`, take the single form
-`C |ξ|^{s + 2 - d} (|ℓ|^{-s} + |ℓ + ξ|^{-s})` since `max(a, a') ≥ |ξ|/2`; similarly
+`C |ξ|^{s + 2 - d} (|ℓ|^{-s} + |ℓ + ξ|^{-s})` since `max(a, a') ≥ |ξ|/2` and, on the inner
+cube, `a + a' ≤ C|ξ|` (to trade the factors `(a + a')^m` and the regular one of `a^{-p}`,
+`a'^{-q}` for powers of `|ξ|`); similarly
 `|ξ|⁴ a⁻⁶ ≤ |ξ|³ a⁻⁵ / 2` on the outer region.
 
 ## References
@@ -91,7 +93,6 @@ structure QuadraticInfraredSplitting
   const_nonneg : 0 ≤ const
   /-- The degree `s` of the singularities in the inner region. -/
   innerExp : ℝ
-  innerExp_nonneg : 0 ≤ innerExp
   innerExp_lt : innerExp < n + 1
   /-- The decay exponent `t` of the remainder in the outer region. -/
   outerExp : ℝ
@@ -285,7 +286,8 @@ theorem norm_setIntegral_potDeriv_le (μ : Fin (n + 1)) {ξ : EuclideanSpace ℝ
     refine (h.norm_pot_le μ ξ hξ hξr ℓ (fun j ↦ (hℓc j).trans hξπ) hℓ').trans ?_
     exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hr hℓ'
       (neg_nonpos.2 n.cast_nonneg)) (by have := h.const_nonneg; positivity)
-  refine (norm_setIntegral_cube_diff_cube_le_of_hasLineDerivAt μ hr.le hξπ (h.pot_add μ ξ)
+  refine (norm_setIntegral_cube_diff_cube_le_of_hasLineDerivAt μ hr.le hξπ
+    (fun ℓ _ _ ↦ h.pot_add μ ξ ℓ)
     (h.hasLineDerivAt_pot μ ξ hξ hξr) (h.integrableOn_potDeriv μ ξ hξ hξr) hB).trans_eq ?_
   have h2 : (2 * ‖ξ‖) ^ (-(n : ℝ)) * (2 * (2 * ‖ξ‖)) ^ n = 2 ^ n := by
     rw [mul_pow, mul_comm, mul_assoc, Real.rpow_neg hr.le, Real.rpow_natCast,
