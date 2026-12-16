@@ -242,6 +242,7 @@ import CoreLean.WilsonLoop.Core.HessianPlaquetteDeriv
 import CoreLean.WilsonLoop.Core.HessianPlaquetteVertex
 import CoreLean.WilsonLoop.Core.HessianStencil
 import CoreLean.WilsonLoop.Core.HessianTranslation
+import CoreLean.WilsonLoop.Core.HessianVertexBlock
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.HistoryFactor
 import CoreLean.WilsonLoop.Core.HistoryRegular
@@ -730,6 +731,7 @@ import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
+import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.OrderedPairs
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
@@ -895,6 +897,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpIMul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpSubExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
