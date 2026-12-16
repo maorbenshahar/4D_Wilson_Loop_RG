@@ -143,7 +143,7 @@ reflection of `ℂ^ι ⊗ W`, then `a₁ = 0`.
 
 The linear map `p ↦ a₁(R_λ p) ρ_λ(0) - ρ_λ(0) a₁(p)` differs from `T(R_λ p) ρ_λ(p) - ρ_λ(p) T(p)`
 by `O(|p|²) + O(|p|) (ρ_λ(p) - ρ_λ(0)) = o(|p|)`, so it is `o(|p|)`, hence `0`
-(`ContinuousLinearMap.eq_zero_of_isLittleO`), and `a₁` is a linear symbol covariant under the
+(`LinearMap.eq_zero_of_isLittleO`), and `a₁` is a linear symbol covariant under the
 reflections (`eq_zero_of_apply_reflection_mul_eq`). -/
 theorem _root_.Asymptotics.HasAffinePart.eq_zero_of_isLittleO_reflection
     (hT : HasAffinePart T 0 a₁ 0 (𝓝[≠] 0))

@@ -157,12 +157,16 @@ theorem ghostVertexSymbol_signedPerm (ℓ ξ : EuclideanSpace ℝ ι) :
 theorem magneticVertex_signedPerm (ρ τ : ι) (x : EuclideanSpace ℝ ι) :
     magneticVertex (R.perm ρ) (R.perm τ) (R.linearIsometryEquiv 2 ℝ ℝ x) =
       ((R.sign ρ * R.sign τ : ℤˣ) : ℤ) • R.linearIsometryEquiv 2 ℝ ℝ (magneticVertex ρ τ x) := by
+  -- coordinatewise, an identity of real numbers with the signs `±1`
+  ext j
   simp only [magneticVertex_apply, map_sub, map_smul, EuclideanSpace.single,
-    SignedPerm.linearIsometryEquiv_single, SignedPerm.linearIsometryEquiv_apply_perm]
+    SignedPerm.linearIsometryEquiv_single, PiLp.sub_apply, PiLp.smul_apply,
+    SignedPerm.linearIsometryEquiv_apply_perm, PiLp.single_apply, Units.val_mul, zsmul_eq_mul,
+    smul_eq_mul, Int.cast_mul]
   rcases Int.units_eq_one_or (R.sign ρ) with h | h <;>
     rcases Int.units_eq_one_or (R.sign τ) with h' | h' <;>
-    simp [h, h', smul_sub, neg_smul, PiLp.single_neg]
-  abel
+    simp only [h, h', Units.val_one, Units.val_neg, Int.cast_one, Int.cast_neg] <;>
+    split_ifs <;> ring
 
 /-- **The vector vertex is covariant**: `W(R ℓ, R ξ)_{σρ, στ} = ε_ρ ε_τ R W(ℓ, ξ)_{ρτ}`. -/
 theorem vectorVertexSymbol_signedPerm (ℓ ξ : EuclideanSpace ℝ ι) (ρ τ : ι) :

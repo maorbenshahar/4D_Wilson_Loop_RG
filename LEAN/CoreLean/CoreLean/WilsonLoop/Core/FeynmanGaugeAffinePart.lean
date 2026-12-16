@@ -26,8 +26,10 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
   transverse at the momenta of the tori (Step 4, `annihilates_bareSymbol`), and these are dense;
   `Ψ_F` differs from it by the integral of the factor `½ log det(1 + S_D 𝒲)`
   (`feynmanGaugeSymbol_mulVec_d1sym`), which is `O(|ξ|²)` (Step 3).
-* **Covariance** of `Ψ_F` is the source's statement (`feynmanGaugeSymbol_signedPerm`,
-  **sorried**); the covariance of the bubbles `I_v`, `I_gh` (in the midpoint phases) is proved
+* **Covariance** of `Ψ_F` is the source's statement (`feynmanGaugeSymbol_signedPerm`), to be
+  proved at the momenta of the tori, where `B_F` is invariant under the lattice symmetries, and
+  extended by continuity and density: the integrand itself is not covariant pointwise.  The
+  bubbles `I_v`, `I_gh` (in the midpoint phases) are covariant pointwise
   (`latticeBubble_vectorBubbleNumerator_signedPerm`, `Core/LatticeBubbleSignedPerm.lean`).
 
 ## Main definitions
@@ -39,7 +41,7 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
 * `basePhaseSignedPerm_mulVec_d1sym`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
 * `infiniteVolumeIntegral_bareFeynmanGaugeIntegrandSymbol_mulVec_d1sym`,
   `feynmanGaugeSymbol_mulVec_d1sym`: the transversality.
-* `feynmanGaugeSymbol_signedPerm`: the covariance of `Ψ_F` (sorried).
+* `feynmanGaugeSymbol_signedPerm`: the covariance of `Ψ_F`.
 * `eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`: the affine part
   vanishes.
 * `feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO`,
@@ -229,23 +231,43 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 momentum `ξ ≢ 0`, `Ψ_F(R ξ) = ρ(R, ξ) Ψ_F(ξ) ρ(R, ξ)^*` in the base phases
 (`basePhaseSignedPerm`).
 
-**Sorried.**  The signed permutations are symmetries of the Wilson action, of the gauge fixing
-and of the ghosts, and the integrand of `B_F` is a trace over the internal lines, where the
-phases of `ρ` cancel; the integrals are then covariant by the substitution `ℓ ↦ R ℓ`
-(`latticeBubble_signedPerm`, `latticeTadpole_signedPerm`).  The bubbles of
-`S-lem:angular-coefficient` are covariant (`latticeBubble_vectorBubbleNumerator_signedPerm`,
-`latticeBubble_ghostBubbleNumerator_signedPerm`), and so is the ghost bubble of `B_F`, which is
-`κ D I_gh D^*` (`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`); the vertex symbols of
-`𝐇 + D Dᵀ` and `Dᵀ D` (`bareFeynmanGaugeSymbols`, `bareGhostSymbols`) remain to be shown
-covariant. -/
+**Sorried.**  The route is that of the transversality
+(`infiniteVolumeIntegral_bareFeynmanGaugeIntegrandSymbol_mulVec_d1sym`): an identity at the
+momenta of the tori, then continuity and density.
+* On the cosets of a torus, `B_F = -½ log det(𝐇 + D Dᵀ + Q₀) + log det(Dᵀ D + P₀)` is invariant
+  under the lattice symmetry of linear part `R`.  The transport of the fields conjugates `𝐇` and
+  `D` (`RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer`,
+  `RetainedSmallField.SignedPerm.D0_config`), with the weight `-Ad(e^{-ib})` on the bonds which
+  `R` reverses, and leaves the determinants unchanged; `Q₀` and `P₀` act on the zero modes only.
+* Hence its Hessian at `b = 0` is covariant at the momenta `ξ ≢ 0` of the tori.  By the trace
+  formulas of the vertex families (`isVertexFamily_bareFeynmanGaugeFamily`,
+  `isVertexFamily_bareGhostFamily`, `isTorusSymbolOf_blochFibreIntegrand`) this Hessian is the
+  mean of the integrand over the momenta of the torus off the multiples of `ξ`
+  (`torusMean (momentumMultiples ξ)`), as for `-F_0`
+  (`eventually_planeWaveSymbol_bareCosetFunctional_eq_torusMean`).
+* The means converge to `Ψ_F(ξ)` (`S-lem:infinite-volume`); `Ψ_F` is continuous off `2πℤ⁴`
+  (`continuousOn_infiniteVolumeIntegral`), as is `ρ`, and the momenta of the tori are dense
+  (`eqOn_of_eqOn_iUnion_torusMomenta`).
+
+The substitution `ℓ ↦ R ℓ` alone does not prove it: the integrand is not covariant pointwise.  On
+a bond which `R` reverses the vertices of `𝐇` and of `D Dᵀ` pick up commutator terms with
+`Ad(e^{-ib})`, which cancel between the two only after the shift `ℓ ↦ ℓ + ξ` of the internal
+momentum: exactly in the means off `ℤξ`, not term by term.  (Checked numerically against a
+transcription of the definitions for `SU(2)`: the means off `ℤξ` are covariant to rounding, the
+means off `{0, -ξ}` only up to the terms of the zero modes, bounded in the side of the torus, and
+the integrand pointwise not at all; the Riemann sums of `Ψ_F` converge to a covariant limit.) -/
 theorem feynmanGaugeSymbol_signedPerm (R : SignedPerm (Fin 4)) {ξ : EuclideanSpace ℝ (Fin 4)}
     (hξ : 0 < momentumDist ξ) :
     feynmanGaugeSymbol hG (R.linearIsometryEquiv 2 ℝ ℝ ξ) =
       basePhaseSignedPerm R ξ * feynmanGaugeSymbol hG ξ * (basePhaseSignedPerm R ξ)ᴴ := by
-  -- the route: the covariance of the one-loop integrals and of the pure gauge amplitude
-  have _ := @latticeTadpole_signedPerm (Matrix (Fin 4) (Fin 4) ℂ) (Matrix (Fin 4) (Fin 4) ℂ)
-  have _ := @latticeBubble_signedPerm (Matrix (Fin 4) (Fin 4) ℂ) (Matrix (Fin 4) (Fin 4) ℂ)
-  have _ := @basePhaseSignedPerm_mulVec_cexp_sub_one (Fin 4)
+  -- the route: the covariance at the momenta of the tori, continuity and density
+  have _ := @isVertexFamily_bareFeynmanGaugeFamily
+  have _ := @isVertexFamily_bareGhostFamily
+  have _ := @RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer
+  have _ := @RetainedSmallField.SignedPerm.D0_config
+  have _ := @continuousOn_infiniteVolumeIntegral (Fin 4) (Matrix (Fin 4) (Fin 4) ℂ)
+  have _ := @eqOn_of_eqOn_iUnion_torusMomenta (Fin 4) _ (Matrix (Fin 4) (Fin 4) ℂ)
+  have _ := @continuous_basePhaseSignedPerm (Fin 4)
   sorry
 
 end Covariance
@@ -278,7 +300,7 @@ base phases `basePhaseSignedPerm`):
   logarithmic part is `O(|ξ|)`
   (`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_latticeBubble_zero`), so that it
   annihilates `v(ξ) = O(|ξ|)` up to `O(|ξ|²)`;
-* **covariance to first order**: `Ψ_F` is covariant (`feynmanGaugeSymbol_signedPerm`, sorried),
+* **covariance to first order**: `Ψ_F` is covariant (`feynmanGaugeSymbol_signedPerm`),
   and the logarithmic part is covariant in the midpoint phases
   (`latticeBubble_vectorBubbleNumerator_signedPerm`,
   `latticeBubble_ghostBubbleNumerator_signedPerm`); in the base phases its covariance defect is
@@ -498,11 +520,11 @@ The proof: `feynmanGaugeSymbol_eq_tadpole_sub_bubble` at the momenta `ξ ≢ 0`,
 momenta near `0` other than `0` (`eventually_nhdsNE_zero_momentumDist_pos`), and the expansion of
 the tadpoles and bubbles `feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO`
 in which the ghost bubble is identified exactly with `κ D I_gh D^*`
-(`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`).  The identification of the vector
-vertices through the change of chart
-(`exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub`) and the covariance of `Ψ_F`
-(`feynmanGaugeSymbol_signedPerm`), on which the vanishing of the affine part rests, remain
-sorried. -/
+(`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`); the vector vertices are identified
+through the change of chart (`exists_isLatticeBubbleNumerator_hasAffinePart_vectorBubble_sub`),
+and the affine part vanishes by the transversality and the covariance of `Ψ_F`
+(`feynmanGaugeSymbol_mulVec_d1sym`, `feynmanGaugeSymbol_signedPerm`,
+`eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`). -/
 theorem feynmanGaugeSymbol_sub_feynmanBubbles_isBigO [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     (fun ξ : EuclideanSpace ℝ (Fin 4) ↦ feynmanGaugeSymbol G.lieInput_of_compactSpace ξ -
