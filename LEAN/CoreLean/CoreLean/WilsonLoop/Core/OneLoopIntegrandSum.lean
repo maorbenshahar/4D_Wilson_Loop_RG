@@ -300,8 +300,9 @@ theorem IsOneLoopIntegrand.bilinear {a b M K : ℝ} {f : EuclideanSpace ℝ ι �
           _ = _ := by simp only [w]; ring
 
 /-- **The product of a sum of one-loop integrands with a regular factor**
-(`IsOneLoopIntegrand.bilinear` term by term): for a continuous bilinear map `B` and a regular factor `r` of the constant `K ≥ 0`,
-`B(r, f)` is a sum of the same total degree with the constant `2 ‖B‖ K M`. -/
+(`IsOneLoopIntegrand.bilinear` term by term): for a continuous bilinear map `B` and a regular
+factor `r` of the constant `K ≥ 0`, `B(r, f)` is a sum of the same total degree with the constant
+`2 ‖B‖ K M`. -/
 theorem IsOneLoopIntegrandSum.bilinear {D M K : ℝ} {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
     {r : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E} (B : E →L[ℝ] F →L[ℝ] G) (hK : 0 ≤ K)
     (hr : IsOneLoopRegularFactor K r) (h : IsOneLoopIntegrandSum D M f) :

@@ -327,10 +327,10 @@ variable {R Δ : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ} {C : ℝ}
 vanishes** (Supplement `S-prop:current-terms`, steps (c)–(e)): if
 `R = Δ^* τ + τ'^* Δ + Δ^* ρ Δ` on a set `S` and `R = 0` off `S`, where `τ`, `τ'` are vertices of
 the constant `C ≥ 0` (`IsCurrentVertex`) and the loop has `‖ρ(θ)‖ ≤ C`, then `R` has a split of
-the constant `C + 2C/π`, with the vertices and the loop cut off to `S` (`IsCurrentVertex.indicator`).  The
-source's vertex and loop are symbols in infinite volume, defined at every momentum, while the
-symbols of the terms of the current are limits of coset sums, known at the momenta of the tori and
-`0` elsewhere. -/
+the constant `C + 2C/π`, with the vertices and the loop cut off to `S`
+(`IsCurrentVertex.indicator`).  The source's vertex and loop are symbols in infinite volume,
+defined at every momentum, while the symbols of the terms of the current are limits of coset sums,
+known at the momenta of the tori and `0` elsewhere. -/
 def ofEqOn {S : Set (Fin 4 → ℝ)} {τ τ' ρ : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ} (hC : 0 ≤ C)
     (hS : ∀ θ ∈ S, R θ = (Δ θ)ᴴ * τ θ + (τ' θ)ᴴ * Δ θ + (Δ θ)ᴴ * ρ θ * Δ θ)
     (hSc : ∀ θ ∉ S, R θ = 0) (hτ : IsCurrentVertex τ C) (hτ' : IsCurrentVertex τ' C)
