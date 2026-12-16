@@ -1,5 +1,6 @@
 import CoreLean.RetainedDivergenceFixedFieldNorm
 import CoreLean.RetainedStepBackground
+import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 
 /-!
@@ -31,9 +32,13 @@ definite object.
   `thm:minimiser`(i).
 * `CoreLean.RetainedVariational.rowPolydiscC G ι r`, `rowPolydisc G ι r`: the rows with values in
   `𝔤^c`, resp. `𝔤`, and supremum norm at most `r`.
+* `CoreLean.RetainedVariational.IsBoundedLandauFamilyOn S hG V₀ U₀ r B₆ φ`: on the polydisc
+  `‖B‖_∞ ≤ r`, `φ` is holomorphic, in the Landau gauge of `U₀` and bounded by `B₆‖B‖` in the norm
+  of `eq:background-bounds`, `φ(0) = 0`, and `φ(B)` is a Landau critical field of the moved data
+  at real `B`: the properties of `𝓗(𝔟_B)` in (ii).
 * `CoreLean.RetainedVariational.IsBackgroundFieldOn S hG a^v_0 V₀ U₀ r ε' B₃ B₆ B'₆ δ₂ β_b φ w`: the
   pair `(φ, w)` has the properties (ii)–(iv) of `thm:background-field` on the polydisc
-  `‖B‖_∞ ≤ r`.
+  `‖B‖_∞ ≤ r`; it extends `IsBoundedLandauFamilyOn`.
 * `CoreLean.RetainedVariational.RetainedStepExistenceAt hG S a^v_0 a^v_1 B₃`: the existence of the
   minimiser with its orbit on one sequence (`thm:minimiser`(i), (ii)), upstream's
   `RetainedStepExistence` on one sequence.
@@ -394,6 +399,43 @@ theorem isBackgroundBase_one (S : SeqDom) (hG : G.LieInput) {aV0 B₃ ε : ℝ} 
   ⟨hε, regularData_one S hε, fun _ ↦ G.carrier.one_mem,
     regular_oneC S hG _ (mul_nonneg hB₃ hε), minimalField_one S hG haV0, criticalField_one S hG⟩
 
+/-- **A bounded Landau family at the base `(V₀, U₀)` on the polydisc `‖B‖_∞ ≤ r`** (Core,
+`thm:background-field`(ii), `eq:background-bounds`): a family `φ(B)` of forms of the rows `B` on
+the bonds of the layers which on the complex polydisc (`rowPolydiscC`) is holomorphic, in the
+Landau gauge of `U₀` and bounded by `B₆‖B‖` in the norm of `eq:background-bounds`
+(`backgroundFieldNorm`), with `φ(0) = 0`, and which on the real polydisc (`rowPolydisc`) is a
+Landau critical field of the moved data `e^{iB}V₀`.  These are the properties of the fluctuation
+`𝓗(𝔟_B)` which do not involve the gauge transformation `w_B`; a background field
+(`IsBackgroundFieldOn`) is one.  Its forms take their values in `𝔤^c` on the complex polydisc
+(`IsBoundedLandauFamilyOn.mem_lieForms`, for a closed group). -/
+structure IsBoundedLandauFamilyOn (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → GLN)
+    (U₀ : Config N (SequenceAverages.N0 S)) (r B₆ : ℝ)
+    (φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)) : Prop where
+  /-- `𝓗(𝔟_B)` is holomorphic on the polydisc (ii). -/
+  analyticOnNhd : AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond S) r)
+  /-- `𝓗(𝔟_0) = 0` (ii). -/
+  map_zero : φ 0 = 0
+  /-- `RD^*𝓗(𝔟_B) = 0` (ii, `eq:background-bounds`). -/
+  inLandauGauge : ∀ B ∈ rowPolydiscC G (LBond S) r, InLandauGauge S hG Set.univ U₀ (φ B)
+  /-- The bound of `eq:background-bounds`. -/
+  norm_le : ∀ B ∈ rowPolydiscC G (LBond S) r, backgroundFieldNorm U₀ (φ B) ≤ B₆ * ‖B‖
+  /-- At real `B`, `𝓗(𝔟_B)` is a Landau critical field of the moved data (ii). -/
+  landauCriticalField : ∀ B ∈ rowPolydisc G (LBond S) r, LandauCriticalField S hG V₀ U₀ B (φ B)
+
+/-- A bounded Landau family on a polydisc is one on every smaller polydisc, with every larger
+constant. -/
+theorem IsBoundedLandauFamilyOn.mono {S : SeqDom} {hG : G.LieInput} {V₀ : LBond S → GLN}
+    {U₀ : Config N (SequenceAverages.N0 S)} {r r' B₆ B₆' : ℝ}
+    {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)}
+    (h : IsBoundedLandauFamilyOn S hG V₀ U₀ r B₆ φ) (hr : r' ≤ r) (hB : B₆ ≤ B₆') :
+    IsBoundedLandauFamilyOn S hG V₀ U₀ r' B₆' φ where
+  analyticOnNhd := h.analyticOnNhd.mono (rowPolydiscC_mono hr)
+  map_zero := h.map_zero
+  inLandauGauge B hB := h.inLandauGauge B (rowPolydiscC_mono hr hB)
+  norm_le B hB' := (h.norm_le B (rowPolydiscC_mono hr hB')).trans
+    (mul_le_mul_of_nonneg_right hB (norm_nonneg B))
+  landauCriticalField B hB := h.landauCriticalField B (rowPolydisc_mono hr hB)
+
 /-- **A background field at the base `(V₀, U₀)` on the polydisc `‖B‖_∞ ≤ r`** (Core,
 `thm:background-field`(ii)–(iv), `eq:background-bounds`, `eq:moved-minimiser`,
 `eq:background-derivative`): a family `φ(B)` of forms (the fluctuation `𝓗(𝔟_B)`) and a family
@@ -410,22 +452,15 @@ theorem isBackgroundBase_one (S : SeqDom) (hG : G.LieInput) {aV0 B₃ ε : ℝ} 
   takes its values in `G` and is admissible, the moved data are regular with the constant `ε'` (in
   the Core `C'_dε₁`), and `U(B)` is a minimal configuration for them in the class `𝔘(a^v_0)`, lies
   in `𝔘(B₃ε')` as the configuration of `thm:minimiser`(i) for them does, and is a regular critical
-  configuration of them in the axial gauge of `U₀`, and the only one. -/
+  configuration of them in the axial gauge of `U₀`, and the only one.
+
+The properties of `φ` alone are those of a bounded Landau family (`IsBoundedLandauFamilyOn`), the
+parent structure. -/
 structure IsBackgroundFieldOn (S : SeqDom) (hG : G.LieInput) (aV0 : ℝ) (V₀ : LBond S → GLN)
     (U₀ : Config N (SequenceAverages.N0 S)) (r ε' B₃ B₆ B₆' δ₂ βb : ℝ)
     (φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S))
-    (w : (LBond S → Mat) → Site (SequenceAverages.N0 S) → GLN) : Prop where
-  /-- `𝓗(𝔟_B)` is holomorphic on the polydisc (ii). -/
-  analyticOnNhd : AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond S) r)
-  /-- `𝓗(𝔟_0) = 0` (ii). -/
-  map_zero : φ 0 = 0
-  /-- `RD^*𝓗(𝔟_B) = 0` (ii, `eq:background-bounds`). -/
-  inLandauGauge : ∀ B ∈ rowPolydiscC G (LBond S) r, InLandauGauge S hG Set.univ U₀ (φ B)
-  /-- The bound of `eq:background-bounds`. -/
-  norm_le : ∀ B ∈ rowPolydiscC G (LBond S) r,
-    landauFieldNorm U₀ (fun _ ↦ 1) (φ B) +
-        landauValueNorm (S := S) (fun _ ↦ 1) (-3) (Ds2 (aC S) U₀ (D1 (aC S) U₀ (φ B))) +
-        landauValueNorm (S := S) (fun _ ↦ 1) (-3) (fun i ↦ Lap (aC S) U₀ (φ B i)) ≤ B₆ * ‖B‖
+    (w : (LBond S → Mat) → Site (SequenceAverages.N0 S) → GLN) : Prop
+    extends IsBoundedLandauFamilyOn S hG V₀ U₀ r B₆ φ where
   /-- The bounds `eq:background-derivative` of the derivative in a direction supported on one
   bond (iv). -/
   derivativeBounds : ∀ B ∈ rowPolydiscC G (LBond S) r, ∀ (c' : LBond S) (ΔB : LBond S → Mat),
@@ -444,8 +479,6 @@ structure IsBackgroundFieldOn (S : SeqDom) (hG : G.LieInput) (aV0 : ℝ) (V₀ :
   layerData_eq : ∀ B ∈ rowPolydiscC G (LBond S) r,
     layerData S ((AverageHolo.moveC U₀ (aC S • φ B)).gauge (w B)) =
       retainedBackgroundMovedData V₀ B
-  /-- At real `B`, `𝓗(𝔟_B)` is a Landau critical field of the moved data (ii). -/
-  landauCriticalField : ∀ B ∈ rowPolydisc G (LBond S) r, LandauCriticalField S hG V₀ U₀ B (φ B)
   /-- At real `B`, `w_B` takes its values in `G` (iii). -/
   gauge_mem_carrier : ∀ B ∈ rowPolydisc G (LBond S) r, ∀ x, w B x ∈ G.carrier
   /-- At real `B`, `w_B` is admissible (iii, `def:landau-gauge`). -/
@@ -567,8 +600,8 @@ theorem isBackgroundFieldOn_retainedBackgroundSolution {T : SeqDom} {hG : G.LieI
         (AverageHolo.moveC U₀ (aC T • retainedBackgroundSolution d V₀ D))) := by
   obtain ⟨hChart, hφ0, hAt⟩ := h
   have h0 := zero_mem_rowPolydiscC (G := G) (ι := LBond T) hr
-  refine ⟨fun B hB ↦ ?_, hφ0, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun x B hB ↦ ?_,
-    (hAt 0 h0.1 h0.2).2.2.2.2.2.1 rfl, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_,
+  refine ⟨⟨fun B hB ↦ ?_, hφ0, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_⟩, fun B hB ↦ ?_,
+    fun x B hB ↦ ?_, (hAt 0 h0.1 h0.2).2.2.2.2.2.1 rfl, fun B hB ↦ ?_, fun B hB ↦ ?_,
     fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_, fun B hB ↦ ?_,
     fun B hB ↦ ?_, fun B hB ↦ ?_⟩
   all_goals
@@ -578,14 +611,14 @@ theorem isBackgroundFieldOn_retainedBackgroundSolution {T : SeqDom} {hG : G.LieI
   · exact han
   · exact hL
   · exact hnorm
+  · exact landauCriticalField_retainedBackgroundSolution hd (hb B hB)
+      ((retainedLinearisingLayerNorm_retainedBackgroundConstraint_le hCcf hChart hB.2).trans
+        ((mul_le_mul_of_nonneg_left hB.2 hCcf).trans ha₅))
   · exact hder
   · exact hwan x
   · exact hwC
   · exact hax
   · exact hlay
-  · exact landauCriticalField_retainedBackgroundSolution hd (hb B hB)
-      ((retainedLinearisingLayerNorm_retainedBackgroundConstraint_le hCcf hChart hB.2).trans
-        ((mul_le_mul_of_nonneg_left hB.2 hCcf).trans ha₅))
   all_goals obtain ⟨hw, hadm, hregB, hmin, hcrit, huniq⟩ := hreal hB.1
   · exact hw
   · exact hadm
@@ -775,6 +808,16 @@ def IsLandauFamily (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → GLN)
   AnalyticAt ℂ φ 0 ∧ φ 0 = 0 ∧
     ∀ᶠ B in 𝓝 0, (∀ c, B c ∈ G.lie) → LandauCriticalField S hG V₀ U₀ B (φ B)
 
+/-- **A bounded Landau family on a polydisc of positive radius is a Landau family.** -/
+theorem IsBoundedLandauFamilyOn.isLandauFamily {S : SeqDom} {hG : G.LieInput}
+    {V₀ : LBond S → GLN} {U₀ : Config N (SequenceAverages.N0 S)} {r B₆ : ℝ}
+    {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)}
+    (h : IsBoundedLandauFamilyOn S hG V₀ U₀ r B₆ φ) (hr : 0 < r) :
+    IsLandauFamily S hG V₀ U₀ φ :=
+  ⟨h.analyticOnNhd 0 (rowPolydisc_subset_rowPolydiscC (zero_mem_rowPolydisc hr.le)), h.map_zero,
+    by filter_upwards [eventually_mem_rowPolydisc hr] with B hB hBl
+       using h.landauCriticalField B (hB hBl)⟩
+
 open scoped Classical in
 /-- **The background field** `B ↦ 𝓗(𝔟_B)` at the base `(V₀, U₀)` (Core, `thm:background-field`(ii),
 `eq:moved-minimiser`): a Landau family (`IsLandauFamily`), chosen; `0` at the bases which
@@ -845,11 +888,7 @@ theorem exists_backgroundField_spec (hG : G.LieInput) (hGc : IsClosed G.mats)
           ∀ W, AxialCriticalField S hG aV0 (retainedBackgroundMovedData V₀ B) U₀ W →
             RegularField S hG W (B₃ * (C_d' * ε))) ∧
         ∀ᶠ B in 𝓝 0, (∀ c, B c ∈ G.lie) →
-          landauFieldNorm U₀ (fun _ ↦ 1) (backgroundField S hG V₀ U₀ B) +
-              landauValueNorm (S := S) (fun _ ↦ 1) (-3)
-                (Ds2 (aC S) U₀ (D1 (aC S) U₀ (backgroundField S hG V₀ U₀ B))) +
-              landauValueNorm (S := S) (fun _ ↦ 1) (-3)
-                (fun i ↦ Lap (aC S) U₀ (backgroundField S hG V₀ U₀ B i)) ≤ B₆ * ‖B‖ ∧
+          backgroundFieldNorm U₀ (backgroundField S hG V₀ U₀ B) ≤ B₆ * ‖B‖ ∧
           ∃ w : Site (SequenceAverages.N0 S) → GLN, (∀ x, w x ∈ G.carrier) ∧
             RetainedGauge.Admissible S .mean U₀ w ∧
             MinimalField S hG aV0 (retainedBackgroundMovedData V₀ B)
@@ -877,10 +916,7 @@ theorem exists_backgroundField_spec (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hball : ∀ᶠ B in 𝓝 (0 : LBond S → Mat), (∀ c, B c ∈ G.lie) →
       B ∈ rowPolydisc G (LBond S) (C_d * ε₀) :=
     eventually_mem_rowPolydisc hr
-  have hfam₀ : IsLandauFamily S hG V₀ U₀ φ₀ :=
-    ⟨hF.analyticOnNhd 0 (rowPolydisc_subset_rowPolydiscC (zero_mem_rowPolydisc hr.le)),
-      hF.map_zero, by
-      filter_upwards [hball] with B hB hBl using hF.landauCriticalField B (hB hBl)⟩
+  have hfam₀ : IsLandauFamily S hG V₀ U₀ φ₀ := hF.isLandauFamily hr
   -- a Landau family takes its values near `0` in the ball of the uniqueness
   have hsmall : ∀ φ, IsLandauFamily S hG V₀ U₀ φ →
       ∀ᶠ B in 𝓝 0, landauFieldNorm U₀ (fun _ ↦ 1) (φ B) ≤ a₅ := by
