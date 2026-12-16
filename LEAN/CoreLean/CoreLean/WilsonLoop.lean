@@ -371,6 +371,7 @@ import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.MeanTransportsAverages
 import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 import CoreLean.WilsonLoop.Core.MeanTransportsOne
+import CoreLean.WilsonLoop.Core.MidpointPhase
 import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.MinimalSequence
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
@@ -875,6 +876,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpSubExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
@@ -934,6 +936,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplemen
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TracePi
 import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
 import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation

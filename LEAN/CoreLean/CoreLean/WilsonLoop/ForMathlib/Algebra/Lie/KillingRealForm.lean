@@ -16,8 +16,6 @@ one-loop bubbles of the Supplement (`S-lem:angular-coefficient`, step "Traces":
 
 ## Main statements
 
-* `LieAlgebra.sum_killingForm_self_of_orthonormal`: `∑ᵢ K(bᵢ, bᵢ) = -κ dim L` for a
-  `B`-orthonormal basis, every `B`.
 * `RealForm.trace_extend_ad_comp_extend_ad`: `Tr_V (ãd x ãd y) = K(x, y)`.
 * `RealForm.inv_finrank_mul_sum_trace_extend_ad_comp_self`: `(dim L)⁻¹ ∑ᵢ Tr_V (ãd bᵢ)² = -κ`.
 
@@ -35,27 +33,6 @@ terms being then those of the given basis.
 
 open Module
 
-namespace LieAlgebra
-
-variable {L : Type*} [LieRing L] [LieAlgebra ℝ L] [FiniteDimensional ℝ L]
-  {B : LinearMap.BilinForm ℝ L} {ι : Type*} [Fintype ι] [DecidableEq ι] {b : Basis ι ℝ L}
-
-/-- **The sum of the Killing form over an orthonormal basis**: `∑ᵢ K(bᵢ, bᵢ) = -κ dim L` for a
-basis `(bᵢ)` orthonormal for `B`, with the constant `κ = LieAlgebra.killingConstant B` of the
-Killing form relative to `B` (`killingConstant_eq_relTrace`,
-`LinearMap.BilinForm.relTrace_eq_sum_of_orthonormal`). -/
-theorem sum_killingForm_self_of_orthonormal
-    (hb : ∀ i j, B (b i) (b j) = if i = j then 1 else 0) :
-    ∑ i, killingForm ℝ L (b i) (b i) = -(killingConstant B * finrank ℝ L) := by
-  rw [← LinearMap.BilinForm.relTrace_eq_sum_of_orthonormal _ hb, killingConstant_eq_relTrace]
-  rcases eq_or_ne (finrank ℝ L) 0 with h | h
-  · have : Subsingleton L := finrank_zero_iff.1 h
-    rw [LinearMap.BilinForm.relTrace, Subsingleton.elim (LinearMap.BilinForm.relOperator _ _) 0,
-      map_zero, h, Nat.cast_zero, mul_zero, neg_zero]
-  · field_simp
-
-end LieAlgebra
-
 namespace RealForm
 
 variable {L V : Type*} [LieRing L] [LieAlgebra ℝ L] [AddCommGroup V] [Module ℂ V]
@@ -72,7 +49,8 @@ theorem trace_extend_ad_comp_extend_ad (x y : L) :
 /-- **The mean of `Tr (ãd bᵢ)²` over an orthonormal basis is `-κ`** (Supplement
 `S-lem:angular-coefficient`, step "Traces"): for a basis `(bᵢ)` of `L` orthonormal for `B`,
 `(dim L)⁻¹ ∑ᵢ Tr_V (ãd bᵢ ãd bᵢ) = -κ`, with the extensions `ãd bᵢ` of `ad bᵢ` to `V` and the
-constant `κ = LieAlgebra.killingConstant B` of the Killing form relative to `B`. -/
+constant `κ = LieAlgebra.killingConstant B` of the Killing form relative to `B`
+(`LieAlgebra.sum_killingForm_self_of_orthonormal`). -/
 theorem inv_finrank_mul_sum_trace_extend_ad_comp_self [FiniteDimensional ℝ L]
     {B : LinearMap.BilinForm ℝ L} {ι : Type*} [Fintype ι] [DecidableEq ι] {b : Basis ι ℝ L}
     (hb : ∀ i j, B (b i) (b j) = if i = j then 1 else 0) :

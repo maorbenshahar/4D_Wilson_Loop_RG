@@ -27,6 +27,8 @@ the numerator and on the integrand.
 
 * `latticeBubbleIntegrand_neg_neg`, `latticeBubble_neg`: the parity `G(-ℓ, -ξ) = G(ℓ, ξ)` and
   `I(-ξ) = I(ξ)` of an even numerator.
+* `latticeBubble_smul`, `latticeBubble_eq_map`, `latticeBubble_eq_map_equiv`: the bubble of a
+  multiple, or of the image by a linear map, of a numerator.
 * `IsLatticeBubbleNumerator.secondDiffClass`, `IsLatticeBubbleNumerator.secondDiffClass_sub`:
   `N ∈ DC(2)` and `N_r = N - N₂ ∈ DC(3)` on every inner region `{0 < |ℓ| ≤ R, |ξ| ≤ |ℓ|/2}`
   ("Bounds on N").
@@ -106,6 +108,41 @@ theorem latticeBubble_neg (hN : ∀ ℓ ξ, N (-ℓ) (-ξ) = N ℓ ξ) (ξ : Euc
     rw [← latticeBubbleIntegrand_neg_neg hN, neg_neg]
   simp only [hc, h'] at h
   rw [latticeBubble_eq, latticeBubble_eq, h]
+
+/-- **A lattice bubble is homogeneous in its numerator**: `I_{cN}(ξ) = c I_N(ξ)`, with no
+integrability needed. -/
+theorem latticeBubble_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 V]
+    [SMulCommClass ℝ 𝕜 V] (c : 𝕜) (ξ : EuclideanSpace ℝ (Fin 4)) :
+    latticeBubble (fun ℓ ξ ↦ c • N ℓ ξ) ξ = c • latticeBubble N ξ := by
+  simp only [latticeBubble_eq, latticeBubbleIntegrand, smul_comm _ c, integral_smul]
+
+variable {V' : Type*} [NormedAddCommGroup V'] [NormedSpace ℝ V']
+  {M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → V'} {ξ : EuclideanSpace ℝ (Fin 4)}
+
+/-- The integrand of a numerator which is the image of another by a linear map is the image of
+the other integrand. -/
+theorem latticeBubbleIntegrand_eq_map {F : Type*} [FunLike F V V'] [LinearMapClass F ℝ V V']
+    (L : F) (hM : ∀ ℓ, M ℓ ξ = L (N ℓ ξ)) (ℓ : EuclideanSpace ℝ (Fin 4)) :
+    latticeBubbleIntegrand M ℓ ξ = L (latticeBubbleIntegrand N ℓ ξ) := by
+  rw [latticeBubbleIntegrand, latticeBubbleIntegrand, hM, map_smul]
+
+/-- **A lattice bubble of the image of a numerator by a continuous linear map** is the image of
+the bubble: if `M(ℓ, ξ) = L(N(ℓ, ξ))` for all `ℓ` and the integrand of `N` at `ξ` is integrable on
+the Brillouin zone, then `I_M(ξ) = L(I_N(ξ))`.  For an equivalence `L` no integrability is needed
+(`latticeBubble_eq_map_equiv`). -/
+theorem latticeBubble_eq_map [CompleteSpace V] [CompleteSpace V'] (L : V →L[ℝ] V')
+    (hN : IntegrableOn (latticeBubbleIntegrand N · ξ) (cube (Fin 4) π))
+    (hM : ∀ ℓ, M ℓ ξ = L (N ℓ ξ)) :
+    latticeBubble M ξ = L (latticeBubble N ξ) := by
+  simp only [latticeBubble_eq, latticeBubbleIntegrand_eq_map L hM]
+  rw [L.integral_comp_comm hN, map_smul]
+
+/-- **A lattice bubble of the image of a numerator by a continuous linear equivalence** is the
+image of the bubble: if `M(ℓ, ξ) = L(N(ℓ, ξ))` for all `ℓ`, then `I_M(ξ) = L(I_N(ξ))`. -/
+theorem latticeBubble_eq_map_equiv (L : V ≃L[ℝ] V') (hM : ∀ ℓ, M ℓ ξ = L (N ℓ ξ)) :
+    latticeBubble M ξ = L (latticeBubble N ξ) := by
+  simp only [latticeBubble_eq, latticeBubbleIntegrand_eq_map L hM]
+  rw [L.integral_comp_comm, map_smul]
 
 end Bubble
 

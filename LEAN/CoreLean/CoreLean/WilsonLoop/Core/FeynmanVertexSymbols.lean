@@ -168,6 +168,13 @@ vector `(2ℓ + ξ)^` of the coefficients of `ad β_κ` (module docstring). -/
 def ghostVertexSymbol (ℓ ξ : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   latticeMomentum ((2 : ℝ) • ℓ + ξ)
 
+/-- `W(ℓ, ξ)_ν = 2 sin(ℓ_ν + ξ_ν/2)`. -/
+theorem ghostVertexSymbol_apply (ℓ ξ : EuclideanSpace ℝ ι) (ν : ι) :
+    ghostVertexSymbol ℓ ξ ν = 2 * Real.sin (ℓ ν + ξ ν / 2) := by
+  simp only [ghostVertexSymbol, latticeMomentum_apply, PiLp.add_apply, PiLp.smul_apply,
+    smul_eq_mul]
+  ring_nf
+
 /-- The ghost vertex is Hermitian: `W(ℓ + ξ, -ξ) = W(ℓ, ξ)`. -/
 theorem ghostVertexSymbol_add_neg (ℓ ξ : EuclideanSpace ℝ ι) :
     ghostVertexSymbol (ℓ + ξ) (-ξ) = ghostVertexSymbol ℓ ξ := by

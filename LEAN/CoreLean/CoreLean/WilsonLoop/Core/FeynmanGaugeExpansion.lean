@@ -15,18 +15,14 @@ after `S-lem:angular-coefficient` ("The affine part of `Ψ_F` vanishes"): the po
 (`feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO`).  The ghost half is reduced to the
 source's ghost bubble: `B_gh = κ D I_gh D^*` exactly
 (`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`), and the change of phases costs
-`O(|ξ|²)` only (`isBigO_midpointPhase_mul_mul_conjTranspose_sub`), since `D(ξ) - 1 = O(|ξ|)`
-(`norm_midpointPhase_sub_one_le`) and `I(ξ) - I(0) = O(|ξ|)`
+`O(|ξ|²)` only (`isBigO_midpointPhase_mul_mul_conjTranspose_sub`, `Core/MidpointPhase.lean`),
+since `D(ξ) - 1 = O(|ξ|)` (`norm_midpointPhase_sub_one_le`) and `I(ξ) - I(0) = O(|ξ|)`
 (`IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_latticeBubble_zero`).  What remains is the
 named statement `feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO`: the identification of the
 vector bubble through the change of chart, and the vanishing of the affine part.
 
 ## Main statements
 
-* `norm_midpointPhase_sub_one_le`, `norm_midpointPhase_mul_mul_conjTranspose_sub_le`:
-  `‖D(ξ) - 1‖ ≤ |ξ|/2` and `‖D(ξ) A D(ξ)^* - A‖ ≤ |ξ| ‖A‖`.
-* `isBigO_midpointPhase_mul_mul_conjTranspose_sub`: conjugating by `D(ξ)` changes `O(g)` by
-  `O(|ξ| g)`.
 * `IsLatticeBubbleNumerator.isBigO_latticeBubble_sub_latticeBubble_zero`: `I(ξ) - I(0) = O(|ξ|)`.
 * `eventually_nhdsNE_zero_momentumDist_pos`: near `0`, `ξ ≠ 0` implies `ξ ≢ 0`.
 * `feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO` (**sorried**): the vector half of `Ψ_F`
@@ -48,63 +44,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
-
-/-! ### The change of phases -/
-
-section Phase
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- **`D(ξ) - 1 = O(|ξ|)`**: `‖diag(e^{iξ_μ/2}) - 1‖ ≤ |ξ|/2`, from `|e^{iθ} - 1| ≤ |θ|`. -/
-theorem norm_midpointPhase_sub_one_le (ξ : EuclideanSpace ℝ ι) :
-    ‖midpointPhase ξ - 1‖ ≤ ‖ξ‖ / 2 := by
-  rw [midpointPhase, ← diagonal_one, diagonal_sub, l2_opNorm_diagonal]
-  refine pi_norm_le_iff_of_nonneg (by positivity) |>.2 fun μ ↦ ?_
-  refine Real.norm_exp_I_mul_ofReal_sub_one_le.trans ?_
-  rw [Real.norm_eq_abs, abs_div, abs_two]
-  gcongr
-  simpa using PiLp.norm_apply_le ξ μ
-
-/-- `‖D(ξ)^*‖ ≤ 1`: the phases have modulus `1`. -/
-theorem norm_conjTranspose_midpointPhase_le (ξ : EuclideanSpace ℝ ι) :
-    ‖(midpointPhase ξ)ᴴ‖ ≤ 1 := by
-  rw [l2_opNorm_conjTranspose, midpointPhase, l2_opNorm_diagonal]
-  refine pi_norm_le_iff_of_nonneg zero_le_one |>.2 fun μ ↦ ?_
-  rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
-
-/-- **Conjugating by `D(ξ)` moves a matrix by at most `|ξ|` times its norm**:
-`‖D(ξ) A D(ξ)^* - A‖ ≤ |ξ| ‖A‖`, from `D A D^* - A = (D - 1) A D^* + A (D^* - 1)`. -/
-theorem norm_midpointPhase_mul_mul_conjTranspose_sub_le (ξ : EuclideanSpace ℝ ι)
-    (A : Matrix ι ι ℂ) :
-    ‖midpointPhase ξ * A * (midpointPhase ξ)ᴴ - A‖ ≤ ‖ξ‖ * ‖A‖ := by
-  have h : midpointPhase ξ * A * (midpointPhase ξ)ᴴ - A =
-      (midpointPhase ξ - 1) * A * (midpointPhase ξ)ᴴ + A * ((midpointPhase ξ - 1)ᴴ) := by
-    rw [conjTranspose_sub, conjTranspose_one]
-    noncomm_ring
-  have h₁ := norm_midpointPhase_sub_one_le ξ
-  have h₂ : ‖(midpointPhase ξ - 1)ᴴ‖ ≤ ‖ξ‖ / 2 := by
-    rwa [l2_opNorm_conjTranspose]
-  have h₃ := norm_conjTranspose_midpointPhase_le ξ
-  rw [h]
-  refine (norm_add_le _ _).trans ?_
-  calc ‖(midpointPhase ξ - 1) * A * (midpointPhase ξ)ᴴ‖ + ‖A * (midpointPhase ξ - 1)ᴴ‖
-      ≤ ‖midpointPhase ξ - 1‖ * ‖A‖ * ‖(midpointPhase ξ)ᴴ‖ + ‖A‖ * ‖(midpointPhase ξ - 1)ᴴ‖ :=
-        add_le_add ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _)
-          (norm_nonneg _))) (norm_mul_le _ _)
-    _ ≤ ‖ξ‖ / 2 * ‖A‖ * 1 + ‖A‖ * (‖ξ‖ / 2) := by gcongr
-    _ = ‖ξ‖ * ‖A‖ := by ring
-
-/-- **The change of phases costs a factor `|ξ|`**: if `f = O(g)` along `l`, then
-`D(ξ) f(ξ) D(ξ)^* - f(ξ) = O(|ξ| g(ξ))` (`norm_midpointPhase_mul_mul_conjTranspose_sub_le`). -/
-theorem isBigO_midpointPhase_mul_mul_conjTranspose_sub {l : Filter (EuclideanSpace ℝ ι)}
-    {f : EuclideanSpace ℝ ι → Matrix ι ι ℂ} {g : EuclideanSpace ℝ ι → ℝ} (hf : f =O[l] g) :
-    (fun ξ ↦ midpointPhase ξ * f ξ * (midpointPhase ξ)ᴴ - f ξ) =O[l] fun ξ ↦ ‖ξ‖ * g ξ := by
-  refine (IsBigO.of_bound 1 (Eventually.of_forall fun ξ ↦ ?_)).trans
-    ((isBigO_refl (fun ξ : EuclideanSpace ℝ ι ↦ ‖ξ‖) l).mul hf.norm_left)
-  rw [one_mul, norm_mul, norm_norm, norm_norm]
-  exact norm_midpointPhase_mul_mul_conjTranspose_sub_le ξ (f ξ)
-
-end Phase
 
 /-! ### The increment of a lattice bubble -/
 
@@ -227,7 +166,7 @@ vanishing of the affine part): as `ξ → 0`, `ξ ≠ 0`,
 `-½ (T_v(ξ) - B_v(ξ)) + (T_gh(ξ) - B_gh(ξ)) =
 2κ (¼ (I_v(ξ) - I_v(0)) - ½ (I_gh(ξ) - I_gh(0))) + O(|ξ|²)`.
 
-The ghost bubble is `B_gh = κ D I_gh D^*` at `ξ ≢ 0`
+The ghost bubble is `B_gh = κ D I_gh D^*`
 (`latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols`), so that
 `B_gh(ξ) = κ D I_gh(0) D^* + κ (I_gh(ξ) - I_gh(0)) + κ (D ΔI D^* - ΔI)` with
 `D ΔI D^* - ΔI = O(|ξ| · |ξ|)` (`isBigO_midpointPhase_mul_mul_conjTranspose_sub`,
@@ -258,10 +197,9 @@ theorem feynmanGaugeTadpoleBubble_sub_feynmanBubbles_isBigO [ConnectedSpace G.ca
         (nhdsWithin_le_nhds (s := {0}ᶜ)))).const_smul_left
       (killingConstant G.lieInput_of_compactSpace)
   simp only [← sq] at hP
-  refine ((feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO G hsimple).sub hP).congr' ?_
-    EventuallyEq.rfl
-  filter_upwards [eventually_nhdsNE_zero_momentumDist_pos] with ξ hξ
-  rw [latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols _ hξ, Pi.smul_apply, mul_sub, sub_mul]
+  refine ((feynmanGaugeVectorHalf_add_ghostAffinePart_isBigO G hsimple).sub hP).congr_left
+    fun ξ ↦ ?_
+  rw [latticeBubble_oneLoopBubbleNumerator_bareGhostSymbols, Pi.smul_apply, mul_sub, sub_mul]
   module
 
 end Expansion
