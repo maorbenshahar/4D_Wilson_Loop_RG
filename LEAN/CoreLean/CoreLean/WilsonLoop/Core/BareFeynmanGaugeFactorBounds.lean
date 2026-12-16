@@ -425,10 +425,10 @@ include hL hL₀ hfst
 
 /-- **The channel of `(S_D 𝒲)₂` with the internal lines at `p' + p` has singularities of degree at
 most `3` at `p' ≡ 0, -p`** (Supplement `S-prop:bare-polarisation`, Step 2: the terms of
-`I(ℓ, ξ)`, singular at `ℓ = 0` and `ℓ = -ξ` only): on the regular pairs of `{0, 1}` with `p` in a
-compact set `L` of momenta `p ≢ 0` and `p'` bounded, `bareFeynmanGaugeFactorVertexAdd` is
-`O(d(p')⁻³ + d(p' + p)⁻³)`.  Its six products are monomials in `d(p')`, `d(p' + p)` of degree at
-most `3` at each point, after `𝐇₀ D₀ = 0` and `D₀ᵀ 𝐇₀ = 0`
+`I(ℓ, ξ)` with the internal lines at `ℓ + ξ`, singular at `ℓ = 0` and `ℓ = -ξ`): on the regular
+pairs of `{0, 1}` with `p` in a compact set `L` of momenta `p ≢ 0` and `p'` bounded,
+`bareFeynmanGaugeFactorVertexAdd` is `O(d(p')⁻³ + d(p' + p)⁻³)`.  Its six products are monomials
+in `d(p')`, `d(p' + p)` of degree at most `3` at each point, after `𝐇₀ D₀ = 0` and `D₀ᵀ 𝐇₀ = 0`
 (`isBigO_bareSchurHessianSymbols_s₁_comp`, `isBigO_comp_bareSchurHessianSymbols_s₁'_add`). -/
 theorem isBigO_bareFeynmanGaugeFactorVertexAdd (hlL : l ≤ 𝓟 (regularPairs {0, 1} L)) :
     (fun x ↦ LinearMap.toContinuousLinearMap

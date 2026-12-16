@@ -15,10 +15,12 @@ channels,
 * `bareFeynmanGaugeFactorVertexSub`: the products with the internal lines at `p' - p`, singular
   at `p' ≡ 0, p` only;
 
-and `bareFeynmanGaugeFactorSymbols_s₂_eq_add` writes the vertex as their sum.  The source's
-integrand `I(ℓ, ξ)` of Step 2 has all its internal lines at `ℓ` and `ℓ + ξ`: it reads the second
-channel at `ℓ + ξ` (`Core/FeynmanGaugeFactorSplitting.lean`), which leaves the integral over the
-Brillouin zone unchanged by periodicity.
+and `bareFeynmanGaugeFactorSymbols_s₂_eq_add` writes the vertex as their sum.  The source
+bounds the terms of its integrand `I(ℓ, ξ)` with `a = |ℓ|` and `a' = |ℓ + ξ|`; in the second
+channel `a'` is `|ℓ - ξ|`.  The integrand, the trace formula `feynmanGaugeFactorIntegrandSymbol`,
+splits accordingly (`feynmanGaugeFactorIntegrandSymbol_eq`, in
+`Core/FeynmanGaugeFactorSplitting.lean`), with the three singular points `ℓ ≡ 0, ±ξ`; the bounds
+of the channels are in `Core/BareFeynmanGaugeFactorBounds.lean`.
 
 ## Main definitions
 

@@ -36,7 +36,6 @@ factors are counted with `Asymptotics.IsBigO` by adding exponents.
   singular points is bounded by the sum over more.
 * `IsInfiniteVolumeIntegrand.singularPointsSeparated_neg_pair`: the singular points `p' ≡ p, 0`
   are separated when `p ≢ 0`.
-* `eventually_momentumDist_pos`: the small momenta `p ≠ 0` are not periods.
 * `isBigO_fst_one`, `isBigO_snd_one`: on the regular pairs of the Brillouin zone with `p` in a
   compact set, the momenta are bounded.
 
@@ -46,7 +45,7 @@ factors are counted with `Asymptotics.IsBigO` by adding exponents.
 -/
 
 open Asymptotics Filter Set
-open scoped Real Topology
+open scoped Real
 
 namespace CoreLean.WilsonLoop
 
@@ -263,15 +262,6 @@ theorem isBigO_momentumMonomial_sum_of_adjacent {L : Set (EuclideanSpace ℝ ι)
     rcases hj with rfl | rfl <;> rcases hk with rfl | rfl | rfl <;> simp_all
 
 /-! ### The momenta of the regular pairs -/
-
-/-- **The small momenta `p ≠ 0` are not periods**: `d(p) = |p| > 0` near `0`, off `0`. -/
-theorem eventually_momentumDist_pos :
-    ∀ᶠ p in 𝓝[≠] (0 : EuclideanSpace ℝ ι), 0 < momentumDist p := by
-  filter_upwards [nhdsWithin_le_nhds (Metric.closedBall_mem_nhds (0 : EuclideanSpace ℝ ι)
-    Real.pi_pos), self_mem_nhdsWithin] with p hp hp₀
-  rw [momentumDist_of_mem_cube fun i ↦ ((Real.norm_eq_abs _).symm.trans_le
-    (PiLp.norm_apply_le p i)).trans (mem_closedBall_zero_iff.1 hp)]
-  exact norm_pos_iff.2 hp₀
 
 /-- On the pairs with `p'` in the Brillouin zone, `p'` is bounded. -/
 theorem isBigO_fst_one {S : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)}
