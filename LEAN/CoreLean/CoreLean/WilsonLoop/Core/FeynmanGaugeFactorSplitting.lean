@@ -141,7 +141,7 @@ immaterial.
 **Sorried**: the splitting `𝐇 D = 𝒩_U(J)` and the bounds of the vertices of Step 3 are not
 formalised. -/
 theorem nonempty_quadraticInfraredSplitting_feynmanGaugeFactorRoutedIntegrand :
-    Nonempty (QuadraticInfraredSplitting (n := 3)
+    Nonempty (QuadraticInfraredSplitting (n := 3) {0, 1}
       (feynmanGaugeFactorRoutedIntegrand G.lieInput_of_compactSpace)) := by
   sorry
 
@@ -153,7 +153,7 @@ momenta with the bounds of Step 3.  The integrand is the source's `I(ℓ, ξ)`
 `infiniteVolumeIntegral_feynmanGaugeFactorRoutedIntegrand`). -/
 theorem exists_quadraticInfraredSplitting_feynmanGaugeFactor :
     ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
-      Nonempty (QuadraticInfraredSplitting (n := 3) M) ∧
+      Nonempty (QuadraticInfraredSplitting (n := 3) {0, 1} M) ∧
         ∀ᶠ ξ in 𝓝[≠] 0, infiniteVolumeIntegral M ξ = infiniteVolumeIntegral
           (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace) ξ :=
   ⟨_, nonempty_quadraticInfraredSplitting_feynmanGaugeFactorRoutedIntegrand G,

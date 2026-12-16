@@ -6,10 +6,11 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 # Integrals over the Brillouin zone which are `O(|ξ|²)`: the inner and the outer region
 
 Supplement `S-prop:bare-polarisation`, Step 3: the integral `∫_{[-π, π]^d} I(ℓ, ξ) d^dℓ` of an
-integrand with singularities at `ℓ = 0` and `ℓ = -ξ` is `O(|ξ|²)` as `ξ → 0` when
+integrand with singularities at the points `ℓ = -kξ`, `k` in a finite set `K ⊆ ℤ` (the source's
+`ℓ = 0` and `ℓ = -ξ`, `K = {0, 1}`), is `O(|ξ|²)` as `ξ → 0` when
 
 * in the inner region around `0` of size `2|ξ|` the integrand is bounded by
-  `C |ξ|^{s + 2 - d} (|ℓ|^{-s} + |ℓ + ξ|^{-s})` with `s < d`: the inner region contributes
+  `C |ξ|^{s + 2 - d} Σ_{k ∈ K} |ℓ + kξ|^{-s}` with `s < d`: the inner region contributes
   `O(|ξ|²)` by scaling;
 * in the outer region the integrand is a remainder bounded by `C |ξ|^{t + 2 - d} |ℓ|^{-t}` with
   `t > d`, which contributes `O(|ξ|²)` since `|ℓ| ≥ 2|ξ|` there, plus a sum of total derivatives
@@ -26,11 +27,13 @@ gives the bound.
 
 ## Main definitions
 
-* `QuadraticInfraredSplitting M`: the splitting of an integrand `M(ℓ, ξ)` at small `ξ` into an
+* `QuadraticInfraredSplitting K M`: the splitting of an integrand `M(ℓ, ξ)` at small `ξ` into an
   inner part, an outer remainder and total derivatives, with the bounds of Step 3.
 
 ## Main statements
 
+* `QuadraticInfraredSplitting.mono`: a splitting with the singular points `-kξ`, `k ∈ K`, is one
+  with the singular points `-kξ`, `k ∈ K'`, for `K ⊆ K'`.
 * `QuadraticInfraredSplitting.exists_norm_setIntegral_inner_le`,
   `QuadraticInfraredSplitting.exists_norm_setIntegral_rem_le`,
   `QuadraticInfraredSplitting.norm_setIntegral_potDeriv_le`: the inner part, the remainder and the
@@ -45,10 +48,15 @@ off the small cube the total derivatives integrate to boundary terms on its face
 the fundamental theorem of calculus, without the divergence theorem on the sphere.  The bounds
 of the source hold on the whole zone, so the choice of the region changes nothing.  The inner
 bounds of the source, `C (a + a')^m a^{-p} a'^{-q}` with `a + a' ≤ C|ξ|`, take the single form
-`C |ξ|^{s + 2 - d} (|ℓ|^{-s} + |ℓ + ξ|^{-s})` since `max(a, a') ≥ |ξ|/2` and, on the inner
-cube, `a + a' ≤ C|ξ|` (to trade the factors `(a + a')^m` and the regular one of `a^{-p}`,
+`C |ξ|^{s + 2 - d} (|ℓ|^{-s} + |ℓ + ξ|^{-s})` (`K = {0, 1}`) since `max(a, a') ≥ |ξ|/2` and, on
+the inner cube, `a + a' ≤ C|ξ|` (to trade the factors `(a + a')^m` and the regular one of `a^{-p}`,
 `a'^{-q}` for powers of `|ξ|`); similarly
 `|ξ|⁴ a⁻⁶ ≤ |ξ|³ a⁻⁵ / 2` on the outer region.
+
+The singular points are `ℓ = -kξ` for `k` in a finite set `K` of integers, as in
+`IsInfiniteVolumeIntegrand`: the trace formula of a one-loop integrand read off a symmetric vertex
+has, besides the source's `ℓ = 0` and `ℓ = -ξ`, the point `ℓ = ξ` of the products in which the
+conjugate plane wave acts first (`K = {-1, 0, 1}`).
 
 ## References
 
@@ -70,8 +78,8 @@ variable {n : ℕ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 `O(|ξ|²)`** (Supplement `S-prop:bare-polarisation`, Step 3, in dimension `d = n + 1`): for
 `0 < |ξ| ≤ radius`,
 
-* on the inner cube `[-2|ξ|, 2|ξ|]^d`, off the singular points `ℓ = 0, -ξ`,
-  `‖M(ℓ, ξ)‖ ≤ C |ξ|^{s + 2 - d} (|ℓ|^{-s} + |ℓ + ξ|^{-s})` with `0 ≤ s < d` (`innerExp`);
+* on the inner cube `[-2|ξ|, 2|ξ|]^d`, off the singular points `ℓ = -kξ`, `k ∈ K`,
+  `‖M(ℓ, ξ)‖ ≤ C |ξ|^{s + 2 - d} Σ_{k ∈ K} |ℓ + kξ|^{-s}` with `s < d` (`innerExp`);
 * on the rest of the Brillouin zone `[-π, π]^d`, `M(ℓ, ξ) = R(ℓ, ξ) + Σ_μ ∂_μ Φ_μ(ξ, ℓ)` with
   `‖R(ℓ, ξ)‖ ≤ C |ξ|^{t + 2 - d} |ℓ|^{-t}`, `t > d` (`outerExp`), and with `Φ_μ(ξ, ·)` periodic of
   period `2π` in the direction `e_μ`, with the partial derivative `∂_μ Φ_μ(ξ, ·)` off the open
@@ -79,11 +87,12 @@ variable {n : ℕ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   zone.
 
 In the source (`d = 4`, `s = 3`, `t = 5`) the inner bounds are those of the five terms of
-`I(ℓ, ξ)` (Step 2), the remainder is `I_quad + (θ₁(ℓ, ξ) - θ₁(ℓ, 0))[b̂, Ĵ₁]` plus the term of
-`J₂`, which vanishes, and the total derivatives are `θ₁(ℓ, 0)[b̂, Ĵ₁] = Σ C_{μν} ∂_{ℓ_μ} Φ_ν(ℓ)`
-with `|C_{μν}| ≤ C |ξ|²`, absorbed here into `Φ_μ(ξ, ℓ) = Σ_ν C_{μν}(ξ) Φ_ν(ℓ)`.  The inner region
+`I(ℓ, ξ)` (Step 2), with `K = {0, 1}`, the remainder is
+`I_quad + (θ₁(ℓ, ξ) - θ₁(ℓ, 0))[b̂, Ĵ₁]` plus the term of `J₂`, which vanishes, and the total
+derivatives are `θ₁(ℓ, 0)[b̂, Ĵ₁] = Σ C_{μν} ∂_{ℓ_μ} Φ_ν(ℓ)` with `|C_{μν}| ≤ C |ξ|²`, absorbed
+here into `Φ_μ(ξ, ℓ) = Σ_ν C_{μν}(ξ) Φ_ν(ℓ)`.  The inner region
 is a cube rather than the ball of the source (see the implementation notes of the file). -/
-structure QuadraticInfraredSplitting
+structure QuadraticInfraredSplitting (K : Finset ℤ)
     (M : EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1)) → V) where
   /-- The momenta `0 < |ξ| ≤ radius` at which the splitting holds. -/
   radius : ℝ
@@ -106,9 +115,9 @@ structure QuadraticInfraredSplitting
   /-- The integrand is integrable on the Brillouin zone. -/
   integrableOn_cube (ξ) : 0 < ‖ξ‖ → ‖ξ‖ ≤ radius → IntegrableOn (M · ξ) (cube (Fin (n + 1)) π)
   /-- The bound in the inner region. -/
-  norm_le_inner (ξ) : 0 < ‖ξ‖ → ‖ξ‖ ≤ radius → ∀ ℓ ∈ cube (Fin (n + 1)) (2 * ‖ξ‖), ℓ ≠ 0 →
-    ℓ + ξ ≠ 0 →
-      ‖M ℓ ξ‖ ≤ const * ‖ξ‖ ^ (innerExp + 1 - n) * (‖ℓ‖ ^ (-innerExp) + ‖ℓ + ξ‖ ^ (-innerExp))
+  norm_le_inner (ξ) : 0 < ‖ξ‖ → ‖ξ‖ ≤ radius → ∀ ℓ ∈ cube (Fin (n + 1)) (2 * ‖ξ‖),
+    (∀ k ∈ K, ℓ + k • ξ ≠ 0) →
+      ‖M ℓ ξ‖ ≤ const * ‖ξ‖ ^ (innerExp + 1 - n) * ∑ k ∈ K, ‖ℓ + k • ξ‖ ^ (-innerExp)
   /-- In the outer region the integrand is the remainder plus the total derivatives. -/
   eq_outer (ξ) : 0 < ‖ξ‖ → ‖ξ‖ ≤ radius →
     ∀ ℓ ∈ cube (Fin (n + 1)) π \ cube (Fin (n + 1)) (2 * ‖ξ‖),
@@ -132,15 +141,27 @@ structure QuadraticInfraredSplitting
 
 namespace QuadraticInfraredSplitting
 
-variable [CompleteSpace V]
+variable {K K' : Finset ℤ}
   {M : EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1)) → V}
-  (h : QuadraticInfraredSplitting M)
+
+/-- **More singular points**: a splitting with the singular points `ℓ = -kξ`, `k ∈ K`, is a
+splitting with the singular points `ℓ = -kξ`, `k ∈ K'`, for `K ⊆ K'`. -/
+def mono (h : QuadraticInfraredSplitting K M) (hK : K ⊆ K') : QuadraticInfraredSplitting K' M where
+  __ := h
+  norm_le_inner ξ hξ hξr ℓ hℓ hℓK := by
+    refine (h.norm_le_inner ξ hξ hξr ℓ hℓ fun k hk ↦ hℓK k (hK hk)).trans ?_
+    have := h.const_nonneg
+    exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg hK
+      fun _ _ _ ↦ by positivity) (by positivity)
+
+variable [CompleteSpace V] (h : QuadraticInfraredSplitting K M)
 include h
 
 omit [CompleteSpace V] in
 /-- **The inner region contributes `O(|ξ|²)`** (Supplement `S-prop:bare-polarisation`, Step 3,
-"In the inner region"): by scaling, `∫_{|ℓ| ≤ c|ξ|} |ℓ|^{-s} = σ (c|ξ|)^{d-s} / (d - s)`
-(`setIntegral_closedBall_norm_rpow`), and similarly for `|ℓ + ξ|^{-s}`. -/
+"In the inner region"): by scaling,
+`∫_{|ℓ| ≤ c|ξ|} |ℓ + kξ|^{-s} ≤ σ ((c + |k|)|ξ|)^{d-s} / (d - s)`
+(`setIntegral_closedBall_norm_add_rpow_le`) for each singular point `-kξ`. -/
 theorem exists_norm_setIntegral_inner_le :
     ∃ C, ∀ ξ : EuclideanSpace ℝ (Fin (n + 1)), 0 < ‖ξ‖ → ‖ξ‖ ≤ h.radius →
       ‖∫ ℓ in cube (Fin (n + 1)) (2 * ‖ξ‖), M ℓ ξ‖ ≤ C * ‖ξ‖ ^ 2 := by
@@ -149,6 +170,7 @@ theorem exists_norm_setIntegral_inner_le :
   set c := 2 * √(n + 1 : ℕ)
   have hσ : 0 ≤ σ := measureReal_nonneg
   have hs : s < n + 1 := h.innerExp_lt
+  have hd : 0 < -s + (n + 1) := by linarith
   have hdim : (Module.finrank ℝ (EuclideanSpace ℝ (Fin (n + 1))) : ℝ) = n + 1 := by
     rw [finrank_euclideanSpace_fin]
     push_cast
@@ -156,59 +178,57 @@ theorem exists_norm_setIntegral_inner_le :
   have hp : -(Module.finrank ℝ (EuclideanSpace ℝ (Fin (n + 1))) : ℝ) < -s := by
     rw [hdim]
     linarith
-  refine ⟨h.const * (σ * ((c ^ (-s + (n + 1)) + (c + 1) ^ (-s + (n + 1))) / (-s + (n + 1)))),
+  refine ⟨h.const * ∑ k ∈ K, σ * ((c + |(k : ℝ)|) ^ (-s + (n + 1)) / (-s + (n + 1))),
     fun ξ hξ hξr ↦ ?_⟩
   set R := c * ‖ξ‖
   have hR : 0 ≤ R := by positivity
+  have hint (k : ℤ) : IntegrableOn (fun ℓ : EuclideanSpace ℝ (Fin (n + 1)) ↦ ‖ℓ + k • ξ‖ ^ (-s))
+      (closedBall 0 R) :=
+    integrableOn_closedBall_norm_add_rpow volume hp _
   set g : EuclideanSpace ℝ (Fin (n + 1)) → ℝ :=
-    fun ℓ ↦ h.const * ‖ξ‖ ^ (s + 1 - n) * (‖ℓ‖ ^ (-s) + ‖ℓ + ξ‖ ^ (-s))
+    fun ℓ ↦ h.const * ‖ξ‖ ^ (s + 1 - n) * ∑ k ∈ K, ‖ℓ + k • ξ‖ ^ (-s)
   have hg : IntegrableOn g (closedBall 0 R) :=
-    (((integrableOn_ball_norm_rpow volume hp (R + 1)).mono_set
-      (closedBall_subset_ball (by linarith))).add
-        (integrableOn_closedBall_norm_add_rpow volume hp ξ)).const_mul _
+    (integrable_finsetSum K fun k _ ↦ hint k).const_mul _
   -- the cube lies in the ball of radius `2 √d |ξ|`
   have hcube : cube (Fin (n + 1)) (2 * ‖ξ‖) ⊆ closedBall 0 R := by
     refine cube_subset_closedBall.trans (closedBall_subset_closedBall ?_)
     rw [Fintype.card_fin]
     exact (mul_right_comm _ _ _).le
-  -- the bound holds off the singular points `ℓ = 0, -ξ`
-  have hae : ∀ᵐ ℓ ∂(volume : Measure (EuclideanSpace ℝ (Fin (n + 1)))), ℓ ≠ 0 ∧ ℓ ≠ -ξ := by
-    filter_upwards [compl_mem_ae_iff.2 (measure_singleton (μ := volume) 0),
-      compl_mem_ae_iff.2 (measure_singleton (μ := volume) (-ξ))] with ℓ h₁ h₂
-    exact ⟨h₁, h₂⟩
+  -- the bound holds off the singular points `ℓ = -kξ`
+  have hae : ∀ᵐ ℓ ∂(volume : Measure (EuclideanSpace ℝ (Fin (n + 1)))),
+      ∀ k ∈ K, ℓ + k • ξ ≠ 0 := by
+    refine (ae_ball_iff K.countable_toSet).2 fun k _ ↦ ?_
+    filter_upwards [compl_mem_ae_iff.2 (measure_singleton (μ := volume) (-(k • ξ)))] with ℓ hℓ
+    exact fun h₀ ↦ hℓ (eq_neg_of_add_eq_zero_left h₀)
   have hle := norm_integral_le_of_norm_le (hg.mono_set hcube) (by
     filter_upwards [ae_restrict_mem measurableSet_cube, ae_restrict_of_ae hae] with ℓ hℓ hℓ'
-    exact h.norm_le_inner ξ hξ hξr ℓ hℓ hℓ'.1 fun h₀ ↦ hℓ'.2 (eq_neg_of_add_eq_zero_left h₀))
+    exact h.norm_le_inner ξ hξ hξr ℓ hℓ hℓ')
   refine hle.trans ((setIntegral_mono_set hg (.of_forall fun ℓ ↦ by
     have := h.const_nonneg
     dsimp only [g]
     positivity) (.of_forall fun _ hℓ ↦ hcube hℓ)).trans ?_)
-  have hI₁ := setIntegral_closedBall_norm_rpow (volume : Measure (EuclideanSpace ℝ
-    (Fin (n + 1)))) hp hR
-  have hI₂ := setIntegral_closedBall_norm_add_rpow_le (volume : Measure (EuclideanSpace ℝ
-    (Fin (n + 1)))) hp hR ξ
-  rw [hdim] at hI₁ hI₂
-  have hR₁ : IntegrableOn (fun ℓ : EuclideanSpace ℝ (Fin (n + 1)) ↦ ‖ℓ‖ ^ (-s))
-      (closedBall 0 R) :=
-    (integrableOn_ball_norm_rpow volume hp (R + 1)).mono_set
-      (closedBall_subset_ball (by linarith))
-  have hR₂ := integrableOn_closedBall_norm_add_rpow volume hp ξ (r := R)
-  simp only [g]
-  rw [integral_const_mul, integral_add hR₁ hR₂, hI₁]
-  have hd : 0 < -s + (n + 1) := by linarith
+  -- each singular point contributes `σ ((c + |k|)|ξ|)^{d-s} / (d - s)`
+  have hk (k : ℤ) : ∫ ℓ in closedBall 0 R, ‖ℓ + k • ξ‖ ^ (-s) ≤
+      σ * ((c + |(k : ℝ)|) ^ (-s + (n + 1)) / (-s + (n + 1))) * ‖ξ‖ ^ (-s + (n + 1)) := by
+    have := setIntegral_closedBall_norm_add_rpow_le (volume : Measure (EuclideanSpace ℝ
+      (Fin (n + 1)))) hp hR (k • ξ)
+    rw [hdim, norm_zsmul ℝ, Real.norm_eq_abs, show R + |(k : ℝ)| * ‖ξ‖ = (c + |(k : ℝ)|) * ‖ξ‖
+      by ring, Real.mul_rpow (by positivity) hξ.le] at this
+    exact this.trans_eq (by ring)
   have hξs : ‖ξ‖ ^ (s + 1 - n) * ‖ξ‖ ^ (-s + (n + 1)) = ‖ξ‖ ^ 2 := by
     rw [← Real.rpow_add hξ]
     norm_num [show s + 1 - n + (-s + (n + 1)) = 2 by ring]
   have hc := h.const_nonneg
-  calc h.const * ‖ξ‖ ^ (s + 1 - n) *
-        (σ * (R ^ (-s + (n + 1)) / (-s + (n + 1))) + ∫ ℓ in closedBall 0 R, ‖ℓ + ξ‖ ^ (-s))
-      ≤ h.const * ‖ξ‖ ^ (s + 1 - n) * (σ * (R ^ (-s + (n + 1)) / (-s + (n + 1))) +
-          σ * ((R + ‖ξ‖) ^ (-s + (n + 1)) / (-s + (n + 1)))) := by
-        gcongr
-    _ = h.const * (σ * ((c ^ (-s + (n + 1)) + (c + 1) ^ (-s + (n + 1))) / (-s + (n + 1)))) *
+  simp only [g]
+  rw [integral_const_mul, integral_finsetSum _ fun k _ ↦ hint k]
+  calc h.const * ‖ξ‖ ^ (s + 1 - n) * ∑ k ∈ K, ∫ ℓ in closedBall 0 R, ‖ℓ + k • ξ‖ ^ (-s)
+      ≤ h.const * ‖ξ‖ ^ (s + 1 - n) * ∑ k ∈ K,
+          σ * ((c + |(k : ℝ)|) ^ (-s + (n + 1)) / (-s + (n + 1))) * ‖ξ‖ ^ (-s + (n + 1)) := by
+        gcongr with k
+        exact hk k
+    _ = h.const * (∑ k ∈ K, σ * ((c + |(k : ℝ)|) ^ (-s + (n + 1)) / (-s + (n + 1)))) *
           (‖ξ‖ ^ (s + 1 - n) * ‖ξ‖ ^ (-s + (n + 1))) := by
-        rw [show R + ‖ξ‖ = (c + 1) * ‖ξ‖ by ring, Real.mul_rpow (by positivity) hξ.le,
-          Real.mul_rpow (by positivity) hξ.le]
+        rw [← Finset.sum_mul]
         ring
     _ = _ := by rw [hξs]
 
