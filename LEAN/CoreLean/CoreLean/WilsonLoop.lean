@@ -55,6 +55,7 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.BarePolarisationBubbles
+import CoreLean.WilsonLoop.Core.BareSchurHessianSandwich
 import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
 import CoreLean.WilsonLoop.Core.BareVertexFamily
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
