@@ -726,6 +726,7 @@ import CoreLean.WilsonLoop.Core.WallConnectedSets
 import CoreLean.WilsonLoop.Core.WallGraph
 import CoreLean.WilsonLoop.Core.WindowCosetTerm
 import CoreLean.WilsonLoop.Core.WindowIdentity
+import CoreLean.WilsonLoop.Core.WindowLevelLift
 import CoreLean.WilsonLoop.Core.WindowLimit
 import CoreLean.WilsonLoop.Core.WordExpansionOrderZero
 import CoreLean.WilsonLoop.Core.WordExpansionStep
