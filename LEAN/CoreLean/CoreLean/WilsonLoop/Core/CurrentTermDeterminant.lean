@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 import CoreLean.WilsonLoop.Core.LevelOperatorsCast
+import CoreLean.WilsonLoop.Core.StepGammaCosets
 import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
@@ -26,10 +27,11 @@ the levels at `U(B)` which the source's step (b) adds to it:
   𝐆^{(2)}(B')` … the integral … is `Z^{(k)}[h]` up to a constant");
 
 and the facts on the data of the levels at a gauge field which the identity needs: the
-configuration lies in `G^c`, the current is upstream's current of the configuration, and the
 real current `J(U)` of the level reads back as the current of the data, and the real `h` of the
-data is the `h` of the chain, transported (`levelUnitData_U_mem_complexified`, `levelUnitData_J`,
-`valForm1L2_levelCurrent`, `gaugeInvariantHessian_levelUnitData`).
+data is the `h` of the chain, transported (`valForm1L2_levelCurrent`,
+`gaugeInvariantHessian_levelUnitData`; the configuration lies in `G^c` and the current is
+upstream's current of the configuration, `levelUnitData_U_mem_complexified`, `levelUnitData_J` in
+`Core/StepGammaCosets.lean`).
 
 ## Main definitions
 
@@ -43,7 +45,7 @@ data is the `h` of the chain, transported (`levelUnitData_U_mem_complexified`, `
 
 * `ZeroCouplingSetting.eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig`:
   the form of `Γ^{(j)}(U(B), 0)` is positive definite on the blocks of the cosets `𝒪 ≠ ℤp` near
-  `B = 0`; **sorried**.
+  `B = 0`, from the regularity of these blocks in `B` (`Core/StepGammaCosets.lean`, sorried there).
 * `ZeroCouplingSetting.eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`: near
   `B = 0` the block of `Γ^{(j)}(U(B), 0)` is the gauge-fixed form of the level with a Jacobian
   `c` which does not depend on `B`; **sorried**.  Given the positivity of the block it is
@@ -92,22 +94,6 @@ namespace ZeroCouplingSetting
 variable (P : ZeroCouplingSetting G L)
 
 /-! ### The data of the levels at a gauge field -/
-
-variable {P} in
-/-- **The configuration of the data of a level lies in `G^c`** at a gauge field with values in
-`G`, which lies in `G^c` for a connected `G` (`GaugeGroup.carrier_le_complexified`). -/
-theorem levelUnitData_U_mem_complexified [ConnectedSpace G.carrier] {n m j : ℕ} (hj : j ≤ n)
-    {U : Config N (P.chainScales n m).size} (hU : LatticeKappa.IsGField G U) (μ : Fin 4)
-    (x : Site (SequenceAverages.N0 (P.levelSeq n m j hj))) :
-    (P.levelUnitData n m j hj U).U μ x ∈ G.complexified :=
-  G.carrier_le_complexified ((LatticeKappa.isGField_cast _).2 hU μ x)
-
-/-- **The current of the data of a level is upstream's current of its configuration** (Core
-`def:unit-form`(ii)), at its spacing `PairConcrete.aC` (`DomainSeq.cast_current_spacing_zero`). -/
-theorem levelUnitData_J (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
-    (P.levelUnitData n m j hj U).J = current (PairConcrete.aC (P.levelSeq n m j hj))
-      G.lieInput_of_compactSpace (P.levelUnitData n m j hj U).U :=
-  DomainSeq.cast_current_spacing_zero _ _ j U
 
 variable {P} in
 /-- **The real current of a level reads back as the current of its data** at a gauge field with
@@ -224,17 +210,18 @@ cosets of `q` near `B = 0`, which are invariant under `T_p`.
 The statement is on the blocks of the cosets `𝒪 ≠ ℤp`, not on all the star bonds: `Γ(U, 0)` is
 built from `h`, which contains `Π_D = D φ` with `φ` the Drazin inverse of the compressed `DᵀD`, and
 at `U = 1` the constants lie in the kernel of `D`, so that `h(U(B))` has no limit at `B = 0` on the
-block of `ℤp` (its limit along a ray depends on the direction).  On a block of a coset `𝒪 ≠ ℤp`,
-which `U(B)` preserves, `D(U(B))` is injective near `B = 0` as `D(1)` is
-(`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that the Drazin inverses
-there are the inverses of the blocks and continuous at `B = 0`.  At `B = 0` the configuration is
-`1`, whose current is `0`, so that `Γ(1, 0)_𝒪 = Γ(1)_𝒪` (`stepUnitForm_current_eq_unitForm`,
-`eventually_landauInvertible_levelUnitData_chainLandauConfig`), which is positive definite in the
-real regime (`eventually_isRealRegime_levelUnitData_chainLandauConfig`); and positive definiteness
-on a fixed finite-dimensional block is an open condition.  The proof needs that `Γ(U, 0)`
-commutes with the translations of `T_p`
-(`PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map`, `Transport.stepG1_eq`,
-`Transport.stepH1_eq`). -/
+block of `ℤp` (its limit along a ray depends on the direction).
+
+This is `eventually_isBlochPosDef_stepGamma_zero_levelUnitData_chainLandauConfig` along the average
+`planeWaveAverage` over `T_p`, whose values are fixed by `T_p`
+(`fieldEquiv_translation_planeWaveAverage`): at `B = 0` the configuration is `1`, whose current is
+`0`, so that `Γ(1, 0) = Γ(1)` (`eventually_stepGamma_zero_levelUnitData_one`), which is positive
+definite in the real regime; on a block of a coset `𝒪 ≠ ℤp`, which `U(B)` preserves, the block of
+`Γ(U(B), 0)` is real analytic at `B = 0`
+(`eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig`, sorried:
+`D(U(B))` is injective on the block near `B = 0` as `D(1)` is, so that the Drazin inverses there
+are the inverses of the blocks); and positive definiteness on a fixed finite-dimensional block is
+an open condition (`Representation.IsBlochPosDef.eventually_nhds_of_blochBlockMap`). -/
 theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -246,14 +233,10 @@ theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig
                 (LieSpace G.lieInput_of_compactSpace)).IsBlochPosDef (planeWave q)
               ((P.levelUnitData n m j hj (P.windowConfig n m q B)).stepGamma
                 G.lieInput_of_compactSpace 0) O := by
-  have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
-  have _ := @eventually_isRealRegime_levelUnitData_chainLandauConfig
-  have _ := @stepUnitForm_current_eq_unitForm
-  have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
-  have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
-  have _ := @PairConcrete.Data.Transport.stepG1_eq
-  have _ := @PairConcrete.Data.Transport.stepH1_eq
-  sorry
+  filter_upwards [eventually_isBlochPosDef_stepGamma_zero_levelUnitData_chainLandauConfig]
+    with P h n m hm j hj q O hO
+  exact h n m hm (planeWaveAverage _ q) (AddMonoidHom.id _) (planeWave q)
+    (fun B _ hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO j hj
 
 /-- **The form of the step at the current `0` is the gauge-fixed form of the level on the kernel
 of the step, with a constant Jacobian** (Supplement `S-prop:current-terms`(b): "At `j = 0` the
