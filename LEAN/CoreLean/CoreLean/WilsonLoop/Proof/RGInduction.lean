@@ -206,6 +206,10 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- (β) eq:beta-definition: the moment of the step functional on the tori of the chain, from which
   -- `β_{k+1}` is the limit (`Core/StepBeta.lean`, planned), splits as in eq:beta-split.
   have _ := @ZeroCouplingSetting.eventually_polarisationBeta_stepFunctional
+  -- Its fluctuation integral is positive (it converges), and the old action read through the
+  -- averages is the total of the old terms (the nesting of minimisers).
+  have _ := @ZeroCouplingSetting.eventually_pos_stepFluctIntegral
+  have _ := @ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit
   sorry
 
 end WilsonLoop
