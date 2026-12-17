@@ -26,16 +26,16 @@ integrand alone, without the auxiliary `θ₁`, `𝒩_U` and `J`.
 ## Main definitions
 
 * `QuadraticInfraredDivergence Q`: on the Brillouin zone off `0`, `Q(ℓ, ξ)` is a sum of partial
-  derivatives `∂_μ Φ_μ(ξ, ℓ)` of potentials periodic in the direction `e_μ`, smooth off `0`, with
-  `‖Φ_μ(ξ, ℓ)‖ ≤ C |ξ|² |ℓ|^{1-d}`.
+  derivatives `∂_μ Φ_μ(ξ, ℓ)` of potentials periodic in the direction `e_μ`, with a continuous
+  partial derivative `∂_μ` off `0`, and with `‖Φ_μ(ξ, ℓ)‖ ≤ C |ξ|² |ℓ|^{1-d}`.
 * `QuadraticInfraredSplitting.ofTaylor`: the splitting of an integrand with an inner bound, which
   vanishes to the second order at `ξ = 0` with a bound of its third derivative in `ξ`, and whose
   part of second order is such a sum of total derivatives.
 
 ## Main statements
 
-* `EuclideanSpace.lt_norm_of_notMem_cube`, `EuclideanSpace.mem_cube_of_norm_le`: the cube
-  `[-a, a]^ι` lies between the balls of radii `a` and `a √|ι|`.
+* `norm_sub_taylor_le_of_notMem_cube`: off the cube `[-2|ξ|, 2|ξ|]^d`, the remainder of Taylor's
+  formula of order two in `ξ` is `O(|ξ|³ |ℓ|^{-(d+1)})`.
 * `QuadraticInfraredDivergence.integrableOn_potDeriv`: the partial derivatives are integrable off
   every small cube around `0`.
 
@@ -48,23 +48,6 @@ open Filter Set Metric Asymptotics MeasureTheory
 open scoped Topology Real
 
 noncomputable section
-
-namespace EuclideanSpace
-
-variable {ι : Type*} [Fintype ι] {a : ℝ} {x : EuclideanSpace ℝ ι}
-
-/-- A point outside the cube `[-a, a]^ι` has norm `> a`: one of its coordinates has. -/
-theorem lt_norm_of_notMem_cube (hx : x ∉ cube ι a) : a < ‖x‖ := by
-  obtain ⟨j, hj⟩ : ∃ j, a < |x j| := by
-    by_contra hc
-    exact hx fun j ↦ not_lt.1 fun hj ↦ hc ⟨j, hj⟩
-  exact hj.trans_le (PiLp.norm_apply_le x j)
-
-/-- A point of norm `≤ a` lies in the cube `[-a, a]^ι`. -/
-theorem mem_cube_of_norm_le (hx : ‖x‖ ≤ a) : x ∈ cube ι a :=
-  fun j ↦ (PiLp.norm_apply_le x j).trans hx
-
-end EuclideanSpace
 
 namespace CoreLean.WilsonLoop
 
@@ -123,16 +106,15 @@ theorem integrableOn_potDeriv (μ : Fin (n + 1)) (ξ : EuclideanSpace ℝ (Fin (
   have hK : IsCompact (cube (Fin (n + 1)) π \ ball 0 ρ) := isCompact_cube.diff isOpen_ball
   refine (((h.continuousOn_potDeriv μ ξ).mono (sdiff_subset_sdiff_right
     (singleton_subset_iff.2 (mem_ball_self hρ)))).integrableOn_compact hK).mono_set
-    (sdiff_subset_sdiff_right fun ℓ hℓ ↦ mem_cube_of_norm_le (mem_ball_zero_iff.1 hℓ).le)
+    (sdiff_subset_sdiff_right (ball_subset_closedBall.trans closedBall_subset_cube))
 
 end QuadraticInfraredDivergence
 
 /-! ### The splitting from the Taylor expansion -/
 
-namespace QuadraticInfraredSplitting
+section Taylor
 
-variable [CompleteSpace V] {K : Finset ℤ}
-  {M : EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1)) → V}
+variable [CompleteSpace V] {M : EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1)) → V}
 
 /-- **The outer remainder of Taylor's formula** (Supplement `S-prop:bare-polarisation`, Step 3,
 "In the outer region"): if `M(ℓ, ·)` vanishes to the second order at `0`, is of class `C³` on the
@@ -163,6 +145,13 @@ theorem norm_sub_taylor_le_of_notMem_cube {r C : ℝ} {ℓ ξ : EuclideanSpace �
   rw [zero_add] at h
   exact h.trans_eq (by ring)
 
+end Taylor
+
+namespace QuadraticInfraredSplitting
+
+variable [CompleteSpace V] {K : Finset ℤ}
+  {M : EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1)) → V}
+
 /-- **A splitting from the Taylor expansion in the external momentum** (Supplement
 `S-prop:bare-polarisation`, Step 3), in dimension `d = n + 1`: for `0 < |ξ| ≤ r`, an integrand
 `M(ℓ, ξ)` has a splitting with the outer exponent `t = d + 1` if
@@ -176,7 +165,7 @@ theorem norm_sub_taylor_le_of_notMem_cube {r C : ℝ} {ℓ ξ : EuclideanSpace �
 
 The remainder of the outer region is `M(ℓ, ξ) - ½ D²_ξ M(ℓ, 0)(ξ, ξ)`, bounded by Taylor's
 formula (`norm_sub_taylor_le_of_notMem_cube`). -/
-def ofTaylor {r C s : ℝ} (hr : 0 < r) (hC : 0 ≤ C) (hs : s < n + 1)
+def ofTaylor {r C s : ℝ} (hr : 0 < r) (hs : s < n + 1)
     (hint : ∀ ξ : EuclideanSpace ℝ (Fin (n + 1)), 0 < ‖ξ‖ → ‖ξ‖ ≤ r →
       IntegrableOn (M · ξ) (cube (Fin (n + 1)) π))
     (hinner : ∀ ξ : EuclideanSpace ℝ (Fin (n + 1)), 0 < ‖ξ‖ → ‖ξ‖ ≤ r →
@@ -192,7 +181,7 @@ def ofTaylor {r C s : ℝ} (hr : 0 < r) (hC : 0 ≤ C) (hs : s < n + 1)
   radius := r
   radius_pos := hr
   const := max C hdiv.const
-  const_nonneg := hC.trans (le_max_left _ _)
+  const_nonneg := hdiv.const_nonneg.trans (le_max_right _ _)
   innerExp := s
   innerExp_lt := hs
   outerExp := n + 2
@@ -203,17 +192,18 @@ def ofTaylor {r C s : ℝ} (hr : 0 < r) (hC : 0 ≤ C) (hs : s < n + 1)
   integrableOn_cube := hint
   norm_le_inner ξ hξ hξr ℓ hℓ hℓK :=
     (hinner ξ hξ hξr ℓ hℓ hℓK).trans (by gcongr; exact le_max_left _ _)
-  eq_outer ξ hξ _ ℓ hℓ := by
-    have hℓ0 : ℓ ≠ 0 := ne_zero_of_norm_ne_zero
-      ((by positivity : (0 : ℝ) < 2 * ‖ξ‖).trans (lt_norm_of_notMem_cube hℓ.2)).ne'
-    rw [← hdiv.eq_sum ξ ℓ hℓ.1 hℓ0, sub_add_cancel]
-  norm_rem_le ξ hξ hξr ℓ hℓ := by
-    have hℓ0 : ℓ ≠ 0 := ne_zero_of_norm_ne_zero
-      ((by positivity : (0 : ℝ) < 2 * ‖ξ‖).trans (lt_norm_of_notMem_cube hℓ.2)).ne'
-    refine (norm_sub_taylor_le_of_notMem_cube hℓ.2 hξr (hsmooth ℓ hℓ.1) (hquad ℓ hℓ.1 hℓ0)
-      (hthird ℓ hℓ.1)).trans ?_
+  eq_outer ξ _ _ ℓ hℓ := by
+    rw [← hdiv.eq_sum ξ ℓ hℓ.1 (ne_zero_of_notMem_cube (by positivity) hℓ.2), sub_add_cancel]
+  norm_rem_le ξ _ hξr ℓ hℓ := by
+    refine (norm_sub_taylor_le_of_notMem_cube hℓ.2 hξr (hsmooth ℓ hℓ.1)
+      (hquad ℓ hℓ.1 (ne_zero_of_notMem_cube (by positivity) hℓ.2)) (hthird ℓ hℓ.1)).trans ?_
     rw [show (n : ℝ) + 2 + 1 - n = (3 : ℕ) by push_cast; ring, Real.rpow_natCast]
-    have : C / 6 ≤ max C hdiv.const := (div_le_self hC (by norm_num)).trans (le_max_left _ _)
+    -- `C / 6 ≤ C` if `C ≥ 0`, and `C / 6 < 0 ≤ C_Φ` otherwise
+    have : C / 6 ≤ max C hdiv.const := by
+      rcases le_total 0 C with hC | hC
+      · exact (div_le_self hC (by norm_num)).trans (le_max_left _ _)
+      · exact (div_nonpos_of_nonpos_of_nonneg hC (by norm_num)).trans
+          (hdiv.const_nonneg.trans (le_max_right _ _))
     gcongr
   pot_add := hdiv.pot_add
   hasLineDerivAt_pot μ ξ hξ _ ℓ hℓ hℓj := by
@@ -224,9 +214,8 @@ def ofTaylor {r C s : ℝ} (hr : 0 < r) (hC : 0 ≤ C) (hs : s < n + 1)
     linarith
   integrableOn_potDeriv μ ξ hξ _ := hdiv.integrableOn_potDeriv μ ξ (by positivity)
   norm_pot_le μ ξ hξ _ ℓ hℓ hℓξ := by
-    have hℓ0 : ℓ ≠ 0 := ne_zero_of_norm_ne_zero ((by positivity : (0 : ℝ) < 2 * ‖ξ‖).trans_le
-      hℓξ).ne'
-    refine (hdiv.norm_pot_le μ ξ ℓ hℓ hℓ0).trans ?_
+    refine (hdiv.norm_pot_le μ ξ ℓ hℓ
+      (norm_pos_iff.1 ((by positivity : (0 : ℝ) < 2 * ‖ξ‖).trans_le hℓξ))).trans ?_
     gcongr
     exact le_max_right _ _
 

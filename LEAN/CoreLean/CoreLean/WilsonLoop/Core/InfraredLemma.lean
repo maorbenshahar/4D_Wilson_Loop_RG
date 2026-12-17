@@ -236,8 +236,8 @@ theorem IsLatticeBubbleNumerator.exists_norm_setIntegral_closedBall_le
   refine ⟨C * σ * 36, fun ξ hξ ↦ ?_⟩
   have hπ := Real.pi_pos
   set B := closedBall (0 : EuclideanSpace ℝ (Fin 4)) (2 * ‖ξ‖)
-  have hB : B ⊆ cube (Fin 4) π := fun ℓ hℓ μ ↦
-    (PiLp.norm_apply_le ℓ μ).trans ((mem_closedBall_zero_iff.1 hℓ).trans (by linarith))
+  have hB : B ⊆ cube (Fin 4) π :=
+    (closedBall_subset_closedBall (by linarith)).trans closedBall_subset_cube
   -- the integrand on the ball
   have hG {η : EuclideanSpace ℝ (Fin 4)} (h : ‖η‖ ≤ ‖ξ‖) (ℓ) (hℓ : ℓ ∈ B) :
       ‖latticeBubbleIntegrand N ℓ η‖ ≤ C * (‖ℓ‖ ^ (-2 : ℝ) + ‖ℓ + η‖ ^ (-2 : ℝ)) :=
@@ -357,7 +357,7 @@ theorem IsLatticeBubbleNumerator.exists_norm_setIntegral_annulus_sub_le
     field_simp
     ring
   have hG := (hN.integrableOn_cube_secondCentralDiff (ξ := ξ) (by linarith)).mono_set
-    fun ℓ (hℓ : ℓ ∈ A) μ ↦ (PiLp.norm_apply_le ℓ μ).trans (hℓ.2.le.trans (by linarith))
+    fun ℓ (hℓ : ℓ ∈ A) ↦ mem_cube_of_norm_le (hℓ.2.le.trans (by linarith))
   have hf₂ : IntegrableOn (fun ℓ ↦ N₂.quadraticPart ℓ ξ) A :=
     N₂.integrableOn_preimage_norm_quadraticPart volume ξ ha Ioo_subset_Icc_self
   have heq : (∫ ℓ in A, secondCentralDiff ξ (latticeBubbleIntegrand N ℓ) 0) -
@@ -391,7 +391,7 @@ theorem setIntegral_cube_eq_add_add {f : EuclideanSpace ℝ (Fin 4) → V}
     ∫ ℓ in cube (Fin 4) π, f ℓ = (∫ ℓ in cube (Fin 4) π ∩ {ℓ | π / 2 ≤ ‖ℓ‖}, f ℓ) +
       ((∫ ℓ in closedBall 0 r, f ℓ) + ∫ ℓ in norm ⁻¹' Ioo r (π / 2), f ℓ) := by
   have hball : ∀ ℓ : EuclideanSpace ℝ (Fin 4), ‖ℓ‖ < π / 2 → ℓ ∈ cube (Fin 4) π :=
-    fun ℓ h μ ↦ (PiLp.norm_apply_le ℓ μ).trans (by linarith [Real.pi_pos])
+    fun ℓ h ↦ mem_cube_of_norm_le (by linarith [Real.pi_pos])
   have hcube : cube (Fin 4) π = (cube (Fin 4) π ∩ {ℓ | π / 2 ≤ ‖ℓ‖}) ∪
       (closedBall 0 r ∪ norm ⁻¹' Ioo r (π / 2)) := by
     ext ℓ

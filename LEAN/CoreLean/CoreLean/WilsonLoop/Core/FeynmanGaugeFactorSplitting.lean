@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
-import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 
 /-!
@@ -80,6 +80,29 @@ def feynmanGaugeFactorIntegrandSymbol {G : GaugeGroup N} (hG : G.LieInput)
   (1 / 2 : ℝ) • oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
     (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂ p' p
 
+section Decomposition
+
+variable {G : GaugeGroup N} (hG : G.LieInput)
+
+/-- **The integrand of `-F_0` is that of `B_F` plus that of the factor** (Supplement
+`S-prop:bare-polarisation`, Step 1, `S-eq:one-determinant`:
+`-F_0 = B_F + ½ log det(1 + S_D 𝒲)`). -/
+theorem bareFeynmanGaugeIntegrandSymbol_apply (p' p : EuclideanSpace ℝ (Fin 4)) :
+    bareFeynmanGaugeIntegrandSymbol hG p' p =
+      feynmanGaugeIntegrandSymbol hG p' p + feynmanGaugeFactorIntegrandSymbol hG p' p := by
+  rw [bareFeynmanGaugeIntegrandSymbol, feynmanGaugeIntegrandSymbol,
+    feynmanGaugeFactorIntegrandSymbol]
+  abel
+
+/-- The integrand of `-F_0` is that of `B_F` plus that of the factor, as functions
+(`bareFeynmanGaugeIntegrandSymbol_apply`). -/
+theorem bareFeynmanGaugeIntegrandSymbol_eq_add :
+    bareFeynmanGaugeIntegrandSymbol hG =
+      feynmanGaugeIntegrandSymbol hG + feynmanGaugeFactorIntegrandSymbol hG :=
+  funext₂ (bareFeynmanGaugeIntegrandSymbol_apply hG)
+
+end Decomposition
+
 variable {G : GaugeGroup N} (hG : G.LieInput) in
 /-- **The integrand by channels** (Supplement `S-prop:bare-polarisation`, Step 2): with the
 propagator `1`, the trace formula of the factor family is the trace formula with the channel of
@@ -115,27 +138,13 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 /-- **The integrand of the factor has singularities of degree at most `3`** (Supplement
 `S-prop:bare-polarisation`, Step 2): it is the integrand of `-F_0` through the Feynman gauge
 determinant (`isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`) minus the bubbles of the
-Feynman gauge and ghost families, which have continuous vertices and the propagator `s⁻¹ · 1`
-(`VertexSymbols.IsContinuous.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one`). -/
+Feynman gauge and ghost families, the integrand of `B_F`
+(`isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol`). -/
 theorem isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol :
     IsInfiniteVolumeIntegrand {-1, 0, 1} 3 (feynmanGaugeFactorIntegrandSymbol hG) := by
-  have hF := (isContinuous_bareFeynmanGaugeSymbols hG)
-    |>.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one
-  have hΓ := (isContinuous_bareGhostSymbols hG)
-    |>.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one
-  have h : feynmanGaugeFactorIntegrandSymbol hG = bareFeynmanGaugeIntegrandSymbol hG -
-      ((-1 / 2 : ℝ) • oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1)
-        (bareFeynmanGaugeSymbols hG).s₁ (bareFeynmanGaugeSymbols hG).s₁'
-        (bareFeynmanGaugeSymbols hG).s₂ +
-      oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) (bareGhostSymbols hG).s₁
-        (bareGhostSymbols hG).s₁' (bareGhostSymbols hG).s₂) := by
-    funext p' p
-    rw [Pi.sub_apply, Pi.sub_apply, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply,
-      bareFeynmanGaugeIntegrandSymbol, feynmanGaugeFactorIntegrandSymbol]
-    abel
-  rw [h]
+  rw [eq_sub_of_add_eq' (bareFeynmanGaugeIntegrandSymbol_eq_add hG).symm]
   exact (isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol hG).sub
-    ((((hF.const_smul (-1 / 2 : ℝ)).add hΓ).mono (by decide)).mono_degree (by norm_num))
+    (isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol hG)
 
 end Integrable
 
@@ -302,18 +311,17 @@ theorem nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol :
   obtain ⟨r₂, hr₂, C₂, h₂⟩ := exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le hG
   obtain ⟨hdiv⟩ := nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol hG
   set r := min (min r₁ r₂) π
-  set C := max (max C₁ C₂) 0
+  set C := max C₁ C₂
   have hr : 0 < r := lt_min (lt_min hr₁ hr₂) Real.pi_pos
   have hr₁' : r ≤ r₁ := (min_le_left _ _).trans (min_le_left _ _)
   have hr₂' : r ≤ r₂ := (min_le_left _ _).trans (min_le_right _ _)
-  have hC₁ : C₁ ≤ C := (le_max_left _ _).trans (le_max_left _ _)
-  have hC₂ : C₂ ≤ C := (le_max_right _ _).trans (le_max_left _ _)
+  have hC₁ : C₁ ≤ C := le_max_left _ _
+  have hC₂ : C₂ ≤ C := le_max_right _ _
   -- on the Brillouin zone, `d(ℓ) = |ℓ|`
   have hd : ∀ ℓ ∈ EuclideanSpace.cube (Fin 4) π, ℓ ≠ 0 → 0 < momentumDist ℓ := fun ℓ hℓ hℓ0 ↦ by
     rw [momentumDist_of_mem_cube hℓ]
     exact norm_pos_iff.2 hℓ0
-  refine ⟨.ofTaylor (r := r) (C := C) (s := 3) hr (le_max_right _ _) (by norm_num) ?_ ?_ ?_ ?_ ?_
-    hdiv⟩
+  refine ⟨.ofTaylor (r := r) (C := C) (s := 3) hr (by norm_num) ?_ ?_ ?_ ?_ ?_ hdiv⟩
   · -- the integrand is integrable on the zone at `0 < |ξ| ≤ π`
     intro ξ hξ hξr
     have hξc := EuclideanSpace.mem_cube_of_norm_le (hξr.trans (min_le_right _ _))

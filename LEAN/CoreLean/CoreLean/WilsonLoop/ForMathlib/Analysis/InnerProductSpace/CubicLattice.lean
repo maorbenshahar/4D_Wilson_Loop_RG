@@ -33,7 +33,9 @@ singularities of the symbols.
 * `EuclideanSpace.infDist_cubicLattice_of_mem_cube`: on the cube the distance to the lattice is
   the norm, `d(q) = |q|`; `EuclideanSpace.infDist_cubicLattice_le`: it is at most `a √(#ι)`
   everywhere.
-* `EuclideanSpace.cube_subset_closedBall`: the cube lies in the ball of radius `a √(#ι)`;
+* `EuclideanSpace.cube_subset_closedBall`, `EuclideanSpace.closedBall_subset_cube`: the cube lies
+  between the balls of radii `a` and `a √(#ι)`; `EuclideanSpace.lt_norm_of_notMem_cube`: a point
+  outside it has norm `> a`;
   `EuclideanSpace.isCompact_cube`, `EuclideanSpace.volume_cube`: it is compact, of volume
   `(2a)^#ι`; `EuclideanSpace.interior_cube`, `EuclideanSpace.volume_frontier_cube`: its interior
   is the open cube and its boundary is a null set.
@@ -249,6 +251,35 @@ theorem cube_subset_closedBall : cube ι a ⊆ closedBall 0 (a * √(Fintype.car
     refine (Finset.sum_le_card_nsmul _ _ (a ^ 2) fun i _ ↦ ?_).trans_eq (by simp)
     rw [Real.norm_eq_abs, sq_abs]
     exact sq_le_sq' (abs_le.1 (hx i)).1 (abs_le.1 (hx i)).2
+
+/-- A point of norm `≤ a` lies in the cube `[-a, a]^ι`. -/
+theorem mem_cube_of_norm_le {x : EuclideanSpace ℝ ι} (hx : ‖x‖ ≤ a) : x ∈ cube ι a :=
+  fun i ↦ (PiLp.norm_apply_le x i).trans hx
+
+/-- The ball of radius `a` lies in the cube `[-a, a]^ι`. -/
+theorem closedBall_subset_cube : closedBall 0 a ⊆ cube ι a := fun _ hx ↦
+  mem_cube_of_norm_le (mem_closedBall_zero_iff.1 hx)
+
+/-- A point outside the cube `[-a, a]^ι` has norm `> a`: one of its coordinates has. -/
+theorem lt_norm_of_notMem_cube {x : EuclideanSpace ℝ ι} (hx : x ∉ cube ι a) : a < ‖x‖ :=
+  not_le.1 fun h ↦ hx (mem_cube_of_norm_le h)
+
+/-- A point outside the cube `[-a, a]^ι`, `a ≥ 0`, has positive norm. -/
+theorem norm_pos_of_notMem_cube (ha : 0 ≤ a) {x : EuclideanSpace ℝ ι} (hx : x ∉ cube ι a) :
+    0 < ‖x‖ :=
+  ha.trans_lt (lt_norm_of_notMem_cube hx)
+
+omit [Fintype ι] in
+/-- The cube `[-a, a]^ι`, `a ≥ 0`, contains `0`. -/
+theorem zero_mem_cube (ha : 0 ≤ a) : (0 : EuclideanSpace ℝ ι) ∈ cube ι a := fun _ ↦ by
+  simpa using ha
+
+omit [Fintype ι] in
+/-- A point outside the cube `[-a, a]^ι`, `a ≥ 0`, is not `0`. -/
+theorem ne_zero_of_notMem_cube (ha : 0 ≤ a) {x : EuclideanSpace ℝ ι} (hx : x ∉ cube ι a) :
+    x ≠ 0 := by
+  rintro rfl
+  exact hx (zero_mem_cube ha)
 
 /-- The half-open cube is the closed cube up to a null set. -/
 theorem cubeIco_ae_eq_cube : cubeIco ι a =ᵐ[volume] cube ι a := by

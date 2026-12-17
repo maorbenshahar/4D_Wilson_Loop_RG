@@ -195,6 +195,7 @@ import CoreLean.WilsonLoop.Core.FeynmanGaugeAffinePart
 import CoreLean.WilsonLoop.Core.FeynmanGaugeExpansion
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFactorSplitting
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
+import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
 import CoreLean.WilsonLoop.Core.FeynmanGaugeVectorBubble
 import CoreLean.WilsonLoop.Core.FeynmanGaugeVertex
