@@ -1,6 +1,6 @@
 import CoreLean.PairConcrete
 import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
-import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
+import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
 import CoreLean.WilsonLoop.Proof.BlockAverage
 
 /-!
@@ -29,8 +29,10 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 
 The continuity statements and the invertibility of `Δ'_𝖺(1)` and `Q'G'(1)²Q'^*` are proved, and
 that of `Δ_𝖺(1)` up to its definiteness (`SequenceOperators.eq_zero_of_pairForm1_star_DeltaA_one`,
-**sorried**); the invertibility of `Q G(1) Q^*` is **sorried**.  Both are true statements of the
-sources, for every sequence.
+**sorried**, true for every sequence), and that of `Q G(1) Q^*` up to the definiteness, the
+commutation of `Δ_𝖺(1)` with the conjugate transpose (`SequenceOperators.DeltaA_one_star`,
+**sorried**) and the surjectivity of `Q(1)` (`SequenceAverages.surjective_Qseq_one`, **sorried**,
+tentative for sequences with several layers).
 
 * `SequenceAverages.continuousAt_qseq_one`, `SequenceOperators.continuousAt_qpseq_one`,
   `PairConcrete.continuousAt_c2_one`: `Q(U)`, `Q'(U)` and `𝖢^{(2)}(U)` are continuous at `1`.
@@ -55,7 +57,7 @@ of `Q'^*𝖺Q'`.  The theorem names write upstream's operators in lower camel ca
 -/
 
 open Filter Topology
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator ComplexOrder
 
 noncomputable section
 
@@ -189,23 +191,51 @@ theorem isUnit_ckern_deltaA_one (hlog : log 1 = 0) (ha : 0 < aa) :
     (CriticalSequence.piF1_symm hG _ _) (piF1_star hG _) fun _ hA h ↦
       eq_zero_of_pairForm1_star_DeltaA_one S hG hlog ha hA h
 
+/-- **`Δ_𝖺(1)` commutes with the conjugate transpose**, for a logarithm with `log 1 = 0`: so do
+`𝐇(1)`, `D_1`, `D_1^*` (`D0L_one_star`, `Ds1L_one_star`), `Q(1)`, `Q(1)^*`
+(`SequenceAverages.Qseq_one_star`, `QseqStar_one_star`), and `R(1)`, formed from `G'(1)`, `Q'(1)`
+and `Q'(1)^*` (`Gp_one_star`, `CompressedInverse.cinv_commutes`).  **Sorried**: the conjugate
+transpose of `𝐇(1)` is the missing step. -/
+theorem DeltaA_one_star (hlog : log 1 = 0) (ha : 0 < aa) (A : Form1 N (SequenceAverages.N0 S)) :
+    DeltaA S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S) (star A) =
+      star (DeltaA S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S) A) := by
+  sorry
+
 /-- **The compressed `Q(1) G(1) Q(1)^*` of a sequence is invertible** on the whole torus (Core
 `thm:landau-operators`(iv); Supplement `S-prop:current-terms`(c), `S-lem:coercive-step`), for
-`𝖺 > 0` and a logarithm with `log 1 = 0`: `G(1)` is positive definite and `Q(1)` is onto.
-
-The proof is that of `isUnit_ckern_mop_one` with `G` in the place of `G'²`:
-`(μ^*, QGQ^*μ) = ⟨w^*, Δ_𝖺(1)w⟩` for `w = GQ^*μ` (`CompressedInverse.pair_star_cinv`), which
-vanishes only for `w = 0` (`eq_zero_of_pairForm1_star_DeltaA_one`), that is for `πQ^*μ = 0`
-(`CompressedInverse.P_eq_zero_of_cinv_eq_zero`), and then `μ = 0`
-(`ConcretePairing.pair_star_self_eq_zero_of_proj_transpose`).  What is missing are the facts on
-`Q(1)` of `SequenceBlockSurjective` and `SequenceOperatorsStar` for `Q'(1)`: `Q(1)` commutes with
-the conjugate transpose and with `π`, and is onto, and so `Δ_𝖺(1)` commutes with the conjugate
-transpose.  **Sorried.** -/
+`𝖺 > 0` and a logarithm with `log 1 = 0`: `(μ^*, QGQ^*μ) = ⟨w^*, Δ_𝖺(1)w⟩` for `w = GQ^*μ`
+(`CompressedInverse.pair_star_cinv`), which vanishes only for `w = 0`
+(`eq_zero_of_pairForm1_star_DeltaA_one`), that is for `πQ^*μ = 0`
+(`CompressedInverse.P_eq_zero_of_cinv_eq_zero`), and then `μ = 0` as `Q(1)` is onto
+(`SequenceAverages.surjective_Qseq_one`,
+`ConcretePairing.pair_star_self_eq_zero_of_proj_transpose`). -/
 theorem isUnit_ckern_qseq_gs_qseqStar_one (hlog : log 1 = 0) (ha : 0 < aa) :
     IsUnit (ckern (piFun hG (LBond S)) (SequenceAverages.Qseq S inN log 1 ∘ₗ
       Gs S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S) ∘ₗ
         SequenceAverages.QseqStar S inN log 1)) := by
-  sorry
+  set d : PairConcrete.Data S N := ⟨inN, log, 1, 0, aa, Set.univ⟩
+  have hK := isUnit_ckern_deltaA_one S hG hlog ha (inN := inN)
+  have hwLB : ∀ c : LBond S, (0 : ℂ) < ((c.ac ^ 4 : ℝ) : ℂ) := fun c ↦ by
+    exact_mod_cast pow_pos (LBond.ac_pos c) 4
+  refine isUnit_ckern_of_star (pairLB S N) (piFun_idem hG _) (CriticalSequence.piFun_symm hG _)
+    (piFun_star hG _) fun μ hμ h ↦ ?_
+  set v := SequenceAverages.QseqStar S inN log 1 μ
+  -- `⟨v^*, Gv⟩ = (μ^*, QGQ^*μ) = 0`, and `⟨v^*, Gv⟩ = ⟨w^*, Δ_𝖺w⟩` for `w = Gv`
+  have h1 : pairForm1 ((SequenceAverages.a0 S : ℝ) : ℂ) (star v)
+      (Gs S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S) v) = 0 := by
+    rw [← SequenceAverages.QseqStar_one_star S hlog, SequenceAverages.QseqStar_spec]
+    exact h
+  rw [Gs, pair_star_cinv _ (piF1_idem hG _) (CriticalSequence.piF1_symm hG _ _) (piF1_star hG _)
+    (fun a b ha' hb ↦ SequenceSymmetry.DA_symm S hG d (isUnit_ckern_deltaP_one S hG hlog ha)
+      (isUnit_ckern_mop_one S hG hlog ha) a b ha' hb)
+    (DeltaA_one_star S hG hlog ha) hK] at h1
+  have hw := eq_zero_of_pairForm1_star_DeltaA_one S hG hlog ha (P_cinv (piF1_idem hG _) _) h1
+  refine (wpair_star_self_eq_zero_iff hwLB).1 <|
+    pair_star_self_eq_zero_of_proj_transpose _ (pairLB S N) (pairLB_symm S N)
+      (SequenceAverages.QseqStar_spec S inN log 1) (CriticalSequence.piF1_symm hG _ _)
+      (SequenceAverages.surjective_Qseq_one S hlog)
+      (SequenceAverages.Qseq_one_piF1 S hG hlog) (by rw [piFun_star, hμ])
+      (P_eq_zero_of_cinv_eq_zero (piF1_idem hG _) hK hw)
 
 end SequenceOperators
 
