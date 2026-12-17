@@ -539,6 +539,8 @@ import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
 import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
 import CoreLean.WilsonLoop.Core.SequenceBlockSurjective
 import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
+import CoreLean.WilsonLoop.Core.SequenceLandauFormOne
+import CoreLean.WilsonLoop.Core.SequenceLandauKernelOne
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 import CoreLean.WilsonLoop.Core.SequenceNorms
 import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne

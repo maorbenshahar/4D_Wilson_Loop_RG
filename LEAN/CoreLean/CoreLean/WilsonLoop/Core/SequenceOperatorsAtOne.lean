@@ -1,6 +1,7 @@
 import CoreLean.PairConcrete
 import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
+import CoreLean.WilsonLoop.Core.SequenceLandauKernelOne
 import CoreLean.WilsonLoop.Proof.BlockAverage
 
 /-!
@@ -28,11 +29,11 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 ## Main statements
 
 The continuity statements and the invertibility of `Δ'_𝖺(1)` and `Q'G'(1)²Q'^*` are proved, and
-that of `Δ_𝖺(1)` up to its definiteness (`SequenceOperators.eq_zero_of_pairForm1_star_DeltaA_one`,
-**sorried**, true for every sequence), and that of `Q G(1) Q^*` up to the definiteness, the
-commutation of `Δ_𝖺(1)` with the conjugate transpose (`SequenceOperators.DeltaA_one_star`) and
-the surjectivity of `Q(1)` (`SequenceAverages.surjective_Qseq_one`, **sorried**,
-tentative for sequences with several layers).
+that of `Δ_𝖺(1)` up to the triviality of the common kernel of its three terms
+(`SequenceOperators.eq_zero_of_D1_Qseq_Rs_eq_zero`, **sorried**, true for every sequence), and
+that of `Q G(1) Q^*` up to the same and the surjectivity of `Q(1)`
+(`SequenceAverages.surjective_Qseq_one`, **sorried**, tentative for sequences with several
+layers).
 
 * `SequenceAverages.continuousAt_qseq_one`, `SequenceOperators.continuousAt_qpseq_one`,
   `PairConcrete.continuousAt_c2_one`: `Q(U)`, `Q'(U)` and `𝖢^{(2)}(U)` are continuous at `1`.
@@ -162,23 +163,17 @@ theorem isUnit_ckern_mop_one (hlog : log 1 = 0) (ha : 0 < aa) :
 `def:operators`(iv), `thm:landau-operators`(iv); Supplement `S-prop:current-terms`(c): "`G(1)⁻¹`
 positive", and the proof of `S-lem:coercive-step`: at `(1, 0)`,
 `G(1)⁻¹ = 𝐇(1) + ∂R∂^* + 𝖺Q^*Q`), for `𝖺 > 0` and a logarithm with `log 1 = 0`:
-`⟨A^*, Δ_𝖺(1)A⟩ = 0` forces `A = 0`.
-
-The three terms are nonnegative on `(A^*, A)`: `⟨A^*, 𝐇(1)A⟩ = ‖curl A‖²`, `R(1)` is a symmetric
-idempotent commuting with the conjugate transpose, and `Q^*𝖺Q` is a sum of squares.  Their common
-kernel is trivial for every sequence: `curl A = 0` gives `A = Dλ + h` with a constant `h`;
-`QA = 0` makes the block averages `Q'_jλ` of the level `j` change by the slope of `h` along the
-bonds of `T^{(j)} \ Ω_{j+1}` (the bonds of the layer `Γ_j`, and those outside `Ω_j` through the
-lower levels), so that `h = 0` (the lattice `T^{(k)}` of the top level is the whole torus), and the
-components of `T^{(j)} \ Ω_{j+1}`, each a union of blocks of the level `j + 1`, carry the values of
-those of the level `j + 1`: `Q'λ` is constant; then `RD^*A = 0` gives
-`⟨Δλ, Δ(λ - c)^*⟩ = 0` (`R` is the projection onto the image of `ker Q'` under `Δ`), so that `λ` is
-constant and `A = 0`.  **Sorried.** -/
+`⟨A^*, Δ_𝖺(1)A⟩ = 0` forces `A = 0`.  The three terms are nonnegative on `(A^*, A)`, so that
+they vanish (`D1_Qseq_Rs_eq_zero_of_pairForm1_star_DeltaA_one`), and they have no common kernel
+on the compressed forms (`eq_zero_of_D1_Qseq_Rs_eq_zero`). -/
 theorem eq_zero_of_pairForm1_star_DeltaA_one (hlog : log 1 = 0) (ha : 0 < aa)
     {A : Form1 N (SequenceAverages.N0 S)} (hA : piF1 hG Set.univ A = A)
     (h : pairForm1 ((SequenceAverages.a0 S : ℝ) : ℂ) (star A)
       (DeltaA S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S) A) = 0) : A = 0 := by
-  sorry
+  have hK := isUnit_ckern_deltaP_one S hG hlog ha (inN := inN)
+  have hKM := isUnit_ckern_mop_one S hG hlog ha (inN := inN)
+  obtain ⟨hD, hQ, hR⟩ := D1_Qseq_Rs_eq_zero_of_pairForm1_star_DeltaA_one S hG hlog ha hK hKM h
+  exact eq_zero_of_D1_Qseq_Rs_eq_zero S hG hlog hK hKM hA hD hQ hR
 
 /-- **The compressed `Δ_𝖺(1) = 𝐇(1) + DRD^* + Q^*𝖺Q` of a sequence is invertible** on the whole
 torus (Core `def:operators`(iv), `thm:landau-operators`(iv)), for `𝖺 > 0` and a logarithm with

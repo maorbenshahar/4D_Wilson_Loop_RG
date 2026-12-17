@@ -24,6 +24,8 @@ the trivial configuration uses.
   `⟨f^*, f⟩_w ≥ 0` for `w ≥ 0`, with equality only for `f = 0` when `w > 0`.
 * `CoreLean.ConcretePairing.pairForm1_star_self_nonneg`, `pairForm1_star_self_eq_zero_iff`:
   the same for the pairing of `1`-forms, `a > 0`.
+* `CoreLean.ConcretePairing.pair2_star_self_nonneg`, `pair2_star_self_eq_zero_iff`: the same for
+  the pairing of `2`-forms, which is definite on the components `F_{μν}`, `μ < ν`.
 * `CoreLean.ConcretePairing.wpair_star_star`, `transpose_star`: for real weights the pairing is
   real, `⟨f^*, g^*⟩ = \overline{⟨f, g⟩}`, so that transposes of maps commuting with the conjugate
   transpose commute with it.
@@ -129,6 +131,37 @@ theorem pairForm1_star_self_eq_zero_iff {a : ℝ} (ha : 0 < a) {A : Form1 N n} :
   rw [Finset.sum_eq_zero_iff_of_nonneg fun μ _ ↦
     wpair_star_self_nonneg (fun x ↦ (hw x).le) (A μ)] at h
   exact (wpair_star_self_eq_zero_iff hw).1 (h μ (Finset.mem_univ μ))
+
+/-- **The pairing of `2`-forms is positive on `(F^*, F)`**:
+`⟨F^*, F⟩ = Σ_{μ<ν}⟨F_{μν}^*, F_{μν}⟩ ≥ 0` (`eq:pairing`), for `a` real. -/
+theorem pair2_star_self_nonneg (a : ℝ) (F : Form2 N n) : 0 ≤ pair2 (a : ℂ) (star F) F := by
+  refine Finset.sum_nonneg fun μ _ ↦ Finset.sum_nonneg fun ν _ ↦ ?_
+  split_ifs
+  · rw [← wpair_form0]
+    exact wpair_star_self_nonneg (fun _ ↦ by exact_mod_cast (by positivity : (0 : ℝ) ≤ a ^ 4)) _
+  · exact le_rfl
+
+/-- **The pairing of `2`-forms is definite on `(F^*, F)`** for `a > 0`: `⟨F^*, F⟩ = 0` only when
+the components `F_{μν}`, `μ < ν`, vanish. -/
+theorem pair2_star_self_eq_zero_iff {a : ℝ} (ha : 0 < a) {F : Form2 N n} :
+    pair2 (a : ℂ) (star F) F = 0 ↔ ∀ μ ν, μ < ν → F μ ν = 0 := by
+  have hw : ∀ _ : Site n, (0 : ℂ) < (a : ℂ) ^ 4 := fun _ ↦ by exact_mod_cast pow_pos ha 4
+  have hnn (μ ν : Fin 4) :
+      0 ≤ if μ < ν then pair0 (a : ℂ) ((star F) μ ν) (F μ ν) else 0 := by
+    split_ifs
+    · exact wpair_star_self_nonneg (fun x ↦ (hw x).le) _
+    · exact le_rfl
+  refine ⟨fun h μ ν hμν ↦ ?_, fun h ↦ ?_⟩
+  · rw [pair2, Finset.sum_eq_zero_iff_of_nonneg fun μ _ ↦ Finset.sum_nonneg fun ν _ ↦ hnn μ ν]
+      at h
+    have h' := (Finset.sum_eq_zero_iff_of_nonneg fun ν _ ↦ hnn μ ν).1 (h μ (Finset.mem_univ _)) ν
+      (Finset.mem_univ _)
+    rw [ite_eq_left_iff.mpr fun h ↦ absurd hμν h, ← wpair_form0] at h'
+    exact (wpair_star_self_eq_zero_iff hw).1 h'
+  · refine Finset.sum_eq_zero fun μ _ ↦ Finset.sum_eq_zero fun ν _ ↦ ?_
+    split_ifs with hμν
+    · rw [← wpair_form0, Pi.star_apply, Pi.star_apply, h μ ν hμν, star_zero, map_zero]
+    · rfl
 
 end ConcretePairing
 
