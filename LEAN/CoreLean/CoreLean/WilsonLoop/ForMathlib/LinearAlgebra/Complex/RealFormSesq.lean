@@ -31,7 +31,8 @@ adjoint of the extension of a real map is the extension of its adjoint
 
 * `RealForm.sesqExtend e β`: the sesquilinear extension of a real bilinear form `β`.
 * `RealForm.reHom e`, `RealForm.imHom e`: the real and imaginary parts `V →ₗ[ℝ] E`.
-* `RealForm.adjoint e e' T`: the adjoint of a complex linear map for the extended inner products.
+* `RealForm.adjoint e e' T`: the adjoint of a complex linear map for the extended inner products;
+  `RealForm.adjointₛₗ e e'`, the same as a conjugate linear map.
 
 ## Main statements
 
@@ -40,7 +41,8 @@ adjoint of the extension of a real map is the extension of its adjoint
 * `RealForm.sesqExtend_inner_self`, `RealForm.sesqExtend_inner_self_eq_zero`: the extended inner
   product is positive definite.
 * `RealForm.isAdjointPair_adjoint`, `RealForm.eq_adjoint_of_isAdjointPair`,
-  `RealForm.adjoint_extendHom`.
+  `RealForm.adjoint_extendHom`, `RealForm.adjoint_add`, `RealForm.adjoint_smul`.
+* `RealForm.ker_adjoint_comp_self`: `T*T` and `T` have the same kernel.
 * `RealForm.sesqExtend_piLp_inner`: on the functions with values in a real form, the extension of
   the inner product of `PiLp 2` is the sum over the points of the extended inner product
   (`LinearMap.piSum`).
@@ -223,6 +225,36 @@ theorem adjoint_extendHom (f : E →ₗ[ℝ] E') :
     e.adjoint e' (e.extendHom e' f) = e'.extendHom e f.adjoint :=
   (e.eq_adjoint_of_isAdjointPair e' (e.isAdjointPair_extendHom e' fun a c ↦ by
     simp [LinearMap.adjoint_inner_right])).symm
+
+theorem adjoint_add (T S : V →ₗ[ℂ] V') :
+    e.adjoint e' (T + S) = e.adjoint e' T + e.adjoint e' S :=
+  (e.eq_adjoint_of_isAdjointPair e' fun x y ↦ by
+    rw [LinearMap.add_apply, map_add, LinearMap.add_apply, e.isAdjointPair_adjoint e' T x y,
+      e.isAdjointPair_adjoint e' S x y, LinearMap.add_apply, map_add]).symm
+
+theorem adjoint_smul (c : ℂ) (T : V →ₗ[ℂ] V') :
+    e.adjoint e' (c • T) = conj c • e.adjoint e' T :=
+  (e.eq_adjoint_of_isAdjointPair e' fun x y ↦ by
+    rw [LinearMap.smul_apply, map_smul, LinearMap.smul_apply, e.isAdjointPair_adjoint e' T x y,
+      LinearMap.smul_apply, LinearMap.map_smulₛₗ, Complex.conj_conj]).symm
+
+/-- **The adjoint is conjugate linear** (`adjoint_add`, `adjoint_smul`): `RealForm.adjoint` as a
+semilinear map for the complex conjugation.  So it is continuous for the module topologies of the
+spaces of linear maps (`IsModuleTopology.continuous_of_linearMapₛₗ`). -/
+@[simps]
+def adjointₛₗ : (V →ₗ[ℂ] V') →ₗ⋆[ℂ] (V' →ₗ[ℂ] V) where
+  toFun := e.adjoint e'
+  map_add' := e.adjoint_add e'
+  map_smul' := e.adjoint_smul e'
+
+/-- **`T*T` has the kernel of `T`**: `b'(T x, T x) = b(x, T*T x)` and the extended inner product
+is definite (`sesqExtend_inner_self_eq_zero`). -/
+theorem ker_adjoint_comp_self (T : V →ₗ[ℂ] V') :
+    LinearMap.ker (e.adjoint e' T ∘ₗ T) = LinearMap.ker T := by
+  refine le_antisymm (fun x hx ↦ ?_) fun x hx ↦ by simp_all
+  rw [LinearMap.mem_ker, LinearMap.comp_apply] at hx
+  rw [LinearMap.mem_ker, ← e'.sesqExtend_inner_self_eq_zero, e.isAdjointPair_adjoint e' T, hx,
+    map_zero]
 
 end Inner
 

@@ -75,6 +75,9 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 local notation "cellForm" D =>
   RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
 
+/-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
+local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
+
 include P in
 /-- The cells of the levels are not empty: `L` is odd. -/
 theorem neZero_pow (k : ℕ) : NeZero (L ^ k) :=
@@ -99,6 +102,63 @@ theorem levelGaugeSymbol_injective (n j : ℕ) {p : EuclideanSpace ℝ (Fin 4)}
   boxGradientSymbol_injective (Complex.ofReal_ne_zero.2 (pow_ne_zero _
     (Nat.cast_ne_zero.2 P.odd_L.pos.ne'))) hp
 
+/-- **The symbol of `D̄_j(1)` is the symbol of the limit kernel of the gradient** of the level
+(`kernelSymbol_stencilKernel_eq_boxStencilSymbol`, `boxStencilSymbol_unitShift_d0Coeff`), in the
+charts of the cells, whose offsets are `t - (L^{n+1-j} - 1)/2` (`towerChart_isAffineIntChart`),
+summed over a finite set of translations off which the kernel vanishes. -/
+theorem exists_levelGaugeSymbol_eq_kernelSymbol (n j : ℕ) :
+    ∃ S : Finset (Fin 4 → ℤ),
+      (∀ k ∉ S, stencilKernel (L ^ (n + 1 - j))
+        (fun (t : Fin 4 → Fin (L ^ (n + 1 - j))) μ ↦ blockOffset _ (t μ)) Prod.fst
+        (fun (b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) μ ↦ blockOffset _ (b.2 μ))
+        (unitShift 1) (fun r μ i ↦ (((L : ℝ) ^ j)⁻¹ • d0Coeff) r μ i •
+          (LinearMap.id : G.lieCSubmodule G.lieInput_of_compactSpace →ₗ[ℂ] _)) k = 0) ∧
+      P.levelGaugeSymbol n j = kernelSymbol S fun k d' (d : Fin 4 → Fin (L ^ (n + 1 - j))) ↦
+        stencilKernel (L ^ (n + 1 - j)) (fun t μ ↦ blockOffset _ (t μ)) Prod.fst
+          (fun (b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) μ ↦ blockOffset _ (b.2 μ))
+          (unitShift 1) (fun r μ i ↦ (((L : ℝ) ^ j)⁻¹ • d0Coeff) r μ i •
+            (LinearMap.id : G.lieCSubmodule G.lieInput_of_compactSpace →ₗ[ℂ] _)) k d' ((), d) := by
+  have := P.neZero_pow (n + 1 - j)
+  -- the offsets of the cells are `t - (L^{n+1-j} - 1)/2`
+  have ho (t : Fin 4 → Fin (L ^ (n + 1 - j))) (μ : Fin 4) : blockOffset _ (t μ) =
+      (t μ : ℤ) + (fun _ ↦ -(((L ^ (n + 1 - j) - 1) / 2 : ℕ) : ℤ)) μ := by
+    simp [blockOffset, sub_eq_add_neg]
+  obtain ⟨S, hS : ∀ k ∉ S, stencilKernel _ _ _
+      (fun (b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) μ ↦ blockOffset _ (b.2 μ)) _ _ k = 0⟩ :=
+    exists_finset_stencilKernel_eq_zero (NeZero.ne (L ^ (n + 1 - j)))
+    (fun (t : Fin 4 → Fin (L ^ (n + 1 - j))) μ ↦ blockOffset _ (t μ)) Prod.fst
+    ((Set.finite_range _).subset (Set.range_comp_subset_range Prod.snd
+      fun (t : Fin 4 → Fin (L ^ (n + 1 - j))) μ ↦ blockOffset _ (t μ))) (unitShift 1)
+    (fun r μ i ↦ (((L : ℝ) ^ j)⁻¹ • d0Coeff) r μ i •
+      (LinearMap.id : G.lieCSubmodule G.lieInput_of_compactSpace →ₗ[ℂ] _))
+  refine ⟨S, hS, funext fun p ↦ ?_⟩
+  rw [kernelSymbol_comp_funLeft_snd, kernelSymbol_stencilKernel_eq_boxStencilSymbol ho _
+    (fun b μ ↦ (b.2 μ : ℤ)) (fun b μ ↦ ho b.2 μ) _ _ hS, boxStencilSymbol_unitShift_d0Coeff]
+  rfl
+
+/-- **The symbol of `D̄_j(1)` is periodic** modulo `2πℤ^4`
+(`exists_levelGaugeSymbol_eq_kernelSymbol`, `kernelSymbol_add_of_mem_cubicLattice`). -/
+theorem levelGaugeSymbol_add_of_mem_cubicLattice (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4))
+    {ℓ : EuclideanSpace ℝ (Fin 4)} (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi) :
+    P.levelGaugeSymbol n j (p + ℓ) = P.levelGaugeSymbol n j p := by
+  obtain ⟨S, -, hsym⟩ := P.exists_levelGaugeSymbol_eq_kernelSymbol n j
+  rw [hsym, kernelSymbol_add_of_mem_cubicLattice _ _ _ hℓ]
+
+/-- **The symbol of `D̄_j(1)` is continuous**, for every topology on the operators on the cells
+for which the addition and the scalar multiplication are continuous
+(`exists_levelGaugeSymbol_eq_kernelSymbol`, `continuous_kernelSymbol`). -/
+theorem continuous_levelGaugeSymbol (n j : ℕ)
+    [TopologicalSpace (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))]
+    [ContinuousAdd (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))]
+    [ContinuousSMul ℂ (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))] :
+    Continuous (P.levelGaugeSymbol n j) := by
+  obtain ⟨S, -, hsym⟩ := P.exists_levelGaugeSymbol_eq_kernelSymbol n j
+  rw [hsym]
+  exact continuous_kernelSymbol S _
+
 /-- **The fibres of the coarse gauge action `D̄_j(1)` are its symbol** (Supplement
 `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local operators the fibre of
 each operator at `U = 1` is its infinite-volume symbol"): along the chain, the fibre of the
@@ -114,35 +174,12 @@ theorem hasFibreSymbol_chainLevelGaugeAction_one (n j : ℕ) (hj : j ≤ n + 1) 
   simp only [complexChainLevelGaugeAction, P.chainLevelGaugeAction_one hj,
     extend_covariantDerivative_one]
   have hK := P.tendsto_chainScales_cellNum n (n + 1)
-  have hκ := (hasLimitKernel_stencilOp (ι := Unit) hK
-    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j hj)
-    (fun m ↦ P.towerChart_isAffineIntChart n m j hj)
-    (fun m ↦ P.towerChart_isAffineIntChart n m j hj) (unitShift 1)
-    (fun r μ i ↦ (((L : ℝ) ^ j)⁻¹ • d0Coeff) r μ i •
-      (LinearMap.id : G.lieCSubmodule G.lieInput_of_compactSpace →ₗ[ℂ] _))).comp_funLeft_snd
-  -- the offsets of the cells are `t - (L^{n+1-j} - 1)/2`
-  have ho (t : Fin 4 → Fin (L ^ (n + 1 - j))) (μ : Fin 4) : blockOffset _ (t μ) =
-      (t μ : ℤ) + (fun _ ↦ -(((L ^ (n + 1 - j) - 1) / 2 : ℕ) : ℤ)) μ := by
-    simp [blockOffset, sub_eq_add_neg]
-  obtain ⟨S, hS : ∀ k ∉ S, stencilKernel _ _ _
-      (fun (b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) μ ↦ blockOffset _ (b.2 μ)) _ _ k = 0⟩ :=
-    exists_finset_stencilKernel_eq_zero (NeZero.ne (L ^ (n + 1 - j)))
-    (fun (t : Fin 4 → Fin (L ^ (n + 1 - j))) μ ↦ blockOffset _ (t μ)) Prod.fst
-    ((Set.finite_range _).subset (Set.range_comp_subset_range Prod.snd
-      fun (t : Fin 4 → Fin (L ^ (n + 1 - j))) μ ↦ blockOffset _ (t μ))) (unitShift 1)
-    (fun r μ i ↦ (((L : ℝ) ^ j)⁻¹ • d0Coeff) r μ i •
-      (LinearMap.id : G.lieCSubmodule G.lieInput_of_compactSpace →ₗ[ℂ] _))
-  have hsym : P.levelGaugeSymbol n j = kernelSymbol S fun k d' (d : Fin 4 → Fin (L ^ (n + 1 - j))) ↦
-      stencilKernel (L ^ (n + 1 - j)) (fun t μ ↦ blockOffset _ (t μ)) Prod.fst
-        (fun (b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) μ ↦ blockOffset _ (b.2 μ))
-        (unitShift 1) (fun r μ i ↦ (((L : ℝ) ^ j)⁻¹ • d0Coeff) r μ i •
-          (LinearMap.id : G.lieCSubmodule G.lieInput_of_compactSpace →ₗ[ℂ] _)) k d' ((), d) :=
-    funext fun p ↦ by
-    rw [kernelSymbol_comp_funLeft_snd, kernelSymbol_stencilKernel_eq_boxStencilSymbol ho _
-      (fun b μ ↦ (b.2 μ : ℤ)) (fun b μ ↦ ho b.2 μ) _ _ hS, boxStencilSymbol_unitShift_d0Coeff]
-    rfl
+  obtain ⟨S, hS, hsym⟩ := P.exists_levelGaugeSymbol_eq_kernelSymbol n j
   rw [hsym]
-  exact hκ.hasFibreSymbol hK fun k hk ↦ funext₂ fun _ _ ↦ by rw [hS k hk]; rfl
+  exact (hasLimitKernel_stencilOp (ι := Unit) hK (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j hj)
+    (fun m ↦ P.towerChart_isAffineIntChart n m j hj)
+    (fun m ↦ P.towerChart_isAffineIntChart n m j hj) _ _).comp_funLeft_snd.hasFibreSymbol hK
+    fun k hk ↦ funext₂ fun _ _ ↦ by rw [hS k hk]; rfl
 
 /-- **The fibres of `D̄_j(1)ᵀ` are the adjoint of its symbol** (Supplement `S-sec:symbols`,
 "Symbols"): along the chain, the fibre of the complex extension of the transpose of the coarse
