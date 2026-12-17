@@ -26,7 +26,8 @@ the step commute with `T_p`, `𝓕_𝒪` is a determinant on the coset `𝒪`, a
 
 * `ZeroCouplingSetting.levelSeq`, `LevelCurrents`: the old sequence of the level, and the real
   currents of its fine lattice.
-* `ZeroCouplingSetting.levelCurrent`, `levelCurrentLogDet`: `J(U)` and `𝓕_𝒪(U, c)` at the level.
+* `ZeroCouplingSetting.levelCurrent`, `levelStepGamma`, `levelCurrentLogDet`: `J(U)`,
+  `Γ^{(j)}(U, c)` and `𝓕_𝒪(U, c)` at the level.
 * `ZeroCouplingSetting.levelFineTranslationHom`: the translations of `T^{(n+1)}` on the fine
   lattice of the level; `invariantLevelCurrents`: the currents invariant under `T_p`.
 * `ZeroCouplingSetting.levelCurrentGradient`, `levelCurrentHessian`, `levelCurrentPairing`:
@@ -118,6 +119,25 @@ def levelCurrent (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).
     P.LevelCurrents n m j hj :=
   LieSpace.projForm1L2 _ _ (P.levelUnitData n m j hj U).J
 
+/-- **`Γ^{(j)}(U, c)` at the level `j`** (Supplement `S-prop:current-terms`(b)): the operator
+`C^* Δ^{(j)}(U, c) C` of the form of the step with the independent real current `c`
+(`UnitFormData.stepGamma` at the data `levelUnitData`), the current read as one of upstream's
+`1`-forms. -/
+def levelStepGamma (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size)
+    (c : P.LevelCurrents n m j hj) :
+    Module.End ℝ (PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
+      LieSpace G.lieInput_of_compactSpace) :=
+  (P.levelUnitData n m j hj U).stepGamma G.lieInput_of_compactSpace
+    (LieSpace.valForm1L2 G.lieInput_of_compactSpace (SequenceAverages.N0 (P.levelSeq n m j hj)) c)
+
+/-- **`Γ^{(j)}(U, c)` at the current `0`** is `UnitFormData.stepGamma` at the current `0`. -/
+@[simp]
+theorem levelStepGamma_zero (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    P.levelStepGamma n m j hj U 0 =
+      (P.levelUnitData n m j hj U).stepGamma G.lieInput_of_compactSpace 0 := by
+  rw [levelStepGamma, map_zero]
+  rfl
+
 variable {H : Type*} [AddCommGroup H] [Fintype H]
 
 /-- **`𝓕_𝒪(U, c)` at the level `j`** (Supplement `S-prop:current-terms`(b)): the determinant of the
@@ -166,6 +186,26 @@ theorem levelCurrentLogDet_zero (n m j : ℕ) (hj : j ≤ n)
     (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (U : Config N (P.chainScales n m).size) :
     P.levelCurrentLogDet n m j hj φ ψ₀ O U 0 = 0 :=
   UnitFormData.currentLogDet_zero (d := P.levelUnitData n m j hj U)
+
+/-- **`𝓕_𝒪(U, c)` through `Γ^{(j)}(U, c)`**: the difference of the log-determinants of the blocks
+of `Γ^{(j)}(U, c)` (`levelStepGamma`) and `Γ^{(j)}(U, 0)` on `O`. -/
+theorem levelCurrentLogDet_eq (n m j : ℕ) (hj : j ≤ n)
+    (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (U : Config N (P.chainScales n m).size)
+    (c : P.LevelCurrents n m j hj) :
+    P.levelCurrentLogDet n m j hj φ ψ₀ O U c = -(2 : ℝ)⁻¹ *
+      (Real.log (LinearMap.det (Representation.blochBlockMap
+          ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
+            (LieSpace G.lieInput_of_compactSpace))
+          ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
+            (LieSpace G.lieInput_of_compactSpace)) ψ₀ (P.levelStepGamma n m j hj U c) O)) -
+        Real.log (LinearMap.det (Representation.blochBlockMap
+          ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
+            (LieSpace G.lieInput_of_compactSpace))
+          ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
+            (LieSpace G.lieInput_of_compactSpace)) ψ₀ (P.levelStepGamma n m j hj U 0) O))) := by
+  rw [levelStepGamma_zero]
+  rfl
 
 /-! ### The currents invariant under `T_p` -/
 

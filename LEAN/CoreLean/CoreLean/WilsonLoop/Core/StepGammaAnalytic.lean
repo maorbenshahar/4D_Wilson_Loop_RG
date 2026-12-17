@@ -14,14 +14,14 @@ are injective … The spaces are finite-dimensional, a `T_p`-invariant backgroun
 and the operators are real-analytic functions of the link variables".
 
 This file states that analyticity once, along continuous linear families of fields and currents
-(`eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig`, **sorried**), and reads off
+(`eventually_analyticAt_levelStepGamma_chainLandauConfig`, **sorried**), and reads off
 its two uses:
 
 * at the current `0`, the blocks of `Γ^{(j)}(U(B), 0)` on the cosets `𝒪 ≠ ℤp` are real analytic at
   `B = 0` (`eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig`),
   which gives their positive definiteness near `B = 0`;
 * with an invariant current, the blocks of `Γ^{(j)}(U(B), c)` are real analytic in `(B, c)` at `0`
-  (`eventually_analyticAt_blochBlockMap_stepGamma_levelUnitData_windowConfig`), which gives the
+  (`eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig`), which gives the
   analyticity of `𝓕_𝒪(U(B), c)` (`S-prop:current-terms`(c)).
 
 The analyticity is that of the composites of compressed Drazin inverses on the subspaces which the
@@ -32,10 +32,10 @@ invertible blocks.
 
 ## Main statements
 
-* `ZeroCouplingSetting.eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig`:
+* `ZeroCouplingSetting.eventually_analyticAt_levelStepGamma_chainLandauConfig`:
   **`Γ^{(j)}(U(ℓ x), κ x)` is real analytic in `x` at `0` on the block of a coset `𝒪 ≠ ℤp`**,
   for continuous linear families `ℓ` of fields and `κ` of currents invariant under `T_p`; sorried.
-* `ZeroCouplingSetting.eventually_analyticAt_blochBlockMap_stepGamma_levelUnitData_windowConfig`:
+* `ZeroCouplingSetting.eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig`:
   the blocks of `Γ^{(j)}(U(B), c)` are real analytic in `(B, c)` at `0` along the invariant
   currents.
 
@@ -69,7 +69,7 @@ chain which admits the step `n + 1`: for continuous linear maps `ℓ` into the f
 and `κ` into the currents of the level `j ≤ n`, a finite group `H` acting on `T^{(n+1)}` by the
 translations `θ` and a character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x` and every
 `κ x`, and every block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp`, the operator `Γ^{(j)}(U(ℓ x), κ x)`
-(`UnitFormData.stepGamma` at the current `κ x`, read as one of upstream's `1`-forms) applied to a
+(`levelStepGamma`) applied to a
 vector of the block on `O` is real analytic in `x` at `0`, the translations of the level being
 `ψ_j ∘ θ` (`levelTranslationHom`) on the star bonds and `levelFineTranslationHom ∘ θ` on the
 currents.
@@ -92,7 +92,7 @@ operator are analytic on the blocks (`AnalyticAtMapsTo.cdrazin`, `AnalyticAtMaps
 `Γ` is then a sum of composites of analytic families which preserve the blocks
 (`AnalyticAtMapsTo.comp`, `AnalyticAtMapsTo.add`), read on the real block of `O` through the form
 of `Γ` (`UnitFormData.inner_starGammaOf_toLp`). -/
-theorem eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig
+theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -110,11 +110,7 @@ theorem eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig
                 ((P.levelTranslationHom n m j).comp θ)
                 (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O →
             AnalyticAt ℝ (fun x ↦
-              ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).stepGamma
-                G.lieInput_of_compactSpace
-                (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ (κ x)) v :
-                  PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
-                    LieSpace G.lieInput_of_compactSpace)) 0 := by
+              P.levelStepGamma n m j hj (P.chainLandauConfig n m (ℓ x)) (κ x) v) 0 := by
   have _ := @eventually_analyticAt_chainLandauConfig
   have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
   have _ := @eventually_act_levelLandauConfig_eq_self
@@ -130,10 +126,10 @@ theorem eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig
 along the currents invariant under `T_p`** (Supplement `S-prop:current-terms`(c): "On `X_𝒪`, `𝓕`
 is real-analytic in `(t, j)` near `(0, 0)`"), in the regime, on every torus of the chain which
 admits the step `n + 1`, at every level `j ≤ n`, every label `q` and every coset `𝒪 ≠ ℤp` of `q`:
-`eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig` along the average over `T_p`
+`eventually_analyticAt_levelStepGamma_chainLandauConfig` along the average over `T_p`
 (`planeWaveAverage`), whose values are fixed by `T_p`, and along the invariant currents
 (`mem_invariantLevelCurrents`). -/
-theorem eventually_analyticAt_blochBlockMap_stepGamma_levelUnitData_windowConfig
+theorem eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -150,11 +146,8 @@ theorem eventually_analyticAt_blochBlockMap_stepGamma_levelUnitData_windowConfig
                 ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
                   (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace))
                 (planeWave q)
-                ((P.levelUnitData n m j hj (P.windowConfig n m q p.1)).stepGamma
-                  G.lieInput_of_compactSpace
-                  (LieSpace.valForm1L2 G.lieInput_of_compactSpace _
-                    (p.2 : P.LevelCurrents n m j hj))) O w) 0 := by
-  filter_upwards [eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig]
+                (P.levelStepGamma n m j hj (P.windowConfig n m q p.1) p.2) O w) 0 := by
+  filter_upwards [eventually_analyticAt_levelStepGamma_chainLandauConfig]
     with P h n m hm j hj q O hO w
   set C := P.invariantLevelCurrents n m j hj q
   have h' := h n m hm ((planeWaveAverage _ q).comp (ContinuousLinearMap.fst ℝ _ C))

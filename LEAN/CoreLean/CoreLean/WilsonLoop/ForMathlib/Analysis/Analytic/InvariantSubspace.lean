@@ -64,11 +64,26 @@ structure AnalyticAtMapsTo (f : E → V →ₗ[𝕜'] W) (p : Submodule 𝕜' V)
   /-- The values on `p` are analytic at `t₀`. -/
   analyticAt : ∀ v ∈ p, AnalyticAt 𝕜 (fun t ↦ f t v) t₀
   /-- The maps send `p` into `q` near `t₀`. -/
-  eventually_mapsTo : ∀ᶠ t in 𝓝 t₀, ∀ v ∈ p, f t v ∈ q
+  eventually_mapsTo : ∀ᶠ t in 𝓝 t₀, p ≤ q.comap (f t)
 
 end Def
 
 variable {𝕜} {t₀ : E}
+
+section FiniteDimensional
+
+variable [Algebra 𝕜 𝕜'] [NormedAddCommGroup V] [NormedSpace 𝕜 V] [Module 𝕜' V]
+  [IsScalarTower 𝕜 𝕜' V] [FiniteDimensional 𝕜 V]
+
+/-- **A `𝕜'`-subspace of a space finite-dimensional over `𝕜` is finite-dimensional over `𝕜`**, for
+`𝕜'` an algebra over `𝕜`: it is the `𝕜`-subspace `p.restrictScalars 𝕜`. -/
+theorem Submodule.finiteDimensional_of_isScalarTower (p : Submodule 𝕜' V) :
+    FiniteDimensional 𝕜 p :=
+  inferInstanceAs (FiniteDimensional 𝕜 (p.restrictScalars 𝕜))
+
+end FiniteDimensional
+
+attribute [local instance] Submodule.finiteDimensional_of_isScalarTower
 
 section Apply
 
@@ -85,8 +100,6 @@ theorem AnalyticAt.linearMap_apply_of_eventually_mem [FiniteDimensional 𝕜 V]
     {p : Submodule 𝕜' V} {f : E → V →ₗ[𝕜'] W} (hf : ∀ v ∈ p, AnalyticAt 𝕜 (fun t ↦ f t v) t₀)
     {g : E → V} (hg : AnalyticAt 𝕜 g t₀) (hgp : ∀ᶠ t in 𝓝 t₀, g t ∈ p) :
     AnalyticAt 𝕜 (fun t ↦ f t (g t)) t₀ := by
-  have : FiniteDimensional 𝕜 p :=
-    Module.Finite.of_injective ((p.subtype).restrictScalars 𝕜) Subtype.val_injective
   obtain ⟨q, hpq⟩ := p.exists_isCompl
   set π := ((p.projectionOnto q hpq).restrictScalars 𝕜).toContinuousLinearMap
   have hF : AnalyticAt 𝕜 (fun t ↦ LinearMap.toContinuousLinearMap
@@ -110,15 +123,15 @@ variable [AddCommGroup V] [Module 𝕜' V] [NormedAddCommGroup W] [NormedSpace �
 theorem mono (h : AnalyticAtMapsTo 𝕜 f p q t₀) (hp : p' ≤ p) (hq : q ≤ q') :
     AnalyticAtMapsTo 𝕜 f p' q' t₀ where
   analyticAt v hv := h.analyticAt v (hp hv)
-  eventually_mapsTo := h.eventually_mapsTo.mono fun _ ht v hv ↦ hq (ht v (hp hv))
+  eventually_mapsTo := h.eventually_mapsTo.mono fun _ ht ↦ hp.trans (ht.trans (q.comap_mono hq))
 
 /-- A family analytic on the whole space which maps `p` into `q` near `t₀`. -/
 theorem of_analyticAt (hf : ∀ v, AnalyticAt 𝕜 (fun t ↦ f t v) t₀)
-    (h : ∀ᶠ t in 𝓝 t₀, ∀ v ∈ p, f t v ∈ q) : AnalyticAtMapsTo 𝕜 f p q t₀ :=
+    (h : ∀ᶠ t in 𝓝 t₀, p ≤ q.comap (f t)) : AnalyticAtMapsTo 𝕜 f p q t₀ :=
   ⟨fun v _ ↦ hf v, h⟩
 
 /-- A constant map which sends `p` into `q`. -/
-theorem const {f : V →ₗ[𝕜'] W} (h : ∀ v ∈ p, f v ∈ q) : AnalyticAtMapsTo 𝕜 (fun _ ↦ f) p q t₀ :=
+theorem const {f : V →ₗ[𝕜'] W} (h : p ≤ q.comap f) : AnalyticAtMapsTo 𝕜 (fun _ ↦ f) p q t₀ :=
   of_analyticAt (fun _ ↦ analyticAt_const) (.of_forall fun _ ↦ h)
 
 theorem zero : AnalyticAtMapsTo 𝕜 (fun _ ↦ (0 : V →ₗ[𝕜'] W)) p q t₀ :=
@@ -128,11 +141,11 @@ theorem add (hf : AnalyticAtMapsTo 𝕜 f p q t₀) (hg : AnalyticAtMapsTo 𝕜 
     AnalyticAtMapsTo 𝕜 (fun t ↦ f t + g t) p q t₀ where
   analyticAt v hv := (hf.analyticAt v hv).add (hg.analyticAt v hv)
   eventually_mapsTo := (hf.eventually_mapsTo.and hg.eventually_mapsTo).mono
-    fun _ ht v hv ↦ q.add_mem (ht.1 v hv) (ht.2 v hv)
+    fun _ ht _ hv ↦ q.add_mem (ht.1 hv) (ht.2 hv)
 
 theorem neg (hf : AnalyticAtMapsTo 𝕜 f p q t₀) : AnalyticAtMapsTo 𝕜 (fun t ↦ -f t) p q t₀ where
   analyticAt v hv := (hf.analyticAt v hv).neg
-  eventually_mapsTo := hf.eventually_mapsTo.mono fun _ ht v hv ↦ q.neg_mem (ht v hv)
+  eventually_mapsTo := hf.eventually_mapsTo.mono fun _ ht _ hv ↦ q.neg_mem (ht hv)
 
 theorem sub (hf : AnalyticAtMapsTo 𝕜 f p q t₀) (hg : AnalyticAtMapsTo 𝕜 g p q t₀) :
     AnalyticAtMapsTo 𝕜 (fun t ↦ f t - g t) p q t₀ := by
@@ -142,8 +155,8 @@ theorem smul [Algebra 𝕜 𝕜'] [IsScalarTower 𝕜 𝕜' W] (hf : AnalyticAtM
     AnalyticAtMapsTo 𝕜 (fun t ↦ c • f t) p q t₀ where
   analyticAt v hv := (hf.analyticAt v hv).const_smul
   eventually_mapsTo := hf.eventually_mapsTo.mono fun _ ht v hv ↦ by
-    rw [LinearMap.smul_apply, ← algebraMap_smul 𝕜' c]
-    exact q.smul_mem _ (ht v hv)
+    rw [Submodule.mem_comap, LinearMap.smul_apply, ← algebraMap_smul 𝕜' c]
+    exact q.smul_mem _ (ht hv)
 
 theorem sum {ι : Type*} (s : Finset ι) {f : ι → E → V →ₗ[𝕜'] W}
     (hf : ∀ i ∈ s, AnalyticAtMapsTo 𝕜 (f i) p q t₀) :
@@ -191,9 +204,9 @@ omit [NormedSpace 𝕜 V] [IsScalarTower 𝕜 𝕜' V] in
 theorem comp [FiniteDimensional 𝕜 W] {g : E → W →ₗ[𝕜'] U} (hg : AnalyticAtMapsTo 𝕜 g q r t₀)
     (hf : AnalyticAtMapsTo 𝕜 f p q t₀) : AnalyticAtMapsTo 𝕜 (fun t ↦ g t ∘ₗ f t) p r t₀ where
   analyticAt v hv := hg.analyticAt_apply (hf.analyticAt v hv)
-    (hf.eventually_mapsTo.mono fun _ ht ↦ ht v hv)
+    (hf.eventually_mapsTo.mono fun _ ht ↦ ht hv)
   eventually_mapsTo := (hg.eventually_mapsTo.and hf.eventually_mapsTo).mono
-    fun _ ht v hv ↦ ht.1 _ (ht.2 v hv)
+    fun _ ht _ hv ↦ ht.1 (ht.2 hv)
 
 /-- The product of families of endomorphisms analytic on an invariant subspace. -/
 theorem mul [FiniteDimensional 𝕜 V] {f g : E → Module.End 𝕜' V}
@@ -221,25 +234,21 @@ private def compressAlong {c : Submodule 𝕜' V} (hpq : IsCompl p c) (f : E →
 omit [CompleteSpace 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 V]
   [FiniteDimensional 𝕜' V] in
 private theorem coe_compressAlong_apply {c : Submodule 𝕜' V} (hpq : IsCompl p c) {t : E}
-    (ht : ∀ v ∈ p, f t v ∈ p) (v : p) : (compressAlong (𝕜 := 𝕜) hpq f t v : V) = f t v := by
+    (ht : p ≤ p.comap (f t)) (v : p) : (compressAlong (𝕜 := 𝕜) hpq f t v : V) = f t v := by
   change ((p.projectionOnto c hpq) (f t v) : V) = f t v
-  rw [Submodule.projectionOnto_apply_left hpq ⟨_, ht v v.2⟩]
+  rw [Submodule.projectionOnto_apply_left hpq ⟨_, ht v.2⟩]
 
 omit [FiniteDimensional 𝕜' V] in
 private theorem analyticAt_compressAlong_apply (hf : AnalyticAtMapsTo 𝕜 f p p t₀)
     {c : Submodule 𝕜' V} (hpq : IsCompl p c) (v : p) :
     AnalyticAt 𝕜 (fun t ↦ compressAlong (𝕜 := 𝕜) hpq f t v) t₀ := by
-  have : FiniteDimensional 𝕜 p :=
-    Module.Finite.of_injective ((p.subtype).restrictScalars 𝕜) Subtype.val_injective
   exact (((p.projectionOnto c hpq).restrictScalars 𝕜).toContinuousLinearMap.analyticAt _).comp
     (hf.analyticAt v v.2)
 
 omit [CompleteSpace 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜' V] in
 private theorem isUnit_compressAlong {c : Submodule 𝕜' V} (hpq : IsCompl p c) {t : E}
-    (ht : ∀ v ∈ p, f t v ∈ p) (hinj : Disjoint p (ker (f t))) :
+    (ht : p ≤ p.comap (f t)) (hinj : Disjoint p (ker (f t))) :
     IsUnit (compressAlong (𝕜 := 𝕜) hpq f t) := by
-  have : FiniteDimensional 𝕜 p :=
-    Module.Finite.of_injective ((p.subtype).restrictScalars 𝕜) Subtype.val_injective
   refine (LinearMap.isUnit_iff_ker_eq_bot (compressAlong (𝕜 := 𝕜) hpq f t)).2
     (LinearMap.ker_eq_bot'.2 fun v hv ↦ ?_)
   have h0 : f t v = 0 := by rw [← coe_compressAlong_apply (𝕜 := 𝕜) hpq ht, hv]; rfl
@@ -251,8 +260,6 @@ for `t` near `t₀`, the restrictions to `p` being invertible near `t₀`
 (`AnalyticAt.eventually_isUnit_linearMap`). -/
 theorem eventually_disjoint_ker (hf : AnalyticAtMapsTo 𝕜 f p p t₀)
     (hinj : Disjoint p (ker (f t₀))) : ∀ᶠ t in 𝓝 t₀, Disjoint p (ker (f t)) := by
-  have : FiniteDimensional 𝕜 p :=
-    Module.Finite.of_injective ((p.subtype).restrictScalars 𝕜) Subtype.val_injective
   obtain ⟨q, hpq⟩ := p.exists_isCompl
   have hu := AnalyticAt.eventually_isUnit_linearMap (analyticAt_compressAlong_apply hf hpq)
     (isUnit_compressAlong hpq hf.eventually_mapsTo.self_of_nhds hinj)
@@ -270,8 +277,6 @@ of the restrictions to `p` (`Module.End.apply_drazinInverse_apply_of_mem`), whic
 restriction being invertible at `t₀` (`AnalyticAt.linearMap_ringInverse`). -/
 theorem drazinInverse (hf : AnalyticAtMapsTo 𝕜 f p p t₀) (hinj : Disjoint p (ker (f t₀))) :
     AnalyticAtMapsTo 𝕜 (fun t ↦ (f t).drazinInverse) p p t₀ := by
-  have : FiniteDimensional 𝕜 p :=
-    Module.Finite.of_injective ((p.subtype).restrictScalars 𝕜) Subtype.val_injective
   have hev := hf.eventually_mapsTo.and (hf.eventually_disjoint_ker hinj)
   refine ⟨fun v hv ↦ ?_,
     hev.mono fun t ht v hv ↦ Module.End.drazinInverse_apply_mem_of_mem ht.1 ht.2 hv⟩

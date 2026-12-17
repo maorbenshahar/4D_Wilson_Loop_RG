@@ -156,7 +156,7 @@ character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x`, on every block 
 (`UnitFormData.stepGamma` at the current `0`) is real analytic in `x` at `0`, the translations of
 the level being `ψ_j ∘ θ` (`levelTranslationHom`).
 
-This is `eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig` at the current `0`:
+This is `eventually_analyticAt_levelStepGamma_chainLandauConfig` at the current `0`:
 the block of an operator sees it only on the block (`analyticAt_blochBlockMap_apply_of_mem`). -/
 theorem eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig
     [ConnectedSpace G.carrier] :
@@ -178,12 +178,11 @@ theorem eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLa
                 ((P.levelTranslationHom n m j).comp θ) (LieSpace G.lieInput_of_compactSpace))
               ψ₀ ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).stepGamma
                 G.lieInput_of_compactSpace 0) O w) 0 := by
-  filter_upwards [eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig]
+  filter_upwards [eventually_analyticAt_levelStepGamma_chainLandauConfig]
     with P h n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj w
   refine analyticAt_blochBlockMap_apply_of_mem (fun v hv ↦ ?_) w
-  have h0 := h n m hm ℓ θ ψ₀ hℓ O hO j hj 0 (fun _ _ _ _ _ ↦ rfl) v hv
-  simp only [zero_apply] at h0
-  exact h0
+  simpa only [zero_apply, levelStepGamma_zero] using
+    h n m hm ℓ θ ψ₀ hℓ O hO j hj 0 (fun _ _ _ _ _ ↦ rfl) v hv
 
 /-- **The form of `Γ^{(j)}(U(B), 0)` is positive definite on the cosets `𝒪 ≠ ℤp` near `B = 0`**
 (Supplement `S-sec:symbols`, "Cosets", with `S-prop:current-terms`(c)), in the regime, on every

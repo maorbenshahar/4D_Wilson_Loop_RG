@@ -444,7 +444,7 @@ inverses, which are invertible near `(1, 0)`.  Along the other currents the bloc
 gauge parameter `φ(U)`, of order `|B|⁻¹` near `B = 0`, enters, and `𝓕` need not be analytic.
 
 The blocks of `Γ(U(B), c)` and of `Γ(U(B), 0)` are real analytic at `0`
-(`eventually_analyticAt_blochBlockMap_stepGamma_levelUnitData_windowConfig`), hence so are their
+(`eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig`), hence so are their
 determinants (`AnalyticAt.linearMap_det`), which are positive at `0`, where both blocks are that of
 `Γ(1, 0)`, whose form is positive definite on the block
 (`eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig`). -/
@@ -457,40 +457,30 @@ theorem eventually_analyticAt_levelCurrentLogDet_windowConfig [ConnectedSpace G.
                 LieSpace G.lieInput_of_compactSpace) × P.invariantLevelCurrents n m j hj q ↦
               P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O
                 (P.windowConfig n m q p.1) p.2) 0 := by
-  filter_upwards [eventually_analyticAt_blochBlockMap_stepGamma_levelUnitData_windowConfig,
+  filter_upwards [eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig,
     eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig]
     with P h hpos n m hm j hj q O hO
   set C := P.invariantLevelCurrents n m j hj q
   set ρ := (P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
     (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace)
-  set Γ : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-      LieSpace G.lieInput_of_compactSpace) × C →
-      Module.End ℝ (PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
-        LieSpace G.lieInput_of_compactSpace) := fun p ↦
-    (P.levelUnitData n m j hj (P.windowConfig n m q p.1)).stepGamma G.lieInput_of_compactSpace
-      (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ (p.2 : P.LevelCurrents n m j hj))
-  have hΓ₀ : ∀ B, Γ (B, 0) = (P.levelUnitData n m j hj (P.windowConfig n m q B)).stepGamma
-      G.lieInput_of_compactSpace 0 := fun B ↦ by
-    change (P.levelUnitData n m j hj (P.windowConfig n m q B)).stepGamma _
-      (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ 0) = _
-    rw [map_zero]
-  -- at `0` both blocks are that of `Γ(1, 0)`, whose determinant is positive
-  have hpos₀ : 0 < LinearMap.det (Representation.blochBlockMap ρ ρ (planeWave q) (Γ 0) O) := by
+  -- at `0` the block is that of `Γ(1, 0)`, whose determinant is positive
+  have hpos₀ : 0 < LinearMap.det (Representation.blochBlockMap ρ ρ (planeWave q)
+      (P.levelStepGamma n m j hj (P.windowConfig n m q 0) 0) O) := by
     have hp := (hpos n m hm j hj q O hO).self_of_nhds
-    change 0 < LinearMap.det (Representation.blochBlockMap ρ ρ (planeWave q) (Γ (0, 0)) O)
-    rw [hΓ₀]
+    rw [levelStepGamma_zero]
     exact (Representation.isPositive_blochBlockMap_of_isBlochPosDef
       (UnitFormData.isSymmetric_stepGamma _) hp).det_pos
       (Representation.isUnit_blochBlockMap_of_isBlochPosDef hp)
-  have hld : AnalyticAt ℝ (fun p ↦ Real.log (LinearMap.det
-      (Representation.blochBlockMap ρ ρ (planeWave q) (Γ p) O))) 0 :=
+  have hld : AnalyticAt ℝ (fun p : _ × C ↦ Real.log (LinearMap.det
+      (Representation.blochBlockMap ρ ρ (planeWave q)
+        (P.levelStepGamma n m j hj (P.windowConfig n m q p.1) p.2) O))) 0 :=
     (analyticAt_log hpos₀).comp_of_eq (AnalyticAt.linearMap_det (h n m hm j hj q O hO)) rfl
   have hld₀ : AnalyticAt ℝ (fun p : _ × C ↦ Real.log (LinearMap.det
       (Representation.blochBlockMap ρ ρ (planeWave q)
-        ((P.levelUnitData n m j hj (P.windowConfig n m q p.1)).stepGamma
-          G.lieInput_of_compactSpace 0) O))) 0 :=
+        (P.levelStepGamma n m j hj (P.windowConfig n m q p.1) 0) O))) 0 :=
     (hld.comp_of_eq (AnalyticAt.prod analyticAt_fst analyticAt_const) rfl).congr
-      (Eventually.of_forall fun p ↦ by simp only [Function.comp_apply, hΓ₀])
+      (Eventually.of_forall fun p ↦ by simp only [Function.comp_apply, ZeroMemClass.coe_zero])
+  simp only [levelCurrentLogDet_eq]
   exact analyticAt_const.mul (hld.sub hld₀)
 
 /-- **The part of the second order** (Supplement `S-prop:current-terms`(c): "since `𝓕(U, 0) = 0`
