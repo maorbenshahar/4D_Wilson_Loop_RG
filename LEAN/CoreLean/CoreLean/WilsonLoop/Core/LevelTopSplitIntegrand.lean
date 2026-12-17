@@ -17,15 +17,16 @@ space `T₀` (`levelBlochFeynmanFunctional_eq_log_det_split`): `A₁ = P_T Δ̃_
 `Γ₀ = D̄_jᵀ D̄_j + P₀` (`cosetLevelLaplacian`).  The three are analytic families along `U(B)`,
 invertible at `B = 0`, which commute with `T_p` at the fields fixed by `T_p`, so the coset sum has
 the sum over the fibres of the combination `levelSplitIntegrand` of their one-loop integrands
-(`eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split`).  The symbol of a function
-is unique (`HasPlaneWaveFibreSum.sum_eq`), so these sums are those of the integrand
+(`eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split`).  The symbol of a
+function is unique (`HasPlaneWaveFibreSum.sum_eq`), so these sums are those of the integrand
 `levelFibreIntegrand` of the representative `S-eq:two-brackets`
 (`eventually_sum_levelSplitIntegrand_eq_sum_levelFibreIntegrand`).
 
 Unlike `levelFibreIntegrand`, `levelSplitIntegrand` is the integrand of the source's
 representative: its propagators are those of the transverse form `P_T Δ_j P_T` on `T₀`, of the
-projection `P_T Π_V P_T` and of `D̄_jᵀ D̄_j`, bounded below by `|p̂'|²`, so that its
-singularities are of degree at most `2` (`S-prop:top-level` (c)–(e)).
+projection `P_T Π_V P_T` and of `D̄_jᵀ D̄_j`.  By `S-prop:top-level` (c)–(e) these are bounded
+below by `|p̂'|²` and its singularities are of degree at most `2`; in Lean this is the sorried
+`exists_isTorusSymbolAlong_levelSplitIntegrand`.
 
 ## Main definitions
 
@@ -36,7 +37,6 @@ singularities are of degree at most `2` (`S-prop:top-level` (c)–(e)).
 
 ## Main statements
 
-* `HasPlaneWaveFibreSum.sum_eq`: the sum over the fibres of a function is unique.
 * `ZeroCouplingSetting.eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split`:
   the coset sum of the functional of the level `j` has the sum `levelSplitIntegrand` over the
   fibres.
@@ -55,22 +55,6 @@ open scoped Topology Matrix.Norms.L2Operator
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-section Unique
-
-variable {K : ℕ} [NeZero K] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {F : (Fin 4 × Site K → E) → ℝ} {q : Site K}
-  {g g' : AddChar (Site K) ℂ → Matrix (Fin 4) (Fin 4) ℂ}
-
-/-- **The sum over the fibres of a function is unique**: both are `K⁴` times its symbol at `q`. -/
-theorem HasPlaneWaveFibreSum.sum_eq (h : HasPlaneWaveFibreSum F q g)
-    (h' : HasPlaneWaveFibreSum F q g') :
-    ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g χ =
-      ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g' χ :=
-  smul_right_injective _ (inv_ne_zero (pow_ne_zero 4 (Nat.cast_ne_zero.2 (NeZero.ne K))))
-    (h.planeWaveSymbol_eq.symm.trans h'.planeWaveSymbol_eq)
-
-end Unique
 
 open _root_.CoreLean.GaugeGroup MultiscaleAverages
 
@@ -117,7 +101,9 @@ of `q` and the fibre `χ` (Supplement `S-eq:top-split`, `S-sec:symbols`, "Symbol
 of the split and of the Laplacian of the cosets, with the inverses of their values at `B = 0` as
 block inverses, on the complex fields of the level `j` with the translations `ψ_j` of
 `T^{(n+1)}`.  It has the sums over the fibres of `levelFibreIntegrand`
-(`eventually_sum_levelSplitIntegrand_eq_sum_levelFibreIntegrand`). -/
+(`eventually_sum_levelSplitIntegrand_eq_sum_levelFibreIntegrand`).  By `S-prop:top-level`
+(c)–(e) its singularities are of degree at most `2`, with symbols along the chain; this is stated
+as the sorried `exists_isTorusSymbolAlong_levelSplitIntegrand`. -/
 def levelSplitIntegrand (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ)
     (χ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   (1 / 2 : ℝ) • blochFibreIntegrand

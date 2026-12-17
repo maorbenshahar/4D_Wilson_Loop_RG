@@ -234,6 +234,37 @@ theorem translate_Mpow_towerTranslationHom (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ
   rw [P.translate_towerConfig_towerTranslationHom hU] at e
   exact e.symm
 
+/-! ### The translations of the top lattice on the fields of the levels -/
+
+section Reps
+
+variable {H : Type*} [AddCommGroup H]
+
+/-- **The translations of the top lattice on the `𝔤`-valued `0`-forms of the level `j`**
+(Supplement `S-sec:symbols`, "Cosets"): `siteTranslationRep (ψ_j ∘ θ)` for `θ : H →+ T^{(n+1)}`
+and the translations `ψ_j` of `T^{(n+1)}` read on the level `j` (`towerTranslationHom`). -/
+abbrev levelSiteRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
+    Representation ℝ (Multiplicative H)
+      (LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :=
+  siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace
+
+/-- **The translations of the top lattice on the `𝔤`-valued `1`-forms of the level `j`**:
+`bondTranslationRep (ψ_j ∘ θ)` (`towerTranslationHom`). -/
+abbrev levelBondRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
+    Representation ℝ (Multiplicative H)
+      (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :=
+  bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace
+
+theorem isUnitary_levelSiteRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
+    (j : ℕ) : (P.levelSiteRep n m θ j).IsUnitary :=
+  isUnitary_siteTranslationRep
+
+theorem isUnitary_levelBondRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
+    (j : ℕ) : (P.levelBondRep n m θ j).IsUnitary :=
+  isUnitary_bondTranslationRep
+
+end Reps
+
 /-! ### The operators of the levels commute with `T_p` -/
 
 variable {n m : ℕ} {H : Type*} [AddCommGroup H]

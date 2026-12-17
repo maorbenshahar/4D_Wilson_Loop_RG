@@ -47,7 +47,8 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
 * `blochFibreIntegrand_comp_planeWaveAverage`: the integrand of `A ∘ P_q` is that of `A`.
 * `HasPlaneWaveFibreSum.add`, `.sum`, `.zero`, `.neg`, `.sub`, `.const_mul`, `.add_const`,
   `.congr`: the sums over the fibres are stable under sums, differences, multiples, constants and
-  equality near `0`; `.congr_integrand`: they see the integrand only off `ℤψ_q`.
+  equality near `0`; `.congr_integrand`: they see the integrand only off `ℤψ_q`;
+  `HasPlaneWaveFibreSum.sum_eq`: the sum over the fibres is unique.
 * `hasPlaneWaveFibreSum_sum_log_det`: **`G ∘ P_q` has the one-loop integrand as sum over the
   fibres**, `hasPlaneWaveFibreSum_sum_log_det_of_isUnit`: the same with the inverse of `A(0)` as
   block inverse; `hasPlaneWaveFibreSum_sum_log_det_of_subset` for a coset sum over a set of pairs,
@@ -319,6 +320,13 @@ theorem congr_integrand (h : HasPlaneWaveFibreSum F q g)
     HasPlaneWaveFibreSum F q g' :=
   ⟨h.contDiffAt, by
     rw [h.planeWaveSymbol_eq, sum_congr rfl fun χ hχ ↦ hg χ (mem_filter.1 hχ).2]⟩
+
+/-- **The sum over the fibres of a function is unique**: both are `K⁴` times its symbol at `q`. -/
+theorem sum_eq (h : HasPlaneWaveFibreSum F q g) (h' : HasPlaneWaveFibreSum F q g') :
+    ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g χ =
+      ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g' χ :=
+  smul_right_injective _ (inv_ne_zero (pow_ne_zero 4 (Nat.cast_ne_zero.2 (NeZero.ne K))))
+    (h.planeWaveSymbol_eq.symm.trans h'.planeWaveSymbol_eq)
 
 end HasPlaneWaveFibreSum
 

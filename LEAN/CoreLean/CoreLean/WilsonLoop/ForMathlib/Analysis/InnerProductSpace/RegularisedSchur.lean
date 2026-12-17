@@ -187,6 +187,15 @@ theorem eq_zero_of_inner_regularisedSchurComplement_apply_self_eq_zero (hM : M.I
     hu h0
   rw [← inner_self_eq_zero (𝕜 := ℝ), ← adjoint_inner_right, hg, inner_zero_right]
 
+/-- **The isotropic vectors of the regularised projection `1 - D (Dᵀ D + P)⁻¹ Dᵀ` in the kernel of
+`Dᵀ` vanish**, for `P` positive with `Dᵀ D + P` invertible
+(`eq_zero_of_inner_regularisedSchurComplement_apply_self_eq_zero` for `M = 1`). -/
+theorem eq_zero_of_inner_regularisedSchurComplement_one_apply_self_eq_zero (hP : P.IsPositive)
+    (hu : IsUnit (D.adjoint ∘ₗ D + P)) {g : E} (hg : D.adjoint g = 0)
+    (h0 : ⟪g, regularisedSchurComplement 1 D P g⟫_ℝ = 0) : g = 0 :=
+  eq_zero_of_inner_regularisedSchurComplement_apply_self_eq_zero isPositive_one isUnit_one hP hu
+    hg h0
+
 /-- **`(1 - Q) X (1 - Q) + Q` is invertible**, for `X` positive and `Q = D c Dᵀ` with `c` positive
 definite, where no nonzero vector of the kernel of `Dᵀ` is isotropic for `X`:
 `⟪f, ((1 - Q) X (1 - Q) + Q) f⟫ = ⟪(1 - Q) f, X (1 - Q) f⟫ + ⟪Dᵀ f, c Dᵀ f⟫`, and if both terms

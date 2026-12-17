@@ -13,8 +13,9 @@ of the level `j` (the second bracket of `S-eq:two-brackets`) is
 with `Δ_j` the form of the level on the transverse fields, the Schur complement of
 `S⁻¹|_{ran D̄_V}`, `Π_V` the projection onto `(ran D̄_V)^⊥`, and `P_T` the projection onto the
 fixed transverse space `T₀ = (ran D̄₀)^⊥` of `U = 1`.  Unlike `S-eq:two-brackets`, whose
-integrand has singularities of degree `4` at `p' = 0`, this form has propagators on the transverse
-fields, bounded below by `|p̂'|²` (`S-prop:top-level` (c)–(e)).
+integrand has, by a hand estimate, singularities of degree `4` at `p' = 0`, this form has
+propagators on the transverse fields, bounded below by `|p̂'|²` by `S-prop:top-level` (c)–(e)
+(not formalised: the sorried `exists_isTorusSymbolAlong_levelSplitIntegrand`).
 
 As in `Core/LevelCosetOperators.lean`, this file defines operators on the fields of the level `j`
 which are analytic near `U = 1`, invertible at `U = 1`, commute with `T_p` at the configurations
@@ -89,8 +90,7 @@ def cosetLevelLaplacian (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellN
     (ψ₀ : AddChar H ℂ) (U : Config N (P.chainScales n m).size) (j : ℕ) :
     Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :=
   (P.chainLevelGaugeAction n m U j).adjoint ∘ₗ P.chainLevelGaugeAction n m U j +
-    (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-      G.lieInput_of_compactSpace).realBlochProj ψ₀ (ψ₀.blochPair 0)
+    (P.levelSiteRep n m θ j).realBlochProj ψ₀ (ψ₀.blochPair 0)
 
 /-- **The projection of the cosets of the level `j` onto the gauge directions**:
 `Q(U) = D̄_j Γ₀⁻¹ D̄_jᵀ`, `Γ₀` the Laplacian of the cosets (`cosetLevelLaplacian`).  On the blocks
@@ -117,8 +117,7 @@ def cosetLevelTransverseForm (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).
     Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :=
   regularisedSchurComplement (P.cosetLevelCovariance n m θ ψ₀ U j)⁻¹ʳ
     (P.chainLevelGaugeAction n m U j)
-    ((siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-      G.lieInput_of_compactSpace).realBlochProj ψ₀ (ψ₀.blochPair 0))
+    ((P.levelSiteRep n m θ j).realBlochProj ψ₀ (ψ₀.blochPair 0))
 
 /-- **The transverse form of the split** (Supplement `S-eq:top-split`, the operator
 `P_T Δ_k P_T` on the fixed transverse space `T₀`): `P_T Δ̃_j(U) P_T + Q(1)` with
@@ -155,9 +154,7 @@ variable {P} {n m : ℕ} {θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))
 /-- **The Laplacian of the cosets at an invariant configuration commutes with `T_p`.** -/
 theorem isKerIntertwining_cosetLevelLaplacian
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1) :
-    (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).IsKerIntertwining
-      (siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    (P.levelSiteRep n m θ j).IsKerIntertwining (P.levelSiteRep n m θ j) ψ₀
       (P.cosetLevelLaplacian n m θ ψ₀ U j) :=
   have hD := P.isKerIntertwining_chainLevelGaugeAction hU hj
   IsIntertwiningMap.add (IsIntertwiningMap.comp (IsKerIntertwining.adjoint hD
@@ -167,9 +164,7 @@ theorem isKerIntertwining_cosetLevelLaplacian
 /-- **The projection of the cosets at an invariant configuration commutes with `T_p`.** -/
 theorem isKerIntertwining_cosetLevelRangeProj
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1) :
-    (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).IsKerIntertwining
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    (P.levelBondRep n m θ j).IsKerIntertwining (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelRangeProj n m θ ψ₀ U j) :=
   have hD := P.isKerIntertwining_chainLevelGaugeAction hU hj
   IsIntertwiningMap.comp hD (IsIntertwiningMap.comp
@@ -179,9 +174,7 @@ theorem isKerIntertwining_cosetLevelRangeProj
 /-- **The transverse form of the cosets at an invariant configuration commutes with `T_p`.** -/
 theorem isKerIntertwining_cosetLevelTransverseForm
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1) :
-    (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).IsKerIntertwining
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    (P.levelBondRep n m θ j).IsKerIntertwining (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelTransverseForm n m θ ψ₀ U j) := by
   have hD := P.isKerIntertwining_chainLevelGaugeAction hU hj
   have hDa := IsKerIntertwining.adjoint hD isUnitary_siteTranslationRep isUnitary_bondTranslationRep
@@ -192,9 +185,7 @@ theorem isKerIntertwining_cosetLevelTransverseForm
 
 /-- `P_T = 1 - Q(1)` commutes with `T_p`. -/
 theorem isKerIntertwining_one_sub_cosetLevelRangeProj_one {j : ℕ} (hj : j ≤ n + 1) :
-    (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).IsKerIntertwining
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    (P.levelBondRep n m θ j).IsKerIntertwining (P.levelBondRep n m θ j) ψ₀
       (1 - P.cosetLevelRangeProj n m θ ψ₀ 1 j) :=
   IsIntertwiningMap.sub (isIntertwiningMap_id _)
     (isKerIntertwining_cosetLevelRangeProj (fun _ _ ↦ P.isTopTranslationInvariant_one n m _) hj)
@@ -202,9 +193,7 @@ theorem isKerIntertwining_one_sub_cosetLevelRangeProj_one {j : ℕ} (hj : j ≤ 
 /-- **The transverse form of the split at an invariant configuration commutes with `T_p`.** -/
 theorem isKerIntertwining_cosetLevelSplitForm
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1) :
-    (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).IsKerIntertwining
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    (P.levelBondRep n m θ j).IsKerIntertwining (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelSplitForm n m θ ψ₀ U j) :=
   have hT := isKerIntertwining_one_sub_cosetLevelRangeProj_one (P := P) (θ := θ) (ψ₀ := ψ₀) hj
   IsIntertwiningMap.add (IsIntertwiningMap.comp hT (IsIntertwiningMap.comp
@@ -215,9 +204,7 @@ theorem isKerIntertwining_cosetLevelSplitForm
 `T_p`.** -/
 theorem isKerIntertwining_cosetLevelSplitProj
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1) :
-    (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).IsKerIntertwining
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    (P.levelBondRep n m θ j).IsKerIntertwining (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelSplitProj n m θ ψ₀ U j) :=
   have hT := isKerIntertwining_one_sub_cosetLevelRangeProj_one (P := P) (θ := θ) (ψ₀ := ψ₀) hj
   IsIntertwiningMap.add (IsIntertwiningMap.comp hT (IsIntertwiningMap.comp
@@ -237,21 +224,9 @@ theorem isPositive_cosetLevelLaplacian (j : ℕ) : (P.cosetLevelLaplacian n m θ
 theorem one_sub_cosetLevelRangeProj (j : ℕ) :
     1 - P.cosetLevelRangeProj n m θ ψ₀ U j = regularisedSchurComplement 1
       (P.chainLevelGaugeAction n m U j)
-      ((siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).realBlochProj ψ₀ (ψ₀.blochPair 0)) := by
+      ((P.levelSiteRep n m θ j).realBlochProj ψ₀ (ψ₀.blochPair 0)) := by
   rw [regularisedSchurComplement_one]
   rfl
-
-omit [Fintype H] in
-/-- **A `0`-form of the level `j ≤ n + 1` in the kernel of `D̄_j(1)` is invariant under the
-translations** (`chainLevelGaugeAction_one`, `ker_compressForm01L2_D0L_one_le_invariants`). -/
-theorem ker_chainLevelGaugeAction_one_le_invariants {j : ℕ} (hj : j ≤ n + 1) :
-    LinearMap.ker (P.chainLevelGaugeAction n m 1 j) ≤
-      (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).invariants := by
-  have hL : ((L : ℝ) ^ j : ℝ) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 P.odd_L.pos.ne')
-  rw [P.chainLevelGaugeAction_one hj m]
-  exact ker_compressForm01L2_D0L_one_le_invariants G.lieInput_of_compactSpace hL _
 
 variable (θ ψ₀) in
 /-- **The Laplacian of the cosets is invertible at `U = 1`**: a `0`-form in the kernel of `D̄_j(1)`
@@ -272,17 +247,14 @@ and has no isotropic vector in the kernel of `D̄_j(1)ᵀ`
 theorem isUnit_cosetLevelSplitProj_one {j : ℕ} (hj : j ≤ n + 1) :
     IsUnit (P.cosetLevelSplitProj n m θ ψ₀ 1 j) := by
   have hΓ := isUnit_cosetLevelLaplacian_one (P := P) θ ψ₀ hj
-  have hP₀ := (isUnitary_siteTranslationRep (φ := (P.towerTranslationHom n m j).comp θ)
-    (hG := G.lieInput_of_compactSpace)).isPositive_realBlochProj (ψ₀ := ψ₀) (ψ₀.blochPair 0)
-  have hu : IsUnit ((P.chainLevelGaugeAction n m 1 j).adjoint ∘ₗ 1 ∘ₗ
-      P.chainLevelGaugeAction n m 1 j + (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).realBlochProj ψ₀ (ψ₀.blochPair 0)) := hΓ
+  have hP₀ := (P.isUnitary_levelSiteRep n m θ j).isPositive_realBlochProj (ψ₀ := ψ₀)
+    (ψ₀.blochPair 0)
   have hX : (1 - P.cosetLevelRangeProj n m θ ψ₀ 1 j).IsPositive := by
     rw [one_sub_cosetLevelRangeProj]
     exact LinearMap.isPositive_one.regularisedSchurComplement hP₀
   exact hX.isUnit_comp_comp_add_comp_comp_adjoint (isPositive_cosetLevelLaplacian j).ringInverse
-    hΓ.ringInverse fun g hg h0 ↦ eq_zero_of_inner_regularisedSchurComplement_apply_self_eq_zero
-      LinearMap.isPositive_one isUnit_one hP₀ hu hg (by rwa [← one_sub_cosetLevelRangeProj])
+    hΓ.ringInverse fun g hg h0 ↦ eq_zero_of_inner_regularisedSchurComplement_one_apply_self_eq_zero
+      hP₀ hΓ hg (by rwa [← one_sub_cosetLevelRangeProj])
 
 variable (θ ψ₀) in
 /-- **The transverse form of the split is invertible at `U = 1`**, where `Q_j(1)` is onto:
@@ -296,8 +268,8 @@ theorem isUnit_cosetLevelSplitForm_one {j : ℕ} (hj : j ≤ n + 1)
     (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j)) :
     IsUnit (P.cosetLevelSplitForm n m θ ψ₀ 1 j) := by
   have hΓ := isUnit_cosetLevelLaplacian_one (P := P) θ ψ₀ hj
-  have hP₀ := (isUnitary_siteTranslationRep (φ := (P.towerTranslationHom n m j).comp θ)
-    (hG := G.lieInput_of_compactSpace)).isPositive_realBlochProj (ψ₀ := ψ₀) (ψ₀.blochPair 0)
+  have hP₀ := (P.isUnitary_levelSiteRep n m θ j).isPositive_realBlochProj (ψ₀ := ψ₀)
+    (ψ₀.blochPair 0)
   have hM := (isPositive_cosetLevelCovariance_one P θ ψ₀ j).ringInverse
   have hMu := (isUnit_cosetLevelCovariance_one θ ψ₀ hQ).ringInverse
   have hX : (P.cosetLevelTransverseForm n m θ ψ₀ 1 j).IsPositive :=
@@ -320,9 +292,7 @@ theorem analyticAt_cosetLevelLaplacian_apply
     (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (h1 : V p₀ = 1) {j : ℕ}
     (hj : j ≤ n + 1) (f : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :
     AnalyticAt ℝ (fun p ↦ P.cosetLevelLaplacian n m θ ψ₀ (V p) j f) p₀ := by
-  have hD := analyticAt_levelGaugeAction_apply G.lieInput_of_compactSpace P.isLogRadius.pos
-    P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_apply hV)
-    (by rw [h1, towerConfig, Config.cast_one]) (P.le_chainScales_k m hj)
+  have hD := analyticAt_chainLevelGaugeAction_apply hV h1 hj
   simp only [cosetLevelLaplacian, LinearMap.add_apply]
   exact (AnalyticAt.linearMap_comp (AnalyticAt.linearMap_adjoint hD) hD f).add analyticAt_const
 
@@ -335,9 +305,7 @@ theorem analyticAt_cosetLevelRangeProj_apply
     (hj : j ≤ n + 1)
     (f : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :
     AnalyticAt ℝ (fun p ↦ P.cosetLevelRangeProj n m θ ψ₀ (V p) j f) p₀ := by
-  have hD := analyticAt_levelGaugeAction_apply G.lieInput_of_compactSpace P.isLogRadius.pos
-    P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_apply hV)
-    (by rw [h1, towerConfig, Config.cast_one]) (P.le_chainScales_k m hj)
+  have hD := analyticAt_chainLevelGaugeAction_apply hV h1 hj
   have hΓ := AnalyticAt.linearMap_ringInverse (analyticAt_cosetLevelLaplacian_apply θ ψ₀ hV h1 hj)
     (by rw [h1]; exact isUnit_cosetLevelLaplacian_one θ ψ₀ hj)
   exact AnalyticAt.linearMap_comp hD (AnalyticAt.linearMap_comp hΓ
@@ -353,9 +321,7 @@ theorem analyticAt_cosetLevelTransverseForm_apply
     (hj : j ≤ n + 1) (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j))
     (f : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :
     AnalyticAt ℝ (fun p ↦ P.cosetLevelTransverseForm n m θ ψ₀ (V p) j f) p₀ := by
-  have hD := analyticAt_levelGaugeAction_apply G.lieInput_of_compactSpace P.isLogRadius.pos
-    P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_apply hV)
-    (by rw [h1, towerConfig, Config.cast_one]) (P.le_chainScales_k m hj)
+  have hD := analyticAt_chainLevelGaugeAction_apply hV h1 hj
   have hM := AnalyticAt.linearMap_ringInverse
     (analyticAt_cosetLevelCovariance_apply θ ψ₀ hV h1 hj)
     (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ ψ₀ hQ)
@@ -403,17 +369,11 @@ configuration fixed by `T_p`: the real Bloch projection vanishes on the block
 theorem blochBlockMap_cosetLevelLaplacian
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1)
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
-    blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    blochBlockMap (P.levelSiteRep n m θ j) (P.levelSiteRep n m θ j) ψ₀
       (P.cosetLevelLaplacian n m θ ψ₀ U j) O =
-    (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m U j) O).adjoint ∘ₗ
-    blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m U j) O := by
   rw [cosetLevelLaplacian, blochBlockMap_add,
     (P.isKerIntertwining_chainLevelGaugeAction hU hj).blochBlockMap_comp,
@@ -426,9 +386,7 @@ theorem injective_blochBlockMap_chainLevelGaugeAction
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1)
     (hΓ : IsUnit (P.cosetLevelLaplacian n m θ ψ₀ U j))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
-    Function.Injective (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    Function.Injective (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m U j) O) := by
   have h := (isKerIntertwining_cosetLevelLaplacian hU hj).isUnit_blochBlockMap hΓ O
   rw [blochBlockMap_cosetLevelLaplacian hU hj hO] at h
@@ -441,13 +399,9 @@ theorem blochBlockMap_cosetLevelRangeProj
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1)
     (hΓ : IsUnit (P.cosetLevelLaplacian n m θ ψ₀ U j))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
-    blochBlockMap (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelRangeProj n m θ ψ₀ U j) O =
-    ((range (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    ((range (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m U j) O)).starProjection : _ →ₗ[ℝ] _) :=
   IsKerIntertwining.blochBlockMap_comp_ringInverse_comp_adjoint isUnitary_bondTranslationRep
     isUnitary_siteTranslationRep (P.isKerIntertwining_chainLevelGaugeAction hU hj)
@@ -462,13 +416,9 @@ theorem blochBlockMap_one_sub_cosetLevelRangeProj
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1)
     (hΓ : IsUnit (P.cosetLevelLaplacian n m θ ψ₀ U j))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
-    blochBlockMap (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (1 - P.cosetLevelRangeProj n m θ ψ₀ U j) O =
-    ((range (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    ((range (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m U j) O))ᗮ.starProjection : _ →ₗ[ℝ] _) := by
   rw [blochBlockMap_sub, Module.End.one_eq_id, blochBlockMap_id,
     blochBlockMap_cosetLevelRangeProj hU hj hΓ hO]
@@ -487,17 +437,11 @@ theorem blochBlockMap_cosetLevelTransverseForm
     (hΓ' : IsUnit (P.cosetLevelGhostOperator n m θ ψ₀ U j))
     (hΓ : IsUnit (P.cosetLevelLaplacian n m θ ψ₀ U j))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
-    blochBlockMap (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelTransverseForm n m θ ψ₀ U j) O =
-    (blochBlockMap (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    (blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelCovariance n m θ ψ₀ U j) O)⁻¹ʳ.schurComplement
-      (range (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+      (range (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m U j) O)) := by
   have hSk := isKerIntertwining_cosetLevelCovariance hU hj
   rw [cosetLevelTransverseForm,
@@ -520,25 +464,15 @@ theorem blochBlockMap_cosetLevelSplitForm
     (hΓ' : IsUnit (P.cosetLevelGhostOperator n m θ ψ₀ U j))
     (hΓ : IsUnit (P.cosetLevelLaplacian n m θ ψ₀ U j))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
-    blochBlockMap (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelSplitForm n m θ ψ₀ U j) O =
-    ((blochBlockMap (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    ((blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelCovariance n m θ ψ₀ U j) O)⁻¹ʳ.schurComplement
-      (range (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+      (range (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m U j) O))).projCompress
-      (range (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+      (range (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m 1 j) O))ᗮ +
-    ((range (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    ((range (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m 1 j) O))ᗮᗮ.starProjection : _ →ₗ[ℝ] _) := by
   have h1 : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m 1 (θ y) :=
     fun _ _ ↦ P.isTopTranslationInvariant_one n m _
@@ -561,29 +495,19 @@ theorem blochBlockMap_cosetLevelSplitProj
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1)
     (hΓ : IsUnit (P.cosetLevelLaplacian n m θ ψ₀ U j))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
-    blochBlockMap (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelSplitProj n m θ ψ₀ U j) O =
-    ((range (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    ((range (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m U j) O))ᗮ.starProjection : _ →ₗ[ℝ] _).projCompress
-      (range (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+      (range (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m 1 j) O))ᗮ +
-    ((range (blochBlockMap (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+    ((range (blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m 1 j) O))ᗮᗮ.starProjection : _ →ₗ[ℝ] _) := by
   have h1 : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m 1 (θ y) :=
     fun _ _ ↦ P.isTopTranslationInvariant_one n m _
   have hΓ1 := isUnit_cosetLevelLaplacian_one (P := P) θ ψ₀ hj
   have hT := isKerIntertwining_one_sub_cosetLevelRangeProj_one (P := P) (θ := θ) (ψ₀ := ψ₀) hj
-  have hX : (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).IsKerIntertwining
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+  have hX : (P.levelBondRep n m θ j).IsKerIntertwining (P.levelBondRep n m θ j) ψ₀
       (1 - P.cosetLevelRangeProj n m θ ψ₀ U j) :=
     IsIntertwiningMap.sub (isIntertwiningMap_id _) (isKerIntertwining_cosetLevelRangeProj hU hj)
   rw [cosetLevelSplitProj, blochBlockMap_add, IsKerIntertwining.blochBlockMap_comp
@@ -615,17 +539,11 @@ theorem levelBlochFeynmanFunctional_eq_log_det_split
     (hA : IsUnit (P.cosetLevelSplitProj n m θ ψ₀ U j))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
     P.levelBlochFeynmanFunctional n m (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ U j O =
-      Real.log (LinearMap.det (blochBlockMap (bondTranslationRep
-          ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace)
-        (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+      Real.log (LinearMap.det (blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
         (P.cosetLevelSplitForm n m θ ψ₀ U j) O)) / 2 -
-      Real.log (LinearMap.det (blochBlockMap (bondTranslationRep
-          ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace)
-        (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+      Real.log (LinearMap.det (blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
         (P.cosetLevelSplitProj n m θ ψ₀ U j) O)) / 2 -
-      Real.log (LinearMap.det (blochBlockMap (siteTranslationRep
-          ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace)
-        (siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+      Real.log (LinearMap.det (blochBlockMap (P.levelSiteRep n m θ j) (P.levelSiteRep n m θ j) ψ₀
         (P.cosetLevelLaplacian n m θ ψ₀ U j) O)) / 2 := by
   have h1 : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m 1 (θ y) :=
     fun _ _ ↦ P.isTopTranslationInvariant_one n m _
