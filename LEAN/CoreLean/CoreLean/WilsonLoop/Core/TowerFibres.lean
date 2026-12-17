@@ -71,9 +71,10 @@ coordinates (`exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp`).
   `𝐇(1)` are local, with the same kernel on the large tori; so is `h(1)`
   (`ZeroCouplingSetting.exists_hasLimitKernel_chainGaugeInvariantHessian_one`).
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one`,
-  `ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelGaugeAction_one`,
   `ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeInvariantHessian_one`: so their fibres are
-  eventually the symbols of kernels of finite range, which do not depend on the torus.
+  eventually the symbols of kernels of finite range, which do not depend on the torus.  The symbol
+  of `D̄_j(1)` is explicit (`ZeroCouplingSetting.hasFibreSymbol_chainLevelGaugeAction_one`, in
+  `Core/TowerGradientSymbol.lean`).
 
 ## References
 
@@ -312,15 +313,6 @@ theorem exists_hasFibreSymbol_chainLevelStep_one (n j : ℕ) (hj : j ≤ n) :
         (fun m ↦ P.towerBondChart n m (j + 1) (by omega))
         (fun m ↦ P.complexChainLevelStep n m 1 j) (kernelSymbol S κ) := by
   obtain ⟨S, κ, hS, h⟩ := P.exists_hasLimitKernel_chainLevelStep_one n j hj
-  exact ⟨S, κ, hS, h.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS⟩
-
-/-- **The fibres of the coarse gauge action `D̄_j(1)` do not depend on the torus** (Supplement
-`S-sec:symbols`, "Symbols"), as in `exists_hasFibreSymbol_chainLevelStep_one`. -/
-theorem exists_hasFibreSymbol_chainLevelGaugeAction_one (n j : ℕ) (hj : j ≤ n + 1) :
-    ∃ (S : Finset (Fin 4 → ℤ)) (κ : (Fin 4 → ℤ) → _), (∀ k ∉ S, κ k = 0) ∧
-      HasFibreSymbol atTop (fun m ↦ P.towerChart n m j hj) (fun m ↦ P.towerBondChart n m j hj)
-        (fun m ↦ P.complexChainLevelGaugeAction n m 1 j) (kernelSymbol S κ) := by
-  obtain ⟨S, κ, hS, h⟩ := P.exists_hasLimitKernel_chainLevelGaugeAction_one n j hj
   exact ⟨S, κ, hS, h.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS⟩
 
 /-- **The fibres of the gauge invariant Hessian `h(1)` do not depend on the torus** (Supplement

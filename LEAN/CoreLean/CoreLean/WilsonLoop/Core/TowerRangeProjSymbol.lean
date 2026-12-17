@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 import CoreLean.WilsonLoop.Core.VertexCalculus
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
 
 /-!
 # The symbol of the projection of the cosets onto the gauge directions at `U = 1`
@@ -10,9 +11,10 @@ cosets of the level `j` onto the gauge directions, `Q(1) = D̄_j(1) Γ₀(1)⁻�
 waves `ψ_{q'}`, `q' ∉ ℤq`, `σ` the symbol of `D̄_j(1)` (`levelGaugeSymbol`): the fibres of a
 composite of operators commuting with the translations are the composites of the fibres
 (`IsTorusSymbolAlong.blochFibre_comp`), with the symbol of the propagator `Γ₀(1)⁻¹`
-(`isTorusSymbolAlong_blochFibre_extend_ringInverse_cosetLevelLaplacian_one`).  At `p ≢ 0` it is
-the orthogonal projection onto the range of `σ(p)`, for the extended inner product of the cells;
-`P_T = 1 - Q(1)` is the projection of `S-prop:top-level` (a) onto the transverse fields.
+(`isTorusSymbolAlong_blochFibre_extend_ringInverse_cosetLevelLaplacian_one`).  It is idempotent
+and self-adjoint for the extended inner product of the cells, and at `p ≢ 0` onto the range of
+`σ(p)` (`RealForm.rangeProj`): the orthogonal projection onto that range, so that `P_T = 1 - Q(1)`
+is the orthogonal projection of `S-prop:top-level` (a) onto the transverse fields.
 
 ## Main definitions
 
@@ -20,7 +22,10 @@ the orthogonal projection onto the range of `σ(p)`, for the extended inner prod
 
 ## Main statements
 
-* `ZeroCouplingSetting.levelRangeProjSymbol_comp_self`: off the periods it is idempotent.
+* `ZeroCouplingSetting.levelRangeProjSymbol_comp_self`,
+  `ZeroCouplingSetting.adjoint_levelRangeProjSymbol`,
+  `ZeroCouplingSetting.range_levelRangeProjSymbol`: it is an orthogonal projection, onto the range
+  of `σ(p)` off the periods.
 * `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one`: it is the
   symbol of `Q(1)` along the chain.
 
@@ -52,27 +57,37 @@ local notation "cellForm" D =>
 local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 
 /-- **The symbol of the projection of the cosets onto the gauge directions**:
-`σ(p) (σ(p)^* σ(p))⁻¹ σ(p)^*`, `σ` the symbol of `D̄_j(1)` (`levelGaugeSymbol`). -/
+`σ(p) (σ(p)^* σ(p))⁻¹ σ(p)^*`, `σ` the symbol of `D̄_j(1)` (`levelGaugeSymbol`), the orthogonal
+projection onto the range of `σ(p)` for the extended inner product of the cells
+(`RealForm.rangeProj`). -/
 def levelRangeProjSymbol (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
     Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) :=
-  P.levelGaugeSymbol n j p ∘ₗ Ring.inverse (P.levelLaplacianSymbol n j p) ∘ₗ
-    (cellForm (Fin 4 → Fin (L ^ (n + 1 - j)))).adjoint
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (P.levelGaugeSymbol n j p)
+  (cellForm (Fin 4 → Fin (L ^ (n + 1 - j)))).rangeProj
+    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (P.levelGaugeSymbol n j p)
 
-/-- Off the periods the symbol of `Q(1)` is idempotent: `σ (σ^* σ)⁻¹ σ^*` is a projection. -/
-theorem levelRangeProjSymbol_comp_self (n j : ℕ) {p : EuclideanSpace ℝ (Fin 4)}
-    (hp : 0 < momentumDist p) :
+/-- **The symbol of `Q(1)` is idempotent** (`RealForm.rangeProj_comp_self`). -/
+theorem levelRangeProjSymbol_comp_self (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
     P.levelRangeProjSymbol n j p ∘ₗ P.levelRangeProjSymbol n j p =
-      P.levelRangeProjSymbol n j p := by
-  have h (X : (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) :
-      Ring.inverse (P.levelLaplacianSymbol n j p) ∘ₗ P.levelLaplacianSymbol n j p ∘ₗ X = X := by
-    rw [← LinearMap.comp_assoc, ← Module.End.mul_eq_comp,
-      Ring.inverse_mul_cancel _ (P.isUnit_levelLaplacianSymbol n j hp), Module.End.one_eq_id,
-      LinearMap.id_comp]
-  simp only [levelRangeProjSymbol, levelLaplacianSymbol, LinearMap.comp_assoc] at h ⊢
-  rw [h]
+      P.levelRangeProjSymbol n j p :=
+  RealForm.rangeProj_comp_self _ _ _
 
+/-- **The symbol of `Q(1)` is self-adjoint** for the extended inner product of the cells
+(`RealForm.adjoint_rangeProj`). -/
+@[simp]
+theorem adjoint_levelRangeProjSymbol (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
+    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (P.levelRangeProjSymbol n j p) =
+      P.levelRangeProjSymbol n j p :=
+  RealForm.adjoint_rangeProj _ _ _
+
+/-- **Off the periods the symbol of `Q(1)` is onto the range of `σ(p)`**: `σ(p)^* σ(p)` is
+invertible there (`isUnit_levelLaplacianSymbol`, `RealForm.range_rangeProj`). -/
+theorem range_levelRangeProjSymbol (n j : ℕ) {p : EuclideanSpace ℝ (Fin 4)}
+    (hp : 0 < momentumDist p) :
+    LinearMap.range (P.levelRangeProjSymbol n j p) = LinearMap.range (P.levelGaugeSymbol n j p) :=
+  RealForm.range_rangeProj _ _ (P.isUnit_levelLaplacianSymbol n j hp)
+
+open scoped LinearMap.ModuleTopology in
 /-- **The symbol of `Q(1)`** (Supplement `S-sec:symbols`, "Cosets" and "Symbols";
 `S-prop:top-level` (a)): along the chain, the fibre of the complex extension of
 `Q(1) = D̄_j(1) Γ₀(1)⁻¹ D̄_j(1)ᵀ` at the label `q` (`cosetLevelRangeProj`), at the plane wave of a
@@ -88,20 +103,6 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one (n j : ℕ)
         (planeWave q') ((cellForm (Fin 4 × Site (P.levelSize n m j))).extend
           (P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q) 1 j)))
       fun p' _ ↦ P.levelRangeProjSymbol n j p' := by
-  -- the module topologies of the operators between the cells
-  let : TopologicalSpace (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) :=
-    moduleTopology ℂ _
-  have : IsModuleTopology ℂ (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := ⟨rfl⟩
-  let : TopologicalSpace (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := ⟨rfl⟩
-  have := IsModuleTopology.toContinuousAdd ℂ (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
   -- the symbols of `D̄_j(1)`, `Γ₀(1)⁻¹` and `D̄_j(1)ᵀ`
   have hD := (P.hasFibreSymbol_chainLevelGaugeAction_one n j hj).isTorusSymbolAlong
     (fun ℓ hℓ p ↦ P.levelGaugeSymbol_add_of_mem_cubicLattice n j p hℓ)
@@ -125,7 +126,8 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one (n j : ℕ)
   refine (h₂.mono (S' := {0}) (by decide)).congr (fun m q' q ↦ ?_) fun p' p ↦ ?_
   · simp only [cosetLevelRangeProj, ← RealForm.extendHom_self, complexChainLevelGaugeAction,
       ← RealForm.extendHom_comp, LinearMap.comp_assoc]
-  · simp only [zero_smul, add_zero, levelRangeProjSymbol, LinearMap.comp_assoc]
+  · simp only [zero_smul, add_zero, levelRangeProjSymbol, RealForm.rangeProj,
+      levelLaplacianSymbol, LinearMap.comp_assoc]
 
 end ZeroCouplingSetting
 

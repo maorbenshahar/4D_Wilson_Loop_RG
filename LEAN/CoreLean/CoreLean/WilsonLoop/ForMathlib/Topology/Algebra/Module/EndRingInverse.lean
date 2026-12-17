@@ -21,8 +21,8 @@ of the operators of a lattice on the functions on a cell, carry only their modul
 ## Main statements
 
 * `Module.End.continuousAt_ringInverse`: `Ring.inverse` is continuous at the units.
-* `ContinuousOn.ringInverse`: so `x ↦ f(x)⁻¹` is continuous on a set where `f` is continuous and
-  invertible.
+* `ContinuousOn.moduleEnd_ringInverse`: so `x ↦ f(x)⁻¹` is continuous on a set where `f` is
+  continuous and invertible (`ContinuousOn.ringInverse`, for any monoid with zero).
 -/
 
 namespace Module.End
@@ -56,13 +56,21 @@ theorem continuousAt_ringInverse {f : Module.End K M} (hf : IsUnit f) :
 
 end Module.End
 
+/-- **The inverse of a continuous family is continuous** on a set where the family is continuous
+and takes values at which `Ring.inverse` is continuous. -/
+theorem ContinuousOn.ringInverse {R X : Type*} [MonoidWithZero R] [TopologicalSpace R]
+    [TopologicalSpace X] {f : X → R} {s : Set X} (hf : ContinuousOn f s)
+    (h : ∀ x ∈ s, ContinuousAt Ring.inverse (f x)) :
+    ContinuousOn (fun x ↦ Ring.inverse (f x)) s := fun x hx ↦
+  (h x hx).comp_continuousWithinAt (hf x hx)
+
 /-- **The inverse of a continuous family of invertible endomorphisms is continuous** on a set
 where the family is continuous and invertible, in the module topology of the endomorphisms of a
 finite-dimensional space (`Module.End.continuousAt_ringInverse`). -/
-theorem ContinuousOn.ringInverse {K M X : Type*} [Field K] [TopologicalSpace K]
+theorem ContinuousOn.moduleEnd_ringInverse {K M X : Type*} [Field K] [TopologicalSpace K]
     [IsTopologicalRing K] [ContinuousInv₀ K] [AddCommGroup M] [Module K M]
     [FiniteDimensional K M] [TopologicalSpace (Module.End K M)]
     [IsModuleTopology K (Module.End K M)] [TopologicalSpace X] {f : X → Module.End K M}
     {s : Set X} (hf : ContinuousOn f s) (hu : ∀ x ∈ s, IsUnit (f x)) :
-    ContinuousOn (fun x ↦ Ring.inverse (f x)) s := fun x hx ↦
-  (Module.End.continuousAt_ringInverse (hu x hx)).comp_continuousWithinAt (hf x hx)
+    ContinuousOn (fun x ↦ Ring.inverse (f x)) s :=
+  hf.ringInverse fun x hx ↦ Module.End.continuousAt_ringInverse (hu x hx)

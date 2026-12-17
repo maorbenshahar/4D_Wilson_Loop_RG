@@ -10,12 +10,14 @@ read in the cells of a coarser lattice of spacing `s`, the cells being the boxes
 an explicit symbol: the point `y + v_r` reached from a point `y` of a box lies in the box
 `⌊(y + v_r)/s⌋` (`boxDiv`) at the point `(y + v_r) mod s` (`boxMod`), and the symbol at the
 momentum `p` carries the phase `e^{ip·⌊(y + v_r)/s⌋}` of the boxes crossed (`boxStencilSymbol`):
-`(σ(p) w)(b) = Σ_r e^{ip·⌊(y_b + v_r)/s⌋} Σ_i A(r, π b, i) w(i, (y_b + v_r) mod s)`.  It is the
+`(σ(p) w)(b) = Σ_r e^{ip·⌊(y_b + v_r)/s⌋} Σ_i A(r, pr b, i) w(i, (y_b + v_r) mod s)`.  It is the
 symbol `kernelSymbol` of the limit kernel `stencilKernel` of the stencil in charts affine in
 integer coordinates (`kernelSymbol_stencilKernel_eq_boxStencilSymbol`), whatever the finite set of
-translations over which that is summed (`kernelSymbol_eq_of_subset`).  With `s = 1` it is the
-symbol `stencilSymbol` of `Core/StencilSymbol.lean`; the target points `y_b` need not lie in the
-boxes, so that the stencils followed by a decimation, such as the block averages, are covered.
+translations over which that is summed (`kernelSymbol_eq_of_subset`).  It extends the symbol
+`stencilSymbol` of `Core/StencilSymbol.lean` of the stencils on the one-point cells (`s = 1`, up
+to the identification of the one-point box `Fin d → Fin 1` with `Unit`, which is not formalised
+here); the target points `y_b` need not lie in the boxes, so that the stencils followed by a
+decimation, such as the block averages, are covered.
 
 The gradient of the `0`-forms is the first example (`boxGradientSymbol`):
 `(σ(p) w)(μ, t) = a⁻¹ (e^{ip_μ [t_μ = s - 1]} w(t + e_μ mod s) - w(t))`, the forward difference in
@@ -26,7 +28,7 @@ the box with the phase `e^{ip_μ}` where it wraps; it is injective at the moment
 
 * `boxDiv s y`, `boxMod s y`: the box `⌊y/s⌋ ∈ ℤ^d` of an integer point and its position in the
   box.
-* `boxStencilSymbol s π y v A p`: the explicit symbol of a stencil on the boxes of side `s`.
+* `boxStencilSymbol s pr y v A p`: the explicit symbol of a stencil on the boxes of side `s`.
 * `boxGradientSymbol s a p`: the symbol of the gradient at the spacing `a`, on the boxes of side
   `s`.
 
@@ -39,9 +41,12 @@ the box with the phase `e^{ip_μ}` where it wraps; it is injective at the moment
 * `kernelSymbol_comp_funLeft_snd`: the symbol of a kernel read on the fields with one component.
 * `kernelSymbol_stencilKernel_eq_boxStencilSymbol`: the symbol of the limit kernel of a stencil in
   box charts is `boxStencilSymbol`.
-* `boxGradientSymbol_apply_of_lt`, `boxGradientSymbol_apply_last`: the gradient symbol is the
+* `boxGradientSymbol_apply_of_lt`, `boxGradientSymbol_apply_of_eq`: the gradient symbol is the
   forward difference inside the box, with the phase `e^{ip_μ}` at the wrap.
-* `boxGradientSymbol_injective`: it is injective at `p ∉ 2πℤ^d`, for `a ≠ 0`.
+* `boxGradientSymbol_injective`, `boxGradientSymbol_injective_iff`: it is injective exactly at
+  `p ∉ 2πℤ^d`, for `a ≠ 0`.
+* `EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one`: the periods are the momenta whose
+  phases `e^{ip_μ}` are `1`.
 
 ## References
 
@@ -157,27 +162,27 @@ variable {P ι ι' D' V W : Type*} [Fintype P] [Fintype ι] [AddCommGroup V] [Mo
 
 /-- **The symbol of a stencil on the boxes of side `s`** (Supplement `S-sec:symbols`,
 "Symbols"): with the target points `y_b ∈ ℤ^d` read from the corner of the box `0`, and the
-components `π b` of the targets,
-`(σ(p) w)(b) = Σ_r e^{ip·⌊(y_b + v_r)/s⌋} Σ_i A(r, π b, i) w(i, (y_b + v_r) mod s)`: the phase is
+components `pr b` of the targets,
+`(σ(p) w)(b) = Σ_r e^{ip·⌊(y_b + v_r)/s⌋} Σ_i A(r, pr b, i) w(i, (y_b + v_r) mod s)`: the phase is
 that of the box (`boxDiv`) in which the shifted point lies, and `w` is read at its position there
 (`boxMod`).  It is the symbol of the limit kernel of the stencil in box charts
 (`kernelSymbol_stencilKernel_eq_boxStencilSymbol`). -/
-def boxStencilSymbol (π : D' → ι') (y : D' → Fin d → ℤ) (v : P → Fin d → ℤ)
+def boxStencilSymbol (pr : D' → ι') (y : D' → Fin d → ℤ) (v : P → Fin d → ℤ)
     (A : P → ι' → ι → V →ₗ[ℂ] W) (p : EuclideanSpace ℝ (Fin d)) :
     (ι × (Fin d → Fin s) → V) →ₗ[ℂ] (D' → W) :=
   LinearMap.pi fun b ↦ ∑ r, ∑ i,
     Complex.exp (Complex.I * ∑ μ, (p μ * boxDiv s (y b + v r) μ : ℝ)) •
-      (A r (π b) i ∘ₗ LinearMap.proj (i, boxMod s (y b + v r)))
+      (A r (pr b) i ∘ₗ LinearMap.proj (i, boxMod s (y b + v r)))
 
 variable {s}
 
 @[simp]
-theorem boxStencilSymbol_apply (π : D' → ι') (y : D' → Fin d → ℤ) (v : P → Fin d → ℤ)
+theorem boxStencilSymbol_apply (pr : D' → ι') (y : D' → Fin d → ℤ) (v : P → Fin d → ℤ)
     (A : P → ι' → ι → V →ₗ[ℂ] W) (p : EuclideanSpace ℝ (Fin d)) (w : ι × (Fin d → Fin s) → V)
     (b : D') :
-    boxStencilSymbol s π y v A p w b = ∑ r, ∑ i,
+    boxStencilSymbol s pr y v A p w b = ∑ r, ∑ i,
       Complex.exp (Complex.I * ∑ μ, (p μ * boxDiv s (y b + v r) μ : ℝ)) •
-        A r (π b) i (w (i, boxMod s (y b + v r))) := by
+        A r (pr b) i (w (i, boxMod s (y b + v r))) := by
   simp [boxStencilSymbol]
 
 /-- **The symbol of the limit kernel of a stencil in box charts is `boxStencilSymbol`**: for the
@@ -188,11 +193,11 @@ finite set `S` of translations off which it vanishes, is the explicit symbol: th
 translation `k` with `y_b + v_r = s k + t` for a point `t` of the box is `⌊(y_b + v_r)/s⌋`
 (`eq_boxDiv_and_eq_boxMod_iff`). -/
 theorem kernelSymbol_stencilKernel_eq_boxStencilSymbol {o : (Fin d → Fin s) → Fin d → ℤ}
-    {c : Fin d → ℤ} (ho : ∀ t μ, o t μ = t μ + c μ) (π : D' → ι') {o' : D' → Fin d → ℤ}
+    {c : Fin d → ℤ} (ho : ∀ t μ, o t μ = t μ + c μ) (pr : D' → ι') {o' : D' → Fin d → ℤ}
     (y : D' → Fin d → ℤ) (hy : ∀ b μ, o' b μ = y b μ + c μ) (v : P → Fin d → ℤ)
     (A : P → ι' → ι → V →ₗ[ℂ] W) {S : Finset (Fin d → ℤ)}
-    (hS : ∀ k ∉ S, stencilKernel s o π o' v A k = 0) :
-    kernelSymbol S (stencilKernel s o π o' v A) = boxStencilSymbol s π y v A := by
+    (hS : ∀ k ∉ S, stencilKernel s o pr o' v A k = 0) :
+    kernelSymbol S (stencilKernel s o pr o' v A) = boxStencilSymbol s pr y v A := by
   classical
   funext p
   refine LinearMap.ext fun w ↦ funext fun b ↦ ?_
@@ -211,9 +216,9 @@ theorem kernelSymbol_stencilKernel_eq_boxStencilSymbol {o : (Fin d → Fin s) �
     Finset.smul_sum, Fintype.sum_prod_type]
   -- the only box and point reached by the shift `v r` from `b`
   have hin (k : Fin d → ℤ) (i : ι) (z : ℂ) :
-      ∑ t, ∑ r, z • (if k = boxDiv s (y b + v r) ∧ t = boxMod s (y b + v r) then A r (π b) i
+      ∑ t, ∑ r, z • (if k = boxDiv s (y b + v r) ∧ t = boxMod s (y b + v r) then A r (pr b) i
         else 0) (w (i, t)) =
-      ∑ r, if k = boxDiv s (y b + v r) then z • A r (π b) i (w (i, boxMod s (y b + v r)))
+      ∑ r, if k = boxDiv s (y b + v r) then z • A r (pr b) i (w (i, boxMod s (y b + v r)))
         else 0 := by
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun r _ ↦ ?_
@@ -296,29 +301,31 @@ theorem boxGradientSymbol_apply_of_eq (a : ℂ) (p : EuclideanSpace ℝ (Fin d))
   rw [boxGradientSymbol_apply, (boxDiv_add_single_of_eq h).1, (boxDiv_add_single_of_eq h).2]
   simp [Pi.single_apply]
 
-/-- **Off the periods some phase `e^{ip_μ}` is not `1`**: a momentum `p ∉ 2πℤ^d` has a component
-`p_μ ∉ 2πℤ`. -/
-theorem exists_exp_ne_one_of_notMem_cubicLattice {p : EuclideanSpace ℝ (Fin d)}
-    (hp : p ∉ EuclideanSpace.cubicLattice (Fin d) Real.pi) :
-    ∃ μ, Complex.exp (Complex.I * p μ) ≠ 1 := by
-  by_contra! h
-  refine hp (EuclideanSpace.mem_cubicLattice.2 fun μ ↦ ?_)
-  obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.1 (h μ)
-  refine ⟨n, Complex.ofReal_injective (mul_right_cancel₀ Complex.I_ne_zero ?_)⟩
-  push_cast
-  linear_combination -hn
+/-- **The periods are the momenta whose phases are `1`**: `p ∈ 2πℤ^ι` exactly when
+`e^{ip_μ} = 1` for every `μ`. -/
+theorem EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one {ι : Type*}
+    {p : EuclideanSpace ℝ ι} :
+    p ∈ EuclideanSpace.cubicLattice ι Real.pi ↔ ∀ μ, Complex.exp (Complex.I * p μ) = 1 := by
+  refine ⟨fun hp μ ↦ ?_, fun h ↦ EuclideanSpace.mem_cubicLattice.2 fun μ ↦ ?_⟩
+  · obtain ⟨n, hn⟩ := EuclideanSpace.mem_cubicLattice.1 hp μ
+    exact Complex.exp_eq_one_iff.2 ⟨n, by rw [← hn]; push_cast; ring⟩
+  · obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.1 (h μ)
+    refine ⟨n, Complex.ofReal_injective (mul_right_cancel₀ Complex.I_ne_zero ?_)⟩
+    push_cast
+    linear_combination -hn
 
 /-- **The gradient symbol is injective off the periods** (Supplement `S-sec:symbols`: the
 propagators of the levels are the inverses of `σ(p)^* σ(p)` off `p ≡ 0`): if `σ(p) w = 0`, `w` is
 constant along every direction `μ` of the box, and equal to `e^{ip_μ}` times itself where the
-direction wraps; at `p ∉ 2πℤ^d` some `e^{ip_μ} ≠ 1` (`exists_exp_ne_one_of_notMem_cubicLattice`),
+direction wraps; at `p ∉ 2πℤ^d` some `e^{ip_μ} ≠ 1`
+(`EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one`),
 so `w = 0`. -/
 theorem boxGradientSymbol_injective {a : ℂ} (ha : a ≠ 0) {p : EuclideanSpace ℝ (Fin d)}
     (hp : p ∉ EuclideanSpace.cubicLattice (Fin d) Real.pi) :
     Function.Injective (boxGradientSymbol (V := V) s a p) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro w hw
-  obtain ⟨μ, hμ⟩ := exists_exp_ne_one_of_notMem_cubicLattice hp
+  obtain ⟨μ, hμ⟩ := not_forall.1 (mt EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one.2 hp)
   have hs : 0 < s := Nat.pos_of_ne_zero (NeZero.ne s)
   have h (t : Fin d → Fin s) : boxGradientSymbol s a p w (μ, t) = 0 := by rw [hw]; rfl
   -- `w` is constant along `μ`
@@ -342,6 +349,24 @@ theorem boxGradientSymbol_injective {a : ℂ} (ha : a ≠ 0) {p : EuclideanSpace
   funext t
   have := hconst t (t μ) (t μ).isLt
   rwa [Fin.eta, Function.update_eq_self, hwrap] at this
+
+/-- **The gradient symbol is injective exactly off the periods**, for nonzero values: at
+`p ∈ 2πℤ^d` all the phases are `1` and the constants are in its kernel
+(`boxGradientSymbol_injective`). -/
+theorem boxGradientSymbol_injective_iff [Nontrivial V] {a : ℂ} (ha : a ≠ 0)
+    {p : EuclideanSpace ℝ (Fin d)} :
+    Function.Injective (boxGradientSymbol (V := V) s a p) ↔
+      p ∉ EuclideanSpace.cubicLattice (Fin d) Real.pi := by
+  refine ⟨fun h hp ↦ ?_, boxGradientSymbol_injective ha⟩
+  obtain ⟨v, hv⟩ := exists_ne (0 : V)
+  have hw : boxGradientSymbol s a p (fun _ ↦ v) = 0 := by
+    funext ⟨μ, t⟩
+    rcases Nat.lt_or_eq_of_le (Nat.succ_le_of_lt (t μ).isLt) with hlt | heq
+    · simp [boxGradientSymbol_apply_of_lt a p _ hlt]
+    · simp [boxGradientSymbol_apply_of_eq a p _ heq,
+        EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one.1 hp μ]
+  exact hv (congrFun (h (hw.trans (map_zero _).symm))
+    fun _ ↦ ⟨0, Nat.pos_of_ne_zero (NeZero.ne s)⟩)
 
 end Gradient
 

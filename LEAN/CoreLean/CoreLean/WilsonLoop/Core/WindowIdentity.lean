@@ -510,7 +510,6 @@ theorem exists_isTorusSymbolAlong_levelSplitIntegrand
   have _ := @ZeroCouplingSetting.towerChart
   have _ := @ZeroCouplingSetting.towerBondChart
   have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelGaugeAction_one
   have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeInvariantHessian_one
   have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.add.{0, 0, 0, 0, 0, 0, 0}
@@ -567,11 +566,21 @@ theorem exists_isTorusSymbolAlong_levelSplitIntegrand
             (P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q) 1 j)))
         fun p' _ ↦ P.levelRangeProjSymbol n j p' :=
     P.isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one n j hj
-  have hrange_idem (P : ZeroCouplingSetting G L) (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4))
-      (hp : 0 < momentumDist p) :
+  -- it is the orthogonal projection onto the range of `σ(p)` off the periods
+  have hrange_idem (P : ZeroCouplingSetting G L) (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
       P.levelRangeProjSymbol n j p ∘ₗ P.levelRangeProjSymbol n j p =
         P.levelRangeProjSymbol n j p :=
-    P.levelRangeProjSymbol_comp_self n j hp
+    P.levelRangeProjSymbol_comp_self n j p
+  have hrange_adj (P : ZeroCouplingSetting G L) (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
+      (RealForm.piLp (fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2).adjoint
+        (RealForm.piLp (fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2)
+        (P.levelRangeProjSymbol n j p) = P.levelRangeProjSymbol n j p :=
+    P.adjoint_levelRangeProjSymbol n j p
+  have hrange_range (P : ZeroCouplingSetting G L) (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4))
+      (hp : 0 < momentumDist p) :
+      LinearMap.range (P.levelRangeProjSymbol n j p) =
+        LinearMap.range (P.levelGaugeSymbol n j p) :=
+    P.range_levelRangeProjSymbol n j hp
   have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_adjoint_chainLevelStep_one
   sorry
 

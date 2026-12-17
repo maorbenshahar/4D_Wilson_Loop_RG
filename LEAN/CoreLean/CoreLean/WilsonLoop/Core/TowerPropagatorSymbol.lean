@@ -118,27 +118,19 @@ theorem continuous_levelLaplacianSymbol (n j : ℕ)
     [TopologicalSpace (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))]
     [IsModuleTopology ℂ (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))] :
     Continuous (P.levelLaplacianSymbol n j) := by
-  let : TopologicalSpace (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := ⟨rfl⟩
-  let : TopologicalSpace ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := moduleTopology ℂ _
-  have : IsModuleTopology ℂ ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := ⟨rfl⟩
-  have := IsModuleTopology.toContinuousAdd ℂ (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
+  open scoped LinearMap.ModuleTopology in
   exact LinearMap.continuous_uncurry_comp.comp
     ((P.continuous_adjoint_levelGaugeSymbol n j).prodMk (P.continuous_levelGaugeSymbol n j))
 
 /-- **The inverse of the symbol of the Laplacian of the level is continuous off `p ≡ 0`**
-(`continuous_levelLaplacianSymbol`, `isUnit_levelLaplacianSymbol`, `ContinuousOn.ringInverse`). -/
+(`continuous_levelLaplacianSymbol`, `isUnit_levelLaplacianSymbol`,
+`ContinuousOn.moduleEnd_ringInverse`). -/
 theorem continuousOn_ringInverse_levelLaplacianSymbol (n j : ℕ)
     [TopologicalSpace (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))]
     [IsModuleTopology ℂ (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))] :
     ContinuousOn (fun p ↦ Ring.inverse (P.levelLaplacianSymbol n j p))
       {p | 0 < momentumDist p} :=
-  (P.continuous_levelLaplacianSymbol n j).continuousOn.ringInverse fun _ hp ↦
+  (P.continuous_levelLaplacianSymbol n j).continuousOn.moduleEnd_ringInverse fun _ hp ↦
     P.isUnit_levelLaplacianSymbol n j hp
 
 variable {P} in

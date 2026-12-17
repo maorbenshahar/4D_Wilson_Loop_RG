@@ -11,15 +11,18 @@ is the case of the operators between finite-dimensional spaces, such as the symb
 operators of a lattice on the functions on a cell.
 
 The scoped instances of `LinearMap.ModuleTopology` put the module topology on every space of
-linear maps `M →ₗ[R] N`.  On finite-dimensional spaces over `ℂ` it is the topology of every norm,
-and it asks for no norm: statements on families of operators between spaces with several norms or
+linear maps `M →ₗ[R] N`; Mathlib gives these spaces no topology.  On finite-dimensional spaces
+over `ℂ` it is the topology of every norm (the topology of the entries of the matrices), and it
+asks for no norm: statements on families of operators between spaces with several norms or
 additive structures (a submodule of matrices with a matrix norm) do not depend on them.
+Statements are best phrased for any topology with `IsModuleTopology`, and the scope used in their
+proofs, for the auxiliary spaces of maps.
 
 ## Main definitions
 
 * `LinearMap.ModuleTopology.topologicalSpace` (scoped instance): the module topology on
-  `M →ₗ[R] N`, with the scoped instances `IsModuleTopology R (M →ₗ[R] N)` and
-  `IsTopologicalAddGroup (M →ₗ[R] N)`.
+  `M →ₗ[R] N`, with the scoped instances `IsModuleTopology R (M →ₗ[R] N)`,
+  `ContinuousAdd (M →ₗ[R] N)` and, over a topological ring, `IsTopologicalAddGroup (M →ₗ[R] N)`.
 
 ## Main statements
 
@@ -29,10 +32,12 @@ additive structures (a submodule of matrices with a matrix norm) do not depend o
 
 namespace LinearMap
 
-variable {R M N P : Type*} [TopologicalSpace R] [CommRing R] [IsTopologicalRing R]
-  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
-
 namespace ModuleTopology
+
+section Semiring
+
+variable {R M N : Type*} [CommSemiring R] [TopologicalSpace R] [AddCommMonoid M] [Module R M]
+  [AddCommMonoid N] [Module R N]
 
 /-- **The module topology on the linear maps**, as a scoped instance: the finest topology for
 which the addition and the scalar multiplication of `M →ₗ[R] N` are continuous. -/
@@ -40,10 +45,22 @@ scoped instance topologicalSpace : TopologicalSpace (M →ₗ[R] N) := moduleTop
 
 scoped instance isModuleTopology : IsModuleTopology R (M →ₗ[R] N) := ⟨rfl⟩
 
+/-- **Addition of linear maps is continuous in the module topology** (scoped). -/
+scoped instance continuousAdd : ContinuousAdd (M →ₗ[R] N) :=
+  IsModuleTopology.toContinuousAdd R _
+
+end Semiring
+
+variable {R M N : Type*} [TopologicalSpace R] [CommRing R] [IsTopologicalRing R]
+  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+
 scoped instance isTopologicalAddGroup : IsTopologicalAddGroup (M →ₗ[R] N) :=
   IsModuleTopology.isTopologicalAddGroup R _
 
 end ModuleTopology
+
+variable {R M N P : Type*} [TopologicalSpace R] [CommRing R] [IsTopologicalRing R]
+  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
 
 section Comp
 

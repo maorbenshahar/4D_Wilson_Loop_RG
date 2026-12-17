@@ -40,8 +40,12 @@ adjoint of the extension of a real map is the extension of its adjoint
 * `RealForm.isAdjointPair_extendHom`: extensions of adjoint real maps are adjoint.
 * `RealForm.sesqExtend_inner_self`, `RealForm.sesqExtend_inner_self_eq_zero`: the extended inner
   product is positive definite.
+* `RealForm.conj_sesqExtend_inner`: it is conjugate symmetric.
 * `RealForm.isAdjointPair_adjoint`, `RealForm.eq_adjoint_of_isAdjointPair`,
   `RealForm.adjoint_extendHom`, `RealForm.adjoint_add`, `RealForm.adjoint_smul`.
+* `RealForm.adjoint_adjoint`, `RealForm.adjoint_id`, `RealForm.adjoint_comp`: the adjoint is an
+  involution reversing composition; `RealForm.isUnit_adjoint_iff`, `RealForm.adjoint_ringInverse`:
+  it commutes with the inverse.
 * `RealForm.ker_adjoint_comp_self`: `T*T` and `T` have the same kernel.
 * `RealForm.sesqExtend_piLp_inner`: on the functions with values in a real form, the extension of
   the inner product of `PiLp 2` is the sum over the points of the extended inner product
@@ -174,6 +178,14 @@ theorem sesqExtend_inner_self_eq_zero {v : V} : e.sesqExtend (innerₗ E) v v = 
   rw [← e.incl_reHom_add_I_smul_incl_imHom v, norm_eq_zero.1 h₁, norm_eq_zero.1 h₂]
   simp
 
+/-- **The extended inner product is conjugate symmetric**: `b(x, y) = conj b(y, x)`. -/
+theorem conj_sesqExtend_inner (x y : V) :
+    conj (e.sesqExtend (innerₗ E) y x) = e.sesqExtend (innerₗ E) x y := by
+  simp only [sesqExtend_apply, innerₗ_apply_apply, map_add, map_mul, Complex.conj_ofReal,
+    Complex.conj_I, real_inner_comm (e.reHom x), real_inner_comm (e.imHom x)]
+  push_cast
+  ring
+
 /-- **A complex linear map is `f̃ + i g̃`** for its real and imaginary parts `f = ℜ ∘ T ∘ incl`,
 `g = ℑ ∘ T ∘ incl`. -/
 theorem extendHom_re_add_I_smul_extendHom_im (T : V →ₗ[ℂ] V') :
@@ -226,12 +238,16 @@ theorem adjoint_extendHom (f : E →ₗ[ℝ] E') :
   (e.eq_adjoint_of_isAdjointPair e' (e.isAdjointPair_extendHom e' fun a c ↦ by
     simp [LinearMap.adjoint_inner_right])).symm
 
+/-- **The adjoint is additive.** -/
+@[simp]
 theorem adjoint_add (T S : V →ₗ[ℂ] V') :
     e.adjoint e' (T + S) = e.adjoint e' T + e.adjoint e' S :=
   (e.eq_adjoint_of_isAdjointPair e' fun x y ↦ by
     rw [LinearMap.add_apply, map_add, LinearMap.add_apply, e.isAdjointPair_adjoint e' T x y,
       e.isAdjointPair_adjoint e' S x y, LinearMap.add_apply, map_add]).symm
 
+/-- **The adjoint is conjugate homogeneous**: `(c T)^* = c̄ T^*`. -/
+@[simp]
 theorem adjoint_smul (c : ℂ) (T : V →ₗ[ℂ] V') :
     e.adjoint e' (c • T) = conj c • e.adjoint e' T :=
   (e.eq_adjoint_of_isAdjointPair e' fun x y ↦ by
@@ -246,6 +262,63 @@ def adjointₛₗ : (V →ₗ[ℂ] V') →ₗ⋆[ℂ] (V' →ₗ[ℂ] V) where
   toFun := e.adjoint e'
   map_add' := e.adjoint_add e'
   map_smul' := e.adjoint_smul e'
+
+@[simp]
+theorem adjoint_zero : e.adjoint e' (0 : V →ₗ[ℂ] V') = 0 :=
+  map_zero (e.adjointₛₗ e')
+
+/-- **The adjoint of the adjoint is the map**: `b(T^* y, x) = conj b'(T x, y) = b'(y, T x)`. -/
+@[simp]
+theorem adjoint_adjoint (T : V →ₗ[ℂ] V') : e'.adjoint e (e.adjoint e' T) = T :=
+  (e'.eq_adjoint_of_isAdjointPair e fun y x ↦ by
+    rw [← e.conj_sesqExtend_inner, ← e.isAdjointPair_adjoint e' T x y,
+      e'.conj_sesqExtend_inner]).symm
+
+@[simp]
+theorem adjoint_id : e.adjoint e (LinearMap.id : V →ₗ[ℂ] V) = LinearMap.id :=
+  (e.eq_adjoint_of_isAdjointPair e fun _ _ ↦ rfl).symm
+
+/-- **The adjoint reverses composition**: `(S T)^* = T^* S^*`. -/
+theorem adjoint_comp {E'' V'' : Type*} [NormedAddCommGroup E''] [InnerProductSpace ℝ E'']
+    [FiniteDimensional ℝ E''] [AddCommGroup V''] [Module ℂ V''] (e'' : RealForm E'' V'')
+    (S : V' →ₗ[ℂ] V'') (T : V →ₗ[ℂ] V') :
+    e.adjoint e'' (S ∘ₗ T) = e.adjoint e' T ∘ₗ e'.adjoint e'' S :=
+  (e.eq_adjoint_of_isAdjointPair e'' fun x z ↦ by
+    rw [LinearMap.comp_apply, e'.isAdjointPair_adjoint e'' S, e.isAdjointPair_adjoint e' T,
+      LinearMap.comp_apply]).symm
+
+/-- **The adjoints of an invertible operator and of its inverse are inverse**: `A^* (A⁻¹)^* = 1`
+(`adjoint_comp`). -/
+theorem adjoint_mul_adjoint_inv (u : (Module.End ℂ V)ˣ) :
+    e.adjoint e ↑u * e.adjoint e ↑u⁻¹ = 1 := by
+  rw [Module.End.mul_eq_comp, ← adjoint_comp, ← Module.End.mul_eq_comp, Units.inv_mul,
+    Module.End.one_eq_id, adjoint_id]
+
+/-- **The adjoints of an invertible operator and of its inverse are inverse**: `(A⁻¹)^* A^* = 1`
+(`adjoint_comp`). -/
+theorem adjoint_inv_mul_adjoint (u : (Module.End ℂ V)ˣ) :
+    e.adjoint e ↑u⁻¹ * e.adjoint e ↑u = 1 := by
+  simpa using e.adjoint_mul_adjoint_inv u⁻¹
+
+/-- **An operator is invertible exactly when its adjoint is.** -/
+@[simp]
+theorem isUnit_adjoint_iff {A : Module.End ℂ V} : IsUnit (e.adjoint e A) ↔ IsUnit A := by
+  have key (B : Module.End ℂ V) : IsUnit B → IsUnit (e.adjoint e B) := by
+    rintro ⟨u, rfl⟩
+    exact ⟨⟨_, _, e.adjoint_mul_adjoint_inv u, e.adjoint_inv_mul_adjoint u⟩, rfl⟩
+  exact ⟨fun h ↦ by simpa using key _ h, key A⟩
+
+/-- **The adjoint commutes with the inverse**: `(A⁻¹)^* = (A^*)⁻¹`, both `0` when `A` is not
+invertible (`Ring.inverse`). -/
+theorem adjoint_ringInverse (A : Module.End ℂ V) :
+    e.adjoint e (Ring.inverse A) = Ring.inverse (e.adjoint e A) := by
+  by_cases hA : IsUnit A
+  · obtain ⟨u, rfl⟩ := hA
+    rw [Ring.inverse_unit]
+    exact (Ring.inverse_unit ⟨_, _, e.adjoint_mul_adjoint_inv u,
+      e.adjoint_inv_mul_adjoint u⟩).symm
+  · rw [Ring.inverse_non_unit _ hA, Ring.inverse_non_unit _ (mt e.isUnit_adjoint_iff.1 hA),
+      adjoint_zero]
 
 /-- **`T*T` has the kernel of `T`**: `b'(T x, T x) = b(x, T*T x)` and the extended inner product
 is definite (`sesqExtend_inner_self_eq_zero`). -/
