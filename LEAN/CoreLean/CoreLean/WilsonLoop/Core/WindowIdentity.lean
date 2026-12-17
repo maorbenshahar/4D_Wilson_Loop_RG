@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
 import CoreLean.WilsonLoop.Core.LevelStepLie
+import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.TorusCharacters
@@ -13,7 +14,6 @@ import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.VertexFamily
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 
@@ -61,10 +61,12 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
   label `q` (the source states it at `q ≠ 0`, which the proof does not use).
 * `eventually_hasPlaneWaveFibreSum_windowFunctional`: the symbols of the coset sums of `F_j` are
   the sums over the fibres of their one-loop integrands (`S-sec:symbols`, "Symbols").
-* `exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand`: the integrand of the top level has
-  the sums over the fibres of a representative with symbols along the chains, integrands with
-  three singular points of degree `2` and bounds uniform in the step (`S-sec:symbols`,
-  "Symbols"; `S-prop:top-level` (e)); **sorried**.
+* `exists_isTorusSymbolAlong_levelSplitIntegrand`: the integrand of the split `S-eq:top-split` of
+  the top level (`levelSplitIntegrand`) has symbols along the chains, integrands with three
+  singular points of degree `2` and bounds uniform in the step (`S-sec:symbols`, "Symbols";
+  `S-prop:top-level` (b)–(e)); **sorried**.
+* `exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand`: so the integrand of the top level
+  has the sums over the fibres of a representative with these symbols.
 * `exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand`: so the sums over
   the fibres of the integrand of the top level are the means over the momenta of these
   integrands.
@@ -424,8 +426,8 @@ theorem eventually_hasPlaneWaveFibreSum_windowFunctional [ConnectedSpace G.carri
     eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional] with P hW hF n m hm q j hj
   exact (hF n m hm q j hj).congr (hW n m hm q j hj)
 
-/-- **The integrand of the top level has the sums over the fibres of a representative with
-uniform symbols** (Supplement `S-sec:symbols`, "Symbols": "the second-order coefficient in `t` of
+/-- **The integrand of the split of the top level has uniform symbols** (Supplement
+`S-prop:top-level` (b)–(e); `S-sec:symbols`, "Symbols": "the second-order coefficient in `t` of
 each quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`, where `𝓜`
 is the one-loop integrand of its Bloch form … For `N` larger than the ranges of the local
 operators the fibre of each operator at `U = 1` is its infinite-volume symbol";
@@ -438,37 +440,21 @@ compact sets of momenta `p ≢ 0`, `2p ≢ 0` (`IsUniformInfiniteVolumeIntegrand
 
 * `𝓜_n` is the symbol of `g_n` along the chain (`IsTorusSymbolAlong`): for `m` large,
   `g_{n,m}(q, ψ_{q'}) = 𝓜_n(p_{q'}, p_q)` at the labels `q ≠ 0`, `q' ∉ ℤq`;
-* for `m` large, at every label `q` with `q ≠ 0` and `2q ≠ 0`, the sums of `g_{n,m}(q, ·)` and of
-  the one-loop integrand of the top level (`levelFibreIntegrand`) over the fibres `χ ∉ ℤψ_q`
-  agree.
+* for `m` large, at every label `q` with `q ≠ 0` and `2q ≠ 0`, `g_{n,m}(q, ·)` is the one-loop
+  integrand of the split `S-eq:top-split` of the top level (`levelSplitIntegrand`) at the fibres
+  `χ ∉ ℤψ_q`.
 
-The statement constrains `g` only through its symbol and its sums.  Every character of the top
-lattice is a plane wave, so off `ℤψ_q` the first item determines `g_{n,m}(q, ·)` for `m` large by
-`𝓜_n`: up to the `2π`-periodicity of `𝓜_n`, the statement is equivalent to the means
-`N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_n(p', p)` being those of `levelFibreIntegrand`
-(`exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand`, which follows).
-It is the form which a proof through the symbols of one-loop integrands produces: the symbol of a
-one-loop integrand of a family on the tori of the chain comes from those of its propagator and its
-vertices (`isTorusSymbolAlong_blochFibreIntegrand`).  The intended witness `g` is the integrand of
-the source's representative `S-eq:top-split` of the closed form, on the fixed transverse space
-`T₀`; `levelFibreIntegrand`, the integrand of the representative `S-eq:two-brackets`, has the same
-sums but, by a hand estimate not checked in Lean, singularities of degree `4` at `p' = 0` (see
-`Core/LevelFibreIntegrand.lean`).  Only the sums are canonical: the right side of the second item
-is the symbol of the functional of the top level at `q`
-(`eventually_hasPlaneWaveFibreSum_windowFunctional`).  Once the representative is formalised, this
-statement is to be replaced by the statement about its integrand.
-
-The hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the sesquilinear symbol `W_q^* Π W_q`
-(`planeWaveSymbol`), which has no `B₊B₊` terms, appears not to need it (tentative).
+So off the labels with `2q = 0`, which the source's (e) excludes, `levelSplitIntegrand` has the
+symbol `𝓜_n`.  The hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the sesquilinear symbol
+`W_q^* Π W_q` (`planeWaveSymbol`), which has no `B₊B₊` terms, appears not to need it (tentative).
 `IsInfiniteVolumeIntegrand {-1, 0, 1} 2` asks, for each `n`, for bounds uniform on the compact
 sets of momenta `p ≢ 0`, which may contain points with `2p ≡ 0`: beyond the source's (e), which
 takes `2p ≢ 0`.  It should still hold, since each term of the integrand is singular at only two of
 the points `0, ∓p`.  The bounds uniform in `n` are asked on the compact sets of momenta `p ≢ 0`,
 `2p ≢ 0` only, as in the source.
 
-**Sorried**: the representative `S-eq:top-split`, its symbols and their bounds are not
-formalised. -/
-theorem exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand
+**Sorried**: the symbols of the integrand of the split and their bounds are not formalised. -/
+theorem exists_isTorusSymbolAlong_levelSplitIntegrand
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L,
       ∃ (g : ∀ n m : ℕ, Site ((P.chainScales n m).cellNum (n + 1)) →
@@ -479,11 +465,9 @@ theorem exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand
         (∀ n, IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
           (fun m q' q ↦ g n m q (planeWave q')) (M n)) ∧
         ∀ n, ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → 2 • q ≠ 0 →
-          ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g n m q χ =
-            ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
-              P.levelFibreIntegrand n m q (n + 1) χ := by
-  -- The planned proof.  The sum over the fibres is that of the source's representative of the
-  -- closed form, `S-eq:top-split`, with the transverse operator `T₀`; its integrand is the fibre
+          ∀ χ ∉ AddSubgroup.zmultiples (planeWave q),
+            g n m q χ = P.levelSplitIntegrand n m q (n + 1) χ := by
+  -- The planned proof.  The integrand of the representative `S-eq:top-split` is the fibre
   -- trace `tr(a(p')⁻¹v²) - tr(a(p')⁻¹v¹a(p' ± p)⁻¹v¹)` of the second-order coefficient of the
   -- `log det` of the blocks (`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap`),
   -- and the sum over the fibres off `ℤψ_q` is `N^4` times the mean over the momenta off
@@ -509,8 +493,7 @@ theorem exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand
   -- their locality, `exists_hasLimitKernel_chainLevelStep_one`; for `h(1) = 𝐇(1)`, that of the
   -- Hessian), and the symbols of the operators commuting with the translations of `T^{(n+1)}`
   -- (`isIntertwiningMap_translation_complexChainLevelStep_one`, …) compose
-  -- (`HasFibreSymbol.comp`).  What remains: the representative `S-eq:top-split` with the same
-  -- sums over the fibres as `levelFibreIntegrand`; the source's finer rule that `A'` shifts the
+  -- (`HasFibreSymbol.comp`).  What remains: the source's finer rule that `A'` shifts the
   -- quasi-momentum by `±p` only (`χ' ∈ {χ ± ψ_q}`); the components of `A'`, `A''` likewise
   -- independent of the torus, so that the fibre integrand is `M(p', p)` for one `M`; and `M` has
   -- singularities of degree at most `2` at `0, ∓p`, with bounds uniform in `n`.
@@ -537,18 +520,55 @@ theorem exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand
   have _ := @ZeroCouplingSetting.isIntertwiningMap_translation_complexChainGaugeInvariantHessian_one
   have _ := @Representation.trace_isotypicProj_comp_comp.{0, 0, 0, 0, 0, 0, 0}
   have _ := @Representation.IsKerIntertwining.blochComponent_of_ne.{0, 0, 0, 0, 0, 0, 0}
-
   -- the symbols of the one-loop integrands of the families on the tori of the chain
   have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
   -- the vertex calculus along the chain, with the symbols of the inverses of the chain operators
   -- at `U = 1` (`HasFibreSymbol.ringInverse`), for the families of the representative
   have _ := @IsVertexFamilyAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.ringInverse.{0, 0, 0, 0}
-  -- the representative `S-eq:top-split`: on each coset `𝒪 ≠ ℤp` the second bracket of
-  -- `S-eq:two-brackets` is the split on the fixed transverse space `T₀ = (ran D̄₀)^⊥`, so that the
-  -- representative has the same coset sums of `log det`, hence the same fibre sums
-  have _ := @LinearMap.det_mul_det_mul_det_projCompress.{0, 0, 0}
   sorry
+
+/-- **The integrand of the top level has the sums over the fibres of a representative with
+uniform symbols** (Supplement `S-sec:symbols`, "Symbols"; `S-prop:top-level` (a), (e)): in the
+regime there are functions `g_{n,m}(q, χ)` on the labels and the characters of the top lattice
+`T^{(n+1)}` of the tori `𝕋_m` of the chain of the step `n + 1`, and integrands `𝓜_n` with
+singularities of degree at most `2` at the points `p' ≡ 0, ∓p`, with bounds uniform in `n` on the
+compact sets of momenta `p ≢ 0`, `2p ≢ 0` (`IsUniformInfiniteVolumeIntegrand`), such that
+
+* `𝓜_n` is the symbol of `g_n` along the chain (`IsTorusSymbolAlong`);
+* for `m` large, at every label `q` with `q ≠ 0` and `2q ≠ 0`, the sums of `g_{n,m}(q, ·)` and of
+  the one-loop integrand of the top level (`levelFibreIntegrand`) over the fibres `χ ∉ ℤψ_q`
+  agree.
+
+The witness is the integrand of the source's representative `S-eq:top-split` of the closed form,
+on the fixed transverse space `T₀` (`levelSplitIntegrand`,
+`exists_isTorusSymbolAlong_levelSplitIntegrand`), which has the sums over the fibres of
+`levelFibreIntegrand`, the integrand of the representative `S-eq:two-brackets`
+(`eventually_sum_levelSplitIntegrand_eq_sum_levelFibreIntegrand`): both are the symbol of the
+functional of the top level at `q`.  `levelFibreIntegrand` itself has, by a hand estimate not
+checked in Lean, singularities of degree `4` at `p' = 0` (see `Core/LevelFibreIntegrand.lean`). -/
+theorem exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L,
+      ∃ (g : ∀ n m : ℕ, Site ((P.chainScales n m).cellNum (n + 1)) →
+          AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ → Matrix (Fin 4) (Fin 4) ℂ)
+        (M : ℕ → EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ),
+        IsUniformInfiniteVolumeIntegrand {-1, 0, 1} 2
+          {p | 0 < momentumDist p ∧ 0 < momentumDist (2 • p)} M ∧
+        (∀ n, IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
+          (fun m q' q ↦ g n m q (planeWave q')) (M n)) ∧
+        ∀ n, ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → 2 • q ≠ 0 →
+          ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g n m q χ =
+            ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
+              P.levelFibreIntegrand n m q (n + 1) χ := by
+  filter_upwards [exists_isTorusSymbolAlong_levelSplitIntegrand hsimple,
+    eventually_sum_levelSplitIntegrand_eq_sum_levelFibreIntegrand]
+    with P ⟨g, M, hM, hg, hgs⟩ hsum
+  refine ⟨g, M, hM, hg, fun n ↦ ?_⟩
+  filter_upwards [hgs n, Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
+    (h3 := P.three_le_L) (n := n) (e := P.e)] with m hm hstep q hq hq2
+  rw [Finset.sum_congr rfl fun χ hχ ↦ hm q hq hq2 χ (Finset.mem_filter.1 hχ).2]
+  exact hsum n m hstep q (n + 1) le_rfl
 
 /-- **The sums over the fibres of the integrand of the top level are means over the momenta of
 one integrand** (Supplement `S-sec:symbols`, "Symbols": "We put
