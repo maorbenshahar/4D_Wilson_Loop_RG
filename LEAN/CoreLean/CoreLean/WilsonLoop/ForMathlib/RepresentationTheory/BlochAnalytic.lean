@@ -25,8 +25,9 @@ configuration.
 
 ## Main statements
 
-* `Representation.analyticAt_blochBlockMap_apply`: the blocks of an analytic family of linear maps
-  are analytic.
+* `Representation.analyticAt_blochBlockMap_apply_of_mem`: the blocks of a family of linear maps
+  which is analytic on the block are analytic; `Representation.analyticAt_blochBlockMap_apply`: so
+  are those of an analytic family.
 * `Representation.analyticAt_blochBlockMap_projCompress_apply`: for analytic families `A`, `D`
   which commute with `T_p`, the blocks of `(1 - Π_D) A (1 - Π_D)` are analytic where the block of
   `D` is injective.
@@ -55,13 +56,22 @@ variable {H V W E : Type*} [AddCommGroup H] [Fintype H]
   {ψ₀ : AddChar H ℂ} {t₀ : E}
 
 omit [FiniteDimensional ℝ V] in
+/-- **The blocks of a family of linear maps which is analytic on the block are analytic**: the
+block `ι_{W_j}^* f ι_{V_j}` sees `f` only on `V_j`, and is a continuous linear function of it. -/
+theorem analyticAt_blochBlockMap_apply_of_mem {f : E → V →ₗ[ℝ] W}
+    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hf : ∀ v ∈ ρ.blochBlock ψ₀ j, AnalyticAt ℝ (fun t ↦ f t v) t₀) (v : ρ.blochBlock ψ₀ j) :
+    AnalyticAt ℝ (fun t ↦ blochBlockMap ρ σ ψ₀ (f t) j v) t₀ :=
+  ((σ.blochBlock ψ₀ j).subtype.adjoint.toContinuousLinearMap.analyticAt _).comp (hf v v.2)
+
+omit [FiniteDimensional ℝ V] in
 /-- **The blocks of an analytic family of linear maps are analytic**: the block
 `ι_{W_j}^* f ι_{V_j}` is a continuous linear function of `f`. -/
 theorem analyticAt_blochBlockMap_apply {f : E → V →ₗ[ℝ] W}
     (hf : ∀ v, AnalyticAt ℝ (fun t ↦ f t v) t₀)
     (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (v : ρ.blochBlock ψ₀ j) :
     AnalyticAt ℝ (fun t ↦ blochBlockMap ρ σ ψ₀ (f t) j v) t₀ :=
-  ((σ.blochBlock ψ₀ j).subtype.adjoint.toContinuousLinearMap.analyticAt _).comp (hf _)
+  analyticAt_blochBlockMap_apply_of_mem (fun v _ ↦ hf v) v
 
 /-- **The blocks of `(1 - Π_D) A (1 - Π_D)` are analytic** (Supplement `S-sec:symbols`, "Cosets":
 the block of the gauge invariant Hessian `h`): for families `D`, `A` analytic at `t₀` which commute

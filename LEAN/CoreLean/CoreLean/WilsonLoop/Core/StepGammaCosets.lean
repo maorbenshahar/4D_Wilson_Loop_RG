@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.LevelCurrents
-import CoreLean.WilsonLoop.Core.LevelLandauInvertible
+import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 
 /-!
 # The form of the step at the current `0` on the Bloch cosets near `U = 1`
@@ -20,8 +19,9 @@ of a positive definite form where the form of `Γ^{(j)}(U(B), 0)` is positive de
   (`eventually_isRealRegime_levelUnitData_one`); so its form is positive definite on every block
   (`eventually_isBlochPosDef_stepGamma_zero_levelUnitData_one`);
 * **near `B = 0`.**  On a coset `𝒪 ≠ ℤp` the blocks of `Γ^{(j)}(U(B), 0)` are real analytic in `B`
-  at `0` ("the operators are real-analytic functions of the link variables"; **sorried**,
-  `eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig`), and
+  at `0` ("the operators are real-analytic functions of the link variables";
+  `eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig`, from the
+  analyticity of `Γ^{(j)}(U, c)` on the block, sorried in `Core/StepGammaAnalytic.lean`), and
   positive definiteness on a fixed finite-dimensional block is an open condition
   (`Representation.IsBlochPosDef.eventually_nhds_of_blochBlockMap`).
 
@@ -42,7 +42,7 @@ the constants lie in the kernel of `D`, so that `Π_D(U(B))` has no limit at `B 
   `Γ^{(j)}(1, 0)` is positive definite on every block.
 * `eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig` (in
   `ZeroCouplingSetting`): **the blocks of `Γ^{(j)}(U(B), 0)` on the cosets `𝒪 ≠ ℤp` are real
-  analytic at `B = 0`**; sorried.
+  analytic at `B = 0`**.
 * `eventually_isBlochPosDef_stepGamma_zero_levelUnitData_chainLandauConfig` (in
   `ZeroCouplingSetting`): **the form of `Γ^{(j)}(U(B), 0)` is positive definite on the cosets
   `𝒪 ≠ ℤp` near `B = 0`**, along every continuous linear family of fields fixed by `T_p`.
@@ -156,20 +156,8 @@ character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x`, on every block 
 (`UnitFormData.stepGamma` at the current `0`) is real analytic in `x` at `0`, the translations of
 the level being `ψ_j ∘ θ` (`levelTranslationHom`).
 
-**Proof sketch (not formalised).**  `U(ℓ x)` is real analytic in `x`, `1` at `0`
-(`eventually_analyticAt_chainLandauConfig`), and invariant under the lifts of `T_p`
-(`eventually_act_levelLandauConfig_eq_self`), so that the operators of the step at `U(ℓ x)` commute
-with `T_p` (`PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map`,
-`Transport.stepG1_eq`, `Transport.stepH1_eq`, along the translations) and their blocks are the
-blocks of the composites.  At the current `0` the defect `X(U, 0)` vanishes, `X` being linear in
-the current, so that `G₁(U, 0)⁻¹ = h + DRD^* + 𝖺Q^*Q`.  On the block of `O`, `D(U(ℓ x))` is
-injective near `0` (`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that
-the Drazin inverse in `φ = (D^T D)ᴰ D^T` is the inverse of the block, and the block of `h` is real
-analytic (as for the real `h`, `Representation.analyticAt_blochBlockMap_projCompress_apply`); the
-global inverses in `R` are inverses of operators invertible at `U = 1`; and the blocks of
-`G₁(1, 0)⁻¹ = G(1)⁻¹` and of `Q G(1) Q^*` are invertible, both being positive definite, so that the
-compressed Drazin inverses `G₁(U, 0)` and `(Q G₁(U, 0) Q^*)ᴰ` are on the block the inverses of real
-analytic families of invertible blocks. -/
+This is `eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig` at the current `0`:
+the block of an operator sees it only on the block (`analyticAt_blochBlockMap_apply_of_mem`). -/
 theorem eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -190,12 +178,12 @@ theorem eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLa
                 ((P.levelTranslationHom n m j).comp θ) (LieSpace G.lieInput_of_compactSpace))
               ψ₀ ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).stepGamma
                 G.lieInput_of_compactSpace 0) O w) 0 := by
-  have _ := @eventually_act_levelLandauConfig_eq_self
-  have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
-  have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
-  have _ := @PairConcrete.Data.Transport.stepG1_eq
-  have _ := @PairConcrete.Data.Transport.stepH1_eq
-  sorry
+  filter_upwards [eventually_analyticAt_stepGamma_levelUnitData_chainLandauConfig]
+    with P h n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj w
+  refine analyticAt_blochBlockMap_apply_of_mem (fun v hv ↦ ?_) w
+  have h0 := h n m hm ℓ θ ψ₀ hℓ O hO j hj 0 (fun _ _ _ _ _ ↦ rfl) v hv
+  simp only [zero_apply] at h0
+  exact h0
 
 /-- **The form of `Γ^{(j)}(U(B), 0)` is positive definite on the cosets `𝒪 ≠ ℤp` near `B = 0`**
 (Supplement `S-sec:symbols`, "Cosets", with `S-prop:current-terms`(c)), in the regime, on every
