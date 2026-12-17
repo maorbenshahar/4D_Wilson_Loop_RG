@@ -1,6 +1,7 @@
 import CoreLean.PairConcrete
 import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
+import CoreLean.WilsonLoop.Core.SequenceBondAverageOnto
 import CoreLean.WilsonLoop.Core.SequenceLandauKernelOne
 import CoreLean.WilsonLoop.Proof.BlockAverage
 
@@ -30,10 +31,8 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 
 The continuity statements and the invertibility of `Δ'_𝖺(1)`, `Q'G'(1)²Q'^*` and `Δ_𝖺(1)` are
 proved, the last through the triviality of the common kernel of its three terms
-(`SequenceOperators.eq_zero_of_D1_Qseq_Rs_eq_zero`), and that of `Q G(1) Q^*` up to the
-surjectivity of `Q(1)`
-(`SequenceAverages.surjective_Qseq_one`, **sorried**, tentative for sequences with several
-layers).
+(`SequenceOperators.eq_zero_of_D1_Qseq_Rs_eq_zero`), and that of `Q G(1) Q^*` through the
+surjectivity of `Q(1)` (`SequenceAverages.surjective_Qseq_one`).
 
 * `SequenceAverages.continuousAt_qseq_one`, `SequenceOperators.continuousAt_qpseq_one`,
   `PairConcrete.continuousAt_c2_one`: `Q(U)`, `Q'(U)` and `𝖢^{(2)}(U)` are continuous at `1`.

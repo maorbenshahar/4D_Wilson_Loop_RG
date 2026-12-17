@@ -16,8 +16,9 @@ and with the conjugate transpose, and so does its transpose `Q(1)^*`.
   and `Q(1)` commute with the pointwise real-linear maps.
 * `CoreLean.SequenceAverages.Qseq_one_star`, `QseqStar_one_star`, `Qseq_one_piF1`: `Q(1)` and
   `Q(1)^*` commute with the conjugate transpose, and `Q(1)` with the compressions.
-* `CoreLean.SequenceAverages.surjective_Qseq_one`: `Q(1)` is onto (**sorried**, tentative for
-  sequences with several layers).
+
+That `Q(1)` is onto is `CoreLean.SequenceAverages.surjective_Qseq_one`
+(`SequenceBondAverageOnto.lean`).
 
 ## References
 
@@ -136,16 +137,6 @@ theorem Qseq_one_piF1 (hlog : log 1 = 0) (A : Form1 N (N0 S)) :
     simp [SequenceOperators.piF1, SequenceOperators.bondsOf]
   rw [e]
   exact Qseq_one_map S hlog ((SequenceOperators.piProjL hG).restrictScalars ℝ) A
-
-/-- **`Q(1)` of a sequence is onto** (Core `def:operators`(i); the definiteness of `QG(1)Q^*` in
-`thm:landau-operators`(iv) rests on it), for `log 1 = 0`.  For a sequence with one layer this is
-a computation in momentum space (the symbol of the average does not vanish on the coarse
-Brillouin zone); upstream proves it for configurations with small plaquettes under
-`4L ≤ R L^{m_M}` (`RetainedVariational.retained_Qseq_surjective_torus`).  **Sorried**, and
-**tentative** for sequences with several layers, where the bonds of different layers share fine
-bonds. -/
-theorem surjective_Qseq_one (hlog : log 1 = 0) : Function.Surjective (Qseq S inN log 1) := by
-  sorry
 
 end SequenceAverages
 
