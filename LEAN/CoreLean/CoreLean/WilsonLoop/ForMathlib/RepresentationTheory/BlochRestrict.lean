@@ -29,7 +29,9 @@ fine pairs above the coarse pairs `𝒪 ≠ ℤ(ψ₀ ∘ φ)` are pairs `𝒪' 
   duals.
 * `AddChar.restrictCoset φ ψ₀`: the map it induces from the cosets of `ℤψ₀` to those of
   `ℤ(ψ₀ ∘ φ)`.
-* `AddChar.blochPairsAbove φ ψ₀ s`: the fine pairs above a set `s` of coarse pairs.
+* `AddChar.blochPairsAbove φ ψ₀ s`: the fine pairs above a set `s` of coarse pairs, with
+  `AddChar.sum_blochPairsAbove`: a sum over them is the sum over `s` of the sums over the fine pairs
+  above each coarse pair.
 
 ## Main statements
 
@@ -138,6 +140,51 @@ theorem mem_blochPairsAbove [Fintype G]
     {j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)} :
     j ∈ blochPairsAbove φ ψ₀ s ↔ j ∈ univ.image ψ₀.blochPair ∧ j.image (restrictCoset φ ψ₀) ∈ s :=
   mem_filter
+
+/-- The fine pairs above one coarse pair `j` are the pairs whose image is `j`. -/
+theorem blochPairsAbove_singleton [Fintype G]
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))) :
+    blochPairsAbove φ ψ₀ {j} =
+      (univ.image ψ₀.blochPair).filter (·.image (restrictCoset φ ψ₀) = j) := by
+  simp only [blochPairsAbove, mem_singleton]
+
+theorem mem_blochPairsAbove_singleton [Fintype G]
+    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))}
+    {j' : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)} :
+    j' ∈ blochPairsAbove φ ψ₀ {j} ↔ j' ∈ univ.image ψ₀.blochPair ∧
+      j'.image (restrictCoset φ ψ₀) = j := by
+  rw [mem_blochPairsAbove, mem_singleton]
+
+@[simp]
+theorem blochPairsAbove_empty [Fintype G] : blochPairsAbove φ ψ₀ ∅ = ∅ := by
+  simp [blochPairsAbove]
+
+theorem blochPairsAbove_mono [Fintype G]
+    {s t : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ)))}
+    (h : s ⊆ t) : blochPairsAbove φ ψ₀ s ⊆ blochPairsAbove φ ψ₀ t :=
+  fun _ hj ↦ mem_blochPairsAbove.2 ⟨(mem_blochPairsAbove.1 hj).1, h (mem_blochPairsAbove.1 hj).2⟩
+
+theorem blochPairsAbove_union [Fintype G]
+    (s t : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ)))) :
+    blochPairsAbove φ ψ₀ (s ∪ t) = blochPairsAbove φ ψ₀ s ∪ blochPairsAbove φ ψ₀ t := by
+  ext j
+  simp only [mem_union, mem_blochPairsAbove, and_or_left]
+
+/-- **A product over the fine pairs above a set `s` of coarse pairs is the product over `s` of the
+products over the fine pairs above each coarse pair.** -/
+@[to_additive /-- **A sum over the fine pairs above a set `s` of coarse pairs is the sum over `s`
+of the sums over the fine pairs above each coarse pair.** -/]
+theorem prod_blochPairsAbove [Fintype G] {M : Type*} [CommMonoid M]
+    (s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))))
+    (f : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) → M) :
+    ∏ j' ∈ blochPairsAbove φ ψ₀ s, f j' = ∏ j ∈ s, ∏ j' ∈ blochPairsAbove φ ψ₀ {j}, f j' := by
+  classical
+  rw [← prod_fiberwise_of_maps_to (g := (·.image (restrictCoset φ ψ₀)))
+    fun j' hj' ↦ (mem_blochPairsAbove.1 hj').2]
+  refine prod_congr rfl fun j hj ↦ prod_congr ?_ fun _ _ ↦ rfl
+  ext j'
+  rw [mem_filter, mem_blochPairsAbove, mem_blochPairsAbove_singleton]
+  exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, h.2 ▸ hj⟩, h.2⟩⟩
 
 /-- **The fine pairs above the coarse pairs `𝒪 ≠ ℤ(ψ₀ ∘ φ)` are pairs `𝒪' ≠ ℤψ₀`**
 (`AddChar.mem_nonzeroBlochPairs_of_restrictCoset_image`). -/
@@ -277,7 +324,8 @@ theorem IsKerIntertwining.compAddMonoidHom [AddCommGroup V] [Module ℝ V] [AddC
 /-- **The determinant of a coarse block is the product of the determinants of the fine blocks above
 it**: along `φ : H →+ G`, for an operator `f` which commutes with the translations `ker ψ₀`, the
 block of `f` on the real Bloch block of `ρ ∘ φ` of a pair `j` of cosets of `ℤ(ψ₀ ∘ φ)` has the
-determinant `Π_{j'} det f_{j'}` over the pairs `j'` of cosets of `ℤψ₀` whose image is `j`
+determinant `Π_{j'} det f_{j'}` over the pairs `j'` of cosets of `ℤψ₀` above `j`
+(`AddChar.blochPairsAbove`)
 (`Representation.realBlochProj_comp`, `CompleteOrthogonalIdempotents.det_restrict_sum_fiberwise`):
 the coarse block is the direct sum of the fine blocks above it, each invariant under `f`
 (Supplement `S-prop:one-loop-window`, Step 2: "each coset of `T^{(k)}` is a union of fibres of that
@@ -289,10 +337,10 @@ theorem IsKerIntertwining.det_blochBlockMap_comp [Fintype H] [Fintype G] [Normed
     (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))) :
     LinearMap.det (blochBlockMap (ρ.comp φ.toMultiplicative) (ρ.comp φ.toMultiplicative)
         (ψ₀.compAddMonoidHom φ) f j) =
-      ∏ j' ∈ (univ.image ψ₀.blochPair).filter (·.image (AddChar.restrictCoset φ ψ₀) = j),
-        LinearMap.det (blochBlockMap ρ ρ ψ₀ f j') := by
+      ∏ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j}, LinearMap.det (blochBlockMap ρ ρ ψ₀ f j') := by
   classical
-  rw [prod_subset (filter_subset_filter _ (subset_univ _)) fun j' hj hj' ↦ ?_]
+  rw [AddChar.blochPairsAbove_singleton,
+    prod_subset (filter_subset_filter _ (subset_univ _)) fun j' hj hj' ↦ ?_]
   swap
   · have : Subsingleton (ρ.blochBlock ψ₀ j') := Submodule.subsingleton_iff_eq_bot.2
       (ρ.blochBlock_eq_bot ψ₀ fun h ↦ hj' (mem_filter.2 ⟨h, (mem_filter.1 hj).2⟩))
