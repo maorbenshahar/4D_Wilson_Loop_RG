@@ -209,7 +209,8 @@ Schur complements are taken fibrewise").  Let `A_a(q)` be families of operators 
 and `b_a(q)` block inverses of `A_a(q)(0)` commuting with them.  If, on the labels of the tori, the
 fibres of the propagator `b̃_a(q)` have the symbol `s₀(p')`, regular off `p' ≡ 0`, and the
 vertices have the symbols `s₁`, `s₁'`, `s₂` (`HasVertexSymbolsAlong`), then the one-loop
-integrand `blochFibreIntegrand` at the plane wave of `q` has the symbol `oneLoopSymbol s₀ s₁ s₁' s₂`, regular off `p' ≡ 0, ±p`.
+integrand `blochFibreIntegrand` at the plane wave of `q` has the symbol
+`oneLoopSymbol s₀ s₁ s₁' s₂`, regular off `p' ≡ 0, ±p`.
 
 The integrand is a trace of products of the fibres
 (`blochFibreIntegrand_apply_eq_trace_blochFibre`), with the internal line at the fibre
