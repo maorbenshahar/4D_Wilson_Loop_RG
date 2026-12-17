@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
@@ -20,8 +21,9 @@ source:
 
 * the bound of the inner region (`exists_norm_feynmanGaugeFactorIntegrandSymbol_le_inner`,
   **sorried**), from the five terms of Step 2;
-* the smoothness off the singular points (`contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol`,
-  **sorried**);
+* the smoothness off the singular points (`contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol`),
+  from the smoothness of the symbols of the factor off `2πℤ⁴`
+  (`isContDiffOff_bareFeynmanGaugeFactorSymbols`);
 * the vanishing to the second order at `ξ = 0` (`isBigO_feynmanGaugeFactorIntegrandSymbol_sq`,
   **sorried**), from `J₀ = 0`, `|Ĵ₁| ≤ C|ξ|²` and `Tr ad = 0`;
 * the bound `C |ℓ|⁻⁵` of the third derivative in `ξ`
@@ -195,15 +197,31 @@ theorem exists_norm_feynmanGaugeFactorIntegrandSymbol_le_inner :
 Step 3: "`θ₁(ℓ, ξ) - θ₁(ℓ, 0)` … a derivative in `ξ`"; `S-lem:naive-continuum`: the symbols of the
 vertices are trigonometric polynomials): at the pairs `(ℓ, ξ)` with `ℓ + kξ ≢ 0` for
 `k ∈ {0, ±1}`, the integrand is smooth in `(ℓ, ξ)`.  Its factors are trigonometric polynomials
-and the inverses of the symbols `s(ℓ + kξ)` of `Dᵀ D` and of `h_⊥` at `ℓ ± ξ`, invertible there.
-
-**Sorried**: the smoothness of the symbols of the vertex families off their singular points
-(`VertexSymbols.IsContDiff` is the smoothness everywhere, of the families without inverses) is
-not formalised. -/
+and the inverses of the symbols `s(ℓ + kξ)` of `Dᵀ D` and of `h_⊥` at `ℓ ± ξ`, invertible there:
+the symbols of the factor are smooth off `2πℤ⁴` (`isContDiffOff_bareFeynmanGaugeFactorSymbols`),
+and so is the trace formula at the pairs whose internal lines avoid `2πℤ⁴`
+(`weaklyContDiffAt_uncurry_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`). -/
 theorem contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol {ℓ ξ : EuclideanSpace ℝ (Fin 4)}
     (h : ∀ k ∈ ({-1, 0, 1} : Finset ℤ), 0 < momentumDist (ℓ + k • ξ)) :
     ContDiffAt ℝ ∞ (Function.uncurry (feynmanGaugeFactorIntegrandSymbol hG)) (ℓ, ξ) := by
-  sorry
+  have hk (k : ℤ) (hk : k ∈ ({-1, 0, 1} : Finset ℤ)) :=
+    momentumDist_pos_iff.1 (h k hk)
+  have h₀ := hk 0 (by simp)
+  have h₁ := hk 1 (by simp)
+  have hm := hk (-1) (by simp)
+  rw [zero_smul, add_zero] at h₀
+  rw [one_smul] at h₁
+  rw [neg_one_zsmul, ← sub_eq_add_neg] at hm
+  have hw := weaklyContDiffAt_uncurry_oneLoopSymbol_bareFeynmanGaugeFactorSymbols (n := ∞) hG h₀
+    h₁ hm
+  have he : Function.uncurry (feynmanGaugeFactorIntegrandSymbol hG) = fun x ↦ (1 / 2 : ℝ) •
+      Function.uncurry (oneLoopSymbol (fun _ ↦ 1) (bareFeynmanGaugeFactorSymbols hG).s₁
+        (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorSymbols hG).s₂) x := by
+    funext x
+    rw [Function.uncurry_apply_pair, Function.uncurry_apply_pair,
+      feynmanGaugeFactorIntegrandSymbol]
+  rw [he]
+  exact ContDiffAt.const_smul (1 / 2 : ℝ) (hw.contDiffAt (F := Matrix (Fin 4) (Fin 4) ℂ))
 
 /-- **The integrand vanishes to the second order at `ξ = 0`** (Supplement
 `S-prop:bare-polarisation`, Step 2: "Since `J₀ = 0`, `I` is the integrand of

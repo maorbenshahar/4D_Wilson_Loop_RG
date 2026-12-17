@@ -59,6 +59,7 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
@@ -460,6 +461,7 @@ import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
+import CoreLean.WilsonLoop.Core.OneLoopSymbolContDiff
 import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.OneLoopWindow
