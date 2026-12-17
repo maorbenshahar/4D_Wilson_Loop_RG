@@ -58,9 +58,11 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
   mean over the momenta of the torus of the one-loop integrand**, the identity behind
   `S-lem:infinite-volume` for the bare functional (`S-prop:bare-polarisation`) and the
   functionals of the levels (`S-prop:top-level`, `S-prop:current-terms`).
-* `IsTorusSymbolOf.eventually_torusMean_eq`: for a family of functions on the characters of the
-  tori with a symbol (`IsTorusSymbolOf`), on the tori of large side `K⁻⁴ Σ_{χ ∉ ℤψ_q} g_K(q, χ)`
-  is the mean of the symbol over the momenta of the torus.
+* `IsTorusSymbolAlong.eventually_torusMean_eq`: for a family of functions on the characters of
+  tori with a symbol (`IsTorusSymbolAlong`), eventually `K⁻⁴ Σ_{χ ∉ ℤψ_q} g_K(q, χ)` is the mean of
+  the symbol over the momenta of the torus;
+  `IsTorusSymbolAlong.eventually_torusMean_eq_of_eventually_sum_eq`: the same for every family
+  with the same sums over the fibres.
 
 ## Implementation notes
 
@@ -446,18 +448,43 @@ theorem planeWaveSymbol_eq_torusMean_of_eventually_eq_sum_log_det
     inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean q _ hM]
 
 /-- **The sums over the fibres of a family with a symbol are the means of the symbol**: if `M` is
-a symbol of `(q', q) ↦ g_K(q, ψ_{q'})` for a family `g` of functions on the characters of the
-tori `(ℤ/K)^4`, then on the tori of large side, at every label `q ≠ 0`,
-`torusMean (ℤp + 2πℤ⁴) (M · p_q) K = K⁻⁴ Σ_{χ ∉ ℤψ_q} g_K(q, χ)`
-(`inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean`). -/
-theorem IsTorusSymbolOf.eventually_torusMean_eq {S : Finset ℤ}
-    {g : ∀ K : ℕ+, Site K → AddChar (Site K) ℂ → Matrix (Fin 4) (Fin 4) ℂ}
+a symbol of `(q', q) ↦ g_a(q, ψ_{q'})` for a family `g` of functions on the characters of tori
+`(ℤ/K_a)^4` along a filter `l` (`IsTorusSymbolAlong`), then eventually along `l`, at every label
+`q ≠ 0`, `torusMean (ℤp + 2πℤ⁴) (M · p_q) K_a = K_a⁻⁴ Σ_{χ ∉ ℤψ_q} g_a(q, χ)`
+(`inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean`).  For the family of all the tori
+(`IsTorusSymbolOf`) this holds on the tori of large side. -/
+theorem IsTorusSymbolAlong.eventually_torusMean_eq {α : Type*} {l : Filter α} {K : α → ℕ}
+    [∀ a, NeZero (K a)] {S : Finset ℤ}
+    {g : ∀ a, Site (K a) → AddChar (Site (K a)) ℂ → Matrix (Fin 4) (Fin 4) ℂ}
     {M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
-    (hM : IsTorusSymbolOf S (fun K q' q ↦ g K q (planeWave q')) M) :
-    ∀ᶠ K : ℕ+ in atTop, ∀ q : Site K, q ≠ 0 →
-      torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) K =
-        ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g K q χ :=
+    (hM : IsTorusSymbolAlong l K S (fun a q' q ↦ g a q (planeWave q')) M) :
+    ∀ᶠ a in l, ∀ q : Site (K a), q ≠ 0 →
+      torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) (K a) =
+        ((K a : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g a q χ :=
   hM.eventually_apply_torusMomentum.mono fun _ hK q hq ↦
     (inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean q _ (M := (M · _)) (hK q hq)).symm
+
+/-- **A representative with a symbol gives the means of every family with the same sums**: if
+`M` is a symbol of `(q', q) ↦ g_a(q, ψ_{q'})` along `l` (`IsTorusSymbolAlong`), and eventually
+the sums over the fibres `χ ∉ ℤψ_q` of `g_a(q, ·)` and of `f_a(q, ·)` agree at the labels `q ≠ 0`
+with the property `R a q`, then eventually, at these labels,
+`torusMean (ℤp + 2πℤ⁴) (M · p_q) K_a = K_a⁻⁴ Σ_{χ ∉ ℤψ_q} f_a(q, χ)`
+(`IsTorusSymbolAlong.eventually_torusMean_eq`).  Only the sums over the fibres of the one-loop
+integrands of the coset sums are canonical (Supplement `S-sec:symbols`, "Symbols"), so the means
+are read from a representative `g`, such as the source's, which has a symbol. -/
+theorem IsTorusSymbolAlong.eventually_torusMean_eq_of_eventually_sum_eq {α : Type*}
+    {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {S : Finset ℤ}
+    {f g : ∀ a, Site (K a) → AddChar (Site (K a)) ℂ → Matrix (Fin 4) (Fin 4) ℂ}
+    {M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
+    (hM : IsTorusSymbolAlong l K S (fun a q' q ↦ g a q (planeWave q')) M)
+    {R : ∀ a, Site (K a) → Prop}
+    (hfg : ∀ᶠ a in l, ∀ q : Site (K a), q ≠ 0 → R a q →
+      ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g a q χ =
+        ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), f a q χ) :
+    ∀ᶠ a in l, ∀ q : Site (K a), q ≠ 0 → R a q →
+      torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) (K a) =
+        ((K a : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), f a q χ := by
+  filter_upwards [hM.eventually_torusMean_eq, hfg] with a ha hfga q hq hR
+  rw [ha q hq, hfga q hq hR]
 
 end CoreLean.WilsonLoop

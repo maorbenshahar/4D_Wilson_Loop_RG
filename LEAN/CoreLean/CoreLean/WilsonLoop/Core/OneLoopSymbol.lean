@@ -33,13 +33,14 @@ may in addition be singular at `p' ≡ p` (an internal line at `p' - p`, `blochF
 ## Main definitions
 
 * `oneLoopSymbol s₀ s₁ s₁' s₂`: the trace formula of the one-loop integrand in the symbols.
-* `HasVertexSymbols c c' e e' A s₁ s₁' s₂`: the vertices of a family of maps of the tori have the
-  symbols `s₁`, `s₁'`, `s₂`.
+* `HasVertexSymbolsAlong l c c' e e' A s₁ s₁' s₂`: the vertices of a family of maps of tori along
+  a filter `l` have the symbols `s₁`, `s₁'`, `s₂`; `HasVertexSymbols` for all the tori.
 
 ## Main statements
 
-* `isTorusSymbolOf_blochFibreIntegrand`: **the integrand has the symbol `oneLoopSymbol`** when the
-  propagator and the vertices have symbols.
+* `isTorusSymbolAlong_blochFibreIntegrand`: **the integrand has the symbol `oneLoopSymbol`** when
+  the propagator and the vertices have symbols, on a family of tori along a filter;
+  `isTorusSymbolOf_blochFibreIntegrand` on all the tori.
 * `isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`: the propagator of an
   operator regularised on the coset `ℤψ_q` by the real Bloch projection has the inverse of the
   symbol of the operator as symbol.
@@ -110,15 +111,17 @@ section Vertices
 variable {D D' E V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
   [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
-  {Y Y' V W : ℕ+ → Type*} [∀ K : ℕ+, AddAction (Site K) (Y K)] [∀ K : ℕ+, AddAction (Site K) (Y' K)]
-  [∀ K, NormedAddCommGroup (V K)] [∀ K, NormedSpace ℝ (V K)]
-  [∀ K, NormedAddCommGroup (W K)] [∀ K, NormedSpace ℝ (W K)]
+  {α : Type*} {K : α → ℕ} [∀ a, NeZero (K a)] {Y Y' V W : α → Type*}
+  [∀ a, AddAction (Site (K a)) (Y a)]
+  [∀ a, AddAction (Site (K a)) (Y' a)] [∀ a, NormedAddCommGroup (V a)]
+  [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)] [∀ a, NormedSpace ℝ (W a)]
 
+variable (l : Filter α) in
 /-- **The vertices of a family of maps of the tori have symbols** (Supplement `S-sec:symbols`,
-"Symbols", and `S-eq:vertex-symbols`): on the labels of the tori `(ℤ/K)^4`, the fibres of the
-vertices of the family `A_K(q)` at the plane waves of `q` are functions of the momenta `p'` of the
-fibre and `p` of the label, periodic and continuous off their singular points
-(`IsTorusSymbolOf`):
+"Symbols", and `S-eq:vertex-symbols`): on the labels of the tori `(ℤ/K_a)^4` of a family along a
+filter `l`, the fibres of the vertices of the family `A_a(q)` at the plane waves of `q` are
+functions of the momenta `p'` of the fibre and `p` of the label, periodic and continuous off their
+singular points (`IsTorusSymbolAlong`):
 
 * the fibre at `ψ_{q'}` of the vertex `Ã₁[e_ν ψ_q ⊗ X]` (`complexVertex`), from the fibre `p'` to
   the fibre `p' + p`, is `s₁(p', p)_{νX}`, regular off `p' ≡ 0, -p`;
@@ -127,9 +130,9 @@ fibre and `p` of the label, periodic and continuous off their singular points
 * the fibre at `ψ_{q'}` of the vertex of second order `Ã₂[e_μ ψ̄_q ⊗ X, e_ν ψ_q ⊗ X]`
   (`complexVertex₂`) is `s₂(p', p)_{μνX}`, regular off `p' ≡ 0, ±p`.
 
-The maps go from the real fields `V_K`, a real form of the complex fields `Y_K → V'` with the
-fundamental charts `c K`, to the real fields `W_K`, a real form of `Y'_K → W'` with the charts
-`c' K`: the families of operators of the one-loop integrands are those with `c' = c`, `e' = e`
+The maps go from the real fields `V_a`, a real form of the complex fields `Y_a → V'` with the
+fundamental charts `c a`, to the real fields `W_a`, a real form of `Y'_a → W'` with the charts
+`c' a`: the families of operators of the one-loop integrands are those with `c' = c`, `e' = e`
 (`isTorusSymbolOf_blochFibreIntegrand`), and their factors, such as the covariant derivative from
 the `0`-forms to the `1`-forms, are families between different spaces
 (`HasVertexSymbols.comp`).
@@ -145,26 +148,42 @@ phase `e^{ip·(x + e_μ/2)}` of its midpoint.  So `s₁(p', p)_ν = e^{-ip_ν/2}
 `diag(e^{ip_μ/2})`: its traces are unchanged.  The base-point phases make the symbols periodic
 modulo `2π` in `p`, as `IsTorusSymbolOf` asks; the midpoint phases are only periodic modulo
 `4π`. -/
-structure HasVertexSymbols (c : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D (Y K))
+structure HasVertexSymbolsAlong (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
+    (c' : ∀ a, AddAction.FundamentalChart (Site (K a)) D' (Y' a))
+    (e : ∀ a, RealForm (V a) (Y a → V')) (e' : ∀ a, RealForm (W a) (Y' a → W'))
+    (A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a)
+    (s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W'))
+    (s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+      (D → V') →ₗ[ℂ] (D' → W')) : Prop where
+  /-- The vertices at the plane waves have the symbols `s₁`. -/
+  vertex : ∀ ν X, IsTorusSymbolAlong l K {0, 1} (fun a q' q ↦ blochFibre (c a) (c' a)
+    (planeWave q') (complexVertex (e a) (e' a) (A a q) X (planeWaveField q (Pi.single ν 1))))
+      fun p' p ↦ s₁ p' p ν X
+  /-- The vertices at the conjugate plane waves have the symbols `s₁'`. -/
+  vertex' : ∀ μ X, IsTorusSymbolAlong l K {-1, 0} (fun a q' q ↦ blochFibre (c a) (c' a)
+    (planeWave q')
+      (complexVertex (e a) (e' a) (A a q) X (star (planeWaveField q (Pi.single μ 1)))))
+      fun p' p ↦ s₁' p' p μ X
+  /-- The vertices of second order have the symbols `s₂`. -/
+  vertex₂ : ∀ μ ν X, IsTorusSymbolAlong l K {-1, 0, 1} (fun a q' q ↦ blochFibre (c a) (c' a)
+    (planeWave q') (complexVertex₂ (e a) (e' a) (A a q) X (star (planeWaveField q (Pi.single μ 1)))
+      (planeWaveField q (Pi.single ν 1)))) fun p' p ↦ s₂ p' p μ ν X
+
+/-- **The vertices of a family of maps of the tori `(ℤ/K)^4`, `K : ℕ+`, have symbols**
+(`HasVertexSymbolsAlong` for the family of all the tori). -/
+abbrev HasVertexSymbols {Y Y' V W : ℕ+ → Type*} [∀ K : ℕ+, AddAction (Site K) (Y K)]
+    [∀ K : ℕ+, AddAction (Site K) (Y' K)] [∀ K, NormedAddCommGroup (V K)]
+    [∀ K, NormedSpace ℝ (V K)] [∀ K, NormedAddCommGroup (W K)] [∀ K, NormedSpace ℝ (W K)]
+    (c : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D (Y K))
     (c' : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D' (Y' K))
     (e : ∀ K : ℕ+, RealForm (V K) (Y K → V')) (e' : ∀ K : ℕ+, RealForm (W K) (Y' K → W'))
     (A : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] W K)
     (s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
       (D → V') →ₗ[ℂ] (D' → W'))
     (s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
-      (D → V') →ₗ[ℂ] (D' → W')) : Prop where
-  /-- The vertices at the plane waves have the symbols `s₁`. -/
-  vertex : ∀ ν X, IsTorusSymbolOf {0, 1} (fun K q' q ↦ blochFibre (c K) (c' K) (planeWave q')
-    (complexVertex (e K) (e' K) (A K q) X (planeWaveField q (Pi.single ν 1))))
-      fun p' p ↦ s₁ p' p ν X
-  /-- The vertices at the conjugate plane waves have the symbols `s₁'`. -/
-  vertex' : ∀ μ X, IsTorusSymbolOf {-1, 0} (fun K q' q ↦ blochFibre (c K) (c' K) (planeWave q')
-    (complexVertex (e K) (e' K) (A K q) X (star (planeWaveField q (Pi.single μ 1)))))
-      fun p' p ↦ s₁' p' p μ X
-  /-- The vertices of second order have the symbols `s₂`. -/
-  vertex₂ : ∀ μ ν X, IsTorusSymbolOf {-1, 0, 1} (fun K q' q ↦ blochFibre (c K) (c' K)
-    (planeWave q') (complexVertex₂ (e K) (e' K) (A K q) X (star (planeWaveField q (Pi.single μ 1)))
-      (planeWaveField q (Pi.single ν 1)))) fun p' p ↦ s₂ p' p μ ν X
+      (D → V') →ₗ[ℂ] (D' → W')) : Prop :=
+  HasVertexSymbolsAlong atTop (K := fun K : ℕ+ ↦ (K : ℕ)) c c' e e' A s₁ s₁' s₂
 
 end Vertices
 
@@ -175,30 +194,78 @@ section Symbol
 variable {D E V' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ V'] [Finite D]
   [TopologicalSpace (Module.End ℂ (D → V'))]
-  {Y V : ℕ+ → Type*} [∀ K : ℕ+, AddAction (Site K) (Y K)] [∀ K, Finite (Y K)]
-  [∀ K, NormedAddCommGroup (V K)] [∀ K, InnerProductSpace ℝ (V K)]
-  [∀ K, FiniteDimensional ℝ (V K)]
+  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y V : α → Type*}
+  [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, Finite (Y a)] [∀ a, NormedAddCommGroup (V a)]
+  [∀ a, InnerProductSpace ℝ (V a)] [∀ a, FiniteDimensional ℝ (V a)]
 
 variable [IsModuleTopology ℂ (Module.End ℂ (D → V'))]
 
 /-- **The one-loop integrand has a symbol when the propagator and the vertices have symbols**
 (Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local operators the
 fibre of each operator at `U = 1` is its infinite-volume symbol, because inverses, projections, and
-Schur complements are taken fibrewise").  Let `A_K(q)` be families of operators of the real fields
-`V_K` of the tori `(ℤ/K)^4`, real forms of the complex fields `Y_K → V'` with a fundamental chart
-of cell `D`, covariant near `0` under all the translations, and `b_K(q)` block inverses of
-`A_K(q)(0)` commuting with them.  If, on the labels of the tori, the fibres of the propagator
-`b̃_K(q)` have the symbol `s₀(p')`, regular off `p' ≡ 0`, and the vertices have the symbols `s₁`,
-`s₁'`, `s₂` (`HasVertexSymbols`), then the one-loop integrand `blochFibreIntegrand` at the plane
-wave of `q` has the symbol `oneLoopSymbol s₀ s₁ s₁' s₂`, regular off `p' ≡ 0, ±p`.
+Schur complements are taken fibrewise").  Let `A_a(q)` be families of operators of the real fields
+`V_a` of the tori `(ℤ/K_a)^4` of a family along a filter `l`, real forms of the complex fields
+`Y_a → V'` with a fundamental chart of cell `D`, covariant near `0` under all the translations,
+and `b_a(q)` block inverses of `A_a(q)(0)` commuting with them.  If, on the labels of the tori, the
+fibres of the propagator `b̃_a(q)` have the symbol `s₀(p')`, regular off `p' ≡ 0`, and the
+vertices have the symbols `s₁`, `s₁'`, `s₂` (`HasVertexSymbolsAlong`), then the one-loop
+integrand `blochFibreIntegrand` at the plane wave of `q` has the symbol `oneLoopSymbol s₀ s₁ s₁' s₂`, regular off `p' ≡ 0, ±p`.
 
 The integrand is a trace of products of the fibres
 (`blochFibreIntegrand_apply_eq_trace_blochFibre`), with the internal line at the fibre
 `ψ_q + ψ_{q'}`, of the label `q' + q`; so its symbol is built from those of the factors by the
 operations on symbols, the composition along the shift `p' ↦ p' + p` among them
-(`IsTorusSymbolOf.map₂_shift`).  The operators on the cells carry their topology of a
+(`IsTorusSymbolAlong.map₂_shift`).  The operators on the cells carry their topology of a
 finite-dimensional module, in which products and traces are continuous. -/
-theorem isTorusSymbolOf_blochFibreIntegrand
+theorem isTorusSymbolAlong_blochFibreIntegrand
+    (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
+    {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
+    {e : ∀ a, RealForm (V a) (Y a → V')}
+    (hρσ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
+    {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] V a}
+    (hA : ∀ a q,
+      (translation ℝ E (Site (K a)) (Fin 4 × Site (K a))).IsCovariantNear (ρ a) (ρ a) (A a q) 0)
+    {b : ∀ a, Site (K a) → V a →L[ℝ] V a}
+    (hb : ∀ a q, (ρ a).IsIntertwiningMap (ρ a) (b a q : V a →ₗ[ℝ] V a))
+    {s₀ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → V')}
+    {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
+      Module.End ℂ (D → V')}
+    {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+      Module.End ℂ (D → V')}
+    (h₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦
+      blochFibre (c a) (c a) (planeWave q') ((e a).extend (b a q : V a →ₗ[ℝ] V a)))
+        fun p' _ ↦ s₀ p')
+    (hv : HasVertexSymbolsAlong l c c e e A s₁ s₁' s₂) :
+    IsTorusSymbolAlong l K {-1, 0, 1} (fun a q' q ↦ blochFibreIntegrand
+      (translation ℂ V' (Site (K a)) (Y a)) (e a) (b a q) (A a q) q (planeWave q'))
+      (oneLoopSymbol s₀ s₁ s₁' s₂) := by
+  obtain ⟨h₁, h₁', h₂⟩ := hv
+  have := IsModuleTopology.isTopologicalRing ℂ (Module.End ℂ (D → V'))
+  have htr : Continuous (LinearMap.trace ℂ (D → V')) :=
+    IsModuleTopology.continuous_of_linearMap _
+  have h₀' := h₀.mono (S' := {-1, 0, 1}) (by decide)
+  refine .pi fun μ ↦ .pi fun ν ↦ ?_
+  -- the vertex, with the propagator at `p'`
+  have hver (i : Fin (finrank ℝ E)) :=
+    (h₀'.map₂ (h₂ μ ν (stdOrthonormalBasis ℝ E i)) continuous_mul).map htr
+  -- the bubble, with the propagators at `p'` and at `p' + p`
+  have hbub (i : Fin (finrank ℝ E)) :=
+    (h₀'.map₂ ((((h₁ ν (stdOrthonormalBasis ℝ E i)).map₂_shift h₀ 1 continuous_mul).map₂_shift
+      (h₁' μ (stdOrthonormalBasis ℝ E i)) 1 continuous_mul).mono (by decide))
+      continuous_mul).map htr
+  refine ((IsTorusSymbolAlong.sum univ fun i _ ↦ (hver i).sub (hbub i)).const_smul
+    (finrank ℝ E : ℂ)⁻¹).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
+  · rw [blochFibreIntegrand_apply_eq_trace_blochFibre (c a) (hρσ a) (hA a q) (hb a q),
+      one_zsmul, add_comm q', planeWave_add]
+    simp only [smul_eq_mul, mul_assoc]
+  · simp only [oneLoopSymbol, Matrix.of_apply, one_zsmul, smul_eq_mul, mul_assoc]
+
+/-- **The one-loop integrand on the tori `(ℤ/K)^4`, `K : ℕ+`, has a symbol** when the propagator
+and the vertices have symbols (`isTorusSymbolAlong_blochFibreIntegrand` for the family of all the
+tori). -/
+theorem isTorusSymbolOf_blochFibreIntegrand {Y V : ℕ+ → Type*}
+    [∀ K : ℕ+, AddAction (Site K) (Y K)] [∀ K, Finite (Y K)] [∀ K, NormedAddCommGroup (V K)]
+    [∀ K, InnerProductSpace ℝ (V K)] [∀ K, FiniteDimensional ℝ (V K)]
     (c : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D (Y K))
     {ρ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (V K)}
     {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')}
@@ -219,27 +286,8 @@ theorem isTorusSymbolOf_blochFibreIntegrand
     (hv : HasVertexSymbols c c e e A s₁ s₁' s₂) :
     IsTorusSymbolOf {-1, 0, 1} (fun K q' q ↦ blochFibreIntegrand
       (translation ℂ V' (Site K) (Y K)) (e K) (b K q) (A K q) q (planeWave q'))
-      (oneLoopSymbol s₀ s₁ s₁' s₂) := by
-  obtain ⟨h₁, h₁', h₂⟩ := hv
-  have := IsModuleTopology.isTopologicalRing ℂ (Module.End ℂ (D → V'))
-  have htr : Continuous (LinearMap.trace ℂ (D → V')) :=
-    IsModuleTopology.continuous_of_linearMap _
-  have h₀' := h₀.mono (S' := {-1, 0, 1}) (by decide)
-  refine .pi fun μ ↦ .pi fun ν ↦ ?_
-  -- the vertex, with the propagator at `p'`
-  have hver (a : Fin (finrank ℝ E)) :=
-    (h₀'.map₂ (h₂ μ ν (stdOrthonormalBasis ℝ E a)) continuous_mul).map htr
-  -- the bubble, with the propagators at `p'` and at `p' + p`
-  have hbub (a : Fin (finrank ℝ E)) :=
-    (h₀'.map₂ ((((h₁ ν (stdOrthonormalBasis ℝ E a)).map₂_shift h₀ 1 continuous_mul).map₂_shift
-      (h₁' μ (stdOrthonormalBasis ℝ E a)) 1 continuous_mul).mono (by decide))
-      continuous_mul).map htr
-  refine ((IsTorusSymbolOf.sum univ fun a _ ↦ (hver a).sub (hbub a)).const_smul
-    (finrank ℝ E : ℂ)⁻¹).congr (fun K q' q ↦ ?_) fun p' p ↦ ?_
-  · rw [blochFibreIntegrand_apply_eq_trace_blochFibre (c K) (hρσ K) (hA K q) (hb K q),
-      one_zsmul, add_comm q', planeWave_add]
-    simp only [smul_eq_mul, mul_assoc]
-  · simp only [oneLoopSymbol, Matrix.of_apply, one_zsmul, smul_eq_mul, mul_assoc]
+      (oneLoopSymbol s₀ s₁ s₁' s₂) :=
+  isTorusSymbolAlong_blochFibreIntegrand c hρσ hA hb h₀ hv
 
 end Symbol
 
