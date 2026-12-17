@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+import CoreLean.WilsonLoop.Core.SequenceBlockSurjective
 
 /-!
 # The block operator `Q'G'²Q'^*` of a sequence at the trivial configuration
@@ -8,16 +8,14 @@ pointwise conjugate transpose (`SequenceOperatorsStar`), and so do their transpo
 trace pairings (`ConcretePairing.transpose_star`) and the compressed inverse
 `G'(1) = (Δ'_𝖺(1))^{-1}` (`CompressedInverse.cinv_commutes`).  The pairing of `Q'G'(1)²Q'^*`
 on `(μ^*, μ)` is then `⟨(G'Q'^*μ)^*, G'Q'^*μ⟩ ≥ 0`, which vanishes only when `G'Q'^*μ = 0`, that
-is when `πQ'^*μ = 0`.  As `Q'(1)` commutes with `π` and is onto (`surjective_Qpseq_one`, the
-blocks of the points of `𝐁` being disjoint), this forces `μ = 0` for `μ` with values in `𝔤^c`, so
-that the compressed `Q'G'(1)²Q'^*` is invertible (Core `def:operators`(iii)).
+is when `πQ'^*μ = 0`.  As `Q'(1)` commutes with `π` and is onto (`surjective_Qpseq_one`), this
+forces `μ = 0` for `μ` with values in `𝔤^c`, so that the compressed `Q'G'(1)²Q'^*` is invertible (Core `def:operators`(iii)).
 
 ## Main statements
 
 * `CoreLean.SequenceOperators.Qpseq_one_piF0`: `Q'(1)π = πQ'(1)`.
 * `CoreLean.SequenceOperators.QpseqStar_one_star`, `DeltaP_one_star`, `Gp_one_star`: `Q'(1)^*`,
   `Δ'_𝖺(1)` and `G'(1)` commute with the conjugate transpose.
-* `CoreLean.SequenceOperators.surjective_Qpseq_one`: `Q'(1)` is onto (**sorried**).
 * `CoreLean.SequenceOperators.eq_zero_of_pairB_star_Mop_one`: `Q'G'(1)²Q'^*` is definite on the
   functions with values in `𝔤^c`.
 
@@ -71,12 +69,6 @@ theorem Qpseq_one_map (hlog : log 1 = 0) (f : Mat →ₗ[ℂ] Mat)
   funext y
   rw [Qpseq_apply, Qpcomp_one_map hlog]
   rfl
-
-/-- **`Q'(1)` of a sequence is onto** (Core `def:operators`(iii), `eq:cells`): at `U = 1`,
-`(Q'λ)(y)` is the mean of `λ` over the block of the fine sites in the cell `Δ(y)` of `y ∈ 𝐁`, and
-these blocks are nonempty and pairwise disjoint.  **Sorried.** -/
-theorem surjective_Qpseq_one (hlog : log 1 = 0) : Function.Surjective (Qpseq S inN log 1) := by
-  sorry
 
 /-! ### The conjugate transpose -/
 

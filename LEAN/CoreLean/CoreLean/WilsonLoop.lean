@@ -536,6 +536,7 @@ import CoreLean.WilsonLoop.Core.Sequence
 import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
 import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
+import CoreLean.WilsonLoop.Core.SequenceBlockSurjective
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 import CoreLean.WilsonLoop.Core.SequenceNorms
 import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne

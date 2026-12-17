@@ -27,8 +27,7 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 
 ## Main statements
 
-The continuity statements and the invertibility of `Δ'_𝖺(1)` are proved, and that of
-`Q'G'(1)²Q'^*` up to the surjectivity of `Q'(1)` (`SequenceOperators.surjective_Qpseq_one`); the
+The continuity statements and the invertibility of `Δ'_𝖺(1)` and `Q'G'(1)²Q'^*` are proved; the
 invertibility of `Δ_𝖺(1)` and `Q G(1) Q^*` is **sorried**: they are true statements of the
 sources.
 
@@ -147,8 +146,8 @@ theorem isUnit_ckern_deltaP_one (hlog : log 1 = 0) (ha : 0 < aa) :
 /-- **The compressed `Q'G'(1)²Q'^*` of a sequence is invertible** on the whole torus (Core
 `def:operators`(iii): the inverse in `P = G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'`), for `𝖺 > 0` and a logarithm
 with `log 1 = 0`: `G'(1)` is positive definite and `Q'(1)` is onto, the blocks of the points of
-`𝐁` being disjoint (`SequenceOperators.eq_zero_of_pairB_star_Mop_one`; the surjectivity of
-`Q'(1)` is the sorried `SequenceOperators.surjective_Qpseq_one`). -/
+`𝐁` being disjoint (`SequenceOperators.eq_zero_of_pairB_star_Mop_one`,
+`SequenceOperators.surjective_Qpseq_one`). -/
 theorem isUnit_ckern_mop_one (hlog : log 1 = 0) (ha : 0 < aa) :
     IsUnit (ckern (piFun hG (BPt S)) (Mop (Gp S hG inN log 1 aa Set.univ) (Qpseq S inN log 1)
       (QpseqStar S inN log 1))) :=
