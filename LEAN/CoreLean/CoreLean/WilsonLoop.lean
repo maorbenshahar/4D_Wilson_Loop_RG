@@ -1014,6 +1014,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
@@ -1039,6 +1040,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiUnitriangular
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.PiSum
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
@@ -1104,6 +1106,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Average
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAdjoint
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
