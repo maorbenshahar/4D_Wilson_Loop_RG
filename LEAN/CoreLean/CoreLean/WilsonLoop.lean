@@ -131,6 +131,7 @@ import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 import CoreLean.WilsonLoop.Core.CosetLevelFunctional
+import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry
 import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 import CoreLean.WilsonLoop.Core.CovariantInsertion
@@ -1080,6 +1081,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry

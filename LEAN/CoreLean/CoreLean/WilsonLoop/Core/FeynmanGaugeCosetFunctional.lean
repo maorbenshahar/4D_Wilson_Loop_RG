@@ -1,5 +1,5 @@
+import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry
 import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
-import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 
 /-!
@@ -36,7 +36,9 @@ on the tori of large side it is the sum `Π^K(p_q)` of `S-lem:infinite-volume`
 * `eventually_planeWaveSymbol_feynmanGaugeCosetFunctional_eq_finiteVolumeSum`: on the tori of
   large side the symbol of `B_F` at a label `q ≠ 0` is `Π^K(p_q)`.
 * `feynmanGaugeCosetFunctional_comp_fieldEquiv`: `B_F` is invariant under the symmetries of the
-  lattice, `B_F^{Rq} ∘ h = B_F^q` (sorried).
+  lattice, `B_F^{Rq} ∘ h = B_F^q` (`cosetLogDet_eq_of_isometry`, from the covariance of the
+  operators of the cosets, `exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv`, whose proof is
+  to be written).
 
 ## References
 
@@ -130,27 +132,22 @@ Core `prop:polarisation`(ii)): for a symmetry `h : x ↦ R x + t` of the torus,
 `B_F^{Rq}(h B) = B_F^q(B)` for every field `B`, `B_F^q` the functional on the cosets of the label
 `q` (`feynmanGaugeCosetFunctional`) and `h B` the transported field (`LatticeSymm.fieldEquiv`).
 
-The proof to be written.  The configuration `e^{i hB}` of the transported field is the transport
-of `e^{iB}` (`GField.toConfig_pullback_eq_config`, the pull-back along `h⁻¹`), and the symmetry
-conjugates the translations, `h T_s h⁻¹ = T_{R s}`, so it carries the average `P_q` over the
-translations which fix `ψ_q` to `P_{Rq}`.  At a configuration `U ≠ 1` the Hessian `𝐇` and the
-covariant derivative `D` at the transported configuration are conjugate to those at `U` by an
-isometry of the `1`-forms which depends on `U`: upstream's `isoForm P t U`, the pull-back
-`LatticeSymm.formPullback` along `h⁻¹` (`LatticeSymm.formPullback_eq_isoForm`), whose weight on a
-bond which `h` reverses is `-Ad(U_b)⁻¹` (`LatticeSymm.formWeight_eq_negAdEquiv`), and not by
-`fieldEquiv`, which is this isometry at `U = 1` only; on the `0`-forms the isometry is the
-permutation of the sites.  These isometries intertwine the translations of `ker ψ_q` with those of
-`ker ψ_{Rq}` and carry the projections `Q₀`, `P₀` onto the cosets `ℤp`, so they carry the Bloch
-blocks of `q` to those of `R q`, with the same determinants. -/
+The two coset sums of `log det` are invariant (`cosetLogDet_eq_of_isometry`): at a field `b`, the
+Feynman gauge and ghost operators of the cosets at `e^{i P_{Rq} h b}` are conjugate to those at
+`e^{i P_q b}` by isometries which carry the translations of `ker ψ_q` to those of `ker ψ_{Rq}`
+along `R` (`exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv`,
+`exists_isometry_cosetGhostOperator_fieldEquiv`), and `ψ_{Rq} ∘ R = ψ_q`
+(`compAddMonoidHom_planeWave_linearPart`).  At `U ≠ 1` the isometry of the `1`-forms is the
+pull-back of the forms along `h⁻¹` at `U`, with the weight `-Ad(U_b)⁻¹` on the bonds which `h`
+reverses, not `fieldEquiv`. -/
 theorem feynmanGaugeCosetFunctional_comp_fieldEquiv (h : LatticeSymm K) (q : Site K) :
     feynmanGaugeCosetFunctional hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q) ∘
         h.fieldEquiv (LieSpace hG) = feynmanGaugeCosetFunctional hG q := by
-  -- the route: the covariance of the Hessian and of `D` under the isometries `isoForm P t U`
-  have _ := @RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer
-  have _ := @RetainedSmallField.SignedPerm.D0_config
-  have _ := @LatticeSymm.formPullback_eq_isoForm
-  have _ := @LatticeSymm.formWeight_eq_negAdEquiv
-  have _ := @GField.toConfig_pullback_eq_config
-  sorry
+  funext b
+  obtain ⟨eF, heF, hF⟩ := exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv hG h q b
+  obtain ⟨eΓ, heΓ, hΓ⟩ := exists_isometry_cosetGhostOperator_fieldEquiv hG h q b
+  have hq := compAddMonoidHom_planeWave_linearPart h q
+  rw [Function.comp_apply, feynmanGaugeCosetFunctional, feynmanGaugeCosetFunctional,
+    cosetLogDet_eq_of_isometry hG _ hq eF heF hF, cosetLogDet_eq_of_isometry hG _ hq eΓ heΓ hΓ]
 
 end CoreLean.WilsonLoop

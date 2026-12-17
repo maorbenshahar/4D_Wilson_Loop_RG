@@ -32,7 +32,9 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
 * **Covariance** of `Ψ_F` is the source's statement (`feynmanGaugeSymbol_signedPerm`).  It is
   proved from the covariance of the sums on the tori, where `B_F` is invariant under the lattice
   symmetries (`eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm`, from the
-  invariance `feynmanGaugeCosetFunctional_comp_fieldEquiv`, which is sorried), by
+  invariance `feynmanGaugeCosetFunctional_comp_fieldEquiv`, whose remaining sorries are the
+  covariance of the operators of the cosets, `exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv`
+  and `exists_isometry_cosetGhostOperator_fieldEquiv`), by
   continuity and density (`infiniteVolumeIntegral_comp_eq_of_eventually_finiteVolumeSum`): the
   integrand itself is not covariant pointwise.  The bubbles `I_v`, `I_gh` (in the midpoint phases)
   are covariant pointwise (`latticeBubble_vectorBubbleNumerator_signedPerm`,
@@ -181,7 +183,7 @@ label `q ≠ 0` modulo `2π ℤ^4` (`exists_sub_torusMomentum_mem_cubicLattice`)
 sums are the symbols at the plane waves of the Feynman gauge functional on the cosets
 (`eventually_planeWaveSymbol_feynmanGaugeCosetFunctional_eq_finiteVolumeSum`), which is invariant
 under the lattice symmetry `LatticeSymm.ofSignedPerm R`
-(`feynmanGaugeCosetFunctional_comp_fieldEquiv`, sorried), so that its symbols at `q` and `R q`
+(`feynmanGaugeCosetFunctional_comp_fieldEquiv`), so that its symbols at `q` and `R q`
 are conjugate by `ρ(R, p_q)` (`LatticeSymm.planeWaveSymbol_eq_of_comp_fieldEquiv`).
 
 The identity is not one of the summands: the integrand is not covariant pointwise in the internal
