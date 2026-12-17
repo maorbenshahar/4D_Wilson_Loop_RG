@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
+import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 
 /-!
@@ -133,17 +134,27 @@ Core `prop:polarisation`(ii)): for a symmetry `h : x ↦ R x + t` of the torus,
 `B_F^{Rq}(h B) = B_F^q(B)` for every field `B`, `B_F^q` the functional on the cosets of the label
 `q` (`feynmanGaugeCosetFunctional`) and `h B` the transported field (`LatticeSymm.fieldEquiv`).
 
-The proof to be written: the symmetry conjugates the translations, `h T_s h⁻¹ = T_{R s}`, so it
-carries the average `P_q` over the translations which fix `ψ_q` to `P_{Rq}` and the cosets and
-Bloch blocks of `q` to those of `R q`; the Hessian `𝐇` of the action, the covariant derivative
-`D` at `U = e^{ib}` and the projections `Q₀`, `P₀` onto the cosets `ℤp` are covariant
-(`(h_* 𝐇)(h b) = 𝐇(b)`), so the determinants of the blocks agree. -/
+The proof to be written.  The configuration `e^{i hB}` of the transported field is the transport
+of `e^{iB}` (`GField.toConfig_pullback_eq_config`, the pull-back along `h⁻¹`), and the symmetry
+conjugates the translations, `h T_s h⁻¹ = T_{R s}`, so it carries the average `P_q` over the
+translations which fix `ψ_q` to `P_{Rq}`.  At a configuration `U ≠ 1` the Hessian `𝐇` and the
+covariant derivative `D` at the transported configuration are conjugate to those at `U` by an
+isometry of the `1`-forms which depends on `U`: upstream's `isoForm P t U`, the pull-back
+`LatticeSymm.formPullback` along `h⁻¹` (`LatticeSymm.formPullback_eq_isoForm`), whose weight on a
+bond which `h` reverses is `-Ad(U_b)⁻¹` (`LatticeSymm.formWeight_eq_negAdEquiv`), and not by
+`fieldEquiv`, which is this isometry at `U = 1` only; on the `0`-forms the isometry is the
+permutation of the sites.  These isometries intertwine the translations of `ker ψ_q` with those of
+`ker ψ_{Rq}` and carry the projections `Q₀`, `P₀` onto the cosets `ℤp`, so they carry the Bloch
+blocks of `q` to those of `R q`, with the same determinants. -/
 theorem feynmanGaugeCosetFunctional_comp_fieldEquiv (h : LatticeSymm K) (q : Site K) :
     feynmanGaugeCosetFunctional hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q) ∘
         h.fieldEquiv (LieSpace hG) = feynmanGaugeCosetFunctional hG q := by
-  -- the route: the covariance of the Hessian and of `D` under the signed permutations
+  -- the route: the covariance of the Hessian and of `D` under the isometries `isoForm P t U`
   have _ := @RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer
   have _ := @RetainedSmallField.SignedPerm.D0_config
+  have _ := @LatticeSymm.formPullback_eq_isoForm
+  have _ := @LatticeSymm.formWeight_eq_negAdEquiv
+  have _ := @GField.toConfig_pullback_eq_config
   sorry
 
 end CoreLean.WilsonLoop
