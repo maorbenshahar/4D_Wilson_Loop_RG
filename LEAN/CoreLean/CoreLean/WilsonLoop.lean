@@ -599,6 +599,7 @@ import CoreLean.WilsonLoop.Core.StageTests
 import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
+import CoreLean.WilsonLoop.Core.StepBeta
 import CoreLean.WilsonLoop.Core.StepBlockField
 import CoreLean.WilsonLoop.Core.StepBonds
 import CoreLean.WilsonLoop.Core.StepBoundaryChange

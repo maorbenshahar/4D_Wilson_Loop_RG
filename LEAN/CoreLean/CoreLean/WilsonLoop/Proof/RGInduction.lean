@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.DensityStep
 import CoreLean.WilsonLoop.Core.OneLoopWindow
-import CoreLean.WilsonLoop.Core.StepFunctional
+import CoreLean.WilsonLoop.Core.StepBeta
 import CoreLean.WilsonLoop.Proof.Reduction
 import CoreLean.WilsonLoop.Proof.FlowData
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
@@ -210,6 +210,8 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- averages is the total of the old terms (the nesting of minimisers).
   have _ := @ZeroCouplingSetting.eventually_pos_stepFluctIntegral
   have _ := @ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit
+  -- eq:beta-definition, lem:infinite-volume(iii): the coefficients `β_{k+1}` and their limits.
+  have _ := @ZeroCouplingSetting.eventually_tendsto_stepMoment
   sorry
 
 end WilsonLoop
