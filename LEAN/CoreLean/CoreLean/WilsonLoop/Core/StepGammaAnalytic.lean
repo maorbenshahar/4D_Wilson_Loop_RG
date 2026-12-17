@@ -83,31 +83,35 @@ and a family in a finite-dimensional subspace is analytic iff its matrix element
 **Proof sketch (not formalised).**  `U(ℓ x)` is real analytic in `x`, `1` at `0`
 (`eventually_analyticAt_chainLandauConfig`), and invariant under the lifts of `T_p`
 (`eventually_act_levelLandauConfig_eq_self`); the current `κ x` is linear in `x` and invariant
-under `T_p`.  So the operators of the step at `(U(ℓ x), κ x)` commute with `T_p`
-(`stepG1_levelUnitData_commute`, `stepH1_levelUnitData_eq_arrowCongr`,
-`blockOperatorOf_stepG1_levelUnitData_commute`) and preserve the blocks of the complex
-characters of `𝒪`, which are finite-dimensional.  On these blocks the operators `D`, `Q`, `h`,
-`R`, `X(U, c)` are real analytic in `x` (`X` is linear in the current); `D(U(ℓ x))` is injective
-near `0` (`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that the
-gauge parameter `φ = (D^* D)ᴰ D^*` is analytic (`AnalyticAtMapsTo.cdrazin`); the global inverses
-in `R` are inverses of operators invertible at `U = 1`; and at `x = 0` the compressions of
-`G₁(1, 0)⁻¹ = G(1)⁻¹` and of `Q G(1) Q^*` are injective on the blocks, both being positive
-definite, so that `G₁ = Π (Π G₁⁻¹ Π + 1 - Π)ᴰ` and `H₁` are analytic on the blocks
-(`AnalyticAtMapsTo.cdrazin`, `AnalyticAtMapsTo.hdrazin`).  Then `Δ^{(j)}(U(ℓ x), κ x)(C v, C w)`
-is a sum of pairings of composites of analytic families which preserve the blocks
-(`AnalyticAtMapsTo.comp`, `AnalyticAtMapsTo.add`), applied to the analytic vectors `C v`, `C w`
-(`AnalyticAtMapsTo.analyticAt_apply`).
+under `T_p`.  The form has three terms (`stepUnitForm`).
+* The first, `⟨C v, ((Q G₁(U, κ x) Q^*)ᴰ - 𝖺) C w⟩`, is read on the block of `𝒪`.  The operators
+  of the step at `(U(ℓ x), κ x)` commute with `T_p` (`stepG1_levelUnitData_commute`,
+  `blockOperatorOf_stepG1_levelUnitData_commute`) and preserve the blocks of the complex
+  characters of `𝒪`, which are finite-dimensional.  On these blocks the operators `D`, `Q`, `h`,
+  `R`, `X(U, c)` are real analytic in `x` (`X` is linear in the current); `D(U(ℓ x))` is injective
+  near `0` (`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that the
+  gauge parameter `φ = (D^* D)ᴰ D^*` is analytic there (`AnalyticAtMapsTo.cdrazin`); the global
+  inverses in `R` are inverses of operators invertible at `U = 1`; and at `x = 0` the compressions
+  of `G₁(1, 0)⁻¹ = G(1)⁻¹` and of `Q G(1) Q^*` are injective on the blocks, both being positive
+  definite, so that `G₁ = Π (Π G₁⁻¹ Π + 1 - Π)ᴰ` and `(Q G₁ Q^*)ᴰ` are analytic on the blocks
+  (`AnalyticAtMapsTo.cdrazin`, `AnalyticAtMapsTo.comp`, `AnalyticAtMapsTo.analyticAt_apply`).
+* The second, `-2 ⟨H₁(U, J(U)) h C̃^{(2)}(C v, C w), κ x⟩`, is not read on the block:
+  `C̃^{(2)}(C v, C w)` has a component on the coset `ℤp` (`𝒪 - 𝒪 = ℤp`).  Its operator is that of
+  the pair, `H₁(U, J(U)) = H₁(U)` (`PairConcrete.Data.stepH1_current_eq_H1`), built from the
+  global inverses of Core `def:landau-operators`, all invertible at `U = 1`
+  (`eventually_landauInvertible_levelUnitData_chainLandauConfig`), hence analytic in `x` on the
+  whole space (`PairConcrete.Data.InputsAnalyticAt.analyticAt_g1_apply`,
+  `CompressedInverse.analyticAt_hop_apply`); `h C̃^{(2)}` and the embedding are analytic in the
+  configuration.
+* The third, `𝐆^{(2)}(C v, C w)`, is analytic in the configuration.
 
-**Tentative doubt about the current term.**  The sketch above, like `S-prop:current-terms`(c),
-treats every operator on the block of `𝒪` alone.  The second term
-`-2 ⟨H₁ h C̃^{(2)}(B, B'), c⟩` of the form does not stay there: for `B, B'` in the block of `𝒪`,
-`C̃^{(2)}(B, B')` has a component on the coset `ℤp` (`𝒪 - 𝒪 = ℤp`), and the current `c`, invariant
-under `T_p`, lies there.  So the term reads `H₁(U, c)` on the block of `ℤp`, where by "Cosets" the
-gauge parameter `φ = (D^* D)ᴰ D^*` jumps at `U = 1` (the constant `0`-forms); `φ` enters
-`G₁(U, c)⁻¹` through `h` and `K(U, c)`, and for `c ≠ J(U)` its jump does not cancel
-(`h + K(U, c) = 𝐇 + K(U, c - J(U))` on the compressed forms).  Unless that jump pairs to zero with
-`c`, the statement fails for `c ≠ 0`; at `c = 0` the current term vanishes and the doubt does not
-apply.  Not settled: no Lean proof or counterexample yet. -/
+**The current term (tentative source error, corrected).**  The Supplement's `Δ^{(k)}(U, j)` reads
+`H₁(U, j)` in the second term; on the coset `ℤp`, where the gauge parameter `φ` jumps at `U = 1`
+("Cosets", the constant `0`-forms), the part `h + K(U, c) = 𝐇 + K(U, c - J(U))` of `G₁(U, c)⁻¹`
+jumps for `c ≠ J(U)`, and this statement would fail for `c ≠ 0` (checked numerically on an `SU(2)`
+model).
+`stepUnitForm` freezes `H₁` at `(U, J(U))`, which leaves the form at `c = 0` and at `c = J(U)`
+unchanged; see its docstring. -/
 theorem eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -213,7 +217,7 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
       fun x ↦ ?_)
   beta_reduce
   rw [real_inner_comm]
-  exact (UnitFormData.inner_starGammaOf_toLp (isSymm_unitFormOf _ _) _ _).symm
+  exact (UnitFormData.inner_starGammaOf_toLp (isSymm_stepUnitForm _ _ _) _ _).symm
 
 /-- **The blocks of `Γ^{(j)}(U(B), c)` on a coset `𝒪 ≠ ℤp` are real analytic in `(B, c)` at `0`
 along the currents invariant under `T_p`** (Supplement `S-prop:current-terms`(c): "On `X_𝒪`, `𝓕`

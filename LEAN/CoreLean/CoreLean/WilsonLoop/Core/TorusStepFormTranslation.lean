@@ -131,8 +131,9 @@ the pull-back `k^*_V`, `k = h.scale L`: `Δ(U, c)(k^*_V X, k^*_V X') = Δ(U, c)(
 The three terms of `S-eq:step-form` are carried to themselves (`unitFormWith_apply_map`) by `k^*_V`,
 the translation of the rows of the layers and the translation of the fine `1`-forms
 (`torusLayerPullback_translation`, `torusFinePullback_translation`): the operators
-`(Q G₁(U, c) Q^*)ᴰ - 𝖺` and `H₁(U, c)` commute with the translations
-(`blockOperatorOf_stepG1_torusUnitData_translate_of_eq`, `stepH1_torusUnitData_translate_of_eq`),
+`(Q G₁(U, c) Q^*)ᴰ - 𝖺` and `H₁(U, J(U))` commute with the translations, `J(U)` being fixed with `U`
+(`blockOperatorOf_stepG1_torusUnitData_translate_of_eq`, `J_torusUnitData_act`,
+`stepH1_torusUnitData_translate_of_eq`),
 the embedding and `h C̃^{(2)}` are covariant (`embed_torusUnitData_act`,
 `unitC2H_torusUnitData_act`), the pairings are invariant, and so is `𝐆^{(2)}`
 (`unitGaugeForm_pullback`). -/
@@ -155,7 +156,10 @@ theorem stepUnitForm_torusUnitData_formPullback_translation (hr : G.IsLogRadius 
   have hU₀ := translate_shift_inv_torusFineSymm_translation (e := e) (he := he) (R := R) hinv
   rw [torusFinePullback_translation] at hc
   have hB := blockOperatorOf_stepG1_torusUnitData_translate_of_eq (hG := hG) (r := r) hd₀ hU₀ hc
-  have hH := stepH1_torusUnitData_translate_of_eq (hG := hG) (r := r) hd₀ hU₀ hc
+  have hJ := J_torusUnitData_act (S := S) (e := e) (he := he) (R := R) (r := r) (n := n) (hn := hn)
+    hG hU (LatticeSymm.translation b)
+  rw [hinv, torusFinePullback_translation] at hJ
+  have hH := stepH1_torusUnitData_translate_of_eq (hG := hG) (r := r) hd₀ hU₀ hJ.symm
   rw [← torusLayerPullback_translation (r := r) b U] at hB hH
   rw [← torusFinePullback_translation b U] at hH hc
   have hcfg := config_torusUnitData_act (e := e) (he := he) (R := R) (hn := hn) hG hr hU
@@ -163,7 +167,7 @@ theorem stepUnitForm_torusUnitData_formPullback_translation (hr : G.IsLogRadius 
   rw [hinv] at hcfg
   set d := torusUnitData hG S e he R r n hn U
   set φ := ((LatticeSymm.translation b).scale S.L).formPullback d.config
-  unfold stepUnitForm unitFormOf
+  unfold stepUnitForm
   refine unitFormWith_apply_map (d := d) (d' := d) φ (fun B B' ↦ ?_) (fun B B' ↦ ?_)
     (fun B B' ↦ ?_) X X'
   · -- the first term: the pairing, the operator and the embedding are carried by the translations

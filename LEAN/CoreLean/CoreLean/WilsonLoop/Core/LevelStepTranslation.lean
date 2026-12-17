@@ -278,7 +278,7 @@ theorem levelStepGamma_commute_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P
     P.isLogRadius (isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG)
     hR.avgLoopsLtIn (hU.isInvariant_levelUnitData hj hUG hR.avgLoopsLtIn hR.hasMeanTransports)
     (P.chainScales n m).odd_L ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj))
-    hR.isRealUnitAverage (isSymm_unitFormOf _ _)
+    hR.isRealUnitAverage (isSymm_stepUnitForm _ _ _)
     (stepUnitForm_torusUnitData_formPullback_translation _ P.isLogRadius hUG hR.avgLoopsLtIn
       hR.hasMeanTransports
       (hU.act_levelTranslationHom hj)

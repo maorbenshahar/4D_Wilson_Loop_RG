@@ -291,7 +291,8 @@ the unit lattice and the operators of the levels, on the block:
 * (iii) the averages `Qseq`/`embed` of the pair on the bonds `LBond` are the composites
   `seqComp chainLevelStep j` (`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`);
 * (iv) `S-lem:top-representation` on the block: the first term
-  `⟨B', ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the form at the current `0` (`stepUnitForm`) is the level form
+  `⟨B', ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the form at the current `0` (`stepUnitForm`, which is
+  `unitFormOf` at `G₁(U, 0)` and `0` by `stepUnitForm_zero`) is the level form
   `Δ_j` (`levelForm`), with `G₁⁻¹ = h + D R D^* + 𝖺 Q^* Q`; the gauge-fixing form `𝐆^{(2)}`
   (`unitGaugeForm`, the sites of the block lattice being all of `T^{(j+1)}`,
   `gaugeSites_torusUnitData`) is `|A B'|²`, with `A` the gauge-fixing map `unitGaugeFixingMap`
@@ -340,7 +341,7 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
               (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O c := by
   have _ := @unitProjLie
   have _ := @eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
-  have _ := @stepUnitForm
+  have _ := @stepUnitForm_zero
   -- (ii): the complex and the real operators of the step, and their transport to the level
   have _ := @PairConcrete.Data.gaugeParameter_valForm1L2
   have _ := @PairConcrete.Data.gaugeProjection_valForm1L2

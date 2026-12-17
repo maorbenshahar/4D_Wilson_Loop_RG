@@ -6,9 +6,10 @@ import CoreLean.WilsonLoop.Core.UnitFormCovariance
 
 The form `Δ^{(k)}(U, j)` of a step with an independent current `j` (Supplement
 `S-prop:current-terms`(b), `stepUnitForm`) is covariant under the gauge action as the form of the
-unit lattice is (Core `thm:unit-lattice`(iv), `unitForm_gauge`): the operators `G₁(U, j)`,
-`H₁(U, j)` and `(Q G₁(U, j) Q^*)ᴰ - 𝖺` at the transformed pair and the current `Ad_u j` are the
-conjugates of those at the pair and `j` (`Core/StepOperatorsTransport.lean`, along the transport
+unit lattice is (Core `thm:unit-lattice`(iv), `unitForm_gauge`): the operators `G₁(U, j)` and
+`(Q G₁(U, j) Q^*)ᴰ - 𝖺` at the transformed pair and the current `Ad_u j`, and the operator
+`H₁(U, J(U))` of the current term (frozen at the current of the pair), are the conjugates of those
+at the pair and `j` (`Core/StepOperatorsTransport.lean`, along the transport
 `UnitFormData.transport_gauge`), and the form for given operators and a current is covariant
 (`unitFormWith_gauge`).
 
@@ -68,7 +69,8 @@ theorem stepUnitForm_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.car
       stepUnitForm hG d j B B' := by
   have ht := UnitFormData.transport_gauge hG hd.pair hu
   have hG₁ := UnitFormData.stepG1_gauge hG hd.pair hu j
-  exact unitFormWith_gauge hd.gaugeSites hu hn (ht.blockOperatorOf_eq hG₁) (ht.hdrazin_eq hG₁) j
+  have hG₁J := UnitFormData.stepG1_gauge hG hd.pair hu d.J
+  exact unitFormWith_gauge hd.gaugeSites hu hn (ht.blockOperatorOf_eq hG₁) (ht.hdrazin_eq hG₁J) j
     B B'
 
 end WilsonLoop
