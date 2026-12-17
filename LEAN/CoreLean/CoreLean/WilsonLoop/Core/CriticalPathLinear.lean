@@ -4,6 +4,7 @@ import CoreLean.SFAnalyticG
 import CoreLean.SFAnalyticTorus
 import CoreLean.WilsonLoop.Core.BlockLineAverage
 import CoreLean.WilsonLoop.Core.CurrentDerivative
+import CoreLean.WilsonLoop.Core.SequenceBondAverageOnto
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 
 /-!
@@ -22,7 +23,7 @@ The proof differentiates the criticality at `t = 0`.  The current is `J(e^{iX}) 
 with `t`: `Q(U(t))` is continuous in `t` (upstream's `CoreLean.SFBounds.Qseq_analyticAt_torus`),
 maps the forms with values in `𝔤` to `𝔤` (upstream's
 `CoreLean.BlockFormDirichlet.LayerBump.Qseq_mem_lie_of_plaquettes_uniform_active`), and `Q(1)` is
-onto (upstream's `CoreLean.RetainedVariational.retained_Qseq_surjective_torus`); so the
+onto (`CoreLean.SequenceAverages.exists_Qseq_one_eq_of_forall_mem_lie`); so the
 orthogonality passes to the derivative (`ContinuousLinearMap.ker_le_ker_of_hasDerivAt`).
 
 ## Main statements
@@ -158,18 +159,17 @@ theorem curvaturePairing_eq_zero_of_hasDerivAt_criticalField (hGc : IsClosed G.m
     exact (LieSpace.projL hG).continuous.continuousAt.comp (h.continuousAt.comp_of_eq hιX hιX0)
   -- `Q(1)` is onto
   have hQ0 : Function.Surjective (Q 0) := by
-    obtain ⟨εb, hεb, -, hsurj⟩ :=
-      RetainedVariational.retained_Qseq_surjective_torus hG hGc T.L T.three_le_L
     intro ξ
-    obtain ⟨A, hA, hQA⟩ := hsurj T rfl hRM oneC (fun _ _ ↦ G.carrier.one_mem) le_rfl hεb.le
-      (fun j _ μ ν x _ ↦ by simp [plaq_oneC, RegularAverages.hs_zero'])
-      (fun c ↦ LieSpace.val (ξ c)) fun c ↦ LieSpace.val_mem _
+    obtain ⟨A, hA, hQA⟩ := exists_Qseq_one_eq_of_forall_mem_lie T hG (inN := fun _ ↦ True)
+      (log := fun W ↦ LogM (W : Mat)) (by rw [Units.val_one, LogM_one])
+      fun c ↦ LieSpace.val_mem (ξ c)
     refine ⟨fun b ↦ LieSpace.mk (A b.1 b.2) (hA b.1 b.2), ?_⟩
     have hval : valForm hG (fun b ↦ LieSpace.mk (A b.1 b.2) (hA b.1 b.2)) = A := by
       funext μ x
       simp [LieSpace.val_mk]
     funext c
-    rw [hQ_apply, hU0, hval, hQA, LieSpace.proj_val]
+    rw [hQ_apply, hU0, hval, show (oneC : Config N (SequenceAverages.N0 T)) = 1 from rfl, hQA,
+      LieSpace.proj_val]
   -- `Q(U(t))` maps the forms with values in `𝔤` to `𝔤` for `t` near `0`
   have hLie : ∀ᶠ t in 𝓝 0, ∀ A : Form1 N (SequenceAverages.N0 T), (∀ i x, A i x ∈ G.lie) →
       ∀ c, Qseq T (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (U t) A c ∈ G.lie := by
