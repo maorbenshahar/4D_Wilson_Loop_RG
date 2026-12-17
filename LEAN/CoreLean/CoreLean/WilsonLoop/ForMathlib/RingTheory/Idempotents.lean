@@ -176,7 +176,9 @@ idempotents over a fibre** is the product of the determinants on their ranges, f
 which commutes with every member: for `E = Σ_{π i = j} e i`,
 `det (f|ran E) = Π_{π i = j} det (f|ran e i)`.  Both are the determinant of `E f + (1 - E)`
 (`CompleteOrthogonalIdempotents.det_eq_prod_det_restrict` for the family `e` and for its sums over
-the fibres of `π`). -/
+the fibres of `π`).  The field makes the ranges of the `e i` and of their sums over the fibres
+free of finite rank, as `det_eq_prod_det_restrict` needs; over a commutative ring the same argument
+applies wherever these ranges are finite and free. -/
 theorem det_restrict_sum_fiberwise [Fintype I] [Finite J] [DecidableEq J]
     (he : CompleteOrthogonalIdempotents e) (π : I → J) {f : Module.End R M}
     (hf : ∀ i, Commute f (e i)) (j : J) :

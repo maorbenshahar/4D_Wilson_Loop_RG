@@ -120,10 +120,10 @@ def levelBlochFunctional (n m : ℕ) (ψ : ∀ j, H →+ Site (P.levelSize n m j
     (P.chainGaugeInvariantHessian n m U) (P.chainLevelGaugeAction n m U) (P.chainLevelStep n m U)
     j O
 
-/-- **The functional of the level `0` of the chain on a Bloch block** is that of the fine lattice
-of the tower: at the level `0` the averages do not enter (`seqComp_zero`), the coarse gauge action
-is the covariant derivative `D_U` (`levelGaugeAction_zero`), and only the translations `ψ 0` of
-the fine lattice are read. -/
+/-- **The functional of the level `0` of the chain on a Bloch block** (Supplement
+`S-def:level-functionals` at `j = 0`) is that of the fine lattice of the tower: at the level `0`
+the averages do not enter (`seqComp_zero`), the coarse gauge action is the covariant derivative
+`D_U` (`levelGaugeAction_zero`), and only the translations `ψ 0` of the fine lattice are read. -/
 theorem levelBlochFunctional_zero (n m : ℕ) (ψ : ∀ j, H →+ Site (P.levelSize n m j))
     (ψ₀ : AddChar H ℂ) (U : Config N (P.chainScales n m).size)
     (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :

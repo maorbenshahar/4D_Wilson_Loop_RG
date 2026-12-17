@@ -496,14 +496,15 @@ above the cosets `𝒪 ≠ ℤp`** (Supplement `S-prop:one-loop-window`, Step 2:
 decompose under the translations of `T^{(k)}` … the sum over the cosets of `T^{(k)}` is the sum
 over `l` of the sums of the level at the external momentum `p₀ + l`, over the quasi-momenta of the
 level which lie above the quasi-momenta of `T^{(k)}` outside `ℤp₀`"; `S-prop:bare-polarisation`,
-Steps 1–2, on each coset): in the regime, on the torus `𝕋_m` of the chain of the step `n + 1`, of
-fine side `K`, at a label `q ≠ 0` of `T^{(n+1)}` and a label `θ` of the fine lattice above it
+Steps 1–2, on each coset): for every setting, on the torus `𝕋_m` of the chain of the step `n + 1`,
+of fine side `K`, at a label `q` of `T^{(n+1)}` and a label `θ` of the fine lattice above it
 (`ψ_θ ∘ L^{n+1} = ψ_q`, `fineTranslationHom`), the symbol at `θ` of `windowBareLevelFunctional` is
 `K⁻⁴ Σ_{χ ∘ L^{n+1} ∉ ℤψ_q} 𝓜_θ(χ)`, with the integrand `𝓜_θ` of the bare functional through the
 Feynman gauge determinant (`bareFeynmanGaugeIntegrand`) at `θ`: the fibres `χ` of the fine lattice
-which lie above the cosets `𝒪 ≠ ℤp`.
+which lie above the cosets `𝒪 ≠ ℤp`.  The source works in the regime and at `p ≠ 0`; the identity
+uses neither, and is stated for every setting and every label.
 
-The statement holds on every torus of the chain, for every label `q`.  The symbol at `θ` is that of
+The symbol at `θ` is that of
 the function at the average `P_θ B` over the translations `T_θ` of the fine lattice
 (`planeWaveSymbol_comp_planeWaveAverage`; the function is analytic at `0`,
 `analyticAt_windowBareLevelFunctional`).  There the configuration is fixed by `T_θ`, which contain
@@ -516,17 +517,14 @@ functional at `θ` on the fine pairs above the cosets `𝒪 ≠ ℤp` (`bareCose
 symbol is `K⁻⁴` times the sum of `𝓜_θ` over the fibres of these pairs
 (`hasPlaneWaveFibreSum_bareCosetFunctionalOn`); these fibres are the `χ` with
 `χ ∘ L^{n+1} ∉ ℤψ_q` (`AddChar.blochPair_mem_blochPairsAbove_nonzeroBlochPairs_iff`). -/
-theorem planeWaveSymbol_windowBareLevelFunctional_eq_sum :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 →
-        ∀ θ : Site ((P.chainScales n m).cellNum 0),
-          (planeWave θ).compAddMonoidHom (P.fineTranslationHom n m) = planeWave q →
-            planeWaveSymbol (P.windowBareLevelFunctional n m q) θ =
-              (((P.chainScales n m).cellNum 0 : ℂ) ^ 4)⁻¹ •
-                ∑ χ with χ.compAddMonoidHom (P.fineTranslationHom n m) ∉
-                    AddSubgroup.zmultiples (planeWave q),
-                  bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace θ χ := by
-  refine .of_forall fun P n m q _ θ hθ ↦ ?_
+theorem planeWaveSymbol_windowBareLevelFunctional_eq_sum (P : ZeroCouplingSetting G L) (n m : ℕ)
+    (q : Site ((P.chainScales n m).cellNum (n + 1))) (θ : Site ((P.chainScales n m).cellNum 0))
+    (hθ : (planeWave θ).compAddMonoidHom (P.fineTranslationHom n m) = planeWave q) :
+    planeWaveSymbol (P.windowBareLevelFunctional n m q) θ =
+      (((P.chainScales n m).cellNum 0 : ℂ) ^ 4)⁻¹ •
+        ∑ χ with χ.compAddMonoidHom (P.fineTranslationHom n m) ∉
+            AddSubgroup.zmultiples (planeWave q),
+          bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace θ χ := by
   have hs := AddChar.blochPairsAbove_nonzeroBlochPairs_subset (φ := P.fineTranslationHom n m)
     (ψ₀ := planeWave θ)
   rw [← planeWaveSymbol_comp_planeWaveAverage
@@ -540,27 +538,25 @@ theorem planeWaveSymbol_windowBareLevelFunctional_eq_sum :
 open scoped Classical in
 /-- **On each torus, the symbols of the bare level on the cosets of `p` and the coset sums of the
 bare torus differ by the fibres above `ℤp` outside `ℤθ`** (Supplement `S-prop:one-loop-window`,
-Step 2: "besides `ℤ(p₀ + l)` these sums omit a set of points"): in the regime, on the torus `𝕋_m`
-of the chain of the step `n + 1`, of fine side `K`, at a label `q ≠ 0` of `T^{(n+1)}` and a label
+Step 2: "besides `ℤ(p₀ + l)` these sums omit a set of points"): for every setting, on the torus
+`𝕋_m` of the chain of the step `n + 1`, of fine side `K`, at a label `q` of `T^{(n+1)}` and a label
 `θ` of the fine lattice above it, the symbol at `θ` of `windowBareLevelFunctional` minus that of
 `bareCosetFunctional` is `-K⁻⁴ Σ_s 𝓜_θ(ψ_s)` over the labels `s` with `ψ_s ∉ ℤψ_θ` and
 `ψ_s ∘ L^{n+1} ∈ ℤψ_q`: the first symbol omits the fibres above `ℤψ_q`
 (`planeWaveSymbol_windowBareLevelFunctional_eq_sum`), the second those of `ℤψ_θ`
 (`hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge`), which lie above `ℤψ_q`. -/
-theorem planeWaveSymbol_windowBareLevelFunctional_sub_bareCosetFunctional :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 →
-        ∀ θ : Site ((P.chainScales n m).cellNum 0),
-          (planeWave θ).compAddMonoidHom (P.fineTranslationHom n m) = planeWave q →
-            planeWaveSymbol (P.windowBareLevelFunctional n m q) θ -
-                planeWaveSymbol (bareCosetFunctional G.lieInput_of_compactSpace θ) θ =
-              -((((P.chainScales n m).cellNum 0 : ℂ) ^ 4)⁻¹ •
-                ∑ s with planeWave s ∉ AddSubgroup.zmultiples (planeWave θ) ∧
-                    (planeWave s).compAddMonoidHom (P.fineTranslationHom n m) ∈
-                      AddSubgroup.zmultiples (planeWave q),
-                  bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace θ (planeWave s)) := by
-  filter_upwards [planeWaveSymbol_windowBareLevelFunctional_eq_sum] with P hP n m q hq θ hθ
-  rw [hP n m q hq θ hθ,
+theorem planeWaveSymbol_windowBareLevelFunctional_sub_bareCosetFunctional
+    (P : ZeroCouplingSetting G L) (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
+    (θ : Site ((P.chainScales n m).cellNum 0))
+    (hθ : (planeWave θ).compAddMonoidHom (P.fineTranslationHom n m) = planeWave q) :
+    planeWaveSymbol (P.windowBareLevelFunctional n m q) θ -
+        planeWaveSymbol (bareCosetFunctional G.lieInput_of_compactSpace θ) θ =
+      -((((P.chainScales n m).cellNum 0 : ℂ) ^ 4)⁻¹ •
+        ∑ s with planeWave s ∉ AddSubgroup.zmultiples (planeWave θ) ∧
+            (planeWave s).compAddMonoidHom (P.fineTranslationHom n m) ∈
+              AddSubgroup.zmultiples (planeWave q),
+          bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace θ (planeWave s)) := by
+  rw [P.planeWaveSymbol_windowBareLevelFunctional_eq_sum n m q θ hθ,
     (hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge _ θ).planeWaveSymbol_eq, ← smul_sub,
     ← smul_neg]
   refine congrArg _ ?_
@@ -608,8 +604,7 @@ theorem tendsto_windowBareLevelSymbol_sub_bareCosetSymbol [ConnectedSpace G.carr
           atTop (𝓝 0) := by
   classical
   obtain ⟨M, hM⟩ := exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace
-  filter_upwards [planeWaveSymbol_windowBareLevelFunctional_sub_bareCosetFunctional]
-    with P hP n p hp m₀ q₀ hq₀ l
+  refine .of_forall fun P n p hp m₀ q₀ hq₀ l ↦ ?_
   set x := reducedAliasMomentum (Blocks.half L (n + 1)) p l
   -- the alias of a label of momentum `p` has the momentum `x` on the fine lattice
   have hx (m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (hq : momentum q = p) :
@@ -672,7 +667,8 @@ theorem tendsto_windowBareLevelSymbol_sub_bareCosetSymbol [ConnectedSpace G.carr
       planeWaveSymbol (bareCosetFunctional G.lieInput_of_compactSpace (θ m)) (θ m) := by
     rw [← hx m (q m) (hq m hm), bareCosetSymbol, atMomentum_momentum]
     exact ite_eq_right_of_eq_false _ _ (eq_false hθ0)
-  rw [e₁, e₂, hP n m (q m) hq0 (θ m) (hθq m), Fintype.card_fin]
+  rw [e₁, e₂, P.planeWaveSymbol_windowBareLevelFunctional_sub_bareCosetFunctional n m (q m) (θ m)
+    (hθq m), Fintype.card_fin]
   refine congrArg Neg.neg (congrArg _ (sum_congr rfl fun s hs ↦ ?_))
   rw [← hθx m hm]
   refine hMm (θ m) hθ0 s fun h' ↦ (mem_filter.1 hs).2.1 ?_

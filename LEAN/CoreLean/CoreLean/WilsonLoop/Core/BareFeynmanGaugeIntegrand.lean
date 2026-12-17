@@ -106,7 +106,11 @@ of a set `s` of pairs): `-Σ_{𝒪 ∈ s} F_{0,𝒪}(e^{ib})` at the average of 
 (`bareCosetConfig`).  On the pairs `𝒪 ≠ ℤξ` it is `bareCosetFunctional`
 (`bareCosetFunctionalOn_nonzeroBlochPairs`); on a set of them its symbol sees only the fibres of
 these pairs (`hasPlaneWaveFibreSum_bareCosetFunctionalOn`), such as the fibres above the cosets of a
-coarser lattice (`S-prop:one-loop-window`, Step 2). -/
+coarser lattice (`S-prop:one-loop-window`, Step 2).
+
+The definition accepts any set of pairs.  The source defines `F_{0,𝒪}` only on the pairs `𝒪 ≠ ℤξ`;
+on the pair `ℤξ` the term is the junk value of `blochLevelFunctional` there, and the theorems about
+`bareCosetFunctionalOn` assume `s ⊆ (planeWave q).nonzeroBlochPairs`. -/
 def bareCosetFunctionalOn (q : Site K)
     (s : Finset (Finset (AddChar (Site K) ℂ ⧸ AddSubgroup.zmultiples (planeWave q))))
     (b : Fin 4 × Site K → LieSpace hG) : ℝ :=
@@ -119,6 +123,21 @@ def bareCosetFunctionalOn (q : Site K)
 theorem bareCosetFunctionalOn_nonzeroBlochPairs (q : Site K) :
     bareCosetFunctionalOn hG q (planeWave q).nonzeroBlochPairs = bareCosetFunctional hG q :=
   rfl
+
+/-- The bare functional on no pair is `0`. -/
+@[simp]
+theorem bareCosetFunctionalOn_empty (q : Site K) : bareCosetFunctionalOn hG q ∅ = 0 := by
+  ext b
+  simp [bareCosetFunctionalOn]
+
+/-- **The bare functional is additive over disjoint sets of pairs.** -/
+theorem bareCosetFunctionalOn_union (q : Site K)
+    {s t : Finset (Finset (AddChar (Site K) ℂ ⧸ AddSubgroup.zmultiples (planeWave q)))}
+    (h : Disjoint s t) :
+    bareCosetFunctionalOn hG q (s ∪ t) =
+      bareCosetFunctionalOn hG q s + bareCosetFunctionalOn hG q t := by
+  ext b
+  simp only [bareCosetFunctionalOn, sum_union h, neg_add, Pi.add_apply]
 
 /-- **The bare functional on a set of pairs near `b = 0` through the Feynman gauge determinant**
 (Supplement `S-prop:bare-polarisation`, Step 1, `S-eq:one-determinant` on each coset of a set `s`
