@@ -21,9 +21,11 @@ steps:
   `eventually_hasPlaneWaveFibreSum_windowFunctional`), so the symbol of the coset sum is
   `K⁻⁴ Σ_{χ ∉ ℤψ_q}` of `levelCurrentFibreIntegrand`
   (`eventually_hasPlaneWaveFibreSum_windowCurrentTerm`);
-* these sums are the means over the momenta of one integrand of `S-lem:infinite-volume`
-  (`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand`, **sorried**,
-  the parallel of `exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand`);
+* these sums are those of a representative with a symbol, an integrand of `S-lem:infinite-volume`
+  (`exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand`, **sorried**, the parallel of
+  `exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand`), so they are the means over the
+  momenta of that integrand
+  (`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand`);
 * means of an integrand at the labels of a momentum converge along the chain
   (`IsInfiniteVolumeIntegrand.tendsto_atMomentum_torusChain`).
 
@@ -36,8 +38,10 @@ steps:
 
 * `ZeroCouplingSetting.eventually_hasPlaneWaveFibreSum_windowCurrentTerm`: **the symbol of the
   coset sum of `𝒥^{(j)}` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_𝒥(χ)`**.
-* `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand`: these sums
-  are the means of an integrand with singularities of degree `2`; **sorried**.
+* `exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand`: these sums are those of a
+  representative whose symbol has singularities of degree `2`; **sorried**.
+* `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand`: so they are the
+  means of that integrand.
 * `exists_isInfiniteVolumeIntegrand_planeWaveSymbol_windowCurrentTerm_eq_torusMean`: the coset
   sums are these means.
 * `ZeroCouplingSetting.tendsto_currentWindowSymbol`: the coset sums of the terms of the current
@@ -103,41 +107,47 @@ theorem eventually_hasPlaneWaveFibreSum_windowCurrentTerm [ConnectedSpace G.carr
   exact ((hZ n m hm q j).sub (hF n m hm q (j + 1) (by omega))).add
     (hF n m hm q j (by omega))
 
-/-- **The sums over the fibres of the integrand of the current are means over the momenta of one
-integrand** (Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local
+/-- **The integrand of the current has the sums over the fibres of a representative with a
+symbol** (Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local
 operators the fibre of each operator at `U = 1` is its infinite-volume symbol";
 `S-prop:current-terms`, steps (c)–(e): "for `B` of momentum `p` each trace is
 `∫ Tr 𝓜(q, p) d⁴q / (2π)^4` by Lemma `S-lem:infinite-volume`, with `𝓜(q, p)` the product of
 the symbols of its factors", singular factors of total degree at most `2`,
-`S-lem:one-loop-lipschitz`): in the regime, for every level
-`j` there is an integrand `𝓜_j` with singularities of degree at most `2` at the points
-`p' ≡ 0, ∓p` (`IsInfiniteVolumeIntegrand {-1, 0, 1} 2`) such that on the tori `𝕋_m` of the chain
-of the step `j + 1`, `m` large, at every label `q ≠ 0` of `T^{(j+1)}`, of momentum `p`, the mean
-`N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_j(p', p)` is `N_m^{-4} Σ_{χ ∉ ℤψ_q}` of `levelCurrentFibreIntegrand`.
+`S-lem:one-loop-lipschitz`): in the regime, for every level `j` there are functions `g_m(q, χ)` on
+the labels and the characters of the top lattice `T^{(j+1)}` of the tori `𝕋_m` of the chain of
+the step `j + 1`, and an integrand `𝓜_j` with singularities of degree at most `2` at the points
+`p' ≡ 0, ∓p` (`IsInfiniteVolumeIntegrand {-1, 0, 1} 2`), such that `𝓜_j` is the symbol of `g`
+along the chain (`IsTorusSymbolAlong`), and for `m` large, at every label `q ≠ 0`, the sums of
+`g_m(q, ·)` and of `levelCurrentFibreIntegrand` over the fibres `χ ∉ ℤψ_q` agree.
 
-The right side is the symbol of the coset sum of `𝒥^{(j)}` at `q`
+The right side is `K⁴` times the symbol of the coset sum of `𝒥^{(j)}` at `q`
 (`eventually_hasPlaneWaveFibreSum_windowCurrentTerm`, proved), so although
 `levelCurrentFibreIntegrand` is the integrand of one representative, the statement does not depend
-on the representative: a proof may pass to the source's representative `𝓕(U, J(U))` of step (b)
-(`eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`) and to the vertex and the loop of
-step (c) (`eventually_polarisation_windowCurrentLogDet`) through the symbol.  Its integrand is then
-the integrand of the vertex and the loop of `S-prop:current-terms` (c)–(d), the one which
+on the representative: `g` is the integrand of the source's representative `𝓕(U, J(U))` of
+step (b) (`eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`), whose second order is the
+vertex and the loop of step (c) (`eventually_polarisation_windowCurrentLogDet`).  Its symbol is the
+integrand of `S-prop:current-terms` (c)–(d), the one which
 `exists_currentPolarisationSplit_currentStepSymbol` bounds, and its degree comes from
 `S-lem:one-loop-lipschitz` (`IsOneLoopIntegrand.isInfiniteVolumeIntegrand`): the two proofs share
-that integrand.
+that integrand.  The symbol of a one-loop integrand of a family on the tori of the chain comes from
+those of its propagator and its vertices (`isTorusSymbolAlong_blochFibreIntegrand`).
 The labels with `2q = 0` are included: `S-prop:current-terms` bounds `Π^{(j)}_𝒥(p)` at every `p`
-(tentative, as for the sesquilinear symbol of the top level). -/
-theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand
+(tentative, as for the sesquilinear symbol of the top level).
+
+**Sorried**: the representative of step (b), its symbol and its bounds are not formalised. -/
+theorem exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
-      ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
+      ∃ (g : ∀ m : ℕ, Site ((P.chainScales j m).cellNum (j + 1)) →
+          AddChar (Site ((P.chainScales j m).cellNum (j + 1))) ℂ → Matrix (Fin 4) (Fin 4) ℂ)
+        (M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ),
         IsInfiniteVolumeIntegrand {-1, 0, 1} 2 M ∧
+        IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales j m).cellNum (j + 1)) {-1, 0, 1}
+          (fun m q' q ↦ g m q (planeWave q')) M ∧
         ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
-          torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q))
-              ((P.chainScales j m).cellNum (j + 1)) =
-            (((P.chainScales j m).cellNum (j + 1) : ℂ) ^ 4)⁻¹ •
-              ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
-                P.levelCurrentFibreIntegrand j m q (Fin.last j) χ := by
+          ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g m q χ =
+            ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
+              P.levelCurrentFibreIntegrand j m q (Fin.last j) χ := by
   -- The planned proof, as for the top level: the sum over the fibres is that of the source's
   -- representative `𝓕(U, J(U))` of step (b), whose second order is the vertex and the loop of
   -- step (c); at `U = 1` the operators commute with the translations, their fibres are
@@ -154,7 +164,40 @@ theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreInteg
   have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeInvariantHessian_one
   have _ := @IsOneLoopIntegrand.norm_integral_le.{0, 0}
   have _ := @IsOneLoopIntegrand.isInfiniteVolumeIntegrand.{0, 0}
+
+  have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
   sorry
+
+/-- **The sums over the fibres of the integrand of the current are means over the momenta of one
+integrand** (Supplement `S-sec:symbols`, "Symbols": "We put
+`Π^N(p) := N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`"; `S-prop:current-terms`, steps (c)–(e)): in the regime,
+for every level `j` there is an integrand `𝓜_j` with singularities of degree at most `2` at the
+points `p' ≡ 0, ∓p` (`IsInfiniteVolumeIntegrand {-1, 0, 1} 2`) such that on the tori `𝕋_m` of the
+chain of the step `j + 1`, `m` large, at every label `q ≠ 0` of `T^{(j+1)}`, of momentum `p`, the
+mean `N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_j(p', p)` is `N_m^{-4} Σ_{χ ∉ ℤψ_q}` of
+`levelCurrentFibreIntegrand`.
+
+`𝓜_j` is the symbol of a representative with the same sums over the fibres
+(`exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand`), whose sums are the means of
+its symbol (`IsTorusSymbolAlong.eventually_torusMean_eq_of_eventually_sum_eq`). -/
+theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
+      ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
+        IsInfiniteVolumeIntegrand {-1, 0, 1} 2 M ∧
+        ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
+          torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q))
+              ((P.chainScales j m).cellNum (j + 1)) =
+            (((P.chainScales j m).cellNum (j + 1) : ℂ) ^ 4)⁻¹ •
+              ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
+                P.levelCurrentFibreIntegrand j m q (Fin.last j) χ := by
+  filter_upwards [exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand hsimple]
+    with P hP j
+  obtain ⟨g, M, hM, hg, hsum⟩ := hP j
+  refine ⟨M, hM, ?_⟩
+  filter_upwards [hg.eventually_torusMean_eq_of_eventually_sum_eq (R := fun _ _ ↦ True)
+    (hsum.mono fun _ hm q hq _ ↦ hm q hq)] with m hm q hq
+  exact hm q hq trivial
 
 /-- **The coset sums of the terms of the current are means over the momenta of one integrand**
 (Supplement `S-sec:symbols`, "Symbols", `S-prop:current-terms`): in the regime, for every level `j`
