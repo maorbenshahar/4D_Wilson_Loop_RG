@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
+import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelStepTranslation
@@ -94,7 +95,18 @@ definite, so that `G₁ = Π (Π G₁⁻¹ Π + 1 - Π)ᴰ` and `H₁` are analy
 (`AnalyticAtMapsTo.cdrazin`, `AnalyticAtMapsTo.hdrazin`).  Then `Δ^{(j)}(U(ℓ x), κ x)(C v, C w)`
 is a sum of pairings of composites of analytic families which preserve the blocks
 (`AnalyticAtMapsTo.comp`, `AnalyticAtMapsTo.add`), applied to the analytic vectors `C v`, `C w`
-(`AnalyticAtMapsTo.analyticAt_apply`). -/
+(`AnalyticAtMapsTo.analyticAt_apply`).
+
+**Tentative doubt about the current term.**  The sketch above, like `S-prop:current-terms`(c),
+treats every operator on the block of `𝒪` alone.  The second term
+`-2 ⟨H₁ h C̃^{(2)}(B, B'), c⟩` of the form does not stay there: for `B, B'` in the block of `𝒪`,
+`C̃^{(2)}(B, B')` has a component on the coset `ℤp` (`𝒪 - 𝒪 = ℤp`), and the current `c`, invariant
+under `T_p`, lies there.  So the term reads `H₁(U, c)` on the block of `ℤp`, where by "Cosets" the
+gauge parameter `φ = (D^* D)ᴰ D^*` jumps at `U = 1` (the constant `0`-forms); `φ` enters
+`G₁(U, c)⁻¹` through `h` and `K(U, c)`, and for `c ≠ J(U)` its jump does not cancel
+(`h + K(U, c) = 𝐇 + K(U, c - J(U))` on the compressed forms).  Unless that jump pairs to zero with
+`c`, the statement fails for `c ≠ 0`; at `c = 0` the current term vanishes and the doubt does not
+apply.  Not settled: no Lean proof or counterexample yet. -/
 theorem eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -125,6 +137,12 @@ theorem eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig
   have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
   have _ := @AnalyticAtMapsTo.cdrazin.{0, 0, 0}
   have _ := @AnalyticAtMapsTo.hdrazin.{0, 0, 0, 0}
+  -- the global inverses of the pair (`G'`, `R`, `G_π`, `H`) are analytic near `U = 1`, where they
+  -- exist (`landauInvertible_levelUnitData_one`, `innerLandauInvertible_levelUnitData_one`)
+  have _ := @CompressedInverse.analyticAt_cinv_apply.{0, 0}
+  have _ := @CompressedInverse.analyticAt_rop_apply.{0, 0, 0}
+  have _ := @CompressedInverse.analyticAt_hop_apply.{0, 0, 0}
+  have _ := @PairConcrete.analyticAt_symOp_apply.{0, 0}
   sorry
 
 /-- **`Γ^{(j)}(U(ℓ x), κ x)` is real analytic in `x` at `0` on the block of a coset `𝒪 ≠ ℤp`**
