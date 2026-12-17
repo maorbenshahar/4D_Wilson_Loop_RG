@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.CosetOperators
+import CoreLean.WilsonLoop.Core.CosetLevelFunctional
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
 import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
@@ -16,7 +16,7 @@ blocks on the fine pairs of cosets of `ℤψ₀` above it.
 
 The functional of the level `0` on a block is
 `F_{0,𝒪} = ½ log det (h + D Dᵀ)_𝒪 - log det (Dᵀ D)_𝒪` wherever these determinants do not vanish
-(`blochLevelFunctional_zero_eq_log_det_feynmanForm` in `Core/CosetOperators.lean`, the first
+(`blochLevelFunctional_zero_eq_log_det_feynmanForm` in `Core/CosetLevelFunctional.lean`, the first
 bracket of `S-eq:two-brackets` without the regularisations of the cosets), and the determinants of
 the coarse blocks are the products of those of the fine blocks above them
 (`Representation.IsKerIntertwining.det_blochBlockMap_comp`).  So the coarse functional is the sum of

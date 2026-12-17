@@ -127,6 +127,7 @@ import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
+import CoreLean.WilsonLoop.Core.CosetLevelFunctional
 import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 import CoreLean.WilsonLoop.Core.CovariantInsertion

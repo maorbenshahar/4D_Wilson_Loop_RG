@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.CosetOperators
+import CoreLean.WilsonLoop.Core.CosetLevelFunctional
 import CoreLean.WilsonLoop.Lattice.TrivialGradient
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 
