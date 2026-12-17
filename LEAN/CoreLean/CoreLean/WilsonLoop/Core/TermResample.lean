@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BoxWeightOrientation
+import CoreLean.WilsonLoop.Core.BoxWeight
 import CoreLean.WilsonLoop.Core.TermExpansion
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd

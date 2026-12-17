@@ -9,7 +9,6 @@ import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
-import CoreLean.WilsonLoop.Core.BoxWeightOrientation
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
 

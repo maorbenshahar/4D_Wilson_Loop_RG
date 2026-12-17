@@ -29,8 +29,9 @@ smallness `s = c₉ M^{-10}`.
   `def:box-background`).
 * `HistoryTests.MinimiserSetting.isFreeMinimiserContinuous`: in the setting of `thm:minimiser`,
   `U_{n,Z}` is continuous up to gauge on every union `Z` of cubes of `π_n`.
-* `Label.IsSmallOld.isBoxMeanMeasurable`: the hypotheses `Label.IsBoxMeanMeasurable` of the
-  measurability of `ν_X` hold at the box of a small and old component, in the setting of
+* `Label.IsSmallOld.isBoxWeightMeasurable`: the hypotheses `Label.IsBoxWeightMeasurable` of the
+  measurability of `ν^r_X` hold at the box of a small and old component, at every isometry `r`, in
+  the setting of
   `thm:minimiser`, for `0 ≤ s ≤ c₉ M^{-10}` with `c₉` a number at which the critical small fields
   form a closed set (`MinimiserConstants.IsCriticalClosedConstants`).
 
@@ -39,7 +40,7 @@ smallness `s = c₉ M^{-10}`.
 * The geometric lemmas on boxes of cubes (`Cubes.IsBox.exists_eq_box_of_forall_ne`,
   `CubeGrid.exists_refine_box_eq`, …) belong with `Core/CubeLayers.lean`; they are here because
   that file is imported by most of the tree.
-* `Label.IsSmallOld.isBoxMeanMeasurable` rests on the sorried continuity of the minimiser,
+* `Label.IsSmallOld.isBoxWeightMeasurable` rests on the sorried continuity of the minimiser,
   `CubeTestParams.isFreeMinimiserContinuous`.  The closedness of the critical small fields is its
   hypothesis `MinimiserConstants.IsCriticalClosedConstants`, which the owed
   `exists_isFreeDataConstants_isCriticalClosedConstants` supplies together with the numbers of
@@ -336,24 +337,25 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : C
   {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   {𝔫 : StageNumbers C G}
 
-/-- **The measures `ν_X`, `ν̄_X` of the box are measurable in the outer field at the Core's
+/-- **The measures `ν^r_X`, `ν̄^r_X` of the box are measurable in the outer field at the Core's
 smallness** (Core, `def:box-weight`, implicit; ledger #669): in the setting of `thm:minimiser`
 for the numbers `𝔫` of the stages (`HistoryTests.MinimiserSetting`), for a small and old component
 `X` which does not wrap around the torus and `0 ≤ s ≤ c₉ M^{-10}`, with `c₉` a number at which the
 critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`, owed
 with the numbers of `prop:free-data` by `exists_isFreeDataConstants_isCriticalClosedConstants`),
-the hypotheses `IsBoxMeanMeasurable` hold: `U_{n,X}` is continuous where it is defined
-(`HistoryTests.MinimiserSetting.isFreeMinimiserContinuous`, from the owed
-`CubeTestParams.isFreeMinimiserContinuous`), and `V^r_Λ` is Borel for every `r`
+the hypotheses `IsBoxWeightMeasurable` hold at every isometry `r`: `U_{n,X}` is continuous where
+it is defined (`HistoryTests.MinimiserSetting.isFreeMinimiserContinuous`, from the owed
+`CubeTestParams.isFreeMinimiserContinuous`), and `V^r_Λ` is Borel
 (`CubeTestParams.measurable_boxBackground_of_isClosed`), `(X, Λ_X)` being a region of
 `prop:free-data` (`isFreeDataRegion`). -/
-theorem isBoxMeanMeasurable [ConnectedSpace G.carrier] (hX : ℓ.IsSmallOld P.toOperationParams X)
+theorem isBoxWeightMeasurable [ConnectedSpace G.carrier] (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hS : Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X)) {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     (h𝔫 : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {c₉ : ℝ}
     (hc : K.IsCriticalClosedConstants hr hG eMc c₉) {s : ℝ} (hs₀ : 0 ≤ s)
-    (hs : s ≤ c₉ * (C.M : ℝ)⁻¹ ^ 10) : ℓ.IsBoxMeanMeasurable P X 𝔫 s := by
-  refine IsBoxMeanMeasurable.of_isClosed
+    (hs : s ≤ c₉ * (C.M : ℝ)⁻¹ ^ 10) (R : SignedPerm (Fin 4)) :
+    ℓ.IsBoxWeightMeasurable P X 𝔫 R s := by
+  refine IsBoxWeightMeasurable.of_isClosed
     (h𝔫.isFreeMinimiserContinuous 𝔫.𝔱 ℓ.ord_le (hX.isUnion_r.of_dvd (C.pi_side_dvd_r _))) ?_
   have := hc.isClosed C h𝔫.L_eq h𝔫.eMc_le_mT h𝔫.eMc_le_eM₂ 𝔫.𝔱 n ℓ.ord_le hX.one_le _ _
     (hX.isFreeDataRegion hS) s hs₀ hs

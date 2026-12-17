@@ -567,8 +567,8 @@ only more smallness of it; for large `s` the closedness need not hold
 
 This closedness makes the background `V^r_Λ` of the box Borel
 (`CubeTestParams.measurable_boxBackground_of_isClosed`, ledger #669); at the box `Λ_X` of a small
-and old component, a region with `IsFreeDataRegion`, this is `Label.IsSmallOld.isBoxMeanMeasurable`
-(`Core/TreatedBoxRegion.lean`). -/
+and old component, a region with `IsFreeDataRegion`, this is
+`Label.IsSmallOld.isBoxWeightMeasurable` (`Core/TreatedBoxRegion.lean`). -/
 theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)

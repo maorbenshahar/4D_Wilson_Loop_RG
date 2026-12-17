@@ -11,7 +11,7 @@ component `X` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation
 the test function `χ_n(X^{∼-6})`.  The Core remarks after `def:r-operation` that "the operations of
 different components commute, since the measure `ν_X` depends on the field in `X` only".  The
 resamplings of the boxes commute (`Label.toMeasure_boxResampleTerm_comm`,
-`Label.resample_boxKernel_comm`); this file adds that the weights do not see the other box, and
+`Label.resample_boxKernelAt_comm`); this file adds that the weights do not see the other box, and
 concludes.
 
 * **The weight reads the field in `X` only.**  For a cube `□` of `𝗌_n` in `X^{∼-6}`, the set
