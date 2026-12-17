@@ -264,6 +264,7 @@ import CoreLean.WilsonLoop.Core.GridCounts
 import CoreLean.WilsonLoop.Core.GridSymmetry
 import CoreLean.WilsonLoop.Core.HessianBondStencil
 import CoreLean.WilsonLoop.Core.HessianContinuous
+import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceForm
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
@@ -784,6 +785,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbols
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
+import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
 import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
 import CoreLean.WilsonLoop.Core.WalkParameterBound
 import CoreLean.WilsonLoop.Core.WalkParameterCubes

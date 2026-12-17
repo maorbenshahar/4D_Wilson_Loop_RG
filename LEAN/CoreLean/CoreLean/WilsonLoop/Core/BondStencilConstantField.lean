@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
+import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
 
@@ -54,10 +55,14 @@ constant configurations, where `J(U) = 0`, gives the symbols of `𝐇 D` at zero
 * `bondStencilVertexSymbol_comp_add_comp_eq_zero`,
   `bondStencilVertexSymbol₂_comp_add_comp_eq_zero`: the Leibniz rules of the vertices of `A B` at
   `p = 0` vanish along a subspace on which the symbols of `A B` vanish.
+* `VertexSymbols.vanishesAtZeroMomentum_comp_of_bondStencil`: the same for vertex symbols given at
+  `p = 0` by those of the stencils, in the calculus of `VertexSymbols`.
 * `IsBondLocalStencil.extendHom_apply_blochWave_const`: at a constant field a bond-local stencil
   maps the Bloch waves of a character to Bloch waves, through its symbol at the field.
 * `bondStencilSymbolAt_comp_eq_zero_of_forall_torus`: `A(β) B(β) = 0` on every torus gives
   `σ_A(β)(p') σ_B(β)(p') = 0`.
+* `bondStencilSymbolAt_eq_of_hasFibreSymbol`: the symbol at a constant field is the fibre symbol
+  of the stencils at that field.
 
 ## References
 
@@ -498,6 +503,46 @@ theorem bondStencilVertexSymbol₂_comp_add_comp_eq_zero
     bondStencilVertexSymbol_zero_right, bondStencilVertexSymbol_zero_right]
   exact h
 
+/-- **The vertex symbols of a composite of bond-local stencils vanish at zero momentum**: if the
+symbols `τ` and `σ` of two families of bond-local stencils `A` and `B`, with coefficients of class
+`C²` at `0`, are at `p = 0` those of the stencils (`bondStencilSymbolAt`,
+`bondStencilVertexSymbol`, `bondStencilVertexSymbol₂`), and if `σ_A(β)(p') σ_B(β)(p') = 0` at the
+constant fields `β` of subspaces `L X ∋ Pi.single ν X`, then the symbols `τ σ` of the composite
+(`VertexSymbols.comp`) vanish at `p'` and zero external momentum: the Leibniz rules
+`bondStencilVertexSymbol_comp_add_comp_eq_zero` and
+`bondStencilVertexSymbol₂_comp_add_comp_eq_zero` in the calculus of vertex symbols. -/
+theorem VertexSymbols.vanishesAtZeroMomentum_comp_of_bondStencil
+    (hCA : ∀ r d'' d', ContDiffAt ℝ 2 (CA r d'' d') 0)
+    (hC : ∀ r d' d, ContDiffAt ℝ 2 (C r d' d) 0) {L : E → Submodule ℝ (Fin 4 → E)}
+    (hL : ∀ ν X, Pi.single ν X ∈ L X) {p' : EuclideanSpace ℝ (Fin 4)}
+    (hW : ∀ X, ∀ β ∈ L X, bondStencilSymbolAt e₀' e₀'' vA κA CA β p' ∘ₗ
+      bondStencilSymbolAt e₀ e₀' v κ C β p' = 0)
+    {τ : VertexSymbols E D' W' D'' U'} {σ : VertexSymbols E D V' D' W'}
+    (hτ₀ : τ.f₀ p' = bondStencilSymbolAt e₀' e₀'' vA κA CA 0 p')
+    (hτ₁ : ∀ ν X, τ.s₁ p' 0 ν X = bondStencilVertexSymbol e₀' e₀'' vA κA wA CA p' 0 ν X)
+    (hτ₁' : ∀ μ X, τ.s₁' p' 0 μ X = bondStencilVertexSymbol e₀' e₀'' vA κA wA CA p' 0 μ X)
+    (hτ₂ : ∀ μ ν X, τ.s₂ p' 0 μ ν X = bondStencilVertexSymbol₂ e₀' e₀'' vA κA wA CA p' 0 μ ν X)
+    (hσ₀ : σ.f₀ p' = bondStencilSymbolAt e₀ e₀' v κ C 0 p')
+    (hσ₁ : ∀ ν X, σ.s₁ p' 0 ν X = bondStencilVertexSymbol e₀ e₀' v κ w C p' 0 ν X)
+    (hσ₁' : ∀ μ X, σ.s₁' p' 0 μ X = bondStencilVertexSymbol e₀ e₀' v κ w C p' 0 μ X)
+    (hσ₂ : ∀ μ ν X, σ.s₂ p' 0 μ ν X = bondStencilVertexSymbol₂ e₀ e₀' v κ w C p' 0 μ ν X) :
+    (τ.comp σ).VanishesAtZeroMomentum p' := by
+  have h₁ (ν X) := bondStencilVertexSymbol_comp_add_comp_eq_zero (e₀ := e₀) (e₀' := e₀')
+    (e₀'' := e₀'') (v := v) (κ := κ) (C := C) (w := w) (vA := vA) (κA := κA) (wA := wA) (CA := CA)
+    (fun r d'' d' ↦ (hCA r d'' d').differentiableAt two_ne_zero)
+    (fun r d' d ↦ (hC r d' d).differentiableAt two_ne_zero) (hW X) (hL ν X)
+  refine ⟨?_, fun ν X ↦ ?_, fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
+  · rw [VertexSymbols.comp_f₀, hτ₀, hσ₀]
+    exact hW 0 0 (zero_mem _)
+  · rw [VertexSymbols.comp_s₁, add_zero, hτ₁, hσ₀, hτ₀, hσ₁]
+    exact h₁ ν X
+  · rw [VertexSymbols.comp_s₁', sub_zero, hτ₁', hσ₀, hτ₀, hσ₁']
+    exact h₁ μ X
+  · rw [VertexSymbols.comp_s₂, add_zero, sub_zero, hτ₂, hσ₀, hτ₁', hσ₁, hτ₁, hσ₁', hτ₀, hσ₂]
+    exact bondStencilVertexSymbol₂_comp_add_comp_eq_zero (e₀ := e₀) (e₀' := e₀') (e₀'' := e₀'')
+      (v := v) (κ := κ) (C := C) (w := w) (vA := vA) (κA := κA) (wA := wA) (CA := CA) hCA hC
+      (hW X) (hL μ X) (hL ν X)
+
 end Composite
 
 /-! ### Bond-local stencils at constant fields on a torus -/
@@ -606,6 +651,39 @@ theorem bondStencilSymbolAt_comp_eq_zero_of_forall_torus {D'' JA Q U₀ U' : Typ
         (χ := planeWave fun i ↦ (m i : ZMod K)) fun u ↦
           planeWave_intCast_eq_exp_two_pi_mul_div K m u
   exact congr_fun h p'
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype J] [DecidableEq J] in
+/-- **The symbol at a constant field is the fibre symbol of the family there**: if the stencils at
+the constant field `b(μ, x) = β_μ` on the tori `(ℤ/K)⁴` have the fibre symbol `f` on all the tori
+(`HasFibreSymbol`), `f` continuous and periodic modulo `2πℤ⁴`, then `f = σ(β)`: the fibre at the
+plane wave of the label of `m ∈ ℤ⁴` is `σ(β)` at `2πm/K`
+(`IsBondLocalStencil.extendHom_apply_blochWave_const`), and `f` at the momentum of the label,
+which differs from `2πm/K` by a vector of `2πℤ⁴`; these momenta are dense
+(`WeaklyContDiff.eq_of_forall_toLp_two_pi_mul_div`).  This identifies `σ(0)` with the symbols of
+the operators at `U = 1` given in another form, such as `hessianSymbol`. -/
+theorem bondStencilSymbolAt_eq_of_hasFibreSymbol {Y Y' : ℕ+ → Type*}
+    [∀ K : ℕ+, AddAction (Site K) (Y K)] [∀ K : ℕ+, AddAction (Site K) (Y' K)]
+    {c : ∀ K : ℕ+, FundamentalChart (Site K) D (Y K)}
+    {c' : ∀ K : ℕ+, FundamentalChart (Site K) D' (Y' K)}
+    {A : ∀ K : ℕ+,
+      (Fin 4 × Site K → E) → PiLp 2 (fun _ : Y K ↦ V₀) →L[ℝ] PiLp 2 (fun _ : Y' K ↦ W₀)}
+    (hA : ∀ K, IsBondLocalStencil (c K) (c' K) v κ w C (A K)) {β : Fin 4 → E}
+    {f : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')} (hf : WeaklyContDiff ℂ 0 f)
+    (hper : ∀ p ℓ, ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π → f (p + ℓ) = f p)
+    (hfib : HasFibreSymbol ⊤ c c' (fun K ↦
+      (RealForm.piLp (fun _ : Y K ↦ e₀) 2).extendHom (RealForm.piLp (fun _ : Y' K ↦ e₀') 2)
+        (A K fun b ↦ β b.1 : PiLp 2 (fun _ : Y K ↦ V₀) →ₗ[ℝ] PiLp 2 (fun _ : Y' K ↦ W₀))) f) :
+    bondStencilSymbolAt e₀ e₀' v κ C β = f := by
+  refine WeaklyContDiff.eq_of_forall_toLp_two_pi_mul_div
+    (weaklyContDiff_bondStencilSymbolAt e₀ e₀' v κ C β) hf fun K m ↦ ?_
+  have hfK := Filter.eventually_top.1 hfib K fun i ↦ (m i : ZMod K)
+  have hp := hper (torusMomentum fun i ↦ (m i : ZMod K)) _
+    (toLp_sub_torusMomentum_mem_cubicLattice (q := fun i ↦ (m i : ZMod K)) (v := m) fun _ ↦ rfl)
+  rw [add_sub_cancel] at hp
+  rw [hp, ← hfK]
+  refine LinearMap.ext fun u ↦ ?_
+  rw [blochFibre_apply, IsBondLocalStencil.extendHom_apply_blochWave_const e₀ e₀' v κ C w (hA K) β
+    (planeWave_intCast_eq_exp_two_pi_mul_div K m), blochRestrict_blochWave]
 
 end Torus
 
