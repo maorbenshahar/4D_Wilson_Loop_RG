@@ -25,6 +25,8 @@ vanish, so that they converge at every `ξ`, to their `limUnder`.
 * `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.tendsto_atMomentum_of_tendsto_torusSides`: **the
   coset sums read at the momentum of a label `q ≠ 0` converge to the integral along any filter of
   sides tending to `torusSides {ξ}`** (`S-lem:infinite-volume`), such as the chain of tori.
+* `CoreLean.WilsonLoop.eventually_atMomentum_momentum_eq`: a family on the labels which is
+  eventually a function of the momentum is eventually that function at `ξ`.
 * `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.tendsto_atMomentum_momentum`: **the coset sums
   read at the momentum of a label `q ≠ 0` converge to the integral** (`S-lem:infinite-volume`).
 * `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.tendsto_atMomentum_limUnder`: they converge at
@@ -67,6 +69,25 @@ theorem eventually_atMomentum_eq_of_tendsto_torusSides {α β : Type*} [AddCommM
   have hp : momentum q = momentum q₀ := by
     rw [momentum_eq_ofLp_torusMomentum, hq, momentum_eq_ofLp_torusMomentum]
   rw [← hp, atMomentum_momentum, hb q hq]
+
+/-- **A family on the labels which is eventually a function of the momentum is eventually that
+function at the momentum of a label, read with `atMomentum`**: if along a filter the values
+`f i q` at the labels `q ≠ 0` of the tori `(ℤ/N_i)^d` are eventually `g i` at the momentum of `q`,
+and the momentum `ξ` of a label `q₀ ≠ 0` is eventually the momentum of a label of `(ℤ/N_i)^d`
+(`eventually_exists_momentum_eq` along `torusSides {ξ}`), then `f i` read at `ξ` is eventually
+`g i ξ`. -/
+theorem eventually_atMomentum_momentum_eq {α κ : Type*} [AddCommMonoid α] {l : Filter κ}
+    {N : κ → ℕ} [∀ i, NeZero (N i)] {f : ∀ i, (Fin d → ZMod (N i)) → α}
+    {g : κ → (Fin d → ℝ) → α}
+    (hf : ∀ᶠ i in l, ∀ q : Fin d → ZMod (N i), q ≠ 0 → f i q = g i (momentum q))
+    {N₀ : ℕ} [NeZero N₀] {q₀ : Fin d → ZMod N₀} (hq₀ : q₀ ≠ 0)
+    (hex : ∀ᶠ i in l, ∃ q : Fin d → ZMod (N i), momentum q = momentum q₀) :
+    ∀ᶠ i in l, atMomentum (f i) (momentum q₀) = g i (momentum q₀) := by
+  filter_upwards [hf, hex] with i hi ⟨q, hq⟩
+  have hq0 : q ≠ 0 := by
+    rintro rfl
+    exact hq₀ (momentum_eq_zero_iff.1 (hq.symm.trans (momentum_eq_zero_iff.2 rfl)))
+  rw [← hq, atMomentum_momentum, hi q hq0]
 
 namespace IsInfiniteVolumeIntegrand
 

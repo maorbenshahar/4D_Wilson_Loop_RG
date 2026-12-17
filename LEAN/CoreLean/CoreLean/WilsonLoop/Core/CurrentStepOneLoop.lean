@@ -99,11 +99,19 @@ each operator at `U = 1` is its infinite-volume symbol"): there is `M ≥ 0`, de
 * (c) on the tori `𝕋_m` of the chain, `m` large, at every label `q ≠ 0` of `T^{(j+1)}`, of
   momentum `p`, the symbol at the plane wave of `q` of the vertex and the loop
   (`windowCurrentVertex`, `windowCurrentLoop`) is
-  `Δ̂(p)^* τ_m(p) + τ_m(p)^* Δ̂(p) + Δ̂(p)^* R̃_m(p) Δ̂(p)`
-  (`S-eq:current-polarisation-split`), with `Δ̂ = Δ̂_{j+1}` the symbol of the minimal form
+  `Δ̂(p)^* τ_m(p) + τ_m(p)^* Δ̂(p) + Δ̂(p)^* R̃_m(p) Δ̂(p)` (`polarisationSplitForm`,
+  `S-eq:current-polarisation-split`), with `Δ̂ = Δ̂_{j+1}` the symbol of the minimal form
   (`minimalSymbol`; the leg `j₁ = Q_{j+1}^T Δ_{j+1} B`, `S-eq:current-leg`) and
   `τ_m(p) = N_m^{-4} Σ_{p' ∉ ℤp} τ(p', p)`, `R̃_m(p) = N_m^{-4} Σ_{p' ∉ ℤp} R̃(p', p)` the means
   over the momenta of `T^{(j+1)}` on `𝕋_m`.
+
+**The integrands are existential, a debt.**  The source fixes them: `τ` is the integrand of the
+symbol of `Q_{j+1} Θ₁` and `R̃` that of `Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  Their factors (the symbols at
+`U = 1` of the regular and the singular factors of `S-eq:theta-trace`) are not yet defined in Lean,
+so the statement asserts only that some integrands of this class split the symbol; it is to be
+restated with the source's `τ` and `R̃` once those symbols exist.  The statement has the form of
+the integrand of the coset sums of the current (the means at the labels of each torus `𝕋_m`), so
+that one integrand can serve both.
 
 The planned proof is that of the source.  (c) The leg is `j₁ = 𝐇(1) A₁`
 (`eventually_windowCurrentLeg_eq_hessLin`), which is `Q_{j+1}^T Δ_{j+1} B` by the Lagrange condition
@@ -132,16 +140,13 @@ theorem exists_planeWaveSymbol_vertex_add_loop_eq_torusMean [ConnectedSpace G.ca
         ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
           planeWaveSymbol (fun B ↦ P.windowCurrentVertex j m j le_rfl q B +
               P.windowCurrentLoop j m j le_rfl q B) q =
-            (minimalSymbol (Blocks.half L (j + 1)) (momentum q))ᴴ *
-                torusMean (momentumMultiples (torusMomentum q)) (τ · (torusMomentum q))
-                  ((P.chainScales j m).cellNum (j + 1)) +
+            polarisationSplitForm (minimalSymbol (Blocks.half L (j + 1)) (momentum q))
               (torusMean (momentumMultiples (torusMomentum q)) (τ · (torusMomentum q))
-                ((P.chainScales j m).cellNum (j + 1)))ᴴ *
-                  minimalSymbol (Blocks.half L (j + 1)) (momentum q) +
-              (minimalSymbol (Blocks.half L (j + 1)) (momentum q))ᴴ *
-                torusMean (momentumMultiples (torusMomentum q)) (ρ · (torusMomentum q))
-                  ((P.chainScales j m).cellNum (j + 1)) *
-                minimalSymbol (Blocks.half L (j + 1)) (momentum q) := by
+                ((P.chainScales j m).cellNum (j + 1)))
+              (torusMean (momentumMultiples (torusMomentum q)) (τ · (torusMomentum q))
+                ((P.chainScales j m).cellNum (j + 1)))
+              (torusMean (momentumMultiples (torusMomentum q)) (ρ · (torusMomentum q))
+                ((P.chainScales j m).cellNum (j + 1))) := by
   -- (c): the leg `j₁ = 𝐇(1) A₁`, and the source's `K(U, j)` along it
   have _ := @eventually_windowCurrentLeg_eq_hessLin
   have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
@@ -161,47 +166,43 @@ theorem exists_planeWaveSymbol_vertex_add_loop_eq_torusMean [ConnectedSpace G.ca
 `𝕋_m`, `m` large, the symbol of the vertex and the loop at every label `q ≠ 0` is
 `Δ̂^* τ_m + τ_m^* Δ̂ + Δ̂^* R̃_m Δ̂` at the momentum of `q`, then at the momentum `p` of a label
 `q₀ ≠ 0` of one torus `𝕋_{m₀}` the coset sums `currentStepWindowSymbol j m p` are eventually these
-means at `p`: the label of momentum `p` persists on the later tori
-(`Scales.tendsto_cellNum_torusChain_torusSides`, `eventually_exists_momentum_eq`). -/
+means at `p` (`eventually_atMomentum_momentum_eq`): the label of momentum `p` persists on the later
+tori (`Scales.tendsto_cellNum_torusChain_torusSides`, `eventually_exists_momentum_eq`). -/
 theorem eventually_currentStepWindowSymbol_momentum_eq
     {τ ρ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ} {j : ℕ}
     (h : ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
       planeWaveSymbol (fun B ↦ P.windowCurrentVertex j m j le_rfl q B +
           P.windowCurrentLoop j m j le_rfl q B) q =
-        (minimalSymbol (Blocks.half L (j + 1)) (momentum q))ᴴ *
-            torusMean (momentumMultiples (torusMomentum q)) (τ · (torusMomentum q))
-              ((P.chainScales j m).cellNum (j + 1)) +
+        polarisationSplitForm (minimalSymbol (Blocks.half L (j + 1)) (momentum q))
           (torusMean (momentumMultiples (torusMomentum q)) (τ · (torusMomentum q))
-            ((P.chainScales j m).cellNum (j + 1)))ᴴ *
-              minimalSymbol (Blocks.half L (j + 1)) (momentum q) +
-          (minimalSymbol (Blocks.half L (j + 1)) (momentum q))ᴴ *
-            torusMean (momentumMultiples (torusMomentum q)) (ρ · (torusMomentum q))
-              ((P.chainScales j m).cellNum (j + 1)) *
-            minimalSymbol (Blocks.half L (j + 1)) (momentum q))
+            ((P.chainScales j m).cellNum (j + 1)))
+          (torusMean (momentumMultiples (torusMomentum q)) (τ · (torusMomentum q))
+            ((P.chainScales j m).cellNum (j + 1)))
+          (torusMean (momentumMultiples (torusMomentum q)) (ρ · (torusMomentum q))
+            ((P.chainScales j m).cellNum (j + 1))))
     {m₀ : ℕ} {q₀ : Site ((P.chainScales j m₀).cellNum (j + 1))} (hq₀ : q₀ ≠ 0) :
     ∀ᶠ m in atTop, P.currentStepWindowSymbol j m (momentum q₀) =
-      (minimalSymbol (Blocks.half L (j + 1)) (momentum q₀))ᴴ *
-          torusMean (momentumMultiples (torusMomentum q₀)) (τ · (torusMomentum q₀))
-            ((P.chainScales j m).cellNum (j + 1)) +
+      polarisationSplitForm (minimalSymbol (Blocks.half L (j + 1)) (momentum q₀))
         (torusMean (momentumMultiples (torusMomentum q₀)) (τ · (torusMomentum q₀))
-          ((P.chainScales j m).cellNum (j + 1)))ᴴ *
-            minimalSymbol (Blocks.half L (j + 1)) (momentum q₀) +
-        (minimalSymbol (Blocks.half L (j + 1)) (momentum q₀))ᴴ *
-          torusMean (momentumMultiples (torusMomentum q₀)) (ρ · (torusMomentum q₀))
-            ((P.chainScales j m).cellNum (j + 1)) *
-          minimalSymbol (Blocks.half L (j + 1)) (momentum q₀) := by
-  filter_upwards [h, (Scales.tendsto_cellNum_torusChain_torusSides (j + 1) m₀ q₀).eventually
-    (eventually_exists_momentum_eq q₀)] with m hm hex
-  obtain ⟨q, hq⟩ : ∃ q : Site ((P.chainScales j m).cellNum (j + 1)), momentum q = momentum q₀ :=
-    hex
-  have hq0 : q ≠ 0 := by
-    rintro rfl
-    exact hq₀ (momentum_eq_zero_iff.1 (hq.symm.trans (momentum_eq_zero_iff.2 rfl)))
-  have ht : torusMomentum q = torusMomentum q₀ := by
-    rw [← toLp_momentum, hq, toLp_momentum]
-  rw [currentStepWindowSymbol, ← hq, atMomentum_momentum]
-  simp only [hq0, ↓reduceIte]
-  rw [hm q hq0, ht]
+          ((P.chainScales j m).cellNum (j + 1)))
+        (torusMean (momentumMultiples (torusMomentum q₀)) (τ · (torusMomentum q₀))
+          ((P.chainScales j m).cellNum (j + 1)))
+        (torusMean (momentumMultiples (torusMomentum q₀)) (ρ · (torusMomentum q₀))
+          ((P.chainScales j m).cellNum (j + 1))) := by
+  have h' := eventually_atMomentum_momentum_eq (N := fun m ↦ (P.chainScales j m).cellNum (j + 1))
+    (f := fun m q ↦ if q = 0 then 0 else planeWaveSymbol
+      (fun B ↦ P.windowCurrentVertex j m j le_rfl q B + P.windowCurrentLoop j m j le_rfl q B) q)
+    (g := fun m p ↦ polarisationSplitForm (minimalSymbol (Blocks.half L (j + 1)) p)
+      (torusMean (momentumMultiples (.toLp 2 p)) (τ · (.toLp 2 p))
+        ((P.chainScales j m).cellNum (j + 1)))
+      (torusMean (momentumMultiples (.toLp 2 p)) (τ · (.toLp 2 p))
+        ((P.chainScales j m).cellNum (j + 1)))
+      (torusMean (momentumMultiples (.toLp 2 p)) (ρ · (.toLp 2 p))
+        ((P.chainScales j m).cellNum (j + 1))))
+    (h.mono fun m hm q hq ↦ by simp only [hq, ↓reduceIte, hm q hq, toLp_momentum]) hq₀
+    ((Scales.tendsto_cellNum_torusChain_torusSides (j + 1) m₀ q₀).eventually
+      (eventually_exists_momentum_eq q₀))
+  simpa only [currentStepWindowSymbol, toLp_momentum] using h'
 
 /-- **The symbol of the vertex and the loop at the momentum of a label** (Supplement
 `S-lem:infinite-volume` along the chain, for the split of `S-prop:current-terms`): if the coset sums
@@ -214,24 +215,17 @@ theorem currentStepSymbol_momentum_eq_of_eventually_eq
     (hτ : IsInfiniteVolumeIntegrand {0, 1} 2 τ) (hρ : IsInfiniteVolumeIntegrand {0, 1} 2 ρ)
     {j m₀ : ℕ} {q : Site ((P.chainScales j m₀).cellNum (j + 1))} (hq : q ≠ 0)
     (h : ∀ᶠ m in atTop, P.currentStepWindowSymbol j m (momentum q) =
-      (minimalSymbol (Blocks.half L (j + 1)) (momentum q))ᴴ *
-          torusMean (momentumMultiples (torusMomentum q)) (τ · (torusMomentum q))
-            ((P.chainScales j m).cellNum (j + 1)) +
+      polarisationSplitForm (minimalSymbol (Blocks.half L (j + 1)) (momentum q))
         (torusMean (momentumMultiples (torusMomentum q)) (τ · (torusMomentum q))
-          ((P.chainScales j m).cellNum (j + 1)))ᴴ *
-            minimalSymbol (Blocks.half L (j + 1)) (momentum q) +
-        (minimalSymbol (Blocks.half L (j + 1)) (momentum q))ᴴ *
-          torusMean (momentumMultiples (torusMomentum q)) (ρ · (torusMomentum q))
-            ((P.chainScales j m).cellNum (j + 1)) *
-          minimalSymbol (Blocks.half L (j + 1)) (momentum q)) :
+          ((P.chainScales j m).cellNum (j + 1)))
+        (torusMean (momentumMultiples (torusMomentum q)) (τ · (torusMomentum q))
+          ((P.chainScales j m).cellNum (j + 1)))
+        (torusMean (momentumMultiples (torusMomentum q)) (ρ · (torusMomentum q))
+          ((P.chainScales j m).cellNum (j + 1)))) :
     P.currentStepSymbol j (momentum q) =
-      (minimalSymbol (Blocks.half L (j + 1)) (momentum q))ᴴ *
-          infiniteVolumeIntegral τ (torusMomentum q) +
-        (infiniteVolumeIntegral τ (torusMomentum q))ᴴ *
-          minimalSymbol (Blocks.half L (j + 1)) (momentum q) +
-        (minimalSymbol (Blocks.half L (j + 1)) (momentum q))ᴴ *
-          infiniteVolumeIntegral ρ (torusMomentum q) *
-          minimalSymbol (Blocks.half L (j + 1)) (momentum q) := by
+      polarisationSplitForm (minimalSymbol (Blocks.half L (j + 1)) (momentum q))
+        (infiniteVolumeIntegral τ (torusMomentum q)) (infiniteVolumeIntegral τ (torusMomentum q))
+        (infiniteVolumeIntegral ρ (torusMomentum q)) := by
   have hp := torusMomentum_mem_torusMomenta q
   have tτ := hτ.tendsto_torusMean_torusChain zero_le_two (by norm_num) hq
     (isClosed_momentumMultiples hp) (countable_momentumMultiples hp) subset_rfl
@@ -239,9 +233,7 @@ theorem currentStepSymbol_momentum_eq_of_eventually_eq
     (isClosed_momentumMultiples hp) (countable_momentumMultiples hp) subset_rfl
   rw [currentStepSymbol]
   refine Tendsto.limUnder_eq (Tendsto.congr' (h.mono fun _ e ↦ e.symm) ?_)
-  exact ((tendsto_const_nhds.mul tτ).add
-    (((continuous_id.matrix_conjTranspose.tendsto _).comp tτ).mul tendsto_const_nhds)).add
-      ((tendsto_const_nhds.mul tρ).mul tendsto_const_nhds)
+  exact tendsto_const_nhds.polarisationSplitForm tτ tτ tρ
 
 /-- **The symbol of the vertex and the loop vanishes off the momenta of the labels**: at a momentum
 `θ` of no label `q ≠ 0` of `T^{(j+1)}` on a torus of the chain, the coset sums vanish, and so does

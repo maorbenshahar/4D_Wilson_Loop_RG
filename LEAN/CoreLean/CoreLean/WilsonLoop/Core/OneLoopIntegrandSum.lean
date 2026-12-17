@@ -23,8 +23,12 @@ gives it the bounds of `S-lem:one-loop-lipschitz` and the hypotheses of `S-lem:i
 
 For `h : IsOneLoopIntegrandSum D M f`:
 
-* `IsOneLoopIntegrandSum.add`, `.mono`, `.mono_degree`, `.of_isOneLoopIntegrand`: the class is
-  closed under sums, and monotone in the constant and the degree.
+* `IsOneLoopIntegrandSum.add`, `.finsetSum`, `.mono`, `.mono_degree`, `.of_isOneLoopIntegrand`:
+  the class is closed under sums, and monotone in the constant and the degree.
+* `IsOneLoopIntegrandSum.map`: an additive operation which acts on one-loop integrands, keeping
+  the degrees and multiplying the constants by `k ≥ 0`, acts on sums; its instances are `.neg`,
+  `.sub`, `.const_smul` and `.clm_comp` (from `IsOneLoopIntegrand.neg`, `.const_smul`,
+  `.clm_comp`).
 * `IsOneLoopIntegrandSum.norm_integral_le`, `.norm_integral_sub_integral_le`: **the bounds of
   `S-lem:one-loop-lipschitz` for a sum**, `|I(p)| ≤ C_I M` for all `p` and
   `|I(p) - I(0)| ≤ C_I M |p|` for `|p| ≤ π`, when `D ≤ d - 2`; and the same for the normalised
@@ -36,7 +40,8 @@ For `h : IsOneLoopIntegrandSum D M f`:
   singular points is an integrand of `S-lem:infinite-volume` with the singular points `{0, -p}` and
   the degree `D`.
 * `IsOneLoopIntegrand.bilinear`, `IsOneLoopIntegrandSum.bilinear`: the product `B(r, f)` with a
-  regular factor, for a continuous bilinear `B`, keeps the degrees, with the constant `2 ‖B‖ K M`.
+  regular factor, for a continuous bilinear `B`, keeps the degrees, with the constant `2 ‖B‖ K M`;
+  constants are regular factors (`IsOneLoopRegularFactor.const`).
 
 ## Implementation notes
 
@@ -60,6 +65,67 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 variable {ι : Type*} [Fintype ι] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-! ### Linear operations on one-loop integrands -/
+
+section Operations
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {a b M : ℝ}
+  {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
+
+/-- **A continuous linear map of a one-loop integrand** is a one-loop integrand of the same degrees,
+with the constant `‖L‖ M`. -/
+theorem IsOneLoopIntegrand.clm_comp (L : F →L[ℝ] G) (h : IsOneLoopIntegrand a b M f) :
+    IsOneLoopIntegrand a b (‖L‖ * M) fun q p ↦ L (f q p) where
+  aestronglyMeasurable p := L.continuous.comp_aestronglyMeasurable (h.aestronglyMeasurable p)
+  differentiableAt q hq p h₀ h₁ := L.differentiableAt.comp p (h.differentiableAt q hq p h₀ h₁)
+  norm_le q hq p h₀ h₁ := by
+    rw [mul_assoc, mul_assoc]
+    refine (L.le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+    rw [← mul_assoc]
+    exact h.norm_le q hq p h₀ h₁
+  norm_fderiv_le q hq p h₀ h₁ := by
+    have e : fderiv ℝ (fun p ↦ L (f q p)) p = L.comp (fderiv ℝ (f q) p) :=
+      (L.hasFDerivAt.comp p (h.differentiableAt q hq p h₀ h₁).hasFDerivAt).fderiv
+    rw [e, mul_assoc, mul_assoc, mul_assoc]
+    refine (L.opNorm_comp_le _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+    rw [← mul_assoc, ← mul_assoc]
+    exact h.norm_fderiv_le q hq p h₀ h₁
+
+/-- **A constant multiple of a one-loop integrand** is a one-loop integrand of the same degrees,
+with the constant `‖c‖ M`. -/
+theorem IsOneLoopIntegrand.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F]
+    [SMulCommClass ℝ 𝕜 F] (c : 𝕜) (h : IsOneLoopIntegrand a b M f) :
+    IsOneLoopIntegrand a b (‖c‖ * M) (c • f) where
+  aestronglyMeasurable p := (h.aestronglyMeasurable p).const_smul c
+  differentiableAt q hq p h₀ h₁ := (h.differentiableAt q hq p h₀ h₁).const_smul c
+  norm_le q hq p h₀ h₁ := by
+    calc ‖(c • f) q p‖ = ‖c‖ * ‖f q p‖ := by simp [norm_smul]
+      _ ≤ ‖c‖ * (M * momentumDist q ^ (-a) * momentumDist (q + p) ^ (-b)) := by
+        gcongr
+        exact h.norm_le q hq p h₀ h₁
+      _ = _ := by ring
+  norm_fderiv_le q hq p h₀ h₁ := by
+    have e : fderiv ℝ ((c • f) q) p = c • fderiv ℝ (f q) p :=
+      fderiv_const_smul (h.differentiableAt q hq p h₀ h₁) c
+    rw [e, mul_assoc, mul_assoc, mul_assoc]
+    refine (norm_smul_le c _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+    rw [← mul_assoc, ← mul_assoc]
+    exact h.norm_fderiv_le q hq p h₀ h₁
+
+/-- **The negative of a one-loop integrand** is a one-loop integrand of the same degrees and the
+same constant. -/
+theorem IsOneLoopIntegrand.neg (h : IsOneLoopIntegrand a b M f) :
+    IsOneLoopIntegrand a b M (-f) where
+  aestronglyMeasurable p := (h.aestronglyMeasurable p).neg
+  differentiableAt q hq p h₀ h₁ := (h.differentiableAt q hq p h₀ h₁).neg
+  norm_le q hq p h₀ h₁ := by simpa using h.norm_le q hq p h₀ h₁
+  norm_fderiv_le q hq p h₀ h₁ := by
+    have e : fderiv ℝ ((-f) q) p = -fderiv ℝ (f q) p := fderiv_neg (f := f q)
+    rw [e, norm_neg]
+    exact h.norm_fderiv_le q hq p h₀ h₁
+
+end Operations
 
 /-- **A sum of one-loop integrands of total degree at most `D`** (Balaban supplement,
 `lem:one-loop-lipschitz`, "a sum of `n` such functions, with `(a, b)` varying", and
@@ -216,6 +282,67 @@ theorem isInfiniteVolumeIntegrand (h : IsOneLoopIntegrandSum D M f)
     IsInfiniteVolumeIntegrand {0, 1} D f :=
   .of_pair hc fun _ _ _ ↦ ⟨_, fun _ _ _ hq hq₀ hqp ↦ h.norm_le_add hq hq₀ hqp⟩
 
+/-! #### Operations which act term by term -/
+
+section Map
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+
+/-- **An additive operation which maps one-loop integrands to one-loop integrands of the same
+degrees, multiplying the constants by `k ≥ 0`, maps sums to sums**, with the constant `k M`.  The
+operations of this section (`neg`, `const_smul`, `clm_comp`, `IsOneLoopIntegrandSum.bilinear`) are
+its instances. -/
+theorem map {k : ℝ} (hk : 0 ≤ k)
+    (Φ : (EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F) →+
+      (EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → G))
+    (hΦ : ∀ {a b M' : ℝ} {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F},
+      IsOneLoopIntegrand a b M' g → IsOneLoopIntegrand a b (k * M') (Φ g))
+    (h : IsOneLoopIntegrandSum D M f) : IsOneLoopIntegrandSum D (k * M) (Φ f) := by
+  induction h with
+  | zero hM => simpa using zero (ι := ι) (F := G) (D := D) (mul_nonneg hk hM)
+  | add_integrand _ hg ha hb hab ih =>
+    rw [map_add, mul_add]
+    exact ih.add_integrand (hΦ hg) ha hb hab
+
+/-- **The negative of a sum** is a sum of the same constant. -/
+theorem neg (h : IsOneLoopIntegrandSum D M f) : IsOneLoopIntegrandSum D M (-f) := by
+  simpa using h.map zero_le_one (-AddMonoidHom.id _) fun hg ↦ by simpa using hg.neg
+
+/-- **The difference of two sums**, with the sum of the constants. -/
+theorem sub (hf : IsOneLoopIntegrandSum D M f) (hg : IsOneLoopIntegrandSum D M' g) :
+    IsOneLoopIntegrandSum D (M + M') (f - g) := by
+  simpa only [sub_eq_add_neg] using hf.add hg.neg
+
+/-- **A constant multiple of a sum**, with the constant `‖c‖ M`. -/
+theorem const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F] (c : 𝕜)
+    (h : IsOneLoopIntegrandSum D M f) : IsOneLoopIntegrandSum D (‖c‖ * M) (c • f) :=
+  h.map (norm_nonneg c) (AddMonoidHom.mk' (c • ·) (smul_add c)) fun hg ↦ hg.const_smul c
+
+/-- **A continuous linear map of a sum**, with the constant `‖L‖ M`. -/
+theorem clm_comp (L : F →L[ℝ] G) (h : IsOneLoopIntegrandSum D M f) :
+    IsOneLoopIntegrandSum D (‖L‖ * M) fun q p ↦ L (f q p) :=
+  h.map (norm_nonneg L)
+    (AddMonoidHom.mk' (fun (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F) q p ↦ L (g q p))
+      fun g g' ↦ by funext q p; simp)
+    fun hg ↦ hg.clm_comp L
+
+end Map
+
+/-- **A finite sum of sums**, with the sum of the constants; in particular a sum of `n` one-loop
+integrands of the constant `M'` is a sum of the constant `n M'` ("for a sum of `n` such functions,
+with `(a, b)` varying, the bounds hold with `n C_I` in place of `C_I`"). -/
+theorem finsetSum {κ : Type*} (s : Finset κ) {M : κ → ℝ}
+    {f : κ → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
+    (h : ∀ i ∈ s, IsOneLoopIntegrandSum D (M i) (f i)) :
+    IsOneLoopIntegrandSum D (∑ i ∈ s, M i) (∑ i ∈ s, f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using zero (ι := ι) (F := F) (D := D) le_rfl
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi, Finset.sum_insert hi]
+    exact (h i (Finset.mem_insert_self i s)).add
+      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+
 end IsOneLoopIntegrandSum
 
 /-! ### Products with regular factors -/
@@ -238,6 +365,25 @@ structure IsOneLoopRegularFactor {E : Type*} [NormedAddCommGroup E] [NormedSpace
   /-- `‖∂_p r(q, p)‖ ≤ K`. -/
   norm_fderiv_le : ∀ q ∈ cube ι π, ∀ p, 0 < momentumDist q → 0 < momentumDist (q + p) →
     ‖fderiv ℝ (r q) p‖ ≤ K
+
+namespace IsOneLoopRegularFactor
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : ℝ}
+  {r : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
+
+/-- The constant of a regular factor is nonnegative. -/
+theorem nonneg [Nonempty ι] (hr : IsOneLoopRegularFactor K r) : 0 ≤ K := by
+  obtain ⟨q, hq, hq₀⟩ := exists_mem_cube_momentumDist_pos (ι := ι)
+  exact (norm_nonneg _).trans (hr.norm_le q hq 0 hq₀ (by rwa [add_zero]))
+
+/-- **A constant is a regular factor**, of the constant `‖x‖`. -/
+theorem const (x : E) : IsOneLoopRegularFactor ‖x‖ fun (_ _ : EuclideanSpace ℝ ι) ↦ x where
+  aestronglyMeasurable _ := aestronglyMeasurable_const
+  differentiableAt _ _ _ _ _ := differentiableAt_const x
+  norm_le _ _ _ _ _ := le_rfl
+  norm_fderiv_le _ _ _ _ _ := by simp
+
+end IsOneLoopRegularFactor
 
 variable {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup G]
   [NormedSpace ℝ G]
@@ -300,23 +446,18 @@ theorem IsOneLoopIntegrand.bilinear {a b M K : ℝ} {f : EuclideanSpace ℝ ι �
           _ = _ := by simp only [w]; ring
 
 /-- **The product of a sum of one-loop integrands with a regular factor**
-(`IsOneLoopIntegrand.bilinear` term by term): for a continuous bilinear map `B` and a regular
-factor `r` of the constant `K ≥ 0`, `B(r, f)` is a sum of the same total degree with the constant
-`2 ‖B‖ K M`. -/
-theorem IsOneLoopIntegrandSum.bilinear {D M K : ℝ} {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
-    {r : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E} (B : E →L[ℝ] F →L[ℝ] G) (hK : 0 ≤ K)
+(`IsOneLoopIntegrand.bilinear` term by term, `IsOneLoopIntegrandSum.map`): for a continuous
+bilinear map `B` and a regular factor `r` of the constant `K`, `B(r, f)` is a sum of the same total
+degree with the constant `2 ‖B‖ K M`. -/
+theorem IsOneLoopIntegrandSum.bilinear [Nonempty ι] {D M K : ℝ}
+    {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
+    {r : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E} (B : E →L[ℝ] F →L[ℝ] G)
     (hr : IsOneLoopRegularFactor K r) (h : IsOneLoopIntegrandSum D M f) :
-    IsOneLoopIntegrandSum D (2 * ‖B‖ * K * M) fun q p ↦ B (r q p) (f q p) := by
-  induction h with
-  | @zero M₀ hM =>
-    convert IsOneLoopIntegrandSum.zero (ι := ι) (F := G) (D := D)
-      (M := 2 * ‖B‖ * K * M₀) (by positivity) using 1
-    funext q p
-    simp
-  | add_integrand _ hg ha hb hab ih =>
-    convert ih.add_integrand (hg.bilinear B hr) ha hb hab using 1
-    · ring
-    · funext q p
-      simp
+    IsOneLoopIntegrandSum D (2 * ‖B‖ * K * M) fun q p ↦ B (r q p) (f q p) :=
+  h.map (by have := hr.nonneg; positivity)
+    (AddMonoidHom.mk'
+      (fun (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F) q p ↦ B (r q p) (g q p))
+      fun g g' ↦ by funext q p; simp)
+    fun hg ↦ hg.bilinear B hr
 
 end CoreLean.WilsonLoop
