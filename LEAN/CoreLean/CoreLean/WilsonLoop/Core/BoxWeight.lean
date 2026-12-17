@@ -24,9 +24,18 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
   by the fields equal to `id` on `G_r`, with the density `w^r_X/𝒩^r_X` with respect to the Haar
   measure of the other bonds, `𝒩^r_X` the integral of `w^r_X`; it depends on the field `V^out_n` on
   the bonds of `X` with no end in `Λ_X`.
-* (iii) `ν_X = (1/384) ∑_r ν^r_X`, and `ν̄_X` is the image of `ν_X ⊗ Haar(u)` under
+* (iii) At fixed `r`, `ν_X = ν^r_X`, and `ν̄_X = ν̄^r_X` is the image of `ν_X ⊗ Haar(u)` under
   `(V_n, u) ↦ V_n^u`, `u` the gauge transformations of the points of `T^{(n)}` in `Λ_X`.
 * (iv) `𝐑'_X τ = ν_X(·; V^out_n) ⊗ τ^out`, `𝐑̄'_X τ = ν̄_X(·; V^out_n) ⊗ τ^out`.
+
+The orientation `r` of a component is chosen once and used in all its factors, and the operation
+is averaged over the `384` orientations afterwards (`def:r-operation`, `eq:joint-operation`; the
+Core as restructured upstream on 17 Dec 2026).  The earlier Core had instead the mean
+`ν_X = (1/384) ∑_r ν^r_X` in (iii).  This file still defines `ν_X`, `ν̄_X`, `𝐑'_X`, `𝐑̄'_X` with
+that mean (`boxMean`, `boxMeanGauge`, `rPrime`, `rPrimeGauge`), which the operation of a component
+(`Core/RComponent.lean` and its consumers) still uses; they are **superseded** by the measures and
+operations at a fixed orientation, `boxMeasureAt`, `boxMeasureGaugeAt`, `rPrimeAt`,
+`rPrimeGaugeAt` (`Core/BoxWeightOrientation.lean`), to which the consumers move in a follow-up.
 
 ## Main definitions
 
@@ -36,9 +45,11 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
 * `CoreLean.WilsonLoop.Label.boxHaar`: the Haar measure of the fields on the bonds with an end in
   `Λ_X` which equal `1` on `G_r`; `Label.boxWeightedHaar`: the measure `w^r_X · boxHaar`.
 * `CoreLean.WilsonLoop.Label.boxNormaliser`, `Label.boxMeasureAt`: `𝒩^r_X` and `ν^r_X`.
-* `CoreLean.WilsonLoop.Label.boxMean`, `Label.boxGaugeHaar`, `Label.boxMeanGauge`: `ν_X`, the Haar
-  measure of the gauge transformations of the points in `Λ_X`, and `ν̄_X`.
-* `CoreLean.WilsonLoop.Label.rPrime`, `Label.rPrimeGauge`: `𝐑'_X` and `𝐑̄'_X`.
+* `CoreLean.WilsonLoop.Label.boxMean`, `Label.boxGaugeHaar`, `Label.boxMeanGauge`: the earlier
+  mean `ν_X` (superseded), the Haar measure of the gauge transformations of the points in `Λ_X`,
+  and the earlier `ν̄_X` (superseded).
+* `CoreLean.WilsonLoop.Label.rPrime`, `Label.rPrimeGauge`: `𝐑'_X` and `𝐑̄'_X` with the earlier mean
+  (superseded by `Label.rPrimeAt`, `Label.rPrimeGaugeAt`).
 * `CoreLean.WilsonLoop.Label.IsBoxWeightMeasurable`, `Label.IsBoxMeanMeasurable`: the hypotheses
   of the measurability of `w^r_X`, `ν^r_X` for one `r`, and of `ν_X` (for every `r`), in the outer
   field (`U_{n,X}` continuous where defined, `V^r_Λ` Borel), with `Label.boxMeanKernel` and
@@ -94,8 +105,8 @@ Let `X` be small and old, and `V_n` a field on the bonds of `T^{(n)}` in `X`.
   vanishes.  The domain of `V^r_Λ` here contains the Core's (ledger #703); the two coincide once
   the converse inclusion is proved, and until then `φ_Λ` may be nonzero where the Core's is `0`
   (ledger #704).
-* **The parameters.**  The isometry `r` is a signed permutation `R` of the axes, so the mean over
-  `r` is the uniform average over `SignedPerm (Fin 4)`, which has `384 = 2⁴ 4!` elements
+* **The parameters.**  The isometry `r` is a signed permutation `R` of the axes, so the earlier
+  mean over `r` is the uniform average over `SignedPerm (Fin 4)`, which has `384 = 2⁴ 4!` elements
   (`card_signedPerm`); the number `s` of the critical set of `V^r_Λ`
   is a parameter (the Core's `c₉ M⁻¹⁰`, `prop:box-general`), as in `boxFactor`.
 * `ε_n` enters as the real number `(ε_n).toReal`, as in `boxTestFactorAt`.
@@ -118,8 +129,9 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-- **There are `384` isometries `r`** of the Core's mean `ν_X = (1/384) ∑_r ν^r_X`: the signed
-permutations of the four axes. -/
+/-- **There are `384` isometries `r`** (Core, `def:r-operation`: "one of the `384` signed
+permutations `r_X`"), over which the operation is averaged: the signed permutations of the four
+axes. -/
 theorem card_signedPerm : Fintype.card (SignedPerm (Fin 4)) = 384 := by
   rw [SignedPerm.card]
   rfl
@@ -326,8 +338,10 @@ def boxMeasureAt (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n))
     Measure (ℓ.treatedBoxBonds P X → G.carrier) :=
   (ℓ.boxNormaliser P X 𝔫 R s V)⁻¹ • ℓ.boxWeightedHaar P X 𝔫 R s V
 
-/-- **The measure `ν_X`** (Core, `def:box-weight`(iii)) at the outer field `V`: the mean
-`(1/384) ∑_r ν^r_X` over the `384` signed permutations `r` of the axes (`card_signedPerm`). -/
+/-- **The earlier measure `ν_X`** (the Core's `def:box-weight`(iii) before 17 Dec 2026) at the
+outer field `V`: the mean `(1/384) ∑_r ν^r_X` over the `384` signed permutations `r` of the axes
+(`card_signedPerm`).  **Superseded**: the Core now takes `ν_X = ν^r_X` at the orientation `r` of the
+component (`boxMeasureAt`) and averages the whole operation over `r` (`eq:joint-operation`). -/
 def boxMean (s : ℝ) (V : GField G (C.cellNum n)) : Measure (ℓ.treatedBoxBonds P X → G.carrier) :=
   (Fintype.card (SignedPerm (Fin 4)) : ℝ≥0∞)⁻¹ • ∑ R, ℓ.boxMeasureAt P X 𝔫 R s V
 
@@ -339,21 +353,24 @@ def boxGaugeHaar (G : GaugeGroup N) [CompactSpace G.carrier] :
   (Measure.piDiracOn (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n)))ᶜ 1 (haar G)).map
     GaugeTransform.ofFun
 
-/-- **The measure `ν̄_X`** (Core, `def:box-weight`(iii)) at the outer field `V`: the image of
-`ν_X ⊗ Haar(u)` under `(v, u) ↦ u • v`, `u` the gauge transformations of the points in `Λ_X`, that
-is the average of `ν_X` over `Haar(u)` (`Measure.smulAverage`). -/
+/-- **The earlier measure `ν̄_X`** (Core, `def:box-weight`(iii)) at the outer field `V`: the image
+of `ν_X ⊗ Haar(u)` under `(v, u) ↦ u • v`, `u` the gauge transformations of the points in `Λ_X`,
+that is the average of `ν_X` over `Haar(u)` (`Measure.smulAverage`), for the earlier mean `ν_X`
+(`boxMean`).  **Superseded** by `ν̄^r_X` (`boxMeasureGaugeAt`, `Core/BoxWeightOrientation.lean`). -/
 def boxMeanGauge (s : ℝ) (V : GField G (C.cellNum n)) :
     Measure (ℓ.treatedBoxBonds P X → G.carrier) :=
   (ℓ.boxMean P X 𝔫 s V).smulAverage (ℓ.boxGaugeHaar P X G)
 
-/-- **The operation `𝐑'_X` on a measure** (Core, `def:box-weight`(iv), `eq:r-prime`):
-`𝐑'_X τ = ν_X(·; V^out_n) ⊗ τ^out`, the field on the bonds with an end in `Λ_X` resampled with the
-law `ν_X` (`GField.resample`). -/
+/-- **The operation `𝐑'_X` on a measure, with the earlier mean `ν_X`** (Core, `def:box-weight`(iv),
+`eq:r-prime`): `𝐑'_X τ = ν_X(·; V^out_n) ⊗ τ^out`, the field on the bonds with an end in `Λ_X`
+resampled with the law `ν_X` (`GField.resample`).  **Superseded** by `𝐑'_X` at the orientation `r`
+(`rPrimeAt`, `Core/BoxWeightOrientation.lean`). -/
 def rPrime (s : ℝ) (τ : Measure (GField G (C.cellNum n))) : Measure (GField G (C.cellNum n)) :=
   GField.resample (ℓ.treatedBoxBonds P X) (ℓ.boxMean P X 𝔫 s) τ
 
-/-- **The operation `𝐑̄'_X` on a measure** (Core, `def:box-weight`(iv), `eq:r-prime`):
-`𝐑̄'_X τ = ν̄_X(·; V^out_n) ⊗ τ^out`. -/
+/-- **The operation `𝐑̄'_X` on a measure, with the earlier mean `ν_X`** (Core, `def:box-weight`(iv),
+`eq:r-prime`): `𝐑̄'_X τ = ν̄_X(·; V^out_n) ⊗ τ^out`.  **Superseded** by `𝐑̄'_X` at the orientation
+`r` (`rPrimeGaugeAt`, `Core/BoxWeightOrientation.lean`). -/
 def rPrimeGauge (s : ℝ) (τ : Measure (GField G (C.cellNum n))) :
     Measure (GField G (C.cellNum n)) :=
   GField.resample (ℓ.treatedBoxBonds P X) (ℓ.boxMeanGauge P X 𝔫 s) τ
