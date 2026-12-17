@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFibres
+import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
@@ -526,6 +527,15 @@ theorem exists_isTorusSymbolAlong_levelSplitIntegrand
   -- at `U = 1` (`HasFibreSymbol.ringInverse`), for the families of the representative
   have _ := @IsVertexFamilyAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.ringInverse.{0, 0, 0, 0}
+  -- the symbols of the transposes `D̄_j(1)ᵀ`, `Q̃_j(1)ᵀ` are the adjoints of the symbols, so that
+  -- `Γ₀(1) = D̄_jᵀ D̄_j + P₀` has the symbol `s(p)^* s(p)` off `ℤp`: with the injectivity of the
+  -- symbol `s(p)` of `D̄_j(1)` at `p ≢ 0` (not formalised), its inverse is the symbol of the
+  -- propagator `Γ₀(1)⁻¹` (`isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`),
+  -- and likewise for `Q(1)`, `S̃(1)`, `Δ̃_j(1)`
+  have _ := @HasFibreSymbol.adjoint.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one
+  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_adjoint_chainLevelStep_one
+  have _ := @isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj.{0, 0, 0, 0, 0}
   sorry
 
 /-- **The integrand of the top level has the sums over the fibres of a representative with

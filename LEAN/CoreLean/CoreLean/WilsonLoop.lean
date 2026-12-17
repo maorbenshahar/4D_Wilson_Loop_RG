@@ -211,6 +211,7 @@ import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
 import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
+import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
 import CoreLean.WilsonLoop.Core.FieldAverageLinear
@@ -711,6 +712,7 @@ import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFibres
+import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
 import CoreLean.WilsonLoop.Core.TranslationCovariance
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Core.TrivialBackgroundField
