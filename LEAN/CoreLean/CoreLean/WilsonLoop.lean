@@ -364,6 +364,7 @@ import CoreLean.WilsonLoop.Core.LevelRegularTerms
 import CoreLean.WilsonLoop.Core.LevelStepLie
 import CoreLean.WilsonLoop.Core.LevelStepTranslation
 import CoreLean.WilsonLoop.Core.LevelSums
+import CoreLean.WilsonLoop.Core.LevelTopSplit
 import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelUnitLattice
 import CoreLean.WilsonLoop.Core.LieForm

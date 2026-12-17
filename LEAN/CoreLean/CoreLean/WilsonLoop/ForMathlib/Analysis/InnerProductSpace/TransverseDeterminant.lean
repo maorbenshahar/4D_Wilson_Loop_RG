@@ -50,6 +50,7 @@ identity `S-eq:top-split` between the second bracket of `S-eq:two-brackets` and 
 * `LinearMap.schurComplement_range_of_injective`: `M_S = M - M D (Dᵀ M D)⁻¹ Dᵀ M` on `K = ran D`.
 * `LinearMap.ringInverse_equiv_comp_comp_equiv`: `(g c f)⁻¹ = f⁻¹ c⁻¹ g⁻¹` for isomorphisms.
 * `LinearMap.det_mul_det_mul_det_projCompress`: the identity `S-eq:top-split`.
+* `LinearMap.neg_log_det_sub_log_det_eq_log_det_projCompress`: its logarithmic form over `ℝ`.
 
 ## References
 
@@ -285,6 +286,16 @@ private theorem exists_eq_subtype_comp_and_adjoint_eq (hD : Injective D) :
   · conv_lhs => rw [hD', adjoint_comp]
     rfl
 
+omit [FiniteDimensional 𝕜 V] in
+/-- The orthogonal complements of the ranges of two injective maps on the same space have the same
+dimension. -/
+theorem finrank_orthogonal_range_eq (hD : Injective D) {D' : V →ₗ[𝕜] E} (hD' : Injective D') :
+    finrank 𝕜 (range D)ᗮ = finrank 𝕜 (range D')ᗮ := by
+  have h := (Submodule.finrank_add_finrank_orthogonal (range D)).trans
+    (Submodule.finrank_add_finrank_orthogonal (range D')).symm
+  rw [finrank_range_of_inj hD, finrank_range_of_inj hD'] at h
+  exact Nat.add_left_cancel h
+
 /-- **The Schur complement on the range of an injective map** is `M - M D (Dᵀ M D)⁻¹ Dᵀ M`: with
 `Φ : V ≃ ran D` the corestriction of `D`, `Dᵀ M D = Φᵀ M|_{ran D} Φ` is a congruence by
 isomorphisms (`LinearMap.ringInverse_equiv_comp_comp_equiv`), so that
@@ -382,5 +393,45 @@ theorem det_mul_det_mul_det_projCompress (hD : Injective D) (hu : IsUnit (D.adjo
 
 end RCLike
 
+section Real
+
+variable {E V : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+
+/-- **`S-eq:top-split`, the logarithmic form** (Supplement `S-prop:top-level` (a)): for `S`
+invertible, `D` injective with `Dᵀ S⁻¹ D` invertible, and a subspace `T` of the dimension of
+`(ran D)^⊥` on which the compression of the projection `Π` onto `(ran D)^⊥` is invertible,
+
+`-½ log det S - ½ log det (Dᵀ S⁻¹ D) = ½ log det A₁ - ½ log det A₂ - ½ log det (Dᵀ D)`
+
+with `A₁ = P_T Δ P_T + P_{Tᗮ}`, `Δ` the Schur complement of `S⁻¹|_{ran D}`, and
+`A₂ = P_T Π P_T + P_{Tᗮ}` (`LinearMap.det_mul_det_mul_det_projCompress`). -/
+theorem neg_log_det_sub_log_det_eq_log_det_projCompress {S : E →ₗ[ℝ] E} {D : V →ₗ[ℝ] E}
+    (hS : IsUnit S) (hD : Injective D) (hu : IsUnit (D.adjoint ∘ₗ S⁻¹ʳ ∘ₗ D))
+    {T : Submodule ℝ E} (h : finrank ℝ T = finrank ℝ (range D)ᗮ)
+    (hA : LinearMap.det (((range D)ᗮ.starProjection : E →ₗ[ℝ] E).projCompress T +
+      (Tᗮ.starProjection : E →ₗ[ℝ] E)) ≠ 0) :
+    -Real.log (LinearMap.det S) / 2 - Real.log (LinearMap.det (D.adjoint ∘ₗ S⁻¹ʳ ∘ₗ D)) / 2 =
+      Real.log (LinearMap.det ((S⁻¹ʳ.schurComplement (range D)).projCompress T +
+        (Tᗮ.starProjection : E →ₗ[ℝ] E))) / 2 -
+      Real.log (LinearMap.det (((range D)ᗮ.starProjection : E →ₗ[ℝ] E).projCompress T +
+        (Tᗮ.starProjection : E →ₗ[ℝ] E))) / 2 -
+      Real.log (LinearMap.det (D.adjoint ∘ₗ D)) / 2 := by
+  have key := det_mul_det_mul_det_projCompress (M := S⁻¹ʳ) hD hu h
+  rw [det_ringInverse] at key
+  have hS0 := (isUnit_det S hS).ne_zero
+  have hG := (isUnit_det _ (isUnit_adjoint_comp_self_iff.2 hD)).ne_zero
+  have hu0 := (isUnit_det _ hu).ne_zero
+  have hA₁ : LinearMap.det ((S⁻¹ʳ.schurComplement (range D)).projCompress T +
+      (Tᗮ.starProjection : E →ₗ[ℝ] E)) ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero] at key
+    exact mul_ne_zero (mul_ne_zero (inv_ne_zero hS0) hG) hA key
+  have hl := congrArg Real.log key
+  rw [Real.log_mul (mul_ne_zero (inv_ne_zero hS0) hG) hA, Real.log_mul (inv_ne_zero hS0) hG,
+    Real.log_inv, Real.log_mul hu0 hA₁] at hl
+  linarith
+
+end Real
 
 end LinearMap

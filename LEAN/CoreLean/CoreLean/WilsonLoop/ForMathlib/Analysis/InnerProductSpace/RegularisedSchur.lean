@@ -92,6 +92,12 @@ theorem schurComplement_one (K : Submodule 𝕜 E) :
     Submodule.adjoint_subtype]
   rfl
 
+/-- **The regularised Schur complement of the identity** is the regularised projection
+`1 - D (Dᵀ D + P)⁻¹ Dᵀ`. -/
+theorem regularisedSchurComplement_one (D : V →ₗ[𝕜] E) (P : V →ₗ[𝕜] V) :
+    regularisedSchurComplement 1 D P = 1 - D ∘ₗ Ring.inverse (D.adjoint ∘ₗ D + P) ∘ₗ D.adjoint :=
+  rfl
+
 /-- **The regularised projection of an injective map without regularisation** is the orthogonal
 projection onto the orthogonal complement of its range. -/
 theorem regularisedSchurComplement_one_zero {D : V →ₗ[𝕜] E} (hD : Injective D) :
@@ -169,6 +175,17 @@ theorem mem_range_of_inner_regularisedSchurComplement_apply_self_eq_zero (hM : M
   refine (hM.inner_self_pos_of_isUnit hMu ?_).ne' h0
   rw [sub_ne_zero]
   exact fun hgD ↦ hne (hgD ▸ mem_range_self D h)
+
+/-- **The isotropic vectors of the regularised Schur complement in the kernel of `Dᵀ` vanish**,
+for `M` positive definite and `P` positive with `Dᵀ M D + P` invertible: such a vector lies in
+the range of `D` (`mem_range_of_inner_regularisedSchurComplement_apply_self_eq_zero`), which is
+orthogonal to the kernel of `Dᵀ`. -/
+theorem eq_zero_of_inner_regularisedSchurComplement_apply_self_eq_zero (hM : M.IsPositive)
+    (hMu : IsUnit M) (hP : P.IsPositive) (hu : IsUnit (D.adjoint ∘ₗ M ∘ₗ D + P)) {g : E}
+    (hg : D.adjoint g = 0) (h0 : ⟪g, regularisedSchurComplement M D P g⟫_ℝ = 0) : g = 0 := by
+  obtain ⟨h, rfl⟩ := mem_range_of_inner_regularisedSchurComplement_apply_self_eq_zero hM hMu hP
+    hu h0
+  rw [← inner_self_eq_zero (𝕜 := ℝ), ← adjoint_inner_right, hg, inner_zero_right]
 
 /-- **`(1 - Q) X (1 - Q) + Q` is invertible**, for `X` positive and `Q = D c Dᵀ` with `c` positive
 definite, where no nonzero vector of the kernel of `Dᵀ` is isotropic for `X`:
