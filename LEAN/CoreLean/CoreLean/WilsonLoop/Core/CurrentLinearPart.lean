@@ -87,34 +87,92 @@ private theorem norm_Dfw_oneC_le (A : Form1 N n) (ν μ : Fin 4) (y : Site n) :
 
 variable [NeZero N]
 
+/-- **The current of `e^{iaA}` is `D^*D A` up to the second order, from bounds of `A` and of its
+differences** (Core `lem:current-expansion`(i) at `U = 1`, `eq:current-remainder`; upstream's
+`current_remainder` with `J(1) = 0`): for a `1`-form `A` with values in `𝔤^c` whose values are at
+most `m₀` and whose differences `D_ν A_μ` at `1` are at most `m₁` in operator norm, with
+`|a| m₀ ≤ (48 √N)⁻¹`, at every bond `|J(e^{iaA}) - D^*D A| ≤ 512 N ((m₀ + |a| m₁) m₁ + m₀³)`.
+
+With the weights of the regular pairs, `a(x) m₀ ≤ ε` and `a(x)² m₁ ≤ ε` for a spacing
+`a(x) ≥ |a|`, this is `a(x)³ |J(e^{iaA}) - D^*D A| ≤ 512 N (2ε² + ε³)`, uniformly in the spacing
+(`norm_current_expMul_oneC_sub_le_of_mul_le`).  The bounds `m₀` and `m₁` are taken over all the
+bonds, where `eq:current-remainder` reads only those of the plaquettes of the star `st(b)`; the
+constant is `512 N` in place of the Core's `C₈ = 1024 N`. -/
+theorem norm_current_expMul_oneC_sub_le_of_le (ha : a ≠ 0) {A : Form1 N n}
+    (hA : ∀ μ x, A μ x ∈ G.lieC) {m₀ m₁ : ℝ} (hm₀ : ∀ μ x, ‖A μ x‖ ≤ m₀)
+    (hm₁ : ∀ ν μ x, ‖Dfw a oneC ν (A μ) x‖ ≤ m₁) (hsmall : ‖a‖ * m₀ ≤ 1 / (48 * Real.sqrt N))
+    (μ : Fin 4) (x : Site n) :
+    ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖ ≤
+      512 * N * ((m₀ + ‖a‖ * m₁) * m₁ + m₀ ^ 3) := by
+  have hTr : ∀ Z : Mat, ‖Ad (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ) Z‖ ≤ 2 * ‖Z‖ := fun Z ↦ by
+    rw [Ad_one]
+    linarith [norm_nonneg Z]
+  have h := current_remainder a hG ha oneC (fun _ _ ↦ G.complexified.one_mem) A hA μ x
+    (m₀ := m₀) (m₁ := m₁) (h := 0) ((norm_nonneg _).trans (hm₀ μ x))
+    ((norm_nonneg _).trans (hm₁ μ μ x)) (by positivity) hsmall
+    (fun ν _ y _ ↦ by simp [plaq_oneC, RegularAverages.hs_zero'])
+    (fun ν _ y _ ↦ ⟨hm₀ ν y, hm₀ μ y, hm₀ μ _, hm₀ ν _⟩)
+    (fun ν _ y _ Z ↦ ⟨hTr Z, hTr Z⟩)
+    (fun ν _ Z ↦ by simpa [Config.val, oneC] using hTr Z)
+    (fun ν _ y _ ↦ ⟨hm₁ ν μ y, hm₁ μ ν y⟩)
+    (fun ν _ ↦ hm₁ ν ν _)
+  rw [current_oneC, Pi.zero_apply, Pi.zero_apply, sub_zero] at h
+  simpa using h
+
 /-- **The current of `e^{iaA}` is `D^*D A` up to the second order** (Core
 `lem:current-expansion`(i) at `U = 1`, upstream's `current_remainder` with `J(1) = 0`): for a
 `1`-form `A` with values in `𝔤^c` and `|a| ‖A‖ ≤ (48 √N)⁻¹`, at every bond
 `|J(e^{iaA}) - D^*D A| ≤ 512 N (6 |a|⁻¹ ‖A‖² + ‖A‖³)`, `‖A‖` the largest operator norm of the
-values of `A`. -/
+values of `A` (`norm_current_expMul_oneC_sub_le_of_le` with `m₁ = 2 |a|⁻¹ ‖A‖`). -/
 theorem norm_current_expMul_oneC_sub_le (ha : a ≠ 0) {A : Form1 N n}
     (hA : ∀ μ x, A μ x ∈ G.lieC) (hsmall : ‖a‖ * ‖A‖ ≤ 1 / (48 * Real.sqrt N)) (μ : Fin 4)
     (x : Site n) :
     ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖ ≤
       512 * N * (6 * ‖a‖⁻¹ * ‖A‖ ^ 2 + ‖A‖ ^ 3) := by
-  have hTr : ∀ Z : Mat, ‖Ad (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ) Z‖ ≤ 2 * ‖Z‖ := fun Z ↦ by
-    rw [Ad_one]
-    linarith [norm_nonneg Z]
-  have h := current_remainder a hG ha oneC (fun _ _ ↦ G.complexified.one_mem) A hA μ x
-    (m₀ := ‖A‖) (m₁ := 2 * ‖a‖⁻¹ * ‖A‖) (h := 0) (norm_nonneg _) (by positivity)
-    (by positivity) hsmall
-    (fun ν _ y _ ↦ by simp [plaq_oneC, RegularAverages.hs_zero'])
-    (fun ν _ y _ ↦ ⟨norm_apply_le A ν y, norm_apply_le A μ y, norm_apply_le A μ _,
-      norm_apply_le A ν _⟩)
-    (fun ν _ y _ Z ↦ ⟨hTr Z, hTr Z⟩)
-    (fun ν _ Z ↦ by simpa [Config.val, oneC] using hTr Z)
-    (fun ν _ y _ ↦ ⟨norm_Dfw_oneC_le a A ν μ y, norm_Dfw_oneC_le a A μ ν y⟩)
-    (fun ν _ ↦ norm_Dfw_oneC_le a A ν ν _)
-  rw [current_oneC, Pi.zero_apply, Pi.zero_apply, sub_zero] at h
+  refine (norm_current_expMul_oneC_sub_le_of_le a hG ha hA (fun μ x ↦ norm_apply_le A μ x)
+    (fun ν μ y ↦ norm_Dfw_oneC_le a A ν μ y) hsmall μ x).trans_eq ?_
   have ha' : ‖a‖ ≠ 0 := norm_ne_zero_iff.2 ha
-  refine h.trans_eq ?_
   field_simp
   ring
+
+/-- **The weighted remainder of the current at `1`** (Core `lem:current-expansion`(i),
+`eq:current-remainder`, in the weights of `def:regular-pairs`): if `w ≥ |a|`, the values of `A`
+satisfy `w ‖A‖ ≤ ε` and its differences `w² ‖D_ν A_μ‖ ≤ ε`, with `ε ≤ (48 √N)⁻¹`, then at every bond
+`w³ |J(e^{iaA}) - D^*D A| ≤ 512 N (2ε² + ε³)`: the bound does not depend on the spacing `w`. -/
+theorem norm_current_expMul_oneC_sub_le_of_mul_le (ha : a ≠ 0) {A : Form1 N n}
+    (hA : ∀ μ x, A μ x ∈ G.lieC) {w ε : ℝ} (hw : ‖a‖ ≤ w) (h₀ : ∀ μ x, w * ‖A μ x‖ ≤ ε)
+    (h₁ : ∀ ν μ x, w ^ 2 * ‖Dfw a oneC ν (A μ) x‖ ≤ ε) (hε : ε ≤ 1 / (48 * Real.sqrt N))
+    (μ : Fin 4) (x : Site n) :
+    w ^ 3 * ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖ ≤
+      512 * N * (2 * ε ^ 2 + ε ^ 3) := by
+  have hw₀ : 0 < w := (norm_pos_iff.2 ha).trans_le hw
+  have hε₀ : 0 ≤ ε := (mul_nonneg hw₀.le (norm_nonneg _)).trans (h₀ μ x)
+  have hm₀ : ∀ μ x, ‖A μ x‖ ≤ ε / w := fun μ x ↦ by
+    rw [le_div_iff₀ hw₀, mul_comm]; exact h₀ μ x
+  have hm₁ : ∀ ν μ x, ‖Dfw a oneC ν (A μ) x‖ ≤ ε / w ^ 2 := fun ν μ x ↦ by
+    rw [le_div_iff₀ (by positivity), mul_comm]; exact h₁ ν μ x
+  have hsmall : ‖a‖ * (ε / w) ≤ 1 / (48 * Real.sqrt N) := by
+    refine le_trans ?_ hε
+    rw [mul_div_assoc']
+    exact div_le_of_le_mul₀ hw₀.le hε₀ (by rw [mul_comm ε]; exact mul_le_mul_of_nonneg_right hw hε₀)
+  have h := norm_current_expMul_oneC_sub_le_of_le a hG ha hA hm₀ hm₁ hsmall μ x
+  have hN : (0 : ℝ) ≤ 512 * N := by positivity
+  -- `(ε/w + |a| ε/w²) ε/w² + (ε/w)³ ≤ (2ε² + ε³)/w³`
+  have hb : (ε / w + ‖a‖ * (ε / w ^ 2)) * (ε / w ^ 2) + (ε / w) ^ 3 ≤
+      (2 * ε ^ 2 + ε ^ 3) / w ^ 3 := by
+    have e : (2 * ε ^ 2 + ε ^ 3) / w ^ 3 - ((ε / w + ‖a‖ * (ε / w ^ 2)) * (ε / w ^ 2) +
+        (ε / w) ^ 3) = (w - ‖a‖) * ε ^ 2 / w ^ 4 := by
+      field_simp
+      ring
+    have : 0 ≤ (w - ‖a‖) * ε ^ 2 / w ^ 4 := by
+      have := sub_nonneg.2 hw
+      positivity
+    linarith
+  calc w ^ 3 * ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖
+      ≤ w ^ 3 * (512 * N * ((ε / w + ‖a‖ * (ε / w ^ 2)) * (ε / w ^ 2) + (ε / w) ^ 3)) :=
+        mul_le_mul_of_nonneg_left h (by positivity)
+    _ ≤ w ^ 3 * (512 * N * ((2 * ε ^ 2 + ε ^ 3) / w ^ 3)) := by gcongr
+    _ = 512 * N * (2 * ε ^ 2 + ε ^ 3) := by field_simp
 
 /-! ### `D^*D` at `1` and the pairing of the curvatures -/
 

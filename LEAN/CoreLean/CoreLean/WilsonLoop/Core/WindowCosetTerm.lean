@@ -256,7 +256,7 @@ theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
     eventually_isPositive_levelGammaOperator,
     eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig]
     with P hγ hC₁ hc0 hc hs hpos han n
-  obtain ⟨C₁, hC₁⟩ := hC₁ n
+  obtain ⟨C₁, hC₁⟩ := hC₁
   obtain ⟨C₃, hC₃⟩ := P.exists_finrank_levelBlock_le n
   refine ⟨(n + 1) * (C₃ * ((L : ℝ) ^ 3 * C₁ + ((L : ℝ) ^ 3) ^ 2 * C₁ ^ 2 +
     (γ₀⁻¹ * C₁ + γ₀⁻¹ ^ 2 * C₁ ^ 2))), fun p m hm q hq ↦ ?_⟩
@@ -274,12 +274,12 @@ theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
         addOrderOf (fun i ↦ (p i : Real.Angle)) := fun j ↦ by
     obtain ⟨hc3, hs3⟩ := hC₃ m hm j q
     rw [hN] at hc3 hs3
-    have hC : 0 ≤ C₁ := (hC₁ m hm j).nonneg
+    have hC : 0 ≤ C₁ := (hC₁ n m hm j).nonneg
     have hKc : 0 ≤ (L : ℝ) ^ 3 * C₁ + ((L : ℝ) ^ 3) ^ 2 * C₁ ^ 2 := by positivity
     have hKs : 0 ≤ γ₀⁻¹ * C₁ + γ₀⁻¹ ^ 2 * C₁ ^ 2 := by positivity
     refine (P.norm_polarisation_levelBlochLogNormalisation_le j _ _ _ _
       (norm_planeWaveAverage_le q) hγ₀ (hc n m hm j) (hs n m hm j) (hc0 n m hm j) (hγ n m hm j)
-      (hpos n m hm j) (hC₁ m hm j)).trans ?_
+      (hpos n m hm j) (hC₁ n m hm j)).trans ?_
     have hds : (0 : ℝ) ≤ Module.finrank ℝ ((P.levelStarRep n m j j.is_le
       (P.levelTranslationHom n m j)).blochBlock (planeWave q) ((planeWave q).blochPair 0)) :=
       Nat.cast_nonneg _
