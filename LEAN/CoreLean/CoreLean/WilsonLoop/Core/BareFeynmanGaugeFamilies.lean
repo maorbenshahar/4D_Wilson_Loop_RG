@@ -115,29 +115,31 @@ section Laplacian
 
 variable {D V' : Type*} [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ V'] [Finite D]
   [TopologicalSpace (Module.End ℂ (D → V'))] [IsModuleTopology ℂ (Module.End ℂ (D → V'))]
-  {Y V : ℕ+ → Type*} [∀ K : ℕ+, AddAction (Site K) (Y K)] [∀ K, AddCommGroup (V K)]
-  [∀ K, Module ℝ (V K)]
+  {α : Type*} {l : Filter α} {k : α → ℕ} [∀ a, NeZero (k a)]
+  {Y V : α → Type*} [∀ a, AddAction (Site (k a)) (Y a)] [∀ a, AddCommGroup (V a)]
+  [∀ a, Module ℝ (V a)]
 
 omit [NeZero N] in
 /-- **The propagator of a lattice Laplacian regularised on the coset of `ℤψ_q`** (Supplement
-`S-eq:feynman-functional`: "the propagator is `s(ℓ)⁻¹`"): if the complex extensions of `T_K` have
-the fibre symbol `s(p) · 1`, `s(p) = Σ_μ |e^{ip_μ} - 1|²` (`Del0`), then the fibres off `ℤψ_q`
-of the complex extension of `(T_K + P_K(q))⁻¹` have the symbol `s(p')⁻¹ · 1`
-(`isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`): `s` is periodic and
-positive off `2πℤ⁴` (`Del0_ofLp_add_of_mem_cubicLattice`, `Del0_ofLp_pos`). -/
+`S-eq:feynman-functional`: "the propagator is `s(ℓ)⁻¹`"): on a family of tori along a filter, if
+the complex extensions of `T_a` have the fibre symbol `s(p) · 1`, `s(p) = Σ_μ |e^{ip_μ} - 1|²`
+(`Del0`), then the fibres off `ℤψ_q` of the complex extension of `(T_a + P_a(q))⁻¹` have the
+symbol `s(p')⁻¹ · 1` (`isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`): `s` is
+periodic and positive off `2πℤ⁴` (`Del0_ofLp_add_of_mem_cubicLattice`, `Del0_ofLp_pos`). -/
 theorem isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0
-    (c : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D (Y K))
-    {ρ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (V K)}
-    {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')}
-    (hρσ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
-    {T : ∀ K : ℕ+, Module.End ℝ (V K)}
-    (hT : ∀ (K : ℕ+) (q : Site K), (ρ K).IsIntertwiningMap (ρ K)
-      (T K + (ρ K).realBlochProj (planeWave q) ((planeWave q).blochPair 0)))
-    (hU : ∀ (K : ℕ+) (q : Site K),
-      IsUnit (T K + (ρ K).realBlochProj (planeWave q) ((planeWave q).blochPair 0)))
-    (hs : HasFibreSymbol atTop c c (fun K ↦ (e K).extend (T K)) fun p ↦ (Del0 p.ofLp : ℂ) • 1) :
-    IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c K) (planeWave q') ((e K).extend
-      (Ring.inverse (T K + (ρ K).realBlochProj (planeWave q) ((planeWave q).blochPair 0)))))
+    (c : ∀ a, AddAction.FundamentalChart (Site (k a)) D (Y a))
+    {ρ : ∀ a, Representation ℝ (Multiplicative (Site (k a))) (V a)}
+    {e : ∀ a, RealForm (V a) (Y a → V')}
+    (hρσ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (k a)) (Y a)))
+    {T : ∀ a, Module.End ℝ (V a)}
+    (hT : ∀ (a : α) (q : Site (k a)), (ρ a).IsIntertwiningMap (ρ a)
+      (T a + (ρ a).realBlochProj (planeWave q) ((planeWave q).blochPair 0)))
+    (hU : ∀ (a : α) (q : Site (k a)),
+      IsUnit (T a + (ρ a).realBlochProj (planeWave q) ((planeWave q).blochPair 0)))
+    (hs : HasFibreSymbol l c c (fun a ↦ (e a).extend (T a)) fun p ↦ (Del0 p.ofLp : ℂ) • 1) :
+    IsTorusSymbolAlong l k {0} (fun a q' q ↦ blochFibre (c a) (c a) (planeWave q')
+      ((e a).extend
+        (Ring.inverse (T a + (ρ a).realBlochProj (planeWave q) ((planeWave q).blochPair 0)))))
       fun p' _ ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 := by
   have hne {p : EuclideanSpace ℝ (Fin 4)} (hp : 0 < momentumDist p) : (Del0 p.ofLp : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.2 (Del0_ofLp_pos hp).ne'

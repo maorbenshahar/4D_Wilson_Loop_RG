@@ -442,20 +442,29 @@ compact sets of momenta `p ≢ 0`, `2p ≢ 0` (`IsUniformInfiniteVolumeIntegrand
   the one-loop integrand of the top level (`levelFibreIntegrand`) over the fibres `χ ∉ ℤψ_q`
   agree.
 
-`g` is the integrand of the source's representative `S-eq:top-split` of the closed form, on the
-fixed transverse space `T₀`; `levelFibreIntegrand`, the integrand of the representative
-`S-eq:two-brackets`, has the same sums but, by a hand estimate not checked in Lean, singularities
-of degree `4` at `p' = 0` (see `Core/LevelFibreIntegrand.lean`).  Only the sums are canonical: the
-right side of the second item is the symbol of the functional of the top level at `q`
-(`eventually_hasPlaneWaveFibreSum_windowFunctional`).  The symbol of a one-loop integrand of a
-family on the tori of the chain comes from those of its propagator and its vertices
-(`isTorusSymbolAlong_blochFibreIntegrand`).
+The statement constrains `g` only through its symbol and its sums.  Every character of the top
+lattice is a plane wave, so off `ℤψ_q` the first item determines `g_{n,m}(q, ·)` for `m` large by
+`𝓜_n`: up to the `2π`-periodicity of `𝓜_n`, the statement is equivalent to the means
+`N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_n(p', p)` being those of `levelFibreIntegrand`
+(`exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand`, which follows).
+It is the form which a proof through the symbols of one-loop integrands produces: the symbol of a
+one-loop integrand of a family on the tori of the chain comes from those of its propagator and its
+vertices (`isTorusSymbolAlong_blochFibreIntegrand`).  The intended witness `g` is the integrand of
+the source's representative `S-eq:top-split` of the closed form, on the fixed transverse space
+`T₀`; `levelFibreIntegrand`, the integrand of the representative `S-eq:two-brackets`, has the same
+sums but, by a hand estimate not checked in Lean, singularities of degree `4` at `p' = 0` (see
+`Core/LevelFibreIntegrand.lean`).  Only the sums are canonical: the right side of the second item
+is the symbol of the functional of the top level at `q`
+(`eventually_hasPlaneWaveFibreSum_windowFunctional`).  Once the representative is formalised, this
+statement is to be replaced by the statement about its integrand.
 
-The hypothesis `2q ≠ 0` is that of `S-prop:top-level`.  `IsInfiniteVolumeIntegrand {-1, 0, 1} 2`
-asks, for each `n`, for bounds uniform on the compact sets of momenta `p ≢ 0`, which may contain
-points with `2p ≡ 0`: beyond the source's (e), which takes `2p ≢ 0`.  It should still hold, since
-each term of the integrand is singular at only two of the points `0, ∓p`.  The bounds uniform in
-`n` are asked on the compact sets of momenta `p ≢ 0`, `2p ≢ 0` only, as in the source.
+The hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the sesquilinear symbol `W_q^* Π W_q`
+(`planeWaveSymbol`), which has no `B₊B₊` terms, appears not to need it (tentative).
+`IsInfiniteVolumeIntegrand {-1, 0, 1} 2` asks, for each `n`, for bounds uniform on the compact
+sets of momenta `p ≢ 0`, which may contain points with `2p ≡ 0`: beyond the source's (e), which
+takes `2p ≢ 0`.  It should still hold, since each term of the integrand is singular at only two of
+the points `0, ∓p`.  The bounds uniform in `n` are asked on the compact sets of momenta `p ≢ 0`,
+`2p ≢ 0` only, as in the source.
 
 **Sorried**: the representative `S-eq:top-split`, its symbols and their bounds are not
 formalised. -/
@@ -538,7 +547,7 @@ theorem exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand
   -- the representative `S-eq:top-split`: on each coset `𝒪 ≠ ℤp` the second bracket of
   -- `S-eq:two-brackets` is the split on the fixed transverse space `T₀ = (ran D̄₀)^⊥`, so that the
   -- representative has the same coset sums of `log det`, hence the same fibre sums
-  have _ := @LinearMap.IsSymmetric.det_mul_det_mul_det_projCompress.{0, 0, 0}
+  have _ := @LinearMap.det_mul_det_mul_det_projCompress.{0, 0, 0}
   sorry
 
 /-- **The sums over the fibres of the integrand of the top level are means over the momenta of

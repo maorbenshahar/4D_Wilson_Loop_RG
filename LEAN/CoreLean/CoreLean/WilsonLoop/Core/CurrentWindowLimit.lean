@@ -120,17 +120,26 @@ the step `j + 1`, and an integrand `𝓜_j` with singularities of degree at most
 along the chain (`IsTorusSymbolAlong`), and for `m` large, at every label `q ≠ 0`, the sums of
 `g_m(q, ·)` and of `levelCurrentFibreIntegrand` over the fibres `χ ∉ ℤψ_q` agree.
 
-The right side is `K⁴` times the symbol of the coset sum of `𝒥^{(j)}` at `q`
-(`eventually_hasPlaneWaveFibreSum_windowCurrentTerm`, proved), so although
-`levelCurrentFibreIntegrand` is the integrand of one representative, the statement does not depend
-on the representative: `g` is the integrand of the source's representative `𝓕(U, J(U))` of
-step (b) (`eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`), whose second order is the
-vertex and the loop of step (c) (`eventually_polarisation_windowCurrentLogDet`).  Its symbol is the
-integrand of `S-prop:current-terms` (c)–(d), the one which
-`exists_currentPolarisationSplit_currentStepSymbol` bounds, and its degree comes from
-`S-lem:one-loop-lipschitz` (`IsOneLoopIntegrand.isInfiniteVolumeIntegrand`): the two proofs share
-that integrand.  The symbol of a one-loop integrand of a family on the tori of the chain comes from
-those of its propagator and its vertices (`isTorusSymbolAlong_blochFibreIntegrand`).
+The statement constrains `g` only through its symbol and its sums.  Every character of the top
+lattice is a plane wave, so off `ℤψ_q` the symbol along the chain determines `g_m(q, ·)` for `m`
+large by `𝓜_j`: up to the `2π`-periodicity of `𝓜_j`, the statement is equivalent to the means
+`N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_j(p', p)` being those of `levelCurrentFibreIntegrand`
+(`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand`, which follows).
+It is the form which a proof through the symbols of one-loop integrands produces: the symbol of a
+one-loop integrand of a family on the tori of the chain comes from those of its propagator and its
+vertices (`isTorusSymbolAlong_blochFibreIntegrand`).  The right side is `K⁴` times the symbol of
+the coset sum of `𝒥^{(j)}` at `q` (`eventually_hasPlaneWaveFibreSum_windowCurrentTerm`, proved),
+so although `levelCurrentFibreIntegrand` is the integrand of one representative, the statement does
+not depend on the representative.  The intended witness `g` is the integrand of the source's
+representative `𝓕(U, J(U))` of step (b)
+(`eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`), whose second order is the vertex and
+the loop of step (c) (`eventually_polarisation_windowCurrentLogDet`).  Its symbol is the integrand
+of `S-prop:current-terms` (c)–(d), the one which `exists_currentPolarisationSplit_currentStepSymbol`
+bounds, and its degree comes from `S-lem:one-loop-lipschitz`
+(`IsOneLoopIntegrand.isInfiniteVolumeIntegrand`): the two proofs share that integrand.  Once the
+representative is formalised, this statement is to be replaced by the statement about its
+integrand.
+
 The labels with `2q = 0` are included: `S-prop:current-terms` bounds `Π^{(j)}_𝒥(p)` at every `p`
 (tentative, as for the sesquilinear symbol of the top level).
 
