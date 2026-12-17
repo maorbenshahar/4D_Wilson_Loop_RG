@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
+import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.OmittedMomenta
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
 
@@ -26,7 +27,9 @@ This file splits the argument, for each of the two parts, into the steps of the 
   `k = n + 1`, the symbol at the plane wave of `q` of the coset sum is `|T^{(k)}|⁻¹` times the form
   of the level on the field `V` of the level which the plane wave induces (`levelField`), with
   the symbols of the functionals of the level formed with the cosets of `p`
-  (`windowLevelCurrentTerm`, `windowBareLevelFunctional`); **sorried**;
+  (`windowLevelCurrentTerm`, `windowBareLevelFunctional`); at the level `0` this is proved along
+  the lift in the Landau gauge (`ZeroCouplingSetting.landauLift`, whose derivative
+  `S-lem:level-lift`(ii) is sorried), at the levels `j + 1` it is **sorried**;
 * **the omitted points**: at the aliases of `p` these symbols differ from the coset sums of the
   level, formed with the cosets of the alias, by terms which tend to `0` along the chain; the coset
   sums of the level `j + 1` are those of the torus `𝕋_{m+n-j}` of the chain of the step `j + 1`,
@@ -62,8 +65,11 @@ This file splits the argument, for each of the two parts, into the steps of the 
 * `polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge`: `S-lem:level-lift`(iv)
   for the functionals invariant only under the gauge transformations which commute with the
   translations `T_p`, at the average over `T_p` as in the configuration of the window; **sorried**.
-* `star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq`,
-  `star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq`: the lifts; **sorried**.
+* `star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq`: the lift of the levels `j + 1`;
+  **sorried**.
+* `star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq`: the lift of the level `0`.
+* `windowBareLevelFunctional_eq_bareKerFunctional`: the bare level is `bareKerFunctional` along
+  `fineTranslationHom`.
 * `windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq`: on the fields invariant under the
   translations of a plane wave `θ` above `p`, the bare level is the bare functional at `θ` on the
   fine pairs above the cosets `𝒪 ≠ ℤp`; `analyticAt_windowBareLevelFunctional`: it is analytic.
@@ -241,28 +247,24 @@ theorem windowBareLevelFunctional_eq (n m : ℕ) (q : Site ((P.chainScales n m).
   rw [towerTranslationHom_zero_eq_comp]
   exact blochLevelFunctional_zero_cast _ _ _ _ _ _ _ _
 
-open scoped Matrix.Norms.L2Operator in
+/-- **The bare level on the cosets of `p` is the bare functional of the cosets of `ψ_q`, the
+translations of `T^{(n+1)}` acting on the fine lattice through `fineTranslationHom`**
+(`windowBareLevelFunctional_eq`, `bareKerFunctional`). -/
+theorem windowBareLevelFunctional_eq_bareKerFunctional (n m : ℕ)
+    (q : Site ((P.chainScales n m).cellNum (n + 1))) :
+    P.windowBareLevelFunctional n m q =
+      bareKerFunctional G.lieInput_of_compactSpace (P.fineTranslationHom n m) (planeWave q) := by
+  funext B
+  rw [windowBareLevelFunctional_eq]
+  rfl
+
 /-- **The bare level on the cosets of `p` is real analytic at `0`**
-(`analyticAt_blochLevelFunctional_zero` on each coset): the configuration `e^{i⟨B⟩_p}` is analytic
-in `B`, `1` at `B = 0`, and fixed by the
-translations `T_p` read on the fine lattice, the average `⟨B⟩_p` being fixed by them
-(`fieldEquiv_translation_kerAverage`, `translate_expField_toConfig`). -/
+(`windowBareLevelFunctional_eq_bareKerFunctional`, `analyticAt_bareKerFunctional`). -/
 theorem analyticAt_windowBareLevelFunctional (n m : ℕ)
     (q : Site ((P.chainScales n m).cellNum (n + 1))) :
     AnalyticAt ℝ (P.windowBareLevelFunctional n m q) 0 := by
-  have key := fun O (hO : O ∈ (planeWave q).nonzeroBlochPairs) ↦
-    analyticAt_blochLevelFunctional_zero G.lieInput_of_compactSpace (P.fineTranslationHom n m)
-      (planeWave q) (p₀ := 0)
-      (U := fun B ↦ (expField G.lieInput_of_compactSpace 1
-        (kerAverage _ (P.fineTranslationHom n m) (planeWave q) B)).toConfig)
-      (fun σ w ↦ (analyticAt_expField_apply G.lieInput_of_compactSpace 1 σ w _).comp
-        ((kerAverage (LieSpace G.lieInput_of_compactSpace) (P.fineTranslationHom n m)
-          (planeWave q)).analyticAt 0))
-      (by simp) (.of_forall fun B _ hy ↦
-        translate_expField_toConfig _ (fieldEquiv_translation_kerAverage hy B))
-      (fun _ ↦ LinearMap.id) hO
-  rw [funext (P.windowBareLevelFunctional_eq n m q)]
-  exact (Finset.analyticAt_fun_sum _ key).neg
+  rw [windowBareLevelFunctional_eq_bareKerFunctional]
+  exact analyticAt_bareKerFunctional _ _ _
 
 /-- **On the fields invariant under the translations `T_θ` of a plane wave above `p`, the bare level
 on the cosets of `p` is the bare functional on the fine pairs above the cosets `𝒪 ≠ ℤp`**
@@ -394,6 +396,8 @@ theorem star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq
   have _ := @exists_piExtend_linearLevelLift_planeWaveField
   have _ := @polarisationForm_bondField_eq_symbolForm.{0}
   have _ := @planeWaveSymbol_comp_kerAverage.{0, 0}
+  -- the chain rule for a lift whose derivative acts on the components alike, as at the level `0`
+  have _ := @polarisationForm_comp_of_fderiv_eq_piExtend.{0, 0}
   sorry
 
 /-- **The bare part, read on the bare level** (Supplement `S-prop:one-loop-window`, Step 2: "by
@@ -405,16 +409,20 @@ label `q ≠ 0` of `T^{(n+1)}` and for every amplitude `c`,
 `-F_0` on the cosets of `p`, read on the bare level (`windowBareLevelFunctional`), and the field
 `V_0 = a_0 H_k B` of the plane wave `c e^{ip·y}` (`levelField` at the level `0`).
 
-The planned proof: at the level `0` the lift is exact, the configuration of the window being
-`U(B) = e^{ia₀𝓗_{n+1}(B)}` with `D(a₀𝓗_{n+1})(0) B = a₀ A_* + dω`
-(`exists_piExtend_linearFineLift_planeWaveField`); `-F_0` on the cosets of `p` has a vanishing
-derivative at `U = 1` and a polarisation which vanishes on the gradients invariant under `T_p`
-(as `fderiv_bareCosetFunctional`, `vanishesOnGradients_bareCosetFunctional` on the bare torus), and
-it is invariant under the translations of the fine lattice, so that its polarisation is the form of
-its symbol (`polarisationForm_bondField_eq_symbolForm`).  The functional of the bare level is read
-at the average over `T_p` (`windowBareLevelFunctional`), which fixes `V_0` and the gradients
-invariant under `T_p` (`translationAverage_map_mulVec_planeWaveField` at the plane waves of
-`V_0`). -/
+The proof is the source's.  Near `0` the configuration of the window is `U(P_q B) = e^{iB_0}` for
+the lift `B_0 = (1/i) log U(P_q B)` in the Landau gauge (`ZeroCouplingSetting.landauLift`,
+`eventually_toConfig_expField_landauLift`), which is invariant under `T_p` read on the fine lattice
+(`eventually_fieldEquiv_translation_landauLift_planeWaveAverage`), so that the average over `T_p`
+fixes it: the bare part of the window is the bare level along the lift, at `P_q B`.  The average
+`P_q` does not change the symbol at `q` (`planeWaveSymbol_comp_planeWaveAverage`).  The bare level
+(`bareKerFunctional`, `windowBareLevelFunctional_eq_bareKerFunctional`) is invariant under the
+constant gauge transformations, so that the chain rule reads its polarisation on
+`DB_0(0) B = a₀ A_* + dω` (`polarisationForm_comp_of_fderiv_eq_piExtend`,
+`exists_fderiv_landauLift_eq_piExtend`, `S-lem:level-lift`(ii), sorried); the gradient drops out
+(`vanishesOnGradients_bareKerFunctional`), `a₀ A_*` is the field `V_0` of the level `0`
+(`Scales.bondField_levelField`), and the bare level is translation invariant
+(`isTranslationInvariantCoeff_bareKerFunctional`), so that its polarisation is the form of its
+symbol (`polarisationForm_bondField_eq_symbolForm`). -/
 theorem star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -424,10 +432,57 @@ theorem star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq
             (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
               symbolForm (fun θ ↦ planeWaveSymbol (P.windowBareLevelFunctional n m q) θ)
                 (levelField (P.chainScales n m) (n + 1) 0 q c) := by
-  have _ := @exists_piExtend_linearFineLift_planeWaveField
-  have _ := @vanishesOnGradients_bareCosetFunctional
-  have _ := @polarisationForm_bondField_eq_symbolForm.{0}
-  sorry
+  filter_upwards [eventually_landauLift_zero, eventually_analyticAt_landauLift,
+    eventually_toConfig_expField_landauLift,
+    eventually_fieldEquiv_translation_landauLift_planeWaveAverage,
+    exists_fderiv_landauLift_eq_piExtend] with P h0 han hexp hinv hder n m hm q hq c
+  set hG := G.lieInput_of_compactSpace
+  have hfK := P.windowBareLevelFunctional_eq_bareKerFunctional n m q
+  have hf := (P.analyticAt_windowBareLevelFunctional n m q).contDiffAt (n := 2)
+  have hg := (han n m).contDiffAt (n := 2)
+  obtain ⟨A, hA, hAq⟩ := hder n m hm
+  -- the bare part of the window is the bare level along the lift in the Landau gauge
+  have hfg : P.windowBareFunctional n m q =ᶠ[𝓝 0]
+      (P.windowBareLevelFunctional n m q ∘ P.landauLift n m) ∘ planeWaveAverage _ q := by
+    filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hexp n m hm), hinv n m q]
+      with B hB hBinv
+    have hfix : kerAverage _ (P.fineTranslationHom n m) (planeWave q)
+        (P.landauLift n m (planeWaveAverage _ q B)) = P.landauLift n m (planeWaveAverage _ q B) :=
+      fieldMatrixMap_translationAverage_of_forall fun s hs b ↦ by
+        obtain ⟨τ, hτ, rfl⟩ := AddSubgroup.mem_map.1 hs
+        have h := congrFun (hBinv (-τ) (neg_mem hτ)) b
+        rw [LatticeSymm.fieldEquiv_translation, permField_apply] at h
+        rw [← h]
+        change _ = (1 : ℝ) • P.landauLift n m _ (b.1, -(P.fineTranslationHom n m (-τ)) + b.2)
+        simp only [one_smul, map_neg, neg_neg, add_comm]
+    simp only [Function.comp_apply, windowBareFunctional, windowFunctional,
+      windowBareLevelFunctional, hfix, hB, Pi.neg_apply]
+  rw [planeWaveSymbol_congr hfg, planeWaveSymbol_comp_planeWaveAverage
+      (ContDiffAt.comp _ (by rw [h0 n m]; exact hf) hg),
+    star_dotProduct_planeWaveSymbol_mulVec,
+    polarisationForm_comp_of_fderiv_eq_piExtend hsimple hf hg (h0 n m)
+      (fun w ↦ .of_eq (by rw [hfK]; exact bareKerFunctional_comp_adField hG _ _ w)) hA]
+  obtain ⟨ω, hω⟩ := hAq q hq c
+  rw [hω, polarisationForm_add_bondGradient hf
+    (hfK ▸ vanishesOnGradients_bareKerFunctional hG hsimple _ _)]
+  -- `a₀ A_*` is the field of the level `0`
+  have hk : n + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k :=
+    (P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)
+  have hV : ∀ b : Fin 4 × Site ((P.chainScales n m).cellNum 0),
+      bondField (levelField (P.chainScales n m) (n + 1) 0 q c) b =
+        (((L : ℝ) ^ (n + 1))⁻¹ : ℂ) • (P.chainScales n m).aliasMinimiserField (n + 1) q c b := by
+    intro b
+    rw [Scales.bondField_levelField _ (Nat.zero_le _) hk, Pi.smul_apply,
+      Scales.levelAverage_zero_apply _ (P.chainScales n m).cellNum_zero]
+    exact congrArg₂ (· • ·) rfl (congrArg _ (Prod.ext rfl (Site.cast_rfl _)))
+  have hTI := hfK ▸ isTranslationInvariantCoeff_bareKerFunctional hG _ (planeWave q)
+  rw [show (fun θ ↦ planeWaveSymbol (P.windowBareLevelFunctional n m q) θ) =
+      fun θ ↦ polarisationSymbol (P.windowBareLevelFunctional n m q) (planeWave θ) from
+    funext fun θ ↦ planeWaveSymbol_eq_polarisationSymbol hTI θ,
+    ← polarisationForm_bondField_eq_symbolForm hTI (levelField_zero _ (Nat.zero_le _) hk hq c)]
+  congr 2
+  funext b
+  exact (hV b).symm
 
 /-! ### The omitted points -/
 
