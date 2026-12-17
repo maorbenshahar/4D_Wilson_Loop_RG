@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
+import CoreLean.WilsonLoop.Proof.ConstructionSystem
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -135,6 +136,12 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- Item 7: the history volumes and the attached weights of the components are defined from the
   -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{P(X)}` follows from eq:attached-condition (the end of
   -- the proof of lem:term-bound), so that `TermBound` keeps only the analytic bounds.
+  -- (β) prop:construction-admissible: the cubes, thresholds, radii and depth of a tube form an
+  -- admissible system of the Core for every history, the system on which the densities `ϱ^h_n` of
+  -- def:construction (`Density.step`, the `𝐑`-operation, the history densities) are to be built.
+  have _ := @ParameterConstants.TubeSetting.isAdmissible_parameterSystem
+  have _ := @ParameterConstants.TubeSetting.depth_cubeSystem
+  have _ := @Tube.IsHistory.abs_sub_le
   have _ := @StoppingTerms.one_le_attachedWeight
   have _ := @StoppingTerms.TermBound.attachedWeight_le
   -- Item 8: the count of cor:unmatched-old in each run: a component born at the latest at

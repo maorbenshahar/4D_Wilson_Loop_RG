@@ -342,16 +342,8 @@ theorem step_le :
 /-! ### The cube sizes ([WL] `lem:tube-cubes`) -/
 
 /-- The cube sizes are at least `L`: `(log ĝ⁻²)^r > 1` ([WL] `lem:tube-cubes`). -/
-theorem one_le_cubeExp (n : ℕ) : 1 ≤ C.stoppingData.cubeExp gbar n := by
-  by_contra hcon
-  have h0 : C.stoppingData.cubeExp gbar n = 0 := by omega
-  have h1 := StoppingData.log_pow_le_cubeSize (D := C.stoppingData) (gbar := gbar) n
-  rw [StoppingData.cubeSize, h0, pow_zero, Nat.cast_one] at h1
-  have h2 := two_le_log_upper hg hle n
-  have h3 : Real.log (C.stoppingData.upper gbar n) ≤
-      Real.log (C.stoppingData.upper gbar n) ^ C.stoppingData.r :=
-    le_self_pow₀ (by linarith) (Nat.one_le_iff_ne_zero.1 C.one_le_r)
-  linarith
+theorem one_le_cubeExp (n : ℕ) : 1 ≤ C.stoppingData.cubeExp gbar n :=
+  StoppingData.one_le_cubeExp_of_one_lt_log C.one_le_r (by linarith [two_le_log_upper hg hle n])
 
 /-- **[WL] `lem:tube-cubes`(ii)**: `R^{[n+1]} ∈ {R^{[n]}, L R^{[n]}}`, the upper bound. -/
 theorem cubeExp_succ_le (n : ℕ) :

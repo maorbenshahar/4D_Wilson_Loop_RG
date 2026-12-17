@@ -1243,6 +1243,7 @@ import CoreLean.WilsonLoop.Proof.Coefficients
 import CoreLean.WilsonLoop.Proof.ConjugateRep
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.ConstructionConstants
+import CoreLean.WilsonLoop.Proof.ConstructionSystem
 import CoreLean.WilsonLoop.Proof.ConvexBound
 import CoreLean.WilsonLoop.Proof.CornerCount
 import CoreLean.WilsonLoop.Proof.CornerIsolation
