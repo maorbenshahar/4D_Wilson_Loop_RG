@@ -40,6 +40,8 @@ pair under them:
 * `CoreLean.WilsonLoop.config_torusUnitData_act`: `V^{(n)}(ĥU) = k V^{(n)}(U)`, `k = h.scale L`
   (`Scales.cast_refineSymm_cells`: `h` acts on `T^{(n)}`, read as the unit lattice of `T^{(n+1)}`,
   as `k`).
+* `CoreLean.WilsonLoop.isoData_torusOldSeq`: an isometry with a translation in `T^{(n+1)}` is an
+  isometry of the old sequence in upstream's sense.
 * `CoreLean.WilsonLoop.isoData_torusFineSymm`, `shift_inv_scale_eq_levelTrans`: `ĥ⁻¹` is an isometry
   of the old sequence in upstream's sense, acting on the layer `n` as `k⁻¹`.
 * `CoreLean.WilsonLoop.U_torusUnitData_act`, `gaugeSites_torusUnitData`: the configuration of the
@@ -269,19 +271,28 @@ theorem cast_shift_inv_torusFineSymm (h : LatticeSymm (S.cellNum (n + 1))) :
   (LatticeSymm.cast_symm_inv_shift _ _).trans
     (congrArg LatticeSymm.shift (CubeGrid.liftSymm_inv (g := S.cells (n + 1) hn) h)).symm
 
+/-- **An isometry with a translation in `T^{(n+1)}` is an isometry of the old sequence** of the
+step `n` of the torus sequence in upstream's sense (`SignedPerm.IsoData`, Core
+`thm:unit-lattice`(iv)(b)): the domains of the torus sequence, `𝕋` and `∅`, are invariant under
+every isometry of the torus (upstream's `RetainedUnit.isoData_old`, `DomainSeq.torus_mem_Ω_iff`;
+the old-sequence companion of `DomainSeq.isoData_torus`). -/
+theorem isoData_torusOldSeq (P : RetainedSmallField.SignedPerm)
+    {t : Site (SequenceAverages.N0 (torusOldSeq S e he R n hn))}
+    (ht : (DomainSeq.torus S e he R (n + 1) hn).toSeqDom.ef t ∈
+      (DomainSeq.torus S e he R (n + 1) hn).toSeqDom.TL (n + 1)) :
+    P.IsoData (torusOldSeq S e he R n hn) n t :=
+  RetainedUnit.isoData_old _ hn P ht fun _ _ ↦ by
+    rw [DomainSeq.torus_mem_Ω_iff, DomainSeq.torus_mem_Ω_iff]
+
 /-- **`ĥ⁻¹` is an isometry of the old sequence in upstream's sense** (`SignedPerm.IsoData`, Core
-`thm:unit-lattice`(iv)(b)): its translation lies in `T^{(n+1)}`, and it preserves the domains of
-the torus sequence, which are `𝕋` and `∅` (upstream's `RetainedUnit.isoData_old`,
-`DomainSeq.torus_mem_Ω_iff`). -/
+`thm:unit-lattice`(iv)(b)): its translation lies in `T^{(n+1)}` (`isoData_torusOldSeq`). -/
 theorem isoData_torusFineSymm (h : LatticeSymm (S.cellNum (n + 1))) :
     (torusFineSymm S e he R n hn h)⁻¹.retainedPerm.IsoData
       (torusOldSeq S e he R n hn) n
-      (torusFineSymm S e he R n hn h)⁻¹.shift := by
-  set D := DomainSeq.torus S e he R (n + 1) hn
-  refine RetainedUnit.isoData_old D.toSeqDom hn _ ?_ fun i z ↦ ?_
-  · erw [DomainSeq.ef_eq_emb D, cast_shift_inv_torusFineSymm]
+      (torusFineSymm S e he R n hn h)⁻¹.shift :=
+  isoData_torusOldSeq S e he R n hn _ <| by
+    erw [DomainSeq.ef_eq_emb, cast_shift_inv_torusFineSymm]
     exact Scales.emb_mem_T_iff.2 (CubeGrid.inLat_centre rfl _)
-  · rw [DomainSeq.torus_mem_Ω_iff, DomainSeq.torus_mem_Ω_iff]
 
 /-- **On the layer `n`, `ĥ⁻¹` translates by the translation of `k⁻¹`**, `k = h.scale L` the action
 of `h` on the unit lattice `T^{(n)}`: upstream's translation of the level `n` (`levelTrans`) of the

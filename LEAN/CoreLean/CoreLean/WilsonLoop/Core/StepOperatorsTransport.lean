@@ -27,6 +27,8 @@ the gauge action, `Data.AveragesCovariant.transport`, and the symmetries of the 
   compressed forms, `G₁(U, j)` and `H₁(U, j)` are intertwined where `h` is intertwined on the
   compressed forms.
 * `Data.Transport.blockOperatorOf_eq`: `(Q G₁ Q^*)⁻¹ - 𝖺` is intertwined along intertwined `G₁`.
+* `LinearEquiv.commute_of_eq_conj`: an operator equal to its conjugate by `e` commutes with `e`
+  (the form of these statements for a transport from a pair to itself).
 
 ## Implementation notes
 
@@ -51,6 +53,13 @@ the gauge action, `Data.AveragesCovariant.transport`, and the symmetries of the 
 open LinearMap (BilinForm)
 
 noncomputable section
+
+/-- **An endomorphism equal to its conjugate by `e` commutes with `e`** (`LinearEquiv.eq_conj_iff`):
+the form of the statements of this file for a transport from a pair to itself. -/
+theorem LinearEquiv.commute_of_eq_conj {R V : Type*} [CommSemiring R] [AddCommMonoid V]
+    [Module R V] {e : V ≃ₗ[R] V} {T : Module.End R V} (h : T = e.conj T) :
+    Commute T e.toLinearMap :=
+  LinearMap.ext fun x ↦ (e.eq_conj_iff.1 h) x
 
 namespace CoreLean.PairConcrete
 

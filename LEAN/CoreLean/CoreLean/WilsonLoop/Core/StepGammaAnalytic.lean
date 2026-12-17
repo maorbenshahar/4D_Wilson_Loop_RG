@@ -79,10 +79,11 @@ currents.
 (`eventually_analyticAt_chainLandauConfig`), and invariant under the lifts of `T_p`
 (`eventually_act_levelLandauConfig_eq_self`); the current `κ x` is linear in `x` and invariant
 under `T_p`.  So the operators of the step at `(U(ℓ x), κ x)` commute with `T_p`
-(`stepG1_levelUnitData_eq_conj`, `stepH1_levelUnitData_eq_arrowCongr`,
-`blockOperatorOf_stepG1_levelUnitData_eq_conj`, from the transport of the pairs along the
-translations at every configuration, `transport_torusUnitData_translate`), and they preserve the
-blocks of the complex characters of `𝒪`, which are finite-dimensional.  On these blocks:
+(`stepG1_levelUnitData_commute`, `stepH1_levelUnitData_eq_arrowCongr`,
+`blockOperatorOf_stepG1_levelUnitData_commute`, from the transport of the pairs along the
+translations at every configuration, `transport_torusUnitData_translate`), and so does `Γ^{(j)}`
+(`levelStepGamma_commute_starRep`, the first step of the proof below); they preserve the blocks of
+the complex characters of `𝒪`, which are finite-dimensional.  On these blocks:
 the operators `D`, `Q`, `h`, `R`, `X(U, c)` are real analytic in `x` (`X` is linear in the
 current); `D(U(ℓ x))` is injective near `0`
 (`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that the compressed
@@ -113,13 +114,21 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
                 (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O →
             AnalyticAt ℝ (fun x ↦
               P.levelStepGamma n m j hj (P.chainLandauConfig n m (ℓ x)) (κ x) v) 0 := by
+  filter_upwards [eventually_act_levelLandauConfig_eq_self]
+    with P hP n m _ F _ _ ℓ H _ _ θ ψ₀ hℓ O _ j hj κ hκ v _
+  -- near `0`, `Γ^{(j)}(U(ℓ x), κ x)` commutes with the translations of `T_p`
+  have _hcomm : ∀ᶠ x in 𝓝 (0 : F), ∀ y ∈ ψ₀.ker,
+      Commute (P.levelStepGamma n m j hj (P.chainLandauConfig n m (ℓ x)) (κ x))
+        ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
+          ((P.levelTranslationHom n m j).comp θ) (LieSpace G.lieInput_of_compactSpace)
+          (Multiplicative.ofAdd y)) := by
+    have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
+    filter_upwards [h0.eventually (hP n m n le_rfl)] with x hx y hy
+    exact levelStepGamma_commute_starRep hj (hx (θ y) (hℓ x y hy))
+      (LieSpace.translateForm_valForm1L2_eq_self (hκ x y hy)) _ rfl
   have _ := @eventually_analyticAt_chainLandauConfig
   have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
-  have _ := @eventually_act_levelLandauConfig_eq_self
   have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
-  have _ := @stepG1_levelUnitData_eq_conj
-  have _ := @stepH1_levelUnitData_eq_arrowCongr
-  have _ := @blockOperatorOf_stepG1_levelUnitData_eq_conj
   have _ := @AnalyticAtMapsTo.cdrazin.{0, 0, 0}
   have _ := @AnalyticAtMapsTo.hdrazin.{0, 0, 0, 0}
   sorry

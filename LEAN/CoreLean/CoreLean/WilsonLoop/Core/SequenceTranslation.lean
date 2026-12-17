@@ -2,6 +2,7 @@ import CoreLean.CurrentIso
 import CoreLean.NearDataTrans
 import CoreLean.WilsonLoop.Core.AverageTranslation
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
+import CoreLean.WilsonLoop.Core.LayerBondTransport
 
 /-!
 # The operators of a sequence commute with its translations
@@ -26,8 +27,15 @@ This is the covariance which Supplement `S-lem:top-taylor`(i) and `S-sec:symbols
 
 ## Main statements
 
-* `CoreLean.RetainedSmallField.SignedPerm.idPerm_config_eq_translate`, `isoForm_idPerm`: upstream's
-  transports along the translations are the plain translations.
+* `CoreLean.StraightExtension.translateForm0`,
+  `CoreLean.RetainedSmallField.SignedPerm.bptTranslate`, `rowsTranslate`: the translations of the
+  `0`-forms, of the functions on `𝐁` and of the functions on the bonds of the layers (with
+  `translateForm` of the `1`-forms, `Core/AverageTranslation.lean`).
+* `CoreLean.RetainedSmallField.SignedPerm.idPerm_config_eq_translate`, `isoForm_idPerm`,
+  `iso0_idPerm`, `lbTransport_idPerm`: upstream's transports `iso0`, `isoForm` and our transport
+  `lbTransport` along the translations are the plain translations.
+* `CoreLean.MultiscaleAverages.Qpcomp_translate`, `CoreLean.SequenceOperators.Qpseq_translate`:
+  the averages of the `0`-forms commute with the translations.
 * `CoreLean.SequenceAverages.Qseq_translate`, `CoreLean.PairConcrete.remMap_translate`,
   `CoreLean.RemainderLink.Cseq_translate`, `CoreLean.RetainedGauge.relativeAverage_translate`.
 * `CoreLean.RetainedVariational.criticalField_translate`: the translate of a critical configuration
@@ -66,7 +74,44 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### Upstream's transports along the translations -/
+/-! ### The plain translations -/
+
+namespace StraightExtension
+
+variable {n : ℕ}
+
+/-- **The translation of the `0`-forms**, `λ ↦ λ(· - t)`, the push-forward along `x ↦ x + t`, as
+a continuous linear equivalence (the `0`-form companion of `translateForm`). -/
+def translateForm0 (t : Site n) : Form0 N n ≃L[ℂ] Form0 N n where
+  toFun l z := l (z - t)
+  invFun l z := l (z + t)
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  left_inv l := by funext z; simp
+  right_inv l := by funext z; simp
+  continuous_toFun := continuous_pi fun z ↦ continuous_apply (z - t)
+  continuous_invFun := continuous_pi fun z ↦ continuous_apply (z + t)
+
+@[simp]
+theorem translateForm0_apply (t : Site n) (l : Form0 N n) (z : Site n) :
+    translateForm0 t l z = l (z - t) :=
+  rfl
+
+@[simp]
+theorem translateForm0_symm_apply (t : Site n) (l : Form0 N n) (z : Site n) :
+    (translateForm0 t).symm l z = l (z + t) :=
+  rfl
+
+end StraightExtension
+
+/-- The transport of the sites along an equality of sizes commutes with the translations of the
+`1`-forms (as `Config.cast_translate` for the configurations). -/
+theorem Form1.cast_translateForm {n n' : ℕ} (h : n = n') (t : Site n) (A : Form1 N n) :
+    Form1.cast h (translateForm t A) = translateForm (t.cast h) (Form1.cast h A) := by
+  subst h
+  rfl
+
+/-! ### The transports along the translations -/
 
 namespace RetainedSmallField.SignedPerm
 
@@ -86,6 +131,13 @@ theorem isoForm_idPerm {n : ℕ} [NeZero n] (t : Site n) (U : Config N n) (A : F
   have e := idPerm_inv (y - t)
   simp only [idPerm] at e
   simp [RetainedUnit.isoForm, form, idPerm, e]
+
+/-- Upstream's transport of the `0`-forms along a translation is the translation. -/
+theorem iso0_idPerm {n : ℕ} [NeZero n] (t : Site n) (l : Form0 N n) :
+    idPerm.iso0 t l = translateForm0 t l := by
+  funext x
+  rw [iso0, idPerm_inv]
+  rfl
 
 theorem idPerm_bondImg {n : ℕ} (t : Site n) (b : Fin 4 × Site n) :
     idPerm.bondImg t b = (b.1, b.2 + t) := by
@@ -111,7 +163,77 @@ theorem up_levelTrans_of_isoData {j : ℕ} (hj : j < J) :
     up (hS S) S.mT S.k j (levelTrans S (j + 1) t) = levelTrans S j t :=
   up_levelTrans S hj hd.le_k t hd.mem
 
+/-- **A translation moves the points of `𝐁` within their level**: the image of `y` of the level
+`j` is `y + t_j`, `t_j` the translation of the level `j` (`levelTrans`). -/
+theorem bpEquiv_idPerm_coords (y : BPt S) :
+    (idPerm.bpEquiv S hd y).1.1 = y.1.1 ∧
+      crd S y.1.1 (idPerm.bpEquiv S hd y).1.2 = crd S y.1.1 y.1.2 + levelTrans S y.1.1 t := by
+  refine ⟨rfl, ?_⟩
+  change crd S y.1.1 (RetainedGauge.levelPoint S y.1.1
+    (idPerm.apply (crd S y.1.1 y.1.2) + levelTrans S y.1.1 t)) = _
+  rw [RetainedInteriorStraddling.levelCoordinates S ((hd.levB _ y.2).trans hd.le_k), idPerm_apply]
+
+/-- **The translation of the functions on the points `𝐁`**, `μ ↦ μ ∘ θ⁻¹`, along the
+permutation of the points by the translation (upstream's `isoB` for `idPerm`). -/
+def bptTranslate : (BPt S → Mat) ≃L[ℂ] (BPt S → Mat) :=
+  ContinuousLinearEquiv.piCongrLeft ℂ (fun _ ↦ Mat) (idPerm.bpEquiv S hd)
+
+@[simp]
+theorem bptTranslate_apply_bpEquiv (μ : BPt S → Mat) (y : BPt S) :
+    bptTranslate hd μ (idPerm.bpEquiv S hd y) = μ y := by
+  simp [bptTranslate, ContinuousLinearEquiv.piCongrLeft, Equiv.piCongrLeft_apply_eq_cast]
+
+/-- **The translation of the functions on the bonds of the layers**, `ν ↦ ν ∘ θ⁻¹`, along the
+permutation of the bonds by the translation (`lbEquiv`). -/
+def rowsTranslate : (LBond S → Mat) ≃L[ℂ] (LBond S → Mat) :=
+  ContinuousLinearEquiv.piCongrLeft ℂ (fun _ ↦ Mat) (idPerm.lbEquiv S hd)
+
+@[simp]
+theorem rowsTranslate_apply (Y : LBond S → Mat) :
+    rowsTranslate hd Y = Y ∘ (idPerm.lbEquiv S hd).symm := by
+  funext c
+  simp [rowsTranslate, ContinuousLinearEquiv.piCongrLeft, Equiv.piCongrLeft_apply_eq_cast]
+
+theorem rowsTranslate_apply_lbEquiv (Y : LBond S → Mat) (c : LBond S) :
+    rowsTranslate hd Y (idPerm.lbEquiv S hd c) = Y c := by
+  simp
+
+/-- **The transport `lbTransport` of the functions on the bonds of the layers along a translation
+is the translation of the rows**: its weights are trivial for a translation, at every family of
+configurations of the levels. -/
+theorem lbTransport_idPerm (V : ∀ j, Config N (nn (hS S) S.mT S.k j)) :
+    idPerm.lbTransport S hd V = (rowsTranslate hd).toLinearEquiv := by
+  refine LinearEquiv.ext fun Y ↦ funext fun c ↦ ?_
+  simp [lbTransport_apply, lbWeight_apply, idPerm]
+
 end RetainedSmallField.SignedPerm
+
+/-! ### The averages and the remainder -/
+
+namespace MultiscaleAverages
+
+open SequenceOperators
+
+variable (h m k : ℕ) (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
+  (log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ)
+
+/-- **The composite block averages commute with the translations** (`def:operators`(i)): for
+translations `t_j` of the levels `j ≤ K ≤ k` with `L t_{j+1} = t_j`,
+`Q'_j(θ_0U)(θ_0λ) = θ_j(Q'_j(U)λ)`, for every configuration (`QpStep_translate`,
+`Mpow_translate`; the `0`-form companion of `Qcomp_translate`). -/
+theorem Qpcomp_translate {K : ℕ} (hK : K ≤ k) (τ : ∀ j, Site (nn h m k j))
+    (hτ : ∀ j < K, up h m k j (τ (j + 1)) = τ j) (U : Config N (nn h m k 0))
+    (lam : Form0 N (nn h m k 0)) :
+    ∀ j ≤ K, Qpcomp h m k inN log (translate U (τ 0)) j (translateForm0 (τ 0) lam) =
+      translateForm0 (τ j) (Qpcomp h m k inN log U j lam)
+  | 0, _ => rfl
+  | j + 1, hj => by
+    rw [Qpcomp_succ, Qpcomp_succ, LinearMap.comp_apply, LinearMap.comp_apply,
+      Qpcomp_translate hK τ hτ U lam j (by omega),
+      Mpow_translate h m k inN log hK τ hτ U j (by omega), ← hτ j (by omega)]
+    exact QpStep_translate h m k (by omega) _ _ _
+
+end MultiscaleAverages
 
 open RetainedSmallField SignedPerm
 
@@ -119,7 +241,22 @@ variable {S : SeqDom} {J : ℕ} {t : Site (SequenceAverages.N0 S)} (hd : idPerm.
   (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
   (log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ)
 
-/-! ### The averages and the remainder -/
+/-- **The average of the `0`-forms of a sequence commutes with its translations**
+(`def:operators`(i)): `Q'(θU)(θλ)(θy) = Q'(U)λ(y)` at every point `y` of `𝐁`, for every
+configuration (`MultiscaleAverages.Qpcomp_translate`). -/
+theorem SequenceOperators.Qpseq_translate (U : Config N (SequenceAverages.N0 S))
+    (lam : Form0 N (SequenceAverages.N0 S)) (y : BPt S) :
+    SequenceOperators.Qpseq S inN log (translate U t) (translateForm0 t lam)
+        (idPerm.bpEquiv S hd y) =
+      SequenceOperators.Qpseq S inN log U lam y := by
+  obtain ⟨-, hy⟩ := bpEquiv_idPerm_coords hd y
+  have key := Qpcomp_translate (hS S) S.mT S.k inN log hd.le_k (fun j ↦ levelTrans S j t)
+    (fun j hj ↦ up_levelTrans_of_isoData hd hj) U lam y.1.1 (hd.levB _ y.2)
+  simp only [levelTrans_zero] at key
+  rw [SequenceOperators.Qpseq_apply, SequenceOperators.Qpseq_apply]
+  change SequenceOperators.Qpcomp (hS S) S.mT S.k inN log (translate U t) y.1.1
+    (translateForm0 t lam) (crd S y.1.1 (idPerm.bpEquiv S hd y).1.2) = _
+  rw [hy, key, translateForm0_apply, add_sub_cancel_right]
 
 /-- **The average of the `1`-forms of a sequence commutes with its translations**
 (`def:operators`): `Q(θU)(θA)(θc) = Q(U)A(c)` at every bond `c` of the layers, for every
