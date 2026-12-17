@@ -62,18 +62,14 @@ local notation "L2S" => LieSpace.L2 hG (Site K)
 `S-eq:feynman-functional`, read coset by coset as in `S-prop:bare-polarisation`, Step 1):
 `B_F(b) = -½ Σ_𝒪 log det(𝐇 + D Dᵀ + Q₀)(P b)_𝒪 + Σ_𝒪 log det(Dᵀ D + P₀)(P b)_𝒪` at the
 configuration `e^{i P b}`, `P` the average over the translations `T_p` which fix the plane wave
-of `q` (`planeWaveAverage`), with the Feynman gauge and ghost families of the bare functional
-(`bareFeynmanGaugeFamily`, `bareGhostFamily`). -/
+of `q` (`planeWaveAverage`): the combination of the coset sums of `log det` (`cosetLogDet`) of the
+Feynman gauge and ghost operators of the cosets (`cosetFeynmanGaugeOperator`,
+`cosetGhostOperator`). -/
 def feynmanGaugeCosetFunctional (q : Site K) (x : Fin 4 × Site K → LieSpace hG) : ℝ :=
-  (-1 / 2 : ℝ) * ∑ O ∈ (planeWave q).nonzeroBlochPairs, Real.log (LinearMap.det
-      (blochBlockMap (bondTranslationRep (AddMonoidHom.id (Site K)) hG)
-        (bondTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
-        (bareFeynmanGaugeFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2B →ₗ[ℝ] L2B)
-          O)) +
-    ∑ O ∈ (planeWave q).nonzeroBlochPairs, Real.log (LinearMap.det
-      (blochBlockMap (siteTranslationRep (AddMonoidHom.id (Site K)) hG)
-        (siteTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
-        (bareGhostFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2S →ₗ[ℝ] L2S) O))
+  (-1 / 2 : ℝ) * cosetLogDet hG (bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (cosetFeynmanGaugeOperator hG (AddMonoidHom.id _) (planeWave q)) q x +
+    cosetLogDet hG (siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+      (cosetGhostOperator hG (AddMonoidHom.id _) (planeWave q)) q x
 
 /-- **The one-loop integrand of the Feynman gauge functional** at the fibre `χ` (Supplement
 `S-eq:feynman-functional`, `S-prop:bare-polarisation`, Step 2): `-½ 𝓜_{𝐇 + D Dᵀ + Q₀}(χ) +
@@ -91,15 +87,15 @@ def feynmanGaugeIntegrand (q : Site K) (χ : AddChar (Site K) ℂ) : Matrix (Fin
 
 /-- **The Feynman gauge functional has its one-loop integrand as sum over the fibres**
 (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"):
-`Π̂_{B_F}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_{B_F}(χ)` (`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily` for
+`Π̂_{B_F}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_{B_F}(χ)` (`IsCosetOperator.hasPlaneWaveFibreSum_cosetLogDet` for
 the Feynman gauge and the ghost families). -/
 theorem hasPlaneWaveFibreSum_feynmanGaugeCosetFunctional (q : Site K) :
     HasPlaneWaveFibreSum (feynmanGaugeCosetFunctional hG q) q (feynmanGaugeIntegrand hG q) := by
   set φ := AddMonoidHom.id (Site K)
   have hF := isCosetOperator_cosetFeynmanGaugeOperator hG φ (planeWave q)
-    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_bondTranslationRep φ hG)
+    |>.hasPlaneWaveFibreSum_cosetLogDet hG (isComplexification_bondTranslationRep φ hG)
   have hΓ := isCosetOperator_cosetGhostOperator hG φ (planeWave q)
-    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_siteTranslationRep φ hG)
+    |>.hasPlaneWaveFibreSum_cosetLogDet hG (isComplexification_siteTranslationRep φ hG)
   exact (hF.const_mul (-1 / 2)).add hΓ
 
 /-- **The one-loop integrand of the Feynman gauge functional has the symbol

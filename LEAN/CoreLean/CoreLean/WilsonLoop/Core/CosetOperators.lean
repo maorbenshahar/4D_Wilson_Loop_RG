@@ -384,7 +384,7 @@ variable (φ ψ₀) in
 which is analytic along the analytic families of configurations through `1`, invertible at
 `U = 1`, and commutes with the translations `T_p` (`ψ₀.ker`) at the configurations fixed by
 them.  These are the three properties used to read a coset sum of `log det A(U)_𝒪` near
-`U = 1` (`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`); the ghost, Feynman, Feynman gauge
+`U = 1` (`IsCosetOperator.hasPlaneWaveFibreSum_cosetLogDet`); the ghost, Feynman, Feynman gauge
 and factor operators of the cosets have them (`isCosetOperator_cosetGhostOperator`, …). -/
 structure IsCosetOperator (ρ : Representation ℝ (Multiplicative H) W)
     (A : Config N n → Module.End ℝ W) : Prop where
