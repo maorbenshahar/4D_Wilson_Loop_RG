@@ -1,7 +1,7 @@
 import CoreLean.RetainedUnitAverageLemma
 import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
-import CoreLean.WilsonLoop.Core.LandauTrivialField
+import CoreLean.WilsonLoop.Core.LandauConfigLine
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 import CoreLean.WilsonLoop.Core.UnitFormAnalytic
@@ -55,8 +55,8 @@ the method of Supplement `S-lem:top-taylor`(ii):
   the weighted remainder, and the radius and the bound uniform in the step.
 * **The extensions** are read, in the source, from the holomorphy of the operators at the complex
   configurations `U(τ) = e^{ia₀𝓗(τB)}` and their currents, on a disc `|τ| ≤ ρ₀/‖B‖_∞`: the field
-  `𝓗(τB)` is that of a bounded Landau family on a uniform polydisc
-  (`RetainedVariational.exists_isBoundedTrivialLandauFamily_eventuallyEq`), whose pairs lie in the
+  `𝓗(τB)` is a complex line of the configuration in the Landau gauge on a disc of a radius uniform
+  in the torus (`ZeroCouplingSetting.exists_isLandauLine`), whose pairs lie in the
   domain of Core `thm:unit-lattice`(iii)
   (`RetainedVariational.IsBoundedLandauFamilyOn.mem_pairDomain`, with the current bounded by Core
   `lem:current-expansion`, `norm_current_expMul_oneC_sub_le`).  The
@@ -97,8 +97,8 @@ central bonds `c`, and `L q_c` is holomorphic in the complex configuration near 
 (`analyticAt_smul_unitQc_unitConfig`); at a configuration `e^{iA}` of the block of `c` with `A`
 small, `q_c = L⁻⁴ (1 + E_c)` with `‖E_c‖ ≤ 1/4` (upstream's `retained_unit_average_bond`, at the
 gauge transformation `u = 1`), so that `‖L q_c‖ ≤ (5/4) L⁻³` on the disc, uniformly in `c`, the
-torus and the level.  The complex configuration is `U(τB)` of the bounded Landau family
-(`RetainedVariational.exists_isBoundedTrivialLandauFamily_eventuallyEq`), and the matrix elements
+torus and the level.  The complex configuration is `U(τB) = e^{ia₀A(τ)}` of a complex line
+(`exists_isLandauLine`), and the matrix elements
 are the real parts of `∑_c tr(u_c · L q_c w_c)` (`HasBoundedHolomorphicMatrixElements.of_re`).
 The radius and the bound may depend on the step (see the module docstring). -/
 theorem exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator
@@ -106,8 +106,9 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∃ ρ > (0 : ℝ), ∃ M : ℝ, ∀ m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
         HasBoundedHolomorphicMatrixElements (P.levelCentralOperator n m j) 0 ρ M := by
-  -- the complex configuration `U(τB)`: the bounded Landau family on a uniform polydisc
-  have _ := @RetainedVariational.exists_isBoundedTrivialLandauFamily_eventuallyEq
+  -- the complex configuration `U(τB)` along the lines, on a uniform disc
+  obtain ⟨ρ₀, hρ₀, B₆, hB₆, hline⟩ := exists_isLandauLine (G := G) (L := L)
+  filter_upwards [hline] with P hP n
   -- `L q_c` at the averages of the complex configurations: holomorphic, and `L⁻³ (1 + E_c)` with
   -- `‖E_c‖ ≤ 1/4`
   have _ := @analyticAt_smul_unitQc_unitConfig.{0}
@@ -127,11 +128,10 @@ torus `𝕋_m` of the chain which admits the step, at every level `j + 1 ≤ n +
 The source does not state this; it is the step of the proof of `S-lem:top-taylor`(ii) for the
 operators of the unit lattice, read at the levels:
 
-* the complex configuration `U(τB) = e^{ia₀φ(Y(τ))}`, `Y(τ)` the rows of `τB`, is that of a bounded
-  Landau family `φ` on a polydisc of a radius uniform in the torus
-  (`RetainedVariational.exists_isBoundedTrivialLandauFamily_eventuallyEq`), which agrees with the
-  chosen family at the real rows near `0`;
-* its pair `(φ(Y(τ)), J(U(τB)))` lies in the domain of `thm:unit-lattice`(iii) about `(1, 0)` for
+* the complex configuration `U(τB) = e^{ia₀A(τ)}` is that of a complex line `A(τ)` of the
+  configuration in the Landau gauge, on a disc of a radius uniform in the torus
+  (`exists_isLandauLine`), which agrees with `U(tB)` at the real `t` near `0`;
+* its pair `(A(τ), J(U(τB)))` lies in the domain of `thm:unit-lattice`(iii) about `(1, 0)` for
   `|τ|` small, uniformly in the torus (`RetainedVariational.IsBoundedLandauFamilyOn.mem_pairDomain`;
   the current by Core `lem:current-expansion` at `1`, `norm_current_expMul_oneC_sub_le`);
 * there, upstream's matrix `GamV` of the form is holomorphic in the pair
@@ -149,8 +149,10 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∃ ρ > (0 : ℝ), ∃ M : ℝ, ∀ m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
         HasBoundedHolomorphicMatrixElements (P.levelGammaOperator n m j) 0 ρ M := by
-  -- the complex configuration `U(τB)` and its pair in the domain of `thm:unit-lattice`(iii)
-  have _ := @RetainedVariational.exists_isBoundedTrivialLandauFamily_eventuallyEq
+  -- the complex configuration `U(τB)` along the lines, on a uniform disc
+  obtain ⟨ρ₀, hρ₀, B₆, hB₆, hline⟩ := exists_isLandauLine (G := G) (L := L)
+  filter_upwards [hline] with P hP n
+  -- its pair in the domain of `thm:unit-lattice`(iii)
   have _ := @RetainedVariational.IsBoundedLandauFamilyOn.mem_pairDomain
   have _ := @norm_current_expMul_oneC_sub_le
   -- upstream's matrix `GamV` at the complex pairs: holomorphic, and bounded on `ℓ²` uniformly in
