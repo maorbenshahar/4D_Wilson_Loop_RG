@@ -1,4 +1,5 @@
 import CoreLean.PairConcrete
+import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
 import CoreLean.WilsonLoop.Proof.BlockAverage
 
 /-!
@@ -11,7 +12,7 @@ near and at the trivial configuration `U = 1`:
   group mean on the closed ball of radius `r > 0` and the logarithm `logU`, are continuous at
   `U = 1`: the ball is a neighbourhood of `1`, where the loops of the averages lie for `U` near
   `1`, and the logarithm is holomorphic near `1` (Core `prop:relative-average`(i),
-  `lem:average-domain`(ii));
+  `lem:average-domain`(ii); `CoreLean.WilsonLoop.Core.SequenceAveragesNearOne`);
 * at `U = 1`, with the Dirichlet domain the whole torus and `𝖺 > 0`, the compressed operators
   `Δ'_𝖺(1)`, `Q'G'(1)²Q'(1)^*`, `Δ_𝖺(1)` and `Q(1) G(1) Q(1)^*` are invertible (Core
   `def:operators`, `thm:landau-operators`; Supplement `S-prop:current-terms`(c),
@@ -25,7 +26,7 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 
 ## Main statements
 
-All the statements of this file are **sorried**; they are true statements of the sources.
+The invertibility statements are **sorried**; they are true statements of the sources.
 
 * `SequenceAverages.continuousAt_qseq_one`, `SequenceOperators.continuousAt_qpseq_one`,
   `PairConcrete.continuousAt_c2_one`: `Q(U)`, `Q'(U)` and `𝖢^{(2)}(U)` are continuous at `1`.
@@ -50,12 +51,13 @@ of `Q'^*𝖺Q'`.  The theorem names write upstream's operators in lower camel ca
 -/
 
 open Filter Topology
+open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
 namespace CoreLean
 
-variable {N : ℕ} [NeZero N]
+variable {N : ℕ}
 
 open Lattices SequenceIndex CompressedInverse
 
@@ -66,22 +68,35 @@ namespace SequenceAverages
 /-- **The average `Q(U)` of a sequence is continuous at `U = 1`** (Core `prop:relative-average`(i),
 `lem:average-domain`(ii)), with the group mean on the ball of radius `r > 0`: near `1` the loops
 of the averages lie in the ball and the logarithm is holomorphic there, so that `Q(U)` is
-holomorphic near `1`.  **Sorried.** -/
+holomorphic near `1` (`SequenceAverages.eventually_Qseq_LogM_eq_inBall_of_eq_one`,
+`SequenceAverages.analyticAt_Qseq_LogM_of_eq_one`, read through the chart `B ↦ e^{iB}`). -/
 theorem continuousAt_qseq_one (S : SeqDom) {r : ℝ} (hr : 0 < r) (A : Form1 N (N0 S)) :
     ContinuousAt (fun U ↦ Qseq S (Average.InBall r) Average.logU U A) 1 := by
-  sorry
+  have hU := RelativeAverage.moveC_analyticAt (1 : Config N (N0 S)) 0
+  have h1 := AverageHolo.moveC_zero (1 : Config N (N0 S))
+  refine Config.continuousAt_of_continuousAt_moveC
+    ((analyticAt_Qseq_LogM_of_eq_one S hU h1 A).continuousAt.congr ?_)
+  filter_upwards [eventually_Qseq_LogM_eq_inBall_of_eq_one S hU h1 hr] with B hB
+  rw [hB]
 
 end SequenceAverages
 
 namespace SequenceOperators
 
 /-- **The average `Q'(U)` of the `0`-forms of a sequence is continuous at `U = 1`** (Core
-`def:operators`(i), `lem:average-domain`(ii)), with the group mean on the ball of radius `r > 0`.
-**Sorried.** -/
+`def:operators`(i), `lem:average-domain`(ii)), with the group mean on the ball of radius `r > 0`:
+near `1` it is the holomorphic average
+(`SequenceOperators.eventually_Qpseq_LogM_eq_inBall_of_eq_one`,
+`SequenceOperators.analyticAt_Qpseq_LogM_of_eq_one`). -/
 theorem continuousAt_qpseq_one (S : SeqDom) {r : ℝ} (hr : 0 < r)
     (lam : Form0 N (SequenceAverages.N0 S)) :
     ContinuousAt (fun U ↦ Qpseq S (Average.InBall r) Average.logU U lam) 1 := by
-  sorry
+  have hU := RelativeAverage.moveC_analyticAt (1 : Config N (SequenceAverages.N0 S)) 0
+  have h1 := AverageHolo.moveC_zero (1 : Config N (SequenceAverages.N0 S))
+  refine Config.continuousAt_of_continuousAt_moveC
+    ((analyticAt_Qpseq_LogM_of_eq_one S hU h1 lam).continuousAt.congr ?_)
+  filter_upwards [eventually_Qpseq_LogM_eq_inBall_of_eq_one S hU h1 hr] with B hB
+  rw [hB]
 
 end SequenceOperators
 
@@ -90,11 +105,18 @@ namespace PairConcrete
 /-- **The quadratic part `𝖢^{(2)}(U)` of the averages of a sequence is continuous at `U = 1`**
 (Core `def:landau-operators`(iii) and the remark after it: `𝖢^{(2)}` is the second derivative at
 `0` of the averages `B^{(j)}`, jointly holomorphic in the configuration and the form near
-`(1, 0)`), with the group mean on the ball of radius `r > 0`.  **Sorried.** -/
+`(1, 0)`), with the group mean on the ball of radius `r > 0`
+(`PairConcrete.eventually_C2_LogM_eq_inBall_of_eq_one`,
+`PairConcrete.analyticAt_C2_LogM_of_eq_one`). -/
 theorem continuousAt_c2_one (S : SeqDom) {r : ℝ} (hr : 0 < r)
     (A B : Form1 N (SequenceAverages.N0 S)) :
     ContinuousAt (fun U ↦ C2 S (Average.InBall r) Average.logU U A B) 1 := by
-  sorry
+  have hU := RelativeAverage.moveC_analyticAt (1 : Config N (SequenceAverages.N0 S)) 0
+  have h1 := AverageHolo.moveC_zero (1 : Config N (SequenceAverages.N0 S))
+  refine Config.continuousAt_of_continuousAt_moveC
+    ((analyticAt_C2_LogM_of_eq_one S hU h1 A B).continuousAt.congr ?_)
+  filter_upwards [eventually_C2_LogM_eq_inBall_of_eq_one S hU h1 hr] with B' hB
+  rw [hB]
 
 end PairConcrete
 
@@ -102,7 +124,7 @@ end PairConcrete
 
 namespace SequenceOperators
 
-variable (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
+variable [NeZero N] (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
   {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ} {aa : ℝ}
 
