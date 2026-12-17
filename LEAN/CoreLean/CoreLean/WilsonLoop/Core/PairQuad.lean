@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Core.DeterminantPolymerCongr
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
+import CoreLean.WilsonLoop.Core.PairAction
+import CoreLean.WilsonLoop.Core.PairSpaceGauge
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
 /-!
@@ -32,9 +34,10 @@ the forms (`lem:pair-terms`(ii), "the function of the pair").
 * `CoreLean.WilsonLoop.SecondEntryForms.IsFormOf.withConfig_p`: `p''` is the Core's
   `p + (D^*_U - D^*_𝐔)K + (D_U - D_𝐔)ψ` at the interior bonds.
 * `CoreLean.WilsonLoop.pairQuad_J_cast`: the second entry of `q₁` is `𝐉` at the interior bonds.
-* `CoreLean.WilsonLoop.PairOn.gauge_mem_pairConditionsSet` (sorried): the slices of `𝔓_X` are
-  invariant under the gauge transformations with values in `G` (the remark after
-  `def:pair-space`, for the conditions (i)–(iii)).
+* `CoreLean.WilsonLoop.PairOn.gauge_mem_pairConditionsSet`,
+  `CoreLean.WilsonLoop.isGaugeInvariant_pairConditionsSet`: the slices of `𝔓_X` are invariant
+  under the gauge transformations with values in `G` (the remark after `def:pair-space`, for the
+  conditions (i)–(iii); `Core/PairSpaceGauge.lean`), at the scales `j ≤ k`.
 * `CoreLean.WilsonLoop.WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq`:
   **`lem:pair-terms`(ii), the function of the pair**: `𝖤^d(X)` at `q₁` does not depend on the
   forms, for the quadruples admissible on `X⁻`.
@@ -278,16 +281,24 @@ theorem pairSpace_subset_pairConditionsSet [NeZero N] (P : PairSpaceParams N C G
 
 /-- **The slices of `𝔓_X` are invariant under the gauge transformations with values in `G`** (Core,
 the remark after `def:pair-space`, for the conditions (i)–(iii); the condition (iv) of `pairSpace`
-is not part of `𝔓_X`): `u` carries the real part `U` to `U^u`, the form `A'` to `Ad_u A'`, the
-gauges `v` of the boxes to `v u⁻¹` and the forms `K`, `ψ`, `p` of the second entry to their
-transforms, with the same norms and Hölder seminorms (`Ad_u` is an isometry, and the transports
-along the shortest paths of the seminorms, which lie in `X`, are covariant).  Only the values of `u`
-at the sites of `X` enter. -/
-theorem PairOn.gauge_mem_pairConditionsSet {q : PairOn N X}
+is not part of `𝔓_X`), at the scales `j ≤ k` of `def:pair-space` (`j ∈ [k]`): `u` carries the real
+part `U` to `U^u`, the form `A'` to `Ad_u A'`, the gauges `v` of the boxes to `v u⁻¹` and the forms
+`K`, `ψ`, `p` of the second entry to their transforms, with the same norms and Hölder seminorms
+(`Ad_u` is an isometry, and the transports along the shortest paths of the seminorms, which lie
+in `X` for `j ≤ k`, are covariant): `IsPairSpaceRep.exists_gauge`.  Only the values of `u` at the
+sites of `X` enter. -/
+theorem PairOn.gauge_mem_pairConditionsSet (hj : j ≤ C.k) {q : PairOn N X}
     (hq : q ∈ pairConditionsSet C G βd Br j X α₀ α₁ γ₀) {u : Site C.size → GLN}
     (hu : ∀ x ∈ X, u x ∈ G.carrier) :
-    q.gauge u ∈ pairConditionsSet C G βd Br j X α₀ α₁ γ₀ := by
-  sorry
+    q.gauge u ∈ pairConditionsSet C G βd Br j X α₀ α₁ γ₀ :=
+  let ⟨_, _, h⟩ := hq
+  h.exists_gauge hj hu
+
+/-- **The slices of `𝔓_X` are gauge invariant sets of pairs** (`PairOn.IsGaugeInvariant`), at the
+scales `j ≤ k` (`PairOn.gauge_mem_pairConditionsSet`). -/
+theorem isGaugeInvariant_pairConditionsSet (hj : j ≤ C.k) :
+    PairOn.IsGaugeInvariant G (pairConditionsSet C G βd Br j X α₀ α₁ γ₀) :=
+  fun v _ hq ↦ PairOn.gauge_mem_pairConditionsSet hj hq fun x _ ↦ (v x).2
 
 end PairConditions
 
