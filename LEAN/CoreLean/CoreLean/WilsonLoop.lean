@@ -999,6 +999,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.MultilinearExt
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.ReindexOver
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiUnitriangular
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
