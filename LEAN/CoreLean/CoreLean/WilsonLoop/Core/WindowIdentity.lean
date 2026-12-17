@@ -12,6 +12,8 @@ import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
+import CoreLean.WilsonLoop.Core.VertexFamily
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 
@@ -529,6 +531,14 @@ theorem exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand
 
   -- the symbols of the one-loop integrands of the families on the tori of the chain
   have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
+  -- the vertex calculus along the chain, with the symbols of the inverses of the chain operators
+  -- at `U = 1` (`HasFibreSymbol.ringInverse`), for the families of the representative
+  have _ := @IsVertexFamilyAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasFibreSymbol.ringInverse.{0, 0, 0, 0}
+  -- the representative `S-eq:top-split`: on each coset `𝒪 ≠ ℤp` the second bracket of
+  -- `S-eq:two-brackets` is the split on the fixed transverse space `T₀ = (ran D̄₀)^⊥`, so that the
+  -- representative has the same coset sums of `log det`, hence the same fibre sums
+  have _ := @LinearMap.IsSymmetric.det_mul_det_mul_det_projCompress.{0, 0, 0}
   sorry
 
 /-- **The sums over the fibres of the integrand of the top level are means over the momenta of
