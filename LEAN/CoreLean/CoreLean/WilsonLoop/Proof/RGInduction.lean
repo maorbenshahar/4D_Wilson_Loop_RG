@@ -131,7 +131,7 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- weights sum to one and whose expectation is the convex combination of the term expectations
   -- ([WL] `thm:stopping-identity`); `StoppingTerms.eq_tsum` is to be proved from it.
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
-  have _ := @Density.StepData.Hyp.toMeasure_step -- T ϱ = M_* ϱ (thm:step-density, eq:step-term)
+  have _ := @Density.IsDensity.toMeasure_step -- T ϱ = M_* ϱ (thm:step-density, eq:step-term)
   -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
   -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
   have _ := @LatticeBox.norm_character_hol_sub_one_le
