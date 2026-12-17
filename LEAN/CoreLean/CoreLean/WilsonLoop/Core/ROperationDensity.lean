@@ -56,11 +56,10 @@ choice (`Label.rLabel`, the text after `lem:r-integrals`).
 
 * **The isometries are parameters**: one signed permutation `r i X` of the axes for every term `i`
   and every small and old component `X` of its label (ledger #626), with which `φ_Λ` is formed in
-  the factors `Π^Θ_X` and `P_X` of `τ_{t,𝒳}`.  The measure `ν_X` of `𝐑_X` is still the earlier
-  mean over the isometries (`Label.boxMean`), so `𝐑_X` does not read them; the restructured Core
-  uses `ν^{r_X}_X` (`Label.rPrimeAt`).  The mean of the operation over the isometries, the Core's
-  `𝔼_r`, is `Density.rOperationMean` (`Core/ROperationMean.lean`).  The number `s` of the critical
-  set is a parameter as well.
+  the factors `Π^Θ_X` and `P_X` of `τ_{t,𝒳}` and the measures `ν^{r X}_X`, `ν̄^{r X}_X` of `𝐑_X`
+  (`def:r-operation`: "use it in all factors of `X`, including `χ'`, `G_{r_X}` and both measures").
+  The mean of the operation over the isometries, the Core's `𝔼_r`, is `Density.rOperationMean`
+  (`Core/ROperationMean.lean`).  The number `s` of the critical set is a parameter as well.
 * **The terms of `𝐑ϱ` are labelled terms** (`DensityTerm`), with the new label of the Core.  The
   state, the action, the formation and the history of the new terms, which make `𝐑ϱ` a density
   of `CoreTerm`s, are `thm:r-operation`(i) and are not formed here (ledger #79, #626).
@@ -68,7 +67,7 @@ choice (`Label.rLabel`, the text after `lem:r-integrals`).
   in the coordinates of the stages (`def:r-operation`(ii), `lem:stage-coordinates`); the terms here
   keep the coordinates of `τ_t` (ledger #806).  The measures are the same.
 * **The hypotheses.**  The Core's hypothesis "`𝒩^r_X > 0` wherever `Π_X` does not vanish" is
-  asked at almost every field of the carrier of `τ_t`, for every isometry, in one component
+  asked at almost every field of the carrier of `τ_t`, at the isometry of the component
   (`CoreTerm.BoxNormaliserNeZero`; the Core's form gives it, `BoxNormaliserNeZero.of_forall`); on
   the carrier of `τ_{t,𝒳}` it gives the hypothesis of the statements on terms
   (`CoreTerm.BoxNormaliserNeZero.aeOnSupport_rDecompositionTerm`).  The test functions of
@@ -190,14 +189,14 @@ choices which treat small and old components (`Label.SmallOldChoice`); at the ot
 value is junk.  The state, the action, the formation and the history of the new term are
 `thm:r-operation`(i), not formed here. -/
 def rOperationTerm (ρ : t.label.RChoice) : DensityTerm C G n where
-  toExpansionTerm := t.label.rComponentsTerm P 𝔫 s ρ.treated.toList ρ.first
+  toExpansionTerm := t.label.rComponentsTerm P 𝔫 r s ρ.treated.toList ρ.first
     (t.rDecompositionTerm P hL 𝔫 r s ρ.treated).toExpansionTerm
   label := Label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)
 
 @[simp]
 theorem toExpansionTerm_rOperationTerm (ρ : t.label.RChoice) :
     (t.rOperationTerm P hL 𝔫 r s ρ).toExpansionTerm =
-      t.label.rComponentsTerm P 𝔫 s ρ.treated.toList ρ.first
+      t.label.rComponentsTerm P 𝔫 r s ρ.treated.toList ρ.first
         (t.rDecompositionTerm P hL 𝔫 r s ρ.treated).toExpansionTerm :=
   rfl
 
@@ -211,7 +210,7 @@ theorem label_rOperationTerm (ρ : t.label.RChoice) :
 label of `τ_t`, of the product of the operations of the components (`Label.rComponentsProd`)
 applied to the measure of `τ_{t,𝒳}`. -/
 def rOperationMeasure : Measure (GField G (C.cellNum n)) :=
-  ∑ 𝒳 : (t.smallOldComponents P).powerset, t.label.rComponentsProd P 𝔫 s 𝒳.1
+  ∑ 𝒳 : (t.smallOldComponents P).powerset, t.label.rComponentsProd P 𝔫 r s 𝒳.1
     (fun _ hX ↦ Label.mem_smallOldComponents.1 (mem_powerset.1 𝒳.2 hX))
     (t.rDecompositionTerm P hL 𝔫 r s 𝒳.1).toMeasure
 
@@ -221,7 +220,7 @@ theorem sum_toMeasure_rOperationTerm :
     ∑ ρ : t.label.SmallOldChoice P.toOperationParams,
       (t.rOperationTerm P hL 𝔫 r s ρ.choice).toMeasure = t.rOperationMeasure P hL 𝔫 r s := by
   let g (𝒳 𝒳₁ : Finset (Finset (C.pi n t.label.ord_le).Idx)) :=
-    (t.label.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁
+    (t.label.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁
       (t.rDecompositionTerm P hL 𝔫 r s 𝒳).toExpansionTerm).toMeasure
   refine (t.label.sum_smallOldChoice _ g).trans ?_
   rw [rOperationMeasure, ← sum_coe_sort _ fun 𝒳 ↦ ∑ 𝒳₁ ∈ 𝒳.powerset, g 𝒳 𝒳₁]
@@ -230,27 +229,27 @@ theorem sum_toMeasure_rOperationTerm :
 /-! ### The hypotheses of `lem:r-integrals` -/
 
 /-- **The hypothesis of `lem:r-integrals` in one component** (Core): "`𝒩^r_X > 0` wherever `Π_X`
-does not vanish", on the carrier of `τ_t`: at almost every field of the term at which its density
-and `Π_X` (formed with the isometry `R` and the number `s`, `operationTestFactor`) do not vanish,
-the normalisation `𝒩^{R'}_X` of the box (`Label.boxNormaliser`) at the block field is nonzero for
-every isometry `R'`.
-* `𝒩^{R'}_X` takes values in `[0, ∞]`, so `≠ 0` is the Core's `> 0`.
-* Every isometry is asked, as `lem:r-normalisation` asks (`𝒩^r_X > 0` for all `r`, the measure
-  `ν_X` being the mean of the normalised `ν^r_X`): the Core's quantifier, not a stronger one.
+does not vanish", on the carrier of `τ_t`, at the orientation `r` of the component: at almost every
+field of the term at which its density and `Π_X` (formed with the isometry `R` and the number `s`,
+`operationTestFactor`) do not vanish, the normalisation `𝒩^R_X` of the box (`Label.boxNormaliser`)
+at the block field, at the same isometry, is nonzero.
+* `𝒩^R_X` takes values in `[0, ∞]`, so `≠ 0` is the Core's `> 0`.
+* The isometry of `Π_X` and of the measures of the box is the same: the Core uses the orientation
+  `r_X` in all the factors of `X` and in both measures (`def:r-operation`).
 * The Core asks it at every field at which `Π_X` does not vanish (`BoxNormaliserNeZero.of_forall`);
   almost every field of the carrier of `τ_t` suffices. -/
 def BoxNormaliserNeZero (X : Finset (C.pi n t.label.ord_le).Idx) (R : SignedPerm (Fin 4))
     (s : ℝ) : Prop :=
   ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → t.operationTestFactor P hL 𝔫 X R s x ≠ 0 →
-    ∀ R', t.label.boxNormaliser P X 𝔫 R' s (t.toBlock x) ≠ 0
+    t.label.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0
 
 variable {t P hL 𝔫} in
-/-- **The Core's form of the hypothesis of `lem:r-integrals` in one component**: `𝒩^{R'}_X ≠ 0`
-for every `R'` at every field at which `Π_X` does not vanish. -/
+/-- **The Core's form of the hypothesis of `lem:r-integrals` in one component**: `𝒩^R_X ≠ 0` at
+every field at which `Π_X`, at the same isometry `R`, does not vanish. -/
 theorem BoxNormaliserNeZero.of_forall {X : Finset (C.pi n t.label.ord_le).Idx}
     {R : SignedPerm (Fin 4)} {s : ℝ}
     (h : ∀ x, t.operationTestFactor P hL 𝔫 X R s x ≠ 0 →
-      ∀ R', t.label.boxNormaliser P X 𝔫 R' s (t.toBlock x) ≠ 0) :
+      t.label.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
     t.BoxNormaliserNeZero P hL 𝔫 X R s :=
   Filter.Eventually.of_forall fun x _ ↦ h x
 
@@ -260,7 +259,7 @@ def BoxNormalisersNeZero : Prop :=
   ∀ X, t.label.IsSmallOld P.toOperationParams X → t.BoxNormaliserNeZero P hL 𝔫 X (r X) s
 
 variable {t P hL 𝔫 r s} in
-/-- **The hypothesis of `lem:r-integrals` gives `𝒩^R_X ≠ 0` on the carrier of `τ_{t,𝒳}`** for
+/-- **The hypothesis of `lem:r-integrals` gives `𝒩^{r_X}_X ≠ 0` on the carrier of `τ_{t,𝒳}`** for
 `X ∈ 𝒳`: the density of `τ_{t,𝒳}` is that of `τ_t` times a factor which vanishes where `Π_X` does
 (`operationTestFactor_ne_zero_of_integrand_rDecompositionTerm_ne_zero`), under the hypotheses
 `IsBoxMeasurable` of the box of `X`. -/
@@ -269,7 +268,7 @@ theorem BoxNormaliserNeZero.aeOnSupport_rDecompositionTerm
     {𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hX𝒳 : X ∈ 𝒳)
     (hB : t.label.IsBoxMeasurable P X 𝔫 (r X) s) :
     (t.rDecompositionTerm P hL 𝔫 r s 𝒳).AEOnSupport fun V ↦
-      ∀ R, t.label.boxNormaliser P X 𝔫 R s V ≠ 0 :=
+      t.label.boxNormaliser P X 𝔫 (r X) s V ≠ 0 :=
   hN.mono fun x hx h0 ↦
     hx (left_ne_zero_of_mul (t.integrand_rDecompositionTerm P hL 𝔫 r s 𝒳 x ▸ h0))
     (t.operationTestFactor_ne_zero_of_integrand_rDecompositionTerm_ne_zero P hL 𝔫 hX𝒳 hB h0)
@@ -278,7 +277,7 @@ theorem BoxNormaliserNeZero.aeOnSupport_rDecompositionTerm
 which the total mass needs.  The total mass (`sum_mass_rOperationTerm`,
 `sum_complexIntegral_rOperationTerm`) needs all of them.  `eq:r-integrals`
 (`sum_complexIntegral_rComponentsTerm_rDecompositionTerm`) needs only the measurability of the
-boxes (`IsBoxMeasurable` and `IsBoxMeanMeasurable`), `integrable` and `BoxNormaliserNeZero` in the
+boxes (`IsBoxMeasurable` and `IsBoxWeightMeasurable`), `integrable` and `BoxNormaliserNeZero` in the
 components of `𝒳`, and is stated with these. -/
 structure IsRIntegralsSetting [NeZero N] (t : CoreTerm C G n) (P : ROperationParams)
     (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
@@ -291,9 +290,9 @@ structure IsRIntegralsSetting [NeZero N] (t : CoreTerm C G n) (P : ROperationPar
   /-- `lem:stage-invariance`(ii) for the groups of every small and old component, assumed (ledger
   #477, #518; #517, tentative, for `n₀ < j < n`). -/
   isStagesGaugeInvariant : t.IsStagesGaugeInvariant P
-  /-- The measures of the boxes are Borel in the field (ledger #669). -/
-  isBoxMeanMeasurable :
-    ∀ X, t.label.IsSmallOld P.toOperationParams X → t.label.IsBoxMeanMeasurable P X 𝔫 s
+  /-- The measures of the boxes, at the orientations `r`, are Borel in the field (ledger #669). -/
+  isBoxWeightMeasurable :
+    ∀ X, t.label.IsSmallOld P.toOperationParams X → t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s
   /-- The density is integrable, the terms of the Core being finite measures (ledger #825). -/
   integrable : Integrable t.integrand t.measure
   /-- The hypothesis of `lem:r-integrals`, "`𝒩^r_X > 0` wherever `Π_X` does not vanish"
@@ -315,11 +314,11 @@ theorem sum_complexIntegral_rComponentsTerm_rDecompositionTerm
     {𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)}
     (hX : ∀ X ∈ 𝒳, t.label.IsSmallOld P.toOperationParams X)
     (hB : ∀ X ∈ 𝒳, t.label.IsBoxMeasurable P X 𝔫 (r X) s)
-    (H : ∀ X ∈ 𝒳, t.label.IsBoxMeanMeasurable P X 𝔫 s)
+    (H : ∀ X ∈ 𝒳, t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s)
     (hN : ∀ X ∈ 𝒳, t.BoxNormaliserNeZero P hL 𝔫 X (r X) s)
     (hF : Integrable t.integrand t.measure) {f : GField G (C.cellNum n) → E}
     (hf : t.label.IsRIntegralsTest P 𝒳 f) :
-    ∑ 𝒳₁ ∈ 𝒳.powerset, (t.label.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁
+    ∑ 𝒳₁ ∈ 𝒳.powerset, (t.label.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁
       (t.rDecompositionTerm P hL 𝔫 r s 𝒳).toExpansionTerm).complexIntegral f =
       (t.rDecompositionTerm P hL 𝔫 r s 𝒳).complexIntegral f :=
   Label.sum_complexIntegral_rComponentsTerm_toList _ 𝒳 hX H
@@ -335,11 +334,11 @@ theorem integral_rComponentsProd_rDecompositionTerm (ht : t.IsPositive)
     {𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)}
     (hX : ∀ X ∈ 𝒳, t.label.IsSmallOld P.toOperationParams X)
     (hB : ∀ X ∈ 𝒳, t.label.IsBoxMeasurable P X 𝔫 (r X) s)
-    (H : ∀ X ∈ 𝒳, t.label.IsBoxMeanMeasurable P X 𝔫 s)
+    (H : ∀ X ∈ 𝒳, t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s)
     (hN : ∀ X ∈ 𝒳, t.BoxNormaliserNeZero P hL 𝔫 X (r X) s)
     (hF : Integrable t.integrand t.measure) {f : GField G (C.cellNum n) → E}
     (hf : t.label.IsRIntegralsTest P 𝒳 f) :
-    ∫ V, f V ∂t.label.rComponentsProd P 𝔫 s 𝒳 hX (t.rDecompositionTerm P hL 𝔫 r s 𝒳).toMeasure =
+    ∫ V, f V ∂t.label.rComponentsProd P 𝔫 r s 𝒳 hX (t.rDecompositionTerm P hL 𝔫 r s 𝒳).toMeasure =
       ∫ V, f V ∂(t.rDecompositionTerm P hL 𝔫 r s 𝒳).toMeasure :=
   Label.integral_rComponentsProd_toMeasure 𝒳 hX (t.isPositive_rDecompositionTerm P hL 𝔫 r s 𝒳 ht) H
     (fun X hX𝒳 ↦ (hN X hX𝒳).aeOnSupport_rDecompositionTerm hX𝒳 (hB X hX𝒳))
@@ -365,7 +364,7 @@ theorem sum_complexIntegral_rOperationTerm [ConnectedSpace G.carrier] {B₃ : �
     (hf : t.label.IsRIntegralsTest P (t.smallOldComponents P) f) :
     ∑ ρ : t.label.SmallOldChoice P.toOperationParams,
       (t.rOperationTerm P hL 𝔫 r s ρ.choice).complexIntegral f = t.complexIntegral f := by
-  refine (t.label.sum_smallOldChoice _ fun 𝒳 𝒳₁ ↦ (t.label.rComponentsTerm P 𝔫 s 𝒳.toList
+  refine (t.label.sum_smallOldChoice _ fun 𝒳 𝒳₁ ↦ (t.label.rComponentsTerm P 𝔫 r s 𝒳.toList
     𝒳₁ (t.rDecompositionTerm P hL 𝔫 r s 𝒳).toExpansionTerm).complexIntegral f).trans ?_
   obtain ⟨c, hfc⟩ := hf.bounded
   rw [← t.sum_complexIntegral_rDecompositionTerm P hL 𝔫 r s h.rDecompositionSetting
@@ -375,7 +374,7 @@ theorem sum_complexIntegral_rOperationTerm [ConnectedSpace G.carrier] {B₃ : �
   have hX (X) (hX𝒳 : X ∈ 𝒳) := h.isSmallOld_of_mem_powerset h𝒳 hX𝒳
   exact t.sum_complexIntegral_rComponentsTerm_rDecompositionTerm P hL 𝔫 r s hX
     (fun X hX𝒳 ↦ (h.rDecompositionSetting X (hX X hX𝒳)).isBoxMeasurable)
-    (fun X hX𝒳 ↦ h.isBoxMeanMeasurable X (hX X hX𝒳))
+    (fun X hX𝒳 ↦ h.isBoxWeightMeasurable X (hX X hX𝒳))
     (fun X hX𝒳 ↦ h.boxNormalisersNeZero X (hX X hX𝒳)) h.integrable
     (hf.mono (mem_powerset.1 h𝒳))
 
@@ -404,14 +403,14 @@ theorem sum_mass_rOperationTerm [ConnectedSpace G.carrier] {B₃ : ℝ} (ht : t.
     (h : t.IsRIntegralsSetting P hL 𝔫 r s B₃) :
     ∑ ρ : t.label.SmallOldChoice P.toOperationParams,
       (t.rOperationTerm P hL 𝔫 r s ρ.choice).mass = t.mass := by
-  refine (t.label.sum_smallOldChoice _ fun 𝒳 𝒳₁ ↦ (t.label.rComponentsTerm P 𝔫 s 𝒳.toList
+  refine (t.label.sum_smallOldChoice _ fun 𝒳 𝒳₁ ↦ (t.label.rComponentsTerm P 𝔫 r s 𝒳.toList
     𝒳₁ (t.rDecompositionTerm P hL 𝔫 r s 𝒳).toExpansionTerm).mass).trans ?_
   rw [← t.sum_mass_rDecompositionTerm P hL 𝔫 r s h.rDecompositionSetting h.isStagesGaugeInvariant
     ht (ht.integrable_iff.1 h.integrable)]
   refine sum_congr rfl fun 𝒳 h𝒳 ↦ ?_
   have hX (X) (hX𝒳 : X ∈ 𝒳) := h.isSmallOld_of_mem_powerset h𝒳 hX𝒳
   exact Label.sum_mass_rComponentsTerm_toList _ 𝒳 hX
-    (fun X hX𝒳 ↦ h.isBoxMeanMeasurable X (hX X hX𝒳)) fun X hX𝒳 ↦
+    (fun X hX𝒳 ↦ h.isBoxWeightMeasurable X (hX X hX𝒳)) fun X hX𝒳 ↦
       (h.boxNormalisersNeZero X (hX X hX𝒳)).aeOnSupport_rDecompositionTerm hX𝒳
         (h.rDecompositionSetting X (hX X hX𝒳)).isBoxMeasurable
 

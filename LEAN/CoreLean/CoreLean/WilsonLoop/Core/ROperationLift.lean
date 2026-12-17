@@ -170,7 +170,8 @@ theorem _root_.Measurable.rChoice_newData {C : CubeSystem} {n : ℕ} {ℓ : Labe
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
-  (P : ROperationParams) (𝔫 : StageNumbers C G) (s : ℝ)
+  (P : ROperationParams) (𝔫 : StageNumbers C G)
+  (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
 
 /-- **The projection of the fields of a part of `Π_{X ∈ l} 𝐑_X` to the fields of the base term is
 quasi measure preserving** (Core, `def:box-weight`(iv), `def:r-operation`(iii)): each `𝐑_X` takes
@@ -179,8 +180,8 @@ the measure `τ ⊗ κ(π ·)` of its pairs, whose first projection carries `τ`
 term holds at the base point of almost every field of the part. -/
 theorem quasiMeasurePreserving_rComponentsTermBase (l : List (Finset (C.pi n ℓ.ord_le).Idx))
     (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
-    QuasiMeasurePreserving (ℓ.rComponentsTermBase P 𝔫 s l 𝒳₁ t)
-      (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).measure t.measure := by
+    QuasiMeasurePreserving (ℓ.rComponentsTermBase P 𝔫 r s l 𝒳₁ t)
+      (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).measure t.measure := by
   induction l with
   | nil => exact QuasiMeasurePreserving.id _
   | cons X l ih => exact ih.comp Measure.quasiMeasurePreserving_fst_compProd
@@ -198,7 +199,7 @@ a field of the part `ρ` of `Π_{X ∈ 𝒳} 𝐑_X τ_{t,𝒳}` is a field of `
 each treated component (`Label.rComponentsTerm`); the base point forgets the values on the boxes
 (`Label.rComponentsTermBase`).  The state of `τ_t` is read at it. -/
 def rOperationBase (ρ : t.label.RChoice) : (t.rOperationTerm P hL 𝔫 r s ρ).Field → t.Field :=
-  t.label.rComponentsTermBase P 𝔫 s ρ.treated.toList ρ.first
+  t.label.rComponentsTermBase P 𝔫 r s ρ.treated.toList ρ.first
     (t.rDecompositionTerm P hL 𝔫 r s ρ.treated).toExpansionTerm
 
 /-- The base point is a measurable function of the fields of the part. -/
@@ -213,7 +214,7 @@ theorem measurable_rOperationBase (ρ : t.label.RChoice) :
 theorem quasiMeasurePreserving_rOperationBase (ρ : t.label.RChoice) :
     QuasiMeasurePreserving (t.rOperationBase P hL 𝔫 r s ρ)
       (t.rOperationTerm P hL 𝔫 r s ρ).measure t.measure :=
-  t.label.quasiMeasurePreserving_rComponentsTermBase P 𝔫 s _ _ _
+  t.label.quasiMeasurePreserving_rComponentsTermBase P 𝔫 r s _ _ _
 
 variable {t P hL 𝔫 r s} in
 /-- **Off the bonds with an end in the boxes, the block field of a part of `𝐑` is that of `τ_t` at

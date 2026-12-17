@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BoxWeight
+import CoreLean.WilsonLoop.Core.BoxWeightOrientation
 import CoreLean.WilsonLoop.Core.TermExpansion
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
@@ -13,7 +13,8 @@ acts on the terms `𝐓[F] = π_*(F τ)` of an expansion of a density (`Expansio
 "defined for complex measures, and the lemmata below hold for them": [WL] applies it to the
 complex numerator measures (the proof of `thm:stopping-identity`).  Its first part `𝐑'_X`
 (`def:box-weight`(iv), `eq:r-prime`) integrates out the field on the bonds with an end in the box
-`Λ_X` and distributes it anew with the law `ν_X(·; V^out)` (`GField.resample`).
+`Λ_X` and distributes it anew with the law `ν_X(·; V^out)`, `ν_X = ν^r_X` at the orientation `r` of
+the component (`GField.resample`).
 
 On a term this is again a term: its fields are the pairs `(x, v)` of a field `x` of the term and
 values `v` on the bonds of `B`, its measure is `τ ⊗ κ(π ·)`, its map to the block field glues `v`
@@ -30,8 +31,9 @@ positive) and the shape of the expansion, and its image measure is the resamplin
 * `ExpansionTerm.resample t B κ`: the term resampled on the bonds of `B` with the kernel `κ`.
 * `ExpansionTerm.mulBlock t hg`: the term with the integrand multiplied by a real function `g` of
   the block field.
-* `CoreLean.WilsonLoop.Label.rPrimeTerm`, `Label.rPrimeGaugeTerm`: `𝐑'_X` and `𝐑̄'_X` on a term,
-  the resampling with the kernels `boxMeanKernel` and `boxMeanGaugeKernel` of `ν_X` and `ν̄_X`.
+* `CoreLean.WilsonLoop.Label.rPrimeTerm`, `Label.rPrimeGaugeTerm`: `𝐑'_X` and `𝐑̄'_X` on a term at
+  the orientation `r`, the resampling with the kernels `boxMeasureAtKernel` and
+  `boxMeasureGaugeAtKernel` of `ν^r_X` and `ν̄^r_X`.
 
 ## Main statements
 
@@ -65,17 +67,16 @@ positive) and the shape of the expansion, and its image measure is the resamplin
   about terms, through `complexIntegral`, the integral against the term's complex density, which
   is `complexMeasure` on indicators (`complexIntegral_indicator`).  They hold for every term, and
   so for the finite sums of the Core's expansions.
-* The definitions at the box take no hypothesis: the kernels of `ν_X` and `ν̄_X` are total, with
+* The definitions at the box take no hypothesis: the kernels of `ν^r_X` and `ν̄^r_X` are total, with
   the junk value `0` where these are not measurable in the outer field (`Kernel.ofFun`), so that
-  `𝐑'_X` on a term has the measure `𝐑'_X 𝐓[F]` unconditionally.  The hypotheses of the statements
-  at the box are those of the measure statements
-  `Label.integral_rPrime` and `Label.integral_rPrimeGauge`: `IsBoxMeanMeasurable`, and for (ii)
-  that `𝒩^r_X ≠ 0` for every `r` on the carrier of `𝐓[F]` (`AEOnSupport`): for almost every field
-  of the term's measure `τ` at which its integrand `F` does not vanish (for the mass, almost
-  everywhere for `F τ`).  The Core takes `𝐓[F]` carried by the fields at which the cut-off
-  `χ_{n,Λ}` does not vanish (`def:box-weight`(iv)), where `𝒩^r_X > 0` (`prop:box-denominator`);
-  the cut-offs of the terms of `def:r-operation` sit in `F`, so the hypothesis cannot be asked for
-  every field of `τ`.
+  `𝐑'_X` on a term has the measure `𝐑'_X 𝐓[F]` unconditionally.  The hypotheses of the statements at
+  the box are those of the measure statements `Label.integral_rPrimeAt` and
+  `Label.integral_rPrimeGaugeAt`: `IsBoxWeightMeasurable` at the orientation `r`, and for (ii) that
+  `𝒩^r_X ≠ 0` on the carrier of `𝐓[F]` (`AEOnSupport`): for almost every field of the term's measure
+  `τ` at which its integrand `F` does not vanish (for the mass, almost everywhere for `F τ`).  The
+  Core takes `𝐓[F]` carried by the fields at which the cut-off `χ_{n,Λ}` does not vanish
+  (`def:box-weight`(iv)), where `𝒩^r_X > 0` (`prop:box-denominator`); the cut-offs of the terms of
+  `def:r-operation` sit in `F`, so the hypothesis cannot be asked for every field of `τ`.
   No integrability is assumed: the integrals are equal as Bochner integrals, both `0` when not
   integrable.
 -/
@@ -534,78 +535,81 @@ namespace Label
 
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {G : GaugeGroup N}
   [CompactSpace G.carrier] (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-  (𝔫 : StageNumbers C G) (s : ℝ)
+  (𝔫 : StageNumbers C G) (R : SignedPerm (Fin 4)) (s : ℝ)
 
-/-- **`𝐑'_X` on a term** (Core, `def:box-weight`(iv), `eq:r-prime`, `def:r-operation`): the term
-resampled on the bonds with an end in `Λ_X` with the law `ν_X` (`boxMeanKernel`, the junk value
-`0` where `ν_X` is not measurable in the outer field).  Its measure is `𝐑'_X` of the term's
-measure (`toMeasure_rPrimeTerm`). -/
+/-- **`𝐑'_X` on a term, at the orientation `r`** (Core, `def:box-weight`(iv), `eq:r-prime`,
+`def:r-operation`): the term resampled on the bonds with an end in `Λ_X` with the law `ν^r_X`
+(`boxMeasureAtKernel`, the junk value `0` where `ν^r_X` is not measurable in the outer field).  Its
+measure is `𝐑'^r_X` of the term's measure (`toMeasure_rPrimeTerm`). -/
 def rPrimeTerm (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
     ExpansionTerm.{u} (GField G (C.cellNum n)) :=
-  t.resample (ℓ.treatedBoxBonds P X) (ℓ.boxMeanKernel P X 𝔫 s)
+  t.resample (ℓ.treatedBoxBonds P X) (ℓ.boxMeasureAtKernel P X 𝔫 R s)
 
-/-- **`𝐑̄'_X` on a term** (Core, `def:box-weight`(iv), `eq:r-prime`): the term resampled with the
-law `ν̄_X` (`boxMeanGaugeKernel`).  Its measure is `𝐑̄'_X` of the term's measure
-(`toMeasure_rPrimeGaugeTerm`). -/
+/-- **`𝐑̄'_X` on a term, at the orientation `r`** (Core, `def:box-weight`(iv), `eq:r-prime`): the
+term resampled with the law `ν̄^r_X` (`boxMeasureGaugeAtKernel`).  Its measure is `𝐑̄'^r_X` of the
+term's measure (`toMeasure_rPrimeGaugeTerm`). -/
 def rPrimeGaugeTerm (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
     ExpansionTerm.{u} (GField G (C.cellNum n)) :=
-  t.resample (ℓ.treatedBoxBonds P X) (ℓ.boxMeanGaugeKernel P X 𝔫 s)
+  t.resample (ℓ.treatedBoxBonds P X) (ℓ.boxMeasureGaugeAtKernel P X 𝔫 R s)
 
-variable {ℓ P X 𝔫 s} (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
+variable {ℓ P X 𝔫 R s} (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
 
-/-- **The measure of `𝐑'_X` on a term is `𝐑'_X` of its measure** (Core, `eq:r-prime`), for a
+/-- **The measure of `𝐑'_X` on a term is `𝐑'^r_X` of its measure** (Core, `eq:r-prime`), for a
 positive term. -/
 theorem toMeasure_rPrimeTerm :
-    (ℓ.rPrimeTerm P X 𝔫 s t).toMeasure = ℓ.rPrime P X 𝔫 s t.toMeasure := by
-  rw [rPrimeTerm, ExpansionTerm.toMeasure_resample, boxMeanKernel, GField.resample_ofFun, rPrime]
+    (ℓ.rPrimeTerm P X 𝔫 R s t).toMeasure = ℓ.rPrimeAt P X 𝔫 R s t.toMeasure := by
+  rw [rPrimeTerm, ExpansionTerm.toMeasure_resample, boxMeasureAtKernel, GField.resample_ofFun,
+    rPrimeAt]
 
-/-- **The measure of `𝐑̄'_X` on a term is `𝐑̄'_X` of its measure** (Core, `eq:r-prime`), for a
+/-- **The measure of `𝐑̄'_X` on a term is `𝐑̄'^r_X` of its measure** (Core, `eq:r-prime`), for a
 positive term. -/
 theorem toMeasure_rPrimeGaugeTerm :
-    (ℓ.rPrimeGaugeTerm P X 𝔫 s t).toMeasure = ℓ.rPrimeGauge P X 𝔫 s t.toMeasure := by
-  rw [rPrimeGaugeTerm, ExpansionTerm.toMeasure_resample, boxMeanGaugeKernel,
-    GField.resample_ofFun, rPrimeGauge]
+    (ℓ.rPrimeGaugeTerm P X 𝔫 R s t).toMeasure = ℓ.rPrimeGaugeAt P X 𝔫 R s t.toMeasure := by
+  rw [rPrimeGaugeTerm, ExpansionTerm.toMeasure_resample, boxMeasureGaugeAtKernel,
+    GField.resample_ofFun, rPrimeGaugeAt]
 
 /-- **`𝐑'_X` keeps the positivity of a term** (Core, `lem:r-normalisation`(i)). -/
 theorem isPositive_rPrimeTerm {t : ExpansionTerm.{u} (GField G (C.cellNum n))}
-    (ht : t.IsPositive) : (ℓ.rPrimeTerm P X 𝔫 s t).IsPositive :=
+    (ht : t.IsPositive) : (ℓ.rPrimeTerm P X 𝔫 R s t).IsPositive :=
   ht.resample _ _
 
 variable [NeZero N]
 
-/-- **`𝐑'_X` keeps the mass of a term** (Core, `lem:r-normalisation`(ii), `f = 1`), where
-`𝒩^r_X > 0` for all `r`, almost everywhere for the term's measure `F τ` (`t.weighted`; it suffices
-where the integrand does not vanish, `ExpansionTerm.ae_weighted_of_ae_integrand_ne_zero`). -/
-theorem mass_rPrimeTerm (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
-    (hN : ∀ᵐ x ∂t.weighted, ∀ R, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
-    (ℓ.rPrimeTerm P X 𝔫 s t).mass = t.mass :=
-  t.mass_resample _ _ (ae_boxMeanKernel_apply_univ H hN)
+/-- **`𝐑'_X` keeps the mass of a term** (Core, `lem:r-normalisation`(ii), `f = 1`, at the
+orientation `r`), where `𝒩^r_X > 0` almost everywhere for the term's measure `F τ` (`t.weighted`;
+it suffices where the integrand does not vanish,
+`ExpansionTerm.ae_weighted_of_ae_integrand_ne_zero`). -/
+theorem mass_rPrimeTerm (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+    (hN : ∀ᵐ x ∂t.weighted, ℓ.boxNormaliser P X 𝔫 R s (t.toBlock x) ≠ 0) :
+    (ℓ.rPrimeTerm P X 𝔫 R s t).mass = t.mass :=
+  t.mass_resample _ _ (ae_boxMeasureAtKernel_apply_univ H hN)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : GField G (C.cellNum n) → E}
 
 /-- **`𝐑'_X` keeps the integral, against the complex measure of a term, of a function which does
 not read the field on the bonds with an end in `Λ_X`** (Core, `lem:r-normalisation`(ii), for
-complex measures), where `𝒩^r_X > 0` for all `r`, for almost every field of the term at which its
-integrand does not vanish (the carrier of `𝐓[F]`); the term form of `Label.integral_rPrime`. -/
-theorem complexIntegral_rPrimeTerm (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
-    (hN : t.AEOnSupport fun V ↦ ∀ R, ℓ.boxNormaliser P X 𝔫 R s V ≠ 0)
+complex measures, at the orientation `r`), where `𝒩^r_X > 0` for almost every field of the term at
+which its integrand does not vanish (the carrier of `𝐓[F]`); the term form of
+`Label.integral_rPrimeAt`. -/
+theorem complexIntegral_rPrimeTerm (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+    (hN : t.AEOnSupport fun V ↦ ℓ.boxNormaliser P X 𝔫 R s V ≠ 0)
     (hf : StronglyMeasurable f)
     (hfB : ∀ v V, f (GField.glue (ℓ.treatedBoxBonds P X) v V) = f V) :
-    (ℓ.rPrimeTerm P X 𝔫 s t).complexIntegral f = t.complexIntegral f :=
+    (ℓ.rPrimeTerm P X 𝔫 R s t).complexIntegral f = t.complexIntegral f :=
   t.complexIntegral_resample_of_glue _ _
-    (hN.mono fun _ ↦ boxMeanKernel_apply_univ H) hf hfB
+    (hN.mono fun _ ↦ boxMeasureAtKernel_apply_univ H) hf hfB
 
 /-- **`𝐑̄'_X` and `𝐑'_X` give the same integral, against the complex measure of a term, to a gauge
-invariant function** (Core, `lem:r-normalisation`(iii), for complex measures): to every strongly
-measurable function invariant under the gauge transformations of the points of `T^{(n)}` in
-`Λ_X`; the term form of `Label.integral_rPrimeGauge`. -/
-theorem complexIntegral_rPrimeGaugeTerm (H : ℓ.IsBoxMeanMeasurable P X 𝔫 s)
+invariant function** (Core, `lem:r-normalisation`(iii), for complex measures, at the orientation
+`r`): to every strongly measurable function invariant under the gauge transformations of the
+points of `T^{(n)}` in `Λ_X`; the term form of `Label.integral_rPrimeGaugeAt`. -/
+theorem complexIntegral_rPrimeGaugeTerm (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
     (hf : StronglyMeasurable f)
     (hfA : ∀ u ∈ GaugeTransform.trivialOff (K := G.carrier) (n := C.cellNum n)
       (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n))), ∀ W, f (u • W) = f W) :
-    (ℓ.rPrimeGaugeTerm P X 𝔫 s t).complexIntegral f =
-      (ℓ.rPrimeTerm P X 𝔫 s t).complexIntegral f := by
-  rw [rPrimeGaugeTerm, boxMeanGaugeKernel_eq_smulAverage H]
+    (ℓ.rPrimeGaugeTerm P X 𝔫 R s t).complexIntegral f =
+      (ℓ.rPrimeTerm P X 𝔫 R s t).complexIntegral f := by
+  rw [rPrimeGaugeTerm, boxMeasureGaugeAtKernel_eq_smulAverage H]
   exact t.complexIntegral_resample_smulAverage _ _ _ ae_boxGaugeHaar_mem_trivialOff
     containsBondsAt_treatedBoxBonds hf hfA
 

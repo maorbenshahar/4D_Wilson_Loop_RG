@@ -194,8 +194,8 @@ instance isMarkovKernel_resampleKernelProd [∀ i, IsMarkovKernel (κ i)]
 
 /-- **Every kernel of a product of disjoint resamplings is read at the field before the
 product** (Core, `eq:r-term`: the laws `ν̄_X(·; p^out(s))` and `ν_Y(·; p^out(s))` are all read at
-the old field; that they read only the field off their own box is `Label.boxMeanKernel_congr`,
-`Label.boxMeanGaugeKernel_congr`): at a field `V`, the product is that of the resamplings with the
+the old field; that they read only the field off their own box is `Label.boxKernelAt_congr`): at
+a field `V`, the product is that of the resamplings with the
 constant laws `κ i V`.  The resamplings of the other members change the field on their own sets
 only, which `κ i` does not read. -/
 theorem resampleKernelProd_apply_eq_const (h : DisjointResamplings I B κ) (V : GField G m) :

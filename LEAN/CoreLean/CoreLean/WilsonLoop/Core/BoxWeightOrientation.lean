@@ -268,6 +268,14 @@ theorem boxMeasureGaugeAtKernel_eq_smulAverage [NeZero N]
   rw [Kernel.smulAverage_apply, boxMeasureAtKernel_apply H, boxMeasureGaugeAtKernel_apply H,
     boxMeasureGaugeAt]
 
+/-- **The kernel `ν^r_X` is a probability measure** at an outer field where `𝒩^r_X ≠ 0` (Core,
+`lem:r-normalisation`(i)), under `IsBoxWeightMeasurable`. -/
+theorem boxMeasureAtKernel_apply_univ [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+    {V : GField G (C.cellNum n)} (hV : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    ℓ.boxMeasureAtKernel P X 𝔫 R s V Set.univ = 1 := by
+  rw [boxMeasureAtKernel_apply H]
+  exact (isProbabilityMeasure_boxMeasureAt hV).measure_univ
+
 /-- **The kernel `ν^r_X` is almost surely a probability measure** where `𝒩^r_X ≠ 0` almost
 surely (Core, `lem:r-normalisation`(i)), along any map `f` to the outer fields, under
 `IsBoxWeightMeasurable`. -/
@@ -275,9 +283,7 @@ theorem ae_boxMeasureAtKernel_apply_univ [NeZero N] (H : ℓ.IsBoxWeightMeasurab
     {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → GField G (C.cellNum n)}
     (hN : ∀ᵐ x ∂μ, ℓ.boxNormaliser P X 𝔫 R s (f x) ≠ 0) :
     ∀ᵐ x ∂μ, ℓ.boxMeasureAtKernel P X 𝔫 R s (f x) Set.univ = 1 :=
-  hN.mono fun _ hx ↦ by
-    rw [boxMeasureAtKernel_apply H]
-    exact (isProbabilityMeasure_boxMeasureAt hx).measure_univ
+  hN.mono fun _ hx ↦ boxMeasureAtKernel_apply_univ H hx
 
 end Kernels
 
@@ -322,6 +328,51 @@ theorem boxKernelAt_glue_of_disjoint (hX : ℓ.IsSmallOld P.toOperationParams X)
     ℓ.boxKernelAt P X 𝔫 R s b (GField.glue B v V) = ℓ.boxKernelAt P X 𝔫 R s b V :=
   boxKernelAt_congr hX (fun _ hc ↦
     GField.glue_of_notMem (Finset.disjoint_right.1 hB (Scales.mem_outerBonds.1 hc).1)) b
+
+/-! ### The operations of different components commute -/
+
+section Comm
+
+variable {Y : Finset (C.pi n ℓ.ord_le).Idx} {R' : SignedPerm (Fin 4)}
+  (hX : ℓ.IsSmallOld P.toOperationParams X) (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y)
+  (τ : Measure (GField G (C.cellNum n)))
+include hX hY hXY
+
+/-- **The resamplings of the boxes of two distinct small and old components commute** (Core, the
+remark after `def:r-operation`), each at its own orientation and with the kernel `ν̄` or `ν` at each
+box: the boxes have no bond in common, and the kernel of each box does not read the field on the
+other (`boxKernelAt_glue_of_disjoint`). -/
+theorem resample_boxKernelAt_comm (b b' : Bool) :
+    GField.resample _ (ℓ.boxKernelAt P X 𝔫 R s b)
+        (GField.resample _ (ℓ.boxKernelAt P Y 𝔫 R' s b') τ) =
+      GField.resample _ (ℓ.boxKernelAt P Y 𝔫 R' s b')
+        (GField.resample _ (ℓ.boxKernelAt P X 𝔫 R s b) τ) :=
+  GField.resample_comm _ _ (hX.disjoint_treatedBoxBonds hY hXY)
+    (boxKernelAt_glue_of_disjoint hX (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) b)
+    (boxKernelAt_glue_of_disjoint hY (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm) b')
+    τ
+
+/-- **`𝐑'^r_X` and `𝐑'^{r'}_Y` commute** for distinct small and old components `X`, `Y` (Core, the
+remark after `def:r-operation`). -/
+theorem rPrimeAt_comm :
+    ℓ.rPrimeAt P X 𝔫 R s (ℓ.rPrimeAt P Y 𝔫 R' s τ) =
+      ℓ.rPrimeAt P Y 𝔫 R' s (ℓ.rPrimeAt P X 𝔫 R s τ) := by
+  simpa only [rPrimeAt_eq_resample] using resample_boxKernelAt_comm hX hY hXY τ false false
+
+/-- **`𝐑̄'^r_X` and `𝐑̄'^{r'}_Y` commute** for distinct small and old components `X`, `Y`. -/
+theorem rPrimeGaugeAt_comm :
+    ℓ.rPrimeGaugeAt P X 𝔫 R s (ℓ.rPrimeGaugeAt P Y 𝔫 R' s τ) =
+      ℓ.rPrimeGaugeAt P Y 𝔫 R' s (ℓ.rPrimeGaugeAt P X 𝔫 R s τ) := by
+  simpa only [rPrimeGaugeAt_eq_resample] using resample_boxKernelAt_comm hX hY hXY τ true true
+
+/-- **`𝐑̄'^r_X` and `𝐑'^{r'}_Y` commute** for distinct small and old components `X`, `Y`. -/
+theorem rPrimeGaugeAt_rPrimeAt_comm :
+    ℓ.rPrimeGaugeAt P X 𝔫 R s (ℓ.rPrimeAt P Y 𝔫 R' s τ) =
+      ℓ.rPrimeAt P Y 𝔫 R' s (ℓ.rPrimeGaugeAt P X 𝔫 R s τ) := by
+  simpa only [rPrimeAt_eq_resample, rPrimeGaugeAt_eq_resample] using
+    resample_boxKernelAt_comm hX hY hXY τ true false
+
+end Comm
 
 /-! ### The normalisation at a fixed orientation (`lem:r-normalisation`) -/
 

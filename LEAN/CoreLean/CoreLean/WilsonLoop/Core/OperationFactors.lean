@@ -284,7 +284,7 @@ abbrev boxMinimiserAt (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNu
 /-- **The hypotheses under which the factor of the box of `X` is a Borel function** of the data:
 `U_{n,X}` is continuous where it is defined (`IsFreeMinimiserContinuous`, for `χ_{n,Λ}`; the parent
 it shares with the hypotheses `Label.IsBoxWeightMeasurable` of the weight and the measure of the box
-at the same `r`, and `Label.IsBoxMeanMeasurable` of its measures for every `r`), and `U^r_0` is a
+at the same `r`), and `U^r_0` is a
 Borel function of the field where it is defined (`IsBoxMinimiserMeasurableAt`). -/
 structure IsBoxMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop extends
     𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) where

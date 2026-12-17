@@ -55,15 +55,11 @@ of a term, with the integrand multiplied by the uniform weight `384^{-#component
   same (`toMeasure_rOperationMean`); the indexing here is finer.
 * **The orientations of distinct terms are independent**: the mean is taken in each term, inside
   the sum over the terms (`∑_t 𝔼_r`), so the choice type of a term reads only its own label.
-* **The measures of the box.**  The layer (i) forms the operations `𝐑_X` with the measures
-  `Label.boxMean`, `Label.boxMeanGauge` of the earlier definition of the Core (`ν_X` the mean of
-  the `ν^r_X`), and reads `r` only in the factors `Π^Θ_X`, `P_X`.  The restructured Core uses
-  `ν^{r_X}_X` (`Label.rPrimeAt`, `Core/BoxWeightOrientation.lean`).  Until the layer (i) moves to
-  it, the mean here is the mean over `r` of the factors, with the earlier `𝐑_X` (ledger #626).
-  The statements of this file read the layer (i) only through `CoreTerm.rOperationMeasure` and
-  the lemmas on it, so their text stands unchanged when it moves; their hypotheses change with
-  it, since the fields of `CoreTerm.IsRIntegralsSetting` (`isBoxMeanMeasurable`, and
-  `BoxNormaliserNeZero` over all isometries) are those of the earlier mean.
+* **One orientation per component, in all its factors.**  At a choice `r`, the layer (i) forms
+  the factors `Π^Θ_X`, `P_X` and the measures `ν^{r_X}_X`, `ν̄^{r_X}_X` of `𝐑_X` (`Label.rPrimeAt`,
+  `Label.rPrimeGaugeAt`) with the same orientation `r_X`, as the Core's "use it in all factors of
+  `X`, including `χ'`, `G_{r_X}` and both measures"; the hypotheses of `lem:r-integrals`
+  (`CoreTerm.IsRIntegralsSetting`) are asked at each choice.
 * The parameters `P`, `hL`, `𝔫`, `s`, `c`, `𝔱` are those of the layer (i).
 
 ## References
@@ -155,10 +151,7 @@ variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ} 
 
 /-- **The mean operation on one term** (Core, `def:r-operation`(iv), `eq:joint-operation`):
 `𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}`, the uniform average over the choices `r` of the orientations
-of the small and old components of `τ_t` of the operation at `r` (`rOperationMeasure`).  The
-operation at `r` still has the earlier `𝐑_X` (`Label.boxMean`), so this is the Core's `𝔼_r` only in
-its total mass and in the integrals of functions which do not read the boxes; the Core's
-`ν^{r_X}_X` is the follow-up (S3b). -/
+of the small and old components of `τ_t` of the operation at `r` (`rOperationMeasure`). -/
 def rOperationMeanMeasure : Measure (GField G (C.cellNum n)) :=
   (Fintype.card (t.label.Orientations P.toOperationParams) : ℝ≥0∞)⁻¹ •
     ∑ r : t.label.Orientations P.toOperationParams, t.rOperationMeasure P hL 𝔫 r.extend s
@@ -194,9 +187,7 @@ orientations of the small and old components of `τ_t` (`Label.Orientations`) an
 `𝒳` and `𝒳₁` (`Label.SmallOldChoice`); the term `(t, r, ρ)` is the term of the layer (i) at the
 orientations `r` (`CoreTerm.rOperationCoreTerm`) with the integrand multiplied by the weight
 `384^{-#components}` (`Label.orientationWeight`).  The couplings are those of `ϱ`.  Its measure is
-`∑_t 𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` (`toMeasure_rOperationMean`), with the earlier `𝐑_X`
-(`Label.boxMean`): it is the Core's `𝔼_r` only in its total mass and in the integrals of functions
-which do not read the boxes; the Core's `ν^{r_X}_X` is the follow-up (S3b). -/
+`∑_t 𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` (`toMeasure_rOperationMean`). -/
 def rOperationMean : Density C G n where
   Index := Σ i : ϱ.Index, (ϱ.term i).label.Orientations P.toOperationParams ×
     (ϱ.term i).label.SmallOldChoice P.toOperationParams
@@ -237,10 +228,7 @@ theorem toMeasure_rOperationMean_term (i : ϱ.Index)
 /-- **The measure of the mean is `∑_t 𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}`** (Core,
 `def:r-operation`(iv)), for every density: the sum over the terms of
 `CoreTerm.rOperationMeanMeasure`.  For a positive density this is the Core's formula; in general it
-is the identity of the measures `toMeasure` of the parts `(Re F)⁺` of the terms.  The operations
-`𝐑_X` are the earlier ones (`Label.boxMean`), so this is the Core's measure only in its total mass
-and in the integrals of functions which do not read the boxes; the Core's `ν^{r_X}_X` is the
-follow-up (S3b). -/
+is the identity of the measures `toMeasure` of the parts `(Re F)⁺` of the terms. -/
 theorem toMeasure_rOperationMean :
     (ϱ.rOperationMean P hL 𝔫 s c 𝔱).toMeasure =
       Measure.sum fun i ↦ (ϱ.term i).rOperationMeanMeasure P hL 𝔫 s := by
