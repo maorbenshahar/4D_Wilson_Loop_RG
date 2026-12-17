@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
-import CoreLean.WilsonLoop.Core.TranslationCovariance
+import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 
 /-!

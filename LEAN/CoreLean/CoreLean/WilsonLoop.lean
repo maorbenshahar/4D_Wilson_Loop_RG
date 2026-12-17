@@ -53,6 +53,7 @@ import CoreLean.WilsonLoop.Core.BackgroundOperators
 import CoreLean.WilsonLoop.Core.BallCubes
 import CoreLean.WilsonLoop.Core.BareCosetConfigSymmetry
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
+import CoreLean.WilsonLoop.Core.BareCosetTranslation
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
@@ -134,6 +135,7 @@ import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 import CoreLean.WilsonLoop.Core.CosetLevelFunctional
 import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry
+import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 import CoreLean.WilsonLoop.Core.CovariantInsertion
@@ -777,6 +779,7 @@ import CoreLean.WilsonLoop.Core.WeightedPairingStar
 import CoreLean.WilsonLoop.Core.WindowCosetTerm
 import CoreLean.WilsonLoop.Core.WindowIdentity
 import CoreLean.WilsonLoop.Core.WindowLevelLift
+import CoreLean.WilsonLoop.Core.WindowLift
 import CoreLean.WilsonLoop.Core.WindowLimit
 import CoreLean.WilsonLoop.Core.WordExpansionOrderZero
 import CoreLean.WilsonLoop.Core.WordExpansionStep
