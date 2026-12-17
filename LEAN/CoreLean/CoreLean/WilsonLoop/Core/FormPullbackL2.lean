@@ -187,6 +187,14 @@ theorem ofLp_formPullbackL2_apply (f : LieSpace.L2 hG (Fin 4 × Site n)) (b : Fi
     (h.formPullbackL2 hG hV f).ofLp b = h.pullbackWeight hG hV b (f.ofLp (h.imageBond b)) :=
   rfl
 
+/-- **The pull-back of the `ℓ²` `1`-forms is that of the functions with values in `𝔤` on the
+bonds** (`LatticeSymm.lieFormPullback`), read on any set `T` of positive bonds and its pre-image
+`T'`. -/
+theorem ofLp_formPullbackL2_eq_lieFormPullback (T T' : Finset (Fin 4 × Site n))
+    (hT : ∀ b, h.imageBond b ∈ T ↔ b ∈ T') (f : LieSpace.L2 hG (Fin 4 × Site n)) (b : T') :
+    (h.formPullbackL2 hG hV f).ofLp b = h.lieFormPullback hG hV T T' hT (fun c ↦ f.ofLp c) b :=
+  rfl
+
 variable (hG h hV)
 
 /-- **The pull-back of the `ℓ²` `1`-forms is that of upstream's `1`-forms**:
@@ -198,6 +206,15 @@ theorem valForm1L2_formPullbackL2 (f : LieSpace.L2 hG (Fin 4 × Site n)) :
   rw [h.formPullback_apply V _ (μ, x), LieSpace.valForm1L2_apply, ofLp_formPullbackL2_apply,
     val_pullbackWeight]
   rfl
+
+/-- **The pull-back along `h⁻¹` at `hV` undoes the pull-back along `h` at `V`**
+(`LatticeSymm.formPullback_formPullback_inv`). -/
+theorem formPullbackL2_inv (hV' : LatticeKappa.IsGField G (AverageHolo.act h.bond V)) :
+    h⁻¹.formPullbackL2 hG hV' = (h.formPullbackL2 hG hV).symm := by
+  refine LinearIsometryEquiv.ext fun f ↦ ?_
+  rw [LinearIsometryEquiv.eq_symm_apply,
+    ← LieSpace.projForm1L2_valForm1L2 (h.formPullbackL2 hG hV _), valForm1L2_formPullbackL2,
+    valForm1L2_formPullbackL2, formPullback_formPullback_inv, LieSpace.projForm1L2_valForm1L2]
 
 /-- **The pull-back commutes with the projection onto `𝔤`**: `proj (h^*_V B) = h^*_V (proj B)` for
 every `1`-form `B` (`LatticeSymm.pullbackWeight_proj`). -/

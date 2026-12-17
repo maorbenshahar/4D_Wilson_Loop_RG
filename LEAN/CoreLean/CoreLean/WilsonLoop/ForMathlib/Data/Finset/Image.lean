@@ -15,6 +15,6 @@ variable {α β : Type*}
 @[simp]
 theorem mem_finsetCongr (e : α ≃ β) (s : Finset α) (b : β) :
     b ∈ e.finsetCongr s ↔ e.symm b ∈ s := by
-  simp [finsetCongr_apply]
+  rw [finsetCongr_apply, Finset.mem_map_equiv]
 
 end Equiv

@@ -295,6 +295,18 @@ theorem det_blochBlockMap_finsetCongr (e : V ≃ₗᵢ[ℝ] V') (hψ : ψ₀'.co
     blochBlock_finsetCongr e.toLinearEquiv hψ he j]
   exact LinearMap.det_compress_map_of_semiconj e (fun v ↦ (hf v).symm) _
 
+/-- `det_blochBlockMap_finsetCongr` with the image of `j` given as any `j'` equal to it, so that it
+may be one which is equal without being so by definition (along the identity, `j` itself). -/
+theorem det_blochBlockMap_of_eq_finsetCongr (e : V ≃ₗᵢ[ℝ] V') (hψ : ψ₀'.compAddMonoidHom R = ψ₀)
+    (he : ρ.IsKerIntertwining (ρ'.comp (R : G →+ G').toMultiplicative) ψ₀
+      (e.toLinearEquiv : V →ₗ[ℝ] V'))
+    (hf : ∀ v, f' (e v) = e (f v)) (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀))
+    {j' : Finset (AddChar G' ℂ ⧸ AddSubgroup.zmultiples ψ₀')}
+    (hj : j' = (cosetAddEquiv R hψ).toEquiv.finsetCongr j) :
+    LinearMap.det (blochBlockMap ρ' ρ' ψ₀' f' j') = LinearMap.det (blochBlockMap ρ ρ ψ₀ f j) := by
+  subst hj
+  exact det_blochBlockMap_finsetCongr e hψ he hf j
+
 /-- **The coset sums over the pairs `{𝒪, -𝒪}` of conjugate operators along an isomorphism of the
 groups are equal**: under the hypotheses of `det_blochBlockMap_finsetCongr`, the sums over the
 pairs `{𝒪, -𝒪}` with `𝒪 ≠ ℤψ₀'` and `𝒪 ≠ ℤψ₀` of any function `F` of the determinants of the blocks
@@ -321,10 +333,10 @@ theorem det_blochBlockMap_of_apply_eq {ρ' : Representation ℝ (Multiplicative 
     (e : V ≃ₗᵢ[ℝ] V') (he : ρ.IsKerIntertwining ρ' ψ₀ (e.toLinearEquiv : V →ₗ[ℝ] V'))
     (hf : ∀ v, f' (e v) = e (f v)) (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     LinearMap.det (blochBlockMap ρ' ρ' ψ₀ f' j) = LinearMap.det (blochBlockMap ρ ρ ψ₀ f j) := by
-  have h := det_blochBlockMap_finsetCongr (R := AddEquiv.refl G) (ψ₀ := ψ₀) (ψ₀' := ψ₀) e rfl he
-    hf j
-  erw [cosetAddEquiv_refl, Equiv.finsetCongr_refl] at h
-  exact h
+  have hψ : ψ₀.compAddMonoidHom (AddEquiv.refl G : G →+ G) = ψ₀ := AddChar.ext _ _ fun _ ↦ rfl
+  refine det_blochBlockMap_of_eq_finsetCongr e hψ he hf j ?_
+  simp only [cosetAddEquiv_refl, AddEquiv.toEquiv_eq_coe, Equiv.finsetCongr_apply]
+  exact Finset.map_refl.symm
 
 end InnerProduct
 
