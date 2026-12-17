@@ -20,19 +20,20 @@ identity plus a strictly lower triangular map, hence invertible, and `Q` is onto
 
 ## Main statements
 
-* `LinearMap.pow_eq_zero_of_lowerTriangular`, `LinearMap.isNilpotent_of_lowerTriangular`: a
-  strictly lower triangular endomorphism for a bounded grading is nilpotent.
+* `Module.End.pow_eq_zero_of_strictLowerTriangular`,
+  `Module.End.isNilpotent_of_strictLowerTriangular`: a strictly lower triangular endomorphism for a
+  bounded grading is nilpotent.
 * `LinearMap.surjective_of_unitriangular`: a linear map with a unitriangular lift is onto.
 -/
 
-namespace LinearMap
+namespace Module.End
 
-variable {R M ι : Type*} [Semiring R] [AddCommGroup M] [Module R M]
+variable {R M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 
 /-- **A strictly lower triangular endomorphism for a grading bounded by `n` has `f ^ n = 0`**:
 if `(f v) i = 0` whenever `v` vanishes at the indices of grade less than `s i`, then `(f ^ r) v`
 vanishes at the indices of grade less than `r`. -/
-theorem pow_eq_zero_of_lowerTriangular (f : Module.End R (ι → M)) (s : ι → ℕ) {n : ℕ}
+theorem pow_eq_zero_of_strictLowerTriangular (f : Module.End R (ι → M)) (s : ι → ℕ) {n : ℕ}
     (hn : ∀ i, s i < n) (hf : ∀ v i, (∀ i', s i' < s i → v i' = 0) → f v i = 0) : f ^ n = 0 := by
   have key : ∀ r v i, s i < r → (f ^ r) v i = 0 := by
     intro r
@@ -46,17 +47,23 @@ theorem pow_eq_zero_of_lowerTriangular (f : Module.End R (ι → M)) (s : ι →
   exact key n v i (hn i)
 
 /-- **A strictly lower triangular endomorphism for a grading of a finite index set is
-nilpotent** (`pow_eq_zero_of_lowerTriangular`). -/
-theorem isNilpotent_of_lowerTriangular [Finite ι] (f : Module.End R (ι → M)) (s : ι → ℕ)
+nilpotent** (`pow_eq_zero_of_strictLowerTriangular`). -/
+theorem isNilpotent_of_strictLowerTriangular [Finite ι] (f : Module.End R (ι → M)) (s : ι → ℕ)
     (hf : ∀ v i, (∀ i', s i' < s i → v i' = 0) → f v i = 0) : IsNilpotent f := by
   obtain ⟨n, hn⟩ := Finite.bddAbove_range s
-  exact ⟨n + 1, pow_eq_zero_of_lowerTriangular f s
+  exact ⟨n + 1, pow_eq_zero_of_strictLowerTriangular f s
     (fun i ↦ Nat.lt_succ_of_le (hn (Set.mem_range_self i))) hf⟩
+
+end Module.End
+
+namespace LinearMap
+
+variable {R M ι : Type*} [Semiring R] [AddCommGroup M] [Module R M]
 
 /-- **A linear map with a unitriangular lift is onto**: if `Q : V → (ι → M)`, `ι` finite and
 graded by `s`, has maps `E i : M → V` with `(Q (E i' x)) i = Pi.single i' x i` whenever
 `s i ≤ s i'`, then `Q` is onto.  The composite `Q ∘ Σ_i E i` is the identity plus a strictly
-lower triangular map (`isNilpotent_of_lowerTriangular`), hence invertible
+lower triangular map (`Module.End.isNilpotent_of_strictLowerTriangular`), hence invertible
 (`IsNilpotent.isUnit_one_add`). -/
 theorem surjective_of_unitriangular [Finite ι] [DecidableEq ι] {V : Type*} [AddCommGroup V]
     [Module R V] (Q : V →ₗ[R] ι → M) (E : ι → M →ₗ[R] V) (s : ι → ℕ)
@@ -76,7 +83,7 @@ theorem surjective_of_unitriangular [Finite ι] [DecidableEq ι] {V : Type*} [Ad
       Finset.sum_congr rfl fun i' _ ↦ e i', ← Finset.sum_apply, Finset.univ_sum_single,
       one_apply_eq_self, sub_self]
   have hu : IsUnit (Q ∘ₗ E') := by
-    simpa [f] using (isNilpotent_of_lowerTriangular f s hf).isUnit_one_add
+    simpa [f] using (Module.End.isNilpotent_of_strictLowerTriangular f s hf).isUnit_one_add
   intro w
   obtain ⟨v, hv⟩ := ((Module.End.isUnit_iff _).1 hu).2 w
   exact ⟨E' v, hv⟩

@@ -1,5 +1,6 @@
 import CoreLean.MultiscaleAverages
 import CoreLean.RelativeAverageStraight
+import CoreLean.SFCovariance
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
 import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Blocks
@@ -25,11 +26,20 @@ the blocks tile the torus, since `nn j = L · nn (j + 1)`
 `𝔤`-valued forms, so the compression of `L² Q(1)` to the `𝔤`-valued forms is onto
 (`WilsonLoop.surjective_compressForm1L2_Qstep_one`).
 
+The spread steps `spreadStep j = L² faceSpread` compose to the *composite face spread*
+`spreadComp j` from `T^{(j)}` to `T^{(0)}`, a right inverse of the composite average `Q_j(1)`
+(`SequenceBondAverageOnto.lean`).  A face site and the next site in the direction `μ` lie in the
+blocks of `y` and `y + e_μ` (`faceSite_add_unit`), and the face spread is carried by the face
+sites of the bonds of `C` (`exists_faceSite_of_faceSpread_ne_zero`), so that the spread of a form
+stays on the bonds between the blocks of its bonds.
+
 ## Main definitions
 
 * `CoreLean.MultiscaleAverages.faceSite`: the site `Ly + p_⊥ + h e_μ` on the middle face of the
   block `B(Ly)` transverse to `μ`.
 * `CoreLean.MultiscaleAverages.faceSpread`: the right inverse of `L² Q(1)`.
+* `CoreLean.MultiscaleAverages.spreadStep`, `CoreLean.MultiscaleAverages.spreadComp`: the right
+  inverse `L² faceSpread` of `Q(1)`, and the composite of these from `T^{(j)}` to `T^{(0)}`.
 
 ## Main statements
 
@@ -37,8 +47,13 @@ the blocks tile the torus, since `nn j = L · nn (j + 1)`
 * `CoreLean.MultiscaleAverages.faceSpread_apply_faceSite`,
   `CoreLean.MultiscaleAverages.faceSpread_apply_eq_zero`: the face spread is `L⁻¹ C_μ(y)` on the
   face sites of the block of `y`, and `0` elsewhere.
+* `CoreLean.MultiscaleAverages.exists_faceSite_of_faceSpread_ne_zero`: the face spread is carried
+  by the face sites of the bonds of `C`.
+* `CoreLean.MultiscaleAverages.faceSite_add_unit`: the bond of a face site joins the block of `y`
+  to that of `y + e_μ`.
 * `CoreLean.MultiscaleAverages.sq_smul_Qstep_one_apply`: `L² Q(1)` is the straight average.
-* `CoreLean.MultiscaleAverages.Qstep_one_faceSpread`: `L² Q(1) ∘ faceSpread = 1`.
+* `CoreLean.MultiscaleAverages.Qstep_one_faceSpread`, `Qstep_one_spreadStep`:
+  `L² Q(1) ∘ faceSpread = Q(1) ∘ spreadStep = 1`.
 * `CoreLean.GaugeGroup.LieSpace.surjective_compressForm1L2_of_rightInverse`: a compression is onto
   if the map has a right inverse preserving the `𝔤`-valued forms.
 * `CoreLean.WilsonLoop.surjective_compressForm1L2_Qstep_one`: **the compression of `L² Q(1)` to the
@@ -168,6 +183,22 @@ theorem faceSite_eq_faceSite_iff (hj : j < k) (μ : Fin 4) {y y' : Site (nn h m 
       push_cast
       constructor <;> omega
 
+/-- **The bond of a face site leaves the block**: for `j < k`, the next site
+`Ly + p_⊥ + h e_μ + e_μ` after the face site of `B(Ly)` is the site `L(y + e_μ) + p_⊥ - h e_μ` of
+the next block. -/
+theorem faceSite_add_unit (hj : j < k) (μ : Fin 4) (y : Site (nn h m k (j + 1))) (p : Pts h) :
+    faceSite h m k j μ y p + unit _ μ =
+      ofs (up h m k j (y + unit _ μ)) (Function.update (offP h p) μ (-h)) := by
+  rw [faceSite, ← RegularAverages.ofs1, ← SFCov.ofs_up_single h m k j hj, ofs_ofs]
+  congr 1
+  funext σ
+  by_cases hσ : σ = μ
+  · subst hσ
+    simp only [Pi.add_apply, Function.update_self, Pi.single_eq_same]
+    push_cast
+    ring
+  · simp [Function.update_of_ne hσ, Pi.single_eq_of_ne hσ]
+
 variable (h m k j) in
 /-- **The face spread**, a right inverse of the straight average (our construction, not in the
 sources; it witnesses the ontoness implicit in Core `prop:momentum-space`(iv)): the `1`-form `C`
@@ -205,6 +236,20 @@ theorem faceSpread_apply_eq_zero (C : Form1 N (nn h m k (j + 1))) {μ : Fin 4}
     {s : Site (nn h m k j)} (hs : ∀ y p, s ≠ faceSite h m k j μ y p) :
     faceSpread h m k j C μ s = 0 := by
   simp [faceSpread_apply, hs]
+
+/-- **The face spread is carried by the face sites of the bonds of `C`**: `faceSpread C` is
+nonzero only at the face sites `Ly + p_⊥ + h e_μ` of the blocks of the bonds `(y, μ)` at which
+`C` is nonzero. -/
+theorem exists_faceSite_of_faceSpread_ne_zero {C : Form1 N (nn h m k (j + 1))} {μ : Fin 4}
+    {s : Site (nn h m k j)} (hs : faceSpread h m k j C μ s ≠ 0) :
+    ∃ y p, s = faceSite h m k j μ y p ∧ C μ y ≠ 0 := by
+  by_contra H
+  push Not at H
+  refine hs ?_
+  rw [faceSpread_apply]
+  refine smul_eq_zero_of_right _ (Finset.sum_eq_zero fun y _ ↦ Finset.sum_eq_zero fun p _ ↦ ?_)
+  split_ifs with e
+  exacts [H y p e, rfl]
 
 /-- **The face spread of a `𝔤`-valued form is `𝔤`-valued.** -/
 theorem faceSpread_mem_lie {G : GaugeGroup N} (hG : G.LieInput) {C : Form1 N (nn h m k (j + 1))}
@@ -266,6 +311,37 @@ theorem Qstep_one_faceSpread (hj : j < k) (C : Form1 N (nn h m k (j + 1))) :
   convert one_smul ℂ (C μ y')
   push_cast at hL ⊢
   field_simp
+
+variable (h m k j) in
+/-- **The spread step** `L² faceSpread`, a right inverse of one step of the average at the trivial
+configuration (`Qstep_one_spreadStep`). -/
+def spreadStep : Form1 N (nn h m k (j + 1)) →ₗ[ℂ] Form1 N (nn h m k j) :=
+  (((2 * h + 1 : ℕ) : ℂ) ^ 2) • faceSpread h m k j
+
+theorem spreadStep_apply (C : Form1 N (nn h m k (j + 1))) :
+    spreadStep h m k j C = (((2 * h + 1 : ℕ) : ℂ) ^ 2) • faceSpread h m k j C :=
+  rfl
+
+/-- **The spread step is a right inverse of the step at the trivial configuration**: for `j < k`,
+`Q(1)(spreadStep C) = C` (`Qstep_one_faceSpread`). -/
+theorem Qstep_one_spreadStep (hj : j < k) (C : Form1 N (nn h m k (j + 1))) :
+    Qstep h m k j 1 (spreadStep h m k j C) = C := by
+  rw [spreadStep_apply, map_smul, Qstep_one_faceSpread hj]
+
+variable (h m k) in
+/-- **The composite face spread** from `T^{(j)}` to `T^{(0)}`: `spreadComp 0 = 1` and
+`spreadComp (j + 1) = spreadComp j ∘ spreadStep j`, a right inverse of the composite average
+`Q_j(1)` (`MultiscaleAverages.Qcomp_one_spreadComp`; our construction, not in the sources). -/
+def spreadComp : ∀ j, Form1 N (nn h m k j) →ₗ[ℂ] Form1 N (nn h m k 0)
+  | 0 => LinearMap.id
+  | j + 1 => spreadComp j ∘ₗ spreadStep h m k j
+
+@[simp]
+theorem spreadComp_zero : spreadComp (N := N) h m k 0 = LinearMap.id := rfl
+
+theorem spreadComp_succ (j : ℕ) :
+    spreadComp (N := N) h m k (j + 1) = spreadComp h m k j ∘ₗ spreadStep h m k j :=
+  rfl
 
 end MultiscaleAverages
 
