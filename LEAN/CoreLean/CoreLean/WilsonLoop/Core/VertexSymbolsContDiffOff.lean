@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
+import CoreLean.WilsonLoop.Core.VertexSymbols
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
 
 /-!
@@ -6,11 +6,12 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
 
 Supplement `S-prop:bare-polarisation`, Step 3 ("`θ₁(ℓ, ξ) - θ₁(ℓ, 0)` … a derivative in `ξ`"), and
 `S-lem:naive-continuum`: the symbols of the vertices of the local operators are trigonometric
-polynomials (`VertexSymbols.IsContDiff`), but those of the inverses, the propagators `s(p')⁻¹`, are
-singular at the zeros of their denominators.  The symbols of the families built from them by
-composites and inverses are smooth at the momenta where no internal line is singular.  This file
-gives the predicate that the four symbols of a family (`VertexSymbols`) are `C^n` off a singular
-set `S` of momenta, and its closure under all the operations on the symbols, inverses included.
+polynomials, smooth everywhere (`VertexSymbols.IsContDiff`, the case `S = ∅`), but those of the
+inverses, the propagators `s(p')⁻¹`, are singular at the zeros of their denominators.  The symbols
+of the families built from them by composites and inverses are smooth at the momenta where no
+internal line is singular.  This file gives the predicate that the four symbols of a family
+(`VertexSymbols`) are `C^n` off a singular set `S` of momenta, and its closure under all the
+operations on the symbols, inverses included.
 
 ## Main definitions
 
@@ -21,10 +22,11 @@ set `S` of momenta, and its closure under all the operations on the symbols, inv
 
 ## Main statements
 
-* `VertexSymbols.IsContDiff.isContDiffOff`: smooth symbols are smooth off any set.
-* `VertexSymbols.IsContDiffOff.add`, `.neg`, `.sub`, `.comp`, `.inverse`, `isContDiffOff_const`,
-  `.withSymbolZero`, `.mono`, `.of_le`: the closure under the operations on the symbols; an inverse
-  is smooth off `S` when its symbol at `0` is.
+* `VertexSymbols.IsContDiffOff.zero`, `.add`, `.neg`, `.sub`, `.comp`, `.inverse`,
+  `isContDiffOff_const`, `.withSymbolZero`, `.mono`, `.of_le`: the closure under the operations on
+  the symbols; an inverse is smooth off `S` when its symbol at `0` is.  The closure of the symbols
+  smooth everywhere (`VertexSymbols.IsContDiff`) is the case `S = ∅`
+  (`VertexSymbols.isContDiff_iff_isContDiffOff_empty`).
 
 ## Implementation notes
 
@@ -33,8 +35,8 @@ first order at the plane waves goes from the fibre `p'` to the fibre `p' + p`, t
 plane waves to `p' - p`, and the vertex of second order passes through `p' + p` or `p' - p`
 (`VertexSymbols.comp`, `VertexSymbols.inverse`).  These sets are stable under the Leibniz rules:
 in `τ.comp σ` the symbol `τ.s₁'` is read at `(p' + p, p)`, whose internal lines are `p' + p` and
-`p'`.  The smoothness is that of every linear form at the point (`WeaklyContDiffAt`), as in
-`VertexSymbols.IsContDiff`.
+`p'`.  The smoothness is that of every linear form at the point (`WeaklyContDiffAt`), which asks
+for no norm on the cells.
 -/
 
 open scoped ContDiff
@@ -76,14 +78,6 @@ structure IsContDiffOff (n : WithTop ℕ∞) (S : Set (EuclideanSpace ℝ (Fin 4
     WeaklyContDiffAt ℂ n (fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
       σ.s₂ x.1 x.2 μ ν X) (p', p)
 
-/-- **Smooth symbols are smooth off any set of momenta.** -/
-theorem IsContDiff.isContDiffOff {σ : VertexSymbols E D V' D' W'} (hσ : σ.IsContDiff n)
-    (S : Set (EuclideanSpace ℝ (Fin 4))) : σ.IsContDiffOff n S where
-  weaklyContDiffAt_f₀ p' _ := hσ.weaklyContDiff_f₀.weaklyContDiffAt p'
-  weaklyContDiffAt_s₁ ν X p' p _ _ := (hσ.weaklyContDiff_s₁ ν X).weaklyContDiffAt (p', p)
-  weaklyContDiffAt_s₁' μ X p' p _ _ := (hσ.weaklyContDiff_s₁' μ X).weaklyContDiffAt (p', p)
-  weaklyContDiffAt_s₂ μ ν X p' p _ _ _ := (hσ.weaklyContDiff_s₂ μ ν X).weaklyContDiffAt (p', p)
-
 namespace IsContDiffOff
 
 variable {σ σ' : VertexSymbols E D V' D' W'} {τ : VertexSymbols E D' W' D'' U'}
@@ -106,8 +100,11 @@ theorem mono (hσ : σ.IsContDiffOff n S) (hST : S ⊆ T) : σ.IsContDiffOff n T
     hσ.weaklyContDiffAt_s₂ μ ν X p' p (fun h ↦ hp' (hST h)) (fun h ↦ hp'p (hST h))
       fun h ↦ hp'p' (hST h)
 
-theorem zero : (0 : VertexSymbols E D V' D' W').IsContDiffOff n S :=
-  IsContDiff.zero.isContDiffOff S
+theorem zero : (0 : VertexSymbols E D V' D' W').IsContDiffOff n S where
+  weaklyContDiffAt_f₀ _ _ := weaklyContDiffAt_const 0
+  weaklyContDiffAt_s₁ _ _ _ _ _ _ := weaklyContDiffAt_const 0
+  weaklyContDiffAt_s₁' _ _ _ _ _ _ := weaklyContDiffAt_const 0
+  weaklyContDiffAt_s₂ _ _ _ _ _ _ _ _ := weaklyContDiffAt_const 0
 
 theorem add (hσ : σ.IsContDiffOff n S) (hσ' : σ'.IsContDiffOff n S) :
     (σ + σ').IsContDiffOff n S where

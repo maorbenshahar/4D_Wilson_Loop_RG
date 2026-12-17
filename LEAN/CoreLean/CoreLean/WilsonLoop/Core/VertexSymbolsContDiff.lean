@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.VertexSymbols
+import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 
 /-!
@@ -18,9 +18,13 @@ as `Core/VertexSymbolsContinuous.lean` does for continuity.
 
 ## Main statements
 
+* `VertexSymbols.isContDiff_iff_isContDiffOff_empty`: the symbols are `C^n` iff they are `C^n` off
+  the empty set of momenta (`VertexSymbols.IsContDiffOff`);
+  `VertexSymbols.IsContDiff.isContDiffOff`: then they are `C^n` off any set.
 * `VertexSymbols.IsContDiff.add`, `.neg`, `.sub`, `.comp`, `isContDiff_const`, `.withSymbolZero`,
   `.of_le`: the `C^n` symbols are closed under the operations on the symbols, except the inverses,
-  whose symbols at `0` are singular.
+  whose symbols at `0` are singular; these are the closure properties of
+  `VertexSymbols.IsContDiffOff` for `S = ∅`.
 
 ## Implementation notes
 
@@ -67,81 +71,63 @@ structure IsContDiff (n : WithTop ℕ∞) (σ : VertexSymbols E D V' D' W') : Pr
     WeaklyContDiff ℂ n fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
       σ.s₂ x.1 x.2 μ ν X
 
+/-- **Symbols `C^n` everywhere are the symbols `C^n` off the empty set of momenta**: a map is
+weakly `C^n` iff it is weakly `C^n` at every point
+(`weaklyContDiff_iff_forall_weaklyContDiffAt`). -/
+theorem isContDiff_iff_isContDiffOff_empty {σ : VertexSymbols E D V' D' W'} :
+    σ.IsContDiff n ↔ σ.IsContDiffOff n ∅ := by
+  refine ⟨fun h ↦ ⟨fun p' _ ↦ h.1.weaklyContDiffAt p',
+    fun ν X p' p _ _ ↦ (h.2 ν X).weaklyContDiffAt (p', p),
+    fun μ X p' p _ _ ↦ (h.3 μ X).weaklyContDiffAt (p', p),
+    fun μ ν X p' p _ _ _ ↦ (h.4 μ ν X).weaklyContDiffAt (p', p)⟩, fun h ↦ ⟨?_, fun ν X ↦ ?_,
+    fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩⟩ <;> rw [weaklyContDiff_iff_forall_weaklyContDiffAt]
+  · exact fun p' ↦ h.1 p' (Set.notMem_empty _)
+  · exact fun x ↦ h.2 ν X x.1 x.2 (Set.notMem_empty _) (Set.notMem_empty _)
+  · exact fun x ↦ h.3 μ X x.1 x.2 (Set.notMem_empty _) (Set.notMem_empty _)
+  · exact fun x ↦ h.4 μ ν X x.1 x.2 (Set.notMem_empty _) (Set.notMem_empty _) (Set.notMem_empty _)
+
 namespace IsContDiff
 
 variable {σ σ' : VertexSymbols E D V' D' W'} {τ : VertexSymbols E D' W' D'' U'}
 
-theorem of_le (hσ : σ.IsContDiff n) (h : m ≤ n) : σ.IsContDiff m where
-  weaklyContDiff_f₀ := hσ.weaklyContDiff_f₀.of_le h
-  weaklyContDiff_s₁ ν X := (hσ.weaklyContDiff_s₁ ν X).of_le h
-  weaklyContDiff_s₁' μ X := (hσ.weaklyContDiff_s₁' μ X).of_le h
-  weaklyContDiff_s₂ μ ν X := (hσ.weaklyContDiff_s₂ μ ν X).of_le h
+/-- **Smooth symbols are smooth off any set of momenta.** -/
+theorem isContDiffOff (hσ : σ.IsContDiff n) (S : Set (EuclideanSpace ℝ (Fin 4))) :
+    σ.IsContDiffOff n S :=
+  (isContDiff_iff_isContDiffOff_empty.1 hσ).mono (Set.empty_subset S)
 
-theorem zero : (0 : VertexSymbols E D V' D' W').IsContDiff n where
-  weaklyContDiff_f₀ := weaklyContDiff_const 0
-  weaklyContDiff_s₁ _ _ := weaklyContDiff_const 0
-  weaklyContDiff_s₁' _ _ := weaklyContDiff_const 0
-  weaklyContDiff_s₂ _ _ _ := weaklyContDiff_const 0
+theorem of_le (hσ : σ.IsContDiff n) (h : m ≤ n) : σ.IsContDiff m :=
+  isContDiff_iff_isContDiffOff_empty.2 ((hσ.isContDiffOff ∅).of_le h)
 
-theorem add (hσ : σ.IsContDiff n) (hσ' : σ'.IsContDiff n) : (σ + σ').IsContDiff n where
-  weaklyContDiff_f₀ := hσ.weaklyContDiff_f₀.add hσ'.weaklyContDiff_f₀
-  weaklyContDiff_s₁ ν X := (hσ.weaklyContDiff_s₁ ν X).add (hσ'.weaklyContDiff_s₁ ν X)
-  weaklyContDiff_s₁' μ X := (hσ.weaklyContDiff_s₁' μ X).add (hσ'.weaklyContDiff_s₁' μ X)
-  weaklyContDiff_s₂ μ ν X := (hσ.weaklyContDiff_s₂ μ ν X).add (hσ'.weaklyContDiff_s₂ μ ν X)
+theorem zero : (0 : VertexSymbols E D V' D' W').IsContDiff n :=
+  isContDiff_iff_isContDiffOff_empty.2 .zero
 
-theorem neg (hσ : σ.IsContDiff n) : (-σ).IsContDiff n where
-  weaklyContDiff_f₀ := hσ.weaklyContDiff_f₀.neg
-  weaklyContDiff_s₁ ν X := (hσ.weaklyContDiff_s₁ ν X).neg
-  weaklyContDiff_s₁' μ X := (hσ.weaklyContDiff_s₁' μ X).neg
-  weaklyContDiff_s₂ μ ν X := (hσ.weaklyContDiff_s₂ μ ν X).neg
+theorem add (hσ : σ.IsContDiff n) (hσ' : σ'.IsContDiff n) : (σ + σ').IsContDiff n :=
+  isContDiff_iff_isContDiffOff_empty.2 ((hσ.isContDiffOff ∅).add (hσ'.isContDiffOff ∅))
 
-theorem sub (hσ : σ.IsContDiff n) (hσ' : σ'.IsContDiff n) : (σ - σ').IsContDiff n where
-  weaklyContDiff_f₀ := hσ.weaklyContDiff_f₀.sub hσ'.weaklyContDiff_f₀
-  weaklyContDiff_s₁ ν X := (hσ.weaklyContDiff_s₁ ν X).sub (hσ'.weaklyContDiff_s₁ ν X)
-  weaklyContDiff_s₁' μ X := (hσ.weaklyContDiff_s₁' μ X).sub (hσ'.weaklyContDiff_s₁' μ X)
-  weaklyContDiff_s₂ μ ν X := (hσ.weaklyContDiff_s₂ μ ν X).sub (hσ'.weaklyContDiff_s₂ μ ν X)
+theorem neg (hσ : σ.IsContDiff n) : (-σ).IsContDiff n :=
+  isContDiff_iff_isContDiffOff_empty.2 (hσ.isContDiffOff ∅).neg
+
+theorem sub (hσ : σ.IsContDiff n) (hσ' : σ'.IsContDiff n) : (σ - σ').IsContDiff n :=
+  isContDiff_iff_isContDiffOff_empty.2 ((hσ.isContDiffOff ∅).sub (hσ'.isContDiffOff ∅))
 
 /-- The symbols of a constant family are `C^n` if its symbol at `0` is. -/
 theorem _root_.CoreLean.WilsonLoop.VertexSymbols.isContDiff_const
     {c₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')} (hc : WeaklyContDiff ℂ n c₀) :
-    (const c₀ : VertexSymbols E D V' D' W').IsContDiff n where
-  weaklyContDiff_f₀ := hc
-  weaklyContDiff_s₁ _ _ := weaklyContDiff_const 0
-  weaklyContDiff_s₁' _ _ := weaklyContDiff_const 0
-  weaklyContDiff_s₂ _ _ _ := weaklyContDiff_const 0
+    (const c₀ : VertexSymbols E D V' D' W').IsContDiff n :=
+  isContDiff_iff_isContDiffOff_empty.2 (isContDiffOff_const fun p' _ ↦ hc.weaklyContDiffAt p')
 
 theorem withSymbolZero (hσ : σ.IsContDiff n)
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')} (hg : WeaklyContDiff ℂ n g₀) :
-    (σ.withSymbolZero g₀).IsContDiff n where
-  weaklyContDiff_f₀ := hg
-  weaklyContDiff_s₁ := hσ.weaklyContDiff_s₁
-  weaklyContDiff_s₁' := hσ.weaklyContDiff_s₁'
-  weaklyContDiff_s₂ := hσ.weaklyContDiff_s₂
+    (σ.withSymbolZero g₀).IsContDiff n :=
+  isContDiff_iff_isContDiffOff_empty.2
+    ((hσ.isContDiffOff ∅).withSymbolZero fun p' _ ↦ hg.weaklyContDiffAt p')
 
 /-- **The symbols of a composite of families with `C^n` symbols are `C^n`**: the Leibniz rules of
 `VertexSymbols.comp` are sums of composites of `C^n` symbols at the momenta `p'`, `p' + p` and
-`p' - p` (`WeaklyContDiff.linearMap_comp`). -/
+`p' - p` (`VertexSymbols.IsContDiffOff.comp` with `S = ∅`). -/
 theorem comp [Finite D'] [Finite D''] [FiniteDimensional ℂ W'] [FiniteDimensional ℂ U']
-    (hτ : τ.IsContDiff n) (hσ : σ.IsContDiff n) : (τ.comp σ).IsContDiff n := by
-  have hf₀ := hσ.weaklyContDiff_f₀.comp_contDiff
-    (contDiff_fst (𝕜 := ℝ) (E := EuclideanSpace ℝ (Fin 4)) (F := EuclideanSpace ℝ (Fin 4)))
-  refine ⟨hτ.weaklyContDiff_f₀.linearMap_comp hσ.weaklyContDiff_f₀, fun ν X ↦ ?_,
-    fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
-  · exact ((hτ.weaklyContDiff_s₁ ν X).linearMap_comp hf₀).add
-      ((hτ.weaklyContDiff_f₀.comp_contDiff (contDiff_fst.add contDiff_snd)).linearMap_comp
-        (hσ.weaklyContDiff_s₁ ν X))
-  · exact ((hτ.weaklyContDiff_s₁' μ X).linearMap_comp hf₀).add
-      ((hτ.weaklyContDiff_f₀.comp_contDiff (contDiff_fst.sub contDiff_snd)).linearMap_comp
-        (hσ.weaklyContDiff_s₁' μ X))
-  · have h₁ := (hτ.weaklyContDiff_s₁' μ X).comp_contDiff
-      ((contDiff_fst.add contDiff_snd).prodMk contDiff_snd)
-    have h₂ := (hτ.weaklyContDiff_s₁ ν X).comp_contDiff
-      ((contDiff_fst.sub contDiff_snd).prodMk contDiff_snd)
-    exact ((((hτ.weaklyContDiff_s₂ μ ν X).linearMap_comp hf₀).add
-      (h₁.linearMap_comp (hσ.weaklyContDiff_s₁ ν X))).add
-      (h₂.linearMap_comp (hσ.weaklyContDiff_s₁' μ X))).add
-      ((hτ.weaklyContDiff_f₀.comp_contDiff contDiff_fst).linearMap_comp
-        (hσ.weaklyContDiff_s₂ μ ν X))
+    (hτ : τ.IsContDiff n) (hσ : σ.IsContDiff n) : (τ.comp σ).IsContDiff n :=
+  isContDiff_iff_isContDiffOff_empty.2 ((hτ.isContDiffOff ∅).comp (hσ.isContDiffOff ∅))
 
 end IsContDiff
 

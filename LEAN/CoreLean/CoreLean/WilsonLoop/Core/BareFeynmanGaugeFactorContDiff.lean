@@ -22,8 +22,8 @@ smooth at the pairs `(p', p)` with `p', p' ± p ∉ 2πℤ⁴`.
   `isContDiffOff_bareCosetFeynmanInverseSymbols`, `isContDiffOff_bareSchurHessianSymbols`,
   `isContDiffOff_bareFeynmanGaugeFactorSymbols`: the symbols of `(Dᵀ D)⁻¹`, `Π = 1 - Π_D`,
   `h_⊥⁻¹`, `𝐇_S` and `1 + S_D 𝒲` are smooth off `2πℤ⁴`.
-* `contDiffAt_uncurry_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`: the one-loop integrand of the
-  factor, with the propagator `1`, is smooth at the pairs `(p', p)` with `p', p' ± p ∉ 2πℤ⁴`.
+* `weaklyContDiffAt_uncurry_oneLoopSymbol_bareFeynmanGaugeFactorSymbols`: the one-loop integrand of
+  the factor, with the propagator `1`, is smooth at the pairs `(p', p)` with `p', p' ± p ∉ 2πℤ⁴`.
 
 ## References
 

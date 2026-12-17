@@ -1,5 +1,4 @@
-import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.RCLike.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
 import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
@@ -19,7 +18,10 @@ infinite dimensions it is much stronger than the weak smoothness of functional a
 
 The weakly `C^n` maps are closed under sums, products by `C^n` scalars, linear maps, and bilinear
 maps out of a finite-dimensional space (`WeaklyContDiff.bilin`); in particular the composite of
-two weakly `C^n` families of linear maps is weakly `C^n` (`WeaklyContDiff.linearMap_comp`).
+two weakly `C^n` families of linear maps is weakly `C^n` (`WeaklyContDiff.linearMap_comp`).  A map
+is weakly `C^n` iff it is weakly `C^n` at every point
+(`weaklyContDiff_iff_forall_weaklyContDiffAt`), and the statements on bilinear maps, products and
+normed spaces are those of `WeaklyContDiffAt`.
 
 ## Main definitions
 
@@ -27,6 +29,7 @@ two weakly `C^n` families of linear maps is weakly `C^n` (`WeaklyContDiff.linear
 
 ## Main statements
 
+* `weaklyContDiff_iff_forall_weaklyContDiffAt`: weakly `C^n` is weakly `C^n` at every point.
 * `WeaklyContDiff.add`, `.neg`, `.sub`, `.sum`, `.smul`, `.map`, `.comp_contDiff`: closure
   properties.
 * `WeaklyContDiff.contDiff_bilin`, `WeaklyContDiff.bilin`, `WeaklyContDiff.linearMap_comp`: a
@@ -50,6 +53,15 @@ The notion is meant for finite-dimensional `M`: the forms are all the algebraic 
 in infinite dimensions it is much stronger than smoothness against the continuous linear forms. -/
 def WeaklyContDiff (f : X → M) : Prop :=
   ∀ φ : M →ₗ[𝕜] 𝕜, ContDiff ℝ n fun x ↦ φ (f x)
+
+theorem WeaklyContDiff.weaklyContDiffAt (hf : WeaklyContDiff 𝕜 n f) (x : X) :
+    WeaklyContDiffAt 𝕜 n f x :=
+  fun φ ↦ (hf φ).contDiffAt
+
+/-- **A map is weakly `C^n` iff it is weakly `C^n` at every point.** -/
+theorem weaklyContDiff_iff_forall_weaklyContDiffAt :
+    WeaklyContDiff 𝕜 n f ↔ ∀ x, WeaklyContDiffAt 𝕜 n f x :=
+  ⟨WeaklyContDiff.weaklyContDiffAt, fun h φ ↦ contDiff_iff_contDiffAt.2 fun x ↦ h x φ⟩
 
 theorem weaklyContDiff_const (c : M) : WeaklyContDiff 𝕜 n fun _ : X ↦ c :=
   fun _ ↦ contDiff_const
@@ -105,17 +117,12 @@ theorem linearMap_comp_left {g : X → M →ₗ[𝕜] N} (f : N →ₗ[𝕜] P) 
   hg.map (LinearMap.llcomp 𝕜 M N P f)
 
 /-- **A bilinear form out of a finite-dimensional space takes weakly `C^n` maps to a `C^n`
-function**: in a basis `(b_i)` of `M`, `B(f, g) = Σ_i b_i^*(f) B(b_i, g)`. -/
+function** (`WeaklyContDiffAt.contDiffAt_bilin` at each point). -/
 theorem contDiff_bilin [Module.Finite 𝕜 M] {g : X → N} (B : M →ₗ[𝕜] N →ₗ[𝕜] 𝕜)
     (hf : WeaklyContDiff 𝕜 n f) (hg : WeaklyContDiff 𝕜 n g) :
-    ContDiff ℝ n fun x ↦ B (f x) (g x) := by
-  set b := Module.finBasis 𝕜 M
-  have h (x : X) : B (f x) (g x) = ∑ i, b.coord i (f x) * B (b i) (g x) := by
-    conv_lhs => rw [← b.sum_repr (f x)]
-    simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
-      Module.Basis.coord_apply]
-  simp only [h]
-  exact ContDiff.sum fun i _ ↦ (hf (b.coord i)).mul (hg (B (b i)))
+    ContDiff ℝ n fun x ↦ B (f x) (g x) :=
+  contDiff_iff_contDiffAt.2 fun x ↦
+    (hf.weaklyContDiffAt x).contDiffAt_bilin B (hg.weaklyContDiffAt x)
 
 /-- **A bilinear map out of a finite-dimensional space takes weakly `C^n` maps to a weakly `C^n`
 map.** -/
@@ -137,28 +144,18 @@ end WeaklyContDiff
 theorem weaklyContDiff_pi {ι : Type*} [Finite ι] {M : ι → Type*} [∀ i, AddCommGroup (M i)]
     [∀ i, Module 𝕜 (M i)] {f : X → ∀ i, M i} :
     WeaklyContDiff 𝕜 n f ↔ ∀ i, WeaklyContDiff 𝕜 n fun x ↦ f x i := by
-  classical
-  have := Fintype.ofFinite ι
-  refine ⟨fun hf i ↦ hf.map (LinearMap.proj i), fun h φ ↦ ?_⟩
-  have hφ (x : X) : φ (f x) = ∑ i, (φ ∘ₗ LinearMap.single 𝕜 M i) (f x i) := by
-    conv_lhs => rw [← Finset.univ_sum_single (f x)]
-    simp only [map_sum, LinearMap.comp_apply, LinearMap.coe_single]
-  simp only [hφ]
-  exact ContDiff.sum fun i _ ↦ h i _
+  simp only [weaklyContDiff_iff_forall_weaklyContDiffAt, weaklyContDiffAt_pi]
+  exact forall_comm
 
 section Normed
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedSpace ℝ F]
   [IsScalarTower ℝ 𝕜 F] [FiniteDimensional 𝕜 F] {f : X → F}
 
-/-- Into a finite-dimensional normed space, a weakly `C^n` map is `C^n`: it is the sum of its
-coordinates in a basis times the basis vectors. -/
-theorem WeaklyContDiff.contDiff (hf : WeaklyContDiff 𝕜 n f) : ContDiff ℝ n f := by
-  set b := Module.finBasis 𝕜 F
-  have h : f = fun x ↦ ∑ i, b.coord i (f x) • b i :=
-    funext fun x ↦ by simpa only [Module.Basis.coord_apply] using (b.sum_repr (f x)).symm
-  rw [h]
-  exact ContDiff.sum fun i _ ↦ (hf (b.coord i)).smul contDiff_const
+/-- Into a finite-dimensional normed space, a weakly `C^n` map is `C^n`
+(`WeaklyContDiffAt.contDiffAt` at each point). -/
+theorem WeaklyContDiff.contDiff (hf : WeaklyContDiff 𝕜 n f) : ContDiff ℝ n f :=
+  contDiff_iff_contDiffAt.2 fun x ↦ (hf.weaklyContDiffAt x).contDiffAt
 
 /-- A `C^n` map into a finite-dimensional normed space is weakly `C^n`: its linear forms are
 continuous. -/

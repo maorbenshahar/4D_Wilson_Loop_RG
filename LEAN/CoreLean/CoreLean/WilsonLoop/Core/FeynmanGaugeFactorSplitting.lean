@@ -28,7 +28,7 @@ source:
 * the vanishing to the second order at `ξ = 0` (`isBigO_feynmanGaugeFactorIntegrandSymbol_sq`),
   from `J₀ = 0`, `|Ĵ₁| ≤ C|ξ|²` and `Tr ad = 0`: by the smoothness, the vanishing of the integrand
   and of its derivative in `ξ` at `ξ = 0` (`feynmanGaugeFactorIntegrandSymbol_zero_right`,
-  `fderiv_feynmanGaugeFactorIntegrandSymbol_zero`, **sorried**);
+  `hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero`, **sorried**);
 * the bound `C |ℓ|⁻⁵` of the third derivative in `ξ`
   (`exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le`, **sorried**): "a derivative
   in `ξ` costs at most one factor `a⁻¹`";
@@ -207,11 +207,11 @@ and so is the trace formula at the pairs whose internal lines avoid `2πℤ⁴`
 theorem contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol {ℓ ξ : EuclideanSpace ℝ (Fin 4)}
     (h : ∀ k ∈ ({-1, 0, 1} : Finset ℤ), 0 < momentumDist (ℓ + k • ξ)) :
     ContDiffAt ℝ ∞ (Function.uncurry (feynmanGaugeFactorIntegrandSymbol hG)) (ℓ, ξ) := by
-  have hk (k : ℤ) (hk : k ∈ ({-1, 0, 1} : Finset ℤ)) :=
+  have hS (k : ℤ) (hk : k ∈ ({-1, 0, 1} : Finset ℤ)) :=
     momentumDist_pos_iff.1 (h k hk)
-  have h₀ := hk 0 (by simp)
-  have h₁ := hk 1 (by simp)
-  have hm := hk (-1) (by simp)
+  have h₀ := hS 0 (by simp)
+  have h₁ := hS 1 (by simp)
+  have hm := hS (-1) (by simp)
   rw [zero_smul, add_zero] at h₀
   rw [one_smul] at h₁
   rw [neg_one_zsmul, ← sub_eq_add_neg] at hm
@@ -245,8 +245,10 @@ theorem feynmanGaugeFactorIntegrandSymbol_zero_right {ℓ : EuclideanSpace ℝ (
 vanishes for every `ξ`.
 
 **Sorried**: as `feynmanGaugeFactorIntegrandSymbol_zero_right`. -/
-theorem fderiv_feynmanGaugeFactorIntegrandSymbol_zero {ℓ : EuclideanSpace ℝ (Fin 4)}
-    (hℓ : 0 < momentumDist ℓ) : fderiv ℝ (feynmanGaugeFactorIntegrandSymbol hG ℓ) 0 = 0 := by
+theorem hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero {ℓ : EuclideanSpace ℝ (Fin 4)}
+    (hℓ : 0 < momentumDist ℓ) :
+    HasFDerivAt (feynmanGaugeFactorIntegrandSymbol hG ℓ)
+      (0 : EuclideanSpace ℝ (Fin 4) →L[ℝ] Matrix (Fin 4) (Fin 4) ℂ) 0 := by
   sorry
 
 /-- **The integrand vanishes to the second order at `ξ = 0`** (Supplement
@@ -258,8 +260,9 @@ theorem fderiv_feynmanGaugeFactorIntegrandSymbol_zero {ℓ : EuclideanSpace ℝ 
 
 The integrand is smooth near `(ℓ, 0)` (`contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol`), so
 this is its vanishing and that of its derivative in `ξ` at `ξ = 0`
-(`feynmanGaugeFactorIntegrandSymbol_zero_right`, `fderiv_feynmanGaugeFactorIntegrandSymbol_zero`),
-by Taylor's formula (`ContDiffAt.isBigO_norm_sub_sq`). -/
+(`feynmanGaugeFactorIntegrandSymbol_zero_right`,
+`hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero`), by Taylor's formula
+(`ContDiffAt.isBigO_norm_sub_sq`). -/
 theorem isBigO_feynmanGaugeFactorIntegrandSymbol_sq {ℓ : EuclideanSpace ℝ (Fin 4)}
     (hℓ : 0 < momentumDist ℓ) :
     feynmanGaugeFactorIntegrandSymbol hG ℓ =O[𝓝 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
@@ -270,7 +273,7 @@ theorem isBigO_feynmanGaugeFactorIntegrandSymbol_sq {ℓ : EuclideanSpace ℝ (F
       (Fin 4)) (contDiffAt_const.prodMk contDiffAt_id)).of_le (by norm_cast)
   simpa only [sub_zero] using hf.isBigO_norm_sub_sq
     (feynmanGaugeFactorIntegrandSymbol_zero_right hG hℓ)
-    (fderiv_feynmanGaugeFactorIntegrandSymbol_zero hG hℓ)
+    (hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero hG hℓ).fderiv
 
 /-- **The bound of the third derivative in `ξ`** (Supplement `S-prop:bare-polarisation`, Step 3:
 "`|θ₁(ℓ, tξ)| ≤ C a⁻⁴`, `|∂_ξ θ₁(ℓ, tξ)| ≤ C a⁻⁵` for `t ∈ [0, 1]`, because the three pieces …

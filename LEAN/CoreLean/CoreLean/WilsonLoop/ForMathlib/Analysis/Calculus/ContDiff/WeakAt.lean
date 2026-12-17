@@ -1,4 +1,5 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
+import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+import Mathlib.Analysis.RCLike.Basic
 
 /-!
 # Weakly smooth maps at a point
@@ -6,8 +7,9 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 A map `f : X → M` from a real normed space into a `𝕜`-module, `𝕜 = ℝ` or `ℂ`, is *weakly `C^n`
 at `x`* (`WeaklyContDiffAt 𝕜 n f x`) if every `𝕜`-linear form of `f` is `C^n` at `x`: the
 pointwise form of `WeaklyContDiff`, for maps which are smooth off a singular set only, such as the
-symbols of inverses of differential operators off the zeros of their denominators.  As for
-`WeaklyContDiff`, no norm on `M` enters.
+symbols of inverses of differential operators off the zeros of their denominators.  No norm on `M`
+enters.  The global statements of `WeaklyContDiff` are derived from the pointwise ones here
+(`weaklyContDiff_iff_forall_weaklyContDiffAt`).
 
 ## Main definitions
 
@@ -15,8 +17,6 @@ symbols of inverses of differential operators off the zeros of their denominator
 
 ## Main statements
 
-* `WeaklyContDiff.weaklyContDiffAt`, `weaklyContDiff_iff_forall_weaklyContDiffAt`: the weakly
-  `C^n` maps are those which are weakly `C^n` at every point.
 * `WeaklyContDiffAt.add`, `.neg`, `.sub`, `.sum`, `.smul`, `.map`, `.comp_contDiffAt`: closure
   properties.
 * `WeaklyContDiffAt.contDiffAt_bilin`, `WeaklyContDiffAt.bilin`,
@@ -36,18 +36,9 @@ variable {𝕜 X Y M N P : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSp
 variable (𝕜 n) in
 /-- **A map weakly `C^n` at a point**: every `𝕜`-linear form of `f` is `C^n` at `x` over `ℝ`.
 Into a finite-dimensional normed space this is `ContDiffAt ℝ n f x`
-(`weaklyContDiffAt_iff_contDiffAt`); the pointwise form of `WeaklyContDiff`. -/
+(`weaklyContDiffAt_iff_contDiffAt`). -/
 def WeaklyContDiffAt (f : X → M) (x : X) : Prop :=
   ∀ φ : M →ₗ[𝕜] 𝕜, ContDiffAt ℝ n (fun x ↦ φ (f x)) x
-
-theorem WeaklyContDiff.weaklyContDiffAt (hf : WeaklyContDiff 𝕜 n f) (x : X) :
-    WeaklyContDiffAt 𝕜 n f x :=
-  fun φ ↦ (hf φ).contDiffAt
-
-/-- **A map is weakly `C^n` iff it is weakly `C^n` at every point.** -/
-theorem weaklyContDiff_iff_forall_weaklyContDiffAt :
-    WeaklyContDiff 𝕜 n f ↔ ∀ x, WeaklyContDiffAt 𝕜 n f x :=
-  ⟨WeaklyContDiff.weaklyContDiffAt, fun h φ ↦ contDiff_iff_contDiffAt.2 fun x ↦ h x φ⟩
 
 theorem weaklyContDiffAt_const (c : M) : WeaklyContDiffAt 𝕜 n (fun _ : X ↦ c) x :=
   fun _ ↦ contDiffAt_const
