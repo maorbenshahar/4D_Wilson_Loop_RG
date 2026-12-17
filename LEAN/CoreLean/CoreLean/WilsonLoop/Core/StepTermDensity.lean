@@ -556,6 +556,46 @@ theorem measurable_stepTermIntegrand (ht : t.IsDensityTerm c D S) {B : BoundaryC
 
 /-! ### The term -/
 
+/-- **The new term of `(Ω_{n+1}, 𝖱, Λ_{n+1})` with the integrand `F`**: every component of
+`stepTerm` (the label of the step, the fields and their measure, the block field, the state, the
+formation and the history set) with `F` in the place of the integrand `stepTermIntegrand`.
+`stepTerm` is this term at `F = stepTermIntegrand`; the step on a density
+(`Density.step`, `Core/DensityStep.lean`) takes it at a Borel modification of `stepTermIntegrand`,
+so that it is defined with no hypothesis. -/
+def stepTermOfIntegrand (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measurable F) :
+    CoreTerm C G (n + 1) :=
+  CoreTerm.ofComponents
+    { Field := t.stepTermField c f T Ω R Λ
+      measure := t.stepTermMeasure c f T Ω R Λ
+      toBlock := t.stepTermToBlock c f T Ω R Λ
+      measurable_toBlock := t.measurable_stepTermToBlock c f T Ω R Λ
+      integrand := F
+      measurable_integrand := hF
+      label := t.label.step (.ofCascade Ω R Λ) T.hLR }
+    t.Pending t.action (t.stepTermData c f T Ω R Λ)
+    (fun y ↦ (t.label.step (.ofCascade Ω R Λ) T.hLR).background c.cubeTest c.historyTests.𝔱
+      (t.stepTermData c f T Ω R Λ y))
+    (fun y ↦ t.fluct (t.stepTermBase c f T Ω R Λ y))
+    (fun y ↦ t.pending (t.stepTermBase c f T Ω R Λ y))
+    (fun y ↦ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields c.boundaryParams
+      ((t.label.step (.ofCascade Ω R Λ) T.hLR).backgroundField c.cubeTest c.historyTests.𝔱
+        (t.stepTermData c f T Ω R Λ y)))
+    (t.measurable_stepTermData c f T Ω R Λ)
+    ((Label.measurable_background _ _ _).comp (t.measurable_stepTermData c f T Ω R Λ))
+    (t.measurable_fluct.comp (t.measurable_stepTermBase c f T Ω R Λ))
+    (t.measurable_pending.comp (t.measurable_stepTermBase c f T Ω R Λ))
+    ((Label.Formation.measurable_boundaryFields _).comp
+      ((Label.measurable_backgroundField _ _ _).comp (t.measurable_stepTermData c f T Ω R Λ)))
+    (t.formation.step hk (.ofCascade Ω R Λ) T.hLR) (t.stepTermHistory c f T Ω R Λ)
+    (t.measurableSet_stepTermHistory c f T Ω R Λ)
+
+/-- **The new term with equal integrands is the same term.** -/
+theorem stepTermOfIntegrand_congr {F F' : t.stepTermField c f T Ω R Λ → ℂ} (hF : Measurable F)
+    (hF' : Measurable F') (h : F = F') :
+    t.stepTermOfIntegrand c f T Ω R Λ F hF = t.stepTermOfIntegrand c f T Ω R Λ F' hF' := by
+  subst h
+  rfl
+
 /-- **The new term `T^{(n+1)}` of `(Ω_{n+1}, 𝖱, Λ_{n+1})`** (Core, `lem:step-term`, the proof,
 "The Gaussian weight": the term of the region is "the operation `𝐓_{n+1}` of Definition
 `def:step-operation` applied to `χ_{n+1}(Ω_{n+1})e^{𝒲(U_{n+1}) − E + E₀}𝖨`"), for a term `τ_t` of
@@ -591,30 +631,7 @@ Two components are not yet those of the Core, and both are owed (ledger):
 So no clause of `IsDensityTerm` is claimed for the new term; eq:step-term does not read them
 (`IsDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm`). -/
 def stepTerm (hm : Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ)) : CoreTerm C G (n + 1) :=
-  CoreTerm.ofComponents
-    { Field := t.stepTermField c f T Ω R Λ
-      measure := t.stepTermMeasure c f T Ω R Λ
-      toBlock := t.stepTermToBlock c f T Ω R Λ
-      measurable_toBlock := t.measurable_stepTermToBlock c f T Ω R Λ
-      integrand := t.stepTermIntegrand c D f T hT Ω R t' Λ
-      measurable_integrand := hm
-      label := t.label.step (.ofCascade Ω R Λ) T.hLR }
-    t.Pending t.action (t.stepTermData c f T Ω R Λ)
-    (fun y ↦ (t.label.step (.ofCascade Ω R Λ) T.hLR).background c.cubeTest c.historyTests.𝔱
-      (t.stepTermData c f T Ω R Λ y))
-    (fun y ↦ t.fluct (t.stepTermBase c f T Ω R Λ y))
-    (fun y ↦ t.pending (t.stepTermBase c f T Ω R Λ y))
-    (fun y ↦ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields c.boundaryParams
-      ((t.label.step (.ofCascade Ω R Λ) T.hLR).backgroundField c.cubeTest c.historyTests.𝔱
-        (t.stepTermData c f T Ω R Λ y)))
-    (t.measurable_stepTermData c f T Ω R Λ)
-    ((Label.measurable_background _ _ _).comp (t.measurable_stepTermData c f T Ω R Λ))
-    (t.measurable_fluct.comp (t.measurable_stepTermBase c f T Ω R Λ))
-    (t.measurable_pending.comp (t.measurable_stepTermBase c f T Ω R Λ))
-    ((Label.Formation.measurable_boundaryFields _).comp
-      ((Label.measurable_backgroundField _ _ _).comp (t.measurable_stepTermData c f T Ω R Λ)))
-    (t.formation.step hk (.ofCascade Ω R Λ) T.hLR) (t.stepTermHistory c f T Ω R Λ)
-    (t.measurableSet_stepTermHistory c f T Ω R Λ)
+  t.stepTermOfIntegrand c f T Ω R Λ (t.stepTermIntegrand c D f T hT Ω R t' Λ) hm
 
 variable (hm : Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ))
 

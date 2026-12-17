@@ -1,0 +1,562 @@
+import CoreLean.WilsonLoop.Core.StepTermIdentity
+
+/-!
+# The step on a density, `T ϱ_n` — `thm:step-density`, `lem:step-term`, `eq:step-term`
+
+Core `thm:step-density` (`Continuum Limit Drafts/BALABAN_CORE.tex`) lets `T ϱ_n` be "the image of
+`ϱ_n` under the average `V_n ↦ M(V_n)`", and `lem:step-term` writes the image of each term of
+`ϱ_n` as a sum of terms of the order `n + 1`, one for each region `Ω_{n+1}`, set `𝖱` and union
+`Λ_{n+1}` (`eq:step-term`).  [WL] `thm:densities` and `def:construction` use it in
+`ϱ_{n+1} = 𝐑 F_{n+1} T ϱ_n`.  This file defines `T ϱ_n` as a density (`Density`, data), whose terms
+are the new terms `CoreTerm.stepTerm` of `Core/StepTermDensity.lean`, and states its
+characterising properties: its measure is the image of the measure of `ϱ_n` under the average
+(`eq:step-term`), it is positive, and it has the total mass of `ϱ_n`.
+
+## Main definitions
+
+* `Label.StepTermIndex ℓ hk`: the triples `(Ω_{n+1}, 𝖱, Λ_{n+1})` over which `eq:step-term` sums.
+* `CoreTerm.newStepTerm`: the new term of `(Ω_{n+1}, 𝖱, Λ_{n+1})`, defined with no hypothesis;
+  it is `CoreTerm.stepTerm` whenever the integrand of the latter is Borel
+  (`newStepTerm_eq_stepTerm`), which holds for a term of a density under the hypotheses of
+  `prop:boundary-change` (`CoreTerm.measurable_stepTermIntegrand`).
+* `CoreTerm.StepTermHyp`: the hypotheses of `lem:step-term` for one term.
+* `Density.StepData`: the data of the step on a density: the numbers of `thm:step-identity`, for
+  each term a component form and a setting of `thm:step-identity` with its reference families,
+  and the threshold `ϑ_n / K_m` of the regions `Λ_{n+1}`; `Density.StepData.Hyp`: the hypotheses
+  of `lem:step-term` for every term.
+* `Density.step ϱ σ`: **`T ϱ_n`**, the density of the order `n + 1` whose terms are the new terms
+  of the terms of `ϱ_n`, with the couplings of `ϱ_n`.
+
+## Main statements
+
+* `CoreTerm.isPositive_newStepTerm`, `Density.isPositive_step`: the new terms of a positive term
+  of a density are positive (Core, `thm:inductive`(i), "The positivity of the terms").
+* `CoreTerm.StepTermHyp.complexIntegral_eq_sum`: **`eq:step-term`** for one term, with the new
+  terms `newStepTerm` and the sum over `Label.StepTermIndex`.
+* `CoreTerm.StepTermHyp.map_toMeasure_eq_sum`: the image of the measure of a positive term under
+  the average is the sum of the measures of its new terms (`eq:step-term`, measure form).
+* `Density.StepData.Hyp.toMeasure_step`: **`T ϱ_n` is the image of `ϱ_n` under the average**
+  (Core, `thm:step-density`, "Let `T ϱ_n` be the image of `ϱ_n` under the average", with
+  `eq:step-term`).
+* `Density.StepData.Hyp.toMeasure_step_apply_univ`: `T ϱ_n` has the total mass of `ϱ_n`.
+
+## Implementation notes
+
+* **Total definitions.**  `CoreTerm.stepTerm` takes the measurability of its integrand as an
+  argument; it holds under the hypotheses of `prop:boundary-change`, not for every term.  The new
+  term `newStepTerm` takes the integrand where it is Borel and `0` otherwise
+  (`stepTermOfIntegrand`), so that the step is defined for every density and every choice of the
+  data.  Its label, fields, measure, block field and state are those of `stepTerm` with no
+  hypothesis.
+* **What the characterisation reads.**  Users of `T ϱ_n` should use `toMeasure_step` (the image
+  measure), `isPositive_step` and the term-level `eq:step-term`
+  (`StepTermHyp.complexIntegral_eq_sum`), not the unfolding of `Density.step`.
+* **The data of the step.**  The source fixes the numbers of the construction once; the setting
+  of `thm:step-identity` of a term (its supports `W(Ω_{n+1})`, its coupling, its `ε̂`) and the
+  component form of its measure are chosen per term, as in `Density.rOperationDensity`.  Under the
+  hypotheses of `lem:step-term` the measure of `T ϱ_n` does not depend on these choices
+  (`toMeasure_step`).
+* **What is still owed** (the same as for `stepTerm`, ledger): the new terms carry the action, the
+  fluctuation fields and the pending variables of the old term at the base point of the fibre,
+  not the action `𝒩` of `eq:step-exponent` with the local form of `𝐓_{n+1}` (the weights of the
+  components, `𝔑`, `𝔚`, `𝗃_b` and the factors `𝗓_c` of `lem:jacobian-factor`), and their history
+  set does not ask `def:history`(ii)(b),(c).  So no clause of `IsDensity` is claimed for
+  `T ϱ_n` here; the measure is the Core's.  `lem:step-term` itself rests on
+  `HistoryTests.integral_labelTest_eq_sum_step` (`thm:step-identity`, `sorry`).
+* **The couplings.**  `DensityCouplings` holds the couplings, the coefficients and the families of
+  regular terms of all the scales, so the couplings of `T ϱ_n` are those of `ϱ_n`; that its
+  families at the scale `n + 1` are `𝐄^{(n+1)}`, `𝐄^{(n+1)}_c` (`thm:step-density`(ii)) is a
+  property of the construction which chooses them.
+
+## References
+
+* Core, `thm:step-density`, `lem:step-term` and its proof, `eq:step-term`,
+  `def:step-operation`, `thm:inductive`(i).
+* [WL] `thm:densities`, `def:construction`, `eq:history-factor`.
+-/
+
+open Finset MeasureTheory
+
+open scoped ENNReal ComplexOrder
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
+
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-! ### The index of the new terms -/
+
+namespace Label
+
+variable {n : ℕ}
+
+/-- **The indices of the new terms of a step** (Core, `eq:step-term`): the regions `Ω_{n+1}`
+(`newRegions`), the unions `𝖱` of cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}` (`regionInnerCubes`) and
+the unions `Λ_{n+1}` of cubes of `𝗋_{n+1}`. -/
+abbrev StepTermIndex (ℓ : Label C n) (hk : n < C.k) : Type :=
+  Σ Ω : ℓ.newRegions hk, (ℓ.regionInnerCubes Ω).powerset × Finset (C.r (n + 1) hk).Idx
+
+/-- **The sum over the new terms is the triple sum of `eq:step-term`**, over the regions
+`Ω_{n+1}`, the sets `𝖱 ⊆ Ω^{∼-1}_{n+1}` and the unions `Λ_{n+1}`. -/
+theorem sum_stepTermIndex {M : Type*} [AddCommMonoid M] (ℓ : Label C n) (hk : n < C.k)
+    (g : ℓ.newRegions hk → Finset (C.s (n + 1) hk).Idx → Finset (C.r (n + 1) hk).Idx → M) :
+    ∑ q : ℓ.StepTermIndex hk, g q.1 q.2.1 q.2.2 =
+      ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset, ∑ Λ, g Ω R Λ := by
+  rw [Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun Ω _ ↦ ?_
+  rw [Fintype.sum_prod_type]
+  exact Finset.sum_coe_sort (ℓ.regionInnerCubes Ω).powerset fun R ↦ ∑ Λ, g Ω R Λ
+
+end Label
+
+/-! ### The integrand of a new term at a real function -/
+
+namespace HistoryTests.StepIdentitySetting
+
+variable {H : HistoryTests C G} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsConstants}
+  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc n : ℕ}
+  {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
+  (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
+  (Λ : Finset (C.r (n + 1) hk).Idx)
+
+/-- `p • 𝟏_s (c • Φ)` commutes with `ℝ → ℂ`. -/
+private theorem smul_indicator_smul_ofReal {α : Type*} (p : ℝ) (s : Set α) (c Φ : α → ℝ)
+    (x : α) : p • s.indicator (fun A ↦ c A • (Φ A : ℂ)) x =
+      ((p • s.indicator (fun A ↦ c A • Φ A) x : ℝ) : ℂ) := by
+  by_cases hx : x ∈ s <;> simp [hx, Complex.real_smul]
+
+/-- **The integrand of a new term commutes with `ℝ → ℂ`**: at the complex function `Φ` of a real
+function, it is the real integrand at `Φ` (the factors other than `Φ` are real, and the integral
+over the inner variable commutes with `Complex.ofReal`, `integral_ofReal`). -/
+theorem stepTermIntegrand_ofReal (Φ : GField G (C.cellNum n) → ℝ)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
+    T.stepTermIntegrand Ω R t' Λ (fun V ↦ (Φ V : ℂ)) w Vout Aout =
+      (T.stepTermIntegrand (E := ℝ) Ω R t' Λ Φ w Vout Aout : ℂ) := by
+  simp only [stepTermIntegrand]
+  split_ifs
+  · simp only [BoundaryChangeStep.regionInnerIntegral, fluctFactor, stepFluctFactor]
+    rw [smul_eq_mul, Complex.ofReal_mul, Complex.real_smul]
+    congr 1
+    refine Eq.trans (integral_congr_ae (.of_forall fun Ain ↦ ?_)) integral_ofReal
+    exact smul_indicator_smul_ofReal ..
+  · simp
+
+/-- **The integrand of a new term at a nonnegative complex function is nonnegative**
+(`stepTermIntegrand_nonneg`, through `stepTermIntegrand_ofReal`). -/
+theorem stepTermIntegrand_nonneg_of_complex {Φ : GField G (C.cellNum n) → ℂ} (hΦ : ∀ V, 0 ≤ Φ V)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
+    0 ≤ T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout := by
+  have hre : Φ = fun V ↦ ((Φ V).re : ℂ) :=
+    funext fun V ↦ Complex.eq_re_of_ofReal_le (r := 0) (by simpa using hΦ V)
+  rw [hre, stepTermIntegrand_ofReal]
+  exact Complex.zero_le_real.2
+    (stepTermIntegrand_nonneg (fun V ↦ (Complex.nonneg_iff.1 (hΦ V)).1) w Vout Aout)
+
+end HistoryTests.StepIdentitySetting
+
+/-! ### The measure of a positive term on a set -/
+
+namespace ExpansionTerm
+
+variable {V : Type*} [MeasurableSpace V] {u : ExpansionTerm V}
+
+/-- **The integral of an indicator against a positive term is the measure `𝐓[F]` of the set**
+(`IsPositive.complexIntegral_eq_integral`, `integral_indicator_one`). -/
+theorem IsPositive.complexIntegral_indicator_one (h : u.IsPositive) {s : Set V}
+    (hs : MeasurableSet s) :
+    u.complexIntegral (fun v ↦ ((s.indicator 1 v : ℝ) : ℂ)) = (u.toMeasure.real s : ℂ) := by
+  rw [h.complexIntegral_eq_integral (f := fun v ↦ ((s.indicator (1 : V → ℝ) v : ℝ) : ℂ))
+      (Complex.measurable_ofReal.comp (measurable_one.indicator hs)).aestronglyMeasurable,
+    integral_complex_ofReal, integral_indicator_one hs]
+
+end ExpansionTerm
+
+/-! ### The new terms of a term -/
+
+namespace CoreTerm
+
+open DensityTerm.ComponentForm HistoryTests
+
+variable [NeZero N] {n : ℕ} (t : CoreTerm C G n) (c : DensityConstants C G)
+  (D : DensityCouplings N C) (f : t.ComponentForm) {r : ℝ} {L : ℕ} {O : OldTestsConstants}
+  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+  {hk : n < C.k} (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
+  (hT : T.HasReferenceFamilies) (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
+  (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
+
+open scoped Classical in
+/-- **The new term `T^{(n+1)}` of `(Ω_{n+1}, 𝖱, Λ_{n+1})`, with no hypothesis** (Core,
+`lem:step-term`, `def:step-operation`): the term `stepTerm` with the integrand
+`stepTermIntegrand` where that is Borel, and `0` otherwise (`stepTermOfIntegrand`).  For a term
+of a density under the hypotheses of `prop:boundary-change` the integrand is Borel
+(`measurable_stepTermIntegrand`), and the new term is `stepTerm` (`newStepTerm_eq_stepTerm`). -/
+def newStepTerm : CoreTerm C G (n + 1) :=
+  t.stepTermOfIntegrand c f T Ω R Λ
+    (if Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ) then
+      t.stepTermIntegrand c D f T hT Ω R t' Λ else 0)
+    (by split_ifs with h; exacts [h, measurable_const])
+
+variable {t c D f T hT Ω R t' Λ} in
+/-- **The new term is `stepTerm` when the integrand of the latter is Borel.** -/
+theorem newStepTerm_eq_stepTerm (hm : Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ)) :
+    t.newStepTerm c D f T hT Ω R t' Λ = t.stepTerm c D f T hT Ω R t' Λ hm :=
+  t.stepTermOfIntegrand_congr c f T Ω R Λ _ _ (ite_eq_left hm)
+
+open scoped Classical in
+/-- The integrand of the new term: `stepTermIntegrand` where it is Borel, `0` otherwise. -/
+theorem integrand_newStepTerm (y : (t.newStepTerm c D f T hT Ω R t' Λ).Field) :
+    (t.newStepTerm c D f T hT Ω R t' Λ).integrand y =
+      if Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ) then
+        t.stepTermIntegrand c D f T hT Ω R t' Λ y else 0 := by
+  split_ifs with h
+  · exact congrFun (ite_eq_left h) y
+  · exact congrFun (ite_eq_right h) y
+
+/-- **The label of the new term is the label of the step** of the choice
+`ofCascade Ω_{n+1} 𝖱 Λ_{n+1}`, with no hypothesis. -/
+@[simp]
+theorem label_newStepTerm :
+    (t.newStepTerm c D f T hT Ω R t' Λ).label = t.label.step (.ofCascade Ω R Λ) T.hLR :=
+  rfl
+
+/-- The fields of the new term are `(φ, V^{out}_n, W, A'^{out})`. -/
+theorem field_newStepTerm :
+    (t.newStepTerm c D f T hT Ω R t' Λ).Field = t.stepTermField c f T Ω R Λ :=
+  rfl
+
+/-- The measure of the new term is `∏_X τ_X ⊗ Haar ⊗ Haar ⊗ Lebesgue`. -/
+theorem measure_newStepTerm :
+    (t.newStepTerm c D f T hT Ω R t' Λ).measure = t.stepTermMeasure c f T Ω R Λ :=
+  rfl
+
+@[simp]
+theorem toBlock_newStepTerm (y : (t.newStepTerm c D f T hT Ω R t' Λ).Field) :
+    (t.newStepTerm c D f T hT Ω R t' Λ).toBlock y = t.stepTermToBlock c f T Ω R Λ y :=
+  rfl
+
+@[simp]
+theorem action_newStepTerm : (t.newStepTerm c D f T hT Ω R t' Λ).action = t.action :=
+  rfl
+
+/-- The new term is formed from `τ_t` by the step of the choice `ofCascade Ω_{n+1} 𝖱 Λ_{n+1}`. -/
+@[simp]
+theorem formation_newStepTerm :
+    (t.newStepTerm c D f T hT Ω R t' Λ).formation =
+      t.formation.step hk (.ofCascade Ω R Λ) T.hLR :=
+  rfl
+
+@[simp]
+theorem history_newStepTerm :
+    (t.newStepTerm c D f T hT Ω R t' Λ).history = t.stepTermHistory c f T Ω R Λ :=
+  rfl
+
+/-- The data of the new term are those of the new sequence at the fibre. -/
+@[simp]
+theorem data_newStepTerm (y : (t.newStepTerm c D f T hT Ω R t' Λ).Field) :
+    (t.newStepTerm c D f T hT Ω R t' Λ).data y = t.stepTermData c f T Ω R Λ y :=
+  rfl
+
+/-- **The background of the new term is that of its label at its data**
+(`HasAxialBackground`), with no hypothesis. -/
+theorem hasAxialBackground_newStepTerm :
+    (t.newStepTerm c D f T hT Ω R t' Λ).HasAxialBackground c c.historyTests.𝔱 :=
+  fun _ _ ↦ rfl
+
+/-! ### Positivity -/
+
+variable {S : DensitySpaces N C}
+
+variable {t c D} in
+/-- **`Φ` of a positive term of a density is nonnegative** (Core, the proof of `lem:step-term`):
+`Φ` vanishes where `χ_n(Ω_n)` does and is the integrand divided by `χ_n(Ω_n) > 0` elsewhere
+(`IsDensityTerm.integrand_eq_testFunction_smul_expExponent`). -/
+theorem IsDensityTerm.expExponent_nonneg (ht : t.IsDensityTerm c D S) (hpos : t.IsPositive)
+    (x : t.Field) : 0 ≤ t.expExponent c D x := by
+  by_cases hχ : t.testFunction c x = 0
+  · rw [expExponent_of_testFunction_eq_zero hχ]
+  have hχ' : 0 < t.testFunction c x := (t.testFunction_nonneg c x).lt_of_ne' hχ
+  have h := hpos x
+  rw [ht.integrand_eq_testFunction_smul_expExponent] at h
+  have h' := smul_nonneg (inv_nonneg.2 hχ'.le) h
+  rwa [smul_smul, inv_mul_cancel₀ hχ, one_smul] at h'
+
+variable {t c D f T hT Ω R t' Λ} in
+/-- **The new terms of a positive term of a density are positive** (Core, `thm:inductive`(i),
+"The positivity of the terms"): `Φ ≥ 0` (`IsDensityTerm.expExponent_nonneg`), and the other
+factors of the integrand are nonnegative (`stepTermIntegrand_nonneg_of_complex`). -/
+theorem IsDensityTerm.isPositive_newStepTerm (ht : t.IsDensityTerm c D S) (hpos : t.IsPositive) :
+    (t.newStepTerm c D f T hT Ω R t' Λ).IsPositive := by
+  intro y
+  rw [integrand_newStepTerm]
+  split_ifs
+  · exact StepIdentitySetting.stepTermIntegrand_nonneg_of_complex _ _ _ _ _
+      (fun _ ↦ ht.expExponent_nonneg hpos _) _ _ _
+  · exact le_rfl
+
+/-! ### `eq:step-term` -/
+
+variable (S) in
+/-- **The hypotheses of `lem:step-term` for a term** (Core, `lem:step-term`; the hypotheses of
+`IsDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm`): the term is a term of a density
+whose state off the Haar block reads the fields of the components (`StateLocal`), whose integrand
+is integrable and whose `Φ` is bounded and invariant on the fibres under the gauge transformations
+of the step; its data are regular with `ε' = 2 L² (1 + κ_s) ε̂` on `W⁺`, the supports of the
+setting lie in `W⁺`, the numbers satisfy the hypotheses of `prop:boundary-change` with
+`Λ_n ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n`, and the threshold of the regions is at most `ϑ_n`.
+
+For the terms of a density of an order `n ≥ 1`, `Φ` bounded is
+`IsDensity.exists_norm_expExponent_le` and the regularity of the data is `prop:history-regular`(i)
+(`IsDensity.complexIntegral_term_eq_integral_regionChangeSum`). -/
+structure StepTermHyp : Prop where
+  /-- The term is a term of a density (`def:density`). -/
+  isDensityTerm : t.IsDensityTerm c D S
+  /-- The state off the Haar block reads the fields of the components. -/
+  stateLocal : f.StateLocal
+  /-- The integrand of the term is integrable. -/
+  integrable : Integrable t.integrand t.measure
+  /-- `Φ` is bounded (the proof of `lem:step-term`, "The identity of the step"). -/
+  bounded : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M
+  /-- `Φ` is invariant on almost every fibre under the gauge transformations of the step. -/
+  gaugeInvariant : f.IsStepGaugeInvariant c D hk
+  /-- The data are regular with `ε' = 2 L² (1 + κ_s) ε̂` on `W⁺`. -/
+  dataRegular : t.DataRegular c (c.historyTests.newDataConstant T.ε)
+  /-- The supports `W(Ω_{n+1})` of the setting lie in `W⁺`. -/
+  support_subset : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus
+  /-- The numbers satisfy the hypotheses of `prop:boundary-change`. -/
+  boundaryChange : ∃ B : BoundaryChangeConstants,
+    K.IsBoundaryChangeConstants hr hG eMc O B ∧ c.historyTests.BoundaryChangeNumbers B O n T.ε
+  /-- `Λ_n ⊆ W(Ω_{n+1})` for every region. -/
+  Λ_subset : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites
+  /-- `ϑ_n ≤ (π/2) C₁₂ ε_n`. -/
+  ϑ_le : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)
+  /-- The threshold of the regions is at most `ϑ_n`. -/
+  threshold_le : t' ≤ c.historyTests.ϑ n
+
+namespace StepTermHyp
+
+variable {t c D f T t'} (h : t.StepTermHyp c D f T t' S)
+include h
+
+/-- Under the hypotheses of `lem:step-term` the integrand of every new term is Borel
+(`measurable_stepTermIntegrand`). -/
+theorem measurable (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) :
+    Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ) :=
+  have ⟨_, hB, hN⟩ := h.boundaryChange
+  t.measurable_stepTermIntegrand c D f T hT Ω R t' Λ h.isDensityTerm hB hN (h.Λ_subset Ω)
+
+/-- Under the hypotheses of `lem:step-term` every new term is `stepTerm`. -/
+theorem newStepTerm_eq (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) :
+    t.newStepTerm c D f T hT Ω R t' Λ = t.stepTerm c D f T hT Ω R t' Λ (h.measurable hT Ω R Λ) :=
+  newStepTerm_eq_stepTerm _
+
+/-- **`eq:step-term`: the step of a term of a density is the sum of its new terms** (Core,
+`lem:step-term`, `eq:step-term`): under the hypotheses of the lemma, for every bounded Borel
+function `F` of the gauge fields of `T^{(n+1)}`,
+
+`∫ F(M(V_n)) d𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}] = Σ_{(Ω_{n+1}, 𝖱, Λ_{n+1})} ∫ F d T^{(n+1)}`,
+
+the sum over `Label.StepTermIndex`, with the new terms `newStepTerm`
+(`IsDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm`). -/
+theorem complexIntegral_eq_sum {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F)
+    (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
+    t.complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =
+      ∑ q : t.label.StepTermIndex hk,
+        (t.newStepTerm c D f T hT q.1 q.2.1 t' q.2.2).complexIntegral (fun V ↦ (F V : ℂ)) := by
+  obtain ⟨B, hB, hN⟩ := h.boundaryChange
+  rw [h.isDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm h.stateLocal h.integrable
+    h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.Λ_subset h.ϑ_le
+    h.threshold_le hF hFb, Label.sum_stepTermIndex t.label hk
+      fun Ω R Λ ↦ (t.newStepTerm c D f T hT Ω R t' Λ).complexIntegral (fun V ↦ (F V : ℂ))]
+  simp_rw [h.newStepTerm_eq hT]
+
+variable (hpos : t.IsPositive)
+include hpos
+
+/-- **The new terms have finite masses** under the hypotheses of `lem:step-term`, for a positive
+term: they are positive (`IsDensityTerm.isPositive_newStepTerm`) and their integrands are
+integrable (`IsDensityTerm.integrable_stepTermIntegrand`). -/
+theorem mass_newStepTerm_ne_top (q : t.label.StepTermIndex hk) :
+    (t.newStepTerm c D f T hT q.1 q.2.1 t' q.2.2).mass ≠ ∞ := by
+  obtain ⟨B, hB, hN⟩ := h.boundaryChange
+  have hp := h.isDensityTerm.isPositive_newStepTerm (f := f) (T := T) (hT := hT) (Ω := q.1)
+    (R := q.2.1) (t' := t') (Λ := q.2.2) hpos
+  rw [h.newStepTerm_eq hT] at hp ⊢
+  exact hp.integrable_iff.1 (h.isDensityTerm.integrable_stepTermIntegrand h.stateLocal h.integrable
+    h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.Λ_subset h.ϑ_le
+    h.threshold_le q.1 q.2.1.2 q.2.2)
+
+/-- **`eq:step-term`, measure form: the image of a positive term under the average is the sum of
+the measures of its new terms** (Core, `lem:step-term`): `M_*(𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}]) =
+Σ_{(Ω_{n+1}, 𝖱, Λ_{n+1})} T^{(n+1)}`.  Both sides are finite measures that agree on the integrals
+of the indicators of Borel sets (`complexIntegral_eq_sum`). -/
+theorem map_toMeasure_eq_sum :
+    t.toMeasure.map (stepAverage C.toScales c.hr n hk) =
+      ∑ q : t.label.StepTermIndex hk, (t.newStepTerm c D f T hT q.1 q.2.1 t' q.2.2).toMeasure := by
+  ext s hs
+  have hπ := measurable_stepAverage C.toScales c.hr n hk
+  rw [Measure.map_apply hπ hs, FunLike.coe_sum, Finset.sum_apply]
+  have key := h.complexIntegral_eq_sum hT (measurable_one.indicator hs)
+    ⟨1, fun V ↦ by by_cases hV : V ∈ s <;> simp [hV]⟩
+  have hl : (fun V ↦ ((s.indicator 1 (stepAverage C.toScales c.hr n hk V) : ℝ) : ℂ)) =
+      fun V ↦ (((stepAverage C.toScales c.hr n hk ⁻¹' s).indicator 1 V : ℝ) : ℂ) := by
+    funext V
+    by_cases hV : stepAverage C.toScales c.hr n hk V ∈ s <;> simp [hV]
+  rw [hl, hpos.complexIntegral_indicator_one (hπ hs)] at key
+  simp_rw [(h.isDensityTerm.isPositive_newStepTerm hpos).complexIntegral_indicator_one hs] at key
+  rw [← Complex.ofReal_sum, Complex.ofReal_inj] at key
+  simp only [Measure.real] at key
+  rw [← ENNReal.toReal_sum] at key
+  · refine (ENNReal.toReal_eq_toReal_iff' ?_ ?_).1 key
+    · exact ne_top_of_le_ne_top (by
+        rw [ExpansionTerm.toMeasure_apply_univ]; exact hpos.integrable_iff.1 h.integrable)
+        (measure_mono (Set.subset_univ _))
+    · exact ENNReal.sum_ne_top.2 fun q _ ↦ ne_top_of_le_ne_top
+        (by rw [ExpansionTerm.toMeasure_apply_univ]; exact h.mass_newStepTerm_ne_top hT hpos q)
+        (measure_mono (Set.subset_univ _))
+  · exact fun q _ ↦ ne_top_of_le_ne_top
+      (by rw [ExpansionTerm.toMeasure_apply_univ]; exact h.mass_newStepTerm_ne_top hT hpos q)
+      (measure_mono (Set.subset_univ _))
+
+end StepTermHyp
+
+end CoreTerm
+
+/-! ### The step on a density -/
+
+namespace Density
+
+open CoreTerm
+
+variable [NeZero N] {n : ℕ} (ϱ : Density C G n) (c : DensityConstants C G) (hk : n < C.k)
+
+/-- **The data of the step on a density** (Core, `thm:step-density`, `lem:step-term`): the
+numbers of `thm:step-identity` (the constants `K` of `thm:minimiser`, a log radius, the numbers `O`
+of `lem:old-tests`, the exponent of `M_c`), and for each term of `ϱ` a component form of its
+measure and a setting of `thm:step-identity` for its label with the reference families at every
+data; and the threshold `ϑ_n / K_m` of the second test of `def:step-regions`(vi), at which the
+regions `Λ_{n+1}` are formed. -/
+structure StepData where
+  /-- The log radius `r_G`. -/
+  r : ℝ
+  /-- The parameter `L` of the constants of `thm:minimiser`. -/
+  L : ℕ
+  /-- The numbers of `lem:old-tests`. -/
+  O : OldTestsConstants
+  /-- The constants of `thm:minimiser`. -/
+  K : MinimiserConstants G r L
+  /-- `r` is a log radius of the gauge group (Core, `lem:logarithm`(ii)). -/
+  hr : G.IsLogRadius r
+  /-- The closure of `𝔤` under sums and `i[·, ·]` (Core, `lem:lie-algebra`). -/
+  hG : G.LieInput
+  /-- The exponent of `M_c = L^{e_c}`. -/
+  eMc : ℕ
+  /-- A component form of the measure of each term. -/
+  componentForm : ∀ i, (ϱ.term i).ComponentForm
+  /-- A setting of `thm:step-identity` for the label of each term. -/
+  setting : ∀ i, c.historyTests.StepIdentitySetting O K hr hG eMc (ϱ.term i).label hk
+  /-- The settings have the reference families at every data. -/
+  hasReferenceFamilies : ∀ i, (setting i).HasReferenceFamilies
+  /-- The threshold `ϑ_n / K_m` of the regions `Λ_{n+1}`. -/
+  threshold : ℝ≥0∞
+
+variable {ϱ c hk}
+
+/-- **The step on a density, `T ϱ_n`** (Core, `thm:step-density`: "Let `T ϱ_n` be the image of
+`ϱ_n` under the average `V_n ↦ M(V_n)`"; `lem:step-term`, `eq:step-term`; [WL] `thm:densities`):
+the density of the order `n + 1` whose terms are the new terms `T^{(n+1)}` of
+`(Ω_{n+1}, 𝖱, Λ_{n+1})` of the terms of `ϱ_n` (`CoreTerm.newStepTerm`), indexed by the terms of
+`ϱ_n` and `Label.StepTermIndex`, with the couplings of `ϱ_n`.  Its measure is the image of that of
+`ϱ_n` under the average (`StepData.Hyp.toMeasure_step`). -/
+def step (σ : ϱ.StepData c hk) : Density C G (n + 1) where
+  Index := Σ i : ϱ.Index, (ϱ.term i).label.StepTermIndex hk
+  term p := (ϱ.term p.1).newStepTerm c ϱ.couplings (σ.componentForm p.1) (σ.setting p.1)
+    (σ.hasReferenceFamilies p.1) p.2.1 p.2.2.1 σ.threshold p.2.2.2
+  couplings := ϱ.couplings
+
+variable (σ : ϱ.StepData c hk)
+
+@[simp]
+theorem step_Index : (ϱ.step σ).Index = Σ i : ϱ.Index, (ϱ.term i).label.StepTermIndex hk :=
+  rfl
+
+/-- The terms of `T ϱ_n` are the new terms of the terms of `ϱ_n`. -/
+@[simp]
+theorem step_term (i : ϱ.Index) (q : (ϱ.term i).label.StepTermIndex hk) :
+    (ϱ.step σ).term ⟨i, q⟩ =
+      (ϱ.term i).newStepTerm c ϱ.couplings (σ.componentForm i) (σ.setting i)
+        (σ.hasReferenceFamilies i) q.1 q.2.1 σ.threshold q.2.2 :=
+  rfl
+
+/-- `T ϱ_n` has the couplings of `ϱ_n`. -/
+@[simp]
+theorem couplings_step : (ϱ.step σ).couplings = ϱ.couplings :=
+  rfl
+
+/-- **The labels of `T ϱ_n` are those of `ϱ_n` extended by the step** (Core,
+`thm:step-density`(i)): the label of the term `(t, Ω_{n+1}, 𝖱, Λ_{n+1})` is the label of `t`
+extended by the step of the choice `ofCascade Ω_{n+1} 𝖱 Λ_{n+1}`. -/
+theorem label_step_term (i : ϱ.Index) (q : (ϱ.term i).label.StepTermIndex hk) :
+    ((ϱ.step σ).term ⟨i, q⟩).label =
+      (ϱ.term i).label.step (.ofCascade q.1 q.2.1 q.2.2) (σ.setting i).hLR :=
+  rfl
+
+variable {S : DensitySpaces N C}
+
+/-- **`T ϱ_n` is positive** (Core, `thm:inductive`(i), "The positivity of the terms"), for a
+positive density whose terms are terms of a density (`IsDensityTerm.isPositive_newStepTerm`). -/
+theorem isPositive_step (hterm : ∀ i, (ϱ.term i).IsDensityTerm c ϱ.couplings S)
+    (hpos : ϱ.toDensityExpansion.IsPositive) : (ϱ.step σ).toDensityExpansion.IsPositive :=
+  fun p ↦ (hterm p.1).isPositive_newStepTerm (hpos p.1)
+
+/-- **The step on a density is positive** (`isPositive_step`, `IsDensity.isPositive`). -/
+theorem IsDensity.isPositive_step (hϱ : ϱ.IsDensity c S) :
+    (ϱ.step σ).toDensityExpansion.IsPositive :=
+  Density.isPositive_step σ hϱ.term hϱ.isPositive
+
+variable (S) in
+/-- **The hypotheses of `lem:step-term` for every term of `ϱ_n`** (`CoreTerm.StepTermHyp`). -/
+def StepData.Hyp : Prop :=
+  ∀ i, (ϱ.term i).StepTermHyp c ϱ.couplings (σ.componentForm i) (σ.setting i) σ.threshold S
+
+variable {σ}
+
+/-- **`T ϱ_n` is the image of `ϱ_n` under the average** (Core, `thm:step-density`: "Let `T ϱ_n`
+be the image of `ϱ_n` under the average `V_n ↦ M(V_n)`", and `lem:step-term`, `eq:step-term`):
+for a positive density under the hypotheses of `lem:step-term`, the measure of the density of
+the new terms is `M_* ϱ_n` (`CoreTerm.StepTermHyp.map_toMeasure_eq_sum`, summed over the terms). -/
+theorem StepData.Hyp.toMeasure_step (h : σ.Hyp S) (hpos : ϱ.toDensityExpansion.IsPositive) :
+    (ϱ.step σ).toMeasure = ϱ.toMeasure.map (stepAverage C.toScales c.hr n hk) := by
+  ext s hs
+  have hπ := measurable_stepAverage C.toScales c.hr n hk
+  rw [Measure.map_apply hπ hs]
+  simp only [toMeasure, DensityExpansion.toMeasure, TermExpansion.toMeasure_apply _ hs,
+    TermExpansion.toMeasure_apply _ (hπ hs)]
+  refine (tsum_sigma' (β := fun i ↦ (ϱ.term i).label.StepTermIndex hk)
+    fun p ↦ ((ϱ.step σ).term p).toMeasure s).trans (tsum_congr fun i ↦ ?_)
+  have hi := congrArg (· s) ((h i).map_toMeasure_eq_sum (σ.hasReferenceFamilies i) (hpos i))
+  simp only [Measure.map_apply hπ hs, FunLike.coe_sum, Finset.sum_apply] at hi
+  rw [tsum_fintype]
+  exact hi.symm
+
+/-- **`T ϱ_n` has the total mass of `ϱ_n`** (Core, `thm:step-density`: `T ϱ_n` is an image of
+`ϱ_n`), under the hypotheses of `toMeasure_step`. -/
+theorem StepData.Hyp.toMeasure_step_apply_univ (h : σ.Hyp S)
+    (hpos : ϱ.toDensityExpansion.IsPositive) :
+    (ϱ.step σ).toMeasure Set.univ = ϱ.toMeasure Set.univ := by
+  rw [h.toMeasure_step hpos, Measure.map_apply (measurable_stepAverage C.toScales c.hr n hk)
+    MeasurableSet.univ, Set.preimage_univ]
+
+end Density
+
+end WilsonLoop
+
+end CoreLean
