@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Analytic.Basic
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.GField
 
 /-!
@@ -24,6 +25,8 @@ file names the two conditions, for configurations and for gauge fields.
 
 * `Config.AnalyticFamilyAt.continuousFamilyAt`, `GField.AnalyticFamilyAt.continuousFamilyAt`: an
   analytic family is continuous.
+* `Config.AnalyticFamilyAt.cast`: an analytic family read on a lattice of the same size is
+  analytic.
 
 ## Implementation notes
 
@@ -57,6 +60,14 @@ def ContinuousFamilyAt [TopologicalSpace E] (U : E → Config N n) (p₀ : E) : 
 theorem AnalyticFamilyAt.continuousFamilyAt [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N n} {p₀ : E} (h : AnalyticFamilyAt U p₀) : ContinuousFamilyAt U p₀ :=
   fun μ x ↦ (h μ x).continuousAt
+
+/-- An analytic family of configurations read on a lattice of the same size (`Config.cast`) is
+analytic. -/
+theorem AnalyticFamilyAt.cast [NormedAddCommGroup E] [NormedSpace ℝ E] {n' : ℕ}
+    {U : E → Config N n} {p₀ : E} (h : AnalyticFamilyAt U p₀) (e : n = n') :
+    AnalyticFamilyAt (fun p ↦ (U p).cast e) p₀ := by
+  subst e
+  exact h
 
 end Config
 

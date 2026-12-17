@@ -100,6 +100,35 @@ theorem size_eq_N0_levelSeq (n m j : ℕ) (hj : j ≤ n) :
     (P.chainScales n m).size = SequenceAverages.N0 (P.levelSeq n m j hj) :=
   DomainSeq.size_eq_N0_oldSeq _ j
 
+/-- The radius of the logarithm of the data of a level is that of the setting. -/
+@[simp]
+theorem levelUnitData_r (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).r = P.r :=
+  rfl
+
+/-- **The average `V^{(j)}` of the data of a level at `U`** is `M^j` of `U` read on the fine
+lattice of the old sequence of the level (`unitConfig`), as in the data of every step
+(`DomainSeq.config_stepData`); `levelUnitData_config` reads it on the tower of the chain. -/
+@[simp]
+theorem levelUnitData_config_eq_unitConfig (n m j : ℕ) (hj : j ≤ n)
+    (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).config =
+      unitConfig (P.levelSeq n m j hj) P.r (U.cast (P.size_eq_N0_levelSeq n m j hj)) j
+        ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
+          (Nat.succ_le_succ hj)).nn_toSeqDom_eq_L_mul_cellNum (Nat.succ_le_succ hj)) :=
+  rfl
+
+/-- **The embedding of the data of a level** is that of the forms of the unit lattice into the
+functions on the bonds of the layers of the old sequence of the level (`layerEmbed`); it does not
+depend on the configuration. -/
+@[simp]
+theorem levelUnitData_embed (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).embed =
+      layerEmbed (P.levelSeq n m j hj) j
+        ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
+          (Nat.succ_le_succ hj)).nn_toSeqDom_eq_L_mul_cellNum (Nat.succ_le_succ hj)) :=
+  rfl
+
 /-- **The lattice `T^{(0)}` of the tower is the fine lattice of the level**: upstream's level `0`
 (`levelSize n m 0`), on which the operators of the chain act, and the fine lattice of the old
 sequence of the level `j` are both the fine lattice of the torus, with sizes equal only

@@ -262,6 +262,14 @@ theorem config_stepData (U : Config N S.size) (J : Form1 N S.size) :
       (U.cast (D.size_eq_N0_oldSeq n)) n (D.nn_toSeqDom_eq_L_mul_cellNum hn) :=
   rfl
 
+omit [NeZero N] in
+/-- The embedding of the data of a step is that of the forms of the unit lattice of `T^{(n+1)}`
+into the functions on the bonds of the layers of the old sequence (`layerEmbed`). -/
+theorem embed_stepData (U : Config N S.size) (J : Form1 N S.size) :
+    (D.stepData r n hn U J).embed =
+      layerEmbed (RetainedUnit.oldSeq D.toSeqDom n) n (D.nn_toSeqDom_eq_L_mul_cellNum hn) :=
+  rfl
+
 end DomainSeq
 
 /-! ### The background of a step -/

@@ -191,6 +191,28 @@ variable {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤
 theorem aa_torusUnitData (U : Config N S.size) : (torusUnitData hG S e he R r n hn U).aa = 1 :=
   rfl
 
+/-- The radius of the logarithm of the torus data is `r`. -/
+@[simp]
+theorem r_torusUnitData (U : Config N S.size) : (torusUnitData hG S e he R r n hn U).r = r :=
+  rfl
+
+/-- The average `V^{(n)}` of the torus data at `U` is `M^n(U)` of the old sequence, read on the
+unit lattice of `T^{(n+1)}` (`DomainSeq.config_stepData`). -/
+theorem config_torusUnitData (U : Config N S.size) :
+    (torusUnitData hG S e he R r n hn U).config =
+      unitConfig (RetainedUnit.oldSeq (DomainSeq.torus S e he R (n + 1) hn).toSeqDom n) r
+        (U.cast ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n)) n
+        ((DomainSeq.torus S e he R (n + 1) hn).nn_toSeqDom_eq_L_mul_cellNum hn) :=
+  rfl
+
+/-- The embedding of the torus data does not depend on the configuration
+(`DomainSeq.embed_stepData`). -/
+theorem embed_torusUnitData (U : Config N S.size) :
+    (torusUnitData hG S e he R r n hn U).embed =
+      layerEmbed (RetainedUnit.oldSeq (DomainSeq.torus S e he R (n + 1) hn).toSeqDom n) n
+        ((DomainSeq.torus S e he R (n + 1) hn).nn_toSeqDom_eq_L_mul_cellNum hn) :=
+  rfl
+
 /-- The fine set of the torus data is the set of all the positive bonds of `T^{(n)}`. -/
 @[simp]
 theorem fine_torusUnitData (U : Config N S.size) :

@@ -779,6 +779,7 @@ import CoreLean.WilsonLoop.Core.UnitLatticeDecay
 import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
 import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 import CoreLean.WilsonLoop.Core.UnitLatticePairBound
+import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
