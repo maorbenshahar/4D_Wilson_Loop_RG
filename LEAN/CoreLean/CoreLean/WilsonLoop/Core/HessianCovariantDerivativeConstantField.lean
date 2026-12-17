@@ -219,8 +219,9 @@ end Symbols
 These are the derivatives of first and second order along `X` of `σ_𝐇(β) σ_D(β) = 0` at the
 constant fields `β_μ = c_μ X`
 (`bondStencilSymbolAt_levelHessianCoeff_comp_covariantDerivativeCoeff`,
-`VertexSymbols.vanishesAtZeroMomentum_comp_of_bondStencil`): in the source, `𝐇 D = 𝒩_U(J)` with
-`J = O(b²)` at these fields.  For `N = 0` the symbols vanish, as `𝔤^c = 0`. -/
+`VertexSymbols.vanishesAtZeroMomentum_comp_of_bondStencil`): in the source's terms,
+`𝐇 D = 𝒩_U(J)` with `J = 0` exactly at the constant fields along one direction, which are
+flat.  For `N = 0` the symbols vanish, as `𝔤^c = 0`. -/
 theorem vanishesAtZeroMomentum_bareLevelHessianSymbols_comp (p' : EuclideanSpace ℝ (Fin 4)) :
     ((bareLevelHessianSymbols hG).comp
       (bareCovariantDerivativeSymbols hG)).VanishesAtZeroMomentum p' := by

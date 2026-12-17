@@ -64,17 +64,22 @@ theorem comp_sub (τ : VertexSymbols E D' W' D'' U') (σ σ' : VertexSymbols E D
 
 /-! ### Symbols which vanish at zero external momentum -/
 
-/-- **The symbols vanish at zero external momentum** at the momentum `p'` of the fibre: the symbol
-`f₀(p')` at `0` and the symbols `s₁(p', 0)`, `s₁'(p', 0)`, `s₂(p', 0)` of the vertices at the
-plane waves of momentum `0`, the constant fields, vanish.  These are the Taylor coefficients to
-second order of the symbol of the family at the constant fields, so this holds for the symbols of
-a family which vanishes at the constant fields of the directions of the vertices, such as
-`𝐇(U) D_U` (`hessianDefect_current` with `J(U) = 0`). -/
+/-- **The symbols vanish at zero external momentum** at the momentum `p'` of the fibre: the
+symbol `f₀(p')` of the family at the field `0` and the symbols `s₁(p', 0)`, `s₁'(p', 0)`,
+`s₂(p', 0)` of the vertices at the plane waves of momentum `0`, the constant fields, vanish.
+These are the Taylor coefficients to second order of the symbol of the family at the constant
+fields, so this holds for the symbols of a family which vanishes at the constant fields of the
+directions of the vertices, such as `𝐇(U) D_U` (`hessianDefect_current` with `J(U) = 0`). -/
 structure VanishesAtZeroMomentum (σ : VertexSymbols E D V' D' W')
     (p' : EuclideanSpace ℝ (Fin 4)) : Prop where
+  /-- The symbol of the family at the field `0` vanishes at `p'`. -/
   f₀ : σ.f₀ p' = 0
+  /-- The symbols of the vertices of first order at the plane waves of momentum `0` vanish. -/
   s₁ : ∀ ν X, σ.s₁ p' 0 ν X = 0
+  /-- The symbols of the vertices of first order at the conjugate plane waves of momentum `0`
+  vanish. -/
   s₁' : ∀ μ X, σ.s₁' p' 0 μ X = 0
+  /-- The symbols of the vertices of second order at momentum `0` vanish. -/
   s₂ : ∀ μ ν X, σ.s₂ p' 0 μ ν X = 0
 
 namespace VanishesAtZeroMomentum
@@ -111,9 +116,9 @@ theorem comp_right {τ : VertexSymbols E D' W' D'' U'} (h : τ.VanishesAtZeroMom
   ⟨by simp [h.f₀], fun ν X ↦ by simp [h.f₀, h.s₁], fun μ X ↦ by simp [h.f₀, h.s₁'],
     fun μ ν X ↦ by simp [h.f₀, h.s₁, h.s₁', h.s₂]⟩
 
-/-- **The symbol at `0` of the left factor enters the composite at `p = 0` only at `p'`**: if
-`σ ρ` vanishes at zero external momentum and `g₀(p') = σ.f₀(p')`, so does the composite of `σ`
-with the symbol at `0` replaced by `g₀` (`withSymbolZero`). -/
+/-- **The symbol at the field `0` of the left factor enters the composite at `p = 0` only at
+`p'`**: if `σ ρ` vanishes at zero external momentum and `g₀(p') = σ.f₀(p')`, so does the
+composite of `σ` with the symbol at the field `0` replaced by `g₀` (`withSymbolZero`). -/
 theorem withSymbolZero_comp {σ : VertexSymbols E D' W' D'' U'} {ρ : VertexSymbols E D V' D' W'}
     (h : (σ.comp ρ).VanishesAtZeroMomentum p')
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')} (hg : g₀ p' = σ.f₀ p') :

@@ -26,10 +26,12 @@ source:
 * the smoothness off the singular points (`contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol`),
   from the smoothness of the symbols of the factor off `2πℤ⁴`
   (`isContDiffOff_bareFeynmanGaugeFactorSymbols`);
-* the vanishing to the second order at `ξ = 0` (`isBigO_feynmanGaugeFactorIntegrandSymbol_sq`),
-  from `J₀ = 0`, `|Ĵ₁| ≤ C|ξ|²` and `Tr ad = 0`: by the smoothness, the vanishing of the integrand
-  and of its derivative in `ξ` at `ξ = 0` (`feynmanGaugeFactorIntegrandSymbol_zero_right`,
-  `hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero`, **sorried**);
+* the vanishing to the second order at `ξ = 0` (`isBigO_feynmanGaugeFactorIntegrandSymbol_sq`):
+  by the smoothness, from the vanishing of the integrand at `ξ = 0`
+  (`feynmanGaugeFactorIntegrandSymbol_zero_right`, proved from the vanishing of the vertices of
+  the factor at `ξ = 0`, where `𝐇 D = 0`, without `Tr ad = 0`) and of its derivative in `ξ` at
+  `ξ = 0` (`hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero`, **sorried**: by the source, from
+  `|Ĵ₁| ≤ C|ξ|²` and `Tr ad = 0`);
 * the bound `C |ℓ|⁻⁵` of the third derivative in `ξ`
   (`exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le`, **sorried**): "a derivative
   in `ξ` costs at most one factor `a⁻¹`";
@@ -251,9 +253,12 @@ vanishes for every `ξ`.
 
 **Sorried**: the vertices of first order vanish at `ξ = 0`
 (`vanishesAtZeroMomentum_bareFeynmanGaugeFactorSymbols_comp`), so the derivative of the bubble
-vanishes there; the derivative in `ξ` of the tadpole `Σ_a tr s₂(ℓ, ξ)_{μν a}` at `ξ = 0` needs the
-defect identity `𝐇 D = 𝒩_U(J)` to first order in `ξ` (`Ĵ₁(ξ) = O(|ξ|²)`) and `Tr ad = 0`, which
-are not formalised. -/
+vanishes there.  The defect identity `𝐇 D = 𝒩_U(J)` itself is formalised
+(`hessianDefect_current`), and so is its consequence `𝐇 D = 0` at the constant fields; the
+derivative in `ξ` of the tadpole `Σ_a tr s₂(ℓ, ξ)_{μν a}` at `ξ = 0` still needs three things that
+are not: the symbol form of the defect identity along plane waves of momentum `ξ`
+(`Ĵ₁(ξ) = O(|ξ|²)`), the factorisation `𝒩₀(j) = Σ_ν A_ν(j) ⊗ n_ν` of the operator of the current,
+and `Tr ad = 0`. -/
 theorem hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero {ℓ : EuclideanSpace ℝ (Fin 4)}
     (hℓ : 0 < momentumDist ℓ) :
     HasFDerivAt (feynmanGaugeFactorIntegrandSymbol hG ℓ)
