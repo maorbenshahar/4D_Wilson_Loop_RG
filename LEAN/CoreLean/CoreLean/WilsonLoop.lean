@@ -318,6 +318,7 @@ import CoreLean.WilsonLoop.Core.LandauGaugeComponents
 import CoreLean.WilsonLoop.Core.LandauGaugeUniqueness
 import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
+import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto

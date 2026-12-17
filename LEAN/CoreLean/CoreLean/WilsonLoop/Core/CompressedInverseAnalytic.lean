@@ -20,8 +20,8 @@ instances on the whole space of the calculus of `AnalyticAtMapsTo`
 
 ## Main statements
 
-* `AnalyticAt.linearMap_apply_apply`: an analytic family of linear maps applied to an analytic
-  family of vectors.
+* `AnalyticAt.linearMap_apply_apply`, `AnalyticAt.linearMap_apply_apply₂`: an analytic family of
+  linear (bilinear) maps applied to analytic families of vectors.
 * `AnalyticAt.linearMap_apply_dual`: a linear function of an analytic family of functionals.
 * `CompressedInverse.analyticAt_ckern_apply`,
   `CompressedInverse.eventually_isUnit_ckern_of_analyticAt`: the compressed operators are
@@ -71,6 +71,15 @@ theorem AnalyticAt.linearMap_apply_apply {f : E → V →ₗ[ℂ] W}
     AnalyticAt ℝ (fun t ↦ f t (g t)) t₀ :=
   AnalyticAt.linearMap_apply_of_eventually_mem (p := ⊤) (fun v _ ↦ hf v) hg
     (.of_forall fun _ ↦ trivial)
+
+/-- **An analytic family of bilinear maps applied to analytic families of vectors is analytic.** -/
+theorem AnalyticAt.linearMap_apply_apply₂ {Y Z : Type*} [NormedAddCommGroup Y] [NormedSpace ℂ Y]
+    [FiniteDimensional ℂ Y] [NormedAddCommGroup Z] [NormedSpace ℂ Z]
+    {β : E → V →ₗ[ℂ] Y →ₗ[ℂ] Z} (hβ : ∀ v y, AnalyticAt ℝ (fun t ↦ β t v y) t₀) {x : E → V}
+    {y : E → Y} (hx : AnalyticAt ℝ x t₀) (hy : AnalyticAt ℝ y t₀) :
+    AnalyticAt ℝ (fun t ↦ β t (x t) (y t)) t₀ :=
+  .linearMap_apply_apply (f := fun t ↦ β t (x t)) (fun w ↦
+    .linearMap_apply_apply (f := fun t ↦ (β t).flip w) (fun v ↦ hβ v w) hx) hy
 
 /-- **A linear function of an analytic family of functionals is analytic**: in a basis `b`,
 `Φ ψ = Σ_k ψ(b_k) Φ(b^*_k)`, and the coordinates `ψ(b_k)` are analytic. -/

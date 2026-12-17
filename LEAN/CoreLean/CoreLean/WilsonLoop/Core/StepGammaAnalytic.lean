@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
 import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
+import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelStepTranslation
@@ -143,6 +144,7 @@ theorem eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig
   have _ := @CompressedInverse.analyticAt_rop_apply.{0, 0, 0}
   have _ := @CompressedInverse.analyticAt_hop_apply.{0, 0, 0}
   have _ := @PairConcrete.analyticAt_symOp_apply.{0, 0}
+  have _ := @PairConcrete.Data.InputsAnalyticAt.analyticAt_g1_apply.{0}
   sorry
 
 /-- **`Γ^{(j)}(U(ℓ x), κ x)` is real analytic in `x` at `0` on the block of a coset `𝒪 ≠ ℤp`**
