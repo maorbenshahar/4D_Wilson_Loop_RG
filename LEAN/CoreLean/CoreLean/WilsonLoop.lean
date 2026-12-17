@@ -98,6 +98,7 @@ import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxFluctuation
+import CoreLean.WilsonLoop.Core.BoxStencilSymbol
 import CoreLean.WilsonLoop.Core.BoxTests
 import CoreLean.WilsonLoop.Core.BoxWeight
 import CoreLean.WilsonLoop.Core.BoxWeightLocality
@@ -713,6 +714,7 @@ import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
+import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.Core.TranslationCovariance
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Core.TrivialBackgroundField
