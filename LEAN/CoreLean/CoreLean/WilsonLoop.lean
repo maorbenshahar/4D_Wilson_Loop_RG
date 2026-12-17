@@ -86,6 +86,7 @@ import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 import CoreLean.WilsonLoop.Core.BlocksPatches
 import CoreLean.WilsonLoop.Core.BondCurvature
 import CoreLean.WilsonLoop.Core.BondLoops
+import CoreLean.WilsonLoop.Core.BondStencilConstantField
 import CoreLean.WilsonLoop.Core.BondStencilVertices
 import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.BondsInEmpty
@@ -878,8 +879,10 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Mul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
