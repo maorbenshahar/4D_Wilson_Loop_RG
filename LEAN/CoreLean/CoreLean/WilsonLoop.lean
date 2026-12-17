@@ -964,6 +964,7 @@ import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilie
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
+import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box

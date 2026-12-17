@@ -67,7 +67,8 @@ translations `s ∈ ker ψ_q` and `A'(e^{i P_{q'} b'}) e = e A(e^{i P_q b})`.  T
 (`Representation.sum_nonzeroBlochPairs_of_addEquiv`). -/
 theorem cosetLogDet_eq_of_isometry (R : Site K ≃+ Site K)
     (hq : (planeWave q').compAddMonoidHom R = planeWave q) (e : V ≃ₗᵢ[ℝ] V)
-    (he : ∀ s ∈ (planeWave q).ker, ∀ v, e (ρ (.ofAdd s) v) = ρ (.ofAdd (R s)) (e v))
+    (he : ρ.IsKerIntertwining (ρ.comp (R : Site K →+ Site K).toMultiplicative) (planeWave q)
+      (e.toLinearEquiv : V →ₗ[ℝ] V))
     (hA : ∀ v, A' (bareCosetConfig hG q' x') (e v) = e (A (bareCosetConfig hG q x) v)) :
     cosetLogDet hG ρ A' q' x' = cosetLogDet hG ρ A q x := by
   rw [cosetLogDet_apply, cosetLogDet_apply]
@@ -82,7 +83,9 @@ section Symmetry
 variable (h : LatticeSymm K)
 
 /-- The plane waves along the linear part `R` of a symmetry of the lattice: `ψ_{Rq} ∘ R = ψ_q`
-(`planeWave_piLinearEquiv`). -/
+(`planeWave_piLinearEquiv`; Supplement `S-sec:symbols`, "Cosets", along the symmetries of
+`S-lem:angular-coefficient`). -/
+@[simp]
 theorem compAddMonoidHom_planeWave_linearPart (q : Site K) :
     (planeWave (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q)).compAddMonoidHom
         (h.linearPart.piLinearEquiv (ZMod K) (ZMod K)).toAddEquiv = planeWave q :=
@@ -111,10 +114,11 @@ Bloch projection of the coset `ℤp`, to that of `ℤ(Rp)`
 theorem exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv (q : Site K)
     (b : Fin 4 × Site K → LieSpace hG) :
     ∃ e : L2B ≃ₗᵢ[ℝ] L2B,
-      (∀ s ∈ (planeWave q).ker, ∀ v,
-        e (bondTranslationRep (AddMonoidHom.id (Site K)) hG (.ofAdd s) v) =
-          bondTranslationRep (AddMonoidHom.id (Site K)) hG
-            (.ofAdd (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) s)) (e v)) ∧
+      (bondTranslationRep (AddMonoidHom.id (Site K)) hG).IsKerIntertwining
+        ((bondTranslationRep (AddMonoidHom.id (Site K)) hG).comp
+          ((h.linearPart.piLinearEquiv (ZMod K) (ZMod K)).toAddEquiv :
+            Site K →+ Site K).toMultiplicative) (planeWave q)
+        (e.toLinearEquiv : L2B →ₗ[ℝ] L2B) ∧
       ∀ v, cosetFeynmanGaugeOperator hG (AddMonoidHom.id (Site K))
           (planeWave (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q))
           (bareCosetConfig hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q)
@@ -145,10 +149,11 @@ is `P₀` (`Representation.comp_realBlochProj_of_addEquiv`). -/
 theorem exists_isometry_cosetGhostOperator_fieldEquiv (q : Site K)
     (b : Fin 4 × Site K → LieSpace hG) :
     ∃ e : L2S ≃ₗᵢ[ℝ] L2S,
-      (∀ s ∈ (planeWave q).ker, ∀ v,
-        e (siteTranslationRep (AddMonoidHom.id (Site K)) hG (.ofAdd s) v) =
-          siteTranslationRep (AddMonoidHom.id (Site K)) hG
-            (.ofAdd (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) s)) (e v)) ∧
+      (siteTranslationRep (AddMonoidHom.id (Site K)) hG).IsKerIntertwining
+        ((siteTranslationRep (AddMonoidHom.id (Site K)) hG).comp
+          ((h.linearPart.piLinearEquiv (ZMod K) (ZMod K)).toAddEquiv :
+            Site K →+ Site K).toMultiplicative) (planeWave q)
+        (e.toLinearEquiv : L2S →ₗ[ℝ] L2S) ∧
       ∀ v, cosetGhostOperator hG (AddMonoidHom.id (Site K))
           (planeWave (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q))
           (bareCosetConfig hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q)

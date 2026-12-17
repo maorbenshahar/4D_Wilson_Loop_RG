@@ -37,8 +37,8 @@ on the tori of large side it is the sum `Π^K(p_q)` of `S-lem:infinite-volume`
   large side the symbol of `B_F` at a label `q ≠ 0` is `Π^K(p_q)`.
 * `feynmanGaugeCosetFunctional_comp_fieldEquiv`: `B_F` is invariant under the symmetries of the
   lattice, `B_F^{Rq} ∘ h = B_F^q` (`cosetLogDet_eq_of_isometry`, from the covariance of the
-  operators of the cosets, `exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv`, whose proof is
-  to be written).
+  operators of the cosets, `exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv` and
+  `exists_isometry_cosetGhostOperator_fieldEquiv`, whose proofs are to be written).
 
 ## References
 

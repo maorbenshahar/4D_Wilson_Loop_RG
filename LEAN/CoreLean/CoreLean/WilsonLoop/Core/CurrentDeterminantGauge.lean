@@ -152,7 +152,7 @@ theorem currentLogDet_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.ca
         (d.sets.starRep hS φ (LieSpace hG)) ψ₀ (d.stepGamma hG B) O) := by
     subst hB
     exact det_blochBlockMap_of_apply_eq (d.starAd hG hu) (isKerIntertwining_starAd hS φ ψ₀ hu hv)
-      (d.sets.isUnitary_starRep hS φ) (stepGamma_gauge hd hu hn B) O
+      (stepGamma_gauge hd hu hn B) O
   have h0 : (0 : Form1 N (SequenceAverages.N0 d.S)) = AdF1 u 0 := by
     funext μ x
     simp [AdF1, Ad]

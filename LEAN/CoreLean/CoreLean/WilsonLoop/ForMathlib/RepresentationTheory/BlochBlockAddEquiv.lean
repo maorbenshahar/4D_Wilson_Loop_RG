@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
+import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 
 /-!
@@ -25,6 +26,7 @@ the fields with a linear part `R` which moves the plane waves, `ψ_{Rq} ∘ R = 
 
 * `AddChar.compAddEquiv R`: the characters along `R : A ≃+ B`, `ψ ↦ ψ ∘ R`.
 * `AddChar.cosetAddEquiv R hψ`: the cosets of `ℤψ₀` along `R`, `χ + ℤψ₀ ↦ χ ∘ R⁻¹ + ℤψ₀'`.
+* `AddChar.kerAddEquiv R hψ`: `R` restricted to the kernels, `ker ψ₀ ≃+ ker ψ₀'`.
 
 ## Main statements
 
@@ -37,7 +39,14 @@ the fields with a linear part `R` which moves the plane waves, `ψ_{Rq} ∘ R = 
   `ker ψ₀`.
 * `Representation.det_blochBlockMap_finsetCongr`,
   `Representation.sum_nonzeroBlochPairs_of_addEquiv`: **the determinants of the blocks, and their
-  coset sums, are invariant**.
+  coset sums, are invariant**; `Representation.det_blochBlockMap_of_apply_eq` is the case
+  `R = id` (`AddChar.cosetAddEquiv_refl`).
+
+## Implementation notes
+
+The hypothesis on `e` is `ρ.IsKerIntertwining (ρ' ∘ R) ψ₀ e`: `e` intertwines the restrictions to
+`ker ψ₀` of `ρ` and of `ρ'` along `R`.  It is weaker than intertwining the whole group, which
+fails for the isometries which depend on a configuration fixed only by `ker ψ₀`.
 
 ## References
 
@@ -85,12 +94,50 @@ theorem cosetAddEquiv_mk (hψ : ψ₀'.compAddMonoidHom R = ψ₀) (χ : AddChar
     cosetAddEquiv R hψ χ = ((compAddEquiv R).symm χ : AddChar G' ℂ ⧸ _) :=
   rfl
 
+/-- Along the identity the cosets are fixed. -/
+@[simp]
+theorem cosetAddEquiv_refl (hψ : ψ₀.compAddMonoidHom (AddEquiv.refl G) = ψ₀) :
+    cosetAddEquiv (AddEquiv.refl G) hψ = AddEquiv.refl _ := by
+  ext O
+  induction O using QuotientAddGroup.induction_on
+  rfl
+
+/-- **The kernels along `R`**: `R` restricts to an isomorphism `ker ψ₀ ≃+ ker ψ₀'` when
+`ψ₀' ∘ R = ψ₀`; on a torus, with `R` the linear part of a symmetry, it carries the translations
+`T_p` which fix `ψ_q` to those which fix `ψ_{Rq}`. -/
+def kerAddEquiv (hψ : ψ₀'.compAddMonoidHom R = ψ₀) : ψ₀.ker ≃+ ψ₀'.ker :=
+  (R.addSubgroupMap ψ₀.ker).trans <| AddEquiv.addSubgroupCongr <| by
+    ext g
+    simp only [AddSubgroup.mem_map, mem_ker]
+    refine ⟨?_, fun hg ↦ ⟨R.symm g, ?_, R.apply_symm_apply g⟩⟩
+    · rintro ⟨g, hg, rfl⟩
+      rw [← hg, ← hψ]
+      rfl
+    · rw [← hψ, compAddMonoidHom_apply]
+      simpa using hg
+
+@[simp]
+theorem coe_kerAddEquiv_apply (hψ : ψ₀'.compAddMonoidHom R = ψ₀) (g : ψ₀.ker) :
+    (kerAddEquiv R hψ g : G') = R g :=
+  rfl
+
+@[simp]
+theorem coe_kerAddEquiv_symm_apply (hψ : ψ₀'.compAddMonoidHom R = ψ₀) (g : ψ₀'.ker) :
+    ((kerAddEquiv R hψ).symm g : G) = R.symm g :=
+  rfl
+
 /-- **The pair `{𝒪, -𝒪}` of `χ ∘ R⁻¹` is the image of that of `χ`.** -/
 theorem blochPair_compAddEquiv_symm (hψ : ψ₀'.compAddMonoidHom R = ψ₀) (χ : AddChar G ℂ) :
     ψ₀'.blochPair ((compAddEquiv R).symm χ) =
       (cosetAddEquiv R hψ).toEquiv.finsetCongr (ψ₀.blochPair χ) := by
   classical
   simp [blochPair, Equiv.finsetCongr_apply, Finset.map_insert, map_neg]
+
+/-- **The pair of the coset `ℤψ₀` goes to that of `ℤψ₀'`.** -/
+@[simp]
+theorem finsetCongr_cosetAddEquiv_blochPair_zero (hψ : ψ₀'.compAddMonoidHom R = ψ₀) :
+    (cosetAddEquiv R hψ).toEquiv.finsetCongr (ψ₀.blochPair 0) = ψ₀'.blochPair 0 := by
+  rw [← blochPair_compAddEquiv_symm R hψ, map_zero]
 
 variable {R} in
 /-- **The pairs `{𝒪, -𝒪}` of cosets `𝒪 ≠ ℤψ₀` correspond along `R`**: `R j` is such a pair for
@@ -101,8 +148,8 @@ theorem mem_nonzeroBlochPairs_finsetCongr [Fintype G] [Fintype G']
       j ∈ ψ₀.nonzeroBlochPairs := by
   set τ := (cosetAddEquiv R hψ).toEquiv.finsetCongr
   have key := blochPair_compAddEquiv_symm R hψ
-  have h0 : ψ₀'.blochPair 0 = τ (ψ₀.blochPair 0) := by rw [← key, map_zero]
-  rw [mem_nonzeroBlochPairs, mem_nonzeroBlochPairs, h0, τ.injective.ne_iff]
+  rw [mem_nonzeroBlochPairs, mem_nonzeroBlochPairs, ← finsetCongr_cosetAddEquiv_blochPair_zero R hψ,
+    τ.injective.ne_iff]
   refine and_congr_right fun _ ↦ ⟨fun ⟨ψ', hψ'⟩ ↦ ⟨compAddEquiv R ψ', τ.injective ?_⟩,
     fun ⟨χ, hχ⟩ ↦ ⟨(compAddEquiv R).symm χ, by rw [key, hχ]⟩⟩
   rw [← key, AddEquiv.symm_apply_apply, hψ']
@@ -151,11 +198,6 @@ theorem IsIntertwiningMap.comp_realIsotypicProj_addEquiv
 
 variable {ψ₀ : AddChar G ℂ} {ψ₀' : AddChar G' ℂ}
 
-omit [Fintype G'] in
-private theorem mem_finsetCongr {α β : Type*} (e : α ≃ β) (s : Finset α) (b : β) :
-    b ∈ e.finsetCongr s ↔ e.symm b ∈ s := by
-  simp [Equiv.finsetCongr_apply]
-
 /-- The real Bloch projection of `j` is the real isotypic projection of the restrictions of its
 characters to `ker ψ₀`, for the translations of `ker ψ₀` (`realIsotypicProj_eq_comp`): the
 characters of a pair `{𝒪, -𝒪}` are the full fibres of the restriction. -/
@@ -177,30 +219,21 @@ theorem realBlochProj_eq_comp_subtype [Fintype ψ₀.ker]
 Bloch projection of `j` to that of the pair `R j` (`AddChar.cosetAddEquiv`).  The map `e` need not
 intertwine the translations off `ker ψ₀`. -/
 theorem comp_realBlochProj_of_addEquiv (hψ : ψ₀'.compAddMonoidHom R = ψ₀)
-    (he : ∀ g ∈ ψ₀.ker, ∀ v, e (ρ (.ofAdd g) v) = ρ' (.ofAdd (R g)) (e v))
+    (he : ρ.IsKerIntertwining (ρ'.comp (R : G →+ G').toMultiplicative) ψ₀ e)
     (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     e ∘ₗ ρ.realBlochProj ψ₀ j =
       ρ'.realBlochProj ψ₀' ((cosetAddEquiv R hψ).toEquiv.finsetCongr j) ∘ₗ e := by
   classical
-  have hR (g : G) : ψ₀' (R g) = ψ₀ g := by rw [← hψ]; rfl
-  -- `R` restricted to the kernels
-  let RK : ψ₀.ker ≃+ ψ₀'.ker :=
-    { toFun g := ⟨R g, by rw [mem_ker, hR]; exact g.2⟩
-      invFun g := ⟨R.symm g, by rw [mem_ker, ← hR, R.apply_symm_apply]; exact g.2⟩
-      left_inv g := Subtype.ext (R.symm_apply_apply g)
-      right_inv g := Subtype.ext (R.apply_symm_apply g)
-      map_add' g g' := Subtype.ext (map_add R (g : G) g') }
-  have hRK : ψ₀'.ker.subtype.comp (RK : ψ₀.ker →+ ψ₀'.ker) = (R : G →+ G').comp ψ₀.ker.subtype :=
-    rfl
+  set RK := kerAddEquiv R hψ
   have he' : IsIntertwiningMap (ρ.comp ψ₀.ker.subtype.toMultiplicative)
       ((ρ'.comp ψ₀'.ker.subtype.toMultiplicative).comp (RK : ψ₀.ker →+ ψ₀'.ker).toMultiplicative)
       e :=
-    ⟨fun g v ↦ he _ (Multiplicative.toAdd g).2 v⟩
+    ⟨he.isIntertwining⟩
   rw [realBlochProj_eq_comp_subtype, realBlochProj_eq_comp_subtype,
     he'.comp_realIsotypicProj_addEquiv fun χ hχ ↦ ?_]
   · congr 2
     ext χ'
-    rw [mem_finsetCongr, mem_image, mem_image]
+    rw [Equiv.mem_finsetCongr, mem_image, mem_image]
     simp only [mem_filter, mem_univ, true_and]
     simp only [AddEquiv.toEquiv_eq_coe, AddEquiv.coe_toEquiv_symm, AddEquiv.symm_symm]
     constructor
@@ -208,7 +241,9 @@ theorem comp_realBlochProj_of_addEquiv (hψ : ψ₀'.compAddMonoidHom R = ψ₀)
       refine ⟨(compAddEquiv R).symm χ, by rw [blochPair_compAddEquiv_symm R hψ, hχ]; rfl, ?_⟩
       ext g
       have := DFunLike.congr_fun hχχ' (RK.symm g)
-      simpa [RK] using this
+      simp only [compAddEquiv_apply, compAddMonoidHom_apply, AddSubgroup.coe_subtype, RK,
+        coe_kerAddEquiv_symm_apply] at this
+      simpa using this
     · rintro ⟨χ, hχ, rfl⟩
       refine ⟨compAddEquiv R χ, ?_, rfl⟩
       apply ((cosetAddEquiv R hψ).toEquiv.finsetCongr).injective
@@ -221,7 +256,7 @@ theorem comp_realBlochProj_of_addEquiv (hψ : ψ₀'.compAddMonoidHom R = ψ₀)
 /-- **The real Bloch blocks along an isomorphism of the groups**: a linear equivalence `e` with
 `e ρ(g) = ρ'(R g) e` for the `g ∈ ker ψ₀` carries the block `X_j` onto the block `X'_{R j}`. -/
 theorem blochBlock_finsetCongr (e : V ≃ₗ[ℝ] V') (hψ : ψ₀'.compAddMonoidHom R = ψ₀)
-    (he : ∀ g ∈ ψ₀.ker, ∀ v, e (ρ (.ofAdd g) v) = ρ' (.ofAdd (R g)) (e v))
+    (he : ρ.IsKerIntertwining (ρ'.comp (R : G →+ G').toMultiplicative) ψ₀ (e : V →ₗ[ℝ] V'))
     (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     ρ'.blochBlock ψ₀' ((cosetAddEquiv R hψ).toEquiv.finsetCongr j) =
       (ρ.blochBlock ψ₀ j).map (e : V →ₗ[ℝ] V') := by
@@ -244,7 +279,8 @@ the block of `f'` on `R j` and the block of `f` on `j` have the same determinant
 (`blochBlock_finsetCongr`, `LinearMap.det_compress_map_of_semiconj`), whether or not `f`, `f'`
 commute with the translations. -/
 theorem det_blochBlockMap_finsetCongr (e : V ≃ₗᵢ[ℝ] V') (hψ : ψ₀'.compAddMonoidHom R = ψ₀)
-    (he : ∀ g ∈ ψ₀.ker, ∀ v, e (ρ (.ofAdd g) v) = ρ' (.ofAdd (R g)) (e v))
+    (he : ρ.IsKerIntertwining (ρ'.comp (R : G →+ G').toMultiplicative) ψ₀
+      (e.toLinearEquiv : V →ₗ[ℝ] V'))
     (hf : ∀ v, f' (e v) = e (f v)) (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     LinearMap.det (blochBlockMap ρ' ρ' ψ₀' f' ((cosetAddEquiv R hψ).toEquiv.finsetCongr j)) =
       LinearMap.det (blochBlockMap ρ ρ ψ₀ f j) := by
@@ -259,13 +295,29 @@ of `f'` and `f` agree (`AddChar.mem_nonzeroBlochPairs_finsetCongr`).  For `F = l
 coset sums of `log det` of Supplement `S-sec:symbols`, "Cosets". -/
 theorem sum_nonzeroBlochPairs_of_addEquiv {M : Type*} [AddCommMonoid M] (F : ℝ → M)
     (e : V ≃ₗᵢ[ℝ] V') (hψ : ψ₀'.compAddMonoidHom R = ψ₀)
-    (he : ∀ g ∈ ψ₀.ker, ∀ v, e (ρ (.ofAdd g) v) = ρ' (.ofAdd (R g)) (e v))
+    (he : ρ.IsKerIntertwining (ρ'.comp (R : G →+ G').toMultiplicative) ψ₀
+      (e.toLinearEquiv : V →ₗ[ℝ] V'))
     (hf : ∀ v, f' (e v) = e (f v)) :
     ∑ j ∈ ψ₀'.nonzeroBlochPairs, F (LinearMap.det (blochBlockMap ρ' ρ' ψ₀' f' j)) =
       ∑ j ∈ ψ₀.nonzeroBlochPairs, F (LinearMap.det (blochBlockMap ρ ρ ψ₀ f j)) :=
   (Finset.sum_equiv (cosetAddEquiv R hψ).toEquiv.finsetCongr
     (fun _ ↦ (mem_nonzeroBlochPairs_finsetCongr hψ).symm)
     fun j _ ↦ by rw [det_blochBlockMap_finsetCongr e hψ he hf j]).symm
+
+omit [Fintype G'] in
+/-- **The determinants of the blocks of operators conjugate by an isometry which commutes with
+`T_p` are equal** (`det_blochBlockMap_finsetCongr` along the identity of the group): if `f' e = e f`
+for a linear isometry `e` which commutes with the translations of `ker ψ₀`, the blocks of `f'` and
+`f` on every real Bloch block have the same determinant, whether or not `f` and `f'` commute with
+the translations. -/
+theorem det_blochBlockMap_of_apply_eq {ρ' : Representation ℝ (Multiplicative G) V'}
+    (e : V ≃ₗᵢ[ℝ] V') (he : ρ.IsKerIntertwining ρ' ψ₀ (e.toLinearEquiv : V →ₗ[ℝ] V'))
+    (hf : ∀ v, f' (e v) = e (f v)) (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    LinearMap.det (blochBlockMap ρ' ρ' ψ₀ f' j) = LinearMap.det (blochBlockMap ρ ρ ψ₀ f j) := by
+  have h := det_blochBlockMap_finsetCongr (R := AddEquiv.refl G) (ψ₀ := ψ₀) (ψ₀' := ψ₀) e rfl he
+    hf j
+  erw [cosetAddEquiv_refl, Equiv.finsetCongr_refl] at h
+  exact h
 
 end InnerProduct
 
