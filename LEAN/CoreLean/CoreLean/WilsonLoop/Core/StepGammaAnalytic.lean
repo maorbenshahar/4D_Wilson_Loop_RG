@@ -1,9 +1,4 @@
-import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
-import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
-import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
-import CoreLean.WilsonLoop.Core.LevelCurrents
-import CoreLean.WilsonLoop.Core.LevelLandauInvertible
-import CoreLean.WilsonLoop.Core.LevelStepTranslation
+import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
 
 /-!
 # The operator of the step on the Bloch cosets is real analytic near `(U, j) = (1, 0)`
@@ -19,8 +14,9 @@ and the operators are real-analytic functions of the link variables".
 This file proves that analyticity once, along continuous linear families of fields and currents
 (`eventually_analyticAt_levelStepGamma_chainLandauConfig`), from that of the matrix elements of
 `Γ^{(j)}` on the block, the real parts of the form of the step on the chart
-(`eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig`, **sorried**): near `(1, 0)` the
-operator commutes with `T_p` and so preserves the block (`isKerIntertwining_levelStepGamma`).  It
+(`eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig`, from the three terms of the
+form, `Core/StepFormTermsAnalytic.lean`, whose analyticity is sorried): near `(1, 0)` the operator
+commutes with `T_p` and so preserves the block (`isKerIntertwining_levelStepGamma`).  It
 reads off its two uses:
 
 * at the current `0`, the blocks of `Γ^{(j)}(U(B), 0)` on the cosets `𝒪 ≠ ℤp` are real analytic at
@@ -30,16 +26,17 @@ reads off its two uses:
   (`eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig`), which gives the
   analyticity of `𝓕_𝒪(U(B), c)` (`S-prop:current-terms`(c)).
 
-The analyticity is that of the composites of compressed Drazin inverses on the subspaces which the
-operators of the step preserve near `U = 1` (`AnalyticAtMapsTo.cdrazin`,
-`AnalyticAtMapsTo.hdrazin`): on the block of a coset `𝒪 ≠ ℤp`, the compressed operators are
+The analyticity of the first term of the form is that of the composites of compressed Drazin
+inverses on the subspaces which the operators of the step preserve near `U = 1`
+(`AnalyticAtMapsTo.cdrazin`): on the block of a coset `𝒪 ≠ ℤp`, the compressed operators are
 injective at `U = 1`, so that their Drazin inverses are there the inverses of analytic families of
-invertible blocks.
+invertible blocks.  The second term leaves the block, and reads the operator `H₁(U)` of the pair,
+built from global inverses.
 
 ## Main statements
 
 * `ZeroCouplingSetting.eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig`: the form of
-  the step on the chart of the block of a coset `𝒪 ≠ ℤp` is real analytic; sorried.
+  the form of the step on the chart of the block of a coset `𝒪 ≠ ℤp` is real analytic.
 * `ZeroCouplingSetting.eventually_analyticAt_levelStepGamma_chainLandauConfig`:
   **`Γ^{(j)}(U(ℓ x), κ x)` is real analytic in `x` at `0` on the block of a coset `𝒪 ≠ ℤp`**,
   for continuous linear families `ℓ` of fields and `κ` of currents invariant under `T_p`.
@@ -80,30 +77,13 @@ equivalent to it: near `0` the operator preserves the block (`isKerIntertwining_
 and a family in a finite-dimensional subspace is analytic iff its matrix elements are
 (`AnalyticAt.of_inner_of_eventually_mem`).
 
-**Proof sketch (not formalised).**  `U(ℓ x)` is real analytic in `x`, `1` at `0`
-(`eventually_analyticAt_chainLandauConfig`), and invariant under the lifts of `T_p`
-(`eventually_act_levelLandauConfig_eq_self`); the current `κ x` is linear in `x` and invariant
-under `T_p`.  The form has three terms (`stepUnitForm`).
-* The first, `⟨C v, ((Q G₁(U, κ x) Q^*)ᴰ - 𝖺) C w⟩`, is read on the block of `𝒪`.  The operators
-  of the step at `(U(ℓ x), κ x)` commute with `T_p` (`stepG1_levelUnitData_commute`,
-  `blockOperatorOf_stepG1_levelUnitData_commute`) and preserve the blocks of the complex
-  characters of `𝒪`, which are finite-dimensional.  On these blocks the operators `D`, `Q`, `h`,
-  `R`, `X(U, c)` are real analytic in `x` (`X` is linear in the current); `D(U(ℓ x))` is injective
-  near `0` (`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that the
-  gauge parameter `φ = (D^* D)ᴰ D^*` is analytic there (`AnalyticAtMapsTo.cdrazin`); the global
-  inverses in `R` are inverses of operators invertible at `U = 1`; and at `x = 0` the compressions
-  of `G₁(1, 0)⁻¹ = G(1)⁻¹` and of `Q G(1) Q^*` are injective on the blocks, both being positive
-  definite, so that `G₁ = Π (Π G₁⁻¹ Π + 1 - Π)ᴰ` and `(Q G₁ Q^*)ᴰ` are analytic on the blocks
-  (`AnalyticAtMapsTo.cdrazin`, `AnalyticAtMapsTo.comp`, `AnalyticAtMapsTo.analyticAt_apply`).
-* The second, `-2 ⟨H₁(U, J(U)) h C̃^{(2)}(C v, C w), κ x⟩`, is not read on the block:
-  `C̃^{(2)}(C v, C w)` has a component on the coset `ℤp` (`𝒪 - 𝒪 = ℤp`).  Its operator is that of
-  the pair, `H₁(U, J(U)) = H₁(U)` (`PairConcrete.Data.stepH1_current_eq_H1`), built from the
-  global inverses of Core `def:landau-operators`, all invertible at `U = 1`
-  (`eventually_landauInvertible_levelUnitData_chainLandauConfig`), hence analytic in `x` on the
-  whole space (`PairConcrete.Data.InputsAnalyticAt.analyticAt_g1_apply`,
-  `CompressedInverse.analyticAt_hop_apply`); `h C̃^{(2)}` and the embedding are analytic in the
-  configuration.
-* The third, `𝐆^{(2)}(C v, C w)`, is analytic in the configuration.
+The statement is `IsCosetAnalyticForm` for the form of the step
+(`eventually_isCosetAnalyticForm_stepUnitForm`): the form is the symmetrisation of the sum of its
+three terms, the first read on the block of `𝒪` through `G₁(U, c)`
+(`eventually_isCosetAnalyticForm_stepBlockForm`), the second through the operator `H₁(U)` of the
+pair on the whole space (`eventually_isCosetAnalyticForm_stepCurrentForm`), the third the
+gauge-fixing form (`eventually_isCosetAnalyticForm_unitGaugeForm`); the three are sorried, with
+their proof sketches.
 
 **The current term (tentative source error, corrected).**  The Supplement's `Δ^{(k)}(U, j)` reads
 `H₁(U, j)` in the second term; on the coset `ℤp`, where the gauge parameter `φ` jumps at `U = 1`
@@ -137,19 +117,13 @@ theorem eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig
                 (lieForm G.lieInput_of_compactSpace _ (WithLp.ofLp v)))
               ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).proj
                 (lieForm G.lieInput_of_compactSpace _ (WithLp.ofLp w)))).re) 0 := by
-  have _ := @eventually_analyticAt_chainLandauConfig
-  have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
-  have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
-  have _ := @AnalyticAtMapsTo.cdrazin.{0, 0, 0}
-  have _ := @AnalyticAtMapsTo.hdrazin.{0, 0, 0, 0}
-  -- the global inverses of the pair (`G'`, `R`, `G_π`, `H`) are analytic near `U = 1`, where they
-  -- exist (`landauInvertible_levelUnitData_one`, `innerLandauInvertible_levelUnitData_one`)
-  have _ := @CompressedInverse.analyticAt_cinv_apply.{0, 0}
-  have _ := @CompressedInverse.analyticAt_rop_apply.{0, 0, 0}
-  have _ := @CompressedInverse.analyticAt_hop_apply.{0, 0, 0}
-  have _ := @PairConcrete.analyticAt_symOp_apply.{0, 0}
-  have _ := @PairConcrete.Data.InputsAnalyticAt.analyticAt_g1_apply.{0}
-  sorry
+  filter_upwards [eventually_isCosetAnalyticForm_stepUnitForm G L]
+    with P h n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  have h' := h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  beta_reduce at h'
+  -- the two sides agree with reducible unfolding; at the default transparency `exact` unfolds the
+  -- forms and exceeds the recursion depth
+  with_reducible_and_instances exact h'
 
 /-- **`Γ^{(j)}(U(ℓ x), κ x)` is real analytic in `x` at `0` on the block of a coset `𝒪 ≠ ℤp`**
 (Supplement `S-sec:symbols`, "Cosets": "On a nonzero fibre at `U = 1`, `D` and `D̄` are injective
