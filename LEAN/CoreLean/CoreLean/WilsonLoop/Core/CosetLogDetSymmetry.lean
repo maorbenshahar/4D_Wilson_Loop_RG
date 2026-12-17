@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+import CoreLean.WilsonLoop.Core.FormPullbackL2
 import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
@@ -125,12 +126,11 @@ theorem exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv (q : Site K)
             (h.fieldEquiv (LieSpace hG) b)) (e v) =
         e (cosetFeynmanGaugeOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
           (bareCosetConfig hG q b) v) := by
-  -- the route: the pull-back of the forms along `h⁻¹` at `U` is upstream's `isoForm`, which
-  -- carries the Hessian and `D`
-  have _ := @RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer
-  have _ := @RetainedSmallField.SignedPerm.D0_config
-  have _ := @LatticeSymm.formPullback_eq_isoForm
-  have _ := @LatticeSymm.formWeight_eq_negAdEquiv
+  -- the route: the pull-back of the forms along `h⁻¹` at `U`, which carries `𝐇` and `D`
+  have _ := @LatticeSymm.levelHessian_act_formPullbackL2
+  have _ := @LatticeSymm.covariantDerivative_act_sitePullbackL2
+  have _ := @LatticeSymm.adjoint_covariantDerivative_act_formPullbackL2
+  have _ := @LatticeSymm.formPullbackL2_bondTranslationRep
   have _ := @GField.toConfig_pullback_eq_config
   have _ := @comp_realBlochProj_of_addEquiv.{0, 0, 0, 0}
   sorry
@@ -161,7 +161,9 @@ theorem exists_isometry_cosetGhostOperator_fieldEquiv (q : Site K)
         e (cosetGhostOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
           (bareCosetConfig hG q b) v) := by
   -- the route: the permutation of the sites, and `D` carried by the pull-back of the forms
-  have _ := @RetainedSmallField.SignedPerm.D0_config
+  have _ := @LatticeSymm.covariantDerivative_act_sitePullbackL2
+  have _ := @LatticeSymm.adjoint_covariantDerivative_act_formPullbackL2
+  have _ := @LatticeSymm.sitePullbackL2_symm_siteTranslationRep
   have _ := @GField.toConfig_pullback_eq_config
   have _ := @comp_realBlochProj_of_addEquiv.{0, 0, 0, 0}
   sorry
