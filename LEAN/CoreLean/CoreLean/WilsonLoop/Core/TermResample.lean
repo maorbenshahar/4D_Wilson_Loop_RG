@@ -50,7 +50,9 @@ positive) and the shape of the expansion, and its image measure is the resamplin
 * `ExpansionTerm.complexIntegral_resample_smulAverage`, `Label.complexIntegral_rPrimeGaugeTerm`:
   `lem:r-normalisation`(iii) for complex terms.
 * `ExpansionTerm.complexIntegral_mulBlock`, `ExpansionTerm.toMeasure_mulBlock`: the measure of
-  `t.mulBlock hg` is `g · 𝐓[F]`; `ExpansionTerm.resample_mulBlock`: a weight which does not read
+  `t.mulBlock hg` is `g · 𝐓[F]`; `ExpansionTerm.complexIntegral_mulIntegrand_const`,
+  `ExpansionTerm.toMeasure_mulIntegrand_ofReal`: the case of a constant;
+  `ExpansionTerm.resample_mulBlock`: a weight which does not read
   the field on `B` passes the resampling on `B`.
 * `ExpansionTerm.complexIntegral_resample_resample_comm`,
   `ExpansionTerm.toMeasure_resample_resample_comm` (the remark after `def:r-operation`): the
@@ -272,6 +274,37 @@ theorem toMeasure_mulBlock (hg0 : ∀ W, 0 ≤ g W) :
   rfl
 
 end MulBlock
+
+/-! ### Multiplying a term by a constant -/
+
+section MulConst
+
+variable {V : Type*} [MeasurableSpace V] (t : ExpansionTerm.{u} V)
+
+/-- **Multiplying the integrand of a term by a constant `c` multiplies its complex integrals by
+`c`.** -/
+theorem complexIntegral_mulIntegrand_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (c : ℂ) (f : V → E) :
+    (t.mulIntegrand (fun _ ↦ c) measurable_const).complexIntegral f = c • t.complexIntegral f := by
+  change ∫ x, (t.integrand x * c) • f (t.toBlock x) ∂t.measure = _
+  rw [complexIntegral, ← integral_smul]
+  simp only [mul_comm _ c, mul_smul]
+
+/-- **Multiplying the integrand by a real constant is multiplying it by the constant function of
+the block field** (`mulBlock`). -/
+theorem mulIntegrand_ofReal_eq_mulBlock (c : ℝ) :
+    t.mulIntegrand (fun _ ↦ (c : ℂ)) measurable_const =
+      t.mulBlock (g := fun _ ↦ c) measurable_const :=
+  rfl
+
+/-- **Multiplying the integrand of a term by a constant `c ≥ 0` multiplies its measure by `c`**,
+for every term (the measure `𝐓[F]` is the image of `(Re F)⁺ τ`). -/
+theorem toMeasure_mulIntegrand_ofReal {c : ℝ} (hc : 0 ≤ c) :
+    (t.mulIntegrand (fun _ ↦ (c : ℂ)) measurable_const).toMeasure =
+      ENNReal.ofReal c • t.toMeasure := by
+  rw [mulIntegrand_ofReal_eq_mulBlock, toMeasure_mulBlock _ _ fun _ ↦ hc, withDensity_const]
+
+end MulConst
 
 /-! ### The resampled term -/
 

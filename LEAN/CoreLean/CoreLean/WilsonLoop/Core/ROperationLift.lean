@@ -84,7 +84,8 @@ the operation (`def:history`(iii)).
   which unfolds `Label.rComponentsTerm` along `𝒳.toList` and times out.  For the same reason
   `toDensityTerm_rOperationCoreTerm` is not a `simp` lemma.
 * **The isometries** `r` are parameters, one per term and component, as in `Density.rOperation`
-  (ledger #626); the state of the new terms does not read them.
+  (ledger #626); the state of the new terms does not read them.  The Core's mean over them, `𝔼_r`
+  of `def:r-operation`, is `Density.rOperationMean` (`Core/ROperationMean.lean`).
 
 ## References
 

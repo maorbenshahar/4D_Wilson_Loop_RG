@@ -8,6 +8,8 @@ import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
+import CoreLean.WilsonLoop.Core.BoxWeightOrientation
+import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
 
 /-!
@@ -198,6 +200,8 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
   have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
+  have _ := @Density.toMeasure_rOperationMean_apply_univ
+  have _ := @Label.rPrimeAt_apply_univ
   sorry
 
 end WilsonLoop

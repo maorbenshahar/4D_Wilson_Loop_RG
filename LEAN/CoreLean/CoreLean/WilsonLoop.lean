@@ -515,6 +515,7 @@ import CoreLean.WilsonLoop.Core.ROperation
 import CoreLean.WilsonLoop.Core.ROperationDensity
 import CoreLean.WilsonLoop.Core.ROperationHistory
 import CoreLean.WilsonLoop.Core.ROperationLift
+import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Core.ROperationOrder
 import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.RealNearTrivial

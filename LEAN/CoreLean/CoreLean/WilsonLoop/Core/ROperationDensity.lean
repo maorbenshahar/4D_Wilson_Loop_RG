@@ -56,9 +56,11 @@ choice (`Label.rLabel`, the text after `lem:r-integrals`).
 
 * **The isometries are parameters**: one signed permutation `r i X` of the axes for every term `i`
   and every small and old component `X` of its label (ledger #626), with which `φ_Λ` is formed in
-  the factors `Π^Θ_X` and `P_X` of `τ_{t,𝒳}`.  The measure `ν_X` of `𝐑_X` is the mean over the
-  isometries, so `𝐑_X` does not depend on them.  The number `s` of the critical set is a
-  parameter as well.
+  the factors `Π^Θ_X` and `P_X` of `τ_{t,𝒳}`.  The measure `ν_X` of `𝐑_X` is still the earlier
+  mean over the isometries (`Label.boxMean`), so `𝐑_X` does not read them; the restructured Core
+  uses `ν^{r_X}_X` (`Label.rPrimeAt`).  The mean of the operation over the isometries, the Core's
+  `𝔼_r`, is `Density.rOperationMean` (`Core/ROperationMean.lean`).  The number `s` of the critical
+  set is a parameter as well.
 * **The terms of `𝐑ϱ` are labelled terms** (`DensityTerm`), with the new label of the Core.  The
   state, the action, the formation and the history of the new terms, which make `𝐑ϱ` a density
   of `CoreTerm`s, are `thm:r-operation`(i) and are not formed here (ledger #79, #626).
