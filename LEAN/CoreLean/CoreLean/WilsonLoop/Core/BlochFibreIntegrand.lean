@@ -41,17 +41,19 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
 
 ## Main statements
 
-* `ofReal_polarisation_sum_log_det_blochBlockMap`: `Π_G = Σ_{χ ∉ ℤψ₀} Φ_χ`, on any space of
-  backgrounds.
-* `planeWaveSymbol_sum_log_det_blochBlockMap`: `Π̂_G(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)`.
+* `ofReal_polarisation_sum_log_det_blochBlockMap`: `Π_G = Σ_χ Φ_χ` over the characters of the pairs
+  of the coset sum `G` (for the pairs `𝒪 ≠ ℤψ₀`, over the `χ ∉ ℤψ₀`), on any space of backgrounds.
+* `planeWaveSymbol_sum_log_det_blochBlockMap`: `Π̂_G(q) = K⁻⁴ Σ_χ 𝓜(χ)`, over the same characters.
 * `blochFibreIntegrand_comp_planeWaveAverage`: the integrand of `A ∘ P_q` is that of `A`.
 * `HasPlaneWaveFibreSum.add`, `.sum`, `.zero`, `.neg`, `.sub`, `.const_mul`, `.add_const`,
   `.congr`: the sums over the fibres are stable under sums, differences, multiples, constants and
-  equality near `0`.
+  equality near `0`; `.congr_integrand`: they see the integrand only off `ℤψ_q`.
 * `hasPlaneWaveFibreSum_sum_log_det`: **`G ∘ P_q` has the one-loop integrand as sum over the
   fibres**, `hasPlaneWaveFibreSum_sum_log_det_of_isUnit`: the same with the inverse of `A(0)` as
-  block inverse, and `planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det`: the symbol of
-  `r G ∘ P_q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} r 𝓜(χ)`.
+  block inverse; `hasPlaneWaveFibreSum_sum_log_det_of_subset` for a coset sum over a set of pairs,
+  with the integrand on the characters of these pairs; and
+  `planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det`: the symbol of `r G ∘ P_q` is
+  `K⁻⁴ Σ_{χ ∉ ℤψ_q} r 𝓜(χ)`.
 * `planeWaveSymbol_eq_torusMean_of_eventually_eq_sum_log_det`: **the symbol of `r G ∘ P_q` is the
   mean over the momenta of the torus of the one-loop integrand**, the identity behind
   `S-lem:infinite-volume` for the bare functional (`S-prop:bare-polarisation`) and the
@@ -103,36 +105,38 @@ variable {H V W X : Type*} [AddCommGroup H] [Fintype H] [NormedAddCommGroup V]
   {e : RealForm V W} {ψ₀ : AddChar H ℂ}
 
 /-- **The polarisation of a coset sum of `log det` is the sum of the one-loop forms of the fibres
-off `ℤψ₀`** (Supplement `S-sec:symbols`, "Symbols"): for a family `A` of class `C²` at `0` which
-commutes with `T_p = ker ψ₀` near `0`, and an operator `b` commuting with `T_p` which inverts
-`A(0)` on the blocks `𝒪 ≠ ℤψ₀`, `Π_G(x, y) = Σ_{χ ∉ ℤψ₀} Φ_χ(x, y)` for
-`G = Σ_{𝒪 ≠ ℤψ₀} log det A_𝒪`, `Φ_χ` the one-loop form of `DA(0)` and `D²A(0)`.  Both sides are
-symmetric (`Representation.sum_fibreOneLoopForm_comm`) and agree on the diagonal
-(`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_comp_smul`). -/
+of its pairs** (Supplement `S-sec:symbols`, "Symbols"): for a family `A` of class `C²` at `0`
+which commutes with `T_p = ker ψ₀` near `0`, and an operator `b` commuting with `T_p` which inverts
+`A(0)` on the blocks of a set `s` of pairs, `Π_G(x, y) = Σ_χ Φ_χ(x, y)` over the characters `χ` of
+the pairs of `s`, for `G = Σ_{𝒪 ∈ s} log det A_𝒪`, `Φ_χ` the one-loop form of `DA(0)` and `D²A(0)`.
+Both sides are symmetric (`Representation.sum_fibreOneLoopForm_comm`) and agree on the diagonal
+(`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_comp_smul`).  For the pairs
+`𝒪 ≠ ℤψ₀` the characters are the `χ ∉ ℤψ₀` (`AddChar.filter_blochPair_mem_nonzeroBlochPairs`). -/
 theorem ofReal_polarisation_sum_log_det_blochBlockMap (hρσ : e.IsComplexification ρ σ)
     {A : X → V →L[ℝ] V} {b : V →L[ℝ] V} (hA : ContDiffAt ℝ 2 A 0)
     (hAk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ ψ₀ (A x : V →ₗ[ℝ] V))
     (hbk : ρ.IsKerIntertwining ρ ψ₀ (b : V →ₗ[ℝ] V))
-    (hb : ∀ j ∈ ψ₀.nonzeroBlochPairs, ρ.blochBlockMapL ψ₀ j (b * A 0) = 1) (x y : X) :
-    (polarisation (fun z ↦ ∑ j ∈ ψ₀.nonzeroBlochPairs,
+    {s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀))}
+    (hb : ∀ j ∈ s, ρ.blochBlockMapL ψ₀ j (b * A 0) = 1) (x y : X) :
+    (polarisation (fun z ↦ ∑ j ∈ s,
         Real.log (LinearMap.det (blochBlockMap ρ ρ ψ₀ (A z : V →ₗ[ℝ] V) j))) x y : ℂ) =
-      ∑ χ with χ ∉ AddSubgroup.zmultiples ψ₀,
+      ∑ χ with ψ₀.blochPair χ ∈ s,
         fibreOneLoopForm σ e χ b (fderiv ℝ A 0) (fderiv ℝ (fderiv ℝ A) 0) x y := by
-  set G := fun z ↦ ∑ j ∈ ψ₀.nonzeroBlochPairs,
+  set G := fun z ↦ ∑ j ∈ s,
     Real.log (LinearMap.det (blochBlockMap ρ ρ ψ₀ (A z : V →ₗ[ℝ] V) j))
   have hG : ContDiffAt ℝ 2 G 0 := contDiffAt_sum_log_det_blochBlockMap hA fun j hj ↦
     (hAk.self_of_nhds.ringInverse_blochBlockMapL (hb j hj)).1
   let B : X →L[ℝ] X →L[ℝ] ℂ :=
     ContinuousLinearMap.compL ℝ X ℝ ℂ Complex.ofRealCLM ∘L polarisation G
   have hB (x y : X) : B x y = (polarisation G x y : ℂ) := rfl
-  suffices h : B = ∑ χ with χ ∉ AddSubgroup.zmultiples ψ₀,
+  suffices h : B = ∑ χ with ψ₀.blochPair χ ∈ s,
       fibreOneLoopForm σ e χ b (fderiv ℝ A 0) (fderiv ℝ (fderiv ℝ A) 0) by
     rw [← hB, h, _root_.sum_apply, _root_.sum_apply]
   refine ContinuousLinearMap.ext_of_isSymm (fun x y ↦ by rw [hB, hB, polarisation_comm hG])
     (fun x y ↦ ?_) fun x ↦ ?_
   · simp only [_root_.sum_apply]
     exact sum_fibreOneLoopForm_comm hρσ hbk (isKerIntertwining_fderiv hA hAk)
-      (hA.isSymmSndFDerivAt (by simp)) x y
+      (hA.isSymmSndFDerivAt (by simp)) s x y
   · rw [hB, polarisation_self_eq_deriv_deriv hG,
       ofReal_deriv_deriv_sum_log_det_blochBlockMap_comp_smul hρσ hA hAk hbk hb x, _root_.sum_apply,
       _root_.sum_apply]
@@ -171,22 +175,25 @@ def blochFibreIntegrand (b : V →L[ℝ] V) (A : (Fin 4 × Site K → E) → V �
     planeWaveMatrix q
 
 /-- **The symbol of a coset sum of `log det` is the sum of the one-loop integrands of the fibres
-off `ℤψ_q`** (Supplement `S-sec:symbols`, "Symbols": "`Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`"):
-`Π̂_G(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)` for `G = Σ_{𝒪 ≠ ℤp} log det A_𝒪`, under the hypotheses of
-`ofReal_polarisation_sum_log_det_blochBlockMap`. -/
+of its pairs** (Supplement `S-sec:symbols`, "Symbols": "`Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`"):
+`Π̂_G(q) = K⁻⁴ Σ_χ 𝓜(χ)` over the characters `χ` of the pairs of a set `s`, for
+`G = Σ_{𝒪 ∈ s} log det A_𝒪`, under the hypotheses of
+`ofReal_polarisation_sum_log_det_blochBlockMap`; for the pairs `𝒪 ≠ ℤp` the sum is over the
+`χ ∉ ℤψ_q`. -/
 theorem planeWaveSymbol_sum_log_det_blochBlockMap (hρσ : e.IsComplexification ρ σ)
     {A : (Fin 4 × Site K → E) → V →L[ℝ] V} {b : V →L[ℝ] V} (hA : ContDiffAt ℝ 2 A 0) {q : Site K}
     (hAk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ (planeWave q) (A x : V →ₗ[ℝ] V))
     (hbk : ρ.IsKerIntertwining ρ (planeWave q) (b : V →ₗ[ℝ] V))
-    (hb : ∀ j ∈ (planeWave q).nonzeroBlochPairs, ρ.blochBlockMapL (planeWave q) j (b * A 0) = 1) :
-    planeWaveSymbol (fun z ↦ ∑ j ∈ (planeWave q).nonzeroBlochPairs,
+    {s : Finset (Finset (AddChar (Site K) ℂ ⧸ AddSubgroup.zmultiples (planeWave q)))}
+    (hb : ∀ j ∈ s, ρ.blochBlockMapL (planeWave q) j (b * A 0) = 1) :
+    planeWaveSymbol (fun z ↦ ∑ j ∈ s,
         Real.log (LinearMap.det (blochBlockMap ρ ρ (planeWave q) (A z : V →ₗ[ℝ] V) j))) q =
-      ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
+      ((K : ℂ) ^ 4)⁻¹ • ∑ χ with (planeWave q).blochPair χ ∈ s,
         blochFibreIntegrand σ e b A q χ := by
   have hpol : ContinuousLinearMap.compL ℝ _ ℝ ℂ Complex.ofRealCLM ∘L polarisation (fun z ↦
-        ∑ j ∈ (planeWave q).nonzeroBlochPairs,
+        ∑ j ∈ s,
           Real.log (LinearMap.det (blochBlockMap ρ ρ (planeWave q) (A z : V →ₗ[ℝ] V) j))) =
-      ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
+      ∑ χ with (planeWave q).blochPair χ ∈ s,
         fibreOneLoopForm σ e χ b (fderiv ℝ A 0) (fderiv ℝ (fderiv ℝ A) 0) := by
     ext x y
     simpa [_root_.sum_apply] using
@@ -304,14 +311,53 @@ theorem add_const (h : HasPlaneWaveFibreSum F q g) (c : ℝ) :
     HasPlaneWaveFibreSum (fun x ↦ F x + c) q g :=
   ⟨h.contDiffAt.add contDiffAt_const, by rw [planeWaveSymbol_add_const, h.planeWaveSymbol_eq]⟩
 
+/-- The sum over the fibres sees the integrand only off `ℤψ_q`. -/
+theorem congr_integrand (h : HasPlaneWaveFibreSum F q g)
+    (hg : ∀ χ ∉ AddSubgroup.zmultiples (planeWave q), g χ = g' χ) :
+    HasPlaneWaveFibreSum F q g' :=
+  ⟨h.contDiffAt, by
+    rw [h.planeWaveSymbol_eq, sum_congr rfl fun χ hχ ↦ hg χ (mem_filter.1 hχ).2]⟩
+
 end HasPlaneWaveFibreSum
+
+/-- **A coset sum of `log det` over a set of pairs has its one-loop integrand on the characters of
+these pairs as sum over the fibres** (Supplement `S-sec:symbols`, "Symbols", pair by pair): let `A`
+be a family of operators of class `C²` at `0`, which commutes with `T_p` on the fields of the cosets
+`P_q B` near `0`, and `b` an operator commuting with `T_p` which inverts `A(0)` on the blocks of a
+set `s` of pairs `𝒪 ≠ ℤp`.  Then `G = Σ_{𝒪 ∈ s} log det A(P_q B)_𝒪` is of class `C²` at `0`, and
+`Π̂_G(q) = K⁻⁴ Σ_χ 𝓜_A(χ)` over the characters `χ` of the pairs of `s`
+(`planeWaveSymbol_sum_log_det_blochBlockMap`, `blochFibreIntegrand_comp_planeWaveAverage`): the
+integrand is `𝓜_A` on these characters and `0` elsewhere. -/
+theorem hasPlaneWaveFibreSum_sum_log_det_of_subset
+    (hρσ : e.IsComplexification ρ σ) {A : (Fin 4 × Site K → E) → V →L[ℝ] V} {b : V →L[ℝ] V}
+    (hA : ContDiffAt ℝ 2 A 0) {q : Site K}
+    (hAk : ∀ᶠ x in 𝓝 0,
+      ρ.IsKerIntertwining ρ (planeWave q) (A (planeWaveAverage E q x) : V →ₗ[ℝ] V))
+    (hbk : ρ.IsKerIntertwining ρ (planeWave q) (b : V →ₗ[ℝ] V))
+    {s : Finset (Finset (AddChar (Site K) ℂ ⧸ AddSubgroup.zmultiples (planeWave q)))}
+    (hs : s ⊆ (planeWave q).nonzeroBlochPairs)
+    (hb : ∀ j ∈ s, ρ.blochBlockMapL (planeWave q) j (b * A 0) = 1) :
+    HasPlaneWaveFibreSum (fun x ↦ ∑ j ∈ s, Real.log
+      (LinearMap.det (blochBlockMap ρ ρ (planeWave q) (A (planeWaveAverage E q x) : V →ₗ[ℝ] V)
+        j))) q ({χ | (planeWave q).blochPair χ ∈ s}.indicator (blochFibreIntegrand σ e b A q)) := by
+  have hAP : ContDiffAt ℝ 2 (A ∘ planeWaveAverage E q) 0 :=
+    (by rwa [map_zero] : ContDiffAt ℝ 2 A (planeWaveAverage E q 0)).comp 0
+      (planeWaveAverage E q).contDiff.contDiffAt
+  have hb' : ∀ j ∈ s,
+      ρ.blochBlockMapL (planeWave q) j (b * (A ∘ planeWaveAverage E q) 0) = 1 := by
+    simpa only [Function.comp_apply, map_zero] using hb
+  refine ⟨contDiffAt_sum_log_det_blochBlockMap hAP fun j hj ↦
+    (hAk.self_of_nhds.ringInverse_blochBlockMapL (hb' j hj)).1,
+    (planeWaveSymbol_sum_log_det_blochBlockMap hρσ hAP hAk hbk hb').trans ?_⟩
+  rw [AddChar.sum_indicator_blochPair_mem _ hs]
+  simp_rw [blochFibreIntegrand_comp_planeWaveAverage hA]
 
 /-- **A coset sum of `log det` has its one-loop integrand as sum over the fibres** (Supplement
 `S-sec:symbols`, "Symbols"): let `A` be a family of operators of class `C²` at `0`, which commutes
 with `T_p` on the fields of the cosets `P_q B` near `0`, and `b` an operator commuting with `T_p`
 which inverts `A(0)` on the blocks `𝒪 ≠ ℤp`.  Then `G = Σ_{𝒪 ≠ ℤp} log det A(P_q B)_𝒪` is of class
-`C²` at `0`, and `Π̂_G(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_A(χ)` (`planeWaveSymbol_sum_log_det_blochBlockMap`,
-`blochFibreIntegrand_comp_planeWaveAverage`). -/
+`C²` at `0`, and `Π̂_G(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_A(χ)` (`hasPlaneWaveFibreSum_sum_log_det_of_subset`
+for all the pairs `𝒪 ≠ ℤp`). -/
 theorem hasPlaneWaveFibreSum_sum_log_det
     (hρσ : e.IsComplexification ρ σ) {A : (Fin 4 × Site K → E) → V →L[ℝ] V} {b : V →L[ℝ] V}
     (hA : ContDiffAt ℝ 2 A 0) {q : Site K}
@@ -321,17 +367,10 @@ theorem hasPlaneWaveFibreSum_sum_log_det
     (hb : ∀ j ∈ (planeWave q).nonzeroBlochPairs, ρ.blochBlockMapL (planeWave q) j (b * A 0) = 1) :
     HasPlaneWaveFibreSum (fun x ↦ ∑ j ∈ (planeWave q).nonzeroBlochPairs, Real.log
       (LinearMap.det (blochBlockMap ρ ρ (planeWave q) (A (planeWaveAverage E q x) : V →ₗ[ℝ] V)
-        j))) q (blochFibreIntegrand σ e b A q) := by
-  have hAP : ContDiffAt ℝ 2 (A ∘ planeWaveAverage E q) 0 :=
-    (by rwa [map_zero] : ContDiffAt ℝ 2 A (planeWaveAverage E q 0)).comp 0
-      (planeWaveAverage E q).contDiff.contDiffAt
-  have hb' : ∀ j ∈ (planeWave q).nonzeroBlochPairs,
-      ρ.blochBlockMapL (planeWave q) j (b * (A ∘ planeWaveAverage E q) 0) = 1 := by
-    simpa only [Function.comp_apply, map_zero] using hb
-  refine ⟨contDiffAt_sum_log_det_blochBlockMap hAP fun j hj ↦
-    (hAk.self_of_nhds.ringInverse_blochBlockMapL (hb' j hj)).1,
-    (planeWaveSymbol_sum_log_det_blochBlockMap hρσ hAP hAk hbk hb').trans ?_⟩
-  simp_rw [blochFibreIntegrand_comp_planeWaveAverage hA]
+        j))) q (blochFibreIntegrand σ e b A q) :=
+  (hasPlaneWaveFibreSum_sum_log_det_of_subset hρσ hA hAk hbk subset_rfl hb).congr_integrand
+    fun _ hχ ↦ Set.indicator_of_mem (s := {χ | (planeWave q).blochPair χ ∈ _})
+      (AddChar.blochPair_mem_nonzeroBlochPairs_iff.2 hχ) _
 
 /-- **A coset sum of `log det` of a family invertible at `0` has its one-loop integrand as sum
 over the fibres**, with the inverse of `A(0)` as block inverse (`hasPlaneWaveFibreSum_sum_log_det`):

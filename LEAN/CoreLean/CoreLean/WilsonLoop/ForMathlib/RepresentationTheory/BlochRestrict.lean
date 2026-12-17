@@ -29,6 +29,7 @@ fine pairs above the coarse pairs `𝒪 ≠ ℤ(ψ₀ ∘ φ)` are pairs `𝒪' 
   duals.
 * `AddChar.restrictCoset φ ψ₀`: the map it induces from the cosets of `ℤψ₀` to those of
   `ℤ(ψ₀ ∘ φ)`.
+* `AddChar.blochPairsAbove φ ψ₀ s`: the fine pairs above a set `s` of coarse pairs.
 
 ## Main statements
 
@@ -39,6 +40,9 @@ fine pairs above the coarse pairs `𝒪 ≠ ℤ(ψ₀ ∘ φ)` are pairs `𝒪' 
 * `Representation.realIsotypicProj_comp`, `Representation.realIsotypicProj_eq_sum_fibres`.
 * `Representation.realBlochProj_comp`, `Representation.blochBlock_comp`: **the coarse real Bloch
   projections and blocks are the sums of the fine ones above them.**
+* `Representation.IsKerIntertwining.det_blochBlockMap_comp`: **the determinant of the coarse block
+  of an operator which commutes with the fine translations `ker ψ₀` is the product of the
+  determinants of its fine blocks above it.**
 
 ## References
 
@@ -119,6 +123,37 @@ theorem mem_nonzeroBlochPairs_of_restrictCoset_image [Fintype H] [Fintype G]
   obtain ⟨χ, -, rfl⟩ := mem_image.1 hj
   rw [restrictCoset_image_blochPair_mem_nonzeroBlochPairs_iff] at h
   exact blochPair_mem_nonzeroBlochPairs_iff.2 fun hχ ↦ h (compAddMonoidHom_mem_zmultiples φ ψ₀ hχ)
+
+/-- **The fine pairs above a set of coarse pairs**: the pairs `{𝒪', -𝒪'}` of cosets of `ℤψ₀` whose
+image along the restriction `χ ↦ χ ∘ φ` is a pair of `s`. -/
+noncomputable def blochPairsAbove [Fintype G] (s : Finset (Finset (AddChar H ℂ ⧸
+    AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ)))) :
+    Finset (Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :=
+  (univ.image ψ₀.blochPair).filter (·.image (restrictCoset φ ψ₀) ∈ s)
+
+variable {φ ψ₀}
+
+theorem mem_blochPairsAbove [Fintype G]
+    {s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ)))}
+    {j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)} :
+    j ∈ blochPairsAbove φ ψ₀ s ↔ j ∈ univ.image ψ₀.blochPair ∧ j.image (restrictCoset φ ψ₀) ∈ s :=
+  mem_filter
+
+/-- **The fine pairs above the coarse pairs `𝒪 ≠ ℤ(ψ₀ ∘ φ)` are pairs `𝒪' ≠ ℤψ₀`**
+(`AddChar.mem_nonzeroBlochPairs_of_restrictCoset_image`). -/
+theorem blochPairsAbove_nonzeroBlochPairs_subset [Fintype H] [Fintype G] :
+    blochPairsAbove φ ψ₀ (ψ₀.compAddMonoidHom φ).nonzeroBlochPairs ⊆ ψ₀.nonzeroBlochPairs :=
+  fun _ hj ↦ mem_nonzeroBlochPairs_of_restrictCoset_image φ ψ₀ (mem_blochPairsAbove.1 hj).1
+    (mem_blochPairsAbove.1 hj).2
+
+/-- **The characters of the fine pairs above the coarse pairs `𝒪 ≠ ℤ(ψ₀ ∘ φ)`** are the `χ` with
+`χ ∘ φ ∉ ℤ(ψ₀ ∘ φ)` (`AddChar.restrictCoset_image_blochPair_mem_nonzeroBlochPairs_iff`). -/
+theorem blochPair_mem_blochPairsAbove_nonzeroBlochPairs_iff [Fintype H] [Fintype G]
+    {χ : AddChar G ℂ} :
+    ψ₀.blochPair χ ∈ blochPairsAbove φ ψ₀ (ψ₀.compAddMonoidHom φ).nonzeroBlochPairs ↔
+      χ.compAddMonoidHom φ ∉ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ) := by
+  rw [mem_blochPairsAbove, restrictCoset_image_blochPair_mem_nonzeroBlochPairs_iff,
+    and_iff_right (mem_image_of_mem _ (mem_univ χ))]
 
 end RestrictPair
 
@@ -218,5 +253,62 @@ theorem blochBlock_comp
   rw [blochBlock, realBlochProj_comp,
     (ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).toOrthogonalIdempotents.range_sum]
   simp
+
+end Representation
+
+/-! ### The blocks of an operator along a homomorphism -/
+
+namespace Representation
+
+section Det
+
+variable {H G V W : Type*} [AddCommGroup H] [AddCommGroup G] {φ : H →+ G} {ψ₀ : AddChar G ℂ}
+
+/-- **A map which commutes with the translations `ker ψ₀` commutes with the translations
+`ker (ψ₀ ∘ φ)`** of the restrictions along `φ : H →+ G`: `φ` maps `ker (ψ₀ ∘ φ)` into `ker ψ₀`. -/
+theorem IsKerIntertwining.compAddMonoidHom [AddCommGroup V] [Module ℝ V] [AddCommGroup W]
+    [Module ℝ W] {ρ : Representation ℝ (Multiplicative G) V}
+    {σ : Representation ℝ (Multiplicative G) W} {f : V →ₗ[ℝ] W} (hf : ρ.IsKerIntertwining σ ψ₀ f) :
+    IsKerIntertwining (ρ.comp φ.toMultiplicative) (σ.comp φ.toMultiplicative)
+      (ψ₀.compAddMonoidHom φ) f :=
+  ⟨fun y ↦ hf.isIntertwining
+    (Multiplicative.ofAdd ⟨φ y.toAdd, AddChar.mem_ker.2 (AddChar.mem_ker.1 y.toAdd.2)⟩)⟩
+
+/-- **The determinant of a coarse block is the product of the determinants of the fine blocks above
+it**: along `φ : H →+ G`, for an operator `f` which commutes with the translations `ker ψ₀`, the
+block of `f` on the real Bloch block of `ρ ∘ φ` of a pair `j` of cosets of `ℤ(ψ₀ ∘ φ)` has the
+determinant `Π_{j'} det f_{j'}` over the pairs `j'` of cosets of `ℤψ₀` whose image is `j`
+(`Representation.realBlochProj_comp`, `CompleteOrthogonalIdempotents.det_restrict_sum_fiberwise`):
+the coarse block is the direct sum of the fine blocks above it, each invariant under `f`
+(Supplement `S-prop:one-loop-window`, Step 2: "each coset of `T^{(k)}` is a union of fibres of that
+level"). -/
+theorem IsKerIntertwining.det_blochBlockMap_comp [Fintype H] [Fintype G] [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V]
+    [FiniteDimensional ℝ V] {ρ : Representation ℝ (Multiplicative G) V} {f : V →ₗ[ℝ] V}
+    (hf : ρ.IsKerIntertwining ρ ψ₀ f)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))) :
+    LinearMap.det (blochBlockMap (ρ.comp φ.toMultiplicative) (ρ.comp φ.toMultiplicative)
+        (ψ₀.compAddMonoidHom φ) f j) =
+      ∏ j' ∈ (univ.image ψ₀.blochPair).filter (·.image (AddChar.restrictCoset φ ψ₀) = j),
+        LinearMap.det (blochBlockMap ρ ρ ψ₀ f j') := by
+  classical
+  rw [prod_subset (filter_subset_filter _ (subset_univ _)) fun j' hj hj' ↦ ?_]
+  swap
+  · have : Subsingleton (ρ.blochBlock ψ₀ j') := Submodule.subsingleton_iff_eq_bot.2
+      (ρ.blochBlock_eq_bot ψ₀ fun h ↦ hj' (mem_filter.2 ⟨h, (mem_filter.1 hj).2⟩))
+    exact LinearMap.det_eq_one_of_subsingleton _
+  have hc := isKerIntertwining_iff_commute.1 hf
+  have key : ∀ (P : Module.End ℝ V)
+      (_ : P = ∑ j' with j'.image (AddChar.restrictCoset φ ψ₀) = j, ρ.realBlochProj ψ₀ j')
+      (h : ∀ v ∈ LinearMap.range P, f v ∈ LinearMap.range P), LinearMap.det (f.restrict h) =
+        ∏ j' with j'.image (AddChar.restrictCoset φ ψ₀) = j,
+          LinearMap.det (f.restrict (ρ.commute_realBlochProj ψ₀ hc j').mapsTo_range) := by
+    rintro _ rfl h
+    exact (ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).det_restrict_sum_fiberwise _
+      (ρ.commute_realBlochProj ψ₀ hc) j
+  rw [hf.compAddMonoidHom.blochBlockMap_eq_restrict, key _ (realBlochProj_comp ρ φ ψ₀ j)]
+  exact prod_congr rfl fun j' _ ↦ by rw [hf.blochBlockMap_eq_restrict]
+
+end Det
 
 end Representation

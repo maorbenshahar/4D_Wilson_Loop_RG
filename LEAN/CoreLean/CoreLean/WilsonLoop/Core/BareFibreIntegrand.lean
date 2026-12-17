@@ -52,7 +52,8 @@ the loop on the `0`-forms.
   `IsCosetOperator.eventually_isUnit_bareCosetConfig`: the analyticity, invertibility and
   covariance of the family of an operator of the cosets.
 * `IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`: the coset sum of `log det` of the family of an
-  operator of the cosets has its one-loop integrand as sum over the fibres.
+  operator of the cosets has its one-loop integrand as sum over the fibres;
+  `IsCosetOperator.hasPlaneWaveFibreSum_bareFamily_of_subset` for a sum over a set of pairs.
 * `bareCosetFunctional_eventuallyEq`: the closed form of the bare functional near `b = 0`.
 * `hasPlaneWaveFibreSum_bareCosetFunctional`, `planeWaveSymbol_bareCosetFunctional_eq_sum`: its
   symbol is `K⁻⁴` times the sum of `bareFibreIntegrand` over the fibres off `ℤψ_q`.
@@ -177,6 +178,30 @@ theorem IsCosetOperator.eventually_isUnit_bareCosetConfig (hA : IsCosetOperator 
     (q : Site K) : ∀ᶠ x in 𝓝 0, IsUnit (A (bareCosetConfig hG q x)) :=
   eventually_isUnit_comp_planeWaveAverage (hA.analyticAt_apply_expField hG)
     (by simpa using hA.isUnit_one) q
+
+omit [NeZero N] in
+/-- **The coset sum of `log det` over a set of pairs of the family of an operator of the cosets has
+its one-loop integrand on the characters of these pairs as sum over the fibres**
+(`hasPlaneWaveFibreSum_sum_log_det_of_subset`), with the inverse of `A(1)` as block inverse. -/
+theorem IsCosetOperator.hasPlaneWaveFibreSum_bareFamily_of_subset {W : Type*} [AddCommGroup W]
+    [Module ℂ W] [FiniteDimensional ℂ W] {ρ : Representation ℝ (Multiplicative (Site K)) V}
+    {σ : Representation ℂ (Multiplicative (Site K)) W} {e : RealForm V W}
+    (hρσ : e.IsComplexification ρ σ) {q : Site K}
+    (hA : IsCosetOperator (AddMonoidHom.id (Site K)) (planeWave q) ρ A)
+    {s : Finset (Finset (AddChar (Site K) ℂ ⧸ AddSubgroup.zmultiples (planeWave q)))}
+    (hs : s ⊆ (planeWave q).nonzeroBlochPairs) :
+    HasPlaneWaveFibreSum (fun x ↦ ∑ O ∈ s, Real.log
+      (LinearMap.det (blochBlockMap ρ ρ (planeWave q)
+        (bareFamily hG A (planeWaveAverage (LieSpace hG) q x) : V →ₗ[ℝ] V) O))) q
+      ({χ | (planeWave q).blochPair χ ∈ s}.indicator
+        (blochFibreIntegrand σ e (Ring.inverse (bareFamily hG A 0)) (bareFamily hG A) q)) := by
+  have hu := isUnit_bareFamily_zero hG hA.isUnit_one
+  have hk := hA.isKerIntertwining_bareFamily hG 0
+  rw [map_zero] at hk
+  exact hasPlaneWaveFibreSum_sum_log_det_of_subset hρσ (hA.analyticAt_bareFamily hG).contDiffAt
+    (.of_forall (hA.isKerIntertwining_bareFamily hG))
+    (IsKerIntertwining.ringInverse_continuousLinearMap hk) hs
+    fun j _ ↦ by rw [Ring.inverse_mul_cancel _ hu, blochBlockMapL_one]
 
 omit [NeZero N] in
 /-- **The coset sum of `log det` of the family of an operator of the cosets has its one-loop
