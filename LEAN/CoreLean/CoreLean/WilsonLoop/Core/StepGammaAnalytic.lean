@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
-import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
+import CoreLean.WilsonLoop.Core.LevelStepTranslation
 
 /-!
 # The operator of the step on the Bloch cosets is real analytic near `(U, j) = (1, 0)`
@@ -79,8 +79,8 @@ currents.
 (`eventually_analyticAt_chainLandauConfig`), and invariant under the lifts of `T_p`
 (`eventually_act_levelLandauConfig_eq_self`); the current `κ x` is linear in `x` and invariant
 under `T_p`.  So the operators of the step at `(U(ℓ x), κ x)` commute with `T_p`
-(`stepG1_torusUnitData_translate_of_eq`, `stepH1_torusUnitData_translate_of_eq`,
-`blockOperatorOf_stepG1_torusUnitData_translate_of_eq`, from the transport of the pairs along the
+(`stepG1_levelUnitData_eq_conj`, `stepH1_levelUnitData_eq_arrowCongr`,
+`blockOperatorOf_stepG1_levelUnitData_eq_conj`, from the transport of the pairs along the
 translations at every configuration, `transport_torusUnitData_translate`), and they preserve the
 blocks of the complex characters of `𝒪`, which are finite-dimensional.  On these blocks:
 the operators `D`, `Q`, `h`, `R`, `X(U, c)` are real analytic in `x` (`X` is linear in the
@@ -117,9 +117,9 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
   have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
   have _ := @eventually_act_levelLandauConfig_eq_self
   have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
-  have _ := @stepG1_torusUnitData_translate_of_eq
-  have _ := @stepH1_torusUnitData_translate_of_eq
-  have _ := @blockOperatorOf_stepG1_torusUnitData_translate_of_eq
+  have _ := @stepG1_levelUnitData_eq_conj
+  have _ := @stepH1_levelUnitData_eq_arrowCongr
+  have _ := @blockOperatorOf_stepG1_levelUnitData_eq_conj
   have _ := @AnalyticAtMapsTo.cdrazin.{0, 0, 0}
   have _ := @AnalyticAtMapsTo.hdrazin.{0, 0, 0, 0}
   sorry

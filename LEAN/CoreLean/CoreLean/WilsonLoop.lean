@@ -347,6 +347,7 @@ import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
 import CoreLean.WilsonLoop.Core.LevelRegularTerms
 import CoreLean.WilsonLoop.Core.LevelStepLie
+import CoreLean.WilsonLoop.Core.LevelStepTranslation
 import CoreLean.WilsonLoop.Core.LevelSums
 import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelUnitLattice
