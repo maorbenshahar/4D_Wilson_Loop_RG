@@ -21,7 +21,7 @@ waves which this rests on.
   are the aliases of `p`.
 * **The quasi-momenta above `ℤp` lie on a fixed lattice**: if the fine plane wave of `s` read
   along the coarse lattice is a multiple of that of `θ`, then the momentum of `s` is
-  `k θ` modulo `(2π/r)ℤ^d` (`torusMomentum_sub_zsmul_mem_cubicLattice_of_castHom`).  So for a
+  `k θ` modulo `(2π/r)ℤ^d` (`torusMomentum_sub_zsmul_mem_torusMomenta_of_castHom`).  So for a
   momentum `θ` of a fixed torus, the quasi-momenta above `ℤp` lie in a lattice which does not
   depend on the side of the torus: the "set of points which does not depend on `m`" of the source.
 
@@ -37,7 +37,7 @@ the symbols at them (`planeWaveSymbol_comp_kerAverage`).
 ## Main statements
 
 * `CoreLean.WilsonLoop.planeWave_natCast_mul_val`: `e^{iθ·(ra)} = e^{i(θ mod K')·a}`.
-* `CoreLean.WilsonLoop.torusMomentum_sub_zsmul_mem_cubicLattice_of_castHom`: labels whose
+* `CoreLean.WilsonLoop.torusMomentum_sub_zsmul_mem_torusMomenta_of_castHom`: labels whose
   reductions are `k` times that of `θ` have momenta `kθ` modulo `(2π/r)ℤ^d`.
 * `CoreLean.WilsonLoop.Scales.cellCentreHom_apply`: the centre of the cell of `a ∈ T^{(i)}` on
   `T^{(j)}` is `L^{i-j} a`.
@@ -94,7 +94,7 @@ theorem planeWave_natCast_mul_val (h : r * K' = K) (θ : Fin d → ZMod K) (a : 
 /-- **Labels whose reductions are `k` times that of `θ` have momenta `kθ` modulo `(2π/r)ℤ^ι`**: on
 `(ℤ/K)^ι` with `K = rK'`, if `s mod K' = k (θ mod K')`, then `p_s - k p_θ ∈ (2π/r)ℤ^ι`, the
 momenta of the torus of side `r` (`torusMomenta`). -/
-theorem torusMomentum_sub_zsmul_mem_cubicLattice_of_castHom {ι : Type*} (h : r * K' = K)
+theorem torusMomentum_sub_zsmul_mem_torusMomenta_of_castHom {ι : Type*} (h : r * K' = K)
     {s θ : ι → ZMod K} {k : ℤ}
     (hs : (fun μ ↦ ZMod.castHom (Dvd.intro_left r h) (ZMod K') (s μ)) =
       k • fun μ ↦ ZMod.castHom (Dvd.intro_left r h) (ZMod K') (θ μ)) :
@@ -160,7 +160,7 @@ theorem planeWave_comp_cellCentreHom (hji : j ≤ i) (hi : i ≤ S.k) (θ : Site
 /-- **The quasi-momenta of `T^{(j)}` above the multiples of a coarse quasi-momentum lie on a fixed
 lattice**: if the plane wave of `s` read along the translations of `T^{(i)}` is a multiple of that
 of `θ`, then `p_s - k p_θ ∈ (2π/L^{i-j})ℤ^4` for some `k ∈ ℤ`
-(`torusMomentum_sub_zsmul_mem_cubicLattice_of_castHom`). -/
+(`torusMomentum_sub_zsmul_mem_torusMomenta_of_castHom`). -/
 theorem exists_torusMomentum_sub_zsmul_mem_torusMomenta (hji : j ≤ i) (hi : i ≤ S.k)
     {s θ : Site (S.cellNum j)}
     (h : (planeWave s).compAddMonoidHom (S.cellCentreHom hji hi) ∈
@@ -169,7 +169,7 @@ theorem exists_torusMomentum_sub_zsmul_mem_torusMomenta (hji : j ≤ i) (hi : i 
   obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 h
   rw [planeWave_comp_cellCentreHom, planeWave_comp_cellCentreHom, ← planeWaveAddEquiv_apply,
     ← planeWaveAddEquiv_apply, ← map_zsmul, planeWaveAddEquiv.injective.eq_iff] at hk
-  exact ⟨k, torusMomentum_sub_zsmul_mem_cubicLattice_of_castHom
+  exact ⟨k, torusMomentum_sub_zsmul_mem_torusMomenta_of_castHom
     (S.L_pow_sub_mul_cellNum hji (hi.trans (Nat.le_add_left _ _))) hk.symm⟩
 
 end Scales

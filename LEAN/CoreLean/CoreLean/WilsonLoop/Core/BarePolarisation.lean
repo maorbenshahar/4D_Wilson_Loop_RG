@@ -260,9 +260,8 @@ theorem inv_cellNum_pow_mul_symbolForm_levelField_zero (S : Scales) {k : ℕ}
       mul_zero]
   have hsub : (MomentumSymbols.box r).image α ⊆ univ.filter (· ≠ 0) := fun θ hθ ↦ by
     obtain ⟨m, -, rfl⟩ := mem_image.1 hθ
-    refine mem_filter.2 ⟨mem_univ _, fun h ↦ hq (funext fun ν ↦ ?_)⟩
-    rw [← castHom_aliasLabel (S.cellNum_dvd_cellNum (Nat.zero_le k) hk) q m ν]
-    simp [α, h]
+    exact mem_filter.2 ⟨mem_univ _,
+      aliasLabel_ne_zero (S.cellNum_dvd_cellNum (Nat.zero_le k) hk) hq m⟩
   have hform (θ : Site (S.cellNum 0)) :
       star (W θ) ⬝ᵥ (((2⁻¹ : ℂ) • ((curlMatrix (d1sym (momentum θ)))ᴴ * Ψ (momentum θ) *
         curlMatrix (d1sym (momentum θ)))) *ᵥ W θ) =

@@ -112,6 +112,26 @@ abbrev fineTranslationHom (n m : ℕ) :
     Site ((P.chainScales n m).cellNum (n + 1)) →+ Site ((P.chainScales n m).cellNum 0) :=
   (P.chainScales n m).cellCentreHom (Nat.zero_le (n + 1)) (P.succ_le_chainScales_k m (Fin.last n))
 
+/-- **The translations of `T^{(n+1)}` on the lattice of the tower at the level `0` are those on the
+fine lattice**: `towerTranslationHom n m 0`, which reads the centres of the cells on the lattice
+`levelSize n m 0` of upstream's tower, is `fineTranslationHom n m` followed by the identification
+of the fine lattice of the chain with that lattice (`Site.castAddEquiv`); the pointwise form through
+the centres of the cells is `towerTranslationHom_zero`. -/
+theorem towerTranslationHom_zero_eq_comp (n m : ℕ) :
+    P.towerTranslationHom n m 0 =
+      (Site.castAddEquiv (Scales.cellNum_eq_nn (P.le_chainScales_k m (Nat.zero_le (n + 1))))
+        ).toAddMonoidHom.comp (P.fineTranslationHom n m) :=
+  dite_eq_left (Nat.zero_le _)
+
+/-- **A label of momentum `p` on every later torus of the chain**: for `m₀ ≤ m` and a label `q₀` of
+the lattice `T^{(i)}` of `𝕋_{m₀}`, some label of `T^{(i)}` of `𝕋_m` has the momentum of `q₀`
+(`Scales.exists_torusMomentum_eq_torusChain_of_le`). -/
+theorem exists_momentum_eq_chainScales_of_le (n i : ℕ) {m₀ m : ℕ} (h : m₀ ≤ m)
+    (q₀ : Site ((P.chainScales n m₀).cellNum i)) :
+    ∃ q : Site ((P.chainScales n m).cellNum i), momentum q = momentum q₀ :=
+  let ⟨q, hq⟩ := Scales.exists_torusMomentum_eq_torusChain_of_le i h q₀
+  ⟨q, congrArg WithLp.ofLp hq⟩
+
 /-- **The term `𝒥^{(j)}` of the current on the cosets of `p`, read on the level `j + 1`**
 (Supplement `S-prop:one-loop-window`, Step 2, with `S-lem:level-lift`(iv):
 `𝔣_{j+1}(B') = F(U_{j+1}(e^{iB'}))`): on the torus `𝕋_m` of the chain of the step `n + 1`, for a
@@ -124,10 +144,14 @@ the level (`levelMinimiser`) in place of the configuration of the window, read a
 
 The source evaluates the functionals of the level only on the configurations which the window
 induces, which are invariant under `T_p`; there the Bloch blocks of the cosets of `p` are
-invariant subspaces of the operators of the level.  The average makes the function see only these
-configurations, as the average over `T_p` in the configuration of the window does
-(`windowConfig`); it fixes the plane waves above `p`, so that it does not change their symbols
-(`planeWaveSymbol_comp_kerAverage`). -/
+invariant subspaces of the operators of the level.  The average makes the function see only the
+fields `⟨B'⟩_p` invariant under `T_p`, as the average over `T_p` in the configuration of the window
+does (`windowConfig`); it fixes the plane waves above `p`, so that it does not change their symbols
+(`planeWaveSymbol_comp_kerAverage`).  The configuration `U_{j+1}(e^{i⟨B'⟩_p})` itself
+(`levelMinimiser`, in the axial gauge) is invariant under `T_p` only up to a gauge transformation:
+the covariance of the minimiser under the translations is open
+(`polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge`), and the regularity of
+the function at `0`, which its symbols read, rests on it as well. -/
 def windowLevelCurrentTerm (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ)
     (hj : j ≤ n)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
@@ -410,9 +434,10 @@ of the fibres with `χ ∘ L^{n+1} ∉ ℤψ_q`
 `blochLevelFunctional_zero_eq_log_det_feynmanGauge`, which is stated coset by coset), the
 regularisations of the cosets `ℤψ_q` and `ℤψ_θ` not seeing the fibres `χ`, `χ ± θ` above the
 cosets `𝒪 ≠ ℤp`.  The operators of the chain at the level `0` are those of the bare torus
-(`chainGaugeInvariantHessian`).  Not yet in the library: the sums over a set of pairs in
-`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`, and the factorisation of the `log det` of a
-coarse block into those of the fine blocks. -/
+(`chainGaugeInvariantHessian`), and its translations of `T^{(n+1)}` are those of
+`fineTranslationHom` (`towerTranslationHom_zero_eq_comp`).  Not yet in the library: the sums over
+a set of pairs in `IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`, and the factorisation of the
+`log det` of a coarse block into those of the fine blocks. -/
 theorem planeWaveSymbol_windowBareLevelFunctional_eq_sum :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 →
@@ -428,6 +453,7 @@ theorem planeWaveSymbol_windowBareLevelFunctional_eq_sum :
   have _ := @AddChar.mem_nonzeroBlochPairs_of_restrictCoset_image.{0, 0}
   have _ := @translationAverage_map_mulVec_planeWaveField.{0}
   have _ := @hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge
+  have _ := @towerTranslationHom_zero_eq_comp
   sorry
 
 open scoped Classical in
@@ -513,10 +539,8 @@ theorem tendsto_windowBareLevelSymbol_sub_bareCosetSymbol [ConnectedSpace G.carr
   have hlabel (m : ℕ) :
       ∃ q : Site ((P.chainScales n m).cellNum (n + 1)), m₀ ≤ m → momentum q = p := by
     by_cases hm : m₀ ≤ m
-    · obtain ⟨q, hq⟩ := exists_torusMomentum_eq_of_mem_torusMomenta
-        (torusMomenta_le_of_dvd (Scales.cellNum_torusChain_dvd (n + 1) hm)
-          (torusMomentum_mem_torusMomenta q₀))
-      exact ⟨q, fun _ ↦ hq₀ ▸ congrArg WithLp.ofLp hq⟩
+    · obtain ⟨q, hq⟩ := P.exists_momentum_eq_chainScales_of_le n (n + 1) hm q₀
+      exact ⟨q, fun _ ↦ hq.trans hq₀⟩
     · exact ⟨0, fun h ↦ absurd h hm⟩
   choose q hq using hlabel
   set θ := fun m ↦ aliasLabel ((P.chainScales n m).cellNum 0) (q m) l
@@ -558,10 +582,8 @@ theorem tendsto_windowBareLevelSymbol_sub_bareCosetSymbol [ConnectedSpace G.carr
   filter_upwards [eventually_ge_atTop m₀, hK.eventually hM.eventually_apply_torusMomentum]
     with m hm hMm
   have hq0 : q m ≠ 0 := hp.label_ne_zero (hq m hm)
-  have hθ0 : θ m ≠ 0 := fun h ↦ hq0 <| funext fun μ ↦ by
-    rw [← castHom_aliasLabel (Scales.cellNum_dvd_cellNum _ (Nat.zero_le (n + 1))
-      ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _))) (q m) l μ]
-    exact (congrArg (fun θ' : Site _ ↦ ZMod.castHom _ (ZMod _) (θ' μ)) h).trans (map_zero _)
+  have hθ0 : θ m ≠ 0 := aliasLabel_ne_zero (Scales.cellNum_dvd_cellNum _ (Nat.zero_le (n + 1))
+    ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _))) hq0 l
   have e₁ : P.windowBareLevelSymbol n m p x =
       planeWaveSymbol (P.windowBareLevelFunctional n m (q m)) (θ m) := by
     rw [← hq m hm, ← hx m (q m) (hq m hm), windowBareLevelSymbol_momentum]

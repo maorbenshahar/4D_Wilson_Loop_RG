@@ -52,23 +52,23 @@ namespace AddChar
 
 section Restrict
 
-variable {H G : Type*} [AddCommGroup H] [AddCommGroup G] (φ : H →+ G)
+variable {H G M : Type*} [AddCommGroup H] [AddCommGroup G] [CommMonoid M] (φ : H →+ G)
 
 /-- **The restriction of the characters along `φ`**, `χ ↦ χ ∘ φ`, as a homomorphism of the dual
 groups. -/
-def restrictHom : AddChar G ℂ →+ AddChar H ℂ where
+def restrictHom : AddChar G M →+ AddChar H M where
   toFun χ := χ.compAddMonoidHom φ
   map_zero' := by ext; simp
   map_add' χ χ' := by ext; simp
 
 @[simp]
-theorem restrictHom_apply (χ : AddChar G ℂ) : restrictHom φ χ = χ.compAddMonoidHom φ :=
+theorem restrictHom_apply (χ : AddChar G M) : restrictHom φ χ = χ.compAddMonoidHom φ :=
   rfl
 
-variable (ψ₀ : AddChar G ℂ)
+variable (ψ₀ : AddChar G M)
 
 /-- **The restriction maps the multiples of `ψ₀` to those of `ψ₀ ∘ φ`.** -/
-theorem compAddMonoidHom_mem_zmultiples {χ : AddChar G ℂ}
+theorem compAddMonoidHom_mem_zmultiples {χ : AddChar G M}
     (hχ : χ ∈ AddSubgroup.zmultiples ψ₀) :
     χ.compAddMonoidHom φ ∈ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ) := by
   obtain ⟨k, rfl⟩ := hχ
@@ -77,16 +77,22 @@ theorem compAddMonoidHom_mem_zmultiples {χ : AddChar G ℂ}
 /-- **The map of the cosets induced by the restriction**: the coset of `χ` modulo `ℤψ₀` goes to
 the coset of `χ ∘ φ` modulo `ℤ(ψ₀ ∘ φ)`. -/
 noncomputable def restrictCoset :
-    AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀ →+
-      AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ) :=
+    AddChar G M ⧸ AddSubgroup.zmultiples ψ₀ →+
+      AddChar H M ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ) :=
   QuotientAddGroup.map _ _ (restrictHom φ) <| AddSubgroup.zmultiples_le.2 <|
     compAddMonoidHom_mem_zmultiples φ ψ₀ (AddSubgroup.mem_zmultiples ψ₀)
 
 @[simp]
-theorem restrictCoset_mk (χ : AddChar G ℂ) :
-    restrictCoset φ ψ₀ (χ : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) =
-      ((χ.compAddMonoidHom φ : AddChar H ℂ) : _ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ)) :=
+theorem restrictCoset_mk (χ : AddChar G M) :
+    restrictCoset φ ψ₀ (χ : AddChar G M ⧸ AddSubgroup.zmultiples ψ₀) =
+      ((χ.compAddMonoidHom φ : AddChar H M) : _ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ)) :=
   rfl
+
+end Restrict
+
+section RestrictPair
+
+variable {H G : Type*} [AddCommGroup H] [AddCommGroup G] (φ : H →+ G) (ψ₀ : AddChar G ℂ)
 
 /-- **The coarse pair `{𝒪, -𝒪}` of the restriction `χ ∘ φ` is the image of the fine pair of `χ`.**
 -/
@@ -114,7 +120,7 @@ theorem mem_nonzeroBlochPairs_of_restrictCoset_image [Fintype H] [Fintype G]
   rw [restrictCoset_image_blochPair_mem_nonzeroBlochPairs_iff] at h
   exact blochPair_mem_nonzeroBlochPairs_iff.2 fun hχ ↦ h (compAddMonoidHom_mem_zmultiples φ ψ₀ hχ)
 
-end Restrict
+end RestrictPair
 
 /-! ### The real idempotents along a homomorphism -/
 
@@ -156,9 +162,10 @@ namespace Representation
 variable {H G V : Type*} [AddCommGroup H] [Fintype H] [AddCommGroup G] [Fintype G]
   [AddCommGroup V] [Module ℝ V] (ρ : Representation ℝ (Multiplicative G) V)
 
-/-- **Restriction to a subgroup, real coefficients, as a preimage.**  Along `f : H →+ G`, the real
-isotypic projection of `ρ ∘ f` for a set `t` of characters of `H` closed under `η ↦ -η` is the real
-isotypic projection of `ρ` for the characters of `G` which restrict into `t`. -/
+/-- **The real isotypic projections along a homomorphism, as a preimage.**  Along any homomorphism
+`f : H →+ G` (not necessarily injective), the real isotypic projection of `ρ ∘ f` for a set `t`
+of characters of `H` closed under `η ↦ -η` is the real isotypic projection of `ρ` for the
+characters of `G` which restrict into `t`. -/
 theorem realIsotypicProj_comp (f : H →+ G) {t : Finset (AddChar H ℂ)} (ht : ∀ η ∈ t, -η ∈ t) :
     realIsotypicProj (ρ.comp f.toMultiplicative) t =
       ρ.realIsotypicProj (univ.filter fun ψ : AddChar G ℂ ↦ ψ.compAddMonoidHom f ∈ t) := by
