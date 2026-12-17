@@ -41,6 +41,12 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
   (Core, `thm:step-density`, "Let `T ϱ_n` be the image of `ϱ_n` under the average", with
   `eq:step-term`).
 * `Density.StepData.Hyp.toMeasure_step_apply_univ`: `T ϱ_n` has the total mass of `ϱ_n`.
+* `Label.Λ_subset_supportPlus`, `Label.unionSites_enlarge_subset_supportPlus`: `Λ_n ⊆ W⁺` and
+  `Ω^∼_{n+1} ⊆ W⁺` for every label.
+* `Label.exists_support_stepSeq_eq_supportPlus`: `W⁺` is a support of the sequence of a step
+  (at the orders `n ≥ 1` through `exists_support_stepSeq_eq_supportPlus_of_one_le`, `sorry`);
+  `Density.StepData.exists_isConstruction`: the step data of the construction exist under the
+  Core's hypotheses on the numbers.
 * `Density.IsDensity.stepData_hyp`, `Density.IsDensity.toMeasure_step`: the same for a density of
   the Core of an order `n ≥ 1` and the step data of the construction, with `Φ` bounded
   (`IsDensity.exists_norm_expExponent_le`) and the regularity of the data
@@ -119,6 +125,33 @@ theorem sum_stepTermIndex {M : Type*} [AddCommMonoid M] (ℓ : Label C n) (hk : 
   refine Finset.sum_congr rfl fun Ω _ ↦ ?_
   rw [Fintype.sum_prod_type]
   exact Finset.sum_coe_sort (ℓ.regionInnerCubes Ω).powerset fun R ↦ ∑ Λ, g Ω R Λ
+
+/-- **`Λ_n ⊆ W⁺`** (Core, the proof of `lem:step-term`: "the support `W⁺`, which contains
+`Ω^∼_{n+1}` and `Λ_n`"): `Λ_n ⊆ Ω_n ⊆ Ω₁ ⊆ W ⊆ W⁺` at the orders `n ≥ 1`, and `W⁺ = 𝕋` at the
+order `0`. -/
+theorem Λ_subset_supportPlus (ℓ : Label C n) : ℓ.Λ n ⊆ ℓ.supportPlus := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [ℓ.supportPlus_of_ord_eq_zero rfl]
+    exact subset_univ _
+  have hΩ : ∀ j, ℓ.Ω (j + 1) ⊆ ℓ.Ω 1 := by
+    intro j
+    induction j with
+    | zero => exact Subset.rfl
+    | succ j ih => exact (ℓ.Ω_succ_subset _).trans ih
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  exact (ℓ.Λ_subset_Ω _).trans <| (hΩ m).trans <|
+    (ℓ.Ω_one_subset_support (by omega)).trans ℓ.support_subset_supportPlus
+
+/-- **`Ω^∼_{n+1} ⊆ W⁺`** for every region `Ω_{n+1}` of a step (Core, the proof of
+`lem:step-term`): `Ω^∼_{n+1} ⊆ Λ_n` (`unionSites_enlarge_newΩ_subset_Λ`) and
+`Λ_subset_supportPlus`. -/
+theorem unionSites_enlarge_subset_supportPlus (ℓ : Label C n) {hk : n < C.k}
+    (Ω : ℓ.newRegions hk) :
+    (C.r (n + 1) hk).unionSites (Cubes.enlarge (Ω : Finset (C.r (n + 1) hk).Idx)) ⊆
+      ℓ.supportPlus := by
+  obtain ⟨P, -, Q, -, hPQ⟩ := mem_newRegions.1 Ω.2
+  rw [← hPQ]
+  exact (ℓ.unionSites_enlarge_newΩ_subset_Λ hk).trans ℓ.Λ_subset_supportPlus
 
 end Label
 
@@ -453,6 +486,40 @@ open CoreTerm
 
 variable [NeZero N] {n : ℕ} (ϱ : Density C G n) (c : DensityConstants C G) (hk : n < C.k)
 
+variable {c} in
+/-- `M₁ ≤ L^{m_𝕋 + k}` for the numbers of a density: `R₂ M₁ ≤ L R₂ M₁ ≤ M_c ≤ L^{m_𝕋}`. -/
+theorem _root_.CoreLean.WilsonLoop.DensityConstants.eM₁_le :
+    c.minimiser.eM₁ ≤ C.mT + C.k :=
+  (c.minimiser.eM₁_le_of_mul_le ((Nat.le_mul_of_pos_left _ C.L_pos).trans
+    (by rw [← mul_assoc]; exact c.L_mul_R₂_mul_M₁_le))).trans
+    (c.heMc.trans (Nat.le_add_right _ _))
+
+variable {hk} in
+/-- **`W⁺` is a support of the sequence of a step at the orders `n ≥ 1`** (Core, `def:support`,
+`thm:support`; the proof of `lem:step-term` takes the backgrounds and the regularity "on the
+support `W⁺`"), for the numbers of a density: `W⁺ = Ω₁^{∼2}` is a union of cubes of `π₁`, hence of
+cubes of `π^{M₁}_0` (`M₁ ≤ M_c ≤ L^{-2} M`, `DensityConstants.L_mul_R₂_mul_M₁_le`,
+`DensityConstants.eMc_add_two_le`), and it contains every point within one side `M a₁` of a cube of
+`π₁` of `Ω₁`, which is the domain `Ω₁` of the sequence of the step, hence every point within
+`R₂ M₁ a₁ ≤ M_c a₁ ≤ M a₁` of `Ω₁`.  `sorry`: the geometry of the grids is not yet written. -/
+theorem _root_.CoreLean.WilsonLoop.Label.exists_support_stepSeq_eq_supportPlus_of_one_le
+    (ℓ : Label C n) (hn : 1 ≤ n) (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) :
+    ∃ W : (ℓ.stepSeq hLR Ω).Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂,
+      W.sites = ℓ.supportPlus := by
+  sorry
+
+variable {hk} in
+/-- **`W⁺` is a support of the sequence of a step**, for the numbers of a density: at the order
+`0`, `W⁺ = 𝕋` (`DomainSeq.Support.univ`); at the orders `n ≥ 1`,
+`Label.exists_support_stepSeq_eq_supportPlus_of_one_le`. -/
+theorem _root_.CoreLean.WilsonLoop.Label.exists_support_stepSeq_eq_supportPlus (ℓ : Label C n)
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) :
+    ∃ W : (ℓ.stepSeq hLR Ω).Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂,
+      W.sites = ℓ.supportPlus := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨DomainSeq.Support.univ _ _ _ _, (ℓ.supportPlus_of_ord_eq_zero rfl).symm⟩
+  · exact ℓ.exists_support_stepSeq_eq_supportPlus_of_one_le c hn hLR Ω
+
 /-- **The data of the step on a density** (Core, `thm:step-density`, `lem:step-term`).  The
 numbers of `thm:minimiser`, the log radius and `M_c` are those of the density constants `c`.
 The data are: the numbers `O` of `lem:old-tests`; the factor `K_m ≥ 1` of the second threshold
@@ -499,7 +566,9 @@ Core's "regular … on the support `W⁺`, which contains `Ω^∼_{n+1}` and `Λ
 `ε̂` is `max {ε_n, δ̄_n}`.  The measure of `T ϱ_n` does not depend on these choices
 (`Hyp.toMeasure_step`); its split into terms does, and the statements about single terms
 (`thm:densities`(i), the conditional words, `thm:stopping-identity`) are about the step with
-these data. -/
+these data.  The component form of the measure of each term stays a choice: it is constrained
+only by `StateLocal` (in `StepData.Hyp`), and the measure of `T ϱ_n` does not depend on it.
+Such data exist under the Core's hypotheses on the numbers (`StepData.exists_isConstruction`). -/
 structure IsConstruction (δ : ℕ → ℝ) : Prop where
   /-- The coupling of every setting is `g_n`. -/
   coupling_eq : ∀ i, (σ.setting i).g = ϱ.couplings.coupling n
@@ -509,6 +578,72 @@ structure IsConstruction (δ : ℕ → ℝ) : Prop where
   ε_eq : ∀ i, (σ.setting i).ε = max (c.ε n).toReal (δ n)
 
 end StepData
+
+variable (ϱ c hk) in
+/-- **The step data of the construction exist** under the Core's hypotheses on the numbers
+(`thm:step-identity`, `lem:old-tests`, `lem:step-term`, with the coupling `g_n` and
+`ε̂ = max {ε_n, δ̄_n}`): the setting of `thm:minimiser` and the numbers `O` of `lem:old-tests`,
+the hypotheses of `thm:step-identity` at `g_n`, `ε̂ ≤ c₈`, `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`, the
+mean transports, and the reference families of `thm:fluctuation-coordinates` on `W⁺` (which hold
+for `ε'` small, `HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies`), with a
+component form for each term (`IsDensityTerm.componentForm`).  The supports are `W⁺`
+(`Label.exists_support_stepSeq_eq_supportPlus`); `ε_n ≤ ε̂` and `Ω^∼_{n+1} ⊆ W⁺`
+(`Label.unionSites_enlarge_subset_supportPlus`) are proved.  So `StepData.IsConstruction` is not
+vacuous. -/
+theorem StepData.exists_isConstruction (hcf : ∀ i, Nonempty (ϱ.term i).ComponentForm)
+    (O : OldTestsConstants) {Km : ℝ≥0∞} (hKm : 1 ≤ Km) (δ : ℕ → ℝ)
+    (hS : c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc)
+    (hO : c.minimiser.IsOldTestsConstants c.hr c.hG c.eMc O) {a₈ : ℝ}
+    (hyp : c.historyTests.StepIdentityHyp O n (ϱ.couplings.coupling n) a₈)
+    (hc₈ : max (c.ε n).toReal (δ n) ≤ O.c₈)
+    (htail : ENNReal.ofReal (O.tailBound C (n + 1) * max (c.ε n).toReal (δ n)) ≤
+      c.historyTests.ϑ n)
+    (hmean : c.historyTests.UsesMeanTransports)
+    (hRef : ∀ i (V : Data G C.toScales) (F : GField G (C.cellNum n))
+      (Ω : (ϱ.term i).label.newRegions hk) (Vout : (ϱ.term i).label.stepOutBonds Ω → G.carrier),
+      c.historyTests.IsStepReferenceFamily (ϱ.term i).label hyp.numbers.lt_eight_mul_L_mul_R Ω
+        (ϱ.term i).label.supportPlus V (max (c.ε n).toReal (δ n))
+        (GField.glue ((ϱ.term i).label.stepOutBonds Ω) Vout F)) :
+    ∃ σ : ϱ.StepData c hk, σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ := by
+  classical
+  choose W hW using fun i (Ω : (ϱ.term i).label.newRegions hk) ↦
+    (ϱ.term i).label.exists_support_stepSeq_eq_supportPlus c hyp.numbers.lt_eight_mul_L_mul_R Ω
+  have hεn : c.ε n ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top
+    ((le_mul_of_one_le_left zero_le one_le_two).trans hyp.numbers.two_mul_ε_le)
+  let T : ∀ i, c.historyTests.StepIdentitySetting O c.minimiser c.hr c.hG c.eMc
+      (ϱ.term i).label hk := fun i ↦
+    { minimiserSetting := hS
+      isOldTestsConstants := hO
+      g := ϱ.couplings.coupling n
+      a₈ := a₈
+      hyp := hyp
+      W := W i
+      V := fun _ _ _ ↦ 1
+      F := fun _ _ ↦ 1
+      ε := max (c.ε n).toReal (δ n)
+      oldTestsParams := fun σ ↦
+        { enlarge_subset := by
+            rw [DomainSeq.Support.congr_sites, hW]
+            exact (ϱ.term i).label.unionSites_enlarge_subset_supportPlus σ.region
+          ε_le := by
+            rw [DensityConstants.historyTests_ε]
+            exact (ENNReal.ofReal_toReal hεn).symm.le.trans
+              (ENNReal.ofReal_le_ofReal (le_max_left _ _))
+          le_c₈ := hc₈
+          tailBound_mul_le := htail
+          usesMeanTransports := hmean }
+      isStepReferenceFamily := fun Ω Vout ↦ by rw [hW]; exact hRef i _ _ Ω Vout }
+  refine ⟨
+    { O := O
+      Km := Km
+      one_le_Km := hKm
+      componentForm := fun i ↦ (hcf i).some
+      setting := T
+      hasReferenceFamilies := fun i V F Ω Vout ↦ ?_ },
+    rfl, rfl, ⟨fun _ ↦ rfl, fun i Ω ↦ hW i Ω, fun _ ↦ rfl⟩⟩
+  change c.historyTests.IsStepReferenceFamily _ _ Ω (W i Ω).sites V _ _
+  rw [hW]
+  exact hRef i V F Ω Vout
 
 /-- **The step on a density, `T ϱ_n`** (Core, `thm:step-density`: "Let `T ϱ_n` be the image of
 `ϱ_n` under the average `V_n ↦ M(V_n)`"; `lem:step-term`, `eq:step-term`; [WL] `thm:densities`):
@@ -604,10 +739,10 @@ variable {δ : ℕ → ℝ}
 /-- **The hypotheses of `lem:step-term` hold for a density of an order `n ≥ 1`** (Core,
 `lem:step-term` and its proof), for the step data of the construction
 (`StepData.IsConstruction`), given:
-* `prop:history-regular`(i) with constants `δ̄_j ≤ δ̄_n` for `j ≤ n`, and
-  `δ̄_n ≤ 2 L² (1 + κ_s) ε̂` (the Core: "regular with the constant `δ̄_n ≤ 2 L² (1 + κ_s) ε̂` on the
-  support `W⁺`");
-* the hypotheses of `prop:boundary-change` on the numbers, `Λ_n ⊆ W⁺` and `ϑ_n ≤ (π/2) C₁₂ ε_n`;
+* `prop:history-regular`(i) with constants `δ̄_j ≤ δ̄_n` for `j ≤ n` (then
+  `δ̄_n ≤ ε̂ ≤ 2 L² (1 + κ_s) ε̂`, as the Core states, from `κ_s > 0` and `L ≥ 1`);
+* the hypotheses of `prop:boundary-change` on the numbers and `ϑ_n ≤ (π/2) C₁₂ ε_n`
+  (`Λ_n ⊆ W⁺` holds for every label, `Label.Λ_subset_supportPlus`);
 * for each term: the state off the Haar block reads the fields of the components, the integrand
   is integrable, and `Φ` is invariant on the fibres under the gauge transformations of the step.
   The last is assumed (ledger #888); the Core proves it.
@@ -615,10 +750,8 @@ variable {δ : ℕ → ℝ}
 of the data is `IsDensityTerm.dataRegular`. -/
 theorem IsDensity.stepData_hyp (hϱ : ϱ.IsDensity c S) (hσ : σ.IsConstruction δ)
     (hH : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
-    (hε : δ n ≤ c.historyTests.newDataConstant (max (c.ε n).toReal (δ n)))
     {B : BoundaryChangeConstants} (hB : c.minimiser.IsBoundaryChangeConstants c.hr c.hG c.eMc σ.O B)
     (hN : c.historyTests.BoundaryChangeNumbers B σ.O n (max (c.ε n).toReal (δ n)))
-    (hΛ : ∀ i, (ϱ.term i).label.Λ n ⊆ (ϱ.term i).label.supportPlus)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius σ.O n))
     (hf : ∀ i, (σ.componentForm i).StateLocal)
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
@@ -629,10 +762,16 @@ theorem IsDensity.stepData_hyp (hϱ : ϱ.IsDensity c S) (hσ : σ.IsConstruction
     integrable := hint i
     bounded := hϱ.exists_norm_expExponent_le i
     gaugeInvariant := hΦu i
-    dataRegular := ((hϱ.term i).dataRegular (hf i) hH hn hδ).mono (by rwa [hσ.ε_eq i])
+    dataRegular := ((hϱ.term i).dataRegular (hf i) hH hn hδ).mono (by
+      rw [hσ.ε_eq i]
+      have hκ : 0 < c.historyTests.κs := (σ.setting i).hyp.numbers.κs_pos
+      have hL : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
+      have h0 : 0 ≤ max (c.ε n).toReal (δ n) := le_max_of_le_left ENNReal.toReal_nonneg
+      simp only [HistoryTests.newDataConstant]
+      exact (le_max_right _ _).trans (le_mul_of_one_le_left h0 (by nlinarith)))
     support_subset := fun Ω ↦ (hσ.support_eq i Ω).le
     boundaryChange := ⟨B, hB, by rwa [hσ.ε_eq i]⟩
-    Λ_subset := fun Ω ↦ (hΛ i).trans (hσ.support_eq i Ω).ge
+    Λ_subset := fun Ω ↦ (ϱ.term i).label.Λ_subset_supportPlus.trans (hσ.support_eq i Ω).ge
     ϑ_le := hϑ
     threshold_le := σ.threshold_le }
 
@@ -642,16 +781,14 @@ under the hypotheses of `IsDensity.stepData_hyp`; the gauge invariance of `Φ` o
 assumed (ledger #888). -/
 theorem IsDensity.toMeasure_step (hϱ : ϱ.IsDensity c S) (hσ : σ.IsConstruction δ)
     (hH : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
-    (hε : δ n ≤ c.historyTests.newDataConstant (max (c.ε n).toReal (δ n)))
     {B : BoundaryChangeConstants} (hB : c.minimiser.IsBoundaryChangeConstants c.hr c.hG c.eMc σ.O B)
     (hN : c.historyTests.BoundaryChangeNumbers B σ.O n (max (c.ε n).toReal (δ n)))
-    (hΛ : ∀ i, (ϱ.term i).label.Λ n ⊆ (ϱ.term i).label.supportPlus)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius σ.O n))
     (hf : ∀ i, (σ.componentForm i).StateLocal)
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     (hΦu : ∀ i, (σ.componentForm i).IsStepGaugeInvariant c ϱ.couplings hk) :
     (ϱ.step σ).toMeasure = ϱ.toMeasure.map (stepAverage C.toScales c.hr n hk) :=
-  (hϱ.stepData_hyp hσ hH hn hδ hε hB hN hΛ hϑ hf hint hΦu).toMeasure_step hϱ.isPositive
+  (hϱ.stepData_hyp hσ hH hn hδ hB hN hϑ hf hint hΦu).toMeasure_step hϱ.isPositive
 
 end Density
 
