@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.TorusStencil
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
 /-!
 # Fibre symbols of families of operators on tori
@@ -11,7 +12,8 @@ Supplement `S-sec:symbols`, "Symbols": the Bloch fibres of the local operators a
 wave of every label `q` is `s(p)` at the momentum `p = 2πq̃/K_m` of `q` (`torusMomentum`), a
 function of the momentum alone, the same on all the tori.  The fibres compose
 (`IsIntertwiningMap.blochFibre_comp`), so the symbols of the operators which commute with the
-translations do (`HasFibreSymbol.comp`); they add (`HasFibreSymbol.add`), scale
+translations do (`HasFibreSymbol.comp`), and so do their inverses (`HasFibreSymbol.ringInverse`,
+`IsIntertwiningMap.blochFibre_ringInverse`); they add (`HasFibreSymbol.add`), scale
 (`HasFibreSymbol.smul`), and the identity has the identity symbol (`HasFibreSymbol.id`).
 
 The symbol comes from the kernel: `HasLimitKernel l c c' T κ` (`Core/TorusStencil.lean`) says that
@@ -29,7 +31,8 @@ continuous function of the momentum (`continuous_kernelSymbol`), periodic modulo
 
 ## Main statements
 
-* `HasFibreSymbol.id`, `HasFibreSymbol.comp`, `HasFibreSymbol.add`, `HasFibreSymbol.smul`.
+* `HasFibreSymbol.id`, `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse`, `HasFibreSymbol.add`,
+  `HasFibreSymbol.smul`.
 * `HasFibreSymbol.comp_funLeft_snd`, `HasFibreSymbol.funLeft_comp`: the symbols of the fields
   with components `ι × X`, read on the fields on `X`.
 * `HasLimitKernel.hasFibreSymbol`: a finitely supported limit kernel gives a fibre symbol.
@@ -119,6 +122,18 @@ theorem HasFibreSymbol.comp {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
     HasFibreSymbol l c c'' (fun m ↦ T' m ∘ₗ T m) fun p ↦ s' p ∘ₗ s p := by
   filter_upwards [h, h', hT] with m hm hm' hTm q
   rw [hTm.blochFibre_comp, hm, hm']
+
+/-- **The symbol of the inverse of an operator commuting with the translations is the inverse of
+the symbol** (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise";
+`IsIntertwiningMap.blochFibre_ringInverse`). -/
+theorem HasFibreSymbol.ringInverse {T : ∀ m, Module.End ℂ (X m → V)}
+    {s : EuclideanSpace ℝ (Fin d) → Module.End ℂ (D → V)} (h : HasFibreSymbol l c c T s)
+    (hT : ∀ᶠ m in l, (translation ℂ V (Fin d → ZMod (K m)) (X m)).IsIntertwiningMap
+      (translation ℂ V (Fin d → ZMod (K m)) (X m)) (T m))
+    (hU : ∀ᶠ m in l, IsUnit (T m)) :
+    HasFibreSymbol l c c (fun m ↦ Ring.inverse (T m)) fun p ↦ Ring.inverse (s p) := by
+  filter_upwards [h, hT, hU] with m hm hTm hUm q
+  rw [hTm.blochFibre_ringInverse hUm, hm]
 
 /-- **Symbols add** (`blochFibre_add`). -/
 theorem HasFibreSymbol.add {T T' : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}

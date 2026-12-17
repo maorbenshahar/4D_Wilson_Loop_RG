@@ -12,13 +12,13 @@ cosets `Π̃ = D Γ̃⁻¹ Dᵀ` and the Feynman operator of the cosets
 `𝐇`, `D`, `Dᵀ` and `Γ̃⁻¹` (`Π̃` is symmetric, `isSymmetric_one_sub_cosetRangeProj`), and carries
 the symbols of the vertices along by the rules of the vertex families (`IsVertexFamily`):
 
-* `1 - Π̃` from `D`, `Γ̃⁻¹`, `Dᵀ` (`IsVertexFamily.comp`, `IsVertexFamily.one_sub`);
-* `Δ̃` from these and `𝐇` (`IsVertexFamily.add`, `IsVertexFamily.add_const`);
-* `Δ̃⁻¹` by the rule for inverses (`IsVertexFamily.ringInverse`), with the symbol `s(p')⁻¹` of
+* `1 - Π̃` from `D`, `Γ̃⁻¹`, `Dᵀ` (`IsVertexFamilyAlong.comp`, `IsVertexFamilyAlong.one_sub`);
+* `Δ̃` from these and `𝐇` (`IsVertexFamilyAlong.add`, `IsVertexFamilyAlong.add_const`);
+* `Δ̃⁻¹` by the rule for inverses (`IsVertexFamilyAlong.ringInverse`), with the symbol `s(p')⁻¹` of
   the propagator of the Feynman gauge at `b = 0`: `Δ̃(1)` is the Feynman gauge operator
   `𝐇(1) + D Dᵀ + Q₀` (`cosetFeynmanOperator_one`), not the inverse of the symbol of `Δ̃` read off
   the composite;
-* `𝐇̃_S` from these (`IsVertexFamily.sub`).
+* `𝐇̃_S` from these (`IsVertexFamilyAlong.sub`).
 
 The internal lines `Δ̃⁻¹` sit at `p' ± p` in the vertices, the singular points that
 `HasVertexSymbols` allows.
@@ -235,7 +235,7 @@ theorem bareGhostInverseSymbols_s₂ :
 `S-prop:bare-polarisation`, Step 2: the vertices of `(Dᵀ D)⁻¹`): `b ↦ Γ̃(e^{ib})⁻¹` is a vertex
 family with the symbols `bareGhostInverseSymbols`, the propagator `s(p')⁻¹` at `0`
 (`isTorusSymbolOf_bareGhostPropagator`), by the rule for the inverses
-(`IsVertexFamily.ringInverse`) from the ghost family (`isVertexFamily_bareGhostFamily`). -/
+(`IsVertexFamilyAlong.ringInverse`) from the ghost family (`isVertexFamily_bareGhostFamily`). -/
 theorem isVertexFamily_ringInverse_bareGhostFamily
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
@@ -308,8 +308,8 @@ theorem bareOneSubCosetRangeProjSymbols_s₂ :
 /-- **The family of `1 - Π̃` is a vertex family** (Supplement `S-prop:bare-polarisation`, Step 2:
 `Π = 1 - Π_D`, `Π_D = D (Dᵀ D)⁻¹ Dᵀ`) with the symbols `bareOneSubCosetRangeProjSymbols`:
 `b ↦ 1 - D Γ̃⁻¹ Dᵀ` at `e^{ib}` (`bareFamily_one_sub_cosetRangeProj_eq`), by the rules for
-composites and for `1` minus a family (`IsVertexFamily.comp`, `IsVertexFamily.one_sub`) from the
-vertex families of `D`, `Dᵀ` (`isVertexFamily_bareCovariantDerivativeFamily`,
+composites and for `1` minus a family (`IsVertexFamilyAlong.comp`, `IsVertexFamilyAlong.one_sub`)
+from the vertex families of `D`, `Dᵀ` (`isVertexFamily_bareCovariantDerivativeFamily`,
 `isVertexFamily_bareAdjointCovariantDerivativeFamily`) and `Γ̃⁻¹`
 (`isVertexFamily_ringInverse_bareGhostFamily`). -/
 theorem isVertexFamily_bareFamily_one_sub_cosetRangeProj
@@ -380,7 +380,7 @@ theorem bareCosetFeynmanOperatorSymbols_s₂ :
 rules for composites, sums and constants from the vertex families of `1 - Π̃`
 (`isVertexFamily_bareFamily_one_sub_cosetRangeProj`), `𝐇`
 (`isVertexFamily_bareLevelHessianFamily`), `D` and `Dᵀ`; `Q₀` has the symbol `0` off the
-coset `ℤψ_q` (`isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj`).  The symbol at `0`
+coset `ℤψ_q` (`isTorusSymbolAlong_blochFibre_extendHom_of_comp_realBlochProj`).  The symbol at `0`
 is that of `isTorusSymbolOf_bareFamily_cosetFeynmanOperator`. -/
 theorem isVertexFamily_bareFamily_cosetFeynmanOperator
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
@@ -397,12 +397,12 @@ theorem isVertexFamily_bareFamily_cosetFeynmanOperator
   have vΔ := ((vR.comp ((isVertexFamily_bareLevelHessianFamily hG).comp vR)).add
     ((isVertexFamily_bareCovariantDerivativeFamily hG).comp
       (isVertexFamily_bareAdjointCovariantDerivativeFamily hG))).add_const (c₀ := 0)
-    (C := fun K q ↦ LinearMap.toContinuousLinearMap
+    (C := fun (K : ℕ+) q ↦ LinearMap.toContinuousLinearMap
       ((bondTranslationRep (AddMonoidHom.id (Site K)) hG).realBlochProj (planeWave q)
         ((planeWave q).blochPair 0)))
     (fun _ _ ↦ isIntertwiningMap_realBlochProj _ _ _)
-    (isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj _ _ _ _
-      (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
+    (isTorusSymbolAlong_blochFibre_extendHom_of_comp_realBlochProj _ _ _ _
+      (fun (K : ℕ+) ↦ isComplexification_bondTranslationRep_id hG (K := K))
       fun _ _ ↦ ((completeOrthogonalIdempotents_realBlochProj _ _).idem _).eq)
   rw [VertexSymbols.const_zero, add_zero,
     ← funext fun (K : ℕ+) ↦ funext (bareFamily_cosetFeynmanOperator_eq hG (K := K))] at vΔ
@@ -449,9 +449,9 @@ theorem bareCosetFeynmanInverseSymbols_s₂ :
 
 /-- **The inverses of the Feynman operator of the cosets are a vertex family** (Supplement
 `S-prop:bare-polarisation`, Step 2: the internal lines `h_⊥⁻¹` of the vertices of `𝐇_S`) with the
-symbols `bareCosetFeynmanInverseSymbols`: by the rule for inverses (`IsVertexFamily.ringInverse`)
-from `isVertexFamily_bareFamily_cosetFeynmanOperator`, with the symbol of the inverse at `0` of
-`isTorusSymbolOf_ringInverse_bareFamily_cosetFeynmanOperator`. -/
+symbols `bareCosetFeynmanInverseSymbols`: by the rule for inverses
+(`IsVertexFamilyAlong.ringInverse`) from `isVertexFamily_bareFamily_cosetFeynmanOperator`, with the
+symbol of the inverse at `0` of `isTorusSymbolOf_ringInverse_bareFamily_cosetFeynmanOperator`. -/
 theorem isVertexFamily_ringInverse_bareFamily_cosetFeynmanOperator
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
@@ -473,7 +473,7 @@ theorem isVertexFamily_ringInverse_bareFamily_cosetFeynmanOperator
 /-- **The Schur Hessian of the cosets has the symbol `0` at `U = 1`** (Supplement
 `S-prop:bare-polarisation`, Step 2: `𝐇_S` vanishes at `U = 1`): `𝐇̃_S(1) = 𝐇̃_S(1) Q₀`
 (`cosetSchurHessian_one_comp_realBlochProj`), so the fibres off `ℤψ_q` of its complex extension
-vanish (`isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj`). -/
+vanish (`isTorusSymbolAlong_blochFibre_extendHom_of_comp_realBlochProj`). -/
 theorem isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one (S : Finset ℤ)
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
     IsTorusSymbolOf S (fun (K : ℕ+) q' (q : Site K) ↦
@@ -482,8 +482,8 @@ theorem isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one (S : Finset ℤ)
         ((RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2).extend
           (cosetSchurHessian hG (AddMonoidHom.id _) (planeWave q) (1 : Config N K))))
       fun _ _ ↦ 0 :=
-  (isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj S _ _ _
-    (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
+  (isTorusSymbolAlong_blochFibre_extendHom_of_comp_realBlochProj S _ _ _
+    (fun (K : ℕ+) ↦ isComplexification_bondTranslationRep_id hG (K := K))
     fun _ _ ↦ cosetSchurHessian_one_comp_realBlochProj hG).congr
     (fun _ _ _ ↦ by rw [RealForm.extendHom_self]) fun _ _ ↦ rfl
 
@@ -509,7 +509,7 @@ theorem isVertexFamily_bareSchurHessianFamily_of
       (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
       (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
       (fun K q ↦ bareSchurHessianFamily hG (K := K) q) (s.withSymbolZero 0) :=
-  isVertexFamily_bareFamily hG (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
+  isVertexFamily_bareFamily hG (fun (K : ℕ+) ↦ isComplexification_bondTranslationRep_id hG (K := K))
     (fun _ q ↦ isTranslationCovariant_cosetSchurHessian hG _ (planeWave q))
     (fun _ q ↦ (analyticAt_bareSchurHessianFamily hG q).contDiffAt)
     (isTorusSymbolOf_blochFibre_extend_cosetSchurHessian_one hG {0}) hS
@@ -633,8 +633,8 @@ momenta (`HasVertexSymbols`), and its symbol at `b = 0` is `0` (`𝐇_S` vanishe
 `isVertexFamily_bareSchurHessianFamily_of`).
 
 The Schur Hessian family is `b ↦ 𝐇 - 𝐇 (1 - Π̃) Δ̃⁻¹ (1 - Π̃) 𝐇` (`bareSchurHessianFamily_eq`), and
-the rules for composites and differences (`IsVertexFamily.comp`, `IsVertexFamily.sub`) apply to the
-vertex families of `𝐇` (`isVertexFamily_bareLevelHessianFamily`), `1 - Π̃`
+the rules for composites and differences (`IsVertexFamilyAlong.comp`, `IsVertexFamilyAlong.sub`)
+apply to the vertex families of `𝐇` (`isVertexFamily_bareLevelHessianFamily`), `1 - Π̃`
 (`isVertexFamily_bareFamily_one_sub_cosetRangeProj`) and `Δ̃⁻¹`
 (`isVertexFamily_ringInverse_bareFamily_cosetFeynmanOperator`). -/
 theorem isVertexFamily_bareSchurHessianFamily

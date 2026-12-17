@@ -72,7 +72,7 @@ The momenta `x_K = 2π v_K / K` and `x'_K = 2π w_K / K`, with `v_K` the nearest
 `K p / 2π` and `w_K` that to `K p' / 2π` shifted by `0`, `e_i` or `e_j` so that its label is not a
 multiple of that of `v_K` (`Pi.exists_add_notMem_zmultiples`), tend to `p` and `p'`
 (`tendsto_toLp_two_pi_mul_div`); modulo `2π` they are the momenta of labels of the torus of side
-`K`, at which both symbols are the family (`IsTorusSymbolOf.eventually_apply_torusMomentum`), and
+`K`, at which both symbols are the family (`IsTorusSymbolAlong.eventually_apply_torusMomentum`), and
 both symbols are continuous at `(p', p)`. -/
 theorem eqOn [Nontrivial ι] [T2Space E] (h : IsTorusSymbolOf S g M) (h' : IsTorusSymbolOf S' g M') :
     Set.EqOn (uncurry M) (uncurry M')

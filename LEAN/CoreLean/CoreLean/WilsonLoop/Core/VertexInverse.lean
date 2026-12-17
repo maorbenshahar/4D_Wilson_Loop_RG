@@ -17,7 +17,7 @@ from the derivatives of the inverses of a family (`fderiv_clm_inverse_apply`,
 
 On the tori, if the vertices of a covariant family have symbols (`HasVertexSymbols`) and the
 fibres of `ã⁻¹` have the symbol `g₀(p')`, the vertices of the inverses have the symbols of these
-formulas with each factor at its quasi-momentum (`HasVertexSymbols.inverse`):
+formulas with each factor at its quasi-momentum (`HasVertexSymbolsAlong.inverse`):
 * `-g₀(p' + p) s₁(p', p) g₀(p')` at the plane waves;
 * `-g₀(p' - p) s₁'(p', p) g₀(p')` at the conjugate plane waves;
 * `g₀(p') s₁'(p' + p, p) g₀(p' + p) s₁(p', p) g₀(p') + g₀(p') s₁(p' - p, p) g₀(p' - p) s₁'(p', p)
@@ -27,15 +27,15 @@ The inverse `ã⁻¹` is singular where the symbol of `ã` is not invertible; on
 are regularised on the coset `ℤψ_q` (by `Q₀`, `P₀`, the real Bloch projections
 `Representation.realBlochProj`), which vanish on the fibres off `ℤψ_q`, so that `g₀` is the
 inverse of the symbol of `ã` off `p' ≡ 0`
-(`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`).  The internal lines
+(`isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`).  The internal lines
 `g₀(p' ± p)` of the vertices sit at the singular points `p' ≡ ∓p` that `HasVertexSymbols` allows,
 so the singular sets do not grow.
 
 ## Main statements
 
 * `complexVertex_inverse`, `complexVertex₂_inverse`: the vertices of the inverses.
-* `HasVertexSymbols.inverse`: the symbols of the vertices of the inverses (for families of
-  operators and `Ring.inverse`, see `IsVertexFamily.ringInverse`).
+* `HasVertexSymbolsAlong.inverse`: the symbols of the vertices of the inverses (for families of
+  operators and `Ring.inverse`, see `IsVertexFamilyAlong.ringInverse`).
 
 ## References
 
@@ -115,15 +115,16 @@ variable {D D' E V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℂ W'] [Finite D] [Finite D']
   [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
   [TopologicalSpace ((D' → W') →ₗ[ℂ] (D → V'))] [IsModuleTopology ℂ ((D' → W') →ₗ[ℂ] (D → V'))]
-  {Y Y' V W : ℕ+ → Type*} [∀ K : ℕ+, AddAction (Site K) (Y K)]
-  [∀ K : ℕ+, AddAction (Site K) (Y' K)]
-  [∀ K, NormedAddCommGroup (V K)] [∀ K, NormedSpace ℝ (V K)] [∀ K, FiniteDimensional ℝ (V K)]
-  [∀ K, NormedAddCommGroup (W K)] [∀ K, NormedSpace ℝ (W K)] [∀ K, FiniteDimensional ℝ (W K)]
-  {c : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D (Y K)}
-  {c' : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D' (Y' K)}
-  {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')} {e' : ∀ K : ℕ+, RealForm (W K) (Y' K → W')}
-  {ρ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (V K)}
-  {σ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (W K)}
+  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)]
+  {Y Y' V W : α → Type*} [∀ a, AddAction (Site (K a)) (Y a)]
+  [∀ a, AddAction (Site (K a)) (Y' a)]
+  [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, FiniteDimensional ℝ (V a)]
+  [∀ a, NormedAddCommGroup (W a)] [∀ a, NormedSpace ℝ (W a)] [∀ a, FiniteDimensional ℝ (W a)]
+  {c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a)}
+  {c' : ∀ a, AddAction.FundamentalChart (Site (K a)) D' (Y' a)}
+  {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
+  {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
+  {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
   {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
     (D → V') →ₗ[ℂ] (D' → W')}
   {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
@@ -132,10 +133,10 @@ variable {D D' E V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 open scoped LinearMap.ModuleTopology in
 /-- **The symbols of the vertices of the inverses** (Supplement `S-prop:bare-polarisation`,
-Step 2; `S-sec:symbols`, "Symbols"): let `A_K(q)` be families of maps, covariant near `0` under
-the translations and of class `C²` at `0`, with `A_K(q)(0)` invertible, whose vertices have the
+Step 2; `S-sec:symbols`, "Symbols"): let `A_a(q)` be families of maps, covariant near `0` under
+the translations and of class `C²` at `0`, with `A_a(q)(0)` invertible, whose vertices have the
 symbols `s` (`HasVertexSymbols`) and whose inverses at `0` have the fibre symbol `g₀(p')`.  Then
-the vertices of the inverses `b ↦ A_K(q)(b)⁻¹` have the symbols of the expansion of the inverse
+the vertices of the inverses `b ↦ A_a(q)(b)⁻¹` have the symbols of the expansion of the inverse
 (`complexVertex_inverse`, `complexVertex₂_inverse`) with each factor at its quasi-momentum:
 * `-g₀(p' + p) s₁(p', p) g₀(p')` at the plane waves;
 * `-g₀(p' - p) s₁'(p', p) g₀(p')` at the conjugate plane waves;
@@ -145,19 +146,19 @@ the vertices of the inverses `b ↦ A_K(q)(b)⁻¹` have the symbols of the expa
 
 The singular points stay those allowed by `HasVertexSymbols`: the internal lines at `p' ± p` of
 the inverse sit at `p' ≡ ∓p`.  The fibre symbol `g₀` of the inverse at `0` is the inverse of that
-of `A_K(q)(0)` off its singular points; for the families regularised on the coset `ℤψ_q` it is
-given by `isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`. -/
-theorem HasVertexSymbols.inverse
-    (hρ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
-    (hσ : ∀ K, (e' K).IsComplexification (σ K) (translation ℂ W' (Site K) (Y' K)))
-    {A : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] W K}
-    (hA : ∀ (K : ℕ+) q,
-      (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear (ρ K) (σ K) (A K q) 0)
-    (hA₂ : ∀ K q, ContDiffAt ℝ 2 (A K q) 0) (hA₀ : ∀ K q, (A K q 0).IsInvertible)
-    (hg₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c' K) (c K) (planeWave q')
-      ((e' K).extendHom (e K) ((A K q 0).inverse : W K →ₗ[ℝ] V K))) fun p' _ ↦ g₀ p')
-    (hv : HasVertexSymbols c c' e e' A s₁ s₁' s₂) :
-    HasVertexSymbols c' c e' e (fun K q b ↦ (A K q b).inverse)
+of `A_a(q)(0)` off its singular points; for the families regularised on the coset `ℤψ_q` it is
+given by `isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`. -/
+theorem HasVertexSymbolsAlong.inverse
+    (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
+    (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a)))
+    {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
+    (hA : ∀ (a : α) q,
+      (translation ℝ E (Site (K a)) (Fin 4 × Site (K a))).IsCovariantNear (ρ a) (σ a) (A a q) 0)
+    (hA₂ : ∀ a q, ContDiffAt ℝ 2 (A a q) 0) (hA₀ : ∀ a q, (A a q 0).IsInvertible)
+    (hg₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c' a) (c a) (planeWave q')
+      ((e' a).extendHom (e a) ((A a q 0).inverse : W a →ₗ[ℝ] V a))) fun p' _ ↦ g₀ p')
+    (hv : HasVertexSymbolsAlong l c c' e e' A s₁ s₁' s₂) :
+    HasVertexSymbolsAlong l c' c e' e (fun a q b ↦ (A a q b).inverse)
       (fun p' p ν X ↦ -(g₀ (p' + p) ∘ₗ s₁ p' p ν X ∘ₗ g₀ p'))
       (fun p' p μ X ↦ -(g₀ (p' - p) ∘ₗ s₁' p' p μ X ∘ₗ g₀ p'))
       (fun p' p μ ν X ↦
@@ -168,44 +169,44 @@ theorem HasVertexSymbols.inverse
   obtain ⟨hs₁, hs₁', hs₂⟩ := hv
   -- the inverse at `0` commutes with the translations, and the vertices shift the
   -- quasi-momenta by the characters of their coefficients
-  have hB₀ (K : ℕ+) (q : Site K) :=
-    isTwistedIntertwiningMap_extendHom_zero (hσ K) (hρ K) (hA K q).inverse q
-  have hA₁ (K : ℕ+) (q : Site K) :=
-    isTwistedIntertwiningMap_complexVertex_planeWaveField (hρ K) (hσ K) (hA K q) q
-  have hA₁' (K : ℕ+) (q : Site K) :=
-    isTwistedIntertwiningMap_complexVertex_star_planeWaveField (hρ K) (hσ K) (hA K q) q
-  have hA₂' (K : ℕ+) (q : Site K) :=
-    isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField (hρ K) (hσ K) (hA K q) q
+  have hB₀ (a : α) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_extendHom_zero (hσ a) (hρ a) (hA a q).inverse q
+  have hA₁ (a : α) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexVertex_planeWaveField (hρ a) (hσ a) (hA a q) q
+  have hA₁' (a : α) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexVertex_star_planeWaveField (hρ a) (hσ a) (hA a q) q
+  have hA₂' (a : α) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField (hρ a) (hσ a) (hA a q) q
   -- each term of the expansion is a composite of fibres at shifted quasi-momenta
   -- `ã⁻¹ Ã₁[w] ã⁻¹` at the plane waves and at the conjugate plane waves
-  have h₁ (ν : Fin 4) (X : E) := IsTorusSymbolOf.blochFibre_comp (c' := c) 0 hB₀ hg₀
-    (IsTorusSymbolOf.blochFibre_comp (c' := c') 1 (hA₁ · · ν X) (hs₁ ν X) hg₀)
-  have h₁' (μ : Fin 4) (X : E) := IsTorusSymbolOf.blochFibre_comp (c' := c) 0 hB₀ hg₀
-    (IsTorusSymbolOf.blochFibre_comp (c' := c') (-1) (hA₁' · · μ X) (hs₁' μ X) hg₀)
+  have h₁ (ν : Fin 4) (X : E) := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
+    (IsTorusSymbolAlong.blochFibre_comp (c' := c') 1 (hA₁ · · ν X) (hs₁ ν X) hg₀)
+  have h₁' (μ : Fin 4) (X : E) := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
+    (IsTorusSymbolAlong.blochFibre_comp (c' := c') (-1) (hA₁' · · μ X) (hs₁' μ X) hg₀)
   refine ⟨fun ν X ↦ ?_, fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
-  · refine ((h₁ ν X).neg.mono (S' := {0, 1}) (by decide)).congr (fun K q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexVertex_inverse (e K) (e' K) ((hA₂ K q).differentiableAt (by simp)) (hA₀ K q),
+  · refine ((h₁ ν X).neg.mono (S' := {0, 1}) (by decide)).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
+    · rw [complexVertex_inverse (e a) (e' a) ((hA₂ a q).differentiableAt (by simp)) (hA₀ a q),
         blochFibre_neg]
       rfl
     · simp only [zero_smul, add_zero, one_smul]
       rfl
-  · refine ((h₁' μ X).neg.mono (S' := {-1, 0}) (by decide)).congr (fun K q' q ↦ ?_)
+  · refine ((h₁' μ X).neg.mono (S' := {-1, 0}) (by decide)).congr (fun a q' q ↦ ?_)
       fun p' p ↦ ?_
-    · rw [complexVertex_inverse (e K) (e' K) ((hA₂ K q).differentiableAt (by simp)) (hA₀ K q),
+    · rw [complexVertex_inverse (e a) (e' a) ((hA₂ a q).differentiableAt (by simp)) (hA₀ a q),
         blochFibre_neg]
       rfl
     · simp only [zero_smul, add_zero, neg_one_smul, sub_eq_add_neg]
       rfl
-  · have h₂ := IsTorusSymbolOf.blochFibre_comp (c' := c) 0 hB₀ hg₀
-      (IsTorusSymbolOf.blochFibre_comp (c' := c') 1 (hA₁ · · ν X) (hs₁ ν X) (h₁' μ X))
-    have h₃ := IsTorusSymbolOf.blochFibre_comp (c' := c) 0 hB₀ hg₀
-      (IsTorusSymbolOf.blochFibre_comp (c' := c') (-1) (hA₁' · · μ X) (hs₁' μ X) (h₁ ν X))
-    have h₄ := IsTorusSymbolOf.blochFibre_comp (c' := c) 0 hB₀ hg₀
-      (IsTorusSymbolOf.blochFibre_comp (c' := c') 0 (hA₂' · · μ ν X) (hs₂ μ ν X) hg₀)
+  · have h₂ := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
+      (IsTorusSymbolAlong.blochFibre_comp (c' := c') 1 (hA₁ · · ν X) (hs₁ ν X) (h₁' μ X))
+    have h₃ := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
+      (IsTorusSymbolAlong.blochFibre_comp (c' := c') (-1) (hA₁' · · μ X) (hs₁' μ X) (h₁ ν X))
+    have h₄ := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
+      (IsTorusSymbolAlong.blochFibre_comp (c' := c') 0 (hA₂' · · μ ν X) (hs₂ μ ν X) hg₀)
     refine (((h₂.mono (S' := {-1, 0, 1}) (by decide)).add
       (h₃.mono (S' := {-1, 0, 1}) (by decide))).sub
-      (h₄.mono (S' := {-1, 0, 1}) (by decide))).congr (fun K q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexVertex₂_inverse (e K) (e' K) (hA₂ K q) (hA₀ K q), blochFibre_sub,
+      (h₄.mono (S' := {-1, 0, 1}) (by decide))).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
+    · rw [complexVertex₂_inverse (e a) (e' a) (hA₂ a q) (hA₀ a q), blochFibre_sub,
         blochFibre_add]
       rfl
     · simp only [zero_smul, add_zero, one_smul, neg_one_smul, sub_eq_add_neg,

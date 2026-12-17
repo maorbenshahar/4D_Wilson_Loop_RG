@@ -10,7 +10,8 @@ wave of a momentum `p`).  The blocks `f_𝒪` of the operators `f` which commute
 translations `T_p = ker ψ₀` are multiplicative (`IsKerIntertwining.blochBlockMap_comp`), so:
 
 * the block of the inverse of such an operator is the inverse of its block
-  (`IsKerIntertwining.blochBlockMap_ringInverse`);
+  (`IsKerIntertwining.blochBlockMap_ringInverse`), and so is the Bloch fibre of the inverse of an
+  operator commuting with all the translations (`IsIntertwiningMap.blochFibre_ringInverse`);
 * the real Bloch projection of a pair `j'` vanishes on the blocks `j ≠ j'`
   (`blochBlockMap_realBlochProj_of_ne`), and an operator whose blocks vanish off `j'` factors
   through it (`IsKerIntertwining.comp_realBlochProj_of_blochBlockMap_eq_zero`);
@@ -107,6 +108,25 @@ theorem isIntertwiningMap_realBlochProj {H V : Type*} [AddCommGroup H] [Fintype 
     ρ.IsIntertwiningMap ρ (ρ.realBlochProj ψ₀ j) :=
   isIntertwiningMap_iff_commute.2 fun g ↦ (ρ.commute_realBlochProj ψ₀ (f := ρ g)
     (fun y _ ↦ by rw [Commute, SemiconjBy, ← map_mul, ← map_mul, mul_comm]) j).symm
+
+/-! ### Fibres of inverses -/
+
+/-- **The fibre of the inverse of an operator commuting with the translations is the inverse of
+its fibre** (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"): the
+fibres of `T⁻¹ T = 1` and `T T⁻¹ = 1` are `T⁻¹^(χ) T̂(χ) = 1` and `T̂(χ) T⁻¹^(χ) = 1`
+(`IsIntertwiningMap.blochFibre_comp`, `IsIntertwiningMap.ringInverse`). -/
+theorem IsIntertwiningMap.blochFibre_ringInverse {k H D X V : Type*} [CommRing k] [AddCommGroup H]
+    [AddAction H X] [AddCommGroup V] [Module k V] {c : AddAction.FundamentalChart H D X}
+    {χ : AddChar H k} {T : Module.End k (X → V)}
+    (hT : (translation k V H X).IsIntertwiningMap (translation k V H X) T) (hU : IsUnit T) :
+    blochFibre c c χ (Ring.inverse T) = Ring.inverse (blochFibre c c χ T) := by
+  have hfib : ∀ {S S' : Module.End k (X → V)},
+      (translation k V H X).IsIntertwiningMap (translation k V H X) S' → S * S' = 1 →
+        blochFibre c c χ S * blochFibre c c χ S' = 1 := fun hS' h ↦ by
+    rw [Module.End.mul_eq_comp, ← hS'.blochFibre_comp, ← Module.End.mul_eq_comp, h,
+      Module.End.one_eq_id, blochFibre_id, Module.End.one_eq_id]
+  exact (Ring.inverse_unit ⟨_, _, hfib hT.ringInverse (Ring.mul_inverse_cancel _ hU),
+    hfib hT (Ring.inverse_mul_cancel _ hU)⟩).symm
 
 /-! ### Blocks -/
 

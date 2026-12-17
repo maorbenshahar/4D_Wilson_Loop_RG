@@ -406,7 +406,8 @@ The three integrands have the symbols of the trace formulas `oneLoopSymbol` of t
 and vertices (`isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFamily`,
 `isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFactorFamily`,
 `isTorusSymbolOf_blochFibreIntegrand_bareGhostFamily`), and symbols add and scale
-(`IsTorusSymbolOf.add`, `IsTorusSymbolOf.const_smul`).  The symbol is
+(`IsTorusSymbolAlong.add`,
+`IsTorusSymbolAlong.const_smul`).  The symbol is
 `bareFeynmanGaugeIntegrandSymbol`. -/
 theorem isTorusSymbolOf_bareFeynmanGaugeIntegrandSymbol :
     IsTorusSymbolOf {-1, 0, 1} (fun _ q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q'))

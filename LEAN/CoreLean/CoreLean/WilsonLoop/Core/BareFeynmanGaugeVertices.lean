@@ -9,8 +9,8 @@ and factor families of the bare functional (`Core/BareFeynmanGaugeFamilies.lean`
 waves of `q` have, on the labels of the tori, symbols in the momenta, independent of `K`
 (`HasVertexSymbols`).  The families are built from `b ↦ D_{e^{ib}}`, `b ↦ D_{e^{ib}}ᵀ`, the level
 Hessian `𝐇(e^{ib})` and the regularisations `Q₀`, `P₀` by composition, inversion and the addition
-of constants, and the rules of the vertex families (`IsVertexFamily.comp`,
-`IsVertexFamily.ringInverse`, `IsVertexFamily.add_const`) carry the symbols along:
+of constants, and the rules of the vertex families (`IsVertexFamilyAlong.comp`,
+`IsVertexFamilyAlong.ringInverse`, `IsVertexFamilyAlong.add_const`) carry the symbols along:
 
 * the ghost family `b ↦ D_{e^{ib}}ᵀ D_{e^{ib}} + P₀` and its inverses, from the vertices of
   `b ↦ D_{e^{ib}}` and `b ↦ D_{e^{ib}}ᵀ` (`hasVertexSymbols_bareCovariantDerivativeFamily`,
@@ -69,9 +69,9 @@ with its slots on the bonds of the plaquettes through the site
 (`isBondLocalStencil_bareLevelHessianFamily`, `hasVertexSymbols_bareLevelHessianFamily`).  The
 derivatives of the products and of the inverses of the families are sums of products of them with
 the operators at `b = 0`, which commute with the translations, so their symbols are built by the
-composition of symbols along the shift `p' ↦ p' + p` (`IsTorusSymbolOf.map₂_shift`), the
+composition of symbols along the shift `p' ↦ p' + p` (`IsTorusSymbolAlong.map₂_shift`), the
 inverses having the inverse symbols
-(`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`): this is the calculus of the
+(`isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`): this is the calculus of the
 vertex families (`IsVertexFamily`, `Core.VertexFamily`), which proves the statements for the ghost
 family and for the factor family from the vertices of `b ↦ D_{e^{ib}}`, `b ↦ D_{e^{ib}}ᵀ` and of
 the Schur Hessian family.  What remains is the Schur Hessian family, from the vertices of `𝐇`. -/
@@ -101,7 +101,7 @@ theorem exists_hasVertexSymbols_bareFeynmanGaugeFamily
 `b ↦ D_Uᵀ D_U + P₀` at `U = e^{ib}` at the plane waves of `q`, `D₁ᵀ D₀ + D₀ᵀ D₁` and
 `D₂ᵀ D₀ + D₁ᵀ D₁ + D₁ᵀ D₁ + D₀ᵀ D₂` in the polarised form, have, on the labels of the tori,
 symbols in the momenta, independent of `K` (`HasVertexSymbols`): the Leibniz rules for the
-vertices (`HasVertexSymbols.comp`) reduce it to the vertices of `b ↦ D_{e^{ib}}` and
+vertices (`HasVertexSymbolsAlong.comp`) reduce it to the vertices of `b ↦ D_{e^{ib}}` and
 `b ↦ D_{e^{ib}}ᵀ` (`isVertexFamily_bareGhostFamily`). -/
 theorem exists_hasVertexSymbols_bareGhostFamily
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
@@ -182,9 +182,9 @@ theorem bareFeynmanGaugeFactorSymbols_s₂ :
 
 /-- **The factor family is a vertex family** (Supplement `S-prop:bare-polarisation`, Step 2) with
 the symbols `bareFeynmanGaugeFactorSymbols`: the factor family is `b ↦ Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1`
-(`bareFeynmanGaugeFactorFamily_eq`), so the rules of the vertex families (`IsVertexFamily.comp`,
-`IsVertexFamily.add_const`) apply to the vertex families of `b ↦ D_{e^{ib}}`,
-`b ↦ D_{e^{ib}}ᵀ` (`isVertexFamily_bareCovariantDerivativeFamily`,
+(`bareFeynmanGaugeFactorFamily_eq`), so the rules of the vertex families
+(`IsVertexFamilyAlong.comp`, `IsVertexFamilyAlong.add_const`) apply to the vertex families of `b ↦
+D_{e^{ib}}`, `b ↦ D_{e^{ib}}ᵀ` (`isVertexFamily_bareCovariantDerivativeFamily`,
 `isVertexFamily_bareAdjointCovariantDerivativeFamily`), `b ↦ Γ̃(e^{ib})⁻¹`
 (`isVertexFamily_ringInverse_bareGhostFamily`) and of the Schur Hessian family
 (`isVertexFamily_bareSchurHessianFamily`). -/
@@ -206,7 +206,7 @@ theorem isVertexFamily_bareFeynmanGaugeFactorFamily
     (fun K _ ↦ by
       simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
         (siteTranslationRep (AddMonoidHom.id (Site K)) hG).isIntertwiningMap_id)
-    (isTorusSymbolOf_blochFibre_extendHom_one {0})
+    (isTorusSymbolAlong_blochFibre_extendHom_one {0})
   rw [← funext fun (K : ℕ+) ↦ funext (bareFeynmanGaugeFactorFamily_eq hG (K := K))] at h
   exact h
 

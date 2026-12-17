@@ -11,8 +11,8 @@ functional is `b ↦ 𝐇(e^{ib}) + D_{e^{ib}} D_{e^{ib}}ᵀ + Q₀` (`cosetFeyn
 `Q₀` independent of `b` (`bareFeynmanGaugeFamily_eq`).  Its vertices are those of the level
 Hessian, whose symbols are those of its bond-local stencil
 (`hasVertexSymbols_bareLevelHessianFamily`), plus those of `D Dᵀ`, given by the Leibniz rules from
-the vertices of `D` and `Dᵀ` (`IsVertexFamily.comp`); `Q₀` has no vertices
-(`HasVertexSymbols.add_const`).
+the vertices of `D` and `Dᵀ` (`IsVertexFamilyAlong.comp`); `Q₀` has no vertices
+(`HasVertexSymbolsAlong.add_const`).
 
 ## Main statements
 
@@ -24,7 +24,7 @@ the vertices of `D` and `Dᵀ` (`IsVertexFamily.comp`); `Q₀` has no vertices
   `𝐇 + D Dᵀ`.
 * `bareGhostSymbols`, `isVertexFamily_bareGhostFamily`: the same for the ghost family `Dᵀ D + P₀`.
 * `isVertexFamily_bareFeynmanGaugeFamily_of`, `isVertexFamily_bareGhostFamily_of`: the same with
-  any symbols of the vertices (`IsVertexFamily.withVertexSymbols`).
+  any symbols of the vertices (`IsVertexFamilyAlong.withVertexSymbols`).
 * The projection lemmas `bareFeynmanGaugeSymbols_s₁`, `bareGhostSymbols_f₀`, …: the symbols of the
   vertices are those of `𝐇 + D Dᵀ` and of `Dᵀ D`.
 
@@ -78,7 +78,7 @@ theorem isTorusSymbolOf_blochFibre_extend_levelHessian_one
           (levelHessian hG (1 : Config N K))))
       fun p' _ ↦ hessianSymbol hG p' := by
   have := IsModuleTopology.toContinuousAdd ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))
-  refine HasFibreSymbol.isTorusSymbolOf (hasFibreSymbol_extend_levelHessian_one hG atTop)
+  refine HasFibreSymbol.isTorusSymbolAlong (hasFibreSymbol_extend_levelHessian_one hG atTop)
     (fun ℓ hℓ p ↦ ?_) ?_
   · rw [hessianSymbol, hessianSymbol, stencilSymbol_add_of_mem_cubicLattice _ _ _ hℓ]
   · exact (continuous_stencilSymbol hessShift
@@ -117,7 +117,7 @@ theorem isVertexFamily_bareLevelHessianFamily
       (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
       (fun K ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
       (fun K _ ↦ bareLevelHessianFamily hG (K := K)) (bareLevelHessianSymbols hG) :=
-  isVertexFamily_bareFamily hG (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
+  isVertexFamily_bareFamily hG (fun (K : ℕ+) ↦ isComplexification_bondTranslationRep_id hG (K := K))
     (fun _ _ ↦ isTranslationCovariant_levelHessian hG _)
     (fun K _ ↦ contDiffAt_bareLevelHessianFamily hG K)
     (by
@@ -172,8 +172,8 @@ theorem bareFeynmanGaugeSymbols_s₂ :
 (Supplement `S-eq:vertex-symbols`, `S-eq:feynman-functional`; `S-sec:symbols`, "Symbols"): the
 Feynman gauge family is `b ↦ 𝐇(e^{ib}) + D_{e^{ib}} D_{e^{ib}}ᵀ + Q₀` (`bareFeynmanGaugeFamily_eq`),
 the sum of the vertex families of the level Hessian (`isVertexFamily_bareLevelHessianFamily`) and
-of `D Dᵀ` (`IsVertexFamily.comp`), plus the constant `Q₀`, which has the symbol `0` off the coset
-`ℤψ_q` (`IsVertexFamily.add`, `IsVertexFamily.add_const`).  Its symbols are
+of `D Dᵀ` (`IsVertexFamilyAlong.comp`), plus the constant `Q₀`, which has the symbol `0` off the
+coset `ℤψ_q` (`IsVertexFamilyAlong.add`, `IsVertexFamilyAlong.add_const`).  Its symbols are
 `bareFeynmanGaugeSymbols`, with the lattice Laplacian `𝐇₀ + f f^* = s(p') · 1` at `0`
 (`hessianSymbol_add_forwardDifferenceSymbol_comp`). -/
 theorem isVertexFamily_bareFeynmanGaugeFamily
@@ -196,12 +196,12 @@ theorem isVertexFamily_bareFeynmanGaugeFamily
   have h := ((isVertexFamily_bareLevelHessianFamily hG).add
     ((isVertexFamily_bareCovariantDerivativeFamily hG).comp
       (isVertexFamily_bareAdjointCovariantDerivativeFamily hG))).add_const (c₀ := 0)
-    (C := fun K q ↦ LinearMap.toContinuousLinearMap
+    (C := fun (K : ℕ+) q ↦ LinearMap.toContinuousLinearMap
       ((bondTranslationRep (AddMonoidHom.id (Site K)) hG).realBlochProj (planeWave q)
         ((planeWave q).blochPair 0)))
     (fun _ _ ↦ isIntertwiningMap_realBlochProj _ _ _)
-    (isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj _ _ _ _
-      (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
+    (isTorusSymbolAlong_blochFibre_extendHom_of_comp_realBlochProj _ _ _ _
+      (fun (K : ℕ+) ↦ isComplexification_bondTranslationRep_id hG (K := K))
       fun _ _ ↦ ((completeOrthogonalIdempotents_realBlochProj _ _).idem _).eq)
   rw [VertexSymbols.const_zero, add_zero] at h
   rw [funext fun (K : ℕ+) ↦ funext (bareFeynmanGaugeFamily_eq hG (K := K))]
@@ -211,7 +211,7 @@ theorem isVertexFamily_bareFeynmanGaugeFamily
       hessianSymbol_add_forwardDifferenceSymbol_comp]
 
 /-- **The Feynman gauge family is a vertex family with any symbols of its vertices**, and the
-symbol `s(p') · 1` at `0` (`IsVertexFamily.withVertexSymbols`). -/
+symbol `s(p') · 1` at `0` (`IsVertexFamilyAlong.withVertexSymbols`). -/
 theorem isVertexFamily_bareFeynmanGaugeFamily_of
     [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ
@@ -306,7 +306,7 @@ theorem isVertexFamily_bareGhostFamily
       backwardDifferenceSymbol_comp_forwardDifferenceSymbol]
 
 /-- **The ghost family is a vertex family with any symbols of its vertices**, and the symbol
-`s(p') · 1` at `0` (`IsVertexFamily.withVertexSymbols`). -/
+`s(p') · 1` at `0` (`IsVertexFamilyAlong.withVertexSymbols`). -/
 theorem isVertexFamily_bareGhostFamily_of
     [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ

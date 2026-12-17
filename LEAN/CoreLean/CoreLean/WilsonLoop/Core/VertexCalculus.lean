@@ -21,13 +21,14 @@ When the families are covariant under the translations, the vertex at a plane wa
 the quasi-momenta by `ψ` (`isTwistedIntertwiningMap_complexVertex`), so the fibre of a product of
 vertices is a product of fibres at shifted quasi-momenta
 (`Representation.IsTwistedIntertwiningMap.blochFibre_comp`), and the symbols of the products are
-products of symbols at shifted momenta (`IsTorusSymbolOf.blochFibre_comp`).  Together:
+products of symbols at shifted momenta (`IsTorusSymbolAlong.blochFibre_comp`).  Together:
 
-* `HasVertexSymbols.comp`: if the vertices of `F` and `Γ` have symbols (`HasVertexSymbols`) and the
-  fibres of `F̃(0)`, `Γ̃(0)` have the symbols `f₀(p')`, `g₀(p')`, then the vertices of `ΓF` have the
-  symbols `t₁(p', p) f₀(p') + g₀(p' + p) s₁(p', p)`, and so on, with the internal lines of the
-  composite at the shifted momenta;
-* `HasVertexSymbols.add_const`: a constant added to the family keeps the symbols.
+* `HasVertexSymbolsAlong.comp`: if the vertices of `F` and `Γ` have symbols
+  (`HasVertexSymbolsAlong`, along a filter on the indices of the tori) and the fibres of `F̃(0)`,
+  `Γ̃(0)` have the symbols `f₀(p')`, `g₀(p')`, then the vertices of `ΓF` have the symbols
+  `t₁(p', p) f₀(p') + g₀(p' + p) s₁(p', p)`, and so on, with the internal lines of the composite
+  at the shifted momenta;
+* `HasVertexSymbolsAlong.add_const`: a constant added to the family keeps the symbols.
 
 ## Main statements
 
@@ -35,14 +36,15 @@ products of symbols at shifted momenta (`IsTorusSymbolOf.blochFibre_comp`).  Tog
 * `complexVertex_add_const`, `complexVertex₂_add_const`: constants have no vertices.
 * `isTwistedIntertwiningMap_complexVertex`, `isTwistedIntertwiningMap_complexVertex₂`: the vertices
   of a covariant family at plane waves shift the quasi-momenta.
-* `HasFibreSymbol.isTorusSymbolOf`: a periodic fibre symbol is a symbol on the labels of the tori.
-* `IsTorusSymbolOf.blochFibre_comp`: the symbol of the fibres of a composite.
+* `HasFibreSymbol.isTorusSymbolAlong`: a periodic fibre symbol is a symbol on the labels of the
+  tori.
+* `IsTorusSymbolAlong.blochFibre_comp`: the symbol of the fibres of a composite.
 * `isTwistedIntertwiningMap_complexVertex_planeWaveField`,
   `isTwistedIntertwiningMap_complexVertex_star_planeWaveField`,
   `isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField`,
   `isTwistedIntertwiningMap_extendHom_zero`: the shifts of the vertices at the plane waves.
-* `IsTorusSymbolOf.blochFibre_extendHom_comp_zero`: the symbol of a composite at `0`.
-* `HasVertexSymbols.comp`, `HasVertexSymbols.add_const`.
+* `IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`: the symbol of a composite at `0`.
+* `HasVertexSymbolsAlong.comp`, `HasVertexSymbolsAlong.add_const`.
 
 ## References
 
@@ -195,55 +197,56 @@ variable {D D' D'' V' W' U' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommG
   [TopologicalSpace ((D' → W') →ₗ[ℂ] (D'' → U'))]
   [IsModuleTopology ℂ ((D' → W') →ₗ[ℂ] (D'' → U'))]
   [TopologicalSpace ((D → V') →ₗ[ℂ] (D'' → U'))] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D'' → U'))]
-  {Y Y' Y'' : ℕ+ → Type*} [∀ K : ℕ+, AddAction (Site K) (Y K)]
-  [∀ K : ℕ+, AddAction (Site K) (Y' K)] [∀ K : ℕ+, AddAction (Site K) (Y'' K)]
-  {c : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D (Y K)}
-  {c' : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D' (Y' K)}
-  {c'' : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D'' (Y'' K)}
+  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)]
+  {Y Y' Y'' : α → Type*} [∀ a, AddAction (Site (K a)) (Y a)]
+  [∀ a, AddAction (Site (K a)) (Y' a)] [∀ a, AddAction (Site (K a)) (Y'' a)]
+  {c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a)}
+  {c' : ∀ a, AddAction.FundamentalChart (Site (K a)) D' (Y' a)}
+  {c'' : ∀ a, AddAction.FundamentalChart (Site (K a)) D'' (Y'' a)}
 
 omit [FiniteDimensional ℂ W'] [Finite D'] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
-/-- **A fibre symbol is a symbol on the labels of the tori**: if the fibres of the operators `T_K`
+/-- **A fibre symbol is a symbol on the labels of the tori**: if the fibres of the operators `T_a`
 at the plane waves are `s` at the momenta of the labels (`HasFibreSymbol`), with `s` periodic and
 continuous off `p ≡ 0`, then `s(p')` is the symbol of their fibres at the plane waves of `q'`,
 regular off `p' ≡ 0`.  These are the factors at `b = 0` of the families, which commute with the
 translations. -/
-theorem HasFibreSymbol.isTorusSymbolOf {T : ∀ K : ℕ+, (Y K → V') →ₗ[ℂ] (Y' K → W')}
-    {s : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')} (h : HasFibreSymbol atTop c c' T s)
+theorem HasFibreSymbol.isTorusSymbolAlong {T : ∀ a, (Y a → V') →ₗ[ℂ] (Y' a → W')}
+    {s : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')} (h : HasFibreSymbol l c c' T s)
     (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π, ∀ p, s (p + ℓ) = s p)
     (hcont : ContinuousOn s {p | 0 < momentumDist p}) :
-    IsTorusSymbolOf {0} (fun K q' _ ↦ blochFibre (c K) (c' K) (planeWave q') (T K))
+    IsTorusSymbolAlong l K {0} (fun a q' _ ↦ blochFibre (c a) (c' a) (planeWave q') (T a))
       fun p' _ ↦ s p' := by
   refine ⟨fun ℓ hℓ p' _ ↦ hper ℓ hℓ p', fun _ _ _ _ ↦ rfl,
     hcont.comp continuous_fst.continuousOn fun x hx ↦ by simpa using hx.2 0 (by simp), ?_⟩
-  filter_upwards [h] with K hK q _ q' _
+  filter_upwards [h] with a hK q _ q' _
   exact (hK q').symm
 
 /-- **The symbol of the fibres of a composite** (Supplement `S-sec:symbols`, "Symbols": the
-internal lines are at the shifted quasi-momenta).  If the maps `T_K(q)` shift the quasi-momenta
+internal lines are at the shifted quasi-momenta).  If the maps `T_a(q)` shift the quasi-momenta
 by `k ψ_q` and the fibres of `T` and `T'` at the plane waves have the symbols `M`, `M'`, then the
 fibres of `T' T` have the symbol `M'(p' + k p, p) M(p', p)`, regular off the singular points of
 `M` and the shifted singular points of `M'`. -/
-theorem IsTorusSymbolOf.blochFibre_comp {S S' : Finset ℤ} (k : ℤ)
-    {T : ∀ K : ℕ+, Site K → (Y K → V') →ₗ[ℂ] (Y' K → W')}
-    {T' : ∀ K : ℕ+, Site K → (Y' K → W') →ₗ[ℂ] (Y'' K → U')}
-    (hT : ∀ (K : ℕ+) (q : Site K), (translation ℂ V' (Site K) (Y K)).IsTwistedIntertwiningMap
-      (translation ℂ W' (Site K) (Y' K)) (planeWave (k • q)) (T K q))
+theorem IsTorusSymbolAlong.blochFibre_comp {S S' : Finset ℤ} (k : ℤ)
+    {T : ∀ a, Site (K a) → (Y a → V') →ₗ[ℂ] (Y' a → W')}
+    {T' : ∀ a, Site (K a) → (Y' a → W') →ₗ[ℂ] (Y'' a → U')}
+    (hT : ∀ (a : α) (q : Site (K a)), (translation ℂ V' (Site (K a)) (Y a)).IsTwistedIntertwiningMap
+      (translation ℂ W' (Site (K a)) (Y' a)) (planeWave (k • q)) (T a q))
     {M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     {M' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')}
-    (h : IsTorusSymbolOf S (fun K q' q ↦ blochFibre (c K) (c' K) (planeWave q') (T K q)) M)
-    (h' : IsTorusSymbolOf S' (fun K q' q ↦ blochFibre (c' K) (c'' K) (planeWave q') (T' K q))
+    (h : IsTorusSymbolAlong l K S (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q') (T a q)) M)
+    (h' : IsTorusSymbolAlong l K S' (fun a q' q ↦ blochFibre (c' a) (c'' a) (planeWave q') (T' a q))
       M') :
-    IsTorusSymbolOf (S ∪ S'.image (· + k))
-      (fun K q' q ↦ blochFibre (c K) (c'' K) (planeWave q') (T' K q ∘ₗ T K q))
+    IsTorusSymbolAlong l K (S ∪ S'.image (· + k))
+      (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q') (T' a q ∘ₗ T a q))
       fun p' p ↦ M' (p' + k • p) p ∘ₗ M p' p :=
-  (h.map₂_shift h' k LinearMap.continuous_uncurry_comp).congr (fun K q' q ↦ by
-    rw [(hT K q).blochFibre_comp (c' := c' K), planeWave_add, add_comm]) fun _ _ ↦ rfl
+  (h.map₂_shift h' k LinearMap.continuous_uncurry_comp).congr (fun a q' q ↦ by
+    rw [(hT a q).blochFibre_comp (c' := c' a), planeWave_add, add_comm]) fun _ _ ↦ rfl
 
 end Symbols
 
 /-! ### The vertices at the plane waves shift the quasi-momenta
 
-The forms `ψ_{k q}` of the shifts are those of `IsTorusSymbolOf.blochFibre_comp`. -/
+The forms `ψ_{k q}` of the shifts are those of `IsTorusSymbolAlong.blochFibre_comp`. -/
 
 section PlaneWave
 
@@ -320,87 +323,89 @@ variable {D D' D'' E V' W' U' : Type*} [NormedAddCommGroup E] [InnerProductSpace
   [TopologicalSpace ((D' → W') →ₗ[ℂ] (D'' → U'))]
   [IsModuleTopology ℂ ((D' → W') →ₗ[ℂ] (D'' → U'))]
   [TopologicalSpace ((D → V') →ₗ[ℂ] (D'' → U'))] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D'' → U'))]
-  {Y Y' Y'' V W U : ℕ+ → Type*} [∀ K : ℕ+, AddAction (Site K) (Y K)]
-  [∀ K : ℕ+, AddAction (Site K) (Y' K)] [∀ K : ℕ+, AddAction (Site K) (Y'' K)]
-  [∀ K, NormedAddCommGroup (V K)] [∀ K, NormedSpace ℝ (V K)] [∀ K, FiniteDimensional ℝ (V K)]
-  [∀ K, NormedAddCommGroup (W K)] [∀ K, NormedSpace ℝ (W K)] [∀ K, FiniteDimensional ℝ (W K)]
-  [∀ K, NormedAddCommGroup (U K)] [∀ K, NormedSpace ℝ (U K)]
-  {c : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D (Y K)}
-  {c' : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D' (Y' K)}
-  {c'' : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D'' (Y'' K)}
-  {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')} {e' : ∀ K : ℕ+, RealForm (W K) (Y' K → W')}
-  {e'' : ∀ K : ℕ+, RealForm (U K) (Y'' K → U')}
+  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)]
+  {Y Y' Y'' V W U : α → Type*} [∀ a, AddAction (Site (K a)) (Y a)]
+  [∀ a, AddAction (Site (K a)) (Y' a)] [∀ a, AddAction (Site (K a)) (Y'' a)]
+  [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, FiniteDimensional ℝ (V a)]
+  [∀ a, NormedAddCommGroup (W a)] [∀ a, NormedSpace ℝ (W a)] [∀ a, FiniteDimensional ℝ (W a)]
+  [∀ a, NormedAddCommGroup (U a)] [∀ a, NormedSpace ℝ (U a)]
+  {c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a)}
+  {c' : ∀ a, AddAction.FundamentalChart (Site (K a)) D' (Y' a)}
+  {c'' : ∀ a, AddAction.FundamentalChart (Site (K a)) D'' (Y'' a)}
+  {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
+  {e'' : ∀ a, RealForm (U a) (Y'' a → U')}
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℂ W'] [Finite D']
-  [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] [∀ K, FiniteDimensional ℝ (V K)]
-  [∀ K, FiniteDimensional ℝ (W K)] in
+  [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] [∀ a, FiniteDimensional ℝ (V a)]
+  [∀ a, FiniteDimensional ℝ (W a)] in
 /-- **A constant added to a family keeps the symbols of its vertices.** -/
-theorem HasVertexSymbols.add_const
-    {A : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] W K}
+theorem HasVertexSymbolsAlong.add_const
+    {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
     {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
       (D → V') →ₗ[ℂ] (D' → W')}
     {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
       (D → V') →ₗ[ℂ] (D' → W')}
-    (h : HasVertexSymbols c c' e e' A s₁ s₁' s₂) (C : ∀ K : ℕ+, Site K → V K →L[ℝ] W K) :
-    HasVertexSymbols c c' e e' (fun K q b ↦ A K q b + C K q) s₁ s₁' s₂ where
+    (h : HasVertexSymbolsAlong l c c' e e' A s₁ s₁' s₂) (C : ∀ a, Site (K a) → V a →L[ℝ] W a) :
+    HasVertexSymbolsAlong l c c' e e' (fun a q b ↦ A a q b + C a q) s₁ s₁' s₂ where
   vertex ν X := by simpa only [complexVertex_add_const] using h.vertex ν X
   vertex' μ X := by simpa only [complexVertex_add_const] using h.vertex' μ X
   vertex₂ μ ν X := by simpa only [complexVertex₂_add_const] using h.vertex₂ μ ν X
 
-omit [FiniteDimensional ℝ E] [∀ K, FiniteDimensional ℝ (V K)] [∀ K, FiniteDimensional ℝ (W K)] in
-/-- **The symbol of a composite at `0`**: if `F_K(q)` is covariant near `0` and the extensions of
-`F_K(q)(0)` and `Γ_K(q)(0)` have the fibre symbols `f₀(p')` and `g₀(p')`, then that of
-`Γ_K(q)(0) F_K(q)(0)` has the fibre symbol `g₀(p') f₀(p')` (`IsTorusSymbolOf.blochFibre_comp`). -/
-theorem IsTorusSymbolOf.blochFibre_extendHom_comp_zero
-    {ρ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (V K)}
-    {σ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (W K)}
-    (hρ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
-    (hσ : ∀ K, (e' K).IsComplexification (σ K) (translation ℂ W' (Site K) (Y' K)))
-    {F : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] W K}
-    {Γ : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → W K →L[ℝ] U K}
-    (hF : ∀ (K : ℕ+) q,
-      (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear (ρ K) (σ K) (F K q) 0)
+omit [FiniteDimensional ℝ E] [∀ a, FiniteDimensional ℝ (V a)] [∀ a, FiniteDimensional ℝ (W a)] in
+/-- **The symbol of a composite at `0`**: if `F_a(q)` is covariant near `0` and the extensions of
+`F_a(q)(0)` and `Γ_a(q)(0)` have the fibre symbols `f₀(p')` and `g₀(p')`, then that of
+`Γ_a(q)(0) F_a(q)(0)` has the fibre symbol `g₀(p') f₀(p')`
+(`IsTorusSymbolAlong.blochFibre_comp`). -/
+theorem IsTorusSymbolAlong.blochFibre_extendHom_comp_zero
+    {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
+    {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
+    (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
+    (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a)))
+    {F : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
+    {Γ : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → W a →L[ℝ] U a}
+    (hF : ∀ (a : α) q,
+      (translation ℝ E (Site (K a)) (Fin 4 × Site (K a))).IsCovariantNear (ρ a) (σ a) (F a q) 0)
     {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')}
-    (hf₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c' K) (planeWave q')
-      ((e K).extendHom (e' K) (F K q 0 : V K →ₗ[ℝ] W K))) fun p' _ ↦ f₀ p')
-    (hg₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c' K) (c'' K) (planeWave q')
-      ((e' K).extendHom (e'' K) (Γ K q 0 : W K →ₗ[ℝ] U K))) fun p' _ ↦ g₀ p') :
-    IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c'' K) (planeWave q')
-      ((e K).extendHom (e'' K) ((Γ K q 0).comp (F K q 0) : V K →ₗ[ℝ] U K)))
+    (hf₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+      ((e a).extendHom (e' a) (F a q 0 : V a →ₗ[ℝ] W a))) fun p' _ ↦ f₀ p')
+    (hg₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c' a) (c'' a) (planeWave q')
+      ((e' a).extendHom (e'' a) (Γ a q 0 : W a →ₗ[ℝ] U a))) fun p' _ ↦ g₀ p') :
+    IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q')
+      ((e a).extendHom (e'' a) ((Γ a q 0).comp (F a q 0) : V a →ₗ[ℝ] U a)))
       fun p' _ ↦ g₀ p' ∘ₗ f₀ p' :=
-  ((blochFibre_comp 0 (fun K q ↦ isTwistedIntertwiningMap_extendHom_zero (hρ K) (hσ K) (hF K q) q)
+  ((blochFibre_comp 0 (fun a q ↦ isTwistedIntertwiningMap_extendHom_zero (hρ a) (hσ a) (hF a q) q)
     hf₀ hg₀).mono (S' := {0}) (by decide)).congr
-    (fun K _ _ ↦ by rw [ContinuousLinearMap.toLinearMap_comp, RealForm.extendHom_comp _ (e' K)])
+    (fun a _ _ ↦ by rw [ContinuousLinearMap.toLinearMap_comp, RealForm.extendHom_comp _ (e' a)])
     fun _ _ ↦ by rw [zero_smul, add_zero]
 
 /-- **The symbols of the vertices of a composite** (Supplement `S-eq:vertex-symbols`,
-`S-sec:symbols`): let `F_K(q)` and `Γ_K(q)` be families of maps, twice differentiable at `0`,
-whose vertices have the symbols `s` and `t` (`HasVertexSymbols`) and whose values at `0` have the
-fibre symbols `f₀(p')` and `g₀(p')`, the first family covariant near `0` under the translations
-(so that its vertices shift the quasi-momenta by the characters of their fields).  Then
+`S-sec:symbols`): let `F_a(q)` and `Γ_a(q)` be families of maps, twice differentiable at `0`,
+whose vertices have the symbols `s` and `t` (`HasVertexSymbolsAlong`) and whose values at `0`
+have the fibre symbols `f₀(p')` and `g₀(p')`, the first family covariant near `0` under the
+translations (so that its vertices shift the quasi-momenta by the characters of their fields).  Then
 the vertices of `b ↦ Γ(b) F(b)` have the symbols given by the Leibniz rules
 (`complexVertex_comp`, `complexVertex₂_comp`) with each factor at its quasi-momentum:
 * `t₁(p', p) f₀(p') + g₀(p' + p) s₁(p', p)` at the plane waves;
 * `t₁'(p', p) f₀(p') + g₀(p' - p) s₁'(p', p)` at the conjugate plane waves;
 * `t₂(p', p) f₀(p') + t₁'(p' + p, p) s₁(p', p) + t₁(p' - p, p) s₁'(p', p) + g₀(p') s₂(p', p)`
   for the vertices of second order. -/
-theorem HasVertexSymbols.comp
-    {ρ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (V K)}
-    {σ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (W K)}
-    (hρ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
-    (hσ : ∀ K, (e' K).IsComplexification (σ K) (translation ℂ W' (Site K) (Y' K)))
-    {F : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] W K}
-    {Γ : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → W K →L[ℝ] U K}
-    (hF : ∀ (K : ℕ+) q,
-      (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear (ρ K) (σ K) (F K q) 0)
-    (hF₂ : ∀ K q, ContDiffAt ℝ 2 (F K q) 0) (hΓ₂ : ∀ K q, ContDiffAt ℝ 2 (Γ K q) 0)
+theorem HasVertexSymbolsAlong.comp
+    {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
+    {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
+    (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
+    (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a)))
+    {F : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
+    {Γ : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → W a →L[ℝ] U a}
+    (hF : ∀ (a : α) q,
+      (translation ℝ E (Site (K a)) (Fin 4 × Site (K a))).IsCovariantNear (ρ a) (σ a) (F a q) 0)
+    (hF₂ : ∀ a q, ContDiffAt ℝ 2 (F a q) 0) (hΓ₂ : ∀ a q, ContDiffAt ℝ 2 (Γ a q) 0)
     {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')}
-    (hf₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c K) (c' K) (planeWave q')
-      ((e K).extendHom (e' K) (F K q 0 : V K →ₗ[ℝ] W K))) fun p' _ ↦ f₀ p')
-    (hg₀ : IsTorusSymbolOf {0} (fun K q' q ↦ blochFibre (c' K) (c'' K) (planeWave q')
-      ((e' K).extendHom (e'' K) (Γ K q 0 : W K →ₗ[ℝ] U K))) fun p' _ ↦ g₀ p')
+    (hf₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+      ((e a).extendHom (e' a) (F a q 0 : V a →ₗ[ℝ] W a))) fun p' _ ↦ f₀ p')
+    (hg₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c' a) (c'' a) (planeWave q')
+      ((e' a).extendHom (e'' a) (Γ a q 0 : W a →ₗ[ℝ] U a))) fun p' _ ↦ g₀ p')
     {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
       (D → V') →ₗ[ℂ] (D' → W')}
     {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
@@ -409,9 +414,9 @@ theorem HasVertexSymbols.comp
       (D' → W') →ₗ[ℂ] (D'' → U')}
     {t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
       (D' → W') →ₗ[ℂ] (D'' → U')}
-    (hvF : HasVertexSymbols c c' e e' F s₁ s₁' s₂)
-    (hvΓ : HasVertexSymbols c' c'' e' e'' Γ t₁ t₁' t₂) :
-    HasVertexSymbols c c'' e e'' (fun K q b ↦ (Γ K q b).comp (F K q b))
+    (hvF : HasVertexSymbolsAlong l c c' e e' F s₁ s₁' s₂)
+    (hvΓ : HasVertexSymbolsAlong l c' c'' e' e'' Γ t₁ t₁' t₂) :
+    HasVertexSymbolsAlong l c c'' e e'' (fun a q b ↦ (Γ a q b).comp (F a q b))
       (fun p' p ν X ↦ t₁ p' p ν X ∘ₗ f₀ p' + g₀ (p' + p) ∘ₗ s₁ p' p ν X)
       (fun p' p μ X ↦ t₁' p' p μ X ∘ₗ f₀ p' + g₀ (p' - p) ∘ₗ s₁' p' p μ X)
       (fun p' p μ ν X ↦ t₂ p' p μ ν X ∘ₗ f₀ p' + t₁' (p' + p) p μ X ∘ₗ s₁ p' p ν X +
@@ -421,29 +426,29 @@ theorem HasVertexSymbols.comp
   obtain ⟨ht₁, ht₁', ht₂⟩ := hvΓ
   -- the factor at `0` commutes with the translations, and the vertices shift the quasi-momenta
   -- by the characters of their coefficients
-  have hF₀' (K : ℕ+) (q : Site K) :=
-    isTwistedIntertwiningMap_extendHom_zero (hρ K) (hσ K) (hF K q) q
-  have hF₁ (K : ℕ+) (q : Site K) := isTwistedIntertwiningMap_complexVertex_planeWaveField (hρ K)
-    (hσ K) (hF K q) q
-  have hF₁' (K : ℕ+) (q : Site K) := isTwistedIntertwiningMap_complexVertex_star_planeWaveField
-    (hρ K) (hσ K) (hF K q) q
-  have hF₂' (K : ℕ+) (q : Site K) := isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField
-    (hρ K) (hσ K) (hF K q) q
+  have hF₀' (a : α) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_extendHom_zero (hρ a) (hσ a) (hF a q) q
+  have hF₁ (a : α) (q : Site (K a)) := isTwistedIntertwiningMap_complexVertex_planeWaveField (hρ a)
+    (hσ a) (hF a q) q
+  have hF₁' (a : α) (q : Site (K a)) := isTwistedIntertwiningMap_complexVertex_star_planeWaveField
+    (hρ a) (hσ a) (hF a q) q
+  have hF₂' (a : α) (q : Site (K a)) := isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField
+    (hρ a) (hσ a) (hF a q) q
   -- each term of the Leibniz rules is a composite of fibres at shifted quasi-momenta
-  have hcomp := @IsTorusSymbolOf.blochFibre_comp
+  have hcomp := @IsTorusSymbolAlong.blochFibre_comp
   refine ⟨fun ν X ↦ ?_, fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
   · have h₁ := (hcomp (c' := c') 0 hF₀' hf₀ (ht₁ ν X)).mono (S' := {0, 1}) (by decide)
     have h₂ := (hcomp (c' := c') 1 (hF₁ · · ν X) (hs₁ ν X) hg₀).mono (S' := {0, 1}) (by decide)
-    refine (h₁.add h₂).congr (fun K q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexVertex_comp (e K) (e' K) (e'' K) ((hΓ₂ K q).differentiableAt (by simp))
-        ((hF₂ K q).differentiableAt (by simp)), blochFibre_add]
+    refine (h₁.add h₂).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
+    · rw [complexVertex_comp (e a) (e' a) (e'' a) ((hΓ₂ a q).differentiableAt (by simp))
+        ((hF₂ a q).differentiableAt (by simp)), blochFibre_add]
     · simp only [zero_smul, add_zero, one_smul]
   · have h₁ := (hcomp (c' := c') 0 hF₀' hf₀ (ht₁' μ X)).mono (S' := {-1, 0}) (by decide)
     have h₂ := (hcomp (c' := c') (-1) (hF₁' · · μ X) (hs₁' μ X) hg₀).mono (S' := {-1, 0})
       (by decide)
-    refine (h₁.add h₂).congr (fun K q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexVertex_comp (e K) (e' K) (e'' K) ((hΓ₂ K q).differentiableAt (by simp))
-        ((hF₂ K q).differentiableAt (by simp)), blochFibre_add]
+    refine (h₁.add h₂).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
+    · rw [complexVertex_comp (e a) (e' a) (e'' a) ((hΓ₂ a q).differentiableAt (by simp))
+        ((hF₂ a q).differentiableAt (by simp)), blochFibre_add]
     · simp only [zero_smul, add_zero, neg_one_smul, sub_eq_add_neg]
   · have h₁ := (hcomp (c' := c') 0 hF₀' hf₀ (ht₂ μ ν X)).mono (S' := {-1, 0, 1}) (by decide)
     have h₂ := (hcomp (c' := c') 1 (hF₁ · · ν X) (hs₁ ν X) (ht₁' μ X)).mono
@@ -452,8 +457,8 @@ theorem HasVertexSymbols.comp
       (S' := {-1, 0, 1}) (by decide)
     have h₄ := (hcomp (c' := c') 0 (hF₂' · · μ ν X) (hs₂ μ ν X) hg₀).mono (S' := {-1, 0, 1})
       (by decide)
-    refine (((h₁.add h₂).add h₃).add h₄).congr (fun K q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexVertex₂_comp (e K) (e' K) (e'' K) (hΓ₂ K q) (hF₂ K q), blochFibre_add,
+    refine (((h₁.add h₂).add h₃).add h₄).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
+    · rw [complexVertex₂_comp (e a) (e' a) (e'' a) (hΓ₂ a q) (hF₂ a q), blochFibre_add,
         blochFibre_add, blochFibre_add]
     · simp only [zero_smul, add_zero, one_smul, neg_one_smul, sub_eq_add_neg]
 

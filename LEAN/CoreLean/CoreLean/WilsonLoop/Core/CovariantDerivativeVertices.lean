@@ -60,9 +60,9 @@ of `hasVertexSymbols_of_isBondLocalStencil`, with the derivatives `d/dt Ad(e^{it
   (`IsVertexFamily`) with these symbols.
 * `isVertexFamily_bareCovariantDerivativeFamily_of`,
   `isVertexFamily_bareAdjointCovariantDerivativeFamily_of`: the same with any symbols of the
-  vertices (`IsVertexFamily.withVertexSymbols`).
+  vertices (`IsVertexFamilyAlong.withVertexSymbols`).
 * `isVertexFamily_bareGhostFamily_comp`: so is the ghost family, with the composite symbols
-  of the Leibniz rules (`IsVertexFamily.comp`, `IsVertexFamily.add_const`).
+  of the Leibniz rules (`IsVertexFamilyAlong.comp`, `IsVertexFamilyAlong.add_const`).
 
 ## Implementation notes
 
@@ -219,7 +219,7 @@ theorem isTorusSymbolOf_blochFibre_extendHom_covariantDerivative_one
       fun p' _ ↦ forwardDifferenceSymbol hG p' := by
   have key := hasFibreSymbol_extendHom_covariantDerivative_one hG 1 atTop
   simp only [Complex.ofReal_one, inv_one, one_smul] at key
-  refine HasFibreSymbol.isTorusSymbolOf key (fun ℓ hℓ p ↦ ?_) ?_
+  refine HasFibreSymbol.isTorusSymbolAlong key (fun ℓ hℓ p ↦ ?_) ?_
   · rw [forwardDifferenceSymbol, forwardDifferenceSymbol,
       stencilSymbol_add_of_mem_cubicLattice _ _ _ hℓ]
   · set L : ((Unit × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG)) →ₗ[ℂ]
@@ -250,7 +250,7 @@ theorem isTorusSymbolOf_blochFibre_extendHom_adjoint_covariantDerivative_one
       fun p' _ ↦ backwardDifferenceSymbol hG p' := by
   have key := hasFibreSymbol_extendHom_adjoint_covariantDerivative_one hG 1 atTop
   simp only [Complex.ofReal_one, inv_one, one_smul] at key
-  refine HasFibreSymbol.isTorusSymbolOf key (fun ℓ hℓ p ↦ ?_) ?_
+  refine HasFibreSymbol.isTorusSymbolAlong key (fun ℓ hℓ p ↦ ?_) ?_
   · rw [backwardDifferenceSymbol, backwardDifferenceSymbol,
       stencilSymbol_add_of_mem_cubicLattice _ _ _ hℓ]
   · set L : ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit × Unit → G.lieCSubmodule hG)) →ₗ[ℂ]
@@ -750,7 +750,7 @@ theorem isVertexFamily_bareCovariantDerivativeFamily
     (hasVertexSymbols_bareCovariantDerivativeFamily hG)
 
 /-- **`b ↦ D_{e^{ib}}` is a vertex family with any symbols of its vertices**, and the symbol
-`f(p')` at `0` (`IsVertexFamily.withVertexSymbols`). -/
+`f(p')` at `0` (`IsVertexFamilyAlong.withVertexSymbols`). -/
 theorem isVertexFamily_bareCovariantDerivativeFamily_of
     [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ
@@ -801,7 +801,7 @@ theorem isVertexFamily_bareAdjointCovariantDerivativeFamily
     (hasVertexSymbols_bareAdjointCovariantDerivativeFamily hG)
 
 /-- **`b ↦ D_{e^{ib}}ᵀ` is a vertex family with any symbols of its vertices**, and the symbol
-`f(p')^*` at `0` (`IsVertexFamily.withVertexSymbols`). -/
+`f(p')^*` at `0` (`IsVertexFamilyAlong.withVertexSymbols`). -/
 theorem isVertexFamily_bareAdjointCovariantDerivativeFamily_of
     [TopologicalSpace ((Fin 4 × Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ
@@ -828,11 +828,11 @@ theorem isVertexFamily_bareAdjointCovariantDerivativeFamily_of
 /-- **The ghost family is a vertex family, with the symbols of the Leibniz rules** (Supplement
 `S-eq:vertex-symbols`; `S-sec:symbols`, "Symbols"): the ghost family is
 `b ↦ D_{e^{ib}}ᵀ D_{e^{ib}} + P₀` (`bareGhostFamily_eq`), whose vertices are `D₁ᵀ D₀ + D₀ᵀ D₁` and
-`D₂ᵀ D₀ + D₁ᵀ D₁ + D₁ᵀ D₁ + D₀ᵀ D₂` in the polarised form (`IsVertexFamily.comp`,
-`IsVertexFamily.add_const`): its symbols are the composite `t.comp s` of the symbols `t` of
+`D₂ᵀ D₀ + D₁ᵀ D₁ + D₁ᵀ D₁ + D₀ᵀ D₂` in the polarised form (`IsVertexFamilyAlong.comp`,
+`IsVertexFamilyAlong.add_const`): its symbols are the composite `t.comp s` of the symbols `t` of
 `b ↦ D_{e^{ib}}ᵀ` and `s` of `b ↦ D_{e^{ib}}`, with the symbol `f(p')^* f(p')` at `0` (the
 projection `P₀` onto the coset `ℤψ_q` has the symbol `0`,
-`isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj`). -/
+`isTorusSymbolAlong_blochFibre_extendHom_of_comp_realBlochProj`). -/
 theorem isVertexFamily_bareGhostFamily_comp
     [TopologicalSpace ((Unit → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ
@@ -852,12 +852,12 @@ theorem isVertexFamily_bareGhostFamily_comp
       ((bareAdjointCovariantDerivativeSymbols hG).comp (bareCovariantDerivativeSymbols hG)) := by
   have h := ((isVertexFamily_bareAdjointCovariantDerivativeFamily hG).comp
     (isVertexFamily_bareCovariantDerivativeFamily hG)).add_const (c₀ := 0)
-    (C := fun K q ↦ LinearMap.toContinuousLinearMap
+    (C := fun (K : ℕ+) q ↦ LinearMap.toContinuousLinearMap
       ((siteTranslationRep (AddMonoidHom.id (Site K)) hG).realBlochProj (planeWave q)
         ((planeWave q).blochPair 0)))
     (fun _ _ ↦ isIntertwiningMap_realBlochProj _ _ _)
-    (isTorusSymbolOf_blochFibre_extendHom_of_comp_realBlochProj _ _ _ _
-      (fun K ↦ isComplexification_siteTranslationRep_id hG (K := K))
+    (isTorusSymbolAlong_blochFibre_extendHom_of_comp_realBlochProj _ _ _ _
+      (fun (K : ℕ+) ↦ isComplexification_siteTranslationRep_id hG (K := K))
       fun _ _ ↦ ((completeOrthogonalIdempotents_realBlochProj _ _).idem _).eq)
   rw [VertexSymbols.const_zero, add_zero] at h
   rw [funext fun (K : ℕ+) ↦ funext (bareGhostFamily_eq hG (K := K))]

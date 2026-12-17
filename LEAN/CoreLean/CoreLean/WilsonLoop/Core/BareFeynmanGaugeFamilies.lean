@@ -30,7 +30,7 @@ their vertices are in `Core/BareFeynmanGaugeVertices.lean`.
 * `bareFeynmanGaugeFactorFamily_zero`, `bareFeynmanGaugeFactorFamily_eq`: the factor family is `1`
   at `b = 0`, and it is `b ↦ Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D + 1`.
 * `analyticAt_bareSchurHessianFamily`: the Schur Hessian family is analytic at `b = 0`.
-* `isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`: the propagator of a
+* `isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`: the propagator of a
   lattice Laplacian regularised on the coset `ℤψ_q` has the symbol `s(p')⁻¹`.
 * `isTorusSymbolOf_bareFeynmanGaugePropagator`, `isTorusSymbolOf_bareGhostPropagator`,
   `isTorusSymbolOf_bareFeynmanGaugeFactorPropagator`: the symbols of the propagators, `s(p')⁻¹`
@@ -123,9 +123,9 @@ omit [NeZero N] in
 `S-eq:feynman-functional`: "the propagator is `s(ℓ)⁻¹`"): if the complex extensions of `T_K` have
 the fibre symbol `s(p) · 1`, `s(p) = Σ_μ |e^{ip_μ} - 1|²` (`Del0`), then the fibres off `ℤψ_q`
 of the complex extension of `(T_K + P_K(q))⁻¹` have the symbol `s(p')⁻¹ · 1`
-(`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj`): `s` is periodic and
+(`isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`): `s` is periodic and
 positive off `2πℤ⁴` (`Del0_ofLp_add_of_mem_cubicLattice`, `Del0_ofLp_pos`). -/
-theorem isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0
+theorem isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0
     (c : ∀ K : ℕ+, AddAction.FundamentalChart (Site K) D (Y K))
     {ρ : ∀ K : ℕ+, Representation ℝ (Multiplicative (Site K)) (V K)}
     {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')}
@@ -141,7 +141,7 @@ theorem isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0
       fun p' _ ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 := by
   have hne {p : EuclideanSpace ℝ (Fin 4)} (hp : 0 < momentumDist p) : (Del0 p.ofLp : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.2 (Del0_ofLp_pos hp).ne'
-  refine isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj c hρσ hT hU hs
+  refine isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj c hρσ hT hU hs
     (fun p hp ↦ by rw [smul_mul_smul_comm, inv_mul_cancel₀ (hne hp), one_smul, mul_one])
     (fun ℓ hℓ p ↦ by rw [Del0_ofLp_add_of_mem_cubicLattice p hℓ]) ?_
   have hc : Continuous fun p : EuclideanSpace ℝ (Fin 4) ↦ (Del0 p.ofLp : ℂ) :=
@@ -157,7 +157,7 @@ labels of the tori, the fibre at `ψ_{q'}`, `q' ∉ ℤq`, of the complex extens
 projection `Q₀` onto the coset `ℤψ_q` vanishes on the fibres off `ℤψ_q`, and `𝐇(1) + ∂ ∂^T` has
 the symbol `s(p') · 1`
 (`hasFibreSymbol_extend_levelHessian_add_covariantDerivative_comp_adjoint_one`,
-`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`). -/
+`isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`). -/
 theorem isTorusSymbolOf_bareFeynmanGaugePropagator
     [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
@@ -169,8 +169,8 @@ theorem isTorusSymbolOf_bareFeynmanGaugePropagator
               LieSpace.L2 hG (Fin 4 × Site K) →L[ℝ] _) :
             LieSpace.L2 hG (Fin 4 × Site K) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site K))))
       fun p' _ ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 :=
-  (isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0 _
-    (fun K ↦ isComplexification_bondTranslationRep_id hG (K := K))
+  (isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0 _
+    (fun (K : ℕ+) ↦ isComplexification_bondTranslationRep_id hG (K := K))
     (T := fun K ↦ levelHessian hG (1 : Config N K) + covariantDerivative hG 1 (1 : Config N K) ∘ₗ
       (covariantDerivative hG 1 (1 : Config N K)).adjoint)
     (fun _ q ↦ (isTranslationCovariant_cosetFeynmanGaugeOperator hG _
@@ -185,7 +185,7 @@ omit [NeZero N] in
 `ψ_{q'}`, `q' ∉ ℤq`, of the complex extension of the inverse of `D(1)ᵀ D(1) + P₀` is
 `s(p')⁻¹ · 1`: the projection `P₀` onto the coset `ℤψ_q` vanishes on the fibres off `ℤψ_q`, and
 `∂^T ∂` has the symbol `s(p') · 1` (`hasFibreSymbol_extend_adjoint_comp_covariantDerivative_one`;
-`isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`). -/
+`isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0`). -/
 theorem isTorusSymbolOf_bareGhostPropagator
     [TopologicalSpace (Module.End ℂ (Unit → G.lieCSubmodule hG))]
     [IsModuleTopology ℂ (Module.End ℂ (Unit → G.lieCSubmodule hG))] :
@@ -196,8 +196,8 @@ theorem isTorusSymbolOf_bareGhostPropagator
           ((Ring.inverse (bareGhostFamily hG q 0) : LieSpace.L2 hG (Site K) →L[ℝ] _) :
             LieSpace.L2 hG (Site K) →ₗ[ℝ] LieSpace.L2 hG (Site K))))
       fun p' _ ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1 :=
-  (isTorusSymbolOf_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0 _
-    (fun K ↦ isComplexification_siteTranslationRep_id hG (K := K))
+  (isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj_of_Del0 _
+    (fun (K : ℕ+) ↦ isComplexification_siteTranslationRep_id hG (K := K))
     (T := fun K ↦ (covariantDerivative hG 1 (1 : Config N K)).adjoint ∘ₗ
       covariantDerivative hG 1 (1 : Config N K))
     (fun _ q ↦ (isTranslationCovariant_cosetGhostOperator hG _

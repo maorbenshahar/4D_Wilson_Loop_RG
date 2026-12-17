@@ -28,10 +28,11 @@ are a small term, `τ.comp σ`, whose components are read off by `simp`.
 
 ## Implementation notes
 
-The rules that families with these symbols obey are `IsVertexFamily.comp`, `IsVertexFamily.add`,
-`IsVertexFamily.add_const`, `IsVertexFamily.inverse`, … (`Core/VertexFamily.lean`).  Bundling the
-symbols keeps the statements of nested composites small: written out as functions, the symbols
-of a composite repeat those of the factors, and nested composites grow exponentially.
+The rules that families with these symbols obey are `IsVertexFamilyAlong.comp`,
+`IsVertexFamilyAlong.add`, `IsVertexFamilyAlong.add_const`, `IsVertexFamilyAlong.inverse`, …
+(`Core/VertexFamily.lean`).  Bundling the symbols keeps the statements of nested composites small:
+written out as functions, the symbols of a composite repeat those of the factors, and nested
+composites grow exponentially.
 
 A named composite of symbols is read through its projection lemmas (`foo_f₀`, `foo_s₁`, …), which
 rewrite it one level down, to the operations on its factors; these lemmas are proved by `rw`, not
@@ -159,7 +160,7 @@ theorem const_add (c₀ c₀' : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ
 
 /-- **The symbols of a composite** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): the
 symbols of `b ↦ Γ(b) F(b)` from those `τ` of `Γ` and `σ` of `F`, by the Leibniz rules with each
-factor at its quasi-momentum (`HasVertexSymbols.comp`):
+factor at its quasi-momentum (`HasVertexSymbolsAlong.comp`):
 * `g₀(p') f₀(p')` at `0`;
 * `t₁(p', p) f₀(p') + g₀(p' + p) s₁(p', p)` at the plane waves;
 * `t₁'(p', p) f₀(p') + g₀(p' - p) s₁'(p', p)` at the conjugate plane waves;
@@ -176,7 +177,7 @@ def comp (τ : VertexSymbols E D' W' D'' U') (σ : VertexSymbols E D V' D' W') :
 
 /-- **The symbols of an inverse** (Supplement `S-prop:bare-polarisation`, Step 2): the symbols
 of `b ↦ A(b)⁻¹` from those `σ` of `A` and the symbol `g₀` of the inverse at `0`, by the expansion
-of the inverse (`HasVertexSymbols.inverse`):
+of the inverse (`HasVertexSymbolsAlong.inverse`):
 * `-g₀(p' + p) s₁(p', p) g₀(p')` at the plane waves;
 * `-g₀(p' - p) s₁'(p', p) g₀(p')` at the conjugate plane waves;
 * `g₀ s₁' g₀ s₁ g₀ + g₀ s₁ g₀ s₁' g₀ - g₀ s₂ g₀`, with the internal lines at `p' ± p`, for the
@@ -194,7 +195,7 @@ def inverse (σ : VertexSymbols E D V' D' W')
 
 /-- The symbols with the symbol at `0` replaced by `g₀`, the vertices kept: the form in which a
 symbol at `0` read off the factors is replaced by a simpler one, equal to it off the singular
-points (`IsVertexFamily.congr_symbol_zero`). -/
+points (`IsVertexFamilyAlong.congr_symbol_zero`). -/
 @[simps -fullyApplied]
 def withSymbolZero (σ : VertexSymbols E D V' D' W')
     (g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')) :
@@ -203,7 +204,7 @@ def withSymbolZero (σ : VertexSymbols E D V' D' W')
 
 /-- The symbols with the symbols of the vertices replaced by `t₁`, `t₁'`, `t₂`, the symbol at `0`
 kept: the twin of `withSymbolZero`, for symbols of the vertices given in another form
-(`IsVertexFamily.withVertexSymbols`). -/
+(`IsVertexFamilyAlong.withVertexSymbols`). -/
 @[simps -fullyApplied]
 def withVertexSymbols (σ : VertexSymbols E D V' D' W')
     (t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
