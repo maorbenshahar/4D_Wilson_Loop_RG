@@ -556,6 +556,7 @@ import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 import CoreLean.WilsonLoop.Core.SequenceSupport
 import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 import CoreLean.WilsonLoop.Core.SequenceTranslation
+import CoreLean.WilsonLoop.Core.SequenceTranslationTransport
 import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.ShortBox
 import CoreLean.WilsonLoop.Core.SignedPermPairTransport
