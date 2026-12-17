@@ -30,9 +30,9 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 
 The continuity statements and the invertibility of `Δ'_𝖺(1)` and `Q'G'(1)²Q'^*` are proved, and
 that of `Δ_𝖺(1)` up to the triviality of the common kernel of its three terms
-(`SequenceOperators.eq_zero_of_D1_Qseq_Rs_eq_zero`, which rests on
-`SequenceOperators.eq_zero_and_exists_Qpseq_eq_const_of_Qseq_eq_zero`, **sorried**, true for
-every sequence), and
+(`SequenceOperators.eq_zero_of_D1_Qseq_Rs_eq_zero`, which rests on the sorried
+`SequenceOperators.eq_zero_and_exists_Qpseq_eq_const_of_layer_slopes`, true for every
+sequence), and
 that of `Q G(1) Q^*` up to the same and the surjectivity of `Q(1)`
 (`SequenceAverages.surjective_Qseq_one`, **sorried**, tentative for sequences with several
 layers).

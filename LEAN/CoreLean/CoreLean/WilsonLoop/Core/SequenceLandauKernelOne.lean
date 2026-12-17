@@ -79,7 +79,8 @@ mean of `ψ_{j-1}`.  At the top level `k` these are all the bonds of the torus `
 sum of the slopes around a line of the torus vanishes: `c = 0`, and `ψ_k` is a constant `X`.  By a
 downward induction `ψ_j = X` on `T^{(j)} \ Ω_{j+1}`: a point `y` there lies in the block of a point
 `w ∈ T^{(j+1)} \ Ω_{j+1}`, on which `ψ_j` is constant (its bonds lie outside `Ω_{j+1}`) with the
-mean `ψ_{j+1}(w) = X`.  **Sorried.** -/
+mean `ψ_{j+1}(w) = X`.  The Supplement only asserts that `G(1)⁻¹` is positive; this argument
+along the layers is ours.  **Sorried.** -/
 theorem eq_zero_and_exists_Qpseq_eq_const_of_layer_slopes (hlog : log 1 = 0)
     {l : Form0 N (SequenceAverages.N0 S)} {c : Fin 4 → Matrix (Fin N) (Fin N) ℂ}
     (h : ∀ q : LBond S, D0L (((SequenceAverages.a0 S : ℝ) : ℂ) * (2 * SequenceAverages.hS S + 1 : ℕ)

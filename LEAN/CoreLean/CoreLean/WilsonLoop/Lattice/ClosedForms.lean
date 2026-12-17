@@ -1,6 +1,6 @@
 import CoreLean.CochainPoincare
 import CoreLean.WilsonLoop.Lattice.TrivialGradient
-import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+import CoreLean.WilsonLoop.Lattice.SitePeriodic
 
 /-!
 # Closed `1`-forms on the torus are a gradient plus a constant
@@ -40,24 +40,13 @@ namespace ClosedForms
 
 variable {n : ℕ} {E : Type*} [AddCommGroup E]
 
-/-- The point of the torus with the coordinates `z ∈ ℕ⁴` reduced modulo `n`. -/
-def toSite (z : Fin 4 → ℕ) : Site n := fun ν ↦ (z ν : ZMod n)
-
-theorem toSite_add_single (z : Fin 4 → ℕ) (μ : Fin 4) :
-    toSite (n := n) (z + Pi.single μ 1) = toSite z + unit n μ := by
-  funext ν
-  by_cases h : ν = μ
-  · subst h
-    simp [toSite, unit]
-  · simp [toSite, unit, Pi.single_eq_of_ne h]
-
 /-- A cochain of the torus as a cochain of `ℕ⁴` (upstream's `Cochain.Coch`). -/
 def toCoch (F : Fin 4 → Site n → E) : Cochain.Coch E :=
-  fun μ a b c d ↦ F μ (toSite ![a, b, c, d])
+  fun μ a b c d ↦ F μ (Site.ofNat ![a, b, c, d])
 
 /-- The integral of a cochain of the torus along the coordinate paths of `ℕ⁴` from the origin
 (`Cochain.kap`). -/
-def kap (F : Fin 4 → Site n → E) (z : Fin 4 → ℕ) : E :=
+def pathSum (F : Fin 4 → Site n → E) (z : Fin 4 → ℕ) : E :=
   Cochain.kap (toCoch F) (z 0) (z 1) (z 2) (z 3)
 
 variable {F : Fin 4 → Site n → E}
@@ -65,10 +54,10 @@ variable {F : Fin 4 → Site n → E}
 /-- The circulations of a closed cochain, pulled back to `ℕ⁴`, vanish. -/
 theorem circ_toCoch (hF : ∀ μ ν x, F μ x + F ν (x + unit n μ) = F ν x + F μ (x + unit n ν))
     (μ ν : Fin 4) (a b c d : ℕ) : Cochain.circ (toCoch F) μ ν a b c d = 0 := by
-  have hmv (ρ : Fin 4) : toSite (n := n) ![(Cochain.mv ρ a b c d).1, (Cochain.mv ρ a b c d).2.1,
+  have hmv (ρ : Fin 4) : Site.ofNat (n := n) ![(Cochain.mv ρ a b c d).1, (Cochain.mv ρ a b c d).2.1,
       (Cochain.mv ρ a b c d).2.2.1, (Cochain.mv ρ a b c d).2.2.2] =
-      toSite ![a, b, c, d] + unit n ρ := by
-    rw [← toSite_add_single]
+      Site.ofNat ![a, b, c, d] + unit n ρ := by
+    rw [← Site.ofNat_add_single]
     congr 1
     funext ν
     fin_cases ν <;> fin_cases ρ <;> simp [Cochain.mv]
@@ -76,32 +65,25 @@ theorem circ_toCoch (hF : ∀ μ ν x, F μ x + F ν (x + unit n μ) = F ν x + 
   abel
 
 /-- **The integral along the coordinate paths of a closed cochain is a potential on `ℕ⁴`**. -/
-theorem kap_add_single (hF : ∀ μ ν x, F μ x + F ν (x + unit n μ) = F ν x + F μ (x + unit n ν))
-    (z : Fin 4 → ℕ) (μ : Fin 4) : kap F (z + Pi.single μ 1) - kap F z = F μ (toSite z) := by
-  have hz : toSite (n := n) z = toSite ![z 0, z 1, z 2, z 3] := by
+theorem pathSum_add_single (hF : ∀ μ ν x, F μ x + F ν (x + unit n μ) = F ν x + F μ (x + unit n ν))
+    (z : Fin 4 → ℕ) (μ : Fin 4) :
+    pathSum F (z + Pi.single μ 1) - pathSum F z = F μ (Site.ofNat z) := by
+  have hz : Site.ofNat (n := n) z = Site.ofNat ![z 0, z 1, z 2, z 3] := by
     congr 1
     funext ν
     fin_cases ν <;> rfl
   have hc := circ_toCoch hF
   rw [hz]
   fin_cases μ
-  · simpa [kap, toCoch, hc] using Cochain.kap_step0 (toCoch F) (z 0) (z 1) (z 2) (z 3)
-  · simpa [kap, toCoch, hc] using Cochain.kap_step1 (toCoch F) (z 0) (z 1) (z 2) (z 3)
-  · simpa [kap, toCoch, hc] using Cochain.kap_step2 (toCoch F) (z 0) (z 1) (z 2) (z 3)
-  · simpa [kap, toCoch, hc] using Cochain.kap_step3 (toCoch F) (z 0) (z 1) (z 2) (z 3)
+  · simpa [pathSum, toCoch, hc] using Cochain.kap_step0 (toCoch F) (z 0) (z 1) (z 2) (z 3)
+  · simpa [pathSum, toCoch, hc] using Cochain.kap_step1 (toCoch F) (z 0) (z 1) (z 2) (z 3)
+  · simpa [pathSum, toCoch, hc] using Cochain.kap_step2 (toCoch F) (z 0) (z 1) (z 2) (z 3)
+  · simpa [pathSum, toCoch, hc] using Cochain.kap_step3 (toCoch F) (z 0) (z 1) (z 2) (z 3)
 
 /-- The period `Σ_{i<n}F_μ(x + ie_μ)` of a cochain along the line through `x` in the
 direction `μ`. -/
 def period (F : Fin 4 → Site n → E) (μ : Fin 4) (x : Site n) : E :=
   ∑ i ∈ range n, F μ (x + i • unit n μ)
-
-omit [AddCommGroup E] in
-theorem nsmul_unit (μ : Fin 4) : n • unit n μ = 0 := by
-  funext ν
-  by_cases h : ν = μ
-  · subst h
-    simp [unit]
-  · simp [unit, Pi.single_eq_of_ne h]
 
 /-- **The periods of a closed cochain do not depend on the point**: two parallel lines bound a
 cylinder of plaquettes. -/
@@ -116,35 +98,24 @@ theorem periods_eq [NeZero n]
         add_comm (F ν _), this]
       abel
     rw [← sub_eq_zero, period, period, ← sum_sub_distrib, sum_congr rfl fun i _ ↦ e i,
-      sum_range_sub (fun i ↦ F ν (x + i • unit n μ)), nsmul_unit, zero_smul]
+      sum_range_sub (fun i ↦ F ν (x + i • unit n μ)), nsmul_unit_eq_zero, zero_smul]
     simp
   have := periodic_of_periodic_unit hper (y - x) x
   rw [add_sub_cancel] at this
   exact this.symm
 
-omit [AddCommGroup E] in
-theorem toSite_add_nsmul_single (z : Fin 4 → ℕ) (μ : Fin 4) (m : ℕ) :
-    toSite (n := n) (z + m • Pi.single μ 1) = toSite z + m • unit n μ := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [succ_nsmul, ← add_assoc, toSite_add_single, ih, succ_nsmul, add_assoc]
-
 /-- The integral of a closed cochain along a segment of the direction `μ`. -/
-theorem kap_add_nsmul_single
+theorem pathSum_add_nsmul_single
     (hF : ∀ μ ν x, F μ x + F ν (x + unit n μ) = F ν x + F μ (x + unit n ν))
     (z : Fin 4 → ℕ) (μ : Fin 4) (m : ℕ) :
-    kap F (z + m • Pi.single μ 1) - kap F z = ∑ i ∈ range m, F μ (toSite z + i • unit n μ) := by
+    pathSum F (z + m • Pi.single μ 1) - pathSum F z =
+      ∑ i ∈ range m, F μ (Site.ofNat z + i • unit n μ) := by
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [sum_range_succ, ← ih, ← toSite_add_nsmul_single, ← kap_add_single hF, succ_nsmul,
+    rw [sum_range_succ, ← ih, ← Site.ofNat_add_nsmul_single, ← pathSum_add_single hF, succ_nsmul,
       ← add_assoc]
     abel
-
-omit [AddCommGroup E] in
-theorem toSite_val [NeZero n] (x : Site n) : toSite (fun ν ↦ (x ν).val) = x := by
-  funext ν
-  simp [toSite]
 
 /-- **A closed cochain of the torus is a difference plus a constant**: if the circulations
 `F_μ(x) + F_ν(x + e_μ) - F_ν(x) - F_μ(x + e_ν)` vanish, then `F_μ(x) = λ(x + e_μ) - λ(x) + c_μ`
@@ -164,8 +135,9 @@ theorem exists_potential_of_closed [NeZero n] (𝕜 : Type*) [DivisionRing 𝕜]
     simp only [G, c, sum_sub_distrib, sum_const, card_range]
     rw [← period, periods_eq hF μ x 0, ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul,
       mul_inv_cancel₀ hn, one_smul, sub_self]
-  refine ⟨fun x ↦ kap G fun ν ↦ (x ν).val, c, fun μ x ↦ ?_⟩
-  suffices h : kap G (fun ν ↦ (x + unit n μ) ν |>.val) - kap G (fun ν ↦ (x ν).val) = G μ x by
+  refine ⟨fun x ↦ pathSum G fun ν ↦ (x ν).val, c, fun μ x ↦ ?_⟩
+  suffices h :
+      pathSum G (fun ν ↦ (x + unit n μ) ν |>.val) - pathSum G (fun ν ↦ (x ν).val) = G μ x by
     rw [h]
     simp [G]
   set z : Fin 4 → ℕ := fun ν ↦ (x ν).val
@@ -181,7 +153,7 @@ theorem exists_potential_of_closed [NeZero n] (𝕜 : Type*) [DivisionRing 𝕜]
         simp only [Pi.add_apply, unit, Pi.single_eq_same, z]
         rw [ZMod.val_add_of_lt (by rwa [ZMod.val_one'' (by omega)]), ZMod.val_one'' (by omega)]
       · exact (hval ν hν).trans (by simp [Pi.single_eq_of_ne hν])
-    rw [e, kap_add_single hG, toSite_val]
+    rw [e, pathSum_add_single hG, Site.ofNat_val]
   · -- the bond wraps around: the period vanishes
     have hxμ : (x μ).val = n - 1 := by omega
     set z0 : Fin 4 → ℕ := Function.update z μ 0
@@ -200,10 +172,10 @@ theorem exists_potential_of_closed [NeZero n] (𝕜 : Type*) [DivisionRing 𝕜]
             Nat.cast_sub (NeZero.one_le), ZMod.natCast_self, zero_sub, Nat.cast_one]
         simp [z0, unit, hx]
       · exact (hval ν hν).trans (by simp [z0, Function.update_of_ne hν])
-    have h1 := kap_add_nsmul_single hG z0 μ n
+    have h1 := pathSum_add_nsmul_single hG z0 μ n
     rw [hGper, sub_eq_zero] at h1
-    have h2 := kap_add_single hG (z0 + (n - 1) • Pi.single μ 1) μ
-    rw [add_assoc, ← succ_nsmul, Nat.sub_add_cancel NeZero.one_le, h1, ← hz, toSite_val] at h2
+    have h2 := pathSum_add_single hG (z0 + (n - 1) • Pi.single μ 1) μ
+    rw [add_assoc, ← succ_nsmul, Nat.sub_add_cancel NeZero.one_le, h1, ← hz, Site.ofNat_val] at h2
     rw [e]
     exact h2
 

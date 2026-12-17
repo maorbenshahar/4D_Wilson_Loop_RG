@@ -1,4 +1,5 @@
 import CoreLean.SequenceSymmetry
+import CoreLean.WilsonLoop.Lattice.TrivialGradient
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 import CoreLean.WilsonLoop.Core.WeightedPairingStar
 
@@ -21,8 +22,6 @@ positive"); the second is that the three operators have no common kernel on the 
 
 ## Main statements
 
-* `CoreLean.SequenceOperators.D1_eq_zero_iff`: a curl vanishes as soon as its components
-  `μ < ν` do.
 * `CoreLean.SequenceOperators.pairForm1_star_DeltaA_one`: the form of `Δ_𝖺(1)` on `(A^*, A)`.
 * `CoreLean.SequenceOperators.D1_Qseq_Rs_eq_zero_of_pairForm1_star_DeltaA_one`: its vanishing.
 
@@ -43,20 +42,6 @@ variable {N : ℕ}
 open Lattices SequenceIndex CompressedInverse ConcretePairing
 
 namespace SequenceOperators
-
-/-- **A curl vanishes as soon as its components `μ < ν` do**: `(D_UA)_{νμ} = -(D_UA)_{μν}` and
-`(D_UA)_{μμ} = 0`. -/
-theorem D1_eq_zero_iff {n : ℕ} (a : ℂ) (U : Config N n) (A : Form1 N n) :
-    D1 a U A = 0 ↔ ∀ μ ν, μ < ν → D1 a U A μ ν = 0 := by
-  refine ⟨fun h μ ν _ ↦ by rw [h]; rfl, fun h ↦ funext fun μ ↦ funext fun ν ↦ ?_⟩
-  rcases lt_trichotomy μ ν with hμν | rfl | hμν
-  · exact h μ ν hμν
-  · funext x
-    simp [D1]
-  · funext x
-    have e := congrFun (h ν μ hμν) x
-    simp only [D1, Pi.zero_apply] at e ⊢
-    rw [← neg_sub, e, neg_zero]
 
 variable [NeZero N] (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
   {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
@@ -137,7 +122,8 @@ theorem D1_Qseq_Rs_eq_zero_of_pairForm1_star_DeltaA_one (hlog : log 1 = 0) (ha :
     (wpair_star_self_nonneg (fun c ↦ (constraintWeight_pos S ha c).le) _)).1 h
   obtain ⟨h1, h2⟩ := (add_eq_zero_iff_of_nonneg (pair2_star_self_nonneg _ _)
     (wpair_star_self_nonneg (fun x ↦ (hw0 x).le) _)).1 h12
-  exact ⟨(D1_eq_zero_iff _ _ _).2 ((pair2_star_self_eq_zero_iff (SequenceAverages.a0_pos S)).1 h1),
+  exact ⟨(D1_eq_zero_iff_forall_lt _ _ _).2
+      ((pair2_star_self_eq_zero_iff (SequenceAverages.a0_pos S)).1 h1),
     (wpair_star_self_eq_zero_iff (constraintWeight_pos S ha)).1 h3,
     (wpair_star_self_eq_zero_iff hw0).1 h2⟩
 
