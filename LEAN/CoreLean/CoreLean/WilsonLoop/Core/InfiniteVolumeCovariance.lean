@@ -20,11 +20,11 @@ continuous in `p ≢ 0`, and these momenta are dense.
   on the tori of large side at every momentum `p ≢ 0` of a torus, with `L` continuous, mapping
   the momenta of each torus to themselves and the momenta `≢ 0` to momenta `≢ 0`, and `Φ`
   continuous, then `∫ 𝓜'(·, L p) = Φ(p, ∫ 𝓜(·, p))` for every `p ≢ 0`.
-* `momentumDist_map_of_mem_cubicLattice_iff`: an isometry which preserves the lattice `2π ℤ^ι`
-  preserves the distance `d` to it.
 * `SignedPerm.linearIsometryEquiv_mem_cubicLattice_iff`, `momentumDist_signedPerm`: the signed
   permutations of the axes preserve the lattices `2a ℤ^ι`, among them the momenta of the tori,
   and the distance `d`.
+* `finiteVolumeSum_add_of_mem_cubicLattice`: the sums on the tori are periodic modulo `2π ℤ^ι`
+  for an integrand periodic in the external momentum.
 
 ## Implementation notes
 
@@ -52,20 +52,6 @@ variable {ι : Type*} [Fintype ι]
 
 section Lattice
 
-/-- **An isometry which preserves the lattice `2π ℤ^ι` preserves the distance `d` to it**:
-`d(e x) = d(x)` if `e x ∈ 2π ℤ^ι ↔ x ∈ 2π ℤ^ι` for all `x`. -/
-theorem momentumDist_map_of_mem_cubicLattice_iff
-    (e : EuclideanSpace ℝ ι ≃ᵢ EuclideanSpace ℝ ι)
-    (he : ∀ x, e x ∈ cubicLattice ι π ↔ x ∈ cubicLattice ι π) (x : EuclideanSpace ℝ ι) :
-    momentumDist (e x) = momentumDist x := by
-  have himage : e '' (cubicLattice ι π : Set (EuclideanSpace ℝ ι)) = cubicLattice ι π := by
-    ext y
-    refine ⟨fun ⟨z, hz, hzy⟩ ↦ hzy ▸ (he z).2 hz, fun hy ↦ ⟨e.symm y, ?_, e.apply_symm_apply y⟩⟩
-    exact (he _).1 (by simpa using hy)
-  rw [momentumDist, momentumDist]
-  conv_lhs => rw [← himage]
-  exact infDist_image e.isometry
-
 /-- **The signed permutations preserve the lattices `2a ℤ^ι`**: `R x ∈ 2a ℤ^ι ↔ x ∈ 2a ℤ^ι`.
 With `a = π / N` these are the momenta of the torus of side `N` (`torusMomenta`). -/
 @[simp]
@@ -86,6 +72,34 @@ theorem momentumDist_signedPerm (R : SignedPerm ι) (x : EuclideanSpace ℝ ι) 
     (fun _ ↦ R.linearIsometryEquiv_mem_cubicLattice_iff) x
 
 end Lattice
+
+/-! ### The periodicity of the sums on the tori -/
+
+section Periodic
+
+omit [Fintype ι] in
+/-- **The multiples `ℤp + 2π ℤ^ι` depend on `p` modulo `2π ℤ^ι` only.** -/
+theorem momentumMultiples_add_of_mem_cubicLattice (p : EuclideanSpace ℝ ι)
+    {ℓ : EuclideanSpace ℝ ι} (hℓ : ℓ ∈ cubicLattice ι π) :
+    momentumMultiples (p + ℓ) = momentumMultiples p := by
+  have key (p ℓ : EuclideanSpace ℝ ι) (hℓ : ℓ ∈ cubicLattice ι π) :
+      momentumMultiples (p + ℓ) ≤ momentumMultiples p :=
+    sup_le (AddSubgroup.zmultiples_le.2 (add_mem (mem_momentumMultiples_self p)
+      (cubicLattice_le_momentumMultiples p hℓ))) (cubicLattice_le_momentumMultiples p)
+  refine le_antisymm (key p ℓ hℓ) ?_
+  simpa using key (p + ℓ) (-ℓ) (neg_mem hℓ)
+
+/-- **The sums `Π^N(p)` are periodic modulo `2π ℤ^ι`** for an integrand periodic in the external
+momentum `p`: `Π^N(p + ℓ) = Π^N(p)` for `ℓ ∈ 2π ℤ^ι`, the omitted momenta `ℤp + 2π ℤ^ι` being
+the same (`momentumMultiples_add_of_mem_cubicLattice`). -/
+theorem finiteVolumeSum_add_of_mem_cubicLattice [DecidableEq ι] {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
+    (hM : ∀ ℓ ∈ cubicLattice ι π, ∀ p' p, M p' (p + ℓ) = M p' p) (N : ℕ) [NeZero N]
+    (p : EuclideanSpace ℝ ι) {ℓ : EuclideanSpace ℝ ι} (hℓ : ℓ ∈ cubicLattice ι π) :
+    finiteVolumeSum M N (p + ℓ) = finiteVolumeSum M N p := by
+  simp only [finiteVolumeSum, momentumMultiples_add_of_mem_cubicLattice p hℓ, hM ℓ hℓ]
+
+end Periodic
 
 /-! ### The covariance of the limits -/
 

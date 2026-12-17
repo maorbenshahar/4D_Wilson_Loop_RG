@@ -65,6 +65,7 @@ import CoreLean.WilsonLoop.Core.BarePolarisationBubbles
 import CoreLean.WilsonLoop.Core.BareSchurHessianSandwich
 import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
 import CoreLean.WilsonLoop.Core.BareVertexFamily
+import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.BlochLevelZero
@@ -480,6 +481,7 @@ import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PathFlatten
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
 import CoreLean.WilsonLoop.Core.PolarisationComp
@@ -562,6 +564,7 @@ import CoreLean.WilsonLoop.Core.SequenceTranslation
 import CoreLean.WilsonLoop.Core.SequenceTranslationTransport
 import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.ShortBox
+import CoreLean.WilsonLoop.Core.SignedPermLabels
 import CoreLean.WilsonLoop.Core.SignedPermPairTransport
 import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
 import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
@@ -794,6 +797,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.KillingRealForm
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack

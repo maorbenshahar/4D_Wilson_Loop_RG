@@ -1,7 +1,9 @@
 import CoreLean.WilsonLoop.Core.AffinePartVanishing
+import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
 import CoreLean.WilsonLoop.Core.FeynmanGaugeCosetFunctional
 import CoreLean.WilsonLoop.Core.InfiniteVolumeCovariance
 import CoreLean.WilsonLoop.Core.LatticeBubbleSignedPerm
+import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
 
 /-!
@@ -35,13 +37,8 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
   are covariant pointwise (`latticeBubble_vectorBubbleNumerator_signedPerm`,
   `Core/LatticeBubbleSignedPerm.lean`).
 
-## Main definitions
-
-* `basePhaseSignedPerm R ξ`: the signed permutation `R` in the base phases at `ξ`.
-
 ## Main statements
 
-* `basePhaseSignedPerm_mulVec_d1sym`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
 * `infiniteVolumeIntegral_bareFeynmanGaugeIntegrandSymbol_mulVec_d1sym`,
   `feynmanGaugeSymbol_mulVec_d1sym`: the transversality.
 * `eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm`: the covariance of the sums
@@ -67,69 +64,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
-
-/-! ### The signed permutations in the base phases -/
-
-section BasePhase
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] (R : SignedPerm ι)
-
-/-- **A signed permutation in the base phases** (Supplement, proof of
-`S-lem:second-order-vanishing`: the representation `ρ(R, ξ)`): `ρ(R, ξ) = D(R ξ) P_R D(ξ)^*`,
-the signed permutation matrix `P_R`, which acts in the midpoint phases, conjugated to the base
-phases by `D(ξ) = diag(e^{iξ_μ/2})` (`midpointPhase`). -/
-def basePhaseSignedPerm (ξ : EuclideanSpace ℝ ι) : Matrix ι ι ℂ :=
-  midpointPhase (R.linearIsometryEquiv 2 ℝ ℝ ξ) * R.toMatrix * (midpointPhase ξ)ᴴ
-
-/-- `ρ(R, 0) = P_R`. -/
-@[simp]
-theorem basePhaseSignedPerm_zero : basePhaseSignedPerm R 0 = R.toMatrix := by
-  simp [basePhaseSignedPerm]
-
-theorem continuous_basePhaseSignedPerm : Continuous (basePhaseSignedPerm R) :=
-  (((contDiff_midpointPhase (n := 0)).continuous.comp
-    (R.linearIsometryEquiv 2 ℝ ℝ).continuous).matrix_mul continuous_const).matrix_mul
-      (contDiff_midpointPhase (n := 0)).continuous.matrix_conjTranspose
-
-/-- `ρ(R, ξ)` is unitary: `ρ(R, ξ)^* ρ(R, ξ) = 1`. -/
-@[simp]
-theorem conjTranspose_basePhaseSignedPerm_mul (ξ : EuclideanSpace ℝ ι) :
-    (basePhaseSignedPerm R ξ)ᴴ * basePhaseSignedPerm R ξ = 1 := by
-  simp only [basePhaseSignedPerm, conjTranspose_mul, conjTranspose_conjTranspose, mul_assoc]
-  simp only [← mul_assoc (midpointPhase _)ᴴ, conjTranspose_midpointPhase_mul, one_mul,
-    ← mul_assoc (R.toMatrix)ᴴ, SignedPerm.conjTranspose_toMatrix_mul_toMatrix,
-    midpointPhase_mul_conjTranspose]
-
-/-- **`ρ(R, ξ)` maps the pure gauge amplitude at `ξ` to that at `R ξ`**:
-`ρ(R, ξ) v(ξ) = v(R ξ)`, `v(ξ)_μ = e^{iξ_μ} - 1`: for `ε_μ = -1`,
-`-e^{-iξ_μ} (e^{iξ_μ} - 1) = e^{-iξ_μ} - 1`. -/
-theorem basePhaseSignedPerm_mulVec_cexp_sub_one (ξ : EuclideanSpace ℝ ι) :
-    basePhaseSignedPerm R ξ *ᵥ (fun μ ↦ Complex.exp (Complex.I * ξ μ) - 1) =
-      fun μ ↦ Complex.exp (Complex.I * R.linearIsometryEquiv 2 ℝ ℝ ξ μ) - 1 := by
-  ext j
-  obtain ⟨i, rfl⟩ := R.perm.surjective j
-  rw [basePhaseSignedPerm, ← mulVec_mulVec, ← mulVec_mulVec, conjTranspose_midpointPhase,
-    midpointPhase, midpointPhase, mulVec_diagonal, SignedPerm.toMatrix_mulVec_apply_perm,
-    mulVec_diagonal]
-  simp only [SignedPerm.linearIsometryEquiv_apply_perm, PiLp.neg_apply]
-  rcases Int.units_eq_one_or (R.sign i) with h | h
-  · simp only [h, Units.val_one, Int.cast_one, one_mul, one_smul, ← Complex.exp_add,
-      mul_sub, mul_one, ← Complex.exp_add]
-    rw [show Complex.I * ↑(ξ i / 2) + (Complex.I * ↑(-ξ i / 2) + Complex.I * ↑(ξ i)) =
-        Complex.I * ↑(ξ i) by push_cast; ring,
-      show Complex.I * ↑(ξ i / 2) + Complex.I * ↑(-ξ i / 2) = 0 by push_cast; ring,
-      Complex.exp_zero]
-  · simp only [h, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one, neg_smul, one_smul,
-      neg_mul, one_mul, mul_sub, mul_one, ← Complex.exp_add]
-    simp only [mul_neg, ← Complex.exp_add]
-    rw [show Complex.I * ↑(-ξ i / 2) + (Complex.I * ↑(-ξ i / 2) + Complex.I * ↑(ξ i)) = 0 by
-        push_cast; ring,
-      show Complex.I * ↑(-ξ i / 2) + Complex.I * ↑(-ξ i / 2) = Complex.I * ↑(-ξ i) by
-        push_cast; ring,
-      Complex.exp_zero]
-    ring
-
-end BasePhase
 
 /-! ### Transversality -/
 
@@ -266,6 +200,11 @@ theorem eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm
           (basePhaseSignedPerm R ξ)ᴴ := by
   -- the route: the invariance of `B_F` on the cosets of the tori, and its Hessian at `b = 0`
   have _ := @eventually_planeWaveSymbol_feynmanGaugeCosetFunctional_eq_finiteVolumeSum
+  have _ := @LatticeSymm.planeWaveSymbol_eq_of_comp_fieldEquiv.{0}
+  have _ := @torusMomentum_piLinearEquiv_sub_mem_cubicLattice.{0}
+  have _ := @exists_sub_torusMomentum_mem_cubicLattice.{0}
+  have _ := @finiteVolumeSum_add_of_mem_cubicLattice.{0, 0}
+  have _ := @basePhaseSignedPerm_add_of_mem_cubicLattice.{0}
   have _ := @RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer
   have _ := @RetainedSmallField.SignedPerm.D0_config
   sorry

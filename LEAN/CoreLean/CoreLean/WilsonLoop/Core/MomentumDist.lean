@@ -96,15 +96,25 @@ theorem momentumDist_le_norm (q : EuclideanSpace ℝ ι) : momentumDist q ≤ �
 theorem momentumDist_zero : momentumDist (0 : EuclideanSpace ℝ ι) = 0 :=
   le_antisymm ((momentumDist_le_norm 0).trans_eq norm_zero) (momentumDist_nonneg 0)
 
+/-- **An isometry which preserves the lattice `2π ℤ^ι` preserves the distance `d` to it**:
+`d(e x) = d(x)` if `e x ∈ 2π ℤ^ι ↔ x ∈ 2π ℤ^ι` for all `x`. -/
+theorem momentumDist_map_of_mem_cubicLattice_iff
+    (e : EuclideanSpace ℝ ι ≃ᵢ EuclideanSpace ℝ ι)
+    (he : ∀ x, e x ∈ cubicLattice ι π ↔ x ∈ cubicLattice ι π) (x : EuclideanSpace ℝ ι) :
+    momentumDist (e x) = momentumDist x := by
+  have himage : e '' (cubicLattice ι π : Set (EuclideanSpace ℝ ι)) = cubicLattice ι π := by
+    ext y
+    refine ⟨fun ⟨z, hz, hzy⟩ ↦ hzy ▸ (he z).2 hz, fun hy ↦ ⟨e.symm y, ?_, e.apply_symm_apply y⟩⟩
+    exact (he _).1 (by simpa using hy)
+  rw [momentumDist, momentumDist]
+  conv_lhs => rw [← himage]
+  exact infDist_image e.isometry
+
 /-- `d` is even: `d(-q) = d(q)`. -/
 @[simp]
-theorem momentumDist_neg (q : EuclideanSpace ℝ ι) : momentumDist (-q) = momentumDist q := by
-  have himage : Neg.neg '' (cubicLattice ι π : Set (EuclideanSpace ℝ ι)) = cubicLattice ι π := by
-    ext x
-    exact ⟨fun ⟨y, hy, hyx⟩ ↦ hyx ▸ neg_mem hy, fun hx ↦ ⟨-x, neg_mem hx, neg_neg x⟩⟩
-  have h := infDist_image (isometry_neg (G := EuclideanSpace ℝ ι)) (x := q)
-    (t := (cubicLattice ι π : Set (EuclideanSpace ℝ ι)))
-  rwa [himage] at h
+theorem momentumDist_neg (q : EuclideanSpace ℝ ι) : momentumDist (-q) = momentumDist q :=
+  momentumDist_map_of_mem_cubicLattice_iff (IsometryEquiv.neg (EuclideanSpace ℝ ι))
+    (fun _ ↦ neg_mem_iff) q
 
 /-- `d` is subadditive: `d(q + p) ≤ d(q) + d(p)`. -/
 theorem momentumDist_add_le (q p : EuclideanSpace ℝ ι) :
