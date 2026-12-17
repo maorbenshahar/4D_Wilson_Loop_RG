@@ -233,6 +233,28 @@ theorem fieldEquiv_translation_kerAverage {φ : H →+ Site K} {ψ₀ : AddChar 
     (LatticeSymm.translation (φ τ)).fieldEquiv E (kerAverage E φ ψ₀ B) = kerAverage E φ ψ₀ B :=
   fieldEquiv_translation_fieldMatrixMap_translationAverage (AddSubgroup.mem_map_of_mem φ hτ) B
 
+/-- **The average over the translations of a subgroup commutes with all the translations** of the
+torus. -/
+theorem fieldMatrixMap_translationAverage_fieldEquiv_translation (S : AddSubgroup (Site K))
+    (a : Site K) (B : Fin 4 × Site K → E) :
+    fieldMatrixMap E (translationAverage S) ((LatticeSymm.translation a).fieldEquiv E B) =
+      (LatticeSymm.translation a).fieldEquiv E (fieldMatrixMap E (translationAverage S) B) := by
+  funext b
+  rw [LatticeSymm.fieldEquiv_translation]
+  change _ = (1 : ℝ) • fieldMatrixMap E (translationAverage S) B (b.1, -a + b.2)
+  simp only [fieldMatrixMap_translationAverage_apply, AddSubgroup.average_apply, one_smul]
+  congr 1
+  refine Finset.sum_congr rfl fun s _ ↦ ?_
+  change (1 : ℝ) • B (b.1, -a + (b.2 - s)) = _
+  rw [one_smul, add_sub_assoc]
+
+/-- **The average over `φ(ker ψ₀)` commutes with all the translations** of the torus. -/
+theorem kerAverage_fieldEquiv_translation (φ : H →+ Site K) (ψ₀ : AddChar H ℂ) (a : Site K)
+    (B : Fin 4 × Site K → E) :
+    kerAverage E φ ψ₀ ((LatticeSymm.translation a).fieldEquiv E B) =
+      (LatticeSymm.translation a).fieldEquiv E (kerAverage E φ ψ₀ B) :=
+  fieldMatrixMap_translationAverage_fieldEquiv_translation _ a B
+
 end KerAverage
 
 end CoreLean.WilsonLoop
