@@ -238,7 +238,7 @@ sequence has no domain `Ω_{n+1}`, the least `ℓ¹`-length of a chain from `y` 
 (translated) enlarged cubes of `ω` in their order is at most `a_n d_ω(y, y')`. -/
 theorem toReal_dω_le {n : ℕ} (hn : S.Ω (n + 1) = ∅) (ω : RWalk hD RW) (h : Tor (ellT S.L S.mT))
     (y y' : Fine) :
-    (ParamWalks.dω (DomainData.flat _) (ω.cubeChain h) (ω.cubes.length - 1) (S.ef y + h)
+    (ParamWalks.dω (wdist (DomainData.flat _)) (ω.cubeChain h) (ω.cubes.length - 1) (S.ef y + h)
       (S.ef y' + h)).toReal ≤ sp S.L S.k n * ω.dist y y' := by
   set a := sp S.L S.k n
   have ha : 0 < a := Lattices.sp_pos S.Lpos n
@@ -382,15 +382,17 @@ theorem norm_walkParam_le {m n : ℕ} (hL : 28 ≤ S.L)
       change δ / a * (((S.L ^ m : ℕ) : ℝ) * a) = _
       push_cast
       field_simp
-    have hpw := ParamWalks.parameter_walks (DomainData.flat _) G C m'
+    have hpw := ParamWalks.parameter_walks (wdist (DomainData.flat _))
+      (dist1_le_wdist _) (wdist_ne_top _) G.toSys C m'
       (mul_nonneg (by positivity) (sM_pos n).le) hεM hC hne
       (S.ef y + G.halfShift) (S.ef y' + G.halfShift) (T.image G.cellIdx) s' hκ (div_pos hδ ha)
       (hδa ▸ hδM)
-      (by
-        simp only [Finset.mem_image]
-        rintro _ ⟨c, hc, rfl⟩
+      (fun i hi ↦ by
+        obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hi
         rw [hs' c hc]
         exact hs c (hT c hc).1)
+    change ∏ i ∈ (T.image G.cellIdx).filter (fun i ↦ ∃ x ∈ ParamWalks.Xω C m', G.idx x = i),
+      ‖s' i‖ ≤ _ at hpw
     -- every cube of `σ₀` meeting `X(ω)` meets the translated chain
     have hfilter : (T.image G.cellIdx).filter
         (fun i ↦ ∃ x ∈ ParamWalks.Xω C m', G.idx x = i) = T.image G.cellIdx := by
