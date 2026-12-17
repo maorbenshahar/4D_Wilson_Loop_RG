@@ -1,6 +1,6 @@
 import CoreLean.PairConcrete
 import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
-import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
 import CoreLean.WilsonLoop.Proof.BlockAverage
 
 /-!
@@ -27,8 +27,10 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 
 ## Main statements
 
-The continuity statements and the invertibility of `Δ'_𝖺(1)` are proved; the other invertibility
-statements are **sorried**; they are true statements of the sources.
+The continuity statements and the invertibility of `Δ'_𝖺(1)` are proved, and that of
+`Q'G'(1)²Q'^*` up to the surjectivity of `Q'(1)` (`SequenceOperators.surjective_Qpseq_one`); the
+invertibility of `Δ_𝖺(1)` and `Q G(1) Q^*` is **sorried**: they are true statements of the
+sources.
 
 * `SequenceAverages.continuousAt_qseq_one`, `SequenceOperators.continuousAt_qpseq_one`,
   `PairConcrete.continuousAt_c2_one`: `Q(U)`, `Q'(U)` and `𝖢^{(2)}(U)` are continuous at `1`.
@@ -145,11 +147,14 @@ theorem isUnit_ckern_deltaP_one (hlog : log 1 = 0) (ha : 0 < aa) :
 /-- **The compressed `Q'G'(1)²Q'^*` of a sequence is invertible** on the whole torus (Core
 `def:operators`(iii): the inverse in `P = G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'`), for `𝖺 > 0` and a logarithm
 with `log 1 = 0`: `G'(1)` is positive definite and `Q'(1)` is onto, the blocks of the points of
-`𝐁` being disjoint.  **Sorried.** -/
+`𝐁` being disjoint (`SequenceOperators.eq_zero_of_pairB_star_Mop_one`; the surjectivity of
+`Q'(1)` is the sorried `SequenceOperators.surjective_Qpseq_one`). -/
 theorem isUnit_ckern_mop_one (hlog : log 1 = 0) (ha : 0 < aa) :
     IsUnit (ckern (piFun hG (BPt S)) (Mop (Gp S hG inN log 1 aa Set.univ) (Qpseq S inN log 1)
-      (QpseqStar S inN log 1))) := by
-  sorry
+      (QpseqStar S inN log 1))) :=
+  isUnit_ckern_of_star (pairB S N) (piFun_idem hG _) (CriticalSequence.piFun_symm hG _)
+    (piFun_star hG _) fun _ hμ h ↦
+      eq_zero_of_pairB_star_Mop_one S hG hlog (isUnit_ckern_deltaP_one S hG hlog ha) hμ h
 
 /-- **The compressed `Δ_𝖺(1) = 𝐇(1) + DRD^* + Q^*𝖺Q` of a sequence is invertible** on the whole
 torus (Core `def:operators`(iv), `thm:landau-operators`(iv); Supplement `S-prop:current-terms`(c):
