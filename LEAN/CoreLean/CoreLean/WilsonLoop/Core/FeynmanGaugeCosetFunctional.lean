@@ -37,8 +37,8 @@ on the tori of large side it is the sum `Π^K(p_q)` of `S-lem:infinite-volume`
   large side the symbol of `B_F` at a label `q ≠ 0` is `Π^K(p_q)`.
 * `feynmanGaugeCosetFunctional_comp_fieldEquiv`: `B_F` is invariant under the symmetries of the
   lattice, `B_F^{Rq} ∘ h = B_F^q` (`cosetLogDet_eq_of_isometry`, from the covariance of the
-  operators of the cosets, `exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv` and
-  `exists_isometry_cosetGhostOperator_fieldEquiv`, whose proofs are to be written).
+  operators of the cosets, `cosetFeynmanGaugeOperator_fieldEquiv` and
+  `cosetGhostOperator_fieldEquiv`).
 
 ## References
 
@@ -134,20 +134,22 @@ Core `prop:polarisation`(ii)): for a symmetry `h : x ↦ R x + t` of the torus,
 
 The two coset sums of `log det` are invariant (`cosetLogDet_eq_of_isometry`): at a field `b`, the
 Feynman gauge and ghost operators of the cosets at `e^{i P_{Rq} h b}` are conjugate to those at
-`e^{i P_q b}` by isometries which carry the translations of `ker ψ_q` to those of `ker ψ_{Rq}`
-along `R` (`exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv`,
-`exists_isometry_cosetGhostOperator_fieldEquiv`), and `ψ_{Rq} ∘ R = ψ_q`
-(`compAddMonoidHom_planeWave_linearPart`).  At `U ≠ 1` the isometry of the `1`-forms is the
-pull-back of the forms along `h⁻¹` at `U`, with the weight `-Ad(U_b)⁻¹` on the bonds which `h`
-reverses, not `fieldEquiv`. -/
+`U = e^{i P_q b}` by the pull-backs of the forms along `h⁻¹` at `U`
+(`cosetFeynmanGaugeOperator_fieldEquiv`, `cosetGhostOperator_fieldEquiv`), which carry the
+translations of `ker ψ_q` to those of `ker ψ_{Rq}` along `R`
+(`isKerIntertwining_formPullbackL2_inv`, `isKerIntertwining_sitePullbackL2_inv`), and
+`ψ_{Rq} ∘ R = ψ_q` (`LatticeSymm.compAddMonoidHom_planeWave_linearPart`).  At `U ≠ 1` the isometry
+of the `1`-forms has the weight `-Ad(U_b)⁻¹` on the bonds which `h` reverses; it is not
+`fieldEquiv`. -/
 theorem feynmanGaugeCosetFunctional_comp_fieldEquiv (h : LatticeSymm K) (q : Site K) :
     feynmanGaugeCosetFunctional hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q) ∘
         h.fieldEquiv (LieSpace hG) = feynmanGaugeCosetFunctional hG q := by
   funext b
-  obtain ⟨eF, heF, hF⟩ := exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv hG h q b
-  obtain ⟨eΓ, heΓ, hΓ⟩ := exists_isometry_cosetGhostOperator_fieldEquiv hG h q b
-  have hq := compAddMonoidHom_planeWave_linearPart h q
+  have hq := h.compAddMonoidHom_planeWave_linearPart q
   rw [Function.comp_apply, feynmanGaugeCosetFunctional, feynmanGaugeCosetFunctional,
-    cosetLogDet_eq_of_isometry hG _ hq eF heF hF, cosetLogDet_eq_of_isometry hG _ hq eΓ heΓ hΓ]
+    cosetLogDet_eq_of_isometry hG _ hq _ (isKerIntertwining_formPullbackL2_inv hG h q b)
+      (cosetFeynmanGaugeOperator_fieldEquiv hG h q b),
+    cosetLogDet_eq_of_isometry hG _ hq _ (isKerIntertwining_sitePullbackL2_inv hG h q)
+      (cosetGhostOperator_fieldEquiv hG h q b)]
 
 end CoreLean.WilsonLoop

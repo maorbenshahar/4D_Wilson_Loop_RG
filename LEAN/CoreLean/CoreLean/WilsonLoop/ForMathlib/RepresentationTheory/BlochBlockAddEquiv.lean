@@ -26,7 +26,8 @@ the fields with a linear part `R` which moves the plane waves, `ψ_{Rq} ∘ R = 
 
 * `AddChar.compAddEquiv R`: the characters along `R : A ≃+ B`, `ψ ↦ ψ ∘ R`.
 * `AddChar.cosetAddEquiv R hψ`: the cosets of `ℤψ₀` along `R`, `χ + ℤψ₀ ↦ χ ∘ R⁻¹ + ℤψ₀'`.
-* `AddChar.kerAddEquiv R hψ`: `R` restricted to the kernels, `ker ψ₀ ≃+ ker ψ₀'`.
+* `AddChar.kerAddEquiv R hψ`: `R` restricted to the kernels, `ker ψ₀ ≃+ ker ψ₀'`
+  (`AddChar.map_ker_of_compAddMonoidHom_eq`).
 
 ## Main statements
 
@@ -102,19 +103,25 @@ theorem cosetAddEquiv_refl (hψ : ψ₀.compAddMonoidHom (AddEquiv.refl G) = ψ�
   induction O using QuotientAddGroup.induction_on
   rfl
 
+/-- **`R` carries the kernel of `ψ₀` onto that of `ψ₀'`** when `ψ₀' ∘ R = ψ₀`; on a torus, with
+`R` the linear part of a symmetry, it carries the translations `T_p` which fix `ψ_q` to those which
+fix `ψ_{Rq}`. -/
+theorem map_ker_of_compAddMonoidHom_eq (hψ : ψ₀'.compAddMonoidHom R = ψ₀) :
+    ψ₀.ker.map (R : G →+ G') = ψ₀'.ker := by
+  ext g
+  simp only [AddSubgroup.mem_map, mem_ker]
+  refine ⟨?_, fun hg ↦ ⟨R.symm g, ?_, R.apply_symm_apply g⟩⟩
+  · rintro ⟨g, hg, rfl⟩
+    rw [← hg, ← hψ]
+    rfl
+  · rw [← hψ, compAddMonoidHom_apply]
+    simpa using hg
+
 /-- **The kernels along `R`**: `R` restricts to an isomorphism `ker ψ₀ ≃+ ker ψ₀'` when
-`ψ₀' ∘ R = ψ₀`; on a torus, with `R` the linear part of a symmetry, it carries the translations
-`T_p` which fix `ψ_q` to those which fix `ψ_{Rq}`. -/
+`ψ₀' ∘ R = ψ₀` (`map_ker_of_compAddMonoidHom_eq`). -/
 def kerAddEquiv (hψ : ψ₀'.compAddMonoidHom R = ψ₀) : ψ₀.ker ≃+ ψ₀'.ker :=
-  (R.addSubgroupMap ψ₀.ker).trans <| AddEquiv.addSubgroupCongr <| by
-    ext g
-    simp only [AddSubgroup.mem_map, mem_ker]
-    refine ⟨?_, fun hg ↦ ⟨R.symm g, ?_, R.apply_symm_apply g⟩⟩
-    · rintro ⟨g, hg, rfl⟩
-      rw [← hg, ← hψ]
-      rfl
-    · rw [← hψ, compAddMonoidHom_apply]
-      simpa using hg
+  (R.addSubgroupMap ψ₀.ker).trans <| AddEquiv.addSubgroupCongr <|
+    map_ker_of_compAddMonoidHom_eq R hψ
 
 @[simp]
 theorem coe_kerAddEquiv_apply (hψ : ψ₀'.compAddMonoidHom R = ψ₀) (g : ψ₀.ker) :

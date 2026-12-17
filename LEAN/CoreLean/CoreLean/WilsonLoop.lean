@@ -50,6 +50,7 @@ import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
 import CoreLean.WilsonLoop.Core.BackgroundOperators
 import CoreLean.WilsonLoop.Core.BallCubes
+import CoreLean.WilsonLoop.Core.BareCosetConfigSymmetry
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
@@ -792,6 +793,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.AverageMap
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZMultiplesPi
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical

@@ -24,7 +24,9 @@ pulled-back configuration `hV` (Core `lem:permuted-grid-maps`):
   vanishes.
 
 The pull-backs carry the translations `T_{R s}` to `T_s` (`sitePullbackL2_siteTranslationRep`, and
-`formPullbackL2_bondTranslationRep` when `V` is invariant under `T_{R s}`): `h (y + s) = h y + R s`.
+`formPullbackL2_bondTranslationRep` when `V` is invariant under `T_{R s}`): `h (s + y) = R s + h y`.
+The pull-backs along `h⁻¹` carry `T_s` to `T_{R s}` (`sitePullbackL2_inv_siteTranslationRep`,
+`formPullbackL2_inv_bondTranslationRep`).
 
 ## Main definitions
 
@@ -80,6 +82,14 @@ theorem imageBond_add (μ : Fin 4) (s x : Site n) :
   split_ifs
   · rw [site_add]
   · rw [add_assoc, site_add]
+
+omit [NeZero n] in
+/-- The linear part of `h⁻¹` undoes that of `h`: `R_{h⁻¹} (R_h s) = s`. -/
+@[simp]
+theorem piLinearEquiv_linearPart_inv_apply (s : Site n) :
+    h⁻¹.linearPart.piLinearEquiv (ZMod n) (ZMod n)
+      (h.linearPart.piLinearEquiv (ZMod n) (ZMod n) s) = s := by
+  rw [linearPart_inv, ← SignedPerm.piLinearEquiv_symm, LinearEquiv.symm_apply_apply]
 
 end Translation
 
@@ -140,6 +150,14 @@ theorem sitePullbackL2_symm_siteTranslationRep (s : Site n) (l : LieSpace.L2 hG 
         ((h.sitePullbackL2 hG).symm l) := by
   rw [LinearIsometryEquiv.symm_apply_eq, sitePullbackL2_siteTranslationRep,
     LinearIsometryEquiv.apply_symm_apply]
+
+/-- **The pull-back of the `0`-forms along `h⁻¹` carries the translations `T_s` to `T_{R s}`**,
+`R` the linear part of `h` (`sitePullbackL2_symm_siteTranslationRep`, `sitePullbackL2_inv`). -/
+theorem sitePullbackL2_inv_siteTranslationRep (s : Site n) (l : LieSpace.L2 hG (Site n)) :
+    h⁻¹.sitePullbackL2 hG (siteTranslationRep (AddMonoidHom.id (Site n)) hG (.ofAdd s) l) =
+      siteTranslationRep (AddMonoidHom.id (Site n)) hG
+        (.ofAdd (h.linearPart.piLinearEquiv (ZMod n) (ZMod n) s)) (h⁻¹.sitePullbackL2 hG l) := by
+  rw [sitePullbackL2_inv, sitePullbackL2_symm_siteTranslationRep]
 
 end Sites
 
@@ -206,6 +224,18 @@ theorem formPullbackL2_bondTranslationRep {s : Site n}
   refine WithLp.ofLp_injective 2 (funext fun ⟨μ, x⟩ ↦ LieSpace.val_injective ?_)
   simp only [ofLp_formPullbackL2_apply, ofLp_bondTranslationRep_apply, AddMonoidHom.id_apply,
     toAdd_ofAdd, val_pullbackWeight, imageBond_add, hV']
+
+/-- **The pull-back of the `1`-forms along `h⁻¹` carries the translations `T_s` to `T_{R s}`** when
+`V` is invariant under `T_s`, `R` the linear part of `h` (`formPullbackL2_bondTranslationRep`). -/
+theorem formPullbackL2_inv_bondTranslationRep {s : Site n}
+    (hs : StraightExtension.translate V s = V) (f : LieSpace.L2 hG (Fin 4 × Site n)) :
+    h⁻¹.formPullbackL2 hG hV (bondTranslationRep (AddMonoidHom.id (Site n)) hG (.ofAdd s) f) =
+      bondTranslationRep (AddMonoidHom.id (Site n)) hG
+        (.ofAdd (h.linearPart.piLinearEquiv (ZMod n) (ZMod n) s)) (h⁻¹.formPullbackL2 hG hV f) := by
+  have e := h⁻¹.formPullbackL2_bondTranslationRep hG hV
+    (s := h.linearPart.piLinearEquiv (ZMod n) (ZMod n) s)
+    (by rwa [piLinearEquiv_linearPart_inv_apply]) f
+  rwa [piLinearEquiv_linearPart_inv_apply] at e
 
 end Forms
 

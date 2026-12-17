@@ -32,9 +32,8 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
 * **Covariance** of `Ψ_F` is the source's statement (`feynmanGaugeSymbol_signedPerm`).  It is
   proved from the covariance of the sums on the tori, where `B_F` is invariant under the lattice
   symmetries (`eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm`, from the
-  invariance `feynmanGaugeCosetFunctional_comp_fieldEquiv`, whose remaining sorries are the
-  covariance of the operators of the cosets, `exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv`
-  and `exists_isometry_cosetGhostOperator_fieldEquiv`), by
+  invariance `feynmanGaugeCosetFunctional_comp_fieldEquiv`, from the covariance of the operators
+  of the cosets, `cosetFeynmanGaugeOperator_fieldEquiv` and `cosetGhostOperator_fieldEquiv`), by
   continuity and density (`infiniteVolumeIntegral_comp_eq_of_eventually_finiteVolumeSum`): the
   integrand itself is not covariant pointwise.  The bubbles `I_v`, `I_gh` (in the midpoint phases)
   are covariant pointwise (`latticeBubble_vectorBubbleNumerator_signedPerm`,

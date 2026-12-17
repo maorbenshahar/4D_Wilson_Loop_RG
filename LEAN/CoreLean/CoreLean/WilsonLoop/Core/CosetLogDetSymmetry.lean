@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BareCosetConfigSymmetry
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.FormPullbackL2
 import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
@@ -21,18 +22,21 @@ This is how the functionals of the cosets are invariant under the symmetries `h 
 the lattice (Supplement, the remark after `S-lem:angular-coefficient`: "`B_F` is invariant under
 the lattice symmetries"; Core `prop:polarisation`(ii)): the label `q` goes to `R q`
 (`planeWave_piLinearEquiv`), and the operators at the transported configuration are conjugate to
-those at `e^{i P_q b}` by the pull-back of the forms along `h⁻¹` at that configuration.  For the
-Feynman gauge and ghost operators of the cosets this conjugation is stated here
-(`exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv`,
-`exists_isometry_cosetGhostOperator_fieldEquiv`), and its proof is to be written.
+those at `U = e^{i P_q b}` by the pull-backs of the forms along `h⁻¹` at `U`
+(`LatticeSymm.formPullbackL2`, `LatticeSymm.sitePullbackL2`), which carry the translations of
+`ker ψ_q` to those of `ker ψ_{Rq}`, `U` being invariant under these.  For the Feynman gauge and
+ghost operators of the cosets this is `cosetFeynmanGaugeOperator_fieldEquiv` and
+`cosetGhostOperator_fieldEquiv`.
 
 ## Main statements
 
 * `cosetLogDet_eq_of_isometry`: **the coset sums of `log det` are invariant under the isometries
   which carry the translations and the operators**.
-* `exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv`,
-  `exists_isometry_cosetGhostOperator_fieldEquiv`: the Feynman gauge and ghost operators of the
-  cosets at the transported fields are conjugate to those at the fields.
+* `isKerIntertwining_formPullbackL2_inv`, `isKerIntertwining_sitePullbackL2_inv`: the pull-backs
+  along `h⁻¹` carry the translations of `ker ψ_q` to those of `ker ψ_{Rq}`.
+* `cosetFeynmanGaugeOperator_fieldEquiv`, `cosetGhostOperator_fieldEquiv`: the Feynman gauge and
+  ghost operators of the cosets at the transported fields are conjugate to those at the fields by
+  the pull-backs along `h⁻¹`.
 
 ## References
 
@@ -81,92 +85,90 @@ end General
 
 section Symmetry
 
-variable (h : LatticeSymm K)
+variable (h : LatticeSymm K) (q : Site K) (b : Fin 4 × Site K → LieSpace hG)
 
-/-- The plane waves along the linear part `R` of a symmetry of the lattice: `ψ_{Rq} ∘ R = ψ_q`
-(`planeWave_piLinearEquiv`; Supplement `S-sec:symbols`, "Cosets", along the symmetries of
-`S-lem:angular-coefficient`). -/
-@[simp]
-theorem compAddMonoidHom_planeWave_linearPart (q : Site K) :
-    (planeWave (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q)).compAddMonoidHom
-        (h.linearPart.piLinearEquiv (ZMod K) (ZMod K)).toAddEquiv = planeWave q :=
-  AddChar.ext _ _ fun x ↦ planeWave_piLinearEquiv h.linearPart q x
+omit [NeZero N] in
+/-- **The pull-back of the `1`-forms along `h⁻¹` at `U = e^{i P_q b}` carries the translations of
+`ker ψ_q` to those of `ker ψ_{Rq}`**: `e T_s = T_{R s} e` for `s ∈ ker ψ_q`, `U` being invariant
+under these (`translate_bareCosetConfig`, `LatticeSymm.formPullbackL2_inv_bondTranslationRep`). -/
+theorem isKerIntertwining_formPullbackL2_inv :
+    (bondTranslationRep (AddMonoidHom.id (Site K)) hG).IsKerIntertwining
+      ((bondTranslationRep (AddMonoidHom.id (Site K)) hG).comp
+        ((h.linearPart.piLinearEquiv (ZMod K) (ZMod K)).toAddEquiv :
+          Site K →+ Site K).toMultiplicative) (planeWave q)
+      ((h⁻¹.formPullbackL2 hG (isGField_bareCosetConfig hG q b)).toLinearEquiv : L2B →ₗ[ℝ] L2B) :=
+  ⟨fun g v ↦ h.formPullbackL2_inv_bondTranslationRep hG _
+    (translate_bareCosetConfig hG q g.toAdd.2 b) v⟩
+
+omit [NeZero N] in
+/-- **The pull-back of the `0`-forms along `h⁻¹` carries the translations of `ker ψ_q` to those of
+`ker ψ_{Rq}`**: `e T_s = T_{R s} e`, for every `s`
+(`LatticeSymm.sitePullbackL2_inv_siteTranslationRep`). -/
+theorem isKerIntertwining_sitePullbackL2_inv :
+    (siteTranslationRep (AddMonoidHom.id (Site K)) hG).IsKerIntertwining
+      ((siteTranslationRep (AddMonoidHom.id (Site K)) hG).comp
+        ((h.linearPart.piLinearEquiv (ZMod K) (ZMod K)).toAddEquiv :
+          Site K →+ Site K).toMultiplicative) (planeWave q)
+      ((h⁻¹.sitePullbackL2 hG).toLinearEquiv : L2S →ₗ[ℝ] L2S) :=
+  ⟨fun _ v ↦ h.sitePullbackL2_inv_siteTranslationRep hG _ v⟩
 
 /-- **The Feynman gauge operator of the cosets is covariant under the symmetries of the lattice**
 (Core `prop:polarisation`(ii), the proof; Supplement, the remark after
-`S-lem:angular-coefficient`): for a symmetry `h : x ↦ R x + t` of the torus, a label `q` and a
-field `b`, there is a linear isometry `e` of the `𝔤`-valued `1`-forms with `e T_s = T_{R s} e` for
-the translations `s ∈ ker ψ_q`, which carries `𝐇 + D Dᵀ + Q₀` at `U = e^{i P_q b}` and the label
-`q` to `𝐇 + D Dᵀ + Q₀` at `e^{i P_{Rq} h b}` and the label `R q`.
-
-The proof to be written.  The configuration `e^{i P_{Rq} h b}` is the pull-back of `U` along
-`h⁻¹`: `P_{Rq} h = h P_q` (the symmetry conjugates the translations, `h T_s h⁻¹ = T_{R s}`, and
-`R ker ψ_q = ker ψ_{Rq}`), and `e^{i h b}` is the pull-back of `e^{ib}`
-(`GField.toConfig_pullback_eq_config`).  The isometry is the pull-back of the `1`-forms along
-`h⁻¹` at `U`, upstream's `isoForm P t U` (`LatticeSymm.formPullback_eq_isoForm`), whose weight on
-a bond which `h` reverses is `-Ad(U_b)⁻¹` (`LatticeSymm.formWeight_eq_negAdEquiv`); it is not
-`fieldEquiv`, which is this isometry at `U = 1` only.  It carries `𝐇` (upstream's
-`SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer`, `U` having its values in `G`) and,
-with the permutation of the sites on the `0`-forms, `D` (`SignedPerm.D0_config`), hence `D Dᵀ`.
-The weights are invariant under the translations of `ker ψ_q`, which fix `U`
-(`translate_bareCosetConfig`), so `e T_s = T_{R s} e` for these; then `e` carries `Q₀`, the real
-Bloch projection of the coset `ℤp`, to that of `ℤ(Rp)`
-(`Representation.comp_realBlochProj_of_addEquiv`). -/
-theorem exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv (q : Site K)
-    (b : Fin 4 × Site K → LieSpace hG) :
-    ∃ e : L2B ≃ₗᵢ[ℝ] L2B,
-      (bondTranslationRep (AddMonoidHom.id (Site K)) hG).IsKerIntertwining
-        ((bondTranslationRep (AddMonoidHom.id (Site K)) hG).comp
-          ((h.linearPart.piLinearEquiv (ZMod K) (ZMod K)).toAddEquiv :
-            Site K →+ Site K).toMultiplicative) (planeWave q)
-        (e.toLinearEquiv : L2B →ₗ[ℝ] L2B) ∧
-      ∀ v, cosetFeynmanGaugeOperator hG (AddMonoidHom.id (Site K))
-          (planeWave (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q))
-          (bareCosetConfig hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q)
-            (h.fieldEquiv (LieSpace hG) b)) (e v) =
-        e (cosetFeynmanGaugeOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+`S-lem:angular-coefficient`): for a symmetry `h : x ↦ R x + t`, the pull-back `e` of the
+`1`-forms along `h⁻¹` at `U = e^{i P_q b}` carries `𝐇 + D Dᵀ + Q₀` at `U` and the label `q` to
+`𝐇 + D Dᵀ + Q₀` at `e^{i P_{Rq} h b}` and the label `R q`.  The configuration
+`e^{i P_{Rq} h b}` is the pull-back of `U` along `h⁻¹` (`LatticeSymm.bareCosetConfig_fieldEquiv`),
+at which `𝐇` and `D Dᵀ` are carried by `e` (`LatticeSymm.levelHessian_act_formPullbackL2`,
+`LatticeSymm.covariantDerivative_act_sitePullbackL2`,
+`LatticeSymm.adjoint_covariantDerivative_act_formPullbackL2`), and `Q₀`, the real Bloch projection
+of the coset `ℤp`, goes to that of `ℤ(Rp)` (`Representation.comp_realBlochProj_of_addEquiv`).  The
+isometry is not `fieldEquiv`, which is `e` at `U = 1` only. -/
+theorem cosetFeynmanGaugeOperator_fieldEquiv (v : L2B) :
+    cosetFeynmanGaugeOperator hG (AddMonoidHom.id (Site K))
+        (planeWave (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q))
+        (bareCosetConfig hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q)
+          (h.fieldEquiv (LieSpace hG) b))
+        (h⁻¹.formPullbackL2 hG (isGField_bareCosetConfig hG q b) v) =
+      h⁻¹.formPullbackL2 hG (isGField_bareCosetConfig hG q b)
+        (cosetFeynmanGaugeOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
           (bareCosetConfig hG q b) v) := by
-  -- the route: the pull-back of the forms along `h⁻¹` at `U`, which carries `𝐇` and `D`
-  have _ := @LatticeSymm.levelHessian_act_formPullbackL2
-  have _ := @LatticeSymm.covariantDerivative_act_sitePullbackL2
-  have _ := @LatticeSymm.adjoint_covariantDerivative_act_formPullbackL2
-  have _ := @LatticeSymm.formPullbackL2_bondTranslationRep
-  have _ := @GField.toConfig_pullback_eq_config
-  have _ := @comp_realBlochProj_of_addEquiv.{0, 0, 0, 0}
-  sorry
+  have hU := isGField_bareCosetConfig hG q b
+  have hQ := LinearMap.congr_fun (comp_realBlochProj_of_addEquiv
+    (h.compAddMonoidHom_planeWave_linearPart q) (isKerIntertwining_formPullbackL2_inv hG h q b)
+    ((planeWave q).blochPair 0)) v
+  rw [AddChar.finsetCongr_cosetAddEquiv_blochPair_zero] at hQ
+  rw [h.bareCosetConfig_fieldEquiv]
+  simp only [cosetFeynmanGaugeOperator, LinearMap.add_apply, LinearMap.comp_apply, map_add]
+  rw [h⁻¹.levelHessian_act_formPullbackL2 hG hU,
+    h⁻¹.adjoint_covariantDerivative_act_formPullbackL2 hG hU,
+    h⁻¹.covariantDerivative_act_sitePullbackL2 hG hU]
+  exact congrArg _ hQ.symm
 
+omit [NeZero N] in
 /-- **The ghost operator of the cosets is covariant under the symmetries of the lattice** (Core
-`prop:polarisation`(ii), the proof): for a symmetry `h : x ↦ R x + t` of the torus, a label `q`
-and a field `b`, there is a linear isometry `e` of the `𝔤`-valued `0`-forms with
-`e T_s = T_{R s} e` for the translations `s ∈ ker ψ_q`, which carries `Dᵀ D + P₀` at
-`U = e^{i P_q b}` and the label `q` to `Dᵀ D + P₀` at `e^{i P_{Rq} h b}` and the label `R q`.
-
-The proof to be written: `e` is the permutation `λ ↦ λ ∘ h⁻¹` of the sites, which commutes with
-the translations along `R` (`e T_s = T_{R s} e` for every `s`); `D` at the pull-back of `U` along
-`h⁻¹` is the pull-back of the `1`-forms (see `exists_isometry_cosetFeynmanGaugeOperator_fieldEquiv`)
-composed with `D` at `U` and `e⁻¹` (`SignedPerm.D0_config`), so `Dᵀ D` is carried by `e`, and so
-is `P₀` (`Representation.comp_realBlochProj_of_addEquiv`). -/
-theorem exists_isometry_cosetGhostOperator_fieldEquiv (q : Site K)
-    (b : Fin 4 × Site K → LieSpace hG) :
-    ∃ e : L2S ≃ₗᵢ[ℝ] L2S,
-      (siteTranslationRep (AddMonoidHom.id (Site K)) hG).IsKerIntertwining
-        ((siteTranslationRep (AddMonoidHom.id (Site K)) hG).comp
-          ((h.linearPart.piLinearEquiv (ZMod K) (ZMod K)).toAddEquiv :
-            Site K →+ Site K).toMultiplicative) (planeWave q)
-        (e.toLinearEquiv : L2S →ₗ[ℝ] L2S) ∧
-      ∀ v, cosetGhostOperator hG (AddMonoidHom.id (Site K))
-          (planeWave (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q))
-          (bareCosetConfig hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q)
-            (h.fieldEquiv (LieSpace hG) b)) (e v) =
-        e (cosetGhostOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
-          (bareCosetConfig hG q b) v) := by
-  -- the route: the permutation of the sites, and `D` carried by the pull-back of the forms
-  have _ := @LatticeSymm.covariantDerivative_act_sitePullbackL2
-  have _ := @LatticeSymm.adjoint_covariantDerivative_act_formPullbackL2
-  have _ := @LatticeSymm.sitePullbackL2_symm_siteTranslationRep
-  have _ := @GField.toConfig_pullback_eq_config
-  have _ := @comp_realBlochProj_of_addEquiv.{0, 0, 0, 0}
-  sorry
+`prop:polarisation`(ii), the proof): for a symmetry `h : x ↦ R x + t`, the pull-back
+`λ ↦ λ ∘ h⁻¹` of the `0`-forms carries `Dᵀ D + P₀` at `U = e^{i P_q b}` and the label `q` to
+`Dᵀ D + P₀` at `e^{i P_{Rq} h b}` and the label `R q` (`LatticeSymm.bareCosetConfig_fieldEquiv`,
+`LatticeSymm.covariantDerivative_act_sitePullbackL2`,
+`LatticeSymm.adjoint_covariantDerivative_act_formPullbackL2`,
+`Representation.comp_realBlochProj_of_addEquiv`). -/
+theorem cosetGhostOperator_fieldEquiv (v : L2S) :
+    cosetGhostOperator hG (AddMonoidHom.id (Site K))
+        (planeWave (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q))
+        (bareCosetConfig hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q)
+          (h.fieldEquiv (LieSpace hG) b)) (h⁻¹.sitePullbackL2 hG v) =
+      h⁻¹.sitePullbackL2 hG (cosetGhostOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+        (bareCosetConfig hG q b) v) := by
+  have hU := isGField_bareCosetConfig hG q b
+  have hP := LinearMap.congr_fun (comp_realBlochProj_of_addEquiv
+    (h.compAddMonoidHom_planeWave_linearPart q) (isKerIntertwining_sitePullbackL2_inv hG h q)
+    ((planeWave q).blochPair 0)) v
+  rw [AddChar.finsetCongr_cosetAddEquiv_blochPair_zero] at hP
+  rw [h.bareCosetConfig_fieldEquiv]
+  simp only [cosetGhostOperator, LinearMap.add_apply, LinearMap.comp_apply, map_add]
+  rw [h⁻¹.covariantDerivative_act_sitePullbackL2 hG hU,
+    h⁻¹.adjoint_covariantDerivative_act_formPullbackL2 hG hU]
+  exact congrArg _ hP.symm
 
 end Symmetry
 
