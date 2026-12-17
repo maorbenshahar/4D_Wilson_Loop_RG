@@ -1,6 +1,6 @@
 import CoreLean.PairConcrete
 import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
-import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
+import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 import CoreLean.WilsonLoop.Proof.BlockAverage
 
 /-!
@@ -30,8 +30,8 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 The continuity statements and the invertibility of `Δ'_𝖺(1)` and `Q'G'(1)²Q'^*` are proved, and
 that of `Δ_𝖺(1)` up to its definiteness (`SequenceOperators.eq_zero_of_pairForm1_star_DeltaA_one`,
 **sorried**, true for every sequence), and that of `Q G(1) Q^*` up to the definiteness, the
-commutation of `Δ_𝖺(1)` with the conjugate transpose (`SequenceOperators.DeltaA_one_star`,
-**sorried**) and the surjectivity of `Q(1)` (`SequenceAverages.surjective_Qseq_one`, **sorried**,
+commutation of `Δ_𝖺(1)` with the conjugate transpose (`SequenceOperators.DeltaA_one_star`) and
+the surjectivity of `Q(1)` (`SequenceAverages.surjective_Qseq_one`, **sorried**,
 tentative for sequences with several layers).
 
 * `SequenceAverages.continuousAt_qseq_one`, `SequenceOperators.continuousAt_qpseq_one`,
@@ -191,15 +191,13 @@ theorem isUnit_ckern_deltaA_one (hlog : log 1 = 0) (ha : 0 < aa) :
     (CriticalSequence.piF1_symm hG _ _) (piF1_star hG _) fun _ hA h ↦
       eq_zero_of_pairForm1_star_DeltaA_one S hG hlog ha hA h
 
-/-- **`Δ_𝖺(1)` commutes with the conjugate transpose**, for a logarithm with `log 1 = 0`: so do
-`𝐇(1)`, `D_1`, `D_1^*` (`D0L_one_star`, `Ds1L_one_star`), `Q(1)`, `Q(1)^*`
-(`SequenceAverages.Qseq_one_star`, `QseqStar_one_star`), and `R(1)`, formed from `G'(1)`, `Q'(1)`
-and `Q'(1)^*` (`Gp_one_star`, `CompressedInverse.cinv_commutes`).  **Sorried**: the conjugate
-transpose of `𝐇(1)` is the missing step. -/
+/-- **`Δ_𝖺(1)` commutes with the conjugate transpose**, for a logarithm with `log 1 = 0` and
+`𝖺 > 0` (`DeltaA_one_star_of_isUnit`). -/
 theorem DeltaA_one_star (hlog : log 1 = 0) (ha : 0 < aa) (A : Form1 N (SequenceAverages.N0 S)) :
     DeltaA S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S) (star A) =
-      star (DeltaA S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S) A) := by
-  sorry
+      star (DeltaA S hG inN log 1 aa Set.univ (PairConcrete.aC_ne S) A) :=
+  DeltaA_one_star_of_isUnit S hG hlog (isUnit_ckern_deltaP_one S hG hlog ha)
+    (isUnit_ckern_mop_one S hG hlog ha) A
 
 /-- **The compressed `Q(1) G(1) Q(1)^*` of a sequence is invertible** on the whole torus (Core
 `thm:landau-operators`(iv); Supplement `S-prop:current-terms`(c), `S-lem:coercive-step`), for
