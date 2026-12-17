@@ -1,0 +1,370 @@
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
+import CoreLean.WilsonLoop.Core.Scales
+
+/-!
+# Systems of parameters and admissible systems — `def:parameters`, `def:admissible`
+
+The theorems of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) on the densities are proved
+for every *admissible system of parameters* (`def:admissible`): a system of parameters
+(`def:parameters`: the cubes, the couplings `g_j`, the thresholds `ε_j`, `ϑ_j`, the radii
+`α_{0,j}`, `α_{1,j}` and the softness `κ_s`) together with *reference couplings*
+`ĝ_0 ≤ ⋯ ≤ ĝ_k ≤ γ`, which the couplings follow within the factor `(3/2)^{1/2}` and of which every
+parameter of the scale `j` is a fixed function.  The threshold `δ'_j` and the depth of the
+`𝐑`-operation at the order `j` are functions of the reference couplings as well (the remark after
+`def:admissible`).
+
+This file states these definitions for an arbitrary system; [WL] `prop:construction-admissible`
+shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.couplingThreshold c p g = c g (log g⁻²)^p`: the form of every threshold
+  and radius of `def:admissible`(iv) and of `δ'_j` ([WL] `lem:tube-thresholds`).
+* `CoreLean.WilsonLoop.IsCouplingSequence`: the inequalities of `def:admissible`(ii).
+* `CoreLean.WilsonLoop.AdmissibleConstants`: the numbers `β₀`, `c_g`, `γ`, the exponents
+  `r ≥ 2`, `p₀`, `p₁ < p₀`, `q₀`, `q₁` and the constants `A₀`, `A₁`, `C^α_0`, `C^α_1` of
+  `def:admissible`.
+* `CoreLean.WilsonLoop.ParameterSystem`: a system of parameters (`def:parameters`).
+* `CoreLean.WilsonLoop.ParameterSystem.IsAdmissible`: the system is admissible with the reference
+  couplings `ĝ` (`def:admissible`(i)–(v)).
+* `CoreLean.WilsonLoop.AdmissibleConstants.opThreshold`: `δ'_j = A₁ ĝ_j (log ĝ_j⁻²)^{p₁}`.
+* `CoreLean.WilsonLoop.CubeSystem.depth`: the depth `max (N₀ + 1, N')` of the operation at the
+  order `j`; `CubeSystem.zpow_neg_depthPrime_le`, `CubeSystem.depthPrime_le`,
+  `CubeSystem.isDepthStart_depthStart`, `CubeSystem.depthStart_le` characterise its two numbers.
+
+## Main statements
+
+* `ParameterSystem.IsAdmissible.ref_pos`, `.ref_mono`, `.ref_le_gamma`, `.coupling_pos`: the
+  reference couplings are positive, increasing and at most `γ`, and so the couplings are positive.
+* `ParameterSystem.IsAdmissible.log_rpow_le_R`, `.R_le_pow`: `R_j` is the smallest power of `L`
+  above `(log ĝ_j⁻²)^r`.
+* `ParameterSystem.IsAdmissible.ref_zpow_add_le`: `ĝ_l⁻² ≥ ĝ_n⁻² + c_g (n - l)` for `l ≤ n`
+  (the remark after `def:admissible`).
+
+## Implementation notes
+
+* The system of parameters carries its numbers as data, with no relation between them: "Here they
+  are independent data, and the relations which the theorems need are stated where they are used"
+  (the remark after `def:parameters`).  The conditions of `def:parameters` on single numbers are
+  fields: `ε_j`, `ϑ_j`, `α_{0,j}`, `α_{1,j}` are positive for `j ≤ k`, and `κ_s ∈ (0, 1]`.  The
+  positivity of the couplings `g_j` is not a field, so that the system of a history can be formed
+  for every sequence of numbers: it follows from admissibility, `0 < ĝ_j ≤ g_j`
+  (`IsAdmissible.coupling_pos`).  The constants `A₀`, `A₁`, `C^α_0`, `C^α_1` are positive
+  (`AdmissibleConstants`), as the positivity of the numbers they define requires.
+* `IsAdmissible` constrains the scales `j ∈ [k]₀` of the system only; the values of the sequences
+  beyond `k` are free.
+* **The depth.**  The Core's number `N₀` is the least `N₀ ≥ 2` with `L^{N₀-1} = R_{j-N₀+1}`; it
+  reads the cube size of the scale `j - N₀ + 1`, which must be a scale of the system, `N₀ ≤ j + 1`.
+  When there is no such `N₀`, `CubeSystem.depthStart` is `0`.  This does not affect the operation:
+  by Core `def:treated-components`, a component of the order `n` can be small and old only if
+  `h = n - N ≥ 1` and some `N₀` has `2 ≤ N₀ < N` and `L^{N₀-1} = R_{n-N₀+1}`; such an `N₀` has
+  `N₀ < N ≤ n - 1`, so that it is a start in the sense of `CubeSystem.IsDepthStart`, and the least
+  one is `depthStart`.  The number `N'` ranges over the natural numbers; the Core takes the
+  least integer, and the two agree when `(log ĝ_j⁻²)^ν ≥ 1`.
+* The scales of the system are those of a torus; the requirement `516 M R_n a_n ≤ ℓ_𝕋` of the
+  Core (after the constants of the construction) is a condition on the torus, not on the system,
+  and is not part of `IsAdmissible`.
+
+## References
+
+* Core, `def:parameters`, `def:admissible` and the remark after it.
+* [WL] `def:tube-parameters`, `lem:tube-thresholds`, `prop:construction-admissible`.
+-/
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+/-! ### The functions of the coupling -/
+
+/-- **The threshold `τ(g) = c g (log g⁻²)^p`** of a coupling `g`: the form of the thresholds
+`ε_j`, `δ'_j`, of the radii `α_{0,j}`, `α_{1,j}` (Core, `def:admissible`(iv) and the remark after
+it, with `g = ĝ_j`), and of the function `τ` of [WL] `lem:tube-thresholds`. -/
+def couplingThreshold (c p g : ℝ) : ℝ := c * g * Real.log (g ^ (-2 : ℤ)) ^ p
+
+/-- A threshold with a positive constant is positive at a coupling in `(0, 1)`. -/
+theorem couplingThreshold_pos {c p g : ℝ} (hc : 0 < c) (hg : 0 < g) (hg1 : g < 1) :
+    0 < couplingThreshold c p g :=
+  mul_pos (mul_pos hc hg) (Real.rpow_pos_of_pos (Real.log_zpow_neg_two_pos hg hg1) p)
+
+/-- **The inequalities of Core `def:admissible`(ii)** between the couplings of the scales
+`0, …, k`: `g_n ≤ (1 + β₀) (n - m)^{1/2} g_m` and `g_m ≤ (1 + β₀) g_n` for `0 ≤ m < n ≤ k`.  The
+Core asks them of the couplings and of the reference couplings. -/
+structure IsCouplingSequence (β₀ : ℝ) (k : ℕ) (g : ℕ → ℝ) : Prop where
+  /-- `g_n ≤ (1 + β₀) (n - m)^{1/2} g_m`. -/
+  le_mul_sqrt_mul : ∀ m n, m < n → n ≤ k → g n ≤ (1 + β₀) * √((n : ℝ) - m) * g m
+  /-- `g_m ≤ (1 + β₀) g_n`. -/
+  le_mul : ∀ m n, m < n → n ≤ k → g m ≤ (1 + β₀) * g n
+
+/-- The inequalities on the scales `0, …, k` hold on the scales `0, …, k'` for `k' ≤ k`. -/
+theorem IsCouplingSequence.mono {β₀ : ℝ} {k k' : ℕ} {g : ℕ → ℝ} (h : IsCouplingSequence β₀ k g)
+    (hk : k' ≤ k) : IsCouplingSequence β₀ k' g where
+  le_mul_sqrt_mul m n hmn hn := h.le_mul_sqrt_mul m n hmn (hn.trans hk)
+  le_mul m n hmn hn := h.le_mul m n hmn (hn.trans hk)
+
+/-! ### The constants of an admissible system -/
+
+/-- **The constants of Core `def:admissible`**: `β₀ ∈ (0, √2 - 1]`, `c_g > 0`, `γ > 0`, the
+exponents `r ≥ 2`, `p₀`, `p₁ < p₀`, `q₀`, `q₁`, and the constants `A₀`, `A₁`, `C^α_0`, `C^α_1`.
+The constants are positive, so that the thresholds and radii which (iv) defines are positive, as
+`def:parameters` requires ([WL] Appendix A fixes them positive). -/
+structure AdmissibleConstants where
+  /-- The constant `β₀` of the inequalities (ii). -/
+  β₀ : ℝ
+  /-- The lower bound `c_g` on the decrements of `ĝ⁻²` (v). -/
+  cg : ℝ
+  /-- The bound `γ` on the reference couplings. -/
+  γ : ℝ
+  /-- The exponent `r` of the cube sizes (iii). -/
+  r : ℝ
+  /-- The exponent `p₀` of the plaquette threshold. -/
+  p₀ : ℝ
+  /-- The exponent `p₁` of the threshold `δ'` of the operation. -/
+  p₁ : ℝ
+  /-- The exponent `q₀` of the radius `α₀`. -/
+  q₀ : ℝ
+  /-- The exponent `q₁` of the radius `α₁`. -/
+  q₁ : ℝ
+  /-- The constant `A₀` of the plaquette threshold. -/
+  A₀ : ℝ
+  /-- The constant `A₁` of the thresholds `ϑ` and `δ'`. -/
+  A₁ : ℝ
+  /-- The constant `C^α_0` of the radius `α₀`. -/
+  Cα₀ : ℝ
+  /-- The constant `C^α_1` of the radius `α₁`. -/
+  Cα₁ : ℝ
+  β₀_pos : 0 < β₀
+  β₀_le : β₀ ≤ √2 - 1
+  cg_pos : 0 < cg
+  γ_pos : 0 < γ
+  two_le_r : 2 ≤ r
+  p₁_lt_p₀ : p₁ < p₀
+  A₀_pos : 0 < A₀
+  A₁_pos : 0 < A₁
+  Cα₀_pos : 0 < Cα₀
+  Cα₁_pos : 0 < Cα₁
+
+namespace AdmissibleConstants
+
+variable (a : AdmissibleConstants)
+
+/-- The exponent `ν = p₀ + q₁ + 7 r + 1` of the number `N'` of the depth (the remark after Core
+`def:admissible`; [WL] `def:depth`, `ν_L`). -/
+def depthExponent : ℝ := a.p₀ + a.q₁ + 7 * a.r + 1
+
+/-- **The threshold `δ'_j = A₁ ĝ_j (log ĝ_j⁻²)^{p₁}`** of the fluctuation fields of the
+operation (the remark after Core `def:admissible`), for the reference couplings `ĝ`. -/
+def opThreshold (ĝ : ℕ → ℝ) (j : ℕ) : ℝ := couplingThreshold a.A₁ a.p₁ (ĝ j)
+
+end AdmissibleConstants
+
+/-! ### Systems of parameters -/
+
+/-- **A system of parameters** (Core, `def:parameters`): the cubes (`CubeSystem`: the torus, the
+powers `M`, `M₂` and `R_j` of `L`), for each scale `j` the coupling `g_j`, the threshold `ε_j` of
+the plaquettes, the threshold `ϑ_j` of the deviation and of the fluctuation field, and the radii
+`α_{0,j}`, `α_{1,j}` of the spaces of pairs, and the softness `κ_s ∈ (0, 1]`.  The thresholds and
+the radii of the scales `j ≤ k` are positive.  The numbers are independent data; admissibility
+(`ParameterSystem.IsAdmissible`) relates them, and gives the positivity of the couplings. -/
+structure ParameterSystem extends CubeSystem where
+  /-- The couplings `g_j`. -/
+  coupling : ℕ → ℝ
+  /-- The thresholds `ε_j` of the plaquette tests. -/
+  ε : ℕ → ℝ
+  /-- The thresholds `ϑ_j` of the deviation and of the fluctuation fields. -/
+  ϑ : ℕ → ℝ
+  /-- The radii `α_{0,j}` of the spaces of pairs. -/
+  α₀ : ℕ → ℝ
+  /-- The radii `α_{1,j}` of the spaces of pairs. -/
+  α₁ : ℕ → ℝ
+  /-- The softness `κ_s` of the test functions. -/
+  κs : ℝ
+  /-- `ε_j > 0`. -/
+  ε_pos : ∀ j ≤ k, 0 < ε j
+  /-- `ϑ_j > 0`. -/
+  ϑ_pos : ∀ j ≤ k, 0 < ϑ j
+  /-- `α_{0,j} > 0`. -/
+  α₀_pos : ∀ j ≤ k, 0 < α₀ j
+  /-- `α_{1,j} > 0`. -/
+  α₁_pos : ∀ j ≤ k, 0 < α₁ j
+  κs_pos : 0 < κs
+  κs_le_one : κs ≤ 1
+
+namespace ParameterSystem
+
+/-- **An admissible system of parameters** (Core, `def:admissible`): with reference couplings
+`0 < ĝ_0 ≤ ĝ_1 ≤ ⋯ ≤ ĝ_k ≤ γ`, for `0 ≤ m < n ≤ k` and `j ∈ [k]₀`,
+
+* (i) `ĝ_j ≤ g_j ≤ (3/2)^{1/2} ĝ_j`;
+* (ii) `g_n ≤ (1 + β₀) (n - m)^{1/2} g_m` and `g_m ≤ (1 + β₀) g_n`, and the same for the `ĝ`;
+* (iii) `R_j` is the smallest power of `L` which is at least `(log ĝ_j⁻²)^r`;
+* (iv) `ε_j = A₀ ĝ_j (log ĝ_j⁻²)^{p₀}`, `ϑ_j = (A₁/A₀) ε_j`, `α_{0,j} = C^α_0 ĝ_j (log ĝ_j⁻²)^{q₀}`
+  and `α_{1,j} = C^α_1 ĝ_j (log ĝ_j⁻²)^{q₁}`;
+* (v) `ĝ_l⁻² - ĝ_{l+1}⁻² ≥ c_g` for `0 ≤ l < k`. -/
+structure IsAdmissible (a : AdmissibleConstants) (P : ParameterSystem) (ĝ : ℕ → ℝ) : Prop where
+  /-- `ĝ_0 > 0`. -/
+  ref_zero_pos : 0 < ĝ 0
+  /-- `ĝ_j ≤ ĝ_{j+1}`. -/
+  ref_le_ref_succ : ∀ j < P.k, ĝ j ≤ ĝ (j + 1)
+  /-- `ĝ_k ≤ γ`. -/
+  ref_k_le_gamma : ĝ P.k ≤ a.γ
+  /-- (i) `ĝ_j ≤ g_j`. -/
+  ref_le_coupling : ∀ j ≤ P.k, ĝ j ≤ P.coupling j
+  /-- (i) `g_j ≤ (3/2)^{1/2} ĝ_j`. -/
+  coupling_le_ref : ∀ j ≤ P.k, P.coupling j ≤ √(3 / 2) * ĝ j
+  /-- (ii) for the couplings. -/
+  isCouplingSequence : IsCouplingSequence a.β₀ P.k P.coupling
+  /-- (ii) for the reference couplings. -/
+  isCouplingSequence_ref : IsCouplingSequence a.β₀ P.k ĝ
+  /-- (iii) `R_j` is the smallest power of `L` which is at least `(log ĝ_j⁻²)^r`. -/
+  isLeast_R : ∀ j ≤ P.k, IsLeast {R : ℝ | (∃ e : ℕ, R = (P.L : ℝ) ^ e) ∧
+    Real.log (ĝ j ^ (-2 : ℤ)) ^ a.r ≤ R} (P.R j : ℝ)
+  /-- (iv) `ε_j = A₀ ĝ_j (log ĝ_j⁻²)^{p₀}`. -/
+  ε_eq : ∀ j ≤ P.k, P.ε j = couplingThreshold a.A₀ a.p₀ (ĝ j)
+  /-- (iv) `ϑ_j = (A₁/A₀) ε_j`. -/
+  ϑ_eq : ∀ j ≤ P.k, P.ϑ j = a.A₁ / a.A₀ * P.ε j
+  /-- (iv) `α_{0,j} = C^α_0 ĝ_j (log ĝ_j⁻²)^{q₀}`. -/
+  α₀_eq : ∀ j ≤ P.k, P.α₀ j = couplingThreshold a.Cα₀ a.q₀ (ĝ j)
+  /-- (iv) `α_{1,j} = C^α_1 ĝ_j (log ĝ_j⁻²)^{q₁}`. -/
+  α₁_eq : ∀ j ≤ P.k, P.α₁ j = couplingThreshold a.Cα₁ a.q₁ (ĝ j)
+  /-- (v) `ĝ_l⁻² - ĝ_{l+1}⁻² ≥ c_g`. -/
+  cg_le : ∀ l < P.k, a.cg ≤ ĝ l ^ (-2 : ℤ) - ĝ (l + 1) ^ (-2 : ℤ)
+
+namespace IsAdmissible
+
+variable {a : AdmissibleConstants} {P : ParameterSystem} {ĝ : ℕ → ℝ} (h : P.IsAdmissible a ĝ)
+include h
+
+/-- The reference couplings increase on the scales of the system. -/
+theorem ref_mono {i j : ℕ} (hij : i ≤ j) (hj : j ≤ P.k) : ĝ i ≤ ĝ j := by
+  induction j, hij using Nat.le_induction with
+  | base => exact le_rfl
+  | succ j hij ih => exact (ih (by omega)).trans (h.ref_le_ref_succ j (by omega))
+
+/-- The reference couplings are positive. -/
+theorem ref_pos {j : ℕ} (hj : j ≤ P.k) : 0 < ĝ j :=
+  h.ref_zero_pos.trans_le (h.ref_mono (Nat.zero_le j) hj)
+
+/-- The reference couplings are at most `γ`. -/
+theorem ref_le_gamma {j : ℕ} (hj : j ≤ P.k) : ĝ j ≤ a.γ :=
+  (h.ref_mono hj le_rfl).trans h.ref_k_le_gamma
+
+/-- The couplings are positive (Core, `def:parameters`): `0 < ĝ_j ≤ g_j`. -/
+theorem coupling_pos {j : ℕ} (hj : j ≤ P.k) : 0 < P.coupling j :=
+  (h.ref_pos hj).trans_le (h.ref_le_coupling j hj)
+
+/-- (iii) `(log ĝ_j⁻²)^r ≤ R_j`. -/
+theorem log_rpow_le_R {j : ℕ} (hj : j ≤ P.k) : Real.log (ĝ j ^ (-2 : ℤ)) ^ a.r ≤ P.R j :=
+  (h.isLeast_R j hj).1.2
+
+/-- (iii) `R_j ≤ L^e` for every power `L^e ≥ (log ĝ_j⁻²)^r`. -/
+theorem R_le_pow {j : ℕ} (hj : j ≤ P.k) {e : ℕ}
+    (he : Real.log (ĝ j ^ (-2 : ℤ)) ^ a.r ≤ (P.L : ℝ) ^ e) : (P.R j : ℝ) ≤ (P.L : ℝ) ^ e :=
+  (h.isLeast_R j hj).2 ⟨⟨e, rfl⟩, he⟩
+
+/-- `ĝ_l⁻² ≥ ĝ_n⁻² + c_g (n - l)` for `l ≤ n ≤ k` (the remark after Core `def:admissible`). -/
+theorem ref_zpow_add_le {l n : ℕ} (hln : l ≤ n) (hn : n ≤ P.k) :
+    ĝ n ^ (-2 : ℤ) + a.cg * ((n : ℝ) - l) ≤ ĝ l ^ (-2 : ℤ) := by
+  induction n, hln using Nat.le_induction with
+  | base => simp
+  | succ n hln ih =>
+    have h1 := ih (by omega)
+    have h2 := h.cg_le n (by omega)
+    push_cast
+    linarith
+
+end IsAdmissible
+
+end ParameterSystem
+
+/-! ### The depth of the operation -/
+
+namespace CubeSystem
+
+variable (C : CubeSystem)
+
+/-- **`N₀` starts the depth at the order `j`** (the remark after Core `def:admissible`):
+`N₀ ≥ 2`, the scale `j - N₀ + 1` is a scale of the system, and `L^{N₀-1} = R_{j-N₀+1}`. -/
+def IsDepthStart (j N₀ : ℕ) : Prop :=
+  2 ≤ N₀ ∧ N₀ ≤ j + 1 ∧ C.L ^ (N₀ - 1) = C.R (j + 1 - N₀)
+
+/-- The number `N₀` of the depth at the order `j`: the least `N₀ ≥ 2` with `L^{N₀-1} = R_{j-N₀+1}`,
+and `0` if there is none (see the module docstring). -/
+def depthStart (j : ℕ) : ℕ := sInf {N₀ | C.IsDepthStart j N₀}
+
+/-- The number `N'` of the depth at the order `j`: the least `N` with
+`L^{-N} ≤ (log ĝ_j⁻²)^{-ν}`, `ν = p₀ + q₁ + 7 r + 1`, and `0` if there is none. -/
+def depthPrime (a : AdmissibleConstants) (ĝ : ℕ → ℝ) (j : ℕ) : ℕ :=
+  sInf {N : ℕ | (C.L : ℝ) ^ (-(N : ℤ)) ≤ Real.log (ĝ j ^ (-2 : ℤ)) ^ (-a.depthExponent)}
+
+/-- **The depth of the operation at the order `j`** (the remark after Core `def:admissible`): the
+larger of `N₀ + 1` and `N'`. -/
+def depth (a : AdmissibleConstants) (ĝ : ℕ → ℝ) (j : ℕ) : ℕ :=
+  max (C.depthStart j + 1) (C.depthPrime a ĝ j)
+
+variable {C}
+
+/-- `L^{N₀-1} = R_{j-N₀+1}` iff `N₀ - 1 = e_R(j - N₀ + 1)`. -/
+theorem pow_eq_R_iff {N₀ i : ℕ} : C.L ^ (N₀ - 1) = C.R i ↔ N₀ - 1 = C.eR i :=
+  Nat.pow_right_inj C.toScales.one_lt_L
+
+/-- The least start is a start, if there is one. -/
+theorem isDepthStart_depthStart {j : ℕ} (h : ∃ N₀, C.IsDepthStart j N₀) :
+    C.IsDepthStart j (C.depthStart j) :=
+  Nat.sInf_mem (s := {N₀ | C.IsDepthStart j N₀}) h
+
+/-- The least start is at most every start. -/
+theorem depthStart_le {j N₀ : ℕ} (h : C.IsDepthStart j N₀) : C.depthStart j ≤ N₀ :=
+  Nat.sInf_le h
+
+/-- For a positive logarithm, `L^{-N} ≤ (log ĝ_j⁻²)^{-ν}` iff `(log ĝ_j⁻²)^ν ≤ L^N`. -/
+theorem zpow_neg_le_rpow_neg_iff {x ν : ℝ} (hx : 0 < x) {N : ℕ} :
+    (C.L : ℝ) ^ (-(N : ℤ)) ≤ x ^ (-ν) ↔ x ^ ν ≤ (C.L : ℝ) ^ N := by
+  have hL : (0 : ℝ) < C.L := by exact_mod_cast C.toScales.L_pos
+  rw [zpow_neg, zpow_natCast, Real.rpow_neg hx.le]
+  exact inv_le_inv₀ (pow_pos hL N) (Real.rpow_pos_of_pos hx ν)
+
+variable (a : AdmissibleConstants) (ĝ : ℕ → ℝ) {j : ℕ}
+
+/-- For a positive logarithm some `N` has `L^{-N} ≤ (log ĝ_j⁻²)^{-ν}`. -/
+theorem exists_zpow_neg_le (hlog : 0 < Real.log (ĝ j ^ (-2 : ℤ))) :
+    ∃ N : ℕ, (C.L : ℝ) ^ (-(N : ℤ)) ≤ Real.log (ĝ j ^ (-2 : ℤ)) ^ (-a.depthExponent) := by
+  obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt (Real.log (ĝ j ^ (-2 : ℤ)) ^ a.depthExponent)
+    (by exact_mod_cast C.toScales.one_lt_L : (1 : ℝ) < C.L)
+  exact ⟨N, (zpow_neg_le_rpow_neg_iff hlog).2 hN.le⟩
+
+variable {a ĝ}
+
+/-- **`L^{-N'} ≤ (log ĝ_j⁻²)^{-ν}`**, the defining property of `N'`, if some `N` has it. -/
+theorem zpow_neg_depthPrime_le
+    (h : ∃ N : ℕ, (C.L : ℝ) ^ (-(N : ℤ)) ≤ Real.log (ĝ j ^ (-2 : ℤ)) ^ (-a.depthExponent)) :
+    (C.L : ℝ) ^ (-(C.depthPrime a ĝ j : ℤ)) ≤
+      Real.log (ĝ j ^ (-2 : ℤ)) ^ (-a.depthExponent) :=
+  Nat.sInf_mem (s := {N : ℕ | (C.L : ℝ) ^ (-(N : ℤ)) ≤
+    Real.log (ĝ j ^ (-2 : ℤ)) ^ (-a.depthExponent)}) h
+
+/-- `N'` is at most every `N` with `L^{-N} ≤ (log ĝ_j⁻²)^{-ν}`. -/
+theorem depthPrime_le {N : ℕ}
+    (h : (C.L : ℝ) ^ (-(N : ℤ)) ≤ Real.log (ĝ j ^ (-2 : ℤ)) ^ (-a.depthExponent)) :
+    C.depthPrime a ĝ j ≤ N :=
+  Nat.sInf_le h
+
+/-- `N₀ + 1 ≤ N_j`. -/
+theorem depthStart_succ_le_depth : C.depthStart j + 1 ≤ C.depth a ĝ j :=
+  le_max_left _ _
+
+/-- `N' ≤ N_j`. -/
+theorem depthPrime_le_depth : C.depthPrime a ĝ j ≤ C.depth a ĝ j :=
+  le_max_right _ _
+
+/-- The depth is the larger of `N₀ + 1` and `N'`. -/
+theorem depth_eq_max : C.depth a ĝ j = max (C.depthStart j + 1) (C.depthPrime a ĝ j) :=
+  rfl
+
+end CubeSystem
+
+end WilsonLoop
+
+end CoreLean
