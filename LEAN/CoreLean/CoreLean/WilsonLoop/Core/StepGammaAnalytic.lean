@@ -114,17 +114,23 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
                 (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O →
             AnalyticAt ℝ (fun x ↦
               P.levelStepGamma n m j hj (P.chainLandauConfig n m (ℓ x)) (κ x) v) 0 := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self]
-    with P hP n m _ F _ _ ℓ H _ _ θ ψ₀ hℓ O _ j hj κ hκ v _
-  -- near `0`, `Γ^{(j)}(U(ℓ x), κ x)` commutes with the translations of `T_p`
-  have _hcomm : ∀ᶠ x in 𝓝 (0 : F), ∀ y ∈ ψ₀.ker,
-      Commute (P.levelStepGamma n m j hj (P.chainLandauConfig n m (ℓ x)) (κ x))
+  filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig]
+    with P hP hPG hPR n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O _ j hj κ hκ v _
+  -- near `0`, `Γ^{(j)}(U(ℓ x), κ x)` commutes with the translations of `T_p`, so it preserves the
+  -- Bloch blocks (`IsKerIntertwining.mem_blochBlock`)
+  have _hint : ∀ᶠ x in 𝓝 (0 : F),
+      ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
+        ((P.levelTranslationHom n m j).comp θ)
+          (LieSpace G.lieInput_of_compactSpace)).IsKerIntertwining
         ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
-          ((P.levelTranslationHom n m j).comp θ) (LieSpace G.lieInput_of_compactSpace)
-          (Multiplicative.ofAdd y)) := by
+          ((P.levelTranslationHom n m j).comp θ) (LieSpace G.lieInput_of_compactSpace)) ψ₀
+        (P.levelStepGamma n m j hj (P.chainLandauConfig n m (ℓ x)) (κ x)) := by
     have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
-    filter_upwards [h0.eventually (hP n m n le_rfl)] with x hx y hy
-    exact levelStepGamma_commute_starRep hj (hx (θ y) (hℓ x y hy))
+    filter_upwards [h0.eventually (hP n m n le_rfl), h0.eventually (hPG n m hm n le_rfl),
+      h0.eventually (hPR n m hm ⟨j, Nat.lt_succ_of_le hj⟩)] with x hx hxG hxR
+    refine isKerIntertwining_iff_commute.2 fun y hy ↦ ?_
+    exact levelStepGamma_commute_starRep hj hxG hxR (hx (θ y) (hℓ x y hy))
       (LieSpace.translateForm_valForm1L2_eq_self (hκ x y hy)) _ rfl
   have _ := @eventually_analyticAt_chainLandauConfig
   have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig

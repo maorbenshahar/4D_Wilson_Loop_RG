@@ -681,6 +681,7 @@ import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 import CoreLean.WilsonLoop.Core.TorusStencil
 import CoreLean.WilsonLoop.Core.TorusStep
+import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
 import CoreLean.WilsonLoop.Core.TorusSymbol
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
