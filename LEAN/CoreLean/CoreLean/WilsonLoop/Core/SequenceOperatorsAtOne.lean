@@ -1,5 +1,6 @@
 import CoreLean.PairConcrete
 import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
+import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 import CoreLean.WilsonLoop.Proof.BlockAverage
 
 /-!
@@ -26,7 +27,8 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 
 ## Main statements
 
-The invertibility statements are **sorried**; they are true statements of the sources.
+The continuity statements and the invertibility of `Δ'_𝖺(1)` are proved; the other invertibility
+statements are **sorried**; they are true statements of the sources.
 
 * `SequenceAverages.continuousAt_qseq_one`, `SequenceOperators.continuousAt_qpseq_one`,
   `PairConcrete.continuousAt_c2_one`: `Q(U)`, `Q'(U)` and `𝖢^{(2)}(U)` are continuous at `1`.
@@ -131,10 +133,14 @@ variable [NeZero N] (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
 /-- **The compressed `Δ'_𝖺(1) = D^*D + Q'^*𝖺Q'` of a sequence is invertible** on the whole torus
 (Core `def:operators`(ii), `thm:landau-operators`(i): `G'` exists), for `𝖺 > 0` and a logarithm
 with `log 1 = 0`: at `U = 1` the kernel of `D` on the forms with values in `𝔤^c` consists of the
-constants, which carry the mass of `Q'^*𝖺Q'`, the weights `𝖺_j` being positive.  **Sorried.** -/
+constants, which carry the mass of `Q'^*𝖺Q'`, the weights `𝖺_j` being positive
+(`SequenceOperators.eq_zero_of_pairForm0_star_DeltaP_one`,
+`CompressedInverse.isUnit_ckern_of_star`). -/
 theorem isUnit_ckern_deltaP_one (hlog : log 1 = 0) (ha : 0 < aa) :
-    IsUnit (ckern (piF0 hG Set.univ) (DeltaP S inN log 1 aa)) := by
-  sorry
+    IsUnit (ckern (piF0 hG Set.univ) (DeltaP S inN log 1 aa)) :=
+  isUnit_ckern_of_star (pairForm0 ((SequenceAverages.a0 S : ℝ) : ℂ)) (piF0_idem hG _)
+    (SequenceSymmetry.piF0_symm hG _ _) (piF0_star hG _) fun _ _ h ↦
+      eq_zero_of_pairForm0_star_DeltaP_one S hlog ha h
 
 /-- **The compressed `Q'G'(1)²Q'^*` of a sequence is invertible** on the whole torus (Core
 `def:operators`(iii): the inverse in `P = G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'`), for `𝖺 > 0` and a logarithm

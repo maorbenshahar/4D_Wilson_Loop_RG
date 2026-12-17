@@ -113,6 +113,7 @@ import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 import CoreLean.WilsonLoop.Core.CompressedDrazin
 import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
+import CoreLean.WilsonLoop.Core.CompressedInverseCoercive
 import CoreLean.WilsonLoop.Core.CompressedInverseConj
 import CoreLean.WilsonLoop.Core.CompressedInverseRetract
 import CoreLean.WilsonLoop.Core.CompressedInverseTendsto
@@ -539,6 +540,7 @@ import CoreLean.WilsonLoop.Core.SequenceNorms
 import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
 import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 import CoreLean.WilsonLoop.Core.SequenceOperatorsDilation
+import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 import CoreLean.WilsonLoop.Core.SequenceSupport
 import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 import CoreLean.WilsonLoop.Core.SequenceTranslation
@@ -741,6 +743,7 @@ import CoreLean.WilsonLoop.Core.WalkTermFamily
 import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
 import CoreLean.WilsonLoop.Core.WallConnectedSets
 import CoreLean.WilsonLoop.Core.WallGraph
+import CoreLean.WilsonLoop.Core.WeightedPairingStar
 import CoreLean.WilsonLoop.Core.WindowCosetTerm
 import CoreLean.WilsonLoop.Core.WindowIdentity
 import CoreLean.WilsonLoop.Core.WindowLevelLift
