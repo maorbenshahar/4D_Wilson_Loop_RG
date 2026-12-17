@@ -87,21 +87,27 @@ omit [NeZero N] in
 theorem bareCosetConfig_zero (q : Site K) : bareCosetConfig hG q 0 = 1 := by
   simp [bareCosetConfig]
 
+omit [NeZero N] [NeZero K] in
+/-- **`e^{ib}` is fixed by the translations which fix `b`.** -/
+theorem translate_expField_toConfig {y : Site K} {b : Fin 4 × Site K → LieSpace hG}
+    (hb : (LatticeSymm.translation y).fieldEquiv (LieSpace hG) b = b) :
+    StraightExtension.translate (expField hG 1 b).toConfig y = (expField hG 1 b).toConfig := by
+  funext μ z
+  have h := congrFun hb (μ, z)
+  have hs : (translateBond y).symm (μ, z) = (μ, z - y) := by
+    simp [translateBond, sub_eq_neg_add]
+  simp only [LatticeSymm.fieldEquiv_translation, permField_apply, Pi.one_apply, Units.val_one,
+    one_smul, hs] at h
+  simp only [StraightExtension.translate, GField.toConfig_apply, expField_apply, h]
+  rfl
+
 omit [NeZero N] in
 /-- **`e^{ib}` at the average of `b` over `T_ξ` is fixed by the translations of `T_ξ`**, the
 average being fixed by them (`fieldEquiv_translation_planeWaveAverage`). -/
 theorem translate_bareCosetConfig (q : Site K) {y : Site K} (hy : y ∈ (planeWave q).ker)
     (b : Fin 4 × Site K → LieSpace hG) :
-    StraightExtension.translate (bareCosetConfig hG q b) y = bareCosetConfig hG q b := by
-  funext μ z
-  have h := congrFun (fieldEquiv_translation_planeWaveAverage (E := LieSpace hG) hy b) (μ, z)
-  have hs : (translateBond y).symm (μ, z) = (μ, z - y) := by
-    simp [translateBond, sub_eq_neg_add]
-  simp only [LatticeSymm.fieldEquiv_translation, permField_apply, Pi.one_apply, Units.val_one,
-    one_smul, hs] at h
-  simp only [StraightExtension.translate, bareCosetConfig, GField.toConfig_apply, expField_apply,
-    h]
-  rfl
+    StraightExtension.translate (bareCosetConfig hG q b) y = bareCosetConfig hG q b :=
+  translate_expField_toConfig hG (fieldEquiv_translation_planeWaveAverage hy b)
 
 omit [NeZero N] in
 /-- **`e^{ib}` at the average of `b` is real analytic in `b`** (`analyticAt_expField_apply`, the

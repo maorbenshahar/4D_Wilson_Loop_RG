@@ -48,6 +48,7 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
 
 ## Main definitions
 
+* `bareCosetFunctionalOn hG q s`: the bare functional on the cosets of a set `s` of pairs.
 * `bareFeynmanGaugeIntegrand hG q χ`: the one-loop integrand of the bare functional at the fibre
   `χ` through the Feynman gauge determinant.
 * `bareFeynmanGaugeIntegrandSymbol hG`: its symbol on the momenta.
@@ -100,13 +101,68 @@ local notation "L2S" => LieSpace.L2 hG (Site K)
 
 /-! ### The closed form near `b = 0` -/
 
-/-- **The bare functional near `b = 0` through the Feynman gauge determinant** (Supplement
-`S-prop:bare-polarisation`, Step 1, `S-eq:one-determinant` on each coset `𝒪 ≠ ℤp`):
-`-Σ_𝒪 F_{0,𝒪}(e^{ib}) = -½ Σ_𝒪 log det(𝐇 + D Dᵀ + Q₀)(P b)_𝒪 + ½ Σ_𝒪 log det(1 + S_D 𝒲)(P b)_𝒪
-+ Σ_𝒪 log det Γ̃(P b)_𝒪`, `P` the average over `T_p`.  Near `b = 0` the ghost, Feynman and
-Feynman gauge operators of the cosets stay invertible
+/-- **The bare functional on a set of pairs** (Supplement `S-prop:bare-polarisation`, on the cosets
+of a set `s` of pairs): `-Σ_{𝒪 ∈ s} F_{0,𝒪}(e^{ib})` at the average of `b` over `T_ξ`
+(`bareCosetConfig`).  On the pairs `𝒪 ≠ ℤξ` it is `bareCosetFunctional`
+(`bareCosetFunctionalOn_nonzeroBlochPairs`); on a set of them its symbol sees only the fibres of
+these pairs (`hasPlaneWaveFibreSum_bareCosetFunctionalOn`), such as the fibres above the cosets of a
+coarser lattice (`S-prop:one-loop-window`, Step 2). -/
+def bareCosetFunctionalOn (q : Site K)
+    (s : Finset (Finset (AddChar (Site K) ℂ ⧸ AddSubgroup.zmultiples (planeWave q))))
+    (b : Fin 4 × Site K → LieSpace hG) : ℝ :=
+  -∑ O ∈ s, blochLevelFunctional (fun _ ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+    (fun _ ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
+    (gaugeInvariantHessian hG (bareCosetConfig hG q b))
+    (fun _ ↦ covariantDerivative hG 1 (bareCosetConfig hG q b)) (fun _ ↦ LinearMap.id) 0 O
+
+/-- On the pairs `𝒪 ≠ ℤξ` the bare functional on a set of pairs is `bareCosetFunctional`. -/
+theorem bareCosetFunctionalOn_nonzeroBlochPairs (q : Site K) :
+    bareCosetFunctionalOn hG q (planeWave q).nonzeroBlochPairs = bareCosetFunctional hG q :=
+  rfl
+
+/-- **The bare functional on a set of pairs near `b = 0` through the Feynman gauge determinant**
+(Supplement `S-prop:bare-polarisation`, Step 1, `S-eq:one-determinant` on each coset of a set `s`
+of pairs `𝒪 ≠ ℤp`): `-Σ_{𝒪 ∈ s} F_{0,𝒪}(e^{ib}) = -½ Σ_𝒪 log det(𝐇 + D Dᵀ + Q₀)(P b)_𝒪
++ ½ Σ_𝒪 log det(1 + S_D 𝒲)(P b)_𝒪 + Σ_𝒪 log det Γ̃(P b)_𝒪`, `P` the average over `T_p`.  Near
+`b = 0` the ghost, Feynman and Feynman gauge operators of the cosets stay invertible
 (`IsCosetOperator.eventually_isUnit_bareCosetConfig`), and
 `blochLevelFunctional_zero_eq_log_det_feynmanGauge` applies on each coset. -/
+theorem bareCosetFunctionalOn_eventuallyEq_feynmanGauge (q : Site K)
+    {s : Finset (Finset (AddChar (Site K) ℂ ⧸ AddSubgroup.zmultiples (planeWave q)))}
+    (hs : s ⊆ (planeWave q).nonzeroBlochPairs) :
+    bareCosetFunctionalOn hG q s =ᶠ[𝓝 0] (fun x ↦
+      (-1 / 2 : ℝ) * ∑ O ∈ s, Real.log (LinearMap.det
+        (blochBlockMap (bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+          (bondTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
+          (bareFeynmanGaugeFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2B →ₗ[ℝ] L2B)
+            O))) +
+      (fun x ↦ (1 / 2 : ℝ) * ∑ O ∈ s, Real.log (LinearMap.det
+        (blochBlockMap (siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+          (siteTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
+          (bareFeynmanGaugeFactorFamily hG q (planeWaveAverage (LieSpace hG) q x) :
+            L2S →ₗ[ℝ] L2S) O))) +
+      fun x ↦ ∑ O ∈ s, Real.log (LinearMap.det
+        (blochBlockMap (siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+          (siteTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
+          (bareGhostFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2S →ₗ[ℝ] L2S) O)) := by
+  have hF₀ := isCosetOperator_cosetFeynmanGaugeOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+  have hΔ₀ := isCosetOperator_cosetFeynmanOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+  have hΓ₀ := isCosetOperator_cosetGhostOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+  filter_upwards [hF₀.eventually_isUnit_bareCosetConfig hG q,
+    hΔ₀.eventually_isUnit_bareCosetConfig hG q, hΓ₀.eventually_isUnit_bareCosetConfig hG q]
+    with x hF hΔ hu
+  have hV := fun y (hy : y ∈ (planeWave q).ker) ↦ translate_bareCosetConfig hG q hy x
+  rw [bareCosetFunctionalOn,
+    Finset.sum_congr rfl fun O hO ↦ blochLevelFunctional_zero_eq_log_det_feynmanGauge hG hV hu hΔ
+      _ ((planeWave q).mem_nonzeroBlochPairs.1 (hs hO)).1 ((LinearMap.isUnit_iff_isUnit_det _).1
+        ((hF₀.isKerIntertwining hV).isUnit_blochBlockMap hF O)).ne_zero,
+    Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.sum_div]
+  simp only [Pi.add_apply, bareFamily_planeWaveAverage, LinearMap.coe_toContinuousLinearMap]
+  ring
+
+/-- **The bare functional near `b = 0` through the Feynman gauge determinant** (Supplement
+`S-prop:bare-polarisation`, Step 1, `S-eq:one-determinant` on each coset `𝒪 ≠ ℤp`):
+`bareCosetFunctionalOn_eventuallyEq_feynmanGauge` on all the pairs `𝒪 ≠ ℤp`. -/
 theorem bareCosetFunctional_eventuallyEq_feynmanGauge (q : Site K) :
     bareCosetFunctional hG q =ᶠ[𝓝 0] (fun x ↦
       (-1 / 2 : ℝ) * ∑ O ∈ (planeWave q).nonzeroBlochPairs, Real.log (LinearMap.det
@@ -122,21 +178,8 @@ theorem bareCosetFunctional_eventuallyEq_feynmanGauge (q : Site K) :
       fun x ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs, Real.log (LinearMap.det
         (blochBlockMap (siteTranslationRep (AddMonoidHom.id (Site K)) hG)
           (siteTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
-          (bareGhostFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2S →ₗ[ℝ] L2S) O)) := by
-  have hF₀ := isCosetOperator_cosetFeynmanGaugeOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
-  have hΔ₀ := isCosetOperator_cosetFeynmanOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
-  have hΓ₀ := isCosetOperator_cosetGhostOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
-  filter_upwards [hF₀.eventually_isUnit_bareCosetConfig hG q,
-    hΔ₀.eventually_isUnit_bareCosetConfig hG q, hΓ₀.eventually_isUnit_bareCosetConfig hG q]
-    with x hF hΔ hu
-  have hV := fun y (hy : y ∈ (planeWave q).ker) ↦ translate_bareCosetConfig hG q hy x
-  rw [bareCosetFunctional, bareLevelFunctional, sumBlochLevelFunctional,
-    Finset.sum_congr rfl fun O hO ↦ blochLevelFunctional_zero_eq_log_det_feynmanGauge hG hV hu hΔ
-      _ ((planeWave q).mem_nonzeroBlochPairs.1 hO).1 ((LinearMap.isUnit_iff_isUnit_det _).1
-        ((hF₀.isKerIntertwining hV).isUnit_blochBlockMap hF O)).ne_zero,
-    Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.sum_div]
-  simp only [Pi.add_apply, bareFamily_planeWaveAverage, LinearMap.coe_toContinuousLinearMap]
-  ring
+          (bareGhostFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2S →ₗ[ℝ] L2S) O)) :=
+  bareCosetFunctionalOn_eventuallyEq_feynmanGauge hG q subset_rfl
 
 /-! ### The integrand -/
 
@@ -167,22 +210,40 @@ def bareFeynmanGaugeIntegrand (q : Site K) (χ : AddChar (Site K) ℂ) : Matrix 
       (RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
       (Ring.inverse (bareGhostFamily hG q 0)) (bareGhostFamily hG q) q χ
 
+/-- **The bare functional on a set of pairs has the integrand through the Feynman gauge determinant
+on the characters of these pairs as sum over the fibres** (Supplement `S-prop:bare-polarisation`,
+Step 2, and `S-sec:symbols`, "Symbols", pair by pair): for a set `s` of pairs `𝒪 ≠ ℤp`,
+`Π̂(q) = K⁻⁴ Σ_χ 𝓜(χ)` over the characters `χ` of the pairs of `s`, for
+`𝓜 = bareFeynmanGaugeIntegrand hG q` (`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily_of_subset`
+for the three families, with the closed form `bareCosetFunctionalOn_eventuallyEq_feynmanGauge`). -/
+theorem hasPlaneWaveFibreSum_bareCosetFunctionalOn (q : Site K)
+    {s : Finset (Finset (AddChar (Site K) ℂ ⧸ AddSubgroup.zmultiples (planeWave q)))}
+    (hs : s ⊆ (planeWave q).nonzeroBlochPairs) :
+    HasPlaneWaveFibreSum (bareCosetFunctionalOn hG q s) q
+      ({χ | (planeWave q).blochPair χ ∈ s}.indicator (bareFeynmanGaugeIntegrand hG q)) := by
+  set φ := AddMonoidHom.id (Site K)
+  have hF := isCosetOperator_cosetFeynmanGaugeOperator hG φ (planeWave q)
+    |>.hasPlaneWaveFibreSum_bareFamily_of_subset hG (isComplexification_bondTranslationRep φ hG) hs
+  have hW := isCosetOperator_cosetFeynmanGaugeFactor hG φ (planeWave q)
+    |>.hasPlaneWaveFibreSum_bareFamily_of_subset hG (isComplexification_siteTranslationRep φ hG) hs
+  have hΓ := isCosetOperator_cosetGhostOperator hG φ (planeWave q)
+    |>.hasPlaneWaveFibreSum_bareFamily_of_subset hG (isComplexification_siteTranslationRep φ hG) hs
+  refine ((((hF.const_mul (-1 / 2)).add (hW.const_mul (1 / 2))).add hΓ).congr
+    (bareCosetFunctionalOn_eventuallyEq_feynmanGauge hG q hs)).congr_integrand fun χ _ ↦ ?_
+  by_cases hχ : χ ∈ {χ | (planeWave q).blochPair χ ∈ s}
+  · simp only [Pi.add_apply, Pi.smul_apply, Set.indicator_of_mem hχ, bareFeynmanGaugeIntegrand]
+    rfl
+  · simp only [Pi.add_apply, Pi.smul_apply, Set.indicator_of_notMem hχ, smul_zero, add_zero]
+
 /-- **The bare functional has the integrand through the Feynman gauge determinant as sum over the
 fibres** (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"):
 `Π̂_{-F_0}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)` for `𝓜 = bareFeynmanGaugeIntegrand hG q`
-(`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily` for the three families, with the closed form
-`bareCosetFunctional_eventuallyEq_feynmanGauge`). -/
+(`hasPlaneWaveFibreSum_bareCosetFunctionalOn` on all the pairs `𝒪 ≠ ℤp`). -/
 theorem hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge (q : Site K) :
-    HasPlaneWaveFibreSum (bareCosetFunctional hG q) q (bareFeynmanGaugeIntegrand hG q) := by
-  set φ := AddMonoidHom.id (Site K)
-  have hF := isCosetOperator_cosetFeynmanGaugeOperator hG φ (planeWave q)
-    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_bondTranslationRep φ hG)
-  have hW := isCosetOperator_cosetFeynmanGaugeFactor hG φ (planeWave q)
-    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_siteTranslationRep φ hG)
-  have hΓ := isCosetOperator_cosetGhostOperator hG φ (planeWave q)
-    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_siteTranslationRep φ hG)
-  exact (((hF.const_mul (-1 / 2)).add (hW.const_mul (1 / 2))).add hΓ).congr
-    (bareCosetFunctional_eventuallyEq_feynmanGauge hG q)
+    HasPlaneWaveFibreSum (bareCosetFunctional hG q) q (bareFeynmanGaugeIntegrand hG q) :=
+  (hasPlaneWaveFibreSum_bareCosetFunctionalOn hG q subset_rfl).congr_integrand fun _ hχ ↦
+    Set.indicator_of_mem (s := {χ | (planeWave q).blochPair χ ∈ _})
+      (AddChar.blochPair_mem_nonzeroBlochPairs_iff.2 hχ) _
 
 /-- **The sums of the integrand through the Feynman gauge determinant and of the integrand with
 the loop on the `1`-forms agree** (Supplement `S-prop:bare-polarisation`, Step 1: the rewriting

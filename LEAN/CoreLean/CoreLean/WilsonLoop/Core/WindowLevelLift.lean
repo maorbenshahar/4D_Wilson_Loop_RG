@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AliasForm
 import CoreLean.WilsonLoop.Core.BarePolarisation
+import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 import CoreLean.WilsonLoop.Core.OmittedMomenta
@@ -32,7 +33,7 @@ This file splits the argument, for each of the two parts, into the steps of the 
   which has the same lattice `T^{(j+1)}` (`Scales.cellNum_torusChain_add_sub`), and those of the
   level `0` are those of the bare torus.  At the level `0` this is proved from the exact form of
   the symbols as sums over the fibres above the cosets `𝒪 ≠ ℤp`
-  (`planeWaveSymbol_windowBareLevelFunctional_eq_sum`, **sorried**): the omitted fibres lie on a
+  (`planeWaveSymbol_windowBareLevelFunctional_eq_sum`): the omitted fibres lie on a
   lattice independent of `m` (`Scales.exists_torusMomentum_sub_zsmul_mem_torusMomenta`), so that
   they do not contribute to the limit
   (`tendsto_inv_pow_smul_sum_torusMomentum_of_mem_torusMomenta`); at the levels `j + 1` it is
@@ -63,8 +64,11 @@ This file splits the argument, for each of the two parts, into the steps of the 
   translations `T_p`, at the average over `T_p` as in the configuration of the window; **sorried**.
 * `star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq`,
   `star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq`: the lifts; **sorried**.
+* `windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq`: on the fields invariant under the
+  translations of a plane wave `θ` above `p`, the bare level is the bare functional at `θ` on the
+  fine pairs above the cosets `𝒪 ≠ ℤp`; `analyticAt_windowBareLevelFunctional`: it is analytic.
 * `planeWaveSymbol_windowBareLevelFunctional_eq_sum`: the symbols of the bare level on the cosets
-  of `p` are sums over the fibres above the cosets `𝒪 ≠ ℤp`; **sorried**.
+  of `p` are sums over the fibres above the cosets `𝒪 ≠ ℤp`.
 * `planeWaveSymbol_windowBareLevelFunctional_sub_bareCosetFunctional`: on each torus they differ
   from the coset sums of the bare torus by the fibres above `ℤp` outside `ℤθ`.
 * `tendsto_windowBareLevelSymbol_sub_bareCosetSymbol`: the omitted points at the level `0`.
@@ -211,6 +215,86 @@ theorem windowBareLevelSymbol_momentum (n m : ℕ) (q : Site ((P.chainScales n m
     P.windowBareLevelSymbol n m (momentum q) (momentum θ) =
       planeWaveSymbol (P.windowBareLevelFunctional n m q) θ := by
   simp only [windowBareLevelSymbol, atMomentum_momentum]
+
+/-- **The bare level on the cosets of `p` is the functional of the level `0` of the fine lattice**:
+the functional of the level `0` of the chain is that of the fine lattice of the tower
+(`levelBlochFunctional_zero`), whose translations of `T^{(n+1)}` are those of `fineTranslationHom`
+read through the identification of the fine lattice with the lattice `T^{(0)}` of the tower
+(`towerTranslationHom_zero_eq_comp`, `blochLevelFunctional_zero_cast`). -/
+theorem windowBareLevelFunctional_eq (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum 0) → LieSpace G.lieInput_of_compactSpace) :
+    P.windowBareLevelFunctional n m q B =
+      -∑ O ∈ (planeWave q).nonzeroBlochPairs,
+        blochLevelFunctional
+          (fun _ ↦ bondTranslationRep (P.fineTranslationHom n m) G.lieInput_of_compactSpace)
+          (fun _ ↦ siteTranslationRep (P.fineTranslationHom n m) G.lieInput_of_compactSpace)
+          (planeWave q)
+          (gaugeInvariantHessian G.lieInput_of_compactSpace (expField G.lieInput_of_compactSpace 1
+            (kerAverage _ (P.fineTranslationHom n m) (planeWave q) B)).toConfig)
+          (fun _ ↦ covariantDerivative G.lieInput_of_compactSpace 1
+            (expField G.lieInput_of_compactSpace 1
+              (kerAverage _ (P.fineTranslationHom n m) (planeWave q) B)).toConfig)
+          (fun _ ↦ LinearMap.id) 0 O := by
+  rw [windowBareLevelFunctional]
+  refine congrArg Neg.neg (sum_congr rfl fun O _ ↦ ?_)
+  refine (P.levelBlochFunctional_zero n m _ _ _ O).trans ?_
+  rw [towerTranslationHom_zero_eq_comp]
+  exact blochLevelFunctional_zero_cast _ _ _ _ _ _ _ _
+
+open scoped Matrix.Norms.L2Operator in
+/-- **The bare level on the cosets of `p` is real analytic at `0`**
+(`analyticAt_blochLevelFunctional_zero` on each coset): the configuration `e^{i⟨B⟩_p}` is analytic
+in `B`, `1` at `B = 0`, and fixed by the
+translations `T_p` read on the fine lattice, the average `⟨B⟩_p` being fixed by them
+(`fieldEquiv_translation_kerAverage`, `translate_expField_toConfig`). -/
+theorem analyticAt_windowBareLevelFunctional (n m : ℕ)
+    (q : Site ((P.chainScales n m).cellNum (n + 1))) :
+    AnalyticAt ℝ (P.windowBareLevelFunctional n m q) 0 := by
+  have key := fun O (hO : O ∈ (planeWave q).nonzeroBlochPairs) ↦
+    analyticAt_blochLevelFunctional_zero G.lieInput_of_compactSpace (P.fineTranslationHom n m)
+      (planeWave q) (p₀ := 0)
+      (U := fun B ↦ (expField G.lieInput_of_compactSpace 1
+        (kerAverage _ (P.fineTranslationHom n m) (planeWave q) B)).toConfig)
+      (fun σ w ↦ (analyticAt_expField_apply G.lieInput_of_compactSpace 1 σ w _).comp
+        ((kerAverage (LieSpace G.lieInput_of_compactSpace) (P.fineTranslationHom n m)
+          (planeWave q)).analyticAt 0))
+      (by simp) (.of_forall fun B _ hy ↦
+        translate_expField_toConfig _ (fieldEquiv_translation_kerAverage hy B))
+      (fun _ ↦ LinearMap.id) hO
+  rw [funext (P.windowBareLevelFunctional_eq n m q)]
+  exact (Finset.analyticAt_fun_sum _ key).neg
+
+/-- **On the fields invariant under the translations `T_θ` of a plane wave above `p`, the bare level
+on the cosets of `p` is the bare functional on the fine pairs above the cosets `𝒪 ≠ ℤp`**
+(Supplement `S-prop:one-loop-window`, Step 2: "each coset of `T^{(k)}` is a union of fibres of that
+level"): if `ψ_θ ∘ L^{n+1} = ψ_q`, near `0`, the bare level at the average `P_θ B` over `T_θ` is
+`bareCosetFunctionalOn` at `θ` on the pairs of cosets of `ℤψ_θ` above the pairs `𝒪 ≠ ℤψ_q`
+(`AddChar.blochPairsAbove`).  The average over `T_p` fixes `P_θ B` (`kerAverage_planeWaveAverage`),
+the configuration `e^{i P_θ B}` is fixed by `T_θ` (`translate_bareCosetConfig`), and near `0` the
+blocks of `Dᵀ D` and `h + D Dᵀ` on the pairs `𝒪' ≠ ℤψ_θ` are invertible
+(`det_blochBlockMap_ne_zero_of_isUnit`), so that each coarse functional is the sum of the fine
+functionals above it (`sum_blochLevelFunctional_zero_comp_eq_sum`). -/
+theorem windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq (n m : ℕ)
+    {q : Site ((P.chainScales n m).cellNum (n + 1))} {θ : Site ((P.chainScales n m).cellNum 0)}
+    (hθ : (planeWave θ).compAddMonoidHom (P.fineTranslationHom n m) = planeWave q) :
+    P.windowBareLevelFunctional n m q ∘ planeWaveAverage _ θ =ᶠ[𝓝 0]
+      bareCosetFunctionalOn G.lieInput_of_compactSpace θ
+        (AddChar.blochPairsAbove (P.fineTranslationHom n m) (planeWave θ)
+          ((planeWave θ).compAddMonoidHom (P.fineTranslationHom n m)).nonzeroBlochPairs) := by
+  set hG := G.lieInput_of_compactSpace
+  have hΔ₀ := isCosetOperator_cosetFeynmanOperator hG (AddMonoidHom.id _) (planeWave θ)
+  have hΓ₀ := isCosetOperator_cosetGhostOperator hG (AddMonoidHom.id _) (planeWave θ)
+  filter_upwards [hΔ₀.eventually_isUnit_bareCosetConfig hG θ,
+    hΓ₀.eventually_isUnit_bareCosetConfig hG θ] with x hΔ hu
+  have hV := fun y (hy : y ∈ (planeWave θ).ker) ↦ translate_bareCosetConfig hG θ hy x
+  rw [Function.comp_apply, windowBareLevelFunctional_eq, kerAverage_planeWaveAverage hθ,
+    bareCosetFunctionalOn]
+  refine congrArg Neg.neg ?_
+  generalize planeWave q = ψ at hθ ⊢
+  subst hθ
+  exact sum_blochLevelFunctional_zero_comp_eq_sum hG _ hV _ _ fun j' hj' ↦
+    det_blochBlockMap_ne_zero_of_isUnit hG hV hu hΔ ((planeWave θ).mem_nonzeroBlochPairs.1
+      (AddChar.blochPairsAbove_nonzeroBlochPairs_subset hj')).1
 
 end Level
 
@@ -419,25 +503,19 @@ fine side `K`, at a label `q ≠ 0` of `T^{(n+1)}` and a label `θ` of the fine 
 Feynman gauge determinant (`bareFeynmanGaugeIntegrand`) at `θ`: the fibres `χ` of the fine lattice
 which lie above the cosets `𝒪 ≠ ℤp`.
 
-The planned proof.  The average over `T_p` fixes the real and imaginary parts of the plane wave of
-`θ` (`translationAverage_map_mulVec_planeWaveField`), on whose span the polarisation is read; on
-that span the configuration is invariant under the translations `T_θ` of the fine lattice, which
-contain the translations `T_p` read on it.  There each coarse real Bloch block is spanned by the
-fine blocks above it (`Representation.blochBlock_comp`, `Representation.realBlochProj_comp`), each
-invariant under the operators of the level `0`, so that the `log det` of a coarse block is the sum
-of the `log det` of the fine blocks; the fine pairs above the coarse pairs `𝒪 ≠ ℤp` are the pairs
-of the fibres with `χ ∘ L^{n+1} ∉ ℤψ_q`
-(`AddChar.restrictCoset_image_blochPair_mem_nonzeroBlochPairs_iff`), none of which is `ℤψ_θ`
-(`AddChar.mem_nonzeroBlochPairs_of_restrictCoset_image`).  Each fine pair contributes the sum of
-`𝓜_θ` over its fibres: the pair by pair form of
-`hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge` (through
-`blochLevelFunctional_zero_eq_log_det_feynmanGauge`, which is stated coset by coset), the
-regularisations of the cosets `ℤψ_q` and `ℤψ_θ` not seeing the fibres `χ`, `χ ± θ` above the
-cosets `𝒪 ≠ ℤp`.  The operators of the chain at the level `0` are those of the bare torus
-(`chainGaugeInvariantHessian`), and its translations of `T^{(n+1)}` are those of
-`fineTranslationHom` (`towerTranslationHom_zero_eq_comp`).  Not yet in the library: the sums over
-a set of pairs in `IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`, and the factorisation of the
-`log det` of a coarse block into those of the fine blocks. -/
+The statement holds on every torus of the chain, for every label `q`.  The symbol at `θ` is that of
+the function at the average `P_θ B` over the translations `T_θ` of the fine lattice
+(`planeWaveSymbol_comp_planeWaveAverage`; the function is analytic at `0`,
+`analyticAt_windowBareLevelFunctional`).  There the configuration is fixed by `T_θ`, which contain
+the translations `T_p` read on the fine lattice, and each coarse real Bloch block is spanned by the
+fine blocks above it, each invariant under the operators of the level `0`: the functional of a
+coarse pair is the sum of the functionals of the fine pairs above it
+(`windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq`, from
+`Representation.IsKerIntertwining.det_blochBlockMap_comp`).  So the function is, near `0`, the bare
+functional at `θ` on the fine pairs above the cosets `𝒪 ≠ ℤp` (`bareCosetFunctionalOn`), whose
+symbol is `K⁻⁴` times the sum of `𝓜_θ` over the fibres of these pairs
+(`hasPlaneWaveFibreSum_bareCosetFunctionalOn`); these fibres are the `χ` with
+`χ ∘ L^{n+1} ∉ ℤψ_q` (`AddChar.blochPair_mem_blochPairsAbove_nonzeroBlochPairs_iff`). -/
 theorem planeWaveSymbol_windowBareLevelFunctional_eq_sum :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 →
@@ -448,13 +526,16 @@ theorem planeWaveSymbol_windowBareLevelFunctional_eq_sum :
                 ∑ χ with χ.compAddMonoidHom (P.fineTranslationHom n m) ∉
                     AddSubgroup.zmultiples (planeWave q),
                   bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace θ χ := by
-  have _ := @Representation.realBlochProj_comp.{0, 0, 0}
-  have _ := @AddChar.restrictCoset_image_blochPair_mem_nonzeroBlochPairs_iff.{0, 0}
-  have _ := @AddChar.mem_nonzeroBlochPairs_of_restrictCoset_image.{0, 0}
-  have _ := @translationAverage_map_mulVec_planeWaveField.{0}
-  have _ := @hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge
-  have _ := @towerTranslationHom_zero_eq_comp
-  sorry
+  refine .of_forall fun P n m q _ θ hθ ↦ ?_
+  have hs := AddChar.blochPairsAbove_nonzeroBlochPairs_subset (φ := P.fineTranslationHom n m)
+    (ψ₀ := planeWave θ)
+  rw [← planeWaveSymbol_comp_planeWaveAverage
+      (P.analyticAt_windowBareLevelFunctional n m q).contDiffAt θ,
+    ((hasPlaneWaveFibreSum_bareCosetFunctionalOn _ θ hs).congr
+      (P.windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq n m hθ)).planeWaveSymbol_eq,
+    AddChar.sum_indicator_blochPair_mem _ hs]
+  refine congrArg _ (sum_congr (filter_congr fun χ _ ↦ ?_) fun _ _ ↦ rfl)
+  rw [AddChar.blochPair_mem_blochPairsAbove_nonzeroBlochPairs_iff, hθ]
 
 open scoped Classical in
 /-- **On each torus, the symbols of the bare level on the cosets of `p` and the coset sums of the

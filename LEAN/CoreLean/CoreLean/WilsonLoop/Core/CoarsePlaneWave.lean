@@ -215,6 +215,18 @@ theorem planeWaveSymbol_comp_kerAverage {F : (Fin 4 × Site K → E) → ℝ} (h
     planeWaveSymbol (F ∘ kerAverage E φ ψ₀) θ = planeWaveSymbol F θ :=
   planeWaveSymbol_comp_fieldMatrixMap hF (translationAverage_map_mulVec_planeWaveField hθ)
 
+/-- **The average over `φ(ker ψ₀)` fixes the fields invariant under the translations `T_θ` of a
+plane wave above `ψ₀`**: if `ψ_θ ∘ φ = ψ₀`, then `φ(ker ψ₀) ⊆ ker ψ_θ`, so that the average over
+`φ(ker ψ₀)` of the average `P_θ B` over `ker ψ_θ` is `P_θ B`. -/
+theorem kerAverage_planeWaveAverage {φ : H →+ Site K} {ψ₀ : AddChar H ℂ} {θ : Site K}
+    (hθ : (planeWave θ).compAddMonoidHom φ = ψ₀) (B : Fin 4 × Site K → E) :
+    kerAverage E φ ψ₀ (planeWaveAverage E θ B) = planeWaveAverage E θ B := by
+  refine fieldMatrixMap_translationAverage_of_forall fun s hs b ↦ ?_
+  obtain ⟨τ, hτ, rfl⟩ := AddSubgroup.mem_map.1 hs
+  refine fieldMatrixMap_translationAverage_add_of_mem B (AddChar.mem_ker.2 ?_) b
+  rw [← AddChar.compAddMonoidHom_apply, hθ]
+  exact AddChar.mem_ker.1 hτ
+
 /-- **The average over `φ(ker ψ₀)` is invariant under the translations of `φ(ker ψ₀)`.** -/
 theorem fieldEquiv_translation_kerAverage {φ : H →+ Site K} {ψ₀ : AddChar H ℂ} {τ : H}
     (hτ : τ ∈ ψ₀.ker) (B : Fin 4 × Site K → E) :
