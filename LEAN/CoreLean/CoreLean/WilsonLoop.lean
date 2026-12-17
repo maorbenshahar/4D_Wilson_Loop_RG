@@ -779,6 +779,7 @@ import CoreLean.WilsonLoop.Core.VertexInverse
 import CoreLean.WilsonLoop.Core.VertexNumerator
 import CoreLean.WilsonLoop.Core.VertexSymbols
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
+import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
 import CoreLean.WilsonLoop.Core.WalkParameterBound
@@ -861,6 +862,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Mul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
