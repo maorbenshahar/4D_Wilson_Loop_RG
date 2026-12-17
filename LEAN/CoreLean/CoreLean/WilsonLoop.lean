@@ -488,6 +488,7 @@ import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
 import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
+import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RDecomposition
