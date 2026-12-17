@@ -165,11 +165,13 @@ variable {d₀ : Data S N} {V : E → Config N (SequenceAverages.N0 S)}
 include h
 
 omit [NeZero N] in
+/-- **`Q^*` is analytic in the pair**: the transpose of the analytic `Q` for the pairings. -/
 theorem analyticAt_qseqStar_apply (μ : LBond S → Mat) :
     AnalyticAt ℝ (fun t ↦ QseqStar S d₀.inN d₀.log (V t) μ) t₀ :=
   analyticAt_transpose_apply _ _ _ h.analyticAt_qseq μ
 
 omit [NeZero N] in
+/-- **`Q'^*` is analytic in the pair**: the transpose of the analytic `Q'` for the pairings. -/
 theorem analyticAt_qpseqStar_apply (μ : BPt S → Mat) :
     AnalyticAt ℝ (fun t ↦ QpseqStar S d₀.inN d₀.log (V t) μ) t₀ :=
   analyticAt_transpose_apply _ _ _ h.analyticAt_qpseq μ

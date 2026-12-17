@@ -14,8 +14,8 @@ and the operators are real-analytic functions of the link variables".
 This file proves that analyticity once, along continuous linear families of fields and currents
 (`eventually_analyticAt_levelStepGamma_chainLandauConfig`), from that of the matrix elements of
 `Γ^{(j)}` on the block, the real parts of the form of the step on the chart
-(`eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig`, from the three terms of the
-form, `Core/StepFormTermsAnalytic.lean`, whose analyticity is sorried): near `(1, 0)` the operator
+(`eventually_isCosetAnalyticForm_stepUnitForm`, from the three terms of the form,
+`Core/StepFormTermsAnalytic.lean`, whose analyticity is sorried): near `(1, 0)` the operator
 commutes with `T_p` and so preserves the block (`isKerIntertwining_levelStepGamma`).  It
 reads off its two uses:
 
@@ -35,8 +35,6 @@ built from global inverses.
 
 ## Main statements
 
-* `ZeroCouplingSetting.eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig`: the form of
-  the form of the step on the chart of the block of a coset `𝒪 ≠ ℤp` is real analytic.
 * `ZeroCouplingSetting.eventually_analyticAt_levelStepGamma_chainLandauConfig`:
   **`Γ^{(j)}(U(ℓ x), κ x)` is real analytic in `x` at `0` on the block of a coset `𝒪 ≠ ℤp`**,
   for continuous linear families `ℓ` of fields and `κ` of currents invariant under `T_p`.
@@ -65,66 +63,6 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 namespace ZeroCouplingSetting
 
-/-- **The matrix elements of `Γ^{(j)}(U(ℓ x), κ x)` on the block of a coset `𝒪 ≠ ℤp` are real
-analytic** (Supplement `S-sec:symbols`, "Cosets", `S-prop:current-terms`(c)), in the regime, on
-every torus of the chain which admits the step `n + 1`, under the hypotheses of
-`eventually_analyticAt_levelStepGamma_chainLandauConfig`: for `v`, `w` in the block on
-`O = {𝒪, -𝒪}`, `x ↦ Re Δ^{(j)}(U(ℓ x), κ x)(C v, C w)` is real analytic at `0`, where
-`C = P ∘ lieForm` is the chart of the data of the level at `U(ℓ x)` (`UnitFormData.proj`).  This
-is the matrix element `⟪Γ^{(j)}(U(ℓ x), κ x) v, w⟫` (`UnitFormData.inner_starGammaOf_toLp`), so the
-statement is the analytic core of `eventually_analyticAt_levelStepGamma_chainLandauConfig`, and
-equivalent to it: near `0` the operator preserves the block (`isKerIntertwining_levelStepGamma`),
-and a family in a finite-dimensional subspace is analytic iff its matrix elements are
-(`AnalyticAt.of_inner_of_eventually_mem`).
-
-The statement is `IsCosetAnalyticForm` for the form of the step
-(`eventually_isCosetAnalyticForm_stepUnitForm`): the form is the symmetrisation of the sum of its
-three terms, the first read on the block of `𝒪` through `G₁(U, c)`
-(`eventually_isCosetAnalyticForm_stepBlockForm`), the second through the operator `H₁(U)` of the
-pair on the whole space (`eventually_isCosetAnalyticForm_stepCurrentForm`), the third the
-gauge-fixing form (`eventually_isCosetAnalyticForm_unitGaugeForm`); the three are sorried, with
-their proof sketches.
-
-**The current term (tentative source error, corrected).**  The Supplement's `Δ^{(k)}(U, j)` reads
-`H₁(U, j)` in the second term; on the coset `ℤp`, where the gauge parameter `φ` jumps at `U = 1`
-("Cosets", the constant `0`-forms), the part `h + K(U, c) = 𝐇 + K(U, c - J(U))` of `G₁(U, c)⁻¹`
-jumps for `c ≠ J(U)`, and this statement would fail for `c ≠ 0` (checked numerically on an `SU(2)`
-model).
-`stepUnitForm` freezes `H₁` at `(U, J(U))`, which leaves the form at `c = 0` and at `c = J(U)`
-unchanged; see its docstring. -/
-theorem eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-        (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-          LieSpace G.lieInput_of_compactSpace))
-        {H : Type*} [AddCommGroup H] [Fintype H]
-        (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
-        (∀ x, ∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ (ℓ x) = ℓ x) →
-          ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j (hj : j ≤ n) (κ : F →L[ℝ] P.LevelCurrents n m j hj),
-            (∀ x, ∀ y ∈ ψ₀.ker, ∀ μ z,
-              (κ x).ofLp (μ, P.levelFineTranslationHom n m j hj (θ y) + z) = (κ x).ofLp (μ, z)) →
-            ∀ v ∈ ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
-                ((P.levelTranslationHom n m j).comp θ)
-                (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O,
-            ∀ w ∈ ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
-                ((P.levelTranslationHom n m j).comp θ)
-                (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O,
-            AnalyticAt ℝ (fun x ↦ (stepUnitForm G.lieInput_of_compactSpace
-              (P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x)))
-              (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ (κ x))
-              ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).proj
-                (lieForm G.lieInput_of_compactSpace _ (WithLp.ofLp v)))
-              ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).proj
-                (lieForm G.lieInput_of_compactSpace _ (WithLp.ofLp w)))).re) 0 := by
-  filter_upwards [eventually_isCosetAnalyticForm_stepUnitForm G L]
-    with P h n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
-  have h' := h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
-  beta_reduce at h'
-  -- the two sides agree with reducible unfolding; at the default transparency `exact` unfolds the
-  -- forms and exceeds the recursion depth
-  with_reducible_and_instances exact h'
-
 /-- **`Γ^{(j)}(U(ℓ x), κ x)` is real analytic in `x` at `0` on the block of a coset `𝒪 ≠ ℤp`**
 (Supplement `S-sec:symbols`, "Cosets": "On a nonzero fibre at `U = 1`, `D` and `D̄` are injective
 … The spaces are finite-dimensional, a `T_p`-invariant background preserves them, and the
@@ -144,7 +82,7 @@ Near `0` the operator commutes with `T_p` (`isKerIntertwining_levelStepGamma`: t
 the regime), so it preserves the block (`IsKerIntertwining.mem_blochBlock`), which is
 finite-dimensional; its matrix elements on the block are the real parts of the form of the step on
 the chart (`UnitFormData.inner_starGammaOf_toLp`), analytic by
-`eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig`, and a family with values in a
+`eventually_isCosetAnalyticForm_stepUnitForm`, and a family with values in a
 finite-dimensional subspace is analytic where its matrix elements are
 (`AnalyticAt.of_inner_of_eventually_mem`). -/
 theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
@@ -168,7 +106,7 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
               P.levelStepGamma n m j hj (P.chainLandauConfig n m (ℓ x)) (κ x) v) 0 := by
   filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
-    eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig]
+    eventually_isCosetAnalyticForm_stepUnitForm G L]
     with P hP hPG hPR hF n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv
   -- near `0`, `Γ^{(j)}(U(ℓ x), κ x)` commutes with the translations of `T_p`, so it preserves the
   -- Bloch blocks (`IsKerIntertwining.mem_blochBlock`)

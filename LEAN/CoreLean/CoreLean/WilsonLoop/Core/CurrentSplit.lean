@@ -81,11 +81,18 @@ With these, the symbol of the term of the current is `currentStepSymbol`
   `𝓕`, is in `Core/CurrentStepOneLoop.lean`.  The source's `τ = Q_{j+1} Θ₁` and
   `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T` come with the second equality `j₁ = Q_{j+1}^T Δ_{j+1} B` of
   `S-eq:current-leg`, which is not yet stated for `windowCurrentLeg`.
+* **The vertex and the loop are those of the corrected form.**  `𝓕` is built with the form of
+  the step `stepUnitForm`, whose current term keeps `H₁` at `(U, J(U))`: with `H₁(U, j)`, as the
+  source writes `S-prop:current-terms`(b), `𝓕` is not `C¹` at `(1, 0)` on the cosets `𝒪 ≠ ℤp` (a
+  tentative source error, see `stepUnitForm`).  So `Θ(U)` reads `H₁(U, J(U))` in place of
+  `H₁(U, 0)`, and `Θ₁` gains the term of `∂_j H₁[𝐇(1) A₁]`, which in the current term cancels the
+  part `K(1, 𝐇(1) A₁)` of `∂_U h(1)[A₁]`, `G₁(U, J(U))⁻¹` containing no `φ`; and `𝓕_{jj}` lacks the
+  quadratic part `-2 ⟨∂_j H₁[j] h C̃^{(2)}(B'), j⟩` of the term of the current.
 * **`K(U, j)` along the leg.**  `𝓕` is built with the symmetric `K(U, j)` of `stepUnitForm`.  At
   `U = 1` the antisymmetric part of the source's form vanishes on the currents `𝐇(1) A₁`
   (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`, in
-  `Core/HessianDifferenceOne.lean`), so that `𝓕_{jj}[j₁, j₁]` is the source's as soon as the leg is
-  such a current, which is `eventually_windowCurrentLeg_eq_hessLin`.
+  `Core/HessianDifferenceOne.lean`), so that the symmetrisation does not change `𝓕_{jj}[j₁, j₁]`
+  as soon as the leg is such a current, which is `eventually_windowCurrentLeg_eq_hessLin`.
 * **The derivative of `J` at `1`** is taken in the coordinates of the values of the links, in every
   direction (`Config.hasFDerivAt_current_of_eq_one`, in `Core/CurrentDerivative.lean`): the
   linearisation `A₁` of `U(B)` is not known to take its values in `𝔤^c`, and the projection onto

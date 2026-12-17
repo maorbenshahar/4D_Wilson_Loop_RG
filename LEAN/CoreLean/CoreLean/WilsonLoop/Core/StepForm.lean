@@ -12,8 +12,9 @@ Supplement `S-prop:current-terms`, step (b): for a fine `1`-form `j`, `Δ^{(k)}(
 with `G_1⁻¹` replaced by `h + DRD^* + 𝖺Q^*Q + X(U, j)` (`PairConcrete.Data.stepG1`) and `J` by
 `j`; by step (a), `Δ^{(k)}(U, J(U)) = Δ^{(k)}(U)`.  Here the operator `H_1` of the second term is
 kept at the current of the pair, `H₁(U, J(U))`, where the source would read `H₁(U, j)`: a tentative
-correction of the source, which leaves the form at `j = 0` and `j = J(U)` unchanged and makes
-`S-prop:current-terms`(c) hold on the cosets `𝒪 ≠ ℤp` (see `stepUnitForm`).
+correction of the source, which leaves the form at `j = 0` and `j = J(U)` unchanged, so that
+`S-prop:current-terms`(c) can hold on the cosets `𝒪 ≠ ℤp` (checked numerically in a model; the
+analyticity is the sorried leaves of `Core/StepFormTermsAnalytic.lean`; see `stepUnitForm`).
 
 The form `eq:unit-form` reads the pair through the operator `G_1`, with
 `H_1 = G_1 Q^*(Q G_1 Q^*)⁻¹`, and through the current in the pairing of its second term.  This

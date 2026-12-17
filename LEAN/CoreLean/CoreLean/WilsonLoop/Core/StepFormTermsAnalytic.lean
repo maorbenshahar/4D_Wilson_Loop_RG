@@ -16,9 +16,8 @@ chain for the step `n + 1`, at the level `j ≤ n`, the form `Δ^{(j)}(U, c)` of
 `⟨B, ((Q G₁(U, c) Q^*)ᴰ - 𝖺) B'⟩ - 2 ⟨H₁(U, J(U)) h C̃^{(2)}(B, B'), c⟩ + 𝐆^{(2)}(B, B')`.
 
 The analyticity of the form on the chart of the Bloch block of a coset `𝒪 ≠ ℤp`, along continuous
-linear families of fields and invariant currents near `(U, c) = (1, 0)`
-(`eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig`), is a property of a family of
-forms of the steps (`ZeroCouplingSetting.IsCosetAnalyticForm`) which is stable under sums, real
+linear families of fields and invariant currents near `(U, c) = (1, 0)`, is a property of a family
+of forms of the steps (`ZeroCouplingSetting.IsCosetAnalyticForm`) which is stable under sums, real
 multiples and transposition.  This file names it, proves these closure properties, and reduces
 the analyticity of the form of the step to that of its three terms, which are of different
 natures:
@@ -219,10 +218,25 @@ theorem eventually_isCosetAnalyticForm_unitGaugeForm [ConnectedSpace G.carrier] 
 
 variable (G L) in
 /-- **The form of the step is analytic on the cosets** (Supplement `S-sec:symbols`, "Cosets";
-`S-prop:current-terms`(c)), in the regime: it is the symmetrisation of the sum of its three terms
-(`unitFormWith`), each analytic on the cosets (`eventually_isCosetAnalyticForm_stepBlockForm`,
+`S-prop:current-terms`(c)), in the regime: for `v`, `w` in the block of a coset `𝒪 ≠ ℤp`,
+`x ↦ Re Δ^{(j)}(U(ℓ x), κ x)(C v, C w)` is real analytic at `0`.  These are the matrix elements
+`⟪Γ^{(j)}(U(ℓ x), κ x) v, w⟫` (`UnitFormData.inner_starGammaOf_toLp`), so the statement is the
+analytic core of `eventually_analyticAt_levelStepGamma_chainLandauConfig`, and equivalent to it:
+near `0` the operator preserves the block (`isKerIntertwining_levelStepGamma`), and a family in a
+finite-dimensional subspace is analytic iff its matrix elements are
+(`AnalyticAt.of_inner_of_eventually_mem`).
+
+The form is the symmetrisation of the sum of its three terms (`unitFormWith`), each analytic on
+the cosets (`eventually_isCosetAnalyticForm_stepBlockForm`,
 `eventually_isCosetAnalyticForm_stepCurrentForm`,
-`eventually_isCosetAnalyticForm_unitGaugeForm`). -/
+`eventually_isCosetAnalyticForm_unitGaugeForm`).
+
+**The current term (tentative source error, corrected).**  The Supplement's `Δ^{(k)}(U, j)` reads
+`H₁(U, j)` in the second term; on the coset `ℤp`, where the gauge parameter `φ` jumps at `U = 1`
+("Cosets", the constant `0`-forms), the part `h + K(U, c) = 𝐇 + K(U, c - J(U))` of `G₁(U, c)⁻¹`
+jumps for `c ≠ J(U)`, and this statement would fail for `c ≠ 0` (checked numerically on an `SU(2)`
+model).  `stepUnitForm` keeps `H₁` at `(U, J(U))`, which leaves the form at `c = 0` and at
+`c = J(U)` unchanged; see its docstring. -/
 theorem eventually_isCosetAnalyticForm_stepUnitForm [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsCosetAnalyticForm.{u, v} fun d c ↦
       stepUnitForm G.lieInput_of_compactSpace d c := by

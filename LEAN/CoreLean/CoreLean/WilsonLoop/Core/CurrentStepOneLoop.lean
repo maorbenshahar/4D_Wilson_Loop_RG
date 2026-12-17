@@ -117,11 +117,16 @@ The planned proof is that of the source.  (c) The leg is `j₁ = 𝐇(1) A₁`
 (`eventually_windowCurrentLeg_eq_hessLin`), which is `Q_{j+1}^T Δ_{j+1} B` by the Lagrange condition
 of the minimiser `H_{j+1} B`; the vertex `⟨j₁ B, Θ₁ B⟩` and the loop `½ 𝓕_{jj}[j₁, j₁]` then have
 the symbols `Δ̂^* τ + τ^* Δ̂` and `Δ̂^* R̃ Δ̂`, with `τ` the symbol of `Q_{j+1} Θ₁` and `R̃` that of
-`Q_{j+1} 𝓕_{jj} Q_{j+1}^T`; along the leg, `𝓕_{jj}` built with the symmetric `K(U, j)` is the
-source's (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`), and
-`K(U, J(U)) = 𝐇 - h` (`hessianDifference_current_of_connected`).  (d) By `S-eq:theta-trace`, `Θ₁`
-and `𝓕_{jj}` are traces of products of the symbols of the regular factors and of the singular
-factors, whose products with the regular factors keep their degrees
+`Q_{j+1} 𝓕_{jj} Q_{j+1}^T`; along the leg, the symmetric `K(U, j)` does not change `𝓕_{jj}`
+(`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`), and
+`K(U, J(U)) = 𝐇 - h` (`hessianDifference_current_of_connected`).  `Θ₁` and `𝓕_{jj}` are those of
+the corrected form of the step (`stepUnitForm`, `H₁` kept at `(U, J(U))`, a tentative source
+error): `Θ(U)` reads `H₁(U, J(U))`, so that `Θ₁` gains the term of `∂_j H₁[𝐇(1) A₁]` (which in the
+current term cancels the part `K(1, 𝐇(1) A₁)` of `∂_U h(1)[A₁]`), and `𝓕_{jj}` lacks the
+contribution of the quadratic part `-2 ⟨∂_j H₁[j] h C̃^{(2)}(B'), j⟩` of `Δ(1, j)`; the counting
+of the singular factors is unchanged.  (d) By
+`S-eq:theta-trace`, `Θ₁` and `𝓕_{jj}` are traces of products of the symbols of the regular
+factors and of the singular factors, whose products with the regular factors keep their degrees
 (`IsOneLoopIntegrandSum.bilinear`); at `U = 1` the gauge parameter `φ` is the singular factor
 `(∂^T ∂)⁻¹ ∂^T` on the non-constant modes
 (`PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one`), and the coset sums of
@@ -259,7 +264,9 @@ the minimal form, with vertices and a loop which have the bounds of steps (d)–
 (`CurrentPolarisationSplit`).  In the source the leg is `j₁ = Q_{j+1}^T Δ_{j+1} B`
 (`S-eq:current-leg`), the vertex `τ = Q_{j+1} Θ₁` and the loop `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`,
 bounded by `S-lem:one-loop-lipschitz` and `S-lem:coercive-step`, and `τ` annihilates the
-gradients because `Θ₁` does (step (e)).
+gradients because `Θ₁` does (step (e)).  `Θ₁` and `𝓕_{jj}` are those of the corrected form of the
+step (`stepUnitForm`, `H₁` kept at `(U, J(U))`, a tentative source error; see
+`exists_planeWaveSymbol_vertex_add_loop_eq_torusMean`).
 
 The coset sums are means of one-loop integrands of total degree at most `2`
 (`exists_planeWaveSymbol_vertex_add_loop_eq_torusMean`), which converge to their integrals
