@@ -205,8 +205,7 @@ theorem eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm
   have _ := @exists_sub_torusMomentum_mem_cubicLattice.{0}
   have _ := @finiteVolumeSum_add_of_mem_cubicLattice.{0, 0}
   have _ := @basePhaseSignedPerm_add_of_mem_cubicLattice.{0}
-  have _ := @RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer
-  have _ := @RetainedSmallField.SignedPerm.D0_config
+  have _ := @feynmanGaugeCosetFunctional_comp_fieldEquiv
   sorry
 
 /-- **`Ψ_F` is covariant under the signed permutations** (Supplement, the remark after

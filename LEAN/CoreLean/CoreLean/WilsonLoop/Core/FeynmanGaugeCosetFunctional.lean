@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
+import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 
 /-!
 # The Feynman gauge functional on the cosets of a torus
@@ -33,6 +34,8 @@ on the tori of large side it is the sum `Π^K(p_q)` of `S-lem:infinite-volume`
   `feynmanGaugeIntegrandSymbol`.
 * `eventually_planeWaveSymbol_feynmanGaugeCosetFunctional_eq_finiteVolumeSum`: on the tori of
   large side the symbol of `B_F` at a label `q ≠ 0` is `Π^K(p_q)`.
+* `feynmanGaugeCosetFunctional_comp_fieldEquiv`: `B_F` is invariant under the symmetries of the
+  lattice, `B_F^{Rq} ∘ h = B_F^q` (sorried).
 
 ## References
 
@@ -123,5 +126,24 @@ theorem eventually_planeWaveSymbol_feynmanGaugeCosetFunctional_eq_finiteVolumeSu
   (isTorusSymbolOf_feynmanGaugeIntegrandSymbol hG).eventually_torusMean_eq.mono fun K hK q hq ↦ by
     rw [(hasPlaneWaveFibreSum_feynmanGaugeCosetFunctional hG q).planeWaveSymbol_eq, ← hK q hq,
       finiteVolumeSum]
+
+/-- **The Feynman gauge functional is invariant under the symmetries of the lattice** (Supplement,
+the remark after `S-lem:angular-coefficient`: "`B_F` is invariant under the lattice symmetries";
+Core `prop:polarisation`(ii)): for a symmetry `h : x ↦ R x + t` of the torus,
+`B_F^{Rq}(h B) = B_F^q(B)` for every field `B`, `B_F^q` the functional on the cosets of the label
+`q` (`feynmanGaugeCosetFunctional`) and `h B` the transported field (`LatticeSymm.fieldEquiv`).
+
+The proof to be written: the symmetry conjugates the translations, `h T_s h⁻¹ = T_{R s}`, so it
+carries the average `P_q` over the translations which fix `ψ_q` to `P_{Rq}` and the cosets and
+Bloch blocks of `q` to those of `R q`; the Hessian `𝐇` of the action, the covariant derivative
+`D` at `U = e^{ib}` and the projections `Q₀`, `P₀` onto the cosets `ℤp` are covariant
+(`(h_* 𝐇)(h b) = 𝐇(b)`), so the determinants of the blocks agree. -/
+theorem feynmanGaugeCosetFunctional_comp_fieldEquiv (h : LatticeSymm K) (q : Site K) :
+    feynmanGaugeCosetFunctional hG (h.linearPart.piLinearEquiv (ZMod K) (ZMod K) q) ∘
+        h.fieldEquiv (LieSpace hG) = feynmanGaugeCosetFunctional hG q := by
+  -- the route: the covariance of the Hessian and of `D` under the signed permutations
+  have _ := @RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer
+  have _ := @RetainedSmallField.SignedPerm.D0_config
+  sorry
 
 end CoreLean.WilsonLoop
