@@ -60,6 +60,7 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices

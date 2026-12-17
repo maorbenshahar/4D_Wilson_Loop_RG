@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
@@ -229,14 +230,18 @@ theorem contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol {ℓ ξ : Euclidean
 /-- **The integrand vanishes at `ξ = 0`** (Supplement `S-prop:bare-polarisation`, Step 2: "Since
 `J₀ = 0`, `I` is the integrand of `½ Tr(S_D D₀ᵀ 𝒩₀(J₂))` plus `I_lin + I_quad` … the term of `J₂`
 vanishes for every `ℓ`. Finally `J₁ = 𝐇₀ b` has the symbol `O(|ξ|²)`"): at each `ℓ ≢ 0`,
-`½ 𝓜(ℓ, 0) = 0`.  At `ξ = 0`, `Ĵ₁(0) = 0`, so that `I_lin = θ₁(ℓ, 0)[b̂, Ĵ₁(0)]` and `I_quad`,
-quadratic in `𝒩₀(J₁)`, vanish, and the term of `J₂` vanishes by `Tr ad = 0`.
+`½ 𝓜(ℓ, 0) = 0`.
 
-**Sorried**: the identity `𝐇 D = 𝒩_U(J)` and the factorisation `𝒩₀(j) = Σ_ν A_ν(j) ⊗ n_ν(ℓ)`
-are not formalised. -/
+The vertices at `ξ = 0` are the derivatives at the constant fields, along one direction of `𝔤`.
+These fields are flat, so `J = 0` and `𝐇 D = 𝒩_U(J) = 0` there; hence the vertices of
+`𝐇_S D`, and with them those of the factor family, vanish at `ξ = 0`
+(`oneLoopSymbol_bareFeynmanGaugeFactorSymbols_zero_right`).  In the source's terms the three
+pieces vanish: `Ĵ₁(0) = 0` kills `I_lin` and `I_quad`, and the term of `J₂` vanishes without the
+use of `Tr ad = 0`, since `J₂` vanishes at these fields. -/
 theorem feynmanGaugeFactorIntegrandSymbol_zero_right {ℓ : EuclideanSpace ℝ (Fin 4)}
     (hℓ : 0 < momentumDist ℓ) : feynmanGaugeFactorIntegrandSymbol hG ℓ 0 = 0 := by
-  sorry
+  rw [feynmanGaugeFactorIntegrandSymbol, oneLoopSymbol_bareFeynmanGaugeFactorSymbols_zero_right hG
+    (Complex.ofReal_ne_zero.2 (Del0_ofLp_pos hℓ).ne'), smul_zero]
 
 /-- **The derivative in `ξ` of the integrand vanishes at `ξ = 0`** (Supplement
 `S-prop:bare-polarisation`, Step 2, as `feynmanGaugeFactorIntegrandSymbol_zero_right`): at each
@@ -244,7 +249,11 @@ theorem feynmanGaugeFactorIntegrandSymbol_zero_right {ℓ : EuclideanSpace ℝ (
 `Ĵ₁(ξ) = O(|ξ|²)`, so that `Ĵ₁(0) = 0` and `DĴ₁(0) = 0`; `I_quad = O(|ξ|⁴)`; and the term of `J₂`
 vanishes for every `ξ`.
 
-**Sorried**: as `feynmanGaugeFactorIntegrandSymbol_zero_right`. -/
+**Sorried**: the vertices of first order vanish at `ξ = 0`
+(`vanishesAtZeroMomentum_bareFeynmanGaugeFactorSymbols_comp`), so the derivative of the bubble
+vanishes there; the derivative in `ξ` of the tadpole `Σ_a tr s₂(ℓ, ξ)_{μν a}` at `ξ = 0` needs the
+defect identity `𝐇 D = 𝒩_U(J)` to first order in `ξ` (`Ĵ₁(ξ) = O(|ξ|²)`) and `Tr ad = 0`, which
+are not formalised. -/
 theorem hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero {ℓ : EuclideanSpace ℝ (Fin 4)}
     (hℓ : 0 < momentumDist ℓ) :
     HasFDerivAt (feynmanGaugeFactorIntegrandSymbol hG ℓ)
