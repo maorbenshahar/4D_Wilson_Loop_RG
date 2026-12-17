@@ -27,7 +27,8 @@ nonempty (`SeqDom.detSet_nonempty`).
 * `CoreLean.MultiscaleAverages.Mpow_one`: `M^j(1) = 1` for a logarithm with `log 1 = 0`.
 * `CoreLean.SequenceOperators.Qpseq_one_star`, `Qpseq_one_const`: `Q'(1)` commutes with the
   conjugate transpose and reproduces the constants.
-* `CoreLean.SequenceOperators.D0L_one_star`, `piF0_star`: so do `D_1` and the compression `π`.
+* `CoreLean.SequenceOperators.D0L_one_star`, `piF0_star`, `piF1_star`: so do `D_1` and the
+  compressions `π`.
 * `CoreLean.SequenceOperators.pairForm0_star_DeltaP_one`: the form of `Δ'_𝖺(1)` on `(λ^*, λ)`.
 * `CoreLean.SequenceOperators.eq_zero_of_pairForm0_star_DeltaP_one`: it is definite.
 
@@ -215,6 +216,14 @@ theorem piF0_star (ΩD : Set (Site n)) (l : Form0 N n) :
   funext x
   by_cases hx : x ∈ ΩD <;>
     simp [piF0, hx, Matrix.star_eq_conjTranspose, proj_conjTranspose]
+
+/-- **The compression of `1`-forms commutes with the conjugate transpose**
+(`proj_conjTranspose`). -/
+theorem piF1_star (ΩD : Set (Site n)) (A : Form1 N n) :
+    piF1 hG ΩD (star A) = star (piF1 hG ΩD A) := by
+  funext μ x
+  by_cases hx : x ∈ bondsOf ΩD μ <;>
+    simp [piF1, hx, Matrix.star_eq_conjTranspose, proj_conjTranspose]
 
 end Differences
 
