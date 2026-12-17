@@ -36,6 +36,8 @@ that complex operators may be analytic in a real parameter.
 * `AnalyticAtMapsTo.eventually_disjoint_ker`: injectivity on `p` persists near `t₀`.
 * `AnalyticAtMapsTo.drazinInverse`: **the Drazin inverses of an analytic family of endomorphisms
   are analytic on every invariant subspace on which the value at `t₀` is injective.**
+* `AnalyticAt.of_inner_of_eventually_mem`: a family with values in a finite-dimensional subspace
+  of a real inner product space is analytic where its inner products with the subspace are.
 
 ## Implementation notes
 
@@ -304,5 +306,29 @@ theorem drazinInverse (hf : AnalyticAtMapsTo 𝕜 f p p t₀) (hinj : Disjoint p
 end Drazin
 
 end AnalyticAtMapsTo
+
+/-! ### Families with values in a finite-dimensional subspace of an inner product space -/
+
+section Inner
+
+variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V]
+  [InnerProductSpace ℝ V] {t₀ : E}
+
+/-- **A family with values in a finite-dimensional subspace is analytic where its inner products
+with the subspace are**: if `g t ∈ p` for `t` near `t₀` and every `t ↦ ⟪w, g t⟫`, `w ∈ p`, is
+analytic at `t₀`, then so is `g`.  Near `t₀`, `g t = Σ_i ⟪b_i, g t⟫ b_i` in an orthonormal basis
+`b` of `p`.  For `p` a block of an operator family which preserves it, this reduces the
+analyticity of `t ↦ A t v` to that of the matrix elements of `A t` on the block. -/
+theorem AnalyticAt.of_inner_of_eventually_mem {p : Submodule ℝ V} [FiniteDimensional ℝ p]
+    {g : E → V} (hgp : ∀ᶠ t in 𝓝 t₀, g t ∈ p)
+    (hg : ∀ w ∈ p, AnalyticAt ℝ (fun t ↦ inner ℝ w (g t)) t₀) : AnalyticAt ℝ g t₀ := by
+  set b := stdOrthonormalBasis ℝ p
+  refine (Finset.analyticAt_fun_sum Finset.univ fun i _ ↦
+    (hg _ (b i).2).smul (analyticAt_const (v := ((b i : p) : V)))).congr ?_
+  filter_upwards [hgp] with t ht
+  have e := congrArg Subtype.val (b.sum_repr' ⟨g t, ht⟩)
+  simpa only [Submodule.coe_sum, Submodule.coe_smul, Submodule.coe_inner, Pi.smul_apply'] using e
+
+end Inner
 
 end

@@ -40,6 +40,9 @@ Bloch blocks `X_𝒪` of the pairs `{𝒪, -𝒪}`
   telescopes to the terms of `ℤp` plus `F_{n+1} - F_0 + 𝒥_{n+1}`.
 * `isInvariant_torusUnitData`: the data of the torus are invariant under the symmetries of
   `T^{(j+1)}` which fix the configuration.
+* `UnitFormData.isKerIntertwining_starGammaOf`: `Γ_β = C^* β C` commutes with `T_p` for every
+  symmetric form `β` invariant under `T_p`; `UnitFormData.isKerIntertwining_starGamma` is its case
+  at the form of the unit lattice.
 
 ## Implementation notes
 
@@ -122,14 +125,27 @@ theorem isKerIntertwining_centralMap :
   isKerIntertwining_iff_commute.2 fun y hy ↦ LinearMap.ext fun f ↦
     centralMap_coarseRep hS hr hVG hl (hinv y hy) hL hm φ rfl f
 
+/-- **`Γ_β = C^* β C` commutes with the translations `T_p`** when the data and the symmetric form
+`β` are invariant under them, in a real setting (Supplement `S-sec:symbols`, "Cosets";
+`starGammaOf_commute_starRep`). -/
+theorem isKerIntertwining_starGammaOf (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
+    {β : LinearMap.BilinForm ℂ (Form1 N (L * m))} (hβ : β.IsSymm)
+    (hβinv : ∀ y ∈ ψ₀.ker, ∀ X X' : Form1 N (L * m),
+      β (((LatticeSymm.translation (φ y)).scale L).formPullback d.config X)
+        (((LatticeSymm.translation (φ y)).scale L).formPullback d.config X') = β X X') :
+    (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
+      (d.starGammaOf hG β) :=
+  isKerIntertwining_iff_commute.2 fun y hy ↦
+    starGammaOf_commute_starRep hS hr hVG hl (hinv y hy) hL hm hV hβ (hβinv y hy) φ rfl
+
 /-- **The form `Γ` commutes with the translations `T_p`** when the data are invariant under them,
-in a real setting (Supplement `S-sec:symbols`, "Cosets"; `inner_starGamma_starRep`). -/
+in a real setting (Supplement `S-sec:symbols`, "Cosets"; `isKerIntertwining_starGammaOf` at the
+form of the unit lattice). -/
 theorem isKerIntertwining_starGamma (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) :
     (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
       (d.starGamma hG) :=
-  isKerIntertwining_iff_commute.2 fun y hy ↦
-    (d.sets.isUnitary_starRep hS φ).commute_of_inner_map_map
-      (inner_starGamma_starRep hS hr hVG hl (hinv y hy) hL hm hV φ rfl)
+  isKerIntertwining_starGammaOf hr hVG hl hL hm hinv hV isSymm_unitForm
+    fun y hy ↦ (hinv y hy).unitForm_formPullback
 
 /-- **`log Z` is the sum of its restrictions to the Bloch cosets** (Supplement
 `S-prop:one-loop-window`, Step 1: "each `log Z^{(j)}` is the sum of its restrictions to the fields

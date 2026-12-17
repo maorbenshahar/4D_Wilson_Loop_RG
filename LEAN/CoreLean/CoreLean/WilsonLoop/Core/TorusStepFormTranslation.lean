@@ -22,6 +22,10 @@ the background".
 
 ## Main statements
 
+* `CoreLean.ConcretePairing.pairForm1_translateForm`: the translations preserve the pairing of the
+  `1`-forms.
+* `CoreLean.StraightExtension.translateForm_neg_eq_symm`: the translation by `-t` is the inverse
+  of that by `t`.
 * `CoreLean.WilsonLoop.isoData_torusFineSymm_translation`, `torusFinePullback_translation`,
   `torusLayerPullback_translation`, `translate_shift_inv_torusFineSymm_translation`: the lift of a
   translation acts by plain translations.
@@ -53,14 +57,15 @@ theorem ConcretePairing.pairForm1_translateForm {n : ℕ} [NeZero n] (a : ℂ) (
     ← RetainedSmallField.SignedPerm.isoForm_idPerm t 1 B]
   exact RetainedSmallField.SignedPerm.idPerm.pairForm1_isoForm t 1 a A B
 
-namespace WilsonLoop
-
-/-- The translation of the `1`-forms by `-t` is the inverse of that by `t`. -/
-theorem translateForm_neg_eq_symm {n : ℕ} (t : Site n) :
+/-- The translation of the `1`-forms by `-t` is the inverse of that by `t` (pointwise:
+`translateForm_neg`, `translateForm_symm_apply`). -/
+theorem StraightExtension.translateForm_neg_eq_symm {n : ℕ} (t : Site n) :
     StraightExtension.translateForm (N := N) (-t) = (StraightExtension.translateForm t).symm := by
   ext B μ z
   rw [StraightExtension.translateForm_apply, StraightExtension.translateForm_symm_apply,
     sub_neg_eq_add]
+
+namespace WilsonLoop
 
 open StraightExtension Lattices SequenceIndex SequenceAverages MultiscaleAverages PairConcrete
   ConcretePairing RetainedSmallField SignedPerm
@@ -83,7 +88,8 @@ theorem isoData_torusFineSymm_translation (b : Site (S.cellNum (n + 1))) :
 
 /-- **The pull-back of the `1`-forms along the lift of a translation is a translation**: the
 translation by the shift of the inverse of the lift (`LatticeSymm.formPullbackCLE_eq_isoFormCLE`,
-`SignedPerm.isoFormCLE_idPerm`). -/
+`SignedPerm.isoFormCLE_idPerm`).  This is `LatticeSymm.formPullback_translation` for the lift, which
+is a translation of the fine lattice. -/
 theorem torusFinePullback_translation (b : Site (S.cellNum (n + 1))) (U : Config N S.size) :
     torusFinePullback S e he R n hn (LatticeSymm.translation b) U =
       translateForm (torusFineSymm S e he R n hn (LatticeSymm.translation b))⁻¹.shift := by

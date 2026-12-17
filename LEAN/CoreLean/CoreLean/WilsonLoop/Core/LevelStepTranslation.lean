@@ -15,12 +15,14 @@ On the torus `𝕋_m` of the chain for the step `n + 1`, a translation `a` of th
 (`stepG1_levelUnitData_commute`, `stepH1_levelUnitData_eq_arrowCongr`,
 `blockOperatorOf_stepG1_levelUnitData_commute`): Supplement `S-sec:symbols` ("Cosets": "a
 `T_p`-invariant background preserves them").  So does the operator `Γ^{(j)}(U, c)` of the form of
-the step, on the star bonds, at a gauge field whose data of the level are in the real regime
-(`levelStepGamma_commute_starRep`): the form of the step is invariant under the translation
-(`stepUnitForm_torusUnitData_formPullback_translation`), and `Γ = C^* Δ C` commutes with the
-translations of the star bonds (`UnitFormData.starGammaOf_commute_starRep`).  This is the
-hypothesis of the analyticity of the operator of the step on the Bloch blocks
-(`eventually_analyticAt_levelStepGamma_chainLandauConfig`).
+the step, on the star bonds, at a gauge field whose data of the level satisfy the conditions of
+the real regime (`levelStepGamma_commute_starRep`): the data of the level are invariant
+(`IsTopTranslationInvariant.isInvariant_levelUnitData`), the form of the step is invariant under
+the translation (`stepUnitForm_torusUnitData_formPullback_translation`), and `Γ = C^* Δ C`
+commutes with the translations of the star bonds (`UnitFormData.starGammaOf_commute_starRep`).
+So `Γ^{(j)}(U, c)` preserves the Bloch blocks of a subgroup fixing `U` and `c`
+(`isKerIntertwining_levelStepGamma`): this is the first step of the analyticity of the operator
+of the step on the Bloch blocks (`eventually_analyticAt_levelStepGamma_chainLandauConfig`).
 
 ## Main statements
 
@@ -37,8 +39,12 @@ hypothesis of the analyticity of the operator of the step on the Bloch blocks
   `ZeroCouplingSetting.shift_inv_torusFineSymm_levelTranslationHom`,
   `ZeroCouplingSetting.torusFinePullback_levelTranslationHom_apply_eq_self`: the lift of the
   translation of a level, read on the configuration and on the currents.
+* `ZeroCouplingSetting.IsTopTranslationInvariant.isInvariant_levelUnitData`: the data of the
+  level are invariant under the translation.
 * `ZeroCouplingSetting.levelStepGamma_commute_starRep`: `Γ^{(j)}(U, c)` commutes with the
   translations of the star bonds.
+* `ZeroCouplingSetting.isKerIntertwining_levelStepGamma`: `Γ^{(j)}(U, c)` intertwines the
+  translations of a subgroup fixing `U` and `c`, so preserves their Bloch blocks.
 
 ## References
 
@@ -226,22 +232,43 @@ theorem torusFinePullback_levelTranslationHom_apply_eq_self {j : ℕ} (hj : j �
     ContinuousLinearEquiv.symm_apply_eq]
   exact hc.symm
 
+/-- **The data of a level are invariant under the translation `ψ_j a` when `U` is invariant under
+the lift of `a`** (Core `lem:permuted-grid-maps`; Supplement `S-sec:symbols`, "Cosets"): at a
+gauge field `U` with values in `G` whose average has its loops inside the ball and whose transports
+read by the form are means (`isInvariant_torusUnitData`, `act_levelTranslationHom`). -/
+theorem IsTopTranslationInvariant.isInvariant_levelUnitData {j : ℕ} (hj : j ≤ n)
+    {U : Config N (P.chainScales n m).size} (hUG : LatticeKappa.IsGField G U)
+    (hl : (P.levelUnitData n m j hj U).config.AvgLoopsLtIn (P.levelUnitData n m j hj U).r
+      (P.chainScales n m).L)
+    (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
+    {a : Site ((P.chainScales n m).cellNum (n + 1))} (hU : P.IsTopTranslationInvariant n m U a) :
+    (P.levelUnitData n m j hj U).IsInvariant G.lieInput_of_compactSpace
+      (LatticeSymm.translation (P.levelTranslationHom n m j a)) :=
+  isInvariant_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG hl hd
+    (hU.act_levelTranslationHom hj)
+
 /-- **`Γ^{(j)}(U, c)` commutes with the translations of the top lattice which fix `U` and `c`**
 (Supplement `S-sec:symbols`, "Cosets": "a `T_p`-invariant background preserves them"; the form of
-the step `S-eq:step-form`): at a gauge field `U` with values in `G`, whose data of the level `j ≤ n`
-are in the real regime and which is invariant under the lift of `a`, and a current of the level
+the step `S-eq:step-form`): at a gauge field `U` with values in `G` whose average has its loops
+inside the ball, is real, and whose transports read by the form are means (the conditions of the
+real regime which the covariance uses), invariant under the lift of `a`, and a current of the level
 invariant under the translation by `a`, the operator `Γ^{(j)}(U, c) = C^* Δ C` of the form of the
 step commutes with the translation `ψ_j a` of the star bonds (`starRep`, at every `g` with
 `φ g = ψ_j a`).
 
 The form `Δ^{(j)}(U, c)` of the step is invariant under the pull-back of the forms along the
 translation (`stepUnitForm_torusUnitData_formPullback_translation`: its operators commute with the
-translation), the data of the level are invariant (`isInvariant_torusUnitData`), and a symmetric
-operator `C^* β C` defined by an invariant form commutes with the translations of the star bonds
+translation), the data of the level are invariant
+(`IsTopTranslationInvariant.isInvariant_levelUnitData`), and a symmetric operator `C^* β C` defined
+by an invariant form commutes with the translations of the star bonds
 (`UnitFormData.starGammaOf_commute_starRep`). -/
 theorem levelStepGamma_commute_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P.chainScales n m).size}
     (hUG : LatticeKappa.IsGField G U)
-    (hR : (P.levelUnitData n m j hj U).IsRealRegime G.lieInput_of_compactSpace)
+    (hl : (P.levelUnitData n m j hj U).config.AvgLoopsLtIn (P.levelUnitData n m j hj U).r
+      (P.chainScales n m).L)
+    (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
+    (hV : IsRealUnitAverage G (P.levelUnitData n m j hj U).r (P.chainScales n m).L
+      (P.levelUnitData n m j hj U).config (P.levelUnitData n m j hj U).sets.coarse)
     {a : Site ((P.chainScales n m).cellNum (n + 1))} (hU : P.IsTopTranslationInvariant n m U a)
     {c : P.LevelCurrents n m j hj}
     (hc : translateForm (P.levelFineTranslationHom n m j hj a)
@@ -251,19 +278,41 @@ theorem levelStepGamma_commute_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P
     {g : Multiplicative H} (hg : φ g.toAdd = P.levelTranslationHom n m j a) :
     Commute (P.levelStepGamma n m j hj U c)
       ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
-        (LieSpace G.lieInput_of_compactSpace) g) := by
-  have hVG := isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG
-    (S := P.chainScales n m) (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R) (n := j)
-    (hn := Nat.succ_le_succ hj)
-  have hinv := hU.act_levelTranslationHom hj
-  have ha := isInvariant_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG
-    hR.avgLoopsLtIn hR.hasMeanTransports hinv
-  exact UnitFormData.starGammaOf_commute_starRep (P.isTranslationInvariant_levelSets n m j hj)
-    P.isLogRadius hVG hR.avgLoopsLtIn ha (P.chainScales n m).odd_L
-    ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj)) hR.isRealUnitAverage
-    (isSymm_unitFormOf _ _) (stepUnitForm_torusUnitData_formPullback_translation _ P.isLogRadius
-      hUG hR.avgLoopsLtIn hR.hasMeanTransports hinv
+        (LieSpace G.lieInput_of_compactSpace) g) :=
+  UnitFormData.starGammaOf_commute_starRep (P.isTranslationInvariant_levelSets n m j hj)
+    P.isLogRadius (isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG)
+    hl (hU.isInvariant_levelUnitData hj hUG hl hd) (P.chainScales n m).odd_L
+    ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj)) hV (isSymm_unitFormOf _ _)
+    (stepUnitForm_torusUnitData_formPullback_translation _ P.isLogRadius hUG hl hd
+      (hU.act_levelTranslationHom hj)
       (P.torusFinePullback_levelTranslationHom_apply_eq_self hj U hc)) φ hg
+
+/-- **`Γ^{(j)}(U, c)` commutes with the translations `T_p = ker ψ₀`** (Supplement
+`S-sec:symbols`, "Cosets"), for translations `θ` of the top lattice which fix `U` and `c`, under
+the hypotheses of `levelStepGamma_commute_starRep` (the level form of
+`UnitFormData.isKerIntertwining_starGammaOf`): so it preserves the Bloch blocks of the star bonds
+(`IsKerIntertwining.mem_blochBlock`). -/
+theorem isKerIntertwining_levelStepGamma {j : ℕ} (hj : j ≤ n)
+    {U : Config N (P.chainScales n m).size} (hUG : LatticeKappa.IsGField G U)
+    (hl : (P.levelUnitData n m j hj U).config.AvgLoopsLtIn (P.levelUnitData n m j hj U).r
+      (P.chainScales n m).L)
+    (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
+    (hV : IsRealUnitAverage G (P.levelUnitData n m j hj U).r (P.chainScales n m).L
+      (P.levelUnitData n m j hj U).config (P.levelUnitData n m j hj U).sets.coarse)
+    {H : Type*} [AddCommGroup H] {θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))}
+    {ψ₀ : AddChar H ℂ} (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y))
+    {c : P.LevelCurrents n m j hj}
+    (hc : ∀ y ∈ ψ₀.ker, translateForm (P.levelFineTranslationHom n m j hj (θ y))
+      (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ c) =
+        LieSpace.valForm1L2 G.lieInput_of_compactSpace _ c) :
+    ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
+        ((P.levelTranslationHom n m j).comp θ)
+          (LieSpace G.lieInput_of_compactSpace)).IsKerIntertwining
+      ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
+        ((P.levelTranslationHom n m j).comp θ) (LieSpace G.lieInput_of_compactSpace)) ψ₀
+      (P.levelStepGamma n m j hj U c) :=
+  Representation.isKerIntertwining_iff_commute.2 fun y hy ↦
+    levelStepGamma_commute_starRep hj hUG hl hd hV (hU y hy) (hc y hy) _ rfl
 
 end ZeroCouplingSetting
 

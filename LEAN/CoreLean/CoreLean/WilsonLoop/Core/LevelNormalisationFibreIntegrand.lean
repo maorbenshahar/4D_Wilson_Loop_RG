@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+import CoreLean.WilsonLoop.Core.LevelStepTranslation
 
 /-!
 # The one-loop integrand of the normalisations of the levels on the cosets
@@ -145,17 +146,14 @@ of the background"): on the torus `𝕋_m` of the chain of the step `n + 1`, at 
 with values in `G` whose data of the level `j + 1 ≤ n + 1` are in the real regime, if `U` is
 invariant under the lift of the translation by `a ∈ T^{(n+1)}`, the data are invariant under the
 translation by `a` read on `T^{(j+1)}` (`levelTranslationHom`): the two lifts are the translations
-by the same centre (`centre_levelTranslationHom`, `isInvariant_torusUnitData`). -/
+by the same centre (`IsTopTranslationInvariant.isInvariant_levelUnitData`). -/
 theorem isInvariant_levelUnitData_levelTranslationHom {n m : ℕ} (j : Fin (n + 1))
     {U : Config N (P.chainScales n m).size} (hU : LatticeKappa.IsGField G U)
     (hR : (P.levelUnitData n m j j.is_le U).IsRealRegime G.lieInput_of_compactSpace)
     {a : Site ((P.chainScales n m).cellNum (n + 1))} (ha : P.IsTopTranslationInvariant n m U a) :
     (P.levelUnitData n m j j.is_le U).IsInvariant G.lieInput_of_compactSpace
       (LatticeSymm.translation (P.levelTranslationHom n m j a)) :=
-  isInvariant_torusUnitData _ P.isLogRadius hU hR.avgLoopsLtIn hR.hasMeanTransports (by
-    unfold IsTopTranslationInvariant at ha
-    convert ha using 3
-    exact congrArg LatticeSymm.translation (P.centre_levelTranslationHom m j a))
+  ha.isInvariant_levelUnitData j.is_le hU hR.avgLoopsLtIn hR.hasMeanTransports
 
 /-- **The map of the central bonds and the form `Γ` of a level commute with `T_p`** (Supplement
 `S-sec:symbols`, "Cosets"): on the torus `𝕋_m` of the chain of the step `n + 1`, at a
