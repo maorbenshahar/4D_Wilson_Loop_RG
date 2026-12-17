@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.SequenceLandauFormOne
 import CoreLean.WilsonLoop.Core.SequenceAverageGradientOne
 import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
+import CoreLean.WilsonLoop.Core.SequenceLayerSlopes
 import CoreLean.WilsonLoop.Lattice.ClosedForms
 
 /-!
@@ -21,8 +22,7 @@ potential is constant on `𝐁`; and `R(1)` fixes `Δ'_𝖺(1)μ` for the compre
 * `CoreLean.CompressedInverse.Rop_cinv_T_of_Q_eq_zero`: `R` fixes the image of the compressed
   kernel of `Q'`.
 * `CoreLean.SequenceOperators.eq_zero_and_exists_Qpseq_eq_const_of_layer_slopes`: block
-  averages with the slope `-c` along the layer bonds are constant on `𝐁`, and `c = 0`
-  (**sorried**).
+  averages with the slope `-c` along the layer bonds are constant on `𝐁`, and `c = 0`.
 * `CoreLean.SequenceOperators.eq_zero_and_exists_Qpseq_eq_const_of_Qseq_eq_zero`: the step
   "`QA = 0`".
 * `CoreLean.SequenceOperators.eq_zero_of_D1_Qseq_Rs_eq_zero`: the common kernel is trivial.
@@ -61,7 +61,7 @@ end CompressedInverse
 
 namespace SequenceOperators
 
-variable [NeZero N] (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
+variable (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
   {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ} {aa : ℝ}
 
@@ -71,23 +71,21 @@ variable [NeZero N] (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
 `(y, y + a_je_μ)` of a layer `Γ_j` the block average `ψ_j = Q'_j(1)λ` of the level `j` has the slope
 `a_j⁻¹(ψ_j(y + a_je_μ) - ψ_j(y)) = -c_μ`, then `c = 0` and `Q'(1)λ` is constant on `𝐁`.
 
-Along the bonds of `T^{(j)}` with both ends outside `Ω_{j+1}` the slope of `ψ_j` is `-c`, by
-induction on `j`: such a bond with an end in `Ω_j` is a layer bond, and one with both ends outside
-`Ω_j` (so `j ≥ 1`) joins two blocks of the level `j` outside `Ω_j` (a union of cells of the level
-`j`), on whose bonds of the level `j - 1` the slope of `ψ_{j-1}` is `-c`, and `ψ_j` is the block
-mean of `ψ_{j-1}`.  At the top level `k` these are all the bonds of the torus `T^{(k)}`, and the
-sum of the slopes around a line of the torus vanishes: `c = 0`, and `ψ_k` is a constant `X`.  By a
-downward induction `ψ_j = X` on `T^{(j)} \ Ω_{j+1}`: a point `y` there lies in the block of a point
-`w ∈ T^{(j+1)} \ Ω_{j+1}`, on which `ψ_j` is constant (its bonds lie outside `Ω_{j+1}`) with the
-mean `ψ_{j+1}(w) = X`.  The Supplement only asserts that `G(1)⁻¹` is positive; this argument
-along the layers is ours.  **Sorried.** -/
+Along the bonds of `T^{(j)}` with both ends outside `Ω_{j+1}` the slope of `ψ_j` is `-c`
+(`Qpcomp_one_add_unit_sub_of_layerSlopes`), so that `c = 0` (`LayerSlopes.eq_zero`: at the top
+level these are all the bonds of the torus `T^{(k)}`), and `ψ_j` is one constant `X` on
+`T^{(j)} \ Ω_{j+1}` (`LayerSlopes.exists_Qpcomp_one_eq`); a point `y ∈ Γ_j` lies there.  The
+Supplement only asserts that `G(1)⁻¹` is positive; this argument along the layers is ours. -/
 theorem eq_zero_and_exists_Qpseq_eq_const_of_layer_slopes (hlog : log 1 = 0)
     {l : Form0 N (SequenceAverages.N0 S)} {c : Fin 4 → Matrix (Fin N) (Fin N) ℂ}
     (h : ∀ q : LBond S, D0L (((SequenceAverages.a0 S : ℝ) : ℂ) * (2 * SequenceAverages.hS S + 1 : ℕ)
       ^ q.1.1) 1 (Qpcomp (SequenceAverages.hS S) S.mT S.k inN log 1 q.1.1 l) q.1.2.2
         (SequenceAverages.crd S q.1.1 q.1.2.1) + c q.1.2.2 = 0) :
     c = 0 ∧ ∃ X, Qpseq S inN log 1 l = fun _ ↦ X := by
-  sorry
+  obtain ⟨X, hX⟩ := LayerSlopes.exists_Qpcomp_one_eq (inN := inN) hlog h
+  refine ⟨LayerSlopes.eq_zero (inN := inN) hlog h, X, funext fun y ↦ ?_⟩
+  obtain ⟨⟨j, z⟩, hj, hz⟩ := y
+  exact hX j hj _ (by rw [RetainedGauge.levelPoint_crd S hj hz.1.2]; exact hz.2)
 
 /-- **The average of a gradient plus a constant vanishes only for a vanishing constant and an
 average `Q'λ` constant on `𝐁`** (the step "`QA = 0`" of the proof of the definiteness of
