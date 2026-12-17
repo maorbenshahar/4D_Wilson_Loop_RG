@@ -20,9 +20,9 @@ at the momenta `ξ ≢ 0` of the tori near `0` the bare polarisation is
 The reduction of `Ψ_0` to the bubbles of `B_F` (`bareSymbol_sub_feynmanBubbles_isBigO`,
 `Core/BarePolarisationBubbles.lean`) then splits into two named statements of the source:
 
-* `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` (through the **sorried**
-  splitting `nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`): Step 3,
-  `Ψ_0 - Ψ_F = O(|ξ|²)`;
+* `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` (through the splitting
+  `nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`, which rests on five
+  **sorried** properties of the integrand at small momenta): Step 3, `Ψ_0 - Ψ_F = O(|ξ|²)`;
 * `feynmanGaugeSymbol_sub_feynmanBubbles_isBigO` (`Core/FeynmanGaugeAffinePart.lean`): the step
   "Expansion" of `S-lem:angular-coefficient` with `S-eq:chart-change`, `S-eq:bubble` and the
   vanishing of the affine part of `Ψ_F`:
@@ -41,9 +41,10 @@ The reduction of `Ψ_0` to the bubbles of `B_F` (`bareSymbol_sub_feynmanBubbles_
 
 * `bareFeynmanGaugeIntegrandSymbol_eq_add`: the integrand of `-F_0` is that of `B_F` plus that of
   the factor.
-* `isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol`,
-  `isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol`: both are integrands of
-  `S-lem:infinite-volume`.
+* `isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol`: the integrand of `B_F` is an integrand
+  of `S-lem:infinite-volume`, as is that of the factor
+  (`isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol`,
+  `Core/FeynmanGaugeFactorSplitting.lean`).
 * `bareSymbol_momentum_eq_infiniteVolumeIntegral`, `bareSymbol_eq_infiniteVolumeIntegral`: at the
   momenta `ξ ≢ 0` of the labels, `Ψ_0(ξ)` is the integral of `bareFeynmanGaugeIntegrandSymbol`.
 * `bareSymbol_eq_zero_of_forall_momentum_ne`, `bareSymbol_zero`: `Ψ_0` vanishes at the momenta of
@@ -125,17 +126,6 @@ theorem isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol :
   have hΓ := (isContinuous_bareGhostSymbols hG)
     |>.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one
   exact (((hF.const_smul (-1 / 2 : ℝ)).add hΓ).mono (by decide)).mono_degree (by norm_num)
-
-/-- **The integrand of the factor has singularities of degree at most `3`** (Supplement
-`S-prop:bare-polarisation`, Step 2): the integrand of `-F_0` minus that of `B_F`
-(`isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`,
-`isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol`). -/
-theorem isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol :
-    IsInfiniteVolumeIntegrand {-1, 0, 1} 3 (feynmanGaugeFactorIntegrandSymbol hG) := by
-  rw [← add_sub_cancel_left (feynmanGaugeIntegrandSymbol hG)
-    (feynmanGaugeFactorIntegrandSymbol hG), ← bareFeynmanGaugeIntegrandSymbol_eq_add]
-  exact (isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol hG).sub
-    (isInfiniteVolumeIntegrand_feynmanGaugeIntegrandSymbol hG)
 
 /-- **The polarisation `Ψ_F` of the Feynman gauge functional** (Supplement
 `S-eq:feynman-functional`, `S-prop:bare-polarisation`, Step 2): the integral
@@ -306,8 +296,9 @@ the source).  The statement holds for every compact `G`, simple or not: Steps 2 
 
 The proof is that of the source: the integrand has a splitting into an inner part, an outer
 remainder and total derivatives with the bounds of Step 3
-(`nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`, **sorried**), and the
-integral of an integrand with such a splitting is `O(|ξ|²)`
+(`nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`, from five **sorried**
+properties of the integrand at small momenta), and the integral of an integrand with such a
+splitting is `O(|ξ|²)`
 (`QuadraticInfraredSplitting.isBigO_infiniteVolumeIntegral`). -/
 theorem isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol :
     (fun ξ ↦ infiniteVolumeIntegral

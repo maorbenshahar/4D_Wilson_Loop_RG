@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
-import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
+import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 
 /-!
 # The integrand of the factor `1 + S_D 𝒲` and the splitting of Step 3
@@ -14,6 +14,23 @@ the three singular points `ℓ ≡ 0, ±ξ`.  The bound itself,
 `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol`, is in
 `Core/FeynmanGaugePolarisation.lean`.
 
+The splitting is built from the Taylor expansion of the integrand in `ξ` at `0`
+(`QuadraticInfraredSplitting.ofTaylor`) and five properties of the integrand stated by the
+source:
+
+* the bound of the inner region (`exists_norm_feynmanGaugeFactorIntegrandSymbol_le_inner`,
+  **sorried**), from the five terms of Step 2;
+* the smoothness off the singular points (`contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol`,
+  **sorried**);
+* the vanishing to the second order at `ξ = 0` (`isBigO_feynmanGaugeFactorIntegrandSymbol_sq`,
+  **sorried**), from `J₀ = 0`, `|Ĵ₁| ≤ C|ξ|²` and `Tr ad = 0`;
+* the bound `C |ℓ|⁻⁵` of the third derivative in `ξ`
+  (`exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le`, **sorried**): "a derivative
+  in `ξ` costs at most one factor `a⁻¹`";
+* the part of second order in `ξ` is a sum of total derivatives of periodic potentials of degree
+  `3` (`nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol`, **sorried**), by
+  the gauge covariance of `D_U` and `𝒩_U(j)` at a constant background.
+
 ## Main definitions
 
 * `feynmanGaugeFactorIntegrandSymbol hG`: the symbol `½ 𝓜_{1 + S_D 𝒲}` of the one-loop integrand
@@ -24,9 +41,11 @@ the three singular points `ℓ ≡ 0, ±ξ`.  The bound itself,
 * `feynmanGaugeFactorIntegrandSymbol_eq`: the integrand is half the trace formula with the
   channel of the vertex of second order at `p' + p`, plus half the tadpole of the channel at
   `p' - p`.
-* `nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol` (**sorried**): Step 3
-  of the source, the splitting of the integrand, with the singular points `ℓ ≡ 0, ±ξ`; it gives
-  `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` in
+* `isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol`: it is an integrand of
+  `S-lem:infinite-volume` of degree `3`.
+* `nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol`: Step 3 of the source,
+  the splitting of the integrand, with the singular points `ℓ ≡ 0, ±ξ`, from the five properties
+  above; it gives `isBigO_infiniteVolumeIntegral_feynmanGaugeFactorIntegrandSymbol` in
   `Core/FeynmanGaugePolarisation.lean`.
 
 ## References
@@ -34,8 +53,8 @@ the three singular points `ℓ ≡ 0, ±ξ`.  The bound itself,
 * Supplement `S-prop:bare-polarisation`, Steps 2 and 3.
 -/
 
-open Filter Asymptotics
-open scoped Topology Real Matrix.Norms.L2Operator
+open Filter Asymptotics CoreLean.MomentumSymbols
+open scoped Topology Real ContDiff Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -87,6 +106,151 @@ theorem feynmanGaugeFactorIntegrandSymbol_eq :
   rw [hs, oneLoopSymbol_add_s₂_cells, ← oneLoopTadpoleNumerator_eq_oneLoopSymbol]
   rfl
 
+/-! ### The integrand is an integrand of `S-lem:infinite-volume` -/
+
+section Integrable
+
+variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+
+/-- **The integrand of the factor has singularities of degree at most `3`** (Supplement
+`S-prop:bare-polarisation`, Step 2): it is the integrand of `-F_0` through the Feynman gauge
+determinant (`isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol`) minus the bubbles of the
+Feynman gauge and ghost families, which have continuous vertices and the propagator `s⁻¹ · 1`
+(`VertexSymbols.IsContinuous.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one`). -/
+theorem isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol :
+    IsInfiniteVolumeIntegrand {-1, 0, 1} 3 (feynmanGaugeFactorIntegrandSymbol hG) := by
+  have hF := (isContinuous_bareFeynmanGaugeSymbols hG)
+    |>.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one
+  have hΓ := (isContinuous_bareGhostSymbols hG)
+    |>.isInfiniteVolumeIntegrand_oneLoopSymbol_inv_Del0_smul_one
+  have h : feynmanGaugeFactorIntegrandSymbol hG = bareFeynmanGaugeIntegrandSymbol hG -
+      ((-1 / 2 : ℝ) • oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1)
+        (bareFeynmanGaugeSymbols hG).s₁ (bareFeynmanGaugeSymbols hG).s₁'
+        (bareFeynmanGaugeSymbols hG).s₂ +
+      oneLoopSymbol (fun p' ↦ ((Del0 p'.ofLp : ℂ))⁻¹ • 1) (bareGhostSymbols hG).s₁
+        (bareGhostSymbols hG).s₁' (bareGhostSymbols hG).s₂) := by
+    funext p' p
+    rw [Pi.sub_apply, Pi.sub_apply, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply,
+      bareFeynmanGaugeIntegrandSymbol, feynmanGaugeFactorIntegrandSymbol]
+    abel
+  rw [h]
+  exact (isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrandSymbol hG).sub
+    ((((hF.const_smul (-1 / 2 : ℝ)).add hΓ).mono (by decide)).mono_degree (by norm_num))
+
+end Integrable
+
+/-! ### The properties of the integrand at small momenta -/
+
+section Properties
+
+variable {G : GaugeGroup N} (hG : G.LieInput)
+
+/-- **The bound of the inner region** (Supplement `S-prop:bare-polarisation`, Step 3: "In the
+inner region `|ℓ| < 2|ξ|`, where `a + a' ≤ 5|ξ|`, the bounds of Step 2 apply"): for small `ξ ≠ 0`
+and `ℓ` in the cube `[-2|ξ|, 2|ξ|]^4` off the singular points,
+`‖½ 𝓜(ℓ, ξ)‖ ≤ C |ξ| Σ_{k ∈ {0, ±1}} |ℓ + kξ|⁻³`.
+
+The five terms of Step 2 are bounded by `C a⁻²`, `C (a + a')² a⁻² a'⁻²`, `C (a + a') a⁻³`,
+`C (a + a')² (a⁻¹ a'⁻³ + a⁻³ a'⁻¹)` and `C (a + a')² a⁻² a'⁻²`, from `|D₀| ≤ a`,
+`s ≥ (4/π²) a²`, `|𝐇₂| ≤ C`, `|(DᵀD)₁| ≤ C (a + a')`, `|𝐇₁| ≤ C (a + a')` (the vertices
+vanishing at zero momenta) and `𝐇₀ D₀ = 0`, with constants uniform in `ξ`; `a'` is `|ℓ + ξ|` in
+the products with internal lines at `ℓ + ξ` and `|ℓ - ξ|` in those with internal lines at
+`ℓ - ξ` (`feynmanGaugeFactorIntegrandSymbol_eq`).  As `max(a, a') ≥ |ξ|/2` and `a, a' ≤ 5|ξ|`
+on the inner cube, each is at most `C |ξ| (a⁻³ + a'⁻³)`.
+
+**Sorried**: the bounds of the vertices which vanish at zero momenta, uniform as `ξ → 0`, are
+not formalised; the bounds of `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexAdd` and
+`isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexSub` hold for `ξ` in a compact set of momenta
+`ξ ≢ 0` only. -/
+theorem exists_norm_feynmanGaugeFactorIntegrandSymbol_le_inner :
+    ∃ r > 0, ∃ C, ∀ ξ : EuclideanSpace ℝ (Fin 4), 0 < ‖ξ‖ → ‖ξ‖ ≤ r →
+      ∀ ℓ ∈ EuclideanSpace.cube (Fin 4) (2 * ‖ξ‖),
+        (∀ k ∈ ({-1, 0, 1} : Finset ℤ), ℓ + k • ξ ≠ 0) →
+          ‖feynmanGaugeFactorIntegrandSymbol hG ℓ ξ‖ ≤
+            C * ‖ξ‖ * ∑ k ∈ ({-1, 0, 1} : Finset ℤ), ‖ℓ + k • ξ‖ ^ (-3 : ℝ) := by
+  -- planned use: the integrand by channels, the tadpoles of the two channels of the vertex of
+  -- second order minus the bubble of the vertices of first order, which are the five terms of
+  -- Step 2 to be bounded in the inner region
+  have _ := @feynmanGaugeFactorIntegrandSymbol_eq
+  have _ := oneLoopSymbol_one (bareFeynmanGaugeFactorSymbols hG).s₁
+    (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorVertexAdd hG)
+  -- planned use: the degree `3` of each channel at its singular points.  These bounds hold on the
+  -- regular pairs with `p` in a compact set of momenta `p ≢ 0`, so they are not uniform as
+  -- `p → 0` and do not give the inner bound `C |ξ| Σ_k |ℓ + kξ|⁻³` by themselves: the factor
+  -- `|ξ|` needs the vertices vanishing at zero momenta, with constants uniform in `p`
+  have _ := @isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexAdd
+  have _ := @isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexSub
+  sorry
+
+/-- **The integrand is smooth off its singular points** (Supplement `S-prop:bare-polarisation`,
+Step 3: "`θ₁(ℓ, ξ) - θ₁(ℓ, 0)` … a derivative in `ξ`"; `S-lem:naive-continuum`: the symbols of the
+vertices are trigonometric polynomials): at the pairs `(ℓ, ξ)` with `ℓ + kξ ≢ 0` for
+`k ∈ {0, ±1}`, the integrand is smooth in `(ℓ, ξ)`.  Its factors are trigonometric polynomials
+and the inverses of the symbols `s(ℓ + kξ)` of `Dᵀ D` and of `h_⊥` at `ℓ ± ξ`, invertible there.
+
+**Sorried**: the smoothness of the symbols of the vertex families off their singular points
+(`VertexSymbols.IsContDiff` is the smoothness everywhere, of the families without inverses) is
+not formalised. -/
+theorem contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol {ℓ ξ : EuclideanSpace ℝ (Fin 4)}
+    (h : ∀ k ∈ ({-1, 0, 1} : Finset ℤ), 0 < momentumDist (ℓ + k • ξ)) :
+    ContDiffAt ℝ ∞ (Function.uncurry (feynmanGaugeFactorIntegrandSymbol hG)) (ℓ, ξ) := by
+  sorry
+
+/-- **The integrand vanishes to the second order at `ξ = 0`** (Supplement
+`S-prop:bare-polarisation`, Step 2: "Since `J₀ = 0`, `I` is the integrand of
+`½ Tr(S_D D₀ᵀ 𝒩₀(J₂))` plus `I_lin + I_quad` … the term of `J₂` vanishes for every `ℓ`. Finally
+`J₁ = 𝐇₀ b` has the symbol `O(|ξ|²)`"): at each `ℓ ≢ 0`, `½ 𝓜(ℓ, ξ) = O(|ξ|²)` as `ξ → 0`.
+`I_lin = θ₁(ℓ, ξ)[b̂, Ĵ₁]` with `θ₁` bounded near `ξ = 0` and `|Ĵ₁| ≤ C|ξ|²`,
+`I_quad = O(|ξ|⁴)`, and the term of `J₂` vanishes by `Tr ad = 0`.
+
+**Sorried**: the identity `𝐇 D = 𝒩_U(J)` and the factorisation `𝒩₀(j) = Σ_ν A_ν(j) ⊗ n_ν(ℓ)`
+are not formalised. -/
+theorem isBigO_feynmanGaugeFactorIntegrandSymbol_sq {ℓ : EuclideanSpace ℝ (Fin 4)}
+    (hℓ : 0 < momentumDist ℓ) :
+    feynmanGaugeFactorIntegrandSymbol hG ℓ =O[𝓝 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
+  sorry
+
+/-- **The bound of the third derivative in `ξ`** (Supplement `S-prop:bare-polarisation`, Step 3:
+"`|θ₁(ℓ, tξ)| ≤ C a⁻⁴`, `|∂_ξ θ₁(ℓ, tξ)| ≤ C a⁻⁵` for `t ∈ [0, 1]`, because the three pieces …
+are bounded by `C a⁻⁴`, `C a⁻³`, and `C (a + a') a⁻⁶ a'` and a derivative in `ξ` costs at most
+one factor `a⁻¹`", and "`a' ≥ a/2`, so `|I_quad| ≤ C |ξ|⁴ a⁻⁶`"): for small `η` with
+`|η| < |ℓ|/2`, `‖D³_ξ ½ 𝓜(ℓ, η)‖ ≤ C |ℓ|⁻⁵` on the Brillouin zone.  With `I = I_quad + I_lin`,
+`I_lin = θ₁(ℓ, η)[b̂, Ĵ₁(η)]`, Leibniz's rule and `|∂^k Ĵ₁(η)| ≤ C |η|^{2-k}` give the degree
+`-5`.
+
+**Sorried**: as `isBigO_feynmanGaugeFactorIntegrandSymbol_sq`, and the bounds of the derivatives of
+the vertices. -/
+theorem exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le :
+    ∃ r > 0, ∃ C, ∀ ℓ ∈ EuclideanSpace.cube (Fin 4) π, ∀ η : EuclideanSpace ℝ (Fin 4),
+      2 * ‖η‖ < ‖ℓ‖ → ‖η‖ ≤ r →
+        ‖iteratedFDeriv ℝ 3 (feynmanGaugeFactorIntegrandSymbol hG ℓ) η‖ ≤ C * ‖ℓ‖ ^ (-5 : ℝ) := by
+  sorry
+
+/-- **The part of second order in `ξ` is a sum of total derivatives** (Supplement
+`S-prop:bare-polarisation`, Step 3: "It remains to bound the contribution of `θ₁(ℓ, 0)[β, j]`,
+the integrand for a constant background `β` and a constant `j` … `θ₁(ℓ, 0)[β, j] =
+Σ_{μν} C_{μν} ∂_{ℓ_μ} Φ_ν(ℓ)`, with `C_{μν}` a fixed multiple of `Tr(ad β_μ A_ν(j))` and
+`Φ_ν(ℓ) := tr_f[S_D(ℓ) D₀(ℓ)* n_ν(ℓ)]`. The function `Φ_ν` is smooth away from `0` with
+`|Φ_ν| ≤ C a⁻³`"): `½ D²_ξ ½ 𝓜(ℓ, 0)(ξ, ξ) = Σ_μ ∂_μ Φ_μ(ξ, ℓ)` on the Brillouin zone off `0`
+with periodic potentials, `‖Φ_μ(ξ, ℓ)‖ ≤ C |ξ|² |ℓ|⁻³` (`QuadraticInfraredDivergence`).
+
+The part of second order is `θ₁(ℓ, 0)[b̂, j]` with the constant `j = ½ D² Ĵ₁(0)(ξ, ξ)`, of size
+`C |ξ|²` (the parts `I_quad = O(|ξ|⁴)` and `θ₁(ℓ, ξ) - θ₁(ℓ, 0)` against `Ĵ₁ = O(|ξ|²)` do not
+contribute to it).  To first order in `β`, `U_β = (e^{iβ_μ})` is the gauge transform of `1` by
+`g(x) = e^{-iβ·x}`, the commutators with the coordinates `x_μ` have the symbols `i ∂_{ℓ_μ}`, and
+the terms with `ad [β_μ, j]` vanish after the fibre trace.
+
+**Sorried**: the covariance of `D_U` and `𝒩_U(j)` under the gauge transformations at a constant
+background, and the symbols of the commutators with the coordinates, are not formalised. -/
+theorem nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol :
+    Nonempty (QuadraticInfraredDivergence (n := 3) fun ℓ ξ ↦
+      (2 : ℝ)⁻¹ • fderiv ℝ (fderiv ℝ (feynmanGaugeFactorIntegrandSymbol hG ℓ)) 0 ξ ξ) := by
+  sorry
+
+end Properties
+
+/-! ### The splitting -/
+
 variable [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
 
 /-- **Step 3: the integrand has a splitting at small momenta** (Supplement
@@ -96,18 +260,24 @@ momentum `ℓ` of that line, splits at small `ξ` into an inner part, an outer r
 derivatives with the bounds of Step 3 (`QuadraticInfraredSplitting`, with `d = 4`, `s = 3`,
 `t = 5`), off its singular points `ℓ ≡ 0, ±ξ`:
 
-* the inner bounds are those of the five terms of Step 2, `C a⁻²`, `C (a + a')² a⁻² a'⁻²`,
-  `C (a + a') a⁻³`, `C (a + a')² (a⁻¹ a'⁻³ + a⁻³ a'⁻¹)`, `C (a + a')² a⁻² a'⁻²`, from
-  `|D₀| ≤ a`, `s ≥ (4/π²) a²`, `|𝐇₂| ≤ C`, `|(DᵀD)₁| ≤ C (a + a')`, `|𝐇₁| ≤ C (a + a')` (the
-  vertices vanishing at zero momenta) and `𝐇₀ D₀ = 0`, where `a'` is `|ℓ + ξ|` in the products
-  with internal lines at `ℓ + ξ` and `|ℓ - ξ|` in those with internal lines at `ℓ - ξ`
-  (`feynmanGaugeFactorIntegrandSymbol_eq`); they take the form
-  `C |ξ| (|ℓ - ξ|⁻³ + |ℓ|⁻³ + |ℓ + ξ|⁻³)` on the inner cube;
+* the inner bounds are those of the five terms of Step 2, of the form
+  `C |ξ| (|ℓ - ξ|⁻³ + |ℓ|⁻³ + |ℓ + ξ|⁻³)` on the inner cube
+  (`exists_norm_feynmanGaugeFactorIntegrandSymbol_le_inner`);
 * in the outer region, `½ 𝓜 = ½ Tr(S_D D₀ᵀ 𝒩₀(J₂)) + I_lin + I_quad`, the first term vanishing
   by `Tr ad = 0`, `I_quad = O(|ξ|⁴ a⁻⁶)` and `I_lin = θ₁(ℓ, ξ)[b̂, Ĵ₁]` with `|Ĵ₁| ≤ C |ξ|²`;
   the remainder is `I_quad + (θ₁(ℓ, ξ) - θ₁(ℓ, 0))[b̂, Ĵ₁] = O(|ξ|³ a⁻⁵)`;
 * `θ₁(ℓ, 0)[b̂, Ĵ₁] = Σ_{μν} C_{μν} ∂_{ℓ_μ} Φ_ν(ℓ)` with `Φ_ν = tr_f[S_D D₀* n_ν]` periodic, smooth
   off `0`, `|Φ_ν| ≤ C a⁻³`, and `|C_{μν}| ≤ C |ξ|²`.
+
+The proof expands the whole integrand to the second order in `ξ` at `0`
+(`QuadraticInfraredSplitting.ofTaylor`) instead of `θ₁` to the first order at fixed `Ĵ₁`: the
+remainder of Taylor's formula is `O(|ξ|³ a⁻⁵)` by the bound of the third derivative
+(`exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le`), the integrand vanishing to the
+second order (`isBigO_feynmanGaugeFactorIntegrandSymbol_sq`), and the part of second order is
+`θ₁(ℓ, 0)[b̂, ½ D² Ĵ₁(0)(ξ, ξ)]`, a sum of total derivatives
+(`nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol`).  The integrand is
+integrable on the Brillouin zone (`isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol`)
+and smooth off its singular points (`contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol`).
 
 **Three singular points** (tentative deviation from the source).  The source says that its
 integrand `I(ℓ, ξ)` is singular at `ℓ = 0` and `ℓ = -ξ` only, and splits it pointwise as above.
@@ -123,26 +293,54 @@ not constant: at `p = 0`, the products of the channel at `p' - p` vanish except
 cancel it sits in the unshifted channel.  So `∫ (shifted - 𝓜) φ` is of order `|ξ|` for test
 functions `φ` supported away from `0`, against the `O(|ξ|²)` that the outer fields force.  The
 pointwise cancellation of the outer region holds for the integrand at the line of `0`-forms, so
-the splitting is stated for it, with the third singular point `ℓ = ξ` (`K = {-1, 0, 1}`).
-
-**Sorried**: the splitting `𝐇 D = 𝒩_U(J)` and the bounds of the vertices of Step 3 are not
-formalised. -/
+the splitting is stated for it, with the third singular point `ℓ = ξ` (`K = {-1, 0, 1}`). -/
 theorem nonempty_quadraticInfraredSplitting_feynmanGaugeFactorIntegrandSymbol :
     Nonempty (QuadraticInfraredSplitting (n := 3) {-1, 0, 1}
       (feynmanGaugeFactorIntegrandSymbol G.lieInput_of_compactSpace)) := by
-  -- planned use: the integrand by channels, the tadpoles of the two channels of the vertex of
-  -- second order minus the bubble of the vertices of first order, which are the five terms of
-  -- Step 2 to be bounded in the inner region
-  have _ := @feynmanGaugeFactorIntegrandSymbol_eq
-  have _ := oneLoopSymbol_one (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₁
-    (bareFeynmanGaugeFactorSymbols G.lieInput_of_compactSpace).s₁'
-    (bareFeynmanGaugeFactorVertexAdd G.lieInput_of_compactSpace)
-  -- planned use: the degree `3` of each channel at its singular points.  These bounds hold on the
-  -- regular pairs with `p` in a compact set of momenta `p ≢ 0`, so they are not uniform as
-  -- `p → 0` and do not give the inner bound `C |ξ| Σ_k |ℓ + kξ|⁻³` by themselves: the factor
-  -- `|ξ|` needs the vertices vanishing at zero momenta, with constants uniform in `p`
-  have _ := @isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexAdd
-  have _ := @isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexSub
-  sorry
+  set hG := G.lieInput_of_compactSpace
+  obtain ⟨r₁, hr₁, C₁, h₁⟩ := exists_norm_feynmanGaugeFactorIntegrandSymbol_le_inner hG
+  obtain ⟨r₂, hr₂, C₂, h₂⟩ := exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le hG
+  obtain ⟨hdiv⟩ := nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol hG
+  set r := min (min r₁ r₂) π
+  set C := max (max C₁ C₂) 0
+  have hr : 0 < r := lt_min (lt_min hr₁ hr₂) Real.pi_pos
+  have hr₁' : r ≤ r₁ := (min_le_left _ _).trans (min_le_left _ _)
+  have hr₂' : r ≤ r₂ := (min_le_left _ _).trans (min_le_right _ _)
+  have hC₁ : C₁ ≤ C := (le_max_left _ _).trans (le_max_left _ _)
+  have hC₂ : C₂ ≤ C := (le_max_right _ _).trans (le_max_left _ _)
+  -- on the Brillouin zone, `d(ℓ) = |ℓ|`
+  have hd : ∀ ℓ ∈ EuclideanSpace.cube (Fin 4) π, ℓ ≠ 0 → 0 < momentumDist ℓ := fun ℓ hℓ hℓ0 ↦ by
+    rw [momentumDist_of_mem_cube hℓ]
+    exact norm_pos_iff.2 hℓ0
+  refine ⟨.ofTaylor (r := r) (C := C) (s := 3) hr (le_max_right _ _) (by norm_num) ?_ ?_ ?_ ?_ ?_
+    hdiv⟩
+  · -- the integrand is integrable on the zone at `0 < |ξ| ≤ π`
+    intro ξ hξ hξr
+    have hξc := EuclideanSpace.mem_cube_of_norm_le (hξr.trans (min_le_right _ _))
+    exact (isInfiniteVolumeIntegrand_feynmanGaugeFactorIntegrandSymbol hG).integrableOn_cube
+      (by norm_num) (hd ξ hξc (norm_pos_iff.1 hξ))
+  · intro ξ hξ hξr ℓ hℓ hℓK
+    refine (h₁ ξ hξ (hξr.trans hr₁') ℓ hℓ hℓK).trans ?_
+    norm_num only [Nat.cast_ofNat, Real.rpow_one]
+    gcongr
+  · -- the regular pairs `(ℓ, η)` with `|η| < |ℓ|/2`
+    intro ℓ hℓ η hη _
+    have hreg : ∀ k ∈ ({-1, 0, 1} : Finset ℤ), 0 < momentumDist (ℓ + k • η) := by
+      intro k hk
+      have hk : ‖k • η‖ ≤ ‖η‖ := by
+        rw [norm_zsmul ℝ]
+        refine mul_le_of_le_one_left (norm_nonneg _) ?_
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hk
+        rcases hk with rfl | rfl | rfl <;> norm_num
+      have := momentumDist_sub_norm_le ℓ (k • η)
+      rw [momentumDist_of_mem_cube hℓ] at this
+      linarith [norm_nonneg η]
+    exact ((contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol hG hreg).comp η
+      (contDiffAt_const.prodMk contDiffAt_id)).of_le (WithTop.coe_le_coe.2 le_top)
+  · exact fun ℓ hℓ hℓ0 ↦ isBigO_feynmanGaugeFactorIntegrandSymbol_sq hG (hd ℓ hℓ hℓ0)
+  · intro ℓ hℓ η hη hηr
+    refine (h₂ ℓ hℓ η hη (hηr.trans hr₂')).trans ?_
+    norm_num only [Nat.cast_ofNat]
+    gcongr
 
 end CoreLean.WilsonLoop
