@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LevelBlockFinrank
+import CoreLean.WilsonLoop.Core.LevelOperatorBounds
 import CoreLean.WilsonLoop.Core.WindowIdentity
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
 

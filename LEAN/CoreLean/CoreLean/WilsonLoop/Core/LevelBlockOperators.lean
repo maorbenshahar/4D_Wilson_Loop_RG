@@ -1,8 +1,5 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.PolarisationSum
-import CoreLean.WilsonLoop.Core.UnitLatticePairBound
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 
 /-!
 # The operators of the levels as families in the field of the top level
@@ -32,9 +29,9 @@ inputs:
   uniform in the torus (`exists_mul_sq_le_inner_levelGammaOperator_zero`, Core
   `thm:unit-lattice`(i), the inequality of `S-lem:coercive-step`); near `0` the form is positive
   (`eventually_isPositive_levelGammaOperator`);
-* **the bounds of the first two derivatives of the families at `0`, uniform in the torus**
-  (`LevelOperatorBounds`, `exists_levelOperatorBounds`, by the method of Supplement
-  `S-lem:top-taylor`(ii); the source does not state it), **sorried**.
+* the statement of the bounds of the first two derivatives of the families at `0`
+  (`LevelOperatorBounds`); that they hold uniformly in the torus is
+  `exists_levelOperatorBounds`, in `Core.LevelOperatorBounds`.
 
 The dimensions of the blocks of the cosets `ℤp` are counted in `Core.LevelBlockFinrank`
 (`ZeroCouplingSetting.exists_finrank_levelBlock_le`).
@@ -53,8 +50,6 @@ The dimensions of the blocks of the cosets `ℤp` are counted in `Core.LevelBloc
 * `unitQcLie_one`: `L q_c = L⁻³` at the trivial field.
 * `ZeroCouplingSetting.levelBlochLogNormalisation_chainLandauConfig`: `log Z^{(j)}_𝒪(U(B))` in
   terms of the two families.
-* `ZeroCouplingSetting.exists_levelOperatorBounds`: the bounds of the operators of the levels,
-  uniform in the torus, by the method of Supplement `S-lem:top-taylor`(ii), **sorried**.
 
 ## References
 
@@ -303,7 +298,7 @@ theorem eventually_isPositive_levelGammaOperator [ConnectedSpace G.carrier] :
   filter_upwards [hR n m hm j] with B hB
   exact UnitFormData.isPositive_starGammaOf hB.posDef
 
-/-! ### The estimates of the families, uniform in the torus -/
+/-! ### The bounds of the derivatives of the families -/
 
 /-- **The bounds of the operators of a level**: the first derivative and the polarisation (the
 second derivative) at `B = 0` of the map of the central bonds and of the form `Γ` of the level
@@ -336,51 +331,6 @@ theorem mono (h : P.LevelOperatorBounds n m j C) (hC : C ≤ C') :
   ⟨h.1.trans hC, h.2.trans hC, h.3.trans hC, h.4.trans hC⟩
 
 end LevelOperatorBounds
-
-/-- **The first two derivatives of the operators of the levels at `B = 0` are bounded uniformly in
-the torus**: in the regime, for every step `n + 1` there is a constant `C` such that on every torus
-`𝕋_m` of the chain which admits the step, at every level `j + 1 ≤ n + 1`, the first derivative and
-the polarisation (the second derivative) at `0` of the map of the central bonds and of the form
-`Γ`, as functions of the field `B` of `T^{(n+1)}` with the supremum norm into the operators on
-`ℓ²`, have norm at most `C` (`LevelOperatorBounds`).
-
-**The source does not state this.**  It reconstructs what Supplement `S-prop:one-loop-window`,
-Step 2, asserts in the words "the block of the cosets `ℤp₀` is regular", by the method of the
-proof of `S-lem:top-taylor`(ii): the operators of the levels are holomorphic in the field on a
-ball `‖B‖_∞ < ρ₀` of the supremum norm (Core `thm:background-field`(ii) for `U(B)`), with kernels
-which decay exponentially at the unit scale with constants uniform in the field and the torus
-(Core `thm:unit-lattice`, `lem:unit-average-bond`), so that their norms on `ℓ²` are bounded
-uniformly by the test of Schur, and Cauchy's estimate on the discs `t ↦ tB`, `‖B‖_∞ ≤ 1`, bounds
-the derivatives at `0`.  For the form `Γ`, the bound on `ℓ²` of upstream's matrix `GamV` at the
-complex pairs of `thm:unit-lattice`(iii), uniform in the torus, is
-`RetainedUnit.exists_l2_opNorm_GamV_le_of_isStepSequence`.  `S-lem:top-taylor` itself states the
-coefficients along a plane wave and for the top level only; its proof uses only the bound of the
-supremum norm of the field.  The constant may depend on `n`.  The configuration `U(B)` is, near
-`0` on the real fields, that of a bounded trivial Landau family on a uniform polydisc
-(`exists_isBoundedTrivialLandauFamily_eventuallyEq`), whose field lies in the domain of
-`thm:unit-lattice`(iii) (`IsBoundedLandauFamilyOn.mem_pairDomain`).
-
-The last step is Cauchy's estimate at a real point for families of operators between real inner
-product spaces (`norm_fderiv_le_of_inner_hasBoundedHolomorphicExtension`,
-`norm_fderiv_fderiv_le_of_inner_hasBoundedHolomorphicExtension`): the matrix elements
-`t ↦ ⟪u, F(tB) w⟫`, `‖B‖_∞, ‖u‖, ‖w‖ ≤ 1`, extend holomorphically to a disc of radius `ρ₀` with a
-bound `M` uniform in the torus, and then `‖DF(0)‖ ≤ M / ρ₀` and `‖D²F(0)‖ ≤ 4 M / ρ₀²`. -/
-theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∃ C : ℝ, ∀ m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
-        P.LevelOperatorBounds n m j C := by
-  -- the last step: Cauchy's estimate on the discs `t ↦ tB` for the matrix elements of the
-  -- operators, once their holomorphic extensions are bounded uniformly in the torus
-  have _ := @norm_fderiv_le_of_inner_hasBoundedHolomorphicExtension.{0, 0, 0}
-  have _ := @norm_fderiv_fderiv_le_of_inner_hasBoundedHolomorphicExtension.{0, 0, 0}
-  -- the holomorphic extension of `U(B)` with its bounds on a uniform polydisc, and its pair in the
-  -- domain of `thm:unit-lattice`(iii)
-  have _ := @RetainedVariational.exists_isBoundedTrivialLandauFamily_eventuallyEq
-  have _ := @RetainedVariational.IsBoundedLandauFamilyOn.mem_pairDomain
-  -- the bounded holomorphic function of the Cauchy estimates for the form `Γ`: the matrix `GamV`
-  -- at the complex pairs, bounded on `ℓ²` uniformly in the torus
-  have _ := @RetainedUnit.exists_l2_opNorm_GamV_le_of_isStepSequence
-  sorry
 
 end ZeroCouplingSetting
 
