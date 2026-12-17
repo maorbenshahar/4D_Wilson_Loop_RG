@@ -9,7 +9,9 @@ trace pairings (`ConcretePairing.transpose_star`) and the compressed inverse
 `G'(1) = (Δ'_𝖺(1))^{-1}` (`CompressedInverse.cinv_commutes`).  The pairing of `Q'G'(1)²Q'^*`
 on `(μ^*, μ)` is then `⟨(G'Q'^*μ)^*, G'Q'^*μ⟩ ≥ 0`, which vanishes only when `G'Q'^*μ = 0`, that
 is when `πQ'^*μ = 0`.  As `Q'(1)` commutes with `π` and is onto (`surjective_Qpseq_one`), this
-forces `μ = 0` for `μ` with values in `𝔤^c`, so that the compressed `Q'G'(1)²Q'^*` is invertible (Core `def:operators`(iii)).
+forces `μ = 0` for `μ` with values in `𝔤^c`
+(`ConcretePairing.pair_star_self_eq_zero_of_proj_transpose`), so that the compressed
+`Q'G'(1)²Q'^*` is invertible (Core `def:operators`(iii)).
 
 ## Main statements
 
@@ -166,19 +168,6 @@ theorem Gp_symm' {U : Config N (SequenceAverages.N0 S)}
   cinv_symm _ (piF0_idem hG ΩD) (SequenceSymmetry.piF0_symm hG ΩD _)
     (fun a b _ _ ↦ DeltaP_symm S U aa a b) hK l l'
 
-omit [NeZero N] in
-/-- **`G'` vanishes only on the forms killed by the compression**, when `Δ'_𝖺` is invertible on
-the compressed forms: `G' = (ΠΔ'Π + 1 - Π)^{-1}Π`. -/
-theorem piF0_eq_zero_of_Gp_eq_zero {U : Config N (SequenceAverages.N0 S)}
-    {ΩD : Set (Site (SequenceAverages.N0 S))}
-    (hK : IsUnit (ckern (piF0 hG ΩD) (DeltaP S inN log U aa)))
-    {l : Form0 N (SequenceAverages.N0 S)}
-    (h : Gp S hG inN log U aa ΩD l = 0) : piF0 hG ΩD l = 0 := by
-  rw [Gp, cinv_apply, P_inv_comm (piF0_idem hG ΩD)] at h
-  have hc := LinearMap.congr_fun (Ring.mul_inverse_cancel _ hK) (piF0 hG ΩD l)
-  rw [mul_apply_eq_comp, h, map_zero, one_apply_eq_self] at hc
-  exact hc.symm
-
 /-- **`Q'G'(1)²Q'^*` is definite on the functions with values in `𝔤^c`** (Core
 `def:operators`(iii)), for `log 1 = 0` and `Δ'_𝖺(1)` invertible on the compressed forms:
 `(μ^*, Q'G'²Q'^*μ) = ⟨(G'Q'^*μ)^*, G'Q'^*μ⟩` vanishes only when `πQ'^*μ = 0`, and then
@@ -201,16 +190,13 @@ theorem eq_zero_of_pairB_star_Mop_one (hlog : log 1 = 0)
     rw [← QpseqStar_spec, QpseqStar_one_star S hlog, ← Gp_symm' S hG hK,
       Gp_one_star S hG hlog hK] at h
     exact h
-  have h2 : piF0 hG Set.univ (QpseqStar S inN log 1 μ) = 0 :=
-    piF0_eq_zero_of_Gp_eq_zero S hG hK h1
   -- `(μ^*, μ) = 0`
-  obtain ⟨l, hl⟩ := surjective_Qpseq_one S (inN := inN) hlog (star μ)
-  have h3 : Qpseq S inN log 1 (piF0 hG Set.univ l) = star μ := by
-    rw [Qpseq_one_piF0 S hG hlog, hl, piFun_star, hμ]
-  refine (wpair_star_self_eq_zero_iff hwB).1 ?_
-  change pairB S N (star μ) μ = 0
-  rw [wpair_symm, ← h3, ← QpseqStar_spec, ← SequenceSymmetry.piF0_symm, h2, map_zero,
-    LinearMap.zero_apply]
+  refine (wpair_star_self_eq_zero_iff hwB).1 <|
+    pair_star_self_eq_zero_of_proj_transpose _ (pairB S N) (fun _ _ ↦ wpair_symm _ _ _)
+      (QpseqStar_spec S inN log 1) (SequenceSymmetry.piF0_symm hG _ _)
+      (surjective_Qpseq_one S hlog)
+      (fun l ↦ by rw [Qpseq_one_piF0 S hG hlog]) (by rw [piFun_star, hμ])
+      (P_eq_zero_of_cinv_eq_zero (piF0_idem hG _) hK h1)
 
 end SequenceOperators
 
