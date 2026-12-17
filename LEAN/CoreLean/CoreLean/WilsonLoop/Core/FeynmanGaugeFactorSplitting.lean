@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 
 /-!
 # The integrand of the factor `1 + S_D 𝒲` and the splitting of Step 3
@@ -24,8 +25,10 @@ source:
 * the smoothness off the singular points (`contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol`),
   from the smoothness of the symbols of the factor off `2πℤ⁴`
   (`isContDiffOff_bareFeynmanGaugeFactorSymbols`);
-* the vanishing to the second order at `ξ = 0` (`isBigO_feynmanGaugeFactorIntegrandSymbol_sq`,
-  **sorried**), from `J₀ = 0`, `|Ĵ₁| ≤ C|ξ|²` and `Tr ad = 0`;
+* the vanishing to the second order at `ξ = 0` (`isBigO_feynmanGaugeFactorIntegrandSymbol_sq`),
+  from `J₀ = 0`, `|Ĵ₁| ≤ C|ξ|²` and `Tr ad = 0`: by the smoothness, the vanishing of the integrand
+  and of its derivative in `ξ` at `ξ = 0` (`feynmanGaugeFactorIntegrandSymbol_zero_right`,
+  `fderiv_feynmanGaugeFactorIntegrandSymbol_zero`, **sorried**);
 * the bound `C |ℓ|⁻⁵` of the third derivative in `ξ`
   (`exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le`, **sorried**): "a derivative
   in `ξ` costs at most one factor `a⁻¹`";
@@ -223,6 +226,29 @@ theorem contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol {ℓ ξ : Euclidean
   rw [he]
   exact ContDiffAt.const_smul (1 / 2 : ℝ) (hw.contDiffAt (F := Matrix (Fin 4) (Fin 4) ℂ))
 
+/-- **The integrand vanishes at `ξ = 0`** (Supplement `S-prop:bare-polarisation`, Step 2: "Since
+`J₀ = 0`, `I` is the integrand of `½ Tr(S_D D₀ᵀ 𝒩₀(J₂))` plus `I_lin + I_quad` … the term of `J₂`
+vanishes for every `ℓ`. Finally `J₁ = 𝐇₀ b` has the symbol `O(|ξ|²)`"): at each `ℓ ≢ 0`,
+`½ 𝓜(ℓ, 0) = 0`.  At `ξ = 0`, `Ĵ₁(0) = 0`, so that `I_lin = θ₁(ℓ, 0)[b̂, Ĵ₁(0)]` and `I_quad`,
+quadratic in `𝒩₀(J₁)`, vanish, and the term of `J₂` vanishes by `Tr ad = 0`.
+
+**Sorried**: the identity `𝐇 D = 𝒩_U(J)` and the factorisation `𝒩₀(j) = Σ_ν A_ν(j) ⊗ n_ν(ℓ)`
+are not formalised. -/
+theorem feynmanGaugeFactorIntegrandSymbol_zero_right {ℓ : EuclideanSpace ℝ (Fin 4)}
+    (hℓ : 0 < momentumDist ℓ) : feynmanGaugeFactorIntegrandSymbol hG ℓ 0 = 0 := by
+  sorry
+
+/-- **The derivative in `ξ` of the integrand vanishes at `ξ = 0`** (Supplement
+`S-prop:bare-polarisation`, Step 2, as `feynmanGaugeFactorIntegrandSymbol_zero_right`): at each
+`ℓ ≢ 0`, `D_ξ ½ 𝓜(ℓ, 0) = 0`.  `I_lin = θ₁(ℓ, ξ)[b̂, Ĵ₁(ξ)]` with `θ₁` smooth near `ξ = 0` and
+`Ĵ₁(ξ) = O(|ξ|²)`, so that `Ĵ₁(0) = 0` and `DĴ₁(0) = 0`; `I_quad = O(|ξ|⁴)`; and the term of `J₂`
+vanishes for every `ξ`.
+
+**Sorried**: as `feynmanGaugeFactorIntegrandSymbol_zero_right`. -/
+theorem fderiv_feynmanGaugeFactorIntegrandSymbol_zero {ℓ : EuclideanSpace ℝ (Fin 4)}
+    (hℓ : 0 < momentumDist ℓ) : fderiv ℝ (feynmanGaugeFactorIntegrandSymbol hG ℓ) 0 = 0 := by
+  sorry
+
 /-- **The integrand vanishes to the second order at `ξ = 0`** (Supplement
 `S-prop:bare-polarisation`, Step 2: "Since `J₀ = 0`, `I` is the integrand of
 `½ Tr(S_D D₀ᵀ 𝒩₀(J₂))` plus `I_lin + I_quad` … the term of `J₂` vanishes for every `ℓ`. Finally
@@ -230,12 +256,21 @@ theorem contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol {ℓ ξ : Euclidean
 `I_lin = θ₁(ℓ, ξ)[b̂, Ĵ₁]` with `θ₁` bounded near `ξ = 0` and `|Ĵ₁| ≤ C|ξ|²`,
 `I_quad = O(|ξ|⁴)`, and the term of `J₂` vanishes by `Tr ad = 0`.
 
-**Sorried**: the identity `𝐇 D = 𝒩_U(J)` and the factorisation `𝒩₀(j) = Σ_ν A_ν(j) ⊗ n_ν(ℓ)`
-are not formalised. -/
+The integrand is smooth near `(ℓ, 0)` (`contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol`), so
+this is its vanishing and that of its derivative in `ξ` at `ξ = 0`
+(`feynmanGaugeFactorIntegrandSymbol_zero_right`, `fderiv_feynmanGaugeFactorIntegrandSymbol_zero`),
+by Taylor's formula (`ContDiffAt.isBigO_norm_sub_sq`). -/
 theorem isBigO_feynmanGaugeFactorIntegrandSymbol_sq {ℓ : EuclideanSpace ℝ (Fin 4)}
     (hℓ : 0 < momentumDist ℓ) :
     feynmanGaugeFactorIntegrandSymbol hG ℓ =O[𝓝 0] fun ξ ↦ ‖ξ‖ ^ 2 := by
-  sorry
+  have hreg : ∀ k ∈ ({-1, 0, 1} : Finset ℤ), 0 < momentumDist (ℓ + k • (0 : EuclideanSpace ℝ
+      (Fin 4))) := fun _ _ ↦ by rwa [smul_zero, add_zero]
+  have hf : ContDiffAt ℝ 2 (feynmanGaugeFactorIntegrandSymbol hG ℓ) 0 :=
+    ((contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol hG hreg).comp (0 : EuclideanSpace ℝ
+      (Fin 4)) (contDiffAt_const.prodMk contDiffAt_id)).of_le (by norm_cast)
+  simpa only [sub_zero] using hf.isBigO_norm_sub_sq
+    (feynmanGaugeFactorIntegrandSymbol_zero_right hG hℓ)
+    (fderiv_feynmanGaugeFactorIntegrandSymbol_zero hG hℓ)
 
 /-- **The bound of the third derivative in `ξ`** (Supplement `S-prop:bare-polarisation`, Step 3:
 "`|θ₁(ℓ, tξ)| ≤ C a⁻⁴`, `|∂_ξ θ₁(ℓ, tξ)| ≤ C a⁻⁵` for `t ∈ [0, 1]`, because the three pieces …

@@ -19,6 +19,9 @@ conversely the derivatives of order `0`, `1` and `2` of a function which is `O(�
   on that ball, for `j ≤ n`, by the mean value theorem;
   `exists_norm_iteratedFDeriv_le_mul_norm_sub_pow`: in a proper space such an `M` exists for
   every ball.
+* `ContDiffAt.isBigO_norm_sub_sq`: a function of class `C²` at `x₀` whose value and derivative
+  vanish at `x₀` is `O(‖x - x₀‖ ²)`, from `Convex.isBigO_pow_succ`, the big-`O` form of Mathlib's
+  `Convex.isLittleO_pow_succ`.
 * `norm_iteratedFDeriv_two`: `‖D² f(x)‖ = ‖D (D f)(x)‖`.
 
 ## References
@@ -157,3 +160,47 @@ theorem exists_norm_iteratedFDeriv_le_mul_norm_sub_pow [ProperSpace E] {f : E �
   obtain ⟨M, hM⟩ := (isCompact_closedBall x₀ r).exists_bound_of_continuousOn
     (hf.continuous_iteratedFDeriv le_rfl).continuousOn
   exact ⟨M, fun j hj x hx ↦ norm_iteratedFDeriv_le_mul_norm_sub_pow hf h₀ hM hj hx⟩
+
+/-- **A function whose derivative is `O(‖x - x₀‖ ^ n)` is `O(‖x - x₀‖ ^ (n + 1))` up to its value
+at `x₀`**, on a convex set: the big-`O` form of Mathlib's `Convex.isLittleO_pow_succ`, by the mean
+value theorem on the segments from `x₀`. -/
+theorem Convex.isBigO_pow_succ {f : E → F} {f' : E → E →L[ℝ] F} {s : Set E} {x₀ : E} {n : ℕ}
+    (hs : Convex ℝ s) (hx₀s : x₀ ∈ s) (hff' : ∀ x ∈ s, HasFDerivWithinAt f (f' x) s x)
+    (hf' : f' =O[𝓝[s] x₀] fun x ↦ ‖x - x₀‖ ^ n) :
+    (fun x ↦ f x - f x₀) =O[𝓝[s] x₀] fun x ↦ ‖x - x₀‖ ^ (n + 1) := by
+  obtain ⟨c, hc₀, hc⟩ := hf'.exists_nonneg
+  replace hc := hc.bound
+  refine IsBigO.of_bound c ?_
+  simp_rw [norm_pow, pow_succ, ← mul_assoc, norm_norm]
+  simp_rw [norm_pow, norm_norm] at hc
+  have : ∀ᶠ x in 𝓝[s] x₀, segment ℝ x₀ x ⊆ s ∧ ∀ y ∈ segment ℝ x₀ x, ‖f' y‖ ≤ c * ‖x - x₀‖ ^ n := by
+    have h1 : ∀ᶠ x in 𝓝[s] x₀, x ∈ s := eventually_mem_nhdsWithin
+    filter_upwards [h1, hs.eventually_nhdsWithin_segment hx₀s hc] with x hxs h
+    refine ⟨hs.segment_subset hx₀s hxs, fun y hy ↦ (h y hy).trans ?_⟩
+    gcongr
+    exact norm_sub_le_of_mem_segment hy
+  filter_upwards [this] with x ⟨h_segment, h⟩
+  convert (convex_segment x₀ x).norm_image_sub_le_of_norm_hasFDerivWithin_le
+      (f := fun x ↦ f x - f x₀) (y := x) (x := x₀) (s := segment ℝ x₀ x) ?_ h
+      (left_mem_segment ℝ x₀ x) (right_mem_segment ℝ x₀ x) using 1
+  · simp
+  · simp only [hasFDerivWithinAt_sub_const_iff]
+    exact fun x hx ↦ (hff' x (h_segment hx)).mono h_segment
+
+/-- **A function of class `C²` at `x₀` whose value and derivative vanish at `x₀` is
+`O(‖x - x₀‖ ²)` near `x₀`**: its derivative, differentiable at `x₀` and vanishing there, is
+`O(‖x - x₀‖)` (`Convex.isBigO_pow_succ`).  The local converse of
+`Asymptotics.IsBigO.eq_zero_of_norm_pow` and `Asymptotics.IsBigO.hasFDerivAt`. -/
+theorem ContDiffAt.isBigO_norm_sub_sq {f : E → F} {x₀ : E} (hf : ContDiffAt ℝ 2 f x₀)
+    (h₀ : f x₀ = 0) (h₁ : fderiv ℝ f x₀ = 0) : f =O[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ 2 := by
+  obtain ⟨δ, hδ, hδf⟩ : ∃ δ > 0, ∀ y ∈ ball x₀ δ, DifferentiableAt ℝ f y := by
+    have : ∀ᶠ y in 𝓝 x₀, DifferentiableAt ℝ f y :=
+      (hf.eventually (by simp)).mono fun y hy ↦ hy.differentiableAt (by norm_num)
+    exact Metric.eventually_nhds_iff_ball.1 this
+  have hD : fderiv ℝ f =O[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ 1 := by
+    have := (((hf.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero).isBigO_sub)
+    simpa only [h₁, sub_zero, pow_one] using this.norm_right
+  have hnhds : 𝓝[ball x₀ δ] x₀ = 𝓝 x₀ := isOpen_ball.nhdsWithin_eq (mem_ball_self hδ)
+  have := (convex_ball x₀ δ).isBigO_pow_succ (f' := fderiv ℝ f) (mem_ball_self hδ)
+    (fun y hy ↦ (hδf y hy).hasFDerivAt.hasFDerivWithinAt) (hnhds ▸ hD)
+  simpa only [hnhds, h₀, sub_zero] using this
