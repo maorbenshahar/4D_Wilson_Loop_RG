@@ -28,6 +28,8 @@ nonempty (`SeqDom.detSet_nonempty`).
 * `CoreLean.SequenceOperators.Qpseq_one_map`, `Qpseq_one_star`, `Qpseq_one_const`: `Q'(1)`
   commutes with the pointwise real-linear maps, among them the conjugate transpose, and
   reproduces the constants.
+* `CoreLean.SequenceOperators.D0L_one_map`, `Ds1L_one_map`, `D0L_one_const`: `D_1` and `D_1^*`
+  commute with the pointwise real-linear maps, and `D_1` kills the constants.
 * `CoreLean.SequenceOperators.D0L_one_star`, `piF0_star`, `piF1_star`: so do `D_1` and the
   compressions `π`.
 * `CoreLean.SequenceOperators.pairForm0_star_DeltaP_one`: the form of `Δ'_𝖺(1)` on `(λ^*, λ)`.
@@ -226,13 +228,35 @@ section Differences
 
 variable {n : ℕ}
 
-/-- **`D_1` commutes with the conjugate transpose** at a real spacing. -/
-theorem D0L_one_star (a : ℝ) (l : Form0 N n) :
-    D0L (a : ℂ) 1 (star l) = star (D0L (a : ℂ) 1 l) := by
+/-- **`D_1` commutes with the pointwise real-linear maps** at a real spacing. -/
+theorem D0L_one_map (a : ℝ) (f : Mat →ₗ[ℝ] Mat) (l : Form0 N n) :
+    D0L (a : ℂ) 1 (fun x ↦ f (l x)) = fun μ x ↦ f (D0L (a : ℂ) 1 l μ x) := by
   funext μ x
-  change Dfw (a : ℂ) 1 μ (star l) x = star (Dfw (a : ℂ) 1 μ l x)
-  simp only [Dfw, Pi.one_apply, Ad_one, Pi.star_apply, star_smul, star_sub, star_inv₀,
-    Complex.star_def, Complex.conj_ofReal]
+  change (a : ℂ)⁻¹ • (Ad ((1 : Config N n) μ x) (f (l (x + unit n μ))) - f (l x)) =
+    f ((a : ℂ)⁻¹ • (Ad ((1 : Config N n) μ x) (l (x + unit n μ)) - l x))
+  rw [Pi.one_apply, Pi.one_apply, Ad_one, Ad_one, ← map_sub, ← Complex.ofReal_inv,
+    Complex.coe_smul, Complex.coe_smul, map_smul]
+
+/-- **`D_1^*` commutes with the pointwise real-linear maps** at a real spacing. -/
+theorem Ds1L_one_map (a : ℝ) (f : Mat →ₗ[ℝ] Mat) (A : Form1 N n) :
+    Ds1L (a : ℂ) 1 (fun μ x ↦ f (A μ x)) = fun x ↦ f (Ds1L (a : ℂ) 1 A x) := by
+  funext x
+  change Ds1 (a : ℂ) 1 (fun μ x ↦ f (A μ x)) x = f (Ds1 (a : ℂ) 1 A x)
+  simp only [Ds1, Dbw, Config.val, Pi.one_apply, Bool.false_eq_true, ↓reduceIte, _root_.inv_one,
+    Ad_one, map_sum]
+  refine Finset.sum_congr rfl fun μ _ ↦ ?_
+  rw [← map_sub, ← Complex.ofReal_inv, Complex.coe_smul, Complex.coe_smul, map_smul]
+
+/-- **`D_1` kills the constants.** -/
+theorem D0L_one_const (a : ℂ) (X : Mat) : D0L a 1 (fun _ : Site n ↦ X) = 0 := by
+  funext μ x
+  change a⁻¹ • (Ad ((1 : Config N n) μ x) X - X) = 0
+  simp only [Pi.one_apply, Ad_one, sub_self, smul_zero]
+
+/-- **`D_1` commutes with the conjugate transpose** at a real spacing (`D0L_one_map`). -/
+theorem D0L_one_star (a : ℝ) (l : Form0 N n) :
+    D0L (a : ℂ) 1 (star l) = star (D0L (a : ℂ) 1 l) :=
+  D0L_one_map a starRealLinear l
 
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 

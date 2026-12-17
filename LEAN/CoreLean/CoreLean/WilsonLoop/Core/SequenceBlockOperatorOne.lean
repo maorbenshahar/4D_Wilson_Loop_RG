@@ -66,13 +66,10 @@ theorem QpseqStar_one_star (hlog : log 1 = 0) (μ : BPt S → Mat) :
     QpseqStar S inN log 1 (star μ) = star (QpseqStar S inN log 1 μ) :=
   transpose_star _ (pairForm0_star_star _) (pairB_star_star S) (Qpseq_one_star S hlog) μ
 
-/-- **`D_1^*` commutes with the conjugate transpose** at a real spacing. -/
+/-- **`D_1^*` commutes with the conjugate transpose** at a real spacing (`Ds1L_one_map`). -/
 theorem Ds1L_one_star {n : ℕ} (a : ℝ) (A : Form1 N n) :
-    Ds1L (a : ℂ) 1 (star A) = star (Ds1L (a : ℂ) 1 A) := by
-  funext x
-  change Ds1 (a : ℂ) 1 (star A) x = star (Ds1 (a : ℂ) 1 A x)
-  simp only [Ds1, Dbw, Config.val, Pi.one_apply, Bool.false_eq_true, ↓reduceIte, inv_one, Ad_one,
-    Pi.star_apply, star_sum, star_smul, star_sub, star_inv₀, Complex.star_def, Complex.conj_ofReal]
+    Ds1L (a : ℂ) 1 (star A) = star (Ds1L (a : ℂ) 1 A) :=
+  Ds1L_one_map a starRealLinear A
 
 /-- **`Δ'_𝖺(1)` commutes with the conjugate transpose**, for `log 1 = 0`. -/
 theorem DeltaP_one_star (hlog : log 1 = 0) (aa : ℝ) (l : Form0 N (SequenceAverages.N0 S)) :

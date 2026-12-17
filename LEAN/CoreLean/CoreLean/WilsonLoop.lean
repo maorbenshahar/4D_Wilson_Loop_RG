@@ -1170,6 +1170,7 @@ import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
 import CoreLean.WilsonLoop.Geometry
 import CoreLean.WilsonLoop.Lattice
 import CoreLean.WilsonLoop.Lattice.AxialGauge
+import CoreLean.WilsonLoop.Lattice.ClosedForms
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
 import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 import CoreLean.WilsonLoop.Lattice.ConfigCast

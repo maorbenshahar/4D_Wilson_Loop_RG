@@ -30,7 +30,9 @@ configuration (`PairConcrete.Data.InputsTendsto`, `PairConcrete.Data.InnerLandau
 
 The continuity statements and the invertibility of `Δ'_𝖺(1)` and `Q'G'(1)²Q'^*` are proved, and
 that of `Δ_𝖺(1)` up to the triviality of the common kernel of its three terms
-(`SequenceOperators.eq_zero_of_D1_Qseq_Rs_eq_zero`, **sorried**, true for every sequence), and
+(`SequenceOperators.eq_zero_of_D1_Qseq_Rs_eq_zero`, which rests on
+`SequenceOperators.eq_zero_and_exists_Qpseq_eq_const_of_Qseq_eq_zero`, **sorried**, true for
+every sequence), and
 that of `Q G(1) Q^*` up to the same and the surjectivity of `Q(1)`
 (`SequenceAverages.surjective_Qseq_one`, **sorried**, tentative for sequences with several
 layers).
@@ -173,7 +175,7 @@ theorem eq_zero_of_pairForm1_star_DeltaA_one (hlog : log 1 = 0) (ha : 0 < aa)
   have hK := isUnit_ckern_deltaP_one S hG hlog ha (inN := inN)
   have hKM := isUnit_ckern_mop_one S hG hlog ha (inN := inN)
   obtain ⟨hD, hQ, hR⟩ := D1_Qseq_Rs_eq_zero_of_pairForm1_star_DeltaA_one S hG hlog ha hK hKM h
-  exact eq_zero_of_D1_Qseq_Rs_eq_zero S hG hlog hK hKM hA hD hQ hR
+  exact eq_zero_of_D1_Qseq_Rs_eq_zero S hG hlog hK hA hD hQ hR
 
 /-- **The compressed `Δ_𝖺(1) = 𝐇(1) + DRD^* + Q^*𝖺Q` of a sequence is invertible** on the whole
 torus (Core `def:operators`(iv), `thm:landau-operators`(iv)), for `𝖺 > 0` and a logarithm with
