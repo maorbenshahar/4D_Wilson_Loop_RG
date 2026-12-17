@@ -112,6 +112,7 @@ import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 import CoreLean.WilsonLoop.Core.CompressedDrazin
+import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
 import CoreLean.WilsonLoop.Core.CompressedInverseConj
 import CoreLean.WilsonLoop.Core.CompressedInverseRetract
 import CoreLean.WilsonLoop.Core.CompressedInverseTendsto
@@ -782,6 +783,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.InvariantSubspace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise

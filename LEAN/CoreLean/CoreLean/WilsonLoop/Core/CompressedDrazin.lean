@@ -35,6 +35,8 @@ other blocks (`cdrazin_apply_eq_of_eqOn`).
   `ΠTΠ + 1 - Π` is invertible.
 * `Commute.cdrazin_right`: an operator commuting with `Π` and `T` commutes with `cdrazin Π T`.
 * `CoreLean.CompressedInverse.P_cdrazin`, `cdrazin_P`: `Π cdrazin = cdrazin = cdrazin Π`.
+* `CoreLean.CompressedInverse.disjoint_ker_ckern`: `ΠTΠ + 1 - Π` is injective on every block on
+  which `ΠTΠ` is.
 * `CoreLean.CompressedInverse.cdrazin_apply_mem_of_mem`, `P_apply_cdrazin_apply_of_mem`,
   `eq_cdrazin_apply_iff_of_mem`: on an invariant block `W` on which `ΠTΠ` is injective,
   `x = cdrazin Π T y` is the unique `x ∈ W` with `Π x = x` and `Π T x = Π y`.
@@ -144,8 +146,10 @@ theorem cdrazin_P (x : V) : cdrazin P T (P x) = cdrazin P T x := by
   rw [cdrazin_apply, cdrazin_apply, ← h, hP]
 
 omit [FiniteDimensional ℂ V] in
-/-- `ΠTΠ + 1 - Π` is injective on a block on which `ΠTΠ` is injective. -/
-private theorem disjoint_ker_ckern {W : Submodule ℂ V}
+/-- **`ΠTΠ + 1 - Π` is injective on a block on which `ΠTΠ` is injective**: for an idempotent `Π`
+and a subspace `W` on which `x = Π x`, `Π T x = 0` force `x = 0`, the kernel of `ckern Π T` meets
+`W` only in `0`. -/
+theorem disjoint_ker_ckern {W : Submodule ℂ V}
     (hinj : ∀ x ∈ W, P x = x → P (T x) = 0 → x = 0) :
     Disjoint W (LinearMap.ker (ckern P T)) := by
   refine Submodule.disjoint_def.2 fun x hx hKx ↦ ?_
