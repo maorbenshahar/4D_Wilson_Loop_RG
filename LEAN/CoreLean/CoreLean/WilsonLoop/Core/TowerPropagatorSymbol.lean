@@ -25,6 +25,10 @@ is periodic and continuous off `p' ≡ 0` (`continuous_levelGaugeSymbol`,
 ## Main statements
 
 * `ZeroCouplingSetting.isUnit_levelLaplacianSymbol`: it is invertible at `p ≢ 0`.
+* `ZeroCouplingSetting.continuous_adjoint_levelGaugeSymbol`,
+  `ZeroCouplingSetting.continuous_levelLaplacianSymbol`: `σ^*` and `σ^*σ` are continuous.
+* `ZeroCouplingSetting.isIntertwiningMap_cosetLevelLaplacian_one`: `Γ₀(1)` commutes with all the
+  translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.continuousOn_ringInverse_levelLaplacianSymbol`: its inverse is continuous
   off `p ≡ 0`.
 * `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_ringInverse_cosetLevelLaplacian_one`:
@@ -82,10 +86,34 @@ theorem levelLaplacianSymbol_add_of_mem_cubicLattice (n j : ℕ) (p : EuclideanS
     P.levelLaplacianSymbol n j (p + ℓ) = P.levelLaplacianSymbol n j p := by
   simp only [levelLaplacianSymbol, P.levelGaugeSymbol_add_of_mem_cubicLattice n j p hℓ]
 
+/-- **The adjoint of the symbol of `D̄_j(1)` is continuous**, in the module topologies of the
+operators between the cells: `σ` is continuous (`continuous_levelGaugeSymbol`) and the adjoint is
+conjugate linear (`RealForm.adjointₛₗ`). -/
+theorem continuous_adjoint_levelGaugeSymbol (n j : ℕ)
+    [TopologicalSpace (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))]
+    [IsModuleTopology ℂ (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))]
+    [TopologicalSpace ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
+      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))]
+    [IsModuleTopology ℂ ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
+      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))] :
+    Continuous fun p ↦ (cellForm (Fin 4 → Fin (L ^ (n + 1 - j)))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (P.levelGaugeSymbol n j p) := by
+  have := IsModuleTopology.toContinuousAdd ℂ (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
+  have := IsModuleTopology.toContinuousAdd ℂ ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
+      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
+  exact (IsModuleTopology.continuous_of_linearMapₛₗ Complex.continuous_conj
+    (RealForm.adjointₛₗ (cellForm (Fin 4 → Fin (L ^ (n + 1 - j))))
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))))).comp
+    (P.continuous_levelGaugeSymbol n j)
+
 /-- **The symbol of the Laplacian of the level is continuous**, in the module topology of the
-operators on the cells: `σ` is continuous (`continuous_levelGaugeSymbol`), and so are the adjoint,
-conjugate linear (`RealForm.adjointₛₗ`), and the composition (`LinearMap.continuous_uncurry_comp`),
-in the module topologies of the spaces of operators between the cells. -/
+operators on the cells: `σ` and `σ^*` are continuous (`continuous_levelGaugeSymbol`,
+`continuous_adjoint_levelGaugeSymbol`), and so is the composition
+(`LinearMap.continuous_uncurry_comp`), in the module topologies of the spaces of operators
+between the cells. -/
 theorem continuous_levelLaplacianSymbol (n j : ℕ)
     [TopologicalSpace (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))]
     [IsModuleTopology ℂ (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))] :
@@ -100,13 +128,8 @@ theorem continuous_levelLaplacianSymbol (n j : ℕ)
       ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := ⟨rfl⟩
   have := IsModuleTopology.toContinuousAdd ℂ (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
-  have := IsModuleTopology.toContinuousAdd ℂ ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
-  have hσ := P.continuous_levelGaugeSymbol n j
-  have hadj := IsModuleTopology.continuous_of_linearMapₛₗ Complex.continuous_conj
-    (RealForm.adjointₛₗ (cellForm (Fin 4 → Fin (L ^ (n + 1 - j))))
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))))
-  exact LinearMap.continuous_uncurry_comp.comp ((hadj.comp hσ).prodMk hσ)
+  exact LinearMap.continuous_uncurry_comp.comp
+    ((P.continuous_adjoint_levelGaugeSymbol n j).prodMk (P.continuous_levelGaugeSymbol n j))
 
 /-- **The inverse of the symbol of the Laplacian of the level is continuous off `p ≡ 0`**
 (`continuous_levelLaplacianSymbol`, `isUnit_levelLaplacianSymbol`, `ContinuousOn.ringInverse`). -/
@@ -117,6 +140,20 @@ theorem continuousOn_ringInverse_levelLaplacianSymbol (n j : ℕ)
       {p | 0 < momentumDist p} :=
   (P.continuous_levelLaplacianSymbol n j).continuousOn.ringInverse fun _ hp ↦
     P.isUnit_levelLaplacianSymbol n j hp
+
+variable {P} in
+/-- **The Laplacian of the cosets at `U = 1` commutes with all the translations** of the top lattice
+(`isIntertwiningMap_chainLevelGaugeAction_one`, `IsIntertwiningMap.adjoint`,
+`isIntertwiningMap_realBlochProj`), not only with those of the kernel of `ψ₀`
+(`isKerIntertwining_cosetLevelLaplacian`). -/
+theorem isIntertwiningMap_cosetLevelLaplacian_one {H : Type*} [AddCommGroup H] [Fintype H]
+    {n m j : ℕ} (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ)
+    (hj : j ≤ n + 1) :
+    (P.levelSiteRep n m θ j).IsIntertwiningMap (P.levelSiteRep n m θ j)
+      (P.cosetLevelLaplacian n m θ ψ₀ 1 j) :=
+  (((P.isIntertwiningMap_chainLevelGaugeAction_one θ hj).adjoint isUnitary_siteTranslationRep
+    isUnitary_bondTranslationRep).comp (P.isIntertwiningMap_chainLevelGaugeAction_one θ hj)).add
+    (isIntertwiningMap_realBlochProj _ _ _)
 
 /-- **The symbol of the propagator of the cosets at `U = 1`** (Supplement `S-sec:symbols`,
 "Cosets" and "Symbols"; `S-prop:top-level`): along the chain, the fibre of the complex extension
@@ -136,10 +173,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_ringInverse_cosetLevelLaplacian_one
       fun p' _ ↦ Ring.inverse (P.levelLaplacianSymbol n j p') :=
   isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj
     (fun m ↦ P.towerChart n m j hj) (fun _ ↦ isComplexification_siteTranslationRep _ _)
-    (fun m q ↦ ((P.isIntertwiningMap_chainLevelGaugeAction_one (AddMonoidHom.id _) hj).adjoint
-      isUnitary_siteTranslationRep isUnitary_bondTranslationRep).comp
-        (P.isIntertwiningMap_chainLevelGaugeAction_one (AddMonoidHom.id _) hj) |>.add
-      (isIntertwiningMap_realBlochProj _ _ _))
+    (fun _ q ↦ isIntertwiningMap_cosetLevelLaplacian_one (AddMonoidHom.id _) (planeWave q) hj)
     (fun m q ↦ P.isUnit_cosetLevelLaplacian_one (AddMonoidHom.id _) (planeWave q) hj)
     (P.hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one n j hj)
     (fun _ hp ↦ Ring.inverse_mul_cancel _ (P.isUnit_levelLaplacianSymbol n j hp))

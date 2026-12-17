@@ -12,7 +12,7 @@ import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFibres
-import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
+import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
@@ -553,6 +553,25 @@ theorem exists_isTorusSymbolAlong_levelSplitIntegrand
               (P.cosetLevelLaplacian n m (AddMonoidHom.id _) (planeWave q) 1 j))))
         fun p' _ ↦ Ring.inverse (P.levelLaplacianSymbol n j p') :=
     P.isTorusSymbolAlong_blochFibre_extend_ringInverse_cosetLevelLaplacian_one n j hj
+  -- the symbol of `Q(1) = D̄_j(1) Γ₀(1)⁻¹ D̄_j(1)ᵀ` along the chain
+  open scoped TowerAction in
+  have hrange (P : ZeroCouplingSetting G L) (n j : ℕ) (hj : j ≤ n + 1)
+      [TopologicalSpace (Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) →
+        G.lieCSubmodule G.lieInput_of_compactSpace))]
+      [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) →
+        G.lieCSubmodule G.lieInput_of_compactSpace))] :
+      IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
+        (fun m q' q ↦ Representation.blochFibre (P.towerBondChart n m j hj)
+          (P.towerBondChart n m j hj) (planeWave q')
+          ((RealForm.piLp (fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2).extend
+            (P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q) 1 j)))
+        fun p' _ ↦ P.levelRangeProjSymbol n j p' :=
+    P.isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one n j hj
+  have hrange_idem (P : ZeroCouplingSetting G L) (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4))
+      (hp : 0 < momentumDist p) :
+      P.levelRangeProjSymbol n j p ∘ₗ P.levelRangeProjSymbol n j p =
+        P.levelRangeProjSymbol n j p :=
+    P.levelRangeProjSymbol_comp_self n j hp
   have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_adjoint_chainLevelStep_one
   sorry
 
