@@ -1,3 +1,4 @@
+import CoreLean.AverageHoloLogRel
 import CoreLean.CubeCovOne2
 import CoreLean.WalkAverageCharts
 import CoreLean.RemainderLink
@@ -17,14 +18,12 @@ analytic families of configurations through `1`.  So `Q(𝐔)`, `Q'(𝐔)` and t
 `𝖢^{(2)}(𝐔)` of `def:landau-operators`(iii) are continuous at `𝐔 = 1`, for every sequence and every
 radius `r > 0`.
 
-The configurations are read through the chart `B ↦ e^{iB}V` (upstream's `AverageHolo.moveC`): near
-`V` every configuration is `e^{iB}V` with `B = (1/i) log(UV⁻¹)` (`Config.eventually_moveC_eq`), so a
+The configurations are read through the chart `B ↦ e^{iB}V` (upstream's `AverageHolo.moveC`): a
 function of the configurations is continuous at `V` as soon as it is continuous along the chart at
-`B = 0` (`Config.continuousAt_of_continuousAt_moveC`).
+`B = 0` (upstream's `AverageHolo.continuousAt_comp_moveC_iff`).
 
 ## Main statements
 
-* `Config.continuousAt_of_continuousAt_moveC`: continuity at `V` through the chart `B ↦ e^{iB}V`.
 * `SequenceAverages.four_mul_hS_add_four_le_nn`: the lattices of a sequence below its top level
   hold the boxes of the averages, the size condition of upstream's analyticity results.
 * `MultiscaleAverages.Qcomp_congr_Mpow`, `SequenceOperators.Qpcomp_congr_Mpow`,
@@ -76,61 +75,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open AverageHolo
-
-/-! ### The chart `B ↦ e^{iB}V` of the configurations -/
-
-namespace Config
-
-variable {n : ℕ}
-
-/-- The relative logarithm `B = (1/i) log(UV⁻¹)` of a configuration `U` near `V`, the inverse of
-the chart `B ↦ e^{iB}V` (`eventually_moveC_eq`). -/
-def logRel (V U : Config N n) : Fin 4 → Site n → Mat :=
-  fun μ z ↦ (1 / Complex.I : ℂ) • LogM ((U μ z * (V μ z)⁻¹ : GLN) : Mat)
-
-theorem logRel_self (V : Config N n) : logRel V V = 0 := by
-  funext μ z
-  simp [logRel, LogM_one]
-
-theorem continuous_val_mul_inv (V : Config N n) (μ : Fin 4) (z : Site n) :
-    Continuous fun U : Config N n ↦ ((U μ z * (V μ z)⁻¹ : GLN) : Mat) := by
-  have h : Continuous fun U : Config N n ↦ U μ z :=
-    (continuous_apply z).comp (continuous_apply μ)
-  exact Units.continuous_val.comp (h.mul continuous_const)
-
-theorem continuousAt_logRel (V : Config N n) : ContinuousAt (logRel V) V := by
-  refine continuousAt_pi.2 fun μ ↦ continuousAt_pi.2 fun z ↦ ?_
-  have hc := continuous_val_mul_inv V μ z
-  have h1 : ‖(((V μ z * (V μ z)⁻¹ : GLN) : Mat)) - 1‖ < 1 := by simp
-  exact ((analyticOnNhd_LogM _ h1).continuousAt.comp_of_eq hc.continuousAt rfl).const_smul
-    (1 / Complex.I : ℂ)
-
-/-- **Near `V` every configuration is `e^{iB}V`**, with `B = (1/i) log(UV⁻¹)`: the values of
-`UV⁻¹` lie near `1`, where `exp ∘ log` is the identity (`exp_LogM`). -/
-theorem eventually_moveC_eq [NeZero n] (V : Config N n) :
-    ∀ᶠ U in 𝓝 V, moveC V (logRel V U) = U := by
-  have hev : ∀ᶠ U in 𝓝 V, ∀ μ z, ‖((U μ z * (V μ z)⁻¹ : GLN) : Mat) - 1‖ < 1 := by
-    refine eventually_all.2 fun μ ↦ eventually_all.2 fun z ↦ ?_
-    have hc := continuous_val_mul_inv V μ z
-    exact (hc.sub continuous_const).norm.continuousAt.eventually_lt continuousAt_const (by simp)
-  filter_upwards [hev] with U hU
-  funext μ z
-  ext1
-  simp only [moveC, logRel, smul_smul, show Complex.I * (1 / Complex.I) = 1 by field_simp,
-    one_smul]
-  rw [Units.val_mul, expU_val, exp_LogM (hU μ z), Units.val_mul, mul_assoc, ← Units.val_mul,
-    inv_mul_cancel, Units.val_one, mul_one]
-
-/-- **Continuity through the chart `B ↦ e^{iB}V`**: a function of the configurations is continuous
-at `V` if it is continuous at `B = 0` along the chart (`eventually_moveC_eq`). -/
-theorem continuousAt_of_continuousAt_moveC [NeZero n] {X : Type*} [TopologicalSpace X]
-    {f : Config N n → X} {V : Config N n} (hf : ContinuousAt (fun B ↦ f (moveC V B)) 0) :
-    ContinuousAt f V := by
-  have h := hf.comp_of_eq (continuousAt_logRel V) (logRel_self V)
-  exact h.congr (by filter_upwards [eventually_moveC_eq V] with U hU; simp only [Function.comp,
-    hU])
-
-end Config
 
 /-! ### The size of the lattices of a sequence -/
 

@@ -1,3 +1,4 @@
+import CoreLean.RetainedUnitForm
 import CoreLean.SFOpBridge
 import CoreLean.WalkFactor
 import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
@@ -14,13 +15,11 @@ then the image of the function `x ↦ μ(bc x)`, constant on each block.
 
 We work in upstream's fine model of the sequence (`SeqDom.toDomSeq`, `SFOpBridge`), where `𝐁` is
 `detB`, its points are those of `SequenceIndex.BPt` through `SFBounds.toBP`, and `Q'` is
-`SmallFieldDecay.avgW` with the transports `SFBounds.Wf`.
+`SmallFieldDecay.avgW` with the transports `SFBounds.Wf`, trivial at `𝐔 = 1`
+(`RetainedUnit.Wf_oneC`).
 
 ## Main statements
 
-* `CoreLean.RelativeAverage.WB_one`: the composite transports of the trivial configurations are
-  trivial.
-* `CoreLean.SFBounds.Wf_one`: the transports `W_𝐔` of the fine model are trivial at `𝐔 = 1`.
 * `CoreLean.SmallFieldDecay.avgW_one_of_forall_bc_eq`: with trivial transports, `avgW` of a
   function constant on the block of `y ∈ 𝐁` is that constant.
 * `CoreLean.SFBounds.exists_toBP_eq`: every point of `BPt` comes from a point of `detB`.
@@ -41,19 +40,6 @@ open Finset
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-namespace RelativeAverage
-
-/-- **The composite transports of the trivial configurations are trivial.** -/
-theorem WB_one (h : ℕ) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)] (base : ∀ l, Site (nn l)) :
-    ∀ (l : ℕ) (y : Fin 4 → ℤ) (p : Fin l → BlockPaths.Pts h),
-      WB h nn base (fun _ ↦ (1 : Config N _)) l y p = 1
-  | 0, _, _ => rfl
-  | l + 1, y, p => by
-    rw [WB, WB_one h nn base l, mul_one]
-    exact trans_oneC _ h _
-
-end RelativeAverage
 
 namespace SmallFieldDecay
 
@@ -86,17 +72,6 @@ namespace SFBounds
 open Lattices Blocks SmallFieldBlocks
 
 variable (S : SeqDom)
-
-/-- **The transports of the averages of the fine model are trivial at `𝐔 = 1`.** -/
-theorem Wf_one : Wf S (1 : Config N (SequenceAverages.N0 S)) = fun _ _ ↦ 1 := by
-  funext y x
-  unfold Wf
-  split_ifs with h
-  · unfold Wlev
-    simp only [MultiscaleAverages.Mpow_one (log := fun W : Mat ˣ ↦ LogM (W : Mat))
-      (by rw [Units.val_one, LogM_one])]
-    exact RelativeAverage.WB_one _ _ _ _ _ _
-  · rfl
 
 /-- **Every point of `𝐁` comes from a point of `detB`.** -/
 theorem exists_toBP_eq (b : SequenceIndex.BPt S) :
@@ -140,7 +115,8 @@ theorem surjective_Qpseq_one (hlog : log 1 = 0) : Function.Surjective (Qpseq S i
       μ (SFBounds.toBP S _ hx) else 0
   refine ⟨lam, funext fun b ↦ ?_⟩
   obtain ⟨y, hy, rfl⟩ := SFBounds.exists_toBP_eq S b
-  rw [Qpseq_one_eq_LogM S hlog, SFBounds.Qpseq_toBP, SFBounds.Wf_one]
+  rw [Qpseq_one_eq_LogM S hlog, SFBounds.Qpseq_toBP,
+    show SFBounds.Wf S 1 = fun _ _ ↦ 1 from funext₂ (RetainedUnit.Wf_oneC S)]
   refine SmallFieldDecay.avgW_one_of_forall_bc_eq _ hy fun x hx ↦ ?_
   simp only [lam, hx, hy, dite_true]
 

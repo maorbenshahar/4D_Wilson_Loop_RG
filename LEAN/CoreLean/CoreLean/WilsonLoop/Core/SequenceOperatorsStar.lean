@@ -25,8 +25,9 @@ nonempty (`SeqDom.detSet_nonempty`).
 
 * `CoreLean.SeqDom.detSet_nonempty`: the determining set of a sequence is nonempty.
 * `CoreLean.MultiscaleAverages.Mpow_one`: `M^j(1) = 1` for a logarithm with `log 1 = 0`.
-* `CoreLean.SequenceOperators.Qpseq_one_star`, `Qpseq_one_const`: `Q'(1)` commutes with the
-  conjugate transpose and reproduces the constants.
+* `CoreLean.SequenceOperators.Qpseq_one_map`, `Qpseq_one_star`, `Qpseq_one_const`: `Q'(1)`
+  commutes with the pointwise real-linear maps, among them the conjugate transpose, and
+  reproduces the constants.
 * `CoreLean.SequenceOperators.D0L_one_star`, `piF0_star`, `piF1_star`: so do `D_1` and the
   compressions `π`.
 * `CoreLean.SequenceOperators.pairForm0_star_DeltaP_one`: the form of `Δ'_𝖺(1)` on `(λ^*, λ)`.
@@ -110,12 +111,26 @@ theorem Mcfg_one (hlog : log 1 = 0) (j : ℕ) : Mcfg h m k inN log j 1 = 1 := by
   exact Average.avg_of_forall_loop_eq_one hlog (by simp [Average.loop])
 
 /-- **The iterated averages of the trivial configuration are trivial**, `M^j(1) = 1`, for a
-logarithm with `log 1 = 0` (`Mcfg_one`). -/
+logarithm with `log 1 = 0` (`Mcfg_one`).  It contains upstream's `LevelsBridge.mpow_oneC`, the case
+of the holomorphic averages (`log = LogM`), and `MultiscaleAverages.Mpow_inBall_one`, the case of
+the group mean on a ball, without its bound `j ≤ k`. -/
 theorem Mpow_one (hlog : log 1 = 0) : ∀ j, Mpow h m k inN log 1 j = 1
   | 0 => rfl
   | j + 1 => by rw [Mpow, Mpow_one hlog j, Mcfg_one hlog]
 
 end MultiscaleAverages
+
+/-- **The conjugate transpose as a real-linear map** of the complex matrices: the pointwise
+conjugate transpose of matrix-valued forms is then a pointwise real-linear map. -/
+def starRealLinear : Mat →ₗ[ℝ] Mat where
+  toFun := star
+  map_add' := star_add
+  map_smul' r X := by
+    rw [← Complex.coe_smul, star_smul, Complex.star_def, Complex.conj_ofReal, Complex.coe_smul]
+    rfl
+
+@[simp]
+theorem starRealLinear_apply (X : Mat) : starRealLinear X = star X := rfl
 
 /-! ### The block averages of `0`-forms at the trivial configuration -/
 
@@ -137,12 +152,16 @@ theorem QpStep_one_apply (lam : Form0 N (nn h m k j)) (y : Site (nn h m k (j + 1
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [show (1 : Config N (nn h m k j)) = oneC from rfl, trans_oneC, Ad_one]
 
-/-- **`Q'(1)` commutes with the conjugate transpose**: it is a mean with real weights. -/
-theorem QpStep_one_star (lam : Form0 N (nn h m k j)) :
-    QpStep h m k j 1 (star lam) = star (QpStep h m k j 1 lam) := by
+/-- **`Q'(1)` commutes with the pointwise real-linear maps**: it is a mean with real weights. -/
+theorem QpStep_one_map (f : Mat →ₗ[ℝ] Mat) (lam : Form0 N (nn h m k j)) :
+    QpStep h m k j 1 (fun x ↦ f (lam x)) = fun y ↦ f (QpStep h m k j 1 lam y) := by
   funext y
-  rw [QpStep_one_apply, Pi.star_apply, QpStep_one_apply, star_smul, star_sum]
-  simp only [Pi.star_apply, star_inv₀, star_pow, star_natCast]
+  have e (Z : Mat) :
+      (((2 * h + 1 : ℕ) : ℂ) ^ 4)⁻¹ • Z = ((((2 * h + 1 : ℕ) : ℝ) ^ 4)⁻¹ : ℝ) • Z := by
+    rw [← Complex.coe_smul]
+    push_cast
+    rfl
+  rw [QpStep_one_apply, QpStep_one_apply, e, e, map_smul, map_sum]
 
 /-- **`Q'(1)` reproduces the constants**: the block has `L⁴` points. -/
 theorem QpStep_one_const (X : Mat) :
@@ -159,13 +178,14 @@ section Composites
 variable {h m k : ℕ} {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
 
-/-- **`Q'_j(1)` commutes with the conjugate transpose**, for `log 1 = 0` (`QpStep_one_star`). -/
-theorem Qpcomp_one_star (hlog : log 1 = 0) (lam : Form0 N (nn h m k 0)) :
-    ∀ j, Qpcomp h m k inN log 1 j (star lam) = star (Qpcomp h m k inN log 1 j lam)
+/-- **`Q'_j(1)` commutes with the pointwise real-linear maps**, for `log 1 = 0`
+(`QpStep_one_map`). -/
+theorem Qpcomp_one_map (hlog : log 1 = 0) (f : Mat →ₗ[ℝ] Mat) (lam : Form0 N (nn h m k 0)) :
+    ∀ j, Qpcomp h m k inN log 1 j (fun x ↦ f (lam x)) = fun y ↦ f (Qpcomp h m k inN log 1 j lam y)
   | 0 => rfl
   | j + 1 => by
     rw [Qpcomp_succ, LinearMap.comp_apply, LinearMap.comp_apply, Mpow_one hlog,
-      Qpcomp_one_star hlog lam j, QpStep_one_star]
+      Qpcomp_one_map hlog f lam j, QpStep_one_map]
 
 /-- **`Q'_j(1)` reproduces the constants**, for `log 1 = 0` (`QpStep_one_const`). -/
 theorem Qpcomp_one_const (hlog : log 1 = 0) (X : Mat) :
@@ -180,12 +200,19 @@ end Composites
 variable (S : SeqDom) {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
 
-/-- **`Q'(1)` of a sequence commutes with the conjugate transpose**, for `log 1 = 0`. -/
-theorem Qpseq_one_star (hlog : log 1 = 0) (lam : Form0 N (SequenceAverages.N0 S)) :
-    Qpseq S inN log 1 (star lam) = star (Qpseq S inN log 1 lam) := by
+/-- **`Q'(1)` of a sequence commutes with the pointwise real-linear maps**, for `log 1 = 0`. -/
+theorem Qpseq_one_map (hlog : log 1 = 0) (f : Mat →ₗ[ℝ] Mat)
+    (lam : Form0 N (SequenceAverages.N0 S)) :
+    Qpseq S inN log 1 (fun x ↦ f (lam x)) = fun y ↦ f (Qpseq S inN log 1 lam y) := by
   funext y
-  rw [Qpseq_apply, Qpcomp_one_star hlog]
+  rw [Qpseq_apply, Qpcomp_one_map hlog]
   rfl
+
+/-- **`Q'(1)` of a sequence commutes with the conjugate transpose**, for `log 1 = 0`
+(`Qpseq_one_map` for the real-linear map `starRealLinear`). -/
+theorem Qpseq_one_star (hlog : log 1 = 0) (lam : Form0 N (SequenceAverages.N0 S)) :
+    Qpseq S inN log 1 (star lam) = star (Qpseq S inN log 1 lam) :=
+  Qpseq_one_map S hlog starRealLinear lam
 
 /-- **`Q'(1)` of a sequence reproduces the constants**, for `log 1 = 0`. -/
 theorem Qpseq_one_const (hlog : log 1 = 0) (X : Mat) :

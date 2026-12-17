@@ -42,35 +42,10 @@ namespace SequenceOperators
 
 open MultiscaleAverages SequenceAverages
 
-/-! ### `Q'(1)` and the pointwise linear maps -/
-
-/-- **`Q'(1)` commutes with the pointwise linear maps**: it is a mean over the blocks. -/
-theorem QpStep_one_map {h m k j : ℕ} (f : Mat →ₗ[ℂ] Mat) (lam : Form0 N (nn h m k j)) :
-    QpStep h m k j 1 (fun x ↦ f (lam x)) = fun y ↦ f (QpStep h m k j 1 lam y) := by
-  funext y
-  rw [QpStep_one_apply, QpStep_one_apply, map_smul, map_sum]
-
 variable {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
 
-/-- **`Q'_j(1)` commutes with the pointwise linear maps**, for `log 1 = 0`. -/
-theorem Qpcomp_one_map {h m k : ℕ} (hlog : log 1 = 0) (f : Mat →ₗ[ℂ] Mat)
-    (lam : Form0 N (nn h m k 0)) :
-    ∀ j, Qpcomp h m k inN log 1 j (fun x ↦ f (lam x)) = fun y ↦ f (Qpcomp h m k inN log 1 j lam y)
-  | 0 => rfl
-  | j + 1 => by
-    rw [Qpcomp_succ, LinearMap.comp_apply, LinearMap.comp_apply, Mpow_one hlog,
-      Qpcomp_one_map hlog f lam j, QpStep_one_map]
-
 variable (S : SeqDom)
-
-/-- **`Q'(1)` of a sequence commutes with the pointwise linear maps**, for `log 1 = 0`. -/
-theorem Qpseq_one_map (hlog : log 1 = 0) (f : Mat →ₗ[ℂ] Mat)
-    (lam : Form0 N (SequenceAverages.N0 S)) :
-    Qpseq S inN log 1 (fun x ↦ f (lam x)) = fun y ↦ f (Qpseq S inN log 1 lam y) := by
-  funext y
-  rw [Qpseq_apply, Qpcomp_one_map hlog]
-  rfl
 
 /-! ### The conjugate transpose -/
 
@@ -110,23 +85,10 @@ theorem DeltaP_one_star (hlog : log 1 = 0) (aa : ℝ) (l : Form0 N (SequenceAver
   simp only [mulW, LinearMap.coe_mk, AddHom.coe_mk, Pi.star_apply, star_smul, star_mul',
     star_inv₀, star_pow, Complex.star_def, Complex.conj_ofReal]
 
-/-- **`Δ'_𝖺` is symmetric** for the pairing of `0`-forms (Core `def:operators`(ii)). -/
-theorem DeltaP_symm (U : Config N (SequenceAverages.N0 S)) (aa : ℝ)
-    (l l' : Form0 N (SequenceAverages.N0 S)) :
-    pairForm0 ((a0 S : ℝ) : ℂ) (DeltaP S inN log U aa l) l' =
-      pairForm0 ((a0 S : ℝ) : ℂ) l (DeltaP S inN log U aa l') := by
-  have hc : pairForm0 (PairConcrete.aC S) (constraintOp0 S inN log U aa l) l' =
-      pairForm0 (PairConcrete.aC S) l (constraintOp0 S inN log U aa l') :=
-    SequenceSymmetry.QsWQ_symm (pairForm0 (PairConcrete.aC S)) (pairB S N)
-      (SequenceSymmetry.pairForm0_symm _) (wpair_symm _) (Qpseq S inN log U)
-      (QpseqStar S inN log U) (QpseqStar_spec S inN log U) _ (SequenceSymmetry.mulW_symm _ _) l l'
-  simp only [DeltaP, LinearMap.add_apply, LinearMap.comp_apply, map_add]
-  rw [SequenceSymmetry.Lap_symm, hc]
-
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- The projection `π` onto `𝔤^c` as a linear map. -/
-private def piProjL : Mat →ₗ[ℂ] Mat where
+def piProjL : Mat →ₗ[ℂ] Mat where
   toFun := piProj hG
   map_add' := proj_add hG
   map_smul' := proj_smul hG
@@ -138,8 +100,8 @@ theorem Qpseq_one_piF0 (hlog : log 1 = 0) (l : Form0 N (SequenceAverages.N0 S)) 
   have e : piF0 hG Set.univ l = fun x ↦ piProjL hG (l x) := by
     funext x
     simp [piF0, piProjL]
-  rw [e, Qpseq_one_map S hlog]
-  rfl
+  rw [e]
+  exact Qpseq_one_map S hlog ((piProjL hG).restrictScalars ℝ) l
 
 /-- **The compression of functions commutes with the conjugate transpose**
 (`proj_conjTranspose`). -/
@@ -156,17 +118,6 @@ theorem Gp_one_star (hlog : log 1 = 0)
     (l : Form0 N (SequenceAverages.N0 S)) :
     Gp S hG inN log 1 aa Set.univ (star l) = star (Gp S hG inN log 1 aa Set.univ l) :=
   cinv_commutes _ _ star (piF0_idem hG _) hK (piF0_star hG _) (DeltaP_one_star S hlog aa) l
-
-/-- **`G'` is symmetric** when `Δ'_𝖺` is invertible on the compressed forms
-(`CompressedInverse.cinv_symm`). -/
-theorem Gp_symm' {U : Config N (SequenceAverages.N0 S)}
-    {ΩD : Set (Site (SequenceAverages.N0 S))}
-    (hK : IsUnit (ckern (piF0 hG ΩD) (DeltaP S inN log U aa)))
-    (l l' : Form0 N (SequenceAverages.N0 S)) :
-    pairForm0 ((a0 S : ℝ) : ℂ) (Gp S hG inN log U aa ΩD l) l' =
-      pairForm0 ((a0 S : ℝ) : ℂ) l (Gp S hG inN log U aa ΩD l') :=
-  cinv_symm _ (piF0_idem hG ΩD) (SequenceSymmetry.piF0_symm hG ΩD _)
-    (fun a b _ _ ↦ DeltaP_symm S U aa a b) hK l l'
 
 /-- **`Q'G'(1)²Q'^*` is definite on the functions with values in `𝔤^c`** (Core
 `def:operators`(iii)), for `log 1 = 0` and `Δ'_𝖺(1)` invertible on the compressed forms:
@@ -187,7 +138,8 @@ theorem eq_zero_of_pairB_star_Mop_one (hlog : log 1 = 0)
     refine (wpair_star_self_eq_zero_iff hw0).1 ?_
     change pairB S N (star μ) (Qpseq S inN log 1 (Gp S hG inN log 1 aa Set.univ
       (Gp S hG inN log 1 aa Set.univ (QpseqStar S inN log 1 μ)))) = 0 at h
-    rw [← QpseqStar_spec, QpseqStar_one_star S hlog, ← Gp_symm' S hG hK,
+    rw [← QpseqStar_spec, QpseqStar_one_star S hlog, 
+      ← SequenceSymmetry.Gp_symm S hG ⟨inN, log, 1, 0, aa, Set.univ⟩ hK,
       Gp_one_star S hG hlog hK] at h
     exact h
   -- `(μ^*, μ) = 0`

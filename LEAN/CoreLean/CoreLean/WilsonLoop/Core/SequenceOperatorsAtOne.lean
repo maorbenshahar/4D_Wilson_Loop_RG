@@ -78,7 +78,7 @@ theorem continuousAt_qseq_one (S : SeqDom) {r : ℝ} (hr : 0 < r) (A : Form1 N (
     ContinuousAt (fun U ↦ Qseq S (Average.InBall r) Average.logU U A) 1 := by
   have hU := RelativeAverage.moveC_analyticAt (1 : Config N (N0 S)) 0
   have h1 := AverageHolo.moveC_zero (1 : Config N (N0 S))
-  refine Config.continuousAt_of_continuousAt_moveC
+  refine AverageHolo.continuousAt_comp_moveC_iff.1
     ((analyticAt_Qseq_LogM_of_eq_one S hU h1 A).continuousAt.congr ?_)
   filter_upwards [eventually_Qseq_LogM_eq_inBall_of_eq_one S hU h1 hr] with B hB
   rw [hB]
@@ -97,7 +97,7 @@ theorem continuousAt_qpseq_one (S : SeqDom) {r : ℝ} (hr : 0 < r)
     ContinuousAt (fun U ↦ Qpseq S (Average.InBall r) Average.logU U lam) 1 := by
   have hU := RelativeAverage.moveC_analyticAt (1 : Config N (SequenceAverages.N0 S)) 0
   have h1 := AverageHolo.moveC_zero (1 : Config N (SequenceAverages.N0 S))
-  refine Config.continuousAt_of_continuousAt_moveC
+  refine AverageHolo.continuousAt_comp_moveC_iff.1
     ((analyticAt_Qpseq_LogM_of_eq_one S hU h1 lam).continuousAt.congr ?_)
   filter_upwards [eventually_Qpseq_LogM_eq_inBall_of_eq_one S hU h1 hr] with B hB
   rw [hB]
@@ -117,7 +117,7 @@ theorem continuousAt_c2_one (S : SeqDom) {r : ℝ} (hr : 0 < r)
     ContinuousAt (fun U ↦ C2 S (Average.InBall r) Average.logU U A B) 1 := by
   have hU := RelativeAverage.moveC_analyticAt (1 : Config N (SequenceAverages.N0 S)) 0
   have h1 := AverageHolo.moveC_zero (1 : Config N (SequenceAverages.N0 S))
-  refine Config.continuousAt_of_continuousAt_moveC
+  refine AverageHolo.continuousAt_comp_moveC_iff.1
     ((analyticAt_C2_LogM_of_eq_one S hU h1 A B).continuousAt.congr ?_)
   filter_upwards [eventually_C2_LogM_eq_inBall_of_eq_one S hU h1 hr] with B' hB
   rw [hB]
