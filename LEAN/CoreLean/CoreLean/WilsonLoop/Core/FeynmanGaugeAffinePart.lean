@@ -31,7 +31,8 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
   (`feynmanGaugeSymbol_mulVec_d1sym`), which is `O(|ξ|²)` (Step 3).
 * **Covariance** of `Ψ_F` is the source's statement (`feynmanGaugeSymbol_signedPerm`).  It is
   proved from the covariance of the sums on the tori, where `B_F` is invariant under the lattice
-  symmetries (`eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm`, sorried), by
+  symmetries (`eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm`, from the
+  invariance `feynmanGaugeCosetFunctional_comp_fieldEquiv`, which is sorried), by
   continuity and density (`infiniteVolumeIntegral_comp_eq_of_eventually_finiteVolumeSum`): the
   integrand itself is not covariant pointwise.  The bubbles `I_v`, `I_gh` (in the midpoint phases)
   are covariant pointwise (`latticeBubble_vectorBubbleNumerator_signedPerm`,
@@ -42,7 +43,7 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
 * `infiniteVolumeIntegral_bareFeynmanGaugeIntegrandSymbol_mulVec_d1sym`,
   `feynmanGaugeSymbol_mulVec_d1sym`: the transversality.
 * `eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm`: the covariance of the sums
-  on the tori (sorried).
+  on the tori.
 * `feynmanGaugeSymbol_signedPerm`: the covariance of `Ψ_F`.
 * `eq_zero_of_hasAffinePart_feynmanGaugeTadpoleBubble_sub_feynmanBubbles`: the affine part
   vanishes.
@@ -173,17 +174,15 @@ large side which have `ξ` among their momenta,
 `feynmanGaugeIntegrandSymbol` off the multiples `ℤξ + 2π ℤ^4`, in the base phases
 (`basePhaseSignedPerm`).
 
-**Sorried.**  The planned route:
-* On the cosets of a torus, `B_F = -½ log det(𝐇 + D Dᵀ + Q₀) + log det(Dᵀ D + P₀)` is invariant
-  under the lattice symmetry of linear part `R`.  The transport of the fields conjugates `𝐇` and
-  `D` (`RetainedSmallField.SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer`,
-  `RetainedSmallField.SignedPerm.D0_config`), with the weight `-Ad(e^{-ib})` on the bonds which
-  `R` reverses, and leaves the determinants unchanged; `Q₀` and `P₀` act on the zero modes only.
-* Hence its Hessian at `b = 0` is covariant at the momenta `ξ ≢ 0` of the tori.  By the trace
-  formulas of the vertex families (`isVertexFamily_bareFeynmanGaugeFamily`,
-  `isVertexFamily_bareGhostFamily`, `isTorusSymbolOf_blochFibreIntegrand`) this Hessian is the
-  sum `Π^K(ξ)` on the tori of large side, as for `-F_0`
-  (`eventually_planeWaveSymbol_bareCosetFunctional_eq_torusMean`).
+The proof: at a torus of large side `K` which has `ξ` among its momenta, `ξ` is the momentum of a
+label `q ≠ 0` modulo `2π ℤ^4` (`exists_sub_torusMomentum_mem_cubicLattice`), and `R ξ` that of
+`R q` (`torusMomentum_piLinearEquiv_sub_mem_cubicLattice`); the sums and `ρ(R, ·)` are periodic
+(`finiteVolumeSum_add_of_mem_cubicLattice`, `basePhaseSignedPerm_add_of_mem_cubicLattice`).  The
+sums are the symbols at the plane waves of the Feynman gauge functional on the cosets
+(`eventually_planeWaveSymbol_feynmanGaugeCosetFunctional_eq_finiteVolumeSum`), which is invariant
+under the lattice symmetry `LatticeSymm.ofSignedPerm R`
+(`feynmanGaugeCosetFunctional_comp_fieldEquiv`, sorried), so that its symbols at `q` and `R q`
+are conjugate by `ρ(R, p_q)` (`LatticeSymm.planeWaveSymbol_eq_of_comp_fieldEquiv`).
 
 The identity is not one of the summands: the integrand is not covariant pointwise in the internal
 momentum.  On a bond which `R` reverses the vertices of `𝐇` and of `D Dᵀ` pick up commutator terms
@@ -198,15 +197,45 @@ theorem eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm
       finiteVolumeSum (feynmanGaugeIntegrandSymbol hG) K (R.linearIsometryEquiv 2 ℝ ℝ ξ) =
         basePhaseSignedPerm R ξ * finiteVolumeSum (feynmanGaugeIntegrandSymbol hG) K ξ *
           (basePhaseSignedPerm R ξ)ᴴ := by
-  -- the route: the invariance of `B_F` on the cosets of the tori, and its Hessian at `b = 0`
-  have _ := @eventually_planeWaveSymbol_feynmanGaugeCosetFunctional_eq_finiteVolumeSum
-  have _ := @LatticeSymm.planeWaveSymbol_eq_of_comp_fieldEquiv.{0}
-  have _ := @torusMomentum_piLinearEquiv_sub_mem_cubicLattice.{0}
-  have _ := @exists_sub_torusMomentum_mem_cubicLattice.{0}
-  have _ := @finiteVolumeSum_add_of_mem_cubicLattice.{0, 0}
-  have _ := @basePhaseSignedPerm_add_of_mem_cubicLattice.{0}
-  have _ := @feynmanGaugeCosetFunctional_comp_fieldEquiv
-  sorry
+  set M := feynmanGaugeIntegrandSymbol hG
+  have hper (K : ℕ+) (p : EuclideanSpace ℝ (Fin 4)) {ℓ : EuclideanSpace ℝ (Fin 4)}
+      (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π) :
+      finiteVolumeSum M K (p + ℓ) = finiteVolumeSum M K p :=
+    finiteVolumeSum_add_of_mem_cubicLattice
+      (isTorusSymbolOf_feynmanGaugeIntegrandSymbol hG).periodic_right K p hℓ
+  filter_upwards [(eventually_planeWaveSymbol_feynmanGaugeCosetFunctional_eq_finiteVolumeSum
+    hG).filter_mono (torusSides_le_atTop _), eventually_subset_torusMomenta {ξ}] with K hK hξK
+  -- `ξ` is the momentum of a label `q ≠ 0` modulo `2π ℤ^4`, and `R ξ` that of `R q`
+  obtain ⟨q, hq⟩ := exists_sub_torusMomentum_mem_cubicLattice (hξK rfl)
+  have hq₀ : q ≠ 0 := by
+    rintro rfl
+    refine momentumDist_pos_iff.1 hξ ?_
+    simpa [show torusMomentum (0 : Site K) = 0 by ext; simp] using hq
+  set Rq := R.piLinearEquiv (ZMod K) (ZMod K) q
+  have hRq₀ : Rq ≠ 0 := (map_ne_zero_iff _ (R.piLinearEquiv _ _).injective).2 hq₀
+  have hRξ : R.linearIsometryEquiv 2 ℝ ℝ ξ - torusMomentum Rq ∈
+      EuclideanSpace.cubicLattice (Fin 4) π := by
+    have h₁ := R.linearIsometryEquiv_mem_cubicLattice_iff.2 hq
+    rw [map_sub] at h₁
+    convert sub_mem h₁ (torusMomentum_piLinearEquiv_sub_mem_cubicLattice R q) using 1
+    abel
+  -- the symbols of `B_F` at `q` and `R q` are carried into each other by `ofSignedPerm R`
+  have hcov := (LatticeSymm.ofSignedPerm (n := K) R).planeWaveSymbol_eq_of_comp_fieldEquiv
+    (hasPlaneWaveFibreSum_feynmanGaugeCosetFunctional hG _).contDiffAt
+    (feynmanGaugeCosetFunctional_comp_fieldEquiv hG _ q).eventuallyEq q
+  simp only [LatticeSymm.linearPart_ofSignedPerm] at hcov
+  have hξq := hper K (torusMomentum q) hq
+  rw [add_sub_cancel] at hξq
+  calc finiteVolumeSum M K (R.linearIsometryEquiv 2 ℝ ℝ ξ)
+      = finiteVolumeSum M K (torusMomentum Rq) := by
+        rw [← hper K (torusMomentum Rq) hRξ, add_sub_cancel]
+    _ = planeWaveSymbol (feynmanGaugeCosetFunctional hG Rq) Rq := (hK Rq hRq₀).symm
+    _ = basePhaseSignedPerm R (torusMomentum q) *
+          planeWaveSymbol (feynmanGaugeCosetFunctional hG q) q *
+            (basePhaseSignedPerm R (torusMomentum q))ᴴ := hcov
+    _ = basePhaseSignedPerm R ξ * finiteVolumeSum M K ξ * (basePhaseSignedPerm R ξ)ᴴ := by
+        rw [hK q hq₀, hξq, ← basePhaseSignedPerm_add_of_mem_cubicLattice R (torusMomentum q) hq,
+          add_sub_cancel]
 
 /-- **`Ψ_F` is covariant under the signed permutations** (Supplement, the remark after
 `S-lem:angular-coefficient`: "`Ψ_F(Rξ) = RΨ_F(ξ)R⁻¹` for the signed permutations `R`"): at every
