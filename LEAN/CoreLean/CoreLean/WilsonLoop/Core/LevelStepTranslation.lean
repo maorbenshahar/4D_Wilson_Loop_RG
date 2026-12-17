@@ -263,11 +263,7 @@ by an invariant form commutes with the translations of the star bonds
 (`UnitFormData.starGammaOf_commute_starRep`). -/
 theorem levelStepGamma_commute_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P.chainScales n m).size}
     (hUG : LatticeKappa.IsGField G U)
-    (hl : (P.levelUnitData n m j hj U).config.AvgLoopsLtIn (P.levelUnitData n m j hj U).r
-      (P.chainScales n m).L)
-    (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
-    (hV : IsRealUnitAverage G (P.levelUnitData n m j hj U).r (P.chainScales n m).L
-      (P.levelUnitData n m j hj U).config (P.levelUnitData n m j hj U).sets.coarse)
+    (hR : (P.levelUnitData n m j hj U).IsCovariantRegime G)
     {a : Site ((P.chainScales n m).cellNum (n + 1))} (hU : P.IsTopTranslationInvariant n m U a)
     {c : P.LevelCurrents n m j hj}
     (hc : translateForm (P.levelFineTranslationHom n m j hj a)
@@ -280,9 +276,11 @@ theorem levelStepGamma_commute_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P
         (LieSpace G.lieInput_of_compactSpace) g) :=
   UnitFormData.starGammaOf_commute_starRep (P.isTranslationInvariant_levelSets n m j hj)
     P.isLogRadius (isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG)
-    hl (hU.isInvariant_levelUnitData hj hUG hl hd) (P.chainScales n m).odd_L
-    ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj)) hV (isSymm_unitFormOf _ _)
-    (stepUnitForm_torusUnitData_formPullback_translation _ P.isLogRadius hUG hl hd
+    hR.avgLoopsLtIn (hU.isInvariant_levelUnitData hj hUG hR.avgLoopsLtIn hR.hasMeanTransports)
+    (P.chainScales n m).odd_L ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj))
+    hR.isRealUnitAverage (isSymm_unitFormOf _ _)
+    (stepUnitForm_torusUnitData_formPullback_translation _ P.isLogRadius hUG hR.avgLoopsLtIn
+      hR.hasMeanTransports
       (hU.act_levelTranslationHom hj)
       (P.torusFinePullback_levelTranslationHom_apply_eq_self hj U hc)) φ hg
 
@@ -293,11 +291,7 @@ the hypotheses of `levelStepGamma_commute_starRep` (the level form of
 (`IsKerIntertwining.mem_blochBlock`). -/
 theorem isKerIntertwining_levelStepGamma {j : ℕ} (hj : j ≤ n)
     {U : Config N (P.chainScales n m).size} (hUG : LatticeKappa.IsGField G U)
-    (hl : (P.levelUnitData n m j hj U).config.AvgLoopsLtIn (P.levelUnitData n m j hj U).r
-      (P.chainScales n m).L)
-    (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
-    (hV : IsRealUnitAverage G (P.levelUnitData n m j hj U).r (P.chainScales n m).L
-      (P.levelUnitData n m j hj U).config (P.levelUnitData n m j hj U).sets.coarse)
+    (hR : (P.levelUnitData n m j hj U).IsCovariantRegime G)
     {H : Type*} [AddCommGroup H] {θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))}
     {ψ₀ : AddChar H ℂ} (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y))
     {c : P.LevelCurrents n m j hj}
@@ -311,7 +305,7 @@ theorem isKerIntertwining_levelStepGamma {j : ℕ} (hj : j ≤ n)
         ((P.levelTranslationHom n m j).comp θ) (LieSpace G.lieInput_of_compactSpace)) ψ₀
       (P.levelStepGamma n m j hj U c) :=
   Representation.isKerIntertwining_iff_commute.2 fun y hy ↦
-    levelStepGamma_commute_starRep hj hUG hl hd hV (hU y hy) (hc y hy) _ rfl
+    levelStepGamma_commute_starRep hj hUG hR (hU y hy) (hc y hy) _ rfl
 
 end ZeroCouplingSetting
 

@@ -66,34 +66,35 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 namespace ZeroCouplingSetting
 
-/-- **The form of the step on the chart of the block of a coset `𝒪 ≠ ℤp` is real analytic**
-(Supplement `S-sec:symbols`, "Cosets", `S-prop:current-terms`(c)), in the regime, on every torus
-of the chain which admits the step `n + 1`, under the hypotheses of
+/-- **The matrix elements of `Γ^{(j)}(U(ℓ x), κ x)` on the block of a coset `𝒪 ≠ ℤp` are real
+analytic** (Supplement `S-sec:symbols`, "Cosets", `S-prop:current-terms`(c)), in the regime, on
+every torus of the chain which admits the step `n + 1`, under the hypotheses of
 `eventually_analyticAt_levelStepGamma_chainLandauConfig`: for `v`, `w` in the block on
 `O = {𝒪, -𝒪}`, `x ↦ Re Δ^{(j)}(U(ℓ x), κ x)(C v, C w)` is real analytic at `0`, where
-`C = P ∘ lieForm` is the chart of the data of the level at `U(ℓ x)` (`UnitFormData.proj`), so that
-this is the matrix element `⟪Γ^{(j)}(U(ℓ x), κ x) v, w⟫` (`UnitFormData.inner_starGammaOf_toLp`).
+`C = P ∘ lieForm` is the chart of the data of the level at `U(ℓ x)` (`UnitFormData.proj`).  This
+is the matrix element `⟪Γ^{(j)}(U(ℓ x), κ x) v, w⟫` (`UnitFormData.inner_starGammaOf_toLp`), so the
+statement is the analytic core of `eventually_analyticAt_levelStepGamma_chainLandauConfig`, and
+equivalent to it: near `0` the operator preserves the block (`isKerIntertwining_levelStepGamma`),
+and a family in a finite-dimensional subspace is analytic iff its matrix elements are
+(`AnalyticAt.of_inner_of_eventually_mem`).
 
 **Proof sketch (not formalised).**  `U(ℓ x)` is real analytic in `x`, `1` at `0`
 (`eventually_analyticAt_chainLandauConfig`), and invariant under the lifts of `T_p`
 (`eventually_act_levelLandauConfig_eq_self`); the current `κ x` is linear in `x` and invariant
 under `T_p`.  So the operators of the step at `(U(ℓ x), κ x)` commute with `T_p`
 (`stepG1_levelUnitData_commute`, `stepH1_levelUnitData_eq_arrowCongr`,
-`blockOperatorOf_stepG1_levelUnitData_commute`, from the transport of the pairs along the
-translations at every configuration, `transport_torusUnitData_translate`), and so does `Γ^{(j)}`
-(`levelStepGamma_commute_starRep`, the first step of the proof below); they preserve the blocks of
-the complex characters of `𝒪`, which are finite-dimensional.  On these blocks:
-the operators `D`, `Q`, `h`, `R`, `X(U, c)` are real analytic in `x` (`X` is linear in the
-current); `D(U(ℓ x))` is injective near `0`
-(`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that the compressed
-Drazin inverse in the gauge parameter `φ = (D^* D)ᴰ D^*` is analytic (`AnalyticAtMapsTo.cdrazin`);
-the global inverses in `R` are inverses of operators invertible at `U = 1`; and at `x = 0` the
-compressions of `G₁(1, 0)⁻¹ = G(1)⁻¹` and of `Q G(1) Q^*` are injective on the blocks, both being
-positive definite, so that `G₁ = Π (Π G₁⁻¹ Π + 1 - Π)ᴰ` and the operator `hdrazin` of the block
-operator are analytic on the blocks (`AnalyticAtMapsTo.cdrazin`, `AnalyticAtMapsTo.hdrazin`).
-`Γ` is then a sum of composites of analytic families which preserve the blocks
-(`AnalyticAtMapsTo.comp`, `AnalyticAtMapsTo.add`), read on the real block of `O` through the form
-of `Γ` (`UnitFormData.inner_starGammaOf_toLp`). -/
+`blockOperatorOf_stepG1_levelUnitData_commute`) and preserve the blocks of the complex
+characters of `𝒪`, which are finite-dimensional.  On these blocks the operators `D`, `Q`, `h`,
+`R`, `X(U, c)` are real analytic in `x` (`X` is linear in the current); `D(U(ℓ x))` is injective
+near `0` (`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that the
+gauge parameter `φ = (D^* D)ᴰ D^*` is analytic (`AnalyticAtMapsTo.cdrazin`); the global inverses
+in `R` are inverses of operators invertible at `U = 1`; and at `x = 0` the compressions of
+`G₁(1, 0)⁻¹ = G(1)⁻¹` and of `Q G(1) Q^*` are injective on the blocks, both being positive
+definite, so that `G₁ = Π (Π G₁⁻¹ Π + 1 - Π)ᴰ` and `H₁` are analytic on the blocks
+(`AnalyticAtMapsTo.cdrazin`, `AnalyticAtMapsTo.hdrazin`).  Then `Δ^{(j)}(U(ℓ x), κ x)(C v, C w)`
+is a sum of pairings of composites of analytic families which preserve the blocks
+(`AnalyticAtMapsTo.comp`, `AnalyticAtMapsTo.add`), applied to the analytic vectors `C v`, `C w`
+(`AnalyticAtMapsTo.analyticAt_apply`). -/
 theorem eventually_analyticAt_re_levelStepUnitForm_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -183,8 +184,8 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
     have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
     filter_upwards [h0.eventually (hP n m n le_rfl), h0.eventually (hPG n m hm n le_rfl),
       h0.eventually (hPR n m hm ⟨j, Nat.lt_succ_of_le hj⟩)] with x hx hxG hxR
-    exact isKerIntertwining_levelStepGamma hj hxG hxR.avgLoopsLtIn hxR.hasMeanTransports
-      hxR.isRealUnitAverage (fun y hy ↦ hx (θ y) (hℓ x y hy))
+    exact isKerIntertwining_levelStepGamma hj hxG hxR.isCovariantRegime
+      (fun y hy ↦ hx (θ y) (hℓ x y hy))
       fun y hy ↦ LieSpace.translateForm_valForm1L2_eq_self (hκ x y hy)
   -- the matrix elements on the block are the real parts of the form of the step on the chart
   refine AnalyticAt.of_inner_of_eventually_mem (hint.mono fun x hx ↦ hx.mem_blochBlock hv)

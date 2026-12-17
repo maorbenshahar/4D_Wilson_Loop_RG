@@ -39,9 +39,6 @@ over the fibres of the terms of the current `𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 
 
 ## Main statements
 
-* `ZeroCouplingSetting.isInvariant_levelUnitData_levelTranslationHom`: the data of a level are
-  invariant under the translations of the level which lift translations of `T^{(n+1)}` fixing
-  `U`.
 * `ZeroCouplingSetting.isKerIntertwining_levelUnitData_of_isTopTranslationInvariant`: the map of
   the central bonds and the form `Γ` then commute with `T_p`.
 * `ZeroCouplingSetting.eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation`:
@@ -140,27 +137,13 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 /-! ### The operators of the steps commute with `T_p` -/
 
-/-- **The data of a level are invariant under the translations which lift those fixing `U`**
-(Supplement `S-sec:symbols`, "Cosets": "every operator above is a translation-covariant function
-of the background"): on the torus `𝕋_m` of the chain of the step `n + 1`, at a configuration `U`
-with values in `G` whose data of the level `j + 1 ≤ n + 1` are in the real regime, if `U` is
-invariant under the lift of the translation by `a ∈ T^{(n+1)}`, the data are invariant under the
-translation by `a` read on `T^{(j+1)}` (`levelTranslationHom`): the two lifts are the translations
-by the same centre (`IsTopTranslationInvariant.isInvariant_levelUnitData`). -/
-theorem isInvariant_levelUnitData_levelTranslationHom {n m : ℕ} (j : Fin (n + 1))
-    {U : Config N (P.chainScales n m).size} (hU : LatticeKappa.IsGField G U)
-    (hR : (P.levelUnitData n m j j.is_le U).IsRealRegime G.lieInput_of_compactSpace)
-    {a : Site ((P.chainScales n m).cellNum (n + 1))} (ha : P.IsTopTranslationInvariant n m U a) :
-    (P.levelUnitData n m j j.is_le U).IsInvariant G.lieInput_of_compactSpace
-      (LatticeSymm.translation (P.levelTranslationHom n m j a)) :=
-  ha.isInvariant_levelUnitData j.is_le hU hR.avgLoopsLtIn hR.hasMeanTransports
-
 /-- **The map of the central bonds and the form `Γ` of a level commute with `T_p`** (Supplement
 `S-sec:symbols`, "Cosets"): on the torus `𝕋_m` of the chain of the step `n + 1`, at a
 configuration `U` with values in `G` whose data of the level `j + 1` are in the real regime and
 which is invariant under the lifts of the translations `T_p = ker ψ₀` of `T^{(n+1)}`, both commute
 with `T_p` acting through `levelTranslationHom` (`UnitFormData.isKerIntertwining_centralMap`,
-`UnitFormData.isKerIntertwining_starGamma`, `isInvariant_levelUnitData_levelTranslationHom`). -/
+`UnitFormData.isKerIntertwining_starGamma`, `IsTopTranslationInvariant.isInvariant_levelUnitData`).
+-/
 theorem isKerIntertwining_levelUnitData_of_isTopTranslationInvariant {n m : ℕ} (j : Fin (n + 1))
     {ψ₀ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ}
     {U : Config N (P.chainScales n m).size} (hU : LatticeKappa.IsGField G U)
@@ -179,7 +162,8 @@ theorem isKerIntertwining_levelUnitData_of_isTopTranslationInvariant {n m : ℕ}
   have h3 := (P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ j.is_le)
   have hinv' : ∀ y ∈ ψ₀.ker, (P.levelUnitData n m j j.is_le U).IsInvariant
       G.lieInput_of_compactSpace (LatticeSymm.translation (P.levelTranslationHom n m j y)) :=
-    fun y hy ↦ P.isInvariant_levelUnitData_levelTranslationHom j hU hR (hinv y hy)
+    fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU hR.avgLoopsLtIn
+      hR.hasMeanTransports
   constructor
   · exact UnitFormData.isKerIntertwining_centralMap (d := P.levelUnitData n m j j.is_le U)
       (hS := hS) (φ := P.levelTranslationHom n m j) P.isLogRadius hVG hR.avgLoopsLtIn
