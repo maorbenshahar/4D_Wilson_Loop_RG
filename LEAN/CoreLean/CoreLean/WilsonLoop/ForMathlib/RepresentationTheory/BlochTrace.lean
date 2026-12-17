@@ -66,10 +66,11 @@ namespace AddChar
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] (ψ₀ : AddChar G ℂ)
 
+omit [Fintype G] in
 /-- **The pairs `{𝒪, -𝒪}` of a set `s` of pairs partition the characters of these pairs**: a sum
 over the characters `χ` whose pair `ψ₀.blochPair χ` lies in `s` is the sum over the pairs of `s` of
 the sums over their characters. -/
-theorem sum_sum_blochPair {M : Type*} [AddCommMonoid M]
+theorem sum_sum_blochPair [Finite G] {M : Type*} [AddCommMonoid M]
     (s : Finset (Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀))) (g : AddChar G ℂ → M) :
     ∑ j ∈ s, ∑ χ with ψ₀.blochPair χ = j, g χ = ∑ χ with ψ₀.blochPair χ ∈ s, g χ := by
   classical
