@@ -1,0 +1,688 @@
+import CoreLean.WilsonLoop.Core.FluctuationJacobian
+import CoreLean.WilsonLoop.Core.StepWeights
+import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
+
+/-!
+# The step functional on a torus — the logarithm of the fluctuation integral of a step
+
+[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `eq:beta-definition`) defines
+the coefficient `β_{k+1}` of the step `k + 1` as the limit along the chain `𝔗_∞` of the tori of the
+polarisation coefficients (`eq:polarisation-coefficient`, Core `def:polarisation`) of the first
+family `𝐄^{(k+1)}` of the step.  The coefficient of a family reads only its total
+`B ↦ Σ_z 𝐄^{(k+1)}(U_{k+1}(e^{iB}), z)` at the minimal configurations of the data `e^{iB}`, and
+the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:small-field-step`(iii),
+`eq:step-torus-identity`) gives that total on a torus as the logarithm of the fluctuation integral
+of the step in the torus setting,
+
+`exp Σ_z 𝐄^{(n+1)}(U_{n+1}, z) = c_N ∏_c (σ₀ |det(L q_c)|)⁻¹ ∫ e^{-½⟨A, Γ A⟩} dA
+  ∫ χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A)) dμ_{C^{(n)}(𝕋)}(A)`,
+
+with `Σ_Y 𝐕(Y; A) = 𝐏^{(n)}(g; A) + Σ_τ (𝐄_τ(U_n) - 𝐄_τ(U_{n+1}))` (Core `eq:localised-action`),
+`𝐏^{(n)}` the remainder of the fluctuation (`eq:fluctuation-weight`) and `𝐄_τ` the old terms of
+`def:old-terms`.  This file *defines* that logarithm, the **step functional**, on every torus and
+for every field of the top layer, and its two parts: `log Z^{(n)}` ([WL]
+`lem:zero-coupling-family`, `zeroCouplingFunction`) and the logarithm of the fluctuation integral
+proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.IsStepCutoff χ t`: the cut-off functions of Core `thm:small-field-step`;
+  `isStepCutoff_indicator`: the sharp cut-off is one.
+* `CoreLean.WilsonLoop.torusBackground`: the minimal configuration `U_p(W)` of the torus for a
+  field `W` of the scale `p` (the field itself at `p = 0`).
+* For the step `n → n + 1` on a torus, at a field `W` of `T^{(n+1)}` (the data of the torus
+  setting) and a fluctuation `A` on `𝖻^*(𝕋)`: `torusMovedField` (`e^{iB'(gA)} V^{(n)}`),
+  `torusGaussForm` (`Γ = C^* Δ^{(n)} C`), `torusJacobianRatio`, `torusGaugeFixing`,
+  `torusRemainder` (`𝐏^{(n)}(g; A)`), `torusExponent` (`Σ_Y 𝐕(Y; A)` for an old action `E`),
+  `torusCutoff` (`χ^{(n)}(A)`), `torusFluctIntegrand`, `torusFluctIntegral`.
+* `CoreLean.WilsonLoop.torusFluctFunctional`, `CoreLean.WilsonLoop.torusStepFunctional`: the
+  logarithm of the fluctuation integral, and that plus `log Z^{(n)}(U_{n+1})`.
+* `CoreLean.WilsonLoop.torusOldAction`: **the old action** `Σ_τ 𝐄_τ` of the torus setting of the
+  step `n + 1`, by recursion on the steps; `torusLevelFunctional`: the step functional of a level
+  with the old action of the earlier levels.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.stepFunctional`: on the torus `𝕋_m` of the chain for the
+  step `n + 1`, `B ↦` the step functional at `e^{iB}`; `fluctFunctional`: its fluctuation part.
+
+## Main statements
+
+* `ZeroCouplingSetting.stepFunctional_eq_add`: **the split of [WL] `eq:beta-split` on a torus**,
+  `stepFunctional = F_m + fluctFunctional`, `F_m = chainFunction`;
+  `ZeroCouplingSetting.polarisationBeta_stepFunctional`: the moment of the step functional is the
+  moment at zero coupling (`zeroCouplingMoment`) plus that of the fluctuation part.
+* `ZeroCouplingSetting.stepFunctional_congr`: the functional of the step `n + 1` reads the couplings
+  and cut-offs of the steps up to `n + 1` and the coefficients `β_1, …, β_n` only.
+* `torusStepFunctional_eq_log`: **the form of `eq:step-torus-identity`**,
+  `torusStepFunctional = log(z^{(n)} ∫ χ^{(n)}(A) e^{-½⟨A, Γ A⟩ + Σ_Y 𝐕(Y; A)} dA)` in a real
+  setting with `Γ` positive definite and a convergent integral; on the chain its hypotheses hold
+  near `B = 0` (`ZeroCouplingSetting.eventually_isRealUnitAverage_posDef_stepGaussForm`,
+  `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand`).
+* `torusFluctIntegral_pos`: the fluctuation integral is positive when it converges;
+  `ZeroCouplingSetting.eventually_pos_stepFluctIntegral`: it is positive near `B = 0`.
+* `ZeroCouplingSetting.eventually_polarisationBeta_stepFunctional`: in the regime, the moment of
+  the step functional splits as in `eq:beta-split`.
+* Sorried, with their labels: `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand` (Core
+  `thm:small-field-step`(iii), `thm:fluctuation-integral`),
+  `ZeroCouplingSetting.eventually_analyticAt_fluctFunctional` (Core `thm:small-field-step`(i),
+  `def:regular-terms`, `thm:fluctuation-integral`(ii)).
+
+## Implementation notes
+
+* **The old terms through their totals.**  The fluctuation integral of the step `n + 1` reads the
+  old families `𝐄^{(j)}`, `j ≤ n`, only through the total `Σ_τ 𝐄_τ(U)` of the old terms at the two
+  configurations `U_n(A)` and `U_{n+1}` (`eq:localised-action`); on the torus (`Λ_j = 𝕋`,
+  `φ_j = 1`) that total is `Σ_j (Σ_z 𝐄^{(j)}(U, z) - β_j A(U))`, `A(U)` the Wilson action.  The
+  total of the family `𝐄^{(j)}` at a configuration `U` which is minimal for its averages `M^j U` is,
+  by `eq:step-torus-identity` at the step `j` with the data `M^j U`, the step functional of the
+  level `j` at `M^j U`, up to a constant which cancels in the differences.  `torusOldAction` takes
+  this as the definition, so the recursion in the steps is closed here: the functional of the step
+  `n + 1` depends on the couplings `g_0, …, g_n`, the cut-offs and the numbers `β_1, …, β_n`
+  only.  The configurations at which the step reads the old action, `U_{n+1}` and `U_n(A)`, are
+  minimal for their averages of every order `j ≤ n` (a minimiser under the constraint
+  `M^n U = V` which satisfies the weaker constraint `M^j U = M^j U_n(V)` is a minimiser under it,
+  `thm:minimiser`(i′)); there the definition is the Core's total.
+* **The coefficients `β_j`** are parameters: [WL] takes the infinite-volume coefficients of the
+  earlier steps (`lem:infinite-volume`(i)), the same numbers on every torus, so the recursion in
+  `β` runs through the limits along the chain.  The coefficient of the step `n + 1` is the limit
+  of `polarisationBeta (P.stepFunctional g β χ n m)` as `m → ∞`, which reads `β_1, …, β_n` only
+  (`stepFunctional_congr`), so the sequence `β` is defined by recursion on the steps
+  (`Core/StepBeta.lean`, next).
+* **The remainder** `𝐏^{(n)}` is the remainder of `eq:fluctuation-weight`, as
+  `HistoryTests.BoundaryChangeStep.fluctRemainder` defines it at a step of a history: the Core's
+  explicit formula `eq:fluctuation-remainder` has no Lean yet.  The fluctuation integral is the
+  integral of `eq:data-integral` (`FluctuationData.integral`) with one potential, `Σ_Y 𝐕(Y; A)`,
+  and no marked factors; the potentials `𝐕(Y; A)` of `prop:localised-action` have no Lean yet.
+* **The setting** is that of `zeroCouplingFunction`: a torus (`Scales`), the torus sequences
+  `𝕋 = Ω_1 = ⋯ = Ω_p` of the block size `L^e` and the separation `R`, the mean transports, and the
+  numbers `a^v_0`, `a^v_1` of `thm:minimiser`; a cube system is a torus with more structure
+  (`CubeSystem.toScales`).  The chain objects take the numbers of a `ZeroCouplingSetting`.
+* **Total definitions.**  Integrals are `0` where they do not converge, `Real.log 0 = 0`, the
+  Gaussian measure `μ_Γ` is `0` where `e^{-Γ/2}` is not integrable, the minimisers are `1` off
+  regular data, and the step functionals of the levels beyond the scales of the torus are `0`.
+  The statements about the functionals are germs at `B = 0`.
+* **The norm** of `χ(g ‖A(b)‖)` is the operator norm of the matrix `A(b)`, as in the step
+  (`fluctMagnitude`).
+
+## References
+
+* [WL] `def:construction`, `eq:beta-definition`, `eq:polarisation-coefficient`, `eq:beta-split`,
+  `lem:zero-coupling-family`, `lem:infinite-volume`.
+* Core `def:polarisation`, `def:old-terms`, `prop:localised-action`, `def:fluctuation-remainder`,
+  `eq:fluctuation-weight`, `thm:small-field-step`, `thm:fluctuation-integral`,
+  `eq:data-integral`.
+-/
+
+open Filter MeasureTheory ProbabilityTheory
+open scoped Topology Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+variable {N : ℕ}
+
+open _root_.CoreLean.GaugeGroup
+
+/-! ### The cut-offs -/
+
+/-- **The cut-off of the fluctuation of a step** (Core, `thm:small-field-step`): a Borel function
+`χ` on `[0, ∞)` with values in `[0, 1]` which equals one on `[0, t/2]` and vanishes on `[t, ∞)`,
+`t = ε^f` the threshold of the fluctuation.  It is read at `g ‖A(b)‖`. -/
+structure IsStepCutoff (χ : ℝ → ℝ) (t : ℝ) : Prop where
+  /-- The threshold is positive. -/
+  pos : 0 < t
+  /-- The cut-off is Borel. -/
+  measurable : Measurable χ
+  /-- The cut-off takes values in `[0, 1]` on `[0, ∞)`. -/
+  mem_Icc : ∀ s, 0 ≤ s → χ s ∈ Set.Icc 0 1
+  /-- The cut-off equals one on `[0, t/2]`. -/
+  eq_one : ∀ s, 0 ≤ s → s ≤ t / 2 → χ s = 1
+  /-- The cut-off vanishes on `[t, ∞)`. -/
+  eq_zero : ∀ s, t ≤ s → χ s = 0
+
+/-- **The sharp cut-off** `1[s < t]` is a cut-off of the threshold `t > 0` (Core,
+`thm:small-field-step`(vi)). -/
+theorem isStepCutoff_indicator {t : ℝ} (ht : 0 < t) :
+    IsStepCutoff (Set.indicator (Set.Iio t) 1) t where
+  pos := ht
+  measurable := measurable_one.indicator measurableSet_Iio
+  mem_Icc s _ := by
+    by_cases hs : s < t <;> simp [Set.indicator, hs]
+  eq_one s _ hs := by simp [Set.indicator, show s < t by linarith]
+  eq_zero s hs := by simp [Set.indicator, not_lt.2 hs]
+
+/-! ### The minimal configurations of the torus -/
+
+/-- The field `e^{iB}` of a function `B` on the positive bonds with values in `𝔤`:
+`(μ, x) ↦ e^{iB(μ, x)}`, the data `e^{iB}` of Core `def:polarisation` on one layer. -/
+def GField.expChart {G : GaugeGroup N} {hG : G.LieInput} {n : ℕ}
+    (B : Fin 4 × Site n → LieSpace hG) : GField G n :=
+  fun μ x ↦ LieSpace.expChart (B (μ, x))
+
+@[simp]
+theorem GField.expChart_apply {G : GaugeGroup N} {hG : G.LieInput} {n : ℕ}
+    (B : Fin 4 × Site n → LieSpace hG) (μ : Fin 4) (x : Site n) :
+    GField.expChart B μ x = LieSpace.expChart (B (μ, x)) :=
+  rfl
+
+section Torus
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+  (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
+
+/-- **The minimal configuration `U_p(W)` of the torus for a field `W` of the scale `p`** (Core,
+`def:step-setting`(iii), `thm:minimiser`): the minimal configuration of the torus sequence
+`𝕋 = Ω_1 = ⋯ = Ω_p` for the data `W` on the layer `p`, in the axial gauge of the mean rule,
+with the numbers `a^v_0`, `a^v_1` of `thm:minimiser`; at `p = 0` the field itself (the background
+of the terms of `ϱ₀`, as in `Label.background`). -/
+def torusBackground (p : ℕ) (hp : p ≤ S.k) (W : GField G (S.cellNum p)) : GField G S.size :=
+  if p = 0 then (Data.ofLayer p W).background
+  else stepBackgroundField hr (DomainSeq.torus S e he R p hp) Finset.univ hG
+    (TransportRule.mean S hr hG) a₀v a₁v (Data.ofLayer p W)
+
+omit [NeZero N] [NeZero R] in
+/-- At the scale `0`, `U_0(W)` is the field `W` itself. -/
+theorem torusBackground_zero (hp : 0 ≤ S.k) (W : GField G (S.cellNum 0)) :
+    torusBackground hr hG S e he R a₀v a₁v 0 hp W = W.cast S.cellNum_zero := by
+  simp only [torusBackground, ↓reduceIte, Data.background, Data.ofLayer_same]
+
+omit [NeZero N] [NeZero R] in
+/-- At a scale `p ≥ 1`, `U_p(W)` is the minimiser of the torus sequence of the order `p`. -/
+theorem torusBackground_of_ne_zero {p : ℕ} (hp : p ≤ S.k) (hp0 : p ≠ 0)
+    (W : GField G (S.cellNum p)) :
+    torusBackground hr hG S e he R a₀v a₁v p hp W =
+      stepBackgroundField hr (DomainSeq.torus S e he R p hp) Finset.univ hG
+        (TransportRule.mean S hr hG) a₀v a₁v (Data.ofLayer p W) := by
+  simp only [torusBackground, hp0, ↓reduceIte]
+
+omit [NeZero N] [NeZero R] in
+/-- **`U_{n+1}(e^{iB})` is the moved minimiser at the trivial base** (`torusMovedMinimiser`). -/
+theorem toConfig_torusBackground_expChart (n : ℕ) (hn : n + 1 ≤ S.k)
+    (B : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG) :
+    (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn (GField.expChart B)).toConfig =
+      torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B := by
+  rw [torusBackground_of_ne_zero hr hG S e he R a₀v a₁v hn n.succ_ne_zero,
+    torusMovedMinimiser_eq, Data.expLayer_eq_ofLayer]
+  rfl
+
+/-! ### The objects of a step on the torus -/
+
+variable (n : ℕ) (hn : n + 1 ≤ S.k)
+
+/-- The sets of the coordinates of the step `n → n + 1` on the torus: the bonds `𝖼(𝕋)` of
+`T^{(n+1)}` and `𝖻(𝕋)` of `T^{(n)}`, on the unit lattice of `T^{(n+1)}`. -/
+abbrev torusStepSets : CoordinateSets S.L (S.cellNum (n + 1)) :=
+  (DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn
+
+/-- **The fluctuation fields of the step** on the torus: the functions on `𝖻^*(𝕋)` with values in
+`𝔤`, with the product of the Lebesgue measures of `𝔤`. -/
+abbrev TorusFluct : Type _ := (torusStepSets S e he R n hn).starBonds → LieSpace hG
+
+/-- **The field `V^{(n)} = M^n(U_{n+1})`** of the step at the field `W` of `T^{(n+1)}` (Core,
+`def:step-setting`(iii), `eq:evaluation-field`), on the unit lattice of `T^{(n+1)}`: the reference
+field of the coordinates of the fluctuation. -/
+def torusReference (W : GField G (S.cellNum (n + 1))) : GField G (S.L * S.cellNum (n + 1)) :=
+  (evaluationField hr (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG
+    (TransportRule.mean S hr hG) a₀v a₁v n hn (Data.ofLayer (n + 1) W)).cast
+    (S.L_mul_cellNum_succ (by omega)).symm
+
+/-- **The field `e^{iB'(gA)} V^{(n)}` of a fluctuation** (Core, `eq:fluctuation-coordinates`,
+`eq:fluctuation-weight`): the coordinates `Ψ(W, gA)` at the reference field `V^{(n)}`
+(`fluctCoord`), a gauge field of `T^{(n)}`. -/
+def torusMovedField (g : ℝ) (W : GField G (S.cellNum (n + 1)))
+    (A : TorusFluct hG S e he R n hn) : GField G (S.cellNum n) :=
+  (GField.glue (torusStepSets S e he R n hn).fine
+    (fluctCoord hG r S.L (torusStepSets S e he R n hn)
+      (torusReference hr hG S e he R a₀v a₁v n hn W) (g • A))
+    (torusReference hr hG S e he R a₀v a₁v n hn W)).cast (S.L_mul_cellNum_succ (by omega))
+
+/-- **The form `Γ = C^* Δ^{(n)}(U_{n+1}) C`** on the fluctuation fields (Core,
+`thm:small-field-step`(iii)), at the background `U_{n+1}(W)` (`unitRealForm`). -/
+def torusGaussForm (W : GField G (S.cellNum (n + 1))) :
+    QuadraticForm ℝ (TorusFluct hG S e he R n hn) :=
+  unitRealForm hG (torusUnitData hG S e he R r n hn
+      (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig)
+    (torusStepSets S e he R n hn).starBonds
+
+/-- **The Jacobian ratio `𝒥(gA) / 𝒥(0)`** of the coordinates of the fluctuation (Core,
+`eq:jacobian`, `eq:fluctuation-weight`) at the reference field `V^{(n)}`. -/
+def torusJacobianRatio (g : ℝ) (W : GField G (S.cellNum (n + 1)))
+    (A : TorusFluct hG S e he R n hn) : ℝ :=
+  fluctJacobian hG r S.L (torusStepSets S e he R n hn)
+      (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig (g • A) /
+    fluctJacobian hG r S.L (torusStepSets S e he R n hn)
+      (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig 0
+
+/-- **The gauge-fixing function `𝐆(Γ_{n+1}, e^{iB'}V^{(n)})`** (Core, `eq:gauge-fixing-function`,
+`eq:fluctuation-weight`), at all the points `Γ_{n+1}` of `T^{(n+1)}`, with the mean transports. -/
+def torusGaugeFixing (g : ℝ) (W : GField G (S.cellNum (n + 1)))
+    (A : TorusFluct hG S e he R n hn) : ℝ :=
+  (TransportRule.mean S hr hG).gaugeFixingFunction n hn Finset.univ
+    (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)
+
+/-- **The remainder `𝐏^{(n)}(g; A)` of the fluctuation** on the torus (Core,
+`def:fluctuation-remainder`), as the remainder of `eq:fluctuation-weight`:
+
+`𝐏^{(n)}(g; A) = -g⁻² [A(U_n(A)) - A(U_{n+1}) + 𝐆(Γ_{n+1}, e^{iB'}V^{(n)})] + log(𝒥 / 𝒥|_{A=0})
+  + ½ ⟨A, Γ A⟩`,
+
+`A(·)` the Wilson action, `U_n(A)` the minimal configuration of the old sequence for the field
+`e^{iB'}V^{(n)}` (`torusMovedField`) and `U_{n+1}` the background.  As
+`HistoryTests.BoundaryChangeStep.fluctRemainder` at a step of a history, it is defined for real `A`
+by `eq:fluctuation-weight`, of which the Core's explicit formula `eq:fluctuation-remainder` is a
+theorem owed with it. -/
+def torusRemainder (g : ℝ) (W : GField G (S.cellNum (n + 1)))
+    (A : TorusFluct hG S e he R n hn) : ℝ :=
+  -(g ^ 2)⁻¹ * ((CoreLean.action (torusBackground hr hG S e he R a₀v a₁v n (by omega)
+        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)).toConfig).re -
+      (CoreLean.action (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig).re +
+      torusGaugeFixing hr hG S e he R a₀v a₁v n hn g W A) +
+    Real.log (torusJacobianRatio hr hG S e he R a₀v a₁v n hn g W A) +
+    torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2
+
+/-- **The exponent `Σ_Y 𝐕(Y; A)` of the fluctuation integral** for an old action `E` (Core,
+`eq:localised-action`): `𝐏^{(n)}(g; A) + E(U_n(A)) - E(U_{n+1})`, `E(U) = Σ_τ 𝐄_τ(U)` the total of
+the old terms (`torusOldAction`). -/
+def torusExponent (g : ℝ) (E : GField G S.size → ℝ) (W : GField G (S.cellNum (n + 1)))
+    (A : TorusFluct hG S e he R n hn) : ℝ :=
+  torusRemainder hr hG S e he R a₀v a₁v n hn g W A +
+    E (torusBackground hr hG S e he R a₀v a₁v n (by omega)
+      (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)) -
+    E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W)
+
+/-- **The cut-off `χ^{(n)}(A) = ∏_b χ(g ‖A(b)‖)`** of the fluctuation (Core,
+`thm:small-field-step`(iii)), over the bonds of `𝖻^*(𝕋)`. -/
+def torusCutoff (χ : ℝ → ℝ) (g : ℝ) (A : TorusFluct hG S e he R n hn) : ℝ :=
+  ∏ b, χ (g * ‖LieSpace.val (A b)‖)
+
+/-- **The integrand of the fluctuation integral of the torus**,
+`χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A))` (Core, `eq:step-torus-identity`). -/
+def torusFluctIntegrand (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) (A : TorusFluct hG S e he R n hn) : ℝ :=
+  torusCutoff hG S e he R n hn χ g A *
+    Real.exp (torusExponent hr hG S e he R a₀v a₁v n hn g E W A)
+
+/-- **The fluctuation integral of the torus**, `∫ χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A)) dμ_{C^{(n)}(𝕋)}(A)`
+(Core, `eq:step-torus-identity`; `eq:data-integral` with one potential and no marked factors),
+against the Gaussian measure of `Γ` (`gaussianOfForm`). -/
+def torusFluctIntegral (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) : ℝ :=
+  ∫ A, torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W A
+    ∂gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W)
+
+/-- **The fluctuation part of the step functional**: the logarithm of the fluctuation integral,
+the total of the family `𝐄_fl = 𝖤 / N_X` of the fluctuation integral proper ([WL]
+`eq:beta-split`) up to a constant. -/
+def torusFluctFunctional (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) : ℝ :=
+  Real.log (torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W)
+
+/-- **The step functional** of the step `n → n + 1` on the torus at a field `W` of `T^{(n+1)}`:
+`log Z^{(n)}(U_{n+1}) + log ∫ χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A)) dμ_C(A)`, with the coupling `g`, the
+cut-off `χ` and the old action `E`.  By Core `eq:step-torus-identity` and [WL]
+`lem:zero-coupling-family` it is the total `Σ_z 𝐄^{(n+1)}(U_{n+1}, z)` of the first family of the
+step, up to a constant; in the form of the identity it is the logarithm of
+`z^{(n)} ∫ χ^{(n)}(A) e^{-½⟨A, Γ A⟩ + Σ_Y 𝐕(Y; A)} dA` (`torusStepFunctional_eq_log`). -/
+def torusStepFunctional (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) : ℝ :=
+  Real.log (gaussianNormalisation hG S e he R r n hn
+      (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig) +
+    torusFluctFunctional hr hG S e he R a₀v a₁v n hn g χ E W
+
+/-! ### The form of `eq:step-torus-identity` -/
+
+omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
+/-- The cut-off `χ^{(n)}(A)` is nonnegative for a cut-off and `g ≥ 0`. -/
+theorem torusCutoff_nonneg {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t) (hg : 0 ≤ g)
+    (A : TorusFluct hG S e he R n hn) : 0 ≤ torusCutoff hG S e he R n hn χ g A :=
+  Finset.prod_nonneg fun _ _ ↦ (hχ.mem_Icc _ (by positivity)).1
+
+omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
+/-- The cut-off `χ^{(n)}(A)` equals one where `g ‖A(b)‖ ≤ t/2` at every bond. -/
+theorem torusCutoff_eq_one {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t) (hg : 0 ≤ g)
+    {A : TorusFluct hG S e he R n hn} (hA : ∀ b, g * ‖LieSpace.val (A b)‖ ≤ t / 2) :
+    torusCutoff hG S e he R n hn χ g A = 1 :=
+  Finset.prod_eq_one fun b _ ↦ hχ.eq_one _ (by positivity) (hA b)
+
+/-- The integrand is nonnegative for a cut-off and `g ≥ 0`. -/
+theorem torusFluctIntegrand_nonneg {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t) (hg : 0 ≤ g)
+    (E : GField G S.size → ℝ) (W : GField G (S.cellNum (n + 1)))
+    (A : TorusFluct hG S e he R n hn) :
+    0 ≤ torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W A :=
+  mul_nonneg (torusCutoff_nonneg hG S e he R n hn hχ hg A) (Real.exp_pos _).le
+
+/-- **The fluctuation integral is positive when it converges** (Core, `thm:small-field-step`(iii):
+the right side of `eq:step-torus-identity` is positive): the integrand is nonnegative and positive
+on the open set of the fields with `g ‖A(b)‖ < t/2`, which contains `0` and has positive measure
+for the Gaussian measure of a positive definite `Γ`. -/
+theorem torusFluctIntegral_pos {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t) (hg : 0 ≤ g)
+    {E : GField G S.size → ℝ} {W : GField G (S.cellNum (n + 1))}
+    (hΓ : (torusGaussForm hr hG S e he R a₀v a₁v n hn W).PosDef)
+    (hint : Integrable (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W)
+      (gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W))) :
+    0 < torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W := by
+  set μ := gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W)
+  have hμ : (volume : Measure (TorusFluct hG S e he R n hn)) ≪ μ := by
+    simpa only [μ, gaussianOfForm_def, neg_div] using absolutelyContinuous_tilted
+      (by simpa only [neg_div] using integrable_exp_neg_half_of_posDef hΓ volume)
+  -- the open set of the fields with `g ‖A(b)‖ < t/2` lies in the support of the integrand
+  set O : Set (TorusFluct hG S e he R n hn) := {A | ∀ b, g * ‖LieSpace.val (A b)‖ < t / 2}
+  have hO : IsOpen O := by
+    simp only [O, Set.ofPred_forall]
+    exact isOpen_iInter_of_finite fun b ↦ isOpen_lt (by fun_prop) continuous_const
+  have h0 : (0 : TorusFluct hG S e he R n hn) ∈ O := fun b ↦ by
+    simpa [LieSpace.val] using div_pos hχ.pos two_pos
+  have hsupp : O ⊆ Function.support (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W) :=
+    fun A hA ↦ by
+      rw [Function.mem_support, torusFluctIntegrand,
+        torusCutoff_eq_one hG S e he R n hn hχ hg fun b ↦ (hA b).le, one_mul]
+      exact (Real.exp_pos _).ne'
+  have hvol : volume O ≠ 0 := (hO.measure_pos volume ⟨0, h0⟩).ne'
+  refine (integral_pos_iff_support_of_nonneg
+    (torusFluctIntegrand_nonneg hr hG S e he R a₀v a₁v n hn hχ hg E W) hint).2 ?_
+  exact pos_iff_ne_zero.2 fun h ↦ hvol (hμ (measure_mono_null hsupp h))
+
+/-- **The step functional in the form of `eq:step-torus-identity`** (Core,
+`thm:small-field-step`(iii); [WL], the proof of `lem:zero-coupling-family`): in a real setting with
+`Γ` positive definite and a convergent fluctuation integral,
+
+`log Z^{(n)}(U_{n+1}) + log ∫ χ^{(n)} e^{Σ_Y 𝐕} dμ_C
+  = log (∏_{c ∈ 𝖼(𝕋)} |det(L q_c)|⁻¹ ∫ χ^{(n)}(A) e^{-½⟨A, Γ A⟩ + Σ_Y 𝐕(Y; A)} dA)`,
+
+the right side of the identity without its constant `c_N σ₀^{-N_c}`: the two integrals of the
+identity are one integral against the Lebesgue measure (`integral_gaussianOfForm`), and
+`Z^{(n)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-½⟨A, Γ A⟩} dA` (`gaussianNormalisation_eq`). -/
+theorem torusStepFunctional_eq_log {χ : ℝ → ℝ} {t g : ℝ} {E : GField G S.size → ℝ}
+    {W : GField G (S.cellNum (n + 1))}
+    (hV : IsRealUnitAverage G r S.L (torusUnitData hG S e he R r n hn
+        (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig).config
+      (torusStepSets S e he R n hn).coarse)
+    (hΓ : (torusGaussForm hr hG S e he R a₀v a₁v n hn W).PosDef) (hχ : IsStepCutoff χ t)
+    (hg : 0 ≤ g)
+    (hint : Integrable (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W)
+      (gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W))) :
+    torusStepFunctional hr hG S e he R a₀v a₁v n hn g χ E W =
+      Real.log (centralFactor hG r S.L (torusUnitData hG S e he R r n hn
+          (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig).config
+          (torusStepSets S e he R n hn).coarse *
+        ∫ A, torusCutoff hG S e he R n hn χ g A *
+          Real.exp (-torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2 +
+            torusExponent hr hG S e he R a₀v a₁v n hn g E W A)) := by
+  have hΓ' : (unitRealForm hG (torusUnitData hG S e he R r n hn
+      (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig)
+      (torusUnitData hG S e he R r n hn
+        (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig).sets.starBonds).PosDef :=
+    hΓ
+  have hZ := gaussianNormalisation_pos_of_posDef hV hΓ'
+  have hI := torusFluctIntegral_pos hr hG S e he R a₀v a₁v n hn hχ hg hΓ hint
+  rw [torusStepFunctional, torusFluctFunctional, ← Real.log_mul hZ.ne' hI.ne']
+  refine congrArg Real.log ?_
+  rw [gaussianNormalisation_eq hV, mul_assoc]
+  refine congrArg (_ * ·) ?_
+  change (∫ A, Real.exp (-torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2)) *
+    torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W = _
+  have hZg := (hΓ.integral_exp_neg_half_pos volume).ne'
+  rw [torusFluctIntegral, integral_gaussianOfForm]
+  simp_rw [smul_eq_mul, div_mul_eq_mul_div, integral_div, torusFluctIntegrand, Real.exp_add]
+  rw [mul_div_cancel₀ _ hZg]
+  exact integral_congr_ae (Eventually.of_forall fun A ↦ by ring)
+
+/-! ### The old action: the recursion in the steps -/
+
+variable (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
+
+/-- **The old action of the torus setting of the step `n + 1`**, `E(U) = Σ_τ 𝐄_τ(U)` (Core,
+`def:old-terms` with `Λ_j = 𝕋`, `φ_j = 1`, as in `thm:small-field-step`), for the couplings `g`,
+the coefficients `β` and the cut-offs `χ` of the steps: `E_0 = 0` and
+
+`E_{j+1}(U) = E_j(U) + F_{j+1}(M^{j+1} U) - β_{j+1} A(U)`,
+
+`A(U)` the Wilson action and `F_{j+1}` the step functional of the step `j + 1` with the old action
+`E_j` (`torusLevelFunctional`), read at the average `M^{j+1} U` of `U` on `T^{(j+1)}`.  The total
+`Σ_z 𝐄^{(j+1)}(U, z)` of the family of the scale `j + 1` is `F_{j+1}(M^{j+1} U)` up to a constant
+at the configurations `U` which are minimal for their averages, by `eq:step-torus-identity` at the
+data `M^{j+1} U`; those are the configurations at which the steps read the old action (see the
+module docstring).  Beyond the scales of the torus the step functional is `0`. -/
+def torusOldAction : ℕ → GField G S.size → ℝ
+  | 0 => 0
+  | j + 1 => fun U ↦ torusOldAction j U +
+      (if h : j + 1 ≤ S.k then
+        torusStepFunctional hr hG S e he R a₀v a₁v j h (g j) (χ j) (torusOldAction j)
+          (fieldAverage S hr (j + 1) h U)
+      else 0) - β (j + 1) * (CoreLean.action U.toConfig).re
+
+/-- **The step functional of the level `n + 1`** of the torus: the step functional of the step
+`n → n + 1` (`torusStepFunctional`) with the coupling `g_n`, the cut-off `χ_n` and the old action
+of the steps `1, …, n` (`torusOldAction`). -/
+def torusLevelFunctional (W : GField G (S.cellNum (n + 1))) : ℝ :=
+  torusStepFunctional hr hG S e he R a₀v a₁v n hn (g n) (χ n)
+    (torusOldAction hr hG S e he R a₀v a₁v g β χ n) W
+
+@[simp]
+theorem torusOldAction_zero : torusOldAction hr hG S e he R a₀v a₁v g β χ 0 = 0 :=
+  rfl
+
+/-- The recursion of the old action, at a scale of the torus. -/
+theorem torusOldAction_succ {j : ℕ} (h : j + 1 ≤ S.k) (U : GField G S.size) :
+    torusOldAction hr hG S e he R a₀v a₁v g β χ (j + 1) U =
+      torusOldAction hr hG S e he R a₀v a₁v g β χ j U +
+        torusLevelFunctional hr hG S e he R a₀v a₁v j h g β χ (fieldAverage S hr (j + 1) h U) -
+        β (j + 1) * (CoreLean.action U.toConfig).re := by
+  simp only [torusOldAction, h, ↓reduceDIte, torusLevelFunctional]
+
+variable {g β χ} in
+/-- **The old action of the step `j + 1` reads the couplings and cut-offs of the steps up to `j`
+and the coefficients `β_1, …, β_j` only.** -/
+theorem torusOldAction_congr {g' β' : ℕ → ℝ} {χ' : ℕ → ℝ → ℝ} {j : ℕ}
+    (hg : ∀ i < j, g i = g' i) (hβ : ∀ i ≤ j, β i = β' i) (hχ : ∀ i < j, χ i = χ' i) :
+    torusOldAction hr hG S e he R a₀v a₁v g β χ j =
+      torusOldAction hr hG S e he R a₀v a₁v g' β' χ' j := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    have ih' := ih (fun i hi ↦ hg i (by omega)) (fun i hi ↦ hβ i (by omega))
+      (fun i hi ↦ hχ i (by omega))
+    funext U
+    simp only [torusOldAction, ih', hg j (by omega), hχ j (by omega), hβ (j + 1) le_rfl]
+
+variable {g β χ} in
+/-- **The step functional of the level `n + 1` reads the couplings and cut-offs of the steps up to
+`n + 1` and the coefficients `β_1, …, β_n` only.** -/
+theorem torusLevelFunctional_congr {g' β' : ℕ → ℝ} {χ' : ℕ → ℝ → ℝ}
+    (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i ≤ n, β i = β' i) (hχ : ∀ i ≤ n, χ i = χ' i) :
+    torusLevelFunctional hr hG S e he R a₀v a₁v n hn g β χ =
+      torusLevelFunctional hr hG S e he R a₀v a₁v n hn g' β' χ' := by
+  funext W
+  rw [torusLevelFunctional, torusLevelFunctional, hg n le_rfl, hχ n le_rfl,
+    torusOldAction_congr hr hG S e he R a₀v a₁v (fun i hi ↦ hg i hi.le) hβ
+      (fun i hi ↦ hχ i hi.le)]
+
+end Torus
+
+/-! ### The step functional on the tori of the chain -/
+
+namespace ZeroCouplingSetting
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+  (P : ZeroCouplingSetting G L) (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
+
+/-- The torus `𝕋_m` of the chain for the step `n + 1` has the step `n + 1` among its scales. -/
+theorem succ_le_k_chainScales (n m : ℕ) : n + 1 ≤ (P.chainScales n m).k :=
+  le_rfl
+
+/-- The fluctuation fields of the step `n + 1` on the torus `𝕋_m` of the chain. -/
+abbrev StepFluct (n m : ℕ) : Type _ :=
+  TorusFluct G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain P.R n
+    (P.succ_le_k_chainScales n m)
+
+/-- **The old action of the step `n + 1`** on the torus `𝕋_m` of the chain (`torusOldAction`), at
+the numbers of the setting. -/
+abbrev stepOldAction (n m : ℕ) : GField G (P.chainScales n m).size → ℝ :=
+  torusOldAction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v g β χ n
+
+/-- **The form `Γ` of the step `n + 1`** on the torus `𝕋_m` of the chain at the data `e^{iB}`. -/
+abbrev stepGaussForm (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    QuadraticForm ℝ (P.StepFluct n m) :=
+  torusGaussForm P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) (GField.expChart B)
+
+/-- **The integrand of the fluctuation integral of the step `n + 1`** on the torus `𝕋_m` of the
+chain at the data `e^{iB}`, with the coupling `g_n`, the cut-off `χ_n` and the old action of the
+earlier steps. -/
+abbrev stepFluctIntegrand (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    P.StepFluct n m → ℝ :=
+  torusFluctIntegrand P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) (g n) (χ n)
+    (P.stepOldAction g β χ n m)
+    (GField.expChart B)
+
+/-- **The fluctuation integral of the step `n + 1`** on the torus `𝕋_m` of the chain at the data
+`e^{iB}` (`torusFluctIntegral`). -/
+abbrev stepFluctIntegral (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    ℝ :=
+  torusFluctIntegral P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) (g n) (χ n)
+    (P.stepOldAction g β χ n m) (GField.expChart B)
+
+/-- **The fluctuation part of the step functional** of the step `n + 1` on the torus `𝕋_m` of the
+chain: `B ↦ log ∫ χ^{(n)} e^{Σ_Y 𝐕} dμ_C` at the data `e^{iB}` (`torusFluctFunctional`); its
+moment is that of the family `𝐄_fl` of [WL] `eq:beta-split`. -/
+def fluctFunctional (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    ℝ :=
+  torusFluctFunctional P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) (g n) (χ n)
+    (P.stepOldAction g β χ n m)
+    (GField.expChart B)
+
+/-- **The step functional of the step `n + 1`** on the torus `𝕋_m` of the chain `𝔗_∞`, for the
+couplings `g`, the coefficients `β` and the cut-offs `χ` of the steps: the function
+`B ↦ Σ_z 𝐄^{(n+1)}(U_{n+1}(e^{iB}), z) + const` of the unit fields `B` of `T^{(n+1)}` ([WL]
+`eq:beta-definition`, Core `eq:step-torus-identity`), the step functional of the last level
+(`torusLevelFunctional`) at the data `e^{iB}`.  Its moment `polarisationBeta` is `β(𝐄^{(n+1)}_m)`,
+whose limit as `m → ∞` is `β_{n+1}`. -/
+def stepFunctional (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    ℝ :=
+  torusLevelFunctional P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) g β χ
+    (GField.expChart B)
+
+/-- **The split of [WL] `eq:beta-split` on a torus of the chain**: the step functional is
+`F_m(B) = log Z^{(n)}(U_{n+1}(e^{iB}))` (`chainFunction`, whose moment is that of the family of
+order zero by [WL] `lem:zero-coupling-family`) plus the fluctuation part. -/
+theorem stepFunctional_eq_add (n m : ℕ) :
+    P.stepFunctional g β χ n m = P.chainFunction n m + P.fluctFunctional g β χ n m := by
+  funext B
+  simp only [stepFunctional, torusLevelFunctional, torusStepFunctional, Pi.add_apply]
+  rw [toConfig_torusBackground_expChart]
+  rfl
+
+/-- **The moment of the step functional** is the moment at zero coupling plus the moment of the
+fluctuation part ([WL] `eq:beta-split` on a torus: `β(𝐄_m) = β(𝐄_{0,m}) + β(𝐄_{fl,m})`), when both
+parts are of class `C²` at `0` (`polarisationBeta_add`). -/
+theorem polarisationBeta_stepFunctional {n m : ℕ}
+    (hZ : ContDiffAt ℝ 2 (P.chainFunction n m) 0)
+    (hfl : ContDiffAt ℝ 2 (P.fluctFunctional g β χ n m) 0) :
+    polarisationBeta (d := 2) (P.stepFunctional g β χ n m) =
+      zeroCouplingMoment P n m + polarisationBeta (d := 2) (P.fluctFunctional g β χ n m) := by
+  rw [stepFunctional_eq_add, polarisationBeta_add hZ hfl, zeroCouplingMoment]
+
+variable {g β χ} in
+/-- **The step functional of the step `n + 1` reads the couplings and cut-offs of the steps up to
+`n + 1` and the coefficients `β_1, …, β_n` only** (`torusLevelFunctional_congr`): the recursion of
+[WL] `eq:beta-definition`, which defines `β_{n+1}` from it, is well founded. -/
+theorem stepFunctional_congr {g' β' : ℕ → ℝ} {χ' : ℕ → ℝ → ℝ} {n : ℕ}
+    (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i ≤ n, β i = β' i) (hχ : ∀ i ≤ n, χ i = χ' i) (m : ℕ) :
+    P.stepFunctional g β χ n m = P.stepFunctional g' β' χ' n m := by
+  funext B
+  rw [stepFunctional, stepFunctional, torusLevelFunctional_congr _ _ _ _ _ _ _ _ _ _ hg hβ hχ]
+
+/-! ### The results of the Core about the step functional -/
+
+/-- **At the data `e^{iB}`, for `B` near `0`, the setting of the step is real and `Γ` is positive
+definite**, in the regime, on every torus of the chain which admits the step: the last level of
+`eventually_isRealUnitAverage_posDef_levelMinimiser` (Core `prop:unit-linearising`(iv),
+`thm:unit-lattice`(i)), read at the background `U_{n+1}(e^{iB})` of the step. -/
+theorem eventually_isRealUnitAverage_posDef_stepGaussForm [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+        IsRealUnitAverage G P.r (P.chainScales n m).L
+          (torusUnitData G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.r n (P.succ_le_k_chainScales n m)
+            (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1) (P.succ_le_k_chainScales n m)
+              (GField.expChart B)).toConfig).config
+          (torusStepSets (P.chainScales n m) P.e Scales.le_mT_torusChain P.R n
+            (P.succ_le_k_chainScales n m)).coarse ∧
+        (P.stepGaussForm n m B).PosDef := by
+  filter_upwards [eventually_isRealUnitAverage_posDef_levelMinimiser] with P h n m hm
+  filter_upwards [h n m hm n le_rfl] with B hB
+  rw [stepGaussForm, torusGaussForm, toConfig_torusBackground_expChart]
+  exact hB
+
+/-- **The fluctuation integrand of the step is integrable at the data `e^{iB}` near `B = 0`**
+(Core, `thm:small-field-step`(iii), whose right side is finite, and `thm:fluctuation-integral`, by
+which the integral converges): in the regime, there is a threshold `ε > 0` such that for all
+couplings `g_j > 0`, all coefficients `β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`
+(`IsStepCutoff`), on every torus of the chain which admits the step `n + 1`, the integrand of the
+fluctuation integral of the step is integrable against `μ_Γ` for `B` near `0`.  The cut-off keeps
+`g ‖A(b)‖ < ε`, where the field `e^{iB'(gA)} V^{(n)}` is regular data, its minimiser is unique and
+the integrand is bounded and Borel; the old action enters through the step functionals of the
+earlier steps at the averages of these configurations. -/
+theorem eventually_integrable_stepFluctIntegrand [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
+      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+        Integrable (P.stepFluctIntegrand g β χ n m B) (gaussianOfForm (P.stepGaussForm n m B)) := by
+  sorry
+
+/-- **The fluctuation part of the step functional is analytic at `0`** (Core,
+`thm:small-field-step`(i): the family `𝐄^{(n+1)}` is a family of regular terms, whose terms are
+analytic in the pairs, `def:regular-terms`; the fluctuation integral is analytic in the background,
+`thm:fluctuation-integral`(ii)): in the regime, with the threshold and the hypotheses of
+`eventually_integrable_stepFluctIntegrand`, on every torus of the chain which admits the step. -/
+theorem eventually_analyticAt_fluctFunctional [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
+      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        AnalyticAt ℝ (P.fluctFunctional g β χ n m) 0 := by
+  sorry
+
+/-- **The fluctuation integral of the step is positive at the data `e^{iB}` near `B = 0`** (Core,
+`thm:small-field-step`(iii)), so that the fluctuation part of the step functional is the logarithm
+of a positive number: the integral converges (`eventually_integrable_stepFluctIntegrand`), `Γ` is
+positive definite (`eventually_isRealUnitAverage_posDef_stepGaussForm`), and the integrand is
+positive near `A = 0` (`torusFluctIntegral_pos`). -/
+theorem eventually_pos_stepFluctIntegral [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
+      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+        0 < P.stepFluctIntegral g β χ n m B := by
+  filter_upwards [eventually_integrable_stepFluctIntegrand,
+    eventually_isRealUnitAverage_posDef_stepGaussForm] with P ⟨ε, hε, hint⟩ hΓ
+  refine ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ ?_⟩
+  filter_upwards [hint g β χ t hg hχ n m hm, hΓ n m hm] with B hB hB'
+  exact torusFluctIntegral_pos _ _ _ _ _ _ _ _ _ _ (hχ n).1 (hg n).le hB'.2 hB
+
+/-- **The moment of the step functional splits** ([WL] `eq:beta-split` on the tori of the chain):
+in the regime, with the threshold of `eventually_analyticAt_fluctFunctional`,
+`β(𝐄_m) = β(𝐄_{0,m}) + β(𝐄_{fl,m})`, the moment at zero coupling being `zeroCouplingMoment`
+(`polarisationBeta_stepFunctional`, `contDiffAt_zeroCouplingFunction`). -/
+theorem eventually_polarisationBeta_stepFunctional [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
+      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        polarisationBeta (d := 2) (P.stepFunctional g β χ n m) =
+          zeroCouplingMoment P n m + polarisationBeta (d := 2) (P.fluctFunctional g β χ n m) := by
+  filter_upwards [contDiffAt_zeroCouplingFunction, eventually_analyticAt_fluctFunctional]
+    with P hZ ⟨ε, hε, hfl⟩
+  exact ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ P.polarisationBeta_stepFunctional g β χ (hZ n m hm)
+    (hfl g β χ t hg hχ n m hm).contDiffAt⟩
+
+end ZeroCouplingSetting
+
+end CoreLean.WilsonLoop

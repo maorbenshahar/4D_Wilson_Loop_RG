@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.DensityStep
 import CoreLean.WilsonLoop.Core.OneLoopWindow
+import CoreLean.WilsonLoop.Core.StepFunctional
 import CoreLean.WilsonLoop.Proof.Reduction
 import CoreLean.WilsonLoop.Proof.FlowData
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
@@ -202,6 +203,9 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
   have _ := @Density.toMeasure_rOperationMean_apply_univ
   have _ := @Label.rPrimeAt_apply_univ
+  -- (β) eq:beta-definition: the moment of the step functional on the tori of the chain, from which
+  -- `β_{k+1}` is the limit (`Core/StepBeta.lean`, planned), splits as in eq:beta-split.
+  have _ := @ZeroCouplingSetting.eventually_polarisationBeta_stepFunctional
   sorry
 
 end WilsonLoop
