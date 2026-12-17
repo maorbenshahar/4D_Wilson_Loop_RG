@@ -952,6 +952,7 @@ import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCoun
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
+import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs

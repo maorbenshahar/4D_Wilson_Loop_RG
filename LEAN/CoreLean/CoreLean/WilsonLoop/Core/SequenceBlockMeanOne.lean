@@ -1,4 +1,5 @@
 import CoreLean.SFCovariance
+import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
 import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 
 /-!
@@ -20,7 +21,8 @@ level `j < k`:
 ## Main statements
 
 * `CoreLean.LatticePaths.eq_of_inBox`: a function of the integer points of a box that does not
-  change along the unit steps inside the box is constant on the box.
+  change along the unit steps inside the box is constant on the box, a case of
+  `eq_of_mem_Icc_of_add_single_eq` (`ForMathlib`).
 * `CoreLean.MultiscaleAverages.exists_inM_ofs_up_add_single`: the points of the line of `L` steps
   `e_μ` from a point of `B(y)` lie in `B(y)` or in `B(y + e_μ)`.
 * `CoreLean.SequenceOperators.QpStep_one_add_unit_sub`: the mean of `λ` has the slope `Ls`.
@@ -44,52 +46,17 @@ open MultiscaleAverages BlockPaths LatticePaths AxialReference
 
 namespace LatticePaths
 
-/-- **A function of the integer points of a box which does not change along the unit steps inside
-the box is constant on the box**: two points of the box are joined by a path of unit steps inside
-it (induction on their `ℓ¹` distance). -/
+/-- The box `InBox lo hi` of offsets is the interval `Set.Icc lo hi` of `Fin 4 → ℤ`. -/
+theorem inBox_iff_mem_Icc {lo hi m : Fin 4 → ℤ} : InBox lo hi m ↔ m ∈ Set.Icc lo hi :=
+  ⟨fun h ↦ ⟨fun σ ↦ (h σ).1, fun σ ↦ (h σ).2⟩, fun h σ ↦ ⟨h.1 σ, h.2 σ⟩⟩
+
+/-- **A function of the offsets in a box which does not change along the unit steps inside the
+box is constant on the box** (`eq_of_mem_Icc_of_add_single_eq`). -/
 theorem eq_of_inBox {E : Type*} {lo hi : Fin 4 → ℤ} {f : (Fin 4 → ℤ) → E}
     (hf : ∀ m μ, InBox lo hi m → InBox lo hi (m + Pi.single μ 1) → f (m + Pi.single μ 1) = f m)
-    {m m' : Fin 4 → ℤ} (hm : InBox lo hi m) (hm' : InBox lo hi m') : f m = f m' := by
-  suffices H : ∀ D : ℕ, ∀ m, InBox lo hi m → ∑ σ, (m σ - m' σ).natAbs = D → f m = f m' from
-    H _ m hm rfl
-  intro D
-  induction D using Nat.strong_induction_on with
-  | _ D ih =>
-  intro m hm hD
-  by_cases he : m = m'
-  · rw [he]
-  obtain ⟨σ, hσ⟩ : ∃ σ, m σ ≠ m' σ := by
-    by_contra hcon
-    push Not at hcon
-    exact he (funext hcon)
-  -- one unit step `s = ±1` in the direction `σ` towards `m'` stays in the box and gets closer
-  have step (s : ℤ) (hs : s = 1 ∧ m σ < m' σ ∨ s = -1 ∧ m' σ < m σ) :
-      InBox lo hi (m + Pi.single σ s) ∧
-        ∑ τ, ((m + Pi.single σ s : Fin 4 → ℤ) τ - m' τ).natAbs < D := by
-    refine ⟨fun τ ↦ ?_, hD ▸ Finset.sum_lt_sum (fun τ _ ↦ ?_) ⟨σ, Finset.mem_univ _, ?_⟩⟩
-    · by_cases hτ : τ = σ
-      · subst hτ
-        have := hm τ
-        have := hm' τ
-        simp only [Pi.add_apply, Pi.single_eq_same]
-        omega
-      · simpa [Pi.single_eq_of_ne hτ] using hm τ
-    · by_cases hτ : τ = σ
-      · subst hτ
-        simp only [Pi.add_apply, Pi.single_eq_same]
-        omega
-      · simp [Pi.single_eq_of_ne hτ]
-    · simp only [Pi.add_apply, Pi.single_eq_same]
-      omega
-  rcases lt_or_gt_of_ne hσ with hlt | hgt
-  · obtain ⟨hbox, hlt'⟩ := step 1 (Or.inl ⟨rfl, hlt⟩)
-    rw [← hf m σ hm hbox]
-    exact ih _ hlt' _ hbox rfl
-  · obtain ⟨hbox, hlt'⟩ := step (-1) (Or.inr ⟨rfl, hgt⟩)
-    have e : m + Pi.single σ (-1) + Pi.single σ 1 = m := by
-      rw [add_assoc, ← Pi.single_add, neg_add_cancel, Pi.single_zero, add_zero]
-    rw [← e, hf _ σ hbox (by rwa [e])]
-    exact ih _ hlt' _ hbox rfl
+    {m m' : Fin 4 → ℤ} (hm : InBox lo hi m) (hm' : InBox lo hi m') : f m = f m' :=
+  eq_of_mem_Icc_of_add_single_eq (fun m μ h h' ↦ hf m μ (inBox_iff_mem_Icc.2 h)
+    (inBox_iff_mem_Icc.2 h')) (inBox_iff_mem_Icc.1 hm) (inBox_iff_mem_Icc.1 hm')
 
 end LatticePaths
 

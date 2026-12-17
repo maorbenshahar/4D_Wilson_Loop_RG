@@ -1,5 +1,6 @@
 import CoreLean.RetainedAdmissibleTransformation
 import CoreLean.RetainedInteriorStraddling
+import CoreLean.WilsonLoop.Core.SequenceAverageGradientOne
 import CoreLean.WilsonLoop.Core.SequenceBlockMeanOne
 import CoreLean.WilsonLoop.Lattice.SitePeriodic
 
@@ -13,7 +14,7 @@ slope `a_j⁻¹(ψ_j(y + a_je_μ) - ψ_j(y)) = -c_μ` along every positive bond 
 layer `Γ_j` (`LayerSlopes`), then:
 
 * `ψ_j` has the slope `-c` along every bond of `T^{(j)}` with both ends outside `Ω_{j+1}`
-  (`Qpcomp_one_add_unit_sub_of_layerSlopes`), by induction on `j`: such a bond with an end in
+  (`LayerSlopes.Qpcomp_one_add_unit_sub`), by induction on `j`: such a bond with an end in
   `Ω_j` is a layer bond, and one with both ends outside `Ω_j` (so `j ≥ 1`) joins two blocks of
   `T^{(j-1)}` outside `Ω_j`, on whose lines of bonds `ψ_{j-1}` has the slope `-c`, and the block
   mean scales the slopes by `L` (`SequenceOperators.QpStep_one_add_unit_sub`);
@@ -36,11 +37,15 @@ block `B(y)` of `T^{(j)}` lies inside `Ω_{j+1}` or outside it, as its centre `y
 
 ## Main statements
 
-* `CoreLean.SequenceOperators.Qpcomp_one_add_unit_sub_of_layerSlopes`: the slope `-c` along the
+* `CoreLean.SequenceOperators.LayerSlopes.Qpcomp_one_add_unit_sub`: the slope `-c` along the
   bonds outside `Ω_{j+1}`.
 * `CoreLean.SequenceOperators.LayerSlopes.eq_zero`: `c = 0`.
 * `CoreLean.SequenceOperators.LayerSlopes.exists_Qpcomp_one_eq`: the block averages are one
   constant outside `Ω_{j+1}`.
+* `CoreLean.SequenceOperators.LayerSlopes.eq_zero_and_exists_Qpseq_eq_const`: `c = 0` and `Q'(1)λ`
+  is constant on the determining set `𝐁`.
+* `CoreLean.SequenceOperators.layerSlopes_iff_Qseq_eq_zero`: the hypothesis is
+  `Q(1)(D_1λ + c) = 0`.
 
 ## References
 
@@ -60,6 +65,29 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 open Lattices SeqDom SequenceIndex SequenceAverages MultiscaleAverages LatticePaths BlockPaths
   AxialReference RetainedGauge RetainedInteriorParentChain
 
+namespace Lattices.SeqDom
+
+variable (S : SeqDom)
+
+/-- The domain `Ω_{k+1}` above the top level is empty (`def:sequence`). -/
+@[simp]
+theorem Ω_k_add_one : S.Ω (S.k + 1) = ∅ :=
+  S.Ω_top _ (Nat.lt_succ_self _)
+
+end Lattices.SeqDom
+
+namespace SequenceAverages
+
+variable (S : SeqDom)
+
+/-- The spacing `a_j = a₀L^j` of `T^{(j)}` does not vanish. -/
+lemma ofReal_a0_mul_pow_ne_zero (j : ℕ) :
+    ((a0 S : ℝ) : ℂ) * ((2 * hS S + 1 : ℕ) : ℂ) ^ j ≠ 0 :=
+  mul_ne_zero (Complex.ofReal_ne_zero.2 (a0_pos S).ne')
+    (pow_ne_zero _ (Nat.cast_ne_zero.2 (by omega)))
+
+end SequenceAverages
+
 namespace RetainedGauge
 
 variable (S : SeqDom) {j : ℕ}
@@ -77,7 +105,7 @@ theorem levelPoint_ofs_up_mem_Ω_succ_iff (hj : j < S.k) (y : Site (nn (hS S) S.
 `y + e_μ` of `T^{(j+1)}` lie outside `Ω_{j+1}`, then so do the points `Ly + d + ie_μ`,
 `|d|_∞ ≤ h`, `i ≤ L`, of `T^{(j)}` (`MultiscaleAverages.exists_inM_ofs_up_add_single`), for
 `j < k`. -/
-theorem levelPoint_ofs_up_add_single_not_mem_Ω_succ (hj : j < S.k)
+theorem levelPoint_ofs_up_add_single_notMem_Ω_succ (hj : j < S.k)
     {y : Site (nn (hS S) S.mT S.k (j + 1))} {μ : Fin 4}
     (hy : levelPoint S (j + 1) y ∉ S.Ω (j + 1))
     (hy' : levelPoint S (j + 1) (y + unit _ μ) ∉ S.Ω (j + 1))
@@ -103,12 +131,6 @@ namespace SequenceOperators
 variable (S : SeqDom) {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
 
-/-- The spacing `a_j = a₀L^j` of `T^{(j)}` does not vanish. -/
-lemma _root_.CoreLean.SequenceAverages.ofReal_a0_mul_pow_ne_zero (j : ℕ) :
-    ((a0 S : ℝ) : ℂ) * ((2 * hS S + 1 : ℕ) : ℂ) ^ j ≠ 0 :=
-  mul_ne_zero (Complex.ofReal_ne_zero.2 (a0_pos S).ne')
-    (pow_ne_zero _ (Nat.cast_ne_zero.2 (by omega)))
-
 /-- **The block averages of `λ` at the trivial configuration have the slope `-c` along the layer
 bonds**: `a_j⁻¹(ψ_j(y + a_je_μ) - ψ_j(y)) + c_μ = 0` for every positive bond `(y, y + a_je_μ)` of a
 layer `Γ_j` (Core `eq:layers`), with `ψ_j = Q'_j(1)λ` (Core `def:operators`(i)) and the spacing
@@ -120,6 +142,18 @@ def LayerSlopes (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
     (Qpcomp (hS S) S.mT S.k inN log 1 q.1.1 l) q.1.2.2 (crd S q.1.1 q.1.2.1) + c q.1.2.2 = 0
 
 variable {S} {l : Form0 N (SequenceAverages.N0 S)} {c : Fin 4 → Matrix (Fin N) (Fin N) ℂ}
+
+/-- **The slopes along the layers are the average of a gradient plus a constant**: for a logarithm
+with `log 1 = 0`, the block averages of `λ` have the slope `-c` along the layer bonds iff
+`Q(1)(D_1λ + c) = 0` (Core `def:operators`(i); `Q_j(1)(D_1λ + c) = D_1Q'_j(1)λ + c` at the spacing
+`a_j`, `MultiscaleAverages.Qcomp_one_D0L_add_const`). -/
+theorem layerSlopes_iff_Qseq_eq_zero (hlog : log 1 = 0) :
+    LayerSlopes S inN log l c ↔
+      Qseq S inN log 1 (D0L ((a0 S : ℝ) : ℂ) 1 l + fun μ _ ↦ c μ) = 0 := by
+  rw [funext_iff]
+  refine forall_congr' fun q ↦ ?_
+  rw [Qseq_apply, Qcomp_one_D0L_add_const hlog _ l c _ q.2.1]
+  rfl
 
 /-- **Along a layer bond the block average has the slope `-c`**: if `(x, x + e_μ)` of `T^{(j)}` is
 a positive bond of the layer `Γ_j`, then `ψ_j(x + e_μ) - ψ_j(x) = -a_jc_μ`. -/
@@ -139,9 +173,9 @@ a bond `(x, x + e_μ)` of `T^{(j)}` with both ends outside `Ω_{j+1}`,
 `ψ_j(x + e_μ) - ψ_j(x) = -a_jc_μ`, for a logarithm with `log 1 = 0`.  By induction on `j`: a bond
 with an end in `Ω_j` is a layer bond (`LayerSlopes.add_unit_sub_of_isLayerBond`), and one with both
 ends outside `Ω_j` joins two blocks of `T^{(j-1)}` outside `Ω_j`
-(`RetainedGauge.levelPoint_ofs_up_add_single_not_mem_Ω_succ`), whose means `ψ_j` have the slope
+(`RetainedGauge.levelPoint_ofs_up_add_single_notMem_Ω_succ`), whose means `ψ_j` have the slope
 `L(-a_{j-1}c_μ)` (`SequenceOperators.QpStep_one_add_unit_sub`). -/
-theorem Qpcomp_one_add_unit_sub_of_layerSlopes (hlog : log 1 = 0)
+theorem LayerSlopes.Qpcomp_one_add_unit_sub (hlog : log 1 = 0)
     (h : LayerSlopes S inN log l c) {j : ℕ} (hj : j ≤ S.k)
     (x : Site (nn (hS S) S.mT S.k j)) (μ : Fin 4) (hx : levelPoint S j x ∉ S.Ω (j + 1))
     (hx' : levelPoint S j (x + unit _ μ) ∉ S.Ω (j + 1)) :
@@ -163,20 +197,14 @@ theorem Qpcomp_one_add_unit_sub_of_layerSlopes (hlog : log 1 = 0)
     · congr 2
       ring
     intro d hd i' hi'
-    have hz := levelPoint_ofs_up_add_single_not_mem_Ω_succ S hi hin.1 hin.2 hd hi'.le
-    have hz' := levelPoint_ofs_up_add_single_not_mem_Ω_succ S hi hin.1 hin.2 hd hi'
+    have hz := levelPoint_ofs_up_add_single_notMem_Ω_succ S hi hin.1 hin.2 hd hi'.le
+    have hz' := levelPoint_ofs_up_add_single_notMem_Ω_succ S hi hin.1 hin.2 hd hi'
     rw [Nat.cast_succ, Pi.single_add, ← add_assoc, ofs_add_single, one_smul] at hz'
     exact ih hi.le _ hz hz'
 
-/-- At the top level the domain `Ω_{k+1}` is empty. -/
-lemma levelPoint_not_mem_Ω_top (x : Site (nn (hS S) S.mT S.k S.k)) :
-    levelPoint S S.k x ∉ S.Ω (S.k + 1) := by
-  rw [S.Ω_top _ (Nat.lt_succ_self _)]
-  exact Set.notMem_empty _
-
 /-- **The slopes along the layers vanish**: `c = 0`, for a logarithm with `log 1 = 0`.  At the top
 level `Ω_{k+1} = ∅`, so that `ψ_k` has the slope `-c` along every bond of the torus `T^{(k)}`
-(`Qpcomp_one_add_unit_sub_of_layerSlopes`), and the slopes along a line around the torus sum to
+(`LayerSlopes.Qpcomp_one_add_unit_sub`), and the slopes along a line around the torus sum to
 zero. -/
 theorem LayerSlopes.eq_zero (hlog : log 1 = 0) (h : LayerSlopes S inN log l c) :
     c = 0 := by
@@ -185,8 +213,8 @@ theorem LayerSlopes.eq_zero (hlog : log 1 = 0) (h : LayerSlopes S inN log l c) :
   set ψ := Qpcomp (hS S) S.mT S.k inN log 1 S.k l
   have hd (x : Site n) : ψ (x + unit n μ) - ψ x =
       -((((a0 S : ℝ) : ℂ) * ((2 * hS S + 1 : ℕ) : ℂ) ^ S.k) • c μ) :=
-    Qpcomp_one_add_unit_sub_of_layerSlopes hlog h le_rfl x μ (levelPoint_not_mem_Ω_top x)
-      (levelPoint_not_mem_Ω_top _)
+    LayerSlopes.Qpcomp_one_add_unit_sub hlog h le_rfl x μ (by simp)
+      (by simp)
   have e := Finset.sum_range_sub (fun i : ℕ ↦ ψ (i • unit n μ)) n
   simp only [succ_nsmul, hd, Finset.sum_const, Finset.card_range, nsmul_unit_eq_zero, zero_smul,
     sub_self] at e
@@ -197,7 +225,7 @@ theorem LayerSlopes.eq_zero (hlog : log 1 = 0) (h : LayerSlopes S inN log l c) :
 /-- **The block averages are one constant outside the next domains**: there is `X` with
 `ψ_j(x) = X` at every point `x` of `T^{(j)}` outside `Ω_{j+1}`, for every `j ≤ k`, for a logarithm
 with `log 1 = 0`.  As `c = 0` (`LayerSlopes.eq_zero`), `ψ_j` has the slopes `0` along the bonds
-outside `Ω_{j+1}` (`Qpcomp_one_add_unit_sub_of_layerSlopes`); `ψ_k` is constant, and by a downward
+outside `Ω_{j+1}` (`LayerSlopes.Qpcomp_one_add_unit_sub`); `ψ_k` is constant, and by a downward
 induction a point `x` of `T^{(j)}` outside `Ω_{j+1}` lies in the block of its parent `y` of
 `T^{(j+1)}`, outside `Ω_{j+1}` with its block (`RetainedGauge.levelPoint_ofs_up_mem_Ω_succ_iff`),
 so that `ψ_j(x)` is the mean `ψ_{j+1}(y) = X` (`SequenceOperators.QpStep_one_eq_of_add_unit_eq`). -/
@@ -209,7 +237,7 @@ theorem LayerSlopes.exists_Qpcomp_one_eq (hlog : log 1 = 0)
       (hx : levelPoint S j x ∉ S.Ω (j + 1)) (hx' : levelPoint S j (x + unit _ μ) ∉ S.Ω (j + 1)) :
       Qpcomp (hS S) S.mT S.k inN log 1 j l (x + unit _ μ) =
         Qpcomp (hS S) S.mT S.k inN log 1 j l x := by
-    have e := Qpcomp_one_add_unit_sub_of_layerSlopes hlog h hj x μ hx hx'
+    have e := LayerSlopes.Qpcomp_one_add_unit_sub hlog h hj x μ hx hx'
     rwa [h.eq_zero hlog, Pi.zero_apply, smul_zero, neg_zero, sub_eq_zero] at e
   refine ⟨Qpcomp (hS S) S.mT S.k inN log 1 S.k l 0, fun j hj ↦ ?_⟩
   obtain ⟨r, hr⟩ : ∃ r, j + r = S.k := ⟨S.k - j, by omega⟩
@@ -220,7 +248,7 @@ theorem LayerSlopes.exists_Qpcomp_one_eq (hlog : log 1 = 0)
     intro x _
     have hper (μ : Fin 4) :
         Function.Periodic (Qpcomp (hS S) S.mT S.k inN log 1 S.k l) (unit _ μ) :=
-      fun x ↦ hflat hj x μ (levelPoint_not_mem_Ω_top x) (levelPoint_not_mem_Ω_top _)
+      fun x ↦ hflat hj x μ (by simp) (by simp)
     simpa using periodic_of_periodic_unit hper x 0
   | succ r ih =>
     intro x hx
@@ -237,6 +265,23 @@ theorem LayerSlopes.exists_Qpcomp_one_eq (hlog : log 1 = 0)
     have h2 := (levelPoint_ofs_up_mem_Ω_succ_iff S hjk y hd'').not.2 hy
     rw [ofs_add_single, one_smul] at h2
     exact hflat hjk.le _ μ h1 h2
+
+/-- **Block averages with the slope `-c` along the layer bonds are constant on `𝐁`, and `c = 0`**
+(the geometric step of the proof of the definiteness of `Δ_𝖺(1)`, Supplement
+`S-prop:current-terms`(c)), for every sequence and `log 1 = 0`: if along every positive bond
+`(y, y + a_je_μ)` of a layer `Γ_j` the block average `ψ_j = Q'_j(1)λ` of the level `j` has the slope
+`a_j⁻¹(ψ_j(y + a_je_μ) - ψ_j(y)) = -c_μ`, then `c = 0` and `Q'(1)λ` is constant on `𝐁`.
+
+`c = 0` is `LayerSlopes.eq_zero`, and `ψ_j` is one constant `X` on `T^{(j)} \ Ω_{j+1}`
+(`LayerSlopes.exists_Qpcomp_one_eq`), where the points `y ∈ Γ_j` lie.  The Supplement only asserts
+that `G(1)⁻¹` is positive; this argument along the layers is ours. -/
+theorem LayerSlopes.eq_zero_and_exists_Qpseq_eq_const (hlog : log 1 = 0)
+    (h : LayerSlopes S inN log l c) :
+    c = 0 ∧ ∃ X, Qpseq S inN log 1 l = fun _ ↦ X := by
+  obtain ⟨X, hX⟩ := h.exists_Qpcomp_one_eq hlog
+  refine ⟨h.eq_zero hlog, X, funext fun y ↦ ?_⟩
+  obtain ⟨⟨j, z⟩, hj, hz⟩ := y
+  exact hX j hj _ (by rw [levelPoint_crd S hj hz.1.2]; exact hz.2)
 
 end SequenceOperators
 
