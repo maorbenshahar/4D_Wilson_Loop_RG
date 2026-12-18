@@ -375,7 +375,7 @@ structure IsOldActionChain (hnk : n ≤ S.k) (𝒰 : ℕ → Set (GField G S.siz
         (torusOldAction hr hG S e he R a₀v a₁v g β χ j)
         (fieldAverage S hr (j + 1) (hj.trans hnk) U)))
   /-- The remainder less the Gaussian term is bounded above on `𝒰_{j+1}` and the fluctuations. -/
-  bddAbove_remainder {j : ℕ} (hj : j + 1 ≤ n) :
+  bddAbove_remainder_sub_half_gaussForm {j : ℕ} (hj : j + 1 ≤ n) :
     BddAbove (Set.image2 (fun U A ↦
       torusRemainder hr hG S e he R a₀v a₁v j (hj.trans hnk) (g j)
           (fieldAverage S hr (j + 1) (hj.trans hnk) U) A -
@@ -417,7 +417,7 @@ theorem IsOldActionChain.bddAbove_image_torusOldAction {hnk : n ≤ S.k}
     obtain ⟨Cj, hCj⟩ := ih (by omega)
     have hχj := hχ j (by omega)
     have hgj := hg j (by omega)
-    obtain ⟨CP, hCP⟩ := h𝒰.bddAbove_remainder hj
+    obtain ⟨CP, hCP⟩ := h𝒰.bddAbove_remainder_sub_half_gaussForm hj
     obtain ⟨Cz, hCz⟩ := h𝒰.bddAbove_centralFactor hj
     obtain ⟨CA, hCA⟩ := bddAbove_range_re_action (G := G) S.size
     have hjk : j + 1 ≤ S.k := hj.trans hnk

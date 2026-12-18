@@ -22,7 +22,7 @@ torus and the level:
 * the form `Γ = C^* Δ^{(j)} C` of the step is coercive and positive definite
   (`thm:unit-lattice`(i));
 * the average of the step is real and invertible, and the factor `z^{(j)}` of the central bonds is
-  bounded (`prop:unit-linearising`(iv), `lem:jacobian-factor`(iv));
+  bounded (`prop:unit-linearising`(iv), `lem:jacobian-factor`(ii), (iv));
 * the reference field `V^{(j)} = M^j(U)` of the step is a setting of the coordinates
   (`prop:unit-linearising`(iv)), so that the Jacobian ratio of the fluctuation is bounded
   (`lem:jacobian-factor`).
@@ -46,12 +46,15 @@ torus and the level:
 
 ## Implementation notes
 
-* **The pairs of the configurations.**  A configuration `U` of `torusRegularLevel` is a gauge
-  field, its pair is `(U, J(U))` with the representative `A' = 0`: the condition (ii) of
-  `def:pair-space` is empty, and (iii) is the bound of the plaquettes of (i) and that of the
-  current.  The gauges of (i) on the boxes of the covering space (`HasGaugeOn`) are not part of
-  the definition: the properties of this file do not read them.  The condition (iv) holds at a
-  critical configuration by `lem:critical-membership`.
+* **The pairs of the configurations.**  `torusRegularLevel` is the set of the critical
+  configurations of `𝔘(α)`, whose pairs `(U, J(U))` lie in `𝔘^c_j` by `lem:critical-membership`
+  (not formalised); cf. `pairSpace`.  That lemma takes the representative `A' = 0`: the condition
+  (ii) of `def:pair-space` is empty, (iii) is the bound of the plaquettes of (i) and that of the
+  current, and (iv) holds since a critical configuration is its own derived configuration.  It
+  assumes the gauges of (i) on the boxes of the covering space (`HasGaugeOn`), which the regular
+  fields have by `prop:landau-variants`; they are not part of the definition, the properties of
+  this file not reading them, and the configurations are not given as elements of `pairSpace`,
+  whose cube system and numbers the torus sequences do not carry.
 * **The numbers.**  `γ₀` and `M_c` of the coercivity depend on `L` and `G` only, the other numbers
   on `L`, `G` and `r`; none depends on the torus or the level.  The block size enters through
   `M α ≤ a₉` only, so that a regular constant `α` can be chosen for every setting of the regime.
@@ -106,10 +109,11 @@ the torus which are the minimal configurations of their averages, `U_p(M^p U) = 
 in the set `𝔘(α)` of the torus sequence of the order `p`: `|U(∂p') - 1| ≤ α (a₀/a_p)²` for the
 plaquettes `p'` and `‖J(U)(b)‖ ≤ α a_p⁻³` for the bonds `b` of the torus.
 
-The pair `(U, J(U))` of such a configuration, with the representative `A' = 0`, satisfies the
-conditions (ii)–(iv) of `def:pair-space` at the scale `p` with the constants `(α, α₁, α)`, every
-`α₁ > 0`, (iv) by `lem:critical-membership`; the gauges of (i) on the boxes of the covering space
-are not part of this definition. -/
+These are the critical configurations of `𝔘(α)`, whose pairs `(U, J(U))` lie in
+`𝔘^c_p(𝕋; α, α₁)` for every `α₁ > 0` by `lem:critical-membership` (not formalised), with the
+representative `A' = 0`; cf. `pairSpace`.  That lemma assumes the gauges of `def:pair-space`(i) on
+the boxes of the covering space, given at the regular fields by `prop:landau-variants`; they are not
+part of this definition. -/
 def torusRegularLevel (α : ℝ) (p : ℕ) (hp : p ≤ S.k) : Set (GField G S.size) :=
   {U | torusBackground hr hG S e he R a₀v a₁v p hp (fieldAverage S hr p hp U) = U ∧
     SupportField.restrict univ U ∈ regularFields (DomainSeq.torus S e he R p hp) univ hG α}
@@ -230,10 +234,10 @@ theorem exists_isCoordinateSetting_torusReference (hr : G.IsLogRadius r) (L : �
 variable (hG) in
 /-- **At the regular configurations of a level, the average of the step is real and invertible and
 the factor of the central bonds is bounded** (Core, `prop:unit-linearising`(iv), the case of a step,
-`lem:unit-average-bond`(i), (iv), `lem:jacobian-factor`(iv)): there is a number `β > 0`, depending
-on `L`, `G` and `r` only, such that for every torus with the scale factor `L` and `2L ≤ RM`, and
-every regular configuration `U` of the level `n + 1` with a constant `0 ≤ α ≤ β`, the average
-`M^n(U)` of the data of the step at `U` is a real invertible average at the bonds of `𝖼(𝕋)`
+`lem:unit-average-bond`(i), (iv), `lem:jacobian-factor`(ii), (iv)): there is a number `β > 0`,
+depending on `L`, `G` and `r` only, such that for every torus with the scale factor `L` and
+`2L ≤ RM`, and every regular configuration `U` of the level `n + 1` with a constant `0 ≤ α ≤ β`, the
+average `M^n(U)` of the data of the step at `U` is a real invertible average at the bonds of `𝖼(𝕋)`
 (`DomainSeq.exists_isRealUnitAverage_stepData`), and the factor `z^{(n)}(U) = ∏_c |det(L q_c)|⁻¹`
 of the central bonds is at most `(L^{3d} e^{d/3})^{#𝖼(𝕋)}`, `d = dim 𝔤`
 (`DomainSeq.exists_isNearTrivialWith_stepData`, `centralFactor_le_of_isRealNearTrivial`). -/

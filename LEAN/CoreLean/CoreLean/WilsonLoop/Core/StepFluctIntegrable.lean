@@ -22,7 +22,9 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   and the gauge-fixing function being nonnegative.
 * `exists_forall_abs_torusJacobianRatio_le`: the Jacobian ratio is bounded uniformly in the coupling
   and in the fields whose reference field `V^{(n)}` is a setting of the coordinates
-  (`lem:jacobian-factor`).
+  (`lem:jacobian-factor`); `exists_torusRemainder_sub_half_torusGaussForm_le`: so is
+  `𝐏^{(n)} - ½ ⟨A, Γ A⟩ ≤ g⁻² C_A + C_J`, on the fluctuations with `g ‖A(b)‖ ≤ a₈` for the radius
+  `fluctCoordRadius` of `thm:fluctuation-coordinates`.
 * `continuousOn_torusMovedField`: the moved field `e^{iB'(gA)} V^{(n)}` is continuous on the set
   `g ‖A(b)‖ ≤ t` at such a field (`thm:fluctuation-coordinates`(iii)).
 * `measurable_torusBackground`: the minimal configuration `U_p(W)` of the torus is a Borel
@@ -99,6 +101,39 @@ theorem norm_lieForm_smul_le_of_mem_fluctDomain {G : GaugeGroup N} {hG : G.LieIn
     {A : T → LieSpace hG} (hA : A ∈ fluctDomain hG g a) : ‖lieForm hG T (g • A)‖ ≤ a :=
   (norm_lieForm_le_iff ha).2 fun b ↦ norm_val_smul_le_of_mem_fluctDomain hg hA b
 
+/-! ### The radius of the coordinates of the fluctuation -/
+
+section Radius
+
+variable (r : ℝ) (L : ℕ)
+
+/-- **The radius `a₈` of the coordinates of the fluctuation** (Core,
+`thm:fluctuation-coordinates`): `a₇/(2 + 4 L³ C_ul)`, the largest radius with
+`(2 + 4 L³ C_ul) a₈ ≤ a₇`, the hypothesis on `a₈` of the coordinates
+(`Core/FluctuationCoordinates.lean`), for the radius `a₇` (`unitFixedRadius`) and the constant
+`C_ul` (`unitConst`) of `lem:unit-average-bond`. -/
+noncomputable def fluctCoordRadius : ℝ :=
+  unitFixedRadius r L / (2 + 4 * L ^ 3 * unitConst r L)
+
+variable {r L}
+
+theorem fluctCoordRadius_pos (hr : 0 < r) (hL : 0 < L) : 0 < fluctCoordRadius r L :=
+  div_pos (unitFixedRadius_pos hr hL) (by have := unitConst_pos hr hL; positivity)
+
+/-- `(2 + 4 L³ C_ul) a₈ ≤ a₇`, the hypothesis of `thm:fluctuation-coordinates`. -/
+theorem mul_fluctCoordRadius_le (hr : 0 < r) (hL : 0 < L) :
+    (2 + 4 * L ^ 3 * unitConst r L) * fluctCoordRadius r L ≤ unitFixedRadius r L :=
+  (mul_div_cancel₀ _ (by have := unitConst_pos hr hL; positivity)).le
+
+theorem fluctCoordRadius_le_unitFixedRadius (hr : 0 < r) (hL : 0 < L) :
+    fluctCoordRadius r L ≤ unitFixedRadius r L :=
+  (le_mul_of_one_le_left (fluctCoordRadius_pos hr hL).le
+    (by have := unitConst_pos hr hL; nlinarith [pow_nonneg (Nat.cast_nonneg (α := ℝ) L) 3,
+      mul_nonneg (pow_nonneg (Nat.cast_nonneg (α := ℝ) L) 3) this.le])).trans
+    (mul_fluctCoordRadius_le hr hL)
+
+end Radius
+
 section Torus
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
@@ -147,6 +182,32 @@ theorem exists_forall_abs_torusJacobianRatio_le {a₈ : ℝ} (ha₈ : 0 ≤ a₈
   obtain ⟨C, hC⟩ := exists_abs_fluctJacobian_div_le (S := torusStepSets S e he R n hn) hG hr
     S.odd_L (S.three_le_cellNum_succ hn) ha₈'
   exact ⟨C, fun g hg W hW A hA ↦ hC _ _ hW _ (norm_lieForm_smul_le_of_mem_fluctDomain hg ha₈ hA)⟩
+
+/-- **The remainder less the Gaussian term is bounded at a setting of the coordinates** (Core,
+`eq:fluctuation-weight`, `lem:jacobian-factor`(ii), (iv)): there are constants `C_A` and `C_J`
+with `𝐏^{(n)}(g; A) - ½ ⟨A, Γ A⟩ ≤ g⁻² C_A + C_J` at every coupling `g ≥ 0`, every field `W`
+whose reference field `V^{(n)}` is a setting of the coordinates and every fluctuation with
+`g ‖A(b)‖ ≤ a₈` (`fluctCoordRadius`): `C_A` bounds the action of the gauge fields
+(`bddAbove_range_re_action`) and `C_J` the Jacobian ratio
+(`exists_forall_abs_torusJacobianRatio_le`), in `torusRemainder_le`. -/
+theorem exists_torusRemainder_sub_half_torusGaussForm_le :
+    ∃ CA CJ : ℝ, ∀ g : ℝ, 0 ≤ g → ∀ W : GField G (S.cellNum (n + 1)),
+      IsCoordinateSetting G r (torusStepSets S e he R n hn)
+        (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig
+        (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig →
+      ∀ A ∈ fluctDomain hG g (fluctCoordRadius r S.L),
+        torusRemainder hr hG S e he R a₀v a₁v n hn g W A -
+          torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2 ≤ (g ^ 2)⁻¹ * CA + CJ := by
+  obtain ⟨CJ, hCJ⟩ := exists_forall_abs_torusJacobianRatio_le hr hG S e he R a₀v a₁v n hn
+    (fluctCoordRadius_pos hr.pos S.L_pos).le (mul_fluctCoordRadius_le hr.pos S.L_pos)
+  obtain ⟨CA, hCA⟩ := bddAbove_range_re_action (G := G) S.size
+  refine ⟨CA, CJ, fun g hg W hW A hA ↦ ?_⟩
+  have hP := torusRemainder_le hr hG S e he R a₀v a₁v n hn g W A
+  have hJ := hCJ g hg W hW A hA
+  have hA' : (g ^ 2)⁻¹ * (CoreLean.action
+      (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig).re ≤ (g ^ 2)⁻¹ * CA :=
+    mul_le_mul_of_nonneg_left (hCA ⟨_, rfl⟩) (inv_nonneg.2 (sq_nonneg g))
+  linarith
 
 /-! ### Measurability -/
 
@@ -321,12 +382,8 @@ theorem exists_isOldActionChain_torusRegularLevel [ConnectedSpace G.carrier] (L 
   -- the radius `a₈` of `thm:fluctuation-coordinates`
   rcases Nat.eq_zero_or_pos L with rfl | hL0
   · exact ⟨1, one_pos, 1, one_pos, fun {S} hS ↦ absurd hS S.L_pos.ne'⟩
-  have hC := unitConst_pos hr.pos hL0
-  set a₈ := unitFixedRadius r L / (2 + 4 * L ^ 3 * unitConst r L)
-  have ha₈ : 0 < a₈ := div_pos (unitFixedRadius_pos hr.pos hL0) (by positivity)
-  have ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L :=
-    (mul_div_cancel₀ _ (by positivity)).le
-  refine ⟨min a₉ (min β₁ β₂), lt_min ha₉ (lt_min hβ₁ hβ₂), a₈, ha₈,
+  refine ⟨min a₉ (min β₁ β₂), lt_min ha₉ (lt_min hβ₁ hβ₂), fluctCoordRadius r L,
+    fluctCoordRadius_pos hr.pos hL0,
     fun {S} hS e he R _ hR hMc a₀v a₁v α hα hMα n hnk g β χ t hg ht hmaps hmeas ↦ ?_⟩
   subst hS
   have hαa : α ≤ min a₉ (min β₁ β₂) :=
@@ -345,23 +402,16 @@ theorem exists_isOldActionChain_torusRegularLevel [ConnectedSpace G.carrier] (L 
       posDef := fun hj U hU ↦ hpd rfl hR hMc hα (hMα.trans (min_le_left _ _)) _ U (hmem hj hU)
       isRealUnitAverage := fun hj U hU ↦ (hreal rfl hRM hα hα₁ _ U (hmem hj hU)).1
       measurable := fun hj U hU ↦ hmeas _ hj U (hmem hj hU)
-      bddAbove_remainder := fun {j} hj ↦ ?_
+      bddAbove_remainder_sub_half_gaussForm := fun {j} hj ↦ ?_
       bddAbove_centralFactor := fun {j} hj ↦ ⟨_, Set.forall_mem_image.2 fun U hU ↦
         (hreal rfl hRM hα hα₁ _ U (hmem hj hU)).2⟩ }
   -- the remainder less the Gaussian term
   have hjk : j + 1 ≤ S.k := hj.trans hnk
-  obtain ⟨CJ, hCJ⟩ := exists_forall_abs_torusJacobianRatio_le hr hG S e he R a₀v a₁v j hjk
-    ha₈.le ha₈'
-  obtain ⟨CA, hCA⟩ := bddAbove_range_re_action (G := G) S.size
+  obtain ⟨CA, CJ, hC⟩ := exists_torusRemainder_sub_half_torusGaussForm_le hr hG S e he R a₀v a₁v
+    j hjk
   refine ⟨((g j) ^ 2)⁻¹ * CA + CJ, Set.forall_mem_image2.2 fun U hU A hA ↦ ?_⟩
-  have hU' := hmem hj hU
-  have hP := torusRemainder_le hr hG S e he R a₀v a₁v j hjk (g j)
-    (fieldAverage S hr (j + 1) hjk U) A
-  have hJ := hCJ (g j) (hg j (by omega)).le _ (hset rfl hRM hα hα₂ hjk U hU') A
+  have h := hC (g j) (hg j (by omega)).le _ (hset rfl hRM hα hα₂ hjk U (hmem hj hU)) A
     (fluctDomain_mono (ht j (by omega)).2 hA)
-  have hA' : ((g j) ^ 2)⁻¹ * (CoreLean.action (torusBackground hr hG S e he R a₀v a₁v (j + 1) hjk
-      (fieldAverage S hr (j + 1) hjk U)).toConfig).re ≤ ((g j) ^ 2)⁻¹ * CA :=
-    mul_le_mul_of_nonneg_left (hCA ⟨_, rfl⟩) (inv_nonneg.2 (sq_nonneg (g j)))
   linarith
 
 end RegularChain
@@ -460,12 +510,7 @@ theorem eventually_measurable_bddAbove_stepRemainder :
             (GField.expChart B) '' fluctDomain G.lieInput_of_compactSpace g t) := by
   filter_upwards [eventually_isCoordinateSetting_chainStepReference] with P hP
   have hL0 : 0 < L := P.odd_L.pos
-  have hC := unitConst_pos P.isLogRadius.pos hL0
-  set a₈ := unitFixedRadius P.r L / (2 + 4 * L ^ 3 * unitConst P.r L)
-  have ha₈ : 0 < a₈ := div_pos (unitFixedRadius_pos P.isLogRadius.pos hL0) (by positivity)
-  have ha₈' : (2 + 4 * L ^ 3 * unitConst P.r L) * a₈ ≤ unitFixedRadius P.r L :=
-    (mul_div_cancel₀ _ (by positivity)).le
-  refine ⟨a₈, ha₈, fun n m hm ↦ ?_⟩
+  refine ⟨fluctCoordRadius P.r L, fluctCoordRadius_pos P.isLogRadius.pos hL0, fun n m hm ↦ ?_⟩
   filter_upwards [hP n m hm] with B hB
   intro g t hg ht hta
   have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
@@ -477,18 +522,18 @@ theorem eventually_measurable_bddAbove_stepRemainder :
     P.K.a₀v_pos.le P.K.a₀v_le_regAvgSmallConst
   refine ⟨measurable_domRestrict_torusRemainder P.isLogRadius G.lieInput_of_compactSpace
     (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n
-    (P.succ_le_k_chainScales n m) ht hta ha₈' hg.le hB hU, ?_⟩
-  obtain ⟨CJ, hCJ⟩ := exists_forall_abs_torusJacobianRatio_le P.isLogRadius
+    (P.succ_le_k_chainScales n m) ht hta (mul_fluctCoordRadius_le P.isLogRadius.pos hL0) hg.le hB
+    hU, ?_⟩
+  obtain ⟨CA, CJ, hC⟩ := exists_torusRemainder_sub_half_torusGaussForm_le P.isLogRadius
     G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v
-    P.K.a₁v n (P.succ_le_k_chainScales n m) ha₈.le ha₈'
+    P.K.a₁v n (P.succ_le_k_chainScales n m)
   obtain ⟨CΓ, hCΓ⟩ := bddAbove_torusGaussForm_image P.isLogRadius G.lieInput_of_compactSpace
     (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n
     (P.succ_le_k_chainScales n m) hg t (GField.expChart B)
-  refine ⟨_, Set.forall_mem_image.2 fun A hA ↦ (torusRemainder_le P.isLogRadius
-    G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v
-    P.K.a₁v n (P.succ_le_k_chainScales n m) g _ A).trans
-    (add_le_add (add_le_add le_rfl (hCJ g hg.le _ hB A (fluctDomain_mono hta hA)))
-      (div_le_div_of_nonneg_right (hCΓ (Set.mem_image_of_mem _ hA)) zero_le_two))⟩
+  refine ⟨(g ^ 2)⁻¹ * CA + CJ + CΓ / 2, Set.forall_mem_image.2 fun A hA ↦ ?_⟩
+  have h₁ := hC g hg.le _ hB A (fluctDomain_mono hta hA)
+  have h₂ := hCΓ (Set.mem_image_of_mem _ hA)
+  linarith
 
 /-- **The regular configurations of the level `j`** of the torus `𝕋_m` of the chain, with the
 constant `α` (`torusRegularLevel`). -/
@@ -512,26 +557,34 @@ abbrev chainMovedMinimiser (n m j : ℕ) (hj : j + 1 ≤ (P.chainScales n m).k) 
       (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A)
 
 /-- **The moves of the fluctuations keep the configurations regular** (Core,
-`prop:space-stability`(ii), `lem:restriction`, `prop:localised-action`(ii), `def:pair-space`(iv);
-the Lean form at the critical configurations of the tori of the chain): in the regime there is a
-number `α₀ > 0` such that for every regular constant `0 < α ≤ α₀` there is a threshold `ε > 0`
-for which, on every torus of the chain which admits the step `n + 1`, at every level
-`j + 1 ≤ n + 1`, the moved minimiser `U_j(A)` of a regular configuration `U` of the level `j + 1`
-is a regular configuration of the level `j`, for every fluctuation with `g ‖A(b)‖ ≤ t ≤ ε`.
+`thm:background-field`, `lem:support-moved-minimiser`, `lem:critical-membership`,
+`prop:space-stability`(ii), `lem:restriction`, `def:pair-space`(iv); the Lean form at the critical
+configurations of the tori of the chain): in the regime there is a number `α₀ > 0` such that for
+every regular constant `0 < α ≤ α₀` there is a threshold `ε > 0` for which, on every torus of the
+chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1`, the moved minimiser `U_j(A)`
+of a regular configuration `U` of the level `j + 1` is a regular configuration of the level `j`,
+for every fluctuation with `g ‖A(b)‖ ≤ t ≤ ε`.
 
-**Open.**  The configuration `U` is critical and lies in `𝔘(α)` of the level `j + 1`, so its
-plaquettes are at most `α (a₀/a_{j+1})² = L⁻² α (a₀/a_j)²` and its current at most
-`L⁻³ α a_j⁻³`: read at the scale `j`, its pair lies in the space of the scale `j` with the radii
-multiplied by `L⁻²` (`lem:restriction`, with the factor `a_m/a_j` of `def:pair-space`(iv), which at
-a critical configuration is `(a_m/a_j)²`, `lem:critical-membership`).  The moved minimiser
-`U_j(A)` is the minimal configuration of the data `M^j(U)` moved by `e^{iB'(gA)}`, `U` being the
-minimal configuration of the data `M^j(U)` of the order `j`; it differs from `U` by
-`O(B₃ g ‖A‖_∞)` in the norms of `def:pair-space`(i) (`thm:background-field`,
-`prop:space-stability`(ii) with `ρ = O(t)`), so that it lies in `𝔘(L⁻² α + O(B₃ t))` of the level
-`j`, which is in `𝔘(α)` for `t ≤ ε(α)`.  The data alone do not close the induction: the minimal
-configuration of data regular with the constant `ε` lies in `𝔘(B₃ ε)` only, and `L⁻² B₃` need not
-be small (the remark after `def:pair-space`); nor do the sup-norm bounds of `lem:minimal-sums`(ii),
-whose constant `2 C'_3 B_6 ≥ 1` compounds under the moves. -/
+**Open.**  The route is an `L⁻²` margin at the critical configurations and the Lipschitz
+dependence of the minimiser on its data.
+* *The margin.*  The configuration `U` is critical and lies in `𝔘(α)` of the level `j + 1`, so its
+  plaquettes are at most `α (a₀/a_{j+1})² = L⁻² α (a₀/a_j)²` and its current at most
+  `L⁻³ α a_j⁻³`: read at the scale `j` it lies in `𝔘(L⁻² α)` (`lem:restriction`; at a critical
+  configuration the factor `a_m/a_j` of `def:pair-space`(iv) is `(a_m/a_j)²`,
+  `lem:critical-membership`).
+* *The move.*  The moved minimiser `U_j(A)` is the minimal configuration of the data `M^j(U)` moved
+  by `e^{iB'(gA)}`, `U` being the minimal configuration of the data `M^j(U)` of the order `j`.  By
+  `thm:background-field` and `lem:support-moved-minimiser` it differs from `U` by `O(B₃ g ‖A‖_∞)`
+  in the norms of `def:pair-space`(i) (`prop:space-stability`(ii) with `ρ = O(t)`), so that it is a
+  critical configuration in `𝔘(L⁻² α + O(B₃ t))`.
+* *The restore step.*  `CriticalRegularBound` (`Core/CriticalRegular.lean`,
+  `lem:critical-regular`) brings a critical configuration of `𝔘(ε₀)` for data regular with a
+  constant `ε₁` into `𝔘(max {B ε₁, ε₀/2})`; with the margin it puts `U_j(A)` in `𝔘(α)` for
+  `t ≤ ε(α)`, at every level, which is the uniformity of `α₀` in `n`, `m` and `j`.
+The data alone do not close the induction: the minimal configuration of data regular with the
+constant `ε` lies in `𝔘(B₃ ε)` only, and `L⁻² B₃` need not be small (the remark after
+`def:pair-space`); nor do the sup-norm bounds of `lem:minimal-sums`(ii), whose constant
+`2 C'_3 B_6 ≥ 1` compounds under the moves. -/
 theorem eventually_mapsTo_chainRegularLevel :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
