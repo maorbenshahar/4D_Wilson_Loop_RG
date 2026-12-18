@@ -318,6 +318,7 @@ import CoreLean.WilsonLoop.Core.LabelBoundaryField
 import CoreLean.WilsonLoop.Core.LabelCutoff
 import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 import CoreLean.WilsonLoop.Core.LabelShift
+import CoreLean.WilsonLoop.Core.LabelValue
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauConfigLine
 import CoreLean.WilsonLoop.Core.LandauFieldLinear
@@ -1141,6 +1142,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PointDensity
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage

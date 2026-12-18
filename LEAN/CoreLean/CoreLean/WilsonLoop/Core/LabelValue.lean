@@ -1,0 +1,261 @@
+import CoreLean.WilsonLoop.Core.CarriedFactor
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PointDensity
+
+/-!
+# The trivial label and the value of a labelled part of a density at a block field
+
+[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `sec:reference-gas`) calls
+*trivial term* `ℓ₀` the term with `Ω_j = Λ_j = 𝕋` for every `j`; "its reference data, the trivial
+field, lie in the support of all its test functions".  The flat values of the dressed loops
+(`lem:flat-values`, `eq:flat-value-ratio`) and the recovery of the step factor (the paragraph
+before `eq:recover-step`) read the densities of the construction on it: Supplement
+`S-prop:flat-values` lets `N_j[F](1; ℓ₀)` be "the density, with respect to the Haar measure of
+`V_j`, of the part of [`N_j[F]`] which carries the label `ℓ₀`, at `V_j = 1`".  This file provides
+these notions for the densities of the Core.
+
+## Main statements and definitions
+
+* `Label.eq_top_iff`: a label is the label without large fields (`Label.top`, the label of `ℓ₀`)
+  iff its regions `Λ_j` are the whole torus: `Ω_j = 𝕋`, `S_j = ∅` and the absence of relic regions
+  follow.
+* `Label.step_eq_top_iff`, `Label.rLabel_eq_top`: the label of `ℓ₀` comes by a step only from the
+  label of `ℓ₀` with `Λ_{n+1} = 𝕋`, and the `𝐑`-operation keeps it.
+* `Density.label_term_step_eq_top_iff`, `Density.label_term_rOperationMean_of_eq_top`: the terms of
+  `T ϱ` and of `𝐑ϱ` with the label of `ℓ₀`.
+* `Density.labelPart ϱ ℓ`: the part of `ϱ` which carries the label `ℓ`, as a set function (the sum
+  of the complex measures of the terms with the label `ℓ`).
+* `Density.HasLabelValue ϱ ℓ V v`: that part has the density `v` with respect to the Haar measure
+  at the block field `V` (`MeasureTheory.HasDensityAt`); `Density.labelValue ϱ ℓ V`: that density
+  (`MeasureTheory.densityAt`).
+* `Density.hasLabelValue_of_unique`, `Density.labelValue_eq_of_unique`: when one term carries the
+  label and its block field is a measure-preserving coordinate of its fields ("the operation `𝐓_j`
+  holds no integrations", [WL] the proof of `lem:flat-values`), the value is its integrand at the
+  field over `V`, if that is continuous there.
+
+## Implementation notes
+
+* **The label, not the index.**  The terms of a density are indexed more finely than by their
+  labels (the choices of a step, the orientations of the `𝐑`-operation, see `Density.step`,
+  `Density.rOperationMean`), and the `𝐑`-operation can give the label of `ℓ₀` to a part of a term
+  with large fields, all of whose components it treats in the first class.  [WL]'s term `ℓ₀` is
+  the part of the density with that label, the sum over all these terms (`labelPart`).
+* **The value at a block field** is the density of a measure at a point, which is defined only
+  through a limit; `labelValue` is the limit of the averages over the sets shrinking to `V`, the
+  value of the density wherever it is continuous (`ContinuousAt.hasDensityAt_setIntegral`).
+  Statements about the value are made with `HasLabelValue`, which asserts that the limit exists,
+  so that they never speak of the junk value of `labelValue`.
+
+## References
+
+* [WL] `sec:reference-gas`, `lem:flat-values`, `eq:flat-value-ratio`, the paragraph before
+  `eq:recover-step`; Supplement `S-prop:flat-values`.
+* Core `def:label`, `def:step-regions`, the new label after `lem:r-integrals`.
+-/
+
+open Finset MeasureTheory Filter Topology
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ} {C : CubeSystem}
+
+/-! ### The label of the trivial term -/
+
+namespace Label
+
+variable {n : ℕ}
+
+/-- **A label is the label without large fields iff its regions `Λ_j` are the torus** ([WL]
+`sec:reference-gas`: "the trivial term `ℓ₀` is the term with `Ω_j = Λ_j = 𝕋` for every `j`"):
+`Λ_j ⊆ Ω_j` gives `Ω_j = 𝕋`, `S_j ∩ Λ_j = ∅` gives `S_j = ∅`, and a relic region, a nonempty set
+of the region `Z_m` of large fields, cannot exist. -/
+theorem eq_top_iff {ℓ : Label C n} : ℓ = top C n ℓ.ord_le ↔ ∀ j ≤ n, ℓ.Λ j = univ := by
+  refine ⟨fun h j hj ↦ by rw [h]; simp [hj], fun h ↦ ?_⟩
+  have hΩ : ∀ j ≤ n, ℓ.Ω j = univ := fun j hj ↦ eq_univ_of_forall fun x ↦
+    ℓ.Λ_subset_Ω j (by rw [h j hj]; exact mem_univ x)
+  ext1
+  · funext j
+    by_cases hj : j ≤ n
+    · simp [hΩ j hj, hj]
+    · simp [ℓ.Ω_of_lt j (by omega), hj]
+  · funext j
+    by_cases hj : j ≤ n
+    · simp [h j hj, hj]
+    · simp [ℓ.Λ_of_lt j (by omega), hj]
+  · funext j
+    by_cases hj : j ≤ n
+    · have hd := ℓ.disjoint_S_Λ j
+      rw [h j hj] at hd
+      exact eq_empty_of_forall_notMem fun x hx ↦ disjoint_left.1 hd hx (mem_univ x)
+    · rw [ℓ.S_of_lt j (by omega), top_S]
+  · refine eq_empty_of_forall_notMem fun p hp ↦ ?_
+    have hX := ℓ.relic_disjoint_Λ p hp
+    rw [h p.1 (ℓ.relic_scale p hp).2] at hX
+    obtain ⟨x, hx⟩ := (ℓ.relic_box p hp).nonempty
+    exact disjoint_left.1 hX hx (mem_univ x)
+
+/-- **The step forms the label without large fields exactly from the label without large fields,
+with `Λ_{n+1} = 𝕋`** (Core, the remark after `def:step-regions`; [WL] `sec:reference-gas`): then
+`Ω_{n+1} = 𝕋` and `S_{n+1} = ∅` follow (`eq_top_iff`). -/
+theorem step_eq_top_iff {ℓ : Label C n} {hk : n < C.k} (σ : ℓ.StepChoice hk)
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) :
+    ℓ.step σ hLR = top C (n + 1) hk ↔ ℓ = top C n ℓ.ord_le ∧ σ.newΛ = univ := by
+  rw [eq_top_iff, eq_top_iff, ← (C.r (n + 1) hk).unionSites_inj, CubeGrid.unionSites_univ]
+  have hΛ : ∀ j, (ℓ.step σ hLR).Λ j =
+      Function.update ℓ.Λ (n + 1) ((C.r (n + 1) hk).unionSites σ.newΛ) j := fun _ ↦ rfl
+  simp only [hΛ]
+  refine ⟨fun h ↦ ⟨fun j hj ↦ ?_, ?_⟩, fun ⟨h, h'⟩ j hj ↦ ?_⟩
+  · simpa [Function.update_of_ne (show j ≠ n + 1 by omega)] using h j (by omega)
+  · simpa using h (n + 1) le_rfl
+  · rcases Nat.lt_or_eq_of_le hj with hj | rfl
+    · rw [Function.update_of_ne (by omega)]
+      exact h j (by omega)
+    · rw [Function.update_self, h']
+
+/-- **The `𝐑`-operation keeps the label without large fields** (Core, the new label after
+`lem:r-integrals`: the regions `Λ_j` only grow). -/
+theorem rLabel_eq_top {ℓ : Label C n} {hn : n ≤ C.k} (h : ℓ = top C n hn) (ρ : ℓ.RChoice)
+    (hLR : 27 < C.L * C.R n) : rLabel ρ hLR = top C n hn := by
+  refine eq_top_iff.2 fun j hj ↦ eq_univ_of_forall fun x ↦ ?_
+  have hΛ : ℓ.Λ j = univ := by rw [h]; simp [hj]
+  simp only [rLabel]
+  split_ifs <;> simp [hΛ]
+
+end Label
+
+/-! ### The terms with the label of the trivial term -/
+
+namespace CoreTerm
+
+variable {G : GaugeGroup N} {n : ℕ} (t : CoreTerm C G n)
+
+/-- A further factor of the integrand keeps the label. -/
+@[simp]
+theorem label_mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) :
+    (t.mulIntegrand f hf).label = t.label :=
+  rfl
+
+/-- The factor of a history keeps the label. -/
+@[simp]
+theorem label_mulFactor (c : ℝ) : (t.mulFactor c).label = t.label :=
+  rfl
+
+end CoreTerm
+
+/-- The Haar measure of the gauge fields charges the nonempty open sets (`Measure.pi` of Haar
+measures). -/
+instance isOpenPosMeasure_haarField {G : GaugeGroup N} [CompactSpace G.carrier] (m : ℕ)
+    [NeZero m] : (haarField G m).IsOpenPosMeasure := by
+  unfold haarField
+  infer_instance
+
+namespace Density
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ} (ϱ : Density C G n)
+
+/-- **The terms of `T ϱ` with the label of `ℓ₀`** (Core, `eq:step-term`): the new terms
+`(Ω_{n+1}, 𝖱, Λ_{n+1})` of the terms of `ϱ` with the label of `ℓ₀` whose region `Λ_{n+1}` is the
+torus (`Label.step_eq_top_iff`). -/
+theorem label_term_step_eq_top_iff {c : DensityConstants C G} {hk : n < C.k}
+    (σ : ϱ.StepData c hk) (i : ϱ.Index) (q : (ϱ.term i).label.StepTermIndex hk) :
+    ((ϱ.step σ).term ⟨i, q⟩).label = Label.top C (n + 1) hk ↔
+      (ϱ.term i).label = Label.top C n (ϱ.term i).label.ord_le ∧
+        (Label.StepChoice.ofCascade q.1 q.2.1 q.2.2).newΛ = univ := by
+  rw [label_term_step, Label.step_eq_top_iff]
+
+/-- **The terms of `𝐑ϱ` of a term with the label of `ℓ₀` have that label** (`Label.rLabel_eq_top`),
+at every choice of the orientations. -/
+theorem label_term_rOperationMean_of_eq_top (P : ROperationParams) (hL : 28 ≤ C.L)
+    (𝔫 : StageNumbers C G) (s : ℝ) (c : DensityConstants C G) (𝔱 : TransportRule G C.toScales)
+    {hn : n ≤ C.k} {i : ϱ.Index} (h : (ϱ.term i).label = Label.top C n hn)
+    (r : (ϱ.term i).label.Orientations P.toOperationParams)
+    (ρ : (ϱ.term i).label.SmallOldChoice P.toOperationParams) :
+    ((ϱ.rOperationMean P hL 𝔫 s c 𝔱).term ⟨i, r, ρ⟩).label = Label.top C n hn := by
+  rw [rOperationMean_term, CoreTerm.label_mulIntegrand, CoreTerm.label_rOperationCoreTerm]
+  exact Label.rLabel_eq_top h _ _
+
+/-! ### The part with a label and its value at a block field -/
+
+/-- **The part of a density which carries a label** (Supplement `S-prop:flat-values`: "the part of
+it which carries the label `ℓ₀`"), as a set function: the sum of the complex measures
+`𝐓_i[F_i]` of the terms with the label `ℓ`.  The index type is countable; the sum is the value of
+the part where the measures of the terms are summable on the set, which the bounds of the
+densities of the construction give (Core `thm:inductive`), and `0` elsewhere (`tsum`). -/
+def labelPart (ℓ : Label C n) (s : Set (GField G (C.cellNum n))) : ℂ :=
+  ∑' i : {i : ϱ.Index // (ϱ.term i).label = ℓ}, (ϱ.term i).complexMeasure s
+
+/-- **The part with a label has the value `v` at a block field** (Supplement `S-prop:flat-values`,
+`N_j[F](V; ℓ) = v`): the density at `V` of `labelPart ϱ ℓ` with respect to the Haar measure is `v`
+(`MeasureTheory.HasDensityAt`). -/
+def HasLabelValue (ℓ : Label C n) (V : GField G (C.cellNum n)) (v : ℂ) : Prop :=
+  HasDensityAt (ϱ.labelPart ℓ) (haarField G (C.cellNum n)) V v
+
+/-- **The value of the part with a label at a block field** (Supplement `S-prop:flat-values`,
+`N_j[F](1; ℓ₀)`: "the density, with respect to the Haar measure of `V_j`, of the part of it which
+carries the label `ℓ₀`, at `V_j = 1`"): the density at `V` of `labelPart ϱ ℓ` with respect to the
+Haar measure (`MeasureTheory.densityAt`); it is `v` when the part has the value `v`
+(`HasLabelValue.labelValue_eq`), and junk when it has none. -/
+def labelValue (ℓ : Label C n) (V : GField G (C.cellNum n)) : ℂ :=
+  densityAt (ϱ.labelPart ℓ) (haarField G (C.cellNum n)) V
+
+variable {ϱ}
+
+omit [NeZero N] in
+theorem HasLabelValue.labelValue_eq {ℓ : Label C n} {V : GField G (C.cellNum n)} {v : ℂ}
+    (h : ϱ.HasLabelValue ℓ V v) : ϱ.labelValue ℓ V = v :=
+  HasDensityAt.densityAt_eq h
+
+variable (ϱ)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The part with a label carried by a single term is the measure of that term. -/
+theorem labelPart_of_unique {ℓ : Label C n} {i₀ : ϱ.Index}
+    (h : ∀ i, (ϱ.term i).label = ℓ ↔ i = i₀) (s : Set (GField G (C.cellNum n))) :
+    ϱ.labelPart ℓ s = (ϱ.term i₀).complexMeasure s :=
+  tsum_eq_single (f := fun i : {i : ϱ.Index // (ϱ.term i).label = ℓ} ↦ (ϱ.term i).complexMeasure s)
+    ⟨i₀, (h i₀).2 rfl⟩ fun j hj ↦ absurd (Subtype.ext ((h j.1).1 j.2)) hj
+
+omit [NeZero N] in
+/-- **The value at a block field of a part carried by one term without integrations** ([WL], the
+proof of `lem:flat-values`: "on the trivial term the operation `𝐓_j` holds no integrations"): if
+one term carries the label `ℓ` and its block field is a measure-preserving coordinate `e` of its
+fields, the part has at `V` the value of the integrand at the field `e⁻¹ V`, if the integrand is
+integrable and continuous there. -/
+theorem hasLabelValue_of_unique {ℓ : Label C n} {i₀ : ϱ.Index}
+    (h : ∀ i, (ϱ.term i).label = ℓ ↔ i = i₀)
+    (e : (ϱ.term i₀).Field ≃ᵐ GField G (C.cellNum n)) (he : ∀ x, (ϱ.term i₀).toBlock x = e x)
+    (hμ : MeasurePreserving e (ϱ.term i₀).measure (haarField G (C.cellNum n)))
+    (hF : Integrable (ϱ.term i₀).integrand (ϱ.term i₀).measure) {V : GField G (C.cellNum n)}
+    (hc : ContinuousAt (fun V ↦ (ϱ.term i₀).integrand (e.symm V)) V) :
+    ϱ.HasLabelValue ℓ V ((ϱ.term i₀).integrand (e.symm V)) := by
+  have hm : Measurable fun V ↦ (ϱ.term i₀).integrand (e.symm V) :=
+    (ϱ.term i₀).measurable_integrand.comp e.symm.measurable
+  refine (hasDensityAt_congr fun s hs ↦ ?_).2
+    (hc.hasDensityAt_setIntegral hm.stronglyMeasurable.stronglyMeasurableAtFilter)
+  rw [ϱ.labelPart_of_unique h, ExpansionTerm.complexMeasure_apply _ hF hs]
+  have hpre : (ϱ.term i₀).toBlock ⁻¹' s = e ⁻¹' s := by
+    ext x
+    simp [he]
+  rw [hpre, ← hμ.setIntegral_preimage_emb e.measurableEmbedding]
+  simp
+
+omit [NeZero N] in
+/-- **The value at a block field of a part carried by one term without integrations**
+(`hasLabelValue_of_unique`). -/
+theorem labelValue_eq_of_unique {ℓ : Label C n} {i₀ : ϱ.Index}
+    (h : ∀ i, (ϱ.term i).label = ℓ ↔ i = i₀)
+    (e : (ϱ.term i₀).Field ≃ᵐ GField G (C.cellNum n)) (he : ∀ x, (ϱ.term i₀).toBlock x = e x)
+    (hμ : MeasurePreserving e (ϱ.term i₀).measure (haarField G (C.cellNum n)))
+    (hF : Integrable (ϱ.term i₀).integrand (ϱ.term i₀).measure) {V : GField G (C.cellNum n)}
+    (hc : ContinuousAt (fun V ↦ (ϱ.term i₀).integrand (e.symm V)) V) :
+    ϱ.labelValue ℓ V = (ϱ.term i₀).integrand (e.symm V) :=
+  (ϱ.hasLabelValue_of_unique h e he hμ hF hc).labelValue_eq
+
+end Density
+
+end WilsonLoop
+
+end CoreLean
