@@ -96,6 +96,16 @@ theorem IsStepGaugeInvariant.comp {α β : Type*} {F : GField G (C.cellNum n)}
     ℓ.IsStepGaugeInvariant hk F fun V ↦ g (Φ V) :=
   fun u hu V hV ↦ congrArg g (h u hu V hV)
 
+omit [CompactSpace G.carrier] in
+/-- **A function of two invariant functions is invariant** under the gauge transformations of
+`thm:step-identity`: for instance the product `Φ W` of `Φ` and a factor of the integrand ([WL], the
+proof of `prop:step-identity`). -/
+theorem IsStepGaugeInvariant.comp₂ {α β γ : Type*} {F : GField G (C.cellNum n)}
+    {Φ : GField G (C.cellNum n) → α} {Ψ : GField G (C.cellNum n) → β}
+    (h : ℓ.IsStepGaugeInvariant hk F Φ) (h' : ℓ.IsStepGaugeInvariant hk F Ψ) (g : α → β → γ) :
+    ℓ.IsStepGaugeInvariant hk F fun V ↦ g (Φ V) (Ψ V) :=
+  fun u hu V hV ↦ congrArg₂ g (h u hu V hV) (h' u hu V hV)
+
 end Label
 
 /-! ### Bounded functions -/

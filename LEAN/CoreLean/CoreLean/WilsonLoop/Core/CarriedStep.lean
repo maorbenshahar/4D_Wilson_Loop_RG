@@ -41,7 +41,7 @@ invariant.
 * [WL] writes the factor of each new term as the conditional expectation `⟨F⟩` of the carried
   loop in the inner integral, `𝖨⟨F⟩`; here the new term of the term with the factor carries the
   inner integral with the factor, `𝖨⟨F⟩` itself, in the measurable form of `CoreTerm.stepTerm`.
-  The quotient of the two new terms is `⟨F⟩` where `𝖨 ≠ 0` (`Proof/HistoryDensity.lean`).
+  The quotient of the two new terms is `⟨F⟩` (`Density.stepFactor`, `Core/CarriedFactor.lean`).
 * The invariance of the product of `Φ` and the factor is a hypothesis, as the invariance of `Φ`
   itself is (`DensityTerm.ComponentForm.IsStepGaugeInvariant`, ledger #888); [WL] proves it for the
   dressed loop in the proof of `prop:step-identity`, "We show that `𝒲_k(V_k^u) = 𝒲_k(V_k)`".
