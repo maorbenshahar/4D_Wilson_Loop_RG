@@ -63,9 +63,7 @@ variable {E : Type*} [TopologicalSpace E] [MonoidWithZero E]
 /-- **The inverse of a symbol is a symbol of the inverses**, where `Ring.inverse` is continuous at
 the values of the symbol at its regular points. -/
 theorem ringInverse (h : IsTorusSymbolAlong l K S g M)
-    (hM : ∀ x ∈ {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι |
-      0 < momentumDist x.2 ∧ ∀ k ∈ S, 0 < momentumDist (x.1 + k • x.2)},
-      ContinuousAt Ring.inverse (M x.1 x.2)) :
+    (hM : ∀ x ∈ torusSymbolRegularSet S, ContinuousAt Ring.inverse (M x.1 x.2)) :
     IsTorusSymbolAlong l K S (fun a q' q ↦ Ring.inverse (g a q' q))
       fun p' p ↦ Ring.inverse (M p' p) where
   periodic_left ℓ hℓ p' p := by rw [h.periodic_left ℓ hℓ]
@@ -87,8 +85,7 @@ theorem moduleEnd_ringInverse {W : Type*} [AddCommGroup W] [Module k W] [FiniteD
     {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → Module.End k W}
     {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → Module.End k W}
     (h : IsTorusSymbolAlong l K S g M)
-    (hM : ∀ x ∈ {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι |
-      0 < momentumDist x.2 ∧ ∀ k ∈ S, 0 < momentumDist (x.1 + k • x.2)}, IsUnit (M x.1 x.2)) :
+    (hM : ∀ x ∈ torusSymbolRegularSet S, IsUnit (M x.1 x.2)) :
     IsTorusSymbolAlong l K S (fun a q' q ↦ Ring.inverse (g a q' q))
       fun p' p ↦ Ring.inverse (M p' p) :=
   h.ringInverse fun x hx ↦ Module.End.continuousAt_ringInverse (hM x hx)
@@ -109,8 +106,7 @@ theorem blochFibre_ringInverse {D W : Type*} [AddCommGroup W] [Module k W]
     (hU : ∀ᶠ a in l, ∀ q, IsUnit (T a q)) {χ : ∀ a, (ι → ZMod (K a)) → AddChar (ι → ZMod (K a)) k}
     {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → Module.End k (D → W)}
     (h : IsTorusSymbolAlong l K S (fun a q' q ↦ blochFibre (c a) (c a) (χ a q') (T a q)) M)
-    (hM : ∀ x ∈ {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι |
-      0 < momentumDist x.2 ∧ ∀ k ∈ S, 0 < momentumDist (x.1 + k • x.2)}, IsUnit (M x.1 x.2)) :
+    (hM : ∀ x ∈ torusSymbolRegularSet S, IsUnit (M x.1 x.2)) :
     IsTorusSymbolAlong l K S
       (fun a q' q ↦ blochFibre (c a) (c a) (χ a q') (Ring.inverse (T a q)))
       fun p' p ↦ Ring.inverse (M p' p) := by

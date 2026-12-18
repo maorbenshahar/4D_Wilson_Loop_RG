@@ -29,6 +29,7 @@ uniqueness is `IsTorusSymbolOf.eqOn`, with its consequence
 * `IsTorusSymbolAlong l K S g M`: `M` is a symbol of the family `g` of functions on the labels of
   the tori `(ℤ/K_a)^d`, eventually along `l`, with singular points `p' ≡ -kp`, `k ∈ S`.
 * `IsTorusSymbolOf S g M`: the same for all the tori `(ℤ/K)^d`, `K : ℕ+`.
+* `torusSymbolRegularSet S`: the regular set `{(p', p) | p ≢ 0, p' ≢ -kp, k ∈ S}` of a symbol.
 
 ## Main statements
 
@@ -55,6 +56,30 @@ variable {ι : Type*} [Fintype ι] {E : Type*} [TopologicalSpace E]
 
 variable {α : Type*} (l : Filter α) (K : α → ℕ)
 
+/-- **The regular set of a symbol with the singular points `S`**: the pairs of momenta `(p', p)`
+with `p ≢ 0` and `p' ≢ -kp` for `k ∈ S`, modulo `2π`, where a symbol (`IsTorusSymbolAlong`) is
+continuous.  It is `regularPairs S {p | p ≢ 0}` of `S-lem:infinite-volume`
+(`Core/InfiniteVolumeIntegrand.lean`). -/
+def torusSymbolRegularSet (S : Finset ℤ) : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :=
+  {x | 0 < momentumDist x.2 ∧ ∀ k ∈ S, 0 < momentumDist (x.1 + k • x.2)}
+
+@[simp]
+theorem mem_torusSymbolRegularSet {S : Finset ℤ} {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι} :
+    x ∈ torusSymbolRegularSet S ↔
+      0 < momentumDist x.2 ∧ ∀ k ∈ S, 0 < momentumDist (x.1 + k • x.2) :=
+  Iff.rfl
+
+theorem torusSymbolRegularSet_anti {S S' : Finset ℤ} (hS : S ⊆ S') :
+    (torusSymbolRegularSet S' : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)) ⊆
+      torusSymbolRegularSet S :=
+  fun _ hx ↦ ⟨hx.1, fun k hk ↦ hx.2 k (hS hk)⟩
+
+/-- Where `0` is a singular point, the internal momentum of a regular pair is `≢ 0`. -/
+theorem momentumDist_fst_pos_of_mem_torusSymbolRegularSet {S : Finset ℤ} (hS : 0 ∈ S)
+    {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι} (hx : x ∈ torusSymbolRegularSet S) :
+    0 < momentumDist x.1 := by
+  simpa using hx.2 0 hS
+
 /-- **`M` is a symbol of the family `g` of functions on the labels of a family of tori**
 (Supplement `S-sec:symbols`, "Symbols": the integrand `𝓜(p', p)` of a quantity given on each
 torus, "whose symbols do not depend on `K`"): for tori `(ℤ/K_a)^ι` indexed by `a` along the filter
@@ -72,7 +97,8 @@ structure IsTorusSymbolAlong (S : Finset ℤ) (g : ∀ a, (ι → ZMod (K a)) �
   periodic_left : ∀ ℓ ∈ EuclideanSpace.cubicLattice ι π, ∀ p' p, M (p' + ℓ) p = M p' p
   /-- `M` is periodic modulo `2π ℤ^ι` in the external momentum. -/
   periodic_right : ∀ ℓ ∈ EuclideanSpace.cubicLattice ι π, ∀ p' p, M p' (p + ℓ) = M p' p
-  /-- `M` is jointly continuous where `p ≢ 0` and `p' ≢ -kp` for `k ∈ S`, modulo `2π`. -/
+  /-- `M` is jointly continuous where `p ≢ 0` and `p' ≢ -kp` for `k ∈ S`, modulo `2π`
+  (`continuousOn_torusSymbolRegularSet`). -/
   continuousOn : ContinuousOn (uncurry M)
     {x | 0 < momentumDist x.2 ∧ ∀ k ∈ S, 0 < momentumDist (x.1 + k • x.2)}
   /-- Eventually along `l`, `M` is `g` at the momenta of the labels `q ≠ 0`, `q' ∉ ℤq`. -/
@@ -95,12 +121,17 @@ variable {l K} {S S' : Finset ℤ} {F G : Type*} [TopologicalSpace F] [Topologic
   {g' : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → F}
   {M' : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
 
+/-- A symbol is continuous on its regular set (the field `continuousOn`, read on the named set). -/
+theorem continuousOn_torusSymbolRegularSet (h : IsTorusSymbolAlong l K S g M) :
+    ContinuousOn (uncurry M) (torusSymbolRegularSet S) :=
+  h.continuousOn
+
 /-- **A symbol is a symbol with more singular points.** -/
 theorem mono (h : IsTorusSymbolAlong l K S g M) (hS : S ⊆ S') :
     IsTorusSymbolAlong l K S' g M where
   periodic_left := h.periodic_left
   periodic_right := h.periodic_right
-  continuousOn := h.continuousOn.mono fun _ hx ↦ ⟨hx.1, fun k hk ↦ hx.2 k (hS hk)⟩
+  continuousOn := h.continuousOn.mono (torusSymbolRegularSet_anti hS)
   eventually_apply_torusMomentum := h.eventually_apply_torusMomentum
 
 /-- **A symbol of a family is a symbol of every family with the same values.** -/

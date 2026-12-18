@@ -281,9 +281,8 @@ range of the symbol `σ(p)` of `D̄_j(1)`, `f = (1 - R) δ (1 - R) + R` (`levelS
 the symbol `δ = a - a σ (σ^* a σ)⁻¹ σ^* a` of `Δ̃_j(1)`, `a = s⁻¹` and `s` the symbol of the
 covariance `S̃_j(1)` of the cosets (`exists_isTorusSymbolAlong_cosetLevelCovariance_one`,
 `isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one`); `s(p)` is positive definite at
-`p ≢ 0`, so `f(p)` is invertible there (`isUnit_levelSplitFormSymbol`).  The averages `Q_j(1)` are
-onto on the tori of the chain which admit the step
-(`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`), all those of large side. -/
+`p ≢ 0`, so `f(p)` is invertible there (`isUnit_levelSplitFormSymbol`); the averages `Q_j(1)` are
+onto on every torus (`ZeroCouplingSetting.surjective_seqComp_chainLevelStep_one`). -/
 theorem eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
       ∃ f : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
@@ -293,15 +292,9 @@ theorem eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one [ConnectedS
               (P.cosetLevelSplitForm n m (AddMonoidHom.id _) (planeWave q) 1 j)))
           (fun p' _ ↦ f p') ∧
         ∀ p, 0 < momentumDist p → IsUnit (f p) := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig,
-    eventually_surjective_seqComp_chainLevelStep_chainLandauConfig] with P hA hsurj n j hj
+  filter_upwards with P n j hj
   obtain ⟨s, hs, hpos⟩ := P.exists_isTorusSymbolAlong_cosetLevelCovariance_one n j hj
-  -- the averages `Q_j(1)` are onto on the tori which admit the step
-  have hQ : ∀ᶠ m in atTop, Function.Surjective (seqComp (P.chainLevelStep n m 1) j) :=
-    (Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L) (h3 := P.three_le_L)
-      (n := n) (e := P.e)).mono fun m hm ↦ by
-        simpa only [(hA n m).1] using (hsurj n m hm).self_of_nhds j hj
-  exact ⟨_, P.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one n j hj hs hpos hQ,
+  exact ⟨_, P.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one n j hj hs hpos,
     fun p hp ↦ P.isUnit_levelSplitFormSymbol n j hp (hpos p hp)⟩
 
 /-- **The bounds of the integrand of the split** (Supplement `S-prop:top-level` (c)–(e):
@@ -433,19 +426,17 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitFormFamily [ConnectedSpa
   filter_upwards [eventually_isCovariantNear_levelSplitFamilies,
     eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies,
     eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one,
-    eventually_analyticAt_chainLandauConfig,
-    eventually_surjective_seqComp_chainLevelStep_chainLandauConfig]
-    with P hcov hvert hone hA hsurj n j hj
+    eventually_analyticAt_chainLandauConfig]
+    with P hcov hvert hone hA n j hj
   obtain ⟨s₁, s₁', s₂, hv⟩ := (hvert n j hj).1
   obtain ⟨f, hf, hfu⟩ := hone n j hj
   refine ⟨⟨f, s₁, s₁', s₂⟩, hfu,
     fun _ ↦ isComplexification_bondTranslationRep _ _,
     fun _ ↦ isComplexification_bondTranslationRep _ _,
     fun a q ↦ (hcov n a.1 j hj q).1, fun a q ↦ ?_, ?_, hv.comap Subtype.val⟩
-  · have hQ : Function.Surjective (seqComp (P.chainLevelStep n a.1 1) j) := by
-      simpa only [(hA n a.1).1] using (hsurj n a.1 a.2).self_of_nhds j hj
-    exact (analyticAt_configFamily fun v ↦ analyticAt_cosetLevelSplitForm_apply
-      (AddMonoidHom.id _) (planeWave q) (hA n a.1).2 (hA n a.1).1 hj hQ v).contDiffAt
+  · exact (analyticAt_configFamily fun v ↦ analyticAt_cosetLevelSplitForm_apply
+      (AddMonoidHom.id _) (planeWave q) (hA n a.1).2 (hA n a.1).1 hj
+      (P.surjective_seqComp_chainLevelStep_one a.1 hj) v).contDiffAt
   · refine (hf.comap Subtype.val).congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl
     simp only [RealForm.extendHom_self, coe_configFamily, (hA n a.1).1]
 
@@ -473,16 +464,13 @@ theorem eventually_exists_isTorusSymbolAlong_levelSplitIntegrand [ConnectedSpace
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelSplitFormFamily,
     eventually_exists_isVertexFamilyAlong_levelSplitProjFamily,
     eventually_exists_isVertexFamilyAlong_levelLaplacianFamily,
-    eventually_analyticAt_chainLandauConfig,
-    eventually_surjective_seqComp_chainLevelStep_chainLandauConfig]
-    with P h₁ h₂ h₃ hA hsurj n j hj
+    eventually_analyticAt_chainLandauConfig]
+    with P h₁ h₂ h₃ hA n j hj
   obtain ⟨s₁, hs₁, hv₁⟩ := h₁ n j hj
   obtain ⟨s₂, hs₂, hv₂⟩ := h₂ n j hj
   obtain ⟨s₃, hs₃, hv₃⟩ := h₃ n j hj
   -- the three families are invertible at `0` on the tori which admit the step
-  have hQ (a : P.ChainStepIndex n) :
-      Function.Surjective (seqComp (P.chainLevelStep n a.1 1) j) := by
-    simpa only [(hA n a.1).1] using (hsurj n a.1 a.2).self_of_nhds j hj
+  have hQ (a : P.ChainStepIndex n) := P.surjective_seqComp_chainLevelStep_one a.1 hj
   have hU₁ : ∀ᶠ a in (atTop : Filter ℕ).comap Subtype.val, ∀ q,
       IsUnit (P.levelSplitFormFamily n (a : P.ChainStepIndex n).1 q j 0) :=
     .of_forall fun a q ↦ isUnit_configFamily_iff.2 <| by

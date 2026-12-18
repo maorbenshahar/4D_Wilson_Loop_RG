@@ -21,7 +21,8 @@ and its range is orthogonal to it, and **the operator `(1 - R) A_T (1 - R) + R` 
 when `A` and `T^* A T` are and `T` is injective
 (`RealForm.isUnit_compl_schurComplement_compl_add_rangeProj`): no positivity is needed, only that a
 vector of `ker T^*` which `A_T` maps into the range of `T` vanishes.  For `A` positive definite and
-`T` injective all the hypotheses hold (`RealForm.IsPosDef.isUnit_compl_schurComplement_compl_add`).
+`T` injective all the hypotheses hold
+(`RealForm.IsPosDef.isUnit_compl_schurComplement_compl_add_rangeProj`).
 
 These are the symbols at `U = 1` of the transverse form `Δ̃_j(1)`, the Schur complement of the
 inverse of the covariance `S̃_j(1)` on the range of the gauge action `D̄_j(1)`, and of the
@@ -31,6 +32,21 @@ operator `A₁(1) = P_T Δ̃_j(1) P_T + Q(1)` of the split of the top level (Sup
 The complex linear extension of real operators of a finite-dimensional real form reflects the
 units (`RealForm.extendAlgHom` is a local homomorphism), so it commutes with `Ring.inverse`
 (`RealForm.extend_ringInverse`).
+
+## Implementation notes
+
+The Schur complement and the invertibility of `(1 - R) X (1 - R) + R` exist for operators of
+inner product spaces: `LinearMap.schurComplement` (on a closed subspace),
+`LinearMap.regularisedSchurComplement` (`M - M D (Dᵀ M D + P)⁻¹ Dᵀ M`, of which
+`RealForm.schurComplement` is the case `P = 0`) and
+`LinearMap.IsPositive.isUnit_comp_comp_add_comp_comp_adjoint`, for Mathlib's
+`LinearMap.IsPositive`.  They do not apply here: the fibres of the complex extensions of the
+operators of the levels are complexifications `V` of real inner product spaces, given by a
+`RealForm` and carrying the extended sesquilinear form `RealForm.sesqExtend`, with no instance
+of `InnerProductSpace ℂ V`, so adjoints and positivity are those of the real form
+(`RealForm.adjoint`, `RealForm.IsPosDef`).  Equipping the
+complexifications with their inner product spaces, so that the two versions become one, is left
+to a later refactor.
 
 ## Main definitions
 
@@ -218,7 +234,7 @@ theorem isUnit_compl_schurComplement_compl_add_rangeProj [FiniteDimensional ℂ 
 /-- **For `A` positive definite and `T` injective, `(1 - R) A_T (1 - R) + R` is invertible**
 (`isUnit_compl_schurComplement_compl_add_rangeProj`): `T^* A T` is positive definite
 (`IsPosDef.adjoint_comp_comp`). -/
-theorem IsPosDef.isUnit_compl_schurComplement_compl_add [FiniteDimensional ℂ V]
+theorem IsPosDef.isUnit_compl_schurComplement_compl_add_rangeProj [FiniteDimensional ℂ V]
     [FiniteDimensional ℂ V'] {A : Module.End ℂ V'} (hA : e'.IsPosDef A) {T : V →ₗ[ℂ] V'}
     (hT : Injective T) :
     IsUnit ((1 - e.rangeProj e' T) * e.schurComplement e' A T * (1 - e.rangeProj e' T) +

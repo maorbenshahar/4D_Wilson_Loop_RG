@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FaceSpread
 import CoreLean.WilsonLoop.Core.HessianNearOne
 import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelStepLie
@@ -34,9 +35,10 @@ conditions are the source's claims, stated as named theorems; they hold at `U = 
   transversally to `D`, with one neighbourhood of `B = 0` for all the blocks (the first from the
   kernel of `D̄_j(1)`, the second from the harmonic `1`-forms at `U = 1`, both translation
   invariant);
-* `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`: `Q_j` is onto (from the
-  surjectivity of the straight averages at `U = 1`, `surjective_compressForm1L2_Qstep_one`,
-  implicit in Core `prop:momentum-space`(iv), by the face spread).
+* `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`: `Q_j` is onto (from its
+  surjectivity at `U = 1` on every torus,
+  `ZeroCouplingSetting.surjective_seqComp_chainLevelStep_one`, implicit in Core
+  `prop:momentum-space`(iv), by the face spread).
 
 ## Main definitions
 
@@ -51,6 +53,8 @@ conditions are the source's claims, stated as named theorems; they hold at `U = 
 ## Main statements
 
 * `ZeroCouplingSetting.isKerIntertwining_chainLevelGaugeAverage`: `P̃_j` commutes with `T_p`.
+* `ZeroCouplingSetting.surjective_seqComp_chainLevelStep_one`: **`Q_j(1)` is onto** on every
+  torus of the chain, by the face spread.
 * `eventually_isLinearGaugeSetting_chainLandauConfig`: **the hypotheses `S-eq:linear-setting` on
   the blocks `𝒪 ≠ ℤp` at `U(B)`**, at every level `j ≤ n + 1`.
 * `eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor`: **the term of the current
@@ -187,6 +191,34 @@ abbrev IsLevelBlochLinearSetting (n m : ℕ) {H : Type*} [AddCommGroup H] [Finty
       (seqComp (P.chainLevelGaugeAverage n m U) j) O)
     (blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
       (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀ (P.chainLevelGaugeAction n m U j) O)
+
+/-- **At `U = 1` the step of a level of the chain is the compression of `L² Q(1)`** (Core
+`prop:momentum-space`(i)): the configuration of the tower of `1` is trivial and so are its averages
+(`levelStep_inBall_one`). -/
+theorem chainLevelStep_one {n j : ℕ} (m : ℕ) (hj : j ≤ n + 1) :
+    P.chainLevelStep n m 1 j =
+      LieSpace.compressForm1L2 G.lieInput_of_compactSpace
+        (((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ 2) •
+          Qstep (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
+            (1 : Config N (P.levelSize n m j))).restrictScalars ℝ) := by
+  rw [chainLevelStep, towerConfig, Config.cast_one]
+  exact levelStep_inBall_one _ _ (P.le_chainScales_k m hj)
+
+/-- **At `U = 1` the `j`-fold averages of the chain are onto** (Supplement `S-eq:linear-setting`,
+"`Q` is onto"; implicit in Core `prop:momentum-space`(iv), which minimises over `{Q_k A = B}` for
+every `B`): on every torus of the chain, for every `j ≤ n + 1`, the composite
+`Q_j(1) = Q̃_{j-1}(1) ⋯ Q̃_0(1)` of the steps of the levels is onto, each step being the compression
+of `L² Q(1)` (`chainLevelStep_one`), which the face spread inverts on the right
+(`surjective_compressForm1L2_Qstep_one`, `MultiscaleAverages.Qstep_one_faceSpread`).  No
+hypothesis on the setting or the torus is needed. -/
+theorem surjective_seqComp_chainLevelStep_one {n j : ℕ} (m : ℕ) (hj : j ≤ n + 1) :
+    Function.Surjective (seqComp (P.chainLevelStep n m 1) j) := by
+  induction j with
+  | zero => exact fun f ↦ ⟨f, by rw [seqComp_zero, LinearMap.id_apply]⟩
+  | succ j ih =>
+    rw [seqComp_succ, LinearMap.coe_comp, P.chainLevelStep_one m (by omega)]
+    exact (surjective_compressForm1L2_Qstep_one _ (by rw [P.chainScales_k]; omega)).comp
+      (ih (by omega))
 
 end ZeroCouplingSetting
 
@@ -338,9 +370,8 @@ theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
 `S-eq:linear-setting`, "`Q` is onto", claimed on the cosets in `S-sec:symbols`, "Cosets"): in the
 regime, on every torus of the chain which admits the step `n + 1`, for the real fields `B` of
 `T^{(n+1)}` near `0`, the composite `Q_j = Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is
-onto, `j ≤ n + 1`.  At `U = 1` it is the composite of the straight averages (Core
-`prop:momentum-space`(i)), which are onto (`surjective_compressForm1L2_Qstep_one`; implicit in
-`prop:momentum-space`(iv), which minimises over `{Q_k A = B}` for every `B`); the steps at
+onto, `j ≤ n + 1`.  At `U = 1` it is onto on every torus
+(`ZeroCouplingSetting.surjective_seqComp_chainLevelStep_one`); the steps at
 `U(B)` tend to those at `1` as `B → 0` (`eventually_tendsto_Mpow_chainLandauConfig`,
 `tendsto_compressForm1L2_Qstep_apply`, the trivial configuration being regular at its steps), and
 surjectivity is an open condition (`LinearMap.eventually_surjective_of_tendsto`). -/
@@ -351,22 +382,17 @@ theorem eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
         ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1,
           Function.Surjective (seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j) := by
   filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m _
-  -- the steps at the trivial configuration, the limits of those at `U(B)`
-  let Q₁ : ∀ i, LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m i)) →ₗ[ℝ]
-      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m (i + 1))) := fun i ↦
-    LieSpace.compressForm1L2 G.lieInput_of_compactSpace
-      (((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ 2) •
-        Qstep (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k i
-          (1 : Config N (P.levelSize n m i))).restrictScalars ℝ)
+  -- the steps at `U(B)` tend to those at the trivial configuration
   have hk : n + 1 ≤ (P.chainScales n m).k := P.le_chainScales_k m le_rfl
   have hstep : ∀ i ≤ n, ∀ f, Tendsto (fun B ↦ P.chainLevelStep n m (P.chainLandauConfig n m B) i f)
-      (𝓝 0) (𝓝 (Q₁ i f)) := fun i hi f ↦
-    tendsto_compressForm1L2_Qstep_apply G.lieInput_of_compactSpace (by omega)
+      (𝓝 0) (𝓝 (P.chainLevelStep n m 1 i f)) := fun i hi f ↦ by
+    rw [P.chainLevelStep_one m (by omega)]
+    exact tendsto_compressForm1L2_Qstep_apply G.lieInput_of_compactSpace (by omega)
       (hM n m i (by omega)) ((eventually_isRegularStep_nhds_one G G.isClosed_mats
         P.isLogRadius.pos _ _ _ i).self_of_nhds fun _ _ ↦ G.carrier.one_mem) _ f
   have hcomp : ∀ j ≤ n + 1, ∀ f, Tendsto
       (fun B ↦ seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j f) (𝓝 0)
-      (𝓝 (seqComp Q₁ j f)) := by
+      (𝓝 (seqComp (P.chainLevelStep n m 1) j f)) := by
     intro j
     induction j with
     | zero => exact fun _ f ↦ by simpa only [seqComp_zero] using tendsto_const_nhds
@@ -374,16 +400,10 @@ theorem eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
       intro hj f
       simp only [seqComp_succ]
       exact LinearMap.tendsto_comp_apply (hstep j (by omega)) (ih (by omega)) f
-  have hsurj : ∀ j ≤ n + 1, Function.Surjective (seqComp Q₁ j) := by
-    intro j
-    induction j with
-    | zero => exact fun _ f ↦ ⟨f, by rw [seqComp_zero, LinearMap.id_apply]⟩
-    | succ j ih =>
-      intro hj
-      rw [seqComp_succ, LinearMap.coe_comp]
-      exact (surjective_compressForm1L2_Qstep_one _ (by omega)).comp (ih (by omega))
+  -- and those are onto at `U = 1`, an open condition
   filter_upwards [eventually_all.2 fun j : Fin (n + 2) ↦
-    LinearMap.eventually_surjective_of_tendsto (hcomp j (by omega)) (hsurj j (by omega))]
+    LinearMap.eventually_surjective_of_tendsto (hcomp j (by omega))
+      (P.surjective_seqComp_chainLevelStep_one m (by omega))]
     with B hB j hj
   exact hB ⟨j, by omega⟩
 

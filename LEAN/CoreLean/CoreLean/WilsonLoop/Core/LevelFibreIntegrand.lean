@@ -166,14 +166,12 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional
               (P.chainLandauConfig n m
                 (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) j O) q
             (P.levelFibreIntegrand n m q j) := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig, eventually_act_levelLandauConfig_eq_self,
-    eventually_surjective_seqComp_chainLevelStep_chainLandauConfig]
-    with P hA hinv hsurj n m hm q j hj
+  filter_upwards [eventually_analyticAt_chainLandauConfig, eventually_act_levelLandauConfig_eq_self]
+    with P hA hinv n m _ q j hj
   set θ := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))
   have h1 := (hA n m).1
   have hV := (hA n m).2
-  have hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j) := by
-    simpa only [h1] using (hsurj n m hm).self_of_nhds j hj
+  have hQ := P.surjective_seqComp_chainLevelStep_one m hj
   have hU : ∀ᶠ B in 𝓝 0, ∀ y ∈ (planeWave q).ker, P.IsTopTranslationInvariant n m
       (P.chainLandauConfig n m (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B))
       (θ y) :=

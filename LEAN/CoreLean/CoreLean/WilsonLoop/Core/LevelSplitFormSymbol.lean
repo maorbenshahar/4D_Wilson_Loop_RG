@@ -24,9 +24,9 @@ symbol of the covariance of the cosets `S̃_j(1)` (`cosetLevelCovariance`)
 
 At `p ≢ 0`, `s(p)` is positive definite, so `a` and `σ^* a σ` are invertible, `σ(p)` being
 injective (`levelGaugeSymbol_injective`); then `(1 - R) δ (1 - R) + R` is invertible
-(`RealForm.IsPosDef.isUnit_compl_schurComplement_compl_add`).  This is the invertibility of the
-symbol `Δ⁰(p)` of `S-prop:top-level` (c) on the transverse fields, read on the whole space.  The
-symbol of `S̃_j(1)` and its positivity are the remaining gap
+(`RealForm.IsPosDef.isUnit_compl_schurComplement_compl_add_rangeProj`).  This is the
+invertibility of the symbol `Δ⁰(p)` of `S-prop:top-level` (c) on the transverse fields, read on
+the whole space.  The symbol of `S̃_j(1)` and its positivity are the remaining gap
 (`exists_isTorusSymbolAlong_cosetLevelCovariance_one`).
 
 The fibres of composites, inverses and sums are composites, inverses and sums of fibres for the
@@ -204,16 +204,18 @@ the complex extension of `S̃_j(1) = Q_j(1) Δ̃(1)⁻¹ Q_j(1)ᵀ` (`cosetLevel
 waves of the labels `q' ∉ ℤq` are a function `s(p')` of the momentum alone, periodic and
 continuous off `p' ≡ 0`, and `s(p')` is positive definite at `p' ≢ 0`.
 
-The expected proof: `s = q F⁻¹ q^*`, `q` the composite of the symbols of the steps `Q̃_i(1)`
-(`exists_hasFibreSymbol_chainLevelStep_one`) and `F` the symbol of the Feynman operator of the
-cosets `Δ̃(1)` off the coset `ℤq`, `(1 - R₀)^* H (1 - R₀) + σ₀ σ₀^*` with the symbols `H` of
-`𝐇(1)` (`exists_hasFibreSymbol_chainGaugeInvariantHessian_one`), `σ₀` of the gradient of the fine
+The expected proof: `s = q F⁻¹ q^*`, `q` the composite of the symbols of the steps at `U = 1`,
+the compressions of `L² Q(1)` (`chainLevelStep_one`, `exists_hasFibreSymbol_chainLevelStep_one`),
+and `F` the symbol of the Feynman operator of the cosets `Δ̃(1)` off the coset `ℤq`,
+`(1 - R₀)^* H (1 - R₀) + σ₀ σ₀^*` with the symbols `H` of `𝐇(1)`
+(`exists_hasFibreSymbol_chainGaugeInvariantHessian_one`), `σ₀` of the gradient of the fine
 lattice and `R₀` of the projection onto its range.  `F(p)` is positive definite at `p ≢ 0`: a
 field of the cell in the kernels of the curl and of the divergence at `p ≢ 0` vanishes, its fine
-momenta `(p + 2πk)/L^{n+1}` all being nonzero modulo `2π`.  `q(p)` is onto at every `p`: with the
-extension `E` constant on the blocks, the symbol of `Q̃ E` in the direction `μ` is
-`(L(L + 1) + L(L - 1) e^{ip_μ})/2`, which does not vanish.  Both facts, and the positivity of
-`q F⁻¹ q^*`, were checked numerically on a two-dimensional analogue of the definitions.
+momenta `(p + 2πk)/L^{n+1}` all being nonzero modulo `2π`.  `q(p)` is onto at every `p`: the face
+spread is a right inverse of `Q(1)` (`MultiscaleAverages.Qstep_one_faceSpread`, whence
+`surjective_seqComp_chainLevelStep_one`) built from translates of one stencil, so its symbol is a
+right inverse of that of `Q(1)`.  Both facts, and the positivity of `q F⁻¹ q^*`, were checked
+numerically on a two-dimensional analogue of the definitions.
 
 **Sorried**: the symbols of the Feynman operator of the cosets and of the composite of the steps,
 and their positivity and surjectivity, are not formalised. -/
@@ -258,23 +260,27 @@ def levelSplitFormSymbol (n j : ℕ)
 "`γ'₀ |p̂|² ≤ Δ⁰(p)`"), where the symbol of the covariance is positive definite: then `s(p)⁻¹` is
 positive definite, `σ(p)` is injective (`levelGaugeSymbol_injective`), and
 `(1 - R) δ (1 - R) + R` is invertible
-(`RealForm.IsPosDef.isUnit_compl_schurComplement_compl_add`). -/
+(`RealForm.IsPosDef.isUnit_compl_schurComplement_compl_add_rangeProj`). -/
 theorem isUnit_levelSplitFormSymbol (n j : ℕ)
     {s : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
     {p : EuclideanSpace ℝ (Fin 4)} (hp : 0 < momentumDist p)
     (hs : (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p)) :
     IsUnit (P.levelSplitFormSymbol n j s p) := by
   rw [levelSplitFormSymbol, levelTransverseFormSymbol, levelRangeProjSymbol]
-  have h := RealForm.IsPosDef.isUnit_compl_schurComplement_compl_add
+  have h := RealForm.IsPosDef.isUnit_compl_schurComplement_compl_add_rangeProj
     (cellForm (Fin 4 → Fin (L ^ (n + 1 - j)))) _ hs.ringInverse
     (P.levelGaugeSymbol_injective n j (momentumDist_pos_iff.1 hp))
-  convert h using 2
+  -- The two sides differ only in the `ℂ`-module of the fields `D → 𝔤ᶜ`: `Pi.Function.module` in
+  -- the type of the symbols, `Pi.module` in `RealForm.piLp`, which is stated for dependent
+  -- families.  They agree up to unfolding instances, but `exact` at the default transparency
+  -- unfolds the definitions around them and runs out of recursion depth.
+  with_reducible exact h
 
 /-- **The symbol of the transverse form of the cosets at `U = 1`** (Supplement `S-prop:top-level`
 (a), (c); `S-sec:symbols`, "Symbols": "inverses, projections, and Schur complements are taken
 fibrewise"): if the covariance `S̃_j(1)` has the symbol `s` along the chain, positive definite at
-`p' ≢ 0`, and the averages `Q_j(1)` are eventually onto, then the fibres of the complex extension
-of `Δ̃_j(1) = S̃⁻¹ - S̃⁻¹ D̄_j Γ̃_j⁻¹ D̄_jᵀ S̃⁻¹` (`cosetLevelTransverseForm`) at the plane waves of
+`p' ≢ 0`, then the fibres of the complex extension of
+`Δ̃_j(1) = S̃⁻¹ - S̃⁻¹ D̄_j Γ̃_j⁻¹ D̄_jᵀ S̃⁻¹` (`cosetLevelTransverseForm`) at the plane waves of
 the labels `q' ∉ ℤq` are eventually `a - a σ (σ^* a σ)⁻¹ σ^* a` at the momentum `p'` of `q'`,
 `a = s(p')⁻¹` (`levelTransverseFormSymbol`).  The operators commute with all the translations
 (`isIntertwiningMap_cosetLevelCovariance_one` etc.), so the fibres of their composites and
@@ -291,16 +297,15 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one (n j :
           (P.cosetLevelCovariance n m (AddMonoidHom.id _) (planeWave q) 1 j)))
       (fun p' _ ↦ s p'))
     (hpos : ∀ p, 0 < momentumDist p →
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p))
-    (hQ : ∀ᶠ m in atTop, Surjective (seqComp (P.chainLevelStep n m 1) j)) :
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p)) :
     IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
       (fun m q' q ↦ blochFibre (P.towerBondChart n m j hj) (P.towerBondChart n m j hj)
         (planeWave q') ((cellForm (Fin 4 × Site (P.levelSize n m j))).extend
           (P.cosetLevelTransverseForm n m (AddMonoidHom.id _) (planeWave q) 1 j)))
       fun p' _ ↦ P.levelTransverseFormSymbol n j s p' := by
-  have hreg : ∀ x ∈ {x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) |
-      0 < momentumDist x.2 ∧ ∀ k ∈ ({0} : Finset ℤ), 0 < momentumDist (x.1 + k • x.2)},
-      0 < momentumDist x.1 := fun x hx ↦ by simpa using hx.2 0 (by simp)
+  have hreg (x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))
+      (hx : x ∈ torusSymbolRegularSet {0}) : 0 < momentumDist x.1 :=
+    momentumDist_fst_pos_of_mem_torusSymbolRegularSet (Finset.mem_singleton_self 0) hx
   -- the operators commute with the translations
   have hSi (m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :=
     isIntertwiningMap_cosetLevelCovariance_one (P := P) (m := m) (AddMonoidHom.id _)
@@ -326,8 +331,9 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one (n j :
     (P.continuous_adjoint_levelGaugeSymbol n j).continuousOn
   have ha := (hs.blochFibre_ringInverse
     (fun m q ↦ (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extend (hSi m q))
-    (hQ.mono fun m hm q ↦ (isUnit_cosetLevelCovariance_one _ _ hm).map
-      (cellForm (Fin 4 × Site (P.levelSize n m j))).extendAlgHom)
+    (.of_forall fun m q ↦ (isUnit_cosetLevelCovariance_one _ _
+      (P.surjective_seqComp_chainLevelStep_one m hj)).map
+        (cellForm (Fin 4 × Site (P.levelSize n m j))).extendAlgHom)
     fun x hx ↦ (hpos _ (hreg x hx)).isUnit).congr
     (fun m q' q ↦ by rw [← RealForm.extend_ringInverse]) fun _ _ ↦ rfl
   -- the symbol `σ^* a σ` of `Γ̃_j(1)`, whose regularisation `P₀` vanishes off `ℤq`
@@ -353,8 +359,9 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one (n j :
       ← RealForm.extendHom_comp, LinearMap.comp_assoc])
   have hΓinv := (hΓ.blochFibre_ringInverse
     (fun m q ↦ (isComplexification_siteTranslationRep _ _).isIntertwiningMap_extend (hΓi m q))
-    (hQ.mono fun m hm q ↦ (isUnit_cosetLevelGhostOperator_one _ _ hj hm).map
-      (cellForm (Site (P.levelSize n m j))).extendAlgHom)
+    (.of_forall fun m q ↦ (isUnit_cosetLevelGhostOperator_one _ _ hj
+      (P.surjective_seqComp_chainLevelStep_one m hj)).map
+        (cellForm (Site (P.levelSize n m j))).extendAlgHom)
     fun x hx ↦ ((hpos _ (hreg x hx)).ringInverse.adjoint_comp_comp
       (e := cellForm (Fin 4 → Fin (L ^ (n + 1 - j))))
       (P.levelGaugeSymbol_injective n j (momentumDist_pos_iff.1 (hreg x hx)))).isUnit).congr
@@ -381,11 +388,10 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one (n j :
   · simp only [zero_smul, add_zero, levelTransverseFormSymbol, RealForm.schurComplement,
       LinearMap.comp_assoc]
 
-
 /-- **The symbol of the transverse form of the split at `U = 1`** (Supplement `S-prop:top-level`
 (a), (c): `P_T Δ_k P_T` on the fixed transverse space `T₀`; `S-sec:symbols`, "Symbols"): if the
-covariance `S̃_j(1)` has the symbol `s` along the chain, positive definite at `p' ≢ 0`, and the
-averages `Q_j(1)` are eventually onto, then the fibres of the complex extension of
+covariance `S̃_j(1)` has the symbol `s` along the chain, positive definite at `p' ≢ 0`, then the
+fibres of the complex extension of
 `A₁(1) = P_T Δ̃_j(1) P_T + Q(1)` (`cosetLevelSplitForm`) at the plane waves of the labels
 `q' ∉ ℤq` are eventually `(1 - R) δ (1 - R) + R` at the momentum `p'` of `q'`
 (`levelSplitFormSymbol`), with the symbols `R` of `Q(1)`
@@ -399,14 +405,13 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one (n j : ℕ)
           (P.cosetLevelCovariance n m (AddMonoidHom.id _) (planeWave q) 1 j)))
       (fun p' _ ↦ s p'))
     (hpos : ∀ p, 0 < momentumDist p →
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p))
-    (hQ : ∀ᶠ m in atTop, Surjective (seqComp (P.chainLevelStep n m 1) j)) :
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p)) :
     IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
       (fun m q' q ↦ blochFibre (P.towerBondChart n m j hj) (P.towerBondChart n m j hj)
         (planeWave q') ((cellForm (Fin 4 × Site (P.levelSize n m j))).extend
           (P.cosetLevelSplitForm n m (AddMonoidHom.id _) (planeWave q) 1 j)))
       fun p' _ ↦ P.levelSplitFormSymbol n j s p' := by
-  have hδ := P.isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one n j hj hs hpos hQ
+  have hδ := P.isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one n j hj hs hpos
   have hR := P.isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one n j hj
   -- `Δ̃_j(1)` and `1 - Q(1)` commute with the translations
   have hδi (m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :=
