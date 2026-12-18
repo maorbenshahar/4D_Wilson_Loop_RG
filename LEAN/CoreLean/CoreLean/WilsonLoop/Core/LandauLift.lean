@@ -1,6 +1,7 @@
 import CoreLean.AverageHoloLogRel
 import CoreLean.WilsonLoop.Core.AliasField
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+import CoreLean.WilsonLoop.Core.LandauFieldLinear
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
@@ -24,11 +25,15 @@ logarithm of a configuration (`configLog`) being total; for `B` near `0` it is `
 ## Main definitions
 
 * `configLog hG U`: the field `(1/i) log U` of a configuration, projected on `𝔤` bond by bond.
+* `ZeroCouplingSetting.chainTorus P n m`: the torus sequence of the step `n + 1`, with the single
+  layer `T^{(n+1)}`, on which `U(B)` is read.
 * `ZeroCouplingSetting.landauLift P n m B`: `B_0(B) = (1/i) log U(B)` on the fine lattice.
 
 ## Main statements
 
 * `configLog_eq_proj_logRel`: `configLog` is the projection of upstream's `logRel 1`.
+* `configLog_cast`, `configLog_moveC_one_apply`: the logarithm commutes with the transport of the
+  sizes, and `log e^{iX} = X` projected on `𝔤` for `‖X‖ < log 2`.
 * `configLog_one`, `configLog_translate`, `toConfig_expField_configLog`: `log 1 = 0`; the
   logarithm commutes with the translations; `e^{i log U} = U` for `U` with values in `G` near `1`.
 * `ZeroCouplingSetting.eventually_landauLift_zero`,
@@ -41,8 +46,13 @@ logarithm of a configuration (`configLog`) being total; for `B` near `0` it is `
 * `ZeroCouplingSetting.eventually_criticalField_chainLandauConfig`: `U(B)` is critical near `0`.
 * `ZeroCouplingSetting.curvaturePairing_fderiv_landauLift_eq_zero`: `DB_0(0)` takes its values
   among the critical fields of `Q_{n+1}`.
+* `ZeroCouplingSetting.eventually_fderiv_landauLift_apply`: `DB_0(0) = a₀H ℓ` projected on `𝔤`,
+  `H` the derivative of the Landau-gauge field at `0` and `ℓ` the rows on the torus sequence.
+* `ZeroCouplingSetting.eventually_smul_levelAverage_fderiv_landauLift`:
+  `L^{n+1} Q_{n+1} DB_0(0) = id`, from the linearised constraint `Q(1) H = a_{n+1}^{-1}`
+  (`RetainedVariational.IsTrivialLandauFamily.Qseq_oneC_fderiv_apply`).
 * `ZeroCouplingSetting.exists_levelAverage_comp_fderiv_landauLift_eq`: the constraint
-  `(L^{n+1} Q_{n+1} - dΛ) ∘ DB_0(0) = id`; **sorried**.
+  `(L^{n+1} Q_{n+1} - dΛ) ∘ DB_0(0) = id`, with `Λ = 0`.
 * `ZeroCouplingSetting.fderiv_landauLift_eq_piExtend`: `DB_0(0)` acts on the components alike;
   **sorried**.
 * `ZeroCouplingSetting.exists_fderiv_landauLift_eq_piExtend`: **`S-lem:level-lift`(ii)**, the
@@ -123,6 +133,23 @@ theorem toConfig_expField_configLog {r : ℝ} (hr : G.IsLogRadius r) {U : Config
   change ((LieSpace.expChart (LieSpace.proj hG _) : G.carrier) : GLN) = _
   rw [← e, LieSpace.expChart_logChart hG hr (W := ⟨U μ x, hU μ x⟩) (h1 μ x)]
 
+/-- **The logarithm commutes with the transport along an equality of sizes** (`Config.cast`,
+`formCast`). -/
+theorem configLog_cast {n' : ℕ} (h : n = n') (U : Config N n) :
+    configLog hG (U.cast h) = formCast (LieSpace hG) h (configLog hG U) := by
+  funext b
+  simp only [configLog_apply, formCast_apply, Config.cast_apply_eq]
+
+/-- **`log e^{iX} = X`, projected on `𝔤`**, at a bond where `‖X‖ < log 2` (`LogM_exp`), for the
+configuration `e^{iX}` of a form `X` with values in `M_N(ℂ)` (`AverageHolo.moveC`). -/
+theorem configLog_moveC_one_apply [NeZero n] (X : Form1 N n) (b : Fin 4 × Site n)
+    (hX : ‖X b.1 b.2‖ < Real.log 2) :
+    configLog hG (AverageHolo.moveC 1 X) b = LieSpace.proj hG (X b.1 b.2) := by
+  have hIX : ‖Complex.I • X b.1 b.2‖ < Real.log 2 := by
+    rwa [norm_smul, Complex.norm_I, one_mul]
+  rw [configLog_apply, AverageHolo.moveC, Pi.one_apply, Pi.one_apply, mul_one, CoreLean.expU_val,
+    LogM_exp hIX, smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
+
 /-- **The logarithm is real analytic along a real analytic family of configurations at `1`**
 (`analyticOnNhd_LogM`). -/
 theorem analyticAt_configLog [NeZero n] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -144,6 +171,14 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L)
+
+/-- **The torus sequence of the step `n + 1`** on the torus `𝕋_m` of the chain: the sequence
+`𝕋 = Ω_1 = ⋯ = Ω_{n+1}` with the single layer `Γ_{n+1} = T^{(n+1)}` (`DomainSeq.torus`), on which
+the configuration in the Landau gauge `U(B)` is read (`chainLandauConfig`). -/
+abbrev chainTorus (n m : ℕ) :
+    DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R :=
+  DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
+    (P.succ_le_chainScales_k m (Fin.last n))
 
 /-- **The lift in the Landau gauge to the fine lattice** (Supplement `S-lem:level-lift`, the lift
 `B_0 = a₀𝓗_k` of the level `0`): `B_0(B) = (1/i) log U(B)` (`configLog`), bond by bond on the fine
@@ -279,18 +314,151 @@ theorem curvaturePairing_fderiv_landauLift_eq_zero [ConnectedSpace G.carrier] :
   filter_upwards [hC n m, hE n m hm] with B hc he
   exact he ▸ hc
 
+/-- **The derivative of the lift in the Landau gauge is `a₀H`** (Supplement `S-lem:level-lift`(iii)
+at `j = 0`: "for `j = 0` it is `a₀H_k`", with (ii): `H_k` is the derivative of `𝓗_k` at `0`): in the
+regime, on every torus of the chain, `DB_0(0) B` is at every bond `b` of the fine lattice the
+projection on `𝔤` of `a₀ (H ℓB)(b)`, where `ℓB` are the rows of `B` on the torus sequence
+(`DomainSeq.layerRows`) and `H = D𝓗(0)` is the derivative of the Landau-gauge field
+(`RetainedVariational.trivialLandauField`), read on the fine lattice of the torus sequence.
+
+Near `0` the lift is `B_0(B) = a₀𝓗(ℓB)` projected on `𝔤` bond by bond
+(`configLog_moveC_one_apply`, `configLog_cast`), `𝓗` being continuous at `0` where it vanishes. -/
+theorem eventually_fderiv_landauLift_apply [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          LieSpace G.lieInput_of_compactSpace) (b : Fin 4 × Site (P.chainScales n m).size),
+        (fderiv ℝ (P.landauLift n m) 0 B : Fin 4 × Site (P.chainScales n m).size →
+            LieSpace G.lieInput_of_compactSpace) b = LieSpace.proj G.lieInput_of_compactSpace
+          ((PairConcrete.aC (P.chainTorus n m).toSeqDom •
+            fderiv ℂ (RetainedVariational.trivialLandauField (P.chainTorus n m).toSeqDom
+                G.lieInput_of_compactSpace) 0
+              ((P.chainTorus n m).layerRows G.lieInput_of_compactSpace (n + 1) B) :
+              Form1 N (SequenceAverages.N0 (P.chainTorus n m).toSeqDom))
+            b.1 (b.2.cast (P.chainTorus n m).size_eq_N0)) := by
+  obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
+    G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
+    with P hMc n m B b
+  set D := P.chainTorus n m
+  obtain ⟨hφ, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
+  set φ := RetainedVariational.trivialLandauField D.toSeqDom G.lieInput_of_compactSpace
+  set ℓ := D.layerRows G.lieInput_of_compactSpace (n + 1)
+  have h : (P.chainScales n m).size = SequenceAverages.N0 D.toSeqDom := D.size_eq_N0
+  -- the projection on `𝔤` of the forms of the fine lattice of the torus sequence
+  let Ψ : Form1 N (SequenceAverages.N0 D.toSeqDom) →L[ℝ]
+      (Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) :=
+    ContinuousLinearMap.pi fun b ↦ (LieSpace.projL G.lieInput_of_compactSpace).comp
+      ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Site (SequenceAverages.N0 D.toSeqDom) ↦
+          Mat) (b.2.cast h)).comp
+        (ContinuousLinearMap.proj (R := ℝ)
+          (φ := fun _ : Fin 4 ↦ Site (SequenceAverages.N0 D.toSeqDom) → Mat) b.1))
+  -- `a₀𝓗` along the rows of `B`
+  have hg : HasFDerivAt (fun B ↦ PairConcrete.aC D.toSeqDom • φ (ℓ B))
+      (PairConcrete.aC D.toSeqDom • ((fderiv ℂ φ 0).restrictScalars ℝ ∘L ℓ)) 0 := by
+    have h1 := hφ.1.differentiableAt.hasFDerivAt.restrictScalars ℝ
+    exact (HasFDerivAt.comp 0 (by rw [map_zero]; exact h1) (ℓ.hasFDerivAt (x := 0))).const_smul
+      (PairConcrete.aC D.toSeqDom)
+  have hg0 : Tendsto (fun B ↦ PairConcrete.aC D.toSeqDom • φ (ℓ B)) (𝓝 0) (𝓝 0) := by
+    simpa [hφ.2.1] using hg.continuousAt.tendsto
+  -- near `0` the lift is `a₀𝓗` projected on `𝔤`
+  have hev : P.landauLift n m =ᶠ[𝓝 0] fun B ↦ Ψ (PairConcrete.aC D.toSeqDom • φ (ℓ B)) := by
+    filter_upwards [hg0.eventually (Metric.ball_mem_nhds 0 (Real.log_pos one_lt_two))] with B hB
+    funext b
+    have hU : RetainedVariational.trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace (ℓ B) =
+        AverageHolo.moveC 1 (PairConcrete.aC D.toSeqDom • φ (ℓ B)) := by
+      rw [RetainedVariational.trivialLandauConfig, RelativeAverage.oneC_eq_one]
+    refine (congrFun (configLog_cast G.lieInput_of_compactSpace h.symm
+      (RetainedVariational.trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace (ℓ B)))
+        b).trans ?_
+    exact (congrArg (fun U ↦ configLog G.lieInput_of_compactSpace U (b.1, b.2.cast h)) hU).trans
+      (configLog_moveC_one_apply _ _ (b.1, b.2.cast h)
+        (((norm_le_pi_norm (_ : Site _ → Mat) _).trans (norm_le_pi_norm _ b.1)).trans_lt
+          (mem_ball_zero_iff.1 hB)))
+  rw [((Ψ.hasFDerivAt.comp 0 hg).congr_of_eventuallyEq hev).fderiv]
+  rfl
+
+/-- **The derivative of the lift in the Landau gauge inverts the average** (Supplement
+`S-lem:level-lift`(ii), (iii) at the level `n + 1`: `a_{n+1} Q_{n+1} H_{n+1} = id`, and
+`DB_0(0) = a₀H_{n+1}`): in the regime, on every torus of the chain,
+`L^{n+1} Q_{n+1} DB_0(0) B = B` for every field `B` of `T^{(n+1)}`.
+
+`DB_0(0) = a₀H` projected on `𝔤` (`eventually_fderiv_landauLift_apply`), and
+`Q(1) H B = a_{n+1}^{-1} B` on the bonds of the single layer
+(`RetainedVariational.IsTrivialLandauFamily.Qseq_oneC_fderiv_apply`), where `Q(1)` reads `Q_{n+1}`
+(`DomainSeq.Qseq_oneC_eq_levelAverage`), with `a₀/a_{n+1} = L^{-(n+1)}`; the projection on `𝔤`
+commutes with `Q_{n+1}` (`Scales.comp_levelAverage`).  Unlike the lift of the minimiser in the
+axial gauge, no gradient appears. -/
+theorem eventually_smul_levelAverage_fderiv_landauLift [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          LieSpace G.lieInput_of_compactSpace,
+        (((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ) •
+            (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
+              ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _))
+              (fderiv ℝ (P.landauLift n m) 0 B) = B := by
+  obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
+    G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
+    eventually_fderiv_landauLift_apply] with P hMc hd n m B
+  set D := P.chainTorus n m
+  obtain ⟨hφ, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
+  set φ := RetainedVariational.trivialLandauField D.toSeqDom G.lieInput_of_compactSpace
+  set ℓ := D.layerRows G.lieInput_of_compactSpace (n + 1)
+  have h : (P.chainScales n m).size = SequenceAverages.N0 D.toSeqDom := D.size_eq_N0
+  funext b
+  -- `Q(1)` reads `Q_{n+1}` at the bond `c` of `b`
+  have hk : n + 1 ≤ (P.chainScales n m).k := P.succ_le_chainScales_k m (Fin.last n)
+  set Y := PairConcrete.aC D.toSeqDom • fderiv ℂ φ 0 (ℓ B)
+  let A : Fin 4 × Site (P.chainScales n m).size → Mat := fun b ↦ Y b.1 (b.2.cast h)
+  have hb : b ∈ D.layerBonds (n + 1) hk := DomainSeq.mem_torus_layerBonds.2 rfl
+  set c := D.toLBond hk b hb
+  have hA : (fun μ x ↦ A (μ, x.cast D.size_eq_N0.symm)) = Y := by
+    funext μ x
+    exact congrArg (Y μ) (Site.cast_cast_symm h x)
+  have hℓc : ℓ B c = LieSpace.val (B b) := by
+    change D.layerRows _ (n + 1) B c = _
+    rw [DomainSeq.layerRows_apply, D.lieRows_toLBond _ hk b hb, Pi.single_eq_same]
+  have hQ := D.Qseq_oneC_eq_levelAverage A c
+  rw [hA, D.lbondSite_toLBond, map_smul, Pi.smul_apply,
+    hφ.Qseq_oneC_fderiv_apply ℓ (fun _ c ↦ D.lieRows_mem_lie _ c)
+      (fun _ c c' hlt ↦ absurd hlt (by
+        have h₁ := DomainSeq.scale_torus c
+        have h₂ := DomainSeq.scale_torus c'
+        omega))
+      B c, hℓc] at hQ
+  have hAv : (P.chainScales n m).levelAverage Mat (n + 1) (hk.trans (Nat.le_add_left _ _)) A b =
+      PairConcrete.aC D.toSeqDom • ((c.ac : ℝ) : ℂ)⁻¹ • LieSpace.val (B b) :=
+    hQ.symm
+  -- `a₀ / a_{n+1} = L^{-(n+1)}`
+  have hL : ((((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ)) ≠ 0 :=
+    Nat.cast_ne_zero.2 (pow_ne_zero _ (P.chainScales n m).L_pos.ne')
+  have hs : PairConcrete.aC D.toSeqDom • ((c.ac : ℝ) : ℂ)⁻¹ • LieSpace.val (B b) =
+      ((((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ)⁻¹) • LieSpace.val (B b) := by
+    rw [smul_smul, ← Complex.coe_smul]
+    congr 1
+    have ha : ((SequenceAverages.a0 D.toSeqDom : ℝ) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos D.toSeqDom).ne'
+    have hL' : ((P.chainScales n m).L : ℂ) ≠ 0 :=
+      Nat.cast_ne_zero.2 (P.chainScales n m).L_pos.ne'
+    change ((SequenceAverages.a0 D.toSeqDom : ℝ) : ℂ) *
+      (((((P.chainScales n m).L : ℝ) ^ (n + 1) * SequenceAverages.a0 D.toSeqDom : ℝ)) : ℂ)⁻¹ = _
+    push_cast
+    field_simp
+  have e := congrFun (Scales.comp_levelAverage (LieSpace.proj G.lieInput_of_compactSpace)
+    (hk.trans (Nat.le_add_left _ _)) A) b
+  have hDB : fderiv ℝ (P.landauLift n m) 0 B = LieSpace.proj G.lieInput_of_compactSpace ∘ A :=
+    funext (hd n m B)
+  rw [Pi.smul_apply, hDB, ← e, Function.comp_apply, hAv, hs, map_smul, LieSpace.proj_val, smul_smul,
+    mul_inv_cancel₀ hL, one_smul]
+
 /-- **The derivative of the lift in the Landau gauge inverts the average up to a gradient**
 (Supplement `S-lem:level-lift`(ii),(iii) at the level `n + 1`: `a_{n+1} Q_{n+1} H_{n+1} = id`,
 from `Q_k H_k B = B`): in the regime, on every torus of the chain which admits the step `n + 1`,
 there is a linear map `Λ` from the fields of the fine lattice to the `0`-forms of `T^{(n+1)}` with
-`(L^{n+1} Q_{n+1} - dΛ) ∘ DB_0(0) = id`.
-
-**Sorried.**  The source: the relative average of the Landau critical field is the constraint of
-the data, `X(𝓗(𝔟_Y)) = 𝔟_Y` (`LandauCriticalField.relativeAverage_eq`), whose derivative at `0` is
-the identity on the rows up to the remainder, of the second order; the relative average at `1`
-is `Q(1)` (`RetainedUnit.relativeAverage`), which reads `Q_{n+1}` on the layers of the torus
-sequence.  Equivalently, `M^{n+1}(U(B))` is `e^{iB}` up to a gauge transformation, as for the moved
-minimiser (`exists_levelAverage_comp_fderiv_fineLift_eq`). -/
+`(L^{n+1} Q_{n+1} - dΛ) ∘ DB_0(0) = id`.  This is the form of the constraint of the fine lift of
+the moved minimiser (`exists_levelAverage_comp_fderiv_fineLift_eq`), which
+`Scales.exists_piExtend_piScalarPart_planeWaveField` reads; for the lift in the Landau gauge
+`Λ = 0` (`eventually_smul_levelAverage_fderiv_landauLift`). -/
 theorem exists_levelAverage_comp_fderiv_landauLift_eq [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -301,10 +469,11 @@ theorem exists_levelAverage_comp_fderiv_landauLift_eq [ConnectedSpace G.carrier]
                   ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) -
               bondGradient (LieSpace G.lieInput_of_compactSpace) ∘ₗ Λ) ∘ₗ
             (fderiv ℝ (P.landauLift n m) 0).toLinearMap = LinearMap.id := by
-  -- planned: differentiate the relative average of the Landau critical field, which reads the
-  -- lift through upstream's exponent relative to `1` (`RetainedUnit.logRel`)
-  have _ := @configLog_eq_proj_logRel
-  sorry
+  filter_upwards [eventually_smul_levelAverage_fderiv_landauLift] with P hP n m _
+  refine ⟨0, LinearMap.ext fun B ↦ ?_⟩
+  simp only [LinearMap.comp_zero, sub_zero, LinearMap.comp_apply, LinearMap.smul_apply,
+    LinearMap.id_apply, ContinuousLinearMap.coe_coe]
+  exact hP n m B
 
 /-- **The derivative of the lift in the Landau gauge acts on the components alike** (Supplement
 `S-lem:level-lift`(ii): `DB_0(0) = a₀H_k`, and at the trivial configuration every operator of the
@@ -312,11 +481,17 @@ Landau gauge is `A ⊗ id_𝔤`): in the regime, on every torus of the chain whi
 `n + 1`, `DB_0(0)` is the extension (`LinearMap.piExtend`) of its scalar part
 (`LinearMap.piScalarPart`).
 
-**Sorried.**  Two routes: the operators which define `𝓗` (the Landau gauge, the relative average,
-the constraint, the current) commute with the constant gauge transformations, so that by the
-uniqueness of the Landau critical field `B_0(Ad_w B) = Ad_w B_0(B)` and, for a simple group,
-`fderiv_eq_piExtend` applies (as `exists_trivialLandauField_translate` for the translations); or,
-without simplicity, the linearisation at the trivial configuration is `H_k ⊗ id_𝔤`.
+**Sorried.**  `DB_0(0)` is `a₀H ℓ` projected on `𝔤` (`eventually_fderiv_landauLift_apply`), and
+`H = D𝓗(0)` satisfies three linear conditions, each of which acts on the components alike: the
+constraint `Q(1) H ℓ = a_{n+1}^{-1} ℓ`
+(`RetainedVariational.IsTrivialLandauFamily.Qseq_oneC_fderiv_apply`), the linearised Landau gauge
+`R(1) D^*(1) H ℓ = 0` (`RetainedVariational.IsTrivialLandauFamily.inLandauGauge_fderiv`), and the
+criticality (`curvaturePairing_fderiv_landauLift_eq_zero`).  What remains is the uniqueness of the
+solution of these three conditions at the trivial configuration (the fields with
+`Q(1)X = 0` and `⟨∂X, ∂δ⟩ = 0` for `δ ∈ ker Q(1)` are the gradients `dω` with `Q(1) dω = 0`
+(`Scales.exists_eq_add_bondGradient_of_isMinOn`), and the Landau gauge leaves only `0`), and the
+componentwise action of `R(1)` and `D^*(1)`.  Alternatively, for a simple group, the covariance of
+`𝓗` under the constant gauge transformations and `fderiv_eq_piExtend`.
 
 For `𝔤 ≠ 0` this is equivalent to the first conjunct of `exists_fderiv_landauLift_eq_piExtend`
 (`LinearMap.piScalarPart_piExtend`); the split is genuine, the second conjunct being proved from
@@ -327,6 +502,11 @@ theorem fderiv_landauLift_eq_piExtend [ConnectedSpace G.carrier] :
         (fderiv ℝ (P.landauLift n m) 0).toLinearMap =
           LinearMap.piExtend (LieSpace G.lieInput_of_compactSpace)
             (LinearMap.piScalarPart (fderiv ℝ (P.landauLift n m) 0).toLinearMap) := by
+  -- planned: `DB_0(0) = a₀H ℓ`, and `H` is the unique solution of three conditions which act on
+  -- the components alike: the constraint, the Landau gauge and the criticality
+  have _ := @eventually_fderiv_landauLift_apply
+  have _ := @RetainedVariational.IsTrivialLandauFamily.Qseq_oneC_fderiv_apply.{0}
+  have _ := @RetainedVariational.IsTrivialLandauFamily.inLandauGauge_fderiv.{0}
   sorry
 
 /-- **The derivative of the lift in the Landau gauge** (Supplement `S-lem:level-lift`(ii): "the
