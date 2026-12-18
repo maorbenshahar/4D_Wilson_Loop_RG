@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.Proof.ConditionalWord
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.WLConstruction
 import CoreLean.WilsonLoop.Core.ExplicitConditions
+import CoreLean.WilsonLoop.Core.MinimiserPairs
 import CoreLean.WilsonLoop.Proof.TermPolarisation
 
 /-!
@@ -309,6 +310,14 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @IsLayerPairRep.mem_layerPairSpace_of_plusBounds
   have _ := @IsLayerPairRep.plusBounds_of_scaledBounds
   have _ := @IsLayerPairRep.gauge
+  -- the pairs of the constructions: the moved pairs of `eq:moved-pair` with the numbers of
+  -- `eq:shift-domain` (iii), the free-field pairs (iv), and the minimisers (i), which are gauge
+  -- transforms of moved pairs over the base
+  have _ := @PairOn.IsMovedPair
+  have _ := @PairOn.IsFreeFieldPair
+  have _ := @PairOn.move_ofCurrent_J
+  have _ := @RetainedVariational.IsBackgroundFieldOn.ofCurrent_J
+  have _ := @ofCurrent_zoneE_J
   sorry
 
 end WilsonLoop

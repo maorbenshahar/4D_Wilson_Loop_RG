@@ -185,6 +185,7 @@ import CoreLean.WilsonLoop.Core.CurrentDeterminant
 import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
+import CoreLean.WilsonLoop.Core.CurrentLocality
 import CoreLean.WilsonLoop.Core.CurrentSplit
 import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 import CoreLean.WilsonLoop.Core.CurrentTaylor
@@ -489,6 +490,7 @@ import CoreLean.WilsonLoop.Core.MinimiserDilation
 import CoreLean.WilsonLoop.Core.MinimiserExistence
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.MinimiserLocality
+import CoreLean.WilsonLoop.Core.MinimiserPairs
 import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
@@ -498,6 +500,7 @@ import CoreLean.WilsonLoop.Core.MomentumScales
 import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
+import CoreLean.WilsonLoop.Core.MovedPairs
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.NormalisedWeight

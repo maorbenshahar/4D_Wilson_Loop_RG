@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CovariantInsertion
+import CoreLean.WilsonLoop.Core.CurrentLocality
 import CoreLean.WilsonLoop.Core.LocalisationNumbers
 import CoreLean.WilsonLoop.Core.WordExpansionStep
 
@@ -36,7 +37,8 @@ the configuration of integration).
 ## Main statements
 
 * `CoreLean.WilsonLoop.PairOn.ofCurrent_congr`: the pair of a configuration on `X` reads the
-  configuration within the distance `1` of `X` only (`current_congr_of_eqOnBondsIn`).
+  configuration within the distance `1` of `X` only (`current_congr_of_eqOnBondsIn`,
+  `Core/CurrentLocality.lean`).
 * `CoreLean.WilsonLoop.LocalisationField.IsLocal.dependsOnTouching_movedPair`,
   `CoreLean.WilsonLoop.LocalisationField.IsLocal.dependsOnTouching_movedPair_meeting`: at a local
   field the moved pair on `X` reads the components touching the cubes which meet `siteNbhd X 1`.
@@ -111,20 +113,6 @@ variable {N n : ℕ} {G : GaugeGroup N}
 section Current
 
 variable [NeZero n]
-
-/-- **The current at an inner bond reads the configuration on the bonds of the set only**: if two
-configurations agree on the bonds of `D` (`EqOnBondsIn`), their currents agree at the bonds of `D`
-all of whose plaquettes lie in `D` (`innerBondsIn`, Core `def:support`(i)), since the current
-`J(U)(μ, x)` reads the plaquettes `p_{νμ}(x)`, `p_{νμ}(x - e_ν)` and the bonds `(ν, x - e_ν)`
-(`current_congr`). -/
-theorem current_congr_of_eqOnBondsIn (a : ℂ) (hG : G.LieInput) {D : Finset (Site n)}
-    {U U' : Config N n} (h : EqOnBondsIn D U U') {b : Fin 4 × Site n} (hb : b ∈ innerBondsIn D) :
-    current a hG U b.1 b.2 = current a hG U' b.1 b.2 := by
-  refine current_congr a hG fun ν hν ↦ ?_
-  obtain ⟨h₁, h₂⟩ := mem_innerBondsIn.1 hb ν hν
-  obtain ⟨hx, hxν, -, -⟩ := plaqCorners_subset_iff.1 h₂
-  exact ⟨plaq_congr_of_bondsIn h h₁, plaq_congr_of_bondsIn h h₂,
-    h (ν, b.2 - unit n ν) (mem_bondsIn.2 ⟨hx, hxν⟩)⟩
 
 /-- The corners of a plaquette `p_{νμ}(y)`, `ν ≠ μ`, with a corner in `X`, lie within the
 `ℓ^∞`-distance `1` of `X` (`touch_of_corners`). -/

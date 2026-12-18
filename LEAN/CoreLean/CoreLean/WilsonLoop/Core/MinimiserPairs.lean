@@ -1,0 +1,142 @@
+import CoreLean.NearDerivBase
+import CoreLean.WilsonLoop.Core.BackgroundField
+import CoreLean.WilsonLoop.Core.MovedPairs
+
+/-!
+# The pairs of the minimisers are gauge transforms of moved pairs
+
+The pairs of the kind (i) of Core `def:evaluation-pairs` (`Continuum Limit Drafts/BALABAN_CORE.tex`)
+are the restrictions of the pairs `(U(B), J(U(B)))` of the configurations
+`U(B) = (e^{ia₀ℋ(𝔟_B)}U₀)^{w_B}` of `thm:background-field`(iii), for complex data `B` with values
+in `𝔤^c`.  This file shows that these pairs are the gauge transforms by `w_B` of the moved pairs of
+the pair of `U₀` by `ℋ(𝔟_B)` with `ψ' = 0` (`eq:moved-pair`), the second entries at the interior
+bonds of the domain (Core, the proofs of `prop:near-derivatives`(v) and `prop:polarisation`(i):
+"the moved pair over the trivial pair is `(e^{ia₀𝐀}, J(e^{ia₀𝐀}))`"); so the bounds of
+`eq:shift-domain` of `ℋ(𝔟_B)` place them among the pairs of the constructions.  Two families of
+such configurations are read:
+
+* the background fields at a base `(V₀, U₀)` (`RetainedVariational.IsBackgroundFieldOn`), at every
+  base, in particular at the trivial base on the tori of the chains, where for real `B` the
+  configuration `U(B)` is the moved minimiser of the torus;
+* upstream's charts at the trivial pair (`RetainedSmallField.ZoneChart`, with the field
+  `zoneH c B = ℋ(B)` and the configuration `zoneE c B = e^{ia₀ℋ(B)}`), on which upstream proves
+  `prop:near-derivatives`.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.moveC_smul_eq_expMul`: upstream's `AverageHolo.moveC U (a • A)` is
+  `e^{iaA} U` (`expMul`).
+* `CoreLean.RetainedVariational.IsBackgroundFieldOn.ofCurrent_U`,
+  `CoreLean.RetainedVariational.IsBackgroundFieldOn.ofCurrent_J`: the pair of `U(B)` on `X` is the
+  gauge transform by `w_B` of the moved pair of the pair of `U₀` by `ℋ(𝔟_B)` with `ψ' = 0`, for
+  complex `B` in the polydisc.
+* `CoreLean.WilsonLoop.zoneE_eq_expMul`: `zoneE c B = e^{ia₀ ℋ(B)}`, the trivial configuration
+  moved by `zoneH c B`.
+* `CoreLean.WilsonLoop.ofCurrent_zoneE_U`, `CoreLean.WilsonLoop.ofCurrent_zoneE_J`: the pair of
+  `zoneE c B` on `X` is the moved pair of the trivial pair by `ℋ(B)` with `ψ' = 0`.
+
+## References
+
+* Core `def:evaluation-pairs`(i), `thm:background-field`(iii), `eq:moved-minimiser`,
+  `eq:current-covariance`, `prop:near-derivatives`(v), `prop:polarisation`(i), `eq:moved-pair`.
+-/
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+open RetainedSmallField Lattices SeqDom SequenceAverages SequenceIndex PairConcrete
+  RetainedVariational
+
+variable {N n : ℕ} [NeZero N] {G : GaugeGroup N}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+omit [NeZero N] in
+/-- **Upstream's moved configuration is `e^{iaA} U`**: `AverageHolo.moveC U (a • A)`, with the
+values `e^{i(a A)(b)} U(b)`, is `expMul a A U`. -/
+theorem moveC_smul_eq_expMul (a : ℂ) (U : Config N n) (A : Form1 N n) :
+    AverageHolo.moveC U (a • A) = expMul a A U := by
+  ext1 μ
+  ext1 x
+  simp only [AverageHolo.moveC, CoreLean.expMul, Pi.smul_apply, smul_smul, Complex.I_mul]
+
+variable {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S} {Z : Set (Tor (ellT S.L S.mT))}
+  {j : ℕ} {hj : j ≤ S.k}
+
+/-- **The configuration of a chart is the trivial configuration moved by its field**:
+`zoneE c B = e^{ia₀ℋ(B)}`, `ℋ(B) = zoneH c B` (Core `thm:background-field`(iii) at the trivial
+pair). -/
+theorem zoneE_eq_expMul (c : ZoneChart S Q Z j hj) (B : LBond (zoneT S Q Z j hj) → Mat) :
+    zoneE c B = expMul (aC (zoneT S Q Z j hj)) (zoneH c B) 1 := by
+  refine (moveC_smul_eq_expMul (n := SequenceAverages.N0 S) _ _ _).trans (congrArg _ ?_)
+  funext μ x
+  simp only [supportedConfigValue, zoneOne, restrictSupport]
+  split_ifs <;> rfl
+
+/-- **The first entry of the pair of a chart is that of the moved trivial pair** (Core
+`def:evaluation-pairs`(i) over the trivial gauge field). -/
+theorem ofCurrent_zoneE_U (c : ZoneChart S Q Z j hj) (B : LBond (zoneT S Q Z j hj) → Mat)
+    (a : ℂ) (X : Finset (Site (SequenceAverages.N0 S))) (b : bondsIn X) :
+    (PairOn.ofCurrent a hG X (zoneE c B)).U b =
+      ((PairOn.trivial : PairOn N X).move (aC (zoneT S Q Z j hj)) hG (zoneH c B) 0).U b := by
+  rw [zoneE_eq_expMul]
+  rfl
+
+/-- **The second entry of the pair of a chart is that of the moved trivial pair** at the interior
+bonds of `X` (Core `def:evaluation-pairs`(i) over the trivial gauge field; the proof of
+`prop:near-derivatives`(v)): `J(e^{ia₀ℋ(B)})` is the second entry of the move of the trivial pair by
+`ℋ(B)` with `ψ' = 0`, at the spacing `a₀` of the chart. -/
+theorem ofCurrent_zoneE_J (c : ZoneChart S Q Z j hj) (B : LBond (zoneT S Q Z j hj) → Mat)
+    (X : Finset (Site (SequenceAverages.N0 S))) (b : bondsIn X) (hb : b.1 ∈ innerBondsIn X) :
+    (PairOn.ofCurrent (aC (zoneT S Q Z j hj)) hG X (zoneE c B)).J b =
+      ((PairOn.trivial : PairOn N X).move (aC (zoneT S Q Z j hj)) hG (zoneH c B) 0).J b := by
+  refine Eq.trans ?_ (PairOn.trivial_move_J (n := SequenceAverages.N0 S) (A := zoneH c B) b hb).symm
+  rw [zoneE_eq_expMul]
+  rfl
+
+end WilsonLoop
+
+namespace RetainedVariational
+
+open Lattices SequenceIndex PairConcrete WilsonLoop
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {hG : G.LieInput}
+  {aV0 r ε' B₃ B₆ B₆' δ₂ βb : ℝ}
+  {V₀ : LBond S → (Matrix (Fin N) (Fin N) ℂ)ˣ} {U₀ : Config N (SequenceAverages.N0 S)}
+  {φ : (LBond S → Matrix (Fin N) (Fin N) ℂ) → Form1 N (SequenceAverages.N0 S)}
+  {w : (LBond S → Matrix (Fin N) (Fin N) ℂ) → Site (SequenceAverages.N0 S) →
+    (Matrix (Fin N) (Fin N) ℂ)ˣ}
+
+/-- **The pair of the configuration of a background field**, first entry (Core
+`def:evaluation-pairs`(i), `thm:background-field`(iii)): the first entry of the pair of
+`U(B) = (e^{ia₀φ(B)}U₀)^{w(B)}` on `X` is that of the gauge transform by `w(B)` of the moved pair
+of the pair of `U₀` by `φ(B)` with `ψ' = 0`. -/
+theorem IsBackgroundFieldOn.ofCurrent_U
+    (_h : IsBackgroundFieldOn S hG aV0 V₀ U₀ r ε' B₃ B₆ B₆' δ₂ βb φ w)
+    (B : LBond S → Matrix (Fin N) (Fin N) ℂ) (X : Finset (Site (SequenceAverages.N0 S)))
+    (b : bondsIn X) :
+    (PairOn.ofCurrent (aC S) hG X ((AverageHolo.moveC U₀ (aC S • φ B)).gauge (w B))).U b =
+      (((PairOn.ofCurrent (aC S) hG X U₀).move (aC S) hG (φ B) 0).gauge (w B)).U b := by
+  rw [moveC_smul_eq_expMul]
+  exact PairOn.ofCurrent_gauge_expMul_U _ _ _ b
+
+/-- **The pair of the configuration of a background field**, second entry (Core
+`def:evaluation-pairs`(i), `thm:background-field`(iii), `eq:current-covariance`): for complex `B`
+in the polydisc, at an interior bond of `X` the second entry of the pair of
+`U(B) = (e^{ia₀φ(B)}U₀)^{w(B)}` is that of the gauge transform by `w(B)` of the moved pair of the
+pair of `U₀` by `φ(B)` with `ψ' = 0`, since `w(B)` takes its values in `G^c`. -/
+theorem IsBackgroundFieldOn.ofCurrent_J
+    (h : IsBackgroundFieldOn S hG aV0 V₀ U₀ r ε' B₃ B₆ B₆' δ₂ βb φ w)
+    {B : LBond S → Matrix (Fin N) (Fin N) ℂ} (hB : B ∈ rowPolydiscC G (LBond S) r)
+    (X : Finset (Site (SequenceAverages.N0 S))) (b : bondsIn X) (hb : b.1 ∈ innerBondsIn X) :
+    (PairOn.ofCurrent (aC S) hG X ((AverageHolo.moveC U₀ (aC S • φ B)).gauge (w B))).J b =
+      (((PairOn.ofCurrent (aC S) hG X U₀).move (aC S) hG (φ B) 0).gauge (w B)).J b := by
+  rw [moveC_smul_eq_expMul]
+  exact PairOn.ofCurrent_gauge_expMul_J _ _ (h.gauge_mem_complexified B hB) b hb
+
+end RetainedVariational
+
+end CoreLean
