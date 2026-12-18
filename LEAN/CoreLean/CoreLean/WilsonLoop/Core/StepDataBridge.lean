@@ -1,5 +1,6 @@
 import CoreLean.RetainedUnitLinearisingStep
 import CoreLean.WilsonLoop.Core.MeanChainsRegular
+import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 
@@ -159,15 +160,15 @@ theorem IsStepSetting.isStepSequence (hset : D.IsStepSetting hr hG a₀v a₁v B
 omit [NeZero N] in
 /-- **The background of a step is upstream's regular field with the constant `B₃ ε₁`** (Core,
 `thm:minimiser`(i): `U_{n+1} ∈ 𝔘(B₃ ε₁)`): in the setting of a step with
-`L ≤ M_c`, `0 ≤ B₃` and `ε₁ ≤ a^v_1`, for every transport rule
-(`IsStepSetting.mem_regularFields_stepBackgroundField`, `restrict_univ_mem_regularFields_iff`). -/
+`L ≤ M_c`, `0 ≤ B₃` and `ε₁ ≤ a^v_1`, for every transport rule: the background is minimal
+(`IsStepSetting.isMinimal_stepBackgroundField`, `MinimalOrbit.regularField_of_isMinimal`). -/
 theorem IsStepSetting.regularField_stepBackground
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
     (hε₁ : ε₁ ≤ a₁v) (𝔱 : TransportRule G S) :
     RegularField D.toSeqDom hG ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0)
       (B₃ * ε₁) :=
-  (restrict_univ_mem_regularFields_iff hG (mul_nonneg hB₃ hset.nonneg) _).1
-    (hset.mem_regularFields_stepBackgroundField hLMc hε₁ 𝔱)
+  hset.minimalOrbit.regularField_of_isMinimal hB₃ hset.nonneg hε₁ hset.isRegularData
+    (hset.isMinimal_stepBackgroundField hLMc hε₁ 𝔱)
 
 /-- **The background of a step has the data `V`** (Core, `def:step-setting`(iii), `def:minimal`:
 `U_{n+1} ∈ 𝔙(V)`): in the setting of a step with `L ≤ M_c`, `0 ≤ B₃`,
@@ -191,13 +192,13 @@ theorem IsStepSetting.layerData_stepBackground
 `thm:minimiser`(ii)): in the setting of a step with `L ≤ M_c` and
 `ε₁ ≤ a^v_1`, for every transport rule, the background is stationary against the real variations
 in the kernel of upstream's average (`RetainedVariational.CriticalField`).  The minimal fields are
-critical under the minimal orbit of `thm:minimiser` (`MinimalOrbit.isCritical_of_isMinimal`). -/
+critical under the minimal orbit of `thm:minimiser` (`MinimalOrbit.criticalField_of_isMinimal`). -/
 theorem IsStepSetting.criticalField_stepBackground
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
     (𝔱 : TransportRule G S) :
     CriticalField D.toSeqDom hG ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) :=
-  (hset.minimalOrbit.isCritical_of_isMinimal hset.nonneg hε₁ hset.isRegularData
-    (hset.isMinimal_stepBackgroundField hLMc hε₁ 𝔱)).criticalField_cast
+  hset.minimalOrbit.criticalField_of_isMinimal hset.nonneg hε₁ hset.isRegularData
+    (hset.isMinimal_stepBackgroundField hLMc hε₁ 𝔱)
 
 /-- **The background of a step is upstream's minimal field** (Core, `def:minimal`(ii),
 `def:step-setting`(iii)): in the setting of a step with `L ≤ M_c`,

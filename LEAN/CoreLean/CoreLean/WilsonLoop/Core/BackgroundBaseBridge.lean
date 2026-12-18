@@ -1,15 +1,11 @@
-import CoreLean.WilsonLoop.Core.BackgroundField
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.LayerBondBridge
-import CoreLean.WilsonLoop.Core.MinimalOrbit
-import CoreLean.WilsonLoop.Core.RegularDataBridge
+import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
 import CoreLean.WilsonLoop.Core.RegularFieldsMove
-import CoreLean.WilsonLoop.Core.TorusProblemBridge
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
 /-!
-# A minimal configuration of regular data is a base of upstream's background field
+# The bases of upstream's background field for two sets of numbers, and the moved minimiser
 
 These are the steps of the proof of `MinimiserConstants.exists_backgroundField_isMinimal`
 (`Core/TorusMovedBackground.lean`, Core `thm:background-field`) from upstream's
@@ -19,16 +15,14 @@ Upstream's `CoreLean.RetainedVariational.exists_backgroundField` (`Core/Backgrou
 Core `thm:background-field`) moves the minimal configuration of regular data at a base
 (`RetainedVariational.IsBackgroundBase`): data with values in `G`, regular with a constant
 `ε ≥ 0`, and a configuration in `𝔘(B₃ε)` which is minimal in `𝔘(a^v_0) ∩ 𝔙(V)` and critical.
-On the torus our problem is upstream's (`Core/TorusProblemBridge.lean`); this file shows that a
-minimal configuration of our problem on the torus, at numbers at which `thm:minimiser` holds
-(`MinimalOrbit`), makes its data a base.
+On the torus our problem is upstream's (`Core/TorusProblemBridge.lean`), and a minimal
+configuration of our problem on the torus, at numbers at which `thm:minimiser` holds
+(`MinimalOrbit`), makes its data a base (`MinimalOrbit.isBackgroundBase`,
+`Core/MinimalBackgroundBase.lean`).  This file compares the bases of two sets of numbers, reads
+upstream's moved minimiser as ours, and bounds the rows of a move.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimalOrbit.mem_regularFields_of_isMinimal`: a minimal configuration of
-  regular data with the constant `ε` lies in `𝔘(B₃ε)` (`thm:minimiser`(i), with (i′)).
-* `CoreLean.WilsonLoop.MinimalOrbit.isBackgroundBase`: a minimal configuration of the torus makes
-  its data upstream's base, with the same numbers `a^v_0`, `B₃`.
 * `CoreLean.RetainedVariational.MinimalField.mono_class`,
   `CoreLean.RetainedVariational.IsBackgroundBase.mono_class`: the minimal configurations of
   two classes `𝔘(a^v_0)`, `𝔘(a'_0)` which contain each other's minimisers agree; so a base for our
@@ -66,43 +60,6 @@ open SupportField Lattices SequenceIndex _root_.CoreLean.GaugeGroup
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
   [NeZero R] {D : DomainSeq S e he R} {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ}
-
-omit [NeZero N] in
-/-- **A minimal configuration of regular data lies in `𝔘(B₃ε)`** (Core, `thm:minimiser`(i), with
-the orbit (i′) of the minimal configurations): the minimiser of `CriticalOrbit` lies in
-`𝔘(B₃ε)`, every minimal configuration is a gauge transform of it, and `𝔘(B₃ε)` is gauge
-invariant (`gauge_mem_regularFields`). -/
-theorem MinimalOrbit.mem_regularFields_of_isMinimal (H : MinimalOrbit hr D W hG a₀v a₁v B₃)
-    {V : Data G S} {ε : ℝ} (hε : 0 ≤ ε) (hεa : ε ≤ a₁v) (hV : IsRegularData hr D W V ε)
-    {U : SupportField G W} (hU : IsMinimal hr D W hG a₀v V U) :
-    U ∈ regularFields D W hG (B₃ * ε) := by
-  obtain ⟨U₀, hU₀, hmin₀, -⟩ := H.criticalOrbit V ε hε hεa hV
-  obtain ⟨g, rfl⟩ := H.isMinimal_orbit V ε hε hεa hV U₀ U hmin₀ hU
-  exact gauge_mem_regularFields hU₀ _
-
-/-- **A minimal configuration of the torus makes its data a base** (Core, `thm:minimiser`(i),
-`thm:background-field`; upstream's `RetainedVariational.IsBackgroundBase`): at numbers at which
-`thm:minimiser` holds on the torus (`MinimalOrbit`), with `0 ≤ a^v_0 ≤ c₂` and `B₃ ≥ 0`, for data
-`V` regular on the torus with a constant `0 ≤ ε ≤ a^v_1`, `ε ≤ α_M`, and a minimal configuration
-`U` of `V`, the data `V` on the bonds of the layers (`Data.toLayer`) and `U` are a base of
-upstream's background field on `D.toSeqDom` with the numbers `a^v_0`, `B₃` and the constant
-`ε`.  The data are regular there (`isRegularData_univ_iff_of_le_avgDomainConst`), `U` lies in
-`𝔘(B₃ε)` (`MinimalOrbit.mem_regularFields_of_isMinimal`), is minimal
-(`isMinimal_restrict_univ_iff`) and critical (`MinimalOrbit.isCritical_of_isMinimal`). -/
-theorem MinimalOrbit.isBackgroundBase (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃) (hB₃ : 0 ≤ B₃) (ha₀ : 0 ≤ a₀v)
-    (hc₀ : a₀v ≤ regAvgSmallConst G r S.L) {V : Data G S} {ε : ℝ} (hε : 0 ≤ ε) (hεa : ε ≤ a₁v)
-    (hεM : ε ≤ avgDomainConst N r S.L) (hV : IsRegularData hr D Finset.univ V ε)
-    {U : GField G S.size} (hU : IsMinimal hr D Finset.univ hG a₀v V (restrict Finset.univ U)) :
-    RetainedVariational.IsBackgroundBase D.toSeqDom hG a₀v B₃ ε (V.toLayer D)
-      (U.toConfig.cast D.size_eq_N0) where
-  nonneg := hε
-  regularData := (isRegularData_univ_iff_of_le_avgDomainConst hr hRM hεM).1 hV
-  mem_carrier := V.toLayer_mem D
-  regularField := (restrict_univ_mem_regularFields_iff hG (mul_nonneg hB₃ hε) U).1
-    (H.mem_regularFields_of_isMinimal hε hεa hV hU)
-  minimalField := (isMinimal_restrict_univ_iff hr hRM hG ha₀ hc₀ U).1 hU
-  criticalField := (H.isCritical_of_isMinimal hε hεa hV hU).criticalField_cast
 
 /-! ### The rows of a move -/
 
