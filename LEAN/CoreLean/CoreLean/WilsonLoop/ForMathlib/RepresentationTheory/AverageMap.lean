@@ -1,5 +1,5 @@
-import Mathlib.RepresentationTheory.Intertwining
 import Mathlib.RepresentationTheory.Invariants
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 
 /-!
 # The kernel of the averaging map of a finite group
@@ -94,10 +94,11 @@ theorem isCompl_invariants_ker_averageMap :
 
 variable {ρ σ}
 
-/-- **An intertwining map commutes with the averaging maps.** -/
+/-- **An intertwining map commutes with the averaging maps** (`IsIntertwiningMap.comp_asAlgebraHom`
+for the average of the group). -/
 theorem IsIntertwiningMap.map_averageMap {f : V →ₗ[k] W} (hf : ρ.IsIntertwiningMap σ f)
-    (v : V) : f (ρ.averageMap v) = σ.averageMap (f v) := by
-  simp_rw [averageMap_apply, map_smul, map_sum, hf.isIntertwining]
+    (v : V) : f (ρ.averageMap v) = σ.averageMap (f v) :=
+  LinearMap.congr_fun (hf.comp_asAlgebraHom (GroupAlgebra.average k G)) v
 
 /-- **An intertwining map maps the kernel of the averaging map into that of the target.** -/
 theorem IsIntertwiningMap.map_mem_ker_averageMap {f : V →ₗ[k] W} (hf : ρ.IsIntertwiningMap σ f)

@@ -6,14 +6,14 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageMap
 # Off the invariant vectors, the regular gauge parameter gives the operators of the step
 
 Supplement `S-sec:symbols`, "Cosets".  Let a finite group `K` act on a pair `d` by transports
-`(ρ₀ k, ρ₁ k, e_𝐁 k, e_L k)` of the pair to itself (`PairConcrete.Data.Transport`), with `ρ₀`, `ρ₁`
-representations on the `0`- and `1`-forms, which intertwine its Hessian and fix a current `c`: on
-the torus, the translations `T_p` which fix a configuration and a current.  The operators of the
-step then commute with the action, so that they preserve the `1`-forms of zero average
-(`LinearMap.ker ρ₁.averageMap`) and the functions `μ` on the bonds of the layers with
-`∑_k e_L k μ = 0` (`sumKer`), in which the Bloch blocks of the cosets `𝒪 ≠ ℤp` lie.  Where `Σ`
-vanishes on the `0`-forms of zero average (as it does for translations), the regular gauge
-parameter `φ̃ = (D^*D + Σ)⁻¹ D^*` is the source's `φ = (D^*D)ᴰ D^*` on the `1`-forms of zero
+`(e₀ k, ρ₁ k, e_𝐁 k, e_L k)` of the pair to itself (`PairConcrete.Data.Transport`), with `ρ₁` a
+representation on the `1`-forms, which intertwine its Hessian and fix a current `c`: on the torus,
+the translations `T_p` which fix a configuration and a current.  The operators of the step then
+commute with the action, so that they preserve the `1`-forms of zero average
+(`LinearMap.ker ρ₁.averageMap`) and the `0`-forms `λ` and functions `μ` on the bonds of the layers
+with `∑_k e₀ k λ = 0`, `∑_k e_L k μ = 0` (`sumKer`), in which the Bloch blocks of the cosets
+`𝒪 ≠ ℤp` lie.  Where `Σ` vanishes on these `0`-forms (as it does for translations), the regular
+gauge parameter `φ̃ = (D^*D + Σ)⁻¹ D^*` is the source's `φ = (D^*D)ᴰ D^*` on the `1`-forms of zero
 average (`Data.gaugeParameterReg_apply_eq_gaugeParameter_apply`), and so are the operators built
 from them: `h_φ̃ = h_φ` and `K_φ̃(U, c) = K_φ(U, c)` there, although their forms differ off these
 vectors, because the forms are invariant and two invariant forms which agree on the kernel of the
@@ -43,9 +43,11 @@ invariant subspaces on which the compressed operators built with `φ̃` are inje
 
 ## Implementation notes
 
-The functions on the bonds of the layers and on the determining set are transported by families
-`e_L`, `e_𝐁` with no composition law: upstream's permutations of the bonds along the translations
-(`lbEquiv`, `bpEquiv`) are not known to compose, and the argument needs none there.
+Only the action on the `1`-forms is used as a group action (an invariant form pairs an invariant
+vector with a vector of zero average to `0`); the `0`-forms, the functions on the bonds of the
+layers and on the determining set are transported by families `e₀`, `e_L`, `e_𝐁` with no
+composition law, which is more general and fits upstream's permutations of the bonds along the
+translations (`lbEquiv`, `bpEquiv`), which are not known to compose.
 
 ## References
 
@@ -147,39 +149,35 @@ theorem Transport.gaugeParameterReg_map {d d' : Data S N} {e₀ : F0 ≃ₗ[ℂ]
 /-! #### A finite group of transports of a pair to itself -/
 
 variable {d : Data S N} {K : Type*} [Group K] [Fintype K]
-  {ρ₀ : Representation ℂ K (Form0 N (SequenceAverages.N0 S))}
+  {e₀ : K → Form0 N (SequenceAverages.N0 S) ≃ₗ[ℂ] Form0 N (SequenceAverages.N0 S)}
   {ρ₁ : Representation ℂ K (Form1 N (SequenceAverages.N0 S))}
   {eB : K → (BPt S → Matrix (Fin N) (Fin N) ℂ) ≃ₗ[ℂ] (BPt S → Matrix (Fin N) (Fin N) ℂ)}
   {eL : K → (LBond S → Matrix (Fin N) (Fin N) ℂ) ≃ₗ[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ)}
-  (ht : ∀ k, d.Transport hG d (ρ₀.toLinearEquiv k) (ρ₁.toLinearEquiv k) (eB k) (eL k))
+  (ht : ∀ k, d.Transport hG d (e₀ k) (ρ₁.toLinearEquiv k) (eB k) (eL k))
   (hhess : ∀ k A, hessLin (aC S) hG (aC_ne S) d.U (ρ₁ k A) =
     ρ₁ k (hessLin (aC S) hG (aC_ne S) d.U A))
-  (hsum : ∀ k l, sumConst (ρ₀ k l) = ρ₀ k (sumConst l)) [Invertible (Fintype.card K : ℂ)]
-  (hsum0 : ∀ l ∈ LinearMap.ker ρ₀.averageMap, sumConst l = 0)
+  (hsum : ∀ k l, sumConst (e₀ k l) = e₀ k (sumConst l))
+  (hsum0 : ∀ l ∈ sumKer (R := ℂ) fun k ↦
+    (e₀ k : Form0 N (SequenceAverages.N0 S) →ₗ[ℂ] Form0 N (SequenceAverages.N0 S)),
+    sumConst l = 0) [Invertible (Fintype.card K : ℂ)]
   (hK0 : IsUnit (ckern (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U + sumConst)))
   {c : Form1 N (SequenceAverages.N0 S)} (hc : ∀ k, ρ₁ k c = c)
 
-omit [Fintype K] [Invertible (Fintype.card K : ℂ)] in
-include ht in
-/-- `D^*` intertwines the action on the `1`-forms with that on the `0`-forms. -/
-theorem isIntertwiningMap_Ds1L_of_transport : ρ₁.IsIntertwiningMap ρ₀ (Ds1L (aC S) d.U) :=
-  ⟨fun k A ↦ (ht k).Ds1L_map A⟩
-
 include ht hsum0 hK0 in
-/-- **On the `1`-forms of zero average, `φ̃ = φ`**: `D^*` maps them to `0`-forms of zero average
-(`Representation.IsIntertwiningMap.map_mem_ker_averageMap`), on which `Σ` vanishes
+/-- **On the `1`-forms of zero average, `φ̃ = φ`**: `D^*` maps them to `0`-forms of zero sum
+(`map_mem_sumKer`, through `sumKer_eq_ker_averageMap`), on which `Σ` vanishes
 (`gaugeParameterReg_apply_eq_gaugeParameter_apply`). -/
 theorem gaugeParameterReg_apply_eq_of_mem_ker_averageMap {A : F1}
     (hA : A ∈ LinearMap.ker ρ₁.averageMap) :
     d.gaugeParameterReg hG A = d.gaugeParameter hG A :=
-  gaugeParameterReg_apply_eq_gaugeParameter_apply (W := LinearMap.ker ρ₀.averageMap)
-    (fun _ ↦ Representation.IsIntertwiningMap.map_mem_ker_averageMap
-      ⟨fun k l ↦ (ht k).piF0_map l⟩)
-    (fun _ ↦ Representation.IsIntertwiningMap.map_mem_ker_averageMap
-      (f := Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U)
-      ⟨fun k l ↦ by simp only [LinearMap.comp_apply]; exact ((ht k).D0L_map l).symm ▸
-        (ht k).Ds1L_map _⟩)
-    hsum0 hK0 ((isIntertwiningMap_Ds1L_of_transport ht).map_mem_ker_averageMap hA)
+  gaugeParameterReg_apply_eq_gaugeParameter_apply
+    (W := sumKer (R := ℂ) fun k ↦ (e₀ k : F0 →ₗ[ℂ] F0))
+    (fun _ hl ↦ map_mem_sumKer (fun k l ↦ (ht k).piF0_map l) hl)
+    (fun _ hl ↦ map_mem_sumKer (f := Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U)
+      (fun k l ↦ by simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, (ht k).D0L_map,
+        (ht k).Ds1L_map]) hl)
+    hsum0 hK0 (map_mem_sumKer (e := fun k ↦ ρ₁ k) (fun k A ↦ (ht k).Ds1L_map A)
+      ((sumKer_eq_ker_averageMap ρ₁).ge hA))
 
 include ht hhess hsum hsum0 hK0 hc in
 /-- **On the `1`-forms of zero average, `G₁(U, c)⁻¹` built with `φ̃` is that of the step**:
@@ -193,14 +191,14 @@ theorem stepG1InvWith_gaugeParameterReg_apply_eq {A : F1}
     d.stepG1InvWith hG (d.gaugeParameterReg hG) c A = d.stepG1Inv hG c A := by
   have hφ := fun {A} (hA : A ∈ LinearMap.ker ρ₁.averageMap) ↦
     gaugeParameterReg_apply_eq_of_mem_ker_averageMap ht hsum0 hK0 hA
-  have hreg : ∀ k A, d.gaugeParameterReg hG (ρ₁ k A) = ρ₀ k (d.gaugeParameterReg hG A) :=
+  have hreg : ∀ k A, d.gaugeParameterReg hG (ρ₁ k A) = e₀ k (d.gaugeParameterReg hG A) :=
     fun k ↦ (ht k).gaugeParameterReg_map (hsum k)
-  have hpar : ∀ k A, d.gaugeParameter hG (ρ₁ k A) = ρ₀ k (d.gaugeParameter hG A) :=
+  have hpar : ∀ k A, d.gaugeParameter hG (ρ₁ k A) = e₀ k (d.gaugeParameter hG A) :=
     fun k ↦ (ht k).gaugeParameter_map
   -- the gauge invariant part of the Hessian
   have hh : d.gaugeInvariantHessianWith hG (d.gaugeParameterReg hG) A =
       d.gaugeInvariantHessianWith hG (d.gaugeParameter hG) A := by
-    have hinv (φ : F1 →ₗ[ℂ] F0) (hφk : ∀ k A, φ (ρ₁ k A) = ρ₀ k (φ A)) (k : K) (u v : F1) :
+    have hinv (φ : F1 →ₗ[ℂ] F0) (hφk : ∀ k A, φ (ρ₁ k A) = e₀ k (φ A)) (k : K) (u v : F1) :
         d.gaugeInvariantHessianFormWith hG φ (ρ₁ k u) (ρ₁ k v) =
           d.gaugeInvariantHessianFormWith hG φ u v :=
       (ht k).gaugeInvariantHessianFormWith_map (hφk k) (hhess k) u v
@@ -214,7 +212,7 @@ theorem stepG1InvWith_gaugeParameterReg_apply_eq {A : F1}
   -- the Hessian difference
   have hK : d.hessianDifferenceWith (d.gaugeParameterReg hG) c A =
       d.hessianDifferenceWith (d.gaugeParameter hG) c A := by
-    have hinv (φ : F1 →ₗ[ℂ] F0) (hφk : ∀ k A, φ (ρ₁ k A) = ρ₀ k (φ A)) (k : K) (u v : F1) :
+    have hinv (φ : F1 →ₗ[ℂ] F0) (hφk : ∀ k A, φ (ρ₁ k A) = e₀ k (φ A)) (k : K) (u v : F1) :
         WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) φ (d.hessianDefectForm c) (ρ₁ k u)
           (ρ₁ k v) =
           WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) φ (d.hessianDefectForm c) u v := by
@@ -238,7 +236,7 @@ omit [Fintype K] [Invertible (Fintype.card K : ℂ)] in
 include ht hhess hc in
 /-- **`G₁(U, c)⁻¹` built with an intertwined gauge parameter commutes with the action**, at a
 fixed current (`Transport.stepG1InvWith_map`). -/
-theorem stepG1InvWith_map_of_fixed {φ : F1 →ₗ[ℂ] F0} (hφk : ∀ k A, φ (ρ₁ k A) = ρ₀ k (φ A))
+theorem stepG1InvWith_map_of_fixed {φ : F1 →ₗ[ℂ] F0} (hφk : ∀ k A, φ (ρ₁ k A) = e₀ k (φ A))
     (k : K) (A : F1) :
     d.stepG1InvWith hG φ c (ρ₁ k A) = ρ₁ k (d.stepG1InvWith hG φ c A) := by
   have := (ht k).stepG1InvWith_map (hφk k) (hhess k) c A
@@ -250,7 +248,7 @@ omit [Fintype K] [Invertible (Fintype.card K : ℂ)] in
 include ht hhess hc in
 /-- **`G₁(U, c)` built with an intertwined gauge parameter commutes with the action**, at a fixed
 current (`Transport.stepG1With_eq`). -/
-theorem stepG1With_map_of_fixed {φ : F1 →ₗ[ℂ] F0} (hφk : ∀ k A, φ (ρ₁ k A) = ρ₀ k (φ A))
+theorem stepG1With_map_of_fixed {φ : F1 →ₗ[ℂ] F0} (hφk : ∀ k A, φ (ρ₁ k A) = e₀ k (φ A))
     (k : K) (A : F1) :
     d.stepG1With hG φ c (ρ₁ k A) = ρ₁ k (d.stepG1With hG φ c A) := by
   have h := LinearMap.congr_fun ((ht k).stepG1With_eq (hφk k) (hhess k) c)
@@ -272,6 +270,8 @@ theorem stepG1With_gaugeParameterReg_apply_eq
     fun k ↦ (ht k).gaugeParameterReg_map (hsum k)
   have hpar := stepG1InvWith_map_of_fixed ht hhess hc (φ := d.gaugeParameter hG)
     fun k ↦ (ht k).gaugeParameter_map
+  -- `⟨hreg⟩` unfolds the two module structures of the `1`-forms (maximum recursion);
+  -- `constructor` does not
   have hreg' : ρ₁.IsIntertwiningMap ρ₁ (d.stepG1InvWith hG (d.gaugeParameterReg hG) c) := by
     constructor
     exact hreg
@@ -287,6 +287,7 @@ theorem stepG1With_gaugeParameterReg_apply_eq
   rw [stepG1InvWith_gaugeParameterReg_apply_eq ht hhess hsum hsum0 hK0 hc hx,
     stepG1InvWith_gaugeParameter]
 
+omit [Invertible (Fintype.card K : ℂ)] in
 include ht hhess hsum hsum0 hc in
 /-- **On the functions on the bonds of the layers of zero sum, `(Q G₁(U, c) Q^*)ᴰ - 𝖺` built with
 `φ̃` is that of the step** (Supplement `S-sec:symbols`, "Cosets"), where the compressed
@@ -299,7 +300,9 @@ theorem blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq (hR : d.RegInverti
     (hμ : μ ∈ sumKer (R := ℂ) fun k ↦ (eL k : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat))) :
     blockOperatorOf hG S d (d.stepG1With hG (d.gaugeParameterReg hG) c) μ =
       blockOperatorOf hG S d (d.stepG1 hG c) μ := by
-  have hQ {φ : F1 →ₗ[ℂ] F0} (hφk : ∀ k A, φ (ρ₁ k A) = ρ₀ k (φ A)) (k : K)
+  let : Invertible (Fintype.card K : ℂ) :=
+    invertibleOfNonzero (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
+  have hQ {φ : F1 →ₗ[ℂ] F0} (hφk : ∀ k A, φ (ρ₁ k A) = e₀ k (φ A)) (k : K)
       (ν : LBond S → Mat) :
       (Qseq S d.inN d.log d.U ∘ₗ d.stepG1With hG φ c ∘ₗ QseqStar S d.inN d.log d.U) (eL k ν) =
         eL k ((Qseq S d.inN d.log d.U ∘ₗ d.stepG1With hG φ c ∘ₗ QseqStar S d.inN d.log d.U) ν) := by

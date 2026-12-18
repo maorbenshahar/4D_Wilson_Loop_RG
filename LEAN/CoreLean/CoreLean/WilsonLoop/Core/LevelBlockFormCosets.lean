@@ -118,26 +118,24 @@ theorem blockOperatorOf_stepG1Reg_torusUnitData_apply_eq {U : Config N S.size} {
           ((torusUnitData hG S e he R r n hn U).pair.gaugeParameterReg hG) c) μ =
       blockOperatorOf hG (torusOldSeq S e he R n hn) (torusUnitData hG S e he R r n hn U).pair
         ((torusUnitData hG S e he R r n hn U).pair.stepG1 hG c) μ := by
-  classical
   let : Invertible (Fintype.card (Multiplicative K) : ℂ) :=
     invertibleOfNonzero (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
   let ρ₀ : Representation ℂ (Multiplicative K) (Form0 N _) :=
     (translateForm0Rep N _).comp τ.toMultiplicative
   let ρ₁ : Representation ℂ (Multiplicative K) (Form1 N _) :=
     (translateFormRep N _).comp τ.toMultiplicative
-  have h₀ (g : Multiplicative K) :
-      ρ₀.toLinearEquiv g = (translateForm0 (τ g.toAdd)).toLinearEquiv :=
-    LinearEquiv.ext fun _ ↦ rfl
   have h₁ (g : Multiplicative K) :
       ρ₁.toLinearEquiv g = (translateForm (τ g.toAdd)).toLinearEquiv :=
     LinearEquiv.ext fun _ ↦ rfl
   exact Data.blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq (S := torusOldSeq S e he R n hn)
-    (ρ₀ := ρ₀) (ρ₁ := ρ₁) (eB := fun g ↦ (bptTranslate (hd g.toAdd)).toLinearEquiv)
+    (e₀ := fun g ↦ (translateForm0 (τ g.toAdd)).toLinearEquiv) (ρ₁ := ρ₁)
+    (eB := fun g ↦ (bptTranslate (hd g.toAdd)).toLinearEquiv)
     (eL := fun g ↦ (rowsTranslate (hd g.toAdd)).toLinearEquiv)
-    (fun g ↦ by rw [h₀, h₁]; exact transport_torusUnitData_translate hG r (hd _) (hU _))
+    (fun g ↦ by rw [h₁]; exact transport_torusUnitData_translate hG r (hd _) (hU _))
     (fun g A ↦ hessLin_torusUnitData_translate (hU g.toAdd) A)
     (fun g l ↦ sumConst_translateForm0 _ l)
-    (fun _ ↦ ρ₀.map_eq_zero_of_mem_ker_averageMap fun g l ↦ sumConst_translateForm0_eq _ l)
+    (fun _ hl ↦ ρ₀.map_eq_zero_of_mem_ker_averageMap (fun g l ↦ sumConst_translateForm0_eq _ l)
+      ((sumKer_eq_ker_averageMap ρ₀).le hl))
     (fun g ↦ hc g.toAdd) hR
     (mem_sumKer.2 ((Fintype.sum_equiv Multiplicative.toAdd _ _ fun _ ↦ rfl).trans
       (mem_sumKer.1 hμ)))
