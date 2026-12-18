@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.LevelLinearSetting
+import CoreLean.WilsonLoop.Core.LevelSpreadSymbol
 import CoreLean.WilsonLoop.Core.OneLoopCosets
-import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 
 /-!
 # The symbol of the averages of the levels at `U = 1`
@@ -29,7 +29,7 @@ unique (`HasFibreSymbol.unique`), so every such symbol is onto
 * `ZeroCouplingSetting.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one`,
   `ZeroCouplingSetting.isIntertwiningMap_translation_complexAdjointSeqComp_chainLevelStep_one`: the
   complex extensions of `Q_j(1)` and `Q_j(1)ᵀ` commute with the translations of `T^{(n+1)}`.
-* `ZeroCouplingSetting.exists_rightInverse_chainLevelStep_one` (sorried): a step has a right
+* `ZeroCouplingSetting.exists_rightInverse_chainLevelStep_one`: a step has a right
   inverse commuting with the translations, with a continuous periodic symbol.
 * `ZeroCouplingSetting.surjective_of_hasFibreSymbol_chainLevelStep_one`: so a continuous periodic
   symbol of a step is onto at every momentum.
@@ -113,15 +113,13 @@ every torus of the chain the complex extension of `Q̃_j(1)` has a right inverse
 eventually commutes with the translations of `T^{(n+1)}` and has a continuous symbol `r`, periodic
 modulo `2πℤ^4`, from the cells of the bonds of the level `j + 1` to those of the level `j`.
 
-The expected proof: `R_m` is the complex extension of the compression of the face spread, a right
-inverse of `Q̃_j(1)` (`MultiscaleAverages.Qstep_one_faceSpread`,
-`MultiscaleAverages.faceSpread_mem_lie`), which commutes with the translations; its transpose is
-a stencil followed by a decimation, with a finitely supported limit kernel
-(`exists_hasLimitKernel_funLeft_comp_stencilOp`), so it has a continuous periodic symbol
-(`HasLimitKernel.hasFibreSymbol`, `HasFibreSymbol.adjoint`).  Checked numerically on a
-two-dimensional analogue of the definitions.
-
-**Sorried**: the symbol of the face spread is not formalised. -/
+`R_m` is the complex extension of the spread, the compression of the face spread
+(`complexChainLevelSpread`, `complexChainLevelStep_one_comp_complexChainLevelSpread`), which
+commutes with the translations (`isIntertwiningMap_translation_complexChainLevelSpread`); its
+transpose is a stencil followed by a decimation, with a finitely supported limit kernel, so it has
+the symbol `r(p) = σ(p)^*` for the symbol `σ` of a kernel of finite range
+(`exists_hasFibreSymbol_chainLevelSpread`), continuous (`continuous_kernelSymbol`,
+`RealForm.continuous_adjoint`) and periodic (`kernelSymbol_add_of_mem_cubicLattice`). -/
 theorem exists_rightInverse_chainLevelStep_one (n j : ℕ) (hj : j ≤ n) :
     ∃ (R : ∀ m, (Fin 4 × Site (P.levelSize n m (j + 1)) → 𝔤ᶜ) →ₗ[ℂ]
         (Fin 4 × Site (P.levelSize n m j) → 𝔤ᶜ))
@@ -135,7 +133,11 @@ theorem exists_rightInverse_chainLevelStep_one (n j : ℕ) (hj : j ≤ n) :
           (Fin 4 × Site (P.levelSize n m j))) (R m)) ∧
       (∀ m, P.complexChainLevelStep n m 1 j ∘ₗ R m = LinearMap.id) ∧
       Continuous r ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, r (p + ℓ) = r p := by
-  sorry
+  obtain ⟨S, κ, -, h⟩ := P.exists_hasFibreSymbol_chainLevelSpread n j hj
+  exact ⟨_, _, h, .of_forall fun _ ↦ P.isIntertwiningMap_translation_complexChainLevelSpread hj,
+    fun m ↦ P.complexChainLevelStep_one_comp_complexChainLevelSpread m hj,
+    (RealForm.continuous_adjoint _ _).comp (continuous_kernelSymbol S κ),
+    fun ℓ hℓ p ↦ by simp only [kernelSymbol_add_of_mem_cubicLattice S κ p hℓ]⟩
 
 /-- **The symbol of a step is onto at every momentum** (Supplement `S-eq:linear-setting`, "`Q` is
 onto", read on the symbols): a continuous symbol `σ` of the step `Q̃_j(1)`, `j ≤ n`, along the
