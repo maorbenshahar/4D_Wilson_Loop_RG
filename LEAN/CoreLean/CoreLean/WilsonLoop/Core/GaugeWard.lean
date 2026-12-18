@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AdEquivariant
 import CoreLean.WilsonLoop.Core.FieldAverageLinear
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
@@ -31,9 +32,14 @@ is invariant under the gauge transformations which commute with the translations
   near `0`, `g(0) = 0` and `Df(0) = 0`, then `Π_f(∂₁g(0), ∂₂g(0)) = 0`.
 * `fderiv_gaugeChart_fst`, `fderiv_gaugeChart_snd`: `∂_s` of the chart at `0` is `-dλ ⊗ X`, and
   `∂_t` is `B`.
-* `polarisation_bondGradient_eq_zero_of_gauge`: **the Ward identity**, `Π(dl, B) = 0` for the
-  function `b ↦ F(e^{i A_S b})` of class `C²` at `0` with `D(·)(0) = 0`, for `F` invariant under
-  the gauge transformations which commute with `S`.
+* `polarisation_bondGradient_eq_zero_of_gaugeChart`: **the Ward identity**, `Π_f(dl, B) = 0` for
+  a function `f` of the fields of class `C²` at `0` with `Df(0) = 0`, which sees the fields
+  through their averages over `S` and is constant near `0` along the gauge charts of the fields
+  invariant under `S`.
+* `polarisation_bondGradient_eq_zero_of_gauge`: the case `f(b) = F(e^{i A_S b})`, for `F`
+  invariant under the gauge transformations which commute with `S`.
+* `vanishesOnGradients_of_gaugeChart`: for a simple group, with the invariance under the constant
+  gauge transformations in place of `Df(0) = 0`, the vanishing on the gradients.
 
 ## References
 
@@ -253,52 +259,46 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput}
   {S : AddSubgroup (Site n)}
 
 variable (S) in
-/-- **The Ward identity** (Supplement `S-prop:bare-polarisation`, Step 4; Core `lem:ward`(ii)): let
-`F` be a function of the gauge fields of the torus which is invariant under the gauge
-transformations commuting with the translations of a subgroup `S`, and read it on the fields of
-the cosets of `S`, `f(b) = F(e^{i A_S b})` with the average `A_S` over `S`
-(`translationAverage`).  If `f` is of class `C²` at `0` and `Df(0) = 0`, then its polarisation
-vanishes on the gradients, `Π_f(dl, B) = 0`.
+/-- **The Ward identity for the functions of the fields** (Supplement `S-prop:bare-polarisation`,
+Step 4; Core `lem:ward`(ii)): let `f` be a function of the fields of the torus which sees the fields
+only through their averages `A_S b` over a subgroup `S` of the translations (`translationAverage`),
+and which is constant near `0` along the gauge charts of the fields invariant under `S`: for
+`λ` and `B` invariant under `S`, `f(gaugeChart λ X B (s, t)) = f(tB)` for `(s, t)` near `0` (the
+field `tB` carried along the gauge transformations `e^{isλX}`).  If `f` is of class `C²` at `0`
+and `Df(0) = 0`, then its polarisation vanishes on the gradients, `Π_f(dl, B) = 0`.
 
 The average of `dl` is the gradient of the average of `l` (`AddSubgroup.average`), invariant
 under `S`, and `f` sees `B` only through its average; for `l = λX` and `B` invariant under `S`,
-the field `tB` carried along the gauge transformations `e^{isλX}` (`gaugeChart`) stays invariant
-under `S`, `f` is constant along it, and `polarisation_eq_zero_of_comp_eventuallyEq` gives
-`Π_f(-dλX, B) = 0` (`fderiv_gaugeChart_fst`, `fderiv_gaugeChart_snd`). -/
-theorem polarisation_bondGradient_eq_zero_of_gauge {F : GField G n → ℝ}
-    (hinv : ∀ (V : GField G n) (u : Site n → G.carrier), (∀ s ∈ S, ∀ x, u (x + s) = u x) →
-      F (V.gauge u) = F V)
-    (hF : ContDiffAt ℝ 2
-      (fun b ↦ F (expField hG 1 (fieldMatrixMap (LieSpace hG) (translationAverage S) b))) 0)
-    (hF0 : fderiv ℝ
-      (fun b ↦ F (expField hG 1 (fieldMatrixMap (LieSpace hG) (translationAverage S) b))) 0 = 0)
+`polarisation_eq_zero_of_comp_eventuallyEq` along the gauge chart gives `Π_f(-dλX, B) = 0`
+(`fderiv_gaugeChart_fst`, `fderiv_gaugeChart_snd`).  The invariance is only needed near the
+trivial field and the identity: the case of the functions of the gauge fields invariant under all
+the gauge transformations which commute with `S` is `polarisation_bondGradient_eq_zero_of_gauge`;
+the configurations of the levels in the Landau gauge are covariant only near `0`. -/
+theorem polarisation_bondGradient_eq_zero_of_gaugeChart {f : (Fin 4 × Site n → LieSpace hG) → ℝ}
+    (hfS : ∀ b, f (fieldMatrixMap (LieSpace hG) (translationAverage S) b) = f b)
+    (hinv : ∀ k : Site n → ℝ, (∀ s ∈ S, ∀ x, k (x + s) = k x) → ∀ (X : LieSpace hG)
+      (B : Fin 4 × Site n → LieSpace hG), (∀ s ∈ S, ∀ c : Fin 4 × Site n, B (c.1, c.2 + s) = B c) →
+        ∀ᶠ p in 𝓝 (0 : ℝ × ℝ), f (gaugeChart hG k X B p) = f (p.2 • B))
+    (hF : ContDiffAt ℝ 2 f 0) (hF0 : fderiv ℝ f 0 = 0)
     (l : Site n → LieSpace hG) (B : Fin 4 × Site n → LieSpace hG) :
-    polarisation (fun b ↦ F (expField hG 1 (fieldMatrixMap (LieSpace hG) (translationAverage S) b)))
-      (bondGradient (LieSpace hG) l) B = 0 := by
+    polarisation f (bondGradient (LieSpace hG) l) B = 0 := by
   classical
   set P := fieldMatrixMap (LieSpace hG) (translationAverage S)
-  set f := fun b ↦ F (expField hG 1 (P b))
   -- the gradients of the multiples `λX` of the functions invariant under `S`
   have core (k : Site n → ℝ) (hk : ∀ s ∈ S, ∀ x, k (x + s) = k x) (X : LieSpace hG)
       (B : Fin 4 × Site n → LieSpace hG)
       (hB : ∀ s ∈ S, ∀ c : Fin 4 × Site n, B (c.1, c.2 + s) = B c) :
       polarisation f (bondGradient (LieSpace hG) fun x ↦ k x • X) B = 0 := by
-    -- `f` is constant along the gauge chart
-    have key : ∀ᶠ p in 𝓝 (0 : ℝ × ℝ), f (gaugeChart hG k X B p) = F (expField hG 1 (p.2 • B)) := by
-      filter_upwards [eventually_expField_gaugeChart k X B] with p hp
-      simp only [f]
-      rw [fieldMatrixMap_translationAverage_of_forall fun s hs c ↦ gaugeChart_add hk X hB p hs c,
-        hp, gaugeField, hinv _ _ fun s hs x ↦ by simp [hk s hs]]
+    have key := hinv k hk X B hB
     have h0 : Tendsto (fun p : ℝ × ℝ ↦ ((0 : ℝ), p.2)) (𝓝 0) (𝓝 0) :=
       (continuous_const.prodMk continuous_snd).tendsto' 0 0 rfl
     have h := polarisation_eq_zero_of_comp_eventuallyEq hF hF0 (contDiffAt_gaugeChart k X B)
       (gaugeChart_zero k X B) (by
         filter_upwards [key, h0.eventually key] with p h₁ h₂
-        rw [Function.comp_apply, h₁, h₂])
+        exact h₁.trans h₂.symm)
     rwa [fderiv_gaugeChart_fst, fderiv_gaugeChart_snd, map_neg, neg_apply, neg_eq_zero] at h
   -- `f` sees the fields through their averages
-  have hfP : f ∘ P = f := funext fun b ↦ by
-    simp only [f, Function.comp_apply, P, fieldMatrixMap_translationAverage_idem]
+  have hfP : f ∘ P = f := funext fun b ↦ hfS b
   have hA := polarisation_comp_continuousLinearMap hF P (bondGradient (LieSpace hG) l) B
   rw [hfP, fieldMatrixMap_translationAverage_bondGradient] at hA
   rw [hA]
@@ -311,6 +311,58 @@ theorem polarisation_bondGradient_eq_zero_of_gauge {F : GField G n → ℝ}
   exact Finset.sum_eq_zero fun i _ ↦ core _
     (fun s hs x ↦ by rw [AddSubgroup.average_add_of_mem l hs]) (e i) _
     fun s hs c ↦ fieldMatrixMap_translationAverage_add_of_mem B hs c
+
+variable (S) in
+/-- **The Ward identity** (Supplement `S-prop:bare-polarisation`, Step 4; Core `lem:ward`(ii)): let
+`F` be a function of the gauge fields of the torus which is invariant under the gauge
+transformations commuting with the translations of a subgroup `S`, and read it on the fields of
+the cosets of `S`, `f(b) = F(e^{i A_S b})` with the average `A_S` over `S`
+(`translationAverage`).  If `f` is of class `C²` at `0` and `Df(0) = 0`, then its polarisation
+vanishes on the gradients, `Π_f(dl, B) = 0`.
+
+This is `polarisation_bondGradient_eq_zero_of_gaugeChart`: the average is idempotent, and for `λ`
+and `B` invariant under `S` the gauge chart stays invariant under `S`
+(`gaugeChart_add`), so that the average fixes it, and near `0` its exponential is
+`(e^{itB})^{g_s}` (`eventually_expField_gaugeChart`), on which `F` takes the value at `e^{itB}`. -/
+theorem polarisation_bondGradient_eq_zero_of_gauge {F : GField G n → ℝ}
+    (hinv : ∀ (V : GField G n) (u : Site n → G.carrier), (∀ s ∈ S, ∀ x, u (x + s) = u x) →
+      F (V.gauge u) = F V)
+    (hF : ContDiffAt ℝ 2
+      (fun b ↦ F (expField hG 1 (fieldMatrixMap (LieSpace hG) (translationAverage S) b))) 0)
+    (hF0 : fderiv ℝ
+      (fun b ↦ F (expField hG 1 (fieldMatrixMap (LieSpace hG) (translationAverage S) b))) 0 = 0)
+    (l : Site n → LieSpace hG) (B : Fin 4 × Site n → LieSpace hG) :
+    polarisation (fun b ↦ F (expField hG 1 (fieldMatrixMap (LieSpace hG) (translationAverage S) b)))
+      (bondGradient (LieSpace hG) l) B = 0 := by
+  refine polarisation_bondGradient_eq_zero_of_gaugeChart S
+    (fun b ↦ by simp only [fieldMatrixMap_translationAverage_idem])
+    (fun k hk X B hB ↦ ?_) hF hF0 l B
+  filter_upwards [eventually_expField_gaugeChart k X B] with p hp
+  rw [fieldMatrixMap_translationAverage_of_forall fun s hs c ↦ gaugeChart_add hk X hB p hs c,
+    fieldMatrixMap_translationAverage_of_forall fun s hs c ↦ by
+      simp only [Pi.smul_apply, hB s hs c],
+    hp, gaugeField, hinv _ _ fun s hs x ↦ by simp [hk s hs]]
+
+variable (S) in
+/-- **The polarisation vanishes on the gradients** (Core `prop:polarisation`(iii), from the Ward
+identity `lem:ward`(ii); Supplement `S-prop:bare-polarisation`, Step 4: "a constant mode gives an
+invariant element of the simple Lie algebra, which is zero"), for a simple group: a function `f`
+of the fields of class `C²` at `0`, which sees the fields through their averages over `S`, is
+constant near `0` along the gauge charts of the fields invariant under `S`, and is invariant near
+`0` under the constant gauge transformations, has `Df(0) = 0` (`fderiv_eq_zero_of_comp_adField`)
+and its polarisation vanishes on the gradients
+(`polarisation_bondGradient_eq_zero_of_gaugeChart`). -/
+theorem vanishesOnGradients_of_gaugeChart (hsimple : G.IsSimple)
+    {f : (Fin 4 × Site n → LieSpace hG) → ℝ}
+    (hfS : ∀ b, f (fieldMatrixMap (LieSpace hG) (translationAverage S) b) = f b)
+    (hinv : ∀ k : Site n → ℝ, (∀ s ∈ S, ∀ x, k (x + s) = k x) → ∀ (X : LieSpace hG)
+      (B : Fin 4 × Site n → LieSpace hG), (∀ s ∈ S, ∀ c : Fin 4 × Site n, B (c.1, c.2 + s) = B c) →
+        ∀ᶠ p in 𝓝 (0 : ℝ × ℝ), f (gaugeChart hG k X B p) = f (p.2 • B))
+    (hF : ContDiffAt ℝ 2 f 0) (hw : ∀ w : G.carrier, f ∘ adField hG _ w =ᶠ[𝓝 0] f) :
+    VanishesOnGradients f :=
+  vanishesOnGradients_of_polarisation fun l B ↦
+    polarisation_bondGradient_eq_zero_of_gaugeChart S hfS hinv hF
+      (fderiv_eq_zero_of_comp_adField hsimple hw) l B
 
 end Ward
 

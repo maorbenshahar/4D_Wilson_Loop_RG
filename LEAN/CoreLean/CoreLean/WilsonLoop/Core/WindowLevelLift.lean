@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 import CoreLean.WilsonLoop.Core.LevelBlochCurrentAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochDilation
 import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
+import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
 import CoreLean.WilsonLoop.Core.OmittedFibres
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
@@ -61,7 +62,8 @@ The argument is split, for each of the two parts, into the steps of the source:
   `windowLevelCurrentTerm_comp_adField`, `vanishesOnGradients_windowLevelCurrentTerm`,
   `isTranslationInvariantCoeff_windowLevelCurrentTerm`; the first proved through the change of
   chain (`Core/LevelBlochDilation.lean`) and the analyticity of the terms of the current
-  (`Core/LevelBlochCurrentAnalytic.lean`), the third **sorried**, the second and the fourth
+  (`Core/LevelBlochCurrentAnalytic.lean`), the third by the Ward identity from the covariance of
+  `U^L_{j+1}` (`Core/LevelLandauGaugeCovariance.lean`, **sorried**), the second and the fourth
   reduced to the sorried inputs of `Core/LevelCurrentCovariance.lean`).
 * `windowBareLevelFunctional_eq_bareKerFunctional`: the bare level is `bareKerFunctional` along
   `fineTranslationHom`.
@@ -414,20 +416,38 @@ gradients** (Supplement `S-prop:current-total`, "The lift": "its polarisation ha
 for a simple group, on every torus of the chain which admits the step `n + 1`, at every label `q`
 of `T^{(n+1)}` and every level `j ≤ n`.
 
-**Sorried.**  The planned proof is that of the bare level (`vanishesOnGradients_bareKerFunctional`):
-the Ward identity for the subgroup `T_p` (`polarisation_bondGradient_eq_zero_of_gauge`), from the
-invariance of the coset sums of `𝒥^{(j)}` at `U^L_{j+1}(⟨B'⟩_p)` under the gauge transformations of
-the level which commute with `T_p`, and the vanishing of the derivative at `0`
-(`windowLevelCurrentTerm_comp_adField`, `fderiv_eq_zero_of_comp_adField`).  Not yet in the library:
-the covariance of `U^L_{j+1}` under the gauge transformations of the data of the level, and the
-invariance of the coset sums of the current. -/
+The proof is that of the bare level (`vanishesOnGradients_bareKerFunctional`): the Ward identity
+for the subgroup `T_p` of the translations of `T^{(j+1)}` (`vanishesOnGradients_of_gaugeChart`).
+The function sees the fields through their averages over `T_p`
+(`fieldMatrixMap_translationAverage_idem`), it is of class `C²` at `0`
+(`contDiffAt_windowLevelCurrentTerm`) and invariant under the constant gauge transformations
+(`windowLevelCurrentTerm_comp_adField`), and along the gauge charts of the fields invariant under
+`T_p` the terms of the current at `U^L_{j+1}` are constant
+(`eventually_levelBlochCurrentTerm_levelLandauConfig_gaugeChart`, from the covariance of
+`U^L_{j+1}` under the gauge transformations of the level,
+`eventually_levelLandauConfig_logField_gauge`, **sorried**). -/
 theorem vanishesOnGradients_windowLevelCurrentTerm [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           VanishesOnGradients (P.windowLevelCurrentTerm n m q j hj) := by
-  sorry
+  filter_upwards [contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
+    eventually_levelBlochCurrentTerm_levelLandauConfig_gaugeChart] with P hC hw hinv n m hm q j hj
+  have hinv' := fun k hk X B hB ↦ hinv n m hm j hj (AddMonoidHom.id _) (planeWave q) k
+    (by simpa only [AddMonoidHom.comp_id] using hk) X B
+    (by simpa only [AddMonoidHom.comp_id] using hB)
+  simp only [AddMonoidHom.comp_id] at hinv'
+  refine vanishesOnGradients_of_gaugeChart ((planeWave q).ker.map (P.levelTranslationHom n m j))
+    hsimple (fun b ↦ ?_) (fun k hk X B hB ↦ ?_) (hC n m hm q j hj) (hw n m hm q j hj)
+  · rw [windowLevelCurrentTerm, windowLevelCurrentTerm, kerAverage,
+      fieldMatrixMap_translationAverage_idem]
+  · filter_upwards [hinv' k hk X B hB] with p hp
+    rw [windowLevelCurrentTerm, windowLevelCurrentTerm, kerAverage,
+      fieldMatrixMap_translationAverage_of_forall fun s hs c ↦ gaugeChart_add hk X hB p hs c,
+      fieldMatrixMap_translationAverage_of_forall fun s hs c ↦ by
+        simp only [Pi.smul_apply, hB s hs c]]
+    exact Finset.sum_congr rfl fun O _ ↦ hp O
 
 /-- **The coefficients of the term of the current, read on the level `j + 1`, are translation
 invariant** (Supplement `S-prop:one-loop-window`, Step 2: "the fields of a level decompose under
