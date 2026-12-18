@@ -382,6 +382,7 @@ import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
+import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelCosetOperators
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
 import CoreLean.WilsonLoop.Core.LevelCurrentCovariance

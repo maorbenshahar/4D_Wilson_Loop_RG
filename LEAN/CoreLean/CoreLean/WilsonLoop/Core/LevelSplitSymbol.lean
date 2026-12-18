@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
@@ -52,6 +53,9 @@ chain (`IsTorusSymbolAlong.of_comap`).
   `(1 - R) δ (1 - R) + R` of `A₁(1) = P_T Δ̃_j(1) P_T + Q(1)`, invertible off `p ≡ 0`
   (`S-prop:top-level` (c): `γ'₀ |p̂|² ≤ Δ⁰(p)`), from that of the covariance `S̃_j(1)`
   (`Core/LevelSplitFormSymbol.lean`).
+* `ZeroCouplingSetting.eventually_isCovariantNear_levelSplitFamilies`: the three families are
+  covariant near `0` under all the translations of `T^{(n+1)}` (`S-lem:top-taylor` (i): `U(τ)`
+  "commutes with the translations of `T^{(k)}`"; `Core/LevelCosetCovariance.lean`).
 * `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelLaplacianFamily`,
   `eventually_exists_isVertexFamilyAlong_levelSplitProjFamily`,
   `eventually_exists_isVertexFamilyAlong_levelSplitFormFamily`: the three families are vertex
@@ -61,9 +65,6 @@ chain (`IsTorusSymbolAlong.of_comap`).
 
 ## The gaps (sorried)
 
-* `eventually_isCovariantNear_levelSplitFamilies`: the covariance of the three families near `0`
-  under all the translations of `T^{(n+1)}` (`S-lem:top-taylor` (i): `U(τ)` "commutes with the
-  translations of `T^{(k)}`").
 * `eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies`: the symbols of their vertices along
   the chain (`S-prop:top-level` (b)–(d), `S-lem:top-taylor`).
 * `eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand`: the
@@ -176,7 +177,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one (n j : ℕ)
 
 end One
 
-/-! ### The gaps -/
+/-! ### The covariance of the families -/
 
 /-- **The families of the split are covariant under the translations of the top lattice**
 (Supplement `S-lem:top-taylor` (i): `A(τ)`, `J(τ)` and `B_k(τB)` "commute with the translations
@@ -186,13 +187,12 @@ transverse projection and the Laplacian of the split (`levelSplitFormFamily`,
 `levelSplitProjFamily`, `levelLaplacianFamily`) are covariant near `B = 0` under all the
 translations of the fields `B`: `A(τ_a B) = ρ(a) A(B) ρ(a)⁻¹`, `ρ` the translations `ψ_j` of
 `T^{(n+1)}` on the fields of the level `j`.  The configuration in the Landau gauge of a
-translated field is the lift of the translate (`levelLandauConfig_translate`), and the operators
-of the level at a translated configuration are the conjugates of those at the configuration, the
-projections `P₀` onto the cosets `ℤp` commuting with all the translations.
-
-**Sorried**: the covariance of the operators of the levels at translated configurations is not
-formalised (only their invariance at the invariant configurations,
-`isKerIntertwining_chainLevelGaugeAction`, `isKerIntertwining_cosetLevelSplitForm`). -/
+translated field is the translate of the configuration (`eventually_chainLandauConfig_translation`,
+from `levelLandauConfig_translate`), and the operators of the levels and of their cosets are
+covariant at every configuration (`isTranslationCovariant_cosetLevelSplitForm`,
+`isTranslationCovariant_cosetLevelSplitProj`, `isTranslationCovariant_cosetLevelLaplacian`), the
+projections `P₀` onto the cosets `ℤp` and `Q(1)` commuting with all the translations
+(`IsTranslationCovariant.isCovariantNear_configFamily`). -/
 theorem eventually_isCovariantNear_levelSplitFamilies [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, j ≤ n + 1 →
       ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
@@ -208,11 +208,22 @@ theorem eventually_isCovariantNear_levelSplitFamilies [ConnectedSpace G.carrier]
           (siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (P.levelLaplacianFamily n m q j) 0 := by
-  have _ := @levelLandauConfig_translate
-  have _ := @isKerIntertwining_cosetLevelSplitForm.{0}
-  have _ := @isKerIntertwining_cosetLevelSplitProj.{0}
-  have _ := @isKerIntertwining_cosetLevelLaplacian.{0}
-  sorry
+  filter_upwards [eventually_chainLandauConfig_translation] with P hP n m j hj q
+  have hc : ∀ g, ∀ᶠ B in nhds 0, P.chainLandauConfig n m
+      (translation ℝ (LieSpace G.lieInput_of_compactSpace) _ _ g B) =
+        StraightExtension.translate (P.chainLandauConfig n m B)
+          (-((P.chainFineTranslationHom n m).comp (AddMonoidHom.id _)) g.toAdd) :=
+    hP n m
+  have h₁ := (P.isTranslationCovariant_cosetLevelSplitForm (AddMonoidHom.id _) (planeWave q)
+    hj).isCovariantNear_configFamily hc
+  have h₂ := (P.isTranslationCovariant_cosetLevelSplitProj (AddMonoidHom.id _) (planeWave q)
+    hj).isCovariantNear_configFamily hc
+  have h₃ := (P.isTranslationCovariant_cosetLevelLaplacian (AddMonoidHom.id _) (planeWave q)
+    hj).isCovariantNear_configFamily hc
+  simp only [levelBondRep, levelSiteRep, AddMonoidHom.comp_id] at h₁ h₂ h₃
+  exact ⟨h₁, h₂, h₃⟩
+
+/-! ### The gaps -/
 
 /-- **The vertices of the families of the split have symbols along the chain** (Supplement
 `S-prop:top-level` (b)–(d), `S-eq:top-vertices`, with the Taylor coefficients of
