@@ -1,3 +1,4 @@
+import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
@@ -28,6 +29,7 @@ proofs, for the auxiliary spaces of maps.
 
 * `LinearMap.continuous_uncurry_comp`: `(g, f) ↦ g ∘ₗ f` is continuous.
 * `Continuous.linearMap_comp`: the composite of continuous families of linear maps is continuous.
+* `IsModuleTopology.t2Space`: a finite free module with its module topology is Hausdorff.
 -/
 
 namespace LinearMap
@@ -96,3 +98,13 @@ theorem Continuous.linearMap_comp [Module.Finite R (N →ₗ[R] P)] {X : Type*} 
   LinearMap.continuous_uncurry_comp.comp (hg.prodMk hf)
 
 end Comp
+
+/-- **A finite free module with its module topology is Hausdorff**, over a Hausdorff topological
+ring: the coordinates in a basis are a continuous injection into `ι → R`
+(`IsModuleTopology.continuous_of_linearMap`).  So are the spaces of linear maps between
+finite-dimensional complex spaces with the scoped instances of `LinearMap.ModuleTopology`. -/
+theorem IsModuleTopology.t2Space (R M : Type*) [TopologicalSpace R] [CommRing R]
+    [IsTopologicalRing R] [T2Space R] [AddCommGroup M] [Module R M]
+    [Module.Finite R M] [Module.Free R M] [TopologicalSpace M] [IsModuleTopology R M] : T2Space M :=
+  .of_injective_continuous (Module.Free.chooseBasis R M).equivFun.injective
+    (IsModuleTopology.continuous_of_linearMap (Module.Free.chooseBasis R M).equivFun.toLinearMap)

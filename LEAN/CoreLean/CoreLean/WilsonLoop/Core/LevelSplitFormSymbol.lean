@@ -31,7 +31,8 @@ invertibility of the symbol `Δ⁰(p)` of `S-prop:top-level` (c) on the transver
 the whole space.  The symbol of `S̃_j(1)` is `q F⁻¹ q^*`, with the symbols `q` of the average
 `Q_j(1)` and `F` of the Feynman operator of the cosets
 (`exists_isTorusSymbolAlong_cosetLevelCovariance_one`); its positivity rests on the surjectivity
-of `q(p)`, the remaining gap (`surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one`).
+of `q(p)`, which rests on that of the symbols of the steps, the remaining gap
+(`surjective_of_hasFibreSymbol_chainLevelStep_one`).
 
 The fibres of composites, inverses and sums are composites, inverses and sums of fibres for the
 operators which commute with all the translations of `T^{(n+1)}`: at `U = 1` the operators of the
@@ -228,7 +229,7 @@ theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j �
         (fun p' _ ↦ s p') ∧
       ∀ p, 0 < momentumDist p →
         (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p) := by
-  obtain ⟨q, hq, hc, hper⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
+  obtain ⟨q, hq, hc, hper, -⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
   have hsurj := P.surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one n j hj hq hc hper
   have hreg (x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))
       (hx : x ∈ torusSymbolRegularSet {0}) : 0 < momentumDist x.1 :=
