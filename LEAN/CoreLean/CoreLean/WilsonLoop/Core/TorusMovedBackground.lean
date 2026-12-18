@@ -62,14 +62,18 @@ that for every torus sequence of an order `p` which fits `K`, every field `W` of
 data are regular with a constant `ε ≤ c`, and every move `B` with values in `𝔤` and `‖B‖_∞ ≤ c`,
 the minimal configuration `U_p(e^{iB}W)` of the moved data is a gauge transform of
 `e^{ia₀𝓗}U_p(W)`, for a form `𝓗` with values in `𝔤` of the size `B₆‖B‖_∞` at `U_p(W)` in the
-units of `a_p` (`MoveBound`: `a_p|𝓗| + a_p²|∇𝓗| ≤ B₆‖B‖_∞`, `a_p³|D^*D𝓗| ≤ B₆‖B‖_∞`).
+units of `a_p` (`MoveBound`: `a_p|𝓗| ≤ B₆‖B‖_∞`, `a_p²|∇𝓗| ≤ B₆‖B‖_∞` and
+`a_p³|D^*D𝓗| ≤ B₆‖B‖_∞`).
 
 **Open.**  The Core's (iii) gives `U(B) = (e^{ia₀𝓗(𝔟_B)}U₀)^{w_B}` for `V₀` regular with `ε₁`,
-`C'_d ε₁ ≤ a^v_1` and `‖B‖_∞ ≤ C_d ε₁`; taking `ε₁ = max {ε, ‖B‖_∞/C_d}`, the threshold
-`c = a^v_1/(C'_d C_d)` fits.  `U(B)` is the minimiser of `V_B` in the axial gauge of `U₀`, in the
-orbit of `U_p(e^{iB}W)` by `thm:minimiser`(ii); its proof on upstream's sequences is
+`C'_d ε₁ ≤ a^v_1` and `‖B‖_∞ ≤ C_d ε₁`, taking `ε₁ = max {ε, ‖B‖_∞/C_d}`; the threshold `c` is
+small enough depending on `K` (the Core reduces `a^v_1` in `thm:background-field`, and `c` is
+small against `K.a₀v` and `K.B₃`).  `U(B)` is the minimiser of `V_B` in the axial gauge of `U₀`,
+in the orbit of `U_p(e^{iB}W)` by `thm:minimiser`(ii); its proof on upstream's sequences is
 `CoreLean.RetainedVariational.exists_backgroundField`, and the bridge is described in the module
-docstring. -/
+docstring.  The statement assumes only `K.Fits`, whereas `cor:minimiser-regular` asks
+`M ≥ L R₂ M₁` and `R ≥ 27`, and `exists_backgroundField` asks `R ≥ 27` and `M ≥ M_c`: the bridge
+will need these conditions, or a reblocking of the sequence. -/
 theorem IsMinimalOrbit.exists_torusBackground_move_eq_gauge [ConnectedSpace G.carrier]
     {K : MinimiserConstants G r L} (h : K.IsMinimalOrbit hr hG) :
     ∃ B₆ > (0 : ℝ), ∃ c > (0 : ℝ), ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]

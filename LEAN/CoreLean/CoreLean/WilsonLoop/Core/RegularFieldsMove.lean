@@ -9,7 +9,8 @@ import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) moves a configuration `U` to `e^{ia₀A}U`
 (`eq:moved-minimiser`, `thm:background-field`(iii)), with a form `A` bounded in the norm of
-`eq:background-bounds`: `a|A| + a²|∇_U A| + a³|D_U^*D_U A| ≤ ρ` in the units of a spacing `a`.
+`eq:background-bounds`: `a|A| ≤ ρ`, `a²|∇_U A| ≤ ρ` and `a³|D_U^*D_U A| ≤ ρ` in the units of a
+spacing `a`.
 This file shows that the plaquettes and the current of the moved configuration differ from those
 of `U` by `O(ρ)` in the units of `def:regular-fields`, uniformly in the spacings: the regular
 fields of a torus are stable under such moves, `𝔘(α) ∋ U ↦ e^{ia₀A}U ∈ 𝔘(α + Cρ)`, with a number
