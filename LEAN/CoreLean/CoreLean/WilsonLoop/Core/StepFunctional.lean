@@ -58,10 +58,12 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
 * `torusStepFunctional_eq_log`: **the form of `eq:step-torus-identity`**,
   `torusStepFunctional = log(z^{(n)} ∫ χ^{(n)}(A) e^{-½⟨A, Γ A⟩ + Σ_Y 𝐕(Y; A)} dA)` in a real
   setting with `Γ` positive definite and a convergent integral; on the chain its hypotheses hold
-  near `B = 0` (`ZeroCouplingSetting.eventually_isRealUnitAverage_posDef_stepGaussForm`,
-  `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand`).
-* `torusFluctIntegral_pos`: the fluctuation integral is positive when it converges;
-  `ZeroCouplingSetting.eventually_pos_stepFluctIntegral`: it is positive near `B = 0`.
+  near `B = 0` (`ZeroCouplingSetting.eventually_isRealUnitAverage_posDef_stepGaussForm`, and
+  `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand` in
+  `Core/StepFluctIntegrable.lean`).
+* `torusFluctIntegral_pos`: the fluctuation integral is positive when it converges
+  (`ZeroCouplingSetting.eventually_pos_stepFluctIntegral`, `Core/StepFluctIntegrable.lean`: it is
+  positive near `B = 0`).
 * `ZeroCouplingSetting.eventually_polarisationBeta_stepFunctional`: in the regime, the moment of
   the step functional splits as in `eq:beta-split`.
 * `ofReal_torusFluctIntegral`: the fluctuation integral is `FluctuationData.integral` of
@@ -70,9 +72,7 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
   `ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit`: the minimal
   configuration `U_j(M^j U_p(W))` of the averages of `U_p(W)` lies in the `𝒢_𝐁`-orbit of
   `U_p(W)` (Core `prop:comparison`(i), `thm:minimiser`(ii)).
-* Sorried, with their labels:
-  `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand` (Core `thm:small-field-step`(iii),
-  `thm:fluctuation-integral`),
+* Sorried, with its labels:
   `ZeroCouplingSetting.eventually_analyticAt_fluctFunctional` (Core `thm:small-field-step`(i),
   `def:regular-terms`, `thm:fluctuation-integral`(ii)).
 
@@ -772,22 +772,6 @@ theorem eventually_torusBackground_fieldAverage_mem_orbit :
     hj1 (hK _ _) (hK _ _) (by positivity) (by positivity) (div_le_self ha₁.le (by linarith))
     h2.le (by change _ ≤ regAvgSmallConst G P.r L; nlinarith) hW
 
-/-- **The fluctuation integrand of the step is integrable at the data `e^{iB}` near `B = 0`**
-(Core, `thm:small-field-step`(iii), whose right side is finite, and `thm:fluctuation-integral`, by
-which the integral converges): in the regime, there is a threshold `ε > 0` such that for all
-couplings `g_j > 0`, all coefficients `β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`
-(`IsStepCutoff`), on every torus of the chain which admits the step `n + 1`, the integrand of the
-fluctuation integral of the step is integrable against `μ_Γ` for `B` near `0`.  The cut-off keeps
-`g ‖A(b)‖ < ε`, where the field `e^{iB'(gA)} V^{(n)}` is regular data, its minimiser is unique and
-the integrand is bounded and Borel; the old action enters through the step functionals of the
-earlier steps at the averages of these configurations. -/
-theorem eventually_integrable_stepFluctIntegrand [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
-      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
-        Integrable (P.stepFluctIntegrand g β χ n m B) (gaussianOfForm (P.stepGaussForm n m B)) := by
-  sorry
-
 /-- **The fluctuation part of the step functional is analytic at `0`** (Core,
 `thm:small-field-step`(i): the family `𝐄^{(n+1)}` is a family of regular terms, whose terms are
 analytic in the pairs, `def:regular-terms`; the fluctuation integral is analytic in the background,
@@ -799,22 +783,6 @@ theorem eventually_analyticAt_fluctFunctional [ConnectedSpace G.carrier] :
       ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         AnalyticAt ℝ (P.fluctFunctional g β χ n m) 0 := by
   sorry
-
-/-- **The fluctuation integral of the step is positive at the data `e^{iB}` near `B = 0`** (Core,
-`thm:small-field-step`(iii)), so that the fluctuation part of the step functional is the logarithm
-of a positive number: the integral converges (`eventually_integrable_stepFluctIntegrand`), `Γ` is
-positive definite (`eventually_isRealUnitAverage_posDef_stepGaussForm`), and the integrand is
-positive near `A = 0` (`torusFluctIntegral_pos`). -/
-theorem eventually_pos_stepFluctIntegral [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
-      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
-        0 < P.stepFluctIntegral g β χ n m B := by
-  filter_upwards [eventually_integrable_stepFluctIntegrand,
-    eventually_isRealUnitAverage_posDef_stepGaussForm] with P ⟨ε, hε, hint⟩ hΓ
-  refine ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ ?_⟩
-  filter_upwards [hint g β χ t hg hχ n m hm, hΓ n m hm] with B hB hB'
-  exact torusFluctIntegral_pos _ _ _ _ _ _ _ _ _ _ (hχ n).1 (hg n).le hB'.2 hB
 
 /-- **The moment of the step functional splits** ([WL] `eq:beta-split` on the tori of the chain):
 in the regime, with the threshold of `eventually_analyticAt_fluctFunctional`,

@@ -663,6 +663,7 @@ import CoreLean.WilsonLoop.Core.StepFibreFactors
 import CoreLean.WilsonLoop.Core.StepField
 import CoreLean.WilsonLoop.Core.StepFieldLocality
 import CoreLean.WilsonLoop.Core.StepFieldMeasurability
+import CoreLean.WilsonLoop.Core.StepFluctIntegrable
 import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
 import CoreLean.WilsonLoop.Core.StepForm
 import CoreLean.WilsonLoop.Core.StepFormCovariance
@@ -1175,6 +1176,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
