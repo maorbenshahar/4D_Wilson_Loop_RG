@@ -39,7 +39,8 @@ integrands of the two families
   the configurations `U(P_q B)` are fixed by `T_p` for `B` near `0`.
 * `ZeroCouplingSetting.eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional`:
   **`Π̂_{F_j}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_j(χ)`** for the coset sum of the functional of the level
-  `j`, `𝓜_j = levelFibreIntegrand`.
+  `j`, `𝓜_j = levelFibreIntegrand`; `_of_subset`: the same pair by pair, for the sum over a set of
+  pairs, with the integrand on the characters of these pairs.
 
 ## Implementation notes
 
@@ -143,31 +144,36 @@ def levelFibreIntegrand (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 
         LieSpace.realForm G.lieInput_of_compactSpace) 2)
       (Ring.inverse (P.levelGhostFamily n m q j 0)) (P.levelGhostFamily n m q j) q χ
 
-/-- **The coset sum of the functional of a level has its one-loop integrand as sum over the
-fibres** (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`, for the
-functionals of the levels of `S-eq:two-brackets`): in the regime, on every torus of the chain which
-admits the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`,
-`B ↦ Σ_{𝒪 ≠ ℤp} F_{j,𝒪}(U(P_q B))`, with `F_{j,𝒪}` in the closed form
+/-- **The coset sum of the functional of a level over a set of pairs has its one-loop integrand on
+the characters of these pairs as sum over the fibres** (Supplement `S-sec:symbols`, "Symbols", pair
+by pair: "the second-order coefficient in `t` of each quantity of this section, restricted to
+`X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`", for the functionals of the levels of
+`S-eq:two-brackets`): in the regime, on every torus of the chain which admits the step `n + 1`, at
+every label `q` of `T^{(n+1)}`, every level `j ≤ n + 1` and every set `s` of pairs `𝒪 ≠ ℤp`,
+`B ↦ Σ_{𝒪 ∈ s} F_{j,𝒪}(U(P_q B))`, with `F_{j,𝒪}` in the closed form
 `-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j)` (`levelBlochFeynmanFunctional`), is of class `C²` at
-`0` and its symbol at `q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_j(χ)` for `𝓜_j = levelFibreIntegrand`.
+`0` and its symbol at `q` is `K⁻⁴ Σ_χ 𝓜_j(χ)` over the characters `χ` of the pairs of `s`, for
+`𝓜_j = levelFibreIntegrand`.
 
 Near `0` it is `-½ Σ_𝒪 log det S̃_{j,𝒪} - ½ Σ_𝒪 log det Γ̃_{j,𝒪}` at `U(P_q B)`
 (`levelBlochFeynmanFunctional_eq_log_det`, the operators of the cosets being invertible near `0`,
-`eventually_isUnit_comp_planeWaveAverage`), and both families have their integrands as sums over
-the fibres (`hasPlaneWaveFibreSum_sum_log_det_configFamily`). -/
-theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional
+`eventually_isUnit_comp_planeWaveAverage`), and both families have their integrands on the
+characters of the pairs of `s` as sums over the fibres
+(`hasPlaneWaveFibreSum_sum_log_det_configFamily_of_subset`). -/
+theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subset
     [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+    ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
-          HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
+          ∀ s ⊆ (planeWave q).nonzeroBlochPairs,
+          HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ s,
             P.levelBlochFeynmanFunctional n m
               (P.towerTranslationHom n m) (planeWave q)
               (P.chainLandauConfig n m
                 (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) j O) q
-            (P.levelFibreIntegrand n m q j) := by
+            ({χ | (planeWave q).blochPair χ ∈ s}.indicator (P.levelFibreIntegrand n m q j)) := by
   filter_upwards [eventually_analyticAt_chainLandauConfig, eventually_act_levelLandauConfig_eq_self]
-    with P hA hinv n m _ q j hj
+    with P hA hinv n m _ q j hj s hs
   set θ := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))
   have h1 := (hA n m).1
   have hV := (hA n m).2
@@ -177,21 +183,27 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional
       (θ y) :=
     eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hinv n m n le_rfl) q
   -- the two families have their integrands as sums over the fibres
-  have hS := hasPlaneWaveFibreSum_sum_log_det_configFamily
+  have hS := hasPlaneWaveFibreSum_sum_log_det_configFamily_of_subset
     (isComplexification_bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
       G.lieInput_of_compactSpace) (c := P.chainLandauConfig n m)
     (A := (P.cosetLevelCovariance n m θ (planeWave q) · j))
     (analyticAt_cosetLevelCovariance_apply θ (planeWave q) hV h1 hj)
     (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ (planeWave q) hQ)
-    (hU.mono fun _ hB ↦ isKerIntertwining_cosetLevelCovariance hB hj)
-  have hΓ := hasPlaneWaveFibreSum_sum_log_det_configFamily
+    (hU.mono fun _ hB ↦ isKerIntertwining_cosetLevelCovariance hB hj) hs
+  have hΓ := hasPlaneWaveFibreSum_sum_log_det_configFamily_of_subset
     (isComplexification_siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
       G.lieInput_of_compactSpace) (c := P.chainLandauConfig n m)
     (A := (P.cosetLevelGhostOperator n m θ (planeWave q) · j))
     (analyticAt_cosetLevelGhostOperator_apply θ (planeWave q) hV h1 hj hQ)
     (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one θ (planeWave q) hj hQ)
-    (hU.mono fun _ hB ↦ isKerIntertwining_cosetLevelGhostOperator hB hj)
-  refine ((hS.const_mul (-1 / 2)).add (hΓ.const_mul (-1 / 2))).congr ?_
+    (hU.mono fun _ hB ↦ isKerIntertwining_cosetLevelGhostOperator hB hj) hs
+  refine (((hS.const_mul (-1 / 2)).add (hΓ.const_mul (-1 / 2))).congr ?_).congr_integrand
+    fun χ _ ↦ ?_
+  swap
+  · by_cases hχ : χ ∈ {χ | (planeWave q).blochPair χ ∈ s}
+    · simp only [Pi.add_apply, Pi.smul_apply, Set.indicator_of_mem hχ]
+      rfl
+    · simp only [Pi.add_apply, Pi.smul_apply, Set.indicator_of_notMem hχ, smul_zero, add_zero]
   -- near `0`, the functional is the combination of the two coset sums
   filter_upwards [hU,
     eventually_isUnit_comp_planeWaveAverage
@@ -208,9 +220,33 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional
       (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ (planeWave q) hQ) q]
     with B hB hu hΔ hSu
   refine (Finset.sum_congr rfl fun O hO ↦ levelBlochFeynmanFunctional_eq_log_det hB hj hu hΔ hSu
-    ((planeWave q).mem_nonzeroBlochPairs.1 hO).1).trans ?_
+    ((planeWave q).mem_nonzeroBlochPairs.1 (hs hO)).1).trans ?_
   simp only [Pi.add_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun O _ ↦ by ring
+
+/-- **The coset sum of the functional of a level has its one-loop integrand as sum over the
+fibres** (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`, for the
+functionals of the levels of `S-eq:two-brackets`): in the regime, on every torus of the chain which
+admits the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`,
+`B ↦ Σ_{𝒪 ≠ ℤp} F_{j,𝒪}(U(P_q B))`, with `F_{j,𝒪}` in the closed form
+`-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j)` (`levelBlochFeynmanFunctional`), is of class `C²` at
+`0` and its symbol at `q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_j(χ)` for `𝓜_j = levelFibreIntegrand`
+(`eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subset` on all the pairs
+`𝒪 ≠ ℤp`). -/
+theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
+          HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
+            P.levelBlochFeynmanFunctional n m
+              (P.towerTranslationHom n m) (planeWave q)
+              (P.chainLandauConfig n m
+                (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) j O) q
+            (P.levelFibreIntegrand n m q j) := by
+  filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subset]
+    with P hP n m hm q j hj
+  exact (hP n m hm q j hj _ subset_rfl).of_indicator_nonzeroBlochPairs
 
 end ZeroCouplingSetting
 

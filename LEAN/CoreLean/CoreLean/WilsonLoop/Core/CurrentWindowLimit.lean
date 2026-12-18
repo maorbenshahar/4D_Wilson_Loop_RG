@@ -37,7 +37,8 @@ steps:
 ## Main statements
 
 * `ZeroCouplingSetting.eventually_hasPlaneWaveFibreSum_windowCurrentTerm`: **the symbol of the
-  coset sum of `𝒥^{(j)}` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_𝒥(χ)`**.
+  coset sum of `𝒥^{(j)}` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_𝒥(χ)`**;
+  `eventually_hasPlaneWaveFibreSum_windowCurrentTermOn`: the same pair by pair, on a set of pairs.
 * `exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand`: these sums are those of a
   representative whose symbol has singularities of degree `2`; **sorried**.
 * `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand`: so they are the
@@ -78,34 +79,61 @@ variable (P : ZeroCouplingSetting G L)
 and the fibre `χ` (Supplement `S-sec:symbols`, "Symbols", for
 `𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})`, `S-eq:current-term`): the integrand of the
 normalisation of the step `j + 1` (`levelNormalisationFibreIntegrand`) minus that of the functional
-of the level `j + 1` plus that of the level `j` (`levelFibreIntegrand`).  Only its sum over the
-fibres `χ ∉ ℤψ_q` is canonical. -/
+of the level `j + 1` plus that of the level `j` (`levelFibreIntegrand`).  Only its sums over the
+characters of each pair `𝒪 ≠ ℤψ_q` are canonical
+(`eventually_hasPlaneWaveFibreSum_windowCurrentTermOn`). -/
 def levelCurrentFibreIntegrand (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
     (j : Fin (n + 1)) (χ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ) :
     Matrix (Fin 4) (Fin 4) ℂ :=
   P.levelNormalisationFibreIntegrand n m q j χ - P.levelFibreIntegrand n m q (j + 1) χ +
     P.levelFibreIntegrand n m q j χ
 
+/-- **The term of the current on a set of pairs has its one-loop integrand on the characters of
+these pairs as sum over the fibres** (Supplement `S-sec:symbols`, "Symbols", pair by pair: "the
+second-order coefficient in `t` of each quantity of this section, restricted to `X_𝒪`, is
+`Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`", for `𝒥^{(j)}`): in the regime, on every torus of the chain which
+admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, every level `j ≤ n` and every set `s` of
+pairs `𝒪 ≠ ℤp`, `Σ_{𝒪 ∈ s} 𝒥^{(j)}_𝒪(U(B))` (`windowCurrentTermOn`) is of class `C²` at `0` and
+its symbol at `q` is `K⁻⁴ Σ_χ 𝓜_𝒥(χ)` over the characters `χ` of the pairs of `s`, for
+`𝓜_𝒥 = levelCurrentFibreIntegrand`: it is `log Z^{(j)} - (F_{j+1} - F_j)` on the pairs of `s`
+(`windowCurrentTermOn_eq_sum_sub_add`), whose parts have their integrands on these characters as
+sums over the fibres (`eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset`,
+`eventually_hasPlaneWaveFibreSum_windowFunctionalOn`).  So the integrand is canonical pair by pair:
+its sums over the characters of each pair `𝒪 ≠ ℤp` are the symbols of the restrictions of
+`𝒥^{(j)}` to the pairs. -/
+theorem eventually_hasPlaneWaveFibreSum_windowCurrentTermOn [ConnectedSpace G.carrier] :
+    ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
+          ∀ s ⊆ (planeWave q).nonzeroBlochPairs,
+          HasPlaneWaveFibreSum (P.windowCurrentTermOn n m q j s) q
+            ({χ | (planeWave q).blochPair χ ∈ s}.indicator
+              (P.levelCurrentFibreIntegrand n m q j)) := by
+  filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset,
+    eventually_hasPlaneWaveFibreSum_windowFunctionalOn] with P hZ hF n m hm q j s hs
+  rw [P.windowCurrentTermOn_eq_sum_sub_add n m q j.is_le s]
+  refine (((hZ n m hm q j s hs).sub (hF n m hm q (j + 1) (by omega) s hs)).add
+    (hF n m hm q j (by omega) s hs)).congr_integrand fun χ _ ↦ ?_
+  by_cases hχ : χ ∈ {χ | (planeWave q).blochPair χ ∈ s}
+  · simp only [Pi.add_apply, Pi.sub_apply, Set.indicator_of_mem hχ]
+    rfl
+  · simp only [Pi.add_apply, Pi.sub_apply, Set.indicator_of_notMem hχ, sub_zero, add_zero]
+
 /-- **The coset sum of the term of the current has its one-loop integrand as sum over the fibres**
 (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`, for `𝒥^{(j)}`):
 in the regime, on every torus of the chain which admits the step `n + 1`, at every label `q` of
 `T^{(n+1)}` and every level `j ≤ n`, `𝒥^{(j)}(U(B))` summed over the cosets `𝒪 ≠ ℤp`
 (`windowCurrentTerm`) is of class `C²` at `0` and its symbol at `q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_𝒥(χ)`
-for `𝓜_𝒥 = levelCurrentFibreIntegrand`: it is `log Z^{(j)} - (F_{j+1} - F_j)` on the cosets
-(`windowCurrentTerm_eq_sum_sub_add`), whose parts have their integrands as sums over the fibres
-(`eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation`,
-`eventually_hasPlaneWaveFibreSum_windowFunctional`). -/
+for `𝓜_𝒥 = levelCurrentFibreIntegrand` (`eventually_hasPlaneWaveFibreSum_windowCurrentTermOn` on
+all the pairs `𝒪 ≠ ℤp`). -/
 theorem eventually_hasPlaneWaveFibreSum_windowCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
           HasPlaneWaveFibreSum (P.windowCurrentTerm n m q j) q
             (P.levelCurrentFibreIntegrand n m q j) := by
-  filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation,
-    eventually_hasPlaneWaveFibreSum_windowFunctional] with P hZ hF n m hm q j
-  rw [P.windowCurrentTerm_eq_sum_sub_add n m q j.is_le]
-  exact ((hZ n m hm q j).sub (hF n m hm q (j + 1) (by omega))).add
-    (hF n m hm q j (by omega))
+  filter_upwards [eventually_hasPlaneWaveFibreSum_windowCurrentTermOn] with P hP n m hm q j
+  exact (hP n m hm q j _ subset_rfl).of_indicator_nonzeroBlochPairs
 
 /-- **The integrand of the current has the sums over the fibres of a representative with a
 symbol** (Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local

@@ -260,9 +260,7 @@ fibres** (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "S
 (`hasPlaneWaveFibreSum_bareCosetFunctionalOn` on all the pairs `𝒪 ≠ ℤp`). -/
 theorem hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge (q : Site K) :
     HasPlaneWaveFibreSum (bareCosetFunctional hG q) q (bareFeynmanGaugeIntegrand hG q) :=
-  (hasPlaneWaveFibreSum_bareCosetFunctionalOn hG q subset_rfl).congr_integrand fun _ hχ ↦
-    Set.indicator_of_mem (s := {χ | (planeWave q).blochPair χ ∈ _})
-      (AddChar.blochPair_mem_nonzeroBlochPairs_iff.2 hχ) _
+  (hasPlaneWaveFibreSum_bareCosetFunctionalOn hG q subset_rfl).of_indicator_nonzeroBlochPairs
 
 /-- **The sums of the integrand through the Feynman gauge determinant and of the integrand with
 the loop on the `1`-forms agree** (Supplement `S-prop:bare-polarisation`, Step 1: the rewriting

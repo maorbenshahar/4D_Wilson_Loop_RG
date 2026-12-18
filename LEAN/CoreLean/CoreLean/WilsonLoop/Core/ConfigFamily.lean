@@ -25,7 +25,9 @@ an operator to the one-loop integrand of its coset sum.
 * `hasPlaneWaveFibreSum_sum_log_det_configFamily`: **if `x ↦ A(c(x))` is analytic at `0`, `A(c(0))`
   is invertible and `A(c(P_q x))` commutes with `T_p` for `x` near `0`, then
   `x ↦ Σ_{𝒪 ≠ ℤp} log det A(c(P_q x))_𝒪` has the one-loop integrand of the family as sum over the
-  fibres**, with the inverse of `A(c(0))` as block inverse.
+  fibres**, with the inverse of `A(c(0))` as block inverse;
+  `hasPlaneWaveFibreSum_sum_log_det_configFamily_of_subset`: the same for a coset sum over a set of
+  pairs, with the integrand on the characters of these pairs.
 
 ## References
 
@@ -95,13 +97,34 @@ theorem eventually_isUnit_comp_planeWaveAverage {f : (Fin 4 × Site K → E) →
     ∀ᶠ x in 𝓝 0, IsUnit (f (planeWaveAverage E q x)) :=
   (tendsto_planeWaveAverage_nhds_zero E q).eventually (AnalyticAt.eventually_isUnit_linearMap hf hu)
 
+/-- **A coset sum of `log det` over a set of pairs of an operator along a map into the
+configurations has the one-loop integrand of its family on the characters of these pairs as sum
+over the fibres** (Supplement `S-sec:symbols`, "Cosets" and "Symbols", pair by pair): if
+`x ↦ A(c(x))` is analytic at `0`, `A(c(0))` is invertible, and `A(c(P_q x))` commutes with `T_p`
+for `x` near `0`, then for a set `s` of pairs `𝒪 ≠ ℤp`,
+`x ↦ Σ_{𝒪 ∈ s} log det A(c(P_q x))_𝒪` is of class `C²` at `0` and its symbol at `q` is
+`K⁻⁴ Σ_χ 𝓜(χ)` over the characters `χ` of the pairs of `s`, `𝓜` the one-loop integrand of
+`configFamily c A` with the inverse of `A(c(0))` as block inverse
+(`hasPlaneWaveFibreSum_sum_log_det_of_isUnit_of_subset`). -/
+theorem hasPlaneWaveFibreSum_sum_log_det_configFamily_of_subset {W : Type*} [AddCommGroup W]
+    [Module ℂ W] [FiniteDimensional ℂ W] {ρ : Representation ℝ (Multiplicative (Site K)) V}
+    {σ : Representation ℂ (Multiplicative (Site K)) W} {e : RealForm V W}
+    (hρσ : e.IsComplexification ρ σ) {c : (Fin 4 × Site K → E) → C} {A : C → Module.End ℝ V}
+    (hA : ∀ v, AnalyticAt ℝ (fun x ↦ A (c x) v) 0) (hu : IsUnit (A (c 0))) {q : Site K}
+    (hk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ (planeWave q) (A (c (planeWaveAverage E q x))))
+    {s : Finset (Finset (AddChar (Site K) ℂ ⧸ AddSubgroup.zmultiples (planeWave q)))}
+    (hs : s ⊆ (planeWave q).nonzeroBlochPairs) :
+    HasPlaneWaveFibreSum (fun x ↦ ∑ j ∈ s, Real.log
+      (LinearMap.det (blochBlockMap ρ ρ (planeWave q) (A (c (planeWaveAverage E q x))) j))) q
+      ({χ | (planeWave q).blochPair χ ∈ s}.indicator
+        (blochFibreIntegrand σ e (Ring.inverse (configFamily c A 0)) (configFamily c A) q)) :=
+  hasPlaneWaveFibreSum_sum_log_det_of_isUnit_of_subset hρσ
+    (analyticAt_configFamily hA).contDiffAt hk (isUnit_configFamily_iff.2 hu) hs
+
 /-- **A coset sum of `log det` of an operator along a map into the configurations has the one-loop
 integrand of its family as sum over the fibres** (Supplement `S-sec:symbols`, "Cosets" and
-"Symbols"): if `x ↦ A(c(x))` is analytic at `0`, `A(c(0))` is invertible, and `A(c(P_q x))`
-commutes with `T_p` for `x` near `0`, then `x ↦ Σ_{𝒪 ≠ ℤp} log det A(c(P_q x))_𝒪` is of class
-`C²` at `0` and its symbol at `q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)`, `𝓜` the one-loop integrand of
-`configFamily c A` with the inverse of `A(c(0))` as block inverse
-(`hasPlaneWaveFibreSum_sum_log_det_of_isUnit`). -/
+"Symbols"): `hasPlaneWaveFibreSum_sum_log_det_configFamily_of_subset` on all the pairs
+`𝒪 ≠ ℤp`. -/
 theorem hasPlaneWaveFibreSum_sum_log_det_configFamily {W : Type*} [AddCommGroup W] [Module ℂ W]
     [FiniteDimensional ℂ W] {ρ : Representation ℝ (Multiplicative (Site K)) V}
     {σ : Representation ℂ (Multiplicative (Site K)) W} {e : RealForm V W}
@@ -111,8 +134,8 @@ theorem hasPlaneWaveFibreSum_sum_log_det_configFamily {W : Type*} [AddCommGroup 
     HasPlaneWaveFibreSum (fun x ↦ ∑ j ∈ (planeWave q).nonzeroBlochPairs, Real.log
       (LinearMap.det (blochBlockMap ρ ρ (planeWave q) (A (c (planeWaveAverage E q x))) j))) q
       (blochFibreIntegrand σ e (Ring.inverse (configFamily c A 0)) (configFamily c A) q) :=
-  hasPlaneWaveFibreSum_sum_log_det_of_isUnit hρσ (analyticAt_configFamily hA).contDiffAt hk
-    (isUnit_configFamily_iff.2 hu)
+  (hasPlaneWaveFibreSum_sum_log_det_configFamily_of_subset hρσ hA hu hk subset_rfl)
+    |>.of_indicator_nonzeroBlochPairs
 
 end PlaneWave
 
