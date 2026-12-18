@@ -167,8 +167,8 @@ a group `H` of translations of `T^{(n+1)}` read through `φ` and a character `ψ
 
 The configuration of the transformed data is `U^L_{j+1}(B')^u` with `u` periodic under the lifts
 of `T_p` (`eventually_levelLandauConfig_logField_gauge`), at which `𝒥^{(j)}_𝒪` is unchanged
-(`levelBlochCurrentTerm_gauge`, `levelBlochLogNormalisation_gauge`), the steps reading means and
-the data of the step being in the real regime near `0`. -/
+(`levelBlochCurrentTerm_gauge`, `levelBlochLogNormalisation_gauge_of_add_centre`), the steps
+reading means and the data of the step being in the real regime near `0`. -/
 theorem eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ n m : ℕ,
@@ -204,7 +204,8 @@ theorem eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm
   rw [he]
   refine P.levelBlochCurrentTerm_gauge _ _ ψ₀ hj u hSx
     (fun i hi t ht x ↦ P.adHom_ups_towerTranslationHom φ ψ₀ hu' (by omega) t ht x) O ?_
-  refine P.levelBlochLogNormalisation_gauge hj _ ψ₀ u (fun t ht z ↦ ?_) hRx.hasMeanTransports O
+  refine P.levelBlochLogNormalisation_gauge_of_add_centre hj _ ψ₀ u (fun t ht z ↦ ?_)
+    hRx.hasMeanTransports O
   rw [AddMonoidHom.comp_apply, P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ (φ t)]
   exact hu' t ht z
 

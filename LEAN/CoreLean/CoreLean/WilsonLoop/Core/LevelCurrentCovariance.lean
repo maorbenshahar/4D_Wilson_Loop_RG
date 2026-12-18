@@ -38,7 +38,8 @@ fine lattice is the translation by `towerCentreHom 0 a` of the configuration rea
   `𝒥^{(j)}_𝒪` at a gauge transform, and at a constant one.
 * `ZeroCouplingSetting.levelBlochLogNormalisation_gauge`, `levelBlochLogNormalisation_gauge_const`:
   the restriction of `log Z^{(j)}` to a block at a gauge transform whose conjugation commutes with
-  `T_p`, and at a constant one (`UnitFormData.blochLogNormalisation_gauge`; the values of the gauge
+  `T_p`, and at a constant one; `levelBlochLogNormalisation_gauge_of_add_centre`, the hypothesis
+  read on the fine lattice (`UnitFormData.blochLogNormalisation_gauge`; the values of the gauge
   transformation at the sites of the levels are translation covariant,
   `Scales.unitGauge_add_scaleSite`).
 * Sorried, the inputs which are not yet in the library:
@@ -291,35 +292,32 @@ theorem levelBlochCurrentTerm_gauge_const {n m : ℕ}
 with values in `G` whose conjugations commute with `T_p`** (Supplement `S-prop:current-total`,
 "The lift": "invariant under the gauge transformations with values in `G`"; on the cosets only
 those which commute with the translations `T_p` preserve the blocks): for `u` whose conjugation
-`Ad_u` on the fine lattice is invariant under the lifts of the translations `φ(ker ψ₀)` of
-`T^{(j+1)}` (the translates by the centres of their cells), at a configuration `U` at which the
-transports read by the form of the step are means.  At a constant `u` this is
-`levelBlochLogNormalisation_gauge_const`.
-
-The hypothesis `hd` is not in the source.  It is that of the gauge covariance of the form of the
-step as upstream's library and ours prove it now (`unitForm_gauge`, which reads the transports as
-means), and is to be dropped with it (tentative).
+`Ad_v` at the centres of the cells of order `j` (`Scales.unitGauge`, the values `v` of `u` at the
+sites of the unit lattice of the step) is invariant under the translations `L φ(ker ψ₀)`, at a
+configuration `U` in the domain of the form of the step, where the transports it reads are means
+(`HasMeanTransports`, the domain of Core `def:unit-form`).  The hypothesis on `u` reads only its
+values at the centres of the cells; `levelBlochLogNormalisation_gauge_of_add_centre` states it on
+the fine lattice, and at a constant `u` this is `levelBlochLogNormalisation_gauge_const`.
 
 The data of the step at `U^u` are those at `U` transformed by `u` (`torusUnitData_gauge`), whose
-values at the sites of `T^{(j)}` are its values at the centres of the cells
-(`siteGauge_torusUnitData`); these carry the translations `L φ(T_p)` of the unit lattice to the
-translates by the centres of the cells of `φ(T_p)` (`Scales.unitGauge_add_scaleSite`), so that
-`Ad_v` commutes with `T_p` by `hu`, and `UnitFormData.blochLogNormalisation_gauge` applies. -/
+values at the sites of `T^{(j)}` are `v` (`siteGauge_torusUnitData`), so that
+`UnitFormData.blochLogNormalisation_gauge` applies. -/
 theorem levelBlochLogNormalisation_gauge {n m j : ℕ} (hj : j ≤ n)
     (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
     (u : Site (P.chainScales n m).size → G.carrier)
     (hu : ∀ t ∈ ψ₀.ker, ∀ x, LieSpace.adHom G.lieInput_of_compactSpace
-        (u (x + ((P.chainScales n m).cells (j + 1)
-          (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)).centre (φ t))) =
-      LieSpace.adHom G.lieInput_of_compactSpace (u x))
+        ((P.chainScales n m).unitGauge j (Nat.succ_le_succ hj) u
+          (x + scaleSite (P.chainScales n m).L (φ t))) =
+      LieSpace.adHom G.lieInput_of_compactSpace
+        ((P.chainScales n m).unitGauge j (Nat.succ_le_succ hj) u x))
     {U : Config N (P.chainScales n m).size} (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
     (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     P.levelBlochLogNormalisation n m j hj φ ψ₀ (U.gauge fun x ↦ (u x : GLN)) O =
       P.levelBlochLogNormalisation n m j hj φ ψ₀ U O := by
   have hu' : ∀ x, ((u x : G.carrier) : GLN) ∈ G.carrier := fun x ↦ (u x).2
-  have hjk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
   have hk : (P.levelUnitData n m j hj U).n ≤ (P.levelUnitData n m j hj U).S.k := by
     change j ≤ (P.chainScales n m).k
+    have hjk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
     omega
   have hv := siteGauge_torusUnitData G.lieInput_of_compactSpace (e := P.e)
     (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (hn := Nat.succ_le_succ hj) U
@@ -331,28 +329,38 @@ theorem levelBlochLogNormalisation_gauge {n m j : ℕ} (hj : j ≤ n)
     (congrArg UnitFormData.config e) (congrArg UnitFormData.sets e)
     (congrArg (unitForm G.lieInput_of_compactSpace) e) _ _).trans
     (UnitFormData.blochLogNormalisation_gauge hd (fun _ ↦ hu' _) hk (fun t ht x ↦ ?_) O)
-  convert hu t ht (((P.chainScales n m).cells j (by omega)).centre
-    (x.cast ((P.chainScales n m).L_mul_cellNum_succ (by omega)))) using 2 <;>
-    refine Subtype.ext ?_
-  · exact (congrFun hv _).trans (Scales.unitGauge_add_scaleSite _ _ _ _ _)
-  · exact congrFun hv _
+  convert hu t ht x using 2 <;> exact Subtype.ext (congrFun hv _)
+
+/-- **`levelBlochLogNormalisation_gauge` with its hypothesis read on the fine lattice**: for `u`
+whose conjugation `Ad_u` on the fine lattice is invariant under the lifts of the translations
+`φ(ker ψ₀)` of `T^{(j+1)}` (the translates by the centres of their cells).  The translation by
+`L φ(t)` of the unit lattice of the step is that by the centre of the cell of `φ(t)` at the centres
+of the cells of order `j` (`Scales.unitGauge_add_scaleSite`). -/
+theorem levelBlochLogNormalisation_gauge_of_add_centre {n m j : ℕ} (hj : j ≤ n)
+    (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
+    (u : Site (P.chainScales n m).size → G.carrier)
+    (hu : ∀ t ∈ ψ₀.ker, ∀ x, LieSpace.adHom G.lieInput_of_compactSpace
+        (u (x + ((P.chainScales n m).cells (j + 1)
+          (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)).centre (φ t))) =
+      LieSpace.adHom G.lieInput_of_compactSpace (u x))
+    {U : Config N (P.chainScales n m).size} (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    P.levelBlochLogNormalisation n m j hj φ ψ₀ (U.gauge fun x ↦ (u x : GLN)) O =
+      P.levelBlochLogNormalisation n m j hj φ ψ₀ U O := by
+  refine P.levelBlochLogNormalisation_gauge hj φ ψ₀ u (fun t ht x ↦ ?_) hd O
+  exact (congrArg _ (Scales.unitGauge_add_scaleSite _ _ u x (φ t))).trans (hu t ht _)
 
 /-- **The restriction of `log Z^{(j)}` to a block is invariant under the constant gauge
 transformations with values in `G`** (Supplement `S-prop:current-total`, "The lift";
-`levelBlochLogNormalisation_gauge` at a constant `u`), at a configuration at which the data of the
-step are in the real regime.
-
-Only the mean transports of the real regime are used (`levelBlochLogNormalisation_gauge`), and the
-gauge field `_hU` not at all: the two are the hypotheses under which the present caller
-(`WindowLevelLift`) holds the statement, and are to be weakened to `HasMeanTransports` there. -/
+`levelBlochLogNormalisation_gauge` at a constant `u`), at a configuration in the domain of the
+form of the step (`HasMeanTransports`, the domain of Core `def:unit-form`). -/
 theorem levelBlochLogNormalisation_gauge_const {n m j : ℕ} (hj : j ≤ n)
     (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ) (w : G.carrier)
-    {U : Config N (P.chainScales n m).size} (_hU : LatticeKappa.IsGField G U)
-    (hR : (P.levelUnitData n m j hj U).IsRealRegime G.lieInput_of_compactSpace)
+    {U : Config N (P.chainScales n m).size} (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
     (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     P.levelBlochLogNormalisation n m j hj φ ψ₀ (U.gauge fun _ ↦ (w : GLN)) O =
       P.levelBlochLogNormalisation n m j hj φ ψ₀ U O :=
-  P.levelBlochLogNormalisation_gauge hj φ ψ₀ (fun _ ↦ w) (fun _ _ _ ↦ rfl) hR.hasMeanTransports O
+  P.levelBlochLogNormalisation_gauge hj φ ψ₀ (fun _ ↦ w) (fun _ _ _ ↦ rfl) hd O
 
 end ZeroCouplingSetting
 

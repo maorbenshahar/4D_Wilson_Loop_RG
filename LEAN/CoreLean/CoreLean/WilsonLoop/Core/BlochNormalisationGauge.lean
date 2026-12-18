@@ -24,7 +24,8 @@ with the translations `T_p`:
 ## Main definitions
 
 * `CoreLean.WilsonLoop.UnitFormData.coarseAd`, `UnitFormData.centralAd`: `Ad_{v(L c)}` and
-  `Ad_{v(z_c)}` on the `𝔤`-valued `ℓ²` functions on the bonds `𝖼'` of the block lattice.
+  `Ad_{v(z_c)}` on the `𝔤`-valued `ℓ²` functions on the bonds `𝖼'` of the block lattice, the
+  instances of `UnitFormData.siteAd` at the base points `L c` and `z_c`.
 
 ## Main statements
 
@@ -84,18 +85,19 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero (L 
 /-- **`Ad_{v(L c)}` on the functions on the bonds `𝖼'` of the block lattice**, `v` the values of a
 gauge transformation `u` of `T^{(0)}` with values in `G` at the sites of `T^{(n)}`
 (`UnitFormData.siteGauge`): the conjugation at the first end `L c` of the bond `L c` of the unit
-lattice, by which the map of the central bonds is covariant on the side of its values
-(`centralMap_gauge`). -/
+lattice (`siteAd` at the base points `L c`), by which the map of the central bonds is covariant on
+the side of its values (`centralMap_gauge`). -/
 def coarseAd (hu : ∀ x, u x ∈ G.carrier) :
     LieSpace.L2 hG d.sets.coarse ≃ₗᵢ[ℝ] LieSpace.L2 hG d.sets.coarse :=
-  adL2 hG fun c ↦ ⟨d.siteGauge u (scaleSite L c.1.2), siteGauge_mem hu _⟩
+  d.siteAd hG (fun c ↦ scaleSite L c.1.2) hu
 
 /-- **`Ad_{v(z_c)}` on the functions on the bonds `𝖼'` of the block lattice**, at the first end
-`z_c` of the central bond of `c` (`unitCentralBond`): the conjugation by which the map of the
-central bonds is covariant on the side of its arguments (`centralMap_gauge`). -/
+`z_c` of the central bond of `c` (`unitCentralBond`; `siteAd` at the base points `z_c`): the
+conjugation by which the map of the central bonds is covariant on the side of its arguments
+(`centralMap_gauge`). -/
 def centralAd (hu : ∀ x, u x ∈ G.carrier) :
     LieSpace.L2 hG d.sets.coarse ≃ₗᵢ[ℝ] LieSpace.L2 hG d.sets.coarse :=
-  adL2 hG fun c ↦ ⟨d.siteGauge u (unitCentralBond L c.1).2, siteGauge_mem hu _⟩
+  d.siteAd hG (fun c ↦ (unitCentralBond L c.1).2) hu
 
 variable {hG d}
 
@@ -145,35 +147,31 @@ variable [NeZero m] (hS : d.sets.IsTranslationInvariant) {H : Type*} [AddCommGro
 omit [NeZero N] [NeZero (L * m)] in
 /-- **`Ad_{v(L c)}` commutes with the translations `T_p` of the bonds of the block lattice** where
 `Ad_v` is invariant under the translations `L φ(T_p)` of the unit lattice
-(`LieSpace.isIntertwiningMap_adL2`). -/
+(`isKerIntertwining_siteAd`: `L (c + φ y) = L c + L φ(y)`). -/
 theorem isKerIntertwining_coarseAd (hu : ∀ x, u x ∈ G.carrier)
-    (hv : ∀ y ∈ ψ₀.ker, ∀ x, adHom hG ⟨d.siteGauge u (x + scaleSite L (φ y)), siteGauge_mem hu _⟩ =
-      adHom hG ⟨d.siteGauge u x, siteGauge_mem hu _⟩) :
+    (hv : d.IsKerInvariantSiteAd hG hu φ ψ₀) :
     (d.sets.coarseRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.coarseRep hS φ (LieSpace hG))
       ψ₀ ((d.coarseAd hG hu).toLinearEquiv :
         LieSpace.L2 hG d.sets.coarse →ₗ[ℝ] LieSpace.L2 hG d.sets.coarse) :=
   letI := d.sets.coarseAddAction hS φ
-  isIntertwiningMap_adL2 _ fun k c ↦ by
-    change adHom hG ⟨d.siteGauge u (scaleSite L (c.1.2 + φ (Multiplicative.toAdd k).1)), _⟩ = _
-    simp only [scaleSite_add]
-    exact hv _ (Multiplicative.toAdd k).2 _
+  isKerIntertwining_siteAd (π := fun c : d.sets.coarse ↦ scaleSite L c.1.2) (fun g c ↦ by
+    change scaleSite L (c.1.2 + φ g) = _
+    exact scaleSite_add _ _ _) hv
 
 omit [NeZero N] [NeZero (L * m)] in
 /-- **`Ad_{v(z_c)}` commutes with the translations `T_p` of the bonds of the block lattice** where
 `Ad_v` is invariant under the translations `L φ(T_p)` of the unit lattice
-(`unitCentralBond_translate`, `LieSpace.isIntertwiningMap_adL2`). -/
+(`isKerIntertwining_siteAd`: `z_{c + φ y} = z_c + L φ(y)`, `unitCentralBond_translate`). -/
 theorem isKerIntertwining_centralAd (hu : ∀ x, u x ∈ G.carrier)
-    (hv : ∀ y ∈ ψ₀.ker, ∀ x, adHom hG ⟨d.siteGauge u (x + scaleSite L (φ y)), siteGauge_mem hu _⟩ =
-      adHom hG ⟨d.siteGauge u x, siteGauge_mem hu _⟩) :
+    (hv : d.IsKerInvariantSiteAd hG hu φ ψ₀) :
     (d.sets.coarseRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.coarseRep hS φ (LieSpace hG))
       ψ₀ ((d.centralAd hG hu).toLinearEquiv :
         LieSpace.L2 hG d.sets.coarse →ₗ[ℝ] LieSpace.L2 hG d.sets.coarse) :=
   letI := d.sets.coarseAddAction hS φ
-  isIntertwiningMap_adL2 _ fun k c ↦ by
-    change adHom hG ⟨d.siteGauge u
-      (unitCentralBond L (c.1.1, c.1.2 + φ (Multiplicative.toAdd k).1)).2, _⟩ = _
-    simp only [unitCentralBond_translate]
-    exact hv _ (Multiplicative.toAdd k).2 _
+  isKerIntertwining_siteAd (π := fun c : d.sets.coarse ↦ (unitCentralBond L c.1).2)
+    (fun g c ↦ by
+      change (unitCentralBond L (c.1.1, c.1.2 + φ g)).2 = _
+      exact congrArg Prod.snd (unitCentralBond_translate c.1 _)) hv
 
 variable {hS φ ψ₀} [Fintype H]
 
@@ -186,8 +184,7 @@ The blocks of the maps of the central bonds at the two pairs are transported by 
 (`starGamma_gauge`), and all three commute with `T_p`. -/
 theorem blochLogNormalisation_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier)
     (hn : d.n ≤ d.S.k)
-    (hv : ∀ y ∈ ψ₀.ker, ∀ x, adHom hG ⟨d.siteGauge u (x + scaleSite L (φ y)), siteGauge_mem hu _⟩ =
-      adHom hG ⟨d.siteGauge u x, siteGauge_mem hu _⟩)
+    (hv : d.IsKerInvariantSiteAd hG hu φ ψ₀)
     (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     (d.gauge u).blochLogNormalisation hG hS φ ψ₀ O = d.blochLogNormalisation hG hS φ ψ₀ O := by
   have hc := d.sets.isUnitary_coarseRep hS φ (E := LieSpace hG)

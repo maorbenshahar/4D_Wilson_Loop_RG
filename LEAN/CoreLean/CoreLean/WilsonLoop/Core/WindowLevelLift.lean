@@ -393,7 +393,7 @@ are invariant under the constant gauge transformations
 conjugate to those at `U` by `Ad_w`, which commutes with `T_p`, where the steps read means,
 `eventually_stepTransportsGood_levelLandauConfig`, **sorried**; and the restrictions of
 `log Z^{(j)}` to the blocks are invariant, `levelBlochLogNormalisation_gauge_const`, from the
-general `levelBlochLogNormalisation_gauge`, **sorried**). -/
+general `levelBlochLogNormalisation_gauge`). -/
 theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -401,16 +401,16 @@ theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
           (w : G.carrier),
           P.windowLevelCurrentTerm n m q j hj ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
             P.windowLevelCurrentTerm n m q j hj := by
-  filter_upwards [eventually_levelLandauConfig_adField, eventually_isGField_levelLandauConfig,
+  filter_upwards [eventually_levelLandauConfig_adField,
     eventually_isRealRegime_levelUnitData_levelLandauConfig,
-    eventually_stepTransportsGood_levelLandauConfig] with P hA hU hR hS n m hm q j hj w
+    eventually_stepTransportsGood_levelLandauConfig] with P hA hR hS n m hm q j hj w
   have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
     (planeWave q)).continuous.tendsto' 0 0 (map_zero _)
-  filter_upwards [hk.eventually (hA n m j hj w), hk.eventually (hU n m hm j hj),
-    hk.eventually (hR n m hm j hj), hk.eventually (hS n m j hj)] with B hB hUB hRB hSB
+  filter_upwards [hk.eventually (hA n m j hj w), hk.eventually (hR n m hm j hj),
+    hk.eventually (hS n m j hj)] with B hB hRB hSB
   rw [Function.comp_apply, windowLevelCurrentTerm, windowLevelCurrentTerm, kerAverage_adField, hB]
   exact Finset.sum_congr rfl fun O _ ↦ P.levelBlochCurrentTerm_gauge_const _ _ _ hj w hSB O
-    (P.levelBlochLogNormalisation_gauge_const hj _ _ w hUB hRB O)
+    (P.levelBlochLogNormalisation_gauge_const hj _ _ w hRB.hasMeanTransports O)
 
 /-- **The polarisation of the term of the current, read on the level `j + 1`, vanishes on the
 gradients** (Supplement `S-prop:current-total`, "The lift": "its polarisation has the symbol
