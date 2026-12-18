@@ -32,11 +32,14 @@ among them the constant `E^c_0` of its bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` (
 ## Implementation notes
 
 * **What is not yet carried, each a debt.**
-  * `C₉` and `δ₄` are free positive numbers, not the constants of `prop:polarisation`(i) for the
-    families with the radii `ᾱ₀`, `ᾱ₁` and the rate of the construction, which no field states.
-    So at a statement where `T` is existential together with the coupling bound `γ`, the bound
-    `C₉ C_δ E^c_{k+1}` of `β^c` is no stronger than a free constant; it gains its content where
-    `T` is chosen before `γ` (`ZeroCouplingSetting.ExistsWLConstruction`).
+  * `C₉` and `δ₄` are free positive numbers here.  That they are constants of
+    `prop:polarisation`(i) for the second family is the predicate
+    `TermConstants.HasPolarisationDecay` (`Proof/TermPolarisation.lean`), relative to the sets of
+    pairs of the constructions, which the run data do not yet carry (ledger #89), so the
+    construction does not yet require it.  So at a statement where `T` is existential together
+    with the coupling bound `γ`, the bound `C₉ C_δ E^c_{k+1}` of `β^c` is no stronger than a free
+    constant; it gains its content where `T` is chosen before `γ`
+    (`ZeroCouplingSetting.ExistsWLConstruction`).
   * The Core's lower bound `2^{11} (2^{6 · 2^{10}} + 1) e^{24κ} C_D⁴ ≤ E^c_0`
     (`eq:collected-constant`), which reads the constant `C_D` of `lem:collection-depth`.
   * The lower bounds of `E₀`, `ᾱ₀`, `ᾱ₁`, `B₀` which Core `thm:small-field-step` gives, and the

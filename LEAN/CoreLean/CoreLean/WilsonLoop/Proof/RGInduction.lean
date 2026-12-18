@@ -15,7 +15,7 @@ import CoreLean.WilsonLoop.Proof.ConstructionSystem
 import CoreLean.WilsonLoop.Proof.ConditionalWord
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.WLConstruction
-import CoreLean.WilsonLoop.Core.TorusMoment
+import CoreLean.WilsonLoop.Proof.TermPolarisation
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -291,12 +291,16 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- step (`CubeSystem.secondFamily`, Core `eq:collected-step`), whose collected part is the
   -- collected family of the `𝐑`-terms (`RTermFamily.collect`, `eq:collected-terms`) and has the
   -- coefficient of their sum over the domains (`lem:collected-terms`(iii)); the bound of
-  -- `IsCollectedCoeff` is `norm_torusMoment_le` (the proof of `prop:coefficients`(i))
+  -- `IsCollectedCoeff` is `norm_torusMoment_le` (the proof of `prop:coefficients`(i)), with the
+  -- decay of the kernel of the second family which the constants `C₉`, `δ₄` of the terms give
+  -- once they are those of Core `prop:polarisation`(i) (`TermConstants.HasPolarisationDecay`)
   have _ := @CubeSystem.secondFamily
   have _ := @RTermFamily.collect
   have _ := @CubeSystem.torusMoment_secondFamily.{0}
   have _ := @RTermFamily.torusMoment_collect.{0}
   have _ := @RegularFamily.norm_torusMoment_le.{0}
+  have _ := @TermConstants.HasPolarisationDecay.hasKernelDecay.{0}
+  have _ := @TermConstants.HasPolarisationDecay.norm_minimalCoeff_le
   sorry
 
 end WilsonLoop

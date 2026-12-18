@@ -549,6 +549,7 @@ import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
 import CoreLean.WilsonLoop.Core.PolarisationComp
+import CoreLean.WilsonLoop.Core.PolarisationConstants
 import CoreLean.WilsonLoop.Core.PolarisationDictionary
 import CoreLean.WilsonLoop.Core.PolarisationFourier
 import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
@@ -1428,6 +1429,7 @@ import CoreLean.WilsonLoop.Proof.StoppingIndex
 import CoreLean.WilsonLoop.Proof.StoppingTerms
 import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.TermConstants
+import CoreLean.WilsonLoop.Proof.TermPolarisation
 import CoreLean.WilsonLoop.Proof.TorusDist
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.TubeCubes
