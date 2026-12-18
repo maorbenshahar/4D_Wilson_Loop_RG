@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FluctuationIntegral
 import CoreLean.WilsonLoop.Core.FluctuationJacobian
 import CoreLean.WilsonLoop.Core.StepWeights
+import CoreLean.WilsonLoop.Core.TorusComparison
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 
 /-!
@@ -65,9 +66,11 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
   the step functional splits as in `eq:beta-split`.
 * `ofReal_torusFluctIntegral`: the fluctuation integral is `FluctuationData.integral` of
   `torusFluctData` (`eq:data-integral`).
+* `restrict_torusBackground_fieldAverage_mem_orbit`,
+  `ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit`: the minimal
+  configuration `U_j(M^j U_p(W))` of the averages of `U_p(W)` lies in the `𝒢_𝐁`-orbit of
+  `U_p(W)` (Core `prop:comparison`(i), `thm:minimiser`(ii)).
 * Sorried, with their labels:
-  `ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit` (Core
-  `prop:comparison`(i), `thm:minimiser`(ii)),
   `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand` (Core `thm:small-field-step`(iii),
   `thm:fluctuation-integral`),
   `ZeroCouplingSetting.eventually_analyticAt_fluctFunctional` (Core `thm:small-field-step`(i),
@@ -90,7 +93,7 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
   `M^j U_p(V)`, `j ≤ p`, lies in the gauge orbit of `U_p(V)` (Core `prop:comparison`(i) and
   `thm:minimiser`(ii), the argument of the Core in the proof of `prop:r-local-terms`(i),
   `sec:term-pieces`;
-  `ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit`, sorried), and the
+  `ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit`), and the
   totals are gauge invariant.
 * **The coefficients `β_j`** are parameters: [WL] takes the infinite-volume coefficients of the
   earlier steps (`lem:infinite-volume`(i)), the same numbers on every torus, so the recursion in
@@ -230,6 +233,30 @@ theorem toConfig_torusBackground_expChart (n : ℕ) (hn : n + 1 ≤ S.k)
   rw [torusBackground_of_ne_zero hr hG S e he R a₀v a₁v hn n.succ_ne_zero,
     torusMovedMinimiser_eq, Data.expLayer_eq_ofLayer]
   rfl
+
+/-- **The minimal configuration of the averages of `U_p(W)` lies in the `𝒢_𝐁`-orbit of `U_p(W)`**
+(Core `prop:comparison`(i) and `thm:minimiser`(ii); the argument of the Core in the proof of
+`prop:r-local-terms`(i), `sec:term-pieces`): for a field `W` of the scale `p` whose data are
+regular with a constant `0 ≤ ε ≤ a^v_1`, with `2 B₃ ε ≤ a^v_1`, `B₃ ε ≤ c₂` and `B₃ ≥ 0`, and for
+every scale `1 ≤ j ≤ p`, the minimal configuration `U_j(M^j U_p(W))` of the averages of `U_p(W)`
+lies in the orbit of `U_p(W)` under the gauge transformations `𝒢_𝐁` of the torus sequence of the
+order `j`, when `thm:minimiser` holds for the torus sequences of the orders `p` and `j`
+(`MinimalOrbit`): `restrict_stepBackgroundField_torus_fieldAverage_mem_orbit`. -/
+theorem restrict_torusBackground_fieldAverage_mem_orbit (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ}
+    {p : ℕ} (hp : p ≤ S.k) {j : ℕ} (hjp : j ≤ p) (hj : 1 ≤ j)
+    (Hp : MinimalOrbit hr (DomainSeq.torus S e he R p hp) Finset.univ hG a₀v a₁v B₃)
+    (Hj : MinimalOrbit hr (DomainSeq.torus S e he R j (hjp.trans hp)) Finset.univ hG a₀v a₁v B₃)
+    (hB₃ : 0 ≤ B₃) {ε : ℝ} (hε : 0 ≤ ε) (hεa : ε ≤ a₁v) (h2 : 2 * (B₃ * ε) ≤ a₁v)
+    (hc : B₃ * ε ≤ regAvgSmallConst G r S.L) {W : GField G (S.cellNum p)}
+    (hW : IsRegularData hr (DomainSeq.torus S e he R p hp) Finset.univ (Data.ofLayer p W) ε) :
+    SupportField.restrict Finset.univ
+        (torusBackground hr hG S e he R a₀v a₁v j (hjp.trans hp)
+          (fieldAverage S hr j (hjp.trans hp) (torusBackground hr hG S e he R a₀v a₁v p hp W))) ∈
+      MulAction.orbit ((DomainSeq.torus S e he R j (hjp.trans hp)).detGauges G)
+        (SupportField.restrict Finset.univ (torusBackground hr hG S e he R a₀v a₁v p hp W)) := by
+  rw [torusBackground_of_ne_zero hr hG S e he R a₀v a₁v _ (by omega : j ≠ 0),
+    torusBackground_of_ne_zero hr hG S e he R a₀v a₁v _ (by omega : p ≠ 0)]
+  exact restrict_stepBackgroundField_torus_fieldAverage_mem_orbit hRM Hp Hj hjp hB₃ hε hεa h2 hc hW
 
 /-! ### The objects of a step on the torus -/
 
@@ -698,9 +725,12 @@ such that for every order `p ≤ n + 1`, every scale `1 ≤ j ≤ p` and every f
 averages of `U_p(W)` lies in the orbit of `U_p(W)` under the gauge transformations `𝒢_𝐁` of the
 sequence of the order `j`. `U_p(W)` is critical for the sequence of the order `p`, so by
 `prop:comparison`(i) it is a minimal configuration of the sequence of the order `j` for its
-averages, and the minimal configurations form one orbit (`thm:minimiser`(ii), `MinimalOrbit`). This
-is what makes the old action read through the averages (`torusOldAction`) the total of the old
-terms, which are gauge invariant, at the configurations `U_{n+1}` and `U_n(A)`. -/
+averages, and the minimal configurations form one orbit (`thm:minimiser`(ii), `MinimalOrbit`):
+`restrict_torusBackground_fieldAverage_mem_orbit`, with `ε = a^v_1 / (2 B₃)`, the sequences of the
+torus fitting the numbers of `thm:minimiser` (`fitsBlock_of_admitsStep`).  The statement holds at
+every setting, not only in the regime.  This is what makes the old action read through the
+averages (`torusOldAction`) the total of the old terms, which are gauge invariant, at the
+configurations `U_{n+1}` and `U_n(A)`. -/
 theorem eventually_torusBackground_fieldAverage_mem_orbit [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∃ ε > (0 : ℝ),
@@ -724,7 +754,21 @@ theorem eventually_torusBackground_fieldAverage_mem_orbit [ConnectedSpace G.carr
                   (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
                     P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v p
                     (hp.trans (P.succ_le_k_chainScales n m)) W)) := by
-  sorry
+  refine .of_forall fun P n m hm ↦ ?_
+  have hB₃ := P.K.one_le_B₃
+  have ha₁ := P.K.a₁v_pos
+  have ha₀ : 2 * P.K.B₃ * P.K.a₁v ≤ regAvgSmallConst G P.r L :=
+    P.K.two_mul_B₃_mul_a₁v_le.trans P.K.a₀v_le_regAvgSmallConst
+  -- `ε = a^v_1 / (2 B₃)`: `2 B₃ ε = a^v_1` and `B₃ ε = a^v_1 / 2 ≤ c₂`
+  have h2 : 2 * (P.K.B₃ * (P.K.a₁v / (2 * P.K.B₃))) = P.K.a₁v := by field_simp
+  refine ⟨P.K.a₁v / (2 * P.K.B₃), by positivity, fun p hp j hj hj1 W hW ↦ ?_⟩
+  have hK (q : ℕ) (hq : q ≤ (P.chainScales n m).k) :=
+    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm
+      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R q hq))
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  exact restrict_torusBackground_fieldAverage_mem_orbit _ _ _ _ _ _ _ _ hRM.two_mul_L_le _ hj
+    hj1 (hK _ _) (hK _ _) (by positivity) (by positivity) (div_le_self ha₁.le (by linarith))
+    h2.le (by change _ ≤ regAvgSmallConst G P.r L; nlinarith) hW
 
 /-- **The fluctuation integrand of the step is integrable at the data `e^{iB}` near `B = 0`**
 (Core, `thm:small-field-step`(iii), whose right side is finite, and `thm:fluctuation-integral`, by

@@ -738,6 +738,7 @@ import CoreLean.WilsonLoop.Core.TermStepIdentity
 import CoreLean.WilsonLoop.Core.TestFactorisation
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.TorusCharacters
+import CoreLean.WilsonLoop.Core.TorusComparison
 import CoreLean.WilsonLoop.Core.TorusDeterminingSet
 import CoreLean.WilsonLoop.Core.TorusDilation
 import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
