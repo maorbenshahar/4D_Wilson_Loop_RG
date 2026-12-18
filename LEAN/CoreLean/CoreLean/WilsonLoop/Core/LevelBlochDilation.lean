@@ -25,7 +25,7 @@ top lattice `T^{(j+1)}` of the second through `levelTranslationHomCast`:
   are dilations of each other, under which the restrictions to the blocks are invariant
   (`Scales.IsDilation.blochLogNormalisation_torusUnitData`, the form being of degree `0`).
 
-So the constant left open by the change of chain is `0`.
+So the terms of the current of the two readings agree exactly.
 
 ## Main definitions
 

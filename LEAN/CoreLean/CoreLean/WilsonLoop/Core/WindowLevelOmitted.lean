@@ -202,9 +202,7 @@ The average over `T_q` fixes `P_θ B` (`kerAverage_planeWaveAverage`); near `0` 
 the equality of the sizes (`eventually_levelLandauConfig_eq_cast`), and the average over `T_θ` is
 transported with the label (`planeWaveAverage_comp_bondCastEquiv`).  The terms `𝒥^{(j)}_𝒪` of the
 two chains agree exactly at the transported configuration, block by block
-(`levelBlochCurrentTerm_cast`): no constant appears.  This is stronger than the plan, which allowed
-a constant that the symbol does not see; the hypothesis that the torus admits the step `n + 1` is
-not needed either. -/
+(`levelBlochCurrentTerm_cast`). -/
 theorem eventually_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ,
