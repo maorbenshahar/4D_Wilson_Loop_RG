@@ -784,6 +784,7 @@ import CoreLean.WilsonLoop.Core.TorusSymbolInverse
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
+import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
 import CoreLean.WilsonLoop.Core.TowerFibres
@@ -1120,6 +1121,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProdSnd
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap

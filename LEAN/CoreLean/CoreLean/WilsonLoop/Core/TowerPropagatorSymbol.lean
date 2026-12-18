@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LevelTopSplit
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
@@ -16,7 +17,7 @@ waves `ψ_{q'}`, `q' ∉ ℤq`, are `(σ(p')^* σ(p'))⁻¹` at the momentum `p'
 (`hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one`), invertible at `p' ≢ 0` since `σ(p')` is
 injective there (`levelGaugeSymbol_injective`, `RealForm.ker_adjoint_comp_self`), and its inverse
 is periodic and continuous off `p' ≡ 0` (`continuous_levelGaugeSymbol`,
-`RealForm.adjointₛₗ`, `Module.End.continuousAt_ringInverse`).
+`RealForm.continuous_adjoint`, `Module.End.continuousAt_ringInverse`).
 
 ## Main definitions
 
@@ -88,7 +89,7 @@ theorem levelLaplacianSymbol_add_of_mem_cubicLattice (n j : ℕ) (p : EuclideanS
 
 /-- **The adjoint of the symbol of `D̄_j(1)` is continuous**, in the module topologies of the
 operators between the cells: `σ` is continuous (`continuous_levelGaugeSymbol`) and the adjoint is
-conjugate linear (`RealForm.adjointₛₗ`). -/
+conjugate linear, hence continuous (`RealForm.continuous_adjoint`). -/
 theorem continuous_adjoint_levelGaugeSymbol (n j : ℕ)
     [TopologicalSpace (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))]
@@ -102,12 +103,7 @@ theorem continuous_adjoint_levelGaugeSymbol (n j : ℕ)
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (P.levelGaugeSymbol n j p) := by
   have := IsModuleTopology.toContinuousAdd ℂ (((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
-  have := IsModuleTopology.toContinuousAdd ℂ ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
-      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
-  exact (IsModuleTopology.continuous_of_linearMapₛₗ Complex.continuous_conj
-    (RealForm.adjointₛₗ (cellForm (Fin 4 → Fin (L ^ (n + 1 - j))))
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))))).comp
-    (P.continuous_levelGaugeSymbol n j)
+  exact (RealForm.continuous_adjoint _ _).comp (P.continuous_levelGaugeSymbol n j)
 
 /-- **The symbol of the Laplacian of the level is continuous**, in the module topology of the
 operators on the cells: `σ` and `σ^*` are continuous (`continuous_levelGaugeSymbol`,

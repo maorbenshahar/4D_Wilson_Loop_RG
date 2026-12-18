@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
+import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
 import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
@@ -27,8 +28,10 @@ At `p ≢ 0`, `s(p)` is positive definite, so `a` and `σ^* a σ` are invertible
 injective (`levelGaugeSymbol_injective`); then `(1 - R) δ (1 - R) + R` is invertible
 (`RealForm.IsPosDef.isUnit_compl_schurComplement_compl_add_rangeProj`).  This is the
 invertibility of the symbol `Δ⁰(p)` of `S-prop:top-level` (c) on the transverse fields, read on
-the whole space.  The symbol of `S̃_j(1)` and its positivity are the remaining gap
-(`exists_isTorusSymbolAlong_cosetLevelCovariance_one`).
+the whole space.  The symbol of `S̃_j(1)` is `q F⁻¹ q^*`, with the symbols `q` of the average
+`Q_j(1)` and `F` of the Feynman operator of the cosets
+(`exists_isTorusSymbolAlong_cosetLevelCovariance_one`); its positivity rests on the surjectivity
+of `q(p)`, the remaining gap (`surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one`).
 
 The fibres of composites, inverses and sums are composites, inverses and sums of fibres for the
 operators which commute with all the translations of `T^{(n+1)}`: at `U = 1` the operators of the
@@ -45,8 +48,8 @@ character `ψ_q`.
   `ZeroCouplingSetting.isIntertwiningMap_cosetLevelTransverseForm_one`,
   `ZeroCouplingSetting.isIntertwiningMap_cosetLevelRangeProj_one`: so do those of the levels at
   `U = 1`.
-* `ZeroCouplingSetting.exists_isTorusSymbolAlong_cosetLevelCovariance_one` (sorried): `S̃_j(1)` has
-  a symbol, positive definite at `p ≢ 0`.
+* `ZeroCouplingSetting.exists_isTorusSymbolAlong_cosetLevelCovariance_one`: `S̃_j(1)` has a
+  symbol, positive definite at `p ≢ 0`.
 * `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one`: the
   symbol of `Δ̃_j(1)`.
 * `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one`: the symbol of
@@ -205,21 +208,17 @@ the complex extension of `S̃_j(1) = Q_j(1) Δ̃(1)⁻¹ Q_j(1)ᵀ` (`cosetLevel
 waves of the labels `q' ∉ ℤq` are a function `s(p')` of the momentum alone, periodic and
 continuous off `p' ≡ 0`, and `s(p')` is positive definite at `p' ≢ 0`.
 
-The expected proof: `s = q F⁻¹ q^*`, `q` the composite of the symbols of the steps at `U = 1`,
-the compressions of `L² Q(1)` (`chainLevelStep_one`, `exists_hasFibreSymbol_chainLevelStep_one`),
-and `F` the symbol of the Feynman operator of the cosets `Δ̃(1)` off the coset `ℤq`: at `U = 1`
-it is `𝐇(1) + D(1) D(1)ᵀ + Q₀`, the Laplacian of the components off `ℤq`, with the symbol
-`σ₀^* σ₀` on each component (`levelFeynmanSymbol`,
+The proof: `s = q F⁻¹ q^*`, with `q` the symbol of the composite `Q_j(1)` of the steps
+(`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), `q^*` that of `Q_j(1)ᵀ`
+(`HasFibreSymbol.adjoint`), and `F` the symbol of the Feynman operator of the cosets `Δ̃(1)` off
+the coset `ℤq`: at `U = 1` it is `𝐇(1) + D(1) D(1)ᵀ + Q₀`, the Laplacian of the components off
+`ℤq`, with the symbol `σ₀^* σ₀` on each component (`levelFeynmanSymbol`,
 `isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one`), positive definite at
-`p ≢ 0` (`isPosDef_levelFeynmanSymbol`): a field of the cell in the kernels of the curl and of the
-divergence at `p ≢ 0` vanishes.  `q(p)` is onto at every `p`: the face spread is a right inverse
-of `Q(1)` (`MultiscaleAverages.Qstep_one_faceSpread`, whence
-`surjective_seqComp_chainLevelStep_one`) built from translates of one stencil, so its symbol is a
-right inverse of that of `Q(1)`.  Both facts, and the positivity of `q F⁻¹ q^*`, were checked
-numerically on a two-dimensional analogue of the definitions.
-
-**Sorried**: the symbol of the composite of the steps and its surjectivity are not formalised,
-nor the symbol of the composite `q F⁻¹ q^*`. -/
+`p ≢ 0` (`isPosDef_levelFeynmanSymbol`), so that `F⁻¹` is the symbol of `Δ̃(1)⁻¹`
+(`IsTorusSymbolAlong.blochFibre_ringInverse`).  The symbol of the composite is the composite of
+the symbols (`IsTorusSymbolAlong.blochFibre_comp`), and `q F⁻¹ q^* = (q^*)^* F⁻¹ q^*` is positive
+definite since `q(p)` is onto (`surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one`), so that
+`q(p)^*` is injective (`RealForm.IsPosDef.adjoint_comp_comp`). -/
 theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j ≤ n + 1) :
     ∃ s : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
       IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
@@ -229,10 +228,58 @@ theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j �
         (fun p' _ ↦ s p') ∧
       ∀ p, 0 < momentumDist p →
         (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p) := by
-  have _ := @exists_hasFibreSymbol_chainLevelStep_one
-  have _ := @isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one
-  have _ := @isPosDef_levelFeynmanSymbol
-  sorry
+  obtain ⟨q, hq, hc, hper⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
+  have hsurj := P.surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one n j hj hq hc
+  have hreg (x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))
+      (hx : x ∈ torusSymbolRegularSet {0}) : 0 < momentumDist x.1 :=
+    momentumDist_fst_pos_of_mem_torusSymbolRegularSet (Finset.mem_singleton_self 0) hx
+  -- the operators commute with the translations
+  have hQi (m : ℕ) :=
+    P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one hj (m := m)
+  have hQai (m : ℕ) :=
+    P.isIntertwiningMap_translation_complexAdjointSeqComp_chainLevelStep_one hj (m := m)
+  have hFi (m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :=
+    isIntertwiningMap_chainCosetFeynmanOperator_one (P := P) (m := m) (AddMonoidHom.id _)
+      (planeWave q)
+  -- the symbols `q` of `Q_j(1)` and `q^*` of `Q_j(1)ᵀ`
+  have hQ := hq.isTorusSymbolAlong (K := fun m ↦ (P.chainScales n m).cellNum (n + 1)) hper
+    hc.continuousOn
+  have hca : Continuous fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (q p) :=
+    (RealForm.continuous_adjoint _ _).comp hc
+  have hQa := (hq.adjoint _ _ (.of_forall hQi) (.of_forall hQai)).isTorusSymbolAlong
+    (K := fun m ↦ (P.chainScales n m).cellNum (n + 1)) (fun ℓ hℓ p ↦ by simp only [hper ℓ hℓ])
+    hca.continuousOn
+  -- the symbol `F⁻¹` of `Δ̃(1)⁻¹`
+  have hFinv := ((P.isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one n
+    ).blochFibre_ringInverse
+    (fun m q ↦ (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extend (hFi m q))
+    (.of_forall fun m q ↦ (P.isUnit_chainCosetFeynmanOperator_one _ _).map
+      (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendAlgHom)
+    fun x hx ↦ P.isUnit_levelFeynmanSymbol n (hreg x hx)).congr
+    (fun m q' q ↦ by rw [← RealForm.extend_ringInverse]) fun _ _ ↦ rfl
+  -- the symbol `q F⁻¹ q^*` of `S̃_j(1) = Q_j(1) Δ̃(1)⁻¹ Q_j(1)ᵀ`
+  have h₁ := hFinv.blochFibre_comp 0 (fun m q ↦ by
+    rw [planeWave_zsmul, zero_zsmul]
+    exact ((isComplexification_bondTranslationRep _ _).isIntertwiningMap_extend
+      (hFi m q).ringInverse).isTwistedIntertwiningMap) hQ
+  have h₂ := hQa.blochFibre_comp 0 (fun m q ↦ by
+    rw [planeWave_zsmul, zero_zsmul]
+    exact (hQai m).isTwistedIntertwiningMap) h₁
+  refine ⟨fun p ↦ q p ∘ₗ Ring.inverse (P.levelFeynmanSymbol n p) ∘ₗ
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (q p),
+    (h₂.mono (S' := {0}) (by decide)).congr (fun m q' q ↦ ?_) fun p' p ↦ ?_, fun p hp ↦ ?_⟩
+  · simp only [cosetLevelCovariance, ← RealForm.extendHom_self, ← RealForm.extendHom_comp,
+      LinearMap.comp_assoc]
+  · simp only [zero_smul, add_zero, LinearMap.comp_assoc]
+    rfl
+  · have h := (P.isPosDef_levelFeynmanSymbol n hp).ringInverse.adjoint_comp_comp
+      (e := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))))
+      (RealForm.injective_adjoint_of_surjective
+        (e := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))))
+        (e' := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (hsurj p))
+    rwa [RealForm.adjoint_adjoint] at h
 
 /-! ### The symbols of the transverse form and of the split -/
 
