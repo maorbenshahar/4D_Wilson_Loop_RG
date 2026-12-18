@@ -19,9 +19,6 @@ minimal configuration is `U_{j+1}(e^{iB'})`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.layerData_torus_eq_toLayer_expLayer_iff`: on the torus sequence
-  of the order `p`, the data of a configuration are `e^{iB}` on the layer `p` if and only if its
-  average of the order `p` is `e^{iB}`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_expField_levelLift`:
   `e^{iB'_{j+1}(B)} = M^{j+1}(U_{n+1}(e^{iB}))` near `B = 0`.
 * `CoreLean.WilsonLoop.eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`: **Core

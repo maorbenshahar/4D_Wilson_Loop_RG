@@ -234,6 +234,7 @@ theorem toConfig_torusBackground_expChart (n : ℕ) (hn : n + 1 ≤ S.k)
     torusMovedMinimiser_eq, Data.expLayer_eq_ofLayer]
   rfl
 
+variable {hr hG S e he R a₀v a₁v} in
 /-- **The minimal configuration of the averages of `U_p(W)` lies in the `𝒢_𝐁`-orbit of `U_p(W)`**
 (Core `prop:comparison`(i) and `thm:minimiser`(ii); the argument of the Core in the proof of
 `prop:r-local-terms`(i), `sec:term-pieces`): for a field `W` of the scale `p` whose data are
@@ -728,10 +729,11 @@ sequence of the order `j`. `U_p(W)` is critical for the sequence of the order `p
 averages, and the minimal configurations form one orbit (`thm:minimiser`(ii), `MinimalOrbit`):
 `restrict_torusBackground_fieldAverage_mem_orbit`, with `ε = a^v_1 / (2 B₃)`, the sequences of the
 torus fitting the numbers of `thm:minimiser` (`fitsBlock_of_admitsStep`).  The statement holds at
-every setting, not only in the regime.  This is what makes the old action read through the
-averages (`torusOldAction`) the total of the old terms, which are gauge invariant, at the
-configurations `U_{n+1}` and `U_n(A)`. -/
-theorem eventually_torusBackground_fieldAverage_mem_orbit [ConnectedSpace G.carrier] :
+every setting, not only in the regime, and for every compact group; it is stated in the regime
+for uniformity with the other statements about the steps.  This is what makes the old action read
+through the averages (`torusOldAction`) the total of the old terms, which are gauge invariant, at
+the configurations `U_{n+1}` and `U_n(A)`. -/
+theorem eventually_torusBackground_fieldAverage_mem_orbit :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∃ ε > (0 : ℝ),
         ∀ (p : ℕ) (hp : p ≤ n + 1) (j : ℕ) (hj : j ≤ p), 1 ≤ j →
@@ -766,7 +768,7 @@ theorem eventually_torusBackground_fieldAverage_mem_orbit [ConnectedSpace G.carr
     P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R q hq))
   have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
-  exact restrict_torusBackground_fieldAverage_mem_orbit _ _ _ _ _ _ _ _ hRM.two_mul_L_le _ hj
+  exact restrict_torusBackground_fieldAverage_mem_orbit hRM.two_mul_L_le _ hj
     hj1 (hK _ _) (hK _ _) (by positivity) (by positivity) (div_le_self ha₁.le (by linarith))
     h2.le (by change _ ≤ regAvgSmallConst G P.r L; nlinarith) hW
 

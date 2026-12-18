@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.SeqDomComparison
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
+import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
 
 /-!
 # A critical configuration is minimal for its averages — `prop:comparison`(i) on the torus
@@ -20,18 +21,17 @@ configuration `U_p(V)` itself (`restrict_stepBackgroundField_torus_fieldAverage_
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.regularFields_subset_of_Ω_subset`: `𝔘_W(α)` of a sequence lies in that of
-  every sequence with smaller domains.
 * `CoreLean.WilsonLoop.DomainSeq.criticalField_of_Ω_subset`,
-  `CoreLean.WilsonLoop.DomainSeq.regularField_of_Ω_subset`: the same for upstream's critical and
-  regular configurations of the torus.
+  `CoreLean.WilsonLoop.DomainSeq.regularField_of_Ω_subset`: a critical (a regular) configuration
+  in upstream's sense of a sequence of domains is one of every sequence with the same scales and
+  smaller domains (with `DomainSeq.regularFields_subset_of_Ω_subset` for `𝔘_W(α)`).
 * `CoreLean.WilsonLoop.DomainSeq.restrict_univ_mem_orbit_detGauges_iff`: the `𝒢_𝐁`-orbits of
   the fields of the torus are those of the gauge fields.
 * `CoreLean.WilsonLoop.isCritical_restrict_univ_iff_criticalField`: a field of the torus is
   critical in `𝔘(α) ∩ 𝔙(V)` iff it lies there and is upstream's `CriticalField`.
 * `CoreLean.WilsonLoop.IsCritical.of_Ω_subset`: **`prop:comparison`(i), the criticality.**
-* `CoreLean.WilsonLoop.MinimalOrbit.isMinimal_of_isCritical`: under `thm:minimiser`(ii) with (i′),
-  for regular data the critical fields are minimal.
+* `CoreLean.WilsonLoop.CriticalOrbit.isMinimal_of_isCritical`: under `thm:minimiser`(i), (ii),
+  for regular data the critical fields are minimal (`MinimalOrbit.isMinimal_of_isCritical`).
 * `CoreLean.WilsonLoop.IsCritical.isMinimal_of_Ω_subset`: **`prop:comparison`(i)** on the torus.
 * `CoreLean.WilsonLoop.DomainSeq.isRegularData_torus_ofLayer_fieldAverage`: the averages of the
   order `j` of a field of `𝔘(α)`, `α ≤ c₂`, are data of the torus sequence of the order `j`
@@ -42,10 +42,13 @@ configuration `U_p(V)` itself (`restrict_stepBackgroundField_torus_fieldAverage_
 
 ## Implementation notes
 
-* **The torus.**  The Core states `prop:comparison` for a second sequence with a support `W`;
-  here both problems are posed on the torus, the case used by the torus settings of the steps.
-  The criticality transfers through upstream's `retained_comparison_restrict_critical`
-  (`CriticalField.of_Ω_subset`, `Core/SeqDomComparison.lean`).
+* **The torus.**  The Core states `prop:comparison` for a second sequence with a support `W`
+  (and a first one with a support `W₁ ⊇ W`); here both problems are posed on the torus, the case
+  used by the torus settings of the steps.  The criticality transfers through upstream's
+  `retained_comparison_restrict_critical` (`CriticalField.of_Ω_subset`,
+  `Core/SeqDomComparison.lean`), which upstream states on supports `W ⊆ W₁`; the version on a
+  support, with upstream's `retained_comparison_base_in_orbit`, is to follow.  The two sequences
+  share the scales and may differ in the block size `L^e` and the separation `R`.
 * **The data of the second sequence.**  The Core takes `V'_0 = M^j(U)` on the layers of the second
   sequence; `IsCritical.of_Ω_subset` takes any data `V'` with `U ∈ 𝔙'(V')`, and on the torus
   sequence of the order `j` the data are `Data.ofLayer j (M^j U)`
@@ -74,36 +77,29 @@ open Lattices SequenceIndex RetainedGauge RetainedVariational SupportField
 
 section Nested
 
-variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D D' : DomainSeq S e he R}
-
-/-- **`𝔘_W(α)` of a sequence of domains lies in that of every sequence with smaller domains**
-(Core `def:regular-fields`(i), the regularity in `prop:comparison`(i)): the bounds of a smaller
-sequence are read on fewer plaquettes and bonds. -/
-theorem regularFields_subset_of_Ω_subset (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (W : Finset (Site S.size))
-    (hG : G.LieInput) (α : ℝ) : regularFields D W hG α ⊆ regularFields D' W hG α :=
-  fun _ hU ↦ ⟨fun j hj p hp ↦ hU.1 j hj p (plaquettesIn_mono (Finset.inter_subset_inter_left
-      (hΩ j)) hp),
-    fun j hj b hb hbj ↦ hU.2 j hj b hb (bondsIn_mono (hΩ j) hbj)⟩
+variable {G : GaugeGroup N} {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
+  {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'}
 
 namespace DomainSeq
 
-variable [NeZero N] [NeZero R]
+variable [NeZero N] [NeZero R] [NeZero R']
 
 /-- **A critical configuration of a sequence of domains is critical for every sequence with the
 same scales and smaller domains** (Core, `prop:comparison`(i), the criticality: the kernel of the
 averages of the smaller sequence lies in that of the larger one; upstream's
-`retained_comparison_restrict_critical` on the support of all the fine sites). -/
+`retained_comparison_restrict_critical` on the support of all the fine sites).  The block sizes
+and the separations of the two sequences may differ. -/
 theorem criticalField_of_Ω_subset (hG : G.LieInput) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j)
-    (hRM : 2 * S.L ≤ R * S.L ^ e) {U : Config N S.size}
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hRM' : 2 * S.L ≤ R' * S.L ^ e') {U : Config N S.size}
     (hU : CriticalField D.toSeqDom hG (U.cast D.size_eq_N0)) :
     CriticalField D'.toSeqDom hG (U.cast D'.size_eq_N0) :=
-  CriticalField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl rfl hRM hRM
+  CriticalField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl rfl hRM hRM'
     (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) hU
 
 /-- **A regular configuration of a sequence of domains is regular, with the same constant, for
 every sequence with the same scales and smaller domains** (Core, `prop:comparison`(i), the
 regularity; upstream's `retained_comparison_restrict_regular` on the support of all the fine
-sites). -/
+sites).  The block sizes and the separations of the two sequences may differ. -/
 theorem regularField_of_Ω_subset (hG : G.LieInput) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) {α : ℝ}
     (hα : 0 ≤ α) {U : Config N S.size}
     (hU : RegularField D.toSeqDom hG (U.cast D.size_eq_N0) α) :
@@ -111,7 +107,7 @@ theorem regularField_of_Ω_subset (hG : G.LieInput) (hΩ : ∀ j, D'.Ω j ⊆ D.
   RegularField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl rfl
     (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) hα hU
 
-omit [NeZero N] [NeZero R] in
+omit [NeZero N] [NeZero R] [NeZero R'] in
 /-- The domains of the torus sequences grow with the order. -/
 theorem torus_Ω_subset_torus_Ω {p q : ℕ} {hp : p ≤ S.k} {hq : q ≤ S.k} (h : p ≤ q) (j : ℕ) :
     (torus S e he R p hp).Ω j ⊆ (torus S e he R q hq).Ω j := by
@@ -139,8 +135,9 @@ theorem DomainSeq.restrict_univ_mem_orbit_detGauges_iff {G : GaugeGroup N} {S : 
 section Comparison
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r}
-  {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D D' : DomainSeq S e he R}
-  {hG : G.LieInput} {α : ℝ} {V V' : Data G S} {U : GField G S.size}
+  {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R] [NeZero R']
+  {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {hG : G.LieInput} {α : ℝ}
+  {V V' : Data G S} {U : GField G S.size}
 
 /-- **The critical fields of the torus**: a field of the torus is critical in `𝔘(α) ∩ 𝔙(V)`
 (Core `def:minimal`(i)) iff it lies in this set and its configuration is upstream's
@@ -155,47 +152,62 @@ theorem isCritical_restrict_univ_iff_criticalField :
 
 /-- **`prop:comparison`(i), the criticality, on the torus** (Core): a field critical in
 `𝔘(α) ∩ 𝔙(V)` for a sequence `D` is critical in `𝔘'(α) ∩ 𝔙'(V')` for every sequence `D'` with the
-same scales and smaller domains, `Ω'_j ⊆ Ω_j`, and every data `V'` of `D'` which it has (in the
-Core, its averages `V'_0 = M^j(U)` on the layers of `D'`).  The forms of the kernel of the averages
-of `D'` lie in that of `D` (`DomainSeq.criticalField_of_Ω_subset`), and the bounds of `D'` are read
-on fewer plaquettes and bonds (`regularFields_subset_of_Ω_subset`). -/
+same scales and smaller domains, `Ω'_j ⊆ Ω_j` (and its own block size and separation), and every
+data `V'` of `D'` which it has (in the Core, its averages `V'_0 = M^j(U)` on the layers of `D'`).
+The forms of the kernel of the averages of `D'` lie in that of `D`
+(`DomainSeq.criticalField_of_Ω_subset`), and the bounds of `D'` are read on fewer plaquettes and
+bonds (`DomainSeq.regularFields_subset_of_Ω_subset`).  The Core states it for a second sequence
+with a support; that version, from upstream's `retained_comparison_restrict_critical` and
+`retained_comparison_base_in_orbit`, is to follow. -/
 theorem IsCritical.of_Ω_subset (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hRM' : 2 * S.L ≤ R' * S.L ^ e')
     (h : IsCritical hr D Finset.univ hG α V (restrict Finset.univ U))
     (hV' : restrict Finset.univ U ∈ fieldsWithData hr D' Finset.univ V') :
     IsCritical hr D' Finset.univ hG α V' (restrict Finset.univ U) :=
   isCritical_restrict_univ_iff_criticalField.2
-    ⟨⟨regularFields_subset_of_Ω_subset hΩ _ hG α h.1.1, hV'⟩,
-      DomainSeq.criticalField_of_Ω_subset hG hΩ hRM h.criticalField_cast⟩
+    ⟨⟨DomainSeq.regularFields_subset_of_Ω_subset D D' hΩ _ hG α h.1.1, hV'⟩,
+      DomainSeq.criticalField_of_Ω_subset hG hΩ hRM hRM' h.criticalField_cast⟩
 
-omit [NeZero N] in
-/-- **The critical fields are minimal** (Core `thm:minimiser`(ii): the critical and the minimal
-configurations in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form the same orbit of `𝒢_𝐁`): under `MinimalOrbit`, for
-data regular with a constant `0 ≤ ε₁ ≤ a^v_1`, a critical field is minimal, being a transform by
-`𝒢_𝐁` of a minimal field (`MinimalOrbit.isCritical_iff_mem_orbit`), and `𝒢_𝐁` preserving the
-minimal fields (`IsMinimal.gauge_of_mem_detGauges`).  The converse is
-`MinimalOrbit.isCritical_of_isMinimal`. -/
+omit [NeZero N] [NeZero R'] in
+/-- **The critical fields are minimal** (Core `thm:minimiser`(ii): the critical configurations in
+`𝔘_W(a^v_0) ∩ 𝔙_W(V)` form the orbit under `𝒢_𝐁` of the minimal configuration of (i)): under
+`CriticalOrbit`, for data regular with a constant `0 ≤ ε₁ ≤ a^v_1`, a critical field is minimal,
+being the transform by an element of `𝒢_𝐁` of a minimal field, and `𝒢_𝐁` preserving the minimal
+fields (`IsMinimal.gauge_of_mem_detGauges`).  The statement (i′) of `MinimalOrbit` is not needed;
+the converse, `MinimalOrbit.isCritical_of_isMinimal`, uses it. -/
+theorem CriticalOrbit.isMinimal_of_isCritical {W : Finset (Site S.size)} {a₀v a₁v B₃ ε₁ : ℝ}
+    (H : CriticalOrbit hr D W hG a₀v a₁v B₃) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hWL : D.ContainsLayerBlocks W) (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v)
+    (hV : IsRegularData hr D W V ε₁) {U : SupportField G W} (hU : IsCritical hr D W hG a₀v V U) :
+    IsMinimal hr D W hG a₀v V U := by
+  obtain ⟨U₀, -, hmin₀, horb⟩ := H V ε₁ hε₁₀ hε₁ hV
+  have hU₀ : U ∈ MulAction.orbit (D.detGauges G) U₀ := horb ▸ hU
+  obtain ⟨u, hu, rfl⟩ := DomainSeq.mem_orbit_detGauges_iff.1 hU₀
+  exact hmin₀.gauge_of_mem_detGauges hRM hWL hu
+
+omit [NeZero N] [NeZero R'] in
+/-- **The critical fields are minimal** under `MinimalOrbit`
+(`CriticalOrbit.isMinimal_of_isCritical` through `MinimalOrbit.criticalOrbit`). -/
 theorem MinimalOrbit.isMinimal_of_isCritical {W : Finset (Site S.size)} {a₀v a₁v B₃ ε₁ : ℝ}
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v)
     (hV : IsRegularData hr D W V ε₁) {U : SupportField G W} (hU : IsCritical hr D W hG a₀v V U) :
-    IsMinimal hr D W hG a₀v V U := by
-  obtain ⟨U₀, -, hmin₀, -⟩ := H.criticalOrbit V ε₁ hε₁₀ hε₁ hV
-  obtain ⟨u, hu, rfl⟩ :=
-    DomainSeq.mem_orbit_detGauges_iff.1 ((H.isCritical_iff_mem_orbit hε₁₀ hε₁ hV hmin₀ U).1 hU)
-  exact hmin₀.gauge_of_mem_detGauges hRM hWL hu
+    IsMinimal hr D W hG a₀v V U :=
+  H.criticalOrbit.isMinimal_of_isCritical hRM hWL hε₁₀ hε₁ hV hU
 
 /-- **`prop:comparison`(i) on the torus** (Core): a field critical in `𝔘(a^v_0) ∩ 𝔙(V)` for a
 sequence `D` is a minimal configuration of every sequence `D'` with the same scales and smaller
 domains for its data `V'` there (its averages on the layers of `D'`), when these are regular with a
-constant `0 ≤ ε₁ ≤ a^v_1` and `thm:minimiser` holds for `D'` (`MinimalOrbit`). -/
+constant `0 ≤ ε₁ ≤ a^v_1` and `thm:minimiser`(i), (ii) holds for `D'` (`CriticalOrbit`). -/
 theorem IsCritical.isMinimal_of_Ω_subset {a₀v a₁v B₃ ε₁ : ℝ} (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j)
-    (hRM : 2 * S.L ≤ R * S.L ^ e) (H : MinimalOrbit hr D' Finset.univ hG a₀v a₁v B₃)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hRM' : 2 * S.L ≤ R' * S.L ^ e')
+    (H : CriticalOrbit hr D' Finset.univ hG a₀v a₁v B₃)
     (h : IsCritical hr D Finset.univ hG a₀v V (restrict Finset.univ U))
     (hV' : restrict Finset.univ U ∈ fieldsWithData hr D' Finset.univ V') (hε₁₀ : 0 ≤ ε₁)
     (hε₁ : ε₁ ≤ a₁v) (hreg : IsRegularData hr D' Finset.univ V' ε₁) :
     IsMinimal hr D' Finset.univ hG a₀v V' (restrict Finset.univ U) :=
-  H.isMinimal_of_isCritical hRM D'.containsLayerBlocks_univ hε₁₀ hε₁ hreg
-    (h.of_Ω_subset hΩ hRM hV')
+  H.isMinimal_of_isCritical hRM' D'.containsLayerBlocks_univ hε₁₀ hε₁ hreg
+    (h.of_Ω_subset hΩ hRM hRM' hV')
 
 end Comparison
 
@@ -216,11 +228,12 @@ theorem restrict_univ_mem_fieldsWithData_torus_ofLayer {j : ℕ} (hj : j ≤ S.k
   rw [torus_mem_fieldsWithData_univ_iff, extend_restrict_univ, Data.ofLayer_same]
 
 variable [NeZero N] {hr} in
-/-- **The averages of a regular field are regular data** (Core `prop:regular-averages`(ii) with
-`def:regular-data`): if `U ∈ 𝔘(α)` for the torus sequence of the order `j`, `0 ≤ α ≤ c₂`, then its
-averages `M^j U` are data of the torus sequence of the order `j` regular with the constant `2α`:
-the plaquettes of `U` are at most `α (a₀/a_j)²`, `Ω_j` being the torus, and those of `M^j U` at
-most `2α` (`plaqDev_fieldAverage_le_two_mul_of_cells`). -/
+/-- **The averages of a regular field are regular data** (Core `def:regular-data`; the corollary
+for the fields of `𝔘(α)` of `prop:regular-averages`(ii), which is
+`plaqDev_fieldAverage_le_two_mul_of_cells`): if `U ∈ 𝔘(α)` for the torus sequence of the order
+`j`, `0 ≤ α ≤ c₂`, then its averages `M^j U` are data of the torus sequence of the order `j`
+regular with the constant `2α`: the plaquettes of `U` are at most `α (a₀/a_j)²`, `Ω_j` being the
+torus, and those of `M^j U` at most `2α`. -/
 theorem isRegularData_torus_ofLayer_fieldAverage {hG : G.LieInput} {j : ℕ} (hj : j ≤ S.k)
     {U : GField G S.size} {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
     (hU : restrict Finset.univ U ∈ regularFields (torus S e he R j hj) Finset.univ hG α) :
@@ -268,8 +281,8 @@ theorem IsCritical.restrict_stepBackgroundField_torus_mem_orbit (hRM : 2 * S.L �
   have hΩ := DomainSeq.torus_Ω_subset_torus_Ω (S := S) (e := e) (he := he) (R := R) (hp := hj)
     (hq := hp) hjp
   have hreg := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := hr) hj hα hc
-    (regularFields_subset_of_Ω_subset hΩ _ hG α hU)
-  have hcrit' := hcrit.of_Ω_subset hΩ hRM
+    (DomainSeq.regularFields_subset_of_Ω_subset _ _ hΩ _ hG α hU)
+  have hcrit' := hcrit.of_Ω_subset hΩ hRM hRM
     (DomainSeq.restrict_univ_mem_fieldsWithData_torus_ofLayer hr hj U)
   have h2α₀ : 0 ≤ 2 * α := by positivity
   have hmin := isMinimal_axialMinimiser (𝔱 := 𝔱) hRM

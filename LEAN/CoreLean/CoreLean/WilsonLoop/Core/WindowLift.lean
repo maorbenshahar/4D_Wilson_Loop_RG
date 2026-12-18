@@ -158,7 +158,8 @@ lift `B_{j+1}` in the Landau gauge (`levelLandauLift`).
   are transforms of each other by a gauge transformation with values in `G`: `U(B)` is a regular
   critical configuration of the torus sequence of the order `j + 1` with the data `e^{iB_{j+1}(B)}`
   (Core `prop:comparison`(i), `lem:minimal-sums`(ii), as in
-  `eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`), and so is `U^L_{j+1}(B')` with the
+  `eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`, from
+  `IsCritical.restrict_stepBackgroundField_torus_mem_orbit`), and so is `U^L_{j+1}(B')` with the
   data `e^{iB'}` (`eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig`);
 * at `B = ⟨B⟩_p` both configurations are invariant under `T_p` (`S-lem:top-taylor`(i):
   `eventually_act_levelLandauConfig_eq_self`), so that the gauge transformation `u` commutes with
