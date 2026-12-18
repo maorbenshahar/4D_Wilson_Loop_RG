@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxTests
 import CoreLean.WilsonLoop.Core.HistoryFactor
 import CoreLean.WilsonLoop.Core.ROperationMean
 
@@ -42,8 +43,12 @@ It also chooses the step data of the construction for a density, when there are 
   inner integral is positive").
 * `CoreTerm.newStepTerm_mulIntegrand`, `Density.step_mulIntegrand`: **[WL] `eq:carried-step`**,
   `T(W ϱ) = ⟨F⟩ Tϱ` term by term.
-* `Label.rComponentsTerm_mulIntegrand`, `CoreTerm.rOperationCoreTerm_mulIntegrand`,
-  `Density.rOperationMean_mulIntegrand`: `𝐑(W ϱ) = W(base) 𝐑ϱ` term by term.
+* `Label.rComponentsTerm_mulIntegrand`, `CoreTerm.toExpansionTerm_rOperationCoreTerm_mulIntegrand`,
+  `Density.toExpansionTerm_rOperationMean_mulIntegrand`,
+  `Density.complexIntegral_rOperationMean_mulIntegrand`: `𝐑(W ϱ) = W(base) 𝐑ϱ` term by term, as
+  terms of an expansion and as complex measures.
+* `CoreTerm.HasHistorySupport.rOperationCoreTerm`: the parts of `𝐑` on a term carried by its
+  history set and the support of `χ_n(Ω_n)` are so carried (`sorry`, tentative).
 
 ## Implementation notes
 
@@ -406,6 +411,26 @@ theorem toExpansionTerm_rOperationCoreTerm_mulIntegrand :
     (t.toExpansionTerm.withIntegrand_congr _ _ (funext fun _ ↦ mul_right_comm _ _ _))).trans
     (t.label.rComponentsTerm_mulIntegrand P 𝔫 r s _ _
       (t.rDecompositionTerm P hL 𝔫 r s ρ.treated).toExpansionTerm hW)
+
+variable {t P hL 𝔫 r s ρ} in
+/-- **The parts of `𝐑` on a term are carried by their history set and the support of their test
+function** (Core, `def:density`(iv), `def:history`(iii)(a), `thm:r-operation`(i)), if the term is
+(`HasHistorySupport`), for a choice which treats small and old components, those of the second
+class in short boxes (ledger #481).  The history set of the part is the set of the fields whose
+base point lies in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0` there, and the integrand of the
+part is that of `τ_{t,𝒳}` at the base point times functions of the block field, so the integrand
+vanishes off the history set.  The test function `χ_n(Ω'_n)` of the new label has more factors
+than that of `τ_t` (`Label.densityTestRegion_subset_densityTestRegion_rLabel`): those of `Ω_n`,
+which read the block field off the boxes, where it is that of the base point, and those of the
+treated components of the first class off the relic regions, which the part carries in its
+integrand (the factors `χ_n(X^{∼-6})` of `Label.rComponentTerm`).  `sorry`: that the new test
+region is covered so (the converse of `HistoryTests.labelTest_ne_zero_of_rLabel`) is not yet
+stated; tentative.  Iterating the step needs it for the terms of `𝐑ϱ`
+(`CoreTerm.StepTermHyp.hasHistorySupport`). -/
+theorem HasHistorySupport.rOperationCoreTerm (h : t.HasHistorySupport c)
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) (hS : ρ.SecondClassInShortBox) :
+    (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).HasHistorySupport c := by
+  sorry
 
 end CoreTerm
 
