@@ -17,7 +17,7 @@ import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.WLConstruction
 import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.MinimiserPairs
-import CoreLean.WilsonLoop.Core.SpaceStability
+import CoreLean.WilsonLoop.Core.SpaceStabilityII
 import CoreLean.WilsonLoop.Proof.TermPolarisation
 
 /-!
@@ -325,6 +325,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @RetainedSmallField.movedSecond_eq
   -- the moved pairs of the pairs of the spaces lie in the spaces (`prop:space-stability`(i))
   have _ := @IsPairSpaceRep.exists_move
+  -- and the moved pairs of the pairs of the spaces with half the constants lie in the spaces
+  -- (`prop:space-stability`(ii))
+  have _ := @exists_spaceStability_ii
   have _ := @PairOn.move_ofCurrent_J
   have _ := @RetainedVariational.IsBackgroundFieldOn.ofCurrent_J
   have _ := @ofCurrent_zoneE_J
