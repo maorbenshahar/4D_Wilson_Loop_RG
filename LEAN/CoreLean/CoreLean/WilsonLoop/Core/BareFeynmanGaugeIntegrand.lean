@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannelBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 

@@ -29,7 +29,11 @@ factors are counted with `Asymptotics.IsBigO` by adding exponents.
 * `isBigO_momentumMonomial_of_le`: off the singular points, a monomial is bounded by those of
   smaller exponents.
 * `Asymptotics.IsBigO.toContinuousLinearMap_comp_momentumMonomial`: the degrees of a composite of
-  linear maps add up.
+  linear maps add up; `Asymptotics.IsBigO.toContinuousLinearMap_comp_mul_momentumMonomial`: so do
+  the weighted degrees, with a weight `u(p', p)` in front of the monomial, for the vertices which
+  vanish at zero momenta.
+* `Mathlib.Meta.Positivity.evalMomentumMonomial`: the monomials are nonnegative, for
+  `positivity`.
 * `isBigO_momentumMonomial_sum_of_adjacent`: the count of the degrees on `{-1, 0, 1}` for
   monomials singular at two adjacent points.
 * `isBigO_sum_rpow_neg_momentumDist_of_subset`: the sum `Σ_{k ∈ J} d(p' + kp)^{-s}` over fewer
@@ -237,6 +241,51 @@ theorem _root_.Asymptotics.IsBigO.toContinuousLinearMap_comp_momentumMonomial
     (fun x ↦ LinearMap.toContinuousLinearMap (f x ∘ₗ g x)) =O[l] momentumMonomial K (e + e') :=
   (hf.toContinuousLinearMap_comp hg).trans (isBigO_momentumMonomial_mul l id e e')
 
+/-! ### Weighted monomials
+
+The vertices which vanish at zero momenta (Supplement `S-prop:bare-polarisation`, Step 2:
+`|𝐇₁| ≤ C (a + a')`) are bounded by a weight `u(p', p)` which is not a monomial in the distances
+`d(p' + kp)`; the bounds of the products then carry the product of the weights in front of the
+monomial. -/
+
+section Weighted
+
+variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G]
+  [NormedSpace 𝕜 G] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F]
+  {l : Filter (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)}
+  {f : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι → F →ₗ[𝕜] G}
+  {g : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι → E →ₗ[𝕜] F} {e e' : ℤ → ℝ}
+  {u v : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι → ℝ}
+
+/-- **The weighted degrees of a composite add up**: if `f = O(u ∏ d^{e})` and `g = O(v ∏ d^{e'})`
+in operator norm, then `f ∘ₗ g = O(u v ∏ d^{e + e'})`. -/
+theorem _root_.Asymptotics.IsBigO.toContinuousLinearMap_comp_mul_momentumMonomial
+    (hf : (fun x ↦ LinearMap.toContinuousLinearMap (f x)) =O[l]
+      fun x ↦ u x * momentumMonomial K e x)
+    (hg : (fun x ↦ LinearMap.toContinuousLinearMap (g x)) =O[l]
+      fun x ↦ v x * momentumMonomial K e' x) :
+    (fun x ↦ LinearMap.toContinuousLinearMap (f x ∘ₗ g x)) =O[l]
+      fun x ↦ u x * v x * momentumMonomial K (e + e') x := by
+  refine (hf.toContinuousLinearMap_comp hg).trans
+    (IsBigO.of_bound 1 (Eventually.of_forall fun x ↦ ?_))
+  have hm := momentumMonomial_nonneg (K := K) e x
+  have hm' := momentumMonomial_nonneg (K := K) e' x
+  rw [one_mul, norm_mul, norm_mul, norm_mul, norm_mul, norm_mul, Real.norm_of_nonneg hm,
+    Real.norm_of_nonneg hm', Real.norm_of_nonneg (momentumMonomial_nonneg _ _),
+    mul_mul_mul_comm]
+  exact mul_le_mul_of_nonneg_left (momentumMonomial_mul_le e e' x) (by positivity)
+
+end Weighted
+
+/-- **A weighted monomial is bounded by the weighted monomials of smaller exponents** on the
+pairs off the singular points (`isBigO_momentumMonomial_of_le`). -/
+theorem isBigO_mul_momentumMonomial_of_le {l : Filter (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)}
+    (hl : ∀ᶠ x in l, ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)) {e e' : ℤ → ℝ}
+    (he : ∀ k ∈ K, e' k ≤ e k) (u : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι → ℝ) :
+    (fun x ↦ u x * momentumMonomial K e x) =O[l] fun x ↦ u x * momentumMonomial K e' x :=
+  (isBigO_refl u l).mul (isBigO_momentumMonomial_of_le hl he)
+
 /-- **Monomials with singular exponents at two adjacent points** (Supplement
 `S-prop:bare-polarisation`, Step 2: the terms of `I(ℓ, ξ)` are singular at `ℓ = 0` and at one of
 `ℓ = ∓ξ`): on the regular pairs of `{-1, 0, 1}` with `p` in a compact set `L` of momenta
@@ -290,3 +339,20 @@ theorem isBigO_add_zsmul_one {l : Filter (EuclideanSpace ℝ ι × EuclideanSpac
     simp [hq, Int.cast_smul_eq_zsmul]
 
 end CoreLean.WilsonLoop
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Meta Qq CoreLean.WilsonLoop
+
+/-- The `positivity` extension for `momentumMonomial K e x`: a product of powers of distances, it
+is nonnegative (`momentumMonomial_nonneg`). -/
+@[positivity momentumMonomial _ _ _]
+def evalMomentumMonomial : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@momentumMonomial $ι $instι $K $ex $x) =>
+    assertInstancesCommute
+    pure (.nonnegative q(momentumMonomial_nonneg (K := $K) $ex $x))
+  | _, _, _ => throwError "not momentumMonomial"
+
+end Mathlib.Meta.Positivity
