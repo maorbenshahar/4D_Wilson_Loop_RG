@@ -167,6 +167,7 @@ import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion
+import CoreLean.WilsonLoop.Core.CurrentBracketVertices
 import CoreLean.WilsonLoop.Core.CurrentContinuity
 import CoreLean.WilsonLoop.Core.CurrentDerivative
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
@@ -175,6 +176,7 @@ import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.CurrentSplit
 import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
+import CoreLean.WilsonLoop.Core.CurrentTaylor
 import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
@@ -907,6 +909,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakZero
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
