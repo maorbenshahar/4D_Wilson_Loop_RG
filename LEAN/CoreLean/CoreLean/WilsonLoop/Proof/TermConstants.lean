@@ -72,8 +72,9 @@ radii `ᾱ₀`, `ᾱ₁` of the regular terms, the bound `B₀` of the boundary 
 family, and the constant `C₉ ≥ 0` and the rate `δ₄ > 0` of Core `prop:polarisation`(i), with which
 `|β^c_{k+1}| ≤ C₉ C_δ E^c_{k+1}` (the proof of [WL] `prop:coefficients`(i)).
 
-The lower bound of `E^c_0` of Core `eq:collected-constant` and the defining property of `C₉`, `δ₄`
-are not formalised (see the module docstring). -/
+The lower bound of `E^c_0` of Core `eq:collected-constant` is not formalised (see the module
+docstring); the defining property of `C₉`, `δ₄` is `TermConstants.HasPolarisationDecay`
+(`Proof/TermPolarisation.lean`), which the construction does not yet require. -/
 structure TermConstants where
   /-- The exponent `κ₀` of the bounds `ϱ_j = ĝ_j^{κ₀}` of the `𝐑`-terms ([WL] `eq:r-bound`). -/
   κ₀ : ℝ

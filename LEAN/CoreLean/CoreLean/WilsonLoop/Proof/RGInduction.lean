@@ -300,7 +300,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @RTermFamily.torusMoment_collect.{0}
   have _ := @RegularFamily.norm_torusMoment_le.{0}
   have _ := @TermConstants.HasPolarisationDecay.hasKernelDecay.{0}
-  have _ := @TermConstants.HasPolarisationDecay.norm_minimalCoeff_le
+  have _ := @TermConstants.HasPolarisationDecay.norm_torusMoment_le.{0}
+  have _ := @RegularFamily.minimalCoeff_eq_torusMoment_torusBackground
   sorry
 
 end WilsonLoop

@@ -18,18 +18,23 @@ coefficient from it.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.RegularFamily.HasKernelDecay`: the kernel `Π_{μν}` of the total
-  `B ↦ Σ_z 𝐄(𝕋, U(B), z)` of a family decays as `C e^{-δ|x|_∞}`, for all directions `μ`, `ν`
-  (the form of Core `prop:polarisation`(i) on the kernel, `def:polarisation`(ii)).
+* `CoreLean.WilsonLoop.IsPolarisationDecay`: the polarisation of a function `F` of the fields of
+  the torus decays, `‖Π(b, b')‖ ≤ C e^{-δ|b'_- - b_-|_∞}` for all positive bonds `b`, `b'` (the
+  form of Core `prop:polarisation`(i)).
+* `CoreLean.WilsonLoop.RegularFamily.HasKernelDecay`: so for the total `B ↦ Σ_z 𝐄(𝕋, U(B), z)` of
+  a family.
 * `CoreLean.WilsonLoop.IsPolarisationConstants`: `C₉`, `δ₄` are constants of
   `prop:polarisation`(i) for a class `𝒦` of families with their bounds: every family `𝐄` of the
   class with the bound `E₀` has the decay `C₉ E₀ e^{-δ₄|x|_∞}`.
 * `CoreLean.WilsonLoop.RegularFamily.minimalCoeff`: the coefficient `β(𝐄)` of Core
-  `def:polarisation` at the minimal configurations `U_{n+1}(e^{iB})` of the torus sequence
-  (`torusMovedMinimiser`), the coefficient `torusMoment` at the configurations of the Core.
+  `def:polarisation` at the minimal configurations `U_{n+1}(e^{iB})` of the scale `n + 1` of the
+  torus sequence (`torusMovedMinimiser`), the coefficient `torusMoment` at the configurations of
+  the Core.
 
 ## Main statements
 
+* `IsPolarisationDecay.isExpDecay_kernel`: the decay of the kernel `Π_{μν}(x)` of
+  `def:polarisation`(ii), the bond pairs `(⟨0, e_μ⟩, ⟨x, x + e_ν⟩)`.
 * `RegularFamily.HasKernelDecay.norm_torusMoment_le`: `|β(𝐄)| ≤ C C_δ` under the decay
   (`RegularFamily.norm_torusMoment_le`).
 * `IsPolarisationConstants.norm_torusMoment_le`: `|β(𝐄)| ≤ C₉ E₀ C_δ` for the families of the class
@@ -46,10 +51,14 @@ coefficient from it.
 
 * **The class of families is a parameter.**  Core `prop:polarisation` is stated for the families of
   regular terms on the spaces `𝔘^c_j(X; α₀, α₁)` (`def:regular-terms`), and the Core applies it
-  also to the families on the pairs of the constructions (`thm:collected-step`,
+  also to the families on the pairs of the constructions (`thm:collected-step`(i),
   `eq:collected-coefficient`), whose sets `𝔓_j(X)` are still parameters of the densities (ledger
-  #89).  The predicate is therefore stated for a class `𝒦 E E₀` ("`E` is a family of the class with
-  the bound `E₀`"), and the classes of the Core are `IsRegular` and `IsRegularAlong` at the rate
+  #89).  That second use goes beyond the class for which `prop:polarisation` is stated and proved:
+  the proof (Cauchy estimates in the complex parameters `s`, `t` of the variation) needs the
+  complex families of those parameters to lie in the classes `𝒜` of `def:derived-terms`.  It is
+  the Core's own use, and it is tentative here until those classes are formalised.  The
+  predicate is therefore stated for a class `𝒦 E E₀` ("`E` is a family of the class with the bound
+  `E₀`"), and the classes of the Core are `IsRegular` and `IsRegularAlong` at the rate
   `κ`.  Whether two given numbers are constants for the class of the construction is the content of
   `prop:polarisation`(i); its proof for upstream's presentation of the families is
   `exists_polarisationKernel_bounds` (`Core/RegularTermsPolarisation.lean`).
@@ -69,7 +78,47 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-/-! ### The decay of the kernel of a family -/
+/-! ### The decay of the polarisation of a function of the fields of the torus -/
+
+section Decay
+
+variable {d n : ℕ} [NeZero n] {E W : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NormedAddCommGroup W] [NormedSpace ℝ W]
+
+/-- **The polarisation of `F` decays as `C e^{-δ|x|_∞}`** (the form of Core `prop:polarisation`(i)):
+for every two positive bonds `b = (μ, y)`, `b' = (ν, y')` of the torus `(ℤ/n)^d`,
+`‖Π(b, b')‖ ≤ C e^{-δ|y' - y|_∞}`, with the coordinates of `y' - y` in `(-n/2, n/2]`, `Π(b, b')`
+the coefficients of the polarisation (`polarisationCoeff`, `def:polarisation`(ii)). -/
+def IsPolarisationDecay (F : (Fin d × (Fin d → ZMod n) → E) → W) (C δ : ℝ) : Prop :=
+  ∀ b b' : Fin d × (Fin d → ZMod n), ‖polarisationCoeff F b b'‖ ≤
+    C * Real.exp (-δ * ‖fun i ↦ ((b'.2 - b.2) i).valMinAbs‖)
+
+namespace IsPolarisationDecay
+
+variable {F : (Fin d × (Fin d → ZMod n) → E) → W} {C δ : ℝ}
+
+/-- **The kernel decays**: `‖Π_{μν}(x)‖ ≤ C e^{-δ|x̃|_∞}`, the bond pairs `(⟨0, e_μ⟩, ⟨x, x + e_ν⟩)`
+(`polarisationKernel`). -/
+theorem isExpDecay_kernel (h : IsPolarisationDecay F C δ) (μ ν : Fin d) :
+    IsExpDecay C δ fun x ↦ ‖polarisationKernel F μ ν x‖ := fun x ↦ by
+  simpa [polarisationKernel] using h (μ, 0) (ν, x)
+
+/-- The constant of a decay bound is nonnegative. -/
+theorem nonneg [NeZero d] (h : IsPolarisationDecay F C δ) : 0 ≤ C :=
+  (h.isExpDecay_kernel 0 0).nonneg
+
+/-- A decay bound stays true with a larger constant and a smaller rate. -/
+theorem mono [NeZero d] (h : IsPolarisationDecay F C δ) {C' δ' : ℝ} (hC : C ≤ C') (hδ : δ' ≤ δ) :
+    IsPolarisationDecay F C' δ' := fun b b' ↦
+  (h b b').trans <| mul_le_mul hC (Real.exp_le_exp.2 <|
+    mul_le_mul_of_nonneg_right (neg_le_neg hδ) (norm_nonneg _)) (Real.exp_pos _).le
+      (h.nonneg.trans hC)
+
+end IsPolarisationDecay
+
+end Decay
+
+/-! ### The decay of the polarisation of a family -/
 
 namespace RegularFamily
 
@@ -77,31 +126,29 @@ variable {N n p : ℕ} [NeZero n] [NeZero p] {π c : CubeGrid n} {G : GaugeGroup
   (hG : G.LieInput) {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] (U : (Fin 4 × Site p → V) → Config N n)
 
-/-- **The kernel of a family decays as `C e^{-δ|x|_∞}`** (the form of Core `prop:polarisation`(i),
-with the kernel `Π_{μν}(x) = Π(⟨0, e_μ⟩, ⟨x, x + e_ν⟩)` of `def:polarisation`(ii)): for all
-directions `μ`, `ν`, `‖Π_{μν}(x)‖ ≤ C e^{-δ|x̃|_∞}`, the kernel being that of the total
-`B ↦ Σ_z 𝐄(𝕋, U(B), z)` (`torusTotal`).  The Core's bound of `Π(b, b')` for two bonds is the bound
-of the kernel at `x = b'_- - b_-` once the total is invariant under the translations
-(`polarisationCoeff_translate`). -/
+/-- **The polarisation of a family decays as `C e^{-δ|x|_∞}`** (the form of Core
+`prop:polarisation`(i)): the polarisation of the total `B ↦ Σ_z 𝐄(𝕋, U(B), z)` (`torusTotal`) has
+`‖Π(b, b')‖ ≤ C e^{-δ|b'_- - b_-|_∞}` for all positive bonds `b`, `b'` (`IsPolarisationDecay`). -/
 def HasKernelDecay (E : RegularFamily N π c) (C δ : ℝ) : Prop :=
-  ∀ μ ν : Fin 4, IsExpDecay C δ fun x ↦ ‖polarisationKernel (E.torusTotal a hG U) μ ν x‖
+  IsPolarisationDecay (E.torusTotal a hG U) C δ
 
 variable {a hG U} {E : RegularFamily N π c} {C δ : ℝ}
 
 /-- The constant of a decay bound is nonnegative. -/
 theorem HasKernelDecay.nonneg (h : E.HasKernelDecay a hG U C δ) : 0 ≤ C :=
-  (h 0 0).nonneg
+  IsPolarisationDecay.nonneg h
 
 /-- A decay bound stays true with a larger constant and a smaller rate. -/
 theorem HasKernelDecay.mono (h : E.HasKernelDecay a hG U C δ) {C' δ' : ℝ} (hC : C ≤ C')
     (hδ : δ' ≤ δ) : E.HasKernelDecay a hG U C' δ' :=
-  fun μ ν ↦ (h μ ν).mono hC hδ
+  IsPolarisationDecay.mono h hC hδ
 
-/-- **The coefficient of a family with a decaying kernel** (the proof of [WL]
-`prop:coefficients`(i)): `|β(𝐄)| ≤ C C_δ`, `C_δ = Σ_{y ∈ ℤ⁴} |y|_∞² e^{-δ|y|_∞}`. -/
+/-- **The coefficient of a family with a decaying polarisation** (the proof of [WL]
+`prop:coefficients`(i)): `|β(𝐄)| ≤ C C_δ`, `C_δ = Σ_{y ∈ ℤ⁴} |y|_∞² e^{-δ|y|_∞}`, from the decay of
+the kernel `Π_{12}` (`IsPolarisationDecay.isExpDecay_kernel`). -/
 theorem HasKernelDecay.norm_torusMoment_le (h : E.HasKernelDecay a hG U C δ) (hδ : 0 < δ) :
     ‖E.torusMoment a hG U‖ ≤ C * expMoment 4 2 δ :=
-  E.norm_torusMoment_le a hG U hδ (h 0 1)
+  E.norm_torusMoment_le a hG U hδ (IsPolarisationDecay.isExpDecay_kernel h 0 1)
 
 end RegularFamily
 
@@ -115,7 +162,8 @@ variable {N n p : ℕ} [NeZero n] [NeZero p] {π c : CubeGrid n} {G : GaugeGroup
 
 /-- **`C₉` and `δ₄` are constants of Core `prop:polarisation`(i) for the class `𝒦` of families**,
 at the configurations `U(B)`: every family `𝐄` of the class with the bound `E₀` (`𝒦 𝐄 E₀`) has a
-kernel with the decay `‖Π_{μν}(x)‖ ≤ C₉ E₀ e^{-δ₄|x̃|_∞}` (`RegularFamily.HasKernelDecay`).  The
+polarisation with the decay `‖Π(b, b')‖ ≤ C₉ E₀ e^{-δ₄|b'_- - b_-|_∞}`
+(`RegularFamily.HasKernelDecay`).  The
 classes of the Core are the families of regular terms with the bound `E₀` on the spaces
 `𝔘^c_j(X; α₀, α₁)` at the rate `κ ≥ κ₁` (`RegularFamily.IsRegular`, `def:regular-terms`), and those
 on the pairs of the constructions (`RegularFamily.IsRegularAlong`, `def:derived-terms`), at the
@@ -173,9 +221,10 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : 
   (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
   (n : ℕ) (hn : n + 1 ≤ S.k) (a : ℂ) {π c : CubeGrid S.size}
 
-/-- **The coefficient `β(𝐄)` of a family at the scale `n + 1`** (Core `def:polarisation`,
-`eq:coefficient`): the coefficient `torusMoment` of the total `B ↦ Σ_z 𝐄(𝕋, U_{n+1}(e^{iB}), z)` at
-the minimal configurations `U_{n+1}(e^{iB})` of the torus sequence `𝕋 = Ω_1 = ⋯ = Ω_{n+1}` for the
+/-- **The coefficient `β(𝐄)` of a family at the minimal configurations of the scale `n + 1`** (Core
+`def:polarisation`, `eq:coefficient`): the coefficient `torusMoment` of the total
+`B ↦ Σ_z 𝐄(𝕋, U_{n+1}(e^{iB}), z)` at the minimal configurations `U_{n+1}(e^{iB})` of the scale
+`n + 1` of the torus sequence `𝕋 = Ω_1 = ⋯ = Ω_{n+1}` for the
 data `e^{iB}` at the trivial base (`torusMovedMinimiser`), with the numbers `a^v_0`, `a^v_1` of
 `thm:minimiser`. -/
 def minimalCoeff (E : RegularFamily N π c) : ℂ :=
@@ -190,18 +239,6 @@ theorem minimalCoeff_eq_torusMoment_torusBackground (E : RegularFamily N π c) :
       E.torusMoment a hG fun B : Fin 4 × Site (S.cellNum (n + 1)) → GaugeGroup.LieSpace hG ↦
       (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn (GField.expChart B)).toConfig := by
   simp only [minimalCoeff, toConfig_torusBackground_expChart]
-
-variable {hr hG S e he R a₀v a₁v n hn a}
-
-omit [NeZero N] [NeZero R] in
-/-- **The coefficient of `def:polarisation` for a family of the class** (the proof of [WL]
-`prop:coefficients`(i)): `|β(𝐄)| ≤ C₉ E₀ C_δ`, for constants `C₉`, `δ₄` of `prop:polarisation`(i) at
-the minimal configurations `U_{n+1}(e^{iB})`. -/
-theorem norm_minimalCoeff_le {𝒦 : RegularFamily N π c → ℝ → Prop} {C₉ δ₄ : ℝ}
-    (h : IsPolarisationConstants a hG (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn) 𝒦 C₉ δ₄)
-    (hδ₄ : 0 < δ₄) {E : RegularFamily N π c} {E₀ : ℝ} (hE : 𝒦 E E₀) :
-    ‖E.minimalCoeff hr hG S e he R a₀v a₁v n hn a‖ ≤ C₉ * E₀ * expMoment 4 2 δ₄ :=
-  h.norm_torusMoment_le hδ₄ hE
 
 end RegularFamily
 
