@@ -806,8 +806,8 @@ theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ)
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     (hΦu : ∀ i, (σ.componentForm i).IsStepGaugeInvariant c hk)
     (hhist : ∀ i, ∀ x ∈ (ϱ.term i).history,
-      (ϱ.term i).formation.HasHistory c.historyTests ((ϱ.term i).data x))
-    (hH : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
+      (ϱ.term i).formation.HasHistory c.historyNumbers ((ϱ.term i).data x))
+    (hH : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
     σ.Hyp := fun i ↦
   { hf i with
     hasHistorySupport := hs i
@@ -831,7 +831,7 @@ theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ)
 history by `IsDensityTerm.hasHistory_of_mem`. -/
 theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     (hσ : σ.IsConstruction δ)
-    (hH : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
+    (hH : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
     {B : BoundaryChangeConstants} (hB : c.minimiser.IsBoundaryChangeConstants c.hr c.hG c.eMc σ.O B)
     (hN : c.historyTests.BoundaryChangeNumbers B σ.O n (max (c.ε n).toReal (δ n)))
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius σ.O n))
@@ -849,7 +849,7 @@ under the hypotheses of `IsDensity.stepData_hyp`; the gauge invariance of `Φ` o
 assumed (ledger #888). -/
 theorem IsDensity.toMeasure_step {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     (hσ : σ.IsConstruction δ)
-    (hH : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
+    (hH : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
     {B : BoundaryChangeConstants} (hB : c.minimiser.IsBoundaryChangeConstants c.hr c.hG c.eMc σ.O B)
     (hN : c.historyTests.BoundaryChangeNumbers B σ.O n (max (c.ε n).toReal (δ n)))
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius σ.O n))

@@ -88,7 +88,7 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   `0` the background is the datum `V₀` itself (see the docstring of `IsDensityTerm`).
 * **The fields with a history** are the fields at which the data of the label have a history
   for the formation of the label which the term carries (`Label.Formation.HasHistory`, Core
-  `def:history`), with the tests of `c.historyTests`; the minimisers of the deviation tests are
+  `def:history`), with the tests of `c.historyNumbers`; the minimisers of the deviation tests are
   taken in the axial gauge of the transport rule `c.𝔱` (`CubeTestParams.deviationTest`, an
   abstract rule, ledger #117).
 * **The history set of a term.**  The clauses (ii) and (iii) of `def:history` ask for the
@@ -539,6 +539,12 @@ structure DensityConstants where
   /-- The radii `ρ`, the number `θ` and the numbers `ρ̄` of the collection (Core,
   `def:collection`). -/
   collection : CollectionRadii
+  /-- The data of the operation `𝐑` of each order (Core, the beginning of `sec:treated-regions`),
+  whose boxes and number `M₀` the histories read at the relic regions (`def:history`(iii)(c)). -/
+  op : ℕ → ROperationParams
+  /-- The number `s` of the critical sets of the backgrounds `V^r_Λ` of the boxes (Core,
+  `def:box-background`(iii); the Core's `c₉ M^{-10}`, `prop:box-general`). -/
+  s : ℝ
 
 namespace DensityConstants
 
@@ -597,6 +603,15 @@ def historyTests : HistoryTests C G where
   ε := c.ε
   ϑ := c.ϑ
   𝔱 := c.𝔱
+
+/-- The numbers of all the tests which the histories of the terms record (Core, `def:history`):
+those of the steps (`historyTests`), the data of the operations and the number `s` of the
+backgrounds of the boxes, which the relic regions read (`def:history`(iii)(c)). -/
+@[simps toHistoryTests op s]
+def historyNumbers : HistoryNumbers C G where
+  toHistoryTests := c.historyTests
+  op := c.op
+  s := c.s
 
 end DensityConstants
 
@@ -722,7 +737,7 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   componentForm : Nonempty t.ComponentForm
   /-- (`def:density`(iv), `def:history`) On the history set the data of the label have a history
   for the formation of the label, with the tests of `c`. -/
-  hasHistory_of_mem : ∀ x ∈ t.history, t.formation.HasHistory c.historyTests (t.data x)
+  hasHistory_of_mem : ∀ x ∈ t.history, t.formation.HasHistory c.historyNumbers (t.data x)
   /-- (`def:other-terms`(ii), last sentence) The boundary fields are `h_i = 𝐇^{(i-1)}(U_n)`, the
   fields `eq:covariant-boundary-field` of the steps which formed the label, at the background;
   formed with the numbers `c.boundaryParams`, which carry the Core's conditions `M ≥ L² M_c` and
@@ -803,7 +818,7 @@ theorem IsDensityTerm.integrand_eq_zero_of_notMem {D : DensityCouplings N C}
 `def:density`(iv): "at every other field of the label the function under `𝐓` is zero"). -/
 theorem IsDensityTerm.integrand_eq_zero_of_not_hasHistory {D : DensityCouplings N C}
     {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S) {x : t.Field}
-    (hx : ¬t.formation.HasHistory c.historyTests (t.data x)) : t.integrand x = 0 :=
+    (hx : ¬t.formation.HasHistory c.historyNumbers (t.data x)) : t.integrand x = 0 :=
   ht.integrand_eq_zero_of_notMem fun hm ↦ hx (ht.hasHistory_of_mem x hm)
 
 /-- **The integrand vanishes exactly off the fields of the term**, the fields of the history set
@@ -830,7 +845,7 @@ does not vanish (`IsDensityTerm.ae_history`), and `χ_n(Ω_n) exp(exponent)` van
 term" of the module. -/
 theorem IsDensityTerm.integrand_ae_eq {D : DensityCouplings N C} {S : DensitySpaces N C}
     (ht : t.IsDensityTerm c D S) :
-    t.integrand =ᵐ[t.measure] {x | t.formation.HasHistory c.historyTests (t.data x)}.indicator
+    t.integrand =ᵐ[t.measure] {x | t.formation.HasHistory c.historyNumbers (t.data x)}.indicator
       fun x ↦ coreIntegrand (t.testFunction c x) (t.exponent c D x) := by
   filter_upwards [ht.ae_history] with x hx
   by_cases hm : x ∈ t.history

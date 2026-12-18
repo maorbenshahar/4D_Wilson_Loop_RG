@@ -111,6 +111,7 @@ import CoreLean.WilsonLoop.Core.BoxStencilSymbol
 import CoreLean.WilsonLoop.Core.BoxTests
 import CoreLean.WilsonLoop.Core.BoxWeight
 import CoreLean.WilsonLoop.Core.BoxWeightLocality
+import CoreLean.WilsonLoop.Core.BoxWeightSupport
 import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.CarriedFactor
 import CoreLean.WilsonLoop.Core.CarriedStep
@@ -569,6 +570,7 @@ import CoreLean.WilsonLoop.Core.ROperationHistory
 import CoreLean.WilsonLoop.Core.ROperationLift
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Core.ROperationOrder
+import CoreLean.WilsonLoop.Core.ROperationParams
 import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.RealNearTrivial
 import CoreLean.WilsonLoop.Core.RealRegimeGauge

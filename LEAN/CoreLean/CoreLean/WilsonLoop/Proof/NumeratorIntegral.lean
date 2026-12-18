@@ -72,8 +72,8 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
   free with the present definitions, and are named hypotheses of the main statement (debts)
   rather than leaves:
   - the regularity of the data of the terms comes from `prop:history-regular`, with the numbers of
-    the run (`HasRegularHistories`, ledger #889); the proposition is false for the present
-    `Label.Formation.HasHistory`, which lacks the clause (iii)(c) of `def:history` (ledger #253);
+    the run (`HasRegularHistories`, ledger #889), which `RunData.exists_isStepNumbers` asserts for
+    the run data it gives;
   - the history sets of the terms (`HasTermHistories`, ledger #921): the new terms of a step have
     the history set `{W ∈ 𝒲}`, for which the clauses fail;
   - the hypotheses of `lem:r-integrals` for the terms of `T ϱ^h_n` (`HasRIntegralsSteps`, ledger
@@ -194,7 +194,7 @@ structure HasTermHistories : Prop where
   hasHistory : ∀ n (hn : n ≤ S.k), 1 ≤ n →
     (∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
     ∀ i, ∀ y ∈ ((S.historyDensity 𝔇 β x n hn).term i).history,
-      ((S.historyDensity 𝔇 β x n hn).term i).formation.HasHistory 𝔇.c.historyTests
+      ((S.historyDensity 𝔇 β x n hn).term i).formation.HasHistory 𝔇.c.historyNumbers
         (((S.historyDensity 𝔇 β x n hn).term i).data y)
 
 /-- **The integrands of the terms of the run of a history are integrable** (Core `thm:inductive`:
@@ -433,12 +433,11 @@ those of `prop:history-regular` (`HasRegularHistories`), whose terms have their 
 (`HasTermHistories`) and whose steps satisfy the hypotheses of `lem:r-integrals`
 (`HasRIntegralsSteps`), and a bounded gauge-invariant observable `W`, the integral of the
 numerator of the order `n` is that of `W ϱ₀`.  The three hypotheses on the run are debts:
-`HasRegularHistories` (ledger #889; `prop:history-regular` is false for the present
-`Label.Formation.HasHistory`, which lacks the clause (iii)(c) of `def:history`,
-`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`, and the hypothesis is
-discharged by the run once it has the clause, ledger #253), `HasTermHistories` (ledger #921, the
-history set `B′`) and `HasRIntegralsSteps` (ledger #675, the smallness `s` and the data of the
-operation).  By induction on `n`
+`HasRegularHistories` (ledger #889; `prop:history-regular`,
+`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`, which
+`RunData.exists_isStepNumbers` asserts for the run data it gives), `HasTermHistories`
+(ledger #921, the history set `B′`) and `HasRIntegralsSteps` (ledger #675, the smallness `s` and
+the data of the operation).  By induction on `n`
 (`complexIntegral_numeratorDensity_succ_of_isFlow`), with the step data of
 `exists_isConstruction_historyDensity`, which carry bounded factors
 (`stepData_factorHyp_historyDensity`), the carried loop bounded by the bound of `W`

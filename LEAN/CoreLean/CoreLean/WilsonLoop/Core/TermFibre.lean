@@ -257,7 +257,7 @@ runs parallel to `IsDensityTerm.integrand_ae_eq`, the same statement for the int
 `χ_n(Ω_n) Φ`. -/
 theorem IsDensityTerm.expExponent_ae_eq_indicator_hasHistory (ht : t.IsDensityTerm c D S) :
     t.expExponent c D =ᵐ[t.measure]
-      ({x | t.formation.HasHistory c.historyTests (t.data x)} ∩
+      ({x | t.formation.HasHistory c.historyNumbers (t.data x)} ∩
           {x | t.testFunction c x ≠ 0}).indicator fun x ↦ Complex.exp (t.exponent c D x) := by
   filter_upwards [ht.ae_history] with x hx
   by_cases hχ : t.testFunction c x = 0

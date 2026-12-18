@@ -206,22 +206,35 @@ structure HasCoreNumbers : Prop where
   op_β_eq : ∀ j, (𝔇.op j).β = wlCascadeBeta
 
 /-- **The run data with the Core's numbers of the operation**: `s = c₉ M^{-10}`, `M₀` and
-`β = 3/80` for the numbers `b` of the box, everything else unchanged. -/
+`β = 3/80` for the numbers `b` of the box, everything else unchanged.  The data of the operation
+and `s` are those of the constants of the densities (`DensityConstants.op`,
+`DensityConstants.s`), so the constants change in these two fields only. -/
 def withCoreNumbers (b : 𝔇.BoxConstants) : RunData C G :=
   { 𝔇 with
-    op := fun j ↦
-      { 𝔇.op j with
-        β := wlCascadeBeta
-        β_pos := wlCascadeBeta_pos
-        β_le := wlCascadeBeta_le
-        M₀ := b.cutoffScale N C.M
-        M₀_pos := b.cutoffScale_pos (Nat.pos_of_neZero N)
-          (by have := C.L_pos; exact_mod_cast pow_pos this C.eM) }
-    s := b.smallness C.M }
+    c :=
+      { 𝔇.c with
+        op := fun j ↦
+          { 𝔇.op j with
+            β := wlCascadeBeta
+            β_pos := wlCascadeBeta_pos
+            β_le := wlCascadeBeta_le
+            M₀ := b.cutoffScale N C.M
+            M₀_pos := b.cutoffScale_pos (Nat.pos_of_neZero N)
+              (by have := C.L_pos; exact_mod_cast pow_pos this C.eM) }
+        s := b.smallness C.M } }
 
 variable (b : 𝔇.BoxConstants)
 
-@[simp] theorem withCoreNumbers_c : (𝔇.withCoreNumbers b).c = 𝔇.c := rfl
+@[simp]
+theorem withCoreNumbers_c_historyTests :
+    (𝔇.withCoreNumbers b).c.historyTests = 𝔇.c.historyTests :=
+  rfl
+
+@[simp]
+theorem withCoreNumbers_c_minimiser : (𝔇.withCoreNumbers b).c.minimiser = 𝔇.c.minimiser :=
+  rfl
+
+@[simp] theorem withCoreNumbers_c_eMc : (𝔇.withCoreNumbers b).c.eMc = 𝔇.c.eMc := rfl
 
 @[simp] theorem withCoreNumbers_δ : (𝔇.withCoreNumbers b).δ = 𝔇.δ := rfl
 

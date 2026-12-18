@@ -264,6 +264,26 @@ theorem boxWeight_of_not_isBoxWeightDefined (h : ¬ℓ.IsBoxWeightDefined P X �
   classical
   simp [boxWeight, h]
 
+/-- **Where the weight of the box does not vanish** (Core, `def:history`(iii)(c): "`w^r_Y(V) ≠ 0`,
+that is, the logarithms and the configuration of `eq:box-weight` are defined and none of its
+cut-offs vanishes"): `CubeTestParams.IsBoxWeightPositive`, with the cut-offs at the scale `M₀ ε_n`,
+holds iff the background `V^r_Λ` is defined and `w^r_X(V_n) ≠ 0`, the exponential of the action
+being positive.  Where `V^r_Λ` is not defined, `w^r_X` reads its junk value (ledger #703, #704). -/
+theorem isBoxWeightPositive_iff {V : GField G (C.cellNum n)} :
+    𝔫.cubeTest.IsBoxWeightPositive 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) 𝔫.κs
+        (P.M₀ * (𝔫.ε n).toReal) V ↔
+      𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+          (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V ∧
+        ℓ.boxWeight P X 𝔫 R s V ≠ 0 := by
+  refine and_congr_right fun _ ↦ ?_
+  by_cases h : ℓ.IsBoxWeightDefined P X 𝔫 R s V
+  · rw [boxWeight_of_isBoxWeightDefined h, mul_ne_zero_iff, boxWeightCutoff,
+      Finset.prod_ne_zero_iff, and_iff_left (Real.exp_pos _).ne']
+    exact ⟨fun hp b hb ↦ (hp.2 b hb).2, fun hc ↦ ⟨h.2, fun b hb ↦ ⟨h.1 b hb, hc b hb⟩⟩⟩
+  · rw [boxWeight_of_not_isBoxWeightDefined h, ne_self_iff_false, iff_false]
+    exact fun hp ↦ h ⟨fun b hb ↦ (hp.2 b hb).1, hp.1⟩
+
 end Weight
 
 /-! ### The measures `ν^r_X`, `ν_X` and `ν̄_X` -/

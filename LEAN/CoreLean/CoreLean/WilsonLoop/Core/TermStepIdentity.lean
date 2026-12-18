@@ -69,7 +69,7 @@ at the fibre.
   a `τ`-null set of fields which is not gauge invariant changes `Φ` there only.  It holds when the
   background is the axial one and the history set is invariant, which `IsDensityTerm` does not
   ask (ledger, `ours/assumed`).
-* **`prop:history-regular`(i)** is the named property `HistoryTests.HistoryRegular`
+* **`prop:history-regular`(i)** is the named property `HistoryNumbers.HistoryRegular`
   (`Core/HistoryRegular.lean`); its hypotheses are not formalised.  The proposition is stated for
   the orders `m ≥ 1`; at `n = 0` the Core's proof of `lem:step-term` gives no argument for the
   regularity of the data `V₀` (ledger, `source`, tentative), and the term-level identity takes it
@@ -253,8 +253,8 @@ the constant `δ̄_n`** (Core, the proof of `lem:step-term`, "The identity of th
 of a density, `IsDensityTerm.hasHistory_of_mem`), and the datum of the layer `n` is the block field
 (`DensityTerm.ComponentForm.StateLocal.data_self`), at which `χ_n(Ω_n)` does not vanish. -/
 theorem dataRegular_of_hasHistory {f : t.ComponentForm} (hf : f.StateLocal)
-    (hhist : ∀ x ∈ t.history, t.formation.HasHistory c.historyTests (t.data x)) {δ : ℕ → ℝ}
-    (h : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
+    (hhist : ∀ x ∈ t.history, t.formation.HasHistory c.historyNumbers (t.data x)) {δ : ℕ → ℝ}
+    (h : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
     t.DataRegular c (δ n) := fun x hx hχ ↦
   h.isRegularData hn hδ t.formation (hhist x hx) (by rwa [hf.data_self x])
 
@@ -263,7 +263,7 @@ theorem dataRegular_of_hasHistory {f : t.ComponentForm} (hf : f.StateLocal)
 `dataRegular_of_hasHistory`). -/
 theorem IsDensityTerm.dataRegular (ht : t.IsDensityTerm c D S) {f : t.ComponentForm}
     (hf : f.StateLocal) {δ : ℕ → ℝ}
-    (h : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
+    (h : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
     t.DataRegular c (δ n) :=
   dataRegular_of_hasHistory hf ht.hasHistory_of_mem h hn hδ
 
@@ -367,7 +367,7 @@ variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r
 and its proof, "The identity of the step"):
 `HasHistorySupport.complexIntegral_eq_integral_regionChangeSum` with `Φ` bounded
 (`IsDensity.exists_norm_reducedIntegrand_le`) and the data regular on `W⁺` with the constant `δ̄_n`
-by `prop:history-regular`(i) (`HistoryTests.HistoryRegular`, `IsDensityTerm.dataRegular`),
+by `prop:history-regular`(i) (`HistoryNumbers.HistoryRegular`, `IsDensityTerm.dataRegular`),
 under `δ̄_j ≤ δ̄_n` for `j ≤ n` and `δ̄_n ≤ 2 L² (1 + κ_s) ε̂` (the Core: "regular with the
 constant `δ̄_n ≤ 2 L² (1 + κ_s) ε̂` on the support `W⁺`", with `ε̂ = max {ε_n, δ̄_n}`).
 
@@ -381,7 +381,7 @@ theorem IsDensity.complexIntegral_term_eq_integral_regionChangeSum (hϱ : ϱ.IsD
     (i : ϱ.Index) {f : (ϱ.term i).ComponentForm} (hf : f.StateLocal)
     (hint : Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     (hΦu : f.IsStepGaugeInvariant c hk) {δ : ℕ → ℝ}
-    (hH : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
+    (hH : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc (ϱ.term i).label hk)
     (hT : T.HasReferenceFamilies) (hW : ∀ Ω, (T.W Ω).sites ⊆ (ϱ.term i).label.supportPlus)
     (hε : δ n ≤ c.historyTests.newDataConstant T.ε) {B : BoundaryChangeConstants}

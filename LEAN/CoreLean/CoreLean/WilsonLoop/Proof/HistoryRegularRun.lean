@@ -27,12 +27,13 @@ existence of its numbers, as `lem:old-tests` is stated (`MinimiserConstants.IsOl
 ## Main statements
 
 * `MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`: **`prop:history-regular`**,
-  the numbers exist (`sorry`; false as stated until `HasHistory` has the clause (iii)(c) of
-  `def:history`, ledger #253, tentative).
+  the numbers exist (`sorry`).
+* `RunData.exists_isStepNumbers`: there are constants of the construction whose tubes have run
+  data with the numbers of the steps and the hypotheses of `prop:history-regular` (`sorry`).
 * `ParameterConstants.TubeSetting.IsHistoryRegularNumbers.δ_le`: **`lem:cascade-factor`(i)** along
   the run, `δ̄_j ≤ δ̄_n` for `j ≤ n`.
 * `ParameterConstants.TubeSetting.HasRegularHistories.historyRegular`: the data with a history of
-  the run are regular in the layers (`HistoryTests.HistoryRegular`).
+  the run are regular in the layers (`HistoryNumbers.HistoryRegular`).
 
 ## Implementation notes
 
@@ -53,9 +54,14 @@ existence of its numbers, as `lem:old-tests` is stated (`MinimiserConstants.IsOl
   a step); the Core asks the third condition of `eq:join-room` and those of `prop:box-background`
   at the orders at which the depth `N(n)` is defined, which is every order here
   (`CubeSystem.depth`).
-* **Not yet used by the run.**  With the present `Label.Formation.HasHistory` the proposition is
-  false (see `exists_isHistoryRegularConstants`), so `RunData.exists_isStepNumbers` does not assert
-  `HasRegularHistories`: the results which need it take it as a hypothesis (ledger #889).
+* **The run.**  `RunData.exists_isStepNumbers` asserts `HasRegularHistories` for the run data it
+  gives, from `exists_isHistoryRegularConstants`; the results along a run which need the regularity
+  take `HasRegularHistories` as a hypothesis (ledger #889).
+* **The formations.**  `HistoryNumbers.HistoryRegular` asks the conclusion for every formation of a
+  label, while the Core's formations are those of the construction, whose operations treat small
+  and old components (`Label.RChoice.TreatsSmallOld`): the Core's proof of the operations uses
+  `prop:box-background`, whose hypotheses ask it.  That predicate on formations is not yet
+  formalised (see `Label.Formation`).
 
 ## References
 
@@ -163,12 +169,12 @@ end ParameterConstants.TubeSetting
 block size `M_c = L^{eMc}` and the numbers `O` of `lem:old-tests`: for every tube setting and run
 data of the tube (`TubeSetting.IsRunData`) with these numbers whose numbers satisfy the hypotheses
 of the proposition with `Hc` (`TubeSetting.IsHistoryRegularNumbers`), data with a history are
-regular in the layers with the constants `δ̄_j` of the run (`HistoryTests.HistoryRegular`). -/
+regular in the layers with the constants `δ̄_j` of the run (`HistoryNumbers.HistoryRegular`). -/
 def MinimiserConstants.IsHistoryRegularConstants {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryRegularConstants) : Prop :=
   ∀ {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G),
     HEq 𝔇.c.minimiser K → 𝔇.c.eMc = eMc → 𝔇.O = O → S.IsRunData 𝔇 →
-      S.IsHistoryRegularNumbers 𝔇 Hc → 𝔇.c.historyTests.HistoryRegular 𝔇.δ
+      S.IsHistoryRegularNumbers 𝔇 Hc → 𝔇.c.historyNumbers.HistoryRegular 𝔇.δ
 
 /-- **`prop:history-regular`** (Core, "Data with a History Are Regular in the Layers", (i)): for a
 compact connected group, numbers `K` of `thm:minimiser` at which its conclusion holds, a block size
@@ -178,19 +184,21 @@ compact connected group, numbers `K` of `thm:minimiser` at which its conclusion 
 plaquettes of the data with a history of a label of an order `m ≥ 1`, at which `χ_m(Ω_m)` does not
 vanish, are at most `δ̄_j` in every layer `j ≤ m`.  The Core's `c_h` depends on `L` and `G` only.
 
-**False as stated until ledger #253 is fixed (tentative).**  `Label.Formation.HasHistory` lacks
-the clause (iii)(c) of Core `def:history` (ledger #253, #887), which fixes the data on the bonds of
-a relic box.  The data on the bonds deep inside `Y^{∼-6}` of a relic box are then unconstrained,
-and the tests `labelTest` omit those cubes: changing the data on one such bond to `g ≠ 1` keeps a
-history, while the deviation of a plaquette through it is `|g - 1|`, far above `δ̄_n`.  The Core's
-proof uses (iii)(c) at exactly this point.  So the statement is not used by the run
-(`RunData.exists_isStepNumbers` does not assert `HasRegularHistories`).
+**The relic regions.**  The test functions `labelTest` omit the cubes of `Y^{∼-6}` of a relic
+region `(Y, n)`; the data on the bonds there are bounded by the clause (iii)(c) of `def:history`
+(`HistoryNumbers.OperationTestsPass`): `χ_{n,Λ} ≠ 0`, `V^r_Λ` defined and the cut-offs of `w^r_Y`
+nonvanishing, from which the Core's proof bounds the plaquettes in `Y^{∼-6}` by
+`(5 B₈ M⁶ + 4 (1 + κ_s) M₀) ε_n ≤ δ̄_n` (`prop:box-background`(i), `eq:relic-data-room`).  Before
+the clause was part of `Label.Formation.HasHistory` the statement was false (ledger #253: a datum
+`g ≠ 1` on one bond deep in a relic box kept a history).  It is used by the run through
+`RunData.exists_isStepNumbers`.  `HistoryNumbers.HistoryRegular` quantifies over all formations,
+the Core over those of the construction (see the module docstring, "The formations").
 
 `sorry`: the Core's proof is an induction on the formation of the label, through the steps
 (`lem:old-tests`, `lem:step-plaquettes`) and the operations (`prop:box-background`,
 `thm:minimiser`(i), `lem:join-plaquettes`); `lem:step-plaquettes` and `lem:join-plaquettes` are
 not formalised.  The last sentence of the proposition (only some factors of `χ_m` nonvanishing)
-is not included (`HistoryTests.HistoryRegular`). -/
+is not included (`HistoryNumbers.HistoryRegular`). -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants
     [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {hr : G.IsLogRadius r} {hG : G.LieInput}
     {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) {O : OldTestsConstants}
@@ -227,9 +235,9 @@ theorem IsHistoryRegularNumbers.δ_le (hR : S.IsRunData 𝔇) (h : S.IsHistoryRe
   exact Real.exp_le_exp.2 (by rw [hp]; linarith)
 
 /-- **The data with a history of the run are regular in the layers** (Core
-`prop:history-regular`(i), `HistoryTests.HistoryRegular` with the constants `δ̄_j` of the run). -/
+`prop:history-regular`(i), `HistoryNumbers.HistoryRegular` with the constants `δ̄_j` of the run). -/
 theorem HasRegularHistories.historyRegular (hR : S.IsRunData 𝔇) (h : S.HasRegularHistories 𝔇) :
-    𝔇.c.historyTests.HistoryRegular 𝔇.δ :=
+    𝔇.c.historyNumbers.HistoryRegular 𝔇.δ :=
   let ⟨_, hc, hn⟩ := h
   hc S 𝔇 HEq.rfl rfl rfl hR hn
 
@@ -240,6 +248,40 @@ theorem HasRegularHistories.δ_le (hR : S.IsRunData 𝔇) (h : S.HasRegularHisto
   hn.δ_le hR hjn
 
 end ParameterConstants.TubeSetting
+
+/-- **Run data whose numbers satisfy the Core's hypotheses of the steps and of
+`prop:history-regular` exist** (non-vacuity of `RunData.IsStepNumbers` and of
+`TubeSetting.HasRegularHistories`; [WL] `prop:construction-admissible`, `thm:densities`,
+Appendix A; Core `thm:inductive` with `thm:minimiser`, `lem:old-tests`, `thm:step-identity`,
+`prop:boundary-change`, `thm:fluctuation-coordinates`, `prop:history-regular`): for a gauge group
+with the Lie input and a log radius (Core `lem:lie-algebra`, `lem:logarithm`), connected (the case
+of a step of `thm:fluctuation-coordinates`, `HistoryTests.exists_isStepReferenceFamily`, asks it),
+there are constants of the construction, `γ` small, with a tube setting of at least one step which
+has a history (so that neither quantifier below is vacuous), such that every tube setting of them
+has run data of the tube with the hypotheses of `prop:history-regular` for numbers with which it
+holds, and whose numbers satisfy the hypotheses of the step at every order of every history.
+[WL] fixes the constants other than `γ` (Appendix A) and then takes `γ` small in the sense of
+`thm:densities`; `ParameterConstants` holds `γ` with the conditions `eq:gamma-conditions` and
+`eq:gamma-depth` on it, so the constants are asked for together.
+
+`sorry`: the numbers of `thm:minimiser` and `lem:old-tests` for the group, the numbers of
+`prop:history-regular` (`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`,
+itself `sorry`) with the smallness of the numbers of the run against them
+(`TubeSetting.IsHistoryRegularNumbers`), and the smallness of `ε̂_n` against `c₈`, of the tail
+`C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂_n` against `ϑ_n`, of the numbers of `prop:boundary-change` and of
+`ε' = 2 L² (1 + κ_s) ε̂_n` against the number of the reference families, at the couplings of a
+tube with `γ` small, are not yet derived. -/
+theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput) {r : ℝ}
+    (hr : G.IsLogRadius r) :
+    ∃ (L' : ℕ) (PC' : ParameterConstants L'),
+      (∃ S' : PC'.TubeSetting, 1 ≤ S'.k ∧ ∃ x, S'.tube.IsHistory S'.K S'.k x) ∧
+      ∀ S' : PC'.TubeSetting, ∃ 𝔇 : RunData S'.cubeSystem G, S'.IsRunData 𝔇 ∧
+        S'.HasRegularHistories 𝔇 ∧
+        ∀ x, S'.tube.IsHistory S'.K S'.k x →
+          ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n := by
+  -- `HasRegularHistories` takes its numbers from `prop:history-regular`
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants
+  sorry
 
 end WilsonLoop
 

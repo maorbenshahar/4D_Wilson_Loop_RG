@@ -13,7 +13,7 @@ support `W⁺`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.HistoryTests.HistoryRegular`: the conclusion of `prop:history-regular`(i)
+* `CoreLean.WilsonLoop.HistoryNumbers.HistoryRegular`: the conclusion of `prop:history-regular`(i)
   for the tests `H` and numbers `δ̄_j`, as a named property.
 * `CoreLean.WilsonLoop.CoreTerm.DataRegular`: the data of a term are regular on `W⁺` with a
   constant `ε₁` at the fields of its history set at which `χ_n(Ω_n)` does not vanish.  For a term
@@ -22,7 +22,7 @@ support `W⁺`.
 
 ## Main statements
 
-* `HistoryTests.HistoryRegular.isRegularData`: under `prop:history-regular`(i), data with a
+* `HistoryNumbers.HistoryRegular.isRegularData`: under `prop:history-regular`(i), data with a
   history at which `χ_m(Ω_m) ≠ 0` are regular on `W⁺` with the constant `δ̄_m`, if `δ̄_j ≤ δ̄_m`
   for `j ≤ m`.
 * `IsRegularData.mono_set`: regularity on `W` gives regularity on every `W' ⊆ W`.
@@ -34,7 +34,7 @@ support `W⁺`.
   `lem:cascade-factor`, the depths `N(n)`, and the conditions `eq:join-room`,
   `eq:relic-data-room` and those of `prop:box-background`, none of which is formalised yet.
   Stated over free numbers they would be placeholders.  So the conclusion of (i), with the numbers
-  `δ̄_j` as a parameter, is the property `HistoryTests.HistoryRegular`, which the users of the
+  `δ̄_j` as a parameter, is the property `HistoryNumbers.HistoryRegular`, which the users of the
   proposition take as a hypothesis.  Along the run of a tube, whose system of parameters exists,
   the hypotheses are stated and the proposition is the existence of its numbers
   (`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`,
@@ -65,9 +65,9 @@ theorem IsRegularData.mono_set {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT
     {ε₁ : ℝ} (h : IsRegularData hr D W V ε₁) (hW : W' ⊆ W) : IsRegularData hr D W' V ε₁ :=
   fun j hj p hp hpW ↦ h j hj p hp (hpW.trans hW)
 
-namespace HistoryTests
+namespace HistoryNumbers
 
-variable (H : HistoryTests C G)
+variable (H : HistoryNumbers C G)
 
 /-- **Data with a history are regular in the layers** (Core, `prop:history-regular`(i)), with the
 numbers `δ̄_j` given by `δ`: for every label `ℓ` of an order `m ≥ 1` with a formation, and every
@@ -102,7 +102,7 @@ theorem HistoryRegular.isRegularData {δ : ℕ → ℝ} (h : H.HistoryRegular δ
   · obtain ⟨x, -, hx⟩ := (ℓ.toDomainSeq.mem_layerPlaquettes.1 hp).2.1
     exact absurd hx (by simp [Label.toDomainSeq, ℓ.Ω_of_lt j hjm])
 
-end HistoryTests
+end HistoryNumbers
 
 /-! ### The data of a term -/
 

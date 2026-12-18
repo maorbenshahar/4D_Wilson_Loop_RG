@@ -11,15 +11,12 @@ The stages of the operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_
 sequence of the label to the reduced sequence `{Ω''_j}` one scale at a time: the stage
 `m = j - h` writes the field of the scale `j` in `D_j` in the coordinates of a step, its averages on
 the bonds of `T^{(j+1)}` becoming data of the layer `j + 1` of the next sequence.  This file
-defines the analytic data of the operation, the sets of bonds and points of a stage, and the data
-`V^{(m)}` of the successive sequences.
+defines the numbers which the stages read, the sets of bonds and points of a stage, and the data
+`V^{(m)}` of the successive sequences; the data of the operation are `ROperationParams`
+(`Core/ROperationParams.lean`).
 
 ## The definitions of the Core
 
-* The data of the operation (the beginning of `sec:treated-regions`; `eq:a-star`): the depth `N`,
-  the thresholds `δ'_j > 0`, `β ∈ (0, 1/4]`, `M₀ > 0`, the width `c ≥ 3`, and the constant
-  `0 < a_⋆ ≤ a_∘` of the regularity of the data in the treated components; `κ_c = κ_s/(N + 1)`
-  (`def:cascade`).
 * `def:preparatory-tests`, the introduction: `𝖻(D_j)` is the set of the positive bonds of
   `T^{(j)}` with an end in `D_j` and no end in `Ω_{j+1}`, `𝖼(D_j)` the same for `T^{(j+1)}`, and
   `D*_j` is `𝖻(D_j)` without the central bonds `b_0(c)` of the bonds `c ∈ 𝖼(D_j)`.
@@ -31,8 +28,6 @@ defines the analytic data of the operation, the sets of bonds and points of a st
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ROperationParams`: the data of the operation, extending `OperationParams`;
-  `ROperationParams.cascadeSoftness`: `κ_c`.
 * `CoreLean.WilsonLoop.StageNumbers`: the numbers of the construction which the stages read, the
   numbers of the tests of the histories with the conditions `M ≥ L² M_c`, `M₁ ≤ M_c` on the block
   sizes and the couplings; `StageNumbers.toBoundaryParams`: the numbers of the boundary fields
@@ -74,9 +69,8 @@ defines the analytic data of the operation, the sets of bonds and points of a st
 
 ## References
 
-* Core, `sec:treated-regions`, `def:successive-sequences`, `sec:preparatory`, `def:cascade`,
-  `def:preparatory-tests`, `lem:stage-invariance`, `eq:a-star`, `lem:average`(iii),
-  `lem:r-decomposition`.
+* Core, `sec:treated-regions`, `def:successive-sequences`, `sec:preparatory`,
+  `def:preparatory-tests`, `lem:stage-invariance`, `lem:average`(iii), `lem:r-decomposition`.
 -/
 
 open MeasureTheory Finset
@@ -90,41 +84,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-/-! ### The data of the operation -/
-
-/-- **The data of the operation on small regions of large fields** (Core, the beginning of
-`sec:treated-regions`, the remark after `eq:a-star`): besides the depth `N` and the width `c`
-(`OperationParams`), the thresholds `δ'_j > 0` of the fluctuation fields of the operation,
-`β ∈ (0, 1/4]`, `M₀ > 0`, and the constant `a_⋆ > 0` of the regularity of the data in the treated
-components.  The Core asks also `a_⋆ ≤ a_∘` (`eq:a-star`); `a_∘` is a number of `lem:two-minimisers`
-and the condition is stated where it is used. -/
-structure ROperationParams extends OperationParams where
-  /-- The thresholds `δ'_j` of the fluctuation fields of the operation. -/
-  δ' : ℕ → ℝ
-  δ'_pos : ∀ j, 0 < δ' j
-  /-- The number `β` of the thresholds of the cascade (`def:cascade`). -/
-  β : ℝ
-  β_pos : 0 < β
-  β_le : β ≤ 1 / 4
-  /-- The number `M₀`. -/
-  M₀ : ℝ
-  M₀_pos : 0 < M₀
-  /-- The constant `a_⋆` of the regularity of the data in the treated components. -/
-  aStar : ℝ
-  aStar_pos : 0 < aStar
-
-namespace ROperationParams
-
-variable (P : ROperationParams)
-
-/-- **The softness `κ_c = κ_s/(N + 1)` of the cascade** (Core, `def:cascade`). -/
-def cascadeSoftness (κs : ℝ) : ℝ := κs / (P.depth + 1)
-
-theorem cascadeSoftness_pos {κs : ℝ} (hκ : 0 < κs) : 0 < P.cascadeSoftness κs :=
-  div_pos hκ (by positivity)
-
-end ROperationParams
 
 /-- **The numbers of the construction which the stages of the operation read** (Core,
 `sec:preparatory`): the numbers of the tests of the histories (`HistoryTests`: the numbers of the
