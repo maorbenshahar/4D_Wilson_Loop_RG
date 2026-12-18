@@ -151,6 +151,15 @@ theorem adjoint_chainLevelSpread (n m j : ℕ) :
           (P.chainScales n m).k j Mat).restrictScalars ℝ) := by
   rw [chainLevelSpread, ← adjoint_compressL2_faceStencil, LinearMap.adjoint_adjoint]
 
+/-- **The complex extension of the transpose of the spread is the face stencil** on the
+`𝔤^c`-valued forms (`adjoint_chainLevelSpread`, `extendHom_compressL2_faceStencil`). -/
+theorem extendHom_adjoint_chainLevelSpread (n m j : ℕ) :
+    (cellForm (Fin 4 × Site (P.levelSize n m j))).extendHom
+        (cellForm (Fin 4 × Site (P.levelSize n m (j + 1)))) (P.chainLevelSpread n m j).adjoint =
+      faceStencil (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
+        (G.lieCSubmodule G.lieInput_of_compactSpace) := by
+  rw [adjoint_chainLevelSpread, extendHom_compressL2_faceStencil]
+
 /-- **The spread has a symbol along the chain** (Supplement `S-sec:symbols`, "Symbols"): for
 `j ≤ n`, the fibres of its complex extension, from the cells of the bonds of the level `j + 1` to
 those of the level `j`, are eventually the adjoints `σ(p)^*` (`RealForm.adjoint`) of the symbol
@@ -165,17 +174,19 @@ theorem exists_hasFibreSymbol_chainLevelSpread (n j : ℕ) (hj : j ≤ n) :
         (fun m ↦ P.towerBondChart n m j (by omega)) (fun m ↦ P.complexChainLevelSpread n m j)
         fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).adjoint
           (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))))) (kernelSymbol S κ p) := by
-  -- the radius of the blocks is `(L - 1)/2` on every torus of the chain
   obtain ⟨S, κ, hS, h⟩ := P.exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp n j hj
     (faceShift ((L - 1) / 2)) fun p μ' μ ↦ faceCoeff ((L - 1) / 2) p μ' μ •
       (LinearMap.id : G.lieCSubmodule G.lieInput_of_compactSpace →ₗ[ℂ] _)
   have hT := h.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS
-  simp only [← scalarStencilOp_eq_stencilOp] at hT
-  rw [show (fun m ↦ LinearMap.funLeft ℂ _ _ ∘ₗ scalarStencilOp ℂ _ _) = fun m ↦
-      (cellForm (Fin 4 × Site (P.levelSize n m j))).extendHom
-        (cellForm (Fin 4 × Site (P.levelSize n m (j + 1))))
-        (P.chainLevelSpread n m j).adjoint from
-    funext fun m ↦ by rw [adjoint_chainLevelSpread, extendHom_compressL2_faceStencil]; rfl] at hT
+  replace hT : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m j (by omega))
+      (fun m ↦ P.towerBondChart n m (j + 1) (by omega)) (fun m ↦
+        (cellForm (Fin 4 × Site (P.levelSize n m j))).extendHom
+          (cellForm (Fin 4 × Site (P.levelSize n m (j + 1)))) (P.chainLevelSpread n m j).adjoint)
+      (kernelSymbol S κ) := by
+    simp only [extendHom_adjoint_chainLevelSpread, faceStencil_eq_funLeft_comp_scalarStencilOp,
+      scalarStencilOp_eq_stencilOp]
+    -- the radius of the blocks of the chain is `(L - 1)/2` by definition
+    exact hT
   refine ⟨S, κ, hS, ?_⟩
   simpa only [LinearMap.adjoint_adjoint] using hT.adjoint _ _
     (.of_forall fun _ ↦

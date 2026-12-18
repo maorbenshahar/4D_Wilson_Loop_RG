@@ -15,12 +15,11 @@ on the cells of `T^{(n+1)}`, do not depend on the torus.  The symbol of `Q_j(1)`
 function of the momentum (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`); that of `Q_j(1)ᵀ`
 is its adjoint (`HasFibreSymbol.adjoint`).
 
-The symbol `q(p)` is onto at every momentum, since those of the steps are: the face spread is a
-right inverse of `Q(1)` (`MultiscaleAverages.Qstep_one_faceSpread`, whence
-`surjective_seqComp_chainLevelStep_one` on every torus) built from translates of one stencil, so
-its symbol is a right inverse of that of the step (`HasFibreSymbol.surjective_of_comp_eq_id`).
-That the face spread has a symbol is the remaining gap of the file
-(`surjective_of_hasFibreSymbol_chainLevelStep_one`).  A continuous periodic symbol of `Q_j(1)` is
+The symbol `q(p)` is onto at every momentum, since those of the steps are: the spread
+`chainLevelSpread` (`Core/LevelSpreadSymbol.lean`) is a right inverse of the step with a
+continuous periodic symbol (`exists_rightInverse_chainLevelStep_one`), so that symbol is a right
+inverse of that of the step (`HasFibreSymbol.surjective_of_comp_eq_id`,
+`surjective_of_hasFibreSymbol_chainLevelStep_one`).  A continuous periodic symbol of `Q_j(1)` is
 unique (`HasFibreSymbol.unique`), so every such symbol is onto
 (`surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one`).
 
@@ -215,6 +214,8 @@ theorem surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one (n j : ℕ) (hj 
     (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, q (p + ℓ) = q p)
     (p : EuclideanSpace ℝ (Fin 4)) : Function.Surjective (q p) := by
   obtain ⟨q₀, hq₀, hc₀, hper₀, hsurj₀⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
+  -- the instance search does not reach `Module.Projective` through `Module.Free` for this space
+  -- of linear maps on its own; the free instance found first unlocks it
   have : Module.Free ℂ ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := inferInstance
   have := IsModuleTopology.t2Space ℂ

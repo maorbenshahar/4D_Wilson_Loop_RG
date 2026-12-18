@@ -31,8 +31,9 @@ invertibility of the symbol `Δ⁰(p)` of `S-prop:top-level` (c) on the transver
 the whole space.  The symbol of `S̃_j(1)` is `q F⁻¹ q^*`, with the symbols `q` of the average
 `Q_j(1)` and `F` of the Feynman operator of the cosets
 (`exists_isTorusSymbolAlong_cosetLevelCovariance_one`); its positivity rests on the surjectivity
-of `q(p)`, which rests on that of the symbols of the steps, whose remaining gap is a right
-inverse of the steps with a symbol (`exists_rightInverse_chainLevelStep_one`).
+of `q(p)`, which rests on that of the symbols of the steps: the spread `chainLevelSpread`
+(`Core/LevelSpreadSymbol.lean`) is a right inverse with a continuous periodic symbol
+(`exists_rightInverse_chainLevelStep_one`).
 
 The fibres of composites, inverses and sums are composites, inverses and sums of fibres for the
 operators which commute with all the translations of `T^{(n+1)}`: at `U = 1` the operators of the

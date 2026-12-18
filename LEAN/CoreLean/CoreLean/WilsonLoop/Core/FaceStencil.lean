@@ -108,6 +108,17 @@ def faceStencil (V : Type*) [AddCommGroup V] [Module ℂ V] [Module ℝ V] [SMul
   LinearMap.funLeft ℂ V (Prod.map id (up h m k j)) ∘ₗ
     scalarStencilOp ℂ (fun p σ ↦ (faceShift h p σ : ZMod (nn h m k j))) (faceCoeff h)
 
+/-- **The face stencil is a stencil followed by a decimation**, by definition: it is the stencil
+of the shifts `faceShift` and coefficients `faceCoeff`, read at the sites `Ly`. -/
+theorem faceStencil_eq_funLeft_comp_scalarStencilOp (V : Type*) [AddCommGroup V] [Module ℂ V]
+    [Module ℝ V] [SMulCommClass ℂ ℝ V] :
+    faceStencil h m k j V = LinearMap.funLeft ℂ V (Prod.map id (up h m k j)) ∘ₗ
+      scalarStencilOp ℂ (fun p σ ↦ (faceShift h p σ : ZMod (nn h m k j))) (faceCoeff h) :=
+  rfl
+
+/-- **The face stencil reads the face sites**: at the bond `(y, μ)` of `T^{(j+1)}` it is `L⁻²` times
+the sum of `f` over the bonds `(Ly + p_⊥ + h e_μ, μ)` of the middle face of the block `B(Ly)`, each
+face site being counted `L` times (`faceSite`). -/
 theorem faceStencil_apply {V : Type*} [AddCommGroup V] [Module ℂ V] [Module ℝ V]
     [SMulCommClass ℂ ℝ V] (f : Fin 4 × Site (nn h m k j) → V) (μ : Fin 4)
     (y : Site (nn h m k (j + 1))) :
@@ -175,7 +186,8 @@ theorem adjoint_compressL2_faceStencil :
     (LieSpace.compressL2 hG ((faceStencil h m k j Mat).restrictScalars ℝ)).adjoint =
       LieSpace.compressForm1L2 hG ((faceSpread h m k j).restrictScalars ℝ) := by
   rw [LieSpace.compressForm1L2_eq_compressL2]
-  exact LieSpace.adjoint_compressL2 fun f g ↦ sum_traceForm_faceStencil f (Function.curry g)
+  exact LieSpace.adjoint_compressL2 fun _ g ↦
+    sum_traceForm_faceStencil _ (Function.curry (LieSpace.valL2 hG _ g))
 
 /-- **The complex extension of the compression of the face stencil is the face stencil** on the
 `𝔤^c`-valued forms (`faceStencil_apply_mem`, `extendHom_compressL2_eq`). -/
