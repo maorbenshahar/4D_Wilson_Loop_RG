@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 import CoreLean.WilsonLoop.Core.StepTermIntegrand
+import CoreLean.WilsonLoop.Core.LabelCutoff
 import CoreLean.WilsonLoop.Core.TermConstruction
 
 /-!
@@ -55,10 +56,12 @@ step, its formation, and the data and background of the new sequence.
   the fibre below `n`, `V^{out}_n ∪ rest φ` on the layer `n`, `(W, M(V^{out}_n))` on the layer
   `n + 1`); the background is that of the new label at these data (`Label.background`, the axial
   minimiser on `W⁺`); the boundary fields are those of the formation by the step at it.  The
-  action, the fluctuation fields and the pending variables are those of the old term at the fibre
-  point `fibrePoint φ 1` (under `StateLocal` the same at every point of the fibre), as in the lift
-  of `𝐑` (`CoreTerm.rOperationCoreTerm`); the Core's new term adds the outer variable and the
-  boundary field `𝐇^{(n)}` to the label's fluctuation and boundary data (ledger).
+  action is that of the old term with the cut-off function `φ_{n+1}` of the new label
+  (`Label.cutoff`, Core `thm:step-density`, "The weight of the action"), and the fluctuation fields
+  and the pending variables are those of the old term at the fibre point `fibrePoint φ 1` (under
+  `StateLocal` the same at every point of the fibre), as in the lift of `𝐑`
+  (`CoreTerm.rOperationCoreTerm`); the Core's new term adds the outer variable and the boundary
+  field `𝐇^{(n)}` to the label's fluctuation and boundary data (ledger).
 * **The history set** is the set of the fields at which `W ∈ 𝒲` (the factor `𝟏_reg` of the Core's
   `𝐓_{n+1}`), on which the integrand is carried.  It does not ask the clauses `def:history`(ii)(b),
   (c), so `IsDensityTerm.hasHistory_of_mem` fails for it; the set planned in `Core/Density.lean`
@@ -574,7 +577,9 @@ def stepTermOfIntegrand (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measur
       integrand := F
       measurable_integrand := hF
       label := t.label.step (.ofCascade Ω R Λ) T.hLR }
-    t.Pending t.action (t.stepTermData c f T Ω R Λ)
+    t.Pending
+    (t.action.updateCutoff (n + 1) ((t.label.step (.ofCascade Ω R Λ) T.hLR).cutoff (n + 1)))
+    (t.stepTermData c f T Ω R Λ)
     (fun y ↦ (t.label.step (.ofCascade Ω R Λ) T.hLR).background c.cubeTest c.historyTests.𝔱
       (t.stepTermData c f T Ω R Λ y))
     (fun y ↦ t.fluct (t.stepTermBase c f T Ω R Λ y))
@@ -615,15 +620,16 @@ of the region and a union `Λ_{n+1}`, given that its integrand is Borel
 * the data of the new sequence at the fibre (`stepTermData`), the background of the new label at
   them (`Label.background`, with the transport rule of the tests), and the boundary fields of the
   formation at this background;
-* the action, the fluctuation fields and the pending variables of `τ_t` at the fibre point
-  `fibrePoint φ 1` (`stepTermBase`);
+* the action of `τ_t` with the cut-off function `φ_{n+1}` of the new label (`Label.cutoff`, the
+  function which the factor `F_{n+1}` of `thm:step-density` reads), and the fluctuation fields and
+  the pending variables of `τ_t` at the fibre point `fibrePoint φ 1` (`stepTermBase`);
 * the history set of the fields at which `W ∈ 𝒲` (`stepTermHistory`).
 
 Two components are not yet those of the Core, and both are owed (ledger):
 
-* the action, the fluctuation fields and the pending variables are the old term's values at the
-  base point `stepTermBase`; the Core's new term adds the outer variable to the fluctuation fields
-  of the label and carries the boundary field `𝐇^{(n)}`;
+* the action (but for `φ_{n+1}`), the fluctuation fields and the pending variables are the old
+  term's values at the base point `stepTermBase`; the Core's new term adds the outer variable to
+  the fluctuation fields of the label and carries the boundary field `𝐇^{(n)}`;
 * the history set `{W ∈ 𝒲}` does not ask the clauses `def:history`(ii)(b),(c) (a field `V_n` whose
   old data have a history with `χ_n ≠ 0`, and the tests (i),(iii) of `Ω^{∼2}_{n+1}` passing at
   it), so `IsDensityTerm.hasHistory_of_mem` fails for it.  The set planned in `Core/Density.lean`
@@ -673,8 +679,13 @@ theorem measure_stepTerm :
     (t.stepTerm c f T hT Ω R t' Λ hm).measure = t.stepTermMeasure c f T Ω R Λ :=
   rfl
 
+/-- **The action of the new term** is that of `τ_t` with the cut-off function `φ_{n+1}` of the new
+label (`Label.cutoff`; Core, `thm:step-density`, the proof, "The weight of the action"); its other
+data are not yet the action `𝒩` of `eq:step-exponent` (debt #920). -/
 @[simp]
-theorem action_stepTerm : (t.stepTerm c f T hT Ω R t' Λ hm).action = t.action :=
+theorem action_stepTerm :
+    (t.stepTerm c f T hT Ω R t' Λ hm).action =
+      t.action.updateCutoff (n + 1) ((t.label.step (.ofCascade Ω R Λ) T.hLR).cutoff (n + 1)) :=
   rfl
 
 /-- The new term is formed from `τ_t` by the step of the choice `ofCascade Ω_{n+1} 𝖱 Λ_{n+1}`. -/

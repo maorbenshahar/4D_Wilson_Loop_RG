@@ -33,6 +33,9 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
 
 * `CoreTerm.isPositive_newStepTerm`, `Density.isPositive_step`: the new terms of a positive term
   of a density are positive (Core, `thm:inductive`(i), "The positivity of the terms").
+* `CoreTerm.isCutoff_newStepTerm`, `Density.isCutoff_term_step`: the new terms carry the cut-off
+  function `φ_{n+1} = Label.cutoff` of their label (Core, `def:density`(i), the proof of
+  `thm:step-density`, "The weight of the action").
 * `CoreTerm.StepTermHyp.complexIntegral_eq_sum`: **`eq:step-term`** for one term, with the new
   terms `newStepTerm` and the sum over `Label.StepTermIndex`.
 * `CoreTerm.StepTermHyp.map_toMeasure_eq_sum`: the image of the measure of a positive term under
@@ -282,10 +285,35 @@ theorem toBlock_newStepTerm (y : (t.newStepTerm c f T hT Ω R t' Λ).Field) :
     (t.newStepTerm c f T hT Ω R t' Λ).toBlock y = t.stepTermToBlock c f T Ω R Λ y :=
   rfl
 
-/-- The action of the new term is that of the old term: not the action `𝒩` of
-`eq:step-exponent` (debt #920). -/
-theorem action_newStepTerm : (t.newStepTerm c f T hT Ω R t' Λ).action = t.action :=
+/-- **The action of the new term** is that of the old term with the cut-off function `φ_{n+1}` of
+the new label (`Label.cutoff`; Core, `thm:step-density`, the proof, "The weight of the action");
+its other data are not yet the action `𝒩` of `eq:step-exponent` (debt #920). -/
+theorem action_newStepTerm :
+    (t.newStepTerm c f T hT Ω R t' Λ).action =
+      t.action.updateCutoff (n + 1) ((t.label.step (.ofCascade Ω R Λ) T.hLR).cutoff (n + 1)) :=
   rfl
+
+/-- **The cut-off function `φ_{n+1}` of the new term is that of its label** (`Label.cutoff`), the
+function which the factor `F_{n+1}` of `thm:step-density` reads (`CoreTerm.historyFactor`). -/
+@[simp]
+theorem cutoff_newStepTerm_succ :
+    (t.newStepTerm c f T hT Ω R t' Λ).action.cutoff (n + 1) =
+      (t.newStepTerm c f T hT Ω R t' Λ).label.cutoff (n + 1) :=
+  TermAction.cutoff_updateCutoff_self _ _ _
+
+/-- The cut-off functions of the other scales are those of the old term. -/
+theorem cutoff_newStepTerm_of_ne {j : ℕ} (hj : j ≠ n + 1) :
+    (t.newStepTerm c f T hT Ω R t' Λ).action.cutoff j = t.action.cutoff j :=
+  TermAction.cutoff_updateCutoff_of_ne _ _ _ hj
+
+/-- **The cut-off function `φ_{n+1}` of the new term is a cut-off function of its label** (Core,
+`def:density`(i) at the scale `n + 1`, as the proof of `thm:step-density` chooses it): values in
+`[0, 1]`, `0` outside `Λ_{n+1}`, `1` on `Λ^{∼-1}_{n+1}`. -/
+theorem isCutoff_newStepTerm :
+    (t.newStepTerm c f T hT Ω R t' Λ).label.IsCutoff (n + 1) hk
+      ((t.newStepTerm c f T hT Ω R t' Λ).action.cutoff (n + 1)) := by
+  rw [cutoff_newStepTerm_succ]
+  exact Label.isCutoff_cutoff _ _ _
 
 /-- The new term is formed from `τ_t` by the step of the choice `ofCascade Ω_{n+1} 𝖱 Λ_{n+1}`. -/
 @[simp]
@@ -673,6 +701,13 @@ theorem label_term_step (i : ϱ.Index) (q : (ϱ.term i).label.StepTermIndex hk) 
     ((ϱ.step σ).term ⟨i, q⟩).label =
       (ϱ.term i).label.step (.ofCascade q.1 q.2.1 q.2.2) (σ.setting i).hLR :=
   rfl
+
+/-- **The cut-off function `φ_{n+1}` of every term of `T ϱ_n` is one of its label** (Core,
+`def:density`(i), `thm:step-density`): it is `Label.cutoff` of the new label, the function which
+the factor `F_{n+1}` reads (`CoreTerm.historyFactor`). -/
+theorem isCutoff_term_step (p : (ϱ.step σ).Index) :
+    ((ϱ.step σ).term p).label.IsCutoff (n + 1) hk (((ϱ.step σ).term p).action.cutoff (n + 1)) :=
+  CoreTerm.isCutoff_newStepTerm ..
 
 /-- **`T ϱ_n` is positive** (Core, `thm:inductive`(i), "The positivity of the terms"), for a
 positive density (`CoreTerm.isPositive_newStepTerm`). -/
