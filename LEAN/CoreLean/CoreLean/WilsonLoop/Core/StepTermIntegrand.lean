@@ -417,7 +417,7 @@ theorem IsDensityTerm.isExpExponentAtStepField_componentFibre (ht : t.IsDensityT
 inner integral** (Core, `lem:step-term` and its proof, "The integrand as a function of `V_n`" to
 "The Gaussian weight"; `eq:step-term` in the form of `def:step-operation`, before
 `prop:inner-background` and `lem:change-terms`): under the hypotheses of the identity of the step
-for a term (`IsDensityTerm.complexIntegral_eq_integral_regionChangeSum`), for a term whose
+for a term (`HasHistorySupport.complexIntegral_eq_integral_regionChangeSum`), for a term whose
 background is that of its label (`HasAxialBackground`) and whose history set is complete on almost
 every fibre (`IsHistoryComplete`), with `ϑ_n ≤ (π/2) C₁₂ ε_n`, the coupling `g_n` of the density
 in the setting, and `Γ` positive definite on the inner fields at almost every fibre
@@ -438,7 +438,7 @@ the components (ledger #890); the inner integral `𝖨` is not yet written as in
 theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
     (ht : t.IsDensityTerm c D Sp) {f : t.ComponentForm} (hf : f.StateLocal)
     (hint : Integrable t.integrand t.measure) (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M)
-    (hΦu : f.IsStepGaugeInvariant c D hk) (hax : t.HasAxialBackground c c.historyTests.𝔱)
+    (hΦu : f.IsStepGaugeInvariant c hk) (hax : t.HasAxialBackground c c.historyTests.𝔱)
     (hhist : f.IsHistoryComplete c)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
     (hT : T.HasReferenceFamilies) (hreg : t.DataRegular c (c.historyTests.newDataConstant T.ε))
@@ -464,8 +464,9 @@ theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
               (T.componentFibre hT f φ).regionInnerTerm Ω R t' Λ t c D (f.fibrePoint φ 1) w Vout
           ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure := by
   obtain ⟨M, hM⟩ := hΦb
-  rw [ht.complexIntegral_eq_integral_regionChangeSum hf hint ⟨M, hM⟩ hΦu T hT hreg hW hB hN hΛ
-    ht' hF hFb]
+  rw [ht.hasHistorySupport.complexIntegral_eq_integral_regionChangeSum hf hint
+    (by rw [ht.reducedIntegrand_eq]; exact ⟨M, hM⟩) hΦu T hT hreg hW hB hN hΛ ht' hF hFb,
+    ht.fibreReducedIntegrand_eq f]
   refine integral_congr_ae ?_
   filter_upwards [hhist, hΓ] with φ hφ hΓφ
   rw [StepIdentitySetting.regionChangeSum]

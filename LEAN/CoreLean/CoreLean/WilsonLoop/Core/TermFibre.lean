@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.TermExponent
 import CoreLean.WilsonLoop.Core.TermResample
+import CoreLean.WilsonLoop.Core.TermConstruction
 
 /-!
 # The integrand of a term of a density as a function of the block field
@@ -26,6 +27,10 @@ builds the objects of that paragraph and proves the Fubini identity.
   `0` elsewhere.
 * `DensityTerm.ComponentForm.fibreExpExponent`: `Φ` as a function of the block field `V_n`, the
   fields of the components being fixed.
+* `CoreTerm.reducedIntegrand`: the integrand with the test function divided out, `F/χ_n(Ω_n)`
+  where `χ_n(Ω_n) ≠ 0` and `0` elsewhere: `Φ` read off the integrand, which the step reads.
+* `CoreTerm.HasHistorySupport`: the integrand vanishes off the history set and where `χ_n(Ω_n)`
+  does; `DensityTerm.ComponentForm.fibreReducedIntegrand`: the reduced integrand on the fibres.
 * `DensityTerm.ComponentForm.StateLocal`: the state of the term off the Haar block (the data of
   the label below the layer `n` and the fluctuation fields and pending variables) is a function of
   the fields of the components, and the datum of the layer `n` is the block field.
@@ -38,9 +43,14 @@ builds the objects of that paragraph and proves the Fubini identity.
 * `CoreTerm.IsDensityTerm.measurable_expExponent`, `measurable_fibreExpExponent`: `Φ` is Borel.
 * `CoreTerm.IsDensityTerm.expExponent_ae_eq_indicator_hasHistory`: `Φ` is, up to a `τ`-null set,
   the Core's `Φ`, formed with the fields whose data have a history.
-* `CoreTerm.IsDensityTerm.complexIntegral_eq_integral_fibre`: **the Fubini identity** of the
+* `CoreTerm.IsDensityTerm.reducedIntegrand_eq`: for a term of a density the reduced integrand is
+  `Φ`; `CoreTerm.reducedIntegrand_mulIntegrand`: for a term whose integrand carries a further
+  factor `W` it is `Φ W`.
+* `CoreTerm.HasHistorySupport.complexIntegral_eq_integral_fibre`: **the Fubini identity** of the
   proof of `lem:step-term`,
-  `∫ F d𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}] = ∫ (∫ χ_n(Ω_n) Φ(V_n) F(V_n) dV_n) d∏_X τ_X`.
+  `∫ F d𝐓_n[χ_n(Ω_n) Φ] = ∫ (∫ χ_n(Ω_n) Φ(V_n) F(V_n) dV_n) d∏_X τ_X`, with `Φ` the reduced
+  integrand, for every term whose integrand vanishes off its history set and where `χ_n(Ω_n)`
+  does.
 * `CoreTerm.IsDensityTerm.ae_ae_fibreExpExponent_eq`: at almost every value of the fields of the
   components, `Φ(V_n) = e^{𝒲(U_n) − E}` at almost every `V_n` at which `χ_n(Ω_n) ≠ 0`.
 * `DensityTerm.ComponentForm.StateLocal.data_fibrePoint`: under `StateLocal`, the data at a fibre
@@ -64,6 +74,12 @@ builds the objects of that paragraph and proves the Fubini identity.
   of terms are arbitrary functions off their domains).  `Φ` is measurable nonetheless, because it
   vanishes where `χ_n(Ω_n)` does and is the integrand divided by `χ_n(Ω_n)` elsewhere
   (`IsDensityTerm.expExponent_eq_ite`); the integrand is measurable.
+* **The step reads the integrand.**  The step of a term is formed with the reduced integrand
+  `F/χ_n(Ω_n)` (`CoreTerm.reducedIntegrand`), not with `Φ` of the action: the two agree on a term
+  of a density (`IsDensityTerm.reducedIntegrand_eq`), and the first carries every further factor
+  of the integrand through the step, as the numerator of [WL] (`eq:carried-step`), the factors
+  `F_{n+1}` of [WL] `eq:history-factor` and the terms of the `𝐑`-operation, whose action is not
+  yet updated, require.  Its measurability needs no hypothesis.
 * **`StateLocal` is an assumption** (ledger, `ours/assumed`): the Core takes it tacitly
   (`lem:step-term`: "the fluctuation fields of the label being fixed"; `def:density`(iv): the
   measure of a term is a product over the fields of the label).  It does not follow from
@@ -254,6 +270,122 @@ theorem IsDensityTerm.expExponent_ae_eq_indicator_hasHistory (ht : t.IsDensityTe
 
 end CoreTerm
 
+/-! ### `Φ` read off the integrand -/
+
+namespace CoreTerm
+
+variable [NeZero N] (t : CoreTerm C G n) (c : DensityConstants C G)
+
+/-- **The integrand with the test function divided out** (Core, the proof of `lem:step-term`,
+"The integrand as a function of `V_n`": the function under the operation is `χ_n(Ω_n) Φ(V_n)`):
+`F/χ_n(Ω_n)` where `χ_n(Ω_n) ≠ 0`, and `0` elsewhere.  On a term of a density it is the function
+`Φ = e^{𝒲(U_n) − E}` (`IsDensityTerm.reducedIntegrand_eq`); on a term whose integrand carries a
+further factor `W`, as the terms of the numerator of [WL] `eq:numerator-integral` do, it is `Φ W`
+(`reducedIntegrand_mulIntegrand`).  The step of a term reads it (`CoreTerm.stepTermIntegrand`). -/
+def reducedIntegrand (x : t.Field) : ℂ :=
+  if t.testFunction c x = 0 then 0 else t.integrand x / t.testFunction c x
+
+/-- The reduced integrand is Borel: the integrand and the test function are. -/
+@[fun_prop]
+theorem measurable_reducedIntegrand : Measurable (t.reducedIntegrand c) :=
+  Measurable.ite (measurableSet_eq_fun (t.measurable_testFunction c) measurable_const)
+    measurable_const
+    (t.measurable_integrand.div (Complex.measurable_ofReal.comp (t.measurable_testFunction c)))
+
+variable {t c}
+
+theorem reducedIntegrand_of_testFunction_eq_zero {x : t.Field} (h : t.testFunction c x = 0) :
+    t.reducedIntegrand c x = 0 := by
+  simp [reducedIntegrand, h]
+
+theorem reducedIntegrand_of_testFunction_ne_zero {x : t.Field} (h : t.testFunction c x ≠ 0) :
+    t.reducedIntegrand c x = t.integrand x / t.testFunction c x := by
+  simp [reducedIntegrand, h]
+
+variable (t c) in
+/-- **The integrand of a term is carried by its history set and by the support of `χ_n(Ω_n)`**
+(Core, `def:density`(iv), `eq:density`: the integrand is `χ_n(Ω_n) Φ`, with `Φ = 0` off the
+fields whose data have a history): at every field at which the integrand does not vanish, the
+field lies in the history set and `χ_n(Ω_n)` does not vanish.  A term of a density has it
+(`IsDensityTerm.hasHistorySupport`), and so has every term obtained from one by multiplying its
+integrand (`HasHistorySupport.mulIntegrand`). -/
+def HasHistorySupport : Prop :=
+  ∀ x, t.integrand x ≠ 0 → x ∈ t.history ∧ t.testFunction c x ≠ 0
+
+/-- **The integrand is `χ_n(Ω_n)` times the reduced integrand** at every field, for a term whose
+integrand vanishes where `χ_n(Ω_n)` does. -/
+theorem HasHistorySupport.integrand_eq_testFunction_smul (h : t.HasHistorySupport c)
+    (x : t.Field) : t.integrand x = t.testFunction c x • t.reducedIntegrand c x := by
+  by_cases hχ : t.testFunction c x = 0
+  · rw [reducedIntegrand_of_testFunction_eq_zero hχ, smul_zero]
+    by_contra hne
+    exact (h x hne).2 hχ
+  · rw [reducedIntegrand_of_testFunction_ne_zero hχ, Complex.real_smul,
+      mul_div_cancel₀ _ (Complex.ofReal_ne_zero.2 hχ)]
+
+/-- Where the reduced integrand does not vanish, the field lies in the history set and
+`χ_n(Ω_n)` does not vanish there. -/
+theorem HasHistorySupport.mem_history_of_reducedIntegrand_ne_zero (h : t.HasHistorySupport c)
+    {x : t.Field} (hx : t.reducedIntegrand c x ≠ 0) :
+    x ∈ t.history ∧ t.testFunction c x ≠ 0 := by
+  refine h x fun h0 ↦ hx ?_
+  by_cases hχ : t.testFunction c x = 0
+  · exact reducedIntegrand_of_testFunction_eq_zero hχ
+  · rw [reducedIntegrand_of_testFunction_ne_zero hχ, h0, zero_div]
+
+open scoped ComplexOrder in
+/-- **The reduced integrand of a positive term is nonnegative**: the integrand is, and
+`χ_n(Ω_n) ≥ 0`. -/
+theorem reducedIntegrand_nonneg (h : t.IsPositive) (x : t.Field) :
+    0 ≤ t.reducedIntegrand c x := by
+  by_cases hχ : t.testFunction c x = 0
+  · rw [reducedIntegrand_of_testFunction_eq_zero hχ]
+  · rw [reducedIntegrand_of_testFunction_ne_zero hχ]
+    exact div_nonneg (h x) (Complex.zero_le_real.2 (t.testFunction_mem_Icc c x).1)
+
+variable (W : t.Field → ℂ) (hW : Measurable W)
+
+/-- Multiplying the integrand changes neither the block field nor the label, hence not the test
+function `χ_n(Ω_n)`. -/
+@[simp]
+theorem testFunction_mulIntegrand : (t.mulIntegrand W hW).testFunction c = t.testFunction c :=
+  rfl
+
+/-- **The reduced integrand of a term with a further factor `W` is the reduced integrand times
+`W`** (`testFunction_mulIntegrand`). -/
+theorem reducedIntegrand_mulIntegrand (x : t.Field) :
+    (t.mulIntegrand W hW).reducedIntegrand c x = t.reducedIntegrand c x * W x := by
+  by_cases hχ : t.testFunction c x = 0
+  · rw [reducedIntegrand_of_testFunction_eq_zero (t := t.mulIntegrand W hW) hχ,
+      reducedIntegrand_of_testFunction_eq_zero hχ, zero_mul]
+  · rw [reducedIntegrand_of_testFunction_ne_zero (t := t.mulIntegrand W hW) hχ,
+      reducedIntegrand_of_testFunction_ne_zero hχ, integrand_mulIntegrand, mul_div_right_comm,
+      testFunction_mulIntegrand]
+
+/-- Multiplying the integrand keeps it carried by the history set and the support of
+`χ_n(Ω_n)`. -/
+theorem HasHistorySupport.mulIntegrand (h : t.HasHistorySupport c) :
+    (t.mulIntegrand W hW).HasHistorySupport c := fun x hx ↦
+  h x (left_ne_zero_of_mul (show t.integrand x * W x ≠ 0 from hx))
+
+variable {D : DensityCouplings N C} {S : DensitySpaces N C}
+
+/-- **The integrand of a term of a density is carried by its history set and the support of
+`χ_n(Ω_n)`** (`IsDensityTerm.integrand_eq_testFunction_smul_expExponent`: the integrand is
+`χ_n(Ω_n) Φ`, and `Φ` vanishes off these fields). -/
+theorem IsDensityTerm.hasHistorySupport (ht : t.IsDensityTerm c D S) : t.HasHistorySupport c :=
+  fun x hx ↦ by
+    rw [ht.integrand_eq_testFunction_smul_expExponent] at hx
+    exact Set.mem_of_indicator_ne_zero (right_ne_zero_of_smul hx)
+
+/-- **On a term of a density the reduced integrand is `Φ = e^{𝒲(U_n) − E}`**
+(`IsDensityTerm.expExponent_eq_ite`). -/
+theorem IsDensityTerm.reducedIntegrand_eq (ht : t.IsDensityTerm c D S) :
+    t.reducedIntegrand c = t.expExponent c D :=
+  funext fun x ↦ (ht.expExponent_eq_ite x).symm
+
+end CoreTerm
+
 /-! ### `Φ` as a function of the block field -/
 
 namespace DensityTerm.ComponentForm
@@ -287,6 +419,40 @@ theorem fibreExpExponent_toBlock (x : t.Field) :
     f.fibreExpExponent c D (f.split x).2 (t.toBlock x) = t.expExponent c D x := by
   rw [fibreExpExponent, fibrePoint_restrict_toBlock]
 
+variable (f c) in
+/-- **The reduced integrand as a function of `V_n`**, at fixed fields `φ` of the components of
+`Z_n`: `CoreTerm.reducedIntegrand` at the field of the term with the fields `φ` and the block field
+`V` on the Haar bonds (the companion of `fibreExpExponent`, which it is on a term of a density,
+`IsDensityTerm.fibreReducedIntegrand_eq`). -/
+def fibreReducedIntegrand (φ : f.Fields) (V : GField G (C.cellNum n)) : ℂ :=
+  t.reducedIntegrand c (f.fibrePoint φ (GField.restrict t.haarBonds V))
+
+@[simp]
+theorem fibreReducedIntegrand_glue (φ : f.Fields) (Vj : t.haarBonds → G.carrier)
+    (F : GField G (C.cellNum n)) :
+    f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj F) =
+      t.reducedIntegrand c (f.fibrePoint φ Vj) := by
+  rw [fibreReducedIntegrand, fibrePoint_restrict_glue]
+
+theorem fibreReducedIntegrand_toBlock (x : t.Field) :
+    f.fibreReducedIntegrand c (f.split x).2 (t.toBlock x) = t.reducedIntegrand c x := by
+  rw [fibreReducedIntegrand, fibrePoint_restrict_toBlock]
+
+variable (f c) in
+/-- **The reduced integrand is jointly Borel in the fields of the components and the block
+field**, with no hypothesis on the term. -/
+theorem measurable_fibreReducedIntegrand :
+    Measurable fun p : f.Fields × GField G (C.cellNum n) ↦ f.fibreReducedIntegrand c p.1 p.2 :=
+  (t.measurable_reducedIntegrand c).comp <| (f.measurable_fibrePoint).comp <|
+    measurable_fst.prodMk ((GField.measurable_restrict _).comp measurable_snd)
+
+variable (f c) in
+/-- The reduced integrand is a Borel function of `V_n` at fixed fields of the components. -/
+theorem measurable_fibreReducedIntegrand_right (φ : f.Fields) :
+    Measurable (f.fibreReducedIntegrand c φ) :=
+  (t.measurable_reducedIntegrand c).comp
+    ((f.measurable_fibrePoint_right φ).comp (GField.measurable_restrict _))
+
 end DensityTerm.ComponentForm
 
 /-! ### The Fubini identity -/
@@ -312,55 +478,58 @@ theorem IsDensityTerm.measurable_fibreExpExponent_right
     Measurable (f.fibreExpExponent c D φ) :=
   (ht.measurable_fibreExpExponent f).comp (measurable_const.prodMk measurable_id)
 
+/-- **On a term of a density the reduced integrand on the fibres is `Φ`**
+(`IsDensityTerm.reducedIntegrand_eq`). -/
+theorem IsDensityTerm.fibreReducedIntegrand_eq (ht : t.IsDensityTerm c D S) (f : t.ComponentForm) :
+    f.fibreReducedIntegrand c = f.fibreExpExponent c D := by
+  ext φ V
+  rw [fibreReducedIntegrand, fibreExpExponent, ht.reducedIntegrand_eq]
+
 /-- **The integrand of a term on a fibre is `χ_n(Ω_n) Φ(V_n)`** (Core, the proof of
-`lem:step-term`: "this function is `χ_n(Ω_n) Φ(V_n)`"), at every field of the fibre. -/
-theorem IsDensityTerm.integrand_fibrePoint
-    (ht : t.IsDensityTerm c D S) (f : t.ComponentForm) (φ : f.Fields)
-    (Vj : t.haarBonds → G.carrier) :
+`lem:step-term`: "this function is `χ_n(Ω_n) Φ(V_n)`"), at every field of the fibre, with `Φ` the
+reduced integrand, for a term whose integrand vanishes where `χ_n(Ω_n)` does. -/
+theorem HasHistorySupport.integrand_fibrePoint (hs : t.HasHistorySupport c) (f : t.ComponentForm)
+    (φ : f.Fields) (Vj : t.haarBonds → G.carrier) :
     t.integrand (f.fibrePoint φ Vj) =
       c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
-        f.fibreExpExponent c D φ (GField.glue t.haarBonds Vj (f.rest φ)) := by
-  rw [ht.integrand_eq_testFunction_smul_expExponent, fibreExpExponent_glue, CoreTerm.testFunction,
+        f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ)) := by
+  rw [hs.integrand_eq_testFunction_smul, fibreReducedIntegrand_glue, CoreTerm.testFunction,
     toBlock_fibrePoint]
 
-/-- **The integrand of a term is `χ_n(Ω_n) Φ(V_n)`** at every field, with `Φ` the function
-`fibreExpExponent` of the fields of the components of the field. -/
-theorem IsDensityTerm.integrand_eq_testFunction_smul_fibreExpExponent (ht : t.IsDensityTerm c D S)
-    (f : t.ComponentForm) (x : t.Field) :
-    t.integrand x = t.testFunction c x • f.fibreExpExponent c D (f.split x).2 (t.toBlock x) := by
-  rw [fibreExpExponent_toBlock, ht.integrand_eq_testFunction_smul_expExponent]
-
 /-- **The integral against the complex measure of a term, at fixed fields of the components
-first** (Core, the proof of `lem:step-term`, "The integrand as a function of `V_n`"): for a
-function `F` of the block field for which `F(V_n)` is integrable against the integrand of the term,
+first** (Core, the proof of `lem:step-term`, "The integrand as a function of `V_n`"): for a term
+whose integrand vanishes off its history set and where `χ_n(Ω_n)` does (`HasHistorySupport`), and
+a function `F` of the block field for which `F(V_n)` is integrable against the integrand of the
+term,
 
-`∫ F d𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}] = ∫ (∫ χ_n(Ω_n) Φ(V_n) F(V_n) dV_n) d∏_X τ_X`,
+`∫ F d𝐓_n[χ_n(Ω_n) Φ] = ∫ (∫ χ_n(Ω_n) Φ(V_n) F(V_n) dV_n) d∏_X τ_X`,
 
 the left side `ExpansionTerm.complexIntegral`, the inner integral over the Haar bonds against the
-product of the Haar measures, at the block field `V_n = V_j ∪ rest φ`, and `Φ` the function
-`fibreExpExponent` of the fields `φ` of the components.  The integrability holds for a bounded
-Borel `F` when the integrand is integrable (`ExpansionTerm.integrable_smul_comp_toBlock`).  With
-`F = f ∘ M` the inner integral is the left side of `eq:step-identity` at the fixed field
+product of the Haar measures, at the block field `V_n = V_j ∪ rest φ`, and `Φ` the reduced
+integrand of the fields `φ` of the components (`fibreReducedIntegrand`; on a term of a density
+`Φ = e^{𝒲(U_n) − E}`, `IsDensityTerm.fibreReducedIntegrand_eq`).  The integrability holds for a
+bounded Borel `F` when the integrand is integrable (`ExpansionTerm.integrable_smul_comp_toBlock`).
+With `F = f ∘ M` the inner integral is the left side of `eq:step-identity` at the fixed field
 `rest φ` (`integral_labelTest_eq_sum_regionChangeTerm`). -/
-theorem IsDensityTerm.complexIntegral_eq_integral_fibre (ht : t.IsDensityTerm c D S)
+theorem HasHistorySupport.complexIntegral_eq_integral_fibre (hs : t.HasHistorySupport c)
     (f : t.ComponentForm) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {F : GField G (C.cellNum n) → E}
     (hF : Integrable (fun x ↦ t.integrand x • F (t.toBlock x)) t.measure) :
     t.complexIntegral F =
       ∫ φ, ∫ Vj : t.haarBonds → G.carrier,
         (c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
-            f.fibreExpExponent c D φ (GField.glue t.haarBonds Vj (f.rest φ))) •
+            f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ))) •
           F (GField.glue t.haarBonds Vj (f.rest φ))
         ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure := by
   rw [ExpansionTerm.complexIntegral, f.integral_eq_integral_fibrePoint hF]
-  simp_rw [ht.integrand_fibrePoint f, toBlock_fibrePoint]
+  simp_rw [hs.integrand_fibrePoint f, toBlock_fibrePoint]
 
 /-- **At almost every value of the fields of the components, `Φ(V_n) = e^{𝒲(U_n) − E}` at almost
 every `V_n` at which `χ_n(Ω_n) ≠ 0`** (Core, the proof of `lem:step-term`: "`Φ := e^{𝒲(U_n) − E}`
 where `χ_n(Ω_n) ≠ 0` and the data has a history"; `def:density`(iv), last sentence: almost every
 field at which `χ_n(Ω_n)` does not vanish has a history): `IsDensityTerm.ae_expExponent_eq` on the
 fibres.  The integrand on the fibres is `χ_n(Ω_n) Φ(V_n)` at every field
-(`IsDensityTerm.integrand_fibrePoint`). -/
+(`IsDensityTerm.hasHistorySupport`, `HasHistorySupport.integrand_fibrePoint`). -/
 theorem IsDensityTerm.ae_ae_fibreExpExponent_eq (ht : t.IsDensityTerm c D S)
     (f : t.ComponentForm) :
     ∀ᵐ φ : f.Fields ∂f.componentMeasure, ∀ᵐ Vj ∂(Measure.pi fun _ : t.haarBonds ↦ haar G),

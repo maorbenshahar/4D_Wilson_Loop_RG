@@ -30,8 +30,8 @@ over the regions of the integrals of the norms of the new integrands by `∫ ‖
 * **Over the fields of the components** (Tonelli's theorem, `lintegral_prod_le`, and
   `DensityTerm.ComponentForm.lintegral_eq_lintegral_fibrePoint`), the new integrands of a term of a
   density have lower integrals of their norms summing to at most `∫⁻ ‖t.integrand‖`
-  (`CoreTerm.IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le`), and each is integrable when
-  the old integrand is (`CoreTerm.IsDensityTerm.integrable_stepTermIntegrand`).
+  (`CoreTerm.HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`), and each is integrable
+  when the old integrand is (`CoreTerm.HasHistorySupport.integrable_stepTermIntegrand`).
 
 ## Main statements
 
@@ -46,9 +46,10 @@ over the regions of the integrals of the norms of the new integrands by `∫ ‖
   region is the integral over the outer variable of the integrand of the new term.
 * `HistoryTests.StepIdentitySetting.sum_lintegral_enorm_stepTermIntegrand_le`: the bound at a
   fibre.
-* `CoreTerm.IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le`,
-  `CoreTerm.IsDensityTerm.integrable_stepTermIntegrand`: the bound and the integrability for the
-  terms of a density.
+* `CoreTerm.HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`,
+  `CoreTerm.HasHistorySupport.integrable_stepTermIntegrand`: the bound and the integrability for the
+  terms whose integrand is carried by the history set and the support of `χ_n(Ω_n)` (the terms of a
+  density and those of the numerator).
 
 ## Implementation notes
 
@@ -524,7 +525,7 @@ namespace CoreTerm
 open DensityTerm.ComponentForm HistoryTests
 
 variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G}
-  {D : DensityCouplings N C} {S : DensitySpaces N C} {f : t.ComponentForm} {r : ℝ} {L : ℕ}
+  {f : t.ComponentForm} {r : ℝ} {L : ℕ}
   {O : OldTestsConstants} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
 
@@ -536,9 +537,9 @@ most the iterated lower integral over the fields `φ` of the components and the 
 `(V^{out}_n, W, A'^{out})` of the step of the integrand at the fibre of `φ`
 (`lintegral_prod_le`). -/
 theorem lintegral_enorm_stepTermIntegrand_le_lintegral_fibre :
-    ∫⁻ y, ‖t.stepTermIntegrand c D f T hT Ω R t' Λ y‖ₑ ∂(t.stepTermMeasure c f T Ω R Λ) ≤
+    ∫⁻ y, ‖t.stepTermIntegrand c f T hT Ω R t' Λ y‖ₑ ∂(t.stepTermMeasure c f T Ω R Λ) ≤
       ∫⁻ φ, ∫⁻ Vout, ∫⁻ w, ∫⁻ Aout,
-        ‖(T.componentFibre hT f φ).stepTermIntegrand Ω R t' Λ (f.fibreExpExponent c D φ) w Vout
+        ‖(T.componentFibre hT f φ).stepTermIntegrand Ω R t' Λ (f.fibreReducedIntegrand c φ) w Vout
           Aout‖ₑ ∂volume ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G)
         ∂f.componentMeasure :=
   (lintegral_prod_le _).trans (lintegral_mono fun _ ↦ (lintegral_prod_le _).trans
@@ -548,7 +549,7 @@ theorem lintegral_enorm_stepTermIntegrand_le_lintegral_fibre :
 integrand** (implicit in the Core; the argument here applies
 `thm:step-identity` to `‖Φ‖`, the norm form of the positivity of the terms (proof of
 `thm:inductive`(i))), under the hypotheses of the identity of the step for a term
-(`IsDensityTerm.complexIntegral_eq_integral_regionChangeSum`) with `ϑ_n ≤ (π/2) C₁₂ ε_n`, but no
+(`HasHistorySupport.complexIntegral_eq_integral_regionChangeSum`) with `ϑ_n ≤ (π/2) C₁₂ ε_n`, but no
 integrability:
 
 `Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}} ∫⁻ ‖stepTermIntegrand‖ d𝐓_{n+1} ≤ ∫⁻ ‖χ_n(Ω_n) Φ‖ dτ`.
@@ -558,9 +559,9 @@ Tonelli's theorem over the fields `φ` of the components and the variables of th
 bound at almost every fibre (`StepIdentitySetting.sum_lintegral_enorm_stepTermIntegrand_le`, where
 `Φ` is invariant), and Tonelli's theorem for the splitting of the fields of the term
 (`lintegral_eq_lintegral_fibrePoint`). -/
-theorem IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le (ht : t.IsDensityTerm c D S)
-    (hf : f.StateLocal) (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M)
-    (hΦu : f.IsStepGaugeInvariant c D hk)
+theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHistorySupport c)
+    (hf : f.StateLocal) (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
+    (hΦu : f.IsStepGaugeInvariant c hk)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
     (hT : T.HasReferenceFamilies) (hreg : t.DataRegular c (c.historyTests.newDataConstant T.ε))
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
@@ -570,7 +571,7 @@ theorem IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le (ht : t.IsDensity
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) :
     ∑ Ω : t.label.newRegions hk, ∑ R ∈ (t.label.regionInnerCubes Ω).powerset, ∑ Λ,
-        ∫⁻ y, ‖t.stepTermIntegrand c D f T hT Ω R t' Λ y‖ₑ ∂(t.stepTermMeasure c f T Ω R Λ) ≤
+        ∫⁻ y, ‖t.stepTermIntegrand c f T hT Ω R t' Λ y‖ₑ ∂(t.stepTermMeasure c f T Ω R Λ) ≤
       ∫⁻ x, ‖t.integrand x‖ₑ ∂t.measure := by
   obtain ⟨M, hM⟩ := hΦb
   refine (sum_le_sum fun Ω _ ↦ sum_le_sum fun R _ ↦ sum_le_sum fun Λ _ ↦
@@ -580,22 +581,22 @@ theorem IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le (ht : t.IsDensity
   rw [f.lintegral_eq_lintegral_fibrePoint t.measurable_integrand.eNorm.aemeasurable]
   refine lintegral_mono_ae ?_
   filter_upwards [hΦu] with φ hφ
-  simp_rw [ht.integrand_fibrePoint f]
+  simp_rw [hs.integrand_fibrePoint f]
   exact (T.componentFibre hT f φ).sum_lintegral_enorm_stepTermIntegrand_le hB hN hΛ hϑ ht'
-    (ht.measurable_fibreExpExponent_right f φ).stronglyMeasurable ⟨M, fun _ ↦ hM _⟩ hφ
-    fun σ Vj hne ↦ hreg.isRegularData_fibre hf (hW σ.region) φ Vj hne
+    (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable ⟨M, fun _ ↦ hM _⟩ hφ
+    fun σ Vj hne ↦ hreg.isRegularData_fibre hs hf (hW σ.region) φ Vj hne
 
 /-- **The integrand of each new term is integrable** (Core, `lem:step-term`, `def:density`(iv) and
 `thm:inductive`(i) with its proof, "The positivity of the terms": the new terms are terms of
 `ϱ_{n+1}`, whose measures `F 𝐓_{n+1}` are finite for bounded Borel `F`), under the
 hypotheses of the identity of the step for a term
-(`IsDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm`), for a set `𝖱` of cubes of
+(`HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`), for a set `𝖱` of cubes of
 `Ω^{∼-1}_{n+1}`: it is Borel (`measurable_stepTermIntegrand`), and the lower integral of its norm is
-at most that of the old integrand (`IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le`), which
-is finite (`hint`). -/
-theorem IsDensityTerm.integrable_stepTermIntegrand (ht : t.IsDensityTerm c D S)
+at most that of the old integrand (`HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`),
+which is finite (`hint`). -/
+theorem HasHistorySupport.integrable_stepTermIntegrand (hs : t.HasHistorySupport c)
     (hf : f.StateLocal) (hint : Integrable t.integrand t.measure)
-    (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M) (hΦu : f.IsStepGaugeInvariant c D hk)
+    (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M) (hΦu : f.IsStepGaugeInvariant c hk)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
     (hT : T.HasReferenceFamilies) (hreg : t.DataRegular c (c.historyTests.newDataConstant T.ε))
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
@@ -605,14 +606,14 @@ theorem IsDensityTerm.integrable_stepTermIntegrand (ht : t.IsDensityTerm c D S)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) (Ω : t.label.newRegions hk) {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ∈ (t.label.regionInnerCubes Ω).powerset) (Λ : Finset (C.r (n + 1) hk).Idx) :
-    Integrable (t.stepTermIntegrand c D f T hT Ω R t' Λ) (t.stepTermMeasure c f T Ω R Λ) := by
-  refine ⟨(t.measurable_stepTermIntegrand c D f T hT Ω R t' Λ ht hB hN (hΛ Ω)).aestronglyMeasurable,
+    Integrable (t.stepTermIntegrand c f T hT Ω R t' Λ) (t.stepTermMeasure c f T Ω R Λ) := by
+  refine ⟨(t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (hΛ Ω)).aestronglyMeasurable,
     lt_of_le_of_lt ?_ hint.2⟩
   refine le_trans ?_
-    (ht.sum_lintegral_enorm_stepTermIntegrand_le hf hΦb hΦu T hT hreg hW hB hN hΛ hϑ ht')
+    (hs.sum_lintegral_enorm_stepTermIntegrand_le hf hΦb hΦu T hT hreg hW hB hN hΛ hϑ ht')
   refine le_trans ?_ (single_le_sum (fun _ _ ↦ (zero_le : (0 : ℝ≥0∞) ≤ _)) (mem_univ Ω))
   refine le_trans ?_ (single_le_sum (fun _ _ ↦ (zero_le : (0 : ℝ≥0∞) ≤ _)) hR)
-  exact single_le_sum (f := fun Λ ↦ ∫⁻ y, ‖t.stepTermIntegrand c D f T hT Ω R t' Λ y‖ₑ
+  exact single_le_sum (f := fun Λ ↦ ∫⁻ y, ‖t.stepTermIntegrand c f T hT Ω R t' Λ y‖ₑ
     ∂(t.stepTermMeasure c f T Ω R Λ)) (fun _ _ ↦ zero_le) (mem_univ Λ)
 
 end CoreTerm

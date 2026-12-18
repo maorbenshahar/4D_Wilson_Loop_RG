@@ -23,7 +23,7 @@ step, its formation, and the data and background of the new sequence.
   inner variable of the factors of the integrand over `A` of the old term.
 * `CoreTerm.stepTermField`: the fields `(φ, V^{out}_n, W, A'^{out})` of the new term;
   `CoreTerm.stepTermIntegrand`: its integrand, `stepTermIntegrand` at the setting of the fibre of
-  `φ` with `Φ` of the fibre (`fibreExpExponent`).
+  `φ` with `Φ` of the fibre, the reduced integrand of the old term (`fibreReducedIntegrand`).
 * `CoreTerm.stepTerm`: **the new term `T^{(n+1)}` of `(Ω_{n+1}, 𝖱, Λ_{n+1})`**, a `CoreTerm` of the
   order `n + 1` (`CoreTerm.ofComponents`).
 
@@ -192,7 +192,7 @@ namespace CoreTerm
 open DensityTerm.ComponentForm HistoryTests
 
 variable [NeZero N] {n : ℕ} (t : CoreTerm C G n) (c : DensityConstants C G)
-  (D : DensityCouplings N C) (f : t.ComponentForm) {r : ℝ} {L : ℕ} {O : OldTestsConstants}
+  (f : t.ComponentForm) {r : ℝ} {L : ℕ} {O : OldTestsConstants}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
   {hk : n < C.k} (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
   (hT : T.HasReferenceFamilies) (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
@@ -278,10 +278,14 @@ theorem measurable_stepTermToBlock : Measurable (t.stepTermToBlock c f T Ω R Λ
 
 /-- **The integrand of the new term** at a field `(φ, V^{out}_n, W, A'^{out})`: the function
 `stepTermIntegrand` at the setting of the fibre of `φ` (`StepIdentitySetting.componentFibre`) and
-`Φ` of the fibre (`fibreExpExponent`). -/
+`Φ` of the fibre, the reduced integrand of the old term (`fibreReducedIntegrand`: its integrand with
+`χ_n(Ω_n)` divided out; on a term of a density `e^{𝒲(U_n) − E}`,
+`IsDensityTerm.fibreReducedIntegrand_eq`).  Reading the integrand, not the action, the step
+carries every further factor of the integrand (the dressed loop of the numerator of [WL],
+`eq:carried-step`; the factors `F_{n+1}`; the weights of the `𝐑`-operation). -/
 def stepTermIntegrand (y : t.stepTermField c f T Ω R Λ) : ℂ :=
   (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ
-    (f.fibreExpExponent c D (stepTermFibre y)) (stepTermW y) (stepTermVout y) (stepTermAout y)
+    (f.fibreReducedIntegrand c (stepTermFibre y)) (stepTermW y) (stepTermVout y) (stepTermAout y)
 
 /-- **The data of the new term** at a field `(φ, V^{out}_n, W, A'^{out})`: the data of the new
 sequence at the fibre (`stepNewData`): the data of the fibre of `φ` below `n`, `V^{out}_n ∪ rest φ`
@@ -336,14 +340,14 @@ def stepTermSupport : Set (t.stepTermField c f T Ω R Λ) :=
       stepTermAout y ∈ ((T.componentFibre hT f (stepTermFibre y)).fibreStep (.ofCascade Ω R Λ)
         (stepTermW y) (stepTermVout y)).outerPreDomain Λ}
 
-variable {t c D f T hT Ω R t' Λ} in
+variable {t c f T hT Ω R t' Λ} in
 /-- **Off `stepTermSupport` the integrand of the new term vanishes**
 (`stepTermIntegrand_of_notMem_regularSet`,
 `stepTermIntegrand_eq_zero_of_plaquetteTestProduct_eq_zero`,
 `stepTermIntegrand_of_notMem_outerPreDomain`). -/
 theorem stepTermIntegrand_eq_zero_of_notMem {y : t.stepTermField c f T Ω R Λ}
     (hy : y ∉ t.stepTermSupport c f T hT Ω R Λ) :
-    t.stepTermIntegrand c D f T hT Ω R t' Λ y = 0 := by
+    t.stepTermIntegrand c f T hT Ω R t' Λ y = 0 := by
   by_cases hw : y ∈ t.stepTermHistory c f T Ω R Λ
   swap
   · exact StepIdentitySetting.stepTermIntegrand_of_notMem_regularSet hw
@@ -351,8 +355,6 @@ theorem stepTermIntegrand_eq_zero_of_notMem {y : t.stepTermField c f T Ω R Λ}
       (t.stepTermFibreField c f T Ω R Λ y) = 0
   · exact StepIdentitySetting.stepTermIntegrand_eq_zero_of_plaquetteTestProduct_eq_zero hP
   exact StepIdentitySetting.stepTermIntegrand_of_notMem_outerPreDomain fun hA ↦ hy ⟨hw, hP, hA⟩
-
-variable {S : DensitySpaces N C}
 
 /-- **The support of the new term is a Borel set**: the history set is
 (`measurableSet_stepTermHistory`), and on it the reference field of the fibre is Borel
@@ -392,13 +394,12 @@ theorem measurableSet_stepTermSupport : MeasurableSet (t.stepTermSupport c f T h
   rw [e]
   exact (measurableSet_stepTermHistory t c f T Ω R Λ).subtype_image (hP.inter hA)
 
-variable {t c D f T hT Ω R t' Λ} in
+variable {t c f T hT Ω R t' Λ} in
 /-- **The factors of the integrand over `A` of the old term, on the domain and extended by `0`, are
 Borel jointly in the fields of the new term and the fluctuation**, on the fields at which the case
 of a step holds and `W ∈ 𝒲` (`measurable_stepFluctFactor_comp`, with `Φ` of the fibre Borel,
-`IsDensityTerm.measurable_fibreExpExponent`). -/
-private theorem measurable_fluctFactor_indicator (ht : t.IsDensityTerm c D S)
-    {P : Set (t.stepTermField c f T Ω R Λ)}
+`measurable_fibreReducedIntegrand`). -/
+private theorem measurable_fluctFactor_indicator {P : Set (t.stepTermField c f T Ω R Λ)}
     (hfam : ∀ y : P, c.historyTests.IsStepReferenceFamily t.label T.hLR Ω (T.W Ω).sites
       (f.fibreData (stepTermFibre y.1)) T.ε (stepTermOutField y.1))
     (hwt : ∀ y : P, stepTermW y.1 ∈ c.historyTests.stepRegularSet t.label T.hLR Ω (T.W Ω).sites
@@ -407,13 +408,13 @@ private theorem measurable_fluctFactor_indicator (ht : t.IsDensityTerm c D S)
         LieSpace c.historyTests.cubeTest.hG) ↦
       (fluctDomain c.historyTests.cubeTest.hG T.g (c.historyTests.stepRadius O n)).indicator
         (fun A ↦ c.historyTests.stepFluctFactor t.label T.hLR Ω (T.W Ω).sites
-          (f.fibreData (stepTermFibre y.1)) T.g (f.fibreExpExponent c D (stepTermFibre y.1)) A
+          (f.fibreData (stepTermFibre y.1)) T.g (f.fibreReducedIntegrand c (stepTermFibre y.1)) A
           (stepTermW y.1) (stepTermOutField y.1))
         A) := by
   set F := fun (y : P) (A : t.label.regionUnitBonds Ω → LieSpace c.historyTests.cubeTest.hG) ↦
     (fluctDomain c.historyTests.cubeTest.hG T.g (c.historyTests.stepRadius O n)).indicator
       (fun A ↦ c.historyTests.stepFluctFactor t.label T.hLR Ω (T.W Ω).sites
-        (f.fibreData (stepTermFibre y.1)) T.g (f.fibreExpExponent c D (stepTermFibre y.1)) A
+        (f.fibreData (stepTermFibre y.1)) T.g (f.fibreReducedIntegrand c (stepTermFibre y.1)) A
         (stepTermW y.1) (stepTermOutField y.1))
       A with hF
   set s : Set (P × (t.label.regionUnitBonds Ω → LieSpace c.historyTests.cubeTest.hG)) :=
@@ -422,9 +423,10 @@ private theorem measurable_fluctFactor_indicator (ht : t.IsDensityTerm c D S)
   have hval : Measurable fun p : s ↦ p.1.1.1 :=
     measurable_subtype_coe.comp (measurable_fst.comp measurable_subtype_coe)
   have hΦ : Measurable (Function.uncurry fun p : s ↦
-      f.fibreExpExponent c D (stepTermFibre p.1.1.1)) :=
-    (ht.measurable_fibreExpExponent f).comp
+      f.fibreReducedIntegrand c (stepTermFibre p.1.1.1)) := by
+    have h := (measurable_fibreReducedIntegrand f c).comp
       (((measurable_stepTermFibre.comp hval).comp measurable_fst).prodMk measurable_snd)
+    exact h
   have hfam' : ∀ p : s, c.historyTests.IsStepReferenceFamily t.label T.hLR Ω (T.W Ω).sites
       (f.fibreData (stepTermFibre p.1.1.1)) T.ε (stepTermOutField p.1.1.1) :=
     fun p ↦ hfam p.1.1
@@ -434,7 +436,7 @@ private theorem measurable_fluctFactor_indicator (ht : t.IsDensityTerm c D S)
   have hAt : ∀ p : s, p.1.2 ∈
       fluctDomain c.historyTests.cubeTest.hG T.g (c.historyTests.stepRadius O n) := fun p ↦ p.2
   have h₁ : Measurable fun p : s ↦ c.historyTests.stepFluctFactor t.label T.hLR Ω (T.W Ω).sites
-      (f.fibreData (stepTermFibre p.1.1.1)) T.g (f.fibreExpExponent c D (stepTermFibre p.1.1.1))
+      (f.fibreData (stepTermFibre p.1.1.1)) T.g (f.fibreReducedIntegrand c (stepTermFibre p.1.1.1))
       p.1.2 (stepTermW p.1.1.1) (stepTermOutField p.1.1.1) :=
     c.historyTests.measurable_stepFluctFactor_comp T.minimiserSetting (T.W Ω) hfam' hwt'
       (f.measurable_fibreData.comp (measurable_stepTermFibre.comp hval))
@@ -444,7 +446,7 @@ private theorem measurable_fluctFactor_indicator (ht : t.IsDensityTerm c D S)
   refine measurable_of_restrict_of_restrict_compl hs ?_ ?_
   · have e : s.domRestrict (Function.uncurry F) = fun p : s ↦ c.historyTests.stepFluctFactor
         t.label T.hLR Ω (T.W Ω).sites (f.fibreData (stepTermFibre p.1.1.1)) T.g
-        (f.fibreExpExponent c D (stepTermFibre p.1.1.1)) p.1.2 (stepTermW p.1.1.1)
+        (f.fibreReducedIntegrand c (stepTermFibre p.1.1.1)) p.1.2 (stepTermW p.1.1.1)
         (stepTermOutField p.1.1.1) := by
       funext p
       simp only [Set.domRestrict_apply, Function.uncurry, hF]
@@ -460,7 +462,7 @@ private theorem measurable_fluctFactor_indicator (ht : t.IsDensityTerm c D S)
     rw [e]
     exact measurable_const
 
-variable {t c D f T hT Ω R t' Λ} in
+variable {t c f T hT Ω R t' Λ} in
 /-- **The integrand of the new term is Borel on its support** (`stepTermSupport`): there the
 hypotheses of `prop:boundary-change` hold at the step of the fibre (`hyp_toBoundaryChangeStep`),
 so that `Ψ_{n+1}` is differentiable on `𝒜'` (`BoundaryChangeConstants.Holds.isDiffeomorphOn`), and
@@ -468,11 +470,11 @@ the factors are Borel in the data of the fibre and its reference field
 (the step of the fibre is `BoundaryChangeStep.withData` at them, by definition;
 `measurable_stepOuterWeight_comp`, `measurable_regionOuterFactor_comp`,
 `measurable_regionInnerIntegral_comp`). -/
-theorem measurable_domRestrict_stepTermIntegrand (ht : t.IsDensityTerm c D S)
-    {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
+theorem measurable_domRestrict_stepTermIntegrand {B : BoundaryChangeConstants}
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites) :
     Measurable ((t.stepTermSupport c f T hT Ω R Λ).domRestrict
-      (t.stepTermIntegrand c D f T hT Ω R t' Λ)) := by
+      (t.stepTermIntegrand c f T hT Ω R t' Λ)) := by
   set P := t.stepTermSupport c f T hT Ω R Λ
   have hval : Measurable fun y : P ↦ y.1 := measurable_subtype_coe
   have hV : Measurable fun y : P ↦ f.fibreData (stepTermFibre y.1) :=
@@ -515,12 +517,12 @@ theorem measurable_domRestrict_stepTermIntegrand (ht : t.IsDensityTerm c D S)
       (t.stepTermFibreField c f T Ω R Λ y.1)).regionInnerIntegral Λ (c.historyTests.ϑ n)
         ((fluctDomain c.historyTests.cubeTest.hG T.g (c.historyTests.stepRadius O n)).indicator
           fun A ↦ c.historyTests.stepFluctFactor t.label T.hLR Ω (T.W Ω).sites
-            (f.fibreData (stepTermFibre y.1)) T.g (f.fibreExpExponent c D (stepTermFibre y.1)) A
+            (f.fibreData (stepTermFibre y.1)) T.g (f.fibreReducedIntegrand c (stepTermFibre y.1)) A
             (stepTermW y.1) (stepTermOutField y.1))
         (stepTermAout y.1) :=
     S₀.measurable_regionInnerIntegral_comp T.minimiserSetting hV hVn (Λ := Λ) (c.historyTests.ϑ n)
-      (measurable_fluctFactor_indicator ht hfam hwt) hAout
-  have e : P.domRestrict (t.stepTermIntegrand c D f T hT Ω R t' Λ) = fun y : P ↦
+      (measurable_fluctFactor_indicator hfam hwt) hAout
+  have e : P.domRestrict (t.stepTermIntegrand c f T hT Ω R t' Λ) = fun y : P ↦
       (c.historyTests.stepOuterWeight t.label T.hLR Ω (T.W Ω).sites
           (f.fibreData (stepTermFibre y.1)) T.g (stepTermW y.1) (stepTermOutField y.1) *
         (S₀.withData (f.fibreData (stepTermFibre y.1))
@@ -530,7 +532,7 @@ theorem measurable_domRestrict_stepTermIntegrand (ht : t.IsDensityTerm c D S)
         (t.stepTermFibreField c f T Ω R Λ y.1)).regionInnerIntegral Λ (c.historyTests.ϑ n)
         ((fluctDomain c.historyTests.cubeTest.hG T.g (c.historyTests.stepRadius O n)).indicator
           fun A ↦ c.historyTests.stepFluctFactor t.label T.hLR Ω (T.W Ω).sites
-            (f.fibreData (stepTermFibre y.1)) T.g (f.fibreExpExponent c D (stepTermFibre y.1)) A
+            (f.fibreData (stepTermFibre y.1)) T.g (f.fibreReducedIntegrand c (stepTermFibre y.1)) A
             (stepTermW y.1) (stepTermOutField y.1))
         (stepTermAout y.1) :=
     funext fun y ↦ StepIdentitySetting.stepTermIntegrand_of_mem
@@ -539,16 +541,16 @@ theorem measurable_domRestrict_stepTermIntegrand (ht : t.IsDensityTerm c D S)
   exact (hOW.mul hOF).smul hII
 
 /-- **The integrand of the new term is Borel** (Core, implicit in `lem:step-term`: the new term is a
-term of a density), for a term of a density, under the hypotheses of `prop:boundary-change`
+term of a density), for every term, under the hypotheses of `prop:boundary-change`
 (`IsBoundaryChangeConstants`, `BoundaryChangeNumbers`, `Λ_n ⊆ W(Ω_{n+1})`): it vanishes off its
 support (`stepTermIntegrand_eq_zero_of_notMem`), a Borel set (`measurableSet_stepTermSupport`), on
 which it is Borel (`measurable_domRestrict_stepTermIntegrand`). -/
-theorem measurable_stepTermIntegrand (ht : t.IsDensityTerm c D S) {B : BoundaryChangeConstants}
+theorem measurable_stepTermIntegrand {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites) :
-    Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ) :=
+    Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) :=
   measurable_of_restrict_of_restrict_compl (t.measurableSet_stepTermSupport c f T hT Ω R Λ)
-    (measurable_domRestrict_stepTermIntegrand ht hB hN hΛn)
+    (measurable_domRestrict_stepTermIntegrand hB hN hΛn)
     (by
       convert (measurable_const : Measurable fun _ : ((t.stepTermSupport c f T hT Ω R Λ)ᶜ :
         Set _) ↦ (0 : ℂ)) using 2 with y
@@ -629,21 +631,21 @@ Two components are not yet those of the Core, and both are owed (ledger):
   adopted.
 
 So no clause of `IsDensityTerm` is claimed for the new term; eq:step-term does not read them
-(`IsDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm`). -/
-def stepTerm (hm : Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ)) : CoreTerm C G (n + 1) :=
-  t.stepTermOfIntegrand c f T Ω R Λ (t.stepTermIntegrand c D f T hT Ω R t' Λ) hm
+(`HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`). -/
+def stepTerm (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) : CoreTerm C G (n + 1) :=
+  t.stepTermOfIntegrand c f T Ω R Λ (t.stepTermIntegrand c f T hT Ω R t' Λ) hm
 
-variable (hm : Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ))
+variable (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
 
 /-- The labelled term of the new term.  Not a `simp` lemma (it changes the type of the fields
 under the dependent projections); use it with `rw`. -/
 theorem toDensityTerm_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).toDensityTerm =
+    (t.stepTerm c f T hT Ω R t' Λ hm).toDensityTerm =
       { Field := t.stepTermField c f T Ω R Λ
         measure := t.stepTermMeasure c f T Ω R Λ
         toBlock := t.stepTermToBlock c f T Ω R Λ
         measurable_toBlock := t.measurable_stepTermToBlock c f T Ω R Λ
-        integrand := t.stepTermIntegrand c D f T hT Ω R t' Λ
+        integrand := t.stepTermIntegrand c f T hT Ω R t' Λ
         measurable_integrand := hm
         label := t.label.step (.ofCascade Ω R Λ) T.hLR } :=
   rfl
@@ -653,102 +655,102 @@ theorem toDensityTerm_stepTerm :
 rewrite). -/
 @[simp]
 theorem label_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).label = t.label.step (.ofCascade Ω R Λ) T.hLR :=
-  congrArg DensityTerm.label (t.toDensityTerm_stepTerm c D f T hT Ω R t' Λ hm)
+    (t.stepTerm c f T hT Ω R t' Λ hm).label = t.label.step (.ofCascade Ω R Λ) T.hLR :=
+  congrArg DensityTerm.label (t.toDensityTerm_stepTerm c f T hT Ω R t' Λ hm)
 
 @[simp]
-theorem toBlock_stepTerm (y : (t.stepTerm c D f T hT Ω R t' Λ hm).Field) :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).toBlock y = t.stepTermToBlock c f T Ω R Λ y :=
+theorem toBlock_stepTerm (y : (t.stepTerm c f T hT Ω R t' Λ hm).Field) :
+    (t.stepTerm c f T hT Ω R t' Λ hm).toBlock y = t.stepTermToBlock c f T Ω R Λ y :=
   rfl
 
 @[simp]
-theorem integrand_stepTerm (y : (t.stepTerm c D f T hT Ω R t' Λ hm).Field) :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).integrand y = t.stepTermIntegrand c D f T hT Ω R t' Λ y :=
+theorem integrand_stepTerm (y : (t.stepTerm c f T hT Ω R t' Λ hm).Field) :
+    (t.stepTerm c f T hT Ω R t' Λ hm).integrand y = t.stepTermIntegrand c f T hT Ω R t' Λ y :=
   rfl
 
 /-- The measure of the new term is `∏_X τ_X ⊗ Haar ⊗ Haar ⊗ Lebesgue`. -/
 theorem measure_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).measure = t.stepTermMeasure c f T Ω R Λ :=
+    (t.stepTerm c f T hT Ω R t' Λ hm).measure = t.stepTermMeasure c f T Ω R Λ :=
   rfl
 
 @[simp]
-theorem action_stepTerm : (t.stepTerm c D f T hT Ω R t' Λ hm).action = t.action :=
+theorem action_stepTerm : (t.stepTerm c f T hT Ω R t' Λ hm).action = t.action :=
   rfl
 
 /-- The new term is formed from `τ_t` by the step of the choice `ofCascade Ω_{n+1} 𝖱 Λ_{n+1}`. -/
 @[simp]
 theorem formation_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).formation =
+    (t.stepTerm c f T hT Ω R t' Λ hm).formation =
       t.formation.step hk (.ofCascade Ω R Λ) T.hLR :=
   rfl
 
 @[simp]
 theorem history_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).history = t.stepTermHistory c f T Ω R Λ :=
+    (t.stepTerm c f T hT Ω R t' Λ hm).history = t.stepTermHistory c f T Ω R Λ :=
   rfl
 
 /-- A field of the new term is in its history set iff `W ∈ 𝒲` at the fibre. -/
 theorem mem_history_stepTerm {y : t.stepTermField c f T Ω R Λ} :
-    (y : (t.stepTerm c D f T hT Ω R t' Λ hm).Field) ∈ (t.stepTerm c D f T hT Ω R t' Λ hm).history ↔
+    (y : (t.stepTerm c f T hT Ω R t' Λ hm).Field) ∈ (t.stepTerm c f T hT Ω R t' Λ hm).history ↔
       stepTermW y ∈ c.historyTests.stepRegularSet t.label T.hLR Ω (T.W Ω).sites
         (f.fibreData (stepTermFibre y)) T.ε (stepTermOutField y) :=
   Iff.rfl
 
-variable (y : (t.stepTerm c D f T hT Ω R t' Λ hm).Field)
+variable (y : (t.stepTerm c f T hT Ω R t' Λ hm).Field)
 
 /-- The data of the new term are those of the new sequence at the fibre. -/
 @[simp]
 theorem data_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).data y = t.stepTermData c f T Ω R Λ y :=
+    (t.stepTerm c f T hT Ω R t' Λ hm).data y = t.stepTermData c f T Ω R Λ y :=
   rfl
 
 /-- The background of the new term is that of its label at its data. -/
 @[simp]
 theorem background_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).background y =
+    (t.stepTerm c f T hT Ω R t' Λ hm).background y =
       (t.label.step (.ofCascade Ω R Λ) T.hLR).background c.cubeTest c.historyTests.𝔱
         (t.stepTermData c f T Ω R Λ y) :=
   rfl
 
 /-- The background field of the new term is that of its label at its data. -/
 theorem backgroundField_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).backgroundField y =
+    (t.stepTerm c f T hT Ω R t' Λ hm).backgroundField y =
       (t.label.step (.ofCascade Ω R Λ) T.hLR).backgroundField c.cubeTest c.historyTests.𝔱
         (t.stepTermData c f T Ω R Λ y) :=
   rfl
 
 /-- The state of the new term. -/
 theorem state_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).state y =
-      ⟨t.stepTermData c f T Ω R Λ y, (t.stepTerm c D f T hT Ω R t' Λ hm).background y,
+    (t.stepTerm c f T hT Ω R t' Λ hm).state y =
+      ⟨t.stepTermData c f T Ω R Λ y, (t.stepTerm c f T hT Ω R t' Λ hm).background y,
         t.fluct (t.stepTermBase c f T Ω R Λ y), t.pending (t.stepTermBase c f T Ω R Λ y),
-        (t.stepTerm c D f T hT Ω R t' Λ hm).boundaryField y⟩ :=
+        (t.stepTerm c f T hT Ω R t' Λ hm).boundaryField y⟩ :=
   rfl
 
 /-- The fluctuation fields of the new term are those of `τ_t` at the fibre point. -/
 @[simp]
 theorem fluct_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).fluct y = t.fluct (t.stepTermBase c f T Ω R Λ y) := by
+    (t.stepTerm c f T hT Ω R t' Λ hm).fluct y = t.fluct (t.stepTermBase c f T Ω R Λ y) := by
   rw [fluct_apply, state_stepTerm]
 
 /-- The pending variables of the new term are those of `τ_t` at the fibre point. -/
 @[simp]
 theorem pending_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).pending y = t.pending (t.stepTermBase c f T Ω R Λ y) := by
+    (t.stepTerm c f T hT Ω R t' Λ hm).pending y = t.pending (t.stepTermBase c f T Ω R Λ y) := by
   rw [pending_apply, state_stepTerm]
 
 /-- **The boundary fields of the new term are those of its formation at its background** (the
 clause `IsDensityTerm.boundaryField_eq` of `def:other-terms`(ii)), with no hypothesis. -/
 theorem boundaryField_stepTerm_eq :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).boundaryField y =
-      (t.stepTerm c D f T hT Ω R t' Λ hm).formation.boundaryFields c.boundaryParams
-        ((t.stepTerm c D f T hT Ω R t' Λ hm).backgroundField y) :=
+    (t.stepTerm c f T hT Ω R t' Λ hm).boundaryField y =
+      (t.stepTerm c f T hT Ω R t' Λ hm).formation.boundaryFields c.boundaryParams
+        ((t.stepTerm c f T hT Ω R t' Λ hm).backgroundField y) :=
   rfl
 
 /-- **The background of the new term is the background of its label at its data**
 (`HasAxialBackground`, with the transport rule of the tests), with no hypothesis. -/
 theorem hasAxialBackground_stepTerm :
-    (t.stepTerm c D f T hT Ω R t' Λ hm).HasAxialBackground c c.historyTests.𝔱 :=
+    (t.stepTerm c f T hT Ω R t' Λ hm).HasAxialBackground c c.historyTests.𝔱 :=
   fun _ _ ↦ rfl
 
 end CoreTerm
