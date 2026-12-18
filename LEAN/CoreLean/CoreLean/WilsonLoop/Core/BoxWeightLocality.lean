@@ -380,7 +380,7 @@ theorem boxWeight_congr {W W' : GField G (C.cellNum n)}
   have hcut : ℓ.boxWeightCutoff P X 𝔫 R s W = ℓ.boxWeightCutoff P X 𝔫 R s W' :=
     prod_congr rfl fun b hb ↦ by
       have h2 := (hbond b hb).2
-      unfold boxBackgroundAt at h2
+      rw [boxBackgroundAt_def, boxBackgroundAt_def] at h2
       rw [bondLog, bondLog, (hbond b hb).1, h2]
   have hact : ℓ.boxWeightAction X 𝔫 W = ℓ.boxWeightAction X 𝔫 W' := by
     rw [boxWeightAction, boxWeightAction, hloc.freeMinimiser_congr h]

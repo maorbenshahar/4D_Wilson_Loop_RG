@@ -162,6 +162,12 @@ abbrev boxBackgroundAt (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellN
   𝔫.cubeTest.boxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
     (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V
 
+theorem boxBackgroundAt_def (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) :
+    ℓ.boxBackgroundAt P X 𝔫 R s V =
+      𝔫.cubeTest.boxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V :=
+  rfl
+
 /-- **The weight is defined** at the field `V_n`: `‖V'(b) - 1‖ < 1` on the bonds with an end in
 `Λ_X`, `V' = V_n (V^r_Λ)⁻¹` (the logarithm converges), and `U_{n,X}(V_n)` is defined
 (`CubeTestParams.IsBoxWeightDefined` at the box of `X`). -/

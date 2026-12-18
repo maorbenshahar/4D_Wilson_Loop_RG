@@ -559,6 +559,22 @@ theorem Label.relicField_congr {n : ℕ} {ℓ : Label C n} {Y : Finset (C.pi n �
   congr 1
   exact funext fun b ↦ h b.1 b.2
 
+/-- On a bond with an end in `Y` the field of the relic region is `V_n`. -/
+@[simp]
+theorem Label.relicField_of_mem {n : ℕ} {ℓ : Label C n} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {V : GField G (C.cellNum n)} {μ : Fin 4} {x : Site (C.cellNum n)}
+    (h : (μ, x) ∈ C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y)) :
+    ℓ.relicField Y V μ x = V μ x :=
+  GField.glue_of_mem h
+
+/-- Off the bonds with an end in `Y` the field of the relic region is `1`. -/
+@[simp]
+theorem Label.relicField_of_notMem {n : ℕ} {ℓ : Label C n} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {V : GField G (C.cellNum n)} {μ : Fin 4} {x : Site (C.cellNum n)}
+    (h : (μ, x) ∉ C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y)) :
+    ℓ.relicField Y V μ x = 1 :=
+  GField.glue_of_notMem h
+
 end RelicField
 
 namespace HistoryNumbers
@@ -640,7 +656,8 @@ history, by induction on the formation, with the numbers `H` of the tests.
   which (a) have a history, with `χ_n(Ω_n)` nonvanishing at `W`, and (b) equal `V` on the
   bonds of the layers of the new label with no end in `𝒵^{∼-2}`, where the treated components,
   whose union is `𝒵`, are small and old for the data `H.op n` of the operation
-  (`Label.RChoice.TreatsSmallOld`); and (c) at every relic region
+  (`Label.RChoice.TreatsSmallOld`, with `Label.IsSmallOld`, which does not include the condition
+  (iv) of `def:treated-components`, ledger #440); and (c) at every relic region
   `(Y, n)` of the new label which the operation forms, `χ_{n,Λ}` does not vanish at `V_n` and, for
   some isometry `r`, `V_n` equals `1` on `G_r` and `w^r_Y(V_n) ≠ 0`
   (`HistoryNumbers.OperationTestsPass`). -/

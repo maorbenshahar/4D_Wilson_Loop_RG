@@ -74,8 +74,10 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
   - the regularity of the data of the terms comes from `prop:history-regular`, with the numbers of
     the run (`HasRegularHistories`, ledger #889), which `RunData.exists_isStepNumbers` asserts for
     the run data it gives;
-  - the history sets of the terms (`HasTermHistories`, ledger #921): the new terms of a step have
-    the history set `{W ∈ 𝒲}`, for which the clauses fail;
+  - the history sets of the terms (`HasTermHistories`, ledgers #921 and #887): the new terms of a
+    step have the history set `{W ∈ 𝒲}`, for which the clauses fail (#921), and the history sets
+    of the terms of the operation do not yet carry the tests (iii)(c) of the relic regions, which
+    `CoreTerm.hasHistory_of_mem_rOperationCoreTerm` takes at the field (#887);
   - the hypotheses of `lem:r-integrals` for the terms of `T ϱ^h_n` (`HasRIntegralsSteps`, ledger
     #675): they depend on the smallness `s` of the box measures and on the data of the operation,
     which the run data leave free.
@@ -181,10 +183,13 @@ set and the supports of its test functions (`CoreTerm.HasHistorySupport`; for a 
 points of its history set (`Label.Formation.HasHistory`; `CoreTerm.IsDensityTerm.hasHistory_of_mem`,
 kept by the operation, `CoreTerm.IsDensityTerm.hasHistory_of_mem_rOperationCoreTerm`).
 
-A named hypothesis, a debt (ledger #921): the terms of the run are formed with the new terms of
-`Core/StepTermDensity.lean`, whose history set is `{W ∈ 𝒲}` (`CoreTerm.stepTermHistory`) and does
-not ask `def:history`(ii)(b),(c); with it the clauses are false, and they hold for the history
-set `B′` which #921 owes. -/
+A named hypothesis, a debt with two blockers.  Ledger #921: the terms of the run are formed with
+the new terms of `Core/StepTermDensity.lean`, whose history set is `{W ∈ 𝒲}`
+(`CoreTerm.stepTermHistory`) and does not ask `def:history`(ii)(b),(c); with it the clauses are
+false, and they hold for the history set `B′` which #921 owes.  Ledger #887: the history set of
+the terms of the operation does not carry the tests `def:history`(iii)(c) of the relic regions,
+which `CoreTerm.hasHistory_of_mem_rOperationCoreTerm` takes as a premise at the field, so the
+clause `hasHistory` is not derived for them either. -/
 structure HasTermHistories : Prop where
   /-- The terms are carried by their history sets and the supports of their test functions. -/
   hasHistorySupport : ∀ n (hn : n ≤ S.k), 1 ≤ n →

@@ -225,16 +225,10 @@ def withCoreNumbers (b : 𝔇.BoxConstants) : RunData C G :=
 
 variable (b : 𝔇.BoxConstants)
 
-@[simp]
-theorem withCoreNumbers_c_historyTests :
-    (𝔇.withCoreNumbers b).c.historyTests = 𝔇.c.historyTests :=
-  rfl
-
-@[simp]
-theorem withCoreNumbers_c_minimiser : (𝔇.withCoreNumbers b).c.minimiser = 𝔇.c.minimiser :=
-  rfl
-
-@[simp] theorem withCoreNumbers_c_eMc : (𝔇.withCoreNumbers b).c.eMc = 𝔇.c.eMc := rfl
+/-- The constants of the run data with the Core's numbers differ from the given ones in the data
+of the operation and the number of the box backgrounds only. -/
+theorem withCoreNumbers_c : (𝔇.withCoreNumbers b).c =
+    { 𝔇.c with op := (𝔇.withCoreNumbers b).op, boxSmallness := b.smallness C.M } := rfl
 
 @[simp] theorem withCoreNumbers_δ : (𝔇.withCoreNumbers b).δ = 𝔇.δ := rfl
 
