@@ -218,6 +218,7 @@ import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.FaceSpread
+import CoreLean.WilsonLoop.Core.FaceStencil
 import CoreLean.WilsonLoop.Core.FamilyInsertions
 import CoreLean.WilsonLoop.Core.FamilyPlaces
 import CoreLean.WilsonLoop.Core.FamilyWord
@@ -1315,6 +1316,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieL2
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
 import CoreLean.WilsonLoop.GaugeGroup.LieL2MatrixElements
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
+import CoreLean.WilsonLoop.GaugeGroup.LieL2Transpose
 import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieScalar
