@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Proof.FlatHolonomy
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
+import CoreLean.WilsonLoop.Proof.HistoryDensity
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -211,6 +212,15 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   have _ := @ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit
   -- eq:beta-definition, lem:infinite-volume(iii): the coefficients `β_{k+1}` and their limits.
   have _ := @ZeroCouplingSetting.eventually_tendsto_stepMoment
+  -- the densities `ϱ^h_n` and the numerator `N_n` ([WL] `def:construction`, `sec:two-integrals`),
+  -- for the labelled terms of `StoppingTerms`: the step data exist along the run, the factor
+  -- `F_{n+1}` reads the cut-off function of the new label, `N_{n+1} = 𝐑 F T N_n`
+  -- (`eq:carried-step`) and `∫ N_n = ∫ W_𝒞 ϱ₀` along the flow (`eq:numerator-integral`)
+  have _ := @ParameterConstants.TubeSetting.exists_isConstruction_historyDensity
+  have _ := @Density.historyFactor_term_step
+  have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity_succ.{0}
+  have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity
+  have _ := @CoreTerm.StepTermHyp.complexIntegral_mulIntegrand_eq_sum
   sorry
 
 end WilsonLoop

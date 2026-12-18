@@ -123,6 +123,20 @@ def initial (g : ℕ → ℝ) : Density C G 0 where
   couplings := DensityCouplings.ofCoupling g
 
 omit [NeZero N] in
+open scoped ComplexOrder in
+/-- **`ϱ₀` is positive** (Core, `thm:inductive`(i), at the order `0`): its weight
+`e^{−g₀⁻² A(V₀)}` is a positive real number, the action being real on a gauge field with values in
+`G` (`im_weightedAction_eq_zero`). -/
+theorem isPositive_initial (g : ℕ → ℝ) :
+    (initial (C := C) (G := G) g).toDensityExpansion.IsPositive := fun _ V ↦ by
+  change 0 ≤ Complex.exp (-weightedAction (fun _ ↦ (g 0 ^ 2)⁻¹) (V.cast C.cellNum_zero).toConfig)
+  set A := weightedAction (fun _ ↦ (g 0 ^ 2)⁻¹) (V.cast C.cellNum_zero).toConfig
+  have hA : A = (A.re : ℂ) := Complex.ext rfl (by
+    rw [Complex.ofReal_im, im_weightedAction_eq_zero _ (GField.isGaugeField_toConfig _)])
+  rw [hA, ← Complex.ofReal_neg, ← Complex.ofReal_exp]
+  exact Complex.zero_le_real.2 (Real.exp_pos _).le
+
+omit [NeZero N] in
 /-- The background of the term of `ϱ₀` is its field `V₀`. -/
 theorem backgroundConfig_initialTerm (g₀ : ℝ) :
     (initialTerm g₀).backgroundConfig =
