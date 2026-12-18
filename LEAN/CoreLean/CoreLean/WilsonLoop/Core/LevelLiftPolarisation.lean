@@ -41,6 +41,10 @@ transform of `U_{j+1}(e^{iB'_{j+1}(B)})`), and the plane waves also on:
 
 * `bondGradient_eq_piExtend`: the gradient of the functions with values in a vector space is the
   extension of the gradient of the real functions.
+* `Scales.exists_piExtend_piScalarPart_eq_minimiserField`,
+  `Scales.exists_piExtend_piScalarPart_planeWaveField`: a linear lift with the constraint
+  `(L^k Q_k - dΛ) T = id` whose values are critical under `Q_k` maps `B` to `L^{-k}` times the
+  minimiser, and the plane wave of `q ≠ 0` to `L^{-k} A_*`, up to gradients.
 * `forall_isMinOn_exists_piExtend_linearFineLift_eq`: `D B'_0(0) B = a₀ A + dω` for every
   minimiser `A` of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B`, from
   `exists_piExtend_linearFineLift_eq_minimiserField` and the discrete Poincaré lemma.
@@ -96,6 +100,92 @@ theorem bondGradient_eq_piExtend {d n : ℕ} [NeZero n] (E : Type*) [AddCommGrou
     (bondGradient E : ((Fin d → ZMod n) → E) →ₗ[ℝ] _) = piExtend E (bondGradient ℝ) :=
   eq_piExtend_of_forall_smul_const fun v X ↦ funext fun b ↦ by
     simp only [bondGradient_apply, sub_smul]
+
+/-! ### Linear lifts with the constraint and the criticality of a minimiser -/
+
+namespace Scales
+
+variable (S : Scales) {k : ℕ} {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+  [FiniteDimensional ℝ F] [Nontrivial F]
+
+/-- **A linear lift with the constraint and the criticality of a minimiser is `a₀` times the
+minimiser, up to a gradient** (Supplement `S-lem:level-lift`(ii) with
+`S-lem:alias-summability`(i)): for a real linear map `T` from the `F`-valued fields of `T^{(k)}`
+to those of the fine lattice which satisfies the constraint `(L^k Q_k - dΛ) T = id` and takes its
+values among the critical fields of `⟨∂A, ∂A⟩` under `Q_k` (`curvaturePairing`), the
+complexification of its scalar part (`LinearMap.piScalarPart`) maps every complex field `B` to
+`L^{-k} A + dω`, `A` the minimiser `minimiserField B` of `⟨∂A, ∂A⟩` under `Q_k A = B`: both
+properties pass to the scalar part and to the complex fields
+(`LinearMap.piScalarPart_piExtend_comp`, `curvaturePairing_piScalarPart_eq_zero`,
+`curvaturePairing_piExtend_eq_zero`), and a critical field with `Q_k(L^k X) = B` up to a gradient
+is the minimiser up to a gradient (`exists_eq_minimiserField_add_bondGradient`).  The derivatives
+of the lifts at `0` are such maps (`ZeroCouplingSetting.linearFineLift`). -/
+theorem exists_piExtend_piScalarPart_eq_minimiserField (hk : k ≤ S.mT + S.k)
+    {T : (Fin 4 × Site (S.cellNum k) → F) →ₗ[ℝ] (Fin 4 × Site S.size → F)}
+    {Λ : (Fin 4 × Site S.size → F) →ₗ[ℝ] (Site (S.cellNum k) → F)}
+    (hΛ : (((S.L ^ k : ℕ) : ℝ) • S.levelAverage F k hk - bondGradient F ∘ₗ Λ) ∘ₗ T =
+      LinearMap.id)
+    (hcrit : ∀ B δ, S.levelAverage F k hk δ = 0 → curvaturePairing F (T B) δ = 0)
+    (B : Fin 4 × Site (S.cellNum k) → ℂ) :
+    ∃ ω : Site S.size → ℂ,
+      piExtend ℂ (piScalarPart T) B =
+        (((S.L : ℝ) ^ k)⁻¹ : ℂ) • S.minimiserField k B + bondGradient ℂ ω := by
+  set c : ℝ := ((S.L ^ k : ℕ) : ℝ) with hc_def
+  have hc : c = (S.L : ℝ) ^ k := by simp [hc_def]
+  -- the constraint on one component, then on the complex fields
+  have hscal : (c • S.levelAverage ℝ k hk) ∘ₗ piScalarPart T -
+      bondGradient ℝ ∘ₗ piScalarPart (Λ ∘ₗ T) = LinearMap.id := by
+    have h := congrArg piScalarPart hΛ
+    rwa [Scales.levelAverage_eq_piExtend, bondGradient_eq_piExtend, ← map_smul, sub_comp,
+      comp_assoc, map_sub, piScalarPart_piExtend_comp, piScalarPart_piExtend_comp, ← piExtend_id,
+      piScalarPart_piExtend] at h
+  have hcx := LinearMap.congr_fun (congrArg (piExtend ℂ) hscal) B
+  rw [map_sub, piExtend_comp, piExtend_comp, map_smul, ← Scales.levelAverage_eq_piExtend,
+    ← bondGradient_eq_piExtend, piExtend_id, LinearMap.sub_apply, comp_apply, comp_apply,
+    LinearMap.smul_apply, LinearMap.id_apply] at hcx
+  -- `c X` is critical, with `Q_k(c X) = B` up to a gradient, `X = T B` on the complex fields
+  have hcritX : ∀ δ, S.levelAverage ℂ k hk δ = 0 →
+      curvaturePairing ℂ (c • piExtend ℂ (piScalarPart T) B) δ = 0 := fun δ hδ ↦ by
+    have h0 : curvaturePairing ℂ (piExtend ℂ (piScalarPart T) B) δ = 0 :=
+      S.curvaturePairing_piExtend_eq_zero hk (S.curvaturePairing_piScalarPart_eq_zero hk hcrit) B hδ
+    rw [map_smul, LinearMap.smul_apply, h0, smul_zero]
+  obtain ⟨ω, hω⟩ := S.exists_eq_minimiserField_add_bondGradient hk hcritX
+    (μ := piExtend ℂ (piScalarPart (Λ ∘ₗ T)) B) (by rw [map_smul]; exact eq_add_of_sub_eq hcx)
+  have hc0 : c ≠ 0 := by
+    rw [hc]; exact pow_ne_zero _ (Nat.cast_ne_zero.2 S.L_pos.ne')
+  refine ⟨c⁻¹ • ω, ?_⟩
+  rw [← inv_smul_smul₀ hc0 (piExtend ℂ (piScalarPart T) B), hω, smul_add, map_smul]
+  congr 1
+  funext b
+  simp [hc, Complex.real_smul]
+
+/-- **A linear lift with the constraint and the criticality of a minimiser maps the plane wave of
+`q ≠ 0` to `a₀ A_*`, up to a gradient** (Supplement `S-lem:level-lift`(ii) with
+`S-lem:alias-summability`(i),(ii)): `A_*` (`aliasMinimiserField`) is a minimiser under
+`Q_k A = c e^{ip·y}` (`isMinOn_curvatureEnergy_aliasMinimiserField`), so it is the minimiser
+`minimiserField` up to a gradient (`exists_eq_add_bondGradient_of_isMinOn`), and
+`exists_piExtend_piScalarPart_eq_minimiserField` applies. -/
+theorem exists_piExtend_piScalarPart_planeWaveField (hk : k ≤ S.mT + S.k)
+    {T : (Fin 4 × Site (S.cellNum k) → F) →ₗ[ℝ] (Fin 4 × Site S.size → F)}
+    {Λ : (Fin 4 × Site S.size → F) →ₗ[ℝ] (Site (S.cellNum k) → F)}
+    (hΛ : (((S.L ^ k : ℕ) : ℝ) • S.levelAverage F k hk - bondGradient F ∘ₗ Λ) ∘ₗ T =
+      LinearMap.id)
+    (hcrit : ∀ B δ, S.levelAverage F k hk δ = 0 → curvaturePairing F (T B) δ = 0)
+    {q : Site (S.cellNum k)} (hq : q ≠ 0) (c : Fin 4 → ℂ) :
+    ∃ ω : Site S.size → ℂ,
+      piExtend ℂ (piScalarPart T) (planeWaveField q c) =
+        (((S.L : ℝ) ^ k)⁻¹ : ℂ) • S.aliasMinimiserField k q c + bondGradient ℂ ω := by
+  obtain ⟨ω, he⟩ :=
+    S.exists_piExtend_piScalarPart_eq_minimiserField hk hΛ hcrit (planeWaveField q c)
+  obtain ⟨l, hl⟩ := S.exists_eq_add_bondGradient_of_isMinOn hk
+    (S.levelAverage_minimiserField hk _) (S.levelAverage_aliasMinimiserField_self hk hq c)
+    (S.isMinOn_curvatureEnergy_minimiserField hk _)
+    (S.isMinOn_curvatureEnergy_aliasMinimiserField hk hq c)
+  refine ⟨ω - (((S.L : ℝ) ^ k)⁻¹ : ℂ) • l, ?_⟩
+  rw [he, hl, map_sub, bondGradient_smul, smul_add]
+  abel
+
+end Scales
 
 variable {N : ℕ}
 
@@ -174,12 +264,8 @@ field as a fixed point (Core `sec:variational`: `def:background-field`, `prop:fi
 constraint `(L^{n+1} Q_{n+1} - dΛ) X = id` (`exists_levelAverage_comp_fderiv_fineLift_eq`, from
 the data `e^{iB}` of the moved minimiser) and takes its values among the critical fields of
 `⟨∂A, ∂A⟩` under `Q_{n+1}` (`curvaturePairing_fderiv_fineLift_eq_zero`, the linearised
-Euler–Lagrange equation of the moved minimiser); both pass to the scalar
-part and to the complex fields (`LinearMap.piScalarPart_piExtend_comp`,
-`Scales.curvaturePairing_piScalarPart_eq_zero`, `Scales.curvaturePairing_piExtend_eq_zero`), and a
-critical field with `Q_{n+1}(L^{n+1} X B) = B` up to a gradient is `minimiserField B` up to a
-gradient (`Scales.exists_eq_minimiserField_add_bondGradient`: the energy is a positive
-semidefinite quadratic form, so its critical points on the affine constraint are its minimisers).
+Euler–Lagrange equation of the moved minimiser), so that
+`Scales.exists_piExtend_piScalarPart_eq_minimiserField` applies.
 
 The hypothesis `𝔤 ≠ 0` is needed: for the trivial group the scalar part of every map is `0`
 (`LinearMap.piScalarPart` normalises the trace by `dim 𝔤 = 0`), and `a₀ A + dω = 0` fails for the
@@ -197,39 +283,8 @@ theorem exists_piExtend_linearFineLift_eq_minimiserField [ConnectedSpace G.carri
                 bondGradient ℂ ω := by
   filter_upwards [exists_levelAverage_comp_fderiv_fineLift_eq,
     curvaturePairing_fderiv_fineLift_eq_zero] with P hQ hcrit n m hm B
-  have hk : n + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k :=
-    (P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)
   obtain ⟨Λ, hΛ⟩ := hQ n m hm
-  set T := (fderiv ℝ (P.fineLift n m) 0).toLinearMap
-  set c : ℝ := (((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ) with hc_def
-  have hc : c = (L : ℝ) ^ (n + 1) := by simp [hc_def]
-  -- the constraint on one component, then on the complex fields
-  have hscal : (c • (P.chainScales n m).levelAverage ℝ (n + 1) hk) ∘ₗ P.linearFineLift n m -
-      bondGradient ℝ ∘ₗ piScalarPart (Λ ∘ₗ T) = LinearMap.id := by
-    have h := congrArg piScalarPart hΛ
-    rwa [Scales.levelAverage_eq_piExtend, bondGradient_eq_piExtend, ← map_smul, sub_comp,
-      comp_assoc, map_sub, piScalarPart_piExtend_comp, piScalarPart_piExtend_comp, ← piExtend_id,
-      piScalarPart_piExtend] at h
-  have hcx := LinearMap.congr_fun (congrArg (piExtend ℂ) hscal) B
-  rw [map_sub, piExtend_comp, piExtend_comp, map_smul, ← Scales.levelAverage_eq_piExtend,
-    ← bondGradient_eq_piExtend, piExtend_id, LinearMap.sub_apply, comp_apply, comp_apply,
-    LinearMap.smul_apply, LinearMap.id_apply] at hcx
-  -- `c X` is critical, with `Q_{n+1}(c X) = B` up to a gradient, `X = D B'_0(0) B`
-  have hcritX : ∀ δ, (P.chainScales n m).levelAverage ℂ (n + 1) hk δ = 0 →
-      curvaturePairing ℂ (c • piExtend ℂ (P.linearFineLift n m) B) δ = 0 := fun δ hδ ↦ by
-    have h0 : curvaturePairing ℂ (piExtend ℂ (P.linearFineLift n m) B) δ = 0 :=
-      Scales.curvaturePairing_piExtend_eq_zero hk
-        (Scales.curvaturePairing_piScalarPart_eq_zero hk (hcrit n m hm)) B hδ
-    rw [map_smul, LinearMap.smul_apply, h0, smul_zero]
-  obtain ⟨ω, hω⟩ := (P.chainScales n m).exists_eq_minimiserField_add_bondGradient hk hcritX
-    (μ := piExtend ℂ (piScalarPart (Λ ∘ₗ T)) B) (by rw [map_smul]; exact eq_add_of_sub_eq hcx)
-  have hc0 : c ≠ 0 := by
-    rw [hc]; exact pow_ne_zero _ (Nat.cast_ne_zero.2 (by have := P.three_le_L; omega))
-  refine ⟨c⁻¹ • ω, ?_⟩
-  rw [← inv_smul_smul₀ hc0 (piExtend ℂ (P.linearFineLift n m) B), hω, smul_add, map_smul]
-  congr 1
-  funext b
-  simp [hc, Complex.real_smul]
+  exact (P.chainScales n m).exists_piExtend_piScalarPart_eq_minimiserField _ hΛ (hcrit n m hm) B
 
 /-- **The derivative of the fine lift is `a₀` times any minimiser, up to a gradient**: in the
 regime, on every torus of the chain which admits the step `n + 1`, for every complex field `B` of

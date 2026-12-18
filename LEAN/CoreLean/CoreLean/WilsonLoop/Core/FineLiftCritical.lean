@@ -35,8 +35,10 @@ properties of `D B'_0(0)` which characterise it up to a gradient
   for `B` near `0`.
 * `ZeroCouplingSetting.levelLift_last_eventuallyEq`: `B'_{n+1}(B) = B` near `0`.
 * `exists_levelAverage_comp_fderiv_fineLift_eq`: `(L^{n+1} Q_{n+1} - dΛ) ∘ D B'_0(0) = id`.
-* `curvaturePairing_fderiv_fineLift_eq_zero`: `D B'_0(0)` takes its values among the critical
+* `ZeroCouplingSetting.curvaturePairing_fderiv_eq_zero_of_criticalField`: the derivative of every
+  lift `f` with `f(0) = 0` and `e^{if(B)}` critical near `0` takes its values among the critical
   fields of `Q_{n+1}`.
+* `curvaturePairing_fderiv_fineLift_eq_zero`: so does `D B'_0(0)`.
 
 ## References
 
@@ -187,62 +189,62 @@ theorem exists_levelAverage_comp_fderiv_fineLift_eq [ConnectedSpace G.carrier] :
 
 /-! ### The criticality -/
 
-/-- **The derivative of the fine lift takes its values among the critical fields of the average**
-(Supplement `S-lem:level-lift`(ii) with `S-lem:alias-summability`(i); Core `def:minimal`(i),
-`thm:minimiser`(ii), `lem:current-expansion`): in the regime, on every torus of the chain which
-admits the step `n + 1`, for every field `B` of `T^{(n+1)}` and every field `δ` of the fine
-lattice with values in `𝔤` and `Q_{n+1} δ = 0`, `⟨∂ D B'_0(0) B, ∂δ⟩ = 0` (`curvaturePairing`).
+/-- **A lift whose configurations are critical has its derivative among the critical fields of
+the average** (Supplement `S-lem:level-lift`(ii) with `S-lem:alias-summability`(i); Core
+`def:minimal`(i), `thm:minimiser`(ii), `lem:current-expansion`): on a torus of the chain of the
+step `n + 1`, for a map `f` from the fields of `T^{(n+1)}` to those of the fine lattice,
+differentiable at `0` with `f(0) = 0`, such that `e^{if(B)}` is critical near `0` (read on the
+fine lattice of the torus sequence, `RetainedVariational.CriticalField`), for every field `B` and
+every field `δ` of the fine lattice with `Q_{n+1} δ = 0`, `⟨∂ Df(0) B, ∂δ⟩ = 0`
+(`curvaturePairing`).
 
-The source: `D B'_0(0) = a₀ H_{n+1} - dΩ` (`S-lem:level-lift`(ii) and the gauge transformation
-`w_B` of `eq:moved-minimiser`), with `H_{n+1} B` a minimiser of `⟨∂A, ∂A⟩` under
-`Q_{n+1} A = B` (`S-lem:alias-summability`(i)), hence critical (`isMinOn_curvatureEnergy_iff`),
-and the gradients are orthogonal to every field (`curvaturePairing_bondGradient_left`).
-
-The proof avoids the fixed-point construction (Core `sec:variational`): the moved minimiser
-`U(t) = U_{n+1}(e^{itB}) = e^{iX(t)}`, `X(t) = B'_0(tB)` (`eventually_expField_fineLift`), is
-critical for real `t` near `0` (`ZeroCouplingSetting.eventually_criticalField_levelMinimiser`),
-and `X` is differentiable at `0` with `X(0) = 0` (`analyticAt_fineLift`); so `X'(0)` is critical
-for `⟨∂A, ∂A⟩` under the constraint `Q(1) A = 0`
+The path `X(t) = f(tB)` has `e^{iX(t)}` critical for real `t` near `0`, so `X'(0)` is critical for
+`⟨∂A, ∂A⟩` under the constraint `Q(1) A = 0`
 (`curvaturePairing_eq_zero_of_hasDerivAt_criticalField`), and `Q(1) δ = 0` on the torus sequence,
 whose layers are those of `T^{(n+1)}`, if `Q_{n+1} δ = 0`
-(`DomainSeq.Qseq_oneC_eq_zero_of_levelAverage_eq_zero`). -/
-theorem curvaturePairing_fderiv_fineLift_eq_zero [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-            LieSpace G.lieInput_of_compactSpace)
-          (δ : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace),
-          (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
-              ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) δ = 0 →
-            curvaturePairing (LieSpace G.lieInput_of_compactSpace)
-              (fderiv ℝ (P.fineLift n m) 0 B) δ = 0 := by
-  filter_upwards [analyticAt_fineLift, eventually_expField_fineLift] with P hA hE n m hm B δ hδ
+(`DomainSeq.Qseq_oneC_eq_zero_of_levelAverage_eq_zero`).  The lifts of the moved minimiser
+(`curvaturePairing_fderiv_fineLift_eq_zero`) and of the configuration in the Landau gauge are such
+maps. -/
+theorem ZeroCouplingSetting.curvaturePairing_fderiv_eq_zero_of_criticalField
+    (P : ZeroCouplingSetting G L) {n m : ℕ}
+    {f : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+        LieSpace G.lieInput_of_compactSpace) →
+      Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace}
+    (hf : DifferentiableAt ℝ f 0) (hf0 : f 0 = 0)
+    (hcf : ∀ᶠ B in 𝓝 0, RetainedVariational.CriticalField
+      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
+        (Nat.succ_le_succ le_rfl)).toSeqDom G.lieInput_of_compactSpace
+      ((expField G.lieInput_of_compactSpace 1 (f B)).toConfig.cast (DomainSeq.size_eq_N0 _)))
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
+    (δ : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace)
+    (hδ : (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
+      ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) δ = 0) :
+    curvaturePairing (LieSpace G.lieInput_of_compactSpace) (fderiv ℝ f 0 B) δ = 0 := by
   set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
     (Nat.succ_le_succ le_rfl)
   have h : (P.chainScales n m).size = SequenceAverages.N0 D.toSeqDom := D.size_eq_N0
   -- the path `t ↦ B'_0(tB)`, read on the fine lattice of the torus sequence
   set X : ℝ → Fin 4 × Site (SequenceAverages.N0 D.toSeqDom) → LieSpace G.lieInput_of_compactSpace :=
-    fun t ↦ formCast (LieSpace G.lieInput_of_compactSpace) h (P.fineLift n m (t • B)) with hX
+    fun t ↦ formCast (LieSpace G.lieInput_of_compactSpace) h (f (t • B)) with hX
   have hXd : HasDerivAt X
-      (formCast (LieSpace G.lieInput_of_compactSpace) h (fderiv ℝ (P.fineLift n m) 0 B)) 0 := by
+      (formCast (LieSpace G.lieInput_of_compactSpace) h (fderiv ℝ f 0 B)) 0 := by
     have h₁ : HasDerivAt (fun t : ℝ ↦ t • B) B 0 := by
       simpa using (hasDerivAt_id (0 : ℝ)).smul_const B
-    have h₂ : HasFDerivAt (P.fineLift n m) (fderiv ℝ (P.fineLift n m) 0) ((0 : ℝ) • B) := by
+    have h₂ : HasFDerivAt f (fderiv ℝ f 0) ((0 : ℝ) • B) := by
       rw [zero_smul]
-      exact (hA n m hm).differentiableAt.hasFDerivAt
+      exact hf.hasFDerivAt
     have h₃ := h₂.comp_hasDerivAt (0 : ℝ) h₁
     exact (LinearMap.toContinuousLinearMap
       (formCast (LieSpace G.lieInput_of_compactSpace) h).toLinearMap).hasFDerivAt.comp_hasDerivAt
         (0 : ℝ) h₃
-  have hX0 : X 0 = 0 := by simp [hX, P.fineLift_zero hm]
+  have hX0 : X 0 = 0 := by simp [hX, hf0]
   -- `e^{iX(t)}` is the moved minimiser at `tB`, critical for `t` near `0`
   have hT : Tendsto (fun t : ℝ ↦ t • B) (𝓝 0) (𝓝 0) := by
     simpa using (tendsto_id (x := 𝓝 (0 : ℝ))).smul_const B
   have hcrit : ∀ᶠ t in 𝓝 0, RetainedVariational.CriticalField D.toSeqDom G.lieInput_of_compactSpace
       (SFBox.cfgX (valForm G.lieInput_of_compactSpace (X t))) := by
-    filter_upwards [hT.eventually (P.eventually_criticalField_levelMinimiser hm le_rfl),
-      hT.eventually (hE n m hm)] with t hc he
-    rwa [hX, ← Config.cast_toConfig_expField_one, he]
+    filter_upwards [hT.eventually hcf] with t hc
+    rwa [hX, ← Config.cast_toConfig_expField_one]
   -- `Q(1) δ = 0` from `Q_{n+1} δ = 0`: the layers of the torus sequence are at the scale `n + 1`
   have hδ' : SequenceAverages.Qseq D.toSeqDom (fun _ ↦ True)
       (fun W ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) RelativeAverage.oneC
@@ -274,5 +276,40 @@ theorem curvaturePairing_fderiv_fineLift_eq_zero [ConnectedSpace G.carrier] :
   have hcp := curvaturePairing_eq_zero_of_hasDerivAt_criticalField G.lieInput_of_compactSpace
     (GaugeGroup.isClosed_mats G) hRM hn hXd hX0 hcrit hδ'
   rwa [curvaturePairing_formCast] at hcp
+
+/-- **The derivative of the fine lift takes its values among the critical fields of the average**
+(Supplement `S-lem:level-lift`(ii) with `S-lem:alias-summability`(i); Core `def:minimal`(i),
+`thm:minimiser`(ii), `lem:current-expansion`): in the regime, on every torus of the chain which
+admits the step `n + 1`, for every field `B` of `T^{(n+1)}` and every field `δ` of the fine
+lattice with values in `𝔤` and `Q_{n+1} δ = 0`, `⟨∂ D B'_0(0) B, ∂δ⟩ = 0` (`curvaturePairing`).
+
+The source: `D B'_0(0) = a₀ H_{n+1} - dΩ` (`S-lem:level-lift`(ii) and the gauge transformation
+`w_B` of `eq:moved-minimiser`), with `H_{n+1} B` a minimiser of `⟨∂A, ∂A⟩` under
+`Q_{n+1} A = B` (`S-lem:alias-summability`(i)), hence critical (`isMinOn_curvatureEnergy_iff`),
+and the gradients are orthogonal to every field (`curvaturePairing_bondGradient_left`).
+
+The proof avoids the fixed-point construction (Core `sec:variational`): the moved minimiser
+`U(t) = U_{n+1}(e^{itB}) = e^{iX(t)}`, `X(t) = B'_0(tB)` (`eventually_expField_fineLift`), is
+critical for real `t` near `0` (`ZeroCouplingSetting.eventually_criticalField_levelMinimiser`),
+and `X` is differentiable at `0` with `X(0) = 0` (`analyticAt_fineLift`); so `X'(0)` is critical
+for `⟨∂A, ∂A⟩` under the constraint `Q(1) A = 0`
+(`curvaturePairing_eq_zero_of_hasDerivAt_criticalField`), and `Q(1) δ = 0` on the torus sequence,
+whose layers are those of `T^{(n+1)}`, if `Q_{n+1} δ = 0`
+(`DomainSeq.Qseq_oneC_eq_zero_of_levelAverage_eq_zero`). -/
+theorem curvaturePairing_fderiv_fineLift_eq_zero [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+            LieSpace G.lieInput_of_compactSpace)
+          (δ : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace),
+          (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
+              ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) δ = 0 →
+            curvaturePairing (LieSpace G.lieInput_of_compactSpace)
+              (fderiv ℝ (P.fineLift n m) 0 B) δ = 0 := by
+  filter_upwards [analyticAt_fineLift, eventually_expField_fineLift] with P hA hE n m hm
+  refine P.curvaturePairing_fderiv_eq_zero_of_criticalField (hA n m hm).differentiableAt
+    (P.fineLift_zero hm) ?_
+  filter_upwards [P.eventually_criticalField_levelMinimiser hm le_rfl, hE n m hm] with B hc he
+  rwa [he]
 
 end CoreLean.WilsonLoop
