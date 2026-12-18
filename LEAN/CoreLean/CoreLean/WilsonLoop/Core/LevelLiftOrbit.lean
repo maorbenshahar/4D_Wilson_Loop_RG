@@ -219,10 +219,8 @@ theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace
   have hL3 := P.three_le_L
   have h27 := P.twentySeven_le_R
   -- the torus sequences of the orders `n + 1` and `j + 1`
-  set Dn := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-    (Nat.succ_le_succ le_rfl)
-  set Dj := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R ((j : ℕ) + 1)
-    (Nat.succ_le_succ j.is_le)
+  set Dn := P.chainTorus n m
+  set Dj := P.levelTorus n m j j.is_le
   have hΩ : ∀ i, Dj.Ω i ⊆ Dn.Ω i :=
     DomainSeq.torus_Ω_subset_torus_Ω (Nat.succ_le_succ j.is_le)
   -- `2 L ≤ R L^e`

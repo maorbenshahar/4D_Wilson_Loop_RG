@@ -114,8 +114,7 @@ theorem levelMinimiser_eq_cast {n m j : ℕ} (h : (P.chainScales n m).AdmitsStep
         (Scales.isDilation_torusChain hj).symm.size_eq := by
   have hS := (Scales.isDilation_torusChain (L := L) (hL := P.odd_L) (h3 := P.three_le_L)
     (e := P.e) (m := m) hj).symm
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) := P.fitsBlock_of_admitsStep h _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_of_admitsStep h _
   have hB : (B ∘ Site.bondCastEquiv (hS.cellNum_eq (j + 1))) ∘
       Site.bondCastEquiv (hS.cellNum_eq (j + 1)).symm = B := by
     funext b

@@ -35,6 +35,9 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   objects above take (`r_G`, the numbers of `thm:minimiser`, `M = L^e`, `R`), with the conditions
   of the setting of a step; `ZeroCouplingSetting.regime G L`: the filter of the settings with
   `a^v_1` small and `M` large.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelTorus`: the torus sequence
+  `𝕋 = Ω_1 = ⋯ = Ω_{j+1}` of the level `j + 1 ≤ n + 1` on the torus `𝕋_m` of the chain for the step
+  `n + 1`; `chainTorus` is that of the last level.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiser`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.levelNormalisation`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.levelUnitData`,
@@ -337,6 +340,20 @@ theorem three_le_L : 3 ≤ L :=
 abbrev chainScales (n m : ℕ) : Scales :=
   Scales.torusChain L P.odd_L P.three_le_L n P.e m
 
+/-- **The torus sequence of the level `j + 1 ≤ n + 1`** on the torus `𝕋_m` of the chain for the
+step `n + 1`: the sequence `𝕋 = Ω_1 = ⋯ = Ω_{j+1}`, `Ω_i = ∅` for `i > j + 1`, with the single
+layer `Γ_{j+1} = T^{(j+1)}` (`DomainSeq.torus`), the block size `L^e` and the separation `R` of the
+setting.  The moved minimiser `levelMinimiser` and the configuration in the Landau gauge of the
+level are read on it; at `j = n` it is `chainTorus`. -/
+abbrev levelTorus (n m j : ℕ) (hj : j ≤ n) :
+    DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R :=
+  DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) (Nat.succ_le_succ hj)
+
+/-- **The torus sequence of the step `n + 1`** on the torus `𝕋_m` of the chain: the sequence of the
+last level (`levelTorus`), `𝕋 = Ω_1 = ⋯ = Ω_{n+1}` with the single layer `Γ_{n+1} = T^{(n+1)}`. -/
+abbrev chainTorus (n m : ℕ) : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R :=
+  P.levelTorus n m n le_rfl
+
 /-- **`U_{j+1}(e^{iB})` at the level `j + 1 ≤ n + 1`** on the torus `𝕋_m` of the chain for the step
 `n + 1` (`torusMovedMinimiser` with the torus sequence `𝕋 = Ω_1 = ⋯ = Ω_{j+1}`), at the numbers of
 the setting, for the unit fields `B` of `T^{(j+1)}`.  At `j = n` it is `chainMinimiser`. -/
@@ -363,8 +380,7 @@ def levelMinimiserField (n m j : ℕ) (hj : j ≤ n)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
     GField G (P.chainScales n m).size :=
   stepBackgroundField P.isLogRadius
-    (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) Finset.univ G.lieInput_of_compactSpace
+    (P.levelTorus n m j hj) Finset.univ G.lieInput_of_compactSpace
     (TransportRule.mean (P.chainScales n m) P.isLogRadius G.lieInput_of_compactSpace)
     P.K.a₀v P.K.a₁v (Data.expLayer G.lieInput_of_compactSpace (j + 1) B)
 
@@ -409,8 +425,7 @@ abbrev levelUnitData (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n
 They are the sets of the data of the form at every configuration (`levelUnitData_sets`). -/
 abbrev levelSets (n m j : ℕ) (hj : j ≤ n) :
     CoordinateSets (P.chainScales n m).L ((P.chainScales n m).cellNum (j + 1)) :=
-  (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)).stepCoordinateSets j (Nat.succ_le_succ hj)
+  (P.levelTorus n m j hj).stepCoordinateSets j (Nat.succ_le_succ hj)
 
 /-- The sets of the data of the form do not depend on the configuration. -/
 @[simp]
@@ -566,8 +581,7 @@ theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
 (`fitsBlock_of_admitsStep`), which gives the minimal orbit of the torus and `4L ≤ RM`. -/
 theorem levelMinimiser_zero {n m j : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
     (hj : j ≤ n) : P.levelMinimiser n m j hj 0 = 1 := by
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) := P.fitsBlock_of_admitsStep h _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_of_admitsStep h _
   exact torusMovedMinimiser_zero _ _ _ _ _ _ _ _ _ _ hK.two_mul_L_le
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₀v_pos.le P.K.a₁v_pos.le
 

@@ -234,8 +234,7 @@ theorem ZeroCouplingSetting.eventually_levelMinimiser_mem_zoneFibre (P : ZeroCou
   have hαc : P.K.B₃ * ε ≤ regAvgSmallConst G P.r L :=
     hB₃ε.trans (hε4 ▸ (min_le_left _ _).trans (min_le_right _ _))
   filter_upwards [P.eventually_isStepSetting_levelStepPoint hm hj hLe hε h₄] with B hs
-  have hs : (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v
+  have hs : (P.levelTorus n m j hj).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v
       P.K.a₁v P.K.B₃ L j (Data.expLayer G.lieInput_of_compactSpace (j + 1) B) ε := hs
   -- `U_{j+1}(e^{iB})` is regular and critical with the data `e^{iB}` for the torus sequence
   have hU := hs.axialCriticalField_stepBackground le_rfl (by linarith [P.K.one_le_B₃]) hεa hαc

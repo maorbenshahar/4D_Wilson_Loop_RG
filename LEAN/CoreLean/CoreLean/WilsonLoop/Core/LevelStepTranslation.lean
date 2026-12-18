@@ -107,8 +107,7 @@ theorem IsTopTranslationInvariant.translate_levelFineTranslationHom {P : ZeroCou
     {j : ℕ} (hj : j ≤ n) {U : Config N (P.chainScales n m).size}
     {a : Site ((P.chainScales n m).cellNum (n + 1))} (h : P.IsTopTranslationInvariant n m U a) :
     translate U ((P.levelFineTranslationHom n m j hj a).cast
-      ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).size_eq_N0_oldSeq j).symm) = U := by
+      ((P.levelTorus n m j hj).size_eq_N0_oldSeq j).symm) = U := by
   rw [levelFineTranslationHom_apply, Site.cast_cast, Site.cast_rfl]
   exact h.translate_centre
 

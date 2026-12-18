@@ -80,12 +80,9 @@ def levelLandauConfig (n m j : ℕ) (hj : j ≤ n)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
     Config N (P.chainScales n m).size :=
   (trivialLandauConfig
-      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).toSeqDom G.lieInput_of_compactSpace
-      ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).layerRows G.lieInput_of_compactSpace (j + 1) B)).cast
-    (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)).size_eq_N0.symm
+      (P.levelTorus n m j hj).toSeqDom G.lieInput_of_compactSpace
+      ((P.levelTorus n m j hj).layerRows G.lieInput_of_compactSpace (j + 1) B)).cast
+    (P.levelTorus n m j hj).size_eq_N0.symm
 
 /-- **`U(B)`, the configuration in the Landau gauge of the last level** on the torus `𝕋_m` of the
 chain (Supplement, `S-sec:symbols`: `U(τ) = e^{ia₀𝓗_k(τB)}`, `k = n + 1`). -/
@@ -104,15 +101,12 @@ configuration in the axial gauge (`DomainSeq.IsStepSetting.axialCriticalField_st
 theorem eventually_axialCriticalField_levelMinimiser (hLe : L ≤ L ^ P.e) {n m j : ℕ}
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) {α : ℝ} (hα : 0 < α) :
     ∀ᶠ B in 𝓝 0, AxialCriticalField
-      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).toSeqDom G.lieInput_of_compactSpace α
+      (P.levelTorus n m j hj).toSeqDom G.lieInput_of_compactSpace α
       (retainedBackgroundMovedData 1
-        ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-          (Nat.succ_le_succ hj)).layerRows G.lieInput_of_compactSpace (j + 1) B))
+        ((P.levelTorus n m j hj).layerRows G.lieInput_of_compactSpace (j + 1) B))
       RelativeAverage.oneC
       ((P.levelMinimiser n m j hj B).cast
-        (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-          (Nat.succ_le_succ hj)).size_eq_N0) := by
+        (P.levelTorus n m j hj).size_eq_N0) := by
   have hL3 := P.three_le_L
   have hB₃ := P.K.one_le_B₃
   set α₀ := min α (regAvgSmallConst G P.r L)
@@ -124,8 +118,7 @@ theorem eventually_axialCriticalField_levelMinimiser (hLe : L ≤ L ^ P.e) {n m 
   have hαε : P.K.B₃ * ε ≤ α₀ := by nlinarith [min_le_left α₀ P.K.a₁v]
   have hεa : ε ≤ P.K.a₁v := by nlinarith
   filter_upwards [P.eventually_isStepSetting_levelStepPoint hm hj hLe hε h₄] with B hs
-  have hs : (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v
+  have hs : (P.levelTorus n m j hj).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v
       P.K.a₁v P.K.B₃ L j (Data.expLayer G.lieInput_of_compactSpace (j + 1) B) ε := hs
   have hU := hs.axialCriticalField_stepBackground le_rfl (by linarith) hεa
     (hαε.trans (min_le_right _ _))
@@ -156,8 +149,7 @@ theorem eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig [ConnectedSp
     G.isClosed_mats G.isConnected_carrier L
   filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, max Mc L, fun P _ h ↦ h⟩]
     with P hMc n m hm j hj
-  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)
+  set D := P.levelTorus n m j hj
   obtain ⟨-, -, hax⟩ := hspec D.toSeqDom rfl (le_of_max_le_left hMc) P.twentySeven_le_R
   have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (j + 1)) (𝓝 0) (𝓝 0) :=
     (D.layerRows G.lieInput_of_compactSpace (j + 1)).continuous.tendsto' 0 0 (map_zero _)
@@ -240,7 +232,7 @@ theorem levelLandauConfig_translate [ConnectedSpace G.carrier] :
   -- the statement reads `j + 1 ≤ k` from `Nat.succ_le_succ hj : j.succ ≤ n.succ`, along which
   -- `rw` fails; the proof works with `hk`
   have hk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
-  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) hk
+  set D := P.levelTorus n m j hj
   have hd := DomainSeq.isoData_torus RetainedSmallField.SignedPerm.idPerm hk
     (D.ef_cast_centre_mem_TL hk a)
   have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (j + 1)) (𝓝 0) (𝓝 0) :=
@@ -256,7 +248,8 @@ theorem levelLandauConfig_translate [ConnectedSpace G.carrier] :
     StraightExtension.translate ((trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace
       (D.layerRows G.lieInput_of_compactSpace (j + 1) B)).cast D.size_eq_N0.symm)
       (((P.chainScales n m).cells (j + 1) hk).centre a)
-  rw [DomainSeq.layerRows_torus_fieldEquiv_translation, hU, Config.cast_translate, Site.cast_cast,
-    Site.cast_rfl]
+  -- `D` unfolds to the torus sequence only up to reducible transparency, hence `erw`
+  erw [DomainSeq.layerRows_torus_fieldEquiv_translation, hU, Config.cast_translate,
+    Site.cast_cast, Site.cast_rfl]
 
 end CoreLean.WilsonLoop

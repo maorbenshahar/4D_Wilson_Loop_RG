@@ -381,8 +381,7 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 abbrev levelDomainSeq :
     DomainSeq (P.levelCubeSystem n m he).toScales (P.levelCubeSystem n m he).eM
       Scales.le_mT_torusChain P.R :=
-  DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)
+  P.levelTorus n m j hj
 
 /-- The sequence of domains of `levelDomainSeq` is `levelSeqDom`. -/
 theorem toSeqDom_levelDomainSeq :

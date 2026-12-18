@@ -133,8 +133,7 @@ variational problem (`RetainedVariational.CriticalField`): it is the background 
 theorem eventually_criticalField_levelMinimiser {n m j : ℕ}
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
     ∀ᶠ B in 𝓝 0, RetainedVariational.CriticalField
-      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).toSeqDom G.lieInput_of_compactSpace
+      (P.levelTorus n m j hj).toSeqDom G.lieInput_of_compactSpace
       ((P.levelMinimiser n m j hj B).cast (DomainSeq.size_eq_N0 _)) := by
   obtain ⟨ε, hεa, hset⟩ := P.exists_eventually_isStepSetting_levelStepPoint hm hj
   filter_upwards [hset] with B hB
@@ -212,16 +211,14 @@ theorem ZeroCouplingSetting.curvaturePairing_fderiv_eq_zero_of_criticalField
       Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace}
     (hf : DifferentiableAt ℝ f 0) (hf0 : f 0 = 0)
     (hcf : ∀ᶠ B in 𝓝 0, RetainedVariational.CriticalField
-      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-        (Nat.succ_le_succ le_rfl)).toSeqDom G.lieInput_of_compactSpace
+      (P.chainTorus n m).toSeqDom G.lieInput_of_compactSpace
       ((expField G.lieInput_of_compactSpace 1 (f B)).toConfig.cast (DomainSeq.size_eq_N0 _)))
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
     (δ : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace)
     (hδ : (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
       ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) δ = 0) :
     curvaturePairing (LieSpace G.lieInput_of_compactSpace) (fderiv ℝ f 0 B) δ = 0 := by
-  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-    (Nat.succ_le_succ le_rfl)
+  set D := P.chainTorus n m
   have h : (P.chainScales n m).size = SequenceAverages.N0 D.toSeqDom := D.size_eq_N0
   -- the path `t ↦ B'_0(tB)`, read on the fine lattice of the torus sequence
   set X : ℝ → Fin 4 × Site (SequenceAverages.N0 D.toSeqDom) → LieSpace G.lieInput_of_compactSpace :=

@@ -82,8 +82,7 @@ the torus sequence `𝕋 = Ω_1 = ⋯ = Ω_{j+1}`, `Ω_i = ∅` for `i > j + 1` 
 the block size `L^e` and the separation `R` of the setting, as upstream's `SeqDom`.  It is the
 sequence of `levelMinimiser` and `levelMinimiserField`. -/
 abbrev levelSeqDom (n m j : ℕ) (hj : j ≤ n) : SeqDom :=
-  (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)).toSeqDom
+  (P.levelTorus n m j hj).toSeqDom
 
 variable {n m j : ℕ} (hj : j ≤ n)
 

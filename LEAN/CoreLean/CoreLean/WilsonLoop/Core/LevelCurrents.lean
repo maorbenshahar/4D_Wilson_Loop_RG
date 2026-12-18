@@ -68,8 +68,7 @@ variable (P : ZeroCouplingSetting G L)
 the sequence of the data of the form of the level at every configuration (`levelUnitData_S`), whose
 fine lattice carries the currents. -/
 abbrev levelSeq (n m j : ℕ) (hj : j ≤ n) : SeqDom :=
-  RetainedUnit.oldSeq (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)).toSeqDom j
+  RetainedUnit.oldSeq (P.levelTorus n m j hj).toSeqDom j
 
 @[simp]
 theorem levelUnitData_S (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :

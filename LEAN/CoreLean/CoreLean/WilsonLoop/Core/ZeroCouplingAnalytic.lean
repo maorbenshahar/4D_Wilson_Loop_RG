@@ -114,16 +114,14 @@ theorem analyticAt_levelMinimiser [ConnectedSpace G.carrier] :
   refine eventually_regime_iff.2 ⟨1, one_pos, max Mc L, fun P _ hMc n m hm j hj σ w ↦ ?_⟩
   -- the data `e^{iB}` are in the setting of a step for `B` near `0`, at every small `ε > 0`
   have hset : ∀ᶠ ε in 𝓝[>] 0, ∀ᶠ B in 𝓝 0,
-      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v
+      (P.levelTorus n m j hj).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v
         P.K.a₁v P.K.B₃ L j (Data.expLayer G.lieInput_of_compactSpace (j + 1) B) ε := by
     have hB₃ : 0 < 4 * P.K.B₃ := by have := P.K.B₃_pos; positivity
     filter_upwards [Ioo_mem_nhdsGT (div_pos P.K.a₁v_pos hB₃)] with ε hε
     refine P.eventually_isStepSetting_levelStepPoint hm hj (le_of_max_le_right hMc) hε.1 ?_
     have := (lt_div_iff₀ hB₃).1 hε.2
     linarith
-  exact h P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R
-    (j + 1) (Nat.succ_le_succ hj)) rfl (le_of_max_le_left hMc) (a₀v := P.K.a₀v)
+  exact h P.isLogRadius (P.levelTorus n m j hj) rfl (le_of_max_le_left hMc) (a₀v := P.K.a₀v)
     (a₁v := P.K.a₁v) (n := j) (j + 1) P.K.one_le_B₃ hset σ w
 
 /-- **The form `Γ = C^* Δ^{(j)} C` of the step is analytic in the configuration near `1`** (Core,
@@ -174,7 +172,7 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
     this.congr (hUU.mono fun p hp ↦ by simp only [hp])
   obtain ⟨a, ha, H⟩ := H P.isLogRadius
   have hk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
-  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) hk
+  set D := P.levelTorus n m j hj
   -- the family as gauge fields, through `1`
   let V : E → GField G (P.chainScales n m).size := fun p σ w ↦ ⟨U p σ w, hUG p σ w⟩
   have hV₀ : SupportField.restrict Finset.univ (V p₀) ∈
@@ -235,8 +233,7 @@ theorem analyticAt_unitQcLie_levelUnitData :
           AnalyticAt ℝ (fun p ↦ unitQcLie G.lieInput_of_compactSpace P.r (P.chainScales n m).L
             (P.levelUnitData n m j hj (U p)).config c X) p₀ :=
   Eventually.of_forall fun P n m _ j hj _ _ _ _ _ _ h1 hU c _ X ↦
-    (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)).analyticAt_unitQcLie_config_stepData (Nat.succ_le_succ hj) _
+    (P.levelTorus n m j hj).analyticAt_unitQcLie_config_stepData (Nat.succ_le_succ hj) _
         P.isLogRadius.pos P.isLogRadius.lt_one.le hU h1 c X
 
 end ZeroCouplingSetting

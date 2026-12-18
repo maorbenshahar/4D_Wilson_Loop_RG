@@ -461,8 +461,7 @@ theorem exists_minimalField_isometryConfig [ConnectedSpace G.carrier]
   -- `v` is `1` at the centres of the cells of `T^{(j+1)}`, the ends of the bonds of the layer
   have hvD : RetainedAxialRepresentative.FixesDetermining
       (fullSeq (P.levelSeqDom n m j hj) (j + 1) (Nat.succ_le_succ hj)) v := by
-    set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)
+    set D := P.levelTorus n m j hj
     have hwc := (D.forall_mem_TL_crd_zero_iff (Nat.succ_le_succ hj) (w · = 1)).1
       (((fixesDetermining_fullSeq_iff (P.levelSeqDom n m j hj) (Nat.succ_le_succ hj) w).1
         ((fixesDetermining_zoneT_univ_iff _ _ Q w).1 hwD)))

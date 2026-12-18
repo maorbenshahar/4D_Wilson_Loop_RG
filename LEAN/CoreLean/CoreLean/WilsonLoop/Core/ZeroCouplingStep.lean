@@ -182,8 +182,7 @@ def levelStepPoint (n m j : ℕ) (hj : j ≤ n)
   e := P.e
   e_le_mT := Scales.le_mT_torusChain
   R := P.R
-  D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)
+  D := P.levelTorus n m j hj
   𝔱 := TransportRule.mean _ P.isLogRadius G.lieInput_of_compactSpace
   n := j
   succ_le_k := Nat.succ_le_succ hj
@@ -225,8 +224,7 @@ theorem eventually_isStepSetting_levelStepPoint {n m j : ℕ}
     ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
       G.lieInput_of_compactSpace Mc := by
   filter_upwards [Data.eventually_isRegularData_expLayer (W := Finset.univ)
-    (D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) (hr := P.isLogRadius) G.lieInput_of_compactSpace (j + 1) hε]
+    (D := P.levelTorus n m j hj) (hr := P.isLogRadius) G.lieInput_of_compactSpace (j + 1) hε]
     with B hB
   exact
     { twentySeven_le_R := P.twentySeven_le_R

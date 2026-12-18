@@ -25,8 +25,6 @@ logarithm of a configuration (`configLog`) being total; for `B` near `0` it is `
 ## Main definitions
 
 * `configLog hG U`: the field `(1/i) log U` of a configuration, projected on `𝔤` bond by bond.
-* `ZeroCouplingSetting.chainTorus P n m`: the torus sequence of the step `n + 1`, with the single
-  layer `T^{(n+1)}`, on which `U(B)` is read.
 * `ZeroCouplingSetting.landauLift P n m B`: `B_0(B) = (1/i) log U(B)` on the fine lattice.
 
 ## Main statements
@@ -172,14 +170,6 @@ namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L)
 
-/-- **The torus sequence of the step `n + 1`** on the torus `𝕋_m` of the chain: the sequence
-`𝕋 = Ω_1 = ⋯ = Ω_{n+1}` with the single layer `Γ_{n+1} = T^{(n+1)}` (`DomainSeq.torus`), on which
-the configuration in the Landau gauge `U(B)` is read (`chainLandauConfig`). -/
-abbrev chainTorus (n m : ℕ) :
-    DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R :=
-  DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-    (P.succ_le_chainScales_k m (Fin.last n))
-
 /-- **The lift in the Landau gauge to the fine lattice** (Supplement `S-lem:level-lift`, the lift
 `B_0 = a₀𝓗_k` of the level `0`): `B_0(B) = (1/i) log U(B)` (`configLog`), bond by bond on the fine
 lattice of the torus `𝕋_m` of the chain for the step `n + 1`, `U(B) = e^{ia₀𝓗_{n+1}(B)}` the
@@ -270,15 +260,13 @@ near `0`, the rows of a real field having their values in `𝔤` (`DomainSeq.lie
 theorem eventually_criticalField_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ᶠ B in 𝓝 0,
       RetainedVariational.CriticalField
-        (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-          (Nat.succ_le_succ le_rfl)).toSeqDom G.lieInput_of_compactSpace
+        (P.chainTorus n m).toSeqDom G.lieInput_of_compactSpace
         ((P.chainLandauConfig n m B).cast (DomainSeq.size_eq_N0 _)) := by
   obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
     G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
   filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
     with P hMc n m
-  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-    (Nat.succ_le_succ le_rfl)
+  set D := P.chainTorus n m
   obtain ⟨⟨-, -, hL⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
   have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (n + 1)) (𝓝 0) (𝓝 0) :=
     (D.layerRows G.lieInput_of_compactSpace (n + 1)).continuous.tendsto' 0 0 (map_zero _)

@@ -216,7 +216,7 @@ theorem mem_toDomSeq_Ω_levelSeqDom_top
     (x : Site (SequenceAverages.N0 (P.levelSeqDom n m n le_rfl))) :
     x ∈ (P.levelSeqDom n m n le_rfl).toDomSeq.Ω (P.levelSeqDom n m n le_rfl).k := by
   rw [DomainSeq.mem_toSeqDom_toDomSeq_Ω]
-  unfold DomainSeq.torus
+  unfold levelTorus DomainSeq.torus
   simp
 
 /-- **The pair of a complex line lies in the domain of `thm:unit-lattice`(iii) at every level**

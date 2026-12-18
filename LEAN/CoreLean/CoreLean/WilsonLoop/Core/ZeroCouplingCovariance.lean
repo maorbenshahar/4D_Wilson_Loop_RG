@@ -357,8 +357,7 @@ theorem levelMinimiser_adField {n m j : ℕ} (h : (P.chainScales n m).AdmitsStep
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.levelMinimiser n m j hj (adField G.lieInput_of_compactSpace _ w B) =
       (P.levelMinimiser n m j hj B).gauge fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) := P.fitsBlock_of_admitsStep h _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_of_admitsStep h _
   exact torusMovedMinimiser_adField hK.two_mul_L_le (P.isMinimalOrbit.minimalOrbit_univ hK)
     P.K.a₁v_pos.le w B
 
@@ -391,14 +390,12 @@ theorem levelMinimiser_latticeSymm {n m j : ℕ}
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n)
     (h : LatticeSymm ((P.chainScales n m).cellNum (j + 1)))
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    ∃ u ∈ (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).detGauges G,
+    ∃ u ∈ (P.levelTorus n m j hj).detGauges G,
       P.levelMinimiser n m j hj (h.fieldEquiv _ B) =
         (AverageHolo.act
           (((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)).liftSymm h)⁻¹.bond
           (P.levelMinimiser n m j hj B)).gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) := P.fitsBlock_of_admitsStep hm _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_of_admitsStep hm _
   exact torusMovedMinimiser_latticeSymm hK.two_mul_L_le (P.isMinimalOrbit.minimalOrbit_univ hK)
     P.K.a₁v_pos.le h B
 
@@ -455,8 +452,7 @@ theorem ZeroCouplingSetting.eventually_hasSmallPlaquettes_levelMinimiserField
     (P : ZeroCouplingSetting G L) {n m i : ℕ}
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hi : i ≤ n) {a : ℝ} (ha : 0 < a) :
     ∀ᶠ B in 𝓝 0, ∀ l ≤ (P.chainScales n m).k,
-      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (i + 1)
-        (Nat.succ_le_succ hi)).HasSmallPlaquettes l (P.levelMinimiserField n m i hi B) a := by
+      (P.levelTorus n m i hi).HasSmallPlaquettes l (P.levelMinimiserField n m i hi B) a := by
   obtain ⟨ε, h⟩ := P.exists_eventually_levelStepPoint
     (StepPoint.eventually_hasSmallPlaquettes_stepBackgroundField ha) hm hi
   exact h.mono fun _ hB ↦ hB.2
@@ -486,8 +482,7 @@ theorem eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le
     ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j (hj.trans hi)
       (P.levelMinimiser n m i hi B)).HasMeanTransports := by
   have hα := meanTransportConst_pos G P.isLogRadius.pos (P.chainScales n m).L_pos
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ (hj.trans hi))) := P.fitsBlock_of_admitsStep hm _
+  have hK : P.K.Fits (P.levelTorus n m j (hj.trans hi)) := P.fitsBlock_of_admitsStep hm _
   have hjk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ (hj.trans hi)
   filter_upwards [P.eventually_hasSmallPlaquettes_levelMinimiserField hm hi (half_pos hα)] with B hB
   exact DomainSeq.stepData_hasMeanTransports_of_hasSmallPlaquettes _ P.isLogRadius
@@ -525,8 +520,7 @@ theorem eventually_avgLoopsLtIn_levelUnitData_levelMinimiser_of_le (P : ZeroCoup
   obtain ⟨β, hβ, hstep⟩ := DomainSeq.exists_isNearTrivialWith_stepData (G := G) (N := N)
     P.isLogRadius L
   have hjk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ (hj.trans hi)
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      hjk) := P.fitsBlock_of_admitsStep hm _
+  have hK : P.K.Fits (P.levelTorus n m j (hj.trans hi)) := P.fitsBlock_of_admitsStep hm _
   filter_upwards [P.eventually_hasSmallPlaquettes_levelMinimiserField hm hi hβ] with B hB μ y
   obtain ⟨u, A, hnear, -⟩ := hstep rfl _ hK.two_mul_L_le hjk _ hβ.le le_rfl
     ((hB j (by omega)).of_Ω_subset

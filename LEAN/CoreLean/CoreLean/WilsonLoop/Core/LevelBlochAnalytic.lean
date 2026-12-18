@@ -59,8 +59,7 @@ theorem eventually_analyticAt_chainLandauConfig [ConnectedSpace G.carrier] :
     G.isClosed_mats G.isConnected_carrier L
   filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
     with P hMc n m
-  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
-    (Nat.succ_le_succ le_rfl)
+  set D := P.chainTorus n m
   obtain ⟨⟨han, h0, -⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
   -- the configuration in the Landau gauge of the rows `Y`
   let W : (LBond D.toSeqDom → Mat) → Config N (P.chainScales n m).size := fun Y ↦
