@@ -119,6 +119,7 @@ import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
 import CoreLean.WilsonLoop.Core.ChainPairSetting
+import CoreLean.WilsonLoop.Core.ChainRegularLevel
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.ChangeTerms
 import CoreLean.WilsonLoop.Core.ChartAverage
