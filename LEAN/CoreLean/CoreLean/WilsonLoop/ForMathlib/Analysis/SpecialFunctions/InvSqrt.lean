@@ -10,11 +10,18 @@ couplings.
 
 ## Main statements
 
+* `Real.log_zpow_neg_two`: `log g⁻² = -2 log g`.
 * `Real.log_zpow_neg_two_pos`: `0 < log g⁻²` for `0 < g < 1`.
 * `Real.inv_sqrt_le_mul_inv_sqrt`: `(√y)⁻¹ ≤ c (√z)⁻¹` if `z ≤ c² y`.
 -/
 
 namespace Real
+
+/-- `log g⁻² = -2 log g`. -/
+theorem log_zpow_neg_two (g : ℝ) : log (g ^ (-2 : ℤ)) = -2 * log g := by
+  rw [log_zpow]
+  push_cast
+  ring
 
 /-- `log g⁻² > 0` for `0 < g < 1`. -/
 theorem log_zpow_neg_two_pos {g : ℝ} (hg : 0 < g) (hg1 : g < 1) : 0 < log (g ^ (-2 : ℤ)) :=

@@ -19,7 +19,8 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
   it is `CoreTerm.stepTerm` whenever the integrand of the latter is Borel
   (`newStepTerm_eq_stepTerm`), which holds for a term of a density under the hypotheses of
   `prop:boundary-change` (`CoreTerm.measurable_stepTermIntegrand`).
-* `CoreTerm.StepTermHyp`: the hypotheses of `lem:step-term` for one term.
+* `CoreTerm.StepTermHyp`: the hypotheses of `lem:step-term` for one term; it extends
+  `CoreTerm.StepFactorHyp`, those with which the step carries a bounded factor.
 * `Density.StepData`: the data of the step on a density: the numbers `O` of `lem:old-tests`, the
   factor `K_m ≥ 1` of the threshold `ϑ_n / K_m` of the regions `Λ_{n+1}` (`StepData.threshold`),
   and for each term a component form and a setting of `thm:step-identity` with its reference
@@ -359,6 +360,35 @@ theorem isPositive_newStepTerm (hpos : t.IsPositive) :
 
 /-! ### `eq:step-term` -/
 
+/-- **The hypotheses of `lem:step-term` with which the step carries a bounded factor** ([WL]
+`prop:step-identity`, `eq:carried-step`): `Φ` is bounded, the numbers satisfy the hypotheses of
+`prop:boundary-change`, `Λ_n ⊆ W(Ω_{n+1})` for every region, and `ϑ_n ≤ (π/2) C₁₂ ε_n`.  These are
+the clauses of `StepTermHyp` which the bound `|𝖨⟨F⟩| ≤ sup |F| 𝖨` and the identity
+`T(W ϱ) = ⟨F⟩ T ϱ` use (`Core/CarriedFactor.lean`).  They do not ask the regularity of the data
+(`StepTermHyp.dataRegular`), and so they hold at the order `0` as well, where the data `V₀` of
+`ϱ₀` need not be regular (ledger #891). -/
+structure StepFactorHyp : Prop where
+  /-- `Φ` is bounded.  Assumed; the Core proves it (the proof of `lem:step-term`, "The identity of
+  the step"; ledger #922; for a density, `IsDensity.exists_norm_reducedIntegrand_le`). -/
+  bounded : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M
+  /-- The numbers satisfy the hypotheses of `prop:boundary-change`. -/
+  boundaryChange : ∃ B : BoundaryChangeConstants,
+    K.IsBoundaryChangeConstants hr hG eMc O B ∧ c.historyTests.BoundaryChangeNumbers B O n T.ε
+  /-- `Λ_n ⊆ W(Ω_{n+1})` for every region. -/
+  Λ_subset : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites
+  /-- `ϑ_n ≤ (π/2) C₁₂ ε_n`. -/
+  ϑ_le : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)
+
+variable {t c f T t'} in
+/-- Under the hypotheses with which the step carries a factor, the integrand of every new term is
+Borel (`measurable_stepTermIntegrand`). -/
+theorem StepFactorHyp.measurable (h : t.StepFactorHyp c T) (hT : T.HasReferenceFamilies)
+    (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) :
+    Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) :=
+  have ⟨_, hB, hN⟩ := h.boundaryChange
+  t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (h.Λ_subset Ω)
+
 /-- **The hypotheses of `lem:step-term` for a term** (Core, `lem:step-term`; the hypotheses of
 `HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`): the integrand of the term is
 carried by its history set and the support of `χ_n(Ω_n)` (`HasHistorySupport`: a term of a
@@ -374,16 +404,13 @@ For the terms of a density of an order `n ≥ 1`, `Φ` bounded is
 `IsDensity.exists_norm_reducedIntegrand_le` and the regularity of the data is
 `prop:history-regular`(i)
 (`IsDensity.complexIntegral_term_eq_integral_regionChangeSum`). -/
-structure StepTermHyp : Prop where
+structure StepTermHyp : Prop extends t.StepFactorHyp c T where
   /-- The integrand is carried by the history set and the support of `χ_n(Ω_n)` (`def:density`). -/
   hasHistorySupport : t.HasHistorySupport c
   /-- The state off the Haar block reads the fields of the components. -/
   stateLocal : f.StateLocal
   /-- The integrand of the term is integrable. -/
   integrable : Integrable t.integrand t.measure
-  /-- `Φ` is bounded.  Assumed; the Core proves it (the proof of `lem:step-term`, "The identity of
-  the step"; ledger #922; for a density, `IsDensity.exists_norm_reducedIntegrand_le`). -/
-  bounded : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M
   /-- `Φ` is invariant on almost every fibre under the gauge transformations of the step.
   Assumed; the Core proves it (the proof of `lem:step-term`; ledger #888). -/
   gaugeInvariant : f.IsStepGaugeInvariant c hk
@@ -393,13 +420,6 @@ structure StepTermHyp : Prop where
   dataRegular : t.DataRegular c (c.historyTests.newDataConstant T.ε)
   /-- The supports `W(Ω_{n+1})` of the setting lie in `W⁺`. -/
   support_subset : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus
-  /-- The numbers satisfy the hypotheses of `prop:boundary-change`. -/
-  boundaryChange : ∃ B : BoundaryChangeConstants,
-    K.IsBoundaryChangeConstants hr hG eMc O B ∧ c.historyTests.BoundaryChangeNumbers B O n T.ε
-  /-- `Λ_n ⊆ W(Ω_{n+1})` for every region. -/
-  Λ_subset : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites
-  /-- `ϑ_n ≤ (π/2) C₁₂ ε_n`. -/
-  ϑ_le : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)
   /-- The threshold of the regions is at most `ϑ_n`. -/
   threshold_le : t' ≤ c.historyTests.ϑ n
 
@@ -407,14 +427,6 @@ namespace StepTermHyp
 
 variable {t c f T t'} (h : t.StepTermHyp c f T t')
 include h
-
-/-- Under the hypotheses of `lem:step-term` the integrand of every new term is Borel
-(`measurable_stepTermIntegrand`). -/
-theorem measurable (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
-    (Λ : Finset (C.r (n + 1) hk).Idx) :
-    Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) :=
-  have ⟨_, hB, hN⟩ := h.boundaryChange
-  t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (h.Λ_subset Ω)
 
 /-- Under the hypotheses of `lem:step-term` every new term is `stepTerm`. -/
 theorem newStepTerm_eq (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
@@ -765,18 +777,58 @@ theorem StepData.Hyp.toMeasure_step_apply_univ (h : σ.Hyp)
 
 variable {δ : ℕ → ℝ}
 
+/-- **`δ̄_n ≤ ε' = 2 L² (1 + κ_s) ε̂`** for the step data of the construction, whose settings have
+`ε̂ = max {ε_n, δ̄_n}` (the Core, the proof of `lem:step-term`: "regular with the constant
+`δ̄_n ≤ 2 L² (1 + κ_s) ε̂`"), from `κ_s > 0` and `L ≥ 1`. -/
+theorem StepData.IsConstruction.δ_le_newDataConstant (hσ : σ.IsConstruction δ) (i : ϱ.Index) :
+    δ n ≤ c.historyTests.newDataConstant (σ.setting i).ε := by
+  rw [hσ.ε_eq i]
+  have hκ : 0 < c.historyTests.κs := (σ.setting i).hyp.numbers.κs_pos
+  have hL : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
+  have h0 : 0 ≤ max (c.ε n).toReal (δ n) := le_max_of_le_left ENNReal.toReal_nonneg
+  simp only [HistoryTests.newDataConstant]
+  exact (le_max_right _ _).trans (le_mul_of_one_le_left h0 (by nlinarith))
+
+/-- **The hypotheses of `lem:step-term` for the step data of the construction at an order
+`n ≥ 1`** (Core, `lem:step-term` and its proof), from:
+* the clauses with which the step carries a bounded factor (`CoreTerm.StepFactorHyp`: `Φ` bounded,
+  the hypotheses of `prop:boundary-change`, `Λ_n ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n`);
+* for each term: the integrand is carried by the history set and the support of `χ_n(Ω_n)`, is
+  integrable, `Φ` is invariant on the fibres under the gauge transformations of the step (ledger
+  #888), and the data at the history set have a history (`def:density`(iv));
+* `prop:history-regular`(i) with constants `δ̄_j ≤ δ̄_n` for `j ≤ n`, which gives the regularity of
+  the data (`CoreTerm.dataRegular_of_hasHistory`, `IsConstruction.δ_le_newDataConstant`).
+The state off the Haar block reads the fields of the components by `IsConstruction.stateLocal`,
+and the supports are `W⁺`. -/
+theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ)
+    (hf : ∀ i, (ϱ.term i).StepFactorHyp c (σ.setting i))
+    (hs : ∀ i, (ϱ.term i).HasHistorySupport c)
+    (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
+    (hΦu : ∀ i, (σ.componentForm i).IsStepGaugeInvariant c hk)
+    (hhist : ∀ i, ∀ x ∈ (ϱ.term i).history,
+      (ϱ.term i).formation.HasHistory c.historyTests ((ϱ.term i).data x))
+    (hH : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
+    σ.Hyp := fun i ↦
+  { hf i with
+    hasHistorySupport := hs i
+    stateLocal := hσ.stateLocal i
+    integrable := hint i
+    gaugeInvariant := hΦu i
+    dataRegular := (CoreTerm.dataRegular_of_hasHistory (hσ.stateLocal i) (hhist i) hH hn hδ).mono
+      (hσ.δ_le_newDataConstant i)
+    support_subset := fun Ω ↦ (hσ.support_eq i Ω).le
+    threshold_le := σ.threshold_le }
+
 /-- **The hypotheses of `lem:step-term` hold for a density of an order `n ≥ 1`** (Core,
 `lem:step-term` and its proof), for the step data of the construction
-(`StepData.IsConstruction`), given:
-* `prop:history-regular`(i) with constants `δ̄_j ≤ δ̄_n` for `j ≤ n` (then
-  `δ̄_n ≤ ε̂ ≤ 2 L² (1 + κ_s) ε̂`, as the Core states, from `κ_s > 0` and `L ≥ 1`);
+(`StepData.IsConstruction.hyp`), given:
+* `prop:history-regular`(i) with constants `δ̄_j ≤ δ̄_n` for `j ≤ n`;
 * the hypotheses of `prop:boundary-change` on the numbers and `ϑ_n ≤ (π/2) C₁₂ ε_n`
   (`Λ_n ⊆ W⁺` holds for every label, `Label.Λ_subset_supportPlus`);
 * for each term: the integrand is integrable, and `Φ` is invariant on the fibres under the gauge
   transformations of the step.  The last is assumed (ledger #888); the Core proves it.
-The state off the Haar block reads the fields of the components by `IsConstruction.stateLocal`.
-`Φ` bounded is `IsDensity.exists_norm_expExponent_le` (`sorry`, ledger #922), and the regularity
-of the data is `IsDensityTerm.dataRegular`. -/
+`Φ` bounded is `IsDensity.exists_norm_expExponent_le` (`sorry`, ledger #922), and the data have a
+history by `IsDensityTerm.hasHistory_of_mem`. -/
 theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     (hσ : σ.IsConstruction δ)
     (hH : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
@@ -785,24 +837,11 @@ theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius σ.O n))
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     (hΦu : ∀ i, (σ.componentForm i).IsStepGaugeInvariant c hk) :
-    σ.Hyp := fun i ↦
-  { hasHistorySupport := (hϱ.term i).hasHistorySupport
-    stateLocal := hσ.stateLocal i
-    integrable := hint i
-    bounded := hϱ.exists_norm_reducedIntegrand_le i
-    gaugeInvariant := hΦu i
-    dataRegular := ((hϱ.term i).dataRegular (hσ.stateLocal i) hH hn hδ).mono (by
-      rw [hσ.ε_eq i]
-      have hκ : 0 < c.historyTests.κs := (σ.setting i).hyp.numbers.κs_pos
-      have hL : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
-      have h0 : 0 ≤ max (c.ε n).toReal (δ n) := le_max_of_le_left ENNReal.toReal_nonneg
-      simp only [HistoryTests.newDataConstant]
-      exact (le_max_right _ _).trans (le_mul_of_one_le_left h0 (by nlinarith)))
-    support_subset := fun Ω ↦ (hσ.support_eq i Ω).le
-    boundaryChange := ⟨B, hB, by rwa [hσ.ε_eq i]⟩
-    Λ_subset := fun Ω ↦ (ϱ.term i).label.Λ_subset_supportPlus.trans (hσ.support_eq i Ω).ge
-    ϑ_le := hϑ
-    threshold_le := σ.threshold_le }
+    σ.Hyp :=
+  hσ.hyp (fun i ↦ ⟨hϱ.exists_norm_reducedIntegrand_le i, ⟨B, hB, by rwa [hσ.ε_eq i]⟩,
+      fun Ω ↦ (ϱ.term i).label.Λ_subset_supportPlus.trans (hσ.support_eq i Ω).ge, hϑ⟩)
+    (fun i ↦ (hϱ.term i).hasHistorySupport) hint hΦu (fun i ↦ (hϱ.term i).hasHistory_of_mem) hH hn
+    hδ
 
 /-- **`T ϱ_n` is the image of `ϱ_n` under the average, for a density of the Core** (Core,
 `thm:step-density`, `lem:step-term`, `eq:step-term`), for the step data of the construction,

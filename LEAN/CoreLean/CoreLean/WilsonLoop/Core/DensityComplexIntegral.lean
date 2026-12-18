@@ -84,6 +84,16 @@ instance instFiniteIndexMulIntegrand (ϱ : Density C G n) [Finite ϱ.Index]
     Finite (ϱ.mulIntegrand W hW).Index :=
   inferInstanceAs (Finite ϱ.Index)
 
+instance instFintypeIndexMulIntegrand (ϱ : Density C G n) [Fintype ϱ.Index]
+    (W : ∀ i, (ϱ.term i).Field → ℂ) (hW : ∀ i, Measurable (W i)) :
+    Fintype (ϱ.mulIntegrand W hW).Index :=
+  inferInstanceAs (Fintype ϱ.Index)
+
+instance instUniqueIndexMulIntegrand (ϱ : Density C G n) [Unique ϱ.Index]
+    (W : ∀ i, (ϱ.term i).Field → ℂ) (hW : ∀ i, Measurable (W i)) :
+    Unique (ϱ.mulIntegrand W hW).Index :=
+  inferInstanceAs (Unique ϱ.Index)
+
 instance instFiniteIndexMulFactor (ϱ : Density C G n) [Finite ϱ.Index] (a : ℝ) :
     Finite (ϱ.mulFactor a).Index :=
   inferInstanceAs (Finite ϱ.Index)

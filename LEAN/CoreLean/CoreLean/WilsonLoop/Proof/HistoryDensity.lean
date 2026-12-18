@@ -31,7 +31,8 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
   of every order and the smallness `s` of the box measures;
   `ParameterConstants.TubeSetting.IsRunData`: these are the parameters of the tube ([WL]
   `def:tube-parameters`, `def:depth`); `RunData.IsStepNumbers`: the numbers satisfy the Core's
-  hypotheses of a step, which run data of a tube can do (`RunData.exists_isStepNumbers`).
+  hypotheses of a step, which run data of a tube can do (`RunData.exists_isStepNumbers`,
+  `Proof/HistoryRegularRun.lean`).
 * `RunData.stepData`, `RunData.next`, `RunData.run`: the step data of the construction,
   `ϱ ↦ 𝐑 F T ϱ` and its iteration; `RunData.nextFactor`, `RunData.carriedFactor`: the factor
   carried along.
@@ -45,11 +46,12 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
 * `historyDensity_zero`, `historyDensity_succ`: `ϱ^h_0 = e^{−x₀ A}` and
   `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n`; `historyDensity_succ_of_isFlow`: for a flow the factor is one;
   `isPositive_historyDensity`: `ϱ^h_n` is positive.
-* `RunData.exists_isStepNumbers`: there are constants of the construction whose tubes have run
-  data with the numbers of the steps (`sorry`).
 * `RunData.hasHistorySupport_term_next`: the terms of `𝐑 F T ϱ` are carried by their history sets
   if those of `T ϱ` are (Core `lem:box-tests`).
-* `exists_isConstruction_historyDensity`: the step data of the construction exist along the run.
+* `exists_stateLocal_componentForm_historyDensity`: the terms of the run have component forms
+  whose state is local on the fibres (ledger #889; `sorry` at the orders `n ≥ 1`).
+* `exists_isConstruction_historyDensity`: the step data of the construction exist along the run
+  (`sorry`: the reference families at `ε̂`).
 * `RunData.isConstruction_of_mem_stepData`, `RunData.IsStepNumbers.factorHyp`: the step data
   chosen by the run are of the construction, and carry bounded factors at a step whose numbers
   satisfy the Core's hypotheses.
@@ -373,11 +375,11 @@ those of the system of parameters of the tube (`parameterSystem`), the operation
 has the depth `N_j` (`CubeSystem.depth`, [WL] `def:depth` by `depth_cubeSystem`) and the
 thresholds `δ'_i = A₁ ĝ_i (log ĝ_i⁻²)^{p₁}` ([WL] `def:tube-parameters`(iii)), the constants
 `δ̄_j` of `prop:history-regular` are `2^{7+r} L² (log ĝ_j⁻²)^{r_F} ε_j` (Core `lem:cascade-factor`,
-`cascadeThreshold`, with which the Core states `prop:history-regular`), the numbers `O` are
-numbers of `lem:old-tests` for the constants (Core `lem:old-tests`), and `K_m ≥ 1` (Core
-`def:step-regions`(vi); its value `max {1, 8 √N B₇² N_δ², 8 C_W}` awaits `B₇`, `δ₃`, `C_W`, ledger
-#1991).  The other data are free (see the module docstring); `exists_isRunData` shows the
-conditions consistent. -/
+`AdmissibleConstants.cascadeThreshold`, with which the Core states `prop:history-regular`), the
+numbers `O` are numbers of `lem:old-tests` for the constants (Core `lem:old-tests`), and
+`K_m ≥ 1` (Core `def:step-regions`(vi); its value `max {1, 8 √N B₇² N_δ², 8 C_W}` awaits `B₇`, `δ₃`,
+`C_W`, ledger #1991).  The other data are free (see the module docstring); `exists_isRunData` shows
+the conditions consistent. -/
 structure IsRunData (𝔇 : RunData S.cubeSystem G) : Prop where
   ε_eq : ∀ j, 𝔇.c.ε j = ENNReal.ofReal (couplingThreshold PC.A₀ PC.p₀ (S.ref j))
   ϑ_eq : ∀ j, 𝔇.c.ϑ j = ENNReal.ofReal (PC.A₁ / PC.A₀ * couplingThreshold PC.A₀ PC.p₀ (S.ref j))
@@ -386,8 +388,7 @@ structure IsRunData (𝔇 : RunData S.cubeSystem G) : Prop where
   α₁_eq : ∀ j, 𝔇.c.α₁ j = couplingThreshold PC.Cα₁ PC.q₁ (S.ref j)
   depth_eq : ∀ j, (𝔇.op j).depth = S.cubeSystem.depth PC.admissibleConstants S.ref j
   δ'_eq : ∀ j, (𝔇.op j).δ' = PC.admissibleConstants.opThreshold S.ref
-  δ_eq : ∀ j, 𝔇.δ j =
-    cascadeThreshold L PC.r (couplingThreshold PC.A₀ PC.p₀ (S.ref j)) (S.ref j)
+  δ_eq : ∀ j, 𝔇.δ j = PC.admissibleConstants.cascadeThreshold L S.ref j
   isOldTestsConstants : 𝔇.c.minimiser.IsOldTestsConstants 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc 𝔇.O
   one_le_Km : 1 ≤ 𝔇.Km
 
@@ -405,8 +406,7 @@ theorem exists_isRunData (c₀ : DensityConstants S.cubeSystem G) {O : OldTestsC
                 κs := PC.κs
                 α₀ := fun j ↦ couplingThreshold PC.Cα₀ PC.q₀ (S.ref j)
                 α₁ := fun j ↦ couplingThreshold PC.Cα₁ PC.q₁ (S.ref j) }
-            δ := fun j ↦
-              cascadeThreshold L PC.r (couplingThreshold PC.A₀ PC.p₀ (S.ref j)) (S.ref j)
+            δ := PC.admissibleConstants.cascadeThreshold L S.ref
             O := O
             Km := 1
             op := fun j ↦ { P₀ with
@@ -418,29 +418,6 @@ theorem exists_isRunData (c₀ : DensityConstants S.cubeSystem G) {O : OldTestsC
             s := s }, ?_⟩
   exact ⟨fun _ ↦ rfl, fun _ ↦ rfl, rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl,
     fun _ ↦ rfl, hO, le_rfl⟩
-
-/-- **Run data whose numbers satisfy the Core's hypotheses of the steps exist** (non-vacuity of
-`RunData.IsStepNumbers`; [WL] `prop:construction-admissible`, `thm:densities`, Appendix A; Core
-`thm:inductive` with `thm:minimiser`, `lem:old-tests`, `thm:step-identity`,
-`prop:boundary-change`): for a gauge group with the Lie input and a log radius (Core
-`lem:lie-algebra`, `lem:logarithm`), there are constants of the construction, `γ` small, with a
-tube setting of at least one step which has a history (so that neither quantifier below is
-vacuous), such that every tube setting of them has run data of the tube whose numbers satisfy the
-hypotheses of the step at every order of every history.  [WL] fixes the
-constants other than `γ` (Appendix A) and then takes `γ` small in the sense of `thm:densities`;
-`ParameterConstants` holds `γ` with the conditions `eq:gamma-conditions` and `eq:gamma-depth` on
-it, so the constants are asked for together.  `sorry`: the numbers of `thm:minimiser` and
-`lem:old-tests` for the group, and the smallness of `ε̂_n` against `c₈`, of the tail
-`C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂_n` against `ϑ_n` and of the numbers of `prop:boundary-change`, at the
-couplings of a tube with `γ` small, are not yet derived. -/
-theorem _root_.CoreLean.WilsonLoop.RunData.exists_isStepNumbers (hG : G.LieInput) {r : ℝ}
-    (hr : G.IsLogRadius r) :
-    ∃ (L' : ℕ) (PC' : ParameterConstants L'),
-      (∃ S' : PC'.TubeSetting, 1 ≤ S'.k ∧ ∃ x, S'.tube.IsHistory S'.K S'.k x) ∧
-      ∀ S' : PC'.TubeSetting, ∃ 𝔇 : RunData S'.cubeSystem G, S'.IsRunData 𝔇 ∧
-        ∀ x, S'.tube.IsHistory S'.K S'.k x →
-          ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n := by
-  sorry
 
 /-- **The coefficient `c_{j+1}(h)` of the factor of the step `j + 1`** ([WL] `eq:history-factor`):
 `x_j − x_{j+1} − β_{j+1}(h) − β^c_{j+1}(h)`, with `β j x` the sum of the coefficients of the two
@@ -506,26 +483,42 @@ theorem isPositive_historyDensity (n : ℕ) (hn : n ≤ S.k) :
     (S.historyDensity 𝔇 β x n hn).toDensityExpansion.IsPositive :=
   𝔇.isPositive_run _ _ (Density.isPositive_initial _) n hn
 
+/-- **The terms of the run of a history have component forms whose state is local on the fibres**
+(Core `def:density`(iv), the proof of `lem:step-term`, "The integrand as a function of `V_n`":
+off the Haar block the state reads the fields of the components only,
+`DensityTerm.ComponentForm.StateLocal`).  At the order `0` the term of `ϱ₀` has one
+(`Density.stateLocal_initialTerm`).  `sorry` at the orders `n ≥ 1`: the Core takes it tacitly for
+the terms of a density (ledger #889, a candidate clause of `IsDensityTerm`); the terms of the run
+are formed with the new terms of `Core/StepTermDensity.lean` (debt #920).  Tentative. -/
+theorem exists_stateLocal_componentForm_historyDensity (hR : S.IsRunData 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
+    (i : (S.historyDensity 𝔇 β x n hn).Index) :
+    ∃ f : ((S.historyDensity 𝔇 β x n hn).term i).ComponentForm, f.StateLocal := by
+  rcases n with _ | n
+  · exact ⟨_, Density.stateLocal_initialTerm _⟩
+  · sorry
+
 /-- **The step data of the construction exist along the run of a history** (Core,
 `thm:inductive`, `lem:step-term`; [WL] `prop:construction-admissible`, `thm:densities`): for a
 history of the tube, run data of the tube whose numbers satisfy the Core's hypotheses of the step
 (`RunData.IsStepNumbers`), the density `ϱ^h_n`, `n < k`, has step data of the construction with
-the numbers `O` and `K_m` of the run (`Density.StepData.exists_isConstruction`: its terms have
-component forms whose state off the Haar block reads the fields of the components,
-`def:density`(iv), and the settings the reference families of `thm:fluctuation-coordinates`).
-`sorry`: that the terms of `ϱ^h_n` are terms of a density, from which the component forms come,
-is [WL] `thm:densities` (Core `thm:inductive`); that the state of some component form is local
-on the fibres (`DensityTerm.ComponentForm.StateLocal`) is taken tacitly by the Core (ledger #889,
-a candidate clause of `IsDensityTerm`; it holds for `ϱ₀`, `Density.stateLocal_initialTerm`); and
-the reference families are Core `thm:fluctuation-coordinates`; tentative, since the run is formed
-with the new terms of `Core/StepTermDensity.lean`, whose action and history set are not yet the
-Core's (debt #920). -/
+the numbers `O` and `K_m` of the run (`Density.StepData.exists_isConstruction`), from component
+forms of its terms whose state is local on the fibres
+(`exists_stateLocal_componentForm_historyDensity`, ledger #889) and the numbers of the step.
+`sorry`: the reference families of `thm:fluctuation-coordinates` on `W⁺` at `ε̂ = max {ε_n, δ̄_n}`;
+they exist when `ε' = 2 L² (1 + κ_s) ε̂` is small (`HistoryTests.exists_isStepReferenceFamily`), a
+smallness which `IsStepNumbers` does not yet ask.  Tentative. -/
 theorem exists_isConstruction_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling n) :
     ∃ σ : (S.historyDensity 𝔇 β x n hn.le).StepData 𝔇.c hn,
       σ.O = 𝔇.O ∧ σ.Km = 𝔇.Km ∧ σ.IsConstruction 𝔇.δ := by
-  sorry
+  obtain ⟨a₈, hyp⟩ := hnum.stepIdentityHyp
+  rw [← S.coupling_historyDensity 𝔇 β x n hn.le] at hyp
+  exact Density.StepData.exists_isConstruction _ _ hn
+    (S.exists_stateLocal_componentForm_historyDensity 𝔇 β x hR hx hn.le) 𝔇.O hR.one_le_Km 𝔇.δ
+    hnum.minimiserSetting hR.isOldTestsConstants hyp hnum.le_c₈ hnum.tail_le
+    hnum.usesMeanTransports fun _ _ _ _ _ ↦ sorry
 
 variable (W : GField G (S.cubeSystem.cellNum 0) → ℂ) (hW : Measurable W)
 

@@ -35,8 +35,10 @@ support `W⁺`.
   `eq:relic-data-room` and those of `prop:box-background`, none of which is formalised yet.
   Stated over free numbers they would be placeholders.  So the conclusion of (i), with the numbers
   `δ̄_j` as a parameter, is the property `HistoryTests.HistoryRegular`, which the users of the
-  proposition take as a hypothesis (ledger, `ours/assumed`, a debt until the system of parameters
-  exists).
+  proposition take as a hypothesis.  Along the run of a tube, whose system of parameters exists,
+  the hypotheses are stated and the proposition is the existence of its numbers
+  (`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`,
+  `Proof/HistoryRegularRun.lean`).
 * **The region.**  The data of a label are the data on `W⁺` (`def:history`); the layer `0` is the
   whole torus, where the data need not be regular, so the bound is asked at the plaquettes with
   their corners in `W⁺` (`Label.supportPlus`), as the Core reads it in `lem:step-term` ("regular

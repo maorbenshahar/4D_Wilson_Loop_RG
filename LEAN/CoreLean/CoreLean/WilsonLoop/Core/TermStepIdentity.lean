@@ -39,8 +39,9 @@ at the fibre.
   (a term of a density, or one with a further factor in its integrand, as the numerator of [WL]
   `eq:carried-step`), at almost every fibre, under the hypotheses of `thm:step-identity` on the
   reduced integrand `Φ` (bounded, gauge invariant) and on the data (regular on `W⁺`).
-* `CoreTerm.IsDensityTerm.dataRegular`: the data of a term of a density of an order `n ≥ 1` are
-  regular on `W⁺` by `prop:history-regular`(i).
+* `CoreTerm.dataRegular_of_hasHistory`, `CoreTerm.IsDensityTerm.dataRegular`: the data of a term
+  of an order `n ≥ 1` whose data have a history (a term of a density) are regular on `W⁺` by
+  `prop:history-regular`(i).
 * `Density.IsDensity.complexIntegral_term_eq_integral_regionChangeSum`: the identity of the step
   for a term of a density of an order `n ≥ 1`, with `Φ` bounded and the data regular by
   `prop:history-regular`(i).
@@ -246,17 +247,25 @@ theorem DataRegular.isRegularData_fibre {ε₁ : ℝ} (h : t.DataRegular c ε₁
   rw [← hf.data_fibrePoint]
   exact (h _ hx hχ).mono_set hW
 
-/-- **The data of a term of a density of an order `n ≥ 1` are regular on `W⁺` with the constant
-`δ̄_n`** (Core, the proof of `lem:step-term`, "The identity of the step", from
-`prop:history-regular`(i)): at the fields of the history set the data have a history
-(`IsDensityTerm.hasHistory_of_mem`), and the datum of the layer `n` is the block field
+/-- **The data of a term of an order `n ≥ 1` whose data have a history are regular on `W⁺` with
+the constant `δ̄_n`** (Core, the proof of `lem:step-term`, "The identity of the step", from
+`prop:history-regular`(i)): at the fields of the history set the data have a history (for a term
+of a density, `IsDensityTerm.hasHistory_of_mem`), and the datum of the layer `n` is the block field
 (`DensityTerm.ComponentForm.StateLocal.data_self`), at which `χ_n(Ω_n)` does not vanish. -/
+theorem dataRegular_of_hasHistory {f : t.ComponentForm} (hf : f.StateLocal)
+    (hhist : ∀ x ∈ t.history, t.formation.HasHistory c.historyTests (t.data x)) {δ : ℕ → ℝ}
+    (h : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
+    t.DataRegular c (δ n) := fun x hx hχ ↦
+  h.isRegularData hn hδ t.formation (hhist x hx) (by rwa [hf.data_self x])
+
+/-- **The data of a term of a density of an order `n ≥ 1` are regular on `W⁺` with the constant
+`δ̄_n`** (Core, the proof of `lem:step-term`, from `prop:history-regular`(i);
+`dataRegular_of_hasHistory`). -/
 theorem IsDensityTerm.dataRegular (ht : t.IsDensityTerm c D S) {f : t.ComponentForm}
     (hf : f.StateLocal) {δ : ℕ → ℝ}
     (h : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
-    t.DataRegular c (δ n) := fun x hx hχ ↦
-  h.isRegularData hn hδ t.formation (ht.hasHistory_of_mem x hx)
-    (by rwa [hf.data_self x])
+    t.DataRegular c (δ n) :=
+  dataRegular_of_hasHistory hf ht.hasHistory_of_mem h hn hδ
 
 variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}

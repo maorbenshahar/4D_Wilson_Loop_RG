@@ -34,9 +34,9 @@ It also chooses the step data of the construction for a density, when there are 
 * `Density.stepFactor`, `Density.stepOptFactor`: the factor which the step carries to the new
   terms ([WL] `eq:carried-step`); `Density.rOperationMeanFactor`: the factor which the
   `𝐑`-operation carries, the factor at the base point.
-* `CoreTerm.StepFactorHyp`, `Density.StepData.FactorHyp`: the clauses of the hypotheses of
-  `lem:step-term` with which the step carries a bounded factor; they do not ask the regularity of
-  the data, and hold at the order `0`.
+* `Density.StepData.FactorHyp`: the clauses of the hypotheses of `lem:step-term` with which the
+  step carries a bounded factor (`CoreTerm.StepFactorHyp`, `Core/DensityStep.lean`) at every term;
+  they do not ask the regularity of the data, and hold at the order `0`.
 * `CoreTerm.HasBoxTests`: the integrand carries the tests of the cubes of `𝗌_n` outside
   `W_{n-1}^{∼4}` in the small and old components, the premise of Core `lem:box-tests`.
 
@@ -172,38 +172,6 @@ variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
   {O : OldTestsConstants} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {eMc : ℕ} {hk : n < C.k} {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk}
   {t' : ℝ≥0∞} {W : t.Field → ℂ} (hW : Measurable W)
-
-variable (t c T) in
-/-- **The hypotheses of `lem:step-term` with which the step carries a bounded factor** ([WL]
-`prop:step-identity`, `eq:carried-step`): `Φ` is bounded, the numbers satisfy the hypotheses of
-`prop:boundary-change`, `Λ_n ⊆ W(Ω_{n+1})` for every region, and `ϑ_n ≤ (π/2) C₁₂ ε_n`.  These are
-the clauses of `StepTermHyp` which the bound `|𝖨⟨F⟩| ≤ sup |F| 𝖨` and the identity
-`T(W ϱ) = ⟨F⟩ T ϱ` use (`StepTermHyp.toStepFactorHyp`).  They do not ask the regularity of the
-data (`StepTermHyp.dataRegular`), and so they hold at the order `0` as well, where the data `V₀` of
-`ϱ₀` need not be regular (ledger #891). -/
-structure StepFactorHyp : Prop where
-  /-- `Φ` is bounded. -/
-  bounded : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M
-  /-- The numbers satisfy the hypotheses of `prop:boundary-change`. -/
-  boundaryChange : ∃ B : BoundaryChangeConstants,
-    K.IsBoundaryChangeConstants hr hG eMc O B ∧ c.historyTests.BoundaryChangeNumbers B O n T.ε
-  /-- `Λ_n ⊆ W(Ω_{n+1})` for every region. -/
-  Λ_subset : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites
-  /-- `ϑ_n ≤ (π/2) C₁₂ ε_n`. -/
-  ϑ_le : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)
-
-/-- The hypotheses of `lem:step-term` contain those with which the step carries a factor. -/
-theorem StepTermHyp.toStepFactorHyp (h : t.StepTermHyp c f T t') : t.StepFactorHyp c T :=
-  ⟨h.bounded, h.boundaryChange, h.Λ_subset, h.ϑ_le⟩
-
-/-- Under the hypotheses with which the step carries a factor, the integrand of every new term is
-Borel (`measurable_stepTermIntegrand`). -/
-theorem StepFactorHyp.measurable (h : t.StepFactorHyp c T) (hT : T.HasReferenceFamilies)
-    (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
-    (Λ : Finset (C.r (n + 1) hk).Idx) :
-    Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) :=
-  have ⟨_, hB, hN⟩ := h.boundaryChange
-  t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (h.Λ_subset Ω)
 
 /-- **[WL] `prop:step-identity`: the new term of a positive term with a bounded factor is bounded by
 the new term of the term times the bound of the factor** ("The inner integral is positive, being
