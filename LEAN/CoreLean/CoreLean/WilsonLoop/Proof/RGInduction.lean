@@ -314,7 +314,14 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- `eq:shift-domain` (iii), the free-field pairs (iv), and the minimisers (i), which are gauge
   -- transforms of moved pairs over the base
   have _ := @PairOn.IsMovedPair
+  have _ := @PairOn.IsMoveBy
+  have _ := @IsShiftOfSize.of_scale_le
   have _ := @PairOn.IsFreeFieldPair
+  have _ := @IsFieldOfSize.add
+  -- the remainder of the current of a moved pair is bounded by upstream's `current_remainder`,
+  -- whose moved pairs are ours
+  have _ := @norm_currentRemainder_le
+  have _ := @RetainedSmallField.movedSecond_eq
   have _ := @PairOn.move_ofCurrent_J
   have _ := @RetainedVariational.IsBackgroundFieldOn.ofCurrent_J
   have _ := @ofCurrent_zoneE_J

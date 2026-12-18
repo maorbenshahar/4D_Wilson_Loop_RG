@@ -244,6 +244,7 @@ import CoreLean.WilsonLoop.Core.FieldAverageDomain
 import CoreLean.WilsonLoop.Core.FieldAverageLinear
 import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.FieldComplexification
+import CoreLean.WilsonLoop.Core.FieldSize
 import CoreLean.WilsonLoop.Core.Filling
 import CoreLean.WilsonLoop.Core.FineLiftCritical
 import CoreLean.WilsonLoop.Core.FineMinimiser

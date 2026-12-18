@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CurrentLocality
+import CoreLean.WilsonLoop.Core.FieldSize
 import CoreLean.WilsonLoop.Core.PairSpace
 
 /-!
@@ -22,11 +23,10 @@ moved pairs (the proofs of Core `prop:polarisation`(i) and of `prop:near-derivat
 
 * `CoreLean.WilsonLoop.PairOn.move a hG q 𝐀 ψ'`: the moved pair `(e^{ia𝐀}𝐔, 𝐉')` of
   `eq:moved-pair`, at the spacing `a`.
-* `CoreLean.WilsonLoop.IsShiftOfSize S U X j β ρ 𝐀 ψ'`: the five numbers of `eq:shift-domain` of
-  the field `𝐀` and the function `ψ'`, at the scale `j` on `X` with the transports of the gauge
-  field `U`, are at most `ρ`.
-* `CoreLean.WilsonLoop.PairOn.IsMovedPair`: a pair is a moved pair over another, at the scale `i`
-  with the bound `ρ` (`def:evaluation-pairs`(iii), `ρ = ρ_{2,i}`).
+* `CoreLean.WilsonLoop.PairOn.IsMoveBy`: a pair is the move of another by a field and a function
+  with values in `𝔤^c` whose numbers of `eq:shift-domain` (`IsShiftOfSize`,
+  `Core/FieldSize.lean`) are at most `ρ`; `PairOn.IsMovedPair`: it is so for some field and
+  function, at the scale `i` with the bound `ρ` (`def:evaluation-pairs`(iii), `ρ = ρ_{2,i}`).
 * `CoreLean.WilsonLoop.PairOn.IsFreeFieldPair`: a pair has a free field over another, at the
   scale `i`, with the bound `ρ` of the field and the size `γ` of its second entry
   (`def:evaluation-pairs`(iv), `ρ = ρ_{2,i}`, `γ = ρ_{0,i}/C_J`).
@@ -53,7 +53,10 @@ moved pairs (the proofs of Core `prop:polarisation`(i) and of `prop:near-derivat
   interior bonds of `X` only, and the conditions of the spaces read the second entry there only
   (`def:local-divergence-form`).  `PairOn.move` uses the formula `eq:moved-pair` at every bond of
   `X`, as upstream's `CoreLean.RetainedSmallField.movedPair` does; at a bond which is not interior
-  it reads the configuration continued by `1` (`PairOn.toConfig`).
+  it reads the configuration continued by `1` (`PairOn.toConfig`).  The values there are
+  immaterial, as the Core says of the restricted torus current after `def:regular-terms`: the
+  pair stays in the space along every complex line varying only these values, and the terms are
+  constant on such lines.
 * **The function `ψ'` is free**, as in the Core: for `ψ' = R D^*_𝐔 𝐀` the moved pair is the pair
   with the formal current (`def:formal-current`), and for a field in the Landau gauge `ψ' = 0`.
 * The bounds are those of `def:evaluation-pairs` with general numbers `ρ`, `γ`; the sets of the
@@ -76,12 +79,9 @@ namespace CoreLean
 
 variable {N n : ℕ}
 
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace WilsonLoop
-
-open LatticePaths
 
 variable [NeZero n] {G : GaugeGroup N} {X Y : Finset (Site n)}
 
@@ -201,164 +201,80 @@ theorem restrict_move_U (h : Y ⊆ X) (b : bondsIn Y) :
 
 end PairOn
 
-/-! ### The numbers of `eq:shift-domain` -/
-
-/-- **The five numbers of `eq:shift-domain` are at most `ρ`** (Core `prop:space-stability`), for a
-field `𝐀` and a function `ψ'`, at the scale `j` on `X`, with the transports of the gauge field `U`:
-`a_j ‖𝐀‖_∞`, `a_j² ‖∇_U 𝐀‖_∞`, `a_j² ‖∇_U 𝐀‖^{(j)}_{β,X}`, `a_j² ‖ψ'‖_∞`,
-`a_j² ‖ψ'‖^{(j)}_{β,X}`.  The first differences `(∇_U 𝐀)_{μν}(x) = (D_{U,μ} 𝐀_ν)(x)` have the
-cells of the plaquettes `p_{μν}(x)`, as the components of the forms `K` of
-`def:local-divergence-form`. -/
-structure IsShiftOfSize (S : Scales) (U : Config N S.size) (X : Finset (Site S.size)) (j : ℕ)
-    (β ρ : ℝ) (A : Form1 N S.size) (ψ : Form0 N S.size) : Prop where
-  /-- `a_j ‖𝐀‖_∞ ≤ ρ` on the bonds of `X`. -/
-  A_le : ∀ b ∈ bondsIn X, S.spacing j * ‖A b.1 b.2‖ ≤ ρ
-  /-- `a_j² ‖∇_U 𝐀‖_∞ ≤ ρ` on the plaquettes of `X`. -/
-  grad_le : ∀ x μ ν, plaqCorners x μ ν ⊆ X →
-    S.spacing j ^ 2 * ‖Dfw (S.spacing 0 : ℂ) U μ (A ν) x‖ ≤ ρ
-  /-- `a_j² ‖∇_U 𝐀‖^{(j)}_{β,X} ≤ ρ`. -/
-  grad_holder : HolderBoundOn U X X (S.L ^ j) (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2)
-    (fun i ↦ Dfw (S.spacing 0 : ℂ) U i.1 (A i.2)) (ρ / S.spacing j ^ 2) β
-  /-- `a_j² ‖ψ'‖_∞ ≤ ρ` on the sites of `X`. -/
-  ψ_le : ∀ x ∈ X, S.spacing j ^ 2 * ‖ψ x‖ ≤ ρ
-  /-- `a_j² ‖ψ'‖^{(j)}_{β,X} ≤ ρ`. -/
-  ψ_holder : HolderBoundOn U X X (S.L ^ j) (fun _ : Unit ↦ siteCell) (fun _ ↦ ψ)
-    (ρ / S.spacing j ^ 2) β
-
-namespace IsShiftOfSize
-
-variable {S : Scales} {U : Config N S.size} {X X' : Finset (Site S.size)} {j : ℕ} {β ρ ρ' : ℝ}
-  {A A' : Form1 N S.size} {ψ ψ'' : Form0 N S.size}
-
-omit [NeZero n] in
-/-- The numbers stay bounded by a larger bound. -/
-theorem mono_const (h : IsShiftOfSize S U X j β ρ A ψ) (hρ : ρ ≤ ρ') :
-    IsShiftOfSize S U X j β ρ' A ψ where
-  A_le b hb := (h.A_le b hb).trans hρ
-  grad_le x μ ν hp := (h.grad_le x μ ν hp).trans hρ
-  grad_holder := h.grad_holder.mono_const (div_le_div_of_nonneg_right hρ (by positivity))
-  ψ_le x hx := (h.ψ_le x hx).trans hρ
-  ψ_holder := h.ψ_holder.mono_const (div_le_div_of_nonneg_right hρ (by positivity))
-
-omit [NeZero n] in
-/-- The numbers on `X` bound those on a smaller set. -/
-theorem mono (h : IsShiftOfSize S U X j β ρ A ψ) (hX : X' ⊆ X) :
-    IsShiftOfSize S U X' j β ρ A ψ where
-  A_le b hb := h.A_le b (bondsIn_mono hX hb)
-  grad_le x μ ν hp := h.grad_le x μ ν (hp.trans hX)
-  grad_holder := h.grad_holder.mono hX hX
-  ψ_le x hx := h.ψ_le x (hX hx)
-  ψ_holder := h.ψ_holder.mono hX hX
-
-omit [NeZero n] in
-/-- **The zero field and the zero function** have all five numbers `0 ≤ ρ`. -/
-theorem zero (hρ : 0 ≤ ρ) : IsShiftOfSize S U X j β ρ 0 0 where
-  A_le _ _ := by simpa using hρ
-  grad_le _ _ _ _ := by simpa [Dfw, Ad] using hρ
-  grad_holder := by
-    have : (fun i : Fin 4 × Fin 4 ↦ Dfw (S.spacing 0 : ℂ) U i.1 ((0 : Form1 N S.size) i.2)) =
-        0 := by
-      ext i x : 2
-      simp [Dfw, Ad]
-    rw [this]
-    exact HolderBoundOn.zero (div_nonneg hρ (by positivity))
-  ψ_le _ _ := by simpa using hρ
-  ψ_holder := HolderBoundOn.zero (div_nonneg hρ (by positivity))
-
-omit [NeZero n] in
-/-- **The numbers add**: the five quantities are seminorms. -/
-theorem add (h : IsShiftOfSize S U X j β ρ A ψ) (h' : IsShiftOfSize S U X j β ρ' A' ψ'') :
-    IsShiftOfSize S U X j β (ρ + ρ') (A + A') (ψ + ψ'') where
-  A_le b hb := by
-    rw [Pi.add_apply, Pi.add_apply]
-    exact (mul_le_mul_of_nonneg_left (norm_add_le _ _) (S.spacing_pos j).le).trans
-      (by rw [mul_add]; exact add_le_add (h.A_le b hb) (h'.A_le b hb))
-  grad_le x μ ν hp := by
-    rw [Pi.add_apply, show Dfw (S.spacing 0 : ℂ) U μ (A ν + A' ν) =
-      Dfw (S.spacing 0 : ℂ) U μ (A ν) + Dfw (S.spacing 0 : ℂ) U μ (A' ν) from
-      congrFun ((SequenceOperators.D0L _ U).map_add _ _) μ, Pi.add_apply]
-    exact (mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)).trans
-      (by rw [mul_add]; exact add_le_add (h.grad_le x μ ν hp) (h'.grad_le x μ ν hp))
-  grad_holder := by
-    have e : (fun i : Fin 4 × Fin 4 ↦ Dfw (S.spacing 0 : ℂ) U i.1 ((A + A') i.2)) =
-        (fun i ↦ Dfw (S.spacing 0 : ℂ) U i.1 (A i.2)) +
-          fun i ↦ Dfw (S.spacing 0 : ℂ) U i.1 (A' i.2) := by
-      ext1 i
-      exact congrFun ((SequenceOperators.D0L _ U).map_add _ _) i.1
-    rw [e, add_div]
-    exact h.grad_holder.add h'.grad_holder
-  ψ_le x hx := by
-    rw [Pi.add_apply]
-    exact (mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)).trans
-      (by rw [mul_add]; exact add_le_add (h.ψ_le x hx) (h'.ψ_le x hx))
-  ψ_holder := by
-    rw [add_div]
-    exact h.ψ_holder.add h'.ψ_holder
-
-end IsShiftOfSize
-
 /-! ### The formations of the kinds (iii) and (iv) -/
 
 namespace PairOn
+
+/-- **`q'` is the move of `q` by `(𝐀, ψ')`** in the sets of the constructions (Core
+`def:evaluation-pairs`(iii), `eq:moved-pair`): `𝐀` and `ψ'` take their values in `𝔤^c`, their five
+numbers of `eq:shift-domain` at the scale `i` on `X`, with the transports of the gauge field `U` of
+the base, are at most `ρ`, and `q'` is the moved pair `q.move a₀ hG 𝐀 ψ'`.
+
+The values in `𝔤^c` are asked everywhere, not only on the bonds and sites of `X`, as upstream's
+`RetainedSmallField.space_stability_i` asks them; this is no restriction, since the moved pair and
+the five numbers read `𝐀` and `ψ'` near `X` only, and a field may be changed to `0` elsewhere. -/
+structure IsMoveBy (C : CubeSystem) (hG : G.LieInput) (βd ρ : ℝ) (i : ℕ)
+    {X : Finset (Site C.size)} (U : SupportField G X) (q q' : PairOn N X) (A : Form1 N C.size)
+    (ψ : Form0 N C.size) : Prop where
+  /-- The field has its values in `𝔤^c`. -/
+  A_mem : ∀ μ x, A μ x ∈ G.lieC
+  /-- The function has its values in `𝔤^c`. -/
+  ψ_mem : ∀ x, ψ x ∈ G.lieC
+  /-- The five numbers of `eq:shift-domain` are at most `ρ`. -/
+  size : IsShiftOfSize C.toScales (U.extend 1).toConfig X i βd ρ A ψ
+  /-- `q'` is the moved pair. -/
+  eq : q' = q.move (C.spacing 0) hG A ψ
 
 /-- **A moved pair over a pair** (Core `def:evaluation-pairs`(iii), `eq:moved-pair`): `q'` is the
 move of `q` by a field `𝐀` and a function `ψ'` with values in `𝔤^c` whose five numbers of
 `eq:shift-domain` at the scale `i` on `X`, with the transports of the gauge field `U` of the base,
 are at most `ρ` (`ρ = ρ_{2,i}` in the sets of the constructions). -/
 def IsMovedPair (C : CubeSystem) (hG : G.LieInput) (βd ρ : ℝ) (i : ℕ) {X : Finset (Site C.size)}
-    (U : SupportField G X)
-    (q q' : PairOn N X) : Prop :=
-  ∃ (A : Form1 N C.size) (ψ : Form0 N C.size), (∀ b ∈ bondsIn X, A b.1 b.2 ∈ G.lieC) ∧
-    (∀ x ∈ X, ψ x ∈ G.lieC) ∧ IsShiftOfSize C.toScales (U.extend 1).toConfig X i βd ρ A ψ ∧
-    q' = q.move (C.spacing 0) hG A ψ
+    (U : SupportField G X) (q q' : PairOn N X) : Prop :=
+  ∃ (A : Form1 N C.size) (ψ : Form0 N C.size), q.IsMoveBy C hG βd ρ i U q' A ψ
 
 /-- **A pair with a free field over a pair** (Core `def:evaluation-pairs`(iv)): the first entry of
-`q''` is `e^{ia₀𝐀}` times that of `q`, for a field `𝐀` with values in `𝔤^c` with
-`a_i ‖𝐀‖_∞ ≤ ρ` and `a_i² ‖∇_U 𝐀‖_∞ ≤ ρ` on `X` (`ρ = ρ_{2,i}`), and the second entry of `q''`, with
-values in `𝔤^c`, is of the size `γ` at the scale `i` on `X` with respect to the gauge field `U`
-(`def:local-divergence-form`, `γ = ρ_{0,i}/C_J`). -/
+`q''` is `e^{ia₀𝐀}` times that of `q`, for a field `𝐀` with values in `𝔤^c` of the size `ρ` at the
+scale `i` on `X` (`a_i ‖𝐀‖_∞ ≤ ρ`, `a_i² ‖∇_U 𝐀‖_∞ ≤ ρ`, `ρ = ρ_{2,i}`), and the second entry of
+`q''`, with values in `𝔤^c`, is of the size `γ` at the scale `i` on `X` with respect to the gauge
+field `U` (`def:local-divergence-form`, `γ = ρ_{0,i}/C_J`). -/
 structure IsFreeFieldPair (C : CubeSystem) (G : GaugeGroup N) (βd ρ γ : ℝ) (i : ℕ)
     {X : Finset (Site C.size)} (U : SupportField G X) (q q'' : PairOn N X) (A : Form1 N C.size) :
     Prop where
   /-- `𝐔'' = e^{ia₀𝐀} 𝐔` on the bonds of `X`. -/
-  eq : ∀ b, q''.U b = expU ((I * C.spacing 0) • A b.1.1 b.1.2) * q.U b
+  U_eq : ∀ b, q''.U b = expU ((I * C.spacing 0) • A b.1.1 b.1.2) * q.U b
   /-- The field has its values in `𝔤^c`. -/
   A_mem : ∀ b ∈ bondsIn X, A b.1 b.2 ∈ G.lieC
-  /-- `a_i ‖𝐀‖_∞ ≤ ρ`. -/
-  A_le : ∀ b ∈ bondsIn X, C.spacing i * ‖A b.1 b.2‖ ≤ ρ
-  /-- `a_i² ‖∇_U 𝐀‖_∞ ≤ ρ`. -/
-  grad_le : ∀ x μ ν, plaqCorners x μ ν ⊆ X →
-    C.spacing i ^ 2 * ‖Dfw (C.spacing 0 : ℂ) (U.extend 1).toConfig μ (A ν) x‖ ≤ ρ
+  /-- The field is of the size `ρ`: `a_i ‖𝐀‖_∞ ≤ ρ`, `a_i² ‖∇_U 𝐀‖_∞ ≤ ρ`. -/
+  field_size : IsFieldOfSize C.toScales (U.extend 1).toConfig X i ρ A
   /-- The second entry has its values in `𝔤^c`. -/
   J_mem : ∀ b, q''.J b ∈ G.lieC
   /-- The second entry is of the size `γ` at the scale `i` on `X`. -/
   size : HasDivergenceSize G C.toScales (U.extend 1).toConfig X i βd γ q''.J
 
 variable {C : CubeSystem} {X : Finset (Site C.size)} {hG : G.LieInput} {βd ρ ρ' γ γ' : ℝ} {i : ℕ}
-  {U : SupportField G X}
-  {q q' q'' : PairOn N X}
+  {U : SupportField G X} {q q' q'' : PairOn N X}
 
 /-- **A pair is a moved pair over itself**, by the zero field and the zero function. -/
 theorem isMovedPair_self [NeZero N] (hρ : 0 ≤ ρ) : q.IsMovedPair C hG βd ρ i U q :=
   ⟨0, 0, fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie,
-    fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie, IsShiftOfSize.zero hρ,
-    (move_zero q).symm⟩
+    fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie, IsShiftOfSize.zero hρ, (move_zero q).symm⟩
+
+/-- A move with the bound `ρ` is one with every larger bound. -/
+theorem IsMoveBy.mono {A : Form1 N C.size} {ψ : Form0 N C.size}
+    (h : q.IsMoveBy C hG βd ρ i U q' A ψ) (hρ : ρ ≤ ρ') : q.IsMoveBy C hG βd ρ' i U q' A ψ :=
+  ⟨h.A_mem, h.ψ_mem, h.size.mono_const hρ, h.eq⟩
 
 /-- A moved pair with the bound `ρ` is one with every larger bound. -/
 theorem IsMovedPair.mono (h : q.IsMovedPair C hG βd ρ i U q') (hρ : ρ ≤ ρ') :
     q.IsMovedPair C hG βd ρ' i U q' :=
-  let ⟨A, ψ, hA, hψ, hs, he⟩ := h
-  ⟨A, ψ, hA, hψ, hs.mono_const hρ, he⟩
+  let ⟨A, ψ, h⟩ := h
+  ⟨A, ψ, h.mono hρ⟩
 
 /-- A pair with a free field with the bounds `ρ`, `γ` is one with all larger bounds. -/
 theorem IsFreeFieldPair.mono {A : Form1 N C.size} (h : q.IsFreeFieldPair C G βd ρ γ i U q'' A)
-    (hρ : ρ ≤ ρ') (hγ : γ ≤ γ') : q.IsFreeFieldPair C G βd ρ' γ' i U q'' A where
-  eq := h.eq
-  A_mem := h.A_mem
-  A_le b hb := (h.A_le b hb).trans hρ
-  grad_le x μ ν hp := (h.grad_le x μ ν hp).trans hρ
-  J_mem := h.J_mem
-  size := h.size.mono_const hγ
+    (hρ : ρ ≤ ρ') (hγ : γ ≤ γ') : q.IsFreeFieldPair C G βd ρ' γ' i U q'' A :=
+  ⟨h.U_eq, h.A_mem, h.field_size.mono_const hρ, h.J_mem, h.size.mono_const hγ⟩
 
 end PairOn
 
