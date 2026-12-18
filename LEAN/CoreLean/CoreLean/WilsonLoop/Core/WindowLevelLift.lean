@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
+import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
 import CoreLean.WilsonLoop.Core.OmittedFibres
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
@@ -70,7 +71,8 @@ This file splits the argument, for each of the two parts, into the steps of the 
   invariance under the constant gauge transformations, the vanishing of its polarisation on the
   gradients and its translation invariance (`contDiffAt_windowLevelCurrentTerm`,
   `windowLevelCurrentTerm_comp_adField`, `vanishesOnGradients_windowLevelCurrentTerm`,
-  `isTranslationInvariantCoeff_windowLevelCurrentTerm`; all four **sorried**).
+  `isTranslationInvariantCoeff_windowLevelCurrentTerm`; the first and the third **sorried**, the
+  second and the fourth reduced to the sorried inputs of `Core/LevelCurrentCovariance.lean`).
 * `windowBareLevelFunctional_eq_bareKerFunctional`: the bare level is `bareKerFunctional` along
   `fineTranslationHom`.
 * `windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq`: on the fields invariant under the
@@ -359,14 +361,15 @@ invariant under the gauge transformations with values in `G`"; with step (c) of 
 the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, every level `j ≤ n` and
 every `w ∈ G`, `𝔣_{j+1}(Ad_w B') = 𝔣_{j+1}(B')` for `B'` near `0`.
 
-**Sorried.**  The planned proof: the average over `T_p` commutes with `Ad_w`; the configuration of
-the level in the Landau gauge is covariant, `U^L_{j+1}(Ad_w B') = U^L_{j+1}(B')^w` near `0` (Core
-`thm:background-field` at the trivial base, its uniqueness clause with
-`RetainedVariational.exists_trivialLandauField_spec`, as `levelMinimiserField_adField` for the
-minimiser); and the coset sums of `𝒥^{(j)}` are invariant under the gauge transformations which
-commute with `T_p` (Supplement `S-eq:current-term-determinant`, the operators of the levels at
-`U^w` being conjugate to those at `U` by `Ad_w`, which commutes with `T_p` and so preserves the
-Bloch blocks of the cosets, as for `bareLevelFunctional_toConfig_gauge`). -/
+The average over `T_p` commutes with `Ad_w` (`kerAverage_adField`); the configuration of the
+level in the Landau gauge is covariant, `U^L_{j+1}(Ad_w B') = U^L_{j+1}(B')^w` near `0`
+(`eventually_levelLandauConfig_adField`, **sorried**); and the terms of the current on the cosets
+are invariant under the constant gauge transformations
+(`ZeroCouplingSetting.levelBlochCurrentTerm_gauge_const`: the operators of the levels at `U^w` are
+conjugate to those at `U` by `Ad_w`, which commutes with `T_p`, where the steps read means,
+`eventually_stepTransportsGood_levelLandauConfig`, **sorried**; and the restrictions of
+`log Z^{(j)}` to the blocks are invariant, `levelBlochLogNormalisation_gauge_const`,
+**sorried**). -/
 theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -374,7 +377,16 @@ theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
           (w : G.carrier),
           P.windowLevelCurrentTerm n m q j hj ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
             P.windowLevelCurrentTerm n m q j hj := by
-  sorry
+  filter_upwards [eventually_levelLandauConfig_adField, eventually_isGField_levelLandauConfig,
+    eventually_isRealRegime_levelUnitData_levelLandauConfig,
+    eventually_stepTransportsGood_levelLandauConfig] with P hA hU hR hS n m hm q j hj w
+  have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
+    (planeWave q)).continuous.tendsto' 0 0 (map_zero _)
+  filter_upwards [hk.eventually (hA n m j hj w), hk.eventually (hU n m hm j hj),
+    hk.eventually (hR n m hm j hj), hk.eventually (hS n m j hj)] with B hB hUB hRB hSB
+  rw [Function.comp_apply, windowLevelCurrentTerm, windowLevelCurrentTerm, kerAverage_adField, hB]
+  exact Finset.sum_congr rfl fun O _ ↦ P.levelBlochCurrentTerm_gauge_const _ _ _ hj w hSB O
+    (P.levelBlochLogNormalisation_gauge_const hj _ _ w hUB hRB O)
 
 /-- **The polarisation of the term of the current, read on the level `j + 1`, vanishes on the
 gradients** (Supplement `S-prop:current-total`, "The lift": "its polarisation has the symbol
@@ -405,20 +417,31 @@ represented by its symbol): in the regime, on every torus of the chain which adm
 `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`, the function `𝔣_{j+1}` is
 invariant near `0` under the translations of `T^{(j+1)}`.
 
-**Sorried.**  The planned proof is that of the bare level
-(`isTranslationInvariantCoeff_bareKerFunctional`): the average over `T_p` commutes with the
-translations (`kerAverage_fieldEquiv_translation`), the configuration of the level commutes with
-them near `0` (`levelLandauConfig_translate`), and the coset sums of `𝒥^{(j)}` are invariant under
-the translations of the configuration, which commute with `T_p` and conjugate the operators of the
-levels (as `bareLevelFunctional_translate`, through `sumBlochLevelFunctional_of_isometry`).  Not
-yet in the library: the translation covariance of the operators of all the levels of the chain and
-the invariance of the coset sums of the current under it. -/
+The proof is that of the bare level (`isTranslationInvariantCoeff_bareKerFunctional`): the average
+over `T_p` commutes with the translations (`kerAverage_fieldEquiv_translation`), the configuration
+of the level commutes with them near `0` (`levelLandauConfig_translate`), and the terms of the
+current on the cosets are invariant under the lifts of the translations of `T^{(j+1)}`
+(`ZeroCouplingSetting.levelBlochCurrentTerm_act_liftSymm_translation_inv`: the operators of the
+levels at the moved configuration are conjugate to those at the configuration by translations
+which commute with `T_p`; and the restrictions of `log Z^{(j)}` to the blocks are invariant,
+`levelBlochLogNormalisation_act_liftSymm_translation_inv`, **sorried**). -/
 theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           IsTranslationInvariantCoeff (P.windowLevelCurrentTerm n m q j hj) := by
-  sorry
+  filter_upwards [levelLandauConfig_translate, eventually_isGField_levelLandauConfig,
+    eventually_isRealRegime_levelUnitData_levelLandauConfig] with P hT hU hR n m hm q j hj
+  refine .of_comp_translateBond fun a ↦ ?_
+  have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
+    (planeWave q)).continuous.tendsto' 0 0 (map_zero _)
+  filter_upwards [hk.eventually (hT n m j hj a), hk.eventually (hU n m hm j hj),
+    hk.eventually (hR n m hm j hj)] with B hB hUB hRB
+  rw [← LatticeSymm.fieldEquiv_translation, Function.comp_apply, windowLevelCurrentTerm,
+    windowLevelCurrentTerm, kerAverage_fieldEquiv_translation, hB]
+  exact Finset.sum_congr rfl fun O _ ↦
+    P.levelBlochCurrentTerm_act_liftSymm_translation_inv _ _ _ hj a _ O
+      (P.levelBlochLogNormalisation_act_liftSymm_translation_inv hj _ _ a hUB hRB O)
 
 /-- **The term of the current, read on the level `j + 1`, is a function of the level which its
 symbols read** (Supplement `S-prop:current-total`, "The lift", the hypotheses of

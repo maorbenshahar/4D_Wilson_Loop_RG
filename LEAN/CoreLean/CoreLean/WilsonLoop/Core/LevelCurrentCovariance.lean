@@ -1,0 +1,318 @@
+import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
+
+/-!
+# The terms of the current of the chain at translated and gauge transformed configurations
+
+Supplement `S-sec:symbols` ("Cosets": "every operator above is a translation-covariant function of
+the background"), `S-prop:current-total` ("The lift": "the functional `𝒥^{(j)}` is invariant under
+the gauge transformations with values in `G`") and Step 2 of `S-prop:one-loop-window`: the term
+`𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` of the current of the level `j` of the chain
+on a Bloch block (`levelBlochCurrentTerm`) is unchanged when the configuration of the fine lattice
+is moved by the lift of a translation of `T^{(j+1)}`, or by a gauge transformation whose
+conjugations commute with the translations `T_p` of the cosets, where the normalisation of the
+step on the block is.  The data of the levels at the moved configuration are conjugate to those
+at the configuration (`isLevelConjugate_translate`, `isLevelConjugate_gauge`), so the functionals
+of the levels on the blocks agree (`IsLevelConjugate.blochCurrentTerm_eq`).
+
+The translations of `T^{(J)}` act on every level `T^{(i)}`, `i ≤ J`, of upstream's tower through
+the centres of the cells (`Scales.towerCentreHom`, from `Scales.cellCentreHom`); the steps carry
+them to each other (`Scales.up_towerCentreHom`), and the lift of the translation by `a` to the
+fine lattice is the translation by `towerCentreHom 0 a` of the configuration read on the tower
+(`ZeroCouplingSetting.towerConfig_act_liftSymm_translation_inv`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.Scales.towerCentreHom S hJ i`: the translations of `T^{(J)}` read on the
+  lattice `T^{(i)}` of upstream's tower, `i ≤ J ≤ k`; `0` above `J`.
+
+## Main statements
+
+* `ZeroCouplingSetting.levelBlochCurrentTerm_act_liftSymm_translation_inv`: `𝒥^{(j)}_𝒪` at the
+  lift of a translation of `T^{(j+1)}`.
+* `ZeroCouplingSetting.levelBlochCurrentTerm_gauge`, `levelBlochCurrentTerm_gauge_const`:
+  `𝒥^{(j)}_𝒪` at a gauge transform, and at a constant one.
+* Sorried, the inputs which are not yet in the library:
+  `levelBlochLogNormalisation_act_liftSymm_translation_inv`,
+  `levelBlochLogNormalisation_gauge_const` (the restrictions of `log Z^{(j)}` to the blocks are
+  invariant), `eventually_levelLandauConfig_adField` (the configuration in the Landau gauge is
+  covariant under the constant gauge transformations) and
+  `eventually_stepTransportsGood_levelLandauConfig` (the steps of the levels read means near `0`).
+
+## References
+
+* Supplement `S-sec:symbols` ("Cosets"), `S-eq:current-term`, `S-prop:current-total`,
+  `S-prop:one-loop-window` (Step 2).
+* Core `def:lattices`, `lem:average`(iii), (iv), `thm:background-field`.
+-/
+
+open Filter
+open scoped Topology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open _root_.CoreLean.GaugeGroup MultiscaleAverages StraightExtension
+
+/-! ### The translations of a coarse lattice on the tower -/
+
+namespace Scales
+
+variable (S : Scales) {i J : ℕ}
+
+/-- **The translations of `T^{(J)}` read on the lattice `T^{(i)}` of upstream's tower**
+(Core `def:lattices`; Supplement `S-sec:symbols`, "Cosets"): for `i ≤ J ≤ k`, the point of
+`T^{(i)}` at the centre of the cell of `a ∈ T^{(J)}` (`Scales.cellCentreHom`), which is
+`L^{J-i} a`, read on the lattice `nn i` of the tower; `0` above `J`.  The steps carry the family
+to itself (`up_towerCentreHom`), and on the fine lattice it is the centre of the cell of `a`
+(`towerCentreHom_zero`). -/
+def towerCentreHom (hJ : J ≤ S.k) (i : ℕ) :
+    Site (S.cellNum J) →+ Site (nn S.blockRadius S.mT S.k i) :=
+  if hi : i ≤ J then
+    (Site.castAddEquiv (S.cellNum_eq_nn (hi.trans hJ))).toAddMonoidHom.comp
+      (S.cellCentreHom hi hJ)
+  else 0
+
+/-- `towerCentreHom i a`, `i ≤ J`, is the point of `T^{(i)}` at the centre of the cell of `a`. -/
+theorem towerCentreHom_apply (hJ : J ≤ S.k) (hi : i ≤ J) (a : Site (S.cellNum J)) :
+    S.towerCentreHom hJ i a = (S.cellCentreHom hi hJ a).cast (S.cellNum_eq_nn (hi.trans hJ)) := by
+  simp only [towerCentreHom, hi, ↓reduceDIte]
+  rfl
+
+/-- **The steps carry the translations of `T^{(J)}` on the levels to each other**: `L` times the
+reading on `T^{(i+1)}` is the reading on `T^{(i)}`, `i < J` (`up_cast_cellCentreHom_succ`). -/
+theorem up_towerCentreHom (hJ : J ≤ S.k) (hi : i < J) (a : Site (S.cellNum J)) :
+    up S.blockRadius S.mT S.k i (S.towerCentreHom hJ (i + 1) a) = S.towerCentreHom hJ i a := by
+  rw [S.towerCentreHom_apply hJ hi, S.towerCentreHom_apply hJ hi.le]
+  exact S.up_cast_cellCentreHom_succ hi hJ a
+
+/-- **On the fine lattice the reading of `a` is the centre of its cell**, read on the lattice
+`T^{(0)}` of the tower along `size = nn 0`. -/
+theorem towerCentreHom_zero (hJ : J ≤ S.k) (a : Site (S.cellNum J)) :
+    S.towerCentreHom hJ 0 a = ((S.cells J hJ).centre a).cast S.size_eq_nn := by
+  have hx : S.cellCentreHom (Nat.zero_le J) hJ a =
+      ((S.cells J hJ).centre a).cast S.cellNum_zero.symm :=
+    (S.eq_cellCentreHom_iff.2 (S.centre_cells_zero_cast _)).symm
+  rw [S.towerCentreHom_apply hJ (Nat.zero_le J), hx, Site.cast_cast]
+
+end Scales
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+
+namespace ZeroCouplingSetting
+
+variable (P : ZeroCouplingSetting G L)
+
+/-- **The translations of `T^{(n+1)}` on the tower are the readings of the centres of the top
+lattice** (`Scales.towerCentreHom` at `J = n + 1`). -/
+theorem towerTranslationHom_eq_towerCentreHom (n m : ℕ) :
+    P.towerTranslationHom n m =
+      (P.chainScales n m).towerCentreHom (P.succ_le_chainScales_k m (Fin.last n)) :=
+  rfl
+
+/-! ### The levels at the lift of a translation -/
+
+/-- **The lift of a translation of `T^{(J)}` translates the configuration read on the tower** by
+the centre of the cell of its vector (`CubeGrid.act_liftSymm_translation_inv`,
+`Scales.towerCentreHom_zero`). -/
+theorem towerConfig_act_liftSymm_translation_inv {n m J : ℕ} (hJ : J ≤ (P.chainScales n m).k)
+    (a : Site ((P.chainScales n m).cellNum J)) (U : Config N (P.chainScales n m).size) :
+    P.towerConfig n m (AverageHolo.act (((P.chainScales n m).cells J hJ).liftSymm
+        (LatticeSymm.translation a))⁻¹.bond U) =
+      translate (P.towerConfig n m U) ((P.chainScales n m).towerCentreHom hJ 0 a) := by
+  have e := CubeGrid.act_liftSymm_translation_inv ((P.chainScales n m).cells J hJ) a U
+  rw [towerConfig, e, Config.cast_translate, Scales.towerCentreHom_zero]
+
+variable {H : Type*} [AddCommGroup H]
+
+/-- **The data of the levels `i ≤ J` at the lift of a translation of `T^{(J)}` are conjugate to
+those at `U`** (Supplement `S-sec:symbols`, "Cosets"; `isLevelConjugate_translate` along the
+readings of the centres `Scales.towerCentreHom`), for every family `ψ` of translations of the
+levels through which the cosets are taken. -/
+theorem isLevelConjugate_act_liftSymm_translation_inv {n m J : ℕ}
+    (hJ : J ≤ (P.chainScales n m).k) (a : Site ((P.chainScales n m).cellNum J))
+    (U : Config N (P.chainScales n m).size) (ψ : ∀ i, H →+ Site (P.levelSize n m i))
+    (ψ₀ : AddChar H ℂ) :
+    IsLevelConjugate (fun i ↦ bondTranslationRep (ψ i) G.lieInput_of_compactSpace)
+      (fun i ↦ siteTranslationRep (ψ i) G.lieInput_of_compactSpace) ψ₀ J
+      (P.chainGaugeInvariantHessian n m U)
+      (P.chainGaugeInvariantHessian n m (AverageHolo.act (((P.chainScales n m).cells J hJ).liftSymm
+        (LatticeSymm.translation a))⁻¹.bond U))
+      (P.chainLevelGaugeAction n m U)
+      (P.chainLevelGaugeAction n m (AverageHolo.act (((P.chainScales n m).cells J hJ).liftSymm
+        (LatticeSymm.translation a))⁻¹.bond U))
+      (P.chainLevelStep n m U)
+      (P.chainLevelStep n m (AverageHolo.act (((P.chainScales n m).cells J hJ).liftSymm
+        (LatticeSymm.translation a))⁻¹.bond U)) := by
+  have hc := isLevelConjugate_translate G.lieInput_of_compactSpace ψ ψ₀
+    (inN := Average.InBall P.r) (log := Average.logU) hJ ((P.chainScales n m).towerCentreHom hJ)
+    (fun i hi a ↦ (P.chainScales n m).up_towerCentreHom hJ hi a) (P.towerConfig n m U) a
+  rw [← P.towerConfig_act_liftSymm_translation_inv hJ a U] at hc
+  exact hc
+
+variable [Fintype H]
+
+/-- **The term of the current on a block at the lift of a translation of `T^{(j+1)}`**
+(Supplement `S-sec:symbols`, "Cosets", and Step 2 of `S-prop:one-loop-window`): if the
+restriction of `log Z^{(j)}` to the block `O` is unchanged by the lift of the translation by `a`,
+so is `𝒥^{(j)}_O = log Z^{(j)}_O - (F_{j+1,O} - F_{j,O})`, the data of the levels `i ≤ j + 1` at
+the moved configuration being conjugate to those at `U`
+(`isLevelConjugate_act_liftSymm_translation_inv`). -/
+theorem levelBlochCurrentTerm_act_liftSymm_translation_inv {n m : ℕ}
+    (φ : ∀ j : ℕ, H →+ Site ((P.chainScales n m).cellNum (j + 1)))
+    (ψ : ∀ j, H →+ Site (P.levelSize n m j)) (ψ₀ : AddChar H ℂ) {j : ℕ} (hj : j ≤ n)
+    (a : Site ((P.chainScales n m).cellNum (j + 1))) (U : Config N (P.chainScales n m).size)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀))
+    (hlog : P.levelBlochLogNormalisation n m j hj (φ j) ψ₀
+        (AverageHolo.act (((P.chainScales n m).cells (j + 1)
+          (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)).liftSymm
+            (LatticeSymm.translation a))⁻¹.bond U) O =
+      P.levelBlochLogNormalisation n m j hj (φ j) ψ₀ U O) :
+    P.levelBlochCurrentTerm n m φ ψ ψ₀ (AverageHolo.act (((P.chainScales n m).cells (j + 1)
+        (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)).liftSymm
+          (LatticeSymm.translation a))⁻¹.bond U) j O =
+      P.levelBlochCurrentTerm n m φ ψ ψ₀ U j O :=
+  (P.isLevelConjugate_act_liftSymm_translation_inv _ a U ψ ψ₀).blochCurrentTerm_eq
+    (fun _ ↦ isUnitary_bondTranslationRep) le_rfl (by simpa only [hj, ↓reduceDIte] using hlog)
+
+/-- **The restriction of `log Z^{(j)}` to a block is invariant under the lifts of the translations
+of `T^{(j+1)}`** (Supplement `S-sec:symbols`, "Cosets"; Step 2 of `S-prop:one-loop-window`): at a
+gauge field `U` with values in `G` whose data of the step are in the real regime.
+
+**Sorried.**  The planned proof: the data of the step at the moved configuration are the
+pull-backs of those at `U` along the translation of `T^{(j+1)}` (`config_torusUnitData_act`,
+`unitForm_torusUnitData_act`), so that the central map and the form `Γ` on the star bonds at the
+moved configuration are conjugate to those at `U` by the translation of the functions on the bonds,
+which commutes with `T_p`; the determinant of a Bloch block and the Gaussian integral on it are
+invariant under such a conjugation.  Not yet in the library: the two-data form of
+`centralMap_coarseRep` and `starGammaOf_commute_starRep` (the pull-back of the maps between two
+data, not only the invariance of invariant data). -/
+theorem levelBlochLogNormalisation_act_liftSymm_translation_inv {n m j : ℕ} (hj : j ≤ n)
+    (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
+    (a : Site ((P.chainScales n m).cellNum (j + 1))) {U : Config N (P.chainScales n m).size}
+    (hU : LatticeKappa.IsGField G U)
+    (hR : (P.levelUnitData n m j hj U).IsRealRegime G.lieInput_of_compactSpace)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    P.levelBlochLogNormalisation n m j hj φ ψ₀
+        (AverageHolo.act (((P.chainScales n m).cells (j + 1)
+          (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)).liftSymm
+            (LatticeSymm.translation a))⁻¹.bond U) O =
+      P.levelBlochLogNormalisation n m j hj φ ψ₀ U O := by
+  sorry
+
+/-! ### The levels at a gauge transform -/
+
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- **The term of the current on a block at a gauge transform** (Supplement
+`S-prop:current-total`, "The lift"; `S-prop:bare-polarisation`, Step 4, at every level): for a
+gauge transformation `u` with values in `G` whose conjugations of the levels `i ≤ j + 1` commute
+with the translations `T_p` (`hu`), at a configuration whose steps below `j + 1` read means, if
+the restriction of `log Z^{(j)}` to the block `O` is unchanged by `u`, so is `𝒥^{(j)}_O`
+(`isLevelConjugate_gauge`). -/
+theorem levelBlochCurrentTerm_gauge {n m : ℕ}
+    (φ : ∀ j : ℕ, H →+ Site ((P.chainScales n m).cellNum (j + 1)))
+    (ψ : ∀ j, H →+ Site (P.levelSize n m j)) (ψ₀ : AddChar H ℂ) {j : ℕ} (hj : j ≤ n)
+    {U : Config N (P.chainScales n m).size} (u : Site (P.chainScales n m).size → G.carrier)
+    (hU : StepTransportsGood (Average.InBall P.r) Average.logU (P.towerConfig n m U) (j + 1))
+    (hu : ∀ i ≤ j + 1, ∀ t ∈ ψ₀.ker, ∀ x,
+      LieSpace.adHom G.lieInput_of_compactSpace (u ((SFCov.ups _ _ _ i (x + ψ i t)).cast
+          (P.chainScales n m).size_eq_nn.symm)) =
+        LieSpace.adHom G.lieInput_of_compactSpace
+          (u ((SFCov.ups _ _ _ i x).cast (P.chainScales n m).size_eq_nn.symm)))
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀))
+    (hlog : P.levelBlochLogNormalisation n m j hj (φ j) ψ₀ (U.gauge fun x ↦ (u x : GLN)) O =
+      P.levelBlochLogNormalisation n m j hj (φ j) ψ₀ U O) :
+    P.levelBlochCurrentTerm n m φ ψ ψ₀ (U.gauge fun x ↦ (u x : GLN)) j O =
+      P.levelBlochCurrentTerm n m φ ψ ψ₀ U j O := by
+  have e : P.towerConfig n m (U.gauge fun x ↦ (u x : GLN)) =
+      (P.towerConfig n m U).gauge fun y ↦
+        (u (y.cast (P.chainScales n m).size_eq_nn.symm) : GLN) :=
+    Config.cast_gauge _ _ _
+  have hc := isLevelConjugate_gauge G.lieInput_of_compactSpace P.r (P.towerConfig n m U)
+    (fun y ↦ u (y.cast (P.chainScales n m).size_eq_nn.symm)) ψ ψ₀
+    (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩) hU hu
+  rw [← e] at hc
+  exact hc.blochCurrentTerm_eq (fun _ ↦ isUnitary_bondTranslationRep) le_rfl
+    (by simpa only [hj, ↓reduceDIte] using hlog)
+
+/-- **The term of the current on a block at a constant gauge transform** (Supplement
+`S-prop:current-total`, "The lift"): `levelBlochCurrentTerm_gauge` at `u = w`, whose conjugation
+commutes with all the translations. -/
+theorem levelBlochCurrentTerm_gauge_const {n m : ℕ}
+    (φ : ∀ j : ℕ, H →+ Site ((P.chainScales n m).cellNum (j + 1)))
+    (ψ : ∀ j, H →+ Site (P.levelSize n m j)) (ψ₀ : AddChar H ℂ) {j : ℕ} (hj : j ≤ n)
+    {U : Config N (P.chainScales n m).size} (w : G.carrier)
+    (hU : StepTransportsGood (Average.InBall P.r) Average.logU (P.towerConfig n m U) (j + 1))
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀))
+    (hlog : P.levelBlochLogNormalisation n m j hj (φ j) ψ₀ (U.gauge fun _ ↦ (w : GLN)) O =
+      P.levelBlochLogNormalisation n m j hj (φ j) ψ₀ U O) :
+    P.levelBlochCurrentTerm n m φ ψ ψ₀ (U.gauge fun _ ↦ (w : GLN)) j O =
+      P.levelBlochCurrentTerm n m φ ψ ψ₀ U j O :=
+  P.levelBlochCurrentTerm_gauge φ ψ ψ₀ hj (fun _ ↦ w) hU (fun _ _ _ _ _ ↦ rfl) O hlog
+
+/-- **The restriction of `log Z^{(j)}` to a block is invariant under the constant gauge
+transformations with values in `G`** (Supplement `S-prop:current-total`, "The lift"): at a gauge
+field `U` with values in `G` whose data of the step are in the real regime.
+
+**Sorried.**  The planned proof: the data of the step at `U^w` are those at `U` transformed by the
+constant `w` (`current_gauge_of_mem_carrier`, `DomainSeq.stepData_gauge`), so that the central map
+and the form `Γ` on the star bonds at `U^w` are conjugate to those at `U` by `Ad_w` on the
+functions on the bonds (as in `isRealRegime_torusUnitData_gauge_iff`), which is orthogonal and
+commutes with `T_p`; the determinant of a Bloch block and the Gaussian integral on it are
+invariant under such a conjugation.  Not yet in the library: the conjugation of the Bloch blocks of
+the central map and of `Γ` between two data. -/
+theorem levelBlochLogNormalisation_gauge_const {n m j : ℕ} (hj : j ≤ n)
+    (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ) (w : G.carrier)
+    {U : Config N (P.chainScales n m).size} (hU : LatticeKappa.IsGField G U)
+    (hR : (P.levelUnitData n m j hj U).IsRealRegime G.lieInput_of_compactSpace)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    P.levelBlochLogNormalisation n m j hj φ ψ₀ (U.gauge fun _ ↦ (w : GLN)) O =
+      P.levelBlochLogNormalisation n m j hj φ ψ₀ U O := by
+  sorry
+
+end ZeroCouplingSetting
+
+/-! ### The configuration in the Landau gauge near `0` -/
+
+/-- **The configuration in the Landau gauge is covariant under the constant gauge
+transformations** (Core `thm:background-field` at the trivial base, with its uniqueness clause;
+Supplement `S-prop:current-total`, "The lift"): in the regime, on every torus of the chain, at
+every level `j + 1 ≤ n + 1` and for every `w ∈ G`, `U_{j+1}(Ad_w B) = U_{j+1}(B)^w` for `B` near
+`0`.
+
+**Sorried.**  The planned proof is that of `levelLandauConfig_translate`, with the constant gauge
+transformation in place of the translation: `Ad_w` moves the rows of `B` to the rows of `Ad_w B`,
+the conjugate by `w` of the chosen trivial Landau family is again a trivial Landau family (the
+operators of the Landau gauge, the averages and the remainder of the constraint are covariant at
+the trivial pair), so it agrees with `trivialLandauField` near `0`
+(`RetainedVariational.exists_trivialLandauField_spec`, its uniqueness clause), and
+`e^{i Ad_w X} = w e^{iX} w⁻¹`.  Not yet in the library: the covariance of the Landau critical
+fields under the constant gauge transformations. -/
+theorem eventually_levelLandauConfig_adField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n) (w : G.carrier),
+      ∀ᶠ B in 𝓝 0, P.levelLandauConfig n m j hj (adField G.lieInput_of_compactSpace _ w B) =
+        (P.levelLandauConfig n m j hj B).gauge fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  sorry
+
+/-- **The steps of the levels at the configuration in the Landau gauge read means, near `0`**
+(Core `lem:average-domain`(ii), `lem:group-mean`): in the regime, on every torus of the chain, at
+every level `j + 1 ≤ n + 1`, the transports which the steps of the levels `i ≤ j` read at
+`U_{j+1}(B)` are means for `B` near `0` (`MultiscaleAverages.StepTransportsGood`).
+
+**Sorried.**  The planned proof: the averaged configurations `M^i(U_{j+1}(B))` tend to `1` as
+`B → 0`, as for the last level (`eventually_tendsto_Mpow_chainLandauConfig`, from the analyticity
+of the Landau field of the rows at `0` and `MultiscaleAverages.analyticAt_Mpow_inBall_apply`), and
+the conditions `RelativeAverage.GoodAt` and `RelativeAverage.LoopsGood` are strict inequalities on
+finitely many functions of the configuration which are continuous at `1`, where they hold
+(`MultiscaleAverages.stepTransportsGood_one`).  Not yet in the library: the limit of the averaged
+configurations at the levels below the last, and the continuity of the quotients, the relative
+exponents and the loops at `1`. -/
+theorem eventually_stepTransportsGood_levelLandauConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
+      ∀ᶠ B in 𝓝 0, StepTransportsGood (Average.InBall P.r) Average.logU
+        (P.towerConfig n m (P.levelLandauConfig n m j hj B)) (j + 1) := by
+  sorry
+
+end CoreLean.WilsonLoop

@@ -259,10 +259,8 @@ the constant gauge transformations commute with the translations (`bareLevelFunc
 theorem bareKerFunctional_comp_adField (φ : H →+ Site K) (ψ₀ : AddChar H ℂ) (w : G.carrier) :
     bareKerFunctional hG φ ψ₀ ∘ adField hG _ w = bareKerFunctional hG φ ψ₀ := by
   funext b
-  have hP : kerAverage _ φ ψ₀ (adField hG _ w b) = adField hG _ w (kerAverage _ φ ψ₀ b) := by
-    funext c
-    simp only [kerAverage, fieldMatrixMap_apply, adField_apply, map_sum, map_smul]
-  rw [Function.comp_apply, bareKerFunctional, bareKerFunctional, hP, expField_one_adField,
+  rw [Function.comp_apply, bareKerFunctional, bareKerFunctional, kerAverage_adField,
+    expField_one_adField,
     bareLevelFunctional_toConfig_gauge hG φ ψ₀ _ (u := fun _ ↦ w) fun _ _ _ ↦ rfl]
 
 /-- **The first-order coefficient of `F_0` at `U = 1` vanishes** (Supplement

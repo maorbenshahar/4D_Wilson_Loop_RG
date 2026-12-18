@@ -255,6 +255,21 @@ theorem kerAverage_fieldEquiv_translation (φ : H →+ Site K) (ψ₀ : AddChar 
       (LatticeSymm.translation a).fieldEquiv E (kerAverage E φ ψ₀ B) :=
   fieldMatrixMap_translationAverage_fieldEquiv_translation _ a B
 
+/-- **The average over `φ(ker ψ₀)` commutes with a linear map of the values**, applied at every
+bond: `⟨T ∘ B⟩ = T ∘ ⟨B⟩`. -/
+theorem kerAverage_comp_linearMap (φ : H →+ Site K) (ψ₀ : AddChar H ℂ) (T : E →ₗ[ℝ] E)
+    (B : Fin 4 × Site K → E) :
+    kerAverage E φ ψ₀ (T ∘ B) = T ∘ kerAverage E φ ψ₀ B := by
+  funext c
+  simp only [kerAverage, fieldMatrixMap_apply, Function.comp_apply, map_sum, map_smul]
+
+/-- **The average over `φ(ker ψ₀)` commutes with the constant gauge transformations** of the
+fields, `⟨Ad_w B⟩ = Ad_w ⟨B⟩` (`kerAverage_comp_linearMap`). -/
+theorem kerAverage_adField {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) (φ : H →+ Site K)
+    (ψ₀ : AddChar H ℂ) (w : G.carrier) (B : Fin 4 × Site K → GaugeGroup.LieSpace hG) :
+    kerAverage _ φ ψ₀ (adField hG _ w B) = adField hG _ w (kerAverage _ φ ψ₀ B) :=
+  kerAverage_comp_linearMap φ ψ₀ (GaugeGroup.LieSpace.adHom hG w).toLinearEquiv.toLinearMap B
+
 end KerAverage
 
 end CoreLean.WilsonLoop
