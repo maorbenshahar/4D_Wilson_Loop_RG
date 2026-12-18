@@ -213,6 +213,7 @@ import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
+import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.FaceSpread
 import CoreLean.WilsonLoop.Core.FamilyInsertions
 import CoreLean.WilsonLoop.Core.FamilyPlaces

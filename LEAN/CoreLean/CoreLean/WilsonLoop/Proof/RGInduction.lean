@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.Proof.ConstructionSystem
 import CoreLean.WilsonLoop.Proof.ConditionalWord
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.WLConstruction
+import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Proof.TermPolarisation
 
 /-!
@@ -302,6 +303,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @TermConstants.HasPolarisationDecay.hasKernelDecay.{0}
   have _ := @TermConstants.HasPolarisationDecay.norm_torusMoment_le.{0}
   have _ := @RegularFamily.minimalCoeff_eq_torusMoment_torusBackground
+  -- the sets `𝔓` at which those constants are asked are formed from the pairs of the
+  -- constructions of Core `def:evaluation-pairs`, which satisfy its explicit conditions (E1)–(E4)
+  -- and so lie in the spaces of several scales, invariantly under the gauge transformations
+  have _ := @IsLayerPairRep.mem_layerPairSpace_of_plusBounds
+  have _ := @IsLayerPairRep.plusBounds_of_scaledBounds
+  have _ := @IsLayerPairRep.gauge
   sorry
 
 end WilsonLoop
