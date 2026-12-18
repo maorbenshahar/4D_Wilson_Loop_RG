@@ -21,7 +21,6 @@ injective symbol of the gradient (`RealForm.isPosDef_adjoint_comp_self`).
 
 * `RealForm.isPosDef_one`, `RealForm.isPosDef_adjoint_comp_self`: `1` and `T^* T` for injective
   `T` are positive definite.
-* `RealForm.injective_adjoint_of_surjective`: the adjoint of a surjective map is injective.
 * `RealForm.sesqExtend_piLp_inner_prod_apply`: the extended inner product of the functions on
   `ι × X` is the sum of those of the slices.
 * `RealForm.adjoint_prodSndMap`, `RealForm.IsPosDef.prodSndMap`: the adjoint of a map acting on
@@ -55,18 +54,6 @@ theorem isPosDef_adjoint_comp_self {T : V →ₗ[ℂ] V'} (hT : Injective T) :
     e.IsPosDef (e.adjoint e' T ∘ₗ T) := by
   have h := (e'.isPosDef_one).adjoint_comp_comp (e := e) hT
   rwa [Module.End.one_eq_id, LinearMap.id_comp] at h
-
-variable {e e'} in
-/-- **The adjoint of a surjective map is injective**: if `T^* (T x) = 0` then
-`b'(T x, T x) = b(x, T^* T x) = 0` (`isAdjointPair_adjoint`), so `T x = 0`
-(`sesqExtend_inner_self_eq_zero`). -/
-theorem injective_adjoint_of_surjective {T : V →ₗ[ℂ] V'} (hT : Surjective T) :
-    Injective (e.adjoint e' T) := by
-  refine (injective_iff_map_eq_zero _).2 fun y hy ↦ ?_
-  obtain ⟨x, rfl⟩ := hT y
-  have h := e.isAdjointPair_adjoint e' T x (T x)
-  rw [hy, map_zero] at h
-  exact e'.sesqExtend_inner_self_eq_zero.1 h
 
 end PosDef
 

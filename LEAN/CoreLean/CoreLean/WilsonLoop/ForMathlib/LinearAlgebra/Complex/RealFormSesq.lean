@@ -46,7 +46,8 @@ adjoint of the extension of a real map is the extension of its adjoint
 * `RealForm.adjoint_adjoint`, `RealForm.adjoint_id`, `RealForm.adjoint_comp`: the adjoint is an
   involution reversing composition; `RealForm.isUnit_adjoint_iff`, `RealForm.adjoint_ringInverse`:
   it commutes with the inverse.
-* `RealForm.ker_adjoint_comp_self`: `T*T` and `T` have the same kernel.
+* `RealForm.ker_adjoint_comp_self`: `T*T` and `T` have the same kernel;
+  `RealForm.injective_adjoint_of_surjective`: the adjoint of a surjective map is injective.
 * `RealForm.sesqExtend_piLp_inner`: on the functions with values in a real form, the extension of
   the inner product of `PiLp 2` is the sum over the points of the extended inner product
   (`LinearMap.piSum`).
@@ -328,6 +329,18 @@ theorem ker_adjoint_comp_self (T : V →ₗ[ℂ] V') :
   rw [LinearMap.mem_ker, LinearMap.comp_apply] at hx
   rw [LinearMap.mem_ker, ← e'.sesqExtend_inner_self_eq_zero, e.isAdjointPair_adjoint e' T, hx,
     map_zero]
+
+variable {e e'} in
+/-- **The adjoint of a surjective map is injective**: if `T^* (T x) = 0` then
+`b'(T x, T x) = b(x, T^* T x) = 0` (`isAdjointPair_adjoint`), so `T x = 0`
+(`sesqExtend_inner_self_eq_zero`). -/
+theorem injective_adjoint_of_surjective {T : V →ₗ[ℂ] V'} (hT : Function.Surjective T) :
+    Function.Injective (e.adjoint e' T) := by
+  refine (injective_iff_map_eq_zero _).2 fun y hy ↦ ?_
+  obtain ⟨x, rfl⟩ := hT y
+  have h := e.isAdjointPair_adjoint e' T x (T x)
+  rw [hy, map_zero] at h
+  exact e'.sesqExtend_inner_self_eq_zero.1 h
 
 end Inner
 
