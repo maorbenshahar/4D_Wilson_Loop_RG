@@ -153,6 +153,14 @@ theorem fluctDomain_mono {a a' : ℝ} (h : a ≤ a') :
     fluctDomain hG (β := β) g a ⊆ fluctDomain hG g a' :=
   fun _ hA b ↦ (hA b).trans h
 
+/-- **The scaled fluctuation `g A` of a fluctuation with `g ‖A(b)‖ ≤ a` has `‖g A(b)‖ ≤ a`** at
+every bond, for `g ≥ 0`: the variable `B̃ = g A` of the coordinates of a step lies in the ball of
+radius `a` (`thm:fluctuation-coordinates`). -/
+theorem norm_val_smul_le_of_mem_fluctDomain {a : ℝ} (hg : 0 ≤ g) (hA : A ∈ fluctDomain hG g a)
+    (b : β) : ‖val (g • A b)‖ ≤ a := by
+  rw [map_smul, norm_smul, Real.norm_of_nonneg hg]
+  exact hA b
+
 /-- **`𝒜` contains the fluctuations with `g ‖A‖_∞ ≤ a`**, for `a < 1/160`. -/
 theorem fluctDomain_subset_boundaryDomain {a : ℝ} (ha : a < 1 / 160) :
     fluctDomain hG (β := β) g a ⊆ boundaryDomain g :=

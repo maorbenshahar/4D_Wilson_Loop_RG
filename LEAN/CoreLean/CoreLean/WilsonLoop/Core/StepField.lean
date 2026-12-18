@@ -474,10 +474,8 @@ coordinates, for `g_n ≥ 0` and `a ≥ 0`: the domain of the integral over `A` 
 theorem norm_lieForm_stepScaledFluct_le {g a : ℝ} (hg : 0 ≤ g) (ha : 0 ≤ a)
     {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
     (hA : A ∈ fluctDomain H.cubeTest.hG g a) :
-    ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a := by
-  refine (norm_lieForm_le_iff ha).2 fun b ↦ ?_
-  rw [stepScaledFluct_apply, map_smul, norm_smul, Real.norm_of_nonneg hg]
-  exact hA _
+    ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a :=
+  (norm_lieForm_le_iff ha).2 fun _ ↦ norm_val_smul_le_of_mem_fluctDomain hg hA _
 
 variable {ℓ hLR Ω W V} in
 /-- **The field `eq:step-field` is continuous** (Core, `thm:fluctuation-coordinates`(iii)) in the

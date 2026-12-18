@@ -32,7 +32,10 @@ namespace ProbabilityTheory
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [MeasureSpace E]
 
 /-- **The Gaussian measure of a form is a probability measure or zero** (`gaussianOfForm`, a
-tilted measure), so it is finite. -/
+tilted measure), so it is finite.
+
+TODO: move next to `isProbabilityMeasure_gaussianOfForm` (`GaussianForm.lean`) the next time that
+file is edited; it is kept here because that file has some four hundred downstream modules. -/
 instance isZeroOrProbabilityMeasure_gaussianOfForm (Q : QuadraticForm ℝ E) :
     IsZeroOrProbabilityMeasure (gaussianOfForm Q) := by
   rw [gaussianOfForm_def]
