@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelStepTranslation
+import CoreLean.WilsonLoop.Core.StepOperatorsWith
 import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 
 /-!
@@ -202,6 +203,10 @@ theorem eventually_isCosetAnalyticForm_stepBlockForm [ConnectedSpace G.carrier] 
   have _ := @CompressedInverse.analyticAt_cinv_apply.{0, 0}
   have _ := @CompressedInverse.analyticAt_rop_apply.{0, 0, 0}
   have _ := @PairConcrete.analyticAt_symOp_apply.{0, 0}
+  -- the regular gauge parameter `φ̃ = (D^*D + Σ)⁻¹ D^*`, invertible at `U = 1`, with which
+  -- `G₁(U, J(U)) = G₁` still holds
+  have _ := @SequenceOperators.isUnit_ckern_lap_add_sumConst_one
+  have _ := @PairConcrete.Data.ckern_stepG1InvWith_gaugeParameterReg_current
   sorry
 
 /-- **The Landau configurations along an analytic family of fields through `0` form an analytic
