@@ -13,8 +13,8 @@ the symbol at the plane wave of `q` of the coset sum is `|T^{(k)}|⁻¹` times t
 on the field `V` of the level which the plane wave induces (`levelField`), with the symbols of the
 functionals of the level formed with the cosets of `p` (`windowLevelCurrentTerm`,
 `windowBareLevelFunctional`).  At the level `0` this is proved along the lift in the Landau gauge
-(`ZeroCouplingSetting.landauLift`, whose derivative `S-lem:level-lift`(ii) is sorried); at the
-levels `j + 1` it is **sorried**.
+(`ZeroCouplingSetting.landauLift`, whose derivative is `S-lem:level-lift`(ii),
+`exists_fderiv_landauLift_eq_piExtend`); at the levels `j + 1` it is **sorried**.
 
 ## Main statements
 
@@ -160,7 +160,8 @@ fixes it: the bare part of the window is the bare level along the lift, at `P_q 
 (`bareKerFunctional`, `windowBareLevelFunctional_eq_bareKerFunctional`) is invariant under the
 constant gauge transformations, so that the chain rule reads its polarisation on
 `DB_0(0) B = a₀ A_* + dω` (`polarisationForm_comp_of_fderiv_eq_piExtend`,
-`exists_fderiv_landauLift_eq_piExtend`, `S-lem:level-lift`(ii), sorried); the gradient drops out
+`exists_fderiv_landauLift_eq_piExtend`, `S-lem:level-lift`(ii), through the uniqueness
+`DomainSeq.bondGradient_eq_zero_of_inLandauGauge_oneC`); the gradient drops out
 (`vanishesOnGradients_bareKerFunctional`), `a₀ A_*` is the field `V_0` of the level `0`
 (`Scales.bondField_levelField`), and the bare level is translation invariant
 (`isTranslationInvariantCoeff_bareKerFunctional`), so that its polarisation is the form of its
