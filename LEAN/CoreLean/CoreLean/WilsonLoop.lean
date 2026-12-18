@@ -804,6 +804,7 @@ import CoreLean.WilsonLoop.Core.VariationalCovariance
 import CoreLean.WilsonLoop.Core.VertexCalculus
 import CoreLean.WilsonLoop.Core.VertexCalculusAdd
 import CoreLean.WilsonLoop.Core.VertexFamily
+import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 import CoreLean.WilsonLoop.Core.VertexInverse
 import CoreLean.WilsonLoop.Core.VertexNumerator
 import CoreLean.WilsonLoop.Core.VertexSymbols

@@ -30,6 +30,8 @@ second order terms of a covariant family, as used for the one-loop integrands of
   `Representation.IsCovariantNear.neg`, `Representation.IsCovariantNear.sub`,
   `Representation.IsCovariantNear.add_const`: the composites, sums and differences of covariant
   families, and their sums with intertwining maps, are covariant.
+* `Representation.IsCovariantNear.isIntertwiningMap_apply_zero`: the value at `0` of a family
+  covariant near `0` commutes with the representations.
 -/
 
 open scoped Topology
@@ -143,5 +145,17 @@ omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
 theorem IsCovariantNear.sub {B : E → V →L[𝕜] W} (hA : τ.IsCovariantNear ρ σ A x₀)
     (hB : τ.IsCovariantNear ρ σ B x₀) : τ.IsCovariantNear ρ σ (fun x ↦ A x - B x) x₀ := by
   simpa only [sub_eq_add_neg] using hA.add hB.neg
+
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
+  [FiniteDimensional 𝕜 W] in
+/-- **The value at `0` of a family covariant near `0` commutes with the representations**: the
+representation `τ` fixes `0`, so `A(0) = σ(g) A(0) ρ(g)⁻¹`. -/
+theorem IsCovariantNear.isIntertwiningMap_apply_zero (hA : τ.IsCovariantNear ρ σ A 0) :
+    ρ.IsIntertwiningMap σ (A 0 : V →ₗ[𝕜] W) := by
+  refine (isIntertwiningMap_iff _ _ _).2 fun g v ↦ ?_
+  have h := LinearMap.congr_fun ((hA g).self_of_nhds) (ρ g v)
+  rw [map_zero, linHom_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← mul_apply_eq_comp,
+    ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h
+  exact h
 
 end Representation

@@ -143,11 +143,8 @@ complexifications. -/
 theorem isIntertwiningMap_extendHom_of_covariant (he : e.IsComplexification ρ ρ₁)
     (he' : e'.IsComplexification σ σ₁)
     (hA : (translation ℝ E H β).IsCovariantNear ρ σ A 0) :
-    ρ₁.IsIntertwiningMap σ₁ (e.extendHom e' (A 0 : V →ₗ[ℝ] W)) := by
-  refine he.isIntertwiningMap_extendHom he' ?_
-  rw [← isTwistedIntertwiningMap_zero_iff, ← mem_isotypic_linHom_iff]
-  intro h
-  simpa only [map_zero, AddChar.zero_apply, one_smul] using ((hA _).self_of_nhds).symm
+    ρ₁.IsIntertwiningMap σ₁ (e.extendHom e' (A 0 : V →ₗ[ℝ] W)) :=
+  he.isIntertwiningMap_extendHom he' hA.isIntertwiningMap_apply_zero
 
 /-- **The vertex of first order of a covariant family at a plane wave of `ψ` shifts the
 quasi-momenta by `ψ`**: if `A(τ_g x) = σ(g) A(x) ρ(g)⁻¹` near `0` and `w` is in the isotypic
