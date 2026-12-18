@@ -25,11 +25,11 @@ formalisation; the source works on the coset spaces directly.
 * `CoreLean.SequenceOperators.sumConst`: `Σ λ`, the constant `0`-form with the sum of `λ`.
 * `CoreLean.PairConcrete.Data.gaugeParameterReg`: `φ̃ = (D^*D + Σ)⁻¹ D^*`, with upstream's
   compressed inverse.
+* `CoreLean.PairConcrete.Data.RegInvertible`: the compressed `D^*D + Σ`, `G₁(U, c)⁻¹` and
+  `Q G₁(U, c) Q^*` built with `φ̃` are invertible.
 
 ## Main statements
 
-* `CoreLean.SequenceOperators.sumConst_eq_zero_of_translate`: `Σ` vanishes on the `0`-forms on
-  which a translation acts by a scalar other than `1`.
 * `CoreLean.SequenceOperators.pairForm0_star_lap_add_sumConst_one`,
   `eq_zero_of_pairForm0_star_lap_add_sumConst_one`, `isUnit_ckern_lap_add_sumConst_one`: at
   `U = 1` the compressed `D^*D + Σ` is definite, hence invertible.
@@ -66,8 +66,8 @@ open ConcretePairing CompressedInverse
 variable {n : ℕ} [NeZero n]
 
 /-- **The constant `0`-form with the sum of a `0`-form**: `(Σ λ)(y) = Σ_x λ(x)`, `|Λ|` times the
-projection onto the constant `0`-forms.  It vanishes on the `0`-forms on which a translation acts
-by a scalar other than `1` (`sumConst_eq_zero_of_translate`). -/
+projection onto the constant `0`-forms.  It vanishes on the `0`-forms whose translates by a finite
+group of translations sum to `0` (`sumConst_eq_zero_of_sum_translateForm0_eq_zero`). -/
 def sumConst : Module.End ℂ (Form0 N n) where
   toFun l _ := ∑ x, l x
   map_add' l l' := funext fun _ ↦ Finset.sum_add_distrib
@@ -76,20 +76,6 @@ def sumConst : Module.End ℂ (Form0 N n) where
 @[simp]
 theorem sumConst_apply (l : Form0 N n) (y : Site n) : sumConst l y = ∑ x, l x :=
   rfl
-
-/-- **`Σ` vanishes on the `0`-forms on which a translation acts by a scalar other than `1`**
-(Supplement `S-sec:symbols`, "Cosets"): if `λ(x + t) = s λ(x)` for all `x`, with `s ≠ 1`, then
-`Σ_x λ(x) = s Σ_x λ(x)`, hence `Σ λ = 0`.  These are the `0`-forms of the characters of a group of
-translations nontrivial on `t`, those of the cosets `𝒪 ≠ ℤp`. -/
-theorem sumConst_eq_zero_of_translate {l : Form0 N n} {t : Site n} {s : ℂ} (hs : s ≠ 1)
-    (hl : ∀ x, l (x + t) = s • l x) : sumConst l = 0 := by
-  have h : ∑ x, l x = s • ∑ x, l x := by
-    rw [Finset.smul_sum, ← Equiv.sum_comp (Equiv.addRight t)]
-    exact Finset.sum_congr rfl fun x _ ↦ hl x
-  funext y
-  rw [sumConst_apply, Pi.zero_apply]
-  have h' : (1 - s) • ∑ x, l x = 0 := by rw [sub_smul, one_smul, ← h, sub_self]
-  exact (smul_eq_zero.1 h').resolve_left (sub_ne_zero.2 hs.symm)
 
 /-- **The form of `Σ` on `(λ^*, λ)`**: `⟨λ^*, Σ λ⟩ = a⁴ tr((Σ_x λ(x))^* Σ_x λ(x))`. -/
 theorem pairForm0_star_sumConst (a : ℂ) (l : Form0 N n) :
@@ -200,6 +186,24 @@ theorem ckern_stepG1InvWith_gaugeParameterReg_current (hU : ∀ μ x, d.U μ x �
     ckern (piF1 hG d.ΩD) (d.stepG1InvWith hG (d.gaugeParameterReg hG) d.J) =
       ckern (piF1 hG d.ΩD) (DA S hG d - DeltaPi S hG d - Delta2pi S hG d) :=
   ckern_stepG1InvWith_current hU gaugeParameterReg_mem_lieC hJ
+
+variable (hG d) in
+/-- **The compressed operators of a step built with the regular gauge parameter are invertible**
+at a current `c`: `D^*D + Σ` on the compressed `0`-forms, `G₁(U, c)⁻¹` built with `φ̃` on the
+compressed `1`-forms, and `Q G₁(U, c) Q^*` on the compressed functions on the bonds of the
+layers.  Then `φ̃`, `G₁(U, c)` and `(Q G₁(U, c) Q^*)ᴰ - 𝖺` built with `φ̃` are compressed inverses,
+analytic in the pair; this holds near `(U, c) = (1, 0)` (Supplement `S-prop:current-terms`(c)). -/
+structure RegInvertible (c : F1) : Prop where
+  /-- The compressed `D^*D + Σ` is invertible. -/
+  isUnit_lap_add_sumConst :
+    IsUnit (ckern (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U + sumConst))
+  /-- The compressed `G₁(U, c)⁻¹` built with `φ̃` is invertible. -/
+  isUnit_stepG1InvWith :
+    IsUnit (ckern (piF1 hG d.ΩD) (d.stepG1InvWith hG (d.gaugeParameterReg hG) c))
+  /-- The compressed `Q G₁(U, c) Q^*` built with `φ̃` is invertible. -/
+  isUnit_qseq_stepG1With_qseqStar : IsUnit (ckern (piFun hG (LBond S))
+    (Qseq S d.inN d.log d.U ∘ₗ d.stepG1With hG (d.gaugeParameterReg hG) c ∘ₗ
+      QseqStar S d.inN d.log d.U))
 
 end Data
 

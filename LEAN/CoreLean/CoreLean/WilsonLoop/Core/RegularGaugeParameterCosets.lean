@@ -27,8 +27,7 @@ invariant subspaces on which the compressed operators built with `φ̃` are inje
 ## Main statements
 
 * `CoreLean.map_mem_sumKer`: a map intertwining two families maps `sumKer` into `sumKer`.
-* `CoreLean.Representation.mem_sumKer_iff_averageMap_eq_zero`: for a representation, `sumKer` is
-  the kernel of the averaging map.
+* `CoreLean.map_eq_zero_of_mem_sumKer`: an invariant linear map vanishes on `sumKer`.
 * `CoreLean.bilin_apply_eq_zero_of_mem_sumKer`, `bilin_apply_eq_of_eqOn_sumKer`: an invariant
   bilinear form pairs a fixed vector with a vector of `sumKer` to `0`, and two invariant forms
   of a group action which agree on `sumKer × sumKer` agree on `V × sumKer` and on `sumKer × V`.
@@ -84,17 +83,20 @@ end Semiring
 
 variable [Field R] [CharZero R] [AddCommGroup V] [Module R V] {e : K → V →ₗ[R] V}
 
-/-- **An invariant bilinear form pairs a fixed vector with a vector of zero sum to `0`**:
-`|K| β(u, w) = ∑_k β(e_k u, e_k w) = β(u, ∑_k e_k w) = 0`. -/
+/-- **An invariant linear map vanishes on the vectors of zero sum**:
+`|K| f(v) = ∑_k f(e_k v) = f(∑_k e_k v) = 0`. -/
+theorem map_eq_zero_of_mem_sumKer [Nonempty K] [AddCommGroup W] [Module R W] {f : V →ₗ[R] W}
+    (hf : ∀ k v, f (e k v) = f v) {v : V} (hv : v ∈ sumKer e) : f v = 0 := by
+  have h : ∑ k, f (e k v) = 0 := by rw [← map_sum, mem_sumKer.1 hv, map_zero]
+  simp_rw [hf, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul R] at h
+  exact (smul_eq_zero.1 h).resolve_left (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
+
+/-- **An invariant bilinear form pairs a fixed vector with a vector of zero sum to `0`**
+(`map_eq_zero_of_mem_sumKer` for `β u`). -/
 theorem bilin_apply_eq_zero_of_mem_sumKer [Nonempty K] {β : V →ₗ[R] V →ₗ[R] R}
     (hβ : ∀ k u v, β (e k u) (e k v) = β u v) {u w : V} (hu : ∀ k, e k u = u)
-    (hw : w ∈ sumKer e) : β u w = 0 := by
-  have h : ∑ _k : K, β u w = 0 := by
-    calc ∑ _k : K, β u w = ∑ k, β u (e k w) := Finset.sum_congr rfl fun k _ ↦ by
-          rw [← hβ k, hu]
-      _ = 0 := by rw [← map_sum, mem_sumKer.1 hw, map_zero]
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
-  exact (mul_eq_zero.1 h).resolve_left (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
+    (hw : w ∈ sumKer e) : β u w = 0 :=
+  map_eq_zero_of_mem_sumKer (f := β u) (fun k v ↦ by rw [← hβ k u v, hu]) hw
 
 variable [AddCommGroup K] (he : ∀ k k' v, e (k + k') v = e k (e k' v))
 include he
@@ -139,15 +141,6 @@ theorem bilin_apply_eq_of_eqOn_sumKer' {β β' : V →ₗ[R] V →ₗ[R] R}
     (fun k u v ↦ hβ' k v u) (fun u hu w hw ↦ heq w hw u hu) u hw
 
 end SumKer
-
-/-- **For a representation of a finite group, the vectors of zero sum are the kernel of the
-averaging map** (`Representation.averageMap`). -/
-theorem Representation.mem_sumKer_iff_averageMap_eq_zero {k G V : Type*} [Field k] [Group G]
-    [Fintype G] [AddCommGroup V] [Module k V] (ρ : Representation k G V)
-    [Invertible (Fintype.card G : k)] {v : V} :
-    v ∈ sumKer (fun g ↦ ρ g) ↔ ρ.averageMap v = 0 := by
-  simp [mem_sumKer, Representation.averageMap, GroupAlgebra.average, map_sum,
-    (isUnit_of_invertible (Fintype.card G : k)).ne_zero]
 
 /-! ### Symmetric operators -/
 
@@ -324,16 +317,14 @@ theorem stepG1With_gaugeParameterReg_apply_eq
   · rw [stepG1InvWith_gaugeParameterReg_apply_eq ht he₁ hhess hsum hsum0 hK0 hc hx,
       stepG1InvWith_gaugeParameter]
 
-include ht he₁ hhess hsum hsum0 hK0 hc in
+include ht he₁ hhess hsum hsum0 hc in
 /-- **On the functions on the bonds of the layers of zero sum, `(Q G₁(U, c) Q^*)ᴰ - 𝖺` built with
 `φ̃` is that of the step** (Supplement `S-sec:symbols`, "Cosets"), where the compressed
-`G₁(U, c)⁻¹` and `Q G₁(U, c) Q^*` built with `φ̃` are invertible: `Q^*` maps them to `1`-forms of
-zero sum, on which the two `G₁(U, c)` agree (`stepG1With_gaugeParameterReg_apply_eq`), and the
-compressed Drazin inverses are determined there (`CompressedInverse.cdrazin_apply_eq_of_eqOn`). -/
-theorem blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq
-    (hK1 : IsUnit (ckern (piF1 hG d.ΩD) (d.stepG1InvWith hG (d.gaugeParameterReg hG) c)))
-    (hKL : IsUnit (ckern (piFun hG (LBond S)) (Qseq S d.inN d.log d.U ∘ₗ
-      d.stepG1With hG (d.gaugeParameterReg hG) c ∘ₗ QseqStar S d.inN d.log d.U)))
+`D^*D + Σ`, `G₁(U, c)⁻¹` and `Q G₁(U, c) Q^*` built with `φ̃` are invertible
+(`Data.RegInvertible`): `Q^*` maps them to `1`-forms of zero sum, on which the two `G₁(U, c)`
+agree (`stepG1With_gaugeParameterReg_apply_eq`), and the compressed Drazin inverses are determined
+there (`CompressedInverse.cdrazin_apply_eq_of_eqOn`). -/
+theorem blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq (hR : d.RegInvertible hG c)
     {μ : LBond S → Mat}
     (hμ : μ ∈ sumKer (R := ℂ) fun k ↦ (eL k : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat))) :
     blockOperatorOf hG S d (d.stepG1With hG (d.gaugeParameterReg hG) c) μ =
@@ -355,13 +346,15 @@ theorem blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq
       QseqStar S d.inN d.log d.U) (piFun_idem hG (LBond S))
     (fun _ hx ↦ map_mem_sumKer (fun k x ↦ (ht k).piL_map x) hx)
     (fun _ hx ↦ map_mem_sumKer (fun k x ↦ ?_) hx) (fun _ hx ↦ map_mem_sumKer (fun k x ↦ ?_) hx)
-    (fun _ hx _ ↦ ?_) (fun _ _ hx hTx ↦ eq_zero_of_isUnit_ckern hKL hx hTx) hμ
+    (fun _ hx _ ↦ ?_)
+    (fun _ _ hx hTx ↦ eq_zero_of_isUnit_ckern hR.isUnit_qseq_stepG1With_qseqStar hx hTx) hμ
   · apply hreg
   · apply hpar
   · have hQs : QseqStar S d.inN d.log d.U _ ∈ sumKer (R := ℂ) fun k ↦ (e₁ k : F1 →ₗ[ℂ] F1) :=
       map_mem_sumKer (fun k ν ↦ (ht k).QseqStar_map ν) hx
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-      stepG1With_gaugeParameterReg_apply_eq ht he₁ hhess hsum hsum0 hK0 hc hK1 hQs,
+      stepG1With_gaugeParameterReg_apply_eq ht he₁ hhess hsum hsum0 hR.isUnit_lap_add_sumConst hc
+        hR.isUnit_stepG1InvWith hQs,
       stepG1With_gaugeParameter]
 
 end Data

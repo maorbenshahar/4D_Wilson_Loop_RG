@@ -26,10 +26,10 @@ translates of `v` vanishes (`Representation.sum_ker_apply_eq_zero_of_mem_blochBl
 
 ## Main statements
 
-* `SequenceOperators.sumConst_translateForm0`,
+* `SequenceOperators.sumConst_translateForm0`, `SequenceOperators.sumConst_translateForm0_eq`,
   `SequenceOperators.sumConst_eq_zero_of_sum_translateForm0_eq_zero`: `Σ` commutes with the
-  translations, and vanishes on the `0`-forms whose sum over a finite family of translations
-  vanishes.
+  translations and is invariant under them, and vanishes on the `0`-forms whose sum over a finite
+  family of translations vanishes.
 * `UnitFormData.proj_lieForm_starRep`: the chart intertwines the translations of the star bonds
   with the pull-back of the forms along the translations.
 * `blockOperatorOf_stepG1Reg_torusUnitData_apply_eq`,
@@ -89,22 +89,20 @@ theorem sumConst_translateForm0 (t : Site n) (l : Form0 N n) :
   simp only [sumConst_apply, translateForm0_apply]
   exact Equiv.sum_comp (Equiv.subRight t) l
 
-/-- **`Σ` vanishes on the `0`-forms whose sum over a finite family of translations vanishes**:
-`|K| Σ_x λ(x) = Σ_x Σ_k λ(x - t_k) = 0` (Supplement `S-sec:symbols`, "Cosets"). -/
+/-- **`Σ` is invariant under the translations of the `0`-forms.** -/
+theorem sumConst_translateForm0_eq (t : Site n) (l : Form0 N n) :
+    sumConst (translateForm0 t l) = sumConst l := by
+  funext y
+  simp only [sumConst_apply, translateForm0_apply]
+  exact Equiv.sum_comp (Equiv.subRight t) l
+
+/-- **`Σ` vanishes on the `0`-forms whose sum over a finite family of translations vanishes**
+(Supplement `S-sec:symbols`, "Cosets"): `map_eq_zero_of_mem_sumKer` for the invariant `Σ`. -/
 theorem sumConst_eq_zero_of_sum_translateForm0_eq_zero {K : Type*} [Fintype K] [Nonempty K]
     (t : K → Site n) {l : Form0 N n} (hl : ∑ k, translateForm0 (t k) l = 0) :
-    sumConst l = 0 := by
-  have h : ∑ _k : K, ∑ x, l x = 0 := by
-    calc ∑ _k : K, ∑ x, l x = ∑ k, ∑ x, translateForm0 (t k) l x := Finset.sum_congr rfl
-          fun k _ ↦ (Equiv.sum_comp (Equiv.subRight (t k)) l).symm
-      _ = ∑ x, (∑ k, translateForm0 (t k) l) x := by
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun x _ ↦ (Finset.sum_apply _ _ _).symm
-      _ = 0 := by rw [hl]; exact Finset.sum_const_zero
-  rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul ℂ] at h
-  funext y
-  rw [sumConst_apply, (smul_eq_zero.1 h).resolve_left (Nat.cast_ne_zero.2 Fintype.card_ne_zero)]
-  rfl
+    sumConst l = 0 :=
+  map_eq_zero_of_mem_sumKer (e := fun k ↦ (translateForm0 (t k)).toLinearEquiv.toLinearMap)
+    (fun k ↦ sumConst_translateForm0_eq (t k)) (mem_sumKer.2 hl)
 
 end SequenceOperators
 
@@ -160,10 +158,11 @@ variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {r : ℝ} {S : Scales} 
 /-- **On the functions on the bonds of the layers of zero sum over a finite group of translations
 fixing `U` and `c`, `(Q G₁(U, c) Q^*)ᴰ - 𝖺` of a pair of the torus built with the regular gauge
 parameter is the operator of the step** (Supplement `S-sec:symbols`, "Cosets"), where the
-compressed `D^*D + Σ`, `G₁(U, c)⁻¹` and `Q G₁(U, c) Q^*` built with `φ̃` are invertible: the
-translations are transports of the pair to itself (`transport_torusUnitData_translate`), which
-intertwine the Hessian (`hessLin_torusUnitData_translate`) and `Σ` (`sumConst_translateForm0`),
-fix `c`, and on whose `0`-forms of zero sum `Σ` vanishes
+compressed `D^*D + Σ`, `G₁(U, c)⁻¹` and `Q G₁(U, c) Q^*` built with `φ̃` are invertible
+(`PairConcrete.Data.RegInvertible`): the translations are transports of the pair to itself
+(`transport_torusUnitData_translate`), which intertwine the Hessian
+(`hessLin_torusUnitData_translate`) and `Σ` (`sumConst_translateForm0`), fix `c`, and on whose
+`0`-forms of zero sum `Σ` vanishes
 (`sumConst_eq_zero_of_sum_translateForm0_eq_zero`;
 `Data.blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq`). -/
 theorem blockOperatorOf_stepG1Reg_torusUnitData_apply_eq {U : Config N S.size} {K : Type*}
@@ -173,22 +172,7 @@ theorem blockOperatorOf_stepG1Reg_torusUnitData_apply_eq {U : Config N S.size} {
       ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n).symm) = U)
     {c : Form1 N (SequenceAverages.N0 (torusOldSeq S e he R n hn))}
     (hc : ∀ k, translateForm (τ k) c = c)
-    (hK0 : IsUnit (ckern (piF0 hG (torusUnitData hG S e he R r n hn U).pair.ΩD)
-      (Ds1L (aC (torusOldSeq S e he R n hn)) (torusUnitData hG S e he R r n hn U).pair.U ∘ₗ
-        D0L (aC (torusOldSeq S e he R n hn)) (torusUnitData hG S e he R r n hn U).pair.U +
-          sumConst)))
-    (hK1 : IsUnit (ckern (piF1 hG (torusUnitData hG S e he R r n hn U).pair.ΩD)
-      ((torusUnitData hG S e he R r n hn U).pair.stepG1InvWith hG
-        ((torusUnitData hG S e he R r n hn U).pair.gaugeParameterReg hG) c)))
-    (hKL : IsUnit (ckern (piFun hG (LBond (torusOldSeq S e he R n hn)))
-      (Qseq (torusOldSeq S e he R n hn) (torusUnitData hG S e he R r n hn U).pair.inN
-          (torusUnitData hG S e he R r n hn U).pair.log
-          (torusUnitData hG S e he R r n hn U).pair.U ∘ₗ
-        (torusUnitData hG S e he R r n hn U).pair.stepG1With hG
-          ((torusUnitData hG S e he R r n hn U).pair.gaugeParameterReg hG) c ∘ₗ
-        QseqStar (torusOldSeq S e he R n hn) (torusUnitData hG S e he R r n hn U).pair.inN
-          (torusUnitData hG S e he R r n hn U).pair.log
-          (torusUnitData hG S e he R r n hn U).pair.U)))
+    (hR : (torusUnitData hG S e he R r n hn U).pair.RegInvertible hG c)
     {μ : LBond (torusOldSeq S e he R n hn) → Mat}
     (hμ : μ ∈ sumKer (R := ℂ) fun k ↦ (rowsTranslate (hd k)).toLinearEquiv.toLinearMap) :
     blockOperatorOf hG (torusOldSeq S e he R n hn) (torusUnitData hG S e he R r n hn U).pair
@@ -202,8 +186,7 @@ theorem blockOperatorOf_stepG1Reg_torusUnitData_apply_eq {U : Config N S.size} {
       simp only [ContinuousLinearEquiv.coe_toLinearEquiv, map_add, translateForm_add])
     (fun k A ↦ hessLin_torusUnitData_translate (hU k) A)
     (fun k l ↦ sumConst_translateForm0 _ l)
-    (fun l hl ↦ sumConst_eq_zero_of_sum_translateForm0_eq_zero _ (mem_sumKer.1 hl)) hK0 hc hK1
-    hKL hμ
+    (fun l hl ↦ sumConst_eq_zero_of_sum_translateForm0_eq_zero _ (mem_sumKer.1 hl)) hc hR hμ
 
 end Torus
 
@@ -223,19 +206,7 @@ theorem blockOperatorOf_stepG1Reg_levelUnitData_apply_eq {j : ℕ} (hj : j ≤ n
     (hU : ∀ k, P.IsTopTranslationInvariant n m U (τ k))
     {c : Form1 N (SequenceAverages.N0 (P.levelSeq n m j hj))}
     (hc : ∀ k, translateForm (P.levelFineTranslationHom n m j hj (τ k)) c = c)
-    (hK0 : IsUnit (ckern (piF0 G.lieInput_of_compactSpace (P.levelUnitData n m j hj U).pair.ΩD)
-      (Ds1L (aC (P.levelUnitData n m j hj U).S) (P.levelUnitData n m j hj U).pair.U ∘ₗ
-        D0L (aC (P.levelUnitData n m j hj U).S) (P.levelUnitData n m j hj U).pair.U + sumConst)))
-    (hK1 : IsUnit (ckern (piF1 G.lieInput_of_compactSpace (P.levelUnitData n m j hj U).pair.ΩD)
-      ((P.levelUnitData n m j hj U).pair.stepG1InvWith G.lieInput_of_compactSpace
-        ((P.levelUnitData n m j hj U).pair.gaugeParameterReg G.lieInput_of_compactSpace) c)))
-    (hKL : IsUnit (ckern (piFun G.lieInput_of_compactSpace (LBond (P.levelUnitData n m j hj U).S))
-      (Qseq (P.levelUnitData n m j hj U).S (P.levelUnitData n m j hj U).pair.inN
-          (P.levelUnitData n m j hj U).pair.log (P.levelUnitData n m j hj U).pair.U ∘ₗ
-        (P.levelUnitData n m j hj U).pair.stepG1With G.lieInput_of_compactSpace
-          ((P.levelUnitData n m j hj U).pair.gaugeParameterReg G.lieInput_of_compactSpace) c ∘ₗ
-        QseqStar (P.levelUnitData n m j hj U).S (P.levelUnitData n m j hj U).pair.inN
-          (P.levelUnitData n m j hj U).pair.log (P.levelUnitData n m j hj U).pair.U)))
+    (hR : (P.levelUnitData n m j hj U).pair.RegInvertible G.lieInput_of_compactSpace c)
     {μ : LBond (P.levelUnitData n m j hj U).S → Mat}
     (hμ : μ ∈ sumKer (R := ℂ) fun k ↦
       (rowsTranslate (P.isoData_levelFineTranslationHom hj (τ k))).toLinearEquiv.toLinearMap) :
@@ -247,7 +218,7 @@ theorem blockOperatorOf_stepG1Reg_levelUnitData_apply_eq {j : ℕ} (hj : j ≤ n
   have key := blockOperatorOf_stepG1Reg_torusUnitData_apply_eq
     (hG := G.lieInput_of_compactSpace) (r := P.r) (τ := (P.levelFineTranslationHom n m j hj).comp τ)
     (fun k ↦ P.isoData_levelFineTranslationHom hj (τ k))
-    (fun k ↦ (hU k).translate_levelFineTranslationHom hj) hc hK0 hK1 hKL (μ := μ) hμ
+    (fun k ↦ (hU k).translate_levelFineTranslationHom hj) hc hR (μ := μ) hμ
   -- `exact` unfolds the data of the level (maximum recursion); `convert` matches the parts
   dsimp only [levelUnitData_S]
   convert key using 2

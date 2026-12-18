@@ -74,8 +74,9 @@ family (`eventually_analyticAt_chainLandauConfig_comp`, `eventually_isGField_lev
   configurations through `1` (with values in `G^c` for the first two), for all forms.
 * `eventually_isCosetAnalyticForm_stepBlockFormReg`: the first term built with `φ̃` has the
   property.
-* `eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm` (sorried): on the cosets the
-  first terms built with `φ̃` and with `φ` agree near `0`.
+* `eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm`: on the cosets the first terms
+  built with `φ̃` and with `φ` agree near `0`
+  (`ZeroCouplingSetting.blockOperatorOf_stepG1Reg_levelUnitData_apply_eq`).
 * `eventually_isCosetAnalyticForm_stepBlockForm`,
   `eventually_isCosetAnalyticForm_stepCurrentForm`, `eventually_isCosetAnalyticForm_unitGaugeForm`:
   the three terms have the property.
@@ -467,15 +468,13 @@ the one built with `φ = (D^*D)ᴰ D^*` (`PairConcrete.Data.stepG1`).
 
 Near `0` the configuration `U(ℓ x)` and the current `κ x` are invariant under the lifts of
 `T_p = ker ψ₀`, and the compressed `D^*D + Σ`, `G₁(U, c)⁻¹` and `Q G₁(U, c) Q^*` built with `φ̃`
-are invertible (by analyticity from `U = 1`:
-`eventually_isUnit_ckern_lap_add_sumConst_levelUnitData`,
-`eventually_isUnit_ckern_stepG1InvReg_levelUnitData`,
-`eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData`).  The translations of `T_p`
-are then transports of the pair of the level to itself under which `Σ` vanishes on the `0`-forms
-of zero sum over `T_p`, so that the two operators agree on the functions on the bonds of the
-layers of zero sum over `T_p` (`blockOperatorOf_stepG1Reg_levelUnitData_apply_eq`); the embedded
-chart of a vector of the block of a coset `𝒪 ≠ ℤp` is such a function
-(`embed_proj_lieForm_mem_sumKer_of_mem_blochBlock`), and the form reads the operator only there.
+are invertible (by analyticity from `U = 1`: `eventually_regInvertible_levelUnitData`).  The
+translations of `T_p` are then transports of the pair of the level to itself under which `Σ`
+vanishes on the `0`-forms of zero sum over `T_p`, so that the two operators agree on the functions
+on the bonds of the layers of zero sum over `T_p`
+(`blockOperatorOf_stepG1Reg_levelUnitData_apply_eq`); the embedded chart of a vector of the block
+of a coset `𝒪 ≠ ℤp` is such a function (`embed_proj_lieForm_mem_sumKer_of_mem_blochBlock`), and
+the form reads the operator only there.
 -/
 theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsCosetEventuallyEq.{u, v}
@@ -503,17 +502,14 @@ theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [Connected
   -- compressed operators built with `φ̃` are invertible
   filter_upwards [h0.eventually (hP n m n le_rfl), h0.eventually (hPG n m hm n le_rfl),
     h0.eventually (hPR n m hm ⟨j, Nat.lt_succ_of_le hj⟩),
-    eventually_isUnit_ckern_lap_add_sumConst_levelUnitData hj hU h1,
-    eventually_isUnit_ckern_stepG1InvReg_levelUnitData hj hU h1 hc hc0,
-    eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData hj hU h1 hc hc0]
-    with x hx hxG hxR hK0 hK1 hKL
+    eventually_regInvertible_levelUnitData hj hU h1 hc hc0] with x hx hxG hxR hR
   have hUx (y : H) (hy : y ∈ ψ₀.ker) :
       P.IsTopTranslationInvariant n m (P.chainLandauConfig n m (ℓ x)) (θ y) :=
     hx (θ y) (hℓ x y hy)
   -- the embedded chart of `w` has zero sum over `T_p`, where the two operators agree
   have key := blockOperatorOf_stepG1Reg_levelUnitData_apply_eq hj (τ := θ.comp ψ₀.ker.subtype)
-    (fun y ↦ hUx y y.2) (fun y ↦ LieSpace.translateForm_valForm1L2_eq_self (hκ x y y.2)) hK0 hK1
-    hKL (embed_proj_lieForm_mem_sumKer_of_mem_blochBlock (U := P.chainLandauConfig n m (ℓ x)) hj
+    (fun y ↦ hUx y y.2) (fun y ↦ LieSpace.translateForm_valForm1L2_eq_self (hκ x y y.2)) hR
+    (embed_proj_lieForm_mem_sumKer_of_mem_blochBlock (U := P.chainLandauConfig n m (ℓ x)) hj
       hxG hxR.isCovariantRegime hUx (AddChar.mem_nonzeroBlochPairs.1 hO).1 hw)
   simp only [unitFormBlockWith, LinearMap.compl₁₂_apply, LinearMap.comp_apply]
   -- the current read at the sequence of the data, as in the goal (`exact` with the current read at

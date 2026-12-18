@@ -31,8 +31,9 @@ are the compressed inverses near `(1, 0)`, which are analytic.
   compressed `G₁(1, 0)⁻¹` and `Q G₁(1, 0) Q^*` built with `φ̃` are invertible.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_isUnit_ckern_lap_add_sumConst_levelUnitData`,
   `eventually_isUnit_ckern_stepG1InvReg_levelUnitData`,
-  `eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData`: near `(1, 0)` the compressed
-  `D^*D + Σ`, `G₁(U, c)⁻¹` and `Q G₁(U, c) Q^*` of a level, built with `φ̃`, are invertible.
+  `eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData`,
+  `eventually_regInvertible_levelUnitData`: near `(1, 0)` the compressed `D^*D + Σ`, `G₁(U, c)⁻¹`
+  and `Q G₁(U, c) Q^*` of a level, built with `φ̃`, are invertible (`Data.RegInvertible`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData`:
   the first term `⟨C B, ((Q G₁(U, c) Q^*)ᴰ - 𝖺) C B'⟩` of the form of a level, built with `φ̃`, is
   real analytic along the analytic families of configurations through `1` and of currents
@@ -386,6 +387,19 @@ theorem eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData :
       (h.analyticAt_qseqStar_apply ν))) ?_
   rw [hc0, h1, Config.cast_one, current_one, ← Form1.castₗ_apply, map_zero]
   exact isUnit_ckern_qseq_stepG1With_gaugeParameterReg_qseqStar_pairData_one _ _ _
+
+/-- **Near `(1, 0)` the compressed operators of the step of a level built with the regular gauge
+parameter are invertible** (`Data.RegInvertible`): `D^*D + Σ`
+(`eventually_isUnit_ckern_lap_add_sumConst_levelUnitData`), `G₁(U, c)⁻¹`
+(`eventually_isUnit_ckern_stepG1InvReg_levelUnitData`) and `Q G₁(U, c) Q^*`
+(`eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData`). -/
+theorem eventually_regInvertible_levelUnitData :
+    ∀ᶠ p in 𝓝 p₀, (P.levelUnitData n m j hj (U p)).pair.RegInvertible G.lieInput_of_compactSpace
+      (c p) := by
+  filter_upwards [eventually_isUnit_ckern_lap_add_sumConst_levelUnitData hj hU h1,
+    eventually_isUnit_ckern_stepG1InvReg_levelUnitData hj hU h1 hc hc0,
+    eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData hj hU h1 hc hc0]
+    with p h0 hK hL using ⟨h0, hK, hL⟩
 
 /-- **The first term of the form of a level, with the regular gauge parameter, is real analytic
 near `(1, 0)`** (Supplement `S-prop:current-terms`(c)): for every setting, on every torus of the
