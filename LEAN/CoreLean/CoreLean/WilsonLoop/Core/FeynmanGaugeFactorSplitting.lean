@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
@@ -30,8 +30,9 @@ source:
   by the smoothness, from the vanishing of the integrand at `ξ = 0`
   (`feynmanGaugeFactorIntegrandSymbol_zero_right`, proved from the vanishing of the vertices of
   the factor at `ξ = 0`, where `𝐇 D = 0`, without `Tr ad = 0`) and of its derivative in `ξ` at
-  `ξ = 0` (`hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero`, **sorried**: by the source, from
-  `|Ĵ₁| ≤ C|ξ|²` and `Tr ad = 0`);
+  `ξ = 0` (`hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero`: the bubble from the same
+  vanishing, the tadpole from `|Ĵ₁| ≤ C|ξ|²`, through the **sorried**
+  `vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`);
 * the bound `C |ℓ|⁻⁵` of the third derivative in `ξ`
   (`exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le`, **sorried**): "a derivative
   in `ξ` costs at most one factor `a⁻¹`";
@@ -247,23 +248,36 @@ theorem feynmanGaugeFactorIntegrandSymbol_zero_right {ℓ : EuclideanSpace ℝ (
 
 /-- **The derivative in `ξ` of the integrand vanishes at `ξ = 0`** (Supplement
 `S-prop:bare-polarisation`, Step 2, as `feynmanGaugeFactorIntegrandSymbol_zero_right`): at each
-`ℓ ≢ 0`, `D_ξ ½ 𝓜(ℓ, 0) = 0`.  `I_lin = θ₁(ℓ, ξ)[b̂, Ĵ₁(ξ)]` with `θ₁` smooth near `ξ = 0` and
-`Ĵ₁(ξ) = O(|ξ|²)`, so that `Ĵ₁(0) = 0` and `DĴ₁(0) = 0`; `I_quad = O(|ξ|⁴)`; and the term of `J₂`
-vanishes for every `ξ`.
+`ℓ ≢ 0`, `D_ξ ½ 𝓜(ℓ, 0) = 0`.  The source: `I_lin = θ₁(ℓ, ξ)[b̂, Ĵ₁(ξ)]` with `θ₁` smooth near
+`ξ = 0` and `Ĵ₁(ξ) = O(|ξ|²)`, so that `Ĵ₁(0) = 0` and `DĴ₁(0) = 0`; `I_quad = O(|ξ|⁴)`; and the
+term of `J₂` vanishes for every `ξ`.
 
-**Sorried**: the vertices of first order vanish at `ξ = 0`
-(`vanishesAtZeroMomentum_bareFeynmanGaugeFactorSymbols_comp`), so the derivative of the bubble
-vanishes there.  The defect identity `𝐇 D = 𝒩_U(J)` itself is formalised
-(`hessianDefect_current`), and so is its consequence `𝐇 D = 0` at the constant fields; the
-derivative in `ξ` of the tadpole `Σ_a tr s₂(ℓ, ξ)_{μν a}` at `ξ = 0` still needs three things that
-are not: the symbol form of the defect identity along plane waves of momentum `ξ`
-(`Ĵ₁(ξ) = O(|ξ|²)`), the factorisation `𝒩₀(j) = Σ_ν A_ν(j) ⊗ n_ν` of the operator of the current,
-and `Tr ad = 0`. -/
+Here the integrand is the tadpole of the vertex of second order minus the bubble of the vertices
+of first order (`oneLoopSymbol_one`).  The bubble is a product of two vertices of first order,
+which vanish at `ξ = 0` and are smooth there
+(`weaklyHasZeroFDerivAt_oneLoopBubbleNumerator_bareFeynmanGaugeFactorSymbols`); the tadpole has
+the derivative `0` because the vertex of second order has, as the symbols of `𝐇 D` vanish to the
+second order at zero external momentum
+(`weaklyHasZeroFDerivAt_oneLoopTadpoleNumerator_bareFeynmanGaugeFactorSymbols`, from the sorried
+`vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`: `Ĵ₁(ξ) = O(|ξ|²)` and the
+vanishing of `J₂` on one direction of `𝔤`). -/
 theorem hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero {ℓ : EuclideanSpace ℝ (Fin 4)}
     (hℓ : 0 < momentumDist ℓ) :
     HasFDerivAt (feynmanGaugeFactorIntegrandSymbol hG ℓ)
       (0 : EuclideanSpace ℝ (Fin 4) →L[ℝ] Matrix (Fin 4) (Fin 4) ℂ) 0 := by
-  sorry
+  have hp := momentumDist_pos_iff.1 hℓ
+  have hT := (weaklyHasZeroFDerivAt_iff_hasFDerivAt (𝕜 := ℂ)).1
+    (weaklyHasZeroFDerivAt_oneLoopTadpoleNumerator_bareFeynmanGaugeFactorSymbols hG hp)
+  have hN := (weaklyHasZeroFDerivAt_iff_hasFDerivAt (𝕜 := ℂ)).1
+    (weaklyHasZeroFDerivAt_oneLoopBubbleNumerator_bareFeynmanGaugeFactorSymbols hG hp)
+  have he : feynmanGaugeFactorIntegrandSymbol hG ℓ = fun ξ ↦ (1 / 2 : ℝ) •
+      (oneLoopTadpoleNumerator (bareFeynmanGaugeFactorSymbols hG).s₂ ℓ ξ -
+        oneLoopBubbleNumerator (bareFeynmanGaugeFactorSymbols hG).s₁
+          (bareFeynmanGaugeFactorSymbols hG).s₁' ℓ ξ) :=
+    funext fun ξ ↦ by rw [feynmanGaugeFactorIntegrandSymbol, oneLoopSymbol_one]
+  rw [he]
+  simpa only [sub_zero, smul_zero] using
+    HasFDerivAt.fun_const_smul (HasFDerivAt.fun_sub hT hN) (1 / 2 : ℝ)
 
 /-- **The integrand vanishes to the second order at `ξ = 0`** (Supplement
 `S-prop:bare-polarisation`, Step 2: "Since `J₀ = 0`, `I` is the integrand of
