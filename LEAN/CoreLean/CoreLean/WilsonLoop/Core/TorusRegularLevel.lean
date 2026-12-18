@@ -30,6 +30,8 @@ torus and the level:
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.torusAverageMinimiser`: the minimal configuration `U_p(M^p U)` of the
+  averages of a field `U` of the torus.
 * `CoreLean.WilsonLoop.torusRegularLevel`: the configurations `U` of the torus with
   `U_p(M^p U) = U` which lie in `𝔘(α)` of the torus sequence of the order `p`.
 
@@ -109,6 +111,12 @@ section Torus
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
   (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
 
+/-- **The minimal configuration of the averages** `U_p(M^p U)` of a gauge field `U` of the torus
+(Core `def:minimal`): the minimal configuration of the torus sequence of the order `p`
+(`torusBackground`) for the data `M^p U` (`fieldAverage`). -/
+abbrev torusAverageMinimiser (p : ℕ) (hp : p ≤ S.k) (U : GField G S.size) : GField G S.size :=
+  torusBackground hr hG S e he R a₀v a₁v p hp (fieldAverage S hr p hp U)
+
 /-- **The regular configurations of the level `p` of a torus** (Core, `def:pair-space` at a
 critical configuration, `lem:critical-membership`, `def:regular-fields`): the gauge fields `U` of
 the torus which are the minimal configurations of their averages, `U_p(M^p U) = U`, and which lie
@@ -121,7 +129,7 @@ representative `A' = 0`; cf. `pairSpace`.  That lemma assumes the gauges of `def
 the boxes of the covering space, given at the regular fields by `prop:landau-variants`; they are not
 part of this definition. -/
 def torusRegularLevel (α : ℝ) (p : ℕ) (hp : p ≤ S.k) : Set (GField G S.size) :=
-  {U | torusBackground hr hG S e he R a₀v a₁v p hp (fieldAverage S hr p hp U) = U ∧
+  {U | torusAverageMinimiser hr hG S e he R a₀v a₁v p hp U = U ∧
     SupportField.restrict univ U ∈ regularFields (DomainSeq.torus S e he R p hp) univ hG α}
 
 variable {hr hG S e he R a₀v a₁v}
@@ -129,7 +137,7 @@ variable {hr hG S e he R a₀v a₁v}
 omit [NeZero N] [NeZero R] in
 theorem mem_torusRegularLevel {α : ℝ} {p : ℕ} {hp : p ≤ S.k} {U : GField G S.size} :
     U ∈ torusRegularLevel hr hG S e he R a₀v a₁v α p hp ↔
-      torusBackground hr hG S e he R a₀v a₁v p hp (fieldAverage S hr p hp U) = U ∧
+      torusAverageMinimiser hr hG S e he R a₀v a₁v p hp U = U ∧
         SupportField.restrict univ U ∈ regularFields (DomainSeq.torus S e he R p hp) univ hG α :=
   Iff.rfl
 
@@ -157,7 +165,7 @@ theorem torusGaussForm_fieldAverage {α : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k} {U
     torusGaussForm hr hG S e he R a₀v a₁v n hn (fieldAverage S hr (n + 1) hn U) =
       unitRealForm hG (torusUnitData hG S e he R r n hn U.toConfig)
         (torusStepSets S e he R n hn).starBonds := by
-  rw [torusGaussForm, hU.1]
+  rw [torusGaussForm, ← torusAverageMinimiser, hU.1]
 
 /-! ### The restriction to the coarser level -/
 
@@ -233,6 +241,7 @@ theorem mem_regularFields_torus_of_mem_orbit {p : ℕ} (hp : p + 1 ≤ S.k) {α 
 
 omit [NeZero N] [NeZero R] in
 /-- At the level `0`, the minimal configuration `U_0(M^0 U)` of the averages of `U` is `U`. -/
+@[simp]
 theorem torusBackground_zero_fieldAverage (h : 0 ≤ S.k) (U : GField G S.size) :
     torusBackground hr hG S e he R a₀v a₁v 0 h (fieldAverage S hr 0 h U) = U := by
   rw [torusBackground_zero, fieldAverage, averagePow_zero, id]
@@ -310,7 +319,7 @@ theorem exists_isCoordinateSetting_torusReference (hr : G.IsLogRadius r) (L : �
   have href : torusReference hr hG S e he R a₀v a₁v n hn (fieldAverage S hr (n + 1) hn U) =
       (fieldAverage S hr n (by omega) U).cast (S.L_mul_cellNum_succ (by omega)).symm := by
     rw [torusReference, evaluationField, ← torusBackground_of_ne_zero hr hG S e he R a₀v a₁v hn
-      n.succ_ne_zero, hU.1]
+      n.succ_ne_zero, ← torusAverageMinimiser, hU.1]
   rw [href]
   exact isCoordinateSetting_self_iff.2 hset.near
 

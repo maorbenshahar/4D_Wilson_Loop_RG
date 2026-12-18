@@ -16,6 +16,8 @@ the fluctuations keep the configurations regular and that the minimal configurat
 ## Main definitions
 
 * `ZeroCouplingSetting.chainRegularLevel`: the regular configurations of a level of `𝕋_m`.
+* `ZeroCouplingSetting.chainAverageMinimiser`: the minimal configuration `U_j(M^j U)` of the
+  averages of a configuration.
 * `ZeroCouplingSetting.chainMovedMinimiser`: the moved minimiser `U_j(A)` of the step
   `j → j + 1` at a configuration.
 
@@ -61,6 +63,13 @@ abbrev chainRegularLevel (n m : ℕ) (α : ℝ) (j : ℕ) (hj : j ≤ (P.chainSc
   torusRegularLevel P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v α j hj
 
+/-- **The minimal configuration `U_j(M^j U)` of the averages** of a configuration `U` of the
+torus `𝕋_m` of the chain, at the level `j` (`torusAverageMinimiser`). -/
+abbrev chainAverageMinimiser (n m j : ℕ) (hj : j ≤ (P.chainScales n m).k)
+    (U : GField G (P.chainScales n m).size) : GField G (P.chainScales n m).size :=
+  torusAverageMinimiser P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj U
+
 /-- **The moved minimiser `U_j(A)` of the step `j → j + 1`** on the torus `𝕋_m` of the chain, at a
 configuration `U` (its data `M^{j+1} U`), the coupling `g` and the fluctuation `A`: the minimal
 configuration of the torus sequence of the order `j` for the field `e^{iB'(gA)} V^{(j)}`
@@ -97,10 +106,7 @@ theorem eventually_chainMovedMinimiser_mem_chainRegularLevel :
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t α : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c → 0 ≤ α →
       α ≤ c → ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
-      SupportField.restrict Finset.univ
-          (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.le_of_succ_le hj)
-            (fieldAverage (P.chainScales n m) P.isLogRadius j (Nat.le_of_succ_le hj) U)) ∈
+      SupportField.restrict Finset.univ (P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U) ∈
         regularFields (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j
           (Nat.le_of_succ_le hj)) Finset.univ G.lieInput_of_compactSpace α →
       ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
@@ -156,18 +162,16 @@ theorem eventually_mapsTo_chainRegularLevel :
   have hαL : α / (L : ℝ) ^ 2 ≤ α / 4 := div_le_div_of_nonneg_left hα.le (by norm_num) hL2
   -- the margin: `U_j(M^j U)` lies in `𝔘(α/L²)` of the level `j`
   have hbase : SupportField.restrict Finset.univ
-      (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-        Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.le_of_succ_le hj)
-        (fieldAverage (P.chainScales n m) P.isLogRadius j (Nat.le_of_succ_le hj) U)) ∈
+      (P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U) ∈
       regularFields (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j
         (Nat.le_of_succ_le hj)) Finset.univ G.lieInput_of_compactSpace (α / (L : ℝ) ^ 2) := by
     rcases Nat.eq_zero_or_pos j with rfl | hj1
-    · rw [torusBackground_zero_fieldAverage]
+    · simp only [torusBackground_zero_fieldAverage]
       exact regularFields_torus_succ_subset hj hα.le hU.2
     · have hdata := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hj
         hα.le hαc₁ hU.2
       have ho := horbit n m hm (j + 1) hj j (Nat.le_succ j) hj1 _ (hdata.mono hαo)
-      rw [hU.1] at ho
+      simp only [hU.1] at ho
       exact mem_regularFields_torus_of_mem_orbit hj hα.le hU.2 ho
   -- the move
   have h := hmove n m hm j hj g (max t 0) (α / (L : ℝ) ^ 2) hg (le_max_right _ _)
@@ -220,6 +224,7 @@ theorem eventually_mem_chainRegularLevel_expChart {n m j : ℕ}
       (P.levelMinimiserField n m j hj B) = GField.expChart B :=
     funext fun μ ↦ funext fun x ↦ hW μ x
   refine ⟨⟨?_, hreg⟩, hW'⟩
+  dsimp only [torusAverageMinimiser]
   rw [hW', ← P.levelMinimiserField_eq_torusBackground n m j hj]
 
 end ZeroCouplingSetting
