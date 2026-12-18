@@ -67,7 +67,7 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   regime not controlling `r`; what is open is the form of the moved minimiser
   (`eventually_chainMovedMinimiser_critical`, `Core/ChainRegularLevel.lean`, and the minimal
   configuration of moved data,
-  `MinimiserConstants.exists_isMinimal_expMul_eq_gauge`) and the measurability
+  `MinimiserConstants.exists_backgroundField_isMinimal`) and the measurability
   of the exponents.
 * **The measurability of the integrals of the earlier steps** in their data is that of an integral
   against the Gaussian measures of a measurable family of forms

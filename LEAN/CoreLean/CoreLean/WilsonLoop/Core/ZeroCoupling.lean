@@ -544,6 +544,11 @@ theorem eventually_regime_iff {Q : ZeroCouplingSetting G L → Prop} :
     ⟨fun ⟨i, hi, h⟩ ↦ ⟨i.1, hi, i.2, fun _ h₁ h₂ ↦ h ⟨h₁, h₂⟩⟩,
       fun ⟨α, hα, Mc, h⟩ ↦ ⟨(α, Mc), hα, fun P ⟨h₁, h₂⟩ ↦ h P h₁ h₂⟩⟩
 
+variable (G L) in
+/-- **In the regime the block size is eventually large**: `M_c ≤ L^e` for every `M_c`. -/
+theorem eventually_le_pow_e (Mc : ℕ) : ∀ᶠ P in regime G L, Mc ≤ L ^ P.e :=
+  eventually_regime_iff.2 ⟨1, one_pos, Mc, fun _ _ h ↦ h⟩
+
 variable (G) in
 /-- **There are settings in the regime** for a compact connected group and an odd `L ≥ 49`: the
 numbers of `thm:minimiser` (`exists_isMinimalOrbit`), with `a^v_1` made small

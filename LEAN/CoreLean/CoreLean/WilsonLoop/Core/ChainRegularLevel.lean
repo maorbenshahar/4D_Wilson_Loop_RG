@@ -46,7 +46,7 @@ the fluctuations keep the configurations regular and that the minimal configurat
   `eq:background-bounds`, from the field of the fluctuation (`exists_torusMovedField_eq_move`)
   and the minimal configuration of moved data
   (`MinimiserConstants.exists_torusBackground_move_eq_gauge`, from the sorried
-  `MinimiserConstants.exists_isMinimal_expMul_eq_gauge`).
+  `MinimiserConstants.exists_backgroundField_isMinimal`).
 
 ## References
 
@@ -155,7 +155,7 @@ theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] 
               (((P.chainScales n m).spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w := by
   obtain ⟨Mc, B₆, hB₆, hbg⟩ :=
     MinimiserConstants.exists_torusBackground_move_eq_gauge G.lieInput_of_compactSpace L
-  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun _ _ h ↦ h⟩] with P hMc
+  filter_upwards [eventually_le_pow_e G L Mc] with P hMc
   obtain ⟨c₀, hc₀, hbg⟩ := hbg P.isLogRadius P.isMinimalOrbit
   obtain ⟨β, hβ, Cf, hCf, cf, hcf, hmf⟩ :=
     exists_torusMovedField_eq_move G.lieInput_of_compactSpace P.isLogRadius L

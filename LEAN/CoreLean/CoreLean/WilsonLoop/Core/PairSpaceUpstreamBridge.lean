@@ -230,6 +230,21 @@ theorem Dfw_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N
   subst h
   rfl
 
+/-- The curl `D_U A` of transported forms along a transported configuration is the transported
+curl. -/
+theorem D1_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N n) (μ ν : Fin 4)
+    (x : Site n) : D1 a (U.cast h) (Form1.cast h A) μ ν (x.cast h) = D1 a U A μ ν x := by
+  subst h
+  rfl
+
+/-- The second differences `D_U^*D_U A` of transported forms along a transported configuration are
+the transported second differences. -/
+theorem Ds2_D1_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N n) (μ : Fin 4)
+    (x : Site n) :
+    Ds2 a (U.cast h) (D1 a (U.cast h) (Form1.cast h A)) μ (x.cast h) = Ds2 a U (D1 a U A) μ x := by
+  subst h
+  rfl
+
 section FineSet
 
 variable [NeZero n] {S' : SeqDom} {h : n = SequenceAverages.N0 S'} {X : Finset (Site n)}

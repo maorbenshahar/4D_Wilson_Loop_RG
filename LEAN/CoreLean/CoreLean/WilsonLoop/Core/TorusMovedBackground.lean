@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
+import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 import CoreLean.WilsonLoop.Core.RegularFieldsMove
@@ -26,7 +27,7 @@ minimal configurations of the same data lie in one orbit of the gauge transforma
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.exists_isMinimal_expMul_eq_gauge` (sorried): for every
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_backgroundField_isMinimal` (sorried): for every
   sequence which fits `K` with `M ≥ M_c` and `R ≥ 27`, a minimal configuration `U` of regular data
   moves to the minimal configuration `(e^{ia₀𝓗}U)^w` of the moved data, with `𝓗` of the norm
   `B₆‖B‖_∞`.
@@ -85,34 +86,28 @@ section Norm
 
 variable {n n' : ℕ}
 
-omit [NeZero N] in
-/-- The second differences `D_U^*D_U A` of transported forms at a transported configuration are the
-transported second differences. -/
-theorem Ds2_D1_cast (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N n) (μ : Fin 4)
-    (x : Site n) :
-    Ds2 a (U.cast h) (D1 a (U.cast h) (Form1.cast h A)) μ (x.cast h) = Ds2 a U (D1 a U A) μ x := by
-  subst h
-  rfl
-
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+
+/-- **A site of `Ω_p` lies in a block of the spacing at least `a_p`**: the scale of the block of a
+site of `Ω_p` (of upstream's sequence `D.toSeqDom`) is at least `p`. -/
+theorem DomainSeq.spacing_le_vectorBlockSpacing (D : DomainSeq S e he R) {p : ℕ} (hp : p ≤ S.k)
+    {x : Site (SequenceAverages.N0 D.toSeqDom)} (hx : x.cast D.size_eq_N0.symm ∈ D.Ω p) :
+    S.spacing p ≤ WalkLocal.vectorBlockSpacing D.toSeqDom x := by
+  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
+  rw [S.spacing_eq_pow_mul, WalkLocal.vectorBlockSpacing, D.a0_toSeqDom, DomainSeq.toSeqDom_L,
+    mul_comm]
+  refine mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL ?_) (S.spacing_pos 0).le
+  unfold Blocks.DomSeq.sc
+  classical
+  exact Nat.le_findGreatest (by simpa using hp) ((D.mem_toSeqDom_toDomSeq_Ω).2 hx)
 
 /-- On the torus sequence of the order `p` every block has the spacing at least `a_p`: every site
 lies in `Ω_p`. -/
 theorem DomainSeq.spacing_le_vectorBlockSpacing_torus {p : ℕ} (hp : p ≤ S.k)
     (x : Site (SequenceAverages.N0 (DomainSeq.torus S e he R p hp).toSeqDom)) :
-    S.spacing p ≤ WalkLocal.vectorBlockSpacing (DomainSeq.torus S e he R p hp).toSeqDom x := by
-  set D := DomainSeq.torus S e he R p hp
-  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-  have hsp : S.spacing p = S.spacing 0 * (S.L : ℝ) ^ p := by
-    have h := S.spacing_div_spacing p 0
-    rw [div_eq_iff (S.spacing_pos 0).ne', Nat.cast_zero, sub_zero, zpow_natCast] at h
-    rw [h, mul_comm]
-  rw [hsp, WalkLocal.vectorBlockSpacing, D.a0_toSeqDom, DomainSeq.toSeqDom_L]
-  refine mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL ?_) (S.spacing_pos 0).le
-  unfold Blocks.DomSeq.sc
-  classical
-  exact Nat.le_findGreatest (by simpa using hp) ((D.mem_toSeqDom_toDomSeq_Ω).2
-    (by rw [DomainSeq.torus_Ω_of_le le_rfl]; exact Finset.mem_univ _))
+    S.spacing p ≤ WalkLocal.vectorBlockSpacing (DomainSeq.torus S e he R p hp).toSeqDom x :=
+  DomainSeq.spacing_le_vectorBlockSpacing _ hp
+    (by rw [DomainSeq.torus_Ω_of_le le_rfl]; exact Finset.mem_univ _)
 
 /-- **The weighted bounds of a background field on the torus** (Core, `eq:background-bounds`,
 `def:norms`): on the torus sequence of the order `p`, a form `H` whose norm of
@@ -203,25 +198,25 @@ namespace MinimiserConstants
 
 variable (hG L) in
 /-- **The minimal configuration of moved data** (Core, `thm:background-field`(ii), (iii),
-`eq:moved-minimiser`, `eq:background-bounds`): for a connected group there are numbers `M_c` and
-`B₆ > 0`, depending on `L` and `G` only, such that at numbers `K` at which `thm:minimiser` holds
-(`IsMinimalOrbit`) there is a threshold `c > 0` with the following property.  For every sequence
-`D` which fits `K`, with the block size `M ≥ M_c` and the separation `R ≥ 27`, every datum `V`
-regular on the torus with a constant `ε ≤ c`, every minimal configuration `U` of `V` on the torus
-(in `𝔘(a^v_0) ∩ 𝔙(V)`), and every function `B` on the bonds of the lattices `T^{(j)}` with values
-in `𝔤` and `‖B‖_∞ ≤ ρ ≤ c`:
-* the moved data `V_B = e^{iB}V` are regular with the constant `a^v_1`;
+`eq:moved-minimiser`, `eq:background-bounds`): for a connected group there are numbers `M_c`,
+`B₆ > 0`, `C_d ≥ 1` and `C'_d ≥ 1`, depending on `L` and `G` only, such that at numbers `K` at
+which `thm:minimiser` holds (`IsMinimalOrbit`) there is a threshold `c > 0` with the following
+property.  For every sequence `D` which fits `K`, with the block size `M ≥ M_c` and the separation
+`R ≥ 27`, every datum `V` regular on the torus with a constant `ε ≤ c`, every minimal
+configuration `U` of `V` on the torus (in `𝔘(a^v_0) ∩ 𝔙(V)`), and every function `B` on the
+bonds of the lattices `T^{(j)}` with values in `𝔤` and `‖B‖_∞ ≤ ρ ≤ c`:
+* the moved data `V_B = e^{iB}V` are regular with the constant `C'_d ε₁`, `ε₁ = max {ε, ρ/C_d}`;
 * there are a form `𝓗` with values in `𝔤` with the norm of `eq:background-bounds` at `U`
   (`RetainedVariational.backgroundFieldNorm`, on upstream's sequence `D.toSeqDom`) at most `B₆ρ`,
   and a gauge transformation `w`, such that `(e^{ia₀𝓗}U)^w` is a minimal configuration of `V_B`.
 
 **Open.**  The Core's (iii) gives `U(B) = (e^{ia₀𝓗(𝔟_B)}U)^{w_B}` for `V` regular with `ε₁`,
 `C'_d ε₁ ≤ a^v_1` and `‖B‖_∞ ≤ C_d ε₁`, taking `ε₁ = max {ε, ρ/C_d}`, with `V_B` regular with
-`C'_d ε₁ ≤ a^v_1`; the threshold `c` is small depending on `K` (the Core reduces `a^v_1` in
+`C'_d ε₁`; the threshold `c` is small depending on `K` (the Core reduces `a^v_1` in
 `thm:background-field`, and `c` is small against `K.a₀v` and `K.B₃`).  Its proof on upstream's
-sequences is `CoreLean.RetainedVariational.exists_backgroundField`, whose numbers `M_c`, `B₆` are
-those here.  The bridge: our torus problem is upstream's (`isRegularData_univ_iff`,
-`isMinimal_restrict_univ_iff`, `restrict_univ_mem_regularFields_iff`,
+sequences is `CoreLean.RetainedVariational.exists_backgroundField`, whose numbers `M_c`, `B₆`,
+`C_d`, `C'_d` are those here.  The bridge: our torus problem is upstream's
+(`isRegularData_univ_iff`, `isMinimal_restrict_univ_iff`, `restrict_univ_mem_regularFields_iff`,
 `IsCritical.criticalField_cast`, `Core/TorusProblemBridge.lean`), so that `(V, U)` is a base
 (`RetainedVariational.IsBackgroundBase`) with the constant `max {1, K.B₃/B₃'} ε₁`, `B₃'` the number
 of upstream's existence of the minimiser; the minimal configurations of the classes `𝔘(K.a₀v)` and
@@ -232,16 +227,17 @@ layers.
 The statement is on the torus, as `thm:background-field` (on a support `W` the regularity of the
 data on `W` does not give it on the torus; `lem:support` moves the minimal configurations between
 the two, `isMinimal_restrict_univ_iff_restrict`). -/
-theorem exists_isMinimal_expMul_eq_gauge [ConnectedSpace G.carrier] :
-    ∃ Mc : ℕ, ∃ B₆ > (0 : ℝ), ∀ {r : ℝ} (hr : G.IsLogRadius r) {K : MinimiserConstants G r L},
-      K.IsMinimalOrbit hr hG → ∃ c > (0 : ℝ), ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      [NeZero R] (D : DomainSeq S e he R), K.Fits D → Mc ≤ S.L ^ e → 27 ≤ R →
+theorem exists_backgroundField_isMinimal [ConnectedSpace G.carrier] :
+    ∃ Mc : ℕ, ∃ B₆ > (0 : ℝ), ∃ Cd ≥ (1 : ℝ), ∃ Cd' ≥ (1 : ℝ), ∀ {r : ℝ} (hr : G.IsLogRadius r)
+      {K : MinimiserConstants G r L}, K.IsMinimalOrbit hr hG → ∃ c > (0 : ℝ), ∀ {S : Scales} {e : ℕ}
+      {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R), K.Fits D → Mc ≤ S.L ^ e →
+      27 ≤ R →
       ∀ {V : Data G S} {ε : ℝ}, ε ≤ c → IsRegularData hr D Finset.univ V ε →
       ∀ {U : GField G S.size},
         IsMinimal hr D Finset.univ hG K.a₀v V (SupportField.restrict Finset.univ U) →
       ∀ (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG) {ρ : ℝ},
         (∀ j b, ‖LieSpace.val (B j b)‖ ≤ ρ) → ρ ≤ c →
-        IsRegularData hr D Finset.univ (Data.expMul hG B V) K.a₁v ∧
+        IsRegularData hr D Finset.univ (Data.expMul hG B V) (Cd' * max ε (ρ / Cd)) ∧
         ∃ (H : Form1 N S.size) (hH : ∀ μ x, H μ x ∈ G.lie),
           RetainedVariational.backgroundFieldNorm (S := D.toSeqDom)
             (U.toConfig.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 H) ≤ B₆ * ρ ∧
@@ -263,7 +259,7 @@ of `e^{ia₀𝓗}U_p(W)`, for a form `𝓗` with values in `𝔤` of the size `B
 units of `a_p` (`MoveBound`: `a_p|𝓗| ≤ B₆‖B‖_∞`, `a_p²|∇𝓗| ≤ B₆‖B‖_∞` and
 `a_p³|D^*D𝓗| ≤ B₆‖B‖_∞`).
 
-From `exists_isMinimal_expMul_eq_gauge` at the data `W` on the layer `p`
+From `exists_backgroundField_isMinimal` at the data `W` on the layer `p`
 (`Data.expMul_single_ofLayer`): `U_p(W)` and `U_p(e^{iB}W)` are minimal
 (`isMinimal_torusBackground`), the minimal configurations of the moved data form one orbit of the
 gauge transformations (`thm:minimiser`(ii), `MinimalOrbit`), and on the torus sequence of the order
@@ -285,15 +281,16 @@ theorem exists_torusBackground_move_eq_gauge [ConnectedSpace G.carrier] :
           torusBackground hr hG S e he R K.a₀v K.a₁v p hp (W.move B hB) =
             ((torusBackground hr hG S e he R K.a₀v K.a₁v p hp W).move
               ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w := by
-  obtain ⟨Mc, B₆, hB₆, hgen⟩ := exists_isMinimal_expMul_eq_gauge hG L
+  obtain ⟨Mc, B₆, hB₆, Cd, hCd, Cd', hCd', hgen⟩ := exists_backgroundField_isMinimal hG L
   refine ⟨Mc, B₆, hB₆, fun {r} hr {K} h ↦ ?_⟩
   obtain ⟨c, hc, hgen⟩ := hgen hr h
-  refine ⟨min c K.a₁v, lt_min hc K.a₁v_pos,
+  have ha : K.a₁v / Cd' ≤ K.a₁v := div_le_self K.a₁v_pos.le hCd'
+  refine ⟨min c (K.a₁v / Cd'), lt_min hc (div_pos K.a₁v_pos (by linarith)),
     fun {S e he R} _ {p} hp hfit hMc hR W ε hε hW B hB hBc ↦ ?_⟩
   have hRM := Fits.two_mul_L_le hfit
   have hMO := h.minimalOrbit_univ hfit
   have hU := isMinimal_torusBackground hRM hp hMO K.a₁v_pos.le
-    (hW.mono (hε.trans (min_le_right _ _)))
+    (hW.mono ((hε.trans (min_le_right _ _)).trans ha))
   -- the move as rows on the layer `p`
   set B' : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG :=
     Pi.single p fun b ↦ LieSpace.mk (B b.1 b.2) (hB b.1 b.2)
@@ -305,6 +302,11 @@ theorem exists_torusBackground_move_eq_gauge [ConnectedSpace G.carrier] :
   obtain ⟨hreg, H, hH, hnorm, w, hmin⟩ := hgen _ hfit hMc hR (hε.trans (min_le_left _ _)) hW
     hU B' hB' (hBc.trans (min_le_left _ _))
   rw [Data.expMul_single_ofLayer] at hreg hmin
+  -- the moved data are regular with `a^v_1`
+  replace hreg := hreg.mono (show Cd' * max ε (‖B‖ / Cd) ≤ K.a₁v from by
+    rw [← le_div_iff₀' (by linarith)]
+    exact max_le ((hε.trans (min_le_right _ _)))
+      ((div_le_self (norm_nonneg _) hCd).trans (hBc.trans (min_le_right _ _))))
   -- the two minimal configurations of the moved data lie in one orbit
   obtain ⟨g, hg⟩ := hMO.isMinimal_orbit _ K.a₁v K.a₁v_pos.le le_rfl hreg _ _ hmin
     (isMinimal_torusBackground hRM hp hMO K.a₁v_pos.le hreg)
