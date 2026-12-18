@@ -28,11 +28,14 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
 * `CoreLean.WilsonLoop.ParameterSystem.IsAdmissible`: the system is admissible with the reference
   couplings `ĝ` (`def:admissible`(i)–(v)).
 * `CoreLean.WilsonLoop.AdmissibleConstants.opThreshold`: `δ'_j = A₁ ĝ_j (log ĝ_j⁻²)^{p₁}`.
-* `CoreLean.WilsonLoop.AdmissibleConstants.cascadeThreshold`,
-  `AdmissibleConstants.cascadeBackgroundThreshold`: the bounds
+* `CoreLean.WilsonLoop.AdmissibleConstants.cascadeFactor`,
+  `AdmissibleConstants.cascadeThreshold`, `AdmissibleConstants.cascadeBackgroundThreshold`: the
+  factor `2^{7+r} L² (log ĝ_l⁻²)^{r_F}` of the cascade and the bounds
   `δ̄_l = 2^{7+r} L² (log ĝ_l⁻²)^{r_F} ε_l` and `ε̄_l = (log ĝ_l⁻²) δ̄_l` of the data with a history
   and of their backgrounds (`lem:cascade-factor`, `prop:history-regular`), with
   `r_F = r log 4 / log L` (`AdmissibleConstants.cascadeExponent`).
+* `CoreLean.WilsonLoop.AdmissibleConstants.CascadeFactorBounds`: the bounds
+  `eq:cascade-factor-bounds` of `lem:cascade-factor`(ii) at an order.
 * `CoreLean.WilsonLoop.CubeSystem.depth`: the depth `max (N₀ + 1, N')` of the operation at the
   order `j`; `CubeSystem.zpow_neg_depthPrime_le`, `CubeSystem.depthPrime_le`,
   `CubeSystem.isDepthStart_depthStart`, `CubeSystem.depthStart_le` characterise its two numbers.
@@ -217,19 +220,45 @@ def opThreshold (ĝ : ℕ → ℝ) (j : ℕ) : ℝ := couplingThreshold a.A₁ a
 the blocking factor `L`: `4^{N₀} ≤ 16 (2 log ĝ⁻²)^{r_F}` for the number `N₀` of the depth. -/
 def cascadeExponent (L : ℕ) : ℝ := a.r * Real.log 4 / Real.log L
 
+/-- **The factor `2^{7+r} L² (log ĝ_l⁻²)^{r_F}` of the cascade** (Core `lem:cascade-factor`,
+`eq:cascade-factor`), for the reference couplings `ĝ`: `δ̄_l` is this factor times `ε_l`
+(`cascadeThreshold`), it bounds `2 e^{κ_s} L² 4^{N₀}` (`eq:cascade-factor-bounds`,
+`CascadeFactorBounds`), and `eq:relic-data-room` asks the numbers of the relic data to be at most
+it. -/
+def cascadeFactor (L : ℕ) (ĝ : ℕ → ℝ) (l : ℕ) : ℝ :=
+  2 ^ (7 + a.r) * (L : ℝ) ^ 2 * Real.log (ĝ l ^ (-2 : ℤ)) ^ a.cascadeExponent L
+
 /-- **The bound `δ̄_l = 2^{7+r} L² (log ĝ_l⁻²)^{r_F} ε_l` of the data with a history** (Core
 `lem:cascade-factor`, `eq:cascade-factor`), with the plaquette threshold
 `ε_l = A₀ ĝ_l (log ĝ_l⁻²)^{p₀}` of `def:admissible`(iv), for the reference couplings `ĝ`: the
 number `δ̄_l` of `prop:history-regular`(i), which bounds the plaquettes of the data with a history
 in the layer `l`. -/
 def cascadeThreshold (L : ℕ) (ĝ : ℕ → ℝ) (l : ℕ) : ℝ :=
-  2 ^ (7 + a.r) * (L : ℝ) ^ 2 * Real.log (ĝ l ^ (-2 : ℤ)) ^ a.cascadeExponent L *
-    couplingThreshold a.A₀ a.p₀ (ĝ l)
+  a.cascadeFactor L ĝ l * couplingThreshold a.A₀ a.p₀ (ĝ l)
 
 /-- **The bound `ε̄_l = (log ĝ_l⁻²) δ̄_l`** of the plaquettes of the backgrounds of the data with a
 history (Core `lem:cascade-factor`, `eq:cascade-factor`; `prop:history-regular`(ii)). -/
 def cascadeBackgroundThreshold (L : ℕ) (ĝ : ℕ → ℝ) (l : ℕ) : ℝ :=
   Real.log (ĝ l ^ (-2 : ℤ)) * a.cascadeThreshold L ĝ l
+
+/-- **The bounds `eq:cascade-factor-bounds` of Core `lem:cascade-factor`(ii)** at an order `n` with
+the depth `N` and the start depth `N₀` (`OperationParams.startDepth`, `def:treated-components`),
+for the softness `κ_s`: for every `l` with `n - N ≤ l ≤ n`,
+
+`2 e^{κ_s} L² 4^{N₀} ε_l ≤ δ̄_l`,  `δ̄_n ≤ ε̄_l`,  `(1 + β₀) N^{1/2} ≤ log ĝ_l⁻²`.
+
+The Core proves them for `γ ≤ γ_Φ`, at the orders with `n - N ≥ 1` at which `N₀` is defined, and
+with `L₀ = 2`, so that the powers `L₀^{2 N₀}` of the thresholds of the cascade are `4^{N₀}`. -/
+structure CascadeFactorBounds (L : ℕ) (ĝ : ℕ → ℝ) (κs : ℝ) (N N₀ n : ℕ) : Prop where
+  /-- `2 e^{κ_s} L² 4^{N₀} ε_l ≤ δ̄_l`. -/
+  mul_couplingThreshold_le : ∀ l, n - N ≤ l → l ≤ n →
+    2 * Real.exp κs * (L : ℝ) ^ 2 * 4 ^ N₀ * couplingThreshold a.A₀ a.p₀ (ĝ l) ≤
+      a.cascadeThreshold L ĝ l
+  /-- `δ̄_n ≤ ε̄_l`. -/
+  cascadeThreshold_le : ∀ l, n - N ≤ l → l ≤ n →
+    a.cascadeThreshold L ĝ n ≤ a.cascadeBackgroundThreshold L ĝ l
+  /-- `(1 + β₀) N^{1/2} ≤ log ĝ_l⁻²`. -/
+  sqrt_depth_le : ∀ l, n - N ≤ l → l ≤ n → (1 + a.β₀) * √(N : ℝ) ≤ Real.log (ĝ l ^ (-2 : ℤ))
 
 variable {a}
 
@@ -245,7 +274,7 @@ theorem cascadeThreshold_eq_couplingThreshold (hg : 0 < ĝ l) (hg1 : ĝ l < 1) :
     a.cascadeThreshold L ĝ l =
       couplingThreshold (2 ^ (7 + a.r) * (L : ℝ) ^ 2 * a.A₀) (a.p₀ + a.cascadeExponent L)
         (ĝ l) := by
-  rw [cascadeThreshold, couplingThreshold, couplingThreshold,
+  rw [cascadeThreshold, cascadeFactor, couplingThreshold, couplingThreshold,
     Real.rpow_add (Real.log_zpow_neg_two_pos hg hg1)]
   ring
 

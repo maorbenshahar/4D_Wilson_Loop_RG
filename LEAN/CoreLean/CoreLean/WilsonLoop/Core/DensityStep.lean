@@ -621,7 +621,7 @@ the hypotheses of `thm:step-identity` at `g_n`, `ε̂ ≤ c₈`, `C₁₂ e^{-¼
 mean transports, and the reference families of `thm:fluctuation-coordinates` on `W⁺` (which hold
 for `ε'` small, `HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies`), with a
 component form for each term whose state off the Haar block reads the fields of the components
-(`DensityTerm.ComponentForm.StateLocal`, which the Core takes tacitly, ledger #889; it holds for
+(`DensityTerm.ComponentForm.StateLocal`, which the Core takes tacitly, ledger #877; it holds for
 the term of `ϱ₀`, `Density.stateLocal_initialTerm`).  The supports are `W⁺`
 (`Label.exists_support_stepSeq_eq_supportPlus`); `ε_n ≤ ε̂` and `Ω^∼_{n+1} ⊆ W⁺`
 (`Label.unionSites_enlarge_subset_supportPlus`) are proved.  So `StepData.IsConstruction` is not

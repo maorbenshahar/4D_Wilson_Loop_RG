@@ -57,12 +57,16 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
 * **The hypotheses along the run.**  The named `sorry`s are the facts which [WL] and the Core
   prove about the terms of the construction and which are not yet derived here: the clauses of
   `lem:step-term` for the terms of the run at the orders `n ≥ 1` (Core `thm:inductive`, [WL]
-  `thm:densities`; the regularity of the data comes from `prop:history-regular`, whose hypotheses
-  on the numbers the run is asked to satisfy, `HasRegularHistories`), the invariance of `Φ` times
+  `thm:densities`), the invariance of `Φ` times
   the carried loop on the fibres ([WL] `prop:step-identity`, from the form of the dressed loop,
   `thm:inductive-step`), and the
   hypotheses of `lem:r-integrals` for the terms of `T N_n` (Core `thm:inductive`(i),
   `prop:box-denominator`).
+* **`prop:history-regular` is a hypothesis.**  The regularity of the data of the terms comes from
+  `prop:history-regular`, with the numbers of the run (`HasRegularHistories`).  The proposition is
+  false for the present `Label.Formation.HasHistory`, which lacks the clause (iii)(c) of
+  `def:history` (ledger #253), so the main statement takes `HasRegularHistories` as a hypothesis
+  (a debt, ledger #889), to be discharged once the clause is added.
 * **The order `0`.**  `StepTermHyp` asks the data of the term to be regular
   (`StepTermHyp.dataRegular`); the data of the term of `ϱ₀` are the field `V₀`, which need not be
   regular, and `prop:history-regular` is stated for the orders `m ≥ 1` (ledger #891).  So at the
@@ -161,7 +165,9 @@ their test functions** (Core `def:density`(iv), `thm:inductive`; `CoreTerm.HasHi
 at the orders `n ≥ 1`.  `sorry`: the terms of `ϱ^h_n` are terms of a density ([WL]
 `thm:densities`, `CoreTerm.IsDensityTerm.hasHistorySupport`); from one order to the next it
 reduces to the terms of `T ϱ^h_n` (`RunData.hasHistorySupport_term_next`, Core `lem:box-tests`).
-The run is formed with the new terms of `Core/StepTermDensity.lean` (debt #920).  Tentative. -/
+The run is formed with the new terms of `Core/StepTermDensity.lean` (debt #920).  False until the
+history set `B′` of ledger #921 is introduced (the history set of a new term is `{W ∈ 𝒲}`,
+`CoreTerm.stepTermHistory`, which does not ask `def:history`(ii)(b),(c)); tentative. -/
 theorem hasHistorySupport_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     {n : ℕ} (hn : n ≤ S.k) (h1 : 1 ≤ n)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -173,7 +179,9 @@ theorem hasHistorySupport_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.Is
 `def:density`(iv), `def:history`; `CoreTerm.IsDensityTerm.hasHistory_of_mem`), at the orders
 `n ≥ 1`.  `sorry`: the terms of `ϱ^h_n` are terms of a density ([WL] `thm:densities`); the
 operation keeps the clause (`CoreTerm.IsDensityTerm.hasHistory_of_mem_rOperationCoreTerm`).  The
-run is formed with the new terms of `Core/StepTermDensity.lean` (debt #920).  Tentative. -/
+run is formed with the new terms of `Core/StepTermDensity.lean` (debt #920).  False until the
+history set `B′` of ledger #921 is introduced (the history set of a new term is `{W ∈ 𝒲}`,
+`CoreTerm.stepTermHistory`, which does not ask `def:history`(ii)(b),(c)); tentative. -/
 theorem hasHistory_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     {n : ℕ} (hn : n ≤ S.k) (h1 : 1 ≤ n)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -390,9 +398,13 @@ does … and the `𝐑`-operation does, for complex measures as well, by Core `l
 a history of the tube which is a flow up to the order `n` (the factors `F_{j+1}` are one, [WL]
 `def:construction`), run data of the tube whose numbers satisfy the hypotheses of the steps and
 those of `prop:history-regular` (`HasRegularHistories`), and a bounded gauge-invariant observable
-`W`, the integral of the numerator of the order `n` is that of
-`W ϱ₀`.  By induction on `n` (`complexIntegral_numeratorDensity_succ_of_isFlow`), with the step
-data of `exists_isConstruction_historyDensity`, which carry bounded factors
+`W`, the integral of the numerator of the order `n` is that of `W ϱ₀`.  The hypothesis
+`HasRegularHistories` is a debt (ledger #889): `prop:history-regular` is false for the present
+`Label.Formation.HasHistory`, which lacks the clause (iii)(c) of `def:history`
+(`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`), and the hypothesis is
+discharged by the run once it has the clause (ledger #253).  By induction on `n`
+(`complexIntegral_numeratorDensity_succ_of_isFlow`), with the step data of
+`exists_isConstruction_historyDensity`, which carry bounded factors
 (`stepData_factorHyp_historyDensity`), the carried loop bounded by the bound of `W`
 (`norm_carriedLoop_le`), the step preserving the integral (`complexIntegral_step_numeratorDensity`)
 and the hypotheses of `lem:r-integrals` (`isRIntegralsSetting_step_numeratorDensity`).  The gauge
