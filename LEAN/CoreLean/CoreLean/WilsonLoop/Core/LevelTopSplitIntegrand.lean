@@ -163,8 +163,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split
     (isComplexification_bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
       G.lieInput_of_compactSpace) (c := P.chainLandauConfig n m)
     (A := (P.cosetLevelSplitForm n m θ (planeWave q) · j))
-    (analyticAt_cosetLevelSplitForm_apply θ (planeWave q) hV h1 hj hQ)
-    (by rw [h1]; exact isUnit_cosetLevelSplitForm_one θ (planeWave q) hj hQ)
+    (analyticAt_cosetLevelSplitForm_apply θ (planeWave q) hV h1 hj)
+    (by rw [h1]; exact isUnit_cosetLevelSplitForm_one θ (planeWave q) hj)
     (hU.mono fun _ hB ↦ isKerIntertwining_cosetLevelSplitForm hB hj)
   have hA₂ := hasPlaneWaveFibreSum_sum_log_det_configFamily
     (isComplexification_bondTranslationRep ((P.towerTranslationHom n m j).comp θ)

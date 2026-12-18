@@ -257,16 +257,16 @@ theorem isUnit_cosetLevelSplitProj_one {j : ℕ} (hj : j ≤ n + 1) :
       hP₀ hΓ hg (by rwa [← one_sub_cosetLevelRangeProj])
 
 variable (θ ψ₀) in
-/-- **The transverse form of the split is invertible at `U = 1`**, where `Q_j(1)` is onto:
-`Δ̃_j(1)`, the regularised Schur complement of the positive definite `S̃_j(1)⁻¹`, is positive and
-has no isotropic vector in the kernel of `D̄_j(1)ᵀ`
+/-- **The transverse form of the split is invertible at `U = 1`**: `Q_j(1)` is onto
+(`surjective_seqComp_chainLevelStep_one`), so `Δ̃_j(1)`, the regularised Schur complement of the
+positive definite `S̃_j(1)⁻¹`, is positive and has no isotropic vector in the kernel of `D̄_j(1)ᵀ`
 (`LinearMap.IsPositive.regularisedSchurComplement`,
 `LinearMap.eq_zero_of_inner_regularisedSchurComplement_apply_self_eq_zero`), so that
 `P_T Δ̃_j(1) P_T + Q(1)` is invertible
 (`LinearMap.IsPositive.isUnit_comp_comp_add_comp_comp_adjoint`). -/
-theorem isUnit_cosetLevelSplitForm_one {j : ℕ} (hj : j ≤ n + 1)
-    (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j)) :
+theorem isUnit_cosetLevelSplitForm_one {j : ℕ} (hj : j ≤ n + 1) :
     IsUnit (P.cosetLevelSplitForm n m θ ψ₀ 1 j) := by
+  have hQ := P.surjective_seqComp_chainLevelStep_one m hj
   have hΓ := isUnit_cosetLevelLaplacian_one (P := P) θ ψ₀ hj
   have hP₀ := (P.isUnitary_levelSiteRep n m θ j).isPositive_realBlochProj (ψ₀ := ψ₀)
     (ψ₀.blochPair 0)
@@ -313,14 +313,16 @@ theorem analyticAt_cosetLevelRangeProj_apply
 
 variable (θ ψ₀) in
 /-- **The transverse form of the cosets is analytic** along analytic families of configurations
-through `1`, where `Q_j(1)` is onto: `D̄_j` is, and so are the inverses of the covariance and of
+through `1`: `D̄_j` is, and so are the inverses of the covariance and of
 the ghost operator of the cosets, invertible at `U = 1` (`isUnit_cosetLevelCovariance_one`,
-`isUnit_cosetLevelGhostOperator_one`). -/
+`isUnit_cosetLevelGhostOperator_one`), `Q_j(1)` being onto
+(`surjective_seqComp_chainLevelStep_one`). -/
 theorem analyticAt_cosetLevelTransverseForm_apply
     (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (h1 : V p₀ = 1) {j : ℕ}
-    (hj : j ≤ n + 1) (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j))
+    (hj : j ≤ n + 1)
     (f : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :
     AnalyticAt ℝ (fun p ↦ P.cosetLevelTransverseForm n m θ ψ₀ (V p) j f) p₀ := by
+  have hQ := P.surjective_seqComp_chainLevelStep_one m hj
   have hD := analyticAt_chainLevelGaugeAction_apply hV h1 hj
   have hM := AnalyticAt.linearMap_ringInverse
     (analyticAt_cosetLevelCovariance_apply θ ψ₀ hV h1 hj)
@@ -335,15 +337,15 @@ theorem analyticAt_cosetLevelTransverseForm_apply
 
 variable (θ ψ₀) in
 /-- **The transverse form of the split is analytic** along analytic families of configurations
-through `1`, where `Q_j(1)` is onto (`analyticAt_cosetLevelTransverseForm_apply`). -/
+through `1` (`analyticAt_cosetLevelTransverseForm_apply`). -/
 theorem analyticAt_cosetLevelSplitForm_apply
     (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (h1 : V p₀ = 1) {j : ℕ}
-    (hj : j ≤ n + 1) (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j))
+    (hj : j ≤ n + 1)
     (f : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :
     AnalyticAt ℝ (fun p ↦ P.cosetLevelSplitForm n m θ ψ₀ (V p) j f) p₀ := by
   simp only [cosetLevelSplitForm, LinearMap.add_apply]
   exact (AnalyticAt.linearMap_comp (fun _ ↦ analyticAt_const) (AnalyticAt.linearMap_comp
-    (analyticAt_cosetLevelTransverseForm_apply θ ψ₀ hV h1 hj hQ) fun _ ↦ analyticAt_const)
+    (analyticAt_cosetLevelTransverseForm_apply θ ψ₀ hV h1 hj) fun _ ↦ analyticAt_const)
       f).add analyticAt_const
 
 variable (θ ψ₀) in

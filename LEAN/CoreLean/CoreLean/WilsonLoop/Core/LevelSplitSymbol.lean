@@ -48,7 +48,7 @@ chain (`IsTorusSymbolAlong.of_comap`).
 * `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelLaplacian_one`,
   `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one`: the symbols
   `σ^*σ` of `Γ₀(1)` and `1` of `A₂(1)`.
-* `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one`: the symbol
+* `ZeroCouplingSetting.exists_isTorusSymbolAlong_cosetLevelSplitForm_one`: the symbol
   `(1 - R) δ (1 - R) + R` of `A₁(1) = P_T Δ̃_j(1) P_T + Q(1)`, invertible off `p ≡ 0`
   (`S-prop:top-level` (c): `γ'₀ |p̂|² ≤ Δ⁰(p)`), from that of the covariance `S̃_j(1)`
   (`Core/LevelSplitFormSymbol.lean`).
@@ -270,7 +270,7 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies [ConnectedSpa
 
 /-- **The transverse form of the split at `U = 1` has a symbol, invertible off `p ≡ 0`**
 (Supplement `S-prop:top-level` (c): "`Δ⁰` is the minimal form `Δ_k` … on transverse fields …
-so `γ'₀ |p̂|² ≤ Δ⁰(p) ≤ γ'₁ |p̂|²`"; `S-sec:symbols`, "Symbols"): in the regime, for every step
+so `γ'₀ |p̂|² ≤ Δ⁰(p) ≤ γ'₁ |p̂|²`"; `S-sec:symbols`, "Symbols"): for every setting, every step
 `n + 1` and level `j ≤ n + 1`, the fibres of the complex extension of
 `A₁(1) = P_T Δ̃_j(1) P_T + Q(1)` (`cosetLevelSplitForm` at `U = 1`) at the plane waves of the
 labels `q' ∉ ℤq` are, on the tori of the chain of large side, a function `f(p')` of the momentum
@@ -283,16 +283,15 @@ covariance `S̃_j(1)` of the cosets (`exists_isTorusSymbolAlong_cosetLevelCovari
 `isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one`); `s(p)` is positive definite at
 `p ≢ 0`, so `f(p)` is invertible there (`isUnit_levelSplitFormSymbol`); the averages `Q_j(1)` are
 onto on every torus (`ZeroCouplingSetting.surjective_seqComp_chainLevelStep_one`). -/
-theorem eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
-      ∃ f : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
-        IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
-          (fun m q' q ↦ blochFibre (P.towerBondChart n m j hj) (P.towerBondChart n m j hj)
-            (planeWave q') ((cellForm (Fin 4 × Site (P.levelSize n m j))).extend
-              (P.cosetLevelSplitForm n m (AddMonoidHom.id _) (planeWave q) 1 j)))
-          (fun p' _ ↦ f p') ∧
-        ∀ p, 0 < momentumDist p → IsUnit (f p) := by
-  filter_upwards with P n j hj
+theorem exists_isTorusSymbolAlong_cosetLevelSplitForm_one (P : ZeroCouplingSetting G L)
+    (n j : ℕ) (hj : j ≤ n + 1) :
+    ∃ f : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
+      IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
+        (fun m q' q ↦ blochFibre (P.towerBondChart n m j hj) (P.towerBondChart n m j hj)
+          (planeWave q') ((cellForm (Fin 4 × Site (P.levelSize n m j))).extend
+            (P.cosetLevelSplitForm n m (AddMonoidHom.id _) (planeWave q) 1 j)))
+        (fun p' _ ↦ f p') ∧
+      ∀ p, 0 < momentumDist p → IsUnit (f p) := by
   obtain ⟨s, hs, hpos⟩ := P.exists_isTorusSymbolAlong_cosetLevelCovariance_one n j hj
   exact ⟨_, P.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one n j hj hs hpos,
     fun p hp ↦ P.isUnit_levelSplitFormSymbol n j hp (hpos p hp)⟩
@@ -403,10 +402,10 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitProjFamily [ConnectedSpa
     simp only [RealForm.extendHom_self, coe_configFamily, (hA n a.1).1]
 
 /-- **The family of the transverse form of the split is a vertex family along the chain**
-(Supplement `S-prop:top-level` (b), (c)), on the tori which admit the step, where the averages
-of the levels at `U = 1` are onto: its symbol at `0` is that of
+(Supplement `S-prop:top-level` (b), (c)), on the tori which admit the step: its symbol at `0` is
+that of
 `A₁(1) = P_T Δ̃_j(1) P_T + Q(1)`, invertible at `p' ≢ 0`
-(`eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one`); it is analytic at `0`
+(`exists_isTorusSymbolAlong_cosetLevelSplitForm_one`); it is analytic at `0`
 (`analyticAt_cosetLevelSplitForm_apply`), covariant
 (`eventually_isCovariantNear_levelSplitFamilies`), and its vertices have symbols
 (`eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies`). -/
@@ -425,18 +424,16 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitFormFamily [ConnectedSpa
           (fun a q ↦ P.levelSplitFormFamily n a.1 q j) s := by
   filter_upwards [eventually_isCovariantNear_levelSplitFamilies,
     eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies,
-    eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one,
     eventually_analyticAt_chainLandauConfig]
-    with P hcov hvert hone hA n j hj
+    with P hcov hvert hA n j hj
   obtain ⟨s₁, s₁', s₂, hv⟩ := (hvert n j hj).1
-  obtain ⟨f, hf, hfu⟩ := hone n j hj
+  obtain ⟨f, hf, hfu⟩ := P.exists_isTorusSymbolAlong_cosetLevelSplitForm_one n j hj
   refine ⟨⟨f, s₁, s₁', s₂⟩, hfu,
     fun _ ↦ isComplexification_bondTranslationRep _ _,
     fun _ ↦ isComplexification_bondTranslationRep _ _,
     fun a q ↦ (hcov n a.1 j hj q).1, fun a q ↦ ?_, ?_, hv.comap Subtype.val⟩
   · exact (analyticAt_configFamily fun v ↦ analyticAt_cosetLevelSplitForm_apply
-      (AddMonoidHom.id _) (planeWave q) (hA n a.1).2 (hA n a.1).1 hj
-      (P.surjective_seqComp_chainLevelStep_one a.1 hj) v).contDiffAt
+      (AddMonoidHom.id _) (planeWave q) (hA n a.1).2 (hA n a.1).1 hj v).contDiffAt
   · refine (hf.comap Subtype.val).congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl
     simp only [RealForm.extendHom_self, coe_configFamily, (hA n a.1).1]
 
@@ -470,12 +467,11 @@ theorem eventually_exists_isTorusSymbolAlong_levelSplitIntegrand [ConnectedSpace
   obtain ⟨s₂, hs₂, hv₂⟩ := h₂ n j hj
   obtain ⟨s₃, hs₃, hv₃⟩ := h₃ n j hj
   -- the three families are invertible at `0` on the tori which admit the step
-  have hQ (a : P.ChainStepIndex n) := P.surjective_seqComp_chainLevelStep_one a.1 hj
   have hU₁ : ∀ᶠ a in (atTop : Filter ℕ).comap Subtype.val, ∀ q,
       IsUnit (P.levelSplitFormFamily n (a : P.ChainStepIndex n).1 q j 0) :=
     .of_forall fun a q ↦ isUnit_configFamily_iff.2 <| by
       rw [(hA n a.1).1]
-      exact isUnit_cosetLevelSplitForm_one _ _ hj (hQ a)
+      exact isUnit_cosetLevelSplitForm_one _ _ hj
   have hU₂ : ∀ᶠ a in (atTop : Filter ℕ).comap Subtype.val, ∀ q,
       IsUnit (P.levelSplitProjFamily n (a : P.ChainStepIndex n).1 q j 0) :=
     .of_forall fun a q ↦ isUnit_configFamily_iff.2 <| by
