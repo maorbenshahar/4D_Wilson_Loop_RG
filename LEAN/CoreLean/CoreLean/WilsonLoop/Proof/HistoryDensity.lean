@@ -21,8 +21,8 @@ in each term" (`sec:two-integrals`; the proof of `prop:step-identity`:
 This file defines the run of the operations on a cube system with given data (`RunData`), the
 densities of a history of a tube (`historyDensity`), the factor which the operations carry from
 `W_𝒞` (`carriedLoop`) and the numerator (`numeratorDensity`), and states their defining
-identities: `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`) and
-`∫ N_n = ∫ W_𝒞 ϱ₀` along a flow (`complexIntegral_numeratorDensity`).
+identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); that
+`∫ N_n = ∫ W_𝒞 ϱ₀` along a flow is `Proof/NumeratorIntegral.lean`.
 
 ## Main definitions
 
@@ -50,11 +50,12 @@ identities: `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`) a
 * `RunData.hasHistorySupport_term_next`: the terms of `𝐑 F T ϱ` are carried by their history sets
   if those of `T ϱ` are (Core `lem:box-tests`).
 * `exists_isConstruction_historyDensity`: the step data of the construction exist along the run.
+* `RunData.isConstruction_of_mem_stepData`, `RunData.IsStepNumbers.factorHyp`: the step data
+  chosen by the run are of the construction, and carry bounded factors at a step whose numbers
+  satisfy the Core's hypotheses.
 * `RunData.complexIntegral_next_mulIntegrand`, `complexIntegral_numeratorDensity_succ`: **[WL]
   `eq:carried-step` with the operation**, `N_{n+1} = 𝐑 F_{n+1} T N_n` as complex measures, the step
   made with the data of `ϱ^h_n`.
-* `complexIntegral_numeratorDensity`: **[WL] `eq:numerator-integral`**, `∫ N_n = ∫ W_𝒞 ϱ₀` along
-  a flow.
 
 ## Implementation notes
 
@@ -64,15 +65,17 @@ identities: `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`) a
   every `β`.
 * **What is pinned and what is still free.**  The cube system, the couplings `g_j = x_j^{-1/2}` and
   `ϱ₀` are those of the tube and the history; the thresholds `ε_j`, `ϑ_j`, the radii, the softness,
-  the depth `N_j`, the thresholds `δ'_j` of the operation, the numbers `O` (numbers of
-  `lem:old-tests` for the constants) and `K_m ≥ 1` are pinned by `IsRunData`; the step data are
+  the depth `N_j`, the thresholds `δ'_j` of the operation, the constants
+  `δ̄_j = 2^{7+r} L² (log ĝ_j⁻²)^{r_F} ε_j` of `prop:history-regular` (Core `lem:cascade-factor`),
+  the numbers `O` (numbers of `lem:old-tests` for the constants) and `K_m ≥ 1` are pinned by
+  `IsRunData`; the step data are
   chosen among those of the construction with these `O` and `K_m`
   (`Density.StepData.IsConstruction`: coupling `g_n`, supports `W⁺`, `ε̂ = max {ε_n, δ̄_n}`,
   component forms whose state is local on the fibres); the
   coupling `g` of the stages of the operation is that of the density.  Still free, each a debt: the
   other numbers of the constants (`thm:minimiser`, the bounds of the families), the transport rule
   `𝔱` of the constants (ledger #117), the range `r_m` of the mean ([WL] `def:construction`, Core
-  `prop:inner-background`), the constants `δ̄_j`, the width, `β`, `M₀`, `a_⋆` of the operation and
+  `prop:inner-background`), the width, `β`, `M₀`, `a_⋆` of the operation and
   the smallness `s = c₉ M^{-10}` of the box measures (ledger #675), the value
   `K_m = max {1, 8 √N B₇² N_δ², 8 C_W}` (awaiting `B₇`, `δ₃`, `C_W`, ledger #1991), the component
   forms within the step data among those whose state is local on the fibres, and the
@@ -159,6 +162,13 @@ theorem exists_stepData_eq_some {ϱ : Density C G n} {hk : n < C.k}
     ∃ σ : ϱ.StepData 𝔇.c hk, (σ.O = 𝔇.O ∧ σ.Km = 𝔇.Km ∧ σ.IsConstruction 𝔇.δ) ∧
       𝔇.stepData ϱ hk = some σ :=
   Density.constructionStepData_eq_some h
+
+/-- **The step data chosen by the run are of the construction**, with the numbers `O`, `K_m` and
+`δ̄` of the run. -/
+theorem isConstruction_of_mem_stepData {ϱ : Density C G n} {hk : n < C.k}
+    {σ : ϱ.StepData 𝔇.c hk} (h : σ ∈ 𝔇.stepData ϱ hk) :
+    σ.O = 𝔇.O ∧ σ.Km = 𝔇.Km ∧ σ.IsConstruction 𝔇.δ :=
+  Density.isConstruction_of_mem_constructionStepData h
 
 /-- **One step of the construction, `ϱ ↦ 𝐑 F T ϱ`** (Core, `thm:inductive`; [WL] `thm:densities`,
 `def:construction`): the step `T` with the step data of the construction (`stepData`), the factor
@@ -330,6 +340,24 @@ structure IsStepNumbers (g : ℕ → ℝ) (n : ℕ) : Prop where
   /-- `ϑ_n ≤ (π/2) C₁₂ ε_n`. -/
   ϑ_le : 𝔇.c.historyTests.ϑ n ≤ ENNReal.ofReal (𝔇.c.historyTests.stepRadius 𝔇.O n)
 
+variable {𝔇} in
+/-- **The step data of the run carry a bounded factor at a step whose numbers satisfy the Core's
+hypotheses** (`Density.StepData.FactorHyp`), if `Φ` is bounded on every term: the numbers of
+`prop:boundary-change` and `ϑ_n ≤ (π/2) C₁₂ ε_n` are those of the run (`IsStepNumbers`), with
+`ε̂ = max {ε_n, δ̄_n}` and the supports `W⁺ ⊇ Λ_n` of the step data of the construction
+(`isConstruction_of_mem_stepData`, `Label.Λ_subset_supportPlus`).  No regularity of the data is
+asked, so this holds at the order `0` as well. -/
+theorem IsStepNumbers.factorHyp {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g n) {ϱ : Density C G n}
+    {hk : n < C.k} {σ : ϱ.StepData 𝔇.c hk} (hσ : σ ∈ 𝔇.stepData ϱ hk)
+    (hb : ∀ i, ∃ M, ∀ x, ‖(ϱ.term i).reducedIntegrand 𝔇.c x‖ ≤ M) : σ.FactorHyp := by
+  obtain ⟨hO, -, hc⟩ := 𝔇.isConstruction_of_mem_stepData hσ
+  obtain ⟨B, hB, hN⟩ := hnum.boundaryChange
+  intro i
+  refine ⟨hb i, ⟨B, hO ▸ hB, ?_⟩,
+    fun Ω ↦ (ϱ.term i).label.Λ_subset_supportPlus.trans (hc.support_eq i Ω).ge, hO ▸ hnum.ϑ_le⟩
+  rw [hc.ε_eq i]
+  exact hO ▸ hN
+
 end RunData
 
 /-! ### The densities of a history of a tube -/
@@ -343,7 +371,9 @@ variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting)
 `ϑ_j = (A₁/A₀) ε_j`, the radii `α_{0,j}`, `α_{1,j}` and the softness `κ_s` of the constants are
 those of the system of parameters of the tube (`parameterSystem`), the operation of the order `j`
 has the depth `N_j` (`CubeSystem.depth`, [WL] `def:depth` by `depth_cubeSystem`) and the
-thresholds `δ'_i = A₁ ĝ_i (log ĝ_i⁻²)^{p₁}` ([WL] `def:tube-parameters`(iii)), the numbers `O` are
+thresholds `δ'_i = A₁ ĝ_i (log ĝ_i⁻²)^{p₁}` ([WL] `def:tube-parameters`(iii)), the constants
+`δ̄_j` of `prop:history-regular` are `2^{7+r} L² (log ĝ_j⁻²)^{r_F} ε_j` (Core `lem:cascade-factor`,
+`cascadeThreshold`, with which the Core states `prop:history-regular`), the numbers `O` are
 numbers of `lem:old-tests` for the constants (Core `lem:old-tests`), and `K_m ≥ 1` (Core
 `def:step-regions`(vi); its value `max {1, 8 √N B₇² N_δ², 8 C_W}` awaits `B₇`, `δ₃`, `C_W`, ledger
 #1991).  The other data are free (see the module docstring); `exists_isRunData` shows the
@@ -356,6 +386,8 @@ structure IsRunData (𝔇 : RunData S.cubeSystem G) : Prop where
   α₁_eq : ∀ j, 𝔇.c.α₁ j = couplingThreshold PC.Cα₁ PC.q₁ (S.ref j)
   depth_eq : ∀ j, (𝔇.op j).depth = S.cubeSystem.depth PC.admissibleConstants S.ref j
   δ'_eq : ∀ j, (𝔇.op j).δ' = PC.admissibleConstants.opThreshold S.ref
+  δ_eq : ∀ j, 𝔇.δ j =
+    cascadeThreshold L PC.r (couplingThreshold PC.A₀ PC.p₀ (S.ref j)) (S.ref j)
   isOldTestsConstants : 𝔇.c.minimiser.IsOldTestsConstants 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc 𝔇.O
   one_le_Km : 1 ≤ 𝔇.Km
 
@@ -365,7 +397,7 @@ and any data of the operation can be modified to the parameters of the tube, the
 and the thresholds `δ'_j > 0` being admissible data of the operation. -/
 theorem exists_isRunData (c₀ : DensityConstants S.cubeSystem G) {O : OldTestsConstants}
     (hO : c₀.minimiser.IsOldTestsConstants c₀.hr c₀.hG c₀.eMc O) (P₀ : ROperationParams)
-    (δ : ℕ → ℝ) (hL : 28 ≤ L) (s : ℝ) : ∃ 𝔇 : RunData S.cubeSystem G, S.IsRunData 𝔇 := by
+    (hL : 28 ≤ L) (s : ℝ) : ∃ 𝔇 : RunData S.cubeSystem G, S.IsRunData 𝔇 := by
   refine ⟨{ c := { c₀ with
                 ε := fun j ↦ ENNReal.ofReal (couplingThreshold PC.A₀ PC.p₀ (S.ref j))
                 ϑ := fun j ↦
@@ -373,7 +405,8 @@ theorem exists_isRunData (c₀ : DensityConstants S.cubeSystem G) {O : OldTestsC
                 κs := PC.κs
                 α₀ := fun j ↦ couplingThreshold PC.Cα₀ PC.q₀ (S.ref j)
                 α₁ := fun j ↦ couplingThreshold PC.Cα₁ PC.q₁ (S.ref j) }
-            δ := δ
+            δ := fun j ↦
+              cascadeThreshold L PC.r (couplingThreshold PC.A₀ PC.p₀ (S.ref j)) (S.ref j)
             O := O
             Km := 1
             op := fun j ↦ { P₀ with
@@ -383,8 +416,8 @@ theorem exists_isRunData (c₀ : DensityConstants S.cubeSystem G) {O : OldTestsC
                 δ'_pos := fun i ↦ S.couplingThreshold_ref_pos PC.A₁_pos _ i }
             hL := hL
             s := s }, ?_⟩
-  exact ⟨fun _ ↦ rfl, fun _ ↦ rfl, rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, hO,
-    le_rfl⟩
+  exact ⟨fun _ ↦ rfl, fun _ ↦ rfl, rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl,
+    fun _ ↦ rfl, hO, le_rfl⟩
 
 /-- **Run data whose numbers satisfy the Core's hypotheses of the steps exist** (non-vacuity of
 `RunData.IsStepNumbers`; [WL] `prop:construction-admissible`, `thm:densities`, Appendix A; Core
@@ -516,7 +549,7 @@ theorem measurable_carriedLoop (n : ℕ) (hn : n ≤ S.k)
 "the form of `N_k`, which is that of `ϱ_k` with one more factor in each term"): the terms of
 `ϱ^h_n` with their integrands multiplied by the carried loop.  It is `𝐑 F T N_{n-1}`
 (`complexIntegral_numeratorDensity_succ`), and along a flow `∫ N_n = ∫ W_𝒞 ϱ₀`
-(`complexIntegral_numeratorDensity`). -/
+(`complexIntegral_numeratorDensity`, `Proof/NumeratorIntegral.lean`). -/
 def numeratorDensity (n : ℕ) (hn : n ≤ S.k) : Density S.cubeSystem G n :=
   (S.historyDensity 𝔇 β x n hn).mulIntegrand (S.carriedLoop 𝔇 β x W hW n hn)
     (S.measurable_carriedLoop 𝔇 β x W hW n hn)
@@ -587,27 +620,6 @@ theorem complexIntegral_numeratorDensity_succ (n : ℕ) (h : n + 1 ≤ S.k)
   (𝔇.complexIntegral_next_mulIntegrand hσ hσh (S.isPositive_historyDensity 𝔇 β x n _)
     (S.measurable_carriedLoop 𝔇 β x W hW n _) hWb
     (historyCoeff β x n) f).symm
-
-/-- **[WL] `eq:numerator-integral`: `∫ N_n = ∫ W_𝒞 ϱ₀ = Z_K(𝒞)` along a flow** (`sec:two-integrals`:
-"Each operation of the construction preserves the integral of a density: the block averaging `T`
-does … and the `𝐑`-operation does, for complex measures as well, by Core `lem:r-integrals`"): for
-a history of the tube which is a flow up to the order `n` (the factors `F_{j+1}` are one, [WL]
-`def:construction`), run data of the tube whose numbers satisfy the hypotheses of the steps, and a
-bounded gauge-invariant observable `W`, the integral of the numerator of the order `n` is that of
-`W ϱ₀`.  `sorry`: by induction on `n`, from `complexIntegral_numeratorDensity_succ` at the step
-data of `exists_isConstruction_historyDensity`, `eq:carried-step` summed over the new terms
-(`CoreTerm.StepTermHyp.complexIntegral_mulIntegrand_eq_sum` with `F = 1`) and `lem:r-integrals`
-for complex measures (`Density.sum_complexIntegral_rOperationMean_term` with `f = 1`); the
-hypotheses of `lem:step-term` and of `lem:r-integrals` for the terms of the run and the
-boundedness and invariance of the carried loop ([WL] `prop:step-identity`) are not
-yet derived.  Tentative, as `exists_isConstruction_historyDensity`. -/
-theorem complexIntegral_numeratorDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    {n : ℕ} (hn : n ≤ S.k) (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
-    (hflow : ∀ j < n, historyCoeff β x j = 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
-    (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
-    (S.numeratorDensity 𝔇 β x W hW n hn).complexIntegral (fun _ ↦ (1 : ℂ)) =
-      ((Density.initial (S.parameterSystem x).coupling).term PUnit.unit).complexIntegral W := by
-  sorry
 
 end ParameterConstants.TubeSetting
 

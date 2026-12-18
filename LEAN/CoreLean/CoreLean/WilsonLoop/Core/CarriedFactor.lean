@@ -330,6 +330,16 @@ theorem constructionStepData_eq_some
       ϱ.constructionStepData c hk O Km δ = some σ :=
   ⟨h.choose, h.choose_spec, by simp [constructionStepData, h]⟩
 
+variable {ϱ c hk O Km δ} in
+/-- **The chosen step data are of the construction, with the given `O` and `K_m`.** -/
+theorem isConstruction_of_mem_constructionStepData {σ : ϱ.StepData c hk}
+    (h : σ ∈ ϱ.constructionStepData c hk O Km δ) :
+    σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ := by
+  unfold constructionStepData at h
+  split_ifs at h with h'
+  · exact Option.mem_some_iff.1 h ▸ h'.choose_spec
+  · exact absurd h (by simp)
+
 variable {c hk}
 
 /-- **The step with optional step data**: `T ϱ` (`Density.step`) with the data, and the density

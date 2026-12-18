@@ -11,8 +11,8 @@ import CoreLean.WilsonLoop.Proof.FlatHolonomy
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
-import CoreLean.WilsonLoop.Proof.HistoryDensity
 import CoreLean.WilsonLoop.Proof.ConditionalWord
+import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.WLConstruction
 
 /-!

@@ -656,6 +656,15 @@ theorem stateLocal_initialTerm (g₀ : ℝ) :
   fluct_eq _ _ _ := rfl
   pending_eq _ _ _ := rfl
 
+/-- **`Φ` of the term of `ϱ₀` is at most `1`**: the test function of the order `0` is `1`
+(`CoreTerm.testFunction_of_ord_zero`), and the weight is at most `1`
+(`norm_initialWeight_le_one`). -/
+theorem norm_reducedIntegrand_initialTerm_le_one [NeZero N] (g₀ : ℝ) (c : DensityConstants C G)
+    (x : (initialTerm (C := C) (G := G) g₀).Field) :
+    ‖(initialTerm g₀).reducedIntegrand c x‖ ≤ 1 := by
+  rw [CoreTerm.reducedIntegrand, CoreTerm.testFunction_of_ord_zero, Complex.ofReal_one, div_one]
+  exact norm_initialWeight_le_one g₀ x
+
 end Density
 
 end WilsonLoop

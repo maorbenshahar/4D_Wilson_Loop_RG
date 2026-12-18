@@ -43,6 +43,14 @@ theorem measurable_initialWeight (g₀ : ℝ) : Measurable (initialWeight (C := 
   (Complex.continuous_exp.comp ((continuous_weightedAction _).neg.comp
     (GField.continuous_toConfig.comp (GField.continuous_cast _)))).measurable
 
+/-- **The weight of `ϱ₀` is at most `1`**: the action of a gauge field with values in `G` has a
+nonnegative real part (`re_plaquetteAction_nonneg`, `lem:action`(i)). -/
+theorem norm_initialWeight_le_one [NeZero N] (g₀ : ℝ) (V : GField G (C.cellNum 0)) :
+    ‖initialWeight g₀ V‖ ≤ 1 := by
+  rw [initialWeight, Complex.norm_exp, Real.exp_le_one_iff, Complex.neg_re, neg_nonpos]
+  exact re_plaquetteAction_nonneg (fun _ ↦ inv_nonneg.2 (sq_nonneg _))
+    (GField.isGaugeField_toConfig _)
+
 end Density
 
 variable [CompactSpace G.carrier] [NeZero N]
@@ -121,6 +129,18 @@ def initial (g : ℕ → ℝ) : Density C G 0 where
   Index := PUnit
   term _ := initialTerm (g 0)
   couplings := DensityCouplings.ofCoupling g
+
+omit [NeZero N] in
+/-- The term of `ϱ₀` is `initialTerm g₀`. -/
+@[simp]
+theorem term_initial (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
+    (initial g).term i = initialTerm (g 0) :=
+  rfl
+
+omit [NeZero N] in
+/-- `ϱ₀` has exactly one term. -/
+instance (g : ℕ → ℝ) : Unique (initial (C := C) (G := G) g).Index :=
+  inferInstanceAs (Unique PUnit)
 
 omit [NeZero N] in
 open scoped ComplexOrder in

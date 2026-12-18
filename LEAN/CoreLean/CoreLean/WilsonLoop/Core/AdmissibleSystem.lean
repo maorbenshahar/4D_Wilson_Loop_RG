@@ -20,6 +20,8 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
 
 * `CoreLean.WilsonLoop.couplingThreshold c p g = c g (log g⁻²)^p`: the form of every threshold
   and radius of `def:admissible`(iv) and of `δ'_j` ([WL] `lem:tube-thresholds`).
+* `CoreLean.WilsonLoop.cascadeThreshold L r ε g = 2^{7+r} L² (log g⁻²)^{r log 4 / log L} ε`: the
+  bound `δ̄_l` of the data with a history (`lem:cascade-factor`, `prop:history-regular`).
 * `CoreLean.WilsonLoop.IsCouplingSequence`: the inequalities of `def:admissible`(ii).
 * `CoreLean.WilsonLoop.AdmissibleConstants`: the numbers `β₀`, `c_g`, `γ`, the exponents
   `r ≥ 2`, `p₀`, `p₁ < p₀`, `q₀`, `q₁` and the constants `A₀`, `A₁`, `C^α_0`, `C^α_1` of
@@ -88,6 +90,20 @@ def couplingThreshold (c p g : ℝ) : ℝ := c * g * Real.log (g ^ (-2 : ℤ)) ^
 theorem couplingThreshold_pos {c p g : ℝ} (hc : 0 < c) (hg : 0 < g) (hg1 : g < 1) :
     0 < couplingThreshold c p g :=
   mul_pos (mul_pos hc hg) (Real.rpow_pos_of_pos (Real.log_zpow_neg_two_pos hg hg1) p)
+
+/-- **The bound `δ̄ = 2^{7+r} L² (log g⁻²)^{r_F} ε` of the data with a history** (Core
+`lem:cascade-factor`, `eq:cascade-factor`, with `r_F = r log 4 / log L`): for the blocking factor
+`L`, the exponent `r` of the cube sizes, the threshold `ε = ε_l` and the reference coupling
+`g = ĝ_l`, the number `δ̄_l` of `prop:history-regular`(i), which bounds the plaquettes of the data
+with a history in the layer `l`. -/
+def cascadeThreshold (L r ε g : ℝ) : ℝ :=
+  2 ^ (7 + r) * L ^ 2 * Real.log (g ^ (-2 : ℤ)) ^ (r * Real.log 4 / Real.log L) * ε
+
+/-- The bound `δ̄` is positive for a positive threshold at a coupling in `(0, 1)`. -/
+theorem cascadeThreshold_pos {L r ε g : ℝ} (hL : 0 < L) (hε : 0 < ε) (hg : 0 < g) (hg1 : g < 1) :
+    0 < cascadeThreshold L r ε g :=
+  mul_pos (mul_pos (mul_pos (Real.rpow_pos_of_pos two_pos _) (pow_pos hL 2))
+    (Real.rpow_pos_of_pos (Real.log_zpow_neg_two_pos hg hg1) _)) hε
 
 /-- **The inequalities of Core `def:admissible`(ii)** between the couplings of the scales
 `0, …, k`: `g_n ≤ (1 + β₀) (n - m)^{1/2} g_m` and `g_m ≤ (1 + β₀) g_n` for `0 ≤ m < n ≤ k`.  The

@@ -192,6 +192,7 @@ import CoreLean.WilsonLoop.Core.DataLocality
 import CoreLean.WilsonLoop.Core.DataMean
 import CoreLean.WilsonLoop.Core.Density
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
+import CoreLean.WilsonLoop.Core.DensityComplexIntegral
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.DensityStep
 import CoreLean.WilsonLoop.Core.DerivedCondition
@@ -1375,6 +1376,7 @@ import CoreLean.WilsonLoop.Proof.LoopLengths
 import CoreLean.WilsonLoop.Proof.LoopSymmetry
 import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 import CoreLean.WilsonLoop.Proof.Normalisation
+import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.Observable
 import CoreLean.WilsonLoop.Proof.Parameters
 import CoreLean.WilsonLoop.Proof.PhysicalQuotient
