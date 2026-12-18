@@ -59,8 +59,7 @@ and `𝒢_j` which the proof needs.  The bounds which make the factors of the op
   components are disjoint, and no hypothesis that `Λ_Y` does not wrap around the torus.
 * **The range of `j`.**  The invariance of `θ̄_i` holds for every `j < n`, and so do those of
   `Π^Θ_Y` and `P_Y` under the groups of `X ≠ Y`, which are stated for every `j < n` (the Core
-  states `h ≤ j < n`).  That of `φ_Λ` and `P_X` is stated for `h ≤ j < n`, as in the Core: for
-  `j < h` the Lean set `𝖯'_j` is not known to be empty.
+  states `h ≤ j < n`).  That of `φ_Λ` and `P_X` is stated for `h ≤ j < n`, as in the Core.
 
 ## References
 
@@ -284,7 +283,7 @@ assertion): under its own group by `isStageInvariant_stageGaugeAverage_self`, un
 `isStageInvariant_stageGaugeAverage_of_ne` with `lem:stage-invariance`(iii) for `𝗀_i ψ_i`
 (`isStageInvariant_stageWeight`, which takes the hypotheses of `thm:minimiser` on the sequence
 `l + 1`). -/
-theorem isStageInvariant_stageGaugeAverage [NeZero N] [ConnectedSpace G.carrier] {l : ℕ} {B₃ : ℝ}
+theorem isStageInvariant_stageGaugeAverage [NeZero N] {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (j : ℕ) (hj : j < n) (hl : P.oldOrder n + l < n)

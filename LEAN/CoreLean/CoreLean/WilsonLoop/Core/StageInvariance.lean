@@ -87,8 +87,8 @@ states (i) and (iii).
   sequences read; that is not derived here.  The conditions on the numbers are hypotheses of
   `StagesMinimal.of_minimalOrbit`.
 * The statements hold for all `j < n`, although `lem:stage-invariance` is stated for `h ≤ j < n`;
-  the statements which rest on (i) are for `j ≥ h + l ≥ h` only.  For `j < h` the Lean set `𝖯'_j`
-  is not known to be empty.
+  the statements which rest on (i) are for `j ≥ h + l ≥ h` only.  For `j < h` the group acts
+  trivially (`stageBlockGauge_eq_one_of_lt_oldOrder`: `D_j = ∅`).
 
 ## References
 
@@ -488,27 +488,6 @@ theorem stageFactor_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
     cascadeFunction_stageGaugeTransform H' j hj,
     stageRegularIndicator_stageGaugeTransform H'.two_mul_L_le hl j hj]
 
-omit [NeZero N] in
-/-- **`𝗀_i` is invariant under `𝒢_j`, `i < j`** (Core, the proof of `lem:stage-invariance`(iii):
-"for `i < j` the transformation is constant on each block of the fixing at `i`"): on the scale `i`
-the action is the transform by `ũ`, constant on the cells of `T^{(j)}` and so on the blocks of
-order one of `T^{(i)}` (`TransportRule.gaugeFixingWeight_gauge_of_blockCentre`). -/
-theorem _root_.CoreLean.WilsonLoop.Label.stageGaugeFixing_stageGaugeTransform_of_lt {i : ℕ}
-    (hi : i < n) {j : ℕ} {hj : j < n} (hij : i < j)
-    (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales) :
-    ℓ.stageGaugeFixing P.toOperationParams X 𝔫 i hi
-        (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
-      ℓ.stageGaugeFixing P.toOperationParams X 𝔫 i hi W := by
-  have hk : i + 1 ≤ C.k := hi.trans_le ℓ.ord_le
-  rw [stageGaugeFixing, stageGaugeFixing, stageGaugeTransform,
-    Data.gauge_apply_of_le _ _ (by omega)]
-  refine 𝔫.𝔱.gaugeFixingWeight_gauge_of_blockCentre _ _ _ _ fun z ↦ ?_
-  rw [Scales.blockCentre, stageBlockGauge_centre_cubeOf _ hij.le]
-  exact (congrArg (fun c ↦ ℓ.stageBlockGauge P.toOperationParams X j hj u
-      ((C.cells (i + 1) hk).centre c))
-    (CubeGrid.cubeOf_centre_eq_parent (Scales.cells_side_dvd_cells _ _ i.le_succ) z).symm).trans
-    (stageBlockGauge_centre_cubeOf hk hij u _)
-
 /-- **`V^{(i)}_X` moves by `ũ`, `i = h + l < j`**, as a function of `V^{(l)}` where
 `U^{(l+1)}_{n,X}` is defined (Core, the proof of `lem:stage-invariance`(iii)): `U^{(l+1)}_{n,X}`
 moves by `ũ` (`stageMinimiser_stageGaugeTransform`), its background agrees with the transformed one
@@ -589,7 +568,7 @@ theorem stageWeight_stageGaugeTransform_of_gt {l : ℕ} {B₃ : ℝ}
     hX.stageWeight hL 𝔫 l hl (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) A =
       hX.stageWeight hL 𝔫 l hl W A := by
   rw [stageWeight, stageWeight, stageTestFactor, stageTestFactor,
-    stageGaugeFixing_stageGaugeTransform_of_lt hl hlj,
+    stageGaugeFixing_stageGaugeTransform_of_lt 𝔫 hl hlj,
     stageDeviationTest_stageGaugeTransform_of_gt H' hl hlj,
     stageCoordinateTest_stageGaugeTransform_of_gt H' hl hlj]
 

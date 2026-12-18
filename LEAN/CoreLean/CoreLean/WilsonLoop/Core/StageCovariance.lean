@@ -97,8 +97,7 @@ section Pieces
 variable {G : GaugeGroup N}
 
 /-- **The largest deviation of two gauge fields on a set of bonds is invariant under a common gauge
-transformation** (`bondDeviation_gauge`).  Belongs next to `bondDeviation_gauge`
-(`Core/DeviationTest.lean`). -/
+transformation** (`bondDeviation_gauge`). -/
 theorem bondsDeviation_gauge {m : ℕ} (B : Finset (Fin 4 × Site m)) (V W : GField G m)
     (u : Site m → G.carrier) : bondsDeviation B (V.gauge u) (W.gauge u) = bondsDeviation B V W :=
   sup_congr rfl fun b _ ↦ bondDeviation_gauge V W u b
@@ -108,8 +107,7 @@ blocks of order one** (Core, `def:transports`, `eq:gauge-fixing-function`, the p
 `lem:stage-invariance`(iii): "for `i < j` the transformation is constant on each block of the
 fixing at `i`; it conjugates its tree transports"): the transports `V(y, x)` are conjugated by
 `u(x)` (`TransportRule.transport_gauge`), which preserves the normalised trace and, `u(x)` being
-unitary, the operator norm.  Belongs next to `TransportRule.gaugeFixingWeight`
-(`Core/StepWeights.lean`). -/
+unitary, the operator norm. -/
 theorem TransportRule.gaugeFixingWeight_gauge_of_blockCentre [CompactSpace G.carrier] {S : Scales}
     (𝔱 : TransportRule G S) {j : ℕ} {hj : j + 1 ≤ S.k} (g ε : ℝ)
     (P : Finset (S.cells (j + 1) hj).Idx) (V : GField G (S.cellNum j))
@@ -280,6 +278,35 @@ theorem extend_gauge_stageBlockGauge {j : ℕ} {hj : j < n}
 end IsSmallOld
 
 end Support
+
+/-! ### The gauge fixing of an earlier stage -/
+
+section GaugeFixing
+
+variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} [CompactSpace G.carrier]
+  (𝔫 : StageNumbers C G)
+
+/-- **`𝗀_i` is invariant under `𝒢_j`, `i < j`** (Core, the proof of `lem:stage-invariance`(iii):
+"for `i < j` the transformation is constant on each block of the fixing at `i`"): on the scale `i`
+the action is the transform by `ũ`, constant on the cells of `T^{(j)}` and so on the blocks of
+order one of `T^{(i)}` (`TransportRule.gaugeFixingWeight_gauge_of_blockCentre`). -/
+theorem stageGaugeFixing_stageGaugeTransform_of_lt {i : ℕ}
+    (hi : i < n) {j : ℕ} {hj : j < n} (hij : i < j)
+    (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
+    ℓ.stageGaugeFixing P X 𝔫 i hi
+        (ℓ.stageGaugeTransform P X j hj u W) =
+      ℓ.stageGaugeFixing P X 𝔫 i hi W := by
+  have hk : i + 1 ≤ C.k := hi.trans_le ℓ.ord_le
+  rw [stageGaugeFixing, stageGaugeFixing, stageGaugeTransform,
+    Data.gauge_apply_of_le _ _ (by omega)]
+  refine 𝔫.𝔱.gaugeFixingWeight_gauge_of_blockCentre _ _ _ _ fun z ↦ ?_
+  rw [Scales.blockCentre, stageBlockGauge_centre_cubeOf _ hij.le]
+  exact (congrArg (fun c ↦ ℓ.stageBlockGauge P X j hj u
+      ((C.cells (i + 1) hk).centre c))
+    (CubeGrid.cubeOf_centre_eq_parent (Scales.cells_side_dvd_cells _ _ i.le_succ) z).symm).trans
+    (stageBlockGauge_centre_cubeOf hk hij u _)
+
+end GaugeFixing
 
 /-! ### The data of the localised configurations -/
 
