@@ -45,7 +45,8 @@ the fluctuations keep the configurations regular and that the minimal configurat
   gauge transform of `e^{ia₀𝓗} U_j(M^j U)`, with `𝓗` of size `O(t)` in the norm of
   `eq:background-bounds`, from the field of the fluctuation (`exists_torusMovedField_eq_move`)
   and the minimal configuration of moved data
-  (`MinimiserConstants.IsMinimalOrbit.exists_torusBackground_move_eq_gauge`, sorried).
+  (`MinimiserConstants.exists_torusBackground_move_eq_gauge`, from the sorried
+  `MinimiserConstants.exists_isMinimal_expMul_eq_gauge`).
 
 ## References
 
@@ -136,7 +137,7 @@ moved minimiser `U_j(A)` of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` is
 regular for the order `j` (`regularFields_torus_succ_subset`,
 `DomainSeq.isRegularData_torus_ofLayer_fieldAverage`); and the minimal configuration of the moved
 data is `(e^{ia₀𝓗}U_j(M^j U))^w` with `𝓗` of the size `B₆‖B'‖_∞`
-(`MinimiserConstants.IsMinimalOrbit.exists_torusBackground_move_eq_gauge`,
+(`MinimiserConstants.exists_torusBackground_move_eq_gauge`,
 `thm:background-field`(ii)–(iii)). -/
 theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
@@ -152,8 +153,10 @@ theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] 
           P.chainMovedMinimiser n m j hj g U A =
             ((P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U).move
               (((P.chainScales n m).spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w := by
-  refine .of_forall fun P ↦ ?_
-  obtain ⟨B₆, hB₆, c₀, hc₀, hbg⟩ := P.isMinimalOrbit.exists_torusBackground_move_eq_gauge
+  obtain ⟨Mc, B₆, hB₆, hbg⟩ :=
+    MinimiserConstants.exists_torusBackground_move_eq_gauge G.lieInput_of_compactSpace L
+  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun _ _ h ↦ h⟩] with P hMc
+  obtain ⟨c₀, hc₀, hbg⟩ := hbg P.isLogRadius P.isMinimalOrbit
   obtain ⟨β, hβ, Cf, hCf, cf, hcf, hmf⟩ :=
     exists_torusMovedField_eq_move G.lieInput_of_compactSpace P.isLogRadius L
   set c₂ := regAvgSmallConst G P.r L
@@ -184,7 +187,8 @@ theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] 
     calc ‖B‖ ≤ Cf * t := hBn
       _ ≤ Cf * (c₀ / Cf) := mul_le_mul_of_nonneg_left (htc.trans hcCf) hCf.le
       _ = c₀ := by field_simp
-  obtain ⟨H, hH, hHb, w, hw⟩ := hbg (Nat.le_of_succ_le hj) hfit (by linarith) hdata B hB hBc
+  obtain ⟨H, hH, hHb, w, hw⟩ := hbg (Nat.le_of_succ_le hj) hfit (by rw [hfit.L_eq]; exact hMc)
+    P.twentySeven_le_R (by linarith) hdata B hB hBc
   refine ⟨H, hH, hHb.mono ?_, w, ?_⟩
   · rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left hBn hB₆.le
