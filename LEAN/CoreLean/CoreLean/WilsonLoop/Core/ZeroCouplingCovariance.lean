@@ -335,7 +335,8 @@ theorem gaussianNormalisation_latticeSymm [CompactSpace G.carrier] (hr : G.IsLog
   unitGaussianNormalisation_eq_of_pullback (d := torusUnitData hG S e he R r n hn U)
     (d' := torusUnitData hG S e he R r n hn
       (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U))
-    hG hr (isGField_config_torusUnitData hG hr hU) hl h
+    hG hr (isGField_config_torusUnitData hG hr hU)
+    (unitAvgLog_pullback hr (isGField_config_torusUnitData hG hr hU) hl h)
     (by simp) (by simp) rfl (config_torusUnitData_act hG hr hU h)
     (unitForm_torusUnitData_act hG hr hU hl hd h hd')
 

@@ -113,18 +113,18 @@ def blochLogNormalisation [Fintype H] (O : Finset (AddChar H ℂ ⧸ AddSubgroup
     Real.log ((d.sets.starRep hS φ (LieSpace hG)).blochGaussianIntegral ψ₀ (d.starGamma hG) O)
 
 variable {hG d hS φ ψ₀}
-variable (hr : G.IsLogRadius d.r) (hVG : LatticeKappa.IsGField G d.config)
-  (hl : d.config.AvgLoopsLtIn d.r L) (hL : Odd L)
+variable (hr : G.IsLogRadius d.r) (hVG : LatticeKappa.IsGField G d.config) (hL : Odd L)
   (hinv : ∀ y ∈ ψ₀.ker, d.IsInvariant hG (LatticeSymm.translation (φ y)))
-include hr hVG hl hL hinv
+include hVG hL hinv
 
+include hr in
 /-- **The map of the central bonds commutes with the translations `T_p`** when the data are
 invariant under them (Supplement `S-sec:symbols`, "Cosets"; `centralMap_coarseRep`). -/
 theorem isKerIntertwining_centralMap :
     (d.sets.coarseRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.coarseRep hS φ (LieSpace hG))
       ψ₀ (d.centralMap hG) :=
   isKerIntertwining_iff_commute.2 fun y hy ↦ LinearMap.ext fun f ↦
-    centralMap_coarseRep hS hr hVG hl (hinv y hy) hL φ rfl f
+    centralMap_coarseRep hS hr hVG (hinv y hy) hL φ rfl f
 
 /-- **`Γ_β = C^* β C` commutes with the translations `T_p`** when the data and the form `β` are
 invariant under them (Supplement `S-sec:symbols`, "Cosets"; `starGammaOf_commute_starRep`). -/
@@ -135,7 +135,7 @@ theorem isKerIntertwining_starGammaOf {β : LinearMap.BilinForm ℂ (Form1 N (L 
     (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
       (d.starGammaOf hG β) :=
   isKerIntertwining_iff_commute.2 fun y hy ↦
-    starGammaOf_commute_starRep hS hr hVG hl (hinv y hy) hL (hβinv y hy) φ rfl
+    starGammaOf_commute_starRep hS hVG (hinv y hy) hL (hβinv y hy) φ rfl
 
 /-- **The form `Γ` commutes with the translations `T_p`** when the data are invariant under them
 (Supplement `S-sec:symbols`, "Cosets"; `isKerIntertwining_starGammaOf` at the form of the unit
@@ -143,8 +143,9 @@ lattice). -/
 theorem isKerIntertwining_starGamma :
     (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
       (d.starGamma hG) :=
-  isKerIntertwining_starGammaOf hr hVG hl hL hinv fun y hy ↦ (hinv y hy).unitForm_formPullback
+  isKerIntertwining_starGammaOf hVG hL hinv fun y hy ↦ (hinv y hy).unitForm_formPullback
 
+include hr in
 /-- **`log Z` is the sum of its restrictions to the Bloch cosets** (Supplement
 `S-prop:one-loop-window`, Step 1: "each `log Z^{(j)}` is the sum of its restrictions to the fields
 of the cosets of `p₀`"): at data invariant under the translations `T_p = ker ψ₀`, in a real
@@ -160,8 +161,8 @@ theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H] (hm : 3 ≤ m)
     Real.log (unitGaussianNormalisation hG d) =
       d.blochLogNormalisation hG hS φ ψ₀ (ψ₀.blochPair 0) +
         ∑ O ∈ ψ₀.nonzeroBlochPairs, d.blochLogNormalisation hG hS φ ψ₀ O := by
-  have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hl hL hinv
-  have hΓ' := isKerIntertwining_starGamma (hS := hS) hr hVG hl hL hinv
+  have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hL hinv
+  have hΓ' := isKerIntertwining_starGamma (hS := hS) hVG hL hinv
   have hdet : LinearMap.det (d.centralMap hG) ≠ 0 := by
     have h := hV.centralFactor_pos hG
     rw [centralFactor_eq_inv_abs_det_centralMap] at h
@@ -263,7 +264,7 @@ theorem log_levelNormalisation_eq_add_sum {n m j : ℕ} (hj : j ≤ n) {H : Type
       P.levelBlochLogNormalisation n m j hj φ ψ₀ U (ψ₀.blochPair 0) +
         ∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochLogNormalisation n m j hj φ ψ₀ U O :=
   UnitFormData.log_unitGaussianNormalisation_eq_add_sum P.isLogRadius
-    (isGField_config_torusUnitData _ P.isLogRadius hU) hl (P.chainScales n m).odd_L
+    (isGField_config_torusUnitData _ P.isLogRadius hU) (P.chainScales n m).odd_L
     (fun y hy ↦ isInvariant_torusUnitData _ P.isLogRadius hU hl hd (hinv y hy))
     ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj)) hV hΓ
 

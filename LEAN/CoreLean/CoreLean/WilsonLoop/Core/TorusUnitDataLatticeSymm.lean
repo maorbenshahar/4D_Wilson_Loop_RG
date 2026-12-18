@@ -458,10 +458,14 @@ include hr in
 `lem:permuted-grid-maps`): the second argument of the current term of `eq:unit-form` at `ĥU`, at
 the pulled-back forms `k^*_V B`, `k^*_V B'`, is the pull-back of the layers along `ĥ` of that at
 `U` (`unitC2Bilin_pullback`, `unitH_pullback` at all the bonds of `T^{(n+1)}`,
-`embed_torusUnitData_act`). -/
+`embed_torusUnitData_act`), wherever `h` carries the left side of `eq:unit-average` at
+`V = V^{(n)}(U)` (`LatticeSymm.IsUnitAvgLogCovariant`: where the loops of `V` lie strictly inside
+the ball, `unitAvgLog_pullback`, and for the translations at every `U`,
+`isUnitAvgLogCovariant_translation`). -/
 theorem unitC2H_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
-    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
-    (h : LatticeSymm (S.cellNum (n + 1))) (B B' : Form1 N (S.L * S.cellNum (n + 1))) :
+    {h : LatticeSymm (S.cellNum (n + 1))}
+    (hF : h.IsUnitAvgLogCovariant r S.L (torusUnitData hG S e he R r n hn U).config)
+    (B B' : Form1 N (S.L * S.cellNum (n + 1))) :
     (torusUnitData hG S e he R r n hn
         (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).embed
         (unitH r S.L (torusUnitData hG S e he R r n hn
@@ -473,9 +477,8 @@ theorem unitC2H_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGFi
       torusLayerPullback S e he R r n hn h U ((torusUnitData hG S e he R r n hn U).embed
         (unitH r S.L (torusUnitData hG S e he R r n hn U).config univ
           (unitC2Bilin r S.L (torusUnitData hG S e he R r n hn U).config B B'))) := by
-  have hV := isGField_config_torusUnitData (e := e) (he := he) (R := R) (n := n) (hn := hn) hG hr hU
-  rw [config_torusUnitData_act hG hr hU h, unitC2Bilin_pullback hr hV hl,
-    unitH_pullback hr S.odd_L hV hl h (cs := univ) (cs' := univ) fun _ ↦ by simp only [mem_univ]]
+  rw [config_torusUnitData_act hG hr hU h, unitC2Bilin_pullback hF,
+    unitH_pullback S.odd_L hF (cs := univ) (cs' := univ) fun _ ↦ by simp only [mem_univ]]
   exact embed_torusUnitData_act hG h U _
 
 end Maps

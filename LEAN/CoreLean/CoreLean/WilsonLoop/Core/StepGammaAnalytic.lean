@@ -121,7 +121,7 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
     have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
     filter_upwards [h0.eventually (hP n m n le_rfl), h0.eventually (hPG n m hm n le_rfl),
       h0.eventually (hPR n m hm ⟨j, Nat.lt_succ_of_le hj⟩)] with x hx hxG hxR
-    exact isKerIntertwining_levelStepGamma hj hxG hxR.isCovariantRegime
+    exact isKerIntertwining_levelStepGamma hj hxG hxR.hasMeanTransports
       (fun y hy ↦ hx (θ y) (hℓ x y hy))
       fun y hy ↦ LieSpace.translateForm_valForm1L2_eq_self (hκ x y hy)
   -- the matrix elements on the block are the real parts of the form of the step on the chart

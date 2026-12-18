@@ -151,9 +151,9 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
   have hD : ρc.IsKerIntertwining ρc ψ₀
       ((P.levelUnitData n m j hj (U p₀)).centralMap G.lieInput_of_compactSpace) :=
     UnitFormData.isKerIntertwining_centralMap (hS := hS) P.isLogRadius
-      (isGField_config_torusUnitData _ P.isLogRadius hU₁) hR₀.avgLoopsLtIn
-      (P.chainScales n m).odd_L fun y _ ↦ isInvariant_torusUnitData _ P.isLogRadius hU₁
-        hR₀.avgLoopsLtIn hR₀.hasMeanTransports (by rw [h1]; funext μ x; simp [AverageHolo.act])
+      (isGField_config_torusUnitData _ P.isLogRadius hU₁) (P.chainScales n m).odd_L
+      fun y _ ↦ isInvariant_torusUnitData _ P.isLogRadius hU₁ hR₀.avgLoopsLtIn
+        hR₀.hasMeanTransports (by rw [h1]; funext μ x; simp [AverageHolo.act])
   have hunit :
       IsUnit ((P.levelUnitData n m j hj (U p₀)).centralMap G.lieInput_of_compactSpace) := by
     have h := hR₀.isRealUnitAverage.centralFactor_pos G.lieInput_of_compactSpace

@@ -162,15 +162,13 @@ theorem isKerIntertwining_levelUnitData_of_isTopTranslationInvariant {n m : ℕ}
     (hn := Nat.succ_le_succ j.is_le)
   have hinv' : ∀ y ∈ ψ₀.ker, (P.levelUnitData n m j j.is_le U).IsInvariant
       G.lieInput_of_compactSpace (LatticeSymm.translation (P.levelTranslationHom n m j y)) :=
-    fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU hR.avgLoopsLtIn
-      hR.hasMeanTransports
+    fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU hR.hasMeanTransports
   constructor
   · exact UnitFormData.isKerIntertwining_centralMap (d := P.levelUnitData n m j j.is_le U)
-      (hS := hS) (φ := P.levelTranslationHom n m j) P.isLogRadius hVG hR.avgLoopsLtIn
-      (P.chainScales n m).odd_L hinv'
+      (hS := hS) (φ := P.levelTranslationHom n m j) P.isLogRadius hVG (P.chainScales n m).odd_L
+      hinv'
   · exact UnitFormData.isKerIntertwining_starGamma (d := P.levelUnitData n m j j.is_le U)
-      (hS := hS) (φ := P.levelTranslationHom n m j) P.isLogRadius hVG hR.avgLoopsLtIn
-      (P.chainScales n m).odd_L hinv'
+      (hS := hS) (φ := P.levelTranslationHom n m j) hVG (P.chainScales n m).odd_L hinv'
 
 /-! ### The integrand -/
 

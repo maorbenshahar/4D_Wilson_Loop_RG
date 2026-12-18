@@ -108,14 +108,14 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero m] 
 /-- **The restrictions of `log Z` to the Bloch blocks agree at data related by a translation**
 (Supplement `S-sec:symbols`, "Cosets"; Step 2 of `S-prop:one-loop-window`): for blocks of an odd
 side `L`, if the average of `d'` is the translate by `L t` of that of `d` (`k = θ_t.scale L`), a
-gauge field with values in `G` whose loops lie strictly inside the ball, the two data have the
-same radius, the sets of `d'` are the pre-images of those of `d`, and the form of `d'` is the
-pull-back of that of `d`, then `log Z_O(d') = log Z_O(d)` for every block `O`.  The pull-backs of
+gauge field with values in `G`, the two data have the same radius, the sets of `d'` are the
+pre-images of those of `d`, and the form of `d'` is the pull-back of that of `d`, then
+`log Z_O(d') = log Z_O(d)` for every block `O`. The pull-backs of
 the `ℓ²` functions on the coarse and on the star bonds commute with `T_p` and conjugate the maps
 of the central bonds and the forms `Γ` of the two data
 (`centralMap_lieFormPullbackL2_translation`, `starGammaOf_lieFormPullbackL2`). -/
 theorem blochLogNormalisation_translation (hr : G.IsLogRadius d.r) (hL : Odd L)
-    (hV : LatticeKappa.IsGField G d.config) (hl : d.config.AvgLoopsLtIn d.r L) {t : Site m}
+    (hV : LatticeKappa.IsGField G d.config) {t : Site m}
     (hrr : d'.r = d.r)
     (hcfg : d'.config = AverageHolo.act ((LatticeSymm.translation t).scale L).bond d.config)
     (hT' : ∀ c, (LatticeSymm.translation t).imageBond c ∈ d.sets.coarse ↔ c ∈ d'.sets.coarse)
@@ -133,10 +133,11 @@ theorem blochLogNormalisation_translation (hr : G.IsLogRadius d.r) (hL : Odd L)
   have hs' := d'.sets.isUnitary_starRep hS' φ (E := LieSpace hG)
   have hPc := CoordinateSets.isKerIntertwining_lieFormPullbackL2_coarse hS hS' φ ψ₀ hG hVc t hT'
   have hdet := abs_det_blochBlockMap_of_apply_eq (f' := d'.centralMap hG) _ _ hPc hPc hc hc'
-    (centralMap_lieFormPullbackL2_translation hG hr hL hV hl hrr hcfg hT') O
+    (centralMap_lieFormPullbackL2_translation hG hr hL hV hrr hcfg hT') O
   have hint := blochGaussianIntegral_of_apply_eq (A' := d'.starGamma hG) _
     (CoordinateSets.isKerIntertwining_lieFormPullbackL2_starBonds hS hS' φ ψ₀ hG hV t hTs) hs hs'
-    (starGammaOf_lieFormPullbackL2 hG hr hL hV hl hrr hcfg hT' hTs hform) O
+    (starGammaOf_lieFormPullbackL2 hG hL hV (isUnitAvgLogCovariant_translation _ _ t) hrr hcfg hT'
+      hTs hform) O
   exact congrArg₂ (fun a b ↦ -Real.log a + Real.log b) hdet hint
 
 end UnitFormData
@@ -161,15 +162,16 @@ include hr in
 /-- **The form of the torus data is carried by the lifts of the translations of `T^{(n+1)}`**
 (Core `def:unit-form`, `lem:permuted-grid-maps`; Supplement `S-sec:symbols`, "Cosets": "every
 operator above is a translation-covariant function of the background"): at a gauge field `U` with
-values in `G` at which the loops of `V = V^{(n)}(U)` lie strictly inside the ball and the
-transports read by the form are means, for the lift `ĥ` of the translation by `b`,
+values in `G` at which the transports read by the form are means, for the lift `ĥ` of the
+translation by `b`,
 `Δ^{(n)}_{ĥU}(k^*_V X, k^*_V X') = Δ^{(n)}_U(X, X')`, `k = θ_b.scale L`.  Unlike the other
-symmetries (`unitForm_torusUnitData_act`), nothing is assumed at `ĥU`: the operators of the pairs
-are carried by the translations of the fine lattice at every configuration
-(`transport_torusUnitData_translate`; `unitForm_torusUnitData_act_of_transport`). -/
+symmetries (`unitForm_torusUnitData_act`), nothing is assumed at `ĥU` and no bound on the loops of
+`V`: the operators of the pairs are carried by the translations of the fine lattice at every
+configuration (`transport_torusUnitData_translate`), and the translations carry the left side of
+`eq:unit-average` at every configuration (`isUnitAvgLogCovariant_translation`;
+`unitForm_torusUnitData_act_of_transport`). -/
 theorem unitForm_torusUnitData_liftTranslation {U : Config N S.size}
     (hU : LatticeKappa.IsGField G U)
-    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports) (b : Site (S.cellNum (n + 1)))
     (X X' : Form1 N (S.L * S.cellNum (n + 1))) :
     unitForm hG (torusUnitData hG S e he R r n hn
@@ -184,20 +186,42 @@ theorem unitForm_torusUnitData_liftTranslation {U : Config N S.size}
     (isoData_torusFineSymm_translation S e he R n hn b)
     (translate_shift_inv_torusFineSymm_translation_eq_act b U)
   rw [← torusFinePullback_translation b U, ← torusLayerPullback_translation (r := r) b U] at ht
-  exact unitForm_torusUnitData_act_of_transport hG hr hU hl hd _ ht X X'
+  exact unitForm_torusUnitData_act_of_transport hG hr hU (isUnitAvgLogCovariant_translation _ _ b)
+    hd ht X X'
+
+include hr in
+/-- **The data of the torus are invariant under the translations whose lifts fix the
+configuration** (`UnitFormData.IsInvariant`): at a gauge field `U` with values in `G` whose
+transports read by the form are means and which is fixed by the lift of the translation by `b`, the
+average is invariant under `k = θ_b.scale L` (`config_torusUnitData_act`) and the form under the
+pull-back `k^*_V` (`unitForm_torusUnitData_liftTranslation`).  Unlike `isInvariant_torusUnitData`
+for the other symmetries, no bound on the loops of the average is needed. -/
+theorem isInvariant_torusUnitData_liftTranslation {U : Config N S.size}
+    (hU : LatticeKappa.IsGField G U)
+    (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports) {b : Site (S.cellNum (n + 1))}
+    (hinv : AverageHolo.act ((S.cells (n + 1) hn).liftSymm
+      (LatticeSymm.translation b : LatticeSymm (S.cellNum (n + 1)))).bond U = U) :
+    (torusUnitData hG S e he R r n hn U).IsInvariant hG (LatticeSymm.translation b) where
+  act_config := by
+    have e := config_torusUnitData_act (e := e) (he := he) (R := R) (hn := hn) hG hr hU
+      (LatticeSymm.translation b)
+    rw [hinv] at e
+    exact e.symm
+  unitForm_formPullback X X' := by
+    have e := unitForm_torusUnitData_liftTranslation hG hr hU hd b X X'
+    rwa [hinv] at e
 
 include hr in
 /-- **The restrictions of `log Z` to the Bloch blocks are invariant under the lifts of the
 translations of `T^{(n+1)}`** (Supplement `S-sec:symbols`, "Cosets"; Step 2 of
-`S-prop:one-loop-window`): at a gauge field `U` with values in `G` at which the loops of
-`V^{(n)}(U)` lie strictly inside the ball and the transports read by the form are means, the
-restrictions of `log Z` at `ĥU`, `ĥ` the lift of the translation by `b`, are those at `U`.  The
-data at `ĥU` have the translated average (`config_torusUnitData_act`), the same sets, and the
+`S-prop:one-loop-window`): at a gauge field `U` with values in `G` at which the transports read
+by the form are means, the restrictions of `log Z` at `ĥU`, `ĥ` the lift of the translation by
+`b`, are those at `U`. The data at `ĥU` have the translated average (`config_torusUnitData_act`),
+the same sets, and the
 pulled-back form (`unitForm_torusUnitData_liftTranslation`), so
 `UnitFormData.blochLogNormalisation_translation` applies. -/
 theorem blochLogNormalisation_torusUnitData_liftTranslation {U : Config N S.size}
     (hU : LatticeKappa.IsGField G U)
-    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports) (b : Site (S.cellNum (n + 1)))
     {H : Type*} [AddCommGroup H] [Fintype H] (φ : H →+ Site (S.cellNum (n + 1)))
     (ψ₀ : AddChar H ℂ) (hS : (torusUnitData hG S e he R r n hn U).sets.IsTranslationInvariant)
@@ -212,12 +236,12 @@ theorem blochLogNormalisation_torusUnitData_liftTranslation {U : Config N S.size
       ).blochLogNormalisation hG hS' φ ψ₀ O =
       (torusUnitData hG S e he R r n hn U).blochLogNormalisation hG hS φ ψ₀ O :=
   UnitFormData.blochLogNormalisation_translation hG hS hS' φ ψ₀ hr S.odd_L
-    (isGField_config_torusUnitData hG hr hU) hl
+    (isGField_config_torusUnitData hG hr hU)
     ((r_torusUnitData hG _).trans (r_torusUnitData hG U).symm)
     (config_torusUnitData_act hG hr hU (LatticeSymm.translation b))
     (fun c ↦ by rw [hS.imageBond_mem_coarse_iff, sets_torusUnitData, sets_torusUnitData])
     (fun c ↦ by rw [hS.imageBond_mem_starBonds_iff, sets_torusUnitData, sets_torusUnitData])
-    (unitForm_torusUnitData_liftTranslation hG hr hU hl hd b) O
+    (unitForm_torusUnitData_liftTranslation hG hr hU hd b) O
 
 end Torus
 

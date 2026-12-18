@@ -70,10 +70,11 @@ variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {L m : ℕ} [NeZero m] 
 along the translations under which the data are invariant**: `C(B̃(· + L a)) = k^*_V (C B̃)`,
 `k = (translation a).scale L`.  The translation of the star bonds is the pull-back along `k`
 (`CoordinateSets.starRep_eq_lieFormPullbackL2`), which `lieForm` carries to that of the forms
-(`LatticeSymm.lieForm_lieFormPullback`), and `C` is covariant (`proj_formPullback` at `d' = d`).
-No real setting is needed. -/
-theorem proj_lieForm_starRep (hS : d.sets.IsTranslationInvariant) (hr : G.IsLogRadius d.r)
-    (hVG : LatticeKappa.IsGField G d.config) (hl : d.config.AvgLoopsLtIn d.r L) {a : Site m}
+(`LatticeSymm.lieForm_lieFormPullback`), and `C` is covariant (`proj_formPullback` at `d' = d`; a
+translation carries the left side of `eq:unit-average` at every configuration,
+`isUnitAvgLogCovariant_translation`).  No real setting and no bound on the loops are needed. -/
+theorem proj_lieForm_starRep (hS : d.sets.IsTranslationInvariant)
+    (hVG : LatticeKappa.IsGField G d.config) {a : Site m}
     (ha : d.IsInvariant hG (LatticeSymm.translation a)) (hL : Odd L) {H : Type*}
     [AddCommGroup H] (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
     (f : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
@@ -86,7 +87,8 @@ theorem proj_lieForm_starRep (hS : d.sets.IsTranslationInvariant) (hr : G.IsLogR
     congrArg WithLp.ofLp (LinearMap.congr_fun
       (CoordinateSets.starRep_eq_lieFormPullbackL2 hS hG φ g hVG) f),
     LatticeSymm.lieForm_lieFormPullback]
-  exact proj_formPullback hr hL hVG hl rfl ha.act_config.symm (hS.imageBond_mem_coarse_iff _) _
+  exact proj_formPullback hL (isUnitAvgLogCovariant_translation _ _ _) rfl ha.act_config.symm
+    (hS.imageBond_mem_coarse_iff _) _
 
 end UnitFormData
 
@@ -180,12 +182,12 @@ theorem blockOperatorOf_stepG1Reg_levelUnitData_apply_eq {j : ℕ} (hj : j ≤ n
 
 /-- **The embedded chart of a level intertwines the translations of the star bonds with those of
 the functions on the bonds of the layers** (Supplement `S-sec:symbols`, "Cosets"), at a
-configuration invariant under the lift of `a`, in the conditions of the real regime which the
-covariance uses: `ι C(g • f) = θ_{-a} (ι C f)` for `φ g = ψ_j a`, `θ_{-a}` the translation by `-a`
+configuration invariant under the lift of `a` whose transports read by the form are means:
+`ι C(g • f) = θ_{-a} (ι C f)` for `φ g = ψ_j a`, `θ_{-a}` the translation by `-a`
 of the fine lattice of the level (`UnitFormData.proj_lieForm_starRep`, `embed_torusUnitData_act`,
 `torusLayerPullback_translation`). -/
 theorem embed_proj_lieForm_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P.chainScales n m).size}
-    (hUG : LatticeKappa.IsGField G U) (hR : (P.levelUnitData n m j hj U).IsCovariantRegime G)
+    (hUG : LatticeKappa.IsGField G U) (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
     {a : Site ((P.chainScales n m).cellNum (n + 1))} (hU : P.IsTopTranslationInvariant n m U a)
     {H : Type*} [AddCommGroup H] (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1)))
     {g : Multiplicative H} (hg : φ g.toAdd = P.levelTranslationHom n m j a)
@@ -202,9 +204,8 @@ theorem embed_proj_lieForm_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P.cha
         (P.chainScales n m).L).formPullback (P.levelUnitData n m j hj U).config
         ((P.levelUnitData n m j hj U).proj (lieForm G.lieInput_of_compactSpace _ f.ofLp)) :=
     UnitFormData.proj_lieForm_starRep (P.isTranslationInvariant_levelSets n m j hj)
-      P.isLogRadius (isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG)
-      hR.avgLoopsLtIn (hU.isInvariant_levelUnitData hj hUG hR.avgLoopsLtIn hR.hasMeanTransports)
-      (P.chainScales n m).odd_L φ hg f
+      (isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG)
+      (hU.isInvariant_levelUnitData hj hUG hd) (P.chainScales n m).odd_L φ hg f
   have e := embed_torusUnitData_act G.lieInput_of_compactSpace (S := P.chainScales n m)
     (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (n := j)
     (hn := Nat.succ_le_succ hj) (LatticeSymm.translation (P.levelTranslationHom n m j a)) U
@@ -218,13 +219,13 @@ theorem embed_proj_lieForm_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P.cha
 
 /-- **The embedded charts of the vectors of the Bloch blocks of the cosets `𝒪 ≠ ℤp` have zero sum
 over the translations of `T_p = ker ψ₀`** (Supplement `S-sec:symbols`, "Cosets"), at a
-configuration invariant under the lifts of `T_p`, in the conditions of the real regime which the
-covariance uses: the embedded chart intertwines the translations
+configuration invariant under the lifts of `T_p` whose transports read by the form are means: the
+embedded chart intertwines the translations
 (`embed_proj_lieForm_starRep`), and the sum over `T_p` of the translates of a vector of the block
 vanishes (`Representation.sum_ker_apply_eq_zero_of_mem_blochBlock`). -/
 theorem embed_proj_lieForm_mem_sumKer_of_mem_blochBlock {j : ℕ} (hj : j ≤ n)
     {U : Config N (P.chainScales n m).size} (hUG : LatticeKappa.IsGField G U)
-    (hR : (P.levelUnitData n m j hj U).IsCovariantRegime G) {H : Type*} [AddCommGroup H]
+    (hd : (P.levelUnitData n m j hj U).HasMeanTransports) {H : Type*} [AddCommGroup H]
     [Fintype H] {θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))} {ψ₀ : AddChar H ℂ}
     [Fintype ψ₀.ker] (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0)
@@ -240,7 +241,7 @@ theorem embed_proj_lieForm_mem_sumKer_of_mem_blochBlock {j : ℕ} (hj : j ≤ n)
   rw [mem_sumKer]
   -- reindex by `y ↦ -y`, and read each translate of the chart as the chart of a translate
   rw [← Fintype.sum_equiv (Equiv.neg ψ₀.ker) _ _ fun _ ↦ rfl]
-  have h (y : ψ₀.ker) := embed_proj_lieForm_starRep hj hUG hR (hU y y.2)
+  have h (y : ψ₀.ker) := embed_proj_lieForm_starRep hj hUG hd (hU y y.2)
     ((P.levelTranslationHom n m j).comp θ) (g := Multiplicative.ofAdd (y : H)) rfl w
   refine (Finset.sum_congr rfl fun y _ ↦ (DFunLike.congr_fun (rowsTranslate_congr _ _ ?_) _).trans
     (h y).symm).trans ?_

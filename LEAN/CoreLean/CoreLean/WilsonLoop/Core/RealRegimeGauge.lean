@@ -25,8 +25,6 @@ configuration `U(B)` in the Landau gauge, of which the minimiser is a gauge tran
 ## Main definitions
 
 * `CoreLean.WilsonLoop.UnitFormData.IsRealRegime hG d`: the four conditions at the data `d`.
-* `CoreLean.WilsonLoop.UnitFormData.IsCovariantRegime G d`: the three of them under which the form
-  is covariant (`IsRealRegime.isCovariantRegime`).
 
 ## Main statements
 
@@ -142,22 +140,6 @@ namespace UnitFormData
 
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)]
 
-variable (G) in
-/-- **The covariant regime of the data of the form**: the conditions of the real regime
-(`IsRealRegime`) under which the form of the data is covariant under the symmetries of the lattice
-which fix the data (Core `lem:permuted-grid-maps`, `thm:unit-lattice`(iv);
-`UnitFormData.starGammaOf_commute_starRep`): the loops of every bond of the average `V^{(n)}` lie
-strictly inside the ball, the transports read by the form are means, and the average is real and
-invertible at the bonds of `𝖼'` (`lem:unit-average-bond`(i), (iv)).  The real regime adds the
-positivity of `Γ` (`IsRealRegime.isCovariantRegime`). -/
-structure IsCovariantRegime (d : UnitFormData N L m) : Prop where
-  /-- The loops of every bond of the average lie strictly inside the ball. -/
-  avgLoopsLtIn : d.config.AvgLoopsLtIn d.r L
-  /-- The transports read by the form are means. -/
-  hasMeanTransports : d.HasMeanTransports
-  /-- The average is real and invertible at the bonds of `𝖼'`. -/
-  isRealUnitAverage : IsRealUnitAverage G d.r L d.config d.sets.coarse
-
 /-- **The real regime of the data of the form**: the union of the conditions under which the
 closed form of the normalisation holds ([WL] `eq:gaussian-normalisation`,
 `lem:zero-coupling-family`; `unitGaussianNormalisation_eq`, which asks the realness of the
@@ -179,12 +161,6 @@ structure IsRealRegime (d : UnitFormData N L m) : Prop where
   isRealUnitAverage : IsRealUnitAverage G d.r L d.config d.sets.coarse
   /-- The form `Γ = C^* Δ^{(n)} C` on the functions on the star bonds is positive definite. -/
   posDef : (unitRealForm hG d d.sets.starBonds).PosDef
-
-variable {hG} in
-/-- The real regime contains the covariant regime. -/
-theorem IsRealRegime.isCovariantRegime {d : UnitFormData N L m} (h : d.IsRealRegime hG) :
-    d.IsCovariantRegime G :=
-  ⟨h.avgLoopsLtIn, h.hasMeanTransports, h.isRealUnitAverage⟩
 
 variable {d : UnitFormData N L m}
   {u : Site (SequenceAverages.N0 d.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}

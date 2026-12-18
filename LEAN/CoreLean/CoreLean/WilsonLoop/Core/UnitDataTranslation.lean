@@ -453,9 +453,9 @@ theorem eq_unitProjLie_of_unitConstraint_eq_zero (hL : Odd L) (hm : 3 ≤ m)
   exact (d.sets.bondSplit hL ℝ (LieSpace hG)).injective (by rw [map_zero]; exact Prod.ext h1 h3)
 
 variable (hS : d.sets.IsTranslationInvariant) (hr : G.IsLogRadius d.r)
-  (hVG : LatticeKappa.IsGField G d.config) (hl : d.config.AvgLoopsLtIn d.r L) {a : Site m}
+  (hVG : LatticeKappa.IsGField G d.config) {a : Site m}
   (ha : d.IsInvariant hG (LatticeSymm.translation a))
-include hr hVG hl ha
+include hr hVG ha
 
 /-- **The constraint commutes with the translations under which the data are invariant**
 (`unitConstraint_lieFormPullback`): `L Q̃ (B(· + L a)) = (L Q̃ B)(· + a)`. -/
@@ -463,7 +463,7 @@ theorem unitConstraint_translate (B : d.sets.fine → LieSpace hG) (c : d.sets.c
     unitConstraint hG d (((LatticeSymm.translation a).scale L).lieFormPullback hG hVG d.sets.fine
       d.sets.fine (hS.imageBond_mem_fine_iff a) B) c =
       unitConstraint hG d B ⟨(c.1.1, c.1.2 + a), (hS.add_mem_coarse_iff a c.1).2 c.2⟩ := by
-  rw [unitConstraint_lieFormPullback hG hr hVG hl (LatticeSymm.translation a) _
+  rw [unitConstraint_lieFormPullback hG hr hVG (isUnitAvgLogCovariant_translation _ _ a) _
     (hS.imageBond_mem_coarse_iff a) rfl ha.act_config.symm B]
   exact LatticeSymm.lieFormPullback_translation_apply a _ c
 

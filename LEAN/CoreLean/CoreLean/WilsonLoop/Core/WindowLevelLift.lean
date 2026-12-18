@@ -487,8 +487,7 @@ theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.car
     windowLevelCurrentTerm, kerAverage_fieldEquiv_translation, hB]
   exact Finset.sum_congr rfl fun O _ ↦
     P.levelBlochCurrentTerm_liftTranslate _ _ _ hj a _ O
-      (P.levelBlochLogNormalisation_liftTranslate hj _ _ a hUB hRB.avgLoopsLtIn
-        hRB.hasMeanTransports O)
+      (P.levelBlochLogNormalisation_liftTranslate hj _ _ a hUB hRB.hasMeanTransports O)
 
 /-- **The term of the current, read on the level `j + 1`, is a function of the level which its
 symbols read** (Supplement `S-prop:current-total`, "The lift", the hypotheses of

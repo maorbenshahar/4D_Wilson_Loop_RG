@@ -510,7 +510,7 @@ theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [Connected
   have key := blockOperatorOf_stepG1Reg_levelUnitData_apply_eq hj (τ := θ.comp ψ₀.ker.subtype)
     (fun y ↦ hUx y y.2) (fun y ↦ LieSpace.translateForm_valForm1L2_eq_self (hκ x y y.2)) hR
     (embed_proj_lieForm_mem_sumKer_of_mem_blochBlock (U := P.chainLandauConfig n m (ℓ x)) hj
-      hxG hxR.isCovariantRegime hUx (AddChar.mem_nonzeroBlochPairs.1 hO).1 hw)
+      hxG hxR.hasMeanTransports hUx (AddChar.mem_nonzeroBlochPairs.1 hO).1 hw)
   simp only [unitFormBlockWith, LinearMap.compl₁₂_apply, LinearMap.comp_apply]
   -- the current read at the sequence of the data, as in the goal (`exact` with the current read at
   -- `levelSeq` reaches the maximum recursion depth)
