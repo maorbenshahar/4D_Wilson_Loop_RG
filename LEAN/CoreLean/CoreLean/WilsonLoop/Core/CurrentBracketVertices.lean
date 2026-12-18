@@ -10,7 +10,7 @@ Supplement `S-prop:bare-polarisation`, Step 2 ("`J₁ = 𝐇₀ b`", and the ter
 family of maps depend on the family only through its first and second derivatives at `0`, and the
 second only along pairs of fields of one direction `X` (`complexVertex`, `complexVertex₂`;
 `HasVertexSymbolsAlong.congr_fderiv`).  For the bracket family `b ↦ ½ ⁅J(e^{ib}), ·⁆`
-these are those of its linear part `b ↦ ½ ⁅𝐇(1) b, ·⁆`
+(`bareCurrentBracketFamily`) these are those of its linear part `b ↦ ½ ⁅𝐇(1) b, ·⁆`
 (`bareCurrentBracketLin`): the derivative of the real current at `b = 0` is `𝐇(1)`
 (`hasFDerivAt_projForm1L2_current_expField_one`) and its second derivative vanishes on two fields
 along one direction (`fderiv_fderiv_current_expField_smul_eq_zero`).
@@ -38,6 +38,7 @@ rebuild small.  TODO: move them there.
 * `LieSpace.halfLieL2 hG ι`: half the pointwise bracket `j ↦ ½ ⁅j, ·⁆`, a continuous bilinear map.
 * `bareCurrentBracketLin hG`: the linear family `b ↦ ½ ⁅𝐇(1) b, ·⁆`.
 * `bareCurrentBracketCoeff hG`: its coefficients as a bond-local stencil.
+* `bareCurrentBracketFamily hG`: the bracket family `b ↦ ½ ⁅J(e^{ib}), ·⁆`.
 
 ## Main statements
 
@@ -45,6 +46,11 @@ rebuild small.  TODO: move them there.
   `HasVertexSymbolsAlong.congr_fderiv`: the vertices through the derivatives at `0`.
 * `isBondLocalStencil_bareCurrentBracketLin`: the linear family is a bond-local stencil.
 * `hasVertexSymbols_bareCurrentBracketLin`: its vertices have the symbols
+  `bareCurrentBracketSymbols`.
+* `hasFDerivAt_bareCurrentBracketFamily_zero`,
+  `fderiv_fderiv_bareCurrentBracketFamily_smul_eq_zero`: the first two derivatives of the bracket
+  family at `0`.
+* `hasVertexSymbols_bareCurrentBracketFamily`: the vertices of the bracket family have the symbols
   `bareCurrentBracketSymbols`.
 
 ## References
@@ -301,5 +307,104 @@ theorem hasVertexSymbols_bareCurrentBracketLin [NeZero N]
     simp
 
 end Linear
+
+/-! ### The bracket family -/
+
+section Bracket
+
+variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {K : ℕ} [NeZero K]
+
+/-- **The bracket family `b ↦ ½ ⁅J(e^{ib}), ·⁆`** (Supplement `S-prop:bare-polarisation`, Step 2;
+`S-eq:hessian-defect`): on the `1`-forms of a torus, half the bracket with the current
+`J(e^{ib})` read on the `𝔤`-valued forms (`LieSpace.lieL2`).  It vanishes at `b = 0`
+(`bareCurrentBracketFamily_zero`), and `𝐇 D` is its composite with `D + 2ι`
+(`bareLevelHessianFamily_comp_bareCovariantDerivativeFamily_eq`). -/
+def bareCurrentBracketFamily :
+    (Fin 4 × Site K → LieSpace hG) →
+      LieSpace.L2 hG (Fin 4 × Site K) →L[ℝ] LieSpace.L2 hG (Fin 4 × Site K) :=
+  bareFamily hG fun U ↦
+    (2 : ℝ)⁻¹ • LieSpace.lieL2 hG _ (LieSpace.projForm1L2 hG K (current 1 hG U))
+
+/-- The bracket family is `½ ⁅·, ·⁆` (`LieSpace.halfLieL2`) applied to the real current
+`π_𝔤 J(e^{ib})`. -/
+theorem bareCurrentBracketFamily_apply (b : Fin 4 × Site K → LieSpace hG) :
+    bareCurrentBracketFamily hG b =
+      LieSpace.halfLieL2 hG _
+        (LieSpace.projForm1L2 hG K (current 1 hG (expField hG 1 b).toConfig)) :=
+  rfl
+
+/-- **The bracket family vanishes at `b = 0`**: `J(1) = 0` (`current_one`). -/
+theorem bareCurrentBracketFamily_zero :
+    bareCurrentBracketFamily hG (0 : Fin 4 × Site K → LieSpace hG) = 0 := by
+  rw [bareCurrentBracketFamily, bareFamily_zero, current_one, map_zero, map_zero, smul_zero,
+    map_zero]
+
+/-- **The bracket family is analytic at `b = 0`**: it is `½ ⁅·, ·⁆` applied to the real current,
+which is analytic there (`analyticAt_current_expField`). -/
+theorem analyticAt_bareCurrentBracketFamily :
+    AnalyticAt ℝ (bareCurrentBracketFamily hG (K := K)) 0 :=
+  ((LieSpace.halfLieL2 hG _).comp (LinearMap.toContinuousLinearMap
+    (LieSpace.projForm1L2 hG K))).analyticAt _ |>.comp (analyticAt_current_expField 1 hG)
+
+/-- **The derivative of the bracket family at `0` is its linear part** (Supplement
+`S-prop:bare-polarisation`, Step 2: "`J₁ = 𝐇₀ b`"): the derivative of
+`b ↦ ½ ⁅J(e^{ib}), ·⁆` at `b = 0` is `b ↦ ½ ⁅𝐇(1) b, ·⁆`
+(`hasFDerivAt_projForm1L2_current_expField_one`). -/
+theorem hasFDerivAt_bareCurrentBracketFamily_zero [NeZero N] :
+    HasFDerivAt (bareCurrentBracketFamily hG (K := K)) (bareCurrentBracketLin hG) 0 :=
+  (LieSpace.halfLieL2 hG (Fin 4 × Site K)).hasFDerivAt.comp _
+    (hasFDerivAt_projForm1L2_current_expField_one hG (n := K))
+
+/-- **The second derivative of the bracket family at `0` vanishes on two fields along one
+direction**: it is the bracket with the second derivative of the current, which vanishes there
+(`fderiv_fderiv_current_expField_smul_eq_zero`). -/
+theorem fderiv_fderiv_bareCurrentBracketFamily_smul_eq_zero (X : LieSpace hG)
+    (f f' : Fin 4 × Site K → ℝ) :
+    fderiv ℝ (fderiv ℝ (bareCurrentBracketFamily hG (K := K))) 0 (fun c ↦ f c • X)
+      (fun c ↦ f' c • X) = 0 := by
+  have h := ((LieSpace.halfLieL2 hG _).comp (LinearMap.toContinuousLinearMap
+    (LieSpace.projForm1L2 hG K))).fderiv_fderiv_comp_left_apply
+      (f := fun b : Fin 4 × Site K → LieSpace hG ↦ current 1 hG (expField hG 1 b).toConfig)
+      (analyticAt_current_expField 1 hG).contDiffAt (fun c ↦ f c • X) (fun c ↦ f' c • X)
+  rw [fderiv_fderiv_current_expField_smul_eq_zero, map_zero] at h
+  exact h
+
+/-- **The vertices of the bracket family have the symbols `bareCurrentBracketSymbols`**
+(Supplement `S-prop:bare-polarisation`, Step 2: "`J₁ = 𝐇₀ b`"; `S-eq:hessian-defect`,
+`S-eq:vertex-symbols`; Core `lem:current-expansion`(i)): the vertices of `b ↦ ½ ⁅J(e^{ib}), ·⁆`
+are those of its linear part `b ↦ ½ ⁅𝐇(1) b, ·⁆` (`HasVertexSymbolsAlong.congr_fderiv`), the two
+families having the same derivative at `0` (`hasFDerivAt_bareCurrentBracketFamily_zero`) and
+second derivatives `0` on the fields of one direction
+(`fderiv_fderiv_bareCurrentBracketFamily_smul_eq_zero`); the symbols of the linear part are
+`bareCurrentBracketSymbols` (`hasVertexSymbols_bareCurrentBracketLin`).
+
+The vanishing of the second derivative on the fields of one direction is stronger than what the
+Supplement uses, which discards the term of `J₂` after the fibre trace, since `Tr ad = 0`. -/
+theorem hasVertexSymbols_bareCurrentBracketFamily [NeZero N]
+    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
+    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
+    HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (fun K _ ↦ bareCurrentBracketFamily hG (K := K)) (bareCurrentBracketSymbols hG).s₁
+      (bareCurrentBracketSymbols hG).s₁' (bareCurrentBracketSymbols hG).s₂ := by
+  refine (hasVertexSymbols_bareCurrentBracketLin hG).congr_fderiv (fun K _ ↦ ?_)
+    fun K _ X c c' ↦ ?_
+  · rw [ContinuousLinearMap.fderiv, (hasFDerivAt_bareCurrentBracketFamily_zero hG (K := K)).fderiv]
+  · have hc (d : Fin 4 × Site K) : (Pi.single d X : Fin 4 × Site K → LieSpace hG) =
+        fun c ↦ (Pi.single d 1 : Fin 4 × Site K → ℝ) c • X := by
+      funext c
+      by_cases h : c = d
+      · subst h
+        simp
+      · simp [h]
+    have hL : fderiv ℝ (fderiv ℝ ⇑(bareCurrentBracketLin hG (K := K))) 0 = 0 := by
+      rw [show fderiv ℝ ⇑(bareCurrentBracketLin hG (K := K)) = fun _ ↦ bareCurrentBracketLin hG
+        from funext fun _ ↦ ContinuousLinearMap.fderiv _, fderiv_const_apply]
+    rw [hL, hc, hc, fderiv_fderiv_bareCurrentBracketFamily_smul_eq_zero]
+    rfl
+
+end Bracket
 
 end CoreLean.WilsonLoop

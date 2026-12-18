@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.CurrentDerivative
+import CoreLean.WilsonLoop.Core.CurrentBracketVertices
 import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
 import CoreLean.WilsonLoop.Core.HessianDefectSymbols
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
@@ -10,27 +10,18 @@ Supplement `S-prop:bare-polarisation`, Step 2 ("`𝐇 D = 𝒩_U(J)`"), `S-eq:he
 `S-eq:vertex-symbols`, `S-sec:symbols` ("Symbols").  Along `U = e^{ib}` on every torus,
 `𝐇(U) D_U = ½ ⁅J(U), ·⁆ ∘ (D_U + 2ι)` (`levelHessian_comp_covariantDerivative_eq_lieL2`): the
 family `b ↦ 𝐇(e^{ib}) D_{e^{ib}}` is the composite of the bracket family
-`b ↦ ½ ⁅J(e^{ib}), ·⁆` (`bareCurrentBracketFamily`) and of `b ↦ D_{e^{ib}} + 2ι`.  Its vertices
-therefore have two symbols: those of the Leibniz rules for `𝐇` and `D`, and those for the
-bracket family and `D + 2ι` (`HasVertexSymbolsAlong.comp`).  Both are trigonometric polynomials,
-and a symbol of a family continuous everywhere is unique
+`b ↦ ½ ⁅J(e^{ib}), ·⁆` (`bareCurrentBracketFamily`, whose vertices have the symbols
+`bareCurrentBracketSymbols` by `hasVertexSymbols_bareCurrentBracketFamily`) and of
+`b ↦ D_{e^{ib}} + 2ι`.  Its vertices therefore have two symbols: those of the Leibniz rules for
+`𝐇` and `D`, and those for the bracket family and `D + 2ι` (`HasVertexSymbolsAlong.comp`).  Both
+are trigonometric polynomials, and a symbol of a family continuous everywhere is unique
 (`IsTorusSymbolAlong.eq_of_weaklyContDiff`), so the two agree: this is the symbol form of
-`S-eq:hessian-defect`
-(`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`).
-
-## Main definitions
-
-* `bareCurrentBracketFamily hG`: the family `b ↦ ½ ⁅J(e^{ib}), ·⁆` of operators of the `1`-forms
-  of a torus.
+`S-eq:hessian-defect` (`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`).
 
 ## Main statements
 
 * `isVertexFamily_bareCovariantEndSumFamily`: `b ↦ D_{e^{ib}} + 2ι` is a vertex family with the
   symbols `bareCovariantEndSumSymbols`.
-* `bareCurrentBracketFamily_zero`, `contDiffAt_bareCurrentBracketFamily`: the bracket family
-  vanishes at `b = 0` and is analytic there.
-* `hasVertexSymbols_bareCurrentBracketFamily`: its vertices have the symbols
-  `bareCurrentBracketSymbols`, **sorried**.
 * `bareLevelHessianFamily_comp_bareCovariantDerivativeFamily_eq`: `𝐇 D = ½ ⁅J, ·⁆ (D + 2ι)` along
   `b ↦ e^{ib}`.
 * `bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`: the symbols of `𝐇 D` are those of
@@ -121,68 +112,6 @@ theorem isVertexFamily_bareCovariantEndSumFamily [NeZero N]
     simp
   · rw [LinearMap.coe_toContinuousLinearMap, map_smul, ← blochFibre_smul]
     congr 1
-
-/-! ### The bracket family -/
-
-/-- **The bracket family `b ↦ ½ ⁅J(e^{ib}), ·⁆`** (Supplement `S-prop:bare-polarisation`, Step 2;
-`S-eq:hessian-defect`): on the `1`-forms of a torus, half the bracket with the current
-`J(e^{ib})` read on the `𝔤`-valued forms (`LieSpace.lieL2`).  It vanishes at `b = 0`
-(`bareCurrentBracketFamily_zero`), and `𝐇 D` is its composite with `D + 2ι`
-(`bareLevelHessianFamily_comp_bareCovariantDerivativeFamily_eq`). -/
-def bareCurrentBracketFamily {K : ℕ} [NeZero K] :
-    (Fin 4 × Site K → LieSpace hG) →
-      LieSpace.L2 hG (Fin 4 × Site K) →L[ℝ] LieSpace.L2 hG (Fin 4 × Site K) :=
-  bareFamily hG fun U ↦
-    (2 : ℝ)⁻¹ • LieSpace.lieL2 hG _ (LieSpace.projForm1L2 hG K (current 1 hG U))
-
-/-- **The bracket family vanishes at `b = 0`**: `J(1) = 0` (`current_one`). -/
-theorem bareCurrentBracketFamily_zero {K : ℕ} [NeZero K] :
-    bareCurrentBracketFamily hG (0 : Fin 4 × Site K → LieSpace hG) = 0 := by
-  rw [bareCurrentBracketFamily, bareFamily_zero, current_one, map_zero, map_zero, smul_zero,
-    map_zero]
-
-/-- **The bracket family is analytic at `b = 0`**: the current is a rational function of the
-values of the configuration (`analyticAt_current`), which are analytic in `b`
-(`analyticAt_expField_apply`), and `j ↦ ½ ⁅j, ·⁆` is linear. -/
-theorem analyticAt_bareCurrentBracketFamily {K : ℕ} [NeZero K] :
-    AnalyticAt ℝ (bareCurrentBracketFamily hG (K := K)) 0 := by
-  set L : Form1 N K →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site K) →L[ℝ] LieSpace.L2 hG (Fin 4 × Site K) :=
-    LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
-      ((2 : ℝ)⁻¹ • LieSpace.lieL2 hG (Fin 4 × Site K) ∘ₗ LieSpace.projForm1L2 hG K)
-  have hJ : AnalyticAt ℝ (fun b : Fin 4 × Site K → LieSpace hG ↦
-      current 1 hG (expField hG 1 b).toConfig) 0 :=
-    Config.analyticAt_comp_of_analyticAt_ofForm
-      (analyticAt_current 1 hG fun μ x ↦ Config.analyticAt_ofForm_apply_toForm _ μ x)
-      fun σ w ↦ analyticAt_expField_apply hG 1 σ w 0
-  exact (LinearMap.toContinuousLinearMap L).analyticAt _ |>.comp hJ
-
-/-- **The vertices of the bracket family have the symbols `bareCurrentBracketSymbols`**
-(Supplement `S-prop:bare-polarisation`, Step 2: "`J₁ = 𝐇₀ b`"; Core `lem:current-expansion`(i)):
-* the vertex of first order at the plane wave `e_ν ψ_q ⊗ X` is half the bracket with the part of
-  first order `J₁[b] = 𝐇(1) b` of the current (`hasFDerivAt_current_expMul_oneC`,
-  `projForm1L2_currentDerivOne_I_mul_smul`), whose fibres at the plane waves are
-  `½ bondBracketSymbol (𝐇₀(p))`, `𝐇(1)` having the fibre symbol `hessianSymbol`
-  (`hasFibreSymbol_extend_levelHessian_one`); at the conjugate plane waves the same at `-p`;
-* the vertex of second order at two fields along `X` is half the bracket with the part of second
-  order `J₂` of the current along them, which vanishes: on the commuting configurations
-  `e^{i f X}` the curvature is odd in `f`, and the part of first order of `D_U^*` brackets with
-  `f X`, which commutes with the part of first order `(d f) X` of the curvature.
-
-**Sorried**: the two Taylor coefficients of the current at `1` along the plane waves are not yet
-formalised. -/
-theorem hasVertexSymbols_bareCurrentBracketFamily [NeZero N]
-    [TopologicalSpace (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))]
-    [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × Unit → G.lieCSubmodule hG))] :
-    HasVertexSymbols (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ (AddAction.FundamentalChart.self (Site K)).prodSnd (Fin 4))
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K ↦ RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
-      (fun K _ ↦ bareCurrentBracketFamily hG (K := K)) (bareCurrentBracketSymbols hG).s₁
-      (bareCurrentBracketSymbols hG).s₁' (bareCurrentBracketSymbols hG).s₂ := by
-  -- planned use: the part of first order of the current at `1` is `𝐇(1) b`
-  have _ := @hasFDerivAt_current_expMul_oneC (E := ℝ)
-  have _ := @projForm1L2_currentDerivOne_I_mul_smul
-  sorry
 
 /-! ### `𝐇 D` along `b ↦ e^{ib}` -/
 
