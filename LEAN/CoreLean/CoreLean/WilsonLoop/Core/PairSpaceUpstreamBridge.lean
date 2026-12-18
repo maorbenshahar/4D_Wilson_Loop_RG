@@ -44,8 +44,9 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
 * Conversely, our representatives satisfy the conditions (i), (ii) of upstream's statements on the
   configuration: `IsPairSpaceConfigRep.upstream_eq`, `IsPairSpaceConfigRep.upstream_form_mem`,
   `IsPairSpaceConfigRep.upstream_sup1On_le`, `IsPairSpaceConfigRep.upstream_supGradOn_le` (with
-  `sup1On_formValue_restrictForm_le`, `supGradOn_formValue_restrictForm_le`); the interior bonds
-  are upstream's (`isInteriorBond_fineSet_cast_iff`).
+  `sup1On_formValue_restrictForm_le`, `supGradOn_formValue_restrictForm_le`, and
+  `sup1On_cast_le`, `supGradOn_cast_le` for a transported form); the interior bonds are
+  upstream's (`isInteriorBond_fineSet_cast_iff`).
 * `CoreLean.WilsonLoop.DomainSeq.boxWidth_toSeqDom`,
   `CoreLean.WilsonLoop.Scales.toTorus_eq_empty_iff`.
 * `CoreLean.WilsonLoop.Scales.eta_le_dist_emb_of_forall_dinf_le_one`: a site whose
@@ -352,22 +353,41 @@ theorem formValue_restrictForm_cast (A : Form1 N n) :
   · rw [Form1.restrictOn_apply_of_notMem _ fun hb' ↦ hb (mem_bondsIn.2 hb')]
 
 include hX in
+/-- **The supremum of a transported `1`-form on upstream's bonds of `X'`** is at most a bound
+`c ≥ 0` of the form on the bonds of `X`. -/
+theorem sup1On_cast_le (A : Form1 N n) {c : ℝ} (hc : 0 ≤ c)
+    (hA : ∀ b ∈ bondsIn X, ‖A b.1 b.2‖ ≤ c) : sup1On S' X' (Form1.cast h A) ≤ c := by
+  refine (supOn_le_iff hc).2 fun b hy ↦ ?_
+  obtain ⟨μ, y⟩ := b
+  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
+  dsimp only
+  rw [Form1.cast_apply_cast]
+  exact hA (μ, x) ((cast_mem_supportBondSet_of_eq hX).1 hy)
+
+omit [NeZero n] in
+include hX in
+/-- **The supremum of the gradient of a transported `1`-form on upstream's plaquettes of `X'`**,
+for a transported configuration `V`, is at most a bound `c ≥ 0` of `D_{V,μ} A_ν` at the
+plaquettes `p_{μν}(x)` of `X`. -/
+theorem supGradOn_cast_le (V : Config N n) (A : Form1 N n) {c : ℝ} (hc : 0 ≤ c)
+    (hA : ∀ x μ ν, plaqCorners x μ ν ⊆ X → ‖Dfw (PairConcrete.aC S') V μ (A ν) x‖ ≤ c) :
+    supGradOn S' X' (V.cast h) (Form1.cast h A) ≤ c := by
+  refine (supOn_le_iff hc).2 fun ⟨μ, ν, y⟩ hy ↦ ?_
+  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
+  dsimp only [Transports.gradU]
+  rw [Dfw_cast]
+  exact hA x μ ν ((plaqIn_fineSet_cast_iff hX).1 hy)
+
+include hX in
 /-- **The supremum of a `1`-form on upstream's bonds of `X'`**: `‖A‖_∞` over the bonds of `X'` of
 the transported `A` read on them is at most a bound `c ≥ 0` of `A` on the bonds of `X`. -/
 theorem sup1On_formValue_restrictForm_le (A : Form1 N n) {c : ℝ} (hc : 0 ≤ c)
     (hA : ∀ b ∈ bondsIn X, ‖A b.1 b.2‖ ≤ c) :
     sup1On S' X' (formValue S' X' (restrictForm S' X' (Form1.cast h A))) ≤ c := by
   rw [formValue_restrictForm_cast hX]
-  refine (supOn_le_iff hc).2 fun b hy ↦ ?_
-  obtain ⟨μ, y⟩ := b
-  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
-  have hb : (μ, x) ∈ bondsIn X := (cast_mem_supportBondSet_of_eq hX).1 hy
-  have hb' : (μ, x) ∈ Form1.bondsIn (· ∈ X) := mem_bondsIn.1 hb
-  have e : Form1.cast h (Form1.restrictOn (· ∈ X) A) μ (x.cast h) = A μ x := by
-    rw [Form1.cast_apply_cast, Form1.restrictOn_apply_of_mem A hb']
-  dsimp only
-  rw [e]
-  exact hA (μ, x) hb
+  refine sup1On_cast_le hX _ hc fun b hb ↦ ?_
+  rw [Form1.restrictOn_apply_of_mem A (mem_bondsIn.1 hb)]
+  exact hA b hb
 
 include hX in
 /-- **The supremum of the gradient of a `1`-form on upstream's plaquettes of `X'`**: `‖∇_V A‖_∞`
@@ -378,16 +398,12 @@ theorem supGradOn_formValue_restrictForm_le (V : Config N n) (A : Form1 N n) {c 
     (hc : 0 ≤ c)
     (hA : ∀ x μ ν, plaqCorners x μ ν ⊆ X → ‖Dfw (PairConcrete.aC S') V μ (A ν) x‖ ≤ c) :
     supGradOn S' X' (V.cast h) (formValue S' X' (restrictForm S' X' (Form1.cast h A))) ≤ c := by
-  refine (supOn_le_iff hc).2 fun ⟨μ, ν, y⟩ hy ↦ ?_
-  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
-  have hp : plaqCorners x μ ν ⊆ X := (plaqIn_fineSet_cast_iff hX).1 hy
-  have hmem (z : Site n) (hz : z ∈ plaqCorners _ μ ν) (hz' : z + unit n ν ∈ plaqCorners _ μ ν) :
+  rw [formValue_restrictForm_cast hX]
+  refine supGradOn_cast_le hX V _ hc fun x μ ν hp ↦ le_of_eq_of_le ?_ (hA x μ ν hp)
+  have hmem (z : Site n) (hz : z ∈ plaqCorners x μ ν) (hz' : z + unit n ν ∈ plaqCorners x μ ν) :
       (ν, z) ∈ Form1.bondsIn (· ∈ X) :=
     ⟨hp hz, hp hz'⟩
-  refine le_of_eq_of_le ?_ (hA _ μ ν hp)
-  dsimp only [Transports.gradU]
-  rw [formValue_restrictForm_cast hX]
-  rw [Dfw_cast, Dfw, Dfw, Form1.restrictOn_apply_of_mem _ (hmem _ (by simp [plaqCorners])
+  rw [Dfw, Dfw, Form1.restrictOn_apply_of_mem _ (hmem _ (by simp [plaqCorners])
     (by simp [plaqCorners])), Form1.restrictOn_apply_of_mem _ (hmem _ (by simp [plaqCorners])
     (by simp [plaqCorners]))]
 

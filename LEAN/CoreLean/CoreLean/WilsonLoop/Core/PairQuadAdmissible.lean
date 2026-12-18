@@ -35,7 +35,8 @@ it for our pairs and connects the two.
 * The hypotheses of upstream's statement for our pairs: `DomainSeq.innerSites_cast_subset_interior`
   (`Z⁻`), `IsPairSpaceConfigRep.boxGaugeG` (the gauges of (i)),
   `SecondEntryForms.IsFormOf.divergenceFormsOn` (the forms of (iii), with the Hölder numbers
-  `holder2On_cast_le` and `holder0On_cast_le`); the others are in
+  `holder2On_cast_le` and `holder0On_cast_le`; `holderGradOn_cast_le` for the gradient of a
+  `1`-form); the others are in
   `Core/PairSpaceUpstreamBridge.lean`, `Core/MinimalSequenceBridge.lean` and
   `Core/PairBoxHull.lean`.
 * `CoreLean.WilsonLoop.IsWalkStep.toSpaceAdmissibleSetting`: a step of the walks as in the Core
@@ -445,15 +446,25 @@ theorem holder2On_cast_le {V : Config N n} {j : ℕ} {β : ℝ} (hc : 0 ≤ c)
       (fun i ↦ F.K i.1 i.2) c β) :
     holder2On S' X' j (V.cast h) β (F.cast h).K ≤ c := by
   subst h
-  have hcell : (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2) =
-      fun i ↦ ((squareOffsets i.1 i.2 : Finset (Fin 4 → ℤ)) : Set (Fin 4 → ℤ)) := by
-    funext i
-    ext z
-    simp [plaqCell, squareOffsets]
-  rw [hcell] at hF
+  rw [plaqCell_eq_squareOffsets] at hF
   rw [SecondEntryForms.cast_rfl, Config.cast_rfl]
   exact hF.holderNormOn_le (hX.trans (Set.image_id' _)).subset (fun _ ↦ squareOffsets_nonempty _ _)
     (fun _ ↦ by simp [squareOffsets]) hc fun _ _ _ hP ↦ hP.2
+
+include hX in
+/-- **The Hölder number of the gradient over upstream's pairs of sites of `X'`**
+(`holderGradOn`) of a transported `1`-form, along a transported configuration, is at most a
+Hölder constant `c ≥ 0` of the gradient `D_{V,μ} A_ν` on `X` (`HolderBoundOn` with the cells
+`plaqCell`); as `holder2On_cast_le`. -/
+theorem holderGradOn_cast_le {V : Config N n} {A : Form1 N n} {j : ℕ} {β : ℝ} (hc : 0 ≤ c)
+    (hF : HolderBoundOn V X X (S'.L ^ j) (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2)
+      (fun i ↦ Dfw (PairConcrete.aC S') V i.1 (A i.2)) c β) :
+    holderGradOn S' X' j (V.cast h) β (Form1.cast h A) ≤ c := by
+  subst h
+  rw [plaqCell_eq_squareOffsets] at hF
+  rw [Form1.cast_rfl, Config.cast_rfl]
+  exact hF.holderNormOn_le (hX.trans (Set.image_id' _)).subset (fun _ ↦ squareOffsets_nonempty _ _)
+    (fun _ ↦ by simp [squareOffsets]) hc fun _ _ _ hP ↦ hP
 
 include hX in
 /-- **The Hölder number of `ψ` over upstream's pairs of sites of `X'`** (`holder0On`) of the
