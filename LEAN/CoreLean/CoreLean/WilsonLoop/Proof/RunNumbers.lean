@@ -1,0 +1,304 @@
+import CoreLean.WilsonLoop.Core.BoxBackground
+import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+import CoreLean.WilsonLoop.Proof.HistoryDensity
+
+/-!
+# The numbers of the operation of the run: `s = c₉ M^{-10}`, `M₀`, `β = 3/80`
+
+The data of the `𝐑`-operation of a run (`RunData.op`, `ROperationParams`) and the smallness `s`
+of the critical sets of the box measures (`RunData.s`) are numbers which the Core fixes from
+the numbers of its propositions on the box of a treated component:
+
+* the smallness `s = c₉ M^{-10}` of the extensions of `prop:free-data`, at which the critical
+  fields of the box form a closed set (`MinimiserConstants.IsCriticalClosedConstants`) and the
+  backgrounds `V^r_Λ` of `prop:box-general` are defined;
+* `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` (Core, the remark after `lem:box-cutoffs`), at which
+  the cut-offs of `eq:box-weight` equal one in a component of the first class, with the number
+  `B₈` of `prop:free-data`, the number `C₁₄` of `prop:box-general` and the size `𝗇` of the
+  matrices of `G`;
+* the constant `β` of the thresholds of the cascade (`def:cascade`), `β = 3/80` ([WL]
+  `app:constants`, stage 0; Core `sec:constants`).
+
+This file names these numbers and the predicate which pins them in run data.
+
+## Main definitions
+
+* `MinimiserConstants.BoxConstants`: numbers `c₉`, `B₈` of `prop:free-data` at which the critical
+  small fields form a closed set, with numbers `c₁₀`, `C₁₄` of `prop:box-general` for them;
+  `BoxConstants.smallness` (`c₉ M^{-10}`) and `BoxConstants.cutoffScale` (`M₀`).
+* `wlCascadeBeta`: the constant `β = 3/80` of the cascade.
+* `RunData.HasCoreNumbers`: the run data have `s = c₉ M^{-10}`, `M₀` and `β = 3/80` at every order,
+  for numbers of the box of their numbers of `thm:minimiser`.
+* `RunData.withCoreNumbers`: the run data with these numbers in place of their own.
+
+## Main statements
+
+* `MinimiserConstants.IsMinimalOrbit.nonempty_boxConstants`: the numbers of the box exist
+  (from `exists_isFreeDataConstants_isCriticalClosedConstants` and `box_general`).
+* `RunData.hasCoreNumbers_withCoreNumbers`,
+  `ParameterConstants.TubeSetting.IsRunData.withCoreNumbers`,
+  `RunData.isStepNumbers_withCoreNumbers_iff`: the run data with these numbers have them, and are
+  run data of the tube with the Core's hypotheses of the steps whenever the given ones are: the
+  pin costs nothing, since neither `IsRunData` nor `IsStepNumbers` reads `s`, `M₀` or `β`.
+* `RunData.HasCoreNumbers.isBoxWeightMeasurable`: at the pinned `s`, the measures of the box of
+  every small and old component which does not wrap around the torus are Borel in the outer field
+  (one of the hypotheses of `lem:r-integrals`,
+  `CoreTerm.IsRIntegralsSetting.isBoxWeightMeasurable`).
+
+## Implementation notes
+
+* **The numbers of the box are characterised, not computed.**  The Core's `c₉`, `B₈`, `c₁₀`, `C₁₄`
+  are numbers whose existence its proofs give; here they are any numbers with the properties of
+  `prop:free-data` (with the closedness of the critical fields) and `prop:box-general`, which may
+  depend on the numbers `K` of `thm:minimiser` and on the block size `M_c` (the Core fixes both as
+  functions of `L` and `G`).
+* **`β = 3/80` is the `β` of the cascade.**  [WL] `app:constants` (stage 0) fixes the constant of
+  the layer factors `1 - β(1 - 2^{-(j-n)})` of the pairs of several scales (Core
+  `def:evaluation-pairs`) to `3/80`; the Core's table of constants (`sec:constants`) lists this `β`
+  as the number `0 < β ≤ 1/4` of the operation (`sec:r-operation`), which is the `β` of the
+  thresholds `1 - β(1 - 2^{-(j-i+1)})` of `def:cascade`.  The two are one number.
+
+## References
+
+* Core `prop:free-data`, `prop:box-general`, `lem:box-cutoffs` and the remark after it,
+  `def:cascade`, `def:box-weight`, `lem:r-integrals`, `sec:constants`.
+* [WL] `app:constants` (stage 0), `def:construction`.
+-/
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
+
+/-! ### The numbers of the box -/
+
+namespace MinimiserConstants
+
+variable {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
+  (eMc : ℕ)
+
+/-- **The numbers of the box of a treated component** (Core `prop:free-data`, `prop:box-general`),
+at the numbers `K` of `thm:minimiser` and the block size `M_c = L^{eMc}`: numbers `c₉ > 0`,
+`B₈ ≥ 1` of `prop:free-data` at which the critical small fields form a closed set
+(`IsCriticalClosedConstants`), and numbers `c₁₀ > 0`, `C₁₄` of `prop:box-general` for them. -/
+structure BoxConstants where
+  /-- The number `c₉` of `prop:free-data`. -/
+  c₉ : ℝ
+  /-- The number `B₈` of `prop:free-data`. -/
+  B₈ : ℝ
+  /-- The number `c₁₀` of `prop:box-general`. -/
+  c₁₀ : ℝ
+  /-- The number `C₁₄` of `prop:box-general`. -/
+  C₁₄ : ℝ
+  isFreeDataConstants : K.IsFreeDataConstants hr hG eMc c₉ B₈
+  isCriticalClosedConstants : K.IsCriticalClosedConstants hr hG eMc c₉
+  isBoxGeneralConstants : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄
+
+variable {K hr hG eMc}
+
+/-- **The numbers of the box exist** for numbers of `thm:minimiser` at which its conclusion holds
+and a block size `M_c ≥ R₂ M₁` (`exists_isFreeDataConstants_isCriticalClosedConstants`,
+`box_general`). -/
+theorem IsMinimalOrbit.nonempty_boxConstants [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
+    Nonempty (K.BoxConstants hr hG eMc) :=
+  let ⟨_, _, h₁, h₂⟩ := exists_isFreeDataConstants_isCriticalClosedConstants hr hG K hK eMc hMc
+  let ⟨_, _, h₃⟩ := box_general hr hG K hK eMc hMc h₁
+  ⟨⟨_, _, _, _, h₁, h₂, h₃⟩⟩
+
+namespace BoxConstants
+
+variable (b : K.BoxConstants hr hG eMc)
+
+theorem c₉_pos : 0 < b.c₉ :=
+  b.isFreeDataConstants.pos
+
+theorem one_le_B₈ : 1 ≤ b.B₈ :=
+  b.isFreeDataConstants.one_le
+
+theorem c₁₀_pos : 0 < b.c₁₀ :=
+  b.isBoxGeneralConstants.pos
+
+/-- **The smallness `s = c₉ M^{-10}`** of the extensions of `prop:free-data` at the block size
+`M`, the smallness of the critical sets of the box measures (Core `def:box-background`,
+`def:box-weight`). -/
+def smallness (M : ℝ) : ℝ :=
+  b.c₉ * M⁻¹ ^ 10
+
+theorem smallness_pos {M : ℝ} (hM : 0 < M) : 0 < b.smallness M :=
+  mul_pos b.c₉_pos (by positivity)
+
+/-- **The number `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` of the operation** (Core, the remark
+after `lem:box-cutoffs`), for matrices of size `𝗇` and the block size `M`: with it the cut-offs of
+`eq:box-weight` equal one in a component of the first class. -/
+def cutoffScale (n : ℕ) (M : ℝ) : ℝ :=
+  max (4 * b.C₁₄ * M ^ 7) (4.4 * 10 ^ 8 * √n * b.B₈ * M ^ 9)
+
+theorem le_cutoffScale_left (n : ℕ) (M : ℝ) : 4 * b.C₁₄ * M ^ 7 ≤ b.cutoffScale n M :=
+  le_max_left _ _
+
+theorem le_cutoffScale_right (n : ℕ) (M : ℝ) :
+    4.4 * 10 ^ 8 * √n * b.B₈ * M ^ 9 ≤ b.cutoffScale n M :=
+  le_max_right _ _
+
+theorem cutoffScale_pos {n : ℕ} (hn : 0 < n) {M : ℝ} (hM : 0 < M) : 0 < b.cutoffScale n M := by
+  have := b.one_le_B₈
+  refine lt_of_lt_of_le ?_ (b.le_cutoffScale_right n M)
+  have : (0 : ℝ) < √n := Real.sqrt_pos.2 (by exact_mod_cast hn)
+  positivity
+
+end BoxConstants
+
+end MinimiserConstants
+
+/-! ### The constant of the cascade -/
+
+/-- **The constant `β = 3/80` of the cascade** ([WL] `app:constants`, stage 0: the constant of the
+layer factors `1 - β(1 - 2^{-(j-n)})`; Core `sec:constants`, where it is the number `β` of the
+operation and of `def:cascade`): the largest value with `(1 + 4β) κ ≤ 23κ/20`, the rate which a
+step gives to the terms it creates. -/
+def wlCascadeBeta : ℝ :=
+  3 / 80
+
+theorem wlCascadeBeta_pos : 0 < wlCascadeBeta := by
+  norm_num [wlCascadeBeta]
+
+/-- `β = 3/80 ≤ 1/4`, the condition of the operation (Core `sec:treated-regions`). -/
+theorem wlCascadeBeta_le : wlCascadeBeta ≤ 1 / 4 := by
+  norm_num [wlCascadeBeta]
+
+/-! ### The numbers of the operation of a run -/
+
+namespace RunData
+
+variable {C : CubeSystem} (𝔇 : RunData C G)
+
+/-- The numbers of the box at the numbers of `thm:minimiser` and the block size `M_c` of the
+constants of the densities of the run data. -/
+abbrev BoxConstants : Type :=
+  𝔇.c.minimiser.BoxConstants 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc
+
+/-- **The run data have the Core's numbers of the operation** (Core `prop:free-data`,
+`prop:box-general`, the remark after `lem:box-cutoffs`, `def:cascade`; [WL] `app:constants`,
+stage 0): for numbers `c₉`, `B₈`, `c₁₀`, `C₁₄` of the box at their numbers of `thm:minimiser`,
+the smallness of the box measures is `s = c₉ M^{-10}`, and the operation of every order has
+`M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and the constant `β = 3/80` of the cascade. -/
+structure HasCoreNumbers : Prop where
+  /-- `s = c₉ M^{-10}` and `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` for numbers of the box. -/
+  exists_boxConstants : ∃ b : 𝔇.BoxConstants,
+    𝔇.s = b.smallness C.M ∧ ∀ j, (𝔇.op j).M₀ = b.cutoffScale N C.M
+  /-- `β = 3/80`. -/
+  β_eq : ∀ j, (𝔇.op j).β = wlCascadeBeta
+
+/-- **The run data with the Core's numbers of the operation**: `s = c₉ M^{-10}`, `M₀` and
+`β = 3/80` for the numbers `b` of the box, everything else unchanged. -/
+def withCoreNumbers (b : 𝔇.BoxConstants) : RunData C G :=
+  { 𝔇 with
+    op := fun j ↦
+      { 𝔇.op j with
+        β := wlCascadeBeta
+        β_pos := wlCascadeBeta_pos
+        β_le := wlCascadeBeta_le
+        M₀ := b.cutoffScale N C.M
+        M₀_pos := b.cutoffScale_pos (Nat.pos_of_neZero N)
+          (by have := C.L_pos; exact_mod_cast pow_pos this C.eM) }
+    s := b.smallness C.M }
+
+variable (b : 𝔇.BoxConstants)
+
+@[simp] theorem withCoreNumbers_c : (𝔇.withCoreNumbers b).c = 𝔇.c := rfl
+
+@[simp] theorem withCoreNumbers_δ : (𝔇.withCoreNumbers b).δ = 𝔇.δ := rfl
+
+@[simp] theorem withCoreNumbers_O : (𝔇.withCoreNumbers b).O = 𝔇.O := rfl
+
+@[simp] theorem withCoreNumbers_Km : (𝔇.withCoreNumbers b).Km = 𝔇.Km := rfl
+
+@[simp] theorem withCoreNumbers_s : (𝔇.withCoreNumbers b).s = b.smallness C.M := rfl
+
+@[simp]
+theorem withCoreNumbers_op_toOperationParams (j : ℕ) :
+    ((𝔇.withCoreNumbers b).op j).toOperationParams = (𝔇.op j).toOperationParams :=
+  rfl
+
+@[simp] theorem withCoreNumbers_op_δ' (j : ℕ) : ((𝔇.withCoreNumbers b).op j).δ' = (𝔇.op j).δ' :=
+  rfl
+
+@[simp]
+theorem withCoreNumbers_op_aStar (j : ℕ) :
+    ((𝔇.withCoreNumbers b).op j).aStar = (𝔇.op j).aStar :=
+  rfl
+
+@[simp]
+theorem withCoreNumbers_op_M₀ (j : ℕ) :
+    ((𝔇.withCoreNumbers b).op j).M₀ = b.cutoffScale N C.M :=
+  rfl
+
+@[simp] theorem withCoreNumbers_op_β (j : ℕ) : ((𝔇.withCoreNumbers b).op j).β = wlCascadeBeta :=
+  rfl
+
+/-- The run data with the Core's numbers of the operation have them. -/
+theorem hasCoreNumbers_withCoreNumbers : (𝔇.withCoreNumbers b).HasCoreNumbers :=
+  ⟨⟨b, rfl, fun _ ↦ rfl⟩, fun _ ↦ rfl⟩
+
+/-- **The numbers of the steps do not read the numbers of the operation**: the run data with the
+Core's numbers of the operation satisfy the Core's hypotheses of a step exactly when the given ones
+do (`IsStepNumbers` reads the constants, `O`, `K_m` and `δ̄` only). -/
+theorem isStepNumbers_withCoreNumbers_iff {g : ℕ → ℝ} {n : ℕ} :
+    (𝔇.withCoreNumbers b).IsStepNumbers g n ↔ 𝔇.IsStepNumbers g n :=
+  ⟨fun h ↦ ⟨h.minimiserSetting, h.stepIdentityHyp, h.le_c₈, h.tail_le, h.usesMeanTransports,
+      h.boundaryChange, h.ϑ_le, h.referenceFamily⟩,
+    fun h ↦ ⟨h.minimiserSetting, h.stepIdentityHyp, h.le_c₈, h.tail_le, h.usesMeanTransports,
+      h.boundaryChange, h.ϑ_le, h.referenceFamily⟩⟩
+
+/-- **Run data with the Core's numbers of the operation exist** for run data whose numbers of
+`thm:minimiser` have its conclusion: the numbers of the box exist
+(`MinimiserConstants.IsMinimalOrbit.nonempty_boxConstants`). -/
+theorem nonempty_boxConstants [ConnectedSpace G.carrier]
+    (hK : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG) : Nonempty 𝔇.BoxConstants := by
+  refine hK.nonempty_boxConstants (le_trans ?_ 𝔇.c.L_mul_R₂_mul_M₁_le)
+  rw [mul_assoc]
+  exact Nat.le_mul_of_pos_left _ C.L_pos
+
+variable {𝔇}
+
+/-- **At the pinned smallness, the measures of the box are Borel in the outer field** (Core
+`def:box-weight`, implicit; ledger #669; `Label.IsSmallOld.isBoxWeightMeasurable`): for run data
+with the Core's numbers of the operation, in the setting of `thm:minimiser` (a clause of
+`IsStepNumbers`), the hypotheses `IsBoxWeightMeasurable` of every small and old component which
+does not wrap around the torus hold at every isometry, for the data of every operation and the
+stages of every couplings.  This is the clause `isBoxWeightMeasurable` of the hypotheses of
+`lem:r-integrals` (`CoreTerm.IsRIntegralsSetting`) for such components. -/
+theorem HasCoreNumbers.isBoxWeightMeasurable [ConnectedSpace G.carrier] (h : 𝔇.HasCoreNumbers)
+    (hS : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc) {n : ℕ}
+    {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hshort : Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X)) (g : ℕ → ℝ)
+    (R : SignedPerm (Fin 4)) : ℓ.IsBoxWeightMeasurable P X (𝔇.c.stageNumbers g) R 𝔇.s := by
+  obtain ⟨⟨b, hs, -⟩, -⟩ := h
+  have hM : (0 : ℝ) < C.M := by have := C.L_pos; exact_mod_cast pow_pos this C.eM
+  rw [hs]
+  exact hX.isBoxWeightMeasurable hshort hS b.isCriticalClosedConstants (b.smallness_pos hM).le
+    le_rfl R
+
+end RunData
+
+namespace ParameterConstants.TubeSetting
+
+variable {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
+
+/-- **The run data of a tube with the Core's numbers of the operation are run data of the tube**:
+`IsRunData` does not read `s`, `M₀` or `β`. -/
+theorem IsRunData.withCoreNumbers (h : S.IsRunData 𝔇) (b : 𝔇.BoxConstants) :
+    S.IsRunData (𝔇.withCoreNumbers b) :=
+  ⟨h.ε_eq, h.ϑ_eq, h.κs_eq, h.α₀_eq, h.α₁_eq, h.depth_eq, h.δ'_eq, h.δ_eq, h.isOldTestsConstants,
+    h.one_le_Km⟩
+
+end ParameterConstants.TubeSetting
+
+end WilsonLoop
+
+end CoreLean

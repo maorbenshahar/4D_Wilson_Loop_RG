@@ -77,11 +77,12 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
   coupling `g` of the stages of the operation is that of the density.  Still free, each a debt: the
   other numbers of the constants (`thm:minimiser`, the bounds of the families), the transport rule
   `𝔱` of the constants (ledger #117), the range `r_m` of the mean ([WL] `def:construction`, Core
-  `prop:inner-background`), the width, `β`, `M₀`, `a_⋆` of the operation and
-  the smallness `s = c₉ M^{-10}` of the box measures (ledger #675), the value
+  `prop:inner-background`), the width and `a_⋆` of the operation, the value
   `K_m = max {1, 8 √N B₇² N_δ², 8 C_W}` (awaiting `B₇`, `δ₃`, `C_W`, ledger #1991), the component
   forms within the step data among those whose state is local on the fibres, and the
-  coefficients `β`.
+  coefficients `β`.  The smallness `s = c₉ M^{-10}` of the box measures, `M₀` and the constant
+  `β = 3/80` of the cascade are pinned for the run data of the construction
+  (`RunData.HasCoreNumbers`, `Proof/RunNumbers.lean`; ledger #675).
 * **No step data.**  Where a density has no step data of the construction, the step gives the
   density without terms (`Density.stepOpt`), so that the run is defined for every history; along
   the run of a history of the tube there are step data (`exists_isConstruction_historyDensity`).

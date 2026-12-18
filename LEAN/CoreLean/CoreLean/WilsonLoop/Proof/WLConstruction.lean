@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.StepBeta
 import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Proof.ConditionalWord
+import CoreLean.WilsonLoop.Proof.RunNumbers
 import CoreLean.WilsonLoop.Statement
 
 /-!
@@ -38,8 +39,10 @@ properties.  The predicate is stated relative to
   history up to its step, it is continuous on the histories, and `|β^c_{k+1}| ≤ E ĝ_{k+1}^{κ₀-4}`.
 * `ParameterConstants.RunFamily`, `ParameterConstants.RunFamily.chainRun`: run data of the tubes,
   and the run of a tube with given coefficients and history.
-* `ParameterConstants.RunFamily.IsWLRun`: the run data have the numbers of `thm:minimiser` and the
-  transport rule of the setting `P`, and satisfy the Core's hypotheses of the steps.
+* `ParameterConstants.RunFamily.IsSettingRun`, `ParameterConstants.RunFamily.IsWLRun`: the run
+  data have the numbers of `thm:minimiser` and the transport rule of the setting `P`, satisfy the
+  Core's hypotheses of the steps, and (`IsWLRun`) have the Core's numbers of the operation
+  `s = c₉ M^{-10}`, `M₀`, `β = 3/80` (`RunData.HasCoreNumbers`).
 * `ParameterConstants.RunFamily.HasTermBounds`: `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and `ϱ_j = ĝ_j^{κ₀}`.
 * `RGConstruction.invSq`: `x_k = g_k⁻²`.
 * `RGConstruction.IsWLConstruction`: **the construction of [WL]**.
@@ -67,8 +70,10 @@ properties.  The predicate is stated relative to
 * `RGConstruction.IsWLConstruction.layerCondition`: the construction forces the layer condition
   `L³ (R₂ + 1) M₁ ≤ M` on the setting `P`, so its settings are those of
   `ZeroCouplingSetting.wlRegime`.
-* `ParameterConstants.RunFamily.eventually_exists_isWLRun`: run data of the construction with the
-  setting exist (stated; its proof is open).
+* `ParameterConstants.RunFamily.eventually_exists_isSettingRun`: run data with the setting exist
+  (stated; its proof is open); `ParameterConstants.RunFamily.eventually_exists_isWLRun`: so do run
+  data of the construction, the numbers of the operation being read by no other condition
+  (`RunFamily.IsSettingRun.exists_isWLRun`).
 * `exists_isWLConstruction_of_window`, `exists_isWLConstruction`: the construction of [WL] exists
   at the settings of `ZeroCouplingSetting.wlRegime`, for every constant of the one-loop window, and
   with the constant of the window of the setting (the first is open; the second follows from it and
@@ -92,11 +97,12 @@ properties.  The predicate is stated relative to
     not determine the second family; `β^c` is to be defined from the collected families of Core
     `thm:collected-step` (ledger #113), and the field is then to become an identity.
   * The run data are pinned by `TubeSetting.IsRunData`, by `RunFamily.IsWLRun` (the numbers of
-    `thm:minimiser`, the log radius and the transport rule of `P`, and the Core's hypotheses of the
-    steps, `RunData.IsStepNumbers`) and by `RunFamily.HasTermBounds` (`E^c_j`, `ϱ_j`); the other
+    `thm:minimiser`, the log radius and the transport rule of `P`, the Core's hypotheses of the
+    steps, `RunData.IsStepNumbers`, and the numbers `s`, `M₀`, `β` of the operation,
+    `RunData.HasCoreNumbers`) and by `RunFamily.HasTermBounds` (`E^c_j`, `ϱ_j`); the other
     numbers listed in the module docstring of `Proof/HistoryDensity.lean` (the range `r_m` of the
-    mean, `δ̄_j`, the width, `β`, `M₀`, `a_⋆` of the operation, `s`, the value of `K_m`, the other
-    constants of the families) are free.  The separation `R` of `P` is not tied to the cube
+    mean, the width and `a_⋆` of the operation, the value of `K_m`, the other constants of the
+    families) are free.  The separation `R` of `P` is not tied to the cube
     systems.
 * **The block size.**  The setting `P` of the first family and the constants `PC` have one block
   size `M = L^m` in [WL]; the predicate pins `P.e = m` (`IsWLConstruction.e_eq`).  With the
@@ -270,9 +276,9 @@ theorem RunFamily.chainRun_runData (S : {S : PC.TubeSetting // S.tube = tube ∧
 
 variable {𝔇}
 
-/-- **Run data of the construction of [WL] with the setting `P`** ([WL] `def:construction`: one
-construction, whose densities and coefficients are formed with the same numbers; Core
-`thm:minimiser`, `thm:inductive`): on every tube setting,
+/-- **Run data with the numbers of the setting `P` whose steps satisfy the Core's hypotheses**
+([WL] `def:construction`: one construction, whose densities and coefficients are formed with the
+same numbers; Core `thm:minimiser`, `thm:inductive`): on every tube setting,
 
 * the log radius `r_G` and the numbers `M₁`, `R₂`, `a^v_0`, `a^v_1`, `B₃` of `thm:minimiser` of the
   constants of the densities are those of `P`, with which `β_{k+1}` is formed;
@@ -280,8 +286,10 @@ construction, whose densities and coefficients are formed with the same numbers;
   `eq:deviation-test`, ledger #117);
 * at every history of the tube and every order `n < k`, the numbers of the run satisfy the Core's
   hypotheses of the step (`RunData.IsStepNumbers`), which [WL] asserts for the constants of the
-  construction and `γ` small (`prop:construction-admissible`, `thm:densities`). -/
-structure RunFamily.IsWLRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L) : Prop where
+  construction and `γ` small (`prop:construction-admissible`, `thm:densities`).
+
+These are the conditions of `RunFamily.IsWLRun` which do not read the numbers of the operation. -/
+structure RunFamily.IsSettingRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L) : Prop where
   /-- The log radius and the numbers of `thm:minimiser` are those of `P`. -/
   minimiser_eq : ∀ S : PC.TubeSetting,
     (⟨(𝔇.runData S).c.r, (𝔇.runData S).c.minimiser⟩ : Σ r, MinimiserConstants G r L) =
@@ -293,6 +301,20 @@ structure RunFamily.IsWLRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L
   /-- The numbers of every step of the run of every history satisfy the Core's hypotheses. -/
   isStepNumbers : ∀ (S : PC.TubeSetting) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x →
     ∀ n < S.k, (𝔇.runData S).IsStepNumbers (S.parameterSystem x).coupling n
+
+/-- **Run data of the construction of [WL] with the setting `P`** ([WL] `def:construction`,
+`app:constants`; Core `thm:minimiser`, `thm:inductive`, `prop:free-data`, `prop:box-general`,
+`def:cascade`): the run data have the numbers of `P` and satisfy the Core's hypotheses of the steps
+(`RunFamily.IsSettingRun`), and on every tube setting they have the Core's numbers of the operation
+(`RunData.HasCoreNumbers`): the smallness `s = c₉ M^{-10}` of the box measures,
+`M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and the constant `β = 3/80` of the cascade, for numbers
+`c₉`, `B₈`, `c₁₀`, `C₁₄` of the box at the numbers of `thm:minimiser` of `P`.  The numbers of the
+operation are not read by the other conditions, so any run data with the setting can be given them
+(`RunFamily.IsSettingRun.withCoreNumbers`). -/
+structure RunFamily.IsWLRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L) : Prop
+    extends 𝔇.IsSettingRun P where
+  /-- The Core's numbers of the operation. -/
+  hasCoreNumbers : ∀ S : PC.TubeSetting, (𝔇.runData S).HasCoreNumbers
 
 namespace RunFamily.IsWLRun
 
@@ -349,6 +371,57 @@ theorem layerCondition (he : P.e = PC.m) : P.LayerCondition := by
     _ ≤ L ^ PC.m := Nat.pow_le_pow_right (by have := PC.three_le_L; omega) h2
 
 end RunFamily.IsWLRun
+
+/-- **The run data of a family with the Core's numbers of the operation** (`RunData.withCoreNumbers`
+on every tube setting), for numbers `b S` of the box of every tube setting. -/
+def RunFamily.withCoreNumbers (𝔇 : PC.RunFamily G) (b : ∀ S, (𝔇.runData S).BoxConstants) :
+    PC.RunFamily G where
+  runData S := (𝔇.runData S).withCoreNumbers (b S)
+  isRunData S := (𝔇.isRunData S).withCoreNumbers (b S)
+
+@[simp]
+theorem RunFamily.withCoreNumbers_runData (b : ∀ S, (𝔇.runData S).BoxConstants)
+    (S : PC.TubeSetting) :
+    (𝔇.withCoreNumbers b).runData S = (𝔇.runData S).withCoreNumbers (b S) :=
+  rfl
+
+namespace RunFamily.IsSettingRun
+
+variable {P : ZeroCouplingSetting G L} (h : 𝔇.IsSettingRun P)
+include h
+
+/-- The numbers of `thm:minimiser` of the run data have its conclusion, as those of the setting
+do (`ZeroCouplingSetting.isMinimalOrbit`). -/
+theorem isMinimalOrbit (S : PC.TubeSetting) :
+    (𝔇.runData S).c.minimiser.IsMinimalOrbit (𝔇.runData S).c.hr (𝔇.runData S).c.hG := by
+  have key : ∀ (r : ℝ) (hr : G.IsLogRadius r) (K : MinimiserConstants G r L),
+      (⟨r, K⟩ : Σ r, MinimiserConstants G r L) = ⟨P.r, P.K⟩ →
+        K.IsMinimalOrbit hr (𝔇.runData S).c.hG := by
+    rintro r hr K e
+    cases e
+    exact P.isMinimalOrbit
+  exact key _ _ _ (h.minimiser_eq S)
+
+/-- **Run data with the setting and the Core's numbers of the operation are run data of the
+construction**: the conditions of `IsSettingRun` do not read the numbers of the operation
+(`RunData.isStepNumbers_withCoreNumbers_iff`). -/
+theorem withCoreNumbers (b : ∀ S, (𝔇.runData S).BoxConstants) :
+    (𝔇.withCoreNumbers b).IsWLRun P where
+  minimiser_eq := h.minimiser_eq
+  usesMeanTransports := h.usesMeanTransports
+  isStepNumbers S x hx n hn :=
+    ((𝔇.runData S).isStepNumbers_withCoreNumbers_iff (b S)).2 (h.isStepNumbers S x hx n hn)
+  hasCoreNumbers S := (𝔇.runData S).hasCoreNumbers_withCoreNumbers (b S)
+
+/-- **Run data of the construction exist wherever run data with the setting do**, with the same
+constants of the densities: the numbers of the box exist for the numbers of `thm:minimiser` of the
+setting (`RunData.nonempty_boxConstants`). -/
+theorem exists_isWLRun [ConnectedSpace G.carrier] :
+    ∃ 𝔇' : PC.RunFamily G, 𝔇'.IsWLRun P ∧ ∀ S, (𝔇'.runData S).c = (𝔇.runData S).c :=
+  ⟨_, h.withCoreNumbers fun S ↦ ((𝔇.runData S).nonempty_boxConstants (h.isMinimalOrbit S)).some,
+    fun _ ↦ rfl⟩
+
+end RunFamily.IsSettingRun
 
 /-- **The bounds of the families of the run data** ([WL] `eq:regular-part`, `eq:r-bound`; Core
 `thm:collected-step`, `def:other-terms`(i)): on every tube setting, the bound of the terms of the
@@ -767,20 +840,34 @@ end ZeroCouplingSetting
 
 /-! ### The existence of the construction -/
 
-/-- **Run data of the construction with the setting `P` exist** (refines
-`RunData.exists_isStepNumbers`, relative to the setting; [WL] `prop:construction-admissible`,
-`thm:densities`, Appendix A; Core `thm:inductive` with `thm:minimiser`, `lem:old-tests`,
-`thm:step-identity`, `prop:boundary-change`): for a simple compact connected group (so that
-`A = 2 c ln L > 0`, the one-loop coefficient `c` being positive), at every setting `P` of the
-construction (`ZeroCouplingSetting.wlRegime`: the block size large after the numbers of
-`thm:minimiser` of `P`) and for every `C_W ≥ 0`, there are constants of the construction with this
-`C_W`, the decrease `A = 2 c ln L` and the block size of `P`, with a tube setting of at least one
-step which has a history (so that the step numbers are not asserted vacuously), and run data of
-the tubes with the log radius, the numbers of `thm:minimiser` and the transport rule of `P` whose
-numbers satisfy the Core's hypotheses of the steps at every order of every history
-(`ParameterConstants.RunFamily.IsWLRun`).  `sorry`: as for `RunData.exists_isStepNumbers`, the
+/-- **Run data with the setting `P` exist** (refines `RunData.exists_isStepNumbers`, relative to the
+setting; [WL] `prop:construction-admissible`, `thm:densities`, Appendix A; Core `thm:inductive` with
+`thm:minimiser`, `lem:old-tests`, `thm:step-identity`, `prop:boundary-change`): for a simple compact
+connected group (so that `A = 2 c ln L > 0`, the one-loop coefficient `c` being positive), at every
+setting `P` of the construction (`ZeroCouplingSetting.wlRegime`: the block size large after the
+numbers of `thm:minimiser` of `P`) and for every `C_W ≥ 0`, there are constants of the construction
+with this `C_W`, the decrease `A = 2 c ln L` and the block size of `P`, with a tube setting of at
+least one step which has a history (so that the step numbers are not asserted vacuously), and run
+data of the tubes with the log radius, the numbers of `thm:minimiser` and the transport rule of `P`
+whose numbers satisfy the Core's hypotheses of the steps at every order of every history
+(`ParameterConstants.RunFamily.IsSettingRun`).  `sorry`: as for `RunData.exists_isStepNumbers`, the
 numbers of `lem:old-tests` and the smallness conditions of the steps at the couplings of a tube with
 `γ` small are not yet derived. -/
+theorem ParameterConstants.RunFamily.eventually_exists_isSettingRun (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ)
+    [NeZero L] :
+    haveI := hsimple.neZero
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
+      ∃ PC : ParameterConstants L, PC.CW = CW ∧
+        PC.A = 2 * G.oneLoopCoefficient * Real.log L ∧ PC.m = P.e ∧
+        (∃ S : PC.TubeSetting, 1 ≤ S.k ∧ ∃ x, S.tube.IsHistory S.K S.k x) ∧
+        ∃ 𝔇 : PC.RunFamily G, 𝔇.IsSettingRun P := by
+  sorry
+
+/-- **Run data of the construction with the setting `P` exist** ([WL] `def:construction`,
+`app:constants`): as `ParameterConstants.RunFamily.eventually_exists_isSettingRun`, with the Core's
+numbers of the operation (`s = c₉ M^{-10}`, `M₀`, `β = 3/80`; `RunData.HasCoreNumbers`), which the
+other conditions do not read (`RunFamily.IsSettingRun.exists_isWLRun`). -/
 theorem ParameterConstants.RunFamily.eventually_exists_isWLRun (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ)
     [NeZero L] :
@@ -790,7 +877,11 @@ theorem ParameterConstants.RunFamily.eventually_exists_isWLRun (G : GaugeGroup N
         PC.A = 2 * G.oneLoopCoefficient * Real.log L ∧ PC.m = P.e ∧
         (∃ S : PC.TubeSetting, 1 ≤ S.k ∧ ∃ x, S.tube.IsHistory S.K S.k x) ∧
         ∃ 𝔇 : PC.RunFamily G, 𝔇.IsWLRun P := by
-  sorry
+  have := hsimple.neZero
+  filter_upwards [eventually_exists_isSettingRun G hsimple L] with P hP CW hCW
+  obtain ⟨PC, h₁, h₂, h₃, h₄, 𝔇, h𝔇⟩ := hP CW hCW
+  obtain ⟨𝔇', h𝔇', -⟩ := h𝔇.exists_isWLRun
+  exact ⟨PC, h₁, h₂, h₃, h₄, 𝔇', h𝔇'⟩
 
 /-- **The construction of [WL] exists, for every constant of the one-loop window**
 (`def:construction`): for a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the
@@ -828,6 +919,11 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
   have _ := @ParameterConstants.RunFamily.eventually_exists_isWLRun
+  -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
+  -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
+  -- (`TubeSetting.HasRIntegralsSteps`, ledger #675) for the components which do not wrap around
+  -- the torus.
+  have _ := @RunData.HasCoreNumbers.isBoxWeightMeasurable
   sorry
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every

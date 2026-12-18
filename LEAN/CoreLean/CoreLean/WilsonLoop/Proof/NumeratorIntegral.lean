@@ -295,10 +295,16 @@ operation, the stages of the couplings of the run and the smallness `s` of the b
 (`Density.IsRIntegralsSetting`).
 
 A named hypothesis, a debt (ledger #675): its truth depends on `s` and on the data of the
-operation (the width, `β`, `M₀`, `a_⋆`), which the run data leave free (`RunData.s`,
-`RunData.op`); the Core takes `s = c₉ M^{-10}` with the number `c₉` of `prop:box-denominator`,
-not yet formalised.  The hypotheses `CoreTerm.IsRIntegralsSetting` of the terms are themselves
-assumed (ledger #477, #825, #826, #818, #669). -/
+operation.  The run data of the construction have the Core's `s = c₉ M^{-10}` (the number `c₉` of
+`prop:free-data`), `M₀` and `β = 3/80` (`RunData.HasCoreNumbers`, a field of
+`RunFamily.IsWLRun`); the width and `a_⋆` stay free.  Of the clauses of
+`CoreTerm.IsRIntegralsSetting`, the measurability of the box measures (`isBoxWeightMeasurable`,
+#669) then holds for the small and old components which do not wrap around the torus
+(`RunData.HasCoreNumbers.isBoxWeightMeasurable`, in the setting of `thm:minimiser` of
+`IsStepNumbers`; the components which wrap around are ledger #481).  What remains: the hypotheses
+of `lem:r-decomposition` (#826, #817), the stage invariance (#477), the integrability of the terms
+(#825) and `𝒩^r_X ≠ 0` where `Π_X` does not vanish (#818, Core `prop:box-denominator`, whose
+smallness conditions read `M₀`). -/
 def HasRIntegralsSteps : Prop :=
   ∀ n (hn : n < S.k), (∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn,
