@@ -328,7 +328,7 @@ structure IsWLConstruction (PC : ParameterConstants L) (T : TermConstants)
   `eq:regular-part`, `eq:r-bound`; Core `thm:collected-step`). -/
   hasTermBounds : 𝔇.HasTermBounds T
   /-- `E^c_0 γ^{κ₀ - 4} ≤ E₀` (Core `eq:collected-constant`). -/
-  Ec_gamma_le : T.Ec PC.γ ≤ T.E₀
+  Ec_γ_le_E₀ : T.Ec PC.γ ≤ T.E₀
   /-- The run data are those of the construction with the setting `P`. -/
   isWLRun : 𝔇.IsWLRun P
   /-- The running couplings `g_0, …, g_K` are positive. -/
@@ -384,7 +384,7 @@ theorem isCausalCoeff_βc (K : ℕ) (gbar : ℝ) : IsCausalCoeff (βc K gbar) :=
 /-- **The bounds of the second family of the run data are at most `E₀`** (the hypothesis of Core
 `thm:collected-step`, from `eq:collected-constant`). -/
 theorem Ec_le_E₀ (S : PC.TubeSetting) (j : ℕ) : (𝔇.runData S).c.Ec j ≤ (𝔇.runData S).c.E₀ :=
-  h.hasTermBounds.Ec_le_E₀ h.Ec_gamma_le S j
+  h.hasTermBounds.Ec_le_E₀ h.Ec_γ_le_E₀ S j
 
 /-- **The setting of the first family has the layer condition** `L³ (R₂ + 1) M₁ ≤ M`
 (`ParameterConstants.RunFamily.IsWLRun.layerCondition`): the construction of [WL] forces it, so
@@ -589,7 +589,7 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
       oneLoopWindow := hsum
       isCollectedCoeff := hβc
       hasTermBounds := hT
-      Ec_gamma_le := hγ
+      Ec_γ_le_E₀ := hγ
       isWLRun := h𝔇
       runningCoupling_pos := fun gbar hg hle K k hk ↦ ((hflow.2 gbar hg hle K).2 k hk).1
       runningCoupling_self := fun gbar hg hle K ↦ (hflow.2 gbar hg hle K).1
@@ -619,8 +619,8 @@ namespace ZeroCouplingSetting
 
 variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L]
 
-/-- **There are constructions of [WL] at the setting `P`, with the constants `T` of the terms, the
-window constant `C_W` and the property `Q`, at every small `γ`** ([WL] `app:constants`: `C_W` and
+/-- **Eventually in `γ`, there are constructions of [WL] at the setting `P`**, with the constants
+`T` of the terms, the window constant `C_W` and the property `Q` ([WL] `app:constants`: `C_W` and
 then `γ` are chosen at stage 6, after the constants of the terms, and `γ` small in terms of all the
 constants before it): for every small `γ > 0` there are constants `PC` of the construction with
 this `C_W` and this `γ`, coefficients `β^c` of the second family, run data `𝔇` of the tubes and an

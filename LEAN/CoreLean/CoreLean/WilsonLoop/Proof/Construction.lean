@@ -53,8 +53,7 @@ construction, but it does not yet determine the coefficients `β^c` of the secon
 number of the run data.  Of `β^c` it pins the causality, the continuity and the bound
 `C₉ C_δ E^c_0 ĝ^{κ₀-4}`, for constants of the terms (`TermConstants`) chosen before `γ` whose
 `C₉`, `δ₄` and lower bound of `E^c_0` are not formalised; `β^c ≡ 0` satisfies this (ledger #2114,
-gated by #113).  The labelled terms at the stopping step are not tied to the
-densities either, and the labelled terms at the stopping step are not tied to the densities,
+gated by #113).  The labelled terms at the stopping step are not tied to the densities either,
 so that
 
 * the estimates for every construction with the property would assert more than [WL] proves,
@@ -295,13 +294,15 @@ theorem exists_isWLConstruction_stoppingEstimates_of_window (G : GaugeGroup N)
 the uniform bound, the comparison of two cutoffs and the nonvanishing).  For a simple group,
 `Λ_* ≥ 2` and every odd blocking factor `L ≥ L₀(Λ_*) = max(2^52, 4 Λ_*² L₀^×)` ([WL]
 `eq:blocking-factor-condition`, `blockingThreshold`), at the settings `P` of the construction
-(`ZeroCouplingSetting.wlRegime`) and for every number `C_W ≥ 0` of the one-loop window of the
+(`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms (`TermConstants`, [WL]
+Appendix A, stage 4) such that for every number `C_W ≥ 0` of the one-loop window of the
 coefficients `b_{k+1}` at zero coupling of `P` (`zeroCouplingCoeff`, [WL] `eq:beta-split`,
-`thm:one-loop-window`), there are constants `PC` of the construction with this `C_W` (in which `γ`
-is chosen after `C_W`, [WL] `eq:flow-gamma`), coefficients `β^c` of the second family, run data `𝔇`
-of the tubes, and an RG construction which is the construction of [WL] with these data
-(`RGConstruction.IsWLConstruction`) and has the uniform bound ([WL] `thm:uniform-bound`), the
-comparison of two cutoffs ([WL] `thm:cauchy`), and the nonvanishing ([WL] `prop:nonvanishing`).
+`thm:one-loop-window`), and every small enough `γ > 0`, there are constants `PC` of the
+construction with this `C_W` and `PC.γ = γ` (`γ` is chosen after `C_W`, [WL] `eq:flow-gamma`),
+coefficients `β^c` of the second family, run data `𝔇` of the tubes, and an RG construction which
+is the construction of [WL] with these data (`RGConstruction.IsWLConstruction`) and has the
+uniform bound ([WL] `thm:uniform-bound`), the comparison of two cutoffs ([WL] `thm:cauchy`), and
+the nonvanishing ([WL] `prop:nonvanishing`).
 The coupling flow [WL] `thm:coupling-flow` is not part of this statement: it is proved for every
 construction of [WL] (`RGConstruction.IsWLConstruction.couplingFlow`).
 

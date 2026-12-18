@@ -51,9 +51,11 @@ bound `C₉ C_δ E^c_0 ĝ^{κ₀-4}`, for constants `T` of the terms (`TermConst
 `app:constants`, stage 4) whose `C₉`, `δ₄` and lower bound of `E^c_0` are not formalised
 (`β^c ≡ 0` satisfies this; ledger #2114, gated by #113), and the numbers of the run data `𝔇`
 beyond those of `ParameterConstants.RunFamily.IsWLRun` and
-`ParameterConstants.RunFamily.HasTermBounds`.  In the leaves of the proof
-(`ZeroCouplingSetting.ExistsWLConstruction`) `T` is chosen before `γ`, as in [WL]; this statement
-keeps the existential form, with `T` among the data.
+`ParameterConstants.RunFamily.HasTermBounds`.  In `boundAndLimit` the constants `T` of the terms
+are existential together with `PC`, which contains `γ`, so the bound of `β^c` there is no stronger
+than a free constant; the order of [WL] Appendix A, `T` before `C_W` and `γ`, and the construction
+at every small `γ`, is `exists_isWLConstruction_boundAndLimit_of_window`, from which the headline
+follows.
 
 ## The settings: the order of choice of [WL] Appendix A
 
@@ -78,21 +80,50 @@ variable {N : ℕ}
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier]
 
+/-- **Theorem 1.5 of [WL] and the Nonvanishing proposition in the order of choice of [WL]
+Appendix A**: for every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at every setting `P` of
+`ZeroCouplingSetting.wlRegime` there are constants `T` of the terms (`TermConstants`: `κ₀ ≥ 13`,
+`E₀`, `E^c_0`, `C₉`, `δ₄`; stage 4) such that for every constant `C_W ≥ 0` of the one-loop window
+of `P` (stage 6) and every small enough `γ > 0` (stage 6, last) there are constants `PC` of the
+construction with this `C_W` and this `γ`, coefficients `β^c` of the second family with
+`|β^c_{k+1}| ≤ C₉ C_δ E^c_0 ĝ_{k+1}^{κ₀ - 4}`, run data `𝔇` and an RG construction which is the
+construction of [WL] with these data and has the bound, the limit and the nonvanishing
+(`ZeroCouplingSetting.ExistsWLConstruction`).  The headline `boundAndLimit` is this statement at
+one `γ`. -/
+theorem exists_isWLConstruction_boundAndLimit_of_window [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
+      (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
+        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
+      P.ExistsWLConstruction T CW fun rg ↦ BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar := by
+  have := hsimple.neZero
+  filter_upwards [exists_isWLConstruction_uniformBound_of_window G hsimple Λstar L hΛ hOdd hL]
+    with P ⟨T, h⟩
+  exact ⟨T, fun CW hCW hwin ↦ (h CW hCW hwin).mono fun _ _ _ _ hrg h ↦
+    ⟨RGConstruction.boundAndLimit_of hrg.couplingFlow h.1 h.2.1, h.2.2⟩⟩
+
 /-- **Theorem 1.5 of [WL]** (Uniform Bound and Limit), with the Nonvanishing proposition of [WL],
 for the construction of [WL].  For every `Λ_* ≥ 2` and every odd blocking factor
 `L ≥ L₀(Λ_*) = max(2^52, 4 Λ_*² L₀^×)` ([WL] `eq:blocking-factor-condition`), at every setting `P`
 of the coefficients at zero coupling with `a^v_1` small and the block size large after the numbers
 of Core `thm:minimiser` (`ZeroCouplingSetting.wlRegime`, the order of choice of [WL] Appendix A),
-there are constants `PC` of the construction, coefficients `β^c` of the second family, run data
-`𝔇` and an RG construction which is the construction of [WL] with these data
-(`RGConstruction.IsWLConstruction`, `def:construction`) and for which the bound, the limit
-(`BoundAndLimit`, whose window is that of [WL] `thm:coupling-flow` for the one-loop coefficient of
-`G`) and the nonvanishing (`Nonvanishing`) hold.  The group is compact and connected ([WL]
-`sec:lattice-theory`, the Core's `sec:group`), as the typeclasses `[CompactSpace G.carrier]` and
-`[ConnectedSpace G.carrier]`.
+there are constants `T` of the terms (`TermConstants`), constants `PC` of the construction,
+coefficients `β^c` of the second family, run data `𝔇` and an RG construction which is the
+construction of [WL] with these data (`RGConstruction.IsWLConstruction`, `def:construction`;
+among its identities `|β^c_{k+1}| ≤ C₉ C_δ E^c_{k+1}`, `E^c_{k+1} = E^c_0 ĝ_{k+1}^{κ₀ - 4}`) and
+for which the bound, the limit (`BoundAndLimit`, whose window is that of [WL] `thm:coupling-flow`
+for the one-loop coefficient of `G`) and the nonvanishing (`Nonvanishing`) hold.  The group is
+compact and connected ([WL] `sec:lattice-theory`, the Core's `sec:group`), as the typeclasses
+`[CompactSpace G.carrier]` and `[ConnectedSpace G.carrier]`.
 
-What the predicate pins, and what is still free (`β^c` up to the profile of its bound, ledger
-#2114, and some numbers of the run data), is in the module docstring. -/
+Here `T` is existential together with `PC`, which contains `γ`.  The order of [WL] Appendix A,
+`T` before `C_W` and `γ` and the construction at every small `γ`, is the statement
+`exists_isWLConstruction_boundAndLimit_of_window`, from which this one follows.
+
+What the predicate pins, and what is still free (`β^c` up to its bound, ledger #2114, and some
+numbers of the run data), is in the module docstring. -/
 theorem boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
@@ -104,10 +135,9 @@ theorem boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
   have := hsimple.neZero
   filter_upwards [(exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).filter_mono
       (ZeroCouplingSetting.wlRegime_le_regime G L),
-    exists_isWLConstruction_uniformBound_of_window G hsimple Λstar L hΛ hOdd hL]
+    exists_isWLConstruction_boundAndLimit_of_window G hsimple Λstar L hΛ hOdd hL]
     with P ⟨CW, hCW, hwin⟩ ⟨T, h⟩
-  exact ⟨T, ((h CW hCW hwin).mono fun _ _ _ _ hrg h ↦
-    ⟨RGConstruction.boundAndLimit_of hrg.couplingFlow h.1 h.2.1, h.2.2⟩).exists_isWLConstruction⟩
+  exact ⟨T, (h CW hCW hwin).exists_isWLConstruction⟩
 
 /-- **Theorem 1.5 of [WL] and the Nonvanishing proposition for some RG construction**: the
 headline `boundAndLimit` at one setting of `ZeroCouplingSetting.wlRegime`

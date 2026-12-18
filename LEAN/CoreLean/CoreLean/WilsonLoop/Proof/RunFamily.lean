@@ -23,7 +23,8 @@ the conditions under which they are the run data of the construction of [WL]
 * `ParameterConstants.RunFamily.withCoreNumbers`: the run data with the Core's numbers of the
   operation.
 * `ParameterConstants.RunFamily.HasTermBounds`: the families of the run data have the bound `E₀`,
-  and the bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and `ϱ_j = ĝ_j^{κ₀}`, of the constants of the terms
+  the radii `ᾱ₀`, `ᾱ₁`, the bound `B₀` of the boundary terms, and the bounds
+  `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and `ϱ_j = ĝ_j^{κ₀}`, of the constants of the terms
   (`TermConstants`).
 
 ## Main statements
@@ -254,13 +255,20 @@ end RunFamily.IsSettingRun
 
 /-- **The bounds of the families of the run data** for the constants `T` of the terms ([WL]
 `app:constants`, stage 4, `eq:regular-part`, `eq:r-bound`; Core `thm:collected-step`,
-`def:other-terms`(i)): on every tube setting, the regular terms have the bound `E₀` of `T` (one
-number for all the tubes, steps and tori: [WL] `app:constants`, the derived constants (a)), the
+`def:other-terms`): on every tube setting, the regular terms have the bound `E₀` and the radii
+`ᾱ₀`, `ᾱ₁` of `T`, and the boundary terms the bound `B₀` of `T` (one number each for all the
+tubes, steps and tori: [WL] `app:constants`, the derived constants (a)), the
 terms of the second family of the scale `j` have the bound `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}`, and the
 `𝐑`-terms the bound `ϱ_j = ĝ_j^{κ₀}`, at the reference coupling `ĝ_j` of the scale. -/
 structure RunFamily.HasTermBounds (𝔇 : PC.RunFamily G) (T : TermConstants) : Prop where
   /-- The bound `E₀` of the regular terms is that of `T`. -/
   E₀_eq : ∀ S : PC.TubeSetting, (𝔇.runData S).c.E₀ = T.E₀
+  /-- The radius `ᾱ₀` of the regular terms is that of `T`. -/
+  ᾱ₀_eq : ∀ S : PC.TubeSetting, (𝔇.runData S).c.ᾱ₀ = T.ᾱ₀
+  /-- The radius `ᾱ₁` of the regular terms is that of `T`. -/
+  ᾱ₁_eq : ∀ S : PC.TubeSetting, (𝔇.runData S).c.ᾱ₁ = T.ᾱ₁
+  /-- The bound `B₀` of the boundary terms is that of `T`. -/
+  B₀_eq : ∀ S : PC.TubeSetting, (𝔇.runData S).c.B₀ = T.B₀
   /-- `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}`. -/
   Ec_eq : ∀ (S : PC.TubeSetting) (j : ℕ), (𝔇.runData S).c.Ec j = T.Ec (S.ref j)
   /-- `ϱ_j = ĝ_j^{κ₀}`. -/

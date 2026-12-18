@@ -86,13 +86,15 @@ variable {N : ℕ}
 
 /-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.**
 For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the settings `P` of the
-construction (`ZeroCouplingSetting.wlRegime`) and for every `C_W ≥ 0` of the one-loop window of the
-coefficients at zero coupling of `P`, there are constants `PC` with this `C_W`, coefficients `β^c`
-of the second family, run data `𝔇` and an RG construction which is the construction of [WL] with
-these data (`RGConstruction.IsWLConstruction`, `ZeroCouplingSetting.ExistsWLConstruction`; its
-existence alone is `exists_isWLConstruction_of_window`) and has the estimates below.  This is the
-statement `exists_isWLConstruction_stoppingEstimates_of_window` with, in the place of the estimates
-at the stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms
+construction (`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms
+(`TermConstants`, [WL] Appendix A, stage 4) such that for every `C_W ≥ 0` of the one-loop window of
+the coefficients at zero coupling of `P` and every small enough `γ > 0` there are constants `PC`
+with this `C_W` and `PC.γ = γ`, coefficients `β^c` of the second family, run data `𝔇` and an RG
+construction which is the construction of [WL] with these data (`RGConstruction.IsWLConstruction`,
+`ZeroCouplingSetting.ExistsWLConstruction`; its existence alone is
+`exists_isWLConstruction_of_window`) and has the estimates below.  This is the statement
+`exists_isWLConstruction_stoppingEstimates_of_window` with, in the place of the estimates at the
+stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms
 of the density `ϱ_{K'}` in the form of the source (`RGConstruction.HasStoppingTermEstimates`): at
 every torus size and level with `m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)`
 with admissible loops and every `K > j_q`, the renormalised expectation `W_K(𝒞)` is the convex

@@ -16,8 +16,8 @@ among them the constant `E^c_0` of its bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` (
 
 ## Main definitions
 
-* `TermConstants`: the numbers `κ₀`, `E₀`, `E^c_0` and the constants `C₉`, `δ₄` of
-  `prop:polarisation`(i).
+* `TermConstants`: the numbers `κ₀`, `E₀`, `ᾱ₀`, `ᾱ₁`, `B₀`, `E^c_0` and the constants `C₉`, `δ₄`
+  of `prop:polarisation`(i).
 * `TermConstants.Ec`: the bound `E^c(g) = E^c_0 g^{κ₀ - 4}` of the second family at the reference
   coupling `g` of a scale.
 * `TermConstants.Cδ`: `C_δ = Σ_{y ∈ ℤ⁴} |y|_∞² e^{-δ₄|y|_∞}` (`expMoment`).
@@ -31,11 +31,16 @@ among them the constant `E^c_0` of its bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` (
 
 ## Implementation notes
 
-* **Characterised by their conditions only, each a debt.**  The Core's lower bound
-  `2^{11} (2^{6 · 2^{10}} + 1) e^{24κ} C_D⁴ ≤ E^c_0` (`eq:collected-constant`) reads the constant
-  `C_D` of `lem:collection-depth`, and `C₉`, `δ₄` are the constants of `prop:polarisation`(i) for
-  the families with the radii and the rate of the construction; neither is formalised as a
-  property of these numbers, which are only positive here.
+* **What is not yet carried, each a debt.**
+  * `C₉` and `δ₄` are free positive numbers, not the constants of `prop:polarisation`(i) for the
+    families with the radii `ᾱ₀`, `ᾱ₁` and the rate of the construction, which no field states.
+    So at a statement where `T` is existential together with the coupling bound `γ`, the bound
+    `C₉ C_δ E^c_{k+1}` of `β^c` is no stronger than a free constant; it gains its content where
+    `T` is chosen before `γ` (`ZeroCouplingSetting.ExistsWLConstruction`).
+  * The Core's lower bound `2^{11} (2^{6 · 2^{10}} + 1) e^{24κ} C_D⁴ ≤ E^c_0`
+    (`eq:collected-constant`), which reads the constant `C_D` of `lem:collection-depth`.
+  * The lower bounds of `E₀`, `ᾱ₀`, `ᾱ₁`, `B₀` which Core `thm:small-field-step` gives, and the
+    factor `f_R > 1` of the stage, which the run data do not yet read.
 * **The order of the choices.**  [WL] `app:constants` places the numbers of the second family at
   stage 4; the Core (`sec:labels`, `sec:constants`) chooses `E^c_0` after the constant `C^α_0` of
   the radii, which [WL] places at stage 6, since `C_D` reads `C^α_0`.  Both choose it before `γ`.
@@ -58,8 +63,9 @@ namespace CoreLean
 namespace WilsonLoop
 
 /-- **The constants of the terms** ([WL] `app:constants`, stage 4; Core `sec:labels`): the
-exponent `κ₀ ≥ 13` of the bounds `ϱ_j = ĝ_j^{κ₀}` of the `𝐑`-terms, the bound `E₀ ≥ 1` of the
-regular terms, the constant `E^c_0 > 0` of the bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` of the second
+exponent `κ₀ ≥ 13` of the bounds `ϱ_j = ĝ_j^{κ₀}` of the `𝐑`-terms, the bound `E₀ ≥ 1` and the
+radii `ᾱ₀`, `ᾱ₁` of the regular terms, the bound `B₀` of the boundary terms, the constant
+`E^c_0 > 0` of the bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` of the second
 family, and the constant `C₉ ≥ 0` and the rate `δ₄ > 0` of Core `prop:polarisation`(i), with which
 `|β^c_{k+1}| ≤ C₉ C_δ E^c_{k+1}` (the proof of [WL] `prop:coefficients`(i)).
 
@@ -70,6 +76,12 @@ structure TermConstants where
   κ₀ : ℝ
   /-- The bound `E₀` of the regular terms (Core `thm:small-field-step`). -/
   E₀ : ℝ
+  /-- The radius `ᾱ₀` of the spaces of the regular terms (Core `thm:small-field-step`). -/
+  ᾱ₀ : ℝ
+  /-- The radius `ᾱ₁` of the spaces of the regular terms (Core `thm:small-field-step`). -/
+  ᾱ₁ : ℝ
+  /-- The bound `B₀` of the boundary terms (Core `def:other-terms`(ii)). -/
+  B₀ : ℝ
   /-- The constant `E^c_0` of the bounds of the second family (Core `thm:collected-step`). -/
   Ec₀ : ℝ
   /-- The constant `C₉` of the decay of the kernels, for a family with the bound one (Core
@@ -81,6 +93,12 @@ structure TermConstants where
   thirteen_le_κ₀ : 13 ≤ κ₀
   /-- `E₀ ≥ 1` (Core `sec:constants`). -/
   one_le_E₀ : 1 ≤ E₀
+  /-- `ᾱ₀ > 0`. -/
+  ᾱ₀_pos : 0 < ᾱ₀
+  /-- `ᾱ₁ > 0`. -/
+  ᾱ₁_pos : 0 < ᾱ₁
+  /-- `B₀ > 0`. -/
+  B₀_pos : 0 < B₀
   /-- `E^c_0 > 0`. -/
   Ec₀_pos : 0 < Ec₀
   /-- `C₉ ≥ 0`. -/
