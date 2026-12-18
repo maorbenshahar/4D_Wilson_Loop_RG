@@ -61,7 +61,8 @@ the method of Supplement `S-lem:top-taylor`(ii):
   of `ℓ²(𝖻^*(𝕋), 𝔤)` (`HasBoundedHolomorphicMatrixElements.of_re_matrix`,
   `Core/LevelGammaMatrixElements.lean`).  For the map of the central bonds they are the forms
   `Σ_c ntr(u_c^* L q_c w_c)` of the complex maps `L q_c` at the averages of the line
-  (`HasBoundedHolomorphicMatrixElements.of_compress`, `Core/LevelCentralMatrixElements.lean`),
+  (`GaugeGroup.LieSpace.hasBoundedHolomorphicMatrixElements_of_compress`,
+  `Core/LevelCentralMatrixElements.lean`),
   whose bound rests on the averages being near `1` uniformly in the level
   (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le`, **sorried**).
 
@@ -102,9 +103,10 @@ every level, uniformly (Core `prop:relative-average-order`(vi): "the constants d
 `‖L q_c‖ ≤ (5/4) L⁻³` on a uniform disc (Core `lem:unit-average-bond`(i);
 `exists_forall_isLandauLine_analyticAt_smul_unitQc_and_norm_le`).  The map is diagonal in the
 central bonds `c`, and its matrix elements are the real parts of `Σ_c ntr(u_c^* L q_c(τ) w_c)`,
-holomorphic and at most `N (5/4) L⁻³` (`HasBoundedHolomorphicMatrixElements.of_compress`).  The
-radius and the bound depend on the setting only, as the source's constants depend on the constants
-of the construction (see the module docstring). -/
+holomorphic and at most `N (5/4) L⁻³`
+(`GaugeGroup.LieSpace.hasBoundedHolomorphicMatrixElements_of_compress`).  The radius and the
+bound depend on the setting only, as the source's constants depend on the constants of the
+construction (see the module docstring). -/
 theorem exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∃ ρ > (0 : ℝ), ∃ M : ℝ, ∀ n m : ℕ,
@@ -117,7 +119,8 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator
   obtain ⟨ρ, hρ, -, hq⟩ := P.exists_forall_isLandauLine_analyticAt_smul_unitQc_and_norm_le hρ₀ hB₆
   refine ⟨ρ, hρ, N * (5 / (4 * L ^ 3)), fun n m _ j ↦ ?_⟩
   -- the extensions are the forms `Σ_c ntr(u_c^* L q_c(τ) w_c)` along the line
-  refine HasBoundedHolomorphicMatrixElements.of_compress (by positivity) fun B hB ↦ ?_
+  refine GaugeGroup.LieSpace.hasBoundedHolomorphicMatrixElements_of_compress (by positivity)
+    fun B hB ↦ ?_
   obtain ⟨A, hA⟩ := hP n m B hB
   refine ⟨fun c z ↦ ((P.chainScales n m).L : ℂ) • unitQc P.r (P.chainScales n m).L
       (P.levelUnitData n m j j.is_le ((AverageHolo.moveC RelativeAverage.oneC

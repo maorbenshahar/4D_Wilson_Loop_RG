@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesDiagonal
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
 
 /-!
@@ -19,9 +19,10 @@ of Cauchy's estimates for the operators (`HasBoundedHolomorphicMatrixElements`).
 * `CoreLean.GaugeGroup.LieSpace.inner_compress`: `⟪X, compress T Y⟫ = Re ntr(X^* T Y)`.
 * `CoreLean.GaugeGroup.LieSpace.norm_ntr_conjTranspose_val_mul_le`: `|ntr(X^* T Y)| ≤ N ‖T‖ |X| |Y|`
   for a complex linear map `T` of `M_N(ℂ)`, with the operator norm of `M_N(ℂ)`.
-* `HasBoundedHolomorphicMatrixElements.of_compress`: the matrix elements of a family of diagonal
-  operators on `ℓ²(ι, 𝔤)` whose blocks along every line are, near `x`, the compressions of complex
-  linear maps holomorphic and bounded on a disc have bounded holomorphic extensions.
+* `CoreLean.GaugeGroup.LieSpace.hasBoundedHolomorphicMatrixElements_of_compress`: the matrix
+  elements of a family of diagonal operators on `ℓ²(ι, 𝔤)` whose blocks along every line are, near
+  `x`, the compressions of complex linear maps holomorphic and bounded on a disc have bounded
+  holomorphic extensions (`HasBoundedHolomorphicMatrixElements.of_diagonal`).
 
 ## References
 
@@ -63,17 +64,8 @@ theorem norm_ntr_conjTranspose_val_mul_le [NeZero N] (T : Mat →L[ℂ] Mat) (X 
     _ = Real.sqrt N ^ 2 * ‖T‖ * ‖X‖ * ‖Y‖ := by ring
     _ = N * ‖T‖ * ‖X‖ * ‖Y‖ := by rw [Real.sq_sqrt (Nat.cast_nonneg N)]
 
-end CoreLean.GaugeGroup.LieSpace
-
-open CoreLean GaugeGroup LieSpace
-
-namespace HasBoundedHolomorphicMatrixElements
-
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Type*}
-  [NormedAddCommGroup X] [NormedSpace ℝ X] {ι : Type*} [Fintype ι]
+variable [NeZero N] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {ι : Type*} [Fintype ι]
   {f : X → L2 hG ι →L[ℝ] L2 hG ι} {x : X} {ρ M : ℝ}
-
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- **The matrix elements of diagonal compressions of bounded holomorphic maps extend
 holomorphically**: let `f` be a family of operators on the `ℓ²` functions on `ι` with values in
@@ -81,49 +73,31 @@ holomorphically**: let `f` be a family of operators on the `ℓ²` functions on 
 `M_N(ℂ)`, `i ∈ ι`, complex differentiable in `z` and of norm at most `M` on the disc of radius `ρ`
 about `0`, such that at the real `t` near `0` the operator `f (x + t • v)` acts at every `i` as the
 compression of `T_i(t)` (`LieSpace.compress`), then the matrix elements of `f` extend
-holomorphically to the disc with the bound `N M`: the extensions are `Σ_i ntr(u_i^* T_i(z) w_i)`
-(`LieSpace.inner_compress`, `LieSpace.norm_ntr_conjTranspose_val_mul_le`, `of_re`). -/
-theorem of_compress (hM : 0 ≤ M)
+holomorphically to the disc with the bound `N M`: the blocks extend to `ntr(u^* T_i(z) w)`
+(`inner_compress`, `norm_ntr_conjTranspose_val_mul_le`,
+`HasBoundedHolomorphicMatrixElements.of_diagonal`). -/
+theorem hasBoundedHolomorphicMatrixElements_of_compress (hM : 0 ≤ M)
     (h : ∀ v : X, ‖v‖ ≤ 1 → ∃ T : ι → ℂ → Mat →L[ℂ] Mat,
       (∀ i, DifferentiableOn ℂ (T i) (ball 0 ρ)) ∧ (∀ i, ∀ z ∈ ball (0 : ℂ) ρ, ‖T i z‖ ≤ M) ∧
       ∀ᶠ t : ℝ in 𝓝 0, ∀ w i, (f (x + t • v) w).ofLp i =
         compress hG ((T i t : Mat →ₗ[ℂ] Mat).restrictScalars ℝ) (w.ofLp i)) :
     HasBoundedHolomorphicMatrixElements f x ρ (N * M) := by
-  refine of_re fun v hv ↦ ?_
+  refine HasBoundedHolomorphicMatrixElements.of_diagonal (by positivity) fun v hv ↦ ?_
   obtain ⟨T, hT, hTM, hf⟩ := h v hv
-  refine ⟨fun z u w ↦ ∑ i, ntr ((val (u.ofLp i))ᴴ * T i z (val (w.ofLp i))),
-    fun u w ↦ ?_, fun z hz u hu w hw ↦ ?_, ?_⟩
-  · -- complex differentiable: a sum of complex linear functions of the maps `T_i(z)`
-    refine DifferentiableOn.fun_sum fun i _ ↦ ?_
-    have hl : Differentiable ℂ fun Z : Mat ↦ ntr ((val (u.ofLp i))ᴴ * Z) := by
+  refine ⟨fun i z u w ↦ ntr ((val u)ᴴ * T i z (val w)), fun i u w ↦ ?_,
+    fun i z hz u w ↦ ?_, ?_⟩
+  · -- complex differentiable: a complex linear function of the map `T_i(z)`
+    have hl : Differentiable ℂ fun Z : Mat ↦ ntr ((val u)ᴴ * Z) := by
       simp only [ntr]
       exact (differentiable_const _).mul
         ((Matrix.traceLinearMap (Fin N) ℂ ℂ).toContinuousLinearMap.differentiable.comp
           ((differentiable_const _).mul differentiable_id))
     exact hl.comp_differentiableOn ((hT i).clm_apply (differentiableOn_const _))
-  · -- bounded by `N M ‖u‖ ‖w‖` (Cauchy–Schwarz over `ι`)
-    have hcs : ∑ i, ‖u.ofLp i‖ * ‖w.ofLp i‖ ≤ ‖u‖ * ‖w‖ := by
-      rw [PiLp.norm_eq_of_L2 u, PiLp.norm_eq_of_L2 w]
-      exact Real.sum_mul_le_sqrt_mul_sqrt _ _ _
-    calc ‖∑ i, ntr ((val (u.ofLp i))ᴴ * T i z (val (w.ofLp i)))‖
-        ≤ ∑ i, N * M * (‖u.ofLp i‖ * ‖w.ofLp i‖) := by
-          refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-          refine (norm_ntr_conjTranspose_val_mul_le _ _ _).trans ?_
-          have := hTM i z hz
-          have h0 := norm_nonneg (u.ofLp i)
-          have h1 := norm_nonneg (w.ofLp i)
-          calc (N : ℝ) * ‖T i z‖ * ‖u.ofLp i‖ * ‖w.ofLp i‖
-              ≤ N * M * ‖u.ofLp i‖ * ‖w.ofLp i‖ := by gcongr
-            _ = N * M * (‖u.ofLp i‖ * ‖w.ofLp i‖) := by ring
-      _ = N * M * ∑ i, ‖u.ofLp i‖ * ‖w.ofLp i‖ := by rw [Finset.mul_sum]
-      _ ≤ N * M * (1 * 1) := by
-          gcongr
-          exact hcs.trans (mul_le_mul hu hw (norm_nonneg _) zero_le_one)
-      _ = N * M := by ring
-  · filter_upwards [hf] with t ht u w
-    rw [Complex.re_sum, PiLp.inner_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
+  · refine (norm_ntr_conjTranspose_val_mul_le _ _ _).trans ?_
+    gcongr
+    exact hTM i z hz
+  · filter_upwards [hf] with t ht w i u
     rw [ht w i, inner_compress]
     rfl
 
-end HasBoundedHolomorphicMatrixElements
+end CoreLean.GaugeGroup.LieSpace
