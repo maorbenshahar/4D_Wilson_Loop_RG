@@ -502,6 +502,7 @@ import CoreLean.WilsonLoop.Core.MomentumScales
 import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
+import CoreLean.WilsonLoop.Core.MovedPairConfig
 import CoreLean.WilsonLoop.Core.MovedPairs
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.NewDataConstant

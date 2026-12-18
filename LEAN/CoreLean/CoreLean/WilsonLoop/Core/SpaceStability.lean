@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.MovedPairs
+import CoreLean.WilsonLoop.Core.MovedPairConfig
 
 /-!
 # The spaces of pairs are stable under the moves — `prop:space-stability`(i)
@@ -29,18 +29,24 @@ This file states it for our pairs (`IsPairSpaceRep`), split along the two entrie
 ## Implementation notes
 
 * **Upstream's proof.**  Upstream has proved `prop:space-stability`(i) on its own pairs
-  (`RetainedSmallField.space_stability_i`, on a set of the torus of a `SeqDom`, with its moved
-  pair `RetainedSmallField.movedPair` and the representative `RetainedSmallField.movedRepForm`);
-  its second entry and remainder are ours (`RetainedSmallField.movedSecond_eq`,
-  `RetainedSmallField.Fcur_eq_currentRemainder`).  The two halves here are stated as theorems to be
-  proved from it, through the bridges of `Core/PairSpaceUpstreamBridge.lean` (our representatives
-  as upstream's: `IsPairSpaceConfigRep.upstream_eq`, …) and `Core/PairQuadAdmissible.lean` (our
-  forms of the second entry as upstream's: `SecondEntryForms.IsFormOf.divergenceFormsOn`).
-* **The second entry is not transferred back from upstream's conclusion**: upstream's condition on
-  the second entry does not ask the `2`-form `K` to be antisymmetric, ours does
-  (`def:local-divergence-form`).  The forms of the moved second entry are those of the proof,
-  `(K + D_𝐔𝐀, ψ + ψ', p')`, with `D_𝐔𝐀` antisymmetric; upstream's bounds of the three parts
-  (`RetainedSmallField.Kprime_sup`, `Kprime_holder`, `pprime_sup`) apply to them.
+  (`RetainedSmallField.space_stability_i`, on a set of the torus of a `SeqDom`).  Its condition
+  (iii) bounds the plaquettes of `𝐔` of both orientations
+  (`RetainedSmallField.PairConditions.plaq_bound`); ours, with the Core, bounds the positively
+  oriented ones (`IsPairSpaceConfigRep.plaq_pair_le`), and for a complex `𝐔` the bound of the
+  other orientation, `|𝐔(∂p)⁻¹ - 1| ≤ ‖𝐔(∂p)⁻¹‖ |𝐔(∂p) - 1|`, has a constant larger than `α₀`.
+  Our pairs are therefore not upstream's pairs (`PairConditions`), and neither upstream's
+  statement nor its estimates of the plaquettes and of the second entry, which assume
+  `PairConditions`, apply to them.
+* **The first entry** is proved in `Core/MovedPairConfig.lean` from upstream's estimates at one
+  bond or one plaquette (`lem:product`, `eq:difference-of-differences`, `cor:moved-plaquette`),
+  with the sharper constant `10 ≤ C₂₂` of the plaquettes (`IsPairSpaceConfigRep.move`).
+* **The second entry** has the forms `(K + D_𝐔𝐀, ψ + ψ', p')` of the proof, with `D_𝐔𝐀`
+  antisymmetric; upstream's condition on the second entry does not ask the `2`-form `K` to be
+  antisymmetric, ours does (`def:local-divergence-form`), so the second entry is not read back
+  from upstream's conclusion either.  Upstream's bounds of the three parts
+  (`RetainedSmallField.Kprime_sup`, `Kprime_holder`, `pprime_sup`) assume `PairConditions`; the
+  bound of the remainder `𝐅(𝐔, 𝐀)` (`RetainedSmallField.Fcur_bound`) reads the plaquettes of `𝐔`
+  of both orientations.
 * **The setting.**  The exponent `β_d` and the number `B_r` are those of the fixed data
   `PairSpaceParams`, which carry upstream's `PairSetting`.
 
@@ -80,6 +86,27 @@ theorem spaceStabilityC22_pos : 0 < spaceStabilityC22 N := by
   unfold spaceStabilityC22
   positivity
 
+/-- `√N c₁₃ ≤ 1/512`: the smallness of upstream's estimates of `prop:space-stability`. -/
+theorem sqrt_mul_spaceStabilityC13_le [NeZero N] :
+    Real.sqrt N * spaceStabilityC13 N ≤ 1 / 512 := by
+  have : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast (NeZero.pos N))
+  calc Real.sqrt N * spaceStabilityC13 N ≤ Real.sqrt N * (1 / (512 * Real.sqrt N)) :=
+        mul_le_mul_of_nonneg_left (min_le_right _ _) this.le
+    _ = 1 / 512 := by field_simp
+
+/-- `c₁₃ ≤ 1/512`, since `√N ≥ 1`. -/
+theorem spaceStabilityC13_le [NeZero N] : spaceStabilityC13 N ≤ 1 / 512 := by
+  have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le (n := N)
+  have h1 : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 hN
+  have := mul_le_mul_of_nonneg_right h1 (spaceStabilityC13_pos (N := N)).le
+  linarith [sqrt_mul_spaceStabilityC13_le (N := N)]
+
+/-- `C₂₂ ≥ 10`, the constant of `cor:moved-plaquette` in the proof of `prop:space-stability`(i). -/
+theorem ten_le_spaceStabilityC22 : 10 ≤ spaceStabilityC22 N := by
+  unfold spaceStabilityC22
+  have : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  linarith
+
 /-! ### The two entries of the moved pair -/
 
 variable [NeZero N] {C : CubeSystem} {G : GaugeGroup N} (P : PairSpaceParams N C G) {j : ℕ}
@@ -92,15 +119,25 @@ the constants `α₀, α₁ ≥ 0`, `α₀ + α₁ ≤ c₁₃`, the real part `
 pair by a field `𝐀` with values in `𝔤^c` and a function `ψ'` whose five numbers of
 `eq:shift-domain` are at most `ρ ≤ c₁₃` has, with the same real part `U` and a form `A''`, the
 condition (ii) with `α₁ + 2ρ` and the plaquettes with `α₀ + C₂₂ρ`; the condition (i), on `U`
-alone, holds with `α₀` (`hq`), hence with `α₀ + C₂₂ρ`.  To be proved from upstream's
-`RetainedSmallField.space_stability_i` (see the module docstring). -/
+alone, holds with `α₀` (`hq`), hence with `α₀ + C₂₂ρ`.  The form is `A'' = a₀⁻¹Ψ(a₀𝐀, a₀A')`
+and the plaquettes are bounded with `α₀ + 10ρ` (`IsPairSpaceConfigRep.move`); the scale `j ≤ k`
+and the function `ψ'` play no role. -/
 theorem IsPairSpaceConfigRep.exists_move (hq : IsPairSpaceConfigRep C G P.Br j α₀ α₁ q U A')
-    (hj : j ≤ C.k) (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hαc : α₀ + α₁ ≤ spaceStabilityC13 N)
+    (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hαc : α₀ + α₁ ≤ spaceStabilityC13 N)
     (hρc : ρ ≤ spaceStabilityC13 N) (hA : ∀ μ x, A μ x ∈ G.lieC)
     (hs : IsShiftOfSize C.toScales (U.extend 1).toConfig X j P.βd ρ A ψ) :
     ∃ A'' : Form1 N C.size, IsPairSpaceConfigRep C G P.Br j (α₀ + spaceStabilityC22 N * ρ)
       (α₁ + 2 * ρ) (q.move (C.spacing 0) P.setting.hG A ψ) U A'' := by
-  sorry
+  rcases X.eq_empty_or_nonempty with hX | hX
+  · exact ⟨0, .of_eq_empty hX _ _ _⟩
+  have hρ₀ := hs.nonneg hX
+  have hα₁' : 512 * α₁ ≤ 1 := by linarith [spaceStabilityC13_le (N := N)]
+  have hsm : Real.sqrt N * α₀ ≤ 1 / 512 :=
+    (mul_le_mul_of_nonneg_left (by linarith) (Real.sqrt_nonneg _)).trans
+      sqrt_mul_spaceStabilityC13_le
+  refine ⟨_, (hq.move P.Br_nonneg hα₀ hsm hα₁' hρ₀ (hρc.trans spaceStabilityC13_le)
+    P.setting.hG hA hs.isFieldOfSize).mono P.Br_nonneg ?_ le_rfl⟩
+  nlinarith [ten_le_spaceStabilityC22 (N := N)]
 
 /-- **The second entry of the moved pair** (Core `prop:space-stability`(i)): if a pair satisfies
 the conditions (i)–(iii) of `def:pair-space` with the constants `α₀, α₁ ≥ 0`,
@@ -108,8 +145,8 @@ the conditions (i)–(iii) of `def:pair-space` with the constants `α₀, α₁ 
 `𝐉' = 𝐉 + D^*_𝐔(D_𝐔𝐀) + D_𝐔ψ' + 𝐅(𝐔, 𝐀)` of the moved pair by a field `𝐀` and a function `ψ'`
 with values in `𝔤^c` whose five numbers of `eq:shift-domain` are at most `ρ ≤ c₁₃` has its values
 in `𝔤^c` and is of the size `γ₀ + C₂₂ρ` at the scale `j` on `X` with respect to `U`.  To be proved
-with the forms `(K + D_𝐔𝐀, ψ + ψ', p')` of the proof, from upstream's bounds of their parts (see
-the module docstring). -/
+with the forms `(K + D_𝐔𝐀, ψ + ψ', p')` of the proof; upstream's bounds of their parts assume
+upstream's pairs, which ours are not (see the module docstring). -/
 theorem IsPairSpaceRep.hasDivergenceSize_move
     (hq : IsPairSpaceRep C G P.βd P.Br j α₀ α₁ γ₀ q U A') (hj : j ≤ C.k) (hα₀ : 0 ≤ α₀)
     (hα₁ : 0 ≤ α₁) (hαc : α₀ + α₁ ≤ spaceStabilityC13 N) (hρc : ρ ≤ spaceStabilityC13 N)
@@ -134,7 +171,7 @@ theorem IsPairSpaceRep.exists_move (hq : IsPairSpaceRep C G P.βd P.Br j α₀ �
     (hs : IsShiftOfSize C.toScales (U.extend 1).toConfig X j P.βd ρ A ψ) :
     ∃ A'' : Form1 N C.size, IsPairSpaceRep C G P.βd P.Br j (α₀ + spaceStabilityC22 N * ρ)
       (α₁ + 2 * ρ) (γ₀ + spaceStabilityC22 N * ρ) (q.move (C.spacing 0) P.setting.hG A ψ) U A'' :=
-  let ⟨A'', h⟩ := hq.toIsPairSpaceConfigRep.exists_move P hj hα₀ hα₁ hαc hρc hA hs
+  let ⟨A'', h⟩ := hq.toIsPairSpaceConfigRep.exists_move P hα₀ hα₁ hαc hρc hA hs
   let ⟨hJ, hsize⟩ := hq.hasDivergenceSize_move P hj hα₀ hα₁ hαc hρc hA hψ hs
   ⟨A'', { h with J_mem := hJ, size := hsize }⟩
 
