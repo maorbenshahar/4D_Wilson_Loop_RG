@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.Proof.ConstructionSystem
 import CoreLean.WilsonLoop.Proof.ConditionalWord
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.WLConstruction
+import CoreLean.WilsonLoop.Core.TorusMoment
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -279,6 +280,17 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the step factors are the recovered ones on every loop of the ensembles of thm:main: these
   -- loops are loops of the chain (def:stopping-index, lem:tube-cubes(ii))
   have _ := @RGConstruction.IsWLConstruction.isChainLoopAt
+  -- the coefficient `β^c` of the second family (ledger #2114): [WL] `eq:beta-definition` defines it
+  -- as the limit of `β(𝐄^{(k+1)}_{c,m})` (`RegularFamily.torusMoment`) of the second family of the
+  -- step (`CubeSystem.secondFamily`, Core `eq:collected-step`), whose collected part is the
+  -- collected family of the `𝐑`-terms (`RTermFamily.collect`, `eq:collected-terms`) and has the
+  -- coefficient of their sum over the domains (`lem:collected-terms`(iii)); the bound of
+  -- `IsCollectedCoeff` is `norm_torusMoment_le` (the proof of `prop:coefficients`(i))
+  have _ := @CubeSystem.secondFamily
+  have _ := @RTermFamily.collect
+  have _ := @CubeSystem.torusMoment_secondFamily.{0}
+  have _ := @RTermFamily.torusMoment_collect.{0}
+  have _ := @RegularFamily.norm_torusMoment_le.{0}
   sorry
 
 end WilsonLoop
