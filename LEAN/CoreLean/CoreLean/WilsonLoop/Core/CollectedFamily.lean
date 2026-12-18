@@ -22,10 +22,9 @@ equally among the points of the polymer in the same way.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeSystem.contractTo`: `X ↦ X^{(m - j)}`, from the grid `π_j` to the grid
-  `π_m`, indexed by the target scale (`contractTo_eq_contractIter`: it is `contractIter`).
-* `CoreLean.WilsonLoop.RegularFamily.ofPolymer F`: the family which divides a function `F(X̂; ·)`
-  of the pairs on the unions of cubes equally among the points of the lattice in `X̂`; the
+* `CoreLean.WilsonLoop.RegularFamily.ofPolymer F`, `RegularFamily.ofPolymerₗ`: the family which
+  divides a function `F(X̂; ·)` of the pairs on the unions of cubes equally among the points of the
+  lattice in `X̂`, a `ℂ`-linear map; the
   additive structure of the families of regular terms (`AddCommGroup`, `Module ℂ`).
 * `CoreLean.WilsonLoop.RTermFamily.collectSum`, `RTermFamily.collect`,
   `RTermFamily.collectDomain`: the sum `∑_{X^{(D)} = X̂} 𝐑(X, q|_X)`, the collected family
@@ -35,8 +34,6 @@ equally among the points of the polymer in the same way.
 
 ## Main statements
 
-* `CubeSystem.unionSites_subset_contractTo`, `CubeSystem.IsConn.contractTo`: `X ⊆ X^{(D)}` and
-  `X^{(D)} ∈ 𝐃_m` for `X ∈ 𝐃_j`.
 * `CubeSystem.unionSites_enlargeIter_three_subset_contractTo`,
   `RTermFamily.sites_subset_contractTo`:
   **`lem:collected-terms`(i), first part**: `X^{∼w} ⊆ X^{(D)}` for `w = 0`, and for `w = 3` if
@@ -48,8 +45,6 @@ equally among the points of the polymer in the same way.
   `𝐑`-terms over all the domains, "every `X` having exactly one set `X^{(D)}`";
   `CubeSystem.sum_sumIn_secondFamily`: the same for the second family of a step.
 * `RTermFamily.trivial_mem_collectDomain`: the collected term is defined at the trivial pair.
-* `Label.collectSites_eq`: the collected domains of a label (`def:collection`) are read through
-  `contractTo`.
 
 ## Implementation notes
 
@@ -63,10 +58,9 @@ equally among the points of the polymer in the same way.
   `lem:collected-terms` (`RTermFamily.sites_subset_contractTo`).  The definition reads the term
   where the inclusion holds and `0` elsewhere, so it is total; under the hypotheses of the lemma
   the second case does not occur.
-* **The contraction to a scale.**  `contractIter j D` lands in the grid of the scale `j + D`; the
-  second family of a step collects the scales `j` with `m_j = n + 1`, so the contraction is
-  indexed here by its target scale (`contractTo`), and `contractTo_eq_contractIter` identifies the
-  two at `m = j + D`.
+* **The contraction** `X ↦ X^{(D)}` is `CubeSystem.contractTo` (`Core/Collection.lean`), indexed
+  by its target scale, so that the scales `j` with `m_j = n + 1` are all collected into the grid of
+  the scale `n + 1`; the collected domains of a label (`Label.collectSites`) use the same map.
 * **What is not here.**  The increment `𝖤_c - 𝖤` of the fluctuation integral by the second
   families (Core `thm:small-field-step`, `thm:collected-step`) is not formalised: `secondFamily`
   takes it as an argument.  The families of `𝐑`-terms of the run are not formed yet
@@ -111,95 +105,19 @@ theorem unionSites_enlargeIter (X : Finset g.Idx) (k : ℕ) :
       X.biUnion fun Q ↦ siteBox (g.centre Q) ((g.side - 1) / 2 + k * g.side) := by
   simpa using unionSites_enlargeIter_refine (dvd_refl g.side) X k
 
+/-- **A nonempty union of cubes contains a point of a finer lattice**: the lattice of a grid `c`
+whose side divides that of `π`. -/
+theorem pointsIn_unionSites_nonempty {c π : CubeGrid n} (h : c.side ∣ π.side) {X : Finset π.Idx}
+    (hX : X.Nonempty) : (c.pointsIn (π.unionSites X)).Nonempty := by
+  rw [← card_pos, card_pointsIn_unionSites h]
+  have : 0 < π.side / c.side := Nat.div_pos (Nat.le_of_dvd π.side_pos h) c.side_pos
+  positivity
+
 end CubeGrid
 
 namespace CubeSystem
 
-variable (C : CubeSystem) {j : ℕ} (hj : j ≤ C.k)
-
-/-- **`X^{(m - j)}`** (Core, `def:collection`, `lem:collected-terms`): the union of cubes of
-`π_m` obtained from a union `X` of cubes of `π_j`, `j ≤ m`, by `m - j` applications of the
-contraction `Z ↦ Z'` of `lem:contracted-geometry` (`CubeGrid.meet`), from the grid `π_i` to the
-grid `π_{i+1}`, `j ≤ i < m`.  It is `contractIter j (m - j)` read in the grid of the scale `m`
-(`contractTo_eq_contractIter`). -/
-def contractTo {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) (X : Finset (C.pi j hj).Idx) :
-    Finset (C.pi m hm).Idx :=
-  Nat.leRec (motive := fun m _ ↦ (hm : m ≤ C.k) → Finset (C.pi m hm).Idx) (fun _ ↦ X)
-    (fun i _ Y hi ↦ CubeGrid.meet (C.pi i (by omega)) (C.pi (i + 1) hi) (Y (by omega))) hjm hm
-
-variable {C hj}
-
-@[simp]
-theorem contractTo_self (hm : j ≤ C.k) (X : Finset (C.pi j hj).Idx) :
-    C.contractTo hj le_rfl hm X = X := by
-  unfold contractTo
-  rw [Nat.leRec_self]
-
-theorem contractTo_succ {i : ℕ} (hji : j ≤ i) (hi : i + 1 ≤ C.k) (X : Finset (C.pi j hj).Idx) :
-    C.contractTo hj (hji.trans (Nat.le_succ i)) hi X =
-      CubeGrid.meet (C.pi i (by omega)) (C.pi (i + 1) hi) (C.contractTo hj hji (by omega) X) := by
-  unfold contractTo
-  rw [Nat.leRec_succ]
-
-/-- **`contractTo` is `contractIter`** at the scale `m = j + D`. -/
-theorem contractTo_eq_contractIter (D : ℕ) (h : j + D ≤ C.k) (X : Finset (C.pi j hj).Idx) :
-    C.contractTo hj (Nat.le_add_right j D) h X = C.contractIter j D h X := by
-  induction D with
-  | zero => exact contractTo_self h X
-  | succ D ih =>
-    rw [contractTo_succ (Nat.le_add_right j D) h, ih (by omega), contractIter_succ]
-
-theorem contractTo_mono {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) {X Y : Finset (C.pi j hj).Idx}
-    (hXY : X ⊆ Y) : C.contractTo hj hjm hm X ⊆ C.contractTo hj hjm hm Y := by
-  induction m, hjm using Nat.le_induction with
-  | base => simpa using hXY
-  | succ i hji ih =>
-    rw [contractTo_succ hji, contractTo_succ hji]
-    exact CubeGrid.meet_mono (ih (by omega))
-
-/-- `X^{(D)}` of a nonempty union is nonempty. -/
-theorem contractTo_nonempty {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) {X : Finset (C.pi j hj).Idx}
-    (hX : X.Nonempty) : (C.contractTo hj hjm hm X).Nonempty := by
-  induction m, hjm using Nat.le_induction with
-  | base => simpa using hX
-  | succ i hji ih =>
-    rw [contractTo_succ hji]
-    exact CubeGrid.meet_nonempty (ih (by omega))
-
-/-- **`X^{(D)}` of a connected union is connected** (`lem:contracted-geometry`): `X ∈ 𝐃_j` gives
-`X^{(D)} ∈ 𝐃_m`. -/
-theorem IsConn.contractTo {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) {X : Finset (C.pi j hj).Idx}
-    (hX : Cubes.IsConn X) : Cubes.IsConn (C.contractTo hj hjm hm X) := by
-  induction m, hjm using Nat.le_induction with
-  | base => simpa using hX
-  | succ i hji ih =>
-    rw [contractTo_succ hji]
-    exact CubeGrid.IsConn.meet (C.pi_side_dvd_pi_of_le (Nat.le_succ i) hm) (ih (by omega))
-
-/-- The domains `X ∈ 𝐃_j` are carried to domains `X^{(D)} ∈ 𝐃_m`. -/
-theorem contractTo_mem_domains {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) {X : Finset (C.pi j hj).Idx}
-    (hX : X ∈ Cubes.domains (C.pi j hj).num) :
-    C.contractTo hj hjm hm X ∈ Cubes.domains (C.pi m hm).num :=
-  Cubes.mem_domains.2 (IsConn.contractTo hjm hm (Cubes.mem_domains.1 hX))
-
-/-- **The sets `X^{(D)}` increase with the scale**, as sets of sites: `X^{(i - j)} ⊆ X^{(l - j)}`
-for `j ≤ i ≤ l`. -/
-theorem unionSites_contractTo_subset {i l : ℕ} (hji : j ≤ i) (hil : i ≤ l) (hl : l ≤ C.k)
-    (X : Finset (C.pi j hj).Idx) :
-    (C.pi i (hil.trans hl)).unionSites (C.contractTo hj hji (hil.trans hl) X) ⊆
-      (C.pi l hl).unionSites (C.contractTo hj (hji.trans hil) hl X) := by
-  induction l, hil using Nat.le_induction with
-  | base => exact Subset.rfl
-  | succ l hil ih =>
-    rw [contractTo_succ (hji.trans hil)]
-    exact (ih (by omega)).trans
-      (CubeGrid.unionSites_subset_meet (C.pi_side_dvd_pi_of_le (Nat.le_succ l) hl) _)
-
-/-- **`X ⊆ X^{(D)}`** as sets of sites (Core, the proof of `lem:collected-terms`(i)). -/
-theorem unionSites_subset_contractTo {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k)
-    (X : Finset (C.pi j hj).Idx) :
-    (C.pi j hj).unionSites X ⊆ (C.pi m hm).unionSites (C.contractTo hj hjm hm X) := by
-  simpa using unionSites_contractTo_subset (C := C) le_rfl hjm hm X
+variable {C : CubeSystem} {j : ℕ} {hj : j ≤ C.k}
 
 /-- **`X^{∼3} ⊆ X^{(D)}` for `D ≥ 2`** (Core, the proof of `lem:collected-terms`(i)): `X^{(2)}`
 contains the cubes of `π_{j+1}` which touch `X^{(1)} ⊇ X`, hence every site within the distance
@@ -273,7 +191,7 @@ instance : AddCommGroup (RegularFamily N π c) :=
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- The terms of a family, as an additive map of the families. -/
-def toFunAddHom :
+def coeFnAddMonoidHom :
     RegularFamily N π c →+ ((X : Finset π.Idx) → PairOn N (π.unionSites X) → c.Idx → ℂ) where
   toFun := toFun
   map_zero' := rfl
@@ -281,12 +199,12 @@ def toFunAddHom :
 
 /-- The families of regular terms form a complex vector space. -/
 instance : Module ℂ (RegularFamily N π c) :=
-  toFun_injective.module ℂ toFunAddHom fun _ _ ↦ rfl
+  toFun_injective.module ℂ coeFnAddMonoidHom fun _ _ ↦ rfl
 
 @[simp]
 theorem sum_apply {ι : Type*} (s : Finset ι) (E : ι → RegularFamily N π c) (X : Finset π.Idx)
     (q : PairOn N (π.unionSites X)) (z : c.Idx) : (∑ i ∈ s, E i) X q z = ∑ i ∈ s, E i X q z := by
-  change toFunAddHom (∑ i ∈ s, E i) X q z = _
+  change coeFnAddMonoidHom (∑ i ∈ s, E i) X q z = _
   rw [map_sum, Finset.sum_apply, Finset.sum_apply, Finset.sum_apply]
   rfl
 
@@ -338,9 +256,29 @@ theorem ofPolymer_apply (F : (X : Finset π.Idx) → PairOn N (π.unionSites X) 
 theorem ofPolymer_zero : ofPolymer c (0 : (X : Finset π.Idx) → PairOn N (π.unionSites X) → ℂ) = 0 :=
   ext fun _ _ _ ↦ zero_div _
 
+@[simp]
 theorem ofPolymer_add (F F' : (X : Finset π.Idx) → PairOn N (π.unionSites X) → ℂ) :
     ofPolymer c (F + F') = ofPolymer c F + ofPolymer c F' :=
   ext fun _ _ _ ↦ add_div _ _ _
+
+@[simp]
+theorem ofPolymer_smul (r : ℂ) (F : (X : Finset π.Idx) → PairOn N (π.unionSites X) → ℂ) :
+    ofPolymer c (r • F) = r • ofPolymer c F :=
+  ext fun _ _ _ ↦ mul_div_assoc _ _ _
+
+variable (N π c) in
+/-- **`ofPolymer` is `ℂ`-linear**: the family which divides a function equally among the points,
+as a linear map of the functions. -/
+def ofPolymerₗ :
+    ((X : Finset π.Idx) → PairOn N (π.unionSites X) → ℂ) →ₗ[ℂ] RegularFamily N π c where
+  toFun := ofPolymer c
+  map_add' := ofPolymer_add
+  map_smul' := ofPolymer_smul
+
+@[simp]
+theorem ofPolymerₗ_apply (F : (X : Finset π.Idx) → PairOn N (π.unionSites X) → ℂ) :
+    ofPolymerₗ N π c F = ofPolymer c F :=
+  rfl
 
 /-- **The terms at the points of `X` sum to `F(X; ·)`** if `X` contains a point of the lattice. -/
 theorem sum_pointsIn_ofPolymer (F : (X : Finset π.Idx) → PairOn N (π.unionSites X) → ℂ)
@@ -350,13 +288,6 @@ theorem sum_pointsIn_ofPolymer (F : (X : Finset π.Idx) → PairOn N (π.unionSi
   simp only [ofPolymer_apply, sum_const, nsmul_eq_mul]
   exact mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hX.card_pos.ne')
 
-/-- A nonempty union of cubes contains a point of a finer lattice. -/
-theorem pointsIn_nonempty (h : c.side ∣ π.side) {X : Finset π.Idx} (hX : X.Nonempty) :
-    (c.pointsIn (π.unionSites X)).Nonempty := by
-  rw [← card_pos, CubeGrid.card_pointsIn_unionSites h]
-  have : 0 < π.side / c.side := Nat.div_pos (Nat.le_of_dvd π.side_pos h) c.side_pos
-  positivity
-
 /-- **The sum of `ofPolymer F` over the torus** is the sum of `F` over the domains, at the pairs of
 a configuration. -/
 theorem sum_sumIn_univ_ofPolymer (h : c.side ∣ π.side)
@@ -364,8 +295,8 @@ theorem sum_sumIn_univ_ofPolymer (h : c.side ∣ π.side)
     ∑ z, (ofPolymer c F).sumIn a hG univ U z =
       ∑ X ∈ Cubes.domains π.num, F X (PairOn.ofCurrent a hG (π.unionSites X) U) := by
   rw [sum_sumIn_univ]
-  refine sum_congr rfl fun X hX ↦ sum_pointsIn_ofPolymer F (pointsIn_nonempty h ?_) _
-  exact (Cubes.mem_domains.1 hX).nonempty
+  exact sum_congr rfl fun X hX ↦ sum_pointsIn_ofPolymer F
+    (CubeGrid.pointsIn_unionSites_nonempty h (Cubes.mem_domains.1 hX).nonempty) _
 
 end RegularFamily
 
@@ -373,19 +304,55 @@ end RegularFamily
 
 namespace RTermFamily
 
+section FitsCollection
+
+variable {N n : ℕ} [NeZero n] {π : CubeGrid n} (R : RTermFamily N π)
+
+/-- **A family of `𝐑`-terms fits a collection of the depth `D`** (Core `lem:collected-terms`(i)):
+its width `w` is `0`, or `3` with `D ≥ 2`, so that the set `X^{∼w}` of every term lies in
+`X^{(D)}` (`sites_subset_contractTo`) and the term can be read on the collected domain. -/
+def FitsCollection (D : ℕ) : Prop :=
+  R.width = 0 ∨ R.width = 3 ∧ 2 ≤ D
+
+variable {R}
+
+theorem FitsCollection.mono {D D' : ℕ} (h : R.FitsCollection D) (hD : D ≤ D') :
+    R.FitsCollection D' :=
+  h.imp_right fun h ↦ ⟨h.1, h.2.trans hD⟩
+
+/-- A family of the width `0` or `3` fits every collection of a depth `D ≥ 2`. -/
+theorem fitsCollection_of_width_eq (h : R.width = 0 ∨ R.width = 3) {D : ℕ} (hD : 2 ≤ D) :
+    R.FitsCollection D :=
+  h.imp_right fun h ↦ ⟨h, hD⟩
+
+/-- A family of the width `0` or `3` fits the collection of its scale, of the depth `D_j ≥ 2`
+(`CollectionRadii.two_le_depth`). -/
+theorem fitsCollection_depth (h : R.width = 0 ∨ R.width = 3) (ρ : CollectionRadii)
+    (C : CubeSystem) (j : ℕ) : R.FitsCollection (ρ.depth C j) :=
+  fitsCollection_of_width_eq h (ρ.two_le_depth j)
+
+/-- The bounded families of `𝐑`-terms (`RTermFamily.IsBounded`, of the width `0` or `3`) fit every
+collection of a depth `D ≥ 2`. -/
+theorem IsBounded.fitsCollection {G : GaugeGroup N}
+    {𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))} {ρ : CubeGrid n} {ϱ κ : ℝ}
+    (h : R.IsBounded G 𝔘 ρ ϱ κ) {D : ℕ} (hD : 2 ≤ D) :
+    R.FitsCollection D :=
+  fitsCollection_of_width_eq h.width_eq hD
+
+end FitsCollection
+
 variable {N : ℕ} {C : CubeSystem} {j : ℕ} {hj : j ≤ C.k} (R : RTermFamily N (C.pi j hj)) {m : ℕ}
   (hjm : j ≤ m) (hm : m ≤ C.k)
 
-/-- **`X^{∼w} ⊆ X^{(D)}`** (Core, `lem:collected-terms`(i), first part) for a family of the width
-`w = 0`, or of the width `3` if `D = m - j ≥ 2`. -/
-theorem sites_subset_contractTo (hw : R.width = 0 ∨ R.width = 3 ∧ j + 2 ≤ m)
-    (X : Finset (C.pi j hj).Idx) :
+/-- **`X^{∼w} ⊆ X^{(D)}`** (Core, `lem:collected-terms`(i), first part) for a family which fits
+the collection of the depth `D = m - j`: of the width `w = 0`, or of the width `3` if `D ≥ 2`. -/
+theorem sites_subset_contractTo (hw : R.FitsCollection (m - j)) (X : Finset (C.pi j hj).Idx) :
     R.sites X ⊆ (C.pi m hm).unionSites (C.contractTo hj hjm hm X) := by
   rcases hw with hw | ⟨hw, hjm₂⟩
   · simpa [RTermFamily.sites, hw, Cubes.enlargeIter] using
       CubeSystem.unionSites_subset_contractTo hjm hm X
   · rw [RTermFamily.sites, hw]
-    exact CubeSystem.unionSites_enlargeIter_three_subset_contractTo hjm₂ hm X
+    exact CubeSystem.unionSites_enlargeIter_three_subset_contractTo (by omega) hm X
 
 /-- **The sum of the terms collected at `X̂`** (Core, `eq:collected-terms` without the factor
 `1 / N_X̂`, and the sum of the collected boundary term of `def:collection`(ii) without the weight):
@@ -419,7 +386,7 @@ theorem collect_apply (Y : Finset (C.pi m hm).Idx) (q : PairOn N ((C.pi m hm).un
 
 /-- **The trivial pair is a pair of the collected term** when it lies in the domains of the
 terms (`RTermFamily.IsBounded.trivial_mem`), under the hypotheses of `lem:collected-terms`. -/
-theorem trivial_mem_collectDomain (hw : R.width = 0 ∨ R.width = 3 ∧ j + 2 ≤ m)
+theorem trivial_mem_collectDomain (hw : R.FitsCollection (m - j))
     (htriv : ∀ X ∈ Cubes.domains (C.pi j hj).num, PairOn.trivial ∈ R.domain X)
     (Y : Finset (C.pi m hm).Idx) : PairOn.trivial ∈ R.collectDomain hjm hm Y := by
   rintro X hX rfl
@@ -437,7 +404,7 @@ theorem collect_zero : (0 : RTermFamily N (C.pi j hj)).collect hjm hm = 0 :=
 sum over `X̂ ∈ 𝐃_m` and over `z` of the functions `eq:collected-terms` at a pair `(U, J(U))` is
 `∑_X 𝐑(X, (U, J(U))|_X)`, over all the domains `X ∈ 𝐃_j`"). -/
 theorem sum_sumIn_collect {G : GaugeGroup N} (a : ℂ) (hG : G.LieInput) (U : Config N C.size)
-    (hw : R.width = 0 ∨ R.width = 3 ∧ j + 2 ≤ m) :
+    (hw : R.FitsCollection (m - j)) :
     ∑ z, (R.collect hjm hm).sumIn a hG univ U z =
       ∑ X ∈ Cubes.domains (C.pi j hj).num, R X (PairOn.ofCurrent a hG (R.sites X) U) := by
   rw [collect, RegularFamily.sum_sumIn_univ_ofPolymer _ _ _ (C.cells_side_dvd_pi hm),
@@ -454,23 +421,6 @@ end RTermFamily
 namespace CubeSystem
 
 variable {N : ℕ} (C : CubeSystem) (ρ : CollectionRadii)
-
-/-- **`X^{(D_j)}` is `X` contracted to the scale `m_j`** (Core, `def:collection`): the contraction
-of the collected domains of a label (`Label.collectSites`) is `contractTo`. -/
-theorem contractTo_collectScale {j : ℕ} (hj : j ≤ C.k) (h : ρ.collectScale C j ≤ C.k)
-    (X : Finset (C.pi j hj).Idx) :
-    C.contractTo hj (Nat.le_add_right j _) h X = C.contractIter j (ρ.depth C j) h X :=
-  contractTo_eq_contractIter _ h X
-
-/-- The sites of `X^{(D_j)}` of a label are those of `contractTo`. -/
-theorem _root_.CoreLean.WilsonLoop.Label.collectSites_eq {n : ℕ} (ℓ : Label C n) {j : ℕ}
-    (hj : ρ.collectScale C j ≤ n) (X : Finset (C.pi j (by
-      have := ρ.le_collectScale (C := C) j; have := ℓ.ord_le; omega)).Idx) :
-    ℓ.collectSites ρ hj X =
-      (C.pi (ρ.collectScale C j) (hj.trans ℓ.ord_le)).unionSites
-        (C.contractTo _ (Nat.le_add_right j _) (hj.trans ℓ.ord_le) X) := by
-  rw [contractTo_collectScale]
-  rfl
 
 variable {C} (R : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)) {n : ℕ} (hn : n + 1 ≤ C.k)
   (inc : (X : Finset (C.pi (n + 1) hn).Idx) → PairOn N ((C.pi (n + 1) hn).unionSites X) → ℂ)
@@ -495,9 +445,9 @@ def secondFamily : RegularFamily N (C.pi (n + 1) hn) (C.cells (n + 1) hn) :=
 /-- **The sum of the second family of a step over the torus** (Core `lem:collected-terms`(iii),
 first sentence, for each collected family): at a configuration `U`, the sum over the domains of the
 increment of the fluctuation integral, and of the `𝐑`-terms over all the domains of the scales
-`j` collected at `n + 1`, for families of the widths `0` or `3`. -/
+`j` collected at `n + 1`, for families which fit the collections of their scales. -/
 theorem sum_sumIn_secondFamily {G : GaugeGroup N} (a : ℂ) (hG : G.LieInput) (U : Config N C.size)
-    (hw : ∀ j (hj : j ≤ C.k), (R j hj).width = 0 ∨ (R j hj).width = 3) :
+    (hw : ∀ j (hj : j ≤ C.k), (R j hj).FitsCollection (ρ.depth C j)) :
     ∑ z, (secondFamily ρ R hn inc).sumIn a hG univ U z =
       ∑ X ∈ Cubes.domains (C.pi (n + 1) hn).num,
           inc X (PairOn.ofCurrent a hG ((C.pi (n + 1) hn).unionSites X) U) +
@@ -510,10 +460,12 @@ theorem sum_sumIn_secondFamily {G : GaugeGroup N} (a : ℂ) (hG : G.LieInput) (U
   refine sum_congr rfl fun j _ ↦ ?_
   split_ifs with hj
   · refine RTermFamily.sum_sumIn_collect _ _ _ a hG U ?_
-    have := ρ.le_collectScale (C := C) j
-    rcases hw j (by omega) with h | h
-    · exact Or.inl h
-    · exact Or.inr ⟨h, by omega⟩
+    have h : n + 1 - j = ρ.depth C j := by
+      have := hj.2
+      simp only [CollectionRadii.collectScale] at this
+      omega
+    rw [h]
+    exact hw j _
   · simp
 
 end CubeSystem

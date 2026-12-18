@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CollectedFamily
 import CoreLean.WilsonLoop.Core.KernelSymbol
+import CoreLean.WilsonLoop.Core.PolarisationSum
 
 /-!
 # The coefficient `β(𝐄)` of a family of regular terms on the torus
@@ -24,7 +25,8 @@ coefficients `β(𝐄^{(k+1)}_{c,m})` (`eq:beta-definition`), and bounds it by
 * `norm_polarisationMoment_le`, `norm_polarisationBeta_le`: a kernel with the decay
   `‖Π_{μν}(x)‖ ≤ C e^{-δ|x̃|_∞}` has second moments and coefficient at most
   `C Σ_{y ∈ ℤ^d} |y|_∞² e^{-δ|y|_∞}` (`expMoment`), uniformly in the torus: the bound of the
-  proof of [WL] `prop:coefficients`(i), with values in any normed space.
+  proof of [WL] `prop:coefficients`(i), with values in any normed space
+  (`norm_sum_valMinAbs_mul_valMinAbs_smul_le` of `Core/KernelSymbol.lean`).
 * `RegularFamily.torusMoment_add`: `β` is additive on the families whose totals are `C²`.
 * `RegularFamily.torusMoment_ofPolymer`, `RTermFamily.torusMoment_collect`,
   `CubeSystem.torusMoment_secondFamily`: the coefficient of a family which divides a function
@@ -75,15 +77,8 @@ with values in any normed space: if `‖Π_{μν}(x)‖ ≤ C e^{-δ|x̃|_∞}`,
 `‖Σ_x Π_{μν}(x) x̃_κ x̃_λ‖ ≤ C Σ_{y ∈ ℤ^d} |y|_∞² e^{-δ|y|_∞}`. -/
 theorem norm_polarisationMoment_le {F : (Fin d × (Fin d → ZMod n) → E) → W} {μ ν : Fin d}
     {C δ : ℝ} (hδ : 0 < δ) (hK : IsExpDecay C δ fun x ↦ ‖polarisationKernel F μ ν x‖)
-    (κ l : Fin d) : ‖polarisationMoment F μ ν κ l‖ ≤ C * expMoment d 2 δ := by
-  refine (norm_sum_le _ _).trans
-    ((Finset.sum_le_sum fun x _ ↦ ?_).trans (sum_abs_mul_norm_pow_le_expMoment hδ hK 2))
-  have h (i : Fin d) : |((x i).valMinAbs : ℝ)| ≤ ‖fun i ↦ (x i).valMinAbs‖ := by
-    rw [← Int.norm_eq_abs]
-    exact norm_le_pi_norm (fun i ↦ (x i).valMinAbs) i
-  rw [norm_smul, Real.norm_eq_abs, abs_norm, abs_mul, mul_comm, sq]
-  gcongr
-  exacts [h κ, h l]
+    (κ l : Fin d) : ‖polarisationMoment F μ ν κ l‖ ≤ C * expMoment d 2 δ :=
+  norm_sum_valMinAbs_mul_valMinAbs_smul_le hδ hK κ l
 
 /-- **The coefficient of a decaying kernel** (the proof of [WL] `prop:coefficients`(i), from Core
 `prop:polarisation`(i)): if `‖Π_{12}(x)‖ ≤ C e^{-δ|x̃|_∞}`, then
@@ -140,10 +135,7 @@ def torusMoment (E : RegularFamily N π c) : ℂ :=
 
 @[simp]
 theorem torusMoment_zero : (0 : RegularFamily N π c).torusMoment a hG U = 0 := by
-  have h := polarisationBeta_add (d := 2) (F := (0 : (Fin 4 × Site p → V) → ℂ)) (G := 0)
-    contDiffAt_const contDiffAt_const
-  rw [add_zero, left_eq_add] at h
-  rw [torusMoment, torusTotal_zero, h]
+  rw [torusMoment, torusTotal_zero, polarisationBeta_zero]
 
 /-- **`β` is additive** on the families whose totals are of class `C²` at `0` ([WL]
 `eq:beta-split`: "the moment is linear in the family"). -/
@@ -182,7 +174,7 @@ variable {N p : ℕ} [NeZero p] {C : CubeSystem} {j : ℕ} {hj : j ≤ C.k}
 /-- **The coefficient of a collected family is that of the sum of the `𝐑`-terms** over all the
 domains of their scale (Core `lem:collected-terms`(iii), first sentence), for a family of the
 width `0`, or `3` with `D ≥ 2`. -/
-theorem torusMoment_collect (hw : R.width = 0 ∨ R.width = 3 ∧ j + 2 ≤ m) :
+theorem torusMoment_collect (hw : R.FitsCollection (m - j)) :
     (R.collect hjm hm).torusMoment a hG U = polarisationBeta (d := 2) fun B ↦
       ∑ X ∈ Cubes.domains (C.pi j hj).num, R X (PairOn.ofCurrent a hG (R.sites X) (U B)) := by
   unfold RegularFamily.torusMoment RegularFamily.torusTotal
@@ -202,7 +194,7 @@ variable {N p : ℕ} [NeZero p] {C : CubeSystem} (ρ : CollectionRadii)
 `eq:beta-definition`): `β(𝐄^{(n+1)}_c)` is the coefficient of the sum over the domains of the
 increment of the fluctuation integral and of the `𝐑`-terms of the scales collected at `n + 1`. -/
 theorem torusMoment_secondFamily
-    (hw : ∀ j (hj : j ≤ C.k), (R j hj).width = 0 ∨ (R j hj).width = 3) :
+    (hw : ∀ j (hj : j ≤ C.k), (R j hj).FitsCollection (ρ.depth C j)) :
     (secondFamily ρ R hn inc).torusMoment a hG U = polarisationBeta (d := 2) fun B ↦
       ∑ X ∈ Cubes.domains (C.pi (n + 1) hn).num,
           inc X (PairOn.ofCurrent a hG ((C.pi (n + 1) hn).unionSites X) (U B)) +
