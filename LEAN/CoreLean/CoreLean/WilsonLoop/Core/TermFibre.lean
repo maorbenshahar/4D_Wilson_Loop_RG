@@ -73,7 +73,7 @@ builds the objects of that paragraph and proves the Fubini identity.
 * **Measurability of `Φ`.**  The exponent of a term is not known to be measurable (the families
   of terms are arbitrary functions off their domains).  `Φ` is measurable nonetheless, because it
   vanishes where `χ_n(Ω_n)` does and is the integrand divided by `χ_n(Ω_n)` elsewhere
-  (`IsDensityTerm.expExponent_eq_ite`); the integrand is measurable.
+  (`IsDensityTerm.expExponent_eq_div`); the integrand is measurable.
 * **The step reads the integrand.**  The step of a term is formed with the reduced integrand
   `F/χ_n(Ω_n)` (`CoreTerm.reducedIntegrand`), not with `Φ` of the action: the two agree on a term
   of a density (`IsDensityTerm.reducedIntegrand_eq`), and the first carries every further factor
@@ -226,12 +226,11 @@ theorem IsDensityTerm.integrand_eq_testFunction_smul_expExponent (ht : t.IsDensi
     · rw [ht.integrand_eq_of_mem hx, expExponent_of_mem hx hχ, coreIntegrand, Complex.real_smul]
   · rw [ht.integrand_eq_zero_of_notMem hx, expExponent_of_notMem hx, smul_zero]
 
-/-- `Φ` is `0` where `χ_n(Ω_n)` vanishes and the integrand divided by `χ_n(Ω_n)` elsewhere. -/
-theorem IsDensityTerm.expExponent_eq_ite (ht : t.IsDensityTerm c D S) (x : t.Field) :
-    t.expExponent c D x =
-      if t.testFunction c x = 0 then 0 else t.integrand x / (t.testFunction c x : ℂ) := by
-  split_ifs with hχ
-  · exact expExponent_of_testFunction_eq_zero hχ
+/-- `Φ` is the integrand divided by `χ_n(Ω_n)`, `0` where `χ_n(Ω_n)` vanishes. -/
+theorem IsDensityTerm.expExponent_eq_div (ht : t.IsDensityTerm c D S) (x : t.Field) :
+    t.expExponent c D x = t.integrand x / (t.testFunction c x : ℂ) := by
+  by_cases hχ : t.testFunction c x = 0
+  · rw [expExponent_of_testFunction_eq_zero hχ, hχ, Complex.ofReal_zero, div_zero]
   · rw [ht.integrand_eq_testFunction_smul_expExponent, Complex.real_smul,
       mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.2 hχ)]
 
@@ -241,10 +240,8 @@ integrand divided by `χ_n(Ω_n)` elsewhere. -/
 @[fun_prop]
 theorem IsDensityTerm.measurable_expExponent (ht : t.IsDensityTerm c D S) :
     Measurable (t.expExponent c D) := by
-  have hχ := t.measurable_testFunction c
-  simp_rw [funext ht.expExponent_eq_ite]
-  exact Measurable.ite (measurableSet_eq_fun hχ measurable_const) measurable_const
-    (t.measurable_integrand.div (Complex.measurable_ofReal.comp hχ))
+  simp_rw [funext ht.expExponent_eq_div]
+  exact t.measurable_integrand.div (Complex.measurable_ofReal.comp (t.measurable_testFunction c))
 
 /-- At almost every field at which `χ_n(Ω_n)` does not vanish, `Φ = e^{𝒲(U_n) − E}`
 (`IsDensityTerm.ae_history`). -/
@@ -278,19 +275,18 @@ variable [NeZero N] (t : CoreTerm C G n) (c : DensityConstants C G)
 
 /-- **The integrand with the test function divided out** (Core, the proof of `lem:step-term`,
 "The integrand as a function of `V_n`": the function under the operation is `χ_n(Ω_n) Φ(V_n)`):
-`F/χ_n(Ω_n)` where `χ_n(Ω_n) ≠ 0`, and `0` elsewhere.  On a term of a density it is the function
-`Φ = e^{𝒲(U_n) − E}` (`IsDensityTerm.reducedIntegrand_eq`); on a term whose integrand carries a
-further factor `W`, as the terms of the numerator of [WL] `eq:numerator-integral` do, it is `Φ W`
-(`reducedIntegrand_mulIntegrand`).  The step of a term reads it (`CoreTerm.stepTermIntegrand`). -/
+`F/χ_n(Ω_n)`, which is `0` where `χ_n(Ω_n) = 0` (`div_zero`).  On a term of a density it is the
+function `Φ = e^{𝒲(U_n) − E}` (`IsDensityTerm.reducedIntegrand_eq`); on a term whose integrand
+carries a further factor `W`, as the terms of the numerator of [WL] `eq:numerator-integral` do, it
+is `Φ W` (`reducedIntegrand_mulIntegrand`).  The step of a term reads it
+(`CoreTerm.stepTermIntegrand`). -/
 def reducedIntegrand (x : t.Field) : ℂ :=
-  if t.testFunction c x = 0 then 0 else t.integrand x / t.testFunction c x
+  t.integrand x / t.testFunction c x
 
 /-- The reduced integrand is Borel: the integrand and the test function are. -/
 @[fun_prop]
 theorem measurable_reducedIntegrand : Measurable (t.reducedIntegrand c) :=
-  Measurable.ite (measurableSet_eq_fun (t.measurable_testFunction c) measurable_const)
-    measurable_const
-    (t.measurable_integrand.div (Complex.measurable_ofReal.comp (t.measurable_testFunction c)))
+  t.measurable_integrand.div (Complex.measurable_ofReal.comp (t.measurable_testFunction c))
 
 variable {t c}
 
@@ -298,9 +294,9 @@ theorem reducedIntegrand_of_testFunction_eq_zero {x : t.Field} (h : t.testFuncti
     t.reducedIntegrand c x = 0 := by
   simp [reducedIntegrand, h]
 
-theorem reducedIntegrand_of_testFunction_ne_zero {x : t.Field} (h : t.testFunction c x ≠ 0) :
-    t.reducedIntegrand c x = t.integrand x / t.testFunction c x := by
-  simp [reducedIntegrand, h]
+theorem reducedIntegrand_apply (x : t.Field) :
+    t.reducedIntegrand c x = t.integrand x / t.testFunction c x :=
+  rfl
 
 variable (t c) in
 /-- **The integrand of a term is carried by its history set and by the support of `χ_n(Ω_n)`**
@@ -320,7 +316,7 @@ theorem HasHistorySupport.integrand_eq_testFunction_smul (h : t.HasHistorySuppor
   · rw [reducedIntegrand_of_testFunction_eq_zero hχ, smul_zero]
     by_contra hne
     exact (h x hne).2 hχ
-  · rw [reducedIntegrand_of_testFunction_ne_zero hχ, Complex.real_smul,
+  · rw [reducedIntegrand_apply, Complex.real_smul,
       mul_div_cancel₀ _ (Complex.ofReal_ne_zero.2 hχ)]
 
 /-- Where the reduced integrand does not vanish, the field lies in the history set and
@@ -328,20 +324,14 @@ theorem HasHistorySupport.integrand_eq_testFunction_smul (h : t.HasHistorySuppor
 theorem HasHistorySupport.mem_history_of_reducedIntegrand_ne_zero (h : t.HasHistorySupport c)
     {x : t.Field} (hx : t.reducedIntegrand c x ≠ 0) :
     x ∈ t.history ∧ t.testFunction c x ≠ 0 := by
-  refine h x fun h0 ↦ hx ?_
-  by_cases hχ : t.testFunction c x = 0
-  · exact reducedIntegrand_of_testFunction_eq_zero hχ
-  · rw [reducedIntegrand_of_testFunction_ne_zero hχ, h0, zero_div]
+  exact h x fun h0 ↦ hx (by rw [reducedIntegrand_apply, h0, zero_div])
 
 open scoped ComplexOrder in
 /-- **The reduced integrand of a positive term is nonnegative**: the integrand is, and
 `χ_n(Ω_n) ≥ 0`. -/
 theorem reducedIntegrand_nonneg (h : t.IsPositive) (x : t.Field) :
     0 ≤ t.reducedIntegrand c x := by
-  by_cases hχ : t.testFunction c x = 0
-  · rw [reducedIntegrand_of_testFunction_eq_zero hχ]
-  · rw [reducedIntegrand_of_testFunction_ne_zero hχ]
-    exact div_nonneg (h x) (Complex.zero_le_real.2 (t.testFunction_mem_Icc c x).1)
+  exact div_nonneg (h x) (Complex.zero_le_real.2 (t.testFunction_mem_Icc c x).1)
 
 variable (W : t.Field → ℂ) (hW : Measurable W)
 
@@ -355,12 +345,8 @@ theorem testFunction_mulIntegrand : (t.mulIntegrand W hW).testFunction c = t.tes
 `W`** (`testFunction_mulIntegrand`). -/
 theorem reducedIntegrand_mulIntegrand (x : t.Field) :
     (t.mulIntegrand W hW).reducedIntegrand c x = t.reducedIntegrand c x * W x := by
-  by_cases hχ : t.testFunction c x = 0
-  · rw [reducedIntegrand_of_testFunction_eq_zero (t := t.mulIntegrand W hW) hχ,
-      reducedIntegrand_of_testFunction_eq_zero hχ, zero_mul]
-  · rw [reducedIntegrand_of_testFunction_ne_zero (t := t.mulIntegrand W hW) hχ,
-      reducedIntegrand_of_testFunction_ne_zero hχ, integrand_mulIntegrand, mul_div_right_comm,
-      testFunction_mulIntegrand]
+  rw [reducedIntegrand_apply]
+  exact mul_div_right_comm _ _ _
 
 /-- Multiplying the integrand keeps it carried by the history set and the support of
 `χ_n(Ω_n)`. -/
@@ -379,10 +365,10 @@ theorem IsDensityTerm.hasHistorySupport (ht : t.IsDensityTerm c D S) : t.HasHist
     exact Set.mem_of_indicator_ne_zero (right_ne_zero_of_smul hx)
 
 /-- **On a term of a density the reduced integrand is `Φ = e^{𝒲(U_n) − E}`**
-(`IsDensityTerm.expExponent_eq_ite`). -/
+(`IsDensityTerm.expExponent_eq_div`). -/
 theorem IsDensityTerm.reducedIntegrand_eq (ht : t.IsDensityTerm c D S) :
     t.reducedIntegrand c = t.expExponent c D :=
-  funext fun x ↦ (ht.expExponent_eq_ite x).symm
+  funext fun x ↦ (ht.expExponent_eq_div x).symm
 
 end CoreTerm
 
