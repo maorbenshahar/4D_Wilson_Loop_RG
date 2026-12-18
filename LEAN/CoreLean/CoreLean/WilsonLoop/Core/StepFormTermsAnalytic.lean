@@ -25,13 +25,14 @@ multiples and transposition.  This file names it, proves these closure propertie
 the analyticity of the form of the step to that of its three terms, which are of different
 natures:
 
-* the first term reads `G₁(U, c)` on the block of `𝒪` only, through compressed Drazin inverses,
-  analytic where the compressed operators are injective on the block, as at `U = 1`
-  (`eventually_isCosetAnalyticForm_stepBlockForm`, sorried).  Built with the regular gauge
-  parameter `φ̃ = (D^*D + Σ)⁻¹ D^*` in place of `φ = (D^*D)ᴰ D^*`, which jumps at `U = 1` on the
-  constant `0`-forms, it is analytic for all forms
+* the first term reads `G₁(U, c)` through compressed Drazin inverses.  Built with the regular
+  gauge parameter `φ̃ = (D^*D + Σ)⁻¹ D^*` in place of `φ = (D^*D)ᴰ D^*`, which jumps at `U = 1` on
+  the constant `0`-forms, it is analytic for all forms
   (`eventually_isCosetAnalyticForm_stepBlockFormReg`, from
-  `analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData`);
+  `analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData`), and on the blocks of the cosets
+  `𝒪 ≠ ℤp`, where `Σ` vanishes, the two agree near `0`
+  (`eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm`, sorried): hence
+  `eventually_isCosetAnalyticForm_stepBlockForm`;
 * the second term leaves the block (`C̃^{(2)}` of two vectors of the block of `𝒪` has a component on
   the coset `ℤp`) and reads the operator `H₁(U, J(U)) = H₁(U)` of the pair on the whole space,
   built from the global inverses of Core `def:landau-operators`, analytic in the configuration
@@ -55,10 +56,13 @@ family (`eventually_analyticAt_chainLandauConfig_comp`, `eventually_isGField_lev
   family of fields `ℓ` and of currents `κ` invariant under the kernel `T_p` of a character, the real
   parts of the values of the forms `β(U(ℓ x), κ x)` of the data of the levels on the chart of two
   vectors of a Bloch block of a coset `𝒪 ≠ ℤp` are real analytic at `x = 0`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsCosetEventuallyEq P β β'`: with the same data, the
+  values of `β` and `β'` agree for `x` near `0`.
 
 ## Main statements
 
-* `IsCosetAnalyticForm.add`, `sub`, `ofReal_smul`, `flip`, `congr`: closure properties.
+* `IsCosetAnalyticForm.add`, `sub`, `ofReal_smul`, `flip`, `congr`,
+  `congr_isCosetEventuallyEq`: closure properties.
 * `eventually_isCosetAnalyticForm_of_analyticAt`: a family of forms analytic along the analytic
   families of configurations through `1` with values in `G^c`, for all forms, is analytic on the
   cosets.
@@ -68,7 +72,9 @@ family (`eventually_analyticAt_chainLandauConfig_comp`, `eventually_isGField_lev
   configurations through `1` (with values in `G^c` for the first two), for all forms.
 * `eventually_isCosetAnalyticForm_stepBlockFormReg`: the first term built with `φ̃` has the
   property.
-* `eventually_isCosetAnalyticForm_stepBlockForm` (sorried),
+* `eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm` (sorried): on the cosets the
+  first terms built with `φ̃` and with `φ` agree near `0`.
+* `eventually_isCosetAnalyticForm_stepBlockForm`,
   `eventually_isCosetAnalyticForm_stepCurrentForm`, `eventually_isCosetAnalyticForm_unitGaugeForm`:
   the three terms have the property.
 * `eventually_isCosetAnalyticForm_stepUnitForm`: the form of the step has the property, from its
@@ -134,6 +140,47 @@ def IsCosetAnalyticForm (P : ZeroCouplingSetting G L)
             ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).proj
               (lieForm G.lieInput_of_compactSpace _ (WithLp.ofLp w)))).re) 0
 
+/-- **Two families of forms of the steps agree on the Bloch cosets near `0`**: with the data of
+`IsCosetAnalyticForm` (the continuous linear families `ℓ` of fields and `κ` of currents invariant
+under the kernel `T_p` of a character, a block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp`, and `v`, `w` in the
+block on `O`), `β(U(ℓ x), κ x)(C v, C w) = β'(U(ℓ x), κ x)(C v, C w)` for `x` near `0`.  Analyticity
+on the cosets passes from `β` to `β'` (`IsCosetAnalyticForm.congr_isCosetEventuallyEq`).
+
+This is a device of the formalisation, for transporting the analyticity of Supplement
+`S-sec:symbols` ("Cosets") from a family of forms analytic everywhere to one which the source only
+reads on the coset spaces; the source has no such notion. -/
+def IsCosetEventuallyEq (P : ZeroCouplingSetting G L)
+    (β β' : ∀ {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m),
+      Form1 N (SequenceAverages.N0 d.S) → LinearMap.BilinForm ℂ (Form1 N (L * m))) : Prop :=
+  ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
+      (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+        LieSpace G.lieInput_of_compactSpace))
+      {H : Type v} [AddCommGroup H] [Fintype H]
+      (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+      (∀ x, ∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ (ℓ x) = ℓ x) →
+        ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j (hj : j ≤ n) (κ : F →L[ℝ] P.LevelCurrents n m j hj),
+          (∀ x, ∀ y ∈ ψ₀.ker, ∀ μ z,
+            (κ x).ofLp (μ, P.levelFineTranslationHom n m j hj (θ y) + z) = (κ x).ofLp (μ, z)) →
+          ∀ v ∈ ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
+              ((P.levelTranslationHom n m j).comp θ)
+              (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O,
+          ∀ w ∈ ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
+              ((P.levelTranslationHom n m j).comp θ)
+              (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O,
+          ∀ᶠ x in 𝓝 0, β (P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x)))
+            (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ (κ x))
+            ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).proj
+              (lieForm G.lieInput_of_compactSpace _ (WithLp.ofLp v)))
+            ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).proj
+              (lieForm G.lieInput_of_compactSpace _ (WithLp.ofLp w))) =
+            β' (P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x)))
+            (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ (κ x))
+            ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).proj
+              (lieForm G.lieInput_of_compactSpace _ (WithLp.ofLp v)))
+            ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).proj
+              (lieForm G.lieInput_of_compactSpace _ (WithLp.ofLp w)))
+
 namespace IsCosetAnalyticForm
 
 variable {P : ZeroCouplingSetting G L}
@@ -146,6 +193,15 @@ theorem congr (h : P.IsCosetAnalyticForm.{u, v} β)
     P.IsCosetAnalyticForm.{u, v} β' := by
   intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
   simpa only [hβ] using h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+
+/-- Analyticity on the cosets passes to a family which agrees with the first on the cosets near
+`0`. -/
+theorem congr_isCosetEventuallyEq (h : P.IsCosetAnalyticForm.{u, v} β)
+    (hβ : P.IsCosetEventuallyEq.{u, v} β β') : P.IsCosetAnalyticForm.{u, v} β' := by
+  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  refine (h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw).congr ?_
+  filter_upwards [hβ n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw] with x hx
+  rw [hx]
 
 /-- The sum of two families analytic on the cosets is analytic on the cosets. -/
 theorem add (h : P.IsCosetAnalyticForm.{u, v} β) (h' : P.IsCosetAnalyticForm.{u, v} β') :
@@ -401,39 +457,67 @@ theorem eventually_isCosetAnalyticForm_stepBlockFormReg [ConnectedSpace G.carrie
     analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData hj hU h1 hc hc0
 
 variable (G L) in
+/-- **On the cosets, the first term of the form of the step does not see the gauge parameter on the
+constant `0`-forms** (Supplement `S-sec:symbols`, "Cosets"), in the regime: on the blocks of the
+cosets `𝒪 ≠ ℤp` and near `x = 0`, the first term `⟨B, ((Q G₁(U, c) Q^*)ᴰ - 𝖺) B'⟩` built with the
+regular gauge parameter `φ̃ = (D^*D + Σ)⁻¹ D^*` (`PairConcrete.Data.gaugeParameterReg`) agrees with
+the one built with `φ = (D^*D)ᴰ D^*` (`PairConcrete.Data.stepG1`).
+
+**Proof sketch (not formalised).**  The configuration `U(ℓ x)` and the current `κ x` are invariant
+under the lifts of `T_p`, so that `D`, `D^*`, `Σ`, `h`, `K(U, c)`, `Δ'_π`, `Δ^{(2)}_π`, `Q` and the
+compressions commute with `T_p` (`stepG1_levelUnitData_commute`,
+`blockOperatorOf_stepG1_levelUnitData_commute`), and preserve the kernels of the averages over
+`T_p` of the translations, in which the blocks of the cosets `𝒪 ≠ ℤp` lie.  `Σ` vanishes on the
+`0`-forms of that kernel (`Σ λ` is the constant `∑_x λ x`, and summing over the orbits of `T_p`
+gives `0`; `SequenceOperators.sumConst_eq_zero_of_translate` on each isotypic part), so that
+`D^*D + Σ = D^*D` there; the compressed `D^*D + Σ` is invertible near `0`
+(`isUnit_ckern_lap_add_sumConst_one`, by continuity), so that `φ = φ̃` on the `1`-forms of the
+kernel (`PairConcrete.Data.gaugeParameterReg_apply_eq_gaugeParameter_apply`).
+Hence `G₁(U, c)⁻¹` built with `φ` and with `φ̃` agree on the kernel, the second being injective
+there near `0` (`isUnit_ckern_stepG1InvWith_gaugeParameterReg_pairData_one`, by continuity), and
+`cdrazin_apply_eq_of_eqOn` applies to `G₁(U, c)`, then likewise to `(Q G₁(U, c) Q^*)ᴰ`
+(`isUnit_ckern_qseq_stepG1With_gaugeParameterReg_qseqStar_pairData_one`).  The embedding of the
+chart of a vector of the block lies in the kernel, and the pairing of two such vectors reads the
+operators there only.  The forms of `h_φ`, `K_φ` and of `h_φ̃`, `K_φ̃` differ off `W × W`, `W` the
+kernel, so the agreement on `W` also uses the invariance of these forms under `T_p` and the
+nondegeneracy of the pairing restricted to `W`. -/
+theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, P.IsCosetEventuallyEq.{u, v}
+      (fun d c ↦ unitFormBlockWith d (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace d.S
+        d.pair (d.pair.stepG1With G.lieInput_of_compactSpace
+          (d.pair.gaugeParameterReg G.lieInput_of_compactSpace) c)))
+      fun d c ↦ unitFormBlockWith d (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace d.S
+        d.pair (d.pair.stepG1 G.lieInput_of_compactSpace c)) := by
+  have _ := @eventually_analyticAt_chainLandauConfig
+  have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
+  have _ := @stepG1_levelUnitData_commute
+  have _ := @blockOperatorOf_stepG1_levelUnitData_commute
+  have _ := @CompressedInverse.cdrazin_apply_eq_of_eqOn.{0}
+  have _ := @SequenceOperators.isUnit_ckern_lap_add_sumConst_one
+  have _ := @SequenceOperators.sumConst_eq_zero_of_translate
+  have _ := @PairConcrete.Data.gaugeParameterReg_apply_eq_gaugeParameter_apply
+  have _ := @isUnit_ckern_stepG1InvWith_gaugeParameterReg_pairData_one
+  have _ := @isUnit_ckern_qseq_stepG1With_gaugeParameterReg_qseqStar_pairData_one
+  sorry
+
+variable (G L) in
 /-- **The first term of the form of the step is analytic on the cosets** (Supplement
 `S-sec:symbols`, "Cosets"; `S-prop:current-terms`(c)), in the regime:
 `(B, B') ↦ ⟨B, ((Q G₁(U, c) Q^*)ᴰ - 𝖺) B'⟩` (`unitFormBlockWith` at `blockOperatorOf` of
 `G₁(U, c)`, `PairConcrete.Data.stepG1`).
 
-**Proof sketch (not formalised).**  The configuration `U(ℓ x)` is analytic in `x`, `1` at `0`
-(`eventually_analyticAt_chainLandauConfig`), and invariant under the lifts of `T_p`; the current
-`κ x` is invariant under `T_p`.  The operators of the step commute with `T_p`
-(`stepG1_levelUnitData_commute`, `blockOperatorOf_stepG1_levelUnitData_commute`) and preserve the
-finite-dimensional blocks of the characters of `𝒪`, on which the embedding of the chart lands.  On
-these blocks `D`, `Q`, `h`, `R` and `X(U, c)` are analytic; `D(U(ℓ x))` is injective near `0`
-(`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that `φ = (D^* D)ᴰ D^*`
-is analytic there (`AnalyticAtMapsTo.cdrazin`); the global inverses in `R` are inverses of
-operators invertible at `U = 1`; and the compressions of `G₁(1, 0)⁻¹ = G(1)⁻¹` and of `Q G(1) Q^*`
-are injective on the blocks, both being positive definite, so that `G₁(U, c)` and
-`(Q G₁(U, c) Q^*)ᴰ` are analytic on the blocks (`AnalyticAtMapsTo.cdrazin`). -/
+The gauge parameter `φ = (D^*D)ᴰ D^*` of `G₁(U, c)` jumps at `U = 1` on the constant `0`-forms,
+which lie in the coset `ℤp`.  Built with the regular gauge parameter `φ̃ = (D^*D + Σ)⁻¹ D^*`, which
+does not jump, the term is analytic for all forms
+(`eventually_isCosetAnalyticForm_stepBlockFormReg`), and on the blocks of the cosets `𝒪 ≠ ℤp` the
+two agree near `0` (`eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm`). -/
 theorem eventually_isCosetAnalyticForm_stepBlockForm [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsCosetAnalyticForm.{u, v} fun d c ↦
       unitFormBlockWith d (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace d.S d.pair
         (d.pair.stepG1 G.lieInput_of_compactSpace c)) := by
-  have _ := @eventually_analyticAt_chainLandauConfig
-  have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
-  have _ := @AnalyticAtMapsTo.cdrazin.{0, 0, 0}
-  -- the global inverses of the pair (`G'`, `R`, `G_π`) are analytic near `U = 1`
-  have _ := @CompressedInverse.analyticAt_cinv_apply.{0, 0}
-  have _ := @CompressedInverse.analyticAt_rop_apply.{0, 0, 0}
-  have _ := @PairConcrete.analyticAt_symOp_apply.{0, 0}
-  -- the regular gauge parameter `φ̃ = (D^*D + Σ)⁻¹ D^*`, invertible at `U = 1`, with which
-  -- `G₁(U, J(U)) = G₁` still holds
-  have _ := @SequenceOperators.isUnit_ckern_lap_add_sumConst_one
-  have _ := @PairConcrete.Data.ckern_stepG1InvWith_gaugeParameterReg_current
-  have _ := eventually_isCosetAnalyticForm_stepBlockFormReg.{u, v} G L
-  sorry
+  filter_upwards [eventually_isCosetAnalyticForm_stepBlockFormReg.{u, v} G L,
+    eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm.{u, v} G L] with P hR hE
+  exact hR.congr_isCosetEventuallyEq hE
 
 variable (G L) in
 /-- **The form of the step is analytic on the cosets** (Supplement `S-sec:symbols`, "Cosets";

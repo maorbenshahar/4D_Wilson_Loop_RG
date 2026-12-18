@@ -35,6 +35,8 @@ is upstream's compressed inverse of an operator invertible near `U = 1`, holomor
 
 ## Main statements
 
+* `CoreLean.SequenceOperators.sumConst_eq_zero_of_translate`: `Σ` vanishes on the `0`-forms on
+  which a translation acts by a scalar other than `1`.
 * `CoreLean.SequenceOperators.pairForm0_star_lap_add_sumConst_one`,
   `eq_zero_of_pairForm0_star_lap_add_sumConst_one`, `isUnit_ckern_lap_add_sumConst_one`: at
   `U = 1` the compressed `D^*D + Σ` is definite, hence invertible.
@@ -43,6 +45,11 @@ is upstream's compressed inverse of an operator invertible near `U = 1`, holomor
   `Data.ckern_stepG1InvWith_current`, `Data.stepG1With_current`: **`G₁(U, J(U)) = G₁`**
   (`S-eq:g-one-inverse`) for every gauge parameter with values in `𝔤^c`.
 * `CoreLean.PairConcrete.Data.gaugeParameterReg_mem_lieC`: `φ̃` has its values in `𝔤^c`.
+* `CoreLean.PairConcrete.Data.gaugeParameterReg_apply_eq_gaugeParameter_apply`: `φ̃ = φ` on the
+  `1`-forms whose image by `D^*` lies in an invariant subspace on which `Σ` vanishes.
+* `CoreLean.CompressedInverse.eq_zero_of_isUnit_ckern`,
+  `CompressedInverse.cinv_apply_eq_cdrazin_apply_of_eqOn`: a compressed inverse is the compressed
+  Drazin inverse of any operator which agrees with it on an invariant subspace.
 
 ## Implementation notes
 
@@ -68,6 +75,34 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
+/-! ### Compressed inverses and compressed Drazin inverses on an invariant subspace -/
+
+namespace CompressedInverse
+
+variable {V : Type*} [AddCommGroup V] [Module ℂ V] {P T : Module.End ℂ V}
+
+/-- **Where the compressed kernel is a unit, `ΠT` has no kernel on the range of `Π`**: the
+converse of `injective_ckern`. -/
+theorem eq_zero_of_isUnit_ckern (hK : IsUnit (ckern P T)) {x : V} (hx : P x = x)
+    (hTx : P (T x) = 0) : x = 0 := by
+  refine ((Module.End.isUnit_iff _).1 hK).injective ?_
+  rw [ckern_apply, hx, hTx, sub_self, add_zero, map_zero]
+
+/-- **A compressed inverse is the compressed Drazin inverse of any operator which agrees with it on
+an invariant subspace**: where `ΠTΠ + 1 - Π` is a unit, and `T'` agrees with `T` after `Π` on the
+compressed vectors of a subspace `W` invariant under `Π`, `T` and `T'`, the compressed inverse of
+`T` and the compressed Drazin inverse of `T'` agree on `W` (`cdrazin_apply_eq_of_eqOn`). -/
+theorem cinv_apply_eq_cdrazin_apply_of_eqOn [FiniteDimensional ℂ V] (hP : ∀ x, P (P x) = P x)
+    (hK : IsUnit (ckern P T)) {T' : Module.End ℂ V} {W : Submodule ℂ V}
+    (hPW : ∀ x ∈ W, P x ∈ W) (hTW : ∀ x ∈ W, T x ∈ W) (hT'W : ∀ x ∈ W, T' x ∈ W)
+    (heq : ∀ x ∈ W, P x = x → P (T x) = P (T' x)) {y : V} (hy : y ∈ W) :
+    cinv P T y = cdrazin P T' y := by
+  rw [← cdrazin_eq_cinv_of_isUnit hK]
+  exact cdrazin_apply_eq_of_eqOn hP hPW hTW hT'W heq
+    (fun _ _ hx hTx ↦ eq_zero_of_isUnit_ckern hK hx hTx) hy
+
+end CompressedInverse
+
 /-! ### The sum of a `0`-form and the definiteness of `D^*D + Σ` at `U = 1` -/
 
 namespace SequenceOperators
@@ -78,7 +113,7 @@ variable {n : ℕ} [NeZero n]
 
 /-- **The constant `0`-form with the sum of a `0`-form**: `(Σ λ)(y) = Σ_x λ(x)`, `|Λ|` times the
 projection onto the constant `0`-forms.  It vanishes on the `0`-forms on which a translation acts
-by a scalar other than `1`. -/
+by a scalar other than `1` (`sumConst_eq_zero_of_translate`). -/
 def sumConst : Module.End ℂ (Form0 N n) where
   toFun l _ := ∑ x, l x
   map_add' l l' := funext fun _ ↦ Finset.sum_add_distrib
@@ -87,6 +122,20 @@ def sumConst : Module.End ℂ (Form0 N n) where
 @[simp]
 theorem sumConst_apply (l : Form0 N n) (y : Site n) : sumConst l y = ∑ x, l x :=
   rfl
+
+/-- **`Σ` vanishes on the `0`-forms on which a translation acts by a scalar other than `1`**
+(Supplement `S-sec:symbols`, "Cosets"): if `λ(x + t) = s λ(x)` for all `x`, with `s ≠ 1`, then
+`Σ_x λ(x) = s Σ_x λ(x)`, hence `Σ λ = 0`.  These are the `0`-forms of the characters of a group of
+translations nontrivial on `t`, those of the cosets `𝒪 ≠ ℤp`. -/
+theorem sumConst_eq_zero_of_translate {l : Form0 N n} {t : Site n} {s : ℂ} (hs : s ≠ 1)
+    (hl : ∀ x, l (x + t) = s • l x) : sumConst l = 0 := by
+  have h : ∑ x, l x = s • ∑ x, l x := by
+    rw [Finset.smul_sum, ← Equiv.sum_comp (Equiv.addRight t)]
+    exact Finset.sum_congr rfl fun x _ ↦ hl x
+  funext y
+  rw [sumConst_apply, Pi.zero_apply]
+  have h' : (1 - s) • ∑ x, l x = 0 := by rw [sub_smul, one_smul, ← h, sub_self]
+  exact (smul_eq_zero.1 h').resolve_left (sub_ne_zero.2 hs.symm)
 
 /-- **The form of `Σ` on `(λ^*, λ)`**: `⟨λ^*, Σ λ⟩ = a⁴ tr((Σ_x λ(x))^* Σ_x λ(x))`. -/
 theorem pairForm0_star_sumConst (a : ℂ) (l : Form0 N n) :
@@ -328,6 +377,26 @@ theorem gaugeParameterReg_mem_lieC (A : F1) (x : Site (SequenceAverages.N0 S)) :
     d.gaugeParameterReg hG A x ∈ G.lieC := by
   change (piF0 hG d.ΩD * _) _ x ∈ G.lieC
   exact QLieC.piF0_mem hG d.ΩD _ x
+
+omit [NeZero N] in
+/-- **`φ̃` is `φ` on the `1`-forms whose image by `D^*` lies where `Σ` vanishes** (Supplement
+`S-sec:symbols`, "Cosets"): on a subspace `W` of the `0`-forms invariant under the compression and
+under `D^*D`, on which `Σ` vanishes, `D^*D + Σ = D^*D`; where the compressed `D^*D + Σ` is
+invertible, its compressed inverse is the compressed Drazin inverse of `D^*D` on `W`
+(`CompressedInverse.cinv_apply_eq_cdrazin_apply_of_eqOn`), so that `φ̃ A = φ A` when
+`D^* A ∈ W`.  On the torus, with a configuration invariant under a group of translations, the
+`0`-forms whose average over the group is `0` are such a subspace. -/
+theorem gaugeParameterReg_apply_eq_gaugeParameter_apply {W : Submodule ℂ F0}
+    (hPW : ∀ l ∈ W, piF0 hG d.ΩD l ∈ W)
+    (hTW : ∀ l ∈ W, Ds1L (aC S) d.U (D0L (aC S) d.U l) ∈ W)
+    (hsum : ∀ l ∈ W, SequenceOperators.sumConst l = 0)
+    (hK : IsUnit (ckern (piF0 hG d.ΩD)
+      (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U + SequenceOperators.sumConst)))
+    {A : F1} (hA : Ds1L (aC S) d.U A ∈ W) :
+    d.gaugeParameterReg hG A = d.gaugeParameter hG A :=
+  cinv_apply_eq_cdrazin_apply_of_eqOn (piF0_idem hG d.ΩD) hK hPW
+    (fun l hl ↦ by simpa [hsum l hl] using hTW l hl) (fun l hl ↦ by simpa using hTW l hl)
+    (fun l hl _ ↦ by simp [hsum l hl]) hA
 
 /-- **`G₁(U, J(U)) = G₁` with the regular gauge parameter** (Supplement `S-eq:g-one-inverse`):
 at a configuration in `G^c` and its current, the compressed `G₁(U, J(U))⁻¹` built with `φ̃` is
