@@ -37,6 +37,9 @@ and `bareLevelFunctional_gauge` are at the level `0`.
 * `IsLevelConjugate.blochLevelFunctional_eq`, `IsLevelConjugate.sumBlochLevelFunctional_eq`,
   `IsLevelConjugate.blochCurrentTerm_eq`: **the functionals of the levels and the terms of the
   current on the cosets are invariant under a conjugation of the data**.
+* `isTranslationCovariant_levelGaugeAction`, `isTranslationCovariant_levelStep`,
+  `isTranslationCovariant_seqComp_levelStep`: `D̄_i`, `Q̃_i` and `Q_i` are covariant under the
+  translations of the levels, at every configuration.
 * `isLevelConjugate_translate`: the data at `θ_t U` are conjugate to those at `U`.
 * `levelGaugeAction_gauge`, `levelStep_gauge`: `D̄_i(U^u) Ad_{u ∘ L^i} = Ad_{u ∘ L^i} D̄_i(U)` and
   `Q̃_i(U^u) Ad_{u ∘ L^i} = Ad_{u ∘ L^{i+1}} Q̃_i(U)`.
@@ -207,6 +210,66 @@ variable [NeZero N] {h m k : ℕ} {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
   (ψ : ∀ i, H →+ Site (nn h m k i)) (ψ₀ : AddChar H ℂ)
 
+omit [NeZero N] in
+/-- **The coarse gauge action `D̄_j` is covariant under the translations of the levels**
+(Supplement `S-sec:symbols`, "Cosets": "every operator above is a translation-covariant function
+of the background"; Core `lem:average`(iv)): for translations `θ_i` of the levels `T^{(i)}`,
+`i ≤ j ≤ k`, which the steps carry to each other (`L θ_{i+1} = θ_i`),
+`D̄_j(θ_{-θ_0 g} U) = θ_j(g) D̄_j(U) θ_j(g)⁻¹` for every configuration `U`: the averaged
+configuration is translated (`MultiscaleAverages.Mpow_translate`) and `D_V` is covariant
+(`isTranslationCovariant_covariantDerivative`). -/
+theorem isTranslationCovariant_levelGaugeAction {j : ℕ} (hj : j ≤ k)
+    (θ : ∀ i, K →+ Site (nn h m k i)) (hθ : ∀ i < j, ∀ a, up h m k i (θ (i + 1) a) = θ i a) :
+    IsTranslationCovariant (θ 0) (siteTranslationRep (θ j) hG) (bondTranslationRep (θ j) hG)
+      fun U ↦ levelGaugeAction hG h m k inN log U j :=
+  ⟨fun g U ↦ by
+    have hM := Mpow_translate h m k inN log hj (fun i ↦ θ i (-g.toAdd))
+      (fun i hi ↦ hθ i hi _) U j le_rfl
+    simp only [map_neg] at hM
+    change covariantDerivative hG _ (Mpow h m k inN log (translate U (-θ 0 g.toAdd)) j) = _
+    rw [hM]
+    exact (isTranslationCovariant_covariantDerivative hG (θ j) _).apply_translate g _⟩
+
+omit [NeZero N] in
+/-- **The step `Q̃_j` is covariant under the translations of the levels** (Supplement
+`S-sec:symbols`, "Cosets"; Core `lem:average`(iv), `prop:relative-average`): for translations
+`θ_i` of the levels `T^{(i)}`, `i ≤ j + 1 ≤ k`, which the steps carry to each other,
+`Q̃_j(θ_{-θ_0 g} U) = θ_{j+1}(g) Q̃_j(U) θ_j(g)⁻¹` for every configuration `U`: the averaged
+configuration is translated (`MultiscaleAverages.Mpow_translate`) and so is the linear part of the
+relative average (`MultiscaleAverages.Qstep_translate`). -/
+theorem isTranslationCovariant_levelStep {j : ℕ} (hj : j < k) (θ : ∀ i, K →+ Site (nn h m k i))
+    (hθ : ∀ i ≤ j, ∀ a, up h m k i (θ (i + 1) a) = θ i a) :
+    IsTranslationCovariant (θ 0) (bondTranslationRep (θ j) hG) (bondTranslationRep (θ (j + 1)) hG)
+      fun U ↦ levelStep hG h m k inN log U j := by
+  refine ⟨fun g U ↦ eq_linHom_apply_iff.2 ?_⟩
+  have hM := Mpow_translate h m k inN log hj.le (fun i ↦ θ i (-g.toAdd))
+    (fun i hi ↦ hθ i hi.le _) U j le_rfl
+  simp only [map_neg] at hM
+  rw [levelStep, levelStep, hM]
+  refine compressForm1L2_comp_bondTranslationRep (θ j) (θ (j + 1)) g fun B ↦ ?_
+  have e := Qstep_translate h m k hj (θ (j + 1) (-g.toAdd)) (Mpow h m k inN log U j) B
+  rw [hθ j le_rfl] at e
+  simp only [map_neg] at e
+  simp only [LinearMap.coe_restrictScalars, LinearMap.smul_apply]
+  rw [show (fun μ x ↦ B μ (θ j g.toAdd + x)) = translateForm (-θ j g.toAdd) B by
+    funext μ x; rw [translateForm_apply, sub_neg_eq_add, add_comm x], e]
+  funext μ x
+  rw [Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, translateForm_apply,
+    sub_neg_eq_add, add_comm x]
+
+omit [NeZero N] in
+/-- **The composite `Q_j = Q̃_{j-1} ⋯ Q̃_0` of the steps is covariant under the translations of the
+levels** (`isTranslationCovariant_levelStep`, `IsTranslationCovariant.comp`), for `j ≤ k`. -/
+theorem isTranslationCovariant_seqComp_levelStep {j : ℕ} (hj : j ≤ k)
+    (θ : ∀ i, K →+ Site (nn h m k i)) (hθ : ∀ i < j, ∀ a, up h m k i (θ (i + 1) a) = θ i a) :
+    IsTranslationCovariant (θ 0) (bondTranslationRep (θ 0) hG) (bondTranslationRep (θ j) hG)
+      fun U ↦ seqComp (levelStep hG h m k inN log U) j := by
+  induction j with
+  | zero => exact IsTranslationCovariant.one _ _
+  | succ j ih =>
+    exact (isTranslationCovariant_levelStep hG (by omega) θ fun i hi ↦ hθ i (by omega)).comp
+      (ih (by omega) fun i hi ↦ hθ i (by omega))
+
 /-- **The data of the levels at a translated configuration are conjugate to those at `U`**
 (Supplement `S-sec:symbols`, "Cosets": "every operator above is a translation-covariant function of
 the background"; Core `lem:average`(iv)): for translations `θ_i` of the levels `T^{(i)}`,
@@ -214,9 +277,9 @@ the background"; Core `lem:average`(iv)): for translations `θ_i` of the levels 
 of the levels at the translate `θ_{θ_0 a} U` are conjugate to those at `U` by the translations
 `θ_{-θ_i a}` of the forms of the levels, which commute with the translations `T_p` of the cosets of
 any family `ψ` of translations of the levels. The averaged configurations are translated,
-`M^i(θ_{θ_0 a} U) = θ_{θ_i a} M^i(U)` (`MultiscaleAverages.Mpow_translate`), and `h`, `D_V`,
-`Q(V)` are covariant (`isTranslationCovariant_gaugeInvariantHessian`,
-`isTranslationCovariant_covariantDerivative`, `MultiscaleAverages.Qstep_translate`). This holds at
+`M^i(θ_{θ_0 a} U) = θ_{θ_i a} M^i(U)` (`MultiscaleAverages.Mpow_translate`), and `h`, `D̄_i`,
+`Q̃_i` are covariant (`isTranslationCovariant_gaugeInvariantHessian`,
+`isTranslationCovariant_levelGaugeAction`, `isTranslationCovariant_levelStep`). This holds at
 every configuration, for every domain and logarithm of the averages. -/
 theorem isLevelConjugate_translate {J : ℕ} (hJ : J ≤ k) (θ : ∀ i, K →+ Site (nn h m k i))
     (hθ : ∀ i < J, ∀ a, up h m k i (θ (i + 1) a) = θ i a) (U : Config N (nn h m k 0)) (a : K) :
@@ -227,7 +290,6 @@ theorem isLevelConjugate_translate {J : ℕ} (hJ : J ≤ k) (θ : ∀ i, K →+ 
       (levelStep hG h m k inN log U) (levelStep hG h m k inN log (translate U (θ 0 a))) := by
   set g : Multiplicative K := .ofAdd (-a)
   have hg (i : ℕ) : -θ i g.toAdd = θ i a := by rw [toAdd_ofAdd, map_neg, neg_neg]
-  have hM := Mpow_translate h m k inN log hJ (fun i ↦ θ i a) (fun i hi ↦ hθ i hi a) U
   refine ⟨fun i ↦ (isUnitary_bondTranslationRep (φ := θ i) (hG := hG)).linearIsometryEquiv g,
     fun i ↦ (isUnitary_siteTranslationRep (φ := θ i) (hG := hG)).linearIsometryEquiv g,
     fun i _ ↦
@@ -239,28 +301,15 @@ theorem isLevelConjugate_translate {J : ℕ} (hJ : J ≤ k) (θ : ∀ i, K →+ 
       ((isTranslationCovariant_gaugeInvariantHessian hG (θ 0)).apply_translate g U)
     rw [hg] at e
     exact LinearMap.congr_fun e x
-  · rw [levelStep, levelStep, hM i hi.le]
-    simp only [IsUnitary.linearIsometryEquiv_apply]
-    set T := (((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k i (Mpow h m k inN log U i)).restrictScalars ℝ
-    set T' := (((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k i
-      (translate (Mpow h m k inN log U i) (θ i a))).restrictScalars ℝ
-    have hT (B : Form1 N (nn h m k i)) :
-        T' (fun μ x ↦ B μ (θ i g.toAdd + x)) = fun μ x ↦ T B μ (θ (i + 1) g.toAdd + x) := by
-      have e := Qstep_translate h m k (hi.trans_le hJ) (θ (i + 1) a) (Mpow h m k inN log U i) B
-      rw [hθ i hi] at e
-      simp only [T, T', LinearMap.coe_restrictScalars, LinearMap.smul_apply]
-      rw [show (fun μ x ↦ B μ (θ i g.toAdd + x)) = translateForm (θ i a) B by
-        funext μ x; rw [translateForm_apply, ← hg i, sub_neg_eq_add, add_comm x], e]
-      funext μ x
-      rw [Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, translateForm_apply,
-        ← hg (i + 1), sub_neg_eq_add, add_comm x]
-    have e := LinearMap.congr_fun
-      (compressForm1L2_comp_bondTranslationRep (hG := hG) (θ i) (θ (i + 1)) g hT) x
-    rwa [LinearMap.comp_apply, LinearMap.comp_apply] at e
-  · have e := eq_linHom_apply_iff.1
-      ((isTranslationCovariant_covariantDerivative hG (θ i)
-        (((2 * h + 1 : ℕ) : ℂ) ^ i)).apply_translate g (Mpow h m k inN log U i))
-    rw [hg, ← hM i hi] at e
+  · have e := eq_linHom_apply_iff.1 ((isTranslationCovariant_levelStep hG (inN := inN)
+      (log := log) (hi.trans_le hJ) θ
+      fun i' hi' ↦ hθ i' (by omega)).apply_translate g U)
+    rw [hg] at e
+    exact LinearMap.congr_fun e x
+  · have e := eq_linHom_apply_iff.1 ((isTranslationCovariant_levelGaugeAction hG (inN := inN)
+      (log := log) (hi.trans hJ) θ
+      fun i' hi' ↦ hθ i' (by omega)).apply_translate g U)
+    rw [hg] at e
     exact LinearMap.congr_fun e y
 
 end Translation
