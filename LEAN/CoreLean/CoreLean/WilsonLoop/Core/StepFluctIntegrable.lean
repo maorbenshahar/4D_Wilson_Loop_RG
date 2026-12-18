@@ -51,10 +51,15 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
 * `ZeroCouplingSetting.eventually_mem_chainRegularLevel_expChart` (`thm:minimiser`(i),
   `def:minimal`): `U_{j+1}(e^{iB})` is a regular configuration of its level, with the data
   `e^{iB}`, for `B` near `0`.
-* Sorried, with their labels: `ZeroCouplingSetting.eventually_mapsTo_chainRegularLevel` (Core
-  `prop:space-stability`(ii), `lem:restriction`, `def:pair-space`(iv)): the moves keep the
-  configurations regular; `ZeroCouplingSetting.eventually_measurable_chainMovedExponent`
-  (`def:regular-terms`): the moved exponents are Borel there.
+* `ZeroCouplingSetting.eventually_mapsTo_chainRegularLevel` (Core `lem:restriction`,
+  `prop:space-stability`(ii)): the moves keep the configurations regular, from the margin `L⁻²`
+  of the critical configurations and the move of the minimiser.
+* Sorried, with their labels:
+  `ZeroCouplingSetting.eventually_chainMovedMinimiser_mem_chainRegularLevel` (Core
+  `thm:background-field`(iii), `lem:support-moved-minimiser`): the moved minimiser stays within
+  `O(t)` of the minimal configuration of the averages;
+  `ZeroCouplingSetting.eventually_measurable_chainMovedExponent` (`def:regular-terms`): the moved
+  exponents are Borel at the regular configurations.
 
 ## Implementation notes
 
@@ -69,8 +74,9 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
 * **The chain is that of the regular configurations** (`torusRegularLevel`, the Lean form of
   `def:pair-space` at the critical configurations).  Its analytic fields are proved from the
   regularity with constants uniform in the logarithm radius `r` where a block size is needed, the
-  regime not controlling `r`; what is open is that the moves keep the configurations regular and
-  that the moved exponents are Borel there.
+  regime not controlling `r`; what is open is the move of the minimiser
+  (`eventually_chainMovedMinimiser_mem_chainRegularLevel`), the regularity of the averages
+  (`exists_isRegularData_ofLayer_fieldAverage`) and that the moved exponents are Borel.
 * **The measurability of the integrals of the earlier steps** in their data is that of an integral
   against the Gaussian measures of a measurable family of forms
   (`Measurable.integral_gaussianOfForm`); `eventually_measurable_chainMovedExponent` attaches
@@ -558,43 +564,111 @@ abbrev chainMovedMinimiser (n m j : ℕ) (hj : j + 1 ≤ (P.chainScales n m).k) 
       Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g
       (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A)
 
+/-- **The moved minimiser stays near the minimal configuration of the averages** (Core,
+`thm:background-field`(iii), `lem:support-moved-minimiser`, `thm:fluctuation-coordinates`(i);
+`prop:space-stability`(ii) with `ρ = O(t)`), in the regime: there are numbers `C > 0` and `c > 0`
+such that on every torus of the chain which admits the step `n + 1`, at every level
+`j + 1 ≤ n + 1`, for every regular configuration `U` of the level `j + 1` with the constant `c`
+whose minimal configuration `U_j(M^j U)` of the order `j` lies in `𝔘(α)`, `0 ≤ α ≤ c`, the moved
+minimiser `U_j(A)` of every fluctuation with `g ‖A(b)‖ ≤ t`, `0 ≤ t ≤ c`, is a regular
+configuration of the level `j` with the constant `α + C t`.
+
+**Open.**  The moved minimiser is the minimal configuration `U_j(e^{iB'} M^j U)` of the moved data,
+`B' = B'(gA)` the coordinate of the fluctuation at the reference field `V^{(j)} = M^j(U)`, of size
+`O(t)` (`thm:fluctuation-coordinates`(i)).  By `lem:support-moved-minimiser` it is
+`(e^{i a₀ 𝒜_{B'}} U_j(M^j U))^{u_{B'}}` with `‖𝒜_{B'}‖_{∞,*} ≤ C_mm ‖B'‖_∞`, so that its
+plaquettes and its current differ from those of `U_j(M^j U)` by `O(t)` in the units of
+`def:regular-fields` (the plaquettes and the norm of the current being gauge invariant); it is the
+minimal configuration of its own averages, which are its data `e^{iB'} M^j U`, regular for `t`
+and `α` small (`exists_isRegularData_ofLayer_fieldAverage`, `def:minimal`). -/
+theorem eventually_chainMovedMinimiser_mem_chainRegularLevel :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t α : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c → 0 ≤ α →
+      α ≤ c → ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
+      SupportField.restrict Finset.univ
+          (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.le_of_succ_le hj)
+            (fieldAverage (P.chainScales n m) P.isLogRadius j (Nat.le_of_succ_le hj) U)) ∈
+        regularFields (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j
+          (Nat.le_of_succ_le hj)) Finset.univ G.lieInput_of_compactSpace α →
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+        P.chainMovedMinimiser n m j hj g U A ∈
+          P.chainRegularLevel n m (α + C * t) j (Nat.le_of_succ_le hj) :=
+  sorry
+
 /-- **The moves of the fluctuations keep the configurations regular** (Core,
 `thm:background-field`, `lem:support-moved-minimiser`, `lem:critical-membership`,
-`prop:space-stability`(ii), `lem:restriction`, `def:pair-space`(iv); the Lean form at the critical
+`lem:restriction`, `prop:space-stability`(ii), `def:pair-space`(iv); the Lean form at the critical
 configurations of the tori of the chain): in the regime there is a number `α₀ > 0` such that for
 every regular constant `0 < α ≤ α₀` there is a threshold `ε > 0` for which, on every torus of the
 chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1`, the moved minimiser `U_j(A)`
 of a regular configuration `U` of the level `j + 1` is a regular configuration of the level `j`,
 for every fluctuation with `g ‖A(b)‖ ≤ t ≤ ε`.
 
-**Open.**  The route is an `L⁻²` margin at the critical configurations and the Lipschitz
-dependence of the minimiser on its data.
-* *The margin.*  The configuration `U` is critical and lies in `𝔘(α)` of the level `j + 1`, so its
-  plaquettes are at most `α (a₀/a_{j+1})² = L⁻² α (a₀/a_j)²` and its current at most
-  `L⁻³ α a_j⁻³`: read at the scale `j` it lies in `𝔘(L⁻² α)` (`lem:restriction`; at a critical
-  configuration the factor `a_m/a_j` of `def:pair-space`(iv) is `(a_m/a_j)²`,
-  `lem:critical-membership`).
-* *The move.*  The moved minimiser `U_j(A)` is the minimal configuration of the data `M^j(U)` moved
-  by `e^{iB'(gA)}`, `U` being the minimal configuration of the data `M^j(U)` of the order `j`.  By
-  `thm:background-field` and `lem:support-moved-minimiser` it differs from `U` by `O(B₃ g ‖A‖_∞)`
-  in the norms of `def:pair-space`(i) (`prop:space-stability`(ii) with `ρ = O(t)`), so that it is a
-  critical configuration in `𝔘(L⁻² α + O(B₃ t))`.
-* *The restore step.*  `CriticalRegularBound` (`Core/CriticalRegular.lean`,
-  `lem:critical-regular`) brings a critical configuration of `𝔘(ε₀)` for data regular with a
-  constant `ε₁` into `𝔘(max {B ε₁, ε₀/2})`; with the margin it puts `U_j(A)` in `𝔘(α)` for
-  `t ≤ ε(α)`, at every level, which is the uniformity of `α₀` in `n`, `m` and `j`.
-The data alone do not close the induction: the minimal configuration of data regular with the
-constant `ε` lies in `𝔘(B₃ ε)` only, and `L⁻² B₃` need not be small (the remark after
-`def:pair-space`); nor do the sup-norm bounds of `lem:minimal-sums`(ii), whose constant
-`2 C'_3 B_6 ≥ 1` compounds under the moves. -/
+The route is an `L⁻²` margin at the critical configurations and the Lipschitz dependence of the
+minimiser on its data:
+* *the margin*: the minimal configuration `U_j(M^j U)` of the averages of `U` is a gauge transform
+  of `U` (`eventually_torusBackground_fieldAverage_mem_orbit`, `prop:comparison`(i), the averages
+  of `U` being regular data, `exists_isRegularData_ofLayer_fieldAverage`), so it lies in
+  `𝔘(α/L²)` of the level `j` (`mem_regularFields_torus_of_mem_orbit`, `lem:restriction`); at the
+  level `0` it is `U` itself;
+* *the move*: `U_j(A)` is a regular configuration of the level `j` with the constant
+  `α/L² + C t` (`eventually_chainMovedMinimiser_mem_chainRegularLevel`), which is at most `α` for
+  `t ≤ α/(2C)`, since `L ≥ 2`.
+No restoring step is needed (`lem:critical-regular` would not give one: its bound `B_lc ε₁`
+at data regular with `ε₁ ≈ 2 L⁻² α` is below `α` only if `B_lc ≤ L²/2`). -/
 theorem eventually_mapsTo_chainRegularLevel :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → t ≤ ε →
       ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
       ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
-        P.chainMovedMinimiser n m j hj g U A ∈ P.chainRegularLevel n m α j (Nat.le_of_succ_le hj) :=
-  sorry
+        P.chainMovedMinimiser n m j hj g U A ∈
+          P.chainRegularLevel n m α j (Nat.le_of_succ_le hj) := by
+  filter_upwards [eventually_torusBackground_fieldAverage_mem_orbit,
+    eventually_chainMovedMinimiser_mem_chainRegularLevel]
+    with P ⟨εo, hεo, horbit⟩ ⟨C, hC, c, hc, hmove⟩
+  obtain ⟨c₁, hc₁, hreg⟩ :=
+    exists_isRegularData_ofLayer_fieldAverage G.lieInput_of_compactSpace P.isLogRadius L
+  have hL2 : (4 : ℝ) ≤ (L : ℝ) ^ 2 := by
+    have : (3 : ℝ) ≤ L := by exact_mod_cast P.three_le_L
+    nlinarith
+  refine ⟨min c (min c₁ (εo / 2)), lt_min hc (lt_min hc₁ (half_pos hεo)),
+    fun α hα hαα₀ ↦ ⟨min c (α / (2 * C)), lt_min hc (div_pos hα (by positivity)),
+      fun n m hm j hj g t hg ht U hU A hA ↦ ?_⟩⟩
+  have hαc : α ≤ c := hαα₀.trans (min_le_left _ _)
+  have hαc₁ : α ≤ c₁ := hαα₀.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hαo : 2 * α ≤ εo := by
+    have := hαα₀.trans ((min_le_right _ _).trans (min_le_right _ _))
+    linarith
+  have hαL : α / (L : ℝ) ^ 2 ≤ α / 4 := div_le_div_of_nonneg_left hα.le (by norm_num) hL2
+  -- the margin: `U_j(M^j U)` lies in `𝔘(α/L²)` of the level `j`
+  have hbase : SupportField.restrict Finset.univ
+      (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+        Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.le_of_succ_le hj)
+        (fieldAverage (P.chainScales n m) P.isLogRadius j (Nat.le_of_succ_le hj) U)) ∈
+      regularFields (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j
+        (Nat.le_of_succ_le hj)) Finset.univ G.lieInput_of_compactSpace (α / (L : ℝ) ^ 2) := by
+    rcases Nat.eq_zero_or_pos j with rfl | hj1
+    · rw [torusBackground_zero_fieldAverage]
+      exact regularFields_torus_succ_subset hj hα.le hU.2
+    · have hdata := hreg rfl hj hα.le hαc₁ U hU.2
+      have ho := horbit n m hm (j + 1) hj j (Nat.le_succ j) hj1 _ (hdata.mono hαo)
+      rw [hU.1] at ho
+      exact mem_regularFields_torus_of_mem_orbit hj hα.le hU.2 ho
+  -- the move
+  have h := hmove n m hm j hj g (max t 0) (α / (L : ℝ) ^ 2) hg (le_max_right _ _)
+    (max_le (ht.trans (min_le_left _ _)) hc.le) (by positivity)
+    (hαL.trans (by linarith)) U (torusRegularLevel_mono hαc _ hU) hbase A
+    (fluctDomain_mono (le_max_left _ _) hA)
+  refine torusRegularLevel_mono ?_ _ h
+  have htα : C * max t 0 ≤ α / 2 := by
+    have : max t 0 ≤ α / (2 * C) :=
+      max_le (ht.trans (min_le_right _ _)) (div_pos hα (by positivity)).le
+    calc C * max t 0 ≤ C * (α / (2 * C)) := mul_le_mul_of_nonneg_left this hC.le
+      _ = α / 2 := by field_simp
+  linarith
 
 /-- **The moved exponents of the steps are Borel at the regular configurations** (Core,
 `thm:small-field-step`(iii) at the earlier steps, `def:regular-terms`: the old terms are analytic

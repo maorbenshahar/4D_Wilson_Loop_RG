@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BondsInEmpty
 import CoreLean.WilsonLoop.Core.JacobianFactor
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
@@ -43,6 +44,12 @@ torus and the level:
   real and invertible and `z^{(j)} ≤ (L^{3d} e^{d/3})^{#𝖼}` there.
 * `CoreLean.WilsonLoop.exists_isCoordinateSetting_torusReference`: the reference field of the step
   is a setting of the coordinates there.
+* `CoreLean.WilsonLoop.regularFields_torus_succ_subset`,
+  `CoreLean.WilsonLoop.mem_regularFields_torus_of_mem_orbit` (`lem:restriction`): a regular field
+  of the order `p + 1`, and its transforms by `𝒢_𝐁` of the order `p`, are regular for the order
+  `p` with the constant `α/L²`.
+* Sorried: `CoreLean.WilsonLoop.exists_isRegularData_ofLayer_fieldAverage`
+  (`prop:regular-averages`(ii)): the averages of a regular field are regular data.
 
 ## Implementation notes
 
@@ -67,7 +74,8 @@ torus and the level:
 ## References
 
 * Core `def:pair-space`, `lem:critical-membership`, `def:regular-fields`, `thm:unit-lattice`(i),
-  (ii), `prop:unit-linearising`(iv), `lem:jacobian-factor`(ii), (iv), `thm:small-field-step`(iii).
+  (ii), `prop:unit-linearising`(iv), `lem:jacobian-factor`(ii), (iv), `thm:small-field-step`(iii),
+  `lem:restriction`, `prop:regular-averages`(ii).
 -/
 
 open Filter MeasureTheory Finset
@@ -152,6 +160,105 @@ theorem torusGaussForm_fieldAverage {α : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k} {U
       unitRealForm hG (torusUnitData hG S e he R r n hn U.toConfig)
         (torusStepSets S e he R n hn).starBonds := by
   rw [torusGaussForm, hU.1]
+
+/-! ### The restriction to the coarser level -/
+
+omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
+/-- **A regular field of the torus sequence of the order `p + 1` is regular for the order `p`, with
+the constant `α/L²`** (Core, `lem:restriction`, the bounds of the plaquettes and of the current,
+read on the torus sequences): its plaquettes are at most `α (a₀/a_{p+1})² = L⁻² α (a₀/a_p)²` and
+its current at most `α a_{p+1}⁻³ = L⁻³ α a_p⁻³`, while the conditions of the order `p` are read
+at the scales `j ≤ p`, where `a_j ≤ a_p`.  This is the margin of the critical configurations in
+which the moves of the fluctuations take place (the remark after `lem:critical-membership`). -/
+theorem regularFields_torus_succ_subset {p : ℕ} (hp : p + 1 ≤ S.k) {W : Finset (Site S.size)}
+    {α : ℝ} (hα : 0 ≤ α) :
+    regularFields (DomainSeq.torus S e he R (p + 1) hp) W hG α ⊆
+      regularFields (DomainSeq.torus S e he R p (Nat.le_of_succ_le hp)) W hG (α / S.L ^ 2) := by
+  have hL : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
+  have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
+  have hap := S.spacing_pos p
+  -- `a_{p+1} = L a_p`
+  have hsp : S.spacing (p + 1) = S.L * S.spacing p := by
+    have h := S.spacing_div_spacing (p + 1) p
+    rw [show ((p + 1 : ℕ) : ℤ) - p = 1 by push_cast; ring, zpow_one,
+      div_eq_iff hap.ne'] at h
+    exact h
+  rintro U ⟨h1, h2⟩
+  refine ⟨fun j hj q hq ↦ ?_, fun j hj b hb hbj ↦ ?_⟩
+  · rcases le_or_gt j p with hjp | hjp
+    · rw [DomainSeq.torus_Ω_of_le hjp] at hq
+      have h := h1 (p + 1) hp q (by rwa [DomainSeq.torus_Ω_of_le le_rfl])
+      have haj := S.spacing_pos j
+      have hmono : (S.spacing 0 / S.spacing p) ^ 2 ≤ (S.spacing 0 / S.spacing j) ^ 2 :=
+        pow_le_pow_left₀ (div_nonneg (S.spacing_pos 0).le hap.le)
+          (div_le_div_of_nonneg_left (S.spacing_pos 0).le haj (S.spacing_monotone hjp)) 2
+      calc (plaqDev (U.extend 1) q : ℝ) ≤ α * (S.spacing 0 / S.spacing (p + 1)) ^ 2 := h
+        _ = α / S.L ^ 2 * (S.spacing 0 / S.spacing p) ^ 2 := by
+          rw [← S.spacing_zero_div_succ_sq_mul p]
+          field_simp
+        _ ≤ α / S.L ^ 2 * (S.spacing 0 / S.spacing j) ^ 2 := by gcongr
+    · rw [DomainSeq.torus_Ω_of_lt hjp, inter_empty, plaquettesIn_empty] at hq
+      exact absurd hq (notMem_empty _)
+  · rcases le_or_gt j p with hjp | hjp
+    · rw [DomainSeq.torus_Ω_of_le hjp] at hbj
+      have h := h2 (p + 1) hp b hb (by rwa [DomainSeq.torus_Ω_of_le le_rfl])
+      have haj := S.spacing_pos j
+      have h3 : S.spacing j ^ 3 ≤ S.L * S.spacing p ^ 3 :=
+        (pow_le_pow_left₀ haj.le (S.spacing_monotone hjp) 3).trans (le_mul_of_one_le_left
+          (by positivity) hL1)
+      calc ‖current (S.spacing 0 : ℂ) hG (U.extend 1).toConfig b.1 b.2‖
+          ≤ α / S.spacing (p + 1) ^ 3 := h
+        _ = α / S.L ^ 2 / (S.L * S.spacing p ^ 3) := by
+          rw [hsp, div_div]
+          ring
+        _ ≤ α / S.L ^ 2 / S.spacing j ^ 3 :=
+          div_le_div_of_nonneg_left (by positivity) (by positivity) h3
+    · rw [DomainSeq.torus_Ω_of_lt hjp, bondsIn_empty] at hbj
+      exact absurd hbj (notMem_empty _)
+
+omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
+/-- **The transforms by `𝒢_𝐁` of the order `p` of a regular field of the order `p + 1` are regular
+for the order `p`, with the constant `α/L²`** (`regularFields_torus_succ_subset`, the regular fields
+being gauge invariant, `gauge_mem_regularFields`).  With the nesting of the minimal configurations
+(`restrict_torusBackground_fieldAverage_mem_orbit`), it places the minimal configuration
+`U_p(M^p U)` of the averages of a regular configuration `U` of the level `p + 1` in `𝔘(α/L²)` of
+the level `p`. -/
+theorem mem_regularFields_torus_of_mem_orbit {p : ℕ} (hp : p + 1 ≤ S.k) {α : ℝ} (hα : 0 ≤ α)
+    {U U' : SupportField G (univ : Finset (Site S.size))}
+    (hU : U ∈ regularFields (DomainSeq.torus S e he R (p + 1) hp) univ hG α)
+    (h : U' ∈ MulAction.orbit
+      ((DomainSeq.torus S e he R p (Nat.le_of_succ_le hp)).detGauges G) U) :
+    U' ∈ regularFields (DomainSeq.torus S e he R p (Nat.le_of_succ_le hp)) univ hG
+      (α / S.L ^ 2) := by
+  obtain ⟨u, -, rfl⟩ := DomainSeq.mem_orbit_detGauges_iff.1 h
+  exact gauge_mem_regularFields (regularFields_torus_succ_subset hp hα hU) u
+
+omit [NeZero N] [NeZero R] in
+/-- At the level `0`, the minimal configuration `U_0(M^0 U)` of the averages of `U` is `U`. -/
+theorem torusBackground_zero_fieldAverage (h : 0 ≤ S.k) (U : GField G S.size) :
+    torusBackground hr hG S e he R a₀v a₁v 0 h (fieldAverage S hr 0 h U) = U := by
+  rw [torusBackground_zero, fieldAverage, averagePow_zero, id]
+  exact (GField.cast_cast (n' := S.cellNum 0) _ _ U).trans rfl
+
+variable (hG) in
+/-- **The averages of a regular field are regular data** (Core, `prop:regular-averages`(ii) at
+`i = 0`, `j = p`): there is a number `c > 0`, depending on `L`, `G` and `r` only, such that for
+every torus with the scale factor `L`, every order `p ≤ k` and every field `U` in `𝔘(α)` of the
+torus sequence of the order `p`, `0 ≤ α ≤ c`, the average `M^p(U)` on the layer `p` is a datum
+regular with the constant `2α`: its plaquettes are at most `α + 2 C₀ α² ≤ 2α`.
+
+**Open.**  The bound of the plaquettes of `M^p(U)` near a bond is
+`Scales.plaqBoundHS_fieldAverage_blockPair_of_cells` (`Core/AveragePlaquettes.lean`, in the
+Hilbert–Schmidt norm, for `α ≤ c₂`); what remains is to read it at every plaquette of the layer,
+in the deviation `plaqDev` of the data (`dataPlaqField`, which on the torus sequence is the datum
+of the layer `p` itself). -/
+theorem exists_isRegularData_ofLayer_fieldAverage (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {p : ℕ}
+      (hp : p ≤ S.k) {α : ℝ}, 0 ≤ α → α ≤ c → ∀ U : GField G S.size,
+      SupportField.restrict univ U ∈ regularFields (DomainSeq.torus S e he R p hp) univ hG α →
+      IsRegularData hr (DomainSeq.torus S e he R p hp) univ
+        (Data.ofLayer p (fieldAverage S hr p hp U)) (2 * α) := by
+  sorry
 
 /-! ### The form `Γ` -/
 
