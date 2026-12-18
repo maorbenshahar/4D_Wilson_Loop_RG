@@ -116,7 +116,8 @@ theorem currentRemainder_zero_right (U : Config N n) : currentRemainder a hG U 0
 plaquettes `p_{νμ}(y)`, `y ∈ {x, x - ae_ν}`, have `|𝐔(∂p) - 1| ≤ h ≤ c₆ = (48√N)⁻¹`, whose
 transports change the operator norm by a factor of at most `2`, at which `𝐀` has norms at most
 `m₀` with `|a|m₀ ≤ c₆` and the differences `D_𝐔𝐀` norms at most `m₁`,
-`‖𝐅(𝐔, 𝐀)(b)‖ ≤ C₈((m₀ + |a|m₁)(m₁ + |a|⁻²h) + m₀³)` with `C₈ = 512N`.  This is upstream's
+`‖𝐅(𝐔, 𝐀)(b)‖ ≤ 512N((m₀ + |a|m₁)(m₁ + |a|⁻²h) + m₀³)`, which is the bound with the Core's
+`C₈ = 1024N` and better.  This is upstream's
 `CoreLean.current_remainder`, stated for `currentRemainder`. -/
 theorem norm_currentRemainder_le [NeZero N] [NeZero n] (ha : a ≠ 0) (U : Config N n)
     (hU : ∀ μ x, U μ x ∈ G.complexified) (A : Form1 N n) (hA : ∀ μ x, A μ x ∈ G.lieC)

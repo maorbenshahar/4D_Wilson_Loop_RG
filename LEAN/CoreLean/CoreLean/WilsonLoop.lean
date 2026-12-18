@@ -662,6 +662,7 @@ import CoreLean.WilsonLoop.Core.SiteSets
 import CoreLean.WilsonLoop.Core.SmallCubeAverages
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Core.SmallOn
+import CoreLean.WilsonLoop.Core.SpaceStability
 import CoreLean.WilsonLoop.Core.StageCascade
 import CoreLean.WilsonLoop.Core.StageCovariance
 import CoreLean.WilsonLoop.Core.StageData
