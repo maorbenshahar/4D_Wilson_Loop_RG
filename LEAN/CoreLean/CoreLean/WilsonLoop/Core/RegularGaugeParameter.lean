@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+import CoreLean.WilsonLoop.Core.SequenceTranslation
 import CoreLean.WilsonLoop.Core.StepOperators
 
 /-!
@@ -30,6 +31,8 @@ formalisation; the source works on the coset spaces directly.
 
 ## Main statements
 
+* `CoreLean.SequenceOperators.sumConst_translateForm0`, `sumConst_translateForm0_eq`: `Σ` commutes
+  with the translations of the `0`-forms and is invariant under them.
 * `CoreLean.SequenceOperators.pairForm0_star_lap_add_sumConst_one`,
   `eq_zero_of_pairForm0_star_lap_add_sumConst_one`, `isUnit_ckern_lap_add_sumConst_one`: at
   `U = 1` the compressed `D^*D + Σ` is definite, hence invertible.
@@ -77,6 +80,22 @@ def sumConst : Module.End ℂ (Form0 N n) where
 @[simp]
 theorem sumConst_apply (l : Form0 N n) (y : Site n) : sumConst l y = ∑ x, l x :=
   rfl
+
+open StraightExtension in
+/-- **`Σ` commutes with the translations of the `0`-forms**: the sum is invariant. -/
+theorem sumConst_translateForm0 (t : Site n) (l : Form0 N n) :
+    sumConst (translateForm0 t l) = translateForm0 t (sumConst l) := by
+  funext y
+  simp only [sumConst_apply, translateForm0_apply]
+  exact Equiv.sum_comp (Equiv.subRight t) l
+
+open StraightExtension in
+/-- **`Σ` is invariant under the translations of the `0`-forms.** -/
+theorem sumConst_translateForm0_eq (t : Site n) (l : Form0 N n) :
+    sumConst (translateForm0 t l) = sumConst l := by
+  funext y
+  simp only [sumConst_apply, translateForm0_apply]
+  exact Equiv.sum_comp (Equiv.subRight t) l
 
 /-- **The form of `Σ` on `(λ^*, λ)`**: `⟨λ^*, Σ λ⟩ = a⁴ tr((Σ_x λ(x))^* Σ_x λ(x))`. -/
 theorem pairForm0_star_sumConst (a : ℂ) (l : Form0 N n) :

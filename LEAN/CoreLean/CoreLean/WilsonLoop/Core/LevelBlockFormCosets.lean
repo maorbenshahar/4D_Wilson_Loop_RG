@@ -28,10 +28,6 @@ translates of `v` vanishes (`Representation.sum_ker_apply_eq_zero_of_mem_blochBl
 
 ## Main statements
 
-* `StraightExtension.translateForm0Rep`, `StraightExtension.translateFormRep`: the translations
-  of the `0`- and `1`-forms as representations of the group of the sites.
-* `SequenceOperators.sumConst_translateForm0`, `SequenceOperators.sumConst_translateForm0_eq`:
-  `Σ` commutes with the translations and is invariant under them.
 * `UnitFormData.proj_lieForm_starRep`: the chart intertwines the translations of the star bonds
   with the pull-back of the forms along the translations.
 * `blockOperatorOf_stepG1Reg_torusUnitData_apply_eq`,
@@ -58,87 +54,10 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-! ### The translations as a group action, and `Σ` -/
-
-namespace StraightExtension
-
-variable {n : ℕ}
-
-/-- The translations of the `0`-forms compose as the sites add. -/
-theorem translateForm0_add (t t' : Site n) (l : Form0 N n) :
-    translateForm0 (t + t') l = translateForm0 t (translateForm0 t' l) := by
-  funext z
-  simp only [translateForm0_apply, sub_add_eq_sub_sub_swap, sub_right_comm]
-
-/-- The translations of the `1`-forms compose as the sites add. -/
-theorem translateForm_add (t t' : Site n) (B : Form1 N n) :
-    translateForm (t + t') B = translateForm t (translateForm t' B) := by
-  funext ρ z
-  simp only [translateForm_apply, sub_add_eq_sub_sub_swap, sub_right_comm]
-
-variable (N n) in
-/-- **The translations of the `0`-forms as a representation** of the group of the sites,
-`t ↦ (λ ↦ λ(· - t))`. -/
-def translateForm0Rep : Representation ℂ (Multiplicative (Site n)) (Form0 N n) where
-  toFun t := (translateForm0 t.toAdd).toLinearEquiv.toLinearMap
-  map_one' := LinearMap.ext fun l ↦ funext fun z ↦ by simp
-  map_mul' t t' := LinearMap.ext fun l ↦ translateForm0_add _ _ l
-
-@[simp]
-theorem translateForm0Rep_apply (t : Multiplicative (Site n)) (l : Form0 N n) :
-    translateForm0Rep N n t l = translateForm0 t.toAdd l :=
-  rfl
-
-variable (N n) in
-/-- **The translations of the `1`-forms as a representation** of the group of the sites,
-`t ↦ (B ↦ B(· - t))`. -/
-def translateFormRep : Representation ℂ (Multiplicative (Site n)) (Form1 N n) where
-  toFun t := (translateForm t.toAdd).toLinearEquiv.toLinearMap
-  map_one' := LinearMap.ext fun B ↦ funext fun ρ ↦ funext fun z ↦ by simp
-  map_mul' t t' := LinearMap.ext fun B ↦ translateForm_add _ _ B
-
-@[simp]
-theorem translateFormRep_apply (t : Multiplicative (Site n)) (B : Form1 N n) :
-    translateFormRep N n t B = translateForm t.toAdd B :=
-  rfl
-
-end StraightExtension
-
-namespace SequenceOperators
-
-open StraightExtension
-
-variable {n : ℕ} [NeZero n]
-
-/-- **`Σ` commutes with the translations of the `0`-forms**: the sum is invariant. -/
-theorem sumConst_translateForm0 (t : Site n) (l : Form0 N n) :
-    sumConst (translateForm0 t l) = translateForm0 t (sumConst l) := by
-  funext y
-  simp only [sumConst_apply, translateForm0_apply]
-  exact Equiv.sum_comp (Equiv.subRight t) l
-
-/-- **`Σ` is invariant under the translations of the `0`-forms.** -/
-theorem sumConst_translateForm0_eq (t : Site n) (l : Form0 N n) :
-    sumConst (translateForm0 t l) = sumConst l := by
-  funext y
-  simp only [sumConst_apply, translateForm0_apply]
-  exact Equiv.sum_comp (Equiv.subRight t) l
-
-end SequenceOperators
-
 namespace WilsonLoop
 
 open StraightExtension Lattices SequenceIndex SequenceAverages PairConcrete CompressedInverse
   SequenceOperators RetainedSmallField SignedPerm _root_.CoreLean.GaugeGroup
-
-/-- The translation of the functions on the bonds of the layers depends on the translation only,
-not on the proof that it is an isometry of the sequence. -/
-theorem _root_.CoreLean.RetainedSmallField.SignedPerm.rowsTranslate_congr {S : SeqDom} {n : ℕ}
-    {t t' : Site (SequenceAverages.N0 S)} (hd : idPerm.IsoData S n t)
-    (hd' : idPerm.IsoData S n t') (h : t = t') :
-    rowsTranslate (N := N) hd = rowsTranslate hd' := by
-  subst h
-  rfl
 
 /-! ### The chart and the translations -/
 

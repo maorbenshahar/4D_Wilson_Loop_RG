@@ -31,6 +31,11 @@ This is the covariance which Supplement `S-lem:top-taylor`(i) and `S-sec:symbols
   `CoreLean.RetainedSmallField.SignedPerm.bptTranslate`, `rowsTranslate`: the translations of the
   `0`-forms, of the functions on `𝐁` and of the functions on the bonds of the layers (with
   `translateForm` of the `1`-forms, `Core/AverageTranslation.lean`).
+* `CoreLean.StraightExtension.translateForm0_add`, `translateForm_add`, `translateForm0Rep`,
+  `translateFormRep`: the translations of the `0`- and `1`-forms compose as the sites add, and
+  are representations of the group of the sites.
+* `CoreLean.RetainedSmallField.SignedPerm.rowsTranslate_congr`: `rowsTranslate` depends on the
+  translation only.
 * `CoreLean.RetainedSmallField.SignedPerm.idPerm_config_eq_translate`, `isoForm_idPerm`,
   `iso0_idPerm`, `lbTransport_idPerm`: upstream's transports `iso0`, `isoForm` and our transport
   `lbTransport` along the translations are the plain translations.
@@ -100,6 +105,44 @@ theorem translateForm0_apply (t : Site n) (l : Form0 N n) (z : Site n) :
 @[simp]
 theorem translateForm0_symm_apply (t : Site n) (l : Form0 N n) (z : Site n) :
     (translateForm0 t).symm l z = l (z + t) :=
+  rfl
+
+/-- The translations of the `0`-forms compose as the sites add. -/
+theorem translateForm0_add (t t' : Site n) (l : Form0 N n) :
+    translateForm0 (t + t') l = translateForm0 t (translateForm0 t' l) := by
+  funext z
+  simp only [translateForm0_apply, sub_add_eq_sub_sub_swap, sub_right_comm]
+
+/-- The translations of the `1`-forms compose as the sites add. -/
+theorem translateForm_add (t t' : Site n) (B : Form1 N n) :
+    translateForm (t + t') B = translateForm t (translateForm t' B) := by
+  funext ρ z
+  simp only [translateForm_apply, sub_add_eq_sub_sub_swap, sub_right_comm]
+
+variable (N n) in
+/-- **The translations of the `0`-forms as a representation** of the group of the sites,
+`t ↦ (λ ↦ λ(· - t))`. -/
+def translateForm0Rep : Representation ℂ (Multiplicative (Site n)) (Form0 N n) where
+  toFun t := (translateForm0 t.toAdd).toLinearEquiv.toLinearMap
+  map_one' := LinearMap.ext fun l ↦ funext fun z ↦ by simp
+  map_mul' t t' := LinearMap.ext fun l ↦ translateForm0_add _ _ l
+
+@[simp]
+theorem translateForm0Rep_apply (t : Multiplicative (Site n)) (l : Form0 N n) :
+    translateForm0Rep N n t l = translateForm0 t.toAdd l :=
+  rfl
+
+variable (N n) in
+/-- **The translations of the `1`-forms as a representation** of the group of the sites,
+`t ↦ (B ↦ B(· - t))`. -/
+def translateFormRep : Representation ℂ (Multiplicative (Site n)) (Form1 N n) where
+  toFun t := (translateForm t.toAdd).toLinearEquiv.toLinearMap
+  map_one' := LinearMap.ext fun B ↦ funext fun ρ ↦ funext fun z ↦ by simp
+  map_mul' t t' := LinearMap.ext fun B ↦ translateForm_add _ _ B
+
+@[simp]
+theorem translateFormRep_apply (t : Multiplicative (Site n)) (B : Form1 N n) :
+    translateFormRep N n t B = translateForm t.toAdd B :=
   rfl
 
 end StraightExtension
@@ -205,6 +248,15 @@ theorem lbTransport_idPerm (V : ∀ j, Config N (nn (hS S) S.mT S.k j)) :
     idPerm.lbTransport S hd V = (rowsTranslate hd).toLinearEquiv := by
   refine LinearEquiv.ext fun Y ↦ funext fun c ↦ ?_
   simp [lbTransport_apply, lbWeight_apply, idPerm]
+
+omit hd in
+/-- The translation of the functions on the bonds of the layers depends on the translation only,
+not on the proof that it is an isometry of the sequence. -/
+theorem rowsTranslate_congr {J' : ℕ} {t₁ t₂ : Site (SequenceAverages.N0 S)}
+    (hd₁ : idPerm.IsoData S J' t₁) (hd₂ : idPerm.IsoData S J' t₂) (h : t₁ = t₂) :
+    rowsTranslate (N := N) hd₁ = rowsTranslate hd₂ := by
+  subst h
+  rfl
 
 end RetainedSmallField.SignedPerm
 
