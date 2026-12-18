@@ -25,10 +25,7 @@ This file states upstream's theorem in the form of `exists_GamR_decay_of_isStepA
 
 ## Main statements
 
-* `CoreLean.RetainedUnit.CoordSetting.IsStepAt.mem_bStar_iff`: the bonds `𝖻'^*` of a setting of the
-  step are upstream's `𝖻^*(𝒪)`.
-* `CoreLean.RetainedUnit.bStarL_eq_bStarOL`: so the bonds `𝖻^*(Λ)` of such a setting are upstream's
-  `bStarOL`, which does not depend on the setting.
+* `CoreLean.RetainedGauge.averaged_eq_Vq`: upstream's averages `averaged` of a step are `Vq`.
 * `CoreLean.RetainedUnit.zero_mem_pairDomain`: the pairs `(0, 𝐉)` with `𝐉` in `𝔤^c` near `J(U)`
   lie in `PairDomain`; `zero_current_mem_pairDomain`: so does the background pair `(0, J(U))`, at
   every `a > 0`.
@@ -72,24 +69,12 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- **The bonds `𝖻'^*` of a setting of the step are `𝖻^*(𝒪)`** (Core, `def:step-setting`(ii)):
-at a setting of the step at a field (`CoordSetting.IsStepAt`: the coarse bonds `𝖼(𝒪)`, the fine
-bonds `𝖻(𝒪)`), `𝖻'^* = 𝖻' \ {b₀(c) | c ∈ 𝖼'}` is `𝖻(𝒪) \ {b₀(c) | c ∈ 𝖼(𝒪)} = bStarO`. -/
-theorem CoordSetting.IsStepAt.mem_bStar_iff {S : SeqDom} {n : ℕ}
-    {U : Config N (SequenceAverages.N0 S)} {r₀ : ℝ} {σ : CoordSetting G r₀ (hS S) S.mT S.k n}
-    (hσ : σ.IsStepAt S U) (b : Fin 4 × Site (nn (hS S) S.mT S.k n)) :
-    b ∈ σ.bStar ↔ b ∈ bStarO S n := by
-  have hcen : b ∈ σ.central ↔ b ∈ centralBond S n '' cO S n := by
-    simp only [CoordSetting.central, Set.mem_image, Finset.mem_coe, hσ.mem_cset_iff]
-  simp only [CoordSetting.bStar, bStarO, Set.mem_ofPred_eq, Set.mem_sdiff, hσ.mem_bset_iff, hcen]
-
-/-- **`𝖻^*(Λ)` of a setting with `𝖻'^* = 𝖻^*(𝒪)` is upstream's `bStarOL`**, which does not depend on
-the setting: both are the bonds of `𝖻^*(𝒪)` with both ends in `Λ`. -/
-theorem bStarL_eq_bStarOL [NeZero N] {S : SeqDom} {n : ℕ} {rM : ℝ}
-    {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} (hσ : ∀ b, b ∈ σ.bStar ↔ b ∈ bStarO S n)
-    (Λ : Set (Tor (ellT S.L S.mT))) : bStarL S n σ Λ = bStarOL S n Λ := by
-  ext b
-  simp only [bStarL, bStarOL, Finset.mem_filter, Finset.mem_univ, true_and, hσ]
+/-- **Upstream's two names of the averages `V^{(j)} = M^j(U)`**: `RetainedGauge.averaged` of the
+step is `Vq` of its scales. -/
+theorem _root_.CoreLean.RetainedGauge.averaged_eq_Vq (S : SeqDom)
+    (U : Config N (SequenceAverages.N0 S)) (j : ℕ) :
+    averaged S U j = Vq (hS S) S.mT S.k U j :=
+  rfl
 
 variable [NeZero N] (hG : G.LieInput)
 

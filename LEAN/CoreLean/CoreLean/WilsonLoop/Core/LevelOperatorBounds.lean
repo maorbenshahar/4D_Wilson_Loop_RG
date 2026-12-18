@@ -1,7 +1,7 @@
 import CoreLean.RetainedUnitAverageLemma
 import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Submatrix
 
 /-!
@@ -146,7 +146,7 @@ operators of the unit lattice, read at the levels:
   `RetainedUnit.exists_analyticAt_GamV_of_isStepSequence` and
   `RetainedUnit.exists_l2_opNorm_GamV_le_of_isStepSequence`, by the test of Schur), and so are its
   submatrices (`Matrix.l2_opNorm_submatrix_le`) at upstream's indices of the coordinates
-  `δ_b e_a` of `ℓ²(𝖻^*(𝕋), 𝔤)` (`RetainedUnit.CoordSetting.IsStepAt.starIdx`);
+  `δ_b e_a` of `ℓ²(𝖻^*(𝕋), 𝔤)` (`DomainSeq.starIdx`);
 * at the real `t` near `0`, the matrix elements of `Γ(tB)` between these coordinates are the real
   parts of the entries of `GamV` at the pair of the line
   (`eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV`), so that the matrix
@@ -166,27 +166,22 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator
   -- the pairs of the lines lie in the domain on a smaller uniform disc
   obtain ⟨ρ, hρ, hρρ₀, hmem⟩ := exists_forall_isLandauLine_mem_pairDomain (G := G) (L := L) hρ₀
     hB₆ ha
-  filter_upwards [hline, hGam, eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV,
-    eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ h ↦ h⟩] with P hP hPG hPre hL
+  filter_upwards [hline, hGam, eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV]
+    with P hP hPG hPre
   refine ⟨ρ, hρ, W, fun n m hm j ↦ ?_⟩
-  -- upstream's indices of the coordinates, read from a setting of the step at `1`
+  -- upstream's indices of the coordinates
   have hk : (j : ℕ) + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ j.is_le
   set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) hk
-  obtain ⟨a₂, ha₂, hset⟩ := DomainSeq.exists_coordSetting_of_mem_regularFields_of_mul_le
-    P.isLogRadius G.lieInput_of_compactSpace L
-  obtain ⟨-, -, σ₀, hσ₀⟩ := hset rfl D hk P.twentySeven_le_R hL
-    (DomainSeq.torus_Ω_of_lt (Nat.lt_succ_self _)) le_rfl (by rw [mul_zero]; exact ha₂.le) 1
-    (one_mem_regularFields le_rfl)
   have hT : (P.levelSets n m j j.is_le).starBonds =
       (P.chainScales n m).unitStarBondsIn j hk (D.Ω (j + 1)) Finset.univ := by
     rw [Scales.unitStarBondsIn_univ]
     exact DomainSeq.starBonds_stepCoordinateSets _ _ _
-  set ι := hσ₀.starIdx G.lieInput_of_compactSpace hk hT
-  have hι : Function.Injective ι := hσ₀.starIdx_injective G.lieInput_of_compactSpace hk hT
+  set ι := D.starIdx G.lieInput_of_compactSpace hk hT
+  have hι : Function.Injective ι := D.starIdx_injective G.lieInput_of_compactSpace hk hT
   -- the extensions are the forms of `levelGamV` along the line, in the basis `δ_b e_a` of `ℓ²`
-  refine HasBoundedHolomorphicMatrixElements.of_re_matrix
-    (Pi.orthonormalBasis fun _ : (P.levelSets n m j j.is_le).starBonds ↦
-      GaugeGroup.LieSpace.hsOrthonormalBasis G.lieInput_of_compactSpace) fun B hB ↦ ?_
+  set e := Pi.orthonormalBasis fun _ : (P.levelSets n m j j.is_le).starBonds ↦
+    GaugeGroup.LieSpace.hsOrthonormalBasis G.lieInput_of_compactSpace
+  refine HasBoundedHolomorphicMatrixElements.of_re_matrix e e fun B hB ↦ ?_
   obtain ⟨A, hA⟩ := hP n m B hB
   have hmemA := hmem P n m hB hA j j.is_le
   refine ⟨fun z ↦ (P.levelGamV n m j (A z)).submatrix ι ι, fun z hz p q ↦ ?_, fun z hz ↦ ?_, ?_⟩

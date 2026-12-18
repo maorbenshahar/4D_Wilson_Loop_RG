@@ -29,15 +29,16 @@ levels of the tori of the chain, the three facts the method needs about the form
 
 ## Main definitions
 
-* `RetainedUnit.CoordSetting.IsStepAt.starIdx`: the index of upstream's `IdxO` of a coordinate
-  `(b, a)` of the functions on `𝖻^*(𝒪) ∩ Λ^{(n)}_b`, read from a setting of the step.
-* `ZeroCouplingSetting.levelGamV`: upstream's matrix `GamV` of the level at the pair of a form.
+* `ZeroCouplingSetting.levelGamV`: upstream's matrix `GamV` of the level at the pair of a form;
+  `levelGamV_apply`.
 
 ## Main statements
 
 * `WilsonLoop.inner_single_conj_single`: the matrix elements of an operator on `ℓ²(T, F)` between
-  the functions supported at one point are the matrix elements of its kernels (`blockKernel`).
-* `RetainedUnit.CoordSetting.IsStepAt.starIdx_injective`.
+  the functions supported at one point are the matrix elements of its kernels (`blockKernel`);
+  `blockKernel_congr_of_eq`: the kernels of a family of operators indexed by sets, on equal sets.
+* `ZeroCouplingSetting.aC_levelSeqDom`, `aC_oldSeq_levelSeqDom`: the spacing `a₀` is the same at
+  every level.
 * `ZeroCouplingSetting.exists_forall_isLandauLine_mem_pairDomain`.
 * `ZeroCouplingSetting.exists_analyticAt_levelGamV_and_norm_le`.
 * `ZeroCouplingSetting.eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV`.
@@ -46,8 +47,8 @@ levels of the tori of the chain, the three facts the method needs about the form
 
 * **The indices.**  Upstream's indices `IdxO` are the bonds of `bStarOL` of the step with the
   basis vectors of `𝔤`; the bonds of `𝖻^*(𝒪) ∩ Λ^{(n)}_b` lie in `bStarOL` after the transport to
-  upstream's lattice (`IsStepAt.cast_mem_bStarOL`), which is proved at a setting of the step; the
-  index does not depend on the setting.
+  upstream's lattice (`DomainSeq.cast_mem_bStarOL_iff`), so that the coordinates have indices in
+  `IdxO` (`DomainSeq.starIdx`).
 * **The pairs.**  `levelGamV` is the function of `exists_analyticAt_GamV_of_isStepSequence` at the
   pairs `(A, J(e^{ia₀A}))`, with the trivial base configuration `oneC`; the pairs of the complex
   lines are of this form (`IsLandauLine.mem_pairDomain`).
@@ -88,64 +89,21 @@ theorem inner_single_conj_single (K : Module.End ℝ (T → F)) (b b' : T) (X Y 
   rw [PiLp.inner_apply, Finset.sum_eq_single b (fun c _ hc ↦ by simp [hc]) (by simp)]
   simp [LinearEquiv.conj_apply]
 
-end Kernel
-
-/-- **The kernels of `Γ_T` on equal sets of bonds agree**, at the same bonds. -/
-theorem blockKernel_unitGamma_of_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ}
-    [NeZero (L * m)] (d : UnitFormData N L m) {T T' : Finset (Fin 4 × Site (L * m))} (h : T = T')
-    (b b' : T) :
-    blockKernel (unitGamma hG d T) b b' =
-      blockKernel (unitGamma hG d T') ⟨b, h ▸ b.2⟩ ⟨b', h ▸ b'.2⟩ := by
+omit [Fintype T] [DecidableEq T] in
+/-- **The kernels of a family of operators indexed by sets agree on equal sets**: for operators
+`K T` on the functions `T → F` indexed by the finite sets `T`, at `T = T'` the kernels of `K T` and
+`K T'` agree at the same points.  This transports the kernels of an operator on a set which is
+only propositionally equal to the set of a statement. -/
+theorem blockKernel_congr_of_eq {α : Type*} [DecidableEq α]
+    (K : ∀ T : Finset α, Module.End ℝ (T → F))
+    {T T' : Finset α} (h : T = T') (b b' : T) :
+    blockKernel (K T) b b' = blockKernel (K T') ⟨b, h ▸ b.2⟩ ⟨b', h ▸ b'.2⟩ := by
   subst h
   rfl
 
+end Kernel
+
 end WilsonLoop
-
-/-! ### Upstream's indices of the coordinates of `𝖻^*(𝒪) ∩ Λ^{(n)}_b` -/
-
-namespace RetainedUnit.CoordSetting.IsStepAt
-
-open WilsonLoop MultiscaleAverages SequenceAverages RetainedGauge _root_.CoreLean.GaugeGroup
-
-variable [NeZero N] {G : GaugeGroup N} {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-  {D : DomainSeq S e he R} [NeZero R] {n : ℕ} {U : GField G S.size}
-  {σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L)) (hS D.toSeqDom)
-    D.toSeqDom.mT D.toSeqDom.k n}
-  (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0)) (hG : G.LieInput)
-  (hn : n + 1 ≤ S.k) {Λ : Finset (Site S.size)}
-  {T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))}
-  (hT : T = S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ)
-
-/-- **Upstream's index of a coordinate of `𝖻^*(𝒪) ∩ Λ^{(n)}_b`**: the coordinate `(b, a)` of the
-functions on a set `T = 𝖻^*(𝒪) ∩ Λ^{(n)}_b` of the unit lattice with values in `𝔤`, `a` an index of
-upstream's orthonormal basis of `𝔤`, is the index `((b.1, b.2), a)` of upstream's `IdxO`, the bond
-transported to upstream's lattice `T^{(n)}` (`cast_mem_bStarOL`).  It is read from a setting of the
-step, but does not depend on it. -/
-def starIdx (p : (_ : T) × Fin (Module.finrank ℝ (HS hG))) :
-    IdxO hG D.toSeqDom n (S.emb '' (Λ : Set (Site S.size))) :=
-  (⟨(p.1.1.1, p.1.1.2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm),
-    hσ.cast_mem_bStarOL hn (hT ▸ p.1.2)⟩, p.2)
-
-@[simp]
-theorem starIdx_fst_coe (p : (_ : T) × Fin (Module.finrank ℝ (HS hG))) :
-    ((hσ.starIdx hG hn hT p).1 : Fin 4 × _) =
-      (p.1.1.1, p.1.1.2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm) :=
-  rfl
-
-@[simp]
-theorem starIdx_snd (p : (_ : T) × Fin (Module.finrank ℝ (HS hG))) :
-    (hσ.starIdx hG hn hT p).2 = p.2 :=
-  rfl
-
-/-- Upstream's indices of distinct coordinates are distinct. -/
-theorem starIdx_injective : Function.Injective (hσ.starIdx hG hn hT) := by
-  rintro ⟨⟨⟨μ, x⟩, hb⟩, a⟩ ⟨⟨⟨μ', x'⟩, hb'⟩, a'⟩ h
-  simp only [starIdx, Prod.mk.injEq, Subtype.mk.injEq] at h
-  obtain ⟨⟨rfl, hx⟩, rfl⟩ := h
-  obtain rfl := Site.cast_injective _ hx
-  rfl
-
-end RetainedUnit.CoordSetting.IsStepAt
 
 /-! ### Upstream's matrix of `Γ` at the pairs of the levels -/
 
@@ -155,6 +113,19 @@ open RelativeAverage RetainedUnit MultiscaleAverages SequenceAverages _root_.Cor
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L)
+
+/-- **The spacing `a₀ = L^{-(n+1)}` is the same at every level** of the chain of the step `n + 1`:
+the sequences of the levels have the same scale factor and the same number of scales. -/
+theorem aC_levelSeqDom {n m j : ℕ} (hj : j ≤ n) :
+    PairConcrete.aC (P.levelSeqDom n m j hj) = PairConcrete.aC (P.levelSeqDom n m n le_rfl) :=
+  rfl
+
+/-- **The spacing `a₀` of the old sequence of a level** is that of the top level
+(`RetainedUnit.aC_oldSeq`, `aC_levelSeqDom`). -/
+theorem aC_oldSeq_levelSeqDom {n m j : ℕ} (hj : j ≤ n) (i : ℕ) :
+    PairConcrete.aC (oldSeq (P.levelSeqDom n m j hj) i) =
+      PairConcrete.aC (P.levelSeqDom n m n le_rfl) :=
+  (aC_oldSeq _ i).trans (P.aC_levelSeqDom hj)
 
 /-- The level `j` of the sequence of the level `j + 1` is the unit lattice of `T^{(j+1)}`
 (`DomainSeq.nn_toSeqDom_eq_L_mul_cellNum`). -/
@@ -187,6 +158,23 @@ def levelGamV (n m : ℕ) (j : Fin (n + 1))
       (P.levelSeqDom n m j j.is_le).k
       (AverageHolo.moveC oneC (PairConcrete.aC (oldSeq (P.levelSeqDom n m j j.is_le) j) • A)) j)
     ((P.chainScales n m).emb '' (Finset.univ : Finset (Site (P.chainScales n m).size)))
+
+/-- The entries of `levelGamV`: those of upstream's `GamV` at the pair `(A, J(e^{ia₀A}))`. -/
+theorem levelGamV_apply (n m : ℕ) (j : Fin (n + 1))
+    (A : Form1 N (SequenceAverages.N0 (P.levelSeqDom n m j j.is_le)))
+    (i i' : IdxO G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le) j
+      ((P.chainScales n m).emb '' (Finset.univ : Finset (Site (P.chainScales n m).size)))) :
+    P.levelGamV n m j A i i' =
+      GamV G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le) j Set.univ
+        (AverageHolo.moveC oneC (PairConcrete.aC (oldSeq (P.levelSeqDom n m j j.is_le) j) • A))
+        (current (PairConcrete.aC (oldSeq (P.levelSeqDom n m j j.is_le) j))
+          G.lieInput_of_compactSpace
+          (AverageHolo.moveC oneC (PairConcrete.aC (oldSeq (P.levelSeqDom n m j j.is_le) j) • A)))
+        (Vq (hS (P.levelSeqDom n m j j.is_le)) (P.levelSeqDom n m j j.is_le).mT
+          (P.levelSeqDom n m j j.is_le).k
+          (AverageHolo.moveC oneC (PairConcrete.aC (oldSeq (P.levelSeqDom n m j j.is_le) j) • A)) j)
+        ((P.chainScales n m).emb '' (Finset.univ : Finset (Site (P.chainScales n m).size))) i i' :=
+  rfl
 
 /-- **Upstream's matrix of `Γ` of the levels is holomorphic and bounded on the domain of
 `thm:unit-lattice`(iii)** (Core `thm:unit-lattice`(ii), (iii)): for a compact connected `G` there
@@ -234,9 +222,8 @@ theorem exists_analyticAt_levelGamV_and_norm_le [ConnectedSpace G.carrier] :
       analyticAt_id.prod (analyticAt_current _ _ fun μ x ↦
         AverageHolo.analyticAt_moveC_apply (fun _ _ ↦ analyticAt_const)
           (analyticAt_id.fun_const_smul (c := _)) μ x)
-    have h := hf.comp_of_eq hq rfl
-    unfold levelGamV
-    exact h
+    exact (hf.comp_of_eq hq rfl).congr
+      (Eventually.of_forall fun A' ↦ (P.levelGamV_apply n m j A' i i').symm)
   · exact Hbd _ rfl (D.isStepSequence_toSeqDom hk hΩ (le_of_max_le_right hMc) P.twentySeven_le_R)
       oneC le_rfl hreg (hM.trans (min_le_min_left _ le_rfl)) (min_le_right _ _) _ hA _
 
@@ -360,7 +347,8 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV
   -- the matrix element is the entry of the kernel of `Γ_T` of the data of the step at `U(tB)`
   refine (inner_single_conj_single (unitGamma G.lieInput_of_compactSpace
     (P.levelUnitData n m j j.is_le (Uc t)) (P.levelSets n m j j.is_le).starBonds) b b' _ _).trans ?_
-  rw [blockKernel_unitGamma_of_eq _ _ hT]
+  rw [blockKernel_congr_of_eq (unitGamma G.lieInput_of_compactSpace
+    (P.levelUnitData n m j j.is_le (Uc t))) hT]
   -- the data of the step at `U(tB)` and its current
   have hd : P.levelUnitData n m j j.is_le (Uc t) = D.stepData P.r j hk (V t).toConfig
       (current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (Uc t)) := by
@@ -371,7 +359,11 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV
   have hUt : Uc t = (AverageHolo.moveC oneC (PairConcrete.aC (P.levelSeqDom n m n le_rfl) •
       A t)).cast (P.size_eq_N0_levelSeqDom le_rfl).symm := hlt
   rw [hVt, hUt, Config.cast_cast, Config.cast_cast]
-  rfl
+  -- the entry of `levelGamV` at `A t`, up to `averaged = Vq` (`RetainedGauge.averaged_eq_Vq`), the
+  -- spacing `a₀` of the levels (`aC_oldSeq_levelSeqDom`) and the transports between the equal
+  -- fine lattices of the levels, all definitional; upstream's statements mix the lattices of a
+  -- sequence and of its old sequence, so that the goal is closed by unfolding, not by rewriting
+  exact congrArg Complex.re (P.levelGamV_apply n m j (A t) i i').symm
 
 end WilsonLoop.ZeroCouplingSetting
 

@@ -902,6 +902,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder

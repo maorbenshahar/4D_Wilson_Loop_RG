@@ -35,8 +35,7 @@ analytic in `p`.  It is read from upstream's holomorphy of the entries of its ma
 * `CoreLean.RetainedUnit.CoordSetting.IsStepAt.inner_blockKernel_unitGamma_stepData_eq_re_GamV`:
   at a setting of the step at a field, the entries of the kernels of our `Γ` in upstream's
   orthonormal basis of `𝔤` are the real parts of the entries of upstream's `GamV`, which do not
-  depend on the setting; `IsStepAt.cast_mem_bStarOL`: the bonds of `𝖻^*(𝒪) ∩ Λ^{(n)}_b` are those
-  of upstream's `bStarOL`.
+  depend on the setting.
 * `CoreLean.WilsonLoop.DomainSeq.exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV`:
   so along a continuous family of gauge fields near a regular field, without a setting.
 * `CoreLean.WilsonLoop.DomainSeq.exists_analyticAt_inner_blockKernel_unitGamma_stepData`:
@@ -98,7 +97,7 @@ all `X, Y` (`OrthonormalBasis.inner_eq_sum_repr_mul_inner`). -/
 theorem analyticAt_inner_apply_of_basis (e : OrthonormalBasis ι ℝ F) {K : E → F →ₗ[ℝ] F}
     (h : ∀ i j, AnalyticAt ℝ (fun p ↦ ⟪e i, K p (e j)⟫) p₀) (X Y : F) :
     AnalyticAt ℝ (fun p ↦ ⟪X, K p Y⟫) p₀ := by
-  rw [funext fun p ↦ e.inner_eq_sum_repr_mul_inner (K p) X Y]
+  rw [funext fun p ↦ e.inner_eq_sum_repr_mul_inner e (K p) X Y]
   exact Finset.analyticAt_fun_sum _ fun i _ ↦ Finset.analyticAt_fun_sum _ fun j _ ↦
     analyticAt_const.mul (h i j)
 
@@ -233,23 +232,6 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : S
   {α : ℝ} {σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L)) (hS D.toSeqDom)
     D.toSeqDom.mT D.toSeqDom.k n}
 
-omit [CompactSpace G.carrier] in
-/-- **The bonds of `𝖻^*(𝒪) ∩ Λ^{(n)}_b` are upstream's `bStarOL`**: at a setting of the step, a bond
-of `Scales.unitStarBondsIn`, read on upstream's lattice `T^{(n)}`, lies in upstream's set `bStarOL`
-of `Λ` (`map_unitStarBondsIn_eq_bStarLUnit`, `bStarL_eq_bStarOL`). -/
-theorem cast_mem_bStarOL (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0))
-    (hn : n + 1 ≤ S.k) {Λ : Finset (Site S.size)}
-    {b : Fin 4 × Site (S.L * S.cellNum (n + 1))} (hb : b ∈ S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ) :
-    (b.1, b.2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm) ∈
-      bStarOL D.toSeqDom n (S.emb '' (Λ : Set (Site S.size))) := by
-  have h := congrArg₂ (· * ·) D.toSeqDom_L.symm (D.cellNum_eq_nn hn)
-  have hT := D.map_unitStarBondsIn_eq_bStarLUnit hn hσ.mem_cset_iff hσ.mem_bset_iff Λ h
-  have hb' := Finset.mem_map_of_mem (Site.bondCastEquiv h).toEmbedding hb
-  rw [hT] at hb'
-  have hb'' := mem_bStarLUnit.1 hb'
-  rw [bStarL_eq_bStarOL hσ.mem_bStar_iff] at hb''
-  simpa only [Equiv.coe_toEmbedding, Site.bondCastEquiv_apply, Site.cast_cast] using hb''
-
 variable (hG : G.LieInput)
 
 /-- **The entries of the kernels of our `Γ` are those of upstream's `GamV`** (Core,
@@ -304,7 +286,7 @@ theorem inner_blockKernel_unitGamma_stepData_eq_re_GamV
   rw [← hσ.Vref_eq,
     GamV_eq_GamC_of hG σ
       (Finset.ext fun c ↦ (hσ.mem_cset_iff c).trans (Finset.mem_filter_univ c).symm)
-      (fun b hb ↦ (hσ.mem_bStar_iff b).2 hb)]
+      (fun b hb ↦ (CoordSetting.mem_bStar_iff_mem_bStarO hσ.mem_cset_iff hσ.mem_bset_iff b).2 hb)]
   -- the indices agree
   congr 2 <;> refine Prod.ext (Subtype.ext ?_) rfl
   · change ((bStarLEquiv D.toSeqDom n hn σ Λ').symm c : Fin 4 × _) = i.1.1
@@ -452,25 +434,18 @@ theorem exists_analyticAt_inner_blockKernel_unitGamma_stepData [ConnectedSpace G
             b b' Y⟫) p₀ := by
   obtain ⟨a₁, ha₁, Mc, hLMc, Hhol⟩ := exists_analyticAt_GamV_of_isStepSequence hG L
   refine ⟨Mc, hLMc, fun {r} hr ↦ ?_⟩
-  obtain ⟨a₂, ha₂, hset⟩ := exists_coordSetting_of_mem_regularFields_of_mul_le hr hG L
   obtain ⟨a₃, ha₃, hre⟩ := exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV hr hG L
-  have ha : 0 < min a₁ (min a₂ a₃) := lt_min ha₁ (lt_min ha₂ ha₃)
-  refine ⟨min a₁ (min a₂ a₃) / 2, by positivity, fun {S} hSL e he R _ D n hn hR hMc hΩ α hα hMα
+  have ha : 0 < min a₁ a₃ := lt_min ha₁ ha₃
+  refine ⟨min a₁ a₃ / 2, by positivity, fun {S} hSL e he R _ D n hn hR hMc hΩ α hα hMα
     U₀ hU₀ E _ _ U J p₀ hp₀ hJ₀ hU hJ Λ b b' X Y ↦ ?_⟩
   subst hSL hp₀
   have hLe : S.L ≤ S.L ^ e := hLMc.trans hMc
-  have ha₁' : min a₁ (min a₂ a₃) / 2 ≤ a₁ := (half_le_self ha.le).trans (min_le_left _ _)
-  have ha₂' : min a₁ (min a₂ a₃) / 2 ≤ a₂ :=
-    (half_le_self ha.le).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have ha₃' : min a₁ (min a₂ a₃) / 2 < a₃ :=
-    (half_lt_self ha).trans_le ((min_le_right _ _).trans (min_le_right _ _))
-  -- the indices of upstream's coordinates, read from a setting of the step at `U(p₀)`
-  obtain ⟨-, -, σ₀, hσ₀⟩ := hset rfl D hn hR hLe hΩ hα (hMα.trans ha₂') _ hU₀
+  have ha₁' : min a₁ a₃ / 2 ≤ a₁ := (half_le_self ha.le).trans (min_le_left _ _)
+  have ha₃' : min a₁ a₃ / 2 < a₃ := (half_lt_self ha).trans_le (min_le_right _ _)
+  -- the entries in the orthonormal basis, at upstream's indices of the coordinates
   refine analyticAt_inner_apply_of_basis (LieSpace.hsOrthonormalBasis hG) (fun k k' ↦ ?_) X Y
-  set i : IdxO hG D.toSeqDom n (S.emb '' (Λ : Set (Site S.size))) :=
-    (⟨_, hσ₀.cast_mem_bStarOL hn b.2⟩, k)
-  set j : IdxO hG D.toSeqDom n (S.emb '' (Λ : Set (Site S.size))) :=
-    (⟨_, hσ₀.cast_mem_bStarOL hn b'.2⟩, k')
+  set i := D.starIdx hG hn rfl ⟨b, k⟩
+  set j := D.starIdx hG hn rfl ⟨b', k'⟩
   -- upstream's entry, holomorphic in `(A', 𝐉)` at `(0, 𝐉(p₀))`
   have hmem : ((0 : Form1 N (SequenceAverages.N0 D.toSeqDom)),
       Form1.cast (D.size_eq_N0_oldSeq n) (J p₀)) ∈
@@ -517,7 +492,7 @@ theorem exists_analyticAt_inner_blockKernel_unitGamma_stepData [ConnectedSpace G
   -- near `p₀`, our entry is the real part of upstream's
   filter_upwards [hre rfl D hn hR hLe hΩ hα (hMα.trans_lt ha₃') hU₀ hU.continuousFamilyAt,
     GField.eventually_norm_mul_inv_sub_one_le hr.pos hV.continuousFamilyAt] with p hpU hpV
-  rw [hpU (J p) Λ b b' i j rfl rfl]
+  refine Eq.trans ?_ (hpU (J p) Λ b b' i j rfl rfl).symm
   have hmove : AverageHolo.moveC ((U p₀).toConfig.cast D.size_eq_N0) (a₀ • (q p).1) =
       (U p).toConfig.cast D.size_eq_N0 := by
     simp only [q, smul_smul, mul_inv_cancel₀ ha₀, one_smul]

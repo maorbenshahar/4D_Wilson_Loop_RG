@@ -2,7 +2,6 @@ import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 
@@ -47,9 +46,6 @@ norm, on the discs `τ ↦ τ B`.
   operators between real inner product spaces, from the extensions of its matrix elements.
 * `HasBoundedHolomorphicMatrixElements.of_re`: the matrix elements have extensions if they are,
   near `x`, the real parts of bounded holomorphic functions on the disc.
-* `HasBoundedHolomorphicMatrixElements.of_re_matrix`: they have extensions if the entries of the
-  operators in an orthonormal basis are, near `x`, the real parts of the entries of holomorphic
-  matrices bounded on `ℓ²`.
 
 ## Implementation notes
 
@@ -222,7 +218,7 @@ variable {X E E' : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddC
   [InnerProductSpace ℝ E] [NormedAddCommGroup E'] [InnerProductSpace ℝ E']
   {f g : X → E →L[ℝ] E'} {x : X} {ρ ρ' M M' : ℝ}
 
-open scoped InnerProductSpace Matrix Matrix.Norms.L2Operator
+open scoped InnerProductSpace
 
 /-- The matrix elements `T ↦ ⟪u, T w⟫`, `‖u‖, ‖w‖ ≤ 1`, as complex numbers, norm the operators
 between real inner product spaces. -/
@@ -285,33 +281,6 @@ theorem of_re (h : ∀ v : X, ‖v‖ ≤ 1 → ∃ β : ℂ → E' → E → �
   refine H.ofReal_re.congr ?_
   filter_upwards [hre] with t ht
   rw [ht u w]
-
-/-- **Matrix elements which are real parts of the entries of bounded holomorphic matrices**: let
-`b` be an orthonormal basis of `E`.  If along every line `t ↦ x + t • v`, `‖v‖ ≤ 1`, there is a
-family `A(z)` of complex matrices, analytic in its entries and of `ℓ²` operator norm at most `M` on
-the disc of radius `ρ` about `0`, whose entries at the real points `t` near `0` have the real parts
-`Re A(t)_{ij} = ⟪b_i, f (x + t • v) b_j⟫`, then the matrix elements of `f` have bounded
-holomorphic extensions: the bilinear forms `x_u ⬝ᵥ A(z) x_w` in the coordinates of `b`
-(`OrthonormalBasis.re_ofReal_repr_dotProduct_mulVec`,
-`OrthonormalBasis.norm_ofReal_repr_dotProduct_mulVec_le`, `of_re`). -/
-theorem of_re_matrix {ι : Type*} [Fintype ι] [DecidableEq ι] (b : OrthonormalBasis ι ℝ E)
-    {f : X → E →L[ℝ] E}
-    (h : ∀ v : X, ‖v‖ ≤ 1 → ∃ A : ℂ → Matrix ι ι ℂ,
-      (∀ z ∈ ball (0 : ℂ) ρ, ∀ i j, AnalyticAt ℂ (fun z ↦ A z i j) z) ∧
-      (∀ z ∈ ball (0 : ℂ) ρ, ‖A z‖ ≤ M) ∧
-      ∀ᶠ t : ℝ in 𝓝 0, ∀ i j, (A t i j).re = ⟪b i, f (x + t • v) (b j)⟫_ℝ) :
-    HasBoundedHolomorphicMatrixElements f x ρ M := by
-  refine of_re fun v hv ↦ ?_
-  obtain ⟨A, hA, hAM, hre⟩ := h v hv
-  refine ⟨fun z u w ↦ (fun i ↦ (b.repr u i : ℂ)) ⬝ᵥ (A z *ᵥ fun j ↦ (b.repr w j : ℂ)),
-    fun u w z hz ↦
-      (Matrix.analyticAt_dotProduct_mulVec (hA z hz) _ _).differentiableAt.differentiableWithinAt,
-    fun z hz u hu w hw ↦ ?_, ?_⟩
-  · refine (b.norm_ofReal_repr_dotProduct_mulVec_le _ u w).trans ?_
-    calc ‖A z‖ * ‖u‖ * ‖w‖ ≤ ‖A z‖ * 1 * 1 := by gcongr
-      _ ≤ M := by simpa using hAM z hz
-  · filter_upwards [hre] with t ht u w
-    exact b.re_ofReal_repr_dotProduct_mulVec (K := (f (x + t • v) : E →ₗ[ℝ] E)) ht u w
 
 /-- **Cauchy's estimate of order one for a family of operators**: if the matrix elements of
 `f : X → (E →L[ℝ] E')` along the lines through `x` extend holomorphically to the disc of radius
