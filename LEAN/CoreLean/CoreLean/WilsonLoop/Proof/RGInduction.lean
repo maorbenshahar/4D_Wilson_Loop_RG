@@ -217,8 +217,11 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- `F_{n+1}` reads the cut-off function of the new label, `N_{n+1} = 𝐑 F T N_n`
   -- (`eq:carried-step`) and `∫ N_n = ∫ W_𝒞 ϱ₀` along the flow (`eq:numerator-integral`)
   have _ := @ParameterConstants.TubeSetting.exists_isConstruction_historyDensity
-  -- iterating the step needs the terms of `𝐑ϱ` carried by their history sets (`StepTermHyp`)
-  have _ := @CoreTerm.HasHistorySupport.rOperationCoreTerm
+  -- the numbers of the steps of a run can satisfy the Core's hypotheses
+  have _ := @RunData.exists_isStepNumbers
+  -- iterating the step needs the terms of `𝐑 F T ϱ` carried by their history sets (`StepTermHyp`),
+  -- from those of `T ϱ` and the tests of `lem:box-tests` which the step leaves in them
+  have _ := @RunData.hasHistorySupport_term_next
   have _ := @Density.historyFactor_term_step
   have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity_succ.{0}
   have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity

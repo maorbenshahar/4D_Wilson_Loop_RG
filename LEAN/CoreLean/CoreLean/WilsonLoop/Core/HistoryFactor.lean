@@ -81,7 +81,16 @@ variable (t : CoreTerm C G n)
 `F_{n+1}` at the coefficient `c_{n+1}` of `eq:coupling-defect`; [WL] `eq:history-factor`):
 `exp(c A(φ_n, U_n))`, with the cut-off function `φ_n` and the background `U_n` of the term at the
 field.  At the order `0` the cut-off function `φ_0` is unconstrained; it is `0`, and the factor
-`1`, for the term of `ϱ₀`. -/
+`1`, for the term of `ϱ₀`.
+
+The factor reads the cut-off function `φ_n` of the action of the term.  On the new terms of a step,
+where `F_{n+1}` is applied, it is a cut-off function of the label (`CoreTerm.isCutoff_newStepTerm`,
+`Density.isCutoff_term_step`).  After the operation `𝐑` it need not be: the new label grows `Λ_n`
+by the components of the first class (`Label.rLabel_Λ_self`), while the parts of `𝐑` keep the
+action of `τ_t` (`CoreTerm.action_rOperationCoreTerm`), so `φ_n` of a term of `𝐑ϱ` is not a
+cut-off function of its label.  This is harmless here, `F` reading `φ_{n+1}` before `𝐑`; a user of
+the cut-off function should take it from `Density.isCutoff_term_step`, not from the label of an
+arbitrary term. -/
 def historyFactor (c : ℝ) (x : t.Field) : ℂ :=
   Complex.exp (c * weightedAction (t.action.cutoff n) (t.backgroundConfig x))
 

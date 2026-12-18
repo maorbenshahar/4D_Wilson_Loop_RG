@@ -33,6 +33,8 @@ It also chooses the step data of the construction for a density, when there are 
 * `Density.stepFactor`, `Density.stepOptFactor`: the factor which the step carries to the new
   terms ([WL] `eq:carried-step`); `Density.rOperationMeanFactor`: the factor which the
   `𝐑`-operation carries, the factor at the base point.
+* `CoreTerm.HasBoxTests`: the integrand carries the tests of the cubes of `𝗌_n` outside
+  `W_{n-1}^{∼4}` in the small and old components, the premise of Core `lem:box-tests`.
 
 ## Main statements
 
@@ -47,14 +49,24 @@ It also chooses the step data of the construction for a density, when there are 
   `Density.toExpansionTerm_rOperationMean_mulIntegrand`,
   `Density.complexIntegral_rOperationMean_mulIntegrand`: `𝐑(W ϱ) = W(base) 𝐑ϱ` term by term, as
   terms of an expansion and as complex measures.
-* `CoreTerm.HasHistorySupport.rOperationCoreTerm`: the parts of `𝐑` on a term carried by its
-  history set and the support of `χ_n(Ω_n)` are so carried (`sorry`, tentative).
+* `CoreTerm.HasHistorySupport.rOperationCoreTerm`, `Density.hasHistorySupport_term_rOperationMean`:
+  the parts of `𝐑` on a term carried by its history set and the support of `χ_n(Ω_n)`, which
+  carries the tests of `lem:box-tests` (`CoreTerm.HasBoxTests`), are so carried;
+  `Density.hasHistorySupport_term_rOperationMean_mulFactor_stepOpt`: so are the terms of `𝐑 F T ϱ`
+  if those of `T ϱ` are.
+* `CoreTerm.hasBoxTests_newStepTerm`, `Density.hasBoxTests_term_step`: the new terms of a step
+  carry the tests of `lem:box-tests` (`sorry`, tentative).
 
 ## Implementation notes
 
 * **The quotient.**  `divIntegrand` is `F/F_ℓ`, which is `0` where `F_ℓ` vanishes (`div_zero`); on
   the support of the term the integrand times the quotient is `F` (`integrand_mul_divIntegrand`),
   and off it `F` vanishes as well for the new terms of a step (`newStepIntegrandMul_eq_zero`).
+* **The premise of `lem:box-tests`.**  The new test function `χ_n(Ω'_n)` of a part of `𝐑` tests
+  every cube of `𝗌_n` in a component `X` of the first class, and those outside `X^{∼-6}` in one of
+  the second class; the cubes of `X \ (Ω_n ∪ X^{∼-6})` are tested by no factor of the integrand of
+  a general term.  The Core gets these factors from `ζ(Ω^c_n)` in the integrand of a term of a fresh
+  density, which `CoreTerm.HasBoxTests` names and `hasBoxTests_newStepTerm` provides; `F` keeps it.
 * **The step data.**  `Density.constructionStepData` takes step data of the construction
   (`Density.StepData.IsConstruction`) with the given numbers `O` and `K_m`, chosen by
   `Classical.choose`, and `none` if there are none; the step without data is the density without
@@ -335,6 +347,92 @@ theorem step_mulIntegrand {σ : ϱ.StepData c hk} (h : σ.Hyp)
 
 end Density
 
+/-! ### The tests of the cubes outside `W_{n-1}^{∼4}`: the premise of `lem:box-tests` -/
+
+namespace CoreTerm
+
+variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
+  (t : CoreTerm C G n) (c : DensityConstants C G) (P : OperationParams)
+
+/-- **The integrand of a term carries the tests of the cubes outside `W_{n-1}^{∼4}` in its small and
+old components** (Core, `lem:box-tests`, its premise: "the function under the operation of a term
+of a fresh density contains the factor `χ̄(f_□(V_n)/ε_n)` of every cube `□` of `𝗌_n` in
+`X \ W_{n-1}^{∼4}`"): at every field at which the integrand does not vanish, the test function of
+the cubes of `𝗌_n` in `X \ W_{n-1}^{∼4}` does not vanish at the block field, for every small and
+old component `X` of the label.  The Core takes the factors of the cubes in `Ω_n` from
+`χ_n(Ω_n)` and those of the cubes in `X \ Ω_n = W_{n-1}^{∼8}` from the weight `ζ(Ω^c_n)` of the
+step which formed the term (`hasBoxTests_newStepTerm`); a term which has passed through an
+operation of its order need not carry them.  The operation `𝐑` needs them to carry the new terms
+by their test function (`HasHistorySupport.rOperationCoreTerm`). -/
+def HasBoxTests : Prop :=
+  ∀ x, t.integrand x ≠ 0 → ∀ X, t.label.IsSmallOld P X →
+    c.historyTests.regionTest n t.label.ord_le
+      ((C.pi n t.label.ord_le).unionSites X \ t.label.oldNbhd X (n - 1) 4) (t.toBlock x) ≠ 0
+
+variable {t c P}
+
+/-- Multiplying the integrand keeps the tests of `lem:box-tests`. -/
+theorem HasBoxTests.mulIntegrand (h : t.HasBoxTests c P) (W : t.Field → ℂ) (hW : Measurable W) :
+    (t.mulIntegrand W hW).HasBoxTests c P := fun x hx ↦
+  h x (left_ne_zero_of_mul (show t.integrand x * W x ≠ 0 from hx))
+
+/-- The factor of a history keeps the tests of `lem:box-tests`. -/
+theorem HasBoxTests.mulFactor (h : t.HasBoxTests c P) (a : ℝ) : (t.mulFactor a).HasBoxTests c P :=
+  h.mulIntegrand _ _
+
+/-- At the order `0` every term has the tests of `lem:box-tests`: the test functions are `1`. -/
+theorem hasBoxTests_of_ord_zero (t : CoreTerm C G 0) : t.HasBoxTests c P := fun _ _ _ _ ↦ by
+  rw [HistoryTests.regionTest_zero]
+  exact one_ne_zero
+
+variable (t c) {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
+  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
+
+/-- **The new terms of a step carry the tests of `lem:box-tests`** (Core, `lem:box-tests` and its
+proof, for the terms of a fresh density): for a small and old component `X` of the new label of the
+order `n + 1`, the step `n → n + 1` has `D₁ ∩ X = X \ W_n^{∼4}` (`def:step-regions`(i),
+`def:treated-components`(iii)), and `X \ Ω_{n+1} = W_n^{∼8}` (`eq:old-component`) holds exactly
+when no cube of `𝖯` or `𝖰` contributes in `X` (`eq:new-omega`).  So in every term of
+`ζ(Ω^c_{n+1})` (`HistoryTests.zetaTerm`) the cubes of `𝗌_{n+1}` in `X \ W_n^{∼4}` outside
+`Ω_{n+1}` carry the factor `χ̄(f_□(V_{n+1})/ε_{n+1})`, and those in `Ω_{n+1}` carry it in
+`χ_{n+1}(Ω_{n+1})`, both factors of the integrand of the new term (`stepTermIntegrand`), for every
+data of the operation.  Both are read at the block field of the new term: the integrand evaluates
+`ζ(V, W)` (`stepFieldWeight`) at `V` the field `eq:step-field` of the inner variable `A` and at
+`W = (W, M(V^{out}_n))` (`stepNewField`), which does not depend on `A` and is the block field
+`stepTermToBlock`; the plaquette tests of `ζ` read `W`, only its deviation tests read `V`.  So a
+nonzero integral over `A` has a nonzero term of `ζ` at some `A`, whose plaquette tests are those
+of the claim at the block field.  `sorry`: reading these factors off `stepTermIntegrand`, through
+the sum `ζ` and the integral over the inner variable, is not yet done. -/
+theorem hasBoxTests_newStepTerm (f : t.ComponentForm)
+    (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
+    (hT : T.HasReferenceFamilies) (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
+    (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx) (P : OperationParams) :
+    (t.newStepTerm c f T hT Ω R t' Λ).HasBoxTests c P := by
+  sorry
+
+end CoreTerm
+
+namespace Density
+
+variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
+  {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.k}
+
+/-- **The terms of `T ϱ` carry the tests of `lem:box-tests`** (`CoreTerm.hasBoxTests_newStepTerm`).
+-/
+theorem hasBoxTests_term_step (σ : ϱ.StepData c hk) (P : OperationParams) (p : (ϱ.step σ).Index) :
+    ((ϱ.step σ).term p).HasBoxTests c P :=
+  CoreTerm.hasBoxTests_newStepTerm _ _ _ _ _ _ _ _ _ P
+
+/-- **The terms of the step with optional data carry the tests of `lem:box-tests`**: those of
+`T ϱ` (`hasBoxTests_term_step`); the density without terms has none. -/
+theorem hasBoxTests_term_stepOpt (σ : Option (ϱ.StepData c hk)) (P : OperationParams)
+    (p : (ϱ.stepOpt σ).Index) : ((ϱ.stepOpt σ).term p).HasBoxTests c P := by
+  cases σ with
+  | none => exact p.elim
+  | some σ => exact hasBoxTests_term_step σ P p
+
+end Density
+
 /-! ### The `𝐑`-operation carries a factor through the base point -/
 
 namespace ExpansionTerm
@@ -387,6 +485,49 @@ theorem rComponentsTerm_mulIntegrand (l : List (Finset (C.pi n ℓ.ord_le).Idx))
     rw [ExpansionTerm.mulIntegrand_resample, ExpansionTerm.mulIntegrand_mulBlock]
     rfl
 
+variable {P 𝔫 r s} {l : List (Finset (C.pi n ℓ.ord_le).Idx)}
+  {𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {u : ExpansionTerm (GField G (C.cellNum n))}
+  {x : (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ u).Field}
+
+/-- **Where the integrand of a part of `Π_{X ∈ l} 𝐑_X` does not vanish, that of the term does not
+vanish at the base point** (Core, `def:r-operation`(iii)): each `𝐑_X` resamples the field of the
+box and multiplies the integrand by a weight. -/
+theorem integrand_ne_zero_of_rComponentsTerm
+    (hx : (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ u).integrand x ≠ 0) :
+    u.integrand (ℓ.rComponentsTermBase P 𝔫 r s l 𝒳₁ u x) ≠ 0 := by
+  induction l with
+  | nil => exact hx
+  | cons X l ih => exact ih (left_ne_zero_of_mul hx)
+
+/-- **Where the integrand of a part of `Π_{X ∈ l} 𝐑_X` does not vanish, the test `χ_n(X^{∼-6})` of
+every component `X ∈ l` of the first class does not vanish at its block field** (Core,
+`def:r-operation`(iii), `eq:r-component`, `lem:box-tests`), for a list of distinct small and old
+components: the part of `𝐑_X` of the first class multiplies the integrand by `χ_n(X^{∼-6})` of the
+block field after the resampling of `Λ_X`, and the later resamplings, of the boxes of the other
+components, do not change the field in `X`, which `χ_n(X^{∼-6})` reads
+(`componentTest_glue_of_disjoint`). -/
+theorem componentTest_ne_zero_of_rComponentsTerm
+    (hl : ∀ X ∈ l, ℓ.IsSmallOld P.toOperationParams X) (hnd : l.Nodup)
+    (hx : (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ u).integrand x ≠ 0) {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hXl : X ∈ l) (hX₁ : X ∈ 𝒳₁) :
+    ℓ.componentTest X 𝔫.toHistoryTests ((ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ u).toBlock x) ≠ 0 := by
+  induction l with
+  | nil => exact absurd hXl List.not_mem_nil
+  | cons Y l ih =>
+    have hx' := right_ne_zero_of_mul hx
+    obtain rfl | hXl := List.mem_cons.1 hXl
+    · have h := Complex.ofReal_ne_zero.1 hx'
+      rw [decide_eq_true hX₁, componentWeight_true] at h
+      exact h
+    obtain ⟨hYl, hnd⟩ := List.nodup_cons.1 hnd
+    have hXY : X ≠ Y := fun h ↦ hYl (h ▸ hXl)
+    change ℓ.componentTest X 𝔫.toHistoryTests (GField.glue (ℓ.treatedBoxBonds P Y) x.2
+      ((ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ u).toBlock x.1)) ≠ 0
+    have hd := (hl X (List.mem_cons_of_mem _ hXl)).disjoint_treatedBoxBonds_bondsWithin
+      (hl Y List.mem_cons_self) hXY
+    rw [componentTest_glue_of_disjoint X _ hd]
+    exact ih (fun Z hZ ↦ hl Z (List.mem_cons_of_mem _ hZ)) hnd (left_ne_zero_of_mul hx) hXl
+
 end Label
 
 namespace CoreTerm
@@ -412,25 +553,43 @@ theorem toExpansionTerm_rOperationCoreTerm_mulIntegrand :
     (t.label.rComponentsTerm_mulIntegrand P 𝔫 r s _ _
       (t.rDecompositionTerm P hL 𝔫 r s ρ.treated).toExpansionTerm hW)
 
-variable {t P hL 𝔫 r s ρ} in
+variable {t P hL 𝔫 r s c 𝔱 ρ} in
 /-- **The parts of `𝐑` on a term are carried by their history set and the support of their test
-function** (Core, `def:density`(iv), `def:history`(iii)(a), `thm:r-operation`(i)), if the term is
-(`HasHistorySupport`), for a choice which treats small and old components, those of the second
-class in short boxes (ledger #481).  The history set of the part is the set of the fields whose
-base point lies in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0` there, and the integrand of the
-part is that of `τ_{t,𝒳}` at the base point times functions of the block field, so the integrand
-vanishes off the history set.  The test function `χ_n(Ω'_n)` of the new label has more factors
-than that of `τ_t` (`Label.densityTestRegion_subset_densityTestRegion_rLabel`): those of `Ω_n`,
-which read the block field off the boxes, where it is that of the base point, and those of the
-treated components of the first class off the relic regions, which the part carries in its
-integrand (the factors `χ_n(X^{∼-6})` of `Label.rComponentTerm`).  `sorry`: that the new test
-region is covered so (the converse of `HistoryTests.labelTest_ne_zero_of_rLabel`) is not yet
-stated; tentative.  Iterating the step needs it for the terms of `𝐑ϱ`
-(`CoreTerm.StepTermHyp.hasHistorySupport`). -/
+function** (Core, `def:density`(iv), `def:history`(iii)(a), `thm:r-operation`(i), `lem:box-tests`),
+for a term which is so carried (`HasHistorySupport`) and which carries the tests of the cubes of
+`𝗌_n` outside `W_{n-1}^{∼4}` in its small and old components (`HasBoxTests`, the premise of
+`lem:box-tests`: a term of a fresh density, `hasBoxTests_newStepTerm`), for a choice which treats
+small and old components, the stages reading the tests of the constants.
+
+At a field `x` of the part at which its integrand does not vanish, the integrand of `τ_t` does not
+vanish at the base point `y` (`Label.integrand_ne_zero_of_rComponentsTerm`), so `y` lies in the
+history set of `τ_t` with `χ_n(Ω_n) ≠ 0` there, which is the history set of the part.  The new test
+function `χ_n(Ω'_n)` has the cubes of `χ_n(Ω_n)`, those of `𝗌_n` in `X \ W_{n-1}^{∼4}` for the
+treated components `X`, which `τ_t` tests at `y` and which read the field off the boxes, and those
+of `X^{∼-6}` for the components of the first class, whose tests the part carries in its integrand
+(`Label.componentTest_ne_zero_of_rComponentsTerm`); `HistoryTests.labelTest_rLabel_ne_zero`.
+
+Without `HasBoxTests` the statement fails: the cubes of `X \ (Ω_n ∪ X^{∼-6})` are tested by no
+factor of the integrand of a general term.  The components need not lie in short boxes. -/
 theorem HasHistorySupport.rOperationCoreTerm (h : t.HasHistorySupport c)
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) (hS : ρ.SecondClassInShortBox) :
+    (hb : t.HasBoxTests c P.toOperationParams) (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).HasHistorySupport c := by
-  sorry
+  intro x hx
+  have hx' : (t.label.rComponentsTerm P 𝔫 r s ρ.treated.toList ρ.first
+      (t.rDecompositionTerm P hL 𝔫 r s ρ.treated).toExpansionTerm).integrand x ≠ 0 := hx
+  have hy : t.integrand (t.rOperationBase P hL 𝔫 r s ρ x) ≠ 0 :=
+    left_ne_zero_of_mul (Label.integrand_ne_zero_of_rComponentsTerm hx')
+  obtain ⟨hyh, hyχ⟩ := h _ hy
+  refine ⟨mem_history_rOperationCoreTerm.2 ⟨hyh, hyχ⟩, ?_⟩
+  rw [testFunction, label_rOperationCoreTerm]
+  refine c.historyTests.labelTest_rLabel_ne_zero hρ _ (fun b hb ↦
+    toBlock_rOperationTerm_of_forall_notMem x fun X hX hbX ↦
+      hb (Scales.bondsMeeting_mono (Finset.subset_biUnion_of_mem _ hX) hbX)) hyχ
+    (fun X hX ↦ hb _ hy X (hρ X hX)) fun X hX ↦ ?_
+  have := Label.componentTest_ne_zero_of_rComponentsTerm (fun X hX ↦ hρ X (Finset.mem_toList.1 hX))
+    (Finset.nodup_toList _) hx' (Finset.mem_toList.2 (ρ.first_subset hX)) hX
+  rwa [h𝔫] at this
 
 end CoreTerm
 
@@ -505,6 +664,35 @@ theorem complexIntegral_rOperationMean_mulIntegrand (f : GField G (C.cellNum n) 
         (measurable_rOperationMeanFactor W P hL 𝔫 s c 𝔱 hW)).complexIntegral f :=
   tsum_congr fun p ↦ congrArg (·.complexIntegral f)
     (toExpansionTerm_rOperationMean_mulIntegrand P hL 𝔫 s c 𝔱 hW p)
+
+variable {P hL 𝔫 s c 𝔱}
+
+/-- **The terms of `𝐑ϱ` are carried by their history sets and the supports of their test
+functions** (Core, `def:density`(iv), `thm:r-operation`(i), `lem:box-tests`), if the terms of `ϱ`
+are and carry the tests of `lem:box-tests`, the stages reading the tests of the constants
+(`CoreTerm.HasHistorySupport.rOperationCoreTerm`; the weight of the orientations is a further
+factor of the integrand). -/
+theorem hasHistorySupport_term_rOperationMean (h : ∀ i, (ϱ.term i).HasHistorySupport c)
+    (hb : ∀ i, (ϱ.term i).HasBoxTests c P.toOperationParams)
+    (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (p : (ϱ.rOperationMean P hL 𝔫 s c 𝔱).Index) :
+    ((ϱ.rOperationMean P hL 𝔫 s c 𝔱).term p).HasHistorySupport c :=
+  ((h p.1).rOperationCoreTerm (hb p.1) h𝔫 p.2.2.treatsSmallOld).mulIntegrand _ measurable_const
+
+/-- **The terms of `𝐑 F T ϱ` are carried by their history sets and the supports of their test
+functions if those of `T ϱ` are** (Core, `thm:inductive`, `def:density`(iv), `lem:box-tests`):
+the terms of `T ϱ` carry the tests of `lem:box-tests` (`hasBoxTests_term_stepOpt`), the factor `F`
+keeps both properties, and the operation, with the stages of the constants, carries them
+(`hasHistorySupport_term_rOperationMean`).  This is the clause `StepTermHyp.hasHistorySupport` of
+the next step. -/
+theorem hasHistorySupport_term_rOperationMean_mulFactor_stepOpt {hk : n < C.k}
+    {σ : Option (ϱ.StepData c hk)} (h : ∀ p, ((ϱ.stepOpt σ).term p).HasHistorySupport c) (a : ℝ)
+    (g : ℕ → ℝ) (p : (((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL (c.stageNumbers g) s c
+      𝔱).Index) :
+    ((((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL (c.stageNumbers g) s c 𝔱).term
+      p).HasHistorySupport c :=
+  hasHistorySupport_term_rOperationMean (ϱ := (ϱ.stepOpt σ).mulFactor a)
+    (fun i ↦ (h i).mulIntegrand _ (CoreTerm.measurable_historyFactor _ a))
+    (fun i ↦ (hasBoxTests_term_stepOpt σ _ i).mulFactor a) rfl p
 
 end Density
 
