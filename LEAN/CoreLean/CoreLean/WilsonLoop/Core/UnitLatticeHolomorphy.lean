@@ -25,7 +25,6 @@ This file states upstream's theorem in the form of `exists_GamR_decay_of_isStepA
 
 ## Main statements
 
-* `CoreLean.RetainedGauge.averaged_eq_Vq`: upstream's averages `averaged` of a step are `Vq`.
 * `CoreLean.RetainedUnit.zero_mem_pairDomain`: the pairs `(0, 𝐉)` with `𝐉` in `𝔤^c` near `J(U)`
   lie in `PairDomain`; `zero_current_mem_pairDomain`: so does the background pair `(0, J(U))`, at
   every `a > 0`.
@@ -68,13 +67,6 @@ open Lattices MultiscaleAverages SequenceAverages RetainedGauge
 variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- **Upstream's two names of the averages `V^{(j)} = M^j(U)`**: `RetainedGauge.averaged` of the
-step is `Vq` of its scales. -/
-theorem _root_.CoreLean.RetainedGauge.averaged_eq_Vq (S : SeqDom)
-    (U : Config N (SequenceAverages.N0 S)) (j : ℕ) :
-    averaged S U j = Vq (hS S) S.mT S.k U j :=
-  rfl
 
 variable [NeZero N] (hG : G.LieInput)
 

@@ -37,8 +37,6 @@ levels of the tori of the chain, the three facts the method needs about the form
 * `WilsonLoop.inner_single_conj_single`: the matrix elements of an operator on `ℓ²(T, F)` between
   the functions supported at one point are the matrix elements of its kernels (`blockKernel`);
   `blockKernel_congr_of_eq`: the kernels of a family of operators indexed by sets, on equal sets.
-* `ZeroCouplingSetting.aC_levelSeqDom`, `aC_oldSeq_levelSeqDom`: the spacing `a₀` is the same at
-  every level.
 * `ZeroCouplingSetting.exists_forall_isLandauLine_mem_pairDomain`.
 * `ZeroCouplingSetting.exists_analyticAt_levelGamV_and_norm_le`.
 * `ZeroCouplingSetting.eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV`.
@@ -113,19 +111,6 @@ open RelativeAverage RetainedUnit MultiscaleAverages SequenceAverages _root_.Cor
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L)
-
-/-- **The spacing `a₀ = L^{-(n+1)}` is the same at every level** of the chain of the step `n + 1`:
-the sequences of the levels have the same scale factor and the same number of scales. -/
-theorem aC_levelSeqDom {n m j : ℕ} (hj : j ≤ n) :
-    PairConcrete.aC (P.levelSeqDom n m j hj) = PairConcrete.aC (P.levelSeqDom n m n le_rfl) :=
-  rfl
-
-/-- **The spacing `a₀` of the old sequence of a level** is that of the top level
-(`RetainedUnit.aC_oldSeq`, `aC_levelSeqDom`). -/
-theorem aC_oldSeq_levelSeqDom {n m j : ℕ} (hj : j ≤ n) (i : ℕ) :
-    PairConcrete.aC (oldSeq (P.levelSeqDom n m j hj) i) =
-      PairConcrete.aC (P.levelSeqDom n m n le_rfl) :=
-  (aC_oldSeq _ i).trans (P.aC_levelSeqDom hj)
 
 /-- The level `j` of the sequence of the level `j + 1` is the unit lattice of `T^{(j+1)}`
 (`DomainSeq.nn_toSeqDom_eq_L_mul_cellNum`). -/
@@ -360,9 +345,10 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV
       A t)).cast (P.size_eq_N0_levelSeqDom le_rfl).symm := hlt
   rw [hVt, hUt, Config.cast_cast, Config.cast_cast]
   -- the entry of `levelGamV` at `A t`, up to `averaged = Vq` (`RetainedGauge.averaged_eq_Vq`), the
-  -- spacing `a₀` of the levels (`aC_oldSeq_levelSeqDom`) and the transports between the equal
-  -- fine lattices of the levels, all definitional; upstream's statements mix the lattices of a
-  -- sequence and of its old sequence, so that the goal is closed by unfolding, not by rewriting
+  -- spacing `a₀` of the levels (the same at every level, `RetainedUnit.aC_oldSeq`) and the
+  -- transports between the equal fine lattices of the levels, all definitional; upstream's
+  -- statements mix the lattices of a sequence and of its old sequence, so that the goal is closed
+  -- by unfolding, not by rewriting
   exact congrArg Complex.re (P.levelGamV_apply n m j (A t) i i').symm
 
 end WilsonLoop.ZeroCouplingSetting
