@@ -255,13 +255,20 @@ theorem kerAverage_fieldEquiv_translation (φ : H →+ Site K) (ψ₀ : AddChar 
       (LatticeSymm.translation a).fieldEquiv E (kerAverage E φ ψ₀ B) :=
   fieldMatrixMap_translationAverage_fieldEquiv_translation _ a B
 
+/-- **A matrix acting on the bonds commutes with a linear map of the values**, applied at every
+bond: `A (T ∘ B) = T ∘ A B`. -/
+theorem fieldMatrixMap_comp_linearMap {β : Type*} [Fintype β] (A : Matrix β β ℝ) (T : E →ₗ[ℝ] E)
+    (B : β → E) :
+    fieldMatrixMap E A (T ∘ B) = T ∘ fieldMatrixMap E A B := by
+  funext b
+  simp only [fieldMatrixMap_apply, Function.comp_apply, map_sum, map_smul]
+
 /-- **The average over `φ(ker ψ₀)` commutes with a linear map of the values**, applied at every
-bond: `⟨T ∘ B⟩ = T ∘ ⟨B⟩`. -/
+bond: `⟨T ∘ B⟩ = T ∘ ⟨B⟩` (`fieldMatrixMap_comp_linearMap`). -/
 theorem kerAverage_comp_linearMap (φ : H →+ Site K) (ψ₀ : AddChar H ℂ) (T : E →ₗ[ℝ] E)
     (B : Fin 4 × Site K → E) :
-    kerAverage E φ ψ₀ (T ∘ B) = T ∘ kerAverage E φ ψ₀ B := by
-  funext c
-  simp only [kerAverage, fieldMatrixMap_apply, Function.comp_apply, map_sum, map_smul]
+    kerAverage E φ ψ₀ (T ∘ B) = T ∘ kerAverage E φ ψ₀ B :=
+  fieldMatrixMap_comp_linearMap _ T B
 
 /-- **The average over `φ(ker ψ₀)` commutes with the constant gauge transformations** of the
 fields, `⟨Ad_w B⟩ = Ad_w ⟨B⟩` (`kerAverage_comp_linearMap`). -/

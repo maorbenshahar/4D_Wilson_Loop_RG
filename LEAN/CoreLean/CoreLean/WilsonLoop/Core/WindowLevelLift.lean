@@ -368,8 +368,8 @@ are invariant under the constant gauge transformations
 (`ZeroCouplingSetting.levelBlochCurrentTerm_gauge_const`: the operators of the levels at `U^w` are
 conjugate to those at `U` by `Ad_w`, which commutes with `T_p`, where the steps read means,
 `eventually_stepTransportsGood_levelLandauConfig`, **sorried**; and the restrictions of
-`log Z^{(j)}` to the blocks are invariant, `levelBlochLogNormalisation_gauge_const`,
-**sorried**). -/
+`log Z^{(j)}` to the blocks are invariant, `levelBlochLogNormalisation_gauge_const`, from the
+general `levelBlochLogNormalisation_gauge`, **sorried**). -/
 theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -421,10 +421,10 @@ The proof is that of the bare level (`isTranslationInvariantCoeff_bareKerFunctio
 over `T_p` commutes with the translations (`kerAverage_fieldEquiv_translation`), the configuration
 of the level commutes with them near `0` (`levelLandauConfig_translate`), and the terms of the
 current on the cosets are invariant under the lifts of the translations of `T^{(j+1)}`
-(`ZeroCouplingSetting.levelBlochCurrentTerm_act_liftSymm_translation_inv`: the operators of the
+(`ZeroCouplingSetting.levelBlochCurrentTerm_liftTranslate`: the operators of the
 levels at the moved configuration are conjugate to those at the configuration by translations
 which commute with `T_p`; and the restrictions of `log Z^{(j)}` to the blocks are invariant,
-`levelBlochLogNormalisation_act_liftSymm_translation_inv`, **sorried**). -/
+`levelBlochLogNormalisation_liftTranslate`, **sorried**). -/
 theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -440,8 +440,8 @@ theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.car
   rw [← LatticeSymm.fieldEquiv_translation, Function.comp_apply, windowLevelCurrentTerm,
     windowLevelCurrentTerm, kerAverage_fieldEquiv_translation, hB]
   exact Finset.sum_congr rfl fun O _ ↦
-    P.levelBlochCurrentTerm_act_liftSymm_translation_inv _ _ _ hj a _ O
-      (P.levelBlochLogNormalisation_act_liftSymm_translation_inv hj _ _ a hUB hRB O)
+    P.levelBlochCurrentTerm_liftTranslate _ _ _ hj a _ O
+      (P.levelBlochLogNormalisation_liftTranslate hj _ _ a hUB hRB O)
 
 /-- **The term of the current, read on the level `j + 1`, is a function of the level which its
 symbols read** (Supplement `S-prop:current-total`, "The lift", the hypotheses of

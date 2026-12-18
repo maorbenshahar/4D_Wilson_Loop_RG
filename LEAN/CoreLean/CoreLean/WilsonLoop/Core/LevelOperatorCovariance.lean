@@ -59,6 +59,16 @@ namespace CoreLean.WilsonLoop
 
 /-! ### Conjugate data of the levels -/
 
+/-- **The inverse of an intertwining linear equivalence is intertwining.** -/
+theorem _root_.Representation.IsIntertwiningMap.linearEquiv_symm {k G V W : Type*}
+    [CommSemiring k] [Monoid G] [AddCommMonoid V] [Module k V] [AddCommMonoid W] [Module k W]
+    {ρ : Representation k G V} {σ : Representation k G W} {e : V ≃ₗ[k] W}
+    (he : ρ.IsIntertwiningMap σ (e : V →ₗ[k] W)) : σ.IsIntertwiningMap ρ (e.symm : W →ₗ[k] V) :=
+  ⟨fun g w ↦ e.injective <| by
+    have := he.isIntertwining g (e.symm w)
+    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at this ⊢
+    exact this.symm⟩
+
 section Conjugate
 
 variable {H : Type*} [AddCommGroup H] {Zs Ys : ℕ → Type*}
@@ -101,6 +111,19 @@ theorem mono (hc : IsLevelConjugate ρZ ρY ψ₀ J h h' Dbar Dbar' Qs Qs') {J' 
   let ⟨eZ, eY, heZ, heY, hh, hQ, hD⟩ := hc
   ⟨eZ, eY, fun i hi ↦ heZ i (hi.trans hJ), fun i hi ↦ heY i (hi.trans hJ), hh,
     fun i hi ↦ hQ i (hi.trans_le hJ), fun i hi ↦ hD i (hi.trans hJ)⟩
+
+/-- **The conjugacy of the levels is symmetric**: the inverse isometries conjugate the data back. -/
+theorem symm (hc : IsLevelConjugate ρZ ρY ψ₀ J h h' Dbar Dbar' Qs Qs') :
+    IsLevelConjugate ρZ ρY ψ₀ J h' h Dbar' Dbar Qs' Qs :=
+  let ⟨eZ, eY, heZ, heY, hh, hQ, hD⟩ := hc
+  ⟨fun i ↦ (eZ i).symm, fun i ↦ (eY i).symm,
+    fun i hi ↦ (heZ i hi).linearEquiv_symm, fun i hi ↦ (heY i hi).linearEquiv_symm,
+    fun x ↦ (eZ 0).injective <| by
+      rw [LinearIsometryEquiv.apply_symm_apply, ← hh, LinearIsometryEquiv.apply_symm_apply],
+    fun i hi x ↦ (eZ (i + 1)).injective <| by
+      rw [LinearIsometryEquiv.apply_symm_apply, ← hQ i hi, LinearIsometryEquiv.apply_symm_apply],
+    fun i hi y ↦ (eZ i).injective <| by
+      rw [LinearIsometryEquiv.apply_symm_apply, ← hD i hi, LinearIsometryEquiv.apply_symm_apply]⟩
 
 /-- **Conjugacies of the levels compose.** -/
 theorem trans {h'' : Zs 0 →ₗ[ℝ] Zs 0} {Dbar'' : ∀ j, Ys j →ₗ[ℝ] Zs j}
@@ -166,16 +189,16 @@ variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {H K : Type*} [AddCommGr
 
 /-- **The translations through `θ` commute with those through `ψ`** on the `𝔤`-valued `0`-forms
 of a torus, the torus being commutative (`isIntertwiningMap_siteTranslationRep_id`). -/
-theorem isIntertwiningMap_siteTranslationRep_apply {n : ℕ} (ψ : H →+ Site n) (θ : K →+ Site n)
-    (g : Multiplicative K) :
+theorem isIntertwiningMap_siteTranslationRep_translationRep {n : ℕ} (ψ : H →+ Site n)
+    (θ : K →+ Site n) (g : Multiplicative K) :
     (siteTranslationRep ψ hG).IsIntertwiningMap (siteTranslationRep ψ hG)
       (siteTranslationRep θ hG g) :=
   isIntertwiningMap_siteTranslationRep_id hG ψ (.ofAdd (θ g.toAdd))
 
 /-- **The translations through `θ` commute with those through `ψ`** on the `𝔤`-valued `1`-forms
 of a torus (`isIntertwiningMap_bondTranslationRep_id`). -/
-theorem isIntertwiningMap_bondTranslationRep_apply {n : ℕ} (ψ : H →+ Site n) (θ : K →+ Site n)
-    (g : Multiplicative K) :
+theorem isIntertwiningMap_bondTranslationRep_translationRep {n : ℕ} (ψ : H →+ Site n)
+    (θ : K →+ Site n) (g : Multiplicative K) :
     (bondTranslationRep ψ hG).IsIntertwiningMap (bondTranslationRep ψ hG)
       (bondTranslationRep θ hG g) :=
   isIntertwiningMap_bondTranslationRep_id hG ψ (.ofAdd (θ g.toAdd))
@@ -207,8 +230,10 @@ theorem isLevelConjugate_translate {J : ℕ} (hJ : J ≤ k) (θ : ∀ i, K →+ 
   have hM := Mpow_translate h m k inN log hJ (fun i ↦ θ i a) (fun i hi ↦ hθ i hi a) U
   refine ⟨fun i ↦ (isUnitary_bondTranslationRep (φ := θ i) (hG := hG)).linearIsometryEquiv g,
     fun i ↦ (isUnitary_siteTranslationRep (φ := θ i) (hG := hG)).linearIsometryEquiv g,
-    fun i _ ↦ (isIntertwiningMap_bondTranslationRep_apply hG (ψ i) (θ i) g).comp_monoidHom _,
-    fun i _ ↦ (isIntertwiningMap_siteTranslationRep_apply hG (ψ i) (θ i) g).comp_monoidHom _,
+    fun i _ ↦
+      (isIntertwiningMap_bondTranslationRep_translationRep hG (ψ i) (θ i) g).comp_monoidHom _,
+    fun i _ ↦
+      (isIntertwiningMap_siteTranslationRep_translationRep hG (ψ i) (θ i) g).comp_monoidHom _,
     fun x ↦ ?_, fun i hi x ↦ ?_, fun i hi y ↦ ?_⟩
   · have e := eq_linHom_apply_iff.1
       ((isTranslationCovariant_gaugeInvariantHessian hG (θ 0)).apply_translate g U)
