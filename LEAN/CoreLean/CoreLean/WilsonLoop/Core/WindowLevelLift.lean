@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 import CoreLean.WilsonLoop.Core.OmittedMomenta
+import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
 
 /-!
@@ -48,8 +49,10 @@ This file splits the argument, for each of the two parts, into the steps of the 
 ## Main definitions
 
 * `ZeroCouplingSetting.windowLevelCurrentTerm P n m q j hj`:
-  `B' ↦ Σ_{𝒪 ≠ ℤp} 𝒥^{(j)}_𝒪(U_{j+1}(e^{i⟨B'⟩_p}))` on the fields of `T^{(j+1)}`, `⟨B'⟩_p` the
-  average over the translations `T_p` (`kerAverage`);
+  `B' ↦ Σ_{𝒪 ≠ ℤp} 𝒥^{(j)}_𝒪(U^L_{j+1}(⟨B'⟩_p))` on the fields of `T^{(j+1)}`, with the
+  configuration `U^L_{j+1}` of the level in the Landau gauge (`levelLandauConfig`; the moved
+  minimiser of the level in the axial gauge is written `U_{j+1}(e^{iB'})`) and the average
+  `⟨B'⟩_p` over the translations `T_p` (`kerAverage`);
   `windowLevelCurrentSymbol P n m j hj p x`: its symbol at the momentum `x` of `T^{(j+1)}`, for the
   label of momentum `p`.
 * `ZeroCouplingSetting.windowBareLevelFunctional P n m q`:
@@ -60,6 +63,12 @@ This file splits the argument, for each of the two parts, into the steps of the 
 
 ## Main statements
 
+* `isLevelFunction_windowLevelCurrentTerm`: the term of the current, read on the level `j + 1`, is
+  a function of the level which its symbols read (`IsLevelFunction`), from its regularity, its
+  invariance under the constant gauge transformations, the vanishing of its polarisation on the
+  gradients and its translation invariance (`contDiffAt_windowLevelCurrentTerm`,
+  `windowLevelCurrentTerm_comp_adField`, `vanishesOnGradients_windowLevelCurrentTerm`,
+  `isTranslationInvariantCoeff_windowLevelCurrentTerm`; all four **sorried**).
 * `windowBareLevelFunctional_eq_bareKerFunctional`: the bare level is `bareKerFunctional` along
   `fineTranslationHom`.
 * `windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq`: on the fields invariant under the
@@ -137,22 +146,26 @@ theorem exists_momentum_eq_chainScales_of_le (n i : ℕ) {m₀ m : ℕ} (h : m�
 (Supplement `S-prop:one-loop-window`, Step 2, with `S-lem:level-lift`(iv):
 `𝔣_{j+1}(B') = F(U_{j+1}(e^{iB'}))`): on the torus `𝕋_m` of the chain of the step `n + 1`, for a
 label `q` of `T^{(n+1)}` and a level `j ≤ n`, the function
-`B' ↦ Σ_{𝒪 ≠ ℤp} 𝒥^{(j)}_𝒪(U_{j+1}(e^{i⟨B'⟩_p}))` of the fields `B'` of `T^{(j+1)}`: the coset sum
-`windowCurrentTerm` with the cosets of the characters of `T^{(n+1)}`, at the moved minimiser of
-the level (`levelMinimiser`) in place of the configuration of the window, read at the average
-`⟨B'⟩_p` of `B'` over the translations `T_p` of `T^{(n+1)}` with `e^{ip·τ} = 1`, read on the level
-(`kerAverage`).
+`B' ↦ Σ_{𝒪 ≠ ℤp} 𝒥^{(j)}_𝒪(U^L_{j+1}(⟨B'⟩_p))` of the fields `B'` of `T^{(j+1)}`: the coset sum
+`windowCurrentTerm` with the cosets of the characters of `T^{(n+1)}`, at the configuration
+`U^L_{j+1}(⟨B'⟩_p)` in the Landau gauge of the data `e^{i⟨B'⟩_p}` of the level
+(`levelLandauConfig`) in place of the configuration of the window, `⟨B'⟩_p` the average of `B'`
+over the translations `T_p` of `T^{(n+1)}` with `e^{ip·τ} = 1`, read on the level (`kerAverage`).
+At the last level `j = n` the configuration is that of the window (`chainLandauConfig`).
 
-The source evaluates the functionals of the level only on the configurations which the window
-induces, which are invariant under `T_p`; there the Bloch blocks of the cosets of `p` are
-invariant subspaces of the operators of the level.  The average makes the function see only the
-fields `⟨B'⟩_p` invariant under `T_p`, as the average over `T_p` in the configuration of the window
-does (`windowConfig`); it fixes the plane waves above `p`, so that it does not change their symbols
-(`planeWaveSymbol_comp_kerAverage`).  The configuration `U_{j+1}(e^{i⟨B'⟩_p})` itself
-(`levelMinimiser`, in the axial gauge) is invariant under `T_p` only up to a gauge transformation:
-the covariance of the minimiser under the translations is open
-(`polarisationForm_comp_chainMinimiser_planeWaveField_of_periodicGauge`), and the regularity of
-the function at `0`, which its symbols read, rests on it as well. -/
+The source reads `F` at the moved minimiser `U_{j+1}(e^{iB'})` of the level in the axial gauge, of
+which `U^L_{j+1}(B')` is a transform by a gauge transformation with values in `G`
+(`eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig`), and `F` is invariant under these
+in the source.  The coset sums are invariant only under the gauge transformations which commute
+with `T_p`, and the configuration in the Landau gauge, unlike the minimiser in the axial gauge,
+commutes with the translations of `T^{(j+1)}` (`levelLandauConfig_translate`), so that it is
+invariant under `T_p` at the fields invariant under `T_p`, as the configuration of the window is
+(`S-lem:top-taylor`(i)).  The source evaluates the functionals of the level only on the
+configurations which the window induces, which are invariant under `T_p`; there the Bloch blocks of
+the cosets of `p` are invariant subspaces of the operators of the level.  The average makes the
+function see only the fields `⟨B'⟩_p` invariant under `T_p`, as the average over `T_p` in the
+configuration of the window does (`windowConfig`); it fixes the plane waves above `p`, so that it
+does not change their symbols (`planeWaveSymbol_comp_kerAverage`). -/
 def windowLevelCurrentTerm (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ)
     (hj : j ≤ n)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
@@ -160,7 +173,8 @@ def windowLevelCurrentTerm (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n
   ∑ O ∈ (planeWave q).nonzeroBlochPairs,
     P.levelBlochCurrentTerm n m (P.levelTranslationHom n m) (P.towerTranslationHom n m)
       (planeWave q)
-      (P.levelMinimiser n m j hj (kerAverage _ (P.levelTranslationHom n m j) (planeWave q) B)) j O
+      (P.levelLandauConfig n m j hj (kerAverage _ (P.levelTranslationHom n m j) (planeWave q) B))
+      j O
 
 /-- **The symbol of the term of the current on the cosets of `p`, read on the level `j + 1`**: the
 symbol of `windowLevelCurrentTerm` at the plane wave of the label of momentum `x` of `T^{(j+1)}`,
@@ -291,6 +305,116 @@ theorem windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq (n m : ℕ)
 
 end Level
 
+/-! ### The term of the current, a function of the level which its symbols read -/
+
+/-- **The term of the current, read on the level `j + 1`, is of class `C²` at `0`** (Supplement
+`S-prop:current-total`, "The lift", and `S-lem:level-lift`(iv), the hypothesis that `𝔣_{j+1}` is
+twice continuously differentiable near `0`): in the regime, on every torus of the chain which admits
+the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`.
+
+**Sorried.**  The planned proof is that of the window (`contDiffAt_windowCurrentTerm`), at the
+configuration of the level `U^L_{j+1}(⟨B'⟩_p)` in place of `U(⟨B⟩_p)`: each term is
+`log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` (`levelBlochCurrentTerm_eq`), the logarithms of the
+normalisations are analytic at `0` (`analyticAt_levelBlochLogNormalisation`, the configuration
+being `1` at `0`, analytic, and with values in `G` near `0`:
+`eventually_isGField_levelLandauConfig`)
+and so are the closed forms of the functionals of the levels on the cosets `𝒪 ≠ ℤp`, the
+operators of the levels commuting with `T_p` (`eventually_act_levelLandauConfig_eq_self`).  Not
+yet in the library: the analyticity of `U^L_{j+1}(B')` at `0` and the analyticity of the closed
+forms at it, which are stated for the last level (`eventually_analyticAt_chainLandauConfig`,
+`eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig`). -/
+theorem contDiffAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+          ContDiffAt ℝ 2 (P.windowLevelCurrentTerm n m q j hj) 0 := by
+  sorry
+
+/-- **The term of the current, read on the level `j + 1`, is invariant under the constant gauge
+transformations** (Supplement `S-prop:current-total`, "The lift": "the functional `𝒥^{(j)}` is
+invariant under the gauge transformations with values in `G`"; with step (c) of the proof of
+`S-prop:current-terms`, so that its derivative at `0` vanishes): in the regime, on every torus of
+the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, every level `j ≤ n` and
+every `w ∈ G`, `𝔣_{j+1}(Ad_w B') = 𝔣_{j+1}(B')` for `B'` near `0`.
+
+**Sorried.**  The planned proof: the average over `T_p` commutes with `Ad_w`; the configuration of
+the level in the Landau gauge is covariant, `U^L_{j+1}(Ad_w B') = U^L_{j+1}(B')^w` near `0` (Core
+`thm:background-field` at the trivial base, its uniqueness clause with
+`RetainedVariational.exists_trivialLandauField_spec`, as `levelMinimiserField_adField` for the
+minimiser); and the coset sums of `𝒥^{(j)}` are invariant under the gauge transformations which
+commute with `T_p` (Supplement `S-eq:current-term-determinant`, the operators of the levels at
+`U^w` being conjugate to those at `U` by `Ad_w`, which commutes with `T_p` and so preserves the
+Bloch blocks of the cosets, as for `bareLevelFunctional_toConfig_gauge`). -/
+theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n)
+          (w : G.carrier),
+          P.windowLevelCurrentTerm n m q j hj ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
+            P.windowLevelCurrentTerm n m q j hj := by
+  sorry
+
+/-- **The polarisation of the term of the current, read on the level `j + 1`, vanishes on the
+gradients** (Supplement `S-prop:current-total`, "The lift": "its polarisation has the symbol
+`Π^{(j)}_𝒥`, which annihilates the pure gauge fields, by steps (e) and (f)" of the proof of
+`S-prop:current-terms`; `S-lem:level-lift`(iv), the hypothesis `Π_j(dλ, ·) = 0`): in the regime,
+for a simple group, on every torus of the chain which admits the step `n + 1`, at every label `q`
+of `T^{(n+1)}` and every level `j ≤ n`.
+
+**Sorried.**  The planned proof is that of the bare level (`vanishesOnGradients_bareKerFunctional`):
+the Ward identity for the subgroup `T_p` (`polarisation_bondGradient_eq_zero_of_gauge`), from the
+invariance of the coset sums of `𝒥^{(j)}` at `U^L_{j+1}(⟨B'⟩_p)` under the gauge transformations of
+the level which commute with `T_p`, and the vanishing of the derivative at `0`
+(`windowLevelCurrentTerm_comp_adField`, `fderiv_eq_zero_of_comp_adField`).  Not yet in the library:
+the covariance of `U^L_{j+1}` under the gauge transformations of the data of the level, and the
+invariance of the coset sums of the current. -/
+theorem vanishesOnGradients_windowLevelCurrentTerm [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+          VanishesOnGradients (P.windowLevelCurrentTerm n m q j hj) := by
+  sorry
+
+/-- **The coefficients of the term of the current, read on the level `j + 1`, are translation
+invariant** (Supplement `S-prop:one-loop-window`, Step 2: "the fields of a level decompose under
+the translations of `T^{(k)}`", and `S-sec:symbols`, where the polarisation of a level is
+represented by its symbol): in the regime, on every torus of the chain which admits the step
+`n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`, the function `𝔣_{j+1}` is
+invariant near `0` under the translations of `T^{(j+1)}`.
+
+**Sorried.**  The planned proof is that of the bare level
+(`isTranslationInvariantCoeff_bareKerFunctional`): the average over `T_p` commutes with the
+translations (`kerAverage_fieldEquiv_translation`), the configuration of the level commutes with
+them near `0` (`levelLandauConfig_translate`), and the coset sums of `𝒥^{(j)}` are invariant under
+the translations of the configuration, which commute with `T_p` and conjugate the operators of the
+levels (as `bareLevelFunctional_translate`, through `sumBlochLevelFunctional_of_isometry`).  Not
+yet in the library: the translation covariance of the operators of all the levels of the chain and
+the invariance of the coset sums of the current under it. -/
+theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+          IsTranslationInvariantCoeff (P.windowLevelCurrentTerm n m q j hj) := by
+  sorry
+
+/-- **The term of the current, read on the level `j + 1`, is a function of the level which its
+symbols read** (Supplement `S-prop:current-total`, "The lift", the hypotheses of
+`S-lem:level-lift`(iv); `IsLevelFunction`): in the regime, for a simple group, on every torus of the
+chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`
+(`contDiffAt_windowLevelCurrentTerm`, `windowLevelCurrentTerm_comp_adField`,
+`vanishesOnGradients_windowLevelCurrentTerm`,
+`isTranslationInvariantCoeff_windowLevelCurrentTerm`). -/
+theorem isLevelFunction_windowLevelCurrentTerm [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+          IsLevelFunction (P.windowLevelCurrentTerm n m q j hj) := by
+  filter_upwards [contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
+    vanishesOnGradients_windowLevelCurrentTerm hsimple,
+    isTranslationInvariantCoeff_windowLevelCurrentTerm] with P hC hinv hgrad hT n m hm q j hj
+  exact ⟨hC n m hm q j hj, hinv n m hm q j hj, hgrad n m hm q j hj, hT n m hm q j hj⟩
+
 /-! ### The omitted points -/
 
 /-- **The symbols of the level `j + 1` on the cosets of `p` are the coset sums of the level, up to
@@ -318,12 +442,13 @@ alias `l = -e` of `p + 2πe` is the alias `0` of `p` (`reducedAliasMomentum_shif
 
 Besides the omitted points, the statement contains an exact comparison of the two sides on each
 torus, which the planned proof makes first: the symbol on the left is that of the function
-`B' ↦ 𝒥^{(j)}(U_{j+1}(e^{i⟨B'⟩_p}))` of the level of the chain of the step `n + 1` (the minimiser
-of the level, `levelMinimiser`), the coset sum on the right that of the configuration of the window
-of the chain of the step `j + 1` (its Landau configuration at the average of the plane wave); they
-are related by the change of units between the two chains (`levelMinimiser_eq_cast`,
-`levelFunction_eq_comp`, `isDilation_torus_toSeqDom_torusChain`), a gauge transformation and the
-averaging of the plane wave.  The planned proof follows that of the level `0`
+`B' ↦ 𝒥^{(j)}(U^L_{j+1}(⟨B'⟩_p))` of the level of the chain of the step `n + 1` (the configuration
+of the level in the Landau gauge, `levelLandauConfig`), the coset sum on the right that of the
+configuration of the window of the chain of the step `j + 1` (its Landau configuration at the
+average of the plane wave); they are related by the change of units between the two chains (as
+for the minimisers: `levelMinimiser_eq_cast`, `levelFunction_eq_comp`,
+`isDilation_torus_toSeqDom_torusChain`) and the averaging of the plane wave.  The planned proof
+follows that of the level `0`
 (`tendsto_windowBareLevelSymbol_sub_bareCosetSymbol`): the coarse Bloch blocks of the cosets of
 `p` are spanned by the fine blocks of `T^{(j+1)}` above them (`Representation.blochBlock_comp`),
 the fibres above `ℤp` outside `ℤx` have momenta on a lattice independent of `m`
