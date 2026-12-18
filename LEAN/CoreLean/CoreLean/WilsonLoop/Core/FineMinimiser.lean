@@ -30,8 +30,9 @@ two minimisers differ by a gradient (`Core/BondCurvature.lean`).
 * `MomentumTorus.energy0_cast`: upstream's `energy0` on `(ℤ/(2r + 1)K)^4` is `(2r + 1)⁻²` times
   `curvatureEnergy` (its spacing `a₀ = (2r + 1)⁻¹` against the units of the lattice).
 * `MomentumTorus.hat_Qop_zero`: the transform of `Q_k A` at `0` is `n⁻⁴` times that of `A`.
-* `Scales.sum_levelAverage_complex`: **the average preserves the sums**,
-  `Σ_y (Q_i A)(μ, y) = L^{-4i} Σ_x A(μ, x)`.
+* `Scales.sum_levelAverage_complex`, `Scales.sum_levelAverage`: **the average preserves the
+  sums**, `Σ_y (Q_i A)(μ, y) = L^{-4i} Σ_x A(μ, x)`, for the complex fields and for the fields with
+  values in a finite-dimensional real vector space; `Scales.sum_eq_zero_of_levelAverage_eq_zero`.
 * `Scales.fam_sum_aliasField`: the families of amplitudes of the sums of fields of amplitudes at
   the aliases of the labels.
 * `Scales.weightedWedgeNormSq_le_Fq_fam`, `Scales.curvatureEnergy_le_of_forall_Fq_fam_le`: the
@@ -238,15 +239,30 @@ theorem sum_levelAverage_complex (hi : i ≤ S.mT + S.k) (A : Fin 4 × Site S.si
     Blocks.two_half_add_one S.odd_L, ← bondTransform_zero]
   rfl
 
-/-- `Q_i A = 0` makes the sums of `A` vanish (`sum_levelAverage_complex`): the solutions of
-`Q_i A = B` differ by fields without zero mode. -/
-theorem sum_eq_zero_of_levelAverage_eq_zero (hi : i ≤ S.mT + S.k) {A : Fin 4 × Site S.size → ℂ}
-    (hA : S.levelAverage ℂ i hi A = 0) (μ : Fin 4) : ∑ x, A (μ, x) = 0 := by
-  have h := S.sum_levelAverage_complex hi A μ
+/-- **The average preserves the sums of the fields**, for the fields with values in a
+finite-dimensional real vector space `E`: `Σ_y (Q_i A)(μ, y) = L^{-4i} Σ_x A(μ, x)`.  In the
+coordinates of a basis of `E` this is `sum_levelAverage_complex`, `Q_i` acting on the components
+alike (`comp_levelAverage`). -/
+theorem sum_levelAverage (hi : i ≤ S.mT + S.k) {E : Type*} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] (A : Fin 4 × Site S.size → E) (μ : Fin 4) :
+    ∑ y, S.levelAverage E i hi A (μ, y) = (((S.L ^ i : ℕ) : ℝ) ^ 4)⁻¹ • ∑ x, A (μ, x) := by
+  let b := Module.finBasis ℝ E
+  refine b.ext_elem fun j ↦ Complex.ofReal_injective ?_
+  let f : E →ₗ[ℝ] ℂ := Complex.ofRealCLM.toLinearMap ∘ₗ b.coord j
+  have h := S.sum_levelAverage_complex hi (f ∘ A) μ
+  rw [← Scales.comp_levelAverage] at h
+  simpa [f, map_sum] using h
+
+/-- **`Q_i A = 0` makes the sums of the fields vanish** (`sum_levelAverage`), for the fields with
+values in a finite-dimensional real vector space: the solutions of `Q_i A = B` differ by fields
+without zero mode. -/
+theorem sum_eq_zero_of_levelAverage_eq_zero (hi : i ≤ S.mT + S.k) {E : Type*} [AddCommGroup E]
+    [Module ℝ E] [FiniteDimensional ℝ E] {A : Fin 4 × Site S.size → E}
+    (hA : S.levelAverage E i hi A = 0) (μ : Fin 4) : ∑ x, A (μ, x) = 0 := by
+  have h := S.sum_levelAverage hi A μ
   simp only [hA, Pi.zero_apply, sum_const_zero] at h
-  have hL : (((S.L ^ i : ℕ) : ℂ) ^ 4)⁻¹ ≠ 0 :=
-    inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (pow_pos S.L_pos _).ne'))
-  exact ((mul_eq_zero.1 h.symm).resolve_left hL)
+  exact (smul_eq_zero.1 h.symm).resolve_left
+    (inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (pow_pos S.L_pos _).ne')))
 
 /-- **The families of amplitudes of a field of the fine lattice are its transforms at the labels
 of the aliases**: read on upstream's fine lattice, the family of the fibre of `q`

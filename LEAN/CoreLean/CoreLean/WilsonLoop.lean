@@ -312,6 +312,7 @@ import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauConfigLine
 import CoreLean.WilsonLoop.Core.LandauFieldLinear
 import CoreLean.WilsonLoop.Core.LandauGaugeComponents
+import CoreLean.WilsonLoop.Core.LandauGaugeUniqueness
 import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
@@ -1063,6 +1064,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPartCommute
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.MultilinearExt
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.ReindexOver
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma

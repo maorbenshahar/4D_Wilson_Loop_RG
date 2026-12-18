@@ -31,6 +31,7 @@ which the rows vanish, the constraint is `𝔟_Y(c) = a_c^{-1} Y(c)` for small `
   for the rows `Y = ℓ e` which vanish below the bonds where they are read.
 * `RetainedVariational.IsTrivialLandauFamily.inLandauGauge_fderiv`: `H ℓ` is in the linearised
   Landau gauge, `R(1) D^*(1) H ℓ = 0`.
+* `RetainedVariational.IsTrivialLandauFamily.fderiv_mem_lie`: `H ℓ` takes its values in `𝔤`.
 * `DomainSeq.scale_torus`: the bonds of the layers of the torus sequence of the scale `p` have the
   scale `p`.
 
@@ -170,6 +171,41 @@ theorem IsTrivialLandauFamily.inLandauGauge_fderiv (hφ : IsTrivialLandauFamily 
     exact (he (hℓ e)).inLandauGauge
   have h := (hd.congr_of_eventuallyEq heq.symm).unique (hasFDerivAt_const 0 0)
   exact DFunLike.congr_fun h e
+
+/-- **The linearisation of a trivial Landau family is real on the real rows** (Core
+`thm:background-field`(ii): `𝓗(𝔟_Y)` takes its values in `𝔤` for real `Y`): for a trivial Landau
+family `φ` with the derivative `H = Dφ(0)` and a real linear map `ℓ` into the rows with values in
+`𝔤`, `H (ℓ e)` takes its values in `𝔤`.  For `e` near `0`, `φ(ℓ e)` does
+(`LandauCriticalField.mem_lie`), so the component of `φ(ℓ e)` orthogonal to `𝔤`, `Z - proj Z`
+(`GaugeGroup.LieSpace.proj`), vanishes near `0`, and so does its derivative. -/
+theorem IsTrivialLandauFamily.fderiv_mem_lie (hφ : IsTrivialLandauFamily S hG φ)
+    (ℓ : E →L[ℝ] (LBond S → Mat)) (hℓ : ∀ e c, ℓ e c ∈ G.lie) (e : E) (μ : Fin 4)
+    (x : Site (SequenceAverages.N0 S)) : fderiv ℂ φ 0 (ℓ e) μ x ∈ G.lie := by
+  obtain ⟨han, -, hL⟩ := hφ
+  -- the component orthogonal to `𝔤` at `(μ, x)`
+  let Ψ : Form1 N (SequenceAverages.N0 S) →L[ℝ] Mat :=
+    (ContinuousLinearMap.id ℝ Mat - GaugeGroup.LieSpace.valL ∘L GaugeGroup.LieSpace.projL hG) ∘L
+      ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Site (SequenceAverages.N0 S) ↦
+          Mat) x).comp
+        (ContinuousLinearMap.proj (R := ℝ)
+          (φ := fun _ : Fin 4 ↦ Site (SequenceAverages.N0 S) → Mat) μ))
+  have hΨ : ∀ Z : Form1 N (SequenceAverages.N0 S), Z μ x ∈ G.lie → Ψ Z = 0 := fun Z hZ ↦ by
+    change Z μ x - GaugeGroup.LieSpace.val (GaugeGroup.LieSpace.proj hG (Z μ x)) = 0
+    rw [GaugeGroup.LieSpace.proj_eq_mk hZ, GaugeGroup.LieSpace.val_mk, sub_self]
+  have h1 := (han.differentiableAt.hasFDerivAt.restrictScalars ℝ)
+  have hd := (Ψ.hasFDerivAt.comp (0 : E)
+    (HasFDerivAt.comp (0 : E) (by rw [map_zero]; exact h1) (ℓ.hasFDerivAt (x := 0))))
+  have heq : (fun e ↦ Ψ (φ (ℓ e))) =ᶠ[𝓝 0] fun _ ↦ 0 := by
+    have ht : Tendsto ℓ (𝓝 0) (𝓝 0) := ℓ.continuous.tendsto' 0 0 (map_zero _)
+    filter_upwards [ht.eventually hL] with e he
+    exact hΨ _ ((he (hℓ e)).mem_lie μ x)
+  have h := DFunLike.congr_fun ((hd.congr_of_eventuallyEq heq.symm).unique
+    (hasFDerivAt_const 0 0)) e
+  have h' : fderiv ℂ φ 0 (ℓ e) μ x -
+      GaugeGroup.LieSpace.val (GaugeGroup.LieSpace.proj hG (fderiv ℂ φ 0 (ℓ e) μ x)) = 0 := h
+  rw [sub_eq_zero] at h'
+  rw [h']
+  exact GaugeGroup.LieSpace.val_mem _
 
 end CoreLean.RetainedVariational
 
