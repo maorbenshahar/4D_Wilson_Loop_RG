@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+import CoreLean.WilsonLoop.Core.ConfigFamily
 import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 
@@ -22,6 +23,9 @@ functions on the bonds (`AddAction.prodSnd`) and on the sites (`complexBondTrans
 
 ## Main statements
 
+* `IsTranslationCovariant.isCovariantNear_configFamily`: the family `x ↦ A(c(x))` of a covariant
+  map along a map `c` into the configurations which carries the translations of the fields to
+  those of the configurations near `x₀` is covariant near `x₀`.
 * `toConfig_expField_translation`: `e^{i τ_g b} = θ_{-g} e^{ib}`.
 * `IsTranslationCovariant.bareMapFamily_translation`,
   `IsTranslationCovariant.bareFamily_translation`: `A(e^{i τ_g b}) = σ(g) A(e^{ib}) ρ(g)⁻¹`;
@@ -46,6 +50,30 @@ namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup _root_.CoreLean.StraightExtension
 open scoped LieSpace
+
+/-! ### Families along covariant maps into the configurations -/
+
+section Family
+
+variable {N n : ℕ} {H : Type*} [AddCommGroup H] {φ : H →+ Site n} {E V W : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V] [NormedSpace ℝ V]
+  [FiniteDimensional ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
+  {τ : Representation ℝ (Multiplicative H) E} {ρ : Representation ℝ (Multiplicative H) V}
+  {σ : Representation ℝ (Multiplicative H) W}
+
+/-- **The family of a covariant map along a covariant map into the configurations is covariant**
+(`Representation.IsCovariantNear`): if `A(θ_{-φ g} U) = σ(g) A(U) ρ(g)⁻¹` and
+`c(τ_g x) = θ_{-φ g} c(x)` near `x₀`, then `x ↦ A(c(x))` (`configFamily`) is covariant near
+`x₀`. -/
+theorem IsTranslationCovariant.isCovariantNear_configFamily {A : Config N n → V →ₗ[ℝ] W}
+    (hA : IsTranslationCovariant φ ρ σ A) {c : E → Config N n} {x₀ : E}
+    (hc : ∀ g, ∀ᶠ x in nhds x₀, c (τ g x) = translate (c x) (-φ g.toAdd)) :
+    τ.IsCovariantNear ρ σ (configFamily c A) x₀ :=
+  fun g ↦ (hc g).mono fun x hx ↦ by
+    rw [coe_configFamily, coe_configFamily, hx]
+    exact hA.apply_translate g _
+
+end Family
 
 attribute [local instance] AddAction.prodSnd
 
@@ -85,7 +113,7 @@ theorem IsTranslationCovariant.isCovariantNear_bareMapFamily [NeZero N] [NeZero 
     (hA : IsTranslationCovariant (AddMonoidHom.id (Site K)) ρ σ A) :
     (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K)).IsCovariantNear ρ σ
       (bareMapFamily hG A) 0 :=
-  fun g ↦ .of_forall (hA.bareMapFamily_translation hG g)
+  hA.isCovariantNear_configFamily fun g ↦ .of_forall (toConfig_expField_translation hG g)
 
 /-- **The family of a covariant operator on the bare torus is covariant under all the translations
 of the fields**: `A(e^{i τ_g b}) = ρ(g) A(e^{ib}) ρ(g)⁻¹` (`toConfig_expField_translation`). -/

@@ -52,8 +52,6 @@ The argument is split, for each of the two parts, into the steps of the source:
 * `ZeroCouplingSetting.windowBareLevelFunctional P n m q`:
   `B' ↦ -Σ_{𝒪 ≠ ℤp} F_{0,𝒪}(e^{i⟨B'⟩_p})` on the fields of the fine lattice;
   `windowBareLevelSymbol P n m p x`: its symbol at the momentum `x`.
-* `ZeroCouplingSetting.fineTranslationHom P n m`: the translations of `T^{(n+1)}` read on the fine
-  lattice.
 
 ## Main statements
 
@@ -104,23 +102,6 @@ section Level
 variable (P : ZeroCouplingSetting G L)
 
 /-! ### The functionals of the levels on the cosets of `p` -/
-
-/-- **The translations of `T^{(n+1)}` read on the fine lattice** of the torus `𝕋_m` of the chain of
-the step `n + 1`: the centres `a ↦ L^{n+1} a` of the cells (`Scales.cellCentreHom_apply`). -/
-abbrev fineTranslationHom (n m : ℕ) :
-    Site ((P.chainScales n m).cellNum (n + 1)) →+ Site ((P.chainScales n m).cellNum 0) :=
-  (P.chainScales n m).cellCentreHom (Nat.zero_le (n + 1)) (P.succ_le_chainScales_k m (Fin.last n))
-
-/-- **The translations of `T^{(n+1)}` on the lattice of the tower at the level `0` are those on the
-fine lattice**: `towerTranslationHom n m 0`, which reads the centres of the cells on the lattice
-`levelSize n m 0` of upstream's tower, is `fineTranslationHom n m` followed by the identification
-of the fine lattice of the chain with that lattice (`Site.castAddEquiv`); the pointwise form through
-the centres of the cells is `towerTranslationHom_zero`. -/
-theorem towerTranslationHom_zero_eq_comp (n m : ℕ) :
-    P.towerTranslationHom n m 0 =
-      (Site.castAddEquiv (Scales.cellNum_eq_nn (P.le_chainScales_k m (Nat.zero_le (n + 1))))
-        ).toAddMonoidHom.comp (P.fineTranslationHom n m) :=
-  dite_eq_left (Nat.zero_le _)
 
 /-- **A label of momentum `p` on every later torus of the chain**: for `m₀ ≤ m` and a label `q₀` of
 the lattice `T^{(i)}` of `𝕋_{m₀}`, some label of `T^{(i)}` of `𝕋_m` has the momentum of `q₀`

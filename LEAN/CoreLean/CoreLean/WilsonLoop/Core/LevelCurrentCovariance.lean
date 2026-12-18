@@ -28,6 +28,8 @@ fine lattice is the translation by `towerCentreHom 0 a` of the configuration rea
 
 * `CoreLean.WilsonLoop.Scales.towerCentreHom S hJ i`: the translations of `T^{(J)}` read on the
   lattice `T^{(i)}` of upstream's tower, `i ≤ J ≤ k`; `0` above `J`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.fineTranslationHom P n m`: the translations of
+  `T^{(n+1)}` read on the fine lattice.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.liftTranslate P n m hJ a U`: the fine configuration `U`
   moved by the lift of the translation by `a ∈ T^{(J)}`.
 
@@ -138,6 +140,23 @@ theorem towerTranslationHom_eq_towerCentreHom (n m : ℕ) :
     P.towerTranslationHom n m =
       (P.chainScales n m).towerCentreHom (P.succ_le_chainScales_k m (Fin.last n)) :=
   rfl
+
+/-- **The translations of `T^{(n+1)}` read on the fine lattice** of the torus `𝕋_m` of the chain of
+the step `n + 1`: the centres `a ↦ L^{n+1} a` of the cells (`Scales.cellCentreHom_apply`). -/
+abbrev fineTranslationHom (n m : ℕ) :
+    Site ((P.chainScales n m).cellNum (n + 1)) →+ Site ((P.chainScales n m).cellNum 0) :=
+  (P.chainScales n m).cellCentreHom (Nat.zero_le (n + 1)) (P.succ_le_chainScales_k m (Fin.last n))
+
+/-- **The translations of `T^{(n+1)}` on the lattice of the tower at the level `0` are those on the
+fine lattice**: `towerTranslationHom n m 0`, which reads the centres of the cells on the lattice
+`levelSize n m 0` of upstream's tower, is `fineTranslationHom n m` followed by the identification
+of the fine lattice of the chain with that lattice (`Site.castAddEquiv`); the pointwise form through
+the centres of the cells is `towerTranslationHom_zero`. -/
+theorem towerTranslationHom_zero_eq_comp (n m : ℕ) :
+    P.towerTranslationHom n m 0 =
+      (Site.castAddEquiv (Scales.cellNum_eq_nn (P.le_chainScales_k m (Nat.zero_le (n + 1))))
+        ).toAddMonoidHom.comp (P.fineTranslationHom n m) :=
+  dite_eq_left (Nat.zero_le _)
 
 /-! ### The levels at the lift of a translation -/
 

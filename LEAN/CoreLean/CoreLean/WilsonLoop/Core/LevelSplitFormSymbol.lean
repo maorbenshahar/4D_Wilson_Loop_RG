@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
@@ -149,54 +150,46 @@ variable {P} {H : Type*} [AddCommGroup H] [Fintype H] {n m : ℕ}
   (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ)
 
 /-- **The Feynman operator of the cosets of the chain at `U = 1` commutes with all the
-translations** of the top lattice (`isIntertwiningMap_cosetFeynmanOperator`). -/
+translations** of the top lattice, `1` being fixed by them
+(`isTranslationCovariant_chainCosetFeynmanOperator`,
+`IsTranslationCovariant.isIntertwiningMap_apply_one`). -/
 theorem isIntertwiningMap_chainCosetFeynmanOperator_one :
     (P.levelBondRep n m θ 0).IsIntertwiningMap (P.levelBondRep n m θ 0)
       (P.chainCosetFeynmanOperator n m θ ψ₀ 1) :=
-  isIntertwiningMap_cosetFeynmanOperator _ ψ₀ fun y ↦
-    P.translate_towerConfig_towerTranslationHom (P.isTopTranslationInvariant_one n m (θ y))
+  (P.isTranslationCovariant_chainCosetFeynmanOperator θ ψ₀).isIntertwiningMap_apply_one
 
 /-- **The covariance of the cosets at `U = 1` commutes with all the translations** of the top
-lattice: `Q_j(1)`, `Δ̃(1)` and their adjoints and inverses do. -/
+lattice (`isTranslationCovariant_cosetLevelCovariance`,
+`IsTranslationCovariant.isIntertwiningMap_apply_one`). -/
 theorem isIntertwiningMap_cosetLevelCovariance_one {j : ℕ} (hj : j ≤ n + 1) :
     (P.levelBondRep n m θ j).IsIntertwiningMap (P.levelBondRep n m θ j)
       (P.cosetLevelCovariance n m θ ψ₀ 1 j) :=
-  have hQ := isIntertwiningMap_seqComp (ρ := fun i ↦ P.levelBondRep n m θ i)
-    fun i hi ↦ P.isIntertwiningMap_chainLevelStep_one θ (by omega)
-  hQ.comp ((isIntertwiningMap_chainCosetFeynmanOperator_one θ ψ₀).ringInverse.comp
-    (hQ.adjoint isUnitary_bondTranslationRep isUnitary_bondTranslationRep))
+  (P.isTranslationCovariant_cosetLevelCovariance θ ψ₀ hj).isIntertwiningMap_apply_one
 
 /-- **The ghost operator of the cosets of the level `j` at `U = 1` commutes with all the
-translations** of the top lattice. -/
+translations** of the top lattice (`isTranslationCovariant_cosetLevelGhostOperator`,
+`IsTranslationCovariant.isIntertwiningMap_apply_one`). -/
 theorem isIntertwiningMap_cosetLevelGhostOperator_one {j : ℕ} (hj : j ≤ n + 1) :
     (P.levelSiteRep n m θ j).IsIntertwiningMap (P.levelSiteRep n m θ j)
       (P.cosetLevelGhostOperator n m θ ψ₀ 1 j) :=
-  have hD := P.isIntertwiningMap_chainLevelGaugeAction_one θ hj
-  ((hD.adjoint isUnitary_siteTranslationRep isUnitary_bondTranslationRep).comp
-    ((isIntertwiningMap_cosetLevelCovariance_one θ ψ₀ hj).ringInverse.comp hD)).add
-    (isIntertwiningMap_realBlochProj _ _ _)
+  (P.isTranslationCovariant_cosetLevelGhostOperator θ ψ₀ hj).isIntertwiningMap_apply_one
 
 /-- **The transverse form of the cosets of the level `j` at `U = 1` commutes with all the
-translations** of the top lattice. -/
+translations** of the top lattice (`isTranslationCovariant_cosetLevelTransverseForm`,
+`IsTranslationCovariant.isIntertwiningMap_apply_one`). -/
 theorem isIntertwiningMap_cosetLevelTransverseForm_one {j : ℕ} (hj : j ≤ n + 1) :
     (P.levelBondRep n m θ j).IsIntertwiningMap (P.levelBondRep n m θ j)
       (P.cosetLevelTransverseForm n m θ ψ₀ 1 j) :=
-  have hD := P.isIntertwiningMap_chainLevelGaugeAction_one θ hj
-  have hM := (isIntertwiningMap_cosetLevelCovariance_one θ ψ₀ hj).ringInverse
-  hM.sub (hM.comp (hD.comp ((isIntertwiningMap_cosetLevelGhostOperator_one θ ψ₀ hj).ringInverse.comp
-    ((hD.adjoint isUnitary_siteTranslationRep isUnitary_bondTranslationRep).comp hM))))
+  (P.isTranslationCovariant_cosetLevelTransverseForm θ ψ₀ hj).isIntertwiningMap_apply_one
 
 /-- **The projection of the cosets onto the gauge directions at `U = 1` commutes with all the
-translations** of the top lattice: `Q(1) = D̄_j(1) Γ₀(1)⁻¹ D̄_j(1)ᵀ` is a composite of maps which
-do (`isIntertwiningMap_chainLevelGaugeAction_one`, `isIntertwiningMap_cosetLevelLaplacian_one`),
-not only with those of the kernel of `ψ₀` (`isKerIntertwining_cosetLevelRangeProj`). -/
+translations** of the top lattice (`isTranslationCovariant_cosetLevelRangeProj`,
+`IsTranslationCovariant.isIntertwiningMap_apply_one`), not only with those of the kernel of `ψ₀`
+(`isKerIntertwining_cosetLevelRangeProj`). -/
 theorem isIntertwiningMap_cosetLevelRangeProj_one {j : ℕ} (hj : j ≤ n + 1) :
     (P.levelBondRep n m θ j).IsIntertwiningMap (P.levelBondRep n m θ j)
       (P.cosetLevelRangeProj n m θ ψ₀ 1 j) :=
-  (P.isIntertwiningMap_chainLevelGaugeAction_one θ hj).comp
-    ((isIntertwiningMap_cosetLevelLaplacian_one θ ψ₀ hj).ringInverse.comp
-      ((P.isIntertwiningMap_chainLevelGaugeAction_one θ hj).adjoint isUnitary_siteTranslationRep
-        isUnitary_bondTranslationRep))
+  (P.isTranslationCovariant_cosetLevelRangeProj θ ψ₀ hj).isIntertwiningMap_apply_one
 
 end Translations
 

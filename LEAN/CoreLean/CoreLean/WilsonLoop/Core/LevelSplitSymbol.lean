@@ -192,7 +192,8 @@ from `levelLandauConfig_translate`), and the operators of the levels and of thei
 covariant at every configuration (`isTranslationCovariant_cosetLevelSplitForm`,
 `isTranslationCovariant_cosetLevelSplitProj`, `isTranslationCovariant_cosetLevelLaplacian`), the
 projections `P₀` onto the cosets `ℤp` and `Q(1)` commuting with all the translations
-(`IsTranslationCovariant.isCovariantNear_configFamily`). -/
+(`isIntertwiningMap_realBlochProj`, `IsTranslationCovariant.isIntertwiningMap_apply_one`); so the
+families along `U(B)` are covariant (`IsTranslationCovariant.isCovariantNear_configFamily`). -/
 theorem eventually_isCovariantNear_levelSplitFamilies [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, j ≤ n + 1 →
       ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
@@ -212,7 +213,7 @@ theorem eventually_isCovariantNear_levelSplitFamilies [ConnectedSpace G.carrier]
   have hc : ∀ g, ∀ᶠ B in nhds 0, P.chainLandauConfig n m
       (translation ℝ (LieSpace G.lieInput_of_compactSpace) _ _ g B) =
         StraightExtension.translate (P.chainLandauConfig n m B)
-          (-((P.chainFineTranslationHom n m).comp (AddMonoidHom.id _)) g.toAdd) :=
+          (-((P.fineTranslationHom n m).comp (AddMonoidHom.id _)) g.toAdd) :=
     hP n m
   have h₁ := (P.isTranslationCovariant_cosetLevelSplitForm (AddMonoidHom.id _) (planeWave q)
     hj).isCovariantNear_configFamily hc

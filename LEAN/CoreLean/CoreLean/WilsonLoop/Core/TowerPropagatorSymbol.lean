@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.LevelTopSplit
+import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
@@ -130,18 +130,16 @@ theorem continuousOn_ringInverse_levelLaplacianSymbol (n j : ℕ)
     P.isUnit_levelLaplacianSymbol n j hp
 
 variable {P} in
-/-- **The Laplacian of the cosets at `U = 1` commutes with all the translations** of the top lattice
-(`isIntertwiningMap_chainLevelGaugeAction_one`, `IsIntertwiningMap.adjoint`,
-`isIntertwiningMap_realBlochProj`), not only with those of the kernel of `ψ₀`
+/-- **The Laplacian of the cosets at `U = 1` commutes with all the translations** of the top
+lattice (`isTranslationCovariant_cosetLevelLaplacian`,
+`IsTranslationCovariant.isIntertwiningMap_apply_one`), not only with those of the kernel of `ψ₀`
 (`isKerIntertwining_cosetLevelLaplacian`). -/
 theorem isIntertwiningMap_cosetLevelLaplacian_one {H : Type*} [AddCommGroup H] [Fintype H]
     {n m j : ℕ} (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ)
     (hj : j ≤ n + 1) :
     (P.levelSiteRep n m θ j).IsIntertwiningMap (P.levelSiteRep n m θ j)
       (P.cosetLevelLaplacian n m θ ψ₀ 1 j) :=
-  (((P.isIntertwiningMap_chainLevelGaugeAction_one θ hj).adjoint isUnitary_siteTranslationRep
-    isUnitary_bondTranslationRep).comp (P.isIntertwiningMap_chainLevelGaugeAction_one θ hj)).add
-    (isIntertwiningMap_realBlochProj _ _ _)
+  (P.isTranslationCovariant_cosetLevelLaplacian θ ψ₀ hj).isIntertwiningMap_apply_one
 
 /-- **The symbol of the propagator of the cosets at `U = 1`** (Supplement `S-sec:symbols`,
 "Cosets" and "Symbols"; `S-prop:top-level`): along the chain, the fibre of the complex extension
