@@ -63,6 +63,7 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannelBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorOuter
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
@@ -490,6 +491,7 @@ import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
 import CoreLean.WilsonLoop.Core.OneLoopSymbolContDiff
+import CoreLean.WilsonLoop.Core.OneLoopSymbolJets
 import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.OneLoopWindow
@@ -899,6 +901,8 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.ArgBound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.ArgSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBounds
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsMatrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak

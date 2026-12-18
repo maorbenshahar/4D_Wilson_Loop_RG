@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorOuter
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
@@ -36,8 +37,10 @@ source:
   vanishing, the tadpole from `|Ĵ₁| ≤ C|ξ|²`, through the **sorried**
   `vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`);
 * the bound `C |ℓ|⁻⁵` of the third derivative in `ξ`
-  (`exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le`, **sorried**): "a derivative
-  in `ξ` costs at most one factor `a⁻¹`";
+  (`exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le`): "a derivative in `ξ` costs
+  at most one factor `a⁻¹`", from the jet bounds of the integrand on the outer region
+  (`isBigOJet_feynmanGaugeFactorIntegrandSymbol_outer`, through the **sorried** bounds of the
+  derivatives of the vertices of `S_D 𝒲`);
 * the part of second order in `ξ` is a sum of total derivatives of periodic potentials of degree
   `3` (`nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol`, **sorried**), by
   the gauge covariance of `D_U` and `𝒩_U(j)` at a constant background.
@@ -329,21 +332,42 @@ theorem isBigO_feynmanGaugeFactorIntegrandSymbol_sq {ℓ : EuclideanSpace ℝ (F
     (feynmanGaugeFactorIntegrandSymbol_zero_right hG hℓ)
     (hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero hG hℓ).fderiv
 
+/-- **The jet bounds of the integrand on the outer region** (Supplement
+`S-prop:bare-polarisation`, Step 3: "a derivative in `ξ` costs at most one factor `a⁻¹`"): on the
+outer pairs, `c > 1`, the integrand `½ 𝓜(ℓ, ξ)`, as a function of `ξ`, has the jet bounds of every
+order with the weight `|ℓ|⁻²` and the cost `|ℓ|⁻¹`
+(`isBigOJet_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_outer`). -/
+theorem isBigOJet_feynmanGaugeFactorIntegrandSymbol_outer {c : ℝ} (hc : 1 < c) (n : ℕ) :
+    IsBigOJet ℝ n (𝓟 (outerPairs c)) (fun x ↦ feynmanGaugeFactorIntegrandSymbol hG x.1) Prod.snd
+      (fun x ↦ ‖x.1‖⁻¹ ^ 2) fun x ↦ ‖x.1‖⁻¹ :=
+  ((isBigOJet_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_outer hG hc n).const_smul
+    (1 / 2 : ℝ)).congr (Eventually.of_forall fun _ ↦ Eventually.of_forall fun _ ↦ by
+      rw [feynmanGaugeFactorIntegrandSymbol])
+
 /-- **The bound of the third derivative in `ξ`** (Supplement `S-prop:bare-polarisation`, Step 3:
 "`|θ₁(ℓ, tξ)| ≤ C a⁻⁴`, `|∂_ξ θ₁(ℓ, tξ)| ≤ C a⁻⁵` for `t ∈ [0, 1]`, because the three pieces …
 are bounded by `C a⁻⁴`, `C a⁻³`, and `C (a + a') a⁻⁶ a'` and a derivative in `ξ` costs at most
 one factor `a⁻¹`", and "`a' ≥ a/2`, so `|I_quad| ≤ C |ξ|⁴ a⁻⁶`"): for small `η` with
-`|η| < |ℓ|/2`, `‖D³_ξ ½ 𝓜(ℓ, η)‖ ≤ C |ℓ|⁻⁵` on the Brillouin zone.  With `I = I_quad + I_lin`,
-`I_lin = θ₁(ℓ, η)[b̂, Ĵ₁(η)]`, Leibniz's rule and `|∂^k Ĵ₁(η)| ≤ C |η|^{2-k}` give the degree
-`-5`.
+`|η| < |ℓ|/2`, `‖D³_ξ ½ 𝓜(ℓ, η)‖ ≤ C |ℓ|⁻⁵` on the Brillouin zone.
 
-**Sorried**: as `isBigO_feynmanGaugeFactorIntegrandSymbol_sq`, and the bounds of the derivatives of
-the vertices. -/
+On the outer region `2|η| < |ℓ|` (`outerPairs`) all the distances `d(ℓ + kη)` are comparable to
+`|ℓ|`, and the integrand has the jet bounds with the weight `|ℓ|⁻²` and the cost `|ℓ|⁻¹` of a
+derivative (`isBigOJet_feynmanGaugeFactorIntegrandSymbol_outer`): the third derivative
+is `O(|ℓ|⁻² |ℓ|⁻³)`.  The source counts the degrees on the pieces `I_quad` and `I_lin` of the
+integrand; here they are counted on the vertices of `S_D 𝒲`, through the tadpole and the bubble,
+which holds for every small `η` and needs no restriction `|η| ≤ r`.  The jet bounds of the
+vertices are sorried (`isBigO_iteratedFDeriv_bareFeynmanGaugeFactorSymbols_s₁_outer` and its
+twins). -/
 theorem exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le :
     ∃ r > 0, ∃ C, ∀ ℓ ∈ EuclideanSpace.cube (Fin 4) π, ∀ η : EuclideanSpace ℝ (Fin 4),
       2 * ‖η‖ < ‖ℓ‖ → ‖η‖ ≤ r →
         ‖iteratedFDeriv ℝ 3 (feynmanGaugeFactorIntegrandSymbol hG ℓ) η‖ ≤ C * ‖ℓ‖ ^ (-5 : ℝ) := by
-  sorry
+  obtain ⟨C, hC⟩ := (isBigOJet_feynmanGaugeFactorIntegrandSymbol_outer hG one_lt_two
+    3).exists_norm_iteratedFDeriv_le le_rfl
+  refine ⟨1, one_pos, C, fun ℓ hℓ η hη _ ↦ (hC (ℓ, η) ⟨hℓ, hη⟩).trans_eq ?_⟩
+  rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity), ← pow_add,
+    show (-5 : ℝ) = -((2 + 3 : ℕ) : ℝ) by norm_num, Real.rpow_neg (norm_nonneg _),
+    Real.rpow_natCast, inv_pow]
 
 /-- **The part of second order in `ξ` is a sum of total derivatives** (Supplement
 `S-prop:bare-polarisation`, Step 3: "It remains to bound the contribution of `θ₁(ℓ, 0)[β, j]`,
