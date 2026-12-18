@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.LevelCosetCovariance
+import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
@@ -65,8 +65,12 @@ chain (`IsTorusSymbolAlong.of_comap`).
 
 ## The gaps (sorried)
 
-* `eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies`: the symbols of their vertices along
-  the chain (`S-prop:top-level` (b)–(d), `S-lem:top-taylor`).
+* `eventually_exists_hasVertexSymbolsAlong_levelSplitFormProjFamilies`: the symbols of the vertices
+  of the transverse form and of the transverse projection along the chain (`S-prop:top-level`
+  (b), (c), `S-lem:top-taylor`); those of the Laplacian of the cosets are
+  `eventually_exists_hasVertexSymbolsAlong_levelLaplacianFamily`
+  (`Core/LevelGaugeVertexFamilies.lean`), which rests on the sorried symbols of the vertices of
+  `D̄_j(U(B))`.
 * `eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand`: the
   bounds of `S-prop:top-level` (c)–(e) on every symbol of the integrand of the top level.
 
@@ -226,41 +230,36 @@ theorem eventually_isCovariantNear_levelSplitFamilies [ConnectedSpace G.carrier]
 
 /-! ### The gaps -/
 
-/-- **The vertices of the families of the split have symbols along the chain** (Supplement
-`S-prop:top-level` (b)–(d), `S-eq:top-vertices`, with the Taylor coefficients of
-`S-lem:top-taylor`; `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local
-operators the fibre of each operator at `U = 1` is its infinite-volume symbol"): in the regime,
-for every step `n + 1` and level `j ≤ n + 1`, the vertices of first and second order of the
-transverse form, of the transverse projection and of the Laplacian of the split
-(`levelSplitFormFamily`, `levelSplitProjFamily`, `levelLaplacianFamily`) at the plane waves of
-the labels `q` have fibres on the cells of `T^{(n+1)}` which are, on the tori of the chain of
-large side, functions `s₁(p', p)`, `s₁'(p', p)`, `s₂(p', p)` of the momenta alone, periodic and
-continuous off their singular points (`HasVertexSymbolsAlong`).
+/-- **The vertices of the transverse form and of the transverse projection of the split have
+symbols along the chain** (Supplement `S-prop:top-level` (b), (c), `S-eq:top-vertices`, with the
+Taylor coefficients of `S-lem:top-taylor`; `S-sec:symbols`, "Symbols"): in the regime, for every
+step `n + 1` and level `j ≤ n + 1`, the vertices of first and second order of the transverse form
+and of the transverse projection of the split (`levelSplitFormFamily`, `levelSplitProjFamily`) at
+the plane waves of the labels `q` have fibres on the cells of `T^{(n+1)}` which are, on the tori
+of the chain of large side, functions `s₁(p', p)`, `s₁'(p', p)`, `s₂(p', p)` of the momenta alone,
+periodic and continuous off their singular points (`HasVertexSymbolsAlong`).
 
-The planned proof: at `U = 1` the operators of the level are local and commute with all the
-translations, so their fibres are eventually the symbols of kernels of finite range
-(`exists_hasFibreSymbol_chainLevelStep_one` and its companions), and the inverses and the
-composites of the fibres are the fibres of the inverses and the composites; the derivatives of
-`U(B)` at `0` are the Taylor coefficients `A₁ = H_k B`, `A₂` of `S-lem:top-taylor` (i), whose
-components shift the quasi-momenta by `±p`
-(`Representation.IsKerIntertwining.blochComponent_of_ne`).
+The planned proof, as for the Laplacian of the cosets
+(`eventually_exists_hasVertexSymbolsAlong_levelLaplacianFamily`): the families of `Q_j(U(B))`, of
+its transpose and of the Feynman operator of the cosets are vertex families, and the covariance
+`S̃_j = Q_j Δ̃⁻¹ Q_jᵀ`, the ghost operator, the projection `Q` and the transverse form `Δ̃_j` are
+built from them by the rules of the vertex families (`IsVertexFamilyAlong.comp`,
+`IsVertexFamilyAlong.ringInverse`, `IsVertexFamilyAlong.add_const`), with the symbols at `U = 1`
+of `Core/LevelSplitFormSymbol.lean`.
 
-**Sorried**: the Taylor coefficients of `U(B)` along the chain and the symbols of their
-components are not formalised. -/
-theorem eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies [ConnectedSpace G.carrier] :
+**Sorried**: the vertex families of `Q_j(U(B))` and of the Feynman operator of the cosets, and their
+assembly. -/
+theorem eventually_exists_hasVertexSymbolsAlong_levelSplitFormProjFamilies
+    [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
       (∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m j hj)
         (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
         (fun m q ↦ P.levelSplitFormFamily n m q j) s₁ s₁' s₂) ∧
-      (∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m j hj)
+      ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m j hj)
         (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
-        (fun m q ↦ P.levelSplitProjFamily n m q j) s₁ s₁' s₂) ∧
-      (∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerChart n m j hj)
-        (fun m ↦ P.towerChart n m j hj) (fun m ↦ cellForm (Site (P.levelSize n m j)))
-        (fun m ↦ cellForm (Site (P.levelSize n m j)))
-        (fun m q ↦ P.levelLaplacianFamily n m q j) s₁ s₁' s₂) := by
+        (fun m q ↦ P.levelSplitProjFamily n m q j) s₁ s₁' s₂ := by
   have _ := @AddAction.FundamentalChart.ofFree.{0, 0}
   have _ := @Representation.IsIntertwiningMap.blochFibre_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one
@@ -279,6 +278,38 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies [ConnectedSpa
   have _ := @Representation.IsKerIntertwining.blochComponent_of_ne.{0, 0, 0, 0, 0, 0, 0}
   have _ := @IsVertexFamilyAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
+
+/-- **The vertices of the families of the split have symbols along the chain** (Supplement
+`S-prop:top-level` (b)–(d), `S-eq:top-vertices`, with the Taylor coefficients of
+`S-lem:top-taylor`; `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local
+operators the fibre of each operator at `U = 1` is its infinite-volume symbol"): in the regime,
+for every step `n + 1` and level `j ≤ n + 1`, the vertices of first and second order of the
+transverse form, of the transverse projection and of the Laplacian of the split
+(`levelSplitFormFamily`, `levelSplitProjFamily`, `levelLaplacianFamily`) at the plane waves of
+the labels `q` have fibres on the cells of `T^{(n+1)}` which are, on the tori of the chain of
+large side, functions `s₁(p', p)`, `s₁'(p', p)`, `s₂(p', p)` of the momenta alone, periodic and
+continuous off their singular points (`HasVertexSymbolsAlong`): the Laplacian of the cosets by the
+rules of the vertex families from `D̄_j(U(B))` and its transpose
+(`eventually_exists_hasVertexSymbolsAlong_levelLaplacianFamily`), the transverse form and
+projection from those of `Q_j(U(B))` and the Feynman operator
+(`eventually_exists_hasVertexSymbolsAlong_levelSplitFormProjFamilies`). -/
+theorem eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
+      (∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m j hj)
+        (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
+        (fun m q ↦ P.levelSplitFormFamily n m q j) s₁ s₁' s₂) ∧
+      (∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m j hj)
+        (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
+        (fun m q ↦ P.levelSplitProjFamily n m q j) s₁ s₁' s₂) ∧
+      (∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerChart n m j hj)
+        (fun m ↦ P.towerChart n m j hj) (fun m ↦ cellForm (Site (P.levelSize n m j)))
+        (fun m ↦ cellForm (Site (P.levelSize n m j)))
+        (fun m q ↦ P.levelLaplacianFamily n m q j) s₁ s₁' s₂) := by
+  filter_upwards [eventually_exists_hasVertexSymbolsAlong_levelSplitFormProjFamilies,
+    eventually_exists_hasVertexSymbolsAlong_levelLaplacianFamily] with P h₁ h₂ n j hj
+  exact ⟨(h₁ n j hj).1, (h₁ n j hj).2, h₂ n j hj⟩
 
 /-- **The transverse form of the split at `U = 1` has a symbol, invertible off `p ≡ 0`**
 (Supplement `S-prop:top-level` (c): "`Δ⁰` is the minimal form `Δ_k` … on transverse fields …
