@@ -1,5 +1,5 @@
+import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
-import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
@@ -45,11 +45,13 @@ chain (`IsTorusSymbolAlong.of_comap`).
 
 ## Main statements
 
-* `ZeroCouplingSetting.isIntertwiningMap_cosetLevelRangeProj_one`: `Q(1)` commutes with all the
-  translations.
 * `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelLaplacian_one`,
   `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one`: the symbols
   `σ^*σ` of `Γ₀(1)` and `1` of `A₂(1)`.
+* `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one`: the symbol
+  `(1 - R) δ (1 - R) + R` of `A₁(1) = P_T Δ̃_j(1) P_T + Q(1)`, invertible off `p ≡ 0`
+  (`S-prop:top-level` (c): `γ'₀ |p̂|² ≤ Δ⁰(p)`), from that of the covariance `S̃_j(1)`
+  (`Core/LevelSplitFormSymbol.lean`).
 * `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelLaplacianFamily`,
   `eventually_exists_isVertexFamilyAlong_levelSplitProjFamily`,
   `eventually_exists_isVertexFamilyAlong_levelSplitFormFamily`: the three families are vertex
@@ -64,9 +66,6 @@ chain (`IsTorusSymbolAlong.of_comap`).
   translations of `T^{(k)}`").
 * `eventually_exists_hasVertexSymbolsAlong_levelSplitFamilies`: the symbols of their vertices along
   the chain (`S-prop:top-level` (b)–(d), `S-lem:top-taylor`).
-* `eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one`: the symbol of
-  `A₁(1) = P_T Δ̃_j(1) P_T + Q(1)`, invertible off `p ≡ 0` (`S-prop:top-level` (c):
-  `γ'₀ |p̂|² ≤ Δ⁰(p)`).
 * `eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand`: the
   bounds of `S-prop:top-level` (c)–(e) on every symbol of the integrand of the top level.
 
@@ -104,21 +103,6 @@ local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 section One
 
 variable (P : ZeroCouplingSetting G L)
-
-variable {P} in
-/-- **The projection of the cosets onto the gauge directions at `U = 1` commutes with all the
-translations** of the top lattice: `Q(1) = D̄_j(1) Γ₀(1)⁻¹ D̄_j(1)ᵀ` is a composite of maps which
-do (`isIntertwiningMap_chainLevelGaugeAction_one`, `isIntertwiningMap_cosetLevelLaplacian_one`),
-not only with those of the kernel of `ψ₀` (`isKerIntertwining_cosetLevelRangeProj`). -/
-theorem isIntertwiningMap_cosetLevelRangeProj_one {H : Type*} [AddCommGroup H] [Fintype H]
-    {n m j : ℕ} (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ)
-    (hj : j ≤ n + 1) :
-    (P.levelBondRep n m θ j).IsIntertwiningMap (P.levelBondRep n m θ j)
-      (P.cosetLevelRangeProj n m θ ψ₀ 1 j) :=
-  (P.isIntertwiningMap_chainLevelGaugeAction_one θ hj).comp
-    ((isIntertwiningMap_cosetLevelLaplacian_one θ ψ₀ hj).ringInverse.comp
-      ((P.isIntertwiningMap_chainLevelGaugeAction_one θ hj).adjoint isUnitary_siteTranslationRep
-        isUnitary_bondTranslationRep))
 
 /-- **The symbol of the Laplacian of the cosets at `U = 1`** (Supplement `S-sec:symbols`,
 "Symbols"): along the chain, the fibre of the complex extension of
@@ -293,12 +277,13 @@ labels `q' ∉ ℤq` are, on the tori of the chain of large side, a function `f(
 alone, periodic and continuous off `p' ≡ 0`, and `f(p')` is invertible at `p' ≢ 0`.
 
 With `R(p)` the symbol of `Q(1)` (`levelRangeProjSymbol`), the orthogonal projection onto the
-range of the symbol `σ(p)` of `D̄_j(1)`, `f = (1 - R) δ (1 - R) + R` for the symbol `δ` of
-`Δ̃_j(1)`, and it is invertible where `δ` is positive definite on the transverse fields
-`ker σ(p)^*`.
-
-**Sorried**: the symbol of the covariance `S̃_j(1)` of the cosets, and with it that of the
-transverse form, is not formalised. -/
+range of the symbol `σ(p)` of `D̄_j(1)`, `f = (1 - R) δ (1 - R) + R` (`levelSplitFormSymbol`) for
+the symbol `δ = a - a σ (σ^* a σ)⁻¹ σ^* a` of `Δ̃_j(1)`, `a = s⁻¹` and `s` the symbol of the
+covariance `S̃_j(1)` of the cosets (`exists_isTorusSymbolAlong_cosetLevelCovariance_one`,
+`isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one`); `s(p)` is positive definite at
+`p ≢ 0`, so `f(p)` is invertible there (`isUnit_levelSplitFormSymbol`).  The averages `Q_j(1)` are
+onto on the tori of the chain which admit the step
+(`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`), all those of large side. -/
 theorem eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
       ∃ f : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
@@ -308,14 +293,16 @@ theorem eventually_exists_isTorusSymbolAlong_cosetLevelSplitForm_one [ConnectedS
               (P.cosetLevelSplitForm n m (AddMonoidHom.id _) (planeWave q) 1 j)))
           (fun p' _ ↦ f p') ∧
         ∀ p, 0 < momentumDist p → IsUnit (f p) := by
-  have _ := @ZeroCouplingSetting.hasFibreSymbol_chainLevelGaugeAction_one
-  have _ := @ZeroCouplingSetting.levelGaugeSymbol_injective
-  have _ := @ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one
-  have _ := @ZeroCouplingSetting.levelRangeProjSymbol_comp_self
-  have _ := @ZeroCouplingSetting.adjoint_levelRangeProjSymbol
-  have _ := @ZeroCouplingSetting.range_levelRangeProjSymbol
-  have _ := @isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj.{0, 0, 0, 0, 0}
-  sorry
+  filter_upwards [eventually_analyticAt_chainLandauConfig,
+    eventually_surjective_seqComp_chainLevelStep_chainLandauConfig] with P hA hsurj n j hj
+  obtain ⟨s, hs, hpos⟩ := P.exists_isTorusSymbolAlong_cosetLevelCovariance_one n j hj
+  -- the averages `Q_j(1)` are onto on the tori which admit the step
+  have hQ : ∀ᶠ m in atTop, Function.Surjective (seqComp (P.chainLevelStep n m 1) j) :=
+    (Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L) (h3 := P.three_le_L)
+      (n := n) (e := P.e)).mono fun m hm ↦ by
+        simpa only [(hA n m).1] using (hsurj n m hm).self_of_nhds j hj
+  exact ⟨_, P.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one n j hj hs hpos hQ,
+    fun p hp ↦ P.isUnit_levelSplitFormSymbol n j hp (hpos p hp)⟩
 
 /-- **The bounds of the integrand of the split** (Supplement `S-prop:top-level` (c)–(e):
 `S-eq:top-integral`, "the singular points `0` and `∓p₀` … are separated because `p₀ ≠ 0`; at each
