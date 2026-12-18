@@ -12,11 +12,12 @@ reads the old action `E = Σ_τ 𝐄_τ` at the moved minimisers `U_n(A)` of the
 the exponent `Σ_Y 𝐕(Y; A) = 𝐏^{(n)}(g; A) + E(U_n(A)) - E(U_{n+1})` (`eq:localised-action`).  The
 Core bounds the old action there because the old families are families of regular terms, bounded
 on the spaces of pairs (`def:regular-terms`, `def:pair-space`), and the moved minimisers have their
-pairs in these spaces at every scale (`lem:minimal-sums`(ii), `prop:space-stability`(ii),
-`lem:restriction`).  The old action of the Lean, `torusOldAction`, reads the old families through
-the step functionals of the earlier levels at the averages of the configuration, so the bound is
-an induction on the levels.  This file proves that induction, along a chain of sets of
-configurations which the moves of the fluctuations map into each other.
+pairs in these spaces at every scale (at the top level by `lem:minimal-sums`(ii), at the levels
+below by `lem:restriction` and `prop:space-stability`(ii)).  The old action of the Lean,
+`torusOldAction`, reads the old families through the step functionals of the earlier levels at the
+averages of the configuration, so the bound is an induction on the levels.  This file proves that
+induction, along a chain of sets of configurations which the moves of the fluctuations map into
+each other.
 
 The induction rests on a cancellation.  At a configuration `U` which is the minimal configuration
 of its own averages, `U = U_{j+1}(M^{j+1} U)`, the old action of the level `j + 1` is
@@ -54,9 +55,9 @@ old action of the level `j` at the moved minimisers `U_j(A)` of the fluctuations
 
 ## Implementation notes
 
-* **The chain** is the Lean form of the regularity which the Core carries through the steps in the
-  spaces of pairs (`def:pair-space`(iv)): its sets are sets of configurations, not of data, and
-  its fields are the properties of the configurations which the induction reads.  Its existence
+* **The chain** lists the properties which the induction reads of the configurations whose pairs
+  lie in the spaces of pairs (`def:pair-space`), the sets which the Core carries through the steps:
+  its sets are sets of configurations, not of data.  Its existence
   near the trivial data, on the tori of the chain, is the open part
   (`ZeroCouplingSetting.eventually_exists_isOldActionChain`, `Core/StepFluctIntegrable.lean`).
 * **The action** `A(U)` of a gauge field is bounded on the compact space of the gauge fields, so the
@@ -230,7 +231,7 @@ theorem torusMovedIntegral_le {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff
 moved integral**, `E(U_{n+1}) + log Z^{(n)}(U_{n+1}) + log ∫ χ e^{Σ_Y 𝐕} dμ_Γ
 = log Z^{(n)}(U_{n+1}) + log ∫ χ e^{𝐏 + E(U_n(A))} dμ_Γ`, where the fluctuation integral is
 positive. -/
-theorem add_torusStepFunctional_eq {g : ℝ} {χ : ℝ → ℝ} {E : GField G S.size → ℝ}
+theorem add_torusStepFunctional_eq_log_add_log {g : ℝ} {χ : ℝ → ℝ} {E : GField G S.size → ℝ}
     {W : GField G (S.cellNum (n + 1))}
     (hI : 0 < torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W) :
     E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W) +
@@ -266,7 +267,7 @@ theorem torusOldAction_succ_eq_log {j : ℕ} (hj : j + 1 ≤ S.k) {U : GField G 
         Real.log (torusMovedIntegral hr hG S e he R a₀v a₁v j hj (g j) (χ j)
           (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (fieldAverage S hr (j + 1) hj U)) -
         β (j + 1) * (CoreLean.action U.toConfig).re := by
-  have h := add_torusStepFunctional_eq hr hG S e he R a₀v a₁v j hj hI
+  have h := add_torusStepFunctional_eq_log_add_log hr hG S e he R a₀v a₁v j hj hI
   rw [hU] at h
   rw [torusOldAction_succ hr hG S e he R a₀v a₁v g β χ hj, torusLevelFunctional, h]
 
@@ -274,11 +275,12 @@ theorem torusOldAction_succ_eq_log {j : ℕ} (hj : j + 1 ≤ S.k) {U : GField G 
 
 variable (t : ℕ → ℝ)
 
-/-- **A chain of configurations for the old action** up to the level `n` of a torus (the Lean form
-of the regularity of Core `def:pair-space`(iv), carried by the moves of `prop:space-stability`(ii)
-and `lem:restriction`, at the minimal configurations of `lem:minimal-sums`(ii)): sets `𝒰_j` of
-configurations, `j ≤ n`, such that for every step `j → j + 1` with `j + 1 ≤ n` and every
-configuration `U` of `𝒰_{j+1}`, with the data `W = M^{j+1} U`,
+/-- **A chain of configurations for the old action** up to the level `n` of a torus: sets `𝒰_j` of
+configurations, `j ≤ n`, with the properties which the induction on the levels reads
+(`IsOldActionChain.bddAbove_image_torusOldAction`).  It lists the properties of the
+configurations whose pairs lie in the spaces `𝔘^c_j(·; ᾱ_0, ᾱ_1)` of Core `def:pair-space`, the
+sets of the Core's induction, not that regularity itself: for every step `j → j + 1` with
+`j + 1 ≤ n` and every configuration `U` of `𝒰_{j+1}`, with the data `W = M^{j+1} U`,
 
 * `U` is the minimal configuration of its averages, `U_{j+1}(W) = U`;
 * the moved minimisers `U_j(A)` of the fluctuations with `g_j ‖A(b)‖ ≤ t_j` lie in `𝒰_j`;
@@ -331,7 +333,7 @@ integral is at most the exponential of that bound (`torusMovedIntegral_le`), and
 theorem IsOldActionChain.bddAbove_image_torusOldAction {hnk : n ≤ S.k}
     {𝒰 : ℕ → Set (GField G S.size)}
     (h𝒰 : IsOldActionChain hr hG S e he R a₀v a₁v n g β χ t hnk 𝒰)
-    (hχ : ∀ j, IsStepCutoff (χ j) (t j)) (hg : ∀ j, 0 ≤ g j) :
+    (hχ : ∀ j < n, IsStepCutoff (χ j) (t j)) (hg : ∀ j < n, 0 ≤ g j) :
     ∀ j ≤ n, BddAbove (torusOldAction hr hG S e he R a₀v a₁v g β χ j '' 𝒰 j) := by
   intro j
   induction j with
@@ -342,6 +344,8 @@ theorem IsOldActionChain.bddAbove_image_torusOldAction {hnk : n ≤ S.k}
   | succ j ih =>
     intro hj
     obtain ⟨Cj, hCj⟩ := ih (by omega)
+    have hχj := hχ j (by omega)
+    have hgj := hg j (by omega)
     obtain ⟨CP, hCP⟩ := h𝒰.bddAbove_remainder hj
     obtain ⟨CZ, hCZ⟩ := h𝒰.bddAbove_log_normalisation hj
     obtain ⟨CA, hCA⟩ := bddAbove_range_re_action (G := G) S.size
@@ -354,21 +358,21 @@ theorem IsOldActionChain.bddAbove_image_torusOldAction {hnk : n ≤ S.k}
       add_le_add (hCP (Set.mem_image2_of_mem hU hA))
         (hCj (Set.mem_image_of_mem _ (h𝒰.mapsTo hj hU hA)))
     -- so the fluctuation integral converges and is positive
-    have hint := integrable_torusFluctIntegrand_of_bddAbove hr hG S e he R a₀v a₁v j hjk (hχ j)
-      (hg j) ((h𝒰.measurable hj hU).sub_const _)
+    have hint := integrable_torusFluctIntegrand_of_bddAbove hr hG S e he R a₀v a₁v j hjk hχj
+      hgj ((h𝒰.measurable hj hU).sub_const _)
       ⟨CP + Cj - torusOldAction hr hG S e he R a₀v a₁v g β χ j
         (torusBackground hr hG S e he R a₀v a₁v (j + 1) hjk (fieldAverage S hr (j + 1) hjk U)),
         Set.forall_mem_image.2 fun A hA ↦ by
           rw [torusExponent_eq_sub]
           exact sub_le_sub_right (hM A hA) _⟩
-    have hI := torusFluctIntegral_pos hr hG S e he R a₀v a₁v j hjk (hχ j) (hg j)
+    have hI := torusFluctIntegral_pos hr hG S e he R a₀v a₁v j hjk hχj hgj
       (h𝒰.posDef hj hU) hint
     have hJ : 0 < torusMovedIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j)
         (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (fieldAverage S hr (j + 1) hjk U) := by
       rw [torusFluctIntegral_eq_exp_mul] at hI
       exact pos_of_mul_pos_right hI (Real.exp_pos _).le
     have hlog := (Real.log_le_log hJ
-      (torusMovedIntegral_le hr hG S e he R a₀v a₁v j hjk (hχ j) (hg j) hM)).trans_eq
+      (torusMovedIntegral_le hr hG S e he R a₀v a₁v j hjk hχj hgj hM)).trans_eq
       (Real.log_exp _)
     have hact := re_action_nonneg (GField.isGaugeField_toConfig U)
     have hβ : -(β (j + 1) * (CoreLean.action U.toConfig).re) ≤ |β (j + 1)| * CA :=
