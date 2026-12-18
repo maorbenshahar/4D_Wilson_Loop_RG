@@ -25,8 +25,10 @@ function is unique (`HasPlaneWaveFibreSum.sum_eq`), so these sums are those of t
 Unlike `levelFibreIntegrand`, `levelSplitIntegrand` is the integrand of the source's
 representative: its propagators are those of the transverse form `P_T Δ_j P_T` on `T₀`, of the
 projection `P_T Π_V P_T` and of `D̄_jᵀ D̄_j`.  By `S-prop:top-level` (c)–(e) these are bounded
-below by `|p̂'|²` and its singularities are of degree at most `2`; in Lean this is the sorried
-`exists_isTorusSymbolAlong_levelSplitIntegrand`.
+below by `|p̂'|²` and its singularities are of degree at most `2`; in Lean the symbol is
+`eventually_exists_isTorusSymbolAlong_levelSplitIntegrand` (`Core/LevelSplitSymbol.lean`), and the
+bounds are the sorried
+`eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand`.
 
 ## Main definitions
 
@@ -102,8 +104,9 @@ of the split and of the Laplacian of the cosets, with the inverses of their valu
 block inverses, on the complex fields of the level `j` with the translations `ψ_j` of
 `T^{(n+1)}`.  It has the sums over the fibres of `levelFibreIntegrand`
 (`eventually_sum_levelSplitIntegrand_eq_sum_levelFibreIntegrand`).  By `S-prop:top-level`
-(c)–(e) its singularities are of degree at most `2`, with symbols along the chain; this is stated
-as the sorried `exists_isTorusSymbolAlong_levelSplitIntegrand`. -/
+(c)–(e) its singularities are of degree at most `2`, with symbols along the chain
+(`eventually_exists_isTorusSymbolAlong_levelSplitIntegrand`,
+`exists_isTorusSymbolAlong_levelSplitIntegrand`). -/
 def levelSplitIntegrand (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ)
     (χ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   (1 / 2 : ℝ) • blochFibreIntegrand

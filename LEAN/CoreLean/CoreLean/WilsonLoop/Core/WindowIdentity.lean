@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
+import CoreLean.WilsonLoop.Core.LevelSplitSymbol
 import CoreLean.WilsonLoop.Core.LevelStepLie
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
@@ -65,7 +66,8 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
 * `exists_isTorusSymbolAlong_levelSplitIntegrand`: the integrand of the split `S-eq:top-split` of
   the top level (`levelSplitIntegrand`) has symbols along the chains, integrands with three
   singular points of degree `2` and bounds uniform in the step (`S-sec:symbols`, "Symbols";
-  `S-prop:top-level` (b)–(e)); **sorried**.
+  `S-prop:top-level` (b)–(e)), from the vertex families of the three operators of the split
+  (`Core/LevelSplitSymbol.lean`, whose bounds and vertex symbols are sorried).
 * `exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand`: so the integrand of the top level
   has the sums over the fibres of a representative with these symbols.
 * `exists_isUniformInfiniteVolumeIntegrand_torusMean_eq_sum_levelFibreIntegrand`: so the sums over
@@ -446,17 +448,26 @@ compact sets of momenta `p ≢ 0`, `2p ≢ 0` (`IsUniformInfiniteVolumeIntegrand
   `χ ∉ ℤψ_q`.
 
 So off the labels with `2q = 0`, which the source's (e) excludes, `levelSplitIntegrand` has the
-symbol `𝓜_n`.  The hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the sesquilinear symbol
-`W_q^* Π W_q` (`planeWaveSymbol`), which has no `B₊B₊` terms, appears not to need it (tentative).
-`IsInfiniteVolumeIntegrand {-1, 0, 1} 2` asks, for each `n`, for bounds uniform on the compact
-sets of momenta `p ≢ 0`, which may contain points with `2p ≡ 0`: beyond the source's (e), which
-takes `2p ≢ 0`.  It should still hold, since each term of the integrand is singular at only two of
-the points `0, ∓p`.  The bounds uniform in `n` are asked on the compact sets of momenta `p ≢ 0`,
-`2p ≢ 0` only, as in the source.
+symbol `𝓜_n`.  The hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the proof does not use it
+for the symbol, which `levelSplitIntegrand` has at all the labels `q ≠ 0`
+(`eventually_exists_isTorusSymbolAlong_levelSplitIntegrand`): the vertices are read at the complex
+plane waves `e^{±ip·x}` separately, and the sesquilinear symbol `W_q^* Π W_q` (`planeWaveSymbol`)
+has no `B₊B₊` terms.  `IsInfiniteVolumeIntegrand {-1, 0, 1} 2` asks, for each `n`, for bounds
+uniform on the compact sets of momenta `p ≢ 0`, which may contain points with `2p ≡ 0`: beyond the
+source's (e), which takes `2p ≢ 0`, but expected to hold there too (tentative), each term of the
+integrand being singular at only two of the points `0, ∓p` (see
+`eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand`).  The
+bounds uniform in `n` are asked on the compact sets of momenta `p ≢ 0`, `2p ≢ 0` only, as in the
+source.
 
-**Sorried**: the symbols of the integrand of the split and their bounds are not formalised. -/
+The witness `g` is `levelSplitIntegrand` itself: it has a symbol along the chain
+(`eventually_exists_isTorusSymbolAlong_levelSplitIntegrand`, from the vertex families of the three
+operators of the split), and every family of its symbols has the bounds of `S-prop:top-level`
+(c)–(e) (`eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand`,
+sorried).  The proof does not use the simplicity of `G` (`_hsimple`); the hypothesis is kept, as
+in the statements built on this one, until it is dropped from all of them. -/
 theorem exists_isTorusSymbolAlong_levelSplitIntegrand
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    [ConnectedSpace G.carrier] (_hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L,
       ∃ (g : ∀ n m : ℕ, Site ((P.chainScales n m).cellNum (n + 1)) →
           AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ → Matrix (Fin 4) (Fin 4) ℂ)
@@ -468,121 +479,12 @@ theorem exists_isTorusSymbolAlong_levelSplitIntegrand
         ∀ n, ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → 2 • q ≠ 0 →
           ∀ χ ∉ AddSubgroup.zmultiples (planeWave q),
             g n m q χ = P.levelSplitIntegrand n m q (n + 1) χ := by
-  -- The planned proof.  The integrand of the representative `S-eq:top-split` is the fibre
-  -- trace `tr(a(p')⁻¹v²) - tr(a(p')⁻¹v¹a(p' ± p)⁻¹v¹)` of the second-order coefficient of the
-  -- `log det` of the blocks (`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap`),
-  -- and the sum over the fibres off `ℤψ_q` is `N^4` times the mean over the momenta off
-  -- `ℤp + 2πℤ^4` (`inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean`).  At `U = 1` the
-  -- complex extensions of `h`, `Q̃_j`, `D̄_j` commute with all the translations
-  -- (`isIntertwiningMap_extendHom_chainLevelStep_one`, …), so that with the fundamental chart
-  -- of the translations `ψ_j` of `T^{(n+1)}` on the level `j`, whose cell
-  -- `Fin 4 → Fin (L^{n+1-j})` does not depend on the torus (`ZeroCouplingSetting.towerChart`),
-  -- they act on the Bloch waves through their fibres on a cell, and the fibres compose
-  -- (`Representation.IsIntertwiningMap.blochFibre_comp`).  Every fibre trace `tr(Q_χ f̃)` is the
-  -- trace of the fibre of `Q_χ f̃` (`Representation.fibreTrace_eq_trace_blochFibre`), of `f̃`
-  -- itself when `f` commutes with the translations
-  -- (`Representation.IsIntertwiningMap.fibreTrace_translation`).  The derivatives `A'`, `A''`
-  -- commute with `T_p` only: they have the two-character components `Q_{χ'} A' W_χ` on the
-  -- bonds of a cell (`Representation.blochComponent`, `ZeroCouplingSetting.towerBondChart`),
-  -- which vanish unless `χ'` lies in the coset `χ + ℤψ_q`
-  -- (`Representation.IsKerIntertwining.blochComponent_of_ne`), and `tr(Q_χ A'A')` is the sum
-  -- over `χ'` of the traces of the products of the components
-  -- (`Representation.trace_isotypicProj_comp_comp`).  The fibres of `h`, `Q̃_j`, `D̄_j` at
-  -- `U = 1` do not depend on the torus: they are eventually the symbols of kernels of finite
-  -- range (`HasFibreSymbol`, `kernelSymbol`, continuous by `continuous_kernelSymbol`;
-  -- `ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one` and its companions, from
-  -- their locality, `exists_hasLimitKernel_chainLevelStep_one`; for `h(1) = 𝐇(1)`, that of the
-  -- Hessian), and the symbols of the operators commuting with the translations of `T^{(n+1)}`
-  -- (`isIntertwiningMap_translation_complexChainLevelStep_one`, …) compose
-  -- (`HasFibreSymbol.comp`).  What remains: the source's finer rule that `A'` shifts the
-  -- quasi-momentum by `±p` only (`χ' ∈ {χ ± ψ_q}`); the components of `A'`, `A''` likewise
-  -- independent of the torus, so that the fibre integrand is `M(p', p)` for one `M`; and `M` has
-  -- singularities of degree at most `2` at `0, ∓p`, with bounds uniform in `n`.
-  have _ := @Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually.{0, 0, 0}
-  have _ := @inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean
-  have _ := @ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelStep_one.{0}
-  have _ := @ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelGaugeAction_one.{0}
-  have _ := @ZeroCouplingSetting.isIntertwiningMap_extend_chainGaugeInvariantHessian_one.{0}
-  have _ := @AddAction.FundamentalChart.ofFree.{0, 0}
-  have _ := @Representation.IsIntertwiningMap.blochFibre_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
-  have _ := @Representation.IsIntertwiningMap.fibreTrace_translation.{0, 0, 0, 0, 0}
-  have _ := @ZeroCouplingSetting.towerChart
-  have _ := @ZeroCouplingSetting.towerBondChart
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeInvariantHessian_one
-  have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.add.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.smul.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @continuous_kernelSymbol.{0, 0, 0, 0}
-  have _ := @ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelStep_one
-  have _ := @ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelGaugeAction_one
-  have _ := @ZeroCouplingSetting.isIntertwiningMap_translation_complexChainGaugeInvariantHessian_one
-  have _ := @Representation.trace_isotypicProj_comp_comp.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @Representation.IsKerIntertwining.blochComponent_of_ne.{0, 0, 0, 0, 0, 0, 0}
-  -- the symbols of the one-loop integrands of the families on the tori of the chain
-  have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
-  -- the vertex calculus along the chain, with the symbols of the inverses of the chain operators
-  -- at `U = 1` (`HasFibreSymbol.ringInverse`), for the families of the representative
-  have _ := @IsVertexFamilyAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.ringInverse.{0, 0, 0, 0}
-  -- the symbols of the transposes `D̄_j(1)ᵀ`, `Q̃_j(1)ᵀ` are the adjoints of the symbols, so that
-  -- `Γ₀(1) = D̄_jᵀ D̄_j + P₀` has the symbol `σ(p)^* σ(p)` off `ℤp`, `σ` the explicit symbol of
-  -- `D̄_j(1)`, injective at `p ≢ 0`: its inverse is the symbol of the propagator `Γ₀(1)⁻¹`
-  -- (`isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`), and likewise for
-  -- `Q(1)`, `S̃(1)`, `Δ̃_j(1)`
-  open scoped TowerAction in
-  have hgauge (P : ZeroCouplingSetting G L) (n j : ℕ) (hj : j ≤ n + 1) :
-      HasFibreSymbol atTop (fun m ↦ P.towerChart n m j hj) (fun m ↦ P.towerBondChart n m j hj)
-        (fun m ↦ P.complexChainLevelGaugeAction n m 1 j) (P.levelGaugeSymbol n j) :=
-    P.hasFibreSymbol_chainLevelGaugeAction_one n j hj
-  have hgauge_inj (P : ZeroCouplingSetting G L) (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4))
-      (hp : 0 < momentumDist p) : Function.Injective (P.levelGaugeSymbol n j p) :=
-    P.levelGaugeSymbol_injective n j (momentumDist_pos_iff.1 hp)
-  open scoped TowerAction in
-  have hprop (P : ZeroCouplingSetting G L) (n j : ℕ) (hj : j ≤ n + 1)
-      [TopologicalSpace (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) →
-        G.lieCSubmodule G.lieInput_of_compactSpace))]
-      [IsModuleTopology ℂ (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) →
-        G.lieCSubmodule G.lieInput_of_compactSpace))] :
-      IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
-        (fun m q' q ↦ Representation.blochFibre (P.towerChart n m j hj) (P.towerChart n m j hj)
-          (planeWave q') ((RealForm.piLp (fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace)
-            2).extend (Ring.inverse
-              (P.cosetLevelLaplacian n m (AddMonoidHom.id _) (planeWave q) 1 j))))
-        fun p' _ ↦ Ring.inverse (P.levelLaplacianSymbol n j p') :=
-    P.isTorusSymbolAlong_blochFibre_extend_ringInverse_cosetLevelLaplacian_one n j hj
-  -- the symbol of `Q(1) = D̄_j(1) Γ₀(1)⁻¹ D̄_j(1)ᵀ` along the chain
-  open scoped TowerAction in
-  have hrange (P : ZeroCouplingSetting G L) (n j : ℕ) (hj : j ≤ n + 1)
-      [TopologicalSpace (Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) →
-        G.lieCSubmodule G.lieInput_of_compactSpace))]
-      [IsModuleTopology ℂ (Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) →
-        G.lieCSubmodule G.lieInput_of_compactSpace))] :
-      IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
-        (fun m q' q ↦ Representation.blochFibre (P.towerBondChart n m j hj)
-          (P.towerBondChart n m j hj) (planeWave q')
-          ((RealForm.piLp (fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2).extend
-            (P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q) 1 j)))
-        fun p' _ ↦ P.levelRangeProjSymbol n j p' :=
-    P.isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one n j hj
-  -- it is the orthogonal projection onto the range of `σ(p)` off the periods
-  have hrange_idem (P : ZeroCouplingSetting G L) (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
-      P.levelRangeProjSymbol n j p ∘ₗ P.levelRangeProjSymbol n j p =
-        P.levelRangeProjSymbol n j p :=
-    P.levelRangeProjSymbol_comp_self n j p
-  have hrange_adj (P : ZeroCouplingSetting G L) (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
-      (RealForm.piLp (fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2).adjoint
-        (RealForm.piLp (fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2)
-        (P.levelRangeProjSymbol n j p) = P.levelRangeProjSymbol n j p :=
-    P.adjoint_levelRangeProjSymbol n j p
-  have hrange_range (P : ZeroCouplingSetting G L) (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4))
-      (hp : 0 < momentumDist p) :
-      LinearMap.range (P.levelRangeProjSymbol n j p) =
-        LinearMap.range (P.levelGaugeSymbol n j p) :=
-    P.range_levelRangeProjSymbol n j hp
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_adjoint_chainLevelStep_one
-  sorry
+  filter_upwards [eventually_exists_isTorusSymbolAlong_levelSplitIntegrand,
+    eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand]
+    with P hM hB
+  choose M hM using fun n ↦ hM n (n + 1) le_rfl
+  exact ⟨fun n m q χ ↦ P.levelSplitIntegrand n m q (n + 1) χ, M, hB M hM, hM,
+    fun n ↦ .of_forall fun _ _ _ _ _ _ ↦ rfl⟩
 
 /-- **The integrand of the top level has the sums over the fibres of a representative with
 uniform symbols** (Supplement `S-sec:symbols`, "Symbols"; `S-prop:top-level` (a), (e)): in the
