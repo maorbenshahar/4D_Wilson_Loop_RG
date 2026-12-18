@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.TowerFibres
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 
 /-!
 # The fibres of the transposes of the operators of the levels
@@ -51,7 +52,7 @@ variable {n m : ℕ}
 
 /-- **The complex extension of `D̄_j(1)ᵀ` commutes with the translations of `T^{(n+1)}`**: the
 transpose of an operator commuting with unitary translations commutes with them
-(`IsIntertwiningMap.adjoint`), and so does its complex extension. -/
+(`IsIntertwiningMap.extendHom_adjoint_translationL2`), and so does its complex extension. -/
 theorem isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one {j : ℕ}
     (hj : j ≤ n + 1) :
     (translation ℂ (G.lieCSubmodule G.lieInput_of_compactSpace)
@@ -61,10 +62,8 @@ theorem isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one {j
         (Site ((P.chainScales n m).cellNum (n + 1))) (Site (P.levelSize n m j)))
       ((cellForm (Fin 4 × Site (P.levelSize n m j))).extendHom (cellForm (Site (P.levelSize n m j)))
         (P.chainLevelGaugeAction n m 1 j).adjoint) :=
-  (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extendHom
-    (isComplexification_siteTranslationRep _ _)
-    ((P.isIntertwiningMap_chainLevelGaugeAction_one (AddMonoidHom.id _) hj).adjoint
-      isUnitary_siteTranslationRep isUnitary_bondTranslationRep)
+  (P.isIntertwiningMap_chainLevelGaugeAction_one (AddMonoidHom.id _)
+    hj).extendHom_adjoint_translationL2 _ _
 
 /-- **The complex extension of `Q̃_j(1)ᵀ` commutes with the translations of `T^{(n+1)}`.** -/
 theorem isIntertwiningMap_translation_complexAdjointChainLevelStep_one {j : ℕ} (hj : j ≤ n) :
@@ -75,10 +74,8 @@ theorem isIntertwiningMap_translation_complexAdjointChainLevelStep_one {j : ℕ}
         (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m j)))
       ((cellForm (Fin 4 × Site (P.levelSize n m (j + 1)))).extendHom
         (cellForm (Fin 4 × Site (P.levelSize n m j))) (P.chainLevelStep n m 1 j).adjoint) :=
-  (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extendHom
-    (isComplexification_bondTranslationRep _ _)
-    ((P.isIntertwiningMap_chainLevelStep_one (AddMonoidHom.id _) hj).adjoint
-      isUnitary_bondTranslationRep isUnitary_bondTranslationRep)
+  (P.isIntertwiningMap_chainLevelStep_one (AddMonoidHom.id _) hj).extendHom_adjoint_translationL2
+    _ _
 
 end Translations
 

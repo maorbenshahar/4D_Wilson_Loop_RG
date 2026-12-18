@@ -81,8 +81,7 @@ theorem isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one {j : ℕ
         (Fin 4 × Site (P.levelSize n m j)))
       ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
         (cellForm (Fin 4 × Site (P.levelSize n m j))) (seqComp (P.chainLevelStep n m 1) j)) :=
-  (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extendHom
-    (isComplexification_bondTranslationRep _ _) (P.isIntertwiningMap_seqComp_chainLevelStep_one hj)
+  (P.isIntertwiningMap_seqComp_chainLevelStep_one hj).extendHom_translationL2 _ _
 
 /-- **The complex extension of `Q_j(1)ᵀ` commutes with the translations of `T^{(n+1)}`.** -/
 theorem isIntertwiningMap_translation_complexAdjointSeqComp_chainLevelStep_one {j : ℕ}
@@ -94,10 +93,7 @@ theorem isIntertwiningMap_translation_complexAdjointSeqComp_chainLevelStep_one {
       ((cellForm (Fin 4 × Site (P.levelSize n m j))).extendHom
         (cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (seqComp (P.chainLevelStep n m 1) j).adjoint) :=
-  (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extendHom
-    (isComplexification_bondTranslationRep _ _)
-    ((P.isIntertwiningMap_seqComp_chainLevelStep_one hj).adjoint isUnitary_bondTranslationRep
-      isUnitary_bondTranslationRep)
+  (P.isIntertwiningMap_seqComp_chainLevelStep_one hj).extendHom_adjoint_translationL2 _ _
 
 end Translations
 

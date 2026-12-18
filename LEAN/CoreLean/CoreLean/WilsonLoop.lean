@@ -1240,6 +1240,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
