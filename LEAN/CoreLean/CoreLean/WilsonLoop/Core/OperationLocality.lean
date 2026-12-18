@@ -37,6 +37,9 @@ the box of `Y` (`def:r-operation`(i), `def:box-fluctuation`), and with it the pr
 * `Label.dependsOnBonds_boxHalfTest`, `Label.dependsOnBonds_boxHalfFactor`: `f_{h,1/2}` reads the
   data in its gauge at the scales `≤ h` within `W_h^{∼2}` only, and `χ_{h,1/2}` reads the data there
   and on `T^r_0` only.
+* `Label.IsSmallOld.dependsOnBonds_boxFluctuationFactor_boxReadBonds`: `χ' χ_{h,1/2}` reads the
+  data on the bonds `B_Λ` only (`Label.IsSmallOld.boxReadBonds`: the field `V_n`, `𝐁₀`, `T^r_0`
+  and the bonds of the scales `≤ h` within `W_h^{∼2}`), the set the definitions read.
 * `Label.IsSmallOld.dependsOnBonds_boxFluctuationFactor`,
   `Label.IsSmallOld.dependsOnBonds_boxFactor`: `χ' χ_{h,1/2}` and `φ_Λ` read the data on `B_X`
   only.
@@ -45,8 +48,9 @@ the box of `Y` (`def:r-operation`(i), `def:box-fluctuation`), and with it the pr
 
 ## Implementation notes
 
-* The read sets of `χ'` and `χ_{h,1/2}` are the tightest the definitions give; the own-group
-  invariance of `φ_Λ` (`Label.IsSmallOld.isStageInvariant_boxFluctuationFactor`) can reuse them.
+* The read sets of `χ'` and `χ_{h,1/2}` are the sets the definitions read; the own-group
+  invariance of `φ_Λ` (`Label.IsSmallOld.boxFluctuationFactor_stageGaugeTransform`,
+  `Core/BoxStageInvariance.lean`) rests on them.
 * The read set `B_X` contains the whole field `V_n`, not only its bonds in `X`: `χ_{n,Λ}`, whether
   `U^r_0` is defined, and the reference data read all of `V_n`.  The groups of the other components
   fix `V_n`, so this is no loss for `lem:r-decomposition`.
@@ -120,6 +124,26 @@ theorem bondsUpTo_oldNbhd_subset_readBonds {m j k : ℕ} (hm : m ≤ n) (hj : P.
     (hjn : j < n) (hk : k ≤ 10) : C.bondsUpTo m (ℓ.oldNbhd X j k) ⊆ ℓ.readBonds X :=
   (Scales.bondsUpTo_mono le_rfl (hX.oldNbhd_subset_unionSites hj hjn hk)).trans
     (bondsUpTo_subset_readBonds hm)
+
+omit hX in
+/-- **The bonds `B_Λ` read by the factor `χ' χ_{h,1/2}` of the box** (Core, `def:box-fluctuation`,
+`def:r-operation`(i)): the bonds of the scale `n` (the field `V_n`, through the reference data and
+whether `U^r_0` is defined), the bonds of `𝐁₀` (`χ'`), the bonds of the scales `≤ h` within
+`W_h^{∼2}` (`χ_{h,1/2}`) and the bonds of `T^r_0` (the gauge of (iv)).  That the factor reads them
+only is `IsSmallOld.dependsOnBonds_boxFluctuationFactor_boxReadBonds`; they lie in `B_X`
+(`boxReadBonds_subset_readBonds`). -/
+def boxReadBonds (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (R : SignedPerm (Fin 4)) : Set C.Bond :=
+  {b | b.1 = n} ∪ C.bondSet (hX.boxBonds hL) ∪
+    C.bondsUpTo (P.oldOrder n) (ℓ.oldNbhd X (P.oldOrder n) 2) ∪ C.bondSet (ℓ.boxTree P X R)
+
+/-- **The bonds read by the factor of the box lie in `B_X`.** -/
+theorem boxReadBonds_subset_readBonds (hL : 28 ≤ C.L) (R : SignedPerm (Fin 4)) :
+    hX.boxReadBonds hL R ⊆ ℓ.readBonds X :=
+  Set.union_subset (Set.union_subset (Set.union_subset
+    (fun _ hb ↦ bondsFrom_subset_readBonds (le_of_eq (Eq.symm hb)))
+    (hX.bondSet_boxBonds_subset_readBonds hL))
+    (hX.bondsUpTo_oldNbhd_subset_readBonds hX.oldOrder_lt.le le_rfl hX.oldOrder_lt (by norm_num)))
+    (hX.bondSet_boxTree_subset_readBonds R)
 
 end IsSmallOld
 
@@ -265,34 +289,29 @@ namespace IsSmallOld
 variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
 
-/-- **`χ' χ_{h,1/2}` at the averages of `U^r_0` reads the data on `B_X` only** (Core,
-`def:box-fluctuation`, `def:r-operation`(i)): the reference data are a function of `V_n`, `χ'` reads
-the data on `𝐁₀ ∪ T^r_0`, `χ_{h,1/2}` within `W_h^{∼2}` and on `T^r_0`, all of which lie in
-`B_X`. -/
-theorem dependsOnBonds_boxFluctuationTest_mul_boxHalfFactor (R : SignedPerm (Fin 4)) (s : ℝ) :
-    Data.DependsOnBonds (fun W ↦
-      hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W *
-        ℓ.boxHalfFactor P X 𝔫 R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W) (ℓ.readBonds X) :=
-  fun W W' h ↦ by
-    dsimp only
-    rw [show W n = W' n from dependsOnBonds_apply_readBonds X h]
-    exact congrArg₂ (· * ·)
-      ((hX.dependsOnBonds_boxFluctuationTest hL R _) (h.mono (Set.union_subset
-        (hX.bondSet_boxBonds_subset_readBonds hL) (hX.bondSet_boxTree_subset_readBonds R))))
-      ((dependsOnBonds_boxHalfFactor 𝔫 R _) (h.mono (Set.union_subset
-        (hX.bondsUpTo_oldNbhd_subset_readBonds hX.oldOrder_lt.le le_rfl hX.oldOrder_lt
-          (by norm_num))
-        (hX.bondSet_boxTree_subset_readBonds R))))
+/-- **`χ' χ_{h,1/2}` reads the data on the bonds `B_Λ` only** (Core, `def:box-fluctuation`,
+`def:r-operation`(i)), whether or not `Λ_X` wraps around the torus: whether `U^r_0` is defined and
+the reference data are functions of `V_n`, `χ'` reads the data on `𝐁₀ ∪ T^r_0`, and `χ_{h,1/2}`
+at the scales `≤ h` within `W_h^{∼2}` and on `T^r_0`. -/
+theorem dependsOnBonds_boxFluctuationFactor_boxReadBonds (R : SignedPerm (Fin 4)) (s : ℝ) :
+    Data.DependsOnBonds (hX.boxFluctuationFactor hL 𝔫 R s) (hX.boxReadBonds hL R) := by
+  classical
+  have hn : Data.DependsOnBonds (fun W : Data G C.toScales ↦ W n) (hX.boxReadBonds hL R) :=
+    (Data.dependsOnBonds_apply n).mono fun _ hb ↦ Or.inl (Or.inl (Or.inl hb))
+  refine (hn.comp _).ite (fun W W' h ↦ ?_) (Data.dependsOnBonds_const 0)
+  rw [show W n = W' n from hn h]
+  exact congrArg₂ (· * ·)
+    ((hX.dependsOnBonds_boxFluctuationTest hL R _) (h.mono (Set.union_subset
+      (fun _ hb ↦ Or.inl (Or.inl (Or.inr hb))) Set.subset_union_right)))
+    ((dependsOnBonds_boxHalfFactor 𝔫 R _) (h.mono (Set.union_subset
+      (fun _ hb ↦ Or.inl (Or.inr hb)) Set.subset_union_right)))
 
 /-- **`χ' χ_{h,1/2}` reads the data on `B_X` only** (Core, `def:box-fluctuation`,
-`def:r-operation`(i)), whether or not `Λ_X` wraps around the torus: whether `U^r_0` is defined is a
-function of `V_n`. -/
+`def:r-operation`(i)), whether or not `Λ_X` wraps around the torus: it reads `B_Λ ⊂ B_X` only. -/
 theorem dependsOnBonds_boxFluctuationFactor (R : SignedPerm (Fin 4)) (s : ℝ) :
-    Data.DependsOnBonds (hX.boxFluctuationFactor hL 𝔫 R s) (ℓ.readBonds X) := by
-  classical
-  exact ((dependsOnBonds_apply_readBonds X).comp _).ite
-    (hX.dependsOnBonds_boxFluctuationTest_mul_boxHalfFactor hL 𝔫 R s)
-    (Data.dependsOnBonds_const 0)
+    Data.DependsOnBonds (hX.boxFluctuationFactor hL 𝔫 R s) (ℓ.readBonds X) :=
+  (hX.dependsOnBonds_boxFluctuationFactor_boxReadBonds hL 𝔫 R s).mono
+    (hX.boxReadBonds_subset_readBonds hL R)
 
 /-- **`φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` reads the data on `B_X` only** (Core, `def:r-operation`(i), the
 proof of `lem:r-decomposition`), whether or not `Λ_X` wraps around the torus: `χ_{n,Λ}`, whether

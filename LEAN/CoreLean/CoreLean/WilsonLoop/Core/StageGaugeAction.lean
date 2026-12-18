@@ -207,18 +207,14 @@ variable [NeZero N]
 
 /-- **The hypotheses of `lem:stage-invariance`(iii) in a small and old component `X`**, under which
 the factors `χ^{(0)}_X`, `φ_m`, `φ_Λ` and `θ̄_j` of the operation are invariant under the groups of
-`X` (`isStageInvariant_operationProduct`, `isStageInvariant_stageGaugeAverage`):
-* the hypotheses of `thm:minimiser` on the localised sequences of the stages (`StagesMinimal`) and
-  on the sequence of the box (`BoxHalfMinimal`), at one constant `B₃` (Core, l.5611; deviation
-  ledger #817: of the kind of `MinimalOrbit`, carried by all the Core files);
-* the box `Λ_X` does not wrap around the torus, which the Core assumes tacitly (#815, #481). -/
+`X` (`isStageInvariant_operationProduct`, `isStageInvariant_stageGaugeAverage`): the hypotheses of
+`thm:minimiser` on the localised sequences of the stages (`StagesMinimal`), at a constant `B₃`
+(Core, l.5611; deviation ledger #817: of the kind of `MinimalOrbit`, carried by all the Core
+files).  The invariance of `φ_Λ` needs neither the hypotheses of `thm:minimiser` on the sequence of
+the box nor that `Λ_X` does not wrap around the torus (`isStageInvariant_boxFactor`). -/
 structure StageInvarianceSetting (B₃ : ℝ) : Prop where
   /-- The hypotheses of `thm:minimiser` on the localised sequences of the stages (#817). -/
   stagesMinimal : hX.StagesMinimal hL 𝔫 B₃
-  /-- The hypotheses of `thm:minimiser` on the sequence of the box (#817). -/
-  boxHalfMinimal : ℓ.BoxHalfMinimal P X 𝔫 B₃
-  /-- The box `Λ_X` does not wrap around the torus (#815, #481). -/
-  inShortBox : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X)
 
 /-- **The hypotheses of `lem:r-decomposition` in a small and old component `X`**, with the isometry
 `R` and the number `s` of its box: those of `lem:stage-invariance`(iii)
@@ -241,9 +237,7 @@ theorem isStageInvariant_operationPartialAverageCofactor [NeZero N] [ConnectedSp
     (R : SignedPerm (Fin 4)) (s : ℝ) (A : (j : ℕ) → Form1 N (C.cellNum j)) :
     ℓ.IsStageInvariant P.toOperationParams X (P.oldOrder n + k) hk fun V ↦
       hX.operationPartialAverageCofactor hL 𝔫 k R s V A := by
-  refine hX.isStageInvariant_operationProduct hL 𝔫 H.stagesMinimal H.boxHalfMinimal H.inShortBox
-    (Nat.le_add_right _ _) R s A
-    fun m hm ↦ ?_
+  refine hX.isStageInvariant_operationProduct hL 𝔫 H.stagesMinimal R s A fun m hm ↦ ?_
   by_cases hmk : m = k
   · rw [ite_eq_left hmk]
     exact isStageInvariant_const 1

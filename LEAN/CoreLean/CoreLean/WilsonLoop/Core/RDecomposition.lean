@@ -28,8 +28,8 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
 
 * `CoreLean.WilsonLoop.Label.IsRDecompositionSetting`: the hypotheses of `lem:r-decomposition` on
   the small and old components of a label, `Label.IsSmallOld.RDecompositionSetting` in each:
-  those of `thm:minimiser` on the localised sequences of the stages and of the box, a box `Λ_X`
-  which does not wrap around the torus, and the measurability of the factor of the box.
+  those of `thm:minimiser` on the localised sequences of the stages, and the measurability of the
+  factor of the box.
 
 ## Main statements
 
@@ -57,15 +57,14 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
   (`ExpansionTerm.integrable_smul_comp_toBlock`); the image measures follow for the positive terms.
 * **The hypotheses.**  (ii) of `lem:stage-invariance` is the hypothesis
   `CoreTerm.IsStagesGaugeInvariant` (the action of `𝒢_j` on the fields of a term is not defined in
-  Lean; deviation ledger #477, #518).  The hypotheses of `thm:minimiser` (#817), the box which does
-  not wrap (#815, #481) and the measurability of the factor of the box (#629) are bundled in
+  Lean; deviation ledger #477, #518).  The hypotheses of `thm:minimiser` on the stages (#817) and
+  the measurability of the factor of the box (#629) are bundled in
   `Label.IsSmallOld.RDecompositionSetting`, in each component, and `Label.IsRDecompositionSetting`
   for all of them.  The invariance of the factors of the other components is proved
   (`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`, by locality), and so is
-  `lem:stage-invariance`(iii) for the functions of the stages (`Core/StageInvariance.lean`).  What
-  remains open is the invariance of `φ_Λ` under the groups of its own component
-  (`Label.IsSmallOld.isStageInvariant_boxFluctuationFactor`, `Core/StageGaugeGroups.lean`), a named
-  theorem with `sorry`.
+  `lem:stage-invariance`(iii) for the functions of the stages (`Core/StageInvariance.lean`) and for
+  `φ_Λ` (`Label.IsSmallOld.isStageInvariant_boxFactor`, `Core/StageGaugeGroups.lean`, by locality:
+  it needs no hypothesis on the box).
 * **`F` integrable**: the terms of the Core are finite measures.
 
 ## References
@@ -93,9 +92,8 @@ variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] 
 /-- **The hypotheses of `lem:r-decomposition` on the small and old components of a label** (Core):
 `IsSmallOld.RDecompositionSetting` in every small and old component `X`, with the isometry `r X`
 and the number `s` of its box, and one constant `B₃` of `thm:minimiser` (Core, l.5611): the
-hypotheses of `thm:minimiser` on the stages and the box (deviation ledger #817), a box `Λ_X` which
-does not wrap around the torus (#815, #481), and the measurability of the factor of the box
-(#629). -/
+hypotheses of `thm:minimiser` on the stages (deviation ledger #817) and the measurability of the
+factor of the box (#629). -/
 def IsRDecompositionSetting (ℓ : Label C n) (P : ROperationParams) (hL : 28 ≤ C.L)
     (𝔫 : StageNumbers C G) (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
     (B₃ : ℝ) : Prop :=
@@ -313,10 +311,9 @@ for which `F · f(V_n)` is integrable (every bounded strongly measurable `f` for
 The hypotheses: (ii) of `lem:stage-invariance` (`IsStagesGaugeInvariant`) and those of
 `Label.IsRDecompositionSetting`, at every isometry `r` and every number `s`.  The invariance of the
 factors of a component under the groups of another is proved
-(`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`); the statement rests on four
-theorems which are not yet proved: `lem:stage-invariance`(iii) (three, in
-`Core/StageInvariance.lean`) and the invariance of `φ_Λ` under the groups of its own component
-(`Label.IsSmallOld.isStageInvariant_boxFluctuationFactor`). -/
+(`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`), and so is
+`lem:stage-invariance`(iii) for the factors of the component itself
+(`Label.IsSmallOld.isStageInvariant_operationProduct`). -/
 theorem sum_complexIntegral_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
     (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : GField G (C.cellNum n) → E}

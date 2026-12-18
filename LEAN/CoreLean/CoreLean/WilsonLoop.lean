@@ -103,6 +103,7 @@ import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxFluctuation
+import CoreLean.WilsonLoop.Core.BoxStageInvariance
 import CoreLean.WilsonLoop.Core.BoxStencilSymbol
 import CoreLean.WilsonLoop.Core.BoxTests
 import CoreLean.WilsonLoop.Core.BoxWeight

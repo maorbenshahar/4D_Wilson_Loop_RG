@@ -283,9 +283,8 @@ structure IsRIntegralsSetting [NeZero N] (t : CoreTerm C G n) (P : ROperationPar
     (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)) (s B₃ : ℝ) : Prop where
   /-- The hypotheses of `lem:r-decomposition` in every small and old component
-  (`Label.IsRDecompositionSetting`, ledger #826): those of `thm:minimiser` on the stages and the
-  box (#817), a box `Λ_X` which does not wrap around the torus (#815, #481), and the measurability
-  of the factor of the box (#629). -/
+  (`Label.IsRDecompositionSetting`, ledger #826): those of `thm:minimiser` on the stages (#817)
+  and the measurability of the factor of the box (#629). -/
   rDecompositionSetting : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃
   /-- `lem:stage-invariance`(ii) for the groups of every small and old component, assumed (ledger
   #477, #518; #517, tentative, for `n₀ < j < n`). -/

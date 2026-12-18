@@ -21,7 +21,9 @@ states (i) and (iii).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal`: the hypotheses of `thm:minimiser`
   (`DomainSeq.MinimiserHyp`) on the localised sequences of all the stages.
 * `CoreLean.WilsonLoop.Label.BoxHalfMinimal`: the same on the sequence localised to
-  `Y_h = W_h^{∼3}` of `def:box-fluctuation`(v).
+  `Y_h = W_h^{∼3}` of `def:box-fluctuation`(v).  Not needed for (iii), which holds by locality
+  (`Core/BoxStageInvariance.lean`); kept for `prop:last-tests` and `lem:two-minimisers`, where
+  `U_{h,1/2}` must be the minimal configuration.
 
 ## Main statements
 
@@ -72,8 +74,8 @@ states (i) and (iii).
 * **`lem:stage-invariance`(i) in part.**  (i) is stated for the configurations `U^{(l)}_{n,X}`
   localised to `X` only; the torus minimiser `U(V)` and the minimisers of the cubes are not stated.
 * **`lem:stage-invariance`(iii) in part.**  The invariance of `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` is
-  stated in `Core/StageGaugeGroups.lean` (`Label.IsSmallOld.isStageInvariant_boxFactor`), where the
-  factors of the box are defined.
+  stated in `Core/StageGaugeGroups.lean` (`Label.IsSmallOld.isStageInvariant_boxFactor`); the
+  factors of the box are defined in `Core/OperationFactors.lean`.
 * **The hypotheses** of (i) and (iii) are `DomainSeq.MinimiserHyp` for the localised sequence which
   each statement reads through a minimiser (the sequence `l` for `χ^{(l)}_X`, the sequence `l + 1`
   for `φ_l` and `𝗀ψ_l`), with a compact group (`[CompactSpace G.carrier]`); the connectedness of
@@ -246,6 +248,25 @@ theorem stageBlockGauge_eq_one_of_notMem (hX : ℓ.IsSmallOld P.toOperationParam
     ((hX.isUnion_reducedΩ (hj.trans_le ℓ.ord_le)).of_dvd (C.cells_side_dvd_pi _))
     (fun _ hy ↦ (mem_sdiff.1 (mem_inter.1 (mem_inter.1 hy).1).2).1) u hx
 
+omit [CompactSpace G.carrier] in
+/-- **`ũ` is `id` at both ends of the bonds of the layers `i ≤ j` of the sequences `l` with
+`j < h + l`** (Core, the proof of `lem:stage-invariance`(i), (iii)): such a bond has no end in
+`Ω^{(l)}_{i+1} = Ω''_{i+1}`, which contains `Ω''_{j+1}` and with it the support of `ũ`
+(`stageBlockGauge_eq_one_of_notMem`). -/
+theorem stageBlockGauge_centre_eq_one_of_mem_layerBonds {l j : ℕ} {hj : j < n}
+    (hjl : j < P.oldOrder n + l) (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier)
+    {i : ℕ} (hi : i ≤ C.k) (hij : i ≤ j) {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ (hX.stageSeq hL l).layerBonds i hi) :
+    ℓ.stageBlockGauge P.toOperationParams X j hj u ((C.cells i hi).centre b.2) = 1 ∧
+      ℓ.stageBlockGauge P.toOperationParams X j hj u ((C.cells i hi).centre (b.2 + unit _ b.1)) =
+        1 := by
+  have hsub : ℓ.reducedΩ P.toOperationParams X (j + 1) ⊆ (hX.stageSeq hL l).Ω (i + 1) := by
+    rw [← stageΩ_of_le (by omega : j + 1 ≤ P.oldOrder n + l)]
+    exact (hX.stageSeq hL l).Ω_anti (by omega)
+  obtain ⟨-, h₁, h₂⟩ := (hX.stageSeq hL l).mem_layerBonds.1 hb
+  exact ⟨stageBlockGauge_eq_one_of_notMem hX u fun h ↦ h₁ (hsub h),
+    stageBlockGauge_eq_one_of_notMem hX u fun h ↦ h₂ (hsub h)⟩
+
 /-- **The localised data of the sequence `l` do not see `𝒢_j` for `j < h + l`** (Core, the proof of
 `lem:stage-invariance`(iii)): `Ω^{(l)}_{j+1} = Ω''_{j+1}` contains the support of `ũ`
 (`stageBlockGauge_eq_one_of_notMem`), so that `ũ` is `id` at both ends of the bonds of the layers
@@ -265,13 +286,8 @@ theorem stageLocalData_stageGaugeTransform_of_lt {l j : ℕ} {hj : j < n}
   · rw [hX.stageLocalData_of_mem hL 𝔫 hi hb, hX.stageLocalData_of_mem hL 𝔫 hi hb]
     rcases lt_or_ge j i with hji | hij
     · rw [stageGaugeTransform_apply_of_lt u W hji]
-    · have hsub : ℓ.reducedΩ P.toOperationParams X (j + 1) ⊆ (hX.stageSeq hL l).Ω (i + 1) := by
-        rw [← stageΩ_of_le (by omega : j + 1 ≤ P.oldOrder n + l)]
-        exact (hX.stageSeq hL l).Ω_anti (by omega)
-      obtain ⟨-, h₁, h₂⟩ := (hX.stageSeq hL l).mem_layerBonds.1 hb
-      exact Data.gauge_apply_eq_self W hi
-        (stageBlockGauge_eq_one_of_notMem hX u fun h ↦ h₁ (hsub h))
-        (stageBlockGauge_eq_one_of_notMem hX u fun h ↦ h₂ (hsub h))
+    · obtain ⟨h₁, h₂⟩ := hX.stageBlockGauge_centre_eq_one_of_mem_layerBonds hL hjl u hi hij hb
+      exact Data.gauge_apply_eq_self W hi h₁ h₂
   · rw [hX.stageLocalData_of_notMem hL 𝔫 hi hb, hX.stageLocalData_of_notMem hL 𝔫 hi hb,
       stageGaugeTransform_apply_of_lt u W hj]
 
