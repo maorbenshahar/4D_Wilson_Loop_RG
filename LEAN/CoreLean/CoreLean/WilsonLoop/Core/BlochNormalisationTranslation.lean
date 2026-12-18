@@ -61,22 +61,13 @@ open GaugeGroup
 
 namespace CoordinateSets
 
-variable {L m : ℕ} [NeZero m] {S S' : CoordinateSets L m}
-
-/-- **The translations preserve the star bonds** of translation invariant sets: the image of a
-bond `b` of the unit lattice under the translation by `L a` is a star bond iff `b` is. -/
-theorem IsTranslationInvariant.imageBond_mem_starBonds_iff (hS : S.IsTranslationInvariant)
-    (a : Site m) (b : Fin 4 × Site (L * m)) :
-    ((LatticeSymm.translation a).scale L).imageBond b ∈ S.starBonds ↔ b ∈ S.starBonds := by
-  rw [LatticeSymm.scale_translation, LatticeSymm.imageBond_translation, hS.add_mem_starBonds_iff]
-
-variable (hS : S.IsTranslationInvariant) (hS' : S'.IsTranslationInvariant) {H : Type*}
-  [AddCommGroup H] (φ : H →+ Site m) (ψ₀ : AddChar H ℂ) {G : GaugeGroup N} (hG : G.LieInput)
+variable {L m : ℕ} [NeZero m] {S S' : CoordinateSets L m} (hS : S.IsTranslationInvariant)
+  (hS' : S'.IsTranslationInvariant) {H : Type*} [AddCommGroup H] (φ : H →+ Site m)
+  (ψ₀ : AddChar H ℂ) {G : GaugeGroup N} (hG : G.LieInput)
 
 omit [NeZero m] in
 /-- **The pull-back along a translation of the `ℓ²` functions on the coarse bonds commutes with
-`T_p`**: it is the translation of the functions (`LatticeSymm.pullbackWeight_translation`), and
-translations commute. -/
+`T_p`** (`LatticeSymm.isIntertwiningMap_lieFormPullbackL2_translation`). -/
 theorem isKerIntertwining_lieFormPullbackL2_coarse {V : Config N m}
     (hV : LatticeKappa.IsGField G V) (t : Site m)
     (hT : ∀ c, (LatticeSymm.translation t).imageBond c ∈ S.coarse ↔ c ∈ S'.coarse) :
@@ -85,23 +76,12 @@ theorem isKerIntertwining_lieFormPullbackL2_coarse {V : Config N m}
         hT).toLinearEquiv := by
   let := S.coarseAddAction hS φ
   let := S'.coarseAddAction hS' φ
-  have he (g : H) (c : S'.coarse) : (LatticeSymm.translation t).bondPermOn _ _ hT (g +ᵥ c) =
-      g +ᵥ (LatticeSymm.translation t).bondPermOn _ _ hT c := by
-    refine Subtype.ext ?_
-    change (LatticeSymm.translation t).imageBond (c.1.1, c.1.2 + φ g) =
-      (((LatticeSymm.translation t).imageBond c.1).1,
-        ((LatticeSymm.translation t).imageBond c.1).2 + φ g)
-    rw [LatticeSymm.imageBond_translation, LatticeSymm.imageBond_translation]
-    exact Prod.ext rfl (add_right_comm _ _ _)
-  exact isIntertwiningMap_translationL2_piLpCongr (𝕜 := ℝ) (V := LieSpace hG) (W := LieSpace hG)
-    (ι := S.coarse) (ι' := S'.coarse) ψ₀.ker.subtype.toMultiplicative
-    (e := ((LatticeSymm.translation t).bondPermOn _ _ hT).symm)
-    (w := fun b ↦ (LatticeSymm.translation t).pullbackWeight hG hV b) (fun _ _ ↦ he _ _)
-    fun _ _ ↦ by simp only [LatticeSymm.pullbackWeight_translation]
+  exact LatticeSymm.isIntertwiningMap_lieFormPullbackL2_translation _ φ (fun _ _ ↦ rfl)
+    (fun _ _ ↦ rfl) t hT
 
 /-- **The pull-back along a translation of the `ℓ²` functions on the star bonds commutes with
-`T_p`**: it is the translation of the functions by `L t` (`LatticeSymm.pullbackWeight_translation`),
-and translations commute. -/
+`T_p`**: the pull-back along `θ_t.scale L = θ_{L t}`
+(`LatticeSymm.isIntertwiningMap_lieFormPullbackL2_translation`). -/
 theorem isKerIntertwining_lieFormPullbackL2_starBonds [NeZero (L * m)] {V : Config N (L * m)}
     (hV : LatticeKappa.IsGField G V) (t : Site m)
     (hT : ∀ b, ((LatticeSymm.translation t).scale L).imageBond b ∈ S.starBonds ↔
@@ -111,22 +91,8 @@ theorem isKerIntertwining_lieFormPullbackL2_starBonds [NeZero (L * m)] {V : Conf
         hT).toLinearEquiv := by
   let := S.starAddAction hS φ
   let := S'.starAddAction hS' φ
-  have he (g : H) (b : S'.starBonds) :
-      ((LatticeSymm.translation t).scale L).bondPermOn _ _ hT (g +ᵥ b) =
-        g +ᵥ ((LatticeSymm.translation t).scale L).bondPermOn _ _ hT b := by
-    refine Subtype.ext ?_
-    change ((LatticeSymm.translation t).scale L).imageBond (b.1.1, b.1.2 + scaleSite L (φ g)) =
-      ((((LatticeSymm.translation t).scale L).imageBond b.1).1,
-        (((LatticeSymm.translation t).scale L).imageBond b.1).2 + scaleSite L (φ g))
-    rw [LatticeSymm.scale_translation, LatticeSymm.imageBond_translation,
-      LatticeSymm.imageBond_translation]
-    exact Prod.ext rfl (add_right_comm _ _ _)
-  exact isIntertwiningMap_translationL2_piLpCongr (𝕜 := ℝ) (V := LieSpace hG) (W := LieSpace hG)
-    (ι := S.starBonds) (ι' := S'.starBonds) ψ₀.ker.subtype.toMultiplicative
-    (e := (((LatticeSymm.translation t).scale L).bondPermOn _ _ hT).symm)
-    (w := fun b ↦ ((LatticeSymm.translation t).scale L).pullbackWeight hG hV b)
-    (fun _ _ ↦ he _ _) fun _ _ ↦ by
-      simp only [LatticeSymm.scale_translation, LatticeSymm.pullbackWeight_translation]
+  exact LatticeSymm.isIntertwiningMap_lieFormPullbackL2_translation _
+    (fun g ↦ scaleSite L (φ g)) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (scaleSite L t) hT
 
 end CoordinateSets
 

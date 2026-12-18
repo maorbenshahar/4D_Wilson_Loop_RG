@@ -160,7 +160,6 @@ theorem isKerIntertwining_levelUnitData_of_isTopTranslationInvariant {n m : ℕ}
   have hVG := isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hU
     (S := P.chainScales n m) (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R) (n := j)
     (hn := Nat.succ_le_succ j.is_le)
-  have h3 := (P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ j.is_le)
   have hinv' : ∀ y ∈ ψ₀.ker, (P.levelUnitData n m j j.is_le U).IsInvariant
       G.lieInput_of_compactSpace (LatticeSymm.translation (P.levelTranslationHom n m j y)) :=
     fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU hR.avgLoopsLtIn
@@ -168,10 +167,10 @@ theorem isKerIntertwining_levelUnitData_of_isTopTranslationInvariant {n m : ℕ}
   constructor
   · exact UnitFormData.isKerIntertwining_centralMap (d := P.levelUnitData n m j j.is_le U)
       (hS := hS) (φ := P.levelTranslationHom n m j) P.isLogRadius hVG hR.avgLoopsLtIn
-      (P.chainScales n m).odd_L h3 hinv'
+      (P.chainScales n m).odd_L hinv'
   · exact UnitFormData.isKerIntertwining_starGamma (d := P.levelUnitData n m j j.is_le U)
       (hS := hS) (φ := P.levelTranslationHom n m j) P.isLogRadius hVG hR.avgLoopsLtIn
-      (P.chainScales n m).odd_L h3 hinv' hR.isRealUnitAverage
+      (P.chainScales n m).odd_L hinv'
 
 /-! ### The integrand -/
 

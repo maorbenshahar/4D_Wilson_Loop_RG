@@ -27,9 +27,14 @@ those of the block lattice (Core `lem:permuted-grid-maps`, `def:grid-maps`(iii))
 The pull-backs on the `ℓ²` functions are the weighted permutations
 `LatticeSymm.lieFormPullbackL2` (`LinearIsometryEquiv.piLpCongr` along the image of the bonds,
 with the weights of `LatticeSymm.pullbackWeight`), linear isometries between the `ℓ²` spaces of
-the bonds of `d` and of `d'`.  These statements are the two-data forms of the invariance of the
-chart and of `Γ` under the translations which fix the data (`UnitFormData.unitProjLie_translate`,
-`UnitFormData.inner_starGammaOf_starRep`, `UnitFormData.centralMap_coarseRep`).
+the bonds of `d` and of `d'`.  The pull-backs along a translation are the translations of the
+functions (`CoordinateSets.starRep_eq_lieFormPullbackL2`,
+`CoordinateSets.coarseRep_eq_lieFormPullbackL2`), and commute with the translations of the bonds
+(`LatticeSymm.isIntertwiningMap_lieFormPullbackL2_translation`).  At `d' = d` the statements are
+the invariance of the chart, of `Γ_β` and of the maps of the central bonds under the translations
+which fix the data (`UnitFormData.unitProjLie_translate`,
+`UnitFormData.starGammaOf_commute_starRep`, `UnitFormData.centralMap_coarseRep`), with no real
+setting.
 
 ## Main definitions
 
@@ -42,6 +47,10 @@ chart and of `Γ` under the translations which fix the data (`UnitFormData.unitP
 * `CoreLean.WilsonLoop.UnitFormData.unitProjLie_lieFormPullback`,
   `UnitFormData.starGammaOf_lieFormPullbackL2`,
   `UnitFormData.centralMap_lieFormPullbackL2_translation`.
+* `CoreLean.WilsonLoop.LatticeSymm.isIntertwiningMap_lieFormPullbackL2_translation`.
+* `UnitFormData.unitProjLie_translate`, `UnitFormData.starGammaOf_commute_starRep`,
+  `UnitFormData.inner_starGammaOf_starRep`, `UnitFormData.inner_starGamma_starRep`,
+  `UnitFormData.centralMap_coarseRep`: the data invariant under a translation.
 
 ## References
 
@@ -135,7 +144,61 @@ theorem pullbackWeight_translation (t : Site n) (b : Fin 4 × Site n) :
     (translation t).pullbackWeight hG hV b = LinearIsometryEquiv.refl ℝ (LieSpace hG) :=
   rfl
 
+/-- **The pull-back along a translation commutes with the translations of the bonds**: for actions
+of `H` on `T` and `T'` by the translations `b ↦ (b.1, b.2 + ψ g)`, the pull-back along the
+translation by `t` of the `ℓ²` functions on `T` (a translation of the functions, the weights being
+trivial, `pullbackWeight_translation`) intertwines the translation representations of every monoid
+`K` acting through `χ : K →* Multiplicative H`: translations commute
+(`Representation.isIntertwiningMap_translationL2_piLpCongr`). -/
+theorem isIntertwiningMap_lieFormPullbackL2_translation {H K : Type*} [AddCommGroup H] [Monoid K]
+    [AddAction H T] [AddAction H T'] (χ : K →* Multiplicative H) (ψ : H → Site n)
+    (hTa : ∀ (g : H) (b : T), ((g +ᵥ b : T) : Fin 4 × Site n) = (b.1.1, b.1.2 + ψ g))
+    (hT'a : ∀ (g : H) (b : T'), ((g +ᵥ b : T') : Fin 4 × Site n) = (b.1.1, b.1.2 + ψ g))
+    (t : Site n) (hT : ∀ b, (translation t).imageBond b ∈ T ↔ b ∈ T') :
+    Representation.IsIntertwiningMap
+      ((Representation.translationL2 ℝ (LieSpace hG) H T).comp χ)
+      ((Representation.translationL2 ℝ (LieSpace hG) H T').comp χ)
+      ((translation t).lieFormPullbackL2 hG hV T T' hT).toLinearEquiv := by
+  refine Representation.isIntertwiningMap_translationL2_piLpCongr χ (fun k b ↦ Subtype.ext ?_)
+    fun _ _ ↦ by simp only [pullbackWeight_translation]
+  rw [Equiv.symm_symm, coe_bondPermOn_apply, hTa, coe_bondPermOn_apply, hT'a,
+    imageBond_translation, imageBond_translation]
+  exact Prod.ext rfl (add_right_comm _ _ _)
+
 end LatticeSymm
+
+/-! ### The translations of the bonds as pull-backs -/
+
+namespace CoordinateSets
+
+variable {L m : ℕ} {S : CoordinateSets L m} (hS : S.IsTranslationInvariant) {G : GaugeGroup N}
+  (hG : G.LieInput) {H : Type*} [AddCommGroup H] (φ : H →+ Site m) (g : Multiplicative H)
+
+/-- **The translations of the `ℓ²` functions on the bonds of the block lattice are the pull-backs
+along the translations**, at every configuration `V` with values in `G` (the weights of a
+translation are trivial). -/
+theorem coarseRep_eq_lieFormPullbackL2 {V : Config N m} (hV : LatticeKappa.IsGField G V) :
+    S.coarseRep hS φ (LieSpace hG) g = ((LatticeSymm.translation (φ g.toAdd)).lieFormPullbackL2 hG
+      hV S.coarse S.coarse (hS.imageBond_mem_coarse_iff _)).toLinearEquiv.toLinearMap :=
+  LinearMap.ext fun f ↦ WithLp.ofLp_injective 2 <| funext fun c ↦ by
+    rw [coarseRep_apply]
+    exact (LatticeSymm.lieFormPullback_translation_apply (φ g.toAdd) f.ofLp c).symm
+
+variable [NeZero m]
+
+/-- **The translations of the `ℓ²` functions on the star bonds are the pull-backs along the
+translations of the block lattice**, at every configuration `V` of the unit lattice with values in
+`G` (the weights of a translation are trivial). -/
+theorem starRep_eq_lieFormPullbackL2 [NeZero (L * m)] {V : Config N (L * m)}
+    (hV : LatticeKappa.IsGField G V) :
+    S.starRep hS φ (LieSpace hG) g =
+      (((LatticeSymm.translation (φ g.toAdd)).scale L).lieFormPullbackL2 hG hV S.starBonds
+        S.starBonds (hS.imageBond_mem_starBonds_iff _)).toLinearEquiv.toLinearMap :=
+  LinearMap.ext fun f ↦ WithLp.ofLp_injective 2 <| funext fun b ↦ by
+    rw [starRep_apply]
+    exact (LatticeSymm.lieFormPullback_translation_apply (scaleSite L (φ g.toAdd)) f.ofLp b).symm
+
+end CoordinateSets
 
 /-! ### The data related by a symmetry -/
 
@@ -251,6 +314,91 @@ theorem centralMap_lieFormPullbackL2_translation {t : Site m}
     LatticeSymm.lieFormPullback_apply, LatticeSymm.lieFormPullback_apply, centralMap_apply, hrr,
     hcfg, unitQcLie_pullback hr hL hV hl _ hG]
   rfl
+
+end UnitFormData
+
+/-! ### The data invariant under a translation -/
+
+namespace UnitFormData
+
+variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {L m : ℕ} [NeZero m] [NeZero (L * m)]
+  {d : UnitFormData N L m} (hS : d.sets.IsTranslationInvariant) (hr : G.IsLogRadius d.r)
+  (hVG : LatticeKappa.IsGField G d.config) (hl : d.config.AvgLoopsLtIn d.r L) {a : Site m}
+  (ha : d.IsInvariant hG (LatticeSymm.translation a)) (hL : Odd L)
+include hr hVG hl ha hL
+
+/-- **The chart `C` commutes with the translations under which the data are invariant**:
+`C(B̃(· + L a)) = (C B̃)(· + L a)` (`unitProjLie_lieFormPullback` at `d' = d`; the pull-back along
+a translation is the translation of the functions, `LatticeSymm.lieFormPullback_translation_apply`).
+No real setting is needed. -/
+theorem unitProjLie_translate (x : d.sets.starBonds → LieSpace hG) :
+    unitProjLie hG d (fun b ↦ x ⟨(b.1.1, b.1.2 + scaleSite L a),
+        (hS.add_mem_starBonds_iff a b.1).2 b.2⟩) =
+      ((LatticeSymm.translation a).scale L).lieFormPullback hG hVG d.sets.fine d.sets.fine
+        (hS.imageBond_mem_fine_iff a) (unitProjLie hG d x) := by
+  have h := unitProjLie_lieFormPullback hG hr hL hVG hl rfl ha.act_config.symm
+    (hS.imageBond_mem_coarse_iff a) (hS.imageBond_mem_starBonds_iff a)
+    (hS.imageBond_mem_fine_iff a) x
+  rwa [show ((LatticeSymm.translation a).scale L).lieFormPullback hG hVG _ _
+      (hS.imageBond_mem_starBonds_iff a) x = fun b ↦ x ⟨(b.1.1, b.1.2 + scaleSite L a),
+        (hS.add_mem_starBonds_iff a b.1).2 b.2⟩ from
+    funext fun b ↦ LatticeSymm.lieFormPullback_translation_apply (scaleSite L a) x b] at h
+
+/-- **`Γ_β` commutes with the translations under which the data and `β` are invariant**: for a
+form `β` of the unit lattice invariant under the pull-back `k^*_V` of the translation,
+`k = (translation a).scale L`, `Γ_β` commutes with the translation by `L a` of the functions on the
+star bonds, which is `k^*_V` (`CoordinateSets.starRep_eq_lieFormPullbackL2`,
+`starGammaOf_lieFormPullbackL2` at `d' = d`).  Neither a real setting nor the symmetry of `β` is
+needed. -/
+theorem starGammaOf_commute_starRep {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
+    (hβa : ∀ X X' : Form1 N (L * m),
+      β (((LatticeSymm.translation a).scale L).formPullback d.config X)
+        (((LatticeSymm.translation a).scale L).formPullback d.config X') = β X X')
+    {H : Type*} [AddCommGroup H] (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a) :
+    Commute (d.starGammaOf hG β) (d.sets.starRep hS φ (LieSpace hG) g) := by
+  subst hg
+  rw [CoordinateSets.starRep_eq_lieFormPullbackL2 hS hG φ g hVG]
+  exact LinearMap.ext fun f ↦ starGammaOf_lieFormPullbackL2 hG hr hL hVG hl rfl
+    ha.act_config.symm (hS.imageBond_mem_coarse_iff _) (hS.imageBond_mem_starBonds_iff _) hβa f
+
+/-- **The form `Γ_β` is invariant under the translations under which the data and `β` are
+invariant**: `⟪Γ_β B̃(· + L a), B̃'(· + L a)⟫ = ⟪Γ_β B̃, B̃'⟫` (`starGammaOf_commute_starRep`; the
+translations are orthogonal).  `inner_starGamma_starRep` is the case of the form of the data. -/
+theorem inner_starGammaOf_starRep {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
+    (hβa : ∀ X X' : Form1 N (L * m),
+      β (((LatticeSymm.translation a).scale L).formPullback d.config X)
+        (((LatticeSymm.translation a).scale L).formPullback d.config X') = β X X')
+    {H : Type*} [AddCommGroup H] (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
+    (f f' : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
+    inner ℝ (d.starGammaOf hG β (d.sets.starRep hS φ _ g f)) (d.sets.starRep hS φ _ g f') =
+      inner ℝ (d.starGammaOf hG β f) f' := by
+  rw [show d.starGammaOf hG β (d.sets.starRep hS φ _ g f) =
+      d.sets.starRep hS φ _ g (d.starGammaOf hG β f) from
+    LinearMap.congr_fun (starGammaOf_commute_starRep hS hr hVG hl ha hL hβa φ hg).eq f,
+    d.sets.isUnitary_starRep hS φ]
+
+/-- **The form `Γ` is invariant under the translations under which the data are invariant**:
+`⟪Γ B̃(· + L a), B̃'(· + L a)⟫ = ⟪Γ B̃, B̃'⟫` (`inner_starGammaOf_starRep` at the form of the data,
+invariant by `IsInvariant.unitForm_formPullback`). -/
+theorem inner_starGamma_starRep {H : Type*} [AddCommGroup H] (φ : H →+ Site m)
+    {g : Multiplicative H} (hg : φ g.toAdd = a)
+    (f f' : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
+    inner ℝ (d.starGamma hG (d.sets.starRep hS φ _ g f)) (d.sets.starRep hS φ _ g f') =
+      inner ℝ (d.starGamma hG f) f' :=
+  inner_starGammaOf_starRep hS hr hVG hl ha hL ha.unitForm_formPullback φ hg f f'
+
+/-- **The map of the central bonds commutes with the translations under which the data are
+invariant**: `(L q)(f(· + a)) = ((L q) f)(· + a)` (`centralMap_lieFormPullbackL2_translation` at
+`d' = d`; the translation of the functions on the coarse bonds is the pull-back along it,
+`CoordinateSets.coarseRep_eq_lieFormPullbackL2`). -/
+theorem centralMap_coarseRep {H : Type*} [AddCommGroup H] (φ : H →+ Site m)
+    {g : Multiplicative H} (hg : φ g.toAdd = a) (f : PiLp 2 fun _ : d.sets.coarse ↦ LieSpace hG) :
+    d.centralMap hG (d.sets.coarseRep hS φ _ g f) =
+      d.sets.coarseRep hS φ _ g (d.centralMap hG f) := by
+  subst hg
+  rw [CoordinateSets.coarseRep_eq_lieFormPullbackL2 hS hG φ g (hVG.blockAverage hG hr)]
+  exact centralMap_lieFormPullbackL2_translation hG hr hL hVG hl rfl ha.act_config.symm
+    (hS.imageBond_mem_coarse_iff _) f
 
 end UnitFormData
 

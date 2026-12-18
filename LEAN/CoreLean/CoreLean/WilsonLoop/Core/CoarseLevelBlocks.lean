@@ -85,14 +85,14 @@ logarithms of the determinants of their coarse blocks are the sums of those of t
 add up (`Representation.finrank_blochBlock_comp`). -/
 theorem blochLogNormalisation_comp_eq_sum (hr : G.IsLogRadius d.r)
     (hVG : LatticeKappa.IsGField G d.config) (hl : d.config.AvgLoopsLtIn d.r L) (hL : Odd L)
-    (hm : 3 ≤ m) (hinv : ∀ y ∈ ψ₀.ker, d.IsInvariant hG (LatticeSymm.translation (φ y)))
+    (hinv : ∀ y ∈ ψ₀.ker, d.IsInvariant hG (LatticeSymm.translation (φ y)))
     (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
     (hΓ : (unitRealForm hG d d.sets.starBonds).PosDef) (φ' : H' →+ H)
     (O : Finset (AddChar H' ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ'))) :
     d.blochLogNormalisation hG hS (φ.comp φ') (ψ₀.compAddMonoidHom φ') O =
       ∑ O' ∈ AddChar.blochPairsAbove φ' ψ₀ {O}, d.blochLogNormalisation hG hS φ ψ₀ O' := by
-  have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hl hL hm hinv
-  have hΓ' := isKerIntertwining_starGamma (hS := hS) hr hVG hl hL hm hinv hV
+  have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hl hL hinv
+  have hΓ' := isKerIntertwining_starGamma (hS := hS) hr hVG hl hL hinv
   have hdet : IsUnit (d.centralMap hG) := by
     have h := hV.centralFactor_pos hG
     rw [centralFactor_eq_inv_abs_det_centralMap] at h
@@ -331,7 +331,6 @@ theorem levelBlochLogNormalisation_comp_eq_sum (j : Fin (n + 1))
     (hn := Nat.succ_le_succ j.is_le)
   exact UnitFormData.blochLogNormalisation_comp_eq_sum G.lieInput_of_compactSpace P.isLogRadius hVG
     hR.avgLoopsLtIn (P.chainScales n m).odd_L
-    ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ j.is_le))
     (fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU hR.avgLoopsLtIn
       hR.hasMeanTransports) hR.isRealUnitAverage hR.posDef ι O
 

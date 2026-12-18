@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LogNormalisation
 import CoreLean.WilsonLoop.Core.OneLoopCosets
+import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
 
 /-!
 # The normalisation of a step on the Bloch cosets
@@ -41,7 +42,7 @@ Bloch blocks `X_𝒪` of the pairs `{𝒪, -𝒪}`
 * `isInvariant_torusUnitData`: the data of the torus are invariant under the symmetries of
   `T^{(j+1)}` which fix the configuration.
 * `UnitFormData.isKerIntertwining_starGammaOf`: `Γ_β = C^* β C` commutes with `T_p` for every
-  symmetric form `β` invariant under `T_p`; `UnitFormData.isKerIntertwining_starGamma` is its case
+  form `β` invariant under `T_p`; `UnitFormData.isKerIntertwining_starGamma` is its case
   at the form of the unit lattice.
 
 ## Implementation notes
@@ -113,9 +114,9 @@ def blochLogNormalisation [Fintype H] (O : Finset (AddChar H ℂ ⧸ AddSubgroup
 
 variable {hG d hS φ ψ₀}
 variable (hr : G.IsLogRadius d.r) (hVG : LatticeKappa.IsGField G d.config)
-  (hl : d.config.AvgLoopsLtIn d.r L) (hL : Odd L) (hm : 3 ≤ m)
+  (hl : d.config.AvgLoopsLtIn d.r L) (hL : Odd L)
   (hinv : ∀ y ∈ ψ₀.ker, d.IsInvariant hG (LatticeSymm.translation (φ y)))
-include hr hVG hl hL hm hinv
+include hr hVG hl hL hinv
 
 /-- **The map of the central bonds commutes with the translations `T_p`** when the data are
 invariant under them (Supplement `S-sec:symbols`, "Cosets"; `centralMap_coarseRep`). -/
@@ -123,29 +124,26 @@ theorem isKerIntertwining_centralMap :
     (d.sets.coarseRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.coarseRep hS φ (LieSpace hG))
       ψ₀ (d.centralMap hG) :=
   isKerIntertwining_iff_commute.2 fun y hy ↦ LinearMap.ext fun f ↦
-    centralMap_coarseRep hS hr hVG hl (hinv y hy) hL hm φ rfl f
+    centralMap_coarseRep hS hr hVG hl (hinv y hy) hL φ rfl f
 
-/-- **`Γ_β = C^* β C` commutes with the translations `T_p`** when the data and the symmetric form
-`β` are invariant under them, in a real setting (Supplement `S-sec:symbols`, "Cosets";
-`starGammaOf_commute_starRep`). -/
-theorem isKerIntertwining_starGammaOf (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
-    {β : LinearMap.BilinForm ℂ (Form1 N (L * m))} (hβ : β.IsSymm)
+/-- **`Γ_β = C^* β C` commutes with the translations `T_p`** when the data and the form `β` are
+invariant under them (Supplement `S-sec:symbols`, "Cosets"; `starGammaOf_commute_starRep`). -/
+theorem isKerIntertwining_starGammaOf {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
     (hβinv : ∀ y ∈ ψ₀.ker, ∀ X X' : Form1 N (L * m),
       β (((LatticeSymm.translation (φ y)).scale L).formPullback d.config X)
         (((LatticeSymm.translation (φ y)).scale L).formPullback d.config X') = β X X') :
     (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
       (d.starGammaOf hG β) :=
   isKerIntertwining_iff_commute.2 fun y hy ↦
-    starGammaOf_commute_starRep hS hr hVG hl (hinv y hy) hL hm hV hβ (hβinv y hy) φ rfl
+    starGammaOf_commute_starRep hS hr hVG hl (hinv y hy) hL (hβinv y hy) φ rfl
 
-/-- **The form `Γ` commutes with the translations `T_p`** when the data are invariant under them,
-in a real setting (Supplement `S-sec:symbols`, "Cosets"; `isKerIntertwining_starGammaOf` at the
-form of the unit lattice). -/
-theorem isKerIntertwining_starGamma (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) :
+/-- **The form `Γ` commutes with the translations `T_p`** when the data are invariant under them
+(Supplement `S-sec:symbols`, "Cosets"; `isKerIntertwining_starGammaOf` at the form of the unit
+lattice). -/
+theorem isKerIntertwining_starGamma :
     (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
       (d.starGamma hG) :=
-  isKerIntertwining_starGammaOf hr hVG hl hL hm hinv hV isSymm_unitForm
-    fun y hy ↦ (hinv y hy).unitForm_formPullback
+  isKerIntertwining_starGammaOf hr hVG hl hL hinv fun y hy ↦ (hinv y hy).unitForm_formPullback
 
 /-- **`log Z` is the sum of its restrictions to the Bloch cosets** (Supplement
 `S-prop:one-loop-window`, Step 1: "each `log Z^{(j)}` is the sum of its restrictions to the fields
@@ -156,14 +154,14 @@ cosets `𝒪 ≠ ℤp` of `blochLogNormalisation`.  Both factors of the closed f
 blocks, the determinant because the map of the central bonds commutes with `T_p`, the Gaussian
 integral because `Γ` does (`IsKerIntertwining.integral_exp_neg_inner_div_two_eq_prod`, with the
 volume of the functions on `𝖻'^*` that of their `ℓ²` space, `integral_exp_neg_unitRealForm`). -/
-theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H]
+theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H] (hm : 3 ≤ m)
     (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
     (hΓ : (unitRealForm hG d d.sets.starBonds).PosDef) :
     Real.log (unitGaussianNormalisation hG d) =
       d.blochLogNormalisation hG hS φ ψ₀ (ψ₀.blochPair 0) +
         ∑ O ∈ ψ₀.nonzeroBlochPairs, d.blochLogNormalisation hG hS φ ψ₀ O := by
-  have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hl hL hm hinv
-  have hΓ' := isKerIntertwining_starGamma (hS := hS) hr hVG hl hL hm hinv hV
+  have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hl hL hinv
+  have hΓ' := isKerIntertwining_starGamma (hS := hS) hr hVG hl hL hinv
   have hdet : LinearMap.det (d.centralMap hG) ≠ 0 := by
     have h := hV.centralFactor_pos hG
     rw [centralFactor_eq_inv_abs_det_centralMap] at h
@@ -266,8 +264,8 @@ theorem log_levelNormalisation_eq_add_sum {n m j : ℕ} (hj : j ≤ n) {H : Type
         ∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochLogNormalisation n m j hj φ ψ₀ U O :=
   UnitFormData.log_unitGaussianNormalisation_eq_add_sum P.isLogRadius
     (isGField_config_torusUnitData _ P.isLogRadius hU) hl (P.chainScales n m).odd_L
-    ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj))
-    (fun y hy ↦ isInvariant_torusUnitData _ P.isLogRadius hU hl hd (hinv y hy)) hV hΓ
+    (fun y hy ↦ isInvariant_torusUnitData _ P.isLogRadius hU hl hd (hinv y hy))
+    ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj)) hV hΓ
 
 /-- **The sum over the levels of `log Z^{(j)}(U)` on the cosets telescopes** (Supplement
 `S-prop:one-loop-window`, Step 1, the identity behind `S-eq:window-identity`, before the

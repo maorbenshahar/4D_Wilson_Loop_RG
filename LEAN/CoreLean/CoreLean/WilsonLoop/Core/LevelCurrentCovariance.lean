@@ -224,11 +224,12 @@ translated average and the pulled-back form, so that the maps of the central bon
 
 The hypothesis `hU` is not in the source: the source's configurations take their values in `G`
 throughout, and the average of the step is that of a gauge field with values in `G`
-(`config_torusUnitData_act`).  `hl` and `hd` are the domain of the form of the step, in which the
-data of the step are defined; they replace the real regime of the data, which the statement took
-before it was proved.  The statement is expected to hold without `hU`, `hl` and `hd`, a translation
-acting on the data by a pure shift; the proof reads the form through its formula, which needs them
-(`unitForm_torusUnitData_act_of_transport`; tentative). -/
+(`config_torusUnitData_act`).  `hd` is the domain of the form (Core `def:unit-form`); `hl` is the
+regime in which the derivatives of the average are covariant under the symmetries of the lattice
+(Core `lem:average-domain`(i); `unitQ_pullback`).  They replace the real regime of the data, which
+the statement took before it was proved.  The statement is expected to hold without `hU`, `hl`
+and `hd`, a translation acting on the data by a pure shift; the proof reads the form through its
+formula, which needs them (`unitForm_torusUnitData_act_of_transport`; tentative). -/
 theorem levelBlochLogNormalisation_liftTranslate {n m j : ℕ} (hj : j ≤ n)
     (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
     (a : Site ((P.chainScales n m).cellNum (j + 1))) {U : Config N (P.chainScales n m).size}

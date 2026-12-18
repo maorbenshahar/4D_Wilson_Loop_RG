@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
+import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
 
 /-!
 # The operators of the steps of the chain commute with the translations of the top lattice
@@ -258,7 +259,7 @@ step commutes with the translation `ψ_j a` of the star bonds (`starRep`, at eve
 The form `Δ^{(j)}(U, c)` of the step is invariant under the pull-back of the forms along the
 translation (`stepUnitForm_torusUnitData_formPullback_translation`: its operators commute with the
 translation), the data of the level are invariant
-(`IsTopTranslationInvariant.isInvariant_levelUnitData`), and a symmetric operator `C^* β C` defined
+(`IsTopTranslationInvariant.isInvariant_levelUnitData`), and an operator `C^* β C` defined
 by an invariant form commutes with the translations of the star bonds
 (`UnitFormData.starGammaOf_commute_starRep`). -/
 theorem levelStepGamma_commute_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P.chainScales n m).size}
@@ -277,8 +278,7 @@ theorem levelStepGamma_commute_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P
   UnitFormData.starGammaOf_commute_starRep (P.isTranslationInvariant_levelSets n m j hj)
     P.isLogRadius (isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG)
     hR.avgLoopsLtIn (hU.isInvariant_levelUnitData hj hUG hR.avgLoopsLtIn hR.hasMeanTransports)
-    (P.chainScales n m).odd_L ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj))
-    hR.isRealUnitAverage (isSymm_stepUnitForm _ _ _)
+    (P.chainScales n m).odd_L
     (stepUnitForm_torusUnitData_formPullback_translation _ P.isLogRadius hUG hR.avgLoopsLtIn
       hR.hasMeanTransports
       (hU.act_levelTranslationHom hj)

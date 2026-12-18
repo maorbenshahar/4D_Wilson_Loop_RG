@@ -67,23 +67,26 @@ variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {L m : ℕ} [NeZero m] 
   {d : UnitFormData N L m}
 
 /-- **The chart intertwines the translations of the star bonds with the pull-back of the forms
-along the translations under which the data are invariant**, in a real setting:
-`C(B̃(· + L a)) = k^*_V (C B̃)`, `k = (translation a).scale L` (`unitProjLie_translate`,
-`lieForm_unitProjLie`, `LatticeSymm.lieForm_lieFormPullback`). -/
+along the translations under which the data are invariant**: `C(B̃(· + L a)) = k^*_V (C B̃)`,
+`k = (translation a).scale L`.  The translation of the star bonds is the pull-back along `k`
+(`CoordinateSets.starRep_eq_lieFormPullbackL2`), which `lieForm` carries to that of the forms
+(`LatticeSymm.lieForm_lieFormPullback`), and `C` is covariant (`proj_formPullback` at `d' = d`).
+No real setting is needed. -/
 theorem proj_lieForm_starRep (hS : d.sets.IsTranslationInvariant) (hr : G.IsLogRadius d.r)
     (hVG : LatticeKappa.IsGField G d.config) (hl : d.config.AvgLoopsLtIn d.r L) {a : Site m}
-    (ha : d.IsInvariant hG (LatticeSymm.translation a)) (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) {H : Type*} [AddCommGroup H]
-    (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
+    (ha : d.IsInvariant hG (LatticeSymm.translation a)) (hL : Odd L) {H : Type*}
+    [AddCommGroup H] (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
     (f : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
     d.proj (lieForm hG _ (d.sets.starRep hS φ _ g f).ofLp) =
       ((LatticeSymm.translation a).scale L).formPullback d.config
         (d.proj (lieForm hG _ f.ofLp)) := by
   subst hg
-  rw [show (d.sets.starRep hS φ _ g f).ofLp = fun b ↦ f.ofLp
-      ⟨(b.1.1, b.1.2 + scaleSite L (φ g.toAdd)), (hS.add_mem_starBonds_iff _ b.1).2 b.2⟩ from rfl,
-    ← lieForm_unitProjLie hV, ← lieForm_unitProjLie hV,
-    unitProjLie_translate hS hr hVG hl ha hL hm hV, LatticeSymm.lieForm_lieFormPullback]
+  rw [show (d.sets.starRep hS φ _ g f).ofLp = ((LatticeSymm.translation (φ g.toAdd)).scale
+      L).lieFormPullback hG hVG _ _ (hS.imageBond_mem_starBonds_iff _) f.ofLp from
+    congrArg WithLp.ofLp (LinearMap.congr_fun
+      (CoordinateSets.starRep_eq_lieFormPullbackL2 hS hG φ g hVG) f),
+    LatticeSymm.lieForm_lieFormPullback]
+  exact proj_formPullback hr hL hVG hl rfl ha.act_config.symm (hS.imageBond_mem_coarse_iff _) _
 
 end UnitFormData
 
@@ -201,8 +204,7 @@ theorem embed_proj_lieForm_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P.cha
     UnitFormData.proj_lieForm_starRep (P.isTranslationInvariant_levelSets n m j hj)
       P.isLogRadius (isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG)
       hR.avgLoopsLtIn (hU.isInvariant_levelUnitData hj hUG hR.avgLoopsLtIn hR.hasMeanTransports)
-      (P.chainScales n m).odd_L ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj))
-      hR.isRealUnitAverage φ hg f
+      (P.chainScales n m).odd_L φ hg f
   have e := embed_torusUnitData_act G.lieInput_of_compactSpace (S := P.chainScales n m)
     (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (n := j)
     (hn := Nat.succ_le_succ hj) (LatticeSymm.translation (P.levelTranslationHom n m j a)) U

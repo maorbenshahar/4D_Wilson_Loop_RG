@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationL2Congr
 
 /-!
 # The gauge transformations of the `𝔤`-valued `ℓ²` functions
@@ -112,18 +112,19 @@ theorem compressForm01L2_adL2 {T T' : Form0 N n →ₗ[ℝ] Form1 N n'} {u : Sit
 /-- **`Ad_u` commutes with the translations which fix `Ad_u`**: for an action of `H` on `ι` and
 the translations `φ k`, if `Ad_{u(φ k +ᵥ i)} = Ad_{u(i)}`, then `Ad_u` intertwines the translations
 of the `𝔤`-valued `ℓ²` functions (`Representation.translationL2`).  This holds when `u` is
-invariant, and also when the translations change `u` by central elements. -/
+invariant, and also when the translations change `u` by central elements.  It is the weighted
+permutation with no permutation (`LinearIsometryEquiv.piLpCongr_refl_left`;
+`Representation.isIntertwiningMap_translationL2_piLpCongr`). -/
 theorem isIntertwiningMap_adL2 {H K : Type*} [AddCommGroup H] [AddAction H ι] [Group K]
     (φ : K →* Multiplicative H) {u : ι → G.carrier}
     (hu : ∀ k i, adHom hG (u ((φ k).toAdd +ᵥ i)) = adHom hG (u i)) :
     Representation.IsIntertwiningMap
       ((Representation.translationL2 ℝ (LieSpace hG) H ι).comp φ)
       ((Representation.translationL2 ℝ (LieSpace hG) H ι).comp φ)
-      ((adL2 hG u).toLinearEquiv : L2 hG ι →ₗ[ℝ] L2 hG ι) :=
-  ⟨fun k f ↦ WithLp.ofLp_injective 2 <| funext fun i ↦ by
-    change adHom hG (u i) (f.ofLp ((φ k).toAdd +ᵥ i)) =
-      adHom hG (u ((φ k).toAdd +ᵥ i)) (f.ofLp ((φ k).toAdd +ᵥ i))
-    rw [hu]⟩
+      ((adL2 hG u).toLinearEquiv : L2 hG ι →ₗ[ℝ] L2 hG ι) := by
+  have := Representation.isIntertwiningMap_translationL2_piLpCongr (𝕜 := ℝ) φ
+    (e := Equiv.refl ι) (w := fun i ↦ adHom hG (u i)) (fun _ _ ↦ rfl) hu
+  rwa [LinearIsometryEquiv.piLpCongr_refl_left] at this
 
 end GaugeGroup.LieSpace
 

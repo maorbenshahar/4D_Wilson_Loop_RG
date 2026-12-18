@@ -33,20 +33,20 @@ background and so commutes with `T_p`".
 
 * `CoordinateSets.stabilizer_coarse_eq_bot`, `CoordinateSets.stabilizer_starBonds_eq_bot`: the
   translations act freely on the bonds when `φ` is injective.
-* `UnitFormData.unitConstraint_translate`, `UnitFormData.unitProjLie_translate`: the constraint
-  `L Q̃` and the chart `C` of the step commute with the translations under which the data are
-  invariant.
+* `UnitFormData.unitConstraint_translate`: the constraint `L Q̃` of the step commutes with the
+  translations under which the data are invariant.
 * `UnitFormData.isSymmetric_starGammaOf`, `UnitFormData.inner_starGammaOf_toLp`,
   `UnitFormData.isPositive_starGammaOf`, `UnitFormData.isUnit_starGammaOf`: `Γ_β` is symmetric,
   its form is `Re β(C B̃, C B̃')`, and it is positive and invertible where that form is positive
   definite.
 * `UnitFormData.mul_norm_sq_le_inner_starGamma`: `Γ` is coercive on `ℓ²` where the form is.
-* `UnitFormData.inner_starGammaOf_starRep`, `UnitFormData.starGammaOf_commute_starRep`: `Γ_β`
-  commutes with the translations under which the data and the form `β` are invariant.
-* `UnitFormData.inner_starGamma_starRep`, `UnitFormData.centralMap_coarseRep`: **`Γ` and
-  `ν ↦ (L q_c ν(c))_c` commute with the translations under which the data are invariant**; with
-  the translations `T_p = ker ψ₀` they are `UnitFormData.isKerIntertwining_starGamma` and
-  `UnitFormData.isKerIntertwining_centralMap` (`Core/BlochNormalisation.lean`).
+* `UnitFormData.eq_unitProjLie_of_unitConstraint_eq_zero`: the chart is determined by the
+  constraint.
+
+That the chart, `Γ_β` and `ν ↦ (L q_c ν(c))_c` commute with the translations under which the data
+are invariant is the case `d' = d` of their covariance between data related by a symmetry
+(`UnitFormData.unitProjLie_translate`, `UnitFormData.starGammaOf_commute_starRep`,
+`UnitFormData.centralMap_coarseRep`, `Core/UnitChartLatticeSymm.lean`).
 
 ## Implementation notes
 
@@ -57,8 +57,8 @@ background and so commutes with `T_p`".
 * **The proofs.**  The covariance of the constraint and the invariance of the form
   (`unitConstraint_lieFormPullback`, `unitFineForm_lieFormPullback`) are those of the proof of
   `Z' = Z` under the symmetries of the lattice; for a translation the pull-back is the plain
-  translation of the functions (`LatticeSymm.lieFormPullback_translation_apply`).  The chart `C` is
-  covariant because it is determined by the constraint: `C B̃` is the only function with the values
+  translation of the functions (`LatticeSymm.lieFormPullback_translation_apply`).  In a real
+  setting the chart is determined by the constraint: `C B̃` is the only function with the values
   `B̃` on `𝖻'^*` and `L Q̃ C B̃ = 0` (`UnitFormData.eq_unitProjLie_of_unitConstraint_eq_zero`).
 
 ## References
@@ -144,6 +144,12 @@ omit [NeZero m] in
 theorem imageBond_mem_fine_iff (a : Site m) (b : Fin 4 × Site (L * m)) :
     ((LatticeSymm.translation a).scale L).imageBond b ∈ S.fine ↔ b ∈ S.fine := by
   rw [LatticeSymm.scale_translation, LatticeSymm.imageBond_translation, hS.add_mem_fine_iff]
+
+/-- The translations of the block lattice preserve the star bonds: the image of a bond `b` of the
+unit lattice under the translation by `L a` is a star bond iff `b` is. -/
+theorem imageBond_mem_starBonds_iff (a : Site m) (b : Fin 4 × Site (L * m)) :
+    ((LatticeSymm.translation a).scale L).imageBond b ∈ S.starBonds ↔ b ∈ S.starBonds := by
+  rw [LatticeSymm.scale_translation, LatticeSymm.imageBond_translation, hS.add_mem_starBonds_iff]
 
 omit [NeZero m] in
 theorem imageBond_mem_coarse_iff (a : Site m) (c : Fin 4 × Site m) :
@@ -460,106 +466,6 @@ theorem unitConstraint_translate (B : d.sets.fine → LieSpace hG) (c : d.sets.c
   rw [unitConstraint_lieFormPullback hG hr hVG hl (LatticeSymm.translation a) _
     (hS.imageBond_mem_coarse_iff a) rfl ha.act_config.symm B]
   exact LatticeSymm.lieFormPullback_translation_apply a _ c
-
-/-- **The chart `C` commutes with the translations under which the data are invariant**, in a
-real setting: `C(B̃(· + L a)) = (C B̃)(· + L a)`.  Both sides have the values `B̃(· + L a)` on
-`𝖻'^*` and satisfy the constraint (`unitConstraint_translate`), which determines the chart
-(`eq_unitProjLie_of_unitConstraint_eq_zero`). -/
-theorem unitProjLie_translate (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) (x : d.sets.starBonds → LieSpace hG) :
-    unitProjLie hG d (fun b ↦ x ⟨(b.1.1, b.1.2 + scaleSite L a),
-        (hS.add_mem_starBonds_iff a b.1).2 b.2⟩) =
-      ((LatticeSymm.translation a).scale L).lieFormPullback hG hVG d.sets.fine d.sets.fine
-        (hS.imageBond_mem_fine_iff a) (unitProjLie hG d x) := by
-  refine (eq_unitProjLie_of_unitConstraint_eq_zero hL hm hV (funext fun c ↦ ?_)).trans ?_ |>.symm
-  · rw [unitConstraint_translate hS hr hVG hl ha, unitConstraint_unitProjLie hL hm hV]
-    rfl
-  · congr 1
-    funext b
-    rw [hS.bondSplit_lieFormPullback_fst hL, bondSplit_unitProjLie_fst hL]
-
-/-- **The form `Γ_β` is invariant under the translations under which the data and `β` are
-invariant**, in a real setting: for a symmetric form `β` of the unit lattice invariant under the
-pull-back `k^*_V` of the translation (`k = (translation a).scale L`),
-`⟪Γ_β B̃(· + L a), B̃'(· + L a)⟫ = ⟪Γ_β B̃, B̃'⟫`, from the covariance of the chart
-(`unitProjLie_translate`) and the invariance of `β`.  `inner_starGamma_starRep` is the case of the
-form of the data; the form of a step with an independent current is the other use. -/
-theorem inner_starGammaOf_starRep (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
-    {β : LinearMap.BilinForm ℂ (Form1 N (L * m))} (hβ : β.IsSymm)
-    (hβa : ∀ X X' : Form1 N (L * m),
-      β (((LatticeSymm.translation a).scale L).formPullback d.config X)
-        (((LatticeSymm.translation a).scale L).formPullback d.config X') = β X X')
-    {H : Type*} [AddCommGroup H] (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
-    (f f' : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
-    inner ℝ (d.starGammaOf hG β (d.sets.starRep hS φ _ g f)) (d.sets.starRep hS φ _ g f') =
-      inner ℝ (d.starGammaOf hG β f) f' := by
-  subst hg
-  obtain ⟨x, rfl⟩ : ∃ x, WithLp.toLp 2 x = f := ⟨f.ofLp, WithLp.toLp_ofLp 2 f⟩
-  obtain ⟨y, rfl⟩ : ∃ y, WithLp.toLp 2 y = f' := ⟨f'.ofLp, WithLp.toLp_ofLp 2 f'⟩
-  rw [show d.sets.starRep hS φ _ g (WithLp.toLp 2 x) = WithLp.toLp 2 (fun b ↦ x
-      ⟨(b.1.1, b.1.2 + scaleSite L (φ g.toAdd)), (hS.add_mem_starBonds_iff _ b.1).2 b.2⟩) from rfl,
-    show d.sets.starRep hS φ _ g (WithLp.toLp 2 y) = WithLp.toLp 2 (fun b ↦ y
-      ⟨(b.1.1, b.1.2 + scaleSite L (φ g.toAdd)), (hS.add_mem_starBonds_iff _ b.1).2 b.2⟩) from rfl,
-    inner_starGammaOf_toLp hβ, inner_starGammaOf_toLp hβ, ← lieForm_unitProjLie hV,
-    ← lieForm_unitProjLie hV, ← lieForm_unitProjLie hV, ← lieForm_unitProjLie hV,
-    unitProjLie_translate hS hr hVG hl ha hL hm hV, unitProjLie_translate hS hr hVG hl ha hL hm hV,
-    LatticeSymm.lieForm_lieFormPullback, LatticeSymm.lieForm_lieFormPullback, hβa]
-
-/-- **`Γ_β` commutes with the translations under which the data and `β` are invariant**, in a real
-setting (`inner_starGammaOf_starRep`; the translations are orthogonal,
-`Representation.IsUnitary.commute_of_inner_map_map`). -/
-theorem starGammaOf_commute_starRep (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
-    {β : LinearMap.BilinForm ℂ (Form1 N (L * m))} (hβ : β.IsSymm)
-    (hβa : ∀ X X' : Form1 N (L * m),
-      β (((LatticeSymm.translation a).scale L).formPullback d.config X)
-        (((LatticeSymm.translation a).scale L).formPullback d.config X') = β X X')
-    {H : Type*} [AddCommGroup H] (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a) :
-    Commute (d.starGammaOf hG β) (d.sets.starRep hS φ (LieSpace hG) g) :=
-  (d.sets.isUnitary_starRep hS φ).commute_of_inner_map_map
-    (inner_starGammaOf_starRep hS hr hVG hl ha hL hm hV hβ hβa φ hg)
-
-/-- **The form `Γ` is invariant under the translations under which the data are invariant**, in a
-real setting: `⟪Γ B̃(· + L a), B̃'(· + L a)⟫ = ⟪Γ B̃, B̃'⟫`, from the covariance of the chart
-(`unitProjLie_translate`) and the invariance of the form `Δ` (`IsInvariant.unitForm_formPullback`;
-`inner_starGammaOf_starRep`). -/
-theorem inner_starGamma_starRep (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) {H : Type*} [AddCommGroup H]
-    (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
-    (f f' : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
-    inner ℝ (d.starGamma hG (d.sets.starRep hS φ _ g f)) (d.sets.starRep hS φ _ g f') =
-      inner ℝ (d.starGamma hG f) f' :=
-  inner_starGammaOf_starRep hS hr hVG hl ha hL hm hV isSymm_unitForm
-    ha.unitForm_formPullback φ hg f f'
-
-/-- **The map of the central bonds commutes with the translations under which the data are
-invariant**: `L q_{c + a} = L q_c`, read on the constraint at the functions carried by the central
-bonds (`unitConstraint_piInr`, `unitConstraint_translate`). -/
-theorem centralMap_coarseRep (hL : Odd L) (hm : 3 ≤ m) {H : Type*} [AddCommGroup H]
-    (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
-    (f : PiLp 2 fun _ : d.sets.coarse ↦ LieSpace hG) :
-    d.centralMap hG (d.sets.coarseRep hS φ _ g f) =
-      d.sets.coarseRep hS φ _ g (d.centralMap hG f) := by
-  subst hg
-  set ι := d.sets.bondSplit hL ℝ (LieSpace hG)
-  set τ : d.sets.coarse → d.sets.coarse := fun c ↦
-    ⟨(c.1.1, c.1.2 + φ g.toAdd), (hS.add_mem_coarse_iff _ c.1).2 c.2⟩
-  -- the translate of the function carried by the central bonds with the values `ν`
-  have key : ((LatticeSymm.translation (φ g.toAdd)).scale L).lieFormPullback hG hVG d.sets.fine
-      d.sets.fine (hS.imageBond_mem_fine_iff _) (ι.symm (0, f.ofLp)) =
-      ι.symm (0, f.ofLp ∘ τ) := by
-    rw [ContinuousLinearEquiv.eq_symm_apply]
-    refine Prod.ext (funext fun b ↦ ?_) (funext fun c ↦ ?_)
-    · rw [hS.bondSplit_lieFormPullback_fst hL, ContinuousLinearEquiv.apply_symm_apply]
-      rfl
-    · rw [hS.bondSplit_lieFormPullback_snd hL, ContinuousLinearEquiv.apply_symm_apply]
-      rfl
-  refine WithLp.ofLp_injective 2 (funext fun c ↦ ?_)
-  have e := unitConstraint_translate hS hr hVG hl ha (ι.symm (0, f.ofLp)) c
-  rw [key, CoordinateSets.bondSplit_symm_zero, CoordinateSets.bondSplit_symm_zero,
-    unitConstraint_piInr hL hm, unitConstraint_piInr hL hm] at e
-  exact e
 
 end UnitFormData
 
