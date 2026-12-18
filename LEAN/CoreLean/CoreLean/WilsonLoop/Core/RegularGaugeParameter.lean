@@ -66,8 +66,9 @@ open ConcretePairing CompressedInverse
 variable {n : ℕ} [NeZero n]
 
 /-- **The constant `0`-form with the sum of a `0`-form**: `(Σ λ)(y) = Σ_x λ(x)`, `|Λ|` times the
-projection onto the constant `0`-forms.  It vanishes on the `0`-forms whose translates by a finite
-group of translations sum to `0` (`sumConst_eq_zero_of_sum_translateForm0_eq_zero`). -/
+projection onto the constant `0`-forms.  It is invariant under the translations
+(`sumConst_translateForm0_eq`), hence vanishes on the `0`-forms of zero average under a finite
+group of translations (`Representation.map_eq_zero_of_mem_ker_averageMap`). -/
 def sumConst : Module.End ℂ (Form0 N n) where
   toFun l _ := ∑ x, l x
   map_add' l l' := funext fun _ ↦ Finset.sum_add_distrib

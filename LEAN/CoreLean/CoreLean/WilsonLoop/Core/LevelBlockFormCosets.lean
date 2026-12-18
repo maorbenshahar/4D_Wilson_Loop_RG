@@ -7,13 +7,15 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
 
 Supplement `S-sec:symbols` ("Cosets").  On the torus `𝕋_m` of the chain for the step `n + 1`, at
 the level `j ≤ n`, let a finite group `K` of translations `τ k` of the top lattice fix the
-configuration `U` and the current `c`.  The lifts of the translations are transports of the pair
-of the level to itself (`transport_torusUnitData_translate`) which intertwine its Hessian
-(`hessLin_torusUnitData_translate`) and `Σ` (`SequenceOperators.sumConst_translateForm0`), on whose
-`0`-forms of zero sum `Σ` vanishes
-(`SequenceOperators.sumConst_eq_zero_of_sum_translateForm0_eq_zero`).
-So on the functions on the bonds of the layers whose sum over the translations vanishes,
-`(Q G₁(U, c) Q^*)ᴰ - 𝖺` built with the regular gauge parameter `φ̃` is the operator of the step
+configuration `U` and the current `c`.  The translations act on the `0`- and `1`-forms by
+representations (`StraightExtension.translateForm0Rep`, `StraightExtension.translateFormRep`), and
+their lifts are transports of the pair of the level to itself
+(`transport_torusUnitData_translate`) which intertwine its Hessian
+(`hessLin_torusUnitData_translate`) and `Σ` (`SequenceOperators.sumConst_translateForm0`); `Σ` is
+invariant (`SequenceOperators.sumConst_translateForm0_eq`), so that it vanishes on the `0`-forms
+of zero average (`Representation.map_eq_zero_of_mem_ker_averageMap`).  So on the functions on the
+bonds of the layers whose sum over the translations vanishes, `(Q G₁(U, c) Q^*)ᴰ - 𝖺` built with
+the regular gauge parameter `φ̃` is the operator of the step
 (`blockOperatorOf_stepG1Reg_torusUnitData_apply_eq` on the tori, for any finite group of
 isometric translations; `ZeroCouplingSetting.blockOperatorOf_stepG1Reg_levelUnitData_apply_eq` at
 the levels; both from `PairConcrete.Data.blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq`).
@@ -26,10 +28,10 @@ translates of `v` vanishes (`Representation.sum_ker_apply_eq_zero_of_mem_blochBl
 
 ## Main statements
 
-* `SequenceOperators.sumConst_translateForm0`, `SequenceOperators.sumConst_translateForm0_eq`,
-  `SequenceOperators.sumConst_eq_zero_of_sum_translateForm0_eq_zero`: `Σ` commutes with the
-  translations and is invariant under them, and vanishes on the `0`-forms whose sum over a finite
-  family of translations vanishes.
+* `StraightExtension.translateForm0Rep`, `StraightExtension.translateFormRep`: the translations
+  of the `0`- and `1`-forms as representations of the group of the sites.
+* `SequenceOperators.sumConst_translateForm0`, `SequenceOperators.sumConst_translateForm0_eq`:
+  `Σ` commutes with the translations and is invariant under them.
 * `UnitFormData.proj_lieForm_starRep`: the chart intertwines the translations of the star bonds
   with the pull-back of the forms along the translations.
 * `blockOperatorOf_stepG1Reg_torusUnitData_apply_eq`,
@@ -74,6 +76,32 @@ theorem translateForm_add (t t' : Site n) (B : Form1 N n) :
   funext ρ z
   simp only [translateForm_apply, sub_add_eq_sub_sub_swap, sub_right_comm]
 
+variable (N n) in
+/-- **The translations of the `0`-forms as a representation** of the group of the sites,
+`t ↦ (λ ↦ λ(· - t))`. -/
+def translateForm0Rep : Representation ℂ (Multiplicative (Site n)) (Form0 N n) where
+  toFun t := (translateForm0 t.toAdd).toLinearEquiv.toLinearMap
+  map_one' := LinearMap.ext fun l ↦ funext fun z ↦ by simp
+  map_mul' t t' := LinearMap.ext fun l ↦ translateForm0_add _ _ l
+
+@[simp]
+theorem translateForm0Rep_apply (t : Multiplicative (Site n)) (l : Form0 N n) :
+    translateForm0Rep N n t l = translateForm0 t.toAdd l :=
+  rfl
+
+variable (N n) in
+/-- **The translations of the `1`-forms as a representation** of the group of the sites,
+`t ↦ (B ↦ B(· - t))`. -/
+def translateFormRep : Representation ℂ (Multiplicative (Site n)) (Form1 N n) where
+  toFun t := (translateForm t.toAdd).toLinearEquiv.toLinearMap
+  map_one' := LinearMap.ext fun B ↦ funext fun ρ ↦ funext fun z ↦ by simp
+  map_mul' t t' := LinearMap.ext fun B ↦ translateForm_add _ _ B
+
+@[simp]
+theorem translateFormRep_apply (t : Multiplicative (Site n)) (B : Form1 N n) :
+    translateFormRep N n t B = translateForm t.toAdd B :=
+  rfl
+
 end StraightExtension
 
 namespace SequenceOperators
@@ -95,14 +123,6 @@ theorem sumConst_translateForm0_eq (t : Site n) (l : Form0 N n) :
   funext y
   simp only [sumConst_apply, translateForm0_apply]
   exact Equiv.sum_comp (Equiv.subRight t) l
-
-/-- **`Σ` vanishes on the `0`-forms whose sum over a finite family of translations vanishes**
-(Supplement `S-sec:symbols`, "Cosets"): `map_eq_zero_of_mem_sumKer` for the invariant `Σ`. -/
-theorem sumConst_eq_zero_of_sum_translateForm0_eq_zero {K : Type*} [Fintype K] [Nonempty K]
-    (t : K → Site n) {l : Form0 N n} (hl : ∑ k, translateForm0 (t k) l = 0) :
-    sumConst l = 0 :=
-  map_eq_zero_of_mem_sumKer (e := fun k ↦ (translateForm0 (t k)).toLinearEquiv.toLinearMap)
-    (fun k ↦ sumConst_translateForm0_eq (t k)) (mem_sumKer.2 hl)
 
 end SequenceOperators
 
@@ -162,8 +182,7 @@ compressed `D^*D + Σ`, `G₁(U, c)⁻¹` and `Q G₁(U, c) Q^*` built with `φ�
 (`PairConcrete.Data.RegInvertible`): the translations are transports of the pair to itself
 (`transport_torusUnitData_translate`), which intertwine the Hessian
 (`hessLin_torusUnitData_translate`) and `Σ` (`sumConst_translateForm0`), fix `c`, and on whose
-`0`-forms of zero sum `Σ` vanishes
-(`sumConst_eq_zero_of_sum_translateForm0_eq_zero`;
+`0`-forms of zero average `Σ` vanishes, being invariant (`sumConst_translateForm0_eq`;
 `Data.blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq`). -/
 theorem blockOperatorOf_stepG1Reg_torusUnitData_apply_eq {U : Config N S.size} {K : Type*}
     [AddCommGroup K] [Fintype K] {τ : K →+ Site (SequenceAverages.N0 (torusOldSeq S e he R n hn))}
@@ -179,14 +198,30 @@ theorem blockOperatorOf_stepG1Reg_torusUnitData_apply_eq {U : Config N S.size} {
         ((torusUnitData hG S e he R r n hn U).pair.stepG1With hG
           ((torusUnitData hG S e he R r n hn U).pair.gaugeParameterReg hG) c) μ =
       blockOperatorOf hG (torusOldSeq S e he R n hn) (torusUnitData hG S e he R r n hn U).pair
-        ((torusUnitData hG S e he R r n hn U).pair.stepG1 hG c) μ :=
-  Data.blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq (S := torusOldSeq S e he R n hn)
-    (fun k ↦ transport_torusUnitData_translate hG r (hd k) (hU k))
-    (fun k k' A ↦ by
-      simp only [ContinuousLinearEquiv.coe_toLinearEquiv, map_add, translateForm_add])
-    (fun k A ↦ hessLin_torusUnitData_translate (hU k) A)
-    (fun k l ↦ sumConst_translateForm0 _ l)
-    (fun l hl ↦ sumConst_eq_zero_of_sum_translateForm0_eq_zero _ (mem_sumKer.1 hl)) hc hR hμ
+        ((torusUnitData hG S e he R r n hn U).pair.stepG1 hG c) μ := by
+  classical
+  let : Invertible (Fintype.card (Multiplicative K) : ℂ) :=
+    invertibleOfNonzero (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
+  let ρ₀ : Representation ℂ (Multiplicative K) (Form0 N _) :=
+    (translateForm0Rep N _).comp τ.toMultiplicative
+  let ρ₁ : Representation ℂ (Multiplicative K) (Form1 N _) :=
+    (translateFormRep N _).comp τ.toMultiplicative
+  have h₀ (g : Multiplicative K) :
+      ρ₀.toLinearEquiv g = (translateForm0 (τ g.toAdd)).toLinearEquiv :=
+    LinearEquiv.ext fun _ ↦ rfl
+  have h₁ (g : Multiplicative K) :
+      ρ₁.toLinearEquiv g = (translateForm (τ g.toAdd)).toLinearEquiv :=
+    LinearEquiv.ext fun _ ↦ rfl
+  exact Data.blockOperatorOf_stepG1With_gaugeParameterReg_apply_eq (S := torusOldSeq S e he R n hn)
+    (ρ₀ := ρ₀) (ρ₁ := ρ₁) (eB := fun g ↦ (bptTranslate (hd g.toAdd)).toLinearEquiv)
+    (eL := fun g ↦ (rowsTranslate (hd g.toAdd)).toLinearEquiv)
+    (fun g ↦ by rw [h₀, h₁]; exact transport_torusUnitData_translate hG r (hd _) (hU _))
+    (fun g A ↦ hessLin_torusUnitData_translate (hU g.toAdd) A)
+    (fun g l ↦ sumConst_translateForm0 _ l)
+    (fun _ ↦ ρ₀.map_eq_zero_of_mem_ker_averageMap fun g l ↦ sumConst_translateForm0_eq _ l)
+    (fun g ↦ hc g.toAdd) hR
+    (mem_sumKer.2 ((Fintype.sum_equiv Multiplicative.toAdd _ _ fun _ ↦ rfl).trans
+      (mem_sumKer.1 hμ)))
 
 end Torus
 
