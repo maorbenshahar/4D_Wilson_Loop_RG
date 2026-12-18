@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
@@ -21,8 +22,9 @@ The splitting is built from the Taylor expansion of the integrand in `ξ` at `0`
 (`QuadraticInfraredSplitting.ofTaylor`) and five properties of the integrand stated by the
 source:
 
-* the bound of the inner region (`exists_norm_feynmanGaugeFactorIntegrandSymbol_le_inner`,
-  **sorried**), from the five terms of Step 2;
+* the bound of the inner region (`exists_norm_feynmanGaugeFactorIntegrandSymbol_le_inner`), from
+  the five terms of Step 2 with the vertices which vanish at zero momenta
+  (`isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_inner`);
 * the smoothness off the singular points (`contDiffAt_uncurry_feynmanGaugeFactorIntegrandSymbol`),
   from the smoothness of the symbols of the factor off `2πℤ⁴`
   (`isContDiffOff_bareFeynmanGaugeFactorSymbols`);
@@ -176,29 +178,53 @@ the products with internal lines at `ℓ + ξ` and `|ℓ - ξ|` in those with in
 `ℓ - ξ` (`feynmanGaugeFactorIntegrandSymbol_eq`).  As `max(a, a') ≥ |ξ|/2` and `a, a' ≤ 5|ξ|`
 on the inner cube, each is at most `C |ξ| (a⁻³ + a'⁻³)`.
 
-**Sorried**: the bounds of the vertices which vanish at zero momenta, uniform as `ξ → 0`, are
-not formalised; the bounds of `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexAdd` and
-`isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexSub` hold for `ξ` in a compact set of momenta
-`ξ ≢ 0` only. -/
+The bound is `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_inner` on the inner regular
+pairs near `0`, read on the inner cube with `ξ` small, where `ℓ + kξ` lies in the Brillouin zone
+and `d(ℓ + kξ) = |ℓ + kξ|`. -/
 theorem exists_norm_feynmanGaugeFactorIntegrandSymbol_le_inner :
     ∃ r > 0, ∃ C, ∀ ξ : EuclideanSpace ℝ (Fin 4), 0 < ‖ξ‖ → ‖ξ‖ ≤ r →
       ∀ ℓ ∈ EuclideanSpace.cube (Fin 4) (2 * ‖ξ‖),
         (∀ k ∈ ({-1, 0, 1} : Finset ℤ), ℓ + k • ξ ≠ 0) →
           ‖feynmanGaugeFactorIntegrandSymbol hG ℓ ξ‖ ≤
             C * ‖ξ‖ * ∑ k ∈ ({-1, 0, 1} : Finset ℤ), ‖ℓ + k • ξ‖ ^ (-3 : ℝ) := by
-  -- planned use: the integrand by channels, the tadpoles of the two channels of the vertex of
-  -- second order minus the bubble of the vertices of first order, which are the five terms of
-  -- Step 2 to be bounded in the inner region
-  have _ := @feynmanGaugeFactorIntegrandSymbol_eq
-  have _ := oneLoopSymbol_one (bareFeynmanGaugeFactorSymbols hG).s₁
-    (bareFeynmanGaugeFactorSymbols hG).s₁' (bareFeynmanGaugeFactorVertexAdd hG)
-  -- planned use: the degree `3` of each channel at its singular points.  These bounds hold on the
-  -- regular pairs with `p` in a compact set of momenta `p ≢ 0`, so they are not uniform as
-  -- `p → 0` and do not give the inner bound `C |ξ| Σ_k |ℓ + kξ|⁻³` by themselves: the factor
-  -- `|ξ|` needs the vertices vanishing at zero momenta, with constants uniform in `p`
-  have _ := @isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexAdd
-  have _ := @isBigO_oneLoopSymbol_bareFeynmanGaugeFactorVertexSub
-  sorry
+  obtain ⟨C, hC⟩ :=
+    ((isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_inner hG 2).const_smul_left
+      (1 / 2 : ℝ)).bound
+  obtain ⟨ε, hε, hεC⟩ := Metric.eventually_nhds_iff.1 (eventually_nhdsWithin_iff.1 hC)
+  refine ⟨min (ε / 8) (1 / 2), by positivity, C, fun ξ hξ hξr ℓ hℓ hreg ↦ ?_⟩
+  have hξε : ‖ξ‖ ≤ ε / 8 := hξr.trans (min_le_left _ _)
+  have hξ₁ : ‖ξ‖ ≤ 1 / 2 := hξr.trans (min_le_right _ _)
+  -- the inner cube lies in the ball of radius `4|ξ|`, and `ℓ + kξ` in the Brillouin zone
+  have hℓ₄ : ‖ℓ‖ ≤ 4 * ‖ξ‖ := by
+    have h := mem_closedBall_zero_iff.1 (EuclideanSpace.cube_subset_closedBall hℓ)
+    have h4 : √((Fintype.card (Fin 4) : ℕ) : ℝ) = 2 := by
+      rw [Fintype.card_fin, show ((4 : ℕ) : ℝ) = 2 ^ 2 by norm_num]
+      exact Real.sqrt_sq (by norm_num)
+    rw [h4] at h
+    linarith
+  have hdist : ∀ k ∈ ({-1, 0, 1} : Finset ℤ), momentumDist (ℓ + k • ξ) = ‖ℓ + k • ξ‖ := by
+    intro k hk
+    have hk₁ : ‖k • ξ‖ ≤ ‖ξ‖ := by
+      rw [← Int.cast_smul_eq_zsmul ℝ, norm_smul, Real.norm_eq_abs]
+      refine mul_le_of_le_one_left (norm_nonneg _) ?_
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hk
+      rcases hk with rfl | rfl | rfl <;> norm_num
+    refine momentumDist_of_mem_cube (EuclideanSpace.mem_cube_of_norm_le ?_)
+    linarith [norm_add_le ℓ (k • ξ), Real.pi_gt_three]
+  have hmem : (ℓ, ξ) ∈ innerRegularPairs {-1, 0, 1} 2 :=
+    mem_innerRegularPairs.2 ⟨norm_pos_iff.1 hξ, fun k hk ↦ by
+      rw [hdist k hk]
+      exact norm_pos_iff.2 (hreg k hk), hℓ⟩
+  have hball : dist (ℓ, ξ) 0 < ε := by
+    rw [dist_zero_right]
+    refine (norm_prod_le_iff.2 ⟨?_, ?_⟩ : ‖(ℓ, ξ)‖ ≤ ε / 2).trans_lt (by linarith) <;>
+      dsimp only <;> linarith
+  have key := hεC hball hmem
+  dsimp only at key
+  rw [Finset.sum_congr rfl fun k hk ↦ by rw [hdist k hk], Real.norm_of_nonneg (mul_nonneg
+    (norm_nonneg _) (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _)),
+    ← mul_assoc] at key
+  exact key
 
 /-- **The integrand is smooth off its singular points** (Supplement `S-prop:bare-polarisation`,
 Step 3: "`θ₁(ℓ, ξ) - θ₁(ℓ, 0)` … a derivative in `ξ`"; `S-lem:naive-continuum`: the symbols of the

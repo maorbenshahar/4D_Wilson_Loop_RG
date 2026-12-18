@@ -35,6 +35,10 @@ normed spaces are those of `WeaklyContDiffAt`.
 * `WeaklyContDiff.contDiff_bilin`, `WeaklyContDiff.bilin`, `WeaklyContDiff.linearMap_comp`: a
   bilinear map out of a finite-dimensional space takes weakly `C^n` maps to weakly `C^n` maps.
 * `weaklyContDiff_iff_contDiff`: into a finite-dimensional normed space, weakly `C^n` is `C^n`.
+* `WeaklyContDiff.isBigO_toContinuousLinearMap_sub`,
+  `WeaklyContDiff.isBigO_toContinuousLinearMap_of_eq_zero`: a weakly `C¹` family of linear maps
+  between finite-dimensional normed spaces is, in operator norm, `O` of the distance to a point
+  near that point.
 * `WeaklyContDiff.continuous`, `weaklyContDiff_zero_iff_continuous`: into a finite-dimensional
   space with its module topology, a weakly `C^n` map is continuous, and weakly `C^0` is continuous.
 -/
@@ -167,6 +171,37 @@ theorem weaklyContDiff_iff_contDiff : WeaklyContDiff 𝕜 n f ↔ ContDiff ℝ n
   ⟨WeaklyContDiff.contDiff, ContDiff.weaklyContDiff⟩
 
 end Normed
+
+section LinearMaps
+
+open Asymptotics Filter
+open scoped Topology
+
+variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+  [NormedAddCommGroup W] [NormedSpace 𝕜 W] [NormedSpace ℝ W] [IsScalarTower ℝ 𝕜 W]
+  [FiniteDimensional 𝕜 W] {f : X → V →ₗ[𝕜] W}
+
+/-- **A weakly `C¹` family of linear maps is Lipschitz near each point**, in operator norm: between
+finite-dimensional spaces, `x ↦ f x` is `C¹` in operator norm (`WeaklyContDiff.contDiff`), so
+`f x - f x₀ = O(x - x₀)` near `x₀` (`DifferentiableAt.isBigO_sub`). -/
+theorem WeaklyContDiff.isBigO_toContinuousLinearMap_sub (hf : WeaklyContDiff 𝕜 n f) (hn : n ≠ 0)
+    (x₀ : X) :
+    (fun x ↦ LinearMap.toContinuousLinearMap (f x) - LinearMap.toContinuousLinearMap (f x₀))
+      =O[𝓝 x₀] fun x ↦ x - x₀ :=
+  ((hf.map (LinearMap.toContinuousLinearMap : (V →ₗ[𝕜] W) ≃ₗ[𝕜] V →L[𝕜] W).toLinearMap
+    ).contDiff.differentiable hn x₀).isBigO_sub
+
+/-- **A weakly `C¹` family of linear maps which vanishes at a point is `O` of the distance to that
+point**, along any map `g` tending to it (`WeaklyContDiff.isBigO_toContinuousLinearMap_sub`). -/
+theorem WeaklyContDiff.isBigO_toContinuousLinearMap_of_eq_zero (hf : WeaklyContDiff 𝕜 n f)
+    (hn : n ≠ 0) {x₀ : X} (h : f x₀ = 0) {α : Type*} {l : Filter α} {g : α → X}
+    (hg : Tendsto g l (𝓝 x₀)) :
+    (fun y ↦ LinearMap.toContinuousLinearMap (f (g y))) =O[l] fun y ↦ g y - x₀ := by
+  have h' := (hf.isBigO_toContinuousLinearMap_sub hn x₀).comp_tendsto hg
+  simp only [h, map_zero, sub_zero] at h'
+  exact h'
+
+end LinearMaps
 
 section ModuleTopology
 

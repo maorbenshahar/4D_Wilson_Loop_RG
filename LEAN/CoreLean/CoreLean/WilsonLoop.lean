@@ -62,6 +62,7 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannelBounds
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
@@ -470,6 +471,7 @@ import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 import CoreLean.WilsonLoop.Core.MomentumMonomial
+import CoreLean.WilsonLoop.Core.MomentumMonomialInner
 import CoreLean.WilsonLoop.Core.MomentumScales
 import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
@@ -816,6 +818,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
+import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
 import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
 import CoreLean.WilsonLoop.Core.WalkParameterBound

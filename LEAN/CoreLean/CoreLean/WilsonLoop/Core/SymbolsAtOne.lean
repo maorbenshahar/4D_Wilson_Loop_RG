@@ -39,7 +39,8 @@ component").
   `backwardDifferenceSymbol_comp_forwardDifferenceSymbol`: `𝐇₀ D₀ = 0`, `D₀ᵀ 𝐇₀ = 0`,
   `𝐇₀ + D₀ D₀ᵀ = s · 1` and `D₀ᵀ D₀ = s · 1` on the symbols; `forwardDifferenceSymbol_apply`,
   `backwardDifferenceSymbol_apply`: the symbols of `D₀`, `D₀ᵀ` explicitly, which vanish on the
-  lattice `2π ℤ⁴` (`forwardDifferenceSymbol_eq_zero_of_Del0_eq_zero`).
+  lattice `2π ℤ⁴` (`forwardDifferenceSymbol_eq_zero_of_Del0_eq_zero`), in particular at `0`
+  (`forwardDifferenceSymbol_zero`, `backwardDifferenceSymbol_zero`).
 * `gradientProjSymbol`: the symbol `Π_D = f s⁻¹ f^*` of the projection onto the gradients, with
   `Π_D f = f`, `f^* Π_D = f^*`, `Π_D² = Π_D`, `𝐇₀ Π_D = Π_D 𝐇₀ = 0` and `s⁻¹ 𝐇₀ = 1 - Π_D`
   (`inv_smul_hessianSymbol`).
@@ -174,6 +175,16 @@ theorem backwardDifferenceSymbol_eq_zero_of_Del0_eq_zero (hp : Del0 p.ofLp = 0) 
       sq_nonneg ‖Complex.exp (Complex.I * p.ofLp μ) - 1‖).1 hp μ (Finset.mem_univ _)
     simpa using this
   exact LinearMap.ext fun A ↦ funext fun u ↦ by simp [h]
+
+/-- **The symbol of `D(1)` vanishes at zero momentum** (`Del0_zero`). -/
+@[simp]
+theorem forwardDifferenceSymbol_zero : forwardDifferenceSymbol hG 0 = 0 :=
+  forwardDifferenceSymbol_eq_zero_of_Del0_eq_zero hG 0 (by simp)
+
+/-- **The symbol of `D(1)ᵀ` vanishes at zero momentum** (`Del0_zero`). -/
+@[simp]
+theorem backwardDifferenceSymbol_zero : backwardDifferenceSymbol hG 0 = 0 :=
+  backwardDifferenceSymbol_eq_zero_of_Del0_eq_zero hG 0 (by simp)
 
 end Identities
 
