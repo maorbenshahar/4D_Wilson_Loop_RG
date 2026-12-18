@@ -19,16 +19,17 @@ import CoreLean.WilsonLoop.Proof.WLConstruction
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
 
 This file holds the part of [WL] §3.2–§11 which is not yet formalised, in the form in which the
-rest of the proof uses it: `CoreLean.WilsonLoop.exists_flowData_stoppingTermEstimates_of_window`,
-the existence of the coefficients of the flow and of step coefficients for which the RG
-construction has, at every torus size and level, labelled terms at the stopping step with the
-estimates of [WL] §8 (`RGConstruction.HasStoppingTermEstimates`: `thm:stopping-identity`,
-`lem:term-bound`, `prop:large-field-weight`, the bound of the leading words of `prop:nonvanishing`,
+rest of the proof uses it:
+`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`, the existence of the
+construction of [WL] (`RGConstruction.IsWLConstruction`, `def:construction`) which has, at every
+torus size and level, labelled terms at the stopping step with the estimates of [WL] §8
+(`RGConstruction.HasStoppingTermEstimates`: `thm:stopping-identity`, `lem:term-bound`,
+`prop:large-field-weight`, the bound of the leading words of `prop:nonvanishing`,
 `eq:nonvanishing-quantities`), and the matched labelled terms of two runs with the bounds of [WL]
 §9–§11 (`RGConstruction.HasTwoRunTermBounds`: `lem:matched-decomposition`, `cor:unmatched-old`,
 `lem:trivial-pair`, `prop:young-pairs`, the bound of the constants).
 
-From it, `CoreLean.WilsonLoop.exists_flowData_stoppingEstimates_of_window`
+From it, `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`
 (`Proof/Construction.lean`) follows by
 `RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which reads off the convex
 combination of the stopping identity (`StoppingTerms.toStoppingCombination`) and proves the lower
@@ -40,18 +41,21 @@ physical quotient of the proof of `thm:cauchy` (`TwoRunTerms.toPhysicalQuotient`
 ## Implementation notes: what remains in the statement
 
 The statement is one theorem, not several, for the reason given in `Proof/Construction.lean` ("Why
-there is one remaining statement and not two"): the densities `ϱ^h_n` of the construction
-(`def:construction`, `eq:history-factor`) are not yet defined in Lean, so that the coefficients
-`β` of the flow, the step coefficients, the labelled terms at the stopping step and the terms of
-two runs are existential, and the results of [WL] about them can only be asserted together of one
-choice of these data.  The statements of [WL] which remain inside it are, in the order of the
-target proof tree of `Proof/Construction.lean`:
+there is one remaining statement and not two"): the construction of [WL] is characterised by its
+defining identities (`RGConstruction.IsWLConstruction`), which do not yet determine the
+coefficients `β^c` of the second family nor all the numbers of the run data, and the labelled
+terms at the stopping step and the terms of two runs are not tied to the densities, so that the
+results of [WL] about them can only be asserted together of one choice of these data.  The
+statements of [WL] which remain inside it are, in the order of the target proof tree of
+`Proof/Construction.lean`:
 
 * (β) `thm:densities`, `prop:construction-admissible`, `lem:infinite-volume`,
-  `prop:coefficients`: the `FlowData`;
+  `prop:coefficients`: the coefficients `β^c` and the run data of the construction
+  (`exists_isWLConstruction_of_window`, through `FlowData.isWLConstruction_rgConstructionOfSteps`);
 * (D) `thm:inductive-step`, `cor:dressed-every-step`, with `eq:numerator-integral`;
 * (F) `lem:coefficients`, `def:step-factor`, `thm:flat-part`, `prop:r-flat-part`,
-  `cor:remainder-sum`: the step coefficients `c` and the bound `B_E(𝒞)`;
+  `cor:remainder-sum`: the step factors recovered from the run (`eq:recover-step`) and the bound
+  `B_E(𝒞)`;
 * (U) `thm:stopping-identity`, `cor:background-stopping`, `lem:term-bound`,
   `prop:large-field-weight`, `eq:nonvanishing-quantities`: the fields of `StoppingTerms` and its
   predicates `StoppingTerms.TermBound`, `StoppingTerms.LargeFieldWeight`,
@@ -78,8 +82,14 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.** The
-statement `exists_flowData_stoppingEstimates_of_window` with, in the place of the estimates at the
+/-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.**  For
+a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the settings `P` of the
+construction (`ZeroCouplingSetting.wlRegime`) and for every `C_W ≥ 0` of the one-loop window of
+the coefficients at zero coupling of `P`, there are constants `PC` with this `C_W`, coefficients
+`β^c` of the second family, run data `𝔇` and an RG construction which is the construction of [WL]
+with these data (`RGConstruction.IsWLConstruction`; its existence alone is
+`exists_isWLConstruction_of_window`) and has the estimates below.  This is the statement
+`exists_isWLConstruction_stoppingEstimates_of_window` with, in the place of the estimates at the
 stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms of the
 density `ϱ_{K'}` in the form of the source (`RGConstruction.HasStoppingTermEstimates`): at every
 torus size and level with `m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with
@@ -96,6 +106,11 @@ of `eq:nonvanishing-quantities`; and, in the place of the bounds on two runs
 The statements of [WL] which remain in it, by branch of the target proof tree, are listed in the
 module docstring.
 
+The construction and its estimates share one existential quantifier, over the data which
+`IsWLConstruction` does not yet determine (`β^c`, ledger #113, and the free numbers of the run
+data): [WL] proves the estimates for its construction, not for every choice of these data, so the
+statement for every construction with the property would assert more than the source.
+
 The Lean does not pin the labelled terms down: they are existential, not tied to the densities.
 Their components, history volumes and attached weights are defined from their labels (Core
 `def:label`; `StoppingTerms.historyVolume`, `StoppingTerms.attachedWeight`), and the young pairs
@@ -108,18 +123,18 @@ conclusion `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 
 stopping half is slightly stronger than `HasStoppingEstimates`, because
 `StoppingTerms.LeadingWordBound` carries the phase of the term `ℓ₀`.  What the statement adds is
 the form of the source, in which its proof is to be written once the densities are defined. -/
-theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
+theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ CW : ℝ, 0 ≤ CW →
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      ∃ F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P), F.CW = CW ∧
-        ∃ c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool),
-          (F.rgConstructionOfSteps G c).HasStoppingTermEstimates Λstar ∧
-          (F.rgConstructionOfSteps G c).HasTwoRunTermBounds Λstar := by
+      ∃ PC : ParameterConstants L, PC.CW = CW ∧
+        ∃ (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G) (rg : RGConstruction G L),
+          rg.IsWLConstruction PC P βc 𝔇 ∧ rg.HasStoppingTermEstimates Λstar ∧
+            rg.HasTwoRunTermBounds Λstar := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
   -- `Proof/Construction.lean`).
@@ -180,9 +195,8 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   have _ := @ClusterGas.meanLineCoeff_mul.{0, 0}
   have _ := @StepCoefficients.norm_stepMass_ofGases_le.{0, 0, 0, 0, 0, 0, 0}
   have _ := @DepthConstants.IsRStep
-  -- The restatement through step coefficients does not narrow the statement: every coefficient
-  -- per traversal and per corner is one of step coefficients
-  -- (`exists_flowData_massCorner_of_window` is the equivalent form for arbitrary coefficients).
+  -- Every coefficient per traversal and per corner is one of step coefficients, so the witness
+  -- may be sought as the RG construction of step coefficients of a `FlowData`.
   have _ := @FlowData.exists_rgConstructionOfSteps_eq
   -- (F) eq:recover-step: the step factors of the RG construction are to be characterised as those
   -- recovered from the conditional words of the run on the flat trivial label
@@ -237,10 +251,12 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity
   have _ := @CoreTerm.StepTermHyp.complexIntegral_mulIntegrand_eq_sum
   -- def:construction characterised by its defining identities (`RGConstruction.IsWLConstruction`):
-  -- this statement is to be restated for the constructions with that property, exhibited by
-  -- `exists_isWLConstruction` (through `FlowData.isWLConstruction_rgConstructionOfSteps`), whose
-  -- proofs use the identities: the coupling flow, the flow from the bare coupling, the recovery.
+  -- the construction of this statement exists (`exists_isWLConstruction_of_window`, to be
+  -- exhibited through `FlowData.isWLConstruction_rgConstructionOfSteps`), and the proofs of its
+  -- estimates use the identities: the coupling flow, the flow from the bare coupling, the recovery.
+  have _ := @exists_isWLConstruction_of_window
   have _ := @exists_isWLConstruction
+  have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
   have _ := @RGConstruction.IsWLConstruction.couplingFlow
   have _ := @RGConstruction.IsWLConstruction.eq_rgConstruction
   have _ := @RGConstruction.IsWLConstruction.invSq_zero_mem_flowSolutions
@@ -250,8 +266,8 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- which the graph tools do not follow)
   have _ := @ParameterConstants.RunFamily.IsWLRun.r_eq
   have _ := @ParameterConstants.RunFamily.HasTermBounds.Ec_eq
-  -- the construction forces the layer condition on the setting, so the restated statement is over
-  -- the settings of `wlRegime` (which exist), not of `regime`
+  -- the construction forces the layer condition on the setting, so the statement is over the
+  -- settings of `wlRegime` (which exist), not of `regime`, where it fails frequently
   have _ := @RGConstruction.IsWLConstruction.layerCondition
   have _ := @ZeroCouplingSetting.eventually_layerCondition
   have _ := @ZeroCouplingSetting.wlRegime_neBot

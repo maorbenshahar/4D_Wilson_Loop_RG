@@ -28,7 +28,7 @@ open GaugeGroup
 variable {N : ℕ}
 
 /-- **[WL] `thm:main` (bound and limit) and `prop:nonvanishing` for `SU(N)`**, `N ≥ 2`:
-`boundAndLimit` with its hypotheses discharged: compactness by the instance
+`exists_boundAndLimit` with its hypotheses discharged: compactness by the instance
 `GaugeGroup.compactSpace_specialUnitary`, connectedness by the instance
 `GaugeGroup.pathConnectedSpace_specialUnitary` and simplicity by
 `GaugeGroup.isSimple_specialUnitary`.  The conclusion contains the bound and the limit
@@ -36,7 +36,7 @@ variable {N : ℕ}
 theorem boundAndLimit_specialUnitary (hN : 2 ≤ N) (Λstar : ℝ) (L : ℕ) [NeZero L]
     (hΛ : 2 ≤ Λstar) (hOdd : Odd L) (hL : blockingThreshold Λstar ≤ L) :
     ∃ rg : RGConstruction (specialUnitary N) L, BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar :=
-  boundAndLimit _ (isSimple_specialUnitary hN) Λstar L hΛ hOdd hL
+  exists_boundAndLimit _ (isSimple_specialUnitary hN) Λstar L hΛ hOdd hL
 
 /-- **The construction-free form of [WL] `thm:main` and `prop:nonvanishing` for `SU(N)`**,
 `N ≥ 2`. -/

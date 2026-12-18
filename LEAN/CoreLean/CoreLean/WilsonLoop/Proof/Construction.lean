@@ -12,27 +12,25 @@ import CoreLean.WilsonLoop.Proof.RGInduction
 # The RG construction of [WL] and its results
 
 The statement about the construction which remains to be proved for [WL] Theorem 1.5 and its
-Nonvanishing proposition is `CoreLean.WilsonLoop.exists_flowData_stoppingTermEstimates_of_window`
-(`Proof/RGInduction.lean`): the labelled terms at the stopping step with the estimates of [WL] §8
+Nonvanishing proposition is
+`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`
+(`Proof/RGInduction.lean`): the construction of [WL]
+(`CoreLean.WilsonLoop.RGConstruction.IsWLConstruction`, `def:construction`) with the labelled
+terms at the stopping step with the estimates of [WL] §8
 (`CoreLean.WilsonLoop.RGConstruction.HasStoppingTermEstimates`) and the matched labelled terms of
-two runs with the bounds of [WL] §9–§11 (`CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`),
-for an RG construction in which the step coefficients enter through the step factors of [WL]
-`def:step-factor` (`CoreLean.WilsonLoop.StepCoefficients`).  This file proves from it
-`CoreLean.WilsonLoop.exists_flowData_stoppingEstimates_of_window`, with the estimates at the
-stopping step ([WL] §8, `CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`) and the bounds
-on two runs from which [WL] §11.2 proves the comparison of two cutoffs
-(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunBounds`).  It derives from that
-`CoreLean.WilsonLoop.exists_flowData_stepFactors_of_window`, with the uniform bound, the comparison
-of two cutoffs and the nonvanishing in the place of the estimates, then the same statement for
-arbitrary coefficients per traversal and per corner,
-`CoreLean.WilsonLoop.exists_flowData_massCorner_of_window`, then with the one-loop window the RG
-construction of `CoreLean.WilsonLoop.exists_flowData_stepCoefficients`, and from that the four
-results of [WL] on which the two rest:
+two runs with the bounds of [WL] §9–§11 (`CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`).
+This file proves from it `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`,
+with the estimates at the stopping step ([WL] §8,
+`CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`) and the bounds on two runs from which
+[WL] §11.2 proves the comparison of two cutoffs
+(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunBounds`), and derives from that
+`CoreLean.WilsonLoop.exists_isWLConstruction_uniformBound_of_window`, with three of the four results
+of [WL] on which the two rest:
 
-* the coupling flow, [WL] `thm:coupling-flow`.  It is **proved**
-  (`CoreLean.WilsonLoop.FlowData.couplingFlow`) from the two results of [WL] Section 4 about the
-  coefficients of the flow, `prop:coefficients` and `thm:one-loop-window`, which are fields of
-  the structure `CoreLean.WilsonLoop.FlowData`;
+* the coupling flow, [WL] `thm:coupling-flow`.  It is **proved** for every construction of [WL]
+  (`CoreLean.WilsonLoop.RGConstruction.IsWLConstruction.couplingFlow`) from its defining
+  identities: the running couplings are the flow of the coefficients `β_{k+1} + β^c_{k+1}` and
+  their inverse squares form histories of the tube of the target;
 * the uniform bound ([WL] `thm:uniform-bound`), the comparison of two cutoffs
   ([WL] `thm:cauchy`), and the nonvanishing ([WL] `prop:nonvanishing`), which follow from the
   conclusion of the remaining statement.
@@ -48,30 +46,32 @@ applied.
 
 ## Why there is one remaining statement and not two
 
-The remaining statement has two parts of different kinds: the existence of the constants and of
-the coefficients of the flow with the properties of [WL] Section 4 (a `FlowData`), and the
-existence of step coefficients for which the construction with the couplings of that flow has
-the three results.  They cannot be two independent theorems.  The densities of the construction
-of [WL] are not yet defined in Lean, so that a `FlowData` is not tied to them, and
+The remaining statement has two parts of different kinds: the existence of the construction of
+[WL] (`exists_isWLConstruction_of_window`), and its estimates.  They cannot yet be two independent
+theorems.  `RGConstruction.IsWLConstruction` states the identities by which [WL] defines its
+construction, but it does not yet determine the coefficients `β^c` of the second family (they are
+pinned by their causality, continuity and bound, which `β^c ≡ 0` satisfies; ledger #113) nor every
+number of the run data, and the labelled terms at the stopping step are not tied to the densities,
+so that
 
-* the first part alone has little content: for constant `b`, constant coefficients form a
-  `FlowData`, and for the defined `b` it says that some coefficients are close to `b`;
-* the second part for every `FlowData` is not what [WL] proves: its bare couplings are those
-  of the flow of the coefficients of its own densities, and its results are about the lattice
-  theory at these bare couplings;
-* the second part for a `FlowData` chosen by `Classical.choice` from the first could never be
+* the estimates for every construction with the property would assert more than [WL] proves,
+  which is the estimates of its construction, with its own `β^c` and run data;
+* the estimates for a construction chosen by `Classical.choice` from the existence could never be
   proved.
 
-The two parts therefore share the existential quantifier over the `FlowData`; for the same
-reason the results of §8–§11 about the labelled terms of the construction are asserted together,
-in `exists_flowData_stoppingTermEstimates_of_window`.
+The two parts therefore share the existential quantifier over these data; for the same reason the
+results of §8–§11 about the labelled terms of the construction are asserted together, in
+`exists_isWLConstruction_stoppingTermEstimates_of_window`.  Once the predicate determines `β^c`
+and the run data, the estimates become a statement about every construction with it, and the
+existence a theorem of its own.
 
 ## Implementation notes: the target proof tree
 
-In [WL] the statement `CoreLean.WilsonLoop.exists_flowData_stepFactors_of_window` is the end
-of §3.2–§12; the part `CoreLean.WilsonLoop.exists_flowData_stoppingTermEstimates_of_window` which
-remains is the end of §3.2–§11, for the construction of `def:construction`.  The proof goes
-through the following results, in this order.  Each becomes a named theorem about the defined
+In [WL] the statement `CoreLean.WilsonLoop.exists_isWLConstruction_uniformBound_of_window` is the
+end of §3.2–§12; the part
+`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window` which remains is the
+end of §3.2–§11, for the construction of `def:construction`.  The proof goes through the following
+results, in this order.  Each becomes a named theorem about the defined
 construction once the objects it speaks of are defined; the Lean which exists for it is named (in
 `WilsonLoop/Core`, `WilsonLoop/Proof`, `WilsonLoop/Cluster`).
 
@@ -111,11 +111,13 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    every history are densities of the order `n` of the Core.  Lean: nothing beyond item 1.
 3. `lem:infinite-volume` and `prop:coefficients`: the limits `β`, `β^c` exist and do not depend on
    the torus, `|β + β^c - b| ≤ δ'`, and `β + β^c` is continuous on `H_k`.  These are the fields
-   `FlowData.abs_β_sub_le` and `FlowData.continuousOn_β`, so that the `FlowData` of the statement
-   becomes a definition; with `thm:one-loop-window` they give the coupling flow
-   (`FlowData.couplingFlow`, proved).  For the first family, (i) is Core `thm:fluctuation-integral`
-   with Core `prop:polarisation`(i).  Lean: `FluctuationData`, the Mayer expansion and the
-   activities `𝖧(Z)` (`Core/FluctuationActivities.lean`, `Core/ConditionedActivities.lean`),
+   `FlowData.abs_β_sub_le` and `FlowData.continuousOn_β` of the `FlowData` through which the
+   construction is to be exhibited (`FlowData.isWLConstruction_rgConstructionOfSteps`); the
+   coupling flow of the construction follows from its identities
+   (`RGConstruction.IsWLConstruction.couplingFlow`, proved).  For the first family, (i) is Core
+   `thm:fluctuation-integral` with Core `prop:polarisation`(i).  Lean: `FluctuationData`, the
+   Mayer expansion and the activities `𝖧(Z)` (`Core/FluctuationActivities.lean`,
+   `Core/ConditionedActivities.lean`),
    `IsActivitySetting.norm_activity_pairSum_le` (Core `lem:activity-sum`),
    `IsActivitySetting.norm_activity_pairSum_le_marked` (Core `lem:marked-activity`),
    `IsActivityTermConstants.norm_activity_paramTerm_le_marked_odd` (Core `lem:odd-factors`),
@@ -246,7 +248,7 @@ namespace WilsonLoop
 variable {N : ℕ}
 
 /-- **The estimates at the stopping step and the bounds on two runs.**  The statement
-`exists_flowData_stepFactors_of_window` with, in the place of the uniform bound ([WL]
+`exists_isWLConstruction_uniformBound_of_window` with, in the place of the uniform bound ([WL]
 `thm:uniform-bound`) and the nonvanishing ([WL] `prop:nonvanishing`), the estimates at the
 stopping step from which [WL] proves them (`RGConstruction.HasStoppingEstimates`): at every
 torus size and level with `m_T + q ≥ 1`, the stopping identity `W_K(𝒞) = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ`
@@ -259,208 +261,78 @@ two runs of [WL] §11.2 (`RGConstruction.HasTwoRunBounds`), which carry the sequ
 (`RGConstruction.HasStoppingEstimates.uniformBound`,
 `RGConstruction.HasTwoRunBounds.cutoffComparison`,
 `RGConstruction.HasStoppingEstimates.nonvanishing`), which proves
-`exists_flowData_stepFactors_of_window`; what that statement says and does not say about the
-data of the construction holds here too.
+`exists_isWLConstruction_uniformBound_of_window`.
 
-It follows from `exists_flowData_stoppingTermEstimates_of_window` (`Proof/RGInduction.lean`), the
-same statement with the labelled terms at the stopping step ([WL] `thm:stopping-identity`,
-`lem:term-bound`, `prop:large-field-weight`), by
+It follows from `exists_isWLConstruction_stoppingTermEstimates_of_window`
+(`Proof/RGInduction.lean`), the same statement with the labelled terms at the stopping step ([WL]
+`thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight`), by
 `RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which proves
 `eq:trivial-term-from-below`, and with the matched labelled terms of two runs (`TwoRunTerms`), by
 `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, which proves `lem:old-component`.  The proof
 of that statement goes through [WL] §3.2–§11, along the target proof tree of the module
 docstring, "Implementation notes: the target proof tree". -/
-theorem exists_flowData_stoppingEstimates_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+theorem exists_isWLConstruction_stoppingEstimates_of_window (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ CW : ℝ, 0 ≤ CW →
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      ∃ F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P), F.CW = CW ∧
-        ∃ c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool),
-          (F.rgConstructionOfSteps G c).HasStoppingEstimates Λstar ∧
-          (F.rgConstructionOfSteps G c).HasTwoRunBounds Λstar := by
-  filter_upwards [exists_flowData_stoppingTermEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
+      ∃ PC : ParameterConstants L, PC.CW = CW ∧
+        ∃ (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G) (rg : RGConstruction G L),
+          rg.IsWLConstruction PC P βc 𝔇 ∧ rg.HasStoppingEstimates Λstar ∧
+            rg.HasTwoRunBounds Λstar := by
+  filter_upwards
+    [exists_isWLConstruction_stoppingTermEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
     with P hP CW hCW hW
-  obtain ⟨F, hF, c, hS, hC⟩ := hP CW hCW hW
-  exact ⟨F, hF, c, hS.hasStoppingEstimates, hC.hasTwoRunBounds⟩
+  obtain ⟨PC, hPC, βc, 𝔇, rg, hrg, hS, hC⟩ := hP CW hCW hW
+  exact ⟨PC, hPC, βc, 𝔇, rg, hrg, hS.hasStoppingEstimates, hC.hasTwoRunBounds⟩
 
-/-- **The construction of [WL] and its three results.**  For `Λ_* ≥ 2` and every odd blocking
-factor `L ≥ L₀(Λ_*) = max(2^52, 4 Λ_*² L₀^×)` ([WL] `eq:blocking-factor-condition`,
-`blockingThreshold`), in the regime of the settings of the coefficients at zero coupling
-(`ZeroCouplingSetting.regime`), for every number `C_W ≥ 0` of the one-loop window of the
-coefficients `b_{k+1}` at zero coupling (`zeroCouplingCoeff`, [WL] `eq:beta-split`) there are
+/-- **The construction of [WL] and its results.**  For a simple group, `Λ_* ≥ 2` and every odd
+blocking factor `L ≥ L₀(Λ_*) = max(2^52, 4 Λ_*² L₀^×)` ([WL] `eq:blocking-factor-condition`,
+`blockingThreshold`), at the settings `P` of the construction (`ZeroCouplingSetting.wlRegime`) and
+for every number `C_W ≥ 0` of the one-loop window of the coefficients `b_{k+1}` at zero coupling
+of `P` (`zeroCouplingCoeff`, [WL] `eq:beta-split`, `thm:one-loop-window`), there are constants `PC`
+of the construction with this `C_W` (in which `γ` is chosen after `C_W`, [WL] `eq:flow-gamma`),
+coefficients `β^c` of the second family, run data `𝔇` of the tubes, and an RG construction which
+is the construction of [WL] with these data (`RGConstruction.IsWLConstruction`) and has the uniform
+bound ([WL] `thm:uniform-bound`), the comparison of two cutoffs ([WL] `thm:cauchy`), and the
+nonvanishing ([WL] `prop:nonvanishing`).  The coupling flow [WL] `thm:coupling-flow` is not part of
+this statement: it is proved for every construction of [WL]
+(`RGConstruction.IsWLConstruction.couplingFlow`).
 
-* a `FlowData` for the first coefficient `c = 11 κ / (48 π²)` of the `β`-function of `G`
-  ([WL] `eq:one-loop-coefficient`, `GaugeGroup.oneLoopCoefficient`) and these `b`, with the
-  window constant `C_W`: constants of the construction with the conditions of [WL] Sections 3
-  and 4 (`ConstructionConstants`, in which `γ` is chosen after `C_W`, [WL] `eq:flow-gamma`) and the
-  decrease `A = 2 c ln L` per step at zero coupling, and coefficients `β_{k+1} + β^c_{k+1}` on the
-  histories of the tube of every target with the continuity and the bound `|β - b| ≤ δ'` of
-  [WL] `prop:coefficients`;
-* step coefficients `c K ḡ j χ` of every step `j` of the run at the cutoff `K` for the coupling
-  `ḡ` and the character `χ` (`StepCoefficients`: the period `Π_j`, the coefficients `κ^{(j)}_v`
-  and `ζ^{(j)}_{v,w}`, the indicator `𝟏_𝐑(j)` of an `𝐑`-step, and `μ^𝐑_{j,v}`, `ζ^𝐑_{j,v,w}`;
-  [WL] `sec:coefficients`, `def:r-coefficients`)
+**What the construction pins.**  Its constants, level threshold and stopping index are those of
+[WL] (`def:stopping-index`, `eq:level-threshold`), with `A = 2 c ln L`; its running couplings are
+the flow of `β_{k+1} + β^c_{k+1}` from the bare coupling and end at `ḡ`, with `β_{k+1}` defined
+from `P` ([WL] `eq:beta-definition`, `ZeroCouplingSetting.historyStepBeta`); and its step factors
+`κ_j(C, χ)` are those recovered from the conditional words of the run ([WL] `eq:recover-step`),
+which determine the coefficients `μ`, `ζ` of the normalisation up to a gauge freedom which the
+normalisation does not see.  The bound and the limit are therefore about the normalisation of
+[WL], not about free coefficients, for which the bound and the limit can be trivial
+(`CoreLean.WilsonLoop.boundOnly_trivial`).  Not yet pinned, each a debt: `β^c`, by its causality,
+continuity and bound only (ledger #113), and the numbers of the run data beyond those of
+`ParameterConstants.RunFamily.IsWLRun` and `ParameterConstants.RunFamily.HasTermBounds`.
 
-such that the RG construction which they form through the step factors of [WL] `def:step-factor`
-(`FlowData.rgConstructionOfSteps`: its normalisation is the product of the step factors
-`exp log κ_j(C, χ)` of `eq:step-factor`,
-`RGConstruction.HasStepCoefficients.normalisation_eq_prod_exp_logStepFactor`)
-has the uniform bound ([WL] `thm:uniform-bound`),
-the comparison of two cutoffs ([WL] `thm:cauchy`), and the nonvanishing
-([WL] `prop:nonvanishing`).  In this RG construction the running couplings are *defined* from
-the coefficients as in [WL] (`FlowData.runningCoupling`: the flow which starts at the smallest
-bare coupling for which it ends at `ḡ`); they do not depend on the torus.  The stopping index and
-the level threshold are those of [WL] `def:stopping-index` and `eq:level-threshold`, and the
-constants of the window are `b = 2 c ln L - δ'`, `b' = 2 c ln L + δ'`
-(`FlowData.hasOneLoopRate`).  The coupling flow [WL] `thm:coupling-flow` is not part of this
-statement: it is proved for every `FlowData` in `FlowData.couplingFlow`.  The window itself is
-the theorem `exists_abs_sum_zeroCouplingCoeff_sub_le` ([WL] `thm:one-loop-window`), about the
-defined coefficients; `exists_flowData_stepCoefficients` combines the two.
-
-**What is not tied to the construction of [WL].**  The coefficients `b` at zero coupling are those
-of [WL] (`zeroCouplingCoeff`).  The other data are only asserted to exist: in [WL] `β K ḡ k` is
-the sum of the coefficients in infinite volume (`eq:beta-definition`) of the two families of
-regular terms which the step `k + 1` creates from the densities of a history of the tube of
-`(K, ḡ)`, and the step coefficients are the coefficients of the line and bent-path gases of the
-trivial term at the steps of the construction started at `g₀(K, ḡ)` (`def:step-factor`,
-`def:r-coefficients`, `eq:line-coefficient`, `eq:corner-coefficient`;
-`StepCoefficients.ofGases`), objects not yet defined in Lean.  `β` is tied
-to `b` by `|β - b| ≤ δ'`, and `A = 2 c ln L` is pinned, so that the bare couplings run at the
-rate of [WL], and the three results are about the expectations `𝔼_K` of the lattice theory at
-these bare couplings.  The condition `bUpp_mul_sq_le_inv` of `ConstructionConstants` is not in
-[WL]; it holds for `γ` small, as the other conditions on `γ` do.
-
-**The step coefficients do not narrow the statement.**  They are free data, and the line
-coefficients `κ^{(j)}_v` alone realise every coefficient per traversal
-(`StepCoefficients.ofMassCorner`), so that this statement is equivalent to
-`exists_flowData_massCorner_of_window`, the same statement for arbitrary coefficients `μ`
-per traversal and `ζ` per corner (`FlowData.exists_rgConstructionOfSteps_eq`).  The form of
-`def:step-factor` is the interface through which the defined coefficients will enter.
-
-**How much the statement says while the step coefficients are existential.**  The three results
-stand under one quantifier over the step coefficients, and the first two alone say little: the
-uniform bound holds with the step coefficients `0`, for which the normalisation is `1` and
-`|W_K(𝒞)| = |𝔼_K[W_𝒞]| ≤ 1`, and the uniform bound and the comparison of two cutoffs hold
-together for step coefficients which make the normalisation of a loop of `P` bonds equal to
-`e^{P L^{K-q} K}` (`CoreLean.WilsonLoop.boundOnly_trivial`).  The nonvanishing excludes such
-coefficients only for the ensembles to which it applies: at couplings `ḡ ≤ ḡ₁`, ensembles of
-admissible loops of small diameter with `∑ᵢ (P_q(Cᵢ)² + P(Cᵢ)/r(Cᵢ)) ≤ ℓ(c_𝒞, ḡ)`
-(`eq:nonvanishing-length`).  `ḡ₁` and `ℓ` are existential, as in [WL] (`prop:nonvanishing`;
-`eq:nonvanishing-function` sets `ℓ(c, ḡ) = 0` for `q < q_♯(c, ḡ)`), and they are chosen for
-each level `q` and torus size `T/u`.  The step coefficients, which in [WL] too depend on the
-character (through `π` in the insertions, `def:step-factor`), are free data here, and `ℓ` need
-only tend to `∞` as `ḡ → 0`, so one may take `ℓ(c, ḡ) = 0` for `ḡ > h(c)`, with any decreasing
-`h > 0`.  At a coupling `ḡ` the coefficients of every character `χ` with `h(c_χ) < ḡ` are then
-unconstrained by the nonvanishing, and coefficients as above make the bound and the limit
-trivial for every ensemble all of whose loops carry such characters.  The bound and the limit
-therefore have content character by character, below a coupling threshold which depends on the
-character (and on `q` and `T/u`), whereas in [WL] `thm:main` the coefficients of every
-character are determined by the one construction, which gives the bound and the limit at every
-`ḡ ∈ (0, γ₀]` and every level `q ≥ q_♯(c_𝒞, ḡ)`.  This difference disappears once the step
-coefficients are defined from the construction (`StepCoefficients.ofGases` of the gases of the
-trivial term); `ℓ` and `ḡ₁` need no change, since they are existential in [WL] too.
-
-It follows from `exists_flowData_stoppingEstimates_of_window`, the estimates at the stopping step
-from which [WL] §8 and §12 prove the uniform bound and the nonvanishing.  Its target proof tree is
-in the module docstring, "Implementation notes: the target proof tree". -/
-theorem exists_flowData_stepFactors_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+It follows from `exists_isWLConstruction_stoppingEstimates_of_window`, the estimates at the
+stopping step from which [WL] §8 and §12 prove the uniform bound and the nonvanishing.  Its target
+proof tree is in the module docstring, "Implementation notes: the target proof tree". -/
+theorem exists_isWLConstruction_uniformBound_of_window (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ CW : ℝ, 0 ≤ CW →
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      ∃ F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P), F.CW = CW ∧
-        ∃ c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool),
-          (F.rgConstructionOfSteps G c).UniformBound Λstar ∧
-          (F.rgConstructionOfSteps G c).CutoffComparison Λstar ∧
-          Nonvanishing (F.rgConstructionOfSteps G c) Λstar := by
-  filter_upwards [exists_flowData_stoppingEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
+      ∃ PC : ParameterConstants L, PC.CW = CW ∧
+        ∃ (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G) (rg : RGConstruction G L),
+          rg.IsWLConstruction PC P βc 𝔇 ∧ rg.UniformBound Λstar ∧
+            rg.CutoffComparison Λstar ∧ Nonvanishing rg Λstar := by
+  filter_upwards [exists_isWLConstruction_stoppingEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
     with P hP CW hCW hW
-  obtain ⟨F, hF, c, hS, hC⟩ := hP CW hCW hW
-  exact ⟨F, hF, c, hS.uniformBound, hC.cutoffComparison, hS.nonvanishing⟩
-
-/-- **The remaining statement for arbitrary coefficients per traversal and per corner**: the
-statement `exists_flowData_stepFactors_of_window` with coefficients `μ` per traversal and `ζ` per
-corner in the place of those of step coefficients (`StepCoefficients.stepMass`,
-`StepCoefficients.stepCorner`, [WL] `eq:mass-and-corner`).  It follows from that statement with
-`μ = stepMass` and `ζ = stepCorner`, and it is equivalent to it, since every `μ` and `ζ` are those
-of step coefficients (`FlowData.exists_rgConstructionOfSteps_eq`). -/
-theorem exists_flowData_massCorner_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
-    haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ CW : ℝ, 0 ≤ CW →
-      (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
-        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      ∃ F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P), F.CW = CW ∧
-        ∃ (μ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
-          (ζ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ),
-          (F.rgConstruction G μ ζ).UniformBound Λstar ∧
-          (F.rgConstruction G μ ζ).CutoffComparison Λstar ∧
-          Nonvanishing (F.rgConstruction G μ ζ) Λstar := by
-  have := hsimple.neZero
-  exact (exists_flowData_stepFactors_of_window G hsimple Λstar L hΛ hOdd hL).mono
-    fun P h CW hCW hwin ↦
-      let ⟨F, hF, c, hc⟩ := h CW hCW hwin
-      ⟨F, hF, _, _, hc⟩
-
-/-- **The RG construction with the coefficients at zero coupling of [WL]**: for `Λ_* ≥ 2` and
-every odd `L ≥ L₀(Λ_*)`, at every setting of the coefficients at zero coupling in the regime
-(`ZeroCouplingSetting.regime`: `a^v_1` small and `M = L^e` large, the regime of [WL]
-`lem:zero-coupling-family` and `thm:one-loop-window`) there are a `FlowData` for the one-loop
-coefficient of `G` and the coefficients `b = zeroCouplingCoeff P` of [WL] `eq:beta-split`, and
-step coefficients, such that the RG construction has the uniform bound, the comparison of two
-cutoffs, and the nonvanishing.  It follows from the one-loop window ([WL] `thm:one-loop-window`,
-`exists_abs_sum_zeroCouplingCoeff_sub_le`), which gives `C_W` in the regime, and
-`exists_flowData_massCorner_of_window`.  That `b` does not depend on the setting is
-`eventuallyConst_zeroCouplingCoeff`, and that the regime has settings is
-`ZeroCouplingSetting.regime_neBot`. -/
-theorem exists_flowData_stepCoefficients (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
-    haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.regime G L,
-      ∃ (F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P))
-        (μ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
-        (ζ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ),
-        (F.rgConstruction G μ ζ).UniformBound Λstar ∧
-        (F.rgConstruction G μ ζ).CutoffComparison Λstar ∧
-        Nonvanishing (F.rgConstruction G μ ζ) Λstar := by
-  have := hsimple.neZero
-  exact ((exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).and
-    (exists_flowData_massCorner_of_window G hsimple Λstar L hΛ hOdd hL)).mono
-    fun P ⟨⟨CW, hCW, hwin⟩, h⟩ ↦
-      let ⟨F, _, μ, ζ, hF⟩ := h CW hCW hwin
-      ⟨F, μ, ζ, hF⟩
-
-/-- The RG construction of [WL] with the four results from which Theorem 1.5 and the
-Nonvanishing proposition follow, for every odd `L ≥ L₀(Λ_*)`.  The coupling flow, with the
-one-loop coefficient of `G`, is the proved `FlowData.couplingFlow`; the other three are
-`exists_flowData_stepCoefficients`, at a setting of the regime (`ZeroCouplingSetting.regime_neBot`).
--/
-theorem exists_rgConstruction (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
-    ∃ rg : RGConstruction G L,
-      rg.CouplingFlow G.oneLoopCoefficient ∧ rg.UniformBound Λstar ∧
-        rg.CutoffComparison Λstar ∧ Nonvanishing rg Λstar := by
-  have := hsimple.neZero
-  have h49 : 49 ≤ L := by
-    have : (49 : ℝ) ≤ L := le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
-    exact_mod_cast this
-  have := ZeroCouplingSetting.regime_neBot G hOdd h49
-  obtain ⟨_, F, μ, ζ, h⟩ :=
-    (exists_flowData_stepCoefficients G hsimple Λstar L hΛ hOdd hL).exists
-  exact ⟨F.rgConstruction G μ ζ, F.couplingFlow G μ ζ, h⟩
+  obtain ⟨PC, hPC, βc, 𝔇, rg, hrg, hS, hC⟩ := hP CW hCW hW
+  exact ⟨PC, hPC, βc, 𝔇, rg, hrg, hS.uniformBound, hC.cutoffComparison, hS.nonvanishing⟩
 
 end WilsonLoop
 

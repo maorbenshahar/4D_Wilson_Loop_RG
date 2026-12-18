@@ -718,10 +718,11 @@ these data (`RGConstruction.IsWLConstruction`).
 
 The settings are those of `wlRegime`, not of `ZeroCouplingSetting.regime`: the construction forces
 the layer condition `L³ (R₂ + 1) M₁ ≤ M` on `P` (`RGConstruction.IsWLConstruction.layerCondition`),
-which fails at some setting of every set of `regime`.  The other hypotheses are those of
-`exists_flowData_stoppingTermEstimates_of_window`.  The proof is to exhibit the construction as
-`FlowData.isWLConstruction_rgConstructionOfSteps`: a `FlowData` whose coefficients are
-`β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on the histories and
+which fails at some setting of every set of `regime`
+(`ZeroCouplingSetting.frequently_not_layerCondition_regime`).  The statement is the existence half
+of `exists_isWLConstruction_stoppingTermEstimates_of_window`.  The proof is to exhibit the
+construction as `FlowData.isWLConstruction_rgConstructionOfSteps`: a `FlowData` whose coefficients
+are `β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on the histories and
 `|β_{k+1} + β^c_{k+1} - b_{k+1}| ≤ δ'`), run data of the construction
 (`ParameterConstants.RunFamily.eventually_exists_isWLRun`), and step coefficients with which the
 ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
