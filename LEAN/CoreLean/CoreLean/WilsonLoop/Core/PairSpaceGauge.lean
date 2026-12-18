@@ -33,6 +33,12 @@ covariance of each ingredient of the conditions (i)–(iii), and of the conditio
   five numbers of `eq:local-divergence-size` are covariant (`def:local-divergence-form`).
 * `CoreLean.WilsonLoop.HasGaugeOn.gauge`: the gauges of the boxes (`eq:pair-space-real`) of a gauge
   transform are `v u⁻¹`, with the same form `A`.
+* `CoreLean.WilsonLoop.PairOn.gauge_U_eq_expU_mul`, `plaqDev_extend_gauge_of_mem`,
+  `hs_plaq_toConfig_gauge_sub_one`, `norm_AdF1_apply`, `norm_Dfw_AdF1_gauge_of_subset`,
+  `HasGaugeOn.extend_gauge`: the ingredients of the conditions on a representative of a transformed
+  pair, shared by the conditions of one scale and those of several (`Core/ExplicitConditions.lean`).
+* `CoreLean.WilsonLoop.PairOn.gauge_of_forall_gauge`: a property of the transforms by the gauge
+  transformations with values in `G` holds for those with values in `G` on `X`.
 * `CoreLean.WilsonLoop.IsPairSpaceConfigRep.gauge`, `CoreLean.WilsonLoop.IsPairSpaceRep.gauge`:
   **the representatives of the transformed pair**: `(U^u, Ad_u A')` represents `(𝐔, 𝐉)^u`, with
   the same constants.
@@ -264,6 +270,75 @@ theorem SupportField.eqOnBondsIn_extend_gauge {G : GaugeGroup N} {X : Finset (Si
   rw [← GField.toConfig_gauge, ← SupportField.extend_gauge]
   exact SupportField.eqOnBondsIn_extend _ _ _
 
+/-! ### The ingredients of the representatives of a transformed pair -/
+
+section Ingredients
+
+variable {G : GaugeGroup N} {X : Finset (Site n)} {q : PairOn N X} {U : SupportField G X}
+  {A' : Form1 N n} (u : Site n → G.carrier)
+
+/-- **The real part and the form of a transformed pair** (Core, the remark after `def:pair-space`):
+if `𝐔 = e^{iaA'} U` at a bond, then `𝐔^u = e^{ia Ad_u A'} U^u` there. -/
+theorem PairOn.gauge_U_eq_expU_mul {a : ℂ} {b : bondsIn X}
+    (h : q.U b = expU ((I * a) • A' b.1.1 b.1.2) * (U b : GLN)) :
+    (q.gauge fun x ↦ (u x : GLN)).U b =
+      expU ((I * a) • AdF1 (fun x ↦ (u x : GLN)) A' b.1.1 b.1.2) * ((U.gauge u) b : GLN) := by
+  rw [PairOn.gauge_U, h, AdF1, ← Ad_smul, ← expU_conj]
+  simp only [SupportField.gauge, Subgroup.coe_mul, Subgroup.coe_inv]
+  group
+
+/-- **The plaquettes of the real part of a transform** on the plaquettes of `X` (Core
+`lem:norms`(ii)): the continuation of `U^u` by `1` has the deviations of that of `U`. -/
+theorem plaqDev_extend_gauge_of_mem {p : Site n × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn X) :
+    plaqDev ((U.gauge u).extend 1) p = plaqDev (U.extend 1) p := by
+  rw [SupportField.plaqDev_extend_congr 1 (GField.gauge 1 u) _ hp, SupportField.extend_gauge,
+    plaqDev_gauge]
+
+/-- **The plaquettes of a transformed pair** on the plaquettes of `X` (Core `lem:norms`(ii)). -/
+theorem hs_plaq_toConfig_gauge_sub_one {p : Site n × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn X) :
+    hs (((plaq (q.gauge fun x ↦ (u x : GLN)).toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) =
+      hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) := by
+  rw [plaq_congr_of_bondsIn (PairOn.eqOnBondsIn_toConfig_gauge q _) (mem_plaquettesIn.1 hp).2,
+    hs_plaq_gauge_sub_one (u p.1).2]
+
+omit [NeZero n] in
+/-- **The transformed form has the norms of the form** (Core `lem:norms`(iii)). -/
+theorem norm_AdF1_apply (μ : Fin 4) (x : Site n) :
+    ‖AdF1 (fun x ↦ (u x : GLN)) A' μ x‖ = ‖A' μ x‖ := by
+  rw [AdF1, G.opNorm_Ad (u _).2]
+
+/-- **The first differences of the transformed form** with the transports of the transformed real
+part, on the plaquettes of `X`, have the norms of those of the form (Core `lem:covariance`,
+`lem:norms`(iii)). -/
+theorem norm_Dfw_AdF1_gauge_of_subset (a : ℂ) {x : Site n} {μ ν : Fin 4}
+    (hp : plaqCorners x μ ν ⊆ X) :
+    ‖Dfw a ((U.gauge u).extend 1).toConfig μ (AdF1 (fun x ↦ (u x : GLN)) A' ν) x‖ =
+      ‖Dfw a (U.extend 1).toConfig μ (A' ν) x‖ := by
+  obtain ⟨hx, hxμ, -, -⟩ := plaqCorners_subset_iff.1 hp
+  rw [Dfw_congr _ (SupportField.eqOnBondsIn_extend_gauge U u) _ _ hx hxμ,
+    show AdF1 (fun x ↦ (u x : GLN)) A' ν = AdF0 (fun x ↦ (u x : GLN)) (A' ν) from rfl,
+    Dfw_gauge, AdF0, G.opNorm_Ad (u x).2]
+
+/-- **The gauges of the boxes of the real part of a transform**, on a set of the covering space
+whose sites lie in `X` (`HasGaugeOn.gauge`). -/
+theorem HasGaugeOn.extend_gauge {a s r : ℝ} {D : Set (Fin 4 → ℤ)} (hD : ∀ z ∈ D, ofs 0 z ∈ X)
+    (h : HasGaugeOn G a (U.extend 1).toConfig D s r) :
+    HasGaugeOn G a ((U.gauge u).extend 1).toConfig D s r :=
+  (h.gauge fun _ _ ↦ (u _).2).congr_of_subset (SupportField.eqOnBondsIn_extend_gauge U u).symm hD
+
+/-- **A property of the transforms by the gauge transformations with values in `G` holds for the
+transform by a transformation with values in `G` on `X`**: the values off `X` do not enter
+(`PairOn.gauge_congr`). -/
+theorem PairOn.gauge_of_forall_gauge {P : PairOn N X → Prop}
+    (h : ∀ w : Site n → G.carrier, P (q.gauge fun x ↦ (w x : GLN))) {u : Site n → GLN}
+    (hu : ∀ x ∈ X, u x ∈ G.carrier) : P (q.gauge u) := by
+  classical
+  let w : Site n → G.carrier := fun x ↦ if hx : x ∈ X then ⟨u x, hu x hx⟩ else 1
+  rw [PairOn.gauge_congr (u' := fun x ↦ (w x : GLN)) (fun x hx ↦ by simp [w, hx]) q]
+  exact h w
+
+end Ingredients
+
 /-! ### The representatives of a transformed pair -/
 
 section Representatives
@@ -281,30 +356,13 @@ theorem IsPairSpaceConfigRep.gauge (h : IsPairSpaceConfigRep C G Br j α₀ α�
     (u : Site C.size → G.carrier) :
     IsPairSpaceConfigRep C G Br j α₀ α₁ (q.gauge fun x ↦ (u x : GLN)) (U.gauge u)
       (AdF1 (fun x ↦ (u x : GLN)) A') where
-  eq b := by
-    rw [PairOn.gauge_U, h.eq b, AdF1, ← Ad_smul, ← expU_conj]
-    simp only [SupportField.gauge, Subgroup.coe_mul, Subgroup.coe_inv]
-    group
-  plaq_le p hp := by
-    rw [SupportField.plaqDev_extend_congr 1 (GField.gauge 1 u) _ hp, SupportField.extend_gauge,
-      plaqDev_gauge]
-    exact h.plaq_le p hp
-  box B hB hs hX := ((h.box B hB hs hX).gauge fun z _ ↦ (u _).2).congr_of_subset
-    (SupportField.eqOnBondsIn_extend_gauge U u).symm hX
+  eq b := PairOn.gauge_U_eq_expU_mul u (h.eq b)
+  plaq_le p hp := by rw [plaqDev_extend_gauge_of_mem u hp]; exact h.plaq_le p hp
+  box B hB hs hX := (h.box B hB hs hX).extend_gauge u hX
   form_mem b hb := GaugeGroup.Ad_mem_lieC_of_mem (u _).2 (h.form_mem b hb)
-  form_le b hb := by
-    rw [AdF1, G.opNorm_Ad (u _).2]
-    exact h.form_le b hb
-  grad_le x μ ν hp := by
-    obtain ⟨hx, hxμ, -, -⟩ := plaqCorners_subset_iff.1 hp
-    rw [Dfw_congr _ (SupportField.eqOnBondsIn_extend_gauge U u) _ _ hx hxμ,
-      show AdF1 (fun x ↦ (u x : GLN)) A' ν = AdF0 (fun x ↦ (u x : GLN)) (A' ν) from rfl,
-      Dfw_gauge, AdF0, G.opNorm_Ad (u x).2]
-    exact h.grad_le x μ ν hp
-  plaq_pair_le p hp := by
-    rw [plaq_congr_of_bondsIn (PairOn.eqOnBondsIn_toConfig_gauge q _) (mem_plaquettesIn.1 hp).2,
-      hs_plaq_gauge_sub_one (u p.1).2]
-    exact h.plaq_pair_le p hp
+  form_le b hb := by rw [norm_AdF1_apply]; exact h.form_le b hb
+  grad_le x μ ν hp := by rw [norm_Dfw_AdF1_gauge_of_subset u _ hp]; exact h.grad_le x μ ν hp
+  plaq_pair_le p hp := by rw [hs_plaq_toConfig_gauge_sub_one u hp]; exact h.plaq_pair_le p hp
 
 /-- **The conditions (i)–(iii) are gauge covariant** (Core, the remark after `def:pair-space`): if
 `(U, A')` is a representative of `q` satisfying (i)–(iii), then `(U^u, Ad_u A')` is one of `q^u`,
@@ -328,11 +386,10 @@ of `IsPairSpaceRep.gauge`. -/
 theorem IsPairSpaceRep.exists_gauge (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A')
     (hj : j ≤ C.k) {u : Site C.size → GLN} (hu : ∀ x ∈ X, u x ∈ G.carrier) :
     ∃ (U' : SupportField G X) (A'' : Form1 N C.size),
-      IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ (q.gauge u) U' A'' := by
-  classical
-  let w : Site C.size → G.carrier := fun x ↦ if hx : x ∈ X then ⟨u x, hu x hx⟩ else 1
-  rw [PairOn.gauge_congr (u' := fun x ↦ (w x : GLN)) (fun x hx ↦ by simp [w, hx]) q]
-  exact ⟨_, _, h.gauge hj w⟩
+      IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ (q.gauge u) U' A'' :=
+  PairOn.gauge_of_forall_gauge
+    (P := fun q' ↦ ∃ U' A'', IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q' U' A'')
+    (fun w ↦ ⟨_, _, h.gauge hj w⟩) hu
 
 end Representatives
 

@@ -108,11 +108,12 @@ theorem nonneg [NeZero d] (h : IsPolarisationDecay F C δ) : 0 ≤ C :=
   (h.isExpDecay_kernel 0 0).nonneg
 
 /-- A decay bound stays true with a larger constant and a smaller rate. -/
-theorem mono [NeZero d] (h : IsPolarisationDecay F C δ) {C' δ' : ℝ} (hC : C ≤ C') (hδ : δ' ≤ δ) :
-    IsPolarisationDecay F C' δ' := fun b b' ↦
-  (h b b').trans <| mul_le_mul hC (Real.exp_le_exp.2 <|
+theorem mono (h : IsPolarisationDecay F C δ) {C' δ' : ℝ} (hC : C ≤ C') (hδ : δ' ≤ δ) :
+    IsPolarisationDecay F C' δ' := fun b b' ↦ by
+  have hC₀ : 0 ≤ C := by simpa [← Pi.zero_def] using (norm_nonneg _).trans (h b b)
+  exact (h b b').trans <| mul_le_mul hC (Real.exp_le_exp.2 <|
     mul_le_mul_of_nonneg_right (neg_le_neg hδ) (norm_nonneg _)) (Real.exp_pos _).le
-      (h.nonneg.trans hC)
+      (hC₀.trans hC)
 
 end IsPolarisationDecay
 
@@ -166,9 +167,10 @@ polarisation with the decay `‖Π(b, b')‖ ≤ C₉ E₀ e^{-δ₄|b'_- - b_-|
 (`RegularFamily.HasKernelDecay`).  The
 classes of the Core are the families of regular terms with the bound `E₀` on the spaces
 `𝔘^c_j(X; α₀, α₁)` at the rate `κ ≥ κ₁` (`RegularFamily.IsRegular`, `def:regular-terms`), and those
-on the pairs of the constructions (`RegularFamily.IsRegularAlong`, `def:derived-terms`), at the
-minimal configurations `U = U_j(e^{iB})` (`RegularFamily.minimalCoeff`); the numbers are then
-those of `prop:polarisation`, which depend on `L`, `G`, `M`, `κ`, `β_d`, `α₀`, `α₁` only. -/
+on the pairs of the constructions (`RegularFamily.IsRegularAlong`, `def:derived-terms`;
+tentative, see the module docstring), at the minimal configurations `U = U_j(e^{iB})`
+(`RegularFamily.minimalCoeff`); the numbers are then those of `prop:polarisation`, which depend on
+`L`, `G`, `M`, `κ`, `β_d`, `α₀`, `α₁` only. -/
 def IsPolarisationConstants (𝒦 : RegularFamily N π c → ℝ → Prop) (C₉ δ₄ : ℝ) : Prop :=
   ∀ E E₀, 𝒦 E E₀ → E.HasKernelDecay a hG U (C₉ * E₀) δ₄
 

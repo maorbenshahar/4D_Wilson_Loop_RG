@@ -335,10 +335,12 @@ structure IsLayerPairRep (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ)
       (C.spacing j) (B.side * C.spacing 0 / C.spacing j * Br * bd.box j)
   /-- (iii) `A'` has its values in `𝔤^c` on the bonds of `X`. -/
   form_mem : ∀ b ∈ bondsIn X, A' b.1 b.2 ∈ G.lieC
-  /-- (iii) `a_n ‖A'‖_∞ ≤ c_{j,n} α_{1,n}` on `X_n`. -/
+  /-- (iii) `a_n ‖A'‖_∞ ≤ bd.form n` on `X_n` (`c_{j,n} α_{1,n}` for the space of several
+  scales). -/
   form_le : ∀ m ≤ j, ∀ b ∈ bondsIn X, b.2 ∈ layerOf Ω j X m →
     C.spacing m * ‖A' b.1 b.2‖ ≤ bd.form m
-  /-- (iii) `a_n² ‖∇_U A'‖_∞ ≤ c_{j,n} α_{1,n}` on `X_n`. -/
+  /-- (iii) `a_n² ‖∇_U A'‖_∞ ≤ bd.form n` on `X_n` (`c_{j,n} α_{1,n}` for the space of several
+  scales). -/
   grad_le : ∀ m ≤ j, ∀ x ∈ layerOf Ω j X m, ∀ μ ν, plaqCorners x μ ν ⊆ X →
     C.spacing m ^ 2 * ‖Dfw (C.spacing 0 : ℂ) (U.extend 1).toConfig μ (A' ν) x‖ ≤
       bd.form m
