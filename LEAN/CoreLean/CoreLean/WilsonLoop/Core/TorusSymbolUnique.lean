@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.TorusSymbol
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZMultiplesPi
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 
 /-!
 # A symbol of a family on the tori is unique off its singular points
@@ -25,6 +26,9 @@ symbols can stand for any other.
 * `IsTorusSymbolOf.eqOn`: two symbols of one family agree off the union of their singular sets;
   `IsTorusSymbolOf.eqOn_symbolZero`: for symbols independent of the external momentum, off
   `p' ≡ 0`.
+* `IsTorusSymbolOf.dense_regularSet`, `IsTorusSymbolAlong.eq_of_continuous`: the regular set is
+  dense, so two symbols of one family which are continuous everywhere are equal;
+  `IsTorusSymbolAlong.eq_of_weaklyContDiff`: the same for weakly continuous symbols.
 * `IsTorusSymbolOf.isInfiniteVolumeIntegrand_iff`: two symbols of one family are infinite-volume
   integrands together.
 
@@ -149,7 +153,57 @@ theorem eqOn_symbolZero [Nontrivial ι] [T2Space E] {f f' : EuclideanSpace ℝ �
   exact h.eqOn h' (x := (p', WithLp.toLp 2 fun _ ↦ π))
     ⟨hp, by simpa using hp'⟩
 
+/-- **The regular set of the symbols is dense**: for almost every `p` (`p ≢ 0`) and then almost
+every `p'` (`p' ≢ -kp` for `k ∈ S`) the pair `(p', p)` is regular (`ae_momentumDist_add_pos`,
+`ae_momentumDist_add_zsmul_pos`), and a set of full measure is dense. -/
+theorem dense_regularSet [Nonempty ι] (S : Finset ℤ) : Dense {x : EuclideanSpace ℝ ι ×
+    EuclideanSpace ℝ ι | 0 < momentumDist x.2 ∧ ∀ k ∈ S, 0 < momentumDist (x.1 + k • x.2)} := by
+  refine MeasureTheory.Measure.dense_of_ae (μ := MeasureTheory.volume) ?_
+  rw [MeasureTheory.Measure.volume_eq_prod, MeasureTheory.Measure.ae_prod_iff_ae_ae
+    (isOpen_regularSet S).measurableSet, MeasureTheory.Measure.ae_ae_comm
+    (p := fun p' p ↦ 0 < momentumDist p ∧ ∀ k ∈ S, 0 < momentumDist (p' + k • p))
+    (isOpen_regularSet S).measurableSet]
+  filter_upwards [ae_momentumDist_add_pos (0 : EuclideanSpace ℝ ι)] with p hp
+  filter_upwards [ae_momentumDist_add_zsmul_pos S p] with p' hp'
+  exact ⟨by simpa using hp, hp'⟩
+
 end IsTorusSymbolOf
+
+namespace IsTorusSymbolAlong
+
+variable {E : Type*} [TopologicalSpace E] {S S' : Finset ℤ}
+  {g : ∀ K : ℕ+, (ι → ZMod K) → (ι → ZMod K) → E}
+  {M M' : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
+
+/-- **A symbol of a family which is continuous everywhere is unique**: two symbols of one family,
+continuous at every pair of momenta, agree off their singular points (`IsTorusSymbolOf.eqOn`), a
+dense set (`IsTorusSymbolOf.dense_regularSet`), hence everywhere.  This is the case of the
+trigonometric polynomials, the symbols of the local operators and of their vertices. -/
+theorem eq_of_continuous [Nontrivial ι] [T2Space E] (h : IsTorusSymbolOf S g M)
+    (h' : IsTorusSymbolOf S' g M') (hM : Continuous (uncurry M)) (hM' : Continuous (uncurry M')) :
+    M = M' :=
+  funext fun p' ↦ funext fun p ↦ congrFun (Continuous.ext_on
+    (IsTorusSymbolOf.dense_regularSet (ι := ι) (S ∪ S')) hM hM' (h.eqOn h')) (p', p)
+
+/-- **A symbol of a family which is weakly continuous everywhere is unique**, with values in a
+complex vector space with its module topology: the linear forms of two such symbols are continuous
+symbols of the linear forms of the family (`IsTorusSymbolAlong.map`), hence equal
+(`IsTorusSymbolAlong.eq_of_continuous`), and the linear forms separate the points.  This is the
+form in which the symbols of the vertices, operators on a cell, are smooth
+(`VertexSymbols.IsContDiff`). -/
+theorem eq_of_weaklyContDiff [Nontrivial ι] {F : Type*} [AddCommGroup F] [Module ℂ F]
+    [TopologicalSpace F] [IsModuleTopology ℂ F] {g : ∀ K : ℕ+, (ι → ZMod K) → (ι → ZMod K) → F}
+    {M M' : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F} (h : IsTorusSymbolOf S g M)
+    (h' : IsTorusSymbolOf S' g M') (hM : WeaklyContDiff ℂ 0 (uncurry M))
+    (hM' : WeaklyContDiff ℂ 0 (uncurry M')) : M = M' := by
+  funext p' p
+  rw [← sub_eq_zero]
+  refine (Module.forall_dual_apply_eq_zero_iff ℂ _).1 fun φ ↦ ?_
+  have hφ : Continuous φ := IsModuleTopology.continuous_of_linearMap φ
+  have hφM := (h.map hφ).eq_of_continuous (h'.map hφ) (hM φ).continuous (hM' φ).continuous
+  rw [map_sub, congrFun (congrFun hφM p') p, sub_self]
+
+end IsTorusSymbolAlong
 
 /-! ### The hypotheses of `S-lem:infinite-volume` are properties of the family -/
 

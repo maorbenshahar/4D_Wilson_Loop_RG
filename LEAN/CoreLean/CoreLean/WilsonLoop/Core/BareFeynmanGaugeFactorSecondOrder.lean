@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
-import CoreLean.WilsonLoop.Core.HessianDefectSymbols
+import CoreLean.WilsonLoop.Core.HessianDefectVertexFamily
 
 /-!
 # The factor family to the second order at zero external momentum

@@ -43,8 +43,12 @@ structure `Ĵ₁(ξ) = O(|ξ|²)` of Step 2.
 * `hasFDerivAt_scalarStencilSymbol_hessShift_hessCoeff`: `𝐇₀(p) = O(|p|²)`, entrywise.
 * `vanishesToSecondOrderAtZeroMomentum_bareCurrentBracketSymbols`: the symbols of the bracket
   family vanish to the second order at zero external momentum, at every fibre.
-* `bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`: the symbols of `𝐇 D` are those
-  of `½ ⁅J, ·⁆ (D + 2ι)`, **sorried**.
+* `vanishesToSecondOrderAtZeroMomentum_bareCurrentBracketSymbols_comp`: so does its composite with
+  the symbols of `D + 2ι`.
+
+That these are the symbols of `𝐇 D` is
+`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`, in
+`Core/HessianDefectVertexFamily.lean`.
 
 ## References
 
@@ -197,39 +201,5 @@ theorem vanishesToSecondOrderAtZeroMomentum_bareCurrentBracketSymbols_comp
     (fun μ X ↦ (vanishesToSecondOrderAtZeroMomentum_bareCurrentBracketSymbols hG
       p').weaklyHasZeroFDerivAt_s₁' μ X)
     ((isContDiff_bareCovariantEndSumSymbols hG).isContDiffOff ∅) (Set.notMem_empty p')
-
-/-! ### The symbols of `𝐇 D` -/
-
-/-- **The symbols of `𝐇 D` are those of `½ ⁅J, ·⁆ (D + 2ι)`** (Supplement
-`S-prop:bare-polarisation`, Step 2: "`𝐇 D = 𝒩_U(J)`"; `S-eq:hessian-defect`): along `U = e^{ib}`,
-the Leibniz rules for `𝐇 D` and for the bracket with the current after `D + 2ι` give the same
-symbols, the two families being equal on every torus
-(`levelHessian_comp_covariantDerivative_eq_lieL2`).
-
-**Sorried**: the families agree on every torus, so their vertices have the same fibres at the
-plane waves; the remaining steps are
-* that the bracket family `b ↦ ½ ⁅J(e^{ib}), ·⁆` is `C²` at `0` and has the vertex symbols
-  `bareCurrentBracketSymbols`: its vertex of first order is the bracket with
-  `J₁ = 𝐇₀ b` (`hasFDerivAt_current_expMul_oneC`), whose fibres at the plane waves are
-  `½ bondBracketSymbol (𝐇₀(p))`; its vertex of second order at two fields along `X` is the
-  bracket with `J₂`, which vanishes there: on the commuting configurations `e^{i f X}` the
-  curvature is odd in `f`, and the part of first order of `D_U^*` brackets with `f X`, which
-  commutes with the part of first order `(d f) X` of the curvature;
-* that `b ↦ D_{e^{ib}} + 2ι` is a vertex family with the symbols `bareCovariantEndSumSymbols`
-  (`isVertexFamily_bareCovariantDerivativeFamily`, `IsVertexFamily.add_const`);
-* that two symbols of one family which are continuous everywhere agree everywhere
-  (`IsTorusSymbolOf.eqOn`, the regular set being dense).
-
-For `N = 0` both sides vanish, `𝔤^c` being `0`. -/
-theorem bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols :
-    (bareLevelHessianSymbols hG).comp (bareCovariantDerivativeSymbols hG) =
-      (bareCurrentBracketSymbols hG).comp (bareCovariantEndSumSymbols hG) := by
-  rcases eq_or_ne N 0 with rfl | hN
-  · exact VertexSymbols.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _) (Subsingleton.elim _ _)
-      (Subsingleton.elim _ _)
-  have : NeZero N := ⟨hN⟩
-  -- planned use: `𝐇 D = ½ ⁅J, ·⁆ (D + 2ι)` on every torus
-  have _ := @levelHessian_comp_covariantDerivative_eq_lieL2
-  sorry
 
 end CoreLean.WilsonLoop

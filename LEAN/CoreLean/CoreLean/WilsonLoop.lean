@@ -272,6 +272,7 @@ import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
 import CoreLean.WilsonLoop.Core.HessianDefectBracket
 import CoreLean.WilsonLoop.Core.HessianDefectSymbols
+import CoreLean.WilsonLoop.Core.HessianDefectVertexFamily
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceForm
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
