@@ -589,6 +589,7 @@ import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.RegularFields
 import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
+import CoreLean.WilsonLoop.Core.RegularFieldsMove
 import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
 import CoreLean.WilsonLoop.Core.RegularStepNearOne
