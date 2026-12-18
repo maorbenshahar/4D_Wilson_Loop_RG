@@ -324,6 +324,7 @@ import CoreLean.WilsonLoop.Core.LabelShift
 import CoreLean.WilsonLoop.Core.LabelValue
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauConfigLine
+import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
 import CoreLean.WilsonLoop.Core.LandauFieldLinear
 import CoreLean.WilsonLoop.Core.LandauGaugeComponents
 import CoreLean.WilsonLoop.Core.LandauGaugeUniqueness
@@ -544,6 +545,7 @@ import CoreLean.WilsonLoop.Core.PolarisationSum
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
+import CoreLean.WilsonLoop.Core.PrincipalConstraintDilation
 import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
