@@ -786,6 +786,7 @@ import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 import CoreLean.WilsonLoop.Core.TorusMoment
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.TorusMovedBackground
+import CoreLean.WilsonLoop.Core.TorusMovedData
 import CoreLean.WilsonLoop.Core.TorusMovedField
 import CoreLean.WilsonLoop.Core.TorusOldActionBound
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
