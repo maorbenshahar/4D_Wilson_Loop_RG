@@ -428,19 +428,20 @@ theorem exists_isRunData (c₀ : DensityConstants S.cubeSystem G) {O : OldTestsC
 `RunData.IsStepNumbers`; [WL] `prop:construction-admissible`, `thm:densities`, Appendix A; Core
 `thm:inductive` with `thm:minimiser`, `lem:old-tests`, `thm:step-identity`,
 `prop:boundary-change`, `thm:fluctuation-coordinates`): for a gauge group with the Lie input and a
-log radius (Core `lem:lie-algebra`, `lem:logarithm`), there are constants of the construction, `γ`
-small, with a tube setting of at least one step which has a history (so that neither quantifier
-below is vacuous), such that every tube setting of them has run data of the tube whose numbers
-satisfy the hypotheses of the step at every order of every history.  [WL] fixes the
-constants other than `γ` (Appendix A) and then takes `γ` small in the sense of `thm:densities`;
-`ParameterConstants` holds `γ` with the conditions `eq:gamma-conditions` and `eq:gamma-depth` on
-it, so the constants are asked for together.  `sorry`: the numbers of `thm:minimiser` and
-`lem:old-tests` for the group, and the smallness of `ε̂_n` against `c₈`, of the tail
-`C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂_n` against `ϑ_n`, of the numbers of `prop:boundary-change` and of
-`ε' = 2 L² (1 + κ_s) ε̂_n` against the number of the reference families, at the couplings of a tube
-with `γ` small, are not yet derived. -/
-theorem _root_.CoreLean.WilsonLoop.RunData.exists_isStepNumbers (hG : G.LieInput) {r : ℝ}
-    (hr : G.IsLogRadius r) :
+log radius (Core `lem:lie-algebra`, `lem:logarithm`), connected (the case of a step of
+`thm:fluctuation-coordinates`, `HistoryTests.exists_isStepReferenceFamily`, asks it), there are
+constants of the construction, `γ` small, with a tube setting of at least one step which has a
+history (so that neither quantifier below is vacuous), such that every tube setting of them has
+run data of the tube whose numbers satisfy the hypotheses of the step at every order of every
+history.  [WL] fixes the constants other than `γ` (Appendix A) and then takes `γ` small in the
+sense of `thm:densities`; `ParameterConstants` holds `γ` with the conditions `eq:gamma-conditions`
+and `eq:gamma-depth` on it, so the constants are asked for together.  `sorry`: the numbers of
+`thm:minimiser` and `lem:old-tests` for the group, and the smallness of `ε̂_n` against `c₈`, of
+the tail `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂_n` against `ϑ_n`, of the numbers of `prop:boundary-change`
+and of `ε' = 2 L² (1 + κ_s) ε̂_n` against the number of the reference families, at the couplings
+of a tube with `γ` small, are not yet derived. -/
+theorem _root_.CoreLean.WilsonLoop.RunData.exists_isStepNumbers [ConnectedSpace G.carrier]
+    (hG : G.LieInput) {r : ℝ} (hr : G.IsLogRadius r) :
     ∃ (L' : ℕ) (PC' : ParameterConstants L'),
       (∃ S' : PC'.TubeSetting, 1 ≤ S'.k ∧ ∃ x, S'.tube.IsHistory S'.K S'.k x) ∧
       ∀ S' : PC'.TubeSetting, ∃ 𝔇 : RunData S'.cubeSystem G, S'.IsRunData 𝔇 ∧
