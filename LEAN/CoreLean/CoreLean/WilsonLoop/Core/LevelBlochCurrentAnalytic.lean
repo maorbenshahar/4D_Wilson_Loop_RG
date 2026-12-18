@@ -43,13 +43,14 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 namespace ZeroCouplingSetting
 
 /-- **The term of the current on a coset is real analytic at `U(B)`** (Supplement
-`S-eq:current-term` on the cosets, `S-prop:one-loop-window`, Step 1: "`𝒥^{(j)}_𝒪` … real-analytic at
-`B = 0` on a coset `𝒪 ≠ ℤp`"): in the regime, on every torus of the chain which admits the step
-`n + 1`, along every continuous real linear family `x ↦ ℓ x` of fields of `T^{(n+1)}`, for every
-finite group `H` acting on `T^{(n+1)}` by the translations `θ` and every character `ψ₀` of `H`
-whose kernel `T_p` fixes every `ℓ x`, on every block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp`, at every level
-`j ≤ n` and for every family `φ` of translations of the lattices `T^{(i+1)}` of the
-normalisations, `x ↦ 𝒥^{(j)}_𝒪(U(ℓ x))` (`levelBlochCurrentTerm`) is real analytic at `0`.
+`S-eq:current-term` on the cosets, `S-prop:one-loop-window`, Step 1; `S-sec:symbols`, "Cosets":
+"the operators are real-analytic functions of the link variables"): in the regime, on every torus
+of the chain which admits the step `n + 1`, along every continuous real linear family `x ↦ ℓ x`
+of fields of `T^{(n+1)}`, for every finite group `H` acting on `T^{(n+1)}` by the translations `θ`
+and every character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x`, on every block
+`O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp`, at every level `j ≤ n` and for every family `φ` of translations of
+the lattices `T^{(i+1)}` of the normalisations, `x ↦ 𝒥^{(j)}_𝒪(U(ℓ x))` (`levelBlochCurrentTerm`)
+is real analytic at `0`.
 
 The term is `log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` (`levelBlochCurrentTerm_eq`): the logarithm of
 the normalisation is analytic

@@ -307,11 +307,10 @@ end Level
 
 /-! ### The term of the current, a function of the level which its symbols read -/
 
-/-- **The term of the current, read on the level `j + 1`, is of class `C²` at `0`** (Supplement
-`S-prop:current-total`, "The lift", and `S-lem:level-lift`(iv), the hypothesis that `𝔣_{j+1}` is
-twice continuously differentiable near `0`): in the regime, on every torus of the chain which admits
-the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`.  It is even real
-analytic at `0`.
+/-- **The term of the current, read on the level `j + 1`, is real analytic at `0`** (Supplement
+`S-prop:current-total`, "The lift"; `S-sec:symbols`, "Cosets": "the operators are real-analytic
+functions of the link variables"): in the regime, on every torus of the chain which admits the step
+`n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`.
 
 Near `0` the configuration `U^L_{j+1}(B')` of the level is that of the last level of the torus
 `𝕋_{m+n-j}` of the chain of the step `j + 1`, which has the same lattice `T^{(j+1)}`, transported
@@ -322,37 +321,57 @@ through `levelTranslationHomCast`).  The average `⟨B'⟩_p` over the translati
 the function is a sum of terms of the current of the last level of `𝕋_{m+n-j}` along a continuous
 linear family of fields fixed by `T_p` (`fieldEquiv_translation_kerAverage`), each real analytic at
 `0` (`eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig`). -/
-theorem contDiffAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
+theorem eventually_analyticAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
-          ContDiffAt ℝ 2 (P.windowLevelCurrentTerm n m q j hj) 0 := by
+          AnalyticAt ℝ (P.windowLevelCurrentTerm n m q j hj) 0 := by
   filter_upwards [eventually_levelLandauConfig_eq_cast,
     eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig] with P hL hA n m hm q j hj
   set E := LieSpace G.lieInput_of_compactSpace
-  have e := Scales.cellNum_torusChain_add_sub (L := L) (hL := P.odd_L) (h3 := P.three_le_L)
+  have hcell := Scales.cellNum_torusChain_add_sub (L := L) (hL := P.odd_L) (h3 := P.three_le_L)
     (e := P.e) (m := m) hj (j + 1)
   -- the average over `L^{n-j}(T_p)`, read on the top lattice of `𝕋_{m+n-j}`
   let ℓ : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → E) →L[ℝ]
       (Fin 4 × Site ((P.chainScales j (m + (n - j))).cellNum (j + 1)) → E) :=
     (kerAverage E (P.levelTranslationHomCast n m j hj) (planeWave q)).comp
-      (ContinuousLinearMap.pi fun b ↦ ContinuousLinearMap.proj (Site.bondCastEquiv e b))
+      (ContinuousLinearMap.pi fun b ↦ ContinuousLinearMap.proj (Site.bondCastEquiv hcell b))
   have hℓ (x) : ℓ x = kerAverage E (P.levelTranslationHom n m j) (planeWave q) x ∘
-      Site.bondCastEquiv e := (kerAverage_comp_bondCastEquiv E e _ _ x).symm
-  refine ContDiffAt.congr_of_eventuallyEq (AnalyticAt.contDiffAt <|
+      Site.bondCastEquiv hcell := (kerAverage_comp_bondCastEquiv E hcell _ _ x).symm
+  -- the terms of the current of the last level of `𝕋_{m+n-j}` along `ℓ`
+  have hA' : AnalyticAt ℝ (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
+      P.levelBlochCurrentTerm j (m + (n - j))
+        (fun i ↦ (P.levelTranslationHom j (m + (n - j)) i).comp
+          (P.levelTranslationHomCast n m j hj))
+        (fun i ↦ (P.towerTranslationHom j (m + (n - j)) i).comp
+          (P.levelTranslationHomCast n m j hj)) (planeWave q)
+        (P.chainLandauConfig j (m + (n - j)) (ℓ B)) j O) 0 :=
     Finset.analyticAt_fun_sum _ fun O hO ↦ hA j (m + (n - j)) (hm.torusChain_add_sub hj) ℓ
       (fun i ↦ (P.levelTranslationHom j (m + (n - j)) i).comp (P.levelTranslationHomCast n m j hj))
       (P.levelTranslationHomCast n m j hj) (planeWave q)
-      (fun x y hy ↦ fieldEquiv_translation_kerAverage hy _) O hO j le_rfl) ?_
+      (fun x y hy ↦ fieldEquiv_translation_kerAverage hy _) O hO j le_rfl
   -- near `0`, the change of chain, term by term
   have ht : Tendsto (kerAverage E (P.levelTranslationHom n m j) (planeWave q)) (𝓝 0) (𝓝 0) :=
     (kerAverage E _ _).continuous.tendsto' 0 0 (map_zero _)
+  refine hA'.congr ?_
   filter_upwards [ht.eventually (hL n m j hj)] with B hB
   rw [windowLevelCurrentTerm, hB]
   refine sum_congr rfl fun O _ ↦ ?_
   rw [hℓ]
   simpa only [AddMonoidHom.comp_id] using
-    P.levelBlochCurrentTerm_cast (AddMonoidHom.id _) (planeWave q) O hj _
+    (P.levelBlochCurrentTerm_cast (AddMonoidHom.id _) (planeWave q) O hj _).symm
+
+/-- **The term of the current, read on the level `j + 1`, is of class `C²` at `0`** (Supplement
+`S-prop:current-total`, "The lift", and `S-lem:level-lift`(iv), the hypothesis that `𝔣_{j+1}` is
+twice continuously differentiable near `0`), being real analytic there
+(`eventually_analyticAt_windowLevelCurrentTerm`). -/
+theorem contDiffAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+          ContDiffAt ℝ 2 (P.windowLevelCurrentTerm n m q j hj) 0 := by
+  filter_upwards [eventually_analyticAt_windowLevelCurrentTerm] with P hA n m hm q j hj
+  exact (hA n m hm q j hj).contDiffAt
 
 /-- **The term of the current, read on the level `j + 1`, is invariant under the constant gauge
 transformations** (Supplement `S-prop:current-total`, "The lift": "the functional `𝒥^{(j)}` is
