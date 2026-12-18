@@ -29,8 +29,10 @@ unique (`HasFibreSymbol.unique`), so every such symbol is onto
 * `ZeroCouplingSetting.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one`,
   `ZeroCouplingSetting.isIntertwiningMap_translation_complexAdjointSeqComp_chainLevelStep_one`: the
   complex extensions of `Q_j(1)` and `Q_j(1)ᵀ` commute with the translations of `T^{(n+1)}`.
-* `ZeroCouplingSetting.surjective_of_hasFibreSymbol_chainLevelStep_one` (sorried): a continuous
-  periodic symbol of a step is onto at every momentum.
+* `ZeroCouplingSetting.exists_rightInverse_chainLevelStep_one` (sorried): a step has a right
+  inverse commuting with the translations, with a continuous periodic symbol.
+* `ZeroCouplingSetting.surjective_of_hasFibreSymbol_chainLevelStep_one`: so a continuous periodic
+  symbol of a step is onto at every momentum.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_seqComp_chainLevelStep_one`: `Q_j(1)` has a
   continuous periodic symbol along the chain, onto at every momentum.
 * `ZeroCouplingSetting.surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one`: every continuous
@@ -105,19 +107,41 @@ end Translations
 
 /-! ### The symbol of the averages -/
 
-/-- **The symbol of a step is onto at every momentum** (Supplement `S-eq:linear-setting`, "`Q` is
-onto", read on the symbols): a continuous symbol `σ` of the step `Q̃_j(1)`, `j ≤ n`, along the
-chain, periodic modulo `2πℤ^4`, is onto at every `p`.
+/-- **The step `Q̃_j(1)` has a right inverse with a symbol** (Supplement `S-eq:linear-setting`,
+"`Q` is onto", read on the symbols; `S-sec:symbols`, "Symbols" and "Cosets"): for `j ≤ n`, on
+every torus of the chain the complex extension of `Q̃_j(1)` has a right inverse `R_m`, which
+eventually commutes with the translations of `T^{(n+1)}` and has a continuous symbol `r`, periodic
+modulo `2πℤ^4`, from the cells of the bonds of the level `j + 1` to those of the level `j`.
 
-The expected proof: the compression of the face spread is a right inverse of `Q̃_j(1)` on every
-torus (`MultiscaleAverages.Qstep_one_faceSpread`, `MultiscaleAverages.faceSpread_mem_lie`), commutes
-with the translations, and its transpose is a stencil followed by a decimation, with a
-finitely supported limit kernel (`hasLimitKernel_funLeft_comp_stencilOp`); so it has a continuous
-periodic symbol (`HasLimitKernel.hasFibreSymbol`, `HasFibreSymbol.adjoint`), and `σ` is onto
-(`HasFibreSymbol.surjective_of_comp_eq_id`).  Checked numerically on a two-dimensional analogue
-of the definitions.
+The expected proof: `R_m` is the complex extension of the compression of the face spread, a right
+inverse of `Q̃_j(1)` (`MultiscaleAverages.Qstep_one_faceSpread`,
+`MultiscaleAverages.faceSpread_mem_lie`), which commutes with the translations; its transpose is
+a stencil followed by a decimation, with a finitely supported limit kernel
+(`exists_hasLimitKernel_funLeft_comp_stencilOp`), so it has a continuous periodic symbol
+(`HasLimitKernel.hasFibreSymbol`, `HasFibreSymbol.adjoint`).  Checked numerically on a
+two-dimensional analogue of the definitions.
 
 **Sorried**: the symbol of the face spread is not formalised. -/
+theorem exists_rightInverse_chainLevelStep_one (n j : ℕ) (hj : j ≤ n) :
+    ∃ (R : ∀ m, (Fin 4 × Site (P.levelSize n m (j + 1)) → 𝔤ᶜ) →ₗ[ℂ]
+        (Fin 4 × Site (P.levelSize n m j) → 𝔤ᶜ))
+      (r : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))) → 𝔤ᶜ) →ₗ[ℂ]
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)),
+      HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m (j + 1) (by omega))
+        (fun m ↦ P.towerBondChart n m j (by omega)) R r ∧
+      (∀ᶠ m in atTop, (translation ℂ 𝔤ᶜ (Fin 4 → ZMod ((P.chainScales n m).cellNum (n + 1)))
+          (Fin 4 × Site (P.levelSize n m (j + 1)))).IsIntertwiningMap
+        (translation ℂ 𝔤ᶜ (Fin 4 → ZMod ((P.chainScales n m).cellNum (n + 1)))
+          (Fin 4 × Site (P.levelSize n m j))) (R m)) ∧
+      (∀ m, P.complexChainLevelStep n m 1 j ∘ₗ R m = LinearMap.id) ∧
+      Continuous r ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, r (p + ℓ) = r p := by
+  sorry
+
+/-- **The symbol of a step is onto at every momentum** (Supplement `S-eq:linear-setting`, "`Q` is
+onto", read on the symbols): a continuous symbol `σ` of the step `Q̃_j(1)`, `j ≤ n`, along the
+chain, periodic modulo `2πℤ^4`, is onto at every `p`.  The step has a right inverse with a
+continuous periodic symbol `r` (`exists_rightInverse_chainLevelStep_one`), so `σ(p) r(p) = 1`
+(`HasFibreSymbol.surjective_of_comp_eq_id`). -/
 theorem surjective_of_hasFibreSymbol_chainLevelStep_one (n j : ℕ) (hj : j ≤ n)
     {σ : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))) → 𝔤ᶜ)}
@@ -127,9 +151,9 @@ theorem surjective_of_hasFibreSymbol_chainLevelStep_one (n j : ℕ) (hj : j ≤ 
     (hc : Continuous σ)
     (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, σ (p + ℓ) = σ p)
     (p : EuclideanSpace ℝ (Fin 4)) : Function.Surjective (σ p) := by
-  have _ := @surjective_seqComp_chainLevelStep_one
-  have _ := @HasFibreSymbol.surjective_of_comp_eq_id.{0, 0, 0, 0, 0, 0, 0}
-  sorry
+  obtain ⟨R, r, hr, hRi, hTR, hrc, hrp⟩ := P.exists_rightInverse_chainLevelStep_one n j hj
+  exact hσ.surjective_of_comp_eq_id (P.tendsto_chainScales_cellNum n (n + 1)) hr hRi
+    (.of_forall hTR) hc hrc hper hrp p
 
 /-- **The `j`-fold average `Q_j(1)` has a symbol along the chain** (Supplement `S-sec:symbols`,
 "Symbols": at `U = 1` the fibre of each operator is its infinite-volume symbol), for every
@@ -189,6 +213,8 @@ theorem surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one (n j : ℕ) (hj 
     (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, q (p + ℓ) = q p)
     (p : EuclideanSpace ℝ (Fin 4)) : Function.Surjective (q p) := by
   obtain ⟨q₀, hq₀, hc₀, hper₀, hsurj₀⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
+  have : Module.Free ℂ ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := inferInstance
   have := IsModuleTopology.t2Space ℂ
     ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))

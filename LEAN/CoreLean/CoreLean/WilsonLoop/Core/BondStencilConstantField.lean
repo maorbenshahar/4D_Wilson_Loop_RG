@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
+import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
@@ -294,8 +295,9 @@ end Leibniz
 
 /-- **Continuous symbols are determined by their values at the momenta of the tori**: if `f` and
 `g` are continuous for every linear form (`WeaklyContDiff ℂ 0`) and agree at the momenta `2πm/K`,
-`m ∈ ℤ^ι`, of the characters of all the tori `(ℤ/K)^ι`, they agree: every momentum is the limit of
-`2π⌊Kp/2π⌉/K` (`tendsto_toLp_two_pi_mul_div`), and the linear forms separate the points. -/
+`m ∈ ℤ^ι`, of the characters of all the tori `(ℤ/K)^ι`, they agree: the linear forms separate the
+points, and continuous functions agreeing on the lattices `(2π/K) ℤ^ι` are equal
+(`eq_of_eventually_eqOn_torusMomenta`). -/
 theorem WeaklyContDiff.eq_of_forall_toLp_two_pi_mul_div {ι M : Type*} [Fintype ι] [AddCommGroup M]
     [Module ℂ M] {f g : EuclideanSpace ℝ ι → M} (hf : WeaklyContDiff ℂ 0 f)
     (hg : WeaklyContDiff ℂ 0 g)
@@ -305,12 +307,15 @@ theorem WeaklyContDiff.eq_of_forall_toLp_two_pi_mul_div {ι M : Type*} [Fintype 
   rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff ℂ]
   intro φ
   rw [map_sub, sub_eq_zero]
-  have hx := tendsto_toLp_two_pi_mul_div (x := p) (C := 1 / 2)
-    (w := fun (K : ℕ+) i ↦ round (K * p i / (2 * π))) fun K i ↦ by
-      rw [abs_sub_comm]; exact abs_sub_round _
-  exact tendsto_nhds_unique
-    ((((hf φ).continuous.tendsto p).comp hx).congr fun K ↦ by simp only [comp_apply, h])
-    (((hg φ).continuous.tendsto p).comp hx)
+  refine congrFun (eq_of_eventually_eqOn_torusMomenta (K := fun K : ℕ+ ↦ (K : ℕ))
+    tendsto_PNat_val_atTop_atTop (hf φ).continuous (hg φ).continuous
+    (.of_forall fun K x hx ↦ ?_)) p
+  choose m hm using EuclideanSpace.mem_cubicLattice.1 hx
+  have hx : x = WithLp.toLp 2 fun i ↦ 2 * π * m i / K := by
+    ext i
+    rw [← hm i]
+    ring
+  rw [hx, h]
 
 /-- **The plane wave of an integer vector of momenta**: on the torus `(ℤ/K)^4` the plane wave of
 the label of `m ∈ ℤ⁴` is `u ↦ e^{ip·u}` on the integer vectors, at the momentum `p = 2πm/K` itself

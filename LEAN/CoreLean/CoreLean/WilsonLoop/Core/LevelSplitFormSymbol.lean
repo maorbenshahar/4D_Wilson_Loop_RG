@@ -31,8 +31,8 @@ invertibility of the symbol `Δ⁰(p)` of `S-prop:top-level` (c) on the transver
 the whole space.  The symbol of `S̃_j(1)` is `q F⁻¹ q^*`, with the symbols `q` of the average
 `Q_j(1)` and `F` of the Feynman operator of the cosets
 (`exists_isTorusSymbolAlong_cosetLevelCovariance_one`); its positivity rests on the surjectivity
-of `q(p)`, which rests on that of the symbols of the steps, the remaining gap
-(`surjective_of_hasFibreSymbol_chainLevelStep_one`).
+of `q(p)`, which rests on that of the symbols of the steps, whose remaining gap is a right
+inverse of the steps with a symbol (`exists_rightInverse_chainLevelStep_one`).
 
 The fibres of composites, inverses and sums are composites, inverses and sums of fibres for the
 operators which commute with all the translations of `T^{(n+1)}`: at `U = 1` the operators of the
@@ -218,7 +218,7 @@ the coset `ℤq`: at `U = 1` it is `𝐇(1) + D(1) D(1)ᵀ + Q₀`, the Laplacia
 `p ≢ 0` (`isPosDef_levelFeynmanSymbol`), so that `F⁻¹` is the symbol of `Δ̃(1)⁻¹`
 (`IsTorusSymbolAlong.blochFibre_ringInverse`).  The symbol of the composite is the composite of
 the symbols (`IsTorusSymbolAlong.blochFibre_comp`), and `q F⁻¹ q^* = (q^*)^* F⁻¹ q^*` is positive
-definite since `q(p)` is onto (`surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one`), so that
+definite since `q(p)` is onto (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), so that
 `q(p)^*` is injective (`RealForm.IsPosDef.adjoint_comp_comp`). -/
 theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j ≤ n + 1) :
     ∃ s : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
@@ -229,8 +229,7 @@ theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j �
         (fun p' _ ↦ s p') ∧
       ∀ p, 0 < momentumDist p →
         (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p) := by
-  obtain ⟨q, hq, hc, hper, -⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
-  have hsurj := P.surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one n j hj hq hc hper
+  obtain ⟨q, hq, hc, hper, hsurj⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
   have hreg (x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))
       (hx : x ∈ torusSymbolRegularSet {0}) : 0 < momentumDist x.1 :=
     momentumDist_fst_pos_of_mem_torusSymbolRegularSet (Finset.mem_singleton_self 0) hx
