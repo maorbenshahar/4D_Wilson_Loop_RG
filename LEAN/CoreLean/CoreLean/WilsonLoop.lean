@@ -82,6 +82,7 @@ import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.BlochLevelZero
 import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
+import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 import CoreLean.WilsonLoop.Core.BlockAverageLocality

@@ -238,8 +238,7 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} 
 /-- **The data of a step on the torus are in the real regime at `U^u` iff they are at `U`** (Core
 `lem:average`(iii), `thm:unit-lattice`(iv), `eq:current-covariance`), for every gauge
 transformation `u` of `T^{(0)}` with values in `G`: the data at `U^u` are the transformed data
-(`DomainSeq.stepData_gauge`, `current_gauge_of_mem_carrier`), and
-`UnitFormData.isRealRegime_gauge_iff`. -/
+(`torusUnitData_gauge`), and `UnitFormData.isRealRegime_gauge_iff`. -/
 theorem isRealRegime_torusUnitData_gauge_iff {U : Config N S.size}
     {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier) :
     (torusUnitData hG S e he R r n hn (U.gauge u)).IsRealRegime hG ↔
@@ -247,8 +246,7 @@ theorem isRealRegime_torusUnitData_gauge_iff {U : Config N S.size}
   have hk : (torusUnitData hG S e he R r n hn U).n ≤ (torusUnitData hG S e he R r n hn U).S.k := by
     change n ≤ S.k
     omega
-  rw [torusUnitData, torusUnitData, current_gauge_of_mem_carrier _ hG U hu,
-    DomainSeq.stepData_gauge]
+  rw [torusUnitData_gauge hG hu]
   exact UnitFormData.isRealRegime_gauge_iff hG (fun _ ↦ hu _) hk
 
 end WilsonLoop

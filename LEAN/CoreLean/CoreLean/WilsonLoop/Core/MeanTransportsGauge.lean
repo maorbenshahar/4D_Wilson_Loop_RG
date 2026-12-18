@@ -23,6 +23,8 @@ loops of the averages, which a unitary gauge transformation conjugates (upstream
   a pair are means at the transformed pair iff they are at the pair.
 * `CoreLean.WilsonLoop.UnitFormData.hasMeanTransports_gauge_iff`: the same for the data of the form
   of the unit lattice, with the transports of `V^{(n)}` at the sites of `𝐆^{(2)}`.
+* `CoreLean.WilsonLoop.torusUnitData_gauge`: the data of a step on the torus at `U^u` are the
+  transformed data.
 * `CoreLean.WilsonLoop.hasMeanTransports_torusUnitData_gauge_iff`: the same for the data of a step
   on the torus at `U^u` and at `U`.
 
@@ -179,11 +181,34 @@ end UnitFormData
 variable {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤ S.mT}
   {R : ℕ} [NeZero R] {r : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
 
+/-- **The data of a step on the torus at `U^u` are the transformed data** (Core
+`lem:average`(iii), `eq:current-covariance`), for every gauge transformation `u` of `T^{(0)}` with
+values in `G`, `u` read on upstream's fine lattice of the old sequence
+(`DomainSeq.stepData_gauge`, `current_gauge_of_mem_carrier`). -/
+theorem torusUnitData_gauge {U : Config N S.size} {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.carrier) :
+    torusUnitData hG S e he R r n hn (U.gauge u) =
+      (torusUnitData hG S e he R r n hn U).gauge fun y ↦
+        u (y.cast ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n).symm) := by
+  change (DomainSeq.torus S e he R (n + 1) hn).stepData r n hn (U.gauge u)
+    (current (S.spacing 0 : ℂ) hG (U.gauge u)) = _
+  rw [current_gauge_of_mem_carrier _ hG U hu]
+  exact DomainSeq.stepData_gauge _ r n hn U _ u
+
+/-- **The values of a gauge transformation at the sites of `T^{(n)}` of the data of a step on the
+torus are its values at the centres of the cells of the order `n`** (`Scales.unitGauge`,
+`DomainSeq.siteGauge_stepData`). -/
+theorem siteGauge_torusUnitData (U : Config N S.size)
+    (u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    (torusUnitData hG S e he R r n hn U).siteGauge
+        (fun y ↦ u (y.cast ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n).symm)) =
+      S.unitGauge n hn u :=
+  DomainSeq.siteGauge_stepData _ r n hn U _ u
+
 /-- **The transports read by the form of a step on the torus are means at `U^u` iff they are at
 `U`** (Core `def:unit-form`, `lem:average`(iii), `lem:group-mean`, `eq:current-covariance`), for
 every gauge transformation `u` of `T^{(0)}` with values in `G`: the data at `U^u` are the
-transformed data (`DomainSeq.stepData_gauge`, `current_gauge_of_mem_carrier`), and
-`UnitFormData.hasMeanTransports_gauge_iff`. -/
+transformed data (`torusUnitData_gauge`), and `UnitFormData.hasMeanTransports_gauge_iff`. -/
 theorem hasMeanTransports_torusUnitData_gauge_iff {U : Config N S.size}
     {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier) :
     (torusUnitData hG S e he R r n hn (U.gauge u)).HasMeanTransports ↔
@@ -191,8 +216,7 @@ theorem hasMeanTransports_torusUnitData_gauge_iff {U : Config N S.size}
   have hk : (torusUnitData hG S e he R r n hn U).n ≤ (torusUnitData hG S e he R r n hn U).S.k := by
     change n ≤ S.k
     omega
-  rw [torusUnitData, torusUnitData, current_gauge_of_mem_carrier _ hG U hu,
-    DomainSeq.stepData_gauge]
+  rw [torusUnitData_gauge hG hu]
   exact UnitFormData.hasMeanTransports_gauge_iff (fun _ ↦ hu _) hk
 
 end WilsonLoop

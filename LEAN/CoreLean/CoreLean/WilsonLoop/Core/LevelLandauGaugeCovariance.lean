@@ -182,16 +182,16 @@ theorem eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm
               (fun i ↦ (P.towerTranslationHom n m i).comp φ) ψ₀
               (P.levelLandauConfig n m j hj B) j O := by
   filter_upwards [eventually_levelLandauConfig_logField_gauge,
-    eventually_stepTransportsGood_levelLandauConfig, eventually_isGField_levelLandauConfig,
+    eventually_stepTransportsGood_levelLandauConfig,
     eventually_isRealRegime_levelUnitData_levelLandauConfig]
-    with P hcov hS hU hR n m hm j hj H _ _ φ ψ₀ O
+    with P hcov hS hR n m hm j hj H _ _ φ ψ₀ O
   have ht : Tendsto (Prod.fst : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       LieSpace G.lieInput_of_compactSpace) × (Site ((P.chainScales n m).cellNum (j + 1)) →
         G.carrier) → _) (𝓝 (0, 1)) (𝓝 0) :=
     continuous_fst.tendsto' _ _ rfl
   filter_upwards [hcov n m hm j hj (ψ₀.ker.map ((P.levelTranslationHom n m j).comp φ)),
-    ht.eventually (hS n m j hj), ht.eventually (hU n m hm j hj), ht.eventually (hR n m hm j hj)]
-    with x hc hSx hUx hRx hA hg
+    ht.eventually (hS n m j hj), ht.eventually (hR n m hm j hj)]
+    with x hc hSx hRx hA hg
   obtain ⟨u, hu, he⟩ := hc hA hg
   -- the periodicity of `Ad_u` under the lifts of `T_p`
   have hu' : ∀ t ∈ ψ₀.ker, ∀ z, LieSpace.adHom G.lieInput_of_compactSpace
@@ -204,7 +204,7 @@ theorem eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm
   rw [he]
   refine P.levelBlochCurrentTerm_gauge _ _ ψ₀ hj u hSx
     (fun i hi t ht x ↦ P.adHom_ups_towerTranslationHom φ ψ₀ hu' (by omega) t ht x) O ?_
-  refine P.levelBlochLogNormalisation_gauge hj _ ψ₀ u (fun t ht z ↦ ?_) hUx hRx O
+  refine P.levelBlochLogNormalisation_gauge hj _ ψ₀ u (fun t ht z ↦ ?_) hRx.hasMeanTransports O
   rw [AddMonoidHom.comp_apply, P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ (φ t)]
   exact hu' t ht z
 
