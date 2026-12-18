@@ -292,6 +292,18 @@ theorem exists_posDef_torusGaussForm [ConnectedSpace G.carrier] (L : ℕ) :
 
 /-! ### The reference field of the step -/
 
+omit [NeZero N] [NeZero R] in
+/-- **At a minimal configuration of its averages, the reference field of the step is `M^n U`**
+(Core, `def:step-setting`(iii), `eq:evaluation-field`): if `U_{n+1}(M^{n+1} U) = U`, the field
+`V^{(n)} = M^n U_{n+1}(M^{n+1} U)` (`torusReference`) is `M^n U`, read on the unit lattice of
+`T^{(n+1)}`. -/
+theorem torusReference_fieldAverage {n : ℕ} (hn : n + 1 ≤ S.k) {U : GField G S.size}
+    (hU : torusAverageMinimiser hr hG S e he R a₀v a₁v (n + 1) hn U = U) :
+    torusReference hr hG S e he R a₀v a₁v n hn (fieldAverage S hr (n + 1) hn U) =
+      (fieldAverage S hr n (by omega) U).cast (S.L_mul_cellNum_succ (by omega)).symm := by
+  rw [torusReference, evaluationField, ← torusBackground_of_ne_zero hr hG S e he R a₀v a₁v hn
+    n.succ_ne_zero, ← torusAverageMinimiser, hU]
+
 variable (hG) in
 /-- **At the regular configurations of a level, the reference field of the step is a setting of the
 coordinates** (Core, `prop:unit-linearising`(iv), the case of a step): there is a number `β > 0`,
@@ -316,11 +328,7 @@ theorem exists_isCoordinateSetting_torusReference (hr : G.IsLogRadius r) (L : �
     exact (Data.ofLayer_same _ _).symm
   have hset := h hr hS D hRM hn (fun _ _ ↦ subset_univ _) hG hα hαβ hU.2 hUV
   rw [SupportField.extend_restrict_univ] at hset
-  have href : torusReference hr hG S e he R a₀v a₁v n hn (fieldAverage S hr (n + 1) hn U) =
-      (fieldAverage S hr n (by omega) U).cast (S.L_mul_cellNum_succ (by omega)).symm := by
-    rw [torusReference, evaluationField, ← torusBackground_of_ne_zero hr hG S e he R a₀v a₁v hn
-      n.succ_ne_zero, ← torusAverageMinimiser, hU.1]
-  rw [href]
+  rw [torusReference_fieldAverage hn hU.1]
   exact isCoordinateSetting_self_iff.2 hset.near
 
 /-! ### The average of the step and the factor of the central bonds -/

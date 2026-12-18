@@ -72,6 +72,12 @@ structure MoveBound (a₀ : ℂ) (U : Config N n) (A : Form1 N n) (a ρ : ℝ) :
   /-- The second differences `D_U^*D_U A`, in the units of `a³`. -/
   norm_Ds2_D1_le : ∀ μ x, a ^ 3 * ‖Ds2 a₀ U (D1 a₀ U A) μ x‖ ≤ ρ
 
+/-- The size of a move is monotone in `ρ`. -/
+theorem MoveBound.mono {a₀ : ℂ} {U : Config N n} {A : Form1 N n} {a ρ ρ' : ℝ}
+    (h : MoveBound a₀ U A a ρ) (hρ : ρ ≤ ρ') : MoveBound a₀ U A a ρ' :=
+  ⟨fun μ x ↦ (h.norm_le μ x).trans hρ, fun μ ν x ↦ (h.norm_Dfw_le μ ν x).trans hρ,
+    fun μ x ↦ (h.norm_Ds2_D1_le μ x).trans hρ⟩
+
 /-! ### The plaquettes and the current of a moved gauge field -/
 
 section Moved

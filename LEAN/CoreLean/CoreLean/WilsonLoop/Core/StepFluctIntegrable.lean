@@ -65,8 +65,10 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   `def:pair-space` at the critical configurations).  Its analytic fields are proved from the
   regularity with constants uniform in the logarithm radius `r` where a block size is needed, the
   regime not controlling `r`; what is open is the form of the moved minimiser
-  (`eventually_chainMovedMinimiser_critical`, `eventually_chainMovedMinimiser_eq_gauge_move`,
-  `Core/ChainRegularLevel.lean`) and the measurability of the exponents.
+  (`eventually_chainMovedMinimiser_critical`, `Core/ChainRegularLevel.lean`, and the minimal
+  configuration of moved data,
+  `MinimiserConstants.IsMinimalOrbit.exists_torusBackground_move_eq_gauge`) and the measurability
+  of the exponents.
 * **The measurability of the integrals of the earlier steps** in their data is that of an integral
   against the Gaussian measures of a measurable family of forms
   (`Measurable.integral_gaussianOfForm`); `eventually_measurable_chainMovedExponent` attaches

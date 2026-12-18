@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Core.LevelMinimiserData
 import CoreLean.WilsonLoop.Core.RegularFieldsMove
+import CoreLean.WilsonLoop.Core.TorusMovedBackground
+import CoreLean.WilsonLoop.Core.TorusMovedField
 import CoreLean.WilsonLoop.Core.TorusRegularLevel
 import CoreLean.WilsonLoop.GaugeGroup.Connected
 
@@ -38,10 +40,12 @@ the fluctuations keep the configurations regular and that the minimal configurat
 * Sorried: `ZeroCouplingSetting.eventually_chainMovedMinimiser_critical` (Core
   `thm:background-field`(iii), `def:minimal`): the moved minimiser is the minimal configuration of
   its averages.
-* Sorried: `ZeroCouplingSetting.eventually_chainMovedMinimiser_eq_gauge_move` (Core
+* `ZeroCouplingSetting.eventually_chainMovedMinimiser_eq_gauge_move` (Core
   `thm:fluctuation-coordinates`(i), `thm:background-field`(ii)–(iii)): the moved minimiser is a
   gauge transform of `e^{ia₀𝓗} U_j(M^j U)`, with `𝓗` of size `O(t)` in the norm of
-  `eq:background-bounds`.
+  `eq:background-bounds`, from the field of the fluctuation (`exists_torusMovedField_eq_move`)
+  and the minimal configuration of moved data
+  (`MinimiserConstants.IsMinimalOrbit.exists_torusBackground_move_eq_gauge`, sorried).
 
 ## References
 
@@ -51,7 +55,7 @@ the fluctuations keep the configurations regular and that the minimal configurat
 -/
 
 open Filter
-open scoped Topology
+open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -120,23 +124,20 @@ theorem eventually_chainMovedMinimiser_critical [ConnectedSpace G.carrier] :
 /-- **The moved minimiser is a gauge transform of `e^{ia₀𝓗} U_j(M^j U)`** (Core,
 `thm:fluctuation-coordinates`(i), `thm:background-field`(ii)–(iii), `eq:moved-minimiser`,
 `eq:background-bounds`), in the regime, for a connected group: there are numbers `C > 0` and
-`c > 0` such that on every
-torus of the chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1`, for every regular
-configuration `U` of the level `j + 1` with the constant `c`, the moved minimiser `U_j(A)` of every
-fluctuation with `g ‖A(b)‖ ≤ t ≤ c` is `(e^{ia₀𝓗}U₀)^w`, `U₀ = U_j(M^j U)`, for a gauge
-transformation `w` and a form `𝓗` with values in `𝔤` of the size `C t` at `U₀` in the units of the
-spacing `a_j` (`MoveBound`: `a_j|𝓗| ≤ Ct`, `a_j²|∇_{U₀}𝓗| ≤ Ct` and `a_j³|D^*D𝓗| ≤ Ct`).
+`c > 0` such that on every torus of the chain which admits the step `n + 1`, at every level
+`j + 1 ≤ n + 1`, for every regular configuration `U` of the level `j + 1` with the constant `c`, the
+moved minimiser `U_j(A)` of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` is `(e^{ia₀𝓗}U₀)^w`,
+`U₀ = U_j(M^j U)`, for a gauge transformation `w` and a form `𝓗` with values in `𝔤` of the size
+`C t` at `U₀` in the units of the spacing `a_j` (`MoveBound`: `a_j|𝓗| ≤ Ct`,
+`a_j²|∇_{U₀}𝓗| ≤ Ct` and `a_j³|D^*D𝓗| ≤ Ct`).
 
-**Open.**  `U_j(A) = U_j(e^{iB'} M^j U)`, `B' = B'(gA)` the coordinate of the fluctuation at the
-reference field `V^{(j)} = M^j U` (`torusReference`), with `‖B'‖_∞ ≤ C_{fc} t`
-(`thm:fluctuation-coordinates`(i), `IsCoordinateSetting.norm_lieForm_linearisedField_le` for its
-linear part).  The data `M^j U` are regular with a small constant
-(`DomainSeq.isRegularData_torus_ofLayer_fieldAverage`), with the minimal configuration `U₀`, and
-`thm:background-field`(ii)–(iii) at `V₀ = M^j U`, `B = B'` gives
-`U(B') = (e^{ia₀𝓗(𝔟_{B'})}U₀)^{w_{B'}}` with `‖𝓗‖_{∞,*} + ‖D^*D𝓗‖_{∞,(-3)} ≤ B₆‖B'‖_∞`
-(`eq:background-bounds`; on the torus sequence of the order `j` every site is in the layer `j`,
-of the spacing `a_j`), in the orbit of `U_j(A)` by `thm:minimiser`(ii).  The theorem on the
-retained sequences is `CoreLean.RetainedVariational.exists_backgroundField`. -/
+`U_j(A) = U_j(e^{iB'} M^j U)` with `‖B'‖_∞ ≤ C_fc t` (`exists_torusMovedField_eq_move`,
+`thm:fluctuation-coordinates`(i)); the data `M^j U` are regular with the constant `2c`, `U` being
+regular for the order `j` (`regularFields_torus_succ_subset`,
+`DomainSeq.isRegularData_torus_ofLayer_fieldAverage`); and the minimal configuration of the moved
+data is `(e^{ia₀𝓗}U_j(M^j U))^w` with `𝓗` of the size `B₆‖B'‖_∞`
+(`MinimiserConstants.IsMinimalOrbit.exists_torusBackground_move_eq_gauge`,
+`thm:background-field`(ii)–(iii)). -/
 theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -150,8 +151,46 @@ theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] 
         ∃ w : Site (P.chainScales n m).size → G.carrier,
           P.chainMovedMinimiser n m j hj g U A =
             ((P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U).move
-              (((P.chainScales n m).spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w :=
-  sorry
+              (((P.chainScales n m).spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w := by
+  refine .of_forall fun P ↦ ?_
+  obtain ⟨B₆, hB₆, c₀, hc₀, hbg⟩ := P.isMinimalOrbit.exists_torusBackground_move_eq_gauge
+  obtain ⟨β, hβ, Cf, hCf, cf, hcf, hmf⟩ :=
+    exists_torusMovedField_eq_move G.lieInput_of_compactSpace P.isLogRadius L
+  set c₂ := regAvgSmallConst G P.r L
+  have hc₂ : 0 < c₂ := regAvgSmallConst_pos G P.isLogRadius.pos (by have := P.three_le_L; omega)
+  set c := min (min β cf) (min (min c₂ (c₀ / 2)) (c₀ / Cf))
+  have hcβ : c ≤ β := (min_le_left _ _).trans (min_le_left _ _)
+  have hccf : c ≤ cf := (min_le_left _ _).trans (min_le_right _ _)
+  have hcc₂ : c ≤ c₂ := (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hcc₀ : c ≤ c₀ / 2 := (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hcCf : c ≤ c₀ / Cf := (min_le_right _ _).trans (min_le_right _ _)
+  have hc : 0 < c := lt_min (lt_min hβ hcf) (lt_min (lt_min hc₂ (by positivity)) (by positivity))
+  refine ⟨B₆ * Cf, by positivity, c, hc, fun n m hm j hj g t hg ht htc U hU A hA ↦ ?_⟩
+  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R j (Nat.le_of_succ_le hj))
+  -- the field of the fluctuation is `M^j U` moved by `O(t)`
+  obtain ⟨B, hB, hBn, hmove⟩ := hmf hfit.L_eq (MinimiserConstants.Fits.two_mul_L_le (K := P.K) hfit)
+    hc.le hcβ hj U hU hg ht (htc.trans hccf) A hA
+  -- the data `M^j U` are regular with the constant `2c`
+  have hL1 : (1 : ℝ) ≤ (P.chainScales n m).L ^ 2 :=
+    one_le_pow₀ (by exact_mod_cast (P.chainScales n m).L_pos)
+  have hUj : SupportField.restrict Finset.univ U ∈
+      regularFields (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j
+        (Nat.le_of_succ_le hj)) Finset.univ G.lieInput_of_compactSpace c :=
+    regularFields_mono (div_le_self hc.le hL1) (regularFields_torus_succ_subset hj hc.le hU.2)
+  have hdata := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius)
+    (Nat.le_of_succ_le hj) hc.le (by rw [hfit.L_eq]; exact hcc₂) hUj
+  have hBc : ‖B‖ ≤ c₀ := by
+    calc ‖B‖ ≤ Cf * t := hBn
+      _ ≤ Cf * (c₀ / Cf) := mul_le_mul_of_nonneg_left (htc.trans hcCf) hCf.le
+      _ = c₀ := by field_simp
+  obtain ⟨H, hH, hHb, w, hw⟩ := hbg (Nat.le_of_succ_le hj) hfit (by linarith) hdata B hB hBc
+  refine ⟨H, hH, hHb.mono ?_, w, ?_⟩
+  · rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left hBn hB₆.le
+  · dsimp only [chainMovedMinimiser, chainAverageMinimiser, torusAverageMinimiser]
+    rw [hmove]
+    exact hw
 
 /-- **The moved minimiser stays near the minimal configuration of the averages** (Core,
 `thm:background-field`(iii), `lem:support-moved-minimiser`, `thm:fluctuation-coordinates`(i);
