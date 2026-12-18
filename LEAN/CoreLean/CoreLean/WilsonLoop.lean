@@ -360,6 +360,7 @@ import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelAverage
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
+import CoreLean.WilsonLoop.Core.LevelBlochCurrentAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochDilation
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic

@@ -1,8 +1,8 @@
 import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
+import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
 import CoreLean.WilsonLoop.Core.LevelOperatorsDilation
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 
 /-!
 # The terms of the current of the levels under the change of chain
@@ -36,7 +36,10 @@ So the terms of the current of the two readings agree exactly.
 
 * `Scales.IsDilation.cellCentreHom_cast`: the centres of the cells are read alike in the two
   readings of a torus.
-* `planeWaveAverage_comp_bondCastEquiv`: the average over `T_θ` is transported with the sites.
+* `Scales.AdmitsStep.torusChain_add_sub`: the torus of the chain of the step `j + 1` admits that
+  step.
+* `planeWaveAverage_comp_bondCastEquiv`, `kerAverage_comp_bondCastEquiv`: the averages over `T_θ`
+  and over `φ(ker ψ₀)` are transported with the sites.
 * `ZeroCouplingSetting.levelSize_add_sub`, `ZeroCouplingSetting.towerConfig_cast`: the lattices
   `T^{(i)}`, `i ≤ j + 1`, of the two chains have the same size, and the fine configurations are
   transports of each other.
@@ -82,7 +85,30 @@ theorem cellCentreHom_cast {i j : ℕ} (hji : j ≤ i) (hi : i ≤ S.k) (hi' : i
 
 end Scales.IsDilation
 
+/-- **The torus of the chain of the step `j + 1` admits that step** when the torus `𝕋_m` of the
+chain of the step `n + 1` admits its step, `j ≤ n`: the lattice `T^{(j+1)}` of `𝕋_{m+n-j}` is that
+of `𝕋_m` (`Scales.cellNum_torusChain_add_sub`), which is finer than `T^{(n+1)}`. -/
+theorem Scales.AdmitsStep.torusChain_add_sub {L : ℕ} {hL : Odd L} {h3 : 3 ≤ L} {n e m M j : ℕ}
+    (h : (Scales.torusChain L hL h3 n e m).AdmitsStep M (n + 1)) (hj : j ≤ n) :
+    (Scales.torusChain L hL h3 j e (m + (n - j))).AdmitsStep M (j + 1) := by
+  unfold Scales.AdmitsStep
+  rw [Scales.cellNum_torusChain_add_sub hj]
+  exact h.of_le (by omega)
+
 /-! ### The averages over `T_θ` on lattices of the same size -/
+
+/-- **The average over `φ(ker ψ₀)` is transported with the sites**: reading the field
+`⟨B⟩_{φ(ker ψ₀)}` on a lattice of the same size is averaging the field read there over the
+transported translations. -/
+theorem kerAverage_comp_bondCastEquiv (E : Type*) [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {K K' : ℕ} [NeZero K] [NeZero K']
+    {H : Type*} [AddCommGroup H] (e : K' = K) (φ : H →+ Site K) (ψ₀ : AddChar H ℂ)
+    (B : Fin 4 × Site K → E) :
+    kerAverage E φ ψ₀ B ∘ Site.bondCastEquiv e =
+      kerAverage E ((Site.castAddEquiv e.symm).toAddMonoidHom.comp φ) ψ₀
+        (B ∘ Site.bondCastEquiv e) := by
+  subst e
+  rfl
 
 /-- **The average over `T_θ` is transported with the sites**: reading the field `P_θ B` on a
 lattice of the same size is averaging the field read there over the translations of the

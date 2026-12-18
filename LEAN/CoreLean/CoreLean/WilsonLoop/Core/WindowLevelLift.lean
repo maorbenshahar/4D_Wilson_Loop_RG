@@ -3,6 +3,8 @@ import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
+import CoreLean.WilsonLoop.Core.LevelBlochCurrentAnalytic
+import CoreLean.WilsonLoop.Core.LevelBlochDilation
 import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
 import CoreLean.WilsonLoop.Core.OmittedFibres
@@ -57,8 +59,10 @@ The argument is split, for each of the two parts, into the steps of the source:
   invariance under the constant gauge transformations, the vanishing of its polarisation on the
   gradients and its translation invariance (`contDiffAt_windowLevelCurrentTerm`,
   `windowLevelCurrentTerm_comp_adField`, `vanishesOnGradients_windowLevelCurrentTerm`,
-  `isTranslationInvariantCoeff_windowLevelCurrentTerm`; the first and the third **sorried**, the
-  second and the fourth reduced to the sorried inputs of `Core/LevelCurrentCovariance.lean`).
+  `isTranslationInvariantCoeff_windowLevelCurrentTerm`; the first proved through the change of
+  chain (`Core/LevelBlochDilation.lean`) and the analyticity of the terms of the current
+  (`Core/LevelBlochCurrentAnalytic.lean`), the third **sorried**, the second and the fourth
+  reduced to the sorried inputs of `Core/LevelCurrentCovariance.lean`).
 * `windowBareLevelFunctional_eq_bareKerFunctional`: the bare level is `bareKerFunctional` along
   `fineTranslationHom`.
 * `windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq`: on the fields invariant under the
@@ -306,25 +310,49 @@ end Level
 /-- **The term of the current, read on the level `j + 1`, is of class `C²` at `0`** (Supplement
 `S-prop:current-total`, "The lift", and `S-lem:level-lift`(iv), the hypothesis that `𝔣_{j+1}` is
 twice continuously differentiable near `0`): in the regime, on every torus of the chain which admits
-the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`.
+the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`.  It is even real
+analytic at `0`.
 
-**Sorried.**  The planned proof is that of the window (`contDiffAt_windowCurrentTerm`), at the
-configuration of the level `U^L_{j+1}(⟨B'⟩_p)` in place of `U(⟨B⟩_p)`: each term is
-`log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` (`levelBlochCurrentTerm_eq`), the logarithms of the
-normalisations are analytic at `0` (`analyticAt_levelBlochLogNormalisation`, the configuration
-being `1` at `0`, analytic, and with values in `G` near `0`:
-`eventually_isGField_levelLandauConfig`)
-and so are the closed forms of the functionals of the levels on the cosets `𝒪 ≠ ℤp`, the
-operators of the levels commuting with `T_p` (`eventually_act_levelLandauConfig_eq_self`).  Not
-yet in the library: the analyticity of `U^L_{j+1}(B')` at `0` and the analyticity of the closed
-forms at it, which are stated for the last level (`eventually_analyticAt_chainLandauConfig`,
-`eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig`). -/
+Near `0` the configuration `U^L_{j+1}(B')` of the level is that of the last level of the torus
+`𝕋_{m+n-j}` of the chain of the step `j + 1`, which has the same lattice `T^{(j+1)}`, transported
+(`eventually_levelLandauConfig_eq_cast`), and the terms `𝒥^{(j)}_𝒪` of the two chains agree at the
+transported configuration (`levelBlochCurrentTerm_cast`, with the translations of `T^{(n+1)}` read
+through `levelTranslationHomCast`).  The average `⟨B'⟩_p` over the translations
+`L^{n-j}(T_p)` is transported with the sites (`kerAverage_comp_bondCastEquiv`), so that near `0`
+the function is a sum of terms of the current of the last level of `𝕋_{m+n-j}` along a continuous
+linear family of fields fixed by `T_p` (`fieldEquiv_translation_kerAverage`), each real analytic at
+`0` (`eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig`). -/
 theorem contDiffAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           ContDiffAt ℝ 2 (P.windowLevelCurrentTerm n m q j hj) 0 := by
-  sorry
+  filter_upwards [eventually_levelLandauConfig_eq_cast,
+    eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig] with P hL hA n m hm q j hj
+  set E := LieSpace G.lieInput_of_compactSpace
+  have e := Scales.cellNum_torusChain_add_sub (L := L) (hL := P.odd_L) (h3 := P.three_le_L)
+    (e := P.e) (m := m) hj (j + 1)
+  -- the average over `L^{n-j}(T_p)`, read on the top lattice of `𝕋_{m+n-j}`
+  let ℓ : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → E) →L[ℝ]
+      (Fin 4 × Site ((P.chainScales j (m + (n - j))).cellNum (j + 1)) → E) :=
+    (kerAverage E (P.levelTranslationHomCast n m j hj) (planeWave q)).comp
+      (ContinuousLinearMap.pi fun b ↦ ContinuousLinearMap.proj (Site.bondCastEquiv e b))
+  have hℓ (x) : ℓ x = kerAverage E (P.levelTranslationHom n m j) (planeWave q) x ∘
+      Site.bondCastEquiv e := (kerAverage_comp_bondCastEquiv E e _ _ x).symm
+  refine ContDiffAt.congr_of_eventuallyEq (AnalyticAt.contDiffAt <|
+    Finset.analyticAt_fun_sum _ fun O hO ↦ hA j (m + (n - j)) (hm.torusChain_add_sub hj) ℓ
+      (fun i ↦ (P.levelTranslationHom j (m + (n - j)) i).comp (P.levelTranslationHomCast n m j hj))
+      (P.levelTranslationHomCast n m j hj) (planeWave q)
+      (fun x y hy ↦ fieldEquiv_translation_kerAverage hy _) O hO j le_rfl) ?_
+  -- near `0`, the change of chain, term by term
+  have ht : Tendsto (kerAverage E (P.levelTranslationHom n m j) (planeWave q)) (𝓝 0) (𝓝 0) :=
+    (kerAverage E _ _).continuous.tendsto' 0 0 (map_zero _)
+  filter_upwards [ht.eventually (hL n m j hj)] with B hB
+  rw [windowLevelCurrentTerm, hB]
+  refine sum_congr rfl fun O _ ↦ ?_
+  rw [hℓ]
+  simpa only [AddMonoidHom.comp_id] using
+    P.levelBlochCurrentTerm_cast (AddMonoidHom.id _) (planeWave q) O hj _
 
 /-- **The term of the current, read on the level `j + 1`, is invariant under the constant gauge
 transformations** (Supplement `S-prop:current-total`, "The lift": "the functional `𝒥^{(j)}` is
