@@ -45,8 +45,8 @@ the fluctuations keep the configurations regular and that the minimal configurat
   gauge transform of `e^{ia₀𝓗} U_j(M^j U)`, with `𝓗` of size `O(t)` in the norm of
   `eq:background-bounds`, from the field of the fluctuation (`exists_torusMovedField_eq_move`)
   and the minimal configuration of moved data
-  (`MinimiserConstants.exists_torusBackground_move_eq_gauge`, from the sorried
-  `MinimiserConstants.exists_backgroundField_isMinimal`).
+  (`MinimiserConstants.exists_torusBackground_move_eq_gauge`, from upstream's background field
+  through `MinimiserConstants.exists_backgroundField_isMinimal`).
 
 ## References
 
