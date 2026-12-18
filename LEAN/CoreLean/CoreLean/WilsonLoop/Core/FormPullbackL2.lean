@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.LevelOperators
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
 
 /-!
 # The covariance of `D` and `𝐇` under the symmetries of the lattice
@@ -172,13 +173,12 @@ variable {G : GaugeGroup N} (hG : G.LieInput) (h : LatticeSymm n) {V : Config N 
 lattice**, at a configuration `V` with values in `G` (Core `def:grid-maps`(iii)), a linear isometry
 (Core `lem:norms`(iii)): `(h^*_V B)(b) = B(h_* b)` where `h` keeps the orientation of the bond `b`,
 and `-Ad_{V(h_* b)}⁻¹ B(h_* b)` where it reverses it.  It is the permutation of the bonds along
-`h_* = imageBond` (`LinearIsometryEquiv.piLpCongrLeft`) followed by the weights
-`LatticeSymm.pullbackWeight` (`LinearIsometryEquiv.piLpCongrRight`), and the pull-back of upstream's
-`1`-forms `LatticeSymm.formPullback` (`valForm1L2_formPullbackL2`). -/
+`h_* = imageBond` with the weights `LatticeSymm.pullbackWeight`
+(`LinearIsometryEquiv.piLpCongr`), and the pull-back of upstream's `1`-forms
+`LatticeSymm.formPullback` (`valForm1L2_formPullbackL2`). -/
 def formPullbackL2 :
     LieSpace.L2 hG (Fin 4 × Site n) ≃ₗᵢ[ℝ] LieSpace.L2 hG (Fin 4 × Site n) :=
-  (LinearIsometryEquiv.piLpCongrLeft 2 ℝ (LieSpace hG) h.bondPerm.symm).trans
-    (LinearIsometryEquiv.piLpCongrRight 2 fun b ↦ h.pullbackWeight hG hV b)
+  LinearIsometryEquiv.piLpCongr 2 h.bondPerm.symm fun b ↦ h.pullbackWeight hG hV b
 
 variable {hG h hV}
 

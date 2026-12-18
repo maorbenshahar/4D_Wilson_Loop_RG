@@ -836,6 +836,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
 import CoreLean.WilsonLoop.Core.UnitAverageReal
 import CoreLean.WilsonLoop.Core.UnitAverageSubspace
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
@@ -1049,6 +1050,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
@@ -1278,6 +1280,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Subrepresentation
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationL2Congr
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
