@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
+import CoreLean.WilsonLoop.Core.LevelMinimiserData
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.TorusRegularLevel
 
@@ -47,12 +48,13 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   (`torusRegularLevel`) form a chain for the old action, as soon as the moves keep them regular
   and the moved exponents are Borel; `ZeroCouplingSetting.eventually_exists_isOldActionChain`: so
   the minimal configuration `U_{n+1}(e^{iB})` lies in a chain near the trivial data.
+* `ZeroCouplingSetting.eventually_mem_chainRegularLevel_expChart` (`thm:minimiser`(i),
+  `def:minimal`): `U_{j+1}(e^{iB})` is a regular configuration of its level, with the data
+  `e^{iB}`, for `B` near `0`.
 * Sorried, with their labels: `ZeroCouplingSetting.eventually_mapsTo_chainRegularLevel` (Core
   `prop:space-stability`(ii), `lem:restriction`, `def:pair-space`(iv)): the moves keep the
   configurations regular; `ZeroCouplingSetting.eventually_measurable_chainMovedExponent`
-  (`def:regular-terms`): the moved exponents are Borel there;
-  `ZeroCouplingSetting.eventually_mem_chainRegularLevel_expChart` (`thm:minimiser`,
-  `lem:critical-membership`): `U_{n+1}(e^{iB})` is regular, with the data `e^{iB}`.
+  (`def:regular-terms`): the moved exponents are Borel there.
 
 ## Implementation notes
 
@@ -67,8 +69,8 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
 * **The chain is that of the regular configurations** (`torusRegularLevel`, the Lean form of
   `def:pair-space` at the critical configurations).  Its analytic fields are proved from the
   regularity with constants uniform in the logarithm radius `r` where a block size is needed, the
-  regime not controlling `r`; what is open is that the moves keep the configurations regular, that
-  the moved exponents are Borel there, and that `U_{n+1}(e^{iB})` is regular.
+  regime not controlling `r`; what is open is that the moves keep the configurations regular and
+  that the moved exponents are Borel there.
 * **The measurability of the integrals of the earlier steps** in their data is that of an integral
   against the Gaussian measures of a measurable family of forms
   (`Measurable.integral_gaussianOfForm`); `eventually_measurable_chainMovedExponent` attaches
@@ -624,31 +626,45 @@ theorem eventually_measurable_chainMovedExponent :
   have _ := @Measurable.integral_gaussianOfForm.{0, 0}
   sorry
 
-/-- **The minimal configuration of the data `e^{iB}` is a regular configuration of the top level,
-for `B` near `0`** (Core, `thm:minimiser`, `def:regular-fields`, `lem:critical-membership`), in the
-regime, for every regular constant `α > 0`, on every torus of the chain which admits the step
-`n + 1`: `U_{n+1}(e^{iB})` has the data `e^{iB}`, `M^{n+1} U_{n+1}(e^{iB}) = e^{iB}`, and lies in
-`𝔘(α)` of the level `n + 1`.
+/-- **`U_{j+1}(e^{iB})` is the minimal configuration of the torus at the field `e^{iB}`**: the
+moved minimiser of the level `j + 1` (`levelMinimiserField`) is `U_{j+1}(W)` (`torusBackground`)
+at `W = e^{iB}` (`GField.expChart`), the data `e^{iB}` of the layer `j + 1` being those of the
+field (`Data.expLayer_eq_ofLayer`). -/
+theorem levelMinimiserField_eq_torusBackground (n m j : ℕ) (hj : j ≤ n)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    P.levelMinimiserField n m j hj B =
+      torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+        Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (j + 1) (Nat.succ_le_succ hj)
+        (GField.expChart B) := by
+  rw [levelMinimiserField, Data.expLayer_eq_ofLayer]
+  exact (torusBackground_of_ne_zero _ _ _ _ _ _ _ _ _ j.succ_ne_zero _).symm
 
-**Open.**  The data `e^{iB}` are regular with a constant `ε(B) → 0` as `B → 0`
-(`Data.eventually_isRegularData_expLayer`), so that the minimal configuration has these data
-(`torus_mem_fieldsWithData_univ_iff`) and lies in `𝔘(B₃ ε(B))`
-(`IsStepSetting.mem_regularFields_stepBackgroundField` at `ZeroCouplingSetting.levelStepPoint`);
-the equation of the data is `ZeroCouplingSetting.eventually_fieldAverage_levelMinimiserField`
-(`Core/FineLiftCritical.lean`, downstream of this file). -/
-theorem eventually_mem_chainRegularLevel_expChart :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ α > (0 : ℝ), ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∀ᶠ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-          LieSpace G.lieInput_of_compactSpace in 𝓝 0,
-        torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1) (P.succ_le_k_chainScales n m)
-            (GField.expChart B) ∈ P.chainRegularLevel n m α (n + 1) (P.succ_le_k_chainScales n m) ∧
-          fieldAverage (P.chainScales n m) P.isLogRadius (n + 1) (P.succ_le_k_chainScales n m)
-            (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1) (P.succ_le_k_chainScales n m)
-              (GField.expChart B)) = GField.expChart B :=
-  sorry
+/-- **The minimal configuration of the data `e^{iB}` is a regular configuration of its level,
+for `B` near `0`** (Core, `thm:minimiser`(i), `def:minimal`, `def:regular-fields`,
+`lem:critical-membership`): on a torus of the chain which admits the step `n + 1`, at every level
+`j + 1 ≤ n + 1`, for every regular constant `α > 0` and `B` near `0`, `U_{j+1}(e^{iB})` has the
+data `e^{iB}`, `M^{j+1} U_{j+1}(e^{iB}) = e^{iB}` (`eventually_fieldAverage_levelMinimiserField`),
+so that it is the minimal configuration of its data, and it lies in `𝔘(α)` of the level `j + 1`
+(`eventually_mem_regularFields_levelMinimiserField`). -/
+theorem eventually_mem_chainRegularLevel_expChart {n m j : ℕ}
+    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) {α : ℝ} (hα : 0 < α) :
+    ∀ᶠ B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
+        LieSpace G.lieInput_of_compactSpace in 𝓝 0,
+      torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+          Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (j + 1) (Nat.succ_le_succ hj)
+          (GField.expChart B) ∈ P.chainRegularLevel n m α (j + 1) (Nat.succ_le_succ hj) ∧
+        fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (Nat.succ_le_succ hj)
+          (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (j + 1) (Nat.succ_le_succ hj)
+            (GField.expChart B)) = GField.expChart B := by
+  filter_upwards [P.eventually_fieldAverage_levelMinimiserField hm hj,
+    P.eventually_mem_regularFields_levelMinimiserField hm hj hα] with B hW hreg
+  rw [← P.levelMinimiserField_eq_torusBackground n m j hj]
+  have hW' : fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (Nat.succ_le_succ hj)
+      (P.levelMinimiserField n m j hj B) = GField.expChart B :=
+    funext fun μ ↦ funext fun x ↦ hW μ x
+  refine ⟨⟨?_, hreg⟩, hW'⟩
+  rw [hW', ← P.levelMinimiserField_eq_torusBackground n m j hj]
 
 /-- **The chains of configurations for the old action exist near the trivial data** (Core,
 `thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),
@@ -679,8 +695,8 @@ theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
             (P.succ_le_k_chainScales n m) U = GField.expChart B := by
   obtain ⟨Mc, hchain⟩ := exists_isOldActionChain_torusRegularLevel G L
   filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
-    eventually_mapsTo_chainRegularLevel, eventually_measurable_chainMovedExponent,
-    eventually_mem_chainRegularLevel_expChart] with P hMc ⟨α₁, hα₁, hmaps⟩ ⟨α₂, hα₂, hmeas⟩ hinit
+    eventually_mapsTo_chainRegularLevel, eventually_measurable_chainMovedExponent]
+    with P hMc ⟨α₁, hα₁, hmaps⟩ ⟨α₂, hα₂, hmeas⟩
   obtain ⟨a, ha, ε₀, hε₀, hchain⟩ := hchain P.isLogRadius
   -- a regular constant small for the setting
   obtain ⟨α, hα, hαα₁, hαα₂, hMα⟩ : ∃ α > (0 : ℝ), α ≤ α₁ ∧ α ≤ α₂ ∧
@@ -695,7 +711,7 @@ theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
   have ht (j : ℕ) : t j ≤ ε₀ ∧ t j ≤ ε₁ ∧ t j ≤ ε₂ :=
     ⟨(hχ j).2.trans (min_le_left _ _), (hχ j).2.trans ((min_le_right _ _).trans (min_le_left _ _)),
       (hχ j).2.trans ((min_le_right _ _).trans (min_le_right _ _))⟩
-  filter_upwards [hinit α hα n m hm] with B hB
+  filter_upwards [P.eventually_mem_chainRegularLevel_expChart hm le_rfl hα] with B hB
   have hL : (P.chainScales n m).L = L := rfl
   have hc := @hchain (P.chainScales n m) hL P.e Scales.le_mT_torusChain P.R _ P.twentySeven_le_R
     hMc P.K.a₀v P.K.a₁v α hα.le hMα (n + 1) (P.succ_le_k_chainScales n m) g β χ t
