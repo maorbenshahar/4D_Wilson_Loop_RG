@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.FieldAverageLinear
 import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 import CoreLean.WilsonLoop.Lattice.ConfigFamily
 import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 
@@ -20,7 +21,7 @@ analytic in `p`.  It is read from upstream's holomorphy of the entries of its ma
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.inner_eq_sum_inner_basis`, `analyticAt_inner_apply_of_basis`,
+* `CoreLean.WilsonLoop.analyticAt_inner_apply_of_basis`,
   `apply_eq_sum_inner_blockKernel`, `analyticAt_apply_of_analyticAt_inner_blockKernel`: a family of
   quadratic forms on the functions `T → F` is analytic where the entries of the kernels of its
   operators are.
@@ -36,6 +37,8 @@ analytic in `p`.  It is read from upstream's holomorphy of the entries of its ma
   orthonormal basis of `𝔤` are the real parts of the entries of upstream's `GamV`, which do not
   depend on the setting; `IsStepAt.cast_mem_bStarOL`: the bonds of `𝖻^*(𝒪) ∩ Λ^{(n)}_b` are those
   of upstream's `bStarOL`.
+* `CoreLean.WilsonLoop.DomainSeq.exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV`:
+  so along a continuous family of gauge fields near a regular field, without a setting.
 * `CoreLean.WilsonLoop.DomainSeq.exists_analyticAt_inner_blockKernel_unitGamma_stepData`:
   **`thm:unit-lattice`(iii)**, the entries of the kernels of `Γ` are real analytic along the
   analytic families through a regular field;
@@ -89,23 +92,13 @@ section Kernel
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p₀ : E}
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] {ι : Type*} [Fintype ι]
 
-/-- **An inner product `⟪X, K Y⟫` in the entries of `K` in an orthonormal basis**:
-`⟪X, K Y⟫ = Σ_{i,j} ⟪e_i, X⟫ ⟪e_j, Y⟫ ⟪e_i, K e_j⟫`. -/
-theorem inner_eq_sum_inner_basis (e : OrthonormalBasis ι ℝ F) (K : F →ₗ[ℝ] F) (X Y : F) :
-    ⟪X, K Y⟫ = ∑ i, ∑ j, e.repr X i * e.repr Y j * ⟪e i, K (e j)⟫ := by
-  conv_lhs => rw [← e.sum_repr X, ← e.sum_repr Y]
-  simp only [map_sum, map_smul, sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  ring
-
 /-- **A family of operators is analytic in the inner products where its entries are**: if the
 entries `⟪e_i, K(p) e_j⟫` in an orthonormal basis are analytic at `p₀`, so is `⟪X, K(p) Y⟫` for
-all `X, Y` (`inner_eq_sum_inner_basis`). -/
+all `X, Y` (`OrthonormalBasis.inner_eq_sum_repr_mul_inner`). -/
 theorem analyticAt_inner_apply_of_basis (e : OrthonormalBasis ι ℝ F) {K : E → F →ₗ[ℝ] F}
     (h : ∀ i j, AnalyticAt ℝ (fun p ↦ ⟪e i, K p (e j)⟫) p₀) (X Y : F) :
     AnalyticAt ℝ (fun p ↦ ⟪X, K p Y⟫) p₀ := by
-  rw [funext fun p ↦ inner_eq_sum_inner_basis e (K p) X Y]
+  rw [funext fun p ↦ e.inner_eq_sum_repr_mul_inner (K p) X Y]
   exact Finset.analyticAt_fun_sum _ fun i _ ↦ Finset.analyticAt_fun_sum _ fun j _ ↦
     analyticAt_const.mul (h i j)
 
@@ -357,6 +350,58 @@ theorem vectorBlockSpacing_oldSeq_cast_le {S : Scales} {e : ℕ} {he : e ≤ S.m
   rw [hsp, ← D.a0_toSeqDom]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL hm) (SequenceAverages.a0_pos _).le
 
+/-- **Near a regular field the entries of the kernels of `Γ` are the real parts of those of
+upstream's `GamV`** (Core, `def:unit-form`(iii), `def:unit-walks`(iii)): for every logarithm
+radius `r` there is a number `a > 0`, depending on `L`, `G` and `r` only, such that for every
+sequence of domains of a step (the scale factor `L`, `R ≥ 27`, `M = L^e ≥ L`, `Ω_{n+2} = ∅`) and
+every family `U(p)` of gauge fields continuous at `p₀` with `U(p₀) ∈ 𝔘(α)`, `0 ≤ α`, `M α < a`:
+for `p` near `p₀`, at every current `𝐉` and every set `Λ` of fine sites, the entry
+`⟪e_a, 𝒦(b, b') e_{a'}⟫` of the kernel of `Γ_T = C^* Δ^{(n)} C` of the data of the step at
+`(U(p), 𝐉)`, on `T = 𝖻^*(𝒪) ∩ Λ^{(n)}_b`, is the real part of the entry of upstream's `GamV` at
+`(U(p), 𝐉)` with `V^{(n)} = M^n(U(p))`, at the indices `(b, a)`, `(b', a')` of `IdxO`.
+
+Near `p₀` the fields lie in `𝔘(a/M)` (`eventually_restrict_mem_regularFields`), at which a setting
+of the step exists (`exists_coordSetting_of_mem_regularFields_of_mul_le`), and the entries are
+those of `GamV` at every such setting
+(`RetainedUnit.CoordSetting.IsStepAt.inner_blockKernel_unitGamma_stepData_eq_re_GamV`). -/
+theorem exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ a > (0 : ℝ), ∀ {S : Scales}, S.L = L →
+      ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R) {n : ℕ}
+        (hn : n + 1 ≤ S.k), 27 ≤ R → S.L ≤ S.L ^ e → D.Ω (n + 2) = ∅ →
+      ∀ {α : ℝ}, 0 ≤ α → ((S.L ^ e : ℕ) : ℝ) * α < a →
+      ∀ {X : Type*} [TopologicalSpace X] {U : X → GField G S.size} {p₀ : X},
+        SupportField.restrict univ (U p₀) ∈ regularFields D univ hG α →
+        GField.ContinuousFamilyAt U p₀ →
+      ∀ᶠ p in 𝓝 p₀, ∀ (J : Form1 N S.size) (Λ : Finset (Site S.size))
+        (b b' : S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ)
+        (i j : IdxO hG D.toSeqDom n (S.emb '' (Λ : Set (Site S.size)))),
+        i.1.1 = (b.1.1, b.1.2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm) →
+        j.1.1 = (b'.1.1, b'.1.2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm) →
+        ⟪LieSpace.hsOrthonormalBasis hG i.2, blockKernel (unitGamma hG
+          (D.stepData r n hn (U p).toConfig J) (S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ)) b b'
+            (LieSpace.hsOrthonormalBasis hG j.2)⟫ =
+          (GamV hG D.toSeqDom n Set.univ ((U p).toConfig.cast (D.size_eq_N0_oldSeq n))
+            (Form1.cast (D.size_eq_N0_oldSeq n) J)
+            (averaged D.toSeqDom ((U p).toConfig.cast D.size_eq_N0) n)
+            (S.emb '' (Λ : Set (Site S.size))) i j).re := by
+  obtain ⟨a, ha, hset⟩ := exists_coordSetting_of_mem_regularFields_of_mul_le hr hG L
+  refine ⟨a, ha, fun {S} hSL e he R _ D n hn hR hLe hΩ α hα hMα X _ U p₀ hU₀ hU ↦ ?_⟩
+  subst hSL
+  have hRM := S.two_mul_L_le_mul_pow (R := R) (by omega) hLe
+  have hM : (0 : ℝ) < ((S.L ^ e : ℕ) : ℝ) := by
+    have := S.L_pos
+    positivity
+  -- near `p₀` the fields lie in `𝔘(α')`, `M α' = a`
+  set α' := a / ((S.L ^ e : ℕ) : ℝ)
+  have hMα' : ((S.L ^ e : ℕ) : ℝ) * α' = a := mul_div_cancel₀ _ hM.ne'
+  have hαα' : α < α' := (lt_div_iff₀ hM).2 (by rwa [mul_comm])
+  have hα' : 0 ≤ α' := hα.trans hαα'.le
+  filter_upwards [eventually_restrict_mem_regularFields hU hU₀ hαα'] with p hp J Λ b b' i j hi hj
+  obtain ⟨hc, hplaq, σ, hσ⟩ := hset rfl D hn hR hLe hΩ hα' hMα'.le (U p) hp
+  exact hσ.inner_blockKernel_unitGamma_stepData_eq_re_GamV hG hr hRM hα' hc hplaq hn J Λ b b' i j
+    hi hj
+
 /-- **`thm:unit-lattice`(iii): the kernels of `Γ` are analytic in the pair** (Core,
 `thm:unit-lattice`(iii), along real families): for a connected `G` there is a number `M_c ≥ L`,
 depending on `L` and `G` only, and for every logarithm radius `r` a number `a > 0`, depending on
@@ -385,11 +430,9 @@ The departures from the Core's statement:
 The proof: in upstream's coordinates `U(p) = e^{i a₀ A'(p)} U₀` (`expField_logField`,
 `analyticAt_logField_comp`) the entries of upstream's `GamV` are holomorphic in `(A', 𝐉)` at
 `(0, 𝐉(p₀))` (`exists_analyticAt_GamV_of_isStepSequence`, `zero_mem_pairDomain`,
-`vectorBlockSpacing_oldSeq_cast_le`); near `p₀` the field `U(p)` lies in `𝔘(a/M)`
-(`eventually_restrict_mem_regularFields`), at which a setting of the step exists
-(`exists_coordSetting_of_mem_regularFields_of_mul_le`), and the entries of our kernels in
-upstream's orthonormal basis of `𝔤` are the real parts of the entries of `GamV`
-(`IsStepAt.inner_blockKernel_unitGamma_stepData_eq_re_GamV`). -/
+`vectorBlockSpacing_oldSeq_cast_le`); near `p₀` the entries of our kernels in upstream's
+orthonormal basis of `𝔤` are the real parts of the entries of `GamV`
+(`exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV`). -/
 theorem exists_analyticAt_inner_blockKernel_unitGamma_stepData [ConnectedSpace G.carrier]
     (hG : G.LieInput) (L : ℕ) :
     ∃ Mc ≥ L, ∀ {r : ℝ}, G.IsLogRadius r → ∃ a > (0 : ℝ), ∀ {S : Scales}, S.L = L →
@@ -410,31 +453,25 @@ theorem exists_analyticAt_inner_blockKernel_unitGamma_stepData [ConnectedSpace G
   obtain ⟨a₁, ha₁, Mc, hLMc, Hhol⟩ := exists_analyticAt_GamV_of_isStepSequence hG L
   refine ⟨Mc, hLMc, fun {r} hr ↦ ?_⟩
   obtain ⟨a₂, ha₂, hset⟩ := exists_coordSetting_of_mem_regularFields_of_mul_le hr hG L
-  refine ⟨min a₁ a₂ / 2, by positivity, fun {S} hSL e he R _ D n hn hR hMc hΩ α hα hMα U₀ hU₀
-    E _ _ U J p₀ hp₀ hJ₀ hU hJ Λ b b' X Y ↦ ?_⟩
+  obtain ⟨a₃, ha₃, hre⟩ := exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV hr hG L
+  have ha : 0 < min a₁ (min a₂ a₃) := lt_min ha₁ (lt_min ha₂ ha₃)
+  refine ⟨min a₁ (min a₂ a₃) / 2, by positivity, fun {S} hSL e he R _ D n hn hR hMc hΩ α hα hMα
+    U₀ hU₀ E _ _ U J p₀ hp₀ hJ₀ hU hJ Λ b b' X Y ↦ ?_⟩
   subst hSL hp₀
   have hLe : S.L ≤ S.L ^ e := hLMc.trans hMc
-  have hRM := S.two_mul_L_le_mul_pow (R := R) (by omega) hLe
-  have hM : (0 : ℝ) < ((S.L ^ e : ℕ) : ℝ) := by
-    have := S.L_pos
-    positivity
-  -- near `p₀` the fields lie in `𝔘(α')`, `M α' = min a₁ a₂`
-  set α' := min a₁ a₂ / ((S.L ^ e : ℕ) : ℝ)
-  have hMα' : ((S.L ^ e : ℕ) : ℝ) * α' = min a₁ a₂ := mul_div_cancel₀ _ hM.ne'
-  have hαα' : α < α' := by
-    refine (lt_div_iff₀ hM).2 ?_
-    linarith [lt_min ha₁ ha₂]
-  have hα' : 0 ≤ α' := hα.trans hαα'.le
+  have ha₁' : min a₁ (min a₂ a₃) / 2 ≤ a₁ := (half_le_self ha.le).trans (min_le_left _ _)
+  have ha₂' : min a₁ (min a₂ a₃) / 2 ≤ a₂ :=
+    (half_le_self ha.le).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have ha₃' : min a₁ (min a₂ a₃) / 2 < a₃ :=
+    (half_lt_self ha).trans_le ((min_le_right _ _).trans (min_le_right _ _))
   -- the indices of upstream's coordinates, read from a setting of the step at `U(p₀)`
-  obtain ⟨-, -, σ₀, hσ₀⟩ := hset rfl D hn hR hLe hΩ hα
-    (hMα.trans ((half_le_self (by positivity)).trans (min_le_right _ _))) _ hU₀
+  obtain ⟨-, -, σ₀, hσ₀⟩ := hset rfl D hn hR hLe hΩ hα (hMα.trans ha₂') _ hU₀
   refine analyticAt_inner_apply_of_basis (LieSpace.hsOrthonormalBasis hG) (fun k k' ↦ ?_) X Y
   set i : IdxO hG D.toSeqDom n (S.emb '' (Λ : Set (Site S.size))) :=
     (⟨_, hσ₀.cast_mem_bStarOL hn b.2⟩, k)
   set j : IdxO hG D.toSeqDom n (S.emb '' (Λ : Set (Site S.size))) :=
     (⟨_, hσ₀.cast_mem_bStarOL hn b'.2⟩, k')
   -- upstream's entry, holomorphic in `(A', 𝐉)` at `(0, 𝐉(p₀))`
-  have ha₁' : min a₁ a₂ / 2 ≤ a₁ := (half_le_self (by positivity)).trans (min_le_left _ _)
   have hmem : ((0 : Form1 N (SequenceAverages.N0 D.toSeqDom)),
       Form1.cast (D.size_eq_N0_oldSeq n) (J p₀)) ∈
         PairDomain hG (oldSeq D.toSeqDom n) ((U p₀).toConfig.cast D.size_eq_N0) a₁ := by
@@ -478,12 +515,9 @@ theorem exists_analyticAt_inner_blockKernel_unitGamma_stepData [ConnectedSpace G
   refine ((Complex.reCLM.analyticAt _).comp
     ((hf.restrictScalars (𝕜 := ℝ)).comp_of_eq hq hq₀)).congr ?_
   -- near `p₀`, our entry is the real part of upstream's
-  filter_upwards [eventually_restrict_mem_regularFields hU.continuousFamilyAt hU₀ hαα',
+  filter_upwards [hre rfl D hn hR hLe hΩ hα (hMα.trans_lt ha₃') hU₀ hU.continuousFamilyAt,
     GField.eventually_norm_mul_inv_sub_one_le hr.pos hV.continuousFamilyAt] with p hpU hpV
-  obtain ⟨hc, hplaq, σ, hσ⟩ := hset rfl D hn hR hLe hΩ hα' (hMα'.trans_le (min_le_right _ _))
-    (U p) hpU
-  rw [hσ.inner_blockKernel_unitGamma_stepData_eq_re_GamV hG hr hRM hα' hc hplaq hn (J p) Λ b b' i j
-    rfl rfl]
+  rw [hpU (J p) Λ b b' i j rfl rfl]
   have hmove : AverageHolo.moveC ((U p₀).toConfig.cast D.size_eq_N0) (a₀ • (q p).1) =
       (U p).toConfig.cast D.size_eq_N0 := by
     simp only [q, smul_smul, mul_inv_cancel₀ ha₀, one_smul]
