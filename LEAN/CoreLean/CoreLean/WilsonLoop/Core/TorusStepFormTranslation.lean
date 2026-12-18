@@ -131,11 +131,10 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] (hG : G.LieInput
 
 /-- **The form of the step is invariant under the translations which fix the configuration and
 the current** (Supplement `S-sec:symbols`, "Cosets"; `S-prop:current-terms`(b), `S-eq:step-form`;
-Core `def:unit-form`, `lem:permuted-grid-maps`): at a gauge field `U` with values in `G` whose
-transports read by the form are means, fixed by the lift of the translation `h` by
-`b ∈ T^{(n+1)}`, and a current `c` fixed by the pull-back of the `1`-forms along the lift, the form
-`Δ^{(n)}(U, c)` is invariant under
-the pull-back `k^*_V`, `k = h.scale L`: `Δ(U, c)(k^*_V X, k^*_V X') = Δ(U, c)(X, X')`.
+Core `def:unit-form`, `lem:permuted-grid-maps`): at a gauge field `U` with values in `G` fixed by
+the lift of the translation `h` by `b ∈ T^{(n+1)}`, and a current `c` fixed by the pull-back of the
+`1`-forms along the lift, the form `Δ^{(n)}(U, c)` is invariant under the pull-back `k^*_V`,
+`k = h.scale L`: `Δ(U, c)(k^*_V X, k^*_V X') = Δ(U, c)(X, X')`.
 
 The three terms of `S-eq:step-form` are carried to themselves (`unitFormWith_apply_map`) by `k^*_V`,
 the translation of the rows of the layers and the translation of the fine `1`-forms
@@ -146,10 +145,10 @@ the translation of the rows of the layers and the translation of the fine `1`-fo
 the embedding and `h C̃^{(2)}` are covariant (`embed_torusUnitData_act`,
 `unitC2H_torusUnitData_act`; a translation carries the left side of `eq:unit-average` at every
 configuration, `isUnitAvgLogCovariant_translation`), the pairings are invariant, and so is `𝐆^{(2)}`
-(`unitGaugeForm_pullback`). -/
+(`unitGaugeForm_pullback_translation`, at every configuration). -/
 theorem stepUnitForm_torusUnitData_formPullback_translation (hr : G.IsLogRadius r)
     {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
-    (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports) {b : Site (S.cellNum (n + 1))}
+    {b : Site (S.cellNum (n + 1))}
     (hinv : AverageHolo.act ((S.cells (n + 1) hn).liftSymm
       (LatticeSymm.translation b : LatticeSymm (S.cellNum (n + 1)))).bond U = U)
     {c : Form1 N (SequenceAverages.N0 (torusOldSeq S e he R n hn))}
@@ -209,13 +208,10 @@ theorem stepUnitForm_torusUnitData_formPullback_translation (hr : G.IsLogRadius 
         (isUnitAvgLogCovariant_translation _ _ b) B B'
       rw [hinv] at hC
       rwa [show d.sets.coarse = univ from coarse_torusUnitData hG _]
-  · -- the third term: `𝐆^{(2)}` is invariant, the transports being means at `U`
-    have hgs := hd.gaugeSites
-    rw [show d.gaugeSites = univ from gaugeSites_torusUnitData hG _] at hgs
+  · -- the third term: `𝐆^{(2)}` is invariant under the translations at every configuration
     rw [show d.gaugeSites = univ from gaugeSites_torusUnitData hG _]
     conv_lhs => rw [hcfg]
-    exact unitGaugeForm_pullback (LatticeSymm.translation b) (fun _ ↦ by simp only [mem_univ])
-      hgs B B'
+    exact unitGaugeForm_pullback_translation _ b (fun _ ↦ by simp only [mem_univ]) B B'
 
 end Torus
 

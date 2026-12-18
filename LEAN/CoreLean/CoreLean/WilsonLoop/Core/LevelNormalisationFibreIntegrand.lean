@@ -140,15 +140,14 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 /-- **The map of the central bonds and the form `Γ` of a level commute with `T_p`** (Supplement
 `S-sec:symbols`, "Cosets"): on the torus `𝕋_m` of the chain of the step `n + 1`, at a
-configuration `U` with values in `G` whose data of the level `j + 1` are in the real regime and
-which is invariant under the lifts of the translations `T_p = ker ψ₀` of `T^{(n+1)}`, both commute
+configuration `U` with values in `G` which is invariant under the lifts of the translations
+`T_p = ker ψ₀` of `T^{(n+1)}`, both commute
 with `T_p` acting through `levelTranslationHom` (`UnitFormData.isKerIntertwining_centralMap`,
 `UnitFormData.isKerIntertwining_starGamma`, `IsTopTranslationInvariant.isInvariant_levelUnitData`).
 -/
 theorem isKerIntertwining_levelUnitData_of_isTopTranslationInvariant {n m : ℕ} (j : Fin (n + 1))
     {ψ₀ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ}
     {U : Config N (P.chainScales n m).size} (hU : LatticeKappa.IsGField G U)
-    (hR : (P.levelUnitData n m j j.is_le U).IsRealRegime G.lieInput_of_compactSpace)
     (hinv : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U y) :
     (P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j)).IsKerIntertwining
         (P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j)) ψ₀
@@ -162,7 +161,7 @@ theorem isKerIntertwining_levelUnitData_of_isTopTranslationInvariant {n m : ℕ}
     (hn := Nat.succ_le_succ j.is_le)
   have hinv' : ∀ y ∈ ψ₀.ker, (P.levelUnitData n m j j.is_le U).IsInvariant
       G.lieInput_of_compactSpace (LatticeSymm.translation (P.levelTranslationHom n m j y)) :=
-    fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU hR.hasMeanTransports
+    fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU
   constructor
   · exact UnitFormData.isKerIntertwining_centralMap (d := P.levelUnitData n m j j.is_le U)
       (hS := hS) (φ := P.levelTranslationHom n m j) P.isLogRadius hVG (P.chainScales n m).odd_L
@@ -250,7 +249,7 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
     filter_upwards [ht.eventually (hR n m hm j), ht.eventually (hG n m hm n le_rfl),
       eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage
         (hinv n m n le_rfl) q] with B hRB hGB hTB
-    exact ⟨hRB, P.isKerIntertwining_levelUnitData_of_isTopTranslationInvariant j hGB hRB hTB⟩
+    exact ⟨hRB, P.isKerIntertwining_levelUnitData_of_isTopTranslationInvariant j hGB hTB⟩
   -- at `B = 0` the operators are invertible
   have hR₀ := (hk.self_of_nhds).1
   rw [map_zero] at hR₀

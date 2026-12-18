@@ -190,11 +190,18 @@ The proof, as for `unitForm_gauge`, carries each term of `eq:unit-form` to itsel
 (`embed_torusUnitData_act`), the operators `(Q G_1 Q^*)^{-1} - 𝖺` and `H_1` of the pair at `ĥU` are
 the conjugates of those at `U` (`Data.Transport.blockOperator_eq`, `Data.Transport.H1_eq`), the
 maps `C̃^{(2)}` and `h` of the unit lattice are covariant (`unitC2H_torusUnitData_act`) and
-`𝐆^{(2)}` is invariant (`unitGaugeForm_pullback`). -/
+`𝐆^{(2)}` is invariant by hypothesis (`hG2`: where the transports are means,
+`unitGaugeForm_pullback`; for the translations at every configuration,
+`unitGaugeForm_pullback_translation`). -/
 theorem unitForm_torusUnitData_act_of_transport {U : Config N S.size}
     (hU : LatticeKappa.IsGField G U) {h : LatticeSymm (S.cellNum (n + 1))}
     (hF : h.IsUnitAvgLogCovariant r S.L (torusUnitData hG S e he R r n hn U).config)
-    (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports) {e₀ eB}
+    (hG2 : ∀ B B' : Form1 N (S.L * S.cellNum (n + 1)),
+      unitGaugeForm S.L (AverageHolo.act (h.scale S.L).bond
+          (torusUnitData hG S e he R r n hn U).config) univ
+        ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config B)
+        ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config B') =
+      unitGaugeForm S.L (torusUnitData hG S e he R r n hn U).config univ B B') {e₀ eB}
     (ht : PairConcrete.Data.Transport (S := torusOldSeq S e he R n hn) hG
       (torusUnitData hG S e he R r n hn U).pair
       (torusUnitData hG S e he R r n hn
@@ -234,12 +241,10 @@ theorem unitForm_torusUnitData_act_of_transport {U : Config N S.size}
     · rw [one_smul, show d'.sets.coarse = univ from coarse_torusUnitData hG _,
         show d.sets.coarse = univ from coarse_torusUnitData hG _]
       exact unitC2H_torusUnitData_act hG hr hU hF B B'
-  · -- the third term: `𝐆^{(2)}` is invariant, the transports being means at `U`
-    have hgs := hd.gaugeSites
-    rw [show d.gaugeSites = univ from gaugeSites_torusUnitData hG _] at hgs
+  · -- the third term: `𝐆^{(2)}` is invariant
     rw [show d'.gaugeSites = univ from gaugeSites_torusUnitData hG _,
       show d.gaugeSites = univ from gaugeSites_torusUnitData hG _, hcfg]
-    exact unitGaugeForm_pullback h (fun _ ↦ by simp only [mem_univ]) hgs B B'
+    exact hG2 B B'
 
 include hr in
 /-- **The form of the torus data is invariant under the symmetries of `T^{(n+1)}`** (Core
@@ -282,7 +287,9 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X') =
       unitForm hG (torusUnitData hG S e he R r n hn U) X X' :=
   unitForm_torusUnitData_act_of_transport hG hr hU
-    (unitAvgLog_pullback hr (isGField_config_torusUnitData hG hr hU) hl h) hd
+    (unitAvgLog_pullback hr (isGField_config_torusUnitData hG hr hU) hl h)
+    (fun B B' ↦ unitGaugeForm_pullback h (fun _ ↦ by simp only [mem_univ])
+      (by simpa only [gaugeSites_torusUnitData] using hd.gaugeSites) B B')
     (transport_torusUnitData_act hG hr hU hd h hd') X X'
 
 end Torus

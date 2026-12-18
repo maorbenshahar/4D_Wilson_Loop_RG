@@ -331,8 +331,8 @@ theorem levelBlochLogNormalisation_comp_eq_sum (j : Fin (n + 1))
     (hn := Nat.succ_le_succ j.is_le)
   exact UnitFormData.blochLogNormalisation_comp_eq_sum G.lieInput_of_compactSpace P.isLogRadius hVG
     (P.chainScales n m).odd_L
-    (fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU hR.hasMeanTransports)
-    hR.isRealUnitAverage hR.posDef ι O
+    (fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU) hR.isRealUnitAverage hR.posDef
+    ι O
 
 end ZeroCouplingSetting
 

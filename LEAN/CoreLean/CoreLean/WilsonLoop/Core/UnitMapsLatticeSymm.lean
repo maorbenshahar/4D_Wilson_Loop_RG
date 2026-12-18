@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AverageTranslation
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.MeanBaseChange
@@ -37,7 +38,9 @@ All four are proved.
 * `CoreLean.WilsonLoop.unitQ_pullback`, `unitC_pullback`, `unitQc_pullback`,
   `ringInverse_smul_unitQc_pullback`.
 * `CoreLean.WilsonLoop.unitC2Bilin_pullback`, `unitH_pullback`.
-* `CoreLean.WilsonLoop.unitGaugeForm_pullback`.
+* `CoreLean.WilsonLoop.unitGaugeForm_pullback_of`, `unitGaugeForm_pullback`.
+* `CoreLean.WilsonLoop.unitTransport_act_translation`, `unitTransportLin_pullback_translation`,
+  `unitGaugeForm_pullback_translation`: for the translations, at every configuration.
 
 ## Implementation notes
 
@@ -229,6 +232,29 @@ theorem unitH_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {r : ℝ} (hL : O
     ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
     ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply]
 
+/-- **The gauge-fixing form is carried by a symmetry which carries the transports** (Core
+`eq:unit-gauge-fixing`, `def:unit-form`(i), `def:grid-maps`(iii)): for a symmetry `h` of the block
+lattice, acting on the unit lattice as `k = h.scale L`, sets `ys`, `ys'` of sites of the block
+lattice with `h y ∈ ys ↔ y ∈ ys'`, and a configuration `V` at which the linear parts of the
+transports of the blocks of `ys'` are carried, `B̃(kV; y, x)(k^*_V B) = B̃(V; h y, O x)(B)`,
+`𝐆^{(2)}(kV; k^*_V B, k^*_V B') = 𝐆^{(2)}(V; B, B')`: the sum over `y ∈ ys'` and the points
+`x ≠ y` of the block is reindexed by `h` and `O` (`sum_blockPtsNonCentre_ptsP`).  The transports
+are carried where they are means (`unitGaugeForm_pullback`), and for the translations at every
+configuration (`unitGaugeForm_pullback_translation`). -/
+theorem unitGaugeForm_pullback_of {m L : ℕ} [NeZero m] [NeZero (L * m)] {V : Config N (L * m)}
+    (h : LatticeSymm m) {ys ys' : Finset (Site m)} (hys : ∀ y, h.site y ∈ ys ↔ y ∈ ys')
+    (htr : ∀ y ∈ ys', ∀ x B, unitTransportLin L (AverageHolo.act (h.scale L).bond V) y x
+      ((h.scale L).formPullback V B) = unitTransportLin L V (h.site y) (h.retainedPerm.ptsP x) B)
+    (B B' : Form1 N (L * m)) :
+    unitGaugeForm L (AverageHolo.act (h.scale L).bond V) ys' ((h.scale L).formPullback V B)
+        ((h.scale L).formPullback V B') =
+      unitGaugeForm L V ys B B' := by
+  rw [unitGaugeForm_apply, unitGaugeForm_apply]
+  refine Finset.sum_equiv h.siteEquiv (fun y ↦ (hys y).symm) fun y hy ↦ ?_
+  simp only [htr y hy, LatticeSymm.siteEquiv_apply]
+  exact sum_blockPtsNonCentre_ptsP h.retainedPerm fun x ↦
+    ntr (unitTransportLin L V (h.site y) x B * unitTransportLin L V (h.site y) x B')
+
 /-- **The gauge-fixing form is invariant under the symmetries of the block lattice** (Core
 `eq:unit-gauge-fixing`, `def:unit-form`(i), `def:group-mean`, `def:grid-maps`(iii) and the remark
 after it: "`τ` maps `𝐆(y, x)` onto `𝐆(τy, τx)` [...] hence it carries the mean transports"): for a
@@ -241,19 +267,81 @@ The linear parts of the transports are carried, `B̃(kV; y, x)(k^*_V B) = B̃(V;
 (`unitTransportLin_pullback`): the transports of `kV` are those of `V` at the images,
 `(kV)(y, x) = V(h y, O x)`, at every configuration near `V`, since the condition `GoodAt` is open
 and the transports are carried from one side (`SignedPerm.trans_config_of_goodAt`), so that no
-condition at `kV` is needed.  Then the sum over `y ∈ ys'` and the points `x ≠ y` of the block is
-reindexed by `h` and `O` (`sum_blockPtsNonCentre_ptsP`). -/
+condition at `kV` is needed (`unitGaugeForm_pullback_of`). -/
 theorem unitGaugeForm_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {V : Config N (L * m)}
     (h : LatticeSymm m) {ys ys' : Finset (Site m)} (hys : ∀ y, h.site y ∈ ys ↔ y ∈ ys')
     (hd : V.HasBlockMeanTransports L ys) (B B' : Form1 N (L * m)) :
     unitGaugeForm L (AverageHolo.act (h.scale L).bond V) ys' ((h.scale L).formPullback V B)
         ((h.scale L).formPullback V B') =
-      unitGaugeForm L V ys B B' := by
-  rw [unitGaugeForm_apply, unitGaugeForm_apply]
-  refine Finset.sum_equiv h.siteEquiv (fun y ↦ (hys y).symm) fun y hy ↦ ?_
-  simp only [unitTransportLin_pullback h (hd _ ((hys y).2 hy)), LatticeSymm.siteEquiv_apply]
-  exact sum_blockPtsNonCentre_ptsP h.retainedPerm fun x ↦
-    ntr (unitTransportLin L V (h.site y) x B * unitTransportLin L V (h.site y) x B')
+      unitGaugeForm L V ys B B' :=
+  unitGaugeForm_pullback_of h hys
+    (fun y hy x B ↦ unitTransportLin_pullback h (hd _ ((hys y).2 hy)) x B) B B'
+
+/-! ### The translations, at every configuration -/
+
+/-- **The transports of the blocks commute with the translations at every configuration** (Core
+`def:group-mean`(ii)): `(kW)(y, x) = W(y + t, x)` for the translation by `t` of the block lattice,
+`k = θ_t.scale L` the translation by `L t` of the unit lattice (`trans_translate`). -/
+theorem unitTransport_act_translation {m L : ℕ} [NeZero m] [NeZero (L * m)]
+    (W : Config N (L * m)) (t y : Site m) (x : blockPts L) :
+    unitTransport L (AverageHolo.act ((LatticeSymm.translation t).scale L).bond W) y x =
+      unitTransport L W (y + t) x := by
+  rw [unitTransport, unitTransport, LatticeSymm.scale_translation, LatticeSymm.act_translation]
+  have e : scaleSite L y = scaleSite L (y + t) + -scaleSite L t := by
+    rw [scaleSite_add, add_neg_cancel_right]
+  rw [e, RelativeAverage.trans_translate]
+
+/-- **The linear parts of the transports are carried by the translations at every configuration**
+(Core `def:unit-form`(i)): `B̃(kV; y, x)(k^*_V B) = B̃(V; y + t, x)(B)`, `k = θ_t.scale L`, with
+no condition on `V`: the transports of `e^{i k^*_V B} kV = k(e^{iB} V)` are those of `e^{iB} V`
+at the translated sites, for every `B` (`unitTransport_act_translation`, `LatticeSymm.act_moveC`).
+-/
+theorem unitTransportLin_pullback_translation {m L : ℕ} [NeZero m] [NeZero (L * m)]
+    (V : Config N (L * m)) (t y : Site m) (x : blockPts L) (B : Form1 N (L * m)) :
+    unitTransportLin L (AverageHolo.act ((LatticeSymm.translation t).scale L).bond V) y x
+        (((LatticeSymm.translation t).scale L).formPullback V B) =
+      unitTransportLin L V (y + t) x B := by
+  have hfg : (fun B' : Form1 N (L * m) ↦ (1 / Complex.I : ℂ) • LogM
+      ((unitTransport L (AverageHolo.moveC
+        (AverageHolo.act ((LatticeSymm.translation t).scale L).bond V) B') y x *
+        (unitTransport L (AverageHolo.act ((LatticeSymm.translation t).scale L).bond V) y x)⁻¹ :
+          (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)) ∘
+        ((LatticeSymm.translation t).scale L).formPullbackCLE V =ᶠ[𝓝 0]
+      (ContinuousLinearEquiv.refl ℂ (Matrix (Fin N) (Fin N) ℂ)) ∘ fun B' ↦
+        (1 / Complex.I : ℂ) • LogM ((unitTransport L (AverageHolo.moveC V B') (y + t) x *
+          (unitTransport L V (y + t) x)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+            Matrix (Fin N) (Fin N) ℂ) :=
+    Filter.Eventually.of_forall fun B' ↦ by
+      simp only [Function.comp_apply, LatticeSymm.formPullbackCLE_apply, ← LatticeSymm.act_moveC,
+        unitTransport_act_translation, ContinuousLinearEquiv.refl_apply]
+  have hd := ContinuousLinearEquiv.fderiv_apply_of_comp_eventuallyEq_comp _ _ hfg B
+  rw [map_zero, LatticeSymm.formPullbackCLE_apply] at hd
+  exact hd
+
+/-- The signed permutation of the points of a block by a translation is the identity. -/
+@[simp]
+theorem LatticeSymm.retainedPerm_translation_ptsP {m h : ℕ} (t : Site m) (x : BlockPaths.Pts h) :
+    (LatticeSymm.translation t).retainedPerm.ptsP x = x :=
+  rfl
+
+/-- **The gauge-fixing form is invariant under the translations at every configuration** (Core
+`eq:unit-gauge-fixing`, `def:unit-form`(i)): for the translation by `t` of the block lattice and
+sets `ys`, `ys'` with `y + t ∈ ys ↔ y ∈ ys'`, `𝐆^{(2)}(kV; k^*_V B, k^*_V B') = 𝐆^{(2)}(V; B, B')`,
+`k = θ_t.scale L`, with no condition on the transports of `V`
+(`unitTransportLin_pullback_translation`, `unitGaugeForm_pullback_of`). -/
+theorem unitGaugeForm_pullback_translation {m L : ℕ} [NeZero m] [NeZero (L * m)]
+    (V : Config N (L * m)) (t : Site m) {ys ys' : Finset (Site m)}
+    (hys : ∀ y, y + t ∈ ys ↔ y ∈ ys') (B B' : Form1 N (L * m)) :
+    unitGaugeForm L (AverageHolo.act ((LatticeSymm.translation t).scale L).bond V) ys'
+        (((LatticeSymm.translation t).scale L).formPullback V B)
+        (((LatticeSymm.translation t).scale L).formPullback V B') =
+      unitGaugeForm L V ys B B' :=
+  unitGaugeForm_pullback_of (LatticeSymm.translation t)
+    (fun y ↦ by rw [LatticeSymm.translation_site]; exact hys y)
+    (fun y _ x B ↦ by
+      rw [unitTransportLin_pullback_translation, LatticeSymm.translation_site,
+        LatticeSymm.retainedPerm_translation_ptsP])
+    B B'
 
 end WilsonLoop
 

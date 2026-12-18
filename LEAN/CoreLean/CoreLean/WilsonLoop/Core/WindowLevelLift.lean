@@ -476,18 +476,17 @@ theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.car
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           IsTranslationInvariantCoeff (P.windowLevelCurrentTerm n m q j hj) := by
-  filter_upwards [levelLandauConfig_translate, eventually_isGField_levelLandauConfig,
-    eventually_isRealRegime_levelUnitData_levelLandauConfig] with P hT hU hR n m hm q j hj
+  filter_upwards [levelLandauConfig_translate, eventually_isGField_levelLandauConfig] with
+    P hT hU n m hm q j hj
   refine .of_comp_translateBond fun a ↦ ?_
   have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
     (planeWave q)).continuous.tendsto' 0 0 (map_zero _)
-  filter_upwards [hk.eventually (hT n m j hj a), hk.eventually (hU n m hm j hj),
-    hk.eventually (hR n m hm j hj)] with B hB hUB hRB
+  filter_upwards [hk.eventually (hT n m j hj a), hk.eventually (hU n m hm j hj)] with B hB hUB
   rw [← LatticeSymm.fieldEquiv_translation, Function.comp_apply, windowLevelCurrentTerm,
     windowLevelCurrentTerm, kerAverage_fieldEquiv_translation, hB]
   exact Finset.sum_congr rfl fun O _ ↦
     P.levelBlochCurrentTerm_liftTranslate _ _ _ hj a _ O
-      (P.levelBlochLogNormalisation_liftTranslate hj _ _ a hUB hRB.hasMeanTransports O)
+      (P.levelBlochLogNormalisation_liftTranslate hj _ _ a hUB O)
 
 /-- **The term of the current, read on the level `j + 1`, is a function of the level which its
 symbols read** (Supplement `S-prop:current-total`, "The lift", the hypotheses of

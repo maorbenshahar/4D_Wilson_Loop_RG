@@ -212,29 +212,26 @@ theorem levelBlochCurrentTerm_liftTranslate {n m : ℕ}
 
 /-- **The restriction of `log Z^{(j)}` to a block is invariant under the lifts of the translations
 of `T^{(j+1)}`** (Supplement `S-sec:symbols`, "Cosets"; Step 2 of `S-prop:one-loop-window`): at a
-gauge field `U` with values in `G` whose transports read by the form of the step are means (the
-domain of the form, Core `def:unit-form`).
+gauge field `U` with values in `G`.
 
 The lift of the translation by `a` is the pull-back along the lift of the translation by `-a`
 (`CubeGrid.liftSymm_inv`, `LatticeSymm.translation_inv`), at which the data of the step have the
 translated average and the pulled-back form, so that the maps of the central bonds and the forms
 `Γ` at the two configurations are conjugate by translations, which commute with `T_p`
-(`blochLogNormalisation_torusUnitData_liftTranslation`).  No bound on the loops of the average is
-needed: a translation keeps the orientation of every bond, so it carries the left side of
-`eq:unit-average` at every configuration (`isUnitAvgLogCovariant_translation`).
+(`blochLogNormalisation_torusUnitData_liftTranslation`).  Neither a bound on the loops of the
+average nor mean transports are needed: a translation keeps the orientation of every bond and
+carries every path of the blocks, so it carries the left side of `eq:unit-average` and the
+gauge-fixing form at every configuration (`isUnitAvgLogCovariant_translation`,
+`unitGaugeForm_pullback_translation`).
 
 The hypothesis `hU` is not in the source: the source's configurations take their values in `G`
 throughout, and the average of the step is that of a gauge field with values in `G`
-(`config_torusUnitData_act`).  `hd` is the domain of the form (Core `def:unit-form`).  The
-statement is expected to hold without `hU` and `hd`, a translation acting on the data by a pure
-shift; the proof reads the gauge-fixing term of the form through the mean transports and the
-average through `GField.ofConfig` (`unitGaugeForm_pullback`, `config_torusUnitData_act`;
-tentative). -/
+(`config_torusUnitData_act`, which reads the average through `GField.ofConfig`).  The statement is
+expected to hold without it, a translation acting on the data by a pure shift (tentative). -/
 theorem levelBlochLogNormalisation_liftTranslate {n m j : ℕ} (hj : j ≤ n)
     (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
     (a : Site ((P.chainScales n m).cellNum (j + 1))) {U : Config N (P.chainScales n m).size}
-    (hU : LatticeKappa.IsGField G U) (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
-    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    (hU : LatticeKappa.IsGField G U) (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     P.levelBlochLogNormalisation n m j hj φ ψ₀
         (P.liftTranslate n m (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩) a U) O =
       P.levelBlochLogNormalisation n m j hj φ ψ₀ U O := by
@@ -246,7 +243,7 @@ theorem levelBlochLogNormalisation_liftTranslate {n m j : ℕ} (hj : j ≤ n)
       (LatticeSymm.translation_inv a)
   rw [e]
   exact blochLogNormalisation_torusUnitData_liftTranslation G.lieInput_of_compactSpace
-    P.isLogRadius hU hd (-a) φ ψ₀ _ _ O
+    P.isLogRadius hU (-a) φ ψ₀ _ _ O
 
 /-! ### The levels at a gauge transform -/
 
