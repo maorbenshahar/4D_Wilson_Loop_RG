@@ -75,8 +75,7 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   `def:pair-space` at the critical configurations).  Its analytic fields are proved from the
   regularity with constants uniform in the logarithm radius `r` where a block size is needed, the
   regime not controlling `r`; what is open is the move of the minimiser
-  (`eventually_chainMovedMinimiser_mem_chainRegularLevel`), the regularity of the averages
-  (`exists_isRegularData_ofLayer_fieldAverage`) and that the moved exponents are Borel.
+  (`eventually_chainMovedMinimiser_mem_chainRegularLevel`) and the measurability of the exponents.
 * **The measurability of the integrals of the earlier steps** in their data is that of an integral
   against the Gaussian measures of a measurable family of forms
   (`Measurable.integral_gaussianOfForm`); `eventually_measurable_chainMovedExponent` attaches
@@ -580,7 +579,7 @@ configuration of the level `j` with the constant `α + C t`.
 plaquettes and its current differ from those of `U_j(M^j U)` by `O(t)` in the units of
 `def:regular-fields` (the plaquettes and the norm of the current being gauge invariant); it is the
 minimal configuration of its own averages, which are its data `e^{iB'} M^j U`, regular for `t`
-and `α` small (`exists_isRegularData_ofLayer_fieldAverage`, `def:minimal`). -/
+and `α` small (`DomainSeq.isRegularData_torus_ofLayer_fieldAverage`, `def:minimal`). -/
 theorem eventually_chainMovedMinimiser_mem_chainRegularLevel :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -610,7 +609,7 @@ The route is an `L⁻²` margin at the critical configurations and the Lipschitz
 minimiser on its data:
 * *the margin*: the minimal configuration `U_j(M^j U)` of the averages of `U` is a gauge transform
   of `U` (`eventually_torusBackground_fieldAverage_mem_orbit`, `prop:comparison`(i), the averages
-  of `U` being regular data, `exists_isRegularData_ofLayer_fieldAverage`), so it lies in
+  of `U` being regular data, `DomainSeq.isRegularData_torus_ofLayer_fieldAverage`), so it lies in
   `𝔘(α/L²)` of the level `j` (`mem_regularFields_torus_of_mem_orbit`, `lem:restriction`); at the
   level `0` it is `U` itself;
 * *the move*: `U_j(A)` is a regular configuration of the level `j` with the constant
@@ -629,8 +628,8 @@ theorem eventually_mapsTo_chainRegularLevel :
   filter_upwards [eventually_torusBackground_fieldAverage_mem_orbit,
     eventually_chainMovedMinimiser_mem_chainRegularLevel]
     with P ⟨εo, hεo, horbit⟩ ⟨C, hC, c, hc, hmove⟩
-  obtain ⟨c₁, hc₁, hreg⟩ :=
-    exists_isRegularData_ofLayer_fieldAverage G.lieInput_of_compactSpace P.isLogRadius L
+  set c₁ := regAvgSmallConst G P.r L
+  have hc₁ : 0 < c₁ := regAvgSmallConst_pos G P.isLogRadius.pos (by have := P.three_le_L; omega)
   have hL2 : (4 : ℝ) ≤ (L : ℝ) ^ 2 := by
     have : (3 : ℝ) ≤ L := by exact_mod_cast P.three_le_L
     nlinarith
@@ -653,7 +652,8 @@ theorem eventually_mapsTo_chainRegularLevel :
     rcases Nat.eq_zero_or_pos j with rfl | hj1
     · rw [torusBackground_zero_fieldAverage]
       exact regularFields_torus_succ_subset hj hα.le hU.2
-    · have hdata := hreg rfl hj hα.le hαc₁ U hU.2
+    · have hdata := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hj
+        hα.le hαc₁ hU.2
       have ho := horbit n m hm (j + 1) hj j (Nat.le_succ j) hj1 _ (hdata.mono hαo)
       rw [hU.1] at ho
       exact mem_regularFields_torus_of_mem_orbit hj hα.le hU.2 ho

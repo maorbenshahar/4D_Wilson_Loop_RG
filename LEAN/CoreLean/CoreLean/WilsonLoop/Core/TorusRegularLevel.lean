@@ -48,8 +48,6 @@ torus and the level:
   `CoreLean.WilsonLoop.mem_regularFields_torus_of_mem_orbit` (`lem:restriction`): a regular field
   of the order `p + 1`, and its transforms by `𝒢_𝐁` of the order `p`, are regular for the order
   `p` with the constant `α/L²`.
-* Sorried: `CoreLean.WilsonLoop.exists_isRegularData_ofLayer_fieldAverage`
-  (`prop:regular-averages`(ii)): the averages of a regular field are regular data.
 
 ## Implementation notes
 
@@ -75,7 +73,7 @@ torus and the level:
 
 * Core `def:pair-space`, `lem:critical-membership`, `def:regular-fields`, `thm:unit-lattice`(i),
   (ii), `prop:unit-linearising`(iv), `lem:jacobian-factor`(ii), (iv), `thm:small-field-step`(iii),
-  `lem:restriction`, `prop:regular-averages`(ii).
+  `lem:restriction`.
 -/
 
 open Filter MeasureTheory Finset
@@ -239,26 +237,6 @@ theorem torusBackground_zero_fieldAverage (h : 0 ≤ S.k) (U : GField G S.size) 
     torusBackground hr hG S e he R a₀v a₁v 0 h (fieldAverage S hr 0 h U) = U := by
   rw [torusBackground_zero, fieldAverage, averagePow_zero, id]
   exact (GField.cast_cast (n' := S.cellNum 0) _ _ U).trans rfl
-
-variable (hG) in
-/-- **The averages of a regular field are regular data** (Core, `prop:regular-averages`(ii) at
-`i = 0`, `j = p`): there is a number `c > 0`, depending on `L`, `G` and `r` only, such that for
-every torus with the scale factor `L`, every order `p ≤ k` and every field `U` in `𝔘(α)` of the
-torus sequence of the order `p`, `0 ≤ α ≤ c`, the average `M^p(U)` on the layer `p` is a datum
-regular with the constant `2α`: its plaquettes are at most `α + 2 C₀ α² ≤ 2α`.
-
-**Open.**  The bound of the plaquettes of `M^p(U)` near a bond is
-`Scales.plaqBoundHS_fieldAverage_blockPair_of_cells` (`Core/AveragePlaquettes.lean`, in the
-Hilbert–Schmidt norm, for `α ≤ c₂`); what remains is to read it at every plaquette of the layer,
-in the deviation `plaqDev` of the data (`dataPlaqField`, which on the torus sequence is the datum
-of the layer `p` itself). -/
-theorem exists_isRegularData_ofLayer_fieldAverage (hr : G.IsLogRadius r) (L : ℕ) :
-    ∃ c > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {p : ℕ}
-      (hp : p ≤ S.k) {α : ℝ}, 0 ≤ α → α ≤ c → ∀ U : GField G S.size,
-      SupportField.restrict univ U ∈ regularFields (DomainSeq.torus S e he R p hp) univ hG α →
-      IsRegularData hr (DomainSeq.torus S e he R p hp) univ
-        (Data.ofLayer p (fieldAverage S hr p hp U)) (2 * α) := by
-  sorry
 
 /-! ### The form `Γ` -/
 
