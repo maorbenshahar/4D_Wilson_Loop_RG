@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
 import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
+import CoreLean.WilsonLoop.Core.PlaneWaveLift
 
 /-!
 # The bare functional on the cosets is invariant under all the translations
@@ -19,6 +20,8 @@ the blocks is invariant under such a conjugation (`sumBlochLevelFunctional_of_is
 * `bareKerFunctional_comp_fieldEquiv_translation`: the functional of the fields is invariant
   under the translations of the fields.
 * `isTranslationInvariantCoeff_bareKerFunctional`: its coefficients are translation invariant.
+* `isLevelFunction_bareKerFunctional`: for a compact simple group, the bare functional is a
+  function of the fine lattice which its symbols read (`IsLevelFunction`).
 
 ## References
 
@@ -90,5 +93,20 @@ theorem isTranslationInvariantCoeff_bareKerFunctional (φ : H →+ Site K) (ψ�
     IsTranslationInvariantCoeff (bareKerFunctional hG φ ψ₀) :=
   .of_comp_translateBond fun a ↦ .of_eq <| by
     rw [← LatticeSymm.fieldEquiv_translation, bareKerFunctional_comp_fieldEquiv_translation]
+
+/-- **The bare functional is a function of the fine lattice which its symbols read**, for a
+compact simple group (Supplement `S-prop:bare-from-top`, "The lift": "`F_0` is invariant under the
+gauge transformations, its coefficient of first order at the trivial configuration vanishes, and
+its polarisation annihilates the pure gauge fields"; `IsLevelFunction`): it is analytic at `0`
+(`contDiffAt_bareKerFunctional`), invariant under the constant gauge transformations
+(`bareKerFunctional_comp_adField`), its polarisation vanishes on the gradients
+(`vanishesOnGradients_bareKerFunctional`), and it is translation invariant
+(`isTranslationInvariantCoeff_bareKerFunctional`). -/
+theorem isLevelFunction_bareKerFunctional [CompactSpace G.carrier] (hsimple : G.IsSimple)
+    (φ : H →+ Site K) (ψ₀ : AddChar H ℂ) : IsLevelFunction (bareKerFunctional hG φ ψ₀) where
+  contDiffAt := contDiffAt_bareKerFunctional hG φ ψ₀
+  comp_adField w := .of_eq (bareKerFunctional_comp_adField hG φ ψ₀ w)
+  vanishesOnGradients := vanishesOnGradients_bareKerFunctional hG hsimple φ ψ₀
+  isTranslationInvariantCoeff := isTranslationInvariantCoeff_bareKerFunctional hG φ ψ₀
 
 end CoreLean.WilsonLoop

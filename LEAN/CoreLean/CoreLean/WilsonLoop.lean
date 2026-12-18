@@ -117,6 +117,7 @@ import CoreLean.WilsonLoop.Core.ChainAtMomentum
 import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.ChangeTerms
+import CoreLean.WilsonLoop.Core.ChartAverage
 import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.Collection
@@ -362,6 +363,7 @@ import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelLandauConfig
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
+import CoreLean.WilsonLoop.Core.LevelLandauLift
 import CoreLean.WilsonLoop.Core.LevelLift
 import CoreLean.WilsonLoop.Core.LevelLiftDerivative
 import CoreLean.WilsonLoop.Core.LevelLiftField
@@ -518,6 +520,7 @@ import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PathFlatten
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
+import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 import CoreLean.WilsonLoop.Core.PlaquetteSites

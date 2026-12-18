@@ -132,6 +132,15 @@ theorem Scales.levelAverage_eq_piExtend (S : Scales) (E : Type*) [AddCommGroup E
   LinearMap.eq_piExtend_of_forall_smul_const fun v X ↦
     (S.comp_levelAverage (LinearMap.toSpanSingleton ℝ E X) hi v).symm
 
+/-- **The gradient is the extension of the gradient of the real functions**: `d` acts on the
+functions with values in a real vector space `E` on the components alike, `d(λ X) = (dλ) X`, so it
+is `d ⊗ id_E` (`LinearMap.piExtend`); for `E = ℂ`, the complexification. -/
+theorem bondGradient_eq_piExtend {d n : ℕ} [NeZero n] (E : Type*) [AddCommGroup E] [Module ℝ E] :
+    (bondGradient E : ((Fin d → ZMod n) → E) →ₗ[ℝ] _) =
+      LinearMap.piExtend E (bondGradient ℝ) :=
+  LinearMap.eq_piExtend_of_forall_smul_const fun v X ↦ funext fun b ↦ by
+    simp only [bondGradient_apply, sub_smul]
+
 /-- **The scalar part of the average `Q_i` is the average of the real fields**: `Q_i` acts on the
 fields with values in a finite-dimensional real vector space `E ≠ 0` on the components alike
 (`Scales.levelAverage_eq_piExtend`), so its scalar part (`LinearMap.piScalarPart`) is `Q_i` on the

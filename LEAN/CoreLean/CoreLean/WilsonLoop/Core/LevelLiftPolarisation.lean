@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ChartAverage
 import CoreLean.WilsonLoop.Core.FineLiftCritical
 import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 import CoreLean.WilsonLoop.Core.PolarisationComp
@@ -39,8 +40,6 @@ transform of `U_{j+1}(e^{iB'_{j+1}(B)})`), and the plane waves also on:
 
 ## Main statements
 
-* `bondGradient_eq_piExtend`: the gradient of the functions with values in a vector space is the
-  extension of the gradient of the real functions.
 * `Scales.exists_piExtend_piScalarPart_eq_minimiserField`,
   `Scales.exists_piExtend_piScalarPart_planeWaveField`: a linear lift with the constraint
   `(L^k Q_k - dΛ) T = id` whose values are critical under `Q_k` maps `B` to `L^{-k}` times the
@@ -92,14 +91,6 @@ open scoped Topology Matrix.Norms.L2Operator
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-- **The gradient is the extension of the gradient of the real functions**: `d` acts on the
-functions with values in a real vector space `E` on the components alike, `d(λ X) = (dλ) X`, so it
-is `d ⊗ id_E` (`LinearMap.piExtend`); for `E = ℂ`, the complexification. -/
-theorem bondGradient_eq_piExtend {d n : ℕ} [NeZero n] (E : Type*) [AddCommGroup E] [Module ℝ E] :
-    (bondGradient E : ((Fin d → ZMod n) → E) →ₗ[ℝ] _) = piExtend E (bondGradient ℝ) :=
-  eq_piExtend_of_forall_smul_const fun v X ↦ funext fun b ↦ by
-    simp only [bondGradient_apply, sub_smul]
 
 /-! ### Linear lifts with the constraint and the criticality of a minimiser -/
 
@@ -388,9 +379,8 @@ for a simple group, on every torus `𝕋_m` of the chain which admits the step `
 `D B'_{j+1}(0)`, on one component and extended to the complex fields, maps the plane wave
 `B = c e^{ip·y}` to `V_{j+1} + dω`, with the field `V_{j+1} = a_{j+1} Q_{j+1} A_*` of the level
 (`bondField`, `levelField`, `Scales.bondField_levelField`) and a complex function `ω` of the sites
-of `T^{(j+1)}`: `exists_linearLevelLift_eq` after `exists_piExtend_linearFineLift_planeWaveField`,
-the averages mapping gradients to gradients (`Scales.levelAverage_bondGradient`) and
-`L^{j+1} a₀ = a_{j+1}`. -/
+of `T^{(j+1)}`: `exists_linearLevelLift_eq` after `exists_piExtend_linearFineLift_planeWaveField`
+(`Scales.exists_piExtend_comp_planeWaveField_eq` with `A₀` the derivative of the fine lift). -/
 theorem exists_piExtend_linearLevelLift_planeWaveField [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -405,32 +395,9 @@ theorem exists_piExtend_linearLevelLift_planeWaveField [ConnectedSpace G.carrier
     exists_piExtend_linearFineLift_planeWaveField] with P hlev hfine n m h j q hq c
   obtain ⟨l, hl⟩ := hlev n m h j
   obtain ⟨ω₀, hω₀⟩ := hfine n m h q hq c
-  have hj : (j : ℕ) + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k := by
-    have := P.succ_le_chainScales_k m j; omega
-  set A := (P.chainScales n m).aliasMinimiserField (n + 1) q c
-  have hA : ((((L : ℝ) ^ (n + 1))⁻¹ : ℂ) • A) = (((L : ℝ) ^ (n + 1))⁻¹ : ℝ) • A := by
-    ext b
-    simp
-  refine ⟨(P.chainScales n m).levelBlockMean ℂ ((j : ℕ) + 1) hj ω₀ -
-    piExtend ℂ l (piExtend ℂ (P.linearFineLift n m) (planeWaveField q c)), ?_⟩
-  rw [hl, piExtend_comp, comp_apply, map_sub, map_smul, LinearMap.sub_apply,
-    LinearMap.smul_apply, piExtend_comp, comp_apply, ← Scales.levelAverage_eq_piExtend,
-    ← bondGradient_eq_piExtend, map_sub (bondGradient ℂ), hω₀, hA, map_add, map_smul,
-    Scales.levelAverage_bondGradient, smul_add, smul_smul, smul_smul,
-    (P.chainScales n m).bondField_levelField (Nat.succ_le_succ j.is_le) (Nat.le_add_left _ _)]
-  have hL : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (P.chainScales n m).L_pos.ne'
-  have hc : (((P.chainScales n m).L ^ ((j : ℕ) + 1) : ℕ) : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.2 (pow_pos (P.chainScales n m).L_pos _).ne'
-  have ha : (((P.chainScales n m).L ^ ((j : ℕ) + 1) : ℕ) : ℝ) * ((L : ℝ) ^ (n + 1))⁻¹ =
-      ((L : ℝ) ^ (n.succ - (j : ℕ).succ))⁻¹ := by
-    rw [show (P.chainScales n m).L = L from rfl, Nat.cast_pow,
-      pow_sub₀ _ hL (Nat.succ_le_succ j.is_le), mul_inv, inv_inv, mul_comm]
-  rw [mul_inv_cancel₀ hc, one_smul, ha, add_sub_assoc]
-  congr 1
-  ext b
-  simp only [Pi.smul_apply, Complex.real_smul, smul_eq_mul, Complex.ofReal_inv,
-    Complex.ofReal_pow]
-  rfl
+  rw [hl]
+  exact (P.chainScales n m).exists_piExtend_comp_planeWaveField_eq (Nat.succ_le_succ j.is_le)
+    (Nat.le_add_left _ _) l hω₀
 
 /-! ### `S-lem:level-lift`(iv) -/
 

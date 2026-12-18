@@ -94,6 +94,14 @@ theorem expField_zero {n : ℕ} (V₀ : GField G n) :
     expField hG V₀ (0 : Fin 4 × Site n → LieSpace hG) = V₀ := by
   rw [expField, LieSpace.expChartAt_zero, Function.curry_uncurry]
 
+/-- **`e^{i Ad_w A} = (e^{iA})^w`** for a constant gauge transformation `w ∈ G`
+(`LieSpace.expChart_adHom`). -/
+theorem expField_one_adField {n : ℕ} (w : G.carrier) (A : Fin 4 × Site n → LieSpace hG) :
+    expField hG 1 (adField hG _ w A) = (expField hG 1 A).gauge fun _ ↦ w := by
+  funext μ x
+  rw [expField_apply, adField_apply, LieSpace.expChart_adHom]
+  simp [GField.gauge]
+
 /-- **The logarithm `(1/i) log (V V₀⁻¹)` of a gauge field in the chart centred at `V₀`**, a
 `1`-form with values in `𝔤`: the inverse `LieSpace.logChartAt` of the exponential chart, read on
 the bonds `(μ, x)`. -/
