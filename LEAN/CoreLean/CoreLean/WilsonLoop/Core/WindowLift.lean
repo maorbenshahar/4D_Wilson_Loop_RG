@@ -174,6 +174,7 @@ theorem star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq
             (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
               symbolForm (fun θ ↦ planeWaveSymbol (P.windowBareLevelFunctional n m q) θ)
                 (levelField (P.chainScales n m) (n + 1) 0 q c) := by
+  have := hsimple.nontrivial_lieSpace G.lieInput_of_compactSpace
   filter_upwards [eventually_landauLift_zero, eventually_analyticAt_landauLift,
     eventually_toConfig_expField_landauLift,
     eventually_fieldEquiv_translation_landauLift_planeWaveAverage,
