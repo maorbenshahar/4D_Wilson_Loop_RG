@@ -114,10 +114,8 @@ theorem eventually_hasPlaneWaveFibreSum_windowCurrentTermOn [ConnectedSpace G.ca
   rw [P.windowCurrentTermOn_eq_sum_sub_add n m q j.is_le s]
   refine (((hZ n m hm q j s hs).sub (hF n m hm q (j + 1) (by omega) s hs)).add
     (hF n m hm q j (by omega) s hs)).congr_integrand fun χ _ ↦ ?_
-  by_cases hχ : χ ∈ {χ | (planeWave q).blochPair χ ∈ s}
-  · simp only [Pi.add_apply, Pi.sub_apply, Set.indicator_of_mem hχ]
-    rfl
-  · simp only [Pi.add_apply, Pi.sub_apply, Set.indicator_of_notMem hχ, sub_zero, add_zero]
+  simp only [← Set.indicator_sub', ← Set.indicator_add']
+  rfl
 
 /-- **The coset sum of the term of the current has its one-loop integrand as sum over the fibres**
 (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`, for `𝒥^{(j)}`):

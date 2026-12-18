@@ -283,7 +283,7 @@ theorem eventually_windowCurrentTerm_eq_windowCurrentLogDet_add [ConnectedSpace 
   choose! c hc using hP n m hm j hj q
   refine ⟨∑ O ∈ (planeWave q).nonzeroBlochPairs, c O, ?_⟩
   filter_upwards [(eventually_all_finset _).2 hc] with B hB
-  simp only [windowCurrentTerm, windowCurrentLogDet, ← sum_add_distrib]
+  simp only [windowCurrentTerm, windowCurrentTermOn, windowCurrentLogDet, ← sum_add_distrib]
   exact sum_congr rfl hB
 
 /-! ### Step (c): the part of the second order -/

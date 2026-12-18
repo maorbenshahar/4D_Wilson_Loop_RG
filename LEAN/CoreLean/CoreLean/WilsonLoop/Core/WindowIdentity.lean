@@ -149,20 +149,10 @@ def windowCosetTerm (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
   ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le (P.levelTranslationHom n m j)
     (planeWave q) (P.windowConfig n m q B) ((planeWave q).blochPair 0)
 
-/-- **The functional of the level `j` summed over the cosets `𝒪 ≠ ℤp`**, `F_j(U(B))`
-(Supplement `S-def:level-functionals` on the cosets, `S-prop:one-loop-window`, Step 1):
-`Σ_{𝒪 ≠ ℤp} F_{j,𝒪}(U(B))` (`levelBlochFunctional`). -/
-def windowFunctional (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    ℝ :=
-  ∑ O ∈ (planeWave q).nonzeroBlochPairs,
-    P.levelBlochFunctional n m (P.towerTranslationHom n m) (planeWave q)
-      (P.windowConfig n m q B) j O
-
 /-- **The functional of the level `j` summed over a set of pairs of cosets**, `F_j(U(B))` on the
 pairs of `s` (Supplement `S-def:level-functionals` on the cosets; `S-prop:one-loop-window`, Step 2,
 on the fine pairs above the coarse cosets): `Σ_{𝒪 ∈ s} F_{j,𝒪}(U(B))` (`levelBlochFunctional`).
-On the pairs `𝒪 ≠ ℤp` it is `windowFunctional` (`windowFunctionalOn_nonzeroBlochPairs`). -/
+On the pairs `𝒪 ≠ ℤp` it is `windowFunctional`. -/
 def windowFunctionalOn (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ)
     (s : Finset (Finset (AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ ⧸
       AddSubgroup.zmultiples (planeWave q))))
@@ -171,6 +161,16 @@ def windowFunctionalOn (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1
   ∑ O ∈ s, P.levelBlochFunctional n m (P.towerTranslationHom n m) (planeWave q)
     (P.windowConfig n m q B) j O
 
+/-- **The functional of the level `j` summed over the cosets `𝒪 ≠ ℤp`**, `F_j(U(B))`
+(Supplement `S-def:level-functionals` on the cosets, `S-prop:one-loop-window`, Step 1):
+`Σ_{𝒪 ≠ ℤp} F_{j,𝒪}(U(B))` (`levelBlochFunctional`), the case of all the pairs `𝒪 ≠ ℤp` of
+`windowFunctionalOn`. -/
+def windowFunctional (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
+    (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) →
+      ℝ :=
+  P.windowFunctionalOn n m q j (planeWave q).nonzeroBlochPairs
+
+@[simp]
 theorem windowFunctionalOn_nonzeroBlochPairs (n m : ℕ)
     (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
     P.windowFunctionalOn n m q j (planeWave q).nonzeroBlochPairs = P.windowFunctional n m q j :=
@@ -190,20 +190,10 @@ abbrev windowBareFunctional (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (
       ℝ :=
   -P.windowFunctional n m q 0
 
-/-- **The term `𝒥^{(j)}(U(B))` of the current of the level `j`**, summed over the cosets
-`𝒪 ≠ ℤp` (Supplement `S-eq:current-term` on the cosets, `S-prop:one-loop-window`, Step 1):
-`Σ_{𝒪 ≠ ℤp} 𝒥^{(j)}_𝒪(U(B))` (`levelBlochCurrentTerm`). -/
-def windowCurrentTerm (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    ℝ :=
-  ∑ O ∈ (planeWave q).nonzeroBlochPairs,
-    P.levelBlochCurrentTerm n m (P.levelTranslationHom n m) (P.towerTranslationHom n m)
-      (planeWave q) (P.windowConfig n m q B) j O
-
 /-- **The term `𝒥^{(j)}(U(B))` of the current of the level `j` summed over a set of pairs of
 cosets** (Supplement `S-eq:current-term` on the cosets; `S-prop:one-loop-window`, Step 2, on the
 fine pairs above the coarse cosets): `Σ_{𝒪 ∈ s} 𝒥^{(j)}_𝒪(U(B))` (`levelBlochCurrentTerm`).  On
-the pairs `𝒪 ≠ ℤp` it is `windowCurrentTerm` (`windowCurrentTermOn_nonzeroBlochPairs`). -/
+the pairs `𝒪 ≠ ℤp` it is `windowCurrentTerm`. -/
 def windowCurrentTermOn (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ)
     (s : Finset (Finset (AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ ⧸
       AddSubgroup.zmultiples (planeWave q))))
@@ -212,6 +202,16 @@ def windowCurrentTermOn (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 
   ∑ O ∈ s, P.levelBlochCurrentTerm n m (P.levelTranslationHom n m) (P.towerTranslationHom n m)
     (planeWave q) (P.windowConfig n m q B) j O
 
+/-- **The term `𝒥^{(j)}(U(B))` of the current of the level `j`**, summed over the cosets
+`𝒪 ≠ ℤp` (Supplement `S-eq:current-term` on the cosets, `S-prop:one-loop-window`, Step 1):
+`Σ_{𝒪 ≠ ℤp} 𝒥^{(j)}_𝒪(U(B))` (`levelBlochCurrentTerm`), the case of all the pairs `𝒪 ≠ ℤp` of
+`windowCurrentTermOn`. -/
+def windowCurrentTerm (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
+    (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) →
+      ℝ :=
+  P.windowCurrentTermOn n m q j (planeWave q).nonzeroBlochPairs
+
+@[simp]
 theorem windowCurrentTermOn_nonzeroBlochPairs (n m : ℕ)
     (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
     P.windowCurrentTermOn n m q j (planeWave q).nonzeroBlochPairs = P.windowCurrentTerm n m q j :=
@@ -389,7 +389,8 @@ theorem eventuallyEq_gaussianTotal_comp_planeWaveAverage [ConnectedSpace G.carri
     (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B)
   simp only [AddMonoidHom.comp_id] at this
   simp only [Function.comp_apply, Pi.add_apply, Pi.neg_apply, gaussianTotal, this,
-    windowCosetTerm, windowFunctional, windowCurrent, windowCurrentTerm]
+    windowCosetTerm, windowFunctional, windowFunctionalOn, windowCurrent, windowCurrentTerm,
+    windowCurrentTermOn]
   ring
 
 /-- **The window identity for the symbols** (Supplement `S-eq:window-identity`, divided by

@@ -81,6 +81,8 @@ namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
 
+universe u
+
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 namespace ZeroCouplingSetting
@@ -123,7 +125,7 @@ theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTerm
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ {H : Type} [AddCommGroup H] [Fintype H]
+        ∀ {H : Type u} [AddCommGroup H] [Fintype H]
           (φ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
           (θ : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
           (fun B ↦ ∑ O ∈ ((planeWave θ).compAddMonoidHom φ).nonzeroBlochPairs,
@@ -153,11 +155,12 @@ The planned proof: the average over `T_p` fixes `P_θ B` (`kerAverage_planeWaveA
 the configuration `U^L_{j+1}` of the level is that of the window of the chain of the step `j + 1`,
 transported along the equality of the sizes (`eventually_levelLandauConfig_eq_cast`), and the
 average over `T_θ` is transported with the label; the operators of the levels `j` and `j + 1` of the
-two chains, which read the same torus with the same lattices up to the level `j + 1`, agree at the
-transported configuration up to the factors of the change of units, which change `log det` of each
-block by a constant (as the normalisation is unchanged, `levelNormalisation_cast`, and the
-functional of the level, `levelFunction_eq_comp`).  The statement allows the constant, which the
-symbol does not see.
+two chains read the same torus with the same lattices up to the level `j + 1`.  The functionals
+`F_j`, `F_{j+1}` of the levels agree exactly at the transported configuration: the Hessian `h(U)`
+and the operators `D̄_i`, `Q̃_i` depend on the chain only through the number of its steps
+(`levelFunction_eq_comp`).  A constant could only come from the unit data of the normalisation
+`Z^{(j)}`, block by block (`levelNormalisation_cast`); `c = 0` is expected, to be checked when the
+statement is proved.  The statement allows the constant, which the symbol does not see.
 
 **Sorried**: the operators of the levels on the blocks under the change of chain. -/
 theorem eventually_exists_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq
@@ -197,14 +200,14 @@ over `l` of the sums of the level at the external momentum `p₀ + l`, over the 
 level which lie above the quasi-momenta of `T^{(k)}` outside `ℤp₀`"; the analogue at the levels
 `j + 1` of `planeWaveSymbol_windowBareLevelFunctional_eq_sum`): in the regime, for every step
 `n + 1` and level `j ≤ n`, on the tori `𝕋_m` of the chain of the step `n + 1`, `m` large, at a
-label `q ≠ 0` of `T^{(n+1)}` and a label `θ` of `T^{(j+1)}` above it (`ψ_θ ∘ L^{n-j} = ψ_q`,
+label `q` of `T^{(n+1)}` and a label `θ` of `T^{(j+1)}` above it (`ψ_θ ∘ L^{n-j} = ψ_q`,
 `levelTranslationHom`), the symbol at `θ` of `windowLevelCurrentTerm` is
 `K⁻⁴ Σ_{χ ∘ L^{n-j} ∉ ℤψ_q} 𝓜_𝒥(θ, χ)`, `K` the side of `T^{(j+1)}`, with the integrand
 `𝓜_𝒥 = levelCurrentFibreIntegrand` of the term of the current on the torus `𝕋_{m+n-j}` of the
 chain of the step `j + 1`, which has the same lattice `T^{(j+1)}`
 (`Scales.cellNum_torusChain_add_sub`; the labels and the characters are transported along that
 equality).  The fibres `χ` are those of `T^{(j+1)}` which lie above the cosets `𝒪 ≠ ℤp`.  The
-source works at `q ≠ 0`; the proof does not use it.
+source works at `q ≠ 0`; the statement holds at every label.
 
 The proof follows that of the level `0`, through the common step
 `planeWaveSymbol_eq_sum_of_hasPlaneWaveFibreSum_blochPairsAbove_cast`:
@@ -221,7 +224,7 @@ The proof follows that of the level `0`, through the common step
 theorem eventually_planeWaveSymbol_windowLevelCurrentTerm_eq_sum [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n, ∀ᶠ m in atTop,
       ∀ (q : Site ((P.chainScales n m).cellNum (n + 1)))
-        (θ : Site ((P.chainScales n m).cellNum (j + 1))), q ≠ 0 →
+        (θ : Site ((P.chainScales n m).cellNum (j + 1))),
         (planeWave θ).compAddMonoidHom (P.levelTranslationHom n m j) = planeWave q →
         planeWaveSymbol (P.windowLevelCurrentTerm n m q j hj) θ =
           (((P.chainScales n m).cellNum (j + 1) : ℂ) ^ 4)⁻¹ •
@@ -239,7 +242,7 @@ theorem eventually_planeWaveSymbol_windowLevelCurrentTerm_eq_sum [ConnectedSpace
   filter_upwards [Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
       (h3 := P.three_le_L) (n := n) (e := P.e),
     (tendsto_add_atTop_nat (n - j)).eventually (Scales.eventually_admitsStep_torusChain (L := L)
-      (hL := P.odd_L) (h3 := P.three_le_L) (n := j) (e := P.e))] with m hm hm' q θ _ hθ
+      (hL := P.odd_L) (h3 := P.three_le_L) (n := j) (e := P.e))] with m hm hm' q θ hθ
   obtain ⟨c, hc⟩ := hlift n m j hj hm q θ hθ
   refine planeWaveSymbol_eq_sum_of_hasPlaneWaveFibreSum_blochPairsAbove_cast
     (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm hθ (hC n m hm q j hj) (hc.trans ?_)
@@ -385,7 +388,7 @@ theorem tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol [ConnectedSpace
         (planeWave (θ m)).compAddMonoidHom (P.levelTranslationHom n m j) = planeWave (q m) := by
       rw [hφ]
       exact hθq m
-    rw [e₁, e₂, hlevm (q m) (θ m) (hp.label_ne_zero ((hq m hm).trans hq₀)) hθφ,
+    rw [e₁, e₂, hlevm (q m) (θ m) hθφ,
       sum_not_mem_zmultiples_planeWave_cast (e m) (θ m), hK, ← smul_sub, hφ,
       AddChar.sum_compAddMonoidHom_not_mem_sub_sum_not_mem _ (hθq m), smul_neg,
       sum_filter_planeWave]

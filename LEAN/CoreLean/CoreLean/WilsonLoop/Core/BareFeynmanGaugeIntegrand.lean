@@ -249,10 +249,8 @@ theorem hasPlaneWaveFibreSum_bareCosetFunctionalOn (q : Site K)
     |>.hasPlaneWaveFibreSum_bareFamily_of_subset hG (isComplexification_siteTranslationRep φ hG) hs
   refine ((((hF.const_mul (-1 / 2)).add (hW.const_mul (1 / 2))).add hΓ).congr
     (bareCosetFunctionalOn_eventuallyEq_feynmanGauge hG q hs)).congr_integrand fun χ _ ↦ ?_
-  by_cases hχ : χ ∈ {χ | (planeWave q).blochPair χ ∈ s}
-  · simp only [Pi.add_apply, Pi.smul_apply, Set.indicator_of_mem hχ, bareFeynmanGaugeIntegrand]
-    rfl
-  · simp only [Pi.add_apply, Pi.smul_apply, Set.indicator_of_notMem hχ, smul_zero, add_zero]
+  simp only [← Set.indicator_const_smul', ← Set.indicator_add']
+  rfl
 
 /-- **The bare functional has the integrand through the Feynman gauge determinant as sum over the
 fibres** (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"):

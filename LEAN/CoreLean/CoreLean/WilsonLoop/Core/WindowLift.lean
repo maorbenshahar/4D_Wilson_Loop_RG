@@ -91,7 +91,7 @@ theorem eventuallyEq_windowBareFunctional_comp_landauLift [ConnectedSpace G.carr
       rw [← h]
       change _ = (1 : ℝ) • P.landauLift n m _ (b.1, -(P.fineTranslationHom n m (-τ)) + b.2)
       simp only [one_smul, map_neg, neg_neg, add_comm]
-  simp only [Function.comp_apply, windowBareFunctional, windowFunctional,
+  simp only [Function.comp_apply, windowBareFunctional, windowFunctional, windowFunctionalOn,
     windowBareLevelFunctional, hfix, hB, Pi.neg_apply]
 
 /-- **The bare part, read on the bare level** (Supplement `S-prop:one-loop-window`, Step 2: "by

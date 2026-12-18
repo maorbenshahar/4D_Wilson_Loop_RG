@@ -200,10 +200,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subse
   refine (((hS.const_mul (-1 / 2)).add (hΓ.const_mul (-1 / 2))).congr ?_).congr_integrand
     fun χ _ ↦ ?_
   swap
-  · by_cases hχ : χ ∈ {χ | (planeWave q).blochPair χ ∈ s}
-    · simp only [Pi.add_apply, Pi.smul_apply, Set.indicator_of_mem hχ]
-      rfl
-    · simp only [Pi.add_apply, Pi.smul_apply, Set.indicator_of_notMem hχ, smul_zero, add_zero]
+  · simp only [← Set.indicator_const_smul', ← Set.indicator_add']
+    rfl
   -- near `0`, the functional is the combination of the two coset sums
   filter_upwards [hU,
     eventually_isUnit_comp_planeWaveAverage

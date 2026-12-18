@@ -893,6 +893,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.KillingRealForm
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.Indicator
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq

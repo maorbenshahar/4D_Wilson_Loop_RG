@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TorusSymbol
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.Indicator
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop

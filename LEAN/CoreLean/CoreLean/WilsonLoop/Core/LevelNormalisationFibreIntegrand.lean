@@ -287,11 +287,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
       (isPositive_blochBlockMap hposB O)
       (hΓB.isUnit_blochBlockMap (UnitFormData.isUnit_starGamma hRB.posDef) O)]
     ring
-  · by_cases hχ : χ ∈ {χ | (planeWave q).blochPair χ ∈ s}
-    · simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, Set.indicator_of_mem hχ,
-        levelNormalisationFibreIntegrand]
-    · simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, Set.indicator_of_notMem hχ, neg_zero,
-        smul_zero, add_zero]
+  · simp only [← Set.indicator_neg', ← Set.indicator_const_smul', ← Set.indicator_add']
+    rfl
 
 /-- **The coset sum of the normalisation of a step has its one-loop integrand as sum over the
 fibres** (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`, for the
