@@ -1032,6 +1032,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
+import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurns
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
 import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
@@ -1317,6 +1318,7 @@ import CoreLean.WilsonLoop.Proof.Corners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Depth
+import CoreLean.WilsonLoop.Proof.ElementaryLoops
 import CoreLean.WilsonLoop.Proof.EnsembleDistance
 import CoreLean.WilsonLoop.Proof.Expectation
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
