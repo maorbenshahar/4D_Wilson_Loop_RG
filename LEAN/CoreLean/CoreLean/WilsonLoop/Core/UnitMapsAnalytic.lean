@@ -35,6 +35,9 @@ configurations through `1`, real analytic along real families
 * `CoreLean.WilsonLoop.analyticAt_unitC2Bilin_comp`: so is the polar form of `C̃^{(2)}`.
 * `CoreLean.WilsonLoop.isUnit_smul_unitQc_one`: at the trivial configuration the maps `L q_c` are
   invertible.
+* `CoreLean.WilsonLoop.analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc`: at the
+  average `V^{(n)}` of a family through `1`, the hypotheses of the statements above hold.
+* `CoreLean.WilsonLoop.analyticAt_unitProj_unitConfig`: there `C B` is real analytic in `𝐔`.
 * `CoreLean.WilsonLoop.analyticAt_unitGaugeForm_unitProj_unitConfig`,
   `analyticAt_unitH_unitC2Bilin_unitProj_unitConfig`: at the average `V^{(n)} = M^n(𝐔)`,
   `(B, B') ↦ 𝐆^{(2)}(C B, C B')` and `(B, B') ↦ h C̃^{(2)}(C B, C B')` are real analytic in `𝐔`
@@ -218,6 +221,61 @@ theorem isUnit_smul_unitQc_one (hL : Odd L) (hm : 2 ≤ m) (hr : 0 < r)
   rw [unitQc_one hr hL hm c, smul_smul, ← Algebra.algebraMap_eq_smul_one]
   exact (isUnit_iff_ne_zero.2 (mul_ne_zero hL0 (inv_ne_zero (pow_ne_zero 4 hL0)))).map _
 
+/-- **At the average `V^{(n)}` of a family through `1`, the hypotheses of the analyticity of the
+maps of the unit lattice hold** (Core, `def:unit-average`(iii), `lem:unit-average-bond`(i)): along
+a family of configurations `𝐔(p)` with values analytic at `p₀` and `𝐔(p₀) = 1`, for odd `L`,
+`2 ≤ m` and `0 < r ≤ 1`, the values of `V^{(n)}(𝐔(p))` are analytic at `p₀`
+(`analyticAt_unitConfig_apply`), and at `p₀`, where the average is trivial (`unitConfig_one`), the
+loops are trivial (`Config.avgLoopsLtAt_one`) and `L q_c = L⁻³` is invertible
+(`isUnit_smul_unitQc_one`). -/
+theorem analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc (hL : Odd L) (hm : 2 ≤ m)
+    (hr : 0 < r) (hr₁ : r ≤ 1) (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1) :
+    (∀ σ w, AnalyticAt ℂ (fun p ↦ ((unitConfig S r (U p) n e σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) ∧
+    (∀ μ y, (unitConfig S r (U p₀) n e).AvgLoopsLtAt r L μ y) ∧
+    ∀ c, IsUnit ((L : ℂ) • unitQc r L (unitConfig S r (U p₀) n e) c) := by
+  have h₀ : unitConfig S r (U p₀) n e = 1 := by rw [h1, unitConfig_one hn]
+  refine ⟨analyticAt_unitConfig_apply (e := e) hr hr₁ hn hU h1, fun μ y ↦ ?_, fun c ↦ ?_⟩
+  · rw [h₀]
+    exact Config.avgLoopsLtAt_one hr
+  · rw [h₀]
+    exact isUnit_smul_unitQc_one hL hm hr c
+
+/-- **At the average `V^{(n)}` of a family through `1`, `C B` is holomorphic** (Core,
+`def:unit-average`(iii), `lem:unit-average-bond`(i)): along a family of configurations `𝐔(p)` with
+values analytic at `p₀` and `𝐔(p₀) = 1`, for odd `L`, `2 ≤ m` and `0 < r ≤ 1`
+(`analyticAt_unitProj_comp`). -/
+theorem analyticAt_unitProj_unitConfig_complex (hL : Odd L) (hm : 2 ≤ m) (hr : 0 < r)
+    (hr₁ : r ≤ 1) (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1) (cs : Finset (Fin 4 × Site m))
+    (B : Form1 N (L * m)) :
+    AnalyticAt ℂ (fun p ↦ unitProj r L (unitConfig S r (U p) n e) cs B) p₀ := by
+  have : NeZero m := ⟨by omega⟩
+  obtain ⟨hV, hloops, hq⟩ := analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc
+    (e := e) hL hm hr hr₁ hn hU h1
+  exact analyticAt_unitProj_comp hL hr₁ hV hloops (fun c _ ↦ hq c) analyticAt_const
+
+/-- **At the average `V^{(n)}` of a real family through `1`, `C B` is real analytic** (Core,
+`def:unit-average`(iii); Supplement `S-prop:current-terms`(d)), for odd `L`, `2 ≤ m` and
+`0 < r ≤ 1` (`analyticAt_unitProj_unitConfig_complex`,
+`Config.analyticAt_comp_of_forall_analyticAt`). -/
+theorem analyticAt_unitProj_unitConfig (hL : Odd L) (hm : 2 ≤ m) (hr : 0 < r) (hr₁ : r ≤ 1)
+    (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1) (cs : Finset (Fin 4 × Site m))
+    (B : Form1 N (L * m)) :
+    AnalyticAt ℝ (fun p ↦ unitProj r L (unitConfig S r (U p) n e) cs B) p₀ :=
+  Config.analyticAt_comp_of_forall_analyticAt (U := U)
+    (F := fun V ↦ unitProj r L (unitConfig S r V n e) cs B)
+    (fun _ _ hV hV₀ ↦ analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hV (hV₀.trans h1)
+      cs B) hU
+
 /-- **At the average `V^{(n)}` of a family through `1`, `𝐆^{(2)}(C B, C B')` is holomorphic**
 (Core, `def:unit-form`, `lem:unit-average-bond`(i), `lem:group-mean`): along a family of
 configurations `𝐔(p)` with values analytic at `p₀` and `𝐔(p₀) = 1`, for odd `L`, `2 ≤ m` and
@@ -235,18 +293,12 @@ theorem analyticAt_unitGaugeForm_unitProj_unitConfig_complex (hL : Odd L) (hm : 
       (unitProj r L (unitConfig S r (U p) n e) cs B)
       (unitProj r L (unitConfig S r (U p) n e) cs B')) p₀ := by
   have : NeZero m := ⟨by omega⟩
-  have hV := analyticAt_unitConfig_apply (e := e) hr hr₁ hn hU h1
-  have h₀ : unitConfig S r (U p₀) n e = 1 := by rw [h1, unitConfig_one hn]
-  have hloops : ∀ μ y, (unitConfig S r (U p₀) n e).AvgLoopsLtAt r L μ y := fun μ y ↦ by
-    rw [h₀]
-    exact Config.avgLoopsLtAt_one hr
-  have hq : ∀ c ∈ cs, IsUnit ((L : ℂ) • unitQc r L (unitConfig S r (U p₀) n e) c) := fun c _ ↦ by
-    rw [h₀]
-    exact isUnit_smul_unitQc_one hL hm hr c
+  obtain ⟨hV, hloops, hq⟩ := analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc
+    (e := e) hL hm hr hr₁ hn hU h1
   refine analyticAt_unitGaugeForm_comp hV (fun y _ ↦ ?_)
-    (analyticAt_unitProj_comp hL hr₁ hV hloops hq analyticAt_const)
-    (analyticAt_unitProj_comp hL hr₁ hV hloops hq analyticAt_const)
-  rw [h₀]
+    (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B)
+    (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B')
+  rw [h1, unitConfig_one hn]
   exact goodAt_oneC _ _
 
 /-- **At the average `V^{(n)}` of a real family through `1`, `𝐆^{(2)}(C B, C B')` is real
@@ -288,18 +340,12 @@ theorem analyticAt_unitH_unitC2Bilin_unitProj_unitConfig_complex (hL : Odd L)
         (unitProj r L (unitConfig S r (U p) n e) cs B)
         (unitProj r L (unitConfig S r (U p) n e) cs B'))) p₀ := by
   have : NeZero m := ⟨by omega⟩
-  have hV := analyticAt_unitConfig_apply (e := e) hr hr₁ hn hU h1
-  have h₀ : unitConfig S r (U p₀) n e = 1 := by rw [h1, unitConfig_one hn]
-  have hloops : ∀ μ y, (unitConfig S r (U p₀) n e).AvgLoopsLtAt r L μ y := fun μ y ↦ by
-    rw [h₀]
-    exact Config.avgLoopsLtAt_one hr
-  have hq : ∀ c ∈ cs, IsUnit ((L : ℂ) • unitQc r L (unitConfig S r (U p₀) n e) c) := fun c _ ↦ by
-    rw [h₀]
-    exact isUnit_smul_unitQc_one hL hm hr c
-  exact analyticAt_unitH_comp hL hr₁ hV (fun c _ ↦ hloops c.1 c.2) hq
+  obtain ⟨hV, hloops, hq⟩ := analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc
+    (e := e) hL hm hr hr₁ hn hU h1
+  exact analyticAt_unitH_comp hL hr₁ hV (fun c _ ↦ hloops c.1 c.2) (fun c _ ↦ hq c)
     (analyticAt_unitC2Bilin_comp hL hr₁ hV hloops
-      (analyticAt_unitProj_comp hL hr₁ hV hloops hq analyticAt_const)
-      (analyticAt_unitProj_comp hL hr₁ hV hloops hq analyticAt_const))
+      (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B)
+      (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B'))
 
 /-- **At the average `V^{(n)}` of a real family through `1`, `h C̃^{(2)}(C B, C B')` is real
 analytic** (Core, `def:unit-form`, `lem:unit-average-bond`(i)–(iii); Supplement

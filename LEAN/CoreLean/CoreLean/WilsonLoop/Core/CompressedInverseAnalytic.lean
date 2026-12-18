@@ -26,8 +26,9 @@ instances on the whole space of the calculus of `AnalyticAtMapsTo`
 * `CompressedInverse.analyticAt_ckern_apply`,
   `CompressedInverse.eventually_isUnit_ckern_of_analyticAt`: the compressed operators are
   analytic, and invertible near a point where they are.
-* `CompressedInverse.analyticAt_cinv_apply`: **the compressed inverses are analytic** where the
-  compressed operator is invertible at the base point.
+* `CompressedInverse.analyticAt_cdrazin_apply`, `CompressedInverse.analyticAt_cinv_apply`: **the
+  compressed Drazin inverses and the compressed inverses are analytic** where the compressed
+  operator is invertible at the base point.
 * `CompressedInverse.analyticAt_hop_apply`, `analyticAt_mop_apply`, `analyticAt_xop_apply`,
   `analyticAt_rop_apply`: `H = GQ^*(QGQ^*)⁻¹`, `Q'G'²Q'^*`, `P` and `R = I - P` are analytic
   where the inverses exist at the base point.
@@ -118,22 +119,29 @@ theorem eventually_isUnit_ckern_of_analyticAt (hT : ∀ v, AnalyticAt ℝ (fun t
     hinj] with t ht
   exact (LinearMap.isUnit_iff_ker_eq_bot _).2 (disjoint_top.1 ht.symm)
 
-/-- **The compressed inverses `Π(ΠTΠ + 1 - Π)⁻¹` are analytic with `T`**, where the compressed
-operator is invertible at the base point: near it the compressed operators are invertible
-(`eventually_isUnit_ckern_of_analyticAt`), and their inverses are analytic
-(`AnalyticAt.linearMap_ringInverse`, through the Drazin inverse of `AnalyticAtMapsTo`). -/
-theorem analyticAt_cinv_apply (hT : ∀ v, AnalyticAt ℝ (fun t ↦ T t v) t₀)
+/-- **The compressed Drazin inverses `Π(ΠTΠ + 1 - Π)ᴰ` are analytic with `T`**, where the
+compressed operator is invertible at the base point (`AnalyticAtMapsTo.drazinInverse` on the whole
+space).  Near the base point they are the compressed inverses (`analyticAt_cinv_apply`). -/
+theorem analyticAt_cdrazin_apply (hT : ∀ v, AnalyticAt ℝ (fun t ↦ T t v) t₀)
     (hK : IsUnit (ckern P (T t₀))) (v : V) :
-    AnalyticAt ℝ (fun t ↦ cinv P (T t) v) t₀ := by
+    AnalyticAt ℝ (fun t ↦ cdrazin P (T t) v) t₀ := by
   have hinj : Disjoint (⊤ : Submodule ℂ V) (ker (ckern P (T t₀))) := by
     rw [((LinearMap.isUnit_iff_ker_eq_bot _).1 hK)]
     exact disjoint_bot_right
-  have hD := ((AnalyticAtMapsTo.const (f := P) (p := ⊤) (q := ⊤) fun _ _ ↦ trivial).mul
+  exact ((AnalyticAtMapsTo.const (f := P) (p := ⊤) (q := ⊤) fun _ _ ↦ trivial).mul
     ((AnalyticAtMapsTo.top_iff.2 (analyticAt_ckern_apply P hT)).drazinInverse hinj)).analyticAt v
     trivial
-  refine hD.congr ?_
-  filter_upwards [eventually_isUnit_ckern_of_analyticAt P hT hK] with t ht
-  simp only [mul_apply_eq_comp, cinv_apply, Module.End.drazinInverse_of_isUnit _ ht]
+
+/-- **The compressed inverses `Π(ΠTΠ + 1 - Π)⁻¹` are analytic with `T`**, where the compressed
+operator is invertible at the base point: near it the compressed operators are invertible
+(`eventually_isUnit_ckern_of_analyticAt`), and their inverses are the compressed Drazin inverses,
+which are analytic (`analyticAt_cdrazin_apply`). -/
+theorem analyticAt_cinv_apply (hT : ∀ v, AnalyticAt ℝ (fun t ↦ T t v) t₀)
+    (hK : IsUnit (ckern P (T t₀))) (v : V) :
+    AnalyticAt ℝ (fun t ↦ cinv P (T t) v) t₀ :=
+  (analyticAt_cdrazin_apply P hT hK v).congr <| by
+    filter_upwards [eventually_isUnit_ckern_of_analyticAt P hT hK] with t ht
+    rw [cdrazin_eq_cinv_of_isUnit ht]
 
 end Endomorphisms
 

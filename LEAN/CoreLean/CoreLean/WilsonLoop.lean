@@ -682,6 +682,7 @@ import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Core.StepOperators
 import CoreLean.WilsonLoop.Core.StepOperatorsTransport
 import CoreLean.WilsonLoop.Core.StepOperatorsWith
+import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic
 import CoreLean.WilsonLoop.Core.StepOuterFactors
 import CoreLean.WilsonLoop.Core.StepPoint
 import CoreLean.WilsonLoop.Core.StepPointNeBot
