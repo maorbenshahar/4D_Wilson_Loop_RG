@@ -311,6 +311,7 @@ import CoreLean.WilsonLoop.Core.LabelShift
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauConfigLine
 import CoreLean.WilsonLoop.Core.LandauFieldLinear
+import CoreLean.WilsonLoop.Core.LandauGaugeComponents
 import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
@@ -831,6 +832,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.AverageMap
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZMultiplesPi
+import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.RingInverse
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
@@ -1220,6 +1222,7 @@ import CoreLean.WilsonLoop.GaugeGroup.IrrepUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.GaugeGroup.LieCProjForm
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
+import CoreLean.WilsonLoop.GaugeGroup.LieComplexify
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
