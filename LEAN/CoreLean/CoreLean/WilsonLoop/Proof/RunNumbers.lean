@@ -11,7 +11,8 @@ the numbers of its propositions on the box of a treated component:
 
 * the smallness `s = c₉ M^{-10}` of the extensions of `prop:free-data`, at which the critical
   fields of the box form a closed set (`MinimiserConstants.IsCriticalClosedConstants`) and the
-  backgrounds `V^r_Λ` of `prop:box-general` are defined;
+  backgrounds `V^r_Λ` of `prop:box-general` are defined (for the number `c₉` see the
+  implementation notes);
 * `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` (Core, the remark after `lem:box-cutoffs`), at which
   the cut-offs of `eq:box-weight` equal one in a component of the first class, with the number
   `B₈` of `prop:free-data`, the number `C₁₄` of `prop:box-general` and the size `𝗇` of the
@@ -23,8 +24,9 @@ This file names these numbers and the predicate which pins them in run data.
 
 ## Main definitions
 
-* `MinimiserConstants.BoxConstants`: numbers `c₉`, `B₈` of `prop:free-data` at which the critical
-  small fields form a closed set, with numbers `c₁₀`, `C₁₄` of `prop:box-general` for them;
+* `MinimiserConstants.BoxConstants`: numbers `c₉`, `B₈` of `prop:free-data` (with an admissible
+  `c₉`, see the implementation notes) at which the critical small fields form a closed set, with
+  numbers `c₁₀`, `C₁₄` of `prop:box-general` for them;
   `BoxConstants.smallness` (`c₉ M^{-10}`) and `BoxConstants.cutoffScale` (`M₀`).
 * `wlCascadeBeta`: the constant `β = 3/80` of the cascade.
 * `RunData.HasCoreNumbers`: the run data have `s = c₉ M^{-10}`, `M₀` and `β = 3/80` at every order,
@@ -50,8 +52,15 @@ This file names these numbers and the predicate which pins them in run data.
 * **The numbers of the box are characterised, not computed.**  The Core's `c₉`, `B₈`, `c₁₀`, `C₁₄`
   are numbers whose existence its proofs give; here they are any numbers with the properties of
   `prop:free-data` (with the closedness of the critical fields) and `prop:box-general`, which may
-  depend on the numbers `K` of `thm:minimiser` and on the block size `M_c` (the Core fixes both as
+  depend on the numbers `K` of `thm:minimiser` and on the block size `M_c` (the Core fixes them as
   functions of `L` and `G`).
+* **The number `c₉` is an admissible one, not the Core's.**  The `c₉` of
+  `MinimiserConstants.IsFreeDataConstants` plays two parts: the constant `c_box` of
+  `prop:free-data` (`eq:free-data-smallness`) and the explicit
+  `c₉ = min {1/(4L⁴), r_G/4, r_G/(32πL⁴(2 + K₁)), 1/(π²L⁴(C_Ψ + 4))}` of `lem:central-bond`,
+  which bounds the small extensions.  Its admissible values are closed downwards, so the pin
+  `s = c₉ M^{-10}` fixes only `0 < s ≤ c_max M^{-10}`, for the largest admissible `c_max`, not the
+  Core's value of `s`.  Pinning `c₉` to the explicit formula waits for `lem:central-bond`.
 * **`β = 3/80` is the `β` of the cascade.**  [WL] `app:constants` (stage 0) fixes the constant of
   the layer factors `1 - β(1 - 2^{-(j-n)})` of the pairs of several scales (Core
   `def:evaluation-pairs`) to `3/80`; the Core's table of constants (`sec:constants`) lists this `β`
@@ -85,7 +94,8 @@ at the numbers `K` of `thm:minimiser` and the block size `M_c = L^{eMc}`: number
 `B₈ ≥ 1` of `prop:free-data` at which the critical small fields form a closed set
 (`IsCriticalClosedConstants`), and numbers `c₁₀ > 0`, `C₁₄` of `prop:box-general` for them. -/
 structure BoxConstants where
-  /-- The number `c₉` of `prop:free-data`. -/
+  /-- An admissible number `c₉` of `prop:free-data` (`c_box` and the `c₉` of `lem:central-bond`
+  at once; admissible values are closed downwards). -/
   c₉ : ℝ
   /-- The number `B₈` of `prop:free-data`. -/
   B₈ : ℝ
@@ -124,7 +134,8 @@ theorem c₁₀_pos : 0 < b.c₁₀ :=
 
 /-- **The smallness `s = c₉ M^{-10}`** of the extensions of `prop:free-data` at the block size
 `M`, the smallness of the critical sets of the box measures (Core `def:box-background`,
-`def:box-weight`). -/
+`def:box-weight`), for the admissible number `c₉` of the box (not the Core's explicit value, see
+the module docstring). -/
 def smallness (M : ℝ) : ℝ :=
   b.c₉ * M⁻¹ ^ 10
 
@@ -185,13 +196,14 @@ abbrev BoxConstants : Type :=
 `prop:box-general`, the remark after `lem:box-cutoffs`, `def:cascade`; [WL] `app:constants`,
 stage 0): for numbers `c₉`, `B₈`, `c₁₀`, `C₁₄` of the box at their numbers of `thm:minimiser`,
 the smallness of the box measures is `s = c₉ M^{-10}`, and the operation of every order has
-`M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and the constant `β = 3/80` of the cascade. -/
+`M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and the constant `β = 3/80` of the cascade.  The number
+`c₉` is any admissible one, so `s` is pinned only to `0 < s ≤ c_max M^{-10}` (module docstring). -/
 structure HasCoreNumbers : Prop where
   /-- `s = c₉ M^{-10}` and `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` for numbers of the box. -/
   exists_boxConstants : ∃ b : 𝔇.BoxConstants,
     𝔇.s = b.smallness C.M ∧ ∀ j, (𝔇.op j).M₀ = b.cutoffScale N C.M
   /-- `β = 3/80`. -/
-  β_eq : ∀ j, (𝔇.op j).β = wlCascadeBeta
+  op_β_eq : ∀ j, (𝔇.op j).β = wlCascadeBeta
 
 /-- **The run data with the Core's numbers of the operation**: `s = c₉ M^{-10}`, `M₀` and
 `β = 3/80` for the numbers `b` of the box, everything else unchanged. -/

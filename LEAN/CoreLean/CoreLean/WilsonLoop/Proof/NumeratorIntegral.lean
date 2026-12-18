@@ -295,9 +295,10 @@ operation, the stages of the couplings of the run and the smallness `s` of the b
 (`Density.IsRIntegralsSetting`).
 
 A named hypothesis, a debt (ledger #675): its truth depends on `s` and on the data of the
-operation.  The run data of the construction have the Core's `s = c₉ M^{-10}` (the number `c₉` of
-`prop:free-data`), `M₀` and `β = 3/80` (`RunData.HasCoreNumbers`, a field of
-`RunFamily.IsWLRun`); the width and `a_⋆` stay free.  Of the clauses of
+operation.  The run data of the construction have the Core's `M₀` and `β = 3/80`, and
+`s = c₉ M^{-10}` for an admissible number `c₉` of `prop:free-data`, which pins only
+`0 < s ≤ c_max M^{-10}` (`RunData.HasCoreNumbers`, a field of `RunFamily.IsWLRun`); the width and
+`a_⋆` stay free.  Of the clauses of
 `CoreTerm.IsRIntegralsSetting`, the measurability of the box measures (`isBoxWeightMeasurable`,
 #669) then holds for the small and old components which do not wrap around the torus
 (`RunData.HasCoreNumbers.isBoxWeightMeasurable`, in the setting of `thm:minimiser` of

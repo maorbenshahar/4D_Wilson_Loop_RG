@@ -18,7 +18,7 @@ the conditions under which they are the run data of the construction of [WL]
 * `ParameterConstants.RunFamily.IsSettingRun`, `ParameterConstants.RunFamily.IsWLRun`: the run
   data have the numbers of `thm:minimiser` and the transport rule of the setting `P`, satisfy the
   Core's hypotheses of the steps, and (`IsWLRun`) have the Core's numbers of the operation
-  `s = c₉ M^{-10}`, `M₀`, `β = 3/80` (`RunData.HasCoreNumbers`).
+  `s = c₉ M^{-10}` (for an admissible `c₉`), `M₀`, `β = 3/80` (`RunData.HasCoreNumbers`).
 * `ParameterConstants.RunFamily.withCoreNumbers`: the run data with the Core's numbers of the
   operation.
 * `ParameterConstants.RunFamily.HasTermBounds`: the bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and
@@ -128,7 +128,14 @@ structure RunFamily.IsSettingRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSettin
 `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and the constant `β = 3/80` of the cascade, for numbers
 `c₉`, `B₈`, `c₁₀`, `C₁₄` of the box at the numbers of `thm:minimiser` of `P`.  The numbers of the
 operation are not read by the other conditions, so any run data with the setting can be given them
-(`RunFamily.IsSettingRun.withCoreNumbers`). -/
+(`RunFamily.IsSettingRun.isWLRun_withCoreNumbers`).
+
+Weaker than the Core, each a debt: `c₉` is any admissible number of `prop:free-data`, whose
+admissible values are closed downwards, so `s` is pinned only to `0 < s ≤ c_max M^{-10}` (the Core's
+explicit `c₉` is that of `lem:central-bond`); and the numbers of the box are chosen on each tube
+setting, whereas the Core's `c₉`, `B₈`, `C₁₄` depend on `L` and `G` only.  One choice for all tube
+settings needs the block sizes `M_c` of their constants to agree, since the numbers of the box are
+stated at `M_c` (`MinimiserConstants.BoxConstants`). -/
 structure RunFamily.IsWLRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L) : Prop
     extends 𝔇.IsSettingRun P where
   /-- The Core's numbers of the operation. -/
@@ -223,7 +230,7 @@ theorem isMinimalOrbit (S : PC.TubeSetting) :
 /-- **Run data with the setting and the Core's numbers of the operation are run data of the
 construction**: the conditions of `IsSettingRun` do not read the numbers of the operation
 (`RunData.isStepNumbers_withCoreNumbers_iff`). -/
-theorem withCoreNumbers (b : ∀ S, (𝔇.runData S).BoxConstants) :
+theorem isWLRun_withCoreNumbers (b : ∀ S, (𝔇.runData S).BoxConstants) :
     (𝔇.withCoreNumbers b).IsWLRun P where
   minimiser_eq := h.minimiser_eq
   usesMeanTransports := h.usesMeanTransports
@@ -236,8 +243,8 @@ constants of the densities: the numbers of the box exist for the numbers of `thm
 setting (`RunData.nonempty_boxConstants`). -/
 theorem exists_isWLRun [ConnectedSpace G.carrier] :
     ∃ 𝔇' : PC.RunFamily G, 𝔇'.IsWLRun P ∧ ∀ S, (𝔇'.runData S).c = (𝔇.runData S).c :=
-  ⟨_, h.withCoreNumbers fun S ↦ ((𝔇.runData S).nonempty_boxConstants (h.isMinimalOrbit S)).some,
-    fun _ ↦ rfl⟩
+  ⟨_, h.isWLRun_withCoreNumbers fun S ↦
+    ((𝔇.runData S).nonempty_boxConstants (h.isMinimalOrbit S)).some, fun _ ↦ rfl⟩
 
 end RunFamily.IsSettingRun
 
@@ -259,7 +266,8 @@ setting; [WL] `prop:construction-admissible`, `thm:densities`, Appendix A; Core 
 connected group (so that `A = 2 c ln L > 0`, the one-loop coefficient `c` being positive), at every
 setting `P` of the construction (`ZeroCouplingSetting.wlRegime`: the block size large after the
 numbers of `thm:minimiser` of `P`) and for every `C_W ≥ 0`, there are constants of the construction
-with this `C_W`, the decrease `A = 2 c ln L` and the block size of `P`, with a tube setting of at
+with this `C_W`, the decrease `A = 2 c ln L`, the block size of `P` and the softness
+`κ_s = β/30 = 1/800` of the test functions ([WL] `eq:soft-width`), with a tube setting of at
 least one step which has a history (so that the step numbers are not asserted vacuously), and run
 data of the tubes with the log radius, the numbers of `thm:minimiser` and the transport rule of `P`
 whose numbers satisfy the Core's hypotheses of the steps at every order of every history
@@ -273,6 +281,7 @@ theorem ParameterConstants.RunFamily.eventually_exists_isSettingRun (G : GaugeGr
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
       ∃ PC : ParameterConstants L, PC.CW = CW ∧
         PC.A = 2 * G.oneLoopCoefficient * Real.log L ∧ PC.m = P.e ∧
+        PC.κs = wlCascadeBeta / 30 ∧
         (∃ S : PC.TubeSetting, 1 ≤ S.k ∧ ∃ x, S.tube.IsHistory S.K S.k x) ∧
         ∃ 𝔇 : PC.RunFamily G, 𝔇.IsSettingRun P := by
   sorry
@@ -288,13 +297,14 @@ theorem ParameterConstants.RunFamily.eventually_exists_isWLRun (G : GaugeGroup N
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
       ∃ PC : ParameterConstants L, PC.CW = CW ∧
         PC.A = 2 * G.oneLoopCoefficient * Real.log L ∧ PC.m = P.e ∧
+        PC.κs = wlCascadeBeta / 30 ∧
         (∃ S : PC.TubeSetting, 1 ≤ S.k ∧ ∃ x, S.tube.IsHistory S.K S.k x) ∧
         ∃ 𝔇 : PC.RunFamily G, 𝔇.IsWLRun P := by
   have := hsimple.neZero
   filter_upwards [eventually_exists_isSettingRun G hsimple L] with P hP CW hCW
-  obtain ⟨PC, h₁, h₂, h₃, h₄, 𝔇, h𝔇⟩ := hP CW hCW
+  obtain ⟨PC, h₁, h₂, h₃, h₄, h₅, 𝔇, h𝔇⟩ := hP CW hCW
   obtain ⟨𝔇', h𝔇', -⟩ := h𝔇.exists_isWLRun
-  exact ⟨PC, h₁, h₂, h₃, h₄, 𝔇', h𝔇'⟩
+  exact ⟨PC, h₁, h₂, h₃, h₄, h₅, 𝔇', h𝔇'⟩
 
 end WilsonLoop
 

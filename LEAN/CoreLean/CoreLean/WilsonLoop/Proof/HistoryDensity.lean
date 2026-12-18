@@ -80,9 +80,10 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
   `prop:inner-background`), the width and `a_⋆` of the operation, the value
   `K_m = max {1, 8 √N B₇² N_δ², 8 C_W}` (awaiting `B₇`, `δ₃`, `C_W`, ledger #1991), the component
   forms within the step data among those whose state is local on the fibres, and the
-  coefficients `β`.  The smallness `s = c₉ M^{-10}` of the box measures, `M₀` and the constant
-  `β = 3/80` of the cascade are pinned for the run data of the construction
-  (`RunData.HasCoreNumbers`, `Proof/RunNumbers.lean`; ledger #675).
+  coefficients `β`.  `M₀` and the constant `β = 3/80` of the cascade are pinned for the run data
+  of the construction, and the smallness `s = c₉ M^{-10}` of the box measures for an admissible
+  `c₉`, which pins `0 < s ≤ c_max M^{-10}` only (`RunData.HasCoreNumbers`,
+  `Proof/RunNumbers.lean`; ledger #675).
 * **No step data.**  Where a density has no step data of the construction, the step gives the
   density without terms (`Density.stepOpt`), so that the run is defined for every history; along
   the run of a history of the tube there are step data (`exists_isConstruction_historyDensity`).
@@ -132,7 +133,9 @@ variable (C G) in
 threshold `ϑ_n / K_m` of `def:step-regions`(vi) (with which the step data are chosen,
 `RunData.stepData`), the data of the `𝐑`-operation of every order (depth, width, thresholds `δ'_j`,
 `β`, `M₀`, `a_⋆`), the condition `L ≥ 28` of the operation and the smallness `s` of the box
-measures.  For the run of a tube they are pinned by `ParameterConstants.TubeSetting.IsRunData`. -/
+measures.  For the run of a tube they are pinned by `ParameterConstants.TubeSetting.IsRunData`,
+and in the construction of [WL] the smallness `s`, the numbers `M₀` and the constant `β` of the
+operation by `RunData.HasCoreNumbers`. -/
 structure RunData where
   /-- The constants of the densities. -/
   c : DensityConstants C G

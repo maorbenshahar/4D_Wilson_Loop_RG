@@ -254,6 +254,8 @@ with the tube of the target (`ConstructionConstants.tube`),
   `b_* = c ln L`, `b^* = 3 c ln L`; `thm:coupling-flow`);
 * **one block size**: the block size `M = L^e` of the setting of the first family is that of the
   construction, `M = L^m`;
+* **the softness** `κ_s = β/30` of the test functions, with the constant `β = 3/80` of the cascade
+  ([WL] `eq:soft-width`, `app:constants`, stage 0);
 * **the window** (`thm:one-loop-window`): `C_W` is a constant of the one-loop window of the
   coefficients `b_{j+1}` at zero coupling of `P`, `|∑_{j=m+1}^{n} b_j - A (n - m)| ≤ C_W`;
 * **the second family** (`eq:beta-definition`, `prop:coefficients`, Core `thm:collected-step`):
@@ -306,6 +308,8 @@ structure IsWLConstruction (PC : ParameterConstants L) (P : ZeroCouplingSetting 
   A_eq : PC.A = 2 * G.oneLoopCoefficient * Real.log L
   /-- The first family is formed with the block size of the construction. -/
   e_eq : P.e = PC.m
+  /-- `κ_s = β/30 = 1/800` ([WL] `eq:soft-width`). -/
+  κs_eq : PC.κs = wlCascadeBeta / 30
   /-- `|∑_{j=m+1}^{n} b_j - A (n - m)| ≤ C_W` for the coefficients at zero coupling of `P`
   ([WL] `thm:one-loop-window`). -/
   oneLoopWindow : ∀ m n : ℕ, m < n →
@@ -512,21 +516,22 @@ variable {L : ℕ} [NeZero L] {G : GaugeGroup N} [NeZero N] [CompactSpace G.carr
 
 /-- **A reduction: the RG construction of step coefficients of a `FlowData` is a construction of
 [WL]** if the data are those of [WL]: the constants of `F` are those of `PC`, its coefficients at
-zero coupling are those of the setting `P` (whose block size is that of `PC`), its coefficients of
-the flow are `β_{k+1} + β^c_{k+1}` (`flowCoeff`), `β^c` and the run data `𝔇` have the properties of
-the second family and of the run of the construction, and on the run of every target, on the run
-data `𝔇` and on the loops and levels of the range of the recovery, the ratios of the conditional
-words have the exact factorisation with the coefficients of the step coefficients `c` ([WL]
-`thm:flat-part`, `prop:r-flat-part`, `lem:coefficients`).  The window and the flow are those of
-`F` (`FlowData.couplingFlow`), and the recovery is
-`hasRunRecoveredStepFactorsAt_rgConstructionOfSteps`.
+zero coupling are those of the setting `P` (whose block size is that of `PC`), the softness of
+`PC` is `κ_s = β/30`, its coefficients of the flow are `β_{k+1} + β^c_{k+1}` (`flowCoeff`), `β^c`
+and the run data `𝔇` have the properties of the second family and of the run of the construction,
+and on the run of every target, on the run data `𝔇` and on the loops and levels of the range of
+the recovery, the ratios of the conditional words have the exact factorisation with the
+coefficients of the step coefficients `c` ([WL] `thm:flat-part`, `prop:r-flat-part`,
+`lem:coefficients`).  The window and the flow are those of `F` (`FlowData.couplingFlow`), and the
+recovery is `hasRunRecoveredStepFactorsAt_rgConstructionOfSteps`.
 This is the form in which the construction of [WL] is to be exhibited
 (`exists_isWLConstruction_of_window`); the hypotheses `hβ` ([WL] `prop:coefficients` for the
 coefficients of `F`) and `hD` (`thm:flat-part`) are the content. -/
 theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
     {P : ZeroCouplingSetting G L} (F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P))
     (hFC : F.toConstructionConstants = PC.toConstructionConstants) (he : P.e = PC.m)
-    {βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ} {𝔇 : PC.RunFamily G}
+    (hκs : PC.κs = wlCascadeBeta / 30) {βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ}
+    {𝔇 : PC.RunFamily G}
     (hβc : ∃ E κ₀ Ec₀ : ℝ, 13 ≤ κ₀ ∧ PC.IsCollectedCoeff E κ₀ βc ∧ 𝔇.HasTermBounds κ₀ Ec₀)
     (h𝔇 : 𝔇.IsWLRun P)
     (hβ : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (K : ℕ),
@@ -566,6 +571,7 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
       stoppingIndex_eq := rfl
       A_eq := A_eq
       e_eq := he
+      κs_eq := hκs
       oneLoopWindow := hsum
       isCollectedCoeff := hβc
       isWLRun := h𝔇
