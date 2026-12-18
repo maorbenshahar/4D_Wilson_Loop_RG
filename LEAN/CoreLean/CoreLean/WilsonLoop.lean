@@ -757,6 +757,7 @@ import CoreLean.WilsonLoop.Core.TorusMoment
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.TorusOldActionBound
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
+import CoreLean.WilsonLoop.Core.TorusRegularLevel
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 import CoreLean.WilsonLoop.Core.TorusStencil

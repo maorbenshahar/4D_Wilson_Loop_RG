@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
-import CoreLean.WilsonLoop.Core.TorusOldActionBound
+import CoreLean.WilsonLoop.Core.TorusRegularLevel
 
 /-!
 # The fluctuation integral of a step on a torus converges
@@ -20,7 +20,6 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
 
 * `torusRemainder_le`: `𝐏^{(n)}(g; A) ≤ g⁻² A(U_{n+1}) + |𝒥(gA)/𝒥(0)| + ½ ⟨A, Γ A⟩`, the actions
   and the gauge-fixing function being nonnegative.
-* `bddAbove_torusGaussForm_image`: `Γ` is bounded on that compact set.
 * `exists_forall_abs_torusJacobianRatio_le`: the Jacobian ratio is bounded uniformly in the coupling
   and in the fields whose reference field `V^{(n)}` is a setting of the coordinates
   (`lem:jacobian-factor`).
@@ -37,15 +36,21 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
 * `ZeroCouplingSetting.eventually_measurable_bddAbove_stepRemainder`: in the regime, the remainder
   is Borel and bounded above on the set `g ‖A(b)‖ ≤ t` for small thresholds, at `e^{iB}` near `0`.
 * `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand`: **the integrand is integrable**
-  (Core `thm:small-field-step`(iii), `thm:fluctuation-integral`), from these and the open step;
+  (Core `thm:small-field-step`(iii), `thm:fluctuation-integral`), from these and the chain;
   `ZeroCouplingSetting.eventually_pos_stepFluctIntegral`: the integral is positive.
 * `ZeroCouplingSetting.eventually_measurable_bddAbove_stepMovedOldAction` (Core
   `thm:small-field-step`(iii) at the earlier steps, `def:regular-terms`): the old action is Borel
-  and bounded above at the moved minimisers, from the open step.
-* Sorried, with its labels: `ZeroCouplingSetting.eventually_exists_isOldActionChain` (Core
-  `lem:minimal-sums`(ii), `def:pair-space`(iv), `lem:restriction`, `prop:space-stability`(ii)):
-  the minimal configuration `U_{n+1}(e^{iB})` lies in a chain of configurations for the old
-  action.
+  and bounded above at the moved minimisers, from the chain.
+* `exists_isOldActionChain_torusRegularLevel`: the regular configurations of the levels
+  (`torusRegularLevel`) form a chain for the old action, as soon as the moves keep them regular
+  and the moved exponents are Borel; `ZeroCouplingSetting.eventually_exists_isOldActionChain`: so
+  the minimal configuration `U_{n+1}(e^{iB})` lies in a chain near the trivial data.
+* Sorried, with their labels: `ZeroCouplingSetting.eventually_mapsTo_chainRegularLevel` (Core
+  `prop:space-stability`(ii), `lem:restriction`, `def:pair-space`(iv)): the moves keep the
+  configurations regular; `ZeroCouplingSetting.eventually_measurable_chainMovedExponent`
+  (`def:regular-terms`): the moved exponents are Borel there;
+  `ZeroCouplingSetting.eventually_mem_chainRegularLevel_expChart` (`thm:minimiser`,
+  `lem:critical-membership`): `U_{n+1}(e^{iB})` is regular, with the data `e^{iB}`.
 
 ## Implementation notes
 
@@ -53,14 +58,19 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   total function of the configuration, through total definitions (integrals which do not converge
   are `0`, `Real.log 0 = 0`, the minimisers are `1` off regular data, the coordinates are classical
   choices off their domain).  Off the small fields these junk values are not known to be Borel or
-  bounded, and the Core makes no claim there.  The open step is stated on the configurations at
+  bounded, and the Core makes no claim there.  The bound is stated on the configurations at
   which the fluctuation integral reads the old action, the moved minimisers `U_n(A)` of the
-  fluctuations in the support of the cut-off at the data `e^{iB}` near `0`, and its bound comes
-  from the bounds along a chain of configurations
-  (`IsOldActionChain.bddAbove_image_torusOldAction`).
+  fluctuations in the support of the cut-off at the data `e^{iB}` near `0`, and comes from the
+  bounds along a chain of configurations (`IsOldActionChain.bddAbove_image_torusOldAction`).
+* **The chain is that of the regular configurations** (`torusRegularLevel`, the Lean form of
+  `def:pair-space` at the critical configurations).  Its analytic fields are proved from the
+  regularity with constants uniform in the logarithm radius `r` where a block size is needed, the
+  regime not controlling `r`; what is open is that the moves keep the configurations regular, that
+  the moved exponents are Borel there, and that `U_{n+1}(e^{iB})` is regular.
 * **The measurability of the integrals of the earlier steps** in their data is that of an integral
   against the Gaussian measures of a measurable family of forms
-  (`Measurable.integral_gaussianOfForm`); the open step attaches it.
+  (`Measurable.integral_gaussianOfForm`); `eventually_measurable_chainMovedExponent` attaches
+  it.
 * **The term `E(U_{n+1})`** is a constant of the integral over `A`: it plays no part in the
   convergence.
 
@@ -120,14 +130,6 @@ theorem torusRemainder_le (g : ℝ) (W : GField G (S.cellNum (n + 1)))
   have h₄ := mul_nonneg (inv_nonneg.2 (sq_nonneg g)) (add_nonneg h₁ h₂)
   rw [torusRemainder, torusGaugeFixing]
   nlinarith
-
-/-- **The form `Γ` is bounded on the set `g ‖A(b)‖ ≤ t`**, a compact set for `g > 0`
-(`isCompact_fluctDomain`), `Γ` being continuous. -/
-theorem bddAbove_torusGaussForm_image {g : ℝ} (hg : 0 < g) (t : ℝ)
-    (W : GField G (S.cellNum (n + 1))) :
-    BddAbove (torusGaussForm hr hG S e he R a₀v a₁v n hn W '' fluctDomain hG g t) :=
-  (isCompact_fluctDomain hg t).bddAbove_image
-    (QuadraticMap.continuous_of_finiteDimensional _).continuousOn
 
 omit [NeZero N] [NeZero R] in
 /-- **The Jacobian ratio is bounded uniformly** (Core, `lem:jacobian-factor`(ii), (iv)): for a
@@ -260,6 +262,110 @@ theorem measurable_domRestrict_torusExponent {g : ℝ} {s : Set (TorusFluct hG S
 
 end Torus
 
+/-! ### The regular configurations of the levels form a chain -/
+
+section RegularChain
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
+variable (G) in
+/-- **The regular configurations of the levels form a chain for the old action, as soon as the
+moves keep them regular and the moved exponents are Borel** (Core, `thm:small-field-step`(iii),
+`thm:unit-lattice`(i), `prop:unit-linearising`(iv), `lem:jacobian-factor`(ii), (iv)): for a
+connected `G` there is a block size `M_c`, depending on `L` and `G` only, and for every logarithm
+radius `r` numbers `a > 0` and `ε > 0`, depending on `L`, `G` and `r` only, such that for every
+torus with the scale factor `L`, `R ≥ 27` and `M = L^e ≥ M_c`, every constant `0 ≤ α` with
+`M α ≤ a`, every level `n ≤ k`, all couplings `g_j > 0` and thresholds `0 ≤ t_j ≤ ε`, the sets
+`𝒰_j` of the regular configurations of the levels `j` with the constant `α` (`torusRegularLevel`)
+form a chain (`IsOldActionChain`) when the moves of the fluctuations with `g_j ‖A(b)‖ ≤ t_j` map
+`𝒰_{j+1}` into `𝒰_j` and the moved exponents are Borel there.  The analytic properties of the
+chain are those of `Core/TorusRegularLevel.lean`: `Γ` is positive definite
+(`exists_posDef_torusGaussForm`), the average real and the factor of the central bonds bounded
+(`exists_isRealUnitAverage_and_centralFactor_le`), and `𝐏 - ⟨A, Γ A⟩/2 ≤ g⁻² A(U_{j+1}) +
+|𝒥(gA)/𝒥(0)|` (`torusRemainder_le`) is bounded, the action being bounded
+(`bddAbove_range_re_action`) and the Jacobian ratio bounded at a setting of the coordinates
+(`exists_forall_abs_torusJacobianRatio_le`, `exists_isCoordinateSetting_torusReference`), for
+`ε` the radius `a₈` of `thm:fluctuation-coordinates`. -/
+theorem exists_isOldActionChain_torusRegularLevel [ConnectedSpace G.carrier] (L : ℕ) :
+    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r), ∃ a > (0 : ℝ), ∃ ε > (0 : ℝ),
+      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R], 27 ≤ R →
+      Mc ≤ S.L ^ e → ∀ {a₀v a₁v α : ℝ}, 0 ≤ α → ((S.L ^ e : ℕ) : ℝ) * α ≤ a →
+      ∀ {n : ℕ} (hnk : n ≤ S.k) {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ} {t : ℕ → ℝ},
+      (∀ j < n, 0 < g j) → (∀ j < n, 0 ≤ t j ∧ t j ≤ ε) →
+      (∀ j (hj : j + 1 ≤ n),
+        ∀ U ∈ torusRegularLevel hr G.lieInput_of_compactSpace S e he R a₀v a₁v α (j + 1)
+          (hj.trans hnk),
+        ∀ A ∈ fluctDomain G.lieInput_of_compactSpace (g j) (t j),
+          torusBackground hr G.lieInput_of_compactSpace S e he R a₀v a₁v j
+              ((Nat.le_succ j).trans (hj.trans hnk))
+            (torusMovedField hr G.lieInput_of_compactSpace S e he R a₀v a₁v j (hj.trans hnk)
+              (g j) (fieldAverage S hr (j + 1) (hj.trans hnk) U) A) ∈
+          torusRegularLevel hr G.lieInput_of_compactSpace S e he R a₀v a₁v α j
+            ((Nat.le_succ j).trans (hj.trans hnk))) →
+      (∀ j (hj : j + 1 ≤ n),
+        ∀ U ∈ torusRegularLevel hr G.lieInput_of_compactSpace S e he R a₀v a₁v α (j + 1)
+          (hj.trans hnk),
+        Measurable ((fluctDomain G.lieInput_of_compactSpace (g j) (t j)).domRestrict
+          (torusMovedExponent hr G.lieInput_of_compactSpace S e he R a₀v a₁v j (hj.trans hnk)
+            (g j) (torusOldAction hr G.lieInput_of_compactSpace S e he R a₀v a₁v g β χ j)
+            (fieldAverage S hr (j + 1) (hj.trans hnk) U)))) →
+      IsOldActionChain hr G.lieInput_of_compactSpace S e he R a₀v a₁v n g β χ t hnk
+        fun j ↦ ⋃ hj : j ≤ S.k,
+          torusRegularLevel hr G.lieInput_of_compactSpace S e he R a₀v a₁v α j hj := by
+  set hG := G.lieInput_of_compactSpace
+  obtain ⟨Mc, hLMc, hpd⟩ := exists_posDef_torusGaussForm hG L
+  refine ⟨Mc, fun {r} hr ↦ ?_⟩
+  obtain ⟨a₉, ha₉, hpd⟩ := hpd hr
+  obtain ⟨β₁, hβ₁, hreal⟩ := exists_isRealUnitAverage_and_centralFactor_le hG hr L
+  obtain ⟨β₂, hβ₂, hset⟩ := exists_isCoordinateSetting_torusReference hG hr L
+  -- the radius `a₈` of `thm:fluctuation-coordinates`
+  rcases Nat.eq_zero_or_pos L with rfl | hL0
+  · exact ⟨1, one_pos, 1, one_pos, fun {S} hS ↦ absurd hS S.L_pos.ne'⟩
+  have hC := unitConst_pos hr.pos hL0
+  set a₈ := unitFixedRadius r L / (2 + 4 * L ^ 3 * unitConst r L)
+  have ha₈ : 0 < a₈ := div_pos (unitFixedRadius_pos hr.pos hL0) (by positivity)
+  have ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L :=
+    (mul_div_cancel₀ _ (by positivity)).le
+  refine ⟨min a₉ (min β₁ β₂), lt_min ha₉ (lt_min hβ₁ hβ₂), a₈, ha₈,
+    fun {S} hS e he R _ hR hMc a₀v a₁v α hα hMα n hnk g β χ t hg ht hmaps hmeas ↦ ?_⟩
+  subst hS
+  have hαa : α ≤ min a₉ (min β₁ β₂) :=
+    (le_mul_of_one_le_left hα (by exact_mod_cast Nat.one_le_pow _ _ S.L_pos)).trans hMα
+  have hRM := S.two_mul_L_le_mul_pow (R := R) (by omega) (hLMc.trans hMc)
+  have hα₁ : α ≤ β₁ := hαa.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hα₂ : α ≤ β₂ := hαa.trans ((min_le_right _ _).trans (min_le_right _ _))
+  -- the membership in the sets of the chain
+  have hmem {j : ℕ} (hj : j + 1 ≤ n) {U : GField G S.size}
+      (hU : U ∈ ⋃ hj : j + 1 ≤ S.k, torusRegularLevel hr hG S e he R a₀v a₁v α (j + 1) hj) :
+      U ∈ torusRegularLevel hr hG S e he R a₀v a₁v α (j + 1) (hj.trans hnk) := by
+    exact (Set.mem_iUnion.1 hU).elim fun _ h ↦ h
+  refine
+    { torusBackground_fieldAverage := fun hj U hU ↦ (hmem hj hU).1
+      mapsTo := fun hj U hU A hA ↦ Set.mem_iUnion.2 ⟨_, hmaps _ hj U (hmem hj hU) A hA⟩
+      posDef := fun hj U hU ↦ hpd rfl hR hMc hα (hMα.trans (min_le_left _ _)) _ U (hmem hj hU)
+      isRealUnitAverage := fun hj U hU ↦ (hreal rfl hRM hα hα₁ _ U (hmem hj hU)).1
+      measurable := fun hj U hU ↦ hmeas _ hj U (hmem hj hU)
+      bddAbove_remainder := fun {j} hj ↦ ?_
+      bddAbove_centralFactor := fun {j} hj ↦ ⟨_, Set.forall_mem_image.2 fun U hU ↦
+        (hreal rfl hRM hα hα₁ _ U (hmem hj hU)).2⟩ }
+  -- the remainder less the Gaussian term
+  have hjk : j + 1 ≤ S.k := hj.trans hnk
+  obtain ⟨CJ, hCJ⟩ := exists_forall_abs_torusJacobianRatio_le hr hG S e he R a₀v a₁v j hjk
+    ha₈.le ha₈'
+  obtain ⟨CA, hCA⟩ := bddAbove_range_re_action (G := G) S.size
+  refine ⟨((g j) ^ 2)⁻¹ * CA + CJ, Set.forall_mem_image2.2 fun U hU A hA ↦ ?_⟩
+  have hU' := hmem hj hU
+  have hP := torusRemainder_le hr hG S e he R a₀v a₁v j hjk (g j)
+    (fieldAverage S hr (j + 1) hjk U) A
+  have hJ := hCJ (g j) (hg j (by omega)).le _ (hset rfl hRM hα hα₂ hjk U hU') A
+    (fluctDomain_mono (ht j (by omega)).2 hA)
+  have hA' : ((g j) ^ 2)⁻¹ * (CoreLean.action (torusBackground hr hG S e he R a₀v a₁v (j + 1) hjk
+      (fieldAverage S hr (j + 1) hjk U)).toConfig).re ≤ ((g j) ^ 2)⁻¹ * CA :=
+    mul_le_mul_of_nonneg_left (hCA ⟨_, rfl⟩) (inv_nonneg.2 (sq_nonneg (g j)))
+  linarith
+
+end RegularChain
+
 /-! ### The step on the tori of the chain -/
 
 namespace ZeroCouplingSetting
@@ -384,33 +490,128 @@ theorem eventually_measurable_bddAbove_stepRemainder :
     (add_le_add (add_le_add le_rfl (hCJ g hg.le _ hB A (fluctDomain_mono hta hA)))
       (div_le_div_of_nonneg_right (hCΓ (Set.mem_image_of_mem _ hA)) zero_le_two))⟩
 
-/-- **The chains of configurations for the old action exist near the trivial data** (Core,
-`lem:minimal-sums`(ii), `def:pair-space`(iv), `lem:restriction`, `prop:space-stability`(ii),
-`prop:localised-action`(ii), `thm:unit-lattice`(i), `lem:jacobian-factor`): in the regime there is
-a threshold `ε > 0` such that for all couplings `g_j > 0`, all coefficients `β_j` and all cut-offs
-`χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain which admits the step `n + 1`, at the
-data `e^{iB}` for `B` near `0`, there is a chain of configurations up to the level `n + 1`
-(`IsOldActionChain`) which contains a configuration with the data `e^{iB}`, necessarily the
-minimal configuration `U_{n+1}(e^{iB})` (`IsOldActionChain.torusBackground_fieldAverage`); its
-moves then contain the moved minimisers `U_n(A)` of the fluctuations with `g_n ‖A(b)‖ ≤ t_n`.
+/-- **The regular configurations of the level `j`** of the torus `𝕋_m` of the chain, with the
+constant `α` (`torusRegularLevel`). -/
+abbrev chainRegularLevel (n m : ℕ) (α : ℝ) (j : ℕ) (hj : j ≤ (P.chainScales n m).k) :
+    Set (GField G (P.chainScales n m).size) :=
+  torusRegularLevel P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v α j hj
 
-**Open.**  The sets of the chain are the minimal configurations whose pairs lie in the spaces
-`𝔘^c_j(·; ᾱ_0, ᾱ_1)` of `def:pair-space`, the sets which the Core carries through the steps.  The
-Core does not propagate a regularity of the data from one level to the next: the sup-norm bounds of
-`lem:minimal-sums`(ii), `‖B_i‖_∞ ≤ 2 C'_3 B_6 ‖B_m‖_∞` for the averages of the orders `i ≤ m` of the
-minimal configuration of `e^{iB_m}`, have a constant `2 C'_3 B_6 ≥ 1` and are not closed under the
-moves (iterating them compounds the constant); they give the top level only, `U_{n+1}(e^{iB})`.  The
-condition `def:pair-space`(iv) bounds the derived configurations of all the orders `m ≤ j` with the
-factor `a_m / a_j = L^{-(j-m)}`, so that the restriction of a pair of the scale `j + 1` lies in the
-space of the scale `j` with half the radii (`lem:restriction`, `3 L⁻¹ ≤ ½`), and a move of the
-fluctuation of the step `j → j + 1` keeps it in the space with the full radii
-(`prop:space-stability`(ii), `prop:localised-action`(ii)); the factor `L⁻²` of
-`def:regular-fields` alone does not compensate the constant `B₃` of `thm:minimiser` (the remark
-after `def:pair-space`).  The positivity of `Γ` and the bound of `Z^{(j)}` on the sets are those of
-`thm:unit-lattice`(i), the bound of the remainder is `torusRemainder_le` with the uniform bound of
-the Jacobian ratio (`exists_forall_abs_torusJacobianRatio_le`), and the measurability of the moved
-exponent is that of the moved integrals of the earlier levels in their data, integrals against
-the Gaussian measures of a measurable family of forms (`Measurable.integral_gaussianOfForm`). -/
+/-- **The moved minimiser `U_j(A)` of the step `j → j + 1`** on the torus `𝕋_m` of the chain, at a
+configuration `U` (its data `M^{j+1} U`), the coupling `g` and the fluctuation `A`: the minimal
+configuration of the torus sequence of the order `j` for the field `e^{iB'(gA)} V^{(j)}`
+(`torusMovedField`).  At `j = n` and `U = U_{n+1}(e^{iB})` it is `stepMovedMinimiser`. -/
+abbrev chainMovedMinimiser (n m j : ℕ) (hj : j + 1 ≤ (P.chainScales n m).k) (g : ℝ)
+    (U : GField G (P.chainScales n m).size)
+    (A : TorusFluct G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain
+      P.R j hj) : GField G (P.chainScales n m).size :=
+  torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.le_of_succ_le hj)
+    (torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+      Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g
+      (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A)
+
+/-- **The moves of the fluctuations keep the configurations regular** (Core,
+`prop:space-stability`(ii), `lem:restriction`, `prop:localised-action`(ii), `def:pair-space`(iv);
+the Lean form at the critical configurations of the tori of the chain): in the regime there is a
+number `α₀ > 0` such that for every regular constant `0 < α ≤ α₀` there is a threshold `ε > 0`
+for which, on every torus of the chain which admits the step `n + 1`, at every level
+`j + 1 ≤ n + 1`, the moved minimiser `U_j(A)` of a regular configuration `U` of the level `j + 1`
+is a regular configuration of the level `j`, for every fluctuation with `g ‖A(b)‖ ≤ t ≤ ε`.
+
+**Open.**  The configuration `U` is critical and lies in `𝔘(α)` of the level `j + 1`, so its
+plaquettes are at most `α (a₀/a_{j+1})² = L⁻² α (a₀/a_j)²` and its current at most
+`L⁻³ α a_j⁻³`: read at the scale `j`, its pair lies in the space of the scale `j` with the radii
+multiplied by `L⁻²` (`lem:restriction`, with the factor `a_m/a_j` of `def:pair-space`(iv), which at
+a critical configuration is `(a_m/a_j)²`, `lem:critical-membership`).  The moved minimiser
+`U_j(A)` is the minimal configuration of the data `M^j(U)` moved by `e^{iB'(gA)}`, `U` being the
+minimal configuration of the data `M^j(U)` of the order `j`; it differs from `U` by
+`O(B₃ g ‖A‖_∞)` in the norms of `def:pair-space`(i) (`thm:background-field`,
+`prop:space-stability`(ii) with `ρ = O(t)`), so that it lies in `𝔘(L⁻² α + O(B₃ t))` of the level
+`j`, which is in `𝔘(α)` for `t ≤ ε(α)`.  The data alone do not close the induction: the minimal
+configuration of data regular with the constant `ε` lies in `𝔘(B₃ ε)` only, and `L⁻² B₃` need not
+be small (the remark after `def:pair-space`); nor do the sup-norm bounds of `lem:minimal-sums`(ii),
+whose constant `2 C'_3 B_6 ≥ 1` compounds under the moves. -/
+theorem eventually_mapsTo_chainRegularLevel :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∃ ε > (0 : ℝ), ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → t ≤ ε →
+      ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+        P.chainMovedMinimiser n m j hj g U A ∈ P.chainRegularLevel n m α j (Nat.le_of_succ_le hj) :=
+  sorry
+
+/-- **The moved exponents of the steps are Borel at the regular configurations** (Core,
+`thm:small-field-step`(iii) at the earlier steps, `def:regular-terms`: the old terms are analytic
+on the spaces of pairs), in the regime: there is `α₀ > 0` such that for every regular constant
+`0 < α ≤ α₀` there is a threshold `ε > 0` for which, for all couplings `g_j > 0`, all coefficients
+`β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain which admits the
+step `n + 1`, at every level `j + 1 ≤ n + 1` and every regular configuration `U` of the level
+`j + 1`, the moved exponent `𝐏 + E_j(U_j(A))` is Borel on the set `g_j ‖A(b)‖ ≤ t_j`.
+
+**Open.**  The remainder is Borel at a setting of the coordinates
+(`measurable_domRestrict_torusRemainder`, `exists_isCoordinateSetting_torusReference`), the
+minimisers being Borel (`measurable_torusBackground`).  The old action `E_j` at the moved
+minimisers is Borel by induction on the levels: it is a sum of the logarithms of the step
+functionals of the earlier levels at the averages, Gaussian integrals against a measurable family of
+forms (`Measurable.integral_gaussianOfForm`), of integrands Borel by the induction hypothesis. -/
+theorem eventually_measurable_chainMovedExponent :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
+      (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k), ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
+        Measurable ((fluctDomain G.lieInput_of_compactSpace (g j) (t j)).domRestrict
+          (torusMovedExponent P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (g j)
+            (torusOldAction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v g β χ j)
+            (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U))) := by
+  -- the measurability of the moved integrals of the earlier levels in their data
+  have _ := @Measurable.integral_gaussianOfForm.{0, 0}
+  sorry
+
+/-- **The minimal configuration of the data `e^{iB}` is a regular configuration of the top level,
+for `B` near `0`** (Core, `thm:minimiser`, `def:regular-fields`, `lem:critical-membership`), in the
+regime, for every regular constant `α > 0`, on every torus of the chain which admits the step
+`n + 1`: `U_{n+1}(e^{iB})` has the data `e^{iB}`, `M^{n+1} U_{n+1}(e^{iB}) = e^{iB}`, and lies in
+`𝔘(α)` of the level `n + 1`.
+
+**Open.**  The data `e^{iB}` are regular with a constant `ε(B) → 0` as `B → 0`
+(`Data.eventually_isRegularData_expLayer`), so that the minimal configuration has these data
+(`torus_mem_fieldsWithData_univ_iff`) and lies in `𝔘(B₃ ε(B))`
+(`IsStepSetting.mem_regularFields_stepBackgroundField` at `ZeroCouplingSetting.levelStepPoint`);
+the equation of the data is `ZeroCouplingSetting.eventually_fieldAverage_levelMinimiserField`
+(`Core/FineLiftCritical.lean`, downstream of this file). -/
+theorem eventually_mem_chainRegularLevel_expChart :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ α > (0 : ℝ), ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ᶠ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          LieSpace G.lieInput_of_compactSpace in 𝓝 0,
+        torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1) (P.succ_le_k_chainScales n m)
+            (GField.expChart B) ∈ P.chainRegularLevel n m α (n + 1) (P.succ_le_k_chainScales n m) ∧
+          fieldAverage (P.chainScales n m) P.isLogRadius (n + 1) (P.succ_le_k_chainScales n m)
+            (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1) (P.succ_le_k_chainScales n m)
+              (GField.expChart B)) = GField.expChart B :=
+  sorry
+
+/-- **The chains of configurations for the old action exist near the trivial data** (Core,
+`thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),
+`lem:jacobian-factor`): in the regime there is a threshold `ε > 0` such that for all couplings
+`g_j > 0`, all coefficients `β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of
+the chain which admits the step `n + 1`, at the data `e^{iB}` for `B` near `0`, there is a chain of
+configurations up to the level `n + 1` (`IsOldActionChain`) which contains a configuration with the
+data `e^{iB}`, necessarily the minimal configuration `U_{n+1}(e^{iB})`
+(`IsOldActionChain.torusBackground_fieldAverage`); its moves then contain the moved minimisers
+`U_n(A)` of the fluctuations with `g_n ‖A(b)‖ ≤ t_n`.
+
+The chain is that of the regular configurations of the levels with a constant `α` small for the
+setting (`exists_isOldActionChain_torusRegularLevel`), the moves keeping them regular
+(`eventually_mapsTo_chainRegularLevel`), the moved exponents Borel
+(`eventually_measurable_chainMovedExponent`) and `U_{n+1}(e^{iB})` regular
+(`eventually_mem_chainRegularLevel_expChart`). -/
 theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
@@ -423,9 +624,32 @@ theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
             (P.succ_le_k_chainScales n m) 𝒰 ∧
           ∃ U ∈ 𝒰 (n + 1), fieldAverage (P.chainScales n m) P.isLogRadius (n + 1)
             (P.succ_le_k_chainScales n m) U = GField.expChart B := by
-  -- the measurability of the moved integrals of the earlier levels in their data
-  have _ := @Measurable.integral_gaussianOfForm.{0, 0}
-  sorry
+  obtain ⟨Mc, hchain⟩ := exists_isOldActionChain_torusRegularLevel G L
+  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
+    eventually_mapsTo_chainRegularLevel, eventually_measurable_chainMovedExponent,
+    eventually_mem_chainRegularLevel_expChart] with P hMc ⟨α₁, hα₁, hmaps⟩ ⟨α₂, hα₂, hmeas⟩ hinit
+  obtain ⟨a, ha, ε₀, hε₀, hchain⟩ := hchain P.isLogRadius
+  -- a regular constant small for the setting
+  obtain ⟨α, hα, hαα₁, hαα₂, hMα⟩ : ∃ α > (0 : ℝ), α ≤ α₁ ∧ α ≤ α₂ ∧
+      ((L ^ P.e : ℕ) : ℝ) * α ≤ a := by
+    have hM : (0 : ℝ) < ((L ^ P.e : ℕ) : ℝ) := by exact_mod_cast pow_pos P.odd_L.pos _
+    exact ⟨min (min α₁ α₂) (a / ((L ^ P.e : ℕ) : ℝ)), lt_min (lt_min hα₁ hα₂) (div_pos ha hM),
+      (min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _),
+      (le_div_iff₀' hM).1 (min_le_right _ _)⟩
+  obtain ⟨ε₁, hε₁, hmaps⟩ := hmaps α hα hαα₁
+  obtain ⟨ε₂, hε₂, hmeas⟩ := hmeas α hα hαα₂
+  refine ⟨min ε₀ (min ε₁ ε₂), lt_min hε₀ (lt_min hε₁ hε₂), fun g β χ t hg hχ n m hm ↦ ?_⟩
+  have ht (j : ℕ) : t j ≤ ε₀ ∧ t j ≤ ε₁ ∧ t j ≤ ε₂ :=
+    ⟨(hχ j).2.trans (min_le_left _ _), (hχ j).2.trans ((min_le_right _ _).trans (min_le_left _ _)),
+      (hχ j).2.trans ((min_le_right _ _).trans (min_le_right _ _))⟩
+  filter_upwards [hinit α hα n m hm] with B hB
+  have hL : (P.chainScales n m).L = L := rfl
+  have hc := @hchain (P.chainScales n m) hL P.e Scales.le_mT_torusChain P.R _ P.twentySeven_le_R
+    hMc P.K.a₀v P.K.a₁v α hα.le hMα (n + 1) (P.succ_le_k_chainScales n m) g β χ t
+    (fun j _ ↦ hg j) (fun j _ ↦ ⟨(hχ j).1.pos.le, (ht j).1⟩)
+    (fun j hj U hU A hA ↦ hmaps n m hm j _ (g j) (t j) (hg j).le (ht j).2.1 U hU A hA)
+    (fun j hj U hU ↦ hmeas g β χ t hg (fun j ↦ ⟨(hχ j).1, (ht j).2.2⟩) n m hm j _ U hU)
+  exact ⟨_, hc, _, Set.mem_iUnion.2 ⟨_, hB.1⟩, hB.2⟩
 
 /-- **The old action is Borel and bounded above at the moved minimisers of the step** (Core,
 `thm:small-field-step`(iii) at the earlier steps: the old terms are the regular terms of the
@@ -460,7 +684,7 @@ theorem eventually_measurable_bddAbove_stepMovedOldAction [ConnectedSpace G.carr
     have h := h𝒰.mapsTo le_rfl hmem hA
     rwa [hW'] at h
   obtain ⟨hPm, -⟩ := hB (g n) (t n) (hg n) (hχ n).1.pos.le ((hχ n).2.trans (min_le_right _ _))
-  obtain ⟨C, hC⟩ := h𝒰.bddAbove_image_torusOldAction (fun j _ ↦ (hχ j).1) (fun j _ ↦ (hg j).le) n
+  obtain ⟨C, hC⟩ := h𝒰.bddAbove_image_torusOldAction (fun j _ ↦ (hχ j).1) (fun j _ ↦ hg j) n
     n.le_succ
   refine ⟨?_, C, Set.forall_mem_image.2 fun A hA ↦ hC (Set.mem_image_of_mem _ (hmov A hA))⟩
   convert hM.sub hPm using 1
