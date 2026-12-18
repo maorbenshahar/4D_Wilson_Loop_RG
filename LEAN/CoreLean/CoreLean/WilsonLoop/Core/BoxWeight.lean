@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxWeightSupport
 import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.OperationFactors
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
@@ -162,16 +163,19 @@ abbrev boxBackgroundAt (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellN
     (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V
 
 /-- **The weight is defined** at the field `V_n`: `‖V'(b) - 1‖ < 1` on the bonds with an end in
-`Λ_X`, `V' = V_n (V^r_Λ)⁻¹` (the logarithm converges), and `U_{n,X}(V_n)` is defined. -/
+`Λ_X`, `V' = V_n (V^r_Λ)⁻¹` (the logarithm converges), and `U_{n,X}(V_n)` is defined
+(`CubeTestParams.IsBoxWeightDefined` at the box of `X`). -/
 def IsBoxWeightDefined (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : Prop :=
-  (∀ b ∈ ℓ.treatedBoxBonds P X, bondDeviation V (ℓ.boxBackgroundAt P X 𝔫 R s V) b < 1) ∧
-    𝔫.cubeTest.IsFreeDefined 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) V
+  𝔫.cubeTest.IsBoxWeightDefined 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V
 
 /-- The cut-off factor `∏_b χ̄(‖(1/i) log V'(b)‖/(M₀ ε_n))` of the weight (Core, `eq:box-weight`),
-`V' = V_n (V^r_Λ)⁻¹`, the product over the bonds with an end in `Λ_X`. -/
+`V' = V_n (V^r_Λ)⁻¹`, the product over the bonds with an end in `Λ_X`
+(`CubeTestParams.boxWeightCutoff` at the box of `X`). -/
 def boxWeightCutoff (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : ℝ :=
-  ∏ b ∈ ℓ.treatedBoxBonds P X,
-    softChiReal 𝔫.κs (‖bondLog V (ℓ.boxBackgroundAt P X 𝔫 R s V) b‖ / (P.M₀ * (𝔫.ε n).toReal))
+  𝔫.cubeTest.boxWeightCutoff 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) 𝔫.κs
+    (P.M₀ * (𝔫.ε n).toReal) V
 
 /-- The weighted action `A(ζ_X, U_{n,X}(V_n))` of the weight (Core, `eq:box-weight`), the real part
 of `plaquetteAction` (it is real, `im_plaquetteAction_eq_zero`). -/
@@ -264,25 +268,31 @@ theorem boxWeight_of_not_isBoxWeightDefined (h : ¬ℓ.IsBoxWeightDefined P X �
   classical
   simp [boxWeight, h]
 
-/-- **Where the weight of the box does not vanish** (Core, `def:history`(iii)(c): "`w^r_Y(V) ≠ 0`,
-that is, the logarithms and the configuration of `eq:box-weight` are defined and none of its
-cut-offs vanishes"): `CubeTestParams.IsBoxWeightPositive`, with the cut-offs at the scale `M₀ ε_n`,
-holds iff the background `V^r_Λ` is defined and `w^r_X(V_n) ≠ 0`, the exponential of the action
-being positive.  Where `V^r_Λ` is not defined, `w^r_X` reads its junk value (ledger #703, #704). -/
-theorem isBoxWeightPositive_iff {V : GField G (C.cellNum n)} :
-    𝔫.cubeTest.IsBoxWeightPositive 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+/-- **Where the weight of the box does not vanish**: where it is defined and its cut-off factor
+does not vanish, the exponential of the action being positive. -/
+theorem boxWeight_ne_zero_iff {V : GField G (C.cellNum n)} :
+    ℓ.boxWeight P X 𝔫 R s V ≠ 0 ↔
+      ℓ.IsBoxWeightDefined P X 𝔫 R s V ∧ ℓ.boxWeightCutoff P X 𝔫 R s V ≠ 0 := by
+  by_cases h : ℓ.IsBoxWeightDefined P X 𝔫 R s V
+  · rw [boxWeight_of_isBoxWeightDefined h, mul_ne_zero_iff, and_iff_left (Real.exp_pos _).ne',
+      and_iff_right h]
+  · rw [boxWeight_of_not_isBoxWeightDefined h, ne_self_iff_false, false_iff]
+    exact fun h' ↦ h h'.1
+
+/-- **The support of the weight of the box** (Core, `def:history`(iii)(c): "`w^r_Y(V) ≠ 0`, that
+is, the logarithms and the configuration of `eq:box-weight` are defined and none of its cut-offs
+vanishes"): `CubeTestParams.IsBoxWeightSupport` at the box of `X`, with the cut-offs at the scale
+`M₀ ε_n`, holds iff the background `V^r_Λ` is defined and `w^r_X(V_n) ≠ 0`.  Where `V^r_Λ` is not
+defined, `w^r_X` reads its junk value (ledger #703, #704). -/
+theorem isBoxWeightSupport_iff {V : GField G (C.cellNum n)} :
+    𝔫.cubeTest.IsBoxWeightSupport 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
         (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) 𝔫.κs
         (P.M₀ * (𝔫.ε n).toReal) V ↔
       𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V ∧
         ℓ.boxWeight P X 𝔫 R s V ≠ 0 := by
-  refine and_congr_right fun _ ↦ ?_
-  by_cases h : ℓ.IsBoxWeightDefined P X 𝔫 R s V
-  · rw [boxWeight_of_isBoxWeightDefined h, mul_ne_zero_iff, boxWeightCutoff,
-      Finset.prod_ne_zero_iff, and_iff_left (Real.exp_pos _).ne']
-    exact ⟨fun hp b hb ↦ (hp.2 b hb).2, fun hc ↦ ⟨h.2, fun b hb ↦ ⟨h.1 b hb, hc b hb⟩⟩⟩
-  · rw [boxWeight_of_not_isBoxWeightDefined h, ne_self_iff_false, iff_false]
-    exact fun hp ↦ h ⟨fun b hb ↦ (hp.2 b hb).1, hp.1⟩
+  rw [boxWeight_ne_zero_iff]
+  rfl
 
 end Weight
 
@@ -542,7 +552,8 @@ theorem continuousOn_boxWeightAction [NeZero N]
 /-- The set where the weight of the box is defined is measurable. -/
 theorem measurableSet_isBoxWeightDefined (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
     MeasurableSet {V | ℓ.IsBoxWeightDefined P X 𝔫 R s V} := by
-  simp only [IsBoxWeightDefined, Set.ofPred_and, Set.ofPred_forall]
+  simp only [IsBoxWeightDefined, CubeTestParams.IsBoxWeightDefined, Set.ofPred_and,
+    Set.ofPred_forall]
   exact (MeasurableSet.iInter fun b ↦ .iInter fun _ ↦ measurableSet_lt
     (measurable_id.bondDeviation H.measurable_boxBackground b) measurable_const).inter
     H.isClosed.measurableSet

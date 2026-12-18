@@ -374,10 +374,14 @@ theorem boxWeight_congr {W W' : GField G (C.cellNum n)}
       bondDeviation W' (ℓ.boxBackgroundAt P X 𝔫 R s W') b := fun b hb ↦ by
     rw [bondDeviation, bondDeviation, (hbond b hb).1, (hbond b hb).2]
   have hdef : ℓ.IsBoxWeightDefined P X 𝔫 R s W ↔ ℓ.IsBoxWeightDefined P X 𝔫 R s W' := by
-    rw [IsBoxWeightDefined, IsBoxWeightDefined, hloc.isFreeDefined_congr h]
+    rw [IsBoxWeightDefined, IsBoxWeightDefined, CubeTestParams.IsBoxWeightDefined,
+      CubeTestParams.IsBoxWeightDefined, hloc.isFreeDefined_congr h]
     exact and_congr_left' (forall₂_congr fun b hb ↦ by rw [hdev b hb])
   have hcut : ℓ.boxWeightCutoff P X 𝔫 R s W = ℓ.boxWeightCutoff P X 𝔫 R s W' :=
-    prod_congr rfl fun b hb ↦ by rw [bondLog, bondLog, (hbond b hb).1, (hbond b hb).2]
+    prod_congr rfl fun b hb ↦ by
+      have h2 := (hbond b hb).2
+      unfold boxBackgroundAt at h2
+      rw [bondLog, bondLog, (hbond b hb).1, h2]
   have hact : ℓ.boxWeightAction X 𝔫 W = ℓ.boxWeightAction X 𝔫 W' := by
     rw [boxWeightAction, boxWeightAction, hloc.freeMinimiser_congr h]
   by_cases hW : ℓ.IsBoxWeightDefined P X 𝔫 R s W

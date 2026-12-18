@@ -208,7 +208,7 @@ structure HasCoreNumbers : Prop where
 /-- **The run data with the Core's numbers of the operation**: `s = c₉ M^{-10}`, `M₀` and
 `β = 3/80` for the numbers `b` of the box, everything else unchanged.  The data of the operation
 and `s` are those of the constants of the densities (`DensityConstants.op`,
-`DensityConstants.s`), so the constants change in these two fields only. -/
+`DensityConstants.boxSmallness`), so the constants change in these two fields only. -/
 def withCoreNumbers (b : 𝔇.BoxConstants) : RunData C G :=
   { 𝔇 with
     c :=
@@ -221,7 +221,7 @@ def withCoreNumbers (b : 𝔇.BoxConstants) : RunData C G :=
             M₀ := b.cutoffScale N C.M
             M₀_pos := b.cutoffScale_pos (Nat.pos_of_neZero N)
               (by have := C.L_pos; exact_mod_cast pow_pos this C.eM) }
-        s := b.smallness C.M } }
+        boxSmallness := b.smallness C.M } }
 
 variable (b : 𝔇.BoxConstants)
 

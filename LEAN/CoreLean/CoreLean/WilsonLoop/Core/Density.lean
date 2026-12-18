@@ -544,7 +544,7 @@ structure DensityConstants where
   op : ℕ → ROperationParams
   /-- The number `s` of the critical sets of the backgrounds `V^r_Λ` of the boxes (Core,
   `def:box-background`(iii); the Core's `c₉ M^{-10}`, `prop:box-general`). -/
-  s : ℝ
+  boxSmallness : ℝ
 
 namespace DensityConstants
 
@@ -607,11 +607,11 @@ def historyTests : HistoryTests C G where
 /-- The numbers of all the tests which the histories of the terms record (Core, `def:history`):
 those of the steps (`historyTests`), the data of the operations and the number `s` of the
 backgrounds of the boxes, which the relic regions read (`def:history`(iii)(c)). -/
-@[simps toHistoryTests op s]
+@[simps toHistoryTests op boxSmallness]
 def historyNumbers : HistoryNumbers C G where
   toHistoryTests := c.historyTests
   op := c.op
-  s := c.s
+  boxSmallness := c.boxSmallness
 
 end DensityConstants
 

@@ -57,11 +57,16 @@ existence of its numbers, as `lem:old-tests` is stated (`MinimiserConstants.IsOl
 * **The run.**  `RunData.exists_isStepNumbers` asserts `HasRegularHistories` for the run data it
   gives, from `exists_isHistoryRegularConstants`; the results along a run which need the regularity
   take `HasRegularHistories` as a hypothesis (ledger #889).
-* **The formations.**  `HistoryNumbers.HistoryRegular` asks the conclusion for every formation of a
-  label, while the Core's formations are those of the construction, whose operations treat small
-  and old components (`Label.RChoice.TreatsSmallOld`): the Core's proof of the operations uses
-  `prop:box-background`, whose hypotheses ask it.  That predicate on formations is not yet
-  formalised (see `Label.Formation`).
+* **The operations.**  `Label.Formation.HasHistory` asks the treated components of an operation
+  of the order `n` to be small and old for the data `op n` of the run (Core `def:history`(iii),
+  `Label.RChoice.TreatsSmallOld`), as `prop:box-background` does.  So a relic region `(Y, n)` is
+  formed only at an order at which some component is small and old (`OperationParams.IsActive`;
+  never at `n = 1`), and its box `Λ_Y` is not empty (`Label.IsSmallOld.treatedBox_nonempty`).
+* **The number of the box backgrounds.**  The clause (iii)(c) reads `V^r_Λ` with the number
+  `boxSmallness` of the run, which the hypotheses do not fix; `prop:box-background` is stated
+  with the Core's `c₉ M^{-10}`.  Where the critical set of `prop:free-data` is one orbit, `V^r_Λ`
+  for another number is either undefined (and the clause fails) or the same field, so the
+  proposition does not depend on it.
 
 ## References
 
@@ -188,11 +193,12 @@ vanish, are at most `δ̄_j` in every layer `j ≤ m`.  The Core's `c_h` depends
 region `(Y, n)`; the data on the bonds there are bounded by the clause (iii)(c) of `def:history`
 (`HistoryNumbers.OperationTestsPass`): `χ_{n,Λ} ≠ 0`, `V^r_Λ` defined and the cut-offs of `w^r_Y`
 nonvanishing, from which the Core's proof bounds the plaquettes in `Y^{∼-6}` by
-`(5 B₈ M⁶ + 4 (1 + κ_s) M₀) ε_n ≤ δ̄_n` (`prop:box-background`(i), `eq:relic-data-room`).  Before
-the clause was part of `Label.Formation.HasHistory` the statement was false (ledger #253: a datum
-`g ≠ 1` on one bond deep in a relic box kept a history).  It is used by the run through
-`RunData.exists_isStepNumbers`.  `HistoryNumbers.HistoryRegular` quantifies over all formations,
-the Core over those of the construction (see the module docstring, "The formations").
+`(5 B₈ M⁶ + 4 (1 + κ_s) M₀) ε_n ≤ δ̄_n` (`prop:box-background`(i), `eq:relic-data-room`), the
+relic region being a small and old component (`Label.RChoice.TreatsSmallOld`, also part of
+(iii)), whose box is not empty.  Before the two clauses were part of
+`Label.Formation.HasHistory` the statement was false (ledger #253: a datum `g ≠ 1` on one bond
+deep in a relic box kept a history, also when the box was empty).  It is used by the run through
+`RunData.exists_isStepNumbers`.
 
 `sorry`: the Core's proof is an induction on the formation of the label, through the steps
 (`lem:old-tests`, `lem:step-plaquettes`) and the operations (`prop:box-background`,

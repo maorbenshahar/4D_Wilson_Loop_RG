@@ -132,10 +132,10 @@ variable (C G) in
 threshold `ϑ_n / K_m` of `def:step-regions`(vi) (with which the step data are chosen,
 `RunData.stepData`), and the condition `L ≥ 28` of the operation.  The data of the `𝐑`-operation
 of every order (depth, width, thresholds `δ'_j`, `β`, `M₀`, `a_⋆`) and the smallness `s` of the box
-measures are those of the constants (`DensityConstants.op`, `DensityConstants.s`), which the
-histories read (`def:history`(iii)(c)); `RunData.op` and `RunData.s` name them.  For the run of a
-tube they are pinned by `ParameterConstants.TubeSetting.IsRunData`, and in the construction of
-[WL] the smallness `s`, the numbers `M₀` and the constant `β` of the operation by
+measures are those of the constants (`DensityConstants.op`, `DensityConstants.boxSmallness`),
+which the histories read (`def:history`(iii)(c)); `RunData.op` and `RunData.s` name them.  For
+the run of a tube they are pinned by `ParameterConstants.TubeSetting.IsRunData`, and in the
+construction of [WL] the smallness `s`, the numbers `M₀` and the constant `β` of the operation by
 `RunData.HasCoreNumbers`. -/
 structure RunData where
   /-- The constants of the densities. -/
@@ -157,7 +157,7 @@ variable (𝔇 : RunData C G) {n : ℕ}
 abbrev op (j : ℕ) : ROperationParams := 𝔇.c.op j
 
 /-- The smallness `s` of the critical sets of the box measures: that of the constants. -/
-abbrev s : ℝ := 𝔇.c.s
+abbrev s : ℝ := 𝔇.c.boxSmallness
 
 /-- **The step data of the construction for a density** (Core, `lem:step-term`; [WL]
 `def:construction`): step data with the numbers `O` and `K_m` of the run, the coupling `g_n`, the
@@ -424,7 +424,7 @@ theorem exists_isRunData (c₀ : DensityConstants S.cubeSystem G) {O : OldTestsC
                     le_trans (Nat.le_add_left 1 _) CubeSystem.depthStart_succ_le_depth
                   δ' := PC.admissibleConstants.opThreshold S.ref
                   δ'_pos := fun i ↦ S.couplingThreshold_ref_pos PC.A₁_pos _ i }
-                s := s }
+                boxSmallness := s }
             δ := PC.admissibleConstants.cascadeThreshold L S.ref
             O := O
             Km := 1

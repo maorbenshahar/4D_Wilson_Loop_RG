@@ -2,25 +2,32 @@ import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.DeviationTest
 
 /-!
-# Where the weight of a box does not vanish
+# The support of the weight of a box
 
 The weight of the box of the operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 `def:box-weight`(i), `eq:box-weight`) is
 `w^r_X(V_n) = ∏_b χ̄(‖(1/i) log V'(b)‖/(M₀ ε_n)) exp(-A(ζ_X, U_{n,X}(V_n))/g_n²)`, with
 `V' = V_n (V^r_Λ)⁻¹` on the bonds `b` with an end in the box `Λ`, and `0` where the logarithms or
-the configuration are not defined.  So `w^r_X(V_n) ≠ 0` says that "the logarithms and the
+the configuration are not defined.  This file defines, for a region `Z`, a box `Λ`, a lattice
+symmetry `h` (the isometry `r`) and the numbers `CubeTestParams` of the plaquette tests, where the
+weight is defined and its cut-off factor; the weight of the box of a label (`Label.boxWeight`,
+`Core/BoxWeight.lean`) is built from them.  `IsBoxWeightSupport` is "the logarithms and the
 configuration of `eq:box-weight` are defined and none of its cut-offs vanishes" (Core,
-`def:history`(iii)(c)), a condition which reads neither the coupling `g_n` nor the weight `ζ_X` of
-the action.  This file states it for a region `Z`, a box `Λ` and a lattice symmetry `h` (the
-isometry `r`), at the level of the numbers `CubeTestParams` of the plaquette tests, so that the
-histories (`Core/History.lean`) can record it before the weight itself is defined
-(`Label.boxWeight`, `Core/BoxWeight.lean`; `Label.isBoxWeightPositive_iff` relates the two).
+`def:history`(iii)(c)), a condition which reads neither the coupling `g_n` nor the weight `ζ_X`
+of the action, so that the histories (`Core/History.lean`) record it without the weight.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeTestParams.IsBoxWeightPositive`: `V^r_Λ` and `U_{n,Z}(V_n)` are
-  defined and, at every bond `b` with an end in `Λ`, `‖V'(b) - 1‖ < 1` (the logarithm converges)
-  and the cut-off `χ̄_κ(‖(1/i) log V'(b)‖/c)` does not vanish.
+* `CoreLean.WilsonLoop.CubeTestParams.IsBoxWeightDefined`: `‖V'(b) - 1‖ < 1` at every bond `b`
+  with an end in `Λ` (the logarithm converges) and `U_{n,Z}(V_n)` is defined.
+* `CoreLean.WilsonLoop.CubeTestParams.boxWeightCutoff`: `∏_b χ̄_κ(‖(1/i) log V'(b)‖/c)`.
+* `CoreLean.WilsonLoop.CubeTestParams.IsBoxWeightSupport`: `V^r_Λ` is defined, the weight is
+  defined, and its cut-off factor does not vanish.
+
+## Main statements
+
+* `CubeTestParams.boxWeightCutoff_ne_zero_iff`: the cut-off factor does not vanish iff none of
+  its factors does.
 
 ## References
 
@@ -39,27 +46,45 @@ namespace CubeTestParams
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
   (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)) (s : ℝ)
+  (h : LatticeSymm (C.cellNum n))
 
-/-- **The weight of the box does not vanish** at the field `V_n` (Core, `eq:box-weight`,
-`def:history`(iii)(c): "the logarithms and the configuration of `eq:box-weight` are defined and
-none of its cut-offs vanishes"), for the region `Z`, the box `Λ`, the number `s` of the critical
-set of the background `V^r_Λ` (`boxBackground`), the lattice symmetry `h` of the isometry `r`,
-the softness `κ` and the scale `c` of the cut-offs (the Core's `M₀ ε_n`): the background `V^r_Λ`
-is defined (`HasBoxBackground`), the minimiser with free data `U_{n,Z}(V_n)` is defined, and at
-every bond `b` of `T^{(n)}` with an end in `Λ`, with `V' = V_n (V^r_Λ)⁻¹`, `‖V'(b) - 1‖ < 1`, so
-that the logarithm `(1/i) log V'(b)` (`bondLog`) converges, and the cut-off
-`χ̄_κ(‖(1/i) log V'(b)‖/c)` (`softChiReal`) does not vanish.
+/-- **The weight of the box is defined** at the field `V_n` (Core, `eq:box-weight`), for the
+region `Z`, the box `Λ`, the number `s` of the critical set of the background `V^r_Λ`
+(`boxBackground`) and the lattice symmetry `h` of the isometry `r`: at every bond `b` of `T^{(n)}`
+with an end in `Λ`, with `V' = V_n (V^r_Λ)⁻¹`, `‖V'(b) - 1‖ < 1`, so that the logarithm
+`(1/i) log V'(b)` (`bondLog`) converges, and the minimiser with free data `U_{n,Z}(V_n)` is
+defined. -/
+def IsBoxWeightDefined (V : GField G (C.cellNum n)) : Prop :=
+  (∀ b ∈ C.bondsMeeting n hn Λ, bondDeviation V (P.boxBackground 𝔱 n hn Z Λ s h V) b < 1) ∧
+    P.IsFreeDefined 𝔱 n hn Z V
+
+/-- **The cut-off factor of the weight of the box** (Core, `eq:box-weight`):
+`∏_b χ̄_κ(‖(1/i) log V'(b)‖/c)`, `V' = V_n (V^r_Λ)⁻¹`, the product over the bonds `b` with an end
+in `Λ`, with the softness `κ` and the scale `c` (the Core's `M₀ ε_n`). -/
+noncomputable def boxWeightCutoff (κ c : ℝ) (V : GField G (C.cellNum n)) : ℝ :=
+  ∏ b ∈ C.bondsMeeting n hn Λ,
+    softChiReal κ (‖bondLog V (P.boxBackground 𝔱 n hn Z Λ s h V) b‖ / c)
+
+/-- **The field is in the support of the weight of the box** (Core, `def:history`(iii)(c): "the
+logarithms and the configuration of `eq:box-weight` are defined and none of its cut-offs
+vanishes"): the background `V^r_Λ` is defined (`HasBoxBackground`), the weight is defined
+(`IsBoxWeightDefined`), and its cut-off factor does not vanish.
 
 The Core's logarithm of `V'` presupposes `V^r_Λ`; `Label.boxWeight` takes the junk value `V_n`
 for it where it is not defined (ledger #703, #704), so that its support is larger:
-`Label.isBoxWeightPositive_iff` says that this condition is `HasBoxBackground` together with
+`Label.isBoxWeightSupport_iff` says that this condition is `HasBoxBackground` together with
 `w^r_X(V_n) ≠ 0`. -/
-def IsBoxWeightPositive (h : LatticeSymm (C.cellNum n)) (κ c : ℝ) (V : GField G (C.cellNum n)) :
-    Prop :=
-  P.HasBoxBackground 𝔱 n hn Z Λ s h V ∧ P.IsFreeDefined 𝔱 n hn Z V ∧
-    ∀ b ∈ C.bondsMeeting n hn Λ,
-      bondDeviation V (P.boxBackground 𝔱 n hn Z Λ s h V) b < 1 ∧
-        softChiReal κ (‖bondLog V (P.boxBackground 𝔱 n hn Z Λ s h V) b‖ / c) ≠ 0
+def IsBoxWeightSupport (κ c : ℝ) (V : GField G (C.cellNum n)) : Prop :=
+  P.HasBoxBackground 𝔱 n hn Z Λ s h V ∧ P.IsBoxWeightDefined 𝔱 n hn Z Λ s h V ∧
+    P.boxWeightCutoff 𝔱 n hn Z Λ s h κ c V ≠ 0
+
+variable {P 𝔱 n hn Z Λ s h}
+
+/-- **The cut-off factor does not vanish iff none of its factors does.** -/
+theorem boxWeightCutoff_ne_zero_iff {κ c : ℝ} {V : GField G (C.cellNum n)} :
+    P.boxWeightCutoff 𝔱 n hn Z Λ s h κ c V ≠ 0 ↔ ∀ b ∈ C.bondsMeeting n hn Λ,
+      softChiReal κ (‖bondLog V (P.boxBackground 𝔱 n hn Z Λ s h V) b‖ / c) ≠ 0 :=
+  Finset.prod_ne_zero_iff
 
 end CubeTestParams
 

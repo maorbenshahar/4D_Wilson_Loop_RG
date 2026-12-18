@@ -246,11 +246,12 @@ theorem isWLRun_withCoreNumbers (b : ∀ S, (𝔇.runData S).BoxConstants) :
 /-- **Run data of the construction exist wherever run data with the setting do**, with the same
 constants of the densities apart from the data of the operation and the number `s` of the box
 backgrounds, which the constants carry for the histories (`DensityConstants.op`,
-`DensityConstants.s`): the numbers of the box exist for the numbers of `thm:minimiser` of the
-setting (`RunData.nonempty_boxConstants`). -/
+`DensityConstants.boxSmallness`): the numbers of the box exist for the numbers of
+`thm:minimiser` of the setting (`RunData.nonempty_boxConstants`). -/
 theorem exists_isWLRun [ConnectedSpace G.carrier] :
     ∃ 𝔇' : PC.RunFamily G, 𝔇'.IsWLRun P ∧ ∀ S, (𝔇'.runData S).c =
-      { (𝔇.runData S).c with op := (𝔇'.runData S).c.op, s := (𝔇'.runData S).c.s } :=
+      { (𝔇.runData S).c with
+        op := (𝔇'.runData S).c.op, boxSmallness := (𝔇'.runData S).c.boxSmallness } :=
   ⟨_, h.isWLRun_withCoreNumbers fun S ↦
     ((𝔇.runData S).nonempty_boxConstants (h.isMinimalOrbit S)).some, fun _ ↦ rfl⟩
 
