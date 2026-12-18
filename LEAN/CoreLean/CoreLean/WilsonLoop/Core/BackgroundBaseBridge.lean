@@ -1,7 +1,9 @@
 import CoreLean.WilsonLoop.Core.BackgroundField
+import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.RegularDataBridge
+import CoreLean.WilsonLoop.Core.RegularFieldsMove
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
@@ -27,15 +29,26 @@ minimal configuration of our problem on the torus, at numbers at which `thm:mini
   regular data with the constant `ε` lies in `𝔘(B₃ε)` (`thm:minimiser`(i), with (i′)).
 * `CoreLean.WilsonLoop.MinimalOrbit.isBackgroundBase`: a minimal configuration of the torus makes
   its data upstream's base, with the same numbers `a^v_0`, `B₃`.
-* `CoreLean.RetainedVariational.MinimalField.of_minimalField`,
-  `CoreLean.RetainedVariational.IsBackgroundBase.of_minimalField`: the minimal configurations of
+* `CoreLean.RetainedVariational.MinimalField.mono_class`,
+  `CoreLean.RetainedVariational.IsBackgroundBase.mono_class`: the minimal configurations of
   two classes `𝔘(a^v_0)`, `𝔘(a'_0)` which contain each other's minimisers agree; so a base for our
   numbers is one for upstream's.
-* `CoreLean.WilsonLoop.Data.toLayer_expMul`: our moved data `e^{iB}V` on the bonds of the layers
-  are upstream's `retainedBackgroundMovedData`, with the rows `Data.toRows` of `B`
-  (`Data.norm_toRows_le`, `Data.toRows_mem_lie`).
-* `CoreLean.WilsonLoop.GField.cast_toConfig_gauge_move`: our moved configuration `(e^{iA}U)^w` is
-  upstream's `(AverageHolo.moveC U A)^w`.
+* `CoreLean.WilsonLoop.MinimalOrbit.isMinimal_of_minimalField`,
+  `CoreLean.WilsonLoop.MinimalOrbit.isBackgroundBase_of_isBackgroundBase`: upstream's minimal
+  configuration for its numbers is ours, and ours is a base for upstream's numbers.
+* `CoreLean.WilsonLoop.GField.cast_toConfig_gauge_move`,
+  `CoreLean.WilsonLoop.MinimalOrbit.isMinimal_gauge_move_of_minimalField`: our moved configuration
+  `(e^{iA}U)^w` is upstream's `(AverageHolo.moveC U A)^w`, and minimal in our class when it is in
+  upstream's.
+* `CoreLean.WilsonLoop.DomainSeq.norm_lieRows_le`: the rows of a move (`DomainSeq.lieRows`, whose
+  moved data are upstream's by `DomainSeq.toLayer_expMul`) are bounded by the move.
+
+## Implementation notes
+
+The file has no definitions: the moved data and their rows are `Data.expMul` and
+`DomainSeq.lieRows` (`Core/BackgroundFieldAnalytic.lean`).  The side conditions are the smallness
+`B₃ε ≤ a'_0`, `B'_3ε ≤ a^v_0` comparing the two classes, `a^v_0 ≤ c₂` and `ε ≤ α_M` under which our
+torus problem is upstream's, and `2L ≤ RL^e`.
 
 ## References
 
@@ -91,38 +104,15 @@ theorem MinimalOrbit.isBackgroundBase (hRM : 2 * S.L ≤ R * S.L ^ e)
   minimalField := (isMinimal_restrict_univ_iff hr hRM hG ha₀ hc₀ U).1 hU
   criticalField := (H.isCritical_of_isMinimal hε hεa hV hU).criticalField_cast
 
-/-! ### The moved data on the bonds of the layers -/
-
-/-- **The rows of a move on the bonds of the layers**: the values `B_j(μ, y)` of a function on the
-bonds of the lattices `T^{(j)}` with values in `𝔤`, on upstream's bonds of the layers of
-`D.toSeqDom`. -/
-def Data.toRows (D : DomainSeq S e he R) (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG)
-    (c : LBond D.toSeqDom) : Matrix (Fin N) (Fin N) ℂ :=
-  LieSpace.val (B c.scale (c.1.2.2, D.lbondSite c))
+/-! ### The rows of a move -/
 
 omit [NeZero N] [CompactSpace G.carrier] in
-/-- The rows of a move take their values in `𝔤`. -/
-theorem Data.toRows_mem_lie (D : DomainSeq S e he R)
-    (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG) (c : LBond D.toSeqDom) :
-    Data.toRows D B c ∈ G.lie :=
-  LieSpace.val_mem _
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- The rows of a move bounded by `ρ ≥ 0` are bounded by `ρ`. -/
-theorem Data.norm_toRows_le (D : DomainSeq S e he R)
+/-- **The rows of a move bounded by `ρ ≥ 0` are bounded by `ρ`**: the rows `DomainSeq.lieRows` of
+a function `B` on the bonds of the lattices `T^{(j)}` with `‖B‖_∞ ≤ ρ`. -/
+theorem DomainSeq.norm_lieRows_le (D : DomainSeq S e he R)
     {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG} {ρ : ℝ} (hρ : 0 ≤ ρ)
-    (hB : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ ρ) : ‖Data.toRows D B‖ ≤ ρ :=
+    (hB : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ ρ) : ‖D.lieRows hG B‖ ≤ ρ :=
   (pi_norm_le_iff_of_nonneg hρ).2 fun _ ↦ hB _ _
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- **The moved data on the bonds of the layers are upstream's moved data** (Core,
-`thm:background-field`: `V_B(c) = e^{iB(c)}V₀(c)`): `(e^{iB}V)` read on the bonds of the layers
-(`Data.toLayer`) is upstream's `retainedBackgroundMovedData` of `V` and the rows of `B`. -/
-theorem Data.toLayer_expMul (D : DomainSeq S e he R)
-    (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG) (V : Data G S) :
-    (Data.expMul hG B V).toLayer D =
-      RetainedVariational.retainedBackgroundMovedData (V.toLayer D) (Data.toRows D B) :=
-  rfl
 
 /-! ### Changing the numbers of a base -/
 
@@ -132,7 +122,7 @@ is minimal in `𝔘(α) ∩ 𝔙(V)`, a configuration `U'` is minimal in `𝔘(�
 `𝔘(α')` and `U'` in `𝔘(α)`, then `U` is minimal in `𝔘(α') ∩ 𝔙(V)`: each class contains the
 minimiser of the other, so the two least actions agree.  This compares the minimal configurations
 of our numbers `a^v_0` with those of upstream's existence of the minimiser. -/
-theorem _root_.CoreLean.RetainedVariational.MinimalField.of_minimalField {T : SeqDom} {α α' : ℝ}
+theorem _root_.CoreLean.RetainedVariational.MinimalField.mono_class {T : SeqDom} {α α' : ℝ}
     {V : LBond T → (Matrix (Fin N) (Fin N) ℂ)ˣ} {U U' : Config N (SequenceAverages.N0 T)}
     (hU : RetainedVariational.MinimalField T hG α V U)
     (hU' : RetainedVariational.MinimalField T hG α' V U')
@@ -145,8 +135,8 @@ omit [NeZero N] [CompactSpace G.carrier] in
 `(V, U)` with the numbers `a^v_0`, `B₃` and the constant `ε` is a base with the numbers `a'_0`,
 `B'_3` and a constant `ε' ≥ ε`, if `U ∈ 𝔘(B'_3ε')` and `U ∈ 𝔘(a'_0)`, and if `V` has a
 configuration `U'` minimal in `𝔘(a'_0) ∩ 𝔙(V)` which lies in `𝔘(a^v_0)`
-(`RetainedVariational.MinimalField.of_minimalField`). -/
-theorem _root_.CoreLean.RetainedVariational.IsBackgroundBase.of_minimalField {T : SeqDom}
+(`RetainedVariational.MinimalField.mono_class`). -/
+theorem _root_.CoreLean.RetainedVariational.IsBackgroundBase.mono_class {T : SeqDom}
     {a₀ a₀' B₃' ε ε' : ℝ} {V : LBond T → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     {U U' : Config N (SequenceAverages.N0 T)}
     (h : RetainedVariational.IsBackgroundBase T hG a₀ B₃ ε V U) (hε : ε ≤ ε')
@@ -156,7 +146,7 @@ theorem _root_.CoreLean.RetainedVariational.IsBackgroundBase.of_minimalField {T 
     (hU'a : RetainedGauge.RegularField T hG U' a₀) :
     RetainedVariational.IsBackgroundBase T hG a₀' B₃' ε' V U :=
   ⟨h.nonneg.trans hε, h.regularData.mono hε, h.mem_carrier, hreg,
-    h.minimalField.of_minimalField hU' hUa hU'a, h.criticalField⟩
+    h.minimalField.mono_class hU' hUa hU'a, h.criticalField⟩
 
 /-! ### Our minimal configurations from upstream's -/
 
@@ -165,7 +155,7 @@ theorem _root_.CoreLean.RetainedVariational.IsBackgroundBase.of_minimalField {T 
 with a constant `0 ≤ ε ≤ a^v_1` and `B₃ε ≤ a'_0`, a gauge field `X` whose configuration is
 upstream's minimal configuration of `V` in the class `𝔘(a'_0)` and which lies in `𝔘(a^v_0)` is
 minimal in our `𝔘(a^v_0) ∩ 𝔙(V)`: the minimiser of `thm:minimiser`(i) lies in `𝔘(a'_0)`
-(`RetainedVariational.MinimalField.of_minimalField`). -/
+(`RetainedVariational.MinimalField.mono_class`). -/
 theorem MinimalOrbit.isMinimal_of_minimalField (hRM : 2 * S.L ≤ R * S.L ^ e)
     (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃) (hB₃ : 0 ≤ B₃) (ha₀ : 0 ≤ a₀v)
     (hc₀ : a₀v ≤ regAvgSmallConst G r S.L) {V : Data G S} {ε : ℝ} (hε : 0 ≤ ε) (hεa : ε ≤ a₁v)
@@ -177,7 +167,7 @@ theorem MinimalOrbit.isMinimal_of_minimalField (hRM : 2 * S.L ≤ R * S.L ^ e)
     IsMinimal hr D Finset.univ hG a₀v V (restrict Finset.univ X) := by
   obtain ⟨U, hU, hmin⟩ := H.minimiserExists V ε hε hεa hV
   rw [← restrict_extend 1 U] at hU hmin
-  refine (isMinimal_restrict_univ_iff hr hRM hG ha₀ hc₀ X).2 (hX.of_minimalField
+  refine (isMinimal_restrict_univ_iff hr hRM hG ha₀ hc₀ X).2 (hX.mono_class
     ((isMinimal_restrict_univ_iff hr hRM hG ha₀ hc₀ _).1 hmin) hXa
     ((restrict_univ_mem_regularFields_iff hG ((mul_nonneg hB₃ hε).trans hBa) _).1
       (regularFields_mono hBa hU)))
@@ -189,10 +179,10 @@ upstream's base `U'` with the numbers `a'_0`, `B'_3`, and `B₃ε ≤ a'_0`, `B'
 minimal configuration `U` of `V` is a base with the numbers `a'_0`, `B'_3`.  `U'` is minimal in our
 class (`MinimalOrbit.isMinimal_of_minimalField`), so `U` is a gauge transform of it (the orbit
 (i′)) and lies in `𝔘(B'_3ε)`; and `U` is minimal in `𝔘(a'_0)`
-(`RetainedVariational.IsBackgroundBase.of_minimalField`). -/
+(`RetainedVariational.IsBackgroundBase.mono_class`). -/
 theorem MinimalOrbit.isBackgroundBase_of_isBackgroundBase (hRM : 2 * S.L ≤ R * S.L ^ e)
     (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃) (hB₃ : 0 ≤ B₃) (ha₀ : 0 ≤ a₀v)
-    (hc₀ : a₀v ≤ regAvgSmallConst G r S.L) {V : Data G S} {ε : ℝ} (hε : 0 ≤ ε) (hεa : ε ≤ a₁v)
+    (hc₀ : a₀v ≤ regAvgSmallConst G r S.L) {V : Data G S} {ε : ℝ} (hεa : ε ≤ a₁v)
     (hεM : ε ≤ avgDomainConst N r S.L) (hV : IsRegularData hr D Finset.univ V ε)
     {U : GField G S.size} (hU : IsMinimal hr D Finset.univ hG a₀v V (restrict Finset.univ U))
     {a₀' B₃' : ℝ} {U' : Config N (SequenceAverages.N0 D.toSeqDom)}
@@ -200,6 +190,7 @@ theorem MinimalOrbit.isBackgroundBase_of_isBackgroundBase (hRM : 2 * S.L ≤ R *
     (hBa : B₃ * ε ≤ a₀') (hBa' : B₃' * ε ≤ a₀v) (hB₃' : 0 ≤ B₃') :
     RetainedVariational.IsBackgroundBase D.toSeqDom hG a₀' B₃' ε (V.toLayer D)
       (U.toConfig.cast D.size_eq_N0) := by
+  have hε := h'.nonneg
   have base := H.isBackgroundBase hRM hB₃ ha₀ hc₀ hε hεa hεM hV hU
   -- upstream's base as a gauge field
   set X := GField.ofConfig (G := G) (U'.cast D.size_eq_N0.symm)
@@ -216,7 +207,7 @@ theorem MinimalOrbit.isBackgroundBase_of_isBackgroundBase (hRM : 2 * S.L ≤ R *
   have hUreg : restrict Finset.univ U ∈ regularFields D Finset.univ hG (B₃' * ε) := by
     rw [← hg]
     exact gauge_mem_regularFields hXreg _
-  exact base.of_minimalField le_rfl
+  exact base.mono_class le_rfl
     ((restrict_univ_mem_regularFields_iff hG (mul_nonneg hB₃' hε) U).1 hUreg)
     (RetainedVariational.retained_regularField_mono hG _ _ hBa base.regularField) h'.minimalField
     hU'a
@@ -225,16 +216,18 @@ theorem MinimalOrbit.isBackgroundBase_of_isBackgroundBase (hRM : 2 * S.L ≤ R *
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- The transport of a multiple of a `1`-form is the multiple of its transport. -/
+@[simp]
 theorem _root_.CoreLean.Form1.cast_smul {n n' : ℕ} (h : n = n') (c : ℂ) (A : Form1 N n) :
-    Form1.cast h (c • A) = c • Form1.cast h A := by
-  subst h
-  rfl
+    Form1.cast h (c • A) = c • Form1.cast h A :=
+  map_smul (Form1.castₗ h) c A
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The moved configuration `(e^{iA}U)^w` is upstream's** (`eq:moved-minimiser`): the
 configuration of the gauge field `(e^{iA}U)^w`, transported to another lattice of the same size, is
 upstream's complex move `AverageHolo.moveC` of the transported configuration by the transported
-form, gauge transformed by the transported `w`. -/
+form, gauge transformed by the transported `w`.  With `DomainSeq.toLayer_expMul`,
+`MinimalOrbit.isBackgroundBase_of_isBackgroundBase` and `MinimalOrbit.isMinimal_of_minimalField` it
+reads upstream's moved minimiser as ours (`MinimalOrbit.isMinimal_gauge_move_of_minimalField`). -/
 theorem GField.cast_toConfig_gauge_move {n n' : ℕ} (h : n = n') (U : GField G n) (A : Form1 N n)
     (hA : ∀ μ x, A μ x ∈ G.lie) (w : Site n → G.carrier) :
     ((U.move A hA).gauge w).toConfig.cast h =
@@ -242,5 +235,38 @@ theorem GField.cast_toConfig_gauge_move {n n' : ℕ} (h : n = n') (U : GField G 
         fun y ↦ (w (y.cast h.symm) : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
   subst h
   rfl
+
+/-- **Upstream's moved minimiser is ours** (Core, `eq:moved-minimiser`, `def:minimal`): at
+numbers at which `thm:minimiser` holds on the torus, for data `V` regular with `0 ≤ ε ≤ a^v_1` and
+`B₃ε ≤ a'_0`, if upstream's configuration `(e^{ia₀𝓗}U)^w` (`AverageHolo.moveC`, for a form `𝓗`
+with values in `𝔤` and `w` with values in `G`) is minimal in upstream's class `𝔘(a'_0) ∩ 𝔙(V)`
+and lies in `𝔘(a^v_0)`, then the gauge field `(e^{ia₀𝓗}U)^w` is minimal in our
+`𝔘(a^v_0) ∩ 𝔙(V)` (`GField.cast_toConfig_gauge_move`,
+`MinimalOrbit.isMinimal_of_minimalField`). -/
+theorem MinimalOrbit.isMinimal_gauge_move_of_minimalField (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃) (hB₃ : 0 ≤ B₃) (ha₀ : 0 ≤ a₀v)
+    (hc₀ : a₀v ≤ regAvgSmallConst G r S.L) {V : Data G S} {ε : ℝ} (hε : 0 ≤ ε) (hεa : ε ≤ a₁v)
+    (hV : IsRegularData hr D Finset.univ V ε) {a₀' : ℝ} (hBa : B₃ * ε ≤ a₀')
+    (U : GField G S.size) {Hf : Form1 N S.size} (hHf : ∀ μ x, Hf μ x ∈ G.lie)
+    (w : Site (SequenceAverages.N0 D.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (hw : ∀ x, w x ∈ G.carrier)
+    (hmin : RetainedVariational.MinimalField D.toSeqDom hG a₀' (V.toLayer D)
+      ((AverageHolo.moveC (U.toConfig.cast D.size_eq_N0)
+        (PairConcrete.aC D.toSeqDom • Form1.cast D.size_eq_N0 Hf)).gauge w))
+    (hreg : RetainedGauge.RegularField D.toSeqDom hG
+      ((AverageHolo.moveC (U.toConfig.cast D.size_eq_N0)
+        (PairConcrete.aC D.toSeqDom • Form1.cast D.size_eq_N0 Hf)).gauge w) a₀v) :
+    IsMinimal hr D Finset.univ hG a₀v V (restrict Finset.univ
+      ((U.move ((S.spacing 0 : ℂ) • Hf) (smul_mem_lie_of_forall hHf _)).gauge
+        fun y ↦ ⟨w (y.cast D.size_eq_N0), hw _⟩)) := by
+  have e : ((U.move ((S.spacing 0 : ℂ) • Hf) (smul_mem_lie_of_forall hHf _)).gauge
+      fun y ↦ ⟨w (y.cast D.size_eq_N0), hw _⟩).toConfig.cast D.size_eq_N0 =
+        (AverageHolo.moveC (U.toConfig.cast D.size_eq_N0)
+          (PairConcrete.aC D.toSeqDom • Form1.cast D.size_eq_N0 Hf)).gauge w := by
+    rw [GField.cast_toConfig_gauge_move, Form1.cast_smul, PairConcrete.aC, D.a0_toSeqDom]
+    congr 1
+    funext y
+    simp only [Site.cast_cast_symm]
+  exact H.isMinimal_of_minimalField hRM hB₃ ha₀ hc₀ hε hεa hV hBa (e ▸ hmin) (e ▸ hreg)
 
 end CoreLean.WilsonLoop
