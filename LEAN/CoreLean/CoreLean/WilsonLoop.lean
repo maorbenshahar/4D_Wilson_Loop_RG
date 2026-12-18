@@ -540,6 +540,7 @@ import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PathFlatten
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
+import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
