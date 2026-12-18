@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
 import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 import CoreLean.WilsonLoop.Core.WindowLevelLift
 
@@ -28,8 +29,8 @@ This file proves, for each of the two parts:
   `planeWaveSymbol_eq_sum_of_hasPlaneWaveFibreSum_blochPairsAbove`.  At the levels `j + 1` the
   function at the average over `T_θ` is, up to a constant, the sum of the terms of the current of
   the chain of the step `j + 1` over the fine pairs above the cosets `𝒪 ≠ ℤp`
-  (`eventually_exists_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq` and
-  `eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn`, both **sorried**),
+  (`eventually_exists_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq`, **sorried**,
+  and `eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn`),
   which has its integrand pair by pair (`eventually_hasPlaneWaveFibreSum_windowCurrentTermOn`).
   The bound of the integrand is `exists_norm_levelCurrentFibreIntegrand_le` (**sorried**);
 * **the convergence**: the coset sums of the levels converge (`tendsto_currentWindowSymbol`,
@@ -111,16 +112,14 @@ sum over the pairs `𝒪 ≠ ℤ(ψ_θ ∘ φ)` of cosets of the characters of `
 `𝒥^{(j)}_{𝒪'}(U(B))` over the pairs `𝒪'` of cosets of `ℤψ_θ` above them
 (`AddChar.blochPairsAbove`, `windowCurrentTermOn`).
 
-The planned proof, as at the level `0`: the configuration `U(B)` is fixed by the translations
-`T_θ` (`eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage`), so that the
-operators of the levels `j` and `j + 1` commute with them; each coarse Bloch block is the direct
-sum of the fine blocks above it (`Representation.blochBlock_comp`), each invariant under these
-operators; near `0` each term is a combination of `log det` of the blocks and of their dimensions
-(`levelBlochFeynmanFunctional_eq_log_det`, `levelBlochLogNormalisation_chainLandauConfig`,
-`log_blochGaussianIntegral_eq_of_isUnit`), and the determinant of a coarse block is the product of
-those of the fine blocks (`Representation.IsKerIntertwining.det_blochBlockMap_comp`).
-
-**Sorried**: the decomposition of the coarse blocks of the operators of the levels. -/
+Near `0` the configuration `U(B)` is fixed by the translations `T_θ`
+(`eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage`), the data of the step
+`j` are in the real regime and the operators of the fine cosets are invertible
+(`eventually_isUnit_comp_planeWaveAverage`); each term is `log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})`
+(`levelBlochCurrentTerm_eq`), the functionals are in closed form on the coarse and on the fine
+pairs (`eventually_levelBlochFunctional_chainLandauConfig_eq`), and each of the three terms on a
+coarse pair is the sum of its restrictions to the fine pairs above it
+(`levelBlochLogNormalisation_comp_eq_sum`, `levelBlochFeynmanFunctional_comp_eq_sum`). -/
 theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -134,10 +133,73 @@ theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTerm
               (P.windowConfig n m θ B) j O) =ᶠ[𝓝 0]
             P.windowCurrentTermOn n m θ j (AddChar.blochPairsAbove φ (planeWave θ)
               ((planeWave θ).compAddMonoidHom φ).nonzeroBlochPairs) := by
-  have _ := @Representation.blochBlock_comp.{0, 0, 0}
-  have _ := @Representation.IsKerIntertwining.det_blochBlockMap_comp.{0, 0, 0}
-  have _ := @eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage
-  sorry
+  filter_upwards [eventually_levelBlochFunctional_chainLandauConfig_eq,
+    eventually_levelBlochFunctional_chainLandauConfig_eq,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig,
+    eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
+    eventually_analyticAt_chainLandauConfig] with P hFc hFf hR hinv hGF hA n m hm H _ _ φ θ j
+  have h1 := (hA n m).1
+  have hV := (hA n m).2
+  have hj : (j : ℕ) ≤ n + 1 := Nat.le_succ_of_le j.is_le
+  have hj' : (j : ℕ) + 1 ≤ n + 1 := Nat.succ_le_succ j.is_le
+  have hQ := P.surjective_seqComp_chainLevelStep_one m hj
+  have hQ' := P.surjective_seqComp_chainLevelStep_one m hj'
+  set ι := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))
+  have ht := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) θ
+  -- near `0`: the closed forms of the functionals, the real regime, the invariance under `T_θ`,
+  -- and the invertibility of the operators of the fine cosets
+  filter_upwards [ht.eventually (hFc n m hm), ht.eventually (hFf n m hm),
+    ht.eventually (hR n m hm j), ht.eventually (hGF n m hm n le_rfl),
+    eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hinv n m n le_rfl) θ,
+    eventually_isUnit_comp_planeWaveAverage
+      (f := fun B ↦ P.chainCosetGhostOperator n m ι (planeWave θ) (P.chainLandauConfig n m B))
+      (analyticAt_chainCosetGhostOperator_apply ι (planeWave θ) hV)
+      (by rw [h1]; exact isUnit_chainCosetGhostOperator_one ι (planeWave θ)) θ,
+    eventually_isUnit_comp_planeWaveAverage
+      (f := fun B ↦ P.chainCosetFeynmanOperator n m ι (planeWave θ) (P.chainLandauConfig n m B))
+      (analyticAt_chainCosetFeynmanOperator_apply ι (planeWave θ) hV h1)
+      (by rw [h1]; exact isUnit_chainCosetFeynmanOperator_one ι (planeWave θ)) θ,
+    eventually_isUnit_comp_planeWaveAverage
+      (f := fun B ↦ P.cosetLevelCovariance n m ι (planeWave θ) (P.chainLandauConfig n m B) j)
+      (analyticAt_cosetLevelCovariance_apply ι (planeWave θ) hV h1 hj)
+      (by rw [h1]; exact isUnit_cosetLevelCovariance_one ι (planeWave θ) hQ) θ,
+    eventually_isUnit_comp_planeWaveAverage
+      (f := fun B ↦ P.cosetLevelCovariance n m ι (planeWave θ) (P.chainLandauConfig n m B) (j + 1))
+      (analyticAt_cosetLevelCovariance_apply ι (planeWave θ) hV h1 hj')
+      (by rw [h1]; exact isUnit_cosetLevelCovariance_one ι (planeWave θ) hQ') θ,
+    eventually_isUnit_comp_planeWaveAverage
+      (f := fun B ↦ P.cosetLevelGhostOperator n m ι (planeWave θ) (P.chainLandauConfig n m B) j)
+      (analyticAt_cosetLevelGhostOperator_apply ι (planeWave θ) hV h1 hj hQ)
+      (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one ι (planeWave θ) hj hQ) θ,
+    eventually_isUnit_comp_planeWaveAverage
+      (f := fun B ↦ P.cosetLevelGhostOperator n m ι (planeWave θ) (P.chainLandauConfig n m B)
+        (j + 1))
+      (analyticAt_cosetLevelGhostOperator_apply ι (planeWave θ) hV h1 hj' hQ')
+      (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one ι (planeWave θ) hj' hQ') θ]
+    with B hFcB hFfB hRB hGB hTB hu hΔ hS hS' hΓ hΓ'
+  simp only [windowCurrentTermOn]
+  rw [AddChar.sum_blochPairsAbove]
+  refine sum_congr rfl fun O hO ↦ ?_
+  -- the functional of a level on the coarse pair is the sum over the fine pairs above it
+  have hF (i : ℕ) (hi : i ≤ n + 1)
+      (hSi : IsUnit (P.cosetLevelCovariance n m ι (planeWave θ) (P.windowConfig n m θ B) i))
+      (hΓi : IsUnit (P.cosetLevelGhostOperator n m ι (planeWave θ) (P.windowConfig n m θ B) i)) :
+      P.levelBlochFunctional n m (fun i ↦ (P.towerTranslationHom n m i).comp φ)
+          ((planeWave θ).compAddMonoidHom φ) (P.windowConfig n m θ B) i O =
+        ∑ O' ∈ AddChar.blochPairsAbove φ (planeWave θ) {O},
+          P.levelBlochFunctional n m (P.towerTranslationHom n m) (planeWave θ)
+            (P.windowConfig n m θ B) i O' :=
+    (hFcB φ ((planeWave θ).compAddMonoidHom φ)
+      (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO i hi).trans
+      ((levelBlochFeynmanFunctional_comp_eq_sum (θ := ι) φ hTB hi hu hΔ hSi hΓi hO).trans
+        (sum_congr rfl fun O' hO' ↦ (hFfB ι (planeWave θ)
+          (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O'
+          (AddChar.mem_nonzeroBlochPairs_of_mem_blochPairsAbove hO hO') i hi).symm))
+  rw [P.levelBlochCurrentTerm_eq _ _ _ _ j.is_le,
+    sum_congr rfl fun O' _ ↦ P.levelBlochCurrentTerm_eq _ _ _ _ j.is_le O', sum_sub_distrib,
+    sum_sub_distrib, hF _ hj' hS' hΓ', hF _ hj hS hΓ]
+  congr 1
+  exact P.levelBlochLogNormalisation_comp_eq_sum j hGB hRB hTB φ O
 
 /-- **The term of the current, read on the level `j + 1`, is the coset sum of the chain of the
 step `j + 1` at the transported fields, up to a constant** (Supplement `S-prop:one-loop-window`,
