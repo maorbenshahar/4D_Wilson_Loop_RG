@@ -10,7 +10,8 @@ of Core `thm:minimiser`: `M_c` is the least power of `L` with the conditions of 
 `def:parameters`, `eq:block-size`), and `M` satisfies the other lower bounds of the Core, in terms
 of the earlier constants.  The filter `ZeroCouplingSetting.regime` of the settings with `a^v_1`
 small and `M` large takes `M` large uniformly, not after the numbers of `thm:minimiser` of the
-setting: in every set of it there are settings whose `R₂` exceeds `M`.  This file defines the
+setting: in every set of it there are settings whose `R₂` exceeds `M`
+(`ZeroCouplingSetting.frequently_not_layerCondition_regime`).  This file defines the
 refinement in which `M` is large depending on these numbers.
 
 ## Main definitions
@@ -28,6 +29,8 @@ refinement in which `M` is large depending on these numbers.
 * `ZeroCouplingSetting.wlRegime_neBot`: there are such settings, for a compact connected group and
   an odd `L ≥ 49`.
 * `ZeroCouplingSetting.eventually_layerCondition`: the layer condition holds in the refinement.
+* `ZeroCouplingSetting.frequently_not_layerCondition_regime`: it fails at settings of every set of
+  `regime`.
 * `ZeroCouplingSetting.LayerCondition.exists_eMc`: under the layer condition there is a block size
   `M_c` of the minimal sequences with `M_c ≥ L (R₂ + 1) M₁` and `L² M_c ≤ M`.
 
@@ -145,14 +148,14 @@ theorem eventually_wlRegime_iff {Q : ZeroCouplingSetting G L → Prop} :
       fun ⟨α, hα, Mc, B, h⟩ ↦ ⟨((α, Mc), B), hα, fun P ⟨h₁, h₂, h₃⟩ ↦ h P h₁ h₂ h₃⟩⟩
 
 /-- **The block exponent is eventually beyond every bound in terms of `r_G` and `K`.** -/
-theorem eventually_le_e (B : (Σ r, MinimiserConstants G r L) → ℕ) :
+theorem eventually_le_blockExp (B : (Σ r, MinimiserConstants G r L) → ℕ) :
     ∀ᶠ P in wlRegime G L, B ⟨P.r, P.K⟩ ≤ P.e :=
   eventually_wlRegime_iff.2 ⟨1, one_pos, 0, B, fun _ _ _ h ↦ h⟩
 
 /-- **The layer condition holds eventually in `wlRegime`**: `L³ (R₂ + 1) M₁ ≤ L^e` for `e` beyond
 `L³ (R₂ + 1) M₁`. -/
 theorem eventually_layerCondition : ∀ᶠ P in wlRegime G L, P.LayerCondition := by
-  filter_upwards [eventually_le_e fun s ↦ L ^ 3 * (s.2.R₂ + 1) * s.2.M₁] with P hP
+  filter_upwards [eventually_le_blockExp fun s ↦ L ^ 3 * (s.2.R₂ + 1) * s.2.M₁] with P hP
   exact (Nat.lt_pow_self (by have := P.three_le_L; omega)).le.trans
     (Nat.pow_le_pow_right (by have := P.three_le_L; omega) hP)
 
@@ -167,6 +170,46 @@ theorem wlRegime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) 
   refine ⟨P.withBlockExp (P.e + i.2 ⟨P.r, P.K⟩) (Nat.le_add_right _ _), h₁, h₂.trans ?_,
     Nat.le_add_left _ _⟩
   exact Nat.pow_le_pow_right (by omega) (Nat.le_add_right _ _)
+
+variable (G) in
+/-- **The layer condition fails at settings of every set of `regime`**, for a compact connected
+group and an odd `L ≥ 49`: a setting of a set of the regime with its `R₂` raised above `L^e`
+(`MinimiserConstants.IsMinimalOrbit.mono`) and its separation `R` raised with it is still in the
+set.  So `regime` does not take the block size after the numbers of `thm:minimiser`, and
+`wlRegime` is a proper refinement where it matters. -/
+theorem frequently_not_layerCondition_regime [ConnectedSpace G.carrier] (hL : Odd L)
+    (h49 : 49 ≤ L) : ∃ᶠ P in regime G L, ¬ P.LayerCondition := by
+  have hne := regime_neBot G hL h49
+  rw [Filter.Frequently]
+  intro hev
+  obtain ⟨α, hα, Mc, h⟩ := eventually_regime_iff.1 hev
+  obtain ⟨P₀, h₁, h₂⟩ := (hasBasis_regime G L).neBot_iff.1 hne (i := (α, Mc)) hα
+  let K' : MinimiserConstants G P₀.r L :=
+    { P₀.K with
+      R₂ := P₀.K.R₂ + L ^ P₀.e
+      twentyOne_mul_le_R₂ := le_trans P₀.K.twentyOne_mul_le_R₂ (Nat.le_add_right _ _) }
+  let P : ZeroCouplingSetting G L :=
+    { P₀ with
+      K := K'
+      isMinimalOrbit := P₀.isMinimalOrbit.mono le_rfl (Nat.le_add_right _ _) rfl le_rfl le_rfl
+      R := P₀.R + K'.R₂ * L ^ P₀.K.eM₁
+      twentySeven_le_R := le_trans P₀.twentySeven_le_R (Nat.le_add_right _ _)
+      eM₁_le := P₀.eM₁_le
+      R₂_mul_le := by
+        have : 1 ≤ L ^ P₀.e := Nat.one_le_pow _ _ (by omega)
+        change K'.R₂ * L ^ P₀.K.eM₁ ≤ (P₀.R + K'.R₂ * L ^ P₀.K.eM₁) * L ^ P₀.e
+        calc K'.R₂ * L ^ P₀.K.eM₁ ≤ P₀.R + K'.R₂ * L ^ P₀.K.eM₁ := Nat.le_add_left _ _
+          _ = (P₀.R + K'.R₂ * L ^ P₀.K.eM₁) * 1 := (mul_one _).symm
+          _ ≤ _ := Nat.mul_le_mul_left _ this }
+  refine h P h₁ h₂ fun hP ↦ ?_
+  have hx : 1 ≤ L ^ 3 * P.K.M₁ := Nat.one_le_iff_ne_zero.2 (by have := P.K.M₁_pos; positivity)
+  have : P.K.R₂ + 1 ≤ L ^ P.e :=
+    calc P.K.R₂ + 1 = (P.K.R₂ + 1) * 1 := (mul_one _).symm
+      _ ≤ (P.K.R₂ + 1) * (L ^ 3 * P.K.M₁) := Nat.mul_le_mul_left _ hx
+      _ = L ^ 3 * (P.K.R₂ + 1) * P.K.M₁ := by ring
+      _ ≤ L ^ P.e := hP
+  change P₀.K.R₂ + L ^ P₀.e + 1 ≤ L ^ P₀.e at this
+  omega
 
 end ZeroCouplingSetting
 

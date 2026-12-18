@@ -255,6 +255,7 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   have _ := @RGConstruction.IsWLConstruction.layerCondition
   have _ := @ZeroCouplingSetting.eventually_layerCondition
   have _ := @ZeroCouplingSetting.wlRegime_neBot
+  have _ := @ZeroCouplingSetting.frequently_not_layerCondition_regime
   -- the layer condition is the one the constants of the densities need of a setting
   have _ := @ZeroCouplingSetting.LayerCondition.exists_eMc
   sorry

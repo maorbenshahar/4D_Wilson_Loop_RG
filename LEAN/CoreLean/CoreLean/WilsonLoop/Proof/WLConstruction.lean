@@ -685,8 +685,9 @@ end FlowData
 /-- **Run data of the construction with the setting `P` exist** (refines
 `RunData.exists_isStepNumbers`, relative to the setting; [WL] `prop:construction-admissible`,
 `thm:densities`, Appendix A; Core `thm:inductive` with `thm:minimiser`, `lem:old-tests`,
-`thm:step-identity`, `prop:boundary-change`): for a compact connected group, at every setting `P`
-of the construction (`ZeroCouplingSetting.wlRegime`: the block size large after the numbers of
+`thm:step-identity`, `prop:boundary-change`): for a simple compact connected group (so that
+`A = 2 c ln L > 0`, the one-loop coefficient `c` being positive), at every setting `P` of the
+construction (`ZeroCouplingSetting.wlRegime`: the block size large after the numbers of
 `thm:minimiser` of `P`) and for every `C_W ≥ 0`, there are constants of the construction with this
 `C_W`, the decrease `A = 2 c ln L` and the block size of `P`, with a tube setting of at least one
 step which has a history (so that the step numbers are not asserted vacuously), and run data of
@@ -696,7 +697,9 @@ numbers satisfy the Core's hypotheses of the steps at every order of every histo
 numbers of `lem:old-tests` and the smallness conditions of the steps at the couplings of a tube with
 `γ` small are not yet derived. -/
 theorem ParameterConstants.RunFamily.eventually_exists_isWLRun (G : GaugeGroup N)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] [NeZero N] (L : ℕ) [NeZero L] :
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ)
+    [NeZero L] :
+    haveI := hsimple.neZero
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
       ∃ PC : ParameterConstants L, PC.CW = CW ∧
         PC.A = 2 * G.oneLoopCoefficient * Real.log L ∧ PC.m = P.e ∧
