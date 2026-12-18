@@ -484,7 +484,7 @@ stated where they are used", after `def:parameters`), the relations among the nu
 recorded here: neither the bounds on `ᾱ₀`, `ᾱ₁` nor any positivity (`κ_s ∈ (0, 1]`, `ε_j > 0`),
 besides the relations which `MinimiserConstants` carries and two standing conditions of the Core
 on the block sizes, which fix the objects of the density: `M ≥ L² M_c` (`eq:block-size`) and
-`M_c ≥ L R₂ M₁` (the first condition of `eq:layer-condition`).  Under them the boundary fields
+`M_c ≥ L (R₂ + 1) M₁` (the first condition of `eq:layer-condition`).  Under them the boundary fields
 `h_i` of a term (`IsDensityTerm.boundaryField_eq`) are formed with sequences localised to sets
 which reach the boundaries of the new domains (`Label.distGE_step_Ω_sdiff_boundarySeq`), as the
 Core's are. -/
@@ -505,9 +505,9 @@ structure DensityConstants where
   the sequences of a label localised to a set are sequences of domains with the block size `M_c`
   (`def:localised-sequence`, the boundary fields of `def:boundary-field`). -/
   eMc_add_two_le : eMc + 2 ≤ C.eM
-  /-- `M_c ≥ L R₂ M₁` (Core, the first condition of `eq:layer-condition`, which defines `M_c` as
-  the least power of `L` with it and the other conditions there). -/
-  L_mul_R₂_mul_M₁_le : C.L * minimiser.R₂ * minimiser.M₁ ≤ C.L ^ eMc
+  /-- `M_c ≥ L (R₂ + 1) M₁` (Core, the first condition of `eq:layer-condition`, which defines `M_c`
+  as the least power of `L` with it and the other conditions there). -/
+  L_mul_R₂_add_one_mul_M₁_le : C.L * (minimiser.R₂ + 1) * minimiser.M₁ ≤ C.L ^ eMc
   /-- The softness `κ_s` of the test functions. -/
   κs : ℝ
   /-- The thresholds `ε_j` of the plaquette tests. -/
@@ -550,7 +550,12 @@ abbrev a₀v : ℝ := c.minimiser.a₀v
 /-- The number `a^v_1` of `thm:minimiser`. -/
 abbrev a₁v : ℝ := c.minimiser.a₁v
 
-/-- `M₁ ≤ M_c`, from `M_c ≥ L R₂ M₁` (`eq:layer-condition`). -/
+/-- `M_c ≥ L R₂ M₁`, from `M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`). -/
+theorem L_mul_R₂_mul_M₁_le : C.L * c.minimiser.R₂ * c.minimiser.M₁ ≤ C.L ^ c.eMc :=
+  (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
+    c.L_mul_R₂_add_one_mul_M₁_le
+
+/-- `M₁ ≤ M_c`, from `M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`). -/
 theorem M₁_le : c.minimiser.M₁ ≤ C.L ^ c.eMc :=
   (Nat.le_mul_of_pos_left _ (Nat.mul_pos C.L_pos c.minimiser.R₂_pos)).trans c.L_mul_R₂_mul_M₁_le
 
@@ -721,8 +726,8 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   /-- (`def:other-terms`(ii), last sentence) The boundary fields are `h_i = 𝐇^{(i-1)}(U_n)`, the
   fields `eq:covariant-boundary-field` of the steps which formed the label, at the background;
   formed with the numbers `c.boundaryParams`, which carry the Core's conditions `M ≥ L² M_c` and
-  `M_c ≥ L R₂ M₁` on the block sizes (`DensityConstants.eMc_add_two_le`,
-  `DensityConstants.L_mul_R₂_mul_M₁_le`). -/
+  `M_c ≥ L (R₂ + 1) M₁` on the block sizes (`DensityConstants.eMc_add_two_le`,
+  `DensityConstants.L_mul_R₂_add_one_mul_M₁_le`). -/
   boundaryField_eq : ∀ x, t.boundaryField x =
     t.formation.boundaryFields c.boundaryParams (t.backgroundField x)
   /-- (iv) Almost every field at which `χ_n(Ω_n)` does not vanish lies in the history set, so its

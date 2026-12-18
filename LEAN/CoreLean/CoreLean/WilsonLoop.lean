@@ -827,6 +827,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
 import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
+import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
 import CoreLean.WilsonLoop.Core.WalkParameterBound
 import CoreLean.WilsonLoop.Core.WalkParameterCubes
