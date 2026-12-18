@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
 import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelCurrents
+import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelStepTranslation
 import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
@@ -29,19 +30,19 @@ natures:
 * the second term leaves the block (`C̃^{(2)}` of two vectors of the block of `𝒪` has a component on
   the coset `ℤp`) and reads the operator `H₁(U, J(U)) = H₁(U)` of the pair on the whole space,
   built from the global inverses of Core `def:landau-operators`, analytic in the configuration
-  near `U = 1` (`eventually_analyticAt_stepH1_levelUnitData`, sorried), applied to
-  `h C̃^{(2)}(C B, C B')`, an explicit analytic function of the average of the configuration
-  (`analyticAt_unitH_unitC2Bilin_unitProj_unitConfig`):
-  `eventually_analyticAt_currentForm_levelUnitData`, hence
+  near `U = 1` along the families with values in `G^c` (`analyticAt_stepH1_levelUnitData`, from
+  `analyticAt_H1_levelUnitData`), applied to `h C̃^{(2)}(C B, C B')`, an explicit analytic function
+  of the average of the configuration (`analyticAt_unitH_unitC2Bilin_unitProj_unitConfig`):
+  `analyticAt_currentForm_levelUnitData`, hence
   `eventually_isCosetAnalyticForm_stepCurrentForm`;
 * the third term `𝐆^{(2)}` is an explicit analytic function of the average of the configuration
   (`analyticAt_unitGaugeForm_unitProj_unitConfig`): `analyticAt_unitGaugeForm_levelUnitData`, hence
   `eventually_isCosetAnalyticForm_unitGaugeForm`.
 
 The second and third terms are analytic for all forms, not only on the blocks, along every
-analytic family of configurations through `1`, and so analytic on the cosets
+analytic family of configurations through `1` with values in `G^c`, and so analytic on the cosets
 (`eventually_isCosetAnalyticForm_of_analyticAt`): the Landau configurations `U(ℓ x)` are such a
-family (`eventually_analyticAt_chainLandauConfig_comp`).
+family (`eventually_analyticAt_chainLandauConfig_comp`, `eventually_isGField_levelLandauConfig`).
 
 ## Main definitions
 
@@ -54,11 +55,12 @@ family (`eventually_analyticAt_chainLandauConfig_comp`).
 
 * `IsCosetAnalyticForm.add`, `sub`, `ofReal_smul`, `flip`, `congr`: closure properties.
 * `eventually_isCosetAnalyticForm_of_analyticAt`: a family of forms analytic along the analytic
-  families of configurations through `1`, for all forms, is analytic on the cosets.
-* `eventually_analyticAt_stepH1_levelUnitData` (sorried),
-  `eventually_analyticAt_currentForm_levelUnitData`, `analyticAt_unitGaugeForm_levelUnitData`: the
-  operator `H₁` of the pair, the current term and the gauge-fixing term of the data of a level are
-  real analytic along the analytic families of configurations through `1`, for all forms.
+  families of configurations through `1` with values in `G^c`, for all forms, is analytic on the
+  cosets.
+* `analyticAt_stepH1_levelUnitData`, `analyticAt_currentForm_levelUnitData`,
+  `analyticAt_unitGaugeForm_levelUnitData`: the operator `H₁` of the pair, the current term and
+  the gauge-fixing term of the data of a level are real analytic along the analytic families of
+  configurations through `1` (with values in `G^c` for the first two), for all forms.
 * `eventually_isCosetAnalyticForm_stepBlockForm` (sorried),
   `eventually_isCosetAnalyticForm_stepCurrentForm`, `eventually_isCosetAnalyticForm_unitGaugeForm`:
   the three terms have the property.
@@ -222,12 +224,13 @@ theorem eventually_analyticAt_chainLandauConfig_comp [ConnectedSpace G.carrier] 
 /-- **A family of forms analytic along the analytic families of configurations through `1` is
 analytic on the cosets**, in the regime: if, on every torus of the chain which admits the step
 `n + 1` and at every level `j ≤ n`, along every family `U(p)` of configurations of the torus whose
-values on the positive bonds are real analytic at `0` with `U(0) = 1` and every family `c(p)` of
-currents real analytic at `0`, the values `β(U(p), c(p))(C B, C B')` of the forms at the data of the
-level are real analytic at `0` for all forms `B`, `B'` of the unit lattice, then `β` is analytic on
-the cosets.  The Landau configurations `U(ℓ x)` are such a family
-(`eventually_analyticAt_chainLandauConfig_comp`), and the currents `κ x` are linear in `x`; no
-invariance and no Bloch block is used. -/
+values on the positive bonds are real analytic at `0` with `U(0) = 1` and values in `G^c` near `0`,
+and every family `c(p)` of currents real analytic at `0`, the values `β(U(p), c(p))(C B, C B')` of
+the forms at the data of the level are real analytic at `0` for all forms `B`, `B'` of the unit
+lattice, then `β` is analytic on the cosets.  The Landau configurations `U(ℓ x)` are such a family
+(`eventually_analyticAt_chainLandauConfig_comp`, with values in `G` near `0`,
+`eventually_isGField_levelLandauConfig`), and the currents `κ x` are linear in `x`; no invariance
+and no Bloch block is used. -/
 theorem eventually_isCosetAnalyticForm_of_analyticAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ β : ∀ {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m),
         Form1 N (SequenceAverages.N0 d.S) → LinearMap.BilinForm ℂ (Form1 N (L * m)),
@@ -236,60 +239,69 @@ theorem eventually_isCosetAnalyticForm_of_analyticAt [ConnectedSpace G.carrier] 
         {U : E → Config N (P.chainScales n m).size},
         (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
           Matrix (Fin N) (Fin N) ℂ)) 0) → U 0 = 1 →
+        (∀ᶠ p in 𝓝 0, ∀ σ w, U p σ w ∈ G.complexified) →
         ∀ {c : E → Form1 N (SequenceAverages.N0 (P.levelSeq n m j hj))}, AnalyticAt ℝ c 0 →
         ∀ B B' : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)),
           AnalyticAt ℝ (fun p ↦ β (P.levelUnitData n m j hj (U p)) (c p)
             ((P.levelUnitData n m j hj (U p)).proj B)
             ((P.levelUnitData n m j hj (U p)).proj B')) 0) →
       P.IsCosetAnalyticForm.{u, v} β := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig_comp] with P hU β hβ
+  filter_upwards [eventually_analyticAt_chainLandauConfig_comp,
+    eventually_isGField_levelLandauConfig] with P hU hG β hβ
   intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
   obtain ⟨h1, hA⟩ := hU n m (ℓ.analyticAt 0) (map_zero ℓ)
+  have hGc : ∀ᶠ x in 𝓝 (0 : F), ∀ σ w,
+      P.chainLandauConfig n m (ℓ x) σ w ∈ G.complexified := by
+    have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
+    filter_upwards [h0.eventually (hG n m hm n le_rfl)] with x hx σ w
+    exact G.carrier_le_complexified (hx σ w)
   have hc : AnalyticAt ℝ (fun x ↦ LieSpace.valForm1L2 G.lieInput_of_compactSpace
       (SequenceAverages.N0 (P.levelSeq n m j hj)) (κ x)) 0 :=
     ((LieSpace.valForm1L2 G.lieInput_of_compactSpace
       (SequenceAverages.N0 (P.levelSeq n m j hj))).toContinuousLinearMap.analyticAt _).comp
         (κ.analyticAt 0)
-  exact (Complex.reCLM.analyticAt _).comp (hβ n m hm j hj hA h1 hc _ _)
+  exact (Complex.reCLM.analyticAt _).comp (hβ n m hm j hj hA h1 hGc hc _ _)
 
-variable (G L) in
 /-- **The operator `H₁` of the pair of a level is real analytic in the configuration near `1`**
 (Core `def:landau-operators`(iv), `thm:landau-operators`(i); Supplement `S-prop:current-terms`(d):
-"the analyticity of these operators in a small complex field on the trivial gauge field"), in the
-regime, on every torus of the chain which admits the step `n + 1`: at every level `j ≤ n`, along a
-family `U(p)` of configurations of the torus whose values on the positive bonds are real analytic
-at `p₀`, with `U(p₀) = 1`, the operator `H₁(U, J(U))` of the pair of the data of the level at
-`U = U(p)` (`PairConcrete.Data.stepH1` at the current of the pair), applied to any function on the
-bonds of the layers, is real analytic at `p₀`.  The family need not have its values in `G` (or
-`G^c`): the operators are given by formulas analytic on a neighbourhood of `1` in `GL(N, ℂ)`, and
-the inverses exist near `1` (`eventually_landauInvertible_levelUnitData_of_tendsto`).  This is
-more general than the source, which states the holomorphy at the complex pairs `e^{ia₀A'}U`.
+"the analyticity of these operators in a small complex field on the trivial gauge field"), for
+every setting, on every torus of the chain, at every level `j ≤ n`: along a family `U(p)` of
+configurations of the torus whose values on the positive bonds are real analytic at `p₀`, with
+`U(p₀) = 1` and values in `G^c` near `p₀`, the operator `H₁(U, J(U))` of the pair of the data of
+the level at `U = U(p)` (`PairConcrete.Data.stepH1` at the current of the pair), applied to any
+function on the bonds of the layers, is real analytic at `p₀`.
 
-**Proof sketch (not formalised).**  Near `p₀` the inverses of Core `def:landau-operators`(iv)
-exist (`eventually_landauInvertible_levelUnitData_of_tendsto`, along `U(p) → 1`), so that
-`H₁(U, J(U)) = H₁(U)` (`PairConcrete.Data.stepH1_current_eq_H1`), a composite of global inverses
-of operators analytic in the pair along `p ↦ (U(p), J(U(p)))`
-(`PairConcrete.Data.InputsAnalyticAt.analyticAt_g1_apply`, `CompressedInverse.analyticAt_hop_apply`,
-the inputs being the analyticity of the configuration, of the current
-(`Config.AnalyticFamilyAt.analyticAt_current`) and of the averages `Q`, `Q'` and `𝖢^{(2)}` of the
-pair near the trivial configuration). -/
-theorem eventually_analyticAt_stepH1_levelUnitData [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-        {U : E → Config N (P.chainScales n m).size} {p₀ : E},
-        (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-          Matrix (Fin N) (Fin N) ℂ)) p₀) → U p₀ = 1 →
-        ∀ A : SequenceIndex.LBond (P.levelSeq n m j hj) → Matrix (Fin N) (Fin N) ℂ,
-          AnalyticAt ℝ (fun p ↦
-            ((P.levelUnitData n m j hj (U p)).pair.stepH1 G.lieInput_of_compactSpace
-              (P.levelUnitData n m j hj (U p)).J A :
-                Form1 N (SequenceAverages.N0 (P.levelSeq n m j hj)))) p₀ := by
-  have _ := @ZeroCouplingSetting.eventually_landauInvertible_levelUnitData_of_tendsto.{0}
-  have _ := @PairConcrete.Data.stepH1_current_eq_H1
-  have _ := @PairConcrete.Data.InputsAnalyticAt.analyticAt_g1_apply.{0}
-  have _ := @CompressedInverse.analyticAt_hop_apply.{0, 0, 0}
-  have _ := @Config.AnalyticFamilyAt.analyticAt_current.{0}
-  sorry
+Near `p₀` the inverses of Core `def:landau-operators`(iv) exist
+(`eventually_landauInvertible_levelUnitData_of_tendsto`, along `U(p) → 1`), so that
+`H₁(U, J(U)) = H₁(U)` (`PairConcrete.Data.stepH1_current_eq_H1`), which is analytic
+(`analyticAt_H1_levelUnitData`).
+
+**The values in `G^c`.**  The source states the holomorphy at the complex pairs `e^{ia₀A'}U`, which
+lie in `G^c`; the family need not have its values in `G`.  `H₁(U, j)` is built from the gauge
+parameter `φ`, which jumps at `U = 1`; at `j = J(U)` the jumps cancel by the gauge invariance of
+the action (`PairConcrete.Data.pairForm1_hessianDifference_current`), on the `𝔤^c`-valued forms,
+which the operators preserve at configurations in `G^c`.  The proof uses the values in `G^c`;
+whether `H₁(U, J(U))` is analytic along families with values in `GL(N, ℂ)` is open (tentative). -/
+theorem analyticAt_stepH1_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N (P.chainScales n m).size} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1)
+    (hUc : ∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.complexified)
+    (A : SequenceIndex.LBond (P.levelSeq n m j hj) → Matrix (Fin N) (Fin N) ℂ) :
+    AnalyticAt ℝ (F := Form1 N (SequenceAverages.N0 (P.levelSeq n m j hj))) (fun p ↦
+      (P.levelUnitData n m j hj (U p)).pair.stepH1 G.lieInput_of_compactSpace
+        (P.levelUnitData n m j hj (U p)).J A) p₀ := by
+  refine (analyticAt_H1_levelUnitData hj hU h1 A).congr ?_
+  have hT : Tendsto U (𝓝 p₀) (𝓝 1) := by
+    rw [← h1, Config.tendsto_nhds_iff]
+    exact fun σ w ↦ (hU σ w).continuousAt.tendsto
+  filter_upwards [P.eventually_landauInvertible_levelUnitData_of_tendsto n m j hj hT, hUc]
+    with p hp hpc
+  rw [← PairConcrete.Data.stepH1_current_eq_H1 (levelUnitData_U_mem_complexified_of_forall hj hpc)
+    (DomainSeq.cast_current_spacing_zero _ _ j (U p)) hp]
+  have hJ : (P.levelUnitData n m j hj (U p)).pair.J = (P.levelUnitData n m j hj (U p)).J := rfl
+  rw [hJ]
 
 /-- **The gauge-fixing term of the form of a level is real analytic in the configuration near
 `1`** (Core `def:unit-form`(ii), `lem:unit-average-bond`(i), `lem:group-mean`; Supplement
@@ -318,37 +330,33 @@ theorem analyticAt_unitGaugeForm_levelUnitData (P : ZeroCouplingSetting G L) (n 
     (U := fun p ↦ (U p).cast (P.size_eq_N0_levelSeq n m j hj))
     (Config.AnalyticFamilyAt.cast hU _) (by rw [h1, Config.cast_one]) _ _ _ _
 
-variable (G L) in
 /-- **The current term of the form of a level is real analytic in the configuration and the current
-near `(1, 0)`** (Supplement `S-prop:current-terms`(b), (c), (d)), in the regime, on every torus of
-the chain which admits the step `n + 1`: at every level `j ≤ n`, along a family `U(p)` of
-configurations of the torus whose values on the positive bonds are real analytic at `p₀`, with
-`U(p₀) = 1`, and a family `c(p)` of currents real analytic at `p₀`,
+near `(1, 0)`** (Supplement `S-prop:current-terms`(b), (c), (d)): for every setting, on every torus
+of the chain and at every level `j ≤ n`, along a family `U(p)` of configurations of the torus whose
+values on the positive bonds are real analytic at `p₀`, with `U(p₀) = 1` and values in `G^c` near
+`p₀`, and a family `c(p)` of currents real analytic at `p₀`,
 `⟨H₁(U, J(U)) h C̃^{(2)}(C B, C B'), c⟩` (`unitFormCurrentWith` at `PairConcrete.Data.stepH1` at
 the current of the pair) of the data of the level at `U(p)` is real analytic at `p₀`, for any two
 forms `B`, `B'` of the unit lattice.
 
 The term is not read on a Bloch block: `C̃^{(2)}(C B, C B')` has a component on the coset `ℤp`.  But
 its operator is that of the pair, `H₁(U, J(U))`, analytic on the whole space
-(`eventually_analyticAt_stepH1_levelUnitData`); `h C̃^{(2)}(C B, C B')` is an explicit analytic
-function of the average `V^{(j)}` of the configuration
-(`analyticAt_unitH_unitC2Bilin_unitProj_unitConfig`), and the embedding does not depend on the
-configuration (`levelUnitData_embed`). -/
-theorem eventually_analyticAt_currentForm_levelUnitData [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-        {U : E → Config N (P.chainScales n m).size} {p₀ : E},
-        (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-          Matrix (Fin N) (Fin N) ℂ)) p₀) → U p₀ = 1 →
-        ∀ {c : E → Form1 N (SequenceAverages.N0 (P.levelSeq n m j hj))}, AnalyticAt ℝ c p₀ →
-        ∀ B B' : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)),
-          AnalyticAt ℝ (fun p ↦ unitFormCurrentWith (P.levelUnitData n m j hj (U p))
-            ((P.levelUnitData n m j hj (U p)).pair.stepH1 G.lieInput_of_compactSpace
-              (P.levelUnitData n m j hj (U p)).J) (c p)
-            ((P.levelUnitData n m j hj (U p)).proj B)
-            ((P.levelUnitData n m j hj (U p)).proj B')) p₀ := by
-  filter_upwards [eventually_analyticAt_stepH1_levelUnitData G L] with P hH
-  intro n m hm j hj E _ _ U p₀ hU h1 c hc B B'
+(`analyticAt_stepH1_levelUnitData`); `h C̃^{(2)}(C B, C B')` is an explicit analytic function of the
+average `V^{(j)}` of the configuration (`analyticAt_unitH_unitC2Bilin_unitProj_unitConfig`), and
+the embedding does not depend on the configuration (`levelUnitData_embed`). -/
+theorem analyticAt_currentForm_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
+    (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N (P.chainScales n m).size} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1)
+    (hUc : ∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.complexified)
+    {c : E → Form1 N (SequenceAverages.N0 (P.levelSeq n m j hj))} (hc : AnalyticAt ℝ c p₀)
+    (B B' : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) :
+    AnalyticAt ℝ (fun p ↦ unitFormCurrentWith (P.levelUnitData n m j hj (U p))
+      ((P.levelUnitData n m j hj (U p)).pair.stepH1 G.lieInput_of_compactSpace
+        (P.levelUnitData n m j hj (U p)).J) (c p)
+      ((P.levelUnitData n m j hj (U p)).proj B)
+      ((P.levelUnitData n m j hj (U p)).proj B')) p₀ := by
   have hA := analyticAt_unitH_unitC2Bilin_unitProj_unitConfig (n := j)
     (e := (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
       (Nat.succ_le_succ hj)).nn_toSeqDom_eq_L_mul_cellNum (Nat.succ_le_succ hj))
@@ -365,7 +373,8 @@ theorem eventually_analyticAt_currentForm_levelUnitData [ConnectedSpace G.carrie
   have hpair := AnalyticAt.linearMap_apply_apply₂
     (β := fun _ ↦ ConcretePairing.pairForm1 (PairConcrete.aC (P.levelSeq n m j hj)))
     (fun _ _ ↦ analyticAt_const)
-    (AnalyticAt.linearMap_apply_apply (hH n m hm j hj hU h1) hE) hc
+    (AnalyticAt.linearMap_apply_apply (P.analyticAt_stepH1_levelUnitData n m j hj hU h1 hUc) hE)
+    hc
   simp only [UnitFormData.proj_apply, levelUnitData_config_eq_unitConfig, levelUnitData_r,
     levelUnitData_sets]
   exact hpair
@@ -374,14 +383,14 @@ variable (G L) in
 /-- **The second term of the form of the step is analytic on the cosets** (Supplement
 `S-prop:current-terms`(b), (c)), in the regime: `(B, B') ↦ ⟨H₁(U, J(U)) h C̃^{(2)}(B, B'), c⟩`
 (`unitFormCurrentWith` at `PairConcrete.Data.stepH1` at the current of the pair).  It is the case
-of `eventually_analyticAt_currentForm_levelUnitData` at the Landau configurations `U(ℓ x)`, which
+of `analyticAt_currentForm_levelUnitData` at the Landau configurations `U(ℓ x)`, which
 holds for all forms, not only on the blocks. -/
 theorem eventually_isCosetAnalyticForm_stepCurrentForm [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsCosetAnalyticForm.{u, v} fun d c ↦
       unitFormCurrentWith d (d.pair.stepH1 G.lieInput_of_compactSpace d.J) c := by
-  filter_upwards [eventually_isCosetAnalyticForm_of_analyticAt,
-    eventually_analyticAt_currentForm_levelUnitData G L] with P hP hC
-  exact hP _ fun n m hm j hj _ _ _ _ hU h1 _ hc ↦ hC n m hm j hj hU h1 hc
+  filter_upwards [eventually_isCosetAnalyticForm_of_analyticAt] with P hP
+  exact hP _ fun n m _ j hj _ _ _ _ hU h1 hUc _ hc ↦
+    P.analyticAt_currentForm_levelUnitData n m j hj hU h1 hUc hc
 
 variable (G L) in
 /-- **The gauge-fixing term of the form of the step is analytic on the cosets** (Core
@@ -392,7 +401,7 @@ theorem eventually_isCosetAnalyticForm_unitGaugeForm [ConnectedSpace G.carrier] 
     ∀ᶠ P in regime G L, P.IsCosetAnalyticForm.{u, v} fun {L _} _ d _ ↦
       unitGaugeForm L d.config d.gaugeSites := by
   filter_upwards [eventually_isCosetAnalyticForm_of_analyticAt] with P hP
-  exact hP _ fun n m _ j hj _ _ _ _ hU h1 _ _ ↦
+  exact hP _ fun n m _ j hj _ _ _ _ hU h1 _ _ _ ↦
     P.analyticAt_unitGaugeForm_levelUnitData n m j hj hU h1
 
 variable (G L) in

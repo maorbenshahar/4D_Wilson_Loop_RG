@@ -15,10 +15,10 @@ This file proves that analyticity once, along continuous linear families of fiel
 (`eventually_analyticAt_levelStepGamma_chainLandauConfig`), from that of the matrix elements of
 `Γ^{(j)}` on the block, the real parts of the form of the step on the chart
 (`eventually_isCosetAnalyticForm_stepUnitForm`, from the three terms of the form,
-`Core/StepFormTermsAnalytic.lean`: the gauge-fixing term is proved, the current term rests only on
-the analyticity of the operator `H₁` of the pair, `eventually_analyticAt_stepH1_levelUnitData`, and
-the term of the block is sorried): near `(1, 0)` the operator commutes with `T_p` and so preserves
-the block (`isKerIntertwining_levelStepGamma`).  It reads off its two uses:
+`Core/StepFormTermsAnalytic.lean`: the gauge-fixing term and the current term are proved, the
+latter from the analyticity of the operator `H₁` of the pair, `analyticAt_stepH1_levelUnitData`,
+and the term of the block is sorried): near `(1, 0)` the operator commutes with `T_p` and so
+preserves the block (`isKerIntertwining_levelStepGamma`).  It reads off its two uses:
 
 * at the current `0`, the blocks of `Γ^{(j)}(U(B), 0)` on the cosets `𝒪 ≠ ℤp` are real analytic at
   `B = 0` (`eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig`),
