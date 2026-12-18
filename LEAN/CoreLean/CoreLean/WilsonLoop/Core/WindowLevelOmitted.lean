@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
+import CoreLean.WilsonLoop.Core.LevelBlochDilation
 import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 import CoreLean.WilsonLoop.Core.WindowLevelLift
 
@@ -27,10 +28,11 @@ This file proves, for each of the two parts:
   `planeWaveSymbol_windowBareLevelFunctional_eq_sum`; at the levels `j + 1` it is
   `eventually_planeWaveSymbol_windowLevelCurrentTerm_eq_sum`, both through the common step
   `planeWaveSymbol_eq_sum_of_hasPlaneWaveFibreSum_blochPairsAbove`.  At the levels `j + 1` the
-  function at the average over `T_θ` is, up to a constant, the sum of the terms of the current of
-  the chain of the step `j + 1` over the fine pairs above the cosets `𝒪 ≠ ℤp`
-  (`eventually_exists_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq`, **sorried**,
-  and `eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn`),
+  function at the average over `T_θ` is the sum of the terms of the current of the chain of the
+  step `j + 1` over the fine pairs above the cosets `𝒪 ≠ ℤp`
+  (`eventually_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq`, from the change of
+  chain of `Core/LevelBlochDilation.lean`, and
+  `eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn`),
   which has its integrand pair by pair (`eventually_hasPlaneWaveFibreSum_windowCurrentTermOn`).
   The bound of the integrand is `exists_norm_levelCurrentFibreIntegrand_le` (**sorried**);
 * **the convergence**: the coset sums of the levels converge (`tendsto_currentWindowSymbol`,
@@ -39,19 +41,13 @@ This file proves, for each of the two parts:
   `tendsto_windowBareLevelSymbol_reducedAliasMomentum`), and so do the forms
   (`exists_tendsto_inv_cellNum_pow_mul_symbolForm_levelField_sub_le`).
 
-## Main definitions
-
-* `ZeroCouplingSetting.levelTranslationHomCast P n m j hj`: the translations of `T^{(n+1)}` read
-  on the top lattice `T^{(j+1)}` of the torus `𝕋_{m+n-j}` of the chain of the step `j + 1`.
-
 ## Main statements
 
 * `eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn`: the coarse coset
-  sum of the term of the current is its sum over the fine pairs above the coarse pairs
-  (**sorried**).
-* `eventually_exists_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq`: the term of the
-  current read on the level `j + 1` is, up to a constant, the coset sum of the chain of the step
-  `j + 1` at the transported fields (**sorried**).
+  sum of the term of the current is its sum over the fine pairs above the coarse pairs.
+* `eventually_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq`: the term of the
+  current read on the level `j + 1` is the coset sum of the chain of the step `j + 1` at the
+  transported fields.
 * `planeWaveSymbol_windowBareLevelFunctional_eq_sum`: the symbols of the bare level on the cosets
   of `p` are sums over the fibres above the cosets `𝒪 ≠ ℤp`.
 * `planeWaveSymbol_windowBareLevelFunctional_sub_bareCosetFunctional`: on each torus they differ
@@ -89,17 +85,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 namespace ZeroCouplingSetting
 
 /-! ### The term of the current on the fine pairs of its level -/
-
-/-- **The translations of `T^{(n+1)}` read on the top lattice of the chain of the step `j + 1`**:
-the translations `levelTranslationHom n m j` of `T^{(n+1)}` on the lattice `T^{(j+1)}` of the torus
-`𝕋_m` of the chain of the step `n + 1`, followed by the identification of that lattice with the
-top lattice of the torus `𝕋_{m+n-j}` of the chain of the step `j + 1`
-(`Scales.cellNum_torusChain_add_sub`). -/
-abbrev levelTranslationHomCast (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n) :
-    Site ((P.chainScales n m).cellNum (n + 1)) →+
-      Site ((P.chainScales j (m + (n - j))).cellNum (j + 1)) :=
-  (Site.castAddEquiv (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm).toAddMonoidHom.comp
-    (P.levelTranslationHom n m j)
 
 /-- **The coarse coset sum of the term of the current is the sum over the fine pairs above the
 coarse pairs `𝒪 ≠ ℤψ`** (Supplement `S-prop:one-loop-window`, Step 2: "The fields of a level
@@ -202,55 +187,60 @@ theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTerm
   exact P.levelBlochLogNormalisation_comp_eq_sum j hGB hRB hTB φ O
 
 /-- **The term of the current, read on the level `j + 1`, is the coset sum of the chain of the
-step `j + 1` at the transported fields, up to a constant** (Supplement `S-prop:one-loop-window`,
-Step 2: "`𝒥^{(j)}` … [is a functional] of the fields of the level `j + 1`"; [WL], the proof of
+step `j + 1` at the transported fields** (Supplement `S-prop:one-loop-window`, Step 2:
+"`𝒥^{(j)}` … [is a functional] of the fields of the level `j + 1`"; [WL], the proof of
 `lem:infinite-volume`: the change of units): in the regime, on every torus `𝕋_m` of the chain of
-the step `n + 1` which admits that step, at a label `q` of `T^{(n+1)}`, a level `j ≤ n` and a label
-`θ` of `T^{(j+1)}` above `q` (`ψ_θ ∘ L^{n-j} = ψ_q`), there is a constant `c` such that near `0`,
-`windowLevelCurrentTerm` at the average `P_θ B` over the translations `T_θ` is `c` plus the sum over
-the pairs `𝒪 ≠ ℤψ_q` of the terms `𝒥^{(j)}_𝒪` of the last level of the torus `𝕋_{m+n-j}` of the
-chain of the step `j + 1`, which has the same lattice `T^{(j+1)}`, with the translations of
-`T^{(n+1)}` read through `levelTranslationHomCast`, at the configuration `U(P_θ' B')` of the
-transported label `θ'` and field `B'`.
+the step `n + 1`, at a label `q` of `T^{(n+1)}`, a level `j ≤ n` and a label `θ` of `T^{(j+1)}`
+above `q` (`ψ_θ ∘ L^{n-j} = ψ_q`), near `0`, `windowLevelCurrentTerm` at the average `P_θ B` over
+the translations `T_θ` is the sum over the pairs `𝒪 ≠ ℤψ_q` of the terms `𝒥^{(j)}_𝒪` of the last
+level of the torus `𝕋_{m+n-j}` of the chain of the step `j + 1`, which has the same lattice
+`T^{(j+1)}`, with the translations of `T^{(n+1)}` read through `levelTranslationHomCast`, at the
+configuration `U(P_θ' B')` of the transported label `θ'` and field `B'`.
 
-The planned proof: the average over `T_p` fixes `P_θ B` (`kerAverage_planeWaveAverage`); near `0`
-the configuration `U^L_{j+1}` of the level is that of the window of the chain of the step `j + 1`,
-transported along the equality of the sizes (`eventually_levelLandauConfig_eq_cast`), and the
-average over `T_θ` is transported with the label; the operators of the levels `j` and `j + 1` of the
-two chains read the same torus with the same lattices up to the level `j + 1`.  The functionals
-`F_j`, `F_{j+1}` of the levels agree exactly at the transported configuration: the Hessian `h(U)`
-and the operators `D̄_i`, `Q̃_i` depend on the chain only through the number of its steps
-(`levelFunction_eq_comp`).  A constant could only come from the unit data of the normalisation
-`Z^{(j)}`, block by block (`levelNormalisation_cast`); `c = 0` is expected, to be checked when the
-statement is proved.  The statement allows the constant, which the symbol does not see.
-
-**Sorried**: the operators of the levels on the blocks under the change of chain. -/
-theorem eventually_exists_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq
+The average over `T_q` fixes `P_θ B` (`kerAverage_planeWaveAverage`); near `0` the configuration
+`U^L_{j+1}` of the level is that of the window of the chain of the step `j + 1`, transported along
+the equality of the sizes (`eventually_levelLandauConfig_eq_cast`), and the average over `T_θ` is
+transported with the label (`planeWaveAverage_comp_bondCastEquiv`).  The terms `𝒥^{(j)}_𝒪` of the
+two chains agree exactly at the transported configuration, block by block
+(`levelBlochCurrentTerm_cast`): no constant appears.  This is stronger than the plan, which allowed
+a constant that the symbol does not see; the hypothesis that the torus admits the step `n + 1` is
+not needed either. -/
+theorem eventually_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ,
-      ∀ hj : j ≤ n, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1)))
-          (θ : Site ((P.chainScales n m).cellNum (j + 1))),
-          (planeWave θ).compAddMonoidHom (P.levelTranslationHom n m j) = planeWave q →
-          ∃ c : ℝ, P.windowLevelCurrentTerm n m q j hj ∘ planeWaveAverage _ θ =ᶠ[𝓝 0] fun B ↦
-            (∑ O ∈ ((planeWave (θ.cast (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm)
-                  ).compAddMonoidHom (P.levelTranslationHomCast n m j hj)).nonzeroBlochPairs,
-              P.levelBlochCurrentTerm j (m + (n - j))
-                (fun i ↦ (P.levelTranslationHom j (m + (n - j)) i).comp
-                  (P.levelTranslationHomCast n m j hj))
-                (fun i ↦ (P.towerTranslationHom j (m + (n - j)) i).comp
-                  (P.levelTranslationHomCast n m j hj))
-                ((planeWave (θ.cast (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm)
-                  ).compAddMonoidHom (P.levelTranslationHomCast n m j hj))
-                (P.windowConfig j (m + (n - j))
-                  (θ.cast (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm)
-                  (B ∘ Site.bondCastEquiv (Scales.cellNum_torusChain_add_sub hj (j + 1)))) j O) +
-              c := by
-  have _ := @kerAverage_planeWaveAverage.{0, 0}
-  have _ := @eventually_levelLandauConfig_eq_cast
-  have _ := @levelNormalisation_cast
-  have _ := @levelFunction_eq_comp
-  sorry
+      ∀ hj : j ≤ n, ∀ (q : Site ((P.chainScales n m).cellNum (n + 1)))
+        (θ : Site ((P.chainScales n m).cellNum (j + 1))),
+        (planeWave θ).compAddMonoidHom (P.levelTranslationHom n m j) = planeWave q →
+        P.windowLevelCurrentTerm n m q j hj ∘ planeWaveAverage _ θ =ᶠ[𝓝 0] fun B ↦
+          ∑ O ∈ ((planeWave (θ.cast (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm)
+                ).compAddMonoidHom (P.levelTranslationHomCast n m j hj)).nonzeroBlochPairs,
+            P.levelBlochCurrentTerm j (m + (n - j))
+              (fun i ↦ (P.levelTranslationHom j (m + (n - j)) i).comp
+                (P.levelTranslationHomCast n m j hj))
+              (fun i ↦ (P.towerTranslationHom j (m + (n - j)) i).comp
+                (P.levelTranslationHomCast n m j hj))
+              ((planeWave (θ.cast (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm)
+                ).compAddMonoidHom (P.levelTranslationHomCast n m j hj))
+              (P.windowConfig j (m + (n - j))
+                (θ.cast (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm)
+                (B ∘ Site.bondCastEquiv (Scales.cellNum_torusChain_add_sub hj (j + 1)))) j O := by
+  filter_upwards [eventually_levelLandauConfig_eq_cast] with P hL n m j hj q θ hθ
+  have ht := (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) θ).continuous.tendsto 0
+  rw [map_zero] at ht
+  filter_upwards [ht.eventually (hL n m j hj)] with B hB
+  -- the character of the cosets: `ψ_θ' ∘ ι = ψ_q`
+  have hψ : (planeWave (θ.cast (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm)
+      ).compAddMonoidHom (P.levelTranslationHomCast n m j hj) = planeWave q := by
+    rw [← hθ]
+    ext a
+    simp only [AddChar.compAddMonoidHom_apply, AddMonoidHom.comp_apply,
+      AddEquiv.coe_toAddMonoidHom, Site.castAddEquiv_apply]
+    exact planeWave_cast _ _ _
+  rw [Function.comp_apply, windowLevelCurrentTerm, kerAverage_planeWaveAverage hθ, hB,
+    planeWaveAverage_comp_bondCastEquiv, hψ]
+  refine sum_congr rfl fun O _ ↦ ?_
+  simpa only [AddMonoidHom.comp_id] using
+    P.levelBlochCurrentTerm_cast (AddMonoidHom.id _) (planeWave q) O hj _
 
 /-! ### The omitted points -/
 
@@ -275,11 +265,11 @@ The proof follows that of the level `0`, through the common step
 `planeWaveSymbol_eq_sum_of_hasPlaneWaveFibreSum_blochPairsAbove_cast`:
 * the symbol at `θ` is that of the function at the average over the translations `T_θ`
   (the function is of class `C²` at `0`, `contDiffAt_windowLevelCurrentTerm`);
-* near `0`, up to a constant, that function is the coset sum of the chain of the step `j + 1` at
-  the transported fields, over the pairs `𝒪 ≠ ℤψ_q`
-  (`eventually_exists_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq`, **sorried**),
-  which is the sum of `𝒥^{(j)}` over the fine pairs of `T^{(j+1)}` above them
-  (`eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn`, **sorried**);
+* near `0` that function is the coset sum of the chain of the step `j + 1` at the transported
+  fields, over the pairs `𝒪 ≠ ℤψ_q`
+  (`eventually_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq`), which is the sum of
+  `𝒥^{(j)}` over the fine pairs of `T^{(j+1)}` above them
+  (`eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn`);
 * the sum of `𝒥^{(j)}` over a set of pairs has the integrand on the characters of these pairs as
   sum over the fibres (`eventually_hasPlaneWaveFibreSum_windowCurrentTermOn`), so that its symbol
   is the sum of `levelCurrentFibreIntegrand` over the fibres above the cosets `𝒪 ≠ ℤp`. -/
@@ -298,18 +288,17 @@ theorem eventually_planeWaveSymbol_windowLevelCurrentTerm_eq_sum [ConnectedSpace
                 (χ.compAddMonoidHom (Site.castAddEquiv
                   (Scales.cellNum_torusChain_add_sub hj (j + 1))).toAddMonoidHom) := by
   filter_upwards [contDiffAt_windowLevelCurrentTerm,
-    eventually_exists_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq,
+    eventually_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq,
     eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn,
     eventually_hasPlaneWaveFibreSum_windowCurrentTermOn] with P hC hlift hfine hpair n j hj
   filter_upwards [Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
       (h3 := P.three_le_L) (n := n) (e := P.e),
     (tendsto_add_atTop_nat (n - j)).eventually (Scales.eventually_admitsStep_torusChain (L := L)
       (hL := P.odd_L) (h3 := P.three_le_L) (n := j) (e := P.e))] with m hm hm' q θ hθ
-  obtain ⟨c, hc⟩ := hlift n m j hj hm q θ hθ
   refine planeWaveSymbol_eq_sum_of_hasPlaneWaveFibreSum_blochPairsAbove_cast
-    (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm hθ (hC n m hm q j hj) (hc.trans ?_)
-    ((hpair j (m + (n - j)) hm' _ (Fin.last j) _
-      AddChar.blochPairsAbove_nonzeroBlochPairs_subset).add_const c)
+    (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm hθ (hC n m hm q j hj)
+    ((hlift n m j hj q θ hθ).trans ?_)
+    (hpair j (m + (n - j)) hm' _ (Fin.last j) _ AddChar.blochPairsAbove_nonzeroBlochPairs_subset)
   -- the coarse coset sum of the chain of the step `j + 1` is its sum over the fine pairs, at the
   -- transported fields, which tend to `0` with `B`
   have ht : Tendsto (fun B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
@@ -318,7 +307,7 @@ theorem eventually_planeWaveSymbol_windowLevelCurrentTerm_eq_sum [ConnectedSpace
     (continuous_pi fun _ ↦ continuous_apply _).tendsto' 0 0 rfl
   filter_upwards [ht.eventually (hfine j (m + (n - j)) hm' (P.levelTranslationHomCast n m j hj)
     _ (Fin.last j))] with B hB
-  exact congrArg (· + c) hB
+  exact hB
 
 open scoped Matrix.Norms.L2Operator in
 /-- **The integrands of the terms of the current are bounded at the momenta off `ℤp`** (Supplement
