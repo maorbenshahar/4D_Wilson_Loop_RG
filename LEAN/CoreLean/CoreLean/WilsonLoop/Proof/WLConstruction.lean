@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.StepBeta
 import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Proof.ConditionalWord
@@ -56,9 +57,18 @@ properties.  The predicate is stated relative to
   `RGConstruction.IsWLConstruction.stepFactor_eq_of_runningCoupling_eq`: the uniqueness which the
   source implies: the bare coupling determines the running couplings, and these determine the step
   factors on the loops of the chain.
+* `FlowData.isWLConstruction_rgConstructionOfSteps`: a reduction: the RG construction of step
+  coefficients of a `FlowData` with the coefficients `β_{k+1} + β^c_{k+1}`, whose runs have the
+  exact factorisation of `thm:flat-part`, is a construction of [WL].
 * `RGConstruction.IsWLConstruction.layerCondition`: the construction forces the layer condition
   `L³ (R₂ + 1) M₁ ≤ M` on the setting `P`, so its settings are those of
   `ZeroCouplingSetting.wlRegime`.
+* `ParameterConstants.RunFamily.eventually_exists_isWLRun`: run data of the construction with the
+  setting exist (stated; its proof is open).
+* `exists_isWLConstruction_of_window`, `exists_isWLConstruction`: the construction of [WL] exists
+  at the settings of `ZeroCouplingSetting.wlRegime`, for every constant of the one-loop window, and
+  with the constant of the window of the setting (the first is open; the second follows from it and
+  `exists_abs_sum_zeroCouplingCoeff_sub_le`).
 
 ## Implementation notes
 
@@ -580,6 +590,175 @@ theorem couplingFlow : rg.CouplingFlow G.oneLoopCoefficient := by
 end IsWLConstruction
 
 end RGConstruction
+
+/-! ### Constructions of [WL] from the data of the flow -/
+
+namespace FlowData
+
+open ConstructionConstants
+
+variable {L : ℕ} [NeZero L] {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
+
+/-- **A reduction: the RG construction of step coefficients of a `FlowData` is a construction of
+[WL]** if the data are those of [WL]: the constants of `F` are those of `PC`, its coefficients at
+zero coupling are those of the setting `P` (whose block size is that of `PC`), its coefficients of
+the flow are `β_{k+1} + β^c_{k+1}` (`flowCoeff`), `β^c` and the run data `𝔇` have the properties of
+the second family and of the run of the construction, and on the run of every target, on the run
+data `𝔇` and on the loops and levels of the range of the recovery, the ratios of the conditional
+words have the exact factorisation with the coefficients of the step coefficients `c` ([WL]
+`thm:flat-part`, `prop:r-flat-part`, `lem:coefficients`).  The window and the flow are those of
+`F` (`FlowData.couplingFlow`), and the recovery is
+`hasRunRecoveredStepFactorsAt_rgConstructionOfSteps`.
+This is the form in which the construction of [WL] is to be exhibited
+(`exists_isWLConstruction_of_window`); the hypotheses `hβ` ([WL] `prop:coefficients` for the
+coefficients of `F`) and `hD` (`thm:flat-part`) are the content. -/
+theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
+    {P : ZeroCouplingSetting G L} (F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P))
+    (hFC : F.toConstructionConstants = PC.toConstructionConstants) (he : P.e = PC.m)
+    {βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ} {𝔇 : PC.RunFamily G}
+    (hβc : ∃ E κ₀ Ec₀ : ℝ, 13 ≤ κ₀ ∧ PC.IsCollectedCoeff E κ₀ βc ∧ 𝔇.HasTermBounds κ₀ Ec₀)
+    (h𝔇 : 𝔇.IsWLRun P)
+    (hβ : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (K : ℕ),
+      F.β K gbar = PC.flowCoeff P βc (tube hg hle) K)
+    (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
+    (hD : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (Λstar : ℝ), 2 ≤ Λstar →
+      blockingThreshold Λstar ≤ L → ∀ (K q n : ℕ) [NeZero n] (C : Loop n) (π : Irrep G),
+      C.ChordArcLE Λstar → (F.rgConstructionOfSteps G c).constants.qsharp π.repConst gbar ≤ q →
+      (F.rgConstructionOfSteps G c).IsChainLoopAt (tube hg hle) K q n →
+      ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex gbar q, ∃ E : LoopFunctional,
+        ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
+          ((F.rgConstructionOfSteps G c).invSq K gbar)).wordRatio π j).IsFlatFactorisation L
+          (PC.squareUnit (tube hg hle) K (j + 1)) (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
+        ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
+          ((F.rgConstructionOfSteps G c).invSq K gbar)).wordRatio π j).IsFlatOnDilations L
+          (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass
+          (c K gbar (j + 1) π.character).stepCorner E
+          (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
+    (F.rgConstructionOfSteps G c).IsWLConstruction PC P βc 𝔇 := by
+  obtain ⟨FC, A_eq, β, hsum, hcont, habs⟩ := F
+  subst hFC
+  set F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P) :=
+    ⟨PC.toConstructionConstants, A_eq, β, hsum, hcont, habs⟩
+  have hflow := F.couplingFlow G (fun K gbar j χ ↦ (c K gbar j χ).stepMass)
+    (fun K gbar j χ ↦ (c K gbar j χ).stepCorner)
+  have hcausal : ∀ K gbar, IsCausalCoeff (βc K gbar) :=
+    let ⟨_, _, _, _, h, _⟩ := hβc
+    h.isCausal
+  -- `x_k = g_k⁻²` is the flow of `F` up to the cutoff.
+  have hx : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (K k : ℕ), k ≤ K →
+      (F.rgConstructionOfSteps G c).invSq K gbar k = F.invSq K gbar k :=
+    fun gbar hg hle K k hk ↦ inv_sqrt_zpow_neg_two ((F.isHistory_invSq hg hle K).pos hk).le
+  refine
+    { constants_eq := rfl
+      stoppingIndex_eq := rfl
+      A_eq := A_eq
+      e_eq := he
+      oneLoopWindow := hsum
+      isCollectedCoeff := hβc
+      isWLRun := h𝔇
+      runningCoupling_pos := fun gbar hg hle K k hk ↦ ((hflow.2 gbar hg hle K).2 k hk).1
+      runningCoupling_self := fun gbar hg hle K ↦ (hflow.2 gbar hg hle K).1
+      isHistory := fun gbar hg hle K ↦
+        (F.isHistory_invSq hg hle K).congr fun k hk ↦ (hx gbar hg hle K k hk).symm
+      invSq_succ := fun gbar hg hle K k hk ↦ ?_
+      hasRunRecoveredStepFactorsAt := fun gbar hg hle Λstar hΛ hL K q n _ C π hCΛ hq ↦ ?_ }
+  · have hcaus : IsCausalCoeff (F.β K gbar) :=
+      hβ gbar hg hle K ▸ ParameterConstants.isCausalCoeff_flowCoeff hcausal _ K
+    rw [hx gbar hg hle K (k + 1) hk, hx gbar hg hle K k hk.le, F.invSq_succ hg hle,
+      ← hβ gbar hg hle K]
+    congr 1
+    refine hcaus k _ _ fun j hj ↦ ?_
+    rw [flowState_apply_of_le _ _ hj, ← F.invSq_eq hg hle, hx gbar hg hle K j (hj.trans hk.le)]
+  · have hL2 : (2 : ℝ) ≤ L := le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
+    exact F.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps c
+      (𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
+        ((F.rgConstructionOfSteps G c).invSq K gbar)) (by exact_mod_cast hL2)
+      ((F.rgConstructionOfSteps G c).level_le_stoppingIndex gbar q hg hle) C π
+      (hD gbar hg hle Λstar hΛ hL K q n C π hCΛ hq)
+
+end FlowData
+
+/-! ### The existence of the construction -/
+
+/-- **Run data of the construction with the setting `P` exist** (refines
+`RunData.exists_isStepNumbers`, relative to the setting; [WL] `prop:construction-admissible`,
+`thm:densities`, Appendix A; Core `thm:inductive` with `thm:minimiser`, `lem:old-tests`,
+`thm:step-identity`, `prop:boundary-change`): for a compact connected group, at every setting `P`
+of the construction (`ZeroCouplingSetting.wlRegime`: the block size large after the numbers of
+`thm:minimiser` of `P`) and for every `C_W ≥ 0`, there are constants of the construction with this
+`C_W`, the decrease `A = 2 c ln L` and the block size of `P`, with a tube setting of at least one
+step which has a history (so that the step numbers are not asserted vacuously), and run data of
+the tubes with the log radius, the numbers of `thm:minimiser` and the transport rule of `P` whose
+numbers satisfy the Core's hypotheses of the steps at every order of every history
+(`ParameterConstants.RunFamily.IsWLRun`).  `sorry`: as for `RunData.exists_isStepNumbers`, the
+numbers of `lem:old-tests` and the smallness conditions of the steps at the couplings of a tube with
+`γ` small are not yet derived. -/
+theorem ParameterConstants.RunFamily.eventually_exists_isWLRun (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] [NeZero N] (L : ℕ) [NeZero L] :
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
+      ∃ PC : ParameterConstants L, PC.CW = CW ∧
+        PC.A = 2 * G.oneLoopCoefficient * Real.log L ∧ PC.m = P.e ∧
+        (∃ S : PC.TubeSetting, 1 ≤ S.k ∧ ∃ x, S.tube.IsHistory S.K S.k x) ∧
+        ∃ 𝔇 : PC.RunFamily G, 𝔇.IsWLRun P := by
+  sorry
+
+/-- **The construction of [WL] exists, for every constant of the one-loop window**
+(`def:construction`): for a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the
+settings `P` of the construction (`ZeroCouplingSetting.wlRegime`: `a^v_1` small and the block size
+large after the numbers of `thm:minimiser` of `P`, [WL] Appendix A) and for every `C_W ≥ 0` with
+which the coefficients at zero coupling of `P` have the one-loop window (`thm:one-loop-window`),
+there are constants `PC` of the construction with this `C_W`, coefficients `β^c` of the second
+family, run data `𝔇` of the tubes, and an RG construction which is the construction of [WL] with
+these data (`RGConstruction.IsWLConstruction`).
+
+The settings are those of `wlRegime`, not of `ZeroCouplingSetting.regime`: the construction forces
+the layer condition `L³ (R₂ + 1) M₁ ≤ M` on `P` (`RGConstruction.IsWLConstruction.layerCondition`),
+which fails at some setting of every set of `regime`.  The other hypotheses are those of
+`exists_flowData_stoppingTermEstimates_of_window`.  The proof is to exhibit the construction as
+`FlowData.isWLConstruction_rgConstructionOfSteps`: a `FlowData` whose coefficients are
+`β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on the histories and
+`|β_{k+1} + β^c_{k+1} - b_{k+1}| ≤ δ'`), run data of the construction
+(`ParameterConstants.RunFamily.eventually_exists_isWLRun`), and step coefficients with which the
+ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
+`lem:coefficients`). -/
+theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L]
+    (hΛ : 2 ≤ Λstar) (hOdd : Odd L) (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
+      (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
+        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
+      ∃ PC : ParameterConstants L, PC.CW = CW ∧
+        ∃ (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G) (rg : RGConstruction G L),
+          rg.IsWLConstruction PC P βc 𝔇 := by
+  -- The construction is to be exhibited in this form, with the run data of the construction.
+  have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
+  have _ := @ParameterConstants.RunFamily.eventually_exists_isWLRun
+  sorry
+
+/-- **The construction of [WL] exists** (`def:construction`): for a simple group, every
+`Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at every setting `P` of the construction
+(`ZeroCouplingSetting.wlRegime`) there are constants `PC` of the construction, coefficients `β^c`
+of the second family, run data `𝔇` of the tubes and an RG construction which is the construction of
+[WL] with these data.  The constant `C_W` of `PC` is one of the one-loop window of `P`
+(`IsWLConstruction.oneLoopWindow`), which exists in the regime ([WL] `thm:one-loop-window`,
+`exists_abs_sum_zeroCouplingCoeff_sub_le`).  There are such settings
+(`ZeroCouplingSetting.wlRegime_neBot`). -/
+theorem exists_isWLConstruction (G : GaugeGroup N) [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L]
+    (hΛ : 2 ≤ Λstar) (hOdd : Odd L) (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L,
+      ∃ (PC : ParameterConstants L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G)
+        (rg : RGConstruction G L), rg.IsWLConstruction PC P βc 𝔇 := by
+  have := hsimple.neZero
+  filter_upwards [(exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).filter_mono
+      (ZeroCouplingSetting.wlRegime_le_regime G L),
+    exists_isWLConstruction_of_window G hsimple Λstar L hΛ hOdd hL] with P ⟨CW, hCW, hwin⟩ h
+  obtain ⟨PC, -, βc, 𝔇, rg, hrg⟩ := h CW hCW hwin
+  exact ⟨PC, βc, 𝔇, rg, hrg⟩
 
 end WilsonLoop
 

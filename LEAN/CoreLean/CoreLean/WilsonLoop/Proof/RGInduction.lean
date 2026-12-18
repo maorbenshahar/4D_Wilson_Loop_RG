@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
 import CoreLean.WilsonLoop.Proof.HistoryDensity
 import CoreLean.WilsonLoop.Proof.ConditionalWord
+import CoreLean.WilsonLoop.Proof.WLConstruction
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -235,6 +236,27 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity_succ.{0}
   have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity
   have _ := @CoreTerm.StepTermHyp.complexIntegral_mulIntegrand_eq_sum
+  -- def:construction characterised by its defining identities (`RGConstruction.IsWLConstruction`):
+  -- this statement is to be restated for the constructions with that property, exhibited by
+  -- `exists_isWLConstruction` (through `FlowData.isWLConstruction_rgConstructionOfSteps`), whose
+  -- proofs use the identities: the coupling flow, the flow from the bare coupling, the recovery.
+  have _ := @exists_isWLConstruction
+  have _ := @RGConstruction.IsWLConstruction.couplingFlow
+  have _ := @RGConstruction.IsWLConstruction.eq_rgConstruction
+  have _ := @RGConstruction.IsWLConstruction.invSq_zero_mem_flowSolutions
+  have _ := @RGConstruction.IsWLConstruction.stepFactor_eq_of_runningCoupling_eq
+  have _ := @RGConstruction.IsWLConstruction.runningCoupling_eq_of_runningCoupling_zero_eq
+  -- the run data of the construction and the bounds of its families (fields of the predicate,
+  -- which the graph tools do not follow)
+  have _ := @ParameterConstants.RunFamily.IsWLRun.r_eq
+  have _ := @ParameterConstants.RunFamily.HasTermBounds.Ec_eq
+  -- the construction forces the layer condition on the setting, so the restated statement is over
+  -- the settings of `wlRegime` (which exist), not of `regime`
+  have _ := @RGConstruction.IsWLConstruction.layerCondition
+  have _ := @ZeroCouplingSetting.eventually_layerCondition
+  have _ := @ZeroCouplingSetting.wlRegime_neBot
+  -- the layer condition is the one the constants of the densities need of a setting
+  have _ := @ZeroCouplingSetting.LayerCondition.exists_eMc
   sorry
 
 end WilsonLoop
