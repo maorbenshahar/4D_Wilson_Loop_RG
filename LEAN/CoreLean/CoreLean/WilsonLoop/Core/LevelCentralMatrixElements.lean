@@ -27,7 +27,7 @@ holomorphic in `τ` and bounded by `(5/4) L⁻³` (Core `lem:unit-average-bond`(
 
 At `|τ| < ρ` the line has `a_i |A(τ)| ≤ a_k |A(τ)| ≤ B₆|τ| ‖B‖_∞` at every level `i ≤ j` (the norm
 of `eq:background-bounds`, `IsLandauLine.norm_le`), so that the averages of `e^{ia₀A(τ)}` lie near
-`1` at every level (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le`, sorried),
+`1` at every level (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le`),
 and `WilsonLoop.analyticAt_smul_unitQc_unitConfig_and_norm_le` applies.
 
 ## References
@@ -103,7 +103,7 @@ theorem exists_forall_isLandauLine_analyticAt_smul_unitQc_and_norm_le
   have hLo : Odd L := P.odd_L
   have hr := P.isLogRadius
   obtain ⟨δ, hδ, C, hC, hdev⟩ := MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le
-    (N := N) hr.pos hr.lt_one.le (h := (L - 1) / 2) (by omega)
+    (N := N) hr.pos (h := (L - 1) / 2) (by omega)
   have hL' : 2 * ((L - 1) / 2) + 1 = L := by
     obtain ⟨l, hl⟩ := hLo
     omega

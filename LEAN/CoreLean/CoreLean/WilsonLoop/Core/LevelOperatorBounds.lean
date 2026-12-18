@@ -64,7 +64,7 @@ the method of Supplement `S-lem:top-taylor`(ii):
   (`GaugeGroup.LieSpace.hasBoundedHolomorphicMatrixElements_of_compress`,
   `Core/LevelCentralMatrixElements.lean`),
   whose bound rests on the averages being near `1` uniformly in the level
-  (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le`, **sorried**).
+  (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le`).
 
 ## References
 

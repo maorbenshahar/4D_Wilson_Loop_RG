@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AverageOrderMoved
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 
@@ -14,12 +15,11 @@ fine lattice whose iterated averages `M^i`, `i ≤ n`, are near `1`, the maps `L
 
 The averages of `e^{iX}` are near `1` at every level, uniformly in the level, when `L^j |X|` is
 small: Core `prop:relative-average-order`(vi) at the trivial background, "the constants do not
-depend on `n`" (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le`, **sorried**).
+depend on `n`" (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le`,
+`Core/AverageOrderMoved.lean`).
 
 ## Main statements
 
-* `MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le` (**sorried**): the Core's
-  averages `M^j(e^{iX})` lie within `C L^j |X|_∞` of `1`, uniformly in `j`.
 * `WilsonLoop.isNearTrivialWith_one_of_norm_sub_one_le`: a configuration near `1` satisfies the
   hypothesis of `lem:unit-average-bond` with the trivial gauge transformation;
   `Config.avgLoopsLtAt_of_norm_sub_one_le`: its loops lie in the ball of the averages;
@@ -45,38 +45,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The averages of `e^{iX}` near `1` -/
-
-namespace MultiscaleAverages
-
-/-- **The Core's averages of `e^{iX}` lie near `1`, uniformly in the level** (Core
-`prop:relative-average-order`(i), (vi) at the level `i = 0`, the gauge field `U = 1` and `A' = 0`,
-at every bond of `T^{(j)}`): for `0 < r ≤ 1` and `L = 2h + 1 ≥ 3` there are numbers `δ > 0` and
-`C ≥ 0`, depending on `h`, `r` and `N` only, such that for every lattice of the sequence
-(`m ≥ 1`), every level `j ≤ k`, and every complex `1`-form `X` of the fine lattice with
-`L^j |X(b)| ≤ t ≤ δ` at every bond, every value of the Core's average `M^j(e^{iX})`
-(`Mpow` with `Average.InBall r` and `Average.logU`) lies within `C t` of `1`.
-
-In the Core's normalisation `X = a₀A`, so that `L^j|X| = a_j|A|`: (vi) reads
-`‖M^n(e^{ia_0A})(c) - 1‖ ≤ C'_3 ‖a_jA‖_∞` for `‖a_jA‖_∞ < c'_4`, and "the constants do not depend on
-`n`".  The proof is an induction on the level, as the Core's: the loops of every level lie in the
-ball of radius `r` when the links are near `1`, so that `M^{l+1}` takes the first branch of
-`eq:average` (`Config.avgLoopsLtAt_of_norm_sub_one_le`), and the deviations of the levels form a
-geometric series.  Upstream's `RetainedRegionalRegularAverages.levels_moved_deviation` states the
-top bond of the same bound for upstream's holomorphic averages (`Mpow` with the domain `True` and
-the series `LogM`), at gauge fields with small plaquettes; the two averages agree where the loops
-lie in the ball (`MultiscaleAverages.eventuallyEq_Mpow_LogM_inBall`). -/
-theorem exists_norm_Mpow_inBall_moveC_one_sub_one_le {r : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) {h : ℕ}
-    (hh : 1 ≤ h) :
-    ∃ δ > (0 : ℝ), ∃ C ≥ (0 : ℝ), ∀ {m k : ℕ}, 1 ≤ m → ∀ j ≤ k,
-      ∀ (X : Form1 N (nn h m k 0)) {t : ℝ}, t ≤ δ →
-        (∀ μ x, ((2 * h + 1 : ℕ) : ℝ) ^ j * ‖X μ x‖ ≤ t) → ∀ μ y,
-          ‖((Mpow h m k (Average.InBall r) Average.logU (AverageHolo.moveC 1 X) j μ y : GLN) :
-            Mat) - 1‖ ≤ C * t := by
-  sorry
-
-end MultiscaleAverages
 
 /-! ### The maps `L q_c` at configurations near `1` -/
 

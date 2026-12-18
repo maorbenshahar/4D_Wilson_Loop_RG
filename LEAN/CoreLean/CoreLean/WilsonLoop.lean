@@ -33,6 +33,7 @@ import CoreLean.WilsonLoop.Core.AverageCovariance
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
+import CoreLean.WilsonLoop.Core.AverageOrderMoved
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
 import CoreLean.WilsonLoop.Core.AverageRowContinuity
 import CoreLean.WilsonLoop.Core.AverageTranslation
