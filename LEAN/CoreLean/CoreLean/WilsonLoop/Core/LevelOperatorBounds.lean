@@ -1,10 +1,8 @@
 import CoreLean.RetainedUnitAverageLemma
-import CoreLean.WilsonLoop.Core.LandauLinePairDomain
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
+import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
-import CoreLean.WilsonLoop.Core.UnitFormAnalytic
-import CoreLean.WilsonLoop.Core.UnitLatticePairBound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Submatrix
 
 /-!
 # The derivatives of the operators of the levels at `B = 0`, uniformly in the torus and the step
@@ -21,8 +19,8 @@ the method of Supplement `S-lem:top-taylor`(ii):
 1. along every line `t ↦ tB`, `‖B‖_∞ ≤ 1`, the matrix elements `t ↦ ⟪u, F(tB) w⟫`,
    `‖u‖, ‖w‖ ≤ 1`, of each family extend holomorphically to a disc of the complex `t` whose radius
    `ρ` and bound `M` do not depend on the torus, the level nor the step
-   (`exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator`,
-   `exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator`, **sorried**);
+   (`exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator`, **sorried**,
+   `exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator`);
 2. Cauchy's estimates on these discs bound the first derivative by `M / ρ` and the second by
    `4 M / ρ²` (`HasBoundedHolomorphicMatrixElements.norm_fderiv_le`,
    `HasBoundedHolomorphicMatrixElements.norm_fderiv_fderiv_le`); the families are analytic at `0`
@@ -31,10 +29,11 @@ the method of Supplement `S-lem:top-taylor`(ii):
 
 ## Main statements
 
-* `ZeroCouplingSetting.exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator`,
+* `ZeroCouplingSetting.exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator`
+  (**sorried**),
   `ZeroCouplingSetting.exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator`: the
-  holomorphic extensions of the matrix elements of the operators of the levels, with a radius and
-  a bound uniform in the torus, the level and the step, **sorried**.
+  holomorphic extensions of the matrix elements of the operators of the levels, with a radius
+  and a bound uniform in the torus, the level and the step.
 * `ZeroCouplingSetting.exists_levelOperatorBounds`: the bounds of the first two derivatives at `0`
   of the operators of the levels, uniform in the torus, the level and the step
   (`LevelOperatorBounds`).
@@ -58,7 +57,10 @@ the method of Supplement `S-lem:top-taylor`(ii):
   in the torus (`ZeroCouplingSetting.exists_isLandauLine`), whose pairs lie in the domain of Core
   `thm:unit-lattice`(iii) (`ZeroCouplingSetting.IsLandauLine.mem_pairDomain`).  The matrix
   elements of the real operators are the real parts of the complex bilinear forms of the
-  operators at the complex pairs (`HasBoundedHolomorphicMatrixElements.of_re`).
+  operators at the complex pairs (`HasBoundedHolomorphicMatrixElements.of_re`).  For `Γ` these are
+  the forms of upstream's matrix `GamV` at the pairs of the line, in the orthonormal basis `δ_b e_a`
+  of `ℓ²(𝖻^*(𝕋), 𝔤)` (`HasBoundedHolomorphicMatrixElements.of_re_matrix`,
+  `Core/LevelGammaMatrixElements.lean`).
 
 ## References
 
@@ -67,8 +69,8 @@ the method of Supplement `S-lem:top-taylor`(ii):
   `lem:unit-average-bond`(i), `lem:current-expansion`, `def:unit-form`.
 -/
 
-open Filter
-open scoped Topology RealInnerProductSpace
+open Filter Metric
+open scoped Topology RealInnerProductSpace Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -136,17 +138,20 @@ operators of the unit lattice, read at the levels:
   configuration in the Landau gauge, on a disc of a radius uniform in the torus
   (`exists_isLandauLine`), which agrees with `U(tB)` at the real `t` near `0`;
 * its pair `(A(τ), J(U(τB)))` lies in the domain of `thm:unit-lattice`(iii) about `(1, 0)` of the
-  old sequence of every level for `|τ|` small, uniformly in the torus, the level and the step
-  (`IsLandauLine.mem_pairDomain`; the current by Core `lem:current-expansion` in the weights of
-  the regular pairs);
-* there, upstream's matrix `GamV` of the form is holomorphic in the pair
-  (`RetainedUnit.exists_analyticAt_GamV_of_isStepSequence`) and bounded on `ℓ²` uniformly in the
-  torus (`RetainedUnit.exists_l2_opNorm_GamV_le_of_isStepSequence`, by the test of Schur);
-* at the real configurations, the entries of the kernels of `Γ` in upstream's orthonormal basis of
-  `𝔤` are the real parts of the entries of `GamV`
-  (`RetainedUnit.CoordSetting.IsStepAt.inner_blockKernel_unitGamma_stepData_eq_re_GamV`), so that
-  the matrix elements of `Γ` are the real parts of the bilinear forms of `GamV`
-  (`HasBoundedHolomorphicMatrixElements.of_re`).
+  old sequence of every level for `|τ| < ρ`, `ρ` uniform in the torus, the level and the step
+  (`exists_forall_isLandauLine_mem_pairDomain`, from `IsLandauLine.mem_pairDomain`; the current by
+  Core `lem:current-expansion` in the weights of the regular pairs);
+* there, upstream's matrix `GamV` of the form (`levelGamV`) is holomorphic in the pair and bounded
+  on `ℓ²` uniformly in the torus (`exists_analyticAt_levelGamV_and_norm_le`, from
+  `RetainedUnit.exists_analyticAt_GamV_of_isStepSequence` and
+  `RetainedUnit.exists_l2_opNorm_GamV_le_of_isStepSequence`, by the test of Schur), and so are its
+  submatrices (`Matrix.l2_opNorm_submatrix_le`) at upstream's indices of the coordinates
+  `δ_b e_a` of `ℓ²(𝖻^*(𝕋), 𝔤)` (`RetainedUnit.CoordSetting.IsStepAt.starIdx`);
+* at the real `t` near `0`, the matrix elements of `Γ(tB)` between these coordinates are the real
+  parts of the entries of `GamV` at the pair of the line
+  (`eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV`), so that the matrix
+  elements of `Γ` are the real parts of the bilinear forms of `GamV`
+  (`HasBoundedHolomorphicMatrixElements.of_re_matrix`).
 
 The radius and the bound depend on the setting only (see the module docstring). -/
 theorem exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator
@@ -154,19 +159,47 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator
     ∀ᶠ P in regime G L, ∃ ρ > (0 : ℝ), ∃ M : ℝ, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
         HasBoundedHolomorphicMatrixElements (P.levelGammaOperator n m j) 0 ρ M := by
-  -- the complex configuration `U(τB)` along the lines, on a uniform disc
+  -- the complex lines `A(τ)` through the fields `B`, on a uniform disc
   obtain ⟨ρ₀, hρ₀, B₆, hB₆, hline⟩ := exists_isLandauLine (G := G) (L := L)
-  filter_upwards [hline] with P hP
-  -- its pair in the domain of `thm:unit-lattice`(iii) at every level
-  have _ := @IsLandauLine.mem_pairDomain
-  -- upstream's matrix `GamV` at the complex pairs: holomorphic, and bounded on `ℓ²` uniformly in
-  -- the torus
-  have _ := @RetainedUnit.exists_analyticAt_GamV_of_isStepSequence
-  have _ := @RetainedUnit.exists_l2_opNorm_GamV_le_of_isStepSequence
-  -- at the real configurations, the kernels of `Γ` are the real parts of the entries of `GamV`
-  have _ := @RetainedUnit.CoordSetting.IsStepAt.inner_blockKernel_unitGamma_stepData_eq_re_GamV
-  have _ := @HasBoundedHolomorphicMatrixElements.of_re.{0, 0, 0}
-  sorry
+  -- upstream's matrix of `Γ`, holomorphic and bounded on the domain of `thm:unit-lattice`(iii)
+  obtain ⟨a, ha, W, -, hGam⟩ := exists_analyticAt_levelGamV_and_norm_le (G := G) (L := L)
+  -- the pairs of the lines lie in the domain on a smaller uniform disc
+  obtain ⟨ρ, hρ, hρρ₀, hmem⟩ := exists_forall_isLandauLine_mem_pairDomain (G := G) (L := L) hρ₀
+    hB₆ ha
+  filter_upwards [hline, hGam, eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV,
+    eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ h ↦ h⟩] with P hP hPG hPre hL
+  refine ⟨ρ, hρ, W, fun n m hm j ↦ ?_⟩
+  -- upstream's indices of the coordinates, read from a setting of the step at `1`
+  have hk : (j : ℕ) + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ j.is_le
+  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) hk
+  obtain ⟨a₂, ha₂, hset⟩ := DomainSeq.exists_coordSetting_of_mem_regularFields_of_mul_le
+    P.isLogRadius G.lieInput_of_compactSpace L
+  obtain ⟨-, -, σ₀, hσ₀⟩ := hset rfl D hk P.twentySeven_le_R hL
+    (DomainSeq.torus_Ω_of_lt (Nat.lt_succ_self _)) le_rfl (by rw [mul_zero]; exact ha₂.le) 1
+    (one_mem_regularFields le_rfl)
+  have hT : (P.levelSets n m j j.is_le).starBonds =
+      (P.chainScales n m).unitStarBondsIn j hk (D.Ω (j + 1)) Finset.univ := by
+    rw [Scales.unitStarBondsIn_univ]
+    exact DomainSeq.starBonds_stepCoordinateSets _ _ _
+  set ι := hσ₀.starIdx G.lieInput_of_compactSpace hk hT
+  have hι : Function.Injective ι := hσ₀.starIdx_injective G.lieInput_of_compactSpace hk hT
+  -- the extensions are the forms of `levelGamV` along the line, in the basis `δ_b e_a` of `ℓ²`
+  refine HasBoundedHolomorphicMatrixElements.of_re_matrix
+    (Pi.orthonormalBasis fun _ : (P.levelSets n m j j.is_le).starBonds ↦
+      GaugeGroup.LieSpace.hsOrthonormalBasis G.lieInput_of_compactSpace) fun B hB ↦ ?_
+  obtain ⟨A, hA⟩ := hP n m B hB
+  have hmemA := hmem P n m hB hA j j.is_le
+  refine ⟨fun z ↦ (P.levelGamV n m j (A z)).submatrix ι ι, fun z hz p q ↦ ?_, fun z hz ↦ ?_, ?_⟩
+  · -- holomorphic on the disc
+    have h := ((hPG n m j (A z) (hmemA z hz)).1 (ι p) (ι q)).comp
+      (hA.analyticOnNhd z (ball_subset_ball hρρ₀ hz))
+    exact h
+  · -- bounded by `W` on the disc
+    exact (Matrix.l2_opNorm_submatrix_le _ hι hι).trans (hPG n m j (A z) (hmemA z hz)).2
+  · -- at the real points, the real parts are the matrix elements of `Γ(tB)`
+    filter_upwards [hPre n m hm j hA] with t ht p q
+    rw [Matrix.submatrix_apply, Pi.orthonormalBasis_apply, Pi.orthonormalBasis_apply, zero_add]
+    exact (ht p.1 q.1 (ι p) (ι q) rfl rfl).symm
 
 /-! ### The bounds of the derivatives -/
 

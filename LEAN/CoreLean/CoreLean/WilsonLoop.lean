@@ -336,6 +336,7 @@ import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
+import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelLandauConfig
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
