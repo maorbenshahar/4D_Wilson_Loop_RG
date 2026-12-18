@@ -1,8 +1,8 @@
-import CoreLean.RetainedUnitAverageLemma
+import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
 import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Submatrix
+import CoreLean.WilsonLoop.GaugeGroup.LieL2MatrixElements
 
 /-!
 # The derivatives of the operators of the levels at `B = 0`, uniformly in the torus and the step
@@ -19,7 +19,7 @@ the method of Supplement `S-lem:top-taylor`(ii):
 1. along every line `t ↦ tB`, `‖B‖_∞ ≤ 1`, the matrix elements `t ↦ ⟪u, F(tB) w⟫`,
    `‖u‖, ‖w‖ ≤ 1`, of each family extend holomorphically to a disc of the complex `t` whose radius
    `ρ` and bound `M` do not depend on the torus, the level nor the step
-   (`exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator`, **sorried**,
+   (`exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator`,
    `exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator`);
 2. Cauchy's estimates on these discs bound the first derivative by `M / ρ` and the second by
    `4 M / ρ²` (`HasBoundedHolomorphicMatrixElements.norm_fderiv_le`,
@@ -29,8 +29,7 @@ the method of Supplement `S-lem:top-taylor`(ii):
 
 ## Main statements
 
-* `ZeroCouplingSetting.exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator`
-  (**sorried**),
+* `ZeroCouplingSetting.exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator`,
   `ZeroCouplingSetting.exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator`: the
   holomorphic extensions of the matrix elements of the operators of the levels, with a radius
   and a bound uniform in the torus, the level and the step.
@@ -60,13 +59,18 @@ the method of Supplement `S-lem:top-taylor`(ii):
   operators at the complex pairs (`HasBoundedHolomorphicMatrixElements.of_re`).  For `Γ` these are
   the forms of upstream's matrix `GamV` at the pairs of the line, in the orthonormal basis `δ_b e_a`
   of `ℓ²(𝖻^*(𝕋), 𝔤)` (`HasBoundedHolomorphicMatrixElements.of_re_matrix`,
-  `Core/LevelGammaMatrixElements.lean`).
+  `Core/LevelGammaMatrixElements.lean`).  For the map of the central bonds they are the forms
+  `Σ_c ntr(u_c^* L q_c w_c)` of the complex maps `L q_c` at the averages of the line
+  (`HasBoundedHolomorphicMatrixElements.of_compress`, `Core/LevelCentralMatrixElements.lean`),
+  whose bound rests on the averages being near `1` uniformly in the level
+  (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le`, **sorried**).
 
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:one-loop-window` (Step 2), `S-lem:top-taylor`.
 * Core (`BALABAN_CORE.tex`) `thm:background-field`(ii), `thm:unit-lattice`(ii), (iii),
-  `lem:unit-average-bond`(i), `lem:current-expansion`, `def:unit-form`.
+  `lem:unit-average-bond`(i), `lem:current-expansion`, `def:unit-form`,
+  `prop:relative-average-order`(vi).
 -/
 
 open Filter Metric
@@ -91,37 +95,40 @@ central bonds at `U(tB)` (`levelCentralOperator`) extend holomorphically to the 
 the bound `M` (`HasBoundedHolomorphicMatrixElements`).
 
 The source does not state this; it is the step of the proof of `S-lem:top-taylor`(ii) for the map
-`L q_c` of the averages at `V^{(j)} = M^j(U(τ))`, read at the levels.  The map is diagonal in the
-central bonds `c`, and `L q_c` is holomorphic in the complex configuration near `1`
-(`analyticAt_smul_unitQc_unitConfig`).  The averages `V^{(j)}` of the complex configurations are
-close to `1` uniformly: Core `prop:relative-average-order`(i) and (vi), at the level `i = 0`, the
-configuration `U = 1` and the form `A = A(τ)`, bound `V^{(j)} = e^{iA_j}` with `|A_j|` at most a
-constant times `a_j|A(τ)| ≤ a_k|A(τ)|`, and "the constants do not depend on `n`" (upstream's
-`levels_moved_deviation`, `relative_average_order_iv_vi`).  At a configuration `e^{iA_j}` of the
-block of `c` with `A_j` small (Core `lem:unit-average-bond`(i)), `q_c = L⁻⁴ (1 + E_c)` with
-`‖E_c‖ ≤ 1/4` (upstream's `retained_unit_average_bond`, at the gauge transformation `u = 1`), so
-that `‖L q_c‖ ≤ (5/4) L⁻³` on the disc, uniformly in `c`, the torus and the level.  The complex
-configuration is `U(τB) = e^{ia₀A(τ)}` of a complex line (`exists_isLandauLine`), and the matrix
-elements are the real parts of `∑_c tr(u_c · L q_c w_c)`
-(`HasBoundedHolomorphicMatrixElements.of_re`). The radius and the bound depend on the setting only,
-as the source's constants depend on the constants of the construction (see the module docstring). -/
+`L q_c` of the averages at `V^{(j)} = M^j(U(τ))`, read at the levels.  The complex configuration
+is `U(τB) = e^{ia₀A(τ)}` of a complex line (`exists_isLandauLine`).  Its averages are near `1` at
+every level, uniformly (Core `prop:relative-average-order`(vi): "the constants do not depend on
+`n`"), so that `L q_c = L⁻³ (1 + E_c)` with `‖E_c‖ ≤ 1/4` is holomorphic in `τ` with
+`‖L q_c‖ ≤ (5/4) L⁻³` on a uniform disc (Core `lem:unit-average-bond`(i);
+`exists_forall_isLandauLine_analyticAt_smul_unitQc_and_norm_le`).  The map is diagonal in the
+central bonds `c`, and its matrix elements are the real parts of `Σ_c ntr(u_c^* L q_c(τ) w_c)`,
+holomorphic and at most `N (5/4) L⁻³` (`HasBoundedHolomorphicMatrixElements.of_compress`).  The
+radius and the bound depend on the setting only, as the source's constants depend on the constants
+of the construction (see the module docstring). -/
 theorem exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∃ ρ > (0 : ℝ), ∃ M : ℝ, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
         HasBoundedHolomorphicMatrixElements (P.levelCentralOperator n m j) 0 ρ M := by
-  -- the complex configuration `U(τB)` along the lines, on a uniform disc
+  -- the complex lines `A(τ)` through the fields `B`, on a uniform disc
   obtain ⟨ρ₀, hρ₀, B₆, hB₆, hline⟩ := exists_isLandauLine (G := G) (L := L)
   filter_upwards [hline] with P hP
-  -- `L q_c` at the averages of the complex configurations: holomorphic, and `L⁻³ (1 + E_c)` with
-  -- `‖E_c‖ ≤ 1/4`
-  have _ := @analyticAt_smul_unitQc_unitConfig.{0}
-  -- the averages of the complex configurations near `1`, uniformly in the level
-  have _ := @RetainedRegionalRegularAverages.levels_moved_deviation
-  have _ := @RetainedUnit.retained_unit_average_bond
-  -- the matrix elements as the real parts of the complex bilinear forms
-  have _ := @HasBoundedHolomorphicMatrixElements.of_re.{0, 0, 0}
-  sorry
+  -- the maps `L q_c` of the levels along the lines, holomorphic and bounded on a uniform disc
+  obtain ⟨ρ, hρ, -, hq⟩ := P.exists_forall_isLandauLine_analyticAt_smul_unitQc_and_norm_le hρ₀ hB₆
+  refine ⟨ρ, hρ, N * (5 / (4 * L ^ 3)), fun n m _ j ↦ ?_⟩
+  -- the extensions are the forms `Σ_c ntr(u_c^* L q_c(τ) w_c)` along the line
+  refine HasBoundedHolomorphicMatrixElements.of_compress (by positivity) fun B hB ↦ ?_
+  obtain ⟨A, hA⟩ := hP n m B hB
+  refine ⟨fun c z ↦ ((P.chainScales n m).L : ℂ) • unitQc P.r (P.chainScales n m).L
+      (P.levelUnitData n m j j.is_le ((AverageHolo.moveC RelativeAverage.oneC
+        (PairConcrete.aC (P.levelSeqDom n m n le_rfl) • A z)).cast
+          (P.size_eq_N0_levelSeqDom le_rfl).symm)).config c.1,
+    fun c z hz ↦ (hq n m hB hA j j.is_le z hz c.1).1.differentiableAt.differentiableWithinAt,
+    fun c z hz ↦ (hq n m hB hA j j.is_le z hz c.1).2, ?_⟩
+  -- at the real `t` near `0` the configuration of the line is `U(tB)`
+  filter_upwards [hA.eventually_chainLandauConfig_eq] with t ht w c
+  rw [zero_add, levelCentralOperator_apply_ofLp, ht]
+  rfl
 
 /-- **The matrix elements of the form `Γ` extend holomorphically, uniformly in the torus, the level
 and the step** (Supplement `S-lem:top-taylor`(ii), by its method; Core `thm:unit-lattice`(ii),
