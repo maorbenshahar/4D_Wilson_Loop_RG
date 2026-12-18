@@ -58,7 +58,7 @@ The argument is split, for each of the two parts, into the steps of the source:
 * `isLevelFunction_windowLevelCurrentTerm`: the term of the current, read on the level `j + 1`, is
   a function of the level which its symbols read (`IsLevelFunction`), from its regularity, its
   invariance under the constant gauge transformations, the vanishing of its polarisation on the
-  gradients and its translation invariance (`contDiffAt_windowLevelCurrentTerm`,
+  gradients and its translation invariance (`eventually_contDiffAt_windowLevelCurrentTerm`,
   `windowLevelCurrentTerm_comp_adField`, `vanishesOnGradients_windowLevelCurrentTerm`,
   `isTranslationInvariantCoeff_windowLevelCurrentTerm`; the first proved through the change of
   chain (`Core/LevelBlochDilation.lean`) and the analyticity of the terms of the current
@@ -367,13 +367,16 @@ theorem eventually_analyticAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] 
 `S-prop:current-total`, "The lift", and `S-lem:level-lift`(iv), the hypothesis that `𝔣_{j+1}` is
 twice continuously differentiable near `0`), being real analytic there
 (`eventually_analyticAt_windowLevelCurrentTerm`). -/
-theorem contDiffAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
+theorem eventually_contDiffAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           ContDiffAt ℝ 2 (P.windowLevelCurrentTerm n m q j hj) 0 := by
   filter_upwards [eventually_analyticAt_windowLevelCurrentTerm] with P hA n m hm q j hj
   exact (hA n m hm q j hj).contDiffAt
+
+@[deprecated (since := "2026-12-18")]
+alias contDiffAt_windowLevelCurrentTerm := eventually_contDiffAt_windowLevelCurrentTerm
 
 /-- **The term of the current, read on the level `j + 1`, is invariant under the constant gauge
 transformations** (Supplement `S-prop:current-total`, "The lift": "the functional `𝒥^{(j)}` is
@@ -417,37 +420,41 @@ for a simple group, on every torus of the chain which admits the step `n + 1`, a
 of `T^{(n+1)}` and every level `j ≤ n`.
 
 The proof is that of the bare level (`vanishesOnGradients_bareKerFunctional`): the Ward identity
-for the subgroup `T_p` of the translations of `T^{(j+1)}` (`vanishesOnGradients_of_gaugeChart`).
-The function sees the fields through their averages over `T_p`
-(`fieldMatrixMap_translationAverage_idem`), it is of class `C²` at `0`
-(`contDiffAt_windowLevelCurrentTerm`) and invariant under the constant gauge transformations
-(`windowLevelCurrentTerm_comp_adField`), and along the gauge charts of the fields invariant under
-`T_p` the terms of the current at `U^L_{j+1}` are constant
-(`eventually_levelBlochCurrentTerm_levelLandauConfig_gaugeChart`, from the covariance of
-`U^L_{j+1}` under the gauge transformations of the level,
-`eventually_levelLandauConfig_logField_gauge`, **sorried**). -/
+for the subgroup `T_p` of the translations of `T^{(j+1)}`
+(`vanishesOnGradients_of_isLocallyGaugeInvariantOn`).  The function is `F ∘ ⟨·⟩_p` for the coset
+sum `F` of the terms of the current at `U^L_{j+1}`, which is locally gauge invariant on `T_p`
+(`eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm`, from the covariance of `U^L_{j+1}`
+under the gauge transformations of the level, `eventually_levelLandauConfig_logField_gauge`,
+**sorried**); it is of class `C²` at `0` (`eventually_contDiffAt_windowLevelCurrentTerm`) and
+invariant under the constant gauge transformations (`windowLevelCurrentTerm_comp_adField`). -/
 theorem vanishesOnGradients_windowLevelCurrentTerm [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           VanishesOnGradients (P.windowLevelCurrentTerm n m q j hj) := by
-  filter_upwards [contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
-    eventually_levelBlochCurrentTerm_levelLandauConfig_gaugeChart] with P hC hw hinv n m hm q j hj
-  have hinv' := fun k hk X B hB ↦ hinv n m hm j hj (AddMonoidHom.id _) (planeWave q) k
-    (by simpa only [AddMonoidHom.comp_id] using hk) X B
-    (by simpa only [AddMonoidHom.comp_id] using hB)
-  simp only [AddMonoidHom.comp_id] at hinv'
-  refine vanishesOnGradients_of_gaugeChart ((planeWave q).ker.map (P.levelTranslationHom n m j))
-    hsimple (fun b ↦ ?_) (fun k hk X B hB ↦ ?_) (hC n m hm q j hj) (hw n m hm q j hj)
-  · rw [windowLevelCurrentTerm, windowLevelCurrentTerm, kerAverage,
-      fieldMatrixMap_translationAverage_idem]
-  · filter_upwards [hinv' k hk X B hB] with p hp
-    rw [windowLevelCurrentTerm, windowLevelCurrentTerm, kerAverage,
-      fieldMatrixMap_translationAverage_of_forall fun s hs c ↦ gaugeChart_add hk X hB p hs c,
-      fieldMatrixMap_translationAverage_of_forall fun s hs c ↦ by
-        simp only [Pi.smul_apply, hB s hs c]]
-    exact Finset.sum_congr rfl fun O _ ↦ hp O
+  filter_upwards [eventually_contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
+    eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm] with P hC hw hinv n m hm q j hj
+  -- the function is the coset sum of the terms of the current, read on the averages over `T_p`
+  set F : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
+      LieSpace G.lieInput_of_compactSpace) → ℝ := fun B ↦
+    ∑ O ∈ (planeWave q).nonzeroBlochPairs, P.levelBlochCurrentTerm n m
+      (fun i ↦ (P.levelTranslationHom n m i).comp (AddMonoidHom.id _))
+      (fun i ↦ (P.towerTranslationHom n m i).comp (AddMonoidHom.id _)) (planeWave q)
+      (P.levelLandauConfig n m j hj B) j O
+  have hF : IsLocallyGaugeInvariantOn G.lieInput_of_compactSpace
+      ((planeWave q).ker.map ((P.levelTranslationHom n m j).comp (AddMonoidHom.id _))) F :=
+    IsLocallyGaugeInvariantOn.sum fun O _ ↦ hinv n m hm j hj (AddMonoidHom.id _) (planeWave q) O
+  have e : P.windowLevelCurrentTerm n m q j hj = F ∘ fieldMatrixMap _
+      (translationAverage ((planeWave q).ker.map
+        ((P.levelTranslationHom n m j).comp (AddMonoidHom.id _)))) := by
+    funext B
+    simp only [F, AddMonoidHom.comp_id]
+    rfl
+  have hC' := hC n m hm q j hj
+  have hw' := hw n m hm q j hj
+  rw [e] at hC' hw' ⊢
+  exact vanishesOnGradients_of_isLocallyGaugeInvariantOn hsimple hF hC' hw'
 
 /-- **The coefficients of the term of the current, read on the level `j + 1`, are translation
 invariant** (Supplement `S-prop:one-loop-window`, Step 2: "the fields of a level decompose under
@@ -486,7 +493,7 @@ theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.car
 symbols read** (Supplement `S-prop:current-total`, "The lift", the hypotheses of
 `S-lem:level-lift`(iv); `IsLevelFunction`): in the regime, for a simple group, on every torus of the
 chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`
-(`contDiffAt_windowLevelCurrentTerm`, `windowLevelCurrentTerm_comp_adField`,
+(`eventually_contDiffAt_windowLevelCurrentTerm`, `windowLevelCurrentTerm_comp_adField`,
 `vanishesOnGradients_windowLevelCurrentTerm`,
 `isTranslationInvariantCoeff_windowLevelCurrentTerm`). -/
 theorem isLevelFunction_windowLevelCurrentTerm [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
@@ -494,7 +501,7 @@ theorem isLevelFunction_windowLevelCurrentTerm [ConnectedSpace G.carrier] (hsimp
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           IsLevelFunction (P.windowLevelCurrentTerm n m q j hj) := by
-  filter_upwards [contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
+  filter_upwards [eventually_contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
     vanishesOnGradients_windowLevelCurrentTerm hsimple,
     isTranslationInvariantCoeff_windowLevelCurrentTerm] with P hC hinv hgrad hT n m hm q j hj
   exact ⟨hC n m hm q j hj, hinv n m hm q j hj, hgrad n m hm q j hj, hT n m hm q j hj⟩

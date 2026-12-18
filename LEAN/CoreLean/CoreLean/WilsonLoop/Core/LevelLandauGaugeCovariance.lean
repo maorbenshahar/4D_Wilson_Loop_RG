@@ -29,10 +29,10 @@ reading of `a` on `T^{(i)}`.
   translation of a coarse lattice on the levels of the tower.
 * `ZeroCouplingSetting.eventually_levelLandauConfig_logField_gauge`: **the configuration of the
   level in the Landau gauge is covariant under the gauge transformations of the level** (sorried).
-* `ZeroCouplingSetting.eventually_levelBlochCurrentTerm_levelLandauConfig_gaugeChart`: **the terms
-  of the current at `U^L_{j+1}` are constant along the gauge charts of the fields of the level
-  which are invariant under `T_p`**, the input of the Ward identity
-  `vanishesOnGradients_of_gaugeChart`.
+* `ZeroCouplingSetting.eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm`: **the terms
+  of the current at `U^L_{j+1}` are locally gauge invariant on `T_p`**
+  (`IsLocallyGaugeInvariantOn`), the input of the Ward identity
+  `vanishesOnGradients_of_isLocallyGaugeInvariantOn`.
 
 ## References
 
@@ -71,6 +71,7 @@ theorem ups_add_towerCentreHom (hJ : J ≤ S.k) (a : Site (S.cellNum J)) :
 
 /-- **The reading of a translation of `T^{(J)}` on the fine lattice of the tower is the centre of
 its cell** (`towerCentreHom_zero`, read back on the fine lattice). -/
+@[simp]
 theorem cast_towerCentreHom_zero (hJ : J ≤ S.k) (a : Site (S.cellNum J)) :
     (S.towerCentreHom hJ 0 a).cast S.size_eq_nn.symm = (S.cells J hJ).centre a := by
   rw [S.towerCentreHom_zero hJ, Site.cast_cast, Site.cast_rfl]
@@ -124,11 +125,17 @@ in `G` whose conjugations are invariant under the fine translations by the centr
 configuration of its data (`eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig`), which
 is covariant under the gauge transformations of the fine lattice preserving the axial gauge
 (`DomainSeq.stepBackgroundField_gauge`); the lift `ĝ` of `g` to the fine lattice in the axial gauge
-(Core `lem:axial-representative`) carries the data `e^{iB'}` to `(e^{iB'})^g`, and the gauge
-transformations which restore the Landau gauge are unique up to the stabiliser of the
-configuration, which commutes with the translations; the lifts of the translations of `S` fix
-`B'`, `g` and the construction.  Not yet in the library: the lift of the gauge transformations of
-the level preserving the axial gauge, and the uniqueness of the Landau gauge near `1`. -/
+(Core `lem:axial-representative`) carries the data `e^{iB'}` to `(e^{iB'})^g`, so that
+`U^L_{j+1}((e^{iB'})^g) = U₁^{u₀}` for `U₁ = U^L_{j+1}(B')` and a gauge transformation `u₀`, unique
+up to the stabiliser `Stab(U₁)`.  The lifts `τ_c` of the translations `c ∈ S` fix `B'`, `g` and the
+construction, so `u₀ ∘ τ_c = u₀ · k_c` with `k_c ∈ Stab(U₁)`, a cocycle of `S` for the action
+`c ⋆ h = k_c · (h ∘ τ_c)` of `S` on `Stab(U₁)`.  Normalise `u₀` near `1`, so that the `k_c` are
+small; the small cocycle is trivialised by the centre of mass of the orbit of `1` under this
+action of the finite group `S` (for a bi-invariant metric on `Stab(U₁)`): `u = u₀ h⁻¹` is then
+even invariant under the `τ_c`, not only its conjugations, also at the degenerate backgrounds
+where `Stab(U₁)` is larger than the centre.  Not yet in the library: the lift of the gauge
+transformations of the level preserving the axial gauge, and the uniqueness of the Landau gauge
+near `1`. -/
 theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : ℕ) (hj : j ≤ n)
@@ -150,57 +157,42 @@ theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
               (P.levelLandauConfig n m j hj x.1).gauge fun z ↦ (u z : GLN) := by
   sorry
 
-/-- **The terms of the current at the configuration of the level are constant along the gauge
-charts of the fields of the level invariant under `T_p`** (Supplement `S-prop:current-total`,
-"The lift": "the invariance of the coset sums of `𝒥^{(j)}` at `U^L_{j+1}(⟨B'⟩_p)` under the gauge
-transformations of the level which commute with `T_p`"): in the regime, on every torus of the
-chain which admits the step `n + 1`, at every level `j ≤ n`, for a group `H` of translations of
-`T^{(n+1)}` read through `φ` and a character `ψ₀`, for `λ` and `B'` on `T^{(j+1)}` invariant under
-the readings of the translations of `ker ψ₀`, near `(s, t) = 0` the term `𝒥^{(j)}_𝒪` at
-`U^L_{j+1}` of the gauge chart `(1/i) log((e^{itB'})^{e^{isλX}})` is its value at `U^L_{j+1}(tB')`,
-on every block `𝒪`.
+/-- **The terms of the current at the configuration of the level are locally gauge invariant**
+(Supplement `S-prop:current-total`, "The lift": "the invariance of the coset sums of `𝒥^{(j)}` at
+`U^L_{j+1}(⟨B'⟩_p)` under the gauge transformations of the level which commute with `T_p`"): in
+the regime, on every torus of the chain which admits the step `n + 1`, at every level `j ≤ n`, for
+a group `H` of translations of `T^{(n+1)}` read through `φ` and a character `ψ₀`, the term
+`𝒥^{(j)}_𝒪` at `U^L_{j+1}(B')` is locally gauge invariant on the readings of the translations of
+`ker ψ₀` (`IsLocallyGaugeInvariantOn`), on every block `𝒪`.
 
-The configuration of the chart is `U^L_{j+1}(tB')^u` with `u` periodic under the lifts of
-`T_p` (`eventually_levelLandauConfig_logField_gauge`), at which `𝒥^{(j)}_𝒪` is unchanged
+The configuration of the transformed data is `U^L_{j+1}(B')^u` with `u` periodic under the lifts
+of `T_p` (`eventually_levelLandauConfig_logField_gauge`), at which `𝒥^{(j)}_𝒪` is unchanged
 (`levelBlochCurrentTerm_gauge`, `levelBlochLogNormalisation_gauge`), the steps reading means and
 the data of the step being in the real regime near `0`. -/
-theorem eventually_levelBlochCurrentTerm_levelLandauConfig_gaugeChart
+theorem eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : ℕ) (hj : j ≤ n)
         {H : Type*} [AddCommGroup H] [Fintype H]
         (φ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ)
-        (k : Site ((P.chainScales n m).cellNum (j + 1)) → ℝ),
-        (∀ s ∈ ψ₀.ker.map ((P.levelTranslationHom n m j).comp φ), ∀ x, k (x + s) = k x) →
-        ∀ (X : LieSpace G.lieInput_of_compactSpace)
-          (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
-            LieSpace G.lieInput_of_compactSpace),
-          (∀ s ∈ ψ₀.ker.map ((P.levelTranslationHom n m j).comp φ),
-            ∀ c : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)), B (c.1, c.2 + s) = B c) →
-          ∀ᶠ p in 𝓝 (0 : ℝ × ℝ), ∀ O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀),
+        (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)),
+        IsLocallyGaugeInvariantOn G.lieInput_of_compactSpace
+          (ψ₀.ker.map ((P.levelTranslationHom n m j).comp φ)) fun B ↦
             P.levelBlochCurrentTerm n m (fun i ↦ (P.levelTranslationHom n m i).comp φ)
-                (fun i ↦ (P.towerTranslationHom n m i).comp φ) ψ₀
-                (P.levelLandauConfig n m j hj (gaugeChart G.lieInput_of_compactSpace k X B p)) j O =
-              P.levelBlochCurrentTerm n m (fun i ↦ (P.levelTranslationHom n m i).comp φ)
-                (fun i ↦ (P.towerTranslationHom n m i).comp φ) ψ₀
-                (P.levelLandauConfig n m j hj (p.2 • B)) j O := by
+              (fun i ↦ (P.towerTranslationHom n m i).comp φ) ψ₀
+              (P.levelLandauConfig n m j hj B) j O := by
   filter_upwards [eventually_levelLandauConfig_logField_gauge,
     eventually_stepTransportsGood_levelLandauConfig, eventually_isGField_levelLandauConfig,
     eventually_isRealRegime_levelUnitData_levelLandauConfig]
-    with P hcov hS hU hR n m hm j hj H _ _ φ ψ₀ k hk X B hB
-  -- the field `tB` and the gauge transformation `e^{isλX}` tend to `(0, 1)`
-  have ht : Tendsto (fun p : ℝ × ℝ ↦ (p.2 • B, expGauge k X p.1)) (𝓝 0) (𝓝 (0, 1)) := by
-    refine ((continuous_snd.smul continuous_const).prodMk (continuous_pi fun x ↦
-      LieSpace.continuous_expChart.comp ((continuous_fst.mul continuous_const).smul
-        continuous_const))).tendsto' 0 _ (Prod.ext (zero_smul ℝ B) (expGauge_zero k X))
-  have ht₂ : Tendsto (fun p : ℝ × ℝ ↦ p.2 • B) (𝓝 0) (𝓝 0) :=
-    (continuous_snd.smul continuous_const).tendsto' 0 0 (by simp)
-  filter_upwards [ht.eventually
-      (hcov n m hm j hj (ψ₀.ker.map ((P.levelTranslationHom n m j).comp φ))),
-    ht₂.eventually (hS n m j hj), ht₂.eventually (hU n m hm j hj),
-    ht₂.eventually (hR n m hm j hj)] with p hc hSp hUp hRp O
-  obtain ⟨u, hu, he⟩ := hc (fun s hs c ↦ by rw [Pi.smul_apply, Pi.smul_apply, hB s hs c])
-    (fun s hs y ↦ by simp only [expGauge_apply, hk s hs y])
+    with P hcov hS hU hR n m hm j hj H _ _ φ ψ₀ O
+  have ht : Tendsto (Prod.fst : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
+      LieSpace G.lieInput_of_compactSpace) × (Site ((P.chainScales n m).cellNum (j + 1)) →
+        G.carrier) → _) (𝓝 (0, 1)) (𝓝 0) :=
+    continuous_fst.tendsto' _ _ rfl
+  filter_upwards [hcov n m hm j hj (ψ₀.ker.map ((P.levelTranslationHom n m j).comp φ)),
+    ht.eventually (hS n m j hj), ht.eventually (hU n m hm j hj), ht.eventually (hR n m hm j hj)]
+    with x hc hSx hUx hRx hA hg
+  obtain ⟨u, hu, he⟩ := hc hA hg
   -- the periodicity of `Ad_u` under the lifts of `T_p`
   have hu' : ∀ t ∈ ψ₀.ker, ∀ z, LieSpace.adHom G.lieInput_of_compactSpace
       (u (z + ((P.chainScales n m).cells (n + 1)
@@ -209,13 +201,10 @@ theorem eventually_levelBlochCurrentTerm_levelLandauConfig_gaugeChart
     fun t ht z ↦ by
       rw [← P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ (φ t)]
       exact hu _ (AddSubgroup.mem_map_of_mem _ ht) z
-  change P.levelBlochCurrentTerm n m _ _ ψ₀ (P.levelLandauConfig n m j hj
-    (logField G.lieInput_of_compactSpace 1 ((expField G.lieInput_of_compactSpace 1 (p.2 • B)).gauge
-      (expGauge k X p.1)))) j O = _
   rw [he]
-  refine P.levelBlochCurrentTerm_gauge _ _ ψ₀ hj u hSp
+  refine P.levelBlochCurrentTerm_gauge _ _ ψ₀ hj u hSx
     (fun i hi t ht x ↦ P.adHom_ups_towerTranslationHom φ ψ₀ hu' (by omega) t ht x) O ?_
-  refine P.levelBlochLogNormalisation_gauge hj _ ψ₀ u (fun t ht z ↦ ?_) hUp hRp O
+  refine P.levelBlochLogNormalisation_gauge hj _ ψ₀ u (fun t ht z ↦ ?_) hUx hRx O
   rw [AddMonoidHom.comp_apply, P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ (φ t)]
   exact hu' t ht z
 

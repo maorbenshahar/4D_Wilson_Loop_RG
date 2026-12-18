@@ -260,7 +260,7 @@ source works at `q ≠ 0`; the statement holds at every label.
 The proof follows that of the level `0`, through the common step
 `planeWaveSymbol_eq_sum_of_hasPlaneWaveFibreSum_blochPairsAbove_cast`:
 * the symbol at `θ` is that of the function at the average over the translations `T_θ`
-  (the function is of class `C²` at `0`, `contDiffAt_windowLevelCurrentTerm`);
+  (the function is of class `C²` at `0`, `eventually_contDiffAt_windowLevelCurrentTerm`);
 * near `0` that function is the coset sum of the chain of the step `j + 1` at the transported
   fields, over the pairs `𝒪 ≠ ℤψ_q`
   (`eventually_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq`), which is the sum of
@@ -283,7 +283,7 @@ theorem eventually_planeWaveSymbol_windowLevelCurrentTerm_eq_sum [ConnectedSpace
                 (θ.cast (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm) (Fin.last j)
                 (χ.compAddMonoidHom (Site.castAddEquiv
                   (Scales.cellNum_torusChain_add_sub hj (j + 1))).toAddMonoidHom) := by
-  filter_upwards [contDiffAt_windowLevelCurrentTerm,
+  filter_upwards [eventually_contDiffAt_windowLevelCurrentTerm,
     eventually_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq,
     eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn,
     eventually_hasPlaneWaveFibreSum_windowCurrentTermOn] with P hC hlift hfine hpair n j hj
