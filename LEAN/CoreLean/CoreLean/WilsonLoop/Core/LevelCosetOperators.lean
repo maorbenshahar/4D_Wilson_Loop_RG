@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.TowerFibres
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 
 /-!
 # The operators of the cosets of the levels of the chain
@@ -338,19 +339,14 @@ theorem blochBlockMap_cosetLevelCovariance
       (blochBlockMap (P.levelBondRep n m θ 0) (P.levelBondRep n m θ 0) ψ₀
         (P.chainGaugeInvariantHessian n m U) O)
       (blochBlockMap (P.levelBondRep n m θ 0) (P.levelBondRep n m θ j) ψ₀
-        (seqComp (P.chainLevelStep n m U) j) O) := by
-  have hQ := isKerIntertwining_seqComp_chainLevelStep hU hj
-  have hΔk := isKerIntertwining_chainCosetFeynmanOperator hU
-  have hQa := IsKerIntertwining.adjoint hQ isUnitary_bondTranslationRep isUnitary_bondTranslationRep
-  have hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate (P.towerConfig n m U)
-      (((P.towerTranslationHom n m 0).comp θ) y) = P.towerConfig n m U :=
-    fun y hy ↦ P.translate_towerConfig_towerTranslationHom (hU y hy)
-  have hΔb := blochBlockMap_cosetFeynmanOperator G.lieInput_of_compactSpace hV hu hO
-  rw [cosetLevelCovariance, IsKerIntertwining.blochBlockMap_comp
-      (IsIntertwiningMap.comp (IsIntertwiningMap.ringInverse hΔk) hQa),
-    IsKerIntertwining.blochBlockMap_comp hQa, hΔk.blochBlockMap_ringInverse hΔ,
-    ← adjoint_blochBlockMap, hΔb, chainLevelGaugeAction, levelGaugeAction_zero]
-  rfl
+        (seqComp (P.chainLevelStep n m U) j) O) :=
+  (isKerIntertwining_chainCosetFeynmanOperator hU).blochBlockMap_ringInverse_conj_adjoint hΔ
+    isUnitary_bondTranslationRep isUnitary_bondTranslationRep
+    (isKerIntertwining_seqComp_chainLevelStep hU hj) <| by
+      rw [blochBlockMap_cosetFeynmanOperator (φ := (P.towerTranslationHom n m 0).comp θ)
+        G.lieInput_of_compactSpace
+        (fun y hy ↦ P.translate_towerConfig_towerTranslationHom (hU y hy)) hu hO,
+        chainLevelGaugeAction, levelGaugeAction_zero]
 
 /-- **On a block `𝒪 ≠ ℤp` the ghost operator of the cosets of the level `j` is
 `D̄_{j,𝒪}ᵀ S̃_{j,𝒪}⁻¹ D̄_{j,𝒪}`**, at a configuration fixed by `T_p` where `S̃_j` is invertible: the
@@ -367,13 +363,9 @@ theorem blochBlockMap_cosetLevelGhostOperator
       (P.cosetLevelCovariance n m θ ψ₀ U j) O)⁻¹ʳ ∘ₗ
     blochBlockMap (P.levelSiteRep n m θ j) (P.levelBondRep n m θ j) ψ₀
       (P.chainLevelGaugeAction n m U j) O := by
-  have hD := P.isKerIntertwining_chainLevelGaugeAction hU hj
-  have hSk := isKerIntertwining_cosetLevelCovariance hU hj
   rw [cosetLevelGhostOperator, blochBlockMap_add, blochBlockMap_realBlochProj_of_ne hO, add_zero,
-    IsKerIntertwining.blochBlockMap_comp (IsIntertwiningMap.comp
-      (IsIntertwiningMap.ringInverse hSk) hD),
-    IsKerIntertwining.blochBlockMap_comp hD, hSk.blochBlockMap_ringInverse hS,
-    ← adjoint_blochBlockMap]
+    (isKerIntertwining_cosetLevelCovariance hU hj).blochBlockMap_ringInverse_adjoint_conj hS
+      (P.isKerIntertwining_chainLevelGaugeAction hU hj)]
 
 /-- **The functional of the level `j` on a coset `𝒪 ≠ ℤp` is
 `-½ log det S̃_{j,𝒪} - ½ log det Γ̃_{j,𝒪}`** (Supplement `S-eq:two-brackets`, the second bracket,

@@ -19,9 +19,10 @@ cosets of `ℤ(ψ₀ ∘ φ)` are the direct sums of their blocks on the fine pa
 functionals `F_j` of the levels to a coarse pair `𝒪 ≠ ℤ(ψ₀ ∘ φ)` are then the sums of their
 restrictions to the fine pairs above it.
 
-* `log Z_𝒪 = -log |det (L q)_𝒪| + (dim X_𝒪 / 2) log 2π - ½ log det Γ_𝒪`: the determinants of the
-  coarse blocks are the products of those of the fine blocks
-  (`Representation.IsKerIntertwining.det_blochBlockMap_comp`), and the dimensions add up
+* `log Z_𝒪 = -log |det (L q)_𝒪| + (dim X_𝒪 / 2) log 2π - ½ log det Γ_𝒪`: the logarithms of the
+  determinants of the coarse blocks are the sums of those of the fine blocks
+  (`Representation.IsKerIntertwining.log_det_blochBlockMap_comp`,
+  `Representation.IsKerIntertwining.log_abs_det_blochBlockMap_comp`), and the dimensions add up
   (`Representation.finrank_blochBlock_comp`).
 * `F_{j,𝒪} = -½ log det S_𝒪 - ½ log det (D̄_jᵀ S⁻¹ D̄_j)_𝒪` with `S = Q_j (h + D Dᵀ)⁻¹ Q_jᵀ`
   (`levelBlochFeynmanFunctional`): the coarse blocks of `S` and of `D̄_jᵀ S⁻¹ D̄_j` are those of the
@@ -37,6 +38,13 @@ restrictions to the fine pairs above it.
   a coarse pair is the sum of its restrictions to the fine pairs above it.**
 * `blochBlockMap_comp_cosetFeynmanOperator`: the coarse blocks `𝒪 ≠ ℤ(ψ₀ ∘ φ)` of the Feynman
   operator of the fine cosets are the Feynman forms of the coarse blocks.
+* `ZeroCouplingSetting.blochBlockMap_comp_cosetLevelCovariance`,
+  `ZeroCouplingSetting.blochBlockMap_comp_cosetLevelGhostOperator`: on these coarse blocks the
+  covariance and the ghost operator of the fine cosets of a level are `S = Q_j (h + D Dᵀ)⁻¹ Q_jᵀ`
+  and `D̄_jᵀ S⁻¹ D̄_j` of the coarse blocks (the coarse analogues of
+  `blochBlockMap_cosetLevelCovariance`, `blochBlockMap_cosetLevelGhostOperator`, through
+  `Representation.IsKerIntertwining.blochBlockMap_ringInverse_conj_adjoint` and
+  `Representation.IsKerIntertwining.blochBlockMap_ringInverse_adjoint_conj`).
 * `ZeroCouplingSetting.levelBlochFeynmanFunctional_comp_eq_sum`: **the functional of a level on a
   coarse pair `𝒪 ≠ ℤ(ψ₀ ∘ φ)` is the sum of its restrictions to the fine pairs above it**, the
   analogue at every level of `blochLevelFunctional_zero_comp_eq_sum`.
@@ -71,9 +79,10 @@ fibres of that level"): at data invariant under the fine translations `T_p = ker
 setting with `Γ` positive definite, for `φ' : H' →+ H` and a pair `O` of cosets of `ℤ(ψ₀ ∘ φ')`,
 `log Z_O = Σ_{O'} log Z_{O'}` over the pairs `O'` of cosets of `ℤψ₀` above `O`.  Both operators
 commute with `T_p` (`isKerIntertwining_centralMap`, `isKerIntertwining_starGamma`), so that the
-determinants of their coarse blocks are the products of those of the fine blocks
-(`Representation.IsKerIntertwining.det_blochBlockMap_comp`), and the dimensions of the blocks add
-up (`Representation.finrank_blochBlock_comp`). -/
+logarithms of the determinants of their coarse blocks are the sums of those of the fine blocks
+(`Representation.IsKerIntertwining.log_abs_det_blochBlockMap_comp`,
+`Representation.IsKerIntertwining.log_det_blochBlockMap_comp`), and the dimensions of the blocks
+add up (`Representation.finrank_blochBlock_comp`). -/
 theorem blochLogNormalisation_comp_eq_sum (hr : G.IsLogRadius d.r)
     (hVG : LatticeKappa.IsGField G d.config) (hl : d.config.AvgLoopsLtIn d.r L) (hL : Odd L)
     (hm : 3 ≤ m) (hinv : ∀ y ∈ ψ₀.ker, d.IsInvariant hG (LatticeSymm.translation (φ y)))
@@ -94,31 +103,29 @@ theorem blochLogNormalisation_comp_eq_sum (hr : G.IsLogRadius d.r)
     ((LinearMap.isUnit_iff_isUnit_det _).1 (hD.isUnit_blochBlockMap hdet O')).ne_zero
   have hpos := isPositive_starGamma hΓ
   have hu := isUnit_starGamma hΓ
-  have eC : LinearMap.det (blochBlockMap (d.sets.coarseRep hS (φ.comp φ') (LieSpace hG))
+  have hΓu : IsUnit (blochBlockMap (d.sets.starRep hS (φ.comp φ') (LieSpace hG))
+      (d.sets.starRep hS (φ.comp φ') (LieSpace hG)) (ψ₀.compAddMonoidHom φ') (d.starGamma hG) O) :=
+    hΓ'.compAddMonoidHom.isUnit_blochBlockMap hu O
+  have eC : Real.log |LinearMap.det (blochBlockMap (d.sets.coarseRep hS (φ.comp φ') (LieSpace hG))
       (d.sets.coarseRep hS (φ.comp φ') (LieSpace hG)) (ψ₀.compAddMonoidHom φ') (d.centralMap hG)
-        O) =
-      ∏ O' ∈ AddChar.blochPairsAbove φ' ψ₀ {O}, LinearMap.det (blochBlockMap
+        O)| =
+      ∑ O' ∈ AddChar.blochPairsAbove φ' ψ₀ {O}, Real.log |LinearMap.det (blochBlockMap
         (d.sets.coarseRep hS φ (LieSpace hG)) (d.sets.coarseRep hS φ (LieSpace hG)) ψ₀
-        (d.centralMap hG) O') :=
-    hD.det_blochBlockMap_comp O
-  have eΓ : LinearMap.det (blochBlockMap (d.sets.starRep hS (φ.comp φ') (LieSpace hG))
-      (d.sets.starRep hS (φ.comp φ') (LieSpace hG)) (ψ₀.compAddMonoidHom φ') (d.starGamma hG) O) =
-      ∏ O' ∈ AddChar.blochPairsAbove φ' ψ₀ {O}, LinearMap.det (blochBlockMap
+        (d.centralMap hG) O')| :=
+    hD.log_abs_det_blochBlockMap_comp O fun O' _ ↦ hC O'
+  have eΓ : Real.log (LinearMap.det (blochBlockMap (d.sets.starRep hS (φ.comp φ') (LieSpace hG))
+      (d.sets.starRep hS (φ.comp φ') (LieSpace hG)) (ψ₀.compAddMonoidHom φ') (d.starGamma hG) O)) =
+      ∑ O' ∈ AddChar.blochPairsAbove φ' ψ₀ {O}, Real.log (LinearMap.det (blochBlockMap
         (d.sets.starRep hS φ (LieSpace hG)) (d.sets.starRep hS φ (LieSpace hG)) ψ₀
-        (d.starGamma hG) O') :=
-    hΓ'.det_blochBlockMap_comp O
+        (d.starGamma hG) O')) :=
+    hΓ'.log_det_blochBlockMap_comp O fun O' _ ↦ ((LinearMap.isUnit_iff_isUnit_det _).1
+      (hΓ'.isUnit_blochBlockMap hu O')).ne_zero
   have eX : Module.finrank ℝ ((d.sets.starRep hS (φ.comp φ') (LieSpace hG)).blochBlock
       (ψ₀.compAddMonoidHom φ') O) = ∑ O' ∈ AddChar.blochPairsAbove φ' ψ₀ {O},
         Module.finrank ℝ ((d.sets.starRep hS φ (LieSpace hG)).blochBlock ψ₀ O') :=
     finrank_blochBlock_comp (d.sets.starRep hS φ (LieSpace hG)) φ' ψ₀ O
-  have hΓu : IsUnit (blochBlockMap (d.sets.starRep hS (φ.comp φ') (LieSpace hG))
-      (d.sets.starRep hS (φ.comp φ') (LieSpace hG)) (ψ₀.compAddMonoidHom φ') (d.starGamma hG) O) :=
-    hΓ'.compAddMonoidHom.isUnit_blochBlockMap hu O
   unfold blochLogNormalisation
-  rw [eC, log_blochGaussianIntegral_eq_of_isUnit (isPositive_blochBlockMap hpos O) hΓu, eΓ, eX,
-    abs_prod, Real.log_prod fun O' _ ↦ abs_ne_zero.2 (hC O'),
-    Real.log_prod fun O' _ ↦ ((LinearMap.isUnit_iff_isUnit_det _).1
-      (hΓ'.isUnit_blochBlockMap hu O')).ne_zero]
+  rw [eC, log_blochGaussianIntegral_eq_of_isUnit (isPositive_blochBlockMap hpos O) hΓu, eΓ, eX]
   simp only [fun O' ↦ log_blochGaussianIntegral_eq_of_isUnit (isPositive_blochBlockMap hpos O')
     (hΓ'.isUnit_blochBlockMap hu O'), Nat.cast_sum, sum_div, sum_mul, mul_sum, sum_add_distrib,
     sum_sub_distrib, sum_neg_distrib]
@@ -202,10 +209,6 @@ theorem blochBlockMap_comp_cosetLevelCovariance
       (P.levelBondRep n m (θ.comp φ) 0) (ψ₀.compAddMonoidHom φ)
       (P.chainCosetFeynmanOperator n m θ ψ₀ U) :=
     (isKerIntertwining_chainCosetFeynmanOperator hU).compAddMonoidHom
-  have hQa := IsKerIntertwining.adjoint hQ isUnitary_bondTranslationRep isUnitary_bondTranslationRep
-  have hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate (P.towerConfig n m U)
-      (((P.towerTranslationHom n m 0).comp θ) y) = P.towerConfig n m U :=
-    fun y hy ↦ P.translate_towerConfig_towerTranslationHom (hU y hy)
   have hΔb : blochBlockMap (P.levelBondRep n m (θ.comp φ) 0) (P.levelBondRep n m (θ.comp φ) 0)
       (ψ₀.compAddMonoidHom φ) (P.chainCosetFeynmanOperator n m θ ψ₀ U) O =
       feynmanForm
@@ -213,12 +216,10 @@ theorem blochBlockMap_comp_cosetLevelCovariance
           (ψ₀.compAddMonoidHom φ) (P.chainLevelGaugeAction n m U 0) O)
         (blochBlockMap (P.levelBondRep n m (θ.comp φ) 0) (P.levelBondRep n m (θ.comp φ) 0)
           (ψ₀.compAddMonoidHom φ) (P.chainGaugeInvariantHessian n m U) O) :=
-    blochBlockMap_comp_cosetFeynmanOperator G.lieInput_of_compactSpace φ hV hu hO
-  rw [cosetLevelCovariance, IsKerIntertwining.blochBlockMap_comp
-      (IsIntertwiningMap.comp (IsIntertwiningMap.ringInverse hΔk) hQa),
-    IsKerIntertwining.blochBlockMap_comp hQa, hΔk.blochBlockMap_ringInverse hΔ,
-    ← adjoint_blochBlockMap, hΔb]
-  rfl
+    blochBlockMap_comp_cosetFeynmanOperator G.lieInput_of_compactSpace φ
+      (fun y hy ↦ P.translate_towerConfig_towerTranslationHom (hU y hy)) hu hO
+  exact hΔk.blochBlockMap_ringInverse_conj_adjoint hΔ isUnitary_bondTranslationRep
+    isUnitary_bondTranslationRep hQ hΔb
 
 /-- **On a coarse pair `𝒪 ≠ ℤ(ψ₀ ∘ φ)` the ghost operator of the fine cosets of the level `j` is
 `D̄_{j,𝒪}ᵀ S̃_{j,𝒪}⁻¹ D̄_{j,𝒪}`** of the coarse blocks, at a configuration fixed by the fine
@@ -238,13 +239,6 @@ theorem blochBlockMap_comp_cosetLevelGhostOperator
       (ψ₀.compAddMonoidHom φ) (P.cosetLevelCovariance n m θ ψ₀ U j) O)⁻¹ʳ ∘ₗ
     blochBlockMap (P.levelSiteRep n m (θ.comp φ) j) (P.levelBondRep n m (θ.comp φ) j)
       (ψ₀.compAddMonoidHom φ) (P.chainLevelGaugeAction n m U j) O := by
-  have hD : (P.levelSiteRep n m (θ.comp φ) j).IsKerIntertwining
-      (P.levelBondRep n m (θ.comp φ) j) (ψ₀.compAddMonoidHom φ) (P.chainLevelGaugeAction n m U j) :=
-    (P.isKerIntertwining_chainLevelGaugeAction hU hj).compAddMonoidHom
-  have hSk : (P.levelBondRep n m (θ.comp φ) j).IsKerIntertwining
-      (P.levelBondRep n m (θ.comp φ) j) (ψ₀.compAddMonoidHom φ)
-      (P.cosetLevelCovariance n m θ ψ₀ U j) :=
-    (isKerIntertwining_cosetLevelCovariance hU hj).compAddMonoidHom
   have hP : blochBlockMap (P.levelSiteRep n m (θ.comp φ) j) (P.levelSiteRep n m (θ.comp φ) j)
       (ψ₀.compAddMonoidHom φ) ((P.levelSiteRep n m θ j).realBlochProj ψ₀ (ψ₀.blochPair 0)) O =
         0 := by
@@ -253,11 +247,15 @@ theorem blochBlockMap_comp_cosetLevelGhostOperator
       (isIntertwiningMap_realBlochProj _ ψ₀ _).comp_monoidHom _
     exact hPk.blochBlockMap_comp_eq_zero (φ := φ) fun O' hO' ↦
       blochBlockMap_realBlochProj_of_ne (AddChar.ne_blochPair_zero_of_mem_blochPairsAbove hO hO')
+  have hD : (P.levelSiteRep n m (θ.comp φ) j).IsKerIntertwining
+      (P.levelBondRep n m (θ.comp φ) j) (ψ₀.compAddMonoidHom φ) (P.chainLevelGaugeAction n m U j) :=
+    (P.isKerIntertwining_chainLevelGaugeAction hU hj).compAddMonoidHom
+  have hSk : (P.levelBondRep n m (θ.comp φ) j).IsKerIntertwining
+      (P.levelBondRep n m (θ.comp φ) j) (ψ₀.compAddMonoidHom φ)
+      (P.cosetLevelCovariance n m θ ψ₀ U j) :=
+    (isKerIntertwining_cosetLevelCovariance hU hj).compAddMonoidHom
   rw [cosetLevelGhostOperator, blochBlockMap_add, hP, add_zero,
-    IsKerIntertwining.blochBlockMap_comp (IsIntertwiningMap.comp
-      (IsIntertwiningMap.ringInverse hSk) hD),
-    IsKerIntertwining.blochBlockMap_comp hD, hSk.blochBlockMap_ringInverse hS,
-    ← adjoint_blochBlockMap]
+    hSk.blochBlockMap_ringInverse_adjoint_conj hS hD]
 
 /-- **The functional of a level on a coarse pair `𝒪 ≠ ℤ(ψ₀ ∘ φ)` is the sum of its restrictions
 to the fine pairs above it** (Supplement `S-prop:one-loop-window`, Step 2: "each coset of `T^{(k)}`
@@ -268,9 +266,9 @@ ghost operator of the fine cosets of the level are invertible, `F_{j,𝒪} = Σ_
 closed form `-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j)` (`levelBlochFeynmanFunctional`), over the
 fine pairs `𝒪'` above `𝒪`.  The coarse blocks of `S` and `D̄_jᵀ S⁻¹ D̄_j` are those of the
 operators of the fine cosets (`blochBlockMap_comp_cosetLevelCovariance`,
-`blochBlockMap_comp_cosetLevelGhostOperator`), whose determinants are the products of those of
-their fine blocks (`Representation.IsKerIntertwining.det_blochBlockMap_comp`), and on the fine
-pairs `𝒪' ≠ ℤψ₀` the functional is `-½ log det` of these fine blocks
+`blochBlockMap_comp_cosetLevelGhostOperator`), the logarithms of whose determinants are the sums
+of those of their fine blocks (`Representation.IsKerIntertwining.log_det_blochBlockMap_comp`), and
+on the fine pairs `𝒪' ≠ ℤψ₀` the functional is `-½ log det` of these fine blocks
 (`levelBlochFeynmanFunctional_eq_log_det`). -/
 theorem levelBlochFeynmanFunctional_comp_eq_sum
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1)
@@ -287,49 +285,47 @@ theorem levelBlochFeynmanFunctional_comp_eq_sum
           O' := by
   have hSk := isKerIntertwining_cosetLevelCovariance hU hj
   have hΓk := isKerIntertwining_cosetLevelGhostOperator hU hj
-  have eS : LinearMap.det (blochBlockMap (P.levelBondRep n m (θ.comp φ) j)
+  have eS : Real.log (LinearMap.det (blochBlockMap (P.levelBondRep n m (θ.comp φ) j)
       (P.levelBondRep n m (θ.comp φ) j) (ψ₀.compAddMonoidHom φ)
-      (P.cosetLevelCovariance n m θ ψ₀ U j) O) = ∏ O' ∈ AddChar.blochPairsAbove φ ψ₀ {O},
-        LinearMap.det (blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j) ψ₀
-          (P.cosetLevelCovariance n m θ ψ₀ U j) O') :=
-    hSk.det_blochBlockMap_comp O
-  have eΓ : LinearMap.det (blochBlockMap (P.levelSiteRep n m (θ.comp φ) j)
+      (P.cosetLevelCovariance n m θ ψ₀ U j) O)) = ∑ O' ∈ AddChar.blochPairsAbove φ ψ₀ {O},
+        Real.log (LinearMap.det (blochBlockMap (P.levelBondRep n m θ j) (P.levelBondRep n m θ j)
+          ψ₀ (P.cosetLevelCovariance n m θ ψ₀ U j) O')) :=
+    hSk.log_det_blochBlockMap_comp O fun O' _ ↦ ((LinearMap.isUnit_iff_isUnit_det _).1
+      (hSk.isUnit_blochBlockMap hS O')).ne_zero
+  have eΓ : Real.log (LinearMap.det (blochBlockMap (P.levelSiteRep n m (θ.comp φ) j)
       (P.levelSiteRep n m (θ.comp φ) j) (ψ₀.compAddMonoidHom φ)
-      (P.cosetLevelGhostOperator n m θ ψ₀ U j) O) = ∏ O' ∈ AddChar.blochPairsAbove φ ψ₀ {O},
-        LinearMap.det (blochBlockMap (P.levelSiteRep n m θ j) (P.levelSiteRep n m θ j) ψ₀
-          (P.cosetLevelGhostOperator n m θ ψ₀ U j) O') :=
-    hΓk.det_blochBlockMap_comp O
+      (P.cosetLevelGhostOperator n m θ ψ₀ U j) O)) = ∑ O' ∈ AddChar.blochPairsAbove φ ψ₀ {O},
+        Real.log (LinearMap.det (blochBlockMap (P.levelSiteRep n m θ j) (P.levelSiteRep n m θ j)
+          ψ₀ (P.cosetLevelGhostOperator n m θ ψ₀ U j) O')) :=
+    hΓk.log_det_blochBlockMap_comp O fun O' _ ↦ ((LinearMap.isUnit_iff_isUnit_det _).1
+      (hΓk.isUnit_blochBlockMap hΓ O')).ne_zero
   rw [sum_congr rfl fun O' hO' ↦ levelBlochFeynmanFunctional_eq_log_det hU hj hu hΔ hS
       (AddChar.ne_blochPair_zero_of_mem_blochPairsAbove hO hO'),
     levelBlochFeynmanFunctional, feynmanLevelFunctional,
     ← blochBlockMap_comp_cosetLevelCovariance φ hU hj hu hΔ hO,
-    ← blochBlockMap_comp_cosetLevelGhostOperator φ hU hj hS hO, eS, eΓ,
-    Real.log_prod fun O' _ ↦ ((LinearMap.isUnit_iff_isUnit_det _).1
-      (hSk.isUnit_blochBlockMap hS O')).ne_zero,
-    Real.log_prod fun O' _ ↦ ((LinearMap.isUnit_iff_isUnit_det _).1
-      (hΓk.isUnit_blochBlockMap hΓ O')).ne_zero]
+    ← blochBlockMap_comp_cosetLevelGhostOperator φ hU hj hS hO, eS, eΓ]
   simp only [sum_sub_distrib, sum_div, neg_div, sum_neg_distrib]
 
 /-- **The normalisation of a step of the chain on a coarse pair is the sum of its restrictions to
 the fine pairs above it** (Supplement `S-prop:one-loop-window`, Step 2): on the torus `𝕋_m` of the
 chain of the step `n + 1`, at a configuration `U` with values in `G` whose data of the step `j`
 (`levelUnitData`) are in the real regime and which is invariant under the lifts of the fine
-translations `T_p = ker ψ₀` of `T^{(n+1)}`, for the translations `φ : H' →+ T^{(n+1)}` of a
-coarser lattice, `log Z^{(j)}_O = Σ_{O'} log Z^{(j)}_{O'}` over the pairs `O'` of cosets of `ℤψ₀`
-above the pair `O` of cosets of `ℤ(ψ₀ ∘ φ)` (`UnitFormData.blochLogNormalisation_comp_eq_sum` at
+translations `T_p = ker ψ` of `T^{(n+1)}`, for the translations `ι : H' →+ T^{(n+1)}` of a
+coarser lattice, `log Z^{(j)}_O = Σ_{O'} log Z^{(j)}_{O'}` over the pairs `O'` of cosets of `ℤψ`
+above the pair `O` of cosets of `ℤ(ψ ∘ ι)` (`UnitFormData.blochLogNormalisation_comp_eq_sum` at
 the data of the level, invariant under `T_p` by
 `IsTopTranslationInvariant.isInvariant_levelUnitData`). -/
 theorem levelBlochLogNormalisation_comp_eq_sum (j : Fin (n + 1))
-    {ψ₀ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ}
+    {ψ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ}
     (hU : LatticeKappa.IsGField G U)
     (hR : (P.levelUnitData n m j j.is_le U).IsRealRegime G.lieInput_of_compactSpace)
-    (hinv : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U y)
-    (φ : H' →+ Site ((P.chainScales n m).cellNum (n + 1)))
-    (O : Finset (AddChar H' ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))) :
-    P.levelBlochLogNormalisation n m j j.is_le ((P.levelTranslationHom n m j).comp φ)
-        (ψ₀.compAddMonoidHom φ) U O =
-      ∑ O' ∈ AddChar.blochPairsAbove φ ψ₀ {O},
-        P.levelBlochLogNormalisation n m j j.is_le (P.levelTranslationHom n m j) ψ₀ U O' := by
+    (hinv : ∀ y ∈ ψ.ker, P.IsTopTranslationInvariant n m U y)
+    (ι : H' →+ Site ((P.chainScales n m).cellNum (n + 1)))
+    (O : Finset (AddChar H' ℂ ⧸ AddSubgroup.zmultiples (ψ.compAddMonoidHom ι))) :
+    P.levelBlochLogNormalisation n m j j.is_le ((P.levelTranslationHom n m j).comp ι)
+        (ψ.compAddMonoidHom ι) U O =
+      ∑ O' ∈ AddChar.blochPairsAbove ι ψ {O},
+        P.levelBlochLogNormalisation n m j j.is_le (P.levelTranslationHom n m j) ψ U O' := by
   have hVG := isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hU
     (S := P.chainScales n m) (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R) (n := j)
     (hn := Nat.succ_le_succ j.is_le)
@@ -337,7 +333,7 @@ theorem levelBlochLogNormalisation_comp_eq_sum (j : Fin (n + 1))
     hR.avgLoopsLtIn (P.chainScales n m).odd_L
     ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ j.is_le))
     (fun y hy ↦ (hinv y hy).isInvariant_levelUnitData j.is_le hU hR.avgLoopsLtIn
-      hR.hasMeanTransports) hR.isRealUnitAverage hR.posDef φ O
+      hR.hasMeanTransports) hR.isRealUnitAverage hR.posDef ι O
 
 end ZeroCouplingSetting
 

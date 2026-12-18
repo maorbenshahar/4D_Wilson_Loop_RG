@@ -15,17 +15,14 @@ projections above `j` (`Representation.eq_sum_realBlochProj_of_mem_blochBlock_co
 coarse block vanishes when the fine blocks above it do
 (`Representation.IsKerIntertwining.blochBlockMap_comp_eq_zero`), and two such maps with the same
 fine blocks above `j` have the same coarse block on `j`
-(`Representation.IsKerIntertwining.blochBlockMap_comp_congr`).  With the determinants of
-`Representation.IsKerIntertwining.det_blochBlockMap_comp` this counts the dimensions: the
-dimension of a coarse block is the sum of those of the fine blocks above it
-(`Representation.finrank_blochBlock_comp`).
+(`Representation.IsKerIntertwining.blochBlockMap_comp_congr`).
 
 ## Main statements
 
+* `Representation.IsKerIntertwining.blochBlockMap_comp_eq_zero`: the coarse block vanishes when the
+  fine blocks above it do.
 * `Representation.IsKerIntertwining.blochBlockMap_comp_congr`: **maps which commute with the fine
   translations and have the same fine blocks above a coarse pair have the same coarse block.**
-* `Representation.finrank_blochBlock_comp`: **the dimension of a coarse block is the sum of those
-  of the fine blocks above it.**
 
 ## References
 
@@ -33,7 +30,7 @@ dimension of a coarse block is the sum of those of the fine blocks above it
   (Step 2).
 -/
 
-open Finset Module
+open Finset
 
 namespace AddChar
 
@@ -66,19 +63,6 @@ variable {H G V W : Type*} [AddCommGroup H] [Fintype H] [AddCommGroup G] [Fintyp
   {ρ : Representation ℝ (Multiplicative G) V} {σ : Representation ℝ (Multiplicative G) W}
   {φ : H →+ G} {ψ₀ : AddChar G ℂ}
 
-/-- **A vector of a coarse block is the sum of its fine real Bloch projections above the coarse
-pair** (`Representation.realBlochProj_comp`). -/
-theorem eq_sum_realBlochProj_of_mem_blochBlock_comp
-    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))} {v : V}
-    (hv : v ∈ blochBlock (ρ.comp φ.toMultiplicative) (ψ₀.compAddMonoidHom φ) j) :
-    v = ∑ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j}, ρ.realBlochProj ψ₀ j' v := by
-  classical
-  conv_lhs => rw [← mem_blochBlock_iff.1 hv, realBlochProj_comp, LinearMap.sum_apply]
-  rw [AddChar.blochPairsAbove_singleton]
-  refine (sum_subset (filter_subset_filter _ (subset_univ _)) fun j' hj hj' ↦ ?_).symm
-  rw [realBlochProj_eq_zero, LinearMap.zero_apply]
-  exact fun ⟨χ, h⟩ ↦ hj' (mem_filter.2 ⟨h ▸ mem_image_of_mem _ (mem_univ χ), (mem_filter.1 hj).2⟩)
-
 /-- **The coarse block of a map which commutes with the fine translations vanishes when its fine
 blocks above the coarse pair vanish.** -/
 theorem IsKerIntertwining.blochBlockMap_comp_eq_zero {f : V →ₗ[ℝ] W}
@@ -109,20 +93,5 @@ theorem IsKerIntertwining.blochBlockMap_comp_congr {f g : V →ₗ[ℝ] W}
   rw [← sub_eq_zero, ← blochBlockMap_sub]
   exact IsKerIntertwining.blochBlockMap_comp_eq_zero (IsIntertwiningMap.sub hf hg) fun j' hj' ↦ by
     rw [blochBlockMap_sub, h j' hj', sub_self]
-
-variable (ρ φ ψ₀) in
-/-- **The dimension of a coarse block is the sum of the dimensions of the fine blocks above it**:
-the determinant of `2` on the coarse block, `2^{dim}`, is the product of those on the fine blocks
-(`Representation.IsKerIntertwining.det_blochBlockMap_comp`). -/
-theorem finrank_blochBlock_comp [FiniteDimensional ℝ V]
-    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))) :
-    finrank ℝ (blochBlock (ρ.comp φ.toMultiplicative) (ψ₀.compAddMonoidHom φ) j) =
-      ∑ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j}, finrank ℝ (ρ.blochBlock ψ₀ j') := by
-  have h2 : ρ.IsKerIntertwining ρ ψ₀ ((2 : ℝ) • LinearMap.id) :=
-    IsIntertwiningMap.smul ⟨fun _ _ ↦ rfl⟩ 2
-  have h := h2.det_blochBlockMap_comp (φ := φ) j
-  simp only [blochBlockMap_smul, blochBlockMap_id, LinearMap.det_smul, LinearMap.det_id, mul_one,
-    prod_pow_eq_pow_sum] at h
-  exact Nat.pow_right_injective le_rfl (by exact_mod_cast h)
 
 end Representation

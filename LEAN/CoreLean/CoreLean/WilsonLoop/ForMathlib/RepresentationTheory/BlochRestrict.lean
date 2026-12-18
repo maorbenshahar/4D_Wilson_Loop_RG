@@ -42,9 +42,15 @@ fine pairs above the coarse pairs `𝒪 ≠ ℤ(ψ₀ ∘ φ)` are pairs `𝒪' 
 * `Representation.realIsotypicProj_comp`, `Representation.realIsotypicProj_eq_sum_fibres`.
 * `Representation.realBlochProj_comp`, `Representation.blochBlock_comp`: **the coarse real Bloch
   projections and blocks are the sums of the fine ones above them.**
+* `Representation.eq_sum_realBlochProj_of_mem_blochBlock_comp`: a vector of a coarse block is the
+  sum of its fine real Bloch projections above the coarse pair.
+* `Representation.finrank_blochBlock_comp`: **the dimension of a coarse block is the sum of those
+  of the fine blocks above it.**
 * `Representation.IsKerIntertwining.det_blochBlockMap_comp`: **the determinant of the coarse block
   of an operator which commutes with the fine translations `ker ψ₀` is the product of the
-  determinants of its fine blocks above it.**
+  determinants of its fine blocks above it**; `IsKerIntertwining.det_blochBlockMap_comp_ne_zero`,
+  `log_det_blochBlockMap_comp`, `log_abs_det_blochBlockMap_comp`: it does not vanish when they do
+  not, and the logarithms are sums.
 
 ## References
 
@@ -301,6 +307,39 @@ theorem blochBlock_comp
     (ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).toOrthogonalIdempotents.range_sum]
   simp
 
+variable {ρ φ ψ₀} in
+/-- **A vector of a coarse block is the sum of its fine real Bloch projections above the coarse
+pair** (`Representation.realBlochProj_comp`). -/
+theorem eq_sum_realBlochProj_of_mem_blochBlock_comp
+    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))} {v : V}
+    (hv : v ∈ blochBlock (ρ.comp φ.toMultiplicative) (ψ₀.compAddMonoidHom φ) j) :
+    v = ∑ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j}, ρ.realBlochProj ψ₀ j' v := by
+  classical
+  conv_lhs => rw [← mem_blochBlock_iff.1 hv, realBlochProj_comp, LinearMap.sum_apply]
+  rw [AddChar.blochPairsAbove_singleton]
+  refine (sum_subset (filter_subset_filter _ (subset_univ _)) fun j' hj hj' ↦ ?_).symm
+  rw [realBlochProj_eq_zero, LinearMap.zero_apply]
+  exact fun ⟨χ, h⟩ ↦ hj' (mem_filter.2 ⟨h ▸ mem_image_of_mem _ (mem_univ χ), (mem_filter.1 hj).2⟩)
+
+/-- **The dimension of a coarse block is the sum of the dimensions of the fine blocks above it**:
+the dimension of a block is the trace of its real Bloch projection, the coarse projection is the
+sum of the fine ones above it (`realBlochProj_comp`), and the fine blocks off the image vanish. -/
+theorem finrank_blochBlock_comp [FiniteDimensional ℝ V]
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ))) :
+    Module.finrank ℝ (blochBlock (ρ.comp φ.toMultiplicative) (ψ₀.compAddMonoidHom φ) j) =
+      ∑ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j}, Module.finrank ℝ (ρ.blochBlock ψ₀ j') := by
+  classical
+  have hP := ρ.completeOrthogonalIdempotents_realBlochProj ψ₀
+  have hc := completeOrthogonalIdempotents_realBlochProj (ρ.comp φ.toMultiplicative)
+    (ψ₀.compAddMonoidHom φ)
+  refine Nat.cast_injective (R := ℝ) ?_
+  rw [Nat.cast_sum, blochBlock, ← (LinearMap.IsIdempotentElem.isProj_range _ (hc.idem j)).trace,
+    realBlochProj_comp, map_sum, AddChar.blochPairsAbove_singleton]
+  refine (sum_subset (filter_subset_filter _ (subset_univ _)) fun j' hj hj' ↦ ?_).symm.trans
+    (sum_congr rfl fun j' _ ↦ (LinearMap.IsIdempotentElem.isProj_range _ (hP.idem j')).trace)
+  rw [realBlochProj_eq_zero, map_zero]
+  exact fun ⟨χ, h⟩ ↦ hj' (mem_filter.2 ⟨h ▸ mem_image_of_mem _ (mem_univ χ), (mem_filter.1 hj).2⟩)
+
 end Representation
 
 /-! ### The blocks of an operator along a homomorphism -/
@@ -356,6 +395,44 @@ theorem IsKerIntertwining.det_blochBlockMap_comp [Fintype H] [Fintype G] [Normed
       (ρ.commute_realBlochProj ψ₀ hc) j
   rw [hf.compAddMonoidHom.blochBlockMap_eq_restrict, key _ (realBlochProj_comp ρ φ ψ₀ j)]
   exact prod_congr rfl fun j' _ ↦ by rw [hf.blochBlockMap_eq_restrict]
+
+/-- **The coarse block of an operator which commutes with the fine translations has a nonzero
+determinant when its fine blocks above it do** (`IsKerIntertwining.det_blochBlockMap_comp`). -/
+theorem IsKerIntertwining.det_blochBlockMap_comp_ne_zero [Fintype H] [Fintype G]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    {ρ : Representation ℝ (Multiplicative G) V} {f : V →ₗ[ℝ] V} (hf : ρ.IsKerIntertwining ρ ψ₀ f)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ)))
+    (h : ∀ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j}, LinearMap.det (blochBlockMap ρ ρ ψ₀ f j') ≠ 0) :
+    LinearMap.det (blochBlockMap (ρ.comp φ.toMultiplicative) (ρ.comp φ.toMultiplicative)
+      (ψ₀.compAddMonoidHom φ) f j) ≠ 0 := by
+  rw [hf.det_blochBlockMap_comp j]
+  exact prod_ne_zero_iff.2 h
+
+/-- **The logarithm of the determinant of a coarse block is the sum of those of the fine blocks
+above it**, when these do not vanish (`IsKerIntertwining.det_blochBlockMap_comp`). -/
+theorem IsKerIntertwining.log_det_blochBlockMap_comp [Fintype H] [Fintype G]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    {ρ : Representation ℝ (Multiplicative G) V} {f : V →ₗ[ℝ] V} (hf : ρ.IsKerIntertwining ρ ψ₀ f)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ)))
+    (h : ∀ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j}, LinearMap.det (blochBlockMap ρ ρ ψ₀ f j') ≠ 0) :
+    Real.log (LinearMap.det (blochBlockMap (ρ.comp φ.toMultiplicative)
+        (ρ.comp φ.toMultiplicative) (ψ₀.compAddMonoidHom φ) f j)) =
+      ∑ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j},
+        Real.log (LinearMap.det (blochBlockMap ρ ρ ψ₀ f j')) := by
+  rw [hf.det_blochBlockMap_comp j, Real.log_prod h]
+
+/-- `IsKerIntertwining.log_det_blochBlockMap_comp` for the absolute values of the determinants. -/
+theorem IsKerIntertwining.log_abs_det_blochBlockMap_comp [Fintype H] [Fintype G]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    {ρ : Representation ℝ (Multiplicative G) V} {f : V →ₗ[ℝ] V} (hf : ρ.IsKerIntertwining ρ ψ₀ f)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples (ψ₀.compAddMonoidHom φ)))
+    (h : ∀ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j}, LinearMap.det (blochBlockMap ρ ρ ψ₀ f j') ≠ 0) :
+    Real.log |LinearMap.det (blochBlockMap (ρ.comp φ.toMultiplicative)
+        (ρ.comp φ.toMultiplicative) (ψ₀.compAddMonoidHom φ) f j)| =
+      ∑ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j},
+        Real.log |LinearMap.det (blochBlockMap ρ ρ ψ₀ f j')| := by
+  simp only [Real.log_abs]
+  exact hf.log_det_blochBlockMap_comp j h
 
 end Det
 

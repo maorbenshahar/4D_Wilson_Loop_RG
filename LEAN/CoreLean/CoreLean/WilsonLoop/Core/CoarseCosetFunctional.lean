@@ -91,9 +91,10 @@ theorem translate_comp_eq_of_mem_ker (hV : ∀ y ∈ ψ₀.ker, StraightExtensio
 pairs above it** (Supplement `S-prop:one-loop-window`, Step 2: "each coset of `T^{(k)}` is a union
 of fibres of that level"): for `V` fixed by the translations `ker ψ₀` of the torus, a pair `j` of
 cosets of `ℤ(ψ₀ ∘ φ)`, and the blocks of `Dᵀ D` and `h + D Dᵀ` invertible on the pairs of cosets of
-`ℤψ₀` above `j`, `F_{0,j} = Σ_{j'} F_{0,j'}` over these pairs: the determinants of the blocks on `j`
-are the products of those on the `j'` (`Representation.IsKerIntertwining.det_blochBlockMap_comp`),
-and `F_0` is a difference of their logarithms (`blochLevelFunctional_zero_eq_log_det_feynmanForm`).
+`ℤψ₀` above `j`, `F_{0,j} = Σ_{j'} F_{0,j'}` over these pairs: `F_0` is a difference of the
+logarithms of the determinants of the blocks (`blochLevelFunctional_zero_eq_log_det_feynmanForm`),
+and those on `j` are the sums of those on the `j'`
+(`Representation.IsKerIntertwining.log_det_blochBlockMap_comp`).
 The averages `Qs`, `Qs'` do not enter at the level `0`. -/
 theorem blochLevelFunctional_zero_comp_eq_sum
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V y = V) (Qs Qs' : ∀ _ : ℕ, L2B →ₗ[ℝ] L2B)
@@ -117,26 +118,27 @@ theorem blochLevelFunctional_zero_comp_eq_sum
   have hD := isKerIntertwining_covariantDerivative (hG := hG) (a := 1) hVf
   have hDa := IsKerIntertwining.adjoint hD isUnitary_siteTranslationRep
     isUnitary_bondTranslationRep
-  have eX : LinearMap.det (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG)
-      (ψ₀.compAddMonoidHom φ) (gaugeInvariantHessian hG V + covariantDerivative hG 1 V ∘ₗ
-        (covariantDerivative hG 1 V).adjoint) j) = ∏ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j},
-      LinearMap.det (blochBlockMap (bondTranslationRep (AddMonoidHom.id (Site n)) hG)
-        (bondTranslationRep (AddMonoidHom.id (Site n)) hG) ψ₀ (gaugeInvariantHessian hG V +
-          covariantDerivative hG 1 V ∘ₗ (covariantDerivative hG 1 V).adjoint) j') :=
-    IsKerIntertwining.det_blochBlockMap_comp
-      (IsIntertwiningMap.add (isKerIntertwining_gaugeInvariantHessian hG hVf) (hD.comp hDa)) j
-  have eY : LinearMap.det (blochBlockMap (siteTranslationRep φ hG) (siteTranslationRep φ hG)
-      (ψ₀.compAddMonoidHom φ) ((covariantDerivative hG 1 V).adjoint ∘ₗ
-        covariantDerivative hG 1 V) j) = ∏ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j},
-      LinearMap.det (blochBlockMap (siteTranslationRep (AddMonoidHom.id (Site n)) hG)
+  have hX := IsIntertwiningMap.add (isKerIntertwining_gaugeInvariantHessian hG hVf) (hD.comp hDa)
+  have hY := IsIntertwiningMap.comp hDa hD
+  have eX : Real.log (LinearMap.det (blochBlockMap (bondTranslationRep φ hG)
+      (bondTranslationRep φ hG) (ψ₀.compAddMonoidHom φ) (gaugeInvariantHessian hG V +
+        covariantDerivative hG 1 V ∘ₗ (covariantDerivative hG 1 V).adjoint) j)) =
+      ∑ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j},
+        Real.log (LinearMap.det (blochBlockMap (bondTranslationRep (AddMonoidHom.id (Site n)) hG)
+          (bondTranslationRep (AddMonoidHom.id (Site n)) hG) ψ₀ (gaugeInvariantHessian hG V +
+            covariantDerivative hG 1 V ∘ₗ (covariantDerivative hG 1 V).adjoint) j')) :=
+    IsKerIntertwining.log_det_blochBlockMap_comp hX j fun j' hj' ↦ (hdet j' hj').2
+  have eY : Real.log (LinearMap.det (blochBlockMap (siteTranslationRep φ hG)
+      (siteTranslationRep φ hG) (ψ₀.compAddMonoidHom φ) ((covariantDerivative hG 1 V).adjoint ∘ₗ
+        covariantDerivative hG 1 V) j)) = ∑ j' ∈ AddChar.blochPairsAbove φ ψ₀ {j},
+      Real.log (LinearMap.det (blochBlockMap (siteTranslationRep (AddMonoidHom.id (Site n)) hG)
         (siteTranslationRep (AddMonoidHom.id (Site n)) hG) ψ₀
-        ((covariantDerivative hG 1 V).adjoint ∘ₗ covariantDerivative hG 1 V) j') :=
-    IsKerIntertwining.det_blochBlockMap_comp (IsIntertwiningMap.comp hDa hD) j
+        ((covariantDerivative hG 1 V).adjoint ∘ₗ covariantDerivative hG 1 V) j')) :=
+    IsKerIntertwining.log_det_blochBlockMap_comp hY j fun j' hj' ↦ (hdet j' hj').1
   rw [blochLevelFunctional_zero_eq_log_det_feynmanForm hG
       (fun _ ↦ translate_comp_eq_of_mem_ker φ hV) Qs
-      (eY ▸ prod_ne_zero_iff.2 fun j' hj' ↦ (hdet j' hj').1)
-      (eX ▸ prod_ne_zero_iff.2 fun j' hj' ↦ (hdet j' hj').2), eX, eY,
-    Real.log_prod fun j' hj' ↦ (hdet j' hj').2, Real.log_prod fun j' hj' ↦ (hdet j' hj').1,
+      (IsKerIntertwining.det_blochBlockMap_comp_ne_zero hY j fun j' hj' ↦ (hdet j' hj').1)
+      (IsKerIntertwining.det_blochBlockMap_comp_ne_zero hX j fun j' hj' ↦ (hdet j' hj').2), eX, eY,
     sum_div, ← sum_sub_distrib]
   exact sum_congr rfl fun j' hj' ↦ (blochLevelFunctional_zero_eq_log_det_feynmanForm hG hVf Qs'
     (hdet j' hj').1 (hdet j' hj').2).symm

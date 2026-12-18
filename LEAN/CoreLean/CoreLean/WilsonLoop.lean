@@ -1211,6 +1211,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAdjoint
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
