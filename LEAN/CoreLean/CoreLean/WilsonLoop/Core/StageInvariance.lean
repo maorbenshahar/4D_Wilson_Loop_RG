@@ -1,6 +1,5 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.OperationFactors
-import CoreLean.WilsonLoop.Core.StageLocality
+import CoreLean.WilsonLoop.Core.StageCovariance
 
 /-!
 # The invariance under the gauge fixings of the stages
@@ -40,16 +39,20 @@ states (i) and (iii).
   `.cascadeFunction_stageGaugeTransform_of_lt`, `.stageFactor_stageGaugeTransform_of_le`,
   `.stageWeight_stageGaugeTransform_of_lt`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_stageGaugeTransform`:
-  `lem:stage-invariance`(i) for the localised configurations (stated, not proved).
+  `lem:stage-invariance`(i) for the localised configurations, from the covariance of their data
+  (`Core/StageCovariance.lean`), `lem:problem-covariance` and the uniqueness in the axial gauge
+  (`DomainSeq.MinimiserHyp.axialMinimiser_gauge`).
+* `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_stageGaugeTransform`,
+  `.stageFactor_stageGaugeTransform`, `.stageWeight_stageGaugeTransform_of_gt`: the functions of
+  the stages are invariant as functions of `V^{(l)}`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_cascadeFunction`,
   `.isStageInvariant_stageFactor`, `.isStageInvariant_stageWeight`: `lem:stage-invariance`(iii)
   for the functions of the cascade, the factors `φ_l` and the weights `𝗀_i ψ_i`, `i ≠ j`, for all
-  `j < n` and all `l`.  The cases which do not rest on (i) are proved
+  `j < n` and all `l`.  The cases which do not rest on (i) need no hypothesis of `thm:minimiser`
   (`χ^{(l)}_X` for `j < h + l`, `φ_l` for `j ≤ h + l`, `𝗀_i ψ_i` for `j < i`:
   `.isStageInvariant_cascadeFunction_of_lt`, `.isStageInvariant_stageFactor_of_le`,
-  `.isStageInvariant_stageWeight_of_lt`); the others are stated, not proved
-  (`.isStageInvariant_cascadeFunction_of_ge`, `.isStageInvariant_stageFactor_of_gt`,
-  `.isStageInvariant_stageWeight_of_gt`).
+  `.isStageInvariant_stageWeight_of_lt`); `𝗀_i ψ_i` for `j > i` is
+  `.isStageInvariant_stageWeight_of_gt`.
 
 ## Implementation notes
 
@@ -73,8 +76,8 @@ states (i) and (iii).
   factors of the box are defined.
 * **The hypotheses** of (i) and (iii) are `DomainSeq.MinimiserHyp` for the localised sequence which
   each statement reads through a minimiser (the sequence `l` for `χ^{(l)}_X`, the sequence `l + 1`
-  for `φ_l` and `𝗀ψ_l`), with a compact connected group (`[CompactSpace G.carrier]`,
-  `[ConnectedSpace G.carrier]`); `StagesMinimal` bundles them for all the stages.  The conditions
+  for `φ_l` and `𝗀ψ_l`), with a compact group (`[CompactSpace G.carrier]`); the connectedness of
+  the Core's group is not used.  `StagesMinimal` bundles them for all the stages.  The conditions
   `M₁ ≤ M_c` and `M ≥ L² M_c` on the block sizes, on which (i) rests, are carried by the numbers
   (`StageNumbers`).
   Of them only `MinimalOrbit` (`thm:minimiser` with (i′) for the localised sequences, at the
@@ -392,84 +395,236 @@ variable {hX hL 𝔫} [NeZero N]
 with `h + l ≤ j`, data `W` at which `U^{(l)}_{n,X}` is defined, and `u ∈ 𝒢_j`, the localised
 configuration of the transformed data is `U^{(l)}_{n,X}(W)^{ũ}`.  The argument is
 `lem:problem-covariance` with the uniqueness of the minimal configuration in the axial gauge
-(`DomainSeq.MinimiserHyp.axialMinimiser_gauge` with `stageMinimiser_eq`): `ũ` is constant on the
-blocks of the layers `≤ j` (`stageBlockGauge`), the layers `> j` of the sequences `l` with
-`h + l ≤ j` lie in `Ω_{j+1}`, where `ũ` is `id` at the centres of the cells
-(`stageGaugeTransform_apply_of_lt`), so that the localised data of `W^{ũ}` are those of `W`
-transformed by `ũ` (`cubeData_gauge` off the layers), and `ũ` preserves the axial gauge.
+(`DomainSeq.MinimiserHyp.axialMinimiser_gauge` with `stageMinimiser_eq` and
+`axialMinimiser_congr`): the data of `U^{(l)}_{n,X}` at `W^{ũ}` agree with those at `W`
+transformed by `ũ` where the localised problem reads them
+(`eqOnProblem_stageLocalData_stageGaugeTransform`), their regularity is invariant
+(`isRegularData_stageLocalData_stageGaugeTransform_iff`), and `ũ` preserves the axial gauge of the
+localised sequence (`isAxialGauge_gauge_stageBlockGauge`).
 
 The Core's "a point of `𝖯'_j` is a point of the determining set of `U^{(l)}_{n,X}` in its layer
-`j`" rests on the cut of `{Ω^{(l)}_i ∩ Ω_i(X)}` lying in the outer layers of `X`, off
-`W_j^{∼8} ⊂ X^{∼-2}`: this is where the conditions `M₁ ≤ M_c` and `M ≥ L² M_c` of the numbers
-(`StageNumbers.M₁_le`, `StageNumbers.eMc_add_two_le`; `eq:layer-condition`, `eq:block-size`) enter,
-through `subset_minimalDomain_of_distGE_two_mul` and `lem:preparatory-geometry`(iv). -/
+`j`" is not needed as such: where the layers of `{Ω^{(l)}_i ∩ Ω_i(X)}` and of `{Ω^{(l)}_i}` differ,
+near the boundary of `X`, `ũ` is `1`, since `W_j^{∼6} ⊂ Ω_{i+1}(X)` for `i ≤ j`
+(`oldNbhd_subset_minimalDomain`, from `W_j^{∼8} ⊂ X`); this is where the conditions
+`M₁ ≤ M_c` and `M ≥ L² M_c` of the numbers (`StageNumbers.M₁_le`, `StageNumbers.eMc_add_two_le`;
+`eq:layer-condition`, `eq:block-size`) enter, through `subset_minimalDomain_of_distGE_two_mul`. -/
 theorem stageMinimiser_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    [ConnectedSpace G.carrier] (j : ℕ) (hj : j < n)
+    (j : ℕ) (hj : j < n)
     (hlj : P.oldOrder n + l ≤ j) (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier)
     {W : Data G C.toScales} (hW : hX.IsStageRegular hL 𝔫 l W) :
     hX.stageMinimiser hL 𝔫 l (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
       (hX.stageMinimiser hL 𝔫 l W).gauge (ℓ.stageBlockGauge P.toOperationParams X j hj u) := by
-  sorry
+  rw [hX.stageMinimiser_eq hL 𝔫 H, hX.stageMinimiser_eq hL 𝔫 H,
+    axialMinimiser_congr ((hX.isRegularData_stageLocalData_stageGaugeTransform_iff hL 𝔫
+        H.two_mul_L_le l u W _).trans (isRegularData_gauge_iff _ _ _ _ _ _).symm)
+      (hX.eqOnProblem_stageLocalData_stageGaugeTransform hL 𝔫 l u W)]
+  exact H.axialMinimiser_gauge hW _ fun _ hF ↦ hX.isAxialGauge_gauge_stageBlockGauge hL 𝔫 hlj u hF
 
-/-- **`lem:stage-invariance`(iii), the functions of the cascade, for `j ≥ h + l`** (Core):
-`χ^{(l)}_X`, as a function of the data of the label (through `V^{(l)}`), is invariant under `𝒢_j`.
-It reads the sequence `l` only.  With `stageData_stageGaugeTransform` it is the invariance of
-`χ^{(l)}_X` as a function of `V^{(l)}`; it follows from (i) (`stageMinimiser_stageGaugeTransform`)
-and the invariance of the plaquette deviations under a gauge transformation of the minimiser
-(`plaqDev_gauge`, with `SupportField.extend` of the transformed configuration). -/
-theorem isStageInvariant_cascadeFunction_of_ge {l : ℕ} {B₃ : ℝ}
+/-! ### The functions of the stages as functions of `V^{(l)}` -/
+
+/-- **The tests `f^{(l)}_□` of the cascade are invariant under `𝒢_j`**, as functions of `V^{(l)}`,
+for every `j < n` (Core, the proof of `lem:stage-invariance`(iii): "the regularity and plaquette
+tests are invariant by (i)").  For `j < h + l` the data of `U^{(l)}_{n,X}` do not move
+(`stageLocalData_stageGaugeTransform_of_lt`); for `j ≥ h + l` its regularity is invariant
+(`isStageRegular_stageGaugeTransform`), `U^{(l)}_{n,X}` moves by `ũ`
+(`stageMinimiser_stageGaugeTransform`), also once continued by `1`
+(`extend_gauge_stageBlockGauge`), and the plaquette deviations of a gauge transform are those of
+the field (`plaqDev_gauge`). -/
+theorem cascadeTest_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    [ConnectedSpace G.carrier]
-    (hlj : P.oldOrder n + l ≤ j) :
-    ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
-      hX.cascadeFunction hL 𝔫 l (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) := by
-  sorry
+    (j : ℕ) (hj : j < n) (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier)
+    (W : Data G C.toScales) (i : ℕ) (hi : i ≤ C.k) (c : (C.s i hi).Idx) :
+    hX.cascadeTest hL 𝔫 l i hi c (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
+      hX.cascadeTest hL 𝔫 l i hi c W := by
+  classical
+  rcases lt_or_ge j (P.oldOrder n + l) with hjl | hlj
+  · simp only [cascadeTest, hX.isStageRegular_stageGaugeTransform_of_lt hL 𝔫 hjl,
+      hX.stageMinimiser_stageGaugeTransform_of_lt hL 𝔫 hjl]
+  simp only [cascadeTest, hX.isStageRegular_stageGaugeTransform hL 𝔫 H.two_mul_L_le]
+  split_ifs with hW
+  · simp only [stageMinimiser_stageGaugeTransform H j hj hlj u hW,
+      hX.extend_gauge_stageBlockGauge, plaqDev_gauge]
+  · rfl
+
+/-- **`χ^{(l)}_X` is invariant under `𝒢_j`**, as a function of `V^{(l)}`, for every `j < n`
+(`cascadeTest_stageGaugeTransform`). -/
+theorem cascadeFunction_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
+    (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
+      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (j : ℕ) (hj : j < n) (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier)
+    (W : Data G C.toScales) :
+    hX.cascadeFunction hL 𝔫 l (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
+      hX.cascadeFunction hL 𝔫 l W := by
+  simp only [cascadeFunction, cascadeTest_stageGaugeTransform H j hj u W]
+
+omit [NeZero N] in
+/-- **`𝟏^{(l+1)}_X` is invariant under `𝒢_j`**, as a function of `V^{(l)}`, for every `j < n`, if
+`2L ≤ 27 M_c`: `𝒢_j` commutes with the passage to `V^{(l+1)}` (`stageNext_stageGaugeTransform`),
+and the regularity of the data of `U^{(l+1)}_{n,X}` is invariant
+(`isRegularData_stageLocalData_stageGaugeTransform_iff`). -/
+theorem stageRegularIndicator_stageGaugeTransform {l : ℕ}
+    (hRM : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc) (hl : P.oldOrder n + l < n) (j : ℕ) (hj : j < n)
+    (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales) :
+    hX.stageRegularIndicator hL 𝔫 l hl (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
+      hX.stageRegularIndicator hL 𝔫 l hl W := by
+  unfold stageRegularIndicator
+  rw [stageNext_stageGaugeTransform,
+    hX.isRegularData_stageLocalData_stageGaugeTransform_iff hL 𝔫 hRM]
+
+/-- **`φ_l = χ^{(l+1)}_X 𝟏^{(l+1)}_X` is invariant under `𝒢_j`**, as a function of `V^{(l)}`, for
+every `j < n` (`cascadeFunction_stageGaugeTransform` for the sequence `l + 1`,
+`stageRegularIndicator_stageGaugeTransform`). -/
+theorem stageFactor_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
+    (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
+      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (hl : P.oldOrder n + l < n) (j : ℕ) (hj : j < n)
+    (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales) :
+    hX.stageFactor hL 𝔫 l hl (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
+      hX.stageFactor hL 𝔫 l hl W := by
+  rw [stageFactor, stageFactor, stageNext_stageGaugeTransform,
+    cascadeFunction_stageGaugeTransform H' j hj,
+    stageRegularIndicator_stageGaugeTransform H'.two_mul_L_le hl j hj]
+
+omit [NeZero N] in
+/-- **`𝗀_i` is invariant under `𝒢_j`, `i < j`** (Core, the proof of `lem:stage-invariance`(iii):
+"for `i < j` the transformation is constant on each block of the fixing at `i`"): on the scale `i`
+the action is the transform by `ũ`, constant on the cells of `T^{(j)}` and so on the blocks of
+order one of `T^{(i)}` (`TransportRule.gaugeFixingWeight_gauge_of_blockCentre`). -/
+theorem _root_.CoreLean.WilsonLoop.Label.stageGaugeFixing_stageGaugeTransform_of_lt {i : ℕ}
+    (hi : i < n) {j : ℕ} {hj : j < n} (hij : i < j)
+    (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales) :
+    ℓ.stageGaugeFixing P.toOperationParams X 𝔫 i hi
+        (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
+      ℓ.stageGaugeFixing P.toOperationParams X 𝔫 i hi W := by
+  have hk : i + 1 ≤ C.k := hi.trans_le ℓ.ord_le
+  rw [stageGaugeFixing, stageGaugeFixing, stageGaugeTransform,
+    Data.gauge_apply_of_le _ _ (by omega)]
+  refine 𝔫.𝔱.gaugeFixingWeight_gauge_of_blockCentre _ _ _ _ fun z ↦ ?_
+  rw [Scales.blockCentre, stageBlockGauge_centre_cubeOf _ hij.le]
+  exact (congrArg (fun c ↦ ℓ.stageBlockGauge P.toOperationParams X j hj u
+      ((C.cells (i + 1) hk).centre c))
+    (CubeGrid.cubeOf_centre_eq_parent (Scales.cells_side_dvd_cells _ _ i.le_succ) z).symm).trans
+    (stageBlockGauge_centre_cubeOf hk hij u _)
+
+/-- **`V^{(i)}_X` moves by `ũ`, `i = h + l < j`**, as a function of `V^{(l)}` where
+`U^{(l+1)}_{n,X}` is defined (Core, the proof of `lem:stage-invariance`(iii)): `U^{(l+1)}_{n,X}`
+moves by `ũ` (`stageMinimiser_stageGaugeTransform`), its background agrees with the transformed one
+off the bonds of `X` (`eqOnProblem_stageLocalData_stageGaugeTransform`), and the averages are
+covariant (`fieldAverage_gauge`, `lem:average`(iii)). -/
+theorem stageReferenceField_stageGaugeTransform_of_gt {l : ℕ} {B₃ : ℝ}
+    (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
+      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (hl : P.oldOrder n + l < n) {j : ℕ} {hj : j < n} (hlj : P.oldOrder n + l < j)
+    (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) {W : Data G C.toScales}
+    (hW : hX.IsStageRegular hL 𝔫 (l + 1)
+      (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + l) hl W)) :
+    hX.stageReferenceField hL 𝔫 l hl (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
+      (hX.stageReferenceField hL 𝔫 l hl W).gauge fun y ↦ ℓ.stageBlockGauge P.toOperationParams X
+        j hj u ((C.cells (P.oldOrder n + l) (hl.trans_le ℓ.ord_le).le).centre y) := by
+  set W' := ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + l) hl W
+  have hB := (hX.eqOnProblem_stageLocalData_stageGaugeTransform hL 𝔫 (l + 1) u W').background
+  rw [Data.background_gauge] at hB
+  rw [stageReferenceField, stageReferenceField, stageNext_stageGaugeTransform,
+    stageMinimiser_stageGaugeTransform H' j hj (by omega) u hW,
+    SupportField.extend_congr_background hB, SupportField.extend_gauge, fieldAverage_gauge]
+
+/-- **`χ'_i` is invariant under `𝒢_j`, `i = h + l < j`**, as a function of `V^{(l)}` (Core, the
+proof of `lem:stage-invariance`(iii): "it transforms the field and its reference at both ends of
+each bond, so the deviation transforms by conjugation"; `bondsDeviation_gauge`). -/
+theorem stageDeviationTest_stageGaugeTransform_of_gt {l : ℕ} {B₃ : ℝ}
+    (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
+      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (hl : P.oldOrder n + l < n) {j : ℕ} {hj : j < n} (hlj : P.oldOrder n + l < j)
+    (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales) :
+    hX.stageDeviationTest hL 𝔫 l hl (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
+      hX.stageDeviationTest hL 𝔫 l hl W := by
+  classical
+  simp only [stageDeviationTest, stageNext_stageGaugeTransform,
+    hX.isStageRegular_stageGaugeTransform hL 𝔫 H'.two_mul_L_le]
+  split_ifs with hW
+  · rw [stageDeviation, stageDeviation,
+      stageReferenceField_stageGaugeTransform_of_gt H' hl hlj u hW,
+      stageGaugeTransform, Data.gauge_apply_of_le _ _ (hl.trans_le ℓ.ord_le).le,
+      bondsDeviation_gauge]
+  · rfl
+
+/-- **`χ'^{(i)}` is invariant under `𝒢_j`, `i = h + l < j`**, as a function of `V^{(l)}` (Core, the
+proof of `lem:stage-invariance`(iii): "the logarithm transforms by conjugation at the starting
+site"; `norm_bondLog_gauge`). -/
+theorem stageCoordinateTest_stageGaugeTransform_of_gt {l : ℕ} {B₃ : ℝ}
+    (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
+      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (hl : P.oldOrder n + l < n) {j : ℕ} {hj : j < n} (hlj : P.oldOrder n + l < j)
+    (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales) :
+    hX.stageCoordinateTest hL 𝔫 l hl (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
+      hX.stageCoordinateTest hL 𝔫 l hl W := by
+  classical
+  by_cases h0 : hX.stageDeviationTest hL 𝔫 l hl W = 0
+  · rw [hX.stageCoordinateTest_of_stageDeviationTest_eq_zero hL 𝔫 h0,
+      hX.stageCoordinateTest_of_stageDeviationTest_eq_zero hL 𝔫
+        ((stageDeviationTest_stageGaugeTransform_of_gt H' hl hlj u W).trans h0)]
+  have hW : hX.IsStageRegular hL 𝔫 (l + 1)
+      (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + l) hl W) :=
+    by_contra fun h ↦ h0 (hX.stageDeviationTest_of_not_isStageRegular hL 𝔫 h)
+  unfold stageCoordinateTest
+  rw [stageDeviationTest_stageGaugeTransform_of_gt H' hl hlj u W,
+    stageReferenceField_stageGaugeTransform_of_gt H' hl hlj u hW, stageGaugeTransform,
+    Data.gauge_apply_of_le _ _ (hl.trans_le ℓ.ord_le).le]
+  simp only [norm_bondLog_gauge]
+
+/-- **`𝗀_i ψ_i` is invariant under `𝒢_j`, `i = h + l < j`**, as a function of `V^{(l)}` at a fixed
+outer variable: `𝗀_i` (`stageGaugeFixing_stageGaugeTransform_of_lt`), `χ'_i`
+(`stageDeviationTest_stageGaugeTransform_of_gt`) and `χ'^{(i)}`
+(`stageCoordinateTest_stageGaugeTransform_of_gt`) are, and `χ^{(i)}_cpl` reads the outer variable
+only. -/
+theorem stageWeight_stageGaugeTransform_of_gt {l : ℕ} {B₃ : ℝ}
+    (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
+      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (hl : P.oldOrder n + l < n) {j : ℕ} {hj : j < n} (hlj : P.oldOrder n + l < j)
+    (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales)
+    (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
+    hX.stageWeight hL 𝔫 l hl (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) A =
+      hX.stageWeight hL 𝔫 l hl W A := by
+  rw [stageWeight, stageWeight, stageTestFactor, stageTestFactor,
+    stageGaugeFixing_stageGaugeTransform_of_lt hl hlj,
+    stageDeviationTest_stageGaugeTransform_of_gt H' hl hlj,
+    stageCoordinateTest_stageGaugeTransform_of_gt H' hl hlj]
+
+/-! ### `lem:stage-invariance`(iii) -/
 
 /-- **`lem:stage-invariance`(iii), the functions of the cascade** (Core): `χ^{(l)}_X`, as a function
 of the data of the label (through `V^{(l)}`), is invariant under `𝒢_j`, for every `j < n` and every
-`l`.  It reads the sequence `l` only: `isStageInvariant_cascadeFunction_of_lt` for `j < h + l` and
-`isStageInvariant_cascadeFunction_of_ge` for `j ≥ h + l`. -/
+`l`.  It reads the sequence `l` only; with `stageData_stageGaugeTransform` this is
+`cascadeFunction_stageGaugeTransform`, from (i) (`stageMinimiser_stageGaugeTransform`) for
+`j ≥ h + l`; for `j < h + l` it needs no hypothesis (`isStageInvariant_cascadeFunction_of_lt`). -/
 theorem isStageInvariant_cascadeFunction {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    [ConnectedSpace G.carrier] (j : ℕ) (hj : j < n) :
+    (j : ℕ) (hj : j < n) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
-      hX.cascadeFunction hL 𝔫 l (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) := by
-  rcases lt_or_ge j (P.oldOrder n + l) with hjl | hjl
-  exacts [hX.isStageInvariant_cascadeFunction_of_lt hL 𝔫 hjl,
-    isStageInvariant_cascadeFunction_of_ge H hjl]
-
-/-- **`lem:stage-invariance`(iii), the factors `φ_l`, for `j > h + l`** (Core):
-`φ_l = χ^{(l+1)}_X 𝟏^{(l+1)}_X`, as a function of the data of the label (through `V^{(l)}`), is
-invariant under `𝒢_j`.  It reads the sequence `l + 1` (through `V^{(l+1)} = stageNext V^{(l)}`); it
-follows from (i) for the sequence `l + 1`. -/
-theorem isStageInvariant_stageFactor_of_gt {l : ℕ} {B₃ : ℝ}
-    (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    [ConnectedSpace G.carrier]
-    (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l < j) :
-    ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
-      hX.stageFactor hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) := by
-  sorry
+      hX.cascadeFunction hL 𝔫 l (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) :=
+  fun u V ↦ by
+    dsimp only
+    rw [stageData_stageGaugeTransform, cascadeFunction_stageGaugeTransform H j hj]
 
 /-- **`lem:stage-invariance`(iii), the factors `φ_l`** (Core): `φ_l = χ^{(l+1)}_X 𝟏^{(l+1)}_X`, as a
 function of the data of the label (through `V^{(l)}`), is invariant under `𝒢_j`, for every `j < n`
 and every stage `l`.  It reads the sequences `l` and `l + 1`, the sequence `l` through
-`V^{(l+1)} = stageNext V^{(l)}` only: `isStageInvariant_stageFactor_of_le` for `j ≤ h + l` and
-`isStageInvariant_stageFactor_of_gt` for `j > h + l`. -/
+`V^{(l+1)} = stageNext V^{(l)}` only; with `stageData_stageGaugeTransform` this is
+`stageFactor_stageGaugeTransform`, from (i) for the sequence `l + 1` for `j > h + l`; for
+`j ≤ h + l` it needs no hypothesis (`isStageInvariant_stageFactor_of_le`). -/
 theorem isStageInvariant_stageFactor {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    [ConnectedSpace G.carrier] (j : ℕ) (hj : j < n)
-    (hl : P.oldOrder n + l < n) :
+    (j : ℕ) (hj : j < n) (hl : P.oldOrder n + l < n) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
-      hX.stageFactor hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) := by
-  rcases le_or_gt j (P.oldOrder n + l) with hjl | hjl
-  exacts [hX.isStageInvariant_stageFactor_of_le hL 𝔫 hl hjl,
-    isStageInvariant_stageFactor_of_gt H' hl hjl]
+      hX.stageFactor hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) :=
+  fun u V ↦ by
+    dsimp only
+    rw [stageData_stageGaugeTransform, stageFactor_stageGaugeTransform H' hl j hj]
 
 /-- **`lem:stage-invariance`(iii), the weights of the earlier stages** (Core): for a stage `l` with
 `i = h + l < j`, the weight `𝗀_i ψ_i`, as a function of the data of the label (through `V^{(l)}`) at
@@ -480,12 +635,13 @@ it by (i) for the sequence `l + 1`. -/
 theorem isStageInvariant_stageWeight_of_gt {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    [ConnectedSpace G.carrier]
     (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l < j)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
-      hX.stageWeight hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) A := by
-  sorry
+      hX.stageWeight hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) A :=
+  fun u V ↦ by
+    dsimp only
+    rw [stageData_stageGaugeTransform, stageWeight_stageGaugeTransform_of_gt H' hl hlj u]
 
 /-- **`lem:stage-invariance`(iii), the weights of the other stages** (Core): for `j < n` and a stage
 `l` with `i = h + l ≠ j`, the weight `𝗀_i ψ_i` of the stage `l` (`stageWeight`), as a function of
@@ -496,8 +652,7 @@ the data of the label (through `V^{(l)}`) at a fixed outer variable `A'_i`, is i
 theorem isStageInvariant_stageWeight {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    [ConnectedSpace G.carrier] (j : ℕ) (hj : j < n)
-    (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l ≠ j)
+    (j : ℕ) (hj : j < n) (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l ≠ j)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.stageWeight hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) A := by

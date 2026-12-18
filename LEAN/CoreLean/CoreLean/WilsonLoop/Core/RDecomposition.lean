@@ -61,12 +61,11 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
   not wrap (#815, #481) and the measurability of the factor of the box (#629) are bundled in
   `Label.IsSmallOld.RDecompositionSetting`, in each component, and `Label.IsRDecompositionSetting`
   for all of them.  The invariance of the factors of the other components is proved
-  (`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`, by locality).  What remains
-  open is `lem:stage-invariance`(iii) (`Label.IsSmallOld.isStageInvariant_cascadeFunction_of_ge`,
-  `.isStageInvariant_stageFactor_of_gt`, `.isStageInvariant_stageWeight_of_gt`,
-  `Core/StageInvariance.lean`) and the invariance of `φ_Λ` under the groups of its own component
-  (`Label.IsSmallOld.isStageInvariant_boxFluctuationFactor`, `Core/StageGaugeGroups.lean`): four
-  named theorems with `sorry`.
+  (`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`, by locality), and so is
+  `lem:stage-invariance`(iii) for the functions of the stages (`Core/StageInvariance.lean`).  What
+  remains open is the invariance of `φ_Λ` under the groups of its own component
+  (`Label.IsSmallOld.isStageInvariant_boxFluctuationFactor`, `Core/StageGaugeGroups.lean`), a named
+  theorem with `sorry`.
 * **`F` integrable**: the terms of the Core are finite measures.
 
 ## References

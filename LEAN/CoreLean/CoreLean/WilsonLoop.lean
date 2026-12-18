@@ -608,6 +608,7 @@ import CoreLean.WilsonLoop.Core.SmallCubeAverages
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Core.SmallOn
 import CoreLean.WilsonLoop.Core.StageCascade
+import CoreLean.WilsonLoop.Core.StageCovariance
 import CoreLean.WilsonLoop.Core.StageData
 import CoreLean.WilsonLoop.Core.StageGaugeAction
 import CoreLean.WilsonLoop.Core.StageGaugeGroups

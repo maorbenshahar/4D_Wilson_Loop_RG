@@ -92,15 +92,6 @@ theorem stageBlockGauge_inv {j : ℕ} {hj : j < n} (v : ℓ.stageGaugeSites P X 
     ℓ.stageBlockGauge P X j hj v⁻¹ = (ℓ.stageBlockGauge P X j hj v)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one, ← stageBlockGauge_mul, inv_mul_cancel, stageBlockGauge_one]
 
-/-- **`ũ` of a stage `j` is constant on the cells of `T^{(i)}`, `i ≤ j`**: its value at a point is
-its value at the centre of the cell of `T^{(i)}` of the point. -/
-theorem stageBlockGauge_centre_cubeOf {i j : ℕ} (hi : i ≤ C.k) {hj : j < n} (hij : i ≤ j)
-    (v : ℓ.stageGaugeSites P X j hj → G.carrier) (x : Site C.size) :
-    ℓ.stageBlockGauge P X j hj v ((C.cells i hi).centre ((C.cells i hi).cubeOf x)) =
-      ℓ.stageBlockGauge P X j hj v x := by
-  simp only [stageBlockGauge, CubeGrid.blockConst]
-  rw [Scales.cubeOf_centre_cubeOf hi (hj.trans_le ℓ.ord_le).le hij]
-
 /-- **The conjugating element of `𝒢_i` of `v ∈ 𝒢_j`** (for `i < j`; the proof of
 `lem:r-decomposition`): `y ↦ ṽ(c_y)` on the points `y` of `𝖯'_i`, with `c_y` the centre of the cell
 `y` of `T^{(i)}` and `ṽ` the transformation `stageBlockGauge` of `v`. -/
