@@ -12,7 +12,7 @@ import CoreLean.WilsonLoop.Proof.TwoRunTerms
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
 import CoreLean.WilsonLoop.Proof.HistoryDensity
-import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
+import CoreLean.WilsonLoop.Proof.ConditionalWord
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -184,11 +184,13 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- (`exists_flowData_massCorner_of_window` is the equivalent form for arbitrary coefficients).
   have _ := @FlowData.exists_rgConstructionOfSteps_eq
   -- (F) eq:recover-step: the step factors of the RG construction are to be characterised as those
-  -- recovered from the conditional words on the flat trivial label
-  -- (`RGConstruction.HasRecoveredStepFactorsAt`); this holds for the step coefficients with which
-  -- the word ratios have the exact factorisation (eq:exact-factorisation, thm:flat-part,
-  -- prop:r-flat-part), and the recovery itself is proved.
-  have _ := @FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps
+  -- recovered from the conditional words of the run on the flat trivial label
+  -- (`RGConstruction.HasRunRecoveredStepFactorsAt`, the ratios and units pinned to the run); this
+  -- holds for the step coefficients with which the word ratios have the exact factorisation
+  -- (eq:exact-factorisation, thm:flat-part, prop:r-flat-part), and the recovery itself is proved.
+  -- The words are quotients by the positive value N_n[1](1; ℓ₀) (eq:flat-value-ratio).
+  have _ := @FlowData.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
+  have _ := @ParameterConstants.TubeSetting.exists_hasLabelValue_historyDensity_top_pos
   -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
   -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
   -- that product has the coefficients of eq:mass-and-corner, with their bounds

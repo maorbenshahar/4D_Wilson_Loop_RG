@@ -1321,6 +1321,7 @@ import CoreLean.WilsonLoop.Proof.ChordArc
 import CoreLean.WilsonLoop.Proof.ChordArcBound
 import CoreLean.WilsonLoop.Proof.ChordBelowArc
 import CoreLean.WilsonLoop.Proof.Coefficients
+import CoreLean.WilsonLoop.Proof.ConditionalWord
 import CoreLean.WilsonLoop.Proof.ConjugateRep
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.ConstructionConstants

@@ -37,8 +37,8 @@ the squares and circuits of the torus (`LoopFunctional.IsFlatFactorisation`) and
 dilations of the loop (`LoopFunctional.IsFlatOnDilations`), then the recovered factor is
 `exp (A(C) + B(C))` (`LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).  For an RG
 construction, `RGConstruction.HasRecoveredStepFactorsAt` says that its step factors on a loop are
-those recovered from given words; it holds for the RG construction of step coefficients whose word
-ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`).
+those recovered from given word ratios `D`; it holds for the RG construction of step coefficients
+whose word ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`).
 
 ## Main definitions
 
@@ -54,7 +54,7 @@ ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOf
   factorisation of the ratios on the squares and circuits of a torus and along the dilations of a
   loop, with the properties of the remainders which the recovery uses.
 * `RGConstruction.HasRecoveredStepFactorsAt`: the step factors of an RG construction on a loop are
-  those recovered from given words.
+  those recovered from given word ratios.
 
 ## Main statements
 
@@ -72,12 +72,10 @@ ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOf
 ## Implementation notes
 
 * **The ratios are an argument.**  [WL] takes `D` from the conditional words of the run on the
-  flat trivial label `ℓ₀` at its reference data.  The densities and numerators of the run exist
-  (`ParameterConstants.TubeSetting.historyDensity`, `numeratorDensity`, `carriedLoop`), but the
-  index of the trivial label among their terms and the reference data of a term are not yet
-  defined; the construction will take `D := LoopFunctional.consecutive w j` with `w j T C` the
-  carried loop of the order `j` on the trivial term of the run on `T` for the single loop `C`, at
-  the trivial field, with the run data pinned by `IsRunData` and `β = historyStepBeta + β^c`.
+  flat trivial label `ℓ₀` at its reference data.  The recovery here holds for any `D`;
+  `ParameterConstants.ChainRun.wordRatio` (`Proof/ConditionalWord.lean`) is the ratio of the run,
+  and `RGConstruction.HasRunRecoveredStepFactorsAt` the predicate with the ratios and the units
+  pinned to the run's.
 * **What the recovery determines.**  It determines `κ_j(C, χ)` loop by loop, not the coefficients:
   `a_{+μ}` is determined only modulo `2πi / p` by the ratios on the torus of period `p`, and adding
   `φ(w) - φ(v)` to `ζ_{v,w}` does not change `B(C)` on any closed loop (the corners of a closed loop
@@ -522,31 +520,32 @@ namespace RGConstruction
 
 variable {N : ℕ} {G : GaugeGroup N} {L : ℕ} [NeZero L]
 
-/-- **The step factors of an RG construction on a loop are recovered from the words** ([WL]
-`eq:recover-step`, `def:step-factor`): for the words `w K ḡ χ j` of the orders `j` of the run at
-the cutoff `K` for the coupling `ḡ` and the character `χ` (`w K ḡ χ j T C` the conditional word of
-the single loop `C` on the torus `T`) and the units `d K ḡ j` of the squares, the factor of every
-step `j + 1` with `1 ≤ j + 1 ≤ K' = K - j_q` (the steps of `RGConstruction.normalisation`) of the
-loop `C` at the level `q` is the step factor recovered from the ratios of the words of the orders
-`j + 1` and `j` (`LoopFunctional.recoveredStepFactor`), the loop being read on the lattice of the
-step `j`, `L^{K-q-j}` times finer (`Loop.refine`).
+/-- **The step factors of an RG construction on a loop are recovered from the word ratios** ([WL]
+`eq:recover-step`, `def:step-factor`): for the ratios `D K ḡ π j` of the conditional words of the
+orders `j + 1` and `j` of the run at the cutoff `K` for the coupling `ḡ` and the representation
+`π` (`D K ḡ π j T C` for the single loop `C` on the torus `T`, read on the lattice of the step `j`;
+for instance `LoopFunctional.consecutive w j` for words `w`) and the units `d K ḡ j` of the
+squares, the factor of every step `j + 1` with `1 ≤ j + 1 ≤ K' = K - j_q` (the steps of
+`RGConstruction.normalisation`) of the loop `C` at the level `q` is the step factor recovered from
+`D K ḡ π j` (`LoopFunctional.recoveredStepFactor`), the loop being read on the lattice of the step
+`j`, `L^{K-q-j}` times finer (`Loop.refine`).
 
-The words `w` and the units `d` are arguments, and the predicate constrains the run only once they
-are pinned to those of [WL]: the conditional words of the orders `j` on the flat trivial label `ℓ₀`
-at the reference data ([WL], the paragraph before `eq:recover-step`), and `d K ḡ j = L⁴ M R_{j-1}`
-in traversals of the order `j - 1`.  [WL] defines the coefficients `μ`, `ζ` explicitly from the
-gases (`eq:line-coefficient`, `eq:corner-coefficient`, `eq:r-coefficients`) and asserts the
-recovery for the loops of the ensembles of `thm:main`.  The recovery fixes `κ_j(C, χ)` exactly,
-which is all that the normalisation uses, but it fixes `μ` and `ζ` only up to
-`a_{±μ} ↦ a_{±μ} ± 2πik/p` and `ζ_{v,w} ↦ ζ_{v,w} + φ(w) - φ(v)` (see the module docstring).  The
-predicate holds for the step coefficients with which the ratios factorise
+The ratios `D` and the units `d` are arguments; `RGConstruction.HasRunRecoveredStepFactorsAt`
+(`Proof/ConditionalWord.lean`) pins them to those of [WL]: the ratios of the conditional words of
+the run on the flat trivial label `ℓ₀` at the reference data ([WL], the paragraph before
+`eq:recover-step`), and `d K ḡ j = L⁴ M R_{j-1}` in traversals of the order `j - 1`.  [WL] defines
+the coefficients `μ`, `ζ` explicitly from the gases (`eq:line-coefficient`,
+`eq:corner-coefficient`, `eq:r-coefficients`) and asserts the recovery for the loops of the
+ensembles of `thm:main`.  The recovery fixes `κ_j(C, χ)` exactly, which is all that the
+normalisation uses, but it fixes `μ` and `ζ` only up to `a_{±μ} ↦ a_{±μ} ± 2πik/p` and
+`ζ_{v,w} ↦ ζ_{v,w} + φ(w) - φ(v)` (see the module docstring).  The predicate holds for the step
+coefficients with which the ratios factorise
 (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`). -/
 def HasRecoveredStepFactorsAt (rg : RGConstruction G L)
-    (w : ℕ → ℝ → (G.carrier → ℂ) → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (K q : ℕ) (gbar : ℝ)
+    (D : ℕ → ℝ → Irrep G → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (K q : ℕ) (gbar : ℝ)
     {n : ℕ} [NeZero n] (C : Loop n) : Prop :=
   ∀ j < K - rg.stoppingIndex gbar q, ∀ π : Irrep G, rg.stepFactor K q gbar j C π =
-    (LoopFunctional.consecutive (w K gbar π.character) j).recoveredStepFactor L
-      (d K gbar (j + 1)) (L ^ (K - q - j) * n)
+    (D K gbar π j).recoveredStepFactor L (d K gbar (j + 1)) (L ^ (K - q - j) * n)
       (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))
 
 end RGConstruction
@@ -555,13 +554,14 @@ namespace FlowData
 
 variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ L b) {N : ℕ} (G : GaugeGroup N)
 
-/-- **The step coefficients are recovered from words which factorise with them** ([WL]
-`eq:recover-step`): if, at every step `j + 1` with `1 ≤ j + 1 ≤ K - j_q` and for every character,
-the ratios of the words of the orders `j + 1` and `j` have the exact factorisation with the
-coefficients per traversal and per corner of the step coefficients `c K ḡ (j + 1) χ` on the squares
-and circuits of the torus of the step `j` (`LoopFunctional.IsFlatFactorisation`) and along the
-dilations of the loop `C` read on that torus (`LoopFunctional.IsFlatOnDilations`), then the RG
-construction of these step coefficients has the step factors recovered from the words on `C`.  So
+/-- **The step coefficients are recovered from word ratios which factorise with them** ([WL]
+`eq:recover-step`): if, at every step `j + 1` with `1 ≤ j + 1 ≤ K - j_q` and for every
+representation, the ratios of the words of the orders `j + 1` and `j` have the exact factorisation
+with the coefficients per traversal and per corner of the step coefficients `c K ḡ (j + 1) χ` of
+its character `χ` on the squares and circuits of the torus of the step `j`
+(`LoopFunctional.IsFlatFactorisation`) and along the dilations of the loop `C` read on that torus
+(`LoopFunctional.IsFlatOnDilations`), then the RG construction of these step coefficients has the
+step factors recovered from the word ratios on `C`.  So
 `RGConstruction.HasRecoveredStepFactorsAt` is not vacuous once [WL] `thm:flat-part` and
 `prop:r-flat-part` hold for the words of the construction.
 
@@ -570,23 +570,23 @@ range of [WL]; it makes the steps `j + 1 ≤ K - j_q` steps above the level `q`,
 read at the level `q` is a loop of the lattice of the step `j`. -/
 theorem hasRecoveredStepFactorsAt_rgConstructionOfSteps
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
-    (w : ℕ → ℝ → (G.carrier → ℂ) → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (hL : 2 ≤ L)
+    (D : ℕ → ℝ → Irrep G → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (hL : 2 ≤ L)
     (hd : ∀ K gbar j, 0 < d K gbar j) {K q : ℕ} {gbar : ℝ}
     (hq : q ≤ (F.rgConstructionOfSteps G c).stoppingIndex gbar q) {n : ℕ} [NeZero n] (C : Loop n)
-    (hw : ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex gbar q, ∀ χ : G.carrier → ℂ,
+    (hD : ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex gbar q, ∀ π : Irrep G,
       ∃ E : LoopFunctional,
-        (LoopFunctional.consecutive (w K gbar χ) j).IsFlatFactorisation L (d K gbar (j + 1))
-          (L ^ (K - q - j) * n) (c K gbar (j + 1) χ).stepMass (c K gbar (j + 1) χ).stepCorner E ∧
-        (LoopFunctional.consecutive (w K gbar χ) j).IsFlatOnDilations L (L ^ (K - q - j) * n)
-          (c K gbar (j + 1) χ).stepMass (c K gbar (j + 1) χ).stepCorner E
+        (D K gbar π j).IsFlatFactorisation L (d K gbar (j + 1)) (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
+        (D K gbar π j).IsFlatOnDilations L (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
-    (F.rgConstructionOfSteps G c).HasRecoveredStepFactorsAt w d K q gbar C := by
+    (F.rgConstructionOfSteps G c).HasRecoveredStepFactorsAt D d K q gbar C := by
   intro j hj π
   have hjq : j < K - q := hj.trans_le (by omega)
   have hp : 3 ≤ L ^ (K - q - j) * n := by
     have h₁ : L ≤ L ^ (K - q - j) := Nat.le_self_pow (by omega) L
     nlinarith [C.two_le_size]
-  obtain ⟨E, hE, hC⟩ := hw j hj π.character
+  obtain ⟨E, hE, hC⟩ := hD j hj π
   rw [hE.recoveredStepFactor_eq hp hL (hd _ _ _) hC, LoopFunctional.flatExponent_refine,
     RGConstruction.stepFactor]
   congr 1
