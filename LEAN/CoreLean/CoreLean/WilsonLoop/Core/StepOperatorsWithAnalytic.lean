@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.StepForm
-import CoreLean.WilsonLoop.Core.StepOperatorsWith
+import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 
 /-!
@@ -112,10 +112,9 @@ theorem analyticAt_gaugeInvariantHessianWith_apply (A : F1) :
   have hP (X : F1) : AnalyticAt ℝ (fun t ↦ X - D0L (aC S) (V t) (φ t X)) p₀ :=
     analyticAt_const.sub (.linearMap_apply_apply (analyticAt_d0L_apply h.analyticAt_config _)
       (hφ X))
-  simp only [gaugeInvariantHessianWith, withPair_U]
+  simp only [gaugeInvariantHessianWith]
   refine analyticAt_symOp_apply _ _ (fun A B ↦ ?_) A
-  simp only [LinearMap.compl₁₂_apply, LinearMap.comp_apply, LinearMap.sub_apply,
-    one_apply_eq_self]
+  simp only [gaugeInvariantHessianFormWith_apply, withPair_U]
   exact .linearMap_apply_apply₂ (β := fun _ ↦ pairForm1 (aC S)) (fun _ _ ↦ analyticAt_const)
     (hP A) (.linearMap_apply_apply (analyticAt_hessLin_apply h.analyticAt_config hG _) (hP B))
 

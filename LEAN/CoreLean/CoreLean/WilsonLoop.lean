@@ -575,6 +575,7 @@ import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.RegularFields
 import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
+import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 import CoreLean.WilsonLoop.Core.RegularStepNearOne
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
@@ -690,7 +691,6 @@ import CoreLean.WilsonLoop.Core.StepMoveField
 import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Core.StepOperators
 import CoreLean.WilsonLoop.Core.StepOperatorsTransport
-import CoreLean.WilsonLoop.Core.StepOperatorsWith
 import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic
 import CoreLean.WilsonLoop.Core.StepOuterFactors
 import CoreLean.WilsonLoop.Core.StepPoint

@@ -41,7 +41,9 @@ other blocks (`cdrazin_apply_eq_of_eqOn`).
   `eq_cdrazin_apply_iff_of_mem`: on an invariant block `W` on which `ΠTΠ` is injective,
   `x = cdrazin Π T y` is the unique `x ∈ W` with `Π x = x` and `Π T x = Π y`.
 * `CoreLean.CompressedInverse.cdrazin_apply_eq_of_eqOn`: two operators which agree on such a block
-  have the same compressed Drazin inverse there.
+  have the same compressed Drazin inverse there; `cinv_apply_eq_cdrazin_apply_of_eqOn`: where
+  `ΠTΠ + 1 - Π` is a unit (`eq_zero_of_isUnit_ckern`), the compressed inverse of `T` is there the
+  compressed Drazin inverse of any operator which agrees with `T` on the block.
 * `CoreLean.CompressedInverse.hdrazin_eq_Hop_of_isUnit`, `Q_hdrazin_of_mem`: `hdrazin` is `Hop`
   where `(Q G Q^*)⁻¹` exists, and `Q H = I` on every block on which `Q G Q^*` is injective.
 * `CoreLean.CompressedInverse.cdrazin_conj_of_compress`, `cdrazin_conj`, `hdrazin_conj`: the
@@ -77,6 +79,14 @@ theorem cdrazin_apply (x : V) : cdrazin P T x = P ((ckern P T).drazinInverse x) 
 inverse.** -/
 theorem cdrazin_eq_cinv_of_isUnit (h : IsUnit (ckern P T)) : cdrazin P T = cinv P T := by
   rw [cdrazin, cinv, Module.End.drazinInverse_of_isUnit _ h]
+
+omit [FiniteDimensional ℂ V] in
+/-- **Where the compressed kernel is a unit, `ΠT` has no kernel on the range of `Π`**: the
+converse of `injective_ckern`. -/
+theorem eq_zero_of_isUnit_ckern (hK : IsUnit (ckern P T)) {x : V} (hx : P x = x)
+    (hTx : P (T x) = 0) : x = 0 := by
+  refine ((Module.End.isUnit_iff _).1 hK).injective ?_
+  rw [ckern_apply, hx, hTx, sub_self, add_zero, map_zero]
 
 /-- **An operator commuting with `Π` and `T` commutes with the compressed Drazin inverse**, as the
 translations of a Bloch decomposition. -/
@@ -207,6 +217,19 @@ theorem cdrazin_apply_eq_of_eqOn {T' : Module.End ℂ V} {W : Submodule ℂ V}
   have h2 := P_cdrazin (T := T) hP y
   have h3 := P_apply_cdrazin_apply_of_mem hP hPW hTW hinj hy
   exact (eq_cdrazin_apply_iff_of_mem hP hPW hT'W hinj' h1 hy).2 ⟨h2, by rw [← heq _ h1 h2, h3]⟩
+
+/-- **A compressed inverse is the compressed Drazin inverse of any operator which agrees with it on
+an invariant subspace**: where `ΠTΠ + 1 - Π` is a unit, and `T'` agrees with `T` after `Π` on the
+compressed vectors of a subspace `W` invariant under `Π`, `T` and `T'`, the compressed inverse of
+`T` and the compressed Drazin inverse of `T'` agree on `W` (`cdrazin_apply_eq_of_eqOn`). -/
+theorem cinv_apply_eq_cdrazin_apply_of_eqOn (hK : IsUnit (ckern P T)) {T' : Module.End ℂ V}
+    {W : Submodule ℂ V}
+    (hPW : ∀ x ∈ W, P x ∈ W) (hTW : ∀ x ∈ W, T x ∈ W) (hT'W : ∀ x ∈ W, T' x ∈ W)
+    (heq : ∀ x ∈ W, P x = x → P (T x) = P (T' x)) {y : V} (hy : y ∈ W) :
+    cinv P T y = cdrazin P T' y := by
+  rw [← cdrazin_eq_cinv_of_isUnit hK]
+  exact cdrazin_apply_eq_of_eqOn hP hPW hTW hT'W heq
+    (fun _ _ hx hTx ↦ eq_zero_of_isUnit_ckern hK hx hTx) hy
 
 end Idem
 
