@@ -770,6 +770,7 @@ import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
 import CoreLean.WilsonLoop.Core.TowerChart
+import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
 import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
@@ -1098,6 +1099,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProdSnd
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
@@ -1224,6 +1226,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ProdSndMap
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre

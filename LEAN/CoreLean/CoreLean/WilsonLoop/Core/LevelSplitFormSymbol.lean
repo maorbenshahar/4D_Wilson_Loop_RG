@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
+import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
 import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
 
@@ -206,19 +207,19 @@ continuous off `p' ≡ 0`, and `s(p')` is positive definite at `p' ≢ 0`.
 
 The expected proof: `s = q F⁻¹ q^*`, `q` the composite of the symbols of the steps at `U = 1`,
 the compressions of `L² Q(1)` (`chainLevelStep_one`, `exists_hasFibreSymbol_chainLevelStep_one`),
-and `F` the symbol of the Feynman operator of the cosets `Δ̃(1)` off the coset `ℤq`,
-`(1 - R₀)^* H (1 - R₀) + σ₀ σ₀^*` with the symbols `H` of `𝐇(1)`
-(`exists_hasFibreSymbol_chainGaugeInvariantHessian_one`), `σ₀` of the gradient of the fine
-lattice and `R₀` of the projection onto its range.  `F(p)` is positive definite at `p ≢ 0`: a
-field of the cell in the kernels of the curl and of the divergence at `p ≢ 0` vanishes, its fine
-momenta `(p + 2πk)/L^{n+1}` all being nonzero modulo `2π`.  `q(p)` is onto at every `p`: the face
-spread is a right inverse of `Q(1)` (`MultiscaleAverages.Qstep_one_faceSpread`, whence
+and `F` the symbol of the Feynman operator of the cosets `Δ̃(1)` off the coset `ℤq`: at `U = 1`
+it is `𝐇(1) + D(1) D(1)ᵀ + Q₀`, the Laplacian of the components off `ℤq`, with the symbol
+`σ₀^* σ₀` on each component (`levelFeynmanSymbol`,
+`isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one`), positive definite at
+`p ≢ 0` (`isPosDef_levelFeynmanSymbol`): a field of the cell in the kernels of the curl and of the
+divergence at `p ≢ 0` vanishes.  `q(p)` is onto at every `p`: the face spread is a right inverse
+of `Q(1)` (`MultiscaleAverages.Qstep_one_faceSpread`, whence
 `surjective_seqComp_chainLevelStep_one`) built from translates of one stencil, so its symbol is a
 right inverse of that of `Q(1)`.  Both facts, and the positivity of `q F⁻¹ q^*`, were checked
 numerically on a two-dimensional analogue of the definitions.
 
-**Sorried**: the symbols of the Feynman operator of the cosets and of the composite of the steps,
-and their positivity and surjectivity, are not formalised. -/
+**Sorried**: the symbol of the composite of the steps and its surjectivity are not formalised,
+nor the symbol of the composite `q F⁻¹ q^*`. -/
 theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j ≤ n + 1) :
     ∃ s : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
       IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
@@ -229,7 +230,8 @@ theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j �
       ∀ p, 0 < momentumDist p →
         (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p) := by
   have _ := @exists_hasFibreSymbol_chainLevelStep_one
-  have _ := @exists_hasFibreSymbol_chainGaugeInvariantHessian_one
+  have _ := @isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one
+  have _ := @isPosDef_levelFeynmanSymbol
   sorry
 
 /-! ### The symbols of the transverse form and of the split -/
