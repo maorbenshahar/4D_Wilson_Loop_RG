@@ -42,11 +42,14 @@ The predicate pins the constants and the stopping index of [WL] (`def:stopping-i
 as the flow of `β_{k+1} + β^c_{k+1}` from the bare coupling ending at `ḡ`, whose inverse squares
 are histories of the tube, with `β_{k+1}` defined from the setting (`eq:beta-definition`,
 `ZeroCouplingSetting.historyStepBeta`); and the step factors `κ_j(C, χ)`, as those recovered from
-the conditional words of the run (`eq:recover-step`), which determine `μ`, `ζ` up to a gauge
-freedom which the normalisation does not see.  The bare coupling is one of the solutions of
+the conditional words of the run (`eq:recover-step`) on every loop of the ensembles of `thm:main`
+(`RGConstruction.IsWLConstruction.isChainLoopAt`), which determine `μ`, `ζ` up to a gauge freedom
+which the normalisation does not see.  The bare coupling is one of the solutions of
 `thm:coupling-flow`, of which [WL] asserts existence, not uniqueness.  Still free, each a debt:
-the coefficients `β^c` of the second family, pinned only by their causality, continuity and bound
-(which `β^c ≡ 0` satisfies; ledger #113), and the numbers of the run data `𝔇` beyond those of
+the coefficients `β^c` of the second family, pinned only by their causality, continuity and the
+profile `E ĝ^{κ₀-4}` of their bound, with `E` existential after the constants (so after `γ`) and
+not tied to `E^c_0`, whereas [WL] `app:constants` fixes `E = C₉ C_δ E^c_0` before `γ` (`β^c ≡ 0`
+satisfies this; ledger #2114, gated by #113), and the numbers of the run data `𝔇` beyond those of
 `ParameterConstants.RunFamily.IsWLRun` and `ParameterConstants.RunFamily.HasTermBounds`.
 
 ## The settings: the order of choice of [WL] Appendix A
@@ -85,8 +88,8 @@ there are constants `PC` of the construction, coefficients `β^c` of the second 
 `sec:lattice-theory`, the Core's `sec:group`), as the typeclasses `[CompactSpace G.carrier]` and
 `[ConnectedSpace G.carrier]`.
 
-What the predicate pins, and what is still free (`β^c`, ledger #113, and some numbers of the run
-data), is in the module docstring. -/
+What the predicate pins, and what is still free (`β^c` up to the profile of its bound, ledger
+#2114, and some numbers of the run data), is in the module docstring. -/
 theorem boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
@@ -100,8 +103,8 @@ theorem boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
       (ZeroCouplingSetting.wlRegime_le_regime G L),
     exists_isWLConstruction_uniformBound_of_window G hsimple Λstar L hΛ hOdd hL]
     with P ⟨CW, hCW, hwin⟩ h
-  obtain ⟨PC, -, βc, 𝔇, rg, hrg, hbound, hcomp, hn⟩ := h CW hCW hwin
-  exact ⟨PC, βc, 𝔇, rg, hrg, RGConstruction.boundAndLimit_of hrg.couplingFlow hbound hcomp, hn⟩
+  exact ((h CW hCW hwin).mono fun _ _ _ _ hrg h ↦
+    ⟨RGConstruction.boundAndLimit_of hrg.couplingFlow h.1 h.2.1, h.2.2⟩).exists_isWLConstruction
 
 /-- **Theorem 1.5 of [WL] and the Nonvanishing proposition for some RG construction**: the
 headline `boundAndLimit` at one setting of `ZeroCouplingSetting.wlRegime`

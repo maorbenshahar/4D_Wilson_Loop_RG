@@ -82,18 +82,18 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.**  For
-a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the settings `P` of the
-construction (`ZeroCouplingSetting.wlRegime`) and for every `C_W ≥ 0` of the one-loop window of
-the coefficients at zero coupling of `P`, there are constants `PC` with this `C_W`, coefficients
-`β^c` of the second family, run data `𝔇` and an RG construction which is the construction of [WL]
-with these data (`RGConstruction.IsWLConstruction`; its existence alone is
-`exists_isWLConstruction_of_window`) and has the estimates below.  This is the statement
-`exists_isWLConstruction_stoppingEstimates_of_window` with, in the place of the estimates at the
-stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms of the
-density `ϱ_{K'}` in the form of the source (`RGConstruction.HasStoppingTermEstimates`): at every
-torus size and level with `m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with
-admissible loops and every `K > j_q`, the renormalised expectation `W_K(𝒞)` is the convex
+/-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.**
+For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the settings `P` of the
+construction (`ZeroCouplingSetting.wlRegime`) and for every `C_W ≥ 0` of the one-loop window of the
+coefficients at zero coupling of `P`, there are constants `PC` with this `C_W`, coefficients `β^c`
+of the second family, run data `𝔇` and an RG construction which is the construction of [WL] with
+these data (`RGConstruction.IsWLConstruction`, `ZeroCouplingSetting.ExistsWLConstruction`; its
+existence alone is `exists_isWLConstruction_of_window`) and has the estimates below.  This is the
+statement `exists_isWLConstruction_stoppingEstimates_of_window` with, in the place of the estimates
+at the stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms
+of the density `ϱ_{K'}` in the form of the source (`RGConstruction.HasStoppingTermEstimates`): at
+every torus size and level with `m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)`
+with admissible loops and every `K > j_q`, the renormalised expectation `W_K(𝒞)` is the convex
 combination `∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the expectations of the normalised dressed loops on the labelled
 terms (`StoppingTerms`, [WL] `thm:stopping-identity`), with the bounds of `lem:term-bound` and
 `prop:large-field-weight` and, for loops of small diameter, the bound of the leading words on `ℓ₀`
@@ -107,8 +107,11 @@ The statements of [WL] which remain in it, by branch of the target proof tree, a
 module docstring.
 
 The construction and its estimates share one existential quantifier, over the data which
-`IsWLConstruction` does not yet determine (`β^c`, ledger #113, and the free numbers of the run
-data): [WL] proves the estimates for its construction, not for every choice of these data, so the
+`IsWLConstruction` does not yet determine: the coefficients `β^c` of the second family (ledger
+#2114, gated by #113), of which only the causality, the continuity and the profile `E ĝ^{κ₀-4}`
+are pinned, with `E` existential after the constants (so after `γ`) and not tied to `E^c_0`,
+whereas [WL] `app:constants` fixes `E = C₉ C_δ E^c_0` before `γ`; and the free numbers of the run
+data.  [WL] proves the estimates for its construction, not for every choice of these data, so the
 statement for every construction with the property would assert more than the source.
 
 The Lean does not pin the labelled terms down: they are existential, not tied to the densities.
@@ -131,10 +134,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      ∃ PC : ParameterConstants L, PC.CW = CW ∧
-        ∃ (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G) (rg : RGConstruction G L),
-          rg.IsWLConstruction PC P βc 𝔇 ∧ rg.HasStoppingTermEstimates Λstar ∧
-            rg.HasTwoRunTermBounds Λstar := by
+      P.ExistsWLConstruction CW fun rg ↦
+        rg.HasStoppingTermEstimates Λstar ∧ rg.HasTwoRunTermBounds Λstar := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
   -- `Proof/Construction.lean`).
@@ -274,6 +275,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @ZeroCouplingSetting.frequently_not_layerCondition_regime
   -- the layer condition is the one the constants of the densities need of a setting
   have _ := @ZeroCouplingSetting.LayerCondition.exists_eMc
+  -- the step factors are the recovered ones on every loop of the ensembles of thm:main: these
+  -- loops are loops of the chain (def:stopping-index, lem:tube-cubes(ii))
+  have _ := @RGConstruction.IsWLConstruction.isChainLoopAt
   sorry
 
 end WilsonLoop
