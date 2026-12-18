@@ -103,18 +103,27 @@ theorem torusLayerPullback_translation (b : Site (S.cellNum (n + 1))) (U : Confi
       (rowsTranslate (isoData_torusFineSymm_translation S e he R n hn b)).toLinearEquiv :=
   lbTransport_idPerm _ _
 
+/-- **The pull-back along the lift of a translation is the translation by the shift of its
+inverse**, read on the fine lattice of the torus (`LatticeSymm.act_bond_eq_config`). -/
+theorem translate_shift_inv_torusFineSymm_translation_eq_act (b : Site (S.cellNum (n + 1)))
+    (U : Config N S.size) :
+    translate U (((torusFineSymm S e he R n hn (LatticeSymm.translation b))⁻¹.shift).cast
+      ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n).symm) =
+      AverageHolo.act ((S.cells (n + 1) hn).liftSymm
+        (LatticeSymm.translation b : LatticeSymm (S.cellNum (n + 1)))).bond U := by
+  rw [torusFineSymm, LatticeSymm.cast_symm_inv_shift, LatticeSymm.act_bond_eq_config]
+  exact (idPerm_config_eq_translate _ U).symm
+
 /-- **A configuration fixed by the lift of a translation is fixed by the translation by the shift of
-its inverse**, read on the fine lattice of the torus (`LatticeSymm.act_bond_eq_config`). -/
+its inverse**, read on the fine lattice of the torus
+(`translate_shift_inv_torusFineSymm_translation_eq_act`). -/
 theorem translate_shift_inv_torusFineSymm_translation {b : Site (S.cellNum (n + 1))}
     {U : Config N S.size}
     (hinv : AverageHolo.act ((S.cells (n + 1) hn).liftSymm
       (LatticeSymm.translation b : LatticeSymm (S.cellNum (n + 1)))).bond U = U) :
     translate U (((torusFineSymm S e he R n hn (LatticeSymm.translation b))⁻¹.shift).cast
-      ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n).symm) = U := by
-  rw [torusFineSymm, LatticeSymm.cast_symm_inv_shift]
-  conv_rhs => rw [← hinv]
-  rw [LatticeSymm.act_bond_eq_config]
-  exact (idPerm_config_eq_translate _ U).symm
+      ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n).symm) = U :=
+  (translate_shift_inv_torusFineSymm_translation_eq_act b U).trans hinv
 
 /-! ### The form of the step -/
 

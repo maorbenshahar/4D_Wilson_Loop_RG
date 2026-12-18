@@ -167,45 +167,36 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} 
 variable [CompactSpace G.carrier] (hr : G.IsLogRadius r)
 
 include hr in
-/-- **The form of the torus data is invariant under the symmetries of `T^{(n+1)}`** (Core
-`def:unit-form`, `lem:permuted-grid-maps` for the operators of `def:unit-form`, `lem:average`(iv),
-`def:grid-maps`(iii), the covariance of the terms in the proof of `prop:polarisation`(ii)): at a
-gauge field `U` with values in `G` at which the loops of `V = V^{(n)}(U)` lie strictly inside the
-ball and the transports read by the form are means, at `U` and at `ĥU`, for every symmetry `h` of
-`T^{(n+1)}`, `Δ^{(n)}_{ĥU}(k^*_V X, k^*_V X') = Δ^{(n)}_U(X, X')`, `k = h.scale L`.  The analogue
-of `unitForm_gauge` (Core `thm:unit-lattice`(iv)).
-
-The source states the covariance of the operators of a step under permuted grid maps at the real
-pairs only (`lem:permuted-grid-maps`; the remark after `def:grid-maps`: at a complex configuration
-the bounds at the plaquettes depend on their orientation), whose loops lie within `r_G/2` of `1`
-(`lem:average-domain`(i)).  The statement takes that regime, the loops of `V` strictly inside the
-ball (`Config.AvgLoopsLtIn`), as `unitQ_pullback` does: the form reads the derivatives of the
-average at `V` (`C̃^{(2)}`, `h`), whose tests of the ball at a bond and at its reversal agree near
-`V` only there.  The meanness at `ĥU` is a hypothesis, as in `gaussianNormalisation_latticeSymm`:
-Lean's condition is not invariant under the permutations of the axes
-(`exists_hasBlockMeanTransports_not_permute`); only the covariance of the operators of the pair
-reads it.
+/-- **The form of the torus data is carried by the pull-backs along the lift of a symmetry of
+`T^{(n+1)}` whenever the operators of the pairs are** (Core `def:unit-form`,
+`lem:permuted-grid-maps`, `lem:average`(iv), `def:grid-maps`(iii)): at a gauge field `U` with
+values in `G` at which the loops of `V = V^{(n)}(U)` lie strictly inside the ball and the
+transports read by the form are means, if the pairs at `U` and at `ĥU` are related by a transport
+(`PairConcrete.Data.Transport`) whose maps on the fine `1`-forms and on the functions on the bonds
+of the layers are the pull-backs `ĥ^*_U` (`torusFinePullback`) and `ĥ` (`torusLayerPullback`),
+then `Δ^{(n)}_{ĥU}(k^*_V X, k^*_V X') = Δ^{(n)}_U(X, X')`, `k = h.scale L`.  Such a transport is
+`transport_torusUnitData_act` for every symmetry (`unitForm_torusUnitData_act`), and
+`transport_torusUnitData_translate` for the translations, at every `ĥU`
+(`unitForm_torusUnitData_liftTranslation`).
 
 The proof, as for `unitForm_gauge`, carries each term of `eq:unit-form` to itself
-(`unitForm_apply_map`), with the pull-back `ĥ` of the functions on the bonds of the layers at the
-averages `M^j(U)` (`torusLayerPullback`) and the pull-back `ĥ^*_U` of the `1`-forms of the fine
-lattice (`torusFinePullback`): the pairings are preserved (`pairLB_torusLayerPullback`,
+(`unitForm_apply_map`): the pairings are preserved (`pairLB_torusLayerPullback`,
 `pairForm1_current_torusUnitData_act`), the embedding intertwines `k^*_V` and `ĥ`
 (`embed_torusUnitData_act`), the operators `(Q G_1 Q^*)^{-1} - 𝖺` and `H_1` of the pair at `ĥU` are
-the conjugates of those at `U` (`blockOperator_torusUnitData_act`, `H1_torusUnitData_act`), the
+the conjugates of those at `U` (`Data.Transport.blockOperator_eq`, `Data.Transport.H1_eq`), the
 maps `C̃^{(2)}` and `h` of the unit lattice are covariant (`unitC2H_torusUnitData_act`) and
-`𝐆^{(2)}` is invariant (`unitGaugeForm_pullback`).  The operators of the pair are covariant
-(`transport_torusUnitData_act`) because their inputs are: the averages `Q'`, `Q`, `𝖢^{(2)}` of the
-pair are carried by the pull-backs (`averagesTransport_torusUnitData_act`, from
-`SignedPerm.averagesTransport_of_hasMeanTransports`), and so is the compressed Hessian at the
-gauge field `U` (`SignedPerm.piF1_hessLin_isoForm_of_mem_lieCStabilizer`, from the expansion of
-the action along `e^{isaA}U`, `SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer`). -/
-theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
+`𝐆^{(2)}` is invariant (`unitGaugeForm_pullback`). -/
+theorem unitForm_torusUnitData_act_of_transport {U : Config N S.size}
+    (hU : LatticeKappa.IsGField G U)
     (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
-    (h : LatticeSymm (S.cellNum (n + 1)))
-    (hd' : (torusUnitData hG S e he R r n hn
-      (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).HasMeanTransports)
+    (h : LatticeSymm (S.cellNum (n + 1))) {e₀ eB}
+    (ht : PairConcrete.Data.Transport (S := torusOldSeq S e he R n hn) hG
+      (torusUnitData hG S e he R r n hn U).pair
+      (torusUnitData hG S e he R r n hn
+        (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).pair
+      e₀ (torusFinePullback S e he R n hn h U).toLinearEquiv eB
+      (torusLayerPullback S e he R r n hn h U))
     (X X' : Form1 N (S.L * S.cellNum (n + 1))) :
     unitForm hG (torusUnitData hG S e he R r n hn
         (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U))
@@ -226,13 +217,13 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
     · rw [one_mul]
       exact pairLB_torusLayerPullback h U f g
     · rw [one_smul]
-      exact blockOperator_torusUnitData_act hG hr hU hd h hd'
+      exact ht.blockOperator_eq
     · rw [one_smul]
       exact embed_torusUnitData_act hG h U B
   · -- the second term: the current pairing, `H_1` and `h C̃^{(2)}` are carried by the pull-backs
     refine unitFormCurrent_apply_map hG (d := d) (d' := d') φ
       (torusLayerPullback S e he R r n hn h U) (torusFinePullback S e he R n hn h U).toLinearEquiv
-      (c₁ := 1) (c₂ := 1) (fun A ↦ ?_) (H1_torusUnitData_act hG hr hU hd h hd')
+      (c₁ := 1) (c₂ := 1) (fun A ↦ ?_) ht.H1_eq
       (fun B B' ↦ ?_) (by norm_num) B B'
     · rw [one_mul]
       exact pairForm1_current_torusUnitData_act hG hU h A
@@ -245,6 +236,49 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
     rw [show d'.gaugeSites = univ from gaugeSites_torusUnitData hG _,
       show d.gaugeSites = univ from gaugeSites_torusUnitData hG _, hcfg]
     exact unitGaugeForm_pullback h (fun _ ↦ by simp only [mem_univ]) hgs B B'
+
+include hr in
+/-- **The form of the torus data is invariant under the symmetries of `T^{(n+1)}`** (Core
+`def:unit-form`, `lem:permuted-grid-maps` for the operators of `def:unit-form`, `lem:average`(iv),
+`def:grid-maps`(iii), the covariance of the terms in the proof of `prop:polarisation`(ii)): at a
+gauge field `U` with values in `G` at which the loops of `V = V^{(n)}(U)` lie strictly inside the
+ball and the transports read by the form are means, at `U` and at `ĥU`, for every symmetry `h` of
+`T^{(n+1)}`, `Δ^{(n)}_{ĥU}(k^*_V X, k^*_V X') = Δ^{(n)}_U(X, X')`, `k = h.scale L`.  The analogue
+of `unitForm_gauge` (Core `thm:unit-lattice`(iv)).
+
+The source states the covariance of the operators of a step under permuted grid maps at the real
+pairs only (`lem:permuted-grid-maps`; the remark after `def:grid-maps`: at a complex configuration
+the bounds at the plaquettes depend on their orientation), whose loops lie within `r_G/2` of `1`
+(`lem:average-domain`(i)).  The statement takes that regime, the loops of `V` strictly inside the
+ball (`Config.AvgLoopsLtIn`), as `unitQ_pullback` does: the form reads the derivatives of the
+average at `V` (`C̃^{(2)}`, `h`), whose tests of the ball at a bond and at its reversal agree near
+`V` only there.  The meanness at `ĥU` is a hypothesis, as in `gaussianNormalisation_latticeSymm`:
+Lean's condition is not invariant under the permutations of the axes
+(`exists_hasBlockMeanTransports_not_permute`); only the covariance of the operators of the pair
+reads it (`transport_torusUnitData_act`; for the translations it is not needed,
+`unitForm_torusUnitData_liftTranslation`).
+
+The terms are carried to each other as in `unitForm_torusUnitData_act_of_transport`, the operators
+of the pair being covariant (`transport_torusUnitData_act`) because their inputs are: the
+averages `Q'`, `Q`, `𝖢^{(2)}` of the pair are carried by the pull-backs
+(`averagesTransport_torusUnitData_act`, from `SignedPerm.averagesTransport_of_hasMeanTransports`),
+and so is the compressed Hessian at the gauge field `U`
+(`SignedPerm.piF1_hessLin_isoForm_of_mem_lieCStabilizer`, from the expansion of the action along
+`e^{isaA}U`, `SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer`). -/
+theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
+    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
+    (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
+    (h : LatticeSymm (S.cellNum (n + 1)))
+    (hd' : (torusUnitData hG S e he R r n hn
+      (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).HasMeanTransports)
+    (X X' : Form1 N (S.L * S.cellNum (n + 1))) :
+    unitForm hG (torusUnitData hG S e he R r n hn
+        (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U))
+        ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X)
+        ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X') =
+      unitForm hG (torusUnitData hG S e he R r n hn U) X X' :=
+  unitForm_torusUnitData_act_of_transport hG hr hU hl hd h
+    (transport_torusUnitData_act hG hr hU hd h hd') X X'
 
 end Torus
 

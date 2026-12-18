@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
 import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
+import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
 
@@ -42,10 +43,11 @@ fine lattice is the translation by `towerCentreHom 0 a` of the configuration rea
   read on the fine lattice (`UnitFormData.blochLogNormalisation_gauge`; the values of the gauge
   transformation at the sites of the levels are translation covariant,
   `Scales.unitGauge_add_scaleSite`).
-* Sorried, the inputs which are not yet in the library:
-  `levelBlochLogNormalisation_liftTranslate` (the restrictions of `log Z^{(j)}` to the blocks are
-  invariant under the translations), `eventually_levelLandauConfig_adField` (the configuration in
-  the Landau gauge is covariant under the constant gauge transformations) and
+* `ZeroCouplingSetting.levelBlochLogNormalisation_liftTranslate`: the restrictions of
+  `log Z^{(j)}` to the blocks are invariant under the lifts of the translations
+  (`blochLogNormalisation_torusUnitData_liftTranslation`).
+* Sorried, the inputs which are not yet in the library: `eventually_levelLandauConfig_adField`
+  (the configuration in the Landau gauge is covariant under the constant gauge transformations) and
   `eventually_stepTransportsGood_levelLandauConfig` (the steps of the levels read means near `0`).
 
 ## References
@@ -210,32 +212,42 @@ theorem levelBlochCurrentTerm_liftTranslate {n m : ℕ}
 
 /-- **The restriction of `log Z^{(j)}` to a block is invariant under the lifts of the translations
 of `T^{(j+1)}`** (Supplement `S-sec:symbols`, "Cosets"; Step 2 of `S-prop:one-loop-window`): at a
-gauge field `U` with values in `G` whose data of the step are in the real regime.
+gauge field `U` with values in `G` in the domain of the form of the step (the loops of
+`V^{(j)}(U)` strictly inside the ball and the transports read by the form means, Core
+`def:unit-form`, `lem:average-domain`).
 
-The hypotheses `hU` and `hR` are not in the source, and are not expected to be needed: a
-translation acts on the data by a pure shift.  They are those of the covariance of the data of the
-step under the symmetries of the lattice as upstream's library and ours prove it now
-(`config_torusUnitData_act`, `unitForm_torusUnitData_act`, which read the transports as means), and
-are to be dropped once the statement is proved (tentative).
+The lift of the translation by `a` is the pull-back along the lift of the translation by `-a`
+(`CubeGrid.liftSymm_inv`, `LatticeSymm.translation_inv`), at which the data of the step have the
+translated average and the pulled-back form, so that the maps of the central bonds and the forms
+`Γ` at the two configurations are conjugate by translations, which commute with `T_p`
+(`blochLogNormalisation_torusUnitData_liftTranslation`).
 
-**Sorried.**  The planned proof: the data of the step at the moved configuration are the
-pull-backs of those at `U` along the translation of `T^{(j+1)}` (`config_torusUnitData_act`,
-`unitForm_torusUnitData_act`), so that the central map and the form `Γ` on the star bonds at the
-moved configuration are conjugate to those at `U` by the translation of the functions on the bonds,
-which commutes with `T_p`; the determinant of a Bloch block and the Gaussian integral on it are
-invariant under such a conjugation.  Not yet in the library: the two-data form of
-`centralMap_coarseRep` and `starGammaOf_commute_starRep` (the pull-back of the maps between two
-data, not only the invariance of invariant data). -/
+The hypothesis `hU` is not in the source: the source's configurations take their values in `G`
+throughout, and the average of the step is that of a gauge field with values in `G`
+(`config_torusUnitData_act`).  `hl` and `hd` are the domain of the form of the step, in which the
+data of the step are defined; they replace the real regime of the data, which the statement took
+before it was proved.  The statement is expected to hold without `hU`, `hl` and `hd`, a translation
+acting on the data by a pure shift; the proof reads the form through its formula, which needs them
+(`unitForm_torusUnitData_act_of_transport`; tentative). -/
 theorem levelBlochLogNormalisation_liftTranslate {n m j : ℕ} (hj : j ≤ n)
     (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
     (a : Site ((P.chainScales n m).cellNum (j + 1))) {U : Config N (P.chainScales n m).size}
     (hU : LatticeKappa.IsGField G U)
-    (hR : (P.levelUnitData n m j hj U).IsRealRegime G.lieInput_of_compactSpace)
+    (hl : (P.levelUnitData n m j hj U).config.AvgLoopsLtIn P.r (P.chainScales n m).L)
+    (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
     (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     P.levelBlochLogNormalisation n m j hj φ ψ₀
         (P.liftTranslate n m (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩) a U) O =
       P.levelBlochLogNormalisation n m j hj φ ψ₀ U O := by
-  sorry
+  have e : P.liftTranslate n m (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩) a U =
+      AverageHolo.act (((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)).liftSymm
+        (LatticeSymm.translation (-a))).bond U := by
+    rw [liftTranslate, ← CubeGrid.liftSymm_inv]
+    exact congrArg (fun h ↦ AverageHolo.act (CubeGrid.liftSymm _ h).bond U)
+      (LatticeSymm.translation_inv a)
+  rw [e]
+  exact blochLogNormalisation_torusUnitData_liftTranslation G.lieInput_of_compactSpace
+    P.isLogRadius hU hl hd (-a) φ ψ₀ _ _ O
 
 /-! ### The levels at a gauge transform -/
 
