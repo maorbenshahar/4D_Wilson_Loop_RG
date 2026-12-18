@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BoxTests
 import CoreLean.WilsonLoop.Core.HistoryFactor
 import CoreLean.WilsonLoop.Core.ROperationMean
+import CoreLean.WilsonLoop.Core.StepTermMonotone
 
 /-!
 # The factor which the step and the `𝐑`-operation carry — [WL] `eq:carried-step`
@@ -33,6 +34,9 @@ It also chooses the step data of the construction for a density, when there are 
 * `Density.stepFactor`, `Density.stepOptFactor`: the factor which the step carries to the new
   terms ([WL] `eq:carried-step`); `Density.rOperationMeanFactor`: the factor which the
   `𝐑`-operation carries, the factor at the base point.
+* `CoreTerm.StepFactorHyp`, `Density.StepData.FactorHyp`: the clauses of the hypotheses of
+  `lem:step-term` with which the step carries a bounded factor; they do not ask the regularity of
+  the data, and hold at the order `0`.
 * `CoreTerm.HasBoxTests`: the integrand carries the tests of the cubes of `𝗌_n` outside
   `W_{n-1}^{∼4}` in the small and old components, the premise of Core `lem:box-tests`.
 
@@ -40,7 +44,12 @@ It also chooses the step data of the construction for a density, when there are 
 
 * `DensityTerm.ComponentForm.IsStepGaugeInvariant.mulIntegrand`: the invariance of `Φ W` of the
   step identity follows from those of `Φ` and of `W` ([WL], the proof of `prop:step-identity`).
-* `CoreTerm.StepTermHyp.newStepIntegrandMul_eq_zero`: the new terms of a positive term with a
+* `CoreTerm.StepFactorHyp.norm_newStepIntegrandMul_le`, `Density.norm_stepFactor_le`: **[WL]
+  `prop:step-identity`, `|𝖨⟨F⟩| ≤ sup |F| · 𝖨`**: the new term of a positive term with a factor
+  `‖W‖ ≤ B` is at most `B` times the new term of the term, and the factor which the step carries
+  is bounded by `B` (`HistoryTests.StepIdentitySetting.norm_stepTermIntegrand_mul_le`,
+  `Core/StepTermMonotone.lean`).
+* `CoreTerm.StepFactorHyp.newStepIntegrandMul_eq_zero`: the new terms of a positive term with a
   bounded factor vanish where those of the term do ([WL], the proof of `prop:step-identity`: "the
   inner integral is positive").
 * `CoreTerm.newStepTerm_mulIntegrand`, `Density.step_mulIntegrand`: **[WL] `eq:carried-step`**,
@@ -164,24 +173,80 @@ variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
   {eMc : ℕ} {hk : n < C.k} {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk}
   {t' : ℝ≥0∞} {W : t.Field → ℂ} (hW : Measurable W)
 
+variable (t c T) in
+/-- **The hypotheses of `lem:step-term` with which the step carries a bounded factor** ([WL]
+`prop:step-identity`, `eq:carried-step`): `Φ` is bounded, the numbers satisfy the hypotheses of
+`prop:boundary-change`, `Λ_n ⊆ W(Ω_{n+1})` for every region, and `ϑ_n ≤ (π/2) C₁₂ ε_n`.  These are
+the clauses of `StepTermHyp` which the bound `|𝖨⟨F⟩| ≤ sup |F| 𝖨` and the identity
+`T(W ϱ) = ⟨F⟩ T ϱ` use (`StepTermHyp.toStepFactorHyp`).  They do not ask the regularity of the
+data (`StepTermHyp.dataRegular`), and so they hold at the order `0` as well, where the data `V₀` of
+`ϱ₀` need not be regular (ledger #891). -/
+structure StepFactorHyp : Prop where
+  /-- `Φ` is bounded. -/
+  bounded : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M
+  /-- The numbers satisfy the hypotheses of `prop:boundary-change`. -/
+  boundaryChange : ∃ B : BoundaryChangeConstants,
+    K.IsBoundaryChangeConstants hr hG eMc O B ∧ c.historyTests.BoundaryChangeNumbers B O n T.ε
+  /-- `Λ_n ⊆ W(Ω_{n+1})` for every region. -/
+  Λ_subset : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites
+  /-- `ϑ_n ≤ (π/2) C₁₂ ε_n`. -/
+  ϑ_le : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)
+
+/-- The hypotheses of `lem:step-term` contain those with which the step carries a factor. -/
+theorem StepTermHyp.toStepFactorHyp (h : t.StepTermHyp c f T t') : t.StepFactorHyp c T :=
+  ⟨h.bounded, h.boundaryChange, h.Λ_subset, h.ϑ_le⟩
+
+/-- Under the hypotheses with which the step carries a factor, the integrand of every new term is
+Borel (`measurable_stepTermIntegrand`). -/
+theorem StepFactorHyp.measurable (h : t.StepFactorHyp c T) (hT : T.HasReferenceFamilies)
+    (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
+    (Λ : Finset (C.r (n + 1) hk).Idx) :
+    Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) :=
+  have ⟨_, hB, hN⟩ := h.boundaryChange
+  t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (h.Λ_subset Ω)
+
+/-- **[WL] `prop:step-identity`: the new term of a positive term with a bounded factor is bounded by
+the new term of the term times the bound of the factor** ("The inner integral is positive, being
+the exponential of the sum of Core, `eq:inner-background`, and by the definition of the expectation
+the inner integral with the factor `F` equals `𝖨⟨F⟩`", so that `|𝖨⟨F⟩| ≤ sup |F| · 𝖨`): under the
+hypotheses with which the step carries a factor (`StepFactorHyp`), for a factor with `‖W‖ ≤ B`,
+the integrand of the new term of the term with the factor is at most `B` times that of the new
+term, in norm (`StepIdentitySetting.norm_stepTermIntegrand_mul_le` at the fibre, `Φ` being
+nonnegative, `reducedIntegrand_nonneg`, bounded and Borel). -/
+theorem StepFactorHyp.norm_newStepIntegrandMul_le (h : t.StepFactorHyp c T)
+    (hT : T.HasReferenceFamilies) (ht : t.IsPositive) {B : ℝ} (hWb : ∀ x, ‖W x‖ ≤ B)
+    (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (Λ : Finset (C.r (n + 1) hk).Idx)
+    (y : t.stepTermField c f T Ω R Λ) :
+    ‖t.newStepIntegrandMul c f T hT Ω R t' Λ W y‖ ≤
+      B * ‖(t.newStepTerm c f T hT Ω R t' Λ).integrand y‖ := by
+  have hB : 0 ≤ B := (norm_nonneg _).trans (hWb (t.stepTermBase c f T Ω R Λ y))
+  unfold newStepIntegrandMul
+  split_ifs
+  · have e : (t.newStepTerm c f T hT Ω R t' Λ).integrand y =
+        t.stepTermIntegrand c f T hT Ω R t' Λ y := by
+      exact (integrand_newStepTerm t c f T hT Ω R t' Λ y).trans
+        (ite_eq_left (h.measurable hT Ω R Λ))
+    rw [e]
+    obtain ⟨M, hM⟩ := h.bounded
+    exact StepIdentitySetting.norm_stepTermIntegrand_mul_le h.ϑ_le
+      (fun _ ↦ reducedIntegrand_nonneg ht _) (f.measurable_fibreReducedIntegrand_right c _)
+      ⟨M, fun _ ↦ hM _⟩ fun _ ↦ hWb _
+  · rw [norm_zero]
+    exact mul_nonneg hB (norm_nonneg _)
+
 /-- **The new terms of a positive term with a bounded factor vanish where those of the term do**
-([WL], the proof of `prop:step-identity`: "The inner integral is positive, being the exponential
-of the sum of Core, `eq:inner-background`, and by the definition of the expectation the inner
-integral with the factor `F` equals `𝖨⟨F⟩`"): under the hypotheses of `lem:step-term`, at a field
-of a new term at which its integrand vanishes, the integrand of the new term of the term with the
-factor vanishes.  Either an outer factor of the new term vanishes, which the new term of the term
-with the factor carries as well, or the integral over the inner variable of a nonnegative
-function, bounded on the bounded domain of the fluctuation field, vanishes; then the function
-vanishes almost everywhere, and so does its product with the bounded factor.  `sorry`: the
-integrability over the inner variable at a fixed outer variable is not yet stated (the bound of
-`integrableOn_fluctFactor` on the compact slice of the domain). -/
-theorem StepTermHyp.newStepIntegrandMul_eq_zero (h : t.StepTermHyp c f T t')
+([WL], the proof of `prop:step-identity`; `StepFactorHyp.norm_newStepIntegrandMul_le`): under the
+hypotheses with which the step carries a factor, at a field of a new term at which its integrand
+vanishes, the integrand of the new term of the term with the factor vanishes. -/
+theorem StepFactorHyp.newStepIntegrandMul_eq_zero (h : t.StepFactorHyp c T)
     (hT : T.HasReferenceFamilies) (ht : t.IsPositive) (hWb : ∃ B, ∀ x, ‖W x‖ ≤ B)
     (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (Λ : Finset (C.r (n + 1) hk).Idx)
     {y : t.stepTermField c f T Ω R Λ}
     (hy : (t.newStepTerm c f T hT Ω R t' Λ).integrand y = 0) :
     t.newStepIntegrandMul c f T hT Ω R t' Λ W y = 0 := by
-  sorry
+  obtain ⟨B, hB⟩ := hWb
+  exact norm_le_zero_iff.1 ((h.norm_newStepIntegrandMul_le hT ht hB Ω R Λ y).trans_eq
+    (by rw [hy, norm_zero, mul_zero]))
 
 variable (t c f T)
 
@@ -203,9 +268,9 @@ theorem newStepTerm_mulIntegrand_eq_withIntegrand (hT : T.HasReferenceFamilies)
 variable {t c f T} in
 /-- **[WL] `eq:carried-step` on a term: the new term of the term with the factor `W` is the new
 term times the factor `⟨F⟩` which the step carries** (`ExpansionTerm.divIntegrand`, the quotient
-of the two new terms), for a positive term with a bounded factor under the hypotheses of
-`lem:step-term` (`StepTermHyp.newStepIntegrandMul_eq_zero`). -/
-theorem newStepTerm_mulIntegrand {t' : ℝ≥0∞} (h : t.StepTermHyp c f T t')
+of the two new terms), for a positive term with a bounded factor under the hypotheses with which
+the step carries a factor (`StepFactorHyp.newStepIntegrandMul_eq_zero`). -/
+theorem newStepTerm_mulIntegrand {t' : ℝ≥0∞} (h : t.StepFactorHyp c T)
     (hT : T.HasReferenceFamilies) (ht : t.IsPositive) (hWb : ∃ B, ∀ x, ‖W x‖ ≤ B)
     (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
     (Λ : Finset (C.r (n + 1) hk).Idx) :
@@ -288,6 +353,18 @@ theorem couplings_stepOpt (σ : Option (ϱ.StepData c hk)) :
 
 /-! ### The factor which the step carries -/
 
+variable {ϱ} in
+/-- **The hypotheses with which the step carries a bounded factor, at every term**
+(`CoreTerm.StepFactorHyp`): the clauses of `StepData.Hyp` which `T(W ϱ) = ⟨F⟩ T ϱ` and
+`|⟨F⟩| ≤ sup |F|` use (`StepData.Hyp.factorHyp`). -/
+def StepData.FactorHyp (σ : ϱ.StepData c hk) : Prop :=
+  ∀ i, (ϱ.term i).StepFactorHyp c (σ.setting i)
+
+variable {ϱ} in
+/-- The hypotheses of `lem:step-term` contain those with which the step carries a factor. -/
+theorem StepData.Hyp.factorHyp {σ : ϱ.StepData c hk} (h : σ.Hyp) : σ.FactorHyp :=
+  fun i ↦ (h i).toStepFactorHyp
+
 variable {ϱ} (W : ∀ i, (ϱ.term i).Field → ℂ)
 
 /-- **The factor which the step carries to the new terms** ([WL] `prop:step-identity`,
@@ -329,13 +406,41 @@ theorem measurable_stepOptFactor :
 theorem stepOptFactor_some (σ : ϱ.StepData c hk) : stepOptFactor W (some σ) = stepFactor W σ :=
   rfl
 
+/-- **The factor which the step carries is bounded by the bound of the factor** ([WL]
+`prop:step-identity`: `⟨F⟩` is an expectation, `|⟨F⟩| ≤ sup |F|`), for a positive density under the
+hypotheses with which the step carries a factor
+(`CoreTerm.StepFactorHyp.norm_newStepIntegrandMul_le`; off the support of the new term the factor
+is `0`). -/
+theorem norm_stepFactor_le {σ : ϱ.StepData c hk} (h : σ.FactorHyp)
+    (hpos : ϱ.toDensityExpansion.IsPositive) {B : ϱ.Index → ℝ} (hWb : ∀ i x, ‖W i x‖ ≤ B i)
+    (p : (ϱ.step σ).Index) (y : ((ϱ.step σ).term p).Field) : ‖stepFactor W σ p y‖ ≤ B p.1 := by
+  by_cases hy : ((ϱ.step σ).term p).integrand y = 0
+  · have h0 : stepFactor W σ p y = 0 := ExpansionTerm.divIntegrand_of_integrand_eq_zero hy
+    rw [h0, norm_zero]
+    exact (norm_nonneg _).trans (hWb p.1 (CoreTerm.stepTermBase (ϱ.term p.1) c
+      (σ.componentForm p.1) (σ.setting p.1) p.2.1 p.2.2.1 p.2.2.2 y))
+  · have key := (h p.1).norm_newStepIntegrandMul_le (t' := σ.threshold)
+      (σ.hasReferenceFamilies p.1) (hpos p.1) (hWb p.1) p.2.1 p.2.2.1 p.2.2.2 y
+    rw [← integrand_mul_stepFactor W σ p hy, norm_mul, mul_comm (B p.1)] at key
+    exact le_of_mul_le_mul_left key (norm_pos_iff.2 hy)
+
+/-- **The factor of the step with optional data is bounded by the bound of the factor**, if the
+data satisfy the hypotheses with which the step carries a factor (`norm_stepFactor_le`). -/
+theorem norm_stepOptFactor_le {o : Option (ϱ.StepData c hk)} (h : ∀ σ ∈ o, σ.FactorHyp)
+    (hpos : ϱ.toDensityExpansion.IsPositive) {B : ℝ} (hWb : ∀ i x, ‖W i x‖ ≤ B)
+    (p : (ϱ.stepOpt o).Index) (y : ((ϱ.stepOpt o).term p).Field) :
+    ‖stepOptFactor W o p y‖ ≤ B := by
+  cases o with
+  | none => exact p.elim
+  | some σ => exact norm_stepFactor_le W (h σ rfl) hpos (B := fun _ ↦ B) hWb p y
+
 variable {W} (hW : ∀ i, Measurable (W i))
 
 /-- **[WL] `eq:carried-step`: the step of the density with the factor `W`, with the data of the
 density, is the step of the density times the factor `⟨F⟩` which the step carries**
 (`CoreTerm.newStepTerm_mulIntegrand` at every term), for a positive density and bounded factors
-under the hypotheses of `lem:step-term`. -/
-theorem step_mulIntegrand {σ : ϱ.StepData c hk} (h : σ.Hyp)
+under the hypotheses with which the step carries a factor. -/
+theorem step_mulIntegrand {σ : ϱ.StepData c hk} (h : σ.FactorHyp)
     (hpos : ϱ.toDensityExpansion.IsPositive) (hWb : ∀ i, ∃ B, ∀ x, ‖W i x‖ ≤ B) :
     (ϱ.mulIntegrand W hW).step (σ.mulIntegrand W hW) =
       (ϱ.step σ).mulIntegrand (stepFactor W σ) (measurable_stepFactor W σ) := by

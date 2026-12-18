@@ -701,6 +701,7 @@ import CoreLean.WilsonLoop.Core.StepTermExchange
 import CoreLean.WilsonLoop.Core.StepTermIdentity
 import CoreLean.WilsonLoop.Core.StepTermIntegrable
 import CoreLean.WilsonLoop.Core.StepTermIntegrand
+import CoreLean.WilsonLoop.Core.StepTermMonotone
 import CoreLean.WilsonLoop.Core.StepTermSum
 import CoreLean.WilsonLoop.Core.StepTests
 import CoreLean.WilsonLoop.Core.StepTestsPass

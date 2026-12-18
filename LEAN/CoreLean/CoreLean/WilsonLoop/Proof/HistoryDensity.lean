@@ -87,7 +87,7 @@ identities: `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`) a
   (`Density.rOperationMeanFactor`).  That this is `𝐑 F T N_n` is
   `complexIntegral_numeratorDensity_succ`: it rests on the new terms of a positive term with a
   bounded factor vanishing where those of the term do
-  (`CoreTerm.StepTermHyp.newStepIntegrandMul_eq_zero`).  `N_n` is defined for every history; [WL]
+  (`CoreTerm.StepFactorHyp.newStepIntegrandMul_eq_zero`).  `N_n` is defined for every history; [WL]
   forms it along the flow, where `∫ N_n = ∫ W_𝒞 ϱ₀`.
 * **The carried loop is not yet the dressed loop.**  The quotient `carriedLoop` is the factor of
   the terms of `N_n` which the operations produce; [WL] `def:dressed-loop` is the form
@@ -230,9 +230,10 @@ theorem measurable_nextFactor (ϱ : Density C G n) (W : ∀ i, (ϱ.term i).Field
 carried factor, as complex measures** (`Density.step_mulIntegrand`,
 `Density.mulIntegrand_mulFactor`, `Density.complexIntegral_rOperationMean_mulIntegrand`): the step
 of the density with the factor `W` made with the step data of `ϱ`, for a positive density with
-bounded factors under the hypotheses of `lem:step-term`. -/
+bounded factors under the hypotheses with which the step carries a factor
+(`Density.StepData.FactorHyp`). -/
 theorem complexIntegral_next_mulIntegrand {ϱ : Density C G n} {hk : n < C.k}
-    {σ : ϱ.StepData 𝔇.c hk} (hσ : 𝔇.stepData ϱ hk = some σ) (h : σ.Hyp)
+    {σ : ϱ.StepData 𝔇.c hk} (hσ : 𝔇.stepData ϱ hk = some σ) (h : σ.FactorHyp)
     (hpos : ϱ.toDensityExpansion.IsPositive) {W : ∀ i, (ϱ.term i).Field → ℂ}
     (hW : ∀ i, Measurable (W i)) (hWb : ∀ i, ∃ B, ∀ x, ‖W i x‖ ≤ B) (a : ℝ)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (f : GField G (C.cellNum (n + 1)) → E) :
@@ -567,12 +568,13 @@ theorem carriedLoop_succ (n : ℕ) (h : n + 1 ≤ S.k)
 `eq:carried-step`; Supplement `S-prop:ensemble-operation`): as complex measures, the numerator of
 the order `n + 1` is the image of the numerator of the order `n` under the operations of the
 construction, the step made with the step data `σ` of `ϱ^h_n` (`Density.StepData.mulIntegrand`),
-for a bounded carried loop under the hypotheses of `lem:step-term`
-(`RunData.complexIntegral_next_mulIntegrand`; `ϱ^h_n` is positive, `isPositive_historyDensity`). -/
+for a bounded carried loop under the hypotheses with which the step carries a factor
+(`Density.StepData.FactorHyp`; `RunData.complexIntegral_next_mulIntegrand`; `ϱ^h_n` is positive,
+`isPositive_historyDensity`). -/
 theorem complexIntegral_numeratorDensity_succ (n : ℕ) (h : n + 1 ≤ S.k)
     {σ : (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).StepData 𝔇.c h}
     (hσ : 𝔇.stepData (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)) h = some σ)
-    (hσh : σ.Hyp)
+    (hσh : σ.FactorHyp)
     (hWb : ∀ i, ∃ B, ∀ y, ‖S.carriedLoop 𝔇 β x W hW n (Nat.le_of_succ_le h) i y‖ ≤ B)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (f : GField G (S.cubeSystem.cellNum (n + 1)) → E) :
