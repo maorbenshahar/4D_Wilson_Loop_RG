@@ -859,6 +859,7 @@ import CoreLean.WilsonLoop.Core.WeightedPairingStar
 import CoreLean.WilsonLoop.Core.WindowCosetTerm
 import CoreLean.WilsonLoop.Core.WindowIdentity
 import CoreLean.WilsonLoop.Core.WindowLevelLift
+import CoreLean.WilsonLoop.Core.WindowLevelOmitted
 import CoreLean.WilsonLoop.Core.WindowLift
 import CoreLean.WilsonLoop.Core.WindowLimit
 import CoreLean.WilsonLoop.Core.WordExpansionOrderZero

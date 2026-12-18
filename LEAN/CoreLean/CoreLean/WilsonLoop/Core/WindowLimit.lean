@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
 import CoreLean.WilsonLoop.Core.WindowCosetTerm
+import CoreLean.WilsonLoop.Core.WindowLevelOmitted
 import CoreLean.WilsonLoop.Core.WindowLift
 
 /-!
@@ -41,7 +42,7 @@ of the source.
   `tendsto_topWindowSymbol`.
 * `ZeroCouplingSetting.exists_windowCurrentTerm_symbol_sub_symbolForm_le`: one term of the current,
   read on its level (`S-lem:level-lift`(iv), `S-lem:infinite-volume`), from the lift and the
-  convergence at the aliases of `Core/WindowLevelLift.lean`.
+  convergence at the aliases of `Core/WindowLevelOmitted.lean`.
 * `ZeroCouplingSetting.exists_windowCurrent_symbol_sub_currentTotalForm_le`: the current, the sum
   over the levels.
 * `ZeroCouplingSetting.exists_windowBareFunctional_symbol_sub_symbolForm_le`: the bare part, read
@@ -60,7 +61,7 @@ of the source.
   of the functional of the level on the cosets of `p` (the lift); at the aliases `p + l` these
   symbols omit, besides `ℤ(p + l)`, a set of points of the level independent of `m` (Step 2), so
   that only in the limit are they the symbol of the level.  The steps are the named statements of
-  `Core/WindowLevelLift.lean`, and the limit of the forms is
+  `Core/WindowLevelLift.lean` and `Core/WindowLevelOmitted.lean`, and the limit of the forms is
   `exists_tendsto_inv_cellNum_pow_mul_symbolForm_levelField_sub_le` (`Core/AliasForm.lean`).
 
 ## References
