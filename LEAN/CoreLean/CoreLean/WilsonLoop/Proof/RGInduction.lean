@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Proof.TwoRunTerms
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
 import CoreLean.WilsonLoop.Proof.HistoryDensity
+import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -182,6 +183,12 @@ theorem exists_flowData_stoppingTermEstimates_of_window (G : GaugeGroup N)
   -- per traversal and per corner is one of step coefficients
   -- (`exists_flowData_massCorner_of_window` is the equivalent form for arbitrary coefficients).
   have _ := @FlowData.exists_rgConstructionOfSteps_eq
+  -- (F) eq:recover-step: the step factors of the RG construction are to be characterised as those
+  -- recovered from the conditional words on the flat trivial label
+  -- (`RGConstruction.HasRecoveredStepFactorsAt`); this holds for the step coefficients with which
+  -- the word ratios have the exact factorisation (eq:exact-factorisation, thm:flat-part,
+  -- prop:r-flat-part), and the recovery itself is proved.
+  have _ := @FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps
   -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
   -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
   -- that product has the coefficients of eq:mass-and-corner, with their bounds

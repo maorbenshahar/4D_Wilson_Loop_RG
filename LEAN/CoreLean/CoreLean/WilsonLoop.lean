@@ -1019,6 +1019,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Ch
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpIMul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpSubExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Telescoping
 import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
@@ -1346,6 +1347,7 @@ import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 import CoreLean.WilsonLoop.Proof.ProductMeasure
 import CoreLean.WilsonLoop.Proof.RGInduction
+import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 import CoreLean.WilsonLoop.Proof.Reduction
 import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.Refine
