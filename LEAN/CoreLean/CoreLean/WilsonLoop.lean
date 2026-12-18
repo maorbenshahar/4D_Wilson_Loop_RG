@@ -125,6 +125,7 @@ import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.ChangeTerms
 import CoreLean.WilsonLoop.Core.ChartAverage
 import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
+import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.CollectedFamily
 import CoreLean.WilsonLoop.Core.Collection
@@ -1223,6 +1224,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrictBlock
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
