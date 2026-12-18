@@ -526,9 +526,11 @@ orders `j + 1` and `j` of the run at the cutoff `K` for the coupling `ḡ` and t
 `π` (`D K ḡ π j T C` for the single loop `C` on the torus `T`, read on the lattice of the step `j`;
 for instance `LoopFunctional.consecutive w j` for words `w`) and the units `d K ḡ j` of the
 squares, the factor of every step `j + 1` with `1 ≤ j + 1 ≤ K' = K - j_q` (the steps of
-`RGConstruction.normalisation`) of the loop `C` at the level `q` is the step factor recovered from
-`D K ḡ π j` (`LoopFunctional.recoveredStepFactor`), the loop being read on the lattice of the step
-`j`, `L^{K-q-j}` times finer (`Loop.refine`).
+`RGConstruction.normalisation`) of the loop `C` with the representation `π` at the level `q` is the
+step factor recovered from `D K ḡ π j` (`LoopFunctional.recoveredStepFactor`), the loop being read
+on the lattice of the step `j`, `L^{K-q-j}` times finer (`Loop.refine`).  The predicate is stated
+for one representation, because [WL] asserts the recovery for the loops and representations of
+the ensembles of `thm:main`, at the levels `q ≥ q_♯(c_π, ḡ)`.
 
 The ratios `D` and the units `d` are arguments; `RGConstruction.HasRunRecoveredStepFactorsAt`
 (`Proof/ConditionalWord.lean`) pins them to those of [WL]: the ratios of the conditional words of
@@ -543,8 +545,8 @@ coefficients with which the ratios factorise
 (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`). -/
 def HasRecoveredStepFactorsAt (rg : RGConstruction G L)
     (D : ℕ → ℝ → Irrep G → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (K q : ℕ) (gbar : ℝ)
-    {n : ℕ} [NeZero n] (C : Loop n) : Prop :=
-  ∀ j < K - rg.stoppingIndex gbar q, ∀ π : Irrep G, rg.stepFactor K q gbar j C π =
+    {n : ℕ} [NeZero n] (C : Loop n) (π : Irrep G) : Prop :=
+  ∀ j < K - rg.stoppingIndex gbar q, rg.stepFactor K q gbar j C π =
     (D K gbar π j).recoveredStepFactor L (d K gbar (j + 1)) (L ^ (K - q - j) * n)
       (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))
 
@@ -555,13 +557,13 @@ namespace FlowData
 variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ L b) {N : ℕ} (G : GaugeGroup N)
 
 /-- **The step coefficients are recovered from word ratios which factorise with them** ([WL]
-`eq:recover-step`): if, at every step `j + 1` with `1 ≤ j + 1 ≤ K - j_q` and for every
-representation, the ratios of the words of the orders `j + 1` and `j` have the exact factorisation
-with the coefficients per traversal and per corner of the step coefficients `c K ḡ (j + 1) χ` of
-its character `χ` on the squares and circuits of the torus of the step `j`
-(`LoopFunctional.IsFlatFactorisation`) and along the dilations of the loop `C` read on that torus
-(`LoopFunctional.IsFlatOnDilations`), then the RG construction of these step coefficients has the
-step factors recovered from the word ratios on `C`.  So
+`eq:recover-step`): if, at every step `j + 1` with `1 ≤ j + 1 ≤ K - j_q` and for a
+representation `π`, the ratios of the words of the orders `j + 1` and `j` have the exact
+factorisation with the coefficients per traversal and per corner of the step coefficients
+`c K ḡ (j + 1) χ` of the character `χ` of `π` on the squares and circuits of the torus of the
+step `j` (`LoopFunctional.IsFlatFactorisation`) and along the dilations of the loop `C` read on
+that torus (`LoopFunctional.IsFlatOnDilations`), then the RG construction of these step
+coefficients has the step factors recovered from the word ratios on `C` with `π`.  So
 `RGConstruction.HasRecoveredStepFactorsAt` is not vacuous once [WL] `thm:flat-part` and
 `prop:r-flat-part` hold for the words of the construction.
 
@@ -573,20 +575,20 @@ theorem hasRecoveredStepFactorsAt_rgConstructionOfSteps
     (D : ℕ → ℝ → Irrep G → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (hL : 2 ≤ L)
     (hd : ∀ K gbar j, 0 < d K gbar j) {K q : ℕ} {gbar : ℝ}
     (hq : q ≤ (F.rgConstructionOfSteps G c).stoppingIndex gbar q) {n : ℕ} [NeZero n] (C : Loop n)
-    (hD : ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex gbar q, ∀ π : Irrep G,
+    (π : Irrep G) (hD : ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex gbar q,
       ∃ E : LoopFunctional,
         (D K gbar π j).IsFlatFactorisation L (d K gbar (j + 1)) (L ^ (K - q - j) * n)
           (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
         (D K gbar π j).IsFlatOnDilations L (L ^ (K - q - j) * n)
           (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
-    (F.rgConstructionOfSteps G c).HasRecoveredStepFactorsAt D d K q gbar C := by
-  intro j hj π
+    (F.rgConstructionOfSteps G c).HasRecoveredStepFactorsAt D d K q gbar C π := by
+  intro j hj
   have hjq : j < K - q := hj.trans_le (by omega)
   have hp : 3 ≤ L ^ (K - q - j) * n := by
     have h₁ : L ≤ L ^ (K - q - j) := Nat.le_self_pow (by omega) L
     nlinarith [C.two_le_size]
-  obtain ⟨E, hE, hC⟩ := hD j hj π
+  obtain ⟨E, hE, hC⟩ := hD j hj
   rw [hE.recoveredStepFactor_eq hp hL (hd _ _ _) hC, LoopFunctional.flatExponent_refine,
     RGConstruction.stepFactor]
   congr 1

@@ -410,8 +410,9 @@ def IsChainLoopAt (rg : RGConstruction G L) (tube : Tube PC.toTubeClass) (K q n 
 (`IsChainLoopAt`), `HasRecoveredStepFactorsAt` at the cutoff `K` and the coupling `ḡ` of the tube,
 with the ratios `D` of the conditional words of the run `R` on the flat trivial label
 (`ParameterConstants.ChainRun.wordRatio`) and the units `d = L⁴ M R_{j-1}`
-(`ParameterConstants.squareUnit`): for every step `j + 1 ≤ K - j_q` and every representation, the
-step factor of the loop `C` at the level `q` is `e^{A(C)} lim_m D(L^m C, L^m T) (e^{A(C)})^{-L^m}`.
+(`ParameterConstants.squareUnit`): for every step `j + 1 ≤ K - j_q`, the step factor of the loop
+`C` with the representation `π` at the level `q` is
+`e^{A(C)} lim_m D(L^m C, L^m T) (e^{A(C)})^{-L^m}`.
 
 **The tori.**  The words are those of the run on the tori of the chain, `0` elsewhere; the
 recovery reads them on the torus of `C` at the step, its covers and its dilations, which are tori
@@ -424,10 +425,10 @@ the ratios of the run factorise (`FlowData.hasRunRecoveredStepFactorsAt_rgConstr
 which [WL] asserts for the loops of `thm:main` (`thm:flat-part`, `prop:r-flat-part`,
 `lem:coefficients`). -/
 def HasRunRecoveredStepFactorsAt (rg : RGConstruction G L) (R : PC.ChainRun G tube K) (q : ℕ)
-    {n : ℕ} [NeZero n] (C : Loop n) : Prop :=
+    {n : ℕ} [NeZero n] (C : Loop n) (π : Irrep G) : Prop :=
   rg.IsChainLoopAt tube K q n →
     rg.HasRecoveredStepFactorsAt (fun _ _ π j ↦ R.wordRatio π j)
-      (fun _ _ j ↦ PC.squareUnit tube K j) K q tube.gbar C
+      (fun _ _ j ↦ PC.squareUnit tube K j) K q tube.gbar C π
 
 end RGConstruction
 
@@ -438,7 +439,7 @@ variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ 
   {K : ℕ}
 
 /-- **Non-vacuity of `HasRunRecoveredStepFactorsAt`** ([WL] `eq:recover-step`): if, for a loop on
-the tori of the chain, at every step `j + 1 ≤ K - j_q` and for every representation the ratios of
+the tori of the chain, at every step `j + 1 ≤ K - j_q` and for a representation `π` the ratios of
 the words of the run have the exact factorisation with the coefficients of the step coefficients
 `c K ḡ (j + 1) χ` on the torus of the step `j` and along the dilations of the loop
 (`LoopFunctional.IsFlatFactorisation`, `LoopFunctional.IsFlatOnDilations`: [WL] `thm:flat-part`,
@@ -448,10 +449,9 @@ theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (R : PC.ChainRun G tube K) (hL : 2 ≤ L) {q : ℕ}
     (hq : q ≤ (F.rgConstructionOfSteps G c).stoppingIndex tube.gbar q) {n : ℕ} [NeZero n]
-    (C : Loop n)
+    (C : Loop n) (π : Irrep G)
     (hD : (F.rgConstructionOfSteps G c).IsChainLoopAt tube K q n →
-      ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex tube.gbar q, ∀ π : Irrep G,
-      ∃ E : LoopFunctional,
+      ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex tube.gbar q, ∃ E : LoopFunctional,
         (R.wordRatio π j).IsFlatFactorisation L (PC.squareUnit tube K (j + 1))
           (L ^ (K - q - j) * n) (c K tube.gbar (j + 1) π.character).stepMass
           (c K tube.gbar (j + 1) π.character).stepCorner E ∧
@@ -459,9 +459,9 @@ theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
           (c K tube.gbar (j + 1) π.character).stepMass
           (c K tube.gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
-    (F.rgConstructionOfSteps G c).HasRunRecoveredStepFactorsAt R q C := fun hC ↦
+    (F.rgConstructionOfSteps G c).HasRunRecoveredStepFactorsAt R q C π := fun hC ↦
   F.hasRecoveredStepFactorsAt_rgConstructionOfSteps G c _ _ hL
-    (fun _ _ _ ↦ ParameterConstants.squareUnit_pos _ _ _) hq C (hD hC)
+    (fun _ _ _ ↦ ParameterConstants.squareUnit_pos _ _ _) hq C π (hD hC)
 
 end FlowData
 

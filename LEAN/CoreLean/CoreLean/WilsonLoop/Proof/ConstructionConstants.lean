@@ -251,6 +251,21 @@ def toParameters : Parameters L where
   γsharp_pos := C.γsharp_pos
   γsharp_anti := C.γsharp_anti
 
+/-- **The constants of the window are those of the one-loop rate** when the decrease per step at
+zero coupling is `A = 2 c₁ ln L`: `b = A - δ' = 2 c₁ ln L - δ'` and `b' = A + δ' = 2 c₁ ln L + δ'`,
+with `0 ≤ δ' ≤ A / 5 = (2/5) c₁ ln L` ([WL] `thm:coupling-flow`, `eq:flow-gamma`,
+`eq:tube-class-constants`). -/
+theorem hasOneLoopRate_constants {c₁ : ℝ} (hA : C.A = 2 * c₁ * Real.log L) :
+    C.toParameters.constants.HasOneLoopRate c₁ L := by
+  refine ⟨C.δ, C.δ_nonneg, ?_, ?_, ?_⟩
+  · have := C.δ_le
+    rw [hA] at this
+    linarith
+  · change C.A - C.δ = _
+    rw [hA]
+  · change C.A + C.δ = _
+    rw [hA]
+
 /-! ### The tube of a target -/
 
 section Target

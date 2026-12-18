@@ -1400,6 +1400,7 @@ import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.TubeCubes
 import CoreLean.WilsonLoop.Proof.TubeThresholds
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
+import CoreLean.WilsonLoop.Proof.WLConstruction
 import CoreLean.WilsonLoop.Proof.WilsonReflection
 import CoreLean.WilsonLoop.RGConstruction
 import CoreLean.WilsonLoop.Sanity.Gauge

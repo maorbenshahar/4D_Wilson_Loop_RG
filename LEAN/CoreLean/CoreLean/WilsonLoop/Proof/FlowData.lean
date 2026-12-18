@@ -171,15 +171,8 @@ def rgConstruction {N : ℕ} (G : GaugeGroup N)
 theorem hasOneLoopRate {N : ℕ} (G : GaugeGroup N)
     (stepMass : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
     (stepCorner : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ) :
-    (F.rgConstruction G stepMass stepCorner).constants.HasOneLoopRate c₁ L := by
-  refine ⟨F.δ, F.δ_nonneg, ?_, ?_, ?_⟩
-  · have := F.δ_le
-    rw [F.A_eq] at this
-    linarith
-  · change F.A - F.δ = _
-    rw [F.A_eq]
-  · change F.A + F.δ = _
-    rw [F.A_eq]
+    (F.rgConstruction G stepMass stepCorner).constants.HasOneLoopRate c₁ L :=
+  F.toConstructionConstants.hasOneLoopRate_constants F.A_eq
 
 /-- **[WL] `thm:coupling-flow`**: the constants of the window are `b = 2 c₁ ln L - δ'`,
 `b' = 2 c₁ ln L + δ'`, and for every `ḡ ∈ (0, γ₀]` and every `K` the running couplings of the
