@@ -143,7 +143,10 @@ theorem exists_hasFibreSymbol_seqComp_chainLevelStep_one (n : ℕ) :
 
 /-- **The symbol of `Q_j(1)` is onto at every momentum** (Supplement `S-eq:linear-setting`, "`Q` is
 onto", read on the symbols; the step from `surjective_seqComp_chainLevelStep_one` to the symbols):
-a continuous symbol `q` of `Q_j(1)` along the chain is onto at every `p`.
+a continuous symbol `q` of `Q_j(1)` along the chain, periodic modulo `2πℤ^4`, is onto at every `p`.
+The fibres fix a symbol only at the momenta of the tori, in the zone `[-π, π]^4`; these are dense
+there as the tori grow, so continuity and periodicity pin `q` down everywhere.  Without the
+periodicity the statement fails: a continuous `q` may vanish far outside the zone.
 
 The expected proof: the face spread `F` is a right inverse of `Q(1)` on every torus
 (`MultiscaleAverages.Qstep_one_faceSpread`), built from translates of one stencil, so that it has
@@ -160,7 +163,9 @@ theorem surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one (n j : ℕ) (hj 
       (fun m ↦ (RealForm.piLp (fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2).extendHom
         (RealForm.piLp (fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2)
         (seqComp (P.chainLevelStep n m 1) j)) q)
-    (hc : Continuous q) (p : EuclideanSpace ℝ (Fin 4)) : Function.Surjective (q p) := by
+    (hc : Continuous q)
+    (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, q (p + ℓ) = q p)
+    (p : EuclideanSpace ℝ (Fin 4)) : Function.Surjective (q p) := by
   have _ := @surjective_seqComp_chainLevelStep_one
   sorry
 

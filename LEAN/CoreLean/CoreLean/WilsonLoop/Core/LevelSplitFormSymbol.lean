@@ -229,7 +229,7 @@ theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j �
       ∀ p, 0 < momentumDist p →
         (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))).IsPosDef (s p) := by
   obtain ⟨q, hq, hc, hper⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
-  have hsurj := P.surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one n j hj hq hc
+  have hsurj := P.surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one n j hj hq hc hper
   have hreg (x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))
       (hx : x ∈ torusSymbolRegularSet {0}) : 0 < momentumDist x.1 :=
     momentumDist_fst_pos_of_mem_torusSymbolRegularSet (Finset.mem_singleton_self 0) hx
