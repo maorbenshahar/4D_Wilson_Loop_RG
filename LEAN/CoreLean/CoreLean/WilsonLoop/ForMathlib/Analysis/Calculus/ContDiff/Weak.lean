@@ -177,9 +177,7 @@ it is the sum of its coordinates in a basis, which are `C^n`, times the basis ve
 theorem WeaklyContDiff.continuous (hf : WeaklyContDiff 𝕜 n f) : Continuous f := by
   have := IsModuleTopology.toContinuousAdd 𝕜 M
   set b := Module.finBasis 𝕜 M
-  have h : f = fun x ↦ ∑ i, b.coord i (f x) • b i :=
-    funext fun x ↦ by simpa only [Module.Basis.coord_apply] using (b.sum_repr (f x)).symm
-  rw [h]
+  rw [show f = fun x ↦ ∑ i, b.coord i (f x) • b i from funext fun x ↦ (b.sum_coord_smul _).symm]
   exact continuous_finsetSum _ fun i _ ↦ (hf (b.coord i)).continuous.smul continuous_const
 
 omit [Module.Finite 𝕜 M] in

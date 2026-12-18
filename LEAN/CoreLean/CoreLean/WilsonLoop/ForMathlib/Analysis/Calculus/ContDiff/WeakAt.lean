@@ -25,9 +25,31 @@ enters.  The global statements of `WeaklyContDiff` are derived from the pointwis
   maps.
 * `weaklyContDiffAt_iff_contDiffAt`: into a finite-dimensional normed space, weakly `C^n` at `x`
   is `C^n` at `x`.
+* `Module.Basis.sum_coord_smul`, `Module.Basis.apply_bilin_eq_sum_coord`: a vector, and a bilinear
+  form, in the coordinates of a basis, the step of all the statements on finite-dimensional
+  spaces here and in `WeaklyContDiff`, `WeaklyHasZeroFDerivAt`.
 -/
 
 open scoped ContDiff
+
+section Basis
+
+variable {R ι M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] [AddCommMonoid N]
+  [Module R N] [Fintype ι] (b : Module.Basis ι R M)
+
+/-- **A vector is the sum of its coordinates in a basis times the basis vectors**:
+`Σ_i b_i^*(m) b_i = m` (`Module.Basis.sum_repr` with the coordinate functions). -/
+theorem Module.Basis.sum_coord_smul (m : M) : ∑ i, b.coord i m • b i = m := by
+  simpa only [Module.Basis.coord_apply] using b.sum_repr m
+
+/-- **A bilinear form in the coordinates of its first argument**:
+`B(m, n) = Σ_i b_i^*(m) B(b_i, n)`. -/
+theorem Module.Basis.apply_bilin_eq_sum_coord (B : M →ₗ[R] N →ₗ[R] R) (m : M) (n : N) :
+    B m n = ∑ i, b.coord i m * B (b i) n := by
+  conv_lhs => rw [← b.sum_coord_smul m]
+  simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
+
+end Basis
 
 variable {𝕜 X Y M N P : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup Y] [NormedSpace ℝ Y] [AddCommGroup M] [Module 𝕜 M] [AddCommGroup N]
@@ -97,11 +119,7 @@ theorem contDiffAt_bilin [Module.Finite 𝕜 M] {g : X → N} (B : M →ₗ[𝕜
     (hf : WeaklyContDiffAt 𝕜 n f x) (hg : WeaklyContDiffAt 𝕜 n g x) :
     ContDiffAt ℝ n (fun x ↦ B (f x) (g x)) x := by
   set b := Module.finBasis 𝕜 M
-  have h (x : X) : B (f x) (g x) = ∑ i, b.coord i (f x) * B (b i) (g x) := by
-    conv_lhs => rw [← b.sum_repr (f x)]
-    simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
-      Module.Basis.coord_apply]
-  simp only [h]
+  rw [funext fun x ↦ b.apply_bilin_eq_sum_coord B (f x) (g x)]
   exact ContDiffAt.sum fun i _ ↦ (hf (b.coord i)).mul (hg (B (b i)))
 
 /-- **A bilinear map out of a finite-dimensional space takes maps weakly `C^n` at `x` to a map
@@ -148,9 +166,7 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedSpace �
 sum of its coordinates in a basis times the basis vectors. -/
 theorem WeaklyContDiffAt.contDiffAt (hf : WeaklyContDiffAt 𝕜 n f x) : ContDiffAt ℝ n f x := by
   set b := Module.finBasis 𝕜 F
-  have h : f = fun x ↦ ∑ i, b.coord i (f x) • b i :=
-    funext fun x ↦ by simpa only [Module.Basis.coord_apply] using (b.sum_repr (f x)).symm
-  rw [h]
+  rw [show f = fun x ↦ ∑ i, b.coord i (f x) • b i from funext fun x ↦ (b.sum_coord_smul _).symm]
   exact ContDiffAt.sum fun i _ ↦ (hf (b.coord i)).smul contDiffAt_const
 
 /-- A map `C^n` at `x` into a finite-dimensional normed space is weakly `C^n` at `x`: its linear
