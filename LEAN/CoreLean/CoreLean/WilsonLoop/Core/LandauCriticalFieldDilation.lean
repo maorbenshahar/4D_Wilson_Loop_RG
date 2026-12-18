@@ -1,4 +1,5 @@
-import CoreLean.WilsonLoop.Core.LandauTrivialField
+import CoreLean.WilsonLoop.Core.LandauFamilyMap
+import CoreLean.WilsonLoop.Core.LandauGaugeComponents
 import CoreLean.WilsonLoop.Core.PrincipalConstraintDilation
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Lattice.ConfigCastMove
@@ -26,7 +27,9 @@ So `λ⁻¹` times the transport of a Landau critical field is a Landau critical
 transported data (`LandauCriticalField.dilate`), the family `Y ↦ λ⁻¹ φ(Y ∘ λ)` of a Landau family
 is a Landau family (`IsLandauFamily.dilate`), and the chosen family at the trivial base agrees with
 the dilated one near `0`: `𝓗'(𝔟_{Y ∘ λ⁻¹}) = λ⁻¹ 𝓗(𝔟_Y)` and `e^{ia₀'𝓗'} = e^{ia₀𝓗}`
-(`exists_trivialLandauField_dilation`).  This is the change of units of [WL] (the proof of
+(`exists_trivialLandauField_dilation`); the last two are instances of `IsLandauFamily.map` and
+`exists_trivialLandauField_map`, with the transports `IsDilation.rowsEquiv` of the rows and
+`IsDilation.formEquiv` of the forms.  This is the change of units of [WL] (the proof of
 `lem:infinite-volume`) for the configuration in the Landau gauge, the dilation counterpart of
 `Core/LandauTrivialFieldTranslation.lean`.
 
@@ -36,9 +39,9 @@ the dilated one near `0`: `𝓗'(𝔟_{Y ∘ λ⁻¹}) = λ⁻¹ 𝓗(𝔟_Y)` a
   relative average reads `A` through `λA`, and `X'(λ⁻¹A)(λc) = λ⁻¹X(A)(c)`.
 * `IsDilation.moveC_cast_smul`: `e^{ia₀'λ⁻¹A}` at the transported base is the transported
   `e^{ia₀A}U₀`; `IsDilation.rowsEquiv`: the transport of the rows, as a continuous linear
-  equivalence.
-* `RetainedGauge.inLandauGauge_smul_iff`, `IsDilation.inLandauGauge_univ_cast_iff`: the Landau
-  gauge is homogeneous and invariant.
+  equivalence, which preserves the rows with values in `𝔤`.
+* `IsDilation.inLandauGauge_univ_cast_iff`: the Landau gauge is invariant (it is homogeneous,
+  `RetainedGauge.InLandauGauge.smul_iff`).
 * `IsDilation.criticalField_cast_iff`: the criticality is invariant.
 * `RetainedVariational.LandauCriticalField.dilate`, `RetainedVariational.IsLandauFamily.dilate`,
   `RetainedVariational.IsTrivialLandauFamily.dilate`: the covariance of the Landau critical fields
@@ -68,16 +71,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The Landau gauge is homogeneous**: `A` is in the Landau gauge of `U₀` if and only if `cA` is,
-for `c ≠ 0` (the equation `R D^* A = 0` is linear). -/
-theorem RetainedGauge.inLandauGauge_smul_iff [NeZero N] {S : SeqDom} {G : GaugeGroup N}
-    (hG : G.LieInput) (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Config N (SequenceAverages.N0 S))
-    (A : Form1 N (SequenceAverages.N0 S)) {c : ℂ} (hc : c ≠ 0) :
-    InLandauGauge S hG ΩD U₀ (c • A) ↔ InLandauGauge S hG ΩD U₀ A := by
-  have hD : Ds1 (aC S) U₀ (c • A) = c • Ds1 (aC S) U₀ A := (Ds1L (aC S) U₀).map_smul c A
-  unfold InLandauGauge
-  rw [hD, map_smul, smul_eq_zero, or_iff_right hc]
-
 namespace Lattices.SeqDom.IsDilation
 
 variable {S S' : SeqDom} (h : S.IsDilation S')
@@ -85,8 +78,9 @@ include h
 
 /-! ### The relative average -/
 
-/-- **The remainder `𝖢` of the relative average under a dilation**: at the dilated configuration,
-the transported form and the transported bond it is the remainder at the form multiplied by `λ`
+/-- **The remainder `𝖢` of the relative average under a dilation** (Core
+`def:relative-average-order`, `𝖢(A)(c) = a_c⁻¹C(a_cA)`): at the dilated configuration, the
+transported form and the transported bond it is the remainder at the form multiplied by `λ`
 (`remMap_cast_apply`; the linear part `a_c(QA)(c)` scales in the same way). -/
 theorem Cseq_cast_apply (inN : GLN → Prop) (log : GLN → Mat)
     (U : Config N (SequenceAverages.N0 S)) (c : LBond S) (A : Form1 N (SequenceAverages.N0 S)) :
@@ -115,7 +109,8 @@ theorem relativeAverage_cast_smul_apply (U₀ : Config N (SequenceAverages.N0 S)
 /-! ### The moved configuration and the rows -/
 
 /-- The moved configuration `e^{ia₀'λ⁻¹A}U₀` of the dilated base and the transported form `λ⁻¹A`
-is the transported `e^{ia₀A}U₀` (`a₀' = λa₀`). -/
+is the transported `e^{ia₀A}U₀` (`a₀' = λa₀`): the configuration of Core `thm:background-field`(ii)
+does not depend on the units ([WL], the proof of `lem:infinite-volume`). -/
 theorem moveC_cast_smul (U₀ : Config N (SequenceAverages.N0 S))
     (A : Form1 N (SequenceAverages.N0 S)) :
     AverageHolo.moveC (U₀.cast h.N0_eq)
@@ -126,21 +121,24 @@ theorem moveC_cast_smul (U₀ : Config N (SequenceAverages.N0 S))
     show (S.dilationFactor S' : ℂ) * aC S * (S.dilationFactor S' : ℂ)⁻¹ = aC S by field_simp,
     ← Form1.castₗ_apply, ← Form1.castₗ_apply, map_smul]
 
-/-- The transport `Y ↦ Y ∘ λ⁻¹` of the rows along a dilation, as a continuous linear equivalence
-(the continuous counterpart of `IsDilation.lbondFunEquiv`). -/
+/-- The transport `Y ↦ Y ∘ λ⁻¹` of the rows `B` of the constraint `𝔟_B` (Core
+`def:constraint-field`) along a dilation: the rows are not rescaled.  This is the continuous form of
+`IsDilation.lbondFunEquiv`. -/
 def rowsEquiv : (LBond S → Mat) ≃L[ℂ] (LBond S' → Mat) :=
-  ContinuousLinearEquiv.piCongrLeft ℂ (fun _ ↦ Mat) h.lbondEquiv
+  (h.lbondFunEquiv Mat).toContinuousLinearEquiv
 
 @[simp]
-theorem rowsEquiv_apply (Y : LBond S → Mat) : h.rowsEquiv Y = Y ∘ h.lbondEquiv.symm := by
-  funext c
-  simp [rowsEquiv, ContinuousLinearEquiv.piCongrLeft, Equiv.piCongrLeft_apply_eq_cast]
+theorem rowsEquiv_apply (Y : LBond S → Mat) : h.rowsEquiv Y = Y ∘ h.lbondEquiv.symm :=
+  rfl
 
 @[simp]
-theorem rowsEquiv_symm_apply (Y : LBond S' → Mat) :
-    h.rowsEquiv.symm Y = Y ∘ h.lbondEquiv := by
-  rw [ContinuousLinearEquiv.symm_apply_eq, rowsEquiv_apply, Function.comp_assoc,
-    Equiv.self_comp_symm, Function.comp_id]
+theorem rowsEquiv_symm_apply (Y : LBond S' → Mat) : h.rowsEquiv.symm Y = Y ∘ h.lbondEquiv :=
+  rfl
+
+/-- The transport of the rows preserves the rows with values in `𝔤`. -/
+theorem forall_rowsEquiv_mem_lie_iff {G : GaugeGroup N} (Y : LBond S → Mat) :
+    (∀ c, h.rowsEquiv Y c ∈ G.lie) ↔ ∀ c, Y c ∈ G.lie :=
+  (h.lbondEquiv.forall_congr_left (p := fun c ↦ Y c ∈ G.lie)).symm
 
 /-! ### The Landau gauge and the criticality -/
 
@@ -223,7 +221,7 @@ theorem LandauCriticalField.dilate {hG : G.LieInput} {V₀ : LBond S → GLN}
     rw [Pi.smul_apply, Pi.smul_apply, Form1.cast_apply_eq, ← Complex.ofReal_inv]
     exact G.smul_mem_lie (hA.mem_lie μ _) _
   inLandauGauge := by
-    rw [inLandauGauge_smul_iff _ _ _ _ (inv_ne_zero (S.ofReal_dilationFactor_ne_zero S')),
+    rw [InLandauGauge.smul_iff (inv_ne_zero (S.ofReal_dilationFactor_ne_zero S')),
       h.inLandauGauge_univ_cast_iff]
     exact hA.inLandauGauge
   criticalField := by
@@ -238,33 +236,18 @@ theorem LandauCriticalField.dilate {hG : G.LieInput} {V₀ : LBond S → GLN}
 /-- **The dilation of a Landau family is a Landau family** (Core `thm:background-field`(ii)): for a
 Landau family `φ` at the base `(V₀, U₀)` of `S`, the family `Y ↦ λ⁻¹ φ(Y ∘ λ)`, transported, is
 holomorphic at `0`, vanishes there, and is a Landau critical field of the data `e^{iY}(V₀ ∘ λ⁻¹)`
-at the transported base for the real rows near `0` (`LandauCriticalField.dilate`). -/
+at the transported base for the real rows near `0` (`LandauCriticalField.dilate`,
+`IsLandauFamily.map`). -/
 theorem IsLandauFamily.dilate {hG : G.LieInput} {V₀ : LBond S → GLN}
     {U₀ : Config N (SequenceAverages.N0 S)}
     {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)} (hφ : IsLandauFamily S hG V₀ U₀ φ) :
     IsLandauFamily S' hG (V₀ ∘ h.lbondEquiv.symm) (U₀.cast h.N0_eq)
       (fun Y ↦ (S.dilationFactor S' : ℂ)⁻¹ • Form1.cast h.N0_eq (φ (Y ∘ h.lbondEquiv))) := by
-  obtain ⟨han, h0, hL⟩ := hφ
-  have hf := S.ofReal_dilationFactor_ne_zero S'
-  let E : Form1 N (SequenceAverages.N0 S) ≃L[ℂ] Form1 N (SequenceAverages.N0 S') :=
-    ((Form1.castₗ h.N0_eq).trans
-      (LinearEquiv.smulOfNeZero ℂ _ _ (inv_ne_zero hf))).toContinuousLinearEquiv
-  have ht : Tendsto (h.rowsEquiv (N := N)).symm (𝓝 0) (𝓝 0) := by
-    simpa using (h.rowsEquiv (N := N)).symm.continuous.tendsto 0
-  refine ⟨?_, ?_, ?_⟩
-  · have hcomp : (fun Y ↦ (S.dilationFactor S' : ℂ)⁻¹ •
-        Form1.cast h.N0_eq (φ (Y ∘ h.lbondEquiv))) = E ∘ φ ∘ (h.rowsEquiv (N := N)).symm := by
-      funext Y
-      simp [E, h.rowsEquiv_symm_apply]
-    rw [hcomp]
-    exact (E.analyticAt _).comp_of_eq (han.comp_of_eq ((h.rowsEquiv (N := N)).symm.analyticAt 0)
-      (by simp)) rfl
-  · simp only [Pi.zero_comp, h0]
-    rw [← Form1.castₗ_apply, map_zero, smul_zero]
-  · filter_upwards [ht.eventually hL] with Y hY hYl
-    have hY' := (hY fun c ↦ hYl _).dilate h
-    rwa [h.rowsEquiv_symm_apply, Function.comp_assoc, Equiv.self_comp_symm,
-      Function.comp_id] at hY'
+  simpa only [ContinuousLinearEquiv.coe_coe, h.formEquiv_apply, h.rowsEquiv_symm_apply] using
+    hφ.map (V₀' := V₀ ∘ h.lbondEquiv.symm) (U₀' := U₀.cast h.N0_eq) h.rowsEquiv
+      h.forall_rowsEquiv_mem_lie_iff h.formEquiv.toContinuousLinearMap fun _ _ hA ↦ by
+        simpa only [ContinuousLinearEquiv.coe_coe, h.formEquiv_apply, h.rowsEquiv_apply] using
+          hA.dilate h
 
 /-- **The dilation of a trivial Landau family is a trivial Landau family**
 (`IsLandauFamily.dilate` at the trivial base `V₀ = 1`, `U₀ = 1`, which is transported to the
@@ -284,7 +267,7 @@ for a closed connected group and every `L` there is a block size `M_c` such that
 multiplied by `λ`), the chosen families satisfy `𝓗'(𝔟_{Y ∘ λ⁻¹}) = λ⁻¹ 𝓗(𝔟_Y)`, transported, and
 `U'(Y ∘ λ⁻¹) = U(Y)`, transported, for the real rows `Y` near `0`.  The dilation of the chosen
 family of `S` is a trivial Landau family of `S'` (`IsTrivialLandauFamily.dilate`), so it agrees
-with the chosen family of `S'` near `0` (`exists_trivialLandauField_spec`); the configuration
+with the chosen family of `S'` near `0` (`exists_trivialLandauField_map`); the configuration
 `e^{ia₀𝓗}` is the same field, `a₀' = λa₀`. -/
 theorem exists_trivialLandauField_dilation (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (L : ℕ) :
@@ -294,22 +277,21 @@ theorem exists_trivialLandauField_dilation (hG : G.LieInput) (hGc : IsClosed G.m
             (S.dilationFactor S' : ℂ)⁻¹ • Form1.cast h.N0_eq (trivialLandauField S hG Y) ∧
           trivialLandauConfig S' hG (Y ∘ h.lbondEquiv.symm) =
             (trivialLandauConfig S hG Y).cast h.N0_eq := by
-  obtain ⟨Mc, _, -, hspec⟩ := exists_trivialLandauField_spec hG hGc hconn L
+  obtain ⟨Mc, hmap⟩ := exists_trivialLandauField_map hG hGc hconn L
   refine ⟨Mc, fun S S' hL hMc hR h ↦ ?_⟩
-  obtain ⟨hfam, -, -⟩ := hspec S hL hMc hR
-  obtain ⟨-, huniq, -⟩ := hspec S' (h.L_eq.trans hL) (by rwa [h.L_eq, h.mM_eq])
-    (h.R_eq ▸ hR)
-  have hdil := huniq _ (hfam.dilate h)
-  have ht : Tendsto (h.rowsEquiv (N := N)) (𝓝 0) (𝓝 0) := by
-    simpa using (h.rowsEquiv (N := N)).continuous.tendsto 0
-  filter_upwards [ht.eventually hdil] with Y hY hYl
-  have hφ := hY fun c ↦ by rw [h.rowsEquiv_apply]; exact hYl _
-  rw [h.rowsEquiv_apply, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id] at hφ
-  refine ⟨hφ.symm, ?_⟩
+  filter_upwards [hmap S S' hL hMc hR (h.L_eq.trans hL) (by rwa [h.L_eq, h.mM_eq]) (h.R_eq ▸ hR)
+    h.rowsEquiv h.forall_rowsEquiv_mem_lie_iff h.formEquiv.toContinuousLinearMap
+    fun _ hφ ↦ by
+      simpa only [ContinuousLinearEquiv.coe_coe, h.formEquiv_apply, h.rowsEquiv_symm_apply] using
+        hφ.dilate h]
+    with Y hY hYl
+  have hφ := hY hYl
+  rw [ContinuousLinearEquiv.coe_coe, h.formEquiv_apply, h.rowsEquiv_apply] at hφ
+  refine ⟨hφ, ?_⟩
   have hone : (RelativeAverage.oneC : Config N (SequenceAverages.N0 S)).cast h.N0_eq =
       RelativeAverage.oneC :=
     Config.cast_one _
-  rw [trivialLandauConfig, trivialLandauConfig, ← hφ, ← hone, h.moveC_cast_smul]
+  rw [trivialLandauConfig, trivialLandauConfig, hφ, ← hone, h.moveC_cast_smul]
 
 end RetainedVariational
 

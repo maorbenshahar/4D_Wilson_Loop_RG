@@ -83,7 +83,8 @@ include h
 /-! ### The points of the levels and the ends of the bonds -/
 
 /-- **The dilation of the point of a site of `T^{(j)}` is the point of the transported site**,
-`j ≤ k, k'`. -/
+`j ≤ k, k'` (Core `def:lattices`(ii): `T^{(j)} = (a_j ℤ / ℓ_𝕋 ℤ)^4`, with `a_j` and `ℓ_𝕋` multiplied
+by `λ`). -/
 theorem dilation_levelPoint {j : ℕ} (hj : j ≤ S.k) (hj' : j ≤ S'.k)
     (x : Site (nn (hS S) S.mT S.k j)) :
     S.dilation S' (levelPoint S j x) = levelPoint S' j (x.cast (h.nn_eq hj hj')) := by
@@ -92,7 +93,8 @@ theorem dilation_levelPoint {j : ℕ} (hj : j ≤ S.k) (hj' : j ≤ S'.k)
     h.crd_dilation hj hj' (S.TL_subset_TL_zero j hy),
     RetainedInteriorStraddling.levelCoordinates S hj]
 
-/-- **The dilation maps the upper end of a bond to the upper end of the dilated bond.** -/
+/-- **The dilation maps the upper end of a bond to the upper end of the dilated bond** (Core
+`def:bonds`(i): `b_+ = b_- + a_j e_μ`, with `a_j` multiplied by `λ`). -/
 theorem dilation_bend (j : ℕ) (y : Tor (ellT S.L S.mT)) (μ : Fin 4) :
     S.dilation S' (S.bend j y μ) = S'.bend j (S.dilation S' y) μ := by
   rw [SFBounds.bend_eq_step, SFBounds.bend_eq_step, map_add, h.dilation_step]
@@ -101,7 +103,8 @@ theorem dilation_bend (j : ℕ) (y : Tor (ellT S.L S.mT)) (μ : Fin 4) :
 
 /-- **The data of a layer, read as a configuration of its level, are transported**: for the data
 `V ∘ λ⁻¹` of `S'` the configuration of the level `j ≤ k, k'` (`layerConfig`) is the transport of
-that of `V`. -/
+that of `V` (the restrictions of `V` to the bonds of `Γ_{j-1}` read by the factors `m_j` of Core
+`def:constraint-field`(ii)). -/
 theorem layerConfig_comp_symm (V : LBond S → GLN) {j : ℕ} (hj : j ≤ S.k) (hj' : j ≤ S'.k) :
     layerConfig S' (V ∘ h.lbondEquiv.symm) j = (layerConfig S V j).cast (h.nn_eq hj hj') := by
   classical

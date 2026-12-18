@@ -68,7 +68,8 @@ variable {S S' : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S'.mT} {R 
 
 /-- The first end of a dilated bond of the layers, as a site of its lattice, is the transported
 site: on two readings of the same lattices, `λy` read in the units of `S'` is `y` read in those
-of `S`. -/
+of `S` ([WL], the proof of `lem:infinite-volume`, the change of units; Core `def:weights`(i),
+the bonds of the layers). -/
 theorem lbondSite_lbondEquiv (hS : S.IsDilation S') (hD : D.toSeqDom.IsDilation D'.toSeqDom)
     (c : LBond D.toSeqDom) :
     D'.lbondSite (hD.lbondEquiv c) = (D.lbondSite c).cast (hS.cellNum_eq c.scale) := by

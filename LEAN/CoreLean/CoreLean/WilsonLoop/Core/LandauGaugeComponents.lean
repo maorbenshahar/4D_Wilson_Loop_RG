@@ -27,7 +27,7 @@ of Supplement `S-lem:level-lift`(ii), with no simplicity of `G`.
 ## Main definitions
 
 * `RetainedGauge.landauGaugeSubmodule`: the Landau gauge, a subspace of the `1`-forms
-  (`InLandauGauge.add`, `InLandauGauge.sub`, `InLandauGauge.smul`).
+  (`InLandauGauge.add`, `InLandauGauge.sub`, `InLandauGauge.smul`, `InLandauGauge.smul_iff`).
 
 ## Main statements
 
@@ -326,6 +326,12 @@ theorem InLandauGauge.sub (hA : InLandauGauge S hG ΩD U₀ A) (hB : InLandauGau
 theorem InLandauGauge.smul (c : ℂ) (hA : InLandauGauge S hG ΩD U₀ A) :
     InLandauGauge S hG ΩD U₀ (c • A) :=
   (landauGaugeSubmodule S hG ΩD U₀).smul_mem c hA
+
+/-- **The Landau gauge is homogeneous**: for `c ≠ 0`, `cA` is in the gauge if and only if `A`
+is. -/
+theorem InLandauGauge.smul_iff {c : ℂ} (hc : c ≠ 0) :
+    InLandauGauge S hG ΩD U₀ (c • A) ↔ InLandauGauge S hG ΩD U₀ A :=
+  (landauGaugeSubmodule S hG ΩD U₀).smul_mem_iff hc
 
 /-- **The Landau gauge at `1` is preserved by the maps of the values which commute with `π`**
 (Supplement `S-lem:level-lift`(ii): at the trivial configuration the operators of the Landau gauge
