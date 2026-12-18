@@ -18,6 +18,8 @@ uses this when it observes that the constants, of momentum `0`, do not meet the 
 * `Representation.realIsotypicProj_apply_of_mem_invariants`,
   `Representation.realBlochProj_apply_of_mem_invariants`: the real projections on the
   invariant vectors.
+* `Representation.sum_ker_apply_eq_zero_of_mem_blochBlock`: the sum over `T_p = ker ψ₀` of the
+  translates of a vector of a block `X_𝒪`, `𝒪 ≠ ℤψ₀`, vanishes.
 * `Representation.IsUnitary.isOrtho_invariants_blochBlock`: the invariant vectors are orthogonal
   to the Bloch blocks of the pairs other than that of `ℤψ₀`.
 * `Representation.IsUnitary.isUnit_adjoint_comp_comp_add_realBlochProj`,
@@ -79,6 +81,43 @@ theorem realBlochProj_apply_of_mem_invariants (hv : v ∈ ρ.invariants) (ψ₀ 
     ρ.realBlochProj ψ₀ j v = if ψ₀.blochPair 0 = j then v else 0 := by
   rw [realBlochProj, realIsotypicProj_apply_of_mem_invariants hv]
   simp
+
+variable {ρ} in
+/-- **The sum over `T_p = ker ψ₀` of the translates of a vector of a Bloch block `X_𝒪`,
+`𝒪 ≠ ℤψ₀`, vanishes** (Supplement `S-sec:symbols`, "Cosets"): the sum is fixed by `T_p`, and the
+real Bloch projection of `{𝒪, -𝒪}`, which fixes the block and commutes with `T_p`, is the real
+isotypic projection of the restriction to `T_p` on characters other than the trivial one
+(`realBlochProj_eq_comp`), which kills the vectors fixed by `T_p`. -/
+theorem sum_ker_apply_eq_zero_of_mem_blochBlock {ψ₀ : AddChar H ℂ} [Fintype ψ₀.ker]
+    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hj : j ≠ ψ₀.blochPair 0)
+    (hv : v ∈ ρ.blochBlock ψ₀ j) :
+    ∑ y : ψ₀.ker, ρ (Multiplicative.ofAdd (y : H)) v = 0 := by
+  set ρ' : Representation ℝ (Multiplicative ψ₀.ker) V := ρ.comp ψ₀.ker.subtype.toMultiplicative
+  obtain ⟨w, rfl⟩ := hv
+  set P := ρ.realBlochProj ψ₀ j
+  set u := ∑ y : ψ₀.ker, ρ (Multiplicative.ofAdd (y : H)) (P w)
+  have hu : u ∈ ρ'.invariants := fun g ↦ by
+    rw [map_sum]
+    refine Fintype.sum_equiv (Equiv.addLeft g.toAdd) _ _ fun y ↦ ?_
+    change ρ (Multiplicative.ofAdd ((Multiplicative.toAdd g : ψ₀.ker) : H)) _ = _
+    rw [← mul_apply_eq_comp, ← map_mul]
+    rfl
+  have hP : P u = u := by
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun y _ ↦ ?_
+    have hc := ρ.commute_realBlochProj ψ₀ (f := ρ (Multiplicative.ofAdd (y : H)))
+      (fun z _ ↦ (Commute.all _ _).map ρ) j
+    rw [← mul_apply_eq_comp P, ← hc.eq, mul_apply_eq_comp, ← mul_apply_eq_comp P P,
+      ((ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).idem j).eq]
+  rw [← hP, show P = _ from realBlochProj_eq_comp ρ ψ₀ j,
+    realIsotypicProj_apply_of_mem_invariants hu, ite_eq_right_iff]
+  intro h0
+  exfalso
+  simp only [mem_image, mem_filter, mem_univ, true_and] at h0
+  obtain ⟨ψ, hψ, h0⟩ := h0
+  refine hj (hψ ▸ AddChar.blochPair_eq_of_mk_eq ?_)
+  rw [← AddChar.compAddMonoidHom_ker_subtype_eq_iff, h0]
+  rfl
 
 end Module
 

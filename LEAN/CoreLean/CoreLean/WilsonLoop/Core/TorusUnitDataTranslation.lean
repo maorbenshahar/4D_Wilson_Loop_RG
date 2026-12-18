@@ -120,7 +120,7 @@ variable {hG r}
 
 /-- The Hessians of the pairs at `U` and at `θU` are intertwined by the translation of the
 `1`-forms (`WilsonLoop.hessLin_translate`). -/
-private theorem hessLin_torusUnitData_translate {U U' : Config N S.size}
+theorem hessLin_torusUnitData_translate {U U' : Config N S.size}
     (hU : translate U (t.cast ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n).symm) =
       U')
     (A : Form1 N (SequenceAverages.N0 (torusOldSeq S e he R n hn))) :

@@ -29,6 +29,10 @@ are the compressed inverses near `(1, 0)`, which are analytic.
 * `CoreLean.WilsonLoop.isUnit_ckern_stepG1InvWith_gaugeParameterReg_pairData_one`,
   `isUnit_ckern_qseq_stepG1With_gaugeParameterReg_qseqStar_pairData_one`: at the pair `(1, 0)` the
   compressed `G₁(1, 0)⁻¹` and `Q G₁(1, 0) Q^*` built with `φ̃` are invertible.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_isUnit_ckern_lap_add_sumConst_levelUnitData`,
+  `eventually_isUnit_ckern_stepG1InvReg_levelUnitData`,
+  `eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData`: near `(1, 0)` the compressed
+  `D^*D + Σ`, `G₁(U, c)⁻¹` and `Q G₁(U, c) Q^*` of a level, built with `φ̃`, are invertible.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData`:
   the first term `⟨C B, ((Q G₁(U, c) Q^*)ᴰ - 𝖺) C B'⟩` of the form of a level, built with `φ̃`, is
   real analytic along the analytic families of configurations through `1` and of currents
@@ -313,6 +317,73 @@ theorem analyticAt_blockOperatorOf_stepG1Reg_levelUnitData
   have hG₁ := analyticAt_stepG1Reg_levelUnitData hj hU h1 hc hc0
   simp only [levelUnitData_pair_eq_withPair, levelUnitData_S] at hG₁ ⊢
   refine (inputsAnalyticAt_levelUnitData_pair hj hU h1).analyticAt_blockOperatorOf_apply _ hG₁ ?_ μ
+  rw [hc0, h1, Config.cast_one, current_one, ← Form1.castₗ_apply, map_zero]
+  exact isUnit_ckern_qseq_stepG1With_gaugeParameterReg_qseqStar_pairData_one _ _ _
+
+omit hc hc0 in
+/-- **Near `1` the compressed `D^*D + Σ` of a level is invertible**, along a real analytic family
+of configurations through `1` (`isUnit_ckern_lap_add_sumConst_one`, by analyticity). -/
+theorem eventually_isUnit_ckern_lap_add_sumConst_levelUnitData :
+    ∀ᶠ p in 𝓝 p₀, IsUnit (ckern (piF0 G.lieInput_of_compactSpace
+      (P.levelUnitData n m j hj (U p)).pair.ΩD)
+        (Ds1L (aC (P.levelUnitData n m j hj (U p)).S) (P.levelUnitData n m j hj (U p)).pair.U ∘ₗ
+          D0L (aC (P.levelUnitData n m j hj (U p)).S) (P.levelUnitData n m j hj (U p)).pair.U +
+            SequenceOperators.sumConst)) := by
+  dsimp only [levelUnitData_S]
+  simp only [levelUnitData_pair_eq_withPair, Data.withPair_ΩD, Data.withPair_U]
+  refine eventually_isUnit_ckern_of_analyticAt _
+    (inputsAnalyticAt_levelUnitData_pair hj hU h1).analyticAt_lap_add_sumConst_apply ?_
+  rw [h1, Config.cast_one]
+  exact SequenceOperators.isUnit_ckern_lap_add_sumConst_one _ (SequenceAverages.a0_pos _) _
+
+/-- **Near `(1, 0)` the compressed `G₁(U, c)⁻¹` of a level built with the regular gauge parameter
+is invertible** (`isUnit_ckern_stepG1InvWith_gaugeParameterReg_pairData_one`, by analyticity). -/
+theorem eventually_isUnit_ckern_stepG1InvReg_levelUnitData :
+    ∀ᶠ p in 𝓝 p₀, IsUnit (ckern (piF1 G.lieInput_of_compactSpace
+      (P.levelUnitData n m j hj (U p)).pair.ΩD)
+        ((P.levelUnitData n m j hj (U p)).pair.stepG1InvWith G.lieInput_of_compactSpace
+          ((P.levelUnitData n m j hj (U p)).pair.gaugeParameterReg G.lieInput_of_compactSpace)
+          (c p))) := by
+  dsimp only [levelUnitData_S]
+  simp only [levelUnitData_pair_eq_withPair, Data.withPair_ΩD]
+  have h := inputsAnalyticAt_levelUnitData_pair hj hU h1
+  have hin := P.innerLandauInvertible_levelUnitData_one n m j hj
+  rw [← h1] at hin
+  have hreg : IsUnit (ckern (piF0 G.lieInput_of_compactSpace
+      (pairData (N := N) (P.levelSeq n m j hj) P.r 1 0 1).ΩD)
+        (Ds1L (aC (P.levelSeq n m j hj)) ((U p₀).cast (P.size_eq_N0_levelSeq n m j hj)) ∘ₗ
+          D0L (aC (P.levelSeq n m j hj)) ((U p₀).cast (P.size_eq_N0_levelSeq n m j hj)) +
+            SequenceOperators.sumConst)) := by
+    rw [h1, Config.cast_one]
+    exact SequenceOperators.isUnit_ckern_lap_add_sumConst_one _ (SequenceAverages.a0_pos _) _
+  refine eventually_isUnit_ckern_of_analyticAt _ (h.analyticAt_stepG1InvWith_apply _ hin
+    (fun A ↦ h.analyticAt_gaugeParameterReg_apply _ hreg A) hc ?_) ?_
+  · rw [hc0, h1, current_one, ← Form1.castₗ_apply, map_zero]
+  · rw [hc0, h1, Config.cast_one, current_one, ← Form1.castₗ_apply, map_zero]
+    exact isUnit_ckern_stepG1InvWith_gaugeParameterReg_pairData_one _ _ _
+
+/-- **Near `(1, 0)` the compressed `Q G₁(U, c) Q^*` of a level built with the regular gauge
+parameter is invertible**
+(`isUnit_ckern_qseq_stepG1With_gaugeParameterReg_qseqStar_pairData_one`, by analyticity). -/
+theorem eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData :
+    ∀ᶠ p in 𝓝 p₀, IsUnit (ckern (piFun G.lieInput_of_compactSpace
+      (SequenceIndex.LBond (P.levelUnitData n m j hj (U p)).S))
+        (Qseq (P.levelUnitData n m j hj (U p)).S (P.levelUnitData n m j hj (U p)).pair.inN
+            (P.levelUnitData n m j hj (U p)).pair.log (P.levelUnitData n m j hj (U p)).pair.U ∘ₗ
+          (P.levelUnitData n m j hj (U p)).pair.stepG1With G.lieInput_of_compactSpace
+            ((P.levelUnitData n m j hj (U p)).pair.gaugeParameterReg G.lieInput_of_compactSpace)
+            (c p) ∘ₗ
+          QseqStar (P.levelUnitData n m j hj (U p)).S (P.levelUnitData n m j hj (U p)).pair.inN
+            (P.levelUnitData n m j hj (U p)).pair.log
+            (P.levelUnitData n m j hj (U p)).pair.U)) := by
+  have hG₁ := analyticAt_stepG1Reg_levelUnitData hj hU h1 hc hc0
+  dsimp only [levelUnitData_S]
+  simp only [levelUnitData_pair_eq_withPair, levelUnitData_S] at hG₁ ⊢
+  have h := inputsAnalyticAt_levelUnitData_pair hj hU h1
+  simp only [Data.withPair_inN, Data.withPair_log, Data.withPair_U]
+  refine eventually_isUnit_ckern_of_analyticAt _ (fun ν ↦ .linearMap_apply_apply
+    (f := fun p ↦ Qseq _ _ _ _) h.analyticAt_qseq (.linearMap_apply_apply hG₁
+      (h.analyticAt_qseqStar_apply ν))) ?_
   rw [hc0, h1, Config.cast_one, current_one, ← Form1.castₗ_apply, map_zero]
   exact isUnit_ckern_qseq_stepG1With_gaugeParameterReg_qseqStar_pairData_one _ _ _
 

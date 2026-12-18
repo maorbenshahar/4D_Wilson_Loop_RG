@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
 import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
+import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
@@ -31,7 +32,8 @@ natures:
   (`eventually_isCosetAnalyticForm_stepBlockFormReg`, from
   `analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData`), and on the blocks of the cosets
   `𝒪 ≠ ℤp`, where `Σ` vanishes, the two agree near `0`
-  (`eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm`, sorried): hence
+  (`eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm`, from
+  `ZeroCouplingSetting.blockOperatorOf_stepG1Reg_levelUnitData_apply_eq`): hence
   `eventually_isCosetAnalyticForm_stepBlockForm`;
 * the second term leaves the block (`C̃^{(2)}` of two vectors of the block of `𝒪` has a component on
   the coset `ℤp`) and reads the operator `H₁(U, J(U)) = H₁(U)` of the pair on the whole space,
@@ -463,24 +465,18 @@ cosets `𝒪 ≠ ℤp` and near `x = 0`, the first term `⟨B, ((Q G₁(U, c) Q^
 regular gauge parameter `φ̃ = (D^*D + Σ)⁻¹ D^*` (`PairConcrete.Data.gaugeParameterReg`) agrees with
 the one built with `φ = (D^*D)ᴰ D^*` (`PairConcrete.Data.stepG1`).
 
-**Proof sketch (not formalised).**  The configuration `U(ℓ x)` and the current `κ x` are invariant
-under the lifts of `T_p`, so that `D`, `D^*`, `Σ`, `h`, `K(U, c)`, `Δ'_π`, `Δ^{(2)}_π`, `Q` and the
-compressions commute with `T_p` (`stepG1_levelUnitData_commute`,
-`blockOperatorOf_stepG1_levelUnitData_commute`), and preserve the kernels of the averages over
-`T_p` of the translations, in which the blocks of the cosets `𝒪 ≠ ℤp` lie.  `Σ` vanishes on the
-`0`-forms of that kernel (`Σ λ` is the constant `∑_x λ x`, and summing over the orbits of `T_p`
-gives `0`; `SequenceOperators.sumConst_eq_zero_of_translate` on each isotypic part), so that
-`D^*D + Σ = D^*D` there; the compressed `D^*D + Σ` is invertible near `0`
-(`isUnit_ckern_lap_add_sumConst_one`, by continuity), so that `φ = φ̃` on the `1`-forms of the
-kernel (`PairConcrete.Data.gaugeParameterReg_apply_eq_gaugeParameter_apply`).
-Hence `G₁(U, c)⁻¹` built with `φ` and with `φ̃` agree on the kernel, the second being injective
-there near `0` (`isUnit_ckern_stepG1InvWith_gaugeParameterReg_pairData_one`, by continuity), and
-`cdrazin_apply_eq_of_eqOn` applies to `G₁(U, c)`, then likewise to `(Q G₁(U, c) Q^*)ᴰ`
-(`isUnit_ckern_qseq_stepG1With_gaugeParameterReg_qseqStar_pairData_one`).  The embedding of the
-chart of a vector of the block lies in the kernel, and the pairing of two such vectors reads the
-operators there only.  The forms of `h_φ`, `K_φ` and of `h_φ̃`, `K_φ̃` differ off `W × W`, `W` the
-kernel, so the agreement on `W` also uses the invariance of these forms under `T_p` and the
-nondegeneracy of the pairing restricted to `W`. -/
+Near `0` the configuration `U(ℓ x)` and the current `κ x` are invariant under the lifts of
+`T_p = ker ψ₀`, and the compressed `D^*D + Σ`, `G₁(U, c)⁻¹` and `Q G₁(U, c) Q^*` built with `φ̃`
+are invertible (by analyticity from `U = 1`:
+`eventually_isUnit_ckern_lap_add_sumConst_levelUnitData`,
+`eventually_isUnit_ckern_stepG1InvReg_levelUnitData`,
+`eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData`).  The translations of `T_p`
+are then transports of the pair of the level to itself under which `Σ` vanishes on the `0`-forms
+of zero sum over `T_p`, so that the two operators agree on the functions on the bonds of the
+layers of zero sum over `T_p` (`blockOperatorOf_stepG1Reg_levelUnitData_apply_eq`); the embedded
+chart of a vector of the block of a coset `𝒪 ≠ ℤp` is such a function
+(`embed_proj_lieForm_mem_sumKer_of_mem_blochBlock`), and the form reads the operator only there.
+-/
 theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsCosetEventuallyEq.{u, v}
       (fun d c ↦ unitFormBlockWith d (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace d.S
@@ -488,17 +484,47 @@ theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [Connected
           (d.pair.gaugeParameterReg G.lieInput_of_compactSpace) c)))
       fun d c ↦ unitFormBlockWith d (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace d.S
         d.pair (d.pair.stepG1 G.lieInput_of_compactSpace c)) := by
-  have _ := @eventually_analyticAt_chainLandauConfig
-  have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
-  have _ := @stepG1_levelUnitData_commute
-  have _ := @blockOperatorOf_stepG1_levelUnitData_commute
-  have _ := @CompressedInverse.cdrazin_apply_eq_of_eqOn.{0}
-  have _ := @SequenceOperators.isUnit_ckern_lap_add_sumConst_one
-  have _ := @SequenceOperators.sumConst_eq_zero_of_translate
-  have _ := @PairConcrete.Data.gaugeParameterReg_apply_eq_gaugeParameter_apply
-  have _ := @isUnit_ckern_stepG1InvWith_gaugeParameterReg_pairData_one
-  have _ := @isUnit_ckern_qseq_stepG1With_gaugeParameterReg_qseqStar_pairData_one
-  sorry
+  filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig,
+    eventually_analyticAt_chainLandauConfig_comp] with P hP hPG hPR hA
+  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  classical
+  obtain ⟨h1, hU⟩ := hA n m (ℓ.analyticAt 0) (map_zero ℓ)
+  have hc : AnalyticAt ℝ (fun x ↦ LieSpace.valForm1L2 G.lieInput_of_compactSpace
+      (SequenceAverages.N0 (P.levelSeq n m j hj)) (κ x)) 0 :=
+    ((LieSpace.valForm1L2 G.lieInput_of_compactSpace
+      (SequenceAverages.N0 (P.levelSeq n m j hj))).toContinuousLinearMap.analyticAt _).comp
+        (κ.analyticAt 0)
+  have hc0 : LieSpace.valForm1L2 G.lieInput_of_compactSpace
+      (SequenceAverages.N0 (P.levelSeq n m j hj)) (κ 0) = 0 := by
+    rw [map_zero, map_zero]
+  have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
+  -- near `0`: the configuration is invariant under the lifts of `T_p` and in the regime, and the
+  -- compressed operators built with `φ̃` are invertible
+  filter_upwards [h0.eventually (hP n m n le_rfl), h0.eventually (hPG n m hm n le_rfl),
+    h0.eventually (hPR n m hm ⟨j, Nat.lt_succ_of_le hj⟩),
+    eventually_isUnit_ckern_lap_add_sumConst_levelUnitData hj hU h1,
+    eventually_isUnit_ckern_stepG1InvReg_levelUnitData hj hU h1 hc hc0,
+    eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData hj hU h1 hc hc0]
+    with x hx hxG hxR hK0 hK1 hKL
+  have hUx (y : H) (hy : y ∈ ψ₀.ker) :
+      P.IsTopTranslationInvariant n m (P.chainLandauConfig n m (ℓ x)) (θ y) :=
+    hx (θ y) (hℓ x y hy)
+  -- the embedded chart of `w` has zero sum over `T_p`, where the two operators agree
+  have key := blockOperatorOf_stepG1Reg_levelUnitData_apply_eq hj (τ := θ.comp ψ₀.ker.subtype)
+    (fun y ↦ hUx y y.2) (fun y ↦ LieSpace.translateForm_valForm1L2_eq_self (hκ x y y.2)) hK0 hK1
+    hKL (embed_proj_lieForm_mem_sumKer_of_mem_blochBlock (U := P.chainLandauConfig n m (ℓ x)) hj
+      hxG hxR.isCovariantRegime hUx (AddChar.mem_nonzeroBlochPairs.1 hO).1 hw)
+  simp only [unitFormBlockWith, LinearMap.compl₁₂_apply, LinearMap.comp_apply]
+  -- the current read at the sequence of the data, as in the goal (`exact` with the current read at
+  -- `levelSeq` reaches the maximum recursion depth)
+  have hc' : LieSpace.valForm1L2 G.lieInput_of_compactSpace
+      (SequenceAverages.N0 (P.levelSeq n m j hj)) (κ x) =
+      LieSpace.valForm1L2 G.lieInput_of_compactSpace
+        (SequenceAverages.N0 (P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).S) (κ x) :=
+    rfl
+  rw [hc'] at key
+  exact congrArg (SequenceIndex.pairLB _ N _) key
 
 variable (G L) in
 /-- **The first term of the form of the step is analytic on the cosets** (Supplement
