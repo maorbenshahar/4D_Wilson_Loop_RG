@@ -110,11 +110,12 @@ module docstring.
 
 The construction and its estimates share one existential quantifier, over the data which
 `IsWLConstruction` does not yet determine: the coefficients `β^c` of the second family (ledger
-#2114, gated by #113), of which only the causality, the continuity and the profile `E ĝ^{κ₀-4}`
-are pinned, with `E` existential after the constants (so after `γ`) and not tied to `E^c_0`,
-whereas [WL] `app:constants` fixes `E = C₉ C_δ E^c_0` before `γ`; and the free numbers of the run
-data.  [WL] proves the estimates for its construction, not for every choice of these data, so the
-statement for every construction with the property would assert more than the source.
+#2114, gated by #113), of which only the causality, the continuity and the bound
+`C₉ C_δ E^c_0 ĝ^{κ₀-4}` are pinned, for constants `T` of the terms chosen before `γ` ([WL]
+`app:constants`) whose `C₉`, `δ₄` and lower bound of `E^c_0` are not formalised; and the free
+numbers of the run data.  [WL] proves the estimates for its construction, not for every choice of
+these data, so the statement for every construction with the property would assert more than the
+source.
 
 The Lean does not pin the labelled terms down: they are existential, not tied to the densities.
 Their components, history volumes and attached weights are defined from their labels (Core
@@ -133,10 +134,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      P.ExistsWLConstruction CW fun rg ↦
+      P.ExistsWLConstruction T CW fun rg ↦
         rg.HasStoppingTermEstimates Λstar ∧ rg.HasTwoRunTermBounds Λstar := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
@@ -269,6 +270,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- which the graph tools do not follow)
   have _ := @ParameterConstants.RunFamily.IsWLRun.r_eq
   have _ := @ParameterConstants.RunFamily.HasTermBounds.Ec_eq
+  -- the bounds of the second family are at most `E₀` (Core `thm:collected-step`), by the condition
+  -- `E^c_0 γ^{κ₀ - 4} ≤ E₀` on `γ` (Core `eq:collected-constant`)
+  have _ := @RGConstruction.IsWLConstruction.Ec_le_E₀
   -- the construction forces the layer condition on the setting, so the statement is over the
   -- settings of `wlRegime` (which exist), not of `regime`, where it fails frequently
   have _ := @RGConstruction.IsWLConstruction.layerCondition

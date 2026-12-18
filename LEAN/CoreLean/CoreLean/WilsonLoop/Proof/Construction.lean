@@ -50,10 +50,10 @@ The remaining statement has two parts of different kinds: the existence of the c
 [WL] (`exists_isWLConstruction_of_window`), and its estimates.  They cannot yet be two independent
 theorems.  `RGConstruction.IsWLConstruction` states the identities by which [WL] defines its
 construction, but it does not yet determine the coefficients `β^c` of the second family nor every
-number of the run data.  Of `β^c` it pins the causality, the continuity and the profile
-`E ĝ^{κ₀-4}` of the bound, with `E` existential after the constants (so after `γ`) and not tied to
-`E^c_0`, whereas [WL] `app:constants` fixes `E = C₉ C_δ E^c_0` before `γ`; `β^c ≡ 0` satisfies
-this (ledger #2114, gated by #113).  The labelled terms at the stopping step are not tied to the
+number of the run data.  Of `β^c` it pins the causality, the continuity and the bound
+`C₉ C_δ E^c_0 ĝ^{κ₀-4}`, for constants of the terms (`TermConstants`) chosen before `γ` whose
+`C₉`, `δ₄` and lower bound of `E^c_0` are not formalised; `β^c ≡ 0` satisfies this (ledger #2114,
+gated by #113).  The labelled terms at the stopping step are not tied to the
 densities either, and the labelled terms at the stopping step are not tied to the densities,
 so that
 
@@ -279,16 +279,17 @@ theorem exists_isWLConstruction_stoppingEstimates_of_window (G : GaugeGroup N)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      P.ExistsWLConstruction CW fun rg ↦
+      P.ExistsWLConstruction T CW fun rg ↦
         rg.HasStoppingEstimates Λstar ∧ rg.HasTwoRunBounds Λstar := by
   have := hsimple.neZero
   filter_upwards
     [exists_isWLConstruction_stoppingTermEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
-    with P hP CW hCW hW
-  exact (hP CW hCW hW).mono fun _ _ _ _ _ h ↦ ⟨h.1.hasStoppingEstimates, h.2.hasTwoRunBounds⟩
+    with P ⟨T, hP⟩
+  exact ⟨T, fun CW hCW hW ↦ (hP CW hCW hW).mono fun _ _ _ _ _ h ↦
+    ⟨h.1.hasStoppingEstimates, h.2.hasTwoRunBounds⟩⟩
 
 /-- **The construction of [WL] and its results** (named after the first of its three conclusions,
 the uniform bound, the comparison of two cutoffs and the nonvanishing).  For a simple group,
@@ -314,9 +315,10 @@ normalisation does not see, on every loop of the ensembles of `thm:main`
 (`RGConstruction.IsWLConstruction.isChainLoopAt`).  The bound and the limit are therefore about
 the normalisation of [WL], not about free coefficients, for which the bound and the limit can be
 trivial (`CoreLean.WilsonLoop.boundOnly_trivial`).  Not yet pinned, each a debt: `β^c`, of which
-only the causality, the continuity and the profile `E ĝ^{κ₀-4}` are pinned, `E` being existential
-after the constants and not tied to `E^c_0` as in [WL] `app:constants` (ledger #2114, gated by
-#113), and the numbers of the run data beyond those of `ParameterConstants.RunFamily.IsWLRun` and
+only the causality, the continuity and the bound `C₉ C_δ E^c_0 ĝ^{κ₀-4}` are pinned, for
+constants `T` of the terms chosen before `γ` ([WL] `app:constants`) whose `C₉`, `δ₄` and lower
+bound of `E^c_0` are not formalised (ledger #2114, gated by #113), and the numbers of the run
+data beyond those of `ParameterConstants.RunFamily.IsWLRun` and
 `ParameterConstants.RunFamily.HasTermBounds`.
 
 It follows from `exists_isWLConstruction_stoppingEstimates_of_window`, the estimates at the
@@ -327,16 +329,16 @@ theorem exists_isWLConstruction_uniformBound_of_window (G : GaugeGroup N)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      P.ExistsWLConstruction CW fun rg ↦
+      P.ExistsWLConstruction T CW fun rg ↦
         rg.UniformBound Λstar ∧ rg.CutoffComparison Λstar ∧ Nonvanishing rg Λstar := by
   have := hsimple.neZero
   filter_upwards [exists_isWLConstruction_stoppingEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
-    with P hP CW hCW hW
-  exact (hP CW hCW hW).mono fun _ _ _ _ _ h ↦
-    ⟨h.1.uniformBound, h.2.cutoffComparison, h.1.nonvanishing⟩
+    with P ⟨T, hP⟩
+  exact ⟨T, fun CW hCW hW ↦ (hP CW hCW hW).mono fun _ _ _ _ _ h ↦
+    ⟨h.1.uniformBound, h.2.cutoffComparison, h.1.nonvanishing⟩⟩
 
 end WilsonLoop
 

@@ -39,8 +39,9 @@ theorem boundAndLimit_specialUnitary (hN : 2 ≤ N) (Λstar : ℝ) (L : ℕ) [Ne
     (hΛ : 2 ≤ Λstar) (hOdd : Odd L) (hL : blockingThreshold Λstar ≤ L) :
     haveI : NeZero N := ⟨by omega⟩
     ∀ᶠ P in ZeroCouplingSetting.wlRegime (specialUnitary N) L,
-      ∃ (PC : ParameterConstants L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily _)
-        (rg : RGConstruction (specialUnitary N) L), rg.IsWLConstruction PC P βc 𝔇 ∧
+      ∃ (T : TermConstants) (PC : ParameterConstants L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ)
+        (𝔇 : PC.RunFamily _) (rg : RGConstruction (specialUnitary N) L),
+        rg.IsWLConstruction PC T P βc 𝔇 ∧
           BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar :=
   boundAndLimit _ (isSimple_specialUnitary hN) Λstar L hΛ hOdd hL
 

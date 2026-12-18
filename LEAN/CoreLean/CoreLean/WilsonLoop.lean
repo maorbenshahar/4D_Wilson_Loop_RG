@@ -1421,6 +1421,7 @@ import CoreLean.WilsonLoop.Proof.StoppingEstimates
 import CoreLean.WilsonLoop.Proof.StoppingIndex
 import CoreLean.WilsonLoop.Proof.StoppingTerms
 import CoreLean.WilsonLoop.Proof.Symmetries
+import CoreLean.WilsonLoop.Proof.TermConstants
 import CoreLean.WilsonLoop.Proof.TorusDist
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.TubeCubes

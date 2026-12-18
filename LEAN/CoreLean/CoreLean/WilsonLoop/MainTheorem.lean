@@ -47,10 +47,13 @@ the conditional words of the run (`eq:recover-step`) on every loop of the ensemb
 which the normalisation does not see.  The bare coupling is one of the solutions of
 `thm:coupling-flow`, of which [WL] asserts existence, not uniqueness.  Still free, each a debt:
 the coefficients `β^c` of the second family, pinned only by their causality, continuity and the
-profile `E ĝ^{κ₀-4}` of their bound, with `E` existential after the constants (so after `γ`) and
-not tied to `E^c_0`, whereas [WL] `app:constants` fixes `E = C₉ C_δ E^c_0` before `γ` (`β^c ≡ 0`
-satisfies this; ledger #2114, gated by #113), and the numbers of the run data `𝔇` beyond those of
-`ParameterConstants.RunFamily.IsWLRun` and `ParameterConstants.RunFamily.HasTermBounds`.
+bound `C₉ C_δ E^c_0 ĝ^{κ₀-4}`, for constants `T` of the terms (`TermConstants`, [WL]
+`app:constants`, stage 4) whose `C₉`, `δ₄` and lower bound of `E^c_0` are not formalised
+(`β^c ≡ 0` satisfies this; ledger #2114, gated by #113), and the numbers of the run data `𝔇`
+beyond those of `ParameterConstants.RunFamily.IsWLRun` and
+`ParameterConstants.RunFamily.HasTermBounds`.  In the leaves of the proof
+(`ZeroCouplingSetting.ExistsWLConstruction`) `T` is chosen before `γ`, as in [WL]; this statement
+keeps the existential form, with `T` among the data.
 
 ## The settings: the order of choice of [WL] Appendix A
 
@@ -95,16 +98,16 @@ theorem boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L,
-      ∃ (PC : ParameterConstants L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G)
-        (rg : RGConstruction G L), rg.IsWLConstruction PC P βc 𝔇 ∧
+      ∃ (T : TermConstants) (PC : ParameterConstants L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ)
+        (𝔇 : PC.RunFamily G) (rg : RGConstruction G L), rg.IsWLConstruction PC T P βc 𝔇 ∧
           BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar := by
   have := hsimple.neZero
   filter_upwards [(exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).filter_mono
       (ZeroCouplingSetting.wlRegime_le_regime G L),
     exists_isWLConstruction_uniformBound_of_window G hsimple Λstar L hΛ hOdd hL]
-    with P ⟨CW, hCW, hwin⟩ h
-  exact ((h CW hCW hwin).mono fun _ _ _ _ hrg h ↦
-    ⟨RGConstruction.boundAndLimit_of hrg.couplingFlow h.1 h.2.1, h.2.2⟩).exists_isWLConstruction
+    with P ⟨CW, hCW, hwin⟩ ⟨T, h⟩
+  exact ⟨T, ((h CW hCW hwin).mono fun _ _ _ _ hrg h ↦
+    ⟨RGConstruction.boundAndLimit_of hrg.couplingFlow h.1 h.2.1, h.2.2⟩).exists_isWLConstruction⟩
 
 /-- **Theorem 1.5 of [WL] and the Nonvanishing proposition for some RG construction**: the
 headline `boundAndLimit` at one setting of `ZeroCouplingSetting.wlRegime`
@@ -119,7 +122,7 @@ theorem exists_boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     have : (49 : ℝ) ≤ L := le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
     exact_mod_cast this
   have := ZeroCouplingSetting.wlRegime_neBot G hOdd h49
-  obtain ⟨_, _, _, _, rg, -, h⟩ := (boundAndLimit G hsimple Λstar L hΛ hOdd hL).exists
+  obtain ⟨_, _, _, _, _, rg, -, h⟩ := (boundAndLimit G hsimple Λstar L hΛ hOdd hL).exists
   exact ⟨rg, h⟩
 
 private theorem MainBound.later {W : ℕ → ℂ} {J₀ J₁ : ℕ} {B : ℝ}

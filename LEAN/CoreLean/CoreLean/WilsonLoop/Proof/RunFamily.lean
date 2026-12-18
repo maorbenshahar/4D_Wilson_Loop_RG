@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Proof.ConditionalWord
 import CoreLean.WilsonLoop.Proof.RunNumbers
+import CoreLean.WilsonLoop.Proof.TermConstants
 
 /-!
 # The run data of the construction of [WL] on its tube settings
@@ -21,8 +22,9 @@ the conditions under which they are the run data of the construction of [WL]
   `s = c₉ M^{-10}` (for an admissible `c₉`), `M₀`, `β = 3/80` (`RunData.HasCoreNumbers`).
 * `ParameterConstants.RunFamily.withCoreNumbers`: the run data with the Core's numbers of the
   operation.
-* `ParameterConstants.RunFamily.HasTermBounds`: the bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and
-  `ϱ_j = ĝ_j^{κ₀}` of the families of the run data.
+* `ParameterConstants.RunFamily.HasTermBounds`: the families of the run data have the bound `E₀`,
+  and the bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and `ϱ_j = ĝ_j^{κ₀}`, of the constants of the terms
+  (`TermConstants`).
 
 ## Main statements
 
@@ -30,6 +32,8 @@ the conditions under which they are the run data of the construction of [WL]
   layer condition `L³ (R₂ + 1) M₁ ≤ M` on the setting.
 * `ParameterConstants.RunFamily.IsSettingRun.exists_isWLRun`: the numbers of the operation are
   read by no other condition, so run data with the setting can be given the Core's.
+* `ParameterConstants.RunFamily.HasTermBounds.Ec_le_E₀`: `E^c_j ≤ E₀` on every tube setting if
+  `E^c_0 γ^{κ₀ - 4} ≤ E₀` (Core `eq:collected-constant`).
 * `ParameterConstants.RunFamily.eventually_exists_isSettingRun`: run data with the setting exist
   (stated; its proof is open); `ParameterConstants.RunFamily.eventually_exists_isWLRun`: so do run
   data of the construction.
@@ -248,15 +252,28 @@ theorem exists_isWLRun [ConnectedSpace G.carrier] :
 
 end RunFamily.IsSettingRun
 
-/-- **The bounds of the families of the run data** ([WL] `eq:regular-part`, `eq:r-bound`; Core
-`thm:collected-step`, `def:other-terms`(i)): on every tube setting, the bound of the terms of the
-second family of the scale `j` is `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}`, and the bound of the `𝐑`-terms is
-`ϱ_j = ĝ_j^{κ₀}`, at the reference coupling `ĝ_j` of the scale. -/
-structure RunFamily.HasTermBounds (𝔇 : PC.RunFamily G) (κ₀ Ec₀ : ℝ) : Prop where
+/-- **The bounds of the families of the run data** for the constants `T` of the terms ([WL]
+`app:constants`, stage 4, `eq:regular-part`, `eq:r-bound`; Core `thm:collected-step`,
+`def:other-terms`(i)): on every tube setting, the regular terms have the bound `E₀` of `T` (one
+number for all the tubes, steps and tori: [WL] `app:constants`, the derived constants (a)), the
+terms of the second family of the scale `j` have the bound `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}`, and the
+`𝐑`-terms the bound `ϱ_j = ĝ_j^{κ₀}`, at the reference coupling `ĝ_j` of the scale. -/
+structure RunFamily.HasTermBounds (𝔇 : PC.RunFamily G) (T : TermConstants) : Prop where
+  /-- The bound `E₀` of the regular terms is that of `T`. -/
+  E₀_eq : ∀ S : PC.TubeSetting, (𝔇.runData S).c.E₀ = T.E₀
   /-- `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}`. -/
-  Ec_eq : ∀ (S : PC.TubeSetting) (j : ℕ), (𝔇.runData S).c.Ec j = Ec₀ * S.ref j ^ (κ₀ - 4)
+  Ec_eq : ∀ (S : PC.TubeSetting) (j : ℕ), (𝔇.runData S).c.Ec j = T.Ec (S.ref j)
   /-- `ϱ_j = ĝ_j^{κ₀}`. -/
-  ϱ_eq : ∀ (S : PC.TubeSetting) (j : ℕ), (𝔇.runData S).c.ϱ j = S.ref j ^ κ₀
+  ϱ_eq : ∀ (S : PC.TubeSetting) (j : ℕ), (𝔇.runData S).c.ϱ j = S.ref j ^ T.κ₀
+
+/-- **The bounds of the second family are at most `E₀`** (the hypothesis `E^c_j ≤ E₀` of Core
+`thm:collected-step`, from `eq:collected-constant`): if `E^c_0 γ^{κ₀ - 4} ≤ E₀`, then on every
+tube setting `E^c_j ≤ E₀` at every scale, the reference couplings being at most `γ`. -/
+theorem RunFamily.HasTermBounds.Ec_le_E₀ {𝔇 : PC.RunFamily G} {T : TermConstants}
+    (h : 𝔇.HasTermBounds T) (hγ : T.Ec PC.γ ≤ T.E₀) (S : PC.TubeSetting) (j : ℕ) :
+    (𝔇.runData S).c.Ec j ≤ (𝔇.runData S).c.E₀ := by
+  rw [h.Ec_eq, h.E₀_eq]
+  exact T.Ec_le_E₀ hγ (S.ref_pos j).le (S.tube.ref_le_gamma _)
 
 end ParameterConstants
 
