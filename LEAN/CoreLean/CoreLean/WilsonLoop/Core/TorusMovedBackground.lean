@@ -32,8 +32,9 @@ minimal configurations of the same data lie in one orbit of the gauge transforma
   sequence which fits `K` with `M ≥ M_c` and `R ≥ 27`, a minimal configuration `U` of regular data
   moves to the minimal configuration `(e^{ia₀𝓗}U)^w` of the moved data, with `𝓗` of the norm
   `B₆‖B‖_∞`.
-* `CoreLean.WilsonLoop.MinimiserConstants.exists_torusBackground_move_eq_gauge`:
-  `U_p(e^{iB}W) = (e^{ia₀𝓗}U_p(W))^w` with `𝓗` of the size `B₆‖B‖_∞` in the units of `a_p`.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_torusBackground_move_eq_gauge`: the moved
+  data `e^{iB}W` are regular with `a^v_1`, and `U_p(e^{iB}W) = (e^{ia₀𝓗}U_p(W))^w` with `𝓗` of the
+  size `B₆‖B‖_∞` in the units of `a_p`.
 * `CoreLean.WilsonLoop.isMinimal_torusBackground`: `U_p(W)` is minimal for the data `W`.
 * `CoreLean.WilsonLoop.MoveBound.of_backgroundFieldNorm_le_torus`: on the torus sequence of the
   order `p` the norm of `eq:background-bounds` bounds the size in the units of `a_p`.
@@ -337,10 +338,11 @@ group there are numbers `M_c` and `B₆ > 0`, depending on `L` and `G` only, suc
 `K` at which `thm:minimiser` holds there is a threshold `c > 0` with the following property.  For
 every torus sequence of an order `p` which fits `K`, with `M ≥ M_c` and `R ≥ 27`, every field `W`
 of `T^{(p)}` whose data are regular with a constant `ε ≤ c`, and every move `B` with values in `𝔤`
-and `‖B‖_∞ ≤ c`, the minimal configuration `U_p(e^{iB}W)` of the moved data is a gauge transform
-of `e^{ia₀𝓗}U_p(W)`, for a form `𝓗` with values in `𝔤` of the size `B₆‖B‖_∞` at `U_p(W)` in the
-units of `a_p` (`MoveBound`: `a_p|𝓗| ≤ B₆‖B‖_∞`, `a_p²|∇𝓗| ≤ B₆‖B‖_∞` and
-`a_p³|D^*D𝓗| ≤ B₆‖B‖_∞`).
+and `‖B‖_∞ ≤ c`, the moved data `e^{iB}W` are regular with the constant `a^v_1`
+(`thm:background-field`(iii): `V_B` is regular with `C'_d ε₁ ≤ a^v_1`), and the minimal
+configuration `U_p(e^{iB}W)` of the moved data is a gauge transform of `e^{ia₀𝓗}U_p(W)`, for a
+form `𝓗` with values in `𝔤` of the size `B₆‖B‖_∞` at `U_p(W)` in the units of `a_p` (`MoveBound`:
+`a_p|𝓗| ≤ B₆‖B‖_∞`, `a_p²|∇𝓗| ≤ B₆‖B‖_∞` and `a_p³|D^*D𝓗| ≤ B₆‖B‖_∞`).
 
 From `exists_backgroundField_isMinimal` at the data `W` on the layer `p`
 (`Data.expMul_single_ofLayer`): `U_p(W)` and `U_p(e^{iB}W)` are minimal
@@ -357,6 +359,8 @@ theorem exists_torusBackground_move_eq_gauge [ConnectedSpace G.carrier] :
       ∀ {W : GField G (S.cellNum p)} {ε : ℝ}, ε ≤ c →
       IsRegularData hr (DomainSeq.torus S e he R p hp) Finset.univ (Data.ofLayer p W) ε →
       ∀ (B : Form1 N (S.cellNum p)) (hB : ∀ μ x, B μ x ∈ G.lie), ‖B‖ ≤ c →
+      IsRegularData hr (DomainSeq.torus S e he R p hp) Finset.univ
+        (Data.ofLayer p (W.move B hB)) K.a₁v ∧
       ∃ (H : Form1 N S.size) (hH : ∀ μ x, H μ x ∈ G.lie),
         MoveBound (S.spacing 0 : ℂ) (torusBackground hr hG S e he R K.a₀v K.a₁v p hp W).toConfig
           H (S.spacing p) (B₆ * ‖B‖) ∧
@@ -393,8 +397,8 @@ theorem exists_torusBackground_move_eq_gauge [ConnectedSpace G.carrier] :
   -- the two minimal configurations of the moved data lie in one orbit
   obtain ⟨g, hg⟩ := hMO.isMinimal_orbit _ K.a₁v K.a₁v_pos.le le_rfl hreg _ _ hmin
     (isMinimal_torusBackground hRM hp hMO K.a₁v_pos.le hreg)
-  refine ⟨H, hH, MoveBound.of_backgroundFieldNorm_le_torus hp hnorm, ⇑(g : GaugeTransform _ _) * w,
-    ?_⟩
+  refine ⟨hreg, H, hH, MoveBound.of_backgroundFieldNorm_le_torus hp hnorm,
+    ⇑(g : GaugeTransform _ _) * w, ?_⟩
   have e1 := SupportField.extend_restrict_univ
     (torusBackground hr hG S e he R K.a₀v K.a₁v p hp (W.move B hB)) 1
   simp only at hg
