@@ -24,6 +24,8 @@ the one-loop integrand.
 
 * `VertexSymbols.VanishesToSecondOrderAtZeroMomentum.comp_left`: the composite with a family on
   the left whose symbols are `C¹` off a singular set not containing `p'`.
+* `VertexSymbols.VanishesToSecondOrderAtZeroMomentum.comp_right`: the composite of a family which
+  vanishes at `b = 0`, on the left, with a family whose symbols are `C¹` at `p'`.
 * `VertexSymbols.VanishesToSecondOrderAtZeroMomentum.withSymbolZero_comp`: the symbol at the field
   `0` of the left factor may be replaced by one equal to it near `p'`.
 * `weaklyHasZeroFDerivAt_oneLoopTadpoleNumerator`: the tadpole of vertices of second order with
@@ -158,6 +160,48 @@ theorem comp_left (hτ : τ.IsContDiffOff 1 S) (hp' : p' ∉ S)
         (h.weaklyHasZeroFDerivAt_s₂ μ ν X) (h.s₂ μ ν X))
 
 end Comp
+
+section CompRight
+
+variable [Finite D] [Finite D'] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W']
+  {τ : VertexSymbols E D' W' D'' U'} {S : Set (EuclideanSpace ℝ (Fin 4))}
+
+open WeaklyHasZeroFDerivAt in
+/-- **The composite with a family which vanishes at `b = 0` on the left** (Supplement
+`S-prop:bare-polarisation`, Step 2: `𝐇 D = ½ ⁅J, ·⁆ (D + 2ι)`, the bracket with the current
+`J(U)`, which vanishes at `U = 1`): if `τ.f₀ = 0`, the symbols of `τ` vanish to the second order
+at zero external momentum at the fibre `p'`, and so do those of its vertices of first order read
+at the shifted fibres `p' ∓ p` of the Leibniz rule of second order, then the composite `τ σ`
+with a family `σ` whose symbols are `C¹` at `p' ∉ S` vanishes to the second order at zero
+external momentum.  Each term of the Leibniz rules (`VertexSymbols.comp`) is a symbol of `τ`
+vanishing at `p = 0` with its derivative, composed with a symbol of `σ` which is `C¹` there, or
+contains `τ.f₀ = 0`. -/
+theorem comp_right (hτ₀ : τ.f₀ = 0) (h : τ.VanishesToSecondOrderAtZeroMomentum p')
+    (h₁ : ∀ ν X, WeaklyHasZeroFDerivAt ℂ (fun p ↦ τ.s₁ (p' - p) p ν X) 0)
+    (h₁' : ∀ μ X, WeaklyHasZeroFDerivAt ℂ (fun p ↦ τ.s₁' (p' + p) p μ X) 0)
+    {σ : VertexSymbols E D V' D' W'} (hσ : σ.IsContDiffOff 1 S) (hp' : p' ∉ S) :
+    (τ.comp σ).VanishesToSecondOrderAtZeroMomentum p' := by
+  have hp'add : p' + 0 ∉ S := by rwa [add_zero]
+  have hp'sub : p' - 0 ∉ S := by rwa [sub_zero]
+  have hσ₀ := weaklyContDiffAt_const (𝕜 := ℂ) (n := 1) (x := (0 : EuclideanSpace ℝ (Fin 4)))
+    (σ.f₀ p')
+  have hpair : ContDiffAt ℝ 1 (fun p : EuclideanSpace ℝ (Fin 4) ↦ (p', p)) 0 :=
+    contDiffAt_const.prodMk contDiffAt_id
+  refine ⟨h.toVanishesAtZeroMomentum.comp_right σ, fun ν X ↦ ?_, fun μ X ↦ ?_,
+    fun μ ν X ↦ ?_⟩
+  · simp only [comp_s₁, hτ₀, Pi.zero_apply, LinearMap.zero_comp, add_zero]
+    exact linearMap_comp_of_left_eq_zero (h.weaklyHasZeroFDerivAt_s₁ ν X) (h.s₁ ν X) hσ₀
+  · simp only [comp_s₁', hτ₀, Pi.zero_apply, LinearMap.zero_comp, add_zero]
+    exact linearMap_comp_of_left_eq_zero (h.weaklyHasZeroFDerivAt_s₁' μ X) (h.s₁' μ X) hσ₀
+  · simp only [comp_s₂, hτ₀, Pi.zero_apply, LinearMap.zero_comp, add_zero]
+    have hs₁ := (hσ.weaklyContDiffAt_s₁ ν X p' 0 hp' hp'add).comp_contDiffAt_of_eq hpair rfl
+    have hs₁' := (hσ.weaklyContDiffAt_s₁' μ X p' 0 hp' hp'sub).comp_contDiffAt_of_eq hpair rfl
+    exact ((linearMap_comp_of_left_eq_zero (h.weaklyHasZeroFDerivAt_s₂ μ ν X) (h.s₂ μ ν X)
+      hσ₀).add (linearMap_comp_of_left_eq_zero (h₁' μ X) (by rw [add_zero]; exact h.s₁' μ X)
+        hs₁)).add
+      (linearMap_comp_of_left_eq_zero (h₁ ν X) (by rw [sub_zero]; exact h.s₁ ν X) hs₁')
+
+end CompRight
 
 /-- **The symbol at the field `0` of the left factor may be changed away from the internal
 momenta near `p'`**: if `σ ρ` vanishes to the second order at zero external momentum and `g₀`

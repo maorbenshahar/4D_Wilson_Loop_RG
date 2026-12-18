@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
-import CoreLean.WilsonLoop.Core.CurrentDerivative
-import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
+import CoreLean.WilsonLoop.Core.HessianDefectSymbols
 
 /-!
 # The factor family to the second order at zero external momentum
@@ -25,7 +24,8 @@ of the vertex of second order minus the bubble of the vertices of first order
 ## Main statements
 
 * `vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`: the symbols of `𝐇 D`
-  vanish to the second order at zero external momentum, **sorried**.
+  vanish to the second order at zero external momentum, from the symbol form of
+  `S-eq:hessian-defect` (`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`, sorried).
 * `vanishesToSecondOrderAtZeroMomentum_bareSchurHessianSymbols_comp`,
   `vanishesToSecondOrderAtZeroMomentum_bareFeynmanGaugeFactorSymbols_comp`: so do those of
   `𝐇_S D` and of the factor family, off `2πℤ⁴`.
@@ -54,31 +54,22 @@ variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
 at every internal momentum `p'`, the symbols of the vertices of `𝐇 D` vanish at `p = 0`
 (`vanishesAtZeroMomentum_bareLevelHessianSymbols_comp`) together with their derivative in `p`.
 
-By `S-eq:hessian-defect`, `𝐇(U) D_U = 𝒩_U(J(U))` (`hessianDefect_current`), linear in the current
-`J`, which vanishes at `U = 1`.  So the vertex of first order at a plane wave `b = e_ν ψ_p ⊗ X` is
-`𝒩₁(J₁[b])`, with the part of first order `J₁[b] = 𝐇₀ b` of the current
-(`hasFDerivAt_current_expMul_oneC`), of the symbol `𝐇₀(p) e_ν X = O(|p|²)`; and the vertex of
-second order at `(b̄, b)` is `D𝒩[b̄](J₁[b]) + D𝒩[b](J₁[b̄]) + 𝒩₁(J₂[b̄, b])`, where `J₂` vanishes on
-two fields along the same direction `X`, the current being odd on the abelian configurations
-`exp(f X)`.  In the source the term of `J₂` is removed by `Tr ad = 0` after the sum over the
-directions; here each vertex carries a single direction `X`.
-
-**Sorried**: the symbol form of `S-eq:hessian-defect` along the plane waves of momentum `p` (the
-symbols of `𝒩₁(j)` at the plane-wave currents `j`, `𝒩₁(j) = Σ_ν A_ν(j) ⊗ n_ν`), the part
-`J₁ = 𝐇₀ b` at the plane waves, and the vanishing of `J₂` on one direction are not formalised.
-The part of first order is the source's `Ĵ₁ = O(|ξ|²)`; the part of second order replaces the
-source's `Tr ad = 0` by the vanishing of `J₂` on one direction, which suffices because the tadpole
-reads one direction at a time. -/
+By `S-eq:hessian-defect`, `𝐇(U) D_U = 𝒩_U(J(U)) = ½ ⁅J(U), ·⁆ ∘ (D_U + 2ι)`
+(`levelHessian_comp_covariantDerivative_eq_lieL2`), so the symbols of `𝐇 D` are those of the
+bracket with the current after `D + 2ι`
+(`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`).  The current vanishes at
+`U = 1`, its part of first order `J₁ = 𝐇₀ b` has the symbol `𝐇₀(p) = O(|p|²)` at the plane waves
+of momentum `p`, and its part of second order vanishes on two fields along the same direction
+`X` (`bareCurrentBracketSymbols`); so the composite vanishes to the second order
+(`vanishesToSecondOrderAtZeroMomentum_bareCurrentBracketSymbols_comp`).  In the
+source the term of `J₂` is removed by `Tr ad = 0` after the sum over the directions; here each
+vertex carries a single direction `X`, on which `J₂` vanishes already. -/
 theorem vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp
     (p' : EuclideanSpace ℝ (Fin 4)) :
     ((bareLevelHessianSymbols hG).comp
       (bareCovariantDerivativeSymbols hG)).VanishesToSecondOrderAtZeroMomentum p' := by
-  -- planned use: the values at `p = 0` are those of the constant fields
-  have _ := vanishesAtZeroMomentum_bareLevelHessianSymbols_comp hG p'
-  -- planned use: `𝐇 D = 𝒩_U(J(U))` and the part `J₁ = 𝐇₀ b` of first order of the current
-  have _ := @hessianDefect_current
-  have _ := @hasFDerivAt_current_expMul_oneC (E := ℝ)
-  sorry
+  rw [bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols]
+  exact vanishesToSecondOrderAtZeroMomentum_bareCurrentBracketSymbols_comp hG p'
 
 /-- The lattice `2πℤ⁴` of the zeros of `s(p') = Σ_μ |e^{ip'_μ} - 1|²` is where `s` vanishes. -/
 private theorem Del0_ofLp_ne_zero {p' : EuclideanSpace ℝ (Fin 4)}

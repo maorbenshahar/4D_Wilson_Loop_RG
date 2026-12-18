@@ -21,7 +21,7 @@ the derivative `0`, then `B(f, g)` does for every `f` weakly `C¹` at `x`
 
 ## Main statements
 
-* `WeaklyHasZeroFDerivAt.add`, `.neg`, `.sub`, `.sum`, `.const_smul`, `.map`,
+* `WeaklyHasZeroFDerivAt.add`, `.neg`, `.sub`, `.sum`, `.const_smul`, `.smul_const`, `.map`,
   `.congr_of_eventuallyEq`, `weaklyHasZeroFDerivAt_const`, `weaklyHasZeroFDerivAt_pi`: closure
   properties.
 * `WeaklyHasZeroFDerivAt.bilin_of_right_eq_zero`, `.bilin_of_left_eq_zero`,
@@ -88,6 +88,12 @@ theorem sum {ι : Type*} {s : Finset ι} {f : ι → X → M}
 theorem const_smul (hf : WeaklyHasZeroFDerivAt 𝕜 f x) (c : 𝕜) :
     WeaklyHasZeroFDerivAt 𝕜 (fun y ↦ c • f y) x := fun φ ↦ by
   simpa only [map_smul, smul_eq_mul, smul_zero] using HasFDerivAt.const_mul (hf φ) c
+
+/-- **A scalar function with the derivative `0` times a constant vector.** -/
+theorem smul_const {c : X → 𝕜} (hc : WeaklyHasZeroFDerivAt 𝕜 c x) (v : M) :
+    WeaklyHasZeroFDerivAt 𝕜 (fun y ↦ c y • v) x := fun φ ↦ by
+  simpa only [map_smul, smul_eq_mul, smul_zero, LinearMap.id_apply] using
+    (hc LinearMap.id).mul_const (φ v)
 
 theorem map (hf : WeaklyHasZeroFDerivAt 𝕜 f x) (L : M →ₗ[𝕜] N) :
     WeaklyHasZeroFDerivAt 𝕜 (fun y ↦ L (f y)) x :=
