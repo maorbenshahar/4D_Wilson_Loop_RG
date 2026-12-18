@@ -1,4 +1,3 @@
-import CoreLean.WilsonLoop.Core.AverageOrderMoved
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 

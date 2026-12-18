@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AverageOrderMoved
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.UnitAverageNearOne
