@@ -67,14 +67,16 @@ identities: `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`) a
   the depth `N_j`, the thresholds `δ'_j` of the operation, the numbers `O` (numbers of
   `lem:old-tests` for the constants) and `K_m ≥ 1` are pinned by `IsRunData`; the step data are
   chosen among those of the construction with these `O` and `K_m`
-  (`Density.StepData.IsConstruction`: coupling `g_n`, supports `W⁺`, `ε̂ = max {ε_n, δ̄_n}`); the
+  (`Density.StepData.IsConstruction`: coupling `g_n`, supports `W⁺`, `ε̂ = max {ε_n, δ̄_n}`,
+  component forms whose state is local on the fibres); the
   coupling `g` of the stages of the operation is that of the density.  Still free, each a debt: the
   other numbers of the constants (`thm:minimiser`, the bounds of the families), the transport rule
   `𝔱` of the constants (ledger #117), the range `r_m` of the mean ([WL] `def:construction`, Core
   `prop:inner-background`), the constants `δ̄_j`, the width, `β`, `M₀`, `a_⋆` of the operation and
   the smallness `s = c₉ M^{-10}` of the box measures (ledger #675), the value
   `K_m = max {1, 8 √N B₇² N_δ², 8 C_W}` (awaiting `B₇`, `δ₃`, `C_W`, ledger #1991), the component
-  forms within the step data, and the coefficients `β`.
+  forms within the step data among those whose state is local on the fibres, and the
+  coefficients `β`.
 * **No step data.**  Where a density has no step data of the construction, the step gives the
   density without terms (`Density.stepOpt`), so that the run is defined for every history; along
   the run of a history of the tube there are step data (`exists_isConstruction_historyDensity`).
@@ -475,12 +477,15 @@ theorem isPositive_historyDensity (n : ℕ) (hn : n ≤ S.k) :
 history of the tube, run data of the tube whose numbers satisfy the Core's hypotheses of the step
 (`RunData.IsStepNumbers`), the density `ϱ^h_n`, `n < k`, has step data of the construction with
 the numbers `O` and `K_m` of the run (`Density.StepData.exists_isConstruction`: its terms have
-component forms, `def:density`(iv), and the settings the reference families of
-`thm:fluctuation-coordinates`).  `sorry`: that the terms of `ϱ^h_n` are terms of a density, from
-which the component forms come, is [WL] `thm:densities` (Core `thm:inductive`), and the reference
-families are Core `thm:fluctuation-coordinates`; tentative, since the run is formed with the
-new terms of `Core/StepTermDensity.lean`, whose action and history set are not yet the Core's
-(debt #920). -/
+component forms whose state off the Haar block reads the fields of the components,
+`def:density`(iv), and the settings the reference families of `thm:fluctuation-coordinates`).
+`sorry`: that the terms of `ϱ^h_n` are terms of a density, from which the component forms come,
+is [WL] `thm:densities` (Core `thm:inductive`); that the state of some component form is local
+on the fibres (`DensityTerm.ComponentForm.StateLocal`) is taken tacitly by the Core (ledger #889,
+a candidate clause of `IsDensityTerm`; it holds for `ϱ₀`, `Density.stateLocal_initialTerm`); and
+the reference families are Core `thm:fluctuation-coordinates`; tentative, since the run is formed
+with the new terms of `Core/StepTermDensity.lean`, whose action and history set are not yet the
+Core's (debt #920). -/
 theorem exists_isConstruction_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling n) :
