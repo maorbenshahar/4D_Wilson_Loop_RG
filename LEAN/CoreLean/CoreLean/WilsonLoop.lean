@@ -124,6 +124,7 @@ import CoreLean.WilsonLoop.Core.ChangeTerms
 import CoreLean.WilsonLoop.Core.ChartAverage
 import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+import CoreLean.WilsonLoop.Core.CollectedFamily
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComponentForm
