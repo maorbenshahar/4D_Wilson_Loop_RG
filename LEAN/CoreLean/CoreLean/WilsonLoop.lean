@@ -741,6 +741,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageLieC
 import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
 import CoreLean.WilsonLoop.Core.UnitAverageLocality
 import CoreLean.WilsonLoop.Core.UnitAverageLoops
+import CoreLean.WilsonLoop.Core.UnitAverageNearOne
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
 import CoreLean.WilsonLoop.Core.UnitAverageReal
 import CoreLean.WilsonLoop.Core.UnitAverageSubspace
@@ -1219,6 +1220,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
+import CoreLean.WilsonLoop.GaugeGroup.LieL2MatrixElements
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
 import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
