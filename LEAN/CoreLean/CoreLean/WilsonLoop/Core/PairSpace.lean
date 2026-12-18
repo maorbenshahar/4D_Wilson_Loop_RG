@@ -60,8 +60,11 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
   does not say it in `def:pair-space` and says it in `def:regular-pairs`(ii), of which (i) is the
   local form.
 * **The plaquettes of `X`** are the positive plaquettes with their four corners in `X`
-  (`plaquettesIn`); `|·|` is the Hilbert–Schmidt norm `CoreLean.hs` (Core, `def:group`), as in
-  `plaqDev`.  The norms `‖·‖` of forms are operator norms.
+  (`plaquettesIn`), unlike the Core, whose plaquettes `S_p` carry both orientations
+  (`def:lattices`): for the real part `U` the two agree (`plaqDev_swap`), for the
+  configuration `𝐔` of the pair the condition here is weaker; `|·|` is the Hilbert–Schmidt norm
+  `CoreLean.hs` (Core, `def:group`), as in `plaqDev`.  The norms `‖·‖` of forms are operator
+  norms.
 * **The real part** is a field `U : SupportField G X` on the bonds of `X`; the differences and
   transports read it continued by `1`, and they read it on the bonds of `X` only (the `congr`
   lemmas).  The form `A'` is a form on the torus read on the bonds of `X`.
@@ -312,8 +315,9 @@ structure IsPairSpaceConfigRep (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ) (j
   grad_le : ∀ x μ ν, plaqCorners x μ ν ⊆ X →
     C.spacing j ^ 2 * ‖Dfw (C.spacing 0 : ℂ) (U.extend 1).toConfig μ (A' ν) x‖ ≤ α₁
   /-- (iii) The plaquettes of the pair: the positively oriented plaquettes `p_{μν}(x)`, `μ < ν`,
-  of `X` (`plaquettesIn`), the Core's convention; the plaquette of the opposite orientation of a
-  complex configuration is the inverse, and `|V⁻¹ − 1| ≤ ‖V⁻¹‖ |V − 1|`. -/
+  of `X` (`plaquettesIn`) only, unlike the Core, whose plaquettes `S_p` carry both orientations
+  (`def:lattices`); the plaquette of the opposite orientation of a complex configuration is the
+  inverse, and `|V⁻¹ − 1| ≤ ‖V⁻¹‖ |V − 1|`, so this condition is weaker than the Core's. -/
   plaq_pair_le : ∀ p ∈ plaquettesIn X,
     hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
 

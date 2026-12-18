@@ -34,8 +34,9 @@ This file states it for our pairs (`IsPairSpaceRep`), split along the two entrie
 * **Upstream's proof.**  Upstream has proved `prop:space-stability`(i) on its own pairs
   (`RetainedSmallField.space_stability_i`, on a set of the torus of a `SeqDom`).  Its condition
   (iii) bounds the plaquettes of `𝐔` of both orientations
-  (`RetainedSmallField.PairConditions.plaq_bound`); ours, with the Core, bounds the positively
-  oriented ones (`IsPairSpaceConfigRep.plaq_pair_le`), and for a complex `𝐔` the other
+  (`RetainedSmallField.PairConditions.plaq_bound`), as the Core does (its plaquettes `S_p` carry
+  both orientations, `def:lattices`); ours bound the positively oriented ones only
+  (`IsPairSpaceConfigRep.plaq_pair_le`), unlike the Core, and for a complex `𝐔` the other
   orientation, `|𝐔(∂p)⁻¹ - 1| ≤ ‖𝐔(∂p)⁻¹‖ |𝐔(∂p) - 1|`, is bounded with `2α₀` only.  Our
   representatives are upstream's pairs with the constant `2α₀`
   (`IsPairSpaceRep.pairConditions`, `Core/SpaceStabilityBridge.lean`), not with `α₀`.
@@ -80,8 +81,9 @@ namespace WilsonLoop
 variable (N) in
 /-- **The number `c₁₃`** of Core `prop:space-stability`, here `min{c₆, (1024√N)⁻¹}` with
 `c₆ = (48√N)⁻¹` of `lem:current-expansion`.  The Core takes `(512√N)⁻¹`; the factor `2` more lets
-the plaquettes of the complex configuration of a pair of the other orientation, which are bounded
-with `2α₀` only (`IsPairSpaceRep.pairConditions`), satisfy the smallness `√N (2α₀) ≤ 1/512` of
+the plaquettes of the complex configuration of a pair of the other orientation, which our
+`IsPairSpaceConfigRep` bounds with `2α₀` only (unlike the Core, whose plaquettes `S_p` carry both
+orientations; `IsPairSpaceRep.pairConditions`), satisfy the smallness `√N (2α₀) ≤ 1/512` of
 upstream's estimates of the second entry. -/
 def spaceStabilityC13 : ℝ := min (1 / (48 * Real.sqrt N)) (1 / (1024 * Real.sqrt N))
 
@@ -195,9 +197,7 @@ theorem IsPairSpaceRep.hasDivergenceSize_move [CompactSpace G.carrier] [Connecte
   set h := D.size_eq_N0
   set a : ℂ := (C.spacing 0 : ℂ)
   set V := (U.extend 1).toConfig
-  set Fs := SecondEntryForms.gradForms a V A ψ
   have haC : PairConcrete.aC D.toSeqDom = a := by rw [PairConcrete.aC, D.a0_toSeqDom]
-  have hsp : sp D.toSeqDom.L D.toSeqDom.k j = C.spacing j := D.sp_toSeqDom j
   have hUc : supportedConfigValue D.toSeqDom (fineSet D.toSeqDom (C.toTorus X))
       (U.toSupportedOfEq hXD) = V.cast h :=
     SupportField.supportedConfigValue_toSupportedOfEq hXD U
@@ -206,50 +206,20 @@ theorem IsPairSpaceRep.hasDivergenceSize_move [CompactSpace G.carrier] [Connecte
   have hc := hq.pairConditions D (Q := P.setting.pair) hα₀ hα₁ hγ₀ (by linarith)
   have hj2 := pow_pos hj₀ 2
   have hj3 := pow_pos hj₀ 3
-  -- the five numbers of the shift, and the forms of the second entry, in upstream's form
-  have hA₁ : sp D.toSeqDom.L D.toSeqDom.k j * sup1On D.toSeqDom (C.toTorus X)
-      (Form1.cast h A) ≤ ρ := by
-    rw [hsp, ← le_div_iff₀' hj₀]
-    refine sup1On_cast_le hXD A (div_nonneg hρ₀ hj₀.le) fun b hb ↦ ?_
-    rw [le_div_iff₀' hj₀]
-    exact hs.A_le b hb
-  have hA₂ : sp D.toSeqDom.L D.toSeqDom.k j ^ 2 * supGradOn D.toSeqDom (C.toTorus X)
-      (supportedConfigValue D.toSeqDom (fineSet D.toSeqDom (C.toTorus X))
-        (U.toSupportedOfEq hXD)) (Form1.cast h A) ≤ ρ := by
-    rw [hUc, hsp, ← le_div_iff₀' hj2]
-    refine supGradOn_cast_le hXD V A (div_nonneg hρ₀ hj2.le) fun x μ ν hp ↦ ?_
-    rw [haC, le_div_iff₀' hj2]
-    exact hs.forms.K_le x (hp (mem_plaqCorners_self x μ ν)) μ ν hp
-  have hA₃ : sp D.toSeqDom.L D.toSeqDom.k j ^ 2 * holderGradOn D.toSeqDom (C.toTorus X) j
-      (supportedConfigValue D.toSeqDom (fineSet D.toSeqDom (C.toTorus X))
-        (U.toSupportedOfEq hXD)) P.βd (Form1.cast h A) ≤ ρ := by
-    rw [hUc, hsp, ← le_div_iff₀' hj2]
-    refine holderGradOn_cast_le hXD (div_nonneg hρ₀ hj2.le) ?_
-    rw [haC]
-    exact hs.forms.K_holder
-  have hψ₁ : sp D.toSeqDom.L D.toSeqDom.k j ^ 2 *
-      sup0On D.toSeqDom (C.toTorus X) (Fs.cast h).ψ ≤ ρ := by
-    rw [hsp, ← le_div_iff₀' hj2]
-    refine sup0On_cast_le hXD (div_nonneg hρ₀ hj2.le) fun x hx ↦ ?_
-    rw [le_div_iff₀' hj2]
-    exact hs.forms.ψ_le x hx hx
+  -- the five numbers of the shift, and the form `p`, in upstream's form
+  obtain ⟨hA₁, hA₂, hA₃, hψ₁, -⟩ := hs.upstream_le D hρ₀
   have hAl : ∀ μ y, Form1.cast h A μ y ∈ G.lieC := fun μ y ↦ by
     rw [← Site.cast_cast_symm h y, Form1.cast_apply_cast]
     exact hA μ _
-  have hp : sp D.toSeqDom.L D.toSeqDom.k j ^ 3 *
-      supInteriorOn D.toSeqDom (C.toTorus X) (F.cast h).p ≤ γ₀ := by
-    rw [hsp, ← le_div_iff₀' hj3]
-    refine supInteriorOn_cast_le hXD (div_nonneg hγ₀ hj3.le) fun b hb ↦ ?_
-    rw [le_div_iff₀' hj3]
-    exact hFs.p_le b hb (mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)).1
   -- upstream's estimates (`Kprime_sup`, `Kprime_holder`, `pprime_sup`)
   have hKs := Kprime_sup _ P.setting.hG hc (Form1.cast h A) hA₁ hA₂ hα₁'
   have hKh := Kprime_holder _ P.setting.hG hj hc (Form1.cast h A) hA₁ hA₂ hA₃
     (by positivity) hsm₂ hα₁'
-  have hpp := pprime_sup _ P.setting.hG hComplex hc (F.cast h).p hp
-    (Form1.cast h A) hAl (Fs.cast h).ψ hA₁ hA₂ hψ₁ hKs (by positivity) hsm₂ hα₁' hρs
-  rw [hpc, hUc, hsp] at hKh
-  rw [hpc, hUc, hsp] at hpp
+  have hpp := pprime_sup _ P.setting.hG hComplex hc (F.cast h).p
+    (hFs.upstream_supInteriorOn_le D hγ₀) (Form1.cast h A) hAl (Form0.castₗ h ψ) hA₁ hA₂ hψ₁ hKs
+    (by positivity) hsm₂ hα₁' hρs
+  rw [hpc, hUc, D.sp_toSeqDom] at hKh
+  rw [hpc, hUc, D.sp_toSeqDom] at hpp
   -- back on our lattice
   have hKh' : HolderBoundOn V X X (C.L ^ j) (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2)
       (fun i ↦ D1 a q.toConfig A i.1 i.2) (3 * ρ / C.spacing j ^ 2) P.βd := by
@@ -259,16 +229,9 @@ theorem IsPairSpaceRep.hasDivergenceSize_move [CompactSpace G.carrier] [Connecte
     exact hKh
   have hpm (μ : Fin 4) (x : Site C.size) :
       pMoved D.toSeqDom P.setting.hG (q.toConfig.cast h) (V.cast h) (F.cast h).p
-        (Form1.cast h A) (Fs.cast h).ψ μ (x.cast h) =
+        (Form1.cast h A) (Form0.castₗ h ψ) μ (x.cast h) =
       (F.move a P.setting.hG V q.toConfig A ψ).p μ x := by
-    have e : Fcur D.toSeqDom P.setting.hG (q.toConfig.cast h) (Form1.cast h A) =
-        currentRemainder (PairConcrete.aC D.toSeqDom) P.setting.hG (q.toConfig.cast h)
-          (Form1.cast h A) := rfl
-    simp only [pMoved, e, haC]
-    rw [SecondEntryForms.cast_p_apply_cast, Ds2_D1_cast_apply_cast, Ds2_D1_cast_apply_cast,
-      SecondEntryForms.D0_cast_apply_cast, SecondEntryForms.D0_cast_apply_cast,
-      currentRemainder_cast_apply_cast]
-    rfl
+    rw [pMoved_cast_apply_cast, haC]
   have hC₂₂ : 10 ≤ spaceStabilityC22 N := ten_le_spaceStabilityC22
   have hC₄ : 4 * ρ ≤ spaceStabilityC22 N * ρ := mul_le_mul_of_nonneg_right (by linarith) hρ₀
   refine ⟨F.move a P.setting.hG V q.toConfig A ψ,

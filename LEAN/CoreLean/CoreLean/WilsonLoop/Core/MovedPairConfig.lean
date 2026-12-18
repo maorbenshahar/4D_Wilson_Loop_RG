@@ -36,9 +36,10 @@ one plaquette.
 
 * **Why not upstream's statement.**  Upstream has proved `prop:space-stability`(i) on its pairs
   (`RetainedSmallField.space_stability_i`), whose condition (iii) bounds the plaquettes of `𝐔` of
-  both orientations (`RetainedSmallField.PairConditions.plaq_bound`); ours, with the Core, bounds
-  the positively oriented ones (`IsPairSpaceConfigRep.plaq_pair_le`), and for a complex `𝐔` the
-  two differ by `‖𝐔(∂p)⁻¹‖`.  Our pairs are therefore not upstream's, and upstream's statement
+  both orientations (`RetainedSmallField.PairConditions.plaq_bound`), as the Core does (its
+  plaquettes `S_p` carry both orientations); ours bound the positively oriented ones only
+  (`IsPairSpaceConfigRep.plaq_pair_le`), unlike the Core, and for a complex `𝐔` the two differ by
+  `‖𝐔(∂p)⁻¹‖`.  Our pairs are therefore not upstream's, and upstream's statement
   does not apply.  Its estimates at one bond or one plaquette do: `RetainedSmallField.psi_bond`,
   `psi_difference` (`lem:product`), `SpaceStability.moved_field`, `moved_difference`,
   `RetainedSmallField.Ad_moved_le`, `dcov_moved_le` (`eq:difference-of-differences`) and

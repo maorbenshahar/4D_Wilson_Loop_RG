@@ -1,6 +1,8 @@
 import CoreLean.SS4g
-import CoreLean.WilsonLoop.Core.MovedPairConfig
+import CoreLean.WilsonLoop.Core.MinimiserPairs
+import CoreLean.WilsonLoop.Core.MovedPairForms
 import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 
 /-!
 # Our pairs as upstream's pairs, for the estimates of `prop:space-stability`(i)
@@ -9,8 +11,9 @@ Upstream proves the bounds of the second entry of the moved pair (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `prop:space-stability`(i):
 `RetainedSmallField.Kprime_sup`, `Kprime_holder`, `pprime_sup`) for its pairs, which satisfy
 `RetainedSmallField.PairConditions` on a set of the torus.  Upstream's condition (iii) bounds
-the plaquettes of the complex configuration `𝐔` of both orientations, ours (with the Core) the
-positively oriented ones; the other orientation is the inverse,
+the plaquettes of the complex configuration `𝐔` of both orientations, as the Core does (its
+plaquettes `S_p` carry both orientations); ours bound the positively oriented ones only, unlike
+the Core; the other orientation is the inverse,
 `|𝐔(∂p)⁻¹ - 1| ≤ ‖𝐔(∂p)⁻¹‖ |𝐔(∂p) - 1| ≤ 2 |𝐔(∂p) - 1|` (`hs_inv_sub_one_le`).  So a
 representative of our `def:pair-space` with the constant `α₀` is, on the closed union of the
 cells of `X`, a pair of upstream's with the constant `2α₀` (`IsPairSpaceRep.pairConditions`).
@@ -28,8 +31,14 @@ the bridge and the passage of their conclusions back to our lattice.
   bounds the form at our interior bonds.
 * `CoreLean.WilsonLoop.IsPairSpaceRep.pairConditions`: our representatives are upstream's, with
   the plaquette constant `2α₀`.
-* The transports of `D_U𝐀`, `D^*_U D_V 𝐀` and of the remainder `𝐅(𝐔, 𝐀)`
-  (`D1_cast_apply_cast`, `Ds2_D1_cast_apply_cast`, `currentRemainder_cast_apply_cast`).
+* `CoreLean.WilsonLoop.IsShiftOfSize.upstream_le`: the five numbers of `eq:shift-domain` as
+  upstream's; `SecondEntryForms.IsOfSizeOn.upstream_supInteriorOn_le`, the bound of `p` as
+  upstream's.
+* `CoreLean.WilsonLoop.pMoved_cast_apply_cast`: upstream's form `p'` of the moved second entry is
+  ours (`SecondEntryForms.move`).
+* The transports of `D_U𝐀`, `D^*_U D_V 𝐀`, `D_U ψ` and of the remainder `𝐅(𝐔, 𝐀)`
+  (`D1_cast_apply_cast`, `Ds2_D1_cast_apply_cast`, `D0_castₗ_apply_cast`,
+  `currentRemainder_cast_apply_cast`).
 
 ## Implementation notes
 
@@ -106,7 +115,34 @@ theorem currentRemainder_cast_apply_cast {G : GaugeGroup N} (hG : G.LieInput) (U
   subst h
   rfl
 
+/-- `D_U ψ` of transported fields at a transported site is transported. -/
+theorem D0_castₗ_apply_cast (U : Config N n) (ψ : Form0 N n) (μ : Fin 4) (x : Site n) :
+    D0 a (U.cast h) (Form0.castₗ h ψ) μ (x.cast h) = D0 a U ψ μ x := by
+  subst h
+  rfl
+
+omit [NeZero n'] in
+/-- The `0`-form of transported forms is the transported `0`-form. -/
+theorem SecondEntryForms.cast_ψ_eq (F : SecondEntryForms N n) :
+    (F.cast h).ψ = Form0.castₗ h F.ψ := by
+  subst h
+  rfl
+
 end Cast
+
+/-- **Upstream's form `p'` of the moved second entry is ours** (Core, the proof of
+`prop:space-stability`(i)): upstream's `pMoved` of transported fields, read at a transported site,
+is the form `p'` of `SecondEntryForms.move` at the spacing `a₀` of the sequence. -/
+theorem pMoved_cast_apply_cast [NeZero N] [NeZero n] {S' : SeqDom}
+    (h : n = SequenceAverages.N0 S') {G : GaugeGroup N} (hG : G.LieInput) (V W : Config N n)
+    (F : SecondEntryForms N n) (A : Form1 N n) (ψ : Form0 N n) (μ : Fin 4) (x : Site n) :
+    RetainedSmallField.pMoved S' hG (W.cast h) (V.cast h) (F.cast h).p (Form1.cast h A)
+        (Form0.castₗ h ψ) μ (x.cast h) =
+      (F.move (PairConcrete.aC S') hG V W A ψ).p μ x := by
+  simp only [RetainedSmallField.pMoved, RetainedSmallField.Fcur_eq_currentRemainder]
+  rw [SecondEntryForms.cast_p_apply_cast, Ds2_D1_cast_apply_cast, Ds2_D1_cast_apply_cast,
+    D0_castₗ_apply_cast, D0_castₗ_apply_cast, currentRemainder_cast_apply_cast]
+  rfl
 
 /-! ### Upstream's numbers back on our lattice -/
 
@@ -219,8 +255,9 @@ variable [NeZero N] {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
 `def:pair-space`): on the closed union of the cells of `X`, a representative of
 `def:pair-space` with the constants `α₀, α₁, γ₀ ≥ 0`, `√N α₀ ≤ 1/2`, satisfies upstream's
 conditions (i)–(iii) (`PairConditions`) with the constants `(2α₀, α₁, γ₀)`.  Upstream bounds the
-plaquettes of both orientations; those of the other orientation of the complex configuration are
-bounded with `2α₀` (`hs_inv_sub_one_le`). -/
+plaquettes of both orientations, as the Core does; ours bound the positive ones only, unlike the
+Core, so those of the other orientation of the complex configuration are bounded with `2α₀`
+(`hs_inv_sub_one_le`). -/
 theorem IsPairSpaceRep.pairConditions (hq : IsPairSpaceRep C G Q.βd Q.Br j α₀ α₁ γ₀ q U A')
     (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hγ₀ : 0 ≤ γ₀) (hsm : Real.sqrt N * α₀ ≤ 1 / 2) :
     PairConditions Q j (C.toTorus X) (2 * α₀) α₁ γ₀ (pairOnEquiv (D.ef_preimage_toTorus X) q)
@@ -279,6 +316,71 @@ theorem IsPairSpaceRep.pairConditions (hq : IsPairSpaceRep C G Q.βd Q.Br j α�
   · -- (iii) the second entry
     rw [SupportField.supportedConfigValue_toSupportedOfEq hX]
     exact ⟨hγ₀, _, _, _, hF.divergenceFormsOn D hG hs hγ₀⟩
+
+variable {β ρ : ℝ} {A : Form1 N C.size} {ψ : Form0 N C.size}
+
+omit [NeZero N] in
+/-- **The five numbers of `eq:shift-domain` as upstream's** (Core, `prop:space-stability`): on the
+closed union of the cells of `X`, a shift of the size `ρ ≥ 0` on `X` with respect to the real
+part `U` has upstream's five numbers (`sup1On`, `supGradOn`, `holderGradOn`, `sup0On`,
+`holder0On`) at most `ρ`, for the transported field and function and upstream's real part. -/
+theorem IsShiftOfSize.upstream_le
+    (hs : IsShiftOfSize C.toScales (U.extend 1).toConfig X j β ρ A ψ) (hρ₀ : 0 ≤ ρ) :
+    sp D.toSeqDom.L D.toSeqDom.k j *
+        sup1On D.toSeqDom (C.toTorus X) (Form1.cast D.size_eq_N0 A) ≤ ρ ∧
+      sp D.toSeqDom.L D.toSeqDom.k j ^ 2 * supGradOn D.toSeqDom (C.toTorus X)
+        (supportedConfigValue D.toSeqDom (fineSet D.toSeqDom (C.toTorus X))
+          (U.toSupportedOfEq (D.ef_preimage_toTorus X))) (Form1.cast D.size_eq_N0 A) ≤ ρ ∧
+      sp D.toSeqDom.L D.toSeqDom.k j ^ 2 * holderGradOn D.toSeqDom (C.toTorus X) j
+        (supportedConfigValue D.toSeqDom (fineSet D.toSeqDom (C.toTorus X))
+          (U.toSupportedOfEq (D.ef_preimage_toTorus X))) β (Form1.cast D.size_eq_N0 A) ≤ ρ ∧
+      sp D.toSeqDom.L D.toSeqDom.k j ^ 2 *
+        sup0On D.toSeqDom (C.toTorus X) (Form0.castₗ D.size_eq_N0 ψ) ≤ ρ ∧
+      sp D.toSeqDom.L D.toSeqDom.k j ^ 2 * holder0On D.toSeqDom (C.toTorus X) j
+        (supportedConfigValue D.toSeqDom (fineSet D.toSeqDom (C.toTorus X))
+          (U.toSupportedOfEq (D.ef_preimage_toTorus X))) β (Form0.castₗ D.size_eq_N0 ψ) ≤ ρ := by
+  have hXD := D.ef_preimage_toTorus X
+  have hj := C.spacing_pos j
+  have hj2 := pow_pos hj 2
+  have haC : PairConcrete.aC D.toSeqDom = (C.spacing 0 : ℂ) := by
+    rw [PairConcrete.aC, D.a0_toSeqDom]
+  set Fs := SecondEntryForms.gradForms (C.spacing 0 : ℂ) (U.extend 1).toConfig A ψ
+  have hψ : Form0.castₗ D.size_eq_N0 ψ = (Fs.cast D.size_eq_N0).ψ :=
+    (SecondEntryForms.cast_ψ_eq _ Fs).symm
+  rw [SupportField.supportedConfigValue_toSupportedOfEq hXD U, D.sp_toSeqDom, hψ]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [← le_div_iff₀' hj]
+    refine sup1On_cast_le hXD A (div_nonneg hρ₀ hj.le) fun b hb ↦ ?_
+    rw [le_div_iff₀' hj]
+    exact hs.A_le b hb
+  · rw [← le_div_iff₀' hj2]
+    refine supGradOn_cast_le hXD _ A (div_nonneg hρ₀ hj2.le) fun x μ ν hp ↦ ?_
+    rw [haC, le_div_iff₀' hj2]
+    exact hs.forms.K_le x (hp (mem_plaqCorners_self x μ ν)) μ ν hp
+  · rw [← le_div_iff₀' hj2]
+    refine holderGradOn_cast_le hXD (div_nonneg hρ₀ hj2.le) ?_
+    rw [haC]
+    exact hs.forms.K_holder
+  · rw [← le_div_iff₀' hj2]
+    refine sup0On_cast_le hXD (div_nonneg hρ₀ hj2.le) fun x hx ↦ ?_
+    rw [le_div_iff₀' hj2]
+    exact hs.forms.ψ_le x hx hx
+  · rw [← le_div_iff₀' hj2]
+    exact holder0On_cast_le hXD (div_nonneg hρ₀ hj2.le) hs.forms.ψ_holder
+
+omit [NeZero N] in
+/-- **`a_j³ ‖p‖_∞ ≤ γ` as upstream's** (Core, `def:local-divergence-form`): forms of the size
+`γ ≥ 0` on `X` have, transported, upstream's supremum of `p` over the interior bonds of the closed
+union of the cells of `X` at most `γ`. -/
+theorem SecondEntryForms.IsOfSizeOn.upstream_supInteriorOn_le {F : SecondEntryForms N C.size}
+    {V : Config N C.size} {γ : ℝ} (hF : F.IsOfSizeOn V X X j β γ) (hγ : 0 ≤ γ) :
+    sp D.toSeqDom.L D.toSeqDom.k j ^ 3 *
+      supInteriorOn D.toSeqDom (C.toTorus X) (F.cast D.size_eq_N0).p ≤ γ := by
+  have hj3 := pow_pos (C.spacing_pos j) 3
+  rw [D.sp_toSeqDom, ← le_div_iff₀' hj3]
+  refine supInteriorOn_cast_le (D.ef_preimage_toTorus X) (div_nonneg hγ hj3.le) fun b hb ↦ ?_
+  rw [le_div_iff₀' hj3]
+  exact hF.p_le b hb (mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)).1
 
 end Bridge
 
