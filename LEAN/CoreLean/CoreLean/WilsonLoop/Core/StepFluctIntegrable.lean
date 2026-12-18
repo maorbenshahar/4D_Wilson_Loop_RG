@@ -1,10 +1,7 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
-import CoreLean.WilsonLoop.Core.StepFunctional
-import CoreLean.WilsonLoop.Core.TrivialBackgroundField
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
+import CoreLean.WilsonLoop.Core.TorusOldActionBound
 
 /-!
 # The fluctuation integral of a step on a torus converges
@@ -13,17 +10,15 @@ The right side of `eq:step-torus-identity` (Core, `Continuum Limit Drafts/BALABA
 `thm:small-field-step`(iii)) is the integral of `χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A))` against the
 Gaussian measure `μ_{C^{(n)}}`, which converges (`thm:fluctuation-integral`): the cut-off keeps the
 fluctuation in the compact set `g ‖A(b)‖ ≤ t`, where the exponent is a Borel function bounded
-above.  This file reduces the convergence to these two properties of the exponent, and proves them
-for the remainder `𝐏^{(n)}` of the fluctuation, the part of the exponent which the step itself
-defines.  The other part, the old action read at the moved minimiser `U_n(A)`, is bounded above and
-Borel by the same theorem at the earlier steps; that induction is the open step.
+above.  The convergence follows from these two properties of the exponent
+(`integrable_torusFluctIntegrand_of_bddAbove`, `Core/TorusOldActionBound.lean`).  This file proves
+them for the remainder `𝐏^{(n)}` of the fluctuation, the part of the exponent which the step itself
+defines, and reduces them for the other part, the old action read at the moved minimiser `U_n(A)`,
+to the existence of a chain of configurations for the old action (`IsOldActionChain`) and to the
+measurability of the old action there.
 
 ## Main statements
 
-* `mem_fluctDomain_of_torusCutoff_ne_zero`: the cut-off vanishes off the compact set
-  `g ‖A(b)‖ ≤ t` (`fluctDomain`).
-* `integrable_torusFluctIntegrand_of_bddAbove`: **the integrand is integrable** against the Gaussian
-  measure of `Γ` as soon as the exponent is Borel on that set and bounded above there.
 * `torusRemainder_le`: `𝐏^{(n)}(g; A) ≤ g⁻² A(U_{n+1}) + |𝒥(gA)/𝒥(0)| + ½ ⟨A, Γ A⟩`, the actions
   and the gauge-fixing function being nonnegative.
 * `bddAbove_torusGaussForm_image`: `Γ` is bounded on that compact set.
@@ -45,9 +40,13 @@ Borel by the same theorem at the earlier steps; that induction is the open step.
 * `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand`: **the integrand is integrable**
   (Core `thm:small-field-step`(iii), `thm:fluctuation-integral`), from these and the open step;
   `ZeroCouplingSetting.eventually_pos_stepFluctIntegral`: the integral is positive.
-* Sorried, with its labels: `ZeroCouplingSetting.eventually_measurable_bddAbove_stepMovedOldAction`
-  (Core `thm:small-field-step`(iii) at the earlier steps, `def:regular-terms`): the old action is
-  Borel and bounded above at the moved minimisers.
+* `ZeroCouplingSetting.eventually_measurable_bddAbove_stepMovedOldAction` (Core
+  `thm:small-field-step`(iii) at the earlier steps, `def:regular-terms`): the old action is Borel
+  and bounded above at the moved minimisers, from the two open steps.
+* Sorried, with their labels: `ZeroCouplingSetting.eventually_exists_isOldActionChain` (Core
+  `lem:minimal-sums`(ii), `def:pair-space`(iv), `prop:space-stability`(ii), `lem:restriction`):
+  the moved minimisers lie in a chain of configurations for the old action;
+  `ZeroCouplingSetting.eventually_measurable_stepMovedOldAction`: the old action is Borel there.
 
 ## Implementation notes
 
@@ -57,7 +56,9 @@ Borel by the same theorem at the earlier steps; that induction is the open step.
   choices off their domain).  Off the small fields these junk values are not known to be Borel or
   bounded, and the Core makes no claim there.  The open step is stated on the configurations at
   which the fluctuation integral reads the old action, the moved minimisers `U_n(A)` of the
-  fluctuations in the support of the cut-off at the data `e^{iB}` near `0`.
+  fluctuations in the support of the cut-off at the data `e^{iB}` near `0`, and its bound comes
+  from the bounds along a chain of configurations
+  (`IsOldActionChain.bddAbove_image_torusOldAction`).
 * **The measurability of the integrals of the earlier steps** in their data is that of an integral
   against the Gaussian measures of a measurable family of forms
   (`Measurable.integral_gaussianOfForm`); the open step attaches it.
@@ -67,7 +68,8 @@ Borel by the same theorem at the earlier steps; that induction is the open step.
 ## References
 
 * Core `thm:small-field-step`(iii), `eq:step-torus-identity`, `thm:fluctuation-integral`,
-  `eq:fluctuation-weight`, `lem:jacobian-factor`(ii), (iv), `prop:unit-linearising`(iv).
+  `eq:fluctuation-weight`, `lem:jacobian-factor`(ii), (iv), `prop:unit-linearising`(iv),
+  `lem:minimal-sums`(ii), `def:pair-space`(iv), `prop:space-stability`(ii), `lem:restriction`.
 -/
 
 open Filter MeasureTheory ProbabilityTheory
@@ -93,75 +95,6 @@ section Torus
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
   (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
   (n : ℕ) (hn : n + 1 ≤ S.k)
-
-/-! ### The cut-off and the integrability -/
-
-omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
-/-- **The cut-off vanishes off the compact set `g ‖A(b)‖ ≤ t`** of the fluctuations
-(`fluctDomain`): it vanishes as soon as `g ‖A(b)‖ ≥ t` at one bond. -/
-theorem mem_fluctDomain_of_torusCutoff_ne_zero {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t)
-    {A : TorusFluct hG S e he R n hn} (hA : torusCutoff hG S e he R n hn χ g A ≠ 0) :
-    A ∈ fluctDomain hG g t := fun b ↦ by
-  by_contra h
-  exact hA (Finset.prod_eq_zero (Finset.mem_univ b) (hχ.eq_zero _ (not_le.1 h).le))
-
-omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
-/-- The cut-off `χ^{(n)}(A)` is at most one for a cut-off and `g ≥ 0`. -/
-theorem torusCutoff_le_one {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t) (hg : 0 ≤ g)
-    (A : TorusFluct hG S e he R n hn) : torusCutoff hG S e he R n hn χ g A ≤ 1 :=
-  Finset.prod_le_one₀ (fun _ _ ↦ (hχ.mem_Icc _ (by positivity)).1)
-    fun _ _ ↦ (hχ.mem_Icc _ (by positivity)).2
-
-omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
-/-- The cut-off `χ^{(n)}` is a Borel function of the fluctuation, the cut-off `χ` being Borel. -/
-theorem measurable_torusCutoff {χ : ℝ → ℝ} {t : ℝ} (hχ : IsStepCutoff χ t) (g : ℝ) :
-    Measurable (torusCutoff hG S e he R n hn χ g) :=
-  Finset.measurable_prod _ fun _ _ ↦ hχ.measurable.comp (by fun_prop)
-
-/-- **The integrand is Borel** where the exponent is Borel on the set `g ‖A(b)‖ ≤ t` which carries
-the cut-off: off that set the integrand vanishes. -/
-theorem measurable_torusFluctIntegrand {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t)
-    {E : GField G S.size → ℝ} {W : GField G (S.cellNum (n + 1))}
-    (hE : Measurable ((fluctDomain hG g t).domRestrict
-      (torusExponent hr hG S e he R a₀v a₁v n hn g E W))) :
-    Measurable (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W) := by
-  refine measurable_of_restrict_of_restrict_compl (measurableSet_fluctDomain g t)
-    (((measurable_torusCutoff hG S e he R n hn hχ g).comp measurable_subtype_coe).mul
-      (Real.measurable_exp.comp hE)) ?_
-  have h0 : (fluctDomain hG g t)ᶜ.domRestrict
-      (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W) = 0 := funext fun A ↦ by
-    rw [Set.domRestrict_apply, torusFluctIntegrand,
-      not_ne_iff.1 (mt (mem_fluctDomain_of_torusCutoff_ne_zero hG S e he R n hn hχ) A.2),
-      zero_mul, Pi.zero_apply]
-  rw [h0]
-  exact measurable_const
-
-/-- **The integrand of the fluctuation integral is integrable** (Core,
-`thm:fluctuation-integral`, `thm:small-field-step`(iii)) against the Gaussian measure of `Γ`, a
-finite measure, as soon as the exponent `Σ_Y 𝐕(Y; A)` is Borel on the set `g ‖A(b)‖ ≤ t` which
-carries the cut-off and bounded above there: the integrand is then Borel and at most `e^C`, `C` a
-bound of the exponent there. -/
-theorem integrable_torusFluctIntegrand_of_bddAbove {χ : ℝ → ℝ} {t g : ℝ}
-    (hχ : IsStepCutoff χ t) (hg : 0 ≤ g) {E : GField G S.size → ℝ}
-    {W : GField G (S.cellNum (n + 1))}
-    (hE : Measurable ((fluctDomain hG g t).domRestrict
-      (torusExponent hr hG S e he R a₀v a₁v n hn g E W)))
-    (hb : BddAbove (torusExponent hr hG S e he R a₀v a₁v n hn g E W '' fluctDomain hG g t)) :
-    Integrable (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W)
-      (gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W)) := by
-  obtain ⟨C, hC⟩ := hb
-  refine Integrable.of_bound
-    (measurable_torusFluctIntegrand hr hG S e he R a₀v a₁v n hn hχ hE).aestronglyMeasurable
-    (Real.exp C) (Eventually.of_forall fun A ↦ ?_)
-  rw [Real.norm_of_nonneg (torusFluctIntegrand_nonneg hr hG S e he R a₀v a₁v n hn hχ hg E W A),
-    torusFluctIntegrand]
-  by_cases hA : torusCutoff hG S e he R n hn χ g A = 0
-  · rw [hA, zero_mul]
-    positivity
-  · exact (mul_le_of_le_one_left (Real.exp_pos _).le
-      (torusCutoff_le_one hG S e he R n hn hχ hg A)).trans
-      (Real.exp_le_exp.2 (hC (Set.mem_image_of_mem _
-        (mem_fluctDomain_of_torusCutoff_ne_zero hG S e he R n hn hχ hA))))
 
 /-! ### The remainder of the fluctuation -/
 
@@ -452,26 +385,73 @@ theorem eventually_measurable_bddAbove_stepRemainder :
     (add_le_add (add_le_add le_rfl (hCJ g hg.le _ hB A (fluctDomain_mono hta hA)))
       (div_le_div_of_nonneg_right (hCΓ (Set.mem_image_of_mem _ hA)) zero_le_two))⟩
 
+/-- **The chains of configurations for the old action exist near the trivial data** (Core,
+`lem:minimal-sums`(ii), `def:pair-space`(iv), `prop:space-stability`(ii), `lem:restriction`,
+`thm:unit-lattice`(i), `lem:jacobian-factor`): in the regime there is a threshold `ε > 0` such that
+for all couplings `g_j > 0`, all coefficients `β_j` and all cut-offs `χ_j` of thresholds
+`t_j ≤ ε`, on every torus of the chain which admits the step `n + 1`, at the data `e^{iB}` for `B`
+near `0`, there is a chain of configurations up to the level `n` (`IsOldActionChain`) which
+contains the moved minimisers `U_n(A)` of the fluctuations with `g_n ‖A(b)‖ ≤ t_n`.
+
+**Open.**  The Core's argument does not propagate a regularity of the data from one level to the
+next: it carries the regularity in the spaces of pairs `𝔘^c_j(X; ᾱ_0, ᾱ_1)`, whose condition
+`def:pair-space`(iv) bounds the derived configurations of all the orders `m ≤ j` with the factor
+`a_m / a_j = L^{-(j-m)}`, so that a move of the size `ρ` in the unit of the scale `j` changes the
+data of the order `m` by `(a_m / a_j) ρ` and the restriction of a pair of the scale `j` lies in the
+space of the scale `m < j` with half the radii (`lem:restriction`, `3 L⁻¹ ≤ ½`); the factor `L⁻²`
+of `def:regular-fields` alone does not compensate the constant `B₃` of `thm:minimiser` (the remark
+after `def:pair-space`).  On the torus the minimal configurations of data `e^{iB_m}` with
+`‖B_m‖_∞ < ϱ'` have the averages `e^{iB_i}` at every order `i ≤ m` with
+`‖B_i‖_∞ ≤ 2 C'_3 B_6 ‖B_m‖_∞`, directly from the order `m` and not by iteration
+(`lem:minimal-sums`(ii)).  The sets of the chain are the configurations with these properties; the
+positivity of `Γ` and the bound of `Z^{(j)}` on them are those of the trivial data
+(`thm:unit-lattice`(i)), and the bound of the remainder is `torusRemainder_le` with the uniform
+bound of the Jacobian ratio (`exists_forall_abs_torusJacobianRatio_le`). -/
+theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
+      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+        ∃ 𝒰 : ℕ → Set (GField G (P.chainScales n m).size),
+          IsOldActionChain P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n g β χ t
+            (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)) 𝒰 ∧
+          ∀ A ∈ fluctDomain G.lieInput_of_compactSpace (g n) (t n),
+            P.stepMovedMinimiser (g n) n m B A ∈ 𝒰 n := by
+  sorry
+
+/-- **The old action at the moved minimisers of the step is Borel** (Core,
+`thm:small-field-step`(iii) at the earlier steps; the proof of `thm:small-field-step`, the Borel
+function `F` of the density of the averages): in the regime, for thresholds `t_j ≤ ε`, at the data
+`e^{iB}`, `B` near `0`, on every torus of the chain which admits the step, `A ↦ E(U_n(A))` is Borel
+on the set `g_n ‖A(b)‖ ≤ t_n`.
+
+**Open.**  By induction on the levels, through the cancellation `torusOldAction_succ_eq_log`: the
+old action of the level `j + 1` at a configuration of the chain is `log Z^{(j)}` plus the logarithm
+of the moved integral, an integral against the Gaussian measures of the forms `Γ` at its data,
+which is Borel in the data as an integral of a jointly Borel function against the Gaussian measures
+of a measurable family of forms (`Measurable.integral_gaussianOfForm`); the moved fields are
+jointly continuous in the data and the fluctuation (`continuousOn_fluctCoord_prod`). -/
+theorem eventually_measurable_stepMovedOldAction [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
+      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+        Measurable ((fluctDomain G.lieInput_of_compactSpace (g n) (t n)).domRestrict
+          fun A ↦ P.stepOldAction g β χ n m (P.stepMovedMinimiser (g n) n m B A)) := by
+  -- the measurability of the moved integrals of the earlier levels in their data
+  have _ := @Measurable.integral_gaussianOfForm.{0, 0}
+  sorry
+
 /-- **The old action is Borel and bounded above at the moved minimisers of the step** (Core,
 `thm:small-field-step`(iii) at the earlier steps: the old terms are the regular terms of the
-families `𝐄^{(j)}`, `j ≤ n`, analytic and bounded on the small fields, `def:regular-terms`), in the
-regime, for thresholds `t_j ≤ ε`, at the data `e^{iB}`, `B` near `0`, on every torus of the chain
-which admits the step: `A ↦ E(U_n(A))` is Borel and bounded above on the set `g_n ‖A(b)‖ ≤ t_n`.
-
-**Open**: the induction on the steps.  At a moved minimiser `U = U_n(A)` the old action is
-`E_{n-1}(U) + F_n(M^n U) - β_n A(U)`, `F_n` the step functional of the level `n` at the data
-`M^n U` of `U` (`torusOldAction_succ`), and `E_{n-1}(U)` cancels against the constant of the
-fluctuation integral of `F_n`, which reads `E_{n-1}` at the moved minimisers of the step `n` only.
-The measurability of `F_n` in its data is that of an integral against the Gaussian measures of a
-measurable family of forms (`Measurable.integral_gaussianOfForm`), and its bound above that of
-the fluctuation integral of the step `n` (this file at the step `n`), with the uniform positivity
-of `Γ` and of `Z^{(n-1)}` near the trivial data.  The induction must carry a constant of the
-regularity of the data which does not grow with the depth `n`: the moved data at the step `n` are
-regular with a constant of the order of the threshold, and their averages at the earlier scales gain
-the factor `L⁻²` of `def:regular-fields` (tentative: the Core's argument is not yet read in
-detail on this point).  The statement is about these configurations
-only: the old action is a total function, with junk values off the small fields, where the Core
-claims nothing. -/
+families `𝐄^{(j)}`, `j ≤ n`, analytic and bounded on the spaces of pairs, `def:regular-terms`), in
+the regime, for thresholds `t_j ≤ ε`, at the data `e^{iB}`, `B` near `0`, on every torus of the
+chain which admits the step: `A ↦ E(U_n(A))` is Borel and bounded above on the set
+`g_n ‖A(b)‖ ≤ t_n`.  The moved minimisers lie in a chain of configurations
+(`eventually_exists_isOldActionChain`), along which the old action of every level is bounded above
+(`IsOldActionChain.bddAbove_image_torusOldAction`); the measurability is
+`eventually_measurable_stepMovedOldAction`.  The statement is about these configurations only: the
+old action is a total function, with junk values off the small fields, where the Core claims
+nothing. -/
 theorem eventually_measurable_bddAbove_stepMovedOldAction [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
@@ -480,9 +460,17 @@ theorem eventually_measurable_bddAbove_stepMovedOldAction [ConnectedSpace G.carr
           fun A ↦ P.stepOldAction g β χ n m (P.stepMovedMinimiser (g n) n m B A)) ∧
         BddAbove ((fun A ↦ P.stepOldAction g β χ n m (P.stepMovedMinimiser (g n) n m B A)) ''
           fluctDomain G.lieInput_of_compactSpace (g n) (t n)) := by
-  -- the measurability of the step functionals of the earlier levels in their data
-  have _ := @Measurable.integral_gaussianOfForm.{0, 0}
-  sorry
+  filter_upwards [eventually_exists_isOldActionChain, eventually_measurable_stepMovedOldAction]
+    with P ⟨ε₁, hε₁, hU⟩ ⟨ε₂, hε₂, hM⟩
+  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m hm ↦ ?_⟩
+  have hχ₁ (j : ℕ) : IsStepCutoff (χ j) (t j) ∧ t j ≤ ε₁ :=
+    ⟨(hχ j).1, (hχ j).2.trans (min_le_left _ _)⟩
+  have hχ₂ (j : ℕ) : IsStepCutoff (χ j) (t j) ∧ t j ≤ ε₂ :=
+    ⟨(hχ j).1, (hχ j).2.trans (min_le_right _ _)⟩
+  filter_upwards [hU g β χ t hg hχ₁ n m hm, hM g β χ t hg hχ₂ n m hm] with B ⟨𝒰, h𝒰, hmem⟩ hB
+  obtain ⟨C, hC⟩ := h𝒰.bddAbove_image_torusOldAction (fun j ↦ (hχ j).1) (fun j ↦ (hg j).le) n
+    le_rfl
+  exact ⟨hB, C, Set.forall_mem_image.2 fun A hA ↦ hC (Set.mem_image_of_mem _ (hmem A hA))⟩
 
 /-- **The fluctuation integrand of the step is integrable at the data `e^{iB}` near `B = 0`**
 (Core, `thm:small-field-step`(iii), whose right side is finite, and `thm:fluctuation-integral`, by
