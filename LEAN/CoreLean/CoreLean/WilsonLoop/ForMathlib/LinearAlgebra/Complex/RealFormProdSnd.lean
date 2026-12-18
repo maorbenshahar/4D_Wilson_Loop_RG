@@ -59,9 +59,10 @@ end PosDef
 
 section ProdSnd
 
-variable {E₀ V₀ : Type*} [NormedAddCommGroup E₀] [InnerProductSpace ℝ E₀] [FiniteDimensional ℝ E₀]
-  [AddCommGroup V₀] [Module ℂ V₀] (e₀ : RealForm E₀ V₀) {ι X Y : Type*} [Fintype ι] [Fintype X]
-  [Fintype Y]
+variable {E₀ E₁ V₀ V₁ : Type*} [NormedAddCommGroup E₀] [InnerProductSpace ℝ E₀]
+  [FiniteDimensional ℝ E₀] [NormedAddCommGroup E₁] [InnerProductSpace ℝ E₁]
+  [FiniteDimensional ℝ E₁] [AddCommGroup V₀] [Module ℂ V₀] [AddCommGroup V₁] [Module ℂ V₁]
+  (e₀ : RealForm E₀ V₀) (e₁ : RealForm E₁ V₁) {ι X Y : Type*} [Fintype ι] [Fintype X] [Fintype Y]
 
 omit [FiniteDimensional ℝ E₀] in
 /-- **The extended inner product of the functions on `ι × X` is the sum of those of the
@@ -73,15 +74,16 @@ theorem sesqExtend_piLp_inner_prod_apply (f g : ι × X → V₀) :
   simp only [sesqExtend_piLp_inner, LinearMap.piSum_apply, Fintype.sum_prod_type]
 
 /-- **The adjoint of a map acting on each slice acts on each slice**, by the adjoint of the map
-of one slice (`sesqExtend_piLp_inner_prod_apply`, `eq_adjoint_of_isAdjointPair`). -/
-theorem adjoint_prodSndMap (T : (X → V₀) →ₗ[ℂ] (Y → V₀)) :
-    (piLp (fun _ : ι × X ↦ e₀) 2).adjoint (piLp (fun _ : ι × Y ↦ e₀) 2)
+of one slice (`sesqExtend_piLp_inner_prod_apply`, `eq_adjoint_of_isAdjointPair`), for slices
+with values in complexifications `V₀`, `V₁` of two real inner product spaces. -/
+theorem adjoint_prodSndMap (T : (X → V₀) →ₗ[ℂ] (Y → V₁)) :
+    (piLp (fun _ : ι × X ↦ e₀) 2).adjoint (piLp (fun _ : ι × Y ↦ e₁) 2)
         (LinearMap.prodSndMap ℂ ι T) =
-      LinearMap.prodSndMap ℂ ι ((piLp (fun _ : X ↦ e₀) 2).adjoint (piLp (fun _ : Y ↦ e₀) 2) T) :=
+      LinearMap.prodSndMap ℂ ι ((piLp (fun _ : X ↦ e₀) 2).adjoint (piLp (fun _ : Y ↦ e₁) 2) T) :=
   ((piLp (fun _ : ι × X ↦ e₀) 2).eq_adjoint_of_isAdjointPair _ fun f g ↦ by
     rw [sesqExtend_piLp_inner_prod_apply, sesqExtend_piLp_inner_prod_apply]
     exact Finset.sum_congr rfl fun i _ ↦ (piLp (fun _ : X ↦ e₀) 2).isAdjointPair_adjoint
-      (piLp (fun _ : Y ↦ e₀) 2) T (fun x ↦ f (i, x)) fun y ↦ g (i, y)).symm
+      (piLp (fun _ : Y ↦ e₁) 2) T (fun x ↦ f (i, x)) fun y ↦ g (i, y)).symm
 
 variable {e₀} in
 /-- **A map acting on each slice is positive definite when the map of one slice is**: the
@@ -90,7 +92,7 @@ term nonnegative and one of them positive for `f ≠ 0`. -/
 theorem IsPosDef.prodSndMap {A : Module.End ℂ (X → V₀)}
     (hA : (piLp (fun _ : X ↦ e₀) 2).IsPosDef A) :
     (piLp (fun _ : ι × X ↦ e₀) 2).IsPosDef (LinearMap.prodSndMap ℂ ι A) := by
-  refine ⟨by rw [adjoint_prodSndMap, hA.1], fun f hf ↦ ?_⟩
+  refine ⟨by rw [adjoint_prodSndMap e₀ e₀, hA.1], fun f hf ↦ ?_⟩
   have hnn (g : X → V₀) :
       0 ≤ ((piLp (fun _ : X ↦ e₀) 2).sesqExtend (innerₗ (PiLp 2 fun _ : X ↦ E₀)) (A g) g).re := by
     rcases eq_or_ne g 0 with rfl | hg

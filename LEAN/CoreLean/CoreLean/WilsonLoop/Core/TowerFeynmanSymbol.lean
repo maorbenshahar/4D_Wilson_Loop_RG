@@ -146,7 +146,11 @@ local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 `S-eq:feynman-functional`, `S-sec:symbols`): `σ(p)^* σ(p)` (`levelLaplacianSymbol`), `σ` the
 symbol of the gradient of the fine lattice in the cells of the top lattice (`levelGaugeSymbol`),
 acting on each component of the fields of the cell `Fin 4 × (Fin 4 → Fin L^{n+1})` of the bonds
-(`LinearMap.prodSndMap`): the Laplacian of the components. -/
+(`LinearMap.prodSndMap`): the Laplacian of the components.
+
+Implementation note: the cell is typed `Fin (L ^ (n + 1))`, the cell `Fin (L ^ (n + 1 - j))` of
+the level `j = 0`, with which it is definitionally equal, so that the symbol composes with those
+of the other levels. -/
 def levelFeynmanSymbol (n : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
     Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) :=
   LinearMap.prodSndMap ℂ (Fin 4) (P.levelLaplacianSymbol n 0 p)

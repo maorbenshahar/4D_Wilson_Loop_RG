@@ -6,7 +6,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 A linear map `T` from the functions `X → V` to the functions `Y → W` acts on the functions on
 `ι × X` slice by slice, `(T_ι f)(i, y) = T (x ↦ f (i, x)) y` (`LinearMap.prodSndMap`): on the
 `𝔤`-valued `1`-forms `Fin 4 × Site → 𝔤` of a lattice it is the operator `T` on each component,
-such as the Laplacian of the components, which is the Hodge Laplacian `D^*D + DD^*` at `U = 1`.
+such as the Laplacian of the components, which is `𝐇(1) + D(1)D(1)ᵀ = ∂ᵀ∂ + ∂∂ᵀ` at `U = 1`.
 The map `T ↦ T_ι` is linear, and it preserves the identity and the composition.
 
 Its Bloch fibres in the charts of `ι × X` and `ι × Y` built from charts of `X` and `Y`
