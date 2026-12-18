@@ -144,6 +144,17 @@ theorem planeWave_cast {n n' : ℕ} [NeZero n] [NeZero n'] (h : n = n') (q x : S
   subst h
   rfl
 
+/-- **The plane wave of a transported label** is the plane wave read along the transport back
+(`planeWave_cast`). -/
+theorem planeWave_cast_eq_compAddMonoidHom {n n' : ℕ} [NeZero n] [NeZero n'] (h : n = n')
+    (s : Site n) :
+    planeWave (s.cast h) =
+      (planeWave s).compAddMonoidHom (Site.castAddEquiv h.symm).toAddMonoidHom := by
+  ext x
+  obtain ⟨y, rfl⟩ := Site.cast_surjective h x
+  rw [AddChar.compAddMonoidHom_apply, AddEquiv.coe_toAddMonoidHom, Site.castAddEquiv_apply,
+    Site.cast_cast, Site.cast_rfl, planeWave_cast]
+
 section PlaneWave
 
 variable {K : ℕ} [NeZero K]

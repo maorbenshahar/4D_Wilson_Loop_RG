@@ -29,6 +29,9 @@ momenta agree with the integrand of the torus there (`IsTorusSymbolOf`).
 * `CoreLean.WilsonLoop.tendsto_torusMean_sub_torusMean`: means off two sets of omitted momenta
   whose symmetric difference meets the Brillouin zone in a finite set differ by terms which tend
   to `0`.
+* `CoreLean.WilsonLoop.tendsto_inv_pow_smul_sum_of_norm_le`,
+  `tendsto_inv_pow_smul_sum_of_mem_torusMomenta_of_norm_le`: the same for functions which change
+  with the torus, bounded at each of the fixed momenta.
 
 ## References
 
@@ -57,6 +60,13 @@ theorem sum_torusMomentum_eq_sum_ite [AddCommMonoid E] {N : ℕ} [NeZero N]
   obtain ⟨r, hr, rfl⟩ := mem_image.1 hy
   exact hD r hr
 
+/-- **`N^{-#ι} → 0` as the side `N` of the tori grows.** -/
+theorem tendsto_inv_natCast_pow_card [Nonempty ι] {α : Type*} {l : Filter α} {N : α → ℕ+}
+    (hN : Tendsto N l atTop) :
+    Tendsto (fun a ↦ (((N a : ℕ) : ℝ) ^ Fintype.card ι)⁻¹) l (𝓝 0) :=
+  tendsto_inv_atTop_zero.comp <| (tendsto_pow_atTop Fintype.card_ne_zero).comp <|
+    tendsto_natCast_atTop_atTop.comp (tendsto_PNat_val_atTop_atTop.comp hN)
+
 variable {𝕜 : Type*} [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
   [IsTopologicalAddGroup E] [ContinuousSMul 𝕜 E]
 
@@ -73,9 +83,7 @@ theorem tendsto_inv_pow_smul_sum_torusMomentum [Nonempty ι] {α : Type*} {l : F
       (𝓝 0) := by
   classical
   obtain ⟨F, rfl⟩ := hF.exists_finset_coe
-  have hr : Tendsto (fun a ↦ (((N a : ℕ) : ℝ) ^ Fintype.card ι)⁻¹) l (𝓝 0) :=
-    tendsto_inv_atTop_zero.comp <| (tendsto_pow_atTop Fintype.card_ne_zero).comp <|
-      tendsto_natCast_atTop_atTop.comp (tendsto_PNat_val_atTop_atTop.comp hN)
+  have hr := tendsto_inv_natCast_pow_card (ι := ι) hN
   have hcoef (y : EuclideanSpace ℝ ι) : Tendsto (fun a ↦ (((N a : ℕ) : 𝕜) ^ Fintype.card ι)⁻¹ *
       if y ∈ (D a).image torusMomentum then 1 else 0) l (𝓝 0) := by
     refine squeeze_zero_norm (fun a ↦ ?_) hr
@@ -139,5 +147,54 @@ theorem tendsto_torusMean_sub_torusMean [DecidableEq ι] [Nonempty ι] {E : Type
   rw [torusMean, torusMean, ← smul_sub, ← sum_sub_distrib,
     sum_filter_of_ne fun r _ hr ↦ hg _ hr]
   rfl
+
+/-- **Finitely many fixed momenta, at which the functions stay bounded, do not contribute to the
+limits of the means** (Supplement `S-prop:one-loop-window`, Step 2: the omitted points "avoid the
+singular points of the integrands of the level, where these integrands are therefore bounded";
+`S-lem:infinite-volume`, proof: the omission "changes the Riemann sum by at most
+`C_p m_0 N^{-4}`"): as the side `N` of the tori grows, if the momenta of the labels of the sets `D`
+eventually lie in one finite set `S`, and at each point `y` of `S` the functions `g` are eventually
+bounded at the labels of `D` of momentum `y`, then `N^{-#ι} Σ_{r ∈ D} g(r) → 0`.  Unlike in
+`tendsto_inv_pow_smul_sum_torusMomentum`, the functions may change with the torus. -/
+theorem tendsto_inv_pow_smul_sum_of_norm_le [Nonempty ι] {V : Type*} [SeminormedAddCommGroup V]
+    [NormedSpace 𝕜 V] {α : Type*} {l : Filter α} {N : α → ℕ+} (hN : Tendsto N l atTop)
+    (D : ∀ a, Finset (ι → ZMod (N a))) {S : Set (EuclideanSpace ℝ ι)} (hS : S.Finite)
+    (hD : ∀ᶠ a in l, ∀ r ∈ D a, torusMomentum r ∈ S) (g : ∀ a, (ι → ZMod (N a)) → V)
+    (hg : ∀ y ∈ S, ∃ C, ∀ᶠ a in l, ∀ r ∈ D a, torusMomentum r = y → ‖g a r‖ ≤ C) :
+    Tendsto (fun a ↦ (((N a : ℕ) : 𝕜) ^ Fintype.card ι)⁻¹ • ∑ r ∈ D a, g a r) l (𝓝 0) := by
+  classical
+  obtain ⟨S, rfl⟩ := hS.exists_finset_coe
+  choose! C hC using hg
+  have hCa : ∀ᶠ a in l, ∀ y ∈ S, ∀ r ∈ D a, torusMomentum r = y → ‖g a r‖ ≤ C y :=
+    (eventually_all_finset S).2 hC
+  have hlim := (tendsto_inv_natCast_pow_card (ι := ι) hN).mul_const (∑ y ∈ S, |C y|)
+  rw [zero_mul] at hlim
+  refine squeeze_zero_norm' ?_ hlim
+  filter_upwards [hD, hCa] with a ha hCa
+  rw [norm_smul, norm_inv, norm_pow, RCLike.norm_natCast]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  calc ‖∑ r ∈ D a, g a r‖ ≤ ∑ r ∈ D a, |C (torusMomentum r)| :=
+        (norm_sum_le _ _).trans (sum_le_sum fun r hr ↦
+          (hCa _ (ha r hr) r hr rfl).trans (le_abs_self _))
+    _ = ∑ y ∈ (D a).image torusMomentum, |C y| :=
+        (sum_image (f := fun y ↦ |C y|) fun r _ r' _ h ↦ torusMomentum_injective h).symm
+    _ ≤ ∑ y ∈ S, |C y| :=
+        sum_le_sum_of_subset_of_nonneg (image_subset_iff.2 fun r hr ↦ ha r hr)
+          fun _ _ _ ↦ abs_nonneg _
+
+/-- **Momenta on a fixed lattice, at which the functions stay bounded, do not contribute to the
+limits of the means**: as the side `N` of the tori grows, if the momenta of the labels of the sets
+`D` eventually lie in the momenta `(2π/N₀)ℤ^ι` of one torus, and at each momentum `y` the functions
+`g` are eventually bounded at the labels of `D` of momentum `y`, then `N^{-#ι} Σ_{r ∈ D} g(r) → 0`
+(`tendsto_inv_pow_smul_sum_of_norm_le`, the momenta of the labels lying in `[-π, π]^ι`). -/
+theorem tendsto_inv_pow_smul_sum_of_mem_torusMomenta_of_norm_le [Nonempty ι] {V : Type*}
+    [SeminormedAddCommGroup V] [NormedSpace 𝕜 V] {α : Type*} {l : Filter α} {N : α → ℕ+}
+    (hN : Tendsto N l atTop) (D : ∀ a, Finset (ι → ZMod (N a))) {N₀ : ℕ}
+    (hD : ∀ᶠ a in l, ∀ r ∈ D a, torusMomentum r ∈ torusMomenta ι N₀)
+    (g : ∀ a, (ι → ZMod (N a)) → V)
+    (hg : ∀ y, ∃ C, ∀ᶠ a in l, ∀ r ∈ D a, torusMomentum r = y → ‖g a r‖ ≤ C) :
+    Tendsto (fun a ↦ (((N a : ℕ) : 𝕜) ^ Fintype.card ι)⁻¹ • ∑ r ∈ D a, g a r) l (𝓝 0) :=
+  tendsto_inv_pow_smul_sum_of_norm_le hN D (finite_cubicLattice_inter_cube _ π)
+    (hD.mono fun _ ha r hr ↦ ⟨ha r hr, torusMomentum_mem_cube r⟩) g fun y _ ↦ hg y
 
 end CoreLean.WilsonLoop
