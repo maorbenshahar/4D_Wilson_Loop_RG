@@ -861,6 +861,7 @@ import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
+import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
 import CoreLean.WilsonLoop.Core.UnitTransportGauge
 import CoreLean.WilsonLoop.Core.VacuumActivityBound
 import CoreLean.WilsonLoop.Core.VacuumBound
@@ -1296,6 +1297,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFormFamily
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
 import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
@@ -1343,6 +1345,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.LinkIntegrals
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+import CoreLean.WilsonLoop.GaugeGroup.LogChartContinuity
 import CoreLean.WilsonLoop.GaugeGroup.LogChartCovariance
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.GaugeGroup.NearOne
@@ -1375,6 +1378,7 @@ import CoreLean.WilsonLoop.Lattice.Form1Single
 import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
+import CoreLean.WilsonLoop.Lattice.GFieldChart
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
