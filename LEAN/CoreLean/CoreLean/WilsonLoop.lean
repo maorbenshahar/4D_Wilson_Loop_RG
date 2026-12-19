@@ -681,6 +681,7 @@ import CoreLean.WilsonLoop.Core.SmallCubeAverages
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Core.SmallOn
 import CoreLean.WilsonLoop.Core.SpacePairs
+import CoreLean.WilsonLoop.Core.SpacePairsNear
 import CoreLean.WilsonLoop.Core.SpaceStability
 import CoreLean.WilsonLoop.Core.SpaceStabilityBridge
 import CoreLean.WilsonLoop.Core.SpaceStabilityII
