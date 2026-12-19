@@ -55,6 +55,12 @@ file proves it from its analytic inputs:
 * `ZeroCouplingSetting.eventually_analyticAt_stepRemainder`: **the remainder is jointly
   analytic**.
 
+The step statements are cases of statements along any analytic family of data of a torus, which
+also serve the regular data of the chain (`Core/ChainOldActionAnalytic.lean`):
+`analyticFamilyAt_torusMovedField`, `analyticAt_log_torusJacobianRatio` (from an analytic family
+of reference fields which are settings of the coordinates) and `analyticAt_torusRemainder` (the
+remainder is analytic wherever its parts are).
+
 ## Implementation notes
 
 * **The use.**  `eventually_analyticAt_stepRemainder` is one of the two parts of the exponent of
@@ -89,6 +95,132 @@ variable {N : ℕ}
 namespace WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
+
+/-! ### The inputs of the remainder along an analytic family of data -/
+
+section Torus
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+  (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {a₀v a₁v : ℝ}
+  {n : ℕ} (hn : n + 1 ≤ S.k) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {W : E → GField G (S.cellNum (n + 1))} {p₀ : E}
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The fluctuation `gA` lies in the open ball of radius `a`** for `g ‖A(b)‖ ≤ t ≤ a/2`:
+`‖gA‖_∞ ≤ max t 0 < a` (`norm_lieForm_le_iff`). -/
+theorem norm_lieForm_smul_lt_of_mem_fluctDomain {m : ℕ} [NeZero m]
+    {T : Finset (Fin 4 × Site m)} {g t a : ℝ} (hg : 0 ≤ g) (ha : 0 < a) (ht : t ≤ a / 2)
+    {A : T → LieSpace hG} (hA : A ∈ fluctDomain hG g t) : ‖lieForm hG T (g • A)‖ < a := by
+  refine ((norm_lieForm_le_iff (le_max_right t 0)).2 fun b ↦ ?_).trans_lt
+    ((max_le ht (half_pos ha).le).trans_lt (half_lt_self ha))
+  rw [Pi.smul_apply, LieSpace.val_real_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg hg]
+  exact (hA b).trans (le_max_left _ _)
+
+omit [NeZero N] [NeZero R] in
+/-- **The moved field `e^{iB'(gA)} V^{(n)}` is an analytic family along an analytic family of
+data** (derived; not stated in the Core; from Core `thm:fluctuation-coordinates`,
+`eq:fluctuation-coordinates`): along a family `W` of data of a torus whose reference fields
+`V^{(n)}(W(p))` form an analytic family at `p₀` and settings of the coordinates near `p₀`, the
+field of the fluctuation (`torusMovedField`) is a real analytic family of `(p, A)` at `(p₀, A)`
+for every `A` with `‖gA‖_∞ < a_8`, `a_8` a radius of the coordinates (`eq:coordinates-constant`).
+
+The field is `e^{iB'} V^{(n)}` (`GField.glue_fluctCoord`), with the coordinates
+`B'_{V^{(n)}(W(p))}(gA)` analytic (`IsCoordinateSetting.analyticAt_linearisedForm`), and so is the
+move (`Config.AnalyticFamilyAt.moveC`). -/
+theorem analyticFamilyAt_torusMovedField
+    (hV : GField.AnalyticFamilyAt (fun p ↦ torusReference hr hG S e he R a₀v a₁v n hn (W p)) p₀)
+    (hS : ∀ᶠ p in 𝓝 p₀, IsCoordinateSetting G r (torusStepSets S e he R n hn)
+      (torusReference hr hG S e he R a₀v a₁v n hn (W p)).toConfig
+      (torusReference hr hG S e he R a₀v a₁v n hn (W p)).toConfig)
+    {a₈ : ℝ} (ha₈ : (2 + 4 * S.L ^ 3 * unitConst r S.L) * a₈ ≤ unitFixedRadius r S.L) (g : ℝ)
+    {A : TorusFluct hG S e he R n hn}
+    (hgA : ‖lieForm hG (torusStepSets S e he R n hn).starBonds (g • A)‖ < a₈) :
+    GField.AnalyticFamilyAt (fun q : E × TorusFluct hG S e he R n hn ↦
+      torusMovedField hr hG S e he R a₀v a₁v n hn g (W q.1) q.2) (p₀, A) := by
+  -- the coordinates `B'(gA)` at the reference field `V^{(n)}(W(p))` are analytic
+  have hF := (IsCoordinateSetting.analyticAt_linearisedForm hr S.odd_L
+    (S.three_le_cellNum_succ hn) hV hS ha₈ hgA).comp_of_eq
+    (analyticAt_fst.prod (analyticAt_snd.const_smul (c := g)))
+    (x := ((p₀, A) : E × TorusFluct hG S e he R n hn)) rfl
+  have hB : AnalyticAt ℝ (fun q : E × TorusFluct hG S e he R n hn ↦
+      lieForm hG _ (linearisedField hG r S.L _
+        (torusReference hr hG S e he R a₀v a₁v n hn (W q.1)).toConfig (g • q.2))) (p₀, A) :=
+    hF.lieRestrict.lieForm
+  have hM := (Config.AnalyticFamilyAt.moveC (hV.comp_fst A) hB).cast
+    (S.L_mul_cellNum_succ (by omega))
+  intro σ w
+  refine (hM σ w).congr (.of_forall fun q ↦ ?_)
+  simp only [torusMovedField, GField.glue_fluctCoord, GField.toConfig_cast, GField.toConfig_move]
+
+omit [NeZero N] [NeZero R] in
+/-- **The logarithm of the Jacobian ratio is analytic along an analytic family of data** (Core,
+`eq:jacobian`: the factors of `𝒥` are determinants and densities of the analytic coordinates of the
+fluctuation, and `𝒥 > 0` by `lem:jacobian-factor`): along a family `W` of data whose reference
+fields `V^{(n)}(W(p))` form an analytic family at `p₀` and settings of the coordinates near `p₀`,
+`log(𝒥(gA)/𝒥(0))` (`torusJacobianRatio`) is real analytic in `(p, A)` at `(p₀, A)` for every `A`
+with `‖gA‖_∞ < a_8`.
+
+`𝒥(V^{(n)}(W(p)), gA)` and `𝒥(V^{(n)}(W(p)), 0)` are analytic
+(`IsCoordinateSetting.analyticAt_fluctJacobian`) and positive
+(`IsCoordinateSetting.fluctJacobian_pos`); the logarithm of their ratio is analytic. -/
+theorem analyticAt_log_torusJacobianRatio
+    (hV : GField.AnalyticFamilyAt (fun p ↦ torusReference hr hG S e he R a₀v a₁v n hn (W p)) p₀)
+    (hS : ∀ᶠ p in 𝓝 p₀, IsCoordinateSetting G r (torusStepSets S e he R n hn)
+      (torusReference hr hG S e he R a₀v a₁v n hn (W p)).toConfig
+      (torusReference hr hG S e he R a₀v a₁v n hn (W p)).toConfig)
+    {a₈ : ℝ} (ha₈₀ : 0 < a₈)
+    (ha₈ : (2 + 4 * S.L ^ 3 * unitConst r S.L) * a₈ ≤ unitFixedRadius r S.L) (g : ℝ)
+    {A : TorusFluct hG S e he R n hn}
+    (hgA : ‖lieForm hG (torusStepSets S e he R n hn).starBonds (g • A)‖ < a₈) :
+    AnalyticAt ℝ (fun q : E × TorusFluct hG S e he R n hn ↦
+      Real.log (torusJacobianRatio hr hG S e he R a₀v a₁v n hn g (W q.1) q.2)) (p₀, A) := by
+  have hL := S.odd_L
+  have h3 := S.three_le_cellNum_succ hn
+  have h0 : ‖lieForm hG (torusStepSets S e he R n hn).starBonds 0‖ < a₈ := by
+    rw [map_zero, norm_zero]
+    exact ha₈₀
+  have hJ := IsCoordinateSetting.analyticAt_fluctJacobian hr hL h3 hV hS ha₈ hgA
+  have hJ₀ := IsCoordinateSetting.analyticAt_fluctJacobian hr hL h3 hV hS ha₈ h0
+  -- the numerator `𝒥(V(W(p)), gA)` and the denominator `𝒥(V(W(p)), 0)`, positive at `(p₀, A)`
+  have hnum := hJ.comp_of_eq (analyticAt_fst.prod (analyticAt_snd.const_smul (c := g)))
+    (x := ((p₀, A) : E × TorusFluct hG S e he R n hn)) rfl
+  have hden := hJ₀.comp_of_eq (analyticAt_fst.prod analyticAt_const)
+    (x := ((p₀, A) : E × TorusFluct hG S e he R n hn)) rfl
+  have hS₀ := hS.self_of_nhds
+  have hpos := hS₀.fluctJacobian_pos hr hL h3 ha₈ hgA.le
+  have hpos₀ := hS₀.fluctJacobian_pos hr hL h3 ha₈ h0.le
+  have hq := hnum.div hden hpos₀.ne'
+  exact ((analyticAt_log (div_pos hpos hpos₀)).comp_of_eq hq rfl).congr (.of_forall fun _ ↦ rfl)
+
+/-- **The remainder of the fluctuation is analytic along an analytic family of data** (Core,
+`eq:fluctuation-weight`, `def:fluctuation-remainder`): along a family `W` of data of a torus,
+`𝐏^{(n)}(g; A)` (`torusRemainder`) is real analytic in `(p, A)` at `(p₀, A)` as soon as its parts
+are: the moved minimiser `U_n(A)` and the background `U_{n+1}` are analytic families (so their
+actions are analytic, `GField.AnalyticFamilyAt.analyticAt_re_action`), the gauge-fixing function
+and the logarithm of the Jacobian ratio are analytic, and the form `Γ` is analytic in `p`
+(`QuadraticForm.analyticAt_uncurry_of_forall`). -/
+theorem analyticAt_torusRemainder (g : ℝ) {A : TorusFluct hG S e he R n hn}
+    (hU : GField.AnalyticFamilyAt (fun q : E × TorusFluct hG S e he R n hn ↦
+      torusBackground hr hG S e he R a₀v a₁v n (Nat.le_of_succ_le hn)
+        (torusMovedField hr hG S e he R a₀v a₁v n hn g (W q.1) q.2)) (p₀, A))
+    (hB : GField.AnalyticFamilyAt (fun p ↦
+      torusBackground hr hG S e he R a₀v a₁v (n + 1) hn (W p)) p₀)
+    (hGF : AnalyticAt ℝ (fun q : E × TorusFluct hG S e he R n hn ↦
+      torusGaugeFixing hr hG S e he R a₀v a₁v n hn g (W q.1) q.2) (p₀, A))
+    (hJ : AnalyticAt ℝ (fun q : E × TorusFluct hG S e he R n hn ↦
+      Real.log (torusJacobianRatio hr hG S e he R a₀v a₁v n hn g (W q.1) q.2)) (p₀, A))
+    (hΓ : ∀ x, AnalyticAt ℝ (fun p ↦ torusGaussForm hr hG S e he R a₀v a₁v n hn (W p) x) p₀) :
+    AnalyticAt ℝ (fun q : E × TorusFluct hG S e he R n hn ↦
+      torusRemainder hr hG S e he R a₀v a₁v n hn g (W q.1) q.2) (p₀, A) := by
+  have hAb := (hB.comp_fst A).analyticAt_re_action
+  have hQ : AnalyticAt ℝ (fun q : E × TorusFluct hG S e he R n hn ↦
+      torusGaussForm hr hG S e he R a₀v a₁v n hn (W q.1) q.2 / 2) (p₀, A) :=
+    (QuadraticForm.analyticAt_uncurry_of_forall hΓ A).div_const
+  exact (((analyticAt_const (v := -(g ^ 2)⁻¹)).mul
+    ((hU.analyticAt_re_action.sub hAb).add hGF)).add hJ).add hQ |>.congr
+    (.of_forall fun q ↦ rfl)
+
+end Torus
 
 namespace ZeroCouplingSetting
 
@@ -208,18 +340,6 @@ theorem exists_coordinateRadius (P : ZeroCouplingSetting G L) :
     Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
   rw [hfit.L_eq, mul_div_cancel₀ _ hK.ne']
 
-/-- **The fluctuation `gA` lies in the ball of the coordinates** for `g ‖A(b)‖ ≤ t ≤ a_8/2`:
-`‖gA‖_∞ ≤ max t 0 < a_8` (`norm_lieForm_le_iff`). -/
-theorem norm_lieForm_smul_lt (P : ZeroCouplingSetting G L) {n m : ℕ} {g t a₈ : ℝ} (hg : 0 ≤ g)
-    (ha₈ : 0 < a₈) (ht : t ≤ a₈ / 2) {A : P.StepFluct n m}
-    (hA : A ∈ fluctDomain G.lieInput_of_compactSpace g t) :
-    ‖lieForm G.lieInput_of_compactSpace (torusStepSets (P.chainScales n m) P.e
-      Scales.le_mT_torusChain P.R n (P.succ_le_k_chainScales n m)).starBonds (g • A)‖ < a₈ := by
-  refine ((norm_lieForm_le_iff (le_max_right t 0)).2 fun b ↦ ?_).trans_lt
-    ((max_le ht (half_pos ha₈).le).trans_lt (half_lt_self ha₈))
-  rw [Pi.smul_apply, LieSpace.val_real_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg hg]
-  exact (hA b).trans (le_max_left _ _)
-
 /-! ### The analytic inputs of the remainder -/
 
 /-- **The moved field `e^{iB'(gA)} V^{(n)}` is an analytic family at `(0, A)`** (derived; not
@@ -246,25 +366,9 @@ theorem eventually_analyticFamilyAt_stepMovedField [ConnectedSpace G.carrier] :
     eventually_isCoordinateSetting_chainStepReference] with P hV hS
   obtain ⟨a₈, ha₈, hKa⟩ := P.exists_coordinateRadius
   refine ⟨a₈ / 2, half_pos ha₈, fun n m hm g t hg ht A hA ↦ ?_⟩
-  have hgA := P.norm_lieForm_smul_lt hg.le ha₈ ht hA
-  -- the coordinates `B'(gA)` at the reference field `V^{(n)}(B)` are analytic
-  have hF := (IsCoordinateSetting.analyticAt_linearisedForm P.isLogRadius
-    (P.chainScales n m).odd_L ((P.chainScales n m).three_le_cellNum_succ
-      (P.succ_le_k_chainScales n m)) (hV n m hm).1 (hS n m hm) (hKa n m hm) hgA).comp_of_eq
-    (analyticAt_fst.prod (analyticAt_snd.const_smul (c := g)))
-    (x := ((0, A) : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-      LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m)) rfl
-  have hB : AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-      LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
-        lieForm G.lieInput_of_compactSpace _ (linearisedField G.lieInput_of_compactSpace P.r
-          (P.chainScales n m).L _ (P.chainStepReference n m p.1).toConfig (g • p.2))) (0, A) :=
-    hF.lieRestrict.lieForm
-  have hM := (Config.AnalyticFamilyAt.moveC ((hV n m hm).1.comp_fst A) hB).cast
-    ((P.chainScales n m).L_mul_cellNum_succ (by have := P.succ_le_k_chainScales n m; omega))
-  intro σ w
-  refine (hM σ w).congr (.of_forall fun p ↦ ?_)
-  simp only [stepMovedField, torusMovedField, GField.glue_fluctCoord, GField.toConfig_cast,
-    GField.toConfig_move]
+  exact analyticFamilyAt_torusMovedField P.isLogRadius G.lieInput_of_compactSpace _
+    (W := GField.expChart) (hV n m hm).1 (hS n m hm) (hKa n m hm) g
+    (norm_lieForm_smul_lt_of_mem_fluctDomain _ hg.le ha₈ ht hA)
 
 /-- **The moved minimiser `U_n(A)` is an analytic family at `(0, A)`** (Core,
 `thm:background-field`(iii) at the moved data, with the coordinates of the fluctuation analytic,
@@ -378,29 +482,10 @@ theorem eventually_analyticAt_log_stepJacobianRatio [ConnectedSpace G.carrier] :
     eventually_isCoordinateSetting_chainStepReference] with P hV hS
   obtain ⟨a₈, ha₈, hKa⟩ := P.exists_coordinateRadius
   refine ⟨a₈ / 2, half_pos ha₈, fun n m hm g t hg ht A hA ↦ ?_⟩
-  have hL := (P.chainScales n m).odd_L
-  have h3 := (P.chainScales n m).three_le_cellNum_succ (P.succ_le_k_chainScales n m)
-  have hgA := P.norm_lieForm_smul_lt hg.le ha₈ ht hA
-  have h0 : ‖lieForm G.lieInput_of_compactSpace (torusStepSets (P.chainScales n m) P.e
-      Scales.le_mT_torusChain P.R n (P.succ_le_k_chainScales n m)).starBonds 0‖ < a₈ := by
-    rw [map_zero, norm_zero]
-    exact ha₈
-  have hJ := IsCoordinateSetting.analyticAt_fluctJacobian P.isLogRadius hL h3 (hV n m hm).1
-    (hS n m hm) (hKa n m hm) hgA
-  have hJ₀ := IsCoordinateSetting.analyticAt_fluctJacobian P.isLogRadius hL h3 (hV n m hm).1
-    (hS n m hm) (hKa n m hm) h0
-  -- the numerator `𝒥(V(B), gA)` and the denominator `𝒥(V(B), 0)`, positive at `(0, A)`
-  have hnum := hJ.comp_of_eq (analyticAt_fst.prod (analyticAt_snd.const_smul (c := g)))
-    (x := ((0, A) : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-      LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m)) rfl
-  have hden := hJ₀.comp_of_eq (analyticAt_fst.prod analyticAt_const)
-    (x := ((0, A) : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-      LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m)) rfl
-  have hS₀ := (hS n m hm).self_of_nhds
-  have hpos := hS₀.fluctJacobian_pos P.isLogRadius hL h3 (hKa n m hm) hgA.le
-  have hpos₀ := hS₀.fluctJacobian_pos P.isLogRadius hL h3 (hKa n m hm) h0.le
-  have hq := hnum.div hden hpos₀.ne'
-  exact ((analyticAt_log (div_pos hpos hpos₀)).comp_of_eq hq rfl).congr (.of_forall fun _ ↦ rfl)
+  exact analyticAt_log_torusJacobianRatio P.isLogRadius G.lieInput_of_compactSpace _
+    (W := GField.expChart) (hV n m hm).1 (hS n m hm) ha₈ (hKa n m hm) g
+    (norm_lieForm_smul_lt_of_mem_fluctDomain _ hg.le ha₈ ht hA)
+
 /-- **The remainder of the fluctuation is jointly analytic in the data and the fluctuation**
 (Core, `eq:fluctuation-weight`, `def:fluctuation-remainder`), in the regime, with a threshold
 `ε > 0`, on every torus of the chain which admits the step, at the points `(0, A)` with
@@ -428,27 +513,9 @@ theorem eventually_analyticAt_stepRemainder [ConnectedSpace G.carrier] :
   have ht₁ : t ≤ ε₁ := ht.trans (min_le_left _ _)
   have ht₂ : t ≤ ε₂ := ht.trans ((min_le_right _ _).trans (min_le_left _ _))
   have ht₃ : t ≤ ε₃ := ht.trans ((min_le_right _ _).trans (min_le_right _ _))
-  -- the action at the moved minimiser and at the background
-  have hAn := (hU n m hm g t hg ht₁ A hA).analyticAt_re_action
-  have hAb : AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-      LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
-        (action (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
-          P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1) (P.succ_le_k_chainScales n m)
-          (GField.expChart p.1)).toConfig).re) (0, A) :=
-    AnalyticAt.comp (g := fun B ↦ (action (torusBackground P.isLogRadius
-      G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v
-      P.K.a₁v (n + 1) (P.succ_le_k_chainScales n m) (GField.expChart B)).toConfig).re)
-      (hB n m hm).analyticAt_re_action analyticAt_fst
-  -- the form `½ ⟨A, Γ A⟩`
-  have hQ : AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-      LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
-        P.stepGaussForm n m p.1 p.2 / 2) (0, A) :=
-    (QuadraticForm.analyticAt_uncurry_of_forall (hΓ n m hm) A).div_const
-  refine (((analyticAt_const (v := -(g ^ 2)⁻¹)).mul
-    ((hAn.sub hAb).add (hG n m hm g t hg ht₂ A hA))).add
-    (hJ n m hm g t hg ht₃ A hA)).add hQ |>.congr (.of_forall fun p ↦ ?_)
-  simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply]
-  rw [torusRemainder]
+  exact analyticAt_torusRemainder P.isLogRadius G.lieInput_of_compactSpace _
+    (W := GField.expChart) g (hU n m hm g t hg ht₁ A hA) (hB n m hm) (hG n m hm g t hg ht₂ A hA)
+    (hJ n m hm g t hg ht₃ A hA) (hΓ n m hm)
 
 end ZeroCouplingSetting
 

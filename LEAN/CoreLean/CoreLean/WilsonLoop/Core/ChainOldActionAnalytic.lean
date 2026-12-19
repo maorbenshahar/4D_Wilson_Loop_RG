@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
+import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
 import CoreLean.WilsonLoop.Core.TorusOldActionAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
@@ -48,12 +49,23 @@ chain, with their labels:
   `analyticAt_gaussianNormalisation_of_isRealUnitAverage`, which also give their versions at the
   data `e^{iB}` near `B = 0` of the last level (`analyticAt_stepGaussForm`,
   `analyticAt_levelNormalisation_levelMinimiser`);
-* `eventually_analyticFamilyAt_chainMovedMinimiser` (Core `thm:background-field`(iii),
-  `thm:fluctuation-coordinates`), `eventually_analyticAt_chainRemainder` (Core
-  `eq:fluctuation-weight`, `def:fluctuation-remainder`): the moved minimiser and the remainder are
-  analytic along the families through the regular data (sorried; at the data `e^{iB}` near
-  `B = 0` of the last level they are `eventually_analyticFamilyAt_stepMovedMinimiser` and
-  `eventually_analyticAt_stepRemainder`).
+* `eventually_analyticFamilyAt_chainReference` (Core `eq:evaluation-field`) and
+  `eventually_isCoordinateSetting_chainReference` (Core `prop:unit-linearising`(iv), sorried): the
+  reference fields are analytic, and settings of the coordinates, along the families through the
+  regular data; so the moved field is analytic (`eventually_analyticFamilyAt_chainMovedField`,
+  from `analyticFamilyAt_torusMovedField`), and so is the moved minimiser
+  (`eventually_analyticFamilyAt_chainMovedMinimiser`, Core `thm:background-field`(iii),
+  `thm:fluctuation-coordinates`), the moved field at the base being a small move of regular data;
+* `eventually_meanDomain_chainMovedField` (Core `lem:moved-transports`(iii), sorried): the moved
+  fields of the regular data lie in the domain of the mean;
+* `eventually_analyticAt_chainRemainder` (Core `eq:fluctuation-weight`,
+  `def:fluctuation-remainder`): the remainder is analytic along the families through the regular
+  data, from `analyticAt_torusRemainder`, `analyticAt_log_torusJacobianRatio` and
+  `TransportRule.analyticAt_gaugeFixingFunction_mean`.
+
+The step versions at the data `e^{iB}` near `B = 0` of the last level
+(`eventually_analyticFamilyAt_stepMovedMinimiser`, `eventually_analyticAt_stepRemainder`) are
+derived from the same general statements on a torus (`Core/StepRemainderAnalytic.lean`).
 
 ## Implementation notes
 
@@ -67,7 +79,8 @@ chain, with their labels:
 ## References
 
 * Core `thm:small-field-step`(i), `def:regular-terms`, `def:pair-space`, `def:regular-data`,
-  `prop:regular-averages`, `thm:background-field`(ii), (iii), `thm:fluctuation-coordinates`,
+  `prop:regular-averages`, `prop:unit-linearising`(iv), `lem:moved-transports`(iii),
+  `thm:background-field`(ii), (iii), `thm:fluctuation-coordinates`,
   `thm:unit-lattice`(i), (iii),
   `lem:average-domain`(ii),
   `eq:fluctuation-weight`, `eq:gaussian-normalisation`.
@@ -188,6 +201,94 @@ theorem eventually_analyticFamilyAt_torusBackground_chainRegularData [ConnectedS
     (by rw [norm_zero]; exact hc) hW' ?_
   rw [hW'₀, GField.move_zero]
 
+/-- **The reference fields are analytic along the analytic families through the regular data**
+(Core, `def:step-setting`(iii), `eq:evaluation-field`: `V^{(j)} = M^j(U_{j+1}(W))`, with
+`thm:background-field`(iii) and `lem:average-domain`(ii)), in the regime: there is `α₀ > 0` such
+that on every torus of the chain which admits the step `n + 1`, at every step `j → j + 1`, along
+every family `W` of data of the level `j + 1` analytic at `p₀` with `W(p₀)` a datum of the regular
+configurations with a constant `0 < α ≤ α₀`, the reference fields `V^{(j)}(W(q))`
+(`torusReference`) form an analytic family at `p₀` (`torusReference_eq_fieldAverage`).  At the data
+`e^{iB}`, `B` near `0`, of the last level it is `analyticFamilyAt_chainStepReference`. -/
+theorem eventually_analyticFamilyAt_chainReference [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ → ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) {E : Type u} [NormedAddCommGroup E]
+        [NormedSpace ℝ E] {W : E → GField G ((P.chainScales n m).cellNum (j + 1))} {p₀ : E},
+        GField.AnalyticFamilyAt W p₀ → W p₀ ∈ P.chainRegularData n m α (j + 1) →
+        GField.AnalyticFamilyAt (fun q ↦ torusReference P.isLogRadius G.lieInput_of_compactSpace
+          (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q)) p₀ := by
+  filter_upwards [eventually_analyticFamilyAt_torusBackground_chainRegularData.{u},
+    eventually_analyticFamilyAt_fieldAverage_chainRegularLevel.{u}]
+    with P ⟨α₁, hα₁, hbg⟩ ⟨α₂, hα₂, hfa⟩
+  refine ⟨min α₁ α₂, lt_min hα₁ hα₂, fun α hα hαα₀ n m hm j hj E _ _ W p₀ hW hW₀ ↦ ?_⟩
+  have hB := hbg α hα (hαα₀.trans (min_le_left _ _)) n m hm (j + 1) hj (W p₀) hW₀ hW rfl
+  obtain ⟨_, U, hU, hUW⟩ := hW₀
+  have hBU : torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+      Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (j + 1) hj (W p₀) = U := by
+    rw [← hUW]
+    exact hU.1
+  have hM := hfa α hα (hαα₀.trans (min_le_right _ _)) n m hm (j + 1) hj U hU j j.le_succ hB hBU
+  intro σ w
+  simp only [torusReference_eq_fieldAverage, GField.toConfig_cast, Config.cast_apply]
+  exact hM _ _
+
+/-- **Near a regular datum, the reference fields are settings of the coordinates** (Core,
+`prop:unit-linearising`(iv), `def:coordinate-setting`(ii), (iii): on the blocks of the bonds of
+`𝖼'` the reference field `V^{(j)} = M^j(U_{j+1}(W))` is, up to a gauge, `e^{iA}` with
+`‖A‖ ≤ r_0²/(32 L³)`, for the backgrounds of regular data, `def:regular-data`, and by the
+continuity of the background near them, `thm:background-field`(ii)), in the regime: there is
+`α₀ > 0` such that on every torus of the chain which admits the step `n + 1`, at every step
+`j → j + 1`, along every family `W` of data of the level `j + 1` continuous at `p₀` with `W(p₀)` a
+datum of the regular configurations with a constant `0 < α ≤ α₀`, the reference fields
+`V^{(j)}(W(q))` form settings of the coordinates for `q` near `p₀`.  At the data `e^{iB}`, `B` near
+`0`, of the last level it is `eventually_isCoordinateSetting_chainStepReference`. -/
+theorem eventually_isCoordinateSetting_chainReference [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ → ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) {E : Type*} [TopologicalSpace E]
+        {W : E → GField G ((P.chainScales n m).cellNum (j + 1))} {p₀ : E},
+        GField.ContinuousFamilyAt W p₀ → W p₀ ∈ P.chainRegularData n m α (j + 1) →
+        ∀ᶠ q in 𝓝 p₀, IsCoordinateSetting G P.r
+          (torusStepSets (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj)
+          (torusReference P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q)).toConfig
+          (torusReference P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q)).toConfig := by
+  sorry
+
+/-- **The moved field is jointly analytic along the analytic families through the regular data**
+(derived; not stated in the Core; from Core `thm:fluctuation-coordinates`,
+`eq:fluctuation-coordinates`), in the regime: there are `α₀ > 0` and a threshold `ε > 0` such that
+on every torus of the chain which admits the step `n + 1`, at every step `j → j + 1`, for every
+coupling `g > 0` and every threshold `t ≤ ε`, along every family `W` of data of the level `j + 1`
+analytic at `p₀` with `W(p₀)` a datum of the regular configurations with a constant
+`0 < α ≤ α₀`, the field of the fluctuation `e^{iB'(gA)} V^{(j)}(W(q))` (`torusMovedField`) is a
+real analytic family of `(q, A)` at `(p₀, A)` for every `A` with `g ‖A(b)‖ ≤ t`
+(`analyticFamilyAt_torusMovedField`).  At the data `e^{iB}` of the last level it is
+`eventually_analyticFamilyAt_stepMovedField`. -/
+theorem eventually_analyticFamilyAt_chainMovedField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∃ ε > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 < g → t ≤ ε →
+      ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
+        {W : E → GField G ((P.chainScales n m).cellNum (j + 1))} {p₀ : E},
+        GField.AnalyticFamilyAt W p₀ → W p₀ ∈ P.chainRegularData n m α (j + 1) →
+        ∀ A : TorusFluct G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R j hj, A ∈ fluctDomain G.lieInput_of_compactSpace g t →
+          GField.AnalyticFamilyAt (fun q : E × TorusFluct G.lieInput_of_compactSpace
+              (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj ↦
+            torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g (W q.1) q.2) (p₀, A) := by
+  filter_upwards [eventually_analyticFamilyAt_chainReference.{u},
+    eventually_isCoordinateSetting_chainReference] with P ⟨α₁, hα₁, hV⟩ ⟨α₂, hα₂, hS⟩
+  obtain ⟨a₈, ha₈, hKa⟩ := P.exists_coordinateRadius
+  refine ⟨min α₁ α₂, lt_min hα₁ hα₂, a₈ / 2, half_pos ha₈,
+    fun α hα hαα₀ n m hm j hj g t hg ht E _ _ W p₀ hW hW₀ A hA ↦ ?_⟩
+  exact analyticFamilyAt_torusMovedField P.isLogRadius G.lieInput_of_compactSpace hj
+    (hV α hα (hαα₀.trans (min_le_left _ _)) n m hm j hj hW hW₀)
+    (hS α hα (hαα₀.trans (min_le_right _ _)) n m hm j hj hW.continuousFamilyAt hW₀) (hKa n m hm) g
+    (norm_lieForm_smul_lt_of_mem_fluctDomain _ hg.le ha₈ ht hA)
+
 /-- **The moved minimiser is jointly analytic along the analytic families through the regular
 data** (Core, `thm:background-field`(iii) at the moved data, with the coordinates of the
 fluctuation analytic, `thm:fluctuation-coordinates`), in the regime: there is `α₀ > 0` such that
@@ -213,29 +314,28 @@ theorem eventually_analyticFamilyAt_chainMovedMinimiser [ConnectedSpace G.carrie
               Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.le_of_succ_le hj)
               (torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
                 Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g (W q.1) q.2)) (p₀, A) := by
-  sorry
-
-/-- **The remainder of the fluctuation is jointly analytic along the analytic families through the
-regular data** (Core, `eq:fluctuation-weight`, `def:fluctuation-remainder`,
-`thm:fluctuation-coordinates`, `thm:background-field`(iii), `lem:jacobian-factor`), in the regime,
-with the numbers and along the families of `eventually_analyticFamilyAt_chainMovedMinimiser`: the
-remainder `𝐏^{(j)}(g; A)` at the data `W(q)` (`torusRemainder`) is real analytic in `(q, A)` at
-`(p₀, A)`.  At the data `e^{iB}`, `B` near `0`, of the last level it is
-`eventually_analyticAt_stepRemainder`. -/
-theorem eventually_analyticAt_chainRemainder [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
-      ∃ ε > (0 : ℝ), ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 < g → t ≤ ε →
-      ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
-        {W : E → GField G ((P.chainScales n m).cellNum (j + 1))} {p₀ : E},
-        GField.AnalyticFamilyAt W p₀ → W p₀ ∈ P.chainRegularData n m α (j + 1) →
-        ∀ A : TorusFluct G.lieInput_of_compactSpace (P.chainScales n m) P.e
-            Scales.le_mT_torusChain P.R j hj, A ∈ fluctDomain G.lieInput_of_compactSpace g t →
-          AnalyticAt ℝ (fun q : E × TorusFluct G.lieInput_of_compactSpace
-              (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj ↦
-            torusRemainder P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g (W q.1) q.2) (p₀, A) := by
-  sorry
+  obtain ⟨Mc, hgen⟩ :=
+    MinimiserConstants.exists_analyticFamilyAt_torusBackground G (L := L) G.lieInput_of_compactSpace
+  filter_upwards [eventually_le_pow_e G L Mc, eventually_analyticFamilyAt_chainMovedField.{u}]
+    with P hMc ⟨α₁, hα₁, ε₁, hε₁, hmf⟩
+  obtain ⟨c, hc, hgen⟩ := hgen P.isLogRadius P.isMinimalOrbit
+  obtain ⟨_, _, hmv⟩ := P.exists_torusMovedField_eq_move_of_mem_chainRegularLevel
+  obtain ⟨c', hc', hmv⟩ := hmv (c / 2) (half_pos hc)
+  refine ⟨min α₁ c', lt_min hα₁ hc', fun α hα hαα₀ ↦ ⟨min ε₁ c', lt_min hε₁ hc',
+    fun n m hm j hj g t hg ht E _ _ W p₀ hW hW₀ A hA ↦ ?_⟩⟩
+  have hF := hmf α hα (hαα₀.trans (min_le_left _ _)) n m hm j hj g t hg
+    (ht.trans (min_le_left _ _)) hW hW₀ A hA
+  obtain ⟨_, U, hU, hUW⟩ := hW₀
+  -- the moved field at `(p₀, A)` is a small move of the regular data `M^j U`
+  obtain ⟨B, hB, -, hBc, hreg, hmove⟩ := hmv n m hm j hj g (max t 0) hg.le (le_max_right _ _)
+    (max_le (ht.trans (min_le_right _ _)) hc'.le) U
+    (torusRegularLevel_mono (hαα₀.trans (min_le_right _ _)) _ hU) A
+    fun b ↦ (hA b).trans (le_max_left _ _)
+  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R j (Nat.le_of_succ_le hj))
+  rw [hUW] at hmove
+  exact hgen _ hfit (by rw [hfit.L_eq]; exact hMc) P.twentySeven_le_R (half_le_self hc.le) hreg B
+    hB (hBc.trans_lt (half_lt_self hc)) hF hmove
 
 /-- **Near a regular datum, the backgrounds of the data are regular configurations** (Core,
 `thm:background-field`(ii), (iii): the minimal configuration depends continuously on the data near
@@ -353,6 +453,84 @@ theorem eventually_analyticAt_chainNormalisation [ConnectedSpace G.carrier] :
   · have h := hΓ hL P.twentySeven_le_R (hMc.trans_eq rfl) hα.le hMα hj U hU
     rw [hUW] at h
     exact h
+
+/-- **The moved fields of the regular data lie in the domain of the mean** (Core, the proof of
+`lem:moved-transports`(iii), `lem:group-mean`, `def:regular-data`: the plaquettes of the data
+`M^j U` of a regular configuration are small, and so are those of their small moves
+`e^{iB'(gA)} M^j U`, `cor:moved-plaquette`; small plaquettes on a block give the domain of the mean,
+`Scales.meanDomain_of_plaqBoundHS`), in the regime: there are `α₀ > 0` and a threshold `ε > 0`
+such that on every torus of the chain which admits the step `n + 1`, at every step `j → j + 1`, for
+every coupling `g > 0`, every threshold `t ≤ ε`, every regular configuration `U` of the level
+`j + 1` with a constant `0 < α ≤ α₀` and every `A` with `g ‖A(b)‖ ≤ t`, the field of the
+fluctuation at the data `M^{j+1} U` lies in the domain of the mean of the radius `ϱ_m / 2` at every
+point.  At `U = 1` it is the case `Scales.meanDomain_move_one_of_norm_le` of the step
+(`eventually_analyticAt_stepGaugeFixing`). -/
+theorem eventually_meanDomain_chainMovedField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∃ ε > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 < g → t ≤ ε →
+      ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t, ∀ z,
+        (P.chainScales n m).MeanDomain hj (meanRadiusOf P.r / 2)
+          (torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g
+            (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A).toConfig z := by
+  sorry
+
+/-- **The remainder of the fluctuation is jointly analytic along the analytic families through the
+regular data** (Core, `eq:fluctuation-weight`, `def:fluctuation-remainder`,
+`thm:fluctuation-coordinates`, `thm:background-field`(iii), `lem:jacobian-factor`), in the regime,
+with the numbers and along the families of `eventually_analyticFamilyAt_chainMovedMinimiser`: the
+remainder `𝐏^{(j)}(g; A)` at the data `W(q)` (`torusRemainder`) is real analytic in `(q, A)` at
+`(p₀, A)`.  At the data `e^{iB}`, `B` near `0`, of the last level it is
+`eventually_analyticAt_stepRemainder`. -/
+theorem eventually_analyticAt_chainRemainder [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∃ ε > (0 : ℝ), ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 < g → t ≤ ε →
+      ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
+        {W : E → GField G ((P.chainScales n m).cellNum (j + 1))} {p₀ : E},
+        GField.AnalyticFamilyAt W p₀ → W p₀ ∈ P.chainRegularData n m α (j + 1) →
+        ∀ A : TorusFluct G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R j hj, A ∈ fluctDomain G.lieInput_of_compactSpace g t →
+          AnalyticAt ℝ (fun q : E × TorusFluct G.lieInput_of_compactSpace
+              (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj ↦
+            torusRemainder P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g (W q.1) q.2) (p₀, A) := by
+  filter_upwards [eventually_analyticFamilyAt_chainMovedMinimiser.{u},
+    eventually_analyticFamilyAt_chainMovedField.{u}, eventually_analyticFamilyAt_chainReference.{u},
+    eventually_isCoordinateSetting_chainReference,
+    eventually_analyticFamilyAt_torusBackground_chainRegularData.{u},
+    eventually_analyticAt_chainGaussForm.{u}, eventually_meanDomain_chainMovedField]
+    with P ⟨α₁, hα₁, hU⟩ ⟨α₂, hα₂, ε₂, hε₂, hmf⟩ ⟨α₃, hα₃, hV⟩ ⟨α₄, hα₄, hS⟩ ⟨α₅, hα₅, hbg⟩
+      ⟨α₆, hα₆, hΓ⟩ ⟨α₇, hα₇, ε₇, hε₇, hD⟩
+  obtain ⟨a₈, ha₈, hKa⟩ := P.exists_coordinateRadius
+  have hρ : 0 < meanRadiusOf P.r := meanRadiusOf_pos P.isLogRadius.pos
+  refine ⟨min α₁ (min α₂ (min α₃ (min α₄ (min α₅ (min α₆ α₇))))),
+    lt_min hα₁ (lt_min hα₂ (lt_min hα₃ (lt_min hα₄ (lt_min hα₅ (lt_min hα₆ hα₇))))),
+    fun α hα hαα₀ ↦ ?_⟩
+  simp only [le_min_iff] at hαα₀
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := hαα₀
+  obtain ⟨ε₁, hε₁, hU⟩ := hU α hα h₁
+  refine ⟨min ε₁ (min ε₂ (min ε₇ (a₈ / 2))),
+    lt_min hε₁ (lt_min hε₂ (lt_min hε₇ (half_pos ha₈))),
+    fun n m hm j hj g t hg ht E _ _ W p₀ hW hW₀ A hA ↦ ?_⟩
+  simp only [le_min_iff] at ht
+  obtain ⟨ht₁, ht₂, ht₇, ht₈⟩ := ht
+  have hF := hmf α hα h₂ n m hm j hj g t hg ht₂ hW hW₀ A hA
+  have hJ := analyticAt_log_torusJacobianRatio P.isLogRadius G.lieInput_of_compactSpace hj
+    (hV α hα h₃ n m hm j hj hW hW₀) (hS α hα h₄ n m hm j hj hW.continuousFamilyAt hW₀) ha₈
+    (hKa n m hm) g (norm_lieForm_smul_lt_of_mem_fluctDomain _ hg.le ha₈ ht₈ hA)
+  have hB := hbg α hα h₅ n m hm (j + 1) hj (W p₀) hW₀ hW rfl
+  have hΓW := hΓ α hα h₆ n m hm j hj hW hW₀
+  have hUm := hU n m hm j hj g t hg ht₁ hW hW₀ A hA
+  obtain ⟨_, U, hU, hUW⟩ := hW₀
+  -- the gauge-fixing function, the moved field at `(p₀, A)` lying in the domain of the mean
+  have hGF := TransportRule.analyticAt_gaugeFixingFunction_mean P.isLogRadius
+    G.lieInput_of_compactSpace hj Finset.univ hF (half_lt_self hρ) fun z _ ↦ by
+      have h := hD α hα h₇ n m hm j hj g t hg ht₇ U hU A hA z
+      rwa [hUW] at h
+  exact analyticAt_torusRemainder P.isLogRadius G.lieInput_of_compactSpace hj g hUm hB hGF hJ hΓW
 
 /-! ### The chain of the regular configurations -/
 
