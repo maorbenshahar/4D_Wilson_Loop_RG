@@ -969,6 +969,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ParametricIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart

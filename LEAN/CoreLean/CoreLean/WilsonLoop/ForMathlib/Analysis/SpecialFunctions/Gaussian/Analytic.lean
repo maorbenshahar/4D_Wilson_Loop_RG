@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
@@ -117,9 +118,8 @@ theorem analyticAt_integral_exp_neg_div_two {Q : E → QuadraticForm ℝ V} {t�
   set b := Module.finBasis ℝ V
   set M : E → Matrix (Fin (finrank ℝ V)) (Fin (finrank ℝ V)) ℝ :=
     fun t ↦ LinearMap.BilinForm.toMatrix b (QuadraticMap.associated (Q t))
-  have hM : AnalyticAt ℝ (fun t ↦ (M t).det) t₀ := AnalyticAt.matrix_det fun i j ↦ by
-    simp only [M, LinearMap.BilinForm.toMatrix_apply, QuadraticMap.associated_apply]
-    exact analyticAt_const.mul (((hQ _).sub (hQ _)).sub (hQ _))
+  have hM : AnalyticAt ℝ (fun t ↦ (M t).det) t₀ :=
+    AnalyticAt.matrix_det (QuadraticMap.analyticAt_toMatrix_associated hQ b)
   have hdet : 0 < (M t₀).det := (h.posDef_toMatrix_associated b).det_pos
   have hlog : AnalyticAt ℝ (fun t ↦ Real.log (M t).det) t₀ :=
     (analyticAt_log hdet).comp (f := fun t ↦ (M t).det) hM
