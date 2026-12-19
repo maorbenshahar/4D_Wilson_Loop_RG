@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+import CoreLean.WilsonLoop.Core.ConfigLog
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
@@ -20,7 +21,7 @@ coefficients at the plane waves are Bloch waves; their values on a cell have sym
 (`S-lem:top-taylor` (i), `eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`).  Those of
 first order come from a fibre equation `A ∘ DΦ(0)~ = F` with an invertible symbol
 (`eventually_exists_fibreEquation_chainLogField`, **sorried**: `DΦ(0) = a₀H_k`), through
-`IsTorusSymbolAlong.blochFibre_of_comp_eq`; that of second order is
+`HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq`; that of second order is
 `eventually_exists_cellSymbol₂_chainLogField` (**sorried**).
 
 The operators of the fine lattice at `U(B)` are then the families of the bare torus of the fine
@@ -32,10 +33,11 @@ waves of the top lattice have symbols (`hasVertexSymbolsAlong_chainConfigFamily`
 ## Main definitions
 
 * `ZeroCouplingSetting.chainLogField P n m B`: `Φ(B) = (1/i) log U(B)` on the bonds of the fine
-  lattice, projected onto `𝔤` (`LieSpace.proj`).
+  lattice, projected onto `𝔤`: `configLog` of `U(B)` read on the lattice `T^{(0)}` of the tower.
 
 ## Main statements
 
+* `ZeroCouplingSetting.chainLogField_eq_formCast`: `Φ` is the lift `landauLift`, transported.
 * `ZeroCouplingSetting.chainLogField_zero`, `ZeroCouplingSetting.analyticAt_chainLogField`.
 * `ZeroCouplingSetting.chainLogField_eq_logField`: `Φ(B)` is the logarithm `logField` of `U(B)`
   where `U(B)` has its values in `G` near `1`.
@@ -83,35 +85,36 @@ local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 
 /-- **The logarithmic coordinates of `U(B)` on the fine lattice** (Supplement `S-sec:symbols`, the
 coordinates `e^{iηA}U` of the core at `U = 1`): `Φ(B)(μ, x) = (1/i) log U(B)_μ(x)`, projected onto
-`𝔤` (`LieSpace.proj`), the configuration `U(B)` being read on the fine lattice of the tower
-(`towerConfig`).  Near `B = 0`, where `U(B)` has its values in `G` near `1`, it is the logarithm
-`logField` of the exponential chart (`chainLogField_eq_logField`). -/
+`𝔤`, the logarithm `configLog` of the configuration `U(B)` read on the fine lattice of the tower
+(`towerConfig`).  It is the lift `landauLift` of Supplement `S-lem:level-lift`, transported along
+`size = nn … 0` (`chainLogField_eq_formCast`).  Near `B = 0`, where `U(B)` has its values in `G`
+near `1`, it is the logarithm `logField` of the exponential chart (`chainLogField_eq_logField`). -/
 def chainLogField (n m : ℕ)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace := fun c ↦
-  LieSpace.proj G.lieInput_of_compactSpace
-    ((1 / Complex.I : ℂ) • LogM ((P.towerConfig n m (P.chainLandauConfig n m B) c.1 c.2 : GLN) :
-      Mat))
+    Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace :=
+  configLog G.lieInput_of_compactSpace (P.towerConfig n m (P.chainLandauConfig n m B))
 
-/-- **`Φ(0) = 0`**, where `U(0) = 1` (`LogM_one`). -/
+/-- **`Φ(B)` is `(1/i) log U(B)` on the fine lattice of the torus, transported** to the lattice
+`T^{(0)}` of the tower (`configLog_cast`): the right side is `landauLift` by definition. -/
+theorem chainLogField_eq_formCast (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    P.chainLogField n m B = formCast (LieSpace G.lieInput_of_compactSpace)
+      (P.chainScales n m).size_eq_nn
+        (configLog G.lieInput_of_compactSpace (P.chainLandauConfig n m B)) :=
+  configLog_cast _ _ _
+
+/-- **`Φ(0) = 0`**, where `U(0) = 1` (`configLog_one`). -/
 theorem chainLogField_zero {n m : ℕ} (h1 : P.chainLandauConfig n m 0 = 1) :
     P.chainLogField n m 0 = 0 := by
-  funext c
-  simp [chainLogField, h1, towerConfig, Config.cast_one, LogM_one]
+  rw [chainLogField, h1, towerConfig, Config.cast_one, configLog_one]
 
 /-- **`Φ` is real analytic at `0`** (Core `lem:logarithm`): the values of `U(B)` are real analytic
-at `0`, where they are `1`, and the logarithm is analytic on the ball `‖W - 1‖ < 1`
-(`analyticOnNhd_LogM`). -/
+at `0`, where they are `1` (`analyticAt_configLog`). -/
 theorem analyticAt_chainLogField {n m : ℕ} (h1 : P.chainLandauConfig n m 0 = 1)
     (hA : ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0) :
-    AnalyticAt ℝ (P.chainLogField n m) 0 := by
-  refine analyticAt_pi_iff.2 fun c ↦ ?_
-  have hL : AnalyticAt ℝ (fun B ↦ (1 / Complex.I : ℂ) •
-      LogM ((P.towerConfig n m (P.chainLandauConfig n m B) c.1 c.2 : GLN) : Mat)) 0 := by
-    simp only [towerConfig, Config.cast_apply_eq]
-    exact (((analyticOnNhd_LogM _ (by simp [h1])).const_smul
-      (c := (1 / Complex.I : ℂ))).restrictScalars (𝕜 := ℝ)).comp (hA c.1 _)
-  exact ((LieSpace.proj G.lieInput_of_compactSpace).toContinuousLinearMap.analyticAt _).comp hL
+    AnalyticAt ℝ (P.chainLogField n m) 0 :=
+  analyticAt_configLog _ (fun μ x ↦ by simpa only [towerConfig, Config.cast_apply_eq] using hA μ _)
+    (by rw [h1, towerConfig, Config.cast_one])
 
 /-- **`Φ(B)` is the logarithm of `U(B)` in the exponential chart** (Core `lem:logarithm`(ii);
 `LieSpace.logChart_eq_proj_smul_logM`): where `U(B)` has its values in `G`, in the ball
@@ -182,7 +185,7 @@ theorem eventually_isEquivariantNear_chainLogField [ConnectedSpace G.carrier] :
   filter_upwards [hP n m g] with B hB
   funext c
   rw [translation_apply]
-  simp only [chainLogField]
+  simp only [chainLogField, configLog_apply]
   rw [hB, ← map_neg, towerConfig_translate_fineTranslationHom]
   simp only [StraightExtension.translate, map_neg, sub_neg_eq_add, add_comm c.2]
   rfl
@@ -190,14 +193,18 @@ theorem eventually_isEquivariantNear_chainLogField [ConnectedSpace G.carrier] :
 /-! ### The Taylor coefficients -/
 
 /-- **The extended derivative `DΦ(0)~` solves a fibre equation with an invertible symbol**
-(Supplement `S-lem:top-taylor` (i): `A₁ = H_kB`, `H_k = GQ^*(QGQ^*)^{-1}`; `S-sec:symbols`,
-"Symbols": "inverses ... are taken fibrewise"): in the regime, for every step `n + 1`, there are
-operators `A_m` of the complex fields of the fine lattice and `F_m` from the complex fields of the
-top lattice to them, whose fibres have symbols `s(p)`, `f(p)` along the chain (`HasFibreSymbol`,
-in the charts `towerBondChart` of the fine lattice and the one-point charts of the top lattice),
-periodic and continuous off `p ≡ 0`, with `s(p)` invertible there, such that on the tori of the
-chain of large side `A_m ∘ DΦ(0)~ = F_m`, `DΦ(0)~` the complex extension of the derivative of `Φ`
-at `0` (`complexFieldDerivMap`).
+(Supplement `S-lem:top-taylor` (i): `Φ₁ = a₀A₁ = a₀H_kB`, `H_k = GQ^*(QGQ^*)^{-1}`;
+`S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"): in the regime, for every step
+`n + 1`, there are operators `A_m` of the complex fields of the fine lattice and `F_m` from the
+complex fields of the top lattice to them, whose fibres have symbols `s(p)`, `f(p)` along the
+chain (`HasFibreSymbol`, in the charts `towerBondChart` of the fine lattice and the one-point
+charts of the top lattice), periodic and continuous off `p ≡ 0`, with `s(p)` invertible there,
+such that on the tori of the chain of large side `A_m ∘ DΦ(0)~ = F_m`, `DΦ(0)~` the complex
+extension of the derivative of `Φ` at `0` (`complexFieldDerivMap`).
+
+With the witness `A = id`, `F = DΦ(0)~`, the statement is equivalent to: `DΦ(0)~` has a fibre
+symbol, periodic and continuous off `p ≡ 0`.  Its content is in the planned choice of `A` and `F`
+below, operators of the Landau gauge at `U = 1` with explicit symbols.
 
 **Sorried.**  The planned proof: `DΦ(0) = a₀H_k` (`eventually_fderiv_landauLift_apply`, `Φ` being
 the lift `landauLift` read on the fine lattice of the tower), and `X = H_kB` is the only solution
@@ -278,7 +285,8 @@ are functions `φ₁(p)`, `φ₁'(p)`, `φ₂(p)` of the momentum, continuous of
 such that on the tori of the chain of large side the values on the cells of the top lattice of the
 derivatives of `Φ` at `0` at the plane wave `e_ν ψ_q ⊗ X` and at its conjugate, and of the second
 derivative at the pair, are `φ₁`, `φ₁'`, `φ₂` at the momentum of `q ≠ 0`
-(`HasTaylorCellSymbolsAlong`).  The source gives `A₁ = H_kB` (`S-lem:top-taylor` (i)), whose
+(`HasTaylorCellSymbolsAlong`).  The source gives `Φ₁ = a₀A₁ = a₀H_kB` (`S-lem:top-taylor` (i)),
+whose
 symbol is that of a composite of local operators and of their inverses ("Symbols"), and uses
 without statement that the coefficient `A₂` of the second order has a symbol; this statement makes
 that step explicit.
@@ -286,9 +294,9 @@ that step explicit.
 The coefficients of first order: `DΦ(0)~` solves a fibre equation with an invertible symbol
 (`eventually_exists_fibreEquation_chainLogField`, sorried) and commutes with the translations
 (`eventually_isEquivariantNear_chainLogField`, `isIntertwiningMap_complexFieldDerivMap`), so its
-fibres have a symbol (`IsTorusSymbolAlong.blochFibre_of_comp_eq`), which gives `φ₁` and `φ₁'`
-(`HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre`).  The coefficient of second order:
-`eventually_exists_cellSymbol₂_chainLogField` (sorried). -/
+fibres have a symbol (`HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq`), which gives `φ₁`
+and `φ₁'` (`HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre`).  The coefficient of
+second order: `eventually_exists_cellSymbol₂_chainLogField` (sorried). -/
 theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLogField [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ,
       ∃ (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace G.lieInput_of_compactSpace →
@@ -310,8 +318,8 @@ theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLogField [ConnectedSpac
       LieSpace.realForm G.lieInput_of_compactSpace)
     (RealForm.isComplexification_translation _ _ _) (he n m)
   -- so its fibres have the symbol `s(p)⁻¹ f(p)`
-  have hM := IsTorusSymbolAlong.blochFibre_of_comp_eq (Eventually.of_forall hT) hA hF hAT hs
-    hsper hfper hsc hfc
+  have hM := HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq (Eventually.of_forall hT) hA
+    hF hAT hs hsper hfper hsc hfc
   exact ⟨_, _, φ₂, HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre _ hM hφ₂⟩
 
 /-- **The Taylor coefficients of `Φ` have symbols** (Supplement `S-lem:top-taylor` (i)–(ii)): the

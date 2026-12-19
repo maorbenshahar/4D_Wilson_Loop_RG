@@ -37,7 +37,9 @@ values on the cell of the coefficients of first order
   `-p_q` modulo `2πℤ^ι`, so symbols read at the opposite labels are read at the opposite momenta.
 * `HasFibreSymbol.isTorusSymbolAlong_external`: a fibre symbol, periodic and continuous off
   `p ≡ 0`, is a symbol in the external momentum.
-* `IsTorusSymbolAlong.blochFibre_of_comp_eq`: **the symbol of the solution of a fibre equation**.
+* `IsTorusSymbolAlong.blochFibre_of_comp_eq`,
+  `HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq`: **the symbol of the solution of a
+  fibre equation**.
 * `complexFieldDerivMap_smul_incl`, `isIntertwiningMap_complexFieldDerivMap`.
 * `HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre`: the symbols of the coefficients of
   first order from the symbol of the fibres of the derivative.
@@ -129,15 +131,41 @@ theorem HasFibreSymbol.isTorusSymbolAlong_external [TopologicalSpace ((D → V) 
 
 /-- **The symbol of the solution of a fibre equation** (Supplement `S-sec:symbols`, "Symbols":
 "inverses ... are taken fibrewise"): let `T_a` commute with the translations and solve
-`A_a ∘ T_a = F_a`, where the fibres of `A_a` and `F_a` have the symbols `s(p)`, `f(p)`
-(`HasFibreSymbol`), periodic and continuous off `p ≡ 0`, with `s(p)` invertible there.  Then the
-fibres of `T_a` at the plane waves of the labels `q ≠ 0` have the symbol `s(p)⁻¹ f(p)`: the fibre of
-`A_a ∘ T_a` is the composite of the fibres (`IsIntertwiningMap.blochFibre_comp`), and the inverse
-of a symbol is a symbol (`IsTorusSymbolAlong.moduleEnd_ringInverse`).
-
-Nothing is asked at `p ≡ 0`, where the fibre equation may be degenerate (the constant fields
-of the gauge directions). -/
+`A_a ∘ T_a = F_a`, where the fibres of `A_a` and `F_a` at the plane waves of the external labels
+have the symbols `s(p)`, `f(p)` (`IsTorusSymbolAlong`), with `s(p)` invertible at `p ≢ 0`.  Then
+the fibres of `T_a` have the symbol `s(p)⁻¹ f(p)`: the fibre of `A_a ∘ T_a` is the composite of
+the fibres (`IsIntertwiningMap.blochFibre_comp`), and the inverse of a symbol is a symbol
+(`IsTorusSymbolAlong.moduleEnd_ringInverse`).  Nothing is asked at `p ≡ 0`, where the fibre
+equation may be degenerate (the constant fields of the gauge directions). -/
 theorem IsTorusSymbolAlong.blochFibre_of_comp_eq [Finite D'] [FiniteDimensional ℂ W]
+    [TopologicalSpace (Module.End ℂ (D' → W))] [IsModuleTopology ℂ (Module.End ℂ (D' → W))]
+    [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))] [IsModuleTopology ℂ ((D → V) →ₗ[ℂ] (D' → W))]
+    {T F : ∀ a, (Y a → V) →ₗ[ℂ] (Y' a → W)} {A : ∀ a, Module.End ℂ (Y' a → W)}
+    {s : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D' → W)}
+    {f : EuclideanSpace ℝ (Fin 4) → (D → V) →ₗ[ℂ] (D' → W)}
+    (hT : ∀ᶠ a in l, (translation ℂ V (Site (K a)) (Y a)).IsIntertwiningMap
+      (translation ℂ W (Site (K a)) (Y' a)) (T a))
+    (hA : IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre (c' a) (c' a) (planeWave q) (A a))
+      fun _ p ↦ s p)
+    (hF : IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre (c a) (c' a) (planeWave q) (F a))
+      fun _ p ↦ f p)
+    (hAT : ∀ᶠ a in l, A a ∘ₗ T a = F a) (hs : ∀ p, 0 < momentumDist p → IsUnit (s p)) :
+    IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre (c a) (c' a) (planeWave q) (T a))
+      fun _ p ↦ Ring.inverse (s p) ∘ₗ f p := by
+  have hA' := hA.moduleEnd_ringInverse fun x hx ↦ hs x.2 hx.1
+  refine ((hA'.map₂ hF LinearMap.continuous_uncurry_comp).congr_of_eventually ?_)
+  filter_upwards [hT, hA.eventually_apply_torusMomentum, hAT] with a hTa hAa hATa q hq q' hq'
+  have hu : IsUnit (blochFibre (c' a) (c' a) (planeWave q) (A a)) :=
+    hAa q hq q' hq' ▸ hs _ (momentumDist_torusMomentum_pos_iff.2 hq)
+  rw [← hATa, hTa.blochFibre_comp, ← LinearMap.comp_assoc, ← Module.End.mul_eq_comp,
+    Ring.inverse_mul_cancel _ hu, Module.End.one_eq_id, LinearMap.id_comp]
+
+/-- **The symbol of the solution of a fibre equation, from fibre symbols**: as
+`IsTorusSymbolAlong.blochFibre_of_comp_eq`, with fibre symbols `s`, `f` of `A`, `F` at all the
+labels (`HasFibreSymbol`), periodic and continuous off `p ≡ 0`
+(`HasFibreSymbol.isTorusSymbolAlong_external`). -/
+theorem HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq [Finite D']
+    [FiniteDimensional ℂ W]
     [TopologicalSpace (Module.End ℂ (D' → W))] [IsModuleTopology ℂ (Module.End ℂ (D' → W))]
     [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))] [IsModuleTopology ℂ ((D → V) →ₗ[ℂ] (D' → W))]
     {T F : ∀ a, (Y a → V) →ₗ[ℂ] (Y' a → W)} {A : ∀ a, Module.End ℂ (Y' a → W)}
@@ -152,16 +180,9 @@ theorem IsTorusSymbolAlong.blochFibre_of_comp_eq [Finite D'] [FiniteDimensional 
     (hscont : ContinuousOn s {p | 0 < momentumDist p})
     (hfcont : ContinuousOn f {p | 0 < momentumDist p}) :
     IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre (c a) (c' a) (planeWave q) (T a))
-      fun _ p ↦ Ring.inverse (s p) ∘ₗ f p := by
-  have hA' := (hA.isTorusSymbolAlong_external hsper hscont).moduleEnd_ringInverse
-    fun x hx ↦ hs x.2 hx.1
-  refine ((hA'.map₂ (hF.isTorusSymbolAlong_external hfper hfcont)
-    LinearMap.continuous_uncurry_comp).congr_of_eventually ?_)
-  filter_upwards [hT, hA, hAT] with a hTa hAa hATa q hq _ _
-  have hu : IsUnit (blochFibre (c' a) (c' a) (planeWave q) (A a)) :=
-    hAa q ▸ hs _ (momentumDist_torusMomentum_pos_iff.2 hq)
-  rw [← hATa, hTa.blochFibre_comp, ← LinearMap.comp_assoc, ← Module.End.mul_eq_comp,
-    Ring.inverse_mul_cancel _ hu, Module.End.one_eq_id, LinearMap.id_comp]
+      fun _ p ↦ Ring.inverse (s p) ∘ₗ f p :=
+  IsTorusSymbolAlong.blochFibre_of_comp_eq hT (hA.isTorusSymbolAlong_external hsper hscont)
+    (hF.isTorusSymbolAlong_external hfper hfcont) hAT hs
 
 end FibreEquation
 
@@ -273,7 +294,6 @@ symbol `φ₂` of the coefficient of second order this is `HasTaylorCellSymbolsA
 theorem HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre (eE : RealForm E V)
     [TopologicalSpace ((Fin 4 × Unit → V) →ₗ[ℂ] (Dz → Z'))]
     [IsModuleTopology ℂ ((Fin 4 × Unit → V) →ₗ[ℂ] (Dz → Z'))]
-    [Module.Finite ℂ ((Fin 4 × Unit → V) →ₗ[ℂ] (Dz → Z'))]
     {Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a}
     {M : EuclideanSpace ℝ (Fin 4) → (Fin 4 × Unit → V) →ₗ[ℂ] (Dz → Z')}
     (hM : IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre
@@ -296,13 +316,8 @@ theorem HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre (eE : RealFor
     refine (hM.comp_neg.map (φ := fun T ↦ ℓ (T (planeWaveCell eE μ X)))
       (IsModuleTopology.continuous_of_linearMap
         (ℓ ∘ₗ LinearMap.applyₗ (planeWaveCell eE μ X)))).congr (fun a _ q ↦ ?_) fun _ _ ↦ rfl
-    have hs : (star (Pi.single μ 1 : Fin 4 → ℂ)) = Pi.single μ 1 := by
-      funext i
-      by_cases h : i = μ
-      · subst h; simp
-      · simp [h]
     rw [blochFibre_apply, ← smul_incl_planeWaveField_eq_blochWave,
-      complexFieldDerivMap_smul_incl, star_planeWaveField, hs]
+      complexFieldDerivMap_smul_incl, star_planeWaveField, ← Pi.single_star, star_one]
   symbol₂ := h₂
 
 end Taylor
