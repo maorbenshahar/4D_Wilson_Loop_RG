@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Proof.WLConstruction
 import CoreLean.WilsonLoop.Core.EvaluationPairs
 import CoreLean.WilsonLoop.Core.EvaluationRoots
 import CoreLean.WilsonLoop.Core.ZoneRootConditions
+import CoreLean.WilsonLoop.Core.SpacePairs
 import CoreLean.WilsonLoop.Core.DeepMembership
 import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.MinimiserPairs
@@ -347,9 +348,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @EvaluationRoots.ofZone
   have _ := @zoneRoots_restrict
   -- the roots of the first form satisfy the explicit conditions (E1)–(E4) of
-  -- def:evaluation-pairs and are pairs of `𝔈°`, for data small against the radii (lem:space-pairs
-  -- asks the smallness near the domain only, through prop:near-derivatives: open)
+  -- def:evaluation-pairs and are pairs of `𝔈°`, for data small against the radii
   have _ := @isEvaluationPair_ofZone_zoneE
+  -- lem:space-pairs: a root of the first form which is a representative of `𝔘^c_m(X̂; α₀, α₁)`
+  -- with the real part `1` is a pair of `𝔈°_m(X̂; θρ̄)`; that the pairs of `W^Z_m(B'')` near `X̂`
+  -- are such representatives is prop:near-derivatives with eq:space-pairs-weighted (open)
+  have _ := @ofCurrent_zoneE_mem_scaledEvaluationPairs
   have _ := @weightedSup_le.{0}
   have _ := @PairOn.move_ofCurrent_J
   have _ := @RetainedVariational.IsBackgroundFieldOn.ofCurrent_J
