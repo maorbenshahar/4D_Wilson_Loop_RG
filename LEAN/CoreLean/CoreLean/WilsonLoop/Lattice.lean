@@ -7,6 +7,7 @@ import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.Topology.Algebra.Group.Units
 import CoreLean.Lattice
 import CoreLean.Algebra
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 
 /-!
 # The lattice theory, loops, and loop ensembles
@@ -134,17 +135,13 @@ end GField
 
 section Measure
 
-open scoped Matrix.Norms.L2Operator in
-/-- The topology of `GL(N, ℂ)` is its topology as a subset of the matrices. -/
-theorem isInducing_units_val :
-    Topology.IsInducing (Units.val : GLN → Matrix (Fin N) (Fin N) ℂ) :=
-  Units.isOpenEmbedding_val.isInducing
-
 /-- The σ-algebra of `GL(N, ℂ)` is the Borel σ-algebra of its topology.  Hence so is that of
-the subgroup `G.carrier` (`Subtype.borelSpace`). -/
+the subgroup `G.carrier` (`Subtype.borelSpace`): the topology of `GL(N, ℂ)` is its topology as
+a subset of the matrices (`Matrix.isEmbedding_units_val`). -/
 instance : BorelSpace GLN := by
   constructor
-  rw [(isInducing_units_val (N := N)).eq_induced, borel_comap, ← BorelSpace.measurable_eq]
+  rw [(Matrix.isEmbedding_units_val (n := Fin N) (R := ℂ)).eq_induced, borel_comap,
+    ← BorelSpace.measurable_eq]
   rfl
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier]

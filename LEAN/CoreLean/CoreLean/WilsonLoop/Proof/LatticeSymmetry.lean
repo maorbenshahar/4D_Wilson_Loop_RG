@@ -356,6 +356,10 @@ theorem translation_add (s t : Site n) : translation (s + t) = translation s * t
   · rw [shift_mul, translation_site]
     exact congrFun (add_comm s t) μ
 
+/-- The inverse of the translation by `t` is the translation by `-t`. -/
+theorem translation_inv (t : Site n) : (translation t)⁻¹ = translation (-t) :=
+  inv_eq_of_mul_eq_one_right <| by rw [← translation_add, add_neg_cancel, translation_zero]
+
 /-- **The symmetries of the lattice act on the sites.** -/
 instance : MulAction (LatticeSymm n) (Site n) where
   smul h x := h.site x

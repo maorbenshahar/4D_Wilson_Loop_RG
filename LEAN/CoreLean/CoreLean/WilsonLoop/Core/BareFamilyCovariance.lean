@@ -26,7 +26,8 @@ functions on the bonds (`AddAction.prodSnd`) and on the sites (`complexBondTrans
 * `IsTranslationCovariant.isCovariantNear_configFamily`: the family `x ↦ A(c(x))` of a covariant
   map along a map `c` into the configurations which carries the translations of the fields to
   those of the configurations near `x₀` is covariant near `x₀`.
-* `toConfig_expField_translation`: `e^{i τ_g b} = θ_{-g} e^{ib}`.
+* `LatticeSymm.fieldEquiv_translation_neg_toAdd`: the translations `τ_g` of the fields are the
+  lattice symmetries `θ_{-g}`; `toConfig_expField_translation`: `e^{i τ_g b} = θ_{-g} e^{ib}`.
 * `IsTranslationCovariant.bareMapFamily_translation`,
   `IsTranslationCovariant.bareFamily_translation`: `A(e^{i τ_g b}) = σ(g) A(e^{ib}) ρ(g)⁻¹`;
   `IsTranslationCovariant.isCovariantNear_bareMapFamily`,
@@ -79,17 +80,28 @@ attribute [local instance] AddAction.prodSnd
 
 variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {K : ℕ}
 
+/-- **The translations of the fields of the bonds are those of the lattice symmetries**:
+`(τ_g b)(μ, x) = b(μ, g + x)` is the action `θ_{-g}` of the translation by `-g`
+(`LatticeSymm.fieldEquiv`). -/
+theorem LatticeSymm.fieldEquiv_translation_neg_toAdd {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (g : Multiplicative (Site K)) (b : Fin 4 × Site K → E) :
+    (LatticeSymm.translation (-g.toAdd)).fieldEquiv E b =
+      Representation.translation ℝ E (Site K) (Fin 4 × Site K) g b := by
+  funext c
+  rw [LatticeSymm.fieldEquiv_translation]
+  change (1 : ℝ) • b (c.1, -(-g.toAdd) + c.2) = b (g.toAdd +ᵥ c)
+  rw [one_smul, neg_neg]
+  rfl
+
 /-- **The configuration of a translated field is the translated configuration**:
 `e^{i τ_g b} = θ_{-g} e^{ib}`, `(τ_g b)(μ, x) = b(μ, g + x)` the translation of the fields of the
-bonds and `θ_t U = U(· - t)` that of the configurations. -/
+bonds and `θ_t U = U(· - t)` that of the configurations (`toConfig_expField_fieldEquiv_translation`
+read through `LatticeSymm.fieldEquiv_translation_neg_toAdd`). -/
 theorem toConfig_expField_translation (g : Multiplicative (Site K))
     (b : Fin 4 × Site K → LieSpace hG) :
     (expField hG 1 (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b)).toConfig =
       translate (expField hG 1 b).toConfig (-g.toAdd) := by
-  funext μ x
-  simp only [GField.toConfig_apply, expField_apply, StraightExtension.translate,
-    translation_apply, AddAction.prodSnd_vadd, vadd_eq_add, sub_neg_eq_add, add_comm x,
-    Pi.one_apply]
+  rw [← LatticeSymm.fieldEquiv_translation_neg_toAdd, toConfig_expField_fieldEquiv_translation]
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   {ρ : Representation ℝ (Multiplicative (Site K)) V} {A : Config N K → Module.End ℝ V}

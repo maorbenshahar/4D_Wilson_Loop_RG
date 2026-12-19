@@ -3,6 +3,7 @@ import CoreLean.RelativeAverageCov
 import CoreLean.WilsonLoop.Core.MeanBaseChange
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.WilsonLoop.GaugeGroup.GroupMean
+import CoreLean.WilsonLoop.Lattice.ConfigTopology
 
 /-!
 # Invariant gauge transformations between invariant configurations — the mean over a group
@@ -37,9 +38,8 @@ A gauge transformation between two configurations near `1` moves little along ev
   one which moves by at most `ϱ_m/2` under `S`.
 * `CoreLean.Config.eventually_exists_invariant_gauge_eq`: **near `1`, invariant configurations
   related by a gauge transformation with values in `G` are related by an invariant one.**
-* `CoreLean.Config.tendsto_nhds_iff`, `CoreLean.StraightExtension.translate_eq_self_iff`: the
-  convergence of configurations, read in the matrices, and the invariance under a translation,
-  read at the sites.
+* `CoreLean.StraightExtension.translate_eq_self_iff`: the invariance under a translation, read at
+  the sites.
 
 ## References
 
@@ -69,13 +69,6 @@ theorem StraightExtension.translate_eq_self_iff {U : Config N n} {t : Site n} :
   · simpa [StraightExtension.translate] using (h μ (x - t)).symm
 
 namespace Config
-
-/-- **A family of configurations tends to `U` iff its values, read in the matrices, do**: the
-topology of `GL(N, ℂ)` is that of the matrices (`isInducing_units_val`). -/
-theorem tendsto_nhds_iff {α : Type*} {l : Filter α} {f : α → Config N n} {U : Config N n} :
-    Filter.Tendsto f l (𝓝 U) ↔
-      ∀ μ x, Filter.Tendsto (fun a ↦ ((f a μ x : GLN) : Mat)) l (𝓝 ((U μ x : GLN) : Mat)) := by
-  simp only [tendsto_pi_nhds, WilsonLoop.isInducing_units_val.tendsto_nhds_iff, Function.comp_def]
 
 /-! ### A gauge transformation between configurations near `1` moves little -/
 

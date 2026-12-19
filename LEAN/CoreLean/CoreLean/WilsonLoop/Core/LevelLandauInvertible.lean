@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
 import CoreLean.WilsonLoop.Lattice.ConfigCastMove
+import CoreLean.WilsonLoop.Lattice.ConfigTopology
 
 /-!
 # The inverses of the steps of the levels near the trivial configuration
@@ -25,8 +26,7 @@ The open steps are the general statements of `Core/SequenceOperatorsAtOne.lean`.
 
 ## Main statements
 
-* `Config.tendsto_nhds_iff`: a family of configurations converges iff its values do;
-  `ZeroCouplingSetting.eventually_tendsto_chainLandauConfig`: `U(B) → 1` as `B → 0`.
+* `ZeroCouplingSetting.eventually_tendsto_chainLandauConfig`: `U(B) → 1` as `B → 0`.
 * `ZeroCouplingSetting.levelUnitData_pair`, `ZeroCouplingSetting.levelUnitData_one_pair`: the
   pair of the level at `U`, and at `U = 1`.
 * `ZeroCouplingSetting.inputsTendsto_levelUnitData_pair`: its inputs converge along `V i → 1`.
@@ -39,12 +39,6 @@ The open steps are the general statements of `Core/SequenceOperatorsAtOne.lean`.
   converging to `1`;
   `ZeroCouplingSetting.eventually_landauInvertible_levelUnitData_chainLandauConfig`: **they exist
   at `U(B)`, for `B` near `0`.**
-
-## Implementation notes
-
-`Config.tendsto_nhds_iff` belongs with the topology of the configurations; it is here because
-`Lattice/ConfigCast.lean`, the natural home, is imported by about five hundred modules (TODO:
-move it to a small file on the topology of `Config`).
 
 ## References
 
@@ -66,14 +60,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-omit [NeZero N] in
-/-- **A family of configurations converges iff its values do**, as matrices: the invertible
-matrices carry the topology of the matrices (`Matrix.isEmbedding_units_val`). -/
-theorem Config.tendsto_nhds_iff {n : ℕ} {ι : Type*} {l : Filter ι} {V : ι → Config N n}
-    {V₀ : Config N n} :
-    Tendsto V l (𝓝 V₀) ↔ ∀ μ x, Tendsto (fun i ↦ ((V i μ x : GLN) : Mat)) l (𝓝 (V₀ μ x : Mat)) := by
-  simp only [tendsto_pi_nhds, Matrix.isEmbedding_units_val.tendsto_nhds_iff, Function.comp_def]
 
 /-- **The inner inverses of Core `def:landau-operators` exist at the pair `(1, 0)`** with
 `𝖺 = 1`, of every sequence (`PairConcrete.Data.InnerLandauInvertible`): the current is `0`, so

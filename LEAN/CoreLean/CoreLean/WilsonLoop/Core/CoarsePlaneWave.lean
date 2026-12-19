@@ -47,6 +47,8 @@ the symbols at them (`planeWaveSymbol_comp_kerAverage`).
   of `T^{(j)}` above the multiples of a coarse one lie on a lattice `(2π/L^{i-j})ℤ^4`.
 * `CoreLean.WilsonLoop.planeWaveSymbol_comp_kerAverage`: the average does not change the symbols at
   the plane waves above `p`.
+* `CoreLean.WilsonLoop.kerAverage_eq_self`: the average fixes the fields invariant under the
+  translations it averages over.
 
 ## References
 
@@ -226,6 +228,15 @@ theorem kerAverage_planeWaveAverage {φ : H →+ Site K} {ψ₀ : AddChar H ℂ}
   refine fieldMatrixMap_translationAverage_add_of_mem B (AddChar.mem_ker.2 ?_) b
   rw [← AddChar.compAddMonoidHom_apply, hθ]
   exact AddChar.mem_ker.1 hτ
+
+/-- **The average over `φ(ker ψ₀)` fixes the fields invariant under the translations of
+`φ(ker ψ₀)`.** -/
+theorem kerAverage_eq_self {φ : H →+ Site K} {ψ₀ : AddChar H ℂ} {B : Fin 4 × Site K → E}
+    (hB : ∀ τ ∈ ψ₀.ker, (LatticeSymm.translation (φ τ)).fieldEquiv E B = B) :
+    kerAverage E φ ψ₀ B = B :=
+  fieldMatrixMap_translationAverage_of_forall fun _ hs ↦ by
+    obtain ⟨τ, hτ, rfl⟩ := AddSubgroup.mem_map.1 hs
+    exact LatticeSymm.fieldEquiv_translation_eq_self_iff.1 (hB τ hτ)
 
 /-- **The average over `φ(ker ψ₀)` is invariant under the translations of `φ(ker ψ₀)`.** -/
 theorem fieldEquiv_translation_kerAverage {φ : H →+ Site K} {ψ₀ : AddChar H ℂ} {τ : H}

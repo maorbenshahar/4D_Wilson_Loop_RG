@@ -16,9 +16,8 @@ field `B` of `T^{(p)}` are those of `B` moved along the translation of the bonds
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.LatticeSymm.translation_inv`,
-  `CoreLean.WilsonLoop.CubeGrid.act_liftSymm_translation_inv`: the translations, inverted and
-  lifted.
+* `CoreLean.WilsonLoop.CubeGrid.act_liftSymm_translation_inv`: the lifted translations,
+  inverted.
 * `CoreLean.WilsonLoop.LatticeSymm.formPullback_translation`: the pull-back of the forms along a
   translation is `StraightExtension.translateForm`.
 * `CoreLean.WilsonLoop.DomainSeq.lbondSite_lbEquiv_idPerm`: a translation of the sequence moves the
@@ -42,12 +41,6 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
-
-/-- The inverse of the translation by `t` is the translation by `-t`. -/
-theorem LatticeSymm.translation_inv {n : ℕ} [NeZero n] (t : Site n) :
-    (LatticeSymm.translation t)⁻¹ = LatticeSymm.translation (-t) :=
-  inv_eq_of_mul_eq_one_right <| by
-    rw [← LatticeSymm.translation_add, add_neg_cancel, LatticeSymm.translation_zero]
 
 /-- **The pull-back of the `1`-forms along a translation is the translation of the forms by the
 opposite vector**: `(θ_t)^*_V B = B(· + t)`, at every configuration `V` (`formPullback`, Core

@@ -32,9 +32,8 @@ reading of `a` on `T^{(i)}`.
 
 * `Scales.ups_add_towerCentreHom`: `L^i(y + a_i) = L^i y + a_0` for the readings `a_i` of a
   translation of a coarse lattice on the levels of the tower.
-* `LatticeSymm.fieldEquiv_translation_eq_self_iff`,
-  `CubeGrid.act_liftSymm_translation_eq_self_iff`: invariance under a translation, read at the
-  bonds, and under a lifted translation, read as the translation by the centre.
+* `CubeGrid.act_liftSymm_translation_eq_self_iff`: invariance under a lifted translation, read as
+  the translation by the centre.
 * `ZeroCouplingSetting.eventually_levelLandauConfig_add_centre`: `U^L_{j+1}(B)` is invariant
   under the lifts of the translations which fix `B`.
 * `ZeroCouplingSetting.levelBlochCurrentTerm_gauge_of_add_centre`: `𝒥^{(j)}_𝒪` is invariant under
@@ -91,21 +90,6 @@ theorem cast_towerCentreHom_zero (hJ : J ≤ S.k) (a : Site (S.cellNum J)) :
 end Scales
 
 /-! ### Invariance under translations -/
-
-/-- **A field is invariant under the translation by `s` iff its values at `x + s` and `x`
-agree.** -/
-theorem LatticeSymm.fieldEquiv_translation_eq_self_iff {n : ℕ} [NeZero n] {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Site n} {B : Fin 4 × Site n → E} :
-    (LatticeSymm.translation s).fieldEquiv E B = B ↔
-      ∀ c : Fin 4 × Site n, B (c.1, c.2 + s) = B c := by
-  rw [LatticeSymm.fieldEquiv_translation]
-  refine ⟨fun h ⟨μ, y⟩ ↦ ?_, fun h ↦ funext fun ⟨μ, y⟩ ↦ ?_⟩
-  · have e := congrFun h (μ, y + s)
-    simp only [permField_apply, translateBond] at e
-    simpa using e.symm
-  · have e := h (μ, -s + y)
-    rw [show -s + y + s = y by abel] at e
-    simpa [permField_apply, translateBond] using e.symm
 
 variable {N : ℕ}
 

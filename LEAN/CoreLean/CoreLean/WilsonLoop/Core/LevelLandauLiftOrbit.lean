@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ExpFieldTranslation
 import CoreLean.WilsonLoop.Core.LevelLandauLift
 import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserData
@@ -16,8 +17,6 @@ terms of the current of the window with the functions of the levels uses
 
 ## Main statements
 
-* `kerAverage_eq_self`: the average over the translations of a subgroup fixes the fields invariant
-  under them.
 * `Scales.chartAverage_fieldEquiv_translation_centre`: the chart average commutes with the
   translations (Core `lem:average`(iv) in the charts at `1`).
 * `Scales.centre_eq_cellCentreHom_zero`: the centres of the cells as fine points.
@@ -66,71 +65,12 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### The average over the translations of a coarse lattice -/
-
-section KerAverage
-
-variable {K : ℕ} [NeZero K] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {H : Type*} [AddCommGroup H]
-
-/-- **The average over `φ(ker ψ₀)` fixes the fields invariant under the translations of
-`φ(ker ψ₀)`.** -/
-theorem kerAverage_eq_self {φ : H →+ Site K} {ψ₀ : AddChar H ℂ} {B : Fin 4 × Site K → E}
-    (hB : ∀ τ ∈ ψ₀.ker, (LatticeSymm.translation (φ τ)).fieldEquiv E B = B) :
-    kerAverage E φ ψ₀ B = B := by
-  refine fieldMatrixMap_translationAverage_of_forall fun s hs b ↦ ?_
-  obtain ⟨τ, hτ, rfl⟩ := AddSubgroup.mem_map.1 hs
-  have h := congrFun (hB (-τ) (neg_mem hτ)) b
-  rw [LatticeSymm.fieldEquiv_translation, permField_apply] at h
-  rw [← h]
-  change _ = (1 : ℝ) • B (b.1, -(φ (-τ)) + b.2)
-  simp only [one_smul, map_neg, neg_neg, add_comm]
-
-end KerAverage
-
-/-! ### The charts at `1` and the translations -/
+/-! ### The chart average and the translations -/
 
 section Translation
 
-variable {G : GaugeGroup N} (hG : G.LieInput)
-
-/-- **The pull-back by a translation reads the field at the translated site**:
-`(θ_t V)_μ(x) = V_μ(x + t)`. -/
-@[simp]
-theorem LatticeSymm.pullback_translation_apply {n : ℕ} [NeZero n] (t : Site n)
-    (V : GField G n) (μ : Fin 4) (x : Site n) :
-    (LatticeSymm.translation t).pullback V μ x = V μ (x + t) := by
-  simp only [LatticeSymm.pullback, LatticeSymm.bond_translation, GField.val_pos]
-
-/-- **The exponential chart at `1` commutes with the translations**: `e^{i θ_t A} = θ_t e^{iA}`,
-the translation acting on the fields with values in `𝔤` (`LatticeSymm.fieldEquiv`) and on the gauge
-fields by the pull-back along its inverse. -/
-theorem expField_fieldEquiv_translation {n : ℕ} [NeZero n] (t : Site n)
-    (A : Fin 4 × Site n → LieSpace hG) :
-    expField hG 1 ((LatticeSymm.translation t).fieldEquiv (LieSpace hG) A) =
-      (LatticeSymm.translation t)⁻¹.pullback (expField hG 1 A) := by
-  funext μ x
-  have hs : (translateBond t).symm (μ, x) = (μ, x - t) := by
-    rw [sub_eq_neg_add]
-    rfl
-  rw [LatticeSymm.translation_inv, LatticeSymm.pullback_translation_apply, expField_apply,
-    expField_apply, LatticeSymm.fieldEquiv_translation, permField_apply, hs, sub_eq_add_neg]
-  simp
-
-/-- **The logarithm at `1` commutes with the translations**: `(1/i) log θ_t V = θ_t (1/i) log V`,
-as `expField_fieldEquiv_translation`. -/
-theorem logField_pullback_translation_inv {n : ℕ} [NeZero n] (t : Site n) (V : GField G n) :
-    logField hG 1 ((LatticeSymm.translation t)⁻¹.pullback V) =
-      (LatticeSymm.translation t).fieldEquiv (LieSpace hG) (logField hG 1 V) := by
-  funext b
-  have hs : (translateBond t).symm b = (b.1, b.2 - t) := by
-    rw [sub_eq_neg_add]
-    rfl
-  rw [LatticeSymm.translation_inv, LatticeSymm.fieldEquiv_translation, permField_apply, hs,
-    sub_eq_add_neg]
-  simp
-
-variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+variable {G : GaugeGroup N} (hG : G.LieInput) [CompactSpace G.carrier] {r : ℝ}
+  (hr : G.IsLogRadius r)
 
 /-- **The chart average commutes with the translations** (Core `lem:average`(iv), read in the
 charts at `1`): for the translation `θ_a` of `T^{(i)}` by `a`, lifted to the fine lattice as the
@@ -142,10 +82,11 @@ theorem Scales.chartAverage_fieldEquiv_translation_centre {S : Scales} {i : ℕ}
     S.chartAverage hG hr i hi
         ((LatticeSymm.translation ((S.cells i hi).centre a)).fieldEquiv (LieSpace hG) A) =
       (LatticeSymm.translation a).fieldEquiv (LieSpace hG) (S.chartAverage hG hr i hi A) := by
-  have e : LatticeSymm.translation ((S.cells i hi).centre a) =
-      (S.cells i hi).liftSymm (LatticeSymm.translation a : LatticeSymm (S.cellNum i)) := rfl
-  rw [Scales.chartAverage, expField_fieldEquiv_translation, e]
-  erw [← CubeGrid.liftSymm_inv, fieldAverage_pullback]
+  rw [Scales.chartAverage, expField_fieldEquiv_translation,
+    show (LatticeSymm.translation ((S.cells i hi).centre a))⁻¹ =
+      (S.cells i hi).liftSymm ((LatticeSymm.translation a)⁻¹ : LatticeSymm (S.cellNum i)) from
+      (CubeGrid.liftSymm_inv (S.cells i hi) (LatticeSymm.translation a)).symm,
+    fieldAverage_pullback]
   exact logField_pullback_translation_inv hG a _
 
 end Translation
@@ -191,6 +132,8 @@ theorem eventually_expField_levelLandauLift [ConnectedSpace G.carrier] :
       continuousAt_const).norm.eventually (Iic_mem_nhds ?_)
     simp only [Pi.sub_apply]
     rw [h1]
+    -- `erw`: the level is reached through `Nat.succ_le_succ hj : j.succ ≤ n.succ`, which is a
+    -- proof of `j + 1 ≤ (P.chainScales n m).k` only up to unfolding `chainScales`.
     erw [fieldAverage_one]
     simpa using P.isLogRadius.pos
   filter_upwards [eventually_all.2 fun μ ↦ eventually_all.2 (hnear μ)] with B hB

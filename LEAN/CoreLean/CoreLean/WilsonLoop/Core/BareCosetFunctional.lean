@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlochLevelZero
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+import CoreLean.WilsonLoop.Core.ExpFieldTranslation
 import CoreLean.WilsonLoop.Core.GaugeWard
 import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
 import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
@@ -98,15 +99,11 @@ theorem bareCosetConfig_zero (q : Site K) : bareCosetConfig hG q 0 = 1 := by
 omit [NeZero N] [NeZero K] in
 /-- **The configuration of a translated field is the translated configuration**:
 `e^{i θ_y b} = θ_y e^{ib}` for the translations `θ_y` of the fields (`LatticeSymm.translation`) and
-of the configurations (`StraightExtension.translate`). -/
+of the configurations (`StraightExtension.translate`), from `expField_fieldEquiv_translation`. -/
 theorem toConfig_expField_fieldEquiv_translation (y : Site K) (b : Fin 4 × Site K → LieSpace hG) :
     (expField hG 1 ((LatticeSymm.translation y).fieldEquiv (LieSpace hG) b)).toConfig =
       StraightExtension.translate (expField hG 1 b).toConfig y := by
-  funext μ z
-  have hs : (translateBond y).symm (μ, z) = (μ, z - y) := by
-    simp [translateBond, sub_eq_neg_add]
-  simp only [StraightExtension.translate, GField.toConfig_apply, expField_apply,
-    LatticeSymm.fieldEquiv_translation, permField_apply, Pi.one_apply, Units.val_one, one_smul, hs]
+  rw [expField_fieldEquiv_translation, LatticeSymm.toConfig_pullback_translation_inv]
 
 omit [NeZero N] [NeZero K] in
 /-- **`e^{ib}` is fixed by the translations which fix `b`.** -/
