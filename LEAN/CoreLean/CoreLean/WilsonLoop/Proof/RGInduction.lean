@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.Proof.ConditionalWord
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.WLConstruction
 import CoreLean.WilsonLoop.Core.EvaluationPairs
+import CoreLean.WilsonLoop.Core.EvaluationRoots
 import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.MinimiserPairs
 import CoreLean.WilsonLoop.Core.SpaceStabilityII
@@ -338,6 +339,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @IsEvaluationPair.mono
   have _ := @IsEvaluationPair.exists_restrict
   have _ := @PairOn.IsMoveBy.isHalfRepMove
+  -- the roots of the sets `𝔈°`: the first representatives of the minimisers over the trivial gauge
+  -- field of upstream's charts (`ZoneChart`), with the weighted supremum of `eq:weighted-data`,
+  -- which restrict to roots on the subsets at the lower scales
+  have _ := @EvaluationRoots.ofZone
+  have _ := @zoneRoots_restrict
+  have _ := @weightedSup_le
   have _ := @PairOn.move_ofCurrent_J
   have _ := @RetainedVariational.IsBackgroundFieldOn.ofCurrent_J
   have _ := @ofCurrent_zoneE_J
