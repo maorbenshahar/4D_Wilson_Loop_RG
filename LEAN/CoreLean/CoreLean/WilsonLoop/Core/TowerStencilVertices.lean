@@ -1,0 +1,104 @@
+import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
+import CoreLean.WilsonLoop.Core.HessianBondStencil
+import CoreLean.WilsonLoop.Core.StencilBlochVertices
+import CoreLean.WilsonLoop.Core.TowerFibres
+
+/-!
+# The vertices of the stencils of the fine lattice at the Bloch waves of the chain
+
+Supplement `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`: on the tori of the chain for the
+step `n + 1`, the cells of the top lattice `T^{(n+1)}` chart the sites and the bonds of the fine
+lattice `T^{(0)}` affinely (`towerChart_isAffineIntChart`), so the families of the bare torus of
+the fine lattice which are bond-local stencils in the field `z` of the bonds have symbols of their
+vertices at the Bloch waves of the top lattice (`hasBlochVertexSymbolsAlong_of_isBondLocalStencil`,
+`HasBlochVertexSymbolsAlong`): the Hessian `z ↦ 𝐇(e^{iz})` (`bareLevelHessianFamily`) and the
+covariant derivative `z ↦ D_{e^{iz}}` (`bareCovariantDerivativeFamily`).  These are the inputs
+`G` of the chain rule for the symbols of the vertices
+(`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) along the logarithm `z = Φ(B)` of the
+configuration `U(B)` in the Landau gauge.
+
+## Main statements
+
+* `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareLevelHessianFamily`: the Hessian.
+* `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`: the
+  covariant derivative.
+
+## References
+
+* Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
+-/
+
+open Filter Representation
+open scoped LinearMap.ModuleTopology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+namespace ZeroCouplingSetting
+
+open GaugeGroup
+open scoped TowerAction
+
+attribute [local instance] AddAction.prodSnd
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+  (P : ZeroCouplingSetting G L)
+
+/-- The real form `PiLp 2 (D → 𝔤)` of the `𝔤^c`-valued functions on `D`. -/
+local notation "cellForm" D =>
+  RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
+
+/-- **The vertices of the Hessian of the fine lattice at the Bloch waves of the top lattice have
+symbols** (Supplement `S-sec:symbols`, "Symbols"): the family `z ↦ 𝐇(e^{iz})` of the fine
+lattice, a bond-local stencil (`isBondLocalStencil_bareLevelHessianFamily`), read in the charts of
+the bonds of the fine lattice by the cells of `T^{(n+1)}`
+(`hasBlochVertexSymbolsAlong_of_isBondLocalStencil`). -/
+theorem exists_hasBlochVertexSymbolsAlong_bareLevelHessianFamily (n : ℕ) :
+    ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexSymbolsAlong atTop
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+      (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+      (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
+        LieSpace.realForm G.lieInput_of_compactSpace)
+      (fun m _ ↦ bareLevelHessianFamily G.lieInput_of_compactSpace (K := P.levelSize n m 0))
+      g₁ g₁' g₁₀ g₂ :=
+  ⟨_, _, _, _, hasBlochVertexSymbolsAlong_of_isBondLocalStencil
+    (P.tendsto_chainScales_cellNum n (n + 1))
+    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
+    (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
+    (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
+    (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
+    (fun r d' d ↦ contDiffAt_levelHessianCoeff _ r d' d 0)
+    (fun _ _ ↦ isBondLocalStencil_bareLevelHessianFamily _ _) _ _ _⟩
+
+/-- **The vertices of the covariant derivative of the fine lattice at the Bloch waves of the top
+lattice have symbols** (Supplement `S-sec:symbols`, "Symbols"): the family `z ↦ D_{e^{iz}}` of
+the fine lattice, a bond-local stencil (`isBondLocalStencil_bareCovariantDerivativeFamily`), read
+in the charts of the sites and of the bonds of the fine lattice by the cells of `T^{(n+1)}`. -/
+theorem exists_hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily (n : ℕ) :
+    ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexSymbolsAlong atTop
+      (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ cellForm (Site (P.levelSize n m 0)))
+      (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+      (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
+        LieSpace.realForm G.lieInput_of_compactSpace)
+      (fun m _ ↦ bareCovariantDerivativeFamily G.lieInput_of_compactSpace
+        (K := P.levelSize n m 0))
+      g₁ g₁' g₁₀ g₂ :=
+  ⟨_, _, _, _, hasBlochVertexSymbolsAlong_of_isBondLocalStencil
+    (P.tendsto_chainScales_cellNum n (n + 1))
+    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
+    (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).isAffineIntOver_self)
+    (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
+    (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
+    (fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d)
+    (fun _ _ ↦ isBondLocalStencil_bareCovariantDerivativeFamily _ _) _ _ _⟩
+
+end ZeroCouplingSetting
+
+end CoreLean.WilsonLoop

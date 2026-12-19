@@ -694,6 +694,7 @@ import CoreLean.WilsonLoop.Core.StageGaugeGroups
 import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.Core.StageLocality
 import CoreLean.WilsonLoop.Core.StageTests
+import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
@@ -829,6 +830,7 @@ import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
+import CoreLean.WilsonLoop.Core.TowerStencilVertices
 import CoreLean.WilsonLoop.Core.TranslationCovariance
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Core.TrivialBackgroundField

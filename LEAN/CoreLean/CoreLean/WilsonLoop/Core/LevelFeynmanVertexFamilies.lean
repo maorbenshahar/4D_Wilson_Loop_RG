@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
 import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
 import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
+import CoreLean.WilsonLoop.Core.TowerStencilVertices
 
 /-!
 # The projection and the Feynman operator of the cosets are vertex families
@@ -185,11 +186,12 @@ stencil `G(z) = 𝐇(e^{iz})` in the logarithm `z = Φ(B)` of `U(B)` (`Core/Hess
 (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) gives the vertices of `𝐇(U(B))` from the
 symbols of the Taylor coefficients of `Φ` (`HasTaylorSymbolsAlong`; `S-lem:top-taylor` (i):
 `A₁ = H_k B`) and of the vertices of `G` at the Bloch waves of the charts of the tower
-(`HasBlochVertexSymbolsAlong`); on the bare torus, where `U = e^{ib}`, the vertices are those of
-the stencil (`hasVertexSymbols_bareLevelHessianFamily`).
+(`HasBlochVertexSymbolsAlong`, `exists_hasBlochVertexSymbolsAlong_bareLevelHessianFamily`); on the
+bare torus, where `U = e^{ib}`, the vertices are those of the stencil
+(`hasVertexSymbols_bareLevelHessianFamily`).
 
-**Sorried**: the two inputs of the chain rule and the identification of `𝐇(U(B))` with
-`G(Φ(B))`. -/
+**Sorried**: the symbols of the Taylor coefficients of `Φ` and the identification of `𝐇(U(B))`
+with `G(Φ(B))`. -/
 theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
       ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -202,6 +204,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpa
   have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0}
   have _ := @hasVertexSymbols_bareLevelHessianFamily
+  -- the input `G`: the vertices of the Hessian at the Bloch waves of the top lattice
+  have _ := @exists_hasBlochVertexSymbolsAlong_bareLevelHessianFamily
   sorry
 
 /-! ### The vertex families -/

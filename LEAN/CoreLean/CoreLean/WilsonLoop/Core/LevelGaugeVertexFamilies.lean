@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
+import CoreLean.WilsonLoop.Core.TowerStencilVertices
 import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
 import CoreLean.WilsonLoop.Core.VertexChainRule
 import CoreLean.WilsonLoop.Core.VertexFamilyConst
@@ -108,14 +109,16 @@ The planned proof is the chain rule for the symbols of the vertices
 (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`): near `B = 0`,
 `D̄_j(U(B)) = G_j(Φ_j(B))` with `Φ_j(B)` the logarithm of the averaged configuration `M^j(U(B))`
 on the lattice of the level `j` (`logField`, `expField_logField`), `Φ_j(0) = 0`, and
-`G_j(z) = D_{e^{iz}}` at the spacing `L^j`, a bond-local stencil in `z`.  The two inputs not yet in
-the library are the symbols of the Taylor coefficients of `Φ_j` at the plane waves
-(`HasTaylorSymbolsAlong`; `S-lem:top-taylor` (i): `A₁ = H_k B`, covariant under the translations
-of `T^{(k)}`) and the symbols of the vertices of the stencil `G_j` at the Bloch waves of the
-charts of the tower (`HasBlochVertexSymbolsAlong`; on the bare torus these are the symbols of
-`hasVertexSymbols_of_isBondLocalStencil`).
+`G_j(z) = D_{e^{iz}}` at the spacing `L^j`, a bond-local stencil in `z`.  The symbols of the
+vertices of `G_j` at the Bloch waves of the charts of the tower (`HasBlochVertexSymbolsAlong`) are
+those of a bond-local stencil (`hasBlochVertexSymbolsAlong_of_isBondLocalStencil`; at the level
+`0`, `exists_hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`; at the levels `j > 0` the
+spacing `L^j` scales the stencil).  The input not yet in the library is the symbols of the Taylor
+coefficients of `Φ_j` at the plane waves (`HasTaylorSymbolsAlong`; `S-lem:top-taylor` (i):
+`A₁ = H_k B`, covariant under the translations of `T^{(k)}`).
 
-**Sorried**: those two inputs and the identification of `D̄_j(U(B))` with `G_j(Φ_j(B))`. -/
+**Sorried**: that input, the stencil at the spacing `L^j`, and the identification of `D̄_j(U(B))`
+with `G_j(Φ_j(B))`. -/
 theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
@@ -126,6 +129,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily
   -- planned: the chain rule for `D̄_j(U(B)) = G_j(Φ_j(B))`, `Φ_j(B) = log M^j(U(B))`
   have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0}
+  -- the input `G` at the level `0`: the covariant derivative at the Bloch waves
+  have _ := @exists_hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily
   sorry
 
 /-! ### The vertex families -/
