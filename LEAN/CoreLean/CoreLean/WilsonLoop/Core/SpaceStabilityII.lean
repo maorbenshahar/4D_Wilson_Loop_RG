@@ -24,7 +24,9 @@ bases for the deviations of the moved configuration (`CorePairSetting.derived_of
 
 * `CoreLean.WilsonLoop.IsHalfRepMove`: the hypotheses of `prop:space-stability`(ii) on the pair
   and the move: a representative of `𝔘^c_j(X; ½α₀, ½α₁)` with its condition (iv), and a field and
-  a function with values in `𝔤^c` whose five numbers of `eq:shift-domain` are at most `ρ`.
+  a function with values in `𝔤^c` whose five numbers of `eq:shift-domain` are at most `ρ`;
+  `PairOn.IsMoveBy.isHalfRepMove`: so are the moves of the sets of the constructions
+  (`def:evaluation-pairs`(iii)) of such a representative.
 
 ## Main statements
 
@@ -228,6 +230,21 @@ theorem exists_derivedBounds_move [NeZero N] (G : GaugeGroup N) [CompactSpace G.
   rw [pairConfig_movedPair hXD, SupportField.supportedConfigValue_toSupportedOfEq hXD U,
     PairConcrete.aC, D.a0_toSeqDom] at this
   exact this
+
+/-- **A move of a representative of `𝔘^c_j(X; ½α₀, ½α₁)` satisfies the hypotheses of
+`prop:space-stability`(ii)** (Core `def:derived-terms`: the moved pairs of the pairs of `𝔓_j(X)`,
+formed at the scale `j`, are representatives of the spaces with twice the constants): the field
+and the function of the move (`PairOn.IsMoveBy`, Core `def:evaluation-pairs`(iii)) take their
+values in `𝔤^c` and have the five numbers of `eq:shift-domain` at most `ρ`, so that
+`exists_spaceStability_ii` applies to the moved pair. -/
+theorem PairOn.IsMoveBy.isHalfRepMove [NeZero N] {C : CubeSystem} {G : GaugeGroup N}
+    {P : PairSpaceParams N C G} {j : ℕ} {X : Finset (Site C.size)} {α₀ α₁ ρ : ℝ}
+    {q q' : PairOn N X} {U : SupportField G X} {A' A : Form1 N C.size} {ψ : Form0 N C.size}
+    (h : q.IsMoveBy C P.setting.hG P.βd ρ j U q' A ψ) (hj : j ≤ C.k)
+    (hrep : IsPairSpaceRep C G P.βd P.Br j (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A')
+    (hD : P.setting.Derived j X (α₀ / 2) (U.extend 1).toConfig q.toConfig) :
+    IsHalfRepMove P j X α₀ α₁ ρ q U A' A ψ :=
+  ⟨hj, hrep, hD, h.A_mem, h.ψ_mem, h.size⟩
 
 /-! ### `prop:space-stability`(ii) -/
 

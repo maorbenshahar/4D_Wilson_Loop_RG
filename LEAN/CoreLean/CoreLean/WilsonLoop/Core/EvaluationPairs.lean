@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.MovedPairs
 import CoreLean.WilsonLoop.Core.SiteSets
-import CoreLean.WilsonLoop.Core.SpaceStabilityII
 
 /-!
 # The pairs of the constructions with fixed radii — the sets `𝔈°_m(X̂; ρ̄)`
@@ -25,15 +24,17 @@ domain `Ω_m`), the pairs which satisfy the explicit conditions (E1)–(E4) with
 * the simultaneous `G`-transforms of these, of the pair and of its gauge field.
 
 This file defines these sets by induction on the formation (`IsEvaluationPair`), for general
-radii (`EvaluationRadii`; the Core's `𝔈°` has constant radii, `EvaluationRadii.IsConstant`) and a
-general sequence of domains `Ω` of the label, and proves their basic properties.
+radii (`EvaluationRadii`; the Core's `𝔈°` has constant radii, `EvaluationRadii.IsConstant`), a
+general sequence of domains `Ω` of the label and a family `D` of admissible domains (the Core's
+`𝐃_j`; `D = ⊤` admits every finite set of sites), and proves their basic properties.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.IsInteriorDomain`: a domain is interior for the label at the scale `m`.
 * `CoreLean.WilsonLoop.EvaluationRoots`: the roots of the minimisers of the first two forms and the
-  sets `𝔈_{m'}(Y; ρ)` of `prop:chain-membership`; `EvaluationRoots.third`, the roots of the third
-  form; `EvaluationRoots.IsMinimiserRoot`, the roots over which the free fields are formed.
+  sets `𝔈_{m'}(Y; ρ)` of `prop:chain-membership`; `EvaluationRoots.chainRestrict`, the roots of
+  the third form; `EvaluationRoots.IsMinimiserRoot`, the roots over which the free fields are
+  formed.
 * `CoreLean.WilsonLoop.HasExplicitConditions`: the explicit conditions (E1)–(E4) of a pair with its
   gauge field, for bounds `LayerBounds`.
 * `CoreLean.WilsonLoop.IsEvaluationPair`: the pair `q`, with the gauge field `U` of its base, is a
@@ -51,13 +52,10 @@ general sequence of domains `Ω` of the label, and proves their basic properties
 * `CoreLean.WilsonLoop.IsEvaluationPair.mono`: the sets grow with the radii and the roots.
 * `CoreLean.WilsonLoop.IsEvaluationPair.gauge`, `CoreLean.WilsonLoop.trivial_mem_evaluationPairs`:
   the `G`-transforms, and the trivial pair.
-* `CoreLean.WilsonLoop.IsEvaluationPair.exists_restrict` (sorried): **`prop:deep-membership`** for
-  constant radii: the restriction of a pair of `𝔈°_m(X̂; ρ̄)` to `X ⊆ X̂` at a scale `j < m` is a
-  pair of `𝔈°_j(X; θρ̄)`.
-* `CoreLean.WilsonLoop.PairOn.IsMoveBy.isHalfRepMove`: a move of a representative of
-  `𝔘^c_j(X; ½α₀, ½α₁)` at the scale `j` satisfies the hypotheses of `prop:space-stability`(ii),
-  by which the moved pair lies in `𝔘^c_j(X; α₀, α₁)` (the use of the moved pairs in
-  `def:derived-terms`).
+* `CoreLean.WilsonLoop.IsEvaluationPair.exists_restrict` (sorried): **`prop:deep-membership`**
+  under `eq:deep-restriction` (so for constant radii, `EvaluationRadii.IsConstant.deepRestriction`):
+  the restriction of a pair of `𝔈°_m(X̂; ρ̄)` to `X ⊆ X̂` at a scale `j < m` is a pair of
+  `𝔈°_j(X; θρ̄)` with the restricted gauge field of its base.
 
 ## Implementation notes
 
@@ -78,10 +76,11 @@ general sequence of domains `Ω` of the label, and proves their basic properties
   `def:evaluation-pairs`(i)) are not yet formalised, and the sets of these roots are a parameter
   as well (`EvaluationRoots.minimiser`), closed under the restrictions to subsets at lower
   scales, as the Core shows in the proof of `prop:deep-membership`.
-* **The domains.**  The sets are defined for every finite set of sites, and the domains of the
-  formations are not asked to be domains of `𝐃_i` (connected unions of cubes of `π_i`); the Core
-  forms them on such domains.  On the tori of the chain every domain is interior
-  (`isInteriorDomain_univ`, Core, the proof of `thm:collected-step`).
+* **The domains.**  The sets take a family `D` of admissible domains, and every pair of the set
+  at the scale `j` lies on a domain of `D j`; the Core's sets are formed on the domains `𝐃_j`
+  (connected unions of cubes of `π_j`), and `D = ⊤` admits every finite set of sites.  On the tori
+  of the chain every domain is interior (`isInteriorDomain_univ`, Core, the proof of
+  `thm:collected-step`).
 * **The second entry at the bonds which are not interior.**  The moved pairs use `eq:moved-pair` at
   every bond (`PairOn.move`), where the Core defines the second entry at the interior bonds only; so
   the restriction of a moved pair agrees with the moved pair of the restriction at the interior
@@ -160,7 +159,16 @@ the trivial pair, as pairs with the gauge fields of their bases:
   Their conditions weaken on a subset and at a lower scale (the proof of `prop:deep-membership`,
   "Minimisers"): `minimiser_restrict`.
 * `chain m' Y`: the pairs of the set `𝔈_{m'}(Y; ρ)` of `prop:chain-membership`, whose restrictions
-  are the roots of the third form (`EvaluationRoots.third`). -/
+  are the roots of the third form (`EvaluationRoots.chainRestrict`).
+
+The Core's roots depend on the label `Ω` and on the radii `R` (the weighted supremum of `B` is
+bounded by `ρ̄₁`, the base conditions are those for the radii of `prop:chain-membership`), and the
+sets `𝔈_{m'}(Y; ρ)` on the constructions of the `𝐑`-operation; here they are a parameter until
+they are formalised.  **The rule for the users of the sets:** an analytic statement on the pairs of
+`𝔈°` (holomorphy, bounds of terms) is made only for the concrete roots of the Core, or under a named
+hypothesis `ρ ≤ coreRoots` comparing the parameter with them; never with `∃ ρ`, which would choose
+the roots; `∀ ρ` only for the structural lemmas of this file (explicit conditions, monotonicity,
+restriction), which hold for every choice. -/
 structure EvaluationRoots where
   /-- The roots of the minimisers of the first two forms at the scale `m` on `X`. -/
   minimiser : (m : ℕ) → (X : Finset (Site C.size)) → Set (PairOn N X × SupportField G X)
@@ -178,7 +186,7 @@ variable (ρ : EvaluationRoots C G)
 /-- **The roots of the third form** at the scale `m` on `X` (Core, the sets `𝔈°` before
 `prop:deep-membership`): the restrictions to `X` of the pairs of the sets `𝔈_{m'}(Y; ρ)`,
 `m' ≥ m`, `X ⊆ Y`, with their gauge fields. -/
-def third (m : ℕ) (X : Finset (Site C.size)) : Set (PairOn N X × SupportField G X) :=
+def chainRestrict (m : ℕ) (X : Finset (Site C.size)) : Set (PairOn N X × SupportField G X) :=
   {p | ∃ (m' : ℕ) (Y : Finset (Site C.size)) (hXY : X ⊆ Y) (q : PairOn N Y)
     (U : SupportField G Y), m ≤ m' ∧ (q, U) ∈ ρ.chain m' Y ∧
       p = (q.restrict hXY, SupportField.restrict X (U.extend 1))}
@@ -194,12 +202,16 @@ def IsMinimiserRoot (m : ℕ) {X : Finset (Site C.size)} (q : PairOn N X) (U : S
       q = q₀.gauge (fun x ↦ (u x : GLN)) ∧ U = U₀.gauge u
 
 /-- **The order of the roots**: the roots of `ρ` are roots of `ρ'`. -/
-instance : LE (EvaluationRoots C G) where
+instance : Preorder (EvaluationRoots C G) where
   le ρ ρ' := (∀ m X, ρ.minimiser m X ⊆ ρ'.minimiser m X) ∧ ∀ m Y, ρ.chain m Y ⊆ ρ'.chain m Y
+  le_refl _ := ⟨fun _ _ ↦ subset_rfl, fun _ _ ↦ subset_rfl⟩
+  le_trans _ _ _ h h' :=
+    ⟨fun m X ↦ (h.1 m X).trans (h'.1 m X), fun m Y ↦ (h.2 m Y).trans (h'.2 m Y)⟩
 
 variable {ρ} {ρ' : EvaluationRoots C G}
 
-theorem third_mono (h : ρ ≤ ρ') (m : ℕ) (X : Finset (Site C.size)) : ρ.third m X ⊆ ρ'.third m X :=
+theorem chainRestrict_mono (h : ρ ≤ ρ') (m : ℕ) (X : Finset (Site C.size)) :
+    ρ.chainRestrict m X ⊆ ρ'.chainRestrict m X :=
   fun _ ⟨m', Y, hXY, q, U, hm, hq, hp⟩ ↦ ⟨m', Y, hXY, q, U, hm, h.2 m' Y hq, hp⟩
 
 theorem IsMinimiserRoot.mono {m : ℕ} {X : Finset (Site C.size)} {q : PairOn N X}
@@ -228,13 +240,13 @@ def HasExplicitConditions (P : PairSpaceParams N C G) (Ω : ℕ → Finset (Site
 /-! ### The sets `𝔈°` -/
 
 /-- **The pairs of the constructions with fixed radii** `𝔈°_j(X; ρ̄)` (Core, the sets `𝔈°` before
-`prop:deep-membership`, from `def:evaluation-pairs`): `IsEvaluationPair P Ω R ρ j X q U` says that
+`prop:deep-membership`, from `def:evaluation-pairs`): `IsEvaluationPair P Ω D R ρ j X q U` says that
 `q`, with the gauge field `U` of its base, is a pair of `𝔈°_j(X; ρ̄)` for the radii `R`, the label
-`Ω` and the roots `ρ`.  Every pair lies on a domain `X` which is interior at its scale `j ≤ k`, and
-satisfies the explicit conditions with the radii `ρ⁺`; it is
+`Ω`, the admissible domains `D` and the roots `ρ`.  Every pair lies on a domain `X ∈ D j` which is
+interior at its scale `j ≤ k`, and satisfies the explicit conditions with the radii `ρ⁺`; it is
 
 * `trivial`: the trivial pair, with the gauge field `1`;
-* `minimiser`, `third`: a root of the first two forms or of the third form;
+* `minimiser`, `chainRoot`: a root of the first two forms or of the third form;
 * `move`: the moved pair (kind (iii), `eq:moved-pair`) over the restriction to `X` of a pair of
   `𝔈°_{i+1}(X'; ρ̄)`, `j ≤ i`, `X ⊆ X'`, by a field and a function whose five numbers of
   `eq:shift-domain` at the scale `i` are at most `ρ_{2,i}`;
@@ -243,96 +255,108 @@ satisfies the explicit conditions with the radii `ρ⁺`; it is
   entry of the size `ρ_{0,i}/C_J` at the scale `i`;
 * `gauge`: a simultaneous `G`-transform of a pair of the set and of its gauge field. -/
 inductive IsEvaluationPair (P : PairSpaceParams N C G) (Ω : ℕ → Finset (Site C.size))
-    (R : EvaluationRadii) (ρ : EvaluationRoots C G) :
+    (D : ℕ → Set (Finset (Site C.size))) (R : EvaluationRadii) (ρ : EvaluationRoots C G) :
     (j : ℕ) → (X : Finset (Site C.size)) → PairOn N X → SupportField G X → Prop
-  | trivial {j : ℕ} {X : Finset (Site C.size)} (hX : IsInteriorDomain C Ω j X) (hj : j ≤ C.k) :
-      IsEvaluationPair P Ω R ρ j X PairOn.trivial 1
+  | trivial {j : ℕ} {X : Finset (Site C.size)} (hXD : X ∈ D j) (hX : IsInteriorDomain C Ω j X)
+      (hj : j ≤ C.k) :
+      IsEvaluationPair P Ω D R ρ j X PairOn.trivial 1
   | minimiser {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X}
-      (hX : IsInteriorDomain C Ω j X) (hj : j ≤ C.k) (hr : (q, U) ∈ ρ.minimiser j X)
+      (hXD : X ∈ D j) (hX : IsInteriorDomain C Ω j X) (hj : j ≤ C.k)
+      (hr : (q, U) ∈ ρ.minimiser j X)
       (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q U) :
-      IsEvaluationPair P Ω R ρ j X q U
-  | third {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X}
-      (hX : IsInteriorDomain C Ω j X) (hj : j ≤ C.k) (hr : (q, U) ∈ ρ.third j X)
+      IsEvaluationPair P Ω D R ρ j X q U
+  | chainRoot {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X}
+      (hXD : X ∈ D j) (hX : IsInteriorDomain C Ω j X) (hj : j ≤ C.k)
+      (hr : (q, U) ∈ ρ.chainRestrict j X)
       (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q U) :
-      IsEvaluationPair P Ω R ρ j X q U
+      IsEvaluationPair P Ω D R ρ j X q U
   | move {j i : ℕ} {X X' : Finset (Site C.size)} {q' : PairOn N X'} {U' : SupportField G X'}
-      {q : PairOn N X} (hij : j ≤ i) (hXX' : X ⊆ X') (hX : IsInteriorDomain C Ω j X)
-      (h' : IsEvaluationPair P Ω R ρ (i + 1) X' q' U')
+      {q : PairOn N X} (hij : j ≤ i) (hXX' : X ⊆ X') (hXD : X ∈ D j)
+      (hX : IsInteriorDomain C Ω j X) (h' : IsEvaluationPair P Ω D R ρ (i + 1) X' q' U')
       (hm : (q'.restrict hXX').IsMovedPair C P.setting.hG P.βd (R.ρ₂ i) i
         (SupportField.restrict X (U'.extend 1)) q)
       (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
         (SupportField.restrict X (U'.extend 1))) :
-      IsEvaluationPair P Ω R ρ j X q (SupportField.restrict X (U'.extend 1))
+      IsEvaluationPair P Ω D R ρ j X q (SupportField.restrict X (U'.extend 1))
   | freeField {j i : ℕ} {X X' : Finset (Site C.size)} {q' : PairOn N X'} {U' : SupportField G X'}
-      {q : PairOn N X} (A : Form1 N C.size) (hij : j ≤ i) (hXX' : X ⊆ X')
-      (hX : IsInteriorDomain C Ω j X) (h' : IsEvaluationPair P Ω R ρ i X' q' U')
+      {q : PairOn N X} (A : Form1 N C.size) (hij : j ≤ i) (hXX' : X ⊆ X') (hXD : X ∈ D j)
+      (hX : IsInteriorDomain C Ω j X) (h' : IsEvaluationPair P Ω D R ρ i X' q' U')
       (hr : ρ.IsMinimiserRoot i q' U')
       (hf : (q'.restrict hXX').IsFreeFieldPair C G P.βd (R.ρ₂ i) (R.ρ₀ i / R.CJ) i
         (SupportField.restrict X (U'.extend 1)) q A)
       (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
         (SupportField.restrict X (U'.extend 1))) :
-      IsEvaluationPair P Ω R ρ j X q (SupportField.restrict X (U'.extend 1))
+      IsEvaluationPair P Ω D R ρ j X q (SupportField.restrict X (U'.extend 1))
   | gauge {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X}
-      (h : IsEvaluationPair P Ω R ρ j X q U) (u : Site C.size → G.carrier) :
-      IsEvaluationPair P Ω R ρ j X (q.gauge fun x ↦ (u x : GLN)) (U.gauge u)
+      (h : IsEvaluationPair P Ω D R ρ j X q U) (u : Site C.size → G.carrier) :
+      IsEvaluationPair P Ω D R ρ j X (q.gauge fun x ↦ (u x : GLN)) (U.gauge u)
 
 /-- **The set `𝔈°_j(X; ρ̄)`** (Core, the sets `𝔈°` before `prop:deep-membership`): the pairs on
 the bonds of `X` which, with some gauge field of a base, are pairs of the constructions with fixed
 radii (`IsEvaluationPair`). -/
 def evaluationPairs (P : PairSpaceParams N C G) (Ω : ℕ → Finset (Site C.size))
-    (R : EvaluationRadii) (ρ : EvaluationRoots C G) (j : ℕ) (X : Finset (Site C.size)) :
-    Set (PairOn N X) :=
-  {q | ∃ U, IsEvaluationPair P Ω R ρ j X q U}
+    (D : ℕ → Set (Finset (Site C.size))) (R : EvaluationRadii) (ρ : EvaluationRoots C G) (j : ℕ)
+    (X : Finset (Site C.size)) : Set (PairOn N X) :=
+  {q | ∃ U, IsEvaluationPair P Ω D R ρ j X q U}
 
 /-- **The set `𝔈°_j(X; θρ̄)`** (Core, the sets `𝔈°` before `prop:deep-membership`): the pairs of
 `𝔈°_j(X; ρ̄)` which satisfy the explicit conditions with the radii `θρ̄`, with the gauge field of
 their base. -/
 def scaledEvaluationPairs (P : PairSpaceParams N C G) (Ω : ℕ → Finset (Site C.size))
-    (R : EvaluationRadii) (ρ : EvaluationRoots C G) (j : ℕ) (X : Finset (Site C.size)) :
-    Set (PairOn N X) :=
-  {q | ∃ U, IsEvaluationPair P Ω R ρ j X q U ∧
+    (D : ℕ → Set (Finset (Site C.size))) (R : EvaluationRadii) (ρ : EvaluationRoots C G) (j : ℕ)
+    (X : Finset (Site C.size)) : Set (PairOn N X) :=
+  {q | ∃ U, IsEvaluationPair P Ω D R ρ j X q U ∧
     HasExplicitConditions P Ω (R.scaledBounds P.β j) j q U}
 
 section API
 
-variable {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)} {R R' : EvaluationRadii}
-  {ρ ρ' : EvaluationRoots C G} {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X}
-  {U : SupportField G X}
+variable {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)}
+  {D D' : ℕ → Set (Finset (Site C.size))} {R R' : EvaluationRadii} {ρ ρ' : EvaluationRoots C G}
+  {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X}
 
+@[simp]
 theorem mem_evaluationPairs :
-    q ∈ evaluationPairs P Ω R ρ j X ↔ ∃ U, IsEvaluationPair P Ω R ρ j X q U :=
+    q ∈ evaluationPairs P Ω D R ρ j X ↔ ∃ U, IsEvaluationPair P Ω D R ρ j X q U :=
   Iff.rfl
 
 /-- `𝔈°_j(X; θρ̄) ⊂ 𝔈°_j(X; ρ̄)`. -/
 theorem scaledEvaluationPairs_subset :
-    scaledEvaluationPairs P Ω R ρ j X ⊆ evaluationPairs P Ω R ρ j X :=
+    scaledEvaluationPairs P Ω D R ρ j X ⊆ evaluationPairs P Ω D R ρ j X :=
   fun _ ⟨U, h, _⟩ ↦ ⟨U, h⟩
 
 namespace IsEvaluationPair
 
-/-- **The domain of a pair of the set is interior** at its scale. -/
-theorem isInteriorDomain (h : IsEvaluationPair P Ω R ρ j X q U) : IsInteriorDomain C Ω j X := by
+/-- **The domain of a pair of the set is admissible** at its scale. -/
+theorem mem_domains (h : IsEvaluationPair P Ω D R ρ j X q U) : X ∈ D j := by
   induction h with
-  | trivial hX | minimiser hX | third hX | move _ _ hX | freeField _ _ _ hX => exact hX
+  | trivial hXD | minimiser hXD | chainRoot hXD | move _ _ hXD | freeField _ _ _ hXD => exact hXD
+  | gauge _ _ ih => exact ih
+
+/-- **The domain of a pair of the set is interior** at its scale. -/
+theorem isInteriorDomain (h : IsEvaluationPair P Ω D R ρ j X q U) : IsInteriorDomain C Ω j X := by
+  induction h with
+  | trivial _ hX | minimiser _ hX | chainRoot _ hX | move _ _ _ hX | freeField _ _ _ _ hX =>
+    exact hX
   | gauge _ _ ih => exact ih
 
 /-- **The scale of a pair of the set is at most `k`.** -/
-theorem le_k (h : IsEvaluationPair P Ω R ρ j X q U) : j ≤ C.k := by
+theorem le_k (h : IsEvaluationPair P Ω D R ρ j X q U) : j ≤ C.k := by
   induction h with
-  | trivial _ hj | minimiser _ hj | third _ hj => exact hj
-  | move hij _ _ _ _ _ ih => omega
-  | freeField _ hij _ _ _ _ _ _ ih => omega
+  | trivial _ _ hj | minimiser _ _ hj | chainRoot _ _ hj => exact hj
+  | move hij _ _ _ _ _ _ ih => omega
+  | freeField _ hij _ _ _ _ _ _ _ ih => omega
   | gauge _ _ ih => exact ih
 
 /-- **A pair of the set satisfies the explicit conditions with the radii `ρ⁺`** (Core
 `def:evaluation-pairs`), with the gauge field of its base: they are asked of every formation, the
 trivial pair satisfies them (`isLayerPairRep_trivial_plusBounds`), and they are invariant under the
 `G`-transforms (`IsLayerPairRep.gauge`). -/
-theorem hasExplicitConditions (h : IsEvaluationPair P Ω R ρ j X q U) :
+theorem hasExplicitConditions (h : IsEvaluationPair P Ω D R ρ j X q U) :
     HasExplicitConditions P Ω (R.plusBounds P.β j) j q U := by
   induction h with
   | trivial => exact ⟨0, 0, isLayerPairRep_trivial_plusBounds P.β_pos.le P.β_lt_one.le P.Br_nonneg⟩
-  | minimiser _ _ _ h | third _ _ _ h | move _ _ _ _ _ h | freeField _ _ _ _ _ _ _ h => exact h
+  | minimiser _ _ _ _ h | chainRoot _ _ _ _ h | move _ _ _ _ _ _ h
+  | freeField _ _ _ _ _ _ _ _ h => exact h
   | gauge h u ih =>
     obtain ⟨A', F, hA⟩ := ih
     exact ⟨_, _, hA.gauge h.le_k u⟩
@@ -340,113 +364,127 @@ theorem hasExplicitConditions (h : IsEvaluationPair P Ω R ρ j X q U) :
 /-- **A pair of the set lies in the space of several scales** `𝔘̃^c_j(X; ρ₀, ρ₁)` (Core
 `def:evaluation-pairs`: "the explicit conditions are the conditions of the space of
 `def:pair-space-layers`"). -/
-theorem mem_layerPairSpace (h : IsEvaluationPair P Ω R ρ j X q U) :
+theorem mem_layerPairSpace (h : IsEvaluationPair P Ω D R ρ j X q U) :
     q ∈ layerPairSpace P Ω j X R.ρ₀ R.ρ₁ :=
   let ⟨_, _, hA⟩ := h.hasExplicitConditions
   hA.mem_layerPairSpace_of_plusBounds
 
-/-- **The sets grow with the radii and the roots** (Core `def:evaluation-pairs`): every condition of
-a formation is a bound by the radii, and the roots of `ρ` are roots of `ρ'`. -/
-theorem mono (h : IsEvaluationPair P Ω R ρ j X q U) (hR : R ≤ R') (hρ : ρ ≤ ρ') :
-    IsEvaluationPair P Ω R' ρ' j X q U := by
+/-- **The sets grow with the admissible domains, the radii and the roots** (Core
+`def:evaluation-pairs`): every condition of a formation is a bound by the radii, and the roots of
+`ρ` are roots of `ρ'`. -/
+theorem mono (h : IsEvaluationPair P Ω D R ρ j X q U) (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R')
+    (hρ : ρ ≤ ρ') : IsEvaluationPair P Ω D' R' ρ' j X q U := by
   have hb : ∀ {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X},
       HasExplicitConditions P Ω (R.plusBounds P.β j) j q U →
         HasExplicitConditions P Ω (R'.plusBounds P.β j) j q U := fun ⟨A', F, hA⟩ ↦
     ⟨A', F, hA.mono P.Br_nonneg
       (EvaluationRadii.plusBounds_leUpTo_of_le hR P.β_pos.le P.β_lt_one.le)⟩
   induction h with
-  | trivial hX hj => exact .trivial hX hj
-  | minimiser hX hj hr h => exact .minimiser hX hj (hρ.1 _ _ hr) (hb h)
-  | third hX hj hr h => exact .third hX hj (EvaluationRoots.third_mono hρ _ _ hr) (hb h)
-  | move hij hXX' hX _ hm h ih => exact .move hij hXX' hX ih (hm.mono (hR.2.2.1 _)) (hb h)
-  | freeField A hij hXX' hX _ hr hf h ih =>
-    refine .freeField A hij hXX' hX ih (hr.mono hρ) (hf.mono (hR.2.2.1 _) ?_) (hb h)
+  | trivial hXD hX hj => exact .trivial (hD _ hXD) hX hj
+  | minimiser hXD hX hj hr h => exact .minimiser (hD _ hXD) hX hj (hρ.1 _ _ hr) (hb h)
+  | chainRoot hXD hX hj hr h =>
+    exact .chainRoot (hD _ hXD) hX hj (EvaluationRoots.chainRestrict_mono hρ _ _ hr) (hb h)
+  | move hij hXX' hXD hX _ hm h ih =>
+    exact .move hij hXX' (hD _ hXD) hX ih (hm.mono (hR.2.2.1 _)) (hb h)
+  | freeField A hij hXX' hXD hX _ hr hf h ih =>
+    refine .freeField A hij hXX' (hD _ hXD) hX ih (hr.mono hρ) (hf.mono (hR.2.2.1 _) ?_) (hb h)
     rw [hR.2.2.2.1]
     exact div_le_div_of_nonneg_right (hR.1 _) (zero_le_one.trans R'.one_le_CJ)
   | gauge _ u ih => exact .gauge ih u
 
 end IsEvaluationPair
 
-/-- **The trivial pair** is a pair of `𝔈°_j(X; θρ̄)` on an interior domain (Core
+/-- **The trivial pair** is a pair of `𝔈°_j(X; θρ̄)` on an admissible interior domain (Core
 `def:evaluation-pairs`(i)). -/
-theorem trivial_mem_scaledEvaluationPairs (hX : IsInteriorDomain C Ω j X) (hj : j ≤ C.k) :
-    (PairOn.trivial : PairOn N X) ∈ scaledEvaluationPairs P Ω R ρ j X :=
-  ⟨1, .trivial hX hj, 0, 0, isLayerPairRep_trivial_scaledBounds P.β_lt_one.le P.Br_nonneg⟩
+theorem trivial_mem_scaledEvaluationPairs (hXD : X ∈ D j) (hX : IsInteriorDomain C Ω j X)
+    (hj : j ≤ C.k) : (PairOn.trivial : PairOn N X) ∈ scaledEvaluationPairs P Ω D R ρ j X :=
+  ⟨1, .trivial hXD hX hj, 0, 0, isLayerPairRep_trivial_scaledBounds P.β_lt_one.le P.Br_nonneg⟩
 
-/-- **The trivial pair** is a pair of `𝔈°_j(X; ρ̄)` on an interior domain. -/
-theorem trivial_mem_evaluationPairs (hX : IsInteriorDomain C Ω j X) (hj : j ≤ C.k) :
-    (PairOn.trivial : PairOn N X) ∈ evaluationPairs P Ω R ρ j X :=
-  scaledEvaluationPairs_subset (trivial_mem_scaledEvaluationPairs hX hj)
+/-- **The trivial pair** is a pair of `𝔈°_j(X; ρ̄)` on an admissible interior domain. -/
+theorem trivial_mem_evaluationPairs (hXD : X ∈ D j) (hX : IsInteriorDomain C Ω j X)
+    (hj : j ≤ C.k) : (PairOn.trivial : PairOn N X) ∈ evaluationPairs P Ω D R ρ j X :=
+  scaledEvaluationPairs_subset (trivial_mem_scaledEvaluationPairs hXD hX hj)
 
 /-- **The sets are invariant under the gauge transformations with values in `G`** (Core
 `def:evaluation-pairs`(i), the simultaneous `G`-transforms). -/
-theorem PairOn.gauge_mem_evaluationPairs (hq : q ∈ evaluationPairs P Ω R ρ j X)
+theorem PairOn.gauge_mem_evaluationPairs (hq : q ∈ evaluationPairs P Ω D R ρ j X)
     (u : Site C.size → G.carrier) :
-    q.gauge (fun x ↦ (u x : GLN)) ∈ evaluationPairs P Ω R ρ j X :=
+    q.gauge (fun x ↦ (u x : GLN)) ∈ evaluationPairs P Ω D R ρ j X :=
   let ⟨U, h⟩ := hq
   ⟨U.gauge u, h.gauge u⟩
 
 /-- **The sets `𝔈°_j(X; ρ̄)` lie in the spaces of several scales** `𝔘̃^c_j(X; ρ₀, ρ₁)`. -/
 theorem evaluationPairs_subset_layerPairSpace :
-    evaluationPairs P Ω R ρ j X ⊆ layerPairSpace P Ω j X R.ρ₀ R.ρ₁ :=
+    evaluationPairs P Ω D R ρ j X ⊆ layerPairSpace P Ω j X R.ρ₀ R.ρ₁ :=
   fun _ ⟨_, h⟩ ↦ h.mem_layerPairSpace
 
-/-- **The sets grow with the radii and the roots.** -/
-theorem evaluationPairs_mono (hR : R ≤ R') (hρ : ρ ≤ ρ') :
-    evaluationPairs P Ω R ρ j X ⊆ evaluationPairs P Ω R' ρ' j X :=
-  fun _ ⟨U, h⟩ ↦ ⟨U, h.mono hR hρ⟩
+/-- **The sets grow with the admissible domains, the radii and the roots.** -/
+theorem evaluationPairs_mono (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R') (hρ : ρ ≤ ρ') :
+    evaluationPairs P Ω D R ρ j X ⊆ evaluationPairs P Ω D' R' ρ' j X :=
+  fun _ ⟨U, h⟩ ↦ ⟨U, h.mono hD hR hρ⟩
 
-/-- **The sets `𝔈°_j(X; θρ̄)` grow with the radii and the roots.** -/
-theorem scaledEvaluationPairs_mono (hR : R ≤ R') (hρ : ρ ≤ ρ') :
-    scaledEvaluationPairs P Ω R ρ j X ⊆ scaledEvaluationPairs P Ω R' ρ' j X :=
-  fun _ ⟨U, h, A', F, hA⟩ ↦ ⟨U, h.mono hR hρ, A', F,
+/-- **The sets `𝔈°_j(X; θρ̄)` grow with the admissible domains, the radii and the roots.** -/
+theorem scaledEvaluationPairs_mono (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R') (hρ : ρ ≤ ρ') :
+    scaledEvaluationPairs P Ω D R ρ j X ⊆ scaledEvaluationPairs P Ω D' R' ρ' j X :=
+  fun _ ⟨U, h, A', F, hA⟩ ↦ ⟨U, h.mono hD hR hρ, A', F,
     hA.mono P.Br_nonneg (EvaluationRadii.scaledBounds_leUpTo_of_le hR P.β_lt_one.le)⟩
 
 end API
 
 /-! ### Restriction: `prop:deep-membership` -/
 
-/-- **`prop:deep-membership` for constant radii: the restriction of a pair of `𝔈°_m(X̂; ρ̄)` to
-a finer scale is a pair of `𝔈°_j(X; θρ̄)`** (Core, the last statement of `prop:deep-membership`,
-with `lem:deep-restriction`).  For constant radii `ρ̄` (`EvaluationRadii.IsConstant`), a label whose
-domains decrease with the index, scales `1 ≤ j < m` and `X ⊆ X̂`, the restriction to `X` of a pair
-of `𝔈°_m(X̂; ρ̄)` agrees with a pair of `𝔈°_j(X; θρ̄)`: in the first entry, and in the second entry
-at the interior bonds of `X`, where the Core defines the second entry of a moved pair.
+/-- **Constant radii satisfy `eq:deep-restriction`** (Core, the last statement of
+`prop:deep-membership`): for `L ≥ 2` and `j < m`, `L^{-(m-j)} ρ̄_l ≤ θ ρ̄_l`, as `θ ≥ ½`. -/
+theorem EvaluationRadii.IsConstant.deepRestriction {R : EvaluationRadii} (hR : R.IsConstant)
+    {L : ℕ} (hL : 2 ≤ L) {j m : ℕ} (hjm : j < m) :
+    ((L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j ∧
+      ((L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j := by
+  have h2 : (2 : ℝ) ≤ (L : ℝ) ^ (m - j) :=
+    calc (2 : ℝ) ≤ (L : ℝ) ^ 1 := by rw [pow_one]; exact_mod_cast hL
+      _ ≤ (L : ℝ) ^ (m - j) := pow_le_pow_right₀ (by norm_cast; omega) (by omega)
+  have hθ : ((L : ℝ) ^ (m - j))⁻¹ ≤ R.θ :=
+    (inv_anti₀ (by norm_num) h2).trans (by linarith [R.half_le_θ])
+  obtain ⟨hm₀, hm₁, -⟩ := hR m
+  obtain ⟨hj₀, hj₁, -⟩ := hR j
+  rw [hm₀, hj₀, hm₁, hj₁]
+  exact ⟨mul_le_mul_of_nonneg_right hθ (R.ρ₀_pos 0).le,
+    mul_le_mul_of_nonneg_right hθ (R.ρ₁_pos 0).le⟩
 
-The Core's proof is by induction on the formation: the explicit conditions at the scale `m` give
-those at the scale `j` with the radii `θρ̄` (`lem:deep-restriction`, by `L^{-(m-j)} ≤ θ`), the roots
-restrict to roots (`EvaluationRoots.minimiser_restrict`, and by definition for the third form),
-and the scales of the moves and the free fields are lowered by `m - j`
-(`IsShiftOfSize.of_scale_le`).  The Core states it for `X ∈ 𝐃_j` and an interior `X̂ ∈ 𝐃_m`. -/
+/-- **`prop:deep-membership`: the restriction of a pair of `𝔈°_m(X̂; ρ̄)` to a finer scale is a pair
+of `𝔈°_j(X; θρ̄)`** (Core `prop:deep-membership`, with `lem:deep-restriction`).  For radii with
+`eq:deep-restriction`, `L^{-(m-j)} ρ_{l,m} ≤ θ ρ_{l,j}` for `l = 0, 1` (constant radii have it,
+`EvaluationRadii.IsConstant.deepRestriction`), a label whose domains decrease with the index, scales
+`1 ≤ j < m` and an admissible domain `X ⊆ X̂`, the restriction to `X` of a pair `q` of
+`𝔈°_m(X̂; ρ̄)` with the gauge field `U` of its base agrees with a pair of `𝔈°_j(X; θρ̄)` with the
+restricted gauge field: in the first entry, and in the second entry at the interior bonds of `X`,
+where the Core defines the second entry of a moved pair.
+
+The proof is by induction on the formation, with the same formations and scales: a pair of the
+set at the scale `j` may be formed at every scale `i ≥ j`, and `i ≥ m > j`.  The explicit
+conditions at the scale `m` on the one layer of the interior domain `X̂` give those at the scale `j`
+on `X` with the radii `θρ` (`lem:deep-restriction`, by `eq:deep-restriction`); the roots
+restrict to roots (`EvaluationRoots.minimiser_restrict`, and by definition for the roots of the
+third form); the moves and the free fields over the restrictions to `X̂` restrict to those over
+the restrictions to `X` (`PairOn.restrict_move_J` at the interior bonds); and the restriction
+commutes with the `G`-transforms.  The domain `X` is interior at the scale `j`
+(`IsInteriorDomain.anti`). -/
 theorem IsEvaluationPair.exists_restrict {P : PairSpaceParams N C G}
-    {Ω : ℕ → Finset (Site C.size)} {R : EvaluationRadii} {ρ : EvaluationRoots C G}
-    (hR : R.IsConstant) (hΩ : Antitone Ω) {j m : ℕ} (hj : 1 ≤ j) (hjm : j < m)
-    {X Y : Finset (Site C.size)} (hXY : X ⊆ Y) {q : PairOn N Y} {U : SupportField G Y}
-    (h : IsEvaluationPair P Ω R ρ m Y q U) :
-    ∃ q' ∈ scaledEvaluationPairs P Ω R ρ j X, (∀ b, q'.U b = (q.restrict hXY).U b) ∧
+    {Ω : ℕ → Finset (Site C.size)} {D : ℕ → Set (Finset (Site C.size))} {R : EvaluationRadii}
+    {ρ : EvaluationRoots C G} (hΩ : Antitone Ω) {j m : ℕ} (hj : 1 ≤ j) (hjm : j < m)
+    (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
+    (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j)
+    {X Y : Finset (Site C.size)} (hXY : X ⊆ Y) (hXD : X ∈ D j) {q : PairOn N Y}
+    {U : SupportField G Y} (h : IsEvaluationPair P Ω D R ρ m Y q U) :
+    ∃ q' : PairOn N X,
+      IsEvaluationPair P Ω D R ρ j X q' (SupportField.restrict X (U.extend 1)) ∧
+      HasExplicitConditions P Ω (R.scaledBounds P.β j) j q'
+        (SupportField.restrict X (U.extend 1)) ∧
+      (∀ b, q'.U b = (q.restrict hXY).U b) ∧
       ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → q'.J b = (q.restrict hXY).J b := by
   have _ := h.isInteriorDomain.mono hXY |>.anti hΩ hjm.le
   have _ := @EvaluationRoots.minimiser_restrict
-  have _ := @IsShiftOfSize.of_scale_le
   have _ := @PairOn.restrict_move_J
   sorry
-
-/-! ### The moved pairs in the spaces: `prop:space-stability`(ii) -/
-
-/-- **A move of a representative of `𝔘^c_j(X; ½α₀, ½α₁)` satisfies the hypotheses of
-`prop:space-stability`(ii)** (Core `def:derived-terms`: the moved pairs of the pairs of
-`𝔓_j(X)`, formed at the scale `j`, are representatives of the spaces with twice the constants):
-the field and the function of the move (`PairOn.IsMoveBy`, Core `def:evaluation-pairs`(iii)) take
-their values in `𝔤^c` and have the five numbers of `eq:shift-domain` at most `ρ`, so that
-`exists_spaceStability_ii` applies to the moved pair. -/
-theorem PairOn.IsMoveBy.isHalfRepMove {P : PairSpaceParams N C G} {j : ℕ}
-    {X : Finset (Site C.size)} {α₀ α₁ ρ : ℝ} {q q' : PairOn N X} {U : SupportField G X}
-    {A' A : Form1 N C.size} {ψ : Form0 N C.size}
-    (h : q.IsMoveBy C P.setting.hG P.βd ρ j U q' A ψ) (hj : j ≤ C.k)
-    (hrep : IsPairSpaceRep C G P.βd P.Br j (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A')
-    (hD : P.setting.Derived j X (α₀ / 2) (U.extend 1).toConfig q.toConfig) :
-    IsHalfRepMove P j X α₀ α₁ ρ q U A' A ψ :=
-  ⟨hj, hrep, hD, h.A_mem, h.ψ_mem, h.size⟩
 
 end WilsonLoop
 

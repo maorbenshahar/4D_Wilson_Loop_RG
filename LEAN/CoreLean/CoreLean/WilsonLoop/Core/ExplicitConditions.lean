@@ -184,7 +184,7 @@ theorem leUpTo_explicit {ρ₀ ρ₁ : ℕ → ℝ} {CJ : ℝ} {d d' : ℕ → �
 
 /-- **The explicit bounds grow with the radii**: for nonnegative factors and `ϑ ≥ 0`, larger radii
 `ρ₀ ≤ ρ₀'`, `ρ₁ ≤ ρ₁'` and a smaller number `0 < C_J' ≤ C_J` give larger bounds. -/
-theorem explicit_leUpTo_of_le {ρ₀ ρ₁ ρ₀' ρ₁' : ℕ → ℝ} {CJ CJ' : ℝ} {d : ℕ → ℝ} {ϑ : ℝ} {j : ℕ}
+theorem leUpTo_explicit_of_le {ρ₀ ρ₁ ρ₀' ρ₁' : ℕ → ℝ} {CJ CJ' : ℝ} {d : ℕ → ℝ} {ϑ : ℝ} {j : ℕ}
     (h₀ : ∀ i ≤ j, 0 ≤ ρ₀ i) (hρ₀ : ∀ i ≤ j, ρ₀ i ≤ ρ₀' i) (hρ₁ : ∀ i ≤ j, ρ₁ i ≤ ρ₁' i)
     (hCJ' : 0 < CJ') (hCJ : CJ' ≤ CJ) (hd : ∀ i ≤ j, 0 ≤ d i) (hϑ : 0 ≤ ϑ) :
     (explicit ρ₀ ρ₁ CJ d ϑ).LeUpTo j (explicit ρ₀' ρ₁' CJ' d ϑ) := fun i hi ↦
@@ -303,13 +303,17 @@ theorem nonnegUpTo_scaledBounds (hβ₁ : β ≤ 1) : (R.scaledBounds β j).Nonn
 
 /-- **The order of the radii**: `R ≤ R'` if the radii of `R` are at most those of `R'`, with the
 same numbers `C_J` and `θ`.  The sets of the constructions grow with the radii. -/
-instance : LE EvaluationRadii where
+instance : Preorder EvaluationRadii where
   le R R' := (∀ i, R.ρ₀ i ≤ R'.ρ₀ i) ∧ (∀ i, R.ρ₁ i ≤ R'.ρ₁ i) ∧ (∀ i, R.ρ₂ i ≤ R'.ρ₂ i) ∧
     R.CJ = R'.CJ ∧ R.θ = R'.θ
+  le_refl _ := ⟨fun _ ↦ le_rfl, fun _ ↦ le_rfl, fun _ ↦ le_rfl, rfl, rfl⟩
+  le_trans _ _ _ h h' := ⟨fun i ↦ (h.1 i).trans (h'.1 i), fun i ↦ (h.2.1 i).trans (h'.2.1 i),
+    fun i ↦ (h.2.2.1 i).trans (h'.2.2.1 i), h.2.2.2.1.trans h'.2.2.2.1,
+    h.2.2.2.2.trans h'.2.2.2.2⟩
 
 /-- **Constant radii** `ρ̄ = (ρ̄₀, ρ̄₁, ρ̄₂)` (Core, the sets `𝔈°` before `prop:deep-membership`):
 the three sequences of radii are constant. -/
-def IsConstant : Prop :=
+def IsConstant (R : EvaluationRadii) : Prop :=
   ∀ i, R.ρ₀ i = R.ρ₀ 0 ∧ R.ρ₁ i = R.ρ₁ 0 ∧ R.ρ₂ i = R.ρ₂ 0
 
 variable {R' : EvaluationRadii}
@@ -319,7 +323,7 @@ theorem plusBounds_leUpTo_of_le (h : R ≤ R') (hβ₀ : 0 ≤ β) (hβ₁ : β 
     (R.plusBounds β j).LeUpTo j (R'.plusBounds β j) := by
   obtain ⟨h₀, h₁, -, hCJ, hθ⟩ := h
   rw [plusBounds, plusBounds, ← hCJ, ← hθ]
-  exact LayerBounds.explicit_leUpTo_of_le (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ h₀ i)
+  exact LayerBounds.leUpTo_explicit_of_le (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ h₀ i)
     (fun i _ ↦ h₁ i) (zero_lt_one.trans_le R.one_le_CJ) le_rfl
     (fun i _ ↦ layerFactorPlus_nonneg hβ₀ hβ₁ R.θ_pos.le R.θ_lt_one.le j i) zero_le_one
 
@@ -328,7 +332,7 @@ theorem scaledBounds_leUpTo_of_le (h : R ≤ R') (hβ₁ : β ≤ 1) :
     (R.scaledBounds β j).LeUpTo j (R'.scaledBounds β j) := by
   obtain ⟨h₀, h₁, -, hCJ, hθ⟩ := h
   rw [scaledBounds, scaledBounds, scaledBy, scaledBy, ← hCJ, ← hθ]
-  exact LayerBounds.explicit_leUpTo_of_le (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ h₀ i)
+  exact LayerBounds.leUpTo_explicit_of_le (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ h₀ i)
     (fun i _ ↦ h₁ i) (zero_lt_one.trans_le R.one_le_CJ) le_rfl
     (fun i _ ↦ mul_nonneg R.θ_pos.le (layerFactor_nonneg hβ₁ j i)) R.θ_pos.le
 
