@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.Proof.ConstructionSystem
 import CoreLean.WilsonLoop.Proof.ConditionalWord
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.WLConstruction
+import CoreLean.WilsonLoop.Core.EvaluationPairs
 import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.MinimiserPairs
 import CoreLean.WilsonLoop.Core.SpaceStabilityII
@@ -328,6 +329,15 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- and the moved pairs of the pairs of the spaces with half the constants lie in the spaces
   -- (`prop:space-stability`(ii))
   have _ := @exists_spaceStability_ii
+  -- the sets `𝔈°_m(X̂; ρ̄)` of the pairs of the constructions with fixed radii (the sets before
+  -- Core `prop:deep-membership`), at which `𝔓_m` and `𝒜_m` of `def:derived-terms` are formed: they
+  -- lie in the spaces of several scales, grow with the radii, restrict to the finer scales
+  -- (`prop:deep-membership`), and their moved pairs are moves to which `prop:space-stability`(ii)
+  -- applies
+  have _ := @evaluationPairs_subset_layerPairSpace
+  have _ := @IsEvaluationPair.mono
+  have _ := @IsEvaluationPair.exists_restrict
+  have _ := @PairOn.IsMoveBy.isHalfRepMove
   have _ := @PairOn.move_ofCurrent_J
   have _ := @RetainedVariational.IsBackgroundFieldOn.ofCurrent_J
   have _ := @ofCurrent_zoneE_J

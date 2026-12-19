@@ -215,6 +215,7 @@ import CoreLean.WilsonLoop.Core.DomainSum
 import CoreLean.WilsonLoop.Core.DomainTerms
 import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.EffectiveTerms
+import CoreLean.WilsonLoop.Core.EvaluationPairs
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 import CoreLean.WilsonLoop.Core.ExplicitConditions
