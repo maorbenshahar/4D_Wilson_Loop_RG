@@ -888,6 +888,7 @@ import CoreLean.WilsonLoop.Core.Variational
 import CoreLean.WilsonLoop.Core.VariationalCovariance
 import CoreLean.WilsonLoop.Core.VertexCalculus
 import CoreLean.WilsonLoop.Core.VertexCalculusAdd
+import CoreLean.WilsonLoop.Core.VertexChainRule
 import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
 import CoreLean.WilsonLoop.Core.VertexFamilyConst

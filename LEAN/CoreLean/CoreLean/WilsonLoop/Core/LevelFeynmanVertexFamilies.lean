@@ -180,15 +180,16 @@ functions of the momenta alone, periodic and continuous off their singular point
 
 The planned proof, as for `D̄_j(U(B))`
 (`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`): `𝐇(V)` is a bond-local
-stencil in the logarithm of the configuration `V` (`Core/HessianBondStencil.lean`), and `U(B)` is
-analytic in `B` with `U(0) = 1` and local translation covariant derivatives at `0`
-(`S-lem:top-taylor` (i): `A₁ = H_k B`), so that the components of its derivatives at the plane
-waves shift the quasi-momenta by `±p`.  This needs the chain rule for the symbols of the vertices
-of a stencil composed with a covariant analytic map of `B`, which the library lacks; on the bare
-torus, where `U = e^{ib}`, the vertices are those of the stencil
-(`hasVertexSymbols_bareLevelHessianFamily`).
+stencil `G(z) = 𝐇(e^{iz})` in the logarithm `z = Φ(B)` of `U(B)` (`Core/HessianBondStencil.lean`,
+`logField`), and the chain rule for the symbols of the vertices
+(`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) gives the vertices of `𝐇(U(B))` from the
+symbols of the Taylor coefficients of `Φ` (`HasTaylorSymbolsAlong`; `S-lem:top-taylor` (i):
+`A₁ = H_k B`) and of the vertices of `G` at the Bloch waves of the charts of the tower
+(`HasBlochVertexSymbolsAlong`); on the bare torus, where `U = e^{ib}`, the vertices are those of
+the stencil (`hasVertexSymbols_bareLevelHessianFamily`).
 
-**Sorried**: the Taylor coefficients of `U(B)` along the chain and the chain rule. -/
+**Sorried**: the two inputs of the chain rule and the identification of `𝐇(U(B))` with
+`G(Φ(B))`. -/
 theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
       ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -196,7 +197,10 @@ theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpa
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fun m _ ↦ P.chainHessianFamily n m) s₁ s₁' s₂ := by
-  -- candidate inputs: the stencil of the Hessian and its vertices on the bare torus
+  -- planned: the chain rule for `𝐇(U(B)) = G(Φ(B))`, `Φ(B) = log U(B)`, from the stencil of the
+  -- Hessian (its vertices on the bare torus: `hasVertexSymbols_bareLevelHessianFamily`)
+  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0}
   have _ := @hasVertexSymbols_bareLevelHessianFamily
   sorry
 

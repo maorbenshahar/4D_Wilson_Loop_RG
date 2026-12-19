@@ -99,11 +99,14 @@ momenta alone, periodic and continuous off their singular points (`HasVertexSymb
 
 The planned proof, as for `D̄_j(U(B))`
 (`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`): each step `Q̃_i(V)` is a local
-operator in the logarithms of the averaged configurations `M^i(V)`, which are analytic in `B` with
-local translation covariant derivatives at `0`; this needs the chain rule for the symbols of the
-vertices of a stencil composed with a covariant analytic map of `B`, which the library lacks.
+operator `G_i(z)` of the logarithm `z = Φ_i(B)` of the averaged configuration `M^i(U(B))`, so the
+chain rule for the symbols of the vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`)
+gives the vertices of each step from the symbols of the Taylor coefficients of `Φ_i`
+(`HasTaylorSymbolsAlong`) and of the vertices of `G_i` at the Bloch waves
+(`HasBlochVertexSymbolsAlong`), and the rule for composites (`IsVertexFamilyAlong.comp`) those of
+`Q_j = Q̃_{j-1} ⋯ Q̃_0`.
 
-**Sorried**: the Taylor coefficients of `U(B)` along the chain and the chain rule. -/
+**Sorried**: the two inputs of the chain rule and the identification of the steps. -/
 theorem eventually_exists_hasVertexSymbolsAlong_levelAverageFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
       ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -116,6 +119,9 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelAverageFamily [ConnectedSpa
   have _ := @ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelStep_one.{0}
   have _ := @ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelStep_one
   have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- planned: the chain rule for each step `Q̃_i(U(B)) = G_i(Φ_i(B))`, then the composite
+  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-! ### The basic vertex families -/

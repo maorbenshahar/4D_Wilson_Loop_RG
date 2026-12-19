@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
+import CoreLean.WilsonLoop.Core.VertexChainRule
 import CoreLean.WilsonLoop.Core.VertexFamilyConst
 
 /-!
@@ -103,15 +104,18 @@ the momenta alone, periodic and continuous off their singular points (`HasVertex
 Those of the transpose follow by the adjoint rule
 (`eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily`).
 
-The planned proof: `D̄_j(V) = D_{M^j(V)}` at the spacing `L^j` is a bond-local stencil in the
-logarithm of `M^j(V)` (`hasVertexSymbols_of_isBondLocalStencil`); the averaged configuration
-`M^j(U(B))` is analytic in `B` with `M^j(U(0)) = 1`, and its derivatives at `0` are local and
-translation covariant (`S-lem:top-taylor` (i): `A₁ = H_k B`), so their components at the plane
-waves shift the quasi-momenta by `±p`.  This needs a chain rule which the library lacks: the
-symbols of the vertices of a stencil composed with a covariant analytic map of `B`.
+The planned proof is the chain rule for the symbols of the vertices
+(`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`): near `B = 0`,
+`D̄_j(U(B)) = G_j(Φ_j(B))` with `Φ_j(B)` the logarithm of the averaged configuration `M^j(U(B))`
+on the lattice of the level `j` (`logField`, `expField_logField`), `Φ_j(0) = 0`, and
+`G_j(z) = D_{e^{iz}}` at the spacing `L^j`, a bond-local stencil in `z`.  The two inputs not yet in
+the library are the symbols of the Taylor coefficients of `Φ_j` at the plane waves
+(`HasTaylorSymbolsAlong`; `S-lem:top-taylor` (i): `A₁ = H_k B`, covariant under the translations
+of `T^{(k)}`) and the symbols of the vertices of the stencil `G_j` at the Bloch waves of the
+charts of the tower (`HasBlochVertexSymbolsAlong`; on the bare torus these are the symbols of
+`hasVertexSymbols_of_isBondLocalStencil`).
 
-**Sorried**: the Taylor coefficients of `U(B)` along the chain, the symbols of their components,
-and the chain rule are not formalised. -/
+**Sorried**: those two inputs and the identification of `D̄_j(U(B))` with `G_j(Φ_j(B))`. -/
 theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
@@ -119,6 +123,9 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily
         (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Site (P.levelSize n m j)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
         (fun m _ ↦ P.levelGaugeActionFamily n m j) s₁ s₁' s₂ := by
+  -- planned: the chain rule for `D̄_j(U(B)) = G_j(Φ_j(B))`, `Φ_j(B) = log M^j(U(B))`
+  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-! ### The vertex families -/

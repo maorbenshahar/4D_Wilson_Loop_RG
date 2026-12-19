@@ -1,0 +1,430 @@
+import CoreLean.WilsonLoop.Core.OneLoopSymbol
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+
+/-!
+# The chain rule for the symbols of the vertices
+
+Supplement `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`, `S-lem:top-taylor`: the operators of
+the levels at the configuration `U(B)` in the Landau gauge are families `B ↦ G(Φ(B))` of an
+operator `G(z)` of a field `z` of a finer lattice (a coordinate of the configuration, such as its
+logarithm) along an analytic map `B ↦ Φ(B)` of the fields `B` of the top lattice, `Φ(0) = 0`.  The
+vertices of such a composite are read off the derivatives of `G` and the Taylor coefficients of
+`Φ`:
+
+* `Ã₁[w ⊗ X] = G̃₁[Φ̃₁[w ⊗ X]]` (`complexVertex_comp_complexDeriv`);
+* `Ã₂[w ⊗ X, w' ⊗ X] = G̃₂[Φ̃₁[w ⊗ X], Φ̃₁[w' ⊗ X]] + G̃₁[Φ̃₂[w ⊗ X, w' ⊗ X]]`
+  (`complexVertex₂_comp_complexDeriv`),
+
+with `Φ̃₁`, `Φ̃₂` the complex extensions of the Taylor coefficients of `Φ` at the complex fields
+(`complexDeriv`, `complexDeriv₂`) and `G̃₁`, `G̃₂` those of the derivatives of `G` at `0` along the
+real form of the fields `z` (`complexDerivMap`, `complexDeriv₂Map`).
+
+At the plane waves of the label `q` of the top lattice, the coefficients of a covariant `Φ` are
+Bloch waves on the finer lattice, of the quasi-momenta `p`, `-p` and `0`, whose values on a cell
+have symbols `φ₁(p)`, `φ₁'(p)`, `φ₂(p)` (`HasTaylorSymbolsAlong`).  The fibres of the vertices of
+`G` at such Bloch waves are linear in their values on the cell, with symbols `g₁(p', p)`,
+`g₁'(p', p)`, `g₁₀(p')`, `g₂(p', p)` (`HasBlochVertexSymbolsAlong`).  Then the vertices of the
+composite have the symbols
+
+* `s₁(p', p)_ν[X] = g₁(p', p)[φ₁(p)_ν X]`, `s₁'(p', p)_μ[X] = g₁'(p', p)[φ₁'(p)_μ X]`,
+* `s₂(p', p)_{μν}[X] = g₂(p', p)[φ₁'(p)_μ X, φ₁(p)_ν X] + g₁₀(p')[φ₂(p)_{μν} X]`
+
+(`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`): **the chain rule for the symbols of the
+vertices**.  The symbols are read through the coordinates of the values on the cell, a
+finite-dimensional space (`IsTorusSymbolAlong.linearMap_apply`,
+`IsTorusSymbolAlong.linearMap_apply₂`).
+
+## Main definitions
+
+* `complexDeriv ez Φ X w`, `complexDeriv₂ ez Φ X w w'`: the Taylor coefficients of `Φ` at the
+  complex fields `w ⊗ X`.
+* `complexDerivMap e e' ez G`, `complexDeriv₂Map e e' ez G`: the complex (bi)linear extensions of
+  the derivatives of `G` at `0`.
+* `HasTaylorSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂`: the Taylor coefficients of `Φ` at the plane waves
+  are Bloch waves with the symbols `φ₁`, `φ₁'`, `φ₂` on the cell.
+* `HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂`: the vertices of `G` at the Bloch
+  waves have the symbols `g₁`, `g₁'`, `g₁₀`, `g₂`.
+
+## Main statements
+
+* `complexVertex_comp_complexDeriv`, `complexVertex₂_comp_complexDeriv`: the vertices of a
+  composite.
+* `IsTorusSymbolAlong.linearMap_apply`, `IsTorusSymbolAlong.linearMap_apply₂`: linear and bilinear
+  symbols evaluated at symbols.
+* `HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`: **the chain rule for the symbols of the
+  vertices**.
+
+## References
+
+* Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
+  `S-lem:top-taylor`.
+-/
+
+open Filter Function Representation AddAction
+open scoped Topology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-! ### The Taylor coefficients at the complex fields -/
+
+section ComplexDeriv
+
+variable {β E Z Vz : Type*} [Fintype β] [DecidableEq β] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [NormedAddCommGroup Z] [NormedSpace ℝ Z] [AddCommGroup Vz] [Module ℂ Vz]
+  (ez : RealForm Z Vz)
+
+/-- **The coefficient of first order of a map of the fields at a complex field** `w ⊗ X`:
+`Φ̃₁[w ⊗ X] = Σ_b w(b) DΦ(0)[X 𝟙_b]`, in the complex space `Vz` of which `Z` is a real form
+(`LinearMap.extendSingle`). -/
+def complexDeriv (Φ : (β → E) → Z) (X : E) (w : β → ℂ) : Vz :=
+  (ez.incl ∘ₗ (fderiv ℝ Φ 0 : (β → E) →ₗ[ℝ] Z)).extendSingle X w
+
+theorem complexDeriv_apply (Φ : (β → E) → Z) (X : E) (w : β → ℂ) :
+    complexDeriv ez Φ X w = ∑ b, w b • ez.incl (fderiv ℝ Φ 0 (Pi.single b X)) :=
+  LinearMap.extendSingle_apply _ X w
+
+/-- **The coefficient of second order of a map of the fields at two complex fields** `w ⊗ X`,
+`w' ⊗ X`: `Φ̃₂[w ⊗ X, w' ⊗ X] = Σ_{b, b'} w(b) w'(b') D²Φ(0)[X 𝟙_b, X 𝟙_{b'}]`
+(`LinearMap.extendSingle₂`). -/
+def complexDeriv₂ (Φ : (β → E) → Z) (X : E) (w w' : β → ℂ) : Vz :=
+  LinearMap.extendSingle₂ ((fderiv ℝ (fderiv ℝ Φ) 0).toLinearMap₁₂.compr₂ ez.incl) X w w'
+
+theorem complexDeriv₂_apply (Φ : (β → E) → Z) (X : E) (w w' : β → ℂ) :
+    complexDeriv₂ ez Φ X w w' = ∑ b, ∑ b', (w b * w' b') •
+      ez.incl (fderiv ℝ (fderiv ℝ Φ) 0 (Pi.single b X) (Pi.single b' X)) :=
+  rfl
+
+variable {V W V₁ W₁ : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W]
+  [NormedSpace ℝ W] [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁] [Module ℂ W₁]
+  (e : RealForm V V₁) (e' : RealForm W W₁)
+
+/-- **The derivative at `0` of a family of maps of a field `z`, extended to the complex fields**:
+`G̃₁[z̃]`, complex linear in `z̃ ∈ Vz`, with `G̃₁[z] = (DG(0) z)~` on the real fields
+(`complexDerivMap_incl`; `RealForm.extendLinear`, `RealForm.extendHom`). -/
+def complexDerivMap (G : Z → V →L[ℝ] W) : Vz →ₗ[ℂ] V₁ →ₗ[ℂ] W₁ :=
+  ez.extendLinear
+    ((e.extendHom e' ∘ₗ ContinuousLinearMap.coeLM ℝ) ∘ₗ (fderiv ℝ G 0 : Z →ₗ[ℝ] V →L[ℝ] W))
+
+@[simp]
+theorem complexDerivMap_incl (G : Z → V →L[ℝ] W) (z : Z) :
+    complexDerivMap ez e e' G (ez.incl z) = e.extendHom e' (fderiv ℝ G 0 z : V →ₗ[ℝ] W) := by
+  simp [complexDerivMap]
+
+/-- **The second derivative at `0` of a family of maps of a field `z`, extended to the complex
+fields**: `G̃₂[z̃, z̃']`, complex bilinear, with `G̃₂[z, z'] = (D²G(0)[z, z'])~` on the real fields
+(`complexDeriv₂Map_incl_incl`). -/
+def complexDeriv₂Map (G : Z → V →L[ℝ] W) : Vz →ₗ[ℂ] Vz →ₗ[ℂ] V₁ →ₗ[ℂ] W₁ :=
+  ez.extendLinear ((ez.extendLinearEquiv.toLinearMap.restrictScalars ℝ) ∘ₗ
+    (fderiv ℝ (fderiv ℝ G) 0).toLinearMap₁₂.compr₂ (e.extendHom e' ∘ₗ ContinuousLinearMap.coeLM ℝ))
+
+@[simp]
+theorem complexDeriv₂Map_incl_incl (G : Z → V →L[ℝ] W) (z z' : Z) :
+    complexDeriv₂Map ez e e' G (ez.incl z) (ez.incl z') =
+      e.extendHom e' (fderiv ℝ (fderiv ℝ G) 0 z z' : V →ₗ[ℝ] W) := by
+  simp [complexDeriv₂Map, RealForm.extendLinearEquiv_apply]
+
+/-- **The vertex of first order of a composite** `b ↦ G(Φ(b))`, `Φ(0) = 0`:
+`Ã₁[w ⊗ X] = G̃₁[Φ̃₁[w ⊗ X]]`, the chain rule read at the complex fields.  The family need only
+agree with the composite near `0`. -/
+theorem complexVertex_comp_complexDeriv {A : (β → E) → V →L[ℝ] W} {G : Z → V →L[ℝ] W}
+    {Φ : (β → E) → Z} (hA : A =ᶠ[𝓝 0] fun b ↦ G (Φ b)) (hG : DifferentiableAt ℝ G 0)
+    (hΦ : DifferentiableAt ℝ Φ 0) (hΦ₀ : Φ 0 = 0) (X : E) (w : β → ℂ) :
+    complexVertex e e' A X w = complexDerivMap ez e e' G (complexDeriv ez Φ X w) := by
+  have hd : fderiv ℝ A 0 = (fderiv ℝ G 0).comp (fderiv ℝ Φ 0) := by
+    rw [hA.fderiv_eq, show (fun b ↦ G (Φ b)) = G ∘ Φ from rfl,
+      fderiv_comp 0 (by rw [hΦ₀]; exact hG) hΦ, hΦ₀]
+  rw [complexVertex_apply, complexDeriv_apply, map_sum]
+  simp only [hd, map_smul, complexDerivMap_incl, ContinuousLinearMap.comp_apply]
+
+/-- **The vertex of second order of a composite** `b ↦ G(Φ(b))`, `Φ(0) = 0`:
+`Ã₂[w ⊗ X, w' ⊗ X] = G̃₂[Φ̃₁[w ⊗ X], Φ̃₁[w' ⊗ X]] + G̃₁[Φ̃₂[w ⊗ X, w' ⊗ X]]`, the chain rule of the
+second order (`fderiv_fderiv_comp_apply`) read at the complex fields. -/
+theorem complexVertex₂_comp_complexDeriv {A : (β → E) → V →L[ℝ] W} {G : Z → V →L[ℝ] W}
+    {Φ : (β → E) → Z} (hA : A =ᶠ[𝓝 0] fun b ↦ G (Φ b)) (hG : ContDiffAt ℝ 2 G 0)
+    (hΦ : ContDiffAt ℝ 2 Φ 0) (hΦ₀ : Φ 0 = 0) (X : E) (w w' : β → ℂ) :
+    complexVertex₂ e e' A X w w' =
+      complexDeriv₂Map ez e e' G (complexDeriv ez Φ X w) (complexDeriv ez Φ X w') +
+        complexDerivMap ez e e' G (complexDeriv₂ ez Φ X w w') := by
+  have hd (u v : β → E) : fderiv ℝ (fderiv ℝ A) 0 u v =
+      fderiv ℝ (fderiv ℝ G) 0 (fderiv ℝ Φ 0 u) (fderiv ℝ Φ 0 v) +
+        fderiv ℝ G 0 (fderiv ℝ (fderiv ℝ Φ) 0 u v) := by
+    rw [hA.fderiv.fderiv_eq]
+    have := fderiv_fderiv_comp_apply (f := G) (g := Φ) (by rw [hΦ₀]; exact hG) hΦ u v
+    rw [hΦ₀] at this
+    exact this
+  have h₁ : complexDeriv₂Map ez e e' G (complexDeriv ez Φ X w) (complexDeriv ez Φ X w') =
+      ∑ b, ∑ b', (w b * w' b') • e.extendHom e'
+        (fderiv ℝ (fderiv ℝ G) 0 (fderiv ℝ Φ 0 (Pi.single b X)) (fderiv ℝ Φ 0 (Pi.single b' X)) :
+          V →ₗ[ℝ] W) := by
+    simp only [complexDeriv_apply, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply,
+      complexDeriv₂Map_incl_incl, Finset.smul_sum, smul_smul]
+    rw [Finset.sum_comm]
+    simp only [mul_comm]
+  have h₂ : complexDerivMap ez e e' G (complexDeriv₂ ez Φ X w w') =
+      ∑ b, ∑ b', (w b * w' b') • e.extendHom e'
+        (fderiv ℝ G 0 (fderiv ℝ (fderiv ℝ Φ) 0 (Pi.single b X) (Pi.single b' X)) :
+          V →ₗ[ℝ] W) := by
+    simp only [complexDeriv₂_apply, map_sum, map_smul, complexDerivMap_incl]
+  rw [complexVertex₂_apply, h₁, h₂, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun b' _ ↦ ?_
+  rw [hd, ContinuousLinearMap.toLinearMap_add, map_add, smul_add]
+
+end ComplexDeriv
+
+/-! ### Linear symbols at symbols -/
+
+namespace IsTorusSymbolAlong
+
+variable {ι : Type*} [Fintype ι] {α : Type*} {l : Filter α} {K : α → ℕ} {S : Finset ℤ}
+  {P M : Type*} [AddCommGroup P] [Module ℂ P] [Module.Finite ℂ P] [AddCommGroup M] [Module ℂ M]
+  [TopologicalSpace M] [IsModuleTopology ℂ M]
+
+/-- **A linear symbol evaluated at a symbol is a symbol**: if the values `L_a(q', q) u` of linear
+maps have the symbols `g(p', p) u` for every `u` of a finite-dimensional space, and the
+coordinates `ℓ(f_a(q', q))` of a family have the symbols `ℓ(φ(p', p))`, then `L_a(q', q) f_a(q', q)`
+has the symbol `g(p', p) φ(p', p)`: both are sums over a basis of products of coordinates and
+values (`Basis.sum_repr`). -/
+theorem linearMap_apply {L : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → P →ₗ[ℂ] M}
+    {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → P →ₗ[ℂ] M}
+    (hL : ∀ u, IsTorusSymbolAlong l K S (fun a q' q ↦ L a q' q u) fun p' p ↦ g p' p u)
+    {f : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → P}
+    {φ : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → P}
+    (hf : ∀ ℓ : Module.Dual ℂ P, IsTorusSymbolAlong l K S (fun a q' q ↦ ℓ (f a q' q))
+      fun p' p ↦ ℓ (φ p' p)) :
+    IsTorusSymbolAlong l K S (fun a q' q ↦ L a q' q (f a q' q)) fun p' p ↦ g p' p (φ p' p) := by
+  have : ContinuousAdd M := IsModuleTopology.toContinuousAdd ℂ M
+  let b := Module.finBasis ℂ P
+  have hsum (T : P →ₗ[ℂ] M) (u : P) : T u = ∑ i, b.coord i u • T (b i) := by
+    simp only [Module.Basis.coord_apply]
+    conv_lhs => rw [← b.sum_repr u]
+    simp only [map_sum, map_smul]
+  refine (IsTorusSymbolAlong.sum Finset.univ fun i _ ↦
+    (hf (b.coord i)).map₂ (hL (b i)) (φ := fun (c : ℂ) (m : M) ↦ c • m) continuous_smul).congr
+    (fun a q' q ↦ (hsum _ _).symm) fun p' p ↦ (hsum _ _).symm
+
+/-- **A bilinear symbol evaluated at two symbols is a symbol** (`linearMap_apply` in each
+variable). -/
+theorem linearMap_apply₂ {L : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → P →ₗ[ℂ] P →ₗ[ℂ] M}
+    {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → P →ₗ[ℂ] P →ₗ[ℂ] M}
+    (hL : ∀ u u', IsTorusSymbolAlong l K S (fun a q' q ↦ L a q' q u u') fun p' p ↦ g p' p u u')
+    {f f' : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → P}
+    {φ φ' : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → P}
+    (hf : ∀ ℓ : Module.Dual ℂ P, IsTorusSymbolAlong l K S (fun a q' q ↦ ℓ (f a q' q))
+      fun p' p ↦ ℓ (φ p' p))
+    (hf' : ∀ ℓ : Module.Dual ℂ P, IsTorusSymbolAlong l K S (fun a q' q ↦ ℓ (f' a q' q))
+      fun p' p ↦ ℓ (φ' p' p)) :
+    IsTorusSymbolAlong l K S (fun a q' q ↦ L a q' q (f a q' q) (f' a q' q))
+      fun p' p ↦ g p' p (φ p' p) (φ' p' p) :=
+  linearMap_apply (L := fun a q' q ↦ (L a q' q).flip (f' a q' q))
+    (g := fun p' p ↦ (g p' p).flip (φ' p' p)) (fun u ↦ linearMap_apply (hL u) hf') hf
+
+end IsTorusSymbolAlong
+
+/-! ### The fibres at the Bloch waves -/
+
+section BlochWave
+
+variable {k H D D' Dz X Y Xz V W Vz : Type*} [CommRing k] [AddCommGroup H] [AddAction H X]
+  [AddAction H Y] [AddAction H Xz] [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
+  [AddCommGroup Vz] [Module k Vz] (c : FundamentalChart H D X) (c' : FundamentalChart H D' Y)
+  (cz : FundamentalChart H Dz Xz) (χ' χ : AddChar H k)
+
+/-- **The fibres at `χ'` of a linear family of operators at the Bloch waves of `χ`**:
+`T ↦ (u ↦ T̂[u_χ](χ'))`, the fibre at `χ'` of the operator `T[u_χ]` at the Bloch wave `u_χ` of
+the values `u` on the cell, linear in `T` and in `u` (`blochFibre_add`, `blochFibre_smul`). -/
+def blochFibreWaveₗ :
+    ((Xz → Vz) →ₗ[k] (X → V) →ₗ[k] (Y → W)) →ₗ[k] (Dz → Vz) →ₗ[k] (D → V) →ₗ[k] (D' → W) where
+  toFun T :=
+    { toFun u := blochFibre c c' χ' (T (blochWave cz χ u))
+      map_add' u v := by simp only [map_add, blochFibre_add]
+      map_smul' r u := by simp only [map_smul, blochFibre_smul, RingHom.id_apply] }
+  map_add' T T' := LinearMap.ext fun u ↦ by simp [blochFibre_add]
+  map_smul' r T := LinearMap.ext fun u ↦ by simp [blochFibre_smul]
+
+@[simp]
+theorem blochFibreWaveₗ_apply (T : (Xz → Vz) →ₗ[k] (X → V) →ₗ[k] (Y → W)) (u : Dz → Vz) :
+    blochFibreWaveₗ c c' cz χ' χ T u = blochFibre c c' χ' (T (blochWave cz χ u)) :=
+  rfl
+
+end BlochWave
+
+/-! ### The symbols of the Taylor coefficients and of the vertices at Bloch waves -/
+
+section Symbols
+
+attribute [local instance] AddAction.prodSnd
+
+variable {D D' Dz E V' W' Z' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W'] [AddCommGroup Z'] [Module ℂ Z']
+  {α : Type*} {K : α → ℕ} [∀ a, NeZero (K a)] {Y Y' Yz V W Z : α → Type*}
+  [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, AddAction (Site (K a)) (Y' a)]
+  [∀ a, AddAction (Site (K a)) (Yz a)]
+  [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)]
+  [∀ a, NormedSpace ℝ (W a)] [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
+
+variable (l : Filter α) (c : ∀ a, FundamentalChart (Site (K a)) D (Y a))
+  (c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a))
+  (cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a))
+  (e : ∀ a, RealForm (V a) (Y a → V')) (e' : ∀ a, RealForm (W a) (Y' a → W'))
+  (ez : ∀ a, RealForm (Z a) (Yz a → Z'))
+
+/-- **The Taylor coefficients of a map of the fields have symbols along `l`** (Supplement
+`S-lem:top-taylor` (i): the coefficients `A_n` of `U(τ)` commute with the translations of
+`T^{(k)}`; `S-sec:symbols`, "Symbols"): for maps `Φ_a` from the fields of the tori `(ℤ/K_a)^4` to
+fields `z` on finer lattices with the fundamental charts `cz a`, the coefficients of first order at
+the plane wave of `q` and at its conjugate are Bloch waves of `q` and `-q`, the coefficient of
+second order at the pair is a Bloch wave of `0` (a field invariant under the translations), and
+their values on the cell have symbols `φ₁(p)`, `φ₁'(p)`, `φ₂(p)` in the momentum `p` of `q`,
+continuous off `p ≡ 0`, read through every coordinate of the values on the cell.
+
+For a map covariant under the translations near `0` the coefficients are Bloch waves; the fields
+`mem_isotypic`, `mem_isotypic'`, `mem_isotypic₂` record this. -/
+structure HasTaylorSymbolsAlong (Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a)
+    (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Dz → Z')
+    (φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E → Dz → Z') : Prop where
+  /-- The coefficient of first order at the plane wave of `q` is a Bloch wave of `q`. -/
+  mem_isotypic : ∀ a (q : Site (K a)) ν X, complexDeriv (ez a) (Φ a) X
+    (planeWaveField q (Pi.single ν 1)) ∈
+      (translation ℂ Z' (Site (K a)) (Yz a)).isotypic (planeWave q)
+  /-- The coefficient of first order at the conjugate plane wave is a Bloch wave of `-q`. -/
+  mem_isotypic' : ∀ a (q : Site (K a)) μ X, complexDeriv (ez a) (Φ a) X
+    (star (planeWaveField q (Pi.single μ 1))) ∈
+      (translation ℂ Z' (Site (K a)) (Yz a)).isotypic (planeWave (-q))
+  /-- The coefficient of second order at the pair is a Bloch wave of `0`. -/
+  mem_isotypic₂ : ∀ a (q : Site (K a)) μ ν X, complexDeriv₂ (ez a) (Φ a) X
+    (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)) ∈
+      (translation ℂ Z' (Site (K a)) (Yz a)).isotypic (planeWave 0)
+  /-- The values on the cell of the coefficient of first order have the symbol `φ₁`. -/
+  deriv : ∀ ν X (ℓ : Module.Dual ℂ (Dz → Z')), IsTorusSymbolAlong l K ∅
+    (fun a _ q ↦ ℓ (blochRestrict ℂ (cz a) (complexDeriv (ez a) (Φ a) X
+      (planeWaveField q (Pi.single ν 1))))) fun _ p ↦ ℓ (φ₁ p ν X)
+  /-- The values on the cell of the coefficient at the conjugate plane wave have the symbol
+  `φ₁'`. -/
+  deriv' : ∀ μ X (ℓ : Module.Dual ℂ (Dz → Z')), IsTorusSymbolAlong l K ∅
+    (fun a _ q ↦ ℓ (blochRestrict ℂ (cz a) (complexDeriv (ez a) (Φ a) X
+      (star (planeWaveField q (Pi.single μ 1)))))) fun _ p ↦ ℓ (φ₁' p μ X)
+  /-- The values on the cell of the coefficient of second order have the symbol `φ₂`. -/
+  deriv₂ : ∀ μ ν X (ℓ : Module.Dual ℂ (Dz → Z')), IsTorusSymbolAlong l K ∅
+    (fun a _ q ↦ ℓ (blochRestrict ℂ (cz a) (complexDeriv₂ (ez a) (Φ a) X
+      (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))))
+      fun _ p ↦ ℓ (φ₂ p μ ν X)
+
+/-- **The vertices of a family of maps of a field `z` at the Bloch waves have symbols along `l`**
+(Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): the fibres at the plane wave of
+`q'` of the derivative of first order of `G_a(q)` at `0`, at the Bloch waves of `q`, `-q` and `0`
+with the values `u` on the cell, and of the derivative of second order at the Bloch waves of `-q`
+and `q`, have symbols linear in the values on the cell:
+
+* `g₁(p', p) u` at the Bloch waves of `q`, singular at `p' ≡ 0, -p`;
+* `g₁'(p', p) u` at the Bloch waves of `-q`, singular at `p' ≡ 0, p`;
+* `g₁₀(p') u` at the Bloch waves of `0`, singular at `p' ≡ 0`;
+* `g₂(p', p) u u'` for the second derivative, singular at `p' ≡ 0, ±p`.
+
+For the bond-local stencils of the fine lattice (`IsBondLocalStencil`) these are trigonometric
+polynomials, as are the symbols of their vertices at the plane waves
+(`hasVertexSymbols_of_isBondLocalStencil`). -/
+structure HasBlochVertexSymbolsAlong [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+    (G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a)
+    (g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
+    (g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
+    (g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')) : Prop where
+  /-- The vertices at the Bloch waves of `q` have the symbols `g₁`. -/
+  vertex : ∀ u, IsTorusSymbolAlong l K {0, 1} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+    (complexDerivMap (ez a) (e a) (e' a) (G a q) (blochWave (cz a) (planeWave q) u)))
+      fun p' p ↦ g₁ p' p u
+  /-- The vertices at the Bloch waves of `-q` have the symbols `g₁'`. -/
+  vertex' : ∀ u, IsTorusSymbolAlong l K {-1, 0} (fun a q' q ↦ blochFibre (c a) (c' a)
+    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
+      (blochWave (cz a) (planeWave (-q)) u))) fun p' p ↦ g₁' p' p u
+  /-- The vertices at the Bloch waves of `0` have the symbols `g₁₀`. -/
+  vertex₀ : ∀ u, IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+    (complexDerivMap (ez a) (e a) (e' a) (G a q) (blochWave (cz a) (planeWave 0) u)))
+      fun p' _ ↦ g₁₀ p' u
+  /-- The vertices of second order at the Bloch waves of `-q` and `q` have the symbols `g₂`. -/
+  vertex₂ : ∀ u u', IsTorusSymbolAlong l K {-1, 0, 1} (fun a q' q ↦ blochFibre (c a) (c' a)
+    (planeWave q') (complexDeriv₂Map (ez a) (e a) (e' a) (G a q)
+      (blochWave (cz a) (planeWave (-q)) u) (blochWave (cz a) (planeWave q) u')))
+      fun p' p ↦ g₂ p' p u u'
+
+variable {l c c' cz e e' ez}
+
+/-- **The chain rule for the symbols of the vertices** (Supplement `S-sec:symbols`, "Symbols",
+`S-eq:vertex-symbols`, `S-lem:top-taylor`): if the families `A_a(q)` agree near `0` with the
+composites `b ↦ G_a(q)(Φ_a(b))` of families `G_a(q)` of maps of the fields `z` and of maps `Φ_a`
+of the fields, `Φ_a(0) = 0`, both of class `C²` at `0`, whose vertices at the Bloch waves and
+whose Taylor coefficients have symbols, then the vertices of `A` have the symbols
+
+* `s₁(p', p)_ν X = g₁(p', p)[φ₁(p)_ν X]`, `s₁'(p', p)_μ X = g₁'(p', p)[φ₁'(p)_μ X]`,
+* `s₂(p', p)_{μν} X = g₂(p', p)[φ₁'(p)_μ X, φ₁(p)_ν X] + g₁₀(p')[φ₂(p)_{μν} X]`:
+
+the vertices of the composite are those of `G` at the Taylor coefficients of `Φ`
+(`complexVertex_comp_complexDeriv`, `complexVertex₂_comp_complexDeriv`), which are Bloch waves,
+and the symbols are linear in their values on the cell (`IsTorusSymbolAlong.linearMap_apply`,
+`IsTorusSymbolAlong.linearMap_apply₂`). -/
+theorem HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp [Finite Dz] [Module.Finite ℂ Z']
+    [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
+    {G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
+    {g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+    {g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+    {g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+    (hG : HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
+    {Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a}
+    {φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Dz → Z'}
+    {φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E → Dz → Z'}
+    (hΦ : HasTaylorSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂)
+    {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
+    (hA : ∀ a q, A a q =ᶠ[𝓝 0] fun b ↦ G a q (Φ a b)) (hG₂ : ∀ a q, ContDiffAt ℝ 2 (G a q) 0)
+    (hΦ₂ : ∀ a, ContDiffAt ℝ 2 (Φ a) 0) (hΦ₀ : ∀ a, Φ a 0 = 0) :
+    HasVertexSymbolsAlong l c c' e e' A (fun p' p ν X ↦ g₁ p' p (φ₁ p ν X))
+      (fun p' p μ X ↦ g₁' p' p (φ₁' p μ X))
+      (fun p' p μ ν X ↦ g₂ p' p (φ₁' p μ X) (φ₁ p ν X) + g₁₀ p' (φ₂ p μ ν X)) where
+  vertex ν X := by
+    refine (IsTorusSymbolAlong.linearMap_apply
+      (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave q)
+        (complexDerivMap (ez a) (e a) (e' a) (G a q))) hG.vertex
+      fun ℓ ↦ (hΦ.deriv ν X ℓ).mono (Finset.empty_subset _)).congr (fun a q' q ↦ ?_)
+      fun _ _ ↦ rfl
+    rw [blochFibreWaveₗ_apply, blochWave_blochRestrict _ _ (hΦ.mem_isotypic a q ν X),
+      ← complexVertex_comp_complexDeriv (ez a) (e a) (e' a) (hA a q)
+        ((hG₂ a q).differentiableAt (by norm_num)) ((hΦ₂ a).differentiableAt (by norm_num))
+        (hΦ₀ a)]
+  vertex' μ X := by
+    refine (IsTorusSymbolAlong.linearMap_apply
+      (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave (-q))
+        (complexDerivMap (ez a) (e a) (e' a) (G a q))) hG.vertex'
+      fun ℓ ↦ (hΦ.deriv' μ X ℓ).mono (Finset.empty_subset _)).congr (fun a q' q ↦ ?_)
+      fun _ _ ↦ rfl
+    rw [blochFibreWaveₗ_apply, blochWave_blochRestrict _ _ (hΦ.mem_isotypic' a q μ X),
+      ← complexVertex_comp_complexDeriv (ez a) (e a) (e' a) (hA a q)
+        ((hG₂ a q).differentiableAt (by norm_num)) ((hΦ₂ a).differentiableAt (by norm_num))
+        (hΦ₀ a)]
+  vertex₂ μ ν X := by
+    have h₂ := IsTorusSymbolAlong.linearMap_apply₂
+      (L := fun a q' q ↦ (blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave q)) ∘ₗ
+        (complexDeriv₂Map (ez a) (e a) (e' a) (G a q)) ∘ₗ blochWave (cz a) (planeWave (-q)))
+      hG.vertex₂ (fun ℓ ↦ (hΦ.deriv' μ X ℓ).mono (Finset.empty_subset _))
+      fun ℓ ↦ (hΦ.deriv ν X ℓ).mono (Finset.empty_subset _)
+    have h₁ := IsTorusSymbolAlong.linearMap_apply
+      (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave 0)
+        (complexDerivMap (ez a) (e a) (e' a) (G a q)))
+      (fun u ↦ (hG.vertex₀ u).mono (S' := {-1, 0, 1}) (by decide))
+      fun ℓ ↦ (hΦ.deriv₂ μ ν X ℓ).mono (Finset.empty_subset _)
+    have : ContinuousAdd ((D → V') →ₗ[ℂ] (D' → W')) := IsModuleTopology.toContinuousAdd ℂ _
+    refine (h₂.add h₁).congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl
+    simp only [LinearMap.comp_apply, blochFibreWaveₗ_apply]
+    rw [blochWave_blochRestrict _ _ (hΦ.mem_isotypic' a q μ X),
+      blochWave_blochRestrict _ _ (hΦ.mem_isotypic a q ν X),
+      blochWave_blochRestrict _ _ (hΦ.mem_isotypic₂ a q μ ν X), ← blochFibre_add,
+      ← complexVertex₂_comp_complexDeriv (ez a) (e a) (e' a) (hA a q) (hG₂ a q) (hΦ₂ a) (hΦ₀ a)]
+
+end Symbols
+
+end CoreLean.WilsonLoop
