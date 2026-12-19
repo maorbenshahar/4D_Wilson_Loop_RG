@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolGram
+import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
@@ -13,7 +13,8 @@ Supplement `S-lem:top-taylor` (i): the coefficient of first order of the logarit
 configuration in the Landau gauge is `a₀H_kB`, and `X = H_kB` is the only solution of three linear
 equations at `U = 1` (Core `def:operators`, `prop:fixed-points`, `def:landau-gauge`):
 
-* the constraint `Q_{n+1}(1) X = L^{-(n+1)} B`;
+* the constraint `L^{n+1} Q_{n+1}(1) X = B`, i.e. `Q̃_n(1) ⋯ Q̃_0(1) X = L^{n+1} B` for the steps
+  of the tower, normalised by `L²` (`seqComp_levelStep`);
 * the criticality: `⟨∂X, ∂δ⟩ = 0` for `Q_{n+1}(1)δ = 0`, i.e. `𝐇(1)X ∈ ran Q_{n+1}(1)ᵀ`, i.e.
   `Π 𝐇(1) X = 0` for the orthogonal projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` onto `ker Q_{n+1}(1)`;
 * the Landau gauge `R(1)D^*(1)X = 0`, `R` the orthogonal projection onto `Δ(ker Q')` (Core
@@ -35,7 +36,7 @@ The system is not square; its normal equations are: the Gram operator
 `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃` (`chainLandauGramOne`) has the symbol `q^*q + e₂^*e₂ + e₃^*e₃`
 (`exists_hasFibreSymbol_chainLandauGramOne`, `HasFibreSymbol.adjoint_comp`), invertible wherever
 the three symbols have no common kernel (`RealForm.ker_adjoint_comp_self_add_add`).  That they have
-none at `p ≢ 0` is `chainLandauSymbols_injective` (**sorried**): the argument of
+none at `p ≢ 0` is `inf_ker_chainLandauSymbols_eq_bot` (**sorried**): the argument of
 `DomainSeq.eq_zero_of_inLandauGauge_oneC` on one fibre.
 
 ## Main definitions
@@ -55,7 +56,7 @@ none at `p ≢ 0` is `chainLandauSymbols_injective` (**sorried**): the argument 
   translations of the top lattice.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainCriticalityOne`,
   `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGaugeOne`: their symbols.
-* `ZeroCouplingSetting.chainLandauSymbols_injective`: **sorried**, the symbols have no common
+* `ZeroCouplingSetting.inf_ker_chainLandauSymbols_eq_bot`: **sorried**, the symbols have no common
   kernel at `p ≢ 0`.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne`: the symbol of `A`, invertible at
   `p ≢ 0`.
@@ -126,8 +127,9 @@ def chainCriticalityOne (n m : ℕ) :
   P.chainAverageKerProjOne n m ∘ₗ
     levelHessian G.lieInput_of_compactSpace (1 : Config N (P.levelSize n m 0))
 
-/-- **The orthogonal projection `Π' = 1 - PᵀP` onto the kernel of the coarse gauge average
-`P = P_{n+1}(1)`** (`PPᵀ = 1`, `seqComp_levelGaugeAverage_comp_adjoint`). -/
+/-- **`Π' = 1 - PᵀP` for the coarse gauge average `P = P_{n+1}(1)`**: where `PPᵀ = 1`
+(`seqComp_levelGaugeAverage_comp_adjoint`, on the tori of the chain of large side), it is the
+orthogonal projection onto the kernel of `P`. -/
 def chainGaugeAverageKerProjOne (n m : ℕ) :
     Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0))) :=
   LinearMap.id - (P.chainGaugeAverageOne n m).adjoint ∘ₗ P.chainGaugeAverageOne n m
@@ -349,10 +351,6 @@ theorem exists_hasFibreSymbol_chainCriticalityOne (n : ℕ) :
           (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) :=
       continuous_iff_continuousAt.2 fun p ↦
         ContinuousAt.comp (x := p) (Module.End.continuousAt_ringInverse (hu p)) hqq.continuousAt
-    -- the search does not find the subtraction of the scoped module topology on its own
-    have : ContinuousSub (Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)) :=
-      @IsTopologicalAddGroup.to_continuousSub
-        (Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)) _ _ inferInstance
     exact (continuous_const.sub (hqa.linearMap_comp (hinv.linearMap_comp hc))).linearMap_comp
       (continuous_kernelSymbol S κ)
   · simp only [hper ℓ hℓ, kernelSymbol_add_of_mem_cubicLattice S κ p hℓ]
@@ -431,10 +429,6 @@ theorem exists_hasFibreSymbol_chainLandauGaugeOne (n : ℕ) :
     have hdac := P.continuous_adjoint_levelGaugeSymbol n 0
     have hgac := (RealForm.continuous_adjoint (cellForm (Fin 4 → Fin (L ^ (n + 1))))
       (cellForm (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))).comp hgc
-    -- the search does not find the subtraction of the scoped module topology on its own
-    have : ContinuousSub (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)) :=
-      @IsTopologicalAddGroup.to_continuousSub
-        (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)) _ _ inferInstance
     exact ((continuous_const.sub (hgac.linearMap_comp hgc)).linearMap_comp
       (hdac.linearMap_comp hdc)).linearMap_comp hdac
   · simp only [hgper ℓ hℓ, P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 p hℓ]
@@ -456,7 +450,7 @@ forms, so `v = d(p)ω` with `d = levelGaugeSymbol` the symbol of the gradient.  
 `d̄(p)g(p)ω = q(p)v = 0`, and the coarse gradient is injective at `p ≢ 0`
 (`levelGaugeSymbol_injective`), so `g(p)ω = 0`.  Then `e₃(p)v = 0` puts `Δ(p)²ω` in the range of
 `g(p)^*`, so `‖Δ(p)ω‖² = ⟨Δ(p)²ω, ω⟩ = 0`, and `v = d(p)ω = 0` as `‖d(p)ω‖² = ⟨Δ(p)ω, ω⟩`. -/
-theorem chainLandauSymbols_injective (n : ℕ)
+theorem inf_ker_chainLandauSymbols_eq_bot (n : ℕ)
     {q : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ)}
     {e₂ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
@@ -482,7 +476,7 @@ extension of `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃` (`chainLandauGramOne`
 periodic, invertible at every `p ≢ 0`: `s(p) = q(p)^*q(p) + e₂(p)^*e₂(p) + e₃(p)^*e₃(p)`
 (`HasFibreSymbol.adjoint_comp`), whose kernel is the common kernel of `q(p)`, `e₂(p)`, `e₃(p)`
 (`RealForm.ker_adjoint_comp_self_add_add`), trivial off `p ≡ 0`
-(`chainLandauSymbols_injective`). -/
+(`inf_ker_chainLandauSymbols_eq_bot`). -/
 theorem exists_hasFibreSymbol_chainLandauGramOne (n : ℕ)
     {q : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ)}
@@ -526,7 +520,7 @@ theorem exists_hasFibreSymbol_chainLandauGramOne (n : ℕ)
   · exact ((hadj hqc).add (hadj he₂c)).add (hadj he₃c)
   · simp only [hqper ℓ hℓ, he₂per ℓ hℓ, he₃per ℓ hℓ]
   · rw [LinearMap.isUnit_iff_ker_eq_bot, RealForm.ker_adjoint_comp_self_add_add]
-    exact P.chainLandauSymbols_injective n hq he₂ he₃ hqc he₂c he₃c hp
+    exact P.inf_ker_chainLandauSymbols_eq_bot n hq he₂ he₃ hqc he₂c he₃c hp
 
 /-! ### The fields of the top lattice on the tower -/
 
@@ -567,15 +561,23 @@ theorem isIntertwiningMap_translation_complexTopFieldCast (n m : ℕ) :
     Site.cast_add, Site.cast_cast, Site.cast_rfl]
   rfl
 
+/-- **The complex extension of the reading of the top fields is the transport of the complex
+fields** along `cellNum (n + 1) = levelSize n m (n + 1)` (`formCast`,
+`RealForm.eq_extendHom_of_incl`). -/
+theorem extendHom_topFieldCast (n m : ℕ) :
+    (RealForm.pi fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace).extendHom
+        (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.topFieldCast n m) =
+      LinearMap.funLeft ℂ 𝔤ᶜ fun b ↦
+        (b.1, b.2.cast (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)).symm) :=
+  (RealForm.eq_extendHom_of_incl _ _ fun _ ↦ rfl).symm
+
 /-- **The symbol of the reading of the top fields** (Supplement `S-sec:symbols`, "Symbols"): from
 the one-point cells of the top lattice to the cells of the bonds of the level `n + 1` of the tower,
 which have one point too (`L^{n+1-(n+1)} = 1`), the fibres of the complex extension of
-`topFieldCast` are the relabelling `v ↦ v ∘ (d ↦ (d.1, ()))` of the directions.
-
-**Sorried.**  The planned proof: the chart of the level `n + 1` is the cast of the top lattice
-(`towerChart_equiv_apply`, `towerTranslationHom_apply`, `Scales.cellCentreHom_self`, and the offset
-`blockOffset 1 0 = 0`), so the fibre at a plane wave is read on the cell at the origin of both
-charts (`blochFibre`, `RealForm.pi_incl_apply`). -/
+`topFieldCast` are the relabelling `v ↦ v ∘ (d ↦ (d.1, ()))` of the directions: the chart of the
+level `n + 1` is the cast of the top lattice (`towerTranslationHom_apply`,
+`Scales.cellCentreHom_self`), with the offset `0` of the one point of a cell, so that the cell at
+the origin of both charts is read without a phase (`extendHom_topFieldCast`, `blochFibre_apply`). -/
 theorem hasFibreSymbol_complexTopFieldCast (n : ℕ) :
     HasFibreSymbol atTop
       (fun m ↦ (AddAction.FundamentalChart.self
@@ -585,7 +587,25 @@ theorem hasFibreSymbol_complexTopFieldCast (n : ℕ) :
         (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.topFieldCast n m))
       fun _ ↦ LinearMap.funLeft ℂ 𝔤ᶜ
         fun d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) ↦ (d.1, ()) := by
-  sorry
+  refine .of_forall fun m q ↦ LinearMap.ext fun v ↦ funext fun d ↦ ?_
+  dsimp only
+  rw [extendHom_topFieldCast, blochFibre_apply, blochRestrict_apply, LinearMap.funLeft_apply,
+    LinearMap.funLeft_apply]
+  -- the bond at the origin of the cell of the level `n + 1` is the origin of the top lattice
+  have hd : ((P.towerBondChart n m (n + 1) le_rfl).equiv (0, d)).2.cast
+      (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)).symm = 0 := by
+    rw [towerBondChart, FundamentalChart.prodSnd_equiv_apply, towerChart_equiv_apply, map_zero,
+      zero_add, Site.cast_cast, Site.cast_rfl]
+    funext μ
+    have h1 : (d.2 μ : ℕ) < 1 := (d.2 μ).isLt.trans_eq (by rw [Nat.sub_self, pow_zero])
+    simp [blockOffset, Nat.lt_one_iff.1 h1]
+  have hp : (((P.towerBondChart n m (n + 1) le_rfl).equiv (0, d)).1,
+      ((P.towerBondChart n m (n + 1) le_rfl).equiv (0, d)).2.cast
+        (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)).symm) =
+      ((FundamentalChart.self (Site ((P.chainScales n m).cellNum (n + 1)))).prodSnd (Fin 4)).equiv
+        (0, (d.1, ())) :=
+    Prod.ext rfl hd
+  rw [hp, blochWave_apply_equiv, AddChar.map_zero_eq_one, one_smul]
 
 end TopFields
 

@@ -247,7 +247,6 @@ import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.FibreSymbolGram
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
 import CoreLean.WilsonLoop.Core.FieldAverageDomain

@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.ConfigLog
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauSystemOne
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
@@ -192,22 +193,26 @@ theorem eventually_isEquivariantNear_chainLogField [ConnectedSpace G.carrier] :
 
 /-! ### The Landau system of the derivative -/
 
-/-- **`DΦ(0)` solves the constraint** (Supplement `S-lem:top-taylor` (i); Core `def:operators`(i)):
-in the regime, for every step `n + 1`, the average `Q_{n+1}(1)` of the derivative `X = DΦ(0)B`,
-read on the tower, is a fixed multiple of `B`, read on the level `n + 1` (`topFieldCast`).
+/-- **`DΦ(0)` solves the constraint** (Supplement `S-lem:top-taylor` (i), `S-lem:level-lift`(ii):
+`a_{n+1}Q_{n+1}H_{n+1} = id`; Core `def:operators`(i)): in the regime, for every step `n + 1`, the
+average `Q_{n+1}(1)` of the tower of the derivative `X = DΦ(0)B` is `L^{n+1}B`, `B` read on the
+level `n + 1` (`topFieldCast`).  The steps of the tower are normalised by `L²`
+(`seqComp_levelStep`: `Q̃_n(1) ⋯ Q̃_0(1) = L^{2(n+1)}Q_{n+1}(1)`), and `L^{n+1}Q_{n+1}X = B`, which
+gives the factor `L^{2(n+1)}L^{-(n+1)} = L^{n+1}`.
 
-**Sorried.**  The planned proof: `L^{n+1} Q_{n+1}X = B` on the torus
+**Sorried.**  The planned proof: `L^{n+1}Q_{n+1}X = B` on the torus
 (`eventually_smul_levelAverage_fderiv_landauLift`, `Φ` being `landauLift` transported,
 `chainLogField_eq_formCast`), and at `U = 1` the composite `Q̃_n(1) ⋯ Q̃_0(1)` of the steps of the
-tower is the average `levelAverage` of the torus times the factor of the normalisation of the
-levels (`levelStep`: `M^j(1) = 1`, the factors `L²`), which gives `c`; the constant is left
-existential here, and the proof fixes it. -/
+tower is `L^{2(n+1)}` times the average `levelAverage` of the torus (`seqComp_levelStep`,
+`DomainSeq.Qseq_oneC_eq_levelAverage`). -/
 theorem eventually_chainAverageOne_fderiv_chainLogField [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∃ c : ℝ, ∀ᶠ m in atTop,
+    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ᶠ m in atTop,
       ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace,
         P.chainAverageOne n m (WithLp.toLp 2 (fderiv ℝ (P.chainLogField n m) 0 B)) =
-          c • P.topFieldCast n m B := by
+          ((L : ℝ) ^ (n + 1)) • P.topFieldCast n m B := by
+  -- planned input: `L^{n+1}Q_{n+1}DΦ(0)B = B` on the torus
+  have _ := @eventually_smul_levelAverage_fderiv_landauLift
   sorry
 
 /-- **`DΦ(0)` is critical** (Core `prop:fixed-points`; Supplement `S-lem:alias-summability`(i)):
@@ -224,6 +229,8 @@ theorem eventually_chainCriticalityOne_fderiv_chainLogField [ConnectedSpace G.ca
       ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace,
         P.chainCriticalityOne n m (WithLp.toLp 2 (fderiv ℝ (P.chainLogField n m) 0 B)) = 0 := by
+  -- planned input: `⟨∂DΦ(0)B, ∂δ⟩ = 0` for `Q_{n+1}δ = 0`
+  have _ := @curvaturePairing_fderiv_landauLift_eq_zero
   sorry
 
 /-- **`DΦ(0)` is in the Landau gauge of `1`** (Core `def:landau-gauge`, `def:operators`(iii)): in
@@ -231,19 +238,21 @@ the regime, for every step `n + 1`, the derivative `X = DΦ(0)B`, read on the to
 `E₃X = Π'ΔDᵀX = 0` (`chainLandauGaugeOne`) on the tori of the chain of large side.
 
 **Sorried.**  The planned proof: the configurations `U(B)` are in the Landau gauge, and so is the
-derivative of the lift at `0`, `R(1)D^*(1)X = 0` (`LandauLift`: `inLandauGauge_fderiv`), `R` the
-orthogonal projection onto `Δ(ker Q')`; `D^*X ⊥ Δ(ker Q')` iff `ΔD^*X ⊥ ker Q'`, and `ker Q'` is the
-kernel of the coarse gauge average `P_{n+1}(1)` of the tower, so `Π'ΔDᵀX = 0`. -/
+derivative of the lift at `0`, `R(1)D^*(1)X = 0`
+(`RetainedVariational.IsTrivialLandauFamily.inLandauGauge_fderiv`), `R` the orthogonal projection
+onto `Δ(ker Q')`; `D^*X ⊥ Δ(ker Q')` iff `ΔD^*X ⊥ ker Q'`, and `ker Q'` is the kernel of the coarse
+gauge average `P_{n+1}(1)` of the tower, so `Π'ΔDᵀX = 0`. -/
 theorem eventually_chainLandauGaugeOne_fderiv_chainLogField [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ᶠ m in atTop,
       ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace,
         P.chainLandauGaugeOne n m (WithLp.toLp 2 (fderiv ℝ (P.chainLogField n m) 0 B)) = 0 := by
+  -- planned input: the derivative of the Landau-gauge field is in the Landau gauge of `1`
+  have _ := @RetainedVariational.IsTrivialLandauFamily.inLandauGauge_fderiv.{0}
   sorry
 
 /-! ### The Taylor coefficients -/
 
-open scoped LieSpace in
 /-- **The extended derivative `DΦ(0)~` solves a fibre equation with an invertible symbol**
 (Supplement `S-lem:top-taylor` (i): `Φ₁ = a₀A₁ = a₀H_kB`, `H_k = GQ^*(QGQ^*)^{-1}`;
 `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"): in the regime, for every step
@@ -290,7 +299,8 @@ theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier]
   filter_upwards [eventually_chainAverageOne_fderiv_chainLogField,
     eventually_chainCriticalityOne_fderiv_chainLogField,
     eventually_chainLandauGaugeOne_fderiv_chainLogField] with P h₁ h₂ h₃ n
-  obtain ⟨c, hc⟩ := h₁ n
+  have hc := h₁ n
+  generalize (L : ℝ) ^ (n + 1) = c at hc
   obtain ⟨q, hq, hqc, hqper, -⟩ :=
     P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
   obtain ⟨s, hs, hsc, hsper, hsu⟩ := P.exists_hasFibreSymbol_chainLandauGramOne n hq hqc hqper

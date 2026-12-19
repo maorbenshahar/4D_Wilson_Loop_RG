@@ -14,7 +14,8 @@ function of the momentum alone, the same on all the tori.  The fibres compose
 (`IsIntertwiningMap.blochFibre_comp`), so the symbols of the operators which commute with the
 translations do (`HasFibreSymbol.comp`), and so do their inverses (`HasFibreSymbol.ringInverse`,
 `IsIntertwiningMap.blochFibre_ringInverse`); they add (`HasFibreSymbol.add`), scale
-(`HasFibreSymbol.smul`), and the identity has the identity symbol (`HasFibreSymbol.id`).
+(`HasFibreSymbol.smul`) and subtract (`HasFibreSymbol.sub`), and the identity has the identity
+symbol (`HasFibreSymbol.id`).
 
 The symbol comes from the kernel: `HasLimitKernel l c c' T κ` (`Core/TorusStencil.lean`) says that
 eventually the kernel of `T m` in the charts (`Representation.chartKernel`) is `κ` at the
@@ -33,7 +34,7 @@ continuous function of the momentum (`continuous_kernelSymbol`), periodic modulo
 ## Main statements
 
 * `HasFibreSymbol.id`, `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse`, `HasFibreSymbol.add`,
-  `HasFibreSymbol.smul`.
+  `HasFibreSymbol.smul`, `HasFibreSymbol.sub`.
 * `HasFibreSymbol.comp_funLeft_snd`, `HasFibreSymbol.funLeft_comp`: the symbols of the fields
   with components `ι × X`, read on the fields on `X`.
 * `HasLimitKernel.hasFibreSymbol`: a finitely supported limit kernel gives a fibre symbol.
@@ -171,6 +172,13 @@ theorem HasFibreSymbol.smul {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
     (a : ℂ) : HasFibreSymbol l c c' (fun m ↦ a • T m) fun p ↦ a • s p := by
   filter_upwards [h] with m hm q
   rw [blochFibre_smul, hm]
+
+/-- **Symbols subtract** (`HasFibreSymbol.add`, `HasFibreSymbol.smul`). -/
+theorem HasFibreSymbol.sub {T T' : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
+    {s s' : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
+    (h' : HasFibreSymbol l c c' T' s') :
+    HasFibreSymbol l c c' (fun m ↦ T m - T' m) fun p ↦ s p - s' p := by
+  simpa only [sub_eq_add_neg, neg_one_smul] using h.add (h'.smul (-1))
 
 section Components
 

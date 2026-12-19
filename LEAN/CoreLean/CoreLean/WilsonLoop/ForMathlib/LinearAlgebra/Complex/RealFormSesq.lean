@@ -48,6 +48,9 @@ adjoint of the extension of a real map is the extension of its adjoint
   involution reversing composition; `RealForm.isUnit_adjoint_iff`, `RealForm.adjoint_ringInverse`:
   it commutes with the inverse.
 * `RealForm.ker_adjoint_comp_self`: `T*T` and `T` have the same kernel;
+  `RealForm.sesqExtend_adjoint_comp_self_apply`: `b(x, T^*T x) = ‖T x‖²`;
+  `RealForm.ker_adjoint_comp_self_add_add`: the Gram operator `Σ_i T_i^*T_i` of three maps has
+  their joint kernel;
   `RealForm.injective_adjoint_of_surjective`: the adjoint of a surjective map is injective.
 * `RealForm.sesqExtend_piLp_inner`: on the functions with values in a real form, the extension of
   the inner product of `PiLp 2` is the sum over the points of the extended inner product
@@ -349,6 +352,42 @@ theorem injective_adjoint_of_surjective {T : V →ₗ[ℂ] V'} (hT : Function.Su
   have h := e.isAdjointPair_adjoint e' T x (T x)
   rw [hy, map_zero] at h
   exact e'.sesqExtend_inner_self_eq_zero.1 h
+
+variable {E₁ E₂ E₃ V₁ V₂ V₃ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℝ E₁]
+  [FiniteDimensional ℝ E₁] [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂]
+  [FiniteDimensional ℝ E₂] [NormedAddCommGroup E₃] [InnerProductSpace ℝ E₃]
+  [FiniteDimensional ℝ E₃] [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup V₂] [Module ℂ V₂]
+  [AddCommGroup V₃] [Module ℂ V₃] (e₁ : RealForm E₁ V₁) (e₂ : RealForm E₂ V₂)
+  (e₃ : RealForm E₃ V₃)
+
+/-- **`b(x, T^*T x)` is the squared norm of `T x`**: `b'(T x, T x) = |ℜ T x|² + |ℑ T x|²`
+(`isAdjointPair_adjoint`, `sesqExtend_inner_self`). -/
+theorem sesqExtend_adjoint_comp_self_apply (T : V →ₗ[ℂ] V₁) (x : V) :
+    e.sesqExtend (innerₗ E) x (e.adjoint e₁ T (T x)) =
+      (‖e₁.reHom (T x)‖ ^ 2 + ‖e₁.imHom (T x)‖ ^ 2 : ℝ) := by
+  rw [← e.isAdjointPair_adjoint e₁ T, sesqExtend_inner_self]
+
+/-- **`T₁^*T₁ + T₂^*T₂ + T₃^*T₃` has the joint kernel of the `T_i`** (the normal equations of the
+system `T₁x = T₂x = T₃x = 0`): `b(x, Σ_i T_i^*T_i x) = Σ_i ‖T_i x‖²`
+(`sesqExtend_adjoint_comp_self_apply`) vanishes only if every term does
+(`sesqExtend_inner_self_eq_zero`). -/
+theorem ker_adjoint_comp_self_add_add (T₁ : V →ₗ[ℂ] V₁) (T₂ : V →ₗ[ℂ] V₂) (T₃ : V →ₗ[ℂ] V₃) :
+    LinearMap.ker (e.adjoint e₁ T₁ ∘ₗ T₁ + e.adjoint e₂ T₂ ∘ₗ T₂ + e.adjoint e₃ T₃ ∘ₗ T₃) =
+      LinearMap.ker T₁ ⊓ LinearMap.ker T₂ ⊓ LinearMap.ker T₃ := by
+  refine le_antisymm (fun x hx ↦ ?_) fun x hx ↦ by
+    simp_all [Submodule.mem_inf, LinearMap.mem_ker]
+  rw [LinearMap.mem_ker] at hx
+  have h := congrArg (e.sesqExtend (innerₗ E) x) hx
+  simp only [LinearMap.add_apply, LinearMap.comp_apply, map_add, map_zero,
+    sesqExtend_adjoint_comp_self_apply, ← Complex.ofReal_add, Complex.ofReal_eq_zero] at h
+  refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2
+    ⟨LinearMap.mem_ker.2 (e₁.sesqExtend_inner_self_eq_zero.1 ?_),
+      LinearMap.mem_ker.2 (e₂.sesqExtend_inner_self_eq_zero.1 ?_)⟩,
+    LinearMap.mem_ker.2 (e₃.sesqExtend_inner_self_eq_zero.1 ?_)⟩ <;>
+  rw [sesqExtend_inner_self, Complex.ofReal_eq_zero] <;>
+  nlinarith [sq_nonneg ‖e₁.reHom (T₁ x)‖, sq_nonneg ‖e₁.imHom (T₁ x)‖,
+    sq_nonneg ‖e₂.reHom (T₂ x)‖, sq_nonneg ‖e₂.imHom (T₂ x)‖,
+    sq_nonneg ‖e₃.reHom (T₃ x)‖, sq_nonneg ‖e₃.imHom (T₃ x)‖]
 
 end Inner
 

@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAdjoint
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 
 /-!
 # The fibre symbol of the transpose of an operator
@@ -18,12 +19,17 @@ If both commute with the translations, their Bloch fibres at the plane wave of `
 adjoint for the extended inner products of the cells
 (`Representation.IsIntertwiningMap.isAdjointPair_blochFibre`).  So if the extensions of `T_m`
 have the fibre symbol `s`, those of `T_mᵀ` have the symbol `p ↦ s(p)^*`, the adjoint of `s(p)` for
-the extended inner products of the cells (`RealForm.adjoint`, `HasFibreSymbol.adjoint`).
+the extended inner products of the cells (`RealForm.adjoint`, `HasFibreSymbol.adjoint`), and those
+of `T_mᵀ F_m` the symbol `t(p)^* f(p)` (`HasFibreSymbol.adjoint_comp`): the symbols of the normal
+equations `(Σ_i E_iᵀE_i) X = Σ_i E_iᵀF_i` of a system of equations `E_i X = F_i`, whose kernel is
+the joint kernel of the `E_i` (`RealForm.ker_adjoint_comp_self_add_add`): "inverses, projections,
+and Schur complements are taken fibrewise".
 
 ## Main statements
 
 * `AddChar.mul_conj_apply`: the values of a character of a finite group are unitary.
 * `HasFibreSymbol.adjoint`: the symbol of the transposes is the adjoint of the symbol.
+* `HasFibreSymbol.adjoint_comp`: the symbol of `Tᵀ F` is `t(p)^* f(p)`.
 
 ## References
 
@@ -87,5 +93,45 @@ theorem HasFibreSymbol.adjoint (e₀ : RealForm E₀ V₀) (e₀' : RealForm E�
   rw [← RealForm.sesqExtend_piLp_inner, ← RealForm.sesqExtend_piLp_inner]
   exact RealForm.isAdjointPair_extendHom _ _ fun a c ↦ by
     simp [LinearMap.adjoint_inner_right]
+
+section Comp
+
+variable {D'' E₀'' U₀ : Type*} [Fintype D''] [NormedAddCommGroup E₀''] [InnerProductSpace ℝ E₀'']
+  [FiniteDimensional ℝ E₀''] [AddCommGroup U₀] [Module ℂ U₀] {Z : ι → Type*} [∀ m, Fintype (Z m)]
+  [∀ m, AddAction (Fin d → ZMod (K m)) (Z m)]
+
+omit [Fintype D] [FiniteDimensional ℝ E₀] [∀ m, Fintype (X m)] in
+/-- **The symbol of `Tᵀ F` is `t(p)^* f(p)`** (Supplement `S-sec:symbols`, "Symbols"): for real
+operators `T_m`, `F_m` between the `ℓ²` fields of the tori commuting with the translations, whose
+complex extensions have the symbols `t`, `f`, the complex extension of `T_mᵀ F_m` has the symbol
+`t(p)^* f(p)`, the adjoint for the extended inner products of the cells (`HasFibreSymbol.adjoint`,
+`HasFibreSymbol.comp`). -/
+theorem HasFibreSymbol.adjoint_comp (e₀ : RealForm E₀ V₀) (e₀' : RealForm E₀' W₀)
+    (e₀'' : RealForm E₀'' U₀) {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m)}
+    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m)}
+    {c'' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D'' (Z m)}
+    {T : ∀ m, (PiLp 2 fun _ : Y m ↦ E₀') →ₗ[ℝ] (PiLp 2 fun _ : Z m ↦ E₀'')}
+    {F : ∀ m, (PiLp 2 fun _ : X m ↦ E₀) →ₗ[ℝ] (PiLp 2 fun _ : Z m ↦ E₀'')}
+    {t : EuclideanSpace ℝ (Fin d) → (D' → W₀) →ₗ[ℂ] (D'' → U₀)}
+    {f : EuclideanSpace ℝ (Fin d) → (D → V₀) →ₗ[ℂ] (D'' → U₀)}
+    (ht : HasFibreSymbol l c' c'' (fun m ↦
+      (RealForm.piLp (fun _ ↦ e₀') 2).extendHom (RealForm.piLp (fun _ ↦ e₀'') 2) (T m)) t)
+    (hf : HasFibreSymbol l c c'' (fun m ↦
+      (RealForm.piLp (fun _ ↦ e₀) 2).extendHom (RealForm.piLp (fun _ ↦ e₀'') 2) (F m)) f)
+    (hT : ∀ᶠ m in l, (translationL2 ℝ E₀' (Fin d → ZMod (K m)) (Y m)).IsIntertwiningMap
+      (translationL2 ℝ E₀'' (Fin d → ZMod (K m)) (Z m)) (T m))
+    (hF : ∀ᶠ m in l, (translationL2 ℝ E₀ (Fin d → ZMod (K m)) (X m)).IsIntertwiningMap
+      (translationL2 ℝ E₀'' (Fin d → ZMod (K m)) (Z m)) (F m)) :
+    HasFibreSymbol l c c' (fun m ↦
+      (RealForm.piLp (fun _ ↦ e₀) 2).extendHom (RealForm.piLp (fun _ ↦ e₀') 2)
+        ((T m).adjoint ∘ₗ F m))
+      fun p ↦ (RealForm.piLp (fun _ : D' ↦ e₀') 2).adjoint (RealForm.piLp (fun _ : D'' ↦ e₀'') 2)
+        (t p) ∘ₗ f p := by
+  have hTa := ht.adjoint e₀' e₀'' (hT.mono fun _ h ↦ h.extendHom_translationL2 e₀' e₀'')
+    (hT.mono fun _ h ↦ h.extendHom_adjoint_translationL2 e₀' e₀'')
+  simpa only [← RealForm.extendHom_comp] using
+    hf.comp hTa (hF.mono fun _ h ↦ h.extendHom_translationL2 e₀ e₀'')
+
+end Comp
 
 end CoreLean.WilsonLoop
