@@ -29,9 +29,10 @@ configurations through `1`, real analytic along real families
   `analyticAt_unitTransportLin_comp`: the transports `V(y, x)` and their linear parts `B̃(y, x)`
   are analytic where the transports are holomorphic means (`RelativeAverage.GoodAt`).
 * `CoreLean.WilsonLoop.analyticAt_unitGaugeForm_comp`: so is `𝐆^{(2)}` at analytic arguments.
-* `CoreLean.WilsonLoop.analyticAt_unitQ_comp`, `analyticAt_unitH_comp`,
-  `analyticAt_unitProj_comp`: `Q̃`, `h` and `C` at analytic arguments are analytic where the loops
-  lie strictly inside the ball and the maps `L q_c` are invertible.
+* `CoreLean.WilsonLoop.analyticAt_unitQ_comp`, `analyticAt_unitQ_apply_comp`,
+  `analyticAt_unitH_comp`, `analyticAt_unitH_comp_of_apply`, `analyticAt_unitProj_comp`: `Q̃`, `h`
+  and `C` at analytic arguments are analytic where the loops lie strictly inside the ball and the
+  maps `L q_c` are invertible, at the bonds which they read.
 * `CoreLean.WilsonLoop.analyticAt_unitC2Bilin_comp`: so is the polar form of `C̃^{(2)}`.
 * `CoreLean.WilsonLoop.isUnit_smul_unitQc_one`: at the trivial configuration the maps `L q_c` are
   invertible.
@@ -129,32 +130,46 @@ theorem analyticAt_unitGaugeForm_comp
   simp only [← ntrL_apply]
   exact (ntrL.analyticAt _).comp ((hT.clm_apply hB).fun_mul (hT.clm_apply hB'))
 
+/-- **A value of `Q̃` is analytic in the configuration** (Core, `lem:unit-average-bond`(i)): along a
+family of configurations with values analytic at `p₀`, at whose value at `p₀` the loops of the
+bond `(μ, y)` lie strictly inside the ball of radius `r ≤ 1`, `p ↦ Q̃(B(p))(μ, y)` formed with
+`V(p)` is analytic at `p₀` for analytic `B`, for odd `L`
+(`analyticAt_fderiv_unitAvgLog_apply_comp`). -/
+theorem analyticAt_unitQ_apply_comp [NeZero m] (hL : Odd L) (hr : r ≤ 1)
+    (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀)
+    {μ : Fin 4} {y : Site m} (hV₀ : (V p₀).AvgLoopsLtAt r L μ y) {B : E → Form1 N (L * m)}
+    (hB : AnalyticAt ℂ B p₀) :
+    AnalyticAt ℂ (fun p ↦ unitQ r L (V p) (B p) μ y) p₀ := by
+  simp only [unitQ_apply]
+  exact ((analyticAt_fderiv_unitAvgLog_apply_comp hL hr hV hV₀).clm_apply hB).fun_const_smul
+
 /-- **`Q̃` is analytic in the configuration** (Core, `lem:unit-average-bond`(i)): along a family of
 configurations with values analytic at `p₀`, at whose value at `p₀` the loops of every bond lie
 strictly inside the ball of radius `r ≤ 1`, `p ↦ Q̃(B(p))` formed with `V(p)` is analytic at `p₀`
-for analytic `B`, for odd `L` (`analyticAt_fderiv_unitAvgLog_apply_comp`). -/
+for analytic `B`, for odd `L` (`analyticAt_unitQ_apply_comp`). -/
 theorem analyticAt_unitQ_comp [NeZero m] (hL : Odd L) (hr : r ≤ 1)
     (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ)) p₀)
     (hV₀ : ∀ μ y, (V p₀).AvgLoopsLtAt r L μ y) {B : E → Form1 N (L * m)}
     (hB : AnalyticAt ℂ B p₀) :
-    AnalyticAt ℂ (fun p ↦ unitQ r L (V p) (B p)) p₀ := by
-  refine analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun y ↦ ?_
-  simp only [unitQ_apply]
-  exact ((analyticAt_fderiv_unitAvgLog_apply_comp hL hr hV (hV₀ μ y)).clm_apply hB).fun_const_smul
+    AnalyticAt ℂ (fun p ↦ unitQ r L (V p) (B p)) p₀ :=
+  analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun y ↦
+    analyticAt_unitQ_apply_comp hL hr hV (hV₀ μ y) hB
 
-/-- **`h` is analytic in the configuration** (Core, `def:unit-average`(ii),
-`lem:unit-average-bond`(i)): along a family of configurations with values analytic at `p₀`, at
-whose value at `p₀` the loops of the bonds `c ∈ cs` lie strictly inside the ball of radius `r ≤ 1`
-and the maps `L q_c` are invertible, `p ↦ h(μ(p))` formed with `V(p)` is analytic at `p₀` for
-analytic `μ`, for odd `L`: the inverses of an analytic family of invertible maps are analytic
+/-- **`h` is analytic in the configuration**, from the values of its argument at the bonds of `cs`
+(Core, `def:unit-average`(ii), `lem:unit-average-bond`(i)): along a family of configurations with
+values analytic at `p₀`, at whose value at `p₀` the loops of the bonds `c ∈ cs` lie strictly inside
+the ball of radius `r ≤ 1` and the maps `L q_c` are invertible, `p ↦ h(μ(p))` formed with `V(p)` is
+analytic at `p₀` if the values `μ(p)(c)`, `c ∈ cs`, are, for odd `L`: `h` reads `μ` at the bonds of
+`cs` only, and the inverses of an analytic family of invertible maps are analytic
 (`analyticAt_inverse`, `analyticAt_smul_unitQc_comp`). -/
-theorem analyticAt_unitH_comp [NeZero m] (hL : Odd L) (hr : r ≤ 1)
+theorem analyticAt_unitH_comp_of_apply [NeZero m] (hL : Odd L) (hr : r ≤ 1)
     (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ)) p₀)
     {cs : Finset (Fin 4 × Site m)} (hV₀ : ∀ c ∈ cs, (V p₀).AvgLoopsLtAt r L c.1 c.2)
     (hq : ∀ c ∈ cs, IsUnit ((L : ℂ) • unitQc r L (V p₀) c)) {μ : E → Form1 N m}
-    (hμ : AnalyticAt ℂ μ p₀) :
+    (hμ : ∀ c ∈ cs, AnalyticAt ℂ (fun p ↦ μ p c.1 c.2) p₀) :
     AnalyticAt ℂ (fun p ↦ unitH r L (V p) cs (μ p)) p₀ := by
   simp only [unitH_apply]
   refine Finset.analyticAt_fun_sum _ fun c hc ↦ ?_
@@ -162,25 +177,39 @@ theorem analyticAt_unitH_comp [NeZero m] (hL : Odd L) (hr : r ≤ 1)
   have hi := analyticAt_inverse (𝕜 := ℂ) u
   rw [hu] at hi
   have hinv := hi.comp_of_eq (analyticAt_smul_unitQc_comp hL hr hV (hV₀ c hc)) rfl
-  have hμc : AnalyticAt ℂ (fun p ↦ μ p c.1 c.2) p₀ :=
-    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site m ↦ Matrix (Fin N) (Fin N) ℂ) c.2).comp
-      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 ↦ Site m → Matrix (Fin N) (Fin N) ℂ)
-        c.1)).analyticAt _ |>.comp hμ
-  exact ((Form1.single (unitCentralBond L c)).analyticAt _).comp (hinv.clm_apply hμc)
+  exact ((Form1.single (unitCentralBond L c)).analyticAt _).comp (hinv.clm_apply (hμ c hc))
 
-/-- **`C = 1 - h L Q̃` is analytic in the configuration** (Core, `def:unit-average`(iii)): under the
-hypotheses of `analyticAt_unitQ_comp` and `analyticAt_unitH_comp`, `p ↦ C(B(p))` formed with `V(p)`
-is analytic at `p₀` for analytic `B`. -/
+/-- **`h` is analytic in the configuration** (Core, `def:unit-average`(ii),
+`lem:unit-average-bond`(i)): along a family of configurations with values analytic at `p₀`, at
+whose value at `p₀` the loops of the bonds `c ∈ cs` lie strictly inside the ball of radius `r ≤ 1`
+and the maps `L q_c` are invertible, `p ↦ h(μ(p))` formed with `V(p)` is analytic at `p₀` for
+analytic `μ`, for odd `L` (`analyticAt_unitH_comp_of_apply`). -/
+theorem analyticAt_unitH_comp [NeZero m] (hL : Odd L) (hr : r ≤ 1)
+    (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀)
+    {cs : Finset (Fin 4 × Site m)} (hV₀ : ∀ c ∈ cs, (V p₀).AvgLoopsLtAt r L c.1 c.2)
+    (hq : ∀ c ∈ cs, IsUnit ((L : ℂ) • unitQc r L (V p₀) c)) {μ : E → Form1 N m}
+    (hμ : AnalyticAt ℂ μ p₀) :
+    AnalyticAt ℂ (fun p ↦ unitH r L (V p) cs (μ p)) p₀ :=
+  analyticAt_unitH_comp_of_apply hL hr hV hV₀ hq fun c _ ↦
+    analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hμ c.1) c.2
+
+/-- **`C = 1 - h L Q̃` is analytic in the configuration** (Core, `def:unit-average`(iii)): along a
+family of configurations with values analytic at `p₀`, at whose value at `p₀` the loops of the
+bonds `c ∈ cs` lie strictly inside the ball of radius `r ≤ 1` and the maps `L q_c` are invertible,
+`p ↦ C(B(p))` formed with `V(p)` is analytic at `p₀` for analytic `B`, for odd `L`: `h` reads
+`L Q̃ B` at the bonds of `cs` only (`analyticAt_unitH_comp_of_apply`,
+`analyticAt_unitQ_apply_comp`). -/
 theorem analyticAt_unitProj_comp [NeZero m] (hL : Odd L) (hr : r ≤ 1)
     (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ)) p₀)
-    (hV₀ : ∀ μ y, (V p₀).AvgLoopsLtAt r L μ y) {cs : Finset (Fin 4 × Site m)}
+    {cs : Finset (Fin 4 × Site m)} (hV₀ : ∀ c ∈ cs, (V p₀).AvgLoopsLtAt r L c.1 c.2)
     (hq : ∀ c ∈ cs, IsUnit ((L : ℂ) • unitQc r L (V p₀) c)) {B : E → Form1 N (L * m)}
     (hB : AnalyticAt ℂ B p₀) :
     AnalyticAt ℂ (fun p ↦ unitProj r L (V p) cs (B p)) p₀ := by
   simp only [unitProj_apply]
-  exact hB.sub (analyticAt_unitH_comp hL hr hV (fun c _ ↦ hV₀ c.1 c.2) hq
-    ((analyticAt_unitQ_comp hL hr hV hV₀ hB).fun_const_smul))
+  exact hB.sub (analyticAt_unitH_comp_of_apply hL hr hV hV₀ hq fun c hc ↦
+    (analyticAt_unitQ_apply_comp hL hr hV (hV₀ c hc) hB).fun_const_smul (c := (L : ℂ)))
 
 /-- **`C̃^{(2)}` is analytic in the configuration** (Core, `lem:unit-average-bond`(i): the
 holomorphy of `C̃`): along a family of configurations with values analytic at `p₀`, at whose value
@@ -258,7 +287,8 @@ theorem analyticAt_unitProj_unitConfig_complex (hL : Odd L) (hm : 2 ≤ m) (hr :
   have : NeZero m := ⟨by omega⟩
   obtain ⟨hV, hloops, hq⟩ := analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc
     (e := e) hL hm hr hr₁ hn hU h1
-  exact analyticAt_unitProj_comp hL hr₁ hV hloops (fun c _ ↦ hq c) analyticAt_const
+  exact analyticAt_unitProj_comp hL hr₁ hV (fun c _ ↦ hloops c.1 c.2) (fun c _ ↦ hq c)
+    analyticAt_const
 
 /-- **At the average `V^{(n)}` of a real family through `1`, `C B` is real analytic** (Core,
 `def:unit-average`(iii); Supplement `S-prop:current-terms`(d)), for odd `L`, `2 ≤ m` and

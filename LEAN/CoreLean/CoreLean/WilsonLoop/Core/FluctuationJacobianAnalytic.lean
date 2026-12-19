@@ -1,6 +1,9 @@
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
+import CoreLean.WilsonLoop.Core.LieFormAnalytic
 import CoreLean.WilsonLoop.Core.NearTrivialOpen
+import CoreLean.WilsonLoop.Core.UnitFixedPointGerm
+import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 
 /-!
 # The Jacobian of the coordinates of the fluctuation is analytic
@@ -57,6 +60,7 @@ open _root_.CoreLean.GaugeGroup
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput} {m : ℕ}
   {r : ℝ} {L : ℕ} [NeZero (L * m)] {S : CoordinateSets L m}
 
+omit [CompactSpace G.carrier] in
 /-- **The coordinates `B'_W(B̃)` of the fluctuation are jointly real analytic** (derived; not
 stated in the Core; from Core `eq:fluctuation-coordinates`, `thm:fluctuation-coordinates`,
 `lem:unit-average-bond`(i), `prop:unit-linearising`(ii)): along a real analytic family `V` of gauge
@@ -64,20 +68,16 @@ fields which form a setting of the coordinates near `p₀`, for `a_8` with
 `(2 + 4L³C_ul) a_8 ≤ a_7` and a fluctuation `B̃₀` with `‖B̃₀‖_∞ < a_8`,
 `(p, B̃) ↦ B'_{V(p)}(B̃) = C B̃ - h D̃(C B̃)` (`linearisedForm`) is real analytic at `(p₀, B̃₀)`.
 
-Planned proof, in the matrix coordinates `X` of the configurations (`Config.ofForm`) and the
-forms `Z`, at the values `X₀` of `V(p₀)` and `Z₀ = B̃₀` extended by zero:
+The proof is in the matrix coordinates `X` of the configurations (`Config.ofForm`) and the forms
+`Z`, at the values `X₀` of `V(p₀)` and `Z₀ = B̃₀` extended by zero:
 * `C` and `h` are holomorphic in `(X, Z)` at `(X₀, Z₀)` (`analyticAt_unitProj_comp`,
-  `analyticAt_unitH_comp`), with the hypotheses at the base point only, and at the bonds of `𝖼'`
-  only, which is what a setting gives (`IsCoordinateSetting.avgLoopsLtAt`,
-  `IsCoordinateSetting.isUnit_unitQc`); `analyticAt_unitProj_comp` asks the loops of every bond
-  and needs a variant which asks them at the bonds of `𝖼'`;
-* at each `c ∈ 𝖼'`, `D̃(C Z)(c)` has a holomorphic germ at `(X₀, Z₀)`, by the analytic implicit
-  function theorem at that point for the map `Φ_c`: `Φ_c` is analytic there from the hypothesis
-  of `lem:unit-average-bond` at the base (`analyticAt_unitFixedMap_comp`), with
-  `‖∂_z Φ_c‖ ≤ 1/2` at its fixed point, which lies inside the ball (`lipschitzOnWith_unitFixedMap`,
-  `norm_unitD_apply_lt`).  The germ is a fixed point of `Φ_c` near `D̃(C Z₀)(c)`, so it is `D̃`
-  wherever the hypothesis holds, by the uniqueness of `lem:unit-average-bond`(iii)
-  (`unitD_apply_eq_of_le`): along the real family, at every `V(p)` with `p` near `p₀` (`hS`);
+  `analyticAt_unitH_comp_of_apply`), with the hypotheses at the base point and at the bonds of `𝖼'`
+  only, which a setting gives (`IsCoordinateSetting.avgLoopsLtAt`,
+  `IsCoordinateSetting.isUnit_unitQc`);
+* at each `c ∈ 𝖼'`, `D̃(C Z)(c)` has a holomorphic germ at `(X₀, Z₀)`, equal to `D̃` wherever the
+  hypothesis of `lem:unit-average-bond` holds (`exists_analyticAt_unitD_apply_eq`: the analytic
+  implicit function theorem for `Φ_c` at the single point, and the uniqueness of its fixed point);
+  along the real family the hypothesis holds at every `V(p)` with `p` near `p₀` (`hS`);
 * `B' = C B̃ - h D̃(C B̃)` reads `D̃` at the bonds of `𝖼'` only, so near `(p₀, B̃₀)` it is the
   holomorphic function of `(X, Z)` built from the germs, at the real point `(toForm V(p), B̃)`.
 
@@ -93,10 +93,63 @@ theorem IsCoordinateSetting.analyticAt_linearisedForm (hr : G.IsLogRadius r) (hL
     {B₀ : S.starBonds → LieSpace hG} (hB₀ : ‖lieForm hG S.starBonds B₀‖ < a₈) :
     AnalyticAt ℝ (fun q : E × (S.starBonds → LieSpace hG) ↦
       linearisedForm hG r L S (V q.1).toConfig q.2) (p₀, B₀) := by
-  -- the hypothesis of `lem:unit-average-bond` near the base, with a larger radius (the
-  -- alternative route through `analyticOnNhd_unitD_apply_comp`)
-  have _ := @IsNearTrivialWith.eventually_ofForm
-  sorry
+  have : NeZero m := ⟨by omega⟩
+  have hS₀ := hS.self_of_nhds
+  have ha₇ := unitFixedRadius_pos hr.pos hL.pos
+  -- the complex coordinates `(X, Z)`, at `(X₀, Z₀)`: the values of `V(p₀)` and `B̃₀`
+  set X₀ := Config.toForm (V p₀).toConfig
+  set Z₀ := lieForm hG S.starBonds B₀
+  have hofForm : Config.ofForm X₀ = (V p₀).toConfig := Config.ofForm_toForm _
+  have hW : ∀ σ w, AnalyticAt ℂ (fun q : Form1 N (L * m) × Form1 N (L * m) ↦
+      ((Config.ofForm q.1 σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ))
+      (X₀, Z₀) := fun σ w ↦
+    (Config.analyticAt_ofForm_apply_toForm _ σ w).comp_of_eq analyticAt_fst rfl
+  have hloops : ∀ c ∈ S.coarse, (Config.ofForm X₀).AvgLoopsLtAt r L c.1 c.2 := fun c hc ↦ by
+    rw [hofForm]
+    exact hS₀.avgLoopsLtAt hr hL (by omega) hc
+  have hunit : ∀ c ∈ S.coarse, IsUnit ((L : ℂ) • unitQc r L (Config.ofForm X₀) c) :=
+    fun c hc ↦ by
+      rw [hofForm]
+      exact hS₀.isUnit_unitQc hr hL (by omega) hc
+  -- `C Z`, holomorphic in `(X, Z)`
+  have hY : AnalyticAt ℂ (fun q : Form1 N (L * m) × Form1 N (L * m) ↦
+      unitProj r L (Config.ofForm q.1) S.coarse q.2) (X₀, Z₀) :=
+    analyticAt_unitProj_comp hL hr.lt_one.le hW hloops hunit analyticAt_snd
+  have hY₀ : ∀ c, blockNorm L c (unitProj r L (Config.ofForm X₀) S.coarse Z₀) <
+      unitFixedRadius r L := fun c ↦ by
+    rw [hofForm]
+    exact (blockNorm_le_norm c _).trans_lt ((hS₀.norm_unitProj_le_unitFixedRadius_div_two hr hL
+      (by omega) ha₈ hB₀.le).trans_lt (half_lt_self ha₇))
+  -- the germs of `D̃(C Z)(c)`, `c ∈ 𝖼'`
+  have hgerm : ∀ c ∈ S.coarse, ∃ g : Form1 N (L * m) × Form1 N (L * m) → Matrix (Fin N) (Fin N) ℂ,
+      AnalyticAt ℂ g (X₀, Z₀) ∧ ∀ᶠ q in 𝓝 (X₀, Z₀),
+        (∃ (u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N (L * m)),
+          IsNearTrivialWith L G (Config.ofForm q.1) c (unitNearRadius r L) u A) →
+        unitD r L (Config.ofForm q.1) (unitProj r L (Config.ofForm q.1) S.coarse q.2) c.1 c.2 =
+          g q := fun c hc ↦ by
+    obtain ⟨u, A, h⟩ := hS₀.near c hc
+    exact exists_analyticAt_unitD_apply_eq hr hL (by omega) hW hY (by rwa [hofForm]) (hY₀ c)
+  choose! g hg hgeq using hgerm
+  -- `B' = C Z - h D̃(C Z)`, holomorphic in `(X, Z)` with the germs in the place of `D̃`
+  have hF : AnalyticAt ℂ (fun q : Form1 N (L * m) × Form1 N (L * m) ↦
+      unitProj r L (Config.ofForm q.1) S.coarse q.2 -
+        unitH r L (Config.ofForm q.1) S.coarse (fun μ y ↦ g (μ, y) q)) (X₀, Z₀) :=
+    hY.sub (analyticAt_unitH_comp_of_apply hL hr.lt_one.le hW hloops hunit hg)
+  -- the real point `(toForm V(p), B̃)`
+  have hι : AnalyticAt ℝ (fun q : E × (S.starBonds → LieSpace hG) ↦
+      (Config.toForm (V q.1).toConfig, lieForm hG S.starBonds q.2)) (p₀, B₀) :=
+    ((Config.analyticAt_toForm_comp hV).comp_of_eq analyticAt_fst rfl).prod analyticAt_snd.lieForm
+  refine ((hF.restrictScalars (𝕜 := ℝ)).comp_of_eq hι rfl).congr ?_
+  have hS' := (continuousAt_fst (p := (p₀, B₀))).eventually hS
+  have hg' : ∀ c ∈ S.coarse, ∀ᶠ q in 𝓝 (p₀, B₀), _ := fun c hc ↦ hι.continuousAt.eventually
+    (hgeq c hc)
+  filter_upwards [hS', (Finset.eventually_all S.coarse).2 hg'] with q hq hqg
+  simp only [Function.comp_apply, Config.ofForm_toForm, linearisedForm, unitLinearising]
+  congr 1
+  refine unitH_congr fun c hc ↦ ?_
+  have hc' := hqg c hc (by rw [Config.ofForm_toForm]; exact hq.near c hc)
+  rw [Config.ofForm_toForm] at hc'
+  exact hc'.symm
 
 /-- **The Jacobian of the coordinates of the fluctuation is jointly real analytic** (derived; not
 stated in the Core; from Core `eq:jacobian`, `thm:fluctuation-coordinates`(iii),

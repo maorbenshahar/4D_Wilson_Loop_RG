@@ -870,6 +870,7 @@ import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
 import CoreLean.WilsonLoop.Core.UnitDataDilation
 import CoreLean.WilsonLoop.Core.UnitDataTranslation
+import CoreLean.WilsonLoop.Core.UnitFixedPointGerm
 import CoreLean.WilsonLoop.Core.UnitForm
 import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 import CoreLean.WilsonLoop.Core.UnitFormBridge
