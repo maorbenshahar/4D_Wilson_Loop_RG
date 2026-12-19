@@ -37,6 +37,8 @@ reading of `a` on `T^{(i)}`.
   bonds, and under a lifted translation, read as the translation by the centre.
 * `ZeroCouplingSetting.eventually_levelLandauConfig_add_centre`: `U^L_{j+1}(B)` is invariant
   under the lifts of the translations which fix `B`.
+* `ZeroCouplingSetting.levelBlochCurrentTerm_gauge_of_add_centre`: `𝒥^{(j)}_𝒪` is invariant under
+  the gauge transformations whose conjugations are invariant under the lifts of `T_p`.
 * `ZeroCouplingSetting.eventually_levelLandauConfig_logField_gauge`: **the configuration of the
   level in the Landau gauge is covariant under the gauge transformations of the level**.
 * `ZeroCouplingSetting.eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm`: **the terms
@@ -144,6 +146,36 @@ theorem adHom_ups_towerTranslationHom {n m : ℕ} {H : Type*} [AddCommGroup H]
   rw [AddMonoidHom.comp_apply, towerTranslationHom_eq_towerCentreHom,
     Scales.ups_add_towerCentreHom _ _ _ hi, Site.cast_add, Scales.cast_towerCentreHom_zero]
   exact hu t ht _
+
+/-- **The term of the current on a block is invariant under the gauge transformations with values
+in `G` whose conjugations commute with the lifts of `T_p`** (Supplement `S-prop:current-total`,
+"The lift": "invariant under the gauge transformations with values in `G`", on the cosets those
+which commute with `T_p`): for a gauge transformation `u` of the fine lattice whose conjugations
+`Ad_u` are invariant under the fine translations by the centres of the cells of `φ(ker ψ₀)`, at a
+configuration `U` whose steps up to `j + 1` read means and whose step `j` is in the domain of its
+form, `𝒥^{(j)}_O(U^u) = 𝒥^{(j)}_O(U)`, the translations of `T^{(n+1)}` being read on the levels
+through `φ` (`levelBlochCurrentTerm_gauge`, `levelBlochLogNormalisation_gauge_of_add_centre`,
+`adHom_ups_towerTranslationHom`). -/
+theorem levelBlochCurrentTerm_gauge_of_add_centre {n m j : ℕ} (hj : j ≤ n) {H : Type*}
+    [AddCommGroup H] [Fintype H] (φ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
+    (ψ₀ : AddChar H ℂ) {u : Site (P.chainScales n m).size → G.carrier}
+    (hu : ∀ t ∈ ψ₀.ker, ∀ z, LieSpace.adHom G.lieInput_of_compactSpace
+      (u (z + ((P.chainScales n m).cells (n + 1)
+        (P.succ_le_chainScales_k m (Fin.last n))).centre (φ t))) =
+        LieSpace.adHom G.lieInput_of_compactSpace (u z))
+    {U : Config N (P.chainScales n m).size}
+    (hU : StepTransportsGood (Average.InBall P.r) Average.logU (P.towerConfig n m U) (j + 1))
+    (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    P.levelBlochCurrentTerm n m (fun i ↦ (P.levelTranslationHom n m i).comp φ)
+        (fun i ↦ (P.towerTranslationHom n m i).comp φ) ψ₀ (U.gauge fun x ↦ (u x : GLN)) j O =
+      P.levelBlochCurrentTerm n m (fun i ↦ (P.levelTranslationHom n m i).comp φ)
+        (fun i ↦ (P.towerTranslationHom n m i).comp φ) ψ₀ U j O := by
+  refine P.levelBlochCurrentTerm_gauge _ _ ψ₀ hj u hU
+    (fun i hi t ht x ↦ P.adHom_ups_towerTranslationHom φ ψ₀ hu (by omega) t ht x) O ?_
+  refine P.levelBlochLogNormalisation_gauge_of_add_centre hj _ ψ₀ u (fun t ht z ↦ ?_) hd O
+  rw [AddMonoidHom.comp_apply, P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ (φ t)]
+  exact hu t ht z
 
 /-! ### The configuration of the level along the gauge transformations of the level -/
 
@@ -286,12 +318,7 @@ theorem eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm
       rw [← P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ (φ t)]
       exact hu _ (AddSubgroup.mem_map_of_mem _ ht) z
   rw [he]
-  refine P.levelBlochCurrentTerm_gauge _ _ ψ₀ hj u hSx
-    (fun i hi t ht x ↦ P.adHom_ups_towerTranslationHom φ ψ₀ hu' (by omega) t ht x) O ?_
-  refine P.levelBlochLogNormalisation_gauge_of_add_centre hj _ ψ₀ u (fun t ht z ↦ ?_)
-    hRx.hasMeanTransports O
-  rw [AddMonoidHom.comp_apply, P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ (φ t)]
-  exact hu' t ht z
+  exact P.levelBlochCurrentTerm_gauge_of_add_centre hj φ ψ₀ hu' hSx hRx.hasMeanTransports O
 
 end ZeroCouplingSetting
 

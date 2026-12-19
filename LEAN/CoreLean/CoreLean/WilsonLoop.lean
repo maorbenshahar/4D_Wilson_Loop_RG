@@ -433,6 +433,7 @@ import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelLandauLift
+import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
 import CoreLean.WilsonLoop.Core.LevelLift
 import CoreLean.WilsonLoop.Core.LevelLiftDerivative
 import CoreLean.WilsonLoop.Core.LevelLiftField

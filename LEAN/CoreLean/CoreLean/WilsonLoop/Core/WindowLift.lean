@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareCosetTranslation
-import CoreLean.WilsonLoop.Core.LevelLandauLift
+import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
 import CoreLean.WilsonLoop.Core.WindowLevelLift
 
 /-!
@@ -31,7 +31,9 @@ the levels are read on their symbols (`isLevelFunction_windowBareLevelFunctional
 * `eventuallyEq_windowBareFunctional_comp_landauLift`: the bare part of the window is the bare
   level along the lift `B_0`.
 * `eventuallyEq_windowCurrentTerm_comp_levelLandauLift`: the term of the current is the function
-  of the level `j + 1` along the lift `B_{j+1}`; **sorried**.
+  of the level `j + 1` along the lift `B_{j+1}`, from `S-lem:level-lift`(i) in the Landau gauge
+  and the mean of the translates of a gauge transformation
+  (`Config.eventually_exists_invariant_gauge_eq`).
 * `star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq`: the lift of the levels `j + 1`.
 * `star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq`: the lift of the level `0`.
 
@@ -84,13 +86,7 @@ theorem eventuallyEq_windowBareFunctional_comp_landauLift [ConnectedSpace G.carr
     with B hB hBinv
   have hfix : kerAverage _ (P.fineTranslationHom n m) (planeWave q)
       (P.landauLift n m (planeWaveAverage _ q B)) = P.landauLift n m (planeWaveAverage _ q B) :=
-    fieldMatrixMap_translationAverage_of_forall fun s hs b ↦ by
-      obtain ⟨τ, hτ, rfl⟩ := AddSubgroup.mem_map.1 hs
-      have h := congrFun (hBinv (-τ) (neg_mem hτ)) b
-      rw [LatticeSymm.fieldEquiv_translation, permField_apply] at h
-      rw [← h]
-      change _ = (1 : ℝ) • P.landauLift n m _ (b.1, -(P.fineTranslationHom n m (-τ)) + b.2)
-      simp only [one_smul, map_neg, neg_neg, add_comm]
+    kerAverage_eq_self hBinv
   simp only [Function.comp_apply, windowBareFunctional, windowFunctional, windowFunctionalOn,
     windowBareLevelFunctional, hfix, hB, Pi.neg_apply]
 
@@ -140,6 +136,7 @@ theorem star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq
 
 /-! ### The levels `j + 1` -/
 
+open scoped Matrix.Norms.L2Operator in
 /-- **The term of the current is the function of the level `j + 1` along the lift in the Landau
 gauge** (Supplement `S-lem:level-lift`(i), (iv), as used in `S-prop:current-total`, "The lift", and
 `S-prop:one-loop-window`, Step 2: "`F(U_k(e^{iB})) = 𝔣_j(B_j(B))`"): in the regime, on every torus
@@ -147,30 +144,25 @@ of the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}` an
 `j ≤ n`, near `0`, `𝒥^{(j)}(U(⟨B⟩_p)) = 𝔣_{j+1}(B_{j+1}(⟨B⟩_p))` on the cosets `𝒪 ≠ ℤp`, with the
 lift `B_{j+1}` in the Landau gauge (`levelLandauLift`).
 
-**Sorried.**  The planned proof, after the level `0`
-(`eventuallyEq_windowBareFunctional_comp_landauLift`):
-* `B_{j+1}(⟨B⟩_p)` is invariant under `T_p` read on `T^{(j+1)}`, so that the average over `T_p` of
-  the function of the level fixes it: so is `B_0(⟨B⟩_p)` on the fine lattice
-  (`eventually_fieldEquiv_translation_landauLift_planeWaveAverage`), and the averages commute with
-  the translations of `T^{(j+1)}` (`Scales.fieldAverage_pullback`, Core `lem:average`(iv));
-* near `0`, `U(B)` and the configuration `U^L_{j+1}(B_{j+1}(B))` of the level in the Landau gauge
-  (`levelLandauConfig`, as distinct from the moved minimiser `U_{j+1}(e^{iB'})` in the axial gauge)
-  are transforms of each other by a gauge transformation with values in `G`: `U(B)` is a regular
-  critical configuration of the torus sequence of the order `j + 1` with the data `e^{iB_{j+1}(B)}`
-  (Core `prop:comparison`(i), `lem:minimal-sums`(ii), as in
-  `eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`, from
-  `IsCritical.restrict_stepBackgroundField_torus_mem_orbit`), and so is `U^L_{j+1}(B')` with the
-  data `e^{iB'}` (`eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig`);
-* at `B = ⟨B⟩_p` both configurations are invariant under `T_p` (`S-lem:top-taylor`(i):
-  `eventually_act_levelLandauConfig_eq_self`), so that the gauge transformation `u` commutes with
-  `T_p` up to a cocycle of the finite group `T_p` with values near `1` in the stabiliser `Stab(V)`
-  of the configuration.  That stabiliser can be positive-dimensional (all of `G` at `V = 1`), and
-  `T_p` acts on it; but a cocycle near `1` of a finite group in a compact Lie group is the
-  coboundary of an element near `1` (`H¹` of a finite group with coefficients in the Lie algebra
-  vanishes; equivalently, the homomorphisms of finite groups into compact groups are rigid), and
-  `u`, corrected by that element, is a `T_p`-periodic gauge transformation;
-* the coset sums of `𝒥^{(j)}` are invariant under the gauge transformations with values in `G`
-  which commute with `T_p` (as `bareLevelFunctional_toConfig_gauge`). -/
+The proof is the source's, the coset sums being invariant only under the gauge transformations
+which commute with `T_p`:
+* `U(⟨B⟩_p)` is the transform `V^u` of the configuration `V = U^L_{j+1}(B_{j+1}(⟨B⟩_p))` of the
+  level by a gauge transformation `u` with values in `G`
+  (`eventually_exists_chainLandauConfig_eq_gauge_levelLandauConfig`, `S-lem:level-lift`(i));
+* `B_{j+1}(⟨B⟩_p)` is invariant under `T_p` read on `T^{(j+1)}`, so that the average over `T_p`
+  fixes it (`eventually_kerAverage_levelLandauLift_planeWaveAverage`), and both configurations
+  are invariant under `T_p` read on the fine lattice (`S-lem:top-taylor`(i):
+  `eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage`,
+  `eventually_levelLandauConfig_add_centre`);
+* near `1`, two configurations invariant under `T_p` which are gauge transforms of each other are
+  so by a gauge transformation invariant under `T_p`, the mean of the translates of the first
+  (`Config.eventually_exists_invariant_gauge_eq`, Core `def:group-mean`, `lem:group-mean`), and
+  both configurations tend to `1` (`eventually_analyticAt_chainLandauConfig`,
+  `eventually_tendsto_levelLandauConfig_apply`);
+* the coset sums of `𝒥^{(j)}` are invariant under such transformations
+  (`levelBlochCurrentTerm_gauge_of_add_centre`), the steps of `V` reading means
+  (`eventually_stepTransportsGood_levelLandauConfig`,
+  `eventually_isRealRegime_levelUnitData_levelLandauConfig`). -/
 theorem eventuallyEq_windowCurrentTerm_comp_levelLandauLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -178,7 +170,62 @@ theorem eventuallyEq_windowCurrentTerm_comp_levelLandauLift [ConnectedSpace G.ca
           P.windowCurrentTerm n m q j =ᶠ[𝓝 0]
             (P.windowLevelCurrentTerm n m q j hj ∘ P.levelLandauLift n m j hj) ∘
               planeWaveAverage _ q := by
-  sorry
+  filter_upwards [eventually_exists_chainLandauConfig_eq_gauge_levelLandauConfig,
+    eventually_kerAverage_levelLandauLift_planeWaveAverage,
+    eventually_fieldEquiv_translation_levelLandauLift_planeWaveAverage,
+    eventually_levelLandauLift_zero, eventually_analyticAt_levelLandauLift,
+    eventually_analyticAt_chainLandauConfig, eventually_tendsto_levelLandauConfig_apply,
+    eventually_isGField_levelLandauConfig, eventually_levelLandauConfig_add_centre,
+    eventually_act_levelLandauConfig_eq_self, eventually_stepTransportsGood_levelLandauConfig,
+    eventually_isRealRegime_levelUnitData_levelLandauConfig]
+    with P hgauge hker hinvL h0 hanL hanU hlim hGF hadd hact hS hR n m hm q j hj
+  -- the translations `T_p` read on the fine lattice
+  set T : AddSubgroup (Site (P.chainScales n m).size) :=
+    (planeWave q).ker.map (P.fineTranslationHom n m)
+  have hB := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) q
+  have hBL : Tendsto (P.levelLandauLift n m j hj ∘ planeWaveAverage _ q) (𝓝 0) (𝓝 0) := by
+    refine Tendsto.comp ?_ hB
+    simpa only [h0 n m j hj] using (hanL n m j hj).continuousAt.tendsto
+  -- `V = U^L_{j+1}(B_{j+1}(⟨B⟩_p))` and `U(⟨B⟩_p)` tend to `1`
+  have hUV : Tendsto (fun B ↦ (P.levelLandauConfig n m j hj
+      (P.levelLandauLift n m j hj (planeWaveAverage _ q B)),
+        P.chainLandauConfig n m (planeWaveAverage _ q B))) (𝓝 0) (𝓝 (1, 1)) := by
+    refine Tendsto.prodMk_nhds (Config.tendsto_nhds_iff.2 fun μ x ↦ ?_)
+      (Config.tendsto_nhds_iff.2 fun μ x ↦ ?_)
+    · simpa [Function.comp_def] using (hlim n m j hj μ x).comp hBL
+    · simpa [Function.comp_def, (hanU n m).1] using
+        ((hanU n m).2 μ x).continuousAt.tendsto.comp hB
+  filter_upwards [hB.eventually (hgauge n m hm j hj), hker n m q j hj, hinvL n m q j hj,
+    hUV.eventually (Config.eventually_exists_invariant_gauge_eq G.lieInput_of_compactSpace
+      P.isLogRadius T),
+    eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hact n m n le_rfl) q,
+    hBL.eventually (hGF n m hm j hj), hBL.eventually (hadd n m j hj),
+    hBL.eventually (hS n m j hj), hBL.eventually (hR n m hm j hj)]
+    with B ⟨u, hu⟩ hkerB hinvB hrig hUinv hGV hVadd hSB hRB
+  -- both configurations are invariant under `T_p`
+  have hVinv : ∀ t ∈ T, ∀ μ x, P.levelLandauConfig n m j hj
+      (P.levelLandauLift n m j hj (planeWaveAverage _ q B)) μ (x + t) =
+        P.levelLandauConfig n m j hj (P.levelLandauLift n m j hj (planeWaveAverage _ q B)) μ x := by
+    rintro _ ⟨τ, hτ, rfl⟩ μ x
+    have h := hVadd (P.levelTranslationHom n m j τ) (hinvB τ hτ) μ x
+    rwa [P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ τ,
+      Scales.centre_eq_cellCentreHom_zero] at h
+  have hUinv' : ∀ t ∈ T, ∀ μ x, P.chainLandauConfig n m (planeWaveAverage _ q B) μ (x + t) =
+      P.chainLandauConfig n m (planeWaveAverage _ q B) μ x := by
+    rintro _ ⟨τ, hτ, rfl⟩
+    exact StraightExtension.translate_eq_self_iff.1
+      ((P.isTopTranslationInvariant_iff_translate_cellCentreHom).1 (hUinv τ hτ))
+  -- so they are transforms of each other by a gauge transformation invariant under `T_p`
+  obtain ⟨v, hv, hper, hvu⟩ := hrig hGV hVinv hUinv' (fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (fun x ↦ (u x).2) hu.symm
+  simp only [Function.comp_apply, windowCurrentTerm, windowCurrentTermOn, windowConfig,
+    windowLevelCurrentTerm, hkerB, ← hvu]
+  refine Finset.sum_congr rfl fun O _ ↦ ?_
+  refine P.levelBlochCurrentTerm_gauge_of_add_centre hj (AddMonoidHom.id _) (planeWave q)
+    (u := fun x ↦ ⟨v x, hv x⟩) (fun t ht z ↦ congrArg _ (Subtype.ext ?_)) hSB
+    hRB.hasMeanTransports O
+  rw [AddMonoidHom.id_apply, Scales.centre_eq_cellCentreHom_zero]
+  exact hper _ ⟨t, ht, rfl⟩ z
 
 /-- **The term of the current, read on its level** (Supplement `S-prop:one-loop-window`, Step 2:
 "by `S-lem:level-lift`(iv) their coefficients of the second order along `U(τ)` are the forms of the
@@ -192,7 +239,7 @@ the level `j + 1` (`windowLevelCurrentTerm`), and the field `V_{j+1}` of the pla
 
 The proof is the source's, as at the level `0`.  Near `0` the term of the current is the function of
 the level `j + 1` along the lift `B_{j+1} = (1/i) log M^{j+1}(U(⟨B⟩_p))` in the Landau gauge
-(`eventuallyEq_windowCurrentTerm_comp_levelLandauLift`, sorried); the function of the level is a
+(`eventuallyEq_windowCurrentTerm_comp_levelLandauLift`); the function of the level is a
 function of the level which its symbols read (`isLevelFunction_windowLevelCurrentTerm`, from four
 sorried properties); and the derivative of the lift maps the plane wave to `V_{j+1} + dω`
 (`exists_fderiv_levelLandauLift_eq_piExtend`, `S-lem:level-lift`(iii))
