@@ -97,6 +97,11 @@ theorem exists_analyticFamilyAt_torusBackground [ConnectedSpace G.carrier] (hG :
         {p₀ : E}, GField.AnalyticFamilyAt W p₀ → W p₀ = W₀.move B₀ hB₀ →
         GField.AnalyticFamilyAt
           (fun q ↦ torusBackground hr hG S e he R K.a₀v K.a₁v p hp (W q)) p₀ := by
+  -- the gauge fixing of the moved minimiser at a base in the axial gauge (planned use: the
+  -- minimal configuration of `e^{iB}W₀` in the axial gauge of `U₀` is the mean-rule axial gauge,
+  -- and is the only one in its orbit)
+  have _ := @DomainSeq.IsAxialGauge.isAxialGaugeOf_iff
+  have _ := @DomainSeq.gauge_eq_self_of_isAxialGaugeOf
   sorry
 
 end MinimiserConstants

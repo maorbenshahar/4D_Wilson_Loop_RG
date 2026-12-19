@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageBridge
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.RelativeAverageAnalytic
+import CoreLean.WilsonLoop.Lattice.ConfigMove
 
 /-!
 # The analyticity of the block average and of the left side of `eq:unit-average`
@@ -21,9 +22,9 @@ is analytic there (upstream's `RelativeAverage.avgM_analyticAt`).
 * `CoreLean.Config.analyticAt_blockAverage_apply`: the block average is analytic where the loops
   lie strictly inside the ball, along analytic families of configurations (the holomorphy part
   of `lem:average-domain`(ii)).
-* `CoreLean.Config.analyticAt_gauge_apply`, `CoreLean.AverageHolo.analyticAt_moveC_apply`,
-  `CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply`: gauge transforms and `e^{iB}U` of
-  analytic families are analytic.
+* `CoreLean.Config.analyticAt_gauge_apply`, `CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply`:
+  gauge transforms of analytic families, and of `e^{iA}`, are analytic (the moves `e^{iB}U`:
+  `AverageHolo.analyticAt_moveC_apply`, `Lattice/ConfigMove.lean`).
 * `CoreLean.WilsonLoop.analyticAt_unitAvgLog_apply_comp`,
   `analyticOnNhd_unitAvgLog_apply_of_forall`, `differentiableOn_unitAvgLog_apply_of_forall`:
   `F(B)(c)` is analytic, jointly in the configuration and in `B`, where the loops lie strictly
@@ -90,22 +91,6 @@ theorem analyticAt_gauge_apply {U : E → Config N n} {p₀ : E}
   exact (analyticAt_const.mul (hU σ w)).mul analyticAt_const
 
 end Config
-
-/-- The values on the positive bonds of `e^{iB(p)} U(p)` are analytic in `p` where those of `U(p)`
-and the form `B(p)` are.  This generalises upstream's `RelativeAverage.moveC_analyticAt` (a fixed
-configuration, `B(p) = p`). -/
-theorem AverageHolo.analyticAt_moveC_apply {n : ℕ} [NeZero n] {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] {U : E → Config N n} {B : E → Form1 N n} {p₀ : E}
-    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (hB : AnalyticAt ℂ B p₀)
-    (σ : Fin 4) (w : Site n) :
-    AnalyticAt ℂ (fun p ↦ ((moveC (U p) (B p) σ w : GLN) : Mat)) p₀ := by
-  simp only [moveC, Units.val_mul, expU_val]
-  have hBσw : AnalyticAt ℂ (fun p ↦ B p σ w) p₀ :=
-    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site n ↦ Mat) w).comp
-      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 ↦ Site n → Mat) σ)).analyticAt _
-      |>.comp hB
-  exact ((NormedSpace.exp_analytic _).comp_of_eq (hBσw.fun_const_smul (c := Complex.I)) rfl).mul
-    (hU σ w)
 
 /-- The values on the positive bonds of the gauge transform `(e^{iA(p)})^g` of the field
 `e^{iA(p)}` by a fixed `g` are analytic in `p` where the form `A(p)` is: such are the configurations

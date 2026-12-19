@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.ChainRegularLevel
 import CoreLean.WilsonLoop.Core.FluctuationJacobianAnalytic
 import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
+import CoreLean.WilsonLoop.Core.LieFormAnalytic
 import CoreLean.WilsonLoop.Core.StepFluctIntegrable
 import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
@@ -256,19 +257,8 @@ theorem eventually_analyticFamilyAt_stepMovedField [ConnectedSpace G.carrier] :
   have hB : AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
       LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
         lieForm G.lieInput_of_compactSpace _ (linearisedField G.lieInput_of_compactSpace P.r
-          (P.chainScales n m).L _ (P.chainStepReference n m p.1).toConfig (g • p.2))) (0, A) := by
-    refine (LinearMap.toContinuousLinearMap (lieForm G.lieInput_of_compactSpace
-      (torusStepSets (P.chainScales n m) P.e Scales.le_mT_torusChain P.R n
-        (P.succ_le_k_chainScales n m)).fine)).analyticAt _ |>.comp (analyticAt_pi_iff.2 fun b ↦ ?_)
-    have hb := ((ContinuousLinearMap.proj (R := ℝ)
-      (φ := fun _ : Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (n + 1)) ↦
-        Matrix (Fin N) (Fin N) ℂ) b.1.2).comp (ContinuousLinearMap.proj (R := ℝ)
-      (φ := fun _ : Fin 4 ↦ Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (n + 1)) →
-        Matrix (Fin N) (Fin N) ℂ) b.1.1)).analyticAt
-      (linearisedForm G.lieInput_of_compactSpace P.r (P.chainScales n m).L _
-        (P.chainStepReference n m 0).toConfig (g • A))
-    exact ((LieSpace.projL G.lieInput_of_compactSpace).analyticAt _).comp_of_eq
-      (hb.comp_of_eq hF rfl) rfl
+          (P.chainScales n m).L _ (P.chainStepReference n m p.1).toConfig (g • p.2))) (0, A) :=
+    hF.lieRestrict.lieForm
   have hM := (Config.AnalyticFamilyAt.moveC (fun σ w ↦ ((hV n m hm).1 σ w).comp_of_eq
     analyticAt_fst rfl) hB).cast ((P.chainScales n m).L_mul_cellNum_succ
       (by have := P.succ_le_k_chainScales n m; omega))
