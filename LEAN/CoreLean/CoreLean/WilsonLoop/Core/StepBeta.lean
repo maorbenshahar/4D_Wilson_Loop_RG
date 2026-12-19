@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.StepFunctional
+import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 
 /-!

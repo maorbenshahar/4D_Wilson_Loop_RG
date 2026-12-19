@@ -720,6 +720,7 @@ import CoreLean.WilsonLoop.Core.StepForm
 import CoreLean.WilsonLoop.Core.StepFormCovariance
 import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
 import CoreLean.WilsonLoop.Core.StepFunctional
+import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
 import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 import CoreLean.WilsonLoop.Core.StepGammaCosets
 import CoreLean.WilsonLoop.Core.StepGaugeFixing

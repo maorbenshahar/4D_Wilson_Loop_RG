@@ -64,17 +64,16 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
 * `torusFluctIntegral_pos`: the fluctuation integral is positive when it converges
   (`ZeroCouplingSetting.eventually_pos_stepFluctIntegral`, `Core/StepFluctIntegrable.lean`: it is
   positive near `B = 0`).
-* `ZeroCouplingSetting.eventually_polarisationBeta_stepFunctional`: in the regime, the moment of
-  the step functional splits as in `eq:beta-split`.
+* `ZeroCouplingSetting.eventually_polarisationBeta_stepFunctional`
+  (`Core/StepFunctionalAnalytic.lean`): in the regime, the moment of the step functional splits as
+  in `eq:beta-split`, the fluctuation part being analytic at `0`
+  (`ZeroCouplingSetting.eventually_analyticAt_fluctFunctional`).
 * `ofReal_torusFluctIntegral`: the fluctuation integral is `FluctuationData.integral` of
   `torusFluctData` (`eq:data-integral`).
 * `restrict_torusBackground_fieldAverage_mem_orbit`,
   `ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit`: the minimal
   configuration `U_j(M^j U_p(W))` of the averages of `U_p(W)` lies in the `𝒢_𝐁`-orbit of
   `U_p(W)` (Core `prop:comparison`(i), `thm:minimiser`(ii)).
-* Sorried, with its labels:
-  `ZeroCouplingSetting.eventually_analyticAt_fluctFunctional` (Core `thm:small-field-step`(i),
-  `def:regular-terms`, `thm:fluctuation-integral`(ii)).
 
 ## Implementation notes
 
@@ -771,33 +770,6 @@ theorem eventually_torusBackground_fieldAverage_mem_orbit :
   exact restrict_torusBackground_fieldAverage_mem_orbit hRM.two_mul_L_le _ hj
     hj1 (hK _ _) (hK _ _) (by positivity) (by positivity) (div_le_self ha₁.le (by linarith))
     h2.le (by change _ ≤ regAvgSmallConst G P.r L; nlinarith) hW
-
-/-- **The fluctuation part of the step functional is analytic at `0`** (Core,
-`thm:small-field-step`(i): the family `𝐄^{(n+1)}` is a family of regular terms, whose terms are
-analytic in the pairs, `def:regular-terms`; the fluctuation integral is analytic in the background,
-`thm:fluctuation-integral`(ii)): in the regime, with the threshold and the hypotheses of
-`eventually_integrable_stepFluctIntegrand`, on every torus of the chain which admits the step. -/
-theorem eventually_analyticAt_fluctFunctional [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
-      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        AnalyticAt ℝ (P.fluctFunctional g β χ n m) 0 := by
-  sorry
-
-/-- **The moment of the step functional splits** ([WL] `eq:beta-split` on the tori of the chain):
-in the regime, with the threshold of `eventually_analyticAt_fluctFunctional`,
-`β(𝐄_m) = β(𝐄_{0,m}) + β(𝐄_{fl,m})`, the moment at zero coupling being `zeroCouplingMoment`
-(`polarisationBeta_stepFunctional`, `contDiffAt_zeroCouplingFunction`). -/
-theorem eventually_polarisationBeta_stepFunctional [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
-      (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        polarisationBeta (d := 2) (P.stepFunctional g β χ n m) =
-          zeroCouplingMoment P n m + polarisationBeta (d := 2) (P.fluctFunctional g β χ n m) := by
-  filter_upwards [contDiffAt_zeroCouplingFunction, eventually_analyticAt_fluctFunctional]
-    with P hZ ⟨ε, hε, hfl⟩
-  exact ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ P.polarisationBeta_stepFunctional g β χ (hZ n m hm)
-    (hfl g β χ t hg hχ n m hm).contDiffAt⟩
 
 end ZeroCouplingSetting
 
