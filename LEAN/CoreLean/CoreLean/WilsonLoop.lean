@@ -785,6 +785,7 @@ import CoreLean.WilsonLoop.Core.SymbolBridges
 import CoreLean.WilsonLoop.Core.SymbolForm
 import CoreLean.WilsonLoop.Core.SymbolsAtOne
 import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
+import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
 import CoreLean.WilsonLoop.Core.TermConstruction
 import CoreLean.WilsonLoop.Core.TermExpansion
 import CoreLean.WilsonLoop.Core.TermExponent

@@ -2,8 +2,8 @@ import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
+import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
 import CoreLean.WilsonLoop.Core.TowerChart
-import CoreLean.WilsonLoop.Core.VertexChainRule
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
@@ -17,8 +17,11 @@ read on the fine lattice of the tower, is `e^{iΦ(B)}` near `B = 0` for the fiel
 `Φ(0) = 0` (`analyticAt_chainLogField`, `chainLogField_zero`), and equivariant under the
 translations of the top lattice (`eventually_isEquivariantNear_chainLogField`), so that its Taylor
 coefficients at the plane waves are Bloch waves; their values on a cell have symbols
-(`S-lem:top-taylor` (i)–(ii), `eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`,
-**sorried**).
+(`S-lem:top-taylor` (i), `eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`).  Those of
+first order come from a fibre equation `A ∘ DΦ(0)~ = F` with an invertible symbol
+(`eventually_exists_fibreEquation_chainLogField`, **sorried**: `DΦ(0) = a₀H_k`), through
+`IsTorusSymbolAlong.blochFibre_of_comp_eq`; that of second order is
+`eventually_exists_cellSymbol₂_chainLogField` (**sorried**).
 
 The operators of the fine lattice at `U(B)` are then the families of the bare torus of the fine
 lattice, read at `Φ(B)`: `A(U(B)) = A(e^{iΦ(B)})`.  This is the form in which the chain rule for the
@@ -38,8 +41,12 @@ waves of the top lattice have symbols (`hasVertexSymbolsAlong_chainConfigFamily`
   where `U(B)` has its values in `G` near `1`.
 * `ZeroCouplingSetting.eventually_towerConfig_chainLandauConfig_eq_expField`: `U(B) = e^{iΦ(B)}`.
 * `ZeroCouplingSetting.eventually_isEquivariantNear_chainLogField`: `Φ` is equivariant.
+* `ZeroCouplingSetting.eventually_exists_fibreEquation_chainLogField`: the extended derivative
+  `DΦ(0)~` solves a fibre equation with an invertible symbol (**sorried**, `S-lem:top-taylor` (i)).
+* `ZeroCouplingSetting.eventually_exists_cellSymbol₂_chainLogField`: the values on a cell of the
+  coefficient of second order have a symbol (**sorried**).
 * `ZeroCouplingSetting.eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`: the values on
-  a cell of the Taylor coefficients of `Φ` have symbols (**sorried**, `S-lem:top-taylor`).
+  a cell of the Taylor coefficients of `Φ` have symbols.
 * `ZeroCouplingSetting.eventually_exists_hasTaylorSymbolsAlong_chainLogField`: the Taylor
   coefficients of `Φ` have symbols.
 * `ZeroCouplingSetting.hasVertexSymbolsAlong_chainConfigFamily`: the vertices of `B ↦ A(U(B))`.
@@ -182,26 +189,106 @@ theorem eventually_isEquivariantNear_chainLogField [ConnectedSpace G.carrier] :
 
 /-! ### The Taylor coefficients -/
 
-/-- **The values on a cell of the Taylor coefficients of `Φ` have symbols** (Supplement
-`S-lem:top-taylor` (i)–(ii): `A(τ)` is holomorphic and commutes with the translations of
-`T^{(k)}`, its coefficient of first order is `A₁ = H_k B`; `S-sec:symbols`, "Symbols": "for `N`
-larger than the ranges of the local operators the fibre of each operator at `U = 1` is its
-infinite-volume symbol"): in the regime, for every step `n + 1`, there are functions
-`φ₁(p)`, `φ₁'(p)`, `φ₂(p)` of the momentum, continuous off `p ≡ 0` and periodic, such that on the
-tori of the chain of large side the values on the cells of the top lattice of the derivatives of
-`Φ` at `0` at the plane wave `e_ν ψ_q ⊗ X` and at its conjugate, and of the second derivative at
-the pair, are `φ₁`, `φ₁'`, `φ₂` at the momentum of `q ≠ 0` (`HasTaylorCellSymbolsAlong`).
+/-- **The extended derivative `DΦ(0)~` solves a fibre equation with an invertible symbol**
+(Supplement `S-lem:top-taylor` (i): `A₁ = H_kB`, `H_k = GQ^*(QGQ^*)^{-1}`; `S-sec:symbols`,
+"Symbols": "inverses ... are taken fibrewise"): in the regime, for every step `n + 1`, there are
+operators `A_m` of the complex fields of the fine lattice and `F_m` from the complex fields of the
+top lattice to them, whose fibres have symbols `s(p)`, `f(p)` along the chain (`HasFibreSymbol`,
+in the charts `towerBondChart` of the fine lattice and the one-point charts of the top lattice),
+periodic and continuous off `p ≡ 0`, with `s(p)` invertible there, such that on the tori of the
+chain of large side `A_m ∘ DΦ(0)~ = F_m`, `DΦ(0)~` the complex extension of the derivative of `Φ`
+at `0` (`complexFieldDerivMap`).
 
-**Sorried.**  The planned proof: `Φ = a₀𝓗_k` near `0`, `U(τ) = e^{ia₀𝓗_k(τB)}`; the first
-derivative is `a₀H_k`, the minimiser operator at the trivial background, a composite of local
-operators and of inverses of local operators, whose fibres at the momenta `q ≠ 0` are the
-infinite-volume symbols (the fibres compose and invert, `HasFibreSymbol.comp`,
-`HasFibreSymbol.ringInverse`); the second derivative solves the linearised fixed-point equation of
-the core with a local quadratic source, a Bloch wave of `0` whose values on a cell are a
-trigonometric polynomial in `p` (as `stencilBlochSymbol₂`), mapped by the fibre at `0` of the
-inverse.  Not yet in the library: the derivatives of upstream's fixed points `𝓐₀`, `𝖣` of Core
-`prop:fixed-points`, `prop:linearising` at the trivial background as composites of local operators
-and inverses. -/
+**Sorried.**  The planned proof: `DΦ(0) = a₀H_k` (`eventually_fderiv_landauLift_apply`, `Φ` being
+the lift `landauLift` read on the fine lattice of the tower), and `X = H_kB` is the only solution
+of three linear equations at `U = 1` (`DomainSeq.eq_zero_of_inLandauGauge_oneC`): the constraint
+`L^{n+1}Q_{n+1}X = B` (`eventually_smul_levelAverage_fderiv_landauLift`); the criticality
+`⟨∂X, ∂δ⟩ = 0` for `Q_{n+1}δ = 0`, i.e. `𝐇(1)X` in the range of `Q^*`
+(`curvaturePairing_fderiv_landauLift_eq_zero`); and the Landau gauge `R(1)D^*(1)X = 0`, i.e.
+`ΔD^*X` in the range of `Q'^*`, `R` being the orthogonal projection onto `Δ(ker Q')` (Core
+`def:operators`(iii)).  With the projections onto the kernels of `Q` and `Q'` these are one
+operator `E` with a symbol `e(p)` built from the symbols at `U = 1` of `Q`, `Q'`, `𝐇`, `D`, `Δ`
+(`exists_hasFibreSymbol_seqComp_chainLevelStep_one` and the stencils of
+`Core/LaplacianFibreSymbol.lean`), and `A = E^†E`, `F = E^†(L^{-(n+1)}, 0, 0)`.  The symbol
+`e(p)` is injective at every `p ≢ 0`, by the argument of `DomainSeq.eq_zero_of_inLandauGauge_oneC`
+on one fibre: a fibre of the kernel has a vanishing curvature, so it is a gradient `d(p)ω` (the
+fibre at `p ≢ 0` has no harmonic forms); `QD = DQ'` (Core `prop:relative-average-order`(v)) and the
+injectivity of the coarse gradient at `p ≢ 0` give `Q'(p)ω = 0`, and the Landau gauge then gives
+`‖Δ(p)ω‖² = 0`, so `ω = 0`. -/
+theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n : ℕ,
+      ∃ (A : ∀ m, Module.End ℂ (Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ))
+        (F : ∀ m, (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → 𝔤ᶜ) →ₗ[ℂ]
+          (Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ))
+        (s : EuclideanSpace ℝ (Fin 4) →
+          Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ))
+        (f : EuclideanSpace ℝ (Fin 4) →
+          (Fin 4 × Unit → 𝔤ᶜ) →ₗ[ℂ] (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ)),
+        HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+          (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _)) A s ∧
+        HasFibreSymbol atTop
+          (fun m ↦ (AddAction.FundamentalChart.self
+            (Site ((P.chainScales n m).cellNum (n + 1)))).prodSnd (Fin 4))
+          (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _)) F f ∧
+        (∀ p, 0 < momentumDist p → IsUnit (s p)) ∧
+        (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, s (p + ℓ) = s p) ∧
+        (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, f (p + ℓ) = f p) ∧
+        ContinuousOn s {p | 0 < momentumDist p} ∧ ContinuousOn f {p | 0 < momentumDist p} ∧
+        ∀ᶠ m in atTop, A m ∘ₗ complexFieldDerivMap (LieSpace.realForm G.lieInput_of_compactSpace)
+          (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
+            LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n m) = F m := by
+  sorry
+
+/-- **The values on a cell of the coefficient of second order of `Φ` have a symbol** (Supplement
+`S-lem:top-taylor` (i), `S-sec:symbols`, "Symbols"): in the regime, for every step `n + 1`, there
+is a function `φ₂(p)` of the momentum, continuous off `p ≡ 0` and periodic, such that on the tori
+of the chain of large side the values on the cells of the top lattice of the second derivative
+of `Φ` at `0` at the pair of the conjugate plane wave `e_μ ψ_q^* ⊗ X` and the plane wave
+`e_ν ψ_q ⊗ X` are `φ₂` at the momentum of `q ≠ 0` (the field `symbol₂` of
+`HasTaylorCellSymbolsAlong`).
+
+The source states that the coefficients of `A(τ)` commute with the translations and bounds them
+(`S-lem:top-taylor` (i)), and uses without statement that the coefficient `A₂` of the second order
+has a symbol ("Symbols"); this statement makes that step explicit.
+
+**Sorried.**  The planned proof: the second derivative of `a₀𝓗_k` at `0` solves the linearised
+equations of the Landau critical fields (`RetainedVariational.LandauCriticalField`: the constraint,
+whose remainder `𝖢` of the relative average is quadratic, the criticality, whose cubic vertex is
+local, and the Landau gauge) with a source bilinear in the first derivatives; at the pair of the
+plane waves of `-q` and `q` the source is a Bloch wave of `0` whose values on a cell are a
+trigonometric polynomial in `p` evaluated at the first-order symbols (as `stencilBlochSymbol₂`),
+and the fibre at `0` of the equations is invertible (`Δ_𝖺(1)` is positive definite on the fibre
+of `0`). -/
+theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n : ℕ,
+      ∃ φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace G.lieInput_of_compactSpace →
+          Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ,
+        ∀ μ ν X (ℓ : Module.Dual ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ)),
+          IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) ∅
+            (fun m _ q ↦ ℓ (blochRestrict ℂ (P.towerBondChart n m 0 (Nat.zero_le _))
+              (complexFieldDeriv₂ (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
+                  LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n m) X
+                (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))))
+            fun _ p ↦ ℓ (φ₂ p μ ν X) := by
+  sorry
+
+/-- **The values on a cell of the Taylor coefficients of `Φ` have symbols** (Supplement
+`S-lem:top-taylor` (i); `S-sec:symbols`, "Symbols"): in the regime, for every step `n + 1`, there
+are functions `φ₁(p)`, `φ₁'(p)`, `φ₂(p)` of the momentum, continuous off `p ≡ 0` and periodic,
+such that on the tori of the chain of large side the values on the cells of the top lattice of the
+derivatives of `Φ` at `0` at the plane wave `e_ν ψ_q ⊗ X` and at its conjugate, and of the second
+derivative at the pair, are `φ₁`, `φ₁'`, `φ₂` at the momentum of `q ≠ 0`
+(`HasTaylorCellSymbolsAlong`).  The source gives `A₁ = H_kB` (`S-lem:top-taylor` (i)), whose
+symbol is that of a composite of local operators and of their inverses ("Symbols"), and uses
+without statement that the coefficient `A₂` of the second order has a symbol; this statement makes
+that step explicit.
+
+The coefficients of first order: `DΦ(0)~` solves a fibre equation with an invertible symbol
+(`eventually_exists_fibreEquation_chainLogField`, sorried) and commutes with the translations
+(`eventually_isEquivariantNear_chainLogField`, `isIntertwiningMap_complexFieldDerivMap`), so its
+fibres have a symbol (`IsTorusSymbolAlong.blochFibre_of_comp_eq`), which gives `φ₁` and `φ₁'`
+(`HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre`).  The coefficient of second order:
+`eventually_exists_cellSymbol₂_chainLogField` (sorried). -/
 theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLogField [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ,
       ∃ (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace G.lieInput_of_compactSpace →
@@ -211,7 +298,21 @@ theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLogField [ConnectedSpac
         HasTaylorCellSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
           (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
             LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n) φ₁ φ₁' φ₂ := by
-  sorry
+  filter_upwards [eventually_exists_fibreEquation_chainLogField,
+    eventually_exists_cellSymbol₂_chainLogField, eventually_isEquivariantNear_chainLogField]
+    with P h₁ h₂ he n
+  obtain ⟨A, F, s, f, hA, hF, hs, hsper, hfper, hsc, hfc, hAT⟩ := h₁ n
+  obtain ⟨φ₂, hφ₂⟩ := h₂ n
+  -- `DΦ(0)~` commutes with the translations of the top lattice
+  have hT := fun m ↦ isIntertwiningMap_complexFieldDerivMap
+    (LieSpace.realForm G.lieInput_of_compactSpace)
+    (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
+      LieSpace.realForm G.lieInput_of_compactSpace)
+    (RealForm.isComplexification_translation _ _ _) (he n m)
+  -- so its fibres have the symbol `s(p)⁻¹ f(p)`
+  have hM := IsTorusSymbolAlong.blochFibre_of_comp_eq (Eventually.of_forall hT) hA hF hAT hs
+    hsper hfper hsc hfc
+  exact ⟨_, _, φ₂, HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre _ hM hφ₂⟩
 
 /-- **The Taylor coefficients of `Φ` have symbols** (Supplement `S-lem:top-taylor` (i)–(ii)): the
 coefficients at the plane waves are Bloch waves, `Φ` being equivariant
