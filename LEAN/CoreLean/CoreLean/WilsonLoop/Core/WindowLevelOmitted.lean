@@ -127,8 +127,6 @@ theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTerm
   have hV := (hA n m).2
   have hj : (j : ℕ) ≤ n + 1 := Nat.le_succ_of_le j.is_le
   have hj' : (j : ℕ) + 1 ≤ n + 1 := Nat.succ_le_succ j.is_le
-  have hQ := P.surjective_seqComp_chainLevelStep_one m hj
-  have hQ' := P.surjective_seqComp_chainLevelStep_one m hj'
   set ι := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))
   have ht := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) θ
   -- near `0`: the closed forms of the functionals, the real regime, the invariance under `T_θ`,
@@ -147,20 +145,20 @@ theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTerm
     eventually_isUnit_comp_planeWaveAverage
       (f := fun B ↦ P.cosetLevelCovariance n m ι (planeWave θ) (P.chainLandauConfig n m B) j)
       (analyticAt_cosetLevelCovariance_apply ι (planeWave θ) hV h1 hj)
-      (by rw [h1]; exact isUnit_cosetLevelCovariance_one ι (planeWave θ) hQ) θ,
+      (by rw [h1]; exact isUnit_cosetLevelCovariance_one ι (planeWave θ) hj) θ,
     eventually_isUnit_comp_planeWaveAverage
       (f := fun B ↦ P.cosetLevelCovariance n m ι (planeWave θ) (P.chainLandauConfig n m B) (j + 1))
       (analyticAt_cosetLevelCovariance_apply ι (planeWave θ) hV h1 hj')
-      (by rw [h1]; exact isUnit_cosetLevelCovariance_one ι (planeWave θ) hQ') θ,
+      (by rw [h1]; exact isUnit_cosetLevelCovariance_one ι (planeWave θ) hj') θ,
     eventually_isUnit_comp_planeWaveAverage
       (f := fun B ↦ P.cosetLevelGhostOperator n m ι (planeWave θ) (P.chainLandauConfig n m B) j)
-      (analyticAt_cosetLevelGhostOperator_apply ι (planeWave θ) hV h1 hj hQ)
-      (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one ι (planeWave θ) hj hQ) θ,
+      (analyticAt_cosetLevelGhostOperator_apply ι (planeWave θ) hV h1 hj)
+      (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one ι (planeWave θ) hj) θ,
     eventually_isUnit_comp_planeWaveAverage
       (f := fun B ↦ P.cosetLevelGhostOperator n m ι (planeWave θ) (P.chainLandauConfig n m B)
         (j + 1))
-      (analyticAt_cosetLevelGhostOperator_apply ι (planeWave θ) hV h1 hj' hQ')
-      (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one ι (planeWave θ) hj' hQ') θ]
+      (analyticAt_cosetLevelGhostOperator_apply ι (planeWave θ) hV h1 hj')
+      (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one ι (planeWave θ) hj') θ]
     with B hFcB hFfB hRB hGB hTB hu hΔ hS hS' hΓ hΓ'
   simp only [windowCurrentTermOn]
   rw [AddChar.sum_blochPairsAbove]

@@ -381,8 +381,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one (n j :
     (P.continuous_adjoint_levelGaugeSymbol n j).continuousOn
   have ha := (hs.blochFibre_ringInverse
     (fun m q ↦ (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extend (hSi m q))
-    (.of_forall fun m q ↦ (isUnit_cosetLevelCovariance_one _ _
-      (P.surjective_seqComp_chainLevelStep_one m hj)).map
+    (.of_forall fun m q ↦ (isUnit_cosetLevelCovariance_one _ _ hj).map
         (cellForm (Fin 4 × Site (P.levelSize n m j))).extendAlgHom)
     fun x hx ↦ (hpos _ (hreg x hx)).isUnit).congr
     (fun m q' q ↦ by rw [← RealForm.extend_ringInverse]) fun _ _ ↦ rfl
@@ -409,8 +408,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one (n j :
       ← RealForm.extendHom_comp, LinearMap.comp_assoc])
   have hΓinv := (hΓ.blochFibre_ringInverse
     (fun m q ↦ (isComplexification_siteTranslationRep _ _).isIntertwiningMap_extend (hΓi m q))
-    (.of_forall fun m q ↦ (isUnit_cosetLevelGhostOperator_one _ _ hj
-      (P.surjective_seqComp_chainLevelStep_one m hj)).map
+    (.of_forall fun m q ↦ (isUnit_cosetLevelGhostOperator_one _ _ hj).map
         (cellForm (Site (P.levelSize n m j))).extendAlgHom)
     fun x hx ↦ ((hpos _ (hreg x hx)).ringInverse.adjoint_comp_comp
       (e := cellForm (Fin 4 → Fin (L ^ (n + 1 - j))))

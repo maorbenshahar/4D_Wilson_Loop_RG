@@ -153,7 +153,6 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split
   set θ := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))
   have h1 := (hA n m).1
   have hV := (hA n m).2
-  have hQ := P.surjective_seqComp_chainLevelStep_one m hj
   have hU : ∀ᶠ B in 𝓝 0, ∀ y ∈ (planeWave q).ker, P.IsTopTranslationInvariant n m
       (P.chainLandauConfig n m (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B))
       (θ y) :=
@@ -195,11 +194,11 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split
     eventually_isUnit_comp_planeWaveAverage
       (f := fun B ↦ P.cosetLevelCovariance n m θ (planeWave q) (P.chainLandauConfig n m B) j)
       (analyticAt_cosetLevelCovariance_apply θ (planeWave q) hV h1 hj)
-      (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ (planeWave q) hQ) q,
+      (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ (planeWave q) hj) q,
     eventually_isUnit_comp_planeWaveAverage
       (f := fun B ↦ P.cosetLevelGhostOperator n m θ (planeWave q) (P.chainLandauConfig n m B) j)
-      (analyticAt_cosetLevelGhostOperator_apply θ (planeWave q) hV h1 hj hQ)
-      (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one θ (planeWave q) hj hQ) q,
+      (analyticAt_cosetLevelGhostOperator_apply θ (planeWave q) hV h1 hj)
+      (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one θ (planeWave q) hj) q,
     eventually_isUnit_comp_planeWaveAverage
       (f := fun B ↦ P.cosetLevelLaplacian n m θ (planeWave q) (P.chainLandauConfig n m B) j)
       (analyticAt_cosetLevelLaplacian_apply θ (planeWave q) hV h1 hj)

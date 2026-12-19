@@ -266,17 +266,16 @@ positive definite `S̃_j(1)⁻¹`, is positive and has no isotropic vector in th
 (`LinearMap.IsPositive.isUnit_comp_comp_add_comp_comp_adjoint`). -/
 theorem isUnit_cosetLevelSplitForm_one {j : ℕ} (hj : j ≤ n + 1) :
     IsUnit (P.cosetLevelSplitForm n m θ ψ₀ 1 j) := by
-  have hQ := P.surjective_seqComp_chainLevelStep_one m hj
   have hΓ := isUnit_cosetLevelLaplacian_one (P := P) θ ψ₀ hj
   have hP₀ := (P.isUnitary_levelSiteRep n m θ j).isPositive_realBlochProj (ψ₀ := ψ₀)
     (ψ₀.blochPair 0)
   have hM := (isPositive_cosetLevelCovariance_one P θ ψ₀ j).ringInverse
-  have hMu := (isUnit_cosetLevelCovariance_one θ ψ₀ hQ).ringInverse
+  have hMu := (isUnit_cosetLevelCovariance_one θ ψ₀ hj).ringInverse
   have hX : (P.cosetLevelTransverseForm n m θ ψ₀ 1 j).IsPositive :=
     hM.regularisedSchurComplement hP₀
   exact hX.isUnit_comp_comp_add_comp_comp_adjoint (isPositive_cosetLevelLaplacian j).ringInverse
     hΓ.ringInverse fun g hg h0 ↦ eq_zero_of_inner_regularisedSchurComplement_apply_self_eq_zero
-      hM hMu hP₀ (isUnit_cosetLevelGhostOperator_one θ ψ₀ hj hQ) hg h0
+      hM hMu hP₀ (isUnit_cosetLevelGhostOperator_one θ ψ₀ hj) hg h0
 
 /-! ### Analyticity -/
 
@@ -322,14 +321,13 @@ theorem analyticAt_cosetLevelTransverseForm_apply
     (hj : j ≤ n + 1)
     (f : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :
     AnalyticAt ℝ (fun p ↦ P.cosetLevelTransverseForm n m θ ψ₀ (V p) j f) p₀ := by
-  have hQ := P.surjective_seqComp_chainLevelStep_one m hj
   have hD := analyticAt_chainLevelGaugeAction_apply hV h1 hj
   have hM := AnalyticAt.linearMap_ringInverse
     (analyticAt_cosetLevelCovariance_apply θ ψ₀ hV h1 hj)
-    (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ ψ₀ hQ)
+    (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ ψ₀ hj)
   have hΓ := AnalyticAt.linearMap_ringInverse
-    (analyticAt_cosetLevelGhostOperator_apply θ ψ₀ hV h1 hj hQ)
-    (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one θ ψ₀ hj hQ)
+    (analyticAt_cosetLevelGhostOperator_apply θ ψ₀ hV h1 hj)
+    (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one θ ψ₀ hj)
   simp only [cosetLevelTransverseForm, regularisedSchurComplement, LinearMap.sub_apply]
   exact (hM f).sub (AnalyticAt.linearMap_comp hM (AnalyticAt.linearMap_comp hD
     (AnalyticAt.linearMap_comp hΓ (AnalyticAt.linearMap_comp (AnalyticAt.linearMap_adjoint hD)

@@ -177,7 +177,6 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subse
   set θ := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))
   have h1 := (hA n m).1
   have hV := (hA n m).2
-  have hQ := P.surjective_seqComp_chainLevelStep_one m hj
   have hU : ∀ᶠ B in 𝓝 0, ∀ y ∈ (planeWave q).ker, P.IsTopTranslationInvariant n m
       (P.chainLandauConfig n m (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B))
       (θ y) :=
@@ -188,14 +187,14 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subse
       G.lieInput_of_compactSpace) (c := P.chainLandauConfig n m)
     (A := (P.cosetLevelCovariance n m θ (planeWave q) · j))
     (analyticAt_cosetLevelCovariance_apply θ (planeWave q) hV h1 hj)
-    (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ (planeWave q) hQ)
+    (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ (planeWave q) hj)
     (hU.mono fun _ hB ↦ isKerIntertwining_cosetLevelCovariance hB hj) hs
   have hΓ := hasPlaneWaveFibreSum_sum_log_det_configFamily_of_subset
     (isComplexification_siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
       G.lieInput_of_compactSpace) (c := P.chainLandauConfig n m)
     (A := (P.cosetLevelGhostOperator n m θ (planeWave q) · j))
-    (analyticAt_cosetLevelGhostOperator_apply θ (planeWave q) hV h1 hj hQ)
-    (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one θ (planeWave q) hj hQ)
+    (analyticAt_cosetLevelGhostOperator_apply θ (planeWave q) hV h1 hj)
+    (by rw [h1]; exact isUnit_cosetLevelGhostOperator_one θ (planeWave q) hj)
     (hU.mono fun _ hB ↦ isKerIntertwining_cosetLevelGhostOperator hB hj) hs
   refine (((hS.const_mul (-1 / 2)).add (hΓ.const_mul (-1 / 2))).congr ?_).congr_integrand
     fun χ _ ↦ ?_
@@ -215,7 +214,7 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subse
     eventually_isUnit_comp_planeWaveAverage
       (f := fun B ↦ P.cosetLevelCovariance n m θ (planeWave q) (P.chainLandauConfig n m B) j)
       (analyticAt_cosetLevelCovariance_apply θ (planeWave q) hV h1 hj)
-      (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ (planeWave q) hQ) q]
+      (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ (planeWave q) hj) q]
     with B hB hu hΔ hSu
   refine (Finset.sum_congr rfl fun O hO ↦ levelBlochFeynmanFunctional_eq_log_det hB hj hu hΔ hSu
     ((planeWave q).mem_nonzeroBlochPairs.1 (hs hO)).1).trans ?_

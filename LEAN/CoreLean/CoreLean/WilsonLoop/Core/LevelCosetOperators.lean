@@ -43,8 +43,10 @@ the levels are coset sums of `log det` of analytic families (`Core/LevelFibreInt
   `ZeroCouplingSetting.isKerIntertwining_cosetLevelGhostOperator`: they commute with `T_p` at the
   configurations fixed by `T_p`.
 * `ZeroCouplingSetting.isUnit_cosetLevelCovariance_one`,
-  `ZeroCouplingSetting.isUnit_cosetLevelGhostOperator_one`: they are invertible at `U = 1`,
-  `Q_j(1)` being onto; so are the Feynman and ghost operators of the cosets of the chain
+  `ZeroCouplingSetting.isUnit_cosetLevelGhostOperator_one`: they are invertible at `U = 1` at
+  every level `j ≤ n + 1`, `Q_j(1)` being onto (the covariance wherever `Q_j(1)` is onto:
+  `isUnit_cosetLevelCovariance_one_of_surjective`); so are the Feynman and ghost operators of
+  the cosets of the chain
   (`isUnit_chainCosetFeynmanOperator_one`, `isUnit_chainCosetGhostOperator_one`).
 * `ZeroCouplingSetting.analyticAt_cosetLevelCovariance_apply`,
   `ZeroCouplingSetting.analyticAt_cosetLevelGhostOperator_apply`: they are analytic along analytic
@@ -200,15 +202,23 @@ theorem isUnit_chainCosetGhostOperator_one : IsUnit (P.chainCosetGhostOperator n
   exact isUnit_cosetGhostOperator_one _ _ ψ₀
 
 variable (θ ψ₀) in
-/-- **The covariance of the cosets is invertible at `U = 1`**, where `Q_j` is onto: `Δ̃(1)` is
+/-- **The covariance of the cosets is invertible at `U = 1` where `Q_j(1)` is onto**: `Δ̃(1)` is
 positive definite (`isPositive_cosetFeynmanOperator_one`, `isUnit_cosetFeynmanOperator_one`), and
 so is `Q_j Δ̃(1)⁻¹ Q_jᵀ` (`LinearMap.IsPositive.isUnit_comp_ringInverse_comp_adjoint`). -/
-theorem isUnit_cosetLevelCovariance_one {j : ℕ}
+theorem isUnit_cosetLevelCovariance_one_of_surjective {j : ℕ}
     (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j)) :
     IsUnit (P.cosetLevelCovariance n m θ ψ₀ 1 j) := by
   rw [cosetLevelCovariance, chainCosetFeynmanOperator, towerConfig, Config.cast_one]
   exact (isPositive_cosetFeynmanOperator_one _ _ ψ₀).isUnit_comp_ringInverse_comp_adjoint
     (isUnit_cosetFeynmanOperator_one _ _ ψ₀) hQ
+
+variable (θ ψ₀) in
+/-- **The covariance of the cosets of the level `j ≤ n + 1` is invertible at `U = 1`**: `Q_j(1)` is
+onto (`surjective_seqComp_chainLevelStep_one`, `isUnit_cosetLevelCovariance_one_of_surjective`). -/
+theorem isUnit_cosetLevelCovariance_one {j : ℕ} (hj : j ≤ n + 1) :
+    IsUnit (P.cosetLevelCovariance n m θ ψ₀ 1 j) :=
+  isUnit_cosetLevelCovariance_one_of_surjective θ ψ₀
+    (P.surjective_seqComp_chainLevelStep_one m hj)
 
 omit [Fintype H] in
 /-- **A `0`-form of the level `j ≤ n + 1` in the kernel of `D̄_j(1)` is invariant under the
@@ -220,17 +230,17 @@ theorem ker_chainLevelGaugeAction_one_le_invariants {j : ℕ} (hj : j ≤ n + 1)
   exact ker_compressForm01L2_D0L_one_le_invariants G.lieInput_of_compactSpace hL _
 
 variable (θ ψ₀) in
-/-- **The ghost operator of the cosets of the level `j` is invertible at `U = 1`**, where `Q_j` is
-onto: `S̃_j(1)⁻¹` is positive definite (`isPositive_cosetLevelCovariance_one`,
-`isUnit_cosetLevelCovariance_one`), and a `0`-form in the kernel of `D̄_j(1)` is translation
-invariant (`chainLevelGaugeAction_one`, `ker_compressForm01L2_D0L_one_le_invariants`), so fixed by
-`P₀` (`Representation.IsUnitary.isUnit_adjoint_comp_comp_add_realBlochProj`). -/
-theorem isUnit_cosetLevelGhostOperator_one {j : ℕ} (hj : j ≤ n + 1)
-    (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j)) :
+/-- **The ghost operator of the cosets of the level `j ≤ n + 1` is invertible at `U = 1`**:
+`S̃_j(1)⁻¹` is positive definite (`isPositive_cosetLevelCovariance_one`,
+`isUnit_cosetLevelCovariance_one`, `Q_j(1)` being onto), and a `0`-form in the kernel of
+`D̄_j(1)` is translation invariant (`chainLevelGaugeAction_one`,
+`ker_compressForm01L2_D0L_one_le_invariants`), so fixed by `P₀`
+(`Representation.IsUnitary.isUnit_adjoint_comp_comp_add_realBlochProj`). -/
+theorem isUnit_cosetLevelGhostOperator_one {j : ℕ} (hj : j ≤ n + 1) :
     IsUnit (P.cosetLevelGhostOperator n m θ ψ₀ 1 j) :=
   isUnitary_siteTranslationRep.isUnit_adjoint_comp_comp_add_realBlochProj ψ₀
     (isPositive_cosetLevelCovariance_one P θ ψ₀ j).ringInverse
-    (isUnit_cosetLevelCovariance_one θ ψ₀ hQ).ringInverse
+    (isUnit_cosetLevelCovariance_one θ ψ₀ hj).ringInverse
     (ker_chainLevelGaugeAction_one_le_invariants hj)
 
 /-! ### Analyticity -/
@@ -299,19 +309,18 @@ theorem analyticAt_cosetLevelCovariance_apply
 
 variable (θ ψ₀) in
 /-- **The ghost operator of the cosets of the level `j` is analytic** along analytic families of
-configurations through `1`, where `Q_j(1)` is onto: `D̄_j` is
+configurations through `1`, at every level `j ≤ n + 1`: `D̄_j` is
 (`analyticAt_levelGaugeAction_apply`), and so is `S̃_j`
 (`analyticAt_cosetLevelCovariance_apply`), invertible at `U = 1`
 (`isUnit_cosetLevelCovariance_one`). -/
 theorem analyticAt_cosetLevelGhostOperator_apply
     (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (h1 : V p₀ = 1) {j : ℕ}
-    (hj : j ≤ n + 1) (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j))
-    (f : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :
+    (hj : j ≤ n + 1) (f : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :
     AnalyticAt ℝ (fun p ↦ P.cosetLevelGhostOperator n m θ ψ₀ (V p) j f) p₀ := by
   have hD := analyticAt_chainLevelGaugeAction_apply hV h1 hj
   have hS := AnalyticAt.linearMap_ringInverse
     (analyticAt_cosetLevelCovariance_apply θ ψ₀ hV h1 hj)
-    (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ ψ₀ hQ)
+    (by rw [h1]; exact isUnit_cosetLevelCovariance_one θ ψ₀ hj)
   simp only [cosetLevelGhostOperator, LinearMap.add_apply]
   exact (AnalyticAt.linearMap_comp (AnalyticAt.linearMap_adjoint hD)
     (AnalyticAt.linearMap_comp hS hD) f).add analyticAt_const
