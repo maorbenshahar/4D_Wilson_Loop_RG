@@ -74,14 +74,14 @@ strictly inside the ball of radius `r ≤ 1` and the real maps `L q_c` of `𝔤`
 invertible, `p ↦ z(W(p)) = ∏_{c ∈ s} |det(L q_c)|⁻¹` (`centralFactor`) is real analytic at `p₀`,
 for odd `L`: the maps `L q_c` are holomorphic in the matrix coordinates of the configuration
 (`analyticAt_smul_unitQc_comp`), and `unitQcLie` is their compression to `𝔤`
-(`AnalyticAt.centralFactor`). -/
+(`analyticAt_centralFactor`). -/
 theorem analyticAt_centralFactor_comp (hL : Odd L) (hr : r ≤ 1) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {W : E → Config N (L * m)} {p₀ : E}
     (hW : Config.AnalyticFamilyAt W p₀) {s : Finset (Fin 4 × Site m)}
     (hloops : ∀ c ∈ s, (W p₀).AvgLoopsLtAt r L c.1 c.2)
     (hdet : ∀ c ∈ s, LinearMap.det (unitQcLie hG r L (W p₀) c) ≠ 0) :
     AnalyticAt ℝ (fun p ↦ centralFactor hG r L (W p) s) p₀ :=
-  AnalyticAt.centralFactor (fun c hc ↦ LieSpace.analyticAt_compress_apply
+  analyticAt_centralFactor (fun c hc ↦ LieSpace.analyticAt_compress_apply
     (Config.analyticAt_comp_of_analyticAt_ofForm (F := fun V ↦ (L : ℂ) • unitQc r L V c)
       (analyticAt_smul_unitQc_comp hL hr (Config.analyticAt_ofForm_apply_toForm _)
         (by rw [Config.ofForm_toForm]; exact hloops c hc)) hW)) hdet

@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.TorusMovedBackground
-import CoreLean.WilsonLoop.Lattice.GFieldLogChart
 
 /-!
 # The minimal configuration of the torus is analytic in its data — `thm:background-field`(iii)
@@ -19,19 +18,8 @@ polydisc.  The moved minimisers of the fluctuation integral of a step, `U_n(A)` 
 `e^{iB'(gA)}V^{(n)}`, are read through it
 (`ZeroCouplingSetting.eventually_analyticFamilyAt_stepMovedMinimiser`).
 
-## Main definitions
-
-* `CoreLean.WilsonLoop.DomainSeq.formRows`: upstream's rows on the bonds of the layers of a form of
-  one lattice `T^{(j)}`, a continuous real linear map.
-
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.IsAxialGauge.isAxialGaugeOf_iff`,
-  `CoreLean.RetainedGauge.InAxialGauge.inAxialGauge_iff`: the axial gauge of a field in the axial
-  gauge is the axial gauge, for our gauge fields and for upstream's configurations; upstream's
-  relation "in the axial gauge of" is an equivalence (`InAxialGauge.refl`, `.symm`, `.trans`).
-* `CoreLean.WilsonLoop.DomainSeq.toLayer_ofLayer_move`: the data `e^{iB}W` of one layer are
-  upstream's moved data at the rows of `B`.
 * `CoreLean.WilsonLoop.MinimiserConstants.torusBackground_move_eq_of_isBackgroundFieldOn`: for
   real `B` in the polydisc, `U_p(e^{iB}W₀)` is the moved minimiser `(e^{ia₀φ(B)}U_p(W₀))^{w(B)}` of
   the background field at the base `(W₀, U_p(W₀))`.
@@ -48,15 +36,16 @@ polydisc.  The moved minimisers of the fluctuation integral of a step, `U_n(A)` 
   gauge being unique (`IsBackgroundFieldOn.eq_of_axialCriticalField`): no change of gauge is
   needed.
 * **The family.**  Along the family, `W(q) = e^{iB(q)}W₀` with the chart
-  `B(q) = (1/i) log(W(q) W₀⁻¹)` (`Config.logChart`, `Lattice/GFieldLogChart.lean`), real analytic
-  in `q`; the background field `(φ, w)` at the base is holomorphic in the rows of `B`
-  (`MinimiserConstants.exists_isBackgroundFieldOn`, from upstream's
+  `B(q) = (1/i) log(W(q) W₀⁻¹)` (`Config.logChart`, `GField.move_logChart`), real analytic in `q`
+  (`Config.AnalyticFamilyAt.logChart`); the background field `(φ, w)` at the base is holomorphic
+  in the rows of `B` (`DomainSeq.formRows`, `DomainSeq.toLayer_ofLayer_move`;
+  `MinimiserConstants.exists_isBackgroundFieldOn`, from upstream's
   `RetainedVariational.exists_backgroundField`).
 
 ## References
 
 * Core `thm:background-field`(iii), `eq:moved-minimiser`, `thm:minimiser`(ii), `def:axial-gauge`,
-  `lem:axial-representative`, `lem:group-mean`.
+  `lem:axial-representative`, `lem:group-mean`, `lem:logarithm`.
 -/
 
 open Filter
@@ -69,129 +58,6 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 open _root_.CoreLean.GaugeGroup
-
-omit [NeZero N] in
-/-- **The axial gauge of a field in the axial gauge is the axial gauge** (Core, `def:axial-gauge`,
-`eq:axial-gauge`): if `F₀` is in the axial gauge, the transports of its averages along the chains
-are trivial, so that `F` has those of `F₀` iff they are trivial. -/
-theorem DomainSeq.IsAxialGauge.isAxialGaugeOf_iff {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
-    {R : ℕ} {D : DomainSeq S e he R} {𝔱 : TransportRule G S} {hr : G.IsLogRadius r}
-    {F₀ F : GField G S.size} (h₀ : D.IsAxialGauge 𝔱 hr F₀) :
-    D.IsAxialGaugeOf 𝔱 hr F₀ F ↔ D.IsAxialGauge 𝔱 hr F := by
-  simp only [DomainSeq.IsAxialGaugeOf, DomainSeq.IsAxialGauge, DomainSeq.HasChainSteps] at h₀ ⊢
-  exact forall_congr' fun x ↦ forall₂_congr fun n hn ↦ by rw [h₀ x n hn]
-
-end CoreLean.WilsonLoop
-
-/-! ### Upstream's axial gauge relative to a configuration -/
-
-namespace CoreLean.RetainedGauge
-
-variable {N : ℕ} {S : Lattices.SeqDom} {t : TransportRule}
-  {U₀ U₁ U : Config N (SequenceAverages.N0 S)}
-
-/-- Every configuration is in the axial gauge of itself (Core, `def:axial-gauge`). -/
-theorem InAxialGauge.refl (S : Lattices.SeqDom) (t : TransportRule)
-    (U : Config N (SequenceAverages.N0 S)) :
-    InAxialGauge S t U U :=
-  fun _ _ _ _ _ _ ↦ rfl
-
-/-- `U` is in the axial gauge of `U₀` iff `U₀` is in that of `U`: both say that the transports of
-the averages of the two configurations from the parents agree on the determining blocks. -/
-theorem InAxialGauge.symm (h : InAxialGauge S t U₀ U) : InAxialGauge S t U U₀ :=
-  fun y j hj z hz x ↦ (h y j hj z hz x).symm
-
-/-- Being in the axial gauge of one another is transitive. -/
-theorem InAxialGauge.trans (h₁ : InAxialGauge S t U₀ U₁) (h₂ : InAxialGauge S t U₁ U) :
-    InAxialGauge S t U₀ U :=
-  fun y j hj z hz x ↦ (h₂ y j hj z hz x).trans (h₁ y j hj z hz x)
-
-/-- **The axial gauge of a configuration in the axial gauge of `U₁` is the axial gauge of `U₁`**
-(Core, `def:axial-gauge`; upstream's form of `DomainSeq.IsAxialGauge.isAxialGaugeOf_iff`): if
-`U₀` is in the axial gauge of `U₁`, a configuration is in the axial gauge of `U₀` iff it is in
-that of `U₁`.  At `U₁ = 1` this is the axial gauge of the mean rule, in which our minimal
-configurations are taken. -/
-theorem InAxialGauge.inAxialGauge_iff (h : InAxialGauge S t U₁ U₀) :
-    InAxialGauge S t U₀ U ↔ InAxialGauge S t U₁ U :=
-  ⟨h.trans, h.symm.trans⟩
-
-end CoreLean.RetainedGauge
-
-namespace CoreLean.WilsonLoop
-
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
-
-open _root_.CoreLean.GaugeGroup
-
-/-! ### Upstream's rows of a form of one layer -/
-
-namespace DomainSeq
-
-variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
-  (hG : G.LieInput)
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- **The rows of a form of the layer `j` are those of its projection onto `𝔤`**: upstream's rows
-(`layerRows`) of the field `b ↦ proj B_b` of `T^{(j)}`, a continuous real linear function of the
-form `B` with values in `M_N(ℂ)`; for `B` with values in `𝔤` these are the rows of `B`
-(`formRows_eq_layerRows`). -/
-def formRows (j : ℕ) : Form1 N (S.cellNum j) →L[ℝ] (SequenceIndex.LBond D.toSeqDom →
-    Matrix (Fin N) (Fin N) ℂ) :=
-  (D.layerRows hG j).comp (LinearMap.toContinuousLinearMap
-    { toFun := fun B b ↦ LieSpace.proj hG (B b.1 b.2)
-      map_add' := fun B B' ↦ funext fun b ↦ (LieSpace.proj hG).map_add (B b.1 b.2) (B' b.1 b.2)
-      map_smul' := fun c B ↦ funext fun b ↦ (LieSpace.proj hG).map_smul c (B b.1 b.2) })
-
-omit [NeZero N] [CompactSpace G.carrier] in
-variable {D hG} in
-theorem formRows_apply (j : ℕ) (B : Form1 N (S.cellNum j)) :
-    D.formRows hG j B = D.layerRows hG j fun b ↦ LieSpace.proj hG (B b.1 b.2) :=
-  rfl
-
-omit [NeZero N] [CompactSpace G.carrier] in
-variable {D hG} in
-/-- For a form with values in `𝔤` the rows are those of the form (`layerRows`). -/
-theorem formRows_eq_layerRows (j : ℕ) {B : Form1 N (S.cellNum j)} (hB : ∀ μ x, B μ x ∈ G.lie) :
-    D.formRows hG j B = D.layerRows hG j fun b ↦ LieSpace.mk (B b.1 b.2) (hB b.1 b.2) := by
-  rw [formRows_apply]
-  congr 1
-  funext b
-  exact LieSpace.proj_eq_mk _
-
-omit [NeZero N] [CompactSpace G.carrier] in
-variable {D hG} in
-/-- The rows of a form take their values in `𝔤`. -/
-theorem formRows_mem_lie (j : ℕ) (B : Form1 N (S.cellNum j)) (c : SequenceIndex.LBond D.toSeqDom) :
-    D.formRows hG j B c ∈ G.lie :=
-  lieRows_mem_lie _ c
-
-omit [NeZero N] [CompactSpace G.carrier] in
-variable {D hG} in
-/-- **The rows of a form with values in `𝔤` are bounded by its supremum norm.** -/
-theorem norm_formRows_le (j : ℕ) {B : Form1 N (S.cellNum j)} (hB : ∀ μ x, B μ x ∈ G.lie) :
-    ‖D.formRows hG j B‖ ≤ ‖B‖ := by
-  rw [formRows_eq_layerRows j hB, layerRows_apply]
-  refine D.norm_lieRows_le (norm_nonneg _) fun i b ↦ ?_
-  rcases eq_or_ne i j with rfl | hi
-  · rw [Pi.single_eq_same, LieSpace.val_mk]
-    exact (norm_le_pi_norm (B b.1) b.2).trans (norm_le_pi_norm B b.1)
-  · rw [Pi.single_eq_of_ne hi]
-    simp
-
-omit [NeZero N] [CompactSpace G.carrier] in
-variable {D hG} in
-/-- **The data `e^{iB}W` of one layer are upstream's moved data at the rows of `B`** (Core,
-`thm:background-field`: `V_B = e^{iB}V₀`), for `B` with values in `𝔤`
-(`Data.expMul_single_ofLayer`, `toLayer_expMul`). -/
-theorem toLayer_ofLayer_move (p : ℕ) (W : GField G (S.cellNum p)) {B : Form1 N (S.cellNum p)}
-    (hB : ∀ μ x, B μ x ∈ G.lie) :
-    (Data.ofLayer p (W.move B hB)).toLayer D =
-      RetainedVariational.retainedBackgroundMovedData ((Data.ofLayer p W).toLayer D)
-        (D.formRows hG p B) := by
-  rw [formRows_eq_layerRows p hB, layerRows_apply, ← toLayer_expMul,
-    Data.expMul_single_ofLayer]
-
-end DomainSeq
 
 namespace MinimiserConstants
 
@@ -264,9 +130,9 @@ theorem torusBackground_move_eq_of_isBackgroundFieldOn (h : K.IsMinimalOrbit hr 
         (hB₃.trans (Fits.a₀v_le_regAvgSmallConst hfit))).mono haV0
   -- the moved data are regular with `ε'`, and `U_p(e^{iB}W₀)` is the moved minimiser
   have hreg := hφ.regularData _ hBr
-  rw [← DomainSeq.toLayer_ofLayer_move p W₀ hB] at hreg
+  rw [← D.toLayer_ofLayer_move hG p W₀ hB] at hreg
   have hq := hax ((isRegularData_univ_iff_of_le_avgDomainConst hr hRM hM).2 hreg)
-  rw [DomainSeq.toLayer_ofLayer_move (hG := hG) p W₀ hB] at hq
+  rw [D.toLayer_ofLayer_move hG p W₀ hB] at hq
   exact hφ.eq_of_axialCriticalField _ hBr _ ⟨hq.mem_dataFibre, hq.regularField, hq.criticalField,
     (hax hW₀).inAxialGauge.inAxialGauge_iff.2 hq.inAxialGauge⟩
 
@@ -306,8 +172,8 @@ theorem exists_analyticFamilyAt_torusBackground [ConnectedSpace G.carrier] (hG :
         {p₀ : E}, GField.AnalyticFamilyAt W p₀ → W p₀ = W₀.move B₀ hB₀ →
         GField.AnalyticFamilyAt
           (fun q ↦ torusBackground hr hG S e he R K.a₀v K.a₁v p hp (W q)) p₀ := by
-  obtain ⟨Mc, aV0, -, B₃', B₆, -, B₆', δ₂, βb, Cd, hCd, Cd', hCd', hbg⟩ :=
-    exists_isBackgroundFieldOn hG L
+  obtain ⟨Mc, aV0, -, B₃', -, B₆, -, B₆', -, δ₂, -, -, Cd, hCd, Cd', hCd', hbg⟩ :=
+    exists_isBackgroundFieldOn hG L (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num) one_pos
   refine ⟨max Mc L, fun {r} hr {K} h ↦ ?_⟩
   obtain ⟨c, hc, hbg⟩ := hbg hr h
   have hB₃ := K.one_le_B₃
@@ -339,7 +205,7 @@ theorem exists_analyticFamilyAt_torusBackground [ConnectedSpace G.carrier] (hG :
   have hε'κ : ε' ≤ κ := le_trans (mul_le_mul_of_nonneg_left (max_le (by linarith)
     (div_le_self (by linarith) hCd)) (by linarith)) htκ
   have hεε' : ε ≤ ε' := (le_max_left _ _).trans (le_mul_of_one_le_left
-    (hW₀.nonneg.trans (le_max_left _ _)) hCd')
+    (hW₀.nonneg.trans (le_max_left _ _)) (by linarith))
   have h4 : 4 * K.B₃ * ε' ≤ K.a₁v := by
     have h := hε'κ.trans (min_le_left _ _)
     rwa [le_div_iff₀ (by linarith), mul_comm] at h
@@ -356,16 +222,18 @@ theorem exists_analyticFamilyAt_torusBackground [ConnectedSpace G.carrier] (hG :
   -- near `p₀`, `W(q) = e^{iB(q)}W₀` with the chart `B(q) = (1/i) log(W(q) W₀⁻¹)`, whose rows
   -- lie in the real polydisc
   set Bq : E → Form1 N (S.cellNum p) := fun q ↦ Config.logChart W₀.toConfig (W q).toConfig
-  have hQ := GField.ContinuousFamilyAt.eventually_norm_mul_inv_sub_one_lt hG
-    hWa.continuousFamilyAt hB₀ hWp₀ hB₀t
+  have hQ := hWa.continuousFamilyAt.eventually_norm_mul_inv_sub_one_lt W₀ fun μ x ↦ by
+    rw [hWp₀]
+    exact (GField.norm_move_mul_inv_sub_one_le hG W₀ hB₀ μ x).trans_lt
+      (((norm_le_pi_norm (B₀ μ) x).trans (norm_le_pi_norm B₀ μ)).trans_lt hB₀t)
   have hrow : ∀ᶠ q in 𝓝 p₀, ∃ hlie : ∀ μ x, Bq q μ x ∈ G.lie,
       W q = W₀.move (Bq q) hlie ∧
       D.formRows hG p (Bq q) ∈ RetainedVariational.rowPolydisc G _ (Cd * max ε (2 * t / Cd)) := by
     filter_upwards [hQ] with q hq
     have hq' := fun μ x ↦ (hq μ x).le.trans htr
     have hlie := GField.logChart_mem_lie hr hq'
-    refine ⟨hlie, (GField.move_logChart hr hq').symm, DomainSeq.formRows_mem_lie p _, ?_⟩
-    refine (DomainSeq.norm_formRows_le p hlie).trans ((pi_norm_le_iff_of_nonneg (by positivity)).2
+    refine ⟨hlie, (GField.move_logChart hG hr hq').symm, DomainSeq.formRows_mem_lie p _, ?_⟩
+    refine (D.norm_formRows_le p hlie).trans ((pi_norm_le_iff_of_nonneg (by positivity)).2
       fun μ ↦ (pi_norm_le_iff_of_nonneg (by positivity)).2 fun x ↦ ?_)
     refine (GField.norm_logChart_le hr (hq' μ x)).trans ?_
     calc _ ≤ Real.pi / 2 * t := mul_le_mul_of_nonneg_left (hq μ x).le (by positivity)

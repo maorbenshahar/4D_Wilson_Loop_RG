@@ -268,7 +268,7 @@ theorem analyticAt_levelNormalisation_levelMinimiser [ConnectedSpace G.carrier] 
   have hc : AnalyticAt ℝ (fun B ↦ centralFactor G.lieInput_of_compactSpace P.r
       (P.chainScales n m).L (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).config
       (P.levelSets n m j hj).coarse) 0 :=
-    AnalyticAt.centralFactor (hq n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
+    analyticAt_centralFactor (hq n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
       fun _ hc ↦ hR₀.1.det_unitQcLie_ne_zero G.lieInput_of_compactSpace hc
   -- the Gaussian integral
   have hI := analyticAt_integral_exp_neg_div_two

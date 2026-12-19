@@ -34,8 +34,9 @@ upstream's moved minimiser as ours, and bounds the rows of a move.
   `CoreLean.WilsonLoop.MinimalOrbit.isMinimal_gauge_move_of_minimalField`: our moved configuration
   `(e^{iA}U)^w` is upstream's `(AverageHolo.moveC U A)^w`, and minimal in our class when it is in
   upstream's.
-* `CoreLean.WilsonLoop.DomainSeq.norm_lieRows_le`: the rows of a move (`DomainSeq.lieRows`, whose
-  moved data are upstream's by `DomainSeq.toLayer_expMul`) are bounded by the move.
+* `CoreLean.WilsonLoop.DomainSeq.norm_lieRows_le`, `DomainSeq.norm_formRows_le`: the rows of a
+  move (`DomainSeq.lieRows`, whose moved data are upstream's by `DomainSeq.toLayer_expMul`; and
+  `DomainSeq.formRows` of a form) are bounded by the move.
 
 ## Implementation notes
 
@@ -70,6 +71,18 @@ theorem DomainSeq.norm_lieRows_le (D : DomainSeq S e he R)
     {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG} {ρ : ℝ} (hρ : 0 ≤ ρ)
     (hB : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ ρ) : ‖D.lieRows hG B‖ ≤ ρ :=
   (pi_norm_le_iff_of_nonneg hρ).2 fun _ ↦ hB _ _
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The rows of a form with values in `𝔤` are bounded by its supremum norm** (`formRows`). -/
+theorem DomainSeq.norm_formRows_le (D : DomainSeq S e he R) (j : ℕ) {B : Form1 N (S.cellNum j)}
+    (hB : ∀ μ x, B μ x ∈ G.lie) : ‖D.formRows hG j B‖ ≤ ‖B‖ := by
+  rw [formRows_apply, layerRows_apply]
+  refine D.norm_lieRows_le (norm_nonneg _) fun i b ↦ ?_
+  rcases eq_or_ne i j with rfl | hi
+  · rw [Pi.single_eq_same, projForm_apply, LieSpace.proj_eq_mk (hB b.1 b.2), LieSpace.val_mk]
+    exact (norm_le_pi_norm (B b.1) b.2).trans (norm_le_pi_norm B b.1)
+  · rw [Pi.single_eq_of_ne hi]
+    simp
 
 /-! ### Changing the numbers of a base -/
 

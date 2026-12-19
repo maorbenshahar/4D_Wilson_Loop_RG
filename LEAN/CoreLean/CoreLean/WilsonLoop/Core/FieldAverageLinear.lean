@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.LevelAverage
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 import CoreLean.WilsonLoop.GaugeGroup.AdExp
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
 /-!
 # The linear part of the averages at the trivial field
@@ -22,13 +23,16 @@ a gradient on `T^{(i)}`.
 * `CoreLean.WilsonLoop.expField hG V₀ A`, `CoreLean.WilsonLoop.logField hG V₀ V`: the gauge field
   `e^{iA} V₀` of a `1`-form with values in `𝔤`, and the `1`-form `(1/i) log (V V₀⁻¹)`; the charts
   `LieSpace.expChartAt` and `LieSpace.logChartAt` centred at `V₀`, read on the positive bonds.
-* `CoreLean.WilsonLoop.valForm hG`: a `1`-form with values in `𝔤` as a form with values in
-  `M_N(ℂ)`, a real linear map.
 * `CoreLean.WilsonLoop.siteTerm hG L`: the linear part `Λ(id)` at the trivial field of the
   logarithms of the site factors, at the images `L y` of the sites of the block lattice.
 
 ## Main statements
 
+* `expField_eq_move`, `logChart_toConfig_eq_valForm_logField`: the charts of the gauge fields are
+  the moves `GField.move` and the chart `Config.logChart` of the configurations;
+  `GField.logChart_mem_lie`, `GField.norm_logChart_le`, `GField.move_logChart`: near `V₀` a gauge
+  field is `e^{iB}V₀` with the exponents `B = (1/i) Log(V V₀⁻¹)` in `𝔤`, of the size of
+  `V V₀⁻¹ - 1`.
 * `smul_unitQ_one_apply`: `L Q^{pl}(id) = TsumL + Λ(c_-) - Λ(c_+)`, from upstream's linear part
   of the average at the trivial configuration.
 * `TsumL_apply_eq_smul_blockLineAverage`: upstream's line sums `TsumL` are `L` times the straight
@@ -138,22 +142,75 @@ theorem eventually_logField_expField {n : ℕ} [NeZero n] (V₀ : GField G n) :
   filter_upwards [eventually_all.2 h] with A hA
   exact LieSpace.logChartAt_expChartAt _ hA
 
-/-- **A `1`-form with values in `𝔤` as a form with values in `M_N(ℂ)`**, a real linear map. -/
-def valForm {n : ℕ} : (Fin 4 × Site n → LieSpace hG) →ₗ[ℝ] Form1 N n where
-  toFun A μ x := LieSpace.val (A (μ, x))
-  map_add' A A' := by funext μ x; simp
-  map_smul' c A := by funext μ x; simp
-
-@[simp]
-theorem valForm_apply {n : ℕ} (A : Fin 4 × Site n → LieSpace hG) (μ : Fin 4) (x : Site n) :
-    valForm hG A μ x = LieSpace.val (A (μ, x)) :=
-  rfl
-
 /-- The configuration of `e^{iA} V₀` is upstream's `e^{iA} V₀` (`moveC`). -/
 theorem toConfig_expField {n : ℕ} (V₀ : GField G n) (A : Fin 4 × Site n → LieSpace hG) :
     (expField hG V₀ A).toConfig = moveC V₀.toConfig (valForm hG A) := by
   funext μ x
   simp [GField.toConfig, moveC]
+
+/-- **`e^{iA} V₀` is the move of `V₀` by the form of `A`** (`GField.move`). -/
+theorem expField_eq_move {n : ℕ} (V₀ : GField G n) (A : Fin 4 × Site n → LieSpace hG) :
+    expField hG V₀ A = V₀.move (valForm hG A) (valForm_mem_lie A) :=
+  rfl
+
+/-- **Near `V₀` the chart of the configurations is the chart of the gauge fields** (Core,
+`lem:logarithm`(ii)): if the quotients `V V₀⁻¹ ∈ G` lie within a number `r_G` of
+`lem:logarithm`(ii) of `1`, the exponents `(1/i) Log(V V₀⁻¹)` (`Config.logChart`) are the form of
+`logField V₀ V`, the projection onto `𝔤` being the identity there
+(`LieSpace.val_logChart_eq_smul_logM`). -/
+theorem logChart_toConfig_eq_valForm_logField {r : ℝ} (hr : G.IsLogRadius r) {n : ℕ}
+    {V₀ V : GField G n} (hV : ∀ μ x, ‖((V μ x * (V₀ μ x)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ ≤ r) :
+    Config.logChart V₀.toConfig V.toConfig = valForm hG (logField hG V₀ V) := by
+  funext μ x
+  rw [valForm_apply, logField_apply, LieSpace.val_logChart_eq_smul_logM hr (hV μ x)]
+  rfl
+
+namespace GField
+
+variable {r : ℝ} {n : ℕ}
+
+/-- **Near `V₀` the chart of a gauge field takes its values in `𝔤`** (Core, `lem:logarithm`(ii)):
+if the quotients `V_μ(z) V₀_μ(z)⁻¹ ∈ G` lie within a number `r_G` of `lem:logarithm`(ii) of `1`,
+the exponents `(1/i) Log(V V₀⁻¹)` lie in `𝔤`. -/
+theorem logChart_mem_lie (hr : G.IsLogRadius r) {V₀ V : GField G n}
+    (h : ∀ μ z, ‖((V μ z * (V₀ μ z)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ ≤ r) (μ : Fin 4)
+    (z : Site n) : Config.logChart V₀.toConfig V.toConfig μ z ∈ G.lie :=
+  hr.smul_logM_mem_lie (V μ z * (V₀ μ z)⁻¹).2 (h μ z)
+
+/-- **The chart of a gauge field near `V₀` is bounded by the distance of the quotients from `1`**
+(Core, `lem:logarithm`(ii), (iii)): `‖(1/i) Log(V V₀⁻¹)‖ ≤ (π/2)‖V V₀⁻¹ - 1‖` on the bonds whose
+quotient lies within `r_G` of `1`. -/
+theorem norm_logChart_le (hr : G.IsLogRadius r) {V₀ V : GField G n} {μ : Fin 4} {z : Site n}
+    (h : ‖((V μ z * (V₀ μ z)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ ≤ r) :
+    ‖Config.logChart V₀.toConfig V.toConfig μ z‖ ≤
+      Real.pi / 2 * ‖((V μ z * (V₀ μ z)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ :=
+  hr.norm_smul_logM_le (V μ z * (V₀ μ z)⁻¹).2 h
+
+include hG in
+/-- **Near `V₀` a gauge field is a move of `V₀`** (Core, `lem:logarithm`(ii)): if the quotients
+`V_μ(z) V₀_μ(z)⁻¹` lie within a number `r_G` of `lem:logarithm`(ii) of `1`, then `V = e^{iB}V₀`
+(`GField.move`) with the exponents `B = (1/i) Log(V V₀⁻¹)` of the chart (`expField_logField`). -/
+theorem move_logChart (hr : G.IsLogRadius r) {V₀ V : GField G n}
+    (h : ∀ μ z, ‖((V μ z * (V₀ μ z)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ ≤ r) :
+    V₀.move (Config.logChart V₀.toConfig V.toConfig) (logChart_mem_lie hr h) = V := by
+  rw [V₀.move_congr (logChart_toConfig_eq_valForm_logField hG hr h) _ (valForm_mem_lie _),
+    ← expField_eq_move, expField_logField hG hr h]
+
+include hG in
+/-- **The quotient of a move by the field is within the size of the move of `1`**: for `B` with
+values in `𝔤`, `‖(e^{iB}V₀)_μ(z) V₀_μ(z)⁻¹ - 1‖ = ‖e^{iB_μ(z)} - 1‖ ≤ ‖B_μ(z)‖`
+(`LieSpace.norm_expChart_sub_one_le`). -/
+theorem norm_move_mul_inv_sub_one_le (V₀ : GField G n) {B : Form1 N n}
+    (hB : ∀ μ z, B μ z ∈ G.lie) (μ : Fin 4) (z : Site n) :
+    ‖((V₀.move B hB μ z * (V₀ μ z)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ ≤ ‖B μ z‖ := by
+  have e : V₀.move B hB μ z * (V₀ μ z)⁻¹ =
+      LieSpace.expChart (LieSpace.mk (hG := hG) (B μ z) (hB μ z)) :=
+    Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_inv, coe_move_apply, LieSpace.coe_expChart,
+      LieSpace.val_mk, mul_inv_cancel_right])
+  rw [e]
+  exact LieSpace.norm_expChart_sub_one_le _
+
+end GField
 
 /-- The values of `e^{iA} V₀` are real analytic in `A`: `e^{iA_σ(w)} V₀_σ(w)`, with the
 exponential chart real analytic (`LieSpace.analyticAt_coe_expChart`). -/

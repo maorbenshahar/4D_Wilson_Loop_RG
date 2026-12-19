@@ -13,7 +13,7 @@ complex linear maps the compressions and their determinants are real analytic.
 
 * `CoreLean.GaugeGroup.LieSpace.analyticAt_compress_apply`: the values of the compressions of a
   real analytic family of complex linear maps of `M_N(ℂ)` are real analytic.
-* `AnalyticAt.linearMap_det_compress`: so are their determinants.
+* `CoreLean.GaugeGroup.LieSpace.analyticAt_det_compress`: so are their determinants.
 
 ## References
 
@@ -35,15 +35,10 @@ theorem analyticAt_compress_apply (hT : AnalyticAt ℝ T t₀) (X : LieSpace hG)
   ((projL hG).analyticAt _).comp ((((ContinuousLinearMap.apply ℂ (Matrix (Fin N) (Fin N) ℂ)
     (val X)).restrictScalars ℝ).analyticAt _).comp hT)
 
-end CoreLean.GaugeGroup.LieSpace
-
-open CoreLean CoreLean.GaugeGroup in
 /-- **The determinants of the compressions to `𝔤` of a real analytic family of complex linear maps
-are real analytic** (`LieSpace.analyticAt_compress_apply`, `AnalyticAt.linearMap_det`). -/
-theorem AnalyticAt.linearMap_det_compress {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput}
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {T : E → Matrix (Fin N) (Fin N) ℂ →L[ℂ] Matrix (Fin N) (Fin N) ℂ} {t₀ : E}
-    (hT : AnalyticAt ℝ T t₀) :
-    AnalyticAt ℝ (fun t ↦ LinearMap.det (LieSpace.compress hG
-      ((T t).toLinearMap.restrictScalars ℝ))) t₀ :=
-  AnalyticAt.linearMap_det (LieSpace.analyticAt_compress_apply hT)
+are real analytic** (`analyticAt_compress_apply`, `AnalyticAt.linearMap_det`). -/
+theorem analyticAt_det_compress (hT : AnalyticAt ℝ T t₀) :
+    AnalyticAt ℝ (fun t ↦ LinearMap.det (compress hG ((T t).toLinearMap.restrictScalars ℝ))) t₀ :=
+  AnalyticAt.linearMap_det (analyticAt_compress_apply hT)
+
+end CoreLean.GaugeGroup.LieSpace

@@ -85,6 +85,20 @@ theorem Data.expMul_single_ofLayer {S : Scales} (hG : G.LieInput) (p : ℕ)
     rfl
   · simp [Data.expMul_apply, Pi.single_eq_of_ne hj, Data.ofLayer, Pi.mulSingle_eq_of_ne hj]
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The data `e^{iB}W` of one layer are upstream's moved data at the rows of `B`** (Core,
+`thm:background-field`: `V_B = e^{iB}V₀`), for a form `B` with values in `𝔤`
+(`Data.expMul_single_ofLayer`, `DomainSeq.toLayer_expMul`). -/
+theorem DomainSeq.toLayer_ofLayer_move {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+    (D : DomainSeq S e he R) (hG : G.LieInput) (p : ℕ) (W : GField G (S.cellNum p))
+    {B : Form1 N (S.cellNum p)} (hB : ∀ μ x, B μ x ∈ G.lie) :
+    (Data.ofLayer p (W.move B hB)).toLayer D =
+      RetainedVariational.retainedBackgroundMovedData ((Data.ofLayer p W).toLayer D)
+        (D.formRows hG p B) := by
+  have h : projForm hG B = fun b ↦ LieSpace.mk (B b.1 b.2) (hB b.1 b.2) :=
+    funext fun b ↦ LieSpace.proj_eq_mk _
+  rw [formRows_apply, h, layerRows_apply, ← toLayer_expMul, Data.expMul_single_ofLayer]
+
 /-! ### The weighted bounds of a background field on the torus -/
 
 section Norm
@@ -219,8 +233,9 @@ namespace MinimiserConstants
 variable (hG L) in
 /-- **The background field at a minimal configuration of regular data** (Core,
 `thm:background-field`(ii)–(iv), `eq:moved-minimiser`, `eq:background-bounds`): for a connected
-group there are numbers `M_c`, `a'_0 > 0`, `B'_3`, `B₆ ≥ 0`, `B'_6`, `δ₂`, `β_b`, `C_d ≥ 1` and
-`C'_d ≥ 1`, depending on `L` and `G` only, such that at numbers `K` at which `thm:minimiser` holds
+group, `β_d ∈ (0, 1)` and `δ_max > 0` there are numbers `M_c`, `a'_0 > 0`, `B'_3 ≥ 1`, `B₆ ≥ 0`,
+`B'_6 ≥ 0`, `δ₂ ∈ (0, δ_max]`, `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d`, depending on `L`, `G`, `β_d` and
+`δ_max` only, such that at numbers `K` at which `thm:minimiser` holds
 (`IsMinimalOrbit`) there is a threshold `c > 0` with the following property.  For every sequence
 `D` which fits `K`, with `M ≥ M_c` and `R ≥ 27`, every datum `V` regular on the torus with a
 constant `ε ≤ c`, every minimal configuration `U` of `V` on the torus (in `𝔘(a^v_0) ∩ 𝔙(V)`), and
@@ -231,7 +246,8 @@ every `0 ≤ ρ ≤ c`, with `ε₁ = max {ε, ρ/C_d}`:
   on the polydisc `‖B‖_∞ ≤ C_d ε₁` (`RetainedVariational.IsBackgroundFieldOn`): `φ(B) = 𝓗(𝔟_B)`
   and `w_B` are holomorphic in the complex rows `B`, and for real `B` the configuration
   `U(B) = (e^{ia₀φ(B)}U)^{w_B}` is the only regular critical configuration of the moved data
-  `e^{iB}V` with the constant `a'_0` in the axial gauge of `U`.
+  `e^{iB}V` with the constant `a'_0` in the axial gauge of `U`; the estimates (iv) hold with the
+  numbers `B₆`, `B'_6`, `δ₂` and the exponent `β_b = (1 + β_d)/2`.
 
 The proof is upstream's `CoreLean.RetainedVariational.exists_backgroundField` on `D.toSeqDom`,
 whose numbers are those here; the threshold `c` makes `ε₁` and `C'_d ε₁` small against `a^v_1`,
@@ -244,9 +260,11 @@ minimiser of the other).
 The statement is on the torus, as `thm:background-field` (on a support `W` the regularity of the
 data on `W` does not give it on the torus; `lem:support` moves the minimal configurations between
 the two, `isMinimal_restrict_univ_iff_restrict`). -/
-theorem exists_isBackgroundFieldOn [ConnectedSpace G.carrier] :
-    ∃ Mc : ℕ, ∃ aV0 > (0 : ℝ), ∃ B₃' : ℝ, ∃ B₆ ≥ (0 : ℝ), ∃ B₆' δ₂ βb : ℝ, ∃ Cd ≥ (1 : ℝ),
-      ∃ Cd' ≥ (1 : ℝ), ∀ {r : ℝ} (hr : G.IsLogRadius r) {K : MinimiserConstants G r L},
+theorem exists_isBackgroundFieldOn [ConnectedSpace G.carrier] {βd δMax : ℝ} (hβd : 0 < βd)
+    (hβd' : βd < 1) (hδMax : 0 < δMax) :
+    ∃ Mc : ℕ, ∃ aV0 > (0 : ℝ), ∃ B₃' ≥ (1 : ℝ), ∃ B₆ ≥ (0 : ℝ), ∃ B₆' ≥ (0 : ℝ), ∃ δ₂ > (0 : ℝ),
+      δ₂ ≤ δMax ∧ ∃ Cd ≥ (1 : ℝ), ∃ Cd' ≥ 1 + 4 * Cd, ∀ {r : ℝ} (hr : G.IsLogRadius r)
+      {K : MinimiserConstants G r L},
       K.IsMinimalOrbit hr hG → ∃ c > (0 : ℝ), ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
       [NeZero R] (D : DomainSeq S e he R), K.Fits D → Mc ≤ S.L ^ e → 27 ≤ R →
       ∀ {V : Data G S} {ε : ℝ}, ε ≤ c → IsRegularData hr D Finset.univ V ε →
@@ -261,12 +279,12 @@ theorem exists_isBackgroundFieldOn [ConnectedSpace G.carrier] :
             Site (SequenceAverages.N0 D.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ),
           RetainedVariational.IsBackgroundFieldOn D.toSeqDom hG aV0 (V.toLayer D)
             (U.toConfig.cast D.size_eq_N0) (Cd * max ε (ρ / Cd)) (Cd' * max ε (ρ / Cd)) B₃' B₆
-            B₆' δ₂ βb φ w := by
+            B₆' δ₂ ((1 + βd) / 2) φ w := by
   obtain ⟨Mc, aV0, aV1, B₃', Cd, Cd', _Ccf, B₆, B₆', δ₂, _a₅, haV0, haV1, hB₃', hCd, hCd', -, hB₆,
-    -, -, -, -, hbg⟩ := RetainedVariational.exists_backgroundField hG G.isClosed_mats
-      G.isConnected_carrier L (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num) one_pos
+    hB₆', hδ₂, hδ₂le, -, hbg⟩ := RetainedVariational.exists_backgroundField hG G.isClosed_mats
+      G.isConnected_carrier L hβd hβd' hδMax
   have hCd'1 : 1 ≤ Cd' := by linarith
-  refine ⟨Mc, aV0, haV0, B₃', B₆, hB₆, B₆', δ₂, (1 + 1 / 2) / 2, Cd, hCd, Cd', hCd'1,
+  refine ⟨Mc, aV0, haV0, B₃', hB₃', B₆, hB₆, B₆', hB₆', δ₂, hδ₂, hδ₂le, Cd, hCd, Cd', hCd',
     fun {r} hr {K} h ↦ ?_⟩
   -- the threshold
   set m := min (min aV1 K.a₁v) (min (avgDomainConst N r L) (min aV0 K.a₀v))
@@ -337,9 +355,9 @@ theorem exists_backgroundField_isMinimal [ConnectedSpace G.carrier] :
             IsMinimal hr D Finset.univ hG K.a₀v (Data.expMul hG B V)
               (SupportField.restrict Finset.univ
                 ((U.move ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w)) := by
-  obtain ⟨Mc, aV0, -, B₃', B₆, hB₆, B₆', δ₂, βb, Cd, hCd, Cd', hCd', hbg⟩ :=
-    exists_isBackgroundFieldOn hG L
-  refine ⟨Mc, B₆ + 1, by linarith, Cd, hCd, Cd', hCd', fun {r} hr {K} h ↦ ?_⟩
+  obtain ⟨Mc, aV0, -, B₃', -, B₆, hB₆, B₆', -, δ₂, -, -, Cd, hCd, Cd', hCd', hbg⟩ :=
+    exists_isBackgroundFieldOn hG L (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num) one_pos
+  refine ⟨Mc, B₆ + 1, by linarith, Cd, hCd, Cd', by linarith, fun {r} hr {K} h ↦ ?_⟩
   obtain ⟨c, hc, hbg⟩ := hbg hr h
   refine ⟨c, hc, fun {S e he R} _ D hfit hMc hR {V ε} hε hV {U} hU B {ρ} hB hρ ↦ ?_⟩
   have hρ0 : 0 ≤ ρ := (norm_nonneg _).trans (hB 0 (0, 0))
@@ -375,7 +393,8 @@ theorem exists_backgroundField_isMinimal [ConnectedSpace G.carrier] :
       (hφ.regularField _ hBt)
     rw [← hHc] at hregB
     exact hMO.isMinimal_gauge_move_of_minimalField hRM K.B₃_nonneg K.a₀v_pos.le hc₀
-      (by positivity) ha₁ hreg' haV0 U hHf (w _) (hφ.gauge_mem_carrier _ hBt) hmin hregB
+      (mul_nonneg (by linarith) ((div_nonneg hρ0 (by linarith)).trans (le_max_right _ _))) ha₁
+      hreg' haV0 U hHf (w _) (hφ.gauge_mem_carrier _ hBt) hmin hregB
 
 variable (hG L) in
 /-- **The minimal configuration of moved data on the torus** (Core, `thm:background-field`(ii),

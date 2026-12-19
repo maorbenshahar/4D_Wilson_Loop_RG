@@ -132,7 +132,9 @@ variable {G : GaugeGroup N} (hG : G.LieInput) {r : ℝ} {n : ℕ} {E : Type*} [N
 /-- **The exponential coordinates of an analytic family of gauge fields are analytic** (Core
 `lem:logarithm`): along a family `U(p)` of gauge fields whose values are real analytic at `p₀`,
 the `1`-form `(1/i) log (U(p) U(p₀)⁻¹)` (`logField`) with values in `𝔤` is real analytic at `p₀`
-(`LieSpace.analyticAt_logChart_comp_of_eq_one`). -/
+(`LieSpace.analyticAt_logChart_comp_of_eq_one`).  The chart `Config.logChart` of the
+configurations, at any centre, is analytic along analytic families as well
+(`Config.AnalyticFamilyAt.logChart`). -/
 theorem analyticAt_logField_comp [NeZero n] (hr : G.IsLogRadius r)
     (hU : GField.AnalyticFamilyAt U p₀) :
     AnalyticAt ℝ (fun p ↦ logField hG (U p₀) (U p)) p₀ := by
@@ -143,18 +145,30 @@ theorem analyticAt_logField_comp [NeZero n] (hr : G.IsLogRadius r)
   exact (hU c.1 c.2).mul analyticAt_const
 
 omit [NormedSpace ℝ E] in
+/-- **Along a continuous family the quotients by a field stay as close to `1` as at `p₀`**: if
+the family of gauge fields `U` is continuous at `p₀` and every value of `U(p₀) V₀⁻¹` lies within
+`t` of `1`, then so do those of `U(p) V₀⁻¹` for `p` near `p₀`.  With `V₀ = U(p₀)` this is
+`GField.eventually_norm_mul_inv_sub_one_le`; with `U(p₀) = e^{iB₀}V₀` it reads the family in the
+chart of `V₀` (`GField.move_logChart`, `GField.norm_move_mul_inv_sub_one_le`). -/
+theorem GField.ContinuousFamilyAt.eventually_norm_mul_inv_sub_one_lt [NeZero n]
+    (hU : GField.ContinuousFamilyAt U p₀) (V₀ : GField G n) {t : ℝ}
+    (h : ∀ σ w, ‖((U p₀ σ w * (V₀ σ w)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ < t) :
+    ∀ᶠ p in 𝓝 p₀, ∀ σ w, ‖((U p σ w * (V₀ σ w)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ < t := by
+  refine eventually_all.2 fun σ ↦ eventually_all.2 fun w ↦ ?_
+  have hc : ContinuousAt (fun p ↦ ((U p σ w * (V₀ σ w)⁻¹ : G.carrier) : GLN) - (1 : Mat)) p₀ := by
+    simp only [Subgroup.coe_mul, Units.val_mul]
+    exact ((hU σ w).mul continuousAt_const).sub continuousAt_const
+  exact hc.norm.eventually (gt_mem_nhds (h σ w))
+
+omit [NormedSpace ℝ E] in
 /-- **A family of gauge fields continuous at `p₀` is near `U(p₀)` in the exponential chart**:
 eventually every value of `U(p) U(p₀)⁻¹` lies in the ball `‖W - 1‖ ≤ r`, `r > 0`, so that
 `U(p) = e^{i (1/i) log (U(p) U(p₀)⁻¹)} U(p₀)` for a logarithm radius (`expField_logField`). -/
 theorem GField.eventually_norm_mul_inv_sub_one_le [NeZero n] {r : ℝ} (hr : 0 < r)
     (hU : GField.ContinuousFamilyAt U p₀) :
-    ∀ᶠ p in 𝓝 p₀, ∀ σ w, ‖((U p σ w * (U p₀ σ w)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ ≤ r := by
-  refine eventually_all.2 fun σ ↦ eventually_all.2 fun w ↦ ?_
-  have hc : ContinuousAt (fun p ↦ ((U p σ w * (U p₀ σ w)⁻¹ : G.carrier) : GLN) - (1 : Mat)) p₀ := by
-    simp only [Subgroup.coe_mul, Units.val_mul]
-    exact ((hU σ w).mul continuousAt_const).sub continuousAt_const
-  refine hc.norm.eventually (Iic_mem_nhds ?_)
-  simpa [mul_inv_cancel] using hr
+    ∀ᶠ p in 𝓝 p₀, ∀ σ w, ‖((U p σ w * (U p₀ σ w)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ ≤ r :=
+  (hU.eventually_norm_mul_inv_sub_one_lt (U p₀) (by simpa [mul_inv_cancel] using hr)).mono
+    fun _ h σ w ↦ (h σ w).le
 
 /-- **The current is real analytic along real analytic families** of configurations (Core,
 `def:current`, `eq:current`): it is holomorphic along complex families (`analyticAt_current`), hence

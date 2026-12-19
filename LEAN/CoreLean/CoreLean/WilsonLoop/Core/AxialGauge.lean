@@ -58,6 +58,10 @@ gauge.  This file formalises these statements.
 * `CoreLean.WilsonLoop.DomainSeq.gauge_eq_self_of_isAxialGaugeOf`,
   `CoreLean.WilsonLoop.DomainSeq.gauge_eq_self_of_isAxialGauge`: two fields in the axial gauge (of
   `U₀`) in one orbit of `𝒢_𝐁` are equal.
+* `CoreLean.WilsonLoop.DomainSeq.IsAxialGauge.isAxialGaugeOf_iff`,
+  `CoreLean.RetainedGauge.InAxialGauge.inAxialGauge_iff`: the axial gauge of a field in the axial
+  gauge is the axial gauge, for our fields and for upstream's configurations; upstream's relation
+  "in the axial gauge of" is an equivalence (`InAxialGauge.refl`, `.symm`, `.trans`).
 * `CoreLean.WilsonLoop.DomainSeq.measurableSet_isAxialGauge`,
   `CoreLean.WilsonLoop.DomainSeq.measurableSet_isAxialGaugeOf`: the gauges are Borel conditions.
 
@@ -478,6 +482,16 @@ theorem isAxialGauge_iff {F : GField G S.size} :
     D.IsAxialGauge 𝔱 hr F ↔ ∀ x : Site S.size, ∀ n < D.toDomSeq.sc x, 𝔱.chainStep hr F n x = 1 :=
   .rfl
 
+variable {D 𝔱 hr} in
+/-- **The axial gauge of a field in the axial gauge is the axial gauge** (Core, `def:axial-gauge`,
+`eq:axial-gauge`): if `F₀` is in the axial gauge, the transports of its averages along the chains
+are trivial, so that `F` has those of `F₀` iff they are trivial.  Upstream's form, relative to a
+configuration, is `CoreLean.RetainedGauge.InAxialGauge.inAxialGauge_iff`. -/
+theorem IsAxialGauge.isAxialGaugeOf_iff {F₀ F : GField G S.size} (h₀ : D.IsAxialGauge 𝔱 hr F₀) :
+    D.IsAxialGaugeOf 𝔱 hr F₀ F ↔ D.IsAxialGauge 𝔱 hr F := by
+  simp only [IsAxialGaugeOf, IsAxialGauge, HasChainSteps] at h₀ ⊢
+  exact forall_congr' fun x ↦ forall₂_congr fun n hn ↦ by rw [h₀ x n hn]
+
 /-- **The trivial field is in the axial gauge** of every rule which transports the trivial field
 trivially (`TransportRule.TransportsOne`), such as the mean and the axial rules: its averages are
 trivial (`fieldAverage_one`). -/
@@ -800,5 +814,39 @@ theorem gauge_eq_self_of_isAxialGauge {F : GField G S.size}
 end DomainSeq
 
 end WilsonLoop
+
+/-! ### Upstream's axial gauge relative to a configuration -/
+
+namespace RetainedGauge
+
+variable {N : ℕ} {S : Lattices.SeqDom} {t : TransportRule}
+  {U₀ U₁ U : Config N (SequenceAverages.N0 S)}
+
+/-- Every configuration is in the axial gauge of itself (Core, `def:axial-gauge`). -/
+theorem InAxialGauge.refl (S : Lattices.SeqDom) (t : TransportRule)
+    (U : Config N (SequenceAverages.N0 S)) :
+    InAxialGauge S t U U :=
+  fun _ _ _ _ _ _ ↦ rfl
+
+/-- `U` is in the axial gauge of `U₀` iff `U₀` is in that of `U`: both say that the transports of
+the averages of the two configurations from the parents agree on the determining blocks. -/
+theorem InAxialGauge.symm (h : InAxialGauge S t U₀ U) : InAxialGauge S t U U₀ :=
+  fun y j hj z hz x ↦ (h y j hj z hz x).symm
+
+/-- Being in the axial gauge of one another is transitive. -/
+theorem InAxialGauge.trans (h₁ : InAxialGauge S t U₀ U₁) (h₂ : InAxialGauge S t U₁ U) :
+    InAxialGauge S t U₀ U :=
+  fun y j hj z hz x ↦ (h₂ y j hj z hz x).trans (h₁ y j hj z hz x)
+
+/-- **The axial gauge of a configuration in the axial gauge of `U₁` is the axial gauge of `U₁`**
+(Core, `def:axial-gauge`; upstream's form of `DomainSeq.IsAxialGauge.isAxialGaugeOf_iff`): if
+`U₀` is in the axial gauge of `U₁`, a configuration is in the axial gauge of `U₀` iff it is in
+that of `U₁`.  At `U₁ = 1` this is the axial gauge of the mean rule, in which our minimal
+configurations are taken. -/
+theorem InAxialGauge.inAxialGauge_iff (h : InAxialGauge S t U₁ U₀) :
+    InAxialGauge S t U₀ U ↔ InAxialGauge S t U₁ U :=
+  ⟨h.trans, h.symm.trans⟩
+
+end RetainedGauge
 
 end CoreLean

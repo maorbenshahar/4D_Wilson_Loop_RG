@@ -40,7 +40,7 @@ theorem analyticAt_haarDensity {X : LieSpace hG} (hX : X ∈ chartBall hG) :
     AnalyticAt ℝ (haarDensity hG) X := by
   set d : LieSpace hG → ℝ := fun Y ↦ LinearMap.det (LieSpace.compress hG
     ((RetainedUnit.phiAd (LieSpace.val Y)).toLinearMap.restrictScalars ℝ))
-  have hdet : AnalyticAt ℝ d X := AnalyticAt.linearMap_det_compress
+  have hdet : AnalyticAt ℝ d X := LieSpace.analyticAt_det_compress
     (((RetainedUnit.analyticAt_phiAd (LieSpace.val X)).restrictScalars (𝕜 := ℝ)).comp_of_eq
       ((LieSpace.valL (hG := hG)).analyticAt X) rfl)
   have hσ := haarDensity_pos (hG := hG) hX

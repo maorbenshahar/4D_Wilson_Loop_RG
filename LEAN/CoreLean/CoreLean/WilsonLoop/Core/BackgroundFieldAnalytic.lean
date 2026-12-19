@@ -30,7 +30,8 @@ in `B` at `0`.
 * `CoreLean.WilsonLoop.DomainSeq.lieRows`: fields of `𝔤` on the lattices `T^{(j)}` as upstream's
   rows on the bonds of the layers of `D.toSeqDom`, a real linear map.
 * `CoreLean.WilsonLoop.DomainSeq.layerRows`: the same for a field on one lattice `T^{(j)}`, a
-  continuous real linear map.
+  continuous real linear map; `CoreLean.WilsonLoop.DomainSeq.formRows`: the rows of the
+  projection onto `𝔤` of a form with values in `M_N(ℂ)`.
 
 ## Main statements
 
@@ -142,6 +143,28 @@ of the trivial data and the rows of `B` (`retainedBackgroundMovedData`). -/
 theorem toLayer_expLayer (j : ℕ) (B : Fin 4 × Site (S.cellNum j) → LieSpace hG) :
     (Data.expLayer hG j B).toLayer D = retainedBackgroundMovedData 1 (D.layerRows hG j B) :=
   toLayer_expMul _ 1
+
+variable (D hG) in
+/-- **The rows of a form of the layer `j`**: upstream's rows (`layerRows`) of its projection onto
+`𝔤` (`projForm`), a continuous real linear function of the forms with values in `M_N(ℂ)`; for a
+form with values in `𝔤` they are its rows (`formRows_valForm`). -/
+def formRows (j : ℕ) : Form1 N (S.cellNum j) →L[ℝ] (LBond D.toSeqDom → Mat) :=
+  (D.layerRows hG j).comp (projForm hG)
+
+@[simp]
+theorem formRows_apply (j : ℕ) (B : Form1 N (S.cellNum j)) :
+    D.formRows hG j B = D.layerRows hG j (projForm hG B) :=
+  rfl
+
+@[simp]
+theorem formRows_valForm (j : ℕ) (A : Fin 4 × Site (S.cellNum j) → LieSpace hG) :
+    D.formRows hG j (valForm hG A) = D.layerRows hG j A := by
+  rw [formRows_apply, projForm_valForm]
+
+/-- The rows of a form take their values in `𝔤`. -/
+theorem formRows_mem_lie (j : ℕ) (B : Form1 N (S.cellNum j)) (c : LBond D.toSeqDom) :
+    D.formRows hG j B c ∈ G.lie :=
+  lieRows_mem_lie _ c
 
 /-! ### The background of a step as upstream's background field -/
 

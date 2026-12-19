@@ -9,7 +9,7 @@ import CoreLean.WilsonLoop.Lattice.ConfigFamily
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) moves a configuration `U` by a matrix valued
 `1`-form `B` to `e^{iB}U` (`AverageHolo.moveC`), and reads the configurations near `U` in the
-chart inverse to the moves, `V ↦ (1/i) Log(V U⁻¹)` (`lem:chart`(iv)).  This file collects the
+chart inverse to the moves, `V ↦ (1/i) Log(V U⁻¹)` (`lem:logarithm`(i)).  This file collects the
 analyticity of the moves along analytic families and the chart.
 
 ## Main definitions
@@ -24,12 +24,14 @@ analyticity of the moves along analytic families and the chart.
   real analytic family.
 * `CoreLean.Config.continuousAt_logChart_apply`: a value of the chart is continuous at every
   configuration whose quotient by `V₀` at that bond lies within `1` of `1`;
-  `CoreLean.Config.continuousAt_logChart`: the chart is continuous at its centre.
+  `CoreLean.Config.continuousAt_logChart`: the chart is continuous at its centre;
+  `CoreLean.Config.AnalyticFamilyAt.logChart`: the chart of an analytic family is analytic where
+  the quotients lie within `1` of `1`.
 * `CoreLean.RelativeAverage.eventually_moveC_logChart_eq`: `V = e^{iB(V)} V₀` near `V₀`.
 
 ## References
 
-* Core `lem:chart`(iv), `lem:average-domain`(ii).
+* Core `lem:logarithm`(i), `lem:average-domain`(ii).
 -/
 
 open Filter
@@ -101,7 +103,7 @@ theorem logChart_self (V₀ : Config N n) : logChart V₀ V₀ = 0 := by
   simp [logChart, LogM_one]
 
 /-- **A value of the chart is continuous** at every configuration `V₁` whose quotient
-`V₁_μ(z) V₀_μ(z)⁻¹` lies within `1` of `1`, where `Log` is holomorphic (`lem:chart`(iv)). -/
+`V₁_μ(z) V₀_μ(z)⁻¹` lies within `1` of `1`, where `Log` is holomorphic (`lem:logarithm`(i)). -/
 theorem continuousAt_logChart_apply {V₀ V₁ : Config N n} {μ : Fin 4} {z : Site n}
     (h : ‖((V₁ μ z * (V₀ μ z)⁻¹ : GLN) : Mat) - 1‖ < 1) :
     ContinuousAt (fun V ↦ logChart V₀ V μ z) V₁ := by
@@ -111,9 +113,25 @@ theorem continuousAt_logChart_apply {V₀ V₁ : Config N n} {μ : Fin 4} {z : S
     (f := fun V : Config N n ↦ ((V μ z * (V₀ μ z)⁻¹ : GLN) : Mat)) hc.continuousAt).const_smul
     (1 / Complex.I)
 
-/-- The chart is continuous at its centre (`lem:chart`(iv): `Log` is holomorphic near `1`). -/
+/-- The chart is continuous at its centre (`lem:logarithm`(i): `Log` is holomorphic near `1`). -/
 theorem continuousAt_logChart (V₀ : Config N n) : ContinuousAt (logChart V₀) V₀ :=
   continuousAt_pi.2 fun _ ↦ continuousAt_pi.2 fun _ ↦ continuousAt_logChart_apply (by simp)
+
+/-- **The chart of an analytic family is analytic** (Core, `lem:logarithm`(i): `Log` is
+holomorphic on the ball `‖W - 1‖ < 1`): if the values of the family `U` are real analytic at `p₀`
+and the quotients `U(p₀)_μ(z) V₀_μ(z)⁻¹` lie within `1` of `1`, the exponents
+`(1/i) Log(U(p) V₀⁻¹)` are real analytic at `p₀`.  For gauge fields and `V₀ = U(p₀)` this is
+`analyticAt_logField_comp`, which reads the chart of `𝔤`. -/
+theorem AnalyticFamilyAt.logChart [NeZero n] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {U : E → Config N n} {p₀ : E} (hU : AnalyticFamilyAt U p₀) (V₀ : Config N n)
+    (h : ∀ μ z, ‖((U p₀ μ z * (V₀ μ z)⁻¹ : GLN) : Mat) - 1‖ < 1) :
+    AnalyticAt ℝ (fun p ↦ Config.logChart V₀ (U p)) p₀ := by
+  refine analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun z ↦ ?_
+  simp only [Config.logChart, Units.val_mul]
+  have hq : AnalyticAt ℝ (fun p ↦ ((U p μ z : GLN) : Mat) * (((V₀ μ z)⁻¹ : GLN) : Mat)) p₀ :=
+    (hU μ z).mul analyticAt_const
+  exact (((analyticOnNhd_LogM (N := N) _ (by simpa using h μ z)).restrictScalars
+    (𝕜 := ℝ)).comp_of_eq hq rfl).fun_const_smul (c := (1 / Complex.I : ℂ))
 
 end Config
 
